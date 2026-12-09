@@ -2364,6 +2364,7 @@
   "WantedExt/Geometry/SurfaceTangentPlaneWanted": {"to": "Geometry/curves-and-surfaces", "title": "Smooth embedded surface patches"},
   "WantedExt/Geometry/ToriCannotCollapseToIntervalAIMTopologyProblem232Wanted": {"to": "Geometry/riemannian-geometry", "title": "Curvature of Riemannian manifolds"},
   "WantedExt/Geometry/TriangleAreaAfterProjectiveNormalizationWanted": {"to": "Geometry/discrete-geometry", "title": "Heilbronn triangle"},
+  "WantedExt/Geometry/TrigonometricCevaWanted": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Cevians and isogonal conjugates"},
   "WantedExt/Geometry/UnitDistanceAvoidingDensityErdosProblem232Wanted": {"to": "Geometry/discrete-geometry", "title": "Density of sets avoiding unit distances"},
   "WantedExt/Geometry/UnitSquareInComplementErdosProblem214Wanted": {"to": "Geometry/discrete-geometry", "title": "Unit squares in the complement of a set"},
   "WantedExt/Geometry/WenteShadowProblemAMR69Problem0011Wanted": {"to": "Geometry/curves-and-surfaces", "title": "Wente's shadow problem"},
