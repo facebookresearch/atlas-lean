@@ -232,6 +232,37 @@ public theorem hofL_iterate_one_succ_sub {k : ℕ} (hk : 1 ≤ k) :
     dsimp [L] at hlt
     exact_mod_cast hlt
 
+/-- **Points where $L_k^j$ exceeds $L_{k+1}^{j+1}$.** Let $x_k[0]\,x_k[1] \cdots$ be the fixed
+point, beginning with $k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every
+other letter $i$ to $i + 1$, let $L_k(n)$ be the length of the word
+$\tau_k(x_k[0] \cdots x_k[n-1])$, and write $L_k^j$ for the $j$-fold iterate of $L_k$. Let
+$k \ge 1$. Then $L_{k+1}^{j+1}(2k + 3 - j) < L_k^j(2k + 3 - j)$ for every $j$ with
+$k + 2 \le j \le 2k + 2$, and $L_{k+1}^{j+1}(1) < L_k^j(1)$ for every $j \ge 2k + 2$.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Lemma 7.7 (p. 22; legacy ATLAS source identifier `jis-2026-26.3.3-lem-25`). -/
+public theorem hofL_iterate_witness_gt {k : ℕ} (hk : 1 ≤ k) :
+    (∀ j, k + 2 ≤ j → j ≤ 2 * k + 2 →
+      (hofL (k + 1))^[j + 1] (2 * k + 3 - j) < (hofL k)^[j] (2 * k + 3 - j)) ∧
+      (∀ j, 2 * k + 2 ≤ j → (hofL (k + 1))^[j + 1] 1 < (hofL k)^[j] 1) := by
+  have hlate := (hofL_iterate_one_succ_sub hk).2.2.2
+  refine ⟨?_, hlate⟩
+  intro j hjlo hjhi
+  let n := 2 * k + 3 - j
+  have hn : 1 ≤ n := by dsimp [n]; omega
+  have hp : n - 1 ≤ k := by dsimp [n]; omega
+  -- For either order, the witness is the value of the (n - 1)st iterate at one.
+  have shift (m r : ℕ) (hm : 1 ≤ m) (hpm : n - 1 ≤ m) :
+      (hofL m)^[r] n = (hofL m)^[r + (n - 1)] 1 := by
+    rw [Function.iterate_add_apply, (hofL_iterate_basic hm (n - 1)).2.2.2.1 hpm,
+      Nat.sub_add_cancel hn]
+  have hj : j + (n - 1) = 2 * k + 2 := by dsimp [n]; omega
+  have hj' : (j + 1) + (n - 1) = 2 * k + 2 + 1 := by omega
+  change (hofL (k + 1))^[j + 1] n < (hofL k)^[j] n
+  rw [shift (k + 1) (j + 1) (by omega) (by omega), shift k j hk hp, hj', hj]
+  exact hlate (2 * k + 2) le_rfl
+
 end
 
 end MetaMathlibExt

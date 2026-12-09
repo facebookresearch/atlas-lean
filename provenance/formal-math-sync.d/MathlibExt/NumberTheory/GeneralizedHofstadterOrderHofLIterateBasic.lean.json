@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/GeneralizedHofstadterOrderHofLIterateBasic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eee95382d67f86f15fb88252d472d83ec363f314dd5aa073ee8853994add43f1", "rationale": "Prove the shifted Hofstadter iterate difference statement moved from WantedExt, using the initial values and recurrence for iterates at one."}
+    {"path": "MathlibExt/NumberTheory/GeneralizedHofstadterOrderHofLIterateBasic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9b0bee6ea3c65f0126cf2b1f6cc8b4d85bd4c2cbcf011a1f26246e88f078a93d", "rationale": "Prove the shifted Hofstadter iterate difference statement moved from WantedExt, using the initial values and recurrence for iterates at one. Also: Move and prove the explicit witness lemma for Hofstadter iterate order using the existing initial-value and crossover theorems."}
   ]
 }

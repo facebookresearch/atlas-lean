@@ -104,4 +104,12 @@ example : (hofL 2)^[5] 1 = 13 ∧ (hofL 1)^[4] 1 = 16 := by
 example : (hofL 2)^[5] 1 < (hofL 1)^[4] 1 :=
   (hofL_iterate_one_succ_sub (by decide : 1 ≤ 1)).2.2.2 4 (by decide)
 
+-- The first interval at k = 2 has a non-unit witness, namely 3 at j = 4.
+example : (hofL 3)^[5] 3 < (hofL 2)^[4] 3 :=
+  (hofL_iterate_witness_gt (k := 2) (by decide)).1 4 (by decide) (by decide)
+
+-- Past the crossover, the witness is 1.
+example : (hofL 3)^[8] 1 < (hofL 2)^[7] 1 :=
+  (hofL_iterate_witness_gt (k := 2) (by decide)).2 7 (by decide)
+
 end MathlibExtTest.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic
