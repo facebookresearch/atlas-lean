@@ -53,11 +53,13 @@ public theorem rectangularTorus_r2f_even {T : Type*} [Fintype T] [DecidableEq T]
     by_cases ha : Odd a.val
     · rw [ite_eq_left ha]
       simpa only [count, B, Nat.mul_comm (m - 2) n, Nat.lcm_comm 2] using
-        torusReflection_shift_card m n σ hσ a b 2 (by simpa only [ite_eq_left ha] using hk)
+        torusReflection_shift_card m n σ hσ a b 2
+          (by simpa only [Nat.card_eq_fintype_card, ite_eq_left ha] using hk)
     · rw [ite_eq_right ha]
       simpa only [count, A, Nat.sub_zero, zero_mul, Nat.zero_div, pow_zero, mul_one,
         Nat.mul_comm m n, Nat.lcm_comm 2] using
-        torusReflection_shift_card m n σ hσ a b 0 (by simpa only [ite_eq_right ha] using hk)
+        torusReflection_shift_card m n σ hσ a b 0
+          (by simpa only [Nat.card_eq_fintype_card, ite_eq_right ha] using hk)
   have ho := ZMod.card_filter_odd_val m hm
   have htwo : 2 * (m / 2) = m := by obtain ⟨t, ht⟩ := hm; omega
   have he : (univ.filter fun a : ZMod m => ¬ Odd a.val).card = m / 2 := by

@@ -1,5 +1,14 @@
 # Optimal Distinct Elements and Lp Sampling
 
+- [Frequency vector of a turnstile stream](frequency-vector.md)
+- [Turnstile stream under an explicit bound](is-turnstile-stream.md)
+- [Polynomially bounded family](is-poly-bounded.md)
+- [Insertion-only stream](is-insertion-only.md)
+- [Strict turnstile stream](is-strict-turnstile.md)
+- [Support size](support-size.md)
+- [Moment](moment-pow.md)
+- [Linear sketch](linear-sketch.md)
+- [Insertion-only correspondence](insertion-only-correspondence.md)
 - [Turnstile streams, support size and linear sketches of a frequency vector](turnstile-streams-and-support-size.md)
 - [Signed vertex-incidence vectors sum to the indicator of a cut](signed-incidence-vectors-cancel-inside-cuts.md)
 - [Kane-Nelson-Woodruff distinct-elements algorithm with O(1/eps^2 + log n) bits](optimal-space-distinct-elements-algorithm.md)
@@ -12,3 +21,6 @@
 - [Ahn-Guha-McGregor linear sketches recover a spanning forest from dynamic graph streams](linear-sketches-for-graph-connectivity.md)
 - [Optimal Omega(log(1/delta) log^2(n/log(1/delta))) lower bound for L0 samplers](optimal-lower-bound-for-l0-samplers.md)
 - [Optimal distinct elements with failure probability delta in O(eps^-2 log(1/delta) + log n) bits](high-probability-optimal-distinct-elements.md)
+- [Flajolet–Martin trailing-zeros bitmap sketch for distinct elements](flajolet-martin-distinct-elements-sketch.md)
+- [BJKST hash-compressed $(1 \pm \varepsilon)$-approximation for distinct elements](bjkst-distinct-elements-space-bound.md)
+- [Indyk's $p$-stable linear sketch for $\ell_p$ norms ($0 < p \le 2$)](indyk-p-stable-sketch-for-lp-norms.md)

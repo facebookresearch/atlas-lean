@@ -26,7 +26,8 @@ infinite rank, simple, or infinite cyclic?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.45 (P. Hall;
-J. C. Lennox). UnsolvedMath record UM-00700864 (`KOU-12.45`), dataset ulamai/UnsolvedMath v1.8.0.
+J. C. Lennox). UnsolvedMath record UM-00700864 (`KOU-12.45`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Free of infinite rank means isomorphic to the free group on an infinite type; simple is
 `IsSimpleGroup`; infinite cyclic is cyclic and infinite. The isomorphisms with the normal subgroups
@@ -536,11 +537,10 @@ private theorem limit_not_cyclic : ¬ IsCyclic LimitGroup := by
 end
 
 /--
-**A group isomorphic to its nontrivial normal subgroups need not be free of infinite rank, simple
-or infinite cyclic.** There is a nontrivial group $G$ that is isomorphic to each of its nontrivial
-normal subgroups and is neither free of infinite rank (isomorphic to the free group on an infinite
-set), nor simple, nor infinite cyclic. That is, the answer to Kourovka Problem 12.45 is negative
-(V. N. Obraztsov, 1997).
+**Negation of Hall's question (Kourovka 12.45), as a statement.** There is a nontrivial group $G$
+that is isomorphic to each of its nontrivial normal subgroups and is neither free of infinite rank
+(isomorphic to the free group on an infinite set), nor simple, nor infinite cyclic. That is, the
+answer to Kourovka Problem 12.45 is negative (V. N. Obraztsov, 1997).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group
 Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,

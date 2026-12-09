@@ -1,5 +1,6 @@
 # Vertex covers
 
+- [Rank of the adjacency matrix of a forest](rank-adj-matrix.md)
 - [Indep Finsets](indep-finsets.md)
 - [Vertex Cover Finsets](vertex-cover-finsets.md)
 - [Mem indep Finsets](mem-indep-finsets.md)

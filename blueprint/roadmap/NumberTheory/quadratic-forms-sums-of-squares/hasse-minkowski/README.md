@@ -12,7 +12,6 @@ $a_1 x_1^2 + \dots + a_n x_n^2$.
 - [Hasse–Minkowski theorem for representations by diagonal forms over $\mathbb{Q}$](exists-diagonal-eq-iff-forall-local.md)
 - [Hasse–Minkowski theorem for diagonal quaternary forms over `ℚ`](exists-quaternary-eq-zero-of-forall-loca.md)
 - [Square classes in a completion of `ℚ` are open](is-open-square-class.md)
-- [Hasse–Minkowski in rank `n ≥ 5` from ranks `n - 2` and `n - 1`](exists-diagonal-eq-zero-of-rank-ge-five.md)
 - [Hasse–Minkowski theorem for diagonal ternary forms over `ℚ`](exists-ternary-eq-zero-of-forall-local.md)
 - [A rational number in prescribed square classes at finitely many places](exists-mem-square-class.md)
 - [Hasse–Minkowski theorem for representations of rationals](hasse-minkowski-for-representations.md)

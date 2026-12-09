@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/SylowTwoAbelianDirectFactorKourovka6Problem13Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bdb42d6011151646490f74b0634a188f45d0b3286e519d10557f2e707ca5a9de", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9946cacb1f2ffeda17329228b2d2d45a40f77aa3d393ac828548b54e67915f89"}
+  ]
+}

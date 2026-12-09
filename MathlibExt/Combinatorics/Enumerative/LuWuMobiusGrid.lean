@@ -1343,18 +1343,20 @@ private theorem minor_self_eq {n : ℕ} {R : Type*} [CommRing R] (Z : Matrix (Fi
       (Z.submatrix (Subtype.val : s → Fin n) Subtype.val)]
   congr 1
 
+/-- In a monoid with a distributive negation, every power of `-1` squares to `1`. -/
+private theorem neg_one_pow_sq {R : Type*} [Monoid R] [HasDistribNeg R] (k : ℕ) :
+    ((-1 : R) ^ k) ^ 2 = 1 := by
+  rw [pow_right_comm, neg_one_sq, one_pow]
+
 private theorem one_sub_I_mul_I_pow (k : ℕ) :
     (1 - Complex.I) * Complex.I ^ k = (sgnRev k : ℂ) * (1 - (-1) ^ k * Complex.I) := by
   induction k with
   | zero => simp [sgnRev]
   | succ k ih =>
-    have hu : ((-1 : ℂ) ^ k) ^ 2 = 1 := by
-      rw [← pow_mul, mul_comm, pow_mul]
-      simp
     rw [pow_succ, ← mul_assoc, ih, sgnRev_succ]
     push_cast
     linear_combination (-((sgnRev k : ℂ) * (-1) ^ k)) * Complex.I_sq -
-      (sgnRev k : ℂ) * Complex.I * hu
+      (sgnRev k : ℂ) * Complex.I * neg_one_pow_sq (R := ℂ) k
 
 private theorem re_one_sub_I_mul_I_pow (k : ℕ) :
     ((1 - Complex.I) * Complex.I ^ k).re = sgnRev k := by
@@ -1626,13 +1628,10 @@ private theorem cos_arg_pos (M s : ℕ) (hs : 1 ≤ s) (hsM : s ≤ M) :
 
 private theorem cc_inj (M s s' : ℕ) (hs : 1 ≤ s) (hsM : s ≤ M) (hs' : 1 ≤ s') (hsM' : s' ≤ M)
     (h : cc M s = cc M s') : s = s' := by
-  have hsq : ∀ k : ℕ, ((-1 : ℝ) ^ (k + 1)) ^ 2 = 1 := fun k => by
-    rw [← pow_mul, mul_comm, pow_mul]
-    norm_num
   have h2 : (2 * Real.cos ((s : ℝ) * Real.pi / (2 * (M : ℝ) + 1))) ^ 2 =
       (2 * Real.cos ((s' : ℝ) * Real.pi / (2 * (M : ℝ) + 1))) ^ 2 := by
     have := congrArg (· ^ 2) h
-    simp only [cc, mul_pow, hsq, one_mul] at this
+    simp only [cc, mul_pow, Chain.neg_one_pow_sq, one_mul] at this
     rw [mul_pow, mul_pow]
     exact this
   have hc := cos_arg_pos M s hs hsM
@@ -1740,9 +1739,6 @@ private theorem Qmat_eigen (M s : ℕ) (b : Bool) (a : Fin (2 * M)) :
   rw [sum_hopMat_mul M (F M s b) (F_two_mul M s b) (Fin.rev a), Fin.val_rev]
   have ha := a.isLt
   have hl := lam_sq M s b
-  have hη : ((-1 : ℝ) ^ (s + 1)) ^ 2 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    norm_num
   have hrev := sin_rev M s a.val ha
   rcases Nat.mod_two_eq_zero_or_one a.val with h | h
   · -- `a` even, its reflection odd
@@ -1758,7 +1754,8 @@ private theorem Qmat_eigen (M s : ℕ) (b : Bool) (a : Fin (2 * M)) :
   · -- `a` odd, its reflection even
     have h' : (2 * M - (a.val + 1)) % 2 = 0 := by omega
     rw [ite_eq_right (by omega), add_zero, F_even _ _ _ _ h', F_odd _ _ _ _ h, hrev]
-    linear_combination (lam M s b * Real.sin ((s : ℝ) * ((a.val : ℝ) + 1) * ang M)) * hη
+    linear_combination (lam M s b * Real.sin ((s : ℝ) * ((a.val : ℝ) + 1) * ang M)) *
+      Chain.neg_one_pow_sq (R := ℝ) (s + 1)
 
 end LuWuMobiusGrid.Spec
 
@@ -1876,7 +1873,7 @@ private theorem re_det_Qmat_pow (M N : ℕ) (hM : 0 < M) (hN : 0 < N) (hNodd : O
       simp only [cc]
       push_cast
       ring
-    rw [hcc, inner_prod N hNodd _ _ (by rw [← pow_mul, mul_comm, pow_mul]; norm_num)]
+    rw [hcc, inner_prod N hNodd _ _ (Chain.neg_one_pow_sq (s + 1))]
   rw [prod_congr rfl hpair]
   have hsplit : ∏ s ∈ Icc 1 M, (Complex.I * ((-1 : ℂ) ^ (s + 1) * ∏ r ∈ Icc 1 N,
       (2 * Complex.I * (-1 : ℂ) ^ (s + 1) * ↑(Real.sin (phi N r)) +

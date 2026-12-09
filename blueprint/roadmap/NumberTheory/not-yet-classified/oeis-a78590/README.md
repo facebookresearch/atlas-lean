@@ -2,4 +2,4 @@
 
 - [A](a.md)
 - [Conjecture](conjecture.md)
-- [Conjecture holds](conjecture-holds.md)
+- [Exact divisibility fails in OEIS A078590](conjecture-holds.md)

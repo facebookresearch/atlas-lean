@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/BipartiteSubgraphEdwardsExcessErdosProblem127Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "27e505772f884617908eb3ceae82ae6c41013d8ec36f0abfb362a9bc9dc4d789", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1c29423e36a3e241d3a133e640808b2a7fdeece5c9c40b19a3af5af56f0dd9e9"}
+  ]
+}

@@ -29,7 +29,7 @@ symmetric group on four letters.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.72 (E. Plotkin). UnsolvedMath record
-UM-00701730 (`KOU-20.72`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701730 (`KOU-20.72`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A variety is given by a set `W` of laws in `x₀, x₁, …` (Birkhoff). Following Plotkin's setting as in
 the resolving paper, `Θ⁰` has as objects the free groups `F_Θ(X)` of the variety for the finite
@@ -317,8 +317,8 @@ private lemma twistedFunctor_outer : IsEmpty (twistedFunctor ≅ 𝟭 _) := by
     exact absurd (congrArg (fun r : PermFour => r 0) H) (by decide)
 
 /--
-**Some variety of groups has an outer automorphism of its category of free groups.** There is a
-set $W$ of words in the free group on $x_0, x_1, \ldots$ such that, for the variety $\Theta$ with
+**Plotkin's question on outer automorphisms of categories of free groups, as a statement.** There is
+a set $W$ of words in the free group on $x_0, x_1, \ldots$ such that, for the variety $\Theta$ with
 laws $W$, the category $\Theta^0$, whose objects are the free groups $F_\Theta(X)$ of $\Theta$ on
 the finite subsets $X \subseteq \mathbb{N}$ and whose morphisms are all group homomorphisms, has an
 automorphism that is not inner: there are functors $\Phi, \Psi \colon \Theta^0 \to \Theta^0$ whose

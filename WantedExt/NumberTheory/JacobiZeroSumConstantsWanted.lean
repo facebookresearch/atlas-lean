@@ -22,6 +22,11 @@ public import MathlibExt.NumberTheory.WeightedZeroSumCoprimeLift
 public import MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants
 public import MathlibExt.NumberTheory.UnitSquareThreeSumset
 public import MathlibExt.NumberTheory.JacobiAgreementCoprimeLift
+public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiEqLegendreDavenportConstant
+public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiWeightedZeroSumOfFewUnits
+public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiConsecutiveConstant
+public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiWeightedZeroSumOfThreeCoprime
+public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiEqLegendreConsecutiveConstantTwoPrimes
 
 /-!
 # Zero-sum constants related to the Jacobi symbol: wishlist
@@ -155,44 +160,6 @@ public theorem_wanted jacobi_kernel_index_two (n : ℕ) (hn : Odd n) :
     (IsSquare n → ∀ u : (ZMod n)ˣ, jacobiSym (((u : ZMod n).val : ℕ) : ℤ) n = 1)
 
 
-open Classical in
-/-- **Few unit terms force a Jacobi-weighted zero sum.** Let $n$ be an odd squarefree natural
-number, $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and $S(n)$ the set of units $u$ of $\mathbb{Z}_n$
-whose Jacobi symbol $(a/n)$ is $1$, where $0 \le a < n$ is the representative of $u$. Let
-$(x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}_n$, and call $x_i$ coprime to a prime $p$ when its
-representative in $\{0, \dots, n-1\}$ is. Suppose that for every prime divisor $p$ of $n$ at least
-two indices $i$ have $x_i$ coprime to $p$, and that at most one index $i$ has $x_i$ a unit. Then
-there are $a_1, \dots, a_k \in S(n)$ with $a_1 x_1 + \dots + a_k x_k = 0$, that is, the sequence
-is an $S(n)$-weighted zero-sum sequence.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Lemma 21
-(`jis-2024-24.1.7-lem-21`). -/
-public theorem_wanted jacobi_weighted_zero_sum_of_few_units (n k : ℕ) (hn : Odd n)
-    (hsf : Squarefree n) (x : Fin k → ZMod n)
-    (h2 : ∀ p ∈ n.primeFactors, 2 ≤ (Finset.univ.filter fun i => Nat.Coprime (x i).val p).card)
-    (h1 : (Finset.univ.filter fun i => IsUnit (x i)).card ≤ 1) :
-    IsWeightedZeroSum n k (jacobiOneSet n) x
-
-/-- **Three terms coprime to one prime force a Jacobi-weighted zero sum.** Let $n$ be a squarefree
-natural number all of whose prime divisors are at least $7$, let
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and let $S(n)$ be the set of units $u$ of $\mathbb{Z}_n$
-whose Jacobi symbol $(a/n)$ is $1$, where $0 \le a < n$ is the representative of $u$. Let
-$(x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}_n$, and call $x_i$ coprime to a prime $p$ when its
-representative in $\{0, \dots, n-1\}$ is. Suppose that for every prime divisor $p$ of $n$ at least
-two indices $i$ have $x_i$ coprime to $p$, and that for some prime divisor $p$ of $n$ at least
-three indices $i$ have $x_i$ coprime to $p$. Then there are $a_1, \dots, a_k \in S(n)$ with
-$a_1 x_1 + \dots + a_k x_k = 0$, that is, the sequence is an $S(n)$-weighted zero-sum sequence.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Lemma 22
-(`jis-2024-24.1.7-lem-22`). -/
-public theorem_wanted jacobi_weighted_zero_sum_of_three_coprime (n k : ℕ) (hsf : Squarefree n)
-    (h7 : ∀ p ∈ n.primeFactors, 7 ≤ p) (x : Fin k → ZMod n)
-    (h2 : ∀ p ∈ n.primeFactors, 2 ≤ (Finset.univ.filter fun i => Nat.Coprime (x i).val p).card)
-    (h3 : ∃ p ∈ n.primeFactors, 3 ≤ (Finset.univ.filter fun i => Nat.Coprime (x i).val p).card) :
-    IsWeightedZeroSum n k (jacobiOneSet n) x
-
 /-- **Davenport constant for the weights of Jacobi symbol one.** For a
 natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $D_A(n)$ denote the least positive
 integer $k$ such that every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}/n\mathbb{Z}$ has a
@@ -210,24 +177,6 @@ public theorem_wanted jacobi_davenport_constant (n : ℕ) (hn : Odd n) (hsf : Sq
     (n.Prime → IsLeast (davenportSet n (jacobiOneSet n)) 3) ∧
     (¬ n.Prime → (∀ p ∈ n.primeFactors, 7 ≤ p) →
       IsLeast (davenportSet n (jacobiOneSet n)) (Ω n + 1))
-
-/-- **Consecutive constant for the weights of Jacobi symbol one.** For a
-natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $C_A(n)$ denote the least positive
-integer $k$ such that every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}/n\mathbb{Z}$ has a block of
-consecutive terms $x_s, \dots, x_t$ with $s \le t$ and weights $a_s, \dots, a_t \in A$ such that
-$a_s x_s + \dots + a_t x_t = 0$. Let $n$ be an odd squarefree natural number and let
-$S(n)$ be the set of units $x$ of $\mathbb{Z}/n\mathbb{Z}$ with Jacobi symbol
-$\left(\frac{x}{n}\right) = 1$. If $n$ is prime, then $C_{S(n)}(n) = 3$. If $n$ is not prime and
-every prime divisor of $n$ is at least $7$, then $C_{S(n)}(n) = 2^{\Omega(n)}$, where $\Omega(n)$ is
-the number of prime factors of $n$ counted with multiplicity.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theorem 24
-(`jis-2024-24.1.7-thm-24`). -/
-public theorem_wanted jacobi_consecutive_constant (n : ℕ) (hn : Odd n) (hsf : Squarefree n) :
-    (n.Prime → IsLeast (consecutiveSet n (jacobiOneSet n)) 3) ∧
-    (¬ n.Prime → (∀ p ∈ n.primeFactors, 7 ≤ p) →
-      IsLeast (consecutiveSet n (jacobiOneSet n)) (2 ^ Ω n))
 
 
 open Classical in
@@ -254,23 +203,6 @@ public theorem_wanted jacobi_eq_legendre_weighted_zero_sum (n p' k : ℕ) (hsf :
         3 ≤ (Finset.univ.filter fun i => Nat.Coprime (x i).val p).card) :
     IsWeightedZeroSum n k (jacobiEqSet n p') x
 
-/-- **Davenport constant of the Jacobi–Legendre weights.** For a
-natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $D_A(n)$ denote the least positive
-integer $k$ such that every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}/n\mathbb{Z}$ has a
-nonempty set $J$ of indices and weights $a_i \in A$ for $i \in J$ with
-$\sum_{i \in J} a_i x_i = 0$. Let $n$ be a squarefree natural number all of whose prime divisors are
-at least $7$, with $\Omega(n) \ne 2$, where $\Omega(n)$ is the number of prime factors of $n$
-counted with multiplicity. Let $p'$ be a prime divisor of $n$ and let $L(n;p')$ be the set of units
-$x$ of $\mathbb{Z}/n\mathbb{Z}$ whose Jacobi symbol $\left(\frac{x}{n}\right)$ equals the Legendre
-symbol $\left(\frac{x}{p'}\right)$. Then $D_{L(n;p')}(n) = \Omega(n) + 1$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theorem 33
-(`jis-2024-24.1.7-thm-33`). -/
-public theorem_wanted jacobi_eq_legendre_davenport_constant (n p' : ℕ) (hsf : Squarefree n)
-    (h7 : ∀ p ∈ n.primeFactors, 7 ≤ p) (hΩ : Ω n ≠ 2) (hp' : p' ∈ n.primeFactors) :
-    IsLeast (davenportSet n (jacobiEqSet n p')) (Ω n + 1)
-
 /-- **Consecutive constant of the Jacobi–Legendre weights.** For a
 natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $C_A(n)$ denote the least positive
 integer $k$ such that every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}/n\mathbb{Z}$ has a block of
@@ -287,22 +219,6 @@ the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theo
 public theorem_wanted jacobi_eq_legendre_consecutive_constant (n p' : ℕ) (hsf : Squarefree n)
     (h7 : ∀ p ∈ n.primeFactors, 7 ≤ p) (hΩ : Ω n ≠ 2) (hp' : p' ∈ n.primeFactors) :
     IsLeast (consecutiveSet n (jacobiEqSet n p')) (2 ^ Ω n)
-
-/-- **Consecutive constant of the Jacobi–Legendre weights modulo a product of two primes.** For a
-natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $C_A(n)$ denote the least positive
-integer $k$ such that every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}/n\mathbb{Z}$ has a block of
-consecutive terms $x_s, \dots, x_t$ with $s \le t$ and weights $a_s, \dots, a_t \in A$ such that
-$a_s x_s + \dots + a_t x_t = 0$. Let $p'$ and $q$ be distinct primes with $p' \ge 7$ and
-$q \ge 7$, let $n = p'q$, and let $L(n;p')$ be the set of units $x$ of $\mathbb{Z}/n\mathbb{Z}$
-whose Jacobi symbol $\left(\frac{x}{n}\right)$ equals the Legendre symbol
-$\left(\frac{x}{p'}\right)$. Then $C_{L(n;p')}(n) = 6$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theorem 36
-(`jis-2024-24.1.7-thm-36`). -/
-public theorem_wanted jacobi_eq_legendre_consecutive_constant_two_primes (p' q : ℕ)
-    (hp' : p'.Prime) (hq : q.Prime) (hne : p' ≠ q) (h7p : 7 ≤ p') (h7q : 7 ≤ q) :
-    IsLeast (consecutiveSet (p' * q) (jacobiEqSet (p' * q) p')) 6
 
 end
 

@@ -29,7 +29,7 @@ namespace MathlibExt.Probability.NonuniquenessClusterEndsAMR99Problem0085Wanted
 /-!
 Source: I. Benjamini and O. Schramm, Percolation beyond ℤ^d, many questions and a few answers,
 Electron. Comm. Probab. 1 (1996), 71-82, Conjecture 5. UnsolvedMath record UM-10000085
-(`AMR-099-0085`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-099-0085`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Bernoulli bond percolation with MathlibExt's product law `gbernoulliLaw`, open clusters `gcluster`
 and critical probability `criticalProb`; quasi-transitive (Benjamini–Schramm: almost transitive)
