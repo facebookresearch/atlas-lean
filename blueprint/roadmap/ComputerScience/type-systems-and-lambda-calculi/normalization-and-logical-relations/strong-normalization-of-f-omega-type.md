@@ -6,13 +6,13 @@ $(\square, \square)$. A *constructor* of kind $K$ in a context $\Gamma$ is a ter
 - **Strong normalization.** If $\Gamma \vdash A : B$ in $F_\omega$ then $A$ and $B$ are strongly normalizing: every $\beta$-reduction sequence starting from them is
   finite. In particular every well-kinded constructor is strongly normalizing under type-level $\beta$-reduction.
 
-Together with the [Church–Rosser property of type-beta conversion](../system-f-2/type-beta-confluence-and-conversion-inversion/join.md), every well-kinded constructor has a unique $\beta$-normal form, and two well-kinded constructors are $\beta$-convertible, which is
+Together with the [Church–Rosser property of type-beta conversion](../system-f-omega/type-beta-confluence-and-conversion-inversion/join.md), every well-kinded constructor has a unique $\beta$-normal form, and two well-kinded constructors are $\beta$-convertible, which is
 the type equivalence used by the conversion rule, exactly when their normal forms coincide up to renaming of bound variables.
 
 ## Depends on
 
-- [Church–Rosser property of type-beta conversion](../system-f-2/type-beta-confluence-and-conversion-inversion/join.md)
-- [Intrinsically kinded Fω type operators](../system-f-2/intrinsically-kinded-type-operators-for-pure-f/ty.md)
+- [Church–Rosser property of type-beta conversion](../system-f-omega/type-beta-confluence-and-conversion-inversion/join.md)
+- [Intrinsically kinded Fω type operators](../system-f-omega/intrinsically-kinded-type-operators-for-pure-f/ty.md)
 
 ## Sources
 
