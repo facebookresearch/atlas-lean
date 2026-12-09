@@ -36,7 +36,10 @@ positive; the two inventories record total AT and GC length separately.
 
 Source: M. Hillebrand, G. Paterson-Jones, G. Kalosakas and C. Skokos, *Distribution of Base Pair
 Alternations in a Periodic DNA Chain: Application of Pólya Counting to a Physical System*,
-Regular and Chaotic Dynamics 23 (2018), 135–151, §§2.3, 2.5 and 3.
+Regular and Chaotic Dynamics 23 (2018), 135–151. In §2.3, Theorem 1, (2.9), uses a single total
+weight; its corollary, (2.12), records the two totals separately. The coefficientwise proof is
+private to the block model. The proof of Lemma 4 in §2.5 identifies the positive-length series;
+the finite-cutoff identities below are derived here. The dihedral formulas are in §3.
 -/
 
 @[expose] public section
@@ -52,15 +55,15 @@ open Finset Polynomial
 /-- For a permutation `p` of any type `X`, identify each position `i` with `p i`. The resulting
 classes include the one-element cycles. Source: Hillebrand et al., §2.3 (cycles in (2.8));
 the quotient presentation is used here. -/
-def Cycle {X : Type*} (p : Equiv.Perm X) := Quot (fun i j => p i = j)
+private def Cycle {X : Type*} (p : Equiv.Perm X) := Quot (fun i j => p i = j)
 
 /-- The class of a position in the cycle quotient of a permutation. Source: Hillebrand et al.,
 §2.3 (cycles in (2.8)); this projection implements that quotient. -/
-def cycleClass {X : Type*} (p : Equiv.Perm X) : X → Cycle p := Quot.mk _
+private def cycleClass {X : Type*} (p : Equiv.Perm X) : X → Cycle p := Quot.mk _
 
 /-- A permutation of a finite type has a finite set of cycles. Derived here from the quotient
 presentation of the cycles in Hillebrand et al., §2.3. -/
-instance {X : Type*} [Finite X] (p : Equiv.Perm X) : Finite (Cycle p) :=
+private instance {X : Type*} [Finite X] (p : Equiv.Perm X) : Finite (Cycle p) :=
   Finite.of_surjective (cycleClass p) (fun q => Quot.inductionOn q fun i => ⟨i, rfl⟩)
 
 private theorem proj_step {X : Type*} (p : Equiv.Perm X) (i : X) :
@@ -69,19 +72,19 @@ private theorem proj_step {X : Type*} (p : Equiv.Perm X) (i : X) :
 
 /-- For a permutation of a finite type and one of its cycles, the cycle length is the number
 of positions in that class. Source: Hillebrand et al., §2.3, (2.8). -/
-noncomputable def cycleLength {X : Type*} [Finite X] (p : Equiv.Perm X) (q : Cycle p) : ℕ :=
+private noncomputable def cycleLength {X : Type*} [Finite X] (p : Equiv.Perm X) (q : Cycle p) : ℕ :=
   Nat.card {i // cycleClass p i = q}
 
 /-- For a permutation `p` of a finite type and a natural `k`, the number of its cycles of
 length `k`. Applied to the two restrictions of a partition-preserving action this gives the
 two cycle counts in Hillebrand et al., §2.3, (2.8). -/
-noncomputable def cycleCount {X : Type*} [Finite X] (p : Equiv.Perm X) (k : ℕ) : ℕ :=
+private noncomputable def cycleCount {X : Type*} [Finite X] (p : Equiv.Perm X) (k : ℕ) : ℕ :=
   Nat.card {q : Cycle p // cycleLength p q = k}
 
 /-- For a permutation `p` of a finite type and length-indexed values `v` in a commutative
 monoid, multiply one `v k` for each cycle of length `k`, including fixed points. Source:
 Hillebrand et al., §2.3, the one-part factor of (2.8). -/
-noncomputable def cycleProduct {X R : Type*} [Finite X] [CommMonoid R]
+private noncomputable def cycleProduct {X R : Type*} [Finite X] [CommMonoid R]
     (p : Equiv.Perm X) (v : ℕ → R) : R := by
   classical
   let := Fintype.ofFinite (Cycle p)
@@ -110,8 +113,8 @@ private def fixedEquiv {X A : Type*} (p : Equiv.Perm X) :
 
 /-- For a finite palette `A` with natural weights `w`, the inventory evaluated at the `k`th
 power of the variable is the sum of `X^(k*w c)` over its colors. Source: Hillebrand et al.,
-§2.3, (2.9); nonnegative rather than positive weights are allowed for a finite palette. -/
-noncomputable def inventory {A : Type*} [Fintype A] (w : A → ℕ) (k : ℕ) : ℕ[X] :=
+§2.3, (2.9), one palette factor; the finite-palette extension to weight zero is derived here. -/
+private noncomputable def inventory {A : Type*} [Fintype A] (w : A → ℕ) (k : ℕ) : ℕ[X] :=
   ∑ c, Polynomial.X ^ (k * w c)
 
 private theorem coeff_sum_monomials {A : Type*} [Fintype A] (w : A → ℕ) (n : ℕ) :
@@ -148,7 +151,7 @@ private theorem fixedCoeff {X A : Type*} [Fintype X] [Fintype A] (p : Equiv.Perm
 /-- A partition-preserving action on `X ⊕ Y` is specified by two permutation representations
 of the same group `G`, one on each part. There is no transitivity or faithfulness assumption.
 Source: Hillebrand et al., §2.3, definition of a partition-preserving action. -/
-structure BipartiteAction (G X Y : Type*) [Group G] where
+private structure BipartiteAction (G X Y : Type*) [Group G] where
   /-- The representation of `G` on the first part (Hillebrand et al., §2.3). -/
   left : G →* Equiv.Perm X
   /-- The representation of `G` on the second part (Hillebrand et al., §2.3). -/
@@ -157,7 +160,7 @@ structure BipartiteAction (G X Y : Type*) [Group G] where
 /-- For an action on two parts, the permutation induced by `g` on their disjoint union acts
 on each summand by its own representation. Source: Hillebrand et al., §2.3, partition-preserving
 action; this is the sum-type realization of the two restrictions. -/
-def BipartiteAction.onSum {G X Y : Type*} [Group G] (D : BipartiteAction G X Y) :
+private def BipartiteAction.onSum {G X Y : Type*} [Group G] (D : BipartiteAction G X Y) :
     G →* Equiv.Perm (X ⊕ Y) where
   toFun g := Equiv.sumCongr (D.left g) (D.right g)
   map_one' := by ext (x | y) <;> simp
@@ -182,7 +185,7 @@ private theorem restrictRep {G X Z : Type*} [Group G] (ρ : G →* Equiv.Perm Z)
 preserved in both directions by every group element if and only if the action is the sum
 of two permutation representations of that group. Source: Hillebrand et al., §2.3,
 definition of a partition-preserving action; the equivalence of representations is derived here. -/
-theorem partitionPreserving_iff {G X Y : Type*} [Group G] (ρ : G →* Equiv.Perm (X ⊕ Y)) :
+private theorem partitionPreserving_iff {G X Y : Type*} [Group G] (ρ : G →* Equiv.Perm (X ⊕ Y)) :
     (∀ g z, (ρ g z).isLeft = z.isLeft) ↔ ∃ D : BipartiteAction G X Y, D.onSum = ρ := by
   constructor
   · intro h
@@ -203,15 +206,15 @@ theorem partitionPreserving_iff {G X Y : Type*} [Group G] (ρ : G →* Equiv.Per
 /-- For a finite group acting on two finite position types, evaluate its bipartite cycle index
 at two sequences in a commutative rational algebra: average the product of the two cycle
 monomials over the group. Source: Hillebrand et al., §2.3, (2.8). -/
-noncomputable def bipartiteCycleIndex {G X Y R : Type*} [Group G] [Fintype G] [Finite X]
+private noncomputable def bipartiteCycleIndex {G X Y R : Type*} [Group G] [Fintype G] [Finite X]
     [Finite Y] [CommSemiring R] [Algebra ℚ R] (D : BipartiteAction G X Y) (u v : ℕ → R) : R :=
   (Fintype.card G : ℚ)⁻¹ • ∑ g, cycleProduct (D.left g) u * cycleProduct (D.right g) v
 
 /-- For finite position sets and palettes with natural weights, a valid coloring of
 bidegree `(a,b)` assigns the first palette on the first part with total `a`, and independently
-the second palette on the second part with total `b`. Source: Hillebrand et al., §2.3, (2.9);
-the weight fiber is taken here to state the theorem coefficientwise. -/
-abbrev Colorings (X Y : Type*) [Fintype X] [Fintype Y] {A B : Type*} (u : A → ℕ) (v : B → ℕ)
+the second palette on the second part with total `b`. Source: Hillebrand et al., §2.3,
+corollary (2.12); the weight fiber is taken here to state it coefficientwise. -/
+private abbrev Colorings (X Y : Type*) [Fintype X] [Fintype Y] {A B : Type*} (u : A → ℕ) (v : B → ℕ)
     (a b : ℕ) := {f : X → A // ∑ i, u (f i) = a} × {f : Y → B // ∑ i, v (f i) = b}
 
 private instance {X Y A B : Type*} [Fintype X] [Fintype Y] [Finite A] [Finite B]
@@ -220,15 +223,15 @@ private instance {X Y A B : Type*} [Fintype X] [Fintype Y] [Finite A] [Finite B]
 
 /-- Reindex a coloring of prescribed total natural weight by the inverse of a permutation of
 its finite position set. Derived here for the valid colorings of Hillebrand et al., §2.3. -/
-def transport {X A : Type*} [Fintype X] {w : A → ℕ} {n : ℕ} (p : Equiv.Perm X)
+private def transport {X A : Type*} [Fintype X] {w : A → ℕ} {n : ℕ} (p : Equiv.Perm X)
     (c : {f : X → A // ∑ i, w (f i) = n}) : {f : X → A // ∑ i, w (f i) = n} :=
   ⟨fun i => c.val (p.symm i), (p.symm.sum_comp (fun i => w (c.val i))).trans c.property⟩
 
 /-- For two finite position sets, a group acting separately on them and any two weighted
 palettes, inverse reindexing acts on the colorings of prescribed totals. Source: Hillebrand
 et al., §2.3, action on valid colorings; preservation of the totals is derived here. -/
-@[instance_reducible] def coloringAction {G X Y A B : Type*} [Group G] [Fintype X] [Fintype Y]
-    (D : BipartiteAction G X Y) (u : A → ℕ) (v : B → ℕ) (a b : ℕ) :
+@[instance_reducible] private def coloringAction {G X Y A B : Type*} [Group G]
+    [Fintype X] [Fintype Y] (D : BipartiteAction G X Y) (u : A → ℕ) (v : B → ℕ) (a b : ℕ) :
     MulAction G (Colorings X Y u v a b) where
   smul g c := (transport (D.left g) c.1, transport (D.right g) c.2)
   one_smul c := by
@@ -242,10 +245,9 @@ et al., §2.3, action on valid colorings; preservation of the totals is derived 
 
 /-- For finite positions with a partition-preserving action of `G`, two palettes, natural
 weights and totals `a,b`, the natural cardinality of the orbits of valid colorings of those
-totals (zero if infinite). The group
-acts by inverse reindexing on each part. Source: Hillebrand et al., §2.3, (2.9), by bidegree;
-used for finite palettes below. -/
-noncomputable def orbitCount {G X Y A B : Type*} [Group G] [Fintype X] [Fintype Y]
+totals (zero if infinite). The group acts by inverse reindexing on each part. Source:
+Hillebrand et al., §2.3, corollary (2.12); the natural cardinality convention is used here. -/
+private noncomputable def orbitCount {G X Y A B : Type*} [Group G] [Fintype X] [Fintype Y]
     (D : BipartiteAction G X Y) (u : A → ℕ) (v : B → ℕ) (a b : ℕ) : ℕ := by
   let := coloringAction D u v a b
   exact Nat.card (Quotient (MulAction.orbitRel G (Colorings X Y u v a b)))
@@ -261,9 +263,9 @@ private theorem transport_eq {X A : Type*} [Fintype X] {w : A → ℕ} {n : ℕ}
 natural weights `u,v`, the number of orbits at totals `a,b`, multiplied by the group order,
 is the sum over group elements of the products of the degree-`a` and degree-`b` coefficients
 of their two cycle inventories. Each length-`k` cycle receives the palette inventory at the
-`k`th power of its variable. This is the denominator-cleared coefficient form of Hillebrand
-et al., Theorem 1, §2.3, (2.9), allowing weight zero for finite palettes. -/
-theorem bipartitePolya {G X Y A B : Type*} [Group G] [Fintype G] [Fintype X] [Fintype Y]
+`k`th power of its variable. Source: Hillebrand et al., §2.3, corollary (2.12) to Theorem 1;
+the denominator-cleared coefficient form with finite palettes allowing zero is derived here. -/
+private theorem bipartitePolya {G X Y A B : Type*} [Group G] [Fintype G] [Fintype X] [Fintype Y]
     [Fintype A] [Fintype B] (D : BipartiteAction G X Y) (u : A → ℕ) (v : B → ℕ) (a b : ℕ) :
     orbitCount D u v a b * Fintype.card G = ∑ g,
       (cycleProduct (D.left g) (inventory u)).coeff a *
@@ -297,7 +299,7 @@ theorem bipartitePolya {G X Y A B : Type*} [Group G] [Fintype G] [Fintype X] [Fi
 lengths from zero through `card X`, the cycle product equals the product of `v k` raised to
 the number of length-`k` cycles. Source: Hillebrand et al., §2.3, (2.8); this regroups the
 individual cycle factors used here. -/
-theorem cycleProduct_eq_counts {X R : Type*} [Fintype X] [CommMonoid R] (p : Equiv.Perm X)
+private theorem cycleProduct_eq_counts {X R : Type*} [Fintype X] [CommMonoid R] (p : Equiv.Perm X)
     (v : ℕ → R) : cycleProduct p v =
       ∏ k ∈ range (Fintype.card X + 1), v k ^ cycleCount p k := by
   classical
@@ -317,9 +319,9 @@ private theorem mapProduct {X R S : Type*} [Finite X] [CommSemiring R] [CommSemi
 /-- For a finite group acting separately on two finite position sets, finite color palettes
 of natural weights `u,v`, and totals `a,b`, the degree-`a,b` coefficient of the evaluated
 bipartite cycle index equals the number of coloring orbits of that weight. The inner variable
-records the first part, the outer variable the second. Source: Hillebrand et al., Theorem 1,
-§2.3, (2.9); this polynomial form allows finite palettes to include weight zero. -/
-theorem orbitCount_eq_cycleIndex_coeff {G X Y A B : Type*} [Group G] [Fintype G] [Fintype X]
+records the first part, the outer variable the second. Source: Hillebrand et al., §2.3,
+corollary (2.12); the polynomial form allowing weight zero for finite palettes is derived here. -/
+private theorem orbitCount_eq_cycleIndex_coeff {G X Y A B : Type*} [Group G] [Fintype G] [Fintype X]
     [Fintype Y] [Fintype A] [Fintype B] (D : BipartiteAction G X Y) (u : A → ℕ) (v : B → ℕ)
     (a b : ℕ) : (orbitCount D u v a b : ℚ) =
       ((bipartiteCycleIndex D (fun k => C ((inventory u k).map (Nat.castRingHom ℚ)))
@@ -354,9 +356,9 @@ private def cutEquiv {X A : Type*} [Fintype X] (w : A → ℕ) (n : ℕ) :
 /-- For finite positions, a group preserving the two parts and arbitrary palettes of natural
 weights, the orbit count at totals `a,b` is unchanged on restricting the two palettes to
 weights at most `a,b`, respectively. Thus locally finite palettes need only finite polynomial
-inventories at each bidegree. Source: derived here for the generating functions of Hillebrand
-et al., §2.3, (2.9) and (2.12). -/
-theorem orbitCount_cutoff {G X Y A B : Type*} [Group G] [Fintype X] [Fintype Y]
+inventories at each bidegree. Derived here for the bivariate generating function of Hillebrand
+et al., §2.3, corollary (2.12). -/
+private theorem orbitCount_cutoff {G X Y A B : Type*} [Group G] [Fintype X] [Fintype Y]
     (D : BipartiteAction G X Y) (u : A → ℕ) (v : B → ℕ) (a b : ℕ) :
     orbitCount D u v a b = orbitCount D (fun c : {c // u c ≤ a} => u c.val)
       (fun c : {c // v c ≤ b} => v c.val) a b := by
@@ -376,10 +378,10 @@ theorem orbitCount_cutoff {G X Y A B : Type*} [Group G] [Fintype X] [Fintype Y]
 natural weights `u,v`, and totals `a,b`, assume that the colors of weight at most the
 corresponding total can be finitely enumerated on each side. The orbit count at `(a,b)`
 is the `(a,b)` coefficient of the bipartite cycle index evaluated with these two truncated
-inventories. Source: Hillebrand et al., Theorem 1, §2.3, (2.9), coefficientwise for locally
-finite palettes; allowing weight zero under the stated finiteness condition is derived here. -/
-theorem bipartitePolya_of_finite_cutoffs {G X Y A B : Type*} [Group G] [Fintype G] [Fintype X]
-    [Fintype Y] (D : BipartiteAction G X Y) (u : A → ℕ) (v : B → ℕ) (a b : ℕ)
+inventories. Source: Hillebrand et al., §2.3, corollary (2.12); the finite-cutoff form
+allowing weight zero under the stated finiteness condition is derived here. -/
+private theorem bipartitePolya_of_finite_cutoffs {G X Y A B : Type*} [Group G] [Fintype G]
+    [Fintype X] [Fintype Y] (D : BipartiteAction G X Y) (u : A → ℕ) (v : B → ℕ) (a b : ℕ)
     [Fintype {c // u c ≤ a}] [Fintype {c // v c ≤ b}] :
     let u' (c : {c // u c ≤ a}) := u c.val
     let v' (c : {c // v c ≤ b}) := v c.val
@@ -413,20 +415,54 @@ adds `k` on both parts. The reflection `sr k` sends the AT index `i` to `-1-i-k`
 following GC index to `-2-i-k`. This representation is defined for every natural `m`;
 the finite circular-chain model uses `m > 0`. Source: Hillebrand et al., §3, (3.2)–(3.3);
 the choice of origin and reflection generator is made here. -/
-def blockAction (m : ℕ) : BipartiteAction (DihedralGroup m) (ZMod m) (ZMod m) :=
+def blockAction (m : ℕ) : DihedralGroup m →* Equiv.Perm (ZMod m ⊕ ZMod m) where
+  toFun g := Equiv.sumCongr (blockRep 0 g) (blockRep 1 g)
+  map_one' := by ext (x | y) <;> simp
+  map_mul' g h := by ext (x | y) <;> simp
+
+private def blockParts (m : ℕ) : BipartiteAction (DihedralGroup m) (ZMod m) (ZMod m) :=
   ⟨blockRep 0, blockRep 1⟩
 
+private theorem onSum_blockParts (m : ℕ) : (blockParts m).onSum = blockAction m := rfl
+
 /-- For natural `n,k`, the inventory of positive block lengths at most `n` on a cycle of
-length `k`: `X^k + X^(2k) + ⋯ + X^(nk)`. Source: Hillebrand et al., §2.3, (2.12);
-the finite truncation at the required total is used here. -/
-noncomputable def blockInventory (n k : ℕ) : ℕ[X] := inventory (fun c : Fin n => c.val + 1) k
+length `k`: `X^k + X^(2k) + ⋯ + X^(nk)`. Source: Hillebrand et al., §2.5, proof of
+Lemma 4, for the positive-length series. The finite truncation and substitution are made here. -/
+noncomputable def blockInventory (n k : ℕ) : ℕ[X] :=
+  ∑ c : Fin n, Polynomial.X ^ (k * (c.val + 1))
+
+/-- For `m > 0` and a natural total `n`, lengths of the `m` blocks of one kind, indexed by
+`ZMod m`, are encoded by labels `c i : Fin n` with `∑ i, ((c i).val + 1) = n`. Each length
+is one plus the label's natural value. Source: Hillebrand et al., §2.5, block-length weighting;
+the bounded vector type is defined here. -/
+abbrev BlockLengths (m n : ℕ) [NeZero m] :=
+  {c : ZMod m → Fin n // (∑ i, ((c i).val + 1)) = n}
 
 /-- For positive `m` and natural totals `a,b`, count the dihedral orbits of alternating circular
 chains with `m` blocks of each type, `2m` changes of type, and totals `a` AT and `b` GC pairs.
 Colors of the two parts encode lengths `1,…,a` and `1,…,b`. Source: Hillebrand et al., §3;
 the bounded palettes are used here because no block can exceed its total. -/
 noncomputable def chainCount (m : ℕ) [NeZero m] (a b : ℕ) : ℕ :=
-  orbitCount (blockAction m) (fun c : Fin a => c.val + 1) (fun c : Fin b => c.val + 1) a b
+  Nat.card (Quot fun c d : BlockLengths m a × BlockLengths m b =>
+    ∃ g : DihedralGroup m,
+      d.1.val ∘ (blockRep 0 g).symm = c.1.val ∧ d.2.val ∘ (blockRep 1 g).symm = c.2.val)
+
+private theorem chainCount_eq_orbits (m : ℕ) [NeZero m] (a b : ℕ) :
+    chainCount m a b =
+      orbitCount (blockParts m) (fun c : Fin a => c.val + 1) (fun c : Fin b => c.val + 1) a b := by
+  unfold chainCount orbitCount
+  apply Nat.card_congr
+  apply Quot.congrRight
+  intro c d
+  change (∃ g : DihedralGroup m, _ ∧ _) ↔ ∃ g : DihedralGroup m, _ = _
+  apply exists_congr
+  intro g
+  constructor
+  · rintro ⟨hx, hy⟩
+    exact Prod.ext (Subtype.ext hx) (Subtype.ext hy)
+  · intro h
+    exact ⟨congrArg (fun z : BlockLengths m a × BlockLengths m b => z.1.val) h,
+      congrArg (fun z : BlockLengths m a × BlockLengths m b => z.2.val) h⟩
 
 private theorem rotationProduct {m : ℕ} [NeZero m] {R : Type*} [CommMonoid R]
     (k : ZMod m) (v : ℕ → R) : cycleProduct (Equiv.addRight k) v =
@@ -616,8 +652,8 @@ private theorem dihedralSum {m : ℕ} [NeZero m] (F : DihedralGroup m → ℕ) :
   rfl
 
 private theorem reflectionTerm {m : ℕ} [NeZero m] (a b : ℕ) (i : ZMod m) :
-    (cycleProduct ((blockAction m).left (.sr i)) (blockInventory a)).coeff a *
-        (cycleProduct ((blockAction m).right (.sr i)) (blockInventory b)).coeff b =
+    (cycleProduct ((blockParts m).left (.sr i)) (blockInventory a)).coeff a *
+        (cycleProduct ((blockParts m).right (.sr i)) (blockInventory b)).coeff b =
       if Odd m then axisCoeff m a 1 * axisCoeff m b 1 else if Even i.val then
         axisCoeff m a 0 * axisCoeff m b 2 else axisCoeff m a 2 * axisCoeff m b 0 := by
   have h (o : ZMod m) (n : ℕ) : (cycleProduct (blockPerm o (.sr i)) (blockInventory n)).coeff n =
@@ -638,11 +674,12 @@ private theorem chainSum (m : ℕ) [NeZero m] (a b : ℕ) :
       if Odd m then m * (axisCoeff m a 1 * axisCoeff m b 1)
       else (m/2) * (axisCoeff m a 0 * axisCoeff m b 2) +
         (m/2) * (axisCoeff m a 2 * axisCoeff m b 0) := by
-  let D := blockAction m
+  let D := blockParts m
   let F (g : DihedralGroup m) := (cycleProduct (D.left g) (blockInventory a)).coeff a *
       (cycleProduct (D.right g) (blockInventory b)).coeff b
   have h := bipartitePolya D (fun c : Fin a => c.val + 1) (fun c : Fin b => c.val + 1) a b
-  change chainCount m a b * _ = ∑ g, F g at h
+  change orbitCount (blockParts m) _ _ a b * _ = ∑ g, F g at h
+  rw [← chainCount_eq_orbits] at h
   rw [DihedralGroup.card, dihedralSum F] at h
   rw [h]
   congr 1
@@ -652,8 +689,8 @@ private theorem chainSum (m : ℕ) [NeZero m] (a b : ℕ) :
     rw [MetaMathlibExt.sum_zmod_addOrderOf m (fun d =>
       (blockInventory a d ^ (m/d)).coeff a * (blockInventory b d ^ (m/d)).coeff b)]
     simp [rotationNumerator, mul_assoc]
-  · change (∑ i : ZMod m, (cycleProduct ((blockAction m).left (.sr i)) (blockInventory a)).coeff a *
-      (cycleProduct ((blockAction m).right (.sr i)) (blockInventory b)).coeff b) = _
+  · change (∑ i : ZMod m, (cycleProduct ((blockParts m).left (.sr i)) (blockInventory a)).coeff a *
+      (cycleProduct ((blockParts m).right (.sr i)) (blockInventory b)).coeff b) = _
     simp_rw [reflectionTerm]
     split_ifs with ho
     · simp [ZMod.card]
@@ -701,7 +738,7 @@ private theorem tupleInventory (n k l : ℕ) :
   classical
   calc
     _ = ∏ _ : Fin l, (∑ c : Fin n, (Polynomial.X : ℕ[X]) ^ (k * (c.val+1))) := by
-      simp [blockInventory, inventory]
+      simp [blockInventory]
     _ = _ := by
       rw [Fintype.prod_sum]
       apply Fintype.sum_congr
@@ -801,7 +838,8 @@ theorem chainCount_eq_countByLengths (m : ℕ) [NeZero m] (a b : ℕ) :
 
 /-- The formal series for positive block lengths has rational coefficient zero in degree zero
 and one in every positive degree, and multiplication by `1-X` gives `X` (the formal meaning
-of `X/(1-X)`). Source: Hillebrand et al., §2.3, (2.12), positive-length inventory. -/
+of `X/(1-X)`). Source: Hillebrand et al., §2.5, proof of Lemma 4, which derives
+`f(X) = X(1-X)⁻¹` from the positive-length series; the identity here clears the denominator. -/
 theorem blockLength_geometric :
     PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else 1) * (1 - PowerSeries.X) =
       PowerSeries.X := by
@@ -813,7 +851,8 @@ theorem blockLength_geometric :
 
 /-- At every degree `r ≤ n`, the length inventory truncated at `n` has the same coefficient
 as the formal series with one color in each positive degree and none in degree zero.
-Derived here for Hillebrand et al., §2.3, (2.12), by the single-block coefficient formula. -/
+The unbounded series is from Hillebrand et al., §2.5, proof of Lemma 4; agreement through
+the cutoff is derived here by the single-block coefficient formula. -/
 theorem blockInventory_truncation (n r : ℕ) (hr : r ≤ n) :
     ((blockInventory n 1).coeff r : ℚ) =
       PowerSeries.coeff r (PowerSeries.mk (fun j => if j = 0 then (0 : ℚ) else 1)) := by
@@ -824,10 +863,11 @@ theorem blockInventory_truncation (n r : ℕ) (hr : r ≤ n) :
 
 private theorem chainCount_one_pos (a b : ℕ) (ha : 0 < a) (hb : 0 < b) : 0 < chainCount 1 a b := by
   classical
+  rw [chainCount_eq_orbits]
   let u (x : Fin a) := x.val + 1
   let v (x : Fin b) := x.val + 1
   let S := Colorings (ZMod 1) (ZMod 1) u v a b
-  let := coloringAction (blockAction 1) u v a b
+  let := coloringAction (blockParts 1) u v a b
   let c : S := (⟨fun _ => ⟨a-1, by omega⟩, by simp [u, Nat.sub_add_cancel ha]⟩,
       ⟨fun _ => ⟨b-1, by omega⟩, by simp [v, Nat.sub_add_cancel hb]⟩)
   let : Nonempty (Quotient (MulAction.orbitRel (DihedralGroup 1) S)) := ⟨Quotient.mk _ c⟩
