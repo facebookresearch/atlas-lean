@@ -10,17 +10,17 @@ $$
 
 This is an identity for all nine entries, not just for the trace. It requires no equilibrium distribution, isotropy or fluid closure.
 
-## Depends on
-
-- [Velocity moments of a plasma species](species-velocity-moments.md)
-
-## Proof depends on
-
-- [Velocity moments of a plasma species](species-velocity-moments.md)
-
 ## Expansion
 
 Set $w_i=v_i-u_i$. The integral of $w_i f$ is $\Gamma_i-nu_i=0$. Expand $v_i v_j=(u_i+w_i)(u_j+w_j)$; both cross terms integrate to zero. The other terms are the bulk flux and the pressure. Alternatively, $f(v)d^3v/n$ is a probability measure: under it $u_i$ is the mean of $v_i$ and $P_{ij}/(mn)$ is the covariance of the two coordinate functions. The usual covariance identity applies because both coordinates are square-integrable. A rest frame ($u=0$) removes only the bulk term.
+
+Statement prerequisites:
+
+- [Velocity moments of a plasma species](species-velocity-moments.md)
+
+Proof prerequisites:
+
+- [Velocity moments of a plasma species](species-velocity-moments.md)
 
 ## Sources
 
