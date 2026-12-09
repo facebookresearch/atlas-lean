@@ -26551,6 +26551,7 @@
   "WantedExt/Combinatorics/AlgebraicLogarithmicModelWanted": {"to": "Combinatorics/elementary-enumeration/analytic-combinatorics", "title": "Singularity analysis"},
   "WantedExt/Combinatorics/AlmostSubspaceInSumsetWanted": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Large subspaces in sumsets"},
   "WantedExt/Combinatorics/AlternatingSignMatrixWanted": {"to": "Combinatorics/symmetric-functions-q-analogues", "title": "Alternating sign matrices and Robbins numbers"},
+  "WantedExt/Combinatorics/AngularLogarithmTaylorWanted": {"to": "Combinatorics/elementary-enumeration/analytic-combinatorics", "title": "Saddle-point methods"},
   "WantedExt/Combinatorics/ArithmeticalStructureCoconutTreeWanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Arithmetical structures on graphs"},
   "WantedExt/Combinatorics/AztecDragonPowerOfTwoAMR122Problem0015Wanted": {"to": "Combinatorics/tilings-board-placements", "title": "Aztec dragon tilings"},
   "WantedExt/Combinatorics/BalancedRyserCounterexamplesWanted": {"to": "Combinatorics/extremal-set-theory/hypergraph-colouring-matching", "title": "Balanced counterexamples to Ryser's conjecture"},
