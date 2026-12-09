@@ -6,12 +6,11 @@ For every real $\delta > 0$, there exists a constant $c(\delta) > 0$ depending o
 
 $$|S| \ge c(\delta) \log_2 n.$$
 
-Writing $d = |S|$ and $D = \mathrm{diam}(\mathrm{Cay}(G, S))$, commutativity implies that every element of $G$ has the form $s_1^{a_1} \cdots s_d^{a_d}$ with $\sum_{i=1}^d |a_i| \le D$, whence $n \le 2^d \binom{D + d}{d}$. Because vertex expansion with parameter $\delta$ multiplies ball sizes by at least $1 + \delta$ up to size $n / 2$, the diameter satisfies $D \le c_0(\delta) \log_2 n$, which combined with the abelian ball bound forces $d \ge c(\delta) \log_2 n$. In particular, no sequence of finite abelian groups of unbounded order can form a bounded-degree family of vertex expanders.
-
 ## Depends on
 
 - [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 - [Uniform vertex expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-uniform-vertex-expander.md)
+- [Abelian group](../../group-basics/abelian-group.md)
 
 ## Proof depends on
 

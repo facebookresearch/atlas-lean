@@ -4,12 +4,13 @@ Every connected undirected Cayley graph on a finite abelian group of order at le
 
 Let $G$ be a finite abelian group of order $|G| \ge 3$, and let $S \subseteq G \setminus \{1\}$ be a symmetric generating set ($S = S^{-1}$, $\langle S \rangle = G$). Then the undirected simple Cayley graph $\mathrm{Cay}(G, S)$ contains a Hamiltonian cycle.
 
-The lower bound $|G| \ge 3$ is sharp: for $|G| = 2$ the unique connected Cayley graph is $K_2$, which has a Hamiltonian path but no simple cycle. A standard induction on the number of generators decomposes $\mathrm{Cay}(G, S)$ into coset copies of a subgroup Cayley graph linked cyclically by an additional generator, splicing their Hamiltonian cycles together.
+The lower bound $|G| \ge 3$ is sharp: for $|G| = 2$ the unique connected Cayley graph is $K_2$, which has a Hamiltonian path but no simple cycle.
 
 ## Depends on
 
 - [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 - [Graph with a Hamiltonian cycle](../../../GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/has-hamiltonian-cycle.md)
+- [Abelian group](../../group-basics/abelian-group.md)
 
 ## Proof depends on
 

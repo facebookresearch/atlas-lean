@@ -6,11 +6,10 @@ There exist universal constants $k \in \mathbb{N}$ and $\varepsilon > 0$ such th
 
 $$\kappa(G, S) \ge \varepsilon.$$
 
-This follows immediately by taking the maximum generator bound and minimum Kazhdan constant across the Kassabov–Lubotzky–Nikolov theorem (covering all non-Suzuki non-abelian finite simple groups) and the Breuillard–Green–Tao theorem (covering the Suzuki groups ${}^2 B_2(2^{2m+1})$).
-
 ## Depends on
 
 - [Kazhdan constant of a finite group with respect to a subset](kazhdan-constant-of-a-finite-group.md)
+- [Simple group](../../group-basics/simple-group.md)
 
 ## Proof depends on
 
