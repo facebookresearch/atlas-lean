@@ -12,13 +12,11 @@ $$\mathrm{NB}_{\mathrm{none}}(p_t) = 0, \qquad \mathrm{NB}_{\mathrm{all}}(p_t) =
 
 Plotting $p_t \mapsto \mathrm{NB}(\hat{D}; p_t)$ alongside $\mathrm{NB}_{\mathrm{none}}(p_t)$ and $\mathrm{NB}_{\mathrm{all}}(p_t)$ gives the **decision curve** of $\hat{D}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Binary cost rule](../binary-unequal-cost-bayes-adapter/binary-cost-rule.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
