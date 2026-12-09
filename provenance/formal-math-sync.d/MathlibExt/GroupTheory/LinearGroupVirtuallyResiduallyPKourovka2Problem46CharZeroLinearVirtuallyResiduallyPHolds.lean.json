@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/LinearGroupVirtuallyResiduallyPKourovka2Problem46CharZeroLinearVirtuallyResiduallyPHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "45cbeeb18c34b812bf3a58017a5a157aca1482c641bc9e315a195459efdbaddb", "rationale": "Moved `IsVirtuallyResiduallyFiniteP`, `charZeroLinearVirtuallyResiduallyP` from WantedExt/GroupTheory/LinearGroupVirtuallyResiduallyPKourovka2Problem46Wanted.lean when `charZeroLinearVirtuallyResiduallyP_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}

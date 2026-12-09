@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/LinearGroupVirtuallyResiduallyPKourovka2Problem46Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "03c9555952a9077bf273733575e96af8af67a63ac912174a48596a1004a174fe", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0120a102dee37b136a55b7a1ff4208e93cf11a389ef5090aced9b34c6e0d4d13"}
+    {"path": "WantedExt/GroupTheory/LinearGroupVirtuallyResiduallyPKourovka2Problem46Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1364b6da4a0b5fac3c7cab6391ae53adc82cc749258669dc40999b01c305549a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Move the proved `charZeroLinearVirtuallyResiduallyP_holds` to MathlibExt/GroupTheory/LinearGroupVirtuallyResiduallyPKourovka2Problem46CharZeroLinearVirtuallyResiduallyPHolds.lean and re-export it here.", "upstream_sha256": "0120a102dee37b136a55b7a1ff4208e93cf11a389ef5090aced9b34c6e0d4d13"}
   ]
 }
