@@ -1,5 +1,7 @@
 # Positive semidefiniteness and trace of the normalized matching covariance
 
+The following is claimed in the openai/math matching-entropy formal development (revision 3344da59).
+
 Let $p$ be any probability law on the labelled perfect matchings of a finite loopless multigraph on $2m$ vertices, with $m$ a nonnegative integer. For each edge label $e$, write $x_e=\Pr_p(e\in M)$. Put $S=\{e:x_e>0\}$ and $s=|S|$. For $M$ sampled from $p$, define a vector indexed only by $S$ and its covariance matrix by
 
 $$
@@ -16,10 +18,6 @@ Then $C$ is positive semidefinite and $\operatorname{tr} C=s-m$. Neither entropy
 ## Proof depends on
 
 - [Is Labelled Perfect Matching iff card incident](../is-labelled-perfect-matching-iff-card-in.md)
-
-## Proof sketch
-
-The columns $\sqrt{p_M}\,b_M$ give a matrix $B$ with $C=BB^{\mathsf T}$. On the diagonal, the variance of the edge indicator is $x_e(1-x_e)$, so normalization gives $C_{ee}=1-x_e$. Each matching covers the $2m$ vertices in pairs and hence uses $m$ edges. Averaging gives $\sum_{e\in S}x_e=m$, and summing the diagonal gives the trace formula.
 
 ## Sources
 

@@ -1,5 +1,7 @@
 # Attainment of the maximum barrier deficit
 
+The following is claimed in the openai/math matching-entropy formal development (revision 3344da59).
+
 Let $G$ be a finite loopless multigraph with labelled edges, an even number of vertices, and at least one perfect matching. On its perfect-matching polytope $P$, write $F(y)=-\sum_e y_e\log y_e$ and let $H(y)$ be the supremum of the entropies of matching laws with marginals $y$. Logarithms are natural, with $0\log 0=0$. For a real parameter $m$, set
 
 $$
@@ -15,10 +17,6 @@ At $m=0$ the correction term is zero (division by zero is taken as zero). There 
 ## Proof depends on
 
 - [Lower semicontinuity of matching entropy at the boundary](boundary-semicontinuity.md)
-
-## Proof sketch
-
-The polytope is the continuous image of the matching-law simplex under the marginal map, and a perfect matching supplies a point in it. The part of $D_m$ depending only on $F$ is continuous. Subtracting the lower semicontinuous $H$ gives an upper semicontinuous function on a nonempty compact set, so its maximum is attained.
 
 ## Sources
 
