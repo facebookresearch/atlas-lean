@@ -572,12 +572,14 @@ private theorem endpoint_power (n₁ n₂ : ℕ) (δ₁ σ₁ σ₂ c s : ℝ)
   have hpow := jointPower_tendsto_atTop (n₁ + n₂ - 3) (Nat.sub_pos_of_lt hn) c hc
   exact hpow.comp hlam
 
-/-- **Power gain from a correlated unaffected trait.** In a backcross or recombinant-inbred
-population, take two nonempty genotype groups with total size `n = n₁ + n₂ > 3`, normal traits
-within each group, common covariance `covariance σ₁ σ₂ ρ`, and mean difference `(δ₁,0)`.
-The exact distributional formulation of the joint two-trait Hotelling test is
-`F(2,n-3;λ₂)`, where `λ₂ = (n₁n₂/n) δᵀΣ⁻¹δ`. At zero noncentrality this is the prerequisite
-central Snedecor law. With positive standard deviations and `δ₁ ≠ 0`, for `-1 < ρ < 1`,
+/-- **Power gain from a correlated unaffected trait.** Take two nonempty genotype groups of
+sizes `n₁, n₂` with `n = n₁ + n₂ > 3`, the covariance `covariance σ₁ σ₂ ρ` and the effect
+vector `(δ₁,0)`, and take the joint test's alternative law to be the noncentral
+`F(2,n-3;λ₂)` law `noncentralFMeasure`, where `λ₂ = (n₁n₂/n) δᵀΣ⁻¹δ`. (Background, not
+proved by this declaration: in a backcross or recombinant-inbred population with normal
+traits within each genotype group and a common covariance, this is the exact law of the
+joint two-trait Hotelling test.) At zero noncentrality this law is the central Snedecor
+law `F(2,n-3)`. With positive standard deviations and `δ₁ ≠ 0`, for `-1 < ρ < 1`,
 `λ₂ = (n₁n₂/n) δ₁²/(σ₁²(1-ρ²)) = λ₁/(1-ρ²)`.
 The noncentrality diverges and joint rejection probability tends to one as `ρ` approaches
 either endpoint from within `(-1,1)`. Sample sizes, degrees of freedom, effect, standard

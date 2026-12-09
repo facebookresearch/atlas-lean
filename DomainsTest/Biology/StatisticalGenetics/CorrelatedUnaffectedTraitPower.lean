@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CorrelatedUnaffectedTraitPower
+import Domains.Biology.StatisticalGenetics.CorrelatedUnaffectedTraitPower
 
 /-! # Tests for power gain from a correlated unaffected trait
 
@@ -20,7 +20,7 @@ and directly by unfolding `jointNoncentrality` and `covariance`, the independenc
 joint noncentrality from `σ₂`, and a larger sample (`n₁ = 3`, `n₂ = 4`).
 -/
 
-namespace DomainsTest.Biology.CorrelatedUnaffectedTraitPower
+namespace DomainsTest.Biology.StatisticalGenetics.CorrelatedUnaffectedTraitPower
 
 open MeasureTheory ProbabilityTheory Filter Set
 open WantedExt.Biology.CorrelatedUnaffectedTraitPowerWanted
@@ -138,4 +138,4 @@ theorem independent_of_second_std :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.1 (1/2) (by norm_num [mem_Ioo])
   rw [h1.2.2, h2.2.2]
 
-end DomainsTest.Biology.CorrelatedUnaffectedTraitPower
+end DomainsTest.Biology.StatisticalGenetics.CorrelatedUnaffectedTraitPower

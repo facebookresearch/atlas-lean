@@ -25807,7 +25807,7 @@
   "WantedExt/Biology/CorrectedTwoColourCharacterizationWanted": {"to": "Biology/phylogenetics", "title": "Best match graphs and orthology"},
   "WantedExt/Biology/CorrelatedCumulativeIncidenceWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/CorrelatedEquilibriaSaddleWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
-  "WantedExt/Biology/CorrelatedUnaffectedTraitPowerWanted": {"to": "Biology/quantitative-genetics", "title": "Informative trait selection for multitrait QTL mapping"},
+  "Domains/Biology/StatisticalGenetics/CorrelatedUnaffectedTraitPower": {"to": "Biology/quantitative-genetics", "title": "Informative trait selection for multitrait QTL mapping"},
   "WantedExt/Biology/CountMatrixCoordinateStorageWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/CoupledLimitCycleSynchronizationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Coupled oscillators"},
   "WantedExt/Biology/CoupledPopulationGrowthRateWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
