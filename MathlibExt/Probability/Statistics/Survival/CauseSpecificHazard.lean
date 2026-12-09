@@ -36,8 +36,8 @@ time `t`, that is, when `∑_{j ≠ c} F_j(t) = 0`.
 
 * `survival P T t`: the survival function `S(t) = P(T > t)`.
 * `causeSpecificHazardQuotient`, `HasCauseSpecificHazardAt`, `causeSpecificHazard`: the
-  conditional difference quotient `P(t < T ≤ t + h, J = c | T > t) / h` (with Mathlib's
-  conditional measure `P[|·]`), the statement that it converges as `h → 0+`, and its limit.
+  conditional difference quotient `P(t < T ≤ t + h, J = c | T > t) / h`, the statement that it
+  converges as `h → 0+`, and its limit.
 
 ## Main results
 
@@ -51,17 +51,21 @@ time `t`, that is, when `∑_{j ≠ c} F_j(t) = 0`.
   identity** in its two forms.
 * `subdistHazard_nonneg`, `subdistHazard_le_causeSpecificHazard`,
   `subdistHazard_eq_causeSpecificHazard_iff`: **the dominance inequality** and its equality case.
-* `subdistHazard_eq_and_le_causeSpecificHazard`: both statements for a differentiable `F_c`.
+* `subdistHazard_eq_and_le_causeSpecificHazard`: both statements at every time `t ≥ 0` with
+  `S(t) > 0`, for a failure time `T > 0` with `F_c` differentiable on `[0, ∞)`.
 
 ## Implementation notes
 
 The cause-specific hazard is defined, like `FineGray.subdistHazard`, as a right limit of
 conditional probabilities rather than as `F_c'(t) / S(t)`; the derivative form is
-`hasCauseSpecificHazardAt_of_hasDerivWithinAt`. The results at a time `t` assume only that `F_c`
-is continuous on a right neighbourhood of `t` and has a right derivative at `t`, not that every
-`F_j` is differentiable. The first form of the identity and the bounds hold for any type of causes;
-the competing-incidence form and the equality case sum over the other causes, so they assume
-finitely many. With a single cause the two hazards are equal.
+`hasCauseSpecificHazardAt_of_hasDerivWithinAt`. The conditional probability given `T > t` is
+Mathlib's conditional measure `P[|{T > t}]`, which is `0` when `P(T > t) = 0`. The results at a
+time `t` assume only that `F_c` is continuous on a right neighbourhood of `t` and has a right
+derivative at `t`, not that every `F_j` is differentiable; the last theorem derives these from
+`T > 0` and the differentiability of `F_c` on `[0, ∞)`, with a one-sided derivative at `0`. The
+first form of the identity and the bounds hold for any type of causes; the competing-incidence form
+and the equality case sum over the other causes, so they assume finitely many. With a single cause
+the two hazards are equal.
 
 ## References
 
@@ -69,7 +73,8 @@ finitely many. With a single cause the two hazards are equal.
   hazard and the subdistribution rate for competing risks data: The Fine–Gray model revisited*,
   Biom. J. 62(3) (2020), 790–807, Sections 2.1–2.2.
 * J. P. Fine and R. J. Gray, *A proportional hazards model for the subdistribution of a competing
-  risk*, J. Amer. Statist. Assoc. 94 (1999), 496–509.
+  risk*, J. Amer. Statist. Assoc. 94 (1999), 496–509, as cited by Putter, Schumacher and van
+  Houwelingen (2020).
 -/
 
 @[expose] public section
@@ -105,8 +110,9 @@ noncomputable def survival (P : Measure Ω) (T : Ω → ℝ) (t : ℝ) : ℝ :=
   P.real {ω | t < T ω}
 
 /-- **Cause-specific hazard quotient.** For a failure time `T`, a failure cause `J`, a cause `c`, a
-time `t` and `h`, the conditional difference quotient `P(t < T ≤ t + h, J = c | T > t) / h`, with
-Mathlib's conditional measure `P[|·]`.
+time `t` and `h`, the conditional probability of `t < T ≤ t + h` and `J = c` given `T > t`, divided
+by `h`: `P(t < T ≤ t + h, J = c | T > t) / h`, where the conditional probability is read as `0` when
+`P(T > t) = 0`.
 
 Source: introduced here, for the quotient whose limit as `Δt ↓ 0` defines the cause-specific hazard
 `α_k(t)` of H. Putter, M. Schumacher and H. C. van Houwelingen, "On the relation between the
@@ -130,9 +136,10 @@ competing risks. -/
 def HasCauseSpecificHazardAt (P : Measure Ω) (T : Ω → ℝ) (J : Ω → ι) (c : ι) (t l : ℝ) : Prop :=
   Tendsto (causeSpecificHazardQuotient P T J c t) (𝓝[>] 0) (𝓝 l)
 
-/-- **Cause-specific hazard.** For a failure time `T`, a failure cause `J` and a cause `c`, the
-cause-specific hazard at time `t`, `λ_c(t) = lim_{h → 0+} P(t < T ≤ t + h, J = c | T > t) / h` (junk
-value when the limit does not exist).
+/-- **Cause-specific hazard of a failure time.** For a failure time `T`, a failure cause `J` and a
+cause `c`, the cause-specific hazard at time `t`,
+`λ_c(t) = lim_{h → 0+} P(t < T ≤ t + h, J = c | T > t) / h`; when the limit does not exist, the
+value is an unspecified real number.
 
 Source: introduced here, for the cause-specific hazard
 `α_k(t) = lim_{Δt ↓ 0} P(Z(t + Δt) = k | Z(t) = 0) / Δt` of H. Putter, M. Schumacher and H. C. van
@@ -230,7 +237,8 @@ theorem causeSpecificHazardQuotient_eq [IsFiniteMeasure P] (hT : Measurable T)
 
 /-- **The cause-specific hazard of a differentiable cumulative incidence.** If `F_c` has right
 derivative `f` at `t`, then the cause-specific hazard of cause `c` at time `t` exists and equals
-`f / S(t)`. (When `S(t) = 0` both sides are `0` by the conventions `P[·|∅] = 0` and `x / 0 = 0`.)
+`f / S(t)`. When `S(t) = 0`, both sides are `0`, with the conditional probability given `T > t` and
+the quotient by `S(t)` read as `0`.
 
 Source: derived here from the definition of the cause-specific hazard `α_k` in H. Putter, M.
 Schumacher and H. C. van Houwelingen, "On the relation between the cause-specific hazard and the
@@ -253,10 +261,11 @@ and `F_c(t) < 1`, then `s ↦ -log (1 - F_c(s))` has derivative `f / (1 - F_c(t)
 the subdistribution hazard of `hasSubdistHazardAt_of_hasDerivWithinAt`:
 `λ*_c(t) = -(d/dt) log (1 - F_c(t))`.
 
-Source: H. Putter, M. Schumacher and H. C. van Houwelingen, "On the relation between the
+Source: derived here, for the expression `λ(t) = -d log{1 - F_1(t)} / dt` of the subdistribution
+hazard in H. Putter, M. Schumacher and H. C. van Houwelingen, "On the relation between the
 cause-specific hazard and the subdistribution rate for competing risks data: The Fine–Gray model
-revisited", Biom. J. 62(3) (2020), 790–807 (read at PubMed Central, PMC7216972), Sect. 2.1
-(`λ(t) = -d log{1 - F_1(t)} / dt`). -/
+revisited", Biom. J. 62(3) (2020), 790–807 (read at PubMed Central, PMC7216972), Sect. 2.1, which is
+stated there for two competing risks. -/
 theorem hasDerivAt_neg_log_one_sub_cif {t f : ℝ} (hd : HasDerivAt (cif P T J c) f t)
     (hlt : cif P T J c t < 1) :
     HasDerivAt (fun s => -Real.log (1 - cif P T J c s)) (f / (1 - cif P T J c t)) t := by
@@ -401,10 +410,24 @@ theorem subdistHazard_eq_causeSpecificHazard_iff [Fintype ι] [DecidableEq ι]
   · intro h
     rw [h, add_zero]
 
-/-- **Cause-specific versus subdistribution hazard identity.** For a measurable failure time `T` and
-a failure cause `J` with finitely many values and measurable level sets under a probability measure
-`P`, if the cumulative incidence function `F_c` of cause `c` is differentiable, then at every time
-`t` with `S(t) > 0`:
+/-- A cumulative incidence function of a failure time `T > 0` that is differentiable on `[0, ∞)` is
+continuous at every `t ≥ 0`. -/
+private lemma continuousAt_cif_of_differentiableOn [IsFiniteMeasure P] (hpos : ∀ᵐ ω ∂P, 0 < T ω)
+    (hF : DifferentiableOn ℝ (cif P T J c) (Ici 0)) {t : ℝ} (ht : 0 ≤ t) :
+    ContinuousAt (cif P T J c) t := by
+  rcases ht.lt_or_eq with ht | rfl
+  · exact ((hF t ht.le).differentiableAt (Ici_mem_nhds ht)).continuousAt
+  · have h0 : ∀ s ∈ Iic (0 : ℝ), cif P T J c s = 0 := fun s hs =>
+      le_antisymm ((cif_mono hs).trans (cif_zero_of_ae_pos hpos).le) measureReal_nonneg
+    have hl : ContinuousWithinAt (cif P T J c) (Iic 0) 0 :=
+      continuousWithinAt_const.congr h0 (h0 0 le_rfl)
+    have h := hl.union (hF 0 le_rfl).continuousWithinAt
+    rwa [Iic_union_Ici, continuousWithinAt_univ] at h
+
+/-- **Cause-specific versus subdistribution hazard identity.** For a measurable failure time `T > 0`
+and a failure cause `J` with finitely many values and measurable level sets under a probability
+measure `P`, if the cumulative incidence function `F_c` of cause `c` is differentiable on `[0, ∞)`,
+with a one-sided derivative at `0`, then at every time `t ≥ 0` with `S(t) > 0`:
 
 1. `λ*_c(t) = S(t) / (1 - F_c(t)) · λ_c(t) = S(t) / (S(t) + ∑_{j ≠ c} F_j(t)) · λ_c(t)`;
 2. `0 ≤ λ*_c(t) ≤ λ_c(t)`, and if `λ_c(t) > 0`, then `λ*_c(t) = λ_c(t)` if and only if
@@ -412,15 +435,16 @@ a failure cause `J` with finitely many values and measurable level sets under a 
 
 Source's version: `λ(t) = r(t) α_1(t)` with
 `r(t) = P(Z(t) = 0) / (P(Z(t) = 0) + P(Z(t) = 2)) = S(t) / (1 - F_1(t))` and `0 ≤ r(t) ≤ 1`, for two
-competing risks, the second the union of all other risks; the equality case is derived here.
+competing risks, the second the union of all other risks.
 
 Source: H. Putter, M. Schumacher and H. C. van Houwelingen, "On the relation between the
 cause-specific hazard and the subdistribution rate for competing risks data: The Fine–Gray model
 revisited", Biom. J. 62(3) (2020), 790–807 (read at PubMed Central, PMC7216972), Sect. 2.1, Eq. (2),
-and Sect. 2.2, Eq. (3) and after it. -/
+and Sect. 2.2, Eq. (3) and after it; derived here: the equality case. -/
 theorem subdistHazard_eq_and_le_causeSpecificHazard [Fintype ι] [DecidableEq ι]
     [IsProbabilityMeasure P] (hT : Measurable T) (hJ : ∀ j, MeasurableSet {ω | J ω = j})
-    (hF : Differentiable ℝ (cif P T J c)) {t : ℝ} (hS : 0 < survival P T t) :
+    (hpos : ∀ᵐ ω ∂P, 0 < T ω) (hF : DifferentiableOn ℝ (cif P T J c) (Ici 0)) {t : ℝ}
+    (ht : 0 ≤ t) (hS : 0 < survival P T t) :
     (subdistHazard P T J c t =
         survival P T t / (1 - cif P T J c t) * causeSpecificHazard P T J c t ∧
       subdistHazard P T J c t = survival P T t /
@@ -431,8 +455,9 @@ theorem subdistHazard_eq_and_le_causeSpecificHazard [Fintype ι] [DecidableEq ι
         (subdistHazard P T J c t = causeSpecificHazard P T J c t ↔
           ∑ j ∈ Finset.univ.erase c, cif P T J j t = 0))) := by
   have hc : ∀ᶠ s in 𝓝[≥] t, ContinuousAt (cif P T J c) s :=
-    Eventually.of_forall fun s => (hF s).continuousAt
-  have hd := (hF t).hasDerivAt.hasDerivWithinAt (s := Ici t)
+    eventually_mem_nhdsWithin.mono fun s (hs : t ≤ s) =>
+      continuousAt_cif_of_differentiableOn hpos hF (ht.trans hs)
+  have hd := ((hF t ht).hasDerivWithinAt).mono (Ici_subset_Ici.2 ht)
   exact ⟨⟨subdistHazard_eq_div_one_sub_cif_mul hT (hJ c) hc hd hS,
       subdistHazard_eq_div_survival_add_sum_mul hT hJ hc hd hS⟩,
     subdistHazard_nonneg hT (hJ c) hc hd,
