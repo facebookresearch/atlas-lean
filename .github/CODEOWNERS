@@ -42,7 +42,9 @@
 /scripts/test_blueprint_workflow.py               @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/test_blueprint_taxonomy.py               @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /website/                                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
-/docs/BLUEPRINT.md                                @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/docs/graph/rules.md                              @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/docs/graph/maintaining.md                        @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/docs/infra/website.md                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /docs/mathgraph-import.md                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/card-moves.d/                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/card-moves.jsonl                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
