@@ -14,12 +14,12 @@ Each fixed assignment survives $m$ independent clauses with probability $q_k^m$.
 
 ## Depends on
 
-- [Proper-clause streams, survival and first failure](proper-clause-stream-and-survival.md)
+- [Proper-clause streams, survival and first failure](../proper-clause-stream-and-survival.md)
 
 ## Proof depends on
 
-- [Common assignment for prefix survival](prefix-survives-iff.md)
-- [Product representation of the stream law](stream-law-eq-infinite-pi.md)
+- [Common assignment for prefix survival](../prefix-survives-iff.md)
+- [Product representation of the stream law](../stream-law-eq-infinite-pi.md)
 
 ## Sources
 

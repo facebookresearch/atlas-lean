@@ -16,8 +16,8 @@ Replace the shorter clauses one at a time by independent blocks of proper $k$-cl
 
 ## Depends on
 
-- [Proper-clause streams, survival and first failure](proper-clause-stream-and-survival.md)
-- [Survival sum formula for lifetime](lifetime-eq-tsum.md)
+- [Proper-clause streams, survival and first failure](../proper-clause-stream-and-survival.md)
+- [Survival sum formula for lifetime](../lifetime-eq-tsum.md)
 
 ## Proof depends on
 
