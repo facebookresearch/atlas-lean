@@ -198194,6 +198194,7 @@
 "WantedExt.StatisticalMechanics.vanHove_convergence_equivalence": "5ce2e0d429d7d1c3",
 "WantedExt.Statistics.CircleEmbedding.optimalCircle_distortion_tendsto_atTop": "91c2d867051ef45e",
 "WantedExt.TheoryOfComputation.DHittingSetKernel.d_hitting_set_has_polynomial_kernel": "244bce3805bfbe70",
+"WantedExt.TheoryOfComputation.KRamseyGraphsWanted.kRamseyGraph": "614e7aac983267a7",
 "WantedExt.Topology.TDA.extremalFlagBettiOne_and_ripsOnePairCount": "4b6ccdb8e4189f6a",
 "WardContinuousAlong": "407511cc6a71c3ce",
 "WardContinuousAlong.add": "70472164e94f53ec",
