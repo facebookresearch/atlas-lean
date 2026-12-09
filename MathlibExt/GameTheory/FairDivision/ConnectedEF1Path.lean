@@ -793,7 +793,71 @@ private theorem round_bundle {Y : Fin (k + 1) → Fin (k + 2) → ℕ} (hY : IsC
       have := round_first hw (P 1) (Y r ⟨1, by omega⟩ - P 1) (GoesLeft P o 1) (by omega)
         Iff.rfl
       rwa [show P 1 + (Y r ⟨1, by omega⟩ - P 1) = Y r ⟨1, by omega⟩ by omega] at this
-  · sorry
+  · have hv : vhat w (Y r) ⟨j, hj⟩ = vhatI w (Y r ⟨j, by omega⟩) (Y r ⟨j + 1, by omega⟩) := by
+      simp only [vhat, hj0, ↓reduceIte]
+      rfl
+    simp only [Fin.val_mk]
+    rw [hv]
+    have hcj : cut k m P o j = P j / 2 + if GoesLeft P o j then 1 else 0 := by
+      have : j ≠ k + 1 := by omega
+      simp only [cut, hj0, this, ↓reduceIte]
+    have hsa := hstep ⟨j, by omega⟩
+    have hgl : P j % 2 = 1 → GoesLeft P o j := goesLeft_of_odd P o (by omega)
+    by_cases hjk : j = k
+    · -- The right bundle.
+      subst hjk
+      have hc : cut j m P o (j + 1) = m := by simp [cut]
+      rw [hcj, hc, hlast r]
+      have hmv := hY.moves ⟨j, by omega⟩ (by simp only; omega) (by simp only; omega)
+      have hle := (hY.valid (Fin.last j)).2.2
+        (show (⟨j, by omega⟩ : Fin (j + 2)) ≤ ⟨j + 1, by omega⟩ from
+          Fin.le_iff_val_le_val.2 (by simp only; omega))
+      have hl2 := hlast (Fin.last j)
+      have := round_last hw m (P j) (Y r ⟨j, by omega⟩ - P j) (GoesLeft P o j) (by omega)
+        (by omega) hgl
+      rwa [show P j + (Y r ⟨j, by omega⟩ - P j) = Y r ⟨j, by omega⟩ by omega] at this
+    · -- An inner bundle.
+      have hc : cut k m P o (j + 1) = P (j + 1) / 2 + if GoesLeft P o (j + 1) then 1 else 0 := by
+        have h1 : j + 1 ≠ 0 := by omega
+        have h2 : j + 1 ≠ k + 1 := by omega
+        simp only [cut, h1, h2, ↓reduceIte]
+      rw [hcj, hc]
+      have hsb := hstep ⟨j + 1, by omega⟩
+      have hmono0 := hv0.2.2 (show (⟨j, by omega⟩ : Fin (k + 2)) ≤ ⟨j + 1, by omega⟩ from
+        Fin.le_iff_val_le_val.2 (by simp only; omega))
+      have hkn : ∀ r' : Fin (k + 1), kn (Y r') j = Y r' ⟨j, by omega⟩ ∧
+          kn (Y r') (j + 1) = Y r' ⟨j + 1, by omega⟩ := fun r' => ⟨kn_of_lt _ _, kn_of_lt _ _⟩
+      have h10 : Y r ⟨j, by omega⟩ - P j = 1 → Y r ⟨j + 1, by omega⟩ - P (j + 1) = 0 → o j := by
+        intro h1 h2
+        refine ⟨r, ?_, ?_⟩
+        · rw [(hkn r).1, (hkn 0).1]
+          omega
+        · rw [(hkn r).2, (hkn 0).2]
+          omega
+      have h01 : Y r ⟨j, by omega⟩ - P j = 0 → Y r ⟨j + 1, by omega⟩ - P (j + 1) = 1 → ¬ o j := by
+        rintro h1 h2 ⟨r', h3, h4⟩
+        rw [(hkn r').1, (hkn 0).1] at h3
+        rw [(hkn r').2, (hkn 0).2] at h4
+        rcases le_total r r' with h | h
+        · have := hY.mono r r' h ⟨j + 1, by omega⟩
+          omega
+        · have := hY.mono r' r h ⟨j, by omega⟩
+          omega
+      have ho : o j → P j + 1 ≤ P (j + 1) := by
+        rintro ⟨r', h3, h4⟩
+        rw [(hkn r').1, (hkn 0).1] at h3
+        rw [(hkn r').2, (hkn 0).2] at h4
+        have := (hY.valid r').2.2 (show (⟨j, by omega⟩ : Fin (k + 2)) ≤ ⟨j + 1, by omega⟩ from
+          Fin.le_iff_val_le_val.2 (by simp only; omega))
+        omega
+      obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+      have := round_interior hw (P (j' + 1)) (P (j' + 1 + 1)) (Y r ⟨j' + 1, by omega⟩ - P (j' + 1))
+        (Y r ⟨j' + 1 + 1, by omega⟩ - P (j' + 1 + 1)) (o (j' + 1)) (GoesLeft P o (j' + 1))
+        (GoesLeft P o (j' + 1 + 1)) (by omega) (by omega) h10 h01 (by omega) ho hgl Iff.rfl
+      rwa [show P (j' + 1) + (Y r ⟨j' + 1, by omega⟩ - P (j' + 1)) = Y r ⟨j' + 1, by omega⟩ by
+          omega,
+        show P (j' + 1 + 1) + (Y r ⟨j' + 1 + 1, by omega⟩ - P (j' + 1 + 1)) =
+          Y r ⟨j' + 1 + 1, by omega⟩ by omega] at this
 
 end Round
 
