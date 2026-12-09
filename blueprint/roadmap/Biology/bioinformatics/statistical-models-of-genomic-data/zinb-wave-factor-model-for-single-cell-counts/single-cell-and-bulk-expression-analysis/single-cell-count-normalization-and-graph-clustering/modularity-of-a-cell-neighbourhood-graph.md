@@ -12,13 +12,11 @@ where $\delta$ is the Kronecker delta. At $\gamma = 1$ this is the Newman–Girv
 
 **Properties.** $Q_\gamma$ compares the observed within-cluster edge weight with its expectation $\gamma k_i k_{i'} / 2m$ under the configuration null model, which preserves the degree sequence; the partition into one cluster gives $Q_\gamma = 1 - \gamma$ and the partition into singletons gives $Q_\gamma = \frac{1}{2m}\sum_i (A_{ii} - \gamma k_i^2 / 2m)$. These values do not decide between the extremes in general: for the graph with two vertices and one edge, at $\gamma = 1$, the single cluster has $Q_1 = 0$ and the singletons have $Q_1 = -\tfrac12$. A cluster may be refined by rerunning the heuristic on the induced subgraph.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Size-factor scaling and the log(x+1) transform of single-cell counts](size-factor-scaling-and-log-transform.md)
-
-## Remarks
-
-The neighbourhood graph is a sparse summary of the geometry of expression space: dense regions become densely connected subgraphs, and only pairs that are already neighbours can be judged, which is what makes community detection cheaper than clustering a full distance matrix. The resolution parameter is essential rather than cosmetic, because plain modularity has a resolution limit: in a graph with $2m$ edges, communities joined by few edges and of total degree below roughly $\sqrt{2m}$ are merged by any maximizer at $\gamma = 1$, so the scale of the partition must be set deliberately and, in practice, chosen by inspecting several resolutions. Two further design choices change the answer: the metric used to build the graph, where correlation-based distances often behave better on expression profiles than Euclidean ones, and $K$ itself, since larger $K$ smooths the graph and suppresses small populations. Subclustering a single cluster can expose genuine cell states, but the optimization returns a partition for any graph, including one built from noise.
 
 ## Sources
 
