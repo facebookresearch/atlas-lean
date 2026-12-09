@@ -2261,6 +2261,7 @@
   "WantedExt/EarthScience/LambertCylindricalEqualAreaWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "WantedExt/EarthScience/MultispeciesTransportConservedCombinationsWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},
   "WantedExt/EarthScience/NearlyRedundantTravelTimesWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Seismology and inverse geophysics"},
+  "WantedExt/EarthScience/PointSurfaceBalanceWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Glaciology"},
   "WantedExt/EarthScience/QGChannelConservationWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Quasigeostrophic energy and enstrophy"},
   "WantedExt/EarthScience/RoothThreeBoxModelWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Wind-driven gyres and thermohaline circulation"},
   "WantedExt/EarthScience/SpatialSupportWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Geostatistics and spatial prediction"},

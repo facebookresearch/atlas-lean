@@ -197274,6 +197274,7 @@
 "WantedExt.EarthScience.field_water_budget_capped_losses": "f81875adac2c7d28",
 "WantedExt.EarthScience.lambert_cylindrical_equal_area": "8ff8b681c3dc1c27",
 "WantedExt.EarthScience.multispecies_transport_conserved_combinations": "68d0567ae592a814",
+"WantedExt.EarthScience.pointSurfaceBalance": "b1fb25dd968e645c",
 "WantedExt.EarthScience.standard_crop_evapotranspiration": "219a6f06804b9783",
 "WantedExt.EarthScience.stem_basal_area": "0324d473897c92c2",
 "WantedExt.EarthScience.stem_basal_area_spec": "87f2b8b74528f654",
