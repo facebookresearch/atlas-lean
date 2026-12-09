@@ -31,13 +31,14 @@ The proof follows Mahara's proof of his Theorem 2, in a form driven by maximalit
 by the number of goods, which gives strictly monotone valuations, and an EFX partial allocation
 `X` maximizes the values of the agents lexicographically, for a fixed order of the agents.
 
-An agent `a` is a most envious agent of a set `S` (`Champ`) when it envies some `P ⊆ S` that no
-agent envies after the removal of any one good; if some agent envies `S`, a smallest such `P` gives
-one (`exists_champ`).
-* If some agent envies the unallocated goods, the most envious agent of them takes such a `P`: a
-  Pareto improvement (Mahara's Lemma 11).
-* If at least `n - 1` goods are unallocated, follow from the last agent `a 0` in the order the most
-  envious agents `a (t + 1)` of `X (a t) ∪ {u t}` for distinct unallocated goods `u t`. If an agent
+Call an agent `a` a champion of a set `S` (`Champ`) when it envies some `P ⊆ S` that no agent
+envies after the removal of any one good. Mahara's most envious agents of `S` are champions in this
+sense, and the proof needs only this property; if some agent envies `S`, a smallest envied subset
+of `S`, over all agents, gives a champion (`exists_champ`).
+* If some agent envies the unallocated goods, a champion of them takes such a `P`: a Pareto
+  improvement (Mahara's Lemma 11).
+* If at least `n - 1` goods are unallocated, follow from the last agent `a 0` in the order the
+  champions `a (t + 1)` of `X (a t) ∪ {u t}` for distinct unallocated goods `u t`. If an agent
   repeats, moving the bundles along the cycle is a Pareto improvement (Mahara's Lemma 8,
   `exists_chain_cycle`). Otherwise the chain passes through all the agents, and the last agent
   takes the bundle it likes most among the sets `P t` and the bundles `X (a t)`, `t ≥ 1`: either
@@ -72,7 +73,7 @@ private def Safe (X : ι → Finset γ) (S : Finset γ) : Prop :=
 
 private def IsEFX (X : ι → Finset γ) : Prop := ∀ b : ι, Safe w X (X b)
 
--- Agent `a` envies `P ⊆ S` and nobody strongly envies `P`: `a` is a most envious agent of `S`.
+-- Agent `a` envies `P ⊆ S` and nobody strongly envies `P`: `a` is a champion of `S`.
 private def Champ (X : ι → Finset γ) (a : ι) (S P : Finset γ) : Prop :=
   P ⊆ S ∧ w a (X a) < w a P ∧ Safe w X P
 
@@ -84,7 +85,7 @@ private theorem mem_pool {X : ι → Finset γ} {g : γ} : g ∈ pool X ↔ ∀ 
   simp [pool]
 
 omit [Fintype ι] [Fintype γ] in
--- If some agent envies `S`, some agent is a most envious agent of `S`.
+-- If some agent envies `S`, some agent is a champion of `S`.
 private theorem exists_champ [Finite ι] (X : ι → Finset γ) (S : Finset γ)
     (h : ∃ a, w a (X a) < w a S) :
     ∃ a P, Champ w X a S P := by
@@ -156,7 +157,7 @@ private theorem phi_lt {X Y : ι → Finset γ} {l : ι} (hl : w l (X l) < w l (
 
 end Lex
 
-/-! ### Moving bundles along a chain of most envious agents -/
+/-! ### Moving bundles along a chain of champions -/
 
 section Chain
 
@@ -165,7 +166,7 @@ include hw
 
 private def Disj (X : ι → Finset γ) : Prop := ∀ i j, i ≠ j → Disjoint (X i) (X j)
 
--- Along a chain `a 0, a 1, …` in which `a (t + 1)` is a most envious agent of `X (a t) ∪ L t` for
+-- Along a chain `a 0, a 1, …` in which `a (t + 1)` is a champion of `X (a t) ∪ L t` for
 -- `t < T`, with disjoint sets `L t` of unallocated goods, a repetition gives a cycle; moving the
 -- bundles along it makes every agent of the cycle better off and keeps EFX.
 private theorem exists_chain_cycle {X : ι → Finset γ} (hX : Disj X) (hefx : IsEFX w X)
@@ -287,7 +288,7 @@ section Improve
 variable {w : ι → Finset γ → α} (hw : ∀ i, StrictMono (w i))
 include hw
 
--- Every agent has a most envious agent for its bundle and any unallocated good.
+-- For every agent and every unallocated good, the agent's bundle with the good has a champion.
 private theorem exists_champs (X : ι → Finset γ) :
     ∃ (ch : ι → γ → ι) (CP : ι → γ → Finset γ),
       ∀ c g, g ∈ pool X → Champ w X (ch c g) (X c ∪ {g}) (CP c g) := by
