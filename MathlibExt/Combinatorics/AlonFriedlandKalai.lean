@@ -21,12 +21,13 @@ public import Mathlib.Data.Sym.Sym2
 /-!
 # The Alon–Friedland–Kalai conjecture is false for `k = 6`
 
-Alon, Friedland and Kalai (1984, Conjecture 3.7) conjectured that for every `k`, every loopless
-multigraph with `n ≥ 3` vertices and more than `(k - 1) * n` edges has a nonempty subgraph in which
-every degree is divisible by `k`.
-Bo Ning (arXiv:2612.06621) shows that it fails for `k = 6`, using the zero-sumfree sequence of
-length `76` in `(ℤ/6)^15` of Gao, Geroldinger, Wang and Zeng (arXiv:2611.24775). The counterexample
-has `265` vertices and `1326 = 5 * 265 + 1` edges.
+Alon, Friedland and Kalai (1984, Conjecture 3.7) conjectured that for every positive integer `k`, every
+loopless multigraph with `n ≥ 3` vertices and more than `(k - 1) * n` edges has a nonempty
+subgraph in which every degree is divisible by `k`.
+Bo Ning (arXiv:2612.06621v1, Theorem 3(i)) shows that it fails for `k = 6`. His
+counterexample at `t = 6` has `265` vertices and `1326 = 5 * 265 + 1` edges. It uses a 76-term
+zero-sumfree sequence in `(ℤ/6)^15` obtained from the construction of Gao, Geroldinger, Wang
+and Zeng (arXiv:2611.24775).
 
 This file formalizes the statement (`AFKConjecture`) and proves `¬ AFKConjecture 6`
 (`not_afk_six`), including the zero-sumfreeness of the 76-term sequence (`zsf`), which is checked
@@ -224,9 +225,11 @@ lemma nmask_sound (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) (hne : ∃ j < 
 
 /-! ### The sequence and its checked facts -/
 
-/-- The 76-term zero-sumfree sequence in `(ℤ/6)^15` of Gao, Geroldinger, Wang and Zeng. Three
-blocks of 19 terms on four coordinates each, four terms each on coordinates `12` and `13`, and
-eleven terms with coordinate `14` equal to one. -/
+/-- Ning’s 76-term zero-sumfree sequence `S′` in `(ℤ/6)^15` (arXiv:2612.06621v1, §4). He
+applies the automorphism `u ↦ u + f₁ + f₂ + f₃` to the exponent-six specialization of the
+construction of Gao, Geroldinger, Wang and Zeng (arXiv:2611.24775v3, Lemma 3.1 and Theorem 1.1).
+The list consists of three blocks of 19 terms on four coordinates each, four terms each on
+coordinates `12` and `13`, and eleven terms with coordinate `14` equal to one. -/
 def Sp : List (List ℕ) :=
   [[1, 1, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -1224,23 +1227,35 @@ theorem no_divisible (T : Finset Edge) (hT : T.Nonempty) :
 
 /-! ### The conjecture and its refutation -/
 
-/-- A finite loopless multigraph: every edge has two distinct endpoints. -/
+/-- A loopless multigraph with vertex type `V` and edge type `E`. Each edge has an unordered
+pair of distinct endpoints. Parallel edges are allowed. -/
 structure LGraph (V E : Type) where
   ends : E → Sym2 V
   loopless : ∀ e, ¬ (ends e).IsDiag
 
-/-- A nonempty set of edges in which every vertex has degree divisible by `k`. -/
+/-- `G` has a nonempty finite set of edges in which every vertex has degree divisible by `k`. -/
 def LGraph.HasDivisibleSubgraph {V E : Type} [DecidableEq V] (k : ℕ) (G : LGraph V E) : Prop :=
   ∃ T : Finset E, T.Nonempty ∧ ∀ v : V, k ∣ (T.filter (fun e => v ∈ G.ends e)).card
 
-/-- Alon, Friedland and Kalai, Conjecture 3.7: a loopless multigraph with `n ≥ 3` vertices and
-more than `(k - 1) * n` edges has a nonempty subgraph all of whose degrees are divisible by `k`. -/
+/-- For a natural number `k`, `AFKConjecture k` is the statement that every finite loopless
+multigraph with `n ≥ 3` vertices and more than `(k - 1) * n` edges has a nonempty set of edges
+in which every vertex has degree divisible by `k`. The subtraction is in the natural numbers.
+
+For positive `k` this is Conjecture 3.7 of Alon, Friedland and Kalai, *Regular subgraphs of
+almost regular graphs*, J. Combin. Theory Ser. B 37 (1984), 79–91, as stated by Ning
+(arXiv:2612.06621v1, Conjecture 1). -/
 def AFKConjecture (k : ℕ) : Prop :=
   ∀ (V E : Type) [Fintype V] [DecidableEq V] [Fintype E] (G : LGraph V E),
     3 ≤ Fintype.card V → (k - 1) * Fintype.card V < Fintype.card E →
       G.HasDivisibleSubgraph k
 
-/-- The Alon–Friedland–Kalai conjecture fails for `k = 6`. -/
+/-- The Alon–Friedland–Kalai conjecture fails for `k = 6`. The witness is a loopless multigraph
+with `265` vertices and `1326 = 5 * 265 + 1` edges in which no nonempty set of edges gives
+every vertex a degree divisible by `6`.
+
+This formalizes the multigraph case of Ning’s Theorem 3(i) at `t = 6` (arXiv:2612.06621v1,
+preprint), using a sequence obtained from Gao, Geroldinger, Wang and Zeng (arXiv:2611.24775,
+preprint). -/
 theorem not_afk_six : ¬ AFKConjecture 6 := by
   intro h
   obtain ⟨T, hT, hdiv⟩ := h (Fin 265) Edge ⟨ends, ends_loopless⟩ (by simp)
