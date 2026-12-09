@@ -56,17 +56,19 @@ section General
 variable {K L : Type*} [Fintype K] [Fintype L]
 
 -- The payoff of a pure row against a mixed column.
-private theorem bilinPayoff_single_left [DecidableEq K] (C : K → L → ℝ) (k : K)
+private theorem bilinPayoff_single_left (C : K → L → ℝ) (k : K)
     (y : StdSimplex ℝ L) : bilinPayoff C (StdSimplex.single k) y = ∑ l, C k l * y.weights l := by
+  classical
   simp [bilinPayoff, Finsupp.single_apply]
 
 -- The payoff of a mixed row against a pure column.
-private theorem bilinPayoff_single_right [DecidableEq L] (C : K → L → ℝ) (x : StdSimplex ℝ K)
+private theorem bilinPayoff_single_right (C : K → L → ℝ) (x : StdSimplex ℝ K)
     (l : L) : bilinPayoff C x (StdSimplex.single l) = ∑ k, x.weights k * C k l := by
+  classical
   simp [bilinPayoff, Finsupp.single_apply]
 
 -- A symmetric Nash equilibrium is a strategy against which no pure strategy earns more than it.
-private theorem isSymmetricBimatrixNash_iff_pure [DecidableEq K] (C : K → K → ℝ)
+private theorem isSymmetricBimatrixNash_iff_pure (C : K → K → ℝ)
     (z : StdSimplex ℝ K) :
     IsSymmetricBimatrixNash C z ↔ ∀ k, ∑ l, C k l * z.weights l ≤ bilinPayoff C z z := by
   rw [isSymmetricBimatrixNash_iff]
@@ -334,9 +336,12 @@ private theorem isBimatrixNash_add_const (A B : M → N → ℝ) (c : ℝ) (x : 
     IsBimatrixNash (fun i j => A i j + c) (fun i j => B i j + c) x y ↔ IsBimatrixNash A B x y := by
   simp only [IsBimatrixNash, bilinPayoff_add_const, add_le_add_iff_right]
 
+omit [Fintype M] [Fintype N] in
 -- Some constant makes all payoffs positive.
-private theorem exists_add_const_pos (A B : M → N → ℝ) :
+private theorem exists_add_const_pos [Finite M] [Finite N] (A B : M → N → ℝ) :
     ∃ c : ℝ, ∀ i j, 0 < A i j + c ∧ 0 < B i j + c := by
+  have := Fintype.ofFinite M
+  have := Fintype.ofFinite N
   refine ⟨∑ i, ∑ j, (|A i j| + |B i j|) + 1, fun i j => ?_⟩
   have h : |A i j| + |B i j| ≤ ∑ i, ∑ j, (|A i j| + |B i j|) :=
     (single_le_sum (f := fun j => |A i j| + |B i j|) (fun j _ => by positivity) (mem_univ j)).trans
