@@ -96610,6 +96610,7 @@
 "MathlibExt.Analysis.UnboundedDiscrepancyIntervalErdosProblem255Wanted.discrepancy": "f2fcefae4c1e39db",
 "MathlibExt.Analysis.UnboundedDiscrepancyIntervalErdosProblem255Wanted.unboundedDiscrepancyInterval": "2df17be782ef1095",
 "MathlibExt.Analysis.UnboundedDiscrepancyIntervalErdosProblem255Wanted.unboundedDiscrepancyInterval_holds": "8c2d2b5ef039865f",
+"MathlibExt.Analysis.UniformlyParabolicMaximumPrinciple.strong_maximum_principle": "c35b07b01319f2a3",
 "MathlibExt.Analysis.UnimodularPolynomialSupNormErdosProblem230Wanted.circleSupNorm": "3603afd492e9edad",
 "MathlibExt.Analysis.UnimodularPolynomialSupNormErdosProblem230Wanted.unimodularPolynomialSupNormGap": "0bd13ac2bb81b4bc",
 "MathlibExt.Analysis.UnimodularPolynomialSupNormErdosProblem230Wanted.unimodularPolynomialSupNormGap_refuted": "e3d8c197e151682b",
