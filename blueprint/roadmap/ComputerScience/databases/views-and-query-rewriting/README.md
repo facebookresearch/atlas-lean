@@ -21,3 +21,7 @@
 - [Bidirectional lenses](bidirectional-lenses/README.md)
 - [Of Total well Behaved On iff](of-total-well-behaved-on-iff.md)
 - [Of Total very Well Behaved On iff](of-total-very-well-behaved-on-iff.md)
+- [Structures on the domain `ℕ`](structure.md)
+- [Satisfaction of a query body in a structure](struct-satisfies.md)
+- [Answers of a query in a structure](struct-answers.md)
+- [Finite determinacy is strictly weaker than unrestricted determinacy for conjunctive queries](exists-finitely-determines-not-determine.md)
