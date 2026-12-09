@@ -1,8 +1,7 @@
 # CSLibExt backlog (B1-B31, MT1-MT11)
 
 Theory-of-computation gaps identified by the October 2026 audit of the CSLibExt corpus,
-scoped to undergraduate theory (automata/languages and computability). Each entry names the
-missing result, the evidence that it is absent, and the natural home. Status words describe
+scoped to undergraduate theory (automata/languages and computability). Status words describe
 atlas-lean: entries marked Done are present here, entries marked unported are absent.
 Entries graduate out of this file when formalized.
 
@@ -54,7 +53,7 @@ those are not backlog items.
 A canonical complexity foundation on CSLib's own multi-tape model (`Turing.MultiTapeTM`, upstream
 `Cslib/Computability/Machines/Turing/MultiTape/`), so that time and space results are stated
 about one machine model instead of `FinTM2`, `SingleTapeTM`, `TimeM` and the `TM0` code type
-separately. Items are in dependency order; each lists what it needs.
+separately. Items are in dependency order.
 
 | ID | Item | Depends on | Status / notes |
 |----|------|------------|----------------|
