@@ -2,7 +2,7 @@
 
 Fix a real $1\le\alpha<2$. This is the statement that if one deterministic polynomial-time finite-stack machine with finite stack alphabets takes any finite simple unweighted graph to a list of distinct valid vertices meeting every edge, with list length at most $\alpha$ times the minimum cover size, then there is a deterministic polynomial-time finite-stack machine with finite stack alphabets that accepts precisely the raw words decoding to satisfiable three-slot CNFs. The input representation uses framed binary vertex count, all vertex names, edge count and distinct increasing endpoint pairs; the list output is framed binary length followed by framed names. Both time bounds refer to their own original bit inputs. No assumption that $\mathsf P\ne\mathsf{NP}$ occurs in the implication.
 
-Khot and Regev (2008) showed, based on Khot's Unique Games Conjecture, that vertex cover is hard to approximate within any constant factor better than $2$; Khot, Minzer and Safra (2023) show that Vertex Cover is NP-hard to approximate within a factor strictly less than $\sqrt2$. A proof of the statement here has been claimed in an OpenAI preprint, "The Factor-Two Hardness Threshold for Vertex Cover" (23 September 2026).
+Khot and Regev (2008) showed, based on Khot's Unique Games Conjecture, that vertex cover is hard to approximate within any constant factor better than $2$; Khot, Minzer and Safra (2023) state, as an implication of their 2-to-2 Games Theorem, that Vertex Cover is NP-hard to approximate within a factor strictly less than $\sqrt2$. A proof of the statement here has been claimed in an OpenAI preprint, "The Factor-Two Hardness Threshold for Vertex Cover" (23 September 2026).
 
 ## Depends on
 
