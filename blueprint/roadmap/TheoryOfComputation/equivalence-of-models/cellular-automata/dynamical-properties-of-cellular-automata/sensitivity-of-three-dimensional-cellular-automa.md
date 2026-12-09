@@ -20,6 +20,10 @@ Sensitivity to initial conditions of a [cellular automaton on $\mathbb{Z}^d$](..
 
 - [The cofiniteness index set is Σ⁰₃-complete](../../../degrees-and-hierarchies/arithmetical-hierarchy/cofiniteness-index-set-is-sigma03-complete.md)
 
+## Expansion
+
+A good expansion links pages for what the proofs of Propositions 11 and 12 use: blocking words (Section 5 of the source) and Kůrka's characterization, which the source cites as "a 1D CA is sensitive if and only if it does not possess any blocking word [2]"; the set COFIN, "the set of Turing machines halting on a co-finite set of inputs", whose $\Sigma^0_3$-completeness the source takes from its reference [13] and which the page on the [cofiniteness index set](../../../degrees-and-hierarchies/arithmetical-hierarchy/cofiniteness-index-set-is-sigma03-complete.md) states; and the two-dimensional cellular automata $G_\tau$ and $G_{<i>}$, since the three-dimensional automaton $I_i$ is "a lift to dimension 3 of a modified version of $G_{\tau_i}$".
+
 ## Sources
 
 - M. Sablik and G. Theyssier, "Topological dynamics of cellular automata: dimension matters", *Theory of Computing Systems* 48(3):693–714, 2011 (published online 2010), doi:10.1007/s00224-010-9255-x; read in arXiv:0811.2731v2: Propositions 11 and 12 of the section "Complexity of Sensitivity According to Dimension" (the $\Pi^0_2$ upper bound in dimension one and the $\Sigma^0_3$-hardness in dimension three) with their proofs.
