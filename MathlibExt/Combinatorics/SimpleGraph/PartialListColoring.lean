@@ -668,6 +668,11 @@ graph $G$ with $14$ vertices and list chromatic number equal to $3$ and a $2$-li
 $G$ such that at most $9$ vertices of $G$ can be properly coloured from $L$", and in its abstract:
 "This disproves the Partial List Colouring Conjecture of Albertson, Grossman and Haas."
 
+As of 7 December 2026, the Lean statement
+`MathlibExt.GraphTheory.PartialListColoringWanted.conjecture_refuted` is proved in this library
+(Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
 Source: M. N. Iradmusa, A note on partial list coloring, Australas. J. Combin. 46 (2010), 19–24,
 Conjecture 1 (p. 21), Remarks 1–2 and Theorem 2 (p. 22),
 https://ajc.maths.uq.edu.au/download/46/ajc_v46_p019.pdf; H. Kaul, J. A. Mudrock and M. J.

@@ -59,10 +59,9 @@ theorem dartOrbitPeriod_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
 
 theorem dartOrbitPeriod_iterate_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
     (a : {e : Dart // IsBoundaryDart K e}) (n : ℕ) :
-    dartOrbitPeriod K ((dartNextSub K)^[n] a) = dartOrbitPeriod K a := by
-  induction n with
-  | zero => rfl
-  | succ m ih => rw [Function.iterate_succ_apply', dartOrbitPeriod_dartNextSub K hK, ih]
+    dartOrbitPeriod K ((dartNextSub K)^[n] a) = dartOrbitPeriod K a :=
+  congrFun (Function.iterate_invariant (g := dartOrbitPeriod K)
+    (funext (dartOrbitPeriod_dartNextSub K hK)) n) a
 
 /-- The total turning over one period of a boundary orbit of a finite set does not depend on the
 starting dart. -/
@@ -85,11 +84,10 @@ theorem totalTurnZ_period_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
 theorem totalTurnZ_period_iterate_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
     (a : {e : Dart // IsBoundaryDart K e}) (n : ℕ) :
     totalTurnZ K ((dartNextSub K)^[n] a).1 (dartOrbitPeriod K ((dartNextSub K)^[n] a))
-      = totalTurnZ K a.1 (dartOrbitPeriod K a) := by
-  induction n with
-  | zero => rfl
-  | succ m ih =>
-    rw [Function.iterate_succ_apply', totalTurnZ_period_dartNextSub K hK, ih]
+      = totalTurnZ K a.1 (dartOrbitPeriod K a) :=
+  congrFun (Function.iterate_invariant
+    (g := fun b : {e : Dart // IsBoundaryDart K e} => totalTurnZ K b.1 (dartOrbitPeriod K b))
+    (funext (totalTurnZ_period_dartNextSub K hK)) n) a
 
 /-- The corner balance does not change when the orbit is started one dart later. -/
 theorem cornerBalance_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
@@ -100,10 +98,9 @@ theorem cornerBalance_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
 
 theorem cornerBalance_iterate_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
     (a : {e : Dart // IsBoundaryDart K e}) (n : ℕ) :
-    cornerBalance K ((dartNextSub K)^[n] a) = cornerBalance K a := by
-  induction n with
-  | zero => rfl
-  | succ m ih => rw [Function.iterate_succ_apply', cornerBalance_dartNextSub K hK, ih]
+    cornerBalance K ((dartNextSub K)^[n] a) = cornerBalance K a :=
+  congrFun (Function.iterate_invariant (g := cornerBalance K)
+    (funext (cornerBalance_dartNextSub K hK)) n) a
 
 /-- The corner balance is constant along a boundary orbit of a finite set. -/
 theorem cornerBalance_constant_on_orbit (K : Set (Site 2)) (hK : K.Finite)
@@ -120,10 +117,8 @@ theorem revCount_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
 
 theorem revCount_iterate_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
     (a : {e : Dart // IsBoundaryDart K e}) (n : ℕ) :
-    revCount K ((dartNextSub K)^[n] a) = revCount K a := by
-  induction n with
-  | zero => rfl
-  | succ m ih => rw [Function.iterate_succ_apply', revCount_dartNextSub K hK, ih]
+    revCount K ((dartNextSub K)^[n] a) = revCount K a :=
+  congrFun (Function.iterate_invariant (g := revCount K) (funext (revCount_dartNextSub K hK)) n) a
 
 /-- `EulerCharOne` does not change when the orbit is started one dart later. -/
 theorem eulerCharOne_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
@@ -134,10 +129,9 @@ theorem eulerCharOne_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
 
 theorem eulerCharOne_iterate_dartNextSub (K : Set (Site 2)) (hK : K.Finite)
     (a : {e : Dart // IsBoundaryDart K e}) (n : ℕ) :
-    EulerCharOne K ((dartNextSub K)^[n] a) ↔ EulerCharOne K a := by
-  induction n with
-  | zero => rfl
-  | succ m ih => rw [Function.iterate_succ_apply', eulerCharOne_dartNextSub K hK, ih]
+    EulerCharOne K ((dartNextSub K)^[n] a) ↔ EulerCharOne K a :=
+  Iff.of_eq <| congrFun (Function.iterate_invariant (g := EulerCharOne K)
+    (funext fun b => propext (eulerCharOne_dartNextSub K hK b)) n) a
 
 /-- The corner balance is `4` times the rotation index. -/
 theorem cornerBalance_eq_four_revCount (K : Set (Site 2))

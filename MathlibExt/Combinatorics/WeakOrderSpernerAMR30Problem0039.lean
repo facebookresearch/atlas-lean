@@ -1107,8 +1107,8 @@ private lemma card_antichain_le_of_step (le : P → P → Prop) (hrefl : ∀ x, 
 end Abstract
 
 /--
-**The weak order on the symmetric group is Sperner.** For every $n$ and every antichain $A$ of the
-weak order on the symmetric group $S_n$ of permutations of $\{0, \dots, n-1\}$ (where
+**The Sperner property of the weak order, as a statement.** For every $n$ and every antichain $A$ of
+the weak order on the symmetric group $S_n$ of permutations of $\{0, \dots, n-1\}$ (where
 $\sigma \le \tau$ when the inversion set of $\sigma$ is contained in that of $\tau$), there is a $k$
 such that $A$ has at most as many elements as there are permutations with exactly $k$ inversions.
 

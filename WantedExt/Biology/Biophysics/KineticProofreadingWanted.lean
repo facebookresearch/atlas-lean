@@ -20,8 +20,10 @@ recognition site `c` with a correct substrate `C` and an incorrect substrate `D`
 * Scheme [4]: `S + c ⇌ Sc` (on `k'_S`, off `k_S`), `Sc ⇌ Sc*` (forward `m'`, backward `m`,
   nonspecific), `Sc* → S + c` (rate `l_S`) with reverse `S + c → Sc*` (rate `l'_S`), and
   `Sc* → product` (rate `W`). For the full scheme, with every rate positive, the steady-state
-  error fraction is Eq. [5]; under the equilibrium constraint [6] it is never below `f₀` (for
-  `f₀ < 1`).
+  error fraction is Eq. [5]. The definition `errorFraction` and the theorem
+  `le_errorFraction_of_equilibrium` are in the namespace
+  `Domains.Biology.Biophysics.KineticProofreading` of
+  `Domains.Biology.Biophysics.KineticProofreadingLeErrorFractionOfEquilibrium`.
 
 The theorem `oneStage_errorFraction` is proved, and the definition `OneStageSteady` is defined,
 in `Domains.Biology.Biophysics.KineticProofreadingOneStageErrorFraction`; this module holds
@@ -40,6 +42,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Domains.Biology.Biophysics.KineticProofreadingLeErrorFractionOfEquilibrium
 public import Domains.Biology.Biophysics.KineticProofreadingOneStageErrorFraction
 
 @[expose] public section
@@ -52,11 +55,7 @@ namespace WantedExt.Biology.Biophysics.KineticProofreadingWanted
 def TwoStageSteady (kOn kOff m' m l l' W c x y : ℝ) : Prop :=
   kOn * c - kOff * x - m' * x + m * y = 0 ∧ m' * x - m * y - l * y + l' * c - W * y = 0
 
-/-- The error fraction of scheme [4] (Eq. [5]). -/
-noncomputable def errorFraction (kC kD kOnC kOnD m' m lC lD l'C l'D W : ℝ) : ℝ :=
-  (l'D * (kD + m') + m' * kOnD) * ((kC + m') * (W + lC) + kC * m) /
-    (((kD + m') * (W + lD) + kD * m) * (l'C * (kC + m') + m' * kOnC))
-
+open Domains.Biology.Biophysics.KineticProofreading in
 /-- **Two-stage error fraction** (Hopfield 1974, Eqs. [4]–[5]). Let all rates
 `k'_C, k'_D, k_C, k_D, m', m, l_C, l_D, l'_C, l'_D, W > 0` and the free site concentration
 `c > 0`: the full scheme [4], with every step present. Let `(x_C, y_C)` and `(x_D, y_D)` satisfy
@@ -71,17 +70,5 @@ theorem_wanted twoStage_errorFraction (kC kD kOnC kOnD m' m lC lD l'C l'D W c xC
     (hc : 0 < c) (hC : TwoStageSteady kOnC kC m' m lC l'C W c xC yC)
     (hD : TwoStageSteady kOnD kD m' m lD l'D W c xD yD) :
     W * yD / (W * yC) = errorFraction kC kD kOnC kOnD m' m lC lD l'C l'D W
-
-/-- **No proofreading at equilibrium** (Hopfield 1974, Eq. [6]). Let `k' , k_C, k_D, m', l_C,
-l_D, l', W > 0` with `k'_C = k'_D = k'`, `l'_C = l'_D = l'`, `l_C / l_D = k_C / k_D = f₀ < 1`
-(the correct substrate `C` dissociates more slowly), and let `m` be fixed by the equilibrium
-constraint `m'/m = l' k_C / (l_C k')`, that is `m = m' l_C k' / (l' k_C)`. Then the error
-fraction of Eq. [5] is at least `f₀ = k_C / k_D`.
-
-Source: Hopfield (1974), Eqs. [5]–[6]. -/
-theorem_wanted le_errorFraction_of_equilibrium (kOn kC kD m' lC lD l' W : ℝ) (hkOn : 0 < kOn)
-    (hkC : 0 < kC) (hkD : 0 < kD) (hm' : 0 < m') (hlC : 0 < lC) (hlD : 0 < lD) (hl' : 0 < l')
-    (hW : 0 < W) (hratio : lC / lD = kC / kD) (hf₀ : kC / kD < 1) :
-    kC / kD ≤ errorFraction kC kD kOn kOn m' (m' * lC * kOn / (l' * kC)) lC lD l' l' W
 
 end WantedExt.Biology.Biophysics.KineticProofreadingWanted

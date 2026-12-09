@@ -127,6 +127,19 @@ private theorem layman_entry_sum (a : ℕ → ℤ) (u v : ℕ) :
   refine Finset.sum_congr rfl fun k hk => ?_
   exact hV k hk
 
+/-- For `r ≤ n`, a sum over `Fin (n + 1)` of `C(r, i) * f i` equals the sum over
+`i ∈ range (r + 1)`, since `C(r, i) = 0` for `i > r`. -/
+private theorem laymanChoose_sum_fin (n r : ℕ) (hr : r ≤ n) (f : ℕ → ℤ) :
+    ∑ i : Fin (n + 1), (Nat.choose r i.val : ℤ) * f i.val
+      = ∑ i ∈ Finset.range (r + 1), (Nat.choose r i : ℤ) * f i := by
+  rw [Fin.sum_univ_eq_sum_range (fun m => (Nat.choose r m : ℤ) * f m) (n + 1)]
+  apply Eq.symm
+  apply Finset.sum_subset (Finset.range_mono (by omega))
+  intro i hi1 hi2
+  simp only [Finset.mem_range] at hi1 hi2
+  have hri : r < i := by omega
+  rw [Nat.choose_eq_zero_of_lt hri, Nat.cast_zero, zero_mul]
+
 /-- Matrix entry identity: `(L * H(a) * Lᵀ) p q = b (p + q)`. -/
 private theorem layman_hankel_entry (a : ℕ → ℤ) (n : ℕ) (p q : Fin (n + 1)) :
     (laymanBinomMatrix n *
@@ -137,42 +150,16 @@ private theorem layman_hankel_entry (a : ℕ → ℤ) (n : ℕ) (p q : Fin (n + 
   have hqn : q.val ≤ n := by have h := q.isLt; omega
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.of_apply,
     laymanBinomMatrix]
-  have hinner : ∀ x : Fin (n + 1),
-      (∑ l : Fin (n + 1), (Nat.choose p.val l.val : ℤ) * a (l.val + x.val))
-      = ∑ l ∈ Finset.range (p.val + 1),
-        (Nat.choose p.val l : ℤ) * a (l + x.val) := by
-    intro x
-    rw [Fin.sum_univ_eq_sum_range
-      (fun m => (Nat.choose p.val m : ℤ) * a (m + x.val)) (n + 1)]
-    apply Eq.symm
-    apply Finset.sum_subset (Finset.range_mono (by omega))
-    intro l hl1 hl2
-    simp only [Finset.mem_range] at hl1 hl2
-    have hpl : p.val < l := by omega
-    rw [Nat.choose_eq_zero_of_lt hpl, Nat.cast_zero, zero_mul]
-  simp only [hinner]
-  have houter : (∑ x : Fin (n + 1),
-        (∑ l ∈ Finset.range (p.val + 1), (Nat.choose p.val l : ℤ) * a (l + x.val)) *
-        (Nat.choose q.val x.val : ℤ))
-      = ∑ x ∈ Finset.range (q.val + 1),
-        (∑ l ∈ Finset.range (p.val + 1), (Nat.choose p.val l : ℤ) * a (l + x)) *
-        (Nat.choose q.val x : ℤ) := by
-    rw [Fin.sum_univ_eq_sum_range (fun m =>
-      (∑ l ∈ Finset.range (p.val + 1), (Nat.choose p.val l : ℤ) * a (l + m)) *
-        (Nat.choose q.val m : ℤ)) (n + 1)]
-    apply Eq.symm
-    apply Finset.sum_subset (Finset.range_mono (by omega))
-    intro x hx1 hx2
-    simp only [Finset.mem_range] at hx1 hx2
-    have hqx : q.val < x := by omega
-    rw [Nat.choose_eq_zero_of_lt hqx, Nat.cast_zero, mul_zero]
-  rw [houter, binomialTransform_eq_sum]
-  have hform : (∑ x ∈ Finset.range (q.val + 1),
-        (∑ l ∈ Finset.range (p.val + 1), (Nat.choose p.val l : ℤ) * a (l + x)) *
-        (Nat.choose q.val x : ℤ))
+  simp only [fun x : Fin (n + 1) => laymanChoose_sum_fin n p.val hpn (fun l => a (l + x.val))]
+  simp_rw [mul_comm _ (Nat.choose q.val _ : ℤ)]
+  rw [laymanChoose_sum_fin n q.val hqn
+    (fun x => ∑ l ∈ Finset.range (p.val + 1), (Nat.choose p.val l : ℤ) * a (l + x)),
+    binomialTransform_eq_sum]
+  have hform : (∑ x ∈ Finset.range (q.val + 1), (Nat.choose q.val x : ℤ) *
+        ∑ l ∈ Finset.range (p.val + 1), (Nat.choose p.val l : ℤ) * a (l + x))
       = ∑ l ∈ Finset.range (p.val + 1), ∑ m ∈ Finset.range (q.val + 1),
         (Nat.choose p.val l : ℤ) * (Nat.choose q.val m : ℤ) * a (l + m) := by
-    simp only [Finset.sum_mul]
+    simp only [Finset.mul_sum]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun m _ => ?_
     ring
