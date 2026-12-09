@@ -20,8 +20,9 @@ observed counts may be zero, and the index type may be empty.
 
 ## Main results
 
-* `Domains.Biology.PoissonSpikeCountEncoding.poisson_spike_count_likelihood` transports
-  the count tuple's product-Poisson law to its singleton probability and evaluates the likelihood.
+* `WantedExt.Biology.PoissonSpikeCountEncodingWanted.poisson_spike_count_likelihood`
+  transports the count tuple's product-Poisson law to its singleton probability and evaluates
+  the likelihood.
 
 Sources: W. Gerstner, W. M. Kistler, R. Naud and L. Paninski, *Neuronal Dynamics* (Cambridge
 University Press, 2014), §10.2.1, Eqs. (10.21)–(10.23),
@@ -31,7 +32,7 @@ https://neuronaldynamics.epfl.ch/online/Ch11.S3.html.
 
 @[expose] public section
 
-namespace Domains.Biology.PoissonSpikeCountEncoding
+namespace WantedExt.Biology.PoissonSpikeCountEncodingWanted
 
 open MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.Statistics.PoissonLikelihood
@@ -77,4 +78,4 @@ public theorem poisson_spike_count_likelihood
       simpa only [NNReal.coe_mul, poissonLik] using
         pi_poissonMeasure_real_singleton (fun i => Δ i * r s i) n
 
-end Domains.Biology.PoissonSpikeCountEncoding
+end WantedExt.Biology.PoissonSpikeCountEncodingWanted

@@ -10,4 +10,4 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Statistics.PoissonLikelihood
-public import Domains.Biology.PoissonSpikeCountEncoding
+public import Domains.Biology.Neuroscience.PoissonSpikeCountEncoding
