@@ -6,6 +6,7 @@
 - [Transitivity of algorithmic F-sub subtyping](transitivity-of-algorithmic-f-sub-subtyping.md)
 - [Algorithmic subtyping matches declarative](algorithmic-subtyping-matches-declarative.md)
 - [Decidability of kernel F-sub subtyping](decidability-of-kernel-f-sub-subtyping.md)
+- [Algorithmic subtyping for full F-sub matches declarative but need not terminate](algorithmic-subtyping-for-full-f-sub-matches-declarative-but-need-not-terminate.md)
 - [Encoding two-counter machines in full F-sub subtyping](encoding-two-counter-machines-in-full-f-sub.md)
 - [Subtyping in full F-sub is undecidable](subtyping-in-full-f-sub-is-undecidable.md)
 - [Iso-recursive types: safety without normalization](iso-recursive-types-safety-without-normalization.md)
