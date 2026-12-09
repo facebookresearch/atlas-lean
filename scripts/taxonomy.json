@@ -31640,6 +31640,7 @@
   "WantedExt/Biology/GastricMotilityCouplingWanted": {"to": "Biology/physiology/gastrointestinal-physiology", "title": "Pacemaker cells and slow waves"},
   "WantedExt/Biology/GroupwiseEQTLFastInverseWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "WantedExt/Biology/HaplotypeDosageQTLWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
+  "WantedExt/Biology/HastingsTilmanWanted": {"to": "Biology/population-dynamics", "title": "Levins metapopulation on a patch network"},
   "WantedExt/Biology/HeterogeneousSizeIICRWanted": {"to": "Biology/coalescent-theory", "title": "Inverse instantaneous coalescence rate"},
   "WantedExt/Biology/ImpulsiveGoodwinAffineFeedbackWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
   "WantedExt/Biology/ImpulsiveGoodwinOscillatorWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
