@@ -30,9 +30,10 @@ bounded coefficients. If `u ∈ C²(U) ∩ C(closure U)` and `L u ≤ 0` on `U`,
 maximum of `u⁺(x) = max (u x) 0`.
 The nonemptiness and positive dimension assumptions ensure that the boundary maxima exist.
 
-Sources: L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010, §6.4.1,
-Theorems 1 and 2, pp. 344–346, https://doi.org/10.1090/gsm/019;
-D. Gilbarg and N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*,
+Source: L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010, §6.4.1,
+Theorems 1 and 2, pp. 344–346, https://doi.org/10.1090/gsm/019.
+
+Source: D. Gilbarg and N. S. Trudinger, *Elliptic Partial Differential Equations of Second Order*,
 Springer, 2001, §3.1, Theorem 3.1 and Corollary 3.2, pp. 32–33,
 https://doi.org/10.1007/978-3-642-61798-0. -/
 theorem_wanted weak_maximum_principle {n : ℕ} (hn : 0 < n) {U : Set (E n)}
