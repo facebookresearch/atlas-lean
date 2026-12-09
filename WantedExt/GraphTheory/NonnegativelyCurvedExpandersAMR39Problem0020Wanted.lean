@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.NonnegativelyCurvedExpandersAMR39Problem0020Wan
 /-!
 Source: Y. Ollivier, Discrete Ricci curvature: open problems (2008), Problem T,
 https://www.yann-ollivier.org/rech/publs/problems_curvmarkov.pdf. UnsolvedMath record UM-04000020
-(`AMR-039-0020`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-039-0020`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Definitions follow Salez, §1.1: the lazy simple random walk `P(x, x) = 1/2`, `P(x, y) = 1/(2 deg x)`
 for `y ∼ x`; Ollivier-Ricci curvature `κ(x, y) = 1 - W₁(P(x, ·), P(y, ·))` on edges, with `W₁` for

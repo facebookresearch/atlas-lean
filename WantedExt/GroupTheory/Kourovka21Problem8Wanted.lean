@@ -19,7 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.Kourovka21Problem8Wanted
 
-/-! Source record `UM-00002517-Q001`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-21.8`), CC BY 4.0. -/
 -- r(m) = { r + k*m | k ∈ ℤ }
 /-- The residue class `r(m) = {r + k * m | k ∈ ℤ}`; for `m = 0` it is `{r}`. -/
 def ResidueClass (r : ℤ) (m : ℕ) : Set ℤ :=
