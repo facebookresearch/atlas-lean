@@ -83,8 +83,8 @@ example : ∃ δ > 0, ∃ ε' > 0, ∃ s₁ : ℕ,
         ((twiceDup.oneMutationKernel ^ n) s₀ (Set.Iic s₁)).toReal) :=
   twiceDup.exists_logDrift_and_hitting_bound twiceDup_condition
 
-/-- The limit of the expected change of the log size for this model is
-`(2 (2 log 2 - 1) - 1) / 5 < 0`. -/
+/-- For this model, the expected change of the log size tends to `(2 (2 log 2 - 1) - 1) / 5`, a
+negative number by `twiceDup_condition`. -/
 example : Filter.Tendsto (fun s : ℕ => expectedLogChange (twiceDup.oneMutationLaw s) s)
     Filter.atTop (nhds ((2 * (2 * Real.log 2 - 1) - 1) / 5)) := by
   have h := twiceDup.tendsto_expectedLogChange_oneMutationLaw

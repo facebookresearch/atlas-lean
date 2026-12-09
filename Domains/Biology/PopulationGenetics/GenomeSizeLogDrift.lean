@@ -82,19 +82,20 @@ open scoped ENNReal NNReal
 
 namespace Domains.Biology.PopulationGenetics.GenomeSizeLogDrift
 
-/-- **Size after a small insertion.** From size `s`, a small insertion adds `j + 1` bases with
-probability `q j`, for `j : Fin l`; so it adds between `1` and `l` bases, with a law that does
-not depend on `s`.
+/-- **Size after a small insertion.** Let `q = (q_0, …, q_{l-1})` be a probability vector. From
+size `s`, a small insertion adds `j + 1` bases with probability `q_j`, for `j = 0, …, l - 1`; so
+it adds between `1` and `l` bases, with a law that does not depend on `s`.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
 2249–2291, PMC4153982, Section 2, "Definition of the Model" (small insertions). -/
 noncomputable def smallInsertionLaw {l : ℕ} (q : PMF (Fin l)) (s : ℕ) : Measure ℕ :=
   ∑ j, q j • Measure.dirac (s + (j + 1))
 
-/-- **Size after a small deletion.** From size `s`, a small deletion removes `j + 1` bases with
-probability `q j`, for `j : Fin l`, ending at `0` if `s ≤ j + 1` (truncated subtraction); so it
-removes between `1` and `l` bases, with a law that does not depend on `s`, and from size `0` the
-size stays `0`.
+/-- **Size after a small deletion.** Let `q = (q_0, …, q_{l-1})` be a probability vector. From
+size `s`, a small deletion removes `j + 1` bases with probability `q_j`, for `j = 0, …, l - 1`,
+ending at size `max(s - j - 1, 0)`; so it removes between `1` and `l` bases, with a law that does
+not depend on `s`, a deletion that would go below `0` ends at `0`, and from size `0` the size
+stays `0`.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
 2249–2291, PMC4153982, Section 2, "Definition of the Model" (small deletions). -/
@@ -119,10 +120,10 @@ noncomputable def largeDeletionLaw (s : ℕ) : Measure ℕ :=
   if s = 0 then Measure.dirac 0
   else (s : ℝ≥0∞)⁻¹ • ∑ k ∈ Finset.range s, Measure.dirac k
 
-/-- **Expected change of the log size.** For a law `ν` of the size after one mutation from size
-`s`, `expectedLogChange ν s = ∫ log x dν(x) - log s`; this is
-`Δ(s) = E[log S_{n+1} | S_n = s] - log s` when `ν` is the law of `S_{n+1}` given `S_n = s`. The
-logarithm is Mathlib's `Real.log`, with `log 0 = 0`.
+/-- **Expected change of the log size.** For a measure `ν` on the sizes `ℕ` and a size `s`,
+`expectedLogChange ν s = ∫ log x dν(x) - log s`, with `log 0` read as `0`, as in the source's
+Remark 1, and the integral read as `0` when `log` is not integrable against `ν`. When `ν` is the
+law of `S_{n+1}` given `S_n = s`, this is `Δ(s) = E[log S_{n+1} | S_n = s] - log s`.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
 2249–2291, PMC4153982, Property 1 (the jump `Δ(s)` in logarithmic scale) and Appendix 1,
@@ -130,10 +131,10 @@ Remark 1 (`log 0 = 0`). -/
 noncomputable def expectedLogChange (ν : Measure ℕ) (s : ℕ) : ℝ :=
   ∫ x, Real.log x ∂ν - Real.log s
 
-/-- **Parameters of the genome size model.** The largest small insertion `lIns` and small
-deletion `lSdel`, the laws `insSize` and `sdelSize` of the number of bases a small insertion
-adds and a small deletion removes (`j : Fin l` stands for `j + 1` bases), and the per-base rates
-of small insertions, small deletions, duplications and large deletions, with a positive total.
+/-- **Parameters of the genome size model.** The largest numbers `l_ins` and `l_sdel` of bases
+that a small insertion adds and a small deletion removes; the laws of these numbers, on
+`{1, …, l_ins}` and `{1, …, l_sdel}`; and the per-base rates `μ_ins, μ_sdel, μ_dup, μ_ldel` of
+small insertions, small deletions, duplications and large deletions, with a positive total.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
 2249–2291, PMC4153982, Section 2, "Definition of the Model". -/
@@ -142,9 +143,11 @@ structure GenomeSizeModel where
   lIns : ℕ
   /-- The largest number of bases a small deletion removes. -/
   lSdel : ℕ
-  /-- The law of the number of bases a small insertion adds, minus one. -/
+  /-- The law of the number of bases a small insertion adds: `j + 1` bases with probability
+  `insSize j`. -/
   insSize : PMF (Fin lIns)
-  /-- The law of the number of bases a small deletion removes, minus one. -/
+  /-- The law of the number of bases a small deletion removes: `j + 1` bases with probability
+  `sdelSize j`. -/
   sdelSize : PMF (Fin lSdel)
   /-- The per-base rate of small insertions. -/
   insRate : ℝ≥0
@@ -181,9 +184,9 @@ noncomputable def oneMutationLaw (s : ℕ) : Measure ℕ :=
     ((M.dupRate / M.totalRate : ℝ≥0) : ℝ≥0∞) • duplicationLaw s +
     ((M.ldelRate / M.totalRate : ℝ≥0) : ℝ≥0∞) • largeDeletionLaw s
 
-/-- **The single-mutation kernel** `M_1`: the law of the size after one mutation from size `s`
-is `oneMutationLaw s`, and `(M.oneMutationKernel ^ n) s₀` is the law of the size after `n`
-mutations from size `s₀`.
+/-- **The single-mutation kernel** `M_1`: the Markov kernel on the sizes `ℕ` that sends a size `s`
+to the law of the size after one mutation from `s`; its `n`-th power sends a size `s₀` to the law
+of the size after `n` mutations from `s₀`.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
 2249–2291, PMC4153982, Section 2, "Definition of the Model", Definition 1. -/
@@ -584,21 +587,22 @@ private lemma ldel_weight_le {t u : ℕ} (hu : u ≤ t) :
         rw [← NNReal.coe_div, ENNReal.ofReal_coe_nnreal]
     _ ≤ _ := le_add_self
 
-/-- **Lemma 2 (shrinking of large genomes).** Suppose that `(2 log 2 - 1) μ_dup < μ_ldel`. Then
-there are `δ > 0`, `ε' > 0` and a threshold size `s₁` (written `s̃` in the source) such that, with
-`log 0 = 0`:
+/-- **Lemma 2 (shrinking of large genomes).** Let `S_0, S_1, …` be the sizes after successive
+mutations, a Markov chain with transition kernel `M_1`, and suppose that
+`(2 log 2 - 1) μ_dup < μ_ldel`. Then there are `δ > 0`, `ε' > 0` and a threshold size `s̃` such
+that, with `log 0` read as `0`:
 
-* `E[log S_{n+1} | S_n = s] = ∫ log d(M_1(s)) ≤ log s - δ` for every size `s ≥ s₁`;
-* for every initial size `s₀` and every number of mutations `n`, the probability
-  `P_{s₀}(S_n ≤ s₁) = (M.oneMutationKernel ^ n) s₀ (Iic s₁)` is at least `ε'` if `s₀ ≤ s₁`,
-  and at least `ε' (1 - log s₀ / (log s₁ + n δ))` if `s₀ > s₁`.
+* `E[log S_{n+1} | S_n = s] ≤ log s - δ` for every size `s ≥ s̃`;
+* for every initial size `s₀` and every number of mutations `n`,
+  `P(S_n ≤ s̃ | S_0 = s₀) ≥ ε'` if `s₀ ≤ s̃`, and
+  `P(S_n ≤ s̃ | S_0 = s₀) ≥ ε' (1 - log s₀ / (log s̃ + n δ))` if `s₀ > s̃`.
 
 Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9) (2014)
 2249–2291, PMC4153982, Section 3, "Sketch of the Proof", Lemma 2, stated there with the rules
 at size `0` and the probabilities `μ_kind / μ` of Section 2, "Definition of the Model". Derived
-here: the proof of the bound for `s₀ ≤ s₁` (from the drift, by
-`MathlibExt.Probability.MarkovChain.LyapunovReturn.ofReal_exp_le_pow_apply`), in place of the
-paper's return-time argument. -/
+here: the proof of the bound for `s₀ ≤ s̃`, from a lower bound, uniform in time, on the
+probability that a chain whose log size drifts down by `δ` above `s̃` is at most `s̃`, in place of
+the paper's return-time argument. -/
 theorem exists_logDrift_and_hitting_bound
     (h : (2 * Real.log 2 - 1) * M.dupRate < M.ldelRate) :
     ∃ δ > 0, ∃ ε' > 0, ∃ s₁ : ℕ,
