@@ -17,6 +17,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Projectivization.Basic
 public import PhyslibExt.Relativity.TwistorIncidenceMemProjTwistorIffTwistorForm
+public import PhyslibExt.Relativity.TwistorIncidenceMinkowskiHermitianParametrisation
 public import PhyslibExt.Relativity.TwistorIncidenceTwistorIncidentSmulIffAndProjTwistorIncident
 public import PhyslibExt.Relativity.TwistorIncidenceTwistorLineAtInfinityEqProjectiveLine
 
@@ -55,26 +56,5 @@ public theorem_wanted twistorForm_real_hermitian_bidegree :
       (∀ Z : Fin 4 → ℂ, twistorForm Z = star Z ⬝ᵥ (H *ᵥ Z)) ∧
       ∃ S : Matrix (Fin 4) (Fin 4) ℂ, IsUnit S ∧ Sᴴ * H * S = diagonal ![1, 1, -1, -1]) ∧
     ∀ (c : ℂ) (Z : Fin 4 → ℂ), twistorForm (c • Z) = c * conj c * twistorForm Z
-
-/-- **Hermitian parametrisation of real Minkowski space.** With
-`x^{AA'} = (1 / √2) !![t + z, x + i y; x - i y, t - z]`, this matrix is Hermitian, every
-Hermitian matrix (point of real Minkowski space `𝕄`) arises from exactly one `(t, x, y, z)`, and
-`2 det (x^{AA'}) = t² - x² - y² - z²`.
-
-Sources: R. Penrose, *Twistor algebra*, Journal of Mathematical Physics 8 (1967), 345–366;
-R. Penrose and W. Rindler, *Spinors and Space-Time, Volume 2: Spinor and Twistor Methods in
-Space-Time Geometry*, Cambridge University Press, 1986, Chapter 6; S. A. Huggett and K. P. Tod,
-*An Introduction to Twistor Theory*, 2nd edition, Cambridge University Press, 1994;
-M. Atiyah, M. Dunajski and L. J. Mason, *Twistor theory at fifty: from contour integrals to
-twistor strings*, Proceedings of the Royal Society A 473 (2017), 20170530, Section 2.1,
-eq. (2.7) (the incidence relation); M. Dunajski, *Twistor theory and differential equations*,
-Journal of Physics A 42 (2009), 404004, eq. (1.4). -/
-public theorem_wanted minkowski_hermitian_parametrisation :
-    let μ : ℝ → ℝ → ℝ → ℝ → Matrix (Fin 2) (Fin 2) ℂ := fun t x y z =>
-      ((Real.sqrt 2 : ℂ))⁻¹ • !![(t : ℂ) + z, x + y * Complex.I; x - y * Complex.I, t - z]
-    (∀ t x y z : ℝ, (μ t x y z).IsHermitian ∧
-      2 * (μ t x y z).det = ((t ^ 2 - x ^ 2 - y ^ 2 - z ^ 2 : ℝ) : ℂ)) ∧
-    ∀ X : Matrix (Fin 2) (Fin 2) ℂ, X.IsHermitian →
-      ∃! v : ℝ × ℝ × ℝ × ℝ, X = μ v.1 v.2.1 v.2.2.1 v.2.2.2
 
 end WantedExt.Physics

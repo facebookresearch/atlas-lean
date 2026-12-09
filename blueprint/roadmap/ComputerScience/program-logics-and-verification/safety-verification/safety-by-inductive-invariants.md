@@ -1,10 +1,6 @@
 # Safety by inductive invariants
 
-Let $(S, I, \to)$ be a transition system and $B \subseteq S$ a set of bad states. A set $J \subseteq S$ is an *invariant* if it contains every state reachable from $I$, and *inductive* if $I \subseteq J$ and $J$ is closed under $\to$. Every inductive set is an invariant, and the set of reachable states is the least inductive set. Hence no bad state is reachable if and only if there is an inductive set disjoint from $B$.
-
-## Depends on
-
-- [Reachability in a labelled transition system is transitive](../../process-calculi/labelled-transition-systems/trans.md)
+Let $S$ be a set of states with a labelled transition relation $\to$, let $I \subseteq S$ be a set of initial states and $B \subseteq S$ a set of bad states. A set $J \subseteq S$ is *inductive* if $I \subseteq J$ and $J$ is closed under every transition, whatever its label. Every inductive set is an *invariant*: it contains every state reachable from $I$ by a finite execution, including the empty one. The set of reachable states is the least inductive set. And no bad state is reachable if and only if there is an inductive set disjoint from $B$.
 
 ## Sources
 
