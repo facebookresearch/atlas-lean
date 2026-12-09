@@ -22,7 +22,7 @@ of Ionin and Semidetnov to Problem 17.32 of the Kourovka Notebook.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.32 (O. V. Bogopolski). UnsolvedMath
-record UM-00701334 (`KOU-17.32`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701334 (`KOU-17.32`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Fₙ = FreeGroup (Fin n)`, `Aut(Fₙ) = MulAut (FreeGroup (Fin n))` and `φⁱ` is the `i`-th power in
 `MulAut`; the question quantifies over all `n`.
@@ -94,9 +94,9 @@ private theorem two_fail_to_generate :
   exact (by decide : finRotate 3 2 ≠ 2) hx
 
 /--
-**Bogopolski's Cayley–Hamilton analogue fails for free groups (Kourovka 17.32).** There are a
-natural number $n$, an element $w$ of the free group $F_n$ of rank $n$ and an automorphism
-$\varphi$ of $F_n$ such that $w, \varphi(w), \dots, \varphi^n(w)$ generate $F_n$ but
+**Negation of Bogopolski's Cayley–Hamilton question for free groups, as a statement.** There are a
+natural number $n$, an element $w$ of the free group $F_n$ of rank $n$ and an automorphism $\varphi$
+of $F_n$ such that $w, \varphi(w), \dots, \varphi^n(w)$ generate $F_n$ but
 $w, \varphi(w), \dots, \varphi^{n-1}(w)$ do not.
 
 Ionin and Semidetnov (Answer 8.2) give the example $n = 2$, $F_2 = \langle x, y \rangle$, $w = xy$

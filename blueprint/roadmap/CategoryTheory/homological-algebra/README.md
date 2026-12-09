@@ -22,6 +22,7 @@ Homological algebra studies abelian categories through projective resolutions an
 - [Even-odd coordinates for the sequential difference](even-odd-coordinates-for-the-sequential-differen/README.md)
 - [Exact additive functors from an all-projective abelian category](exact-additive-functors-from-an-all-projective-a/README.md)
 - [Exact Hom cochain sequences in both input directions](exact-hom-cochain-sequences-in-both-input-direct/README.md)
+- [Exact restriction of scalars](exact-restriction-of-scalars/README.md)
 - [Exterior chain complexes and Lie-map compatibility](exterior-chain-complexes-and-lie-map-compatibili/README.md)
 - [Filtered objects from canonical partial totals](filtered-objects-from-canonical-partial-totals/README.md)
 - [Filtration and triangulated packaging of the canonical completed partial totals](filtration-and-triangulated-packaging-of-the-can/README.md)
