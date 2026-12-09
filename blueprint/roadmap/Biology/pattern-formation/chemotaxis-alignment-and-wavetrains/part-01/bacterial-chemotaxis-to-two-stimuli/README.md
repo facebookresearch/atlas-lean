@@ -1,3 +1,5 @@
 # Bacterial chemotaxis to two stimuli
 
-- [Receptor-ratio bifurcation in bacterial chemotaxis to two stimuli](receptor-ratio-bifurcation-in-bacterial-chemotaxis-to-two-stimuli.md)
+- [1D advection-diffusion limit for two stimuli](1d-advection-diffusion-limit-for-two-stimuli.md)
+- [Well-posedness of the 1D no-flux drift problem](well-posedness-of-the-1d-no-flux-drift-problem.md)
+- [Tar/Tsr threshold for chemotactic preference](tar-tsr-threshold-for-chemotactic-preference.md)
