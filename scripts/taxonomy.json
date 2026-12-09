@@ -28725,6 +28725,7 @@
   "WantedExt/ComputerScience/SearchTreesOnTreesWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Tango Trees and O(log log n)-Competitive BSTs", "folder": "tango-trees-and-loglog-competitive-bsts"},
   "WantedExt/ComputerScience/SecretaryProblemLPWanted": {"to": "ComputerScience/online-algorithms", "title": "Secretary Problems with Advice"},
   "WantedExt/ComputerScience/SeegerPACBayesWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "PAC-Bayes bounds"},
+  "WantedExt/ComputerScience/SemiRegularPolynomialSequenceWanted": {"to": "ComputerScience/cryptography", "title": "Post-quantum cryptography"},
   "WantedExt/ComputerScience/SemiStreamingGraphModelWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
   "WantedExt/ComputerScience/SemijoinRecurrenceWanted": {"to": "ComputerScience/databases", "title": "Tractable conjunctive queries"},
   "WantedExt/ComputerScience/SemilinearInvariantProblemWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
