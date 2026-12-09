@@ -272,15 +272,19 @@ private theorem integral_sq_lt_one {g : ℝ → ℝ}
   linarith
 
 /--
-**Banach's Scottish Book Problem 86 fails.** The Scottish Book Problem 86 claim is false: there
-are a real $M > 0$ and a sequence $(\varphi_n)_{n \in \mathbb{N}}$ of functions
-$\mathbb{R} \to \mathbb{R}$, almost everywhere measurable on $[0, 1]$, orthonormal in
-$L^2[0, 1]$ and with $|\varphi_n(t)| \le M$ for all $n$ and all $t \in [0, 1]$, such that there
-is no sequence $(\psi_n)_{n \in \mathbb{N}}$ of functions $\mathbb{R} \to \mathbb{R}$, almost
-everywhere measurable on $[0, 1]$, orthonormal in $L^2[0, 1]$ and with $|\psi_n(t)| \le M$ for
-all $n$ and all $t \in [0, 1]$, that has every $\varphi_n$ as one of its terms and is complete:
-every $g \in L^2[0, 1]$ with $\int_0^1 \psi_n g \, dt = 0$ for all $n$ vanishes almost
-everywhere on $[0, 1]$.
+**Negation of Banach's Scottish Book Problem 86, as a statement.** This states the negation of the
+Scottish Book Problem 86 claim, in the following form: there are a real $M > 0$ and a sequence
+$(\varphi_n)_{n \in \mathbb{N}}$ of functions $\mathbb{R} \to \mathbb{R}$, almost everywhere
+measurable on $[0, 1]$, orthonormal in $L^2[0, 1]$ and with $|\varphi_n(t)| \le M$ for all $n$ and
+all $t \in [0, 1]$, such that there is no sequence $(\psi_n)_{n \in \mathbb{N}}$ of functions
+$\mathbb{R} \to \mathbb{R}$, almost everywhere measurable on $[0, 1]$, orthonormal in $L^2[0, 1]$
+and with $|\psi_n(t)| \le M$ for all $n$ and all $t \in [0, 1]$, that has every $\varphi_n$ as one
+of its terms and is complete: every $g \in L^2[0, 1]$ with $\int_0^1 \psi_n g \, dt = 0$ for all $n$
+vanishes almost everywhere on $[0, 1]$.
+
+As of 7 December 2026, the Lean statement `banach86_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source:
 S. Banach, Problem 86 of the Scottish Book; negative answer via
