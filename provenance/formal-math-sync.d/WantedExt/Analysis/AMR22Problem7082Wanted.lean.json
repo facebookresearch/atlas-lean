@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/AMR22Problem7082Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e1c92bac59c1852539847a885baf8e1cc44cb38b2bd31aa63ee4c3c8e89d5d1c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "e04f3ea329d2a6438fd2ca29e663d62cedaac640fc3b033c2380a7a95fa61d3a"}
+  ]
+}

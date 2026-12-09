@@ -2,7 +2,7 @@
 
 The operators are defined on finite superpositions, not by cutting each oscillator off at a highest state.
 
-**Definition.** For a nonempty finite label set $K$, let $S=\{n:K\to\mathbb N_0\}$. Put $\mathcal D_K=\mathbb C^{(S)}$, the finitely supported functions $S\to\mathbb C$, with inner product $\langle v,w\rangle=\sum_{n\in S}\overline{v(n)}w(n)$ (linear in $w$). Its completion is $\ell^2(S)$. Write $|n\rangle$ for the delta function at $n$, $|0\rangle$ for the ket of the zero occupation, and $e_k$ for the unit occupation at $k\in K$. The linear endomorphisms $a_k^\dagger,a_k:\mathcal D_K\to\mathcal D_K$ are determined by
+**Definition.** For a nonempty finite label set $K$, let $S=\{n:K\to\mathbb N_0\}$. Put $\mathcal D_K=\mathbb C^{(S)}$, the finitely supported functions $S\to\mathbb C$, with inner product $\langle v,w\rangle=\sum_{n\in S}\overline{v(n)}w(n)$ (linear in $w$). Its completion is $\ell^2(S)$. Write $|n\rangle$ for the delta function at $n$, $|0\rangle$ for the ket of the zero occupation, and $e_k$ for the unit occupation at $k\in K$; the kets $|n\rangle$ are orthonormal, and $\||0\rangle\|=1$. The linear endomorphisms $a_k^\dagger,a_k:\mathcal D_K\to\mathcal D_K$ are determined by
 
 $$
 a_k^\dagger|n\rangle=\sqrt{n_k+1}\,|n+e_k\rangle,\qquad a_k|n\rangle=

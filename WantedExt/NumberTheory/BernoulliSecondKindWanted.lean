@@ -9,10 +9,22 @@ LICENSE file in the root directory of this source tree.
 /-
 # Formulas involving Bernoulli and Stirling numbers of both kinds
 
-Statements from Bakir Farhi, "Formulas Involving Bernoulli
-and Stirling Numbers of Both Kinds", *Journal of Integer
-Sequences* 28 (2025), Article 25.2.6
-(<https://cs.uwaterloo.ca/journals/JIS/VOL28/Farhi/farhi26.tex>).
+This module re-exports the proved statement from Bakir Farhi,
+"Formulas Involving Bernoulli and Stirling Numbers of Both
+Kinds", *Journal of Integer Sequences* 28 (2025), Article 25.2.6
+(<https://cs.uwaterloo.ca/journals/JIS/VOL28/Farhi/farhi26.tex>),
+and any definitions that moved with it, from
+`MathlibExt.NumberTheory.BernoulliSecondKindSumSignedStirlingSecondDivEq`,
+along with its other imports
+`MathlibExt.Combinatorics.Enumerative.SignedStirlingFirst`,
+`MathlibExt.NumberTheory.Bernoulli.BernoulliPolynomialFallingFactorial`,
+`MathlibExt.NumberTheory.Bernoulli.BernoulliSecondKindStirling`,
+`MathlibExt.NumberTheory.Bernoulli.BernoulliStirlingSum`,
+`MathlibExt.NumberTheory.Bernoulli.StirlingInversion`,
+`MathlibExt.NumberTheory.Bernoulli.WeightedStirlingSum`,
+`MathlibExt.NumberTheory.BernoulliSecondKindBernoulliSecondEqNegSum`,
+`MathlibExt.NumberTheory.Bernoulli.BernoulliSecondKindStirlingSum` and
+`MathlibExt.NumberTheory.Bernoulli.FallingFactorialBernoulliPolynomial`.
 
 Notation: `Bₙ` is Mathlib's `bernoulli`, `Bₙ(X)` is
 Mathlib's `Polynomial.bernoulli`, `S(n,k)` is
@@ -23,24 +35,10 @@ polynomial `descPochhammer`, and the Bernoulli numbers of the
 second kind `Bₙ^*` (exponential generating function
 `t / log(1 + t)`, in Roman's normalization) are
 MathlibExt's `MetaMathlibExt.MetaMathlibExt.bernoulliSecond`. The paper's `ℕ` is the positive
-integers; the convolution identities (Corollaries 7, 10,
-Theorem 13, Corollary 15) are stated for `1 ≤ k ≤ n` as
-printed, and Lemma 3's complex sequences are stated over
-`ℚ`. All identities were verified by exact rational
-computation before stating.
+integers.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Combinatorics.Enumerative.Stirling
-public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Nat.Factorial.Basic
-public import Mathlib.NumberTheory.Bernoulli
-public import Mathlib.NumberTheory.BernoulliPolynomials
-public import Mathlib.Order.Interval.Finset.Nat
-public import Mathlib.RingTheory.Polynomial.Pochhammer
-public import Mathlib.RingTheory.PowerSeries.Log
 public import MathlibExt.Combinatorics.Enumerative.SignedStirlingFirst
 public import MathlibExt.NumberTheory.Bernoulli.BernoulliPolynomialFallingFactorial
 public import MathlibExt.NumberTheory.Bernoulli.BernoulliSecondKindStirling
@@ -50,31 +48,4 @@ public import MathlibExt.NumberTheory.Bernoulli.WeightedStirlingSum
 public import MathlibExt.NumberTheory.BernoulliSecondKindBernoulliSecondEqNegSum
 public import MathlibExt.NumberTheory.Bernoulli.BernoulliSecondKindStirlingSum
 public import MathlibExt.NumberTheory.Bernoulli.FallingFactorialBernoulliPolynomial
-
-set_option autoImplicit false
-
-@[expose] public section
-
-namespace MathlibExt.NumberTheory.BernoulliSecondKindWanted
-
-/-- **Stirling convolution as a sum of Bernoulli numbers of the second kind.** Let $s(m, j)$ be
-the signed Stirling numbers of the first kind, $S(m, j)$ the Stirling numbers of the second kind
-and $B_m^*$ the Bernoulli numbers of the second kind. For all natural numbers $n$ and $k$ with
-$1 \le k \le n$,
-$$\sum_{i=k}^{n} \frac{s(n, i) \, S(i, k)}{i} =
-(-1)^{n-k} \, \frac{(n-1)!}{k!} \sum_{l=0}^{n-k} \frac{(-1)^l}{l!} \, B_l^*.$$
-
-Source: Bakir Farhi, "Formulas Involving Bernoulli and
-Stirling Numbers of Both Kinds", Corollary 15. -/
-theorem_wanted sum_signed_stirlingSecond_div_eq (n k : ℕ)
-    (hk : 1 ≤ k) (hkn : k ≤ n) :
-    ∑ i ∈ Finset.Icc k n,
-        (MetaMathlibExt.signedStirlingFirst n i : ℚ) *
-          (Nat.stirlingSecond i k : ℚ) / i =
-      (-1 : ℚ) ^ (n - k) *
-        ((n - 1).factorial : ℚ) / k.factorial *
-        ∑ l ∈ Finset.range (n - k + 1),
-          ((-1 : ℚ) ^ l / l.factorial) * MetaMathlibExt.bernoulliSecond l
-
-
-end MathlibExt.NumberTheory.BernoulliSecondKindWanted
+public import MathlibExt.NumberTheory.BernoulliSecondKindSumSignedStirlingSecondDivEq
