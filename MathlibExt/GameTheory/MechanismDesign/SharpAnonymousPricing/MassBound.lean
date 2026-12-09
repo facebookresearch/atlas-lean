@@ -34,10 +34,12 @@ Consequences:
 * `maximizer_mass_le_one`, `maximizer_mass_lt_or_eq`: at the capped lex-maximizer the total
   endpoint mass is `< 1` or `= 1`. A mass `> 1` cannot occur.
 
-The examples are in `SharpOptTest/MassBoundExamples.lean`. -/
+The tests are in
+`MathlibExtTest/GameTheory/MechanismDesign/SharpAnonymousPricing/MassBound.lean`. -/
 
 open MeasureTheory Set Filter Topology
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
+open MathlibExt.GameTheory.MechanismDesign.JQCompact (IsLexMax)
 
 namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 

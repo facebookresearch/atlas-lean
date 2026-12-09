@@ -29,6 +29,11 @@ private theorem bonferroni_two_quarters :
       1 - ∏ _i : Fin 2, (1 - (1 / 4 : ℝ)) :=
   one_sub_prod_ge (fun _ => (1 / 4 : ℝ)) (fun _ => ⟨by norm_num, by norm_num⟩)
 
+private theorem eq_rev_not_attained :
+    ¬ ∃ p₀ > 0, 1 ≤ apCurve (Fin.cons (fun q : ℝ => 1 * (1 - q)) (fun i : Fin 0 => i.elim0) :
+      Fin 1 → ℝ → ℝ) p₀ :=
+  equalRevenue_sup_not_attained
+
 /-- info: 'MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.maximizer_seller' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms maximizer_seller

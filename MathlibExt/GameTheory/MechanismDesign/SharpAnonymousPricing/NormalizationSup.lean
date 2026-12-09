@@ -31,6 +31,7 @@ normalization) are kept unchanged. -/
 
 open MeasureTheory Set Filter Topology
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
+open MathlibExt.GameTheory.MechanismDesign.JQCompact (IsLexMax)
 
 namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 
@@ -88,7 +89,7 @@ theorem apCurve_base_le_mass (h2 : ∀ i, Lemma2Shape (r i) (a i)) (hr₀ : 0 �
       B j q ≤ (Fin.cons r₀ (fun i => r i (a i)) : Fin (n + 1) → ℝ) j :=
     fun j => Fin.cases (fun q hq => by
       simp only [B, Fin.cons_zero]; nlinarith [hq.1, hq.2]) (fun i q hq => by
-      simp only [B, Fin.cons_succ]; exact le_peak' (h2 i) hq) j
+      simp only [B, Fin.cons_succ]; exact (h2 i).le_peak hq) j
   have hsum := apCurve_le_sum B hBc hB0 hp₀.le
   have hterm : ∀ j, p₀ * sellQuantile (B j) p₀ ≤
       (Fin.cons r₀ (fun i => r i (a i)) : Fin (n + 1) → ℝ) j := fun j => by

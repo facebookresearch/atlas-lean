@@ -29,6 +29,7 @@ feasibility it equals `1` and the `Σ = 1` route of Lemma 12
 
 open MeasureTheory Set Filter Topology
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
+open MathlibExt.GameTheory.MechanismDesign.JQCompact (IsLexMax)
 
 namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 
@@ -77,7 +78,7 @@ theorem maximizer_saturated_null (h2 : ∀ i, Lemma2Shape (r i) (a i)) (hr₀ : 
   · exfalso
     obtain ⟨u, hu, hlt⟩ := maximizer_lemma6 h2 hr₀ hmax hd
     have hg := shape_of_inBox h2 hbox k
-    set g := raiseChop (r k) (a k) (x k).1 (x k).2 with hgdef
+    set g := hullChop (r k) (a k) (x k).1 (x k).2 with hgdef
     have hflat : ∀ q ∈ Icc (0 : ℝ) (a k), g q = r k (a k) - (x k).2 := fun q hq => by
       simp only [hgdef]; rw [hsat]; exact raiseChop_saturated (h2 k) (by linarith) hq
     have hle : g u ≤ g 0 := by
@@ -85,7 +86,7 @@ theorem maximizer_saturated_null (h2 : ∀ i, Lemma2Shape (r i) (a i)) (hr₀ : 
       rcases le_total u (a k) with hua | hua
       · rw [hflat u ⟨hu.1.le, hua⟩, hg0']
       · rw [hg0', ← hflat (a k) ⟨(h2 k).pos.le, le_rfl⟩]
-        exact le_peak' hg ⟨hu.1.le, hu.2⟩
+        exact hg.le_peak ⟨hu.1.le, hu.2⟩
     have hb : 0 ≤ r₀ + ∑ i, (x i).2 := add_nonneg hr₀ (Finset.sum_nonneg fun i _ => (hbox i).2.1)
     have : (g u - g 0) / u ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) hu.1.le
     linarith
@@ -109,7 +110,7 @@ theorem saturated_null_mass (h2 : ∀ i, Lemma2Shape (r i) (a i)) (hr₀ : 0 ≤
       B j q ≤ (Fin.cons r₀ (fun i => r i (a i)) : Fin (n + 1) → ℝ) j :=
     fun j => Fin.cases (fun q hq => by
       simp only [B, Fin.cons_zero]; nlinarith [hq.1, hq.2]) (fun i q hq => by
-      simp only [B, Fin.cons_succ]; exact le_peak' (h2 i) hq) j
+      simp only [B, Fin.cons_succ]; exact (h2 i).le_peak hq) j
   have hsum := apCurve_le_sum B hBc hB0 hp₀.le
   have hterm : ∀ j,
       p₀ * sellQuantile (B j) p₀ ≤ (Fin.cons r₀ (fun i => r i (a i)) : Fin (n + 1) → ℝ) j :=
