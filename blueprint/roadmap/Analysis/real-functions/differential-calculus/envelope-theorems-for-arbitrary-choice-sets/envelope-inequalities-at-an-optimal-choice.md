@@ -6,13 +6,6 @@ Let $X$ be an arbitrary set and $f : X \times [0,1] \to \mathbb{R}$. Put $V(t) =
 - if $t < 1$ and $V$ has a right derivative at $t$, then $V'(t+) \ge f_t(x^*,t)$;
 - if $t \in (0,1)$ and $V$ is differentiable at $t$, then $V'(t) = f_t(x^*,t)$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Value function](../../multivariable-calculus/the-smooth-envelope-theorem/value-function.md)
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-
 ## Sources
 
 - Paul Milgrom and Ilya Segal, "Envelope Theorems for Arbitrary Choice Sets", Econometrica 70(2) (2002), 583–601, doi:10.1111/1468-0262.00296 (author-hosted copy of the published article: https://web.stanford.edu/~isegal/envelope.pdf), Section 2, Theorem 1 (p. 585).
