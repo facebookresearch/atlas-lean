@@ -29,6 +29,10 @@ the Hecke operators `T_p` that moves one coset representative across the pairing
 `⟨f ∣ α, g⟩ = ⟨f, g ∣ α⁻¹⟩` for `α ∈ GL₂(ℝ)⁺`: in weight `2` the scalar `det A` acts trivially, so
 the slash by `adj A = (det A) A⁻¹` is the slash by `A⁻¹`.
 
+Source: J. S. Milne, *Modular Functions and Modular Forms*, version 1.31 (2017), the remark
+after Lemma 5.22 (p. 77), for `⟨f ∣ α, g⟩ = ⟨f, g ∣ α⁻¹⟩`, `α ∈ GL₂(ℝ)⁺`, at level one; the
+`Γ₀(N)`, weight-2 form with `adj A` is derived here. No source cited here states this step.
+
 `CuspForm.map_intMatrixToGL_mul`, `CuspForm.map_intMatrixToGL_coe_eq_mapGL`,
 `CuspForm.det_map_intMatrixToGL` and `CuspForm.map_intMatrixToGL_mul_mapGL` describe the images in
 `GL(2, ℝ)` of integral matrices of nonzero determinant;
