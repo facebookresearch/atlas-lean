@@ -1,24 +1,19 @@
-# Quantified bi-Lipschitz equivalence without a linear isomorphism
+# Quantified bi-Lipschitz equivalence without a linear isomorphism, as a statement
 
-There are separable real Banach spaces $X,Y$ and a bijection $\Psi:X\to Y$ such that for every $s,t\in X$,
+This is the statement that there are separable real Banach spaces $X,Y$ and a bijection $\Psi:X\to Y$ such that for every $s,t\in X$,
 
 $$\frac4{21}\|s-t\|\le\|\Psi(s)-\Psi(t)\|\le\frac{76}{25}\|s-t\|.$$
 
 No bounded real-linear isomorphism with bounded inverse identifies $X$ with $Y$. The space $X$ admits a real-linear isometric embedding of $c_0(\ell_2)$, while $Y$ admits no bounded real-linear map $T:c_0(\ell_2)\to Y$ with $\|Tx\|\ge a\|x\|$ for all $x$ and some $a>0$. Here $c_0(\ell_2)$ consists of sequences of real square-summable sequences tending to zero in their Hilbert norm, equipped with the supremum norm.
 
-## Depends on
-
-- The real $\ell_2$ and vector-valued null sequence models and the meaning of a lower-bounded linear embedding.
-
-## Proof depends on
-
-- The explicit two-space construction, exact metric distortion estimates, and the obstruction to a linear copy of $c_0(\ell_2)$ in the second space.
+Kalton (2008) states as "Problem 3. Let X and Y be separable Banach spaces which are Lipschitz isomorphic; are X and Y linearly isomorphic?", recalls that non-separable counterexamples are known, and writes that Problem 3 "is open for separable spaces". A negative answer has been claimed in an OpenAI preprint, "Lipschitz Equivalent Separable Banach Spaces Need Not Be Linearly Isomorphic" (24 September 2026).
 
 ## Expansion
 
-Separate the lower and upper estimates for the same bijection from construction of the isometric copy and the linear exclusion. Deduce nonisomorphism by composing the copy with a hypothetical isomorphism.
+- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
 
 ## Sources
 
-- OpenAI, [LipschitzEquivalence comparator, main](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/LipschitzEquivalence.lean#L38-L40).
-- OpenAI, [scope and accompanying papers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/324.md).
+- Formal development in the openai/math repository at commit 3344da59: the statement `OAI.LipschitzCounterexample.main` in the challenge file [lean/ComparatorChallenges/LipschitzEquivalence.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/LipschitzEquivalence.lean#L28-L39), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/LipschitzEquivalence.json), which permits only the axioms propext, Quot.sound and Classical.choice.
+- N. J. Kalton, *The nonlinear geometry of Banach spaces*, Rev. Mat. Complut. 21 (2008), 7–60, <https://doi.org/10.5209/rev_REMA.2008.v21.n1.16426>: Problem 3 and the discussion after it; read in the copy at <http://kaltonmemorial.missouri.edu/assets/docs/rmc2008.pdf>.
+- OpenAI, *Lipschitz Equivalent Separable Banach Spaces Need Not Be Linearly Isomorphic* (24 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Lipschitz-Equivalent-Separable-Banach-Spaces-Need-Not-Be-Linearly-Isomorphic-September-24-2026/paper.pdf). The source is a preprint; no published version is listed.
