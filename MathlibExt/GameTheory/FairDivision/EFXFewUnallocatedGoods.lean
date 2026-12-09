@@ -534,7 +534,97 @@ private theorem exists_lex_gt (hn : 2 ≤ Fintype.card ι) (ord : ι ≃ Fin (Fi
   simp only [cand, mem_union, mem_image, mem_range, mem_Ico] at hZc
   rcases hZc with ⟨i, hi, rfl⟩ | ⟨i, ⟨hi1, hi2⟩, rfl⟩
   · rcases Nat.eq_zero_or_pos i with rfl | hpos
-    · sorry
+    · -- The source's Case 2: `Z = P 0`. Give it to the last agent.
+      have h01 := (hedge 0 (by omega))
+      simp only [zero_add] at h01
+      rw [ha0] at h01
+      obtain ⟨hP0, hP0env, hP0safe⟩ := h01
+      let Y' := Function.update X z (P 0)
+      have hY'z : Y' z = P 0 := by simp [Y']
+      have hY'o : ∀ c, c ≠ z → Y' c = X c := fun c h => by simp [Y', h]
+      have hY' : Disj Y' := by
+        refine disj_of_src hX id (fun c => if c = z then {u 0} else ∅) (fun c => ?_)
+          (fun c => ?_) Function.injective_id (fun c c' hcc => ?_)
+        · by_cases hc : c = z
+          · rw [hc, hY'z]
+            simpa using hP0
+          · rw [hY'o c hc]
+            simp [hc]
+        · split_ifs
+          · exact singleton_subset_iff.2 (hu 0)
+          · exact empty_subset _
+        · split_ifs with h1 h2 h2
+          · exact absurd (h1.trans h2.symm) hcc
+          · exact disjoint_empty_right _
+          · exact disjoint_empty_left _
+          · exact disjoint_empty_left _
+      have hefxY' : IsEFX w Y' := by
+        refine isEFX_of hw (X := X) (fun d => ?_) (fun c => ?_)
+        · by_cases hd : d = z
+          · rw [hd, hY'z]
+            exact hP0safe
+          · rw [hY'o d hd]
+            exact hefx d
+        · by_cases hc : c = z
+          · refine Or.inr fun d => ?_
+            rw [hc, hY'z]
+            by_cases hd : d = z
+            · rw [hd, hY'z]
+            · rw [hY'o d hd, ← hidxa d]
+              have hpos : 0 < idx d := Nat.pos_of_ne_zero fun h0 => hd (by
+                rw [← hidxa d, h0, ha0])
+              exact hZmax _ (hXc _ hpos (hidx d))
+          · exact Or.inl (by rw [hY'o c hc])
+      have hval : ∀ c, c ≠ z → w c (X c) ≤ w c (Y' c) := fun c hc => by rw [hY'o c hc]
+      by_cases hsub : X z ⊆ P 0
+      · by_cases heq : P 0 = X z
+        · -- `a 1` envies `z` in `X`: the source's Lemma 12.
+          rw [heq] at hP0env
+          obtain ⟨Y, hY, hefxY, hle, l, -, hl⟩ :=
+            exists_improve_of_envy hw hn hX hefx hcard ha1z hP0env
+          exact ⟨Y, hY, hefxY, hpareto Y hle ⟨l, hl⟩⟩
+        · -- The last agent is better off: a Pareto improvement.
+          have hlt : w z (X z) < w z (P 0) :=
+            hw z (Finset.ssubset_iff_subset_ne.2 ⟨hsub, Ne.symm heq⟩)
+          refine ⟨Y', hY', hefxY', hpareto Y' (fun c => ?_) ⟨z, by rw [hY'z]; exact hlt⟩⟩
+          by_cases hc : c = z
+          · rw [hc, hY'z]
+            exact hlt.le
+          · exact hval c hc
+      · -- In `Y'`, at least `n - 1` goods are unallocated and `a 1` envies `z`: Lemma 12.
+        obtain ⟨x, hxz, hxP⟩ := Finset.not_subset.1 hsub
+        have hcard' : Fintype.card ι - 1 ≤ (pool Y').card := by
+          have hsubset : insert x ((pool X).erase (u 0)) ⊆ pool Y' := by
+            intro g hg
+            rw [mem_pool]
+            intro c hgc
+            rcases mem_insert.1 hg with rfl | hg'
+            · by_cases hc : c = z
+              · rw [hc, hY'z] at hgc
+                exact hxP hgc
+              · rw [hY'o c hc] at hgc
+                exact Finset.disjoint_left.1 (hX z c (Ne.symm hc)) hxz hgc
+            · obtain ⟨hgu, hgp⟩ := mem_erase.1 hg'
+              by_cases hc : c = z
+              · rw [hc, hY'z] at hgc
+                rcases mem_union.1 (hP0 hgc) with h | h
+                · exact mem_pool.1 hgp z h
+                · exact hgu (mem_singleton.1 h)
+              · rw [hY'o c hc] at hgc
+                exact mem_pool.1 hgp c hgc
+          have hxnot : x ∉ (pool X).erase (u 0) := fun h =>
+            mem_pool.1 (mem_of_mem_erase h) z hxz
+          have := card_le_card hsubset
+          rw [card_insert_of_notMem hxnot, card_erase_of_mem (hu 0)] at this
+          have hpos : 0 < (pool X).card := card_pos.2 ⟨u 0, hu 0⟩
+          omega
+        have henvy : w (a 1) (Y' (a 1)) < w (a 1) (Y' z) := by
+          rw [hY'o _ ha1z, hY'z]
+          exact hP0env
+        obtain ⟨Y, hY, hefxY, hle, l, hlz, hl⟩ :=
+          exists_improve_of_envy hw hn hY' hefxY' hcard' ha1z henvy
+        exact ⟨Y, hY, hefxY, hlast Y (fun c hc => (hval c hc).trans (hle c))
+          ⟨l, hlz, (hval l hlz).trans_lt hl⟩⟩
     · exact hcase1 i {u i} hpos (by omega) (hedge i hi).1 (singleton_subset_iff.2 (hu i))
         (fun t ht e => by
           have := huinj _ (by omega) _ (by omega) (mem_singleton.1 e)
