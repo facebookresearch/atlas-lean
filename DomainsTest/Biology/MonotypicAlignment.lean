@@ -74,6 +74,14 @@ theorem test_ml_opt : mlLikelihood A U ≤ mlLikelihood A T :=
 theorem test_ml_value_two : mlLikelihood A2 T = (1 / 4 : ℝ) ^ 2 :=
   (monotypic_ml_optimal (Fin 2) 2 A2 hA2 T hT).1
 
+/-- The two-site gap-free alignment has the same optimized likelihood on the swapped tree. -/
+theorem test_ml_value_two_swapped : mlLikelihood A2 U = (1 / 4 : ℝ) ^ 2 :=
+  (monotypic_ml_optimal (Fin 2) 2 A2 hA2 U hU).1
+
+/-- The swapped two-taxon tree is no better on the two-site gap-free alignment. -/
+theorem test_ml_opt_two : mlLikelihood A2 U ≤ mlLikelihood A2 T :=
+  (monotypic_ml_optimal (Fin 2) 2 A2 hA2 T hT).2 U hU
+
 /-- The two well-formed trees share the same optimized likelihood here. -/
 theorem test_ml_equal : mlLikelihood A T = mlLikelihood A U := by
   have h1 := (monotypic_ml_optimal (Fin 2) 1 A hA T hT).1
