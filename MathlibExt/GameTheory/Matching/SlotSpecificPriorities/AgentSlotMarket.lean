@@ -110,7 +110,36 @@ noncomputable def slotHolding (Yt : Finset (SlotContract branch q)) (b : B) (ℓ
   classical
   exact if h : ∃ t ∈ Yt, AtSlot t b ℓ then some (Classical.choose h) else none
 
-/-- **The agent–slot market and slot-stability.** WORK IN PROGRESS -/
+/-- **The agent–slot market and slot-stability.** In matching with slot-specific priorities, let
+$S$ be the set of all slots and $\triangleleft_b$ the precedence order of the slots of branch $b$.
+The *agent–slot market* has the slot-contracts
+$\tilde X = \{\langle x; s \rangle : x \in X,\ s \in S_{b(x)}\}$. A slot $s$ ranks
+$\langle x; s \rangle$ above $\langle x'; s \rangle$ exactly when $\Pi^s$ ranks $x$ above $x'$; it
+ranks its null contract above every slot-contract of another slot and above $\langle x; s \rangle$
+whenever $\Pi^s$ ranks $\emptyset_s$ above $x$, and $\langle x; s \rangle$ above its null contract
+when $\Pi^s$ ranks $x$ above $\emptyset_s$. An agent $i$ ranks $\langle x; s \rangle$ above
+$\langle x'; s' \rangle$, for contracts $x$ and $x'$ of $i$, when $x \mathrel{P_i} x'$, or when
+$x = x'$ and $s \triangleleft_{b(x)} s'$; it ranks its null contract above $\langle x; s \rangle$
+when $\emptyset_i \mathrel{P_i} x$ or $i(x) \ne i$, and $\langle x; s \rangle$ above its null
+contract when $i(x) = i$ and $x \mathrel{P_i} \emptyset_i$. Write $\tilde P_i$ and
+$\tilde\Pi^s$ for these orders. A *slot-outcome* is a set $\tilde Y \subseteq \tilde X$; write
+$\tilde Y_i$ and $\tilde Y_s$ for the slot-contracts of $\tilde Y$ that name agent $i$ or slot $s$.
+Then $\tilde Y$ is *slot-stable* if:
+
+1. every $\tilde Y_i$ and every $\tilde Y_s$ has at most one element, which its agent or slot ranks
+above its null contract; and
+2. there is no *slot-block*: no $\langle z; s \rangle \notin \tilde Y$ that agent $i(z)$ ranks above
+$\tilde Y_{i(z)}$ and slot $s$ ranks above $\tilde Y_s$, where an empty set stands for the null
+contract.
+
+Here a slot is a branch $b$ with an index in `Fin (q b)`, the indices in order of precedence, a
+slot-contract pairs a contract $x$ with a slot of $b(x)$, and the null contract is `none`; in 2, a
+nonempty $\tilde Y_i$ or $\tilde Y_s$ stands for one of its elements.
+
+Source: introduced here, for the agent–slot market and the slot-stability of S. D. Kominers and
+T. Sönmez, *Matching with slot-specific priorities: Theory*, Theoretical Economics 11 (2016),
+683–710, Section 3.1 and Definition 5 (pp. 690–691), which are stated there through the choice
+functions that the orders of the agents and the slots induce on slot-outcomes. -/
 def IsSlotStable (Yt : Finset (SlotContract branch q)) : Prop :=
   (∀ i : I, (Yt.filter fun t => agent t.1 = i).card ≤ 1 ∧
       ∀ t ∈ Yt, agent t.1 = i → AgentRanks agent branch q pref i (some t) none) ∧
@@ -120,7 +149,19 @@ def IsSlotStable (Yt : Finset (SlotContract branch q)) : Prop :=
         (agentHolding agent branch q Yt (agent t.1)) ∧
       SlotRanks branch q slotPrio (branch t.1) t.2 (some t) (slotHolding Yt (branch t.1) t.2)
 
-/-- **Agent-optimal slot-stable slot-outcome.** WORK IN PROGRESS -/
+/-- **Agent-optimal slot-stable slot-outcome.** In the agent–slot market of a market with
+slot-specific priorities, a slot-stable slot-outcome $\tilde Y$ is *agent-optimal* if every agent
+weakly prefers it, under $\tilde P_i$, to every slot-stable slot-outcome $\tilde Z$: the
+slot-contract, possibly null, that $i$ holds in $\tilde Y$ is the one it holds in $\tilde Z$ or is
+ranked above it by $\tilde P_i$.
+
+Here the slot-contract that an agent holds in a slot-outcome is one that names it, if there is one,
+and the null contract `none` otherwise.
+
+Source: introduced here, for the agent-optimal slot-stable slot-outcome of S. D. Kominers and
+T. Sönmez, *Matching with slot-specific priorities: Theory*, Theoretical Economics 11 (2016),
+683–710, Section 3.1 (p. 691), which is named there as the slot-outcome that the agent-optimal
+slot-stable mechanism selects. -/
 def IsAgentOptimalSlotStable (Yt : Finset (SlotContract branch q)) : Prop :=
   IsSlotStable agent branch q pref slotPrio Yt ∧
     ∀ Zt, IsSlotStable agent branch q pref slotPrio Zt → ∀ i : I,
@@ -128,7 +169,17 @@ def IsAgentOptimalSlotStable (Yt : Finset (SlotContract branch q)) : Prop :=
         AgentRanks agent branch q pref i (agentHolding agent branch q Yt i)
           (agentHolding agent branch q Zt i)
 
-/-- **The projection of a slot-stable slot-outcome is an outcome.** WORK IN PROGRESS -/
+/-- **The projection of a slot-stable slot-outcome is an outcome.** In the agent–slot market of a
+market with slot-specific priorities, the projection
+$\varpi(\tilde Y) = \{x : \langle x; s \rangle \in \tilde Y \text{ for some } s\}$ of a
+slot-stable slot-outcome $\tilde Y$ is an outcome: it has at most one contract of each agent and at
+most $q_b$ contracts of each branch $b$.
+
+Source's version: Kominers and Sönmez's Lemma 2 states that the projection of a slot-stable
+slot-outcome is a stable outcome.
+
+Source: S. D. Kominers and T. Sönmez, *Matching with slot-specific priorities: Theory*, Theoretical
+Economics 11 (2016), 683–710, Section 3.1, the projection and Lemma 2 (p. 691). -/
 theorem isOutcome_projection {Yt : Finset (SlotContract branch q)}
     (h : IsSlotStable agent branch q pref slotPrio Yt) :
     IsOutcome agent branch q (projection branch q Yt) := by

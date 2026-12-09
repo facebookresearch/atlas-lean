@@ -13,7 +13,31 @@ public import MathlibExt.GameTheory.Matching.SlotSpecificPriorities.SlotAssignme
 /-!
 # The cumulative offer process with slot-specific priorities
 
-WORK IN PROGRESS
+In the cumulative offer process, agents propose contracts one at a time, in an order fixed by a
+proposal order, and each branch holds its choice from all the contracts offered to it so far. An
+agent with no contract held proposes its most preferred acceptable contract that has not been
+rejected, and the process stops when no agent can propose (`proposers_offerHistory_card`). The
+cumulative offer mechanism maps the agents' preferences to the outcome of the process
+(`cumulativeOfferMechanism`); a mechanism is strategy-proof or group strategy-proof when no agent,
+or no group of agents, gains by misreporting (`IsStrategyProof`, `IsGroupStrategyProof`).
+
+## Main definitions
+
+* `cumulativeOfferMechanism`: the cumulative offer process and mechanism for a proposal order.
+* `IsStrategyProof`, `IsGroupStrategyProof`: incentive properties of direct mechanisms.
+
+## Implementation notes
+
+The state of the process is the list of the proposals made so far. A branch holds its choice from
+the contracts offered to it, so the contracts held are computed from the offers (`heldContracts`):
+in each step only the branch of the new proposal changes what it holds, as in the source. A
+proposal is always a contract not offered before (`proposal_not_mem`), so after as many steps as
+there are contracts no agent can propose, and the process is run for that many steps.
+
+## References
+
+* S. D. Kominers and T. Sönmez, *Matching with slot-specific priorities: Theory*, Theoretical
+  Economics 11 (2016), 683–710, Section 3.2, Definition 6, and Section 3.4.
 -/
 
 @[expose] public section
@@ -25,9 +49,9 @@ open Finset MathlibExt.Order
 /- A proposal order: a rule that, given the proposals made so far and the set of agents that may
 propose, picks one of these agents. -/
 structure ProposalOrder (I X : Type*) where
-  /-- The agent picked. -/
+  -- The agent picked.
   select : List X → Finset I → I
-  /-- The agent picked may propose. -/
+  -- The agent picked may propose.
   select_mem : ∀ h E, E.Nonempty → select h E ∈ E
 
 variable {I B X : Type*} [Fintype X] [DecidableEq X] [DecidableEq I] [DecidableEq B]
@@ -73,7 +97,7 @@ noncomputable def offerStep (order : ProposalOrder I X) (h : List X) : List X :=
 noncomputable def offerHistory (order : ProposalOrder I X) (n : ℕ) : List X :=
   (offerStep agent branch q pref slotPrio order)^[n] []
 
-/-- **Cumulative offer process with slot-specific priorities.** WORK IN PROGRESS -/
+/- The outcome of the cumulative offer process: the contracts held once no agent can propose. -/
 noncomputable def cumulativeOfferOutcome (order : ProposalOrder I X) : Finset X :=
   heldContracts agent branch q slotPrio
     (offerHistory agent branch q pref slotPrio order (Fintype.card X)).toFinset
@@ -175,8 +199,29 @@ theorem proposers_offerHistory_card (order : ProposalOrder I X) :
 
 variable (agent branch q slotPrio)
 
-/- The cumulative offer mechanism for a proposal order: the outcome of the process for each
-profile of the agents' preferences. -/
+/-- **Cumulative offer process with slot-specific priorities.** In matching with slot-specific
+priorities, fix a *proposal order*: a rule that, at each step, selects one agent among those for
+whom no branch currently holds a contract and who still have an acceptable contract not yet
+rejected. The *cumulative offer process* for that order runs in steps $\ell = 1, 2, \dots$, each
+branch $b$ keeping the set $A^\ell_b$ of all contracts offered to it before step $\ell$
+($A^1_b = \emptyset$). In step $\ell$ the agent selected by the proposal order proposes his most
+preferred acceptable contract $x^\ell$ that has not yet been rejected; branch $b(x^\ell)$ holds
+$C_{b(x^\ell)}(A^\ell_{b(x^\ell)} \cup \{x^\ell\})$ and rejects the rest of that set, the other
+branches keep what they held, and $A^{\ell+1}_{b(x^\ell)} = A^\ell_{b(x^\ell)} \cup \{x^\ell\}$.
+The process stops when no agent can be selected, that is, when every agent with no held contract
+has proposed all his acceptable contracts; its outcome is the set of contracts then held. For a
+fixed proposal order, the *cumulative offer mechanism* maps each profile $P$ of agents'
+preferences, the slots' priorities and precedence orders held fixed, to the outcome of the process
+run with that order.
+
+Here a proposal order selects the agent from the list of the proposals made so far and the set of
+the agents that may propose, and the process is run for as many steps as there are contracts,
+after which no agent can propose.
+
+Source: introduced here, for the cumulative offer process and the cumulative offer mechanism of
+S. D. Kominers and T. Sönmez, *Matching with slot-specific priorities: Theory*, Theoretical
+Economics 11 (2016), 683–710, Section 3.2, Definition 6 (p. 692), and Section 3.4 (pp. 694–695),
+which are stated there without fixing the order in which the agents propose. -/
 noncomputable def cumulativeOfferMechanism (order : ProposalOrder I X)
     (P : ∀ i : I, StrictTotalOrder (Option { x : X // agent x = i })) : Finset X :=
   cumulativeOfferOutcome agent branch q P slotPrio order
@@ -187,14 +232,36 @@ noncomputable def contractOf (Y : Finset X) (i : I) : Option { x : X // agent x 
   exact if h : ∃ x ∈ Y, agent x = i then
     some ⟨Classical.choose h, (Classical.choose_spec h).2⟩ else none
 
-/-- **Strategy-proof direct mechanism.** WORK IN PROGRESS -/
+/-- **Strategy-proof direct mechanism.** In matching with slot-specific priorities, a direct
+mechanism $\varphi$, which maps each profile $P$ of the agents' preferences to a set of contracts,
+is *strategy-proof* if no agent $i$, profile $P$ and report $\bar P_i \ne P_i$ give
+$\varphi(\bar P_i, P_{-i})$ an outcome that $i$ strictly prefers, under $P_i$, to $\varphi(P)$.
+
+Here $i$ compares two sets of contracts by its contracts in them: a contract with agent $i$, if
+there is one, and the null contract `none` otherwise.
+
+Source: introduced here, for the strategy-proofness of S. D. Kominers and T. Sönmez, *Matching with
+slot-specific priorities: Theory*, Theoretical Economics 11 (2016), 683–710, Section 3.4.1
+(p. 695), which is stated there for mechanisms that select outcomes. -/
 def IsStrategyProof
     (φ : (∀ i : I, StrictTotalOrder (Option { x : X // agent x = i })) → Finset X) : Prop :=
   ∀ (P : ∀ i : I, StrictTotalOrder (Option { x : X // agent x = i })) (i : I)
     (Pi : StrictTotalOrder (Option { x : X // agent x = i })), Pi ≠ P i →
       ¬ (P i).lt (contractOf agent (φ (Function.update P i Pi)) i) (contractOf agent (φ P) i)
 
-/-- **Group strategy-proof direct mechanism.** WORK IN PROGRESS -/
+/-- **Group strategy-proof direct mechanism.** In matching with slot-specific priorities, a
+direct mechanism $\varphi$, which maps each profile $P$ of the agents' preferences to a set of
+contracts, is *group strategy-proof* if no set $I'$ of agents, profile $P$ and reports
+$\bar P_{I'} \ne P_{I'}$ make every member of $I'$ strictly better off, that is, give
+$\varphi(\bar P_{I'}, P_{-I'})$ an outcome that every agent $i \in I'$ strictly prefers, under
+$P_i$, to $\varphi(P)$.
+
+Here $i$ compares two sets of contracts by its contracts in them: a contract with agent $i$, if
+there is one, and the null contract `none` otherwise.
+
+Source: introduced here, for the group strategy-proofness of S. D. Kominers and T. Sönmez,
+*Matching with slot-specific priorities: Theory*, Theoretical Economics 11 (2016), 683–710,
+Section 3.4.1 (p. 695), which is stated there for mechanisms that select outcomes. -/
 def IsGroupStrategyProof
     (φ : (∀ i : I, StrictTotalOrder (Option { x : X // agent x = i })) → Finset X) : Prop :=
   ∀ (P P' : ∀ i : I, StrictTotalOrder (Option { x : X // agent x = i })) (I' : Finset I),
