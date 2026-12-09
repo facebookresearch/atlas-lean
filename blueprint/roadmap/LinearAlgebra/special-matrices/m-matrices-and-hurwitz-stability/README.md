@@ -4,7 +4,6 @@
 - [Collatz–Wielandt lower bound](collatz-wielandt-bound/README.md)
 - [Spectral radius bound from a positive vector](spectral-radius-le-of-positive-vector.md)
 - [No nonnegative recycle balance at spectral radius at least one](no-nonnegative-recycle-balance-of-spectral-radius-ge-one.md)
-- [Hurwitz criterion for $2 \times 2$ real matrices](hurwitz-criterion-for-two-by-two-matrices.md)
 - [Spectrally arbitrary sign patterns](spectrally-arbitrary-sign-patterns/README.md)
 - [Is Nonsingular MMatrix diagonal](is-nonsingular-mmatrix-diagonal.md)
 - [Is Hurwitz transpose iff](is-hurwitz-transpose-iff.md)
