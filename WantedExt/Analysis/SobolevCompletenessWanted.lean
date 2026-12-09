@@ -46,26 +46,24 @@ noncomputable def sobolevNormDisplayed {n : ℕ} (k : ℕ) (p : ℝ≥0∞) (U :
   else (∑ α ∈ multiIndices n k, weakDerivNorm U p α f ^ p.toReal) ^ (1 / p.toReal : ℝ)
 
 /-- **Completeness of Sobolev spaces on open domains.** Let `U ⊆ ℝⁿ` be open, `k ≥ 0` and
-`1 ≤ p ≤ ∞`. Then `W^{k,p}(U)` (`MemSobolevOn`) with the equivalent norm
-`‖u‖ = (∑_{|α| ≤ k} ‖D^α u‖_{L^p(U)}^p)^{1/p}` for `p < ∞` and
-`max_{|α| ≤ k} ‖D^α u‖_{L^∞(U)}` for `p = ∞` (`sobolevNormDisplayed`, built from the `L^p`
-norms `weakDerivNorm` of the weak derivatives) is a Banach space: every Cauchy sequence `uₘ`
-has weak derivatives converging in `L^p(U)` to the weak derivatives of a limit `u`, and
-`‖uₘ - u‖_{W^{k,p}(U)} → 0`. For `p = 2`, the inner product
-`(u, v) = ∑_{|α| ≤ k} ∫_U D^α u D^α v` (`sobolevInnerSum`, well defined on weak-derivative
-representatives) induces the displayed `W^{k,2}(U)` norm and makes `H^k(U) = W^{k,2}(U)` a
-complete inner-product space. For `1 < p < ∞`, `W^{k,p}(U)` is reflexive (bounded sequences
-have weakly convergent subsequences) and separable (countable dense subset in the Sobolev
-norm), by isometric embedding into a finite product of `L^p(U)` spaces.
+`1 ≤ p ≤ ∞`. Then `W^{k,p}(U)` (represented by functions satisfying `MemSobolevOn`, identified
+almost everywhere on `U`) with the norm `‖u‖ = (∑_{|α| ≤ k} ‖D^α u‖_{L^p(U)}^p)^{1/p}` for `p < ∞`
+and `max_{|α| ≤ k} ‖D^α u‖_{L^∞(U)}` for `p = ∞` (`sobolevNormDisplayed`, built from the `L^p` norms
+`weakDerivNorm` of the weak derivatives) is a Banach space: every Cauchy sequence `uₘ` has weak
+derivatives converging in `L^p(U)` to the weak derivatives of a limit `u`, and
+`‖uₘ - u‖_{W^{k,p}(U)} → 0`. For `p = 2`, the inner product `(u, v) = ∑_{|α| ≤ k} ∫_U D^α u D^α v`
+(`sobolevInnerSum`, well defined on weak-derivative representatives) induces the displayed
+`W^{k,2}(U)` norm and makes `H^k(U) = W^{k,2}(U)` a complete inner-product space. For `1 < p < ∞`,
+`W^{k,p}(U)` is reflexive (bounded sequences have weakly convergent subsequences) and separable
+(countable dense subset in the Sobolev norm).
 
 This is Theorem 2 of Section 5.2.3 (p. 262) of L. C. Evans, *Partial Differential Equations*,
 2nd ed., AMS (2010) (https://doi.org/10.1090/gsm/019), and Proposition 9.1 (p. 264) with the
 higher-order spaces `W^{m,p}` (p. 270) of Section 9.1 of H. Brezis, *Functional Analysis,
 Sobolev Spaces and Partial Differential Equations*, Springer (2011)
-(https://doi.org/10.1007/978-0-387-70914-7). Membership is `MemSobolevOn` (finiteness of the
-imported sum norm `sobolevNorm`, after Brezis Section 9.1); every Cauchy, convergence, density
-and boundedness claim uses the displayed norm, which is equivalent to the sum norm (finite for
-the same functions), so Cauchy sequences and limits coincide under either. -/
+(https://doi.org/10.1007/978-0-387-70914-7). Membership requires `L^p(U)` membership and finiteness
+of the imported sum `sobolevNorm`. The Cauchy, convergence, density and boundedness conditions use
+`sobolevNormDisplayed`. -/
 theorem_wanted sobolev_complete {n k : ℕ} {U : Set (E n)} (hU : IsOpen U)
     (p : ℝ≥0∞) (hp : 1 ≤ p) :
     (∀ u : ℕ → E n → ℝ, (∀ m, MemSobolevOn k p U (u m)) →
