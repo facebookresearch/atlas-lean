@@ -5,7 +5,7 @@ Let finitely many sources have supplies $a_i \ge 0$ and finitely many destinatio
 ## Proof depends on
 
 - [Hoffman's circulation theorem](hoffman-circulation-theorem.md): feasibility: the bipartite network with supplies and demands as net flows and an arc of capacity $\sum_i a_i$ for each allowed pair.
-- [Totally unimodular systems have integral vertices](../../../Geometry/convex-geometry/total-dual-integrality/totally-unimodular-systems-have-integral-vertices.md): integral minimum-cost shipments: the transportation matrix is the incidence matrix of a directed graph.
+- [Totally unimodular systems have integral vertices](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/totally-unimodular-systems-have-integral-vertices.md): integral minimum-cost shipments: the transportation matrix is the incidence matrix of a directed graph.
 
 ## Sources
 

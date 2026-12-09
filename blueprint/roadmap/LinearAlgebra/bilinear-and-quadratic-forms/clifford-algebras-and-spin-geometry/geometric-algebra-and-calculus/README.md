@@ -15,4 +15,4 @@ Inner/outer geometric product decomposition, left contraction and pseudoscalar d
 ## Related topics
 
 - [Hodge star operator](../../../multilinear-algebra/hodge-star-operator/README.md)
-- [Stokes’ theorem on a manifold with smooth boundary](../../../../Geometry/differential-topology/stokes-theorem-on-manifolds-with-boundary/README.md)
+- [Stokes’ theorem on a manifold with smooth boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/README.md)
