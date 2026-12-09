@@ -11,7 +11,7 @@ Let $X$ be a [separable](../../../Topology/topological-spaces/topological-bases-
 ## Proof depends on
 
 - [Probability measures on a separable space form a metrizable space](probability-measures-on-a-separable-space-are-metrizable.md)
-- [Embedding a separable metric space into the Hilbert cube](../../../Topology/descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/embedding-into-the-hilbert-cube.md)
+- [Embedding a separable metric space into the Hilbert cube](../../../SetTheory/descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/embedding-into-the-hilbert-cube.md)
 - [Pushing probability measures forward along an embedding](pushforward-along-an-embedding-is-an-embedding.md)
 - [Prokhorov's theorem on a Polish space](../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 - [Compact iff complete and totally bounded](../../../Topology/uniform-spaces/compact-iff-complete-totally-bounded.md)

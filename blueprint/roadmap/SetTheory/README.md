@@ -14,6 +14,8 @@ A first course starts with [sets, functions and relations](sets-functions-relati
 
 A first graduate course continues with cofinality ([`Ordinal.cof`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Cofinality/Ordinal.lean#L47)), regular cardinals ([`Cardinal.IsRegular`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Regular.lean#L40)), the regularity of infinite successor cardinals ([`Cardinal.isRegular_succ`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Regular.lean#L76)) and König's theorem ([`Cardinal.sum_lt_prod`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Order.lean#L548)), which bounds cardinal exponentiation: the cofinality of $\kappa^\lambda$ exceeds $\lambda$ for $\kappa \ge 2$ and infinite $\lambda$ ([`Cardinal.lt_cof_ord_power`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Cardinal/Cofinality/Ordinal.lean#L420)), so $2^{\aleph_0} \neq \aleph_\omega$. It then takes up the [continuum hypothesis](cardinal-arithmetic/continuum-hypothesis/README.md). [Axiomatic set theory](axiomatic-set-theory/README.md) studies models of ZFC, [forcing](forcing/README.md) builds new models and leads to forcing axioms, and [large cardinals](large-cardinals/README.md), [infinitary combinatorics](infinitary-combinatorics/README.md) and [infinite games and determinacy](determinacy/README.md) are the main directions beyond.
 
+[Descriptive Set Theory](descriptive-set-theory/README.md) studies definable sets in Polish spaces. Start with [Polish spaces and the Hilbert cube](descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/README.md), then explore the field’s routes through Borel complexity, Baire category and topological games. For infinite games of perfect information and the regularity consequences of determinacy, see [Infinite games and determinacy](determinacy/README.md).
+
 ## Contents
 
 - [Lists and multisets](lists-and-multisets/README.md)
@@ -22,6 +24,7 @@ A first graduate course continues with cofinality ([`Ordinal.cof`](https://githu
 - [Large cardinals](large-cardinals/README.md)
 - [Infinitary combinatorics](infinitary-combinatorics/README.md)
 - [Forcing and forcing axioms](forcing/README.md)
+- [Descriptive Set Theory](descriptive-set-theory/README.md)
 - [Infinite games and determinacy](determinacy/README.md)
 - [Not yet classified](not-yet-classified/README.md)
 - [Sets, functions and relations](sets-functions-relations/README.md)

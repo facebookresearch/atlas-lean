@@ -8,4 +8,4 @@
 
 ## Related topics
 
-- [Regularity of sets of reals from determinacy](../../../SetTheory/determinacy/regularity-of-sets-of-reals-from-determinacy/README.md): determinacy of Banach–Mazur games for a class of sets gives every set in the class the property of Baire.
+- [Regularity of sets of reals from determinacy](../../determinacy/regularity-of-sets-of-reals-from-determinacy/README.md): the Baire-space result uses determinacy of payoff games for a family of subsets of $\mathbb N^{\mathbb N}$ closed under preimages by Borel maps. It is the coded game on Baire space, not the real-interval game in the articles above.

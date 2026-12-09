@@ -10,9 +10,9 @@ Let $X$ be a Polish space, that is, a separable topological space whose topology
 
 ## Proof depends on
 
-- [Embedding a separable metric space into the Hilbert cube](../../../Topology/descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/embedding-into-the-hilbert-cube.md)
-- [Completely metrizable subspaces are countable intersections of open sets](../../../Topology/descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/completely-metrizable-subspaces-are-g-delta.md)
-- [Countable intersections of open subsets of a Polish space are Polish](../../../Topology/descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/g-delta-subsets-of-polish-spaces-are-polish.md)
+- [Embedding a separable metric space into the Hilbert cube](../../../SetTheory/descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/embedding-into-the-hilbert-cube.md)
+- [Completely metrizable subspaces are countable intersections of open sets](../../../SetTheory/descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/completely-metrizable-subspaces-are-g-delta.md)
+- [Countable intersections of open subsets of a Polish space are Polish](../../../SetTheory/descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/g-delta-subsets-of-polish-spaces-are-polish.md)
 - [Pushing probability measures forward along an embedding](pushforward-along-an-embedding-is-an-embedding.md)
 - [Portmanteau: upper bound on closed sets](portmanteau-upper-bound-on-closed-sets.md)
 - [Probability measures on a separable metrizable space form a separable metrizable space](probability-measures-on-a-separable-metrizable-space.md)
