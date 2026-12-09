@@ -24,13 +24,15 @@ $\Gamma \alpha^{-1} \Gamma = \bigsqcup_i g_i \Gamma$, then $\Gamma \alpha \Gamma
 Shimura's $[\Gamma \alpha \Gamma]_2$, the sum of the $f \mid [\alpha_\nu]_2$ with
 $(f \mid [\beta]_2)(z) = \det(\beta)\,(c z + d)^{-2} f(\beta z)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cusp form](../cusp-form.md), for $S_2(\Gamma)$ and the slash action
 - [A double coset of a group of level $N$ is a finite union of right cosets](double-coset-of-a-group-of-level-n-is-a-finite-union-of-right-cosets.md), for the representatives $\alpha_\nu$
 - [Hecke operator](../../hecke-operators/hecke-operator.md), for $T(g)$
 
-## Proof depends on
+Proof prerequisites:
 
 - [A double coset of a group of level $N$ is a finite union of right cosets](double-coset-of-a-group-of-level-n-is-a-finite-union-of-right-cosets.md)
 - [The translate of a cusp form](translate-of-a-cusp-form.md), for the slashes $f \mid_2 \alpha_\nu$
