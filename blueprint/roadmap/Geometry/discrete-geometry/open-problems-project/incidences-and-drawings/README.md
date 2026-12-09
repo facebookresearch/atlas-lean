@@ -2,7 +2,7 @@
 
 - TOPP 7: [Counting halfspace cuts of prescribed size](counting-halfspace-cuts-of-prescribed-size.md)
 - [TOPP 30: The one-meeting rule for thrackle drawings](the-one-meeting-rule-for-thrackle-drawings.md)
-- [TOPP 30: Does every thrackle on n vertices have at most n edges?](conways-question-on-thrackle-edge-counts.md)
+- [TOPP 30: Conway’s thrackle question: straight edges and topological reductions](conway-thrackle-edge-counts/README.md)
 - [TOPP 30: Topological thrackle drawing](topological-thrackle-drawing.md)
 - [TOPP 30: Fulek–Pach's linear bound for thrackle edges](fulek-pach-thrackle-edge-bound.md)
 - [TOPP 30: A thrackle has at most one triangle](thrackles-have-at-most-one-triangle.md)
