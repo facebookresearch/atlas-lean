@@ -28635,6 +28635,7 @@
   "WantedExt/ComputerScience/SpectralVertexSparsifierWanted": {"to": "ComputerScience/graph-algorithms/shortest-paths", "title": "Decremental SSSP and Dynamic Vertex Sparsifiers"},
   "WantedExt/ComputerScience/SplayTreeDictionaryAmortizedWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Splay Tree Locality Theorems"},
   "WantedExt/ComputerScience/StableHashTablesWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Stable Hash Tables, Iceberg Hashing and Tiny Pointers", "folder": "stable-and-tiny-pointer-hash-tables"},
+  "WantedExt/ComputerScience/StateBasedCRDTConvergenceWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Replication and consistency"},
   "WantedExt/ComputerScience/StateConformanceWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
   "WantedExt/ComputerScience/StatePackagesWanted": {"to": "ComputerScience/cryptography/security-games", "title": "State-Separating Proofs"},
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
