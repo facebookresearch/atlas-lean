@@ -16,7 +16,7 @@ $$
 F_{\Omega_\delta}^{\mathrm{FK}}(z) \in \bigl(\tau(z)\bigr)^{-1/2}\,\mathbb{R} \quad \text{on the free arc } \partial_{a_\delta b_\delta}, \qquad F_{\Omega_\delta}^{\mathrm{FK}}(z) \in i\,\bigl(\tau(z)\bigr)^{-1/2}\,\mathbb{R} \quad \text{on the wired arc } \partial_{b_\delta a_\delta},
 $$
 
-and analogously for the spin-Ising observable $F_{\Omega_\delta}^{\mathrm{spin}}$ on the $-$ arc $\partial_{a_\delta b_\delta}$ and $+$ arc $\partial_{b_\delta a_\delta}$. Consequently $F(z)^2 \tau(z) \in \mathbb{R}$ on both arcs away from $a_\delta, b_\delta$, so the discrete primitive $H = \operatorname{Im}\int F^2\,dz$ is constant along each boundary arc (taking boundary values $0$ on the free arc and $1$ on the wired arc for $F_{\Omega_\delta}^{\mathrm{FK}}$).
+and analogously for the spin-Ising observable $F_{\Omega_\delta}^{\mathrm{spin}}$ on the $-$ arc $\partial_{a_\delta b_\delta}$ and $+$ arc $\partial_{b_\delta a_\delta}$. Consequently $F(z)^2 \tau(z) \in \mathbb{R}$ on both arcs away from $a_\delta, b_\delta$, so the discrete primitive $H = \operatorname{Im}\int F^2\,dz$ is constant along each boundary arc (taking boundary values $0$ on the free arc and $1$ on the wired arc for $F_{\Omega_\delta}^{\mathrm{FK}}/\sqrt{2\delta}$, normalised as on the conformal-invariance page).
 
 ## Depends on
 
