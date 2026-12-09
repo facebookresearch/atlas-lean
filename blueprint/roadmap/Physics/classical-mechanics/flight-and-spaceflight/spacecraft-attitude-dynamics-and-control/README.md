@@ -28,6 +28,10 @@ Rigid-body rotational stability (Poinsot polhodes, major/minor-axis Lyapunov sta
 - [Single-gimbal control moment gyroscope dynamics and torque Jacobian](single-gimbal-cmg-dynamics-and-torque-jacobian.md)
 - [CMG singularity classification and singularity-robust steering](cmg-singularity-classification-and-singularity-robust-steering.md)
 
+## Reaction Wheel Array
+
+- [Dynamics of a spacecraft with a reaction-wheel array](reaction-wheel-array-dynamics.md)
+
 ## Related topics
 
 - [Spacecraft attitude and reaction wheels](../spacecraft-attitude-and-reaction-wheels/README.md): body-rate quaternion kinematics, single-axis reaction wheels, and Wahba attitude determination
