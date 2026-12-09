@@ -59,11 +59,13 @@ checks this); the source's Remark 2.7 relaxes it to the cherry types that can ap
 
 ## References
 
+* L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*, Journal
+  of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6; not
+  read for this pull request.
 * L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
-  arXiv:1409.2957 (2014), Section 2: the model (p. 4, with Figure 1 for cherries and pendants),
-  Lemma 2.1 (p. 5), Theorem 2.6 and Remark 2.7 (p. 11), Theorem 2.9 (p. 13) and Corollary 2.11
-  (p. 15); published as *Topology and inference for Yule trees with multiple states*, Journal of
-  Mathematical Biology 73 (2016) 1251–1291 (the published version was not read for this module).
+  arXiv:1409.2957 (2014), the version read, whose numbering the locators of this module follow,
+  Section 2: the model (p. 4, with Figure 1 for cherries and pendants), Lemma 2.1 (p. 5),
+  Theorem 2.6 and Remark 2.7 (p. 11), Theorem 2.9 (p. 13) and Corollary 2.11 (p. 15).
 -/
 
 @[expose] public section
@@ -77,8 +79,10 @@ open scoped Topology
 whose nodes carry types, read from left to right. A leaf is a node with no children, and its type
 is the type stored at it.
 
-Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
-arXiv:1409.2957 (2014), Section 2, p. 4. -/
+Source: L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*,
+Journal of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6;
+numbering of arXiv:1409.2957 (2014), *Topology and inference for multi-type Yule trees* (the version
+read), Section 2, p. 4. -/
 def leafTypes : BinaryTree (Fin 2) → List (Fin 2)
   | .nil => []
   | .node j .nil .nil => [j]
@@ -89,8 +93,10 @@ position `k`, counting the leaves from left to right from `0`, into a branch poi
 type carrying two new leaves, of type `a` on the left and of type `b` on the right. A tree with at
 most `k` leaves is unchanged.
 
-Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
-arXiv:1409.2957 (2014), Section 2, p. 4. -/
+Source: L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*,
+Journal of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6;
+numbering of arXiv:1409.2957 (2014), *Topology and inference for multi-type Yule trees* (the version
+read), Section 2, p. 4. -/
 def branchAt : BinaryTree (Fin 2) → ℕ → Fin 2 → Fin 2 → BinaryTree (Fin 2)
   | .nil, _, _, _ => .nil
   | .node i .nil .nil, 0, a, b => .node i (.node a .nil .nil) (.node b .nil .nil)
@@ -111,8 +117,10 @@ receives two leaves of type `0`; one of each type, the leaf of type `0` on the l
 least that probability but less than its sum with the probability of one leaf of each type; and
 both of type `1` otherwise. For `n = 0` the tree is the initial leaf.
 
-Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
-arXiv:1409.2957 (2014), Section 2, p. 4. -/
+Source: L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*,
+Journal of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6;
+numbering of arXiv:1409.2957 (2014), *Topology and inference for multi-type Yule trees* (the version
+read), Section 2, p. 4. -/
 noncomputable def typedERMTree {Ω : Type*} (q : Fin 2 → Sym2 (Fin 2) → ℝ) (i₀ : Fin 2)
     (W : ℕ → Ω → unitInterval × unitInterval) : ℕ → Ω → BinaryTree (Fin 2)
   | 0, _ => .node i₀ .nil .nil
@@ -130,8 +138,10 @@ noncomputable def typedERMTree {Ω : Type*} (q : Fin 2 → Sym2 (Fin 2) → ℝ)
 /-- **Typed cherry count.** The number of cherries of type `(i, s)` in `T`: branch points of
 type `i` whose two children are leaves whose types form the unordered pair `s`.
 
-Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
-arXiv:1409.2957 (2014), Section 2, p. 4 (Figure 1) and Section 2.1. -/
+Source: L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*,
+Journal of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6;
+numbering of arXiv:1409.2957 (2014), *Topology and inference for multi-type Yule trees* (the version
+read), Section 2, p. 4 (Figure 1) and Section 2.1. -/
 def cherryCount : BinaryTree (Fin 2) → Fin 2 → Sym2 (Fin 2) → ℕ
   | .node k (.node a .nil .nil) (.node b .nil .nil), i, s =>
       if k = i ∧ s(a, b) = s then 1 else 0
@@ -141,8 +151,10 @@ def cherryCount : BinaryTree (Fin 2) → Fin 2 → Sym2 (Fin 2) → ℕ
 /-- **Typed pendant count.** The number of pendants of type `(i, j)` in `T`: leaves of type `j`
 that are not in a cherry, that is, whose sibling is not a leaf, and whose parent has type `i`.
 
-Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
-arXiv:1409.2957 (2014), Section 2, p. 4 (Figure 1) and Section 2.3, p. 11. -/
+Source: L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*,
+Journal of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6;
+numbering of arXiv:1409.2957 (2014), *Topology and inference for multi-type Yule trees* (the version
+read), Section 2, p. 4 (Figure 1) and Section 2.3, p. 11. -/
 def pendantCount : BinaryTree (Fin 2) → Fin 2 → Fin 2 → ℕ
   | .node _ (.node _ .nil .nil) (.node _ .nil .nil), _, _ => 0
   | .node k (.node a .nil .nil) r, i, j =>
@@ -158,8 +170,10 @@ tree. Its coordinates are indexed by the cherry types, the pairs `(i, s)` of a b
 `i` and an unordered pair `s` of leaf types, and by the pendant types, the pairs `(i, j)` of a
 parent type `i` and a leaf type `j`.
 
-Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
-arXiv:1409.2957 (2014), Section 2.3, p. 11. -/
+Source: L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*,
+Journal of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6;
+numbering of arXiv:1409.2957 (2014), *Topology and inference for multi-type Yule trees* (the version
+read), Section 2.3, p. 11. -/
 noncomputable def countVector (T : BinaryTree (Fin 2)) :
     EuclideanSpace ℝ ((Fin 2 × Sym2 (Fin 2)) ⊕ (Fin 2 × Fin 2)) :=
   WithLp.toLp 2 (Sum.elim (fun c => (cherryCount T c.1 c.2 : ℝ))
@@ -174,8 +188,10 @@ cherries of type `(1, s)` is `q₁(s) (2 - c₁) / (3 D)`, for pendants of type 
 `c₁ c₂ / (6 D)`, for pendants of types `(0, 1)` and `(1, 0)` is `(2 - c₁) c₂ / (6 D)`, and for
 pendants of type `(1, 1)` is `(2 - c₁) (2 - c₂) / (6 D)`.
 
-Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
-arXiv:1409.2957 (2014), Theorem 2.6, p. 11, and the vector `v₁` in its proof, p. 12. -/
+Source: L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*,
+Journal of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6;
+numbering of arXiv:1409.2957 (2014), *Topology and inference for multi-type Yule trees* (the version
+read), Theorem 2.6, p. 11, and the vector `v₁` in its proof, p. 12. -/
 noncomputable def countLimit (q : Fin 2 → Sym2 (Fin 2) → ℝ) :
     EuclideanSpace ℝ ((Fin 2 × Sym2 (Fin 2)) ⊕ (Fin 2 × Fin 2)) :=
   let c₁ := 2 * q 0 s(0, 0) + q 0 s(0, 1)
@@ -194,8 +210,10 @@ condition holds when each of the six cherry types leads to each of them in finit
 The source's Remark 2.7 relaxes the condition to the cherry types that can appear; this condition
 does not.
 
-Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
-arXiv:1409.2957 (2014), Theorem 2.6 and Remark 2.7, p. 11. -/
+Source: L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*,
+Journal of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6;
+numbering of arXiv:1409.2957 (2014), *Topology and inference for multi-type Yule trees* (the version
+read), Theorem 2.6 and Remark 2.7, p. 11. -/
 def CherriesCommunicate (q : Fin 2 → Sym2 (Fin 2) → ℝ) : Prop :=
   ∀ a b : Fin 2 × Sym2 (Fin 2),
     Relation.ReflTransGen (fun x y : Fin 2 × Sym2 (Fin 2) => y.1 ∈ x.2 ∧ 0 < q y.1 y.2) a b
@@ -232,9 +250,11 @@ statement of the fluctuations lists only `q 0 s(0, 0) ≠ 1`, `q 1 s(1, 1) ≠ 1
 while its proof assumes the conditions of the strong law, as clause 3 does. The source states
 clause 4 as an approximation for large trees.
 
-Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
-arXiv:1409.2957 (2014), Section 2: Lemma 2.1 (p. 5), Theorem 2.6 and Remark 2.7 (p. 11),
-Theorem 2.9 (p. 13) and Corollary 2.11 (p. 15). -/
+Source: L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*,
+Journal of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6;
+numbering of arXiv:1409.2957 (2014), *Topology and inference for multi-type Yule trees* (the version
+read), Section 2: Lemma 2.1 (p. 5), Theorem 2.6 and Remark 2.7 (p. 11), Theorem 2.9 (p. 13) and
+Corollary 2.11 (p. 15). -/
 public theorem_wanted strong_law_typed_cherries {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P]
     (W : ℕ → Ω → unitInterval × unitInterval)
