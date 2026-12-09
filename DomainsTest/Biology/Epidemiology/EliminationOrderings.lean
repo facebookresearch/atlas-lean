@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.EliminationOrderings
+public import Domains.Biology.Epidemiology.EliminationOrderings
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -28,10 +28,10 @@ https://doi.org/10.1016/j.jtbi.2018.07.007.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.EliminationOrderings
+namespace DomainsTest.Biology.Epidemiology.EliminationOrderings
 
 open Domains.Biology.Epidemiology.EliminationOrdering
-open Domains.Biology.EliminationOrderings
+open Domains.Biology.Epidemiology.EliminationOrderings
 
 example : burdenA 7 2 (-1) 3 3 2 = 9 ∧ burdenB 7 2 (-1) 3 3 2 = 17 ∧
     burdenB 7 2 (-1) 3 3 2 - burdenA 7 2 (-1) 3 3 2 = 8 := by
@@ -131,4 +131,4 @@ example : costDifference 1 1 (6 / 5) (11 / 10) (prevalence (11 / 10))
 example (b₁ b₂ : ℝ) : burdenA 2 1 b₁ b₂ 2 1 = burdenB 2 1 b₁ b₂ 2 1 :=
   burden_and_cost_comparison_of_elimination_orderings.2.2.2.2 b₁ b₂
 
-end DomainsTest.Biology.EliminationOrderings
+end DomainsTest.Biology.Epidemiology.EliminationOrderings
