@@ -17,7 +17,50 @@ import Mathlib.Tactic.FinCases
 /-!
 # Without a dispute wheel, a stable paths problem has a unique stable assignment
 
-Work in progress.
+In a stable paths problem (`Instance`, from `MathlibExt.GameTheory.StablePaths`) without a dispute
+wheel there is exactly one stable assignment, and best-response dynamics with fair activation
+converge to it from any initial assignment; two distinct stable assignments therefore give a
+dispute wheel. BAD GADGET has no stable assignment, DISAGREE has exactly two, and both have
+dispute wheels.
+
+## Main results
+
+* `existsUnique_isStable_of_noDisputeWheel`: the theorem.
+
+## Implementation notes
+
+The proof follows Griffin, Shepherd and Wilfong's construction (Theorems V.3 and V.4). It grows a
+set `F` of vertices whose routes are fixed (`Instance.IsFixed`): a vertex outside `F` joins it when
+its best route that follows the routes of `F` (`Instance.Follows`) goes directly into `F`. When no
+vertex outside `F` has such a direct route, the assignment is stable (`isStable_of_not_hasDirect`);
+when one has, but no best route is direct, the best routes form a dispute wheel
+(`exists_disputeWheel_of_stuck`). Every stable assignment selects the fixed routes
+(`eq_some_of_isBest`), which gives uniqueness. The source's step from one stuck vertex to the next
+uses that the suffixes of a permitted path are permitted, which `Instance` does not assume; the
+construction here therefore considers only good routes (`Instance.IsGood`), all of whose suffixes
+are permitted. Stable assignments select only such routes, and a dispute wheel built from them is a
+dispute wheel of the instance.
+
+The dynamics (`Instance.IsRun`) are relational: at each step the activated vertices take any best
+response (`Instance.IsBestResponse`, the local condition of `Instance.isStable_iff`), and runs
+exist for every activation sequence and initial assignment (`exists_isRun`). Convergence follows
+the same construction: once the fixed vertices hold their routes, routes that do not follow them
+die out by induction on their length, and the next vertex then keeps its fixed route.
+
+BAD GADGET and DISAGREE are instances whose permitted paths are given by their vertex sequences
+(`Instance.ofLists`); on such instances stability is a decidable condition on sequences
+(`Instance.isStable_ofLists_iff`).
+
+Public helpers: `Instance.IsGood`, `Instance.Follows`, `Instance.HasDirect`, `Instance.IsBest`,
+`Instance.IsFixed`, `Instance.IsBestResponse`, `Instance.IsRun`, `Instance.ofLists`,
+`SequenceStable`, `Instance.sequences`, `badGadgetEdges`, `badGadgetGraph`, `badGadgetPaths`,
+`badGadget`, `disagreePaths`, `disagree`, and the lemmas of the construction, the dynamics and the
+two instances.
+
+## References
+
+* T. G. Griffin, F. B. Shepherd and G. Wilfong, *The stable paths problem and interdomain routing*,
+  IEEE/ACM Transactions on Networking 10 (2002), 232–243.
 -/
 
 public section
@@ -762,6 +805,42 @@ theorem eventually_eq_isStable (hno : ∀ (k : ℕ) [NeZero k], IsEmpty (Dispute
   exact eventually_isStable_of_isFixed hno hrun hfair _ {d} σ₀ hfix rfl
     ⟨T, fun t ht u hu => by rw [Set.mem_singleton_iff] at hu; subst hu; exact hT t ht⟩
 
+-- Every assignment has a best response at every vertex.
+theorem exists_isBestResponse (π : (u : V) → Option Route(I, u)) (u : V) :
+    ∃ o, I.IsBestResponse π u o := by
+  classical
+  by_cases hu : u = d
+  · subst hu
+    exact ⟨some ⟨Walk.nil, I.nil_mem⟩, fun _ => rfl, fun h => absurd rfl h⟩
+  have := finite_route (I := I) u
+  set S : Set Route(I, u) := {p | ∃ (v : V) (e : G.Adj u v) (q : Route(I, v)), π v = some q ∧
+    p.val = Walk.cons e q.val} with hSdef
+  have hfin : S.Finite := Set.toFinite S
+  by_cases hS : S.Nonempty
+  · obtain ⟨B, hB, hmax⟩ := hfin.toFinset.exists_max_image (fun p => I.rank p)
+      (by obtain ⟨p, hp⟩ := hS; exact ⟨p, hfin.mem_toFinset.2 hp⟩)
+    rw [Set.Finite.mem_toFinset] at hB
+    refine ⟨some B, fun h => absurd h hu, fun _ => ⟨fun p hp => ?_, fun p v e q hq hpq => ?_⟩⟩
+    · cases hp
+      exact hB
+    · exact hmax p (hfin.mem_toFinset.2 ⟨v, e, q, hq, hpq⟩)
+  · refine ⟨none, fun h => absurd h hu, fun _ => ⟨fun p hp => (by cases hp),
+      fun p v e q hq hpq => absurd ⟨p, v, e, q, hq, hpq⟩ hS⟩⟩
+
+-- Every activation sequence and initial assignment have a run.
+theorem exists_isRun (σ : ℕ → Set V) (π₀ : (u : V) → Option Route(I, u)) :
+    ∃ run, run 0 = π₀ ∧ I.IsRun σ run := by
+  classical
+  choose br hbr using exists_isBestResponse (I := I)
+  let run : ℕ → (u : V) → Option Route(I, u) := fun t =>
+    Nat.rec π₀ (fun t ρ u => if u ∈ σ t then br ρ u else ρ u) t
+  refine ⟨run, rfl, fun t u => ⟨fun hu => ?_, fun hu => ?_⟩⟩
+  · change I.IsBestResponse (run t) u (if u ∈ σ t then br (run t) u else run t u)
+    simp only [hu, ↓reduceIte]
+    exact hbr _ _
+  · change (if u ∈ σ t then br (run t) u else run t u) = run t u
+    simp only [hu, ↓reduceIte]
+
 end Dynamics
 
 end Instance
@@ -1073,5 +1152,67 @@ theorem disagree_disputeWheel : Nonempty (DisputeWheel disagree 2) := ⟨{
   rim_pos := by decide
   splice_mem := fun i => Instance.mem_ofLists_permitted.2 (by fin_cases i <;> decide)
   rank_le := by decide }⟩
+
+/-! ### The theorem -/
+
+/-- **Without a dispute wheel, a stable paths problem has a unique stable assignment, and
+best-response dynamics converge to it.** Let `I` be a stable paths problem (`Instance`): a finite
+simple graph with a destination $d$; at each vertex $u$ a set of permitted simple paths from $u$ to
+$d$, the destination permitting its trivial path; and ranks in $\mathbb{N}$, positive away from
+$d$, with paths through different next hops ranked differently, a higher rank being preferred. An
+assignment selects at each vertex a permitted path or no path; it is stable (`Instance.IsStable`)
+when it selects the trivial path at $d$ and, at every other vertex, a permitted one-edge extension
+of a neighbour's selected path of maximal rank, or no path when there is none. A dispute wheel
+(`DisputeWheel`) of size $k > 0$ consists of pivots $u_i$ ($i \in \mathbb{Z}/k$), permitted spokes
+$Q_i$ from $u_i$ to $d$ and rims $R_i$ from $u_i$ to $u_{i+1}$ with at least one edge, such that
+each $R_i Q_{i+1}$ is permitted at $u_i$ and ranked at least as high as $Q_i$. In a run of the
+best-response dynamics with activation sets $\sigma(t)$ (`Instance.IsRun`), at each time $t$ every
+vertex of $\sigma(t)$ switches to a best response to the current assignment
+(`Instance.IsBestResponse`: the destination to a path, which is its trivial path; any other vertex
+to a permitted one-edge extension of a neighbour's current path of maximal rank, or to no path
+when there is none), and every other vertex keeps its path; activation is fair when every vertex
+is activated at arbitrarily late times. Then:
+
+1. if `I` has no dispute wheel, it has exactly one stable assignment $\pi$, and every run of the
+   best-response dynamics with fair activation, from any initial assignment, equals $\pi$ from
+   some time on;
+2. if `I` has two distinct stable assignments, it has a dispute wheel;
+3. BAD GADGET (`badGadget`: vertices $0, \dots, 4$ with destination $0$, the edges $\{0, 1\}$,
+   $\{0, 2\}$, $\{0, 3\}$, $\{1, 2\}$, $\{1, 3\}$, $\{2, 4\}$ and $\{3, 4\}$ of its permitted paths,
+   and permitted paths, best first, $(1\,3\,0), (1\,0)$ at $1$; $(2\,1\,0), (2\,0)$ at $2$;
+   $(3\,4\,2\,0), (3\,0)$ at $3$; and $(4\,2\,0), (4\,3\,0)$ at $4$) has no stable assignment and
+   has a dispute wheel, of size $3$;
+4. DISAGREE (`disagree`: the triangle on $0, 1, 2$ with destination $0$ and permitted paths, best
+   first, $(1\,2\,0), (1\,0)$ at $1$ and $(2\,1\,0), (2\,0)$ at $2$) has exactly two stable
+   assignments and has a dispute wheel, of size $2$.
+
+Source: T. G. Griffin, F. B. Shepherd and G. Wilfong, "The stable paths problem and interdomain
+routing", *IEEE/ACM Transactions on Networking* 10(2) (2002), 232–243: Section V.C, Theorem V.3,
+and Section V.D, Theorem V.4, for item 1's stable assignment and item 2, and Figures 2 (d) and 3,
+with Section III, for BAD GADGET and DISAGREE. The convergence of best-response dynamics with fair
+activation in item 1 is derived here: the source proves convergence (Section V.E, Theorem V.9) for
+its Simple Path Vector Protocol, in which vertices exchange paths through message queues. -/
+theorem existsUnique_isStable_of_noDisputeWheel (I : Instance G d) :
+    ((∀ (k : ℕ) [NeZero k], IsEmpty (DisputeWheel I k)) →
+      ∃ π, I.IsStable π ∧ (∀ π', I.IsStable π' → π' = π) ∧
+        ∀ (σ : ℕ → Set V) (run : ℕ → (u : V) → Option Route(I, u)), I.IsRun σ run →
+          (∀ u T, ∃ t, T ≤ t ∧ u ∈ σ t) → ∃ T, ∀ t, T ≤ t → run t = π) ∧
+    (∀ π₁ π₂ : (u : V) → Option Route(I, u), I.IsStable π₁ → I.IsStable π₂ → π₁ ≠ π₂ →
+      ∃ (k : ℕ) (_ : NeZero k), Nonempty (DisputeWheel I k)) ∧
+    ((∀ π, ¬ badGadget.IsStable π) ∧ Nonempty (DisputeWheel badGadget 3)) ∧
+    ((∃ π₁ π₂ : (u : Fin 3) → Option Route(disagree, u), disagree.IsStable π₁ ∧
+        disagree.IsStable π₂ ∧ π₁ ≠ π₂ ∧ ∀ π, disagree.IsStable π → π = π₁ ∨ π = π₂) ∧
+      Nonempty (DisputeWheel disagree 2)) := by
+  refine ⟨fun hno => ?_, fun π₁ π₂ h₁ h₂ hne => ?_,
+    ⟨badGadget_not_isStable, badGadget_disputeWheel⟩, ⟨disagree_isStable, disagree_disputeWheel⟩⟩
+  · obtain ⟨π, hπ, huniq⟩ := I.existsUnique_isStable hno
+    refine ⟨π, hπ, huniq, fun σ run hrun hfair => ?_⟩
+    obtain ⟨π', hπ', T, hT⟩ := I.eventually_eq_isStable hno hrun hfair
+    exact ⟨T, fun t ht => (hT t ht).trans (huniq π' hπ')⟩
+  · by_contra hw
+    have hno : ∀ (k : ℕ) [NeZero k], IsEmpty (DisputeWheel I k) :=
+      fun k hk => ⟨fun W => hw ⟨k, hk, ⟨W⟩⟩⟩
+    obtain ⟨π, -, huniq⟩ := I.existsUnique_isStable hno
+    exact hne ((huniq π₁ h₁).trans (huniq π₂ h₂).symm)
 
 end MathlibExt.GameTheory.StablePaths
