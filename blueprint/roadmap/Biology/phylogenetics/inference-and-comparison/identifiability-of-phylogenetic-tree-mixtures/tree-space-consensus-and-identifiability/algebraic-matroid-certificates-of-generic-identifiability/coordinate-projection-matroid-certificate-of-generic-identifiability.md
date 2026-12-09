@@ -1,22 +1,16 @@
 # Coordinate projection matroid certificate of generic identifiability
 
-**Field.** "Let $k$ be a field of characteristic zero" (Hollering and Sullivant, Proposition 3.2).
+Let $\Delta_r=\{x\in\mathbb R^{r+1}: x_i\ge 0\text{ for all }i,\ \sum_i x_i=1\}$. For $M\subseteq\mathbb R^{r+1}$ let $I(M)\subseteq\mathbb R[x_0,\dots,x_r]$ be the ideal of real polynomials vanishing on $M$, let $\dim M$ be the Krull dimension of $\mathbb R[x_0,\dots,x_r]/I(M)$ (so $\dim\emptyset=\bot$), and call a set $S$ of coordinates *independent* for $M$ if the classes of the $x_i$, $i\in S$, in $\mathbb R[x_0,\dots,x_r]/I(M)$ are algebraically independent over $\mathbb R$ (for $I(M)$ prime, this is independence in the coordinate projection matroid of the Zariski closure of $M$).
 
-**Generic identifiability.** For algebraic models $M_1,\dots,M_m$ in the probability simplex $\Delta_r$ (for instance the images of phylogenetic Markov models on different trees), the discrete parameter $s\in[m]$ is *generically identifiable* if $\dim(M_{s_1}\cap M_{s_2})<\min(\dim M_{s_1},\dim M_{s_2})$ for all $s_1\ne s_2$.
+**Proposition (matroid certificate).** Let $M_1,M_2\subseteq\Delta_r$ with $I(M_1)$ and $I(M_2)$ prime and $\dim M_1\ge\dim M_2$. If some set $S$ of coordinates is independent for $M_2$ but not for $M_1$, then
 
-**Coordinate projection matroid.** For an irreducible variety $V\subset k^n$ and $S\subseteq[n]$ let $\pi_S$ be the coordinate projection. The sets $S$ with $\overline{\pi_S(V)}=k^{|S|}$ are the independent sets of a matroid $\mathcal M(V)$; equivalently $S$ is independent iff the vanishing ideal $P$ of $V$ satisfies $P\cap k[x_i:i\in S]=\langle0\rangle$. If $V=\overline{\phi(k^d)}$ for a polynomial parametrization $\phi$, then $\mathcal M(V)$ is the linear matroid of the columns of the transposed Jacobian $J(\phi)=(\partial\phi_j/\partial\theta_i)$ over $k(\theta)$, and also the linear matroid of $J(\phi)$ evaluated at generic parameter values.
+$$\dim(M_1\cap M_2)<\min(\dim M_1,\dim M_2).$$
 
-**Proposition (matroid certificate).** Let $M_1,M_2\subset\Delta_r$ be irreducible algebraic models with $\dim M_1\ge\dim M_2$. If some set of coordinates $S$ satisfies
+Hollering and Sullivant state this as Proposition 3.1 for irreducible algebraic models, the images of rational maps into $\Delta_r$ (Section 2.1), with vanishing ideals in $\mathbb C[p]$.
 
-$$S\in\mathcal M(M_2)\setminus\mathcal M(M_1),$$
+## Remarks
 
-then $\dim(M_1\cap M_2)<\min(\dim M_1,\dim M_2)$.
-
-**Randomized certification.** If $S$ is independent for $J(\phi)$ over $k(\theta)$ and a non-vanishing $|S|\times|S|$ minor has degree $\alpha$, then for parameters drawn uniformly from a finite $E\subseteq k$ with $|E|>\alpha$, the probability that $S$ is dependent in the specialized Jacobian is at most $\alpha/|E|$ (Schwartz–Zippel). Random subsets $S$ with $|S|\le\dim M_2$ tested on numerical Jacobians therefore yield certificates with error probability as small as desired.
-
-## Expansion
-
-Identifiability follows from polynomials $f_1\in I(M_1)\setminus I(M_2)$ and $f_2\in I(M_2)\setminus I(M_1)$. If $\dim M_1>\dim M_2$, some $f_2$ exists automatically; independence of $S$ on $M_2$ and dependence on $M_1$ mean $I(M_1)\cap k[S]\ne0=I(M_2)\cap k[S]$, which supplies $f_1$. If the dimensions are equal, $S$ shows $M_1\ne M_2$, and two distinct irreducible varieties of equal dimension meet in lower dimension. The certificate proves the separating polynomials exist without computing them; it is weaker than comparing ideals, since distinct ideals can share a matroid (two 4-leaf 4-cycle CFN network models have different principal ideals but the same matroid).
+The source's claims beyond the statement above. "Let $\{M_s\}_{s=1}^k$ be a collection of algebraic models that sit inside the probability simplex $\Delta_r$, then the parameter $s$ is generically identifiable if for each 2-subset $\{s_1,s_2\}\subset[k]$, $\dim(M_{s_1}\cap M_{s_2})<\min(\dim(M_{s_1}),\dim(M_{s_2}))$" (display set inline) (Hollering and Sullivant, Definition 2.1). "Let $k$ be a field of characteristic zero and $V\subset k^n$ be a variety parameterized by $\phi$ with Jacobian $J(\phi)$ defined as in Equation (1). Then the matrix obtained by plugging in generic parameter values into $J(\phi)$ gives a linear matroid over $k$ which is the same as that defined by $J(\phi)$ with symbolic parameters over $k(\theta)$ and thus the same as $\mathcal M(V)$." (Hollering and Sullivant, Proposition 3.2, citing their reference [21, Proposition 2.5]). "Let $S\in\mathcal M(J(\phi),k(\theta))$ and let $E\subseteq k$ be a finite set such that $|E|>\alpha$ where $\alpha$ is the degree of an $|S|\times|S|$ minor of $J(\phi)_S$ that is not identically zero. Let $r_1,\dots,r_d$ be selected independently and uniformly at random from $E$ and let $J=J(\phi)|_r$ be the specialization of $J(\phi)$ at $r_1\dots r_d$. Then $P(S\notin\mathcal M(J))\le\frac{\alpha}{|E|}$." (display set inline) (Hollering and Sullivant, Corollary 3.5). The quotations are from the arXiv preprint (v1); the article was published in *Journal of Symbolic Computation* 104 (2021), 142–158.
 
 ## Sources
 
