@@ -11,10 +11,6 @@ A negative answer to Erdős Problem 180 has been claimed in OpenAI's *Ten Advanc
 
 - [Quantitative form of the claimed counterexample to extremal compactness](quantitative-compactness-counterexample.md)
 
-## Proof outline
-
-Extract the noncompact witness from the quantitative result; its members being connected and bipartite are extra properties of the witness, not restrictions in the universal claim that is negated.
-
 ## Sources
 
 - [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 10](https://cdn.openai.com/pdf/ten-proofs-oai.pdf)

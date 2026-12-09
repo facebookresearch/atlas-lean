@@ -13,10 +13,6 @@ It has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical Com
 
 - [Quantitative form of the claimed counterexample to extremal compactness](quantitative-compactness-counterexample.md)
 
-## Proof outline
-
-Take sixteenth roots of the extremal-number upper bound using nonnegativity, and retain the same witness family, lower constant, and noncompactness conclusions.
-
 ## Sources
 
 - [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 10](https://cdn.openai.com/pdf/ten-proofs-oai.pdf)
