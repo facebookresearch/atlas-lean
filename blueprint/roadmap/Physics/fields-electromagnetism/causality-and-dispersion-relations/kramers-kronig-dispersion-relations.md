@@ -42,10 +42,6 @@ Universal consequence of causality in optics, electrodynamics, acoustics, and co
 
 - [Upper-half-plane analyticity of a causal linear susceptibility](causal-linear-susceptibility-analyticity.md)
 
-## Expansion
-
-Integrate $g(z) = \hat\chi(z)/(z - \omega)$ around the closed upper-half-plane contour consisting of $[-R, \omega - \varepsilon]$, the small clockwise semicircle $|z - \omega| = \varepsilon$ in $\mathbb{C}_+$, $[\omega + \varepsilon, R]$, and the large counterclockwise semicircle $|z| = R$ in $\mathbb{C}_+$. By Cauchy's theorem the total integral vanishes; the large arc contributes $O(R^{-\alpha}) \to 0$ as $R \to \infty$, and by Hölder continuity at $\omega$ the small semicircle tends to $-i\pi\hat\chi(\omega)$ as $\varepsilon \to 0^+$. Separating real and imaginary parts yields the full-line Hilbert-transform relations, and folding $(-\infty, 0)$ onto $(0, \infty)$ using evenness of $\operatorname{Re}\hat\chi$ and oddness of $\operatorname{Im}\hat\chi$ gives the half-line forms (for $\omega \neq 0$ in the second relation).
-
 ## Sources
 
 - R. de L. Kronig, "On the theory of dispersion of X-rays", *Journal of the Optical Society of America* 12, 547–557 (1926), [doi.org](https://doi.org/10.1364/JOSA.12.000547).
