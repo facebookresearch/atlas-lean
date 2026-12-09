@@ -17,6 +17,10 @@ $R$ is *consistent* if $\sum_{s \in \Sigma^*} R(s) = 1$.
 3. *equivalence*: given RNNs $R$ and $R'$, is $R(s) = R'(s)$ for all $s \in \Sigma^*$?
 4. *minimization*: given an RNN $R$ and $n \in \mathbb{N}$, is there an RNN with at most $n$ neurons computing the same weighted language?
 
+## Expansion
+
+A good expansion adds a page for the simulation of a deterministic Turing machine by a recurrent network, the source's Theorem 4, which it takes from Theorem 2 of H. T. Siegelmann and E. D. Sontag, "On the computational power of neural nets", *Journal of Computer and System Sciences* 50(1) (1995), 132–150, and links it under Proof depends on; the source calls its undecidability results "upshots of the Turing-completeness of RNN (Siegelmann and Sontag, 1995)" (Section 7).
+
 ## Depends on
 
 - [Softmax](../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)

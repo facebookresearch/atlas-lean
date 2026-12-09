@@ -17,3 +17,6 @@
 - [Causal inference and biostatistics](causal-inference-and-biostatistics/README.md)
 - [Case-control studies](case-control-studies/README.md)
 - [Cohen's kappa](cohen-kappa/README.md)
+- [Prediction unbiasedness](prediction-unbiased.md)
+- [Vanishing in probability under complete randomization](vanishes.md)
+- [Model standardization and residual expansion of the generalized Oaxaca–Blinder estimator](generalized-oaxaca-blinder.md)

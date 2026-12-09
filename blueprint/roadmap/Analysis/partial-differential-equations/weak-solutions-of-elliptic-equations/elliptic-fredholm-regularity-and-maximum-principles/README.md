@@ -4,6 +4,7 @@ Linear and nonlinear second-order uniformly elliptic PDEs: Gårding's energy ine
 
 - [Gårding energy inequality for divergence-form elliptic bilinear forms](garding-energy-inequality-for-elliptic-forms.md)
 - [Fredholm alternative for second-order linear elliptic boundary-value problems](fredholm-alternative-for-elliptic-bvp.md)
+- [Nondivergence-form second-order operator](is-nondivergence-form.md)
 - [Nondivergence-form second-order uniformly elliptic operator](nondivergence-uniformly-elliptic-operator.md)
 - [Weak maximum principle for nondivergence-form uniformly elliptic operators](weak-maximum-principle-for-nondivergence-elliptic.md)
 - [Hopf's boundary-point lemma](hopf-boundary-point-lemma.md)
