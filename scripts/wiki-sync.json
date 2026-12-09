@@ -191036,7 +191036,7 @@
 "WantedExt.Biology.CrossTraitLaplacianWanted.coefficientPenalty": "5893e96102778e75",
 "WantedExt.Biology.CrossTraitLaplacianWanted.convexOn_traitLasso": "a575153c4fe33cdb",
 "WantedExt.Biology.CrossTraitLaplacianWanted.crossTraitPenalty": "bab0285fa775e310",
-"WantedExt.Biology.CrossTraitLaplacianWanted.crossTrait_penalized_leastSquares": "3d789de22f80933c",
+"WantedExt.Biology.CrossTraitLaplacianWanted.crossTrait_penalized_leastSquares": "7f2d5207f4818536",
 "WantedExt.Biology.CrossTraitLaplacianWanted.estimates": "f021e8ef745b6fcb",
 "WantedExt.Biology.CrossTraitLaplacianWanted.graphWeights": "9f00e4f1d8d6e1fd",
 "WantedExt.Biology.CrossTraitLaplacianWanted.laplacianEnergy": "28cc522b84eaafaa",
