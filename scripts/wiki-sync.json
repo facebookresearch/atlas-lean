@@ -192533,6 +192533,7 @@
 "WantedExt.Biology.GeometricIntergapLengthsWanted.neutralHistogram": "304e4a3a16856686",
 "WantedExt.Biology.GeometricIntergapLengthsWanted.ungappedMass": "6a944d7ff7cc6d48",
 "WantedExt.Biology.GeometricIntergapLengthsWanted.weightedExcess": "1a563f56bcc50b59",
+"WantedExt.Biology.GeometricStripeToSpotWanted.geometric_stripe_to_spot_constraint": "a8f876d92d75fea3",
 "WantedExt.Biology.GerminalCenterAffinityExclusionWanted.IsSolution": "01af376b84bd5bef",
 "WantedExt.Biology.GerminalCenterAffinityExclusionWanted.Params": "c6bec23c5a643c80",
 "WantedExt.Biology.GerminalCenterAffinityExclusionWanted.State": "30dd1340c2cb199e",

@@ -25969,6 +25969,7 @@
   "WantedExt/Biology/GenotypeLikelihoodWanted": {"to": "Biology/statistical-genetics", "title": "Genotype likelihoods from sequencing data"},
   "WantedExt/Biology/GeodesicTriangleDimensionWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Tree spaces and split systems"},
   "WantedExt/Biology/GeometricIntergapLengthsWanted": {"to": "Biology/molecular-evolution", "title": "Neutral indel model"},
+  "WantedExt/Biology/GeometricStripeToSpotWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "WantedExt/Biology/GerminalCenterAffinityExclusionWanted": {"to": "Biology/physiology/hematopoietic-and-cellular-homeostasis", "title": "Lymphocyte clonal selection and memory"},
   "WantedExt/Biology/GlobalDeterminantCriterionWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Multistationarity of extended and semi-open networks", "folder": "multistationarity-of-extended-and-semi-open-networks"},
   "WantedExt/Biology/GlucocorticoidReceptorWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
