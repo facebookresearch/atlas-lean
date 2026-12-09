@@ -10,13 +10,11 @@ where the product runs over all primes $p$ in the interval $(\sqrt{m_0 n}, m_3 n
 
 In hypergeometric irrationality proofs, $\phi(x)$ arises from Legendre's formula $v_p(N!) = \lfloor N/p \rfloor$ (valid for every prime $p > \sqrt{N}$) as a maximum over a permutation orbit $\mathfrak{M}$ (Rhin–Viola) or a minimum over pole indices $k$ (Zudilin) of balanced floor-sum differences $\sum \lfloor c_j x \rfloor - \sum \lfloor c'_j x \rfloor$ with $\sum c_j = \sum c'_j$, guaranteeing $1$-periodicity and nonnegativity.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../p-adic-numbers/p-adic-order-integer-additive.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
