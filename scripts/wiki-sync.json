@@ -111550,6 +111550,7 @@
 "MathlibExt.Combinatorics.ZeroSubsetSumSqrtErdosProblem540Wanted.sqrtSizeHasZeroSubsetSum_holds": "3accba3e9963fde4",
 "MathlibExt.Combinatorics.ZeroSumFixedLengthTwoResiduesErdosProblem541Wanted.fixedZeroSumLengthTwoResidues": "b183ca3af1581899",
 "MathlibExt.Combinatorics.ZeroSumFixedLengthTwoResiduesErdosProblem541Wanted.fixedZeroSumLengthTwoResidues_holds": "052ca6fc91ddeddd",
+"MathlibExt.Combinatorics.directionalDiagonal": "c327f296a804f0c0",
 "MathlibExt.Combinatorics.hibiWeightedSimplex_hStar": "a09e40a4987f962b",
 "MathlibExt.Combinatorics.hibiWeightedSimplex_interior_nonempty": "da41c5c3729bb8bd",
 "MathlibExt.CommHopfAlgCat.coe_ofIso": "e66261c831fa4b5f",
