@@ -2249,6 +2249,7 @@
   "WantedExt/ComputerScience/EfficientInteractiveMachinesWanted": {"to": "ComputerScience/cryptography/security-games", "title": "Asymptotic security"},
   "WantedExt/ComputerScience/GrammarConstraintWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Global constraint propagation"},
   "WantedExt/ComputerScience/HistogramToHammingWanted": {"to": "ComputerScience/cryptography", "title": "k-fold adaptive composition and group privacy"},
+  "WantedExt/ComputerScience/IC3FrameInvariantsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/ICESampleWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Program synthesis"},
   "WantedExt/ComputerScience/IaconoUnifiedBoundWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Distribution-Sensitive Bounds for Self-Adjusting BSTs", "folder": "distribution-sensitive-bst-bounds"},
   "WantedExt/ComputerScience/ImpredicativeInvariantsParadoxWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
