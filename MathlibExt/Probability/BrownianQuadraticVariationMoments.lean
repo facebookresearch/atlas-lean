@@ -13,6 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
+import MathlibExt.Probability.ContinuousDistributions
 
 /-!
 # Exact moments of the quadratic variation of Brownian motion along a uniform mesh
@@ -35,8 +36,9 @@ variance `2 (T / n)²` (`IsPreBrownianReal.integral_sq_increment_uniformMesh`,
   `Q_n → T` of `IsPreBrownianReal.tendsto_eLpNorm_sum_sq_sub`.
 
 `IsPreBrownianReal.moments_sum_sq_increment_uniformMesh` collects these statements. The Gaussian
-moments they use, `∫ x² dN(0, v) = v` (`integral_sq_gaussianReal`) and
-`Var_{N(0, v)}[x²] = 2 v²` (`variance_fun_sq_gaussianReal`), are stated for every `v ≥ 0`.
+moments they use are the second moment `∫ x² dN(0, v) = v`, main's
+`MathlibExt.Probability.ContinuousDistributions.integral_sub_sq_gaussianReal` at mean `0`, and
+`Var_{N(0, v)}[x²] = 2 v²` (`variance_fun_sq_gaussianReal`), stated for every `v ≥ 0`.
 
 ## Implementation notes
 
@@ -45,12 +47,17 @@ Times are in `ℝ≥0`, and the mesh points are `T * k / n`, as in
 `HasIndepIncrements.nat` for the pre-Brownian motion, their laws are
 `IsPreBrownianReal.hasLaw_sub`, and the variance of the sum of the independent squared increments
 is the sum of their variances (`IndepFun.variance_sum`). With `n = 0` the increments vanish and
-`T / 0 = 0`, so the statements about the increments and the variance hold for every `n`.
+`T / 0 = 0`, so the statements about the increments and the variance hold for every `n`. The
+private `memLp_sq_gaussianReal` repeats the Hölder-exponent argument of the private
+`gaussian_centered_stats` of `MathlibExt.Probability.BrownianQuadraticVariation`.
 
 ## References
 
 * G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
   revised 15 February 2023, Section 2.8, p. 63.
+* D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of
+  Kansas, Section 3.1, proof of Proposition 3.2, p. 11 (read in the Wayback Machine's copy of
+  9 September 2025 of the author's posting `nualart.ku.edu/Course.pdf`).
 -/
 
 @[expose] public section
@@ -63,16 +70,6 @@ namespace ProbabilityTheory
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
 
 /-! ### Moments of a centered Gaussian -/
-
-/-- **The second moment of a centered Gaussian.** For every real number $v \ge 0$,
-
-$$\int x^2 \, dN(0, v)(x) = v.$$
-
-Source: derived here, from Mathlib's `variance_fun_id_gaussianReal` (the variance of $N(0, v)$ is
-$v$) and its mean $0$. -/
-theorem integral_sq_gaussianReal (v : ℝ≥0) : ∫ x : ℝ, x ^ 2 ∂gaussianReal 0 v = v := by
-  have h := variance_fun_id_gaussianReal (μ := 0) (v := v)
-  simpa [variance_eq_integral measurable_id'.aemeasurable] using h
 
 -- The function `x ↦ x²` is square integrable under a centered Gaussian.
 private lemma memLp_sq_gaussianReal (v : ℝ≥0) :
@@ -94,17 +91,24 @@ $$\int \Big(x^2 - \int y^2 \, dN(0, v)(y)\Big)^2 dN(0, v)(x) = 2 v^2,$$
 
 where $\int y^2 \, dN(0, v)(y) = v$.
 
-Source: derived here, from the fourth moment $\int x^4 \, dN(0, v)(x) = 3 v^2$
-(`integral_pow_four_gaussianReal`) and the second moment `integral_sq_gaussianReal`. -/
+Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
+revised 15 February 2023, Section 2.8, p. 63, which states $\mathbb E[Z^2] = 1$,
+$\mathbb E[Z^4] = 3$ and $\operatorname{Var}[Z^2] = 2$ for a standard normal $Z$, the case $v = 1$;
+derived here: the statement for every $v \ge 0$, from the fourth moment
+$\int x^4 \, dN(0, v)(x) = 3 v^2$ (`integral_pow_four_gaussianReal`) and the second moment
+$\int x^2 \, dN(0, v)(x) = v$
+(`MathlibExt.Probability.ContinuousDistributions.integral_sub_sq_gaussianReal`). -/
 theorem variance_fun_sq_gaussianReal (v : ℝ≥0) :
     Var[fun x : ℝ ↦ x ^ 2; gaussianReal 0 v] = 2 * (v : ℝ) ^ 2 := by
   have hm := memLp_sq_gaussianReal v
+  have hm2 : ∫ x : ℝ, x ^ 2 ∂gaussianReal 0 v = v := by
+    simpa using MathlibExt.Probability.ContinuousDistributions.integral_sub_sq_gaussianReal 0 v
   have hi2 : Integrable (fun x : ℝ ↦ x ^ 2) (gaussianReal 0 v) := hm.integrable one_le_two
   have hi4 : Integrable (fun x : ℝ ↦ x ^ 4) (gaussianReal 0 v) := by
     convert hm.integrable_sq using 1
     ext x
     ring
-  rw [variance_eq_integral hm.aestronglyMeasurable.aemeasurable, integral_sq_gaussianReal]
+  rw [variance_eq_integral hm.aestronglyMeasurable.aemeasurable, hm2]
   have he : (fun x : ℝ ↦ (x ^ 2 - (v : ℝ)) ^ 2) =
       fun x ↦ x ^ 4 - (2 * (v : ℝ)) * x ^ 2 + (v : ℝ) ^ 2 := by
     ext x
@@ -113,7 +117,7 @@ theorem variance_fun_sq_gaussianReal (v : ℝ≥0) :
     convert hi4.sub (hi2.const_mul (2 * (v : ℝ))) using 1
   rw [he, integral_add his (integrable_const _),
     integral_sub hi4 (hi2.const_mul (2 * (v : ℝ))), integral_const_mul,
-    integral_pow_four_gaussianReal, integral_sq_gaussianReal]
+    integral_pow_four_gaussianReal, hm2]
   simp
   ring
 
@@ -184,7 +188,9 @@ theorem IsPreBrownianReal.integral_sq_increment_uniformMesh (hB : IsPreBrownianR
     ∫ ω, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2 ∂P = (T : ℝ) / n := by
   have h := (hB.hasLaw_increment_uniformMesh T n k).integral_comp
     (f := fun x : ℝ ↦ x ^ 2) (by fun_prop)
-  rw [integral_sq_gaussianReal] at h
+  rw [show ∫ x : ℝ, x ^ 2 ∂gaussianReal 0 (T / n) = ((T / n : ℝ≥0) : ℝ) by
+    simpa using MathlibExt.Probability.ContinuousDistributions.integral_sub_sq_gaussianReal 0
+      (T / n)] at h
   simpa [Function.comp_def] using h
 
 /-- **Variance of a squared increment along a uniform mesh.** Let $B$ be a pre-Brownian motion on a
@@ -241,9 +247,14 @@ $$\operatorname{Var}\Big[\sum_{k < n} \big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2\Big]
 
 where $2T^2/0 = 0$.
 
-Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
-revised 15 February 2023, Section 2.8, p. 63, which states $\operatorname{Var}[Q_n] = 2/n$ for
-$T = 1$; derived here: the statement for every $T \ge 0$. -/
+Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of
+Kansas, Section 3.1, proof of Proposition 3.2, p. 11, which shows for a Brownian motion and every
+subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$ that the variables
+$\xi_j = (B_{t_{j+1}} - B_{t_j})^2 - (t_{j+1} - t_j)$ are independent and centered, with
+$\mathbb E\big[\big(\sum_j \xi_j\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$, here for $t_j = jT/n$; G.
+F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last revised 15
+February 2023, Section 2.8, p. 63, which states $\operatorname{Var}[Q_n] = 2/n$ for $T = 1$; derived
+here: the statement for pre-Brownian motions. -/
 theorem IsPreBrownianReal.variance_sum_sq_increment_uniformMesh (hB : IsPreBrownianReal B P)
     (T : ℝ≥0) (n : ℕ) :
     Var[fun ω ↦ ∑ k ∈ range n, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2; P] =
@@ -271,9 +282,14 @@ real number and $n \ge 1$ a natural number. Then
 $$\mathbb E\Big[\Big(\sum_{k < n} \big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2 - T\Big)^2\Big]
 = \frac{2T^2}{n}.$$
 
-Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
-revised 15 February 2023, Section 2.8, p. 63, which states $\mathbb E[Q_n] = 1$ and
-$\operatorname{Var}[Q_n] = 2/n$ for $T = 1$; derived here: the statement for every $T \ge 0$. -/
+Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of
+Kansas, Section 3.1, proof of Proposition 3.2, p. 11, which computes
+$\mathbb E\big[\big(\sum_j (B_{t_{j+1}} - B_{t_j})^2 - t\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$
+for a Brownian motion and every subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$, here for
+$t_j = jT/n$; G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's
+draft, last revised 15 February 2023, Section 2.8, p. 63, which states $\mathbb E[Q_n] = 1$ and
+$\operatorname{Var}[Q_n] = 2/n$ for $T = 1$; derived here: the statement for pre-Brownian
+motions. -/
 theorem IsPreBrownianReal.integral_sum_sq_increment_uniformMesh_sub_sq
     (hB : IsPreBrownianReal B P) (T : ℝ≥0) {n : ℕ} (hn : n ≠ 0) :
     ∫ ω, (∑ k ∈ range n, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2 - T) ^ 2 ∂P =
@@ -294,9 +310,12 @@ $$\Big\|\sum_{k < n} \big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2 - T\Big\|_{L^2} = \sq
 
 an explicit rate for the convergence of these quadratic sums to $T$ in $L^2$.
 
-Source: derived here, from `IsPreBrownianReal.integral_sum_sq_increment_uniformMesh_sub_sq`; G. F.
-Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last revised 15
-February 2023, Section 2.8, p. 63, gives $\operatorname{Var}[Q_n] = 2/n$ for $T = 1$. -/
+Source: derived here, from `IsPreBrownianReal.integral_sum_sq_increment_uniformMesh_sub_sq`, the
+square of this distance, which D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture
+notes, University of Kansas, Section 3.1, proof of Proposition 3.2, p. 11, computes for a Brownian
+motion and every subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$, and which G. F. Lawler,
+*Stochastic Calculus: An Introduction with Applications*, author's draft, last revised 15 February
+2023, Section 2.8, p. 63, gives as $\operatorname{Var}[Q_n] = 2/n$ for $T = 1$. -/
 theorem IsPreBrownianReal.eLpNorm_sum_sq_increment_uniformMesh_sub (hB : IsPreBrownianReal B P)
     (T : ℝ≥0) {n : ℕ} (hn : n ≠ 0) :
     eLpNorm (fun ω ↦ ∑ k ∈ range n, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2 - T) 2 P =
@@ -329,8 +348,12 @@ $$\mathbb E[Q_n] = T, \qquad \operatorname{Var}[Q_n] = \mathbb E\big[(Q_n - T)^2
 Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
 revised 15 February 2023, Section 2.8, p. 63, which states for $T = 1$ that the normalized squared
 increments are independent, each distributed as $Z^2$ for a standard normal $Z$, and that
-$\mathbb E[Q_n] = 1$ and $\operatorname{Var}[Q_n] = 2/n$; derived here: the statement for every
-$T \ge 0$, for pre-Brownian motions, and the $L^2$ distance. -/
+$\mathbb E[Q_n] = 1$ and $\operatorname{Var}[Q_n] = 2/n$; D. Nualart, *Malliavin Calculus and Normal
+Approximations*, lecture notes, University of Kansas, Section 3.1, proof of Proposition 3.2, p. 11,
+which computes
+$\mathbb E\big[\big(\sum_j (B_{t_{j+1}} - B_{t_j})^2 - t\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$
+for a Brownian motion and every subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$; derived here:
+the statement for pre-Brownian motions, and the $L^2$ distance. -/
 theorem IsPreBrownianReal.moments_sum_sq_increment_uniformMesh (hB : IsPreBrownianReal B P)
     (T : ℝ≥0) {n : ℕ} (hn : n ≠ 0) :
     iIndepFun (fun (k : ℕ) ω ↦ B (T * (k + 1) / n) ω - B (T * k / n) ω) P ∧
