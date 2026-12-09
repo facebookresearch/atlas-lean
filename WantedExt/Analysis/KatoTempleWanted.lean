@@ -24,11 +24,10 @@ be its Rayleigh quotient, and let `r = A.toEuclideanLin u - ρ • u` be its res
 Suppose the open real interval `(α, β)` contains `ρ` and exactly one eigenvalue `lam`
 of `A`. Then the Rayleigh-quotient error satisfies
 
-`-(‖r‖ ^ 2 / (ρ - α)) ≤ ρ - lam ∧ ρ - lam ≤ ‖r‖ ^ 2 / (β - ρ)`,
+`-(‖r‖ ^ 2 / (ρ - α)) ≤ ρ - lam ∧ ρ - lam ≤ ‖r‖ ^ 2 / (β - ρ)`.
 
-so it is of order the squared residual divided by the gap to the rest of the
-spectrum. Eigenvalues are stated via `Module.End.HasEigenvalue` of `A.toEuclideanLin`,
-as in `Matrix.IsHermitian.rayleigh_residual_gap`.
+Eigenvalues are stated via `Module.End.HasEigenvalue` of `A.toEuclideanLin`, as in
+`Matrix.IsHermitian.rayleigh_residual_gap`.
 
 Source: Y. Saad, *Numerical Methods for Large Eigenvalue Problems*, revised edition,
 SIAM, 2011, Section 3.2.2, Theorem 3.8 (Kato and Temple) and its proof.
