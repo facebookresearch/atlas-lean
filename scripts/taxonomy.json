@@ -31523,6 +31523,7 @@
   "WantedExt/Economics/CumulativeEmissionsWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Climate–economy models"},
   "WantedExt/Economics/FirmWorkerGameWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/IntegralIdentityWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
+  "WantedExt/Economics/LogitGumbelChoiceWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/MarriageMarketWithNoisySignalsWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/ParametricSubmodelsWanted": {"to": "Economics/econometric-theory", "title": "Semiparametric efficiency bounds"},
   "WantedExt/Economics/ShallowLakeWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Hysteresis in the shallow lake model"},

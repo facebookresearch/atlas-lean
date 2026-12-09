@@ -22,13 +22,11 @@ and the term $l = k$ comes from the factor $F(x)$ in $f(x)$. The substitution $u
 
 $$\Pr(k^\ast = k) = \int_0^\infty e^{-Q u}\, du = \frac{1}{Q} = \frac{e^{v_k/\sigma}}{\sum_{l} e^{v_l/\sigma}}. \qquad \blacksquare$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Gumbel CDF](../../../../Probability/distributions/continuous/the-gumbel-distribution-function-and-its-quantil/gumbel-cdf.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
