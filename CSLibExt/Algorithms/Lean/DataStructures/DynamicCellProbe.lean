@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.DataStructures.CellProbe
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -86,10 +85,10 @@ SIAM Journal on Computing 35(4) (2006), arXiv:cs/0502041; A. C. Yao,
 "Should Tables Be Sorted?", Journal of the ACM 28(3) (1981). The address restriction is
 the word-address convention also used by `staticCellProbeStructure`; the independent
 operation sampling, finite trees and fixed sequences are explicit modeling conventions. -/
-def_wanted dynamicCellProbeStructure (S U Q A : ℕ → Type u)
+def dynamicCellProbeStructure (S U Q A : ℕ → Type u)
     (initial : (n : ℕ) → S n) (update : (n : ℕ) → S n → U n → S n)
     (answer : (n : ℕ) → S n → Q n → A n) (cells width : ℕ → ℕ)
-    (t_u t_q : ℕ → ℝ≥0) (lasVegas : Bool) :
+    (t_u t_q : ℕ → ℝ≥0) (lasVegas : Bool) : Type u :=
     { x : (n : ℕ) → DynamicPrograms (U n) (Q n) (A n) (cells n) (width n) //
       (∀ n, cells n ≤ 2 ^ width n) ∧
       (∀ n (ops : List (U n ⊕ Q n)), expectedProbes (x n) ops ≤
