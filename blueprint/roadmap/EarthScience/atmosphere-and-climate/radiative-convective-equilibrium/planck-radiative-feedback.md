@@ -16,13 +16,11 @@ $$
 
 Given a radiative forcing $\Delta F$ and $\lambda_P < 0$, the **no-feedback (Planck) equilibrium temperature response** is $\Delta T_0 = -\Delta F / \lambda_P$. Sign convention: negative feedback parameters stabilize climate ($\Delta N < 0$ for $\Delta T_s > 0$), while positive feedback parameters amplify warming.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Hemispheric integration of Lambertian intensity gives σT⁴](../stefan-boltzmann-flux-of-a-lambertian-surface/integrated-blackbody-flux-eq.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
