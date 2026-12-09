@@ -82,4 +82,4 @@ Evolutionary game theory of cooperation: direct and indirect reciprocity, memory
 - [No-information strategy in the two-state stochastic game](is-no-information.md)
 - [The transition matrix of the two-state stochastic game is stochastic](transition-matrix-mem-row-stochastic.md)
 - [Stochastic matrix of the two-state stochastic game](stochastic-matrix.md)
-- [Long-run and discounted payoffs in the two-state stochastic game](stationary-and-discounted-payoffs.md)
+- [A linked partner forgiving one game after defections in two](linked-partner-forgiving-after-two-defec.md)

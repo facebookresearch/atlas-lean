@@ -28,11 +28,11 @@ where the maximum over an empty $I_-$ is $-\infty$ and the minimum over an empty
 
 ## Depends on
 
-- [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
+- [H-polyhedron](polyhedra-and-cones-basic-definitions/h-polyhedron.md)
 
 ## Proof depends on
 
-- [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
+- [H-polyhedron](polyhedra-and-cones-basic-definitions/h-polyhedron.md)
 
 ## Sources
 
