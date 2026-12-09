@@ -19,7 +19,7 @@ Kratky–Porod result is
 so that `⟨R²⟩ ≈ L_C²` (a rigid rod) when `L_C ≪ ℓ_p` and `⟨R²⟩ ≈ 2 ℓ_p L_C` (a random coil) when
 `L_C ≫ ℓ_p`. The formula is the double integral of the correlation, by linearity of
 expectation. The secondary source prints the integrand as `e^{-(s - s')/ℓ_p}`, without the
-absolute value; the formula holds only with `|s - s'|`, which is used here.
+absolute value; the formula holds only with `|s - s'|`.
 
 Sources: O. Kratky and G. Porod, "Röntgenuntersuchung gelöster Fadenmoleküle", Recl. Trav.
 Chim. Pays-Bas 68 (1949) 1106–1122; the derivation as stated in A. Tokmakoff, *Concepts in
@@ -34,6 +34,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.Notation
 public import Domains.Biology.Biophysics.WormLikeChainIntegralIntegralExpAbs
+public import Domains.Biology.Biophysics.WormLikeChainIntegralNormEndToEndSq
 
 @[expose] public section
 
@@ -41,21 +42,6 @@ namespace WantedExt.Biology.Biophysics.WormLikeChainWanted
 
 open MeasureTheory Filter Topology
 open scoped RealInnerProductSpace
-
-/-- **Mean-square end-to-end distance** (Kratky and Porod 1949). Let `(Ω, P)` be a probability
-space and `u : Ω → ℝ → ℝ³` a random tangent field that is jointly measurable, has unit length
-`‖u ω s‖ = 1` everywhere, and has correlation `E ⟪u(s), u(s')⟫ = e^{-|s - s'|/ℓ_p}` for all
-`s, s' ∈ [0, L]`, with `ℓ_p > 0` and `L ≥ 0`. Then the end-to-end vector
-`R = ∫_0^L u(s) ds` satisfies `E ‖R‖² = 2 ℓ_p L - 2 ℓ_p² (1 - e^{-L/ℓ_p})`.
-
-Source: Kratky and Porod (1949); Tokmakoff, Section 9.2. -/
-theorem_wanted integral_norm_endToEnd_sq {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (ℓp L : ℝ) (hℓp : 0 < ℓp) (hL : 0 ≤ L)
-    (u : Ω → ℝ → EuclideanSpace ℝ (Fin 3)) (hmeas : Measurable (Function.uncurry u))
-    (hunit : ∀ ω s, ‖u ω s‖ = 1)
-    (hcorr : ∀ s ∈ Set.Icc 0 L, ∀ s' ∈ Set.Icc 0 L,
-      ∫ ω, ⟪u ω s, u ω s'⟫ ∂P = Real.exp (-|s - s'| / ℓp)) :
-    ∫ ω, ‖∫ s in (0 : ℝ)..L, u ω s‖ ^ 2 ∂P = meanSquareEndToEnd ℓp L
 
 /-- **Rod and coil limits** (Kratky and Porod 1949). For `ℓ_p > 0`:
 `⟨R²⟩ / L² → 1` as `L → 0⁺` (rigid rod), and `⟨R²⟩ / (2 ℓ_p L) → 1` as `L → ∞`
