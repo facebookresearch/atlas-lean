@@ -10,20 +10,7 @@ $$
 
 where the [three carbonate species](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/carbonate-species-sum.md) include dissolved aqueous carbon dioxide $[\mathrm{CO}_2^*] = C h^2 / Z(h)$ proportional to atmospheric $p\mathrm{CO}_2$ via [Henry's law](../../../Chemistry/solutions-and-aqueous-equilibria/henry-s-law/henry-doubling.md).
 
-The **Revelle buffer factor** is the logarithmic sensitivity of $p\mathrm{CO}_2$ (equivalently $[\mathrm{CO}_2^*]$) to $\mathrm{DIC}$ at fixed alkalinity, $R := (\partial \ln p\mathrm{CO}_2 / \partial \ln \mathrm{DIC})_{\mathrm{Alk}}$.
-
-## Depends on
-
-- [The alkalinity equation has exactly one positive root](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-unique-root.md)
-- [Alkalinity is strictly decreasing in the hydrogen-ion concentration](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-strict-anti-on.md)
-- [The three carbonate species sum to the total dissolved carbon](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/carbonate-species-sum.md)
-- [Doubling the partial pressure doubles the dissolved concentration](../../../Chemistry/solutions-and-aqueous-equilibria/henry-s-law/henry-doubling.md)
-
-## Proof depends on
-
-- [The alkalinity equation has exactly one positive root](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-unique-root.md)
-- [Alkalinity is strictly decreasing in the hydrogen-ion concentration](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-strict-anti-on.md)
-- [The three carbonate species sum to the total dissolved carbon](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/carbonate-species-sum.md)
+Write $q(t)=[\mathrm{CO}_2^*]$ at $\mathrm{DIC}=e^t$, with $A_0,K_1,K_2,K_w$ fixed, and assume $q$ is differentiable at $t=\ln C$. The **Revelle buffer factor** is the real number $R$ satisfying $R=\left.\frac{d}{dt}\ln(q(t)/H)\right|_{t=\ln C}$ for every fixed Henry constant $H>0$ in the convention $[\mathrm{CO}_2^*]=H\,p\mathrm{CO}_2$.
 
 ## Sources
 

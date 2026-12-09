@@ -16,16 +16,16 @@ In particular, $(M, g)$ has no conjugate points.
 
 - [Contact Anosov flow](contact-anosov-flow.md)
 - [Canonical contact structure on the unit tangent bundle](canonical-contact-structure-on-unit-tangent-bundle.md)
-- [Sectional curvature](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature.md)
+- [Sectional curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature.md)
 
 ## Proof depends on
 
 - [Contact Anosov flow](contact-anosov-flow.md)
 - [Contact and Reeb properties of the canonical Liouville form on $SM$](geodesic-vector-field-is-reeb-field.md)
-- [Sectional curvature](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature.md)
-- [Jacobi fields along a geodesic](../../../../Geometry/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/is-jacobi-field.md)
-- [Jacobi equation along a curve](../../../../Geometry/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/satisfies-jacobi-equation.md)
-- [Has No Conjugate Points](../../../../Geometry/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/has-no-conjugate-points.md)
+- [Sectional curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature.md)
+- [Jacobi fields along a geodesic](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/is-jacobi-field.md)
+- [Jacobi equation along a curve](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/satisfies-jacobi-equation.md)
+- [Has No Conjugate Points](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/has-no-conjugate-points.md)
 
 ## Sources
 
