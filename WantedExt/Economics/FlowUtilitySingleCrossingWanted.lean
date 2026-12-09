@@ -35,8 +35,9 @@ derivatives, e.g. `ũ_θa` is the `a`-derivative of the `θ`-derivative.
 
 Source: P. Eső and B. Szentes, "Dynamic contracting: An irrelevance theorem",
 _Theoretical Economics_ 12(1) (2017), 109–139, https://doi.org/10.3982/te2127,
-Section 4.1, Assumption 3, Lemma 1 (p. 123) with proof in Appendix A. This is the
-one-period one-dimensional case with open action set and interior maximizer. -/
+Section 4.1, Assumption 3, Lemma 1 (p. 123) with proof in Appendix A. In the one-period,
+scalar-decision interior case, Lemma 1 gives the two derivative signs. The source does not prove
+joint C² regularity of the optimized value. -/
 public theorem_wanted flowUtility_optimalAction_increasing_singleCrossing
     (Theta A X : Set ℝ)
     (hTheta : IsOpen Theta ∧ Theta.OrdConnected)
