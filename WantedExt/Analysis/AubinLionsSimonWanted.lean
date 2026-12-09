@@ -17,6 +17,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Topology.Algebra.Support
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
+import MathlibExt.Analysis.FunctionalAnalysis.AubinLionsSimon.Finite
 
 /-!
 # Aubin–Lions–Simon compactness theorem
@@ -83,7 +84,7 @@ _Ann. Mat. Pura Appl._ 146 (1987), 65–96, Section 8, Corollary 4, p. 85
 (https://doi.org/10.1007/BF01762360); R. Temam, _Navier–Stokes Equations:
 Theory and Numerical Analysis_, AMS Chelsea, 2001, Chapter III, Section 2.2,
 Theorem 2.1, p. 271 (https://doi.org/10.1090/chel/343). -/
-theorem_wanted aubin_lions_simon
+theorem aubin_lions_simon
     {X0 X X1 : Type*}
     [NormedAddCommGroup X0] [NormedSpace ℝ X0] [CompleteSpace X0]
     [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
@@ -104,6 +105,14 @@ theorem_wanted aubin_lions_simon
     (p = ⊤ → 1 < q → ∃ toCont : ↥(MeasureTheory.Lp X0 p (volume.restrict (Set.Ioo 0 T))) →
       C(Set.Icc 0 T, X),
       (∀ u ∈ F, IsContinuousRepresentative i0 T p u (toCont u)) ∧
-      IsCompact (closure (toCont '' F)))
+      IsCompact (closure (toCont '' F))) := by
+  constructor
+  · intro hp
+    exact AubinLionsSimon.compactness_finite_exponent i0 i1 h0_compact h0_inj h1_inj
+      hT hp.ne hF_bdd hD_bdd hD
+  · intro hp hq
+    subst p
+    exact AubinLionsSimon.compactness_continuous_representatives i0 i1 h0_compact h1_inj
+      hT hq hF_bdd hD_bdd hD
 
 end WantedExt.Analysis.AubinLionsSimonWanted
