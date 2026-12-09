@@ -368,8 +368,8 @@ of each pure strategy against the sampled strategy of the other player, within $
 by the best-response property of the strategies in the support. Mansour's notes state it with
 supports of size $(12/\varepsilon^2) \log n$ and prove it by Chernoff bounds and a union bound,
 bounding the payoff of the sampled pair as well. Both attribute it to Lipton, Markakis and Mehta
-(EC 2003), not read. The bound $12 \ln n / \varepsilon^2$ by Hoeffding's inequality for the $2n$
-events of each player, the strategy sets of different sizes and the case $n \le 1$ are derived
+(EC 2003), not read. Here the bound comes from Hoeffding's inequality for the $2n$ events of each
+player; this derivation, the strategy sets of different sizes and the case $n \le 1$ are derived
 here.
 
 Source: T. Roughgarden, *Complexity theory, game theory, and economics: the Barbados lectures*,
