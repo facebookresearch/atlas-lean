@@ -8,7 +8,7 @@ $$
 f(r,\mu,v)=\int_{\mathbb{R}} S\big(r,\,x\sqrt{v}+\mu\big)\,\frac{e^{-x^2/2}}{\sqrt{2\pi}}\,dx
 $$
 
-is the expectation of $S(r,X)$ for a Gaussian variable $X$ with mean $\mu$ and variance $v$. The mean $\mu(r,t)$ and the variance $v(r,t)$ of the Gaussian solution of the mean-field equation solve the moment system
+is the expectation of $S(r,X)$ for a Gaussian variable $X$ with mean $\mu$ and variance $v$. The mean $\mu(r,t)$ and the variance $v(r,t)$ of the Gaussian solution of the mean-field equation solve the moment system of [Moment equations of the Gaussian firing-rate mean field](moment-equations-of-the-gaussian-firing-rate-mean-field.md)
 
 $$
 \begin{aligned}

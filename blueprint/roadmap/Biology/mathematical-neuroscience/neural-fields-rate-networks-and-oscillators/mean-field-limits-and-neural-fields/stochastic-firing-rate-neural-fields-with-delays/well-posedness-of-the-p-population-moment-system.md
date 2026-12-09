@@ -8,7 +8,7 @@ $$
 f(r,\mu,v)=\int_{\mathbb{R}} S\big(r,\,x\sqrt{v}+\mu\big)\,\frac{e^{-x^2/2}}{\sqrt{2\pi}}\,dx ,\qquad f_\beta(\mu,v)=f(r_\beta,\mu,v),
 $$
 
-is the expectation of $S(r,X)$ for a Gaussian variable $X$ with mean $\mu$ and variance $v$. The function $f$ is *uniformly Lipschitz* when $(\mu,v)\mapsto f(r,\mu,v)$ is Lipschitz with one constant for all $r$. The moment system for the means $\mu_\alpha(t)$ and the variances $v_\alpha(t)$ is
+is the expectation of $S(r,X)$ for a Gaussian variable $X$ with mean $\mu$ and variance $v$. The function $f$ is *uniformly Lipschitz* when $(\mu,v)\mapsto f(r,\mu,v)$ is Lipschitz with one constant for all $r$. The source's printed moment system for the means $\mu_\alpha(t)$ and the variances $v_\alpha(t)$ is
 
 $$
 \begin{aligned}
@@ -19,11 +19,9 @@ $$
 
 for $\alpha=1,\dots,P$. Initial data are continuous functions $\mu_\alpha,v_\alpha$ on $[-\tau,0]$.
 
-**Theorem.** For $P$ populations, with $t\mapsto I(r_\alpha,t)$ and $t\mapsto\Lambda(r_\alpha,t)$ continuous and $f$ uniformly Lipschitz, the moment system has a unique solution from continuous initial data on $[-\tau,0]$.
+This is the system as the source prints it in its equation (8). Its weight-noise term $\sum_\beta\sigma_{\alpha\beta}^2f_\beta^2$ differs from the term $\big(\sum_\beta\sigma_{\alpha\beta}f_\beta\big)^2$ of the [moment equations of the Gaussian firing-rate mean field](moment-equations-of-the-gaussian-firing-rate-mean-field.md), so it is not the moment system of the mean-field solution; the source states no well-posedness result for that system.
 
-## Remark (not part of the theorem)
-
-The source proves this theorem by a Picard contraction for the variance equation with weight-noise term $\sum_\beta\sigma_{\alpha\beta}^2f_\beta^2$. A weight noise carried by a single Brownian motion instead gives the term $\big(\sum_\beta\sigma_{\alpha\beta}f_\beta\big)^2$. That term is also bounded and Lipschitz in $(\mu,v)$ whenever $f$ is, so the same contraction argument applies to it, but the source does not state this variant.
+**Theorem.** For $P$ populations, with $t\mapsto I(r_\alpha,t)$ and $t\mapsto\Lambda(r_\alpha,t)$ continuous and $f$ uniformly Lipschitz, the printed system has a unique solution from continuous initial data on $[-\tau,0]$.
 
 ## Sources
 

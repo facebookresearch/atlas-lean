@@ -21,19 +21,6 @@ $$
 
 The drift is linear in $\bar V$ and the interaction terms depend only on the law of the solution, so the variation-of-constants formula writes $\bar V_t(r)$ as $e^{-t/\theta(r)}V^0_0(r)$ plus a deterministic integral plus Wiener integrals of deterministic integrands against $W$ and $B$; such a process is Gaussian. Covariances between distinct locations vanish, so $(\mu,v)$ characterize the whole law.
 
-## Remark on the moment equations (not part of the theorem)
-
-Taking the mean and the variance of the variation-of-constants representation (Itô isometry for the two independent stochastic integrals, whose integrands are $\Lambda$ and $\int_\Gamma\sigma f\lambda\,dr'$) gives a closed system of delayed integro-differential equations for $(\mu,v)$, with initial data given by the mean and variance of $V^0$ on $[-\tau,0]$:
-
-$$
-\begin{aligned}
-\partial_t\mu(r,t)&=-\frac{\mu(r,t)}{\theta(r)}+\int_\Gamma J(r,r')\,f\big(r',\mu(r',t-\tau(r,r')),v(r',t-\tau(r,r'))\big)\lambda(r')\,dr'+I(r,t),\\
-\partial_t v(r,t)&=-\frac{2\,v(r,t)}{\theta(r)}+\Big(\int_\Gamma \sigma(r,r')\,f\big(r',\mu(r',t-\tau(r,r')),v(r',t-\tau(r,r'))\big)\lambda(r')\,dr'\Big)^2+\Lambda(r,t)^2.
-\end{aligned}
-$$
-
-The source's Theorem 3 prints the weight-noise term of the variance equation as $\int_\Gamma\sigma^2f^2\lambda^2\,dr'$, the variance of a noise that is independent across source locations $r'$. That term does not match the single Brownian motion $B$ of the mean-field equation above. For example, take $\Gamma=[0,1]$, $\lambda\equiv1$, $\sigma(r,r')=2r'$, $J=I=\Lambda=\tau=0$, $\theta=1$, $S=\Phi$ (where $\Phi(x)=\int_{-\infty}^x e^{-u^2/2}\,du/\sqrt{2\pi}$ is the standard Gaussian distribution function) and $V^0\equiv0$. Then $d\bar V=-\bar V\,dt+\tfrac12dB_t$ has $v(t)=(1-e^{-2t})/8$, while the printed term gives $(1-e^{-2t})/6$. The theorem above therefore covers only Gaussianity and the expectation formula, and the moment equations await a source that states the squared-integral form.
-
 ## Sources
 
 - Jonathan Touboul, "Mean-field equations for stochastic firing-rate neural fields with delays: Derivation and noise-induced transitions", *Physica D: Nonlinear Phenomena* 241 (2012), 1223–1244, <https://doi.org/10.1016/j.physd.2012.03.010>. Preprint version: arXiv:1108.2407 (2011), <https://doi.org/10.48550/arXiv.1108.2407>. Theorem 3, Section 2.3.

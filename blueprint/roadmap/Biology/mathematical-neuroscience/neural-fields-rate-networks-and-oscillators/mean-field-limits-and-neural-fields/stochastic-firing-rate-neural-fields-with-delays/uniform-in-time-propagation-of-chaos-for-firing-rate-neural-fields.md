@@ -29,6 +29,7 @@ The source's Theorem 2 assumes only "If the Lipschitz constant of the sigmoid $S
 ## Depends on
 
 - [Gaussian closure of the firing-rate mean field](gaussian-closure-of-the-firing-rate-mean-field.md)
+- [Moment equations of the Gaussian firing-rate mean field](moment-equations-of-the-gaussian-firing-rate-mean-field.md)
 - [Variance floor and Lipschitz averaged sigmoid](variance-floor-and-lipschitz-averaged-sigmoid.md)
 - [Well-posedness of the P-population moment system](well-posedness-of-the-p-population-moment-system.md)
 - [Well-posedness of the neural-field moment system](well-posedness-of-the-neural-field-moment-system.md)
