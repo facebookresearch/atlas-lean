@@ -437,10 +437,11 @@ whenever any member does, the pool scores `-∞` exactly when all members assign
 zero probability, and over `n ≥ 1` occasions the pool's extended average score is
 at least the mean of its members' extended average scores.
 
-Source: M. A. Johansson et al., Proc. Natl. Acad. Sci. USA 116 (2019),
-"An open challenge to advance probabilistic forecasting for dengue epidemics",
-Materials and Methods ("Evaluation") and Results,
-https://doi.org/10.1073/pnas.1909865116. -/
+For the binned log score and the equal-weight pool used in the forecasting challenge, see M. A.
+Johansson et al., ‘An open challenge to advance probabilistic forecasting for dengue epidemics’,
+PNAS 116 (2019), Materials and Methods and Results, https://doi.org/10.1073/pnas.1909865116. Strict
+propriety, the KL shortfall identities, and the pointwise and averaged linear-pool bounds, including
+the zero-probability cases, are derived here. -/
 public theorem binnedLogScore_propriety_ensembleAdvantage
     {B : ℕ} (hB : 0 < B)
     {J : ℕ} (hJ : 0 < J)
