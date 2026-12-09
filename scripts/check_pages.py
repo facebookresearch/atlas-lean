@@ -57,9 +57,9 @@ declaration's whole text, value, fields or constructors included, but for the pr
 value built by a tactic block aside, and names compared up to their namespaces; an alias's, what it names) or
 docstring the change edits in a Lean file of MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt, its page when the
 change leaves the page as it was ("linked page not updated": check that the page still states what the declaration
-states, and if not fix it as CONTRIBUTING.md's "Say how a pull request touches the graph" says). Only those Lean files
-are read, at both commits, with Autoform's source index of a folder holding just them; a removed name, or the target
-of an alias, is looked for in the head's other Lean files before it counts as removed or as unknown.
+states, and if not fix it as docs/contributing/working.md's "Say how a pull request touches the graph" says). Only those
+Lean files are read, at both commits, with Autoform's source index of a folder holding just them; a removed name, or the
+target of an alias, is looked for in the head's other Lean files before it counts as removed or as unknown.
 
 It prints the first 100 findings, errors first, then the time it took and what it checked; --report FILE writes them
 all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits 1 when it finds an error, 0
@@ -1653,8 +1653,8 @@ class Check:
                     continue
                 self.warning("lean", page, f"linked page not updated: it credits {name}, whose "
                              f"{' and '.join(what)} the change edits ({where}); check that the page still states "
-                             "what the declaration states; if not, fix it as CONTRIBUTING.md's \"Say how a pull "
-                             "request touches the graph\" says", pages=(page,))
+                             "what the declaration states; if not, fix it as docs/contributing/working.md's "
+                             "\"Say how a pull request touches the graph\" says", pages=(page,))
 
     # Warnings about folders and cards.
     def check_folders(self) -> None:

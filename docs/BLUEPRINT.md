@@ -49,13 +49,14 @@ at the commit in `.github/autoform-ref`; where ATLAS needs something the
 format lacks, open an AutoformBot issue rather than diverge.
 
 The rules are normative: every graph PR is held against them, by its author
-and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
+and by its reviewers
+([Wiki and graph PRs](contributing/reviewing.md#wiki-and-graph-prs)).
 [Writing pages](#writing-pages),
 [Nodes still to expand](#nodes-still-to-expand),
 [Placing pages](#placing-pages) and [Cards](#cards) need a reader's judgment.
 [What the tools own](#what-the-tools-own) is the mechanical layer, and
 [Procedures](#procedures) gives the steps. How to open a graph PR is in
-[CONTRIBUTING.md](../CONTRIBUTING.md#graph-prs).
+[CONTRIBUTING.md](contributing/working.md#graph-prs).
 
 ### Writing pages
 
@@ -86,7 +87,7 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   the sync writes takes its declaration's docstring as its statement, so such a
   docstring makes no mathematical claim beyond its declaration either. A Lean
   pull request that restates a linked declaration fixes its page so
-  ([Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)).
+  ([Say how a pull request touches the graph](contributing/working.md#say-how-a-pull-request-touches-the-graph)).
 - **Be unambiguous.** A planned page, one with no Lean link (a held page
   included), states its result precisely enough that a reader knows exactly
   which statement is meant, and cites the source it follows. It is reviewed
@@ -116,7 +117,18 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   the page's statement or from the library's Lean statement of it, such as a
   `WantedExt` target against Mathlib's `RiemannHypothesis`, the page says which
   statement was proved, unless the two are shown equivalent in Lean or by a
-  settling source. Other unrefereed work (a preprint, report, draft,
+  settling source. A page never says that Lean proves more than it does: it
+  names exactly what the linked declarations prove. A paper accepted but not yet
+  published settles what it proves when its acceptance is public, stated and
+  dated: the authors' statement in the arXiv listing cited at a fixed version,
+  or the journal's own list of accepted papers. The page then says so, as in
+  `The arXiv listing states the paper was accepted to <journal> (arXiv:<id>v<k>, listing read <date>).`,
+  or names the journal's list and the date it was read; it never calls the
+  paper published and takes no preprint note. A consequence settled through
+  such a paper may take a dated status line (below), which cites the source of
+  the implication with its locator, and never says that this library proves it
+  unless a linked declaration does.
+  Other unrefereed work (a preprint, report, draft,
   manuscript, submission under review, online answer, blog post or talk), an
   open wiki such as Wikipedia or nLab, and a problem list such as the Kourovka
   Notebook settle nothing, at any version, though a page may cite them beside a
@@ -218,9 +230,11 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
 
 ### Placing pages
 
-- **A page sits where `scripts/taxonomy.json` places it:** subject, field, an
-  optional subfield, then topic folders. A subject with fields holds only
-  field folders, regions only group subjects on the root page, and
+- **A page sits where `scripts/taxonomy.json` places it:** subject, field,
+  optional subfields, each of which may hold subfields of its own, then topic
+  folders; a placement names a field or a subfield at any depth. A subject
+  with fields holds only field folders, regions only group subjects on the
+  root page, and
   `not-yet-classified/` holds modules the taxonomy has not placed yet. The
   taxonomy is the one record of the hierarchy; the generator and the sync
   follow it. A topic folder, or a folder inside one, may be a card
@@ -342,7 +356,7 @@ tasks once `lean-facts` has run. The wiki build writes that list, with the
 commit and the Autoform pin, to `tasks.json`: the site publishes it after each
 `main` build, at <https://facebookresearch.github.io/atlas-lean/tasks.json>, and
 every build of the wiki keeps it as the `tasks` artifact. CONTRIBUTING.md says
-how to [pick a task](../CONTRIBUTING.md#picking-a-task).
+how to [pick a task](contributing/picking-work.md#picking-a-task).
 
 ### Procedures
 
@@ -367,7 +381,7 @@ pages a folder of its own, counting only pages that credit a declaration
 Autoform's index resolves. It moves each entry with `autoform move`, writes the
 new folder pages and their rows, lists the moved entries on the new page in
 the order FOLDER listed them, adds a row to the move ledger for every page and
-folder that moves, makes a folder nested in a field a subfield in
+folder that moves, makes a folder nested in a field or a subfield a subfield in
 `scripts/taxonomy.json` and moves the placements of the topics it takes there
 (it refuses a nest that would leave a page of a moved placement behind), then
 runs `card_moves.py check` and `autoform check`. `--base` (`origin/main` by
@@ -566,7 +580,7 @@ Warnings:
 - "linked page not updated": a page whose declaration's statement or docstring
   the change edits while it leaves the page as it was. Check that the page
   still states what the declaration states; if not, fix it as
-  [Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
+  [Say how a pull request touches the graph](contributing/working.md#say-how-a-pull-request-touches-the-graph)
   says. A definition's, a structure's, a class's or an inductive type's
   statement is its value, fields or constructors too, but for the proofs in
   them (a definition's value that a tactic block builds is no proof), and names
@@ -667,7 +681,7 @@ python scripts/build_mathlib_pages.py check site mathlib-graph site-full
 A Lean pull request runs no sync: the next
 [graph-sync batch](#graph-sync-batches) runs it over all the Lean merged since
 the last batch, and so writes what each Lean pull request's own run would
-([Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
+([Lean pull requests and graph pull requests](contributing/working.md#lean-pull-requests-and-graph-pull-requests)).
 It makes only the edits the errors below ask for, and fixes by hand each linked
 page whose declaration it restates ([Writing pages](#writing-pages)). A graph
 pull request that changes the Lean, such as an expansion that adds wanted
@@ -702,7 +716,7 @@ relink the row to the declaration's successor and keep its article id, or, in
 a graph pull request, remove the link and keep the page as a planned page
 ([Writing pages](#writing-pages)); a Lean pull request leaves a page whose own
 declaration goes with no successor to a graph pull request
-([Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)). So is a row the build refuses ([Mathlib-credited
+([Say how a pull request touches the graph](contributing/working.md#say-how-a-pull-request-touches-the-graph)). So is a row the build refuses ([Mathlib-credited
 pages](#mathlib-credited-pages)) that the changes add, as is a symbolic link
 among the files the run reads (the wiki, the Lean libraries, the baseline and
 the other graph files, the site configuration), since a read or write through
@@ -947,7 +961,7 @@ it.
 
 A pull request's `Graph:` line lists the article ids of the pages it proves,
 fixes or extends ([Say how a pull request touches the
-graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)), and a Lean
+graph](contributing/working.md#say-how-a-pull-request-touches-the-graph)), and a Lean
 pull request may not link a planned page itself. `make` reads those ids after
 the merge as it reads `Place:` lines, and a line it leaves out gets a note, as
 does a merged pull request whose description it does not have. For an id that
@@ -1098,7 +1112,7 @@ nothing, and the description lists it; the ids of pages linked already, the most
 common, it lists by the pull request that names them.
 
 A batch's description has `Graph: batch` and names no issue ([Graph
-PRs](../CONTRIBUTING.md#graph-prs)). `--body FILE` writes it: the placements,
+PRs](contributing/working.md#graph-prs)). `--body FILE` writes it: the placements,
 each with where it comes from; the placements dropped; the planned pages linked,
 each with its declaration, the kind the page recorded, the declaration's own and
 the pull request whose `Graph:` line names it ("linked `af_…` (kind `k`) to
@@ -1517,12 +1531,12 @@ committed where the build writes or fetches its outputs (`build/`, `site/`,
 `mathlib-graph/` and the like), and so does a `publication.json` or
 `manifest.json` anywhere, in any letter case, file or directory, which can make
 Autoform leave its directory out of the Lean source index. It also lets it run
-when the PR changes the wiki (`blueprint/`), whose pages, annotations and site
-inputs it builds and checks, or one of the two ledgers its checks compare with
-the PR's base commit, the import map `scripts/mathgraph-map.jsonl`
-([The map](mathgraph-import.md#the-map)) and the card move ledger,
-`scripts/card-moves.jsonl` and the fragments of `scripts/card-moves.d/`
-([Move ledger](cards.md#move-ledger)). Only a PR's
+when the PR changes the wiki (`blueprint/`, but modules' sidecars), whose pages,
+annotations and site inputs it builds and checks, or one of the two ledgers its
+checks compare with the PR's base commit, the import map
+`scripts/mathgraph-map.jsonl` ([The map](mathgraph-import.md#the-map)) and the
+card move ledger, `scripts/card-moves.jsonl` and the fragments of
+`scripts/card-moves.d/` ([Move ledger](cards.md#move-ledger)). Only a PR's
 build checks the wiki's moves and card retirements since that base against the
 move ledger, and fails on a Mathlib source link that disagrees with its title:
 `main`'s runs have no base commit and report such a link without failing
@@ -1531,9 +1545,10 @@ move ledger, and fails on a Mathlib source link that disagrees with its title:
 PR with more changed files outside the list, Lean files say, could hide a listed
 file after them. On any other PR, the build's jobs are skipped and
 `test the site scripts` runs the build's unit tests alone, in a few minutes, so
-that PRs that change only Lean library files, `scripts/taxonomy.json` or
-`scripts/wiki-sync.json` do not wait about 50 minutes for the build, while the
-tests that read such files still run: some check the committed taxonomy as the
+that PRs that change only Lean library files, `scripts/taxonomy.json`,
+`scripts/wiki-sync.json` or modules' sidecars (`blueprint/modules/`) do not
+wait about 50 minutes for the build, while the tests that read such files still
+run: some check the committed taxonomy as the
 wiki, the Mathlib layer's strict join and the Mathlib pages read it. A PR that
 changes only Lean library files those tests do not read, provenance and
 documentation skips them too: `scripts/ci_scope.py` lists the four Lean modules
@@ -1636,15 +1651,30 @@ GitHub Pages publishes sites of up to 1 GB. It compresses the files it sends
 but counts the files it stores, and it serves a stored `.gz` file as
 `application/gzip`, without `Content-Encoding`, so the browser leaves it
 compressed. Its copies of the wiki job's site and of the full site therefore
-store each page under `mathlib/` and `roadmap/` gzipped, as `PAGE.gz`. At the
-page's address, a small page with the same title loads
+store each page under `mathlib/` and `roadmap/` gzipped, in a bundle of its
+folder, `packed-N.bin`: the folder's pages one gzip member after another, in
+the order of their paths, a new bundle starting where the next page would take
+one past 1 MiB. The Pages archive gives each file a 512-byte header and pads it
+to a whole block, so one bundle a folder saves both on every page. At the
+page's address, a small page with the same title names the page's bundle,
+where its member starts, its length and its last 8 bytes, the gzip trailer
+that holds the page's CRC-32 and length, and loads
 `javascripts/pages-packing.js` (`scripts/pages_packing.js`), which fetches the
-stored page, inflates it with `DecompressionStream` and opens it in place of
-the small page, at the same address and anchor. The explorer and the project
-map fetch the pages they show: the script answers their fetch of a stored page
-with the inflated page, so the other pages that run either, the home page,
-`coverage/index.html`, the standalone map `dependencies/map/index.html` and
-the pages under `sources/`, load it first in their head. The project map's
+member, asking for its bytes alone by range and cutting it from the whole
+bundle when the server sends that, checks that it is a gzip member with that
+trailer, inflates it with `DecompressionStream` and opens it in place of the
+small page, at the same address and anchor. GitHub Pages lets browsers keep a
+page for 10 minutes, so after a deploy a cached small page may name a place
+that the new bundle gives another page: when the member does not check, or
+cannot be fetched or inflated, the script fetches the small page once more,
+past the cache, and opens the page from its place then, or says why; it never
+opens another page. It also opens a small page of a copy made before bundles,
+which names its page's own `PAGE.gz` in its folder. The explorer and the
+project map fetch the pages they show: the script answers their fetch of a
+stored page with the inflated page, which it finds from the small page at the
+page's address in the same way, so the other pages that run either, the home
+page, `coverage/index.html`, the standalone map `dependencies/map/index.html`
+and the pages under `sources/`, load it first in their head. The project map's
 data under `dependencies/map/data/`, its parts, `search.json` and
 `relations.json`, and the explorer's scope and chapter data under
 `dependencies/scopes/` and `dependencies/chapters/` are stored gzipped too, as
@@ -1670,11 +1700,14 @@ python scripts/pack_pages_site.py check site-full site-pages
 
 `pack` writes the GitHub Pages copy. `check` requires every file of the site to
 come back from it byte for byte, as its copy, by inflating its stored
-copy, by removing the script tag `pack` added or by undoing the changes
-to `data_url` and `index_sha256` above, each small page to be the one
-`pack` writes, each stored data file and `publication.json` to have no plain
-copy and no page to link to, preload or load it, each `data_url` that names a
-stored data file to name its stored copy, and the copy to have no other file.
+copy or its member of its folder's bundle, by removing the script tag `pack`
+added or by undoing the changes to `data_url` and `index_sha256` above, each
+small page to be the one `pack` writes and to name its page's member, with
+its trailer, where `pack` puts it, each member to be exactly the one `pack`
+writes, each bundle to hold its members and nothing else, each stored data
+file and `publication.json` to have no plain copy and no page to link to,
+preload or load it, each `data_url` that names a stored data file to name its
+stored copy, and the copy to have no other file.
 The wiki job packs and checks its site before uploading it; the Mathlib pages
 job does the same with the full site, on pull requests too. On the full site of
 27 November 2026 (39,342 files, 3,044,837,982 bytes), the 20,215 pages under

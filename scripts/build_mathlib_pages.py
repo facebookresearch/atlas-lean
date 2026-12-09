@@ -338,8 +338,8 @@ def article_uses(graph: Graph, article: Article) -> tuple[list[int], list[int]]:
 
 
 def taxonomy_tree(taxonomy: dict) -> tuple[dict[str, str], dict[str, str], list[str], dict[str, set[str]]]:
-    """Titles and descriptions of subjects, fields and subfields by path, their order, and each field's subfield
-    folder names."""
+    """Titles and descriptions of subjects, fields and subfields (at any depth) by path, their order, and the folder
+    names of each subject's fields and each field's or subfield's subfields."""
     titles: dict[str, str] = {}
     descriptions: dict[str, str] = {}
     order: list[str] = []
@@ -347,16 +347,15 @@ def taxonomy_tree(taxonomy: dict) -> tuple[dict[str, str], dict[str, str], list[
     for subject, spec in taxonomy["subjects"].items():
         titles[subject], descriptions[subject] = spec["title"], spec.get("description", "")
         order.append(subject)
-        for item in spec.get("fields", []):
-            path = f"{subject}/{item['slug']}"
+        # Fields, then each one's subfields, which may hold subfields of their own at any depth.
+        stack = [(subject, item) for item in reversed(spec.get("fields", []))]
+        while stack:
+            parent, item = stack.pop()
+            path = f"{parent}/{item['slug']}"
             titles[path], descriptions[path] = item["title"], item.get("description", "")
             order.append(path)
-            subfields[subject].add(item["slug"])
-            for sub in item.get("subfields", []):
-                subpath = f"{path}/{sub['slug']}"
-                titles[subpath], descriptions[subpath] = sub["title"], sub.get("description", "")
-                order.append(subpath)
-                subfields[path].add(sub["slug"])
+            subfields[parent].add(item["slug"])
+            stack += [(path, sub) for sub in reversed(item.get("subfields", []))]
     return titles, descriptions, order, subfields
 
 
@@ -1180,15 +1179,15 @@ class MoveRow:
 
 
 def route_problem(route: object) -> str | None:
-    """Why ``route`` is no index route: "" or 1 to 4 components below mathlib/, the first a subject's name, each other
-    a folder name as slugify writes one, maybe numbered; so never `outside`, `.`, `..` or an empty component."""
+    """Why ``route`` is no index route: "" or one or more components below mathlib/, the first a subject's name, each
+    other a folder name as slugify writes one, maybe numbered, as many as the taxonomy's subfields nest and one for a
+    topic below them; so never `outside`, `.`, `..` or an empty component."""
     if not isinstance(route, str):
         return "not a string"
     parts = route.split("/")
-    if route and (len(parts) > 4 or not SUBJECT_PART.fullmatch(parts[0])
-                  or not all(FOLDER_PART.fullmatch(part) for part in parts[1:])):
-        return (f"{route!r} is no index route: \"\" or 1 to 4 components, the first [A-Z][A-Za-z0-9]*, the others "
-                "[a-z0-9]+(-[a-z0-9]+)*")
+    if route and (not SUBJECT_PART.fullmatch(parts[0]) or not all(FOLDER_PART.fullmatch(part) for part in parts[1:])):
+        return (f"{route!r} is no index route: \"\" or one or more components, the first [A-Z][A-Za-z0-9]*, the "
+                "others [a-z0-9]+(-[a-z0-9]+)*")
     return None
 
 
@@ -2344,6 +2343,8 @@ def write_moves(checkout: Path, slug: str, rows: list[dict], base: str, now: dat
         return 2, f"{slug!r} is no slug: [a-z0-9][a-z0-9-]*"
     if not rows:
         return 1, "no row to write: a fragment holds at least one"
+    if bad := [f"row {number}: {problem}" for number, row in enumerate(rows, 1) if (problem := row_problem(row))]:
+        return 1, "rows the record would refuse, so nothing is written: " + "; ".join(bad)
     history = History(checkout, base)
     unreadable = (f"--base {base} is no commit Git can read here: a new name sorts after every fragment of the "
                   "checkout and of that commit, so it must be read")

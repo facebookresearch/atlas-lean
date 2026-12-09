@@ -16,3 +16,5 @@ Start with mass in a common unit, fractions, elementary algebra and the arithmet
 
 - [Iowa State University, Food Science, 2021–22 catalog](https://catalog.iastate.edu/previouscatalogs/2021-2022/collegeofagricultureandlifesciences/foodscience/), **Undergraduate Major**, “Food Science and Human Nutrition: 49 cr.”: FS HN 311 Food Chemistry, 351 Introduction to Food Engineering Concepts, 410 Food Analysis, 471 Food Processing and 406 Sensory Evaluation of Food. The sensory course motivates separating preference from a compositional measurement.
 - [University of Wisconsin–Madison, Food Science, BS](https://guide.wisc.edu/undergraduate/agricultural-life-sciences/food-nutritional-sciences/food-science-bs/), **Major Requirements** (Guide for students entering in summer 2026 or later): FOOD SCI 410 Food Chemistry, 412 Food Analysis and 440 Principles of Food Engineering. Here chemistry identifies the components, analysis measures their proportions, and engineering tracks them through the process. The order above is a teaching choice, not either university's prerequisite schedule.
+
+- [When removing water increases the solids fraction](water-only-drying.md)

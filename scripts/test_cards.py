@@ -1413,6 +1413,22 @@ class Check(Vault):
                 self.card(folder, 3, 30, ["x-main"])
                 self.assert_found(f"{folder}: a card is a topic folder or a folder inside one, never a", self.errors())
 
+    def test_subfields_at_any_depth_are_no_topic(self) -> None:
+        (wiki.ROOT / "scripts" / "taxonomy.json").write_text(json.dumps({"subjects": {"Algebra": {"fields": [
+            {"slug": "groups", "subfields": [{"slug": "finite", "subfields": [{"slug": "sylow", "subfields": [
+                {"slug": "p-groups"}]}]}]}]}}}))
+        for folder, expected in (("Algebra/groups/finite", "a subfield"), ("Algebra/groups/finite/sylow", "a subfield"),
+                                 ("Algebra/groups/finite/sylow/p-groups", "a subfield"),
+                                 ("Algebra/groups/finite/sylow/p-groups/topic", None),
+                                 ("Algebra/groups/finite/topic/sylow", None), ("Algebra/groups/topic", None)):
+            with self.subTest(folder=folder):
+                self.assertEqual(cards.structural(wiki.ROADMAP / folder), expected)
+        self.rows.clear()
+        self.leaf("Algebra/groups/finite/sylow/x-main.md", 30)
+        self.card("Algebra/groups/finite/sylow", 3, 30, ["x-main"])
+        self.assert_found("Algebra/groups/finite/sylow: a card is a topic folder or a folder inside one, never a",
+                          self.errors())
+
     def test_a_card_is_not_its_own_background(self) -> None:
         self.card(f"{self.g}/a", 1, 10, ["a-main", "a-lemma"],
                   body="# Card a\n\nWhat it says.\n\n## Idea\n\nWhy.\n\n## Statements\n\n- [a-main](a-main.md)\n"

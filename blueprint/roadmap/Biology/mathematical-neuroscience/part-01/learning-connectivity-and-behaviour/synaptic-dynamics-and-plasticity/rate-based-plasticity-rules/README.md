@@ -16,4 +16,6 @@ Linear Hebbian correlation growth, Sejnowski covariance learning, BCM sliding-th
 - [Bienenstock–Cooper–Munro (BCM) sliding-threshold plasticity model](bcm-sliding-threshold-plasticity-model.md)
 - [Selectivity fixed points of the adiabatic two-input BCM rule](bcm-selectivity-fixed-points-two-inputs.md)
 - [Threshold-timescale stability criterion for dynamic BCM plasticity](bcm-threshold-timescale-stability-criterion.md)
+- [Subtractive Field](subtractive-field.md)
+- [Is Subtractive Solution](is-subtractive-solution.md)
 - [Subtractive versus multiplicative synaptic weight normalization](subtractive-vs-multiplicative-synaptic-normalization.md)

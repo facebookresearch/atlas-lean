@@ -201,7 +201,7 @@ related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
     note: >-
-      Lake dependency. MathlibExt extends Mathlib; BACKPORTS.md records the
+      Lake dependency. MathlibExt extends Mathlib; MathlibExt/BACKPORTS.md lists the
       Mathlib-derived code it maintains.
   - id: "https://github.com/leanprover/cslib"
     relationship: "builds-on"
@@ -335,11 +335,12 @@ review:
     - "The code owners in .github/CODEOWNERS, for changes to the wiki"
   notes: >-
     Pull requests from the repository's members and trusted contributors get an
-    automated Codex review against REVIEWING.md, and in practice most are merged
-    once it approves and the required CI checks pass: the Lean build with its
-    axiom audit and library policy, repository integrity, source diagnostics and
-    the pin guard. Wiki changes normally need a code owner's approval;
-    CONTRIBUTING.md describes the exception for sync-generated changes.
+    automated Codex review against docs/contributing/reviewing.md and the
+    atlas-review-pr skill, and in practice most are merged once it approves and
+    the required CI checks pass: the Lean build with its axiom audit and library
+    policy, repository integrity, source diagnostics and the pin guard. Wiki
+    changes normally need a code owner's approval; CONTRIBUTING.md describes the
+    exception for sync-generated changes.
     Maintainers review some pull requests themselves, but there is no
     systematic human review of the mathematics.
 

@@ -19,19 +19,15 @@ $$\mathrm{ME}(i, Q) = \min_{P :\, P|_{R_i \cap R_{i+1}} = Q} \mathrm{MEC}(i, P),
 
 The optimum is $\min_{P} \mathrm{MEC}(n, P)$, recovered by backtracking.
 
-**Theorem.** MEC haplotype assembly is solvable exactly in $O(n \cdot 2^{t} \cdot t)$ time, where $n$ is the
-number of SNP columns and $t$ the maximum column coverage; in particular it is fixed-parameter
-tractable in the coverage and linear in the number of sites.
-
-## Expansion
-
-Only rows covering a column can influence its correction cost, and the partition of the rows shared
-by consecutive columns is all the information that must pass from one column to the next, because a
-row's group is fixed once and for all. Each column has at most $2^t$ partitions of its covering rows,
-restricting a partition and counting minorities take $O(t)$, and the table $\mathrm{ME}$ is filled by one
-pass over the partitions of $R_i$. The haplotypes need not be complementary, unlike formulations that
-assume heterozygosity at every site. With high coverage the exponent becomes prohibitive, so the
-exact program is used on a subsample of fragments to seed a heuristic refinement.
+**Theorem.** Suppose that, for every column, the rows covering it are supplied in increasing row
+order together with their entries at that column. Then a single program on a word RAM whose words
+have $O(t + \log m + \log n)$ bits solves MEC haplotype assembly exactly, returning the optimum, a
+realizing partition and two haplotypes, in $O((n + 1) \cdot 2^{t} \cdot (t + 1))$ steps, and in
+$O(n \cdot 2^{t} \cdot t)$ steps when $n, t > 0$, where $n$ is the number of SNP columns and $t$ the
+maximum column coverage, and the returned partition and haplotypes are optimal on every prefix: for
+each column $i$, their cost on the first $i$ columns equals $\mathrm{MEC}(i, P_i)$ for the partition
+$P_i$ they induce on $R_i$. Building the sorted coverage lists from a dense matrix is a separate
+preprocessing cost.
 
 ## Sources
 

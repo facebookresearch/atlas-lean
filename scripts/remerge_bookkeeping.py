@@ -69,7 +69,7 @@ with Git's own merge of the head and main, identical outside the resolved files,
 and for each resolved file the rows of each side and of the result, what came from where, and what was recorded again;
 with the files it ran, as main has them. --commit creates the merge commit, with the head and main as its parents and
 the author and committer of the environment's Git configuration, on a local branch (remerge/<head> by default), only
-when every check passes. Pushed, the merge is a new head: it needs the approval that CONTRIBUTING.md (How PRs merge)
+when every check passes. Pushed, the merge is a new head: it needs the approval that docs/infra/merging.md (How PRs merge)
 requires of any head, and the proof file is the evidence for that review.
 
 Exit status: 0 resolved (and committed with --commit), every check passing; 1 an error; 2 refused, with the conflicting

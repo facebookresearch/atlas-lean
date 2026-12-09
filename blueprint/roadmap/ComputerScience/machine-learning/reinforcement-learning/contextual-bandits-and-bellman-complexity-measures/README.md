@@ -4,7 +4,6 @@
 - [Dependent](dependent.md)
 - [Independent](independent.md)
 - [Admissible](admissible.md)
-- [Eluder Dimension](eluder-dimension-2.md)
 - [Linear Eluder dimension](eluder-dimension-linear.md)
 - [Eluder dimension](eluder-dimension.md)
 - [Eluder dimension of linear models](eluder-dimension-of-linear-models.md)

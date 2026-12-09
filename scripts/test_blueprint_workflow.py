@@ -875,7 +875,7 @@ elif "/compare/" in path:
                          ("tasks", "build/tasks.json", "error"))
 
     def test_the_nodes_to_expand_are_published_with_the_task_lists_commit(self):
-        # CONTRIBUTING.md, Picking a task: graph-tasks.json, from the index the render wrote, after tasks.json and
+        # docs/contributing/picking-work.md, Picking a task: graph-tasks.json, from the index the render wrote, after tasks.json and
         # before MkDocs copies site-src/ into the site. The default picker needs both inventories, so a failed
         # graph-list step must block publication and keep the previous consistent pair live.
         name = "List the nodes still to expand"

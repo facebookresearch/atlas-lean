@@ -3646,7 +3646,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         older = f"; its latest formal review is of {short(latest['commit'])}" if latest else ""
         step = ("comment `@codex` in the pull request's conversation to request a formal review of the head; "
                 "automatic reviews are disabled while the review budget is out. A missing verdict alone is not "
-                "a blanket merge blocker under the temporary review rule in CONTRIBUTING.md (How PRs merge)")
+                "a blanket merge blocker under the temporary review rule in docs/infra/merging.md (How PRs merge)")
         if facts.get("fork"):
             step = ("ask a maintainer: Codex reviews a fork's pull request formally only for the authors and "
                     "head owners that codex.yml trusts, and an advisory review does not count")
@@ -3924,7 +3924,7 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
     if count > max_files:
         risky.append(f"it changes {count} files, more than {max_files}, so it is likelier to conflict")
     if any(f in PIN_FILES for f in files):
-        risky.append("it changes the Lean or dependency pins: follow docs/BUMPS.md")
+        risky.append("it changes the Lean or dependency pins: follow docs/version-bumps.md")
     for item in risky:
         warnings.append(f"{item}; queue it at a quiet hour or when the queue is short (it has {queue_length} "
                         "entries now), so that few builds restart behind it if it fails")
