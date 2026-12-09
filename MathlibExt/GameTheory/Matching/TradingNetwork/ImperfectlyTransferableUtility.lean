@@ -207,11 +207,10 @@ def LocallyBlocks (A : Finset (Ω × ℝ)) (l : List (Ω × ℝ)) : Prop :=
   (∀ z ∈ l, z ∉ A) ∧
     N.AlongTrail (fun f S => ∀ Y ∈ N.choice f ↑(N.contractsOf f A ∪ S), S ⊆ Y) l
 
--- The trail `l` of contracts outside `A` locally improves on `A`: no firm it passes keeps just
--- its contracts in `A` among its choices from them and the trail's contracts there.
+-- The trail `l` locally improves on `A`: no firm it passes keeps just its contracts in `A` among
+-- its choices from them and the trail's contracts there.
 def LocallyImproves (A : Finset (Ω × ℝ)) (l : List (Ω × ℝ)) : Prop :=
-  (∀ z ∈ l, z ∉ A) ∧
-    N.AlongTrail (fun f S => N.contractsOf f A ∉ N.choice f ↑(N.contractsOf f A ∪ S)) l
+  N.AlongTrail (fun f S => N.contractsOf f A ∉ N.choice f ↑(N.contractsOf f A ∪ S)) l
 
 -- Trail stability: an individually rational outcome that no trail locally blocks.
 def IsTrailStable (A : Finset (Ω × ℝ)) : Prop :=
@@ -400,7 +399,7 @@ private theorem isChain_getLast {α : Type*} {R : α → α → Prop} {Q : α �
 theorem not_locallyImproves_of_isCompetitiveEquilibrium {Ξ : Finset Ω} {p : Ω → ℝ}
     (h : N.IsCompetitiveEquilibrium Ξ p) (l : List (Ω × ℝ)) :
     ¬ N.LocallyImproves (outcomeOf Ξ p) l := by
-  rintro ⟨-, ⟨hne, hlink⟩, hfirst, hchain, hlast⟩
+  rintro ⟨⟨hne, hlink⟩, hfirst, hchain, hlast⟩
   -- the seller of the first contract sells it above `p`
   have h1 : p (l.head hne).1 < (l.head hne).2 := by
     refine not_le.1 fun hle => hfirst (contractsOf_mem_choice_of_isCompetitiveEquilibrium h _
@@ -436,7 +435,7 @@ theorem LocallyBlocks.locallyImproves {A : Finset (Ω × ℝ)} {l : List (Ω × 
       N.contractsOf f A ∉ N.choice f ↑(N.contractsOf f A ∪ S) := fun f S hS hSA hY hA => by
     obtain ⟨z, hz⟩ := hS
     exact hSA z hz (mem_filter.1 (hY _ hA hz)).1
-  refine ⟨hnot, htrail, key _ _ (singleton_nonempty _) (fun z hz => ?_) hfirst, ?_,
+  refine ⟨htrail, key _ _ (singleton_nonempty _) (fun z hz => ?_) hfirst, ?_,
     key _ _ (singleton_nonempty _) (fun z hz => ?_) hlast⟩
   · rw [mem_singleton] at hz
     subst hz
