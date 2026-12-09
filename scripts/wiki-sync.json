@@ -21764,6 +21764,8 @@
 "Cslib.Algorithms.Lean.BinaryCounter.run_value": "01a967f21a4c27d8",
 "Cslib.Algorithms.Lean.BinaryCounter.run_zero": "0563b80d3b838a44",
 "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.Access": "794be3c2af6a8fd2",
+"Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.IsArborallySatisfied": "da4245ad5a8664c2",
+"Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.IsArborallySatisfiedSuperset": "592978b7d8849b85",
 "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.IsDynamicallyOptimal": "efb5e94a8713ac8b",
 "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.IsOfflineMinimum": "4deac072b5a7750a",
 "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.IsOfflineMinimum.le_of_reshapesWithin": "438f9a30414eb00a",
