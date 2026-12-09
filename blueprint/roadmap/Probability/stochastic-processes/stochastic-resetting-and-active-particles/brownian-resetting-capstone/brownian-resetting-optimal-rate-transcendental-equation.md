@@ -29,6 +29,7 @@ $$
 ## Depends on
 
 - [Exact mean first-passage time of Brownian motion under Poisson resetting](brownian-resetting-exact-mfpt.md)
+- [Principal real branch of the Lambert W function](../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/lambert-w.md)
 
 ## Proof depends on
 
@@ -37,4 +38,4 @@ $$
 ## Sources
 
 - M. R. Evans and S. N. Majumdar, *Diffusion with stochastic resetting*, Phys. Rev. Lett. 106 (2011), 160601, [APS](https://doi.org/10.1103/PhysRevLett.106.160601).
-- M. R. Evans, S. N. Majumdar, and G. Schehr, *Stochastic resetting and applications*, J. Phys. A: Math. Theor. 53 (2020), 193001, Section 3.1, [IOP](https://doi.org/10.1088/1751-8121/ab7cfe).
+- M. R. Evans, S. N. Majumdar, and G. Schehr, *Stochastic resetting and applications*, J. Phys. A: Math. Theor. 53 (2020), 193001, Section 3.3, [IOP](https://doi.org/10.1088/1751-8121/ab7cfe).

@@ -29,4 +29,4 @@ $$
 ## Sources
 
 - A. Pal and S. Reuveni, *First passage under restart*, Phys. Rev. Lett. 118 (2017), 030603, Equation (10), [APS](https://doi.org/10.1103/PhysRevLett.118.030603).
-- A. Pal and V. V. Prasad, *Landau-like expansion for phase transitions in stochastic resetting*, Phys. Rev. E 99 (2019), 032123, Section II, [APS](https://doi.org/10.1103/PhysRevE.99.032123).
+- A. Pal and V. V. Prasad, *Landau-like expansion for phase transitions in stochastic resetting*, Phys. Rev. Research 1 (2019), 032001, paragraph "Physical meaning of the coefficients", [APS](https://doi.org/10.1103/PhysRevResearch.1.032001).

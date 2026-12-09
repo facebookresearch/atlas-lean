@@ -28,4 +28,4 @@ The rate function $I$ is $C^1$ on $\mathbb{R} \setminus \{0\}$, while its second
 ## Sources
 
 - S. N. Majumdar, S. Sabhapandit, and G. Schehr, *Dynamical transition in the temporal relaxation of stochastic processes under resetting*, Phys. Rev. E 91 (2015), 052131, Equations (7)–(10), [APS](https://doi.org/10.1103/PhysRevE.91.052131).
-- M. R. Evans, S. N. Majumdar, and G. Schehr, *Stochastic resetting and applications*, J. Phys. A: Math. Theor. 53 (2020), 193001, Section 2.3, [IOP](https://doi.org/10.1088/1751-8121/ab7cfe).
+- M. R. Evans, S. N. Majumdar, and G. Schehr, *Stochastic resetting and applications*, J. Phys. A: Math. Theor. 53 (2020), 193001, Section 2.5, [IOP](https://doi.org/10.1088/1751-8121/ab7cfe).

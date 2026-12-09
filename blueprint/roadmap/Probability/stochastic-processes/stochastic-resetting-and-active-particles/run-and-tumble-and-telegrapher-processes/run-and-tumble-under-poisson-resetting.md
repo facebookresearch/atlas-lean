@@ -31,4 +31,4 @@ For fixed $x_0 > 0$, $v > 0$, and $\gamma > 0$, $\mathrm{MFPT}_{\mathrm{RTP}}(r)
 ## Sources
 
 - M. R. Evans and S. N. Majumdar, *Run and tumble particle under resetting: a renewal approach*, J. Phys. A: Math. Theor. 51 (2018), 475003, Section 3, [IOP](https://doi.org/10.1088/1751-8121/aae74e).
-- M. R. Evans, S. N. Majumdar, and G. Schehr, *Stochastic resetting and applications*, J. Phys. A: Math. Theor. 53 (2020), 193001, Section 6.2, [IOP](https://doi.org/10.1088/1751-8121/ab7cfe).
+- M. R. Evans, S. N. Majumdar, and G. Schehr, *Stochastic resetting and applications*, J. Phys. A: Math. Theor. 53 (2020), 193001, [IOP](https://doi.org/10.1088/1751-8121/ab7cfe).
