@@ -56,23 +56,6 @@ Boundary and denominator conditions: $\psi$ must be nontrivial and $dx$ must be 
 
 The statement restricts to finite-place completions of number fields, an explicit instance of non-archimedean local fields of characteristic $0$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Local zeta integral](../../../NumberTheory/not-yet-classified/tate-local/local-zeta.md), for the local zeta integral
-- [Local Fourier transform](../../../NumberTheory/not-yet-classified/tate-local/tate-fourier.md), for the local Fourier transform on Schwartz–Bruhat functions
-- [Local L-factor](../../../NumberTheory/not-yet-classified/tate-local/local-lfactor-at.md), for the local $L$-factor $L(s, \chi)$
-- [Local gamma factor](../../../NumberTheory/not-yet-classified/tate-local/is-local-gamma-factor.md), for the local $\gamma$-factor
-- [Local epsilon factor](../../../NumberTheory/not-yet-classified/tate-local/is-local-epsilon-factor-at.md), for the local $\varepsilon$-factor
-
-Proof prerequisites:
-
-- [Local zeta integral](../../../NumberTheory/not-yet-classified/tate-local/local-zeta.md), for the integral representation in the convergence half-plane
-- [Local Fourier transform](../../../NumberTheory/not-yet-classified/tate-local/tate-fourier.md), for Fourier inversion and Plancherel symmetry on $\mathcal{S}(F)$
-- [Local gamma factor from the symmetric functional equation](../../../NumberTheory/not-yet-classified/tate-local/is-local-gamma-factor-div-of-mul-comm.md), for the ratio identity determining $\gamma(s, \chi, \psi)$ from the symmetric pairing
-- [Haar measure](../../../MeasureTheory/haar-measure/is-haar-measure.md), for uniqueness of Haar measure on $F$ and $F^\times$
-
 ## Sources
 
 - B. Poonen, "Tate's thesis", lecture notes for MIT 18.786 (Spring 2015), https://math.mit.edu/~poonen/786/notes.pdf, §4: Def. 4.1 and §4.2 (local field, modulus), §4.3 (additive character), Def. 4.6–4.7 (Schwartz–Bruhat space, self-dual measure), §4.8 (multiplicative measure), Cor. 4.13 (exponent σ(χ)), Theorem 4.18(a) (convergence and holomorphy for Re s > −σ(χ)), (c) (Z/L entire), (e) (the functional equation with ε), and §4.7 (L-factors);
