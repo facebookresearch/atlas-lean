@@ -1,5 +1,7 @@
 # The entropy window for Hamming sampling
 
+The following is a claim of the `openai/ten-proofs` development at revision `94bc0feb`. No public comparator or kernel check for this statement is cited here.
+
 Let $h$ be binary entropy in bits. Set $\tau=(\sqrt{3}-1)/2$ and $\kappa=3/2-(3/4)\log_2 3$. The endpoints $L=\kappa+\tau\log_2 3$ and $U=2h(\tau)-1$ satisfy
 
 $$
@@ -7,10 +9,6 @@ U-L=W,\qquad W=\frac14\log_2\!\left(\frac{97+56\sqrt{3}}{192}\right)>0.
 $$
 
 The midpoint $\beta=(L+U)/2$ lies strictly between $L$ and $U$, with $0<\beta<1$. Write $s=W/8$ for the entropy slack. The exponent $\gamma=3/2+s/(1-\beta)$ is strictly greater than $3/2$.
-
-## Proof sketch
-
-The identity $2h(\tau)-\tau\log_2 3=2\log_2(1+1/\sqrt{3})$ reduces the difference of the endpoints to the displayed logarithm. Its argument exceeds one. Since $1-\beta>0$, the same positive width gives a positive exponent gain.
 
 ## Sources
 
