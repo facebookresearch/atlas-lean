@@ -1,4 +1,4 @@
-# Kourovka Problem 16.82 has a negative answer
+# Negation of Kourovka Problem 16.82, as a statement
 
 For a class $\mathfrak{X}$ of finite groups,
 let $\pi(\mathfrak{X})$ be the set of primes dividing the order of some group in $\mathfrak{X}$,

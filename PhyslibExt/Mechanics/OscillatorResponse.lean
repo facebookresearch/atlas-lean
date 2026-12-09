@@ -343,18 +343,12 @@ lemma steadyStateDenominator_ne_zero_iff {m c k : ℝ} (hk : 0 < k) (Ω : ℝ) :
     ring
   · intro h hD
     apply h
-    have h1 : (k - m * Ω ^ 2) ^ 2 = 0 := by
-      nlinarith [sq_nonneg (k - m * Ω ^ 2), sq_nonneg (c * Ω)]
-    have h2 : (c * Ω) ^ 2 = 0 := by
-      nlinarith [sq_nonneg (k - m * Ω ^ 2), sq_nonneg (c * Ω)]
-    have hkΩ : k = m * Ω ^ 2 := by
-      have := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h1
-      linarith
+    obtain ⟨h1, hcΩ⟩ := sq_add_sq_eq_zero.mp hD
+    have hkΩ : k = m * Ω ^ 2 := by linarith
     have hΩ : Ω ≠ 0 := by
       rintro rfl
       simp at hkΩ
       linarith
-    have hcΩ : c * Ω = 0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h2
     exact ⟨(mul_eq_zero.mp hcΩ).resolve_right hΩ, hkΩ⟩
 
 /-- For `m > 0` and `k ≥ 0` (no condition on `D`), the coefficients are those of the
@@ -635,30 +629,12 @@ and `Ω = ω₀`. -/
 lemma steadyStateDenominator_eq_zero_iff {m ω₀ k : ℝ} (hm : 0 < m) (hω₀ : 0 < ω₀)
     (hk : k = m * ω₀ ^ 2) {c Ω : ℝ} (hΩ : 0 ≤ Ω) :
     (k - m * Ω ^ 2) ^ 2 + (c * Ω) ^ 2 = 0 ↔ c = 0 ∧ Ω = ω₀ := by
-  constructor
-  · intro h
-    have h1 := sq_nonneg (k - m * Ω ^ 2)
-    have h2 := sq_nonneg (c * Ω)
-    have hA : (k - m * Ω ^ 2) ^ 2 = 0 := by linarith
-    have hB : (c * Ω) ^ 2 = 0 := by linarith
-    have hA' : k - m * Ω ^ 2 = 0 := sq_eq_zero_iff.mp hA
-    have hB' : c * Ω = 0 := sq_eq_zero_iff.mp hB
-    have hm' : m ≠ 0 := ne_of_gt hm
-    have hΩ2 : Ω ^ 2 = ω₀ ^ 2 := by
-      have hmeq : m * Ω ^ 2 = m * ω₀ ^ 2 := by rw [hk] at hA'; linarith
-      exact mul_left_cancel₀ hm' hmeq
-    have hΩω : Ω = ω₀ ∨ Ω = -ω₀ := sq_eq_sq_iff_eq_or_eq_neg.mp hΩ2
-    have hΩpos : Ω = ω₀ := by
-      rcases hΩω with h | h
-      · exact h
-      · exfalso; rw [h] at hΩ; linarith [hω₀]
-    have hc : c = 0 := by
-      rw [hΩpos] at hB'
-      exact (mul_eq_zero.mp hB').resolve_right (ne_of_gt hω₀)
-    exact ⟨hc, hΩpos⟩
-  · rintro ⟨rfl, rfl⟩
-    rw [hk]
-    simp
+  have hk' : 0 < k := by rw [hk]; positivity
+  have hD := steadyStateDenominator_ne_zero_iff (m := m) (c := c) hk' Ω
+  unfold steadyStateDenominator at hD
+  have hkΩ : k = m * Ω ^ 2 ↔ Ω = ω₀ := by
+    rw [hk, mul_right_inj' hm.ne', sq_eq_sq₀ hω₀.le hΩ, eq_comm]
+  rw [← not_iff_not, ← ne_eq, hD, hkΩ]
 
 /-! ## L. Resonant derivatives and equation of motion -/
 

@@ -51,6 +51,18 @@ example : ∃ A : Set Bool, MeasurableSet A ∧
   rw [h, totalVariationDist_dirac]
   simp
 
+/-- With disjoint point masses, choosing the second law precisely on its atom makes no errors;
+reversing the region misclassifies both atoms. -/
+example : testError (Measure.dirac true) (Measure.dirac false) {false} = 0 ∧
+    testError (Measure.dirac true) (Measure.dirac false) {true} = 1 := by
+  norm_num [testError, Measure.real, Measure.dirac_apply' _ (measurableSet_singleton _),
+    Measure.dirac_apply' _ (measurableSet_singleton _).compl, Set.indicator_apply]
+
+/-- For indistinguishable probability laws no measurable test beats a fair guess. -/
+example (μ : Measure Bool) [IsProbabilityMeasure μ] :
+    IsLeast {e | ∃ A, MeasurableSet A ∧ testError μ μ A = e} (1 / 2) := by
+  simpa [totalVariationDist_self] using optimal_testError μ μ
+
 /-- Pinsker between distinct point masses: `2 ≤ D(δ_true ‖ δ_false)`. -/
 example : ENNReal.ofReal 2 ≤
     InformationTheory.klDiv (Measure.dirac true) (Measure.dirac false) := by

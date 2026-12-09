@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.FiniteGroupsQuasiIdentityBasisKourovka6Problem4
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.43 (D. M.
-Smirnov). UnsolvedMath record UM-00700386 (`KOU-6.43`), dataset ulamai/UnsolvedMath v1.8.0.
+Smirnov). UnsolvedMath record UM-00700386 (`KOU-6.43`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Quasi-identities are `QuasiIdentity` of the Kourovka 14.25 module (premises and a conclusion, words
 in `q.n` unknowns, each equation `u = v` written `u v⁻¹ = 1`). A basis in at most `m` variables is a

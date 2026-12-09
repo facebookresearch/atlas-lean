@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 -/
 
@@ -309,6 +309,27 @@ private lemma mwb1_srh_mul {M : Type*} [Field M] [NumberField M] {ι : Type*}
           Height.mulHeight (fun k : Fin (n + 1) => p.coeff k) := by
         rw [← NumberField.mulHeight_eq htp]
 
+/-- For a number field `L` inside the algebraic closure of `ℚ` and `a ∈ L`, the absolute
+logarithmic height of the pair `![a, 1]` is `(finrank ℚ L)⁻¹ * logHeight₁ a`, with the height
+computed in `L`. -/
+private theorem absLogHeight_pair_of_mem (L : IntermediateField ℚ (AlgebraicClosure ℚ))
+    [NumberField L] {a : AlgebraicClosure ℚ} (ha : a ∈ L) :
+    absLogHeight ![a, 1] = (Module.finrank ℚ L : ℝ)⁻¹ * Height.logHeight₁ (⟨a, ha⟩ : L) := by
+  have hmem : ∀ k : Fin 2, (![a, 1] : Fin 2 → AlgebraicClosure ℚ) k ∈ L := by
+    intro k
+    fin_cases k
+    · exact ha
+    · exact one_mem L
+  rw [absLogHeight_eq_of_mem _ L hmem]
+  congr 1
+  have htup : (fun k : Fin 2 => (⟨(![a, 1] : Fin 2 → AlgebraicClosure ℚ) k, hmem k⟩ : L))
+      = ![(⟨a, ha⟩ : L), 1] := by
+    funext k
+    fin_cases k
+    · rfl
+    · exact Subtype.ext (by simp)
+  rw [htup, ← Height.logHeight₁_eq_logHeight]
+
 open Real in
 private theorem mwb1_srh_abs {ι : Type*} (t : Finset ι) (α : ι → AlgebraicClosure ℚ)
     (m : ι → ℕ) {n : ℕ} (hdeg : ∑ i ∈ t, m i ≤ n) :
@@ -355,30 +376,12 @@ private theorem mwb1_srh_abs {ι : Type*} (t : Finset ι) (α : ι → Algebraic
       = ((p'.coeff k : M) : AlgebraicClosure ℚ)
     rw [← hmap, Polynomial.coeff_map]
     rfl
-  have hroot_eq : ∀ i (hi : i ∈ t), absLogHeight ![α i, 1]
-      = (Module.finrank ℚ M : ℝ)⁻¹ *
-          Height.logHeight₁ (⟨α i, hmem_α i hi⟩ : M) := by
-    intro i hi
-    have hmem : ∀ k : Fin 2, (![α i, 1] : Fin 2 → AlgebraicClosure ℚ) k ∈ M := by
-      intro k
-      fin_cases k
-      · exact hmem_α i hi
-      · exact one_mem M
-    rw [absLogHeight_eq_of_mem _ M hmem]
-    congr 1
-    have htup : (fun k : Fin 2 => (⟨(![α i, 1] : Fin 2 → AlgebraicClosure ℚ) k, hmem k⟩ : M))
-        = ![(⟨α i, hmem_α i hi⟩ : M), 1] := by
-      funext k
-      fin_cases k
-      · rfl
-      · exact Subtype.ext (by simp)
-    rw [htup, ← Height.logHeight₁_eq_logHeight]
   have hsum : ∑ i ∈ t, (m i : ℝ) * absLogHeight ![α i, 1]
       = (Module.finrank ℚ M : ℝ)⁻¹ * ∑ j ∈ t.attach,
           (m j.val : ℝ) * Height.logHeight₁ (⟨α j.val, hmem_α j.val j.property⟩ : M) := by
     rw [Finset.mul_sum, ← Finset.sum_attach t fun i => (m i : ℝ) * absLogHeight ![α i, 1]]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [hroot_eq j.val j.property]
+    rw [absLogHeight_pair_of_mem M (hmem_α j.val j.property)]
     ring
   have hdeg' : ∑ j ∈ t.attach, m j.val ≤ n := by
     rw [Finset.sum_attach t m]
@@ -483,19 +486,11 @@ public theorem absLogHeight_pair_eq_absLogHeight₁ (z : AlgebraicClosure ℚ) :
   have : FiniteDimensional ℚ (IntermediateField.adjoin ℚ {z}) :=
     IntermediateField.adjoin.finiteDimensional hz
   have : NumberField (IntermediateField.adjoin ℚ {z}) := {}
-  have hmem : ∀ i, ![z, (1 : AlgebraicClosure ℚ)] i ∈
-      IntermediateField.adjoin ℚ {z} := by
-    intro i
-    fin_cases i
-    · exact IntermediateField.subset_adjoin ℚ {z} (Set.mem_singleton z)
-    · exact one_mem _
-  rw [absLogHeight_eq_of_mem ![z, 1] (IntermediateField.adjoin ℚ {z}) hmem,
+  rw [absLogHeight_pair_of_mem (IntermediateField.adjoin ℚ {z})
+      (IntermediateField.subset_adjoin ℚ {z} (Set.mem_singleton z)),
     NumberField.absLogHeight₁, NumberField.absMulHeight₁, dite_eq_left hz,
-    Real.log_rpow (Height.mulHeight₁_pos _),
-    ← Height.logHeight₁_eq_log_mulHeight₁, Height.logHeight₁_eq_logHeight]
-  congr 2
-  funext i
-  fin_cases i <;> rfl
+    Real.log_rpow (Height.mulHeight₁_pos _), ← Height.logHeight₁_eq_log_mulHeight₁]
+  rfl
 
 /-- **Height of a root bounded by its coefficients.** Let $p$ be a monic polynomial of degree $d$
 over the algebraic closure of $\mathbb{Q}$, with coefficients $a_0, \dots, a_d$, and let $z$ be a

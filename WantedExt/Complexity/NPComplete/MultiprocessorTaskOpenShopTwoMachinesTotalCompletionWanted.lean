@@ -24,11 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsWanted
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTwoMachinesTotalCompletionDefs
 
 @[expose] public section
 
@@ -59,14 +55,14 @@ simultaneously." In `OMPT2`, the number of processors is fixed to `2`. The MPT o
 `IsMPTOpenShopSchedule` (task `(i, s)` gets a start time `σ i s` and occupies the half-open
 interval `[σ i s, σ i s + p_is)` on every processor of `μ_s`; two different tasks of the same
 job, or two different tasks whose processor sets share a processor, occupy disjoint intervals) is
-that of `OMPT|prec; p_ij = 1|C_max` (`MultiprocessorTaskOpenShopPrecedenceMakespanWanted`),
+that of `OMPT|prec; p_ij = 1|C_max` (`MultiprocessorTaskOpenShopPrecedenceMakespanDefs`),
 which takes arbitrary processing times; a task with `p_is = 0` occupies no time. The instance
 shape and its accessors (`Job`, `Stage`, `processingTime`: the number of processors `m`, the stage
 processor sets, one list of `r` processing times per job, and `K`) are those of `FMPM|n = 3|C_max`
-(`MultipurposeFlowShopThreeJobsWanted`); here `m = 2` and the number of jobs is arbitrary.
+(`MultipurposeFlowShopThreeJobsDefs`); here `m = 2` and the number of jobs is arbitrary.
 `StagesWellFormed` (at least one stage, processor indices below `m`, pairwise different sets
 compared as `Finset`s) and `completionTime` (the latest completion of a job's tasks) are those of
-`MultipurposeFlowShopPrecedenceMakespanWanted`. The classical two-processor open shop
+`MultipurposeFlowShopPrecedenceMakespanDefs`. The classical two-processor open shop
 `O2||ΣC_i`, which Achugbue and Chin (1982) prove NP-complete even when the input length is
 measured by the sum of the task lengths, is the case `r = 2`, `μ_j = {M_j}`, so `OMPT2||ΣC_i` is
 NP-hard in the strong sense; Brucker and Knust record it as a minimal NP-hard problem of the MPT
@@ -83,29 +79,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: there are two processors (`m = 2`), the stage processor sets
-are well formed (`StagesWellFormed`), every job lists one processing time per stage, and there is
-at least one job (as in `TwoProcessorOpenShopMeanFlowTimeWanted`). -/
-def WellFormed (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  i.1 = 2 ∧ StagesWellFormed i.1 i.2.1 ∧ (∀ job ∈ i.2.2.1, job.length = i.2.1.length) ∧
-    0 < i.2.2.1.length
-
-/-- Some MPT open-shop schedule of the jobs has total completion time at most `K`. -/
-def MultiprocessorTaskOpenShopTwoMachinesTotalCompletionFeasible
-    (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, IsMPTOpenShopSchedule i.2.1 (processingTime i) σ ∧
-    ∑ j, completionTime (processingTime i) σ j ≤ i.2.2.2
-
-open Classical in
-/-- `OMPT2||ΣC_i` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskOpenShopTwoMachinesTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopThreeJobsInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ MultiprocessorTaskOpenShopTwoMachinesTotalCompletionFeasible i)
-  | none => false
 
 /-- **`OMPT2||ΣC_i` belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

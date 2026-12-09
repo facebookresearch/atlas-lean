@@ -112,29 +112,13 @@ private theorem termB_le {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
     (b n : ℝ) ^ 2 / b (n + 2 + j)
       ≤ (4 / 3) * (((4 / 3 : ℝ) / b n) ^ (2 * j + 2)) := by
   have hb : (0 : ℝ) < b n := by exact_mod_cast hpos n
-  have hq0 : (0 : ℝ) ≤ (4 / 3) / b n := by positivity
-  have hq1 : (4 / 3 : ℝ) / b n ≤ 1 := by
-    rw [div_le_one hb]
-    linarith
-  have e1 := two_mul_add_two_le_two_pow_succ (j + 1)
-  have h2 : 2 ≤ 2 ^ (j + 1 + 1) := by omega
-  have hG2 := pow_le_pow_mul_shift hpos hratio n (j + 1 + 1)
-  have hshift : n + (j + 1 + 1) = n + 2 + j := by omega
-  rw [hshift] at hG2
-  have hexpE : 2 + (2 ^ (j + 1 + 1) - 2) = 2 ^ (j + 1 + 1) := by omega
-  have hexpE' : 2 ^ (j + 1 + 1) - 2 + 1 = 2 ^ (j + 1 + 1) - 1 := by omega
-  have hD : (0 : ℝ) < b (n + 2 + j) := by exact_mod_cast hpos (n + 2 + j)
-  have step_a : (b n : ℝ) ^ 2 / b (n + 2 + j)
-      ≤ (4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ (2 ^ (j + 1 + 1) - 2)) := by
-    rw [div_pow, ← mul_div_assoc, div_le_div_iff₀ hD (pow_pos hb _)]
-    conv_lhs => rw [← pow_add, hexpE]
-    conv_rhs => rw [← pow_succ', hexpE']
-    exact hG2
-  have e2 : 2 * j + 2 ≤ 2 ^ (j + 1 + 1) - 2 := by omega
-  have step_b : (4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ (2 ^ (j + 1 + 1) - 2))
-      ≤ (4 / 3) * (((4 / 3 : ℝ) / b n) ^ (2 * j + 2)) :=
-    mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hq0 hq1 e2) (by norm_num)
-  exact le_trans step_a step_b
+  have hA := termA_le hpos hratio n hn (j + 1)
+  rw [show n + 1 + (j + 1) = n + 2 + j by omega] at hA
+  calc (b n : ℝ) ^ 2 / b (n + 2 + j) = b n * (b n / b (n + 2 + j)) := by ring
+    _ ≤ b n * ((4 / 3 : ℝ) / b n) ^ (2 * (j + 1) + 1) := mul_le_mul_of_nonneg_left hA hb.le
+    _ = (4 / 3) * (((4 / 3 : ℝ) / b n) ^ (2 * j + 2)) := by
+        rw [show 2 * (j + 1) + 1 = 2 * j + 2 + 1 by ring, pow_succ', ← mul_assoc,
+          mul_div_cancel₀ (4 / 3 : ℝ) hb.ne']
 
 /-- Facts about `q = (4 / 3) / aₙ` when `15 ≤ aₙ`. -/
 private theorem qfacts {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n) (n : ℕ)
@@ -163,23 +147,26 @@ private theorem qfacts {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n) (n : ℕ)
     exact h
   exact ⟨hq2lt, hq2le, hinv⟩
 
+/-- A sequence `f` with `0 ≤ f j ≤ c * ρ ^ j` for all `j`, where `0 ≤ ρ < 1`, is summable
+and `∑' j, f j ≤ c * (1 - ρ)⁻¹`. -/
+private theorem summable_and_tsum_le_of_le_geometric {f : ℕ → ℝ} {c ρ : ℝ} (hρ0 : 0 ≤ ρ)
+    (hρ1 : ρ < 1) (hf0 : ∀ j, 0 ≤ f j) (hf : ∀ j, f j ≤ c * ρ ^ j) :
+    Summable f ∧ ∑' j, f j ≤ c * (1 - ρ)⁻¹ := by
+  have hsG := (summable_geometric_of_lt_one hρ0 hρ1).mul_left c
+  have hsf := Summable.of_nonneg_of_le hf0 hf hsG
+  refine ⟨hsf, ?_⟩
+  rw [← tsum_geometric_of_lt_one hρ0 hρ1, ← tsum_mul_left]
+  exact Summable.tsum_le_tsum hf hsf hsG
+
 /-- The `A` series is summable. -/
 private theorem summable_A {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
     (hratio : ∀ n, |(b n : ℝ) ^ 2 / b (n + 1) - 1| ≤ 1 / 3) (n : ℕ)
     (hn : (15 : ℝ) ≤ b n) :
     Summable (fun j => (b n : ℝ) / b (n + 1 + j)) := by
   obtain ⟨hq2lt, -, -⟩ := qfacts hpos n hn
-  have hsG := (summable_geometric_of_lt_one
-    (sq_nonneg ((4 / 3 : ℝ) / b n)) hq2lt).mul_left ((4 / 3 : ℝ) / b n)
-  refine Summable.of_nonneg_of_le (fun j => by positivity) ?_ hsG
-  intro j
-  have hpowA : (((4 / 3 : ℝ) / b n) ^ (2 * j + 1))
-      = ((4 / 3 : ℝ) / b n) * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j) := by
-    rw [pow_succ', pow_mul]
-  change (b n : ℝ) / b (n + 1 + j)
-    ≤ ((4 / 3 : ℝ) / b n) * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j)
-  rw [← hpowA]
-  exact termA_le hpos hratio n hn j
+  exact (summable_and_tsum_le_of_le_geometric (c := (4 / 3 : ℝ) / b n)
+    (sq_nonneg ((4 / 3 : ℝ) / b n)) hq2lt (fun j => by positivity)
+    (fun j => (termA_le hpos hratio n hn j).trans_eq (by rw [pow_succ', pow_mul]))).1
 
 /-- Bound on the `A` series: `aₙ * A ^ 2 ≤ (1024 / 441) / aₙ`. -/
 private theorem tsum_A_le {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
@@ -187,27 +174,10 @@ private theorem tsum_A_le {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
     (hn : (15 : ℝ) ≤ b n) :
     (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2 ≤ (1024 / 441) / b n := by
   obtain ⟨hq2lt, -, hinv⟩ := qfacts hpos n hn
-  have hb : (0 : ℝ) < b n := by exact_mod_cast hpos n
-  have hbne : (b n : ℝ) ≠ 0 := ne_of_gt hb
   have hq0 : (0 : ℝ) ≤ (4 / 3) / b n := by positivity
-  have hsG := (summable_geometric_of_lt_one
-    (sq_nonneg ((4 / 3 : ℝ) / b n)) hq2lt).mul_left ((4 / 3 : ℝ) / b n)
-  have htsumG : (∑' j, ((4 / 3 : ℝ) / b n) * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j))
-      = ((4 / 3 : ℝ) / b n) * (1 - (((4 / 3 : ℝ) / b n) ^ 2))⁻¹ := by
-    rw [tsum_mul_left, tsum_geometric_of_lt_one (sq_nonneg _) hq2lt]
-  have hsA := summable_A hpos hratio n hn
-  have hAle : (∑' j, (b n : ℝ) / b (n + 1 + j))
-      ≤ ((4 / 3 : ℝ) / b n) * (1 - (((4 / 3 : ℝ) / b n) ^ 2))⁻¹ := by
-    rw [← htsumG]
-    apply Summable.tsum_le_tsum _ hsA hsG
-    intro j
-    have hpowA : (((4 / 3 : ℝ) / b n) ^ (2 * j + 1))
-        = ((4 / 3 : ℝ) / b n) * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j) := by
-      rw [pow_succ', pow_mul]
-    change (b n : ℝ) / b (n + 1 + j)
-      ≤ ((4 / 3 : ℝ) / b n) * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j)
-    rw [← hpowA]
-    exact termA_le hpos hratio n hn j
+  obtain ⟨-, hAle⟩ := summable_and_tsum_le_of_le_geometric (c := (4 / 3 : ℝ) / b n)
+    (sq_nonneg ((4 / 3 : ℝ) / b n)) hq2lt (fun j => by positivity)
+    (fun j => (termA_le hpos hratio n hn j).trans_eq (by rw [pow_succ', pow_mul]))
   have hAge0 : 0 ≤ ∑' j, (b n : ℝ) / b (n + 1 + j) :=
     tsum_nonneg (fun j => by positivity)
   have hAub : (∑' j, (b n : ℝ) / b (n + 1 + j)) ≤ (8 / 7) * ((4 / 3 : ℝ) / b n) := by
@@ -234,23 +204,10 @@ private theorem summable_B {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
     (hn : (15 : ℝ) ≤ b n) :
     Summable (fun j => (b n : ℝ) ^ 2 / b (n + 2 + j)) := by
   obtain ⟨hq2lt, -, -⟩ := qfacts hpos n hn
-  have hsG := (summable_geometric_of_lt_one
-    (sq_nonneg ((4 / 3 : ℝ) / b n)) hq2lt).mul_left
-    ((4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2))
-  refine Summable.of_nonneg_of_le (fun j => by positivity) ?_ hsG
-  intro j
-  have hpowB : (4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ (2 * j + 2))
-      = ((4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2)) * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j) := by
-    have h : (((4 / 3 : ℝ) / b n) ^ (2 * j + 2))
-        = (((4 / 3 : ℝ) / b n) ^ 2) * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j) := by
-      conv_lhs => rw [show 2 * j + 2 = 2 + 2 * j by omega]
-      rw [pow_add, pow_mul]
-    rw [h]
-    ring
-  change (b n : ℝ) ^ 2 / b (n + 2 + j)
-    ≤ ((4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2)) * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j)
-  rw [← hpowB]
-  exact termB_le hpos hratio n hn j
+  exact (summable_and_tsum_le_of_le_geometric
+    (c := (4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2))
+    (sq_nonneg ((4 / 3 : ℝ) / b n)) hq2lt (fun j => by positivity)
+    (fun j => (termB_le hpos hratio n hn j).trans_eq (by rw [pow_add, pow_mul]; ring))).1
 
 /-- Bound on the `B` series: `B ≤ (512 / 189) / aₙ ^ 2`. -/
 private theorem tsum_B_le {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
@@ -258,31 +215,10 @@ private theorem tsum_B_le {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
     (hn : (15 : ℝ) ≤ b n) :
     (∑' j, (b n : ℝ) ^ 2 / b (n + 2 + j)) ≤ (512 / 189) / (b n) ^ 2 := by
   obtain ⟨hq2lt, -, hinv⟩ := qfacts hpos n hn
-  have hsG := (summable_geometric_of_lt_one
-    (sq_nonneg ((4 / 3 : ℝ) / b n)) hq2lt).mul_left
-    ((4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2))
-  have htsumG : (∑' j, ((4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2))
-        * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j))
-      = ((4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2)) * (1 - (((4 / 3 : ℝ) / b n) ^ 2))⁻¹ := by
-    rw [tsum_mul_left, tsum_geometric_of_lt_one (sq_nonneg _) hq2lt]
-  have hsB := summable_B hpos hratio n hn
-  have hBle : (∑' j, (b n : ℝ) ^ 2 / b (n + 2 + j))
-      ≤ ((4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2)) * (1 - (((4 / 3 : ℝ) / b n) ^ 2))⁻¹ := by
-    rw [← htsumG]
-    apply Summable.tsum_le_tsum _ hsB hsG
-    intro j
-    have hpowB : (4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ (2 * j + 2))
-        = ((4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2)) * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j) := by
-      have h : (((4 / 3 : ℝ) / b n) ^ (2 * j + 2))
-          = (((4 / 3 : ℝ) / b n) ^ 2) * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j) := by
-        conv_lhs => rw [show 2 * j + 2 = 2 + 2 * j by omega]
-        rw [pow_add, pow_mul]
-      rw [h]
-      ring
-    change (b n : ℝ) ^ 2 / b (n + 2 + j)
-      ≤ ((4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2)) * ((((4 / 3 : ℝ) / b n) ^ 2) ^ j)
-    rw [← hpowB]
-    exact termB_le hpos hratio n hn j
+  obtain ⟨-, hBle⟩ := summable_and_tsum_le_of_le_geometric
+    (c := (4 / 3 : ℝ) * (((4 / 3 : ℝ) / b n) ^ 2))
+    (sq_nonneg ((4 / 3 : ℝ) / b n)) hq2lt (fun j => by positivity)
+    (fun j => (termB_le hpos hratio n hn j).trans_eq (by rw [pow_add, pow_mul]; ring))
   have hBub : (∑' j, (b n : ℝ) ^ 2 / b (n + 2 + j))
       ≤ (32 / 21) * (((4 / 3 : ℝ) / b n) ^ 2) := by
     calc (∑' j, (b n : ℝ) ^ 2 / b (n + 2 + j))
@@ -421,6 +357,17 @@ private theorem tendsto_const_div {b : ℕ → ℕ} {r : ℝ}
   have h := Filter.Tendsto.const_mul K h10
   simpa only [mul_one_div, mul_zero] using h
 
+/-- With `A = ∑' j, aₙ / aₙ₊₁₊ⱼ`, the quantity `C = aₙ * A ^ 2 / (1 + A)` satisfies
+`0 ≤ C` and `C ≤ aₙ * A ^ 2`. -/
+private theorem C_nonneg_and_le (b : ℕ → ℕ) (n : ℕ) :
+    0 ≤ (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2
+        / (1 + (∑' j, (b n : ℝ) / b (n + 1 + j))) ∧
+      (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2
+          / (1 + (∑' j, (b n : ℝ) / b (n + 1 + j)))
+        ≤ (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2 := by
+  have hA : 0 ≤ ∑' j, (b n : ℝ) / b (n + 1 + j) := by positivity
+  exact ⟨by positivity, div_le_self (by positivity) (by linarith)⟩
+
 /-- Recovery of each large term by rounding (Theorem 1 with `β = 1`, first part). -/
 private theorem floor_eq {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
     (hratio : ∀ n, |(b n : ℝ) ^ 2 / b (n + 1) - 1| ≤ 1 / 3) {r : ℝ}
@@ -429,21 +376,9 @@ private theorem floor_eq {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
   have hb : (0 : ℝ) < b n := by exact_mod_cast hpos n
   have hA2 := tsum_A_le hpos hratio n hn
   have hB := tsum_B_le hpos hratio n hn
-  have hAge0 : 0 ≤ ∑' j, (b n : ℝ) / b (n + 1 + j) :=
-    tsum_nonneg (fun j => by positivity)
   have hBge0 : 0 ≤ ∑' j, (b n : ℝ) ^ 2 / b (n + 2 + j) :=
     tsum_nonneg (fun j => by positivity)
-  have hCge : 0 ≤ (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2
-      / (1 + (∑' j, (b n : ℝ) / b (n + 1 + j))) := by
-    apply div_nonneg _ (by linarith)
-    exact mul_nonneg (by positivity) (sq_nonneg _)
-  have hCle : (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2
-        / (1 + (∑' j, (b n : ℝ) / b (n + 1 + j)))
-      ≤ (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2 := by
-    have hnn : (0 : ℝ) ≤ (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2 :=
-      mul_nonneg (by positivity) (sq_nonneg _)
-    rw [div_le_iff₀ (by linarith : (0 : ℝ) < 1 + (∑' j, (b n : ℝ) / b (n + 1 + j)))]
-    exact le_mul_of_one_le_right hnn (by linarith)
+  obtain ⟨hCge, hCle⟩ := C_nonneg_and_le b n
   have hnumA : (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2 < 1 / 6 := by
     have h1 : ((1024 / 441 : ℝ)) / b n ≤ 1024 / 6615 := by
       rw [div_le_div_iff₀ hb (by norm_num)]
@@ -507,28 +442,11 @@ private theorem gap_tendsto {b : ℕ → ℕ} (hpos : ∀ n, 0 < b n)
       atTop (𝓝 0) := by
   have hC0 : Tendsto (fun n => (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2
       / (1 + (∑' j, (b n : ℝ) / b (n + 1 + j)))) atTop (𝓝 0) := by
-    have hCf : ∀ n, 0 ≤ (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2
-        / (1 + (∑' j, (b n : ℝ) / b (n + 1 + j))) := by
-      intro n
-      apply div_nonneg _ _
-      · exact mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
-      · have hA : 0 ≤ (∑' j, (b n : ℝ) / b (n + 1 + j)) :=
-          tsum_nonneg (fun j => by positivity)
-        linarith
+    have hCf := fun n => (C_nonneg_and_le b n).1
     have hft : ∀ n, (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2
           / (1 + (∑' j, (b n : ℝ) / b (n + 1 + j)))
-        ≤ (1024 / 441 : ℝ) / b n := by
-      intro n
-      have hAge0 : 0 ≤ ∑' j, (b n : ℝ) / b (n + 1 + j) :=
-        tsum_nonneg (fun j => by positivity)
-      have hnn : (0 : ℝ) ≤ (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2 :=
-        mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
-      have hCle : (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2
-          / (1 + (∑' j, (b n : ℝ) / b (n + 1 + j)))
-          ≤ (b n : ℝ) * (∑' j, (b n : ℝ) / b (n + 1 + j)) ^ 2 := by
-        rw [div_le_iff₀ (by linarith : (0 : ℝ) < 1 + (∑' j, (b n : ℝ) / b (n + 1 + j)))]
-        exact le_mul_of_one_le_right hnn (by linarith)
-      exact le_trans hCle (tsum_A_le hpos hratio n (hbig n))
+        ≤ (1024 / 441 : ℝ) / b n :=
+      fun n => (C_nonneg_and_le b n).2.trans (tsum_A_le hpos hratio n (hbig n))
     exact squeeze_zero hCf hft (tendsto_const_div hsum (1024 / 441))
   have hBbound : ∀ n, (∑' j, (b n : ℝ) ^ 2 / b (n + 2 + j)) ≤ (512 / 189 : ℝ) / b n := by
     intro n

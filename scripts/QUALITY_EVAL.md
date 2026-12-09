@@ -1,6 +1,6 @@
 # Tau Ceti quality indicator evaluation
 
-`scripts/quality_eval.py` runs the three AI-judge indicators from
+`scripts/llm_metrics.py tau-ceti` runs the three AI-judge indicators from
 [Simple quality indicators for Lean libraries](https://taucetiproject.org/blog/2026-10-28-simple-quality-indicators-for-lean-libraries/):
 
 1. A theorem has a hypothesis that can be **deleted entirely**, leaving the rest of the statement unchanged. Weakening an assumption does not count.
@@ -52,25 +52,25 @@ git clone --depth 1 --branch "$(cut -d: -f2 lean-toolchain)" \
 
 # --compile-declaration-index needs Mathlib built at the manifest pins
 # (for example `lake exe cache get`); it does not judge theorems.
-python3 scripts/quality_eval.py prepare \
+python3 scripts/llm_metrics.py tau-ceti prepare \
   --upstream ../lean-quality-indicators --lean-core-repo ../lean-core \
   --compile-declaration-index \
   --run-dir ../atlas-quality-run --theorems 300 --files 100 \
   --private-theorems 100 --seed 0
 
 # Six judgments: one public target per library and indicator.
-python3 scripts/quality_eval.py judge \
+python3 scripts/llm_metrics.py tau-ceti judge \
   --run-dir ../atlas-quality-run --label sonnet-pilot \
   --model claude-sonnet-5-5 --theorem-limit 1 --file-limit 1 \
   --private-limit 0 --jobs 6
-python3 scripts/quality_eval.py report \
+python3 scripts/llm_metrics.py tau-ceti report \
   --run-dir ../atlas-quality-run --label sonnet-pilot --require-complete
 
 # 1,600 judgments with these sample sizes, including the private supplement.
-python3 scripts/quality_eval.py judge \
+python3 scripts/llm_metrics.py tau-ceti judge \
   --run-dir ../atlas-quality-run --label sonnet-primary \
   --model claude-sonnet-5-5 --jobs 12
-python3 scripts/quality_eval.py report \
+python3 scripts/llm_metrics.py tau-ceti report \
   --run-dir ../atlas-quality-run --label sonnet-primary --require-complete
 ```
 
@@ -84,6 +84,11 @@ A different model, selection, CLI version, budget or adapter requires a differen
 The adapter's bytes are frozen into the run and checked before re-aggregation; do not edit it during a run.
 For a relocated bundle, use the same frozen adapter and `--upstream /new/path/to/pinned-suite` on `judge` or `report`.
 Recorded trace and evidence paths are rebased without changing stored verdicts.
+
+Frozen copies of `llm_metrics.py` take the subcommand and run with `python3 -I` (which keeps `runner/` off the
+import path): before the first judgment, `python3 -I <run>/runner/preparer.py tau-ceti judge ...`; afterwards also
+`python3 -I <run>/runner/<label>.py tau-ceti report ...`. A run prepared by the retired `quality_eval.py` has another
+adapter hash: judge and report it with a new preparation, not a new label.
 
 Defaults: ten minutes and two API-equivalent dollars per attempt, with one retry.
 A failed or invalid judgment stops new admissions and exits nonzero. There is no model fallback.
@@ -112,12 +117,12 @@ Validation/retry asymmetry can change flag rates, so rejected-positive-then-nega
 
 ```bash
 # Deterministic tests, with explicit skips if the official suite is unavailable:
-python3 -m unittest discover -s scripts -p test_quality_eval.py -v
+python3 -m unittest discover -s scripts -p test_llm_metrics_tau_ceti.py -v
 
 # Also exercise the real pinned scanner, snippets, source binding, preparation,
 # relocation, stale protocol/source rejection and populated reports:
 QUALITY_INDICATORS_DIR=../lean-quality-indicators \
-  python3 -m unittest discover -s scripts -p test_quality_eval.py -v
+  python3 -m unittest discover -s scripts -p test_llm_metrics_tau_ceti.py -v
 ```
 
 - `manifest.json`: scope, pins, population census, seed and hashes.

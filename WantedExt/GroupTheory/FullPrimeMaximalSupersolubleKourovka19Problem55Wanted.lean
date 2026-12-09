@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.FullPrimeMaximalSupersolubleKourovka19Problem55
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.55 (V. S.
-Monakhov). UnsolvedMath record UM-00701603 (`KOU-19.55`), dataset ulamai/UnsolvedMath v1.8.0.
+Monakhov). UnsolvedMath record UM-00701603 (`KOU-19.55`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `MathlibExt/GroupTheory/FullPrimeMaximalSupersolubleKourovka19Problem55.lean` defines
 `IsSupersoluble` and `MaximalFullPrimeSupersoluble` and proves `fittingHeightUnbounded_holds`.

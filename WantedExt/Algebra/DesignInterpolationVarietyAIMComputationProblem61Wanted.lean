@@ -31,7 +31,7 @@ namespace MathlibExt.Algebra.DesignInterpolationVarietyAIMComputationProblem61Wa
 /-!
 Source: AIM workshop Computational algebraic statistics, problem list,
 https://aimath.org/WWN/compalgstat/compalgstat.pdf, Question 47 (Pistone). UnsolvedMath record
-UM-20001223 (`AIM-COMPUTATION-0061`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-20001223 (`AIM-COMPUTATION-0061`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reading choices. The source writes the polynomial ring as `ℚ[x_1, …, x_n]` with `D ⊆ ℚ^d`; the
 variables are the `d` coordinates. Monomials are exponent vectors `α : Fin d →₀ ℕ`. The monomials

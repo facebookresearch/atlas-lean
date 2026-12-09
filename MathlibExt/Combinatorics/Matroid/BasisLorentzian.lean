@@ -326,6 +326,15 @@ private lemma classSum_im_pos {M : _root_.Matroid (Fin n)} {z : Fin n → ℍ}
     simpa using (z j).im_pos
   · exact ⟨i, Finset.mem_filter.mpr ⟨hiU, rfl⟩⟩
 
+/-- A base of a matroid of rank two consists of nonloops lying in distinct parallel
+classes. -/
+private lemma base_two_subset_nonloops_injOn {M : _root_.Matroid (Fin n)} (hd : M.eRank = 2)
+    {B : Finset (Fin n)} (hB : M.IsBase (B : Set (Fin n))) :
+    B ⊆ nonloops M ∧ Set.InjOn (parClass M) B := by
+  classical
+  have hsmall := (small_indep M B (base_card hd hB).le).mp hB.indep
+  exact ⟨fun i hi => Finset.mem_filter.mpr ⟨Finset.mem_univ i, hsmall.1 i hi⟩, hsmall.2⟩
+
 /-- **Evaluating a rank-two basis generating polynomial.** Its value is the second
 elementary symmetric function of the parallel class sums: a base is a pair of
 nonloops from distinct parallel classes. -/
@@ -339,16 +348,13 @@ private lemma eval_basisForm_two {M : _root_.Matroid (Fin n)} (hd : M.eRank = 2)
     intro B hB
     have hB' := mem_bases.mp hB
     have hcard : B.card = 2 := base_card hd hB'
-    have hsmall := (small_indep M B (by omega)).mp hB'.indep
+    obtain ⟨hU', hInj⟩ := base_two_subset_nonloops_injOn hd hB'
     rw [Finset.mem_powersetCard]
     refine ⟨?_, ?_⟩
     · intro C hC
       obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hC
-      refine Finset.mem_image.mpr ⟨i, ?_, rfl⟩
-      change i ∈ Finset.univ.filter M.IsNonloop
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ i, hsmall.1 i hi⟩
-    · have hInj : Set.InjOn (parClass M) B := hsmall.2
-      rw [Finset.card_image_of_injOn hInj, hcard]
+      exact Finset.mem_image.mpr ⟨i, hU' hi, rfl⟩
+    · rw [Finset.card_image_of_injOn hInj, hcard]
   have hfiber : ∀ t ∈ (parClasses M).powersetCard 2,
       (bases M).filter (fun B => B.image (parClass M) = t) =
         (selections (nonloops M) (parClass M)).filter
@@ -358,12 +364,7 @@ private lemma eval_basisForm_two {M : _root_.Matroid (Fin n)} (hd : M.eRank = 2)
     simp only [Finset.mem_filter, mem_bases]
     constructor
     · intro ⟨hB, him⟩
-      have hsmall := (small_indep M B (by rw [base_card hd hB])).mp hB.indep
-      have hInj : Set.InjOn (parClass M) B := hsmall.2
-      have hU' : ∀ i ∈ B, i ∈ nonloops M := fun i hi => by
-        change i ∈ Finset.univ.filter M.IsNonloop
-        exact Finset.mem_filter.mpr ⟨Finset.mem_univ i, hsmall.1 i hi⟩
-      exact ⟨mem_selections.mpr ⟨hU', hInj⟩, him⟩
+      exact ⟨mem_selections.mpr (base_two_subset_nonloops_injOn hd hB), him⟩
     · intro ⟨hsel, him⟩
       obtain ⟨hU, hI⟩ := mem_selections.mp hsel
       have hcard : B.card = 2 := by
@@ -437,26 +438,22 @@ private lemma stable_two {M : _root_.Matroid (Fin n)} (hd : M.eRank = 2) :
   obtain ⟨B₀, hB₀⟩ := exists_finset_isBase M
   have hcard₀ : B₀.card = 2 := base_card hd hB₀
   obtain ⟨i, j, hij, hB₀eq⟩ := Finset.card_eq_two.mp hcard₀
-  have hsmall₀ := (small_indep M B₀ (by rw [hcard₀])).mp hB₀.indep
-  have hInj₀ : Set.InjOn (parClass M) B₀ := hsmall₀.2
+  obtain ⟨hnonloop, hInj₀⟩ := base_two_subset_nonloops_injOn hd hB₀
   have hiB : i ∈ B₀ := by simp [hB₀eq]
   have hjB : j ∈ B₀ := by simp [hB₀eq]
   have hneij : parClass M i ≠ parClass M j := fun he => hij (hInj₀ hiB hjB he)
-  have hnonloop : ∀ k ∈ B₀, k ∈ nonloops M := fun k hk => by
-    change k ∈ Finset.univ.filter M.IsNonloop
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ k, hsmall₀.1 k hk⟩
   have hclasses : 2 ≤ (parClasses M).card := by
     have hsub : ({parClass M i, parClass M j} : Finset (Set (Fin n))) ⊆ parClasses M := by
       intro C hC
       simp only [Finset.mem_insert, Finset.mem_singleton] at hC
       rcases hC with rfl | rfl
-      · exact Finset.mem_image.mpr ⟨i, hnonloop i hiB, rfl⟩
-      · exact Finset.mem_image.mpr ⟨j, hnonloop j hjB, rfl⟩
+      · exact Finset.mem_image.mpr ⟨i, hnonloop hiB, rfl⟩
+      · exact Finset.mem_image.mpr ⟨j, hnonloop hjB, rfl⟩
     calc 2 = ({parClass M i, parClass M j} : Finset (Set (Fin n))).card := by
           simp [hneij]
       _ ≤ (parClasses M).card := Finset.card_le_card hsub
   have hneClasses : (parClasses M).Nonempty :=
-    ⟨parClass M i, Finset.mem_image.mpr ⟨i, hnonloop i hiB, rfl⟩⟩
+    ⟨parClass M i, Finset.mem_image.mpr ⟨i, hnonloop hiB, rfl⟩⟩
   have hneIm : ((parClasses M).image (fun C => (classSum M z C).im)).Nonempty :=
     Finset.Nonempty.image hneClasses _
   set δ := ((parClasses M).image (fun C => (classSum M z C).im)).min' hneIm with hδdef

@@ -378,7 +378,7 @@ private theorem stringWeight_append (b : ℕ) (hb : 1 < b) (l' : ℕ) (A : List 
   rw [ENNReal.ofReal_mul (zpow_nonneg (Nat.cast_nonneg b) _)]
 
 /-- Let `A` be a digit string of length `l'` representing `x`, and let `U` be a
-set such that every digit string whose normalized value lies in `U` begins with
+set such that every digit string of index `k` whose normalized value lies in `U` begins with
 `A`. Then, at index at least the number of occurrences of `d` in `A`, the Irwin
 measure of `U` is the prefix weight times the Irwin measure of the rescaled
 set. -/
@@ -386,7 +386,8 @@ private theorem irwinMeasure_eq_smul_of_prefix (b d : ℕ) (hb : 1 < b) (hd : d 
     (l' : ℕ) (A : List (Fin b)) (hAlen : A.length = l')
     (hAval : normalizedStringValue b A = x) (j' : ℕ) (hj' : A.count ⟨d, hd⟩ = j')
     (k : ℕ) (hj'k : j' ≤ k) (U : Set ℝ)
-    (hpre : ∀ Y : List (Fin b), normalizedStringValue b Y ∈ U → Y.take l' = A) :
+    (hpre : ∀ Y : List (Fin b), Y.count ⟨d, hd⟩ = k →
+      normalizedStringValue b Y ∈ U → Y.take l' = A) :
     irwinMeasure b d k hd U =
       ENNReal.ofReal ((b : ℝ) ^ (-(l' : ℤ))) *
         irwinMeasure b d (k - j') hd (affineScaleSet b l' x U) := by
@@ -405,7 +406,7 @@ private theorem irwinMeasure_eq_smul_of_prefix (b d : ℕ) (hb : 1 < b) (hd : d 
   have hYeq : ∀ Y : S, normalizedStringValue b Y.1 ∈ U →
       Y.1 = A ++ Y.1.drop l' := by
     intro Y hY
-    have htake := hpre Y.1 hY
+    have htake := hpre Y.1 Y.2 hY
     calc Y.1 = Y.1.take l' ++ Y.1.drop l' := (List.take_append_drop _ _).symm
       _ = A ++ Y.1.drop l' := by rw [htake]
   have haffine : ∀ (Z : List (Fin b)),
@@ -420,7 +421,7 @@ private theorem irwinMeasure_eq_smul_of_prefix (b d : ℕ) (hb : 1 < b) (hd : d 
               (Y.1.1.take l').count ⟨d, hd⟩ + (Y.1.1.drop l').count ⟨d, hd⟩ := by
             conv_lhs => rw [← List.take_append_drop l' Y.1.1]
             rw [List.count_append]
-          have htake := hpre Y.1.1 Y.2
+          have htake := hpre Y.1.1 Y.1.2 Y.2
           rw [htake, hj'] at h1
           have hk : Y.1.1.count ⟨d, hd⟩ = k := Y.1.2
           omega⟩,
@@ -520,6 +521,97 @@ private theorem irwinMeasure_eq_zero_of_prefix (b d : ℕ) (hd : d < b) (l' : �
   have hkY : Y.1.count ⟨d, hd⟩ = k := Y.2
   omega
 
+private theorem paddedPrefix (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : ℝ) (l : ℕ)
+    (X : List (Fin b)) (hXlen : X.length = l) (hXval : normalizedStringValue b X = x)
+    (j : ℕ) (hj : j = X.count ⟨d, hd⟩) (l' : ℕ) (hll' : l ≤ l') :
+    let A := X ++ List.replicate (l' - l) (⟨0, Nat.zero_lt_of_lt hb⟩ : Fin b)
+    A.length = l' ∧ normalizedStringValue b A = x ∧
+      A.count ⟨d, hd⟩ = (if 0 < d then j else j + l' - l) := by
+  have hb0 : 0 < b := Nat.zero_lt_of_lt hb
+  have hbR : (0 : ℝ) < b := by exact_mod_cast hb0
+  set A := X ++ List.replicate (l' - l) (⟨0, hb0⟩ : Fin b) with hAdef
+  have hAlen : A.length = l' := by
+    rw [hAdef, List.length_append, List.length_replicate, hXlen]
+    omega
+  have hAvalNat : stringValue b A = stringValue b X * b ^ (l' - l) := by
+    rw [hAdef, stringValue_append,
+      stringValue_replicate_zero b hb0]
+    simp [List.length_replicate]
+  have hAval : normalizedStringValue b A = x := by
+    unfold normalizedStringValue
+    rw [hAlen, hAvalNat]
+    have hXv : (stringValue b X : ℝ) / (b : ℝ) ^ l = x := by
+      have h := hXval
+      unfold normalizedStringValue at h
+      rw [hXlen] at h
+      exact h
+    have hpow : (b : ℝ) ^ l' = (b : ℝ) ^ l * (b : ℝ) ^ (l' - l) := by
+      rw [← pow_add, Nat.add_sub_cancel' hll']
+    rw [hpow, Nat.cast_mul]
+    push_cast
+    rw [mul_div_mul_right _ _ (pow_ne_zero _ (ne_of_gt hbR)), hXv]
+  have hj' : A.count ⟨d, hd⟩ = (if 0 < d then j else j + l' - l) := by
+    rw [hAdef]
+    simp only [List.count_append]
+    rw [hj]
+    split_ifs with hpos
+    · have hne : (⟨0, hb0⟩ : Fin b) ≠ ⟨d, hd⟩ := by
+        simp only [Fin.ext_iff, ne_eq]
+        omega
+      have h0 : (List.replicate (l' - l) (⟨0, hb0⟩ : Fin b)).count ⟨d, hd⟩ = 0 := by
+        rw [List.count_replicate]
+        simp [hne]
+      rw [h0, add_zero]
+    · have hd0' : d = 0 := by omega
+      subst hd0'
+      have h0 : (List.replicate (l' - l) (⟨0, hb0⟩ : Fin b)).count ⟨0, hd⟩ = l' - l := by
+        simp
+      rw [h0]; omega
+  exact ⟨hAlen, hAval, hj'⟩
+
+private theorem take_padded_endpoint (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : ℝ)
+    (l : ℕ) (hdepth : HasBaseDepth b x l) (X : List (Fin b)) (hXlen : X.length = l)
+    (hXval : normalizedStringValue b X = x) (j : ℕ) (hj : j = X.count ⟨d, hd⟩)
+    (l' : ℕ) (hll' : l ≤ l') (k : ℕ) (hk : (if 0 < d then j else j + l' - l) ≤ k)
+    (hatom : 0 < d → l' = l ∨ j < k) (Y : List (Fin b)) (hcount : Y.count ⟨d, hd⟩ = k)
+    (hY : normalizedStringValue b Y = x) :
+    Y.take l' = X ++ List.replicate (l' - l) (⟨0, Nat.zero_lt_of_lt hb⟩ : Fin b) := by
+  let zeroDigit : Fin b := ⟨0, Nat.zero_lt_of_lt hb⟩
+  have hlen : l ≤ Y.length := by
+    by_contra! h
+    apply hdepth.2 _ h
+    refine ⟨stringValue b Y, ?_⟩
+    simpa only [normalizedStringValue, Int.cast_natCast] using hY.symm
+  have hp := paddedPrefix b d hb hd x l X hXlen hXval j hj Y.length hlen
+  let Z := X ++ List.replicate (Y.length - l) zeroDigit
+  have hZlen : Z.length = Y.length := hp.1
+  have hZval : normalizedStringValue b Z = normalizedStringValue b Y := hp.2.1.trans hY.symm
+  have hZY : Z = Y := by
+    apply eq_of_stringValue_eq b hb _ _ hZlen
+    unfold normalizedStringValue at hZval
+    rw [hZlen] at hZval
+    have hbR : (0 : ℝ) < b := by exact_mod_cast Nat.zero_lt_of_lt hb
+    have hbpos : (0 : ℝ) < (b : ℝ) ^ Y.length := pow_pos hbR _
+    have hz := (div_left_inj₀ hbpos.ne').mp hZval
+    exact_mod_cast hz
+  have hlong : l' ≤ Y.length := by
+    have counts := hp.2.2
+    change Z.count ⟨d, hd⟩ = _ at counts
+    rw [hZY, hcount] at counts
+    by_cases hpos : 0 < d
+    · rw [ite_eq_left hpos] at counts
+      rcases hatom hpos with h | h <;> omega
+    · rw [ite_eq_right hpos] at counts hk
+      omega
+  change Y.take l' = X ++ List.replicate (l' - l) zeroDigit
+  calc
+    Y.take l' = Z.take l' := congrArg (List.take l') hZY.symm
+    _ = _ := by
+      have hXle : X.length ≤ l' := hXlen ▸ hll'
+      dsimp only [Z]
+      rw [List.take_append, List.take_of_length_le hXle, hXlen, List.take_replicate,
+        Nat.min_eq_left (by omega)]
+
 end irwinMeasure_open_local_mass
 
 set_option linter.unusedVariables false in
@@ -552,46 +644,9 @@ public theorem irwinMeasure_open_local_mass
         (b : ℝ) ^ (-(l' : ℤ)) *
           (irwinMeasure b d (k - (if 0 < d then j else j + l' - l)) hd
             (affineScaleSet b l' x U)).toReal) := by
-  have hb0 : 0 < b := Nat.zero_lt_of_lt hb
-  have hbR : (0 : ℝ) < b := by exact_mod_cast hb0
-  set A := X ++ List.replicate (l' - l) (⟨0, hb0⟩ : Fin b) with hAdef
-  have hAlen : A.length = l' := by
-    rw [hAdef, List.length_append, List.length_replicate, hXlen]
-    omega
-  have hAvalNat : stringValue b A = stringValue b X * b ^ (l' - l) := by
-    rw [hAdef, irwinMeasure_open_local_mass.stringValue_append,
-      irwinMeasure_open_local_mass.stringValue_replicate_zero b hb0]
-    simp [List.length_replicate]
-  have hAval : normalizedStringValue b A = x := by
-    unfold normalizedStringValue
-    rw [hAlen, hAvalNat]
-    have hXv : (stringValue b X : ℝ) / (b : ℝ) ^ l = x := by
-      have h := hXval
-      unfold normalizedStringValue at h
-      rw [hXlen] at h
-      exact h
-    have hpow : (b : ℝ) ^ l' = (b : ℝ) ^ l * (b : ℝ) ^ (l' - l) := by
-      rw [← pow_add, Nat.add_sub_cancel' hll']
-    rw [hpow, Nat.cast_mul]
-    push_cast
-    rw [mul_div_mul_right _ _ (pow_ne_zero _ (ne_of_gt hbR)), hXv]
-  have hj' : A.count ⟨d, hd⟩ = (if 0 < d then j else j + l' - l) := by
-    rw [hAdef]
-    simp only [List.count_append]
-    rw [hj]
-    split_ifs with hpos
-    · have hne : (⟨0, hb0⟩ : Fin b) ≠ ⟨d, hd⟩ := by
-        simp only [Fin.ext_iff, ne_eq]
-        omega
-      have h0 : (List.replicate (l' - l) (⟨0, hb0⟩ : Fin b)).count ⟨d, hd⟩ = 0 := by
-        rw [List.count_replicate]
-        simp [hne]
-      rw [h0, add_zero]
-    · have hd0' : d = 0 := by omega
-      subst hd0'
-      have h0 : (List.replicate (l' - l) (⟨0, hb0⟩ : Fin b)).count ⟨0, hd⟩ = l' - l := by
-        simp
-      rw [h0]; omega
+  let A := X ++ List.replicate (l' - l) (⟨0, Nat.zero_lt_of_lt hb⟩ : Fin b)
+  obtain ⟨hAlen, hAval, hj'⟩ :=
+    irwinMeasure_open_local_mass.paddedPrefix b d hb hd x l X hXlen hXval j hj l' hll'
   have hpre : ∀ Y : List (Fin b), normalizedStringValue b Y ∈ U → Y.take l' = A :=
     fun Y hY =>
       (irwinMeasure_open_local_mass.take_eq_of_mem_Ioo b hb x l' A hAlen hAval Y (hU hY)).2
@@ -599,7 +654,7 @@ public theorem irwinMeasure_open_local_mass
   · exact irwinMeasure_open_local_mass.irwinMeasure_eq_zero_of_prefix b d hd l' A _ hj' k hk
       U hpre
   · rw [irwinMeasure_open_local_mass.irwinMeasure_eq_smul_of_prefix b d hb hd x l' A hAlen
-      hAval _ hj' k hk U hpre, ENNReal.toReal_mul,
+      hAval _ hj' k hk U (fun Y _ => hpre Y), ENNReal.toReal_mul,
       ENNReal.toReal_ofReal (zpow_nonneg (Nat.cast_nonneg b) _)]
 
 set_option linter.unusedVariables false in
@@ -644,7 +699,57 @@ public theorem irwinMeasure_halfOpen_local_mass
     simp
   · intro k hk U hU
     rw [irwinMeasure_open_local_mass.irwinMeasure_eq_smul_of_prefix b d hb hd x l X hXlen
-      hXval j hj.symm k hk U fun Y hY => hpre Y (hU hY), ENNReal.toReal_mul,
+      hXval j hj.symm k hk U fun Y _ hY => hpre Y (hU hY), ENNReal.toReal_mul,
       ENNReal.toReal_ofReal (zpow_nonneg (Nat.cast_nonneg b) _)]
+
+/-- **Local structure of the Irwin measures on half-open intervals.** Let $b > 1$ and $d < b$ be
+natural numbers, and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and
+digit $d$ with index $k$. Let $x \in [0, 1)$ have base-$b$ depth $l$, that is, $l$ is the least
+natural number such that $b^l x$ is an integer; let $X$ be a string of $l$ base-$b$ digits, read
+most significant digit first, whose value $n(X)$ satisfies $n(X)/b^l = x$; and let $j$ be the
+number of occurrences of $d$ in $X$. Let $l' \ge l$ be a natural number, put $j' = j$ if $d > 0$
+and $j' = j + l' - l$ if $d = 0$, and let $k \ge j'$ be a natural number such that, if $d > 0$,
+then $l' = l$ or $j < k$. Then for every set $U \subseteq [x, x + b^{-l'})$, as real numbers,
+$\mu_k(U) = b^{-l'} \mu_{k-j'}(b^{l'} U - b^{l'} x)$, where $b^{l'} U - b^{l'} x$ is the image
+of $U$ under $y \mapsto b^{l'} y - b^{l'} x$.
+
+The paper's Lemma 3 omits the condition that $l' = l$ or $j < k$ when $d > 0$. Without it the
+identity fails at the atom at $x$: for $b = 2$, $d = 1$, $x = 0$, $l = 0$, $l' = 1$, $j = k = 0$
+and $U = \{0\}$ the left side is $2$ and the right side is $1$.
+
+Source: Jean-François Burnol,
+*Measures for the Summation of Irwin Series*, INTEGERS 26 (2026), Article A11,
+Lemma 3. -/
+public theorem irwinMeasure_halfOpen_deeper_local_mass
+    (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : ℝ) (l : ℕ)
+    (hx : x ∈ Set.Ico (0 : ℝ) 1) (hdepth : HasBaseDepth b x l)
+    (X : List (Fin b)) (hXlen : X.length = l)
+    (hXval : normalizedStringValue b X = x) (j : ℕ)
+    (hj : j = X.count ⟨d, hd⟩) (l' : ℕ) (hll' : l ≤ l')
+    (k : ℕ) (hk : (if 0 < d then j else j + l' - l) ≤ k)
+    (hatom : 0 < d → l' = l ∨ j < k)
+    (U : Set ℝ)
+    (hU : U ⊆ Set.Ico x (x + (b : ℝ) ^ (-(l' : ℤ)))) :
+    (irwinMeasure b d k hd U).toReal =
+      (b : ℝ) ^ (-(l' : ℤ)) *
+        (irwinMeasure b d (k - (if 0 < d then j else j + l' - l)) hd
+          (affineScaleSet b l' x U)).toReal := by
+  rcases hll'.eq_or_lt with heq | hlt
+  · subst l'
+    simpa using (irwinMeasure_halfOpen_local_mass b d hb hd x l hx hdepth X hXlen hXval j hj).2
+      k (by split_ifs at hk <;> omega) U hU
+  let A := X ++ List.replicate (l' - l) (⟨0, Nat.zero_lt_of_lt hb⟩ : Fin b)
+  obtain ⟨hAlen, hAval, hj'⟩ :=
+    irwinMeasure_open_local_mass.paddedPrefix b d hb hd x l X hXlen hXval j hj l' hll'
+  have hpre (Y : List (Fin b)) (hc : Y.count ⟨d, hd⟩ = k) (hy : normalizedStringValue b Y ∈ U) :
+      Y.take l' = A := by
+    obtain ⟨hlo, hhi⟩ := hU hy
+    rcases eq_or_lt_of_le hlo with e | lt
+    · exact irwinMeasure_open_local_mass.take_padded_endpoint b d hb hd x l hdepth X hXlen
+        hXval j hj l' hll' k hk hatom Y hc e.symm
+    · exact (irwinMeasure_open_local_mass.take_eq_of_mem_Ioo b hb x l' A hAlen hAval Y ⟨lt, hhi⟩).2
+  rw [irwinMeasure_open_local_mass.irwinMeasure_eq_smul_of_prefix b d hb hd x l' A hAlen
+    hAval _ hj' k hk U hpre, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (zpow_nonneg (Nat.cast_nonneg b) _)]
 
 end MetaMathlibExt

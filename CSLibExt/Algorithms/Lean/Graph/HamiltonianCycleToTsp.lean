@@ -137,6 +137,29 @@ theorem hamiltonianCycleToTsp_costs (x : Array Bool) (n : Nat)
     rw [hamiltonianCycleToTsp_getElem?, hamiltonianCycleToTsp_getElem?, henc, henc]
     simp only [G.adj_comm]
 
+/-- Let $G$ be a simple graph on $\{0, \dots, n-1\}$ with decidable adjacency, and let $x$ be a
+Boolean array of length $n^2$ such that for all $i, j < n$ the cell of $x$ at index $in + j$
+exists and is true exactly when $i$ and $j$ are adjacent in $G$. Let `cost` read the optional
+cost of a directed edge from the converter output. For a walk in the complete graph that starts
+with the edge $(u, v)$ and continues with $p$, the optional cost list along the walk is the
+optional cost list along $p$, mapped by prepending the cost of $(u, v)$: $0$ if $u$ and $v$ are
+adjacent in $G$ and $1$ otherwise. -/
+private lemma tour_costs_cons (x : Array Bool) (n : Nat)
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (hsize : x.size = n * n)
+    (henc : ∀ i j : Fin n, x[i.val * n + j.val]? = some (decide (G.Adj i j)))
+    {u v w : Fin n} (h : (SimpleGraph.completeGraph (Fin n)).Adj u v)
+    (p : (SimpleGraph.completeGraph (Fin n)).Walk v w) :
+    let cost (d : (SimpleGraph.completeGraph (Fin n)).Dart) :=
+      ((hamiltonianCycleToTsp x).ret[d.fst.val * n + d.snd.val]?).map Bool.toNat
+    (SimpleGraph.Walk.cons h p).darts.mapM cost =
+      (p.darts.mapM cost).map ((if G.Adj u v then 0 else 1) :: ·) := by
+  intro cost
+  simp only [SimpleGraph.Walk.darts_cons, List.mapM_cons]
+  rw [show cost (SimpleGraph.Dart.mk (u, v) h) = pure (if G.Adj u v then 0 else 1) from
+    (hamiltonianCycleToTsp_costs x n G hsize henc).1 u v]
+  simp only [pure_bind, bind_pure_comp, Option.map_apply]
+
 private lemma mapped_walk_zero (x : Array Bool) (n : Nat)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (hsize : x.size = n * n)
@@ -145,22 +168,12 @@ private lemma mapped_walk_zero (x : Array Bool) (n : Nat)
     (p.mapLe (show G ≤ SimpleGraph.completeGraph (Fin n) from le_top)).darts.mapM
         (fun d => ((hamiltonianCycleToTsp x).ret[d.fst.val * n + d.snd.val]?).map
           Bool.toNat) = some (List.replicate p.length 0) := by
-  have hzero (i j : Fin n) (h : G.Adj i j) :
-      ((hamiltonianCycleToTsp x).ret[i.val * n + j.val]?).map Bool.toNat = some 0 := by
-    simpa [h] using (hamiltonianCycleToTsp_costs x n G hsize henc).1 i j
   induction p with
   | nil => simp [SimpleGraph.Walk.mapLe]
   | @cons u v w h p ih =>
-    simp only [SimpleGraph.Walk.mapLe, SimpleGraph.Walk.map_cons,
-      SimpleGraph.Walk.darts_cons, List.mapM_cons]
-    change (do
-      let head ← ((hamiltonianCycleToTsp x).ret[u.val * n + v.val]?).map Bool.toNat
-      let tail ← (p.mapLe (show G ≤ SimpleGraph.completeGraph (Fin n) from le_top)).darts.mapM
-        (fun d => ((hamiltonianCycleToTsp x).ret[d.fst.val * n + d.snd.val]?).map
-          Bool.toNat)
-      pure (head :: tail)) = some (List.replicate (p.length + 1) 0)
-    rw [hzero u v h, ih]
-    simp [List.replicate_succ]
+    rw [SimpleGraph.Walk.mapLe, SimpleGraph.Walk.map_cons, tour_costs_cons x n G hsize henc,
+      ← SimpleGraph.Walk.mapLe, ih]
+    simp [h, List.replicate_succ]
 
 /-- **Hamiltonian cycles of the source graph give zero-cost tours.** Let $G$ be a simple graph on
 the vertex set $\{0, \dots, n-1\}$, let $x$ be a Boolean array of length $n^2$ such that for all
@@ -197,37 +210,23 @@ private lemma edges_of_cost_zero (x : Array Bool) (n : Nat)
       (fun d => ((hamiltonianCycleToTsp x).ret[d.fst.val * n + d.snd.val]?).map
         Bool.toNat) = some costs)
     (hsum : costs.sum ≤ 0) : ∀ e ∈ p.edges, e ∈ G.edgeSet := by
-  have hcost := (hamiltonianCycleToTsp_costs x n G hsize henc).1
   induction p generalizing costs with
   | nil => simp
   | @cons u v w h p ih =>
-    simp only [SimpleGraph.Walk.darts_cons, List.mapM_cons] at hmap
-    change (do
-      let head ← ((hamiltonianCycleToTsp x).ret[u.val * n + v.val]?).map Bool.toNat
-      let tail ← p.darts.mapM
-        (fun d => ((hamiltonianCycleToTsp x).ret[d.fst.val * n + d.snd.val]?).map
-          Bool.toNat)
-      pure (head :: tail)) = some costs at hmap
-    rw [hcost u v] at hmap
-    cases ht : p.darts.mapM
-        (fun d => ((hamiltonianCycleToTsp x).ret[d.fst.val * n + d.snd.val]?).map
-          Bool.toNat) with
-    | none => simp [ht] at hmap
-    | some tail =>
-      have heq : (if G.Adj u v then 0 else 1) :: tail = costs := by
-        simpa [ht] using hmap
-      rw [← heq, List.sum_cons] at hsum
-      have hadj : G.Adj u v := by
-        by_contra hnot
-        simp [hnot] at hsum
-      have htail : tail.sum ≤ 0 := by
-        simpa [hadj] using hsum
-      intro e he
-      rw [SimpleGraph.Walk.edges_cons] at he
-      rcases List.mem_cons.mp he with he | he
-      · subst e
-        exact hadj
-      · exact ih tail ht htail e he
+    rw [tour_costs_cons x n G hsize henc, Option.map_eq_some_iff] at hmap
+    obtain ⟨tail, ht, heq⟩ := hmap
+    rw [← heq, List.sum_cons] at hsum
+    have hadj : G.Adj u v := by
+      by_contra hnot
+      simp [hnot] at hsum
+    have htail : tail.sum ≤ 0 := by
+      simpa [hadj] using hsum
+    intro e he
+    rw [SimpleGraph.Walk.edges_cons] at he
+    rcases List.mem_cons.mp he with he | he
+    · subst e
+      exact hadj
+    · exact ih tail ht htail e he
 
 /-- **Tours of cost zero give Hamiltonian cycles of the source graph.** Let $G$ be a simple graph
 on the vertex set $\{0, \dots, n-1\}$, let $x$ be a Boolean array of length $n^2$ such that for

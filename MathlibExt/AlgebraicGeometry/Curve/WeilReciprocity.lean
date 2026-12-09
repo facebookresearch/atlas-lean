@@ -16,7 +16,7 @@ for each `N` in:
 `weilReciprocity`.
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -196,20 +196,15 @@ theorem AlgebraicCurve.weilReciprocity_algebraMap {K F F' : Type*} [Field K] [Fi
   have hord : ∀ v : Place K F, v.ord g ≠ 0 →
       ∀ w ∈ v.fiberOver F', w.ord (algebraMap F F' g) ≠ 0 := by
     intro v hv w hw
-    rw [w.ord_restrict (F := F) g, (Place.mem_fiberOver v).mp hw]
-    exact mul_ne_zero (by exact_mod_cast (w.ramificationIndex_pos (F := F)).ne') hv
+    exact w.ord_algebraMap_ne_zero_of_restrict_eq hv ((Place.mem_fiberOver v).mp hw)
   have hfib : ∀ v : Place K F, v.ord g ≠ 0 → ∀ w ∈ v.fiberOver F', w.ord f = 0 :=
     fun v hv w hw => (hdisj w).resolve_right (hord v hv w hw)
   have hratfib : ∀ v : Place K F, v.ord g ≠ 0 → ∀ w ∈ v.fiberOver F', w.IsRational :=
     fun v hv w hw => hratg w (by rw [Finsupp.mem_support_iff, hDg w]; exact hord v hv w hw)
   have hres : ∀ w : Place K F', w.ord f ≠ 0 → (w.restrict F).ord g = 0 := by
     intro w hw
-    have hzero := (hdisj w).resolve_left hw
-    rw [w.ord_restrict (F := F) g] at hzero
-    have hepos := w.ramificationIndex_pos (F := F)
-    rcases mul_eq_zero.mp hzero with h | h
-    · exact absurd h (by exact_mod_cast hepos.ne')
-    · exact h
+    by_contra h
+    exact w.ord_algebraMap_ne_zero_of_restrict_eq h rfl ((hdisj w).resolve_left hw)
   have hdisjF : ∀ v : Place K F, v.ord (Algebra.norm F f) = 0 ∨ v.ord g = 0 := by
     intro v
     rcases eq_or_ne (v.ord g) 0 with h | h

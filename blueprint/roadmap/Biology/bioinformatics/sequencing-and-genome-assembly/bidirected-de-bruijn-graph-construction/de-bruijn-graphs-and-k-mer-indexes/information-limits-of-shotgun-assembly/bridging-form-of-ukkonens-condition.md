@@ -12,7 +12,7 @@ $$N \ge \frac{G}{2\,(L - \ell_{\mathrm{interleaved}} - 1)}\,\ln\frac{1}{2\vareps
 
 ## Depends on
 
-- [Lander–Waterman limit for the uncovered fraction](../../../lander-waterman-coverage-model/tendsto-normalized-count-uncovered.md)
+- [Lander–Waterman limit for the uncovered fraction](../../../../coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/tendsto-normalized-count-uncovered.md)
 - [Poisson process](../../../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 
 ## Expansion

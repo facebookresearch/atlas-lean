@@ -18,6 +18,7 @@
 - [Path measure is the projective limit of the finite Markov laws](is-projective-limit-path-measure.md)
 - [Finite projections of the Markov path measure](map-restrict-path-measure.md)
 - [Ordered finite projections of the Markov path measure](map-ordered-path-measure.md)
+- [Markov path measure with a prescribed initial law](path-measure-with-an-initial-law.md)
 - [Representation of positive unital operators by Markov kernels](exists-markov-kernel-of-positive-linear.md)
 - [Positive operators on $C(E)$ are given by Markov kernels](exists-markov-kernel-of-positive-operato.md)
 - [Markov kernel of a positive unital operator](markov-kernel-of-positive-operator.md)
@@ -26,13 +27,17 @@
 - [Identity operator gives the identity kernel](markov-kernel-of-positive-operator-id.md)
 - [Identity operator kernel is pointwise Dirac](markov-kernel-of-positive-operator-id-ap.md)
 - [Operator composition corresponds to kernel composition](markov-kernel-of-positive-operator-comp.md)
+- [Uniform small-time kernel tails on a compact state space](uniform-small-time-tail.md)
 
 ## Related topics
 
 - [Dirichlet forms](../dirichlet-forms/README.md): Fukushima's and Albeverio–Ma–Röckner's constructions of Markov processes with regular paths from Dirichlet forms.
 
 - [Bounded-rate jump Markov process on a compact space by uniformization](bounded-rate-jump-markov-process-on-a-compact-sp.md)
-- [Cadlag Feller process realization on a compact state space](cadlag-feller-process-realization-on-a-compact-s.md)
+- [Discounted resolvents of a Feller process are supermartingales](discounted-resolvent-supermartingale.md)
+- [One-sided limits on rational times for a compact Feller process](one-sided-limits-on-rational-times-for-a-feller-process.md)
+- [Càdlàg realization by right limits of a compact Feller process](right-limit-realization-of-a-feller-process.md)
+- [Strong Markov property of a compact Feller realization](strong-markov-property-of-a-compact-feller-realization.md)
 - [Continuous realization of a Markov family via a moment bound](continuous-realization-of-a-feller-family-via-a.md)
 - [Hille–Yosida generation theorem](hille-yosida-generation-theorem.md)
 - [Necessity half of Hille-Yosida: generators of contraction semigroups are dissipative](necessity-half-of-hille-yosida-generators-of-con.md)

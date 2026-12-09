@@ -8,11 +8,13 @@ $$\prod_{s} A_s = I, \qquad \prod_{p} B_p = I ,$$
 
 since every edge lies in exactly two stars and in exactly two face boundaries, and $X^2 = Z^2 = I$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Toric code](toric-code.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Pauli operators commute exactly when their symplectic product vanishes](../stabilizer-formalism/pauli-operators-commute-iff-symplectic-product-vanishes.md)
 

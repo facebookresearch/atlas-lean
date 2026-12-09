@@ -12,14 +12,6 @@ with $\sigma_\ell$ applied entrywise; a vertex with no out-neighbors (or no in-n
 
 A GNN is *satisfiable* if it accepts $(\mathcal{G}, v)$ for some graph $\mathcal{G}$ and vertex $v$, and *universally satisfiable* if for some graph it accepts every vertex.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Traditional GNNs act on undirected graphs with one neighbor aggregation per layer; the directed version separates out- and in-neighbors. The sum over all vertices is the global readout. Satisfiability is the basic verification question, asking whether some input makes the classifier answer yes; universal satisfiability adds a quantifier alternation.
