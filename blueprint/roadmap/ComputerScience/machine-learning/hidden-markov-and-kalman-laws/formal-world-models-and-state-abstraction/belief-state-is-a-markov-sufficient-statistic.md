@@ -1,6 +1,6 @@
 # The posterior belief state is a Markov sufficient statistic
 
-In a finite POMDP, the Bayes posterior belief $b_t(s) = \Pr(S_t = s \mid H_t)$ satisfies all three axioms of an information state, turning the partially observable history process into a controlled Markov process on the simplex $\Delta(S)$.
+In a finite POMDP, the Bayes posterior belief $b_t(s) = \Pr(S_t = s \mid H_t)$ is an information state, turning the partially observable history process into a controlled Markov process on the simplex $\Delta(S)$.
 
 Let $(S, A, O, P, Z, r, b_0)$ be a finite POMDP, and define the belief sequence recursively by $b_0$ at $t = 0$ and $b_{t+1} = \tau(b_t, a_t, o_{t+1})$ whenever $\Pr(o_{t+1} \mid b_t, a_t) > 0$.
 
@@ -18,13 +18,13 @@ which depends on $h_t$ solely through $b_t$.
 
 ## Depends on
 
-- [Information states and recursive sufficient statistics for POMDPs](information-state-and-belief-sufficiency-for-pomdps.md)
+- [Time-homogeneous information states for POMDPs](information-state-and-belief-sufficiency-for-pomdps.md)
 - [Belief MDP equivalence (finite horizon)](../../../heuristic-search-and-planning/partially-observable-planning/belief-mdp-equivalence.md)
 - [HMM filtering is POMDP belief update](../../probabilistic-graphical-models/hmm-filtering-is-pomdp-belief-update.md)
 
 ## Proof depends on
 
-- [Information states and recursive sufficient statistics for POMDPs](information-state-and-belief-sufficiency-for-pomdps.md)
+- [Time-homogeneous information states for POMDPs](information-state-and-belief-sufficiency-for-pomdps.md)
 - [Belief update](../../../heuristic-search-and-planning/partially-observable-planning/belief-update.md)
 - [HMM filtering is POMDP belief update](../../probabilistic-graphical-models/hmm-filtering-is-pomdp-belief-update.md)
 

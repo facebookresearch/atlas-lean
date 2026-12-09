@@ -23,5 +23,5 @@ A stationary stochastic policy $\pi$ on $\mathcal{M}$ is **$G$-equivariant** if 
 
 ## Sources
 
-- E. van der Pol, D. E. Worrall, H. van Hoof, F. A. Oliehoek, and M. Welling, *MDP homomorphic networks: group symmetries in reinforcement learning*, Advances in Neural Information Processing Systems 33 (NeurIPS 2020), 4199–4210, Definitions 1–2. <https://proceedings.neurips.cc/paper_files/paper/2020/hash/2be5f9c2e3620eb73c2972d7552b6cb5-Abstract.html>
+- E. van der Pol, D. E. Worrall, H. van Hoof, F. A. Oliehoek, and M. Welling, *MDP homomorphic networks: group symmetries in reinforcement learning*, Advances in Neural Information Processing Systems 33 (NeurIPS 2020), 4199–4210, Section 2.2 ("MDP with Symmetries", equations (4)-(5)) and Section 3.1 (equation (10)). <https://proceedings.neurips.cc/paper_files/paper/2020/hash/2be5f9c2e3620eb73c2972d7552b6cb5-Abstract.html>
 - B. Ravindran and A. G. Barto, *Model minimization in hierarchical reinforcement learning*, SARA 2002, LNCS 2371, 196–211, Section 4 (symmetries and MDP homomorphisms). <https://doi.org/10.1007/3-540-45622-8_15>

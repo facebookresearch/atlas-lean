@@ -17,7 +17,7 @@ Let $\hat{V}^*$ be the optimal value function of the latent MDP $(\hat{\mathcal{
 
 ## Depends on
 
-- [Information states and recursive sufficient statistics for POMDPs](information-state-and-belief-sufficiency-for-pomdps.md)
+- [Time-homogeneous information states for POMDPs](information-state-and-belief-sufficiency-for-pomdps.md)
 - [Infinite-horizon discounted belief Bellman operator and convexity of optimal value](infinite-horizon-discounted-belief-bellman-contraction.md)
 - [Kantorovich–Rubinstein formula](../../../../MeasureTheory/optimal-transport/wasserstein-distances/kantorovich-rubinstein-formula/wasserstein-one-eq-i-sup-lipschitz.md)
 
