@@ -25,12 +25,12 @@ and the limiting inner-product drift vanishes: $\lim_{\beta \to +\infty} \frac{2
 ## Depends on
 
 - [Exact inner-product ODE for two-token spherical self-attention](two-token-inner-product-ode.md)
-- [Zero-temperature hardmax attention and spherical Voronoi cells](hardmax-attention-voronoi-operator.md)
+- [Zero-temperature hardmax attention](hardmax-attention-voronoi-operator.md)
 
 ## Proof depends on
 
 - [Exact inner-product ODE for two-token spherical self-attention](two-token-inner-product-ode.md)
-- [Zero-temperature hardmax attention and spherical Voronoi cells](hardmax-attention-voronoi-operator.md)
+- [Zero-temperature hardmax attention](hardmax-attention-voronoi-operator.md)
 - [Zero-temperature hardmax freezes every spherical configuration](hardmax-voronoi-fixed-points-and-polytopes.md)
 
 ## Sources

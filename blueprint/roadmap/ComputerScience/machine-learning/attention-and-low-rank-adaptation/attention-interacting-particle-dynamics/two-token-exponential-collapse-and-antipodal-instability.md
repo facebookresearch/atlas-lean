@@ -1,4 +1,4 @@
-# Exponential collapse and antipodal instability for two-token self-attention
+# Exponential collapse of two non-antipodal tokens under self-attention
 
 Under identity-value continuous-time self-attention at any $\beta > 0$, any two non-antipodal unit tokens collapse exponentially to a single limit point on $\mathbb{S}^{d-1}$.
 
