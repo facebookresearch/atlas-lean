@@ -22,4 +22,7 @@
 - [Direct sum of tensors](tensor-direct-sum.md)
 - [Tensor product of tensors](tensor-product.md)
 - [Tensor power](tensor-power.md)
+- [Trilinear border rank at most `r`](has-trilinear-border-rank-at-most.md)
+- [Tensor border rank at most `r`](has-tensor-border-rank-at-most.md)
+- [Concise trilinear tensor](is-concise.md)
 - [Asymptotic spectrum and asymptotic rank data](asymptotic-spectrum-data.md)
