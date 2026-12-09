@@ -19,27 +19,28 @@ open MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion
 open scoped ENNReal NNReal
 
 /-- Healthy-population extinction probability for the jump-and-hold process with event kernel
-`P` and event rate `x + (1 + lambda) y`, started from `s₀`. The rate at `(0, 0)` is padded to `1`
+`P` and event rate $x + (1 + \lambda) y$, started from `s₀`. The rate at `(0, 0)` is padded to `1`
 for fictitious self-loops. Extinction is observed at integer times: zero healthy cells is
 absorbing for the virus model, so for the non-explosive model with finite offspring means this
-is the event `T_X < ∞` where `T_X = inf {t ≥ 0 : X(t) = 0}`. -/
+is the event $T_X < \infty$ where $T_X = \inf\{t \ge 0 : X(t) = 0\}$. -/
 noncomputable def healthyExtinctionProbability (lambda : ℝ≥0)
     (P : (ℕ × ℕ) → PMF (ℕ × ℕ)) (s₀ : ℕ × ℕ) : ℝ :=
   (JumpHold.inputMeasure P).real {ω | ∃ n : ℕ,
     (JumpHold.path (fun s : ℕ × ℕ =>
       max 1 ((s.1 : ℝ) + (1 + (lambda : ℝ)) * (s.2 : ℝ))) s₀ ω (n : ℝ)).1 = 0}
 
-/-- The Malthusian parameter `α = E(ξ) - 1` of the healthy population in the absence of virus,
-where `ξ ∼ p` is the offspring law. Under the finite-mean hypothesis this is the expected
-offspring count minus one. -/
+/-- The Malthusian parameter $\alpha = E(\xi) - 1$ of the healthy population in the absence of
+virus, where $\xi \sim p$ is the offspring law. Under the finite-mean hypothesis this is the
+expected offspring count minus one. -/
 noncomputable def malthusianAlpha (p : PMF ℕ) : ℝ :=
   (∑' k : ℕ, (k : ℝ≥0∞) * p k).toReal - 1
 
 /-- **Takeover of healthy cells by a lytic–lysogenic virus.** In the healthy/infected cell
 process of the lysis–lysogeny branching model, with reproduction law `p`, burst law `γ` and
-lytic aggressiveness `lambda`, the healthy population vanishes in finite time almost surely
-if and only if the healthy branching is at most critical (`α ≤ 0`) or every lysis infects at
-least one healthy cell (`γ 0 = 0`).
+lytic aggressiveness `lambda`, suppose that `p 0 > 0` or `lambda > 0`, and that the process
+starts from `x₀ ≥ 1` healthy and `y₀ ≥ 1` infected cells. Then the healthy population vanishes
+in finite time almost surely if and only if the healthy branching is at most critical
+(`α ≤ 0`) or every lysis infects at least one healthy cell (`γ 0 = 0`).
 
 The kernel is specified by the transition rates of Section 2.1 (reused from
 `VirusLyticAggressivenessWanted.IsVirusKernel`); finite offspring means ensure non-explosion,
