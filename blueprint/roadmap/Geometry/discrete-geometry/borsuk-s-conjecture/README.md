@@ -16,4 +16,4 @@
 - [Two-distance sets](is-two-distance-set.md)
 - [Two-distance Borsuk number in dimension $n$](two-distance-borsuk-number.md)
 
-- [Rank-one projector set with no ten smaller-diameter pieces](rank-one-projectors-nine-dimensional-counterexample.md)
+- [Rank-one projector set with no ten smaller-diameter pieces, as a statement](rank-one-projectors-nine-dimensional-counterexample.md)
