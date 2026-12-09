@@ -36,6 +36,7 @@ concentration then upgrades convergence in expectation to almost sure convergenc
 - [Stieltjes transform, Marchenko–Pastur, circular law, and Dyson Brownian motion](spectral-laws-and-dyson-bm/README.md)
 - [Worked 2x2 GUE capstone and Wigner surmise](two-by-two-gue-capstone/README.md)
 - [General beta-ensembles and Coulomb/log-gases](beta-ensembles-and-coulomb-gases/README.md)
+- [Characteristic polynomials and log-correlated fields](log-correlated-characteristic-polynomials/README.md)
 
 ## Related topics
 

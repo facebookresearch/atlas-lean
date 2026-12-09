@@ -9,6 +9,7 @@ Induct on the protocol tree. If Alice speaks, she partitions $X$ into two parts,
 ## Depends on
 
 - [Asymmetric $[a, b]$-protocols](asymmetric-protocol.md)
+- [`1`-rectangle of a Boolean function](is-one-rectangle.md)
 
 ## Sources
 
