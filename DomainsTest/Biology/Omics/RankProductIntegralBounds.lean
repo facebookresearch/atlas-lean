@@ -7,14 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.RankProductIntegralBounds
+import Domains.Biology.Omics.RankProductIntegralBounds
 import Mathlib.Tactic.NormNum
 
 /-!
 # Tests for rank product recursion and integral bounds
 
 These examples apply
-`Domains.Biology.RankProductIntegralBounds.rankProduct_null_recursion_integralBound`
+`WantedExt.Biology.RankProductIntegralBoundsWanted.rankProduct_null_recursion_integralBound`
 to three ranks, including two replicates, fractional thresholds and interior integral bounds.
 
 ## Main results
@@ -34,11 +34,11 @@ and five halves.
 
 public section
 
-namespace DomainsTest.Biology.RankProductIntegralBounds
+namespace DomainsTest.Biology.Omics.RankProductIntegralBounds
 
 open Finset MeasureTheory ProbabilityTheory
 open Domains.Biology.Omics.RankProduct
-open Domains.Biology.RankProductIntegralBounds
+open WantedExt.Biology.RankProductIntegralBoundsWanted
 open scoped BigOperators ENNReal
 
 private lemma count_zero_three (ρ : ℝ) :
@@ -119,4 +119,4 @@ example : (3 : ℝ) ≤ rankProductUpperBound 3 2 (5 / 2) := by
     (by norm_num)
   simpa only [count_two_at_five_halves, Nat.cast_ofNat] using h
 
-end DomainsTest.Biology.RankProductIntegralBounds
+end DomainsTest.Biology.Omics.RankProductIntegralBounds
