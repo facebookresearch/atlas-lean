@@ -1,3 +1,4 @@
-# Sm Vec
+# Unit vector of a point of the unit tangent bundle
 
-The unit vector at a point of `SM`: the fiber component `v` of `(x, v) ∈ SM`.
+The fiber component $v$ of a point
+$(x, v)$ of the unit tangent bundle $SM$.
