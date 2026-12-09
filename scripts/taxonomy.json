@@ -29846,6 +29846,7 @@
   "WantedExt/Physics/FermiDiracOccupationWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
   "WantedExt/Physics/FeynmanPositiveFrequencyDeltaWanted": {"to": "Physics/quantum-field-theory", "title": "Quantum electrodynamics"},
   "WantedExt/Physics/FiniteSquareWellWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
+  "WantedExt/Physics/FirstOrderChargeCurrentWanted": {"to": "Physics/fields-electromagnetism", "title": "Space plasma physics", "folder": "space-plasma"},
   "WantedExt/Physics/FloquetMonodromyWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
   "WantedExt/Physics/ForcedHarmonicOscillatorVacuumWanted": {"to": "Physics/quantum-mechanics", "title": "Harmonic oscillator eigenstates"},
   "WantedExt/Physics/FreeMolecularFlatPlateWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Ballistic atmospheric entry: velocity, heating and peak deceleration"},
