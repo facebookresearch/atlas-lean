@@ -16,6 +16,7 @@ This multiplicative form of the large sieve inequality is the key analytic engin
 ## Depends on
 
 - [Primitive character is primitive and unique](../../../zeta-l-functions/dirichlet-l-functions/conductors-and-primitive-dirichlet-characters/primitive-character-is-primitive-and-uni.md)
+- [Euler's totient function](../../../arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
 ## Proof depends on
 

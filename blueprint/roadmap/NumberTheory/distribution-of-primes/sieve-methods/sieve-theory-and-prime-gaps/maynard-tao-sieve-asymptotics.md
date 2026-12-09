@@ -1,6 +1,6 @@
 # Maynard's Proposition 4.1: asymptotics of $S_1$ and $S_2$ for multidimensional sieve weights
 
-If the primes have level of distribution $\theta \in (0, 1)$, then for every admissible $k$-tuple and smooth compactly supported profile $F$ on Maynard's simplex, the multidimensional sieve sums $S_1$ and $S_2$ converge asymptotically to $\frac{\varphi(W)^k}{W^{k+1}} N (\log R)^k I_k(F)$ and $\frac{\varphi(W)^k}{W^{k+1}} \frac{N}{\log N} (\log R)^{k+1} \sum_{m=1}^k J_k^{(m)}(F)$.
+If the primes have level of distribution $\theta \in (0, 1)$, then for every admissible $k$-tuple and smooth compactly supported profile $F$ on Maynard's simplex, the multidimensional sieve sums $S_1$ and $S_2$ satisfy, provided $I_k(F) \neq 0$ and $J_k^{(m)}(F) \neq 0$ for each $m$, the asymptotics $\frac{\varphi(W)^k}{W^{k+1}} N (\log R)^k I_k(F)$ and $\frac{\varphi(W)^k}{W^{k+1}} \frac{N}{\log N} (\log R)^{k+1} \sum_{m=1}^k J_k^{(m)}(F)$.
 
 Let $\mathcal{H} = \{h_1, \dots, h_k\}$ be an admissible $k$-tuple of $k \ge 2$ distinct integers, and suppose the primes have level of distribution $\theta \in (0, 1)$ (in particular, every $\theta < \tfrac{1}{2}$ holds unconditionally by the Bombieri–Vinogradov theorem). Fix $\delta \in (0, \theta / 2)$, set $R := N^{\theta / 2 - \delta}$, let $W = \prod_{p \le D_0} p$ with $D_0 = \log\log\log N$, and let $w_n$ be the Maynard–Tao multidimensional sieve weights attached to a smooth profile $F$ supported on Maynard's simplex $\mathcal{R}_k$. Define
 
@@ -10,7 +10,7 @@ S_1 := \sum_{\substack{N \le n < 2N \\ n \equiv v_0 \pmod W}} w_n,
 S_2 := \sum_{\substack{N \le n < 2N \\ n \equiv v_0 \pmod W}} \left(\sum_{m=1}^{k} \mathbf{1}_{\mathbb{P}}(n + h_m)\right) w_n.
 $$
 
-Then as $N \to \infty$,
+Then, provided $I_k(F) \neq 0$ and $J_k^{(m)}(F) \neq 0$ for each $1 \le m \le k$, as $N \to \infty$,
 
 $$
 S_1 = \bigl(1 + o(1)\bigr) \frac{\varphi(W)^k}{W^{k+1}}\, N (\log R)^k I_k(F),
