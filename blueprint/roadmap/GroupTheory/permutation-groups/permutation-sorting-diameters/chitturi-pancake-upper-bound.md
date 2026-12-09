@@ -6,8 +6,6 @@ There exists an absolute constant $C > 0$ such that for every integer $n \ge 2$,
 
 $$f(n) \le \frac{18}{11} n + C.$$
 
-The algorithm of Chitturi et al. refines the block-and-singleton potential function of Gates and Papadimitriou through a bounded-lookahead search over local adjacency configurations, showing that an amortized ratio of at most $18/11$ flips per removed breakpoint is always attainable.
-
 ## Depends on
 
 - [Pancake Cayley graph and pancake number](pancake-cayley-graph.md)

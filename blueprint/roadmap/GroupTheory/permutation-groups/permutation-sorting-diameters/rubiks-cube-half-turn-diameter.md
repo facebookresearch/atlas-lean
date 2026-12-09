@@ -6,8 +6,6 @@ Let $S_{\mathrm{HTM}} = \{X, X^{-1}, X^2 : X \in \{U, D, L, R, F, B\}\} \subsete
 
 $$\mathrm{diam}\bigl(\mathrm{Cay}(G_{\mathrm{Rubik}}, S_{\mathrm{HTM}})\bigr) = 20.$$
 
-The lower bound $20$ is witnessed explicitly by the *superflip* position (all $8$ corners solved, all $12$ edges in place and flipped), proved by Reid to require at least $20$ half-turn moves; the matching upper bound $20$ was proved by Rokicki, Kociemba, Davidson, and Dethridge by partitioning $G_{\mathrm{Rubik}}$ into cosets of the Kociemba subgroup $H = \langle U, D, R^2, L^2, F^2, B^2 \rangle$ and certifying every coset representative modulo cube symmetries.
-
 ## Depends on
 
 - [Rubik's cube group](rubiks-cube-group.md)
@@ -21,7 +19,7 @@ The lower bound $20$ is witnessed explicitly by the *superflip* position (all $8
 
 ## Expansion
 
-Decompose into: (1) Reid's lower-bound certificate proving $d_{\mathrm{HTM}}(1, \text{superflip}) = 20$, (2) structure of Kociemba's subgroup $H = \langle U, D, R^2, L^2, F^2, B^2 \rangle$ of index $2{,}217{,}093{,}120$ and reduction by the $48$-element cube symmetry group to $55{,}882{,}296$ cosets (and $29{,}400$ symmetry-reduced edge-orientation/slice classes), and (3) certified bounded-depth set-solving verification showing every element of every coset has half-turn word length at most $20$.
+Decompose into: (1) Reid's lower-bound certificate proving $d_{\mathrm{HTM}}(1, \text{superflip}) = 20$, (2) structure of Kociemba's subgroup $H = \langle U, D, R^2, L^2, F^2, B^2 \rangle$ of index $2{,}217{,}093{,}120$ and reduction by the $48$-element cube symmetry group to $55{,}882{,}296$ cosets, and (3) certified bounded-depth set-solving verification showing every element of every coset has half-turn word length at most $20$.
 
 ## Sources
 

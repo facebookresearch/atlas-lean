@@ -6,8 +6,6 @@ For every integer $n \ge 2$, the diameter $f(n)$ of the pancake Cayley graph $P_
 
 $$f(n) \le \frac{5n + 5}{3}.$$
 
-Whereas the naive largest-element-first algorithm requires at most $2n - 3$ flips ($n \ge 3$), the Gates–Papadimitriou algorithm tracks maximal contiguous blocks of adjacent values and performs a case analysis showing that at least three new adjacencies are created for every five prefix reversals on average.
-
 ## Depends on
 
 - [Pancake Cayley graph and pancake number](pancake-cayley-graph.md)
