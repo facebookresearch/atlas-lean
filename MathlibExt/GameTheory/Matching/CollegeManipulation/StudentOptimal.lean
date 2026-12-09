@@ -99,8 +99,7 @@ acceptable college she has not yet applied to applies, in each round, to her `P_
 college. Each college `c` considers the students it holds together with its new applicants, holds
 the `P_c`-best acceptable ones up to its quota `q_c`, and rejects the others. The procedure stops
 when no student applies, and each student is matched to the college holding her. The
-student-optimal stable mechanism maps every reported profile `(P, q)` to this matching, and a
-student applies to a college while running it if she does so in some round.
+student-optimal stable mechanism maps every reported profile `(P, q)` to this matching.
 
 Source: F. Kojima and P. A. Pathak, "Incentives and stability in large two-sided matching
 markets", American Economic Review 99(3) (2009), 608–627 (read in the published article posted by
