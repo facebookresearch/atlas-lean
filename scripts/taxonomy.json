@@ -32068,6 +32068,7 @@
   "WantedExt/Physics/ComplexVelocityPotentialWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/ComptonGaugeCancellationWanted": {"to": "Physics/quantum-field-theory", "title": "Quantum electrodynamics"},
   "WantedExt/Physics/DecayRecoveryConstantSupplyWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Radioactive change and counting statistics"},
+  "WantedExt/Physics/FreezingSuperhorizonModesWanted": {"to": "Physics/physical-cosmology", "title": "The expanding universe", "folder": "expanding-universe"},
   "WantedExt/Physics/LocalEntropyBalanceWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Linear irreversible transport and Onsager reciprocal relations", "folder": "linear-irreversible-transport-and-onsager"},
   "WantedExt/Physics/PoinsotPolhodeWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Spacecraft attitude dynamics, topological obstructions, and momentum-exchange control", "folder": "spacecraft-attitude-dynamics-and-control"},
   "WantedExt/Physics/PolarizedBoxPotentialWanted": {"to": "Physics/fields-electromagnetism", "title": "Dielectrics"},
