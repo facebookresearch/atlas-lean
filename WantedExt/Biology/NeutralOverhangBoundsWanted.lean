@@ -19,14 +19,16 @@ namespace WantedExt.Biology.NeutralOverhangBoundsWanted
 open MeasureTheory ProbabilityTheory
 open WantedExt.Biology.GeometricIntergapLengthsWanted
 
-/-- `neutralDistance X ω = intergapLength X 0 ω + 1`: the number of sites from
+/-- **Number of sites up to and including the first indel**
+`neutralDistance X ω = intergapLength X 0 ω + 1`: the number of sites from
 site `0` up to and including the first indel. On paths with no indel its value is
 `1`, since `intergapLength` defaults to `0`; `geometric_intergap_lengths` states that
 such paths have probability zero under its hypotheses. -/
 noncomputable def neutralDistance {Ω : Type*} (X : ℕ → Ω → Bool) (ω : Ω) : ℝ :=
   (intergapLength X 0 ω : ℝ) + 1
 
-/-- `allocatedOverhang X Z ω = neutralDistance X ω + Z ω` for an arbitrary
+/-- **Neutral overhang after boundary sharing**
+`allocatedOverhang X Z ω = neutralDistance X ω + Z ω` for an arbitrary
 real-valued function `Z`. It represents neutral overhang after boundary sharing
 when `0 ≤ Z ω ≤` the other side's neutral distance, as assumed almost everywhere
 in `neutral_overhang_bounds`. -/
@@ -34,7 +36,8 @@ noncomputable def allocatedOverhang {Ω : Type*} (X : ℕ → Ω → Bool)
     (Z : Ω → ℝ) (ω : Ω) : ℝ :=
   neutralDistance X ω + Z ω
 
-/-- `excessCount H C ρ ℓmin = Σ_{ℓ ≥ ℓmin} (H ℓ - C * (1 - ρ) ^ ℓ)`:
+/-- **Signed excess of observed counts over the neutral prediction**
+`excessCount H C ρ ℓmin = Σ_{ℓ ≥ ℓmin} (H ℓ - C * (1 - ρ) ^ ℓ)`:
 the signed excess of observed counts over the neutral prediction
 `neutralHistogram C ρ ℓ = C * (1 - ρ) ^ ℓ`. This is a `tsum` over all lengths,
 with summands `0` below `ℓmin` and value `0` when the series is not summable. -/
@@ -42,7 +45,8 @@ noncomputable def excessCount (H : ℕ → ℝ) (C : ℝ) (ρ : unitInterval)
     (ℓmin : ℕ) : ℝ :=
   ∑' ℓ : ℕ, if ℓmin ≤ ℓ then H ℓ - neutralHistogram C ρ ℓ else 0
 
-/-- `purifiedMass F c ℓmin = Σ_{ℓ ≥ ℓmin} F ℓ * (ℓ - c ℓ)`, a `tsum`
+/-- **Indel-purified material in the tail**
+`purifiedMass F c ℓmin = Σ_{ℓ ≥ ℓmin} F ℓ * (ℓ - c ℓ)`, a `tsum`
 over the tail `ℓ ≥ ℓmin`, with summands `0` below the cutoff and value `0` when
 the series is not summable. In `neutral_overhang_bounds` it represents
 indel-purified material when `F` counts selection-attributed segments and `c`
