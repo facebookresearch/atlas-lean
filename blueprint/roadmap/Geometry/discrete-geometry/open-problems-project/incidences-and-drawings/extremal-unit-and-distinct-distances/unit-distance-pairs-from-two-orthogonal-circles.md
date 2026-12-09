@@ -8,11 +8,13 @@ $$
 
 ordered pairs $(u,v)\in P\times P$ at Euclidean distance one.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Number of unit distances](../../../part-01/distinct-and-unit-distances/unit-dist-num.md), with both orientations counted here.
 
-## Proof depends on
+Proof prerequisites:
 
 - A circle of positive radius has arbitrarily many distinct points.
 - Euclidean squared distance is the sum of the squared coordinate differences.
