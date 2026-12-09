@@ -1,3 +1,5 @@
 # Information-dependent vaccination in immuno-epidemic models
 
-- [Final-size bound under information-driven vaccination with distributed recovery](final-size-bound-under-information-driven-vaccination-with-distributed-recovery.md)
+- [Final Size Function](final-size-function.md)
+- [Final Size Level](final-size-level.md)
+- [Final-size relations under information-driven vaccination with distributed recovery](final-size-relations-under-information-driven-vaccination-with-distributed-recovery.md)

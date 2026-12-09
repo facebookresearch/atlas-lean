@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.LocalIsomorphismClassesSimpleTdlcKourovka19Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.22 (P.-E. Caprace). UnsolvedMath record
-UM-00701570 (`KOU-19.22`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701570 (`KOU-19.22`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Groups in `𝒮` are Hausdorff topological groups in `Type`; compactly generated means generated as a
 group by a compact subset; topologically simple means nontrivial with no closed normal subgroups

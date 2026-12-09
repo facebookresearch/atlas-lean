@@ -1,33 +1,21 @@
 # Effective sample size multiplier of a mixed-model association test
 
-Let $y \in \mathbb{R}^N$ be a standardized quantitative trait and $w \in \mathbb{R}^N$ a standardized genotype vector, with model $y \sim \mathcal{N}(w\beta, \Sigma_y)$ and known positive definite trait covariance $\Sigma_y$ (in practice $\Sigma_y = \sum_k \sigma_k^2 R_k + \sigma_r^2 I$ with variance components estimated by REML). The generalized least squares (LMM) estimator and Wald statistic are
+Let $V$ be a positive definite $N\times N$ matrix, $N \ge 1$, and $w\in\mathbb{R}^N$, $w\neq 0$. Write $q=w^\top V^{-1}w$, $v$ for the GLS sampling variance and $v_{LR}$ for the sampling variance with identity covariance. Then $q>0$ and $v=1/q>0$. For every $y$, the GLS estimate is $\hat\beta=w^\top V^{-1}y/q$ and $s_{\mathrm{LMM}}=\hat\beta^2/v$.
 
-$$\hat\beta_{\mathrm{LMM}} = \frac{w^\top \Sigma_y^{-1} y}{w^\top \Sigma_y^{-1} w}, \qquad \operatorname{var}(\hat\beta_{\mathrm{LMM}}) = \frac{1}{w^\top \Sigma_y^{-1} w}, \qquad s_{\mathrm{LMM}} = \frac{(w^\top \Sigma_y^{-1} y)^2}{w^\top \Sigma_y^{-1} w},$$
+If $Y\sim\mathcal N(\beta w,V)$, then $\operatorname{var}\hat\beta=v$, and $s_{\mathrm{LMM}}$ has the noncentral $\chi^2_1$ law with noncentrality $\beta^2/v=\beta^2q$ (the central $\chi^2_1$ law when $\beta=0$). For $0<\alpha<1$ and $c$ with $F_{\chi^2_1}(c)=1-\alpha$, $P(s_{\mathrm{LMM}}>c)=1-F_{\chi^2_1(\beta^2/v)}(c)$, which equals $\alpha$ when $\beta=0$. If $Y_{LR}\sim\mathcal N(\beta w,I)$, the least-squares estimate has variance $v_{LR}$, and $v_{LR}=1/(w^\top w)$.
 
-while linear regression on unrelated individuals has $\operatorname{var}(\hat\beta_{\mathrm{LR}}) \approx 1/N$. Under the alternative the noncentrality parameter of the $\chi^2_1$ statistic is $\mathrm{NCP}_\beta = \beta^2 / \operatorname{var}(\hat\beta)$, and power is $1 - F(\chi^2_{1,1-\alpha} \mid 1, \mathrm{NCP}_\beta)$. The **ESS multiplier** is
+The ESS multiplier $\gamma=v_{LR}/v$ equals the ratio of the two noncentralities for $\beta\neq0$; $\gamma=q/(w^\top w)$, $\mathrm{ESS}=N\gamma=Nq/(w^\top w)$, and the benchmark multiplier is $q/N$. If $w^\top w=N$, then $v_{LR}=1/N$, $\gamma=q/N$ and $\mathrm{ESS}=q$. If $\varepsilon\ge0$ and $|Nv_{LR}-1|\le\varepsilon$, then $|\gamma-q/N|\le\varepsilon\,q/N$.
 
-$$\gamma_\beta = \frac{\mathrm{NCP}_{\beta,\mathrm{LMM}}}{\mathrm{NCP}_{\beta,\mathrm{LR}}} \approx \frac{w^\top \Sigma_y^{-1} w}{N}, \qquad \mathrm{ESS} = N\gamma_\beta .$$
+If $W$ has square-integrable, mean-zero coordinates with covariance $S$, then $E[W^\top AW]=\operatorname{tr}(AS)$ for every $A$, and the benchmark multiplier of $W$ has mean $\operatorname{tr}(V^{-1}S)/N$. If $V=\sigma_g^2G+\sigma_r^2I$ with $G$ symmetric with eigenvalues $\lambda_i$, then $\operatorname{tr}(V^{-1})/N=N^{-1}\sum_i(\sigma_g^2\lambda_i+\sigma_r^2)^{-1}$. If $V=\sigma_a^2K+\sigma_r^2I$ with $K$ positive semidefinite with eigenvalues $\lambda_i$, then $\operatorname{tr}(V^{-1}K)/N=N^{-1}\sum_i\lambda_i/(\sigma_a^2\lambda_i+\sigma_r^2)$, which equals $N^{-1}\sum_i(\sigma_a^2+\sigma_r^2/\lambda_i)^{-1}$ when every $\lambda_i\neq0$.
 
-**Trace approximation.** If $w$ is a random vector with mean $0$ and covariance $\Sigma_w$ (identity for unrelated individuals, the kinship matrix $K$ for pedigrees), then $\mathbb{E}[w^\top A w] = \operatorname{tr}(A \Sigma_w)$, so
+## Remarks
 
-$$\gamma_\beta \approx \frac{\operatorname{tr}(\Sigma_y^{-1} \Sigma_w)}{N}.$$
+The source's claims beyond the statement above.
 
-For $\Sigma_y = \sigma_g^2 G + \sigma_r^2 I$ with symmetric $G$ having eigenvalues $\lambda_1, \dots, \lambda_N$ and unrelated individuals ($\Sigma_w = I$), this is $\gamma_\beta \approx N^{-1} \sum_i (\sigma_g^2 \lambda_i + \sigma_r^2)^{-1}$; for families with $\Sigma_y = \sigma_a^2 K + \sigma_r^2 I$ and $\Sigma_w = K$, it is $\gamma_\beta \approx N^{-1}\sum_i (\sigma_a^2 + \sigma_r^2 / \lambda_i^K)^{-1}$.
-
-## Depends on
-
-- [Generalized least-squares matrix](../../../../../Probability/linear-models-multivariate/generalized-least-squares/gls-matrix.md): with a single regressor $w$
-- [Mixed-model association chi-squared statistic](../../proximal-contamination-in-mixed-model-associatio/mm-chi-sq.md): the statistic $s_{\mathrm{LMM}}$
-- [Ordinary least-squares estimator](../../../../../Probability/linear-models-multivariate/ordinary-least-squares/sampling-properties-of-the-ordinary-least-square/ols-estimator.md): the linear-regression comparison
-- [Chi-square distribution](../../../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
-
-## Proof depends on
-
-- [Local power of the likelihood-ratio test](../../../../../Probability/hypothesis-testing/local-power-of-the-likelihood-ratio-test/tendsto-in-distribution-two-mul-log-like-2.md): the noncentral $\chi^2_1$ law of the statistic under the alternative
-
-## Expansion
-
-The LMM statistic is the GLS Wald test, so its NCP is $\beta^2 w^\top \Sigma_y^{-1} w$, and the ratio to the regression NCP $\beta^2 N$ gives $\gamma_\beta$. For a random vector $X$ with mean $\mu$ and covariance $\Sigma$, $\mathbb{E}[X^\top A X] = \operatorname{tr}(A\Sigma) + \mu^\top A \mu$; with $\mu = 0$ only the trace remains. Diagonalizing $G$ (or $K$) simultaneously diagonalizes $\Sigma_y$, which turns the trace into the eigenvalue sums. A gene–environment interaction test is handled identically with $v = w \circ d$ in place of $w$ and $\Sigma_v = D \circ \Sigma_w$, $D_{ij} = d_i d_j$, giving $\gamma_\delta \approx \operatorname{tr}(\Sigma_y^{-1}(D \circ \Sigma_w))/N$. When modelling relatedness as a random effect removes trait variance from the residual, $\gamma_\beta > 1$ and the LMM behaves like a larger unrelated sample; the empirical analogue is the median ratio of squared standard errors $\operatorname{var}(\hat\beta_{\mathrm{LR}})/\operatorname{var}(\hat\beta_{\mathrm{LMM}})$ over random variants.
+- Methods, for a standardized trait $y$ and a genotype "standardized so that $w^T w = N$, and assuming $\sigma_r^2 \approx 1$", Eq. (6): "$\operatorname{var}(\hat\beta_{LR}) = \frac{\sigma_r^2}{w^T w} \approx \frac{1}{N}$".
+- Methods, Eq. (17): "Plugging the variances defined in Equations 3 and 6 into the ratio and approximating $\operatorname{var}(\hat\beta_{LR})$ with $1/N$, we define the ESS multiplier as: $\gamma_\beta = \frac{NCP_{\beta,\mathrm{LMM}}}{NCP_{\beta,LR}} = \frac{\beta^2/\operatorname{var}(\hat\beta_{\mathrm{LMM}})}{\beta^2/\operatorname{var}(\hat\beta_{LR})} \approx \frac{w^T \Sigma_y^{-1} w}{N}$", and "the effective sample is defined as $\mathrm{ESS} = N\gamma_\beta \approx w^T \Sigma_y^{-1} w$."
+- Methods, Eqs. (22) and (24), as printed: "$E(X^T A X) = tr(A\Sigma) + \mu^T \Sigma \mu$", and "Because the variables $w$ and $v$ are standardized, we obtain the following approximations: $w^T \Sigma_y^{-1} w \approx E(w^T \Sigma_y^{-1} w) = tr(\Sigma_y^{-1} \Sigma_w)$".
+- Results, Eqs. (27), (28) and (30): "$\gamma_\beta \approx tr(\Sigma_y^{-1} \Sigma_w)/N$", "$\gamma_\beta(\text{Families}) \approx tr((\sigma_a^2 K + \sigma_r^2 I)^{-1} K)/N = \sum_{i=1}^N (\sigma_a^2 + \sigma_r^2 (\lambda_i^K)^{-1})^{-1}/N$" and "$\gamma_\beta(\text{Unrelated + GRM}) \approx tr((\sigma_g^2 G + \sigma_r^2 I)^{-1})/N = \sum_{i=1}^N (\sigma_g^2 \lambda_i^G + \sigma_r^2)^{-1}/N$".
 
 ## Sources
 

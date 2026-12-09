@@ -24,3 +24,5 @@ product of transvections, which reduces to the case $n = 2$.
 - [Transvection mem closure](transvection-mem-closure.md)
 - [Diagonal pair mem closure](diagonal-pair-mem-closure.md)
 - [Transvection mem closure conj upper Triangular](transvection-mem-closure-conj-upper-tria.md)
+- [Every square matrix over a field is `L · D · L'` with at most `N²` transvections](exists-list-transvec-mul-diagonal-mul-li.md)
+- [Invertible matrices over `𝔽₂` are products of at most `N²` transvections](exists-list-transvec-prod-eq-length-le-o.md)

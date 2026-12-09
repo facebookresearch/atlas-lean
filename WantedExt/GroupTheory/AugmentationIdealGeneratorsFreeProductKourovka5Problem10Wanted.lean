@@ -30,7 +30,8 @@ namespace MathlibExt.GroupTheory.AugmentationIdealGeneratorsFreeProductKourovka5
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.10 (K. W.
-Gruenberg). UnsolvedMath record UM-00700294 (`KOU-5.10`), dataset ulamai/UnsolvedMath v1.8.0.
+Gruenberg). UnsolvedMath record UM-00700294 (`KOU-5.10`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `E = H * K` is `Monoid.Coprod H K`. Right ideals of the integral group ring `ℤE = MonoidAlgebra ℤ E`
 are Mathlib's right submodules `Submodule (ℤE)ᵐᵒᵖ (ℤE)`. The augmentation ideal `e` of `ℤE` is the

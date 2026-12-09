@@ -108,22 +108,9 @@ lemma fsm_reach_inl_inl (a b : V) :
 
 lemma fsm_reach_inr_inr (a b : W) :
     (G ⊕g H).Reachable (Sum.inr a) (Sum.inr b) ↔ H.Reachable a b := by
-  constructor
-  · intro h
-    rw [reachable_eq_reflTransGen] at h ⊢
-    have key : ∀ x, Relation.ReflTransGen (G ⊕g H).Adj (Sum.inr a) x →
-        ∃ a', x = Sum.inr a' ∧ Relation.ReflTransGen H.Adj a a' := by
-      intro x hx
-      induction hx with
-      | refl => exact ⟨a, rfl, Relation.ReflTransGen.refl⟩
-      | @tail y z hprev hadj ih =>
-        obtain ⟨a', rfl, hra'⟩ := ih
-        match z, hadj with
-        | Sum.inr c', hadj => exact ⟨c', rfl, hra'.tail (by simpa using hadj)⟩
-        | Sum.inl c', hadj => simp at hadj
-    obtain ⟨a', haeq, hra'⟩ := key (Sum.inr b) h
-    cases haeq; exact hra'
-  · rintro ⟨p⟩; exact ⟨p.map Embedding.sumInr.toHom⟩
+  -- The swap isomorphism `G ⊕g H ≃g H ⊕g G` sends `Sum.inr` to `Sum.inl`.
+  rw [← fsm_reach_inl_inl H G a b]
+  exact (Iso.sumComm.reachable_iff (u := Sum.inr a) (v := Sum.inr b)).symm
 
 end Reach
 

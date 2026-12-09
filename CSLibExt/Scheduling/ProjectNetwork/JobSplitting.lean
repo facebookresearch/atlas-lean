@@ -157,6 +157,36 @@ theorem isPrecedenceFeasible_input {J : Type*} {G : Digraph J} {d : J → ℕ}
   have h2 : τ (.output i) + 0 ≤ τ (.input j) := hτ (.precedence i j h)
   show τ (.input i) + d i ≤ τ (.input j)
   omega
+private noncomputable def transGenSucc {J : Type*} [Fintype J] (r : J → J → Prop) (j : J) :
+    Finset J := by
+  classical
+  exact Finset.univ.filter (fun i => Relation.TransGen r j i)
+private theorem transGenSucc_card_lt {J : Type*} [Fintype J] {r : J → J → Prop}
+    (hirr : ∀ v, ¬ Relation.TransGen r v v) {j k : J} (hjk : r j k) :
+    (transGenSucc r k).card < (transGenSucc r j).card := by
+  apply Finset.card_lt_card
+  rw [Finset.ssubset_iff_subset_ne]
+  constructor
+  · intro x hx
+    simp only [transGenSucc, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
+    exact Relation.TransGen.head hjk hx
+  · intro heq
+    have hk : k ∈ transGenSucc r j := by
+      simp only [transGenSucc, Finset.mem_filter, Finset.mem_univ, true_and]
+      exact Relation.TransGen.single hjk
+    rw [← heq] at hk
+    simp only [transGenSucc, Finset.mem_filter, Finset.mem_univ, true_and] at hk
+    exact hirr k hk
+private theorem wf_of_card_measure {J : Type*} {r : J → J → Prop}
+    (m : J → Finset J) (h : ∀ i j, r i j → (m i).card < (m j).card) :
+    WellFounded r := by
+  refine Subrelation.wf ?_ (measure (fun j => (m j).card)).wf
+  intro a b hab
+  exact h a b hab
+private theorem wf_conv_of_acyclic {J : Type*} [Finite J] {G : Digraph J} (hG : G.IsAcyclic) :
+    WellFounded (fun k j => G.Adj j k) :=
+  wf_of_card_measure (@transGenSucc J (Fintype.ofFinite J) G.Adj)
+    (fun _ _ hij => @transGenSucc_card_lt J (Fintype.ofFinite J) _ hG _ _ hij)
 /-- Finish times agree, network to table, finish part: for a finite acyclic table, the project
 finish of the start ticks read off the input events of a feasible event schedule is at most the
 sink event time. Acyclicity is needed: a cyclic part of the table that cannot reach the sink
@@ -165,59 +195,16 @@ theorem projectFinish_input_le_sink {J : Type*} [Fintype J] {G : Digraph J} {d :
     (hG : G.IsAcyclic) {τ : SplitEvent J → ℕ}
     (hτ : IsFeasibleSchedule (splitTail G) (splitHead G) (splitDuration G d) τ) :
     projectFinish d (fun j => τ (.input j)) ≤ τ .sink := by
-  classical
   have hout : ∀ j, τ (.output j) ≤ τ .sink := by
-    suffices h : ∀ (n : ℕ) (j : J),
-        (Finset.univ.filter (fun k => Relation.TransGen G.Adj j k ∨ k = j)).card ≤ n →
-        τ (.output j) ≤ τ .sink from fun j => h _ j le_rfl
-    intro n
-    induction n with
-    | zero =>
-        intro j hj
-        have hmem : j ∈ Finset.univ.filter (fun k => Relation.TransGen G.Adj j k ∨ k = j) :=
-          Finset.mem_filter.mpr ⟨Finset.mem_univ j, Or.inr rfl⟩
-        have hcard0 : (Finset.univ.filter (fun k => Relation.TransGen G.Adj j k ∨ k = j)).card = 0 := by
-          omega
-        have h0 : Finset.univ.filter (fun k => Relation.TransGen G.Adj j k ∨ k = j) = ∅ :=
-          Finset.card_eq_zero.mp hcard0
-        rw [h0] at hmem
-        simp at hmem
-    | succ n ih =>
-        intro j hj
+    intro j
+    induction j using (wf_conv_of_acyclic hG).induction with
+    | h j ih =>
         by_cases hfin : ∀ k, ¬ G.Adj j k
         · have h : τ (.output j) + 0 ≤ τ .sink := hτ (.toSink j hfin)
           omega
         · simp only [not_forall, not_not] at hfin
           obtain ⟨k, hkj⟩ := hfin
-          have hsub : Finset.univ.filter (fun x => Relation.TransGen G.Adj k x ∨ x = k) ⊂
-              Finset.univ.filter (fun x => Relation.TransGen G.Adj j x ∨ x = j) := by
-            rw [Finset.ssubset_iff_subset_ne]
-            constructor
-            · intro x hx
-              simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-              cases hx with
-              | inl h => exact Or.inl (Relation.TransGen.trans (Relation.TransGen.single hkj) h)
-              | inr h =>
-                  subst h
-                  exact Or.inl (Relation.TransGen.single hkj)
-            · intro heq
-              have hmemR : j ∈ Finset.univ.filter (fun x => Relation.TransGen G.Adj j x ∨ x = j) :=
-                Finset.mem_filter.mpr ⟨Finset.mem_univ j, Or.inr rfl⟩
-              have hmemL : j ∈ Finset.univ.filter (fun x => Relation.TransGen G.Adj k x ∨ x = k) := by
-                rw [heq]
-                exact hmemR
-              simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hmemL
-              cases hmemL with
-              | inl h => exact hG j (Relation.TransGen.trans (Relation.TransGen.single hkj) h)
-              | inr h =>
-                  rw [h] at hkj
-                  exact hG k (Relation.TransGen.single hkj)
-          have hcard := Finset.card_lt_card hsub
-          have hlt : (Finset.univ.filter (fun x => Relation.TransGen G.Adj k x ∨ x = k)).card < n + 1 :=
-            lt_of_lt_of_le hcard hj
-          have hle : (Finset.univ.filter (fun x => Relation.TransGen G.Adj k x ∨ x = k)).card ≤ n := by
-            omega
-          have ihk := ih k hle
+          have ihk := ih k hkj
           have hprec : τ (.output j) + 0 ≤ τ (.input k) := hτ (.precedence j k hkj)
           have hjob : τ (.input k) + d k ≤ τ (.output k) := hτ (.job k)
           omega
@@ -334,36 +321,6 @@ private theorem walk_input_jobs_nil {J : Type*} {G : Digraph J} {j₀ : J} {d : 
     subst ha
     rw [List.filterMap_cons_some (f := SplitArc.job?) rfl] at hempty
     simp at hempty
-private noncomputable def transGenSucc {J : Type*} [Fintype J] (r : J → J → Prop) (j : J) :
-    Finset J := by
-  classical
-  exact Finset.univ.filter (fun i => Relation.TransGen r j i)
-private theorem transGenSucc_card_lt {J : Type*} [Fintype J] {r : J → J → Prop}
-    (hirr : ∀ v, ¬ Relation.TransGen r v v) {j k : J} (hjk : r j k) :
-    (transGenSucc r k).card < (transGenSucc r j).card := by
-  apply Finset.card_lt_card
-  rw [Finset.ssubset_iff_subset_ne]
-  constructor
-  · intro x hx
-    simp only [transGenSucc, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-    exact Relation.TransGen.head hjk hx
-  · intro heq
-    have hk : k ∈ transGenSucc r j := by
-      simp only [transGenSucc, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact Relation.TransGen.single hjk
-    rw [← heq] at hk
-    simp only [transGenSucc, Finset.mem_filter, Finset.mem_univ, true_and] at hk
-    exact hirr k hk
-private theorem wf_of_card_measure {J : Type*} {r : J → J → Prop}
-    (m : J → Finset J) (h : ∀ i j, r i j → (m i).card < (m j).card) :
-    WellFounded r := by
-  refine Subrelation.wf ?_ (measure (fun j => (m j).card)).wf
-  intro a b hab
-  exact h a b hab
-private theorem wf_conv_of_acyclic {J : Type*} [Finite J] {G : Digraph J} (hG : G.IsAcyclic) :
-    WellFounded (fun k j => G.Adj j k) :=
-  wf_of_card_measure (@transGenSucc J (Fintype.ofFinite J) G.Adj)
-    (fun _ _ hij => @transGenSucc_card_lt J (Fintype.ofFinite J) _ hG _ _ hij)
 private theorem walk_source_output {J : Type*} [Finite J] {G : Digraph J} (hG : G.IsAcyclic)
     (j : J) : ∃ l, IsArcWalk (splitTail G) (splitHead G) .source (.output j) l := by
   refine WellFounded.fix
@@ -371,14 +328,7 @@ private theorem walk_source_output {J : Type*} [Finite J] {G : Digraph J} (hG : 
     (Digraph.isAcyclic_iff_wellFounded.mp hG) ?_ j
   intro j IH
   by_cases hstart : ∀ i, ¬ G.Adj i j
-  · refine ⟨[.fromSource j hstart, .job j], ?_⟩
-    apply walk_cons
-    · rfl
-    · exact walk_singleton rfl rfl
-    · intro b hb
-      simp at hb
-      subst hb
-      rfl
+  · exact ⟨[.fromSource j hstart, .job j], walk_cons_mk rfl (walk_singleton rfl rfl)⟩
   · have hex : ∃ i, G.Adj i j := by
       by_contra hcon
       exact hstart (fun i hij => hcon ⟨i, hij⟩)
@@ -403,18 +353,7 @@ private theorem walk_output_sink {J : Type*} [Finite J] {G : Digraph J} (hG : G.
       exact hfin (fun k hjk => hcon ⟨k, hjk⟩)
     obtain ⟨k, hjk⟩ := hex
     obtain ⟨w, hw⟩ := IH k hjk
-    refine ⟨.precedence j k hjk :: .job k :: w, ?_⟩
-    apply walk_cons
-    · rfl
-    · apply walk_cons
-      · rfl
-      · exact hw
-      · have hhead' := hw.2.1
-        exact fun b hb => (hhead' b hb).symm
-    · intro b hb
-      simp at hb
-      subst hb
-      rfl
+    exact ⟨.precedence j k hjk :: .job k :: w, walk_cons_mk rfl (walk_cons_mk rfl hw)⟩
 private theorem walk_jobs_aux {J : Type*} {G : Digraph J} :
     ∀ (l : List (SplitArc G)) (o d : SplitEvent J),
       IsArcWalk (splitTail G) (splitHead G) o d l →
@@ -569,19 +508,8 @@ private theorem exists_walk_output_of_chain {J : Type*} {G : Digraph J} :
       subst he
       exact hlast j (by simp)
     obtain ⟨l', hl', hfm'⟩ := IH hc' hlast' j hpair hi'
-    refine ⟨.precedence i j hij :: .job j :: l', ?_, ?_⟩
-    · apply walk_cons
-      · rfl
-      · apply walk_cons
-        · rfl
-        · exact hl'
-        · obtain ⟨-, hhead', -, -⟩ := hl'
-          exact fun b hb => (hhead' b hb).symm
-      · intro b hb
-        simp at hb
-        subst hb
-        rfl
-    · rw [List.filterMap_cons_none (f := SplitArc.job?) rfl, List.filterMap_cons_some (f := SplitArc.job?) rfl, hfm']
+    refine ⟨.precedence i j hij :: .job j :: l', walk_cons_mk rfl (walk_cons_mk rfl hl'), ?_⟩
+    rw [List.filterMap_cons_none (f := SplitArc.job?) rfl, List.filterMap_cons_some (f := SplitArc.job?) rfl, hfm']
 private theorem chain_sum_le_of_head {J : Type*} [Fintype J] {G : Digraph J} {d s : J → ℕ}
     (hs : IsPrecedenceFeasible G d s) :
     ∀ (c : List J), c.IsChain G.Adj → ∀ j ∈ c.head?, s j + (c.map d).sum ≤ projectFinish d s := by
@@ -643,19 +571,8 @@ theorem exists_isArcWalk_filterMap_job?_eq {J : Type*} {G : Digraph J} {c : List
       subst he
       exact hfinish j (by simp)
     obtain ⟨l', hl', hfm'⟩ := exists_walk_output_of_chain c' hc' hlast' j hpair hi'
-    refine ⟨.fromSource j hstart' :: .job j :: l', ?_, ?_⟩
-    · apply walk_cons
-      · rfl
-      · apply walk_cons
-        · rfl
-        · exact hl'
-        · obtain ⟨-, hhead', -, -⟩ := hl'
-          exact fun b hb => (hhead' b hb).symm
-      · intro b hb
-        simp at hb
-        subst hb
-        rfl
-    · rw [List.filterMap_cons_none (f := SplitArc.job?) rfl, List.filterMap_cons_some (f := SplitArc.job?) rfl, hfm']
+    refine ⟨.fromSource j hstart' :: .job j :: l', walk_cons_mk rfl (walk_cons_mk rfl hl'), ?_⟩
+    rw [List.filterMap_cons_none (f := SplitArc.job?) rfl, List.filterMap_cons_some (f := SplitArc.job?) rfl, hfm']
 /-- Critical-path lower bound for the job table, transported from the owner bound
 through the split network: under precedence-feasible start ticks, the project finish is at
 least the total duration of every precedence chain of jobs, a critical (longest) chain
@@ -699,12 +616,7 @@ theorem exists_isArcWalk_source_sink {J : Type*} [Finite J] {G : Digraph J} (hG 
         · exact hw
         · rfl
     · obtain ⟨w, hw⟩ := walk_output_sink hG j
-      refine ⟨.job j :: w, ?_⟩
-      apply walk_cons
-      · rfl
-      · exact hw
-      · have hhead' := hw.2.1
-        exact fun b hb => (hhead' b hb).symm
+      exact ⟨.job j :: w, walk_cons_mk rfl hw⟩
   | output j =>
     constructor
     · exact walk_source_output hG j
@@ -944,85 +856,8 @@ private theorem transGen_of_chain_append {J : Type*} {G : Digraph J} {b : J}
       exact (Relation.TransGen.single had).trans (ih hchain)
 private theorem isChain_jobs {J : Type*} {G : Digraph J} {o d : SplitEvent J}
     {l : List (SplitArc G)} (hl : IsArcWalk (splitTail G) (splitHead G) o d l) :
-    (l.filterMap SplitArc.job?).IsChain G.Adj := by
-  induction l generalizing o with
-  | nil => exact List.isChain_nil
-  | cons a rest ih =>
-      obtain ⟨htail, hrest⟩ := walk_cons_pair hl
-      have ih' : (rest.filterMap SplitArc.job?).IsChain G.Adj := ih hrest
-      cases a with
-      | job j =>
-          have hfm : (SplitArc.job (G := G) j :: rest).filterMap SplitArc.job? =
-              j :: rest.filterMap SplitArc.job? := by
-            simp [SplitArc.job?]
-          rw [hfm]
-          cases hfr : rest.filterMap SplitArc.job? with
-          | nil => exact List.isChain_singleton j
-          | cons j' rest' =>
-              have hchain : (j' :: rest').IsChain G.Adj := by rw [← hfr]; exact ih'
-              have hmem : j' ∈ rest.filterMap SplitArc.job? := by
-                rw [hfr]
-                exact List.mem_cons_self
-              obtain ⟨a', ha'mem, ha'job⟩ := List.mem_filterMap.mp hmem
-              have ha'eq : a' = SplitArc.job (G := G) j' := by
-                cases a' with
-                | job j'' =>
-                    have hjj : j'' = j' := by simpa [SplitArc.job?] using ha'job
-                    cases hjj
-                    rfl
-                | precedence _ _ _ => simp [SplitArc.job?] at ha'job
-                | fromSource _ _ => simp [SplitArc.job?] at ha'job
-                | toSink _ _ => simp [SplitArc.job?] at ha'job
-                | sourceSink => simp [SplitArc.job?] at ha'job
-              have hjobmem : SplitArc.job (G := G) j' ∈ rest := by
-                rw [← ha'eq]
-                exact ha'mem
-              obtain ⟨pre, jf, post, hsplit, hfree⟩ := split_first_job ⟨j', hjobmem⟩
-              have hfmpre : pre.filterMap SplitArc.job? = [] :=
-                List.filterMap_eq_nil_iff.mpr hfree
-              have hfmrest : rest.filterMap SplitArc.job? =
-                  jf :: post.filterMap SplitArc.job? := by
-                simp [hsplit, List.filterMap_append, hfmpre, SplitArc.job?]
-              rw [hsplit, List.append_assoc] at hrest
-              obtain ⟨m1, hpre, hmid⟩ := walk_append hrest
-              obtain ⟨m2, hsing, hpost⟩ := walk_append hmid
-              obtain ⟨hm1, hm2⟩ := walk_singleton_job hsing
-              subst hm1
-              subst hm2
-              have hprene : pre ≠ [] := by
-                intro hnil
-                subst hnil
-                obtain ⟨hpe, _, _, _⟩ := hpre
-                have hcontra : SplitEvent.output j = SplitEvent.input jf := hpe rfl
-                cases hcontra
-              have hedge : G.Adj j jf := adj_of_walk_output_input hpre hfree hprene
-              rw [hfr] at hfmrest
-              cases hfmrest
-              exact List.isChain_cons_cons.mpr ⟨hedge, hchain⟩
-      | precedence i j h =>
-          have hfm : (SplitArc.precedence (G := G) i j h :: rest).filterMap
-              SplitArc.job? = rest.filterMap SplitArc.job? := by
-            simp [List.filterMap_cons, SplitArc.job?]
-          rw [hfm]
-          exact ih'
-      | fromSource j h =>
-          have hfm : (SplitArc.fromSource (G := G) j h :: rest).filterMap
-              SplitArc.job? = rest.filterMap SplitArc.job? := by
-            simp [List.filterMap_cons, SplitArc.job?]
-          rw [hfm]
-          exact ih'
-      | toSink j h =>
-          have hfm : (SplitArc.toSink (G := G) j h :: rest).filterMap
-              SplitArc.job? = rest.filterMap SplitArc.job? := by
-            simp [List.filterMap_cons, SplitArc.job?]
-          rw [hfm]
-          exact ih'
-      | sourceSink =>
-          have hfm : (SplitArc.sourceSink (G := G) :: rest).filterMap
-              SplitArc.job? = rest.filterMap SplitArc.job? := by
-            simp [List.filterMap_cons, SplitArc.job?]
-          rw [hfm]
-          exact ih'
+    (l.filterMap SplitArc.job?).IsChain G.Adj :=
+  (walk_jobs_aux l o d hl).1
 private theorem jobfree_of_no_job {J : Type*} {G : Digraph J} {l : List (SplitArc G)}
     (h : ¬ ∃ j, SplitArc.job (G := G) j ∈ l) : ∀ a ∈ l, a.job? = none := by
   intro a ha

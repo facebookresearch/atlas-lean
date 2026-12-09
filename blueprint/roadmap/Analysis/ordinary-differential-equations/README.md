@@ -4,11 +4,13 @@ Existence and uniqueness (Cauchy–Peano, Picard, maximal solutions), linear sys
 
 - [Comparison theorems for Riccati equations](comparison-theorems-for-riccati-equations/README.md)
 - [Contractive solutions](contractive-solutions/README.md)
+- [Delay differential equations](delay-differential-equations/README.md)
 - [Dependence on initial data](dependence-on-initial-data/README.md)
 - [Green's operator of the Dirichlet Laplacian on \[0, 1\]](green-s-operator-of-the-dirichlet-laplacian-on-0/README.md)
 - [Mechanical and engineering models](mechanical-and-engineering-models/README.md)
 - [Hyperbolic motions in the N-body problem](hyperbolic-motions-in-the-n-body-problem/README.md)
 - [Lyapunov's indirect method](lyapunov-s-indirect-method/README.md)
+- [Matrix Jacobi equations](matrix-jacobi-equations/README.md)
 - [Maximal solutions and global existence](maximal-solutions-and-global-existence/README.md)
 - [Linear systems and fundamental matrices](linear-systems-and-fundamental-matrices/README.md)
 - [One-parameter groups of matrices](one-parameter-groups-of-matrices/README.md)

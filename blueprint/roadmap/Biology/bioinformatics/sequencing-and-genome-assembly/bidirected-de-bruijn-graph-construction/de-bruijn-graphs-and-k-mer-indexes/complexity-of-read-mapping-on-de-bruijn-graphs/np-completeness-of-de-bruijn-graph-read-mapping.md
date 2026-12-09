@@ -11,7 +11,7 @@ The hardness already holds for $k = 2$, with an alphabet that grows with the ins
 ## Depends on
 
 - [NP-completeness of read mapping on labelled graphs](np-completeness-of-read-mapping-on-labelled-graphs.md)
-- [De Bruijn multigraph of a string](../../../de-bruijn-graph-genome-assembly/de-bruijn-edges.md)
+- [Compacted de Bruijn graph and unitigs](../../../de-bruijn-graph-genome-assembly/compacted-de-bruijn-graph-and-unitigs.md)
 
 ## Expansion
 

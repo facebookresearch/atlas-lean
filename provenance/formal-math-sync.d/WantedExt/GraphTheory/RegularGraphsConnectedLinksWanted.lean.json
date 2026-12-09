@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/RegularGraphsConnectedLinksWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "372014f34f0291c2f10dddaf7e874fd82a2d1147c161f30a224568dfb5ab8a77", "rationale": "ATLAS-side docstring edit not in formal-math (#9876): the docstrings state the normalisation and counting conventions of their definitions (Set.ncard and Nat.card give 0 on infinite sets; ENNReal inverts 0 to infinity). No statement changes. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "41aac7dba70be5e6785fde5b6dbf4c5f9084c7147a61d5fe49fea34d37615f37"}
+  ]
+}

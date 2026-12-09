@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Complex/KoebeQuarter.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d4e078c29135846c2725b918ba9a394288acd2e350e95327adbb1587c9441171", "rationale": "Record the ATLAS-side changes already merged in 59e4f9950d98b221258e28b261726b9733f68317 (Restate complex analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "2e41447392a57369908674de40040dbd8030e3640b6ee053074384885edc79d9"}
+  ]
+}

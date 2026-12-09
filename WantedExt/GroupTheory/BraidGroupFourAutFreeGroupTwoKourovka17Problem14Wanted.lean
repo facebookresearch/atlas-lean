@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.BraidGroupFourAutFreeGroupTwoKourovka17Problem1
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.14 (V. G.
-Bardakov). UnsolvedMath record UM-00701316 (`KOU-17.14`), dataset ulamai/UnsolvedMath v1.8.0.
+Bardakov). UnsolvedMath record UM-00701316 (`KOU-17.14`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The resolution settles the case `n = 4` negatively, and the target is that case: `B₄`, given by
 Artin's presentation on `σ₁, σ₂, σ₃`, embeds in `MulAut (FreeGroup (Fin 2))`. Its refutation shows

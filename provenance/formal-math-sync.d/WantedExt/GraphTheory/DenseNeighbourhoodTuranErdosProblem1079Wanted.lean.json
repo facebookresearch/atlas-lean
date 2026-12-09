@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/DenseNeighbourhoodTuranErdosProblem1079Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d5d59563fd806bc19104a359787d8845b4a75fa376869e41b4f5e3b69e42c118", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cd853a9219d32ae7303e9908a8579e68de2578641218324854e4686f4a141edc"}
+  ]
+}

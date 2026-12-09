@@ -35,4 +35,12 @@ example (m : LeftInvariantMean (G × H)) (f : WithDiscreteTopology G →ᵇ ℝ)
 example (hm : Nonempty (LeftInvariantMean (G × H))) : Nonempty (LeftInvariantMean G) :=
   nonempty_leftInvariantMean_of_surjective (MonoidHom.fst G H) surjective_fst hm
 
+-- The bundled statement yields a mean on the first factor that evaluates every bounded function
+-- through the projection.
+example (m : LeftInvariantMean (G × H)) : ∃ M : LeftInvariantMean G,
+    ∀ f : WithDiscreteTopology G →ᵇ ℝ, M.toPositiveLinearMap f =
+      m.toPositiveLinearMap (f.compContinuous
+        ⟨fun x ↦ toTopology _ (ofTopology x).1, continuous_of_discreteTopology⟩) :=
+  exists_leftInvariantMean_of_surjective m (MonoidHom.fst G H) surjective_fst
+
 end MetaMathlibExtTest.LeftInvariantMeanQuotient
