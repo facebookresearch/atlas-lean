@@ -106,14 +106,29 @@ theorem growth_pos (r : ℝ) {t : ℝ} (ht : 0 < t) : 0 < growth r t := by
         (by linarith [exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos h ht)]) h
     · exact div_pos (by linarith [one_lt_exp_iff.mpr (mul_pos h ht)]) h
 
+-- `t ↦ g_t` has derivative `e^{r t}`.
+theorem hasDerivAt_growth (r t : ℝ) : HasDerivAt (fun t => growth r t) (exp (r * t)) t := by
+  by_cases hr : r = 0
+  · subst hr
+    have h : (fun t => growth 0 t) = fun t => t := funext fun t => by simp [growth]
+    rw [h]
+    simpa using hasDerivAt_id' t
+  · have h := (((hasDerivAt_id' t).const_mul r).exp.sub_const 1).div_const r
+    simp only [growth, hr, ↓reduceIte]
+    convert h using 1
+    field_simp
+
 /-- `t ↦ g_t` has derivative `1` at `0`. -/
 theorem hasDerivAt_growth_zero (r : ℝ) : HasDerivAt (growth r) 1 0 := by
-  unfold growth
-  split_ifs with hr
-  · exact hasDerivAt_id 0
-  · have h := (((hasDerivAt_id (0 : ℝ)).const_mul r).exp.sub_const 1).div_const r
-    simp only [mul_zero, exp_zero, id_eq, mul_one, one_mul] at h
-    rwa [div_self hr] at h
+  simpa using hasDerivAt_growth r 0
+
+-- `r g_t = e^{r t} - 1`.
+theorem mul_growth (r t : ℝ) : r * growth r t = exp (r * t) - 1 := by
+  by_cases hr : r = 0
+  · subst hr
+    simp [growth]
+  · simp only [growth, hr, ↓reduceIte]
+    field_simp
 
 /-- The **Laplace exponent** `v_t(u) = u e^{r t} / (1 + b u g_t)` of Feller's branching
 diffusion: for `b > 0`, `t ≥ 0` and `u ≥ 0`, `E_x[e^{-u Z_t}] = exp (-x v_t(u))`
@@ -255,16 +270,28 @@ on `(0, ∞)`. -/
 def HasPointwiseGenerator (b r : ℝ) (f g : ℝ≥0 → ℝ) : Prop :=
   ∀ x, HasDerivWithinAt (fun t => ∫ y, f y ∂(transitionKernel b r t x)) (g x) (Ici 0) 0
 
+/-- For every `b`, `r`, `t` and `u` with `1 + b u g_t ≠ 0`, `t ↦ v_t(u)` has derivative
+`u e^{r t} (r - b u) / (1 + b u g_t)²` at `t`, where `v_t(u) = laplaceExponent b r t u` and
+`g_t = growth r t`: this is `-ψ(u)` times the derivative in `u`
+(`hasDerivAt_laplaceExponent_right`), with `ψ(u) = b u² - r u`. -/
+theorem hasDerivAt_laplaceExponent_left (b r t u : ℝ) (hD : 1 + b * u * growth r t ≠ 0) :
+    HasDerivAt (fun t => laplaceExponent b r t u)
+      (u * exp (r * t) * (r - b * u) / (1 + b * u * growth r t) ^ 2) t := by
+  have hnum : HasDerivAt (fun t => u * exp (r * t)) (u * (exp (r * t) * (r * 1))) t :=
+    ((hasDerivAt_id' t).const_mul r).exp.const_mul u
+  have hden : HasDerivAt (fun t => 1 + b * u * growth r t) (b * u * exp (r * t)) t :=
+    ((hasDerivAt_growth r t).const_mul (b * u)).const_add 1
+  have h := hnum.div hden hD
+  unfold laplaceExponent
+  convert h using 1
+  congr 1
+  linear_combination (-(b * u ^ 2) * exp (r * t)) * mul_growth r t
+
 /-- `t ↦ v_t(u)` has derivative `-ψ(u) = r u - b u²` at `0`. -/
 theorem hasDerivAt_laplaceExponent_zero (b r u : ℝ) :
     HasDerivAt (fun t => laplaceExponent b r t u) (r * u - b * u ^ 2) 0 := by
-  have hnum : HasDerivAt (fun t => u * exp (r * t)) (u * r) 0 := by
-    have := (((hasDerivAt_id (0 : ℝ)).const_mul r).exp).const_mul u
-    simpa using this
-  have hden : HasDerivAt (fun t => 1 + b * u * growth r t) (b * u) 0 := by
-    have := ((hasDerivAt_growth_zero r).const_mul (b * u)).const_add 1
-    simpa using this
-  refine (hnum.div hden (by simp)).congr_deriv ?_
+  have h := hasDerivAt_laplaceExponent_left b r 0 u (by simp)
+  refine h.congr_deriv ?_
   simp
   ring
 
@@ -299,26 +326,6 @@ theorem hasPointwiseGenerator_const {b : ℝ} (hb : 0 < b) (r a : ℝ) :
 
 /-! ### Derivatives of the Laplace exponent, extinction and the first moment -/
 
--- `t ↦ g_t` has derivative `e^{r t}`.
-theorem hasDerivAt_growth (r t : ℝ) : HasDerivAt (fun t => growth r t) (exp (r * t)) t := by
-  by_cases hr : r = 0
-  · subst hr
-    have h : (fun t => growth 0 t) = fun t => t := funext fun t => by simp [growth]
-    rw [h]
-    simpa using hasDerivAt_id' t
-  · have h := (((hasDerivAt_id' t).const_mul r).exp.sub_const 1).div_const r
-    simp only [growth, hr, ↓reduceIte]
-    convert h using 1
-    field_simp
-
--- `r g_t = e^{r t} - 1`.
-theorem mul_growth (r t : ℝ) : r * growth r t = exp (r * t) - 1 := by
-  by_cases hr : r = 0
-  · subst hr
-    simp [growth]
-  · simp only [growth, hr, ↓reduceIte]
-    field_simp
-
 -- `g_t ≥ 0` for `t ≥ 0`.
 theorem growth_nonneg (r : ℝ) {t : ℝ} (ht : 0 ≤ t) : 0 ≤ growth r t := by
   rcases ht.eq_or_lt with rfl | ht
@@ -346,23 +353,6 @@ theorem hasDerivAt_laplaceExponent_right (b r t u : ℝ) (hD : 1 + b * u * growt
   convert h using 1
   congr 1
   ring
-
-/-- For every `b`, `r`, `t` and `u` with `1 + b u g_t ≠ 0`, `t ↦ v_t(u)` has derivative
-`u e^{r t} (r - b u) / (1 + b u g_t)²` at `t`, where `v_t(u) = laplaceExponent b r t u` and
-`g_t = growth r t`: this is `-ψ(u)` times the derivative in `u`
-(`hasDerivAt_laplaceExponent_right`), with `ψ(u) = b u² - r u`. -/
-theorem hasDerivAt_laplaceExponent_left (b r t u : ℝ) (hD : 1 + b * u * growth r t ≠ 0) :
-    HasDerivAt (fun t => laplaceExponent b r t u)
-      (u * exp (r * t) * (r - b * u) / (1 + b * u * growth r t) ^ 2) t := by
-  have hnum : HasDerivAt (fun t => u * exp (r * t)) (u * (exp (r * t) * (r * 1))) t :=
-    ((hasDerivAt_id' t).const_mul r).exp.const_mul u
-  have hden : HasDerivAt (fun t => 1 + b * u * growth r t) (b * u * exp (r * t)) t :=
-    ((hasDerivAt_growth r t).const_mul (b * u)).const_add 1
-  have h := hnum.div hden hD
-  unfold laplaceExponent
-  convert h using 1
-  congr 1
-  linear_combination (-(b * u ^ 2) * exp (r * t)) * mul_growth r t
 
 /-- **Extinction probability**: for `b > 0`, `t > 0` and `x ≥ 0`, the kernel charges `0` with mass
 `e^{-m_t x}`, where `m_t = clusterMean b r t`: `P_x(Z_t = 0) = e^{-m_t x}`, the probability that the

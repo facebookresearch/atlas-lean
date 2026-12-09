@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `FormalConjectures/ErdosProblems/1077.lean` (Formal Conjectures), for the claim and its negation.
-Copyright The Formal Conjectures Authors.
+Copyright 2025 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors
 -/
@@ -38,14 +38,12 @@ open Filter
 namespace MathlibExt.GraphTheory.ErdosProblem1077Wanted
 
 open Classical in
-/-- **Erdős–Simonovits balanced subgraph claim.** For all reals $\varepsilon$ and $\alpha$ with
-$0 < \varepsilon < 1$ and $0 < \alpha < 1$, for all sufficiently large real $D$ and then all
-sufficiently large $n$, every simple graph $G$ on the vertex set $\{0, \dots, n-1\}$ with more
-than $n^{1+\alpha}$ edges has a (not necessarily induced) subgraph $H$ with some number $m$ of
-vertices such that $H$ is $D$-balanced (its maximum degree is at most $D$ times its minimum
-degree), $m > n^{1-\alpha}$, and $H$ has more than $\varepsilon m^{1+\alpha}$ edges.
-
-This claim (Erdős Problem 1077) is false. -/
+/-- **Erdős–Simonovits balanced subgraph claim.** The statement that for all reals $\varepsilon$ and
+$\alpha$ with $0 < \varepsilon < 1$ and $0 < \alpha < 1$, for all sufficiently large real $D$ and
+then all sufficiently large $n$, every simple graph $G$ on the vertex set $\{0, \dots, n-1\}$ with
+more than $n^{1+\alpha}$ edges has a (not necessarily induced) subgraph $H$ with some number $m$ of
+vertices such that $H$ is $D$-balanced (its maximum degree is at most $D$ times its minimum degree),
+$m > n^{1-\alpha}$, and $H$ has more than $\varepsilon m^{1+\alpha}$ edges. -/
 def mainPositive : Prop :=
   ∀ ε > (0 : ℝ), ε < 1 → ∀ α > (0 : ℝ), α < 1 → ∀ᶠ D in atTop, ∀ᶠ n in atTop,
     ∀ G : SimpleGraph (Fin n), G.edgeSet.ncard > (n : ℝ) ^ (1 + α) →
@@ -85,24 +83,37 @@ private lemma verts_subset_support_of_balanced {V : Type*} [Fintype V] {G : Simp
   exact (H.coe_adj_sub u w huw).mem_support_left
 
 /--
-**The Erdős–Simonovits balanced subgraph claim is false.** It is not the case that for all reals
-$\varepsilon$ and $\alpha$ with $0 < \varepsilon < 1$ and $0 < \alpha < 1$, for all sufficiently
-large real $D$ and then all sufficiently large $n$, every simple graph $G$ on the vertex set
-$\{0, \dots, n-1\}$ with more than $n^{1+\alpha}$ edges has a (not necessarily induced) subgraph
-$H$ with some number $m$ of vertices such that $H$ is $D$-balanced (its maximum degree is at most
-$D$ times its minimum degree), $m > n^{1-\alpha}$, and $H$ has more than $\varepsilon m^{1+\alpha}$
-edges.
+**Negation of the strict Erdős–Simonovits balanced subgraph claim (ε, α < 1), as a statement.**
+It is not the case that for all reals $\varepsilon$ and $\alpha$ with $0 < \varepsilon < 1$ and
+$0 < \alpha < 1$, for all sufficiently large real $D$ and then all sufficiently large $n$, every
+simple graph $G$ on the vertex set $\{0, \dots, n-1\}$ with more than $n^{1+\alpha}$ edges has a
+(not necessarily induced) subgraph $H$ with some number $m$ of vertices such that $H$ is
+$D$-balanced (its maximum degree is at most $D$ times its minimum degree), $m > n^{1-\alpha}$, and
+$H$ has more than $\varepsilon m^{1+\alpha}$ edges.
 
-The disproof uses a bipartite witness: the requirement $m > n^{1-\alpha}$ is too strong, and the
-correct order is $n^{\alpha}$ per Jun Gao and Jiang–Longbrake [JiLo25], per erdosproblems.com/1077.
+erdosproblems.com/1077 poses the problem as: "Let $\epsilon,\alpha>0$ and $D$ and $n$ be
+sufficiently large. If $G$ is a graph on $n$ vertices with at least $n^{1+\alpha}$ edges, then must
+$G$ contain a $D$-balanced subgraph on $m>n^{1-\alpha}$ vertices with at least
+$\epsilon m^{1+\alpha}$ edges?"
 
-Source:
-External Lean disproof of Erdos Problem 1077, plby/lean-proofs at commit
-dfe2d78128b493c572cf525b1b8edf4897fb7664,
-https://github.com/plby/lean-proofs/blob/dfe2d78128b493c572cf525b1b8edf4897fb7664/src/latest/ErdosProblems/Erdos1077.lean#L265.
-Moved from `OpenConjectures/GraphTheory/ErdosProblem1077`.
+The site uses a complete bipartite graph for the true order of the vertex bound: "The fact that no
+more than $\ll n^\alpha$ vertices is possible in general is witnessed by a complete bipartite graph,
+where one side has $\approx n^\alpha$ many vertices."
+
+As of 7 December 2026, the Lean statement `mainPositive_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+The problem is solved in the form of this Lean statement only.
+
+Source: T. F. Bloom, Erdős Problems, Problem #1077, https://www.erdosproblems.com/1077 (status
+record: teorth/erdosproblems at commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml,
+lines 20295–20299, informal status "disproved", last update 2025-12-29).
 -/
 theorem mainPositive_refuted : ¬ mainPositive := by
+  -- This proof takes ε = 1/2 and α = 1/6, and as witness a complete bipartite graph with two parts
+  -- of n^(2/3) vertices, completed by isolated vertices to n vertices. A Lean disproof also appears
+  -- in plby/lean-proofs at commit dfe2d78128b493c572cf525b1b8edf4897fb7664,
+  -- https://github.com/plby/lean-proofs/blob/dfe2d78128b493c572cf525b1b8edf4897fb7664/src/latest/ErdosProblems/Erdos1077.lean#L265.
   classical
   intro claim
   obtain ⟨D, hD⟩ := (claim (1 / 2) (by norm_num) (by norm_num)

@@ -255,18 +255,9 @@ lemma PeriodicGraph.bufferedRootBoundaryCylinder_real_tendsto
           Measure (ConfigSpace (Sym2 V))).real
           (P.bufferedCylinder n (P.bufferedRootBoundaryEvent n)))
       atTop (nhds (P.wiredPercolationProbability p q)) := by
-  let mu : Measure (ConfigSpace (Sym2 V)) :=
-    P.wiredBufferedInfiniteVolume hp hp1 hq
-  have htend := tendsto_measure_iInter_atTop
-    (μ := mu)
-    (fun n => (P.bufferedCylinder_measurableSet n
-      (P.bufferedRootBoundaryEvent n)).nullMeasurableSet)
-    P.bufferedRootBoundaryCylinder_antitone
-    ⟨0, measure_ne_top mu _⟩
-  rw [P.iInter_bufferedRootBoundaryCylinder] at htend
-  have hreal := (ENNReal.tendsto_toReal (measure_ne_top mu P.percolationEvent)).comp htend
   rw [PeriodicGraph.wiredPercolationProbability, dite_eq_left ⟨⟨hp, hp1⟩, hq⟩]
-  exact hreal
+  exact P.bufferedRootBoundaryCylinder_real_tendsto_measure
+    (P.wiredBufferedInfiniteVolume hp hp1 hq)
 
 lemma PeriodicGraph.hasPercolationCylinderApproximation
     (P : PeriodicGraph V) {q : Real} (hq : 1 ≤ q) :

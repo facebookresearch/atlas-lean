@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook65.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c3de751134f0fd60db67a8ca901ae2f74c8a453f322d63c72d9f1f9063335057", "rationale": "Moved from WantedExt/Analysis/FunctionalAnalysis/ScottishBook65Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: the docstring of `mazur65_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}

@@ -97,4 +97,59 @@ example : ¬ Satisfiable.{0, 0, 0} (.bot : Formula Unit Unit) := by
   rintro ⟨_, _, _, h⟩
   exact h
 
+-- The translation at a chosen index keeps falsity primitive.
+example : (Formula.ofBasicAt true .bot : TestFormula) = .bot := rfl
+
+-- A box translated at the second of two indices is the box at that index.
+example (a : Bool) :
+    (Formula.ofBasicAt true (.box (.atom a)) : TestFormula) = (Formula.atom a).box true := rfl
+
+-- The index matters: the true index has no edges, the false index reaches `true` from `false`.
+example : Satisfies twoWorlds false (Formula.ofBasicAt true (.box .bot)) := by
+  rintro ⟨_, h, _⟩
+  exact Bool.noConfusion h.1
+
+example : ¬ Satisfies twoWorlds false (Formula.ofBasicAt false (.box .bot)) :=
+  fun h ↦ h ⟨⟨true, Set.mem_univ _⟩, ⟨rfl, rfl, rfl⟩, not_false⟩
+
+-- At the unit index the translation is the single-relation embedding.
+example (φ : Cslib.Modal.Formula Bool) : Formula.ofBasicAt () φ = Formula.ofBasic φ := by
+  induction φ with
+  | atom | bot => rfl
+  | imp φ ψ ihφ ihψ => simp only [Formula.ofBasicAt, Formula.ofBasic, ihφ, ihψ]
+  | box φ ih => simp only [Formula.ofBasicAt, Formula.ofBasic, ih]
+
+-- `false` sees only `true`; atoms name the world they hold at.
+private def chain : RelModel Bool Unit Bool :=
+  ⟨⟨false⟩, fun _ s t ↦ s = false ∧ t = true, fun s a ↦ s = a⟩
+
+example : chain.rel () false true := ⟨rfl, rfl⟩
+
+-- Deleting the survivor's only successor leaves it with no successor.
+example : ∀ v, ¬ (chain.deletePoint true false Bool.noConfusion).rel ()
+    ⟨false, Bool.noConfusion⟩ v := by
+  rintro ⟨v, hv⟩ ⟨-, h⟩
+  exact hv h
+
+-- The survivor keeps its valuation.
+example (a : Bool) :
+    (chain.deletePoint true false Bool.noConfusion).valuation ⟨false, Bool.noConfusion⟩ a ↔
+      chain.valuation false a := Iff.rfl
+
+example : (chain.deletePoint true false Bool.noConfusion).valuation
+    ⟨false, Bool.noConfusion⟩ false := rfl
+
+-- A Kripke model's relation sits at every index.
+example (i : Bool) : (RelModel.ofKripke oldModel : RelModel Unit Bool Unit).rel i = oldModel.rel :=
+  rfl
+
+-- With no indices, two Kripke models that differ only in their relations give the same model.
+private def fullModel : Cslib.Modal.KripkeModel Unit Unit :=
+  ⟨⟨()⟩, fun _ _ ↦ True, fun _ _ ↦ True⟩
+
+example : (RelModel.ofKripke oldModel : RelModel Unit Empty Unit) =
+    RelModel.ofKripke fullModel := by
+  simp only [RelModel.ofKripke, RelModel.mk.injEq]
+  exact ⟨funext fun i ↦ i.elim, rfl⟩
+
 end StepwiseRemovalTest

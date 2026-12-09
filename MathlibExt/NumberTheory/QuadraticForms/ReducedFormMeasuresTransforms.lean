@@ -132,15 +132,6 @@ theorem reducedForm_measures_transforms {a b c : ℤ} (ha : 0 < a) (hba : |b| �
     rw [Measure.restrict_sum _ measurableSet_Ioi]
     congr 1; funext p
     exact Measure.restrict_eq_self_of_ae_mem ((ae_dirac_iff measurableSet_Ioi).2 (hqpos p))
-  -- integrability for `μ`, of any `f` with `‖f t‖ = t^{-σ}` on `(0, ∞)`
-  have hintμ : ∀ {σ : ℝ}, 1 < σ → ∀ f : ℝ → ℂ, Measurable f →
-      (∀ t, 0 < t → ‖f t‖ = t ^ (-σ)) →
-      Integrable f (Measure.sum fun p : ℕ × ℤ => Measure.dirac (q p)) := by
-    intro σ hσ f hf hnorm
-    rw [integrable_sum_measure_iff]
-    refine ⟨fun p => integrable_dirac eNorm_lt_top, ?_⟩
-    refine (summable_rpow ha hba hac hσ).congr fun p => ?_
-    rw [integral_dirac, hnorm _ (hqpos p)]
   -- the measure `μ'`
   have hrestr' : (volume.restrict (Ici s₀)).restrict (Ioi 0) = volume.restrict (Ioi s₀) := by
     rw [Measure.restrict_restrict measurableSet_Ioi, show Ioi (0 : ℝ) ∩ Ici s₀ = Ici s₀ by
@@ -152,10 +143,12 @@ theorem reducedForm_measures_transforms {a b c : ℤ} (ha : 0 < a) (hba : |b| �
   refine ⟨fun σ hσ => ⟨?_, ?_⟩, fun s hs => ⟨?_, ?_⟩⟩
   · -- integrability for `μ`
     rw [IntegrableOn, hrestr]
-    rw [integrable_sum_measure_iff]
-    refine ⟨fun p => integrable_dirac eNorm_lt_top, ?_⟩
-    refine (summable_rpow ha hba hac hσ).congr fun p => ?_
-    rw [integral_dirac, Real.norm_of_nonneg (Real.rpow_nonneg (hqpos p).le _)]
+    have hsum : Summable fun p => ‖q p ^ (-σ)‖ :=
+      (summable_rpow ha hba hac hσ).congr fun p =>
+        (Real.norm_of_nonneg (Real.rpow_nonneg (hqpos p).le _)).symm
+    simpa only [one_smul] using
+      integrable_sum_dirac (f := fun t : ℝ => t ^ (-σ)) (x := q) (c := fun _ => 1)
+        (fun _ => ENNReal.one_ne_top) (by simpa only [ENNReal.toReal_one, one_mul] using hsum)
   · -- integrability for `μ'`
     rw [IntegrableOn, Measure.restrict_add, Measure.restrict_smul, Measure.restrict_smul, hdirac',
       hrestr']
@@ -164,9 +157,10 @@ theorem reducedForm_measures_transforms {a b c : ℤ} (ha : 0 < a) (hba : |b| �
     · exact integrable_dirac eNorm_lt_top
     · exact integrableOn_Ioi_rpow_of_lt (by linarith) hs₀pos
   · -- the transform of `μ`
-    rw [hrestr, integral_sum_measure (hintμ hs (fun t : ℝ => (t : ℂ) ^ (-s)) (by fun_prop)
-      fun t ht => by rw [Complex.norm_cpow_eq_rpow_re_of_pos ht, Complex.neg_re])]
-    exact tsum_congr fun p => integral_dirac _ _
+    rw [hrestr]
+    simpa only [one_smul, ENNReal.toReal_one] using
+      integral_sum_dirac (f := fun t : ℝ => (t : ℂ) ^ (-s)) (x := q) (c := fun _ => 1)
+        (fun _ => ENNReal.one_ne_top)
   · -- the transform of `μ'`
     rw [Measure.restrict_add, Measure.restrict_smul, Measure.restrict_smul, hdirac', hrestr']
     rw [integral_add_measure (Integrable.smul_measure (integrable_dirac eNorm_lt_top)

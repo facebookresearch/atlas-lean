@@ -19,7 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Analysis.AMR22Problem6010Wanted
 
-/-! Source record `UM-02306010-Q001`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-6010`), CC BY 4.0. -/
 -- Exterior of the closed unit disk in ℂ
 /-- The exterior `{z | 1 < ‖z‖}` of the closed unit disc in `ℂ`. -/
 def exterior : Set ℂ := {z : ℂ | 1 < ‖z‖}

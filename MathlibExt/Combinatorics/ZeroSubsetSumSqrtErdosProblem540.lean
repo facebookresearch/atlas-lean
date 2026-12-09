@@ -33,7 +33,7 @@ namespace MathlibExt.Combinatorics.ZeroSubsetSumSqrtErdosProblem540Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #540, https://www.erdosproblems.com/540 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006923 (`EP-540`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006923 (`EP-540`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `≫ N ^ (1/2)` is `|A| ≥ C √N` for one absolute `C`. Compared with the formal-conjectures statement
 `ErdosProblems/540.lean` (equivalent; no code imported).

@@ -6,7 +6,7 @@ $g \ge 1$ over $k$ with a principal [polarization](../../polarization.md) $L$. F
 $\sigma \colon k \hookrightarrow \mathbb{C}$, let $\tau_\sigma$ be the point of Siegel's
 fundamental domain with $(A_\sigma, L_\sigma)$ isomorphic, as a principally polarized complex
 abelian variety, to $\mathbb{C}^g / (\mathbb{Z}^g + \tau_\sigma \mathbb{Z}^g)$
-([complex uniformization](complex-uniformization-and-riemann-form.md)), let $y_\sigma =
+([reduced period matrix](reduced-period-matrix-of-a-principal-polarization.md)), let $y_\sigma =
 \operatorname{Im} \tau_\sigma$, and define $F_\sigma \colon \mathbb{C}^g \to \mathbb{C}$ by
 
 $$F_\sigma(\tau_\sigma p + q) = \det(2 y_\sigma)^{1/4} \sum_{n \in \mathbb{Z}^g} \exp\bigl(i \pi\,
@@ -53,7 +53,7 @@ of Gaudron and Rémond (§8, pp. 34–37):
 - [Polarization](../../polarization.md), for principal polarizations
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
-- [Complex uniformization, Riemann form and injectivity diameter](complex-uniformization-and-riemann-form.md),
+- [A reduced period matrix of a principally polarized complex abelian variety](reduced-period-matrix-of-a-principal-polarization.md),
   for the period matrices $\tau_\sigma$
 
 ## Sources

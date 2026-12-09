@@ -584,21 +584,14 @@ def posDefSubgroup (D : ℤ) [Fact (¬ IsSquare D)] [Fact (D % 4 = 0 ∨ D % 4 =
     (hp : Int.gcd (Int.gcd a b : ℤ) c = 1), 0 < a ∧ mk a b c hd hp = x}
   mul_mem' := by
     rintro _ _ ⟨a, b, c, hd, hp, ha, rfl⟩ ⟨a', b', c', hd', hp', ha', rfl⟩
-    obtain ⟨a₁, a₂, B, c₁, c₂, j, e₁, e₂, hj₁, hj₂, -, -, -⟩ :=
-      exists_aligned (f₁ := (a, b, c)) (f₂ := (a', b', c')) hp hp'
-        (by change ¬ IsSquare (discrim a b c); rw [hd]; exact Fact.out) (hd'.trans hd.symm)
-        one_ne_zero
-    have hd₁ : discrim a₁ B c₁ = D := e₁.discrim_eq.trans hd
-    have hp₁ := e₁.gcd_eq_one hp
-    have hp₂ := e₂.gcd_eq_one hp'
-    have ha₁ : 0 < a₁ := (e₁.fst_pos_iff (by rw [show discrim a b c = D from hd]; exact hD)).mpr ha
-    have ha₂ : 0 < a₂ :=
-      (e₂.fst_pos_iff (by rw [show discrim a' b' c' = D from hd']; exact hD)).mpr ha'
-    obtain ⟨hpc, hdc, -, -⟩ := composition_of_aligned hp₁ hp₂ hj₁ hj₂
-    refine ⟨a₁ * a₂, B, j, hdc.trans hd₁, hpc, mul_pos ha₁ ha₂, ?_⟩
-    rw [(mk_eq_mk_iff.mpr e₁ : mk a b c hd hp = mk a₁ B c₁ hd₁ hp₁),
-      (mk_eq_mk_iff.mpr e₂ : mk a' b' c' hd' hp' = mk a₂ B c₂ (e₂.discrim_eq.trans hd') hp₂),
-      mk_mul_mk hj₁ hj₂]
+    obtain ⟨-, a₁, a₂, B, c₁, c₂, j, hd₁, hp₁, hd₂, hp₂, hdj, hpj, e₁, e₂, hj₁, hj₂, -⟩ :=
+      exists_mul Fact.out (mk a b c hd hp) (mk a' b' c' hd' hp')
+    have ha₁ : 0 < a₁ := ((mk_eq_mk_iff.mp e₁.symm).fst_pos_iff
+      (by rw [show discrim a b c = D from hd]; exact hD)).mpr ha
+    have ha₂ : 0 < a₂ := ((mk_eq_mk_iff.mp e₂.symm).fst_pos_iff
+      (by rw [show discrim a' b' c' = D from hd']; exact hD)).mpr ha'
+    refine ⟨a₁ * a₂, B, j, hdj, hpj, mul_pos ha₁ ha₂, ?_⟩
+    rw [← e₁, ← e₂, mk_mul_mk hj₁ hj₂]
   one_mem' := ⟨1, _, _, _, _, one_pos, rfl⟩
   inv_mem' := by
     rintro _ ⟨a, b, c, hd, hp, ha, rfl⟩

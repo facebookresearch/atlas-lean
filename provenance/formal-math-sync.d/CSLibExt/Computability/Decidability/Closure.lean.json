@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Decidability/Closure.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f16b167946327b27b28ad015491fa30c78b021602f2d5b08605d0f75e6993efb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "72c79a14b6621d67de3dc48fbd7dc4aca9b6f04090b665ec42d1db2de2f8a408"}
+  ]
+}
