@@ -10,7 +10,6 @@ module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.Framework
 public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.Unary
-public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.LogLemmas
 public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.Examples
 public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.ExamplesTablesQueues
 
@@ -19,11 +18,11 @@ public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.ExamplesTablesQu
 
 Generic potential-method frameworks and data-structure instances:
 the rose-tree framework (`Amortized.Framework`), the unary sequence
-framework (`Amortized.Unary`), logarithm lemmas
-(`Amortized.LogLemmas`), and binary-counter, multipop,
+framework (`Amortized.Unary`), and binary-counter, multipop,
 dynamic-table, and queue instances (`Amortized.Examples`,
 `Amortized.ExamplesTablesQueues`). The skew-heap instantiation is in
-`SkewHeap.Amortized`.
+`SkewHeap.Amortized`; the real logarithm inequalities it uses are in
+`MathlibExt.Analysis.SpecialFunctions.Log.LogbInequalities`.
 
 References: T. Nipkow, "Amortized Complexity", Archive of Formal
 Proofs (2014, BSD), as cited in each submodule; T. Nipkow (ed.),

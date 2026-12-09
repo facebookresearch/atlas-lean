@@ -24,7 +24,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.SkewHeap.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.Framework
-public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.LogLemmas
+public import MathlibExt.Analysis.SpecialFunctions.Log.LogbInequalities
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Tactic
 
@@ -393,7 +393,7 @@ theorem a_merge (t1 t2 : Tree α) :
     rw [hsize]; linarith [size1_pos t1, size1_pos t2]
   have hplus : Real.logb 2 (size1 t1) + Real.logb 2 (size1 t2) ≤
       2 * Real.logb 2 (size1 t1 + size1 t2) :=
-    plus_log_le_2log_plus (by norm_num) (size1_pos t1) (size1_pos t2)
+    Real.plus_log_le_2log_plus (by norm_num) (size1_pos t1) (size1_pos t2)
   linarith
 
 /-- The natural-number recursive-equation count assigned to insertion,
