@@ -23,6 +23,9 @@ $n p_n \to \lambda$, follows from it.
 - [Poisson convergence in law (binomial approximation)](tendsto-binomial-poisson-approx.md)
 - [Binomial law as a probability measure](binomial-prob-measure.md): definition used in the main statement
 - [Poisson law as a probability measure](poisson-prob-measure.md): definition used in the main statement
+- [Point probabilities of the Poisson law](poisson-prob-measure-real-singleton.md): the point masses of the Poisson law above
+- [Poisson Prob Measure zero real singleton](poisson-prob-measure-zero-real-singleton.md): the Poisson law of rate 0 gives probability zero to every natural number other than 0
+- [Negative log of a Poisson point probability](neg-log-poisson-prob-measure-real-single.md): the negative logarithm of a point mass, $\lambda - r\log\lambda + \log r!$, when $\lambda > 0$ or $r = 0$
 - [Success probability of the binomial approximation to Poisson](poisson-approx-prob.md): definition used in the main statement
 - [Binomial approximation to the Poisson law](binomial-poisson-approx.md): definition used in the main statement
 - [Mean of the binomial approximation tends to the Poisson rate](tendsto-mul-poisson-approx-prob.md): lemma used in the characteristic-function proof
