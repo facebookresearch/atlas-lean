@@ -1,13 +1,21 @@
 # Fair superposition runs saturate up to redundancy
 
-If a run $N_0 \vdash N_1 \vdash \cdots$ of the superposition calculus is [fair](redundancy-and-fair-runs-for-superposition.md), then its limit $N_\infty$ is saturated up to redundancy. Moreover $N_i \subseteq N_\infty \cup \mathrm{Red}(N_\infty)$ for every $i$.
+If a run is fair, its persistent limit $N_\infty$ is saturated up to redundancy. In particular the quantification is over inferences from **nonredundant persistent** premises; the conclusion need not be a member of the limit if it is redundant there.
 
-**Proof.** Redundancy is monotone, $N \subseteq N'$ implies $\mathrm{Red}(N) \subseteq \mathrm{Red}(N')$, and deleting redundant clauses keeps redundancy, $N' \subseteq \mathrm{Red}(N)$ implies $\mathrm{Red}(N) \subseteq \mathrm{Red}(N \setminus N')$; hence $\mathrm{Red}(N_i) \subseteq \mathrm{Red}(N_\infty)$, and a clause deleted at step $k$ is redundant with respect to $N_{k+1}$ and so with respect to $N_\infty$. By fairness the conclusion of every inference from non-redundant persistent clauses lies in some $N_i \cup \mathrm{Red}(N_i) \subseteq N_\infty \cup \mathrm{Red}(N_\infty)$.
+## Proof sketch
+
+Fix such an inference. Fairness supplies a stage where its conclusion is present or is redundant. In the first case the stage-clause result puts the conclusion in the limit or among its redundant clauses. In the second case stage redundancy implies limit redundancy. These are exactly the alternatives required by saturation.
 
 ## Depends on
 
-- [Redundancy and fair runs for superposition](redundancy-and-fair-runs-for-superposition.md)
+- [Fairness of a run](fairness-of-a-superposition-run.md)
+- [Saturation of a clause set up to redundancy](redundancy-and-fair-runs-for-superposition.md)
+
+## Proof depends on
+
+- [Every stage clause persists or is redundant](each-stage-clause-persists-or-is-redundant.md)
+- [Stage redundancy passes to the limit](stage-redundancy-persists-at-the-limit.md)
 
 ## Sources
 
-- U. Waldmann, *Automated Reasoning II*, lecture notes, Max Planck Institute for Informatics, summer semester 2024, <https://rg1-teaching.mpi-inf.mpg.de/autrea2-ss24/notes-current.pdf>, Section 3.4, Lemmas 3.12–3.14, Corollary 3.15 and Lemma 3.16 with their proofs, pp. 60–61.
+- U. Waldmann, [*Automated Reasoning II*](https://rg1-teaching.mpi-inf.mpg.de/autrea2-ss24/notes-current.pdf), summer term 2024, §3.4, Lemma 3.16, p. 61, using Lemma 3.14 and Corollary 3.15 on p. 60.

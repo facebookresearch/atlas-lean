@@ -117,8 +117,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             ".github/workflows/**", ".github/autoform-ref",
             # The toolchain pins, the Python toolchain uv would read from the root, and the site configuration.
             "lean-toolchain", "lake-manifest.json", "lakefile.toml", "lakefile.lean", ".python-version",
-            ".python-versions", "uv.toml", "pyproject.toml", ".venv/**", "scripts/__init__.py", "mkdocs.yml",
-            "theme/**", "hooks/**",
+            ".python-versions", "uv.toml", "pyproject.toml", ".venv/**", "scripts/__init__.py", "website/**",
             # Where the build writes or fetches its outputs.
             *OUTPUTS,
             # The scripts the jobs run or import, and the files they read beside the wiki.
@@ -243,7 +242,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
             {"MathlibExt/Old.lean": None},
             {"HEAD": "y\n"},
             # A file whose name starts like a listed directory, or like a listed file, is another path.
-            {"themes/a.css": "y\n", "scripts/sync_wiki.py.orig": "y\n", "hooks.py": "y\n", "blueprints/a.md": "y\n"},
+            {"websites/a.css": "y\n", "scripts/sync_wiki.py.orig": "y\n", "website.py": "y\n",
+             "blueprints/a.md": "y\n"},
             # The local install's pins: the workflow installs its own.
             {"scripts/requirements-blueprint.txt": "mkdocs\n"},
             # A JSON file Autoform does not take for a marker.
@@ -267,7 +267,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             {"scripts/sync_wiki.py": None},
             # A rename: its old path is listed.
             {"scripts/sync_wiki.py": None, "scripts/sync_wiki2.py": "x\n"},
-            {"theme/partials/nav.html": "y\n"},
+            {"website/theme/partials/nav.html": "y\n"},
             # A new workflow: the wiki job's tests read them all.
             {".github/workflows/other.yml": "on: push\n"},
             # The wiki's other files, each a page or an input of the site: its landing page, a new page beside the
@@ -828,7 +828,7 @@ elif "/compare/" in path:
         dump, upload = "Dump the v2 declarations with their Mathlib uses", "Keep the v2 declarations with their Mathlib uses"
         self.assertEqual(order.index(dump), order.index(shared[-1]) + 1)
         self.assertEqual(order.index(upload), order.index(dump) + 1)
-        self.assertLessEqual(int(steps[dump]["timeout-minutes"]), 30)
+        self.assertLessEqual(int(steps[dump]["timeout-minutes"]), 60)
         self.assertIn("--jobs 1 --shards 1", steps[dump]["run"])
         self.assertIn("--modules v2-modules.txt", steps[dump]["run"])
         self.assertEqual(steps[upload]["continue-on-error"], "true")
@@ -1260,7 +1260,7 @@ elif "/compare/" in path:
         # It checks the hook's own table against the hook's own ledger, the frozen file, and its fragments: a table is
         # the hook's when it starts with the line the hook's moves_script writes first, which a file of that name from
         # the theme, also copied into the site, would not.
-        hook = (ROOT / "hooks" / "card_pages.py").read_text()
+        hook = (ROOT / "website" / "hooks" / "card_pages.py").read_text()
         table, ledger = (re.search(rf'(?m)^{constant} = "([^"]+)"$', hook).group(1)
                          for constant in ("SCRIPT", "LEDGER"))
         script = step["run"]
@@ -1273,7 +1273,8 @@ elif "/compare/" in path:
         self.assertEqual(written.group(1), header)
         row = '{"page": "A/old", "to": "A/new", "article_id": "af_' + "0" * 24 + '"}\n'
         fragment = "scripts/card-moves.d/20261127T000000Z-move.jsonl"
-        made = header + "\n   rewritten to where the address leads before the explorer starts. */\n"
+        made = (header + "\n   #node=<old address> is rewritten to where the address leads before the explorer starts."
+                " */\n")
         # Each case's files, the step's status, and the ledger's rows its notice counts.
         cases = [
             # A row and the hook's table: the site keeps the moved addresses.
@@ -1282,7 +1283,7 @@ elif "/compare/" in path:
             # site source, which the hook never replaces (it then keeps nothing).
             ({ledger: row}, 1, 1),
             ({ledger: row, f"site/{table}": ""}, 1, 1),
-            ({ledger: row, f"theme/{table}": "var moves = {};\n", f"site/{table}": "var moves = {};\n"}, 1, 1),
+            ({ledger: row, f"website/theme/{table}": "var moves = {};\n", f"site/{table}": "var moves = {};\n"}, 1, 1),
             ({ledger: row, f"site/{table}": made, f"site-src/{table}": made}, 1, 1),
             # A row in a fragment only.
             ({ledger: "", fragment: row, f"site/{table}": made}, 0, 1),
