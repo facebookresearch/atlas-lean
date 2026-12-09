@@ -1,8 +1,8 @@
 # Biology
 
 Mathematical biology: population genetics, phylogenetics, statistical genetics, epidemiology,
-and population dynamics. The [domain library rules](../README.md) and [review guidelines](../../docs/contributing/reviewing.md) apply;
-this file records the modeling conventions that make results in different files compatible.
+and population dynamics. The [domain library rules](../README.md) and
+[review guidelines](../../docs/contributing/reviewing.md) apply.
 
 ## Placement
 
@@ -11,7 +11,7 @@ this file records the modeling conventions that make results in different files 
 | Biological models and their theorems | `Domains/Biology/<Area>/…` |
 | Generic mathematics they need | Mathlib's taxonomy: `MathlibExt/Probability/…`, … |
 | Algorithms with correctness proofs | `CSLibExt/Bioinformatics/…` |
-| WantedExt holds target statements: established results awaiting Lean proofs, and open problems. | `WantedExt/Biology/…`, `WantedExt/Probability/…` |
+| Deferred results | `WantedExt/Biology/…`, `WantedExt/Probability/…` |
 | Tests | the mirror path under `DomainsTest/Biology/` for models; foundation and algorithm tests stay with their library |
 
 Areas: `PopulationGenetics` (with `Admixture/`, `Coalescent/` and `Diffusion/`), `Phylogenetics`,
@@ -22,11 +22,8 @@ vaccines), `Demography` (life-table quantities, crude and standardized rates ove
 categories, and Leslie-matrix demography), `Physiology` (respiratory ventilation quantities),
 `PatternFormation` (linear stability of uniform self-propelled particle densities),
 `ComputationalBiology`, `Biochemistry`, `Neuroscience`, `Transcriptomics`, `Diagnostics`.
-Distributions, Markov chains, statistics and
-combinatorics that are not specific to biology go under `MathlibExt/Probability/…` or
-`MathlibExt/Combinatorics/…`.
 
-Existing public names are preserved when modules move. A module moved here keeps its existing namespace for all its declarations, including ones added later. For new modules use `Domains.Biology.<Area>.<Topic>` for models in `Domains`. Legacy namespaces follow the original path: `MathlibExt.Biology.<Area>.<Topic>` for models,
+A module moved here keeps its existing namespace for all its declarations, including ones added later. For new modules use `Domains.Biology.<Area>.<Topic>` for models in `Domains`. Legacy namespaces follow the original path: `MathlibExt.Biology.<Area>.<Topic>` for models,
 `Cslib.Bioinformatics.<Area>.<Topic>` for algorithms, and Mathlib's own namespaces
 (`ProbabilityTheory`, `Nat`, `Matrix`, …) for generic lemmas that could move upstream.
 
