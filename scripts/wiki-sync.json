@@ -136450,6 +136450,7 @@
 "MetaMathlibExt.Complexity.KeyTheorems.BQPSubsetPP.bqp_subset_pp": "a769f980f4a9574b",
 "MetaMathlibExt.Complexity.KeyTheorems.BQPSubsetPSPACE.bqp_subset_pspace": "f2952d4a2b7f93cc",
 "MetaMathlibExt.Complexity.KeyTheorems.BakerGillSolovay.baker_gill_solovay": "51a7881a06b145c1",
+"MetaMathlibExt.Complexity.KeyTheorems.BinaryMultigraphApproximateCounting.deterministic_approximate_counting": "5a4b0c1ac686f2a1",
 "MetaMathlibExt.Complexity.KeyTheorems.CircuitValuePComplete.CVGate": "0a1b851be6d7332e",
 "MetaMathlibExt.Complexity.KeyTheorems.CircuitValuePComplete.CVWellFormed": "1b711b4acb245ce4",
 "MetaMathlibExt.Complexity.KeyTheorems.CircuitValuePComplete.cvCircuitEval": "8e9dc66940050890",

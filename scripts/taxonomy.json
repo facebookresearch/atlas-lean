@@ -27015,6 +27015,7 @@
   "WantedExt/Complexity/KeyTheorems/BPPSubsetPSPACEWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error probabilistic classes RP and BPP"},
   "WantedExt/Complexity/KeyTheorems/BQPSubsetPPWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/Complexity/KeyTheorems/BQPSubsetPSPACEWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
+  "WantedExt/Complexity/KeyTheorems/BinaryMultigraphApproximateCountingWanted": {"to": "TheoryOfComputation/counting-complexity", "title": "Deterministic approximate counting in binary multigraphs"},
   "WantedExt/Complexity/KeyTheorems/CircuitValuePCompleteWanted": {"to": "TheoryOfComputation/completeness-other-classes", "title": "Circuit value problem"},
   "WantedExt/Complexity/KeyTheorems/CountSATSharpPCompleteWanted": {"to": "TheoryOfComputation/counting-complexity", "title": "Counting satisfiability (#SAT)"},
   "WantedExt/Complexity/KeyTheorems/DinurGapAmplificationWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Dinur's gap amplification"},
