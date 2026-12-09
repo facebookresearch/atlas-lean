@@ -17,9 +17,9 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
 Multiplying the generating function for distinct parts greater than `l` by the product of
 `1 - X^j` over `j > l` leaves exactly the factors with even exponents greater than `2 * l`.
-For the restricted partitions the same multiplication cancels the geometric factors for the
-allowed parts greater than `l`. The only extra factor is the one for parts of size one, so
-coefficients of the restricted series are partial sums of the distinct-part counts.
+For `1 ≤ l`, the same multiplication cancels the geometric factors for the allowed parts
+greater than `l` in the restricted partitions. The only extra factor is the one for parts of
+size one, so coefficients of the restricted series are partial sums of the distinct-part counts.
 
 ## References
 
