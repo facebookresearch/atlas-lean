@@ -1,0 +1,23 @@
+# Characteristic polynomials and log-correlated fields
+
+Random matrix characteristic polynomials as one-dimensional log-correlated Gaussian fields, Fisher–Hartwig Toeplitz asymptotics, circular $\beta$-ensemble Prüfer phases, branching random walk maxima and the Bramson shift, Fyodorov–Hiary–Keating maximum theorems (Paquette–Zeitouni, Chhaibi–Madaule–Najnudel, and Bourgade–Lopatto–Zeitouni), and the critical Gaussian multiplicative chaos bridge.
+
+- [Logarithm of the characteristic polynomial of a random matrix](log-characteristic-polynomial-field.md)
+- [CUE log-characteristic polynomial converges to a 1D log-correlated Gaussian field](cue-log-characteristic-polynomial-log-correlated-limit.md)
+- [Hermitian Wigner and beta-ensemble log-characteristic polynomials as log-correlated fields](gue-and-wigner-log-characteristic-polynomial-log-correlated-limit.md)
+- [Fisher–Hartwig Toeplitz determinant asymptotics for CUE characteristic polynomials](fisher-hartwig-toeplitz-asymptotics-for-cue-moments.md)
+- [Circular beta-ensemble, CMV matrices, and Prüfer phases](circular-beta-ensemble-and-prufer-phases.md)
+- [Fyodorov–Hiary–Keating maximum conjecture for characteristic polynomials](fyodorov-hiary-keating-maximum-conjecture.md)
+- [Branching random walk and the critical derivative martingale](branching-random-walk-and-derivative-martingale.md)
+- [Bramson–Aïdékon convergence of the branching random walk extremum](bramson-aidekon-maximum-of-branching-random-walk.md)
+- [Tightness of the centered maximum of the CUE and circular beta-ensemble characteristic polynomial](cue-and-cbe-characteristic-polynomial-maximum-tightness.md)
+- [Paquette–Zeitouni convergence in law of the CUE and CbetaE maximum](paquette-zeitouni-extremal-landscape-cbe.md)
+- [Maximum of the characteristic polynomial and optimal rigidity of Wigner matrices](gue-and-wigner-characteristic-polynomial-maximum.md)
+- [Critical Gaussian multiplicative chaos and the derivative martingale](critical-gaussian-multiplicative-chaos-derivative-martingale.md)
+- [Existence of 1D critical Gaussian multiplicative chaos and Seneta–Heyde equivalence](critical-gmc-existence-and-seneta-heyde-equivalence.md)
+- [Convergence of CUE characteristic polynomial powers to 1D Gaussian multiplicative chaos](subcritical-gmc-convergence-of-cue-characteristic-polynomials.md)
+- [Convergence of GUE characteristic polynomial powers to 1D Gaussian multiplicative chaos](subcritical-gmc-convergence-of-gue-characteristic-polynomials.md)
+- [Randomly shifted Gumbel limit of the maximum of a 1D ⋆-scale invariant field](critical-gmc-bridge-for-log-correlated-maxima.md)
+- [Strong Szegő limit theorem and linear statistics of the CUE](strong-szego-limit-theorem-and-cue-linear-statistics.md)
+- [Mesoscopic linear-statistics CLT and scale invariance of log-correlated fluctuations](mesoscopic-clt-for-gue-and-wigner-linear-statistics.md)
+- [Thick points of random matrix characteristic polynomials and multifractal spectrum](thick-points-of-characteristic-polynomials-and-gmc.md)

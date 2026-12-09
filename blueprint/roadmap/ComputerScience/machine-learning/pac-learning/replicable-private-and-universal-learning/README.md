@@ -11,3 +11,6 @@
 - [Learning Curve](learning-curve.md)
 - [Rate](rate.md)
 - [Scaled Rate](scaled-rate.md)
+- [Is Littlestone Tree](is-littlestone-tree.md)
+- [Has Littlestone Tree](has-littlestone-tree.md)
+- [Littlestone Dimension](littlestone-dimension.md)

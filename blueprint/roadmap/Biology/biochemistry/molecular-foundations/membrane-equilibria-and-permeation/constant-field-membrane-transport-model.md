@@ -25,19 +25,11 @@ A pair $(c, J)$ consisting of a continuously differentiable intramembrane concen
 
 The **outward electric current density** carried by the species is $I = z F J$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [One-dimensional Nernst–Planck flux](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-planck-flux.md)
-
-## Proof depends on
-
-None.
-
-## Related topics
-
-- [Constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md) solves the constant-field boundary-value problem on $[0, a]$.
-- [Goldman–Hodgkin–Katz current equation](goldman-hodgkin-katz-current-equation.md) derives the closed-form current–voltage relation and its zero-current characterization.
-- [Goldman–Hodgkin–Katz voltage equation](goldman-hodgkin-katz-voltage-equation.md) determines the unique zero-current reversal potential for monovalent ion mixtures.
 
 ## Sources
 

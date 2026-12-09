@@ -16,12 +16,14 @@ Then $|S_n| = 2^n$ and $S_n$ is a $1$-fooling set for $\mathrm{EQ}_n$. Consequen
 
 The map $x \mapsto (x, x)$ is a bijection from $\{0,1\}^n$ onto $S_n$, so $|S_n| = 2^n$. For every $(x, x) \in S_n$, $\mathrm{EQ}_n(x, x) = 1$. For any two distinct elements $(x, x), (y, y) \in S_n$, we have $x \ne y$, so both off-diagonal cross-pairs satisfy $\mathrm{EQ}_n(x, y) = 0 \ne 1$ and $\mathrm{EQ}_n(y, x) = 0 \ne 1$. Thus $S_n$ is a $1$-fooling set of cardinality $2^n$. No monochromatic-$1$ rectangle contains two distinct elements of $S_n$, since it would then contain an off-diagonal cross-pair; hence a cover by such rectangles has at least $|S_n| = 2^n$ members.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Equality function](../deterministic-communication-protocols/eq-fn.md)
 - [Fooling set](../deterministic-communication-protocols/is-fooling-set.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Equality function](../deterministic-communication-protocols/eq-fn.md)
 - [Fooling set](../deterministic-communication-protocols/is-fooling-set.md)
