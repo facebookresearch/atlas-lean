@@ -1,3 +1,4 @@
 # Local network motifs
 
-- [Poisson tail bounds for local over-representation of network motifs](poisson-tail-bounds-for-local-over-representation-of-network-motifs.md)
+- [Local Poisson tail bound for motif theme order](local-poisson-tail-bound-for-motif-theme-order.md)
+- [Global tail bound for the local motif statistic](global-tail-bound-for-the-local-motif-statistic.md)
