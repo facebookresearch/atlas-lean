@@ -29,11 +29,10 @@ The coefficient equals $\gamma$ when $c_1 = 0$ with probability one (the trace i
 - [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 - [Causal trace](causal-trace.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
-- [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Expansion
 
-In the error identity, sum the $t$-th term over the finitely many histories $h_t$: given $h_t$ the action $a_t$ has law $\mu(\cdot \mid x_t)$, so the finite action sum $\sum_b \mu(b \mid x_t)\, c_t(b,h_t)\, \Delta Q(x_t, b)$ is a version of $\mathbb{E}[c_t\, \Delta Q(x_t,a_t) \mid h_t]$ (same integral on each event $\{h_t = h\}$), while $\prod_{i<t} c_i$ is a function of $h_t$. This gives the weights; admissibility makes them nonnegative. Summing over $(y,b)$ and using $\sum_b \pi(b \mid x_t) = 1$ and $\sum_b \mu(b \mid x_t) c_t(b,h_t) = \mathbb{E}[c_t \mid h_t]$,
+In the error identity, sum the $t$-th term over the finitely many histories $h_t$: by the product form of the law, $\mathbb{P}(h_t = h, a_t = b) = \mathbb{P}(h_t = h)\, \mu(b \mid x_t)$, so on each event $\{h_t = h\}$ the variable $c_t\, \Delta Q(x_t,a_t)$ and the finite action sum $\sum_b \mu(b \mid x_t)\, c_t(b,h_t)\, \Delta Q(x_t, b)$ have the same integral, while $\prod_{i<t} c_i$ is a function of $h_t$. This gives the weights; admissibility makes them nonnegative. Summing over $(y,b)$ and using $\sum_b \pi(b \mid x_t) = 1$ and, in the same way, that $c_t$ and $\sum_b \mu(b \mid x_t) c_t(b,h_t)$ have the same integral on each event $\{h_t = h\}$,
 
 $$\sum_{y,b} w_{y,b} = \sum_{t \ge 1} \gamma^t\, \mathbb{E}\Bigl[\prod_{i=1}^{t-1} c_i\Bigr] - \sum_{t \ge 1} \gamma^t\, \mathbb{E}\Bigl[\prod_{i=1}^{t} c_i\Bigr] = \gamma C - (C - 1) = 1 - (1-\gamma) C,$$
 
