@@ -27,7 +27,7 @@ namespace MathlibExt.NumberTheory.DivisorCountReciprocalSumErdosProblem444Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #444, https://www.erdosproblems.com/444 (status
-PROVED). UnsolvedMath record UM-30006875 (`EP-444`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006875 (`EP-444`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `d_A(n)` counts positive divisors, the maximum runs over `1 ≤ n < x` (every element of `A` divides
 `0`, but the definition gives `d_A(0) = 0`, as `Nat.divisors 0 = ∅`), and `x` runs over the

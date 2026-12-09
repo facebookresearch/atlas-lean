@@ -35,3 +35,11 @@ In the plane, let $H$ be the union of the circles with centres $(1/n,0)$ and rad
 Consequently $H$ is compact: one member of an open cover contains the origin and all but finitely many circles, and the remaining circles are compact. In $W$, choose one point other than the vertex on each circle. Their set is closed because its complement has open trace on every circle. It is discrete because an open arc avoiding the vertex is open in $W$ and isolates the chosen point on its circle. This infinite closed discrete subspace is not compact (its singletons have no finite subcover), so $W$ is not compact. Thus $H$ and $W$ are not homeomorphic.
 
 Sources: [Frédéric Paulin, *Topologie, analyse et calcul différentiel*, E.92, pp. 281–282; solution, pp. 295–296](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=295); [Allen Hatcher, *Algebraic Topology*, Example 1.25, p. 49](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=58).
+
+- [Serre fibrations](serre-fibrations/README.md)
+- [Cellular approximation theorem: every map of CW complexes is homotopic to a cellular map, by a homotopy that is stationary on any subcomplex on which the map is already cellular](cellular-approximation-theorem.md)
+- [For a CW pair $(X, A)$ with $A$ contractible, the quotient map $X \to X/A$ is a homotopy equivalence](cw-collapse-contractible-subcomplex-homotopy-equivalence.md)
+- [Quotient $X/A$ of a CW complex $X$ by a subcomplex $A$: a CW complex whose cells are the cells of $X - A$ together with one $0$-cell, the image of $A$](cw-quotient-by-subcomplex.md)
+- [Subcomplex of a CW complex: a closed subspace that is a union of cells; a CW pair $(X, A)$](cw-subcomplex.md)
+- [Homotopy of continuous maps](homotopy.md)
+- [The mapping cylinder $M_f$ of a map $f\colon X \to Y$ deformation retracts onto $Y$, by a retraction $r\colon M_f \to Y$ with $r \circ i = f$ for the inclusion $i\colon X \to M_f$](mapping-cylinder-deformation-retracts-onto-target.md)

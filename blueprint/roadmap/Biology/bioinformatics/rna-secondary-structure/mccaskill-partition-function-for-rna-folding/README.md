@@ -33,3 +33,19 @@
 - [Total structure weight is at least one](one-le-sum-weight.md)
 - [Nonnegativity of base-pair probabilities](pair-prob-nonneg.md)
 - [Each base pairs at most once](sum-pair-prob-le-one.md)
+
+## Generalized centroid estimators
+
+- [Maximum expected gain estimator](is-maximum-expected-gain-estimator.md)
+- [γ-centroid estimator](is-gamma-centroid-estimator.md)
+- [Generalized centroid estimators: linear gains, marginal form and thresholding](gamma-centroid-characterization.md)
+
+## Maximum-entropy base-pair queries on RNA structure ensembles
+
+- [Base-pair query](base-pair-query.md)
+- [Law of a structure ensemble](ensemble-law.md)
+
+## Gamma Centroid
+
+- [Marginals of an RNA structure ensemble are its base-pair probabilities](marginal-structure-posterior.md)
+- [γ-centroid RNA secondary structures by thresholding base-pair probabilities](threshold-structure-is-gamma-centroid-es.md)

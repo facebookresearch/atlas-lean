@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ProductLocallyFiniteSubgroupsKourovka2Problem83Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4292d3e9a40afa166f6917924bff633bbfbe1bfa3db47aaea9b95c0e81cead3f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b90649d992249771c60aec451c03c1396437e8d86a0e88611ebe5e75a53e8b54"}
+  ]
+}

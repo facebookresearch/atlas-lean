@@ -101,28 +101,24 @@ private lemma rigid_sum (k a b : ℕ) (ha : a ∈ candidate) (hb : b ∈ candida
   · exact Or.inl (ha k h (by omega))
   · exact Or.inr (hb k (by omega) (by omega))
 
+/-- If $S \subseteq$ `candidate` and every interval $[n, n + g)$ meets $S + S$, then for every
+$k \ge g$ the centre $10 \cdot 100^k$ lies in $S$. -/
+private lemma center_mem_of_bounded_gaps {S : Set ℕ} (hS : S ⊆ candidate) {g k : ℕ} (hg : g ≤ k)
+    (hgap : ∀ n : ℕ, ∃ s ∈ S + S, n ≤ s ∧ s < n + g) : 10 * 100 ^ k ∈ S := by
+  have hp : k < 100 ^ k := Nat.lt_pow_self (by decide : 1 < 100)
+  obtain ⟨s, ⟨a, ha, b, hb, rfl⟩, hl, hu⟩ := hgap (12 * 100 ^ k)
+  rcases rigid_sum k a b (hS ha) (hS hb) hl (by dsimp only at hu; omega) with h | h
+  · simpa [h] using ha
+  · simpa [h] using hb
+
 private lemma candidate_no_split (A₁ A₂ : Set ℕ) (hd : Disjoint A₁ A₂)
     (he : A₁ ∪ A₂ = candidate) :
     ¬ (HasBoundedGaps (A₁ + A₁) ∧ HasBoundedGaps (A₂ + A₂)) := by
   rintro ⟨⟨g₁, h₁⟩, ⟨g₂, h₂⟩⟩
-  let k := g₁ + g₂
-  have hp : k < 100 ^ k := Nat.lt_pow_self (by decide : 1 < 100)
-  obtain ⟨s, ⟨a, ha, b, hb, rfl⟩, hl, hu⟩ := h₁ (12 * 100 ^ k)
-  obtain ⟨t, ⟨c, hc, d, hd', rfl⟩, hl', hu'⟩ := h₂ (12 * 100 ^ k)
-  have hsub₁ : A₁ ⊆ candidate := by
-    rw [← he]
-    exact Set.subset_union_left
-  have hsub₂ : A₂ ⊆ candidate := by
-    rw [← he]
-    exact Set.subset_union_right
-  have hc₁ : 10 * 100 ^ k ∈ A₁ := by
-    rcases rigid_sum k a b (hsub₁ ha) (hsub₁ hb) hl (by dsimp [k] at *; omega) with h | h
-    · simpa [h] using ha
-    · simpa [h] using hb
-  have hc₂ : 10 * 100 ^ k ∈ A₂ := by
-    rcases rigid_sum k c d (hsub₂ hc) (hsub₂ hd') hl' (by dsimp [k] at *; omega) with h | h
-    · simpa [h] using hc
-    · simpa [h] using hd'
+  have hsub₁ : A₁ ⊆ candidate := he ▸ Set.subset_union_left
+  have hsub₂ : A₂ ⊆ candidate := he ▸ Set.subset_union_right
+  have hc₁ := center_mem_of_bounded_gaps (k := g₁ + g₂) hsub₁ (Nat.le_add_right g₁ g₂) h₁
+  have hc₂ := center_mem_of_bounded_gaps (k := g₁ + g₂) hsub₂ (Nat.le_add_left g₂ g₁) h₂
   exact Set.disjoint_left.mp hd hc₁ hc₂
 
 /-- **An asymptotic basis of order 2 admitting no bounded-gap splitting.** There is a set

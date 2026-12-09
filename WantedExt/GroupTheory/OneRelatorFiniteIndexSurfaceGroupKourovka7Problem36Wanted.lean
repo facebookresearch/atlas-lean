@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.OneRelatorFiniteIndexSurfaceGroupKourovka7Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 7.36 (O. V.
-Mel'nikov). UnsolvedMath record UM-00700433 (`KOU-7.36`), dataset ulamai/UnsolvedMath v1.8.0.
+Mel'nikov). UnsolvedMath record UM-00700433 (`KOU-7.36`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Defined by a single defining relation is `Group.OneRelator` from
 `WantedExt/GroupTheory/OnCoherenceOfOneRelatorGroupsWanted.lean`: isomorphic to `⟨x₁, …, xₙ | r⟩`

@@ -5,6 +5,7 @@ whose main merges pull requests, with copies of the real scripts. Run with a Pyt
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import html
 import json
 import os
@@ -14,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
@@ -73,7 +75,7 @@ class Releases(unittest.TestCase):
         # The batch's own trailers still read as they did.
         self.assertEqual(batch.trailers(message), {"Graph-sync-base": "b" * 40, "Graph-sync-through": "c" * 40})
         with self.assertRaisesRegex(batch.BatchError, "Graph-sync-release trailer cannot be read"):
-            batch.release_trailers("Graph-sync-release: everything\n")
+            batch.release_trailers("Sync the graph\n\nGraph-sync-release: everything\n")
 
     def test_a_refusal_names_where_the_release_comes_from(self) -> None:
         article, page = "af_" + "a" * 24, "Algebra/groups/sylow-theorems/gone.md"
@@ -156,12 +158,12 @@ class EarlierLeft(unittest.TestCase):
         self.released = [batch.Released(self.r, "X/r.md", 99, "Ext.r2", ("Ext.r1",), ("Ext.r2",), False)]
 
     def counted(self, path=None, failing=()) -> tuple[dict, list]:
-        def link_plan(base, through, covered, taxonomy, indexes):
+        def link_plan(base, through, covered, taxonomy, indexes, held=frozenset()):
             if base in failing:
                 raise batch.BatchError("its taxonomy is not readable")
             return batch.LinkPlan(left=[(a, p, w, list(n)) for a, p, w, n in self.plans[base]])
 
-        stubs = {"merged_batches": lambda head: self.BATCHES, "is_ancestor": lambda older, newer: True,
+        stubs = {"merged_batches": lambda head, after=None: self.BATCHES, "is_ancestor": lambda older, newer: True,
                  "merged_pull_requests": lambda base, head: [(number, "m" * 40) for number in self.ranges[base]],
                  "graph_claims": lambda base, head, bodies: (self.claims[base], []),
                  "blob": lambda commit, path: b"{}", "lean_index": lambda commit: None,
@@ -182,17 +184,12 @@ class EarlierLeft(unittest.TestCase):
 
     def test_an_earlier_range_whose_descriptions_are_not_all_known(self) -> None:
         del self.bodies[2]
-        # From a file: refused, since verify, fetching the descriptions, would count what make cannot.
-        with self.assertRaises(batch.BatchError) as raised:
-            self.counted(path=Path("bodies.json"))
-        self.assertEqual(str(raised.exception), "bodies.json has no description for #2, merged in the range of the "
-                                                "batch merged in #5, which the description recomputes to count the "
-                                                "planned pages that batch left: add them to the file as gh gives "
-                                                "them, with their rendering, or leave out --bodies")
-        # Fetched, and still not known: that batch counts no page, which a note says.
-        self.assertEqual(self.counted(), ({self.a: (7, "c7" * 20), self.d: (7, "c7" * 20)},
-                                          ["the batch merged in #5 counts no page: the descriptions of #2 are not "
-                                           "known"]))
+        # From a file that lacks one, or fetched and still not known: that batch counts no page, which a note says.
+        for path in (Path("bodies.json"), None):
+            with self.subTest(path=path):
+                self.assertEqual(self.counted(path=path), ({self.a: (7, "c7" * 20), self.d: (7, "c7" * 20)},
+                                                           ["the batch merged in #5 counts no page: the descriptions "
+                                                            "of #2 are not known"]))
 
     def test_no_page_counts_that_a_description_left_out_now_names(self) -> None:
         # Edited after its merge, or with no rendering, a description that names a page on a `Graph:` line, in any
@@ -431,11 +428,92 @@ class InTopic(unittest.TestCase):
                 self.assertEqual(batch.in_topic(page, "Algebra/groups", "Sylow theorems"), expected)
 
 
+class TopicFolder(unittest.TestCase):
+    def test_a_topic_s_named_folder_is_its_topic_folder(self) -> None:
+        field, title = "TheoryOfComputation/pseudorandomness-and-one-way-functions", \
+            "Inaccessible entropy and universal one-way hashing"
+        whole, cut = "inaccessible-entropy-and-universal-one-way-hashing", batch.wiki.slugify(title)
+        page = f"{field}/{whole}/enhanced-target-collision-resistance.md"
+        for check in (batch.in_topic, batch.in_topic_folder):
+            with self.subTest(check=check.__name__):
+                # Without the folder, the title's slug, as before; with it, that folder and no other.
+                self.assertFalse(check(page, field, title))
+                self.assertTrue(check(page, field, title, whole))
+                # The named folder is one folder, right in the field: a folder of its name in a part is another.
+                self.assertFalse(check(f"{field}/part-02/{whole}/x.md", field, title, whole))
+                self.assertFalse(check(f"{field}/{cut}/x.md", field, title, whole))
+                self.assertTrue(check(f"{field}/{cut}/x.md", field, title))
+        # A topic of one page sits right in the field, unless its placements name a folder: then it is in it too.
+        self.assertTrue(batch.in_topic(f"{field}/x.md", field, title))
+        self.assertFalse(batch.in_topic(f"{field}/x.md", field, title, whole))
+
+
+class FolderSurvives(unittest.TestCase):
+    def test_a_new_placement_names_its_topic_s_folder(self) -> None:
+        plan = batch.PlacementPlan(added=[batch.Placement("MathlibExt/New", "Field/f", "Topic", "#1", "named-folder"),
+                                          batch.Placement("MathlibExt/Other", "Field/f", "Short", "#2")])
+        self.assertEqual(plan.entries(),
+                         {"MathlibExt/New": {"to": "Field/f", "title": "Topic", "folder": "named-folder"},
+                          "MathlibExt/Other": {"to": "Field/f", "title": "Short"}})
+        text = ('{\n "schema": "atlas-wiki-taxonomy/v1",\n "subjects": {},\n "placements": {\n'
+                '  "MathlibExt/Old": {"to": "Field/f", "title": "Topic", "folder": "named-folder"}\n'
+                ' },\n "mathlib_exclusions": {}\n}\n')
+        edited = json.loads(batch.edit_placements(text, plan.entries(), ["MathlibExt/Old"]))
+        self.assertEqual(batch.wiki.topic_folders(edited["placements"]), {("Field/f", "Topic"): "named-folder"})
+
+
+class CarriedFolders(unittest.TestCase):
+    def test_a_live_placement_takes_over_the_folder_of_a_dropped_one(self) -> None:
+        topic = {"to": "Field/f", "title": "Topic"}
+        placements = {"MathlibExt/Gone": {**topic, "folder": "home"}, "MathlibExt/Stays": topic,
+                      "MathlibExt/Other": {"to": "Field/f", "title": "Other", "folder": "away"}}
+        carried = batch.carried_folders(placements, ["MathlibExt/Gone", "MathlibExt/Other"], {})
+        # The topic that keeps a placement keeps its folder on it; one with none left has no pages to move.
+        self.assertEqual([(key, entry) for key, entry, _ in carried],
+                         [("MathlibExt/Stays", {**topic, "folder": "home"})])
+        self.assertIn("now names the folder `home` of topic 'Topic'", carried[0][2])
+        # A surviving or added placement that names the folder is enough.
+        self.assertEqual(batch.carried_folders(placements, ["MathlibExt/Gone"],
+                                               {"MathlibExt/New": {**topic, "folder": "home"}}), [])
+        self.assertEqual(batch.carried_folders({**placements, "MathlibExt/Stays": {**topic, "folder": "home"}},
+                                               ["MathlibExt/Gone"], {}), [])
+        # The edit drops the gone placement for good and rewrites the live one: the gone module places nothing more.
+        plan = batch.PlacementPlan(dropped=["MathlibExt/Gone"],
+                                   carried={"MathlibExt/Stays": {**topic, "folder": "home"}})
+        text = ('{\n "schema": "atlas-wiki-taxonomy/v1",\n "subjects": {},\n "placements": {\n'
+                '  "MathlibExt/Gone": {"to": "Field/f", "title": "Topic", "folder": "home"},\n'
+                '  "MathlibExt/Stays": {"to": "Field/f", "title": "Topic"}\n'
+                ' },\n "mathlib_exclusions": {}\n}\n')
+        edited = json.loads(batch.edit_placements(text, *plan.edits()))["placements"]
+        self.assertEqual(edited, {"MathlibExt/Stays": {**topic, "folder": "home"}})
+
+
+class FolderChecks(unittest.TestCase):
+    def test_edited_placements_are_checked_with_the_subjects_before_any_write(self) -> None:
+        text = ('{\n "schema": "atlas-wiki-taxonomy/v1",\n "subjects": {"Algebra": {"fields": [{"slug": "groups", '
+                '"title": "Groups", "subfields": [{"slug": "sub", "title": "Sub"}]}]}},\n "placements": {\n'
+                '  "MathlibExt/B": {"to": "Algebra/groups", "title": "B"}\n },\n "mathlib_exclusions": {}\n}\n')
+        for spot in ({"to": "Algebra/groups", "title": "Topic", "folder": "sub"},
+                     {"to": "Algebra/groups", "title": "Groups", "folder": "elsewhere"}):
+            with self.subTest(spot=spot), self.assertRaises(SystemExit):
+                batch.edit_placements(text, {"MathlibExt/New": spot}, [])
+        fine = {"to": "Algebra/groups", "title": "Topic", "folder": "elsewhere"}
+        edited = json.loads(batch.edit_placements(text, {"MathlibExt/New": fine}, []))
+        self.assertEqual(edited["placements"]["MathlibExt/New"], fine)
+
+
 class Fields(unittest.TestCase):
     def test_fields_and_subfields(self) -> None:
         taxonomy = {"subjects": {"Algebra": {"fields": [{"slug": "groups", "subfields": [{"slug": "finite"}]},
                                                         {"slug": "rings", "subfields": []}]}}}
         self.assertEqual(batch.fields_of(taxonomy), {"Algebra/groups", "Algebra/groups/finite", "Algebra/rings"})
+
+    def test_subfields_at_any_depth(self) -> None:
+        taxonomy = {"subjects": {"Algebra": {"fields": [{"slug": "groups", "subfields": [
+            {"slug": "finite", "subfields": [{"slug": "sylow", "subfields": [{"slug": "p-groups"}]}]}]}]}}}
+        self.assertEqual(batch.fields_of(taxonomy), {
+            "Algebra/groups", "Algebra/groups/finite", "Algebra/groups/finite/sylow",
+            "Algebra/groups/finite/sylow/p-groups"})
 
 
 class Describe(unittest.TestCase):
@@ -814,6 +892,513 @@ class Describe(unittest.TestCase):
         self.assertIn("exactly what the sync writes.\n", self.describe())
 
 
+class ResolvedList(unittest.TestCase):
+    def test_the_committed_list_has_the_shape_the_tool_reads(self) -> None:
+        # A malformed line would stop base, make and verify for everyone until another reviewed pull request fixed it:
+        # the repository's own list must pass the checks resolved_merges makes before main's history.
+        path = ROOT / batch.RESOLVED_PATH
+        listed = batch.resolved_lines(path.read_bytes(), "in this checkout")
+        self.assertTrue(all(len(merge) == 40 and reason.strip() for merge, (_, reason) in listed.items()))
+
+    def test_a_malformed_line_or_a_merge_listed_twice_is_named(self) -> None:
+        merge = "0123456789abcdef0123456789abcdef01234567"
+        self.assertEqual(batch.resolved_lines(f"# Resolved.\n\n{merge} A reason.\n".encode(), "here"),
+                         {merge: (3, "A reason.")})
+        for text, problem in ((f"{merge}\n", "line 1, here, is not a merge's full commit name"),
+                              (f"{merge} Once.\n{merge} Twice.\n", f"line 2, here, lists {merge} again"),
+                              (b"\xff\n", "here is not UTF-8")):
+            with self.subTest(text=text):
+                with self.assertRaises(batch.BatchError) as raised:
+                    batch.resolved_lines(text if isinstance(text, bytes) else text.encode(), "here")
+                self.assertIn(problem, str(raised.exception))
+
+
+class HeldLists(unittest.TestCase):
+    def test_a_hold_list_as_make_reads_it_and_the_commit_records_it(self) -> None:
+        one, two = "af_" + "a" * 24, "af_" + "b" * 24
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "held.txt"
+            path.write_text(f"# Held for an expansion in flight.\n\n{one}\n  {two}  # until #12 merges\n{one}\n")
+            self.assertEqual(batch.read_held(path), {one, two})
+            for line in ("af_x", one.upper(), f"{one} {two}", f"{one}# no blank before the comment", f"Graph: {one}"):
+                with self.subTest(line=line):
+                    path.write_text(f"{one}\n{line}\n")
+                    with self.assertRaises(batch.BatchError) as raised:
+                        batch.read_held(path)
+                    self.assertEqual(str(raised.exception), f"the hold list {path}, line 2 (`{line}`), is no article id: "
+                                     "write one `af_<24 hexadecimal digits>` a line, with blank lines and `#` comments")
+            with self.assertRaisesRegex(batch.BatchError, "^the hold list .* cannot be read"):
+                batch.read_held(Path(folder) / "missing.txt")
+        message = (f"Sync the graph\n\nText.\n\nGraph-sync-base: {'b' * 40}\nGraph-sync-through: {'c' * 40}\n"
+                   f"Graph-sync-held: {one}\nGraph-sync-held: {two}\n")
+        self.assertEqual(batch.held_trailers(message), [one, two])
+        # The batch's own trailers still read as they did.
+        self.assertEqual(batch.trailers(message), {"Graph-sync-base": "b" * 40, "Graph-sync-through": "c" * 40})
+        self.assertEqual(batch.held_trailers(message.replace("Graph-sync-held", "Graph-sync-release")), [])
+        with self.assertRaisesRegex(batch.BatchError, "^the batch's Graph-sync-held trailer cannot be read: "
+                                                      "`everything` is no article id$"):
+            batch.held_trailers("Sync the graph\n\nGraph-sync-held: everything\n")
+
+    def test_trailers_are_read_from_the_trailer_block_alone(self) -> None:
+        one, two, base, through = "af_" + "a" * 24, "af_" + "b" * 24, "b" * 40, "c" * 40
+        release = f"{one}@7:Ext.s=Ext.r"
+        block = (f"Graph-sync-base: {base}\nGraph-sync-through: {through}\nGraph-sync-release: {release}\n"
+                 f"Graph-sync-held: {two}\n")
+        canonical = f"Sync the graph\n\nText.\n\n{block}"
+        # One trailer moved into the paragraph before the block, out of the footer: prose, to git and to the batch.
+        moved = f"Sync the graph\n\nText.\nGraph-sync-held: {one}\n\n{block}"
+        # Every batch trailer in a middle paragraph, with a footer git reads as the trailer block.
+        middle = f"Sync the graph\n\n{block}\nReviewed-by: Someone <someone@example.org>\n"
+        # A last paragraph that mixes prose with trailers holds none, and a message of one paragraph neither.
+        mixed = f"Sync the graph\n\n{block}Not a trailer.\n"
+        alone = block
+        self.assertEqual(batch.trailer_lines(canonical), block.splitlines())
+        self.assertEqual(batch.trailer_lines(canonical.replace("\n", "\r\n") + "\n\n"), block.splitlines())
+        self.assertEqual(batch.trailers(canonical), {"Graph-sync-base": base, "Graph-sync-through": through})
+        self.assertEqual(batch.release_trailers(canonical), [batch.Release(one, 7, "Ext.s", ("Ext.r",))])
+        self.assertEqual(batch.held_trailers(canonical), [two])
+        self.assertEqual(batch.held_trailers(moved), [two])
+        for text in (middle, mixed, alone):
+            with self.subTest(text=text):
+                self.assertEqual(batch.trailer_lines(text), [] if text is not middle else
+                                 ["Reviewed-by: Someone <someone@example.org>"])
+                self.assertEqual((batch.trailers(text), batch.release_trailers(text), batch.held_trailers(text)),
+                                 ({}, [], []))
+        # A line is blank to git only when it holds nothing but git's white space: a separator line of U+00A0, U+3000,
+        # a vertical tab or a form feed is text, which joins the last paragraph to the one before, so no line of the
+        # message is a trailer; one of blanks and tabs is blank.
+        separated = {separator: canonical.replace("Text.\n\n", f"Text.\n{separator}\n")
+                     for separator in ("\u00a0", "\u3000", "\v", "\f", " \t ")}
+        for separator, text in separated.items():
+            with self.subTest(separator=separator):
+                read = block.splitlines() if separator == " \t " else []
+                self.assertEqual(batch.trailer_lines(text), read)
+                self.assertEqual(bool(batch.trailers(text)), bool(read))
+                self.assertEqual(batch.held_trailers(text), [two] if read else [])
+        # A value keeps every character git keeps: an id followed by U+00A0 is no article id, never one trimmed.
+        spaced = canonical.replace(f"Graph-sync-held: {two}", f"Graph-sync-held: {two}\u00a0")
+        with self.assertRaisesRegex(batch.BatchError, "Graph-sync-held trailer cannot be read"):
+            batch.held_trailers(spaced)
+        with self.assertRaisesRegex(batch.BatchError, "Graph-sync-release trailer cannot be read"):
+            batch.release_trailers(canonical.replace(release, release + "\u3000"))
+        environment = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+        # Git reads a key in any case: a block with a batch key spelt otherwise, or with a `Graph-sync-` key make never
+        # writes, holds no trailer here, though git reads one there.
+        for line in (f"Graph-Sync-Held: {one}", f"graph-sync-held: {one}", f"GRAPH-SYNC-RELEASE: {release}",
+                     f"Graph-sync-Through: {through}", f"Graph-sync-hold: {one}"):
+            with self.subTest(line=line):
+                text = canonical + line + "\n"
+                self.assertEqual(batch.trailer_lines(text), [])
+                self.assertEqual((batch.trailers(text), batch.release_trailers(text), batch.held_trailers(text)),
+                                 ({}, [], []))
+                parsed = subprocess.run(["git", "interpret-trailers", "--parse"], input=text.encode(),
+                                        capture_output=True, check=True, env=environment).stdout.decode()
+                self.assertEqual(parsed.split("\n")[:-1], block.splitlines() + [line])
+        # Git reads the same block from each of these.
+        for text in (canonical, moved, middle, mixed, alone, spaced, *separated.values()):
+            with self.subTest(git=text):
+                parsed = subprocess.run(["git", "interpret-trailers", "--parse"], input=text.encode(),
+                                        capture_output=True, check=True, env=environment).stdout.decode()
+                self.assertEqual(parsed.split("\n")[:-1], batch.trailer_lines(text))
+
+    def test_a_held_page_cannot_be_released(self) -> None:
+        article, page = "af_" + "a" * 24, "Algebra/groups/sylow-theorems/held.md"
+        plan = batch.LinkPlan(left=[(article, page, "#1 names it; it is on a hold list (`Graph-sync-held:`), so the "
+                                     "batch does not link it", ["Ext.a", "Ext.b"])], held=[article])
+        with self.assertRaises(batch.BatchError) as raised:
+            batch.release_plan(plan, [batch.Release(article, 2, "Ext.a", ("Ext.b",))], "b" * 40, "c" * 40)
+        self.assertEqual(str(raised.exception), f"--release releases {article} (`{page}`), which is on the hold list "
+                                                "(`Graph-sync-held:`): the batch leaves a held page whole, so release "
+                                                "nothing for it")
+        # Its short line names the reason.
+        self.assertEqual(batch.left_line(page, plan.left[0][2], plan.left[0][3]),
+                         f"- `{page}`, #1: it is on a hold list; 2 given no page")
+
+
+class DigestMerges(unittest.TestCase):
+    """scripts/wiki-sync.json merged key by key, from the file where the batch was made, the batch's and main's."""
+
+    @staticmethod
+    def text(digests: dict[str, str]) -> bytes:
+        """A scripts/wiki-sync.json holding *digests*, laid out as the sync writes it (test_the_bytes_are_the_syncs)."""
+        return (json.dumps({"docstrings": dict(sorted(digests.items()))}, indent=0, ensure_ascii=False)
+                + "\n").encode("utf-8")
+
+    def merged(self, base: dict, ours: dict, theirs: dict) -> batch.DigestMerge:
+        return batch.merge_digests(self.text(base), self.text(ours), self.text(theirs))
+
+    def digests(self, found: batch.DigestMerge) -> dict[str, str]:
+        return json.loads(found.data)["docstrings"]
+
+    def test_disjoint_additions(self) -> None:
+        found = self.merged({"A.a": "1"}, {"A.a": "1", "A.b": "2"}, {"A.a": "1", "A.c": "3"})
+        self.assertEqual(self.digests(found), {"A.a": "1", "A.b": "2", "A.c": "3"})
+        self.assertEqual((found.main, found.batch, found.both), ({"A.c": (None, "3")}, ["A.b"], []))
+
+    def test_a_change_on_one_side_only(self) -> None:
+        # Main alone changes A.a: its digest is main's.
+        found = self.merged({"A.a": "1", "A.b": "2"}, {"A.a": "1", "A.b": "2", "A.c": "3"}, {"A.a": "9", "A.b": "2"})
+        self.assertEqual(self.digests(found), {"A.a": "9", "A.b": "2", "A.c": "3"})
+        self.assertEqual((found.main, found.batch), ({"A.a": ("1", "9")}, ["A.c"]))
+        # The batch alone changes it: the batch's.
+        found = self.merged({"A.a": "1"}, {"A.a": "2"}, {"A.a": "1", "A.d": "4"})
+        self.assertEqual(self.digests(found), {"A.a": "2", "A.d": "4"})
+        self.assertEqual((found.main, found.batch), ({"A.d": (None, "4")}, ["A.a"]))
+
+    def test_both_set_alike(self) -> None:
+        found = self.merged({"A.a": "1"}, {"A.a": "2", "A.e": "5"}, {"A.a": "2", "A.e": "5"})
+        self.assertEqual(self.digests(found), {"A.a": "2", "A.e": "5"})
+        self.assertEqual((found.main, found.batch, found.both), ({}, [], ["A.a", "A.e"]))
+
+    def test_removals(self) -> None:
+        # The batch drops A.a, main drops A.b, and both drop A.c: none stays.
+        found = self.merged({"A.a": "1", "A.b": "2", "A.c": "3", "A.d": "4"}, {"A.b": "2", "A.d": "4"},
+                            {"A.a": "1", "A.d": "4"})
+        self.assertEqual(self.digests(found), {"A.d": "4"})
+        self.assertEqual((found.main, found.batch, found.both), ({"A.b": ("2", None)}, ["A.a"], ["A.c"]))
+
+    def test_changes_that_differ_are_refused(self) -> None:
+        for base, ours, theirs in (({"A.a": "1"}, {"A.a": "2"}, {"A.a": "3"}),  # both change it
+                                   ({}, {"A.a": "2"}, {"A.a": "3"}),  # both add it
+                                   ({"A.a": "1"}, {}, {"A.a": "3"}),  # the batch removes it, main changes it
+                                   ({"A.a": "1"}, {"A.a": "2"}, {})):  # the batch changes it, main removes it
+            with self.subTest(ours=ours, theirs=theirs), self.assertRaises(batch.BatchError) as raised:
+                self.merged({**base, "A.z": "0"}, {**ours, "A.z": "0"}, {**theirs, "A.z": "0"})
+            self.assertEqual(str(raised.exception), "the batch and main change the docstring digest of 1 declaration "
+                                                    "differently in scripts/wiki-sync.json: A.a; make a new batch from "
+                                                    "a fresh main")
+
+    def test_a_file_that_is_not_the_syncs_is_refused(self) -> None:
+        good = self.text({"A.a": "1"})
+        for bad, why in ((b'{"docstrings": {"A.a": "1", "A.a": "2"}}', "an object repeats A.a"),
+                         (b'{"docstrings": {"A.a": NaN}}', "NaN"),
+                         (b'{"docstrings": {"A.a": 1}}', "is not the sync's"),
+                         (b'{"docstrings": {}, "more": {}}', "is not the sync's"),
+                         (b'{"docstrings": {"A.a": "1"', "cannot be read")):
+            with self.subTest(bad=bad), self.assertRaisesRegex(batch.BatchError, re.escape(why)):
+                batch.merge_digests(good, good, bad)
+
+    def test_a_baseline_missing_on_a_side_is_refused(self) -> None:
+        with patch.object(batch, "blob", side_effect=[b"{}", None, b"{}"]), \
+                self.assertRaisesRegex(batch.BatchError, "scripts/wiki-sync.json is missing where the batch was made, on "
+                                                         "it or on main: make a new batch"):
+            batch.digest_merge("a" * 40, "b" * 40, "c" * 40)
+
+    def test_the_bytes_are_the_syncs(self) -> None:
+        # The baseline main has, which the sync wrote, non-ASCII names and all, merged with itself, comes back as it is.
+        written = (ROOT / "scripts/wiki-sync.json").read_bytes()
+        self.assertEqual(batch.merge_digests(written, written, written).data, written)
+        # Main adds a digest of a declaration with a non-ASCII name, and the batch drops the first: each is a line of
+        # the sync's file put in or taken out at its place, every other byte kept.
+        lines = written.decode("utf-8").split("\n")
+        keys = list(json.loads(written)["docstrings"])
+        name = keys[len(keys) // 2] + "ζ"
+        at = sorted([*keys, name]).index(name)
+        self.assertLess(at, len(keys))
+        added = lines[:2 + at] + [f'"{name}": "0123456789abcdef",'] + lines[2 + at:]
+        dropped = lines[:2] + lines[3:]
+        both = added[:2] + added[3:]
+        found = batch.merge_digests(written, "\n".join(dropped).encode(), "\n".join(added).encode())
+        self.assertEqual(found.data, "\n".join(both).encode("utf-8"))
+        self.assertEqual((found.main, found.batch), ({name: (None, "0123456789abcdef")}, [keys[0]]))
+
+
+class PlacementMerges(unittest.TestCase):
+    """scripts/taxonomy.json merged placement by placement, from the file where the batch was made, the batch's and
+    main's: the batch's own placement edits written onto main's file as make writes them (edit_placements)."""
+    SPOT = {"to": "Algebra/groups", "title": "S"}
+
+    @staticmethod
+    def edit(text: str, entries: dict) -> str:
+        """*text* with the placements *entries* set, None to drop one, as make writes them."""
+        placed = json.loads(text)["placements"]
+        return batch.edit_placements(text, {key: value for key, value in entries.items() if value is not None},
+                                     [key for key in entries if key in placed])
+
+    def merged(self, ours: dict, theirs: dict, base: str = TAXONOMY_TEXT) -> batch.PlacementMerge:
+        return batch.merge_placements(base.encode(), self.edit(base, ours).encode(), self.edit(base, theirs).encode())
+
+    def test_placements_beside_each_other_are_both_kept(self) -> None:
+        # The batch places MathlibExt/Ca and main MathlibExt/Cb, each on the line after MathlibExt/C, which git cannot
+        # merge: the merge has both, and its bytes are main's file with the batch's entry written as make writes it.
+        other = {"to": "Algebra/groups", "title": "T"}
+        found = self.merged({"MathlibExt/Ca": self.SPOT}, {"MathlibExt/Cb": other})
+        main = self.edit(TAXONOMY_TEXT, {"MathlibExt/Cb": other})
+        self.assertEqual(found.data.decode(), self.edit(main, {"MathlibExt/Ca": self.SPOT}))
+        self.assertEqual({key: json.loads(found.data)["placements"][key] for key in ("MathlibExt/Ca", "MathlibExt/Cb")},
+                         {"MathlibExt/Ca": self.SPOT, "MathlibExt/Cb": other})
+        self.assertEqual((found.main, found.batch, found.both),
+                         ({"MathlibExt/Cb": (None, other)}, ["MathlibExt/Ca"], []))
+
+    def test_changes_removals_and_main_elsewhere(self) -> None:
+        # The batch moves MathlibExt/B to another topic and drops MathlibExt/D; main drops MathlibExt/C, places
+        # MathlibExt/E alike with the batch, and edits the file outside its placements, which stays main's.
+        moved = {"to": "Algebra/groups", "title": "Moved"}
+        base = TAXONOMY_TEXT.replace('"fields": []', '"fields": [], "title": "Algebra"')
+        main = self.edit(base, {"MathlibExt/C": None, "MathlibExt/E": self.SPOT}).replace('"Algebra"}', '"Algebra!"}')
+        found = batch.merge_placements(base.encode(), self.edit(base, {"MathlibExt/B": moved, "MathlibExt/D": None,
+                                                                       "MathlibExt/E": self.SPOT}).encode(),
+                                       main.encode())
+        self.assertEqual(found.data.decode(), self.edit(main, {"MathlibExt/B": moved, "MathlibExt/D": None}))
+        self.assertEqual(json.loads(found.data)["subjects"]["Algebra"]["title"], "Algebra!")
+        self.assertEqual((found.main, found.batch, found.both),
+                         ({"MathlibExt/C": ({"to": "Algebra/groups", "title": "C"}, None)},
+                          ["MathlibExt/B", "MathlibExt/D"], ["MathlibExt/E"]))
+
+    def test_a_module_placed_differently_is_refused(self) -> None:
+        other = {"to": "Algebra/groups", "title": "T"}
+        for ours, theirs in (({"MathlibExt/Ca": self.SPOT}, {"MathlibExt/Ca": other}),  # both place it
+                             ({"MathlibExt/D": self.SPOT}, {"MathlibExt/D": other}),  # both move it
+                             ({"MathlibExt/D": None}, {"MathlibExt/D": other}),  # the batch drops it, main moves it
+                             ({"MathlibExt/D": self.SPOT}, {"MathlibExt/D": None})):  # the batch moves, main drops
+            with self.subTest(ours=ours, theirs=theirs), self.assertRaises(batch.BatchError) as raised:
+                self.merged(ours, theirs)
+            module = next(iter(ours))
+            self.assertEqual(str(raised.exception), "the batch and main place 1 module differently in "
+                                                    f"scripts/taxonomy.json: {module}; make a new batch from a fresh "
+                                                    "main")
+
+    def test_a_batch_file_that_is_not_makes_is_refused(self) -> None:
+        # A batch changes nothing but its placements, each written as make writes it: an entry over several lines, or
+        # a change elsewhere in the file, is no batch's.
+        made = self.edit(TAXONOMY_TEXT, {"MathlibExt/Ca": self.SPOT})
+        for bad in (made.replace('"MathlibExt/Ca": {"to"', '"MathlibExt/Ca": {\n    "to"'),
+                    made.replace('"fields": []', '"fields": [], "title": "Algebra"')):
+            with self.subTest(bad=bad), self.assertRaisesRegex(batch.BatchError, re.escape(
+                    "the batch's scripts/taxonomy.json is not the file where it was made with its placement edits "
+                    "written as make writes them; make a new batch")):
+                batch.merge_placements(TAXONOMY_TEXT.encode(), bad.encode(), TAXONOMY_TEXT.encode())
+
+    def test_a_placement_not_as_make_writes_one_is_refused_on_any_side(self) -> None:
+        # r33's case first: an entry with no title, which topic_folders would read as a KeyError. Each malformed entry,
+        # where the batch was made, on the batch or on main, is the data's problem, named, never a traceback.
+        line = '"MathlibExt/D": {"to": "Algebra/groups", "title": "D"}'
+        made = self.edit(TAXONOMY_TEXT, {"MathlibExt/Ca": self.SPOT})
+        for entry in ({"to": "Algebra/groups"}, {"to": "Algebra/groups", "title": " "},
+                      {"to": "Algebra/groups", "title": 1}, {"to": "Algebra/groups", "title": "D", "kind": "x"},
+                      "Algebra/groups"):
+            bad = f'"MathlibExt/D": {json.dumps(entry)}'
+            for at, where in enumerate(("where the batch was made", "on the batch", "on main")):
+                texts = [TAXONOMY_TEXT, made, TAXONOMY_TEXT]
+                texts[at] = texts[at].replace(line, bad)
+                with self.subTest(entry=entry, where=where), self.assertRaises(batch.BatchError) as raised:
+                    batch.merge_placements(*(text.encode() for text in texts))
+                self.assertEqual(str(raised.exception), f"scripts/taxonomy.json {where} places MathlibExt/D as "
+                                 f"{json.dumps(entry)}, not as make writes a placement: `to` and `title`, with an "
+                                 "optional `folder`, each a string that is not blank; make a new batch from a fresh "
+                                 "main")
+        # A taxonomy whose subjects topic_folders cannot read: the writer's failure is the data's too.
+        odd = '"fields": [{"title": "Groups"}]'
+        with self.assertRaises(batch.BatchError) as raised:
+            batch.merge_placements(*(text.replace('"fields": []', odd).encode() for text in (TAXONOMY_TEXT, made,
+                                                                                               TAXONOMY_TEXT)))
+        self.assertEqual(str(raised.exception), "the batch's placements cannot be written onto scripts/taxonomy.json "
+                                                "where the batch was made (KeyError: 'slug'): make a new batch from a "
+                                                "fresh main")
+
+
+class TrailMerges(unittest.TestCase):
+    """merge_problem: a trailing merge's resolution of a file git cannot merge, against the exact three-way merge of its
+    two parents' files from their merge base."""
+
+    @staticmethod
+    def rows(*rows: dict) -> bytes:
+        return "".join(json.dumps(row) + "\n" for row in rows).encode()
+
+    def test_links_rows_merge_by_article_id_line_for_line(self) -> None:
+        path = "blueprint/links/Algebra.jsonl"
+        a, b, c = ({"subject": [{"type": "generic", "uri": f"../roadmap/{name}.md"}], "id": f"af_{name * 24}"}
+                   for name in "abc")
+        linked, other = ({**b, "object": [{"location": {"declaration": name}}]} for name in ("Ext.b", "Ext.other"))
+        # One side links b and adds c, the other removes a: the merge has c and the linked b, in any order.
+        was, ours, theirs = self.rows(a, b), self.rows(a, linked, c), self.rows(b)
+        self.assertIsNone(batch.merge_problem(path, was, ours, theirs, self.rows(c, linked)))
+        self.assertIsNone(batch.merge_problem(path, was, ours, theirs, self.rows(linked, c)))
+        lines = "its lines are not the three-way merge of its parents' from their merge base, each as many times: it "
+        respaced = json.dumps(c, separators=(",", ":")) + "\n"
+        escaped = json.dumps({**c, "subject": [{"type": "generic", "uri": "../roadmap/é.md"}]}, ensure_ascii=True)
+        cases = [
+            # Keeping the row one side removed, dropping one a side added, keeping b's old row.
+            (self.rows(a, linked, c), 0, 1), (self.rows(linked), 1, 0), (self.rows(b, c), 1, 1),
+            # A row twice, a row written with other JSON spacing, no line feed after the last row, a blank line.
+            (self.rows(linked, c, c), 0, 1), (self.rows(linked) + respaced.encode(), 1, 1),
+            (self.rows(linked, c)[:-1], 1, 0), (self.rows(linked) + b"\n" + self.rows(c), 0, 1),
+        ]
+        for merged, lacks, more in cases:
+            with self.subTest(merged=merged):
+                self.assertEqual(batch.merge_problem(path, was, ours, theirs, merged),
+                                 f"{lines}lacks {lacks} and has {more} more")
+        # A row a side writes with \u escapes is that side's raw line: the merge keeps it as written.
+        mine = self.rows(a, linked) + (escaped + "\n").encode()
+        self.assertIsNone(batch.merge_problem(path, was, mine, theirs, self.rows(linked) + (escaped + "\n").encode()))
+        self.assertIsNotNone(batch.merge_problem(path, was, mine, theirs, self.rows(linked) + json.dumps(
+            json.loads(escaped), ensure_ascii=False).encode() + b"\n"))
+        # An id the two change differently, or that one removes while the other changes it, is a conflict.
+        conflict = (f"its parents change the rows of {b['id']!r} differently from their merge base, or one removes a "
+                    "row the other changes")
+        self.assertEqual(batch.merge_problem(path, was, ours, self.rows(a, other), self.rows(a, linked, c)), conflict)
+        self.assertEqual(batch.merge_problem(path, was, ours, self.rows(a), self.rows(a, linked, c)), conflict)
+        # The same change on both sides is that change.
+        self.assertIsNone(batch.merge_problem(path, was, self.rows(a, linked), self.rows(a, linked),
+                                              self.rows(linked, a)))
+
+    def test_folder_page_entries_merge_counted_and_in_order(self) -> None:
+        path = "blueprint/roadmap/Algebra/README.md"
+        was, ours, theirs = (b"---\nkind: folder\n---\n# A\n\n- [X](x.md)\n- [Y](y.md)\n",
+                             b"---\nkind: folder\n---\n# A\n\n- [X](x.md)\n- [Y](y.md)\n- [Z](z.md)\n",
+                             b"---\nkind: folder\n---\n# A\n\n- [Y](y.md)\n- [W](w.md)\n")
+        good = b"---\nkind: folder\n---\n# A\n\n- [Y](y.md)\n- [Z](z.md)\n\n- [W](w.md)\n"
+        self.assertIsNone(batch.merge_problem(path, was, ours, theirs, good))
+        entries = ("its entries are not the three-way merge of its parents' from their merge base, each as many times: "
+                   "it ")
+        cases = [
+            # The union keeps the entry one side removed; an entry twice; a fence lost.
+            (b"---\nkind: folder\n---\n# A\n- [X](x.md)\n- [Y](y.md)\n- [Z](z.md)\n- [W](w.md)\n",
+             f"{entries}lacks 0 and has 1 more"),
+            (good + b"- [W](w.md)\n", f"{entries}lacks 0 and has 1 more"),
+            (good.replace(b"---\nkind", b"kind", 1), f"{entries}lacks 1 and has 0 more"),
+            # The entries reversed, the title last; the second parent's entries out of its order.
+            (b"\n".join(reversed(good.split(b"\n"))), "it does not keep the order its first parent gives its entries"),
+            (b"---\nkind: folder\n---\n# A\n- [W](w.md)\n- [Y](y.md)\n- [Z](z.md)\n",
+             "it does not keep the order its second parent gives its entries"),
+            (b"---\nkind: folder\n---\n# A\n- [Y](y.md)\n- [W](w.md)\n- [Z](z.md)\n", None),
+        ]
+        for merged, problem in cases:
+            with self.subTest(merged=merged):
+                self.assertEqual(batch.merge_problem(path, was, ours, theirs, merged), problem)
+        # An entry the two change differently: one removes Y, the other adds it a second time.
+        self.assertEqual(batch.merge_problem(path, was, was.replace(b"- [Y](y.md)\n", b""), was + b"- [Y](y.md)\n",
+                                             was),
+                         "its parents change the entries '- [Y](y.md)' differently from their merge base")
+
+    def test_the_json_files_are_what_refresh_writes_byte_for_byte(self) -> None:
+        spot = {"to": "Algebra/groups", "title": "S"}
+        edit = PlacementMerges.edit
+        ours, theirs = edit(TAXONOMY_TEXT, {"MathlibExt/Ca": spot}), edit(TAXONOMY_TEXT, {"MathlibExt/Cb": spot})
+        path, was = "scripts/taxonomy.json", TAXONOMY_TEXT.encode()
+        good = batch.merge_placements(was, ours.encode(), theirs.encode()).data
+        self.assertIsNone(batch.merge_problem(path, was, ours.encode(), theirs.encode(), good))
+        reserialised = (json.dumps(json.loads(good), indent=4, sort_keys=True) + "\n").encode()
+        self.assertEqual(batch.merge_problem(path, was, ours.encode(), theirs.encode(), reserialised),
+                         "it is not, byte for byte, the file refresh writes for that merge, the placements merged "
+                         "placement by placement")
+        moved = edit(TAXONOMY_TEXT, {"MathlibExt/B": {**spot, "title": "B moved"}})
+        removed = edit(TAXONOMY_TEXT, {"MathlibExt/B": None})
+        self.assertEqual(batch.merge_problem(path, was, removed.encode(), moved.encode(), moved.encode()),
+                         "the batch and main place 1 module differently in scripts/taxonomy.json: MathlibExt/B")
+
+        def digests(values: dict) -> bytes:
+            return (json.dumps({"docstrings": dict(sorted(values.items()))}, indent=0, ensure_ascii=False)
+                    + "\n").encode()
+
+        path, was = "scripts/wiki-sync.json", digests({"Ext.a": "0"})
+        ours, theirs = digests({"Ext.a": "0", "Ext.b": "1"}), digests({"Ext.a": "0", "Ext.c": "2"})
+        good = digests({"Ext.a": "0", "Ext.b": "1", "Ext.c": "2"})
+        self.assertIsNone(batch.merge_problem(path, was, ours, theirs, good))
+        self.assertEqual(batch.merge_problem(path, was, ours, theirs, (json.dumps(json.loads(good), indent=4,
+                                                                                  sort_keys=True) + "\n").encode()),
+                         "it is not, byte for byte, the file refresh writes for that merge, the digests merged key by "
+                         "key")
+        self.assertEqual(batch.merge_problem(path, was, digests({"Ext.a": "1"}), digests({"Ext.a": "2"}),
+                                             digests({"Ext.a": "1"})),
+                         "the batch and main change the docstring digest of 1 declaration differently in "
+                         "scripts/wiki-sync.json: Ext.a")
+
+    def test_merged_list_shares_graph_batchs_patterns(self) -> None:
+        # graph_batch.py takes its patterns, and the walk read_merged checks a list against, from merged_list.py.
+        self.assertEqual(Path(batch.listing.__file__).resolve(), SCRIPTS / "merged_list.py")
+        self.assertIs(batch.MERGE, batch.listing.MERGE)
+        self.assertIs(batch.SQUASH, batch.listing.SQUASH)
+        self.assertIs(batch.REVIEW_FIX, batch.listing.REVIEW_FIX)
+
+
+class RefreshComments(unittest.TestCase):
+    """The comments that name the declarations whose digests a refresh takes from main, and the description that
+    points to them past its bound."""
+    COMMIT, REFRESHED, ONTO, THROUGH = "b" * 40, "r" * 40, "m" * 40, "t" * 40
+
+    def digests(self, count: int) -> batch.DigestMerge:
+        return batch.DigestMerge(b"", {f"Ext.taken_{at:04d}": (None if at % 3 else "1" * 16, "2" * 16)
+                                       for at in range(count)}, ["Ext.own"], [])
+
+    def test_every_name_in_comments_under_the_limit(self) -> None:
+        digests = self.digests(300)
+        with patch.object(batch, "COMMENT_LIMIT", 2000):
+            comments = batch.refresh_comments(self.COMMIT, self.REFRESHED, self.ONTO, digests)
+        self.assertGreater(len(comments), 2)
+        self.assertTrue(all(len(comment) < 2000 for comment in comments))
+        names = [line for comment in comments for line in comment.split("```")[1].strip("\n").split("\n")]
+        self.assertEqual(names, sorted(digests.main))
+        for at, comment in enumerate(comments, 1):
+            self.assertTrue(comment.startswith(f"Docstring digests taken from `main` at `{self.ONTO}` by the refresh "
+                                               f"`{self.REFRESHED}` of the graph-sync batch `{self.COMMIT}`: 300 "
+                                               f"declarations, part {at} of {len(comments)}.\n\n```\n"), comment)
+            # Names only: no digest, no mention.
+            self.assertNotIn("2" * 16, comment)
+            self.assertNotIn("@", comment)
+        # One comment when they fit, with no part named.
+        comment, = batch.refresh_comments(self.COMMIT, self.REFRESHED, self.ONTO, digests)
+        self.assertIn(": 300 declarations.\n\n```\nExt.taken_0000\n", comment)
+        with patch.object(batch, "COMMENT_LIMIT", 100), self.assertRaisesRegex(batch.BatchError, "too long"):
+            batch.refresh_comments(self.COMMIT, self.REFRESHED, self.ONTO, digests)
+
+    def test_a_name_too_long_for_any_part_is_refused_wherever_it_sorts(self) -> None:
+        # The review's case: a name too long for a comment of its own, first or last, never makes one past the limit.
+        for name in ("Ext.a_" + "x" * 2000, "Ext.z_" + "x" * 2000):
+            digests = self.digests(300)
+            digests.main[name] = (None, "2" * 16)
+            with self.subTest(first=name < "Ext.taken"), patch.object(batch, "COMMENT_LIMIT", 2000), \
+                    self.assertRaisesRegex(batch.BatchError, "is too long for a comment of 2000 characters"):
+                batch.refresh_comments(self.COMMIT, self.REFRESHED, self.ONTO, digests)
+            # Shorter, it takes a part of its own, under the limit, wherever it sorts.
+            digests.main.pop(name)
+            digests.main[name[:1700]] = (None, "2" * 16)
+            with patch.object(batch, "COMMENT_LIMIT", 2000):
+                comments = batch.refresh_comments(self.COMMIT, self.REFRESHED, self.ONTO, digests)
+            self.assertTrue(all(len(comment) < 2000 for comment in comments), [len(c) for c in comments])
+            self.assertEqual(sum(name[:1700] in comment for comment in comments), 1)
+
+    def test_the_description_lists_every_digest_or_points_to_the_comments(self) -> None:
+        digests = self.digests(30)
+        spot = {"to": "Algebra/groups", "title": "Group basics"}
+        placements = batch.PlacementMerge(b"", {"MathlibExt/Quotients": (None, spot)}, ["MathlibExt/Units"], [])
+        text = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests, placements,
+                                         comments=1)
+        self.assertIn("- 30 digests taken from `main`: 20 added, 10 changed, 0 removed;", text)
+        self.assertIn(f"Ext.taken_0000: 1111111111111111 -> 2222222222222222\nExt.taken_0001: added {'2' * 16}", text)
+        placed = ("- 1 placements taken from `main`: 1 added, 0 changed, 0 removed; 1 the batch's own, and 0 set alike "
+                  "by both.", "### Placements taken from `main`\n\n```text\nMathlibExt/Quotients: added "
+                  '{"to": "Algebra/groups", "title": "Group basics"}\n```\n')
+        for line in placed:
+            self.assertIn(line, text)
+        with patch.object(batch, "BODY_LIMIT", 2500):
+            short = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests,
+                                              placements, comments=3)
+            whole = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests,
+                                              placements, full=True)
+        self.assertNotIn("Ext.taken_", short)
+        # The placements main alone changed, a few, are listed in either form.
+        for line in placed:
+            self.assertIn(line, short)
+        self.assertIn("30 digests, too many to list here: the 3 comments posted with this refresh name their "
+                      f"declarations, and `python3 scripts/graph_batch.py verify {self.REFRESHED}`", short)
+        self.assertLess(len(short.encode()), 2500)
+        self.assertGreater(len(whole.encode()), 2500)
+        self.assertEqual(whole, text)
+        # Too many placements to list as well: they are counted, and verify prints them.
+        many = batch.PlacementMerge(b"", {f"MathlibExt/Quotients{at:04d}": (None, spot) for at in range(1216)}, [], [])
+        with patch.object(batch, "BODY_LIMIT", 2500):
+            short = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests, many,
+                                              comments=3)
+        self.assertNotIn("MathlibExt/Quotients0000", short)
+        self.assertIn("1216 placements, too many to list here: `python3 scripts/graph_batch.py verify "
+                      f"{self.REFRESHED}`, run from a checkout of `main`, prints them all with their entries.", short)
+        self.assertLess(len(short.encode()), 2500)
+        whole = batch.refresh_description(self.COMMIT, self.THROUGH, self.REFRESHED, self.ONTO, digests, many,
+                                          full=True)
+        self.assertEqual(sum(f"MathlibExt/Quotients{at:04d}: added" in whole for at in range(1216)), 1216)
+
+
 class MathFindings(unittest.TestCase):
     def test_the_sites_check_on_a_page_as_the_site_renders_it(self) -> None:
         # A closing `$` after a space closes nothing on the site, which shows both signs: the site's check refuses it
@@ -1038,9 +1623,9 @@ class Batches(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.root, True)
         for name in ("graph_batch.py", "sync_wiki.py", "card_moves.py", "generate_wiki.py",
-                     "extract_v2_lean_dependencies.py", "check_blueprint_site.py"):
+                     "extract_v2_lean_dependencies.py", "check_blueprint_site.py", "merged_list.py"):
             self.write(f"scripts/{name}", (SCRIPTS / name).read_text())
-        self.write("mkdocs.yml", (ROOT / "mkdocs.yml").read_text())
+        self.write("website/mkdocs.yml", (ROOT / "website" / "mkdocs.yml").read_text())
         self.write(".gitignore", "__pycache__/\n")
         self.write("scripts/taxonomy.json", self.taxonomy_text(TAXONOMY))
         for path, text in LEAN.items():
@@ -1108,7 +1693,8 @@ class Batches(unittest.TestCase):
         bodies.write_text(json.dumps({number: {"body": value, "html": rendered(value)} if isinstance(value, str)
                                       else value for number, value in self.bodies.items()}))
         self.addCleanup(bodies.unlink, True)
-        extra = ["--bodies", str(bodies)] if args[0] in ("make", "verify") else []
+        extra = (["--bodies", str(bodies)] if args[0] in ("make", "verify")
+                 and not any(arg.startswith("--refresh-of") for arg in args) else [])
         script = [sys.executable, str(self.root / "scripts" / "graph_batch.py")]
         if setup:
             script = [sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import graph_batch as batch; "
@@ -1528,16 +2114,24 @@ class Batches(unittest.TestCase):
         result = self.tool("make", "--base", after)
         self.assertEqual(result.returncode, 1)
         self.assertIn("would skip the Lean merged in between", result.stderr)
-        # A graph pull request whose commit copies the trailers is no batch: the next batch still starts where the
-        # last one ended.
+        # A graph pull request whose commit copies the trailers is no batch, but its message carries a batch's trailers:
+        # base stops on it, naming its merge, rather than pass it over unseen, until a reviewed pull request lists that
+        # merge as resolved; the next batch then still starts where the last one ended.
         self.git("switch", "-q", "-c", "topic-8")
         page = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
         page.write_text(page.read_text() + "\nA remark.\n")
         self.git("commit", "-q", "-am", f"Edit a page\n\nGraph-sync-base: {self.base}\n"
                                         f"Graph-sync-through: {self.git('rev-parse', 'main')}\n")
+        copied = self.git("rev-parse", "HEAD")
         self.git("switch", "-q", "main")
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #8 from someone/topic-8", "topic-8")
+        merge = self.git("rev-parse", "HEAD")
         self.bodies["8"] = "Graph: none\n"
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{merge} merged {copied}, whose message is a batch's, but its re-check fails: it carries "
+                      "Graph-sync trailers, but it is neither a batch of main", result.stderr)
+        self.resolve(9, f"{merge} A graph pull request whose commit copied a batch's trailers.")
         self.assertIn(f"The next batch starts from {through}.", self.tool("base").stdout)
         # verify refuses a batch whose base is after it.
         self.assertEqual(self.tool("make").returncode, 0)
@@ -1553,6 +2147,147 @@ class Batches(unittest.TestCase):
         self.assertEqual(sorted(self.git("diff", "--name-only", "HEAD^", "HEAD").splitlines()),
                          ["blueprint/links/Algebra.jsonl", "blueprint/roadmap/Algebra/groups/group-basics/README.md",
                           "blueprint/roadmap/Algebra/groups/group-basics/cosets.md", "scripts/wiki-sync.json"])
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_make_stops_on_a_folder_that_does_not_exist(self) -> None:
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "group-basics-home"
+        self.merge(1, lambda: (self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy)),
+                               self.write(".gitignore",
+                                          "__pycache__/\nblueprint/roadmap/Algebra/groups/group-basics-home/\n")),
+                   "Graph: none\n")
+        # A folder page Git ignores is no folder page: make stops before it writes anything.
+        self.write("blueprint/roadmap/Algebra/groups/group-basics-home/README.md", "# Group basics\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("names the folder 'group-basics-home', which is no folder right in Algebra/groups",
+                      result.stdout + result.stderr)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        # The sync reads it so too, in the checkout: the page is on the disk, but Git does not track it.
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        with patch.object(sync.wiki, "ROOT", self.root), \
+                patch.object(sync.wiki, "ROADMAP", self.root / "blueprint/roadmap"):
+            self.assertEqual(len(sync.missing_named_folders(taxonomy)), 1)
+        # The folder the topic's pages are in already: make goes on, with nothing to sync.
+        taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "group-basics"
+        self.merge(2, lambda: self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy)), "Graph: none\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Nothing to sync", result.stdout)
+        # A folder page a sparse checkout leaves out is none here either: make stops before it writes.
+        readme = "blueprint/roadmap/Algebra/groups/group-basics/README.md"
+        self.git("update-index", "--skip-worktree", readme)
+        (self.root / readme).unlink()
+        self.merge(3, self.cosets, "Graph: none\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("names the folder 'group-basics', which is no folder right in", result.stdout + result.stderr)
+        self.assertNotIn("Scoped to the changes", result.stdout)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.git("update-index", "--no-skip-worktree", readme)
+        self.git("checkout", "--", readme)
+        # With it, the batch writes the new page in the named folder, and verify agrees.
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/group-basics/cosets.md").is_file())
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_card_is_no_folder_a_placement_names(self) -> None:
+        # The batch reads from Git at its head whether a named folder is a card, as the sync reads it on the disk.
+        self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Editor home\n")
+        rows = (self.root / "blueprint/links/Algebra.jsonl").read_text()
+        card = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/editor-home/README.md"}],
+                "id": "af_" + "e" * 24, "extensions": {sync.OWN: {"card": {"main": "af_" + "1" * 24}}}}
+        self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+        head = self.commit("a card")
+        named = {("Algebra/groups", "Group basics"): "editor-home"}
+        with patch.object(batch.wiki, "ROOT", self.root):
+            self.assertIn("which is a card", batch.missing_folders(head, named)[0])
+            self.assertEqual(batch.missing_folders(head, {("Algebra/groups", "Group basics"): "group-basics"}), [])
+        # The rows are read as the sync reads them: over the links folder's defaults, which are no row, and with the
+        # subject as Autoform finds it, however its path is spelt.
+        defaults = {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/README.md"}]}
+        self.write("blueprint/links/_defaults.json", json.dumps(defaults, indent=2) + "\n")
+        for uri in ("../roadmap/Algebra/groups/./editor-home/README.md",
+                    "../roadmap/Algebra/groups/editor%2Dhome/README.md"):
+            card["subject"][0]["uri"] = uri
+            self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+            head = self.commit(f"a card at {uri}")
+            with patch.object(batch.wiki, "ROOT", self.root):
+                self.assertIn("which is a card", batch.missing_folders(head, named)[0], uri)
+                self.assertEqual(batch.missing_folders(head, {("Algebra/groups", "Group basics"): "group-basics"}), [])
+        # A row that holds a line separator in a string, or spells its keys with escapes, is one row all the same.
+        card["subject"][0]["uri"] = "../roadmap/Algebra/groups/editor-home/README.md"
+        card["title"] = "Editor\u2028home"
+        written = json.dumps(card, ensure_ascii=False).replace('"card"', '"c\\u0061rd"')
+        self.write("blueprint/links/Algebra.jsonl", rows + written + "\n")
+        head = self.commit("a card spelt otherwise")
+        with patch.object(batch.wiki, "ROOT", self.root):
+            self.assertIn("which is a card", batch.missing_folders(head, named)[0])
+        # A card's own row says so: defaults that give every row a card make none of them one.
+        del card["extensions"]
+        card["label"] = "card"
+        defaults["extensions"] = {sync.OWN: {"card": {"main": "af_" + "1" * 24}}}
+        self.write("blueprint/links/_defaults.json", json.dumps(defaults) + "\n")
+        self.write("blueprint/links/Algebra.jsonl", rows + json.dumps(card) + "\n")
+        head = self.commit("no card")
+        with patch.object(batch.wiki, "ROOT", self.root):
+            self.assertEqual(batch.missing_folders(head, named), [])
+
+    def test_new_pages_of_a_topic_go_in_the_folder_its_placements_name(self) -> None:
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        taxonomy["placements"]["MathlibExt/Algebra/Groups"]["folder"] = "editor-home"
+        groups = self.root / "blueprint/roadmap/Algebra/groups/README.md"
+
+        def name_the_folder() -> None:
+            self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Editor home\n")
+            groups.write_text(groups.read_text() + "- [Editor home](editor-home/README.md)\n")
+            self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy))
+            self.write(".gitignore", "__pycache__/\n.scratch/\n")
+        named = self.merge(1, name_the_folder, "Graph: none\n")
+        lagrange = self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md"
+        self.merge(2, lambda: (self.cosets(), lagrange.write_text(lagrange.read_text() + "\nA remark.\n")),
+                   "Graph: none\n")
+        # A pull request's check reads the named folder in its base's own tree, wherever the scratch folder is.
+        scratch = self.root / ".scratch"
+        scratch.mkdir()
+        command = [sys.executable, "scripts/sync_wiki.py", "declarations", "--check", "--base", named]
+        checks = [subprocess.run(command, cwd=self.root, capture_output=True, text=True,
+                                 env={**os.environ, "TMPDIR": str(where)}) for where in (scratch, self.root.parent)]
+        self.assertNotIn("names the folder 'editor-home'", checks[0].stdout + checks[0].stderr)
+        self.assertEqual(checks[0].returncode, checks[1].returncode, checks[0].stdout + checks[0].stderr)
+        # The module's first page stays where it is; its new one goes in the named folder.
+        result = self.tool("make", "--base", self.base, env={**os.environ, "TMPDIR": str(scratch)})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/editor-home/cosets.md").is_file())
+        self.assertTrue((self.root / "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md").is_file())
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_named_folder_keeps_the_module_folders_laid_out_in_it(self) -> None:
+        # A directory placed as a topic whose placements name an existing folder: each module's pages go in a folder
+        # of its own within it, as the full generation lays them out, not all right in it.
+        taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
+        taxonomy["placements"]["MathlibExt/Algebra/Rings"] = {"to": "Algebra/groups", "title": "Ring facts",
+                                                              "folder": "editor-home"}
+        groups = self.root / "blueprint/roadmap/Algebra/groups/README.md"
+
+        def name_the_folder() -> None:
+            self.write("blueprint/roadmap/Algebra/groups/editor-home/README.md", "# Ring facts\n")
+            groups.write_text(groups.read_text() + "- [Ring facts](editor-home/README.md)\n")
+            self.write("scripts/taxonomy.json", self.taxonomy_text(taxonomy))
+        self.merge(1, name_the_folder, "Graph: none\n")
+        self.merge(2, lambda: (self.module("MathlibExt/Algebra/Rings/Units.lean", ["unit_one", "unit_mul"]),
+                               self.module("MathlibExt/Algebra/Rings/Ideals.lean", ["ideal_zero", "ideal_add"])),
+                   "Graph: new\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        home = self.root / "blueprint/roadmap/Algebra/groups/editor-home"
+        written = sorted(path.relative_to(home).as_posix() for path in home.rglob("*.md") if path.name != "README.md")
+        self.assertEqual(len(written), 4, written)
+        self.assertTrue(all("/" in path for path in written), written)
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -2676,7 +3411,7 @@ class Batches(unittest.TestCase):
         self.assertNotIn("The description counts these planned pages under the batch merged in #4", verified.stdout)
         self.assertNotIn("planned pages that earlier batches left", verified.stdout + result.stdout)
 
-    def test_a_bodies_file_without_an_earlier_range_stops_make_and_notes_reach_stderr(self) -> None:
+    def test_a_bodies_file_without_an_earlier_range_counts_no_page_there_and_notes_reach_stderr(self) -> None:
         sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
         pages = [f"af_{'e7' * 11}{number:02d}" for number in range(3)]
         for number, article in enumerate(pages):
@@ -2688,27 +3423,26 @@ class Batches(unittest.TestCase):
         self.land(3, "batch-1")
         self.merge(4, lambda: self.add(wanted, "later_one"), "Graph: none\n")
         # A batch from a base inside the first batch's range, past the bound, with a file that lacks #1: make warns
-        # before the sync, and stops after its commit, which the reset takes away.
+        # before the sync, and that batch counts no page, which a note says, as when no file is given; make commits.
         setup = "batch.BODY_LIMIT = 1; batch.body_problem = lambda text: None"
         first = self.bodies.pop("1")
         result = self.tool("make", "--base", inside, setup=setup)
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("-bodies.json has no description for #1, merged in the range of the batch merged in #3: should "
-                      "the description be too long", result.stderr)
-        self.assertIn("-bodies.json has no description for #1, merged in the range of the batch merged in #3, which "
-                      "the description recomputes to count the planned pages that batch left", result.stderr)
-        self.assertIn("`git reset --hard HEAD^` takes the commit away", result.stderr)
-        # verify, with the same file, checks that commit all the same: only --body, which asks for the description,
-        # needs the earlier range, and fails without it.
+                      "the description be too long to list every planned page left for an editor, that batch counts "
+                      "no page in it", result.stderr)
+        gap = "note: the batch merged in #3 counts no page: the descriptions of #1 are not known\n"
+        self.assertIn(gap, result.stderr)
+        # verify, with the same file, says the same, with --body too, which writes the description.
         verified = self.tool("verify", setup=setup)
         self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
-        self.assertIn("note: no page is counted under an earlier batch: ", verified.stderr)
-        self.assertIn("-bodies.json has no description for #1", verified.stderr)
-        unwritten = self.root.parent / f"{self.root.name}-unwritten.md"
-        self.addCleanup(unwritten.unlink, True)
-        verified = self.tool("verify", "--body", str(unwritten), setup=setup)
-        self.assertEqual(verified.returncode, 1, verified.stdout + verified.stderr)
-        self.assertFalse(unwritten.exists())
+        self.assertIn(gap, verified.stderr)
+        written = self.root.parent / f"{self.root.name}-written.md"
+        self.addCleanup(written.unlink, True)
+        verified = self.tool("verify", "--body", str(written), setup=setup)
+        self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
+        self.assertIn(gap, verified.stderr)
+        self.assertTrue(written.exists())
         self.git("reset", "-q", "--hard", "HEAD^")
         # The notes of batches that count no page go to stderr, in make and in verify, never into the description.
         self.bodies["1"] = first
@@ -2887,6 +3621,2849 @@ class Batches(unittest.TestCase):
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("releasing 1 for 2 planned pages an editor splits", result.stdout)
+
+    def graph_pr(self, number: int, change, body: str = "Graph: new\n") -> str:
+        """Merge a graph pull request whose branch makes *change* and runs the scoped sync for its own declarations,
+        which writes their pages, rows and docstring digests."""
+        def synced() -> None:
+            change()
+            result = subprocess.run([sys.executable, "scripts/sync_wiki.py", "declarations", "--base", "main"],
+                                    cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        return self.merge(number, synced, body)
+
+    def conflicted(self, onto: str, commit: str) -> list[str]:
+        """The files `git merge-tree` cannot merge when *commit* is merged into *onto*."""
+        result = subprocess.run(["git", "-C", str(self.root), "merge-tree", "--write-tree", "--no-messages",
+                                 "--name-only", onto, commit], capture_output=True, text=True)
+        return result.stdout.split()[1:] if result.returncode == 1 else []
+
+    def refresh(self, commit: str, *args: str) -> tuple[str, str]:
+        """The refresh refresh commits for *commit*, which must succeed, and the description it prints."""
+        result = self.tool("refresh", commit, *args)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return re.search(r"Committed the refresh as ([0-9a-f]{40})", result.stdout).group(1), result.stdout
+
+    def batch_on_main(self) -> tuple[str, str]:
+        """A batch of lean_only_merges, made and left aside, main back where it was made: (the batch, that commit)."""
+        self.lean_only_merges()
+        through = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        commit = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", through)
+        return commit, through
+
+    def held_pages(self) -> tuple[str, str, str]:
+        """Two planned pages that #51 and #52 name, each with one candidate in its topic, which a batch links; and an
+        id that no `Graph:` line names: (the first, the second, that id)."""
+        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        held, other, idle = ("af_" + digits * 12 for digits in ("d1", "d2", "d3"))
+        self.planned(f"{sylow}/held.md", held)
+        self.planned(f"{sylow}/other.md", other)
+        self.base = self.commit("planned pages")
+        self.merge(51, lambda: self.add(wanted, "hd_a"), f"Graph: {held}\n")
+        self.merge(52, lambda: self.add(wanted, "ot_a"), f"Graph: {other}\n")
+        return held, other, idle
+
+    def hold_list(self, *articles: str) -> str:
+        path = self.root.parent / f"{self.root.name}-held.txt"
+        self.addCleanup(path.unlink, True)
+        path.write_text("# The hold list.\n" + "".join(f"{article}\n" for article in articles))
+        return str(path)
+
+    def withhold_list(self, *names: str) -> str:
+        """A --withhold file naming *names*, each with a comment, under a header and a blank line: its path."""
+        handle, name = tempfile.mkstemp(prefix=f"{self.root.name}-withhold-", suffix=".txt", dir=self.root.parent)
+        os.close(handle)
+        path = Path(name)
+        self.addCleanup(path.unlink, True)
+        path.write_text("# Withheld by request.\n\n" + "".join(f"{name}  # not titled yet\n" for name in names))
+        return str(path)
+
+    def test_a_declaration_withheld_by_request_gets_no_page(self) -> None:
+        # --withhold gives the declarations it names no page and no row, and the batch commit records them in
+        # trailers, from which verify reads them, taking no file; the description names them. A trailer taken away
+        # leaves verify a wiki that is not the sync's.
+        self.lean_only_merges()
+        body = self.root.parent / f"{self.root.name}-withheld.md"
+        self.addCleanup(body.unlink, True)
+        result = self.tool("make", "--base", self.base, "--withhold",
+                           self.withhold_list("Ext.units_ne_zero", "Ext.fields_domain"), "--body", str(body))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Withheld by request, so with no page: Ext.fields_domain, Ext.units_ne_zero", result.stdout)
+        credited = self.credited()
+        self.assertTrue({"Ext.fields", "Ext.units"} <= credited, credited)
+        self.assertFalse({"Ext.fields_domain", "Ext.units_ne_zero"} & credited)
+        roadmap = self.root / "blueprint/roadmap/Algebra"
+        self.assertFalse((roadmap / "not-yet-classified/fields/fields-domain.md").exists())
+        self.assertFalse((roadmap / "rings/units-of-a-ring/units-ne-zero.md").exists())
+        message = self.git("log", "-1", "--format=%B")
+        self.assertTrue(message.endswith("\nGraph-sync-withheld: Ext.fields_domain\nGraph-sync-withheld: "
+                                         "Ext.units_ne_zero"), message)
+        self.assertIn("2 declarations are withheld by request and get no page: `Ext.fields_domain`, "
+                      "`Ext.units_ne_zero`.", body.read_text())
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("The declarations withheld by request, so with no page: Ext.fields_domain, Ext.units_ne_zero",
+                      result.stdout)
+        self.assertIn(", giving 2 declarations no page by request, as its Graph-sync-withheld trailers say.",
+                      result.stdout)
+        self.git("commit", "-q", "--amend", "-m", message.rsplit("\n", 1)[0])
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("the scoped check does not find the batch's wiki exactly the sync's, in step", result.stderr)
+
+    def test_a_withhold_list_names_only_declarations_the_batch_would_give_a_new_page(self) -> None:
+        # make refuses a name that is no declaration, one withheld for a planned page already, one the batch would
+        # give no new page anyway (it has one, or is not documented), and a name given twice.
+        held, _, _ = self.held_pages()
+        wanted = "WantedExt/Algebra/SylowWanted.lean"
+        self.merge(53, lambda: self.add_text(wanted, "theorem undocumented_one : True := trivial"), "Graph: none\n")
+        head = self.git("rev-parse", "HEAD")
+        twice = self.root.parent / f"{self.root.name}-twice.txt"
+        self.addCleanup(twice.unlink, True)
+        twice.write_text("Ext.ot_a\nExt.ot_a\n")
+        stale = ("names {}, which the batch would give no new page anyway: a page stands for it already, it is not "
+                 "documented, or no Lean the batch covers declares it; nothing is committed")
+        cases = [
+            ("no declaration", [self.withhold_list("Ext.nowhere")],
+             "cannot be applied: Ext.nowhere is no declaration where the batch is made; nothing is written"),
+            ("withheld for a planned page", [self.withhold_list("Ext.hd_a"), "--held", self.hold_list(held)],
+             "cannot be applied: Ext.hd_a is withheld for a planned page left for an editor already"),
+            ("a page already", [self.withhold_list("Ext.lagrange")], stale.format("Ext.lagrange")),
+            ("not documented", [self.withhold_list("Ext.undocumented_one")], stale.format("Ext.undocumented_one")),
+            ("twice", [str(twice)], f"the withhold list {twice}, line 2, names Ext.ot_a again, as line 1 does"),
+        ]
+        for name, extra, problem in cases:
+            with self.subTest(case=name):
+                try:
+                    result = self.tool("make", "--base", self.base, "--withhold", *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(problem, result.stderr)
+                    self.assertEqual(self.git("rev-parse", "HEAD"), head)
+                finally:
+                    self.git("reset", "-q", "--hard", head)
+                    self.git("clean", "-q", "-fd", "blueprint")
+
+    def test_verify_refuses_withheld_trailers_make_would_not_write(self) -> None:
+        # verify takes the declarations withheld by request from the trailers alone, and refuses trailers make would
+        # not write: out of order, a name twice, a name that is no declaration, one the batch gives no new page
+        # anyway, or one that is no declaration name at all. make checks that its own commit records the names it
+        # withheld.
+        self.lean_only_merges()
+        listed = self.withhold_list("Ext.units_ne_zero", "Ext.fields_domain")
+        result = self.tool("make", "--base", self.base, "--withhold", listed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        made = self.git("rev-parse", "HEAD")
+        message = self.git("log", "-1", "--format=%B")
+        lead, _, _ = message.partition("\nGraph-sync-withheld:")
+        trailer = "the batch's Graph-sync-withheld trailers"
+        cases = [
+            ("out of order", ["Ext.units_ne_zero", "Ext.fields_domain"],
+             f"{trailer} are not one a declaration, sorted by name"),
+            ("a name twice", ["Ext.fields_domain", "Ext.fields_domain", "Ext.units_ne_zero"],
+             f"{trailer} are not one a declaration, sorted by name"),
+            ("no declaration", ["Ext.fields_domain", "Ext.nowhere", "Ext.units_ne_zero"],
+             f"{trailer} cannot be: Ext.nowhere is no declaration where the batch is made"),
+            ("a page already", ["Ext.fields_domain", "Ext.lagrange", "Ext.units_ne_zero"],
+             f"{trailer} name Ext.lagrange, which the batch gives no new page anyway"),
+            ("no name", ["Ext.fields_domain", "Ext.units_ne_zero", "Ext.x#y"],
+             "the batch's Graph-sync-withheld trailer cannot be read: `Ext.x#y` is no declaration name"),
+        ]
+        for name, names, problem in cases:
+            with self.subTest(case=name):
+                self.git("reset", "-q", "--hard", made)
+                self.git("commit", "-q", "--amend", "--cleanup=verbatim", "-m",
+                         lead + "".join(f"\nGraph-sync-withheld: {item}" for item in names) + "\n")
+                result = self.tool("verify")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"error: {problem}", result.stderr)
+        self.git("reset", "-q", "--hard", made)
+        self.assertEqual(self.tool("verify").returncode, 0)
+        self.git("reset", "-q", "--hard", "HEAD^")
+        result = self.tool("make", "--base", self.base, "--withhold", listed,
+                           setup="write = batch.message_for; batch.message_for = lambda *args: write(*args).replace("
+                                 "'Graph-sync-withheld: Ext.units_ne_zero\\n', '')")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"{trailer} are not the declarations make withheld by request", result.stderr)
+
+    def test_a_declaration_a_release_gives_a_page_cannot_be_withheld(self) -> None:
+        # A release gives a page to a declaration the batch would withhold for a planned page an editor splits; the
+        # same name withheld by request would be given a page and withheld at once: make refuses it, before anything is
+        # written, and verify a batch whose trailers do the same.
+        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        article = "af_" + "dc" * 12
+        self.planned(f"{sylow}/working-set.md", article)
+        self.base = self.commit("a planned page an editor splits")
+        self.merge(1, lambda: [self.add(wanted, name) for name in ("ws_set", "ws_size", "ws_bound")],
+                   f"Graph: {article}\n")
+        head = self.git("rev-parse", "HEAD")
+        release = f"{article}@9:Ext.ws_set=Ext.ws_size"
+        problem = ("Ext.ws_size is given a page by a release (--release, `Graph-sync-release:`), so cannot be withheld "
+                   "by request")
+        result = self.tool("make", "--base", self.base, "--release", release, "--withhold",
+                           self.withhold_list("Ext.ws_size"))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"cannot be applied: {problem}; nothing is written", result.stderr)
+        self.assertEqual((self.git("rev-parse", "HEAD"), self.git("status", "--porcelain")), (head, ""))
+        result = self.tool("make", "--base", self.base, "--release", release)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        message = self.git("log", "-1", "--format=%B")
+        self.git("commit", "-q", "--amend", "--cleanup=verbatim", "-m",
+                 message.rstrip("\n") + "\nGraph-sync-withheld: Ext.ws_size\n")
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"error: the batch's Graph-sync-withheld trailers cannot be: {problem}", result.stderr)
+
+    def test_a_refresh_keeps_the_declarations_withheld_by_request(self) -> None:
+        # The refresh of a batch that withholds a declaration by request carries no trailer: verify of the refreshed
+        # head reads them from the batch commit, as it reads the hold list.
+        self.lean_only_merges()
+        through = self.git("rev-parse", "HEAD")
+        result = self.tool("make", "--base", self.base, "--withhold", self.withhold_list("Ext.fields_domain"))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        commit = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", through)
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.assertNotIn("Graph-sync-withheld", self.git("log", "-1", "--format=%B", refreshed))
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("The declarations withheld by request, so with no page: Ext.fields_domain", result.stdout)
+        self.assertNotIn("Ext.fields_domain", {row["object"][0]["location"]["declaration"]
+                                               for row in map(json.loads, self.shown(refreshed, "blueprint/links/"
+                                                                                                "Algebra.jsonl")
+                                                              .decode().splitlines()) if row.get("object")})
+
+    def test_a_held_page_is_left_for_an_editor_and_its_candidate_gets_no_page(self) -> None:
+        sylow = "Algebra/groups/sylow-theorems"
+        held, other, idle = self.held_pages()
+        made = self.tool("make", "--base", self.base, "--held", self.hold_list(held, idle))
+        self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
+        self.assertIn(f"On the hold list, so left unlinked: 1 planned pages that `Graph:` lines name: {held}; 1 ids of "
+                      "the list name no planned page this batch's pull requests name, and change nothing.", made.stdout)
+        message = self.git("log", "-1", "--format=%B")
+        self.assertTrue(message.endswith(f"\nGraph-sync-held: {held}"), message)
+        self.assertIn("1 planned pages on a hold list left unlinked.", " ".join(message.split()))
+        rows, credited = self.rows(), self.credited()
+        # The held page stays planned, its one candidate gets no page; the other page is linked as before.
+        self.assertNotIn("object", rows[held])
+        self.assertEqual(rows[other]["object"], [{"location": {"declaration": "Ext.ot_a"}}])
+        self.assertNotIn("Ext.hd_a", credited)
+        self.assertFalse((self.root / "blueprint/roadmap/Algebra/not-yet-classified").exists()
+                         and "hd_a" in "".join(path.name for path in (self.root / "blueprint/roadmap").rglob("*.md")))
+        body = self.root.parent / f"{self.root.name}-verified.md"
+        self.addCleanup(body.unlink, True)
+        result = self.tool("verify", "--body", str(body))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"The planned pages on its hold list, so left unlinked: {held}\n", result.stdout)
+        self.assertIn(", leaving 1 planned pages on a hold list unlinked, as its Graph-sync-held trailers say.",
+                      result.stdout)
+        text = body.read_text()
+        self.assertIn(f"- `{held}` (`{sylow}/held.md`): #51 names it; it is on a hold list (`Graph-sync-held:`), so the "
+                      "batch does not link it; given no page: `Ext.hd_a`\n", text)
+        self.assertIn("- 1 planned pages on a hold list left unlinked, among those left for an editor, as the batch "
+                      "commit's `Graph-sync-held:` trailers record.\n", text)
+        self.assertIn("A page on a hold list (`--held`), which its reason says, is left the same way whatever its "
+                      "candidates", text)
+        self.assertIn(", leaving 1 planned pages on a hold list unlinked, as its `Graph-sync-held:` trailers say.",
+                      text)
+        self.assertNotIn(idle, text + result.stdout)
+
+    def test_a_hold_list_that_names_no_claimed_page_changes_nothing(self) -> None:
+        held, other, idle = self.held_pages()
+        plain = self.description("--base", self.base)
+        first = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", "HEAD^")
+        listed = self.description("--base", self.base, "--held", self.hold_list(idle))
+        second = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.git("log", "-1", "--format=%B", first), self.git("log", "-1", "--format=%B", second))
+        self.assertEqual(plain.replace(first, second), listed)
+        # The trees are the same, the fresh article ids of the new pages' rows aside.
+        for path in self.git("diff", "--name-only", first, second).split():
+            with self.subTest(path=path):
+                self.assertTrue(path.startswith("blueprint/links/") and path.endswith(".jsonl"), path)
+                rows = [[{key: value for key, value in json.loads(line).items() if key != "id"}
+                         for line in self.git("show", f"{commit}:{path}").splitlines()] for commit in (first, second)]
+                self.assertEqual(rows[0], rows[1])
+        self.assertNotIn("Graph-sync-held", self.git("log", "-1", "--format=%B", second))
+
+    def test_verify_reads_the_hold_list_from_the_batch_commit(self) -> None:
+        held, other, idle = self.held_pages()
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        commit = self.git("rev-parse", "HEAD")
+        message = self.git("log", "-1", "--format=%B")
+        self.git("reset", "-q", "--hard", "HEAD^")
+        tree, parent = self.git("rev-parse", f"{commit}^{{tree}}"), self.git("rev-parse", "HEAD")
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        wrong = ("the batch's Graph-sync-held trailers are not the held pages of its link plan, one a page, in the "
+                 "order of their ids")
+        cases = (
+            # Without its trailer the plan links the held page, which the batch does not.
+            (message.replace(f"\nGraph-sync-held: {held}", ""), "the scoped check does not find the batch's wiki"),
+            (message + f"\nGraph-sync-held: {idle}", f"{wrong}: no `Graph:` line of a pull request its range merged "
+                                                    f"names {idle} as a planned page"),
+            (message + f"\nGraph-sync-held: {held}", wrong),
+            # A page the batch links, which the trailer says it holds.
+            (message + f"\nGraph-sync-held: {other}", "the scoped check does not find the batch's wiki"),
+            (message + "\nGraph-sync-held: everything", "the batch's Graph-sync-held trailer cannot be read"))
+        for text, said in cases:
+            with self.subTest(said=said):
+                forged = self.git("commit-tree", tree, "-p", parent, "-m", text)
+                result = self.tool("verify", forged)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(said, result.stderr)
+
+    def test_only_a_hold_git_reads_as_a_trailer_holds_a_page(self) -> None:
+        # The same batch tree, on the same parent, under three messages: as make writes it; without its hold trailer;
+        # and with that line only in a paragraph of its own in the middle, before prose and the real trailer block.
+        held, other, idle = self.held_pages()
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        commit, message = self.git("rev-parse", "HEAD"), self.git("log", "-1", "--format=%B")
+        self.git("reset", "-q", "--hard", "HEAD^")
+        tree, parent = self.git("rev-parse", f"{commit}^{{tree}}"), self.git("rev-parse", "HEAD")
+        removed = message.replace(f"\nGraph-sync-held: {held}", "")
+        prose = removed.replace("\n\nGraph-sync-base:", f"\n\nGraph-sync-held: {held}\n\nHold history note.\n\n"
+                                                         "Graph-sync-base:")
+        for text, holds, code in ((message, [held], 0), (removed, [], 1), (prose, [], 1)):
+            with self.subTest(holds=holds, prose=text is prose):
+                forged = self.git("commit-tree", tree, "-p", parent, "-m", text)
+                self.assertEqual(self.git("log", "-1", "--format=%(trailers:key=Graph-sync-held,valueonly)", forged)
+                                 .split(), holds)
+                self.assertEqual(batch.held_trailers(self.git("log", "-1", "--format=%B", forged)), holds)
+                result = self.tool("verify", forged)
+                self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+                if code:
+                    # Read as git reads it, the plan links the page, which the batch does not.
+                    self.assertIn("the scoped check does not find the batch's wiki", result.stderr)
+                    self.assertNotIn("hold list", result.stdout)
+                else:
+                    self.assertIn(f"The planned pages on its hold list, so left unlinked: {held}\n", result.stdout)
+
+    def test_a_trailer_block_after_a_line_git_does_not_read_as_blank_is_none(self) -> None:
+        # r33's control: the separator line before a batch's trailers holds only U+00A0, or U+3000, which git reads as
+        # text, so git sees no trailer at all, not even the base and the through: verify refuses the commit, and base,
+        # merged, takes it for no batch. A line of blanks and tabs is blank to git, and the batch stands.
+        held, other, idle = self.held_pages()
+        through = self.git("rev-parse", "HEAD")
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        commit, message = self.git("rev-parse", "HEAD"), self.git("log", "-1", "--format=%B")
+        self.git("reset", "-q", "--hard", through)
+        tree = self.git("rev-parse", f"{commit}^{{tree}}")
+        subject = message.split("\n", 1)[0]
+        for number, (separator, batch_too) in enumerate((("\u00a0", False), ("\u3000", False), (" \t ", True),
+                                                          ("subject", False)), 61):
+            with self.subTest(separator=separator):
+                text = message.replace("\n\nGraph-sync-base:", f"\n{separator}\nGraph-sync-base:")
+                if separator == "subject":
+                    # A subject line that goes on past a U+2028, which git reads as one line, is not make's subject.
+                    text = message.replace(subject, subject + "\u2028continued", 1)
+                forged = self.git("commit-tree", tree, "-p", through, "-m", text)
+                self.assertEqual(bool(self.git("log", "-1", "--format=%(trailers:only)", forged)),
+                                 batch_too or separator == "subject")
+                self.assertEqual(bool(batch.trailers(self.git("log", "-1", "--format=%B", forged))),
+                                 batch_too or separator == "subject")
+                result = self.tool("verify", forged)
+                self.assertEqual(result.returncode, 0 if batch_too else 1, result.stdout + result.stderr)
+                if not batch_too:
+                    self.assertIn(f"{forged} is not a batch of this checkout's main", result.stderr)
+                    self.assertNotIn("hold list", result.stdout)
+                self.git("switch", "-q", "-c", f"batch-{number}", forged)
+                self.git("switch", "-q", "main")
+                self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/batch-{number}",
+                         f"batch-{number}")
+                self.bodies[str(number)] = "Graph: batch\n"
+                said = self.tool("base")
+                self.assertEqual(f"The next batch starts from {through}." in said.stdout, batch_too,
+                                 said.stdout + said.stderr)
+                self.git("reset", "-q", "--hard", through)
+
+    def test_a_batch_key_in_another_case_holds_no_trailer(self) -> None:
+        # r33's control: on a tree where make linked both pages, a hold trailer for one of them is refused, whichever
+        # case its key is in, as git reads it in any; so is a second through in another case. The canonical spelling
+        # fails the scoped check, as the plan then holds the page; any other leaves no batch, to verify and to base.
+        held, other, idle = self.held_pages()
+        through = self.git("rev-parse", "HEAD")
+        self.description("--base", self.base)
+        commit, message = self.git("rev-parse", "HEAD"), self.git("log", "-1", "--format=%B")
+        self.git("reset", "-q", "--hard", through)
+        tree = self.git("rev-parse", f"{commit}^{{tree}}")
+        self.assertEqual(self.tool("verify", commit).returncode, 0)
+        cases = ((f"Graph-sync-held: {held}", "Graph-sync-held", [held]),
+                 (f"Graph-Sync-Held: {held}", "Graph-sync-held", [held]),
+                 (f"graph-sync-held: {held}", "Graph-sync-held", [held]),
+                 (f"Graph-Sync-Through: {self.base}", "Graph-sync-through", [through, self.base]))
+        for number, (line, key, git_reads) in enumerate(cases, 71):
+            with self.subTest(line=line):
+                forged = self.git("commit-tree", tree, "-p", through, "-m", f"{message}\n{line}")
+                self.assertEqual(self.git("log", "-1", f"--format=%(trailers:key={key},valueonly)", forged).split(),
+                                 git_reads)
+                result = self.tool("verify", forged)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                if line.startswith("Graph-sync-held"):
+                    self.assertIn("the scoped check does not find the batch's wiki", result.stderr)
+                    continue
+                self.assertIn(f"{forged} is not a batch of this checkout's main", result.stderr)
+                self.git("switch", "-q", "-c", f"batch-{number}", forged)
+                self.git("switch", "-q", "main")
+                self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/batch-{number}",
+                         f"batch-{number}")
+                self.bodies[str(number)] = "Graph: batch\n"
+                said = self.tool("base")
+                self.assertNotIn(f"The next batch starts from {through}.", said.stdout, said.stdout + said.stderr)
+                self.git("reset", "-q", "--hard", through)
+
+    def test_a_hold_trailer_outside_the_trailer_block_holds_nothing(self) -> None:
+        held, other, idle = self.held_pages()
+        self.description("--base", self.base, "--held", self.hold_list(held, other))
+        commit, message = self.git("rev-parse", "HEAD"), self.git("log", "-1", "--format=%B")
+        self.assertTrue(message.endswith(f"\nGraph-sync-held: {held}\nGraph-sync-held: {other}"), message)
+        self.git("reset", "-q", "--hard", "HEAD^")
+        tree, parent = self.git("rev-parse", f"{commit}^{{tree}}"), self.git("rev-parse", "HEAD")
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"The planned pages on its hold list, so left unlinked: {held}, {other}\n", result.stdout)
+        footer = f"\nGraph-sync-held: {held}\nGraph-sync-held: {other}"
+        cases = (
+            # One hold moved out of the footer into the paragraph before it: git reads one trailer, and so does
+            # verify, whose plan then links the page the batch leaves.
+            (message.replace(footer, f"\nGraph-sync-held: {held}").replace(
+                "\n\nGraph-sync-base:", f"\nGraph-sync-held: {other}\n\nGraph-sync-base:"),
+             "the scoped check does not find the batch's wiki"),
+            # The two holds out of the order of their ids.
+            (message.replace(footer, f"\nGraph-sync-held: {other}\nGraph-sync-held: {held}"),
+             "the batch's Graph-sync-held trailers are not the held pages of its link plan, one a page, in the order "
+             "of their ids"))
+        for text, said in cases:
+            with self.subTest(said=said):
+                forged = self.git("commit-tree", tree, "-p", parent, "-m", text)
+                self.assertEqual(batch.held_trailers(self.git("log", "-1", "--format=%B", forged)),
+                                 [held] if "scoped" in said else [other, held])
+                self.assertEqual(self.git("log", "-1", "--format=%(trailers:key=Graph-sync-held,valueonly)", forged)
+                                 .split(), batch.held_trailers(text))
+                result = self.tool("verify", forged)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(said, result.stderr)
+
+    def test_make_refuses_a_release_of_a_held_page(self) -> None:
+        held, other, idle = self.held_pages()
+        head = self.git("rev-parse", "HEAD")
+        result = self.tool("make", "--base", self.base, "--held", self.hold_list(held), "--release",
+                           f"{held}@200:Ext.hd_x=Ext.hd_a")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"error: --release releases {held} (`Algebra/groups/sylow-theorems/held.md`), which is on the "
+                      "hold list (`Graph-sync-held:`): the batch leaves a held page whole, so release nothing for it",
+                      result.stderr)
+        self.assertEqual((self.git("rev-parse", "HEAD"), self.git("status", "--porcelain")), (head, ""))
+        # So does verify, for a batch whose trailers hold and release one page.
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        commit, message = self.git("rev-parse", "HEAD"), self.git("log", "-1", "--format=%B")
+        self.git("reset", "-q", "--hard", "HEAD^")
+        forged = self.git("commit-tree", self.git("rev-parse", f"{commit}^{{tree}}"), "-p", self.git("rev-parse", "HEAD"),
+                          "-m", message.replace("\nGraph-sync-held:",
+                                                f"\nGraph-sync-release: {held}@200:Ext.hd_x=Ext.hd_a\nGraph-sync-held:"))
+        result = self.tool("verify", forged)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"error: its Graph-sync-release trailer releases {held}", result.stderr)
+
+    def test_an_earlier_batchs_hold_list_is_read_from_its_trailers(self) -> None:
+        # A batch leaves a held page for an editor and lands; a later batch from the same base holds it too. Past the
+        # bound, make and verify recompute the first batch with its own `Graph-sync-held:` trailers, which left the page
+        # the same way: it counts under that batch. Recomputed without them, the first batch would have linked it.
+        held, other, idle = self.held_pages()
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        first = self.git("rev-parse", "HEAD")
+        self.land(60, "batch-1")
+        self.merge(61, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_hold"))
+        spy = ("batch.BODY_LIMIT = 1; batch.body_problem = lambda text: None; earlier = batch.earlier_left; "
+               "batch.earlier_left = lambda *args: (lambda found: print(f'earlier: {found}', file=sys.stderr) or found)"
+               "(earlier(*args))")
+        counted = f"earlier: ({{'{held}': (60, '{first}')}}, [])"
+        result = self.tool("make", "--base", self.base, "--held", self.hold_list(held), setup=spy)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(counted, result.stderr)
+        verified = self.tool("verify", setup=spy)
+        self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
+        self.assertIn(counted, verified.stderr)
+        # The first batch's trailer, gone, would make it link the page, which it did not.
+        self.assertIn("planned pages on a hold list", self.git("log", "-1", "--format=%B", first))
+
+    def test_a_refresh_keeps_the_hold_list(self) -> None:
+        held, other, idle = self.held_pages()
+        through = self.git("rev-parse", "HEAD")
+        self.description("--base", self.base, "--held", self.hold_list(held))
+        commit = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", through)
+        main = self.graph_pr(9, self.cosets)
+        self.assertEqual(self.conflicted(main, commit), ["scripts/wiki-sync.json"])
+        refreshed, _ = self.refresh(commit)
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"The planned pages on its hold list, so left unlinked: {held}\n", result.stdout)
+        self.assertIn(f"{refreshed} refreshes it with main at {main}", result.stdout)
+        # The refresh's message carries none of the batch's trailers, and one that copies them in is refused, as any
+        # refresh with its message edited.
+        message = self.git("log", "-1", "--format=%B", refreshed)
+        self.assertNotIn(batch.HELD_TRAILER, message)
+        copied = self.git("commit-tree", self.git("rev-parse", f"{refreshed}^{{tree}}"), "-p", commit, "-p", main,
+                          "-m", message.rstrip("\n") + f"\n\n{batch.HELD_TRAILER}: {held}\n")
+        result = self.tool("verify", copied)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{copied} is not the refresh of the batch {commit} with main at {main} that refresh writes: its "
+                      "message differs from the one refresh writes", result.stderr)
+
+    def test_a_refresh_merges_main_into_a_batch_whose_digests_conflict(self) -> None:
+        commit, through = self.batch_on_main()
+        # A graph pull request merged after the batch was made gives a new declaration its page: its digest line,
+        # Ext.cosets, goes where the batch's Ext.fields lines go, which git cannot merge, and nothing else conflicts.
+        main = self.graph_pr(9, self.cosets)
+        cosets = json.loads((self.root / "scripts/wiki-sync.json").read_text())["docstrings"]["Ext.cosets"]
+        self.assertEqual(self.conflicted(main, commit), ["scripts/wiki-sync.json"])
+        # verify certifies the batch from that main, merging the file key by key.
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"It does not merge cleanly into {main}; merged as refresh would merge it, with "
+                      "scripts/wiki-sync.json merged key by key and scripts/taxonomy.json placement by placement, it "
+                      "takes 1 docstring digests and 0 placements from main: its pull request "
+                      f"merges once refreshed (`python3 scripts/graph_batch.py refresh {commit}`). The scoped check from "
+                      f"{main} finds nothing that the merge of {commit} into {main} breaks.", result.stdout)
+        # refresh commits the merge: the batch its first parent, so that the push fast-forwards the branch, and main its
+        # second, by whoever runs it.
+        body = self.root.parent / f"{self.root.name}-refresh.md"
+        self.addCleanup(body.unlink, True)
+        refreshed, printed = self.refresh(commit, "--body", str(body))
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", refreshed).split(), [refreshed, commit, main])
+        self.assertEqual(self.git("log", "-1", "--format=%an <%ae>, %cn <%ce>, %s", refreshed),
+                         "Batch maker <batch@example.invalid>, Batch maker <batch@example.invalid>, "
+                         f"Refresh the graph-sync batch {commit[:12]} with main at {main[:12]}")
+        self.assertEqual(self.git("rev-parse", "HEAD"), main)
+        text = body.read_text()
+        self.assertIn(text, printed)
+        self.assertIn(f"Refreshes the graph-sync batch `{commit}`, made on `{through}`, with `main` at `{main}`", text)
+        self.assertIn("- 1 digests taken from `main`: 1 added, 0 changed, 0 removed;", text)
+        self.assertIn(f"```text\nExt.cosets: added {cosets}\n```", text)
+        # Measured from its merge base with main, the pull request changes what the batch changes, and the digests.
+        self.assertEqual(self.git("merge-base", main, refreshed), main)
+        self.assertEqual(self.git("diff", "--name-only", main, refreshed), self.git("diff", "--name-only", through,
+                                                                                    commit))
+        # verify takes the refresh as the batch's head: the batch, and the refresh exactly as refresh writes it.
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{commit} is the batch from {self.base} up to {through}", result.stdout)
+        self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each. The scoped check "
+                      f"from {main} finds nothing that the refresh {refreshed} breaks.", result.stdout)
+        self.assertIn(f"Ext.cosets: added {cosets}", result.stdout)
+        # The digests are those the sync writes: a batch made again on this main writes the same file, byte for byte.
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        self.assertEqual(self.git("show", "HEAD:scripts/wiki-sync.json"),
+                         self.git("show", f"{refreshed}:scripts/wiki-sync.json"))
+        self.git("reset", "-q", "--hard", main)
+        # Merged through its refresh, the batch is the last one: the next starts where it ended.
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        self.bodies["10"] = "Graph: batch\n"
+        result = self.tool("base")
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to ", result.stdout)
+
+    def test_a_refreshed_batch_is_refreshed_again_on_its_head(self) -> None:
+        commit, _ = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        # Main writes one more digest beside the batch's: the refresh no longer merges either, though verify finds it
+        # sound from that main.
+        second = self.graph_pr(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        self.assertEqual(self.conflicted(second, refreshed), ["scripts/wiki-sync.json"])
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"its pull request merges once refreshed (`python3 scripts/graph_batch.py refresh {refreshed}`)",
+                      result.stdout)
+        # A refresh on that head fast-forwards it in turn, with the batch merged into the newer main.
+        again, text = self.refresh(refreshed)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", again).split(), [again, refreshed, second])
+        self.assertIn(f"with `main` at `{second}`", text)
+        self.assertIn("- 2 digests taken from `main`: 2 added", text)
+        result = self.tool("verify", again)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{again} refreshes it with main at {second}, after 1 earlier refreshes", result.stdout)
+        # A head already merging needs no refresh, and refresh runs only from main.
+        result = self.tool("refresh", again)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"{again} has {second} already: it needs no refresh", result.stderr)
+        self.git("switch", "-q", "--detach", again)
+        result = self.tool("refresh", commit)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("run refresh from an up-to-date checkout of main", result.stderr)
+
+    def test_a_refresh_refuses_any_other_conflict(self) -> None:
+        commit, through = self.batch_on_main()
+
+        # A digest beside the batch's, and a folder page the batch extends: no refresh.
+        def digest_and_page() -> None:
+            self.cosets()
+            self.write("blueprint/roadmap/Algebra/README.md", PAGES["Algebra/README.md"] + "- [Fields](fields/README.md)\n")
+
+        self.graph_pr(9, digest_and_page)
+        self.assertEqual(self.conflicted("main", commit), ["blueprint/roadmap/Algebra/README.md",
+                                                           "scripts/wiki-sync.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, commit)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("no longer merges cleanly into", result.stderr)
+            self.assertIn("git cannot merge blueprint/roadmap/Algebra/README.md;", result.stderr)
+
+        # A digest that the batch writes too, otherwise: no refresh either.
+        def other_digest() -> None:
+            state = self.root / "scripts/wiki-sync.json"
+            digests = json.loads(state.read_text())["docstrings"]
+            state.write_text(json.dumps({"docstrings": dict(sorted({**digests, "Ext.fields": "0" * 16}.items()))},
+                                        indent=0, ensure_ascii=False) + "\n")
+
+        self.git("reset", "-q", "--hard", through)
+        self.merge(10, other_digest)
+        self.assertEqual(self.conflicted("main", commit), ["scripts/wiki-sync.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, commit)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("the batch and main change the docstring digest of 1 declaration differently in "
+                          "scripts/wiki-sync.json: Ext.fields; make a new batch from a fresh main", result.stderr)
+        # A batch that merges cleanly needs no refresh.
+        self.git("reset", "-q", "--hard", through)
+        self.merge(11, lambda: self.write("README.md", "Docs.\n"))
+        result = self.tool("refresh", commit)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"{commit} merges cleanly into", result.stderr)
+
+    def place(self, entries: dict) -> None:
+        """Set the placements *entries* in scripts/taxonomy.json, None to drop one, each on a line as make writes it."""
+        path = self.root / "scripts/taxonomy.json"
+        text = path.read_text()
+        placed = json.loads(text)["placements"]
+        path.write_text(batch.edit_placements(text, {key: value for key, value in entries.items() if value is not None},
+                                              [key for key in entries if key in placed]))
+
+    def shown(self, commit: str, path: str) -> bytes:
+        """The bytes of *path* at *commit*, final line feed included."""
+        return subprocess.run(["git", "-C", str(self.root), "show", f"{commit}:{path}"], check=True,
+                              capture_output=True).stdout
+
+    def batch_edits(self, through: str, commit: str, text: str) -> str:
+        """*text* with the placement edits of the batch *commit*, made on *through*, written as make writes them."""
+        was, made = (json.loads(self.shown(rev, "scripts/taxonomy.json"))["placements"] for rev in (through, commit))
+        own = sorted(key for key in was.keys() | made.keys() if was.get(key) != made.get(key))
+        return batch.edit_placements(text, {key: made[key] for key in own if key in made},
+                                     [key for key in own if key in was])
+
+    def test_a_refresh_merges_placements_main_wrote_beside_the_batchs(self) -> None:
+        # A graph pull request merged after the batch was made places MathlibExt/Algebra/Quotients on the line after
+        # MathlibExt/Algebra/Groups, where the batch's placements go, and writes a digest beside the batch's: git cannot
+        # merge either file, though no module is placed twice.
+        commit, through = self.batch_on_main()
+        quotients = {"to": "Algebra/groups", "title": "Group basics"}
+        main = self.graph_pr(9, lambda: (self.cosets(), self.place({"MathlibExt/Algebra/Quotients": quotients})))
+        self.assertEqual(self.conflicted(main, commit), ["scripts/taxonomy.json", "scripts/wiki-sync.json"])
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("it takes 1 docstring digests and 1 placements from main: its pull request merges once refreshed",
+                      result.stdout)
+        body = self.root.parent / f"{self.root.name}-refresh.md"
+        self.addCleanup(body.unlink, True)
+        refreshed, printed = self.refresh(commit, "--body", str(body))
+        # The merged taxonomy has main's placement and the batch's, byte for byte main's file with the batch's edits
+        # written as make writes them.
+        merged = self.shown(refreshed, "scripts/taxonomy.json")
+        made = json.loads(self.shown(commit, "scripts/taxonomy.json"))["placements"]
+        self.assertEqual(json.loads(merged)["placements"], {**made, "MathlibExt/Algebra/Quotients": quotients})
+        self.assertEqual(merged.decode(), self.batch_edits(through, commit,
+                                                           self.shown(main, "scripts/taxonomy.json").decode()))
+        text = body.read_text()
+        self.assertIn("- 1 placements taken from `main`: 1 added, 0 changed, 0 removed; 4 the batch's own, and 0 set "
+                      "alike by both.", text)
+        self.assertIn('```text\nMathlibExt/Algebra/Quotients: added {"to": "Algebra/groups", "title": "Group basics"}\n'
+                      "```\n", text)
+        self.assertIn("1 docstring digests and 1 placements taken from main", " ".join(
+            self.git("log", "-1", "--format=%B", refreshed).split()))
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{refreshed} refreshes it with main at {main}, exactly as refresh writes each.", result.stdout)
+        self.assertIn("MathlibExt/Algebra/Quotients: added", result.stdout)
+
+    def test_a_second_refresh_merges_the_placements_main_wrote_since(self) -> None:
+        # After a first refresh, main places another module beside the batch's placements: the second refresh is the
+        # batch's own merge into the newer main, the same bytes as the head's own merge from the first, and verifies.
+        commit, through = self.batch_on_main()
+        first = self.graph_pr(9, lambda: (self.cosets(), self.place({"MathlibExt/Algebra/Quotients": {
+            "to": "Algebra/groups", "title": "Group basics"}})))
+        refreshed, _ = self.refresh(commit)
+        torsion = {"to": "Algebra/groups", "title": "Group basics"}
+        second = self.merge(10, lambda: self.place({"MathlibExt/Algebra/Torsion": torsion}))
+        self.assertEqual(self.conflicted(second, refreshed), ["scripts/taxonomy.json"])
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"refresh {refreshed}`", result.stdout)
+        again, text = self.refresh(refreshed)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", again).split(), [again, refreshed, second])
+        merged = self.shown(again, "scripts/taxonomy.json")
+        self.assertEqual(merged.decode(), self.batch_edits(through, commit,
+                                                           self.shown(second, "scripts/taxonomy.json").decode()))
+        self.assertEqual(merged, batch.merge_placements(*(self.shown(rev, "scripts/taxonomy.json")
+                                                          for rev in (first, refreshed, second))).data)
+        self.assertEqual(json.loads(merged)["placements"]["MathlibExt/Algebra/Torsion"], torsion)
+        self.assertIn("- 2 placements taken from `main`: 2 added", text)
+        result = self.tool("verify", again)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{again} refreshes it with main at {second}, after 1 earlier refreshes", result.stdout)
+
+    def test_a_module_placed_differently_on_each_side_stops_a_refresh(self) -> None:
+        # Main places a module the batch places, elsewhere; or changes the entry the batch drops: no refresh. Nor when
+        # main also extends a folder page the batch extends, which git cannot merge.
+        commit, through = self.batch_on_main()
+        elsewhere = {"to": "Algebra/groups", "title": "Group basics"}
+        cases = ((lambda: self.place({"MathlibExt/Algebra/Units": elsewhere}), "MathlibExt/Algebra/Units"),
+                 (lambda: self.place({"WantedExt/Algebra/SylowWanted": elsewhere}), "WantedExt/Algebra/SylowWanted"))
+        for number, (change, module) in enumerate(cases, 10):
+            with self.subTest(module=module):
+                self.git("reset", "-q", "--hard", through)
+                self.merge(number, change)
+                self.assertEqual(self.conflicted("main", commit), ["scripts/taxonomy.json"])
+                for command in ("verify", "refresh"):
+                    result = self.tool(command, commit)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn("the batch and main place 1 module differently in scripts/taxonomy.json: "
+                                  f"{module}; make a new batch from a fresh main", result.stderr)
+        self.git("reset", "-q", "--hard", through)
+        self.merge(12, lambda: (self.place({"MathlibExt/Algebra/Quotients": elsewhere}), self.write(
+            "blueprint/roadmap/Algebra/README.md", PAGES["Algebra/README.md"] + "- [Fields](fields/README.md)\n")))
+        self.assertEqual(self.conflicted("main", commit), ["blueprint/roadmap/Algebra/README.md",
+                                                           "scripts/taxonomy.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, commit)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("git cannot merge blueprint/roadmap/Algebra/README.md; make a new batch", result.stderr)
+    def test_verify_refuses_a_refresh_that_is_not_exactly_the_tools(self) -> None:
+        commit, _ = self.batch_on_main()
+        main = self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        message = self.git("log", "-1", "--format=%B", refreshed)
+
+        def tampered(path: str, edit) -> str:
+            """The refresh with *path* edited by *edit*, its parents and message kept."""
+            self.git("switch", "-q", "--detach", refreshed)
+            target = self.root / path
+            target.write_text(edit(target.read_text() if target.is_file() else ""))
+            self.git("add", "-A")
+            tree = self.git("write-tree")
+            self.git("switch", "-q", "--discard-changes", "main")
+            return self.git("commit-tree", tree, "-p", commit, "-p", main, "-m", message)
+
+        state = json.loads(self.git("show", f"{refreshed}:scripts/wiki-sync.json"))["docstrings"]
+        flipped = tampered("scripts/wiki-sync.json", lambda text: text.replace(state["Ext.cosets"], "f" * 16))
+        other = tampered("README.md", lambda text: text + "More.\n")
+        for head, path in ((flipped, "scripts/wiki-sync.json differs"), (other, "README.md differs")):
+            result = self.tool("verify", head)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{head} is not the refresh of the batch {commit} with main at {main} that refresh writes: "
+                          f"{path}", result.stderr)
+            # Nor does it count as the batch once merged: it stops whoever reads main's batches.
+            self.assertEqual(self.merged_batch(head), "refused")
+        self.assertEqual(self.merged_batch(refreshed), commit)
+        # The batch under a refresh is checked as any batch: one edited by hand is refused, refreshed or not.
+        self.git("switch", "-q", "--detach", commit)
+        page = self.root / "blueprint/roadmap/Algebra/not-yet-classified/fields/fields.md"
+        page.write_text(page.read_text() + "\nMore prose.\n")
+        self.git("commit", "-q", "-a", "--amend", "-m", self.git("log", "-1", "--format=%B", commit))
+        edited = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "main")
+        result = self.tool("verify", self.refresh(edited)[0])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("does not find the batch's wiki exactly the sync's", result.stderr)
+
+
+    def test_a_refresh_is_checked_alone_with_refresh_of(self) -> None:
+        # verify --refresh-of checks a refresh, and a refresh of a refresh, of the batch it names, from the main the
+        # last refresh merges and from a newer one, without checking the batch itself again, and says so.
+        commit, through = self.batch_on_main()
+        first = self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        of = f"--refresh-of={commit}"
+        result = self.tool("verify", refreshed, of)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{refreshed} refreshes the batch {commit}, from {self.base} up to {through}, with main at "
+                      f"{first}, exactly as refresh writes each. The scoped check from {first} finds nothing that the "
+                      f"refresh {refreshed} breaks.", result.stdout)
+        self.assertIn(f"NOT VERIFIED HERE: the batch {commit} itself.", result.stdout)
+        self.assertIn(f"A full `python3 scripts/graph_batch.py verify {commit}`, run once from a checkout of {through} "
+                      "or of any main, must be on record.", result.stdout)
+        self.assertIn("- 1 digests taken from `main`: 1 added", result.stdout)
+        self.assertNotIn("What the batch does", result.stdout)
+        # From a newer main it does not merge into: the merge refresh would write, checked.
+        second = self.graph_pr(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        result = self.tool("verify", refreshed, of)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"It does not merge cleanly into {second}; merged as refresh would merge it, it takes 2 "
+                      "docstring digests and 0 placements from main: its pull request merges once refreshed (`python3 "
+                      f"scripts/graph_batch.py refresh {refreshed}`). The scoped check from {second} finds nothing "
+                      f"that the merge of {refreshed} into {second} breaks.", result.stdout)
+        again, _ = self.refresh(refreshed)
+        result = self.tool("verify", again, of)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{again} refreshes the batch {commit}, from {self.base} up to {through}, with main at {second}, "
+                      "after 1 earlier refreshes, exactly as refresh writes each.", result.stdout)
+
+    def test_refresh_of_refuses_what_is_no_refresh_of_that_batch(self) -> None:
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        message = self.git("log", "-1", "--format=%B", refreshed)
+        self.git("switch", "-q", "--detach", refreshed)
+        state = self.root / "scripts/wiki-sync.json"
+        state.write_text(state.read_text().replace(json.loads(state.read_text())["docstrings"]["Ext.cosets"], "f" * 16))
+        self.git("add", "-A")
+        tree = self.git("write-tree")
+        self.git("switch", "-q", "--discard-changes", "main")
+        flipped = self.git("commit-tree", tree, "-p", commit, "-p", main, "-m", message)
+        edited = self.git("commit-tree", self.git("rev-parse", f"{refreshed}^{{tree}}"), "-p", commit, "-p", main, "-m",
+                          message.rstrip("\n") + "\n\nOne more line.\n")
+        cases = ((refreshed, f"--refresh-of={through}", f"{refreshed} refreshes the batch {commit}, not {through}"),
+                 (commit, f"--refresh-of={commit}", f"{commit} is the batch itself: --refresh-of checks only a refresh "
+                                                    "of it; verify the batch in full, without --refresh-of"),
+                 (through, f"--refresh-of={commit}", f"{through} is no refresh of a batch of this checkout's main"),
+                 (refreshed, f"--refresh-of={commit[:12]}", "--refresh-of takes the full commit name of the batch"),
+                 (flipped, f"--refresh-of={commit}", f"{flipped} is not the refresh of the batch {commit} with main at "
+                                                     f"{main} that refresh writes: scripts/wiki-sync.json differs"),
+                 (edited, f"--refresh-of={commit}", f"{edited} is not the refresh of the batch {commit} with main at "
+                                                    f"{main} that refresh writes: its message differs"))
+        for head, of, said in cases:
+            with self.subTest(said=said):
+                result = self.tool("verify", head, of)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(said, result.stderr)
+                self.assertNotIn("NOT VERIFIED HERE", result.stdout)
+
+    def digest_pr(self, number: int, digests: dict) -> str:
+        """Merge a pull request that sets the docstring digests *digests* in scripts/wiki-sync.json, None to remove one,
+        written as the sync writes the file."""
+        def edit() -> None:
+            state = self.root / "scripts/wiki-sync.json"
+            current = json.loads(state.read_text())["docstrings"]
+            current.update(digests)
+            state.write_text(json.dumps({"docstrings": dict(sorted((key, value) for key, value in current.items()
+                                                                   if value is not None))},
+                                        indent=0, ensure_ascii=False) + "\n")
+
+        return self.merge(number, edit)
+
+    def digests_at(self, commit: str) -> dict[str, str]:
+        return json.loads(self.git("show", f"{commit}:scripts/wiki-sync.json"))["docstrings"]
+
+    def test_a_second_refresh_is_the_batchs_own_merge_into_the_newer_main(self) -> None:
+        commit, _ = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        made = self.digests_at(commit)
+        self.assertIn("Ext.cosets", self.digests_at(refreshed))
+        # Between the two refreshes main adds a digest beside the batch's, changes one the batch leaves as it is, and
+        # removes the one the first refresh took from it.
+        second = self.digest_pr(10, {"Ext.fields_a": "a" * 16, "Ext.lagrange": "c" * 16, "Ext.cosets": None})
+        self.assertEqual(self.conflicted(second, refreshed), ["scripts/wiki-sync.json"])
+        # verify of the head from that main merges it as refresh does, and says to refresh it.
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"refresh {refreshed}`", result.stdout)
+        keys = self.root.parent / f"{self.root.name}-replies.md"
+        body = self.root.parent / f"{self.root.name}-refresh-body.md"
+        for path in (keys, keys.with_name(keys.stem + "-2.md"), body):
+            self.addCleanup(path.unlink, True)
+        result = self.tool("refresh", refreshed, "--keys-file", str(keys), "--body", str(body),
+                           setup="batch.BODY_LIMIT = 700; batch.COMMENT_LIMIT = 262")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        again = re.search(r"Committed the refresh as ([0-9a-f]{40})", result.stdout).group(1)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", again).split(), [again, refreshed, second])
+        # The tree is the batch's own merge into the newer main, never the first refresh's: main's change, addition and
+        # removal are main's, and the batch's digests are the batch's.
+        digests = self.digests_at(again)
+        self.assertEqual((digests["Ext.fields_a"], digests["Ext.lagrange"]), ("a" * 16, "c" * 16))
+        self.assertNotIn("Ext.cosets", digests)
+        self.assertEqual({key: digests[key] for key in made if key not in ("Ext.lagrange",)},
+                         {key: value for key, value in made.items() if key != "Ext.lagrange"})
+        # The digests taken from main, too many for the description here, are in two comments, by name.
+        self.assertNotIn("Ext.fields_a", body.read_text())
+        self.assertIn("2 digests, too many to list here: the 2 comments posted with this refresh name their "
+                      "declarations", body.read_text())
+        parts = [keys.read_text(), keys.with_name(keys.stem + "-2.md").read_text()]
+        self.assertTrue(all(len(part) < 262 for part in parts), parts)
+        self.assertEqual([part.split("```")[1].strip() for part in parts], ["Ext.fields_a", "Ext.lagrange"])
+        self.assertIn(", part 2 of 2.", parts[1])
+        # refresh prints them all, with their digests.
+        self.assertIn(f"Ext.fields_a: added {'a' * 16}\nExt.lagrange: {made['Ext.lagrange']} -> {'c' * 16}\n",
+                      result.stdout)
+        result = self.tool("verify", again)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{again} refreshes it with main at {second}, after 1 earlier refreshes", result.stdout)
+
+    def test_a_digest_both_set_alike_that_main_then_changes_stops_a_second_refresh(self) -> None:
+        # The review's fixture: main writes the batch's own digest of Ext.fields beside Ext.cosets, and the batch is
+        # refreshed; main then changes that digest, or removes it, beside Ext.cosets_card. Merged from the batch alone,
+        # the batch's digest would come back, so verify, which used to say to refresh, and refresh both refuse, alike.
+        commit, through = self.batch_on_main()
+        fields = self.digests_at(commit)["Ext.fields"]
+        self.assertNotIn("Ext.fields", self.digests_at(through))
+        first = self.digest_pr(9, {"Ext.fields": fields, "Ext.cosets": sync.digest("Cosets partition the group.")})
+        refreshed, _ = self.refresh(commit)
+        self.assertEqual(self.digests_at(refreshed)["Ext.fields"], fields)
+        for number, change in ((10, sync.digest("A new editor digest for fields.")), (11, None)):
+            with self.subTest(change=change):
+                self.git("reset", "-q", "--hard", first)
+                self.digest_pr(number, {"Ext.fields": change, "Ext.cosets_card": sync.digest("cosets_card holds.")})
+                self.assertEqual(self.conflicted("main", refreshed), ["scripts/wiki-sync.json"])
+                for command in ("verify", "refresh"):
+                    result = self.tool(command, refreshed)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertNotIn(f"graph_batch.py refresh {refreshed}", result.stdout)
+                    self.assertIn(f"the batch and main had changed the docstring digest of 1 declaration alike by "
+                                  f"{first}, both setting it or both removing it, which main changes, removes or "
+                                  "restores after it: Ext.fields; make a new batch", result.stderr)
+
+    def test_a_refresh_past_the_bound_lists_every_digest_in_its_comment(self) -> None:
+        # The review's fixture: 1,050 digests main adds, too many for the description, which names none of them.
+        commit, through = self.batch_on_main()
+        added = {f"Ext.cosets_for_documentation_{at:04d}": sync.digest(f"Digest {at}") for at in range(1050)}
+        self.digest_pr(9, added)
+        body = self.root.parent / f"{self.root.name}-refresh-body.md"
+        keys = self.root.parent / f"{self.root.name}-replies.md"
+        for path in (body, keys, keys.with_name(keys.stem + "-2.md")):
+            self.addCleanup(path.unlink, True)
+        result = self.tool("refresh", commit, "--body", str(body), "--keys-file", str(keys))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        printed = result.stdout
+        refreshed = re.search(r"Committed the refresh as ([0-9a-f]{40})", printed).group(1)
+        text = body.read_text()
+        self.assertLess(len(text.encode()), batch.BODY_LIMIT)
+        self.assertEqual(sum(name in text for name in added), 0)
+        self.assertIn("- 1050 digests taken from `main`: 1050 added, 0 changed, 0 removed;", text)
+        self.assertIn("1050 digests, too many to list here: the comment posted with this refresh names their "
+                      "declarations", text)
+        # refresh prints every one, with its digest, and the comment names every one, under the comment's bound.
+        self.assertTrue(all(f"{name}: added {value}\n" in printed for name, value in added.items()))
+        comment = keys.read_text()
+        self.assertFalse(keys.with_name(keys.stem + "-2.md").exists())
+        self.assertLess(len(comment), batch.COMMENT_LIMIT)
+        self.assertTrue(comment.startswith(f"Docstring digests taken from `main` at `{self.git('rev-parse', 'main')}` "
+                                           f"by the refresh `{refreshed}` of the graph-sync batch `{commit}`: 1050 "
+                                           "declarations.\n\n```\n"))
+        self.assertEqual(comment.split("```")[1].split(), sorted(added))
+        self.assertIn("post the comment --keys-file writes with the push", printed)
+        # So does verify of the head.
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(all(f"{name}: added {value}\n" in result.stdout for name, value in added.items()))
+
+
+    def test_a_digest_both_removed_that_main_then_restores_stops_a_second_refresh(self) -> None:
+        # The review's case: a digest the batch and main both remove, which main then restores. Merged from the batch
+        # alone the restored digest would be erased, so verify and refresh both refuse.
+        self.add("MathlibExt/Algebra/Groups.lean", "retired")
+        retired = sync.digest("retired holds.")
+        state = self.root / "scripts/wiki-sync.json"
+        state.write_text(json.dumps({"docstrings": dict(sorted({**json.loads(state.read_text())["docstrings"],
+                                                                  "Ext.retired": retired}.items()))},
+                                    indent=0, ensure_ascii=False) + "\n")
+        self.base = self.commit("a documented declaration with a digest and no page")
+        self.lean_only_merges()
+        self.merge(5, lambda: self.remove("MathlibExt/Algebra/Groups.lean", "retired"))
+        through = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        commit = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", through)
+        self.assertEqual(self.digests_at(through)["Ext.retired"], retired)
+        self.assertNotIn("Ext.retired", self.digests_at(commit))
+        first = self.digest_pr(9, {"Ext.retired": None, "Ext.cosets": sync.digest("Cosets partition the group.")})
+        refreshed, _ = self.refresh(commit)
+        self.assertNotIn("Ext.retired", self.digests_at(refreshed))
+        self.digest_pr(10, {"Ext.retired": retired, "Ext.cosets_card": sync.digest("cosets_card holds.")})
+        self.assertEqual(self.conflicted("main", refreshed), ["scripts/wiki-sync.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, refreshed)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertNotIn(f"graph_batch.py refresh {refreshed}", result.stdout)
+            self.assertIn(f"the batch and main had changed the docstring digest of 1 declaration alike by {first}, both "
+                          "setting it or both removing it, which main changes, removes or restores after it: "
+                          "Ext.retired; make a new batch", result.stderr)
+
+    def test_a_second_refresh_needs_its_own_head_to_conflict_only_in_the_digests(self) -> None:
+        # The review's case: main renames a folder page the batch extends, and a first refresh follows the rename. Main
+        # then removes the renamed page and writes a new one at its first path: the head no longer merges in that page,
+        # though the batch alone does, so verify and refresh both refuse.
+        commit, _ = self.batch_on_main()
+        folder = "blueprint/roadmap/Algebra/groups/sylow-theorems"
+        self.assertIn(f"{folder}/README.md", self.git("diff", "--name-only", f"{commit}^", commit).split())
+
+        def rename() -> None:
+            self.git("mv", f"{folder}/README.md", f"{folder}/index.md")
+            self.cosets()
+
+        self.graph_pr(9, rename)
+        refreshed, _ = self.refresh(commit)
+        self.assertIn("sylow-count.md", self.git("show", f"{refreshed}:{folder}/index.md"))
+
+        def recreate() -> None:
+            (self.root / folder / "index.md").unlink()
+            self.write(f"{folder}/README.md", "# Sylow theorems\n\n" + "".join(
+                f"A longer introduction to the Sylow theorems, line {at}.\n" for at in range(30))
+                + "\n- [Sylow](sylow.md)\n")
+            self.add("MathlibExt/Algebra/Groups.lean", "cosets_card")
+
+        main = self.graph_pr(10, recreate)
+        self.assertEqual(self.conflicted(main, commit), ["scripts/wiki-sync.json"])
+        self.assertNotEqual(self.conflicted(main, refreshed), [])
+        self.assertNotIn("scripts/wiki-sync.json", ", ".join(path for path in self.conflicted(main, refreshed)
+                                                            if path != "scripts/wiki-sync.json"))
+        for command in ("verify", "refresh"):
+            result = self.tool(command, refreshed)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{refreshed} no longer merges cleanly into {main}: git cannot merge ", result.stderr)
+            self.assertIn(f"{folder}/", result.stderr)
+
+    def test_a_second_refresh_needs_the_batch_to_conflict_only_in_the_digests(self) -> None:
+        # Main writes the folder page exactly as the batch extends it, and a first refresh takes it alike; main then
+        # rewrites the batch's lines. The head merges that cleanly, but the batch, from which the refresh is computed,
+        # does not, so verify and refresh both refuse.
+        commit, _ = self.batch_on_main()
+        page = "blueprint/roadmap/Algebra/groups/sylow-theorems/README.md"
+        made = self.git("show", f"{commit}:{page}")
+        self.assertIn("- [Sylow count](sylow-count.md)", made)
+        self.graph_pr(9, lambda: (self.write(page, made + "\n"), self.cosets()))
+        refreshed, _ = self.refresh(commit)
+        main = self.graph_pr(10, lambda: (
+            self.write(page, made.replace("- [Sylow count](sylow-count.md)", "- [Counting Sylow subgroups](sylow-count.md)")
+                       + "\n"), self.add("MathlibExt/Algebra/Groups.lean", "cosets_card")))
+        self.assertEqual(self.conflicted(main, refreshed), ["scripts/wiki-sync.json"])
+        self.assertEqual(self.conflicted(main, commit), [page, "scripts/wiki-sync.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, refreshed)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"the batch {commit} no longer merges cleanly into {main}: git cannot merge {page}; make a "
+                          "new batch", result.stderr)
+
+    def test_a_second_refresh_must_be_its_heads_own_merge_into_main(self) -> None:
+        # Main writes the folder page exactly as the batch extends it, and a first refresh takes it alike; main then
+        # puts the page back as it was. The head's merge drops the batch's lines, which the batch's own merge would
+        # bring back, so verify and refresh both refuse.
+        commit, through = self.batch_on_main()
+        page = "blueprint/roadmap/Algebra/groups/sylow-theorems/README.md"
+        made, before = self.git("show", f"{commit}:{page}"), self.git("show", f"{through}:{page}")
+        self.assertNotEqual(made, before)
+        self.graph_pr(9, lambda: (self.write(page, made + "\n"), self.cosets()))
+        refreshed, _ = self.refresh(commit)
+        main = self.graph_pr(10, lambda: (self.write(page, before + "\n"),
+                                          self.add("MathlibExt/Algebra/Groups.lean", "cosets_card")))
+        self.assertEqual(self.conflicted(main, refreshed), ["scripts/wiki-sync.json"])
+        self.assertEqual(self.conflicted(main, commit), ["scripts/wiki-sync.json"])
+        for command in ("verify", "refresh"):
+            result = self.tool(command, refreshed)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"merged into {main}, {refreshed} gives other files than the batch {commit} merged into it: "
+                          f"{page}; make a new batch", result.stderr)
+
+    def test_a_second_refresh_where_the_batch_merges_cleanly_is_the_batchs_clean_merge(self) -> None:
+        # Main writes a digest beside the batch's, and a first refresh takes it and verifies; main then reverts that
+        # pull request. The head still conflicts with main, but only in the digests, while the batch merges cleanly:
+        # the second refresh is written, its tree git's clean merge of the batch, and verify of it passes.
+        commit, _ = self.batch_on_main()
+        first = self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git("revert", "--no-edit", "-m", "1", first)
+        main = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.conflicted(main, refreshed), ["scripts/wiki-sync.json"])
+        self.assertEqual(self.conflicted(main, commit), [])
+        # verify of the head from that main says to refresh it, and refresh writes the refresh it previews.
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"refresh {refreshed}`", result.stdout)
+        again, _ = self.refresh(refreshed)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", again).split(), [again, refreshed, main])
+        self.assertEqual(self.git("rev-parse", f"{again}^{{tree}}"), self.git("merge-tree", "--write-tree", main, commit))
+        self.assertNotIn("Ext.cosets", self.digests_at(again))
+        result = self.tool("verify", again)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"{again} refreshes it with main at {main}, after 1 earlier refreshes", result.stdout)
+        # Merged, it counts as the batch.
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", again)
+        self.assertIn(f"Last batch: {commit}, ", self.tool("base").stdout)
+
+    def test_a_merged_refresh_its_recheck_refuses_stops_make_and_verify(self) -> None:
+        # A refresh with one digest flipped, merged into main as a pull request's head: whoever reads main's batches
+        # cannot tell where the last one ended, so base, make and verify all stop, naming the merge, rather than take
+        # the batch before it for the last one.
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        state = json.loads(self.git("show", f"{refreshed}:scripts/wiki-sync.json"))["docstrings"]
+        self.git("switch", "-q", "--detach", refreshed)
+        target = self.root / "scripts/wiki-sync.json"
+        target.write_text(target.read_text().replace(state["Ext.cosets"], "f" * 16))
+        self.git("add", "-A")
+        tree = self.git("write-tree")
+        self.git("switch", "-q", "--discard-changes", "main")
+        tampered = self.git("commit-tree", tree, "-p", commit, "-p", main, "-m",
+                            self.git("log", "-1", "--format=%B", refreshed))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", tampered)
+        merge = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        refusal = (f"{merge} merged {tampered}, whose message is a refresh's, but its re-check fails: {tampered} is not "
+                   f"the refresh of the batch {commit} with main at {main} that refresh writes: scripts/wiki-sync.json "
+                   "differs")
+        for args in (("base",), ("make",)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(refusal, result.stderr)
+            self.assertIn(f"Until that merge is resolved, no batch can tell where the last one ended: if it is "
+                          f"understood, add {merge}, a space and the reason to scripts/graph-batch-resolved.txt in a "
+                          "reviewed pull request", result.stderr)
+            # What the re-check would tell the refresh's author is left out: no one can push to a merged head.
+            self.assertNotIn("make a new batch", result.stderr)
+        # A batch made on that main, as make made it before it fails closed, is refused by verify the same way.
+        self.assertEqual(self.tool("make", "--base", through, setup="batch.refresh_problem = lambda *args: None")
+                         .returncode, 0)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(refusal, result.stderr)
+        # So is a merged head whose message is a refresh's but which is no refresh at all.
+        self.git("reset", "-q", "--hard", "HEAD^")
+        self.git("reset", "-q", "--hard", through)
+        fake = self.git("commit-tree", self.git("rev-parse", f"{commit}^{{tree}}"), "-p", commit, "-m",
+                        batch.refresh_subject(commit, through))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #12 from someone/batch-1", fake)
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"merged {fake}, whose message is a refresh's, but its re-check fails: it is no refresh of a batch "
+                      "of main", result.stderr)
+
+    def test_verify_from_a_newer_main_stops_on_a_merged_refresh_its_recheck_refuses(self) -> None:
+        # The review's case: a batch's pull request is open while main merges an unrelated one-parent head carrying a
+        # refresh's subject. base and make stop on it; verify of the batch from that main stops with the same message.
+        commit, through = self.batch_on_main()
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git("switch", "-q", "-c", "topic-9")
+        self.write("README.md", "Docs.\n")
+        self.git("add", "README.md")
+        self.git("commit", "-q", "-m", batch.refresh_subject(commit, through))
+        fake = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #9 from someone/topic-9", "topic-9")
+        merge = self.git("rev-parse", "HEAD")
+        refusal = (f"{merge} merged {fake}, whose message is a refresh's, but its re-check fails: it is no refresh of a "
+                   "batch of main")
+        for args in (("base",), ("make", "--base", self.base), ("verify", commit)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(refusal, result.stderr)
+
+    def test_a_twice_refreshed_batch_lands_and_the_next_batch_follows(self) -> None:
+        # The review's positive control: a batch refreshed twice, verified before and after main moves on, lands; main
+        # moves on again, and base, make and verify of the next batch start from the batch's own through.
+        commit, through = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        first, _ = self.refresh(commit)
+        second_main = self.graph_pr(10, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        second, _ = self.refresh(first)
+        self.assertEqual(self.git("rev-list", "-n", "1", "--parents", second).split()[1:], [first, second_main])
+        result = self.tool("verify", second)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"The scoped check from {second_main} finds nothing that the refresh {second} breaks.",
+                      result.stdout)
+        later = self.merge(11, lambda: self.write("notes.txt", "Unrelated update before landing.\n"), "Graph: none\n")
+        result = self.tool("verify", second)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"The scoped check from {later} finds nothing that the merge of {second} into {later} breaks.",
+                      result.stdout)
+        self.git("merge", "--no-ff", "-q", "-m", "Merge pull request #12 from someone/batch-1", second)
+        self.bodies["12"] = "Graph: batch\n"
+        following = self.merge(13, lambda: self.add("MathlibExt/Algebra/Groups.lean", "third_followup"))
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}, ", result.stdout)
+        self.assertIn(f"The next batch starts from {through}.", result.stdout)
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to {following}", result.stdout)
+        made = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", following)
+        result = self.tool("verify", made)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_only_a_refreshs_whole_first_line_makes_a_merged_head_a_refresh(self) -> None:
+        # The review's case: after a refresh lands, an ordinary pull request whose head begins as a refresh's subject
+        # does is ignored; a head with a refresh's whole first line that is no refresh, naming another batch or with
+        # the wrong parents, stops base and make.
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        self.bodies["10"] = "Graph: batch\n"
+        self.git("switch", "-q", "-c", "topic-11")
+        self.write("README.md", "Docs.\n")
+        self.git("add", "README.md")
+        self.git("commit", "-q", "-m", "Refresh the graph-sync batch documentation")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/topic-11", "topic-11")
+        self.merge(15, lambda: self.add("MathlibExt/Algebra/Groups.lean", "some_new_declaration"))
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to ", result.stdout)
+        self.git("reset", "-q", "--hard", "HEAD^")
+        tree = self.git("rev-parse", "HEAD^{tree}")
+        for number, parents, subject in ((12, [commit, main], batch.refresh_subject("c" * 40, main)),
+                                         (13, [main, commit], batch.refresh_subject(commit, main)),
+                                         (14, [commit], batch.refresh_subject(commit, main))):
+            with self.subTest(parents=parents, subject=subject):
+                head = self.git("commit-tree", tree, *(part for parent in parents for part in ("-p", parent)), "-m",
+                                subject)
+                self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/batch-2", head)
+                for args in (("base",), ("make",)):
+                    result = self.tool(*args)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(f"merged {head}, whose message is a refresh's, but its re-check fails: it is no "
+                                  "refresh of a batch of main", result.stderr)
+                self.git("reset", "-q", "--hard", "HEAD^")
+
+    def land_head(self, number: int, message: str, text: str = "Documentation update.\n") -> tuple[str, str]:
+        """Land a one-parent pull request that changes README.md, its head's message *message*: (its head, its
+        merge)."""
+        self.git("switch", "-q", "-c", f"topic-{number}")
+        self.write("README.md", text)
+        self.git("add", "README.md")
+        self.git("commit", "-q", "--cleanup=verbatim", "-m", message)
+        head = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/topic-{number}", head)
+        self.bodies[str(number)] = "Graph: none\n"
+        return head, self.git("rev-parse", "HEAD")
+
+    def test_a_claim_is_its_messages_first_line_as_stored(self) -> None:
+        # The review's cases: git's %s joins a message's first paragraph, but a claim is the stored first line alone.
+        claim = "whose message is a refresh's, but its re-check fails"
+        for mode in ("claim then a line", "subject over two lines", "refresh then a line"):
+            with self.subTest(mode=mode):
+                self.setUp()
+                commit, _ = self.batch_on_main()
+                main = self.graph_pr(9, self.cosets)
+                refreshed, _ = self.refresh(commit)
+                subject = batch.refresh_subject(commit, main)
+                if mode == "refresh then a line":
+                    # A refresh's tree and parents, with a line after its subject: refused before it lands, and after.
+                    head = self.git("commit-tree", self.git("rev-parse", f"{refreshed}^{{tree}}"), "-p", commit, "-p",
+                                    main, "-m", subject + "\nContinued on the second line.\n")
+                    result = self.tool("verify", head)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(f"{head} is not the refresh of the batch {commit} with main at {main} that refresh "
+                                  "writes: its message differs from the one refresh writes", result.stderr)
+                    self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", head)
+                    merge = self.git("rev-parse", "HEAD")
+                elif mode == "claim then a line":
+                    head, merge = self.land_head(10, subject + "\nExplaining the change on the next line.\n")
+                else:
+                    head, merge = self.land_head(10, subject.replace(" with main at ", "\nwith main at ") + "\n")
+                # git's %s folds the first paragraph: a whole subject when it is split, a longer line when one follows.
+                folded = self.git("log", "-1", "--format=%s", head)
+                self.assertEqual(folded == subject, mode == "subject over two lines")
+                base, verify = self.tool("base"), self.tool("verify", commit)
+                if mode == "subject over two lines":
+                    # No claim: an ordinary pull request, which neither base nor the open batch's verify minds.
+                    self.assertIn("No batch on this branch yet", base.stdout)
+                    self.assertNotIn(claim, base.stderr)
+                    self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
+                else:
+                    for result in (base, verify):
+                        self.assertEqual(result.returncode, 1, result.stdout)
+                        self.assertIn(f"{merge} merged {head}, {claim}", result.stderr)
+                self.doCleanups()
+
+    def test_base_rechecks_the_heads_merged_after_the_batch_it_returns(self) -> None:
+        # The review's case: a claim that is no refresh lands while a batch made before it is open, and the batch then
+        # lands. base, make and verify all stop on the claim, though the batch landed after it.
+        commit, through = self.batch_on_main()
+        bad, merge = self.land_head(10, batch.refresh_subject(commit, through) + "\n", "Unrelated docs.\n")
+        refusal = f"{merge} merged {bad}, whose message is a refresh's, but its re-check fails"
+        result = self.tool("verify", commit)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(refusal, result.stderr)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", commit)
+        self.bodies["11"] = "Graph: batch\n"
+        self.merge(12, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_unresolved"))
+        for args in (("base",), ("verify", commit), ("make",)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(refusal, result.stderr)
+
+    def test_a_merged_refresh_is_rechecked_once_and_older_ones_not_at_all(self) -> None:
+        # The re-check merges whole trees, so make runs it once a refresh, and not for a batch whose range ends before
+        # the new one's base.
+        commit, through = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        self.bodies["10"] = "Graph: batch\n"
+        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        count = ("import atexit; calls = []; check = batch.check_refresh; "
+                 "batch.check_refresh = lambda *args: calls.append(args) or check(*args); "
+                 "atexit.register(lambda: print(f'rechecks: {len(calls)}', file=sys.stderr))")
+        result = self.tool("make", setup=count)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to ", result.stdout)
+        self.assertIn("rechecks: 1\n", result.stderr)
+        # Past the next batch, the refreshed one is older than the base: verify of the new batch re-checks it once, for
+        # its base, and the description's count of earlier batches does not re-check it.
+        result = self.tool("verify", setup=count + "; batch.BODY_LIMIT = 10")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("rechecks: 1\n", result.stderr)
+
+    def test_a_taxonomy_git_cannot_read_is_the_runners_problem(self) -> None:
+        # r33's case: a valid merged refresh whose batch's taxonomy blob is unavailable, its path and object still in
+        # the tree. That is the runner's to fix, never the merge's: base stops on it, listed as resolved or not, and
+        # does not lose the batch; once the object is back, base finds the batch again.
+        commit, through = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        merge = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        found = f"Last batch: {commit}, from {self.base} up to {through}."
+        self.assertIn(found, self.tool("base").stdout)
+        sha = self.git("rev-parse", f"{commit}:scripts/taxonomy.json")
+        loose = self.root / ".git/objects" / sha[:2] / sha[2:]
+        self.assertTrue(loose.is_file())
+        aside = self.root.parent / f"{self.root.name}-{sha}"
+        loose.rename(aside)
+        self.addCleanup(lambda: aside.is_file() and aside.rename(loose))
+        for listed in (False, True):
+            if listed:
+                # Written with the object back, as committing the checkout's taxonomy, the same bytes, writes it.
+                aside.rename(loose)
+                self.resolve(11, f"{merge} Listed, though its refresh is sound.")
+                loose.rename(aside)
+            with self.subTest(listed=listed):
+                result = self.tool("base")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"git failed while the tool re-checked the refresh {refreshed}, which says nothing of it",
+                              result.stderr)
+                self.assertNotIn("re-check fails", result.stderr)
+                self.assertNotIn("No batch", result.stdout)
+        aside.rename(loose)
+        self.assertIn(found, self.tool("base").stdout)
+
+    def resolve(self, number: int, *lines: str) -> str:
+        """Merge a pull request that writes scripts/graph-batch-resolved.txt with a comment and *lines*."""
+        return self.merge(number, lambda: self.write(batch.RESOLVED_PATH, "# Resolved merges.\n" + "".join(
+            f"{line}\n" for line in lines)), "Graph: none\n")
+
+    def test_a_resolved_merge_is_passed_over_and_the_next_batch_follows(self) -> None:
+        # The review's case: a pull request whose head copies a refresh's subject stops base, make and verify. Once a
+        # reviewed pull request lists its merge with a reason, all three pass over it, and the next batch is made and
+        # verified; a claim the list does not name still stops them.
+        commit, through = self.batch_on_main()
+        bad, merge = self.land_head(10, batch.refresh_subject(commit, through) + "\n")
+        clear = f"add {merge}, a space and the reason to scripts/graph-batch-resolved.txt in a reviewed pull request"
+        for args in (("base",), ("make", "--base", self.base), ("verify", commit)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{merge} merged {bad}, whose message is a refresh's, but its re-check fails", result.stderr)
+            self.assertIn(clear, result.stderr)
+        self.resolve(11, f"{merge} A documentation pull request whose head copied a refresh's subject.")
+        self.assertEqual(self.tool("verify", commit).returncode, 0)
+        result = self.tool("base")
+        self.assertIn("No batch on this branch yet", result.stdout)
+        self.assertNotIn("error:", result.stderr)
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.land(12, "batch-1")
+        self.merge(13, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_resolved"))
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.tool("make").returncode, 0)
+        self.git("reset", "-q", "--hard", "HEAD^")
+        other, second = self.land_head(14, batch.refresh_subject(commit, through) + "\n", "Other docs.\n")
+        for args in (("base",), ("make",)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{second} merged {other}, whose message is a refresh's", result.stderr)
+
+    def test_a_malformed_resolved_list_stops_base_make_and_verify(self) -> None:
+        commit, through = self.batch_on_main()
+        bad, merge = self.land_head(10, batch.refresh_subject(commit, through) + "\n")
+        shape = "is not a merge's full commit name, one space and a reason"
+        cases = [
+            ([f"{merge[:12]} Short."], 2, shape),
+            ([f"{merge.upper()} Upper case."], 2, shape),
+            ([merge], 2, shape),
+            ([f"{merge}  Two spaces."], 2, shape),
+            ([f"{merge} Once.", f"{merge} Twice."], 3, f"lists {merge} again"),
+            ([f"{bad} The pull request's own commit."], 2,
+             f"lists {bad}, which is no merge of main's first-parent history"),
+            ([f"{self.base} A commit of main that merges nothing."], 2,
+             f"lists {self.base}, which is no merge of main's first-parent history"),
+        ]
+        for number, (lines, line, problem) in enumerate(cases, 20):
+            with self.subTest(lines=lines):
+                self.git("reset", "-q", "--hard", merge)
+                head = self.resolve(number, *lines)
+                for args in (("base",), ("make", "--base", self.base), ("verify", commit)):
+                    result = self.tool(*args)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(f"scripts/graph-batch-resolved.txt, line {line}, at {head}, {problem}: fix it in a "
+                                  "reviewed pull request", result.stderr)
+
+    def test_a_claim_merged_before_the_last_batchs_through_stops_nothing(self) -> None:
+        # The review's case: a claim that fails its re-check, merged before the commit the last batch was made on, is
+        # no longer base's or make's concern, nor the description's count of earlier batches (make --bodies).
+        self.lean_only_merges()
+        bad, merge = self.land_head(10, batch.refresh_subject(self.base, self.base) + "\n")
+        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "before_batch"))
+        unseen = "batch.REFRESH_ENVELOPE = batch.re.compile('(?!)')"
+        result = self.tool("make", "--base", self.base, setup=unseen)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.land(12, "batch-1")
+        self.merge(13, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_batch"))
+        for args in (("base",), ("make",)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertNotIn(merge, result.stderr)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_refreshed_batch_older_than_the_last_one_is_not_rechecked(self) -> None:
+        # The review's case for the bound: a refreshed batch lands, then another batch; make of the batch after that
+        # re-checks no refresh, as the older one's range ends before its base.
+        commit, _ = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        self.bodies["10"] = "Graph: batch\n"
+        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        self.assertEqual(self.tool("make").returncode, 0)
+        self.land(12, "batch-2")
+        self.merge(13, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_two"))
+        count = ("import atexit; calls = []; check = batch.check_refresh; "
+                 "batch.check_refresh = lambda *args: calls.append(args) or check(*args); "
+                 "atexit.register(lambda: print(f'rechecks: {len(calls)}', file=sys.stderr))")
+        for args in (("base",), ("make",)):
+            result = self.tool(*args, setup=count)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("rechecks: 0\n", result.stderr)
+        result = self.tool("verify", setup=count + "; batch.BODY_LIMIT = 10")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("rechecks: 0\n", result.stderr)
+
+    def test_a_runners_rename_settings_change_no_merge(self) -> None:
+        # The review's case: main renames a folder page the batch extends, and the refresh follows the rename. A runner
+        # whose git configuration turns rename detection off, counts copies or caps it gets the same refresh, and the
+        # same verify and base once it lands.
+        commit, _ = self.batch_on_main()
+        folder = "blueprint/roadmap/Algebra/groups/sylow-theorems"
+
+        def rename() -> None:
+            self.git("mv", f"{folder}/README.md", f"{folder}/index.md")
+            self.cosets()
+
+        self.graph_pr(9, rename)
+        refreshed, description = self.refresh(commit)
+        self.assertIn("sylow-count.md", self.git("show", f"{refreshed}:{folder}/index.md"))
+        self.git("reset", "-q", "--hard", "HEAD")
+        for key, value in (("merge.renames", "false"), ("diff.renames", "copies"), ("merge.directoryRenames", "true"),
+                           ("merge.renameLimit", "1"), ("diff.renameLimit", "1")):
+            self.git("config", key, value)
+        self.assertNotEqual(self.conflicted("main", commit), ["scripts/wiki-sync.json"])
+        again, repeated = self.refresh(commit)
+        self.assertEqual(self.git("rev-parse", f"{again}^{{tree}}"), self.git("rev-parse", f"{refreshed}^{{tree}}"))
+        self.assertEqual(repeated.replace(again, refreshed), description)
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        self.bodies["10"] = "Graph: batch\n"
+        self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_rename"))
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(commit, result.stdout)
+
+    def test_every_command_reads_the_resolved_list_of_the_main_it_checks(self) -> None:
+        # The review's case: a batch is made while a claim's merge is listed as resolved, and the listing is withdrawn
+        # on main while that batch is open. base, make and verify of the batch then all refuse alike, by the list of the
+        # main they check, though the claim lies before the batch's through. A valid batch listed too still counts.
+        commit, through = self.batch_on_main()
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #9 from someone/batch-1", commit)
+        direct = self.git("rev-parse", "HEAD")
+        self.bodies["9"] = "Graph: batch\n"
+        bad, merge = self.land_head(10, batch.refresh_subject(commit, through) + "\n", "Docs-only correction.\n")
+        valid = f"{direct} A valid batch, listed to check that it still counts."
+        self.resolve(11, f"{merge} A documentation pull request whose head copied a refresh's subject.", valid)
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+        later = self.merge(12, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_resolution"))
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        made = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", later)
+        self.assertEqual(self.tool("verify", made).returncode, 0)
+        self.resolve(13, valid)
+        for args in (("base",), ("make",), ("verify", made)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"{merge} merged {bad}, whose message is a refresh's, but its re-check fails", result.stderr)
+
+    def test_a_runners_merge_configuration_changes_no_merge(self) -> None:
+        # The review's case: with merge.default=union, git merges the batch's digest lines with main's, so the refresh
+        # looked needless, and once landed failed its re-check. Every setting that changes a merge is pinned and the
+        # attributes come from the tree alone, so a runner with union as its default driver, renormalization, another
+        # conflict style, attributes from outside the tree or a merge driver nothing names gets the same refresh,
+        # verify and base, a landed refresh listed as resolved included. A driver a merge would run, or attributes in
+        # $GIT_DIR/info/attributes, stop the tool instead, even for a listed merge.
+        commit, _ = self.batch_on_main()
+        main = self.graph_pr(9, self.cosets)
+        refreshed, description = self.refresh(commit)
+        union = self.root.parent / f"{self.root.name}-union-attributes"
+        union.write_text("* merge=union\n")
+        self.addCleanup(union.unlink, True)
+
+        def stored(kind: str, data: str) -> str:
+            command = ["hash-object", "-w", "--stdin"] if kind == "blob" else ["mktree"]
+            return subprocess.run(["git", "-C", str(self.root), *command], input=data, capture_output=True, text=True,
+                                  check=True).stdout.strip()
+
+        elsewhere = stored("tree", f"100644 blob {stored('blob', '* merge=union\n')}\t.gitattributes\n")
+        for key, value in (("merge.default", "union"), ("merge.renormalize", "true"), ("core.autocrlf", "true"),
+                           ("merge.conflictStyle", "diff3"), ("core.attributesFile", str(union)),
+                           ("attr.tree", elsewhere), ("merge.unused.driver", "false")):
+            self.git("config", key, value)
+        hostile = {**os.environ, "GIT_ATTR_SOURCE": elsewhere}
+        self.assertEqual(self.conflicted(main, commit), [])
+        result = self.tool("refresh", commit, env=hostile)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        again = re.search(r"Committed the refresh as ([0-9a-f]{40})", result.stdout).group(1)
+        self.assertEqual(self.git("rev-parse", f"{again}^{{tree}}"), self.git("rev-parse", f"{refreshed}^{{tree}}"))
+        self.assertEqual(result.stdout.replace(again, refreshed), description)
+        result = self.tool("verify", refreshed, env=hostile)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        land = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        self.resolve(11, f"{land} A valid refresh, listed to check that it still counts.")
+        for env in (hostile, None):
+            result = self.tool("base", env=env)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn(f"Last batch: {commit}", result.stdout)
+        self.git("config", "merge.text.driver", "true")
+        result = self.tool("base", env=hostile)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("git's configuration defines the merge driver text, which a merge would run instead of git's "
+                      "own", result.stderr)
+        self.git("config", "--unset", "merge.text.driver")
+        info = Path(self.git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes"))
+        info.parent.mkdir(parents=True, exist_ok=True)
+        info.write_text("# A comment is no attribute.\n* merge=union\n")
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{info}, line 2 (`* merge=union`), is an active line", result.stderr)
+        info.write_text("# A comment is no attribute.\n")
+        self.assertEqual(self.tool("base").returncode, 0)
+        # A driver the tree's own attributes name is one a merge would run: refused too, while merge.unused stays
+        # harmless.
+        self.merge(12, lambda: self.write("blueprint/.gitattributes", "*.md merge=custom\n"), "Graph: none\n")
+        self.git("config", "merge.custom.driver", "true")
+        check = "batch.merge_outside(batch.commit_of('HEAD')); print('outside: nothing')"
+        result = self.tool("base", setup=check)
+        self.assertIn("defines the merge driver custom, which a merge would run", result.stderr)
+        self.git("config", "--unset", "merge.custom.driver")
+        self.assertIn("outside: nothing", self.tool("base", setup=check).stdout)
+
+    def test_an_active_info_attributes_line_stops_every_command_first(self) -> None:
+        # The review's cases: verify of a batch from the commit it was made on merges nothing, yet a rule in
+        # $GIT_DIR/info/attributes checks its pages out with CRLF, so the scoped check blamed every page; and every
+        # narrower rule had a hole: a macro the file defines reaches a tracked use, a name it sets is a macro that some
+        # tree defines, and `-diff` steers merge-tree's rename detection. Every command now refuses, before it does
+        # anything, any line there but blank and comment lines, naming the file and the line.
+        commit, through = self.batch_on_main()
+        info = Path(self.git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes"))
+        info.parent.mkdir(parents=True, exist_ok=True)
+        self.addCleanup(info.unlink, True)
+        for rules, number, line in (
+                ("*.md text eol=crlf\n", 1, "*.md text eol=crlf"), ("*.json -text\n", 1, "*.json -text"),
+                ("*.md binary\n", 1, "*.md binary"), ("*.md !merge\n", 1, "*.md !merge"),
+                ("*.lean filter=lfs\n", 1, "*.lean filter=lfs"), ("*.md pageformat\n", 1, "*.md pageformat"),
+                ("[attr]docpage text eol=crlf\n", 1, "[attr]docpage text eol=crlf"),
+                ("# Exports.\nREADME.md export-ignore\n", 2, "README.md export-ignore"),
+                ("*.md -diff\n", 1, "*.md -diff"), ("*.md linguist-documentation\n", 1, "*.md linguist-documentation"),
+                ("*.lean whitespace=-trailing\n", 1, "*.lean whitespace=-trailing"),
+                ('\n  "Notes for text editors.md" export-ignore\n', 2, '"Notes for text editors.md" export-ignore'),
+                ('\ufeff"Notes for text editors.md" export-ignore\n', 1, '"Notes for text editors.md" export-ignore')):
+            with self.subTest(rules=rules):
+                info.write_text(rules, encoding="utf-8")
+                for args in (("base",), ("make", "--base", self.base), ("verify", commit), ("refresh", commit)):
+                    result = self.tool(*args)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(f"error: {info}, line {number} (`{line}`), is an active line: git applies that file "
+                                  "above the tree's own attributes", result.stderr)
+                    self.assertNotIn("scoped check", result.stderr)
+        # Blank and comment lines pass, after a byte order mark too, through a refresh and its verify.
+        info.write_text("\ufeff# Kept empty on purpose.\n\n   \t\n  # An indented comment.\n#*.md text\n",
+                        encoding="utf-8")
+        self.assertEqual(self.tool("verify", commit).returncode, 0)
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_an_info_rule_naming_a_macro_of_the_batchs_own_tree_is_refused(self) -> None:
+        # The review's case: git reserves neither `whitespace` nor `linguist-documentation`, and the tree the batch was
+        # made on defines each as a macro that checks Markdown out with CRLF, which main has since removed. A local
+        # `*.md whitespace` would then change the batch's own checkout: every command refuses it first, and the batch
+        # verifies again once the line is gone.
+        self.write(".gitattributes", "[attr]linguist-documentation text eol=crlf\n[attr]whitespace text eol=crlf\n")
+        self.base = self.commit("Define Markdown formatting profiles")
+        commit, _ = self.batch_on_main()
+        self.merge(9, lambda: self.git("rm", "-q", ".gitattributes"), "Graph: none\n")
+        self.assertEqual(self.tool("verify", commit).returncode, 0)
+        info = Path(self.git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes"))
+        info.parent.mkdir(parents=True, exist_ok=True)
+        page = "blueprint/roadmap/Algebra/README.md"
+        for name in ("linguist-documentation", "whitespace"):
+            with self.subTest(name=name):
+                info.write_text(f"*.md {name}\n")
+                self.assertEqual(self.git("check-attr", f"--source={commit}", "text", "eol", "--", page).splitlines(),
+                                 [f"{page}: text: set", f"{page}: eol: crlf"])
+                result = self.tool("verify", commit)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"error: {info}, line 1 (`*.md {name}`), is an active line", result.stderr)
+                self.assertNotIn("scoped check", result.stderr)
+        info.unlink()
+        self.assertEqual(self.tool("verify", commit).returncode, 0)
+
+    def test_a_minus_diff_info_rule_is_refused_before_a_renaming_refresh(self) -> None:
+        # The review's case: with no tracked attributes, `*.md -diff` in $GIT_DIR/info/attributes turns merge-tree's
+        # detection of a page renamed with its line ends normalised into a deletion and an addition, so refresh and
+        # verify refused a valid refresh. Both now refuse the line first, and once it is gone they give the same tree.
+        folder = "blueprint/roadmap/Algebra/groups/sylow-theorems"
+        page = self.root / folder / "README.md"
+        first, rest = page.read_bytes().split(b"\n", 1)
+        notes = b"".join(f"Documentation line {at:03d}: topic {at * at:05d}, with editorial notes.".encode()
+                         + (b"\r\n" if at < 70 else b"\n") for at in range(100))
+        page.write_bytes(first + b"\n\n" + notes + b"\n" + rest)
+        self.base = self.commit("Expand the subject's introduction")
+        commit, through = self.batch_on_main()
+
+        def move() -> None:
+            self.git("mv", f"{folder}/README.md", f"{folder}/index.md")
+            moved = self.root / folder / "index.md"
+            moved.write_bytes(moved.read_bytes().replace(b"\r\n", b"\n"))
+            self.cosets()
+
+        main = self.graph_pr(9, move)
+        self.assertIn("R0", self.git("diff", "--name-status", "--find-renames", through, main, "--", folder))
+        refreshed, _ = self.refresh(commit)
+        tree = self.git("rev-parse", f"{refreshed}^{{tree}}")
+        info = Path(self.git("rev-parse", "--path-format=absolute", "--git-path", "info/attributes"))
+        info.parent.mkdir(parents=True, exist_ok=True)
+        info.write_text("*.md -diff\n")
+        for args in (("refresh", commit), ("verify", refreshed)):
+            result = self.tool(*args)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn(f"error: {info}, line 1 (`*.md -diff`), is an active line", result.stderr)
+            self.assertNotIn("merges cleanly", result.stderr)
+        info.unlink()
+        again, _ = self.refresh(commit)
+        self.assertEqual(self.git("rev-parse", f"{again}^{{tree}}"), tree)
+        result = self.tool("verify", refreshed)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def fake_git(self, script: str) -> dict:
+        """An environment whose `git` runs *script*, a shell fragment, before the real git."""
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder, True)
+        (folder / "git").write_text(f"#!/bin/sh\n{script}\nexec {shutil.which('git')} \"$@\"\n")
+        (folder / "git").chmod(0o755)
+        return {**os.environ, "PATH": f"{folder}{os.pathsep}{os.environ['PATH']}"}
+
+    def test_an_old_git_stops_every_command_first(self) -> None:
+        # The review's case: every merge passes --attr-source, new in git 2.41, whose merge-tree crash 2.43 fixed. An
+        # older git stops every command before it does anything, naming the version; git 2.43 runs.
+        commit, _ = self.batch_on_main()
+        refused = "error: the tool needs git 2.43 or later, for the --attr-source its merges pass: this runner has "
+        for version, exit, says in (("git version 2.42.0", 0, "git version 2.42.0"),
+                                    ("git version 2.40.1 (Apple Git-143)", 0, "git version 2.40.1 (Apple Git-143)"),
+                                    ("git version unknown", 0, "git version unknown"),
+                                    ("git version 2.43junk", 0, "git version 2.43junk"),
+                                    ("git version 2.52.0", 1, "no git that runs and says its version")):
+            with self.subTest(version=version, exit=exit):
+                old = self.fake_git(f'[ "$1" = --version ] && {{ echo "{version}"; exit {exit}; }}')
+                for args in (("base",), ("make", "--base", self.base), ("verify", commit), ("refresh", commit)):
+                    result = self.tool(*args, env=old)
+                    self.assertEqual(result.returncode, 1, result.stdout)
+                    self.assertIn(refused + says, result.stderr)
+        # No git at all is refused too, without a traceback.
+        alone = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, alone, True)
+        result = self.tool("base", env={**os.environ, "PATH": str(alone)})
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(refused + "no git that runs and says its version", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        for version in ("git version 2.43.0", "git version 2.43.0.windows.1", "git version 2.43.0-rc1"):
+            with self.subTest(version=version):
+                current = self.fake_git(f'[ "$1" = --version ] && {{ echo "{version}"; exit 0; }}')
+                result = self.tool("verify", commit, env=current)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_git_failure_in_a_recheck_is_the_runners_error(self) -> None:
+        # The review's case: a merge-tree that fails, as an old git's could, while base re-checks a merged valid
+        # refresh, is the runner's error, never the refresh's, so it stops base whether or not the merge is listed.
+        commit, through = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        land = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        failing = self.fake_git('for arg in "$@"; do [ "$arg" = merge-tree ] && { echo "fatal: simulated" >&2; '
+                                'exit 128; }; done')
+        for listed in (False, True):
+            with self.subTest(listed=listed):
+                if listed:
+                    self.resolve(11, f"{land} A valid refresh, listed to check that a failing git still stops base.")
+                result = self.tool("base", env=failing)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"error: git merge-tree could not merge {commit} into ", result.stderr)
+                self.assertIn("(exit 128: fatal: simulated): git itself failed, which says nothing of the commits",
+                              result.stderr)
+                self.assertNotIn("its re-check fails", result.stderr)
+                result = self.tool("base")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+
+    def test_a_failing_ancestry_query_is_the_runners_error(self) -> None:
+        # The review's case: `git merge-base --is-ancestor` answers 0 yes and 1 no; any other exit is git's failure.
+        # Read as "no", it made base accuse a landed valid refresh, unlisted, and lose its batch, listed. It now stops
+        # base as the runner's error either way, and with git as it is base finds the batch.
+        commit, through = self.batch_on_main()
+        self.graph_pr(9, self.cosets)
+        refreshed, _ = self.refresh(commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", refreshed)
+        land = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        failing = self.fake_git('for arg in "$@"; do [ "$arg" = --is-ancestor ] && { echo "fatal: simulated" >&2; '
+                                'exit 128; }; done')
+        for listed in (False, True):
+            with self.subTest(listed=listed):
+                if listed:
+                    self.resolve(11, f"{land} A valid refresh, listed to check that a failing git still stops base.")
+                result = self.tool("base", env=failing)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("error: git merge-base --is-ancestor ", result.stderr)
+                self.assertIn("failed (exit 128: fatal: simulated): git itself failed", result.stderr)
+                self.assertNotIn("its re-check fails", result.stderr)
+                result = self.tool("base")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+        # So does a git whose listing of merge drivers fails, which once read as "none configured".
+        drivers = self.fake_git('for arg in "$@"; do [ "$arg" = --get-regexp ] && { echo "fatal: simulated" >&2; '
+                                'exit 128; }; done')
+        result = self.tool("base", env=drivers)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("error: git config could not list the merge drivers (exit 128: fatal: simulated)", result.stderr)
+
+    def test_a_failing_ancestry_query_stops_base_on_a_plain_batch_too(self) -> None:
+        commit, through = self.batch_on_main()
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", commit)
+        self.bodies["10"] = "Graph: batch\n"
+        failing = self.fake_git('for arg in "$@"; do [ "$arg" = --is-ancestor ] && { echo "fatal: simulated" >&2; '
+                                'exit 128; }; done')
+        result = self.tool("base", env=failing)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("failed (exit 128: fatal: simulated): git itself failed", result.stderr)
+        result = self.tool("base")
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+
+    def test_a_merge_without_the_taxonomy_is_the_claims_problem(self) -> None:
+        # The review's case: with stock git, a merged claim whose batch removes scripts/taxonomy.json merges into main
+        # with only the expected digest conflict, but the merged tree has no taxonomy. Read with a failing lookup, that
+        # was the runner's error, which no listing could clear. It is now the claim's problem, named as such, and a
+        # reviewed listing clears it for base and make --base.
+        commit, through = self.batch_on_main()
+        self.git("switch", "-q", "--detach", commit)
+        self.git("rm", "-q", "scripts/taxonomy.json")
+        stripped = self.git("commit-tree", self.git("write-tree"), "-p", through, "-m",
+                            self.git("log", "-1", "--format=%B", commit))
+        self.git("switch", "-q", "--discard-changes", "main")
+        main = self.graph_pr(9, self.cosets)
+        self.assertEqual(self.conflicted(main, stripped), ["scripts/wiki-sync.json"])
+        claim = self.git("commit-tree", self.git("rev-parse", f"{main}^{{tree}}"), "-p", stripped, "-p", main, "-m",
+                         batch.refresh_subject(stripped, main))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", claim)
+        merge = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{merge} merged {claim}, whose message is a refresh's, but its re-check fails: merged into "
+                      f"{main}, the batch leaves no scripts/taxonomy.json. Until that merge is resolved", result.stderr)
+        self.resolve(11, f"{merge} A refresh whose batch removed the taxonomy, understood and passed over.")
+        result = self.tool("base")
+        self.assertIn("No batch on this branch yet", result.stdout)
+        self.assertNotIn("error:", result.stderr)
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_claim_whose_batch_places_a_module_with_no_title_is_the_claims_problem(self) -> None:
+        # r33's case: a batch-shaped commit whose taxonomy places a module with no title. refresh refuses it as the
+        # batch's problem, verify too, and once a refresh claim of it lands, base and make stop on that merge, naming
+        # why, until a reviewed listing passes over it: no traceback anywhere.
+        commit, through = self.batch_on_main()
+        self.git("switch", "-q", "--detach", commit)
+        path = self.root / "scripts/taxonomy.json"
+        entry = '"MathlibExt/Algebra/Units": {"to": "Algebra/rings", "title": "Units of a ring"}'
+        self.assertIn(entry, path.read_text())
+        path.write_text(path.read_text().replace(entry, '"MathlibExt/Algebra/Units": {"to": "Algebra/rings"}'))
+        self.git("add", "-A")
+        untitled = self.git("commit-tree", self.git("write-tree"), "-p", through, "-m",
+                            self.git("log", "-1", "--format=%B", commit))
+        self.git("switch", "-q", "--discard-changes", "main")
+        main = self.graph_pr(9, self.cosets)
+        self.assertEqual(self.conflicted(main, untitled), ["scripts/wiki-sync.json"])
+        said = ('scripts/taxonomy.json on the batch places MathlibExt/Algebra/Units as {"to": "Algebra/rings"}, not as '
+                "make writes a placement: `to` and `title`, with an optional `folder`, each a string that is not blank")
+        for command in ("refresh", "verify"):
+            result = self.tool(command, untitled)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertIn(f"{said}; make a new batch" if command == "refresh" else "the entries of "
+                          "MathlibExt/Algebra/Units differ", result.stderr)
+        claim = self.git("commit-tree", self.git("rev-parse", f"{main}^{{tree}}"), "-p", untitled, "-p", main, "-m",
+                         batch.refresh_subject(untitled, main))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", claim)
+        merge = self.git("rev-parse", "HEAD")
+        self.bodies["10"] = "Graph: batch\n"
+        for command in (("base",), ("make", "--base", self.base)):
+            result = self.tool(*command)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertIn(f"{merge} merged {claim}, whose message is a refresh's, but its re-check fails: {said}. "
+                          "Until that merge is resolved", result.stderr)
+        self.resolve(11, f"{merge} A refresh whose batch placed a module with no title, understood and passed over.")
+        result = self.tool("base")
+        self.assertIn("No batch on this branch yet", result.stdout)
+        self.assertNotIn("error:", result.stderr)
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_head_with_a_refresh_subject_that_is_no_refresh_is_refused(self) -> None:
+        # Its subject names another batch, or a main commit no later than the batch's own: no refresh, for refresh and
+        # verify alike. And refresh refuses a head that is no batch at all.
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.cosets)
+        tree = self.git("rev-parse", f"{commit}^{{tree}}")
+        heads = [self.git("commit-tree", tree, "-p", commit, "-p", second, "-m", subject)
+                 for subject, second in ((batch.refresh_subject("c" * 40, main), main),
+                                         (batch.refresh_subject(commit, through), through))]
+        other = self.git("commit-tree", self.git("rev-parse", f"{through}^{{tree}}"), "-p", through, "-m", "Other")
+        self.merge(10, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+        for head in heads:
+            with self.subTest(head=head):
+                result = self.tool("verify", head)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"{head} is not a batch of this checkout's main", result.stderr)
+                self.assertIn("nor a refresh of one", result.stderr)
+                result = self.tool("refresh", head)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"{head} is neither a batch of this checkout's main nor a refresh of one", result.stderr)
+        result = self.tool("refresh", other)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{other} is neither a batch of this checkout's main nor a refresh of one", result.stderr)
+
+    def test_a_clean_merge_is_no_refresh(self) -> None:
+        commit, _ = self.batch_on_main()
+        main = self.merge(9, lambda: self.write("README.md", "Docs.\n"))
+        self.assertEqual(self.conflicted(main, commit), [])
+        # A merge of main into the batch, made by hand with refresh's message and tree git's own merge, which refresh
+        # would never write: verify refuses it, and merged, it stops whoever reads main's batches.
+        tree = self.git("merge-tree", "--write-tree", main, commit)
+        head = self.git("commit-tree", tree, "-p", commit, "-p", main, "-m",
+                        f"Refresh the graph-sync batch {commit[:12]} with main at {main[:12]}")
+        result = self.tool("verify", head)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{commit} merges cleanly into {main}: it needs no refresh", result.stderr)
+        self.assertEqual(self.merged_batch(head), "refused")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", head)
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"merged {head}, whose message is a refresh's, but its re-check fails: {commit} merges cleanly",
+                      result.stderr)
+
+    def trailing_change(self) -> None:
+        """What a graph pull request merged after a batch was made writes beside the batch's files: a declaration's
+        page, row and docstring digest, a placement, and a planned page listed on a folder page the batch extends, so
+        that git cannot merge the links file, that folder page, scripts/taxonomy.json or scripts/wiki-sync.json."""
+        self.cosets()
+        self.place({"MathlibExt/Algebra/Quotients": {"to": "Algebra/groups", "title": "Group basics"}})
+        self.planned("Algebra/groups/sylow-theorems/later.md", "af_" + "e1" * 12)
+
+    @staticmethod
+    def wanted_lines(path: str, was: bytes | None, ours: bytes | None, theirs: bytes | None) -> Counter:
+        """The lines a hand resolution of the file *path* that git cannot merge keeps, each as many times, from the
+        merge base's file and the two sides': a links file's rows by article id, a folder page's non-blank lines; each
+        the side's that changes it, ours where both do."""
+        def keyed(data: bytes | None) -> dict[str, tuple[str, ...]]:
+            found: dict[str, list[str]] = {}
+            for line in (data or b"").decode().split("\n"):
+                if path.endswith(".jsonl"):
+                    key = json.loads(line).get("id", line) if line.strip() else line
+                elif not line.strip():
+                    continue
+                else:
+                    key = line
+                found.setdefault(key, []).append(line)
+            return {key: tuple(lines) for key, lines in found.items()}
+
+        before, mine, other = keyed(was), keyed(ours), keyed(theirs)
+        want: Counter = Counter()
+        for key in before.keys() | mine.keys() | other.keys():
+            x, y, z = (side.get(key, ()) for side in (before, mine, other))
+            want.update(z if y == x else y)
+        return want
+
+    def trailing(self, head: str, onto: str, commit: str, change=None, subject: str | None = None,
+                 trailers: str | None = None) -> str:
+        """A trailing merge of *onto* into *head*, the batch *commit* or a trailing merge of it, made by hand as batch
+        6's pull request trails main: git's merge, each file git cannot merge resolved as the three-way merge of the two
+        sides from their merge base, the JSON files key by key (three_way) and the others by taking git's conflict
+        markers out and every line one side removed from the merge base, then *change*, if given, run on the checkout;
+        with the subject that names *onto* and the batch, or *subject*, and the batch's trailers, or *trailers*. main is
+        left where it was."""
+        def stage(number: int, path: str) -> bytes | None:
+            result = subprocess.run(["git", "-C", str(self.root), "show", f":{number}:{path}"], capture_output=True)
+            return result.stdout if result.returncode == 0 else None
+
+        self.git("switch", "-q", "--detach", head)
+        subprocess.run(["git", "-C", str(self.root), "-c", "merge.conflictStyle=merge", "merge", "-q", "--no-ff",
+                        "--no-commit", onto], capture_output=True)
+        for path in self.git("diff", "--name-only", "--diff-filter=U").split():
+            target = self.root / path
+            was, ours, theirs = (stage(number, path) for number in (1, 2, 3))
+            if path.endswith(".json"):
+                # As Workflow resolves them: what refresh writes for the merge; ours where the two conflict.
+                writer = batch.merge_digests if path == "scripts/wiki-sync.json" else batch.merge_placements
+                try:
+                    target.write_bytes(writer(was, ours, theirs).data)
+                except batch.BatchError:
+                    target.write_bytes(ours)
+            else:
+                # git's merge with its conflict markers taken out, each line kept as many times as the three-way
+                # merge keeps it, in git's order, which keeps each side's.
+                want = self.wanted_lines(path, was, ours, theirs)
+                kept = []
+                for line in target.read_text().split("\n"):
+                    if line.startswith(("<<<<<<< ", "=======", ">>>>>>> ")):
+                        continue
+                    if want[line] > 0 or (not line.strip() and not path.endswith(".jsonl")):
+                        want[line] -= 1
+                        kept.append(line)
+                target.write_text("\n".join(kept))
+        if change:
+            change()
+        self.git("add", "-A")
+        if trailers is None:
+            trailers = "".join(f"{line}\n" for line in self.git("log", "-1", "--format=%B", commit).splitlines()
+                               if line.startswith("Graph-sync-"))
+        subject = subject or f"Merge main at {onto[:12]} into the graph-sync batch {commit[:12]}"
+        self.git("commit", "-q", "--cleanup=verbatim", "-m", f"{subject}\n" + (f"\n{trailers}" if trailers else ""))
+        link = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "main")
+        return link
+
+    def merged_batches(self) -> list[list]:
+        """What graph_batch.merged_batches finds merged into main: [number, batch, base, through] for each batch."""
+        result = subprocess.run([sys.executable, "-c", "import json, sys; sys.path.insert(0, 'scripts'); import "
+                                 "graph_batch as batch; "
+                                 "print(json.dumps(batch.merged_batches(batch.commit_of('HEAD'))))"],
+                                cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_a_batch_merged_through_a_trailing_merge_is_the_last_batch(self) -> None:
+        # Batch 6's case: main moves on beside the batch's own pages, rows, placements and digests, and the batch's pull
+        # request trails it, its head a merge of main made by hand, each file git cannot merge resolved as the three-way
+        # merge of both sides from their merge base: the batch's own removal of a placement stays removed. Landed, it is
+        # the last batch, ending where the batch ends, and the next batch starts there.
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.trailing_change)
+        self.assertEqual(self.conflicted(main, commit), ["blueprint/links/Algebra.jsonl",
+                                                         "blueprint/roadmap/Algebra/groups/sylow-theorems/README.md",
+                                                         "scripts/taxonomy.json", "scripts/wiki-sync.json"])
+        head = self.trailing(commit, main, commit)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", head).split()[1:], [commit, main])
+        wanted = "WantedExt/Algebra/SylowWanted"
+        self.assertIn(wanted, json.loads(self.shown(main, "scripts/taxonomy.json"))["placements"])
+        self.assertNotIn(wanted, json.loads(self.shown(head, "scripts/taxonomy.json"))["placements"])
+        self.assertEqual(self.merged_batch(head), commit)
+        # Before it lands: verify refuses the trailing head, which is no refresh, and base, run on its landing
+        # simulated, finds the batch, as it will once the head has landed.
+        result = self.tool("verify", head)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"error: {head} is not a batch of this checkout's main", result.stderr)
+        tree = self.git("merge-tree", "--write-tree", "main", head)
+        landing = self.git("commit-tree", tree, "-p", "main", "-p", head, "-m",
+                           "Merge pull request #10 from someone/batch-1")
+        result = self.tool("base", landing)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.", result.stdout)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", head)
+        self.bodies["10"] = "Graph: batch\n"
+        following = self.merge(11, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_trailing"))
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.\nThe next batch starts from {through}.",
+                      result.stdout)
+        self.assertEqual(self.merged_batches(), [[10, commit, self.base, through]])
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {through} up to {following}", result.stdout)
+        made = self.git("rev-parse", "HEAD")
+        self.git("reset", "-q", "--hard", following)
+        result = self.tool("verify", made)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_batch_merged_through_two_trailing_merges_is_the_last_batch(self) -> None:
+        # The batch's pull request trails main twice, the second merge on the first: the chain leads to the batch, which
+        # stays the last one, from its own base up to its own through.
+        commit, through = self.batch_on_main()
+        first_main = self.graph_pr(9, self.trailing_change)
+        first = self.trailing(commit, first_main, commit)
+        again = ("Algebra/groups/sylow-theorems/again.md", "af_" + "e2" * 12)
+        second_main = self.graph_pr(10, lambda: (self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"),
+                                                 self.planned(*again)))
+        self.assertNotEqual(self.conflicted(second_main, first), [])
+        second = self.trailing(first, second_main, commit)
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", second).split()[1:], [first, second_main])
+        self.assertEqual(self.merged_batch(second), commit)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", second)
+        self.bodies["11"] = "Graph: batch\n"
+        self.merge(12, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_two_trailing"))
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Last batch: {commit}, from {self.base} up to {through}.\nThe next batch starts from {through}.",
+                      result.stdout)
+        self.assertEqual(self.merged_batches(), [[11, commit, self.base, through]])
+
+    def test_a_trailing_merge_its_recheck_refuses_stops_base_unless_resolved(self) -> None:
+        # A merged head whose first line is a trailing merge's but that is no such merge, or whose re-check fails, stops
+        # base, naming its merge, rather than let the next batch restart from the batch before; once a reviewed pull
+        # request lists that merge as resolved, base passes over it. Among the resolutions refused: a union, which keeps
+        # what one side removed, and any for a conflict that the three-way rule leaves to no one, a removal against a
+        # change included. A trailing merge stands on the batch or on a trailing merge, never on a refresh, and each
+        # merges a later commit of main than the one before.
+        sylow = "Algebra/groups/sylow-theorems"
+        gone, later = ((f"{sylow}/{name}.md", "af_" + digits * 12)
+                       for name, digits in (("gone", "e0"), ("later", "e1")))
+        self.planned(*gone)
+        self.base = self.commit("a planned page that main removes later")
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.trailing_change)
+        topic = self.git("rev-parse", f"{main}^2")
+        readme, links, digests, taxonomy = (f"blueprint/roadmap/{sylow}/README.md", "blueprint/links/Algebra.jsonl",
+                                            "scripts/wiki-sync.json", "scripts/taxonomy.json")
+        page, wanted = "blueprint/roadmap/Algebra/rings/units-of-a-ring/units.md", "WantedExt/Algebra/SylowWanted"
+        cosets = json.loads(self.shown(main, digests))["docstrings"]["Ext.cosets"]
+        row = json.dumps({"subject": [{"type": "generic", "uri": f"../roadmap/{sylow}/stray.md"}],
+                          "id": "af_" + "f0" * 12})
+        gone_row = next(line for line in self.shown(through, links).decode().splitlines() if gone[1] in line)
+        later_row = next(line for line in self.shown(main, links).decode().splitlines() if "e1" * 12 in line)
+
+        def edit(path: str, old: str, new: str) -> None:
+            target = self.root / path
+            self.assertEqual(target.read_text().count(old), 1)
+            target.write_text(target.read_text().replace(old, new))
+
+        def append(path: str, line: str) -> None:
+            target = self.root / path
+            target.write_text(target.read_text() + line + "\n")
+
+        def placed(key: str, value: dict) -> None:
+            state = json.loads((self.root / taxonomy).read_text())
+            state["placements"][key] = value
+            (self.root / taxonomy).write_text(self.taxonomy_text(state))
+
+        def other_digest() -> None:
+            state = self.root / digests
+            values = json.loads(state.read_text())["docstrings"]
+            state.write_text(json.dumps({"docstrings": dict(sorted({**values, "Ext.fields": "0" * 16}.items()))},
+                                        indent=0, ensure_ascii=False) + "\n")
+
+        def remove_gone() -> None:
+            (self.root / "blueprint/roadmap" / gone[0]).unlink()
+            edit(readme, "- [Gone](gone.md)\n", "")
+            edit(links, gone_row + "\n", "")
+
+        def main_with(number: int, change) -> str:
+            self.git("reset", "-q", "--hard", through)
+            return self.merge(number, change)
+
+        def trail(setup=None, **options):
+            def build() -> tuple[str, str]:
+                onto = setup() if setup else main
+                return self.trailing(commit, onto, commit, **options), onto
+            return build
+
+        def on_a_refresh() -> tuple[str, str]:
+            self.git("reset", "-q", "--hard", through)
+            self.graph_pr(130, self.cosets)
+            refreshed, _ = self.refresh(commit)
+            onto = self.graph_pr(131, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_card"))
+            return self.trailing(refreshed, onto, commit), onto
+
+        def main_again() -> tuple[str, str]:
+            first = self.trailing(commit, main, commit)
+            return self.git("commit-tree", f"{first}^{{tree}}", "-p", first, "-p", main, "-m",
+                            self.git("log", "-1", "--format=%B", first)), main
+
+        shape = lambda head, onto: (
+            "it is no trailing merge of a batch of main: a merge whose first parent is the batch or a trailing merge "
+            "of it, whose second is a later commit of main's first-parent history than the one the first parent "
+            "stands on, with the subject that names it and the batch")
+        three_way = lambda path, why: lambda head, onto: (
+            f"{head} does not resolve {path} as the three-way merge of {commit} and {onto} from {through}: {why}")
+        entries, rows = ("its " + kind + " are not the three-way merge of its parents' from their merge base, each as "
+                         "many times: it lacks {} and has {} more" for kind in ("entries", "lines"))
+        written = "it is not, byte for byte, the file refresh writes for that merge, the "
+        keys, placements = written + "digests merged key by key", written + "placements merged placement by placement"
+
+        def reserialise(path: str) -> None:
+            target = self.root / path
+            target.write_text(json.dumps(json.loads(target.read_text()), indent=4, sort_keys=True) + "\n")
+
+        def readme_main(number: int) -> str:
+            """A main whose folder page git cannot merge with the batch's."""
+            return main_with(number, lambda: (remove_gone(), self.planned(*later)))
+
+        def lines_of(path: str, change) -> None:
+            target = self.root / path
+            target.write_text("\n".join(change(target.read_text().split("\n"))))
+
+        cases = [
+            ("reverses a folder page's entries",
+             trail(lambda: readme_main(126), change=lambda: lines_of(readme, lambda lines: lines[::-1])),
+             three_way(readme, "it does not keep the order its first parent gives its entries")),
+            ("lists a folder page's entry twice",
+             trail(lambda: readme_main(127), change=lambda: append(readme, "- [Later](later.md)")),
+             three_way(readme, entries.format(0, 1))),
+            ("lists a row twice", trail(change=lambda: append(links, later_row)), three_way(links, rows.format(0, 1))),
+            ("writes a row with other spacing",
+             trail(change=lambda: edit(links, later_row, json.dumps(json.loads(later_row), separators=(",", ":")))),
+             three_way(links, rows.format(1, 1))),
+            ("re-serialises the digests", trail(change=lambda: reserialise(digests)), three_way(digests, keys)),
+            ("re-serialises the taxonomy", trail(change=lambda: reserialise(taxonomy)),
+             three_way(taxonomy, placements)),
+            ("makes a folder page executable",
+             trail(lambda: readme_main(128), change=lambda: (self.root / readme).chmod(0o755)),
+             lambda head, onto: f"{head} gives {readme} the mode 100755, where {commit} gives it 100644 and {onto} "
+                                "100644: a trailing merge keeps a resolved file's mode"),
+            ("drops a folder page's entry main added",
+             trail(lambda: main_with(125, lambda: (remove_gone(), self.planned(*later))),
+                   change=lambda: edit(readme, "- [Later](later.md)\n", "")),
+             three_way(readme, entries.format(1, 0))),
+            ("keeps a folder page's entry main removed",
+             trail(lambda: main_with(122, remove_gone), change=lambda: append(readme, "- [Gone](gone.md)")),
+             three_way(readme, entries.format(0, 1))),
+            ("adds a row", trail(change=lambda: append(links, row)), three_way(links, rows.format(0, 1))),
+            ("keeps a row main removed",
+             trail(lambda: main_with(123, remove_gone), change=lambda: append(links, gone_row)),
+             three_way(links, rows.format(0, 1))),
+            ("drops a row main added", trail(change=lambda: edit(links, later_row + "\n", "")),
+             three_way(links, rows.format(1, 0))),
+            ("changes a digest", trail(change=lambda: edit(digests, cosets, "f" * 16)), three_way(digests, keys)),
+            ("keeps a placement the batch removed",
+             trail(change=lambda: placed(wanted, json.loads(self.shown(through, taxonomy))["placements"][wanted])),
+             three_way(taxonomy, placements)),
+            ("takes one of two digests both sides add", trail(lambda: main_with(120, other_digest)),
+             three_way(digests, "the batch and main change the docstring digest of 1 declaration differently in "
+                                "scripts/wiki-sync.json: Ext.fields")),
+            ("resolves a placement the batch removes and main changes",
+             trail(lambda: main_with(124, lambda: self.place({wanted: {"to": "Algebra/groups",
+                                                                       "title": "Sylow, wanted"}}))),
+             three_way(taxonomy, f"the batch and main place 1 module differently in scripts/taxonomy.json: {wanted}")),
+            ("resolves a page", trail(lambda: main_with(121, lambda: self.write(page, "# Units\n\nAnother page.\n"))),
+             lambda head, onto: f"git cannot merge {page} when {head} merges {onto} into {commit}, which a trailing "
+                                "merge may not resolve"),
+            ("changes a file git merges cleanly",
+             trail(change=lambda: self.add("MathlibExt/Algebra/Groups.lean", "smuggled")),
+             lambda head, onto: f"{head} changes MathlibExt/Algebra/Groups.lean, which git merges cleanly from "
+                                f"{commit} and {onto}"),
+            ("merges a commit off main's first-parent history", trail(lambda: topic), shape),
+            ("names another batch", trail(subject=f"Merge main at {main[:12]} into the graph-sync batch {'c' * 12}"),
+             shape),
+            ("names another commit of main",
+             trail(subject=f"Merge main at {through[:12]} into the graph-sync batch {commit[:12]}"), shape),
+            ("stands on a refresh", on_a_refresh, shape),
+            ("merges the same commit of main again", main_again, shape),
+            ("drops a trailer", trail(trailers=f"Graph-sync-base: {self.base}\n"),
+             lambda head, onto: f"{head} does not carry the trailers of the batch {commit}, byte for byte"),
+            ("adds a space to a trailer",
+             trail(trailers=f"Graph-sync-base: {self.base} \nGraph-sync-through: {through}\n"),
+             lambda head, onto: f"{head} does not carry the trailers of the batch {commit}, byte for byte"),
+        ]
+        for number, (name, build, problem) in enumerate(cases, 20):
+            with self.subTest(case=name):
+                self.git("reset", "-q", "--hard", main)
+                head, onto = build()
+                self.assertEqual(self.merged_batch(head), "refused")
+                self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/batch-1", head)
+                merge = self.git("rev-parse", "HEAD")
+                self.bodies[str(number)] = "Graph: batch\n"
+                result = self.tool("base")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"{merge} merged {head}, whose message is a trailing merge's, but its re-check fails: "
+                              f"{problem(head, onto)}. Until that merge is resolved", result.stderr)
+                self.resolve(number + 50, f"{merge} A trailing merge that the tool refuses, understood.")
+                result = self.tool("base")
+                self.assertIn("No batch on this branch yet", result.stdout)
+                self.assertNotIn("re-check fails", result.stderr)
+
+    def test_a_merged_head_that_carries_a_batchs_trailers_is_a_batch_or_stops_base(self) -> None:
+        # Charles's condition: a merged head whose message carries a batch's trailers is a batch, a refresh or a
+        # trailing merge, or base stops on it. The same merge of main into the batch, with the trailing merge's subject,
+        # is the batch; with another subject, it stops base, as does a commit of one parent that copies the trailers;
+        # without the trailers, it is an ordinary pull request, as is a subject that only starts as a trailing merge's.
+        commit, through = self.batch_on_main()
+        main = self.graph_pr(9, self.trailing_change)
+        trailed = self.trailing(commit, main, commit)
+        tree, trailers = self.git("rev-parse", f"{trailed}^{{tree}}"), self.git("log", "-1", "--format=%B", trailed)
+        trailers = trailers.split("\n\n", 1)[1]
+        plain = "Merge branch 'main' into viviencabannes/graph-sync-batch-6"
+        heads = {subject: self.git("commit-tree", tree, *parents, "-m", subject)
+                 for subject, parents in ((f"{plain}\n\n{trailers}", ("-p", commit, "-p", main)),
+                                          (f"Copy the batch\n\n{trailers}", ("-p", main)),
+                                          (plain, ("-p", commit, "-p", main)),
+                                          (f"Merge main at {main[:12]}", ("-p", commit, "-p", main)))}
+        self.assertEqual(self.merged_batch(trailed), commit)
+        self.assertEqual([self.merged_batch(head) for head in heads.values()], ["refused", "refused", None, None])
+        claim = heads[f"{plain}\n\n{trailers}"]
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #10 from someone/batch-1", claim)
+        merge = self.git("rev-parse", "HEAD")
+        result = self.tool("base")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"{merge} merged {claim}, whose message is a batch's, but its re-check fails: it carries "
+                      "Graph-sync trailers, but it is neither a batch of main", result.stderr)
+        self.git("reset", "-q", "--hard", main)
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/batch-1", heads[plain])
+        result = self.tool("base")
+        self.assertIn("No batch on this branch yet", result.stdout)
+        self.assertNotIn("re-check fails", result.stderr)
+
+    def squash(self, number: int, change, body: str) -> str:
+        """Land pull request *number*, whose branch makes *change*, as a squash on main: one commit of one parent whose
+        first line is `Squashes #N at <the pull request's head>`."""
+        self.git("switch", "-q", "-c", f"topic-{number}")
+        change()
+        head = self.commit(f"Pull request {number}")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--squash", head)
+        self.bodies[str(number)] = body
+        return self.commit(f"Squashes #{number} at {head}")
+
+    def trees(self, pulls: list[tuple]) -> tuple[str, list[str]]:
+        """Merge the pull requests *pulls*, each a number, a change, a description and, for a fix-merge, a review fix
+        (review_fix), with the merge queue's merges on a line of integrated trees that starts from main, then that line
+        onto main with a merge of trees: (that merge, the pull requests' merges)."""
+        start = self.git("rev-parse", "main")
+        self.git("switch", "-q", "-c", "trees")
+        inner = []
+        for number, change, body, *fix in pulls:
+            self.git("switch", "-q", "-c", f"topic-{number}")
+            change()
+            self.commit(f"Pull request {number}")
+            if fix:
+                self.review_fix(fix[0])
+            self.git("switch", "-q", "trees")
+            self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/topic-{number}",
+                     f"topic-{number}")
+            inner.append(self.git("rev-parse", "HEAD"))
+            self.bodies[str(number)] = body
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge internal-main trees 13 and 14 onto main {start[:12]}", "trees")
+        return self.git("rev-parse", "HEAD"), inner
+
+    def review_fix(self, fix) -> str:
+        """Commit *fix*, run on the checkout, on the pull request's head as a review fix: one commit of one parent whose
+        message starts as graph_batch.REVIEW_FIX says."""
+        fix()
+        self.git("add", "-A")
+        self.git("commit", "-q", "--author=Atlas reviewers <reviewers@example.invalid>", "-m",
+                 f"{batch.REVIEW_FIX} give the claimed page its declaration")
+        return self.git("rev-parse", "HEAD")
+
+    def fix_merge(self, number: int, change, fix, body: str) -> str:
+        """Land pull request *number*, whose branch makes *change*, as a fix-merge on main: a merge queue's merge whose
+        second parent is a review fix (review_fix) on the pull request's head."""
+        self.git("switch", "-q", "-c", f"topic-{number}")
+        change()
+        self.commit(f"Pull request {number}")
+        self.review_fix(fix)
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/topic-{number}",
+                 f"topic-{number}")
+        self.bodies[str(number)] = body
+        return self.git("rev-parse", "HEAD")
+
+    def merged_list(self, base: str, head: str = "HEAD") -> dict:
+        """What scripts/merged_list.py prints for the pull requests merged after *base*, up to *head*."""
+        result = subprocess.run([sys.executable, str(SCRIPTS / "merged_list.py"), base, head], cwd=self.root,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def merged_file(self, data: dict) -> str:
+        path = self.root.parent / f"{self.root.name}-merged.json"
+        self.addCleanup(path.unlink, True)
+        path.write_text(json.dumps(data))
+        return str(path)
+
+    def test_a_merged_pr_list_adds_squashes_and_merges_of_trees(self) -> None:
+        # Workflow's internal-main: besides the merge queue's merges, one pull request lands as a squash and two within
+        # a merge of integrated trees. merged_list.py lists all of them from git alone; with that list, make reads the
+        # squash's `Graph:` claim, linking the planned page to the declaration the squash added, and the squash's and
+        # the tree's `Place:` lines, none of which it sees otherwise, and verify needs the same list.
+        claimed = "af_" + "c5" * 12
+        self.planned("Algebra/groups/group-basics/squashed-claim.md", claimed)
+        self.base = self.commit("a planned page that a squashed pull request names")
+        self.lean_only_merges()
+        merges = self.git("log", "--first-parent", "--reverse", "--format=%H", f"{self.base}..HEAD").split()
+        squashed = self.squash(5, lambda: (self.module("MathlibExt/Algebra/Squashed.lean", ["squashed_one"]),
+                                           self.add("MathlibExt/Algebra/Groups.lean", "squashed_claim")),
+                               f"Graph: {claimed}\nPlace: MathlibExt/Algebra/Squashed -> Algebra/rings\n")
+        tree, inner = self.trees([(6, lambda: self.module("MathlibExt/Algebra/InTree.lean", ["in_tree"]),
+                                   "Place: MathlibExt/Algebra/InTree -> Algebra/groups\n"),
+                                  (7, lambda: self.write("notes.txt", "Notes.\n"), "Graph: none\n")])
+        head = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", squashed).split()[1:], [merges[-1]])
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", tree).split()[1:2], [squashed])
+        listing = self.merged_list(self.base)
+        self.assertEqual(listing, {"schema": "atlas-merged/v1", "head": head, "merged": [
+            *({"number": number, "commit": commit, "kind": "merge"} for number, commit in enumerate(merges, 1)),
+            {"number": 5, "commit": squashed, "kind": "squash"},
+            {"number": 6, "commit": inner[0], "kind": "merge"}, {"number": 7, "commit": inner[1], "kind": "merge"}]})
+        path = self.merged_file(listing)
+        # They count as merged for a release's check too (merged_numbers), as the merge queue's merges do.
+        counted = subprocess.run([sys.executable, "-c", "import sys; from pathlib import Path; sys.path.insert(0, "
+                                  "'scripts'); import graph_batch as batch; numbers = lambda: sorted(batch."
+                                  "merged_numbers(sys.argv[3]) & {4, 5, 6, 7}); before = numbers(); batch.use_merged("
+                                  "Path(sys.argv[1]), sys.argv[2], sys.argv[3], Path('bodies.json')); "
+                                  "print(before, numbers())", path,
+                                  self.base, head], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(counted.stdout, "[4] [4, 5, 6, 7]\n", counted.stderr)
+        placed = {}
+        for extra in ((), ("--merged", path)):
+            result = self.tool("make", "--base", self.base, *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            placed[extra] = self.placements(), self.rows()[claimed]
+            if extra:
+                break
+            self.git("reset", "-q", "--hard", head)
+        # Without the list, the squash and the tree's pull requests are not read: their modules stay unplaced, and the
+        # planned page the squash names stays planned.
+        self.assertNotIn("object", placed[()][1])
+        self.assertEqual(placed[("--merged", path)][1]["object"], [{"location": {"declaration": "Ext.squashed_claim"}}])
+        placed = {extra: found for extra, (found, _) in placed.items()}
+        self.assertNotIn("MathlibExt/Algebra/Squashed", placed[()])
+        self.assertNotIn("MathlibExt/Algebra/InTree", placed[()])
+        with_list = placed[("--merged", path)]
+        self.assertEqual(with_list["MathlibExt/Algebra/Squashed"]["to"], "Algebra/rings")
+        self.assertEqual(with_list["MathlibExt/Algebra/InTree"]["to"], "Algebra/groups")
+        result = self.tool("verify", "--merged", path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("the batch's scripts/taxonomy.json is not main's with the placement plan applied: the entries of "
+                      "MathlibExt/Algebra/InTree, MathlibExt/Algebra/Squashed differ", result.stderr)
+
+    def mixed_trees(self) -> tuple[str, dict[int, str], str]:
+        """A merge of integrated trees onto main, shaped as Workflow's: on its line of trees, a merge queue's merge of
+        #6, a fix-merge of #7, a squash of #8, `Squashes #8 at <head>`, a commit of one parent whose first line is the
+        merge queue's merge's for #9, a `Merge branch` merge of a side line whose one commit claims to squash #10, and
+        a plain commit: (the merge of trees, the commit of each pull request by its number, the side line's commit)."""
+        start = self.git("rev-parse", "main")
+        self.git("switch", "-q", "-c", "trees")
+        commits = {}
+        for number, change, body, fix in (
+                (6, lambda: self.module("MathlibExt/Algebra/TreeMerged.lean", ["tree_merged"]),
+                 "Place: MathlibExt/Algebra/TreeMerged -> Algebra/groups\n", None),
+                (7, lambda: self.write("notes.txt", "Notes.\n"),
+                 "Place: MathlibExt/Algebra/TreeFixed -> Algebra/groups\n",
+                 lambda: self.module("MathlibExt/Algebra/TreeFixed.lean", ["tree_fixed"]))):
+            self.git("switch", "-q", "-c", f"topic-{number}")
+            change()
+            self.commit(f"Pull request {number}")
+            if fix:
+                self.review_fix(fix)
+            self.git("switch", "-q", "trees")
+            self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/topic-{number}",
+                     f"topic-{number}")
+            commits[number] = self.git("rev-parse", "HEAD")
+            self.bodies[str(number)] = body
+        self.git("switch", "-q", "-c", "topic-8")
+        self.module("MathlibExt/Algebra/TreeSquashed.lean", ["tree_squashed"])
+        pull = self.commit("Pull request 8")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--squash", pull)
+        commits[8] = self.commit(f"Squashes #8 at {pull}")
+        self.bodies["8"] = "Place: MathlibExt/Algebra/TreeSquashed -> Algebra/rings\n"
+        self.module("MathlibExt/Algebra/TreeRebased.lean", ["tree_rebased"])
+        commits[9] = self.commit("Merge pull request #9 from someone/topic-9")
+        self.bodies["9"] = "Place: MathlibExt/Algebra/TreeRebased -> Algebra/rings\n"
+        self.git("switch", "-q", "-c", "side")
+        self.write("side.txt", "A side line.\n")
+        side = self.commit(f"Squashes #10 at {pull[:12]}")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge branch side", "side")
+        self.write("tidy.txt", "Tidied.\n")
+        self.commit("Tidy the line of trees")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge internal-main trees 21 to 23 onto main {start[:12]}",
+                 "trees")
+        return self.git("rev-parse", "HEAD"), commits, side
+
+    def test_a_merge_of_trees_is_read_by_the_first_parent_rules(self) -> None:
+        # merged_list.py reads a merge of trees' line by the rules of the first-parent history: merges, fix-merges and
+        # both kinds of squash, nothing for a `Merge branch` merge or a plain commit. With that list, make reads the
+        # descriptions of the squashes within the merge of trees, as of its merges, and verify agrees; without it,
+        # neither.
+        self.lean_only_merges()
+        merges = self.git("log", "--first-parent", "--reverse", "--format=%H", f"{self.base}..HEAD").split()
+        trees, commits, _ = self.mixed_trees()
+        head = self.git("rev-parse", "HEAD")
+        listing = self.merged_list(self.base)
+        self.assertEqual(listing, {"schema": "atlas-merged/v1", "head": head, "merged": [
+            *({"number": number, "commit": commit, "kind": "merge"} for number, commit in enumerate(merges, 1)),
+            *({"number": number, "commit": commits[number], "kind": kind}
+              for number, kind in ((6, "merge"), (7, "fix-merge"), (8, "squash"), (9, "squash")))]})
+        path = self.merged_file(listing)
+        result = self.tool("make", "--base", self.base, "--merged", path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        placed = self.placements()
+        self.assertEqual({module: placed[f"MathlibExt/Algebra/{module}"]["to"]
+                          for module in ("TreeMerged", "TreeFixed", "TreeSquashed", "TreeRebased")},
+                         {"TreeMerged": "Algebra/groups", "TreeFixed": "Algebra/groups",
+                          "TreeSquashed": "Algebra/rings", "TreeRebased": "Algebra/rings"})
+        result = self.tool("verify", "--merged", path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git("reset", "-q", "--hard", head)
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse({f"MathlibExt/Algebra/{module}" for module in ("TreeMerged", "TreeSquashed")}
+                         & self.placements().keys())
+
+    def test_a_merged_pr_list_gives_every_entry_of_a_merge_of_trees(self) -> None:
+        # The list is exactly git's own entries: make and verify refuse one that leaves out a merge or a squash within
+        # a merge of trees, renumbers one, calls its fix-merge a merge, lists only the first-parent history's pull
+        # requests, as a list made before merges of trees were read, or adds a commit git gives as no pull request's,
+        # as the side line's commit that claims a squash.
+        self.lean_only_merges()
+        trees, commits, side = self.mixed_trees()
+        head = self.git("rev-parse", "HEAD")
+        good = self.merged_list(self.base)
+        where = f"on the line of trees that {trees} merges on {head}'s first-parent history"
+
+        def without(*numbers: int) -> dict:
+            return {**good, "merged": [entry for entry in good["merged"] if entry["number"] not in numbers]}
+
+        def with_entry(of: int, **fields) -> dict:
+            return {**good, "merged": [{**entry, **fields} if entry["number"] == of else entry
+                                       for entry in good["merged"]]}
+
+        cases = [
+            ("leaves out a merge within the merge of trees", without(6),
+             f"leaves out {commits[6]}, the merge of #6 {where}"),
+            ("leaves out a squash within the merge of trees", without(8),
+             f"leaves out {commits[8]}, the squash of #8 {where}"),
+            ("renumbers a squash within the merge of trees", with_entry(8, number=88),
+             f"lists {commits[8]} as a squash of #88, which it is not"),
+            ("renumbers a merge within the merge of trees", with_entry(6, number=66),
+             f"lists {commits[6]} as the merge of #66, which it is not"),
+            ("calls a fix-merge within the merge of trees a merge", with_entry(7, kind="merge"),
+             f"lists {commits[7]} as the merge of #7, but it is the fix-merge of #7 {where}"),
+            ("lists the first-parent history's pull requests alone", without(6, 7, 8, 9),
+             f"leaves out {commits[6]}, the merge of #6 {where}"),
+            ("adds a commit that is no pull request's", {**good, "merged": [*good["merged"], {
+                "number": 10, "commit": side, "kind": "squash"}]},
+             f"lists {side}, which git's history after {self.base} up to {head} gives as no pull request's merge or "
+             "squash"),
+        ]
+        for name, data, problem in cases:
+            with self.subTest(case=name):
+                path = self.merged_file(data)
+                result = self.tool("make", "--base", self.base, "--merged", path)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"error: --merged {path} {problem}", result.stderr)
+                self.assertEqual((self.git("rev-parse", "HEAD"), self.git("status", "--porcelain")), (head, ""))
+        # A squash may be listed as a fix-squash: git cannot tell the two apart.
+        fix_squash = self.merged_file(with_entry(8, kind="fix-squash"))
+        result = self.tool("make", "--base", self.base, "--merged", fix_squash)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        path = self.merged_file(cases[1][1])
+        result = self.tool("verify", "--merged", path)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"error: --merged {path} {cases[1][2]}", result.stderr)
+
+    def test_a_merge_of_trees_within_a_merge_of_trees_stops_the_list(self) -> None:
+        # Main's history since batch 1's base holds no merge of trees on the line another merges: merged_list.py and
+        # the list's check stop on one, naming it, rather than skip its pull requests.
+        self.lean_only_merges()
+        start = self.git("rev-parse", "main")
+        self.git("switch", "-q", "-c", "trees")
+        self.git("switch", "-q", "-c", "inner-trees")
+        self.write("inner.txt", "An inner line.\n")
+        self.commit("An inner line of trees")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge internal-main tree 20 into tree 21", "inner-trees")
+        nested = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge internal-main trees 21 onto main {start[:12]}", "trees")
+        trees = self.git("rev-parse", "HEAD")
+        result = subprocess.run([sys.executable, str(SCRIPTS / "merged_list.py"), self.base, "HEAD"], cwd=self.root,
+                                capture_output=True, text=True)
+        problem = (f"{nested} (`Merge internal-main tree 20 into tree 21`) merges trees on the line of trees that "
+                   f"{trees} merges: a list reads no merge of trees within another")
+        self.assertEqual((result.returncode, result.stdout), (1, ""))
+        self.assertEqual(result.stderr, f"merged_list.py: {problem}\n")
+        merges = self.git("log", "--first-parent", "--reverse", "--format=%H", f"{self.base}..{start}").split()
+        path = self.merged_file({"schema": "atlas-merged/v1", "head": trees, "merged": [
+            {"number": number, "commit": commit, "kind": "merge"} for number, commit in enumerate(merges, 1)]})
+        result = self.tool("make", "--base", self.base, "--merged", path)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"error: --merged {path} cannot be checked: {problem}", result.stderr)
+
+    def test_a_merged_pr_list_that_drops_or_bends_a_merge_is_refused(self) -> None:
+        # The list is git's own entries: make and verify refuse one that leaves out, renumbers or moves a merge queue's
+        # merge, names a commit outside the range or twice, a kind its commit is not, or is not oldest first, before
+        # anything is written.
+        self.lean_only_merges()
+        self.squash(5, lambda: self.module("MathlibExt/Algebra/Squashed.lean", ["squashed_one"]), "Graph: none\n")
+        self.write("notes.txt", "A direct push.\n")
+        direct = self.commit("CI: a direct push to main")
+        head = self.git("rev-parse", "HEAD")
+        good = self.merged_list(self.base)
+        merges, squash = good["merged"][:4], good["merged"][4]
+        topic = self.git("rev-parse", f"{merges[1]['commit']}^2")
+        not_squash = ("lists {} as a {} of #{}, which it is not: a squash's first line is `Squashes #{} at <commit>`, "
+                      "or `Merge pull request #{} from …`")
+
+        def changed(entries: list[dict] | None = None, **fields) -> dict:
+            return {**good, **fields, "merged": entries if entries is not None else good["merged"]}
+
+        def entry(at: dict, **fields) -> dict:
+            return {**at, **fields}
+
+        cases = [
+            ("leaves out a merge", changed([merges[0], *merges[2:], squash]),
+             f"leaves out {merges[1]['commit']}, which merged #2 on {head}'s first-parent history"),
+            ("lists a merge with another commit", changed([merges[0], entry(merges[1], commit=topic, kind="squash"),
+                                                            *merges[2:], squash]),
+             not_squash.format(topic, "squash", 2, 2, 2)),
+            ("renumbers a squash", changed([*merges, entry(squash, number=99)]),
+             not_squash.format(squash["commit"], "squash", 99, 99, 99)),
+            ("leaves out a squash", changed(merges),
+             f"leaves out {squash['commit']}, the squash of #5 on {head}'s first-parent history"),
+            ("lists a direct push as a squash", changed([*merges, squash, {"number": 424243, "commit": direct,
+                                                                             "kind": "squash"}]),
+             not_squash.format(direct, "squash", 424243, 424243, 424243)),
+            ("lists a direct push as a fix-squash", changed([*merges, squash, {"number": 6, "commit": direct,
+                                                                                 "kind": "fix-squash"}]),
+             not_squash.format(direct, "fix-squash", 6, 6, 6)),
+            ("renumbers a merge", changed([merges[0], entry(merges[1], number=99), *merges[2:], squash]),
+             f"lists {merges[1]['commit']} as the merge of #99, which it is not"),
+            ("names a commit outside the range", changed([*merges, squash, {"number": 9, "commit": self.base,
+                                                                              "kind": "squash"}]),
+             f"lists {self.base}, not in {head}'s history after {self.base}"),
+            ("lists a commit twice", changed([*merges, squash, entry(squash, number=6)]),
+             f"lists the commit {squash['commit']} more than once"),
+            ("calls a merge a squash", changed([entry(merges[0], kind="squash"), *merges[1:], squash]),
+             f"lists {merges[0]['commit']} as a squash of #1, which has 2 parents, not one"),
+            ("calls a squash a merge", changed([*merges, entry(squash, kind="merge")]),
+             f"lists {squash['commit']} as the merge of #5, which it is not"),
+            ("calls a plain merge a fix-merge", changed([entry(merges[0], kind="fix-merge"), *merges[1:], squash]),
+             f"lists {merges[0]['commit']} as the fix-merge of #1, but its second parent "
+             f"{self.git('rev-parse', merges[0]['commit'] + '^2')} is no review fix: a commit of one parent whose "
+             f"message starts `{batch.REVIEW_FIX}`"),
+            ("is not oldest first", changed([merges[1], merges[0], *merges[2:], squash]),
+             f"lists {merges[0]['commit']} after {merges[1]['commit']}, which it is an ancestor of"),
+            ("is made for another main", changed(head=merges[3]["commit"]),
+             f"is made for {merges[3]['commit']}, not for {head}, the commit the batch is made on"),
+            ("has another schema", changed(schema="atlas-merged/v2"), "is not a merged-PR list"),
+        ]
+        for name, data, problem in cases:
+            with self.subTest(case=name):
+                path = self.merged_file(data)
+                result = self.tool("make", "--base", self.base, "--merged", path)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"error: --merged {path} {problem}", result.stderr)
+                self.assertEqual(self.git("rev-parse", "HEAD"), head)
+                self.assertEqual(self.git("status", "--porcelain"), "")
+        # verify refuses such a list too, for a batch made with the good one.
+        self.assertEqual(self.tool("make", "--base", self.base, "--merged", self.merged_file(good)).returncode, 0)
+        path = self.merged_file(cases[0][1])
+        result = self.tool("verify", "--merged", path)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"error: --merged {path} {cases[0][2]}", result.stderr)
+
+    def test_a_pull_request_landed_as_one_commit_is_a_squash_and_no_message_stops_the_list(self) -> None:
+        # A pull request landed as one commit whose first line is the merge queue's merge's, as a rebase lands one, is
+        # #N for merged_pull_requests, which matches the first line alone: merged_list.py lists it as a squash, which
+        # the list's check takes, and not as a merge. A commit whose message is not UTF-8 stops neither.
+        self.lean_only_merges()
+        self.module("MathlibExt/Algebra/Rebased.lean", ["rebased_one"])
+        rebased = self.commit("Merge pull request #5 from someone/topic-5")
+        self.bodies["5"] = "Place: MathlibExt/Algebra/Rebased -> Algebra/rings\n"
+        latin = subprocess.run(["git", "-C", str(self.root), "commit-tree", self.git("rev-parse", "HEAD^{tree}"), "-p",
+                                rebased], input=b"Caf\xe9: a direct push\n", capture_output=True, check=True)
+        self.git("reset", "-q", "--hard", latin.stdout.decode().strip())
+        head = self.git("rev-parse", "HEAD")
+        listing = self.merged_list(self.base)
+        self.assertEqual(listing["merged"][4:], [{"number": 5, "commit": rebased, "kind": "squash"}])
+        path = self.merged_file(listing)
+        result = self.tool("make", "--base", self.base, "--merged", path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.placements()["MathlibExt/Algebra/Rebased"]["to"], "Algebra/rings")
+        result = self.tool("verify", "--merged", path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git("reset", "-q", "--hard", head)
+        as_merge = self.merged_file({**listing, "merged": [*listing["merged"][:4], {**listing["merged"][4],
+                                                                                    "kind": "merge"}]})
+        result = self.tool("make", "--base", self.base, "--merged", as_merge)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"lists {rebased} as the merge of #5, which it is not", result.stderr)
+
+    def test_a_pull_request_merged_twice_is_listed_twice(self) -> None:
+        # #25009's case on GitHub main: a pull request merged twice on the first-parent history, which
+        # merged_pull_requests gives twice. merged_list.py lists it twice, the list is taken, and make and verify run
+        # with it as without it; a list that leaves out either merge is refused. A `Merge branch …` merge with no
+        # number (f455ee32's case) is no pull request's, for merged_list.py and for the list's check alike.
+        self.lean_only_merges()
+        self.git("switch", "-q", "topic-2")
+        self.module("MathlibExt/Algebra/Again.lean", ["again_one"])
+        self.commit("Pull request 2, again")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #2 from someone/topic-2", "topic-2")
+        again = self.git("rev-parse", "HEAD")
+        branch = "viviencabannes/merge-queue-test-standard-runner"
+        self.git("switch", "-q", "-c", branch)
+        self.write("notes.txt", "The standard runner.\n")
+        self.commit("Expect the standard runner in the tests that pin ci.yml's runners")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge branch {branch}", branch)
+        head = self.git("rev-parse", "HEAD")
+        listing = self.merged_list(self.base)
+        self.assertEqual([(entry["number"], entry["kind"]) for entry in listing["merged"]],
+                         [(1, "merge"), (2, "merge"), (3, "merge"), (4, "merge"), (2, "merge")])
+        self.assertEqual(listing["merged"][-1]["commit"], again)
+        path = self.merged_file(listing)
+        compared = subprocess.run([sys.executable, "-c", "import sys; from pathlib import Path; sys.path.insert(0, "
+                                   "'scripts'); import graph_batch as batch; plain = batch.merged_pull_requests("
+                                   "sys.argv[2], sys.argv[3]); batch.use_merged(Path(sys.argv[1]), sys.argv[2], "
+                                   "sys.argv[3], Path('bodies.json')); listed = batch.merged_pull_requests("
+                                   "sys.argv[2], sys.argv[3]); "
+                                   "print(plain == listed, [number for number, _ in listed])", path, self.base, head],
+                                  cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(compared.stdout, "True [1, 2, 3, 4, 2]\n", compared.stderr)
+        for extra in ((), ("--merged", path)):
+            result = self.tool("make", "--base", self.base, *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            result = self.tool("verify", *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.git("reset", "-q", "--hard", head)
+        short = self.merged_file({**listing, "merged": listing["merged"][:-1]})
+        result = self.tool("make", "--base", self.base, "--merged", short)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"error: --merged {short} leaves out {again}, which merged #2 on {head}'s first-parent history",
+                      result.stderr)
+
+    def test_a_fix_merge_brings_its_review_fix(self) -> None:
+        # Workflow's default shape: a merge queue's merge whose second parent is a review fix on the pull request's
+        # head, so that the merge's change from its first parent is the pull request's with the fix. merged_list.py
+        # calls it a fix-merge, on the first-parent history and within a merge of trees; the declaration only #5's fix
+        # adds takes the page #5's `Graph:` line names, and the module only #6's fix adds takes the place #6's `Place:`
+        # line asks for, which make does not read without the list. A fix-merge listed as a plain merge is refused:
+        # git's history tells the two apart.
+        claimed = "af_" + "f1" * 12
+        self.planned("Algebra/groups/group-basics/fixed-claim.md", claimed)
+        self.base = self.commit("a planned page that a fix-merged pull request names")
+        self.lean_only_merges()
+        fixed = self.fix_merge(5, lambda: self.module("MathlibExt/Algebra/Reviewed.lean", ["reviewed_one"]),
+                               lambda: self.add("MathlibExt/Algebra/Groups.lean", "fixed_claim"),
+                               f"Graph: {claimed}\n")
+        fix, pull = self.git("rev-parse", f"{fixed}^2", f"{fixed}^2^1").split()
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", fix).split()[1:], [pull])
+        _, inner = self.trees([(6, lambda: self.write("notes.txt", "Notes.\n"),
+                                "Place: MathlibExt/Algebra/FixedInTree -> Algebra/groups\n",
+                                lambda: self.module("MathlibExt/Algebra/FixedInTree.lean", ["fixed_in_tree"]))])
+        head = self.git("rev-parse", "HEAD")
+        listing = self.merged_list(self.base)
+        self.assertEqual([(entry["number"], entry["kind"]) for entry in listing["merged"]],
+                         [(1, "merge"), (2, "merge"), (3, "merge"), (4, "merge"), (5, "fix-merge"), (6, "fix-merge")])
+        self.assertEqual([entry["commit"] for entry in listing["merged"][4:]], [fixed, inner[0]])
+        path = self.merged_file(listing)
+        placed = {}
+        for extra in ((), ("--merged", path)):
+            result = self.tool("make", "--base", self.base, *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            placed[extra] = self.placements(), self.rows()[claimed]
+            if extra:
+                break
+            self.git("reset", "-q", "--hard", head)
+        for found in placed.values():
+            self.assertEqual(found[1]["object"], [{"location": {"declaration": "Ext.fixed_claim"}}])
+        self.assertNotIn("MathlibExt/Algebra/FixedInTree", placed[()][0])
+        self.assertEqual(placed[("--merged", path)][0]["MathlibExt/Algebra/FixedInTree"]["to"], "Algebra/groups")
+        result = self.tool("verify", "--merged", path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        as_merge = self.merged_file({**listing, "merged": [{**entry, "kind": "merge"} if entry["number"] == 5 else entry
+                                                           for entry in listing["merged"]]})
+        result = self.tool("verify", "--merged", as_merge)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(f"error: --merged {as_merge} lists {fixed} as the merge of #5, but it is the fix-merge of #5 on "
+                      f"{head}'s first-parent history", result.stderr)
+
+    def test_a_withheld_description_counts_for_nothing(self) -> None:
+        # The descriptions feed withholds some descriptions: such an entry has an empty body and no rendering, beside
+        # members make ignores. Its pull request's `Place:` and `Graph:` lines count for nothing, a note says so in
+        # words fit for a public description, and make and verify agree. An entry that withholds its description but
+        # gives text is refused; one whose route is "META" is read as one with no route.
+        self.lean_only_merges()
+        head = self.git("rev-parse", "HEAD")
+        units = self.bodies["4"]
+        extra = {"head": "0" * 40, "key_lines": ["Place: MathlibExt/Algebra/Units -> Algebra/rings"], "author": "a",
+                 "title": "Units"}
+        self.bodies["4"] = {"body": "", "author_route": "OUTSIDER", **extra}
+        body = self.root.parent / f"{self.root.name}-withheld.md"
+        self.addCleanup(body.unlink, True)
+        result = self.tool("make", "--base", self.base, "--body", str(body))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        note = "#4: its `Place:` and `Graph:` lines are left out: its description is withheld"
+        self.assertIn(note, body.read_text())
+        self.assertNotIn("MathlibExt/Algebra/Units", self.placements())
+        self.assertNotRegex(body.read_text(), r"(?i)\b(meta|internal|outsider|agent|lane)\b")
+        verified = self.root.parent / f"{self.root.name}-withheld-verified.md"
+        self.addCleanup(verified.unlink, True)
+        result = self.tool("verify", "--body", str(verified))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(verified.read_text(), body.read_text())
+        bodies = self.root.parent / f"{self.root.name}-bodies.json"
+        for entry in ({"body": units, "author_route": "OUTSIDER"}, {"body": "", "html": "<p>Text</p>",
+                                                                   "author_route": "OUTSIDER"}):
+            with self.subTest(entry=entry):
+                self.git("reset", "-q", "--hard", head)
+                self.bodies["4"] = entry
+                result = self.tool("make", "--base", self.base)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"error: {bodies}: the entry of #4 withholds its description (its author_route is not "
+                              '"META") but gives text: a withheld entry\'s body, and its html if given, are empty',
+                              result.stderr)
+        self.git("reset", "-q", "--hard", head)
+        self.bodies["4"] = {"body": units, "html": rendered(units), "author_route": "META", **extra}
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.placements()["MathlibExt/Algebra/Units"]["to"], "Algebra/rings")
+
+    def test_a_merged_pr_list_takes_every_description_from_the_bodies_file(self) -> None:
+        # With --merged, the descriptions come from --bodies alone: an entry for every pull request merged in the range,
+        # and the rendering of every one the file does not withhold. make refuses otherwise, naming the pull requests,
+        # before anything is written; and it refuses --merged without --bodies, which would fetch with gh.
+        self.lean_only_merges()
+        squash = "Place: MathlibExt/Algebra/Squashed -> Algebra/rings\n"
+        self.squash(5, lambda: self.module("MathlibExt/Algebra/Squashed.lean", ["squashed_one"]), squash)
+        head = self.git("rev-parse", "HEAD")
+        path = self.merged_file(self.merged_list(self.base))
+        bodies = self.root.parent / f"{self.root.name}-bodies.json"
+        no_html = (f"error: --bodies {bodies} gives #5 no rendering: with --merged, every description the file does "
+                   'not withhold comes with its "html", empty only for an empty description')
+        cases = [
+            ("no entry", None, f"error: --bodies {bodies} has no entry for #5, merged after {self.base} up to {head}: "
+                               "with --merged, every pull request merged in the batch's range has one"),
+            ("no rendering", {"body": squash}, no_html),
+            ("no rendering, route given", {"body": squash, "author_route": "META"}, no_html),
+            ("an empty rendering", {"body": squash, "html": "", "author_route": "META"}, no_html),
+        ]
+        for name, entry, problem in cases:
+            with self.subTest(case=name):
+                self.bodies.pop("5", None)
+                if entry is not None:
+                    self.bodies["5"] = entry
+                result = self.tool("make", "--base", self.base, "--merged", path)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(problem, result.stderr)
+                self.assertEqual(self.git("rev-parse", "HEAD"), head)
+                self.assertEqual(self.git("status", "--porcelain"), "")
+        script = [sys.executable, str(self.root / "scripts" / "graph_batch.py")]
+        refusal = ("error: --merged needs --bodies: with a merged-PR list, every description comes from the "
+                   "descriptions file")
+        result = subprocess.run([*script, "make", "--base", self.base, "--merged", path], cwd=self.root,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(refusal, result.stderr)
+        # A withheld entry needs no rendering: the squash's `Place:` line then counts for nothing, as without the list.
+        self.bodies["5"] = {"body": "", "author_route": "OUTSIDER"}
+        result = self.tool("make", "--base", self.base, "--merged", path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("MathlibExt/Algebra/Squashed", self.placements())
+        result = self.tool("verify", "--merged", path)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        made = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "--detach", head)
+        result = subprocess.run([*script, "verify", made, "--merged", path], cwd=self.root, capture_output=True,
+                                text=True)
+        self.git("switch", "-q", "main")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(refusal, result.stderr)
+
+    def test_make_and_verify_agree_with_and_without_a_merged_pr_list_on_merges_alone(self) -> None:
+        # On a main that merges every pull request with the merge queue's merges, the list adds nothing: make writes
+        # the same batch, message and description with it as without, fresh article ids and the batch's own commit name
+        # aside, and verify passes either way.
+        self.lean_only_merges()
+        head = self.git("rev-parse", "HEAD")
+        path = self.merged_file(self.merged_list(self.base))
+        made = {}
+
+        def fresh(text: str) -> str:
+            return re.sub(r"af_[0-9a-f]{24}", "af_<id>", text.replace(self.git("rev-parse", "HEAD"), "<batch>"))
+
+        for extra in ((), ("--merged", path)):
+            body = self.root.parent / f"{self.root.name}-body{len(extra)}.md"
+            self.addCleanup(body.unlink, True)
+            result = self.tool("make", "--base", self.base, "--body", str(body), *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            files = {name: fresh(self.shown("HEAD", name).decode())
+                     for name in self.git("diff", "--name-only", head, "HEAD").split()}
+            made[extra] = (files, self.git("log", "-1", "--format=%B"), fresh(body.read_text()), fresh(result.stdout))
+            for check in ((), ("--merged", path)):
+                result = self.tool("verify", *check)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.git("reset", "-q", "--hard", head)
+        self.assertEqual(made[()], made[("--merged", path)])
+
+    def merged_batch(self, head: str) -> str | None:
+        """The batch that graph_batch.merged_batch finds *head* merges, run on main: None for no batch, and "refused"
+        when it refuses a head whose message is a refresh's."""
+        result = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import graph_batch "
+                                 "as batch\ntry:\n found = batch.merged_batch(sys.argv[1], batch.commit_of('HEAD'))\n"
+                                 "except batch.BatchError:\n found = ['refused']\nprint(found[0] if found else None)",
+                                 head], cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return None if result.stdout.strip() == "None" else result.stdout.strip()
 
 
 if __name__ == "__main__":

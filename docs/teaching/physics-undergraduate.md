@@ -38,6 +38,8 @@ MIT subjects are cited by number (for example 8.13, Experimental Physics I), Oxf
 |---|---|---|---|
 | Electrostatics, magnetostatics and Maxwell's equations | MIT 8.07 (restricted elective); Oxford first and second year (electric and magnetic fields; electromagnetism); Berkeley Physics 7B, 110A | [`Electromagnetism.ThreeDimension.gaussLawElectric`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/ThreeDimension/MaxwellEquations.lean#L66) (Physlib)<br>[`Electromagnetism.ThreeDimension.ampereLaw`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Electromagnetism/ThreeDimension/MaxwellEquations.lean#L77) (Physlib) | Covered upstream |
 
+For an upper-division application of those field equations to moving matter, follow [From particle orbits to collective plasma waves](physics-space-plasmas.md).
+
 ### Waves and optics
 
 | Topic | Where it is taught | What exists | Status |
@@ -70,6 +72,8 @@ MIT subjects are cited by number (for example 8.13, Experimental Physics I), Oxf
 | Perturbation theory, fine structure, Zeeman effect and optical pumping | MIT 8.06; 8.13 (optical pumping of rubidium vapor); Oxford third year (atomic and laser physics); practicals OP33, OP34 | [`Chemistry.QuantitativeNMR.zeeman_transition_freq`](../../PhyslibExt/Chemistry/QuantitativeNMR.lean#L162) (PhyslibExt, proved)<br>**Gap:** No page states first-order perturbation theory, the fine-structure formula, the Landé g-factor or the Breit–Rabi formula; only nuclear Zeeman energies appear (Chemistry, NMR). *Next:* Formalizable once a finite-dimensional perturbation page exists: first-order energy shifts as diagonal matrix elements, then the Landé g-factor from angular-momentum algebra. | **Gap** |
 
 ### Statistical physics
+
+For a first course, follow [Statistical mechanics: from microstates to one interacting bond](statistical-mechanics-undergraduate.md). It starts with counting configurations and ends with a four-state calculation before introducing the thermodynamic limit.
 
 | Topic | Where it is taught | What exists | Status |
 |---|---|---|---|

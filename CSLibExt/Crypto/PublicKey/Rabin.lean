@@ -96,6 +96,13 @@ private theorem crt_snd_eq_zero_iff [NeZero p] [NeZero q] (h : p.Coprime q) (x :
   change (ZMod.cast x : ZMod p × ZMod q).2 = 0 ↔ _
   rw [Prod.snd_zmod_cast, ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff]
 
+/-- For a prime `ℓ` and any `v`, `gcd(v, ℓ)` is `ℓ` if `ℓ` divides `v` and `1` otherwise. -/
+private theorem gcd_prime_eq_ite {ℓ : ℕ} (hℓ : ℓ.Prime) (v : ℕ) :
+    Nat.gcd v ℓ = if ℓ ∣ v then ℓ else 1 := by
+  split_ifs with h
+  · exact Nat.gcd_eq_right h
+  · exact Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hℓ).2 h)
+
 /-- **The gcd with `p q` is a prime factor exactly when one prime divides.** For distinct primes
 `p`, `q` and any `v`, `gcd(v, p q) ∈ {p, q}` if and only if exactly one of `p`, `q` divides `v`.
 This is the success test `1 < (k - k₁, n) < n` in Rabin's proof of Theorem 1 (MIT/LCS/TR-212,
@@ -104,30 +111,17 @@ theorem gcd_mul_mem_iff (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (v : ℕ) 
     Nat.gcd v (p * q) ∈ ({p, q} : Finset ℕ) ↔ (p ∣ v ∧ ¬ q ∣ v) ∨ (q ∣ v ∧ ¬ p ∣ v) := by
   have hcop : p.Coprime q := (Nat.coprime_primes hp hq).2 hpq
   rw [Nat.Coprime.gcd_mul v hcop, Finset.mem_insert, Finset.mem_singleton]
-  have hgp : Nat.gcd v p = if p ∣ v then p else 1 := by
-    split_ifs with h
-    · exact Nat.gcd_eq_right h
-    · exact Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hp).2 h)
-  have hgq : Nat.gcd v q = if q ∣ v then q else 1 := by
-    split_ifs with h
-    · exact Nat.gcd_eq_right h
-    · exact Nat.coprime_comm.1 ((Nat.Prime.coprime_iff_not_dvd hq).2 h)
   have hp1 := hp.one_lt
   have hq1 := hq.one_lt
-  rw [hgp, hgq]
+  rw [gcd_prime_eq_ite hp v, gcd_prime_eq_ite hq v]
   by_cases h1 : p ∣ v <;> by_cases h2 : q ∣ v
   · simp only [h1, h2, ↓reduceIte]
     constructor
     · rintro (h | h) <;> exfalso <;> nlinarith
     · intro h; exfalso; tauto
-  · simp only [h1, h2, ↓reduceIte, mul_one]
-    simp
-  · simp only [h1, h2, ↓reduceIte, one_mul]
-    simp
-  · simp only [h1, h2, ↓reduceIte, mul_one]
-    constructor
-    · rintro (h | h) <;> omega
-    · intro h; exfalso; tauto
+  · simp [h1, h2]
+  · simp [h1, h2]
+  · simp [h1, h2, hp.ne_one.symm, hq.ne_one.symm]
 
 /-- **A successful trial factors `p q`.** If `g ∈ {p, q}` for distinct primes `p`, `q`, then
 `(g, p q / g)` is a nontrivial factorization of `p q` in the sense of the factoring experiment

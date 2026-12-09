@@ -4,6 +4,7 @@ Groups acting on sets: orbits, stabilizers, fixed-point counts, transitivity, ba
 
 - [Finite permutation groups](finite-permutation-groups/README.md)
 - [Infinite permutation groups](infinite-permutation-groups/README.md)
+- [Permutations decomposed by an endpoint value](permutations-decomposed-by-an-endpoint-value/README.md)
 - [Finite rotations](fin-rotate-pow-succ.md)
 - [Symmetric and alternating groups](symmetric-groups/README.md)
 - [Group actions](group-actions/README.md)

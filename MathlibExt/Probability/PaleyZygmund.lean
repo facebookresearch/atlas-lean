@@ -8,8 +8,10 @@ module
 /-
 BACKPORT: This is a near-verbatim copy of
 `Mathlib/Probability/PaleyZygmund.lean` from the open Mathlib PR #40835 at immutable commit
-`f40c173c1d2fbebef5c010f5443ae34ec1ed7023`. See `BACKPORTS.md` for provenance, adaptations,
-and the removal condition. This code is not part of the repository's pinned Mathlib version.
+`f40c173c1d2fbebef5c010f5443ae34ec1ed7023`. Local changes: this banner, and the docstring of
+`paley_zygmund`, restated to match the Lean statement; the statement and proof are unchanged.
+See [BACKPORTS.md](../BACKPORTS.md) for the removal condition. This code is not part of the
+repository's pinned Mathlib version.
 -/
 
 

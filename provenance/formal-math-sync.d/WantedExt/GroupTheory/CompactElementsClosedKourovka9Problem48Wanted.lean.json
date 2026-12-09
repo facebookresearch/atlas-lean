@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CompactElementsClosedKourovka9Problem48Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8dc7dc432c977e0d66b91bb4df46e2fb72fdacc2670f3e574a86cd74bc81569e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fc7ce238e442afa3d609c3077287dd1a9393fdcbb17dd297a37b316bccf23706"}
+  ]
+}

@@ -103,32 +103,37 @@ def esa_DampingHard (q : ℝ) : Prop :=
               * OSSS.var (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0)
           ∧ 4 * (p * (1 - p)) * Real.log (1 / r) ≤ 2
 
+/-- For `f : ConfigSpace ι → ℝ` on a finite index type `ι` with decidable equality, if
+`0 < p < 1` and the log-balance threshold `exp (-(1 / (2 p (1 - p))))` is at most `δ`, then
+there is a radius `r ∈ (0, 1)` with `pen_dampedMass p r f ≤ δ * var f` (variance under the
+`p`-biased weights) and `4 p (1 - p) log (1 / r) ≤ 2`.
+
+The proof takes the threshold `exp (-(1 / (2 p (1 - p))))` itself as the witness `r`. -/
+private lemma esa_dampedMass_at_threshold {p δ : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (f : ConfigSpace ι → ℝ) (hδ : Real.exp (-(1 / (2 * (p * (1 - p))))) ≤ δ) :
+    ∃ r : ℝ, 0 < r ∧ r < 1 ∧
+      pen_dampedMass p r f ≤ δ * OSSS.var (OSSS.bernoulliWeight p) f
+      ∧ 4 * (p * (1 - p)) * Real.log (1 / r) ≤ 2 := by
+  obtain ⟨hr0pos, hr0lt1, hr0bal⟩ := esa_logBalance_threshold hp0 hp1
+  have hVF := ptn_var_eq_fourierWeight hp0 hp1 f
+  have hVnn : 0 ≤ OSSS.var (OSSS.bernoulliWeight p) f :=
+    kkl_var_nonneg (OSSS.bernoulliWeight_isProbWeight (E := ι) hp0.le hp1.le) f
+  refine ⟨Real.exp (-(1 / (2 * (p * (1 - p))))), hr0pos, hr0lt1, ?_, le_of_eq hr0bal⟩
+  calc pen_dampedMass p (Real.exp (-(1 / (2 * (p * (1 - p)))))) f
+      ≤ Real.exp (-(1 / (2 * (p * (1 - p))))) * OSSS.var (OSSS.bernoulliWeight p) f := by
+        rw [hVF]; exact esa_dampedMass_le hr0pos hr0lt1.le f
+    _ ≤ δ * OSSS.var (OSSS.bernoulliWeight p) f := mul_le_mul_of_nonneg_right hδ hVnn
+
 theorem esa_dampingWitness_of_hard {q : ℝ} (H : esa_DampingHard q) : pen_DampingWitness q := by
   intro p hp hp1 E _ _ _ φ hVar
   have hp0 : 0 < p := by have := hp.1; linarith
-  set f := fun ω => if φ ω then (1 : ℝ) else 0 with hf
-  set σ2 := p * (1 - p) with hσ2
-  have hσ2pos : 0 < σ2 := by rw [hσ2]; nlinarith
-  set δ := maxInfl (OSSS.bernoulliWeight p) f with hδ
-  set V := OSSS.var (OSSS.bernoulliWeight p) f with hV
-  set r0 := Real.exp (-(1 / (2 * σ2))) with hr0def
-  obtain ⟨hr0pos, hr0lt1, hr0bal⟩ := esa_logBalance_threshold hp0 hp1
-  have hr0pos' : 0 < r0 := by rw [hr0def, hσ2]; exact hr0pos
-  have hr0lt1' : r0 < 1 := by rw [hr0def, hσ2]; exact hr0lt1
-  have hr0bal' : 4 * σ2 * Real.log (1 / r0) = 2 := by rw [hσ2, hr0def]; exact hr0bal
+  set f := fun ω => if φ ω then (1 : ℝ) else 0
+  set δ := maxInfl (OSSS.bernoulliWeight p) f
   have hδpos : 0 < δ :=
     esa_maxInfl_pos_of_var_pos (bernoulliWeight_isProbWeight hp0.le hp1.le) φ hVar
-  have hVF : V = ∑ S ∈ (univ.erase (∅ : Finset E)), (ptn_coeff p f S) ^ 2 := by
-    rw [hV]; exact ptn_var_eq_fourierWeight hp0 hp1 f
-  rcases le_or_gt r0 δ with hcase | hcase
-  · refine ⟨r0, hr0pos', hr0lt1', ?_, ?_⟩
-    · have hle := esa_dampedMass_le (p := p) hr0pos' hr0lt1'.le f
-      rw [← hVF] at hle
-      calc pen_dampedMass p r0 f ≤ r0 * V := hle
-        _ ≤ δ * V := mul_le_mul_of_nonneg_right hcase hVar.le
-    · linarith [hr0bal']
-  · have hcase' : δ < Real.exp (-(1 / (2 * (p * (1 - p))))) := by rw [hσ2] at hr0def; rw [hr0def] at hcase; exact hcase
-    exact H p hp hp1 φ hVar hδpos hcase'
+  rcases le_or_gt (Real.exp (-(1 / (2 * (p * (1 - p)))))) δ with hcase | hcase
+  · exact esa_dampedMass_at_threshold hp0 hp1 f hcase
+  · exact H p hp hp1 φ hVar hδpos hcase
 
 theorem esa_rhoOptimise_of_hard {q : ℝ} (H : esa_DampingHard q) : ptn_RhoOptimise q :=
   pen_rhoOptimise_of_damping (esa_dampingWitness_of_hard H)
@@ -147,15 +152,8 @@ theorem esa_dampingHard_c0 {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     ∃ r : ℝ, 0 < r ∧ r < 1 ∧
       pen_dampedMass p r (fun ω => if φ ω then (1 : ℝ) else 0)
         ≤ (1 : ℝ) * OSSS.var (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0)
-      ∧ 4 * (p * (1 - p)) * Real.log (1 / r) ≤ 2 := by
-  set f := fun ω => if φ ω then (1 : ℝ) else 0 with hf
-  obtain ⟨hr0pos, hr0lt1, hr0bal⟩ := esa_logBalance_threshold hp0 hp1
-  refine ⟨Real.exp (-(1 / (2 * (p * (1 - p))))), hr0pos, hr0lt1, ?_, le_of_eq hr0bal⟩
-  rw [one_mul, ptn_var_eq_fourierWeight hp0 hp1 f]
-  have hle := esa_dampedMass_le (p := p) hr0pos hr0lt1.le f
-  calc pen_dampedMass p _ f
-      ≤ Real.exp (-(1 / (2 * (p * (1 - p))))) * (∑ S ∈ (univ.erase (∅ : Finset E)), (ptn_coeff p f S) ^ 2) := hle
-    _ ≤ (∑ S ∈ (univ.erase (∅ : Finset E)), (ptn_coeff p f S) ^ 2) := by
-        nlinarith [hr0lt1.le, Finset.sum_nonneg (fun (S : Finset E) (_ : S ∈ univ.erase (∅ : Finset E)) => sq_nonneg (ptn_coeff p f S)), hr0pos.le]
+      ∧ 4 * (p * (1 - p)) * Real.log (1 / r) ≤ 2 :=
+  esa_dampedMass_at_threshold hp0 hp1 (fun ω => if φ ω then (1 : ℝ) else 0)
+    (esa_logBalance_threshold hp0 hp1).2.1.le
 
 end StatMech.Probability

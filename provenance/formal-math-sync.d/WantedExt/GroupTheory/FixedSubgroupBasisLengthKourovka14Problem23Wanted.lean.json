@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FixedSubgroupBasisLengthKourovka14Problem23Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e93ab00ea6585893eabe2eddc05cc956c9d04cff616c5286a1a71f1bd04a738a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: Move `autNorm`, `fixedSubgroup`, `HasShortFixedBasis`, `fixedSubgroupBasisRecursiveBoundEachRank`, `fixedSubgroupBasisRecursiveBoundUniform` and `fixedSubgroupBasisRecursiveBoundUniform_refuted` to MathlibExt/GroupTheory/FixedSubgroupBasisLengthKourovka14Problem23.lean and re-export them here. Import the proved module for the remaining rank-dependent question. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "261cbd2732933dac356f2cf04723c1cacb6f8750e62c28a6a37a01f3ba527d26"}
+  ]
+}

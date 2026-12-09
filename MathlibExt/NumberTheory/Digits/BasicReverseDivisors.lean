@@ -58,6 +58,17 @@ private theorem digitBlock_reverse (r a b c d : ℕ) :
     (digitBlock r a b c d).reverse = digitBlock r d c b a := by
   simp [digitBlock, List.reverse_append, List.reverse_replicate, List.append_assoc]
 
+/-- If `a, b, c, d < 10` and `d ≠ 0`, then `Nat.ofDigits 10 (digitBlock r a b c d)` has `r + 4`
+decimal digits, and its decimal reversal equals `Nat.ofDigits 10 (digitBlock r d c b a)`. -/
+private theorem length_digits_and_reverseDigits_digitBlock (r a b c d : ℕ)
+    (ha : a < 10 := by decide) (hb : b < 10 := by decide) (hc : c < 10 := by decide)
+    (hd : d < 10 := by decide) (hd0 : d ≠ 0 := by decide) :
+    (Nat.digits 10 (Nat.ofDigits 10 (digitBlock r a b c d))).length = r + 4 ∧
+      Nat.reverseDigits 10 (Nat.ofDigits 10 (digitBlock r a b c d)) =
+        Nat.ofDigits 10 (digitBlock r d c b a) := by
+  rw [Nat.reverseDigits, digits_digitBlock r a b c d ha hb hc hd hd0, digitBlock_reverse]
+  simp [digitBlock]
+
 /-- **Basic reverse divisors.** For every natural number $k \ge 2$, the numbers
 $11(10^k - 1)$ and $22(10^k - 1)$ both have exactly $k + 2$ decimal digits, the decimal
 reversal of $11(10^k - 1)$ equals $9 \cdot 11(10^k - 1)$, and the decimal reversal of
@@ -76,36 +87,22 @@ public theorem basic_reverseDivisors (k : ℕ) (hk : 2 ≤ k) :
   let r := k - 2
   have hkr : k = r + 2 := by dsimp [r]; omega
   have h := ofDigits_replicate_nine r
-  have h11 : Nat.ofDigits 10 (digitBlock r 9 8 0 1) = 11 * (10 ^ k - 1) := by
+  obtain ⟨h11, h22, h9, h4⟩ :
+      Nat.ofDigits 10 (digitBlock r 9 8 0 1) = 11 * (10 ^ k - 1) ∧
+        Nat.ofDigits 10 (digitBlock r 8 7 1 2) = 22 * (10 ^ k - 1) ∧
+        Nat.ofDigits 10 (digitBlock r 1 0 8 9) = 9 * (11 * (10 ^ k - 1)) ∧
+        Nat.ofDigits 10 (digitBlock r 2 1 7 8) = 4 * (22 * (10 ^ k - 1)) := by
     rw [hkr]
     simp only [digitBlock_value, pow_succ]
     omega
-  have h22 : Nat.ofDigits 10 (digitBlock r 8 7 1 2) = 22 * (10 ^ k - 1) := by
-    rw [hkr]
-    simp only [digitBlock_value, pow_succ]
-    omega
-  have h9 : Nat.ofDigits 10 (digitBlock r 1 0 8 9) = 9 * (11 * (10 ^ k - 1)) := by
-    rw [hkr]
-    simp only [digitBlock_value, pow_succ]
-    omega
-  have h4 : Nat.ofDigits 10 (digitBlock r 2 1 7 8) = 4 * (22 * (10 ^ k - 1)) := by
-    rw [hkr]
-    simp only [digitBlock_value, pow_succ]
-    omega
-  have hd11 : Nat.digits 10 (11 * (10 ^ k - 1)) = digitBlock r 9 8 0 1 := by
-    rw [← h11]
-    exact digits_digitBlock _ _ _ _ _ (by decide) (by decide) (by decide) (by decide) (by decide)
-  have hd22 : Nat.digits 10 (22 * (10 ^ k - 1)) = digitBlock r 8 7 1 2 := by
-    rw [← h22]
-    exact digits_digitBlock _ _ _ _ _ (by decide) (by decide) (by decide) (by decide) (by decide)
+  obtain ⟨hl11, hr11⟩ := length_digits_and_reverseDigits_digitBlock r 9 8 0 1
+  obtain ⟨hl22, hr22⟩ := length_digits_and_reverseDigits_digitBlock r 8 7 1 2
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [hd11]
-    simp [digitBlock]
+  · rw [← h11, hl11]
     omega
-  · rw [Nat.reverseDigits, hd11, digitBlock_reverse, h9]
-  · rw [hd22]
-    simp [digitBlock]
+  · rw [← h9, ← h11, hr11]
+  · rw [← h22, hl22]
     omega
-  · rw [Nat.reverseDigits, hd22, digitBlock_reverse, h4]
+  · rw [← h4, ← h22, hr22]
 
 end MathlibExt.NumberTheory.Digits.ReverseDivisorWanted

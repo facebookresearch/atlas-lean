@@ -100,19 +100,32 @@ theorem baseChangeMap_apply_tmul_ιMulti (n : ℕ) (s : S) (a : Fin n → M) :
   rw [alternatingMapLinearEquiv_apply_ιMulti]
   rfl
 
+/-- Let `R` and `S` be commutative rings with `S` an `R`-algebra, let `M` be an
+`R`-module, and let `n : ℕ`. Let `P` be an additive commutative group with `R`- and
+`S`-module structures forming a scalar tower `R → S → P`. If two `S`-linear maps from
+`S ⊗[R] ⋀[R]^n M` to `P` agree on `s ⊗ₜ[R] ιMulti R n a` for every `s : S` and
+`a : Fin n → M`, they are equal. -/
+private theorem baseChange_linearMap_ext (n : ℕ) {P : Type*} [AddCommGroup P] [Module S P]
+    [Module R P] [IsScalarTower R S P] {f g : S ⊗[R] (⋀[R]^n M) →ₗ[S] P}
+    (h : ∀ (s : S) (a : Fin n → M),
+      f (s ⊗ₜ[R] ιMulti R n a) = g (s ⊗ₜ[R] ιMulti R n a)) :
+    f = g := by
+  apply TensorProduct.AlgebraTensorModule.curry_injective
+  apply LinearMap.ext
+  intro s
+  apply exteriorPower.linearMap_ext
+  apply AlternatingMap.ext
+  intro a
+  exact h s a
+
 /-- Degree-zero normalization of the canonical exterior base-change map. -/
 theorem baseChangeMap_zero :
     (zeroEquiv S (S ⊗[R] M)).toLinearMap.comp
         (baseChangeMap R S M 0) =
       (TensorProduct.AlgebraTensorModule.rid R S S).toLinearMap.comp
         ((zeroEquiv R M).toLinearMap.baseChange S) := by
-  apply TensorProduct.AlgebraTensorModule.curry_injective
-  apply LinearMap.ext
-  intro s
-  apply exteriorPower.linearMap_ext
-    (R := R) (n := 0) (M := M) (N := S)
-  apply AlternatingMap.ext
-  intro a
+  apply baseChange_linearMap_ext
+  intro s a
   change zeroEquiv S (S ⊗[R] M)
       (baseChangeMap R S M 0 (s ⊗ₜ[R] ιMulti R 0 a)) =
     TensorProduct.AlgebraTensorModule.rid R S S
@@ -127,13 +140,8 @@ theorem baseChangeMap_one :
     (oneEquiv S (S ⊗[R] M)).toLinearMap.comp
         (baseChangeMap R S M 1) =
       (oneEquiv R M).toLinearMap.baseChange S := by
-  apply TensorProduct.AlgebraTensorModule.curry_injective
-  apply LinearMap.ext
-  intro s
-  apply exteriorPower.linearMap_ext
-    (R := R) (n := 1) (M := M) (N := S ⊗[R] M)
-  apply AlternatingMap.ext
-  intro a
+  apply baseChange_linearMap_ext
+  intro s a
   change oneEquiv S (S ⊗[R] M)
       (baseChangeMap R S M 1 (s ⊗ₜ[R] ιMulti R 1 a)) =
     ((oneEquiv R M).toLinearMap.baseChange S)
@@ -181,13 +189,8 @@ theorem baseChangeMap_inclusion (n : ℕ) :
     (⋀[S]^n (S ⊗[R] M)).subtype.comp (baseChangeMap R S M n) =
       (ExteriorAlgebra.baseChangeEquiv R M S).toLinearMap.comp
         ((⋀[R]^n M).subtype.baseChange S) := by
-  apply TensorProduct.AlgebraTensorModule.curry_injective
-  apply LinearMap.ext
-  intro s
-  apply exteriorPower.linearMap_ext
-    (R := R) (n := n) (M := M) (N := ExteriorAlgebra S (S ⊗[R] M))
-  apply AlternatingMap.ext
-  intro a
+  apply baseChange_linearMap_ext
+  intro s a
   change (baseChangeMap R S M n (s ⊗ₜ[R] ιMulti R n a) :
       ExteriorAlgebra S (S ⊗[R] M)) =
     ExteriorAlgebra.baseChangeEquiv R M S
@@ -348,13 +351,8 @@ theorem baseChangeMap_naturality
     (f : M →ₗ[R] N) (n : ℕ) :
     baseChangeMap R S N n ∘ₗ (map n f).baseChange S =
       map n (f.baseChange S) ∘ₗ baseChangeMap R S M n := by
-  apply TensorProduct.AlgebraTensorModule.curry_injective
-  apply LinearMap.ext
-  intro s
-  apply exteriorPower.linearMap_ext
-    (R := R) (n := n) (M := M) (N := ⋀[S]^n (S ⊗[R] N))
-  apply AlternatingMap.ext
-  intro a
+  apply baseChange_linearMap_ext
+  intro s a
   change baseChangeMap R S N n
       (s ⊗ₜ[R] map n f (ιMulti R n a)) =
     map n (f.baseChange S)
@@ -372,14 +370,9 @@ theorem baseChangeMap_deletion (n : ℕ) :
         ((TensorProduct.AlgebraTensorModule.distribBaseChange
             R S (⋀[R]^n M) M).toLinearMap.comp
           ((exteriorPower.deletion R M n).baseChange S)) := by
-  apply TensorProduct.AlgebraTensorModule.curry_injective
-  apply LinearMap.ext
-  intro s
-  apply exteriorPower.linearMap_ext
-    (R := R) (n := n + 1) (M := M)
-      (N := (⋀[S]^n (S ⊗[R] M)) ⊗[S] (S ⊗[R] M))
-  apply AlternatingMap.ext
-  intro a
+  apply baseChange_linearMap_ext R S M (n + 1)
+    (P := (⋀[S]^n (S ⊗[R] M)) ⊗[S] (S ⊗[R] M))
+  intro s a
   change exteriorPower.deletion S (S ⊗[R] M) n
       (baseChangeMap R S M (n + 1)
         (s ⊗ₜ[R] exteriorPower.ιMulti R (n + 1) a)) =

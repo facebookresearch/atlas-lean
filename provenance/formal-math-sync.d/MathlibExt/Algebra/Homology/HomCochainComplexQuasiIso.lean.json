@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/HomCochainComplexQuasiIso.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bb0c27670951ca19ab3d5b5ae91ce2e24a14138dff5d5ce22c739e970ddc7b3a", "rationale": "Adapt the projective natural-index chain quasi-isomorphism comparison and its coefficient-natural Hom cohomology isomorphism to the canonical Atlas owner. Replace the Formal-Math-owned leading author/license block with the standard Meta header and retain Avocado authorship separately. Documentation explicitly retains the abelian category, projectivity of every term of both chain complexes, original quasi-isomorphism and reversed Hom map; proof bodies and public signatures are unchanged. Retain the explicit abelian-category assumption alongside projectivity and quasi-isomorphism in both standalone comparison docstrings. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "51e9fc9232fd68a93a17431b92f2123bff7403c196b50d888e4f0905645f75af"}
+  ]
+}

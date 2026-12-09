@@ -1,0 +1,15 @@
+# Weighted Distance
+
+- [Weight](weight.md)
+- [Weight nil](weight-nil.md)
+- [Weight cons](weight-cons.md)
+- [Weight append](weight-append.md)
+- [Weight reverse](weight-reverse.md)
+- [Weight concat](weight-concat.md)
+- [Weighted Dist](weighted-dist.md)
+- [Weighted Dist le walk](weighted-dist-le-walk.md)
+- [Weighted Dist eq top iff](weighted-dist-eq-top-iff.md)
+- [Exists walk weight eq weighted Dist](exists-walk-weight-eq-weighted-dist.md)
+- [Weighted Dist triangle](weighted-dist-triangle.md)
+- [Weighted Dist delete Edges eq i Inf](weighted-dist-delete-edges-eq-i-inf.md)
+- [Weighted Dist delete Edges eq top iff](weighted-dist-delete-edges-eq-top-iff.md)

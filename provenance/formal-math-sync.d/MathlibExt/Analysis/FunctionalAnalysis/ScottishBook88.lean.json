@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook88.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "affece30b956c40bad2af5e479e2f22db5396e0ae7f882987717e36826072b4a", "rationale": "Moved from WantedExt/Analysis/FunctionalAnalysis/ScottishBook88Wanted.lean (retired row) when its theorem_wanted mazur88_refuted was proved: same declaration names and statements for ScottishBookProblem88Claim and mazur88_refuted, and a dyadic Rudin-Shapiro counterexample with the proof; upstream_sha256 is that of the old path Also: a dated status line records that the Lean statement is proved in this library."}
+  ]
+}
