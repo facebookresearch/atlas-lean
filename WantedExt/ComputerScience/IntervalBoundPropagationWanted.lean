@@ -36,15 +36,15 @@ public noncomputable def midpoint {n : ℕ} (l u : EuclideanSpace ℝ (Fin n)) :
 public noncomputable def halfWidth {n : ℕ} (l u : EuclideanSpace ℝ (Fin n)) : Fin n → ℝ :=
   fun i => (u i - l i) / 2
 
-/-- **Interval bound propagation (IBP).** For an `L`-layer feedforward network with affine
-weights `Wₖ`, biases `bₖ`, and a nondecreasing coordinatewise activation `φ`, IBP is the
-endpoint data initialized by `l⁰ = l₀`, `u⁰ = u₀`, where `l₀ ≤ u₀`, and defined recursively by
-`zLower = W⁺ l + W⁻ u + b = W μ + b - |W| r` and
-`zUpper = W⁺ u + W⁻ l + b = W μ + b + |W| r`, where
-`W⁺ᵢⱼ = max(Wᵢⱼ, 0)`, `W⁻ᵢⱼ = min(Wᵢⱼ, 0)`, `μ = (u + l) / 2`, and `r = (u - l) / 2`.
-The next endpoints are `φ(zLower)` and `φ(zUpper)` at hidden layers, and `zLower` and
-`zUpper` at the final affine layer. Indices `k : Fin L` represent the page's layer `ℓ = k + 1`;
-activation is applied exactly when `k + 1 < L`. For `L = 0`, only the initial endpoints remain.
+/-- **Interval bound propagation (IBP).** Consider a feedforward network of $L$ affine layers
+with a nondecreasing coordinatewise activation $\phi$ after each hidden layer. Start with lower
+and upper endpoints $l_0\le u_0$. At a layer with weight matrix $W$, bias $b$ and incoming
+endpoints $l,u$, let $W^+_{ij}=\max(W_{ij},0)$ and $W^-_{ij}=\min(W_{ij},0)$. Set
+$\mu=(u+l)/2$ and $r=(u-l)/2$. The preactivation endpoints are
+$\underline z=W^+l+W^-u+b=W\mu+b-|W|r$ and $\overline z=W^+u+W^-l+b=W\mu+b+|W|r$,
+where $|W|$ is entrywise. Use $\phi(\underline z),\phi(\overline z)$ as the next endpoints at a
+hidden layer and $\underline z,\overline z$ at the final affine layer. If $L=0$, keep the input
+endpoints.
 
 Sources: Gowal et al., *Scalable verified training for provably robust image classification*,
 ICCV 2019, Section 3, https://doi.org/10.1109/ICCV.2019.00494; Mirman, Gehr and Vechev,

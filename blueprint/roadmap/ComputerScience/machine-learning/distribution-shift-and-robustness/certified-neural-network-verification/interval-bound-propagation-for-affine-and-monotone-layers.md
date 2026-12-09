@@ -1,6 +1,6 @@
 # Interval bound propagation for feedforward neural networks
 
-Interval bound propagation (IBP) encloses every layer's reachable activations inside axis-aligned boxes $[l^{(\ell)}, u^{(\ell)}]$ by splitting affine weights into positive and negative parts and applying monotone activations to endpoints.
+Interval bound propagation (IBP) specifies the endpoints of an axis-aligned box at each layer. For the enclosure theorem, see [Soundness of interval bound propagation](ibp-soundness-and-wrapping-overapproximation.md).
 
 Let $f : \mathbb{R}^{d_0} \to \mathbb{R}^{d_L}$ be an $L$-layer feedforward network with affine maps $z^{(\ell)} = W_\ell x^{(\ell-1)} + b_\ell$ and nondecreasing coordinatewise activation $\phi : \mathbb{R} \to \mathbb{R}$ ($x^{(\ell)} = \phi(z^{(\ell)})$ for $1 \le \ell \le L - 1$). Given an initial box $B^{(0)} = [l^{(0)}, u^{(0)}] = \{x \in \mathbb{R}^{d_0} : l^{(0)}_j \le x_j \le u^{(0)}_j \text{ for all } j\}$ with $l^{(0)} \le u^{(0)}$ (for instance $l^{(0)} = x_0 - \varepsilon \mathbf{1}$, $u^{(0)} = x_0 + \varepsilon \mathbf{1}$ for an $\ell_\infty$ ball of radius $\varepsilon \ge 0$), write $W_\ell^+ = \max(W_\ell, 0)$ and $W_\ell^- = \min(W_\ell, 0)$ entrywise, or equivalently midpoint $\mu^{(\ell-1)} = \frac{1}{2}(u^{(\ell-1)} + l^{(\ell-1)})$ and half-width $r^{(\ell-1)} = \frac{1}{2}(u^{(\ell-1)} - l^{(\ell-1)}) \ge 0$.
 
@@ -14,17 +14,7 @@ $$
 \overline{z}^{(\ell)} = W_\ell^+ u^{(\ell-1)} + W_\ell^- l^{(\ell-1)} + b_\ell = W_\ell \mu^{(\ell-1)} + b_\ell + |W_\ell|\, r^{(\ell-1)},
 $$
 
-and $l^{(\ell)} = \phi(\underline{z}^{(\ell)})$, $u^{(\ell)} = \phi(\overline{z}^{(\ell)})$ for $1 \le \ell \le L - 1$.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Feedforward network](../../supervised-learning/backpropagation/net.md)
-
-Proof prerequisites:
-
-- [Feedforward network](../../supervised-learning/backpropagation/net.md)
+and $l^{(\ell)}=\phi(\underline z^{(\ell)})$, $u^{(\ell)}=\phi(\overline z^{(\ell)})$ for $1\le\ell\lt L$. At the final affine layer, if $L\ge1$, set $l^{(L)}=\underline z^{(L)}$ and $u^{(L)}=\overline z^{(L)}$ without applying $\phi$. If $L=0$, only the input box remains.
 
 ## Sources
 
