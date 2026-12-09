@@ -168,6 +168,19 @@ lemma period_eq
   rw [← D.coordinates_eq] at h
   exact h.symm
 
+/-- Let `e` be an equivalence between countable edge types. Configuration duality can be
+inverted on laws: if `ν` is the image of `μ` under `dualConfigEquiv e`, then `μ` is the
+image of `ν` under `dualConfigEquiv e.symm`. -/
+private lemma eq_map_dualConfigEquiv_symm {E F : Type*} [Countable E] [Countable F] (e : E ≃ F)
+    {μ : ProbabilityMeasure (ConfigSpace E)} {ν : ProbabilityMeasure (ConfigSpace F)}
+    (h : ν = μ.map (dualConfigEquiv e)) :
+    μ = ν.map (dualConfigEquiv e.symm) := by
+  subst h
+  apply ProbabilityMeasure.toMeasure_injective
+  simp only [ProbabilityMeasure.toMeasure_map, dualConfigEquiv_symm]
+  exact (MeasurableEquiv.map_symm_map (μ := μ.toMeasure)
+    (dualConfigHomeomorph e).toMeasurableEquiv).symm
+
 /-- The dual pair with the roles of the primal and dual graphs exchanged. -/
 noncomputable def swap
     (D : PeriodicPlanarDualPair P Pdual) :
@@ -201,38 +214,16 @@ noncomputable def swap
     intro p q hp hp1 hq
     have hq0 : 0 < q := zero_lt_one.trans_le hq
     have hpStar := dualParam_mem_Ioo hp hp1 hq0
-    have hinv := dualParam_involutive hp hp1 hq0
-    have h := D.wired_free_infiniteVolume_dual_law
-      hpStar.1 hpStar.2 hq
-    have h' :
-        Pdual.freeBufferedInfiniteVolume hp hp1 hq0 =
-          (P.wiredBufferedInfiniteVolume hpStar.1 hpStar.2 hq0).map
-            (dualConfigEquiv D.edgeDual) := by
-      simpa only [hinv] using h
-    apply ProbabilityMeasure.toMeasure_injective
-    change _ = Measure.map _ _
-    rw [h', ProbabilityMeasure.toMeasure_map, Measure.map_map]
-    · simp [dualConfigEquiv_symm]
-    · exact (continuous_dualConfigEquiv D.edgeDual.symm).measurable
-    · exact (continuous_dualConfigEquiv D.edgeDual).measurable
+    apply eq_map_dualConfigEquiv_symm D.edgeDual
+    simpa only [dualParam_involutive hp hp1 hq0] using
+      D.wired_free_infiniteVolume_dual_law hpStar.1 hpStar.2 hq
   wired_free_infiniteVolume_dual_law := by
     intro p q hp hp1 hq
     have hq0 : 0 < q := zero_lt_one.trans_le hq
     have hpStar := dualParam_mem_Ioo hp hp1 hq0
-    have hinv := dualParam_involutive hp hp1 hq0
-    have h := D.free_wired_infiniteVolume_dual_law
-      hpStar.1 hpStar.2 hq
-    have h' :
-        Pdual.wiredBufferedInfiniteVolume hp hp1 hq0 =
-          (P.freeBufferedInfiniteVolume hpStar.1 hpStar.2 hq0).map
-            (dualConfigEquiv D.edgeDual) := by
-      simpa only [hinv] using h
-    apply ProbabilityMeasure.toMeasure_injective
-    change _ = Measure.map _ _
-    rw [h', ProbabilityMeasure.toMeasure_map, Measure.map_map]
-    · simp [dualConfigEquiv_symm]
-    · exact (continuous_dualConfigEquiv D.edgeDual.symm).measurable
-    · exact (continuous_dualConfigEquiv D.edgeDual).measurable
+    apply eq_map_dualConfigEquiv_symm D.edgeDual
+    simpa only [dualParam_involutive hp hp1 hq0] using
+      D.free_wired_infiniteVolume_dual_law hpStar.1 hpStar.2 hq
 
 @[simp] lemma swap_primalEmbedding
     (D : PeriodicPlanarDualPair P Pdual) :

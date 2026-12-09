@@ -45,10 +45,11 @@ differentials of `k` over its prime subfield `⊥`.
 
 namespace KaehlerDifferential
 
-/-- **Non-$p$-th powers have nonzero differential.** Let $p$ be a prime and let $k$ be a
-field of exponential characteristic $p$, so that $k$ has characteristic $p$. If $c \in k$ is
-not a $p$-th power in $k$, then $dc \neq 0$ in $\Omega_{k/\mathbb{F}_p}$, the Kähler
-differentials of $k$ over its prime subfield $\mathbb{F}_p$. -/
+/-- **Non-$p$-th powers in characteristic $p$ have nonzero differential over $\mathbb{F}_p$.**
+Let $p$ be a prime and let $k$ be a field of exponential characteristic $p$, so that $k$ has
+characteristic $p$. If $c \in k$ is not a $p$-th power in $k$, then $dc \neq 0$ in
+$\Omega_{k/\mathbb{F}_p}$, the Kähler differentials of $k$ over its prime subfield
+$\mathbb{F}_p$. -/
 public theorem D_ne_zero_of_forall_pow_ne
     {k : Type*} [Field k] (p : ℕ) (hp : p.Prime) [ExpChar k p]
     (c : k) (hc : ∀ b : k, b ^ p ≠ c) :

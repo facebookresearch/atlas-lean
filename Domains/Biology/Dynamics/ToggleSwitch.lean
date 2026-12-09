@@ -364,46 +364,35 @@ theorem one_sub_loopGain_mul (ha : 0 < a) (hb : 0 < b) {u v : ℝ}
   field_simp
   ring
 
+/-- For `a, b > 0`, at an equilibrium `(u, v)` with `β = 1` and `γ = 2`, the quantity `1 - P`
+is a positive multiple of `cubic' u`. -/
+private lemma exists_pos_one_sub_loopGain_eq_mul (ha : 0 < a) (hb : 0 < b) {u v : ℝ}
+    (h : IsEquilibrium a b 1 2 u v) :
+    ∃ c > 0, 1 - loopGain a b 1 2 u v = c * cubicDeriv a b u := by
+  have hu := pos_of_cubic_eq_zero ha hb ((isEquilibrium_iff ha hb).1 h).1
+  have hc : 0 < a * (1 + u ^ 2) := by positivity
+  refine ⟨u / (a * (1 + u ^ 2)), by positivity, ?_⟩
+  rw [div_mul_eq_mul_div, eq_div_iff hc.ne', one_sub_loopGain_mul ha hb h]
+
 theorem isHurwitz_jacobian_iff_cubicDeriv (ha : 0 < a) (hb : 0 < b) {u v : ℝ}
     (h : IsEquilibrium a b 1 2 u v) :
     (jacobian a b 1 2 u v).IsHurwitz ↔ 0 < cubicDeriv a b u := by
-  have hu := pos_of_cubic_eq_zero ha hb ((isEquilibrium_iff ha hb).1 h).1
-  have hc : 0 < a * (1 + u ^ 2) := by positivity
-  have key := one_sub_loopGain_mul ha hb h
-  rw [isHurwitz_jacobian_iff ha.le hb.le h.1 h.2.1, ← sub_pos,
-    ← mul_pos_iff_of_pos_right hc, key, mul_pos_iff_of_pos_left hu]
+  obtain ⟨c, hc, key⟩ := exists_pos_one_sub_loopGain_eq_mul ha hb h
+  rw [isHurwitz_jacobian_iff ha.le hb.le h.1 h.2.1, ← sub_pos, key, mul_pos_iff_of_pos_left hc]
 
 theorem hasSaddleSpectrum_iff_cubicDeriv (ha : 0 < a) (hb : 0 < b) {u v : ℝ}
     (h : IsEquilibrium a b 1 2 u v) :
     HasSaddleSpectrum a b 1 2 u v ↔ cubicDeriv a b u < 0 := by
-  have hu := pos_of_cubic_eq_zero ha hb ((isEquilibrium_iff ha hb).1 h).1
-  have hc : 0 < a * (1 + u ^ 2) := by positivity
-  have key := one_sub_loopGain_mul ha hb h
-  rw [hasSaddleSpectrum_iff ha.le hb.le h.1 h.2.1, ← sub_neg]
-  constructor
-  · intro h1
-    by_contra h2
-    push Not at h2
-    nlinarith [mul_nonneg hu.le h2, mul_neg_of_neg_of_pos h1 hc]
-  · intro h1
-    by_contra h2
-    push Not at h2
-    nlinarith [mul_nonneg h2 hc.le, mul_neg_of_pos_of_neg hu h1]
+  obtain ⟨c, hc, key⟩ := exists_pos_one_sub_loopGain_eq_mul ha hb h
+  rw [hasSaddleSpectrum_iff ha.le hb.le h.1 h.2.1, ← sub_neg, key]
+  simp [mul_neg_iff, hc, not_lt_of_ge hc.le]
 
 theorem nullclinesTangent_iff_cubicDeriv (ha : 0 < a) (hb : 0 < b) {u v : ℝ}
     (h : IsEquilibrium a b 1 2 u v) :
     NullclinesTangent a b 1 2 u v ↔ cubicDeriv a b u = 0 := by
-  have hu := pos_of_cubic_eq_zero ha hb ((isEquilibrium_iff ha hb).1 h).1
-  have hc : 0 < a * (1 + u ^ 2) := by positivity
-  have key := one_sub_loopGain_mul ha hb h
-  rw [nullclinesTangent_iff_of_isEquilibrium h]
-  constructor
-  · intro hP
-    rw [hP, sub_self, zero_mul] at key
-    exact (mul_eq_zero.1 key.symm).resolve_left hu.ne'
-  · intro hD
-    rw [hD, mul_zero] at key
-    linarith [(mul_eq_zero.1 key).resolve_right hc.ne']
+  obtain ⟨c, hc, key⟩ := exists_pos_one_sub_loopGain_eq_mul ha hb h
+  rw [nullclinesTangent_iff_of_isEquilibrium h, eq_comm, ← sub_eq_zero, key, mul_eq_zero,
+    or_iff_right hc.ne']
 
 /-- Two distinct roots `r, s` of `cubic a b` determine the third, `a - r - s` (Vieta). -/
 theorem cubic_eq_of_roots {r s : ℝ} (hr : cubic a b r = 0) (hs : cubic a b s = 0) (hrs : r ≠ s)

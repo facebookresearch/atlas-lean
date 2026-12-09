@@ -9,28 +9,11 @@ $$x_0 = \frac{M_1}{M_0}, \qquad \Delta = \frac{\sqrt{3}}{M_0} \sqrt{M_0 M_2 - M_
 
 Let $\tilde\phi_\lambda(M_0, M_1, M_2)$ be the value of $\int x^\lambda [f + g] n \, dx$ for this $n$. Assume that $f$ and $g$ are
 piecewise polynomial, with finitely many pieces.
+Assume also that $x\mapsto x^k f(x)$ is Lebesgue integrable on $\mathbb R$ for $k=0,1,2$, and write $b_k=\int_{\mathbb R} x^k f(x)\,dx$. Fix an open time domain $I\subseteq\mathbb R$. A triple of real moment trajectories satisfies the approximation exactly when the moment conditions above and the differential equations below hold for every $t\in I$.
 
 The approximation is the closed system of three ordinary differential equations
 
 $$M_0' = b_0 - \tilde\phi_0, \qquad M_1' + v(t) M_0 = b_1 - \tilde\phi_1, \qquad M_2' + 2 v(t) M_1 = b_2 - \tilde\phi_2 .$$
-
-## Remarks
-
-These remarks are background from the source; they are not part of the definition.
-
-- This $n$ has the moments $\int x^\lambda n \, dx = M_\lambda$ for $\lambda = 0, 1, 2$.
-
-- Since $f$ and $g$ are piecewise polynomial, $\tilde\phi_\lambda$ is an explicit combination of the partial moments
-
-    $$\int_{c_1}^{c_2} x^\lambda n \, dx = \frac{1}{\lambda + 1} \, \frac{M_0^2}{2 \sqrt{3} \sqrt{M_0 M_2 - M_1^2}} \Bigl[ x^{\lambda + 1} \Bigr]_{x = \min(\max(x_0 - \Delta, c_1), x_0 + \Delta)}^{\max(\min(x_0 + \Delta, c_2), x_0 - \Delta)} .$$
-
-- Zahalak's original approximation is the same construction with a Gaussian in place of the uniform distribution.
-
-## Depends on
-
-- [Moment equations of the Huxley crossbridge model](moment-equations-of-the-huxley-crossbridge-model.md), for the moment equations and the constants $b_\lambda$
-
-## Proof depends on
 
 ## Sources
 
