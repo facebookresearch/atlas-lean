@@ -1,14 +1,14 @@
-# Zero dimension exponent for log-concave sampling
+# Claimed zero dimension exponent for log-concave sampling
+
+OpenAI's preprint of 26 September 2026 is cited for the following claim (Theorem 1.1). The source is a preprint; no published version is listed.
 
 Let $Q(d)$ denote the least worst-case budget for exact value-and-gradient queries in dimension $d$. The budget bounds the number of queries on each execution. A single measurable adaptive sampler in that dimension must work for every admissible potential, with total variation error at most $1/10$ on the full output law (the supremum over measurable events).
 
-Call a real $\gamma\ge 0$ admissible if, for every $\eta>0$, there is a dimension $d_0$ such that $Q(d)\le d^{\gamma+\eta}$ for every integer $d\ge d_0$. The query budget grows without bound, but its optimal dimension exponent is zero:
+Call a real $\gamma\ge 0$ admissible if, for every $\eta>0$, there is a dimension $d_0$ such that $Q(d)\le d^{\gamma+\eta}$ for every integer $d\ge d_0$. The claim is that the query budget grows without bound while its optimal dimension exponent is zero:
 
 $$
 \gamma_* := \inf\{\gamma\ge 0 : \gamma\text{ is admissible}\}=0.
 $$
-
-Indeed, use the upper bound with exponent $\eta/2$. Eventually $C_{\eta/2}\le d^{\eta/2}$, so $Q(d)\le d^\eta$ and $0$ itself is admissible. No admissible exponent is negative by definition. The logarithmic lower bound explains why exponent zero does not mean a bounded number of queries; it is not needed to absorb the constant in the upper bound.
 
 ## Depends on
 
@@ -16,8 +16,8 @@ Indeed, use the upper bound with exponent $\eta/2$. Eventually $C_{\eta/2}\le d^
 
 ## Proof depends on
 
-- [Subpolynomial upper bound for log-concave sampling](subpolynomial-query-upper-bound.md)
-- [Logarithmic lower bound for log-concave sampling](logarithmic-query-lower-bound.md)
+- [Claimed subpolynomial upper bound for log-concave sampling](subpolynomial-query-upper-bound.md)
+- [Claimed logarithmic lower bound for log-concave sampling](logarithmic-query-lower-bound.md)
 
 ## Sources
 

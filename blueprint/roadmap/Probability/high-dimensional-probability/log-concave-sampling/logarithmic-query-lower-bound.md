@@ -1,4 +1,6 @@
-# Logarithmic lower bound for log-concave sampling
+# Claimed logarithmic lower bound for log-concave sampling
+
+OpenAI's preprint of 26 September 2026 is cited for the following claim (Theorem 9.1). The source is a preprint; no published version is listed.
 
 There are an absolute constant $c>0$ and an integer $d_0\ge 2$ such that the worst-case value-and-gradient query complexity satisfies
 
@@ -8,7 +10,7 @@ $$
 
 where $\log$ is the natural logarithm. The sampler may use private randomness and choose queries adaptively, but a budget $q$ must hold on every run. With $q<c\log d$, no such sampler in dimension $d\ge d_0$ can keep its output law within $1/10$ of the target in total variation for every admissible potential.
 
-The hard inputs can already be taken to be quadratics $V(x)=x^{\mathsf T}Ax/2$ with $A$ symmetric and $I\preceq A\preceq 2I$. The gradient reply is $Ax$, so the value reply reveals nothing further. The target is the Gaussian law with mean zero and covariance $A^{-1}$. The error criterion compares the probabilities of all measurable events, not just the moments of the output.
+The preprint claims this lower bound even for quadratics $V(x)=x^{\mathsf T}Ax/2$ with $A$ symmetric and $I\preceq A\preceq 2I$. The gradient reply is $Ax$, so the value reply reveals nothing further. The target is the Gaussian law with mean zero and covariance $A^{-1}$. The error criterion compares the probabilities of all measurable events, not just the moments of the output.
 
 ## Depends on
 
@@ -16,7 +18,7 @@ The hard inputs can already be taken to be quadratics $V(x)=x^{\mathsf T}Ax/2$ w
 
 ## Proof depends on
 
-- [Positivity and finiteness of the Gibbs partition function](gibbs-partition-positive-finite.md)
+- [Statement on positivity and finiteness of the Gibbs partition function](gibbs-partition-positive-finite.md)
 
 ## Sources
 
