@@ -32018,6 +32018,7 @@
   "WantedExt/Economics/LundbergStockInvestmentWanted": {"to": "Economics/actuarial-mathematics", "title": "Ruin and dividend theory"},
   "WantedExt/Economics/MarkovMultiplicativeProcessWithResetWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/MarriageMarketWithNoisySignalsWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
+  "WantedExt/Economics/MelitzIndustryEquilibriumWanted": {"to": "Economics/international-economics", "title": "Heterogeneous firms and selection (Melitz model)"},
   "WantedExt/Economics/MenuSupportFunctionsWanted": {"to": "Economics/choice-and-utility", "title": "Menu preferences and temptation"},
   "WantedExt/Economics/NewKeynesianPhillipsCurveWanted": {"to": "Economics/macroeconomic-models", "title": "Dynamic and stochastic macroeconomics"},
   "WantedExt/Economics/NondifferentiableFunctionalImpossibilityWanted": {"to": "Economics/econometric-theory", "title": "Inference under moment inequalities", "folder": "moment-inequality-inference"},
