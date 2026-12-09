@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Support
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Independence.Basic
@@ -47,7 +48,7 @@ structure MarketData (N : ℕ) where
   profit : unitInterval → ℝ
 
 def postedWages (N : ℕ) (M : MarketData N) : Set unitInterval :=
-  {w | ∃ f ∈ Icc (0 : ℝ) 1, M.wage f = w}
+  (M.firms.map M.wage).support
 
 def bestOffers (N : ℕ) (a : Fin N → unitInterval) (o : Fin N → Bool) : Set (Fin N) :=
   {k | o k = true ∧ ∀ l, o l = true → a l ≤ a k}
@@ -66,12 +67,17 @@ structure IsDirectedSearchMarket (b : ℝ) (N : ℕ) (M : MarketData N) : Prop w
   firm_population : M.firms = volume.restrict (Icc (0 : ℝ) 1)
   measurable_wages : Measurable M.wage
   applications_to_firms : ∀ σ : ℝ → unitInterval,
-    ∀ᵐ a ∂(M.strategy σ : Measure (Fin N → ℝ)), ∀ k, a k ∈ Icc (0 : ℝ) 1
+    ∀ᵐ a ∂(M.strategy σ : Measure (Fin N → ℝ)),
+      (∀ k, a k ∈ Icc (0 : ℝ) 1) ∧ Function.Injective a
   anonymous_strategy : ∀ (σ : ℝ → unitInterval) (e : ℝ ≃ ℝ),
     Measurable σ → Measurable e → Measurable e.symm →
     MeasurePreserving e M.firms M.firms →
     (M.strategy (σ ∘ e.symm) : Measure (Fin N → ℝ)) =
       (M.strategy σ : Measure (Fin N → ℝ)).map (fun a k => e (a k))
+  wage_portfolio_response : ∀ (σ τ : ℝ → unitInterval),
+    Measurable σ → Measurable τ → M.firms.map σ = M.firms.map τ →
+    (M.strategy σ : Measure (Fin N → ℝ)).map (fun a k => σ (a k)) =
+      (M.strategy τ : Measure (Fin N → ℝ)).map (fun a k => τ (a k))
   integrable_queues : Integrable (fun f => (M.queue (M.wage f) : ℝ)) M.firms
   application_flow : ∀ s : Set ℝ, MeasurableSet s →
     (∫ f in s, (M.queue (M.wage f) : ℝ) ∂M.firms) =
@@ -128,36 +134,44 @@ structure IsDirectedSearchMarket (b : ℝ) (N : ℕ) (M : MarketData N) : Prop w
   profit_formula : ∀ w ∈ postedWages N M,
     M.profit w = (M.q w : ℝ) * (1 - (M.psi w : ℝ)) * (1 - (w : ℝ))
 
-/-- **Directed search market with several applications per worker.** The type of markets is
-exactly the subtype of `MarketData N` satisfying the following conditions. A market consists of
-workers with Lebesgue measure on `[0,b]` and firms with Lebesgue measure on `[0,1]`, each
-offering one job, a measurable posted wage profile in `[0,1]`, and one common mixed strategy
-for `N` applications to firm labels. The strategy observes the wage profile and is invariant
-under measurable relabelings preserving the firm population. Application flow into each
-measurable set of firms equals its integrated queue length; total worker mass is `b`. The
-measurable applicant-profile law records the complete application wage vector and the index
-of the application to the selecting firm. Its queue-weighted measure on firms and profiles
-equals the marked application flow from the common strategy; thus it is the conditional
-profile law of an incoming, uniformly selected applicant.
+/-- **Directed search market with several applications per worker.**
 
-At posted wages, arrivals have Poisson law with mean `λ(w)`, selection from `n` applicants is
-uniform on `Fin n` (zero measure when `n = 0`), and
-`q(w) = 1 - exp(-λ(w))`. A tagged applicant faces this Poisson number of other applicants,
-so its offer probability averages the chance of selecting label zero among `n + 1` applicants.
-For `λ(w) > 0`, `p(w) = (1 - exp(-λ(w))) / λ(w)`; at zero queue we explicitly extend this by
-`p(w) = 1`, the sole tagged applicant convention. This extension makes the displayed quotient
-precise and is not an assertion about the manuscript's treatment of zero queues.
+Let $b>0$ be the worker mass and let $N\ge 1$ be the number of applications per worker.
+Workers and one-vacancy firms have Lebesgue measure on $[0,b]$ and $[0,1]$, respectively.
+Firms post a measurable wage profile with values in $[0,1]$. Let $F$ be the resulting wage
+distribution and $W$ its support. After observing the postings, each worker uses the same
+mixed strategy to apply to $N$ distinct firms; those firms may post equal wages. The law of
+the application wages depends only on $F$. Relabelling firms by a measurable, measure-preserving
+bijection with measurable inverse relabels the applications in the same way.
 
-Offer indicators have independent Bernoulli laws. Acceptance is uniform among offered
-applications with maximal wage, and is zero measure when there are no offers. Match output is
-`1`, with payoffs `w` and `1-w`. Expected worker payoff is the integral of accepted wage; for
-ordered application wages it is `∑ k, p(wₖ) wₖ ∏ l > k, (1-p(wₗ))`. The chosen-applicant law
-is obtained from this profile law by forcing the selecting firm's offer and drawing all other
-offers independently with their Bernoulli probabilities `p`. It is conditional on the firm
-having selected an applicant; `ψ(w)` is its probability of accepting another application under
-the same acceptance rule. Profit is `q(w) (1-ψ(w)) (1-w)`.
-These are defining consistency conditions, not an equilibrium or existence assertion.
-Queue laws and formulas are required only at posted wages.
+For a wage $w$, let $\lambda(w)$ be its nonnegative queue length. The queue is integrable
+over firms. For every measurable set of firms, its integrated queue equals $b$ times the
+expected number of one worker's applications to that set. Mark each application by the
+worker's entire wage portfolio and the index of that application. The law of this marked
+profile varies measurably with the firm's wage. Weighting that law by the firm's queue
+and integrating over firms gives the incoming marked application flow, on every measurable
+set of firm–mark pairs. At $w\in W$ the tagged wage is $w$ and all portfolio wages lie in $W$
+almost surely under this law.
+
+For $w\in W$, arrivals are Poisson with mean $\lambda(w)$. A firm receiving applications
+offers its vacancy to one uniformly chosen applicant; it makes no offer if there are none.
+The probability of receiving any application is $q(w)=1-e^{-\lambda(w)}$. A tagged applicant
+faces a Poisson number of other applicants with that mean. Its offer probability is
+$p(w)=(1-e^{-\lambda(w)})/\lambda(w)$ for $\lambda(w)>0$, and $p(w)=1$ for $\lambda(w)=0$.
+
+For a portfolio of wages in $W$, offers are independent Bernoulli draws with their respective
+probabilities. The worker accepts a highest offered wage, uniformly among ties; no offer
+means no acceptance. A match produces one unit: the worker gets the wage and the firm gets
+the remainder. A worker's expected utility is the expected accepted wage, zero without an
+offer. For ordered wages $w_1\le\cdots\le w_N$ it is
+
+$$U(w_1,\ldots,w_N)=\sum_{k=1}^N p(w_k)w_k\prod_{l>k}(1-p(w_l)).$$
+
+For a firm at $w\in W$, draw the marked profile from its applicant-profile law, force the
+tagged offer and draw the other offers independently at their portfolio wages. Let $\psi(w)$
+be the probability under this law that the worker accepts a different offer. The firm's
+expected profit is $q(w)(1-\psi(w))(1-w)$. These conditions define the market data; they
+do not impose equilibrium, an off-support deviation rule or an existence assertion.
 
 Source: M. Galenianos and P. Kircher, "Directed search with multiple job applications",
 Journal of Economic Theory 144(2), 445–471 (2009),
