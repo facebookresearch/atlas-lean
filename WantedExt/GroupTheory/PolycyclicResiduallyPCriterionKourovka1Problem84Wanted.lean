@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.PolycyclicResiduallyPCriterionKourovka1Problem8
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.84 (A. L.
-Shmel'kin). UnsolvedMath record UM-00700073 (`KOU-1.84`), dataset ulamai/UnsolvedMath v1.8.0.
+Shmel'kin). UnsolvedMath record UM-00700073 (`KOU-1.84`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Polycyclic is `IsPolycyclic` of `GroupClassesShared`: a finite subnormal series with cyclic factors
 (by Hirsch's theorem, equivalently soluble with every subgroup finitely generated). Residually a

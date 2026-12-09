@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/GirthCycleLengthsErdosProblem752Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7315776c95d5bb38b7728a0f1f83d2529ed5f4e17fc84b261a51f7af9a1b94b5", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8776494368ad0a153026f9c06284ddb5085522c6cdfe975b46b12b7ea8186ece"}
+  ]
+}
