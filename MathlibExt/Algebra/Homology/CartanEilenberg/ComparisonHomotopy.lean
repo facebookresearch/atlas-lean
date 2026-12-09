@@ -380,6 +380,53 @@ theorem homotopyCategoryIso_inv {L : ChainComplex C ℕ}
     (homotopyCategoryIso P Q).inv = homotopyClassMap Q P (𝟙 L) :=
   rfl
 
+/-- In an abelian category, the canonical comparison of a Cartan–Eilenberg resolution with itself
+is the identity isomorphism of its bicomplex in the resolution-direction homotopy category. -/
+@[simp]
+theorem homotopyCategoryIso_refl {L : ChainComplex C ℕ}
+    (P : CartanEilenbergResolution L) :
+    homotopyCategoryIso P P = Iso.refl
+      ((HomotopyCategory.quotient (ChainComplex C ℕ) (ComplexShape.down ℕ)).obj P.bicomplex) := by
+  apply Iso.ext
+  change (homotopyCategoryIso P P).hom = 𝟙 _
+  exact (homotopyCategoryIso_hom P P).trans (homotopyClassMap_id P)
+
+/-- In an abelian category, reversing the canonical isomorphism between two Cartan–Eilenberg
+resolutions of the same complex gives the canonical comparison in the opposite direction. -/
+@[simp]
+theorem homotopyCategoryIso_symm {L : ChainComplex C ℕ}
+    (P Q : CartanEilenbergResolution L) :
+    (homotopyCategoryIso P Q).symm = homotopyCategoryIso Q P := by
+  apply Iso.ext
+  change (homotopyCategoryIso P Q).inv = (homotopyCategoryIso Q P).hom
+  exact (homotopyCategoryIso_inv P Q).trans (homotopyCategoryIso_hom Q P).symm
+
+/-- In an abelian category, the canonical bicomplex comparisons for three Cartan–Eilenberg
+resolutions of one complex compose to the canonical comparison between the first and third. -/
+theorem homotopyCategoryIso_trans {L : ChainComplex C ℕ}
+    (P Q S : CartanEilenbergResolution L) :
+    homotopyCategoryIso P Q ≪≫ homotopyCategoryIso Q S = homotopyCategoryIso P S := by
+  apply Iso.ext
+  change (homotopyCategoryIso P Q).hom ≫ (homotopyCategoryIso Q S).hom =
+    (homotopyCategoryIso P S).hom
+  simpa only [homotopyCategoryIso_hom, Category.id_comp] using
+    (homotopyClassMap_comp P Q (𝟙 L) (R := S) (h := 𝟙 L)).symm
+
+/-- In an abelian category, changing the chosen Cartan–Eilenberg resolutions on both ends of a
+nonnegative chain map commutes with its canonical resolution-direction homotopy-class map. -/
+theorem homotopyCategoryIso_naturality {L₁ L₂ : ChainComplex C ℕ}
+    (P Q : CartanEilenbergResolution L₁) (P' Q' : CartanEilenbergResolution L₂)
+    (g : L₁ ⟶ L₂) :
+    (homotopyCategoryIso P Q).hom ≫ homotopyClassMap Q Q' g =
+      homotopyClassMap P P' g ≫ (homotopyCategoryIso P' Q').hom := by
+  rw [homotopyCategoryIso_hom, homotopyCategoryIso_hom]
+  calc
+    _ = homotopyClassMap P Q' ((𝟙 L₁) ≫ g) :=
+      (homotopyClassMap_comp P Q (𝟙 L₁) (R := Q') (h := g)).symm
+    _ = homotopyClassMap P Q' g := by rw [Category.id_comp]
+    _ = homotopyClassMap P Q' (g ≫ 𝟙 L₂) := by rw [Category.comp_id]
+    _ = _ := homotopyClassMap_comp P P' g (R := Q') (h := 𝟙 L₂)
+
 end CartanEilenbergResolution
 
 section Functor
@@ -436,6 +483,22 @@ noncomputable def cartanEilenbergResolutions_obj_iso (L : ChainComplex C ℕ)
         (ComplexShape.down ℕ)).obj P.bicomplex :=
   CartanEilenbergResolution.homotopyCategoryIso
     (CartanEilenbergResolution.of L) P
+
+/-- In an abelian category with projective resolutions, the comparison from the chosen
+Cartan–Eilenberg resolution functor to arbitrary resolutions of the source and target commutes
+with the homotopy-class map of every nonnegative chain map. -/
+theorem cartanEilenbergResolutions_obj_iso_naturality {L₁ L₂ : ChainComplex C ℕ}
+    (g : L₁ ⟶ L₂) (P : CartanEilenbergResolution L₁) (Q : CartanEilenbergResolution L₂) :
+    (cartanEilenbergResolutions C).map g ≫ (cartanEilenbergResolutions_obj_iso L₂ Q).hom =
+      (cartanEilenbergResolutions_obj_iso L₁ P).hom ≫
+        CartanEilenbergResolution.homotopyClassMap P Q g := by
+  change CartanEilenbergResolution.homotopyClassMap
+      (CartanEilenbergResolution.of L₁) (CartanEilenbergResolution.of L₂) g ≫
+        (CartanEilenbergResolution.homotopyCategoryIso (CartanEilenbergResolution.of L₂) Q).hom =
+    (CartanEilenbergResolution.homotopyCategoryIso (CartanEilenbergResolution.of L₁) P).hom ≫
+      CartanEilenbergResolution.homotopyClassMap P Q g
+  exact (CartanEilenbergResolution.homotopyCategoryIso_naturality
+    (CartanEilenbergResolution.of L₁) P (CartanEilenbergResolution.of L₂) Q g).symm
 
 end Functor
 

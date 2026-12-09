@@ -436,4 +436,80 @@ example :
       (HomotopyCategory.quotient (ChainComplex C ℕ) (ComplexShape.down ℕ)).obj P.bicomplex :=
   cartanEilenbergResolutions_obj_iso base P
 
+private abbrev canonicalResolution := CartanEilenbergResolution.of base
+
+private abbrev choiceComparison := cartanEilenbergResolutions_obj_iso base P
+
+private theorem chosen_transport_nonzero :
+    (cartanEilenbergResolutions C).map (scaleBase 2) ≫ choiceComparison.hom ≠ 0 := by
+  intro h
+  have hz : (cartanEilenbergResolutions C).map (scaleBase 2) = 0 :=
+    (cancel_mono choiceComparison.hom).1 (by simpa only [zero_comp] using h)
+  rw [cartanEilenbergResolutions_map (scaleBase 2) (selectedComparison 2)] at hz
+  exact scalar_class_nonzero canonicalResolution 2 (by norm_num) (selectedComparison 2) hz
+
+private theorem comparison_round_trip :
+    (CartanEilenbergResolution.homotopyCategoryIso P canonicalResolution).hom ≫
+      (CartanEilenbergResolution.homotopyCategoryIso canonicalResolution P).hom =
+        𝟙 ((HomotopyCategory.quotient (ChainComplex C ℕ)
+          (ComplexShape.down ℕ)).obj P.bicomplex) := by
+  have h := (CartanEilenbergResolution.homotopyCategoryIso_trans P canonicalResolution P).trans
+    (CartanEilenbergResolution.homotopyCategoryIso_refl P)
+  simpa only [Iso.trans_hom, Iso.refl_hom] using congrArg Iso.hom h
+
+-- Different resolution choices retain the same nonzero scalar class and its composition.
+example : CartanEilenbergResolution.homotopyCategoryIso P P = Iso.refl
+    ((HomotopyCategory.quotient (ChainComplex C ℕ)
+      (ComplexShape.down ℕ)).obj P.bicomplex) :=
+  CartanEilenbergResolution.homotopyCategoryIso_refl P
+
+example :
+    (CartanEilenbergResolution.homotopyCategoryIso canonicalResolution P).symm =
+      CartanEilenbergResolution.homotopyCategoryIso P canonicalResolution :=
+  CartanEilenbergResolution.homotopyCategoryIso_symm canonicalResolution P
+
+example :
+    CartanEilenbergResolution.homotopyCategoryIso P canonicalResolution ≪≫
+        CartanEilenbergResolution.homotopyCategoryIso canonicalResolution P =
+      CartanEilenbergResolution.homotopyCategoryIso P P :=
+  CartanEilenbergResolution.homotopyCategoryIso_trans P canonicalResolution P
+
+example :
+    (CartanEilenbergResolution.homotopyCategoryIso canonicalResolution P).hom ≫
+        CartanEilenbergResolution.homotopyClassMap P P (scaleBase 2) =
+      CartanEilenbergResolution.homotopyClassMap canonicalResolution canonicalResolution
+          (scaleBase 2) ≫
+        (CartanEilenbergResolution.homotopyCategoryIso canonicalResolution P).hom :=
+  CartanEilenbergResolution.homotopyCategoryIso_naturality
+    canonicalResolution P canonicalResolution P (scaleBase 2)
+
+example :
+    (cartanEilenbergResolutions C).map (scaleBase 2) ≫ choiceComparison.hom =
+      choiceComparison.hom ≫ CartanEilenbergResolution.homotopyClassMap P P (scaleBase 2) :=
+  cartanEilenbergResolutions_obj_iso_naturality (scaleBase 2) P P
+
+example : (cartanEilenbergResolutions C).map (scaleBase 2) ≫ choiceComparison.hom ≠ 0 :=
+  chosen_transport_nonzero
+
+example :
+    choiceComparison.hom ≫ CartanEilenbergResolution.homotopyClassMap P P (scaleBase 2) ≠ 0 := by
+  intro h
+  have he := cartanEilenbergResolutions_obj_iso_naturality (scaleBase 2) P P
+  exact chosen_transport_nonzero (he.trans h)
+
+example :
+    (CartanEilenbergResolution.homotopyCategoryIso P canonicalResolution).hom ≫
+        (CartanEilenbergResolution.homotopyCategoryIso canonicalResolution P).hom ≫
+        CartanEilenbergResolution.homotopyClassMap P P (scaleBase 3) =
+      CartanEilenbergResolution.homotopyClassMap P P (scaleBase 3) := by
+  rw [← Category.assoc, comparison_round_trip, Category.id_comp]
+
+example :
+    (CartanEilenbergResolution.homotopyCategoryIso P canonicalResolution).hom ≫
+        (CartanEilenbergResolution.homotopyCategoryIso canonicalResolution P).hom ≫
+        CartanEilenbergResolution.homotopyClassMap P P (scaleBase 3) ≠ 0 := by
+  rw [← Category.assoc, comparison_round_trip, Category.id_comp,
+    CartanEilenbergResolution.homotopyClassMap_eq P P (scaleBase 3) (liftComparison 3)]
+  exact scalar_class_nonzero P 3 (by norm_num) (liftComparison 3)
+
 end ComparisonHomotopyValueTests
