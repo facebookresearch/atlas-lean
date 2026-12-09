@@ -35,7 +35,8 @@ its signature and docstring unchanged; the namespace is this module's.
 
 * P. A. Pathak, T. Sönmez, M. U. Ünver and M. B. Yenmez, *Fair allocation of vaccines,
   ventilators and antiviral treatments: Leaving no ethical value behind in health care rationing*,
-  Management Science (2024), Section 3 and Appendix C.1.
+  Management Science 70(6) (2024), 3999–4036; numbering of arXiv:2008.00374v3 (the version read),
+  Section 3 and Appendix C.1.
 -/
 
 @[expose] public section
