@@ -1,3 +1,4 @@
 # Discrete eco-epidemiological models
 
-- [Extinction and persistence thresholds for infected prey in a nonstandard discrete model](extinction-and-persistence-thresholds-for-infected-prey-in-a-nonstandard-discrete-model.md)
+- [Infected prey extinction in a discrete model](infected-prey-extinction-in-a-discrete-model.md)
+- [Infected prey persistence in a discrete model](infected-prey-persistence-in-a-discrete-model.md)
