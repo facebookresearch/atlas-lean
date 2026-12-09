@@ -8,60 +8,68 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Probability.Statistics.RarefiedReference
-public import Mathlib.Probability.Distributions.Binomial
+public import Domains.Biology.Omics.RarefiedReference
+public import MathlibExt.Probability.Distributions.Multinomial
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # Conditional inference for rarefied reference counts
 
-The conditional binomial identity and the level bound below use joint probabilities on each
-stratum of observed totals. This avoids dividing by the probability of an impossible stratum.
-The level bound also tests against arbitrary measurable events of the trait vector, so it does
-not require individual trait values to have positive probability. Only a positive observed
-minimum is eligible. The original sampling depths need not be equal or independent of the traits.
+The conditional binomial identity and the level bound are expressed as joint probabilities on
+strata, so neither divides by the probability of a possibly impossible event.
 
-Source: B. Brill, A. Amir and R. Heller, arXiv:1904.08937, §2 (Definition 2.1 and (2.2)),
-§3 (Propositions 1 and 2), Appendix A (Lemma 1), <https://arxiv.org/abs/1904.08937>.
+Source: B. Brill, A. Amir and R. Heller, *Testing for differential abundance in compositional
+counts data, with application to microbiome studies*, Ann. Appl. Stat. 16(4) (2022), 2648–2671,
+[doi:10.1214/22-AOAS1607](https://doi.org/10.1214/22-AOAS1607). Numbering follows
+[arXiv:1904.08937v5](https://arxiv.org/abs/1904.08937v5), §§2–3 and Appendix A.
 -/
 
-namespace RarefiedReference
+namespace Domains.Biology.Omics.RarefiedReference
 
 open Finset MeasureTheory ProbabilityTheory
 
-/-- Appendix A, Lemma 1. Fix the categorical law, original depth and observed augmented total
-`t`. If `d ≤ t`, the chance of `k` target hits after a uniform draw of `d` distinct positions,
-jointly with observing `t`, is the mass of that stratum times the binomial probability.
-On fixing all sample totals the common minimum is such a fixed `d`; it is not chosen after
-seeing how many hits there are. -/
+/-- **Conditional binomial law of the rarefied target count.** Let counts have the
+multinomial law at depth `n` and categorical law `p` on a finite set, with positive augmented
+mass. For `d ≤ t`, the joint mass of augmented total `t` and `k` target hits in a uniform
+size-`d` draw equals the mass of that stratum times the binomial mass at `k` with `d` trials
+and success probability `c.targetShare p`. Source: Brill, Amir and Heller, Appendix A,
+Lemma 1 (arXiv v5), written without dividing by the stratum mass. -/
 theorem_wanted conditionalRarefiedCount {C : Type*} [Fintype C] [DecidableEq C]
     (c : Contrast C) (p : PMF C) (hpos : 0 < setMass c.augmented p)
     (n t d k : ℕ) (hd : d ≤ t) :
-    multinomialMean p n (fun x ↦ if c.total x = t then
-      (drawProbability t (x c.target) d k : ℝ) else 0) =
-    multinomialMean p n (fun x ↦ if c.total x = t then 1 else 0) *
-      (binomial d (c.targetShare p)).real {k}
+    let mass := multinomialReal n (fun a ↦ (p a).toReal)
+    (∑ x ∈ piAntidiag univ n, if c.total x = t then
+      mass x * hypergeometricReal t (x c.target) d k else 0) =
+      (∑ x ∈ piAntidiag univ n, if c.total x = t then mass x else 0) *
+        (binomial d (c.targetShare p)).real {k}
 
-/-- Proposition 2, conditional on the latent composition `p`. `ν` is the conditional law
-of the original depth at that composition, not an independent or fixed-depth assumption.
-Normalizing by the observed total, with zero assigned when it vanishes, multiplies the
-population share by the conditional probability of a positive total. -/
+/-- **Mean of a count normalized by the observed total.** Fix a categorical law `p` on a
+finite set with positive augmented mass and any conditional depth law `ν` at this `p`.
+For multinomial counts `X` at that depth, the expectation of
+`X_target / max(1, augmented total)` equals the population target share times the probability
+that the augmented total is positive. Source: Brill, Amir and Heller, Proposition 2 (arXiv v5). -/
 theorem_wanted meanNormalizedCount {C : Type*} [Fintype C] [DecidableEq C]
     (c : Contrast C) (p : PMF C) (hpos : 0 < setMass c.augmented p) (ν : PMF ℕ) :
-    (∑' n, (ν n).toReal * multinomialMean p n (fun x ↦ (x c.target : ℝ) / max 1 (c.total x))) =
-    (c.targetShare p : ℝ) * ∑' n, (ν n).toReal *
-      multinomialMean p n (fun x ↦ if 0 < c.total x then 1 else 0)
+    let mass n := multinomialReal n (fun a ↦ (p a).toReal)
+    (∑' n, (ν n).toReal * ∑ x ∈ piAntidiag univ n,
+      mass n x * ((x c.target : ℝ) / max 1 (c.total x))) =
+      (c.targetShare p : ℝ) * ∑' n, (ν n).toReal * ∑ x ∈ piAntidiag univ n,
+        if 0 < c.total x then mass n x else 0
 
-/-- Conditional level at most `α` for an appropriate test of the rarefied counts against
-the traits. Latent observations have the product of a common law `μ`. Given them, original
-counts arise from independent categorical trials, and each row is independently subsampled
-once. The augmented composition is independent of the trait, original depth, and augmented
-mass *jointly*. No independence of the observed response is assumed.
+/-- **Level on an eligible stratum.** Take finitely many nonempty-indexed i.i.d. latent
+rows of probability law `μ` with measurable cell masses, original depth and trait; given each
+row, sample its multinomial counts independently. Assume `IsReference` (Definition 2.1), and
+`JointNull`: the full augmented composition is independent of the tuple of trait, depth and
+augmented mass. Let `0 ≤ α ≤ 1` and suppose the rule is measurable in the traits at each
+response and `OrbitCalibrated` at `α` on every permutation orbit at fixed traits. For any
+total vector `t` with positive minimum and measurable trait event `B`, the joint probability
+of rejection, totals `t` and traits in `B` is at most `α` times the probability of totals `t`
+and traits in `B`.
 
-For every vector `t` of observed augmented totals with positive minimum and every measurable
-trait event `B`, the probability of rejection on that stratum and event is at most `α` times
-their joint probability. Summing over the eligible strata gives level control there. -/
+Source: Proposition 1 of Brill, Amir and Heller (arXiv v5), with the joint-independence
+hypothesis used in Appendix A in place of (2.2). The display makes the strata and the class
+of calibrated rules explicit; the source does not state this stratum-wise inequality verbatim. -/
 theorem_wanted rarefiedReferenceTest_level {I C Ω T : Type*} [Fintype I] [DecidableEq I]
     [Nonempty I] [Fintype C] [DecidableEq C] [MeasurableSpace Ω] [MeasurableSpace T]
     (c : Contrast C) (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -73,9 +81,12 @@ theorem_wanted rarefiedReferenceTest_level {I C Ω T : Type*} [Fintype I] [Decid
     (t : I → ℕ) (ht : 0 < commonDepth t) (B : Set (I → T)) (hB : MeasurableSet B) :
     let sample := Measure.pi (fun _ : I ↦ μ)
     let event := {w : I → Ω | (y ∘ w) ∈ B}
-    (∫ w in event, matrixMean (p ∘ w) (n ∘ w) (fun x ↦ if (fun i ↦ c.total (x i)) = t then
-      (((c.testProbability x (y ∘ w) reject).getD 0 : ℚ) : ℝ) else 0) ∂sample) ≤
-    α * ∫ w in event, matrixMean (p ∘ w) (n ∘ w) (fun x ↦
-      if (fun i ↦ c.total (x i)) = t then 1 else 0) ∂sample
+    let weights (w : I → Ω) (x : I → C → ℕ) :=
+      ∏ i, multinomialReal (n (w i)) (fun a ↦ (p (w i) a).toReal) (x i)
+    let matrices (w : I → Ω) := Fintype.piFinset fun i ↦ piAntidiag (univ : Finset C) (n (w i))
+    (∫ w in event, ∑ x ∈ matrices w, if (fun i ↦ c.total (x i)) = t then
+      weights w x * (((c.testProbability x (y ∘ w) reject).getD 0 : ℚ) : ℝ) else 0 ∂sample) ≤
+      α * ∫ w in event, ∑ x ∈ matrices w, if (fun i ↦ c.total (x i)) = t then
+        weights w x else 0 ∂sample
 
-end RarefiedReference
+end Domains.Biology.Omics.RarefiedReference
