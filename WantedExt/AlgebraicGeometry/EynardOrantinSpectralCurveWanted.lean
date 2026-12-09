@@ -93,7 +93,8 @@ def IsLocalGaloisInvolution {S : Type u} [TopologicalSpace S] [ChartedSpace ℂ 
 `(S, x, y, B)` with exactly the following characterization: `S` is a Hausdorff, second-countable
 complex Riemann surface, `x` and `y` are meromorphic maps to the projective line, the zero locus
 of `dx` is finite with simple zeros, and `dy` is nonzero there. At each such point there is a
-unique nonidentity local holomorphic involution preserving `x`, unique as a germ. The symmetric
+nonidentity local holomorphic involution fixing that point and preserving `x`, unique as a germ
+among such involutions. The symmetric
 bidifferential `B = ω₀,₂` is holomorphic off the diagonal and has expansion
 `((z₁ - z₂)⁻² + O(1)) dz₁ dz₂`, with holomorphic remainder. The local orders also record quadratic
 ramification and the double zero of `(y - y ∘ σ) dx`.
