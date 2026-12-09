@@ -68,12 +68,14 @@ def lineWithOutlier : Prop :=
   (∀ i : Fin 11, i ≠ 2 → |y 2 i - (4 + 0.345 * x 2 i)| ≤ 3 / 200) ∧
   x 2 2 = 13 ∧ y 2 2 = 12.74 ∧ |y 2 2 - (4 + 0.345 * x 2 2)| = 851 / 200
 
-/-- Diagonal leverage scores for a simple linear regression with an intercept:
-`h i = 1/11 + (x i - x̄)²/S_xx`, where `x̄` is the population mean
-(`Causality.popMean`) and `S_xx` is the unnormalized centered sum of squares.
-For set IV, with ten points at `x = 8` and one at `x = 19` (mean `9`,
-`S_xx = 110`), the ten points have leverage `1/10` and the high-leverage point
-has leverage `1`. -/
+/-- Diagonal leverage scores of the simple linear regression with an intercept fitted to quartet
+sample $k$ ($k = 0, 1, 2, 3$ for sets I–IV): for its eleven predictor values
+$x_{k,0}, \ldots, x_{k,10}$, with mean $\bar x = (x_{k,0} + \cdots + x_{k,10})/11$
+(`Causality.popMean`) and unnormalized centered sum of squares
+$S_{xx} = \sum_j (x_{k,j} - \bar x)^2$, the leverage of observation $i$ is
+$h_i = 1/11 + (x_{k,i} - \bar x)^2/S_{xx}$. For set IV ($k = 3$), ten points have $x = 8$ and one
+has $x = 19$, so $\bar x = 9$ and $S_{xx} = 110$; the ten points have leverage $1/11 + 1/110 = 1/10$
+and the point at $x = 19$ has leverage $1/11 + 100/110 = 1$. -/
 def leverage (k : Fin 4) (i : Fin 11) : ℝ :=
   1 / 11 + (x k i - popMean (x k)) ^ 2 / centeredSum (x k) (x k)
 
@@ -86,9 +88,7 @@ their point clouds differ pairwise and exhibit four distinct geometric patterns.
 `0, 1, 2, 3` denote sets I–IV; observation indices are also zero-based. Decimal literals are
 exact real numbers. Means are `Causality.popMean` (dividing by eleven), sample variances are
 `Causality.popVar` (dividing by ten), and correlation uses the unnormalized centered sums.
-Slopes and intercepts are the page's ordinary least-squares formulas `b = S_xy/S_xx` and
-`c = ȳ - b x̄`; the linked least-squares prerequisite justifies these formulas in the proof
-via the normal equations (the page's Expansion), but is not part of the statement.
+Slopes and intercepts are the ordinary least-squares formulas `b = S_xy/S_xx` and `c = ȳ - b x̄`.
 
 The bounds in `summaryBounds` make the sources' rounded summaries precise, without asserting
 exact equality of the response statistics. The geometric predicates are explicit quantitative
