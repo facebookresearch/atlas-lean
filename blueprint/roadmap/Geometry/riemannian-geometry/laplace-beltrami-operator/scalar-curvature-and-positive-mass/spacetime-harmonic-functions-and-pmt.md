@@ -16,7 +16,7 @@ Choosing $v$ aligned with the ADM momentum direction (so the boundary flux yield
 
 $$E - |P| \ge \frac{1}{16\pi} \int_{M_{\mathrm{ext}} \cap \{|\nabla u| > 0\}} \left(\frac{\left|\nabla^2 u + |\nabla u|\,k\right|^2}{|\nabla u|} + 2\bigl(\mu - |J|_g\bigr)|\nabla u|\right) dV_g \ge 0.$$
 
-In the time-symmetric case $k \equiv 0$, $u$ is ordinary $g$-harmonic ($\Delta_g u = 0$) on $M_{\mathrm{ext}}$ with $\partial_\nu u = 0$ on $\partial M_{\mathrm{ext}}$ (minimal boundary), yielding the Bray–Kazaras–Khuri–Stern Riemannian mass formula $m_{\mathrm{ADM}}(g) \ge \frac{1}{16\pi} \int_{M_{\mathrm{ext}} \cap \{|\nabla u| > 0\}} \bigl(\frac{|\nabla^2 u|^2}{|\nabla u|} + R_g |\nabla u|\bigr)\,dV_g$, with equality forcing $(M_{\mathrm{ext}}, g)$ to be isometric to Euclidean $\mathbb{R}^3$.
+In the time-symmetric case $k \equiv 0$, $u$ is ordinary $g$-harmonic ($\Delta_g u = 0$) on $M_{\mathrm{ext}}$ with $\partial_\nu u = 0$ on $\partial M_{\mathrm{ext}}$ (minimal boundary), yielding the Bray–Kazaras–Khuri–Stern Riemannian mass formula $m_{\mathrm{ADM}}(g) \ge \frac{1}{16\pi} \int_{M_{\mathrm{ext}} \cap \{|\nabla u| > 0\}} \bigl(\frac{|\nabla^2 u|^2}{|\nabla u|} + R_g |\nabla u|\bigr)\,dV_g$, so $m_{\mathrm{ADM}}(g) \ge 0$.
 
 ## Depends on
 
