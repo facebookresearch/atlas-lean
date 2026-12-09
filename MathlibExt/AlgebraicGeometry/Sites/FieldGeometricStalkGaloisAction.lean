@@ -335,7 +335,7 @@ theorem fieldGeometricStalk_smul_finite_colimit
   exact fieldGeometricStalk_smul_finite_germ.{u, w} k Ω Q g L c
 
 /-- For a field k, prescribed separable closure Ω, and common-height additive-group sheaf Q, every
-m∈Q_{arη} is the germ of some c∈Q(Spec L) for a finite Galois intermediate field L⊆Ω. The
+m∈Q_{η̄} is the germ of some c∈Q(Spec L) for a finite Galois intermediate field L⊆Ω. The
 germ uses the inclusion point of that same L. -/
 theorem fieldGeometricStalk_finite_rep
     (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w})
@@ -398,7 +398,7 @@ theorem fieldGeometricStalk_finite_fixingSubgroup
     (hs.trans (hx.trans hc))
 
 /-- Let k have prescribed separable closure Ω and G=Gal(Ω/k) carry its Krull topology. For any
-common-height additive-group sheaf Q and m∈Q_{arη}, the subgroup Stab_G(m) is open. It
+common-height additive-group sheaf Q and m∈Q_{η̄}, the subgroup Stab_G(m) is open. It
 contains the open fixing subgroup of a finite Galois representative. -/
 theorem fieldGeometricStalk_stabilizer_isOpen
     (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w})
@@ -424,7 +424,7 @@ def fieldGeometricStalkGaloisObject
   DiscreteAbelianAction.of Gal(Ω/k) (fieldGeometricStalkCarrier.{u, w} k Ω Q)
 
 /-- For a field k, prescribed separable closure Ω, and sheaf morphism τ : Q → Q′, the geometric
-stalk map satisfies S(τ)(g·m)=g·S(τ)(m) for every g∈Gal(Ω/k) and m∈Q_{arη}. Thus it preserves
+stalk map satisfies S(τ)(g·m)=g·S(τ)(m) for every g∈Gal(Ω/k) and m∈Q_{η̄}. Thus it preserves
 the point-induced left actions. -/
 theorem fieldGeometricStalk_map_equivariant
     {Q Q' : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}} (τ : Q ⟶ Q')
@@ -441,8 +441,8 @@ def fieldGeometricStalkGaloisMap
     fieldGeometricStalkGaloisObject.{u, w} k Ω Q ⟶
       fieldGeometricStalkGaloisObject.{u, w} k Ω Q' :=
   DiscreteAbelianAction.ofAddHom
-    ⟨((smallEtaleCommonGeometricStalk.{u, w} (Spec.algebraMap k Ω)).map τ).hom,
-      fieldGeometricStalk_map_equivariant.{u, w} k Ω τ⟩
+    { __ := ((smallEtaleCommonGeometricStalk.{u, w} (Spec.algebraMap k Ω)).map τ).hom
+      map_smul' := fieldGeometricStalk_map_equivariant.{u, w} k Ω τ }
 
 /-- Let Ω be a prescribed separable closure of k. Assign to each common-height additive-group
 sheaf Q its geometric stalk with the point-induced left Galois action, and to τ the same
@@ -500,7 +500,7 @@ theorem fieldGeometricStalk_original_map
         ((liftCoefficients.{u, w} (Spec (.of k))).map f) := rfl
 
 /-- Let Ω be a prescribed separable closure of k, G=Gal(Ω/k) with the Krull topology, and Q a
-common-height additive-group sheaf. The map G×Q_{arη} → Q_{arη}, (g,m)↦g·m, is continuous
+common-height additive-group sheaf. The map G×Q_{η̄} → Q_{η̄}, (g,m)↦g·m, is continuous
 when the stalk has its discrete topology. -/
 theorem fieldGeometricStalk_continuous_action
     (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}) :
