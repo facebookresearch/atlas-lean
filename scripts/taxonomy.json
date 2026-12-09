@@ -31650,6 +31650,7 @@
   "WantedExt/Economics/CapitalResourceDirectedTechnicalChangeWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Growth and natural resources", "folder": "growth-and-resources"},
   "WantedExt/Economics/CumulativeEmissionsWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Climate–economy models"},
   "WantedExt/Economics/FirmWorkerGameWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
+  "WantedExt/Economics/FlowUtilitySingleCrossingWanted": {"to": "Economics/information-economics-and-contracts", "title": "Dynamic contracts"},
   "WantedExt/Economics/InstrumentValidityWanted": {"to": "Economics/econometric-theory", "title": "Program evaluation"},
   "WantedExt/Economics/IntegralIdentityWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/MarkovMultiplicativeProcessWithResetWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
