@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/GallaiTriangleLineArrangement.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9f6429dd988b3db4bbeacae11549652f279311541462c45fc11f5e4d8a7b0e3a", "rationale": "Move the original line-arrangement definitions and statement into the proved library and construct counterexamples using cosets of complex roots of unity."}
-  ]
-}

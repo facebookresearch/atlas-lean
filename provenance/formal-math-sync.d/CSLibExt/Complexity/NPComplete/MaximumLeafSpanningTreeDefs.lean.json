@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/MaximumLeafSpanningTreeDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62831b9555d0690524fcc051f15b44cd604b2ffda9c4aa784dc852a25e2209d3", "rationale": "Moved `MaximumLeafSpanningTreeInstance`, `WellFormed`, `MaximumLeafSpanningTreeFeasible`, `maximumLeafSpanningTreeDec` from WantedExt/Complexity/NPComplete/MaximumLeafSpanningTreeWanted.lean, preserving their names and definitions."}
-  ]
-}

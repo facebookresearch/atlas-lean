@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/LocallyFiniteSimpleFiniteRankKourovka1Problem23Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9611c10dd196cccfcd63a582a960dbd5e6d7fce2a5dd6ebd8fa65b44b0d0b25e", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9607d082704ecb5a7dbce8f18090eefcb131e47bdf45b43cb7032640dc5474ab"}
-  ]
-}

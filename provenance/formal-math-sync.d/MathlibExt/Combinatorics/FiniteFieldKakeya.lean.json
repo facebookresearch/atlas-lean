@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/FiniteFieldKakeya.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62765ce7261bd69bbd954097f52a7557469ab07478aa3a21acbbcb9ed4331ec2", "rationale": "Moved the proposition and theorem from WantedExt/Combinatorics/FiniteFieldKakeyaThreeAIMCombinatoricsProblem245Wanted.lean when proving the cubic lower bound, preserving their names and statements. Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0). Also: give the docstring of `finiteFieldKakeyaCubeLowerBound_holds` a neutral bold title naming the statement."}
-  ]
-}

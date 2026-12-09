@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Languages/ContextFree/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e3766f56a6b3a96ae75a73f3f081f8d2a395859493115b37c54719baf0a3b35", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "13940445f07796d1cb49c5fcf03d26f0c6a5b7bbf58daae3b0a30b055f368d73"}
-  ]
-}

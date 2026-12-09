@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/DivisorCountRatioDenseErdosProblem964Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "be65b76da7842597838f4a401ca42aa67edab18a55468b53d527eaa23811696b", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6e4c49f269a08545fa8601087ec16e637eeb1474eb2c4fdd9e07310e5584875b"}
-  ]
-}

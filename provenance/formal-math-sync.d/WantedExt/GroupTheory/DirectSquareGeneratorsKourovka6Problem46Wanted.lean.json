@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/DirectSquareGeneratorsKourovka6Problem46Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f86370f10be5761801a3c486ef9901fa69bac5093dc8c6c16e9ba1451df410ef", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e296b1c05c96ad7ef047c36a41162be8e8f57ece5cd605daf6be2fdcb1184136"}
-  ]
-}

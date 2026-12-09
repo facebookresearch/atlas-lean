@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/AlmostCoveringShortRangeErdosProblem27Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ba26ef708ee934ac69e36367c2923b12555282ba4657a43c146f747b127c71a9", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "12653884808a5fcfd9e7c96fea220713ff7a1d0a2c7cf195a11d7976336bcc50"}
-  ]
-}

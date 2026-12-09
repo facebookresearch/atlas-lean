@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Words/BoundedRunPositions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e92e4c39d7787b9760373dcf9b48362b34aeb07851b212856e796db63cb00790", "rationale": "Moved from WantedExt/Combinatorics/RelativePositionBinaryWordsWanted.lean when the bounded-run position theorem was proved, preserving its name, statement and docstring. The moved docstring retains the wiki restatement pending backport. Move and prove the Corollary 27 bounds for either initial letter, preserving the statement, docstring and legacy public import. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

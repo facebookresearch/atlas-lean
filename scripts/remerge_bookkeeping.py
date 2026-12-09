@@ -4,24 +4,11 @@
     python3 scripts/remerge_bookkeeping.py --head REF [--main REF] [--proof FILE] [--json]     dry run
     python3 scripts/remerge_bookkeeping.py --head REF [--main REF] --commit [--branch NAME]    and commit the merge
 
-A pull request that conflicts with main only in shared ledgers waits for its author to merge main again, although
-nothing in that conflict needs a person. This script makes that merge. It acts only on a genuine conflict: when `git
-merge-tree --write-tree HEAD MAIN` finds none, it does nothing ("no conflict"), since drift is not its job. It resolves
-these files, each by its own rule, and refuses every other conflict:
+A pull request that conflicts with main only in shared bookkeeping files waits for its author to merge main again,
+although nothing in that conflict needs a person. This script makes that merge. It acts only on a genuine conflict: when
+`git merge-tree --write-tree HEAD MAIN` finds none, it does nothing ("no conflict"), since drift is not its job. It
+resolves these files, each by its own rule, and refuses every other conflict:
 
-- the Formal-Math ledger, provenance/formal-math-sync.json and provenance/formal-math-sync.d/ (legacy area shards and
-  module files): merged row by row, keyed by the row's path, over the whole logical ledger of the merge base, the head
-  and main, read and laid out with check_formal_math_sync.py's own functions, so that every row lands in the file the
-  checker expects. A row one side changed takes that side; a row the head changed in a conflicting legacy shard moves to
-  its module file, as --record-divergence moves the rows it touches, and a shard left empty goes. A row both sides
-  changed follows the rule that scripts/bump/bump_branch.py's merge-main applies to one (its merge_both_changed, given
-  the row's file at the merge base, on each side and in the merge): every field merged three ways and the two rationales
-  combined only where that rule combines them; the row it gives is recorded with the checker's own --record-divergence
-  from the merged Lean file's bytes. A row taken from one side that no longer matches the merged file, as the other side
-  changed or removed the file, is recorded again from the merged bytes with its rationale and a note, or retired with
-  the checker's own --retire. No row is ever dropped. A row both sides changed that the rule leaves to a person, a
-  synced row the merged file no longer matches, a row several merge bases disagree on that the sides hold differently,
-  or a conflict in the shared metadata (such as the upstream pin), is refused;
 - blueprint/links/*.jsonl: merged row by row, keyed by the row's article id, as a three-way merge: a row one side
   removed and the other left alone goes, and every other row is kept as the side that changed it wrote it, in main's
   order, a row the head adds going where the sync puts a new row, after the row whose page's path comes last before its
@@ -49,11 +36,10 @@ Everything happens in a temporary worktree of the merge, so the checkout it runs
 ever pushed. Run from an up-to-date checkout of main (never from the pull request's branch, as for
 scripts/queue/preflight.py), it never runs the head's code. As a guard against a stale or wrong checkout, it refuses
 when its own code differs from main's: its first statements take its folder off the import path and keep it from reading
-any cached bytecode, and before it imports anything of that folder (the checker, then scripts/bump/bump_branch.py) it
-compares the folder, scripts/, with main's at --main, refusing when a file differs, is missing or is extra; only the
-untracked files of __pycache__ folders are left out, as it reads no cached bytecode. The proof records main's tree of
-scripts/. A branch's own copy of this script is the head's code and is not bound by that guard. The scripts it runs on
-the merge (the checker's --record-divergence and --retire, sync_wiki.py and its folder-page helpers, and the checks
+any cached bytecode, and before anything else it compares the folder, scripts/, with main's at --main, refusing when a
+file differs, is missing or is extra; only the untracked files of __pycache__ folders are left out, as it reads no
+cached bytecode. The proof records main's tree of scripts/. A branch's own copy of this script is the head's code and is
+not bound by that guard. The scripts it runs on the merge (sync_wiki.py and its folder-page helpers, and the checks
 below) are main's, at the commit --main names, copied out of Git into a folder outside the worktree and run on the
 worktree as data, each in a child with a scrubbed environment: no token, credential helper, askpass, SSH agent or proxy
 setting, a PATH with no folder of the worktree, an empty home, and a Git that reads no user or system configuration and
@@ -62,15 +48,15 @@ head that changes any file it runs (the modules of main's scripts/ it uses, foun
 website/mkdocs.yml, whose Markdown extensions the sync loads) or any file that tells Git how to check files out
 (.gitattributes at any depth, .lfsconfig, .gitmodules, a submodule) is refused, so that main's copy and the merge's
 cannot differ, and a child refuses any import that would load a file of the worktree. With the files resolved it runs,
-so: main's check_formal_math_sync.py --base MAIN, card_moves.py check and taxonomy tests, and the installed `autoform
-check blueprint`, each skipped when it cannot run here. It does not run `scripts/check.sh`, which runs the checkout's
-own scripts and tests: CI runs it on the pushed head. --proof writes the mechanical proof as JSON: the merge's tree
-compared with Git's own merge of the head and main, identical outside the resolved files, every one of them a
-bookkeeping file, and for each resolved file the rows of each side and of the result, what came from where, and what was
-recorded again; with the files it ran, as main has them. --commit creates the merge commit, with the head and main as
-its parents and the author and committer of the environment's Git configuration, on a local branch (remerge/<head> by
-default), only when every check passes. Pushed, the merge is a new head: it needs the approval that docs/infra/merging.md
-(How PRs merge) requires of any head, and the proof file is the evidence for that review.
+so: main's card_moves.py check and taxonomy tests, and the installed `autoform check blueprint`, each skipped when it
+cannot run here. It does not run `scripts/check.sh`, which runs the checkout's own scripts and tests: CI runs it on the
+pushed head. --proof writes the mechanical proof as JSON: the merge's tree compared with Git's own merge of the head and
+main, identical outside the resolved files, every one of them a bookkeeping file, and for each resolved file the rows of
+each side and of the result and what came from where; with the files it ran, as main has them. --commit creates the
+merge commit, with the head and main as its parents and the author and committer of the environment's Git configuration,
+on a local branch (remerge/<head> by default), only when every check passes. Pushed, the merge is a new head: it needs
+the approval that docs/infra/merging.md (How PRs merge) requires of any head, and the proof file is the evidence for
+that review.
 
 Exit status: 0 resolved (and committed with --commit), every check passing; 1 an error; 2 refused, with the conflicting
 paths listed; 3 no conflict, nothing to do; 4 resolved, but a check failed, so nothing was committed.
@@ -78,12 +64,11 @@ paths listed; 3 no conflict, nothing to do; 4 resolved, but a check failed, so n
 import os, sys  # noqa: E401  (first, before any other import: see below)
 
 # Before any other import, this process takes its own folder, which `python3 scripts/remerge_bookkeeping.py` puts first
-# on the import path, off that path: nothing of that folder is imported until own_code_check has compared it with
-# main's (see main), and a module of it named like a standard one (random.py, hashlib.py) is never loaded in that one's
-# place. It writes no bytecode, and reads none but the interpreter's own: every module imported from here on looks for
-# its cached bytecode in an empty folder of its own, never in a __pycache__ folder beside its source, where a tracked or
-# stray file would otherwise be loaded in place of the source. (No `from __future__` import: it would load __future__
-# before this.)
+# on the import path, off that path: nothing of that folder is ever imported here, and a module of it named like a
+# standard one (random.py, hashlib.py) is never loaded in that one's place. It writes no bytecode, and reads none but
+# the interpreter's own: every module imported from here on looks for its cached bytecode in an empty folder of its own,
+# never in a __pycache__ folder beside its source, where a tracked or stray file would otherwise be loaded in place of
+# the source. (No `from __future__` import: it would load __future__ before this.)
 OWN_FOLDER = os.path.dirname(os.path.realpath(__file__))
 sys.path[:] = [entry for entry in sys.path if os.path.realpath(entry or os.curdir) != OWN_FOLDER]
 sys.dont_write_bytecode = True
@@ -111,11 +96,6 @@ atexit.register(shutil.rmtree, sys.pycache_prefix, ignore_errors=True)
 
 HERE = Path(OWN_FOLDER)  # this script's folder, its checkout's scripts/
 ROOT = HERE.parent
-# The checker, the ledger's one reader and writer, and the paths it gives, set by load_scripts once own_code_check has
-# passed.
-fms: types.ModuleType = None  # type: ignore[assignment]
-LEDGER: Path = None  # type: ignore[assignment]
-LEDGER_FILE = LEDGER_DIR = ""
 LINKS = re.compile(r"blueprint/links/[^/]+\.jsonl")
 TAXONOMY = "scripts/taxonomy.json"
 WIKI_SYNC = "scripts/wiki-sync.json"
@@ -134,7 +114,7 @@ OUTPUT_TAIL = 40  # lines of a check's output kept in the report
 # The code this script runs on the merge, always main's (see Sandbox): these entry points of main's scripts/, every
 # module of main's scripts/ they import, found by reading their sources, and the site configuration, whose Markdown
 # extensions the sync and Autoform load by name.
-PINNED_ENTRIES = ("check_formal_math_sync", "sync_wiki", "card_moves", "test_blueprint_taxonomy")
+PINNED_ENTRIES = ("sync_wiki", "card_moves", "test_blueprint_taxonomy")
 SITE_CONFIG = "website/mkdocs.yml"
 # What a child's environment keeps of this one (see child_env), and the Git settings it overrides.
 ENV_KEPT = ("PATH", "LANG", "LANGUAGE", "TZ", "TMPDIR")
@@ -159,10 +139,6 @@ class Refusal(Exception):
 
 class GitError(RuntimeError):
     """A git command failed; its message is git's."""
-
-
-def sha256(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
 
 
 class Repo:
@@ -190,9 +166,22 @@ class Repo:
         return self.text("rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}")
 
     def blobs(self, oids: list[str]) -> list[bytes]:
-        found = fms.git_blobs(self.root, oids) if oids else []
-        if found is None or any(blob is None for blob in found):
-            raise GitError("git cat-file: cannot read a blob")
+        """The contents of *oids*, from one `git cat-file --batch`; an object that is missing or not a blob is an
+        error."""
+        if not oids:
+            return []
+        _, data = self.run("cat-file", "--batch", data="".join(f"{oid}\n" for oid in oids).encode())
+        found, position = [], 0
+        for _ in oids:
+            end = data.find(b"\n", position)
+            header = data[position:end].split() if end >= 0 else []
+            if len(header) != 3 or header[1] != b"blob" or not header[2].isdigit():  # "<oid> blob <size>"
+                raise GitError("git cat-file: cannot read a blob")
+            position, size = end + 1, int(header[2])
+            if data[position + size:position + size + 1] != b"\n":  # the contents, then a newline
+                raise GitError("git cat-file: cannot read a blob")
+            found.append(data[position:position + size])
+            position += size + 1
         return found
 
     def entries(self, tree: str, *paths: str) -> dict[str, tuple[str, str]]:
@@ -248,8 +237,6 @@ def merge_tree(repo: Repo, head: str, main: str) -> Merge:
 
 def kind_of(path: str) -> str | None:
     """Which bookkeeping file *path* is, or None for any other file."""
-    if path == LEDGER_FILE or (path.startswith(LEDGER_DIR) and path.endswith(".json")):
-        return "provenance"
     if LINKS.fullmatch(path):
         return "links"
     if path == TAXONOMY:
@@ -261,262 +248,15 @@ def kind_of(path: str) -> str | None:
     return None
 
 
-# ---------------------------------------------------------------------------------------------------------------
-# The Formal-Math ledger
-
-@dataclass
-class LedgerPlan:
-    """The ledger's resolution: the files to write (None: delete), the rows to record again, and the evidence."""
-    writes: dict[str, str | None]
-    rerecord: dict[str, tuple[str, str]]  # path -> (rationale, backport)
-    report: dict
-    differing: set[str]  # the rows the head and main do not hold alike
-
-
-def ledger_at(repo: Repo, revision: str) -> tuple[dict, set[str]]:
-    """The logical ledger at *revision*, read by the checker's own load_revision, and the paths whose rows live in
-    their module files there."""
-    manifest, problems = fms.load_revision(repo.root, revision)
-    if manifest is None or problems:
-        raise Refusal(f"cannot read the Formal-Math ledger at {revision[:12]}: {'; '.join(problems) or 'none there'}")
-    if manifest["schema_version"] != fms.SHARDED_SCHEMA_VERSION:
-        raise Refusal(f"the Formal-Math ledger at {revision[:12]} is not in the sharded layout; merge it by hand")
-    files = {Path(path) for path in repo.entries(revision, LEDGER_DIR)}
-    return manifest, fms.module_rows(LEDGER, manifest, files)
-
-
-def three_way(base: object, head: object, main: object, *others: object) -> tuple[str, object]:
-    """The side a three-way merge takes: ("same", value), ("head", value), ("main", value), or ("conflict", None).
-    With several merge bases (*others* after *base*) that disagree, only Git's own virtual merge base, which it does not
-    show, could say which side changed the value: ("bases disagree", None), unless both sides hold the same."""
+def three_way(base: object, head: object, main: object) -> tuple[str, object]:
+    """The side a three-way merge takes: ("same", value), ("head", value), ("main", value), or ("conflict", None)."""
     if head == main:
         return "same", head
-    if any(other != base for other in others):
-        return "bases disagree", None
     if head == base:
         return "main", main
     if main == base:
         return "head", head
     return "conflict", None
-
-
-def bump_rules() -> types.ModuleType:
-    """scripts/bump/bump_branch.py, beside this script: the rule for a ledger row both sides changed that merging main
-    into a bump branch follows (merge_both_changed), so that both tools resolve such a row alike. Loaded only here,
-    in this process, where it reads nothing but the rows and files it is given."""
-    if "remerge_bump_rules" not in sys.modules:
-        spec = importlib.util.spec_from_file_location("remerge_bump_rules", HERE / "bump" / "bump_branch.py")
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[spec.name] = module
-        try:
-            spec.loader.exec_module(module)
-        finally:
-            off_the_import_path()  # bump_branch.py puts scripts/ there
-    return sys.modules["remerge_bump_rules"]
-
-
-def both_changed_row(repo: Repo, path: str, rows: tuple[dict | None, dict, dict], bases: list[str], head: str,
-                     main: str, merged: str) -> tuple[dict | None, str | None]:
-    """A row both sides changed, merged by bump_branch.merge_both_changed: (row, None), or (None, the problem a person
-    must settle). Its file comes in the versions that rule reads: the merge's (Git's own merge, which is also the file
-    as merged automatically, as a conflict in it is refused), the head's, main's and the merge base's."""
-    def blob(revision: str) -> bytes | None:
-        entry = repo.entries(revision, path).get(path)
-        return repo.blobs([entry[1]])[0] if entry else None
-
-    old = [blob(base) for base in bases]
-    if any(other != old[0] for other in old[1:]):
-        return None, "the merge bases disagree on its file"
-    files = {"staged": blob(merged), "ours": blob(head), "theirs": blob(main), "base": old[0]}
-    if files["staged"] is None:
-        return None, "both sides diverged its row, but the merge has no such file"
-    files["auto"] = files["staged"] if None not in (files["base"], files["ours"], files["theirs"]) else None
-    row, _, problem = bump_rules().merge_both_changed(path, *rows, lambda _path: files)
-    # The rule speaks of a bump branch and main; here the branch is the pull request's head.
-    return (None, problem.replace("bump", "head")) if problem else (row, None)
-
-
-ROW_LINE = re.compile(r"    (\{.*\})(,?)")
-
-
-def canonical(row: object) -> str:
-    return json.dumps(row, sort_keys=True, ensure_ascii=False)
-
-
-def written_lines(documents: list[bytes]) -> dict[str, str]:
-    """Each ledger row found in *documents*, as written there (not every writer orders its keys as dump_manifest does),
-    by its canonical JSON."""
-    found: dict[str, str] = {}
-    for data in documents:
-        for line in data.decode("utf-8", "replace").split("\n"):
-            match = ROW_LINE.fullmatch(line)
-            if match:
-                try:
-                    found.setdefault(canonical(json.loads(match.group(1))), match.group(1))
-                except ValueError:
-                    pass
-    return found
-
-
-def keep_lines(text: str, lines: dict[str, str]) -> str:
-    """A ledger file as dump_manifest writes it, each row in the bytes a side already wrote it in, if any."""
-    def line(match: re.Match) -> str:
-        return "    " + lines.get(canonical(json.loads(match.group(1))), match.group(1)) + match.group(2)
-    return "\n".join(ROW_LINE.sub(line, row) if ROW_LINE.fullmatch(row) else row for row in text.split("\n"))
-
-
-def same_json(data: bytes | None, text: str) -> bool:
-    """Whether a file's bytes hold the same JSON as *text*."""
-    if data is None:
-        return False
-    try:
-        return json.loads(data) == json.loads(text)
-    except ValueError:
-        return False
-
-
-def plan_ledger(repo: Repo, bases: list[str], head: str, main: str, merge: Merge,
-                conflicted: list[str]) -> LedgerPlan:
-    """Merge the ledgers of the merge *bases*, *head* and *main* row by row and lay the result out as the checker
-    would. With several merge bases (criss-cross merges), a row they disagree on is refused unless both sides hold it
-    alike."""
-    base_ledgers = [ledger_at(repo, base)[0] for base in bases]
-    (head_ledger, head_modules), (main_ledger, main_modules) = ledger_at(repo, head), ledger_at(repo, main)
-    header = {}
-    for key in sorted({*head_ledger, *main_ledger, *(key for ledger in base_ledgers for key in ledger)} - {"rows"}):
-        side, value = three_way(base_ledgers[0].get(key), head_ledger.get(key), main_ledger.get(key),
-                                *(ledger.get(key) for ledger in base_ledgers[1:]))
-        if side == "bases disagree":
-            raise Refusal(f"the merge bases disagree on the ledger's {key!r}; merge it by hand")
-        if side == "conflict":
-            raise Refusal(f"both sides changed the ledger's {key!r}; that is a sync, not bookkeeping")
-        if value is not None:
-            header[key] = value
-    base_rows = [{row["path"]: row for row in ledger["rows"]} for ledger in base_ledgers]
-    rows = {"base": {path: row for table in reversed(base_rows) for path, row in table.items()},
-            "head": {row["path"]: row for row in head_ledger["rows"]},
-            "main": {row["path"]: row for row in main_ledger["rows"]}}
-    merged: dict[str, dict] = {}
-    taken: dict[str, list[str]] = {"head": [], "main": [], "same": []}
-    rerecord: dict[str, tuple[str, str]] = {}
-    expected: dict[str, dict] = {}
-    for path in sorted(set().union(*rows.values())):
-        b, h, m = (rows[name].get(path) for name in ("base", "head", "main"))
-        if h is None and m is None:  # only a merge base has it: neither side has a record to keep
-            continue
-        if h is None or m is None:  # a side without the row never drops it: the checker forbids dropping a row
-            merged[path] = h if m is None else m
-            taken["head" if m is None else "main"].append(path)
-            continue
-        side, row = three_way(base_rows[0].get(path), h, m, *(table.get(path) for table in base_rows[1:]))
-        if side == "bases disagree":
-            raise Refusal(f"{path}: the merge bases disagree on its ledger row and the sides hold different rows; "
-                          "merge it by hand")
-        if side != "conflict":
-            merged[path] = row
-            taken[side].append(path)
-            continue
-        row, problem = both_changed_row(repo, path, (base_rows[0].get(path), h, m), bases, head, main, merge.tree)
-        if problem:
-            raise Refusal(f"{path}: both sides changed its ledger row, and {problem}; merge it by hand")
-        # Recorded again by the checker's own --record-divergence, with the rationale and backport the rule gives; the
-        # proof checks that the recorded row is the rule's row, field for field.
-        rerecord[path] = (row["rationale"], row["backport"])
-        expected[path] = row
-        merged[path] = m  # the checker's --record-divergence keeps its upstream fields, as main has them
-    modules = head_modules | main_modules  # no row ever leaves its module file
-    conflicted_shards = {path for path in conflicted if path != LEDGER_FILE and not path.endswith(".lean.json")}
-    # A row the head changed (or added) in a conflicting legacy shard goes to its module file, as the checker's
-    # writers move every row they touch; the other rows stay where both sides keep them.
-    moving = {path for path in taken["head"] if path not in modules
-              and fms.shard_path(LEDGER, path).as_posix() in conflicted_shards}
-    manifest = {**header, "rows": [merged[path] for path in sorted(merged)]}
-    try:
-        placed = fms.placed_modules(LEDGER, manifest, modules, moving)
-        documents = {path.as_posix(): text for path, text in fms.manifest_documents(LEDGER, manifest, placed).items()}
-        fms.parse_manifest(LEDGER, documents[LEDGER_FILE],
-                           {Path(path): text for path, text in documents.items() if path != LEDGER_FILE})
-    except ValueError as error:
-        raise Refusal(f"the merged ledger cannot be laid out: {error}") from error
-    present = repo.entries(merge.tree, LEDGER_FILE, LEDGER_DIR)
-    contents = dict(zip(present, repo.blobs([oid for _, oid in present.values()]), strict=True))
-    stages = [repo.blobs([oid])[0] for path in conflicted for _, oid in merge.conflicts.get(path, {}).values()]
-    lines = written_lines([*contents.values(), *stages])
-    writes: dict[str, str | None] = {}
-    for path, text in documents.items():
-        text = text if path == LEDGER_FILE else keep_lines(text, lines)
-        if not same_json(contents.get(path), text):  # a file whose rows stay keeps its bytes, however written
-            writes[path] = text
-    writes.update({path: None for path in present if path not in documents})
-    # Every file the resolution writes is a conflicted one or the shard or module file of a row it merged; any other
-    # file is Git's clean merge, which the row merge must agree with.
-    involved = set(rerecord) | moving
-    for path in conflicted:
-        for stage in merge.conflicts.get(path, {}).values():
-            try:
-                involved |= {row["path"] for row in json.loads(repo.blobs([stage[1]])[0]).get("rows", [])}
-            except (ValueError, AttributeError, TypeError):
-                pass
-    allowed = set(conflicted) | {home(LEDGER, path).as_posix() for path in involved
-                                 for home in (fms.shard_path, fms.module_path)}
-    if stray := sorted(set(writes) - allowed):
-        raise Refusal("the row-by-row merge of the ledger disagrees with Git's clean merge of "
-                      f"{', '.join(stray)}; merge it by hand")
-    counts = {name: len(table) for name, table in rows.items()}
-    report = {
-        "rows": {**counts, "result": len(merged)},
-        "rows_from_head": taken["head"],
-        "rows_from_main": len(taken["main"]),
-        "rows_unchanged_or_equal": len(taken["same"]),
-        "moved_to_module_files": sorted(placed & moving),
-        "merged_by_the_bump_rule": [{"path": path, "row": row} for path, row in sorted(expected.items())],
-        "rerecorded": [{"path": path, "rationale": rationale, "backport": backport,
-                        "head_published_sha256": rows["head"][path]["published_sha256"],
-                        "main_published_sha256": rows["main"][path]["published_sha256"]}
-                       for path, (rationale, backport) in sorted(rerecord.items())],
-        "files": [{"path": path, "change": "deleted" if text is None else "written",
-                   "conflicted": path in conflicted} for path, text in sorted(writes.items())],
-    }
-    differing = {path for path in set(rows["head"]) | set(rows["main"])
-                 if rows["head"].get(path) != rows["main"].get(path)}
-    return LedgerPlan(writes, rerecord, report, differing)
-
-
-def ledger_proof(repo: Repo, head: str, main: str, tree: str, rerecord: dict[str, tuple[str, str]],
-                 retired: set[str] = frozenset(), expected: dict[str, dict] | None = None) -> dict:
-    """Check the final ledger against both sides: every row of either is there, each as one side has it, recorded
-    again from the bytes of the file in the final tree, or retired as that tree has no such file, keeping a side's
-    provenance fields; and a row both sides changed is the row bump_branch's rule gave, field for field."""
-    final, _ = ledger_at(repo, tree)
-    sides = {name: {row["path"]: row for row in ledger_at(repo, revision)[0]["rows"]}
-             for name, revision in (("head", head), ("main", main))}
-    result = {row["path"]: row for row in final["rows"]}
-    dropped = sorted((set(sides["head"]) | set(sides["main"])) - set(result))
-    foreign = sorted(set(result) - set(sides["head"]) - set(sides["main"]))
-    unexplained, rerecorded = [], []
-    for path, row in sorted(result.items()):
-        reference = sides["main"].get(path) or sides["head"].get(path) or {}  # whose provenance fields the row keeps
-        if path in rerecord:
-            lean = repo.entries(tree, path).get(path)
-            data = repo.blobs([lean[1]])[0] if lean else None
-            fine = (data is not None and row.get("disposition") == "diverged"
-                    and row.get("published_sha256") == sha256(data)
-                    and row.get("rationale") == rerecord[path][0] and row.get("backport") == rerecord[path][1]
-                    and all(row.get(k) == reference.get(k) for k in ("upstream_sha256", "upstream_commit"))
-                    and (path not in (expected or {}) or row == expected[path]))
-            rerecorded.append({"path": path, "published_sha256": row.get("published_sha256"), "matches_file": fine})
-            if not fine:
-                unexplained.append(path)
-        elif path in retired:
-            if (row.get("disposition") != "retired" or repo.entries(tree, path)
-                    or any(row.get(k) != reference.get(k) for k in ("published_sha256", "upstream_sha256",
-                                                                    "upstream_commit"))):
-                unexplained.append(path)
-        elif row != sides["head"].get(path) and row != sides["main"].get(path):
-            unexplained.append(path)
-    return {"rows": {"head": len(sides["head"]), "main": len(sides["main"]), "result": len(result)},
-            "dropped": dropped, "foreign": foreign, "unexplained": unexplained, "rerecorded": rerecorded,
-            "ok": not (dropped or foreign or unexplained)}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -910,7 +650,7 @@ def imported_names(source: str) -> set[str]:
 
 
 def off_the_import_path() -> None:
-    """Take this script's folder off the import path, where the checker and bump_branch.py put it when loaded."""
+    """Take this script's folder off the import path, where a script of that folder may put it back."""
     folders = {OWN_FOLDER, os.path.realpath(HERE)}
     sys.path[:] = [entry for entry in sys.path if not (isinstance(entry, str)
                                                         and os.path.realpath(entry or os.curdir) in folders)]
@@ -925,8 +665,8 @@ def own_code_check(repo: Repo, main: str) -> dict:
     """This script's folder, its checkout's scripts/, as it is on disk, against main's scripts/ at *main*: the same
     files with the same blobs, and no other file. Only the untracked files of a __pycache__ folder, which neither main
     nor that checkout tracks, are left out, as this process reads no cached bytecode (see the top of this file). Run
-    before anything of that folder is imported: a guard against a stale or wrong checkout, as only a checkout of main's
-    code never runs the head's."""
+    before anything else: a guard against a stale or wrong checkout, as only a checkout of main's code never runs the
+    head's."""
     algorithm = {"sha1": "sha1", "sha256": "sha256"}[repo.text("rev-parse", "--show-object-format")]
     folder = HERE.name
     tree = repo.text("rev-parse", "--verify", "--end-of-options", f"{main}:{folder}")
@@ -951,19 +691,6 @@ def own_code_check(repo: Repo, main: str) -> dict:
     return {"commit": main, "folder": folder, "tree": tree, "files": len(at_main),
             "differing": sorted(path for path, oid in at_main.items() if on_disk.get(path) != oid),
             "extra": sorted(set(on_disk) - set(at_main) - set(ignored)), "ignored_bytecode": ignored}
-
-
-def load_scripts() -> None:
-    """Import the checker from this script's folder, once own_code_check has passed, and set the paths it gives."""
-    global fms, LEDGER, LEDGER_FILE, LEDGER_DIR
-    sys.path.insert(0, str(HERE))
-    try:
-        fms = importlib.import_module("check_formal_math_sync")
-    finally:
-        off_the_import_path()
-    LEDGER = Path(fms.MANIFEST)  # read and written repository-relative, as load_revision reads it
-    LEDGER_FILE = LEDGER.as_posix()
-    LEDGER_DIR = fms.shard_directory(LEDGER).as_posix() + "/"
 
 
 def pinned_code(repo: Repo, main: str) -> dict[str, tuple[str, str]]:
@@ -1276,9 +1003,6 @@ def checks(sandbox: Sandbox, skip: bool) -> list[dict]:
                       "output": tail(output)})
 
     pinned = f"main's pinned scripts at {main[:12]}:"
-    check("formal-math sync manifest", f"{pinned} scripts/check_formal_math_sync.py --base {main}",
-          sandbox.command("run", "check_formal_math_sync", "--root", str(worktree), "--base", main),
-          sandbox.missing("check_formal_math_sync"))
     autoform = autoform_command(sandbox.env()["PATH"])
     no_autoform = "" if autoform else "Autoform is not installed here (docs/infra/website.md installs it)"
     # CI checks the graph on a checkout without the archived v1/, whose declarations would otherwise read as second
@@ -1384,18 +1108,9 @@ def resolve(repo: Repo, head_ref: str, main_ref: str, *, commit: bool, branch: s
     for entry in conflicts:
         by_kind.setdefault(entry["kind"], []).append(entry["path"])
     resolved_files = {entry["path"] for entry in conflicts}
-    differing: set[str] = set()
     try:
         writes: dict[str, bytes | None] = {}
         resolutions: dict = {}
-        rerecord: dict[str, tuple[str, str]] = {}
-        if "provenance" in by_kind:
-            plan = plan_ledger(repo, bases, head, main, merge, by_kind["provenance"])
-            resolved_files.update(plan.writes)
-            writes.update({path: None if text is None else text.encode("utf-8") for path, text in plan.writes.items()})
-            rerecord = plan.rerecord
-            resolutions["provenance"] = plan.report
-            differing = plan.differing
 
         def side(path: str, number: int) -> str | None:
             stages = merge.conflicts[path]
@@ -1425,8 +1140,6 @@ def resolve(repo: Repo, head_ref: str, main_ref: str, *, commit: bool, branch: s
                           "docs/infra/website.md says; it is not importable here")
         if (jobs or WIKI_SYNC in writes) and "scripts/sync_wiki.py" not in pinned:
             raise Refusal("regenerating scripts/wiki-sync.json or a folder page needs main's scripts/sync_wiki.py")
-        if (rerecord or "provenance" in by_kind) and "scripts/check_formal_math_sync.py" not in pinned:
-            raise Refusal("merging the ledger needs main's scripts/check_formal_math_sync.py")
     except Refusal as refusal:
         report.update(status="refused", reason=str(refusal), refused_paths=[entry["path"] for entry in conflicts])
         return EXIT_REFUSED, report
@@ -1445,9 +1158,9 @@ def resolve(repo: Repo, head_ref: str, main_ref: str, *, commit: bool, branch: s
     sandbox.home.mkdir()
     pin(repo, pinned, sandbox.pinned)
     try:
-        return in_worktree(repo, sandbox, scratch, report, resolutions, rerecord, differing, jobs, by_kind, head,
-                           merge, message, resolved_files, commit=commit,
-                           branch=branch or f"remerge/{short_name(head_ref)}", skip_checks=skip_checks)
+        return in_worktree(repo, sandbox, scratch, report, resolutions, jobs, by_kind, head, merge, message,
+                           resolved_files, commit=commit, branch=branch or f"remerge/{short_name(head_ref)}",
+                           skip_checks=skip_checks)
     except Refusal as refusal:
         report.update(status="refused", reason=str(refusal))
         return EXIT_REFUSED, report
@@ -1462,10 +1175,9 @@ def resolve(repo: Repo, head_ref: str, main_ref: str, *, commit: bool, branch: s
             git.run("worktree", "prune", ok=tuple(range(256)))
 
 
-def in_worktree(repo: Repo, sandbox: Sandbox, scratch: str, report: dict, resolutions: dict,
-                rerecord: dict[str, tuple[str, str]], differing: set[str], jobs: list[dict],
-                by_kind: dict[str, list[str]], head: str, merge: Merge, message: str,
-                resolved_files: set[str], *, commit: bool, branch: str, skip_checks: bool) -> tuple[int, dict]:
+def in_worktree(repo: Repo, sandbox: Sandbox, scratch: str, report: dict, resolutions: dict, jobs: list[dict],
+                by_kind: dict[str, list[str]], head: str, merge: Merge, message: str, resolved_files: set[str], *,
+                commit: bool, branch: str, skip_checks: bool) -> tuple[int, dict]:
     """Finish the resolution in a worktree of the scratch merge, prove it, check it, and commit it if asked."""
     worktree, main = sandbox.worktree, sandbox.main
     # Every object the worktree and the children read is local first, as their Git fetches nothing.
@@ -1478,9 +1190,7 @@ def in_worktree(repo: Repo, sandbox: Sandbox, scratch: str, report: dict, resolu
     sandbox.git.run("reset", "--hard", "--quiet", scratch)
     report["child_environment"] = {"variables": sorted(sandbox.env()),
                                    "git_config": git_overrides(sandbox.filters, child=True)}
-    retired: set[str] = set()
-    status, _ = finish(repo, sandbox, scratch, report, resolutions, rerecord, differing, retired, jobs, by_kind,
-                       resolved_files)
+    status, _ = finish(repo, sandbox, report, resolutions, jobs, by_kind)
     if status != EXIT_RESOLVED:
         return status, report
     report["resolved_files"] = sorted(resolved_files)
@@ -1489,7 +1199,7 @@ def in_worktree(repo: Repo, sandbox: Sandbox, scratch: str, report: dict, resolu
                        env=SCRATCH_IDENTITY)
     sandbox.git.run("reset", "--quiet", "--soft", result)
     report["result_tree"] = tree
-    report["proof"] = proof(repo, report, merge, tree, head, main, rerecord, retired, by_kind)
+    report["proof"] = proof(repo, report, merge, tree, by_kind)
     if not report["proof"]["ok"]:
         report.update(status="refused", reason="the mechanical proof failed (internal error); see proof")
         return EXIT_REFUSED, report
@@ -1504,84 +1214,12 @@ def in_worktree(repo: Repo, sandbox: Sandbox, scratch: str, report: dict, resolu
     return EXIT_RESOLVED, report
 
 
-def stale_rows(worktree: Path, differing: set[str], done: set[str]) -> tuple[dict[str, tuple[str, str]], list[str]]:
-    """The rows the merge took from one side that no longer describe the merged file, as the checker would find them:
-    a diverged row whose file the merge changed, to record again from the merged bytes with its own rationale and a
-    note, and a row whose file the merge removed, to retire. Refuses any other such row."""
-    ledger, problems = fms.load(worktree / LEDGER)
-    if ledger is None:
-        raise Refusal(f"the merged ledger does not read: {'; '.join(problems)}")
-    record, retire = {}, []
-    for row in ledger["rows"]:
-        path = row["path"]
-        if path not in differing or path in done:
-            continue
-        target = worktree / path
-        if row["disposition"] == "retired":
-            if target.exists():
-                raise Refusal(f"{path}: a retired row, but the merge has the file; record it by hand")
-        elif not target.is_file():
-            retire.append(path)
-        elif sha256(target.read_bytes()) != row.get("published_sha256"):
-            if row["disposition"] != "diverged":
-                raise Refusal(f"{path}: the merge changed a file whose row is {row['disposition']}; record it by hand")
-            record[path] = (f"{row['rationale'].strip()} Also: recorded again from the merged file after merging main.",
-                            row["backport"])
-    return record, retire
-
-
-def finish(repo: Repo, sandbox: Sandbox, scratch: str, report: dict, resolutions: dict,
-           rerecord: dict[str, tuple[str, str]],
-           differing: set[str], retired: set[str], jobs: list[dict], by_kind: dict[str, list[str]],
-           resolved_files: set[str]) -> tuple[int, dict]:
-    """In the worktree, with main's pinned scripts: record rows again with the checker (both sides' divergences, then
-    any row taken from one side that the merged file no longer matches) and retire those whose file the merge removed,
-    regenerate folder pages and the docstring baseline with the sync, and refuse any write outside the files those steps
-    may change. Leaves the result staged."""
+def finish(repo: Repo, sandbox: Sandbox, report: dict, resolutions: dict, jobs: list[dict],
+           by_kind: dict[str, list[str]]) -> tuple[int, dict]:
+    """In the worktree, with main's pinned scripts: regenerate folder pages and the docstring baseline with the sync,
+    and refuse any write outside the files those steps may change. Leaves the result staged."""
     report["resolutions"] = resolutions
     worktree, main = sandbox.worktree, sandbox.main
-
-    def record_again(paths: dict[str, tuple[str, str]]) -> str | None:
-        for path, (rationale, backport) in sorted(paths.items()):
-            code, output = sandbox.run("run", "check_formal_math_sync", "--root", str(worktree),
-                                       "--record-divergence", path, "--rationale", rationale, "--backport", backport)
-            if code:
-                return f"{path}: the checker could not record it again:\n{tail(output)}"
-        return None
-
-    if why := record_again(rerecord):
-        report.update(status="refused", reason=why)
-        return EXIT_REFUSED, report
-    if "provenance" in resolutions:
-        try:
-            stale, retire = stale_rows(worktree, differing, set(rerecord))
-        except Refusal as refusal:
-            report.update(status="refused", reason=str(refusal))
-            return EXIT_REFUSED, report
-        why = record_again(stale)
-        for path in retire:  # the file's last committed text, which --retire reads: fetched here if need be
-            last = repo.text("rev-list", "-1", scratch, "--", path)
-            if last:
-                repo.run("cat-file", "blob", f"{last}^:{path}", ok=(0, 128))
-        if not why and retire:
-            code, output = sandbox.run("run", "check_formal_math_sync", "--root", str(worktree), "--retire", *retire)
-            why = f"the checker could not retire {', '.join(retire)}:\n{tail(output)}" if code else None
-        if why:
-            report.update(status="refused", reason=why)
-            return EXIT_REFUSED, report
-        rerecord.update(stale)
-        retired.update(retire)
-        resolutions["provenance"]["recorded_again_from_the_merged_file"] = sorted(stale)
-        resolutions["provenance"]["retired_as_the_merge_removed_the_file"] = sorted(retire)
-    changed = worktree_changes(sandbox.git)
-    if stray := [path for path in changed if not path.startswith(LEDGER_DIR) and path != LEDGER_FILE]:
-        report.update(status="refused", reason=f"recording again changed {', '.join(stray)}")
-        return EXIT_REFUSED, report
-    if rerecord or retired:
-        resolutions["provenance"]["files_rerecorded"] = changed
-        resolved_files.update(changed)
-    stage(sandbox.git, changed)
-    checkpoint(repo, sandbox, "the ledger")
     if jobs:
         with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as handle:
             json.dump(jobs, handle)
@@ -1641,10 +1279,9 @@ def finish(repo: Repo, sandbox: Sandbox, scratch: str, report: dict, resolutions
     return EXIT_RESOLVED, report
 
 
-def proof(repo: Repo, report: dict, merge: Merge, tree: str, head: str, main: str,
-          rerecord: dict[str, tuple[str, str]], retired: set[str], by_kind: dict[str, list[str]]) -> dict:
+def proof(repo: Repo, report: dict, merge: Merge, tree: str, by_kind: dict[str, list[str]]) -> dict:
     """The mechanical proof: the result differs from Git's own merge only in the resolved files, each of them a
-    bookkeeping file, and the ledger keeps every row of both sides."""
+    bookkeeping file, and no conflict marker is left in them."""
     _, out = repo.run("diff-tree", "-r", "-z", "--no-renames", "--name-status", merge.tree, tree)
     tokens = [os.fsdecode(token) for token in out.split(b"\0") if token]
     differences = [{"status": status, "path": path} for status, path in zip(tokens[0::2], tokens[1::2], strict=True)]
@@ -1658,11 +1295,6 @@ def proof(repo: Repo, report: dict, merge: Merge, tree: str, head: str, main: st
              "resolved_files_not_bookkeeping": foreign,
              "conflicted_files_as_git_merged_them": unresolved}
     ok = not outside and not foreign
-    if "provenance" in by_kind:
-        expected = {entry["path"]: entry["row"]
-                    for entry in report["resolutions"]["provenance"].get("merged_by_the_bump_rule", [])}
-        found["ledger"] = ledger_proof(repo, head, main, tree, rerecord, retired, expected)
-        ok = ok and found["ledger"]["ok"]
     markers = []
     final = repo.entries(tree, *sorted(resolved)) if resolved else {}
     for path, (_, oid) in sorted(final.items()):
@@ -1697,11 +1329,6 @@ def summary(status: int, report: dict) -> str:
     if proof_:
         lines.append(f"proof: {'ok' if proof_['ok'] else 'FAILED'}; result tree {proof_['result_tree']}, identical "
                      f"to Git's merge outside the resolved files: {proof_['identical_outside_resolved_files']}")
-        ledger = proof_.get("ledger")
-        if ledger:
-            lines.append(f"  ledger rows: head {ledger['rows']['head']}, main {ledger['rows']['main']}, result "
-                         f"{ledger['rows']['result']}; dropped {len(ledger['dropped'])}, recorded again "
-                         f"{len(ledger['rerecorded'])}")
     if report.get("pinned") and report.get("result_tree"):
         lines.append(f"ran from a checkout whose scripts/ is main's ({report['own_code']['files']} files at "
                      f"{report['own_code']['commit'][:12]}) and ran, on the merge, main's pinned scripts "
@@ -1748,7 +1375,6 @@ def main(argv: list[str] | None = None) -> int:
                           f"{', ...' if len(paths) > 5 else ''}): run it from a clean, up-to-date checkout of main, "
                           "never from the pull request's branch"}
         else:
-            load_scripts()
             status, report = resolve(repo, a.head, a.main, commit=a.commit, branch=a.branch,
                                      skip_checks=a.skip_checks, workdir=a.workdir, own_code=own)
     except GitError as error:

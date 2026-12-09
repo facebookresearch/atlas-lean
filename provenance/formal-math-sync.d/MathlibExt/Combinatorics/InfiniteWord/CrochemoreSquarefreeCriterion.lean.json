@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/InfiniteWord/CrochemoreSquarefreeCriterion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e39e1ff0dedf18f189159f97a1b0697a532ce3bf437f3a7738da87e5d02933b0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "c776fe96b0564dd9c2742ef46f7720d6471d61f9f6172939971c18df27778c65"}
-  ]
-}

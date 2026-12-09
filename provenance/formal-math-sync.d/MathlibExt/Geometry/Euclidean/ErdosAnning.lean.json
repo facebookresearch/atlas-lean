@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/Euclidean/ErdosAnning.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c03f9ed48762d5fcf8c45598d5491b1bd72dd63e4536940863dc4161322b692", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "39a7f791a7b36287325b55a9e8d58ab15dad2c54f751326ad998b2f760c978be"}
-  ]
-}

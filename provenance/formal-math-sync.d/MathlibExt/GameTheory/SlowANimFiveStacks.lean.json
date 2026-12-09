@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/SlowANimFiveStacks.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c4b344d90409189631020be38d1e412aac571e5f53cb7d560e0200611ebc99ba", "rationale": "Move the five-stack Slow A-Nim P-position classification from WantedExt/Combinatorics/SlowANimWanted.lean with its proof, preserving the declaration name, statement and docstring."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Decidability/RegularExpression.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "15bf958a585bd08161e62942dd7b2095c691064e2fe296573e5026e06e2cb199", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5a39660fce592ed5894f35d85837a9b463f410b8746bf7260e1548ab74e2c70e"}
-  ]
-}

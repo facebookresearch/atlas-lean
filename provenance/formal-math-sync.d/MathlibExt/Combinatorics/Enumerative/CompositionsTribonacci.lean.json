@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/CompositionsTribonacci.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "74dadecf09854ab0797585e9b7d6145fa6160a4ca4ba39c3871b33844ff24dc5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a0b05198e434caf7a2ae75beaa9eb2e211fef7c7136ad3c5c3a283ad22fd9fec"}
-  ]
-}

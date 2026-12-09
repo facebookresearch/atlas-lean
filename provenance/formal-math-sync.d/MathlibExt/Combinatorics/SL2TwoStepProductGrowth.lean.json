@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SL2TwoStepProductGrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "008e5ab3f34453175f9b3833139d35982f7bb56816ce2dc74bd4f692e0caed65", "rationale": "Moved from WantedExt/Combinatorics/SL2TwoStepProductGrowthWanted.lean when the two-step product growth statement for SL(2, F_p) was proved: same names, statements and docstrings for AIMCombinatorics0241_prodSet, conjecture and conjecture_holds, with the proof. The module docstring keeps the record and its clause list, with two clauses rewrapped to fit 100 columns, and adds a proof outline. Also: Define `AIMCombinatorics0241_prodSet` as Mathlib's pointwise product `A * A`, definitionally the same finset, so the statement `conjecture` is unchanged; the proof uses the pointwise product, and the AIM problem-list citations add an archived copy because the original address is no longer online (review of #8079). The docstring of `AIMCombinatorics0241_prodSet` says only what it is; why the name is kept is a code comment. Also: give the docstring of `conjecture_holds` a neutral bold title naming the statement."}
-  ]
-}

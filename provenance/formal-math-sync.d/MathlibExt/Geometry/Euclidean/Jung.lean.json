@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/Euclidean/Jung.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e6aab8158c973b3dd241202edd04fbeb81f31eaa2c25599baf67f3658ce26370", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "f9ff501fe1c4a39f42c08e17b0b6c449da098b8c", "upstream_sha256": "72dae80753e679c52924e9a8c39e9f5478a2c9558ff9a992ba0b4f8a248c931f"}
-  ]
-}

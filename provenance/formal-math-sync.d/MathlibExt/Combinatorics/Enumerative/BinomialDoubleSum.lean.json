@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/BinomialDoubleSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f303270afc35af04d9356ef5313fa0459b407b9c5611d569669d239e381159ee", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "268651c4320fd4e6a723ff5204491db825eddbd2", "upstream_sha256": "6adf8fea26222dffc8776f93368b86c49d09a7a7fb2844a70932112566e83639"}
-  ]
-}

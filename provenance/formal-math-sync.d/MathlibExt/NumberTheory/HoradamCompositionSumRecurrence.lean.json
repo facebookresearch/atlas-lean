@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/HoradamCompositionSumRecurrence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "985b3707a6f8fef9e3b0aaa52bfdaacafb0ecce7e5f7015f0f2dedc50e939c37", "rationale": "Move `horadam_composition_sum_recurrence` from WantedExt/NumberTheory/DeterminantalRecurrentSequencesWanted.lean, preserving its statement and docstring, and prove the recurrence using the formal generating function for weighted compositions. The legacy import publicly re-exports it. Also: Prove horadam_eq_composition_sum with its original statement and docstring using the initial coefficients and the existing recurrence. Also: Prove toeplitzHessenberg_det_generatingFunction using the determinant-series recurrence. Also: Preserve the original literal matrix in the theorem signature. Also: Prove the generating function for affine-geometric Toeplitz–Hessenberg entries using the determinant recurrence and share the affine-geometric series computation with the composition proof."}
-  ]
-}

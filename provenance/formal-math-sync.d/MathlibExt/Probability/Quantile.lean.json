@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Probability/Quantile.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6357f22a0ab21f08ca02cf83f983e813ccb6150d8630d032b1fe2ee6d6da870d", "rationale": "ATLAS-side additions in #3765 and #3767: the cdf at the quantile at continuity points, and the quantile inverting a strictly increasing cdf. Builds on earlier ATLAS-side edits to this file. Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "8b2015e9d5db025b68e7dd852464b463972de818ede7a8bdde908d7364fd51ee"}
-  ]
-}

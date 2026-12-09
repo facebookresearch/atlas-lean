@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/PrimeGapBoundsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8a2c3ee29e4b7131a593be738acf0b392a2c9cce01a68c04ac17781c6b6abb53", "rationale": "ATLAS-side docstring edit not in formal-math, from the Lean behind the ATLAS wiki (#4302); no declaration changes; docstrings restated to match the Lean statements (Atlas wiki audit, #986). Also: Import the definitions of WantedExt/NumberTheory/PrimeGapBoundsHypotheses.lean from MathlibExt/NumberTheory/PrimeGapBoundsHypothesesDefs.lean.", "upstream_sha256": "82656c4740411caf6938bc816f0767ef6ca1efecda7fa29ae983acf2a5427801"}
-  ]
-}

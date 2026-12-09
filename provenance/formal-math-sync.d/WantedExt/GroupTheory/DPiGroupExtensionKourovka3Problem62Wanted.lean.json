@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/DPiGroupExtensionKourovka3Problem62Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "588557ba60fd8acae44e0f0e33b7b57757db8601af47e35bd654ddfe26051360", "rationale": "Import the Hall π-subgroup definitions from their proved MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0493cffd3fb908ef98a39a453bca462ae3d52ac14abe2d62347256d42c142098"}
-  ]
-}

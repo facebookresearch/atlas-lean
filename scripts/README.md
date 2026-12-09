@@ -27,9 +27,8 @@ longer than the collision check. Every check runs and every failure is reported,
 at the first failing check.
 With `ATLAS_TOOL_TESTS=skip`, `scripts/test_scripts.sh` leaves out the tool test suites at
 its end, whose tests read only scripts, workflows and the pins. CI sets it only on a pull request
-whose every changed path is graph data, documentation, a Lean file of the nine libraries or under
-`provenance/` (`scripts/ci_scope.py`); every other run, merge groups and pushes included, runs
-them.
+whose every changed path is graph data, documentation or a Lean file of the nine libraries
+(`scripts/ci_scope.py`); every other run, merge groups and pushes included, runs them.
 The compiled audit runs its batches in parallel, as many as the available memory
 holds at 6 GiB each; on a shared machine, `ATLAS_AUDIT_WORKERS=N` sets the count
 (`1` runs them one after another).
@@ -56,14 +55,9 @@ moved, the merge queue, review and queueing capacity, the ready tasks' runway an
 [`pipeline_health.md`](pipeline_health.md). It reads GitHub and the published task lists,
 or replays a saved snapshot offline; its tests need no network.
 
-For the Formal-Math sync manifest, its offline checker (run by preflight on
-files synced from Formal-Math), the divergence helper and the refresh script, see
-[`provenance/README.md`](../provenance/README.md).
-
 For a pull request that conflicts with `main` only in bookkeeping files, `remerge_bookkeeping.py` merges `main` into
-its head in a temporary worktree and resolves those files mechanically. It merges the Formal-Math ledger row by row,
-keyed by path, with the checker's own functions (a row both sides changed follows `scripts/bump/bump_branch.py`'s
-rule, and is recorded again with `--record-divergence`), `blueprint/links/*.jsonl` row by row, keyed by article id,
+its head in a temporary worktree and resolves those files mechanically. It merges `blueprint/links/*.jsonl` row by row,
+keyed by article id,
 and the placements of `scripts/taxonomy.json` keyed by module; it regenerates `scripts/wiki-sync.json` with the
 scoped sync and lists the head's items on conflicting folder pages, each in its own section, with the sync's own
 helpers (these two need Autoform). It refuses any other conflict, and does nothing when the head merges into `main`
@@ -72,14 +66,12 @@ cleanly. Run from an up-to-date checkout of `main` (never from the pull request'
 refuses when its own code differs from `main`'s: before it imports anything of its folder, it compares that folder,
 `scripts/`, with `main`'s at `--main`, and refuses when a file differs, is missing or is extra (untracked files of
 `__pycache__` folders aside, as it reads no cached bytecode). A branch's own copy of this script is the head's code
-and is not bound by that guard. Every script it runs on the merge (the checker's `--record-divergence` and
-`--retire`, `sync_wiki.py` and the checks) is `main`'s, at the commit `--main` names, copied out of Git into a
+and is not bound by that guard. Every script it runs on the merge (`sync_wiki.py` and the checks) is `main`'s, at the commit `--main` names, copied out of Git into a
 folder of its own and run on the worktree as data, in a scrubbed environment (no token, credential helper, askpass,
 SSH agent or proxy setting, a PATH with no folder of the worktree, an empty home, and a Git that reaches no
 network). No Git command on the worktree, its own or a child's, runs a hook, filter, LFS or submodule. It refuses a
 head that changes any file it runs, `website/mkdocs.yml` included, or any `.gitattributes`, `.lfsconfig` or
-`.gitmodules`. Its checks are `main`'s ledger check against `main`, move-ledger check and taxonomy tests, and
-`autoform check`; it runs neither `scripts/check.sh` nor the build, which CI runs on the pushed head, and it never
+`.gitmodules`. Its checks are `main`'s move-ledger check and taxonomy tests, and `autoform check`; it runs neither `scripts/check.sh` nor the build, which CI runs on the pushed head, and it never
 pushes. Give it the commit that was approved:
 
 ```sh

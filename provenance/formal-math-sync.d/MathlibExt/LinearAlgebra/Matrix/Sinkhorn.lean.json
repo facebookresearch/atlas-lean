@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/Matrix/Sinkhorn.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ed6f869c74f96cc1f91ad97ab56585d8368c300283ea898d202e992b89ae830e", "rationale": "Record the ATLAS-side changes already merged in 5a030cc0faeb0949db37b2d51cc38cb02d2bec7d (MathlibExt: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3cf7e77a3b9c2ef8f3c86af705ef063e850c6597491e660123768e40ffff9144"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/BinomialParityDoubledRunLength.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "49e5c20b4d2044aa09e76fb50fc12c4a8dc84dc8748b8ee3561c6ef663c7c97b", "rationale": "Move the statement and docstring of Rampersad and Wiebe, Theorem 8, from WantedExt/NumberTheory/BinomialModTwoRunLengthWanted.lean and prove it using Lucas congruences and three carry states. Also: Use the public Mathlib binomial coefficient lemmas directly for the binary digit calculation. Also: Move and prove Rampersad and Wiebe, Theorem 15, by signed Lucas carries and a three-state recurrence. Also: Identify the carry states with the public linear representation for the period-three run length transform. Also: Prove Rampersad and Wiebe, Theorem 14, by reusing the binary carry calculation with the first binomial coefficient reversed and matching six carry counts to open run weights. Also: Match the carry recurrence to the order-four companion matrices and use the public run-length linear representation theorem."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/SquareSumFreeSetsErdosProblem438Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "34c729c4dcb3ffe2a2be524f424e9ab4445d5786b4cba5cfe4f1e8b143f7faee", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5c68171e5b2cce256520ae4f42e0626d7a4a203b4e4f51b92a473719eadbf186"}
-  ]
-}

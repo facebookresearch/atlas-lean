@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/IntermediateGrowthPcBelowOneAIMGeometricGroupTheoryProblem107Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ec3d3d5177598ed599e26fa8c0cb970d300c2d3ef17f2cb0ed22b1b53669369b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d3e9184b7d4c6100542a02f470ef8b52779a42eb0382d4665f4c1756dda0f4aa"}
-  ]
-}

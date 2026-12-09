@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/QuadraticIrrationalCFNonexistenceHalfOneAddSqrtPeriodicCFObstructionCountOfOdd.lean", "disposition": "diverged", "published_sha256": "1d2b62b98a218ce5e75332ccf551d12c4d54e356f3571164ec0a15ccca2e8a95", "rationale": "Move the synchronized odd-length square-root theorem statement and docstring into this module and prove it here.", "backport": "pending"}
-  ]
-}

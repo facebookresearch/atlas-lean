@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/UnitFractionLogDensityErdosProblem47Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "65c73abef5abd8dedbe5419245cebc0f779ab61fd9b1e58ed645b8963ec630c7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5a5eadafbf972d89bbd87e0fe3d32cc6735e7a5933bee943f185b5cc22e2f6f5"}
-  ]
-}

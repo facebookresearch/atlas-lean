@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/DegreeThreeCriticalCyclesErdosProblem815Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a1df5e8948c4791bab9e8d231cc41a09d9801b48f95c9e156401e4f72abf5599", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "32646cfff13fb972a2bd0aaeb635cec522e718eff92ba9a965313a0f4361b01e"}
-  ]
-}

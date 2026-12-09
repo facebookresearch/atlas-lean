@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AutFreeGroupDehnFunctionAMR109Problem0300Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2d5dea7344789c273a8a1b62d2d231b1314810f4974df43f89a886661bacda3f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/OutFreeGroupShared.lean from MathlibExt/GroupTheory/OutFreeGroupSharedDefs.lean.", "upstream_sha256": "dcd126bf2c04d4b5d3ed4460e8c2b799192b15d8be7fe84590da835f90d52420"}
-  ]
-}

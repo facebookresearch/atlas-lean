@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AmalgamatedOrderedGroupsRightOrderableKourovka15Problem34Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "70388dbb1399b12d672592e2fdbb943f058b81ea192fe50075c56f2e6f561a37", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6cc7b0667b2dbca190f366dea5c09cf884dcc04b9e4e518efc5b165f525ec83b"}
-  ]
-}

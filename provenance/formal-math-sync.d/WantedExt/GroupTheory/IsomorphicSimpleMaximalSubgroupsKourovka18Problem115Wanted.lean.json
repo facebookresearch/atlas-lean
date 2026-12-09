@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/IsomorphicSimpleMaximalSubgroupsKourovka18Problem115Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b71ce314717c6e36682d1f4b084b36f3c5f62728e394e7fff8d098e62fd7daae", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5a971a9b85990dc052a3a152a77a88e86d1e493bde37601198bee531ef1cfad2"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/TreeEndomorphismsExtremalOpenGardenProblem37305Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "084db8b10dac8af1fa02195665ef25eefc9f9f72f3e65af4237be574668e94de", "rationale": "Keep the old imports and re-export the original definitions and proved theorem after moving them, under unchanged names, to MathlibExt/Combinatorics/SimpleGraph/TreeEndomorphismsExtremal.lean. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "944a400a3d162918a9b7c813d0f1dee390122225e1ae396f22a4abb8ef74ea37"}
-  ]
-}

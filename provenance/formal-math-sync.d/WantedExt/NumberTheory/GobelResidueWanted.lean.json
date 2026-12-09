@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/GobelResidueWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4851c1f28907a0f07bd113a556650d2477c6aaa72188bed8050b981deec5fe58", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: move the residue sequence and its proved exponent periodicity theorem to MathlibExt and publicly re-export them here. Also: Move the proved `gobelResidue_eq_none_iff` to MathlibExt/NumberTheory/GobelResidue.lean and re-export it here. Also: Use the seeded successor equation explicitly in the failure-propagation proof. Also: Rewrite the persistence proof through gobelResidue_eq_seed_two instead of unfolding gobelResidue.", "upstream_sha256": "8fd4f8f5ea43e341271888689b4a8f08a460d8960083661b95ad12c3f63f57cc"}
-  ]
-}

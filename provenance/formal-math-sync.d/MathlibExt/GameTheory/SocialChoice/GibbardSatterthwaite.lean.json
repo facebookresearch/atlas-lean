@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/SocialChoice/GibbardSatterthwaite.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6c90603b0dcc7ca4197766c6be0513c9afe5bd7970972b52b222188dd2c02bfe", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Add the strict-ranking Maskin and single-voter monotonicity predicates and use the Maskin predicate as the conclusion of the existing private lemma. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "24a3ce0b8c038b833196548c17e42d8263b2e2ccc54f9356d5b5edd308a23edc"}
-  ]
-}

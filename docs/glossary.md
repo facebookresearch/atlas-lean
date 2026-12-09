@@ -86,8 +86,6 @@ comes with precise rules, its entry links to them.
   written in `lean-toolchain` and `lake-manifest.json`.
 - **Planned page**: a page that states a result precisely but has no Lean
   declaration linked to it. Held pages count as planned pages.
-- **Provenance**: the records of where code came from, kept in `provenance/`
-  and [`docs/provenance/`](provenance/).
 - **Pull request** (PR): a proposed change to `main`, with its discussion, its
   reviews and its checks.
 - **Required check**: a check that must pass before a pull request can merge,

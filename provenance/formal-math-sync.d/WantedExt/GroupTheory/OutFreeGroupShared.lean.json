@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/OutFreeGroupShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ee8d7b56fcb9e532afec21961c1acc4b8f4ddc98a67b341600a9d92bf5336ff2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: Move the definitions `OutFreeGroup` to MathlibExt/GroupTheory/OutFreeGroupSharedDefs.lean and import them here.", "upstream_sha256": "f811f9734ce1c45ca360b631b2a96eb54da3d741b41eac5a9a5b6907414ca3c6"}
-  ]
-}

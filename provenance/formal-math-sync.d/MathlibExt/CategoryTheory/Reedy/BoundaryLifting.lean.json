@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Reedy/BoundaryLifting.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "d4084c2900c4e35ba426db663872d497441d645b1615810a2adab043d549212f", "rationale": "Reflow the literal source to satisfy the pinned Lean style gate; the original declarations and proofs are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "57c2f38396e0a62b39071b5a5b93921fa0d0b23644263cb9274d79595fcdc0e0"}
-  ]
-}

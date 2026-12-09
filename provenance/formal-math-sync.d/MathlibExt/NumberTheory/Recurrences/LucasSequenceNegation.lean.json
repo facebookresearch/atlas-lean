@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/LucasSequenceNegation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ca39e80bbaa0b3ddbef9fe3a68bca3f6b8301bef6f059702b78ac6d89d2f25bf", "rationale": "Moved lucasU_lucasV_neg_p from WantedExt/NumberTheory/Recurrences/LucasSequenceDivisibilityWanted.lean when proving Somer–Křížek Proposition 2.3 (vii) and (viii), preserving its name, statement and cited docstring; the backport remains pending. Also: Move and prove the nondivisibility formulation of Somer and Křížek’s Corollary 2.10, preserving the statement and public re-export. Also: Prove Somer and Křížek’s Lemma 2.9 using a recurrence bound shared with nondivisibility. Also: Mention growth in the title and use the public companion recurrence instead of importing LucasSequenceAddition. Also: Expose and document the existing second- and third-term formulas for reuse. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

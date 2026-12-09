@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ErdosProblem937.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0ab4eb8970da495dce19434f89b55eff9c37f278328391d54b02a31937a6db70", "rationale": "Moved from WantedExt/NumberTheory/ErdosProblem937Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ErdosProblem937Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year. Also: the docstring of `conjecture_holds` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
-  ]
-}

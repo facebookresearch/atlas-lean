@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/CyclicNumberGaps.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "552f783b463527308c11569b25b3c8acc598de652c4265c0ef60a32f0da5cebf", "rationale": "Moved the wanted statement from WantedExt/NumberTheory/CyclicNumberGapsWanted.lean when it was proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/CyclicNumberGapsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Add dated status lines for the Riemann hypothesis to the docstrings (Lean proof in Alpöge's library, certified by the Lean FRO and the Mathlib Initiative on 21 November 2026)."}
-  ]
-}

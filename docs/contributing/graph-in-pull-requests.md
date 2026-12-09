@@ -10,9 +10,9 @@ rule in full, with its reasons and edge cases.
 
 A pull request changes the Lean or the graph:
 
-- **Lean side:** Lean files and their rows in `provenance/`. A **Lean pull
-  request** changes these, and in the graph only what keeps `main`'s links
-  whole and its linked pages true to the Lean (below). It runs no sync: the next
+- **Lean side:** Lean files. A **Lean pull request** changes these, and in
+  the graph only what keeps `main`'s links whole and its linked pages true to
+  the Lean (below). It runs no sync: the next
   [graph-sync batch](../graph/maintaining.md#graph-sync-batches) gives its new
   documented declarations their pages, annotation rows and folder lists, writes
   their docstring digests, and places the new modules that a `Place:` line names
@@ -37,8 +37,7 @@ A pull request changes the Lean or the graph:
   its title; and a bump updates the rows of the
   Mathlib-credited pages whose declarations it moves
   ([below](#docstrings-and-changed-declarations)). Removing a
-  page's own declaration with no successor stays a graph change. Provenance
-  rows stay with the Lean they describe.
+  page's own declaration with no successor stays a graph change.
 - **Placement:** a new module says where it goes on a `Place:` line, unless a
   placement already covers it, its own or its folder's, or it takes declarations
   only of modules that `scripts/taxonomy.json` on `main` already places, by
@@ -225,8 +224,8 @@ Why: of the 379 pull requests merged into `main` from 24 November 18:22 to
   ([#7617](https://github.com/facebookresearch/atlas-lean/pull/7617), 2,830
   files) made most open pull requests that carried digests conflict, and
   [#7690](https://github.com/facebookresearch/atlas-lean/pull/7690) appended
-  317 lines to one folder page. Lean pull requests now share only the
-  provenance files, which were in 59% of the merges.
+  317 lines to one folder page. Lean pull requests now share none of these
+  files.
 - **Review:** in 167 of those 217 (77%), the graph change was only
   `scripts/taxonomy.json`, placing new modules. A `Place:` line now carries
   that choice, the batch gives a module that takes a placed module's

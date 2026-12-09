@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ConjugacySeparableTwoGeneratorEmbeddingKourovka8Problem71Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bea173471647540fa4d457b54d5c8cf45b69731aa4f223f890e3df252234947b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e72ba49a5636c167ba09737c4368a50a7b465921202c54601e100a59a32bcfca"}
-  ]
-}

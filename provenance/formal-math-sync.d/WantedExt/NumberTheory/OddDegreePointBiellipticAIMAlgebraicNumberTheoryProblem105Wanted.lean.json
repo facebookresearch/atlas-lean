@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/OddDegreePointBiellipticAIMAlgebraicNumberTheoryProblem105Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2250f5644d86b2ff07ab0b902c4d6fe876947db044e2982db9e83b89b27b140a", "rationale": "Re-export the proved odd-degree point statement and its predicate from MathlibExt. Also: Keep one blank line at the declaration retirement site. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "03d230aa441f9d0f2984d58d4b604f0b08d01272ba792dfa11637af1123cf195"}
-  ]
-}

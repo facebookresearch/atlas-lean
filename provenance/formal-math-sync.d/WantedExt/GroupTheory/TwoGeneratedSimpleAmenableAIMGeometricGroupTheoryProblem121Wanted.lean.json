@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/TwoGeneratedSimpleAmenableAIMGeometricGroupTheoryProblem121Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7ea00fbeb7859f85ab1569eaa69a099d155385cec0c0cf3e3413d94a66cf4e8f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "eaaf0bc53b93c331a7206c52f6ec45643399672dcb647a53f7505a7aaae826db"}
-  ]
-}

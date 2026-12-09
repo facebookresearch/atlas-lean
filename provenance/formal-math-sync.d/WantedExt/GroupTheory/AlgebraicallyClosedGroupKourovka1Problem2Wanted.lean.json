@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AlgebraicallyClosedGroupKourovka1Problem2Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ca5e110876edd0b0ddda92180da340b5af8b35b68a305f3351e2ea0f980bc610", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c924d27ab84efe53fd2a123f331c4152d860bded848d4f42ab2d762c7ce0b84d"}
-  ]
-}

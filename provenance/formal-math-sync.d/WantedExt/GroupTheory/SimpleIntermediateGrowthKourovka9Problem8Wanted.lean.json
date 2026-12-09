@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SimpleIntermediateGrowthKourovka9Problem8Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e95c804db9f9a2252d2a8c6b7f36331ceefe9824a48222afeb9c33d2d27b6827", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "453e90e2f94fd1ddf45a99c37d5cb65049d6bcfc9d992fb189e202e4df1c294d"}
-  ]
-}

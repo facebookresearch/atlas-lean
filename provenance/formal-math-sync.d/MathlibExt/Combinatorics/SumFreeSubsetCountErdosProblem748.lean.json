@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SumFreeSubsetCountErdosProblem748.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "77f2519aa59e942d5b6c76c227d147721ed5b1ba56e872c234207edfda294c71", "rationale": "Moved from WantedExt/Combinatorics/SumFreeSubsetCountErdosProblem748Wanted.lean when the wanted statement was proved; same names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: give the docstring of `sumFreeCountExponent_holds` a neutral bold title naming the statement."}
-  ]
-}

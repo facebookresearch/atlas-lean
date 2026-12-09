@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/OutFreeGroupSharedDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6c278a701e1426e48a93ae15de75a4a17ff828dd9c2506efbc041500d36bd618", "rationale": "Moved `OutFreeGroup` from WantedExt/GroupTheory/OutFreeGroupShared.lean, preserving their names and definitions."}
-  ]
-}

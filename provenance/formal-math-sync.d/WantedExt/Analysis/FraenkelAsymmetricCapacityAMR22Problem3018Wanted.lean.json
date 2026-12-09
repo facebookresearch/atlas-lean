@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/FraenkelAsymmetricCapacityAMR22Problem3018Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5ca51dd7d776c22222c8fa547eeea63270bfeb0e9fb22c2de21b4bad082340f5", "rationale": "ATLAS-side docstring edit not in formal-math: the capacity docstring says that the infimum is taken in the reals, so a set with no admissible test function (every unbounded set, for instance the whole space) gets capacity 0, and that for bounded sets in dimension at least 3 it is the classical Newtonian capacity of the closure. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "374bdbd6141d4604609409da61b471aa1e817859065ff61de968f8eba0614d66"}
-  ]
-}

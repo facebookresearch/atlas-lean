@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/CompactGroupElementarySylowComplementKourovka3Problem58Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e351e73798c8caf01c1d33a1608ba5435671ad6a1ed882adb1573654d1ee3295", "rationale": "Docstrings restated to claim only what the Lean definitions and statements say (#10070); the Lean statements are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e0e2ddce050bf6fe3ff5f18fa46bd67228fd2c5acc198c73e70c9406c2ca1aa0"}
-  ]
-}

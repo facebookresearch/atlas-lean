@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/TuranThreeValueBoundedDistribution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "72afb292b26b32b216284d86f46d22a1dcfde2f517f9dbbd4c788b343b22e8c7", "rationale": "Moved from WantedExt/Analysis/TuranThreeValueBoundedDistributionWanted.lean when the three-value statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/TuranThreeValueBoundedDistributionWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Edited the module docstring, as a human review of #10147 asked: clause 11 now says the three values lie on the Riemann sphere, and the summary names the finite values 0, 1, 2, which the proof of conjecture_refuted now takes as its three values; a new public theorem, exists_bounded_each_value_not_isBoundedValueDistribution, bounds each value separately so that a test can check the finite witness. Also: give the docstring of `conjecture_refuted` a neutral bold title naming the statement."}
-  ]
-}

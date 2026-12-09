@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/PositionalColoredCompositionAvoidTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b2196a60f4ebed0169d684ff625be9eb8f2e4f2998aaf3174e60e67667434503", "rationale": "Moved the statement and docstring from WantedExt/Combinatorics/Enumerative/PositionalColoredCompositionsWanted.lean and proved Li and Wang's count identity by a weighted first-part recurrence."}
-  ]
-}

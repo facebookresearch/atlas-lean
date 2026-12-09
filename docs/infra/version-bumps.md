@@ -10,15 +10,13 @@ A bump touches many files, so main keeps conflicting with it, and new code on
 main keeps failing on the new toolchain. Its CI also starts from nothing.
 Measured on #6018 (v4.36.0) on 22 November 2026:
 
-- At its head `ad8f8942` it changed 623 Lean files and 342 rows of
-  `provenance/formal-math-sync.json`. From its base (00:20 UTC) to its sixth
-  merge of main (main as of 16:00 UTC), 202 commits landed on main, 201 of
-  them merged pull requests.
-- Each of its first eight merges of main conflicted in the manifest, and four
-  also in Lean files: docstring campaigns edit the same files and rows as the
-  bump. After each of its first five merges, the next conflicting commit
-  landed 5, 26, 6, 6 and 7 minutes after the newest main commit the merge had
-  brought in.
+- At its head `ad8f8942` it changed 623 Lean files. From its base (00:20 UTC)
+  to its sixth merge of main (main as of 16:00 UTC), 202 commits landed on
+  main, 201 of them merged pull requests.
+- Four of its first eight merges of main conflicted in Lean files: docstring
+  campaigns edit the same files as the bump. After each of its first five
+  merges, the next conflicting commit landed 5, 26, 6, 6 and 7 minutes after
+  the newest main commit the merge had brought in.
 - 7 of those 202 commits (3.5%) failed on the new toolchain, each fixed in one
   to four lines.
 - No cached build matches the new pins, because `ci.yml` keys its cache on
@@ -61,10 +59,10 @@ draft, or hold a change request on it, until step 6.
 2. **Land fixes that build on both toolchains.** Many fixes also build on the
    current toolchain: explicit arguments, fully qualified names, type
    ascriptions on binders, `noncomputable`. Of the 622 library files #6018
-   changed, 373 (60%) built on v4.35.0 with their changes, and they hold 190 of
-   its 342 manifest rows. Send such fixes to main as ordinary pull requests,
-   through the queue like any other. Each one that merges is a file the bump no
-   longer touches, so main conflicts with the bump less often.
+   changed, 373 (60%) built on v4.35.0 with their changes. Send such fixes to
+   main as ordinary pull requests, through the queue like any other. Each one
+   that merges is a file the bump no longer touches, so main conflicts with the
+   bump less often.
 
 3. **Open the bump** when every pinned dependency has tagged `vX.Y.Z`. Commit
    the output of `python3 scripts/bump/pinned_bump.py prepare vX.Y.Z` unchanged,
@@ -87,62 +85,12 @@ draft, or hold a change request on it, until step 6.
    python3 scripts/bump/bump_branch.py merge-main --adjacent  # merge, resolve, commit
    ```
 
-   `merge-main` resolves the manifest row by row. A row that only one side
-   changed takes that side's row. For a row both sides changed it looks at the
-   merged file: if it is git's own merge of the two sides (or `--adjacent`'s),
-   even one that comes out equal to one side, the row takes the new hash and
-   both rationales: a side that rewrote the rationale keeps its account and the
-   other side's added sentences follow. If both rewrote it, or both wrote a first
-   one and the edits are not provably on different lines, you write one.
-   If you resolved a conflict by keeping one side's version, it keeps that
-   side's row, unless the other side corrected the rationale: then you write
-   one. With `--adjacent` it also merges a conflict where one side
+   With `--adjacent`, `merge-main` also merges a conflict where one side
    rewrote one whole doc comment and the other changed the one line next to it
    (a non-blank line with no `/-` or `-/`), which is how docstring campaigns on
-   main usually meet the bump's edits. Before committing it checks the manifest
-   against main on the exact tree it would commit. It only ever replaces a file
-   that is exactly as its own `git merge` left it (or its own unedited draft of
-   the manifest): once you edit a file, `git add` it when it is resolved.
-
-   For a domain-sharded ledger, stage the affected JSON shards as well as the
-   resolved Lean files. A row lives in its legacy shard or in its own module
-   file, and an edit moves it to its module file when that path is free, so the
-   two sides can keep one row in different files. When a ledger file conflicts,
-   or both sides changed the ledger, `merge-main` therefore merges the whole
-   ledger by path, not file by file: a row goes to its module file if either
-   side keeps it there, and leaves the legacy shard on the side that still has
-   it, so no row ever moves back to a legacy shard. If that would put one
-   ledger file inside another's path, which takes a source directory named like
-   a ledger file, it stops and leaves the merge to you. It then rewrites,
-   creates or deletes each ledger file that this changes, conflicted or not, as
-   long as the file is as `git merge` left it or as the tool last wrote it and
-   no other version of it is staged (staging the file as it is, as `git add -A`
-   does, is fine), and saves any file it deletes. It refuses to start while the
-   ledger directory has untracked files, ignored ones included, since
-   `git merge` writes over an ignored file.
-   A bump branch whose tools predate module files must first take main's
-   `scripts/check_formal_math_sync.py` and `scripts/bump/` (check them out from
-   main and commit them) before it merges a main that has module files: the
-   old checker rejects them. Do not start an automatic bump merge across the
-   one-time layout cutover. For a manual merge, keep the sharded layout and both
-   parents' records, then stage the result and validate it without committing:
-
-   ```sh
-   python3 scripts/bump/bump_branch.py resolve-manifest --check-only
-   ```
-
-   The check rejects lost records from either parent before running preflight
-   provenance validation against main. A v2 checkout must not restore inline rows.
-
-   Other conflicts are yours:
-
-   1. Resolve each conflicted file and `git add` it.
-   2. Run `bump_branch.py resolve-manifest`. If it lists rows to finish (a file
-      you resolved by hand needs its own rationale), record each with
-      `python3 scripts/check_formal_math_sync.py --record-divergence PATH
-      --rationale TEXT --backport pending`, run `git add -A provenance/` (a
-      module file is a new file, and an emptied shard is a deletion), and run
-      `resolve-manifest` again.
+   main usually meet the bump's edits. It commits a merge with no conflict
+   left. Other conflicts are yours: resolve each conflicted file, `git add` it,
+   then `git commit`.
 
    Then re-run any fixer the bump needs, such as a rename script: files main
    adds or edits can bring back the old names, and a conflict resolved in

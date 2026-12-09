@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Words/Automatic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "509db9fb5ad836bf4dbc071c954a78125c5adfcb18acec288ca147320f32ee98", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "cea4942dae842716c5b514944bb3aaaa3a6da35b90212c6367043aa6d85f4c4b"}
-  ]
-}

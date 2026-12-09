@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/FiniteStateConjugacyProblem.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "b3c0aa5afcaa8406b2d8e510b2aca1d2f336eafe767cef80c13be7a5cb4df3ac", "rationale": "Move the completed definitions from WantedExt/GroupTheory/FiniteStateConjugacyProblemKourovka16Problem34Wanted.lean and expose the original tree predicates through the shared interface. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/StirlingLuckyMidpoint.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eb87fd23586b5b19b682315b5c0003f2c67e55510584edc4c46878bbb7223702", "rationale": "Move the second-lucky-car midpoint lemma from the wanted module and prove it using the first parking run and record-minimum parity. Also: Use the public skipped-spot lemma through an ordinary import."}
-  ]
-}

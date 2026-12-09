@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ConstantTermLinearRepresentationStep.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4555d9901bff4f3ad19be8d912bd089275b3bb1fee48fcb01fd46bc485647dea", "rationale": "Moved from WantedExt/NumberTheory/ConstantTermLinearRepresentationWanted.lean when the linear representation step modulo a prime was proved, preserving its name, statement and docstring. Also: Prove the prime-power linear representation step using the constant-term congruence and the Cartier formula for a monomial. Also: Prove Kohen’s return to the initial coefficient vector modulo a prime by composing the digit matrices and using the zero-digit projection, preserving the wanted name, statement and docstring. Also: Share the digit-word and zero-projection proof and prove the return modulo a prime power using the unit constant coefficient and Euler’s theorem."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/HopfianQuotientFullyInvariantKourovka2Problem72Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "49377f4adda4df0719ff174ca0b3f16fd7d359d18ea1d9f252196b0733e26c22", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7b8bc9644a52f9d63e5fb1e493e2ee25f21a4f4aaba112ad6423825b11e08567"}
-  ]
-}

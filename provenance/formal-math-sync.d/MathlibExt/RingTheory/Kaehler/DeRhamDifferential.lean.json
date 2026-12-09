@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/RingTheory/Kaehler/DeRhamDifferential.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "2a1c8dfc5a7a8c54835371713076cb0c20848aeb34d3e8934e916e5ca1b6b321", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "ba46fcce96118ec4efc48c58db9924a380749123edcc97d48089fa6a48ff3bdf"}
-  ]
-}

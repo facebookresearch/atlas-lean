@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Probability/DiscreteLogConcaveSelfConvolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f1b02e2730a03859dc7ef28b943165113d8de72ec274d13c7a646960108a4fba", "rationale": "Move the discrete log-concavity definitions and Reeve tetrahedron counterexample from WantedExt, preserving the public names and supplying the proof. Also: Reuse Mathlib discrete additive convolution and reindex it by the first summand when evaluating the counterexample. Also: the module docstring credits Oberwolfach Report 58/2024 (CC BY-SA 4.0), from which the problem statement was adapted. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

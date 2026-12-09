@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/WorpitzkyMultisetIdentity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "24e45ac028b799e28b1b9e3464526fd6bef060f215535000e86c2f8e41787f5f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "c16470bc12dd74525a79ed4f69b7e521d9f06e72", "upstream_sha256": "48f68251b4ea1faea812d6631b2840514db58ae47483236eb8a8ee59d143dd62"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Complexity/NPComplete/SetSplittingWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "71cc019b701c03ec68ee6b7fa5021ec6bed5a92fa004089a0706c2020b35222b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Move the definitions `SetSplittingInstance`, `WellFormed`, `SetSplittingFeasible`, `setSplittingDec` to CSLibExt/Complexity/NPComplete/SetSplittingDefs.lean and import them here.", "upstream_commit": "e5cb037e80ebe4c3c177e7a72400392582d854e3", "upstream_sha256": "d3b6d236b8026e52552ff4a967dfebefec1f4cbf7530119c1d8f9737f8c39a24"}
-  ]
-}

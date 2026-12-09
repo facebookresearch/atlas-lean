@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Games/Attractor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0fbdaaf3f1aa993c443d761bea6fd1b3b59b2a8f5191d522b3d82fc28eaef600", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: generalize the attractor reachability lemma to plays that follow the attractor strategy only at the positions of the attracting player in the attractor outside the target (attractorStrategy_reaches_of_conformsOn and its attractor form, Zielonka 1998, Section 2.3), derive the two existing reachability lemmas from it, and point to the proof of positional determinacy for games with finitely many positions.", "upstream_sha256": "af5c9e877d0ac2e89da2132798b4c4a0e44bbd06a37abb38a7025169a239040e"}
-  ]
-}

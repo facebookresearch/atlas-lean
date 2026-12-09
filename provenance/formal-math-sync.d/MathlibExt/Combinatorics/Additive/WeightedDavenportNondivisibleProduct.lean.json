@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/WeightedDavenportNondivisibleProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6ae451b5283b3727fc6a90ce62debbb656d4aad0c3a568fd357c0b0ad163e157", "rationale": "Move and prove weightedDavenport_zmod_prod_of_not_dvd from WantedExt/Combinatorics/Additive/WeightedDavenportWanted.lean, preserving its name, statement and cited docstring."}
-  ]
-}

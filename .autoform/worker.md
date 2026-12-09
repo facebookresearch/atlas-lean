@@ -42,7 +42,6 @@ particular, these rules apply:
 (the `Graph:` and `Place:` lines) and its details in
 [Lean and graph pull requests in detail](../docs/contributing/graph-in-pull-requests.md),
 [Copyright headers](../docs/contributing/code-style.md#copyright-headers),
-[provenance/README.md](../provenance/README.md),
 [Library roles](../docs/contributing/reviewing.md#library-roles),
 [Tests and repository integrity](../docs/contributing/reviewing.md#tests-and-repository-integrity)
 and atlas-merge-queue's [Declarations](../.agents/skills/atlas-merge-queue/SKILL.md#declarations).

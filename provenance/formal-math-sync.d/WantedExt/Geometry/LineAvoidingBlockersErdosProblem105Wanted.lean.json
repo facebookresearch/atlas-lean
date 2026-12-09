@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/LineAvoidingBlockersErdosProblem105Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f91ffa291ac9e0dd93a378b77012c6910c3fbb20a1dea6db2ae5aabd200e0b5f", "rationale": "Move the proved `lineAvoidingBlockers_refuted`, and the definition it uses, to MathlibExt/Geometry/LineAvoidingBlockersErdosProblem105Wanted.lean and re-export them here.", "upstream_sha256": "31ebbbfe86ebcc41ba5e090031befad2816592999e0274e762a5157148bdc820"}
-  ]
-}

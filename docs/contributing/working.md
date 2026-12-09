@@ -9,9 +9,9 @@ A pull request changes the Lean or the graph
 ([in detail](graph-in-pull-requests.md#lean-and-graph-pull-requests),
 and [why](graph-in-pull-requests.md#why-lean-and-graph-pull-requests-are-split)):
 
-- **A Lean pull request** changes Lean files and their rows in `provenance/`,
-  and in the graph only what keeps `main`'s links whole and its linked pages
-  true to the Lean (below). It runs no sync.
+- **A Lean pull request** changes Lean files, and in the graph only what keeps
+  `main`'s links whole and its linked pages true to the Lean (below). It runs
+  no sync.
 - **A graph pull request** changes the wiki: `blueprint/`,
   `scripts/taxonomy.json`, `scripts/wiki-sync.json`, the card move ledger and
   `scripts/mathgraph-map.jsonl`. It changes Lean only as the
@@ -20,8 +20,7 @@ and [why](graph-in-pull-requests.md#why-lean-and-graph-pull-requests-are-split))
   is a graph pull request in full; split it when you can.
 - **What stays coupled:** a Lean pull request updates, in the same pull
   request, what names a declaration it renames, moves or removes, and fixes by
-  hand each linked page whose declaration it restates. Provenance rows stay
-  with the Lean they describe.
+  hand each linked page whose declaration it restates.
 - **A graph-sync batch**, made with `scripts/graph_batch.py` every one or two
   hours by a maintainer, or an agent a maintainer runs, and reviewed by someone
   else, writes the pages, digests and placements of the Lean merged since.

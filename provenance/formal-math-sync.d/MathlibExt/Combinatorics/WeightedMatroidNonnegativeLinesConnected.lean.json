@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/WeightedMatroidNonnegativeLinesConnected.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8e6d615ba9338861ddfd54242b912c0c74fe7b615a6100bdb7e835ddec41d6c4", "rationale": "Moved from WantedExt/Combinatorics/WeightedMatroidNonnegativeLinesConnectedWanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: the module docstring credits the UnsolvedMath dataset record (CC BY 4.0). Also: give the docstring of `conjecture_holds` a neutral bold title naming the statement."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/RamseyConsecutiveRatioErdosProblem1014Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dc5aeeeb33b59be9224d5e3b97c9e46564aa99c9f989934bce2e3d936fc988fd", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ad4ef6539348defe48c5fead0390d02f92c744849f3e03c5205419bf6d94425b"}
-  ]
-}

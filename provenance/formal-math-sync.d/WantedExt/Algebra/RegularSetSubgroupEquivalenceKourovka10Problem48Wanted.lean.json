@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/RegularSetSubgroupEquivalenceKourovka10Problem48Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "56f6bd5dcab3d263f080aae12a2ea067c0c31d17a1f86b8a45c75e8c914d69ba", "rationale": "Docstrings restated to claim only what the Lean definitions and statements say (#10070); the Lean statements are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3632bbc0801a6b4286a7810cbd42dc3bac101dc6fcc0b0c057ed06a856ac2fa8"}
-  ]
-}

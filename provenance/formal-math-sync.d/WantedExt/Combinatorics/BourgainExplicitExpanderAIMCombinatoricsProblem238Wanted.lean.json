@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/BourgainExplicitExpanderAIMCombinatoricsProblem238Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76bd77584740797de18fbe7956d71aff8582da76ef969f1be1b1bb67137bf9be", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b0bec7b63dc97e81ceac5defeec92ada12df557f2864eb307d018b4850ff6f92"}
-  ]
-}
