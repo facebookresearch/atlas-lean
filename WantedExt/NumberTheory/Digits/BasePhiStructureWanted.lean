@@ -13,11 +13,15 @@ public import Mathlib.Data.List.Destutter
 public import Mathlib.Data.Nat.Fib.Zeckendorf
 public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
 public import MathlibExt.NumberTheory.Digits.BasePhiLucasFib
-public import WantedExt.NumberTheory.Digits.BasePhiRepresentationsWanted
+public import MathlibExt.NumberTheory.Digits.BasePhiRepresentationsComplete
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentations
 public import MathlibExt.NumberTheory.Digits.BasePhiLucasSplitting
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoEndBlockOneZerosOne
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructure
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiLucasBorderCodes
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoBlockOneZerosDot
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructureLucasIntervals
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiPropagationPrinciple
 
 /-!
 # The structure of base phi expansions
@@ -32,10 +36,6 @@ It is encoded, as in `BasePhiRepresentationsWanted`, by the finite set
 for every `S` with `IsBasePhiExpansion N S`; existence and uniqueness of `S` are
 Bergman's theorem and are not assumed. The positive part `β⁺(N)` is
 `S.filter (0 ≤ ·)` and the negative part `β⁻(N)` is `S.filter (· < 0)`.
-A free-group word identity of the paper such as
-`β(N) = 1000 (10)⁻¹ β(M) (01)⁻¹ 1001` is stated as the corresponding operation on
-the position sets, together with the digit facts that make the cancellations
-`(10)⁻¹` and `(01)⁻¹` valid.
 -/
 
 open scoped goldenRatio
@@ -116,33 +116,6 @@ Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
 theorem mem_beattySet₀_self (p q r : ℤ) : r ∈ beattySet₀ p q r :=
   ⟨0, generalizedBeatty_zero p q r⟩
 
-/-- **The blocks $10^{2m} \cdot 1$ and $10^{2m+1} \cdot 0$ never occur.** For every $m \ge 1$, no
-base phi expansion of a natural number has digits
-$d_{2m} \cdots d_0 \cdot d_{-1} = 10^{2m} \cdot 1$, and none has digits
-$d_{2m+1} \cdots d_0 \cdot d_{-1} = 10^{2m+1} \cdot 0$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 1 (`integers-2024-A24-lem-1`). -/
-public theorem_wanted basePhi_no_block_one_zeros_dot (m : ℕ) (hm : 1 ≤ m) (N : ℕ)
-    (S : Finset ℤ) (hS : IsBasePhiExpansion N S) :
-    ¬ HasDigitBlock S (2 * m) (1 :: List.replicate (2 * m) 0 ++ [1]) ∧
-      ¬ HasDigitBlock S (2 * m + 1) (1 :: List.replicate (2 * m + 1) 0 ++ [0])
-
-/-- **Propagation principle for base phi expansions.** Let $w = w_1 \cdots w_8$ be a word of
-length $8$ over the natural numbers. Say that a base phi expansion $S$ (the set of positions of its
-digits $1$) contains $w$ centrally if for each $j = 1, \dots, 8$ the position $4 - j$ lies in $S$
-exactly when $w_j = 1$, that is, if its digits $d_3 d_2 d_1 d_0 \cdot d_{-1} d_{-2} d_{-3} d_{-4}$
-spell $w$. If no base phi expansion of any natural number $N \le 17$ contains $w$ centrally, then
-no base phi expansion of any natural number contains $w$ centrally.
-
-The hypothesis includes $N = 0$, as in the paper's proof.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 2 (a) (`integers-2024-A24-lem-2`). -/
-public theorem_wanted basePhi_propagation_principle (w : List ℕ) (hw : w.length = 8)
-    (h : ∀ N ≤ 17, ∀ S, IsBasePhiExpansion N S → ¬ HasDigitBlock S 3 w) (N : ℕ)
-    (S : Finset ℤ) (hS : IsBasePhiExpansion N S) : ¬ HasDigitBlock S 3 w
-
 /-- **Generalized Beatty sequences composed with the Wythoff sequences.** Let $\varphi$ be the
 golden ratio and, for integers $a$, $b$, $c$ and natural numbers $n$, let
 $V(a, b, c)(n) = a \lfloor n\varphi \rfloor + bn + c$. Let $A(n) = \lfloor n\varphi \rfloor$ and
@@ -192,41 +165,6 @@ public theorem_wanted generalizedBeatty_diff_eq_fibInf (p q r : ℤ) :
       (∀ n : ℕ, 1 ≤ n → v (n + 1) - v n = if fibInf (n - 1) then b else a) →
         ∃ r' : ℤ, ∀ n : ℕ, 1 ≤ n → v n = generalizedBeatty (a - b) (2 * b - a) r' n
 
-
-/-- **Border words and codes of Lucas numbers.** Let $n \ge 1$, and write $F_k$ for the Fibonacci
-numbers and $L_k$ for the Lucas numbers. Let $S_1, S_2, S_3, S_4$ be base phi expansions (sets
-of positions of the digits $1$) of $L_{2n}$, $L_{2n+1}$, $L_{2n+1} + 1$ and $L_{2n+2} - 1$
-respectively, and let $S_k^-$ be the set of negative positions in $S_k$. Then
-$S_1^- = \{-2n\}$, $S_2^- = \{-2j : 1 \le j \le n\}$,
-$S_3^- = \{-2n-2\} \cup \{1 - 2j : 1 \le j \le n\}$ and $S_4^- = \{-2n-2\}$; that is, the
-negative parts $\beta^-$ of these numbers are the words $0^{2n-2}01$, $(01)^n$, $(10)^n 01$ and
-$0^{2n}01$. Moreover $\sum_{i \in S_1^-} F_{i+2n} = 0$,
-$\sum_{i \in S_2^-} F_{i+2n} = F_{2n-1} - 1$, $\sum_{i \in S_3^-} F_{i+2n+2} = F_{2n+2} - 1$
-and $\sum_{i \in S_4^-} F_{i+2n+2} = 0$.
-
-In the paper's notation, with $\gamma^-(N)$ the word $\beta^-(N)$ with its final $01$ removed,
-this says $\gamma^-(L_{2n}) = 0^{2n-2}$, $\gamma^-(L_{2n+1}) = (01)^{n-1}$,
-$\gamma^-(L_{2n+1}+1) = (10)^n$ and $\gamma^-(L_{2n+2}-1) = 0^{2n}$, and that the codes $C(N)$
-of the words $\gamma^-(N)$, which equal $\sum_{i \in \beta^-(N)} F_{i+2j}$ when $\beta^-(N)$
-has length $2j$, are $C(L_{2n}) = 0$, $C(L_{2n+1}) = F_{2n-1} - 1$,
-$C(L_{2n+1}+1) = F_{2n+2} - 1$ and $C(L_{2n+2}-1) = 0$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 10 (`integers-2024-A24-lem-10`). -/
-public theorem_wanted basePhi_lucas_border_codes (n : ℕ) (hn : 1 ≤ n) (S₁ S₂ S₃ S₄ : Finset ℤ)
-    (h₁ : IsBasePhiExpansion (lucasNumber (2 * n)) S₁)
-    (h₂ : IsBasePhiExpansion (lucasNumber (2 * n + 1)) S₂)
-    (h₃ : IsBasePhiExpansion (lucasNumber (2 * n + 1) + 1) S₃)
-    (h₄ : IsBasePhiExpansion (lucasNumber (2 * n + 2) - 1) S₄) :
-    S₁.filter (· < 0) = {-(2 * n : ℤ)} ∧
-    S₂.filter (· < 0) = (Finset.Icc 1 n).image (fun j : ℕ => -(2 * j : ℤ)) ∧
-    S₃.filter (· < 0) =
-      insert (-(2 * n + 2 : ℤ)) ((Finset.Icc 1 n).image (fun j : ℕ => 1 - (2 * j : ℤ))) ∧
-    S₄.filter (· < 0) = {-(2 * n + 2 : ℤ)} ∧
-    ∑ i ∈ S₁.filter (· < 0), Nat.fib (i + 2 * n).toNat = 0 ∧
-    ∑ i ∈ S₂.filter (· < 0), Nat.fib (i + 2 * n).toNat = Nat.fib (2 * n - 1) - 1 ∧
-    ∑ i ∈ S₃.filter (· < 0), Nat.fib (i + 2 * n + 2).toNat = Nat.fib (2 * n + 2) - 1 ∧
-    ∑ i ∈ S₄.filter (· < 0), Nat.fib (i + 2 * n + 2).toNat = 0
 
 /-- **The digit blocks $10 \cdot 1$ and $00 \cdot 1$ around the radix point.** Let $\varphi$ be the
 golden ratio, let $N \ge 1$ and let $S$ be a base phi expansion of $N$, with digits $d_i$
@@ -330,60 +268,6 @@ public theorem_wanted basePhi_positive_part_eq_zeckendorf (N : ℕ) (S : Finset 
       ((Nat.zeckendorf
           (N + ((Finset.Icc 1 N).filter (fun n => generalizedBeatty 3 1 1 n < N)).card)).map
         (fun k : ℕ => (k : ℤ) - 2)).toFinset
-
-/-- **Recursive structure of base phi expansions on Lucas intervals.** Let $n \ge 1$, let $L_k$ be
-the Lucas numbers, and for $j \ge 0$ let $\Lambda_{2j}$ be the set of natural numbers in
-$[L_{2j}, L_{2j+1}]$ and $\Lambda_{2j+1}$ the set of natural numbers in
-$[L_{2j+1} + 1, L_{2j+2} - 1]$. Let $T$ be a base phi expansion of a natural number $M$ and $S$ a
-base phi expansion of a natural number $N$, both given as sets of positions of digits $1$. Then:
-(A)(a) if $M \in \Lambda_{2n-1}$ and $N = M + L_{2n}$, then $2n-1 \in T$, $2n-2 \notin T$,
-$1-2n \notin T$, $-2n \in T$ and $S = (T \setminus \{2n-1, -2n\}) \cup \{2n+1, 1-2n, -2n-2\}$;
-(A)(b) if $M \in \Lambda_{2n-2}$ and $N = M + L_{2n+1}$, then $3-2n \notin T$, $2-2n \in T$ and
-$S = (T \setminus \{2-2n\}) \cup \{2n+1, 1-2n, -2n-2\}$;
-(A)(c) if $M \in \Lambda_{2n-1}$ and $N = M + L_{2n+1}$, then $2n-1 \in T$, $1-2n \notin T$,
-$-2n \in T$ and $S = (T \setminus \{-2n\}) \cup \{2n+1, -2n-2\}$;
-(B)(a) if $M \in \Lambda_{2n}$ and $N = M + L_{2n+1}$, then $2n \in T$, $2n-1 \notin T$,
-$1-2n \notin T$, $-2n \in T$ and $S = (T \setminus \{2n, -2n\}) \cup \{2n+2, -2n-2\}$;
-(B)(b) if $M \in \Lambda_{2n-1}$ and $N = M + L_{2n+2}$, then $S = T \cup \{2n+2, -2n-2\}$;
-(B)(c) if $M \in \Lambda_{2n}$ and $N = M + L_{2n+2}$, then $S = T \cup \{2n+2, -2n-2\}$.
-
-In the paper's word notation, where $\beta(M)$ is the expansion of $M$ written as a word of digits
-(with $\cdot$ between positions $0$ and $-1$) and $(10)^{-1}$, $(01)^{-1}$ cancel a leading $10$
-and a trailing $01$, (A)(a) is
-$\beta(M + L_{2n}) = 1000\,(10)^{-1}\,\beta(M)\,(01)^{-1}\,1001$ and (B)(b) is
-$\beta(M + L_{2n+2}) = 100\,\beta(M)\,01$; the digit conditions on $T$ make the cancellations
-$(10)^{-1}$ and $(01)^{-1}$ valid. In (B)(c) the source writes $\beta(N - L_{2n+1})$ for
-$N \in \Lambda_{2n} + L_{2n+2}$; the shift $L_{2n+2}$ is used here, since as printed $n = 1$ and
-$N = 10$ give $10\,\beta(6)\,01 = 101010 \cdot 000101$, which is not $\beta(10) = 10100 \cdot 0101$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 3 (`integers-2024-A24-thm-3`). -/
-public theorem_wanted basePhi_recursive_structure_lucas_intervals (n : ℕ) (hn : 1 ≤ n)
-    (M : ℕ) (T S : Finset ℤ) (hT : IsBasePhiExpansion M T) :
-    (M ∈ Finset.Icc (lucasNumber (2 * n - 1) + 1) (lucasNumber (2 * n) - 1) →
-      IsBasePhiExpansion (M + lucasNumber (2 * n)) S →
-        (2 * n - 1 : ℤ) ∈ T ∧ (2 * n - 2 : ℤ) ∉ T ∧ (1 - 2 * n : ℤ) ∉ T ∧ -(2 * n : ℤ) ∈ T ∧
-          S = insert (2 * n + 1 : ℤ) (insert (1 - 2 * n : ℤ) (insert (-2 * n - 2 : ℤ)
-            ((T.erase (2 * n - 1 : ℤ)).erase (-(2 * n : ℤ)))))) ∧
-    (M ∈ Finset.Icc (lucasNumber (2 * n - 2)) (lucasNumber (2 * n - 1)) →
-      IsBasePhiExpansion (M + lucasNumber (2 * n + 1)) S →
-        (3 - 2 * n : ℤ) ∉ T ∧ (2 - 2 * n : ℤ) ∈ T ∧
-          S = insert (2 * n + 1 : ℤ) (insert (1 - 2 * n : ℤ) (insert (-2 * n - 2 : ℤ)
-            (T.erase (2 - 2 * n : ℤ))))) ∧
-    (M ∈ Finset.Icc (lucasNumber (2 * n - 1) + 1) (lucasNumber (2 * n) - 1) →
-      IsBasePhiExpansion (M + lucasNumber (2 * n + 1)) S →
-        (2 * n - 1 : ℤ) ∈ T ∧ (1 - 2 * n : ℤ) ∉ T ∧ -(2 * n : ℤ) ∈ T ∧
-          S = insert (2 * n + 1 : ℤ) (insert (-2 * n - 2 : ℤ) (T.erase (-(2 * n : ℤ))))) ∧
-    (M ∈ Finset.Icc (lucasNumber (2 * n)) (lucasNumber (2 * n + 1)) →
-      IsBasePhiExpansion (M + lucasNumber (2 * n + 1)) S →
-        (2 * n : ℤ) ∈ T ∧ (2 * n - 1 : ℤ) ∉ T ∧ (1 - 2 * n : ℤ) ∉ T ∧ -(2 * n : ℤ) ∈ T ∧
-          S = insert (2 * n + 2 : ℤ) (insert (-2 * n - 2 : ℤ) ((T.erase (2 * n : ℤ)).erase (-(2 * n : ℤ))))) ∧
-    (M ∈ Finset.Icc (lucasNumber (2 * n - 1) + 1) (lucasNumber (2 * n) - 1) →
-      IsBasePhiExpansion (M + lucasNumber (2 * n + 2)) S →
-        S = insert (2 * n + 2 : ℤ) (insert (-2 * n - 2 : ℤ) T)) ∧
-    (M ∈ Finset.Icc (lucasNumber (2 * n)) (lucasNumber (2 * n + 1)) →
-      IsBasePhiExpansion (M + lucasNumber (2 * n + 2)) S →
-        S = insert (2 * n + 2 : ℤ) (insert (-2 * n - 2 : ℤ) T))
 
 /-- **Short end blocks.** Let $\varphi$ be the golden ratio. For integers $p, q, r$ let
 $V(p, q, r)$ be the set of the integers $p \lfloor n\varphi \rfloor + qn + r$ with $n \ge 1$, and

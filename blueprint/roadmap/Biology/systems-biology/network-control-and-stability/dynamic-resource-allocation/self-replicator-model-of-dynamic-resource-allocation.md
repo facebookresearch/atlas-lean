@@ -20,13 +20,7 @@ $$
 \mu(t)=\frac{p(t)}{K+p(t)}\,r(t).
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+A solution has $(p(t),r(t))\in\Omega$ for every $t\ge0$. Both state functions are absolutely continuous on every finite interval $[0,T]$. The two differential equations hold for Lebesgue-almost every $t\ge0$; the growth-rate identity holds for every $t\ge0$.
 
 ## Expansion
 

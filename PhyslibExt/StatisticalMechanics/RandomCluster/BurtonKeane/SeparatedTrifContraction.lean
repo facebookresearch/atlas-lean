@@ -231,7 +231,6 @@ lemma bc106_separatedCount_of_contractedGraph (ω : ConfigSpace (Sym2 (Site d)))
     obtain ⟨v₁, v₂, v₃, ha₁, ha₂, ha₃, hc₁₂, hc₁₃, hc₂₃⟩ := hnbr y hybox htri
     exact bc103_deg3_spanForest_of_noBypass G ha₁ ha₂ ha₃ hc₁₂ hc₁₃ hc₂₃
   set Tf := bc106_separatedTrifFinset ω L R with hTf
-  set Tw : Finset (↑S : Type) := Tf.image ιU with hTw
   have hmemTf : ∀ {y : Site d}, y ∈ Tf ↔ y ∈ box d R ∧ bc106_SeparatedCoarseTrif ω L y := by
     intro y
     rw [hTf, bc106_separatedTrifFinset, Finset.mem_filter, bc61_mem_coarseTrifFinset,
@@ -241,18 +240,13 @@ lemma bc106_separatedCount_of_contractedGraph (ω : ConfigSpace (Sym2 (Site d)))
     intro y hy z hz hyz
     rw [Finset.mem_coe, hmemTf] at hy hz
     exact hιinj y hy.1 hy.2 z hz.1 hz.2 hyz
-  have hcardTw : Tw.card = Tf.card := by
-    rw [hTw, Finset.card_image_of_injOn hιinjOn]
-  have hTwdeg : ∀ w ∈ Tw, 3 ≤ (osf_spanForest G).degree w := by
-    intro w hw
-    rw [hTw, Finset.mem_image] at hw
-    obtain ⟨y, hyT, rfl⟩ := hw
-    rw [hmemTf] at hyT
-    exact hdeg3 y hyT.1 hyT.2
+  have hTfdeg : Set.MapsTo ιU Tf (univ.filter (fun v => 3 ≤ (osf_spanForest G).degree v)) := by
+    intro y hy
+    rw [Finset.mem_coe, hmemTf] at hy
+    simpa using hdeg3 y hy.1 hy.2
   calc bc106_separatedTcount ω L R = Tf.card := rfl
-    _ = Tw.card := hcardTw.symm
     _ ≤ (univ.filter (fun v => 3 ≤ (osf_spanForest G).degree v)).card :=
-        flc2_trifImage_card_le_deg3 (osf_spanForest G) Tw hTwdeg
+        Finset.card_le_card_of_injOn ιU hTfdeg hιinjOn
     _ ≤ (univ.filter (fun v => (osf_spanForest G).degree v = 1)).card :=
         flc2_forest_internal_le_leaves (osf_spanForest G) (osf_spanForest_acyclic G) hmin
     _ ≤ boxSV_boundaryCard d R :=
