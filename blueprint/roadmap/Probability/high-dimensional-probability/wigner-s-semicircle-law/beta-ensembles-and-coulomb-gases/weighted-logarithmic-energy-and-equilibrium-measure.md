@@ -15,12 +15,14 @@ $$
 
 where the symmetrized integrand $\log|x - y|^{-1} + \frac{1}{2}(V(x) + V(y))$ is bounded below on $\Sigma_0 \times \Sigma_0$ by admissibility, so the integral is unconditionally well-defined without $\infty - \infty$ ambiguity (and reduces to $\iint \log|x - y|^{-1}\, d\mu(x)\, d\mu(y) + \int V\, d\mu$ whenever $\int V\, d\mu < \infty$). A probability measure $\mu_V \in \mathcal{P}(\Sigma_0)$ attaining $I_V(\mu_V) = \inf_{\mu \in \mathcal{P}(\Sigma_0)} I_V(\mu)$ is called the **equilibrium measure** associated with $V$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Logarithmic potential of a planar probability measure](../spectral-laws-and-dyson-bm/logarithmic-potential-and-girko-hermitization.md)
 - [The Ben Arous–Guionnet rate function](../../../large-deviations/ben-arous-guionnet-large-deviations/ben-arous-guionnet-rate.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Logarithmic potential of a planar probability measure](../spectral-laws-and-dyson-bm/logarithmic-potential-and-girko-hermitization.md)
 - [The Ben Arous–Guionnet rate function](../../../large-deviations/ben-arous-guionnet-large-deviations/ben-arous-guionnet-rate.md)
