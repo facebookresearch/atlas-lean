@@ -16,5 +16,5 @@
 ## Related topics
 
 - [Edmonds–Karp algorithm](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/README.md): the augmenting-path algorithm, which computes a maximum flow and a minimum cut and proves integrality for integer capacities.
-- [Linear programming](../../../Geometry/convex-geometry/linear-programming/README.md): max-flow min-cut is an instance of LP duality.
+- [Linear programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md): max-flow min-cut is an instance of LP duality.
 - [Selfish routing and the price of anarchy](../../../GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/README.md): flows whose edge costs depend on congestion, routed by selfish users.

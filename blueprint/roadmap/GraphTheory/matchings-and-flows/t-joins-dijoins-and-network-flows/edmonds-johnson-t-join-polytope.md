@@ -21,7 +21,7 @@ Deduce the polytope from the dominant: for any real objective $c \in \mathbb{R}^
 ## Proof depends on
 
 - [Edmonds-Johnson theorem: a minimum T-join costs the minimum of the T-join dominant](../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/edmonds-johnson-t-join-dominant.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 

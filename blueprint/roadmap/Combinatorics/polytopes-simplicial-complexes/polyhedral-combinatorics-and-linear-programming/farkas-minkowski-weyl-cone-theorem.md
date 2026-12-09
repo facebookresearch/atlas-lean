@@ -27,8 +27,8 @@ For (1) $\Rightarrow$ (2) (Weyl's theorem), write $C$ as the projection of $\{(x
 - [Finitely generated cone](polyhedra-and-cones-basic-definitions/fg-cone.md)
 - [Polyhedral cone](polyhedra-and-cones-basic-definitions/polyhedral-cone.md)
 - [Fourier–Motzkin elimination](fourier-motzkin-elimination.md)
-- [Farkas' lemma](../../../Geometry/convex-geometry/linear-programming/exists-nonneg-mul-vec-le-iff.md)
-- [Finitely generated cones are closed](../../../Geometry/convex-geometry/linear-programming/is-closed-hull-finset.md)
+- [Farkas' lemma](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/exists-nonneg-mul-vec-le-iff.md)
+- [Finitely generated cones are closed](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/is-closed-hull-finset.md)
 
 ## Sources
 

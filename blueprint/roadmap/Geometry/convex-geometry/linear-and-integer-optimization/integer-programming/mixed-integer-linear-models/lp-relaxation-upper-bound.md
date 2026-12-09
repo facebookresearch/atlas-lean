@@ -7,7 +7,7 @@ Indeed, a mixed-integer feasible point also satisfies every constraint of the re
 ## Depends on
 
 - [Mixed-integer linear programs](mixed-integer-linear-program.md)
-- [Objective function of a linear program](../../../linear-programming/objective.md)
+- [Objective function of a linear program](../../linear-programming/objective.md)
 
 ## Proof depends on
 

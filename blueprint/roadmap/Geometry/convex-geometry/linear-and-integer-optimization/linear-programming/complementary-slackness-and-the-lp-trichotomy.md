@@ -5,7 +5,7 @@ For the primal $\max\{c^{\mathsf T}x : Ax \le b,\ x \ge 0\}$ and the dual $\min\
 ## Proof depends on
 
 - [Strong linear programming duality](strong-linear-programming-duality.md): part (iii).
-- [Weak duality](../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-le-primal-value.md): part (ii).
+- [Weak duality](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-le-primal-value.md): part (ii).
 
 ## Expansion
 

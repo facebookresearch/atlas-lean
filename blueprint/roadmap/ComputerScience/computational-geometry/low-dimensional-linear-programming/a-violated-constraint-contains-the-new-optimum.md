@@ -6,7 +6,7 @@ Let $v_{i-1}$ be the unique optimal point for $h_1, \dots, h_{i-1}$ with $i > d$
 
 ## Related topics
 
-- [Linear program](../../../Geometry/convex-geometry/linear-programming/linear-program.md): the standard form; this page uses general halfspace programs.
+- [Linear program](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md): the standard form; this page uses general halfspace programs.
 
 ## Sources
 

@@ -41,12 +41,12 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 - [Individual fairness as a Lipschitz condition](is-lipschitz-fair.md)
 - [Earthmover value](../../../Probability/not-yet-classified/part-17/finite-transport/earthmover.md)
-- [Linear program](../../../Geometry/convex-geometry/linear-programming/linear-program.md), for items 3 and 4
+- [Linear program](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md), for items 3 and 4
 
 ## Proof depends on
 
 - [Classifier-level earthmover bound](tv-dist-vec-mul-le-earthmover.md), for item 1
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md), for item 2
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md), for item 2
 - [Earthmover distance as a minimum-cost flow](../../../MeasureTheory/optimal-transport/wasserstein-distances/earthmover-distance-as-a-minimum-cost-flow.md) (Lemma 3.2 of Dwork et al.), for item 2
 
 ## Sources
