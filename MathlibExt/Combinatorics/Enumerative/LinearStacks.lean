@@ -23,10 +23,10 @@ pairs `(i, j)` of naturals with `1 ≤ i < j ≤ n`. A *stack* is a noncrossing 
 stack is *`m`-regular* when every arc `(i, j)` has length `j - i ≥ m`, and *linear* when every
 vertex has degree at most `2`. A *zigzag stack* is a stack of maximum degree `2` in which the two
 arcs at a vertex of degree `2` lie on the same side of it, and an *`m`-reduced* zigzag stack
-satisfies two further conditions on the left and right degrees of its vertices. The reduction
-`θ_m` replaces each arc `(i, j)` by `(i, j - m + 1)` (Chen, Deng and Du, 2005); Chen, Guo, Sun
-and Wang (2014) show that it maps the `m`-regular linear stacks on `[n + m - 1]` bijectively onto
-the `m`-reduced zigzag stacks on `[n]`, and enumerate both.
+satisfies two further conditions on the left and right degrees of its vertices. For `m ≥ 2`, the
+reduction `θ_m` replaces each arc `(i, j)` by `(i, j - m + 1)` (Chen, Deng and Du, 2005); Chen, Guo,
+Sun and Wang (2014) show that it maps the `m`-regular linear stacks on `[n + m - 1]` bijectively
+onto the `m`-reduced zigzag stacks on `[n]`, and enumerate both.
 
 ## Main definitions
 
@@ -126,11 +126,12 @@ instance (n : ℕ) (D : Finset (ℕ × ℕ)) : Decidable (IsZigzagStack n D) := 
 instance (m n : ℕ) (D : Finset (ℕ × ℕ)) : Decidable (IsReducedZigzagStack m n D) := by
   unfold IsReducedZigzagStack; infer_instance
 
-/-- **Reduction of a diagram.** The reduction $\theta_m$ replaces every arc $(i, j)$ by the arc
-$(i, j - m + 1)$ (Chen, Deng and Du, *European J. Combin.* 26(2) (2005) 237–243; Chen, Guo, Sun
-and Wang, *J. Comput. Biol.* 21(12) (2014), Section 3, (3.1)). The source applies it to the
-$m$-regular linear stacks on $[n + m - 1]$ and then deletes the vertices $n + 1, \dots, n + m - 1$;
-a diagram here carries no vertex set, so the deletion leaves nothing to do. -/
+/-- **Reduction of a diagram.** For $m \ge 1$, the reduction $\theta_m$ replaces every arc $(i, j)$
+of an $m$-regular diagram by the arc $(i, j - m + 1)$ (Chen, Deng and Du, *European J. Combin.*
+26(2) (2005) 237–243; Chen, Guo, Sun and Wang, *J. Comput. Biol.* 21(12) (2014), Section 3, (3.1)).
+The source applies it to the $m$-regular linear stacks on $[n + m - 1]$ and then deletes the
+vertices $n + 1, \dots, n + m - 1$; a diagram here carries no vertex set, so the deletion leaves
+nothing to do. -/
 def reduce (m : ℕ) (D : Finset (ℕ × ℕ)) : Finset (ℕ × ℕ) :=
   D.image fun a => (a.1, a.2 - (m - 1))
 
