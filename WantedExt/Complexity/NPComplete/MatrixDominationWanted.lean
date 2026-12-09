@@ -54,8 +54,9 @@ public theorem_wanted matrixDomination_mem_NP :
 /-- **SAT reduces to MATRIX DOMINATION.** The reduction is polynomial-time and preserves the
 decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [MS12]; Yannakakis and Gavril
-(1980). -/
+For the underlying NP-hardness result: Yannakakis and Gavril (1980) (abstract), who prove EDGE
+DOMINATING SET NP-complete for bipartite graphs of maximum degree 3; MATRIX DOMINATION is that
+problem on the biadjacency matrix (derived). -/
 public theorem_wanted satDec_polyManyOneRed_matrixDomination :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec matrixDominationDec
