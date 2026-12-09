@@ -18,10 +18,10 @@ the extended log of the product of their likelihood ratios, with marker-specific
 error laws.
 Missing markers contribute a neutral likelihood ratio of one.
 
-Thresholding maximal intervals, linear segment scanning, and thinning markers to approximate
-linkage equilibrium are applications of these scores. The product has a joint-likelihood
-interpretation when marker data
-are independent under both models.
+Not proved here (context from the source): thresholding maximal intervals, linear segment
+scanning, and thinning markers to approximate linkage equilibrium are applications of these
+scores, and the product has a joint-likelihood interpretation when marker data are independent
+under both models.
 
 ## Sources
 

@@ -57,3 +57,6 @@ The collecting semantics of IMP is the concrete semantics that abstract interpre
 - [Signed concretization of a difference-bound matrix](octagon-domain.md)
 - [Octagon membership via the DBM domain](mem-octagon-domain.md)
 - [The four sign patterns of an octagonal constraint](mem-octagon-domain-iff.md)
+- [Foundations and reduced products](foundations-and-reduced-products/README.md)
+- [Widening, narrowing, and policy iteration](widening-narrowing-and-policy-iteration/README.md)
+- [Numerical and relational abstract domains](numerical-abstract-domains/README.md)

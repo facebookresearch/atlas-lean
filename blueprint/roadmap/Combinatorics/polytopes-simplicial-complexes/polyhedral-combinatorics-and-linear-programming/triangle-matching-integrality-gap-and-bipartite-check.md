@@ -37,7 +37,7 @@ Part (1) follows by direct substitution for feasibility and pigeonhole counting 
 - [Edmonds' matching polytope theorem](../../../GraphTheory/matchings-and-flows/matching-polytope/matching-polytope-eq.md)
 - [Total unimodularity of directed and bipartite incidence matrices](bipartite-and-directed-incidence-total-unimodularity.md)
 - [Hoffman–Kruskal characterization of total unimodularity](hoffman-kruskal-characterization.md)
-- [Correctness of branch and bound and validity of Chvátal–Gomory cuts](../../../Geometry/convex-geometry/integer-programming/branch-and-bound-and-chvatal-gomory-cuts.md)
+- [Correctness of branch and bound and validity of Chvátal–Gomory cuts](../../../Geometry/convex-geometry/linear-and-integer-optimization/integer-programming/branch-and-bound-and-chvatal-gomory-cuts.md)
 
 ## Sources
 
