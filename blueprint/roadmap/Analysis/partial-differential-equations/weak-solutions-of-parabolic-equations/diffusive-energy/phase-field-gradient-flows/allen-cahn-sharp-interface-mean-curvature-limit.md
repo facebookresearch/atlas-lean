@@ -37,12 +37,7 @@ converges as Radon measures to $c_0 \,\mu_t$, where $\{\mu_t\}_{t \ge 0}$ is a B
 
 ## Expansion
 
-A complete breakdown of this frontier node should separate the following sub-results:
-
-1. Viscosity-solution framework for the mean-curvature level-set PDE and comparison principle (Evans–Spruck; Chen–Giga–Goto).
-2. Sub- and supersolution barriers built from the shifted standing-wave profile $q((d(x, t) \pm C\varepsilon^2 t)/\varepsilon)$ proving local uniform convergence on $\{w > 0\}$ and $\{w < 0\}$ (Evans–Soner–Souganidis 1992).
-3. Monotonicity formula and nonpositive discrepancy estimate $\xi_\varepsilon \le 0$ for the rescaled Allen–Cahn flow (Ilmanen 1993).
-4. Passing to the limit in the first variation of energy measures to obtain Brakke's inequality (Ilmanen 1993) and proving integer rectifiability of the limit varifolds (Tonegawa 2003).
+Add pages, each with its source (Evans–Spruck; Chen–Giga–Goto; Evans–Soner–Souganidis 1992; Ilmanen 1993; Tonegawa 2003), for: viscosity solutions of the level-set mean-curvature equation and their comparison principle; the convergence of the Allen–Cahn flow away from the front; the monotonicity formula and the discrepancy estimate; and the limit Brakke flow and the integrality of its varifolds.
 
 ## Sources
 
