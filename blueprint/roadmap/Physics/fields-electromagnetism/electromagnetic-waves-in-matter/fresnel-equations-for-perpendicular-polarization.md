@@ -18,19 +18,6 @@ and, for $0 < \theta_i$, $E_0'/E_0 = -\sin(\theta_i - \theta_t)/\sin(\theta_i + 
 
 $$\Big|\frac{E_0'}{E_0}\Big|^2 + \frac{n_2\cos\theta_t}{n_1\cos\theta_i}\Big|\frac{E_0''}{E_0}\Big|^2 = 1 .$$
 
-## Depends on
-
-- [Maxwell's equations in a homogeneous linear medium](../../waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
-
-## Proof depends on
-
-- [Maxwell's equations in a homogeneous linear medium](../../waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
-
-## Expansion
-
-Add pages, each with its source (Feynman, Leighton and Sands, Volume II, Sections 33-3 and 33-4), for: the matching of frequencies and tangential wave numbers from continuity at the boundary for all $y$ and $t$ (Eqs. (33.38)–(33.41)); the solution of the two continuity conditions for the amplitudes; and the energy balance of the reflected and transmitted intensities.
-
-
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II, New Millennium Edition, Basic Books, 2010, Section 33-3 and Section 33-4, Eqs. (33.32)–(33.57); free online edition, California Institute of Technology, [Chapter 33](https://www.feynmanlectures.caltech.edu/II_33.html).
