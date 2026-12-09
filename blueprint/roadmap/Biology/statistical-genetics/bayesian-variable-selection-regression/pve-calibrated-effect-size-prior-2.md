@@ -1,11 +1,12 @@
 # Pve calibrated effect size prior
 
-The independent Gaussian effect prior has expected relative genetic variance $\sigma_a^2 S$,
-where $S$ is the included variance (`includedVariance X γ`). Calibrating its ratio to total
-expected variance by $h \in (0,1)$ gives effect-scale variance $\frac{h}{1-h}\cdot\frac{1}{S}$.
+The independent Gaussian effect prior with effect-scale variance $\sigma_a^2$ has expected
+relative genetic variance $\sigma_a^2 S$, where $S$ is the included variance
+(`includedVariance X γ`). Calibrating its ratio to total expected variance by $h \in (0,1)$ gives
+effect-scale variance $\frac{h}{1-h}\cdot\frac{1}{S}$.
 An independent uniform prior on $h$ induces this conditional effect-scale prior,
 with smaller per-effect variance when total included covariate variance increases.
-The odds $h/(1-h)$ have density $(1+z)^{-2}$ on the positive half-line, survival
+The odds $h/(1-h)$ have density $z \mapsto (1+z)^{-2}$ on the positive half-line, survival
 probability $(1+t)^{-1}$ for $t \ge 0$, and infinite first moment.
 
 The sample size and residual precision are positive. The calibration and model
