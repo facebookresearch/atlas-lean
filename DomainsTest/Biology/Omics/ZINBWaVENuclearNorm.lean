@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ZINBWaVENuclearNorm
+import Domains.Biology.Omics.ZINBWaVENuclearNorm
 import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
@@ -19,7 +19,7 @@ Concrete rectangular factors exercise
 with unequal weights, unequal dimensions, and a zero singular value.
 -/
 
-namespace DomainsTest.Biology.ZINBWaVENuclearNorm
+namespace DomainsTest.Biology.Omics.ZINBWaVENuclearNorm
 
 open WantedExt.Biology.ZINBWaVENuclearNormWanted
 open Domains.Biology.Omics.ZINBWaVE (rowsSq)
@@ -113,4 +113,4 @@ example : R = W * α ∧ balancedFactorPenalty 6 W α = 24 / Real.sqrt 6 ∧
   · simp [W, σ]
   · simp [α, σ]
 
-end DomainsTest.Biology.ZINBWaVENuclearNorm
+end DomainsTest.Biology.Omics.ZINBWaVENuclearNorm
