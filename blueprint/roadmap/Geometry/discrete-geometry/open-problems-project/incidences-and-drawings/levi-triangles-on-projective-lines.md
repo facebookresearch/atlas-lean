@@ -1,10 +1,10 @@
 # Levi's three-triangle bound for a projective line
 
-Let $\mathcal{L}$ be a finite set of at least three distinct lines in the real projective plane, not all incident to one point. The arrangement faces are the connected components of the complement of the union of the lines, and the edges are the components of the lines with their intersection points removed. Each line of $\mathcal{L}$ contains a boundary edge of at least three distinct triangular faces of the arrangement.
+Let $\mathcal{L}$ be a finite set of at least three distinct lines in the real projective plane, not all incident to one point. Each line of $\mathcal{L}$ contains a boundary edge of at least three distinct triangular faces of the arrangement.
 
 ## Depends on
 
-- [Line arrangement in the projective plane](../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/line-arrangement.md)
+- [Cells of a real projective line arrangement](real-projective-line-arrangement-cells.md)
 
 ## Expansion
 

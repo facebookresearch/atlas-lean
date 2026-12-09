@@ -5,8 +5,7 @@ Let $A$ and $B$ be finite disjoint nonempty sets of red and blue great circles, 
 ## Depends on
 
 - [Spherical great-circle arrangements](great-circle-arrangements.md)
-- [Point–line duality on the sphere](point-line-duality-on-the-sphere.md)
-- [Failed Fano configuration](failed-fano-configuration.md)
+- [Sphere-dual of a failed Fano configuration](sphere-dual-failed-fano-configuration.md)
 
 ## Proof depends on
 
