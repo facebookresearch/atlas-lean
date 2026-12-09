@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.HierarchicalGaussianGenerativeModel
+import Domains.Biology.Neuroscience.HierarchicalGaussianGenerativeModel
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
