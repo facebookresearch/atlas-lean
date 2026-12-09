@@ -143,8 +143,10 @@ def update1 : α → ℕ → BinaryTree α → BinaryTree α
       else if i % 2 = 0 then Node (update1 x (i / 2) l) a r
       else Node l a (update1 x (i / 2) r)
 
-/-- `div2_in_bounds`: for a Braun node and `n ∈ {2, …, |Node|}`, the
-recursive index `n / 2` lies in range for the child that `n` descends to. -/
+/-- `div2_in_bounds_even`: for a Braun node `Node l x r` and an even `n`
+with `2 ≤ n ≤ numNodes (Node l x r)`, the recursive index `n / 2`
+satisfies `1 ≤ n / 2 ≤ numNodes l`, so it is in range for the left
+child. -/
 theorem div2_in_bounds_even {l r : BinaryTree α} {x : α} {n : ℕ}
     (h : braun (Node l x r))
     (hn : 1 ≤ n) (hn2 : n ≤ numNodes (Node l x r)) (_hn1 : n ≠ 1) (hpar : n % 2 = 0) :
