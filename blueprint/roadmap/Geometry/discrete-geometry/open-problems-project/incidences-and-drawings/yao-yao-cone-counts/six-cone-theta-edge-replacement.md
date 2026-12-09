@@ -10,7 +10,7 @@ Fix a finite set $P$ of distinct planar points and an integer $m\ge6$. Use a com
 ## Proof depends on
 
 - The six-cone Theta stretch bound of $2$ used in Bauer and Damian's Theorem 1, including its use for a closest Theta edge in the induction base case.
-- Bauer and Damian's Lemmas 3–6 bound the lengths of the Theta detours around the surviving Yao edge and ensure their individual Theta edges are strictly shorter than the original $ab$.
+- Bauer and Damian's Lemmas 3–6 bound the lengths of the Theta detours around the surviving Yao edge; Lemmas 3, 5 and 6, and the proof of Theorem 7 in the cases of Lemma 4, show that their individual Theta edges are strictly shorter than the original $ab$.
 - The four geometric cases in their proof of Theorem 7 bound the concatenated replacement by the stated factor for $m\ge6$.
 
 ## Expansion
