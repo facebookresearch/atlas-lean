@@ -10,7 +10,7 @@ and $\mathrm{pK}^t(x)=\mathrm{pK}^t(x\mid\varepsilon)$. Thus for a typical publi
 
 ## Remarks
 
-The source's claims beyond the statement above. Hirahara, Ilango, Lu, Nanashima and Oliveira, ECCC TR23-035, Section 2.1: "We say that $K^t_U(x)$ is the $t$-time-bounded Kolmogorov complexity of $x$ (with respect to $U$)." and "It will be useful to consider a randomized variant of $K^t$ where instead of having a deterministic machine that prints $x$, we consider a randomized machine that generates $x$ with high probability."
+The source's claims beyond the statement above. Hirahara, Ilango, Lu, Nanashima and Oliveira, ECCC TR23-035, Section 2.1: "We say that $K^t_U(x)$ is the $t$-time-bounded Kolmogorov complexity of $x$ (with respect to $U$)." and "It will be useful to consider a randomized variant of $K^t$ where instead of having a deterministic machine that prints $x$, we consider a randomized machine that generates $x$ with high probability." Section 2.1, introducing Equation (6): "For a string $x$, the probabilistic $t$-time-bounded Kolmogorov complexity of $x$ is defined as". Goldberg, Kabanets, Lu and Oliveira, ECCC TR22-072, Section 2.5: "For simplicity, we will assume the encoded machines to $U$ are paddable so that $M$ and $M \circ 0^a$ denote the same machine for every natural number $a$."
 
 ## Sources
 
