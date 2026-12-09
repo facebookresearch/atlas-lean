@@ -16,14 +16,12 @@ $$s_\infty = -\frac{1}{R_0}\, W_0\!\big(-s_0 R_0\, e^{-R_0 (1 - r_0)}\big), \qqu
 
 and $s_\infty > 0$ whenever $s_0 > 0$: an SEIR epidemic never exhausts the susceptible pool.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Final-size relation when S and R have limits](../../seir-epidemic-model/final-size.md)
 - [Limits and final size for nonnegative data with σ, γ > 0](../../seir-epidemic-model/tendsto-final-size.md)
-
-## Expansion
-
-Multiply the final-size relation by $-R_0 e^{-R_0 s_\infty}$ to get $(-R_0 s_\infty)\, e^{-R_0 s_\infty} = -s_0 R_0\, e^{-R_0 (1 - r_0)}$, so $-R_0 s_\infty$ is a value of $W$ at the right-hand side $x$. Since $s_0 \le 1 - r_0$, one has $-x \le R_0 (1 - r_0) e^{-R_0(1-r_0)} \le e^{-1}$, so $x \in [-e^{-1}, 0)$ and both real branches are defined. The relevant root is the one with $R_0 s_\infty \le 1$: $s(t)$ decreases, and once $R_0 s(t) < 1$ the infected classes decay, so the limiting susceptible fraction lies below the herd-immunity value $1/R_0$ (the classical threshold property of the final size when $e(0) + i(0) > 0$), and $R_0 s_\infty \le 1$ means $W = -R_0 s_\infty \ge -1$, which selects $W_0$. Without initial infection the trivial solution $s_\infty = s_0$ can lie on the other branch $W_{-1}$, which is why that case is excluded. Positivity follows because $W_0(x) < 0$ for $x < 0$. The latent class does not change the final size, exactly as in the SIR model, because every exposed individual eventually passes through $I$ to $R$.
 
 ## Sources
 

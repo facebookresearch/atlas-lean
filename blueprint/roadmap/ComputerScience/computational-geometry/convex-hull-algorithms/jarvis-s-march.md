@@ -1,8 +1,10 @@
 # Jarvis's march
 
-Let $P$ be a set of $n \ge 3$ points of $\mathbb{R}^2$ with no three on a line, and let $h$ be the number of vertices of $\operatorname{conv}(P)$. *Jarvis's march* (gift wrapping) starts at a point $p_1 \in P$ of least $y$-coordinate, which is a vertex, with a sentinel $p_0 = (-\infty, 0)$. Having found $p_{i-1}$ and $p_i$, it takes as $p_{i+1}$ the point $p_k \in P \setminus \{p_{i-1}, p_i\}$ that minimizes the angle between the ray from $p_{i-1}$ through $p_i$ and the ray from $p_i$ through $p_k$, found with $O(n)$ orientation tests and no computation of angles; it stops when it returns to $p_1$. It outputs exactly the vertices of $\operatorname{conv}(P)$ in counterclockwise order and runs in $O(nh)$ time.
+Let $P$ be a set of $n\ge 3$ planar points with no three collinear, listed by `pts` without repetition. Let $h$ be the number of vertices of the convex hull of $P$. With fuel $n$, the march starts at the least point in $(y,x)$ order, which is a hull vertex. Its output lists all $h$ hull vertices once each. Every cyclic triple turns strictly left, and every input point lies on or to the left of every directed cyclic edge. Counting orientation tests, `jarvisNext` costs at most $n$ for any previous and current points, and the full march costs at most $nh$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Convex hull of a finite planar point set](convex-hull-of-a-finite-planar-point-set.md)
 - [Direction of three points](../orientation-and-segment-intersection-tests/direction.md)

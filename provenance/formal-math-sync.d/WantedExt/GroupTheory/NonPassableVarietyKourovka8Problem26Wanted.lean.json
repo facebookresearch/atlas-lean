@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NonPassableVarietyKourovka8Problem26Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1610f4ce79ee39ee1dad742ee168631f4e035547161cf88a1cff47e9723e7c72", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean from MathlibExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Defs.lean.", "upstream_sha256": "3725dd031d3ae6d0644d6086de1ee509fde50ae40bf3c07bf7aa368f5aaba8e8"}
+  ]
+}

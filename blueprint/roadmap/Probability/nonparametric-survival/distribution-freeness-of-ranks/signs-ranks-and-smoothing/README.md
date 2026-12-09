@@ -51,3 +51,7 @@ The wider window averages in more of the lower slopes: the peak estimate varies 
 - **Empirical distributions and smoothing:** C. Shalizi, [“Estimating Distributions and Densities,” §§15.2, 15.4–15.4.1](https://www.stat.cmu.edu/~cshalizi/uADA/13/lectures/ch15.pdf), empirical CDF (15.1), kernel estimate (15.19), its expectation and variance. The triangular peak is a worked example using those definitions.
 - **Exchangeability:** Stanford STATS 200, [Lecture 9, §§9.1–9.2](https://web.stanford.edu/class/stats200/Lecture09.pdf), pooled ranks, the rank-sum null and permutation tests.
 - **Paired inference:** Penn State STAT 500, [Lesson 11, “Inference for the Population Median” and “The Sign Test”](https://online.stat.psu.edu/stat500/Lesson11); C. Geyer, [*Nonparametric Tests and Confidence Intervals*, §§1.1–1.3 and 2](https://www.stat.umn.edu/geyer/old03/5102/notes/rank.pdf), sign counting, interval inversion, and the stronger signed-rank assumptions.
+
+- [Positive Count](positive-count.md)
+
+- [Two Sided PValue](two-sided-pvalue.md)

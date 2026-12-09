@@ -37,7 +37,7 @@ Derived here, not stated in the source: since $\mathcal{F}$ has a single nonzero
 
 Derived here, not stated in the source: $\mathcal{R}_c(t)$ is proportional to $S(t)$, so it decreases as home quarantine moves susceptibles into $Q$, and it decreases as faster diagnosis shortens the infectious periods $1/(\epsilon_A + \gamma_A)$ and $1/(\gamma_I + d_I + \epsilon_I)$: for $S(t) > 0$, $\partial \mathcal{R}_c/\partial \epsilon_A = -\beta\theta(1 - \rho) S(t)/(\epsilon_A + \gamma_A)^2 < 0$ and $\partial \mathcal{R}_c/\partial \epsilon_I = -\beta\rho S(t)/(\gamma_I + d_I + \epsilon_I)^2 < 0$.
 
-## Depends on
+Statement prerequisites:
 
 - [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 

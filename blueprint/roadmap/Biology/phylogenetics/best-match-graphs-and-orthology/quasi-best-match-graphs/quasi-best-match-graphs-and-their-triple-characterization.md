@@ -15,6 +15,7 @@ $$\mathscr{F}(G,\sigma) = \{ab|b' : \sigma(a) \ne \sigma(b) = \sigma(b'),\ b \ne
 ## Depends on
 
 - [Best match graph of a leaf-colored tree](../best-match-graph.md)
+- [Is Best Match Graph](../informative-triple-characterization-of-best-match-graphs/is-best-match-graph.md)
 
 ## Expansion
 
