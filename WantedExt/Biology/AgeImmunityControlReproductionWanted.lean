@@ -58,7 +58,10 @@ noncomputable def infectionMatrix {N : ℕ} (A : Fin (N + 1) → ℝ)
   fun p q => α p.1 p.2 * A p.2 * T p.1.castSucc p.2 * A q.2 * β q.1 q.2 /
     contactPopulation A T
 
-/-- Removal and aging transfers in the infected equations, so the linearized field is `F - V`. -/
+/-- Removal and aging matrix of the infected equations, with aging rates `τ`, death rates `μ` and
+recovery rates `γ`, indexed by pairs $(j, k)$ of an infected immunity class `j` and an age group
+`k`: its diagonal entry at $(j, k)$ is $\tau_k + \mu_k + \gamma_{jk}$, its entry in row $(j, k + 1)$
+and column $(j, k)$ is $-\tau_k$, and every other entry is zero. -/
 noncomputable def transferMatrix {N : ℕ} (τ μ : Fin (N + 1) → ℝ)
     (γ : Fin 4 → Fin (N + 1) → ℝ) :
     Matrix (Fin 4 × Fin (N + 1)) (Fin 4 × Fin (N + 1)) ℝ :=
@@ -70,15 +73,23 @@ noncomputable def residenceTime {N : ℕ} (τ μ : Fin (N + 1) → ℝ)
     (γ : Fin 4 → Fin (N + 1) → ℝ) (j : Fin 4) (m : Fin (N + 1)) : ℝ :=
   (τ m + μ m + γ j m)⁻¹
 
-/-- Probability of progressing from age `k` to `m` while infected in class `j`.
-The product for `k = m` is empty and equals one. -/
+/-- Probability of progressing, still infected in class `j`, from age group `k` to age group `m`:
+the product over $s = k, \dots, m - 1$ of $\tau_s / (\tau_s + \mu_s + \gamma_{js})$, with aging
+rates `τ`, death rates `μ` and recovery rates `γ`. The product is empty, and equals one, when
+$m \le k$; it is a probability only for $k \le m$. -/
 noncomputable def agingSurvival {N : ℕ} (τ μ : Fin (N + 1) → ℝ)
     (γ : Fin 4 → Fin (N + 1) → ℝ) (j : Fin 4) (k m : Fin (N + 1)) : ℝ :=
   ∏ s ∈ Finset.Ico k m, τ s * residenceTime τ μ γ j s
 
-/-- The contribution of infection starting in `(j,k)` and transmitting at age `m`.
-The ratio of destination contact share to destination class size is interpreted as `A m / D`,
-including when the destination class is empty. -/
+/-- The contribution of infection starting in infected class `j` at age group `k` and transmitting
+at age group `m`:
+$\alpha_{jk} \cdot A_k \cdot A_m \cdot \beta_{jm} \cdot d \cdot T_j(k) \cdot \pi / D$, where `α` is
+susceptibility, `A` the per capita contact rate, `β` infectivity,
+$d = 1 / (\tau_m + \mu_m + \gamma_{jm})$ the residence time, `π` the aging survival from `k` to `m`,
+$T_j(k)$ the disease-free size of susceptible class `j` at age group `k`, and `D` the
+contact-weighted population $\sum_r A_r \cdot P_r$ with $P_r$ the size of age group `r`. The
+source's ratio of the contact share of class `j` at age `m` to that class's size is read as
+$A_m / D$, also when that class is empty. -/
 noncomputable def ageContribution {N : ℕ} (τ μ A : Fin (N + 1) → ℝ)
     (α β γ : Fin 4 → Fin (N + 1) → ℝ) (T : Fin 5 → Fin (N + 1) → ℝ)
     (j : Fin 4) (k m : Fin (N + 1)) : ℝ :=
@@ -98,17 +109,18 @@ noncomputable def basicTransferMatrix {N : ℕ} (τ μ : Fin (N + 1) → ℝ)
 
 /-- The control reproduction number for an age- and immunity-structured epidemic under
 proportionate mixing is the sum over four infected immunity classes, initiating ages, and
-later transmitting ages of susceptibility, contacts, infectivity, residence time, aging
-survival, and the initiating disease-free class size, divided by total contact-weighted
+the same or later transmitting ages of susceptibility, contacts, infectivity, residence time,
+aging survival, and the initiating disease-free class size, divided by total contact-weighted
 population. Empty initiating classes contribute zero. When all vaccination rates vanish
 and non-naive susceptible exit rates are positive, only the naive susceptible class is
 populated at equilibrium. The control reproduction number then equals the basic reproduction
 number of the naive-only subsystem and the same sum restricted to that class.
 
-There are `N + 1` age groups and five susceptible immunity classes.
-Rates and equilibrium sizes are nonnegative; the mixing denominator and infected exit rates
-are positive. In the no-vaccination refinement, positive non-naive susceptible exit rates
-make the disease-free equilibrium recursions well-defined. The final age has no aging outflow,
+There are `N + 1` age groups and five susceptible immunity classes, and the class sizes form
+a disease-free equilibrium. All rates, contact rates, susceptibilities, infectivities and
+equilibrium sizes are nonnegative; the mixing denominator and infected exit rates are positive.
+In the no-vaccination refinement, positive non-naive susceptible exit rates make the
+disease-free equilibrium recursions well-defined. The final age has no aging outflow,
 and naive immunity does not wane.
 No individual immunity class is required to have positive population.
 
