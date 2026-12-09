@@ -5,8 +5,14 @@ This page defines the rank-based inverse normal transformation of a sample of a 
 Let $W_1, \dots, W_n$ be observations of a continuous phenotype, with $\operatorname{rank}(W_i) \in \{1, \dots, n\}$ (no ties), $\Phi$ the standard normal distribution function and $c \in [0, 1/2]$ an offset.
 
 **Definition.** The rank-based inverse normal transformation is
+
 $$\mathrm{INT}(W_i) = \Phi^{-1}\!\left(\frac{\operatorname{rank}(W_i) - c}{n + 1 - 2c}\right),$$
+
 conventionally with the Blom offset $c = 3/8$.
+
+## Remarks
+
+Different offsets give $Z$-scores that are nearly linear transformations of one another, so the choice of $c$ has little effect on association tests.
 
 ## Sources
 

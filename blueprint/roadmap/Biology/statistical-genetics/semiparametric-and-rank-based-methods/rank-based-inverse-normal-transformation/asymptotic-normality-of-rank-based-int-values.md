@@ -10,6 +10,11 @@ Let $F_W$ be the common continuous distribution function of the $W_i$, $F_W(w) =
 
 **Theorem.** If the $W_i$ are independent with a common continuous distribution function $F_W$, then $\mathrm{INT}(W_i)$ is asymptotically standard normal whatever $F_W$ is.
 
+## Depends on
+
+- [Probability integral transform](../../../../Probability/distributions/distribution-functions/copulas/map-cdf-eq-uniform.md)
+- [Glivenko–Cantelli theorem](../../../../Probability/nonparametric-survival/glivenko-cantelli-theorem/glivenko-cantelli.md)
+
 ## Expansion
 
 Asymptotic normality combines the probability integral transform, the Glivenko–Cantelli theorem and continuity of $\Phi^{-1}$ on $(0,1)$.

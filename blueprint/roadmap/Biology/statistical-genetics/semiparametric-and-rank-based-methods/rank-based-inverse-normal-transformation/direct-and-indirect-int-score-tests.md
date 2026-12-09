@@ -21,8 +21,8 @@ referred to $\chi^2_1$. It targets models $y = X\beta_X + g\beta_G + \epsilon$ w
 - [Rank-based inverse normal transform with offset](rank-based-inverse-normal-transform-with-offset.md)
 - [Rank-based INT fractional ranks lie in (0, 1)](rank-based-int-fractional-ranks-lie-in-0-1.md)
 - [Symmetry of rank-based INT values](symmetry-of-rank-based-int-values.md)
-- [Probability integral transform](probability-integral-transform.md)
-- [Glivenko–Cantelli theorem](glivenko-cantelli-theorem.md)
+- [Probability integral transform](../../../../Probability/distributions/distribution-functions/copulas/map-cdf-eq-uniform.md)
+- [Glivenko–Cantelli theorem](../../../../Probability/nonparametric-survival/glivenko-cantelli-theorem/glivenko-cantelli.md)
 - [Asymptotic normality of rank-based INT values](asymptotic-normality-of-rank-based-int-values.md)
 
 ## Expansion
