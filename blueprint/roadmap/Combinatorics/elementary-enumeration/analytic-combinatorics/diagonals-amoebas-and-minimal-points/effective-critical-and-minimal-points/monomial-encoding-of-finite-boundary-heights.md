@@ -21,7 +21,7 @@ with $a$ an affine variable, and specialize at $y=m$ only after saturation. Incl
 
 ## Expansion
 
-- Retain the affine monomial value in the smooth-incidence limit by using a compact annulus at finite fixed height and continuous spatial and direction chart representatives (paragraph after Algorithm 2 and Definition 7.43).
+- Retain the affine monomial value in the smooth-incidence limit by using a compact annulus at finite fixed height and continuous spatial and direction chart representatives (derived; the paragraph after Algorithm 2 and Definition 7.43 give only the augmentation and the definition).
 
 ## Sources
 
