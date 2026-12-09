@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.NonlocalAdvectionDiffusionInstability
+import Domains.Biology.PatternFormation.NonlocalAdvectionDiffusionInstability
 
 /-!
 # Tests for nonlocal advection–diffusion instability
@@ -19,20 +19,20 @@ representatives, symmetric and asymmetric spectra, and both directions of the gr
 
 ## Private declarations
 
-* `DomainsTest.Biology.NonlocalAdvectionDiffusionInstability.KernelAssumptions`.
-* `DomainsTest.Biology.NonlocalAdvectionDiffusionInstability.mixed_sign_modes`.
-* `DomainsTest.Biology.NonlocalAdvectionDiffusionInstability.mass_and_linearization`.
-* `DomainsTest.Biology.NonlocalAdvectionDiffusionInstability.symmetric_sign_representatives`.
-* `DomainsTest.Biology.NonlocalAdvectionDiffusionInstability.asymmetric_two_roots`.
-* `DomainsTest.Biology.NonlocalAdvectionDiffusionInstability.growth_criterion`.
-* `DomainsTest.Biology.NonlocalAdvectionDiffusionInstability.growing_mixed_mode`.
-* `DomainsTest.Biology.NonlocalAdvectionDiffusionInstability.no_growing_mode`.
+* `DomainsTest.Biology.PatternFormation.NonlocalAdvectionDiffusionInstability.KernelAssumptions`.
+* `DomainsTest.Biology.PatternFormation.NonlocalAdvectionDiffusionInstability.mixed_sign_modes`.
+* `DomainsTest.Biology.PatternFormation.NonlocalAdvectionDiffusionInstability.mass_and_linearization`.
+* `DomainsTest.Biology.PatternFormation.NonlocalAdvectionDiffusionInstability.symmetric_sign_representatives`.
+* `DomainsTest.Biology.PatternFormation.NonlocalAdvectionDiffusionInstability.asymmetric_two_roots`.
+* `DomainsTest.Biology.PatternFormation.NonlocalAdvectionDiffusionInstability.growth_criterion`.
+* `DomainsTest.Biology.PatternFormation.NonlocalAdvectionDiffusionInstability.growing_mixed_mode`.
+* `DomainsTest.Biology.PatternFormation.NonlocalAdvectionDiffusionInstability.no_growing_mode`.
 -/
 
 open MeasureTheory Matrix
 open WantedExt.Biology.NonlocalAdvectionDiffusionInstabilityWanted
 
-namespace DomainsTest.Biology.NonlocalAdvectionDiffusionInstability
+namespace DomainsTest.Biology.PatternFormation.NonlocalAdvectionDiffusionInstability
 
 private def KernelAssumptions (L : Fin 2 → ℝ) (K : Space 2 → ℝ) : Prop :=
   IsPeriodic L K ∧ (∀ x, K (-x) = K x) ∧ (∀ x, 0 ≤ K x) ∧
@@ -210,4 +210,4 @@ private theorem no_growing_mode (K : Space 2 → ℝ)
   obtain ⟨q, hq, hg⟩ := (growth_criterion K hK).1 hi
   exact (not_lt_of_ge (hk q hq)) hg
 
-end DomainsTest.Biology.NonlocalAdvectionDiffusionInstability
+end DomainsTest.Biology.PatternFormation.NonlocalAdvectionDiffusionInstability
