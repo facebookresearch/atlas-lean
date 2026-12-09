@@ -30,4 +30,4 @@ Statement prerequisites:
 ## Sources
 
 - G. P. Paternain, *Geodesic Flows*, Progress in Mathematics 180, Birkhäuser, 1999, §1.3, [DOI: 10.1007/978-1-4612-1600-1](https://doi.org/10.1007/978-1-4612-1600-1).
-- G. P. Paternain, M. Salo, and G. Uhlmann, *Geometric Inverse Problems: With Emphasis on Two Dimensions*, Cambridge University Press, 2023, §3.5, [DOI: 10.1017/9781009039901](https://doi.org/10.1017/9781009039901).
+- G. P. Paternain, M. Salo, and G. Uhlmann, *Geometric Inverse Problems: With Emphasis on Two Dimensions*, Cambridge University Press, 2023, §3.6, [DOI: 10.1017/9781009039901](https://doi.org/10.1017/9781009039901).
