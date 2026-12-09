@@ -16,7 +16,6 @@ Cooperative game theory studies games in which coalitions of players can make bi
 - [Fisher Markets and Gross Substitutes](fisher-markets-and-gross-substitutes/README.md)
 - [Multicast Cost Sharing](multicast-cost-sharing/README.md)
 - [The Nucleolus and NTU Games](nucleolus-and-ntu-games/README.md)
-- [Nucleolus and NTU games](nucleolus-and-ntu-games-2/README.md)
 
 ## Coalitions and institutions: who may deviate?
 
@@ -39,6 +38,5 @@ Reading: Osborne and Rubinstein (1994), §§13.1–13.2 and 14.4; Vickrey, [Coun
 - [Stable marriage problem](../../GraphTheory/matchings-and-flows/stable-marriage-problem/README.md): stable matchings, the core of the marriage game, found by the Gale–Shapley algorithm.
 
 - [Convex games and marginal allocations](convex-games-and-marginal-allocations/README.md)
-
 
 - [Voting games and pivotal power](voting-games-and-pivotal-power/README.md)

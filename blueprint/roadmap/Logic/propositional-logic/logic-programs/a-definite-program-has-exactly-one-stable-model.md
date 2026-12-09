@@ -4,13 +4,15 @@ Let $P$ be a [definite](normal-logic-program.md) finite ground program. Then $P$
 
 **Proof.** A definite program has no negative bodies, so its [reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md) with respect to any set of atoms is $P$ itself. Hence $M$ is stable exactly when $M$ is the least model of $P$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Stable models of a normal logic program](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md)
 - [Least Herbrand model of a definite logic program](../../../ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/least-herbrand-model-of-a-definite-logic-program.md)
 - [Normal logic program](normal-logic-program.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Gelfond–Lifschitz reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)
 

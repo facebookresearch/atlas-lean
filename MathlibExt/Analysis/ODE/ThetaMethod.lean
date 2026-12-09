@@ -38,39 +38,54 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E]
 
 /-- For an additive commutative monoid `E` with an ℝ-module structure and a field
 `f : ℝ → E → E`, this relates `y` at time `t` to `yNext` at time `t + h`. The relation
-allows any `θ` and `h`, without the classical bounds on `θ` or a forward mesh. Except at
-`θ = 0`, the right-hand side generally depends on `yNext`. -/
+allows any `θ` and `h`, without the classical bounds on `θ` or a forward mesh. It requires
+`yNext = y + h • ((1 - θ) • f t y + θ • f (t + h) yNext)`.
+
+Source: E. Süli, *Numerical Solution of Ordinary Differential Equations*, §2.1, (16)
+for the scalar recurrence; the real-module relation with arbitrary `θ` and `h` is defined here. -/
 def IsThetaStep (f : ℝ → E → E) (θ t h : ℝ) (y yNext : E) : Prop :=
   yNext = y + h • ((1 - θ) • f t y + θ • f (t + h) yNext)
 
 /-- For an additive commutative monoid `E` with an ℝ-module structure and a field
 `f : ℝ → E → E`, the θ-step at `θ = 0` is the explicit Euler update. This is an algebraic
-identity for any step size `h`, not a requirement that the step lie on a forward mesh. -/
+identity for any step size `h`, not a requirement that the step lie on a forward mesh.
+
+Source: Süli, *Numerical Solution of Ordinary Differential Equations*, §2.1, for the scalar
+Euler special case. The real-module equivalence is derived here. -/
 lemma isThetaStep_zero_iff {f : ℝ → E → E} {t h : ℝ} {y yNext : E} :
     IsThetaStep f 0 t h y yNext ↔ yNext = y + h • f t y := by
   simp [IsThetaStep]
 
 /-- For an additive commutative monoid `E` with an ℝ-module structure and a field
 `f : ℝ → E → E`, the θ-step at `θ = 1` is the implicit Euler update, using the field at
-the next time and state. The identity allows any step size `h` and asserts no solvability. -/
+the next time and state. The identity allows any step size `h` and asserts no solvability.
+
+Source: Süli, *Numerical Solution of Ordinary Differential Equations*, §2.1, for the scalar
+implicit Euler special case. The real-module equivalence is derived here. -/
 lemma isThetaStep_one_iff {f : ℝ → E → E} {t h : ℝ} {y yNext : E} :
     IsThetaStep f 1 t h y yNext ↔ yNext = y + h • f (t + h) yNext := by
   simp [IsThetaStep]
 
 /-- For an additive commutative monoid `E` with an ℝ-module structure and a field
 `f : ℝ → E → E`, the θ-step at `θ = 1/2` is the trapezium rule, with equal weights at
-the two endpoints. The identity places no forward-mesh restriction on the step size `h`. -/
+the two endpoints. The identity places no forward-mesh restriction on the step size `h`.
+
+Source: Süli, *Numerical Solution of Ordinary Differential Equations*, §2.1, for the scalar
+trapezium special case. The real-module equivalence is derived here. -/
 lemma isThetaStep_half_iff {f : ℝ → E → E} {t h : ℝ} {y yNext : E} :
     IsThetaStep f (1 / 2) t h y yNext ↔
       yNext = y + (h / 2) • (f t y + f (t + h) yNext) := by
   rw [IsThetaStep, show (1 - 1 / 2 : ℝ) = 1 / 2 by norm_num, ← smul_add, smul_smul, mul_one_div]
 
-/-- For an additive commutative monoid `E` with an ℝ-module structure and a field
-`f : ℝ → E → E`, the initialized θ-steps on a uniform grid are equivalent to the recurrence
-at mesh times `tₙ = t₀ + n * h` and `tₙ₊₁ = t₀ + (n + 1) * h`, with `h = (tEnd - t₀) / N`.
-Both sides prescribe `u 0 = y₀` and a condition for each `n : Fin N`. Unlike the classical
-method, the equivalence does not require `θ ∈ [0, 1]`, `t₀ < tEnd` or `0 < N`;
-when `N = 0` there are no steps. -/
+/-- For an additive commutative monoid `E` with an ℝ-module structure and a field `f : ℝ → E → E`,
+the initialized θ-steps on a uniform grid are equivalent to the recurrence
+`u (n + 1) = u n + h ((1 - θ) f(tₙ, u n) + θ f(tₙ₊₁, u (n + 1)))` for `n < N` at mesh times
+`tₙ = t₀ + n * h` and `tₙ₊₁ = t₀ + (n + 1) * h`, with `h = (tEnd - t₀) / N`. Both sides prescribe
+`u 0 = y₀` and a condition for each `n : Fin N`. Unlike the classical method, the equivalence does
+not require `θ ∈ [0, 1]`, `t₀ < tEnd` or `0 < N`; when `N = 0` there are no steps.
+
+Source: Süli, *Numerical Solution of Ordinary Differential Equations*, §2.1, (16),
+for the scalar recurrence. The real-module equivalence, including `N = 0`, is derived here. -/
 lemma thetaMethod_uniformGrid_iff (f : ℝ → E → E) (θ t₀ tEnd : ℝ) (N : ℕ)
     (y₀ : E) (u : Fin (N + 1) → E) :
     let h := (tEnd - t₀) / (N : ℝ)
@@ -87,10 +102,13 @@ lemma thetaMethod_uniformGrid_iff (f : ℝ → E → E) (θ t₀ tEnd : ℝ) (N 
 end Module
 
 /-- A sequence `u : Fin (N + 1) → ℝ` is a classical scalar θ-method run for the field
-`f : ℝ → ℝ → ℝ` exactly when `0 ≤ θ ≤ 1`, `t₀ < tEnd`, `0 < N`, `u 0 = y₀`, and, for every
-`n : Fin N`, its consecutive states satisfy `IsThetaStep` at time `t₀ + n * h` with step `h`,
-where `h = (tEnd - t₀) / N`. This is the initialized recurrence of Süli, §2.1, (16); it
-specifies which sequences are runs without asserting existence or uniqueness. -/
+`f : ℝ → ℝ → ℝ` exactly when `0 ≤ θ ≤ 1`, `t₀ < tEnd`, `0 < N`, `u 0 = y₀`, and for every
+`n : Fin N` the consecutive states satisfy `IsThetaStep` at time `t₀ + n * h` with step `h`,
+where `h = (tEnd - t₀) / N`. This specifies which sequences are runs without asserting
+existence or uniqueness.
+
+Source: E. Süli, *Numerical Solution of Ordinary Differential Equations*, §2.1, (16)
+and the prescribed initial value; the finite-state encoding is defined here. -/
 def IsThetaMethodRun (f : ℝ → ℝ → ℝ) (θ t₀ tEnd : ℝ) (N : ℕ) (y₀ : ℝ)
     (u : Fin (N + 1) → ℝ) : Prop :=
   0 ≤ θ ∧ θ ≤ 1 ∧ t₀ < tEnd ∧ 0 < N ∧ u 0 = y₀ ∧
