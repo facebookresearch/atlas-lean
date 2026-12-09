@@ -8,28 +8,28 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.GeneDuplicationTriples
+import Domains.Biology.ComputationalBiology.GeneDuplicationTriples
 
 /-!
 # Consequences of the gene-duplication triple theorem
 
-`DomainsTest.Biology.GeneDuplicationTriples.duplication_has_three_leaves` extracts three
+`DomainsTest.Biology.ComputationalBiology.GeneDuplicationTriples.duplication_has_three_leaves` extracts three
 pairwise distinct leaves from a duplication under an LCA reconciliation.
-`DomainsTest.Biology.GeneDuplicationTriples.lca_cost_independent` compares two LCA maps.
-`DomainsTest.Biology.GeneDuplicationTriples.strict_improvement_excludes_minimizer` excludes
+`DomainsTest.Biology.ComputationalBiology.GeneDuplicationTriples.lca_cost_independent` compares two LCA maps.
+`DomainsTest.Biology.ComputationalBiology.GeneDuplicationTriples.strict_improvement_excludes_minimizer` excludes
 minimizers when a competing species tree has fewer inconsistent vertices.
-`DomainsTest.Biology.GeneDuplicationTriples.cooptimal_species_have_equal_triple_cost`
+`DomainsTest.Biology.ComputationalBiology.GeneDuplicationTriples.cooptimal_species_have_equal_triple_cost`
 shows that two minimizing species trees have the same triple-inconsistency cost.
-`DomainsTest.Biology.GeneDuplicationTriples.distinct_child_images_exclude_duplication` exercises the
+`DomainsTest.Biology.ComputationalBiology.GeneDuplicationTriples.distinct_child_images_exclude_duplication` exercises the
 child-image characterization, and
-`DomainsTest.Biology.GeneDuplicationTriples.triple_minimizer_is_duplication_minimizer`
+`DomainsTest.Biology.ComputationalBiology.GeneDuplicationTriples.triple_minimizer_is_duplication_minimizer`
 exercises the reverse minimizer implication.
-`DomainsTest.Biology.GeneDuplicationTriples.conflicting_trees` constructs the gene tree
+`DomainsTest.Biology.ComputationalBiology.GeneDuplicationTriples.conflicting_trees` constructs the gene tree
 `((a,b),c)` and species tree `(a,(b,c))`, proves their LCA reconciliation, and checks
 the root's duplication and triple inconsistency and both costs of one.
 -/
 
-namespace DomainsTest.Biology.GeneDuplicationTriples
+namespace DomainsTest.Biology.ComputationalBiology.GeneDuplicationTriples
 
 open WantedExt.Biology.ComputationalBiology.GeneDuplicationTriplesWanted
 open WantedExt.Biology.ComputationalBiology.LCAReconciliationWanted
@@ -255,4 +255,4 @@ private theorem conflicting_trees :
     rw [h]
     rfl
 
-end DomainsTest.Biology.GeneDuplicationTriples
+end DomainsTest.Biology.ComputationalBiology.GeneDuplicationTriples
