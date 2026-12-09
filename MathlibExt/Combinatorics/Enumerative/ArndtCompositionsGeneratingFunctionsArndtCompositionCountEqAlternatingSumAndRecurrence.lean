@@ -67,25 +67,6 @@ private lemma partsSeries_add_two (k : ℕ) :
   simp only [partsSeries, pairSeries, coeff_mul, coeff_mk, arndtCompositionCount_add_two,
     Nat.cast_sum, Nat.cast_mul]
 
--- The hockey-stick identity over `range`, from Mathlib's `Nat.sum_range_add_choose`; for
--- `h = 0`, truncated subtraction gives `C(i - 1, i) = [i = 0]`.
-private lemma sum_range_choose (h k : ℕ) :
-    ∑ i ∈ range (k + 1), (i + h - 1).choose i = (k + h).choose k := by
-  rcases Nat.eq_zero_or_pos h with rfl | hpos
-  · rw [show k + 0 = k by omega, Nat.choose_self, Finset.sum_eq_single 0]
-    · simp
-    · intro i _ hi
-      exact Nat.choose_eq_zero_of_lt (by omega)
-    · intro h0
-      simp at h0
-  · obtain ⟨h', rfl⟩ : ∃ h', h = h' + 1 := ⟨h - 1, by omega⟩
-    have hterm : ∀ i ∈ range (k + 1), (i + (h' + 1) - 1).choose i = (i + h').choose h' := by
-      intro i _
-      rw [show i + (h' + 1) - 1 = i + h' by omega, Nat.choose_symm_add]
-    rw [Finset.sum_congr rfl hterm, Nat.sum_range_add_choose,
-      show k + (h' + 1) = k + h' + 1 by omega]
-    exact Nat.choose_symm_of_eq_add (show k + h' + 1 = (h' + 1) + k by omega)
-
 private lemma coeff_geomSeries_pow (d j : ℕ) :
     coeff j (geomSeries ^ d) = ((((j + d - 1).choose j : ℕ)) : ℤ) := by
   cases d with
@@ -101,30 +82,13 @@ private lemma coeff_geomSeries_pow (d j : ℕ) :
       PowerSeries.mk_one_pow_eq_mk_choose_add ℤ d
     rw [h, coeff_mk, show j + (d + 1) - 1 = d + j by omega, Nat.choose_symm_add]
 
+private lemma negSeries_eq_rescale : negSeries = rescale (-1 : ℤ) geomSeries := by
+  ext j
+  simp only [negSeries, geomSeries, coeff_mk, coeff_rescale, Pi.one_apply, mul_one]
+
 private lemma coeff_negSeries_pow (h j : ℕ) :
     coeff j (negSeries ^ h) = (-1 : ℤ) ^ j * ((((j + h - 1).choose j : ℕ)) : ℤ) := by
-  induction h generalizing j with
-  | zero =>
-    rcases j with _ | j
-    · rw [pow_zero, coeff_one, ite_eq_left rfl, pow_zero, show (0 + 0 - 1 : ℕ) = 0 by omega,
-        Nat.choose_zero_right, Nat.cast_one, mul_one]
-    · rw [pow_zero, coeff_one, ite_eq_right (by omega), show j + 1 + 0 - 1 = j by omega,
-        Nat.choose_eq_zero_of_lt (Nat.lt_succ_self j), Nat.cast_zero, mul_zero]
-  | succ h ih =>
-    rw [pow_succ, coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    have hsum : (∑ k ∈ range (j + 1), (-1 : ℤ) ^ j * ((((k + h - 1).choose k : ℕ)) : ℤ)) =
-        (-1 : ℤ) ^ j * ((((j + (h + 1) - 1).choose j : ℕ)) : ℤ) := by
-      rw [← Finset.mul_sum, ← Nat.cast_sum, sum_range_choose,
-        show j + (h + 1) - 1 = j + h by omega]
-    refine (Finset.sum_congr rfl fun k hk => ?_).trans hsum
-    rw [Finset.mem_range] at hk
-    rw [ih]
-    simp only [negSeries, coeff_mk]
-    have hkj : k + (j - k) = j := by omega
-    calc ((-1 : ℤ) ^ k * ((((k + h - 1).choose k : ℕ)) : ℤ)) * (-1 : ℤ) ^ (j - k)
-        = ((-1 : ℤ) ^ k * (-1 : ℤ) ^ (j - k)) * ((((k + h - 1).choose k : ℕ)) : ℤ) := by
-          ring
-      _ = (-1 : ℤ) ^ j * ((((k + h - 1).choose k : ℕ)) : ℤ) := by rw [← pow_add, hkj]
+  rw [negSeries_eq_rescale, ← map_pow, coeff_rescale, coeff_geomSeries_pow]
 
 -- `Ring.choose` with upper index `h + ℓ - 1` is the ordinary binomial coefficient.
 -- (Repeated from the private `ringChoose_add_sub_one` in
@@ -182,14 +146,9 @@ private lemma pairSeries_eq : pairSeries = X ^ 3 * (geomSeries ^ 2 * negSeries) 
     rw [hs0, Nat.cast_zero]
 
 private lemma negSeries_mul : negSeries * (1 + X) = 1 := by
-  ext n
-  simp only [mul_add, mul_one, map_add, negSeries, coeff_mk, coeff_one]
-  rcases n with _ | n
-  · simp [coeff_zero_mul_X]
-  · rw [coeff_succ_mul_X]
-    simp only [coeff_mk, ite_eq_right (show ¬ n + 1 = 0 by omega)]
-    rw [pow_succ]
-    ring
+  rw [negSeries_eq_rescale]
+  simpa only [geomSeries, map_mul, map_sub, map_one, rescale_neg_one_X, sub_neg_eq_add] using
+    congrArg (rescale (-1 : ℤ)) (PowerSeries.mk_one_mul_one_sub_eq_one ℤ)
 
 private lemma pairSeries_mul : pairSeries * (1 - X - X ^ 2 + X ^ 3) = X ^ 3 := by
   have hD : (1 : PowerSeries ℤ) - X - X ^ 2 + X ^ 3 = (1 - X) ^ 2 * (1 + X) := by ring
