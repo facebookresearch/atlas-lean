@@ -22,7 +22,9 @@ $$p_R^* = p_R + 4\,\delta_{Rr}\,\bigl(\tfrac12 - c\bigr)\,D .$$
 
 Write the gamete output of each genotype class. Only drive heterozygotes are distorted; double homozygotes and drive homozygotes contribute their $R$ alleles exactly as under Mendelian segregation. An $Aa\,rr$ or $Aa\,RR$ parent carries the same resistance allele on both haplotypes, so distortion at the drive locus moves no $R$ alleles between gametes; this is why $\delta_{rr}$ and $\delta_{RR}$ drop out. In a double heterozygote the gamete carries $A$ with probability $\tfrac12 + \delta_{Rr}$, and the gamete is non-recombinant with probability $1 - c$, so a cis parent sends $R$ with probability $(1-c)(\tfrac12 + \delta_{Rr}) + c(\tfrac12 - \delta_{Rr}) = \tfrac12 + \delta_{Rr}(1 - 2c)$ and a trans parent with probability $\tfrac12 - \delta_{Rr}(1 - 2c)$. Summing over classes gives the stated $p_R^*$, and summing the $a$-bearing gametes gives $p_a^*$. Under random union $Z_{11}^{\mathrm{cis}} - Z_{11}^{\mathrm{tr}} = 2D$. Intuitively, resistance can gain at transmission only by riding on a drive-bearing haplotype in an incompletely protected heterozygote, which requires the cis/trans imbalance that linkage disequilibrium and tight linkage create.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linkage disequilibrium of a two-locus gamete law](../../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
 

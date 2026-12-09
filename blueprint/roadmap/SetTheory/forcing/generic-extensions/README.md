@@ -19,5 +19,7 @@ these pages expand the
 - [Forcing with a ccc partial order preserves cardinals](ccc-forcing-preserves-cardinals.md)
 - [Cohen forcing Fn(I, 2, ℵ₀)](cohen-forcing-conditions.md)
 - [Cohen forcing has the countable chain condition](cohen-forcing-is-ccc.md)
-- [Adding ℵ₂ Cohen reals violates CH](cohen-reals-violate-ch.md)
+- [Adding at least ℵ₂ Cohen reals violates CH in the extension](cohen-reals-violate-ch.md)
 - [Cohen's relative consistency of the negation of CH](cohen-relative-consistency-of-not-ch.md)
+
+- [Of subset](of-subset.md)

@@ -1,10 +1,11 @@
 # Preference and group-relative policy optimization
 
-Learning policies from pairwise preferences and from groups of sampled responses: KL-regularized reward maximization and its closed-form optimum, Bradley–Terry reward models, direct and identity preference optimization, trust-region and clipped surrogate objectives, and group relative policy optimization with its published improvement bound and gradient biases.
+Learning policies from pairwise preferences and from groups of sampled responses: KL-regularized reward maximization and its closed-form optimum, Bradley–Terry reward models, direct and identity preference optimization, trust-region and clipped surrogate objectives, group relative policy optimization with its published improvement bound and gradient biases, and asymmetric REINFORCE, which learns off-policy with a baseline and no importance sampling.
 
 - [KL-regularized preference learning](kl-regularized-preference-learning/README.md)
 - [Trust-region and clipped surrogates](trust-region-and-clipped-surrogates/README.md)
 - [Group relative policy optimization](group-relative-policy-optimization/README.md)
+- [Asymmetric REINFORCE](asymmetric-reinforce/README.md)
 - [Bradley–Terry preferences as a logistic function of the reward difference](bradley-terry-eq-sigmoid.md)
 - [Bradley–Terry preferences lie in the open interval (0, 1)](mem-ioo.md)
 - [Bradley–Terry preferences of the two orders sum to one](add-swap.md)
@@ -22,6 +23,19 @@ Learning policies from pairwise preferences and from groups of sampled responses
 - [Clipped surrogate objective of proximal policy optimization](clipped-surrogate.md)
 - [PPO clipped terms are locally constant beyond the clipping range on the advantage's side](eventually-clip-term-ratio-eq-and-has-fd.md)
 - [Sampled PPO actions have positive old-policy mass or density almost surely](ae-forall-pos-of-map-eq-comp-prod.md)
+- [Unnormalized discounted visitation frequency of a stochastic policy](visitation-frequency.md)
+- [Local surrogate of the discounted return around a stochastic policy](local-surrogate.md)
+- [Discounted visitation frequency of a stochastic policy as a series](has-sum-visitation-frequency.md)
+- [Return of a stochastic policy as a discounted series of state rewards](has-sum-policy-objective.md)
+- [The local surrogate around a stochastic policy is exact at that policy](local-surrogate-self.md)
+- [The local surrogate matches the return of a stochastic policy to first order](has-fderiv-at-local-surrogate.md)
+- [Maximal total variation distance between two stochastic policies](max-tvdist.md)
+- [Maximal Kullback–Leibler divergence between two stochastic policies](max-kldiv.md)
+- [Total variation distance of probability vectors as a supremum over events](tv-dist-eq-total-variation-dist.md)
+- [Kullback–Leibler divergence of probability vectors on a finite set](kl-div-std-simplex-measure.md)
+- [Pairwise consistency loss of group-relative REINFORCE](consistency-loss.md)
+- [Group-relative REINFORCE direction](direction.md)
+- [Group-relative REINFORCE is a gradient step on a pairwise consistency loss](has-gradient-at-consistency-loss.md)
 
 ## Related topics
 

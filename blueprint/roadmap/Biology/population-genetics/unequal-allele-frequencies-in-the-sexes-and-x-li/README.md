@@ -20,7 +20,8 @@
 - [Closed form for the female frequency at an X-linked locus](fst-iterate-sub-pbar.md)
 - [Closed form for the male frequency at an X-linked locus](snd-iterate-sub-pbar.md)
 
-- [Boundary invasion under sex-differential and parent-of-origin viability](protected-polymorphism-under-sex-differential-vi.md)
+- [Stability of the monomorphic states under differential viability selection in the two sexes](stability-of-the-monomorphic-states-under-differential-viability-in-the-two-sexes.md)
+- [Instability of both monomorphic states under opposing additive selection in the two sexes](instability-of-both-monomorphic-states-under-opposing-additive-selection.md)
 
 - [Sex-differential viability selection makes the sexes' allele frequencies differ](sex-differential-viability-selection-dioecy.md)
 

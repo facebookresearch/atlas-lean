@@ -9,14 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Convex.Hull
-public import MathlibExt.Combinatorics.CanonicalLineInterlacing
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartPBasisCanonicalLineProperties
 import Mathlib
 
 /-!
 # CL-spans of SNN CL-polynomials
 
-The CL-span is the real convex hull of roots lying on the canonical line. For a polynomial
-that is both CL and SNN, it is contained in the CL-span of the zeroth symmetric basis
+For a polynomial that is both CL and SNN, the CL-span (the real convex hull of roots lying on
+the canonical line) is contained in the CL-span of the zeroth symmetric basis
 polynomial of the same degree.
 
 Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
@@ -29,19 +29,6 @@ open scoped BigOperators
 open Filter Polynomial Set
 
 @[expose] public noncomputable section
-
-/-- **CL-span.** The CL-span of a complex polynomial $f$ is the convex hull, in $\mathbb{C}$
-viewed as a real vector space, of the set of roots of $f$ lying on the canonical line, the line
-of complex numbers with real part $-1/2$. Here the zero polynomial is regarded as having no
-roots, so its CL-span is empty.
-
-When nonempty, the CL-span is an interval of the canonical line.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Section 2 (definition of `clspan`).
--/
-public def clspan (f : Polynomial ℂ) : Set ℂ :=
-  convexHull ℝ {z | z ∈ f.roots ∧ z ∈ canonicalLine}
 
 private theorem basis_phase_bound (d j : ℕ) (hj : j ≤ d) (t : ℝ) (ht : 0 < t) :
     |∑ i ∈ Finset.range d,

@@ -14,7 +14,9 @@ $\mathrm{df} = N/2$ ([Zero RSJ boundary](rsj-eq-zero-iff.md)). The classical wei
 
 At $\mathrm{df} = N$ the ratio $\frac{N - \mathrm{df} + 1/2}{\mathrm{df} + 1/2}$ is $\frac{1/2}{N + 1/2} = \frac{1}{2N+1}$, whose logarithm is $-\log(2N + 1)$, negative since $2N + 1 > 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Rsj](rsj.md)
 

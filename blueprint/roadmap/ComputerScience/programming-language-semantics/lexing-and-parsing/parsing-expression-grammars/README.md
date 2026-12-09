@@ -2,6 +2,7 @@
 
 Recognition-based grammars with prioritized choice, greedy repetition and syntactic predicates, whose interpretation is a deterministic function of the input rather than a generative relation. Their languages are closed under intersection, and the standard constructions give union and complement for complete grammars; they include non-context-free languages; emptiness, equivalence and completeness are undecidable, but well-formed grammars, which have no left recursion, are complete, and every grammar has a linear-time parser.
 
+- [Closed Under Rules](closed-under-rules.md)
 - [Parsing expression grammars](parsing-expression-grammars.md)
 - [The interpretation of a parsing expression grammar is a function](the-interpretation-of-a-parsing-expression-grammar.md)
 - [Closure properties of parsing expression languages](closure-properties-of-parsing-expression-languages.md)
