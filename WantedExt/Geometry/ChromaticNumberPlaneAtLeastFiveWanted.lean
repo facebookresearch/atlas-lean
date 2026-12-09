@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 /-
 # A finite unit-distance obstruction to four colors
 
-De Grey proved that the chromatic number of the plane is at least five by exhibiting a finite
-graph with a unit-distance embedding into the Euclidean plane that admits no proper vertex
-coloring with four colors.
+There is a finite graph with a unit-distance embedding into the Euclidean plane that admits no
+proper vertex coloring with four colors. De Grey (2018) proved this; it shows that the chromatic
+number of the plane is at least five.
 -/
 
 module
@@ -42,10 +42,10 @@ def finiteUnitDistanceObstructionNotFourColorable : Prop :=
     (_ : G.UnitDistEmbedding (EuclideanSpace ℝ (Fin 2))), ¬ G.Colorable 4
 
 /--
-De Grey proved that the chromatic number of the plane is at least five: there is a finite graph
-`N` with a unit-distance embedding into the Euclidean plane (an injective placement of its
-vertices in which every edge joins points at distance one) that admits no proper vertex coloring
-with four colors.
+There is a finite graph `N` with a unit-distance embedding into the Euclidean plane (an injective
+placement of its vertices in which every edge joins points at distance one) that admits no proper
+vertex coloring with four colors.
+De Grey (2018) proved this; it shows that the chromatic number of the plane is at least five.
 
 Source: Aubrey D. N. J. de Grey, *The chromatic number of the plane is at least 5*,
 *Geombinatorics* 28 (2018), no. 1, 18–31,
