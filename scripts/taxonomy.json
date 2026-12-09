@@ -26759,6 +26759,7 @@
   "WantedExt/Combinatorics/Additive/VanDerWaerdenSymmetricFunctionsWanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Zero-sum van der Waerden theorems for symmetric functions"},
   "WantedExt/Combinatorics/Additive/WeightedDavenportWanted": {"to": "Combinatorics/additive-combinatorics/zero-sum-subset-sums", "title": "Weighted Davenport constant"},
   "WantedExt/Combinatorics/AdditiveEnergySmallDoublingWanted": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Bourgain–Katz–Tao sum-product and subgroup exponential sums", "folder": "bourgain-sum-product-and-subgroup-sums"},
+  "WantedExt/Combinatorics/AlgebraicLogarithmicModelWanted": {"to": "Combinatorics/elementary-enumeration/analytic-combinatorics", "title": "Singularity analysis"},
   "WantedExt/Combinatorics/AlmostSubspaceInSumsetWanted": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Large subspaces in sumsets"},
   "WantedExt/Combinatorics/AlternatingSignMatrixWanted": {"to": "Combinatorics/symmetric-functions-q-analogues", "title": "Alternating sign matrices and Robbins numbers"},
   "WantedExt/Combinatorics/ArithmeticalStructureCoconutTreeWanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Arithmetical structures on graphs"},
