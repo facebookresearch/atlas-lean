@@ -39,7 +39,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
 open Classical in
 /-- Only the block shuffle at the distinguished cut contributes to each projected term. -/
 theorem_wanted ProjectedShuffleAlexanderWhitneyTermIdentity (p q : ℕ) :
-  let distinguishedCut : Fin (p + q + 1) := ⟨p, by omega⟩
+  let distinguishedCut : Fin (p + q + 1) := ⟨p, Nat.lt_succ_of_le (Nat.le_add_right p q)⟩
   ∀ (r : Fin (p + q + 1)) (s : Shuffle p q),
     projectedShuffleAlexanderWhitneyTerm X Y p q s r =
       if r = distinguishedCut ∧ s = Shuffle.blockShuffle p q then
@@ -58,7 +58,7 @@ theorem_wanted ProjectedShuffleAlexanderWhitneyTermIdentity (p q : ℕ) :
 
 /-- Every projected term away from the block shuffle at the distinguished cut vanishes. -/
 theorem_wanted ProjectedNonDistinguishedTermsVanish (p q : ℕ) :
-  let distinguishedCut : Fin (p + q + 1) := ⟨p, by omega⟩
+  let distinguishedCut : Fin (p + q + 1) := ⟨p, Nat.lt_succ_of_le (Nat.le_add_right p q)⟩
   ∀ (r : Fin (p + q + 1)) (s : Shuffle p q),
     r ≠ distinguishedCut ∨ s ≠ Shuffle.blockShuffle p q →
       projectedShuffleAlexanderWhitneyTerm X Y p q s r = 0
