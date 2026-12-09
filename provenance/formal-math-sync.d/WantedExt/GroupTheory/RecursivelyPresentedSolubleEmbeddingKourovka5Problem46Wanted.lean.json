@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/RecursivelyPresentedSolubleEmbeddingKourovka5Problem46Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "483e9524071944e8ae1d89a822d864e9761c23e7f7cc58b2c2409e3913ad5df4", "rationale": "ATLAS-side edit not in formal-math: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fb3dd52308eab2d1c4f81210ea4e94d4b4f0ddfd26486d2a8c6736afb223feca"}
+  ]
+}
