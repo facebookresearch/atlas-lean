@@ -119,7 +119,7 @@
 - [Likelihood](likelihood.md)
 - [Em Objective](em-objective.md)
 - [Maximum Likelihood Fit](maximum-likelihood-fit.md)
-- [EMStep](emstep.md)
+- [Exact EM update of the PAINTOR annotation coefficients](emstep.md)
 - [Without Annotation Fit](without-annotation-fit.md)
 - [Annotation LRT](annotation-lrt.md)
 - [PAINTOR annotation-informed fine-mapping across independent loci](paintor-model-properties.md)
