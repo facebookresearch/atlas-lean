@@ -108172,6 +108172,7 @@
 "MathlibExt.Dynamics.WanderingFatouComponentProjectiveSpaceAMR119Problem0067Wanted.existsWanderingFatouComponent": "7aebf527ad3093ed",
 "MathlibExt.Dynamics.WanderingFatouComponentProjectiveSpaceAMR119Problem0067Wanted.existsWanderingFatouComponent_holds": "09194539483f6b6c",
 "MathlibExt.Dynamics.WanderingFatouComponentProjectiveSpaceAMR119Problem0067Wanted.fatouCone": "fc7aa68f87483ce4",
+"MathlibExt.EarthScience.StrongConstraintFourDVarWanted.strongConstraintFourDVarCost": "22ea3df437ba48fd",
 "MathlibExt.Economics.Accounting.AccountClass": "fdb199ac3b8a94b7",
 "MathlibExt.Economics.Accounting.AccountingEquation": "a9ca7ed444bc0776",
 "MathlibExt.Economics.Accounting.CashActivity": "2292e30caef6c7a9",

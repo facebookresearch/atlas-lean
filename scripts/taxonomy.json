@@ -2268,6 +2268,7 @@
   "WantedExt/EarthScience/StemBasalAreaWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Forestry and forest inventory", "folder": "forest-inventory"},
   "WantedExt/EarthScience/StommelGyreWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Wind-driven gyres and thermohaline circulation"},
   "WantedExt/EarthScience/StommelReducedDynamicsWanted": {"to": "EarthScience/geophysical-fluid-dynamics", "title": "Wind-driven gyres and thermohaline circulation"},
+  "WantedExt/EarthScience/StrongConstraintFourDVarWanted": {"to": "EarthScience/atmosphere-and-climate", "title": "Climate data assimilation"},
   "WantedExt/EarthScience/SurveyObservationWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "WantedExt/Economics/AffineOrderEquivalenceWanted": {"to": "Economics/choice-and-utility", "title": "Menu preferences and temptation"},
   "WantedExt/Economics/FamilyFirmsWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
