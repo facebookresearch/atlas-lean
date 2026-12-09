@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SpikeAndSlabELBO
+import Domains.Biology.StatisticalGenetics.SpikeAndSlabELBO
 
 /-!
 # Tests for the spike-and-slab variational ELBO

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.GCASCA
+public import Domains.Biology.StatisticalGenetics.GCASCA
 
 /-! Concrete `Fin 2 × Fin 2` checks of the GCA–SCA mixed model. -/
 

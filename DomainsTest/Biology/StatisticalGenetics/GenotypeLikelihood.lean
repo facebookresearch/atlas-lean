@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.GenotypeLikelihood
+import Domains.Biology.StatisticalGenetics.GenotypeLikelihood
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FinCases
 

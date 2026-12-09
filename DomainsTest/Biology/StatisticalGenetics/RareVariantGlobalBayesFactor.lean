@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.RareVariantGlobalBayesFactor
+public import Domains.Biology.StatisticalGenetics.RareVariantGlobalBayesFactor
 
 import Mathlib.Tactic.NormNum
 

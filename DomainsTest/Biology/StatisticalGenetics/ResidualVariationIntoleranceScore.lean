@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.ResidualVariationIntoleranceScore
+import Domains.Biology.StatisticalGenetics.ResidualVariationIntoleranceScore
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith

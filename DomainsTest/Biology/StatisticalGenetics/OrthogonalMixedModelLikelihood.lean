@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.OrthogonalMixedModelLikelihood
+public import Domains.Biology.StatisticalGenetics.OrthogonalMixedModelLikelihood
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
