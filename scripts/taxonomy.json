@@ -31769,6 +31769,7 @@
   "WantedExt/Economics/ComonotonicImprovementWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/Economics/ContinuousInclusionWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
   "WantedExt/Economics/CumulativeEmissionsWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Climate–economy models"},
+  "WantedExt/Economics/DifferentialInformationEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Large economies and asymmetric information"},
   "WantedExt/Economics/EconomyWithCollateralizedSecuritiesWanted": {"to": "Economics/general-equilibrium", "title": "Incomplete markets and collateral"},
   "WantedExt/Economics/EfficientRoundaboutEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/FirmWorkerGameWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
