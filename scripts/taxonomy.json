@@ -2634,6 +2634,7 @@
   "WantedExt/TheoryOfComputation/LR1ParsingWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "LR(1) grammars"},
   "WantedExt/TheoryOfComputation/LabellingMapInversionWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Learning versus pseudorandomness"},
   "WantedExt/TheoryOfComputation/LambdaCalculusEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Untyped lambda calculus"},
+  "WantedExt/TheoryOfComputation/LocalTestConstraintGraphWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
   "WantedExt/TheoryOfComputation/LocallySamplableDistributionsWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Worst-Case and Meta-Complexity Characterizations of One-Way Functions", "folder": "worst-case-characterizations-of-one-way-functions"},
   "WantedExt/TheoryOfComputation/LocalTestWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
   "WantedExt/TheoryOfComputation/LockSharingDeadlockAvoidanceWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
