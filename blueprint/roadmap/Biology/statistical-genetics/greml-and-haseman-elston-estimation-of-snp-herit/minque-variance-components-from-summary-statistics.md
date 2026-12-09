@@ -1,33 +1,32 @@
 # MINQUE variance components from summary statistics
 
-Consider the partitioned linear mixed model for $n$ centred phenotypes
+Let $n>1$ and, for categories $i=1,\dots,k$, let $X_i$ be an $n\times p_i$ matrix with $p_i>0$ centred columns $x_l$ ($l\in\mathcal C_i$, $\sum_a x_{la}=0$). Write $K_i=X_iX_i^{\top}/p_i$, $M=I_n-n^{-1}\mathbf 1_n\mathbf 1_n^{\top}$, and, for matrices $A_1,\dots,A_k$ and $y\in\mathbb R^n$, $q_i=y^{\top}A_iy$, $S_{ij}=\operatorname{tr}(A_iK_j)$ and $\hat\sigma=S^{-1}q$, where $S^{-1}$ is taken to be $0$ when $S$ is singular. Write $s_y^2=y^{\top}y/(n-1)$ and $\hat z_l=x_l^{\top}y/(\sqrt n\,s_y)$ for the marginal score of column $l$.
 
-$$y=\sum_{i=1}^k g_i+\varepsilon,\qquad g_i\sim\mathrm{MVN}(0,\sigma_i^2K_i),\qquad \varepsilon\sim\mathrm{MVN}(0,\sigma_{k+1}^2M),$$
+**Moment equations.** Let $y$ be a random vector in $\mathbb R^n$ whose entries are square integrable, with $\mathbb E[y]=0$ and $\mathbb E[y_ay_b]=\big(\sum_{i=1}^k\sigma_iK_i+\sigma_eM\big)_{ab}$ for some variances $\sigma_1,\dots,\sigma_k\ge0$ and $\sigma_e\ge0$. For symmetric $A_1,\dots,A_k$ with $\operatorname{tr}(A_iM)=0$, each $q_i$ is integrable with
 
-where $K_i=X_iX_i^{\top}/p_i$ is the genetic relatedness matrix of the $p_i$ centred SNPs (columns $x_l$, $l\in\mathcal C_i$) of category $i$, $M=I_n-\mathbf 1_n\mathbf 1_n^{\top}/n$, and the SNP heritabilities are $h_i^2=\sigma_i^2/s_y^2$ with $s_y^2=y^{\top}y/(n-1)$. **Moment identity.** For any symmetric matrices $A_1,\dots,A_k$ with $\operatorname{tr}(A_iM)=0$,
+$$\mathbb E[q_i]=\sum_{j=1}^k\sigma_jS_{ij},$$
 
-$$\mathbb E\big[y^{\top}A_iy\big]=\sum_{j=1}^k\sigma_j^2\operatorname{tr}(A_iK_j),\qquad i=1,\dots,k,$$
+and, if $S$ is invertible, each $\hat\sigma_i$ is integrable with $\mathbb E[\hat\sigma_i]=\sigma_i$.
 
-so the method-of-moments (MINQUE-type) estimator $\hat\sigma^2=S^{-1}q$, with $q_i=y^{\top}A_iy$ and $S_{ij}=\operatorname{tr}(A_iK_j)$, is unbiased whenever $S$ is invertible. For a general such $A_i$, $q_i$ is not a function of the marginal SNP scores: with one SNP along a centred unit vector $u$, an orthogonal centred unit vector $v$ and $A=uu^{\top}-vv^{\top}+uv^{\top}+vu^{\top}$, the phenotypes $u+v$ and $u-v$ have the same marginal score and norm but $y^{\top}Ay$ equal to $2$ and $-2$.
+**Weighted SNP forms.** Suppose $x_l^{\top}x_l=n$ for every column, and let $w_l\ge0$ be weights. Put
 
-**Summary-statistic estimator.** Standardize SNPs so that $x_l^{\top}x_l=n$, let $\hat z_l=x_l^{\top}y/(\sqrt n\,s_y)$ be the marginal score statistic (approximately the marginal association $z$-score when each SNP explains little variance), and take prespecified SNP weights $w_l\ge0$. The weighted SNP forms with centring adjustment
+$$A_i=\frac1{p_i}\sum_{l\in\mathcal C_i}w_l\,x_lx_l^{\top}-c_iM,\qquad c_i=\frac{n}{(n-1)\,p_i}\sum_{l\in\mathcal C_i}w_l .$$
 
-$$A_i=\frac1{p_i}\sum_{l\in\mathcal C_i}w_l\,x_lx_l^{\top}-c_iM,\qquad c_i=\frac{n}{(n-1)\,p_i}\sum_{l\in\mathcal C_i}w_l,$$
+Then each $A_i$ is symmetric with $\operatorname{tr}(A_iM)=0$, and
 
-satisfy $\operatorname{tr}(A_iM)=0$ (since $Mx_l=x_l$), and because $My=y$,
+$$S_{ij}=\frac{n^2}{p_ip_j}\sum_{l\in\mathcal C_i}w_l\sum_{t\in\mathcal C_j}\Big(\frac{x_l^{\top}x_t}{n}\Big)^2-c_i\,n .$$
 
-$$q_i=y^{\top}A_iy=\frac{n\,s_y^2}{p_i}\sum_{l\in\mathcal C_i}w_l\big(\hat z_l^2-1\big).$$
+For every $y$ with $My=y$ and $s_y^2>0$,
 
-Thus $q$ needs only the marginal $z$-scores and $s_y^2$, while $S_{ij}=\operatorname{tr}(A_iK_j)$ depends only on the genotypes, through average relatedness (equivalently average weighted SNP correlation), which can be estimated from a random subset of individuals or a reference panel. The MQS framework of Zhou (2017) uses moment equations of this weighted-SNP form: equal weights reproduce Haseman–Elston cross-product regression, and weights built from LD scores and prior variance components give, for $k=1$, LD score regression with the intercept fixed at one.
+$$q_i=\frac{n\,s_y^2}{p_i}\sum_{l\in\mathcal C_i}w_l\big(\hat z_l^2-1\big),$$
 
-## Proof sketch
+and $\hat\sigma=S^{-1}q$ with these $q_i$.
 
-For $y$ with mean zero and covariance $\Sigma=\sum_j\sigma_j^2K_j+\sigma_{k+1}^2M$, $\mathbb E[y^{\top}Ay]=\operatorname{tr}(A\Sigma)$, and the condition $\operatorname{tr}(A_iM)=0$ removes the residual variance from the equations. For the weighted forms, $y^{\top}x_lx_l^{\top}y=(x_l^{\top}y)^2=n\,s_y^2\hat z_l^2$ and $y^{\top}My=(n-1)s_y^2$, which give the displayed $q_i$. In the counterexample $u^{\top}y=1$ and $\|y\|^2=2$ for both phenotypes, $\operatorname{tr}(AM)=\operatorname{tr}(A)=0$, and $\operatorname{tr}(AK)=1\ne0$ for $K=uu^{\top}$. Solving the $k$ linear equations obtained by equating observed and expected quadratic forms is Rao's MINQUE idea; the choice of $A_i$ affects efficiency, not unbiasedness. Because $S$ averages over all SNP pairs and $q$ only over SNPs, subsampling for $S$ costs little accuracy, which makes the estimator orders of magnitude faster than REML and usable when only summary statistics are shared. Unlike REML it does not rely on normal residuals for unbiasedness.
+**Not every form is a function of the scores.** Let $u,v\in\mathbb R^n$ satisfy $Mu=u$, $Mv=v$, $u^{\top}u=v^{\top}v=1$ and $u^{\top}v=0$, and let $A=uu^{\top}-vv^{\top}+uv^{\top}+vu^{\top}$. Then $A$ is symmetric with $\operatorname{tr}(AM)=0$; $u^{\top}(u+v)=u^{\top}(u-v)$ and $\lVert u+v\rVert^2=\lVert u-v\rVert^2=2$; for the single column $\sqrt n\,u$, the phenotypes $u+v$ and $u-v$ have the same marginal score; $(u+v)^{\top}A(u+v)=2$ and $(u-v)^{\top}A(u-v)=-2$; and there is no function $f$ with $y^{\top}Ay=f(u^{\top}y,\,y^{\top}y)$ for every $y$ with $My=y$.
 
-## Depends on
+## Remarks
 
-- [GREML covariance matrix $\sigma_g^2 K + \sigma_e^2 I$](greml-cov.md)
-- [Random-effects model of LD-score regression](../ld-score-regression-and-summary-statistics/ld-score-regression/model.md)
+**The source's claims beyond the statement above.** Zhou (2017), Section 2: "Our method applies to the following LMMs that can be used to partition SNP heritability into $k$ different nonoverlapping categories: (2.1) $y=\sum_{i=1}^k g_i+\varepsilon$, $g_i\sim\mathrm{MVN}(0,\sigma_i^2K_i)$, $\varepsilon\sim\mathrm{MVN}(0,\sigma_{k+1}^2M)$". "We also define the scaled version of the variance components as $h^2=(h_1^2,\dots,h_k^2)=(\sigma_1^2/s_y^2,\dots,\sigma_k^2/s_y^2)=\sigma^2/s_y^2$". "Importantly, computation of $S$ only requires knowing the average relatedness in the data instead of the detailed pairwise relatedness values. Therefore, as we will show below, $S$ can also be estimated using the genetic relatedness matrices for a subset of individuals or for individuals from a reference panel." "MQS-HEW is mathematically equivalent to the renowned Haseman–Elston (HE) cross-product regression". "For $k = 1$, MQS-LDW is equivalent to a special form of LDSC [...] that sets the intercept to be exactly one and that effectively computes LD scores using all SNPs genome-wide." "One key feature of MQS is that we can use a random subset of individuals to obtain an estimate of $S$ without reducing much of the statistical efficiency of the variance component estimates $\sigma^2$ with respect to MQS estimation using the full data."
 
 ## Sources
 

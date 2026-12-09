@@ -1,4 +1,4 @@
-"""Regressions for the published site's page chrome: hooks/trim_pages.py and theme/partials/nav.html."""
+"""Regressions for the published site's page chrome: website/hooks/trim_pages.py and website/theme/partials/nav.html."""
 
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def load_hook(name: str) -> types.ModuleType:
-    """Import hooks/<name>.py, which MkDocs loads by path rather than as a package module."""
+    """Import website/hooks/<name>.py, which MkDocs loads by path rather than as a package module."""
 
-    spec = importlib.util.spec_from_file_location(f"atlas_hook_{name}", ROOT / "hooks" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(f"atlas_hook_{name}", ROOT / "website" / "hooks" / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -243,7 +243,7 @@ class BuiltSite(unittest.TestCase):
             (root / "docs" / path).write_text(text, encoding="utf-8")
         cls.site = root / "site"
         logging.getLogger("mkdocs").setLevel(logging.ERROR)
-        config = load_config(str(ROOT / "mkdocs.yml"), docs_dir=str(root / "docs"), site_dir=str(cls.site))
+        config = load_config(str(ROOT / "website" / "mkdocs.yml"), docs_dir=str(root / "docs"), site_dir=str(cls.site))
         build(config)
 
     def navigation(self, page: str) -> NavigationParser:
@@ -363,7 +363,7 @@ class NavigationTests(BuiltSite):
         ])
 
 
-# The most entries a page lists of its folder, as theme/partials/nav.html sets it.
+# The most entries a page lists of its folder, as website/theme/partials/nav.html sets it.
 CAP = 50
 # A folder of more than CAP entries, one of them a folder of its own, a folder of CAP entries and one of CAP + 1.
 LARGE, FULL, OVER = 2 * CAP + 20, CAP, CAP + 1
@@ -424,7 +424,8 @@ class LargeFolderNavigationTests(BuiltSite):
         return listed + [(f"All {LARGE:,} entries of Not yet classified", self.FOLDER, "", [])]
 
     def test_the_theme_sets_the_cap_these_tests_use(self) -> None:
-        self.assertIn(f"{{%- set cap = {CAP} -%}}", (ROOT / "theme/partials/nav.html").read_text(encoding="utf-8"))
+        self.assertIn(f"{{%- set cap = {CAP} -%}}",
+                      (ROOT / "website/theme/partials/nav.html").read_text(encoding="utf-8"))
 
     def test_a_page_lists_the_entries_around_it_then_its_folder_page(self) -> None:
         page = topic("large", CAP + 20)
