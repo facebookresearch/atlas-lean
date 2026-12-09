@@ -14,4 +14,6 @@ Fixed-cell imaging (for example single-molecule RNA fluorescence) records the po
 - [Is Source](is-source.md)
 - [Is Dirichlet Intensity](is-dirichlet-intensity.md)
 - [Poisson snapshot theorem for birth–diffusion–death particles](poisson-snapshot-theorem-for-birth-diffusion-death-particles.md)
-- [Point-process likelihood dominates binned likelihoods](point-process-likelihood-dominates-binned-likelihoods.md)
+- [Limit of binned posteriors for Poisson snapshots](limit-of-binned-posteriors-for-poisson-snapshots.md)
+- [Fisher information of a Poisson point process](fisher-information-of-a-poisson-point-process.md)
+- [Spatial binning loses Fisher information](spatial-binning-loses-fisher-information.md)
