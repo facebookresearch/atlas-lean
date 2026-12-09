@@ -2221,8 +2221,8 @@ $v_i(X_i) \ge v_i(X_j \setminus \{g\})$ for all agents $i, j$ and goods $g \in X
 Here valuations are a `ValuationProfile`, allocations are `PartialAllocation`s, completeness is
 `IsComplete` and EFX is `partialEFXPredicate`.
 
-Source's version: Christodoulou, Fiat, Koutsoupias and Sgouritsa state this for the same graphs
-and valuations.
+Source's version: Christodoulou, Fiat, Koutsoupias and Sgouritsa state this for the same graphs,
+with monotone valuations $v_i : 2^E \to \mathbb{R}_+$ that need not vanish at the empty set. The normalization $v_i(\emptyset) = 0$, which changes no envy comparison, is introduced here.
 
 Source: G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Envy-freeness up to any good
 allocations on graphs*, Mathematics of Operations Research (2026), doi:10.1287/moor.2025.0915;
