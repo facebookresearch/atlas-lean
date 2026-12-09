@@ -21,7 +21,7 @@ Hence $X^* = U/s_{\mathrm{het}}$ up to a relative error at most $s_{\mathrm{hom}
 ## Depends on
 
 - [Mean PTV count at mutation-selection balance](balance-mean.md)
-- [Mutation–selection balance in a haploid population](../../population-genetics/mutation-selection-balance/haploid-mutation-selection-balance.md)
+- [Mutation–selection balance in a haploid population](../../population-genetics/selection-and-mutation/mutation-selection-balance/haploid-mutation-selection-balance.md)
 
 ## Expansion
 

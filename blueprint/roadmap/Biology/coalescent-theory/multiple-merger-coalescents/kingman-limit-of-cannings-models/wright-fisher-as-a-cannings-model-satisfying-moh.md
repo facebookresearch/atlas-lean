@@ -47,7 +47,7 @@ whereas the unrestricted occupancy formula need not do so.
 
 ## Background
 
-- [Forward Wright–Fisher allele-count kernel](../../../population-genetics/wright-fisher-markov-chain/wright-fisher.md)
+- [Forward Wright–Fisher allele-count kernel](../../../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/wright-fisher.md)
 - [Wright–Fisher occupancy probabilities](../../ancestral-lineage-counting-and-tavar-s-formula/wf-lineage-prob.md)
 
 ## Expansion

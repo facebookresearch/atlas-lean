@@ -21,7 +21,7 @@ versions of the complete graph.
 
 ## Proof depends on
 
-- [Fixation probability in a frequency-dependent Moran process](../../../../population-genetics/moran-model/frequency-dependent-moran-fixation-product-formu.md)
+- [Fixation probability in a frequency-dependent Moran process](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/frequency-dependent-moran-fixation-product-formu.md)
 
 ## Proof sketch
 

@@ -6,7 +6,7 @@ sampling; let $p_j$, $q_j = 1 - p_j$, $p_k$ and $q_k = 1 - p_k$ be the allele fr
 
 $$D_{jk} = \mathrm{freq}(P_jP_k)\,\mathrm{freq}(Q_jQ_k) - \mathrm{freq}(P_jQ_k)\,\mathrm{freq}(Q_jP_k)$$
 
-its [linkage disequilibrium](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md). After the
+its [linkage disequilibrium](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md). After the
 census the population undergoes selection, in which $Q_j$ and $P_j$ have the relative fitnesses
 $(1 - s_j/2) : (1 + s_j/2)$, $Q_k$ and $P_k$ the relative fitnesses $(1 - s_k/2) : (1 + s_k/2)$, and fitnesses
 multiply between the loci, and then random mating and meiosis, which produce haploid propagules. The

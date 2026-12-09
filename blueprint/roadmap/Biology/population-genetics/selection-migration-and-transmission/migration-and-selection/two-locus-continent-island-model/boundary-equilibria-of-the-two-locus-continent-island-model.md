@@ -1,6 +1,6 @@
 # Boundary equilibria of the two-locus continent–island model
 
-**Model.** A deterministic, continuous-time population of monoecious diploids on an island has two diallelic loci $A$ and $B$. The continent is fixed for $A_2B_2$ and sends migrants at rate $m \ge 0$; the recombination rate is $\rho \ge 0$. Selection is genic (no dominance, no epistasis), with Malthusian parameters $\pm\tfrac12\alpha$ for $A_1/A_2$ and $\pm\tfrac12\beta$ for $B_1/B_2$, and without loss of generality $0 < \alpha \le \beta$. With $x_1, x_2, x_3, x_4$ the island frequencies of the gametes $A_1B_1$, $A_1B_2$, $A_2B_1$, $A_2B_2$, write the system in terms of the island allele frequencies $p = x_1 + x_2$ (of $A_1$), $q = x_1 + x_3$ (of $B_1$) and the [linkage disequilibrium](../../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md) $D = x_1x_4 - x_2x_3$:
+**Model.** A deterministic, continuous-time population of monoecious diploids on an island has two diallelic loci $A$ and $B$. The continent is fixed for $A_2B_2$ and sends migrants at rate $m \ge 0$; the recombination rate is $\rho \ge 0$. Selection is genic (no dominance, no epistasis), with Malthusian parameters $\pm\tfrac12\alpha$ for $A_1/A_2$ and $\pm\tfrac12\beta$ for $B_1/B_2$, and without loss of generality $0 < \alpha \le \beta$. With $x_1, x_2, x_3, x_4$ the island frequencies of the gametes $A_1B_1$, $A_1B_2$, $A_2B_1$, $A_2B_2$, write the system in terms of the island allele frequencies $p = x_1 + x_2$ (of $A_1$), $q = x_1 + x_3$ (of $B_1$) and the [linkage disequilibrium](../../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md) $D = x_1x_4 - x_2x_3$:
 
 $$\dot p = \alpha p(1-p) - mp + \beta D, \qquad \dot q = \beta q(1-q) - mq + \alpha D,$$
 
@@ -22,7 +22,7 @@ the stability window is non-empty iff $\alpha < \min(\rho,\beta)$.
 
 ## Depends on
 
-- [Linkage disequilibrium of a two-locus gamete law](../../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+- [Linkage disequilibrium of a two-locus gamete law](../../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
 
 ## Proof depends on
 

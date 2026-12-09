@@ -35,7 +35,7 @@ At the extremes, for every $N\ge2$: with no recombination ($r_N=0$), $\operatorn
 
 ## Proof depends on
 
-- [Inbreeding coefficient under partial self-fertilization](../../../population-genetics/inbreeding-and-regular-systems-of-mating/inbreeding-under-partial-selfing.md)
+- [Inbreeding coefficient under partial self-fertilization](../../../population-genetics/mendelian-foundations-and-mating/inbreeding-and-regular-systems-of-mating/inbreeding-under-partial-selfing.md)
 
 ## Expansion
 

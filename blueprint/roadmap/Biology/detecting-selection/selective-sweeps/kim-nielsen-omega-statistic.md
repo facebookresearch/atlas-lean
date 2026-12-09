@@ -8,7 +8,7 @@ Large values of $\omega_{\max}$, calibrated against neutral coalescent simulatio
 
 ## Depends on
 
-- [Linkage disequilibrium of a two-locus gamete law](../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+- [Linkage disequilibrium of a two-locus gamete law](../../population-genetics/linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
 
 ## Expansion
 

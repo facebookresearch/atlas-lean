@@ -14,7 +14,7 @@ independent of the distribution of mutational effects. This contrasts with the G
 ## Proof depends on
 
 - [Gaussian stabilizing fitness](fitness.md)
-- [The frequency $U/s$ is an equilibrium](../../population-genetics/mutation-selection-balance/diploid-step-mult-fixed.md)
+- [The frequency $U/s$ is an equilibrium](../../population-genetics/selection-and-mutation/mutation-selection-balance/diploid-step-mult-fixed.md)
 
 ## Expansion
 

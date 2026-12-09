@@ -6,7 +6,7 @@ Let a population of $N$ individuals occupy the nodes of a graph with nonnegative
 
 $$\phi_{Bd}(n) = \frac{1 - r^{-n}}{1 - r^{-N}} \quad (r \ne 1), \qquad \phi_{Db}(n) = \frac{1 - t^{n}}{1 - t^{N}} \quad (t \ne 1).$$
 
-In particular Db updating with $t = 1/r$ has the same fixation probability as Bd updating with birth advantage $r$, which is the [fixation probability of the well-mixed Moran process](../../../../population-genetics/moran-model/moran-fixation.md) started from $n$ mutants.
+In particular Db updating with $t = 1/r$ has the same fixation probability as Bd updating with birth advantage $r$, which is the [fixation probability of the well-mixed Moran process](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-fixation.md) started from $n$ mutants.
 
 Connectedness cannot be dropped: for two disjoint unit-weight edges, one entirely mutant and the other entirely wild type, the graph is undirected and regular, yet global fixation has probability $0$, while the Bd formula with $N = 4$, $n = 2$, $r = 2$ gives $4/5$.
 
@@ -20,7 +20,7 @@ and $T^{+}_{Db} = \sum_{i,j} w_{ij} (1 - s_i) s_j / (\alpha (t n + N - n))$, $T^
 
 Statement prerequisites:
 
-- [Fixation probability of the Moran process](../../../../population-genetics/moran-model/moran-fixation.md)
+- [Fixation probability of the Moran process](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-fixation.md)
 
 Proof prerequisites:
 

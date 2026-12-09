@@ -28,7 +28,7 @@ Dominant case: the affected carriers of the variant have population frequency $\
 
 ## Depends on
 
-- [Hardy–Weinberg proportions](../../population-genetics/hardy-weinberg-law/offspring-apply.md)
+- [Hardy–Weinberg proportions](../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md)
 - [Maximum credible population allele frequency, dominant model](max-credible-afdominant.md)
 - [Maximum credible population allele frequency, recessive model](max-credible-afrecessive.md)
 - [Maximum tolerated allele count](max-tolerated-count.md)

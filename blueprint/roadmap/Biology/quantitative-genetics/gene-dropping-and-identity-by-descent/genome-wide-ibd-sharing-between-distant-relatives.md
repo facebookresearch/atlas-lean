@@ -24,7 +24,7 @@ Item 1: each relative receives a given one of the ancestor's two genes with prob
 ## Depends on
 
 - [Kinship in the gene-dropping model](ibd-model-kinship.md)
-- [Haldane's map function](../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
+- [Haldane's map function](../../population-genetics/linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
 
 ## Sources
 

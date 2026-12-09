@@ -18,7 +18,7 @@ recombination map to the selected gamete marginals $x_iw_i/\bar w$.
 
 ## Background
 
-- [Neutral recombination identity](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
+- [Neutral recombination identity](../../linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/recombine-eq-sub.md)
 - [Selection normalization](select.md)
 
 ## Expansion
@@ -40,7 +40,7 @@ a neutral special case as a proof prerequisite.
 For a check on life-cycle order, take $x_i=1/4$, $r=1/2$, all viabilities
 one except $w_{11}=2$. Then $D=0$ and this map gives $x_1'=5/17$.
 Recombining the selected gamete marginals instead gives $83/289$, a
-different answer. The [haploid product-fitness result](../../haploid-selection-and-multiplicative-fitnesses/recombine-select-eq-mul.md) concerns a different model;
+different answer. The [haploid product-fitness result](../../selection-and-mutation/haploid-selection-and-multiplicative-fitnesses/recombine-select-eq-mul.md) concerns a different model;
 it is not a proof of this diploid map.
 
 ## Sources

@@ -33,7 +33,7 @@ $P_i=\int_0^\infty\lambda_i e^{-(\sum_j\lambda_j)t}\,dt$.
 For the connection to a weak-mutation fixation-flux model at a fixed
 resident genotype $g$, take a finite genotype set, positive fitness $f$,
 $\mu_h=\mu m(g,h)$ and
-$\pi_h=\varphi_1(f(h)/f(g))$, the [one-copy Moran fixation probability](../population-genetics/moran-model/moran-fixation.md).
+$\pi_h=\varphi_1(f(h)/f(g))$, the [one-copy Moran fixation probability](../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-fixation.md).
 With a constant total Moran event rate $N$, the candidate physical rates are
 $N\mu m(g,h)\varphi_1(f(h)/f(g))$; under time acceleration
 $t\mapsto t/(N\mu)$ they become $m(g,h)\varphi_1(f(h)/f(g))$.
@@ -52,7 +52,7 @@ not make positive-duration mutant fates disjoint.
 
 ## Background
 
-- [Moran fixation probability](../population-genetics/moran-model/moran-fixation.md)
+- [Moran fixation probability](../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-fixation.md)
 
 ## Sources
 

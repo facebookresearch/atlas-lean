@@ -15,7 +15,7 @@ to first order in $q$, with residual variance close to $1$.
 ## Depends on
 
 - [Case indicator of the threshold model](../../../ld-score-regression-and-summary-statistics/liability-scale-heritability-from-ld-score-regre/case-ind.md)
-- [Hardy–Weinberg proportions](../../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
+- [Hardy–Weinberg proportions](../../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md)
 
 ## Expansion
 

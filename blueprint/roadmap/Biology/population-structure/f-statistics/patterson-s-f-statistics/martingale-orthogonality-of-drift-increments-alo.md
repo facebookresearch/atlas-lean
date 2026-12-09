@@ -18,7 +18,7 @@ $$\frac{H_0}{2}(1-b_1b_2)
 
 ## Depends on
 
-- [Wright–Fisher heterozygosity decay](../../../population-genetics/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)
+- [Wright–Fisher heterozygosity decay](../../../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)
 
 ## Proof depends on
 

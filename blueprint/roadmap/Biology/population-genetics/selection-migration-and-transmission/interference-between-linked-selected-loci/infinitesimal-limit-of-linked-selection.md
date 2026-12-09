@@ -18,7 +18,7 @@ Consequently, in the interference selection regime two asexual populations with 
 
 ## Depends on
 
-- [Background selection reduces the effective size to the mutation-free class](../../mutation-selection-balance/background-selection-deterministic-reduction-fac.md)
+- [Background selection reduces the effective size to the mutation-free class](../../selection-and-mutation/mutation-selection-balance/background-selection-deterministic-reduction-fac.md)
 - [Clonal interference](clonal-interference.md)
 
 ## Expansion

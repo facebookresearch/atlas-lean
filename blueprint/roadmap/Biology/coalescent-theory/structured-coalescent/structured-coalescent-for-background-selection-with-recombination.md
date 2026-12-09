@@ -26,8 +26,8 @@ The deleterious-mutation classes play the role of demes: a lineage "migrates" fr
 
 ## Depends on
 
-- [Poisson equilibrium of multiplicative mutation–selection balance in an asexual population](../../population-genetics/mutation-selection-balance/poisson-equilibrium-of-asexual-mutation-selection-balance.md)
-- [Background selection reduces the effective size to the mutation-free class](../../population-genetics/mutation-selection-balance/background-selection-deterministic-reduction-fac.md)
+- [Poisson equilibrium of multiplicative mutation–selection balance in an asexual population](../../population-genetics/selection-and-mutation/mutation-selection-balance/poisson-equilibrium-of-asexual-mutation-selection-balance.md)
+- [Background selection reduces the effective size to the mutation-free class](../../population-genetics/selection-and-mutation/mutation-selection-balance/background-selection-deterministic-reduction-fac.md)
 
 ## Sources
 

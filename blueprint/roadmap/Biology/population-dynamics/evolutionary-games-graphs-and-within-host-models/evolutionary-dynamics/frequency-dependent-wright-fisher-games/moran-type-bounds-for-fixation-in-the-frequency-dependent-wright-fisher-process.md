@@ -18,7 +18,7 @@ The source states the sign in $w$ at a fixed population size over the whole doma
 
 ## Depends on
 
-- [Fixation probability of the Moran process](../../../../population-genetics/moran-model/moran-fixation.md)
+- [Fixation probability of the Moran process](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-fixation.md)
 
 ## Expansion
 

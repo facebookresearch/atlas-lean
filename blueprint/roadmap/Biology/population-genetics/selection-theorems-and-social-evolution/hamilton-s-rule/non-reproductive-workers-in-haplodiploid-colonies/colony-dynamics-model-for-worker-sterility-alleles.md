@@ -20,7 +20,7 @@ and the fraction of $A$ drones is $\frac{2n - m + m p_0}{2n}$ in $AA,m$ colonies
 
 ## Depends on
 
-- [Mendel's law of segregation](../../../hardy-weinberg-law/transmit.md)
+- [Mendel's law of segregation](../../../mendelian-foundations-and-mating/hardy-weinberg-law/transmit.md)
 - [Binomial law as a probability measure](../../../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
 
 ## Expansion

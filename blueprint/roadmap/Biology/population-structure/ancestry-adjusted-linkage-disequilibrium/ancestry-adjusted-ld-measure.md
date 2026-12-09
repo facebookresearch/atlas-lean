@@ -28,7 +28,7 @@ In that case, unlike $D_{\mathrm{std}}$ computed on the pooled sample, $D_{\math
 
 ## Depends on
 
-- [Linkage disequilibrium of a two-locus gamete law](../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+- [Linkage disequilibrium of a two-locus gamete law](../../population-genetics/linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
 
 ## Proof depends on
 

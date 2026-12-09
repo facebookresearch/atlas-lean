@@ -18,7 +18,7 @@ while from $L_i = 1$ the chain moves to $2$ with probability $1/n$, stays with p
 
 ## Depends on
 
-- [Neutral Moran genealogy as a relabeled Cannings model](../../../population-genetics/moran-model/moran-model-genealogy-per-step-c-2-n-2-and-time.md)
+- [Neutral Moran genealogy as a relabeled Cannings model](../../../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-model-genealogy-per-step-c-2-n-2-and-time.md)
 - [Random joining](../random-joining.md)
 
 ## Expansion

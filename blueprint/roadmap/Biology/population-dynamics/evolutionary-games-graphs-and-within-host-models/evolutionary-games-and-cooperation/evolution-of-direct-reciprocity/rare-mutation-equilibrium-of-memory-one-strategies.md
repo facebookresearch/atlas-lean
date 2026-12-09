@@ -19,7 +19,7 @@ In the birth–death process the ratio of the transition probabilities $i \to i 
 ## Depends on
 
 - [Markov Matrix](../../../zero-determinant-strategies-in-iterated-games/markov-matrix.md)
-- [Fixation probability in a frequency-dependent Moran process](../../../../population-genetics/moran-model/frequency-dependent-moran-fixation-product-formu.md)
+- [Fixation probability in a frequency-dependent Moran process](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/frequency-dependent-moran-fixation-product-formu.md)
 
 ## Proof depends on
 

@@ -32,7 +32,7 @@ Derived here, not stated in the source: with the payoffs $1+wx$, the integral of
 
 ## Depends on
 
-- [Uniqueness of the Moran fixation probability](../../../../population-genetics/moran-model/eq-moran-fixation.md)
+- [Uniqueness of the Moran fixation probability](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/eq-moran-fixation.md)
 
 ## Sources
 

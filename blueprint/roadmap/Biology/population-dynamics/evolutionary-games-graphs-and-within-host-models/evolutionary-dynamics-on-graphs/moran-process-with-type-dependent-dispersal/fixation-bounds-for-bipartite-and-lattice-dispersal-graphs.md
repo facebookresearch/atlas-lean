@@ -17,7 +17,7 @@ A neutral mutant that disperses to its two nearest neighbours on each side there
 ## Depends on
 
 - [Moran process on two dispersal graphs](moran-process-on-two-dispersal-graphs.md)
-- [Fixation probability of the Moran process](../../../../population-genetics/moran-model/moran-fixation.md)
+- [Fixation probability of the Moran process](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-fixation.md)
 
 ## Proof sketch
 

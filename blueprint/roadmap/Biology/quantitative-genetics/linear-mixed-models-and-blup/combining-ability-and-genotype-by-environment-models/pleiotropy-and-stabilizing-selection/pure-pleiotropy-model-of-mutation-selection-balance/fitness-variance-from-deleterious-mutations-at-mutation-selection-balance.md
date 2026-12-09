@@ -23,7 +23,7 @@ Eyre-Walker, Discussion: "This is because, to a first approximation, the varianc
 
 ## Related topics
 
-- Compare [The frequency $U/s$ is an equilibrium](../../../../../population-genetics/mutation-selection-balance/diploid-step-mult-fixed.md) (multiplicative fitnesses).
+- Compare [The frequency $U/s$ is an equilibrium](../../../../../population-genetics/selection-and-mutation/mutation-selection-balance/diploid-step-mult-fixed.md) (multiplicative fitnesses).
 
 ## Sources
 

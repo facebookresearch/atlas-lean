@@ -28,8 +28,8 @@ Write the fixation probability as an expectation over the neutral process of the
 
 ## Proof depends on
 
-- [First-order weak-selection expansion of fixation probability](../../../../population-genetics/moran-model/weak-selection-fixation-probabilities/weak-selection-fixation-probability-expansion.md)
-- [Reproductive values and neutral fixation probability](../../../../population-genetics/moran-model/weak-selection-fixation-probabilities/reproductive-value-and-neutral-fixation.md)
+- [First-order weak-selection expansion of fixation probability](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/weak-selection-fixation-probabilities/weak-selection-fixation-probability-expansion.md)
+- [Reproductive values and neutral fixation probability](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/weak-selection-fixation-probabilities/reproductive-value-and-neutral-fixation.md)
 
 ## Sources
 

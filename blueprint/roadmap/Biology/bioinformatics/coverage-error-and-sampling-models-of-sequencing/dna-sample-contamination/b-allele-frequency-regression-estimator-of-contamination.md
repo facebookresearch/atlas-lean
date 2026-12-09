@@ -12,7 +12,7 @@ $$\mathrm{BAF} = \gamma + \alpha\, p + \tau\, \mathbf{1}(g = AA) + \varepsilon, 
 
 with intercept $\gamma$, genotype offset $\tau$ and Gaussian error $\varepsilon$. The least-squares slope $\hat\alpha$ estimates the contamination level, and the one-sided $t$-test of $\alpha = 0$ against $\alpha > 0$ tests for contamination.
 
-**Minor-allele covariate.** When allele labels cannot be matched to nucleotides, only the minor allele frequency $f \in (0, 1/2]$ of a marker is known. Assume in addition that the label $B$ is attached to the minor allele with probability $1/2$, independently of the genotypes (exchangeable labels), and that the target's genotype follows [Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/offspring-apply.md). Then $P(g = AA \mid B \text{ minor}) = (1-f)^2$ and $P(g = AA \mid A \text{ minor}) = f^2$, so by Bayes' rule $P(B \text{ minor} \mid g = AA) = (1-f)^2/((1-f)^2 + f^2)$ and
+**Minor-allele covariate.** When allele labels cannot be matched to nucleotides, only the minor allele frequency $f \in (0, 1/2]$ of a marker is known. Assume in addition that the label $B$ is attached to the minor allele with probability $1/2$, independently of the genotypes (exchangeable labels), and that the target's genotype follows [Hardy–Weinberg proportions](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md). Then $P(g = AA \mid B \text{ minor}) = (1-f)^2$ and $P(g = AA \mid A \text{ minor}) = f^2$, so by Bayes' rule $P(B \text{ minor} \mid g = AA) = (1-f)^2/((1-f)^2 + f^2)$ and
 
 $$\mathbb{E}[\mathrm{BAF} \mid g = AA; \alpha, f] = \frac{\alpha f(1-f)}{(1-f)^2 + f^2}.$$
 
@@ -24,7 +24,7 @@ At an $AA$ marker the contaminant contributes on average $p_B$ copies of $B$ per
 
 ## Depends on
 
-- [Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
+- [Hardy–Weinberg proportions](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md)
 
 ## Proof depends on
 

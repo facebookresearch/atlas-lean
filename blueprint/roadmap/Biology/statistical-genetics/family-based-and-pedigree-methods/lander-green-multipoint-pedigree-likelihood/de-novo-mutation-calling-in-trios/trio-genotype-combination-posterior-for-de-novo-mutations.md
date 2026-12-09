@@ -14,8 +14,8 @@ normalized over the enumerated combinations. The trio is assigned its most likel
 
 ## Depends on
 
-- [Mendel's law of segregation](../../../../population-genetics/hardy-weinberg-law/transmit.md): which trio combinations obey Mendelian inheritance
-- [Hardy–Weinberg proportions](../../../../population-genetics/hardy-weinberg-law/offspring-apply.md): the optional allele-frequency prior on parental genotypes
+- [Mendel's law of segregation](../../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/transmit.md): which trio combinations obey Mendelian inheritance
+- [Hardy–Weinberg proportions](../../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md): the optional allele-frequency prior on parental genotypes
 - [Bayes' rule for countably many hypotheses](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/bayes-posterior-apply-singleton.md): the normalized posterior over the enumerated combinations
 
 ## Expansion

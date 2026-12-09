@@ -16,7 +16,7 @@ $$\log p_x = \sum_{S \subseteq \mathrm{supp}(x)} \beta_S .$$
 
 ## Depends on
 
-- [Haploid selection and the crossproduct ratio: epistasis generates linkage disequilibrium](../../population-genetics/haploid-selection-and-multiplicative-fitnesses/epistasis-generates-linkage-disequilibrium.md)
+- [Haploid selection and the crossproduct ratio: epistasis generates linkage disequilibrium](../../population-genetics/selection-and-mutation/haploid-selection-and-multiplicative-fitnesses/epistasis-generates-linkage-disequilibrium.md)
 
 ## Proof depends on
 

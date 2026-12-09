@@ -14,7 +14,7 @@ $$\hat\pi = \sum_{p \in P} w_p\, \pi(p,p), \qquad \hat\gamma = \sum_{p \in P} w_
 
 ## Proof depends on
 
-- [Fixation probability in a frequency-dependent Moran process](../../../../population-genetics/moran-model/frequency-dependent-moran-fixation-product-formu.md)
+- [Fixation probability in a frequency-dependent Moran process](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/frequency-dependent-moran-fixation-product-formu.md)
 - [Existence of a stationary distribution](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
 - [Uniqueness of the stationary distribution of a primitive chain](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
 - [Strong law for finite irreducible Markov chains, including periodic chains](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/occupation-strong-law-for-a-finite-irreducible-markov-chain.md)

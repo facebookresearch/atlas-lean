@@ -29,7 +29,7 @@ A zero-step edge, even with $M_e=1$, does not do so.
 
 ## Proof depends on
 
-- [Wright–Fisher heterozygosity decay](../../../population-genetics/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)
+- [Wright–Fisher heterozygosity decay](../../../population-genetics/genetic-drift-and-discrete-models/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)
 
 ## Expansion
 

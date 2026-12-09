@@ -43,7 +43,7 @@ The first-order drift term $N\big(\frac{\partial\boldsymbol m^*}{\partial d}b_d 
 
 ## Depends on
 
-- [Moran model fixation probability](../../../../population-genetics/moran-model/moran-fixation.md)
+- [Moran model fixation probability](../../../../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-fixation.md)
 
 ## Expansion
 

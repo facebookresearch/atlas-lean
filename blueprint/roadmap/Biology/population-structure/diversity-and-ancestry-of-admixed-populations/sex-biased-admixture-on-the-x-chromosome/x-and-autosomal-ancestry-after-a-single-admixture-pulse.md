@@ -30,9 +30,9 @@ Ancestry from $S$ at a locus behaves as an allele frequency that is transmitted 
 
 Proof prerequisites:
 
-- [One generation of X-linked transmission](../../../population-genetics/unequal-allele-frequencies-in-the-sexes-and-x-li/step.md)
-- [Closed form for the female frequency at an X-linked locus](../../../population-genetics/unequal-allele-frequencies-in-the-sexes-and-x-li/fst-iterate-sub-pbar.md)
-- [Weighted mean allele frequency at an X-linked locus](../../../population-genetics/unequal-allele-frequencies-in-the-sexes-and-x-li/pbar.md)
+- [One generation of X-linked transmission](../../../population-genetics/mendelian-foundations-and-mating/unequal-allele-frequencies-in-the-sexes-and-x-li/step.md)
+- [Closed form for the female frequency at an X-linked locus](../../../population-genetics/mendelian-foundations-and-mating/unequal-allele-frequencies-in-the-sexes-and-x-li/fst-iterate-sub-pbar.md)
+- [Weighted mean allele frequency at an X-linked locus](../../../population-genetics/mendelian-foundations-and-mating/unequal-allele-frequencies-in-the-sexes-and-x-li/pbar.md)
 
 ## Sources
 

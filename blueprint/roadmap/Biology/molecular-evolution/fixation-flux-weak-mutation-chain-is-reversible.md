@@ -7,7 +7,7 @@ $g,h$. Define the **off-diagonal** rates
 $$q(g,h)=N\mu m(g,h)\varphi(f(h)/f(g))\quad(g\ne h),
 \qquad q(g,g)=-\sum_{h\ne g}q(g,h),$$
 
-where the canonical [single-mutant Moran probability](../population-genetics/moran-model/moran-fixation.md)
+where the canonical [single-mutant Moran probability](../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-fixation.md)
 is $\varphi(r)=(1-r^{-1})/(1-r^{-N})$ for $r\ne1$ and
 $\varphi(1)=1/N$. For every $r>0$,
 $\varphi(r)/\varphi(1/r)=r^{N-1}$.
@@ -23,7 +23,7 @@ stationary, so uniqueness is not asserted except on a singleton.
 
 ## Depends on
 
-- [Moran fixation probability](../population-genetics/moran-model/moran-fixation.md)
+- [Moran fixation probability](../population-genetics/genetic-drift-and-discrete-models/moran-model/moran-fixation.md)
 - [Detailed balance for a real matrix](../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/is-detailed-balance.md)
 
 ## Expansion

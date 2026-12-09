@@ -22,7 +22,7 @@ $r_{\mathrm{bi}}$ is Haldane's map function: the probability of an odd number of
 
 Statement prerequisites:
 
-- [Haldane's map function](../../../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
+- [Haldane's map function](../../../../population-genetics/linkage-and-recombination/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
 
 ## Sources
 

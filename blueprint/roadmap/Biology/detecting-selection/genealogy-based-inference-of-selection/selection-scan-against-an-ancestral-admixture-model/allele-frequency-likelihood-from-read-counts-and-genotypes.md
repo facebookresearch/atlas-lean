@@ -10,7 +10,7 @@ Each read-only individual contributes a mixture over its three possible genotype
 
 Statement prerequisites:
 
-- [Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
+- [Hardy–Weinberg proportions](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md)
 
 ## Sources
 

@@ -28,7 +28,7 @@ Hence the slope is conserved; for $N \to \infty$ populations with $s > 0$ climb 
 
 ## Proof depends on
 
-- [The one-third rule for weak selection in the Moran process](../../population-genetics/moran-model/one-third-rule-under-weak-selection.md)
+- [The one-third rule for weak selection in the Moran process](../../population-genetics/genetic-drift-and-discrete-models/moran-model/one-third-rule-under-weak-selection.md)
 
 ## Proof sketch
 

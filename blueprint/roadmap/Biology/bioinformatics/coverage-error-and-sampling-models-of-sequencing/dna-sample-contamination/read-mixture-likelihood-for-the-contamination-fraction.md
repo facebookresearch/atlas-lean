@@ -6,7 +6,7 @@ $$P(b_{ij} \mid g_{i1}, g_{i2}, e_{ij}; \alpha) = (1-\alpha)\,P(b_{ij} \mid g_{i
 
 where $P(b \mid g, e)$ picks one of the two alleles of $g$ uniformly and then applies the error.
 
-**Sequence-only likelihood.** Assume that the genotypes $g_{i1}, g_{i2}$ are unknown and independent, each drawn from the [Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/offspring-apply.md) $P(g)$ at known population allele frequencies, independently across sites, and that, **conditionally on the genotype pair $(g_{i1}, g_{i2})$ of their site**, the reads at that site are independent, each read's error indicator $e_{ij}$ is independent of everything else and its base call follows the mixture above. Reads at one site are not marginally independent: they share the unknown genotype pair, which is why the product over reads lies inside the sums over genotypes. The likelihood is
+**Sequence-only likelihood.** Assume that the genotypes $g_{i1}, g_{i2}$ are unknown and independent, each drawn from the [Hardy–Weinberg proportions](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md) $P(g)$ at known population allele frequencies, independently across sites, and that, **conditionally on the genotype pair $(g_{i1}, g_{i2})$ of their site**, the reads at that site are independent, each read's error indicator $e_{ij}$ is independent of everything else and its base call follows the mixture above. Reads at one site are not marginally independent: they share the unknown genotype pair, which is why the product over reads lies inside the sums over genotypes. The likelihood is
 
 $$L(\alpha) = \prod_{i=1}^{M} \sum_{g_{i1}} \sum_{g_{i2}} \Big\{ \prod_{j=1}^{R_i} \sum_{e_{ij}} \big[(1-\alpha) P(b_{ij} \mid g_{i1}, e_{ij}) + \alpha P(b_{ij} \mid g_{i2}, e_{ij})\big] P(e_{ij}) \Big\} P(g_{i2})\, P(g_{i1}).$$
 
@@ -24,8 +24,8 @@ The likelihood is a finite mixture over the unobserved genotype pair at each sit
 
 ## Depends on
 
-- [Offspring genotype law under random union of gametes](../../../population-genetics/hardy-weinberg-law/offspring.md)
-- [Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
+- [Offspring genotype law under random union of gametes](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring.md)
+- [Hardy–Weinberg proportions](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring-apply.md)
 
 ## Sources
 
