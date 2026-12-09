@@ -27,9 +27,9 @@ Cross vanishing and this completeness equation force the projections above N to 
 If the coproduct of the selected objects H_n(F_j) exists, their homology
 inclusions give ⨁_j H_n(F_j) ≅ H_n(K). The inverse is the finite sum
 ∑_(j=0)^N ι_j ∘ H_n(p_j), and the forward map has components H_n(i_j).
-The support and completeness conditions are needed only in the selected
-degree n. No preservation-of-coproducts assumption for homology is
-required, and all category and index universes remain independent.
+The finite completeness equation is imposed only in the selected degree n;
+cross vanishing derives support there. Homology need not preserve coproducts,
+and all category and index universes remain independent.
 -/
 
 @[expose] public section

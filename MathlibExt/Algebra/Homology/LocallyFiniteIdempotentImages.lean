@@ -31,8 +31,8 @@ If C has countable coproducts, the image inclusions give
 The induced homology maps similarly give
 ⨁_j H_n(I_j) ≅ H_n(K), with inverse
 ∑_(j=0)^(N(n)) ι_j ∘ H_n(p_j).
-Only degreewise finite support is used; the object, morphism and index
-universes of C and ι are independent.
+Finite completeness and orthogonality derive the degreewise support bounds.
+The object, morphism and index universes of C and ι are independent.
 -/
 
 @[expose] public section

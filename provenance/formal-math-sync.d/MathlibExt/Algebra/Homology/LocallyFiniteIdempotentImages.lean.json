@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/LocallyFiniteIdempotentImages.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a059ff9fa2340e7e628700f7fbf2f6fe37a6d60a937787007217aac53e5670b9", "rationale": "Orthogonal chain idempotents with a finite complete sum in each degree decompose a complex and its homology into the coproduct of their actual images. Derives support from orthogonality and completeness, so the complex and homology isomorphisms require no separate support premise.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "e984d42d25e30ef888e5b504a8b6b5eec9d4cd0eb1a0ab3dac1c2a191e6aea59"}
+    {"path": "MathlibExt/Algebra/Homology/LocallyFiniteIdempotentImages.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "01ed0ac06453548901c63b4f64c6c780bce036dc33b10880245e58b2ad1d55cf", "rationale": "Orthogonal chain idempotents with a finite complete sum in each degree decompose a complex and its homology into the coproduct of their actual images. Derives support from orthogonality and completeness, so the complex and homology isomorphisms require no separate support premise.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "e984d42d25e30ef888e5b504a8b6b5eec9d4cd0eb1a0ab3dac1c2a191e6aea59"}
   ]
 }

@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/LocallyFiniteSplitHomology.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "83dcd569f8aad99c81cd6be5cbd9cddf965f02dbfd82715641476895eedf6483", "rationale": "A finite complete projector sum in the selected degree gives the homology coproduct isomorphism using canonical complex-level homology-map laws. Derives homology support from the cross and completeness equations, without assuming homology preserves coproducts.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "cfecd1122812ba417593d3a292595c86465050d241010dd32e35598bbc29c327"}
+    {"path": "MathlibExt/Algebra/Homology/LocallyFiniteSplitHomology.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "194c64e17a1725f291a8663f6e1bca1ac08f0128cb89b54b554f08adc4a2d6b2", "rationale": "A finite complete projector sum in the selected degree gives the homology coproduct isomorphism using canonical complex-level homology-map laws. Derives homology support from the cross and completeness equations, without assuming homology preserves coproducts.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "cfecd1122812ba417593d3a292595c86465050d241010dd32e35598bbc29c327"}
   ]
 }
