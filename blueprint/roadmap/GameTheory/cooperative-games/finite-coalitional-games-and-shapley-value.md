@@ -42,7 +42,7 @@ The [Bondareva–Shapley theorem](bondareva-shapley-theorem/bondareva-shapley.md
 Combine the core inequalities of week 3 with the orders of week 4. Under [increasing marginal contributions](https://github.com/facebookresearch/atlas-lean/blob/main/MathlibExt/GameTheory/ConvexGame.lean), each coalition gets at least its worth in every order's marginal vector. This does not require all marginal contributions to be positive.
 ### Week 11. The average and its limits
 
-Average week 10's vectors inside the core. Contrast this guarantee with a [facility-cost game](approximate-cores/the-shapley-value-can-lie-outside-a-nonempty-core.md): the core is nonempty, yet two players together are charged $25/6$ for a service they can buy for $4$. For an edge-weight representation, compare the [half-degree and cut criteria](solution-concepts-of-graph-games.md).
+Average week 10's vectors inside the core. Contrast this guarantee with a [facility-cost game](approximate-cores/the-shapley-value-can-lie-outside-a-nonempty-core.md): the core is nonempty, yet two players together are charged $25/6$ for a service they can buy for $4$. For an edge-weight representation, compare the [half-degree and cut criteria](shapley-value-of-a-graph-game.md).
 
 ## Weeks 12–14: Who has voting power, and what does it cost to compute?
 
