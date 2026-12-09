@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/ErdosProblem755.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6c83a261b0c516ccd1aea741b0908e70dbd78b07792873c2c4fff0f969f3163c", "rationale": "Move and prove the original Erdős Problem 755 statement from WantedExt, retaining its source attribution and API. Also: retitle the theorem's docstring lead to \"Erdős Problem 755 in dimension six\" and pin its source to arXiv:2507.19841v5, Theorem 2, p. 2."}
+  ]
+}
