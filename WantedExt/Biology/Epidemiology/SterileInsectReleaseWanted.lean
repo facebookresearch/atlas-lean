@@ -11,20 +11,21 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.SterileInsectRelease
 public import Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStableZeroOfOffspringNumberEqOne
+public import Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStablePositiveEquilibrium
 
 /-!
 # Sterile insect releases: global stability and the interval observer
 
 The model, its equilibria, the global exponential stability of extinction for `𝒩 < 1`, the
 apparent-reproduction-number criterion and the state, robust and observer-based feedback laws are
-in `Domains.Biology.Epidemiology.SterileInsectRelease`, and
+in `Domains.Biology.Epidemiology.SterileInsectRelease`,
 `globallyStable_zero_of_offspringNumber_eq_one` is proved in
-`Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStableZeroOfOffspringNumberEqOne`.
-Recorded here are the remaining parts of Bliman's Theorems 1 and 6, for solutions in the
-nonnegative orthant:
+`Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStableZeroOfOffspringNumberEqOne`, and
+`globallyStable_positiveEquilibrium` is proved in
+`Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStablePositiveEquilibrium`.
+Recorded here is the remaining part of Bliman's Theorem 6, for solutions in the nonnegative
+orthant:
 
-* when `𝒩 > 1`, convergence to the positive equilibrium of every solution with `E(0) ≠ 0` or
-  `F(0) ≠ 0`, and local exponential stability of that equilibrium;
 * for a solution of the clamped system (16a) and a trajectory of the interval observer (16b) with
   gain `ω_M ≥ 0`, driven by the measured male count `M + M_s`: if `E ≤ E^U`, `M ≤ M^U`,
   `F ≤ F^U` and `0 ≤ M_s^L ≤ M_s` at `t = 0`, then these inequalities hold for every `t ≥ 0`.
@@ -37,32 +38,6 @@ open Filter Topology Real
 namespace WantedExt.Biology.Epidemiology.SterileInsectReleaseWanted
 
 open Domains.Biology.Epidemiology.SterileInsectRelease
-
-/-- **Global stability of the positive equilibrium when `𝒩 > 1`.** Let
-`1 < offspringNumber p` and write `(E*, M*, F*) = positiveEquilibrium p`. Every solution of the
-uncontrolled system in the nonnegative orthant with `E 0 ≠ 0` or `F 0 ≠ 0` tends to
-`(E*, M*, F*)`. Moreover the equilibrium is exponentially stable: there are `δ > 0`, `C` and
-`lam > 0` such that every such solution with `|E 0 - E*| + |M 0 - M*| + |F 0 - F*| < δ`
-satisfies, for every `t ≥ 0`,
-
-`|E t - E*| + |M t - M*| + |F t - F*| ≤ C e^{-lam t} (|E 0 - E*| + |M 0 - M*| + |F 0 - F*|)`.
-
-Source: P.-A. Bliman, *Basic offspring number and robust feedback design for the biological
-control of vectors by sterile insect release technique*, Proc. 2025 European Control Conference
-(ECC); preprint arXiv:2410.23729v2, Section III-A, Theorem 1 and Eq. (3). -/
-theorem_wanted globallyStable_positiveEquilibrium {p : Params} (hN : 1 < offspringNumber p) :
-    (∀ E M F : ℝ → ℝ, IsSolution p E M F → (E 0 ≠ 0 ∨ F 0 ≠ 0) →
-      Tendsto E atTop (𝓝 (positiveEquilibrium p).1) ∧
-      Tendsto M atTop (𝓝 (positiveEquilibrium p).2.1) ∧
-      Tendsto F atTop (𝓝 (positiveEquilibrium p).2.2)) ∧
-    ∃ δ C lam : ℝ, 0 < δ ∧ 0 < lam ∧ ∀ E M F : ℝ → ℝ, IsSolution p E M F →
-      |E 0 - (positiveEquilibrium p).1| + |M 0 - (positiveEquilibrium p).2.1| +
-          |F 0 - (positiveEquilibrium p).2.2| < δ →
-      ∀ t, 0 ≤ t →
-        |E t - (positiveEquilibrium p).1| + |M t - (positiveEquilibrium p).2.1| +
-            |F t - (positiveEquilibrium p).2.2| ≤
-          C * exp (-lam * t) * (|E 0 - (positiveEquilibrium p).1| +
-            |M 0 - (positiveEquilibrium p).2.1| + |F 0 - (positiveEquilibrium p).2.2|)
 
 /-- **The interval observer keeps its order.** Let `(E, M, F, Ms)` solve the clamped system
 (16a) with release rate `u` in the nonnegative orthant, and let `(EU, MU, FU, MsL)` be a
