@@ -9,6 +9,11 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
-public import Domains.Biology.AhoTreeCharacterization
+public import Domains.Biology.Phylogenetics.AhoTreeCharacterization
 
-/-! # The Aho tree characterizes best match graphs -/
+/-!
+# The Aho tree characterizes best match graphs
+
+This module re-exports the proved statement, and the definitions that moved with it, from
+`Domains.Biology.Phylogenetics.AhoTreeCharacterization`.
+-/
