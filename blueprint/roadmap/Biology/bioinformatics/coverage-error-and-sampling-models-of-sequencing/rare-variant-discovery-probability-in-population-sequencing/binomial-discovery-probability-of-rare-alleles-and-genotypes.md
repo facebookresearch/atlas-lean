@@ -14,7 +14,9 @@ $$P_v=\Pr[K\ge N]=\sum_{k=N}^{\sigma}\binom{\sigma}{k}\Pr[D_A]^k\bigl(1-\Pr[D_A]
 
 ## Remarks
 
-**Coverage model.** In the source, each genome is sequenced separately to the same haploid redundancy $\rho$, and $c=c(\rho,\tau)$ depends on $\rho$ and on the read-covering threshold $\tau$, which controls sequencing error; the statement uses only the common value $c$. Mutual independence says that the samples are independent and that, within a sample, the alleles (or the genotype) and the coverage of the two chromosomes are independent of one another; in particular the coverage is independent across the two chromosomes and of the variant's presence.
+**The source's claims beyond the statement above.**
+
+**Coverage model.** In the source, each genome is sequenced separately to the same haploid redundancy $\rho$, and $c=c(\rho,\tau)$ depends on $\rho$ and on the read-covering threshold $\tau$, which controls sequencing error.
 
 **Design consequence.** The project-wide redundancy is $R=\sigma\rho$. For fixed total redundancy $R$, substituting $\rho=R/\sigma$ makes $P_v$ a function of the sample size $\sigma$ alone; the source shows (Theorem 3; the exception is in its proof, and Eq. (10) in the section on the special case $\tau = 1$ for rare alleles) that for $N=1$ and $N=2$ it has a single interior maximizer $\sigma^*$, necessarily a global maximum, except for rare alleles with $\tau = 1$, where $P_v(\sigma)$ approaches its supremum as $\sigma \to \infty$; its numerical study shows that $\sigma^*$ increases with $R$ and that $P_v$ falls off faster for $\sigma<\sigma^*$ than for $\sigma>\sigma^*$, so fixing the sample size in advance of the sequencing budget is generally suboptimal.
 
