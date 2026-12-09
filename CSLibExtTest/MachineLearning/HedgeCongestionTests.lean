@@ -45,7 +45,7 @@ theorem pigou_cost (i : Fin 2) (s : Fin 2 → Fin 2) :
 theorem pigou_load_le (s : Fin 2 → Fin 2) (e : Fin 2) : pigou.load s e ≤ 2 := by
   simpa [CongestionGame.load] using card_filter_le (univ : Finset (Fin 2)) _
 
--- Every player cost lies in `[0, 2]`.
+-- Every player cost lies in `[-2, 2]`.
 theorem pigou_cost_mem (i : Fin 2) (s : Fin 2 → Fin 2) : pigou.cost i s ∈ Set.Icc (-2 : ℝ) 2 := by
   have key : ∀ (x : Fin 2) (k : ℕ), k ≤ 2 →
       ![(1 : ℝ), 0] x * k + ![0, 1] x ∈ Set.Icc (-2) 2 := by

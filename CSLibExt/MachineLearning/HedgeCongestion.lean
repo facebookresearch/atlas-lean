@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.HedgeGameDynamics
+public import CSLibExt.MachineLearning.HedgeTuning
 public import MathlibExt.GameTheory.AffineCongestionGame
 public import MathlibExt.GameTheory.EmpiricalDeviationsMixed
 
@@ -36,16 +37,18 @@ extension argument, with each player's slack kept separate, gives the bound with
 `1 / (1 - 1/3) = 3/2`.
 
 The regret bound comes from the experts form of Hedge: the weights of the game dynamics are the
-Hedge weights of the player's expected-cost vectors. Dividing the
-losses by `M` and multiplying the rate by `M` leaves the weights unchanged, so the bound
-`regret_le_two_sqrt` for losses in `[0, 1]` applies. A player with a single strategy has no
-regret.
+Hedge weights of the player's expected-cost vectors. Hedge on these costs at rate `η` is Hedge on
+costs in `[0, M]` at rate `η M` (`algCost`), whose regret is `M` times the regret on the
+normalized losses `c / M` (`algCost_eq_algLoss_normalize`, `expertLoss_eq_expertLoss_normalize`),
+so the bound `regret_le_two_sqrt` for losses in `[0, 1]` applies. A player with a single strategy
+has no regret (`algLoss_eq_expertLoss_of_const`).
 
 ## References
 
 * T. Roughgarden, *Intrinsic robustness of the price of anarchy*, Journal of the ACM 62(5)
-  (2015), Article 32, Example 2.5, Theorem 3.3 with inequality (25), and Remark 3.4.
-  <https://theory.stanford.edu/~tim/papers/robust.pdf>
+  (2015), Article 32; numbering of the author's version of 14 July 2015 (the version read),
+  <https://theory.stanford.edu/~tim/papers/robust.pdf>: Example 2.5, Theorem 3.3 with inequality
+  (25), and Remark 3.4.
 * T. Roughgarden, *CS364A: Algorithmic Game Theory*, Stanford University, Fall 2013, Lecture 17,
   §§2.2–2.3. <https://theory.stanford.edu/~tim/f13/l/l17.pdf>
 -/
@@ -72,78 +75,33 @@ section Rescale
 
 variable {n : ℕ}
 
--- Dividing the losses by `M` and multiplying the rate by `M` leaves the Hedge weights unchanged.
-private theorem weights_div {η M : ℝ} (hM : M ≠ 0) :
-    ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ),
-      weights η ls w = weights (η * M) (ls.map fun ℓ j => ℓ j / M) w
+-- Hedge run on costs at rate `η` is main's `algCost` at rate `η M` for the interval `[0, M]`: the
+-- normalized losses are the costs divided by `M`, and the round costs are paid as they are.
+private theorem algLoss_eq_algCost {η M : ℝ} (hM : M ≠ 0) :
+    ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ), algLoss η ls w = algCost (η * M) 0 M ls w
   | [], _ => rfl
   | ℓ :: ls, w => by
-    have hu : update η w ℓ = update (η * M) w fun j => ℓ j / M := by
+    have hu : update η w ℓ = update (η * M) w (normalizeLoss 0 M ℓ) := by
       funext j
-      simp only [update]
+      simp only [update, normalizeLoss, sub_zero]
       congr 2
       field_simp
-    simp only [weights, List.map_cons, hu]
-    exact weights_div hM ls _
-
--- Dividing the losses by `M` and multiplying the rate by `M` divides the algorithm's loss by `M`.
-private theorem algLoss_div {η M : ℝ} (hM : M ≠ 0) :
-    ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ),
-      algLoss η ls w = M * algLoss (η * M) (ls.map fun ℓ j => ℓ j / M) w
-  | [], _ => by simp [algLoss]
-  | ℓ :: ls, w => by
-    have hu : update η w ℓ = update (η * M) w fun j => ℓ j / M := by
-      funext j
-      simp only [update]
-      congr 2
-      field_simp
-    have hr : roundLoss w ℓ = M * roundLoss w fun j => ℓ j / M := by
-      simp only [roundLoss, mul_div_assoc', mul_sum]
-      congr 1
-      refine sum_congr rfl fun j _ => ?_
-      field_simp
-    simp only [algLoss, List.map_cons, hu, hr, algLoss_div hM ls, mul_add]
-
-private theorem expertLoss_div {M : ℝ} (i : Fin n) (ls : List (Fin n → ℝ)) :
-    expertLoss i (ls.map fun ℓ j => ℓ j / M) = expertLoss i ls / M := by
-  simp only [expertLoss, List.map_map]
-  induction ls with
-  | nil => simp
-  | cons ℓ ls ih =>
-    simp only [List.map_cons, List.sum_cons, Function.comp_apply] at ih ⊢
-    rw [ih, add_div]
+    simp only [algLoss, algCost, hu, algLoss_eq_algCost hM ls]
 
 -- Hedge's regret for losses in `[0, M]` with rate `√(log n / T) / M`.
 private theorem regret_le_two_mul_sqrt {M : ℝ} (hM : 0 < M) (ls : List (Fin n → ℝ))
     (hb : ∀ ℓ ∈ ls, ∀ j, 0 ≤ ℓ j ∧ ℓ j ≤ M) (hT : 0 < ls.length) (hn : 1 < n) (i : Fin n) :
     algLoss (√(log n / ls.length) / M) ls (fun _ => 1) - expertLoss i ls ≤
       2 * M * √(ls.length * log n) := by
-  have hb' : Bounded (ls.map fun ℓ j => ℓ j / M) := by
-    intro ℓ' hℓ' j
-    obtain ⟨ℓ, hℓ, rfl⟩ := List.mem_map.1 hℓ'
-    exact ⟨div_nonneg (hb ℓ hℓ j).1 hM.le, (div_le_one hM).2 (hb ℓ hℓ j).2⟩
-  have hlen : (ls.map fun ℓ j => ℓ j / M).length = ls.length := List.length_map _
-  have key := regret_le_two_sqrt _ hb' (hlen ▸ hT) hn i
+  have hlen : (ls.map (normalizeLoss 0 M)).length = ls.length := List.length_map _
+  have hT' : 0 < (ls.map (normalizeLoss 0 M)).length := by rw [hlen]; exact hT
+  have key := regret_le_two_sqrt _ (bounded_map_normalizeLoss hM ls hb) hT' hn i
   rw [hlen] at key
-  have he : expertLoss i ls = M * expertLoss i (ls.map fun ℓ j => ℓ j / M) := by
-    rw [expertLoss_div, mul_div_cancel₀ _ hM.ne']
-  rw [algLoss_div hM.ne', div_mul_cancel₀ _ hM.ne', he, ← mul_sub]
+  rw [algLoss_eq_algCost hM.ne', div_mul_cancel₀ _ hM.ne',
+    algCost_eq_algLoss_normalize hM (by omega) ls _ fun _ => one_pos,
+    expertLoss_eq_expertLoss_normalize hM i ls, mul_zero, zero_add, zero_add, sub_zero, ← mul_sub]
   calc M * _ ≤ M * (2 * √(ls.length * log n)) := mul_le_mul_of_nonneg_left key hM.le
     _ = 2 * M * √(ls.length * log n) := by ring
-
--- With a single expert the algorithm's loss is that expert's loss.
-private theorem algLoss_eq_expertLoss_of_unique {η : ℝ} {i : Fin n} (hi : ∀ j, j = i) :
-    ∀ (ls : List (Fin n → ℝ)) (w : Fin n → ℝ), (∀ j, 0 < w j) →
-      algLoss η ls w = expertLoss i ls
-  | [], _, _ => by simp [algLoss, expertLoss]
-  | ℓ :: ls, w, hw => by
-    have hsum : ∀ f : Fin n → ℝ, ∑ j, f j = f i := fun f => by
-      rw [Fintype.sum_eq_single i fun j hj => absurd (hi j) hj]
-    have hr : roundLoss w ℓ = ℓ i := by
-      rw [roundLoss, total, hsum, hsum]
-      field_simp [(hw i).ne']
-    simp only [algLoss, hr, algLoss_eq_expertLoss_of_unique hi ls _ (update_pos hw ℓ),
-      expertLoss, List.map_cons, List.sum_cons]
 
 end Rescale
 
@@ -248,14 +206,16 @@ private theorem gameRegret_le (hc0 : ∀ j s, 0 ≤ (c j s).val) (hM : 0 < M) {T
     have := regret_le_two_mul_sqrt hM (lossList hn c η i T) hb hT' h2 a
     rwa [hlen] at this
   · have hone : ∀ j : Fin (n i), j = a := fun j => Fin.ext (by omega)
-    rw [algLoss_eq_expertLoss_of_unique hone _ _ fun _ => one_pos, sub_self]
+    rw [algLoss_eq_expertLoss_of_const _ _ (fun _ => one_pos)
+      (fun _ _ j k => by rw [hone j, hone k]) a, sub_self]
     positivity
 
 end Regret
 
 /-! ### The extension theorem with a slack for each player -/
 
--- Roughgarden's extension argument, with player `i`'s deviation gain bounded by `ε i`.
+-- Roughgarden's extension argument, with player `i`'s deviation gain bounded by `ε i`: main's
+-- `IsSmooth.expected_socialCost_le`, adapted to one slack per player.
 private theorem expected_socialCost_le_of_gaps {ι : Type*} [Fintype ι] {S : ι → Type*}
     [∀ i, Fintype (S i)] [DecidableEq ι] {cost : ι → (∀ i, S i) → ℝ} {lam mu : ℝ}
     {σ : (∀ i, S i) → ℝ} (hsm : IsSmooth cost lam mu) (hσ : IsDistribution σ) (ε : ι → ℝ)
@@ -315,12 +275,14 @@ outcomes in which every player has vanishing regret, through inequality (25), an
 extends it to sequences of distributions on outcomes. Lecture 17 states the regret bound
 $2\sqrt{\ln n / T}$ for the multiplicative weights algorithm with the update
 $w(a)(1 - \varepsilon)^{c(a)}$ and $\varepsilon = \sqrt{\ln n / T} \le 1/2$, for costs in
-$[0, 1]$; the Hedge dynamics here use the update $w(a) e^{-\eta c(a)}$.
+$[0, 1]$; the Hedge dynamics here use the update $w(a) e^{-\eta c(a)}$, and the bound
+$2M\sqrt{T \ln n}$ on their regret for costs in $[0, M]$ is derived here, not taken from the
+lecture.
 
 Source: T. Roughgarden, *Intrinsic robustness of the price of anarchy*, Journal of the ACM 62(5)
-(2015), Article 32, Example 2.5 (p. 6), Theorem 3.3 with inequality (25) (p. 14) and Remark 3.4
-(p. 15), with the page numbers of the author's version of 14 July 2015 (the version read),
-<https://theory.stanford.edu/~tim/papers/robust.pdf>; T. Roughgarden, *CS364A: Algorithmic Game
+(2015), Article 32; numbering of the author's version of 14 July 2015 (the version read),
+<https://theory.stanford.edu/~tim/papers/robust.pdf>: Example 2.5 (p. 6), Theorem 3.3 with
+inequality (25) (p. 14) and Remark 3.4 (p. 15); T. Roughgarden, *CS364A: Algorithmic Game
 Theory*, Stanford University, Fall 2013, Lecture 17, §2.2 and the proof of Theorem 2.1 in §2.3
 (pp. 4–7), <https://theory.stanford.edu/~tim/f13/l/l17.pdf>. -/
 theorem expected_socialCost_le_of_affine {ι R : Type*} [Fintype ι] [DecidableEq ι] [Finite R]
