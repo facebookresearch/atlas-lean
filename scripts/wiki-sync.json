@@ -109256,6 +109256,7 @@
 "MathlibExt.Combinatorics.Coding.PlotkinBound.card_mul_le": "1b0538523d4f675b",
 "MathlibExt.Combinatorics.Coding.PlotkinBound.card_mul_sum_ne_le": "f1d5e4746155264e",
 "MathlibExt.Combinatorics.Coding.SingletonBound.singleton_bound": "1fee560e2185784b",
+"MathlibExt.Combinatorics.CoefficientIntegralsWanted.coefficient_integrals_on_local_algebraic_branch": "ab9492978f51a8f8",
 "MathlibExt.Combinatorics.CohenMacaulayPartitionabilityAMR156Problem0005Wanted.IsCohenMacaulayOverRat": "4fa577799deb94a7",
 "MathlibExt.Combinatorics.CohenMacaulayPartitionabilityAMR156Problem0005Wanted.IsPartitionable": "259e5df31d62ec7a",
 "MathlibExt.Combinatorics.CohenMacaulayPartitionabilityAMR156Problem0005Wanted.IsPure": "0a3eb2bd9ca3d0df",

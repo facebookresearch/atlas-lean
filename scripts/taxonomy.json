@@ -27666,6 +27666,7 @@
   "WantedExt/Combinatorics/ChvatalGomoryElementaryClosureAndRankWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Polyhedral combinatorics and linear programming"},
   "WantedExt/Combinatorics/CleanLatticeParallelogramWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Clean lattice parallelograms"},
   "WantedExt/Combinatorics/Coding/CycleShannonBoundsWanted": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Shannon capacity of a graph"},
+  "WantedExt/Combinatorics/CoefficientIntegralsWanted": {"to": "Combinatorics/elementary-enumeration/analytic-combinatorics", "title": "Singularity analysis"},
   "WantedExt/Combinatorics/ConjectureOfMartonWanted": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Polynomial Freiman–Ruzsa theorem"},
   "WantedExt/Combinatorics/ConlonLeeSubdivisionConjectureWanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán numbers of bipartite graphs"},
   "WantedExt/Combinatorics/ContinuousTuranWanted": {"to": "Geometry/discrete-geometry", "title": "Continuous Turán numbers of planar patterns"},
