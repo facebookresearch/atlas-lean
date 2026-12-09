@@ -27,10 +27,10 @@ noncomputable def affineRecoding : Equiv.Perm ℝ where
   toFun x := 2 * x + 1
   invFun y := (y - 1) / 2
   left_inv x := by
-    show (2 * x + 1 - 1) / 2 = x
+    change (2 * x + 1 - 1) / 2 = x
     ring
   right_inv y := by
-    show 2 * ((y - 1) / 2) + 1 = y
+    change 2 * ((y - 1) / 2) + 1 = y
     ring
 
 /-- $x \mapsto 2x + 1$ is an admissible interval-scale recoding. -/
