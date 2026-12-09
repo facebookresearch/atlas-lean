@@ -93,10 +93,11 @@ $s + t$ is the transition law from its value at `s`.
 
 Sources: A. M. Klein and B. D. Simons, "Universal patterns of stem cell fate in cycling adult
 tissues", Development 138(15) (2011), 3103–3111, Box 2 ("Cell-autonomous self-renewal"),
-https://doi.org/10.1242/dev.060103, for the division model and its balanced case as a critical
-birth–death process; E. Clayton et al., "A single type of progenitor cell maintains normal
-epidermis", Nature 446 (2007), 185–189, https://doi.org/10.1038/nature05574, for the model. The
-truncation, starting-value, absorption and measurability clauses are derived here. -/
+https://doi.org/10.1242/dev.060103, for the balanced case as a critical birth–death process;
+E. Clayton et al., "A single type of progenitor cell maintains normal epidermis", Nature 446 (2007),
+185–189, Supplementary Information, eq. (5), https://doi.org/10.1038/nature05574, for the division
+model with fate probabilities $r$, $1-2r$ and $r$. Unequal fate probabilities, and the truncation,
+starting-value, absorption and measurability clauses, are this formalization's. -/
 public theorem_wanted stem_cell_division_model
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (lam rPlus rMinus : ℝ) (hRate : 0 < lam) (hPlus : 0 ≤ rPlus) (hMinus : 0 ≤ rMinus)
@@ -130,9 +131,8 @@ $\mathit{rMinus} \cdot \lambda \cdot n$, and its integrable count has mean
 $N_0 \cdot \exp((\mathit{rPlus}-\mathit{rMinus}) \cdot \lambda \cdot t)$. Homeostatic criticality is
 the positive balance $\mathit{rPlus} = \mathit{rMinus} = r > 0$, under which this mean stays `N₀`.
 
-These clauses are derived here: Klein and Simons (Development 138 (2011), Box 2) treat only the
-balanced case, and the Supplementary Information of Clayton et al. (Nature 446 (2007)) could not be
-read. -/
+These clauses are derived here: Klein and Simons (Development 138 (2011), Box 2) and Clayton et al.
+(Nature 446 (2007), Supplementary Information, eq. (5)) treat only the balanced case. -/
 public theorem_wanted stem_cell_division_model_general_rates
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (lam rPlus rMinus : ℝ) (hRate : 0 < lam) (hPlus : 0 ≤ rPlus) (hMinus : 0 ≤ rMinus)

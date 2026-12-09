@@ -10,6 +10,5 @@ $\mathit{rMinus} \cdot \lambda \cdot n$, and its integrable count has mean
 $N_0 \cdot \exp((\mathit{rPlus}-\mathit{rMinus}) \cdot \lambda \cdot t)$. Homeostatic criticality is
 the positive balance $\mathit{rPlus} = \mathit{rMinus} = r > 0$, under which this mean stays `N₀`.
 
-These clauses are derived here: Klein and Simons (Development 138 (2011), Box 2) treat only the
-balanced case, and the Supplementary Information of Clayton et al. (Nature 446 (2007)) could not be
-read.
+These clauses are derived here: Klein and Simons (Development 138 (2011), Box 2) and Clayton et al.
+(Nature 446 (2007), Supplementary Information, eq. (5)) treat only the balanced case.
