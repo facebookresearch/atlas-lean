@@ -6,6 +6,8 @@ A *timed word* over a finite alphabet $\Sigma$ is a pair $(\sigma, \tau)$ of an 
 
 For a timed language $L$, $\mathrm{Untime}(L)$ is the $\omega$-language of the words $\sigma \in \Sigma^\omega$ such that $(\sigma, \tau) \in L$ for some time sequence $\tau$ of $L$'s convention.
 
+Alur and Dill and the automata pages using their notation number events from 1. Their event $i\ge1$ is event $i-1$ here, for both the letter and its stamp. In their run notation $\tau_0=0$ is the clock origin before any event, not this page’s first stamp.
+
 ## Sources
 
 - R. Alur and D. L. Dill, "A theory of timed automata", *Theoretical Computer Science* 126(2):183–235, 1994: Definition 3.1 (time sequences, timed words and timed languages), the remark after it on weakly monotone time sequences, and Definition 3.3 (Untime).
