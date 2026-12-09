@@ -22,7 +22,7 @@ Trace preservation normalizes the resulting nonnegative squared-norm weights.
 
 ## Main results
 
-- `PhyslibExt.QuantumInformation.pauliTwirl_eq_pauliChannel`: the Pauli twirl of a channel
+- `WantedExt.QuantumInformation.pauliTwirl_eq_pauliChannel`: the Pauli twirl of a channel
   with the given finite Kraus representation is the corresponding Pauli mixture on every matrix,
   and its weights are nonnegative and sum to one.
 
@@ -37,7 +37,7 @@ the `P_n`-twirl of `X ↦ A X B` is `X ↦ ∑_a α_a β_a P_a X P_a`.
 open MathlibExt.Quantum.PauliExpansion MathlibExt.Quantum.PauliXZ
 open scoped BigOperators Matrix
 
-namespace PhyslibExt.QuantumInformation
+namespace WantedExt.QuantumInformation
 
 private abbrev Label (n : ℕ) := (Fin n → ZMod 2) × (Fin n → ZMod 2)
 private noncomputable abbrev pauli {n : ℕ} (p : Label n) := hermPauli p.1 p.2
@@ -263,4 +263,4 @@ public theorem pauliTwirl_eq_pauliChannel {n : ℕ} {r : Type*} [Fintype r]
   intro a b
   exact Finset.sum_nonneg fun l _ => sq_nonneg _
 
-end PhyslibExt.QuantumInformation
+end WantedExt.QuantumInformation
