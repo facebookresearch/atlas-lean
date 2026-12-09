@@ -17,36 +17,53 @@ Authors: Tobias Nipkow
 
 module
 
-public import CSLibExt.Algorithms.Lean.DataStructures.PairingHeap.Basic
-public import CSLibExt.Algorithms.Lean.DataStructures.PairingHeap.PriorityQueue
+public import CSLibExt.Algorithms.Lean.DataStructures.PriorityQueueSpec
 public import Mathlib.Data.Multiset.AddSub
 public import Mathlib.Order.Bounds.Defs
-import Mathlib.Tactic
+import Mathlib.Data.List.Induction
+import Mathlib.Algebra.Order.Group.Multiset
+import Mathlib.Tactic.ByCases
+import Mathlib.Tactic.Cases
 
 /-!
-# Pairing heaps: the book version (`Pairing_Heap_List2`)
+# Pairing heaps with nonempty nodes and child lists
 
-The pairing-heap implementation of FDSA Chapter 23 §23.1 (the "modified
-Okasaki" version: heaps are `Option` of `Hp`, so `Empty` only occurs at
-the root), with the functional-correctness proof of §23.1.1, Exercise
-23.1 (`mergePairs`), and the running-time functions of Appendix B §B.11.
-The amortized analysis (size `sz`, potential `Φ`, the `ΔΦ` lemmas, the
-`A_*` bounds, and the `Amortized` instantiation) lives in
-`PairingHeap.Amortized`.
+`List2` represents a nonempty pairing heap by `Hp α`, whose sole constructor
+stores a root value and a list of child nodes, and a possibly empty heap by
+`Heap α := Option (Hp α)`. Thus `none` occurs only as the whole heap;
+children are values of `Hp α`, not optional heaps. Neither type carries an
+ordering or heap-invariant proof.
 
-`getMin` is `Option`-valued: the book's `get_min` is partial on the empty
-heap. The `Priority_Queue_Merge` specification is proved in three forms:
-the strengthened single conjunction `priority_queue_merge`, the Isabelle
-locale's form `priority_queue_merge_locale`, and the book's form
-`priority_queue_merge_book` (Chapter 14, Figures 14.1–14.2).
+For a `LinearOrder α`, `link` compares two stored roots with strict `<`:
+the first root remains the root only when it is strictly smaller, and
+otherwise, including on equality, the second root remains the root. The
+other node is prepended to the remaining root's child list. `merge` treats
+`none` as an identity and links two `some` nodes; `insert` links a singleton
+node as the first argument when the heap is `some`. `getMin` is
+`Option`-valued: it returns `none` on `none` and the stored root on a `some`
+node, which the definition alone does not assert to be least.
+`delMin none = none`; on `some (.mk x hs)` it discards
+`x` and returns `pass2 (pass1 hs)`, with no invariant premise in the
+definition. `mergePairs` is the corresponding single recursive function on
+child lists, and `mergePairs_eq` proves
+`mergePairs hs = pass2 (pass1 hs)` for every `hs`.
 
-Source: the AFP entry `Pairing Heap` (Tobias Nipkow, 2016; BSD),
-`thys/Pairing_Heap/Pairing_Heap_List2.thy`
-(https://isa-afp.org/entries/Pairing_Heap.html), for the implementation
-and the correctness proof. Book: Ch. 23 §23.1 (pp. 257–264) and
-Appendix B.11 for the time functions. The definitions and proofs are
-re-established in Lean; Isabelle-derived names are kept for traceability
-to those sources.
+The correctness results use the multiset abstraction `msetHeap` and the
+invariant `invar`. They include the strengthened conjunction
+`priority_queue_merge` and instantiations of the shared
+`PriorityQueueMergeSpec` and `PriorityQueueSpec`. The `T*` functions assign
+natural-number costs under the convention stated with their definitions;
+they are not measurements of Lean execution time. The potential-function
+analysis for this representation is in `PairingHeap.Amortized`.
+
+References: T. Nipkow, `Pairing_Heap_List2.thy`, in the Archive of Formal
+Proofs entry *Pairing Heap*
+(https://isa-afp.org/entries/Pairing_Heap.html), for the representation,
+operations, and correctness properties; and T. Nipkow (ed.), *Functional
+Data Structures and Algorithms*, ACM Books, 2025, §23.1, Exercise 23.1,
+and Appendix B.11. The definedness clauses for the `Option`-valued `getMin`
+in the shared specifications are derived here and are not source clauses,
+and `TmergePairs` uses the cost convention defined in this file.
 -/
 
 @[expose] public section
@@ -61,35 +78,48 @@ namespace List2
 
 variable {α : Type u}
 
-/-- Pairing heap node: a root value and a list of child heaps (book §23.1).
-In Isabelle this is `datatype 'a hp = Hp 'a ('a hp list)`; in Lean the
-constructor is `Hp.mk` (so `Hp.mk x hs` is the book's `Hp x hs`). -/
+/-- A nonempty pairing-heap node over `α : Type u`.
+
+The sole constructor is `Hp.mk : α → List (Hp α) → Hp α`. In
+`Hp.mk x hs`, `x` is the stored root value and `hs` is the list of child
+nodes. The type imposes no ordering, nonemptiness condition on `hs`, or
+heap invariant. -/
 inductive Hp (α : Type u) where
   | mk : α → List (Hp α) → Hp α
 
-/-- A (possibly empty) pairing heap: the book's `'a heap = 'a hp option`. -/
+/-- A possibly empty pairing heap, abbreviated by
+`Heap α := Option (Hp α)`: `none` is the empty heap and `some h` is the
+nonempty node `h`. Children inside `h` are still values of `Hp α`. -/
 abbrev Heap (α : Type u) := Option (Hp α)
 
-/-- The empty heap: the book's `empty = None`. -/
+/-- The empty heap, defined by `empty = (none : Heap α)`. No ordering on
+`α` is required. -/
 def empty : Heap α := none
 
-/-- The children of a heap node: `hps (Hp.mk x hs) = hs`. -/
+/-- The child list of a node, defined for every `x : α` and
+`hs : List (Hp α)` by `hps (.mk x hs) = hs`. -/
 def hps : Hp α → List (Hp α)
   | .mk _ hs => hs
 
 @[simp] theorem hps_mk (x : α) (hs : List (Hp α)) :
     hps (.mk x hs) = hs := rfl
 
-/-- The root value of a heap node. -/
+/-- The stored root value of a node, defined for every `x : α` and
+`hs : List (Hp α)` by `root (.mk x hs) = x`. This definition makes no
+minimality assertion. -/
 def root : Hp α → α
   | .mk x _ => x
 
 @[simp] theorem root_mk (x : α) (hs : List (Hp α)) :
     root (.mk x hs) = x := rfl
 
-/-! ### Size and the custom induction principle -/
+/-! ### Node counts and induction principles -/
 
-/- Number of constructors in a heap / list of heaps (used for induction). -/
+/- Node counts, defined mutually by `sizeHp (.mk x hs) = 1 + sizeHpList hs`,
+`sizeHpList [] = 0`, and
+`sizeHpList (h :: hs) = sizeHp h + sizeHpList hs`. Only `Hp` nodes are
+counted; list constructors and stored values contribute no additional count,
+and no ordering on `α` is required. -/
 mutual
 def sizeHp : Hp α → ℕ
   | .mk _ hs => 1 + sizeHpList hs
@@ -127,10 +157,11 @@ theorem sizeHp_lt_of_mem (x : α) {hs : List (Hp α)} {h : Hp α}
   have := sizeHpList_le_of_mem hmem
   omega
 
-/-- Induction principle for `Hp`: to prove `P h` for every heap, prove it
-for `Hp.mk x hs` assuming `P` holds for every child in `hs`. Proved by
-strong induction on `sizeHp` (Lean's `induction` tactic does not support
-nested inductives). -/
+/-- Induction principle for `Hp α`: for `P : Hp α → Prop`, if
+`step : ∀ (x : α) (hs : List (Hp α)), (∀ h ∈ hs, P h) → P (.mk x hs)`,
+then `P h` for the given `h : Hp α`. The induction hypotheses are exactly
+for the members of the child list; there is no ordering or invariant
+premise. -/
 theorem Hp_ind {P : Hp α → Prop}
     (step : ∀ (x : α) (hs : List (Hp α)), (∀ h ∈ hs, P h) → P (.mk x hs))
     (h : Hp α) : P h := by
@@ -152,10 +183,12 @@ theorem Hp_ind {P : Hp α → Prop}
       omega
   exact key (sizeHp h) h le_rfl
 
-/-- Well-founded induction on lists of heaps, by total size
-(`sizeHpList`): to prove `P hs`, prove it assuming `P` holds for all
-lists of strictly smaller total size. Used for `szList` / `phiList`
-lemmas whose recursion goes into children. -/
+/-- Strong induction on lists of nodes by `sizeHpList`: for
+`P : List (Hp α) → Prop`, if `step` proves `P hs` for every `hs` from
+`∀ hs' : List (Hp α), sizeHpList hs' < sizeHpList hs → P hs'`, then `P hs`
+for the given `hs : List (Hp α)`. There is no ordering, invariant, or
+relationship premise between `hs'` and `hs` beyond the strict node-count
+inequality. -/
 theorem List_size_ind {P : List (Hp α) → Prop}
     (step : ∀ hs : List (Hp α),
       (∀ hs' : List (Hp α), sizeHpList hs' < sizeHpList hs → P hs') → P hs)
@@ -179,8 +212,10 @@ theorem List_size_ind {P : List (Hp α) → Prop}
 
 /-! ### Multiset abstraction -/
 
-/- The multiset of elements of a heap / list of heaps (book `mset_hp`,
-with `mset_hp (Hp x hs) = {#x#} + sum_list (map mset_hp hs)`). -/
+/- Multiset abstractions, defined mutually by
+`msetHp (.mk x hs) = x ::ₘ msetHpList hs`, `msetHpList [] = 0`, and
+`msetHpList (h :: hs) = msetHp h + msetHpList hs`. Stored values retain
+their multiplicities, and no ordering on `α` is required. -/
 mutual
 def msetHp : Hp α → Multiset α
   | .mk x hs => x ::ₘ msetHpList hs
@@ -197,7 +232,9 @@ theorem msetHpList_nil : msetHpList ([] : List (Hp α)) = 0 := rfl
 theorem msetHpList_cons (h : Hp α) (hs : List (Hp α)) :
     msetHpList (h :: hs) = msetHp h + msetHpList hs := rfl
 
-/-- The multiset of elements of a possibly-empty heap (book `mset_heap`). -/
+/-- The multiset abstraction of a possibly empty heap, defined by
+`msetHeap none = 0` and `msetHeap (some h) = msetHp h`. Multiplicities are
+retained, and no ordering on `α` is required. -/
 def msetHeap : Heap α → Multiset α
   | none => 0
   | some h => msetHp h
@@ -235,13 +272,12 @@ theorem msetHp_mem {x y : α} {hs : List (Hp α)} :
 
 /-! ### Heap invariant -/
 
-/- The heap property for one node and all its descendants (book `php`):
-every child heap's elements are `≥` the root, recursively. Defined
-mutually with `phpList`, which says `php` holds for every heap in a list.
-This is exactly Isabelle's single definition
-`php (Hp x hs) = (∀ h ∈ set hs, (∀ y ∈# mset_hp h, x ≤ y) ∧ php h)`,
-with the two conjuncts separated into `php`/`phpList`: `∀` distributes
-over `∧`, so the forms are equivalent (see `php_eq`). -/
+/- The heap property, for `[LinearOrder α]`, defined mutually by
+`php (.mk x hs) = (∀ h ∈ hs, ∀ y ∈ msetHp h, x ≤ y) ∧ phpList hs`,
+`phpList [] = True`, and `phpList (h :: hs) = php h ∧ phpList hs`.
+The first conjunct for a node compares its stored root with every element
+of each immediate child's whole subtree, and `phpList` imposes the property
+recursively on the child list. -/
 mutual
 def php [LinearOrder α] : Hp α → Prop
   | .mk x hs => (∀ h ∈ hs, ∀ y ∈ msetHp h, x ≤ y) ∧ phpList hs
@@ -274,7 +310,8 @@ theorem phpList_of_mem [LinearOrder α] {hs : List (Hp α)} {h : Hp α}
 theorem phpList_cons_of [LinearOrder α] {h : Hp α} {hs : List (Hp α)}
     (hh : php h) (hhs : phpList hs) : phpList (h :: hs) := ⟨hh, hhs⟩
 
-/-- The heap invariant for a possibly-empty heap (book `invar`). -/
+/-- The heap invariant for a possibly empty heap, for `[LinearOrder α]`,
+defined by `invar none = True` and `invar (some h) = php h`. -/
 def invar [LinearOrder α] : Heap α → Prop
   | none => True
   | some h => php h
@@ -285,13 +322,17 @@ def invar [LinearOrder α] : Heap α → Prop
 @[simp] theorem invar_some [LinearOrder α] (h : Hp α) :
     invar (some h) ↔ php h := Iff.rfl
 
-/-- `is_empty` of the `Priority_Queue` locale: `λq. q = empty`. -/
+/-- The emptiness predicate `isEmpty = fun ho => ho = none`. It returns a
+`Prop`, not a `Bool`, and requires neither an ordering on `α` nor an
+invariant premise. -/
 def isEmpty : Heap α → Prop := fun ho => ho = none
 
-/-! ### Operations (book §23.1) -/
+/-! ### Operations -/
 
-/-- `get_min`: the root of a non-empty heap, as an `Option` (the book's
-`get_min` is partial on `None`; here it returns `none`). -/
+/-- The `Option`-valued stored-root operation, defined by
+`getMin none = none` and `getMin (some (.mk x hs)) = some x` for every
+`x` and `hs`. It requires no ordering or invariant premise, and the
+definition alone does not assert that `x` is least. -/
 def getMin : Heap α → Option α
   | none => none
   | some (.mk x _) => some x
@@ -301,8 +342,15 @@ def getMin : Heap α → Option α
 @[simp] theorem getMin_some (x : α) (hs : List (Hp α)) :
     getMin (some (.mk x hs)) = some x := rfl
 
-/-- `link`: attach the heap with the larger root under the heap with the
-smaller root (book §23.1). -/
+/-- Link two nonempty nodes, for `[LinearOrder α]`, by
+
+`link (.mk x1 hs1) (.mk x2 hs2) =`
+`if x1 < x2 then .mk x1 (.mk x2 hs2 :: hs1)`
+`else .mk x2 (.mk x1 hs1 :: hs2)`.
+
+Thus the second branch is taken whenever `¬ x1 < x2`, including
+`x1 = x2`: the second stored root remains the root and the first node is
+prepended to its child list. There is no invariant premise. -/
 def link [LinearOrder α] : Hp α → Hp α → Hp α
   | .mk x1 hs1, .mk x2 hs2 =>
     if x1 < x2 then .mk x1 (.mk x2 hs2 :: hs1) else .mk x2 (.mk x1 hs1 :: hs2)
@@ -317,7 +365,10 @@ theorem link_eq_neg [LinearOrder α] {x1 x2 : α} {hs1 hs2 : List (Hp α)}
     link (.mk x1 hs1) (.mk x2 hs2) = .mk x2 (.mk x1 hs1 :: hs2) := by
   simp [link, h]
 
-/-- `merge`: merge two heaps by linking their roots (book §23.1). -/
+/-- Merge two possibly empty heaps, for `[LinearOrder α]`, by the cases
+`merge none ho = ho`, `merge (some h) none = some h`, and
+`merge (some h1) (some h2) = some (link h1 h2)`. There is no invariant
+premise; the tie convention in the last case is `link`'s. -/
 def merge [LinearOrder α] : Heap α → Heap α → Heap α
   | none, ho => ho
   | some h, none => some h
@@ -334,13 +385,18 @@ def merge [LinearOrder α] : Heap α → Heap α → Heap α
 theorem merge_some_some [LinearOrder α] (h1 h2 : Hp α) :
     merge (some h1) (some h2) = some (link h1 h2) := rfl
 
-/-- `insert`: insert by linking a singleton heap (book §23.1). -/
+/-- Insert a value, for `[LinearOrder α]`, by
+`insert x none = some (.mk x [])` and
+`insert x (some h) = some (link (.mk x []) h)`. The singleton node is
+`link`'s first argument, and there is no invariant premise. -/
 def insert [LinearOrder α] (x : α) : Heap α → Heap α
   | none => some (.mk x [])
   | some h => some (link (.mk x []) h)
 
-/-- `pass1`: link adjacent pairs of heaps (book §23.1, first pass of
-`delMin`). -/
+/-- Link nonoverlapping adjacent pairs from the front of a child list, for
+`[LinearOrder α]`: `pass1 (h1 :: h2 :: hs) = link h1 h2 :: pass1 hs`, while
+the catch-all case returns a list of length less than two unchanged, so
+`pass1 [] = []` and `pass1 [h] = [h]`. There is no invariant premise. -/
 def pass1 [LinearOrder α] : List (Hp α) → List (Hp α)
   | h1 :: h2 :: hs => link h1 h2 :: pass1 hs
   | hs => hs
@@ -352,8 +408,11 @@ theorem pass1_single [LinearOrder α] (h : Hp α) : pass1 [h] = [h] := rfl
 theorem pass1_cons2 [LinearOrder α] (h1 h2 : Hp α) (hs : List (Hp α)) :
     pass1 (h1 :: h2 :: hs) = link h1 h2 :: pass1 hs := rfl
 
-/-- `pass2`: link a list of heaps in a cascade, right to left (book §23.1,
-second pass of `delMin`). -/
+/-- Combine a child list by recursion on its tail, for `[LinearOrder α]`:
+`pass2 [] = none`, and `pass2 (h :: hs)` is
+`some (match pass2 hs with | none => h | some h' => link h h')`.
+Thus a cons case always returns `some`, with `h` as `link`'s first argument
+when the tail returns a node. There is no invariant premise. -/
 def pass2 [LinearOrder α] : List (Hp α) → Heap α
   | [] => none
   | h :: hs =>
@@ -377,15 +436,21 @@ theorem pass2_ne_none_of_ne_nil [LinearOrder α] {hs : List (Hp α)}
   rw [pass2_eq_none_iff] at hcontra
   exact hne hcontra
 
-/-- If `pass2 hs = some h`, then `h` is the heap obtained by linking `hs`. -/
+/-- Existence of a node returned by `pass2` on a nonempty list: for
+`[LinearOrder α]` and `hs : List (Hp α)`, if `hs ≠ []`, then
+`∃ h : Hp α, pass2 hs = some h`. This is an existence statement only; it
+gives no further characterization of `h` and has no invariant premise. -/
 theorem pass2_some_exists [LinearOrder α] {hs : List (Hp α)} (hne : hs ≠ []) :
     ∃ h : Hp α, pass2 hs = some h := by
   cases hpass : pass2 hs with
   | none => exact absurd hpass (pass2_ne_none_of_ne_nil hne)
   | some h => exact ⟨h, rfl⟩
 
-/-- `delMin`: delete the minimum (the root) by two-pass linking of its
-children (book §23.1). -/
+/-- Delete the stored root and combine its children in two passes, for
+`[LinearOrder α]`: `delMin none = none` and
+`delMin (some (.mk x hs)) = pass2 (pass1 hs)` for every `x` and `hs`.
+The definition has no invariant premise and does not itself assert that
+the discarded `x` is least. -/
 def delMin [LinearOrder α] : Heap α → Heap α
   | none => none
   | some (.mk _ hs) => pass2 (pass1 hs)
@@ -396,8 +461,14 @@ def delMin [LinearOrder α] : Heap α → Heap α
 theorem delMin_some [LinearOrder α] (x : α) (hs : List (Hp α)) :
     delMin (some (.mk x hs)) = pass2 (pass1 hs) := rfl
 
-/-- `mergePairs` (Exercise 23.1): a single-pass version of
-`pass2 ∘ pass1`, with no intermediate list. -/
+/-- Combine a child list by one recursion in steps of two, for
+`[LinearOrder α]`: `mergePairs [] = none`, `mergePairs [h] = some h`, and
+`mergePairs (h1 :: h2 :: hs)` is `some` of the following value. Let
+`h12 := link h1 h2`; the value is `h12` if `mergePairs hs = none`, and
+`link h12 h` if `mergePairs hs = some h`. There is no invariant premise.
+
+Reference: T. Nipkow (ed.), *Functional Data Structures and Algorithms*,
+ACM Books, 2025, Exercise 23.1. -/
 def mergePairs [LinearOrder α] : List (Hp α) → Heap α
   | [] => none
   | [h] => some h
@@ -416,22 +487,38 @@ theorem mergePairs_cons2 [LinearOrder α] (h1 h2 : Hp α) (hs : List (Hp α)) :
       some (let h12 := link h1 h2
         match mergePairs hs with | none => h12 | some h => link h12 h) := rfl
 
-/-! ### Running-time functions (book §23.2) -/
+/-! ### Assigned cost functions
 
-/-- Running-time functions, defined explicitly (Lean has no Isabelle
-`time_fun` command), following the book's Appendix B §B.11 (Pairing
-Heaps), which lists these equations verbatim. `link`, `insert`, and
-`merge` are `0`, as in the AFP (`T_link_0`, `T_insert_0`, `T_merge_0`)
-and in Appendix B ("`Tlink` and `Tmerge` are 0 everywhere").
-`pass1`'s compiled cases are `[]`, `[h]`, `h1 :: h2 :: hs` (the
-catch-all `pass1 hs = hs` splits into the first two), so all three cost
-1 per unfolding, matching Appendix B's `Tpass1 (_ # _ # hs) =
-Tpass1 hs + 1`, `Tpass1 _ = 1`; likewise `pass2` (`[]`, `h :: hs`)
-matches `Tpass2 [] = 1`, `Tpass2 (_ # hs) = Tpass2 hs + 1`, and
-`del_min` (non-recursive) charges only its callees, matching
-`Tdel_min (Some (Hp _ hs)) = Tpass1 hs + Tpass2 (pass1 hs)`.
-There is no AFP/book equation for `merge_pairs` — `TmergePairs`
-follows the same convention as `Tpass1` for Exercise 23.1 part 2. -/
+The `T*` functions define natural-number charges. They are not measurements
+of Lean execution time and make no claim about total runtime; in particular,
+a charge of `0` means only that an operation is uncharged in this convention.
+The definitions are:
+
+* `Tlink h1 h2 = 0`, `Tinsert x ho = 0`, and `Tmerge ho1 ho2 = 0` for all
+  arguments;
+* `Tpass1 [] = 1`, `Tpass1 [h] = 1`, and
+  `Tpass1 (h1 :: h2 :: hs) = 1 + Tpass1 hs`;
+* `Tpass2 [] = 1` and `Tpass2 (h :: hs) = 1 + Tpass2 hs`;
+* `TdelMin none = 0` and
+  `TdelMin (some (.mk x hs)) = Tpass1 hs + Tpass2 (pass1 hs)`;
+* `TmergePairs [] = 1`, `TmergePairs [h] = 1`, and
+  `TmergePairs (h1 :: h2 :: hs) = 1 + TmergePairs hs`.
+
+Only `TdelMin` requires `[LinearOrder α]`, because its nonempty case mentions
+`pass1 hs`; the other functions require no ordering. Links inside the passes
+add no separate `Tlink` term, and the nonempty `TdelMin` case adds no charge
+beyond its two pass terms.
+
+Reference: T. Nipkow (ed.), *Functional Data Structures and Algorithms*,
+ACM Books, 2025, Appendix B.11, for the charges for `link`, `merge`, the two
+passes, and `delMin`. `Tinsert` is also identically `0` here. `TmergePairs`
+is not an equation of that reference; it is defined here with the same
+list-shape recursion as `Tpass1`.
+-/
+
+/-- The assigned cost of `link`: `Tlink h1 h2 = 0` for every
+`h1 h2 : Hp α`. This definition requires no ordering on `α` and does not
+assert that evaluating `link` takes no time. -/
 def Tlink : Hp α → Hp α → ℕ
   | _, _ => 0
 
@@ -473,18 +560,20 @@ theorem Tpass1_cons2 (h1 h2 : Hp α) (hs : List (Hp α)) :
 theorem TmergePairs_cons2 (h1 h2 : Hp α) (hs : List (Hp α)) :
     TmergePairs (h1 :: h2 :: hs) = 1 + TmergePairs hs := rfl
 
-/-- The book's/AFP's bound `T_pass2 (pass1 hs) + T_pass1 hs ≤ 2 + |hs|`,
-as an exact identity under the `time_fun` convention. -/
+/-- The exact assigned-cost identity
+`Tpass2 (pass1 hs) + Tpass1 hs = hs.length + 2`, for `[LinearOrder α]` and
+every `hs : List (Hp α)`. There is no invariant or nonemptiness premise, and
+the statement is about the `T*` charges, not total runtime. -/
 theorem Tpass2_pass1_add_Tpass1 [LinearOrder α] (hs : List (Hp α)) :
     Tpass2 (pass1 hs) + Tpass1 hs = hs.length + 2 := by
-  induction hs using List_pair_ind with
+  induction hs using List.twoStepInduction with
   | nil => rfl
-  | single h =>
+  | singleton h =>
     change Tpass2 (pass1 [h]) + Tpass1 [h] = 1 + 2
     rw [pass1_single]
     rw [Tpass2_eq_length]
     rfl
-  | cons2 h1 h2 hs ih =>
+  | cons_cons h1 h2 hs ih _ =>
     rw [pass1_cons2, show Tpass2 (link h1 h2 :: pass1 hs) = 1 + Tpass2 (pass1 hs) from rfl,
       Tpass1_cons2]
     have hlen : (h1 :: h2 :: hs).length = hs.length + 2 := rfl
@@ -492,10 +581,10 @@ theorem Tpass2_pass1_add_Tpass1 [LinearOrder α] (hs : List (Hp α)) :
 
 theorem Tpass1_eq_length_div_two (hs : List (Hp α)) :
     Tpass1 hs = hs.length / 2 + 1 := by
-  induction hs using List_pair_ind with
+  induction hs using List.twoStepInduction with
   | nil => simp [Tpass1]
-  | single h => simp [Tpass1]
-  | cons2 h1 h2 hs ih =>
+  | singleton h => simp [Tpass1]
+  | cons_cons h1 h2 hs ih _ =>
     rw [Tpass1_cons2, ih]
     show 1 + (hs.length / 2 + 1) = (h1 :: h2 :: hs).length / 2 + 1
     have hlen : (h1 :: h2 :: hs).length = hs.length + 2 := rfl
@@ -503,10 +592,10 @@ theorem Tpass1_eq_length_div_two (hs : List (Hp α)) :
 
 theorem TmergePairs_eq_length_div_two (hs : List (Hp α)) :
     TmergePairs hs = hs.length / 2 + 1 := by
-  induction hs using List_pair_ind with
+  induction hs using List.twoStepInduction with
   | nil => simp [TmergePairs]
-  | single h => simp [TmergePairs]
-  | cons2 h1 h2 hs ih =>
+  | singleton h => simp [TmergePairs]
+  | cons_cons h1 h2 hs ih _ =>
     rw [TmergePairs_cons2, ih]
     show 1 + (hs.length / 2 + 1) = (h1 :: h2 :: hs).length / 2 + 1
     have hlen : (h1 :: h2 :: hs).length = hs.length + 2 := rfl
@@ -551,10 +640,10 @@ theorem mset_insert [LinearOrder α] (x : α) (ho : Heap α) :
 
 theorem msetHpList_pass1 [LinearOrder α] (hs : List (Hp α)) :
     msetHpList (pass1 hs) = msetHpList hs := by
-  induction hs using List_pair_ind with
+  induction hs using List.twoStepInduction with
   | nil => rfl
-  | single h => rfl
-  | cons2 h1 h2 hs ih =>
+  | singleton h => rfl
+  | cons_cons h1 h2 hs ih _ =>
     rw [pass1_cons2, msetHpList_cons, msetHp_link, ih]
     rw [msetHpList_cons, msetHpList_cons]
     ac_rfl
@@ -658,18 +747,18 @@ theorem invar_insert [LinearOrder α] {x : α} {ho : Heap α} (h : invar ho) :
 
 theorem invar_pass1 [LinearOrder α] {hs : List (Hp α)}
     (hall : ∀ h ∈ hs, php h) : ∀ h ∈ pass1 hs, php h := by
-  induction hs using List_pair_ind with
+  induction hs using List.twoStepInduction with
   | nil =>
     intro h hh'
     rw [pass1_nil] at hh'
     simp at hh'
-  | single a =>
+  | singleton a =>
     intro h' hh'
     rw [pass1_single] at hh'
     simp only [List.mem_singleton] at hh'
     subst hh'
     exact hall _ List.mem_cons_self
-  | cons2 h1 h2 hs ih =>
+  | cons_cons h1 h2 hs ih _ =>
     intro h' hh'
     rw [pass1_cons2] at hh'
     simp only [List.mem_cons] at hh'
@@ -708,7 +797,7 @@ theorem invar_delMin [LinearOrder α] {ho : Heap α} (h : invar ho) :
     rw [php_eq] at hphp
     exact phpList_of_mem hh' hphp.2
 
-/-! ### Correctness: `getMin` lemmas (book §23.1.1, items 2–3) -/
+/-! ### Correctness: `getMin` lemmas -/
 
 theorem getMin_mem (ho : Heap α) (x : α) (hx : getMin ho = some x) :
     x ∈ msetHeap ho := by
@@ -745,8 +834,9 @@ theorem getMin_isLeast [LinearOrder α] (ho : Heap α) (x : α)
   intro y hy
   exact getMin_le ho x y hx hinv hy
 
-/-- `getMin` is defined on every nonempty heap: the definedness clause
-of the `Priority_Queue_Merge` specifications. -/
+/-- Definedness of `getMin` from a nonzero multiset abstraction: for every
+`ho : Heap α`, if `msetHeap ho ≠ 0`, then `∃ x, getMin ho = some x`.
+There is no ordering or invariant premise. -/
 theorem getMin_defined (ho : Heap α) (hne : msetHeap ho ≠ 0) :
     ∃ x, getMin ho = some x := by
   cases ho with
@@ -769,28 +859,41 @@ theorem msetHeap_eq_zero_iff (ho : Heap α) : msetHeap ho = 0 ↔ ho = none := b
     · intro hcontra
       simp at hcontra
 
-/-! ### The `Priority_Queue_Merge` specification (book §23.1.1) -/
+/-! ### Priority-queue specifications -/
 
-/-- All of the `Priority_Queue_Merge` specification properties for pairing
-heaps, as one conjunction. In the AFP this is the `interpretation pairing:
-Priority_Queue_Merge` (10 cases) at the end of `Pairing_Heap_List2.thy`,
-against the locale in `HOL-Data_Structures.Priority_Queue_Specs`.
-Three deliberate form changes, all strengthenings or exact equivalents,
-not weakenings:
-* The locale's `mset_get_min` (`get_min q = Min_mset (mset q)`) appears
-  here in the decomposed form `getMin_mem` + `getMin_le` — the two lemmas
-  the AFP's own case-5 proof combines via `eq_Min_iff`. For a nonempty
-  finite multiset, `x ∈ s ∧ ∀ y ∈ s, x ≤ y` iff `x = Min_mset s`.
-* Several locale axioms carry an `invar q` hypothesis (`mset_insert`,
-  `mset_del_min`, `mset_merge`, `is_empty`) and `mset_del_min` is stated
-  with `q ≠ empty` and the partial `get_min`. Here they are stated
-  *without* the `invar` hypotheses and with `getMin ho = some x`, because
-  Lean proves each of them unconditionally — a stronger statement, which
-  implies the locale's version.
-* The definedness clause `msetHeap ho ≠ 0 → ∃ x, getMin ho = some x`
-  is added (see the module doc of `PairingHeap.PriorityQueue`): without
-  it, the `getMin` clauses would be vacuous for an implementation whose
-  `getMin` always returns `none`. -/
+/-- The strengthened priority-queue conjunction for `List2`, for
+`[LinearOrder α]`, carrier `Heap α`, operations `empty`, `insert`, `delMin`,
+`getMin`, and `merge`, invariant `invar`, and multiset abstraction
+`msetHeap`. It is the conjunction of the following 12 clauses, in this order:
+
+1. `msetHeap (empty : Heap α) = 0`.
+2. `∀ ho : Heap α, msetHeap ho = 0 ↔ ho = none`.
+3. `∀ (x : α) (ho : Heap α), msetHeap (insert x ho) = {x} + msetHeap ho`.
+4. `∀ (ho : Heap α) (x : α), getMin ho = some x →`
+   `msetHeap (delMin ho) = msetHeap ho - {x}`.
+5. `∀ (ho : Heap α) (x : α), getMin ho = some x → x ∈ msetHeap ho`.
+6. `∀ (ho : Heap α) (x y : α), getMin ho = some x → invar ho →`
+   `y ∈ msetHeap ho → x ≤ y`.
+7. `∀ ho : Heap α, msetHeap ho ≠ 0 → ∃ x, getMin ho = some x`.
+8. `invar (empty : Heap α)`.
+9. `∀ (x : α) (ho : Heap α), invar ho → invar (insert x ho)`.
+10. `∀ ho : Heap α, invar ho → invar (delMin ho)`.
+11. `∀ ho1 ho2 : Heap α,`
+    `msetHeap (merge ho1 ho2) = msetHeap ho1 + msetHeap ho2`.
+12. `∀ ho1 ho2 : Heap α, invar ho1 → invar ho2 → invar (merge ho1 ho2)`.
+
+The scope is exactly as listed: clauses 2, 3, and 11 are unconditional;
+clauses 4 and 5 assume only `getMin ho = some x`; clause 7 assumes only
+`msetHeap ho ≠ 0`, with no invariant premise; and clause 10 assumes only
+`invar ho`, with no nonemptiness premise. Clause 2 mentions `none` directly
+rather than `isEmpty`, and clause 3 has the singleton first.
+
+Reference: `Pairing_Heap_List2.thy` in the Archive of Formal Proofs entry
+*Pairing Heap*, for the underlying operations and correctness properties.
+This exact 12-clause conjunction is the Lean statement: leastness is split
+into clauses 5 and 6, several clauses omit invariant or nonemptiness
+premises as listed, and clause 7 is derived here and is not a source
+clause. -/
 theorem priority_queue_merge [LinearOrder α] :
     (msetHeap (empty : Heap α) = 0) ∧
     (∀ ho : Heap α, msetHeap ho = 0 ↔ ho = none) ∧
@@ -823,12 +926,34 @@ theorem priority_queue_merge [LinearOrder α] :
   · intro ho hne
     exact getMin_defined ho hne
 
-/-- The `Priority_Queue_Merge` specification in the locale's form: the
-locale's assumptions (the `invar` hypotheses are kept, `isEmpty` is used,
-`mset_insert` is stated as `mset + {x}`, and `mset_get_min` is the
-`IsLeast` form), plus the definedness clause. This is the counterpart
-of `priority_queue_merge`, which states the same content in
-strengthened (unconditional) form. -/
+/-- `List2` satisfies the locale-form specification
+`PriorityQueueMergeSpec (empty : Heap α) isEmpty merge insert delMin getMin`
+`invar msetHeap`, for `[LinearOrder α]`. Thus the carrier is `Heap α`, the
+operations and predicate are `empty`, `isEmpty`, `merge`, `insert`, `delMin`,
+and `getMin` in that parameter order, the invariant is `invar`, and the
+multiset abstraction is `msetHeap`. The 11 conjuncts are, in order:
+
+1. `msetHeap empty = 0`.
+2. `∀ ho : Heap α, invar ho → (isEmpty ho ↔ msetHeap ho = 0)`.
+3. `∀ (x : α) (ho : Heap α), invar ho →`
+   `msetHeap (insert x ho) = msetHeap ho + {x}`.
+4. `∀ (ho : Heap α) (x : α), invar ho → msetHeap ho ≠ 0 →`
+   `getMin ho = some x → msetHeap (delMin ho) = msetHeap ho - {x}`.
+5. `∀ (ho : Heap α) (x : α), invar ho → msetHeap ho ≠ 0 →`
+   `getMin ho = some x → IsLeast {y | y ∈ msetHeap ho} x`.
+6. `∀ ho : Heap α, invar ho → msetHeap ho ≠ 0 → ∃ x, getMin ho = some x`.
+7. `invar empty`.
+8. `∀ (x : α) (ho : Heap α), invar ho → invar (insert x ho)`.
+9. `∀ ho : Heap α, invar ho → msetHeap ho ≠ 0 → invar (delMin ho)`.
+10. `∀ ho1 ho2 : Heap α, invar ho1 → invar ho2 →`
+    `msetHeap (merge ho1 ho2) = msetHeap ho1 + msetHeap ho2`.
+11. `∀ ho1 ho2 : Heap α, invar ho1 → invar ho2 → invar (merge ho1 ho2)`.
+
+References: `Pairing_Heap_List2.thy` in the Archive of Formal Proofs entry
+*Pairing Heap* for the underlying implementation and correctness, and the
+`Priority_Queue_Merge` locale in the Isabelle distribution's
+`HOL-Data_Structures/Priority_Queue_Specs.thy` for the form of clauses 1–5
+and 7–11. Clause 6 is derived here and is not a clause of that locale. -/
 theorem priority_queue_merge_locale [LinearOrder α] :
     PriorityQueueMergeSpec (empty : Heap α) isEmpty merge insert delMin getMin
       invar msetHeap := by
@@ -854,9 +979,35 @@ theorem priority_queue_merge_locale [LinearOrder α] :
   · intro ho1 ho2 h1 h2
     exact invar_merge h1 h2
 
-/-- The `Priority_Queue_Merge` specification in the book's form: Chapter 14,
-Figures 14.1–14.2. The book's 9 properties, in the book's order and with
-the book's `invar` hypotheses, plus the definedness clause. -/
+/-- `List2` satisfies the nine-property specification with definedness,
+`PriorityQueueSpec (empty : Heap α) merge insert delMin getMin invar`
+`msetHeap`, for `[LinearOrder α]`. Thus the carrier is `Heap α`, the
+operations are `empty`, `merge`, `insert`, `delMin`, and `getMin` in that
+parameter order, the invariant is `invar`, and the multiset abstraction is
+`msetHeap`. There is no `isEmpty` parameter or clause. The 10 conjuncts are,
+in order:
+
+1. `msetHeap empty = 0`.
+2. `invar empty`.
+3. `∀ (x : α) (ho : Heap α), invar ho →`
+   `msetHeap (insert x ho) = msetHeap ho + {x}`.
+4. `∀ (x : α) (ho : Heap α), invar ho → invar (insert x ho)`.
+5. `∀ (ho : Heap α) (x : α), invar ho → msetHeap ho ≠ 0 →`
+   `getMin ho = some x → msetHeap (delMin ho) = msetHeap ho - {x}`.
+6. `∀ ho : Heap α, invar ho → msetHeap ho ≠ 0 → invar (delMin ho)`.
+7. `∀ (ho : Heap α) (x : α), invar ho → msetHeap ho ≠ 0 →`
+   `getMin ho = some x → IsLeast {y | y ∈ msetHeap ho} x`.
+8. `∀ ho : Heap α, invar ho → msetHeap ho ≠ 0 → ∃ x, getMin ho = some x`.
+9. `∀ ho1 ho2 : Heap α, invar ho1 → invar ho2 →`
+   `msetHeap (merge ho1 ho2) = msetHeap ho1 + msetHeap ho2`.
+10. `∀ ho1 ho2 : Heap α, invar ho1 → invar ho2 → invar (merge ho1 ho2)`.
+
+References: `Pairing_Heap_List2.thy` in the Archive of Formal Proofs entry
+*Pairing Heap* for the underlying implementation and correctness, and
+T. Nipkow (ed.), *Functional Data Structures and Algorithms*, ACM Books,
+2025, Figures 14.1–14.2, for the form and order of clauses 1–7, 9, and 10.
+Clause 8 is derived here, before the merge clauses, and is not one of the
+nine properties. -/
 theorem priority_queue_merge_book [LinearOrder α] :
     PriorityQueueSpec (empty : Heap α) merge insert delMin getMin invar
       msetHeap := by
@@ -880,18 +1031,23 @@ theorem priority_queue_merge_book [LinearOrder α] :
   · intro ho1 ho2 h1 h2
     exact invar_merge h1 h2
 
-/-! ### Exercise 23.1: `mergePairs` -/
+/-! ### `mergePairs` and its assigned cost -/
 
-/-- Exercise 23.1, part 1: `mergePairs hs = pass2 (pass1 hs)`. -/
+/-- For `[LinearOrder α]` and every `hs : List (Hp α)`,
+`mergePairs hs = pass2 (pass1 hs)`. There is no invariant or nonemptiness
+premise.
+
+Reference: T. Nipkow (ed.), *Functional Data Structures and Algorithms*,
+ACM Books, 2025, Exercise 23.1, part 1. -/
 theorem mergePairs_eq [LinearOrder α] (hs : List (Hp α)) :
     mergePairs hs = pass2 (pass1 hs) := by
-  induction hs using List_pair_ind with
+  induction hs using List.twoStepInduction with
   | nil => rfl
-  | single h =>
+  | singleton h =>
     show mergePairs [h] = pass2 (pass1 [h])
     rw [mergePairs_single, pass1_single]
     rfl
-  | cons2 h1 h2 hs ih =>
+  | cons_cons h1 h2 hs ih _ =>
     rw [mergePairs_cons2, pass1_cons2, pass2_cons]
     cases hpass : pass2 (pass1 hs) with
     | none =>
@@ -901,8 +1057,14 @@ theorem mergePairs_eq [LinearOrder α] (hs : List (Hp α)) :
       have hmp : mergePairs hs = some h' := by rw [ih, hpass]
       rw [hmp]
 
-/-- Exercise 23.1, part 2 (running-time bound):
-`TmergePairs hs ≤ Tpass1 hs + Tpass2 (pass1 hs)`. -/
+/-- For `[LinearOrder α]` and every `hs : List (Hp α)`, the assigned costs
+satisfy `TmergePairs hs ≤ Tpass1 hs + Tpass2 (pass1 hs)`. There is no
+invariant or nonemptiness premise, and the statement is not a claim about
+total runtime.
+
+Reference: T. Nipkow (ed.), *Functional Data Structures and Algorithms*,
+ACM Books, 2025, Exercise 23.1, part 2; `TmergePairs` itself uses the cost
+convention defined in this file. -/
 theorem mergePairs_time_le [LinearOrder α] (hs : List (Hp α)) :
     TmergePairs hs ≤ Tpass1 hs + Tpass2 (pass1 hs) := by
   rw [TmergePairs_eq_length_div_two, Tpass1_eq_length_div_two]

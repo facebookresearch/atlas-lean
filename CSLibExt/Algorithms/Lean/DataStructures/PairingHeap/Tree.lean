@@ -17,32 +17,64 @@ Authors: Hauke Brinkop and Tobias Nipkow
 
 module
 
-public import CSLibExt.Algorithms.Lean.DataStructures.PairingHeap.PriorityQueue
+public import CSLibExt.Algorithms.Lean.DataStructures.PriorityQueueSpec
 public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Tree.Basic
 public import Mathlib.Order.Bounds.Defs
-import Mathlib.Tactic
+import Mathlib.Algebra.Order.Group.Multiset
+import Mathlib.Tactic.ByCases
+import Mathlib.Tactic.Cases
 
 /-!
-# Pairing heaps: Fredman et al.'s original binary-tree version (`Pairing_Heap_Tree`)
+# Pairing heap with a binary-tree carrier
 
-Heaps *are* binary trees (book Chapter 4's `tree`): `del_min` and
-`merge` are only specified for arguments that are roots
-(`node _ _ leaf`) and are totalized here, as in the AFP. Includes the
-functional-correctness proof and the `Priority_Queue_Merge`
-specification in the locale's and the book's forms. The amortized
-analysis (the simplified treatment: `len`, the `ΔΦ` lemmas, the `T_*`
-functions, the `A_*` bounds, and the `Amortized` instantiation) lives
-in `PairingHeap.Amortized`.
+The carrier is Mathlib's `BinaryTree α`, with constructors `.nil`
+and `.node x l r`; the label `x` precedes the left and right
+subtrees. `numNodes` is the measure in the strong induction principle
+`binaryTree_ind`. The operations treat the left subtree of a node as
+its children and the right subtree as its following siblings.
 
-`getMin` is `Option`-valued: the book's `get_min` is partial on the
-empty heap.
+`isRoot .nil` is `True`, and `isRoot (.node x l r)` is `r = .nil`.
+`pheap .nil` is `True`; `pheap (.node x l r)` requires `x` to be at
+most every element of `setTree l`, together with `pheap l` and
+`pheap r`, and imposes no inequality between `x` and the elements
+of `r`.
 
-Source: the AFP entry `Pairing Heap` (Hauke Brinkop and Tobias Nipkow,
-2016; BSD), `thys/Pairing_Heap/Pairing_Heap_Tree.thy`
-(https://isa-afp.org/entries/Pairing_Heap.html), for the implementation
-and the correctness proof. Book: Ch. 23 §23.1 (pp. 257–264). The
-definitions and proofs are re-established in Lean; Isabelle-derived
-names are kept for traceability to those sources.
+For linearly ordered labels, `link` combines the first two nodes on
+a right spine when both are present, keeping the tail after those two
+nodes as the right subtree of the result; it returns `.nil` and a
+node with right subtree `.nil` unchanged. `pass1` applies itself to
+the tail after the first two right-spine nodes before linking them,
+with the same unchanged cases. `pass2` returns `.nil` on `.nil` and
+otherwise recurses on the right subtree before linking. Deletion is
+`delMin .nil = .nil` and `delMin (.node x hs r) = pass2 (pass1 hs)`,
+discarding both `x` and `r`. `merge` returns the other tree when
+either argument is `.nil`; on two nodes it discards both right
+subtrees and is `link (.node x hsx (.node y hsy .nil))` for
+`.node x hsx r1` and `.node y hsy r2`. `insert x hp` is
+`merge (.node x .nil .nil) hp`, and `getMin` is `Option`-valued,
+with `none` on `.nil` and `some x` on `.node x l r`.
+
+This file proves structural descriptions of `link`, `pass1`, and
+`pass2`; preservation of `isRoot` and of `pheap` under the hypotheses
+stated for each theorem; membership for `getMin`, leastness under
+`getMin t = some x`, `isRoot t`, and `pheap t`, and definedness when
+`msetTree t ≠ 0`; and multiset equations for `link`, `pass1`, and
+`pass2` for every tree, for `merge` of two roots, and for `delMin` of
+a root whose `getMin` is `some x`. It also proves that the operations
+satisfy `PriorityQueueMergeSpec` and `PriorityQueueSpec` with
+invariant `fun t => isRoot t ∧ pheap t`. No amortized complexity
+analysis is included.
+
+References: H. Brinkop and T. Nipkow, "Pairing Heap", Archive of
+Formal Proofs (2016, BSD), `thys/Pairing_Heap/Pairing_Heap_Tree.thy`
+(https://isa-afp.org/entries/Pairing_Heap.html); T. Nipkow (ed.),
+*Functional Data Structures and Algorithms: A Proof Assistant
+Approach*, ACM Books, 2025, Chapter 4, §4.1, for `set_tree`, and
+Chapter 23, §23.1 (pp. 257–264), for a textbook treatment of pairing
+heaps. Names follow the terminology of the cited formalization where
+that aids traceability.
 -/
 
 @[expose] public section
@@ -55,34 +87,23 @@ namespace Cslib.Algorithms.Lean
 namespace PairingHeap
 namespace Tree
 
+open BinaryTree
+
 variable {α : Type u}
 
-/-- Binary trees, the book's `'a tree` (Chapter 4): `leaf` is `⟨⟩`,
-`node l a r` is `⟨l; a; r⟩`. -/
-inductive BTree (α : Type u) where
-  | leaf : BTree α
-  | node : BTree α → α → BTree α → BTree α
-deriving DecidableEq
+theorem numNodes_leaf : numNodes (BinaryTree.nil : BinaryTree α) = 0 := rfl
 
-/-- The standard size function on binary trees (Chapter 4:
-`|hi| = 0`, `|⟨l; _; r⟩| = |l| + |r| + 1`). -/
-def sizeTree : BTree α → ℕ
-  | .leaf => 0
-  | .node l _ r => sizeTree l + sizeTree r + 1
+theorem numNodes_node (l r : BinaryTree α) (x : α) :
+    numNodes (BinaryTree.node x l r) = numNodes l + numNodes r + 1 := rfl
 
-theorem sizeTree_leaf : sizeTree (BTree.leaf : BTree α) = 0 := rfl
-
-theorem sizeTree_node (l r : BTree α) (x : α) :
-    sizeTree (BTree.node l x r) = sizeTree l + sizeTree r + 1 := rfl
-
-/-- Strong induction on binary trees, by `sizeTree`. `Tree` is a simple
-inductive type, so plain `induction` works for recursions that go to
-immediate subtrees; but `pass1` recurses to a *grandchild*, so its proofs
-need this strong principle. -/
-theorem BTree_ind {P : BTree α → Prop}
-    (step : ∀ t : BTree α, (∀ s : BTree α, sizeTree s < sizeTree t → P s) → P t)
-    (t : BTree α) : P t := by
-  have key : ∀ n : ℕ, ∀ t : BTree α, sizeTree t ≤ n → P t := by
+/-- Strong induction on binary trees by `numNodes`: for a
+predicate `P : BinaryTree α → Prop`, if
+`∀ t, (∀ s, numNodes s < numNodes t → P s) → P t`, then `P u` for
+every binary tree `u`. -/
+theorem binaryTree_ind {P : BinaryTree α → Prop}
+    (step : ∀ t : BinaryTree α, (∀ s : BinaryTree α, numNodes s < numNodes t → P s) → P t)
+    (t : BinaryTree α) : P t := by
+  have key : ∀ n : ℕ, ∀ t : BinaryTree α, numNodes t ≤ n → P t := by
     intro n
     induction n with
     | zero =>
@@ -96,38 +117,48 @@ theorem BTree_ind {P : BTree α → Prop}
       intro s hlt
       apply ih
       omega
-  exact key (sizeTree t) t le_rfl
+  exact key (numNodes t) t le_rfl
 
-/-- The set of elements of a binary tree (Chapter 14's `set_tree`). -/
-def setTree : BTree α → Set α
-  | .leaf => ∅
-  | .node l x r => {x} ∪ setTree l ∪ setTree r
+/-- The set of labels of a binary tree, defined by
+`setTree .nil = ∅` and
+`setTree (.node x l r) = {x} ∪ setTree l ∪ setTree r`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms: A
+Proof Assistant Approach*, ACM Books, 2025, Chapter 4, §4.1,
+`set_tree`.) -/
+def setTree : BinaryTree α → Set α
+  | .nil => ∅
+  | .node x l r => {x} ∪ setTree l ∪ setTree r
 
-theorem setTree_leaf : setTree (BTree.leaf : BTree α) = ∅ := by
+theorem setTree_leaf : setTree (BinaryTree.nil : BinaryTree α) = ∅ := by
   simp [setTree]
 
-theorem setTree_node (l r : BTree α) (x : α) :
-    setTree (BTree.node l x r) = {x} ∪ setTree l ∪ setTree r := by
+theorem setTree_node (l r : BinaryTree α) (x : α) :
+    setTree (BinaryTree.node x l r) = {x} ∪ setTree l ∪ setTree r := by
   simp [setTree]
 
-/-- The multiset of elements of a binary tree (Chapter 14's `mset_tree`). -/
-def msetTree : BTree α → Multiset α
-  | .leaf => 0
-  | .node l x r => {x} + msetTree l + msetTree r
+/-- The multiset of labels of a binary tree, defined by
+`msetTree .nil = 0` and
+`msetTree (.node x l r) = {x} + msetTree l + msetTree r`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms: A
+Proof Assistant Approach*, ACM Books, 2025, `mset_tree`.) -/
+def msetTree : BinaryTree α → Multiset α
+  | .nil => 0
+  | .node x l r => {x} + msetTree l + msetTree r
 
-theorem msetTree_leaf : msetTree (BTree.leaf : BTree α) = 0 := by
+theorem msetTree_leaf : msetTree (BinaryTree.nil : BinaryTree α) = 0 := by
   simp [msetTree]
 
-theorem msetTree_node (l r : BTree α) (x : α) :
-    msetTree (BTree.node l x r) = {x} + msetTree l + msetTree r := by
+theorem msetTree_node (l r : BinaryTree α) (x : α) :
+    msetTree (BinaryTree.node x l r) = {x} + msetTree l + msetTree r := by
   simp [msetTree]
 
-/-- Membership in the multiset is membership in the set (Chapter 14). -/
-theorem msetTree_mem {y : α} {t : BTree α} :
+/-- For every label `y` and binary tree `t`,
+`y ∈ msetTree t ↔ y ∈ setTree t`. -/
+theorem msetTree_mem {y : α} {t : BinaryTree α} :
     y ∈ msetTree t ↔ y ∈ setTree t := by
   induction t with
-  | leaf => simp [msetTree, setTree]
-  | node l x r ihl ihr =>
+  | nil => simp [msetTree, setTree]
+  | node x l r ihl ihr =>
     simp only [msetTree, Multiset.mem_add, Multiset.mem_singleton,
       setTree, Set.mem_union, Set.mem_singleton_iff]
     constructor
@@ -140,13 +171,12 @@ theorem msetTree_mem {y : α} {t : BTree α} :
       · exact Or.inl (Or.inr (ihl.mpr hy))
       · exact Or.inr (ihr.mpr hy)
 
-/-- `mset_tree t = 0 ↔ t = leaf` (used for the `Priority_Queue`
-interpretation). -/
-theorem msetTree_eq_zero_iff (t : BTree α) :
-    msetTree t = 0 ↔ t = BTree.leaf := by
+/-- For every binary tree `t`, `msetTree t = 0 ↔ t = .nil`. -/
+theorem msetTree_eq_zero_iff (t : BinaryTree α) :
+    msetTree t = 0 ↔ t = BinaryTree.nil := by
   cases t with
-  | leaf => simp [msetTree_leaf]
-  | node l x r =>
+  | nil => simp [msetTree_leaf]
+  | node x l r =>
     constructor
     · intro hcontra
       have hc := congrArg Multiset.card hcontra
@@ -156,234 +186,302 @@ theorem msetTree_eq_zero_iff (t : BTree α) :
     · intro hcontra
       simp at hcontra
 
-/-- `get_min` (Tree version): partial on `leaf`, totalized to `Option`. -/
-def getMin : BTree α → Option α
-  | .leaf => none
-  | .node _ x _ => some x
+/-- The `Option`-valued root label of a binary tree, defined by
+`getMin .nil = none` and `getMin (.node x l r) = some x` for every
+`l` and `r`. (H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `get_min`; the `none` case is the
+totalization here.) -/
+def getMin : BinaryTree α → Option α
+  | .nil => none
+  | .node x _ _ => some x
 
-theorem getMin_leaf : getMin (BTree.leaf : BTree α) = none := rfl
+theorem getMin_leaf : getMin (BinaryTree.nil : BinaryTree α) = none := rfl
 
-theorem getMin_node (l r : BTree α) (x : α) :
-    getMin (BTree.node l x r) = some x := rfl
+theorem getMin_node (l r : BinaryTree α) (x : α) :
+    getMin (BinaryTree.node x l r) = some x := rfl
 
-/-- AFP `get_min_in`, multiset form (the AFP states the set form; see
-`getMin_mem_set`). -/
-theorem getMin_mem (t : BTree α) (x : α) (hx : getMin t = some x) :
+/-- For a binary tree `t` and a label `x`, if
+`getMin t = some x`, then `x ∈ msetTree t`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`.) -/
+theorem getMin_mem (t : BinaryTree α) (x : α) (hx : getMin t = some x) :
     x ∈ msetTree t := by
   cases t with
-  | leaf => simp [getMin_leaf] at hx
-  | node l y r =>
+  | nil => simp [getMin_leaf] at hx
+  | node y l r =>
     simp only [getMin_node, Option.some.injEq] at hx
     subst hx
     simp [msetTree_node]
 
-/-- AFP `get_min_in`: `get_min h ∈ set_tree h`. -/
-theorem getMin_mem_set (t : BTree α) (x : α) (hx : getMin t = some x) :
+/-- For a binary tree `t` and a label `x`, if
+`getMin t = some x`, then `x ∈ setTree t`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `get_min_in`.) -/
+theorem getMin_mem_set (t : BinaryTree α) (x : α) (hx : getMin t = some x) :
     x ∈ setTree t :=
   msetTree_mem.mp (getMin_mem t x hx)
 
-/-- `is_root` (Tree version): a root has `leaf` as its right child. -/
-def isRoot : BTree α → Prop
-  | .leaf => True
-  | .node _ _ r => r = .leaf
+/-- The root predicate: `isRoot .nil` is `True`, and
+`isRoot (.node x l r)` is `r = .nil`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `is_root`.) -/
+def isRoot : BinaryTree α → Prop
+  | .nil => True
+  | .node _ _ r => r = .nil
 
-theorem isRoot_leaf : isRoot (BTree.leaf : BTree α) ↔ True := Iff.rfl
+theorem isRoot_leaf : isRoot (BinaryTree.nil : BinaryTree α) ↔ True := Iff.rfl
 
-theorem isRoot_node (l r : BTree α) (x : α) :
-    isRoot (BTree.node l x r) ↔ r = .leaf := Iff.rfl
+theorem isRoot_node (l r : BinaryTree α) (x : α) :
+    isRoot (BinaryTree.node x l r) ↔ r = .nil := Iff.rfl
 
-/-- `is_empty` of the `Priority_Queue` locale for the Tree variant:
-`λh. h = leaf` in the AFP interpretation. -/
-def isEmpty : BTree α → Prop := fun t => t = BTree.leaf
+/-- The emptiness predicate: `isEmpty t` is `t = .nil`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `pairing: Priority_Queue_Merge`.) -/
+def isEmpty : BinaryTree α → Prop := fun t => t = BinaryTree.nil
 
 /-! ### Operations -/
 
-/-- `link` (Tree version): links a pair of heaps encoded as
-`node hsx x (node hsy y hs)`. -/
-def link [LinearOrder α] : BTree α → BTree α
-  | .node hsx x (.node hsy y hs) =>
-    if x < y then .node (.node hsy y hsx) x hs else .node (.node hsx x hsy) y hs
+/-- Linking the first two right-spine nodes for a linearly
+ordered `α`, defined by
+`link (.node x hsx (.node y hsy hs)) = if x < y then
+.node x (.node y hsy hsx) hs else .node y (.node x hsx hsy) hs`.
+The remaining cases, `.nil` and `.node x l .nil`, are returned
+unchanged. (H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `link`.) -/
+def link [LinearOrder α] : BinaryTree α → BinaryTree α
+  | .node x hsx (.node y hsy hs) =>
+    if x < y then .node x (.node y hsy hsx) hs else .node y (.node x hsx hsy) hs
   | t => t
 
-theorem link_eq_pos [LinearOrder α] {hsx hsy hs : BTree α} {x y : α} (h : x < y) :
-    link (.node hsx x (.node hsy y hs)) =
-      .node (.node hsy y hsx) x hs := by simp [link, h]
+theorem link_eq_pos [LinearOrder α] {hsx hsy hs : BinaryTree α} {x y : α} (h : x < y) :
+    link (.node x hsx (.node y hsy hs)) =
+      .node x (.node y hsy hsx) hs := by simp [link, h]
 
-theorem link_eq_neg [LinearOrder α] {hsx hsy hs : BTree α} {x y : α} (h : ¬ x < y) :
-    link (.node hsx x (.node hsy y hs)) =
-      .node (.node hsx x hsy) y hs := by simp [link, h]
+theorem link_eq_neg [LinearOrder α] {hsx hsy hs : BinaryTree α} {x y : α} (h : ¬ x < y) :
+    link (.node x hsx (.node y hsy hs)) =
+      .node y (.node x hsx hsy) hs := by simp [link, h]
 
-theorem link_leaf [LinearOrder α] : link (BTree.leaf : BTree α) = BTree.leaf := rfl
+theorem link_leaf [LinearOrder α] : link (BinaryTree.nil : BinaryTree α) = BinaryTree.nil := rfl
 
-theorem link_node_leaf [LinearOrder α] (l : BTree α) (x : α) :
-    link (.node l x .leaf) = .node l x .leaf := rfl
+theorem link_node_leaf [LinearOrder α] (l : BinaryTree α) (x : α) :
+    link (.node x l .nil) = .node x l .nil := rfl
 
-/-- AFP `link_struct`: `link` of a two-level node keeps the right spine. -/
-theorem link_struct [LinearOrder α] {hsx hsy hs : BTree α} {x y : α} :
-    ∃ l a, link (.node hsx x (.node hsy y hs)) = .node l a hs := by
+/-- For all trees `hsx`, `hsy`, and `hs` and labels `x` and `y`
+over a linearly ordered `α`,
+`∃ l a, link (.node x hsx (.node y hsy hs)) = .node a l hs`. Here
+`hs` is the tail after the first two right-spine nodes.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `link_struct`.) -/
+theorem link_struct [LinearOrder α] {hsx hsy hs : BinaryTree α} {x y : α} :
+    ∃ l a, link (.node x hsx (.node y hsy hs)) = .node a l hs := by
   by_cases hc : x < y
-  · exact ⟨.node hsy y hsx, x, link_eq_pos hc⟩
-  · exact ⟨.node hsx x hsy, y, link_eq_neg hc⟩
+  · exact ⟨.node y hsy hsx, x, link_eq_pos hc⟩
+  · exact ⟨.node x hsx hsy, y, link_eq_neg hc⟩
 
-/-- `pass1` (Tree version). -/
-def pass1 [LinearOrder α] : BTree α → BTree α
-  | .node hsx x (.node hsy y hs) => link (.node hsx x (.node hsy y (pass1 hs)))
+/-- The first right-spine pass for a linearly ordered `α`,
+defined by
+`pass1 (.node x hsx (.node y hsy hs)) =
+link (.node x hsx (.node y hsy (pass1 hs)))`. The remaining cases,
+`.nil` and `.node x l .nil`, are returned unchanged.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `pass1`.) -/
+def pass1 [LinearOrder α] : BinaryTree α → BinaryTree α
+  | .node x hsx (.node y hsy hs) => link (.node x hsx (.node y hsy (pass1 hs)))
   | t => t
 
-theorem pass1_leaf [LinearOrder α] : pass1 (BTree.leaf : BTree α) = BTree.leaf := rfl
+theorem pass1_leaf [LinearOrder α] : pass1 (BinaryTree.nil : BinaryTree α) = BinaryTree.nil := rfl
 
-theorem pass1_node_leaf [LinearOrder α] (l : BTree α) (x : α) :
-    pass1 (.node l x .leaf) = .node l x .leaf := rfl
+theorem pass1_node_leaf [LinearOrder α] (l : BinaryTree α) (x : α) :
+    pass1 (.node x l .nil) = .node x l .nil := rfl
 
-theorem pass1_cons2 [LinearOrder α] (hsx hsy hs : BTree α) (x y : α) :
-    pass1 (.node hsx x (.node hsy y hs)) =
-      link (.node hsx x (.node hsy y (pass1 hs))) := rfl
+theorem pass1_cons2 [LinearOrder α] (hsx hsy hs : BinaryTree α) (x y : α) :
+    pass1 (.node x hsx (.node y hsy hs)) =
+      link (.node x hsx (.node y hsy (pass1 hs))) := rfl
 
-/-- AFP `pass1_struct`. -/
-theorem pass1_struct [LinearOrder α] {hs1 : BTree α} (x : α) (hs : BTree α) :
-    ∃ l a r, pass1 (.node hs1 x hs) = .node l a r := by
+/-- For all trees `hs1` and `hs` and a label `x` over a linearly
+ordered `α`, `∃ l a r, pass1 (.node x hs1 hs) = .node a l r`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `pass1_struct`.) -/
+theorem pass1_struct [LinearOrder α] {hs1 : BinaryTree α} (x : α) (hs : BinaryTree α) :
+    ∃ l a r, pass1 (.node x hs1 hs) = .node a l r := by
   cases hs with
-  | leaf => exact ⟨hs1, x, BTree.leaf, pass1_node_leaf hs1 x⟩
-  | node hsy y hs' =>
+  | nil => exact ⟨hs1, x, BinaryTree.nil, pass1_node_leaf hs1 x⟩
+  | node y hsy hs' =>
     rw [pass1_cons2]
     obtain ⟨l, a, h⟩ := link_struct (hsx := hs1) (x := x) (hsy := hsy) (y := y)
       (hs := pass1 hs')
     exact ⟨l, a, pass1 hs', h⟩
 
-/-- `pass2` (Tree version). -/
-def pass2 [LinearOrder α] : BTree α → BTree α
-  | .node hsx x hs => link (.node hsx x (pass2 hs))
-  | .leaf => .leaf
+/-- The second right-spine pass for a linearly ordered `α`,
+defined by `pass2 .nil = .nil` and
+`pass2 (.node x hsx hs) = link (.node x hsx (pass2 hs))`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `pass2`.) -/
+def pass2 [LinearOrder α] : BinaryTree α → BinaryTree α
+  | .node x hsx hs => link (.node x hsx (pass2 hs))
+  | .nil => .nil
 
-theorem pass2_leaf [LinearOrder α] : pass2 (BTree.leaf : BTree α) = BTree.leaf := rfl
+theorem pass2_leaf [LinearOrder α] : pass2 (BinaryTree.nil : BinaryTree α) = BinaryTree.nil := rfl
 
-theorem pass2_cons [LinearOrder α] (hsx hs : BTree α) (x : α) :
-    pass2 (.node hsx x hs) = link (.node hsx x (pass2 hs)) := rfl
+theorem pass2_cons [LinearOrder α] (hsx hs : BinaryTree α) (x : α) :
+    pass2 (.node x hsx hs) = link (.node x hsx (pass2 hs)) := rfl
 
-/-- AFP `pass2_struct`: `pass2` of a node is a root. -/
-theorem pass2_struct [LinearOrder α] {hs1 : BTree α} (x : α) (hs : BTree α) :
-    ∃ l a, pass2 (.node hs1 x hs) = .node l a .leaf := by
+/-- For all trees `hs1` and `hs` and a label `x` over a linearly
+ordered `α`, `∃ l a, pass2 (.node x hs1 hs) = .node a l .nil`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `pass2_struct`.) -/
+theorem pass2_struct [LinearOrder α] {hs1 : BinaryTree α} (x : α) (hs : BinaryTree α) :
+    ∃ l a, pass2 (.node x hs1 hs) = .node a l .nil := by
   induction hs generalizing hs1 x with
-  | leaf =>
+  | nil =>
     rw [pass2_cons, pass2_leaf]
     exact ⟨hs1, x, link_node_leaf hs1 x⟩
-  | node hsy y hs' _ ih =>
+  | node y hsy hs' _ ih =>
     rw [pass2_cons]
     obtain ⟨l, a, h⟩ := ih (hs1 := hsy) y
     rw [h]
     by_cases hc : x < a
     · rw [link_eq_pos hc]
-      exact ⟨.node l a hs1, x, rfl⟩
+      exact ⟨.node a l hs1, x, rfl⟩
     · rw [link_eq_neg hc]
-      exact ⟨.node hs1 x l, a, rfl⟩
+      exact ⟨.node x hs1 l, a, rfl⟩
 
-/-- `del_min` (Tree version). -/
-def delMin [LinearOrder α] : BTree α → BTree α
-  | .leaf => .leaf
-  | .node hs _ _ => pass2 (pass1 hs)
+/-- Deletion of the root for a linearly ordered `α`, defined by
+`delMin .nil = .nil` and `delMin (.node x hs r) = pass2 (pass1 hs)`.
+The node label `x` and the right subtree `r` are both discarded.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `del_min`.) -/
+def delMin [LinearOrder α] : BinaryTree α → BinaryTree α
+  | .nil => .nil
+  | .node _ hs _ => pass2 (pass1 hs)
 
-theorem delMin_leaf [LinearOrder α] : delMin (BTree.leaf : BTree α) = BTree.leaf := rfl
+theorem delMin_leaf [LinearOrder α] : delMin (BinaryTree.nil : BinaryTree α) = BinaryTree.nil := rfl
 
-theorem delMin_node [LinearOrder α] (hs : BTree α) (x : α) (r : BTree α) :
-    delMin (.node hs x r) = pass2 (pass1 hs) := rfl
+theorem delMin_node [LinearOrder α] (hs : BinaryTree α) (x : α) (r : BinaryTree α) :
+    delMin (.node x hs r) = pass2 (pass1 hs) := rfl
 
-/-- `merge` (Tree version). -/
-def merge [LinearOrder α] : BTree α → BTree α → BTree α
-  | .leaf, hp => hp
-  | hp, .leaf => hp
-  | .node hsx x _, .node hsy y _ => link (.node hsx x (.node hsy y .leaf))
+/-- Merge for a linearly ordered `α`, defined by
+`merge .nil hp = hp`, `merge hp .nil = hp`, and
+`merge (.node x hsx r1) (.node y hsy r2) =
+link (.node x hsx (.node y hsy .nil))`. In the node-node case, both
+right subtrees `r1` and `r2` are discarded.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `merge`.) -/
+def merge [LinearOrder α] : BinaryTree α → BinaryTree α → BinaryTree α
+  | .nil, hp => hp
+  | hp, .nil => hp
+  | .node x hsx _, .node y hsy _ => link (.node x hsx (.node y hsy .nil))
 
-theorem merge_leaf_left [LinearOrder α] (hp : BTree α) : merge .leaf hp = hp := rfl
+theorem merge_leaf_left [LinearOrder α] (hp : BinaryTree α) : merge .nil hp = hp := rfl
 
-theorem merge_leaf_right [LinearOrder α] (hp : BTree α) : merge hp .leaf = hp := by
+theorem merge_leaf_right [LinearOrder α] (hp : BinaryTree α) : merge hp .nil = hp := by
   cases hp <;> rfl
 
-theorem merge_node_node [LinearOrder α] (hsx hsy : BTree α) (x y : α) (r1 r2 : BTree α) :
-    merge (.node hsx x r1) (.node hsy y r2) =
-      link (.node hsx x (.node hsy y .leaf)) := rfl
+theorem merge_node_node [LinearOrder α] (hsx hsy : BinaryTree α) (x y : α) (r1 r2 : BinaryTree α) :
+    merge (.node x hsx r1) (.node y hsy r2) =
+      link (.node x hsx (.node y hsy .nil)) := rfl
 
-/-- `insert` (Tree version). -/
-def insert [LinearOrder α] (x : α) : BTree α → BTree α
-  | hp => merge (.node .leaf x .leaf) hp
+/-- Insertion for a linearly ordered `α`, defined by
+`insert x hp = merge (.node x .nil .nil) hp`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `insert`.) -/
+def insert [LinearOrder α] (x : α) : BinaryTree α → BinaryTree α
+  | hp => merge (.node x .nil .nil) hp
 
-theorem insert_eq [LinearOrder α] (x : α) (hp : BTree α) :
-    insert x hp = merge (.node .leaf x .leaf) hp := rfl
+theorem insert_eq [LinearOrder α] (x : α) (hp : BinaryTree α) :
+    insert x hp = merge (.node x .nil .nil) hp := rfl
 
-/-- `pheap` (Tree version): the heap property on binary trees. -/
-def pheap [LinearOrder α] : BTree α → Prop
-  | .leaf => True
-  | .node l x r => (∀ y ∈ setTree l, x ≤ y) ∧ pheap l ∧ pheap r
+/-- Heap order for a linearly ordered `α`: `pheap .nil` is
+`True`, and `pheap (.node x l r)` is
+`(∀ y ∈ setTree l, x ≤ y) ∧ pheap l ∧ pheap r`. It imposes no
+inequality between `x` and the elements of `r`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `pheap`.) -/
+def pheap [LinearOrder α] : BinaryTree α → Prop
+  | .nil => True
+  | .node x l r => (∀ y ∈ setTree l, x ≤ y) ∧ pheap l ∧ pheap r
 
-theorem pheap_leaf [LinearOrder α] : pheap (BTree.leaf : BTree α) ↔ True := by
+theorem pheap_leaf [LinearOrder α] : pheap (BinaryTree.nil : BinaryTree α) ↔ True := by
   simp [pheap]
 
-theorem pheap_node [LinearOrder α] (l r : BTree α) (x : α) :
-    pheap (.node l x r) ↔ (∀ y ∈ setTree l, x ≤ y) ∧ pheap l ∧ pheap r := by
+theorem pheap_node [LinearOrder α] (l r : BinaryTree α) (x : α) :
+    pheap (.node x l r) ↔ (∀ y ∈ setTree l, x ≤ y) ∧ pheap l ∧ pheap r := by
   simp [pheap]
 
-/-- AFP `is_root_merge`. -/
-theorem isRoot_merge [LinearOrder α] {h1 h2 : BTree α} (h1r : isRoot h1)
+/-- For trees `h1` and `h2` over a linearly ordered `α`, if
+`isRoot h1` and `isRoot h2`, then `isRoot (merge h1 h2)`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `is_root_merge`.) -/
+theorem isRoot_merge [LinearOrder α] {h1 h2 : BinaryTree α} (h1r : isRoot h1)
     (h2r : isRoot h2) : isRoot (merge h1 h2) := by
   cases h1 with
-  | leaf => rw [merge_leaf_left]; exact h2r
-  | node hsx x rx =>
+  | nil => rw [merge_leaf_left]; exact h2r
+  | node x hsx rx =>
     cases h2 with
-    | leaf => rw [merge_leaf_right]; exact h1r
-    | node hsy y ry =>
+    | nil => rw [merge_leaf_right]; exact h1r
+    | node y hsy ry =>
       rw [merge_node_node]
       obtain ⟨l, a, h⟩ := link_struct (hsx := hsx) (x := x) (hsy := hsy) (y := y)
-        (hs := BTree.leaf)
+        (hs := BinaryTree.nil)
       rw [h]
       simp [isRoot]
 
-/-- AFP `is_root_insert`. -/
-theorem isRoot_insert [LinearOrder α] {x : α} {h : BTree α} (hr : isRoot h) :
+/-- For a label `x` and a tree `h` over a linearly ordered `α`,
+if `isRoot h`, then `isRoot (insert x h)`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `is_root_insert`.) -/
+theorem isRoot_insert [LinearOrder α] {x : α} {h : BinaryTree α} (hr : isRoot h) :
     isRoot (insert x h) := by
   rw [insert_eq]
   cases h with
-  | leaf =>
+  | nil =>
     rw [merge_leaf_right]
     simp [isRoot]
-  | node hs y ry =>
+  | node y hs ry =>
     rw [merge_node_node]
-    obtain ⟨l, a, h⟩ := link_struct (hsx := BTree.leaf) (x := x) (hsy := hs) (y := y)
-      (hs := BTree.leaf)
+    obtain ⟨l, a, h⟩ := link_struct (hsx := BinaryTree.nil) (x := x) (hsy := hs) (y := y)
+      (hs := BinaryTree.nil)
     rw [h]
     simp [isRoot]
 
-/-- AFP `is_root_del_min`. -/
-theorem isRoot_delMin [LinearOrder α] {h : BTree α} (hr : isRoot h) :
+/-- For a tree `h` over a linearly ordered `α`, if `isRoot h`,
+then `isRoot (delMin h)`. (H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `is_root_del_min`.) -/
+theorem isRoot_delMin [LinearOrder α] {h : BinaryTree α} (hr : isRoot h) :
     isRoot (delMin h) := by
   cases h with
-  | leaf =>
+  | nil =>
     rw [delMin_leaf]
     simp [isRoot]
-  | node hs x rx =>
+  | node x hs rx =>
     rw [isRoot_node] at hr
     subst hr
     rw [delMin_node]
     cases hs with
-    | leaf =>
+    | nil =>
       rw [pass1_leaf, pass2_leaf]
       simp [isRoot]
-    | node ly y ry =>
+    | node y ly ry =>
       obtain ⟨la, a, ra, hpass1⟩ := pass1_struct (hs1 := ly) (x := y) (hs := ry)
       rw [hpass1]
       obtain ⟨lb, b, hpass2⟩ := pass2_struct (hs1 := la) (x := a) (hs := ra)
       rw [hpass2]
       simp [isRoot]
 
-/-- AFP `pheap_link`. -/
-theorem pheap_link [LinearOrder α] {t : BTree α} (hne : t ≠ .leaf) (hp : pheap t) :
+/-- For a tree `t` over a linearly ordered `α`, if `t ≠ .nil`
+and `pheap t`, then `pheap (link t)`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `pheap_link`.) -/
+theorem pheap_link [LinearOrder α] {t : BinaryTree α} (hne : t ≠ .nil) (hp : pheap t) :
     pheap (link t) := by
   cases t with
-  | leaf => exact absurd rfl hne
-  | node hsx x hs =>
+  | nil => exact absurd rfl hne
+  | node x hsx hs =>
     cases hs with
-    | leaf =>
+    | nil =>
       rw [link_node_leaf]
       exact hp
-    | node hsy y hs' =>
+    | node y hsy hs' =>
       by_cases hc : x < y
       · rw [link_eq_pos hc]
         rw [pheap_node, pheap_node] at hp ⊢
@@ -419,70 +517,80 @@ theorem pheap_link [LinearOrder α] {t : BTree α} (hne : t ≠ .leaf) (hp : phe
         · exact hpsy
         · exact hps'
 
-/-- AFP `pheap_pass1` (by strong induction: `pass1` recurses to a grandchild). -/
-theorem pheap_pass1 [LinearOrder α] {t : BTree α} (hp : pheap t) :
+/-- For a tree `t` over a linearly ordered `α`, if `pheap t`,
+then `pheap (pass1 t)`. (H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `pheap_pass1`.) -/
+theorem pheap_pass1 [LinearOrder α] {t : BinaryTree α} (hp : pheap t) :
     pheap (pass1 t) := by
-  induction t using BTree_ind with
+  induction t using binaryTree_ind with
   | step t ih =>
     cases t with
-    | leaf =>
+    | nil =>
       rw [pass1_leaf]
       exact hp
-    | node l x r =>
+    | node x l r =>
       cases r with
-      | leaf =>
+      | nil =>
         rw [pass1_node_leaf]
         exact hp
-      | node m y r' =>
+      | node y m r' =>
         rw [pass1_cons2]
         apply pheap_link (by simp)
         rw [pheap_node, pheap_node] at hp ⊢
         obtain ⟨hA, hpl, hB, hpm, hpr'⟩ := hp
-        have hlt : sizeTree r' < sizeTree (BTree.node l x (BTree.node m y r')) := by
-          rw [sizeTree_node, sizeTree_node]; omega
+        have hlt : numNodes r' < numNodes (BinaryTree.node x l (BinaryTree.node y m r')) := by
+          rw [numNodes_node, numNodes_node]; omega
         have hpass := ih r' hlt hpr'
         exact ⟨hA, hpl, hB, hpm, hpass⟩
 
-/-- AFP `pheap_pass2`. -/
-theorem pheap_pass2 [LinearOrder α] {t : BTree α} (hp : pheap t) :
+/-- For a tree `t` over a linearly ordered `α`, if `pheap t`,
+then `pheap (pass2 t)`. (H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `pheap_pass2`.) -/
+theorem pheap_pass2 [LinearOrder α] {t : BinaryTree α} (hp : pheap t) :
     pheap (pass2 t) := by
   induction t with
-  | leaf => exact hp
-  | node l x r ihl ihr =>
+  | nil => exact hp
+  | node x l r ihl ihr =>
     rw [pass2_cons]
     apply pheap_link (by simp)
     rw [pheap_node] at hp ⊢
     obtain ⟨hA, hpl, hpr⟩ := hp
     exact ⟨hA, hpl, ihr hpr⟩
 
-/-- AFP `pheap_del_min`. -/
-theorem pheap_delMin [LinearOrder α] {t : BTree α} (hr : isRoot t) (hp : pheap t) :
+/-- For a tree `t` over a linearly ordered `α`, if `isRoot t`
+and `pheap t`, then `pheap (delMin t)`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `pheap_del_min`.) -/
+theorem pheap_delMin [LinearOrder α] {t : BinaryTree α} (hr : isRoot t) (hp : pheap t) :
     pheap (delMin t) := by
   cases t with
-  | leaf =>
+  | nil =>
     rw [delMin_leaf]
     exact hp
-  | node hs x rx =>
+  | node x hs rx =>
     rw [isRoot_node] at hr
     subst hr
     rw [delMin_node]
     rw [pheap_node] at hp
     exact pheap_pass2 (pheap_pass1 hp.2.1)
 
-/-- AFP `pheap_merge`. -/
-theorem pheap_merge [LinearOrder α] {h1 h2 : BTree α} (h1r : isRoot h1)
+/-- For trees `h1` and `h2` over a linearly ordered `α`, if
+`isRoot h1`, `isRoot h2`, `pheap h1`, and `pheap h2`, then
+`pheap (merge h1 h2)`. (H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `pheap_merge`.) -/
+theorem pheap_merge [LinearOrder α] {h1 h2 : BinaryTree α} (h1r : isRoot h1)
     (h2r : isRoot h2) (h1p : pheap h1) (h2p : pheap h2) :
     pheap (merge h1 h2) := by
   cases h1 with
-  | leaf =>
+  | nil =>
     rw [merge_leaf_left]
     exact h2p
-  | node hsx x rx =>
+  | node x hsx rx =>
     cases h2 with
-    | leaf =>
+    | nil =>
       rw [merge_leaf_right]
       exact h1p
-    | node hsy y ry =>
+    | node y hsy ry =>
       rw [isRoot_node] at h1r h2r
       subst h1r
       subst h2r
@@ -491,22 +599,27 @@ theorem pheap_merge [LinearOrder α] {h1 h2 : BTree α} (h1r : isRoot h1)
       rw [pheap_node] at h1p ⊢
       exact ⟨h1p.1, h1p.2.1, h2p⟩
 
-/-- AFP `pheap_insert`. -/
-theorem pheap_singleton [LinearOrder α] (x : α) : pheap (.node .leaf x .leaf) := by
+/-- For every label `x` over a linearly ordered `α`,
+`pheap (.node x .nil .nil)`. -/
+theorem pheap_singleton [LinearOrder α] (x : α) : pheap (.node x .nil .nil) := by
   simp [pheap, setTree]
 
-theorem pheap_insert [LinearOrder α] {x : α} {h : BTree α} (hr : isRoot h)
+theorem pheap_insert [LinearOrder α] {x : α} {h : BinaryTree α} (hr : isRoot h)
     (hp : pheap h) : pheap (insert x h) :=
   pheap_merge (by simp [isRoot]) hr (pheap_singleton x) hp
 
 /-! ### Correctness: `getMin` lemmas -/
 
-/-- AFP `get_min_min`. -/
-theorem getMin_le [LinearOrder α] (t : BTree α) (x y : α) (hx : getMin t = some x)
+/-- For a tree `t` and labels `x` and `y` over a linearly
+ordered `α`, if `getMin t = some x`, `isRoot t`, `pheap t`, and
+`y ∈ setTree t`, then `x ≤ y`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `get_min_min`.) -/
+theorem getMin_le [LinearOrder α] (t : BinaryTree α) (x y : α) (hx : getMin t = some x)
     (hr : isRoot t) (hp : pheap t) (hy : y ∈ setTree t) : x ≤ y := by
   cases t with
-  | leaf => simp [getMin_leaf] at hx
-  | node l z r =>
+  | nil => simp [getMin_leaf] at hx
+  | node z l r =>
     rw [isRoot_node] at hr
     subst hr
     simp only [getMin_node, Option.some.injEq] at hx
@@ -519,34 +632,41 @@ theorem getMin_le [LinearOrder α] (t : BTree α) (x y : α) (hx : getMin t = so
     · exact le_refl _
     · exact hp.1 y hy
 
-/-- The `IsLeast` form of the AFP's `get_min` lemma
-(`get_min h = Min_mset (mset_heap h)`). -/
-theorem getMin_isLeast [LinearOrder α] (t : BTree α) (x : α)
+/-- For a tree `t` and a label `x` over a linearly ordered `α`,
+if `getMin t = some x`, `isRoot t`, and `pheap t`, then
+`IsLeast {y | y ∈ msetTree t} x`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`.) -/
+theorem getMin_isLeast [LinearOrder α] (t : BinaryTree α) (x : α)
     (hx : getMin t = some x) (hr : isRoot t) (hp : pheap t) :
     IsLeast {y | y ∈ msetTree t} x := by
   refine ⟨getMin_mem t x hx, ?_⟩
   intro y hy
   exact getMin_le t x y hx hr hp (msetTree_mem.mp hy)
 
-/-- `getMin` is defined on every nonempty tree: the definedness clause
-of the `Priority_Queue_Merge` specifications. -/
-theorem getMin_defined (t : BTree α) (hne : msetTree t ≠ 0) :
+/-- For a binary tree `t`, if `msetTree t ≠ 0`, then
+`∃ x, getMin t = some x`. No root or heap-order hypothesis is
+assumed. -/
+theorem getMin_defined (t : BinaryTree α) (hne : msetTree t ≠ 0) :
     ∃ x, getMin t = some x := by
   cases t with
-  | leaf => simp [msetTree] at hne
-  | node l x r => exact ⟨x, rfl⟩
+  | nil => simp [msetTree] at hne
+  | node x l r => exact ⟨x, rfl⟩
 
 /-! ### Correctness: multiset lemmas -/
 
-/-- AFP `mset_link`. -/
-theorem mset_link [LinearOrder α] (t : BTree α) :
+/-- For every tree `t` over a linearly ordered `α`,
+`msetTree (link t) = msetTree t`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `mset_link`.) -/
+theorem mset_link [LinearOrder α] (t : BinaryTree α) :
     msetTree (link t) = msetTree t := by
   cases t with
-  | leaf => rfl
-  | node hsx x hs =>
+  | nil => rfl
+  | node x hsx hs =>
     cases hs with
-    | leaf => rfl
-    | node hsy y hs' =>
+    | nil => rfl
+    | node y hsy hs' =>
       by_cases hc : x < y
       · rw [link_eq_pos hc]
         simp only [msetTree_node]
@@ -555,46 +675,56 @@ theorem mset_link [LinearOrder α] (t : BTree α) :
         simp only [msetTree_node]
         ac_rfl
 
-/-- AFP `mset_pass1`. -/
-theorem mset_pass1 [LinearOrder α] (t : BTree α) :
+/-- For every tree `t` over a linearly ordered `α`,
+`msetTree (pass1 t) = msetTree t`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `mset_pass1`.) -/
+theorem mset_pass1 [LinearOrder α] (t : BinaryTree α) :
     msetTree (pass1 t) = msetTree t := by
-  induction t using BTree_ind with
+  induction t using binaryTree_ind with
   | step t ih =>
     cases t with
-    | leaf => rfl
-    | node l x r =>
+    | nil => rfl
+    | node x l r =>
       cases r with
-      | leaf => rfl
-      | node m y r' =>
+      | nil => rfl
+      | node y m r' =>
         rw [pass1_cons2, mset_link]
-        have hlt : sizeTree r' < sizeTree (BTree.node l x (BTree.node m y r')) := by
-          rw [sizeTree_node, sizeTree_node]; omega
+        have hlt : numNodes r' < numNodes (BinaryTree.node x l (BinaryTree.node y m r')) := by
+          rw [numNodes_node, numNodes_node]; omega
         simp only [msetTree_node]
         rw [ih r' hlt]
 
-/-- AFP `mset_pass2`. -/
-theorem mset_pass2 [LinearOrder α] (t : BTree α) :
+/-- For every tree `t` over a linearly ordered `α`,
+`msetTree (pass2 t) = msetTree t`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `mset_pass2`.) -/
+theorem mset_pass2 [LinearOrder α] (t : BinaryTree α) :
     msetTree (pass2 t) = msetTree t := by
   induction t with
-  | leaf => rfl
-  | node l x r ihl ihr =>
+  | nil => rfl
+  | node x l r ihl ihr =>
     rw [pass2_cons, mset_link]
     simp only [msetTree_node]
     rw [ihr]
 
-/-- AFP `mset_merge`. -/
-theorem mset_merge [LinearOrder α] {h1 h2 : BTree α} (h1r : isRoot h1)
+/-- For trees `h1` and `h2` over a linearly ordered `α`, if
+`isRoot h1` and `isRoot h2`, then
+`msetTree (merge h1 h2) = msetTree h1 + msetTree h2`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `mset_merge`.) -/
+theorem mset_merge [LinearOrder α] {h1 h2 : BinaryTree α} (h1r : isRoot h1)
     (h2r : isRoot h2) : msetTree (merge h1 h2) = msetTree h1 + msetTree h2 := by
   cases h1 with
-  | leaf =>
+  | nil =>
     rw [merge_leaf_left]
     simp [msetTree_leaf]
-  | node hsx x rx =>
+  | node x hsx rx =>
     cases h2 with
-    | leaf =>
+    | nil =>
       rw [merge_leaf_right]
       simp [msetTree_leaf]
-    | node hsy y ry =>
+    | node y hsy ry =>
       rw [isRoot_node] at h1r h2r
       subst h1r
       subst h2r
@@ -602,15 +732,16 @@ theorem mset_merge [LinearOrder α] {h1 h2 : BTree α} (h1r : isRoot h1)
       simp only [msetTree_node]
       ac_rfl
 
-/-- AFP `mset_del_min`. Note: the AFP statement reads `t ≠ Leaf` with `t`
-unbound (a typo for `h`); the Lean statement uses the meaningful form
-`getMin h = some x` together with `isRoot h` (without `isRoot`, the
-statement is false, since `del_min` discards the right child). -/
-theorem mset_delMin [LinearOrder α] {h : BTree α} (x : α) (hr : isRoot h)
+/-- For a tree `h` and a label `x` over a linearly ordered `α`,
+if `isRoot h` and `getMin h = some x`, then
+`msetTree (delMin h) = msetTree h - {x}`.
+(H. Brinkop and T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, `mset_del_min`.) -/
+theorem mset_delMin [LinearOrder α] {h : BinaryTree α} (x : α) (hr : isRoot h)
     (hx : getMin h = some x) : msetTree (delMin h) = msetTree h - {x} := by
   cases h with
-  | leaf => simp [getMin_leaf] at hx
-  | node hs z rx =>
+  | nil => simp [getMin_leaf] at hx
+  | node z hs rx =>
     rw [isRoot_node] at hr
     subst hr
     simp only [getMin_node, Option.some.injEq] at hx
@@ -619,14 +750,19 @@ theorem mset_delMin [LinearOrder α] {h : BTree α} (x : α) (hr : isRoot h)
     simp only [msetTree_leaf, add_zero]
     rw [Multiset.sub_singleton, Multiset.singleton_add, Multiset.erase_cons_head]
 
-/-! ### The `Priority_Queue_Merge` specification -/
+/-! ### Priority-queue specifications -/
 
-/-- The `Priority_Queue_Merge` specification for the Tree variant, in the
-Isabelle locale's form (`pairing: Priority_Queue_Merge` in
-`Pairing_Heap_Tree.thy`), with `invar = λh. is_root h ∧ pheap h` and
-`mset = mset_tree`, plus the definedness clause. -/
+/-- `PriorityQueueMergeSpec` holds for a linearly ordered `α`
+on the carrier `BinaryTree α`, with empty tree `BinaryTree.nil`,
+emptiness predicate `isEmpty`, operations `merge`, `insert`,
+`delMin`, and `getMin`, invariant `fun t => isRoot t ∧ pheap t`, and
+abstraction `msetTree`. The specification includes the definedness
+clause `∀ q, (isRoot q ∧ pheap q) → msetTree q ≠ 0 →
+∃ x, getMin q = some x`. (H. Brinkop and T. Nipkow, "Pairing Heap",
+AFP 2016, `Pairing_Heap_Tree.thy`, `pairing: Priority_Queue_Merge`;
+the definedness clause is derived here.) -/
 theorem priority_queue_merge_locale [LinearOrder α] :
-    PriorityQueueMergeSpec (BTree.leaf : BTree α) isEmpty merge insert delMin getMin
+    PriorityQueueMergeSpec (BinaryTree.nil : BinaryTree α) isEmpty merge insert delMin getMin
       (fun t => isRoot t ∧ pheap t) msetTree := by
   unfold PriorityQueueMergeSpec
   refine ⟨rfl, ?_, ?_, ?_, ?_, ?_, ⟨trivial, trivial⟩, ?_, ?_, ?_, ?_⟩
@@ -634,7 +770,7 @@ theorem priority_queue_merge_locale [LinearOrder α] :
     exact (msetTree_eq_zero_iff t).symm
   · intro x t hinv
     obtain ⟨hr, hp⟩ := hinv
-    have hroot : isRoot (BTree.node BTree.leaf x BTree.leaf) := by simp [isRoot]
+    have hroot : isRoot (BinaryTree.node x BinaryTree.nil BinaryTree.nil) := by simp [isRoot]
     rw [insert_eq]
     rw [mset_merge hroot hr]
     simp only [msetTree_node, msetTree_leaf, add_zero]
@@ -662,17 +798,27 @@ theorem priority_queue_merge_locale [LinearOrder α] :
     obtain ⟨hr2, hp2⟩ := hinv2
     exact ⟨isRoot_merge hr1 hr2, pheap_merge hr1 hr2 hp1 hp2⟩
 
-/-- The `Priority_Queue_Merge` specification for the Tree variant in the
-book's form (Chapter 14, Figures 14.1–14.2): the book's 9 properties,
-no `is_empty`, plus the definedness clause. -/
+/-- `PriorityQueueSpec` holds for a linearly ordered `α` on the
+carrier `BinaryTree α`, with empty tree `BinaryTree.nil`, operations
+`merge`, `insert`, `delMin`, and `getMin`, invariant
+`fun t => isRoot t ∧ pheap t`, abstraction `msetTree`, and no
+emptiness-predicate argument. The specification includes the
+definedness clause `∀ q, (isRoot q ∧ pheap q) → msetTree q ≠ 0 →
+∃ x, getMin q = some x`. (T. Nipkow (ed.), *Functional Data
+Structures and Algorithms: A Proof Assistant Approach*, ACM Books,
+2025, Chapter 14, Figures 14.1–14.2, for the specification apart
+from the definedness clause; H. Brinkop and T. Nipkow, "Pairing
+Heap", AFP 2016,
+`Pairing_Heap_Tree.thy`, for the operations and correctness facts.
+The definedness clause is derived here.) -/
 theorem priority_queue_merge_book [LinearOrder α] :
-    PriorityQueueSpec (BTree.leaf : BTree α) merge insert delMin getMin
+    PriorityQueueSpec (BinaryTree.nil : BinaryTree α) merge insert delMin getMin
       (fun t => isRoot t ∧ pheap t) msetTree := by
   unfold PriorityQueueSpec
   refine ⟨rfl, ⟨trivial, trivial⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro x t hinv
     obtain ⟨hr, hp⟩ := hinv
-    have hroot : isRoot (BTree.node BTree.leaf x BTree.leaf) := by simp [isRoot]
+    have hroot : isRoot (BinaryTree.node x BinaryTree.nil BinaryTree.nil) := by simp [isRoot]
     rw [insert_eq, mset_merge hroot hr]
     simp only [msetTree_node, msetTree_leaf, add_zero]
     exact add_comm _ _

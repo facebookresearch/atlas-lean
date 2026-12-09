@@ -19,50 +19,65 @@ module
 
 public import Mathlib.Data.List.Basic
 public import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Tactic.Cases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # The generic amortized framework
 
-The `Amortized` locale of `Amortized_Framework.thy` as a structure:
-an operation type with an arity, execution, invariant, cost,
-potential `Phi`, and amortized bound `U`, over rose-tree operation
-histories. Main results: `t_sum_a_sum` (actual cost = amortized
-cost − final potential, i.e. Ch. 19's telescoping sum),
-`t_sum_le_a_sum`, `a_le_U`, `a_sum_le_U_sum`, `t_sum_le_U_sum`,
-and the `Amortized2` transfer locale (`AmortizedTransfer`,
-`amortizedTransfer`, potential `Phi ∘ hom`). The sums below are over
-a single operation history: every occurrence in the history counts
-once, in the order the history applies it. They say nothing about an
-arbitrary persistent execution that reuses a state at no cost.
-Isabelle's `fun`
-equations for `exec` / `cost` / `U` in instantiations cover only
-arity-matching argument lists; Lean totalises them with fallbacks,
-never used on a `wf` history.
+A generic potential-method framework for operations of arbitrary
+arity. An `AmortizedData` structure records an arity, execution,
+invariant, natural-number cost, real-valued potential `Phi`, and
+real-valued amortized bound `U`, together with the invariant,
+nonnegative-potential, and per-operation bound proofs. Operation
+histories are rose trees. For a well-formed history, `t_sum_a_sum`
+is the telescoping identity, `t_sum_le_a_sum` and `a_sum_le_U_sum`
+bound its actual and amortized costs, and `t_sum_le_U_sum` combines
+them. `AmortizedTransfer` and `amortizedTransfer` transfer such a
+structure along a map between state types, with potential
+`Phi ∘ hom`.
 
-Source: the AFP entry `Amortized Complexity` (Tobias Nipkow,
-2014; BSD), `thys/Amortized_Complexity/Amortized_Framework.thy`
-(https://isa-afp.org/entries/Amortized_Complexity.html), the
-`Amortized` locale and the `Amortized2` transfer. Book: Ch. 19
-section 19.1, the potential method and the telescoping sum. The
-structure and proofs are re-established in Lean; Isabelle-derived
-names are kept for traceability.
+The sums are over a single operation history: every occurrence in
+the history counts once. They say nothing about an arbitrary
+persistent execution that reuses a state at no cost. Execution,
+cost, and bound functions are total; particular instances may give
+fallback values to argument lists whose length is not the arity,
+and the history theorems assume well-formedness where stated.
+
+References: T. Nipkow, "Amortized Complexity", Archive of Formal
+Proofs (2014, BSD), `thys/Amortized_Complexity/Amortized_Framework.thy`
+(https://isa-afp.org/entries/Amortized_Complexity.html); T. Nipkow
+(ed.), *Functional Data Structures and Algorithms: A Proof Assistant
+Approach*, ACM Books, 2025, §19.1, for a textbook treatment of the
+potential method. Names follow the terminology of the cited
+formalization where that aids traceability.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-universe u
+universe u v w
 
 namespace Cslib.Algorithms.Lean
 namespace Amortized
 
 /- ## The generic amortized framework (`Amortized_Framework.thy`) -/
 
-/-- The `Amortized` locale, as a structure: the fields are hypotheses,
-not axioms — instantiating it requires proving them. -/
-structure AmortizedData (Op State : Type u) where
+/-- An amortized structure with operation type `Op` and state type
+`State`, in independent universes. Its data are `arity : Op → ℕ`,
+`exec : Op → List State → State`, `inv : State → Prop`,
+`cost : Op → List State → ℕ`, `Phi : State → ℝ`, and
+`U : Op → List State → ℝ`. Its proof fields say that, whenever every
+state in `ss` satisfies `inv` and `ss.length = arity f`, execution
+preserves the invariant and
+`(cost f ss : ℝ) + Phi (exec f ss) - (ss.map Phi).sum ≤ U f ss`;
+they also say that `Phi` is nonnegative on invariant states.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`, locale `Amortized`.) -/
+structure AmortizedData (Op : Type u) (State : Type v) where
   arity : Op → ℕ
   exec : Op → List State → State
   inv : State → Prop
@@ -74,28 +89,39 @@ structure AmortizedData (Op State : Type u) where
   U_bound : ∀ {f ss}, (∀ s ∈ ss, inv s) → ss.length = arity f →
     (cost f ss : ℝ) + Phi (exec f ss) - (ss.map Phi).sum ≤ U f ss
 
-/-- Rose trees: operation histories. The constructor is named `T`,
-as in Isabelle's `datatype 'a rose_tree = T 'a "'a rose_tree list"`. -/
+/-- A finite rose tree over `Op`: its only constructor is
+`T f ts`, where `f : Op` and `ts` is a finite list of rose trees.
+In this framework such a tree represents an operation history.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`.) -/
 inductive RoseTree (Op : Type u) where
   | T : Op → List (RoseTree Op) → RoseTree Op
 
-variable {Op State : Type u} (A : AmortizedData Op State)
+variable {Op : Type u} {State : Type v} (A : AmortizedData Op State)
 
-/-- `wf ot`: `ot` is a well-formed operation history. -/
+/-- Well-formedness of a history for `A`, defined by
+`wf A (.T f ts) ↔ ts.length = A.arity f ∧ ∀ t ∈ ts, wf A t`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`.) -/
 def wf : RoseTree Op → Prop
   | .T f ts => ts.length = A.arity f ∧ ∀ t ∈ ts, wf t
 
 theorem wf_mk (f : Op) (ts : List (RoseTree Op)) :
     wf A (.T f ts) ↔ ts.length = A.arity f ∧ ∀ t ∈ ts, wf A t := by simp [wf]
 
-/-- `state ot`: the state after performing the history `ot`. -/
+/-- The state obtained from a history for `A`, defined recursively by
+`state A (.T f ts) = A.exec f (ts.map (state A))`. This definition
+does not assume that the history is well-formed.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`.) -/
 def state : RoseTree Op → State
   | .T f ts => A.exec f (ts.map state)
 
 theorem state_mk (f : Op) (ts : List (RoseTree Op)) :
     state A (.T f ts) = A.exec f (ts.map (state A)) := by simp [state]
 
-/-- Size of a rose tree, for well-founded induction. -/
+/-- The number of nodes in a rose tree, defined by
+`roseSize (.T f ts) = 1 + (ts.map roseSize).sum`. -/
 def roseSize : RoseTree Op → ℕ
   | .T _ ts => 1 + (ts.map roseSize).sum
 
@@ -109,8 +135,9 @@ theorem roseSize_mem_lt {ts : List (RoseTree Op)} {t : RoseTree Op} (ht : t ∈ 
     List.single_le_sum (fun _ _ => Nat.zero_le _) _ (List.mem_map_of_mem ht)
   omega
 
-/-- Custom induction principle for rose trees (Lean's `induction`
-tactic does not support nested inductives). -/
+/-- Rose-tree induction: for every predicate `P` on `RoseTree Op`, if
+`P (.T f ts)` follows from `∀ t ∈ ts, P t` for every `f` and `ts`,
+then `P ot` holds for every rose tree `ot`. -/
 theorem rose_induct {P : RoseTree Op → Prop}
     (h : ∀ f ts, (∀ t ∈ ts, P t) → P (.T f ts)) : ∀ ot, P ot := by
   intro ot
@@ -126,7 +153,10 @@ theorem rose_induct {P : RoseTree Op → Prop}
         apply ih (roseSize t) (by have := roseSize_mem_lt ht f; omega) t rfl
   exact key (roseSize ot) ot rfl
 
-/-- `inv_state`: the state of a well-formed history satisfies `inv`. -/
+/-- For every amortized structure `A` and every well-formed history
+`ot` for `A`, `A.inv (state A ot)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`, `inv_state`.) -/
 theorem inv_state {ot : RoseTree Op} (h : wf A ot) : A.inv (state A ot) := by
   induction ot using rose_induct with
   | _ f ts ih =>
@@ -138,19 +168,37 @@ theorem inv_state {ot : RoseTree Op} (h : wf A ot) : A.inv (state A ot) := by
       exact ih t ht (h.2 t ht)
     · rw [List.length_map]; exact h.1
 
-/-- `acost f ss`: the amortized cost of one operation. -/
+/-- The amortized cost of applying `f` to the argument states `ss` in
+`A`: `acost A f ss = (A.cost f ss : ℝ) + A.Phi (A.exec f ss) -
+(ss.map A.Phi).sum`. The potentials of all argument states are
+subtracted; no invariant or arity hypothesis is part of the
+definition. (T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`.) -/
 def acost (f : Op) (ss : List State) : ℝ :=
   (A.cost f ss : ℝ) + A.Phi (A.exec f ss) - (ss.map A.Phi).sum
 
-/-- `acost_sum ot`: total amortized cost of the history `ot`. -/
+/-- The total amortized cost of a history for `A`, defined by
+`acost_sum A (.T f ts) = acost A f (ts.map (state A)) +
+(ts.map (acost_sum A)).sum`. This definition does not assume
+well-formedness. (T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`.) -/
 def acost_sum : RoseTree Op → ℝ
   | .T f ts => acost A f (ts.map (state A)) + (ts.map acost_sum).sum
 
-/-- `cost_sum ot`: total actual cost of the history `ot`. -/
+/-- The total actual cost of a history for `A`, as a real number,
+defined by `cost_sum A (.T f ts) =
+(A.cost f (ts.map (state A)) : ℝ) + (ts.map (cost_sum A)).sum`.
+This definition does not assume well-formedness.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`.) -/
 def cost_sum : RoseTree Op → ℝ
   | .T f ts => (A.cost f (ts.map (state A)) : ℝ) + (ts.map cost_sum).sum
 
-/-- `U_sum ot`: total amortized bound of the history `ot`. -/
+/-- The total bound assigned to a history for `A`, defined by
+`U_sum A (.T f ts) = A.U f (ts.map (state A)) +
+(ts.map (U_sum A)).sum`. This definition does not assume
+well-formedness. (T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`.) -/
 def U_sum : RoseTree Op → ℝ
   | .T f ts => A.U f (ts.map (state A)) + (ts.map U_sum).sum
 
@@ -166,14 +214,17 @@ theorem U_sum_mk (f : Op) (ts : List (RoseTree Op)) :
     U_sum A (.T f ts) = A.U f (ts.map (state A)) + (ts.map (U_sum A)).sum := by
   simp [U_sum]
 
-theorem sum_map_sub' (ts : List (RoseTree Op)) (g h : RoseTree Op → ℝ) :
+private theorem sum_map_sub' (ts : List (RoseTree Op)) (g h : RoseTree Op → ℝ) :
     (ts.map (fun t => g t - h t)).sum = (ts.map g).sum - (ts.map h).sum := by
   induction ts with
   | nil => simp
   | cons t ts ih => simp [List.map_cons, List.sum_cons, ih]; ring
 
-/-- `t_sum_a_sum`: for one operation history, actual cost =
-amortized cost − final potential. -/
+/-- For every amortized structure `A` and every well-formed operation
+history `ot` for `A`,
+`cost_sum A ot = acost_sum A ot - A.Phi (state A ot)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`, `t_sum_a_sum`.) -/
 theorem t_sum_a_sum {ot : RoseTree Op} (hw : wf A ot) :
     cost_sum A ot = acost_sum A ot - A.Phi (state A ot) := by
   induction ot using rose_induct with
@@ -196,19 +247,29 @@ theorem t_sum_a_sum {ot : RoseTree Op} (hw : wf A ot) :
     rw [hacost, hsum, hmap]
     ring
 
-/-- `t_sum_le_a_sum`: actual cost ≤ amortized cost. -/
+/-- For every amortized structure `A` and every well-formed operation
+history `ot` for `A`, `cost_sum A ot ≤ acost_sum A ot`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`, `t_sum_le_a_sum`.) -/
 theorem t_sum_le_a_sum {ot : RoseTree Op} (hw : wf A ot) :
     cost_sum A ot ≤ acost_sum A ot := by
   have h1 := t_sum_a_sum A hw
   have h2 : 0 ≤ A.Phi (state A ot) := A.ppos (inv_state A hw)
   linarith
 
-/-- `a_le_U`: one operation's amortized cost is bounded by `U`. -/
+/-- For an amortized structure `A`, an operation `f`, and argument
+states `ss` that all satisfy `A.inv` and satisfy
+`ss.length = A.arity f`, `acost A f ss ≤ A.U f ss`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`, `a_le_U`.) -/
 theorem a_le_U {f : Op} {ss : List State} (hall : ∀ s ∈ ss, A.inv s)
     (hlen : ss.length = A.arity f) : acost A f ss ≤ A.U f ss := by
   exact A.U_bound hall hlen
 
-/-- `a_sum_le_U_sum`: total amortized cost ≤ total bound. -/
+/-- For every amortized structure `A` and every well-formed operation
+history `ot` for `A`, `acost_sum A ot ≤ U_sum A ot`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`, `a_sum_le_U_sum`.) -/
 theorem a_sum_le_U_sum {ot : RoseTree Op} (hw : wf A ot) :
     acost_sum A ot ≤ U_sum A ot := by
   induction ot using rose_induct with
@@ -225,17 +286,28 @@ theorem a_sum_le_U_sum {ot : RoseTree Op} (hw : wf A ot) :
       apply List.sum_le_sum; intro t ht; exact ih t ht (hw.2 t ht)
     linarith
 
-/-- `t_sum_le_U_sum`: for one operation history, actual cost ≤
-total bound. -/
+/-- For every amortized structure `A` and every well-formed operation
+history `ot` for `A`, `cost_sum A ot ≤ U_sum A ot`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`, `t_sum_le_U_sum`.) -/
 theorem t_sum_le_U_sum {ot : RoseTree Op} (hw : wf A ot) :
     cost_sum A ot ≤ U_sum A ot :=
   le_trans (t_sum_le_a_sum A hw) (a_sum_le_U_sum A hw)
 
 /- ## `Amortized2`: transfer of amortized analysis (`Amortized_Framework.thy`) -/
 
-/-- The `Amortized2` locale: an implementation on type `T` with a
-homomorphism `hom` to the analysed type `S`. -/
-structure AmortizedTransfer (Op S T : Type u) (Base : AmortizedData Op S) where
+/-- Data transferring an amortized structure `Base` on `S` to a state
+type `T`, with `Op`, `S`, and `T` in independent universes. It consists
+of `exec'`, `inv'`, natural-number `cost'`, real-valued `U'`, and
+`hom : T → S`. Whenever every argument satisfies `inv'` and the
+argument list has length `Base.arity f`, the proof fields say that
+`hom` commutes with execution, `exec'` preserves `inv'`, and the
+cost and bound equal those of `Base` on the mapped arguments; they
+also say that `hom` maps `inv'` states to `Base.inv` states.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`, locale `Amortized2`.) -/
+structure AmortizedTransfer (Op : Type u) (S : Type v) (T : Type w)
+    (Base : AmortizedData Op S) where
   exec' : Op → List T → T
   inv' : T → Prop
   cost' : Op → List T → ℕ
@@ -251,9 +323,14 @@ structure AmortizedTransfer (Op S T : Type u) (Base : AmortizedData Op S) where
   U'_hom : ∀ {f ts}, (∀ s ∈ ts, inv' s) → ts.length = Base.arity f →
     U' f ts = Base.U f (ts.map hom)
 
-/-- The `sublocale` in `Amortized2`: the implementation is itself an
-`AmortizedData`, with potential `Phi ∘ hom`. -/
-def amortizedTransfer {Op S T : Type u} {Base : AmortizedData Op S}
+/-- The amortized structure on `T` obtained from
+`Tr : AmortizedTransfer Op S T Base`: its arity is `Base.arity`, its
+execution, invariant, cost, and bound are `Tr.exec'`, `Tr.inv'`,
+`Tr.cost'`, and `Tr.U'`, and its potential is
+`fun t => Base.Phi (Tr.hom t)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Amortized_Framework.thy`, the `Amortized2` sublocale.) -/
+def amortizedTransfer {Op : Type u} {S : Type v} {T : Type w} {Base : AmortizedData Op S}
     (Tr : AmortizedTransfer Op S T Base) : AmortizedData Op T where
   arity := Base.arity
   exec := Tr.exec'

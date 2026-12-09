@@ -12,7 +12,7 @@ Portions of this file are adapted from:
 `thys/Amortized_Complexity/Pairing_Heap_List2_Analysis.thy` (Archive of Formal Proofs, entry `Amortized Complexity`, https://isa-afp.org/entries/Amortized_Complexity.html):
 Copyright (c) 2016 Tobias Nipkow. All rights reserved.
 Licensed under the BSD License.
-Authors: Tobias Nipkow
+Authors: Tobias Nipkow (based on Hauke Brinkop's tree proofs)
 
 `thys/Amortized_Complexity/Pairing_Heap_Tree_Analysis2.thy` (Archive of Formal Proofs, entry `Amortized Complexity`, https://isa-afp.org/entries/Amortized_Complexity.html):
 Copyright (c) 2020 Hauke Brinkop and Tobias Nipkow. All rights reserved.
@@ -27,55 +27,71 @@ Authors: Tobias Nipkow
 
 module
 
-public import CSLibExt.Algorithms.Lean.DataStructures.PairingHeap.Basic
 public import CSLibExt.Algorithms.Lean.DataStructures.PairingHeap.List2
 public import CSLibExt.Algorithms.Lean.DataStructures.PairingHeap.Tree
 public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.Framework
-public import CSLibExt.Algorithms.Lean.DataStructures.Amortized.LogLemmas
+public import MathlibExt.Analysis.SpecialFunctions.Log.LogbInequalities
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.Multiset.AddSub
-import Mathlib.Tactic
+import Mathlib.Data.List.Induction
+import Mathlib.Tactic.ByCases
+import Mathlib.Tactic.Cases
+import Mathlib.Tactic.Coe
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
-# Pairing heaps: amortized analysis (book §23.2, §23.3)
+# Pairing heaps: amortized analysis
 
-The potential-method analysis for the pairing-heap variants: the `sz`
-size function and `Φ` potential for the book version (`List2`), with
-`ΔΦ_link`, `ΔΦ_insert`, Lemma 23.2 (`ΔΦ_pass1`), Lemma 23.3
-(`ΔΦ_pass2`), Corollary 23.4, Theorem 23.1 (`ΔΦ_delMin`), and the three
-amortized bounds `A_insert` / `A_merge` / `A_delMin`; the `trees`
-representation of heaps as binary trees (§23.3), with `sz` / `Φ` as tree
-size / potential; and the simplified analysis for the binary-tree
-variant (`Tree`): `len`, the `ΔΦ` lemmas, the `T_*` functions, the `A_*`
-bounds. Both variants are packaged as `AmortizedData` instances over
-the shared operation type `Op` (`Priority_Queue_ops_merge`'s `op`),
-so the framework's `t_sum_le_U_sum` applies to each.
+Potential-method analyses of two pairing-heap representations. The
+`Tree` representation uses Mathlib `BinaryTree α`, with nodes
+`BinaryTree.node x l r`, the potential `Tree.phiTree`, and the
+right-spine length `Tree.len`. The `List2` representation uses
+`Heap α = Option (Hp α)`, with `szHp`, `szList`, and `szHeap` for size
+and `phiHp`, `phiList`, and `phiHeap` for potential. For each
+representation, this module gives potential-change bounds, the
+bounds `A_insert`, `A_merge`, and `A_delMin`
+for an assigned time plus a potential change, an `AmortizedData` value
+over the shared operation type `Op`, and the resulting bound on
+well-formed operation histories. It also gives `List2.trees` and
+`List2.treeHp`, with equations relating `BinaryTree.numNodes` and
+`Tree.phiTree` to the `List2` size and potential functions. The `Tree`
+section comes first because those equations refer to `Tree.phiTree`.
+No `List1` amortized analysis is included.
 
-This file reuses the shared generic framework (`Amortized.Framework`:
-`AmortizedData`, rose-tree histories, `t_sum_le_U_sum`) and the shared
-logarithm lemmas (`Amortized.LogLemmas`: `ld_sum_inequality`, …) added
-in this PR instead of duplicating them; only the small helper
-`logb_two_nonneg_of_one_le`, which that module does not provide, is
-proved here. The `List2` time functions (`Tlink`, `Tinsert`, `Tmerge`,
-`Tpass1`, `Tpass2`, `TdelMin`, `TmergePairs`) live in
-`PairingHeap.List2`; the `Tree` time functions are defined here, next
-to the analysis that uses them.
+Operation histories use the shared `Amortized.Framework`
+(`AmortizedData`, `RoseTree`, `wf`, `cost_sum`, `U_sum`, and
+`t_sum_le_U_sum`). The logarithm inequalities are
+`Real.ld_sum_inequality` and `Real.ld_le_2ld` from
+`MathlibExt.Analysis.SpecialFunctions.Log.LogbInequalities`.
 
-File order note: the `Tree` section comes first because the `List2`
-§23.3 mapping (`phiHp_tree`) refers to `Tree.phiTree`.
+The cost model counts only the stated time functions:
+`Tree.Tinsert`, `Tree.Tmerge`, and `Tree.TdelMin` from this module,
+and `List2.Tinsert`, `List2.Tmerge`, and `List2.TdelMin` from
+`PairingHeap.List2`. `Tree.Tlink`, `Tree.Tpass1`, and `Tree.Tpass2`
+are also defined in this module; the two pass functions occur in
+`Tree.TdelMin`. Insert and merge are assigned `0` in both
+representations. The `A_*` bounds and the history cost sums are about
+these assigned values, not total runtime. The history theorems assume
+`wf`; the execution, cost, and bound functions are total, and their
+docstrings state the fallback values for argument lists that do not
+have a specified shape. No heap-order (`pheap`) hypothesis is assumed
+in this module. `Tree.isRoot` hypotheses appear only where stated; the
+`Tree` instance invariant is `isRoot`, and the `List2` instance
+invariant is `fun _ => True`.
 
-Source: the AFP entry `Amortized Complexity` (BSD),
-`thys/Amortized_Complexity/Pairing_Heap_List2_Analysis.thy` (Tobias
-Nipkow, 2016) and `Pairing_Heap_Tree_Analysis2.thy` (Hauke Brinkop and
-Tobias Nipkow, 2020)
-(https://isa-afp.org/entries/Amortized_Complexity.html), for the `ΔΦ`
-lemmas and the `A_*` bounds, with the operation type from
-`Priority_Queue_ops_merge.thy` in the same entry; the generic framework
-and the logarithm lemmas are the `Amortized.Framework` /
-`Amortized.LogLemmas` modules added in this PR. Book: Ch. 23 §23.2–§23.3
-(pp. 257–264) with Appendix B.11 for the time functions. The definitions
-and proofs are re-established in Lean; Isabelle-derived names are kept
-for traceability to those sources.
+References: T. Nipkow (ed.), *Functional Data Structures and
+Algorithms: A Proof Assistant Approach*, ACM Books, 2025, Chapter 23,
+§§23.2–23.3; Archive of Formal Proofs entry `Amortized Complexity`
+(BSD, https://isa-afp.org/entries/Amortized_Complexity.html),
+`thys/Amortized_Complexity/Pairing_Heap_List2_Analysis.thy`
+(Tobias Nipkow, 2016, based on Hauke Brinkop's tree proofs),
+`thys/Amortized_Complexity/Pairing_Heap_Tree_Analysis2.thy`
+(Hauke Brinkop and Tobias Nipkow, 2020), and
+`thys/Amortized_Complexity/Priority_Queue_ops_merge.thy`
+(Tobias Nipkow, 2014).
 -/
 
 @[expose] public section
@@ -88,608 +104,714 @@ namespace Cslib.Algorithms.Lean
 namespace PairingHeap
 
 open Cslib.Algorithms.Lean.Amortized
+open BinaryTree
 
 variable {α : Type u}
 
-/-- The operations of the amortized framework
-(`Priority_Queue_ops_merge`'s `'a op`). -/
+/-- The four pairing-heap operations over an element type `β`:
+`Empty`, `Insert x` for `x : β`, `DelMin`, and `Merge`. Only `Insert`
+carries data; argument states are not stored in an `Op`.
+(`Priority_Queue_ops_merge.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `op`.) -/
 inductive Op (β : Type u) where
   | Empty : Op β
   | Insert : β → Op β
   | DelMin : Op β
   | Merge : Op β
 
-/-- `arity` from `Priority_Queue_ops_merge.thy`. -/
+/-- The number of argument states of an operation, defined by
+`arityOp .Empty = 0`, `arityOp (.Insert x) = 1` for every `x`,
+`arityOp .DelMin = 1`, and `arityOp .Merge = 2`.
+(`Priority_Queue_ops_merge.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `arity`.) -/
 def arityOp : Op α → ℕ
   | .Empty => 0
   | .Insert _ => 1
   | .DelMin => 1
   | .Merge => 2
 
-/-- `0 ≤ log₂ x` for `1 ≤ x`. -/
-theorem logb_two_nonneg_of_one_le {x : ℝ} (hx : 1 ≤ x) :
-    0 ≤ Real.logb 2 x :=
-  Real.logb_nonneg (by norm_num) hx
-
 namespace Tree
 
-/-- The potential on binary trees (book §23.3): `Φ leaf = 0`,
-`Φ ⟨l; x; r⟩ = lg |⟨l; x; r⟩| + Φ l + Φ r`. The summands are written
-in the AFP's order (`Pairing_Heap_List1_Analysis1.thy`:
-`Φ (Node l x r) = log 2 (size (Node l x r)) + Φ l + Φ r`); addition is
-commutative, so this is the same function. -/
-noncomputable def phiTree : BTree α → ℝ
-  | .leaf => 0
-  | .node l x r => Real.logb 2 ((sizeTree (BTree.node l x r) : ℝ)) + phiTree l + phiTree r
+/-- The real-valued potential on Mathlib `BinaryTree α`, defined by
+`phiTree .nil = 0` and
+`phiTree (.node x l r) =
+Real.logb 2 ((numNodes (.node x l r) : ℝ)) + phiTree l + phiTree r`.
+The node arguments are in Mathlib's order `x`, `l`, `r`, and the
+logarithm argument is the cast of `numNodes` of the whole node.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*,
+§23.3.) -/
+noncomputable def phiTree : BinaryTree α → ℝ
+  | .nil => 0
+  | .node x l r => Real.logb 2 ((numNodes (BinaryTree.node x l r) : ℝ)) + phiTree l + phiTree r
 
-theorem phiTree_leaf : phiTree (BTree.leaf : BTree α) = 0 := by simp [phiTree]
+theorem phiTree_leaf : phiTree (BinaryTree.nil : BinaryTree α) = 0 := by simp [phiTree]
 
-theorem phiTree_node (l r : BTree α) (x : α) :
-    phiTree (BTree.node l x r) =
-      Real.logb 2 ((sizeTree (BTree.node l x r) : ℝ)) + phiTree l + phiTree r := by
+theorem phiTree_node (l r : BinaryTree α) (x : α) :
+    phiTree (BinaryTree.node x l r) =
+      Real.logb 2 ((numNodes (BinaryTree.node x l r) : ℝ)) + phiTree l + phiTree r := by
   simp [phiTree]
 
-theorem phiTree_nonneg (t : BTree α) : 0 ≤ phiTree t := by
+theorem phiTree_nonneg (t : BinaryTree α) : 0 ≤ phiTree t := by
   induction t with
-  | leaf => rw [phiTree_leaf]
-  | node l x r ihl ihr =>
+  | nil => rw [phiTree_leaf]
+  | node x l r ihl ihr =>
     rw [phiTree_node]
-    have hlog : 0 ≤ Real.logb 2 ((sizeTree (BTree.node l x r) : ℝ)) := by
-      apply logb_two_nonneg_of_one_le
-      have h1 : (1 : ℕ) ≤ sizeTree (BTree.node l x r) := by
-        rw [sizeTree_node]; omega
+    have hlog : 0 ≤ Real.logb 2 ((numNodes (BinaryTree.node x l r) : ℝ)) := by
+      apply Real.logb_nonneg (by norm_num)
+      have h1 : (1 : ℕ) ≤ numNodes (BinaryTree.node x l r) := by
+        rw [numNodes_node]; omega
       exact_mod_cast h1
     linarith
 
-/-! ### Amortized analysis: `Pairing_Heap_Tree_Analysis2.thy` -/
+/-! ### Potential, size, and right-spine length -/
 
-/-- AFP `len`: the length of the right spine of a binary tree. -/
-def len : BTree α → ℕ
-  | .leaf => 0
+/-- The right-spine length of a binary tree, defined by
+`len .nil = 0` and `len (.node x l r) = 1 + len r` for every `x`, `l`,
+and `r`. (`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs
+entry `Amortized Complexity`, `len`.) -/
+def len : BinaryTree α → ℕ
+  | .nil => 0
   | .node _ _ r => 1 + len r
 
-theorem len_leaf : len (BTree.leaf : BTree α) = 0 := rfl
+theorem len_leaf : len (BinaryTree.nil : BinaryTree α) = 0 := rfl
 
-theorem len_node (l r : BTree α) (x : α) :
-    len (.node l x r) = 1 + len r := rfl
+theorem len_node (l r : BinaryTree α) (x : α) :
+    len (.node x l r) = 1 + len r := rfl
 
-/-- AFP `link_size[simp]`: linking preserves size. -/
-theorem link_size [LinearOrder α] (hp : BTree α) :
-    sizeTree (link hp) = sizeTree hp := by
+/-- With `[LinearOrder α]`, for every `hp : BinaryTree α`,
+`numNodes (link hp) = numNodes hp`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `link_size`.) -/
+theorem link_size [LinearOrder α] (hp : BinaryTree α) :
+    numNodes (link hp) = numNodes hp := by
   cases hp with
-  | leaf => rfl
-  | node hsx x r =>
+  | nil => rfl
+  | node x hsx r =>
     cases r with
-    | leaf => rfl
-    | node hsy y hs =>
+    | nil => rfl
+    | node y hsy hs =>
       by_cases hc : x < y
-      · rw [link_eq_pos hc]; simp only [sizeTree_node]; omega
-      · rw [link_eq_neg hc]; simp only [sizeTree_node]; omega
+      · rw [link_eq_pos hc]; simp only [numNodes_node]; omega
+      · rw [link_eq_neg hc]; simp only [numNodes_node]; omega
 
-/-- AFP `size_pass1`: `pass1` preserves size. -/
-theorem size_pass1 [LinearOrder α] (hs : BTree α) :
-    sizeTree (pass1 hs) = sizeTree hs := by
-  induction hs using BTree_ind with
+/-- With `[LinearOrder α]`, for every `hs : BinaryTree α`,
+`numNodes (pass1 hs) = numNodes hs`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `size_pass1`.) -/
+theorem size_pass1 [LinearOrder α] (hs : BinaryTree α) :
+    numNodes (pass1 hs) = numNodes hs := by
+  induction hs using binaryTree_ind with
   | step t ih =>
     cases t with
-    | leaf => rfl
-    | node l x r =>
+    | nil => rfl
+    | node x l r =>
       cases r with
-      | leaf => rfl
-      | node m y r' =>
+      | nil => rfl
+      | node y m r' =>
         rw [pass1_cons2, link_size]
-        have hlt : sizeTree r' < sizeTree (BTree.node l x (BTree.node m y r')) := by
-          simp only [sizeTree_node]; omega
-        simp only [sizeTree_node]
+        have hlt : numNodes r' < numNodes (BinaryTree.node x l (BinaryTree.node y m r')) := by
+          simp only [numNodes_node]; omega
+        simp only [numNodes_node]
         rw [ih r' hlt]
 
-/-- AFP `size_pass2`: `pass2` preserves size. -/
-theorem size_pass2 [LinearOrder α] (hs : BTree α) :
-    sizeTree (pass2 hs) = sizeTree hs := by
+/-- With `[LinearOrder α]`, for every `hs : BinaryTree α`,
+`numNodes (pass2 hs) = numNodes hs`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `size_pass2`.) -/
+theorem size_pass2 [LinearOrder α] (hs : BinaryTree α) :
+    numNodes (pass2 hs) = numNodes hs := by
   induction hs with
-  | leaf => rfl
-  | node l x r ihl ihr =>
+  | nil => rfl
+  | node x l r ihl ihr =>
     rw [pass2_cons, link_size]
-    simp only [sizeTree_node]
+    simp only [numNodes_node]
     rw [ihr]
 
-/-- AFP `size_merge`: merging roots adds sizes. -/
-theorem size_merge [LinearOrder α] {h1 h2 : BTree α} (h1r : isRoot h1)
+/-- With `[LinearOrder α]`, for `h1 h2 : BinaryTree α` satisfying
+`isRoot h1` and `isRoot h2`,
+`numNodes (merge h1 h2) = numNodes h1 + numNodes h2`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `size_merge`.) -/
+theorem size_merge [LinearOrder α] {h1 h2 : BinaryTree α} (h1r : isRoot h1)
     (h2r : isRoot h2) :
-    sizeTree (merge h1 h2) = sizeTree h1 + sizeTree h2 := by
+    numNodes (merge h1 h2) = numNodes h1 + numNodes h2 := by
   cases h1 with
-  | leaf =>
+  | nil =>
     rw [merge_leaf_left]
-    simp [sizeTree_leaf]
-  | node hsx x rx =>
+    simp
+  | node x hsx rx =>
     cases h2 with
-    | leaf =>
+    | nil =>
       rw [merge_leaf_right]
-      simp [sizeTree_leaf]
-    | node hsy y ry =>
+      simp
+    | node y hsy ry =>
       rw [isRoot_node] at h1r h2r
       subst h1r
       subst h2r
       rw [merge_node_node, link_size]
-      simp only [sizeTree_node, sizeTree_leaf]
+      simp only [numNodes_node, numNodes_leaf]
       omega
 
-/-- The potential of a `link` of a two-level node: the potentials of the
-three subtrees plus the two log terms (the identity the AFP's `ΔΦ_merge`
-proof establishes by `simp`). Both comparisons give the same value. -/
-theorem phiTree_link [LinearOrder α] (hsx hsy hs : BTree α) (x y : α) :
-    phiTree (link (.node hsx x (.node hsy y hs))) =
+/-- With `[LinearOrder α]`, for every `hsx hsy hs : BinaryTree α` and
+`x y : α`, with no hypothesis comparing `x` and `y`,
+`phiTree (link (.node x hsx (.node y hsy hs))) =
+phiTree hsx + phiTree hsy + phiTree hs +
+Real.logb 2 (((numNodes hsx + numNodes hsy + 1 : ℕ) : ℝ)) +
+Real.logb 2 ((numNodes (.node x hsx (.node y hsy hs)) : ℝ))`.
+(Standalone form of an identity in the `ΔΦ_merge` proof in
+`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`.) -/
+theorem phiTree_link [LinearOrder α] (hsx hsy hs : BinaryTree α) (x y : α) :
+    phiTree (link (.node x hsx (.node y hsy hs))) =
       phiTree hsx + phiTree hsy + phiTree hs
-        + Real.logb 2 ((sizeTree hsx + sizeTree hsy + 1 : ℕ) : ℝ)
-        + Real.logb 2 ((sizeTree (.node hsx x (.node hsy y hs)) : ℕ) : ℝ) := by
+        + Real.logb 2 ((numNodes hsx + numNodes hsy + 1 : ℕ) : ℝ)
+        + Real.logb 2 ((numNodes (.node x hsx (.node y hsy hs)) : ℕ) : ℝ) := by
   by_cases hc : x < y
-  · have hsize : sizeTree (.node (.node hsy y hsx) x hs) =
-        sizeTree (.node hsx x (.node hsy y hs)) := by
-      simp only [sizeTree_node]; omega
+  · have hsize : numNodes (.node x (.node y hsy hsx) hs) =
+        numNodes (.node x hsx (.node y hsy hs)) := by
+      simp only [numNodes_node]; omega
     rw [link_eq_pos hc]
     simp only [phiTree_node]
     rw [hsize]
-    simp only [sizeTree_node]
+    simp only [numNodes_node]
     ring_nf
-  · have hsize : sizeTree (.node (.node hsx x hsy) y hs) =
-        sizeTree (.node hsx x (.node hsy y hs)) := by
-      simp only [sizeTree_node]; omega
+  · have hsize : numNodes (.node y (.node x hsx hsy) hs) =
+        numNodes (.node x hsx (.node y hsy hs)) := by
+      simp only [numNodes_node]; omega
     rw [link_eq_neg hc]
     simp only [phiTree_node]
     rw [hsize]
-    simp only [sizeTree_node]
+    simp only [numNodes_node]
     ring_nf
 
-/-- AFP `ΔΦ_insert`: inserting increases the potential by at most
-`log 2 (size h + 1)`. -/
-theorem deltaPhi_insert [LinearOrder α] {hp : BTree α} (x : α)
+/-- With `[LinearOrder α]`, for `x : α` and `hp : BinaryTree α`
+satisfying `isRoot hp`,
+`phiTree (insert x hp) - phiTree hp ≤
+Real.logb 2 ((numNodes hp : ℝ) + 1)`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `ΔΦ_insert`.) -/
+theorem deltaPhi_insert [LinearOrder α] {hp : BinaryTree α} (x : α)
     (hr : isRoot hp) :
-    phiTree (insert x hp) - phiTree hp ≤ Real.logb 2 ((sizeTree hp : ℝ) + 1) := by
+    phiTree (insert x hp) - phiTree hp ≤ Real.logb 2 ((numNodes hp : ℝ) + 1) := by
   cases hp with
-  | leaf =>
+  | nil =>
     rw [insert_eq, merge_leaf_right]
-    simp [phiTree_node, phiTree_leaf, sizeTree_node, sizeTree_leaf]
-  | node hs y r =>
+    simp [phiTree_node, phiTree_leaf]
+  | node y hs r =>
     rw [isRoot_node] at hr
     subst hr
-    have hEq : phiTree (insert x (.node hs y .leaf)) - phiTree (.node hs y .leaf)
-        = Real.logb 2 ((sizeTree hs + 2 : ℕ) : ℝ) := by
+    have hEq : phiTree (insert x (.node y hs .nil)) - phiTree (.node y hs .nil)
+        = Real.logb 2 ((numNodes hs + 2 : ℕ) : ℝ) := by
       rw [insert_eq, merge_node_node, phiTree_link]
-      simp only [phiTree_node, phiTree_leaf, sizeTree_node, sizeTree_leaf]
+      simp only [phiTree_node, phiTree_leaf, numNodes_node, numNodes_leaf]
       ring_nf
     rw [hEq]
-    have hsize : (sizeTree (.node hs y .leaf) : ℝ) + 1 = (sizeTree hs + 2 : ℕ) := by
-      rw [sizeTree_node, sizeTree_leaf]
+    have hsize : (numNodes (.node y hs .nil) : ℝ) + 1 = (numNodes hs + 2 : ℕ) := by
+      rw [numNodes_node, numNodes_leaf]
       push_cast
       ring
     rw [hsize]
 
-/-- AFP `ΔΦ_merge`: merging two roots increases the potential by at most
-`log 2 (size h1 + size h2) + 1` (via `ld_le_2ld`'s argument:
-`log (n1 + n2 + 1) ≤ log (n1 + 1) + log (n2 + 1) + 1`, since
-`(n1 + 1)(n2 + 1) ≥ n1 + n2 + 1`). -/
-theorem deltaPhi_merge [LinearOrder α] {h1 h2 : BTree α} (hs1 hs2 : BTree α)
-    (x1 x2 : α) (hh1 : h1 = .node hs1 x1 .leaf)
-    (hh2 : h2 = .node hs2 x2 .leaf) :
+/-- With `[LinearOrder α]`, for `h1 h2 hs1 hs2 : BinaryTree α` and
+`x1 x2 : α` satisfying the equation hypotheses
+`h1 = .node x1 hs1 .nil` and `h2 = .node x2 hs2 .nil`,
+`phiTree (merge h1 h2) - phiTree h1 - phiTree h2 ≤
+Real.logb 2 (((numNodes h1 + numNodes h2 : ℕ) : ℝ)) + 1`.
+These hypotheses give the two nonempty node shapes; they are not
+stated as `isRoot` hypotheses.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `ΔΦ_merge`.) -/
+theorem deltaPhi_merge [LinearOrder α] {h1 h2 : BinaryTree α} (hs1 hs2 : BinaryTree α)
+    (x1 x2 : α) (hh1 : h1 = .node x1 hs1 .nil)
+    (hh2 : h2 = .node x2 hs2 .nil) :
     phiTree (merge h1 h2) - phiTree h1 - phiTree h2
-      ≤ Real.logb 2 ((sizeTree h1 + sizeTree h2 : ℕ) : ℝ) + 1 := by
+      ≤ Real.logb 2 ((numNodes h1 + numNodes h2 : ℕ) : ℝ) + 1 := by
   subst hh1
   subst hh2
-  have hEq : phiTree (merge (.node hs1 x1 .leaf) (.node hs2 x2 .leaf))
-      - phiTree (.node hs1 x1 .leaf) - phiTree (.node hs2 x2 .leaf)
-      = Real.logb 2 ((sizeTree hs1 + sizeTree hs2 + 1 : ℕ) : ℝ)
-        + Real.logb 2 ((sizeTree hs1 + sizeTree hs2 + 2 : ℕ) : ℝ)
-        - Real.logb 2 ((sizeTree hs1 + 1 : ℕ) : ℝ)
-        - Real.logb 2 ((sizeTree hs2 + 1 : ℕ) : ℝ) := by
+  have hEq : phiTree (merge (.node x1 hs1 .nil) (.node x2 hs2 .nil))
+      - phiTree (.node x1 hs1 .nil) - phiTree (.node x2 hs2 .nil)
+      = Real.logb 2 ((numNodes hs1 + numNodes hs2 + 1 : ℕ) : ℝ)
+        + Real.logb 2 ((numNodes hs1 + numNodes hs2 + 2 : ℕ) : ℝ)
+        - Real.logb 2 ((numNodes hs1 + 1 : ℕ) : ℝ)
+        - Real.logb 2 ((numNodes hs2 + 1 : ℕ) : ℝ) := by
     rw [merge_node_node, phiTree_link]
-    simp only [phiTree_node, phiTree_leaf, sizeTree_node, sizeTree_leaf]
+    simp only [phiTree_node, phiTree_leaf, numNodes_node, numNodes_leaf]
     ring_nf
   rw [hEq]
-  have hsize : (sizeTree (.node hs1 x1 .leaf) + sizeTree (.node hs2 x2 .leaf) : ℕ)
-      = sizeTree hs1 + sizeTree hs2 + 2 := by
-    simp only [sizeTree_node, sizeTree_leaf]; omega
-  have hlog1 : Real.logb 2 ((sizeTree hs1 + sizeTree hs2 + 2 : ℕ) : ℝ)
-      = Real.logb 2 ((sizeTree (.node hs1 x1 .leaf) + sizeTree (.node hs2 x2 .leaf) : ℕ) : ℝ) := by
+  have hsize : (numNodes (.node x1 hs1 .nil) + numNodes (.node x2 hs2 .nil) : ℕ)
+      = numNodes hs1 + numNodes hs2 + 2 := by
+    simp only [numNodes_node, numNodes_leaf]; omega
+  have hlog1 : Real.logb 2 ((numNodes hs1 + numNodes hs2 + 2 : ℕ) : ℝ)
+      = Real.logb 2 ((numNodes (.node x1 hs1 .nil) + numNodes (.node x2 hs2 .nil) : ℕ) : ℝ) := by
     rw [hsize]
   rw [hlog1]
-  have hkey : Real.logb 2 ((sizeTree hs1 + sizeTree hs2 + 1 : ℕ) : ℝ)
-      ≤ Real.logb 2 ((sizeTree hs1 + 1 : ℕ) : ℝ)
-        + Real.logb 2 ((sizeTree hs2 + 1 : ℕ) : ℝ) + 1 := by
-    have hmul : ((sizeTree hs1 + sizeTree hs2 + 1 : ℕ) : ℝ)
-        ≤ ((sizeTree hs1 + 1 : ℕ) : ℝ) * ((sizeTree hs2 + 1 : ℕ) : ℝ) := by
-      have h := Nat.zero_le (sizeTree hs1 * sizeTree hs2)
-      push_cast at h ⊢
-      nlinarith [h]
-    have hlog := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2)
-      (Nat.cast_pos.mpr (by omega : (0 : ℕ) < sizeTree hs1 + sizeTree hs2 + 1)) hmul
-    rw [Real.logb_mul (by positivity : ((sizeTree hs1 + 1 : ℕ) : ℝ) ≠ 0)
-      (by positivity : ((sizeTree hs2 + 1 : ℕ) : ℝ) ≠ 0)] at hlog
+  have hkey : Real.logb 2 ((numNodes hs1 + numNodes hs2 + 1 : ℕ) : ℝ)
+      ≤ Real.logb 2 ((numNodes hs1 + 1 : ℕ) : ℝ)
+        + Real.logb 2 ((numNodes hs2 + 1 : ℕ) : ℝ) + 1 := by
+    have h := Real.ld_le_2ld (Nat.cast_nonneg (numNodes hs1))
+      (Nat.cast_nonneg (numNodes hs2))
+    push_cast
+    rw [show (1 : ℝ) + numNodes hs1 + numNodes hs2 =
+        numNodes hs1 + numNodes hs2 + 1 by ring,
+      show (1 : ℝ) + numNodes hs1 = numNodes hs1 + 1 by ring,
+      show (1 : ℝ) + numNodes hs2 = numNodes hs2 + 1 by ring] at h
     linarith
   linarith
 
-/-- The first step of the AFP's `ΔΦ_pass1` calc: the potential change of
-one `pass1` step, in terms of the potential change at the grandchild. -/
-theorem phiTree_pass1_diff [LinearOrder α] (hs1 hs2 hs : BTree α) (x y : α) :
-    phiTree (pass1 (.node hs1 x (.node hs2 y hs))) - phiTree (.node hs1 x (.node hs2 y hs))
-      = phiTree (pass1 hs) + Real.logb 2 ((sizeTree hs1 + sizeTree hs2 + 1 : ℕ) : ℝ)
-        - phiTree hs - Real.logb 2 ((sizeTree hs2 + sizeTree hs + 1 : ℕ) : ℝ) := by
+/-- With `[LinearOrder α]`, for every `hs1 hs2 hs : BinaryTree α` and
+`x y : α`,
+`phiTree (pass1 (.node x hs1 (.node y hs2 hs))) -
+phiTree (.node x hs1 (.node y hs2 hs)) =
+phiTree (pass1 hs) +
+Real.logb 2 (((numNodes hs1 + numNodes hs2 + 1 : ℕ) : ℝ)) -
+phiTree hs -
+Real.logb 2 (((numNodes hs2 + numNodes hs + 1 : ℕ) : ℝ))`.
+(Standalone form of a step in the `ΔΦ_pass1` proof in
+`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`.) -/
+theorem phiTree_pass1_diff [LinearOrder α] (hs1 hs2 hs : BinaryTree α) (x y : α) :
+    phiTree (pass1 (.node x hs1 (.node y hs2 hs))) - phiTree (.node x hs1 (.node y hs2 hs))
+      = phiTree (pass1 hs) + Real.logb 2 ((numNodes hs1 + numNodes hs2 + 1 : ℕ) : ℝ)
+        - phiTree hs - Real.logb 2 ((numNodes hs2 + numNodes hs + 1 : ℕ) : ℝ) := by
   rw [pass1_cons2, phiTree_link]
-  have hsize : sizeTree (.node hs1 x (.node hs2 y (pass1 hs)))
-      = sizeTree (.node hs1 x (.node hs2 y hs)) := by
-    simp only [sizeTree_node]
+  have hsize : numNodes (.node x hs1 (.node y hs2 (pass1 hs)))
+      = numNodes (.node x hs1 (.node y hs2 hs)) := by
+    simp only [numNodes_node]
     rw [size_pass1]
   rw [hsize]
-  simp only [phiTree_node, sizeTree_node]
+  simp only [phiTree_node, numNodes_node]
   ring_nf
 
-/-- AFP `ΔΦ_pass1`: `Φ (pass1 hs) − Φ hs ≤ 2·log 2 (size hs + 1) − len hs + 2`.
-The AFP proof is a four-step `also have` calc over `logb`; here each step
-is a named `have` and the cascade is closed by one `linarith`. -/
-theorem deltaPhi_pass1 [LinearOrder α] (hs : BTree α) :
+/-- With `[LinearOrder α]`, for every `hs : BinaryTree α`,
+`phiTree (pass1 hs) - phiTree hs ≤
+2 * Real.logb 2 ((numNodes hs : ℝ) + 1) - (len hs : ℝ) + 2`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `ΔΦ_pass1`.) -/
+theorem deltaPhi_pass1 [LinearOrder α] (hs : BinaryTree α) :
     phiTree (pass1 hs) - phiTree hs
-      ≤ 2 * Real.logb 2 ((sizeTree hs : ℝ) + 1) - (len hs : ℝ) + 2 := by
-  induction hs using BTree_ind with
+      ≤ 2 * Real.logb 2 ((numNodes hs : ℝ) + 1) - (len hs : ℝ) + 2 := by
+  induction hs using binaryTree_ind with
   | step t ih =>
     cases t with
-    | leaf =>
-      rw [pass1_leaf, phiTree_leaf, len_leaf, sizeTree_leaf]
+    | nil =>
+      rw [pass1_leaf, phiTree_leaf, len_leaf, numNodes_leaf]
       norm_num [Real.logb_one]
-    | node hs1 x r =>
+    | node x hs1 r =>
       cases r with
-      | leaf =>
+      | nil =>
         rw [pass1_node_leaf, sub_self]
-        have hnonneg : 0 ≤ Real.logb 2 ((sizeTree (.node hs1 x .leaf) : ℝ) + 1) :=
+        have hnonneg : 0 ≤ Real.logb 2 ((numNodes (.node x hs1 .nil) : ℝ) + 1) :=
           Real.logb_nonneg (by norm_num : (1 : ℝ) < 2) (by
-            have h0 : (0 : ℝ) ≤ (sizeTree (.node hs1 x .leaf) : ℝ) := by positivity
+            have h0 : (0 : ℝ) ≤ (numNodes (.node x hs1 .nil) : ℝ) := by positivity
             linarith)
-        have hlen : ((len (.node hs1 x .leaf) : ℕ) : ℝ) = 1 := by
+        have hlen : ((len (.node x hs1 .nil) : ℕ) : ℝ) = 1 := by
           rw [len_node, len_leaf]; norm_num
         rw [hlen]
         linarith
-      | node hs2 y hs =>
-        have hlt : sizeTree hs < sizeTree (.node hs1 x (.node hs2 y hs)) := by
-          simp only [sizeTree_node]; omega
+      | node y hs2 hs =>
+        have hlt : numNodes hs < numNodes (.node x hs1 (.node y hs2 hs)) := by
+          simp only [numNodes_node]; omega
         have hIH := ih hs hlt
         have hIH' : phiTree (pass1 hs) - phiTree hs
-            ≤ 2 * Real.logb 2 ((sizeTree hs + 1 : ℕ) : ℝ) - (len hs : ℝ) + 2 := by
-          have hcast : ((sizeTree hs + 1 : ℕ) : ℝ) = (sizeTree hs : ℝ) + 1 := by
+            ≤ 2 * Real.logb 2 ((numNodes hs + 1 : ℕ) : ℝ) - (len hs : ℝ) + 2 := by
+          have hcast : ((numNodes hs + 1 : ℕ) : ℝ) = (numNodes hs : ℝ) + 1 := by
             push_cast; ring
           rw [hcast]
           exact hIH
         have hstep := phiTree_pass1_diff hs1 hs2 hs x y
-        have hsum := ld_sum_inequality
-          (show (0 : ℝ) < ((sizeTree hs1 + sizeTree hs2 + 1 : ℕ) : ℝ) from
+        have hsum := Real.ld_sum_inequality
+          (show (0 : ℝ) < ((numNodes hs1 + numNodes hs2 + 1 : ℕ) : ℝ) from
             Nat.cast_pos.mpr (by omega))
-          (show (0 : ℝ) < ((sizeTree hs + 1 : ℕ) : ℝ) from
+          (show (0 : ℝ) < ((numNodes hs + 1 : ℕ) : ℝ) from
             Nat.cast_pos.mpr (by omega))
-        have harg : ((sizeTree hs1 + sizeTree hs2 + 1 : ℕ) : ℝ)
-            + ((sizeTree hs + 1 : ℕ) : ℝ)
-            = ((sizeTree hs1 + sizeTree hs2 + sizeTree hs + 2 : ℕ) : ℝ) := by
+        have harg : ((numNodes hs1 + numNodes hs2 + 1 : ℕ) : ℝ)
+            + ((numNodes hs + 1 : ℕ) : ℝ)
+            = ((numNodes hs1 + numNodes hs2 + numNodes hs + 2 : ℕ) : ℝ) := by
           push_cast; ring
         rw [harg] at hsum
-        have hmono1 : Real.logb 2 ((sizeTree hs + 1 : ℕ) : ℝ)
-            ≤ Real.logb 2 ((sizeTree hs2 + sizeTree hs + 1 : ℕ) : ℝ) :=
+        have hmono1 : Real.logb 2 ((numNodes hs + 1 : ℕ) : ℝ)
+            ≤ Real.logb 2 ((numNodes hs2 + numNodes hs + 1 : ℕ) : ℝ) :=
           Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2)
             (Nat.cast_pos.mpr (by omega))
             (by push_cast
-                have h0 : (0 : ℝ) ≤ (sizeTree hs2 : ℝ) := by positivity
+                have h0 : (0 : ℝ) ≤ (numNodes hs2 : ℝ) := by positivity
                 linarith)
-        have hsize : sizeTree (.node hs1 x (.node hs2 y hs))
-            = sizeTree hs1 + sizeTree hs2 + sizeTree hs + 2 := by
-          simp only [sizeTree_node]; omega
-        have hmono2 : Real.logb 2 ((sizeTree hs1 + sizeTree hs2 + sizeTree hs + 2 : ℕ) : ℝ)
-            ≤ Real.logb 2 ((sizeTree (.node hs1 x (.node hs2 y hs)) : ℝ) + 1) := by
+        have hsize : numNodes (.node x hs1 (.node y hs2 hs))
+            = numNodes hs1 + numNodes hs2 + numNodes hs + 2 := by
+          simp only [numNodes_node]; omega
+        have hmono2 : Real.logb 2 ((numNodes hs1 + numNodes hs2 + numNodes hs + 2 : ℕ) : ℝ)
+            ≤ Real.logb 2 ((numNodes (.node x hs1 (.node y hs2 hs)) : ℝ) + 1) := by
           apply Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2)
             (Nat.cast_pos.mpr (by omega))
           rw [hsize]
           push_cast
-          have h0 : (0 : ℝ) ≤ (sizeTree hs1 : ℝ) := by positivity
-          have h1 : (0 : ℝ) ≤ (sizeTree hs2 : ℝ) := by positivity
-          have h2 : (0 : ℝ) ≤ (sizeTree hs : ℝ) := by positivity
+          have h0 : (0 : ℝ) ≤ (numNodes hs1 : ℝ) := by positivity
+          have h1 : (0 : ℝ) ≤ (numNodes hs2 : ℝ) := by positivity
+          have h2 : (0 : ℝ) ≤ (numNodes hs : ℝ) := by positivity
           linarith
-        have hgoal : (len (.node hs1 x (.node hs2 y hs)) : ℝ) = (len hs : ℝ) + 2 := by
-          have hlen : len (.node hs1 x (.node hs2 y hs)) = len hs + 2 := by
+        have hgoal : (len (.node x hs1 (.node y hs2 hs)) : ℝ) = (len hs : ℝ) + 2 := by
+          have hlen : len (.node x hs1 (.node y hs2 hs)) = len hs + 2 := by
             rw [len_node, len_node]; omega
           rw [hlen]; push_cast; ring
         rw [hgoal]
         linarith [hstep, hIH', hsum, hmono1, hmono2]
 
-/-- AFP `ΔΦ_pass2`: for `hs ≠ leaf`,
-`Φ (pass2 hs) − Φ hs ≤ log 2 (size hs)`. -/
-theorem deltaPhi_pass2 [LinearOrder α] {hs : BTree α} (hne : hs ≠ .leaf) :
-    phiTree (pass2 hs) - phiTree hs ≤ Real.logb 2 (sizeTree hs : ℝ) := by
-  induction hs using BTree_ind with
+/-- With `[LinearOrder α]`, for `hs : BinaryTree α` satisfying
+`hs ≠ .nil`,
+`phiTree (pass2 hs) - phiTree hs ≤ Real.logb 2 (numNodes hs : ℝ)`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `ΔΦ_pass2`.) -/
+theorem deltaPhi_pass2 [LinearOrder α] {hs : BinaryTree α} (hne : hs ≠ .nil) :
+    phiTree (pass2 hs) - phiTree hs ≤ Real.logb 2 (numNodes hs : ℝ) := by
+  induction hs using binaryTree_ind with
   | step t ih =>
     cases t with
-    | leaf =>
+    | nil =>
       exact absurd rfl hne
-    | node hs1 x hs' =>
+    | node x hs1 hs' =>
       cases hs' with
-      | leaf =>
+      | nil =>
         rw [pass2_cons, pass2_leaf, link_node_leaf, sub_self]
         apply Real.logb_nonneg (by norm_num : (1 : ℝ) < 2)
-        rw [sizeTree_node, sizeTree_leaf]
+        rw [numNodes_node, numNodes_leaf]
         push_cast
-        have h0 : (0 : ℝ) ≤ (sizeTree hs1 : ℝ) := by positivity
+        have h0 : (0 : ℝ) ≤ (numNodes hs1 : ℝ) := by positivity
         linarith
-      | node hs2 y r =>
+      | node y hs2 r =>
         obtain ⟨hs3, a, hpass⟩ := pass2_struct (hs1 := hs2) (x := y) (hs := r)
-        have hne' : (BTree.node hs2 y r : BTree α) ≠ BTree.leaf := by simp
-        have hlt : sizeTree (.node hs2 y r)
-            < sizeTree (.node hs1 x (.node hs2 y r)) := by
-          simp only [sizeTree_node]; omega
-        have hIH := ih (.node hs2 y r) hlt hne'
-        have hsizepass : sizeTree (pass2 (.node hs2 y r)) = sizeTree (.node hs2 y r) :=
+        have hne' : (BinaryTree.node y hs2 r : BinaryTree α) ≠ BinaryTree.nil := by simp
+        have hlt : numNodes (.node y hs2 r)
+            < numNodes (.node x hs1 (.node y hs2 r)) := by
+          simp only [numNodes_node]; omega
+        have hIH := ih (.node y hs2 r) hlt hne'
+        have hsizepass : numNodes (pass2 (.node y hs2 r)) = numNodes (.node y hs2 r) :=
           size_pass2 _
         rw [hpass] at hsizepass
-        simp only [sizeTree_node, sizeTree_leaf] at hsizepass
-        have heq : phiTree (pass2 (.node hs1 x (.node hs2 y r)))
-            - phiTree (.node hs1 x (.node hs2 y r))
-            = (phiTree (pass2 (.node hs2 y r)) - phiTree (.node hs2 y r))
-              + Real.logb 2 ((sizeTree hs1 + sizeTree (.node hs2 y r) : ℕ) : ℝ)
-              - Real.logb 2 ((sizeTree (.node hs2 y r) : ℕ) : ℝ) := by
+        simp only [numNodes_node, numNodes_leaf] at hsizepass
+        have heq : phiTree (pass2 (.node x hs1 (.node y hs2 r)))
+            - phiTree (.node x hs1 (.node y hs2 r))
+            = (phiTree (pass2 (.node y hs2 r)) - phiTree (.node y hs2 r))
+              + Real.logb 2 ((numNodes hs1 + numNodes (.node y hs2 r) : ℕ) : ℝ)
+              - Real.logb 2 ((numNodes (.node y hs2 r) : ℕ) : ℝ) := by
           rw [pass2_cons, hpass, phiTree_link]
-          have hsize2 : sizeTree (.node hs1 x (.node hs3 a .leaf))
-              = sizeTree (.node hs1 x (.node hs2 y r)) := by
-            simp only [sizeTree_node, sizeTree_leaf]
+          have hsize2 : numNodes (.node x hs1 (.node a hs3 .nil))
+              = numNodes (.node x hs1 (.node y hs2 r)) := by
+            simp only [numNodes_node, numNodes_leaf]
             omega
           rw [hsize2]
-          simp only [phiTree_node, phiTree_leaf, sizeTree_node, sizeTree_leaf]
-          have hcast : ((sizeTree hs1 + sizeTree hs3 + 1 : ℕ) : ℝ)
-              = ((sizeTree hs1 + (sizeTree hs2 + sizeTree r + 1) : ℕ) : ℝ) := by
+          simp only [phiTree_node, phiTree_leaf, numNodes_node, numNodes_leaf]
+          have hcast : ((numNodes hs1 + numNodes hs3 + 1 : ℕ) : ℝ)
+              = ((numNodes hs1 + (numNodes hs2 + numNodes r + 1) : ℕ) : ℝ) := by
             exact_mod_cast
-              (by omega : sizeTree hs1 + sizeTree hs3 + 1
-                = sizeTree hs1 + (sizeTree hs2 + sizeTree r + 1))
-          have hcast2 : ((sizeTree hs3 + 0 + 1 : ℕ) : ℝ)
-              = ((sizeTree hs2 + sizeTree r + 1 : ℕ) : ℝ) := by
+              (by omega : numNodes hs1 + numNodes hs3 + 1
+                = numNodes hs1 + (numNodes hs2 + numNodes r + 1))
+          have hcast2 : ((numNodes hs3 + 0 + 1 : ℕ) : ℝ)
+              = ((numNodes hs2 + numNodes r + 1 : ℕ) : ℝ) := by
             exact_mod_cast hsizepass
           rw [hcast, hcast2]
           ring_nf
         rw [heq]
-        have hpos : (0 : ℝ) < ((sizeTree hs1 + sizeTree (.node hs2 y r) : ℕ) : ℝ) := by
-          have h : (0 : ℕ) < sizeTree hs1 + sizeTree (.node hs2 y r) := by
-            rw [sizeTree_node]; omega
+        have hpos : (0 : ℝ) < ((numNodes hs1 + numNodes (.node y hs2 r) : ℕ) : ℝ) := by
+          have h : (0 : ℕ) < numNodes hs1 + numNodes (.node y hs2 r) := by
+            rw [numNodes_node]; omega
           exact_mod_cast h
-        have hle : ((sizeTree hs1 + sizeTree (.node hs2 y r) : ℕ) : ℝ)
-            ≤ ((sizeTree (.node hs1 x (.node hs2 y r)) : ℕ) : ℝ) := by
-          have hsizeh : sizeTree (.node hs1 x (.node hs2 y r))
-              = sizeTree hs1 + sizeTree (.node hs2 y r) + 1 := by
-            simp only [sizeTree_node]
+        have hle : ((numNodes hs1 + numNodes (.node y hs2 r) : ℕ) : ℝ)
+            ≤ ((numNodes (.node x hs1 (.node y hs2 r)) : ℕ) : ℝ) := by
+          have hsizeh : numNodes (.node x hs1 (.node y hs2 r))
+              = numNodes hs1 + numNodes (.node y hs2 r) + 1 := by
+            simp only [numNodes_node]
           rw [hsizeh]; push_cast
-          have h0 : (0 : ℝ) ≤ (sizeTree hs1 : ℝ) := by positivity
-          have h1 : (0 : ℝ) ≤ (sizeTree (.node hs2 y r) : ℝ) := by positivity
+          have h0 : (0 : ℝ) ≤ (numNodes hs1 : ℝ) := by positivity
+          have h1 : (0 : ℝ) ≤ (numNodes (.node y hs2 r) : ℝ) := by positivity
           linarith
         have hmono := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) hpos hle
         linarith [hIH, hmono]
 
-/-- AFP `ΔΦ_pass2'`: the corollary `Φ (pass2 hs) − Φ hs ≤ log 2 (size hs + 1)`
-for all `hs` (the `hs = leaf` case is trivial). -/
-theorem deltaPhi_pass2' [LinearOrder α] (hs : BTree α) :
-    phiTree (pass2 hs) - phiTree hs ≤ Real.logb 2 ((sizeTree hs : ℝ) + 1) := by
+/-- With `[LinearOrder α]`, for every `hs : BinaryTree α`, including
+`.nil`, `phiTree (pass2 hs) - phiTree hs ≤
+Real.logb 2 ((numNodes hs : ℝ) + 1)`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `ΔΦ_pass2'`.) -/
+theorem deltaPhi_pass2' [LinearOrder α] (hs : BinaryTree α) :
+    phiTree (pass2 hs) - phiTree hs ≤ Real.logb 2 ((numNodes hs : ℝ) + 1) := by
   cases hs with
-  | leaf =>
-    rw [pass2_leaf, phiTree_leaf, sizeTree_leaf]
+  | nil =>
+    rw [pass2_leaf, phiTree_leaf, numNodes_leaf]
     norm_num [Real.logb_one]
-  | node hs1 x hs' =>
-    have h := deltaPhi_pass2 (hs := .node hs1 x hs') (by simp)
-    have hmono : Real.logb 2 ((sizeTree (.node hs1 x hs') : ℕ) : ℝ)
-        ≤ Real.logb 2 ((sizeTree (.node hs1 x hs') : ℝ) + 1) := by
+  | node x hs1 hs' =>
+    have h := deltaPhi_pass2 (hs := .node x hs1 hs') (by simp)
+    have hmono : Real.logb 2 ((numNodes (.node x hs1 hs') : ℕ) : ℝ)
+        ≤ Real.logb 2 ((numNodes (.node x hs1 hs') : ℝ) + 1) := by
       apply Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2)
-        (Nat.cast_pos.mpr (by rw [sizeTree_node]; omega))
-      have h0 : (0 : ℝ) ≤ (sizeTree (.node hs1 x hs') : ℝ) := by positivity
+        (Nat.cast_pos.mpr (by rw [numNodes_node]; omega))
+      have h0 : (0 : ℝ) ≤ (numNodes (.node x hs1 hs') : ℝ) := by positivity
       linarith
     linarith
 
-/-- AFP `ΔΦ_del_min`: `Φ (del_min (node hs x leaf)) − Φ (node hs x leaf)
-≤ 2·log 2 (size hs + 1) − len hs + 2`. -/
-theorem deltaPhi_delMin [LinearOrder α] (hs : BTree α) (x : α) :
-    phiTree (delMin (.node hs x .leaf)) - phiTree (.node hs x .leaf)
-      ≤ 2 * Real.logb 2 ((sizeTree hs : ℝ) + 1) - (len hs : ℝ) + 2 := by
-  have hEq : phiTree (pass2 (pass1 hs)) - phiTree (.node hs x .leaf)
-      = phiTree (pass2 (pass1 hs)) - (Real.logb 2 ((sizeTree hs : ℝ) + 1) + phiTree hs) := by
-    have hsize : (sizeTree (.node hs x .leaf) : ℝ) = (sizeTree hs : ℝ) + 1 := by
-      rw [sizeTree_node, sizeTree_leaf]; push_cast; ring
+/-- With `[LinearOrder α]`, for every `hs : BinaryTree α` and `x : α`,
+`phiTree (delMin (.node x hs .nil)) - phiTree (.node x hs .nil) ≤
+2 * Real.logb 2 ((numNodes hs : ℝ) + 1) - (len hs : ℝ) + 2`.
+The bound is in terms of the left subtree `hs`; the right subtree in
+the statement is `.nil`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `ΔΦ_del_min`.) -/
+theorem deltaPhi_delMin [LinearOrder α] (hs : BinaryTree α) (x : α) :
+    phiTree (delMin (.node x hs .nil)) - phiTree (.node x hs .nil)
+      ≤ 2 * Real.logb 2 ((numNodes hs : ℝ) + 1) - (len hs : ℝ) + 2 := by
+  have hEq : phiTree (pass2 (pass1 hs)) - phiTree (.node x hs .nil)
+      = phiTree (pass2 (pass1 hs)) - (Real.logb 2 ((numNodes hs : ℝ) + 1) + phiTree hs) := by
+    have hsize : (numNodes (.node x hs .nil) : ℝ) = (numNodes hs : ℝ) + 1 := by
+      rw [numNodes_node, numNodes_leaf]; push_cast; ring
     rw [phiTree_node, hsize]
     simp only [phiTree_leaf, add_zero]
   rw [delMin_node, hEq]
   have h2 := deltaPhi_pass2' (pass1 hs)
-  have h3 : sizeTree (pass1 hs) = sizeTree hs := size_pass1 hs
+  have h3 : numNodes (pass1 hs) = numNodes hs := size_pass1 hs
   rw [h3] at h2
   have h4 := deltaPhi_pass1 hs
   linarith
 
-/-- AFP `len_link`: linking does not increase the spine length. -/
-theorem len_link [LinearOrder α] (t : BTree α) : len (link t) ≤ len t := by
+/-- With `[LinearOrder α]`, for every `t : BinaryTree α`,
+`len (link t) ≤ len t` in `ℕ`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `len_link`.) -/
+theorem len_link [LinearOrder α] (t : BinaryTree α) : len (link t) ≤ len t := by
   cases t with
-  | leaf => simp [link_leaf]
-  | node hsx x r =>
+  | nil => simp [link_leaf]
+  | node x hsx r =>
     cases r with
-    | leaf => simp [link_node_leaf]
-    | node hsy y hs =>
+    | nil => simp [link_node_leaf]
+    | node y hsy hs =>
       by_cases hc : x < y
       · rw [link_eq_pos hc]
         simp only [len_node]; omega
       · rw [link_eq_neg hc]
         simp only [len_node]; omega
 
-/-- AFP `pass1_len`: `len (pass1 h) ≤ len h`. -/
-theorem pass1_len [LinearOrder α] (h : BTree α) : len (pass1 h) ≤ len h := by
-  induction h using BTree_ind with
+/-- With `[LinearOrder α]`, for every `h : BinaryTree α`,
+`len (pass1 h) ≤ len h` in `ℕ`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `pass1_len`.) -/
+theorem pass1_len [LinearOrder α] (h : BinaryTree α) : len (pass1 h) ≤ len h := by
+  induction h using binaryTree_ind with
   | step t ih =>
     cases t with
-    | leaf => simp [pass1_leaf]
-    | node l x r =>
+    | nil => simp [pass1_leaf]
+    | node x l r =>
       cases r with
-      | leaf => simp [pass1_node_leaf]
-      | node m y r' =>
+      | nil => simp [pass1_node_leaf]
+      | node y m r' =>
         rw [pass1_cons2]
-        have hlt : sizeTree r' < sizeTree (.node l x (.node m y r')) := by
-          simp only [sizeTree_node]; omega
+        have hlt : numNodes r' < numNodes (.node x l (.node y m r')) := by
+          simp only [numNodes_node]; omega
         have hIH := ih r' hlt
-        calc len (link (.node l x (.node m y (pass1 r'))))
-            ≤ len (.node l x (.node m y (pass1 r'))) := len_link _
+        calc len (link (.node x l (.node y m (pass1 r'))))
+            ≤ len (.node x l (.node y m (pass1 r'))) := len_link _
           _ = 2 + len (pass1 r') := by simp only [len_node]; omega
           _ ≤ 2 + len r' := by omega
-          _ = len (.node l x (.node m y r')) := by simp only [len_node]; omega
+          _ = len (.node x l (.node y m r')) := by simp only [len_node]; omega
 
-/-! ### Timing functions: `time_fun` for the Tree variant -/
+/-! ### Assigned time functions and amortized bounds -/
 
-/-- `T_link` (Tree version): `link` is non-recursive, so its time is 0
-(AFP `T_link_0[simp]`). -/
-def Tlink : BTree α → ℕ
+/-- The natural-number time assigned to `link`, defined by
+`Tlink t = 0` for every `t : BinaryTree α`. This definition takes no
+`LinearOrder α` argument.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `T_link_0`.) -/
+def Tlink : BinaryTree α → ℕ
   | _ => 0
 
-theorem Tlink_eq_zero (t : BTree α) : Tlink t = 0 := rfl
+theorem Tlink_eq_zero (t : BinaryTree α) : Tlink t = 0 := rfl
 
-/-- `T_pass1` (Tree version): 1 per equation of the recursive function,
-matching Appendix B's `Tpass1` equations (the List2 form). -/
-def Tpass1 : BTree α → ℕ
+/-- The natural-number time assigned to `pass1`, defined by
+`Tpass1 (.node x l (.node y m hs)) = Tpass1 hs + 1` for every `x`, `l`,
+`y`, `m`, and `hs`, and `Tpass1 t = 1` in the remaining cases
+`t = .nil` and `t = .node x l .nil`. The recursion is on `hs`, the
+right subtree of the second node. This definition takes no
+`LinearOrder α` argument.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `T_pass1`.) -/
+def Tpass1 : BinaryTree α → ℕ
   | .node _ _ (.node _ _ hs) => Tpass1 hs + 1
   | _ => 1
 
-theorem Tpass1_leaf : Tpass1 (BTree.leaf : BTree α) = 1 := by simp [Tpass1]
+theorem Tpass1_leaf : Tpass1 (BinaryTree.nil : BinaryTree α) = 1 := by simp [Tpass1]
 
-theorem Tpass1_node_leaf (l : BTree α) (x : α) :
-    Tpass1 (.node l x .leaf) = 1 := by simp [Tpass1]
+theorem Tpass1_node_leaf (l : BinaryTree α) (x : α) :
+    Tpass1 (.node x l .nil) = 1 := by simp [Tpass1]
 
-theorem Tpass1_cons2 (hsx hsy hs : BTree α) (x y : α) :
-    Tpass1 (.node hsx x (.node hsy y hs)) = Tpass1 hs + 1 := by simp [Tpass1]
+theorem Tpass1_cons2 (hsx hsy hs : BinaryTree α) (x y : α) :
+    Tpass1 (.node x hsx (.node y hsy hs)) = Tpass1 hs + 1 := by simp [Tpass1]
 
-/-- `T_pass2` (Tree version): 1 per spine step plus 1 for the base. -/
-def Tpass2 : BTree α → ℕ
+/-- The natural-number time assigned to `pass2`, defined by
+`Tpass2 (.node x l hs) = Tpass2 hs + 1` for every `x`, `l`, and `hs`,
+and `Tpass2 .nil = 1`. The recursion is on the right subtree `hs`.
+This definition takes no `LinearOrder α` argument.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `T_pass2`.) -/
+def Tpass2 : BinaryTree α → ℕ
   | .node _ _ hs => Tpass2 hs + 1
-  | .leaf => 1
+  | .nil => 1
 
-theorem Tpass2_leaf : Tpass2 (BTree.leaf : BTree α) = 1 := by simp [Tpass2]
+theorem Tpass2_leaf : Tpass2 (BinaryTree.nil : BinaryTree α) = 1 := by simp [Tpass2]
 
-theorem Tpass2_cons (hsx hs : BTree α) (x : α) :
-    Tpass2 (.node hsx x hs) = Tpass2 hs + 1 := by simp [Tpass2]
+theorem Tpass2_cons (hsx hs : BinaryTree α) (x : α) :
+    Tpass2 (.node x hsx hs) = Tpass2 hs + 1 := by simp [Tpass2]
 
-/-- `T_del_min` (Tree version): non-recursive, charges only its callees. -/
-def TdelMin [LinearOrder α] : BTree α → ℕ
-  | .leaf => 0
-  | .node hs _ _ => Tpass1 hs + Tpass2 (pass1 hs)
+/-- With `[LinearOrder α]`, the natural-number time assigned to
+`delMin`, defined by `TdelMin .nil = 0` and
+`TdelMin (.node x hs r) = Tpass1 hs + Tpass2 (pass1 hs)` for every
+`x`, `hs`, and `r`. There is no `isRoot` hypothesis, no added constant
+in the node case, and the right subtree `r` does not occur on the
+right-hand side.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `T_del_min`.) -/
+def TdelMin [LinearOrder α] : BinaryTree α → ℕ
+  | .nil => 0
+  | .node _ hs _ => Tpass1 hs + Tpass2 (pass1 hs)
 
-theorem TdelMin_leaf [LinearOrder α] : TdelMin (BTree.leaf : BTree α) = 0 := by
+theorem TdelMin_leaf [LinearOrder α] : TdelMin (BinaryTree.nil : BinaryTree α) = 0 := by
   simp [TdelMin]
 
-theorem TdelMin_node [LinearOrder α] (hs : BTree α) (x : α) (r : BTree α) :
-    TdelMin (.node hs x r) = Tpass1 hs + Tpass2 (pass1 hs) := by simp [TdelMin]
+theorem TdelMin_node [LinearOrder α] (hs : BinaryTree α) (x : α) (r : BinaryTree α) :
+    TdelMin (.node x hs r) = Tpass1 hs + Tpass2 (pass1 hs) := by simp [TdelMin]
 
-/-- `T_merge` (Tree version): `merge` is non-recursive, so its time is 0
-(AFP `T_merge_0[simp]`). -/
-def Tmerge : BTree α → BTree α → ℕ
+/-- The natural-number time assigned to `merge`, defined by
+`Tmerge h1 h2 = 0` for every `h1 h2 : BinaryTree α`. This definition
+takes no `LinearOrder α` argument and has no `isRoot` hypothesis.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `T_merge_0`.) -/
+def Tmerge : BinaryTree α → BinaryTree α → ℕ
   | _, _ => 0
 
-theorem Tmerge_eq_zero (h1 h2 : BTree α) : Tmerge h1 h2 = 0 := rfl
+theorem Tmerge_eq_zero (h1 h2 : BinaryTree α) : Tmerge h1 h2 = 0 := rfl
 
-/-- `T_insert` (Tree version): `insert` is non-recursive, so its time is 0. -/
-def Tinsert : α → BTree α → ℕ
+/-- The natural-number time assigned to `insert`, defined by
+`Tinsert x h = 0` for every `x : α` and `h : BinaryTree α`. This
+definition takes no `LinearOrder α` argument and has no `isRoot`
+hypothesis. (`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal
+Proofs entry `Amortized Complexity`, `T_insert`.) -/
+def Tinsert : α → BinaryTree α → ℕ
   | _, _ => 0
 
-theorem Tinsert_eq_zero (x : α) (h : BTree α) : Tinsert x h = 0 := rfl
+theorem Tinsert_eq_zero (x : α) (h : BinaryTree α) : Tinsert x h = 0 := rfl
 
-/-- The time bound the AFP's `A_del_min` proof uses
-(`T_pass2 (pass1 hs1) + T_pass1 hs1 ≤ len hs1 + 2`, by `pass1`-induction):
-the `pass1` recursion adds 2 to both sides per step, and `pass2` of a
-root costs 2. -/
-theorem Tpass2_pass1_add_Tpass1 [LinearOrder α] (hs : BTree α) :
+/-- With `[LinearOrder α]`, for every `hs : BinaryTree α`,
+`Tpass2 (pass1 hs) + Tpass1 hs ≤ len hs + 2` in `ℕ`.
+(Standalone form of a bound in the `A_del_min` proof in
+`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`.) -/
+theorem Tpass2_pass1_add_Tpass1 [LinearOrder α] (hs : BinaryTree α) :
     Tpass2 (pass1 hs) + Tpass1 hs ≤ len hs + 2 := by
-  induction hs using BTree_ind with
+  induction hs using binaryTree_ind with
   | step t ih =>
     cases t with
-    | leaf =>
+    | nil =>
       rw [pass1_leaf, Tpass2_leaf, Tpass1_leaf, len_leaf]
-    | node l x r =>
+    | node x l r =>
       cases r with
-      | leaf =>
+      | nil =>
         rw [pass1_node_leaf, Tpass1_node_leaf, Tpass2_cons, Tpass2_leaf, len_node,
           len_leaf]
-      | node m y r' =>
+      | node y m r' =>
         rw [pass1_cons2, Tpass1_cons2]
         obtain ⟨l', a, hlink⟩ := link_struct (hsx := l) (x := x) (hsy := m) (y := y)
           (hs := pass1 r')
         rw [hlink, Tpass2_cons]
-        have hlt : sizeTree r' < sizeTree (.node l x (.node m y r')) := by
-          simp only [sizeTree_node]; omega
+        have hlt : numNodes r' < numNodes (.node x l (.node y m r')) := by
+          simp only [numNodes_node]; omega
         have hIH := ih r' hlt
         rw [len_node, len_node]
         omega
 
-/-- AFP `A_insert` (Tree version): the amortized cost of `insert` is at
-most `log 2 (size h + 1)`. -/
-theorem A_insert [LinearOrder α] (x : α) {h : BTree α} (hr : isRoot h) :
+/-- With `[LinearOrder α]`, for `x : α` and `h : BinaryTree α`
+satisfying `isRoot h`,
+`(Tinsert x h : ℝ) + phiTree (insert x h) - phiTree h ≤
+Real.logb 2 ((numNodes h : ℝ) + 1)`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `A_insert`.) -/
+theorem A_insert [LinearOrder α] (x : α) {h : BinaryTree α} (hr : isRoot h) :
     (Tinsert x h : ℝ) + phiTree (insert x h) - phiTree h
-      ≤ Real.logb 2 ((sizeTree h : ℝ) + 1) := by
+      ≤ Real.logb 2 ((numNodes h : ℝ) + 1) := by
   rw [Tinsert_eq_zero, Nat.cast_zero, zero_add]
   exact deltaPhi_insert x hr
 
-/-- A log term over a merged size is nonnegative (used for the `leaf`
-cases of `A_merge`). -/
-theorem logb_nonneg_size_add (a b : BTree α) :
-    0 ≤ Real.logb 2 (((sizeTree a + sizeTree b + 1 : ℕ) : ℝ)) :=
+/-- For every `a b : BinaryTree α`,
+`0 ≤ Real.logb 2 (((numNodes a + numNodes b + 1 : ℕ) : ℝ))`.
+(Derived here.) -/
+theorem logb_nonneg_size_add (a b : BinaryTree α) :
+    0 ≤ Real.logb 2 (((numNodes a + numNodes b + 1 : ℕ) : ℝ)) :=
   Real.logb_nonneg (by norm_num : (1 : ℝ) < 2) (by
-    have h : (1 : ℕ) ≤ sizeTree a + sizeTree b + 1 := by omega
+    have h : (1 : ℕ) ≤ numNodes a + numNodes b + 1 := by omega
     exact_mod_cast h)
 
-/-- AFP `A_merge` (Tree version): the amortized cost of `merge` is at
-most `log 2 (size h1 + size h2 + 1) + 1`. -/
-theorem A_merge [LinearOrder α] {h1 h2 : BTree α} (h1r : isRoot h1)
+/-- With `[LinearOrder α]`, for `h1 h2 : BinaryTree α` satisfying
+`isRoot h1` and `isRoot h2`,
+`(Tmerge h1 h2 : ℝ) + phiTree (merge h1 h2) - phiTree h1 -
+phiTree h2 ≤
+Real.logb 2 (((numNodes h1 + numNodes h2 + 1 : ℕ) : ℝ)) + 1`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `A_merge`.) -/
+theorem A_merge [LinearOrder α] {h1 h2 : BinaryTree α} (h1r : isRoot h1)
     (h2r : isRoot h2) :
     (Tmerge h1 h2 : ℝ) + phiTree (merge h1 h2) - phiTree h1 - phiTree h2
-      ≤ Real.logb 2 (((sizeTree h1 + sizeTree h2 + 1 : ℕ) : ℝ)) + 1 := by
+      ≤ Real.logb 2 (((numNodes h1 + numNodes h2 + 1 : ℕ) : ℝ)) + 1 := by
   rw [Tmerge_eq_zero, Nat.cast_zero, zero_add]
   cases h1 with
-  | leaf =>
+  | nil =>
     rw [merge_leaf_left, phiTree_leaf, sub_zero, sub_self]
-    have hnonneg := logb_nonneg_size_add (.leaf : BTree α) h2
+    have hnonneg := logb_nonneg_size_add (.nil : BinaryTree α) h2
     linarith
-  | node hs1 x1 r1 =>
+  | node x1 hs1 r1 =>
     cases h2 with
-    | leaf =>
+    | nil =>
       rw [merge_leaf_right, phiTree_leaf, sub_zero, sub_self]
-      have hnonneg := logb_nonneg_size_add (.node hs1 x1 r1) (.leaf : BTree α)
+      have hnonneg := logb_nonneg_size_add (.node x1 hs1 r1) (.nil : BinaryTree α)
       linarith
-    | node hs2 x2 r2 =>
+    | node x2 hs2 r2 =>
       rw [isRoot_node] at h1r h2r
       subst h1r
       subst h2r
       have hmerge := deltaPhi_merge hs1 hs2 x1 x2 rfl rfl
-      have hmono : Real.logb 2 (((sizeTree (.node hs1 x1 .leaf)
-              + sizeTree (.node hs2 x2 .leaf) : ℕ) : ℝ))
-          ≤ Real.logb 2 (((sizeTree (.node hs1 x1 .leaf)
-              + sizeTree (.node hs2 x2 .leaf) + 1 : ℕ) : ℝ)) := by
+      have hmono : Real.logb 2 (((numNodes (.node x1 hs1 .nil)
+              + numNodes (.node x2 hs2 .nil) : ℕ) : ℝ))
+          ≤ Real.logb 2 (((numNodes (.node x1 hs1 .nil)
+              + numNodes (.node x2 hs2 .nil) + 1 : ℕ) : ℝ)) := by
         apply Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2)
-          (Nat.cast_pos.mpr (by rw [sizeTree_node, sizeTree_leaf]; omega))
+          (Nat.cast_pos.mpr (by rw [numNodes_node, numNodes_leaf]; omega))
         push_cast
-        have h0 : (0 : ℝ) ≤ (sizeTree hs1 : ℝ) := by positivity
-        have h1 : (0 : ℝ) ≤ (sizeTree hs2 : ℝ) := by positivity
+        have h0 : (0 : ℝ) ≤ (numNodes hs1 : ℝ) := by positivity
+        have h1 : (0 : ℝ) ≤ (numNodes hs2 : ℝ) := by positivity
         linarith
       linarith
 
-/-- AFP `A_del_min` (Tree version): the amortized cost of `del_min` is at
-most `2·log 2 (size h + 1) + 4`. -/
-theorem A_delMin [LinearOrder α] {h : BTree α} (hr : isRoot h) :
+/-- With `[LinearOrder α]`, for `h : BinaryTree α` satisfying
+`isRoot h`,
+`(TdelMin h : ℝ) + phiTree (delMin h) - phiTree h ≤
+2 * Real.logb 2 ((numNodes h : ℝ) + 1) + 4`.
+(`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `A_del_min`.) -/
+theorem A_delMin [LinearOrder α] {h : BinaryTree α} (hr : isRoot h) :
     (TdelMin h : ℝ) + phiTree (delMin h) - phiTree h
-      ≤ 2 * Real.logb 2 ((sizeTree h : ℝ) + 1) + 4 := by
+      ≤ 2 * Real.logb 2 ((numNodes h : ℝ) + 1) + 4 := by
   cases h with
-  | leaf =>
-    rw [delMin_leaf, TdelMin_leaf, phiTree_leaf, sizeTree_leaf]
+  | nil =>
+    rw [delMin_leaf, TdelMin_leaf, phiTree_leaf, numNodes_leaf]
     norm_num [Real.logb_one]
-  | node hs x r =>
+  | node x hs r =>
     rw [isRoot_node] at hr
     subst hr
     rw [delMin_node, TdelMin_node]
     have hT := Tpass2_pass1_add_Tpass1 hs
     have hphi := deltaPhi_delMin hs x
     rw [delMin_node] at hphi
-    have hmono : Real.logb 2 ((sizeTree hs : ℝ) + 1)
-        ≤ Real.logb 2 ((sizeTree (.node hs x .leaf) : ℝ) + 1) := by
+    have hmono : Real.logb 2 ((numNodes hs : ℝ) + 1)
+        ≤ Real.logb 2 ((numNodes (.node x hs .nil) : ℝ) + 1) := by
       apply Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by positivity)
-      rw [sizeTree_node, sizeTree_leaf]
+      rw [numNodes_node, numNodes_leaf]
       push_cast
-      have h0 : (0 : ℝ) ≤ (sizeTree hs : ℝ) := by positivity
-      have h1 : (0 : ℝ) ≤ (sizeTree (.leaf : BTree α) : ℝ) := by positivity
+      have h0 : (0 : ℝ) ≤ (numNodes hs : ℝ) := by positivity
+      have h1 : (0 : ℝ) ≤ (numNodes (.nil : BinaryTree α) : ℝ) := by positivity
       linarith
     have hcast : ((Tpass1 hs + Tpass2 (pass1 hs) : ℕ) : ℝ)
         = (Tpass1 hs : ℝ) + (Tpass2 (pass1 hs) : ℝ) := by push_cast; ring
@@ -701,74 +823,119 @@ theorem A_delMin [LinearOrder α] {h : BTree α} (hr : isRoot h) :
     rw [hcast]
     linarith [hphi, hT', hmono, hlen]
 
-/-! ### The `Amortized` interpretation for the Tree variant -/
+/-! ### Operation histories -/
 
-/-- `exec` from `Pairing_Heap_Tree_Analysis2.thy` (same catch-all note as
-`execOp`). -/
-def execTree [LinearOrder α] : Op α → List (BTree α) → BTree α
-  | .Empty, [] => .leaf
+/-- With `[LinearOrder α]`, total execution of an `Op α` on a list of
+`BinaryTree α` argument states, defined by
+`execTree .Empty [] = .nil`,
+`execTree (.Insert x) [h] = insert x h`,
+`execTree .DelMin [h] = delMin h`, and
+`execTree .Merge [h1, h2] = merge h1 h2`. Every other
+operation/argument-list pair, including `.Empty` on a nonempty list,
+`.Insert x` or `.DelMin` on a list of length other than `1`, and
+`.Merge` on a list of length other than `2`, gives `.nil`.
+(The specified operation cases are `exec` in
+`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`; the fallback is part of this total Lean
+definition.) -/
+def execTree [LinearOrder α] : Op α → List (BinaryTree α) → BinaryTree α
+  | .Empty, [] => .nil
   | .DelMin, [h] => delMin h
   | .Insert x, [h] => insert x h
   | .Merge, [h1, h2] => merge h1 h2
-  | _, _ => .leaf
+  | _, _ => .nil
 
 theorem execTree_empty [LinearOrder α] :
-    execTree (.Empty : Op α) [] = .leaf := rfl
+    execTree (.Empty : Op α) [] = .nil := rfl
 
-theorem execTree_delMin [LinearOrder α] (h : BTree α) :
+theorem execTree_delMin [LinearOrder α] (h : BinaryTree α) :
     execTree (.DelMin : Op α) [h] = delMin h := rfl
 
-theorem execTree_insert [LinearOrder α] (x : α) (h : BTree α) :
+theorem execTree_insert [LinearOrder α] (x : α) (h : BinaryTree α) :
     execTree (.Insert x) [h] = insert x h := rfl
 
-theorem execTree_merge [LinearOrder α] (h1 h2 : BTree α) :
+theorem execTree_merge [LinearOrder α] (h1 h2 : BinaryTree α) :
     execTree (.Merge : Op α) [h1, h2] = merge h1 h2 := rfl
 
-/-- `cost` from `Pairing_Heap_Tree_Analysis2.thy`. -/
-def costTree [LinearOrder α] : Op α → List (BTree α) → ℕ
+/-- With `[LinearOrder α]`, the total natural-number cost of an
+`Op α` on a list of `BinaryTree α` argument states, defined by
+`costTree .Empty ss = 0` for every `ss`,
+`costTree (.Insert x) [h] = Tinsert x h`,
+`costTree .DelMin [h] = TdelMin h`, and
+`costTree .Merge [h1, h2] = Tmerge h1 h2`. Every other
+operation/argument-list pair gives `0`.
+(The specified operation cases are `cost` in
+`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`; the fallback is part of this total Lean
+definition.) -/
+def costTree [LinearOrder α] : Op α → List (BinaryTree α) → ℕ
   | .Empty, _ => 0
   | .Insert x, [h] => Tinsert x h
   | .DelMin, [h] => TdelMin h
   | .Merge, [h1, h2] => Tmerge h1 h2
   | _, _ => 0
 
-theorem costTree_empty [LinearOrder α] (ss : List (BTree α)) :
+theorem costTree_empty [LinearOrder α] (ss : List (BinaryTree α)) :
     costTree (.Empty : Op α) ss = 0 := rfl
 
-theorem costTree_insert [LinearOrder α] (x : α) (h : BTree α) :
+theorem costTree_insert [LinearOrder α] (x : α) (h : BinaryTree α) :
     costTree (.Insert x) [h] = Tinsert x h := rfl
 
-theorem costTree_delMin [LinearOrder α] (h : BTree α) :
+theorem costTree_delMin [LinearOrder α] (h : BinaryTree α) :
     costTree (.DelMin : Op α) [h] = TdelMin h := rfl
 
-theorem costTree_merge [LinearOrder α] (h1 h2 : BTree α) :
+theorem costTree_merge [LinearOrder α] (h1 h2 : BinaryTree α) :
     costTree (.Merge : Op α) [h1, h2] = Tmerge h1 h2 := rfl
 
-/-- `U` from `Pairing_Heap_Tree_Analysis2.thy`. -/
-noncomputable def UTree [LinearOrder α] : Op α → List (BTree α) → ℝ
+/-- With `[LinearOrder α]`, the total real-valued per-operation bound
+for an `Op α` on a list of `BinaryTree α` argument states, defined by
+`UTree .Empty ss = 0` for every `ss`,
+`UTree (.Insert x) [h] = Real.logb 2 ((numNodes h : ℝ) + 1)` for
+every `x`,
+`UTree .DelMin [h] = 2 * Real.logb 2 ((numNodes h : ℝ) + 1) + 4`, and
+`UTree .Merge [h1, h2] =
+Real.logb 2 (((numNodes h1 + numNodes h2 + 1 : ℕ) : ℝ)) + 1`.
+Every other operation/argument-list pair gives `0`.
+(The specified operation cases are `U` in
+`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`; the fallback is part of this total Lean
+definition.) -/
+noncomputable def UTree [LinearOrder α] : Op α → List (BinaryTree α) → ℝ
   | .Empty, _ => 0
-  | .Insert _, [h] => Real.logb 2 ((sizeTree h : ℝ) + 1)
-  | .DelMin, [h] => 2 * Real.logb 2 ((sizeTree h : ℝ) + 1) + 4
-  | .Merge, [h1, h2] => Real.logb 2 (((sizeTree h1 + sizeTree h2 + 1 : ℕ) : ℝ)) + 1
+  | .Insert _, [h] => Real.logb 2 ((numNodes h : ℝ) + 1)
+  | .DelMin, [h] => 2 * Real.logb 2 ((numNodes h : ℝ) + 1) + 4
+  | .Merge, [h1, h2] => Real.logb 2 (((numNodes h1 + numNodes h2 + 1 : ℕ) : ℝ)) + 1
   | _, _ => 0
 
-theorem UTree_empty [LinearOrder α] (ss : List (BTree α)) :
+theorem UTree_empty [LinearOrder α] (ss : List (BinaryTree α)) :
     UTree (.Empty : Op α) ss = 0 := rfl
 
-theorem UTree_insert [LinearOrder α] (x : α) (h : BTree α) :
-    UTree (.Insert x) [h] = Real.logb 2 ((sizeTree h : ℝ) + 1) := rfl
+theorem UTree_insert [LinearOrder α] (x : α) (h : BinaryTree α) :
+    UTree (.Insert x) [h] = Real.logb 2 ((numNodes h : ℝ) + 1) := rfl
 
-theorem UTree_delMin [LinearOrder α] (h : BTree α) :
-    UTree (.DelMin : Op α) [h] = 2 * Real.logb 2 ((sizeTree h : ℝ) + 1) + 4 := rfl
+theorem UTree_delMin [LinearOrder α] (h : BinaryTree α) :
+    UTree (.DelMin : Op α) [h] = 2 * Real.logb 2 ((numNodes h : ℝ) + 1) + 4 := rfl
 
-theorem UTree_merge [LinearOrder α] (h1 h2 : BTree α) :
+theorem UTree_merge [LinearOrder α] (h1 h2 : BinaryTree α) :
     UTree (.Merge : Op α) [h1, h2] =
-      Real.logb 2 (((sizeTree h1 + sizeTree h2 + 1 : ℕ) : ℝ)) + 1 := rfl
+      Real.logb 2 (((numNodes h1 + numNodes h2 + 1 : ℕ) : ℝ)) + 1 := rfl
 
-/-- The `Amortized` instance for the Tree variant: the AFP's
-`interpretation Amortized` with `inv = is_root` as data. -/
+/-- With `[LinearOrder α]`, the
+`AmortizedData (Op α) (BinaryTree α)` value whose data fields are
+`arity = arityOp`, `exec = execTree`, `inv = isRoot`,
+`cost = costTree`, `Phi = phiTree`, and `U = UTree`. Its proof fields
+say that for every `f : Op α` and `ss : List (BinaryTree α)`, if
+`∀ s ∈ ss, isRoot s` and `ss.length = arityOp f`, then
+`isRoot (execTree f ss)` and
+`(costTree f ss : ℝ) + phiTree (execTree f ss) -
+(ss.map phiTree).sum ≤ UTree f ss`; they also say that for every
+`s : BinaryTree α`, `isRoot s` implies `0 ≤ phiTree s`.
+(The `Amortized` interpretation in
+`Pairing_Heap_Tree_Analysis2.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, with the total fallback values in `execTree`,
+`costTree`, and `UTree` as defined in this module.) -/
 noncomputable def pairingTreeAmortized [LinearOrder α] :
-    AmortizedData (Op α) (BTree α) where
+    AmortizedData (Op α) (BinaryTree α) where
   arity := arityOp
   exec := execTree
   inv := isRoot
@@ -836,7 +1003,7 @@ noncomputable def pairingTreeAmortized [LinearOrder α] :
           rw [show costTree (.Insert x) [h] = Tinsert x h from rfl,
             show execTree (.Insert x) [h] = insert x h from rfl,
             show UTree (.Insert x) [h] =
-              Real.logb 2 ((sizeTree h : ℝ) + 1) from rfl,
+              Real.logb 2 ((numNodes h : ℝ) + 1) from rfl,
             show ([h].map phiTree).sum = phiTree h from by simp]
           exact A_insert x hh
         | cons _ _ => simp [arityOp] at hlen
@@ -850,7 +1017,7 @@ noncomputable def pairingTreeAmortized [LinearOrder α] :
           rw [show costTree (.DelMin : Op α) [h] = TdelMin h from rfl,
             show execTree (.DelMin : Op α) [h] = delMin h from rfl,
             show UTree (.DelMin : Op α) [h] =
-              2 * Real.logb 2 ((sizeTree h : ℝ) + 1) + 4 from rfl,
+              2 * Real.logb 2 ((numNodes h : ℝ) + 1) + 4 from rfl,
             show ([h].map phiTree).sum = phiTree h from by simp]
           exact A_delMin hh
         | cons _ _ => simp [arityOp] at hlen
@@ -868,15 +1035,19 @@ noncomputable def pairingTreeAmortized [LinearOrder α] :
             rw [show costTree (.Merge : Op α) [h1, h2] = Tmerge h1 h2 from rfl,
               show execTree (.Merge : Op α) [h1, h2] = merge h1 h2 from rfl,
               show UTree (.Merge : Op α) [h1, h2] =
-                Real.logb 2 (((sizeTree h1 + sizeTree h2 + 1 : ℕ) : ℝ)) + 1 from rfl,
+                Real.logb 2 (((numNodes h1 + numNodes h2 + 1 : ℕ) : ℝ)) + 1 from rfl,
               show ([h1, h2].map phiTree).sum = phiTree h1 + phiTree h2 from by simp,
               ← sub_sub]
             exact A_merge hh1 hh2
           | cons _ _ => simp [arityOp] at hlen
 
-/-- The framework's main consequence for the Tree variant: the true cost
-of any well-formed operation tree is bounded by the sum of the `U` bounds
-(AFP `t_sum_le_U_sum`, instantiated). -/
+/-- With `[LinearOrder α]`, for `ot : RoseTree (Op α)` satisfying
+`wf pairingTreeAmortized ot`,
+`cost_sum pairingTreeAmortized ot ≤ U_sum pairingTreeAmortized ot`.
+Here `cost_sum` and `U_sum` sum the assigned `costTree` and `UTree`
+values over the history `ot`.
+(The shared framework theorem `t_sum_le_U_sum`, instantiated at
+`pairingTreeAmortized`.) -/
 theorem pairingTree_t_sum_le_U_sum [LinearOrder α] (ot : RoseTree (Op α))
     (hwf : wf pairingTreeAmortized ot) :
     cost_sum pairingTreeAmortized ot ≤ U_sum pairingTreeAmortized ot :=
@@ -886,11 +1057,14 @@ end Tree
 
 namespace List2
 
-/-! ### Size `sz` and potential `Φ` (book §23.2) -/
+/-! ### Size and potential -/
 
-/- The book's size function. `szList (Hp x hsl :: hsr) = szList hsl + szList hsr + 1`
-looks unusual, but it is exactly the total number of constructors in the
-list (see `szList_eq_sizeHpList`). -/
+/- The mutually defined natural-number size functions:
+`szHp (.mk x hs) = szList hs + 1`, `szList [] = 0`, and
+`szList (.mk x hsl :: hsr) = szList hsl + szList hsr + 1`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, §23.2;
+`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `sz`.) -/
 mutual
 def szHp : Hp α → ℕ
   | .mk _ hs => szList hs + 1
@@ -908,6 +1082,10 @@ theorem szList_cons (x : α) (hsl hsr : List (Hp α)) :
     szList (.mk x hsl :: hsr) = szList hsl + szList hsr + 1 := by
   simp [szList]
 
+/-- The size of a `Heap α`, defined by `szHeap none = 0` and
+`szHeap (some h) = szHp h` for every `h : Hp α`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `size_heap`.) -/
 def szHeap : Heap α → ℕ
   | none => 0
   | some h => szHp h
@@ -946,8 +1124,14 @@ theorem szList_singleton (h : Hp α) : szList [h] = szHp h := by
   obtain ⟨x, hs⟩ := h
   rw [szList_cons, szList_nil, szHp_eq]
 
-/- The book's potential function (overloaded in the book; `lg` is
-`Real.logb 2`). -/
+/- The mutually defined real-valued potential functions:
+`phiHp (.mk x hs) = phiList hs + Real.logb 2 ((szList hs : ℝ) + 1)`,
+`phiList [] = 0`, and
+`phiList (.mk x hsl :: hsr) = phiList hsl + phiList hsr +
+Real.logb 2 ((szList hsl : ℝ) + (szList hsr : ℝ) + 1)`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, §23.2;
+`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `Φ`.) -/
 mutual
 noncomputable def phiHp : Hp α → ℝ
   | .mk _ hs => phiList hs + Real.logb 2 ((szList hs : ℝ) + 1)
@@ -968,6 +1152,10 @@ theorem phiList_cons (x : α) (hsl hsr : List (Hp α)) :
         Real.logb 2 ((szList hsl : ℝ) + (szList hsr : ℝ) + 1) := by
   simp [phiList]
 
+/-- The potential of a `Heap α`, defined by `phiHeap none = 0` and
+`phiHeap (some h) = phiHp h` for every `h : Hp α`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `Φ_heap`.) -/
 noncomputable def phiHeap : Heap α → ℝ
   | none => 0
   | some h => phiHp h
@@ -995,7 +1183,7 @@ theorem phiList_nonneg (hs : List (Hp α)) : 0 ≤ phiList hs := by
       have ih1 := ih hsl hsz1
       have ih2 := ih hs hsz2
       have hlog : 0 ≤ Real.logb 2 ((szList hsl : ℝ) + (szList hs : ℝ) + 1) := by
-        apply logb_two_nonneg_of_one_le
+        apply Real.logb_nonneg (by norm_num)
         have h1 : (0 : ℝ) ≤ (szList hs : ℝ) := by positivity
         have h2 : (0 : ℝ) ≤ (szList hsl : ℝ) := by positivity
         linarith
@@ -1006,7 +1194,7 @@ theorem phiHp_nonneg (h : Hp α) : 0 ≤ phiHp h := by
   rw [phiHp_eq]
   have h1 := phiList_nonneg hs
   have h2 : 0 ≤ Real.logb 2 ((szList hs : ℝ) + 1) := by
-    apply logb_two_nonneg_of_one_le
+    apply Real.logb_nonneg (by norm_num)
     have : (0 : ℝ) ≤ (szList hs : ℝ) := by positivity
     linarith
   linarith
@@ -1016,7 +1204,10 @@ theorem phiHeap_nonneg (ho : Heap α) : 0 ≤ phiHeap ho := by
   | none => simp
   | some h => simpa using phiHp_nonneg h
 
-/-- `sz` of the children of a link (AFP `sz_hps_link`). -/
+/-- With `[LinearOrder α]`, for every `h1 h2 : Hp α`,
+`szList (hps (link h1 h2)) = szHp h1 + szHp h2 - 1` in `ℕ`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `sz_hps_link`.) -/
 theorem szList_hps_link [LinearOrder α] (h1 h2 : Hp α) :
     szList (hps (link h1 h2)) = szHp h1 + szHp h2 - 1 := by
   obtain ⟨x1, hs1⟩ := h1
@@ -1041,8 +1232,12 @@ theorem szHp_link [LinearOrder α] (h1 h2 : Hp α) :
   · rw [link_eq_neg hc, szHp_eq, szList_cons, szHp_eq, szHp_eq]
     omega
 
-/-- Potential of a link, i.e. the book's identity (\*) in the proof of
-Lemma 23.3. -/
+/-- With `[LinearOrder α]`, for every `h1 h2 : Hp α`,
+`phiHp (link h1 h2) = phiList (hps h1) + phiList (hps h2) +
+Real.logb 2 ((szHp h1 : ℝ) + (szHp h2 : ℝ) - 1) +
+Real.logb 2 ((szHp h1 : ℝ) + (szHp h2 : ℝ))`.
+(Identity (\*) in the proof of Lemma 23.3 in T. Nipkow (ed.),
+*Functional Data Structures and Algorithms*, §23.2.) -/
 theorem phiHp_link [LinearOrder α] (h1 h2 : Hp α) :
     phiHp (link h1 h2) =
       phiList (hps h1) + phiList (hps h2) +
@@ -1095,7 +1290,11 @@ theorem phiHp_link [LinearOrder α] (h1 h2 : Hp α) :
     rw [hlog2, hlog1]
     ac_rfl
 
-/-- Potential change of `link` (AFP `ΔΦ_link`). -/
+/-- With `[LinearOrder α]`, for every `h1 h2 : Hp α`,
+`phiHp (link h1 h2) - phiHp h1 - phiHp h2 ≤
+2 * Real.logb 2 ((szHp h1 : ℝ) + (szHp h2 : ℝ))`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `ΔΦ_link`.) -/
 theorem deltaPhi_link [LinearOrder α] (h1 h2 : Hp α) :
     phiHp (link h1 h2) - phiHp h1 - phiHp h2 ≤
       2 * Real.logb 2 ((szHp h1 : ℝ) + (szHp h2 : ℝ)) := by
@@ -1124,14 +1323,18 @@ theorem deltaPhi_link [LinearOrder α] (h1 h2 : Hp α) :
     rw [Real.logb_le_logb (by norm_num : (1 : ℝ) < 2) (by linarith) hsum]
     linarith
   have hlog2 : 0 ≤ Real.logb 2 ((szHp (.mk x1 hs1) : ℝ)) := by
-    apply logb_two_nonneg_of_one_le; exact_mod_cast h1p
+    apply Real.logb_nonneg (by norm_num); exact_mod_cast h1p
   have hlog3 : 0 ≤ Real.logb 2 ((szHp (.mk x2 hs2) : ℝ)) := by
-    apply logb_two_nonneg_of_one_le; exact_mod_cast h2p
+    apply Real.logb_nonneg (by norm_num); exact_mod_cast h2p
   rw [show hps (.mk x1 hs1) = hs1 from rfl, show hps (.mk x2 hs2) = hs2 from rfl] at hphi
   rw [hphi, hphi1, hphi2]
   linarith
 
-/-- Potential change of `insert` (AFP `ΔΦ_insert`). -/
+/-- With `[LinearOrder α]`, for every `x : α` and `ho : Heap α`,
+`phiHeap (insert x ho) - phiHeap ho ≤
+Real.logb 2 ((szHeap ho : ℝ) + 1)`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `ΔΦ_insert`.) -/
 theorem deltaPhi_insert [LinearOrder α] (x : α) (ho : Heap α) :
     phiHeap (insert x ho) - phiHeap ho ≤ Real.logb 2 ((szHeap ho : ℝ) + 1) := by
   cases ho with
@@ -1167,14 +1370,14 @@ theorem deltaPhi_insert [LinearOrder α] (x : α) (ho : Heap α) :
     rw [hlog2]
     linarith
 
-/-! ### `pass1` / `pass2`: size lemmas -/
+/-! ### Size lemmas for the passes and a link-potential equation -/
 
 theorem szList_pass1 [LinearOrder α] (hs : List (Hp α)) :
     szList (pass1 hs) = szList hs := by
-  induction hs using List_pair_ind with
+  induction hs using List.twoStepInduction with
   | nil => rfl
-  | single h => rfl
-  | cons2 h1 h2 hs ih =>
+  | singleton h => rfl
+  | cons_cons h1 h2 hs ih _ =>
     obtain ⟨x1, hs1⟩ := h1
     obtain ⟨x2, hs2⟩ := h2
     by_cases hc : x1 < x2
@@ -1185,9 +1388,10 @@ theorem szList_pass1 [LinearOrder α] (hs : List (Hp α)) :
         szList_cons]
       omega
 
-/-- `phiList` of the children of a link (the part of the book's identity (\*)
-that survives after cancelling the `Φ(link)` potential against its own
-children's potential). -/
+/-- With `[LinearOrder α]`, for every `h1 h2 : Hp α`,
+`phiList (hps (link h1 h2)) = phiList (hps h1) + phiList (hps h2) +
+Real.logb 2 ((szHp h1 : ℝ) + (szHp h2 : ℝ) - 1)`.
+(Derived here from the link-potential identity `phiHp_link`.) -/
 theorem phiList_hps_link [LinearOrder α] (h1 h2 : Hp α) :
     phiList (hps (link h1 h2)) =
       phiList (hps h1) + phiList (hps h2) +
@@ -1234,29 +1438,35 @@ theorem szList_pass2 [LinearOrder α] (hs : List (Hp α)) :
       rw [szList_cons, szHp_eq]
       omega
 
-/-! ### Lemma 23.2 (`ΔΦ_pass1`) -/
+/-! ### Potential change in `pass1` -/
 
+/-- With `[LinearOrder α]`, for every `hs : List (Hp α)`,
+`phiList (pass1 hs) - phiList hs ≤
+2 * Real.logb 2 ((szList hs : ℝ) + 1) - (hs.length : ℝ) + 2`.
+(Lemma 23.2 in T. Nipkow (ed.), *Functional Data Structures and
+Algorithms*, §23.2; `Pairing_Heap_List2_Analysis.thy`, Archive of
+Formal Proofs entry `Amortized Complexity`, `ΔΦ_pass1`.) -/
 theorem deltaPhi_pass1 [LinearOrder α] (hs : List (Hp α)) :
     phiList (pass1 hs) - phiList hs ≤
       2 * Real.logb 2 ((szList hs : ℝ) + 1) - (hs.length : ℝ) + 2 := by
-  induction hs using List_pair_ind with
+  induction hs using List.twoStepInduction with
   | nil =>
     rw [pass1_nil, phiList_nil, szList_nil]
     simp
-  | single h =>
+  | singleton h =>
     rw [pass1_single]
     have hpos : (0 : ℝ) ≤ Real.logb 2 ((szList [h] : ℝ) + 1) := by
-      apply logb_two_nonneg_of_one_le
+      apply Real.logb_nonneg (by norm_num)
       have : (1 : ℕ) ≤ szList [h] := by
         rw [szList_singleton]; exact szHp_pos h
       have : (1 : ℝ) ≤ (szList [h] : ℝ) := by exact_mod_cast this
       linarith
     simp
     linarith
-  | cons2 h1 h2 hs ih =>
+  | cons_cons h1 h2 hs ih _ =>
     obtain ⟨x1, hs1⟩ := h1
     obtain ⟨x2, hs2⟩ := h2
-    -- Equation for the potential difference, following the book's proof.
+    -- Equation for the potential difference in the two-head case.
     have hDelta : phiList (pass1 (.mk x1 hs1 :: .mk x2 hs2 :: hs)) -
         phiList (.mk x1 hs1 :: .mk x2 hs2 :: hs) =
         Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + 1) -
@@ -1335,12 +1545,12 @@ theorem deltaPhi_pass1 [LinearOrder α] (hs : List (Hp α)) :
           ring
         rw [hlog1, hlog2]
         ring
-    -- Now combine with the induction hypothesis and the log inequality.
+    -- Combine the induction hypothesis with the logarithm inequality.
     have hx : (0 : ℝ) < (szList hs1 : ℝ) + (szList hs2 : ℝ) + 1 := by positivity
     have hy : (0 : ℝ) < (szList hs : ℝ) + 1 := by
       have : (0 : ℝ) ≤ (szList hs : ℝ) := by positivity
       linarith
-    have hlogineq0 := ld_sum_inequality hx hy
+    have hlogineq0 := Real.ld_sum_inequality hx hy
     have hlogarg : Real.logb 2 (((szList hs1 : ℝ) + (szList hs2 : ℝ) + 1) +
         ((szList hs : ℝ) + 1)) =
         Real.logb 2 ((szList hs1 : ℝ) + (szList hs2 : ℝ) + (szList hs : ℝ) + 2) := by
@@ -1373,7 +1583,7 @@ theorem deltaPhi_pass1 [LinearOrder α] (hs : List (Hp α)) :
     rw [hsz0, hlen]
     linarith [hDelta, ih, hlogineq, hlogmono, hlogmono2]
 
-/-! ### Lemma 23.3 (`ΔΦ_pass2`), Corollary 23.4, Theorem 23.1 -/
+/-! ### Potential change in `pass2` and `delMin` -/
 
 theorem szList_pos_of_ne_nil [LinearOrder α] {hs : List (Hp α)}
     (hne : hs ≠ []) : 0 < szList hs := by
@@ -1384,6 +1594,12 @@ theorem szList_pos_of_ne_nil [LinearOrder α] {hs : List (Hp α)}
     rw [szList_cons]
     omega
 
+/-- With `[LinearOrder α]`, for `hs : List (Hp α)` satisfying
+`hs ≠ []`,
+`phiHeap (pass2 hs) - phiList hs ≤ Real.logb 2 (szList hs : ℝ)`.
+(Lemma 23.3 in T. Nipkow (ed.), *Functional Data Structures and
+Algorithms*, §23.2; `Pairing_Heap_List2_Analysis.thy`, Archive of
+Formal Proofs entry `Amortized Complexity`, `ΔΦ_pass2`.) -/
 theorem deltaPhi_pass2 [LinearOrder α] {hs : List (Hp α)} (hne : hs ≠ []) :
     phiHeap (pass2 hs) - phiList hs ≤ Real.logb 2 (szList hs : ℝ) := by
   induction hs with
@@ -1395,7 +1611,7 @@ theorem deltaPhi_pass2 [LinearOrder α] {hs : List (Hp α)} (hne : hs ≠ []) :
       rw [show pass2 [.mk x1 hs1] = some (.mk x1 hs1) from rfl, phiHeap_some,
         phiList_singleton]
       have hlog : 0 ≤ Real.logb 2 (szList [.mk x1 hs1] : ℝ) := by
-        apply logb_two_nonneg_of_one_le
+        apply Real.logb_nonneg (by norm_num)
         have h1 : (1 : ℕ) ≤ szList [.mk x1 hs1] := by
           rw [szList_singleton]; exact szHp_pos _
         exact_mod_cast h1
@@ -1456,7 +1672,12 @@ theorem deltaPhi_pass2 [LinearOrder α] {hs : List (Hp α)} (hne : hs ≠ []) :
       rw [hDelta, hszcons]
       linarith [hstar, hlogmono]
 
-/-- Corollary 23.4 (`ΔΦ_pass2'`). -/
+/-- With `[LinearOrder α]`, for every `hs : List (Hp α)`, including
+`[]`, `phiHeap (pass2 hs) - phiList hs ≤
+Real.logb 2 ((szList hs : ℝ) + 1)`.
+(Corollary 23.4 in T. Nipkow (ed.), *Functional Data Structures and
+Algorithms*, §23.2; `Pairing_Heap_List2_Analysis.thy`, Archive of
+Formal Proofs entry `Amortized Complexity`, `ΔΦ_pass2'`.) -/
 theorem deltaPhi_pass2' [LinearOrder α] (hs : List (Hp α)) :
     phiHeap (pass2 hs) - phiList hs ≤ Real.logb 2 ((szList hs : ℝ) + 1) := by
   by_cases hne : hs = []
@@ -1472,7 +1693,14 @@ theorem deltaPhi_pass2' [LinearOrder α] (hs : List (Hp α)) :
       linarith
     linarith
 
-/-- Theorem 23.1 (`ΔΦ_delMin`): the main potential bound for `delMin`. -/
+/-- With `[LinearOrder α]`, for every `h : Hp α`,
+`phiHeap (delMin (some h)) - phiHeap (some h) ≤
+2 * Real.logb 2 ((szList (hps h) : ℝ) + 1) -
+((hps h).length : ℝ) + 2`.
+The child list in the bound is `hps h`.
+(Theorem 23.1 in T. Nipkow (ed.), *Functional Data Structures and
+Algorithms*, §23.2; `Pairing_Heap_List2_Analysis.thy`, Archive of
+Formal Proofs entry `Amortized Complexity`.) -/
 theorem deltaPhi_delMin [LinearOrder α] (h : Hp α) :
     phiHeap (delMin (some h)) - phiHeap (some h) ≤
       2 * Real.logb 2 ((szList (hps h) : ℝ) + 1) - ((hps h).length : ℝ) + 2 := by
@@ -1489,8 +1717,13 @@ theorem deltaPhi_delMin [LinearOrder α] (h : Hp α) :
   rw [hphi]
   linarith
 
-/-! ### The three amortized bounds -/
+/-! ### Amortized bounds for `insert`, `merge`, and `delMin` -/
 
+/-- With `[LinearOrder α]`, for every `x : α` and `ho : Heap α`,
+`(Tinsert x ho : ℝ) + phiHeap (insert x ho) - phiHeap ho ≤
+Real.logb 2 ((szHeap ho : ℝ) + 1)`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `A_insert`.) -/
 theorem A_insert [LinearOrder α] (x : α) (ho : Heap α) :
     (Tinsert x ho : ℝ) + phiHeap (insert x ho) - phiHeap ho ≤
       Real.logb 2 ((szHeap ho : ℝ) + 1) := by
@@ -1499,6 +1732,12 @@ theorem A_insert [LinearOrder α] (x : α) (ho : Heap α) :
   rw [hT, zero_add]
   exact deltaPhi_insert x ho
 
+/-- With `[LinearOrder α]`, for every `ho1 ho2 : Heap α`,
+`(Tmerge ho1 ho2 : ℝ) + phiHeap (merge ho1 ho2) - phiHeap ho1 -
+phiHeap ho2 ≤
+2 * Real.logb 2 ((szHeap ho1 : ℝ) + (szHeap ho2 : ℝ) + 1)`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `A_merge`.) -/
 theorem A_merge [LinearOrder α] (ho1 ho2 : Heap α) :
     (Tmerge ho1 ho2 : ℝ) + phiHeap (merge ho1 ho2) - phiHeap ho1 - phiHeap ho2 ≤
       2 * Real.logb 2 ((szHeap ho1 : ℝ) + (szHeap ho2 : ℝ) + 1) := by
@@ -1510,7 +1749,7 @@ theorem A_merge [LinearOrder α] (ho1 ho2 : Heap α) :
     rw [merge_none_left, szHeap_none, phiHeap_none]
     simp only [Nat.cast_zero]
     have hlog : 0 ≤ Real.logb 2 ((0 : ℝ) + (szHeap ho2 : ℝ) + 1) := by
-      apply logb_two_nonneg_of_one_le
+      apply Real.logb_nonneg (by norm_num)
       have : (0 : ℝ) ≤ (szHeap ho2 : ℝ) := by positivity
       linarith
     have hphi := phiHeap_nonneg ho2
@@ -1521,7 +1760,7 @@ theorem A_merge [LinearOrder α] (ho1 ho2 : Heap α) :
       rw [merge_none_right, szHeap_none, phiHeap_none]
       simp only [Nat.cast_zero]
       have hlog : 0 ≤ Real.logb 2 ((szHeap (some h1) : ℝ) + (0 : ℝ) + 1) := by
-        apply logb_two_nonneg_of_one_le
+        apply Real.logb_nonneg (by norm_num)
         have : (0 : ℝ) ≤ (szHeap (some h1) : ℝ) := by positivity
         linarith
       have hphi := phiHeap_nonneg (some h1)
@@ -1539,6 +1778,11 @@ theorem A_merge [LinearOrder α] (ho1 ho2 : Heap α) :
         linarith
       linarith
 
+/-- With `[LinearOrder α]`, for every `ho : Heap α`,
+`(TdelMin ho : ℝ) + phiHeap (delMin ho) - phiHeap ho ≤
+2 * Real.logb 2 ((szHeap ho : ℝ) + 1) + 4`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `A_del_min`.) -/
 theorem A_delMin [LinearOrder α] (ho : Heap α) :
     (TdelMin ho : ℝ) + phiHeap (delMin ho) - phiHeap ho ≤
       2 * Real.logb 2 ((szHeap ho : ℝ) + 1) + 4 := by
@@ -1565,12 +1809,20 @@ theorem A_delMin [LinearOrder α] (ho : Heap α) :
     push_cast
     linarith [hphi, hmono]
 
-/-! ### The `Amortized` interpretation (book §23.2, AFP
-`interpretation pairing: Amortized`) -/
+/-! ### Operation histories -/
 
-/-- `exec` from `Pairing_Heap_List2_Analysis.thy`. Only argument shapes
-with `length ss = arityOp f` occur in the locale obligations below;
-the catch-all returns `none`. -/
+/-- With `[LinearOrder α]`, total execution of an `Op α` on a list of
+`Heap α` argument states, defined by `execOp .Empty [] = none`,
+`execOp (.Insert x) [ho] = insert x ho`,
+`execOp .DelMin [ho] = delMin ho`, and
+`execOp .Merge [ho1, ho2] = merge ho1 ho2`. Every other
+operation/argument-list pair, including `.Empty` on a nonempty list,
+`.Insert x` or `.DelMin` on a list of length other than `1`, and
+`.Merge` on a list of length other than `2`, gives `none`.
+(The specified operation cases are `exec` in
+`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`; the fallback is part of this total Lean
+definition.) -/
 def execOp [LinearOrder α] : Op α → List (Heap α) → Heap α
   | .Empty, [] => none
   | .Insert x, [ho] => insert x ho
@@ -1578,7 +1830,17 @@ def execOp [LinearOrder α] : Op α → List (Heap α) → Heap α
   | .Merge, [ho1, ho2] => merge ho1 ho2
   | _, _ => none
 
-/-- `cost` from `Pairing_Heap_List2_Analysis.thy` (same catch-all note). -/
+/-- With `[LinearOrder α]`, the total natural-number cost of an
+`Op α` on a list of `Heap α` argument states, defined by
+`costOp .Empty ss = 0` for every `ss`,
+`costOp (.Insert x) [ho] = Tinsert x ho`,
+`costOp .DelMin [ho] = TdelMin ho`, and
+`costOp .Merge [ho1, ho2] = Tmerge ho1 ho2`. Every other
+operation/argument-list pair gives `0`.
+(The specified operation cases are `cost` in
+`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`; the fallback is part of this total Lean
+definition.) -/
 def costOp [LinearOrder α] : Op α → List (Heap α) → ℕ
   | .Empty, _ => 0
   | .Insert x, [ho] => Tinsert x ho
@@ -1586,10 +1848,6 @@ def costOp [LinearOrder α] : Op α → List (Heap α) → ℕ
   | .Merge, [ho1, ho2] => Tmerge ho1 ho2
   | _, _ => 0
 
-/-- The AFP's defining equations for `exec`, `cost`, `U` hold verbatim in
-the Lean definitions (the catch-all values never occur in the locale
-obligations, which quantify only over argument shapes with
-`length ss = arityOp f`). -/
 theorem execOp_empty [LinearOrder α] : execOp (.Empty : Op α) [] = none := rfl
 
 theorem execOp_insert [LinearOrder α] (x : α) (ho : Heap α) :
@@ -1613,7 +1871,18 @@ theorem costOp_delMin [LinearOrder α] (ho : Heap α) :
 theorem costOp_merge [LinearOrder α] (ho1 ho2 : Heap α) :
     costOp (.Merge : Op α) [ho1, ho2] = Tmerge ho1 ho2 := rfl
 
-/-- `U` from `Pairing_Heap_List2_Analysis.thy` (same catch-all note). -/
+/-- With `[LinearOrder α]`, the total real-valued per-operation bound
+for an `Op α` on a list of `Heap α` argument states, defined by
+`UOp .Empty ss = 0` for every `ss`,
+`UOp (.Insert x) [ho] = Real.logb 2 ((szHeap ho : ℝ) + 1)` for every
+`x`, `UOp .DelMin [ho] = 2 * Real.logb 2 ((szHeap ho : ℝ) + 1) + 4`,
+and `UOp .Merge [ho1, ho2] =
+2 * Real.logb 2 ((szHeap ho1 : ℝ) + (szHeap ho2 : ℝ) + 1)`.
+Every other operation/argument-list pair gives `0`.
+(The specified operation cases are `U` in
+`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`; the fallback is part of this total Lean
+definition.) -/
 noncomputable def UOp [LinearOrder α] : Op α → List (Heap α) → ℝ
   | .Empty, _ => 0
   | .Insert _, [ho] => Real.logb 2 ((szHeap ho : ℝ) + 1)
@@ -1635,13 +1904,18 @@ theorem UOp_merge [LinearOrder α] (ho1 ho2 : Heap α) :
     UOp (.Merge : Op α) [ho1, ho2] =
       2 * Real.logb 2 ((szHeap ho1 : ℝ) + (szHeap ho2 : ℝ) + 1) := rfl
 
-/-- The three `Amortized` locale obligations for pairing heaps, with
-`inv = fun _ => True` as in the AFP interpretation: `inv_exec` is trivial
-(since every heap satisfies `True`), `ppos` is `phiHeap_nonneg`, and the
-`U` bound is exactly `A_insert` / `A_delMin` / `A_merge` per operation.
-The framework's generic consequences (`t_sum_le_U_sum`, …) in
-`Amortized_Framework.thy` apply to any `Amortized` instance and are not
-re-proved here. -/
+/-- With `[LinearOrder α]`, the conjunction of the following three
+statements, in this order:
+`∀ (f : Op α) (ss : List (Heap α)), (∀ s ∈ ss, True) →
+ss.length = arityOp f → True`;
+`∀ s : Heap α, True → 0 ≤ phiHeap s`; and
+`∀ (f : Op α) (ss : List (Heap α)), (∀ s ∈ ss, True) →
+ss.length = arityOp f → (costOp f ss : ℝ) + phiHeap (execOp f ss) -
+(ss.map phiHeap).sum ≤ UOp f ss`.
+(The obligations of the `Amortized` interpretation in
+`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`; this explicit conjunction is the Lean
+packaging.) -/
 theorem amortized [LinearOrder α] :
     (∀ (f : Op α) (ss : List (Heap α)),
       (∀ s ∈ ss, True) → ss.length = arityOp f → True) ∧
@@ -1705,8 +1979,19 @@ theorem amortized [LinearOrder α] :
           linarith [h]
         | cons _ _ => simp [arityOp] at hlen
 
-/-- The `Amortized` instance for pairing heaps: the AFP's
-`interpretation pairing: Amortized` as data. -/
+/-- With `[LinearOrder α]`, the `AmortizedData (Op α) (Heap α)` value
+whose data fields are `arity = arityOp`, `exec = execOp`,
+`inv = fun _ => True`, `cost = costOp`, `Phi = phiHeap`, and
+`U = UOp`. Its proof fields say that for every `f : Op α` and
+`ss : List (Heap α)`, if `∀ s ∈ ss, True` and
+`ss.length = arityOp f`, then the executed state satisfies `True` and
+`(costOp f ss : ℝ) + phiHeap (execOp f ss) - (ss.map phiHeap).sum ≤
+UOp f ss`; they also say that for every `s : Heap α`, `True` implies
+`0 ≤ phiHeap s`.
+(The `Amortized` interpretation in
+`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, with the total fallback values in `execOp`,
+`costOp`, and `UOp` as defined in this module.) -/
 noncomputable def pairingAmortized [LinearOrder α] :
     AmortizedData (Op α) (Heap α) where
   arity := arityOp
@@ -1721,50 +2006,68 @@ noncomputable def pairingAmortized [LinearOrder α] :
     intro f ss h1 hlen
     exact amortized.2.2 f ss (fun s hs => h1 s hs) hlen
 
-/-- The framework's main consequence for pairing heaps: the true cost of
-any well-formed operation tree is bounded by the sum of the `U` bounds
-(AFP `t_sum_le_U_sum`, instantiated). -/
+/-- With `[LinearOrder α]`, for `ot : RoseTree (Op α)` satisfying
+`wf pairingAmortized ot`,
+`cost_sum pairingAmortized ot ≤ U_sum pairingAmortized ot`.
+Here `cost_sum` and `U_sum` sum the assigned `costOp` and `UOp`
+values over the history `ot`.
+(The shared framework theorem `t_sum_le_U_sum`, instantiated at
+`pairingAmortized`.) -/
 theorem pairing_t_sum_le_U_sum [LinearOrder α] (ot : RoseTree (Op α))
     (hwf : wf pairingAmortized ot) :
     cost_sum pairingAmortized ot ≤ U_sum pairingAmortized ot :=
   t_sum_le_U_sum pairingAmortized hwf
 
-/-! ### §23.3 Pairing heaps as trees -/
+/-! ### Pairing heaps as binary trees -/
 
-/- The book's `trees` mapping (§23.3): a heap `Hp x hs` is represented by
-`node (trees hs) x leaf`, and a list of heaps by `trees`. -/
+/- The mutually defined maps to Mathlib `BinaryTree α`:
+`trees [] = .nil`,
+`trees (.mk x lhs :: rhs) = .node x (trees lhs) (trees rhs)`, and
+`treeHp (.mk x hs) = .node x (trees hs) .nil`. The node arguments are
+in Mathlib's order: value, left subtree, right subtree.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*,
+§23.3, `trees`.) -/
 mutual
-def trees : List (Hp α) → Tree.BTree α
-  | [] => .leaf
-  | .mk x lhs :: rhs => .node (trees lhs) x (trees rhs)
-def treeHp : Hp α → Tree.BTree α
-  | .mk x hs => .node (trees hs) x .leaf
+def trees : List (Hp α) → BinaryTree α
+  | [] => .nil
+  | .mk x lhs :: rhs => .node x (trees lhs) (trees rhs)
+def treeHp : Hp α → BinaryTree α
+  | .mk x hs => .node x (trees hs) .nil
 end
 
-theorem trees_nil : trees ([] : List (Hp α)) = Tree.BTree.leaf := by
+theorem trees_nil : trees ([] : List (Hp α)) = BinaryTree.nil := by
   simp [trees]
 
 theorem trees_cons (x : α) (lhs rhs : List (Hp α)) :
-    trees (.mk x lhs :: rhs) = Tree.BTree.node (trees lhs) x (trees rhs) := by
+    trees (.mk x lhs :: rhs) = BinaryTree.node x (trees lhs) (trees rhs) := by
   simp [trees]
 
-/-- Book §23.3, claim 11: `sz hs = |trees hs|` (with `|·|` the tree size). -/
-theorem sizeTree_trees (hs : List (Hp α)) :
-    Tree.sizeTree (trees hs) = szList hs := by
+/-- For every `hs : List (Hp α)`,
+`numNodes (trees hs) = szList hs` in `ℕ`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, §23.3,
+where `sz hs = |trees hs|` is given as an alternative definition;
+here `szList` is defined recursively, so the declaration is this
+proved equation.) -/
+theorem numNodes_trees (hs : List (Hp α)) :
+    numNodes (trees hs) = szList hs := by
   induction hs using List_size_ind with
   | step hs ih =>
     cases hs with
-    | nil => rw [trees_nil, Tree.sizeTree_leaf, szList_nil]
+    | nil => rw [trees_nil, Tree.numNodes_leaf, szList_nil]
     | cons h hs =>
       obtain ⟨x, lhs⟩ := h
       have hsz1 : sizeHpList lhs < sizeHpList (.mk x lhs :: hs) := by
         rw [sizeHpList_cons, sizeHp_eq]; omega
       have hsz2 : sizeHpList hs < sizeHpList (.mk x lhs :: hs) := by
         rw [sizeHpList_cons, sizeHp_eq]; have := sizeHp_pos (.mk x lhs); omega
-      rw [trees_cons, Tree.sizeTree_node, ih lhs hsz1, ih hs hsz2, szList_cons]
+      rw [trees_cons, Tree.numNodes_node, ih lhs hsz1, ih hs hsz2, szList_cons]
 
-/-- Book §23.3, claim 12 (for lists): the list potential is the tree
-potential of the `trees` image. -/
+/-- For every `hs : List (Hp α)`,
+`Tree.phiTree (trees hs) = phiList hs`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms*, §23.3,
+in the derivation of the potential through `trees`; here `phiList`
+and `Tree.phiTree` are defined separately, so the declaration is
+this proved equation.) -/
 theorem phiTree_trees (hs : List (Hp α)) :
     Tree.phiTree (trees hs) = phiList hs := by
   induction hs using List_size_ind with
@@ -1777,11 +2080,11 @@ theorem phiTree_trees (hs : List (Hp α)) :
         rw [sizeHpList_cons, sizeHp_eq]; omega
       have hsz2 : sizeHpList hs < sizeHpList (.mk x lhs :: hs) := by
         rw [sizeHpList_cons, sizeHp_eq]; have := sizeHp_pos (.mk x lhs); omega
-      have hsize : Tree.sizeTree (Tree.BTree.node (trees lhs) x (trees hs)) =
+      have hsize : numNodes (BinaryTree.node x (trees lhs) (trees hs)) =
           szList lhs + szList hs + 1 := by
-        rw [Tree.sizeTree_node, sizeTree_trees, sizeTree_trees]
+        rw [Tree.numNodes_node, numNodes_trees, numNodes_trees]
       rw [trees_cons, Tree.phiTree_node, ih lhs hsz1, ih hs hsz2, phiList_cons]
-      have hlog : Real.logb 2 ((Tree.sizeTree (Tree.BTree.node (trees lhs) x (trees hs)) : ℝ)) =
+      have hlog : Real.logb 2 ((numNodes (BinaryTree.node x (trees lhs) (trees hs)) : ℝ)) =
           Real.logb 2 ((szList lhs : ℝ) + (szList hs : ℝ) + 1) := by
         congr 1
         rw [hsize]
@@ -1790,20 +2093,24 @@ theorem phiTree_trees (hs : List (Hp α)) :
       rw [hlog]
       ac_rfl
 
-/-- Book §23.3: `sz` on a single heap is the size of its tree. -/
-theorem szHp_tree (h : Hp α) : szHp h = Tree.sizeTree (treeHp h) := by
+/-- For every `h : Hp α`, `szHp h = numNodes (treeHp h)` in `ℕ`.
+(Derived here from the `trees` representation in T. Nipkow (ed.),
+*Functional Data Structures and Algorithms*, §23.3.) -/
+theorem szHp_tree (h : Hp α) : szHp h = numNodes (treeHp h) := by
   obtain ⟨x, hs⟩ := h
-  change szHp (.mk x hs) = Tree.sizeTree (Tree.BTree.node (trees hs) x Tree.BTree.leaf)
-  rw [Tree.sizeTree_node, Tree.sizeTree_leaf, sizeTree_trees, szHp_eq]
+  change szHp (.mk x hs) = numNodes (BinaryTree.node x (trees hs) BinaryTree.nil)
+  rw [Tree.numNodes_node, Tree.numNodes_leaf, numNodes_trees, szHp_eq]
 
-/-- Book §23.3: `Φ` on a single heap is the potential of its tree. -/
+/-- For every `h : Hp α`, `phiHp h = Tree.phiTree (treeHp h)`.
+(Derived here from the `trees` representation in T. Nipkow (ed.),
+*Functional Data Structures and Algorithms*, §23.3.) -/
 theorem phiHp_tree (h : Hp α) : phiHp h = Tree.phiTree (treeHp h) := by
   obtain ⟨x, hs⟩ := h
-  change phiHp (.mk x hs) = Tree.phiTree (Tree.BTree.node (trees hs) x Tree.BTree.leaf)
+  change phiHp (.mk x hs) = Tree.phiTree (BinaryTree.node x (trees hs) BinaryTree.nil)
   rw [Tree.phiTree_node, Tree.phiTree_leaf, phiTree_trees, phiHp_eq]
-  have hsize : Tree.sizeTree (Tree.BTree.node (trees hs) x Tree.BTree.leaf) = szList hs + 1 := by
-    rw [Tree.sizeTree_node, Tree.sizeTree_leaf, sizeTree_trees]
-  have hlog : Real.logb 2 ((Tree.sizeTree (Tree.BTree.node (trees hs) x Tree.BTree.leaf) : ℝ)) =
+  have hsize : numNodes (BinaryTree.node x (trees hs) BinaryTree.nil) = szList hs + 1 := by
+    rw [Tree.numNodes_node, Tree.numNodes_leaf, numNodes_trees]
+  have hlog : Real.logb 2 ((numNodes (BinaryTree.node x (trees hs) BinaryTree.nil) : ℝ)) =
       Real.logb 2 ((szList hs : ℝ) + 1) := by
     congr 1
     rw [hsize]
@@ -1812,26 +2119,36 @@ theorem phiHp_tree (h : Hp α) : phiHp h = Tree.phiTree (treeHp h) := by
   rw [hlog]
   ring
 
-/-! ### AFP completeness: remaining lemmas of `Pairing_Heap_List2` /
-`Pairing_Heap_List2_Analysis` -/
+/-! ### Further size, potential, link, time, and lifting lemmas -/
 
-/-- AFP `sz_hps_Cons`: `sz (h # hs) = sz h + sz hs` for a single head heap,
-not decomposed into `Hp x hsl`. -/
+/-- For every `h : Hp α` and `hs : List (Hp α)`,
+`szList (h :: hs) = szHp h + szList hs` in `ℕ`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `sz_hps_Cons`.) -/
 theorem szList_cons_hp (h : Hp α) (hs : List (Hp α)) :
     szList (h :: hs) = szHp h + szList hs := by
   obtain ⟨x, hsl⟩ := h
   rw [szList_cons, szHp_eq]
   omega
 
-/-- AFP's (commented-out, unused) `Φ_Cons`: `Φ (h # hs) =
-Φ (hps h) + Φ hs + lg (sz (hps h) + sz hs + 1)`. -/
+/-- For every `h : Hp α` and `hs : List (Hp α)`,
+`phiList (h :: hs) = phiList (hps h) + phiList hs +
+Real.logb 2 ((szList (hps h) : ℝ) + (szList hs : ℝ) + 1)`.
+(Proved here as an active Lean theorem; `Φ_Cons` is commented out in
+`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`.) -/
 theorem phiList_cons_hp (h : Hp α) (hs : List (Hp α)) :
     phiList (h :: hs) = phiList (hps h) + phiList hs +
       Real.logb 2 ((szList (hps h) : ℝ) + (szList hs : ℝ) + 1) := by
   obtain ⟨x, hsl⟩ := h
   rw [phiList_cons, show hps (.mk x hsl) = hsl from rfl]
 
-/-- AFP `link2`: `link` against a destructed second argument. -/
+/-- With `[LinearOrder α]`, for every `x : α`, `lx : List (Hp α)`, and
+`h : Hp α`,
+`link (.mk x lx) h = match h with
+| .mk y ly => if x < y then .mk x (.mk y ly :: lx)
+  else .mk y (.mk x lx :: ly)`.
+(Archive of Formal Proofs, `link2`.) -/
 theorem link2 [LinearOrder α] (x : α) (lx : List (Hp α)) (h : Hp α) :
     link (.mk x lx) h = match h with
       | .mk y ly => if x < y then .mk x (.mk y ly :: lx) else .mk y (.mk x lx :: ly) := by
@@ -1842,24 +2159,43 @@ theorem link2 [LinearOrder α] (x : α) (lx : List (Hp α)) (h : Hp α) :
   · rw [link_eq_pos hc]; simp only [hc, ite_true]
   · rw [link_eq_neg hc]; simp only [hc, ite_false]
 
-/-- AFP `T_link_0`, `T_insert_0`, `T_merge_0`. -/
+/-- For every `h1 h2 : Hp α`, `Tlink h1 h2 = 0` in `ℕ`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `T_link_0`.) -/
 theorem Tlink_eq_zero (h1 h2 : Hp α) : Tlink h1 h2 = 0 := rfl
 
+/-- For every `x : α` and `ho : Heap α`, `Tinsert x ho = 0` in `ℕ`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `T_insert_0`.) -/
 theorem Tinsert_eq_zero (x : α) (ho : Heap α) : Tinsert x ho = 0 := rfl
 
+/-- For every `ho1 ho2 : Heap α`, `Tmerge ho1 ho2 = 0` in `ℕ`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `T_merge_0`.) -/
 theorem Tmerge_eq_zero (ho1 ho2 : Heap α) : Tmerge ho1 ho2 = 0 := rfl
 
-/-- `lift_hp` from `Pairing_Heap_List2_Analysis.thy`: lift a function on
-`Hp` to `Heap`, with a default value on `none`. -/
+/-- For `{β : Type v}`, `c : β`, and `f : Hp α → β`, the function
+`liftHp c f : Heap α → β` defined by `liftHp c f none = c` and
+`liftHp c f (some h) = f h` for every `h : Hp α`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, `lift_hp`.) -/
 def liftHp {β : Type v} (c : β) (f : Hp α → β) : Heap α → β
   | none => c
   | some h => f h
 
-/-- AFP `size_heap ≡ lift_hp 0 sz`. -/
+/-- For every `ho : Heap α`, `szHeap ho = liftHp 0 szHp ho`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, where `size_heap` is defined as
+`lift_hp 0 sz`; here `szHeap` is defined by cases, so the declaration
+is this proved equation.) -/
 theorem szHeap_eq_liftHp (ho : Heap α) : szHeap ho = liftHp 0 szHp ho := by
   cases ho <;> rfl
 
-/-- AFP `Φ_heap ≡ lift_hp 0 Φ`. -/
+/-- For every `ho : Heap α`, `phiHeap ho = liftHp 0 phiHp ho`.
+(`Pairing_Heap_List2_Analysis.thy`, Archive of Formal Proofs entry
+`Amortized Complexity`, where `Φ_heap` is defined as `lift_hp 0 Φ`;
+here `phiHeap` is defined by cases, so the declaration is this proved
+equation.) -/
 theorem phiHeap_eq_liftHp (ho : Heap α) : phiHeap ho = liftHp 0 phiHp ho := by
   cases ho <;> rfl
 
