@@ -8,7 +8,9 @@ The deterministic version follows from the richness lemma (Miltersen et al.). Fo
 
 ## Depends on
 
-- [Lopsided set disjointness](lopsided-set-disjointness.md)
+- [Definition of lopsided set disjointness](definition-of-lopsided-set-disjointness.md)
+- [Blocked lopsided set disjointness](blocked-lopsided-set-disjointness.md)
+- [LSD reduces to blocked LSD](lsd-reduces-to-blocked-lsd.md)
 - [Asymmetric $[a, b]$-protocols](asymmetric-protocol.md)
 - [Randomized protocol](../randomized-communication-protocols/randomized-protocol.md)
 
