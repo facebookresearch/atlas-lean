@@ -9,7 +9,9 @@ E[C_i]=E[B_i]+\sigma_{i-1}E[C_i],\qquad
 E[C_i]=\frac{E[B_i]}{1-\sigma_{i-1}}.
 $$
 
-At first service there is no higher-priority work to clear. Start with the tagged customer's service requirement. During that much elapsed time, higher-priority arrivals bring the next portion of work; during the time needed for that portion, further arrivals bring the next. Each portion has mean $\sigma_{i-1}$ times the preceding mean, so the mean length of the busy period started by the tagged service is the sum of a geometric series. For the highest class there are no interruptions.
+At first service there is no higher-priority work to clear. Let $T_0$ be that instant and $X_0$ the tagged service requirement. For each $n$, set $T_{n+1}=T_n+X_n$ and let $X_{n+1}$ be the higher-priority work arriving in $(T_n,T_{n+1}]$. The lengths $X_n$ give successive portions of the completion time: the server clears one portion's worth of work while arrivals bring the next.
+
+Use the arrival history with each service requirement revealed at its arrival. Each $T_n$ is a stopping time, and $X_n$ is known at $T_n$. By the strong Markov property of the joint marked Poisson input, after $T_n$ the higher-priority arrival streams start afresh, independently of this history, with their original rates and service laws. Thus, conditional on the history at $T_n$, the expected incoming class-$j$ work during the next $X_n$ time units is $\lambda_j X_n E[B_j]$ for $j<i$. In particular $E[X_{n+1}]=\sigma_{i-1}E[X_n]$. Summing the geometric series of mean portion lengths gives $E[C_i]$; for the highest class only $X_0$ contributes.
 
 ## Depends on
 
@@ -19,6 +21,11 @@ At first service there is no higher-priority work to clear. Start with the tagge
 
 - [Poisson arrivals during an independent service time](../poisson-arrivals-during-an-independent-service-time.md)
 
+## Expansion
+
+- State the strong Markov property for the independent Poisson streams with their service marks: after an almost surely finite stopping time for the joint input history, the shifted marked arrivals are independent of the stopped history and have their original joint law.
+
 ## Sources
 
 - I. Adan and J. Resing, [*Queueing Systems*](https://iadan.win.tue.nl/queueing.pdf), March 26, 2015, §9.2, p. 92 (generalized service time immediately before eq. (9.5)), applying the successive portions of higher-priority work in §9.1, pp. 90–91, eq. (9.2).
+- R. L. Schilling, [*An Introduction to Lévy and Feller Processes*](https://arxiv.org/pdf/1603.00251v2), 2016 course notes, Theorems 3.4 and 4.12 (a compound Poisson process is a Lévy process; its increments after a stopping time are fresh). Here the joint input records each class's count and its cumulative arriving service requirement.
