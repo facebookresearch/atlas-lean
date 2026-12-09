@@ -5,7 +5,7 @@ Let sS = Fun(Δᵒᵖ,SSet), where SSet has the Kan–Quillen model structure. A
 ## Depends on
 
 - [Simplicial categories and coherent nerve presentations](simplicial-category-presentations.md)
-- [Quasicategory cores, equivalences and lifting](quasicategory-core-equivalences.md)
+- [Quasicategory cores, equivalences and lifting](../quasicategories/quasicategory-core-equivalences.md)
 
 ## Expansion
 
