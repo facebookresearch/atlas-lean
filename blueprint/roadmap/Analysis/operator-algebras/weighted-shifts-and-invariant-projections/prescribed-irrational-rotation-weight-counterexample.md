@@ -6,7 +6,7 @@ $$\inf_{\epsilon>0}\exp\left(\tfrac12\operatorname{Re}\langle e,\log(T^*T+\epsil
 
 This determinant uses the functional calculus logarithm of the regularized positive operator.
 
-Haagerup and Schultz (2009) proved that "if T has a Brown measure which is not concentrated on a singleton, then there exists a non-trivial, closed, T-hyperinvariant subspace" affiliated with the factor. As the OpenAI preprint cited below records, Zhu, Fang and Shi asked whether such a weighted rotation must have a nontrivial affiliated invariant subspace when its weight is nonzero almost everywhere, of nonconstant modulus and of zero Fuglede–Kadison determinant. A negative answer for every prescribed irrational angle has been claimed in an OpenAI preprint, "Invariant-projection counterexamples for every irrational rotation" (27 September 2026).
+Haagerup and Schultz (2009) proved that "if T has a Brown measure which is not concentrated on a singleton, then there exists a non-trivial, closed, T-hyperinvariant subspace" affiliated with the factor. As recorded in the OpenAI preprint "Invariant-projection counterexamples for every irrational rotation" (27 September 2026), Zhu, Fang and Shi asked whether such a weighted rotation must have a nontrivial affiliated invariant subspace when its weight is nonzero almost everywhere, of nonconstant modulus and of zero Fuglede–Kadison determinant. A negative answer for every prescribed irrational angle has been claimed in an OpenAI preprint, "Invariant-projection counterexamples for every irrational rotation" (27 September 2026).
 
 ## Depends on
 
