@@ -20,8 +20,6 @@ $$
 
 In particular, $\lim_{T \to \infty} \frac{1}{T} \sum_{t=1}^T \mathrm{err}_t = \alpha$.
 
-**Proof.** By induction, $\alpha_t \in [-\gamma, 1 + \gamma]$: if $\alpha_t \le 0$, then $\mathrm{err}_t = 0$ and $\alpha_{t+1} = \alpha_t + \gamma\alpha \in [-\gamma, \gamma] \subseteq [-\gamma, 1 + \gamma]$; if $\alpha_t \ge 1$, then $\mathrm{err}_t = 1$ and $\alpha_{t+1} = \alpha_t + \gamma(\alpha - 1) \in [1 - \gamma, 1 + \gamma] \subseteq [-\gamma, 1 + \gamma]$ (since $1 - \gamma > -\gamma$); if $\alpha_t \in (0, 1)$, then $\alpha - \mathrm{err}_t \in [-1, 1]$ keeps $\alpha_{t+1} \in (-\gamma, 1 + \gamma)$. Summing $\alpha_{t+1} - \alpha_t = \gamma(\alpha - \mathrm{err}_t)$ from $t = 1$ to $T$ yields $|\sum_{t=1}^T (\mathrm{err}_t - \alpha)| = |\alpha_{T+1} - \alpha_1| / \gamma \le (\max(\alpha_1, 1 - \alpha_1) + \gamma)/\gamma$.
-
 ## Depends on
 
 - [Split conformal coverage](../../../../Probability/hypothesis-testing/split-conformal-prediction/of-real-one-sub-le-measure-coe-le-split.md)
