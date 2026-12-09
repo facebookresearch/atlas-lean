@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.BranchAndBoundAlignmentBounds
+public import CSLibExt.Bioinformatics.Alignment.BranchAndBoundAlignmentBounds
 
 /-! # Boundary cases for the FOGSAA fitness estimates and pruning rules -/
 
@@ -17,10 +17,10 @@ public import Domains.Biology.Bioinformatics.BranchAndBoundAlignmentBounds
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.BranchAndBoundAlignmentBounds
+namespace Cslib.Bioinformatics.Alignment.BranchAndBoundAlignmentBoundsTest
 
 open Cslib.Algorithms.Lean Cslib.Bioinformatics.Alignment
-open FOGSAA Domains.Biology.Bioinformatics.BranchAndBoundAlignmentBounds
+open FOGSAA Cslib.Bioinformatics.Alignment.BranchAndBoundAlignmentBounds
 
 private def ordinary : Scores := ⟨3, -1, -2⟩
 private def costlyMismatch : Scores := ⟨3, -7, -2⟩
@@ -104,4 +104,4 @@ example : score ordinary lastMatch = nwScore ordinary.subst ordinary.gap [true] 
     (by simp [lastMatch, IsAlignment]) (by simp [lastMatch, IsAlignment]) (by decide)
   exact h.2 (by decide)
 
-end DomainsTest.Biology.Bioinformatics.BranchAndBoundAlignmentBounds
+end Cslib.Bioinformatics.Alignment.BranchAndBoundAlignmentBoundsTest

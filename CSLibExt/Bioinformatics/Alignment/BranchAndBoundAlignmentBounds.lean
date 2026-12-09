@@ -36,7 +36,7 @@ in the equality case. `FOGSAA.align_correct` gives optimality of the best-first 
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.BranchAndBoundAlignmentBounds
+namespace Cslib.Bioinformatics.Alignment.BranchAndBoundAlignmentBounds
 
 open Cslib.Algorithms.Lean Cslib.Bioinformatics.Alignment.FOGSAA
 
@@ -79,10 +79,11 @@ private theorem tally (A : Alignment α) (ok : ∀ d ∈ A, d ≠ (none, none)) 
       try split_ifs
       all_goals refine ⟨?_, ?_, ?_, ?_⟩ <;> first | omega | ring
 
-/-- For a valid alignment with `c` paired columns and `k` matches, `k ≤ c ≤ x`, where `x` is
- the shorter length. Its deficit below the FOGSAA upper estimate is the lost pair reward
- `(x - c)(M - 2G)` plus the mismatch loss `(c - k)(M - Mₛ)`. Its excess over the lower
- estimate is `(x - c)(2G - Mₛ) + k(M - Mₛ)`. Both identities hold for all integer scores.
+/-- Write $M$, $M_s$ and $G$ for the integer scores of a match, a mismatch and one gap column,
+ respectively. For a valid alignment with $c$ paired columns and $k$ matches, $k\le c\le x$,
+ where $x$ is the shorter length. Its deficit below the FOGSAA upper estimate is the lost pair
+ reward $(x-c)(M-2G)$ plus the mismatch loss $(c-k)(M-M_s)$. Its excess over the lower estimate
+ is $(x-c)(2G-M_s)+k(M-M_s)$. Both identities hold for all integer scores.
  Estimates: Chakraborty and Bandyopadhyay (2013), equations (3)–(6). -/
 theorem score_defects {A : Alignment α} {xs ys : List α} (hA : IsAlignment A xs ys) :
     let c : ℤ := pairedColumns A
@@ -146,10 +147,12 @@ theorem lower_le_every_score_iff [Nonempty α] :
     exact sub_nonneg.mp (hs ▸ add_nonneg (mul_nonneg (sub_nonneg.mpr hc) (sub_nonneg.mpr hg))
       (mul_nonneg hk (sub_nonneg.mpr hm)))
 
-/-- For `Mₛ ≤ M` and `2G ≤ M`, at a fixed prefix the zip-and-gap completion is feasible and
- reaches at least the lower fitness estimate; every completion scores at most the upper one.
- The score of a best suffix is the Needleman–Wunsch table value and its total lies between
- the estimates. Bounds: Chakraborty and Bandyopadhyay (2013); table: Needleman and Wunsch (1970).
+/-- Write $M$, $M_s$ and $G$ for the integer scores of a match, a mismatch and one gap column,
+ respectively. For $M_s\le M$ and $2G\le M$, at a fixed prefix the zip-and-gap completion is
+ feasible and reaches at least the lower fitness estimate; every completion scores at most the
+ upper one. The score of a best suffix is the Needleman–Wunsch table value and its total lies
+ between the estimates. Bounds: Chakraborty and Bandyopadhyay (2013); table: Needleman and
+ Wunsch (1970).
 -/
 theorem completion_bounds {p : Alignment α} {px py : List α} (hp : IsAlignment p px py)
     (xs ys : List α) (hm : s.mismatch ≤ s.matchScore) (hg : 2 * s.gap ≤ s.matchScore) :
@@ -173,10 +176,11 @@ private theorem move_suffixes {x y u v : List α} {a b : Option α}
     (h : ((a, b), u, v) ∈ moves x y) : x = a.toList ++ u ∧ y = b.toList ++ v := by
   cases x <;> cases y <;> cases a <;> cases b <;> simp_all [moves]
 
-/-- The fitness pair of a legal child, relative to its parent's pair `t`. A match adds `M - Mₛ`
-to the lower endpoint only; a mismatch adds `Mₛ - M` to the upper endpoint only. A gap
-consuming the longer suffix leaves both endpoints unchanged. Any other gap adds `2G - M` and
-`2G - Mₛ`, respectively. No inequalities on the scores are needed.
+/-- Write $M$, $M_s$ and $G$ for the integer scores of a match, a mismatch and one gap column,
+respectively. The fitness pair of a legal child, relative to its parent's pair $t$. A match adds
+$M-M_s$ to the lower endpoint only; a mismatch adds $M_s-M$ to the upper endpoint only. A gap
+consuming the longer suffix leaves both endpoints unchanged. Any other gap adds $2G-M$ and
+$2G-M_s$, respectively. No inequalities on the scores are needed.
 Chakraborty and Bandyopadhyay (2013), Lemmas 1–3. -/
 theorem child_fitness (n : Node α) (m : Move α) (h : m ∈ moves n.left n.right) :
     let t := fitness s (score s n.prefix) n.left.length n.right.length
@@ -205,8 +209,10 @@ theorem child_fitness (n : Node α) (m : Move α) (h : m ∈ moves n.left n.righ
 
 /-- When both a mismatch and two gaps score strictly less than a match, a legal move matches
 or shrinks the length difference if and only if it preserves the parent's upper fitness and
-has maximal upper fitness among its siblings (ties allowed). Chakraborty and Bandyopadhyay
-(2013), Corollary 1, with the converse under the strict inequalities. -/
+has maximal upper fitness among its siblings (ties allowed). For a node with three children and
+the paper’s score signs, Chakraborty and Bandyopadhyay (2013), Corollary 1, gives the forward
+maximality claim. The equivalence here uses only the two stated inequalities and also covers
+boundary nodes. -/
 theorem preferred_iff_preserves_and_maximizes (hm : s.mismatch < s.matchScore)
     (hg : 2 * s.gap < s.matchScore) (n : Node α) (m : Move α) (h : m ∈ moves n.left n.right) :
     (match m.1 with
@@ -242,9 +248,11 @@ theorem preferred_iff_preserves_and_maximizes (hm : s.mismatch < s.matchScore)
       simp only [ite_eq_right hn] at hf
       omega
 
-/-- With equally long nonempty suffixes and unequal head letters, the two gap children tie in
-upper fitness. The mismatch child is at least as good as either gap exactly when `2G ≤ Mₛ`, and
-at most as good exactly when `Mₛ ≤ 2G`. Child estimates: Chakraborty and Bandyopadhyay (2013). -/
+/-- Write $M$, $M_s$ and $G$ for the integer scores of a match, a mismatch and one gap column,
+respectively. With equally long nonempty suffixes and unequal head letters, the two gap children
+tie in upper fitness. The mismatch child is at least as good as either gap exactly when
+$2G\le M_s$, and at most as good exactly when $M_s\le 2G$. Child estimates: Chakraborty and
+Bandyopadhyay (2013). -/
 theorem equal_length_mismatch_children (a b : α) (hab : a ≠ b) (p : ℤ) (k : ℕ) :
     let diag := (fitness s (p + s.subst a b) k k).1
     let left := (fitness s (p + s.gap) k (k + 1)).1
@@ -270,10 +278,11 @@ theorem dominated_completion_lt_nwScore {p q a : Alignment α} {px py xs ys : Li
       simpa only [score, alignmentScore_append, add_lt_add_iff_right] using hbetter
     _ ≤ _ := alignmentScore_le_nwScore _ _ _ _ _ (isAlignment_append hq ha)
 
-/-- If an upper fitness estimate is no larger than a feasible incumbent's score, each completion
- scores at most the incumbent. If that completion attains the global optimum, the incumbent
- attains it too. This uses `Mₛ ≤ M` and `2G ≤ M`, not a comparison between `Mₛ` and `2G`.
- Upper-bound pruning: Chakraborty and Bandyopadhyay (2013), Lemma 4. -/
+/-- Write $M$, $M_s$ and $G$ for the integer scores of a match, a mismatch and one gap column,
+ respectively. If an upper fitness estimate is no larger than a feasible incumbent's score, each
+ completion scores at most the incumbent. If that completion attains the global optimum, the
+ incumbent attains it too. This uses $M_s\le M$ and $2G\le M$, not a comparison between $M_s$
+ and $2G$. Upper-bound pruning: Chakraborty and Bandyopadhyay (2013), Lemma 4. -/
 theorem incumbent_pruning {p a best : Alignment α} {px py xs ys : List α}
     (hm : s.mismatch ≤ s.matchScore) (hg : 2 * s.gap ≤ s.matchScore)
     (ha : IsAlignment a xs ys) (hb : IsAlignment best (px ++ xs) (py ++ ys))
@@ -288,4 +297,4 @@ theorem incumbent_pruning {p a best : Alignment α} {px py xs ys : List α}
   refine ⟨h, fun hopt => le_antisymm (alignmentScore_le_nwScore _ _ _ _ _ hb) ?_⟩
   simpa only [← hopt] using h
 
-end Domains.Biology.Bioinformatics.BranchAndBoundAlignmentBounds
+end Cslib.Bioinformatics.Alignment.BranchAndBoundAlignmentBounds
