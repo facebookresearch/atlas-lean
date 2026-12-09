@@ -23,9 +23,12 @@ identifies the polarized totals as sums of `sampleExpect` values, relates each t
 reordering to its pair of totals, and shows the `orderedD` and `minimumD` facts, for
 frequencies in [0, 1] with an ancestral outgroup and positive pair sums; identifies the
 unpolarized totals as `sampleExpect` sums for frequencies in [0, 1] with no ancestral
-outgroup needed; equates the expected polarized ABBA and BABA counts under a no-gene-flow
-`DriftModel` with disjoint P1–P2 and P3–O paths, an ancestral outgroup, frequencies in
-[0, 1] and integrable unpolarized expectations; and checks the totals `(1, 3, 6)` example.
+outgroup needed, shows they reduce to the polarized ABBA and BABA totals with an
+ancestral outgroup, and that for a positive denominator their Green/Durand signed D
+is the negative of Patterson's four-population ratio; equates the expected polarized
+ABBA and BABA counts under a no-gene-flow `DriftModel` with disjoint P1–P2 and P3–O
+paths, an ancestral outgroup, frequencies in [0, 1] and integrable unpolarized
+expectations; and checks the totals `(1, 3, 6)` example.
 
 ## References
 
@@ -246,11 +249,6 @@ private theorem orderedD_eq (u v : ℝ) (h : 0 < u + v) :
       · exact add_comm _ _
     refine ⟨hnn, ?_⟩
     simp only [heq, abs_neg, abs_of_nonneg hnn]
-
-/-- Every `Fin 4 → ℝ` function is the vector of its values. -/
-private theorem matrix_eq4 (f : Fin 4 → ℝ) : f = ![f 0, f 1, f 2, f 3] := by
-  funext j
-  fin_cases j <;> rfl
 
 /-- Frequency-based ABBA–BABA counts and the minimum D score of a trio.
 
@@ -486,7 +484,7 @@ public theorem frequency_counts_minimum_d (n : ℕ) :
     refine Finset.sum_congr rfl fun i _ => ?_
     have hfun : ∀ ω, (fun j => (M i).freq j ω)
         = ![(M i).freq 0 ω, (M i).freq 1 ω, (M i).freq 2 ω, (M i).freq 3 ω] :=
-      fun ω => matrix_eq4 _
+      fun ω => (FinVec.etaExpand_eq _).symm
     have eab : (fun ω => sampleExpect abba (fun j => (M i).freq j ω))
         = fun ω => sampleExpect abba
           ![(M i).freq 0 ω, (M i).freq 1 ω, (M i).freq 2 ω, (M i).freq 3 ω] :=
