@@ -37,7 +37,9 @@ of the Schrödinger equation multiplied by the conjugate of ψ.
 
 R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
 Vol. III, New Millennium Edition, §§21-1–21-3, equations (21.3), (21.7), (21.11)–(21.12);
-§21-2: "Equation (21.11) shows that the probability is conserved locally."
+§21-1, Eq. (21.3); §21-2, Eqs. (21.7), (21.11), (21.12): from the Schrödinger equation the
+source derives the continuity equation for the probability density and current, and reads it
+as local conservation of probability.
 -/
 
 public section
@@ -112,7 +114,9 @@ $J=m^{-1}\operatorname{Re}(\overline\psi D\psi)$, $\partial_t\rho+\nabla\cdot J=
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
 Vol. III, New Millennium Edition, §§21-1–21-3, equations (21.3), (21.7), (21.11)–(21.12);
-§21-2: "Equation (21.11) shows that the probability is conserved locally." This statement
+§21-1, Eq. (21.3); §21-2, Eqs. (21.7), (21.11), (21.12): from the Schrödinger equation the
+source derives the continuity equation for the probability density and current, and reads it
+as local conservation of probability. This statement
 assumes in addition the continuity and differentiability hypotheses on $\varphi$, $A$ and
 $\psi$ stated above, which the source leaves implicit. -/
 public theorem probability_current_continuity

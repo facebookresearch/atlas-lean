@@ -1,7 +1,5 @@
 # Sensitivity and response bias in the equal-variance Gaussian yes/no model
 
-Two observers can have the same sensory sensitivity yet make different numbers of false alarms. In the equal-variance Gaussian model, the hit and false-alarm rates separate sensitivity from the response criterion.
-
 **Theorem.** Let $\Phi$ be the standard normal distribution function and $z = \Phi^{-1}$ its inverse. In a yes/no detection task, suppose that on each trial the observer receives a decision variable $X$ with $X \sim N(0, 1)$ on noise trials and $X \sim N(d', 1)$ on signal trials, for some $d' \in \mathbb{R}$, and responds "yes" exactly when $X > k$ for a fixed criterion $k \in \mathbb{R}$. Write $H$ for the hit rate $P(\text{yes} \mid \text{signal})$ and $F$ for the false-alarm rate $P(\text{yes} \mid \text{noise})$, and define the criterion location $c = k - d'/2$ and the likelihood ratio at the criterion
 
 $$
@@ -15,26 +13,6 @@ where $\varphi$ is the standard normal density. Then:
 3. $\ln \beta = c\, d' = \tfrac{1}{2}\bigl(z(F)^2 - z(H)^2\bigr)$.
 
 In particular, changing the criterion $k$ with $d'$ fixed moves $(z(F), z(H))$ along the line $z(H) = z(F) + d'$ of slope one, so $d'$ does not depend on the criterion, while $c$ does.
-
-## Derivation
-
-Since $X - d' \sim N(0,1)$ on signal trials, $H = P(X > k) = 1 - \Phi(k - d') = \Phi(d' - k)$, and likewise $F = 1 - \Phi(k) = \Phi(-k)$. Hence $z(F) = -k$ and $z(H) = d' - k$. Subtracting gives $d' = z(H) - z(F)$; adding gives $z(H) + z(F) = d' - 2k = -2c$. Because $\Phi$ is a strictly increasing bijection from $\mathbb{R}$ onto $(0,1)$, these equations determine $(d', k)$ uniquely from $(H, F)$. Finally,
-
-$$
-\ln \beta = \frac{k^2 - (k - d')^2}{2} = d' \Bigl(k - \frac{d'}{2}\Bigr) = c\, d',
-$$
-
-and substituting $k = -z(F)$ and $k - d' = -z(H)$ gives $\ln \beta = \tfrac{1}{2}\bigl(z(F)^2 - z(H)^2\bigr)$.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
-
-Proof prerequisites:
-
-- [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
 
 ## Sources
 

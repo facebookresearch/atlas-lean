@@ -7,21 +7,7 @@ Let $R > 0$ and $h > 0$. For integers $n \ge 1$ let $E_n = -R/n^2$ and $f_n = 2R
 1. $\nu_{n, k} = \dfrac{R}{h} \cdot \dfrac{k(2n - k)}{n^2 (n - k)^2}$.
 2. $\dfrac{\nu_{n, k}}{k f_n} = \dfrac{n(2n - k)}{2(n - k)^2} > 1$, and for fixed $k$ this ratio tends to $1$ as $n \to \infty$, with $\dfrac{\nu_{n, k}}{k f_n} - 1 = \dfrac{3k}{2n} + O(n^{-2})$.
 3. For $n \ge 2$, $f_n < \nu_{n, 1} < f_{n-1}$: the frequency emitted lies strictly between the orbital frequencies before and after the transition.
-4. Let $c > 0$ and replace Bohr's rule by $W_n = c\, n h f_n$ for circular Coulomb orbits, all else as in the orbit page. Then $E_n = -R_c / n^2$ with $R_c = R / (4c^2)$, and $\nu_{n, 1} / f_n \to 2c$ as $n \to \infty$. So the transition frequencies approach the orbital frequency for large $n$ exactly when $c = \tfrac12$.
-
-Part 4 is Bohr's argument: classical electrodynamics predicts radiation at the orbital frequency and its multiples, which slow transitions between neighbouring large orbits should reproduce. The model assumes the frequency emitted is the energy difference divided by $h$.
-
-## Depends on
-
-- [Bohr's circular orbits of a one-electron atom](bohr-circular-orbits-of-a-one-electron-atom.md): the levels $E_n$, the frequencies $f_n$ and the rule $W = \tfrac12 n h f$
-
-## Proof depends on
-
-- [Bohr's circular orbits of a one-electron atom](bohr-circular-orbits-of-a-one-electron-atom.md): $f_n = 2R/(h n^3)$ and the relation $T/f = \pi L$ used in part 4
-
-## Expansion
-
-Part 1: $1/(n - k)^2 - 1/n^2 = k(2n - k)/(n^2(n - k)^2)$. Part 2: divide by $k f_n$; the ratio exceeds $1$ because $n(2n - k) - 2(n - k)^2 = k(3n - 2k) > 0$ for $k < n$. Part 3: $\nu_{n,1} < f_{n-1}$ reduces to $(2n - 1)(n - 1) < 2n^2$, and $\nu_{n,1} > f_n$ to part 2 with $k = 1$. Part 4: $T/f = \pi L$ gives $L_n = 2cn\hbar$; a circular orbit with angular momentum $L$ has $W = m k^2/(2L^2)$ and $f = m k^2/(2\pi L^3)$, so $E_n = -R/(4c^2 n^2)$ and $n^3 f_n = m k^2/(16\pi c^3 \hbar^3)$, while $n^3 \nu_{n,1} \to 2R_c/h = m k^2/(8\pi c^2 \hbar^3)$; the ratio is $2c$.
+4. Let $c>0$. For a mass $m>0$ and Coulomb coupling $q>0$, put $R=mq^2/(2\hbar^2)$, where $\hbar=h/(2\pi)$. Consider any family of circular orbits with positive radii $r_n$ and speeds $v_n$ satisfying $mv_n^2/r_n=q/r_n^2$. Write $E_{c,n}=mv_n^2/2-q/r_n$, $W_{c,n}=-E_{c,n}$ and $f_{c,n}=v_n/(2\pi r_n)$. If $W_{c,n}=cnh f_{c,n}$ for every $n\ge1$, then, with $R_c=R/(4c^2)$, one has $E_{c,n}=-R_c/n^2$ and $f_{c,n}=R_c/(chn^3)$. For $n\ge2$ put $\nu_{c,n,1}=(E_{c,n}-E_{c,n-1})/h$. The ratio $\nu_{c,n,1}/f_{c,n}$ tends to $2c$ as $n\to\infty$, and tends to $1$ if and only if $c=\tfrac12$.
 
 ## Sources
 
