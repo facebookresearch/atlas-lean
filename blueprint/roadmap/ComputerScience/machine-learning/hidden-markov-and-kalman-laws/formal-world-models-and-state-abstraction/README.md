@@ -2,7 +2,7 @@
 
 Mathematical theory of formal world models and state abstraction: POMDP belief-state sufficient statistics, approximate information-state bounds, Ferns–Panangaden–Precup bisimulation metrics for MDPs, Ravindran–Barto homomorphisms, state-abstraction value bounds, equivariant MDPs, and invariant submanifolds.
 
-- [Information states and recursive sufficient statistics for POMDPs](information-state-and-belief-sufficiency-for-pomdps.md)
+- [Time-homogeneous information states for POMDPs](information-state-and-belief-sufficiency-for-pomdps.md)
 - [The posterior belief state is a Markov sufficient statistic](belief-state-is-a-markov-sufficient-statistic.md)
 - [Infinite-horizon discounted belief Bellman operator and convexity of optimal value](infinite-horizon-discounted-belief-bellman-contraction.md)
 - [Value and policy-loss bounds for approximate information states](approximate-information-state-value-error-bound.md)
