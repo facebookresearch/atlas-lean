@@ -26172,6 +26172,7 @@
   "WantedExt/Biology/Omics/ChromosomeConformationMetricFilteringWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Comparing genome segmentations"},
   "WantedExt/Biology/PartitionedDStatisticWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
   "WantedExt/Biology/PartitionedLikelihoodInconsistencyWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
+  "WantedExt/Biology/PartnerStrategiesWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/PassiveDonnanEquilibriumWanted": {"to": "Biology/systems-biology", "title": "Two-compartment pump–leak model"},
   "WantedExt/Biology/PenalizedGastricSourceReconstructionWanted": {"to": "Biology/physiology/gastrointestinal-physiology", "title": "Gastrointestinal bioelectric fields"},
   "WantedExt/Biology/PenalizedPairwiseDifferenceClusteringWanted": {"to": "Biology/cancer-genomics", "title": "Cancer cell fraction estimation"},
