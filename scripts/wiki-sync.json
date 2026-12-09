@@ -116149,6 +116149,7 @@
 "MathlibExt.Geometry.EquichordalWanted.Geometry.Equichordal.IsEquichordalPoint": "8aeb1c0814acc2a2",
 "MathlibExt.Geometry.EquichordalWanted.Geometry.Equichordal.Plane": "7e138347b73fb342",
 "MathlibExt.Geometry.EquichordalWanted.Geometry.Equichordal.equichordal_point_unique": "64d994a33d267486",
+"MathlibExt.Geometry.EquiprojectivePolyhedraWanted.IsKEquiprojective": "2668c729087dbf88",
 "MathlibExt.Geometry.ErdosProblem1090Wanted.conjecture": "d6719acf561ee551",
 "MathlibExt.Geometry.ErdosProblem1090Wanted.conjecture_holds": "e27207c7c7e38cba",
 "MathlibExt.Geometry.ErdosProblem1121Wanted.conjecture": "4bad2afbcdfe5c6a",
