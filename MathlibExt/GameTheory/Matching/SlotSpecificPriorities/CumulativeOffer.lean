@@ -269,4 +269,20 @@ def IsGroupStrategyProof
       ¬ ∀ i ∈ I', (P i).lt (contractOf agent (φ fun j => if j ∈ I' then P' j else P j) i)
         (contractOf agent (φ P) i)
 
+variable {agent}
+
+omit [Fintype X] [DecidableEq X] in
+-- The contract of an agent in a set is its only contract there, when it has exactly one.
+theorem contractOf_eq_some {Y : Finset X} {i : I} {x : X} (hx : x ∈ Y) (hxi : agent x = i)
+    (hone : ∀ y ∈ Y, agent y = i → y = x) : contractOf agent Y i = some ⟨x, hxi⟩ := by
+  have hex : ∃ x ∈ Y, agent x = i := ⟨x, hx, hxi⟩
+  simp only [contractOf, hex, ↓reduceDIte, Option.some_inj, Subtype.mk.injEq]
+  exact hone _ (Classical.choose_spec hex).1 (Classical.choose_spec hex).2
+
+omit [Fintype X] [DecidableEq X] in
+theorem contractOf_eq_none {Y : Finset X} {i : I} (h : ∀ y ∈ Y, agent y ≠ i) :
+    contractOf agent Y i = none := by
+  have hex : ¬ ∃ x ∈ Y, agent x = i := fun ⟨y, hy, hyi⟩ => h y hy hyi
+  simp only [contractOf, hex, ↓reduceDIte]
+
 end MathlibExt.GameTheory.Matching.SlotSpecificPriorities
