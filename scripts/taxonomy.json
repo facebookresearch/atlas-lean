@@ -26106,6 +26106,7 @@
   "WantedExt/Biology/MarkovParametersWanted": {"to": "Biology/pharmacokinetics", "title": "Tracer kinetics and the central volume principle"},
   "WantedExt/Biology/MashMixturePriorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/MassActionUniquenessWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Structural identifiability of reaction networks"},
+  "WantedExt/Biology/MassConservationFreeEnergyDissipationWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains", "folder": "chemotaxis-alignment-and-wavetrains"},
   "WantedExt/Biology/MatrixNormContainmentWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/MaximalThresholdedKendallTauWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Statistical and combinatorial analysis of genomic data", "folder": "statistical-and-combinatorial-genomic-data-analysis"},
   "WantedExt/Biology/McKendrickMaturationWanted": {"to": "Biology/physiology/hematopoietic-and-cellular-homeostasis", "title": "Age-structured maturation and distributed delay"},
