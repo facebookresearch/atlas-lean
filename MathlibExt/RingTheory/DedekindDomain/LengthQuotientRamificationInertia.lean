@@ -155,9 +155,8 @@ private theorem exists_subalgebra_finite_locallyPrincipal :
     refine ⟨⟨c • z, hcz⟩, c, hc0, ?_⟩
     show z * algebraMap C κ c = c • z
     rw [Algebra.smul_def, mul_comm]
-  have hCinj : Function.Injective (algebraMap C κ) := by
-    rw [IsScalarTower.algebraMap_eq C K₀ κ]
-    exact (algebraMap K₀ κ).injective.comp (IsFractionRing.injective C K₀)
+  have : FaithfulSMul C κ := .trans C K₀ κ
+  have hCinj : Function.Injective (algebraMap C κ) := FaithfulSMul.algebraMap_injective C κ
   have h𝔮0 : 𝔮 ≠ ⊥ := by
     intro h0
     apply hbot
@@ -741,6 +740,18 @@ section Lattice
 
 variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
 
+/-- If `P ≤ Q` are submodules of `M` and `f : N →ₗ[R] M ⧸ P` has kernel `K` and range the image
+of `Q` in `M ⧸ P`, then the length of `M ⧸ P` is the length of `N ⧸ K` plus that of `M ⧸ Q`. -/
+private theorem length_quotient_eq_add_of_ker_range {N : Type*} [AddCommGroup N] [Module R N]
+    {P Q : Submodule R M} (h : P ≤ Q) (f : N →ₗ[R] M ⧸ P) {K : Submodule R N}
+    (hker : LinearMap.ker f = K) (hrange : LinearMap.range f = Q.map P.mkQ) :
+    Module.length R (M ⧸ P) = Module.length R (N ⧸ K) + Module.length R (M ⧸ Q) := by
+  rw [← (Submodule.quotientQuotientEquivQuotient P Q h).length_eq,
+    ((Submodule.quotEquivOfEq _ _ hker.symm).trans ((LinearMap.quotKerEquivRange f).trans
+      (LinearEquiv.ofEq _ _ hrange))).length_eq]
+  exact Module.length_eq_add_of_exact (Q.map P.mkQ).subtype (Q.map P.mkQ).mkQ
+    (Submodule.injective_subtype _) (Submodule.mkQ_surjective _) (LinearMap.exact_subtype_mkQ _)
+
 open Pointwise in
 private theorem length_quotient_span_singleton_smul_top_eq (x : R) (hx : ∀ m : M, x • m = 0 → m = 0)
     (N : Submodule R M) (hN : Module.length R (M ⧸ N) ≠ ⊤) :
@@ -769,13 +780,7 @@ private theorem length_quotient_span_singleton_smul_top_eq (x : R) (hx : ∀ m :
       exact ⟨⟨m, hm⟩, Submodule.mem_top, Subtype.ext (by simpa using h.symm)⟩
     · rintro ⟨m, -, h⟩
       exact ⟨m, m.2, by rw [← h]; rfl⟩
-  have e₁ : (↥N ⧸ ((Ideal.span {x} : Ideal R) • (⊤ : Submodule R ↥N))) ≃ₗ[R] ↥(N.map xN.mkQ) :=
-    (Submodule.quotEquivOfEq _ _ hf₁_ker.symm).trans ((LinearMap.quotKerEquivRange f₁).trans
-      (LinearEquiv.ofEq _ _ hf₁_range))
-  have h₁ : Module.length R (M ⧸ xN) = Module.length R ↥(N.map xN.mkQ) + Module.length R (M ⧸ N) := by
-    rw [← (Submodule.quotientQuotientEquivQuotient xN N hxN_le_N).length_eq]
-    exact Module.length_eq_add_of_exact (N.map xN.mkQ).subtype (N.map xN.mkQ).mkQ
-      (Submodule.injective_subtype _) (Submodule.mkQ_surjective _) (LinearMap.exact_subtype_mkQ _)
+  have h₁ := length_quotient_eq_add_of_ker_range hxN_le_N f₁ hf₁_ker hf₁_range
   let mulx : M →ₗ[R] M :=
     { toFun := fun m => x • m
       map_add' := fun a b => smul_add x a b
@@ -798,14 +803,7 @@ private theorem length_quotient_span_singleton_smul_top_eq (x : R) (hx : ∀ m :
       rw [this]; exact hn
     · intro hm
       exact ⟨m, hm, rfl⟩
-  have e₂ : (M ⧸ N) ≃ₗ[R] ↥(xM.map xN.mkQ) :=
-    (Submodule.quotEquivOfEq _ _ hf₂_ker.symm).trans ((LinearMap.quotKerEquivRange f₂).trans
-      (LinearEquiv.ofEq _ _ hf₂_range))
-  have h₂ : Module.length R (M ⧸ xN) = Module.length R ↥(xM.map xN.mkQ) + Module.length R (M ⧸ xM) := by
-    rw [← (Submodule.quotientQuotientEquivQuotient xN xM hxN_le_xM).length_eq]
-    exact Module.length_eq_add_of_exact (xM.map xN.mkQ).subtype (xM.map xN.mkQ).mkQ
-      (Submodule.injective_subtype _) (Submodule.mkQ_surjective _) (LinearMap.exact_subtype_mkQ _)
-  rw [e₁.length_eq, ← e₂.length_eq] at *
+  have h₂ := length_quotient_eq_add_of_ker_range hxN_le_xM f₂ hf₂_ker hf₂_range
   rw [h₁, add_comm] at h₂
   exact (ENat.add_right_injective_of_ne_top hN) h₂
 
@@ -883,11 +881,10 @@ private theorem core
   classical
   haveI := hDdim
 
-  have hCκ : Function.Injective (algebraMap C κ) := by
-    rw [IsScalarTower.algebraMap_eq C K κ]
-    exact (algebraMap K κ).injective.comp (IsFractionRing.injective C K)
-  have hCD : Function.Injective (algebraMap C D) := fun a b h => hCκ (by
-    rw [IsScalarTower.algebraMap_apply C D κ, IsScalarTower.algebraMap_apply C D κ b, h])
+  have : FaithfulSMul C κ := .trans C K κ
+  have : FaithfulSMul C D := .tower_bot C D κ
+  have hCκ : Function.Injective (algebraMap C κ) := FaithfulSMul.algebraMap_injective C κ
+  have hCD : Function.Injective (algebraMap C D) := FaithfulSMul.algebraMap_injective C D
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible C
   have hmC : maximalIdeal C = Ideal.span {ϖ} := hϖ.maximalIdeal_eq
   have hϖm : ϖ ∈ maximalIdeal C := hmC ▸ Ideal.mem_span_singleton_self ϖ
@@ -904,10 +901,8 @@ private theorem core
     exact ((Ideal.Quotient.eq (I := maximalIdeal D)).mpr hc).symm
 
   haveI : Algebra.IsIntegral D D₁ := Algebra.IsIntegral.of_finite D D₁
-  have hDD₁ : Function.Injective (algebraMap D D₁) := fun a b h => by
-    have := congrArg (algebraMap D₁ κ) h
-    rw [← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply] at this
-    exact IsFractionRing.injective D κ this
+  have : FaithfulSMul D D₁ := .tower_bot D D₁ κ
+  have hDD₁ : Function.Injective (algebraMap D D₁) := FaithfulSMul.algebraMap_injective D D₁
   have hCD₁ : Function.Injective (algebraMap C D₁) := by
     rw [IsScalarTower.algebraMap_eq C D D₁]; exact hDD₁.comp hCD
   have hmCD₁ : (maximalIdeal C).map (algebraMap C D₁) = (Ideal.span {ϖD}).map (algebraMap D D₁) := by
@@ -995,15 +990,11 @@ private theorem core
 
   have hDκ : ∀ d : D, algebraMap D κ d = algebraMap D₁ κ (algebraMap D D₁ d) := fun d =>
     IsScalarTower.algebraMap_apply D D₁ κ d
-  have hD₁B : ∀ B : ValuationSubring κ, (∀ d : D, algebraMap D κ d ∈ B) → ∀ x : D₁, algebraMap D₁ κ x ∈ B := by
-    intro B hB x
-    letI : Algebra D ↥B := ((algebraMap D κ).codRestrict B hB).toAlgebra
-    haveI : IsScalarTower D ↥B κ := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-    have hx : IsIntegral D (algebraMap D₁ κ x) :=
-      (Algebra.IsIntegral.isIntegral (R := D) x).map (IsScalarTower.toAlgHom D D₁ κ)
-    have hx' : IsIntegral ↥B (algebraMap D₁ κ x) := hx.tower_top
-    obtain ⟨z, hz⟩ := (isIntegrallyClosed_iff κ).mp inferInstance hx'
-    rw [← hz]; exact z.2
+  have : ∀ B : ValuationSubring κ, IsIntegrallyClosedIn B.toSubring κ := fun B =>
+    inferInstanceAs (IsIntegrallyClosedIn B κ)
+  have hD₁B : ∀ B : ValuationSubring κ, (∀ d : D, algebraMap D κ d ∈ B) → ∀ x : D₁, algebraMap D₁ κ x ∈ B :=
+    fun B hB x => (Subring.integralClosure_le_iff (T := B.toSubring)).mpr hB
+      ((Algebra.IsIntegral.isIntegral (R := D) x).map (IsScalarTower.toAlgHom D D₁ κ))
   let e : {B : ValuationSubring κ // (∀ c : C, algebraMap C κ c ∈ B) ∧ (∀ x : D₁, algebraMap D₁ κ x ∈ B) ∧
         ∀ c : C, algebraMap C κ c ∈ B.nonunits ↔ c ∈ maximalIdeal C} ≃
       {B : ValuationSubring κ // (∀ c : C, algebraMap C κ c ∈ B) ∧ (∀ d : D, algebraMap D κ d ∈ B) ∧
@@ -1038,12 +1029,9 @@ private theorem core
           rw [← mul_assoc, ← map_mul, hu, map_pow, inv_pow, mul_inv_cancel₀ (pow_ne_zero n hϖκ0)]
         rw [map_div₀, ← IsScalarTower.algebraMap_apply, ← IsScalarTower.algebraMap_apply, div_eq_mul_inv, hbinv]
         exact B.mul_mem _ _ (hCB a) (B.mul_mem _ _ (hCB u) (pow_mem hinv n))
-      letI : Algebra K ↥B := ((algebraMap K κ).codRestrict B hKB).toAlgebra
-      haveI : IsScalarTower K ↥B κ := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-      refine eq_top_iff.mpr fun x _ => ?_
-      have hx' : IsIntegral ↥B x := (Algebra.IsIntegral.isIntegral (R := K) x).tower_top
-      obtain ⟨z, hz⟩ := (isIntegrallyClosed_iff κ).mp inferInstance hx'
-      rw [← hz]; exact z.2
+      exact eq_top_iff.mpr fun x _ =>
+        (Subring.integralClosure_le_iff (T := B.toSubring)).mpr hKB
+          (Algebra.IsIntegral.isIntegral (R := K) x)
     intro c
     constructor
     · intro hc
@@ -1122,20 +1110,13 @@ public theorem IsLocalRing.length_quotient_map_maximalIdeal_eq_finsum_ramificati
   obtain ⟨D₁, hfin, -, hloc⟩ :=
     exists_finite_locallyPrincipalOverring_aux (C := C) K (κ := κ) (A := D)
   have hDnf : maximalIdeal D ≠ ⊥ := by
-    have hCκ : Function.Injective (algebraMap C κ) := by
-      rw [IsScalarTower.algebraMap_eq C K κ]
-      exact (algebraMap K κ).injective.comp (IsFractionRing.injective C K)
-    have hCD : Function.Injective (algebraMap C D) := fun a b h => hCκ (by
-      rw [IsScalarTower.algebraMap_apply C D κ, IsScalarTower.algebraMap_apply C D κ b, h])
+    have : FaithfulSMul C κ := .trans C K κ
+    have : FaithfulSMul C D := .tower_bot C D κ
     obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible C
-    have hmC : maximalIdeal C = Ideal.span {ϖ} := hϖ.maximalIdeal_eq
-    have hϖm : ϖ ∈ maximalIdeal C := hmC ▸ Ideal.mem_span_singleton_self ϖ
-    have hϖD0 : algebraMap C D ϖ ≠ 0 := (map_ne_zero_iff _ hCD).mpr hϖ.ne_zero
     intro hbot
-    exact hϖD0 (by
-      have hmem : algebraMap C D ϖ ∈ maximalIdeal D := (hDmax ϖ).mpr hϖm
-      rw [hbot] at hmem
-      exact hmem)
+    have hmem : algebraMap C D ϖ ∈ maximalIdeal D := (hDmax ϖ).mpr hϖ.not_isUnit
+    rw [hbot, Ideal.mem_bot, FaithfulSMul.algebraMap_eq_zero_iff] at hmem
+    exact hϖ.ne_zero hmem
   haveI := hfin
   haveI : IsDedekindDomain ↥D₁ :=
     LengthQuotientAux.isDedekindDomain_of_locallyPrincipal hDdim D₁ hfin hloc
