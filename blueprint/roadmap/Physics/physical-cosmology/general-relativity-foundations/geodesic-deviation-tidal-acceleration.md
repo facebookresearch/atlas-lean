@@ -20,7 +20,7 @@ For $J$ parallel to $U$ the curvature term vanishes by antisymmetry. It is the a
 
 ## Expansion
 
-Use the pullback connection along the two-parameter map; torsion-freeness interchanges derivatives of the variation vectors. Commute the two covariant derivatives using the stated curvature convention and use the geodesic equation on the whole family before restricting to the reference curve. The [positive-definite Jacobi equation](../../../Geometry/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/satisfies-jacobi-equation.md) is related background, not a theorem about timelike curves.
+Use the pullback connection along the two-parameter map; torsion-freeness interchanges derivatives of the variation vectors. Commute the two covariant derivatives using the stated curvature convention and use the geodesic equation on the whole family before restricting to the reference curve. The [positive-definite Jacobi equation](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/satisfies-jacobi-equation.md) is related background, not a theorem about timelike curves.
 
 ## Sources
 

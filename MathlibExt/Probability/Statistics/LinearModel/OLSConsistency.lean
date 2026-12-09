@@ -98,6 +98,21 @@ theorem olsSeqEstimator_eq {k : Type*} [Fintype k] [DecidableEq k] {Ω : Type*}
       rw [Matrix.nonsing_inv_apply_not_isUnit _ hGu,
         Matrix.nonsing_inv_apply_not_isUnit _ hdet, Matrix.zero_mulVec, Matrix.zero_mulVec]
 
+/-- Strong law for a measurable function `f` of pairwise independent, identically
+distributed random variables `Zᵢ` (values in a measurable space `E`, `f` with values in a
+Banach space with Borel σ-algebra): if `f ∘ Z₀` is integrable, then the averages
+`n⁻¹ ∑_{i<n} f (Zᵢ ω)` converge almost surely to `𝔼[f (Z₀)]`. -/
+private lemma strong_law_ae_comp {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {E F : Type*} [MeasurableSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [CompleteSpace F] [MeasurableSpace F] [BorelSpace F]
+    (Z : ℕ → Ω → E) {f : E → F} (hf : Measurable f)
+    (hint : Integrable (fun ω => f (Z 0 ω)) μ)
+    (hindep : Pairwise ((· ⟂ᵢ[μ] ·) on Z)) (hident : ∀ i, IdentDistrib (Z i) (Z 0) μ μ) :
+    ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, f (Z i ω)) atTop
+      (𝓝 (∫ ω, f (Z 0 ω) ∂μ)) :=
+  strong_law_ae (fun i => f ∘ Z i) hint (fun _ _ hij => (hindep hij).comp hf hf)
+    (fun i => (hident i).comp hf)
+
 /-- **Strong law for the sample Gram matrix**: for pairwise independent,
 identically distributed regressors `xᵢ` with integrable products of
 coordinates, the entrywise averages `n⁻¹ ∑_{i<n} xᵢ xᵢᵀ` converge almost
@@ -114,16 +129,9 @@ theorem tendsto_sampleGram_ae {k : Type*} [Fintype k]
       (𝓝 (popGram (X 0) μ)) := by
   have key : ∀ a b, ∀ᵐ ω ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, X i ω a * X i ω b)
-      atTop (𝓝 (popGram (X 0) μ a b)) := by
-    intro a b
-    have hf : Measurable (fun x : k → ℝ => x a * x b) :=
-      (measurable_pi_apply a).mul (measurable_pi_apply b)
-    have hS := strong_law_ae
-      (X := fun i => (fun x : k → ℝ => x a * x b) ∘ X i)
-      (hintGram a b)
-      (fun i j hij => (hindep hij).comp hf hf)
-      (fun i => (hident i).comp hf)
-    exact hS
+      atTop (𝓝 (popGram (X 0) μ a b)) := fun a b =>
+    strong_law_ae_comp X ((measurable_pi_apply a).mul (measurable_pi_apply b))
+      (hintGram a b) hindep hident
   filter_upwards [ae_all_iff.mpr (fun a => ae_all_iff.mpr (key a))] with ω hω
   refine tendsto_pi_nhds.mpr fun a => tendsto_pi_nhds.mpr fun b => ?_
   refine (hω a b).congr fun n => ?_
@@ -162,40 +170,14 @@ theorem tendsto_olsSeqEstimator_ae {k : Type*} [Fintype k] [DecidableEq k]
         = (X i ω ⬝ᵥ β) • X i ω + (U i ω) • X i ω := fun i => add_smul _ _ _
     simp_rw [h1, Finset.sum_add_distrib, smul_add, Matrix.smul_mulVec, Matrix.sum_mulVec,
       hGramMul]
-  have hscore : ∀ a, ∀ᵐ ω ∂μ, Tendsto
-      (fun n : ℕ => (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, (U i ω) • X i ω)) a)
-      atTop (𝓝 (0 : ℝ)) := by
-    intro a
-    have hg : Measurable (fun p : (k → ℝ) × ℝ => p.2 * p.1 a) :=
-      measurable_snd.mul ((measurable_pi_apply a).comp measurable_fst)
-    have hintA : Integrable ((fun p : (k → ℝ) × ℝ => p.2 * p.1 a) ∘
-        fun ω => (X 0 ω, U 0 ω)) μ := by
-      refine ((ContinuousLinearMap.proj a : (k → ℝ) →L[ℝ] ℝ).integrable_comp
-        hintScore).congr ?_
-      filter_upwards with ω
-      simp [ContinuousLinearMap.proj_apply, smul_eq_mul]
-    have hS := strong_law_ae
-      (X := fun i => (fun p : (k → ℝ) × ℝ => p.2 * p.1 a) ∘ fun ω => (X i ω, U i ω))
-      hintA
-      (fun i j hij => (hindep hij).comp hg hg)
-      (fun i => (hident i).comp hg)
-    have hmean : (∫ ω, ((fun p : (k → ℝ) × ℝ => p.2 * p.1 a) ∘
-        fun ω => (X 0 ω, U 0 ω)) ω ∂μ) = 0 := by
-      have hcomm := (ContinuousLinearMap.proj a : (k → ℝ) →L[ℝ] ℝ).integral_comp_comm
-        hintScore
-      rw [hmeanScore, map_zero] at hcomm
-      rw [← hcomm]
-      apply integral_congr_ae
-      filter_upwards with ω
-      simp [ContinuousLinearMap.proj_apply, smul_eq_mul]
-    rw [hmean] at hS
-    exact hS.mono fun ω hω => hω.congr fun n => by
-      simp [Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
   have hscorePi : ∀ᵐ ω ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, (U i ω) • X i ω)
       atTop (𝓝 0) := by
-    filter_upwards [ae_all_iff.mpr hscore] with ω hω
-    exact tendsto_pi_nhds.mpr hω
+    have hS := strong_law_ae_comp (fun i ω => (X i ω, U i ω))
+      (f := fun p : (k → ℝ) × ℝ => p.2 • p.1) (measurable_snd.smul measurable_fst)
+      hintScore hindep hident
+    rw [hmeanScore] at hS
+    exact hS
   have hindepX : Pairwise ((· ⟂ᵢ[μ] ·) on X) :=
     fun i j hij => (hindep hij).comp measurable_fst measurable_fst
   have hidentX : ∀ i, IdentDistrib (X i) (X 0) μ μ :=

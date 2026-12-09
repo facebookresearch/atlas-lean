@@ -1,24 +1,12 @@
 # Finite-N Kuramoto oscillator model
 
-For an integer $N \ge 2$, natural frequencies $\omega = (\omega_1, \dots, \omega_N) \in \mathbb{R}^N$, and coupling strength $K \ge 0$, the **all-to-all Kuramoto model** is the smooth autonomous ODE system on $\mathbb{R}^N$ (or the $N$-torus $\mathbb{T}^N = (\mathbb{R}/2\pi\mathbb{Z})^N$) coupling every pair of phases through the sine of their phase difference with uniform strength $K / N$.
-
-## Definition
-
-Fix an integer $N \ge 2$, a natural-frequency vector $\omega = (\omega_1, \dots, \omega_N) \in \mathbb{R}^N$, and a coupling constant $K \ge 0$. The **all-to-all finite-$N$ Kuramoto model** is the $C^\infty$ vector field on $\mathbb{R}^N$ defined by
+For a natural number $N$, real vectors $\omega$ and $\theta$ indexed by the $N$ oscillators, and a real coupling constant $K$, the $i$-th component of the all-to-all finite-$N$ Kuramoto field is
 
 $$
-\frac{d\theta_i}{dt} = \omega_i + \frac{K}{N} \sum_{j=1}^N \sin(\theta_j - \theta_i) \qquad (1 \le i \le N).
+\omega_i + \frac{K}{N} \sum_{j=1}^N \sin(\theta_j - \theta_i),
 $$
 
-The **mean natural frequency** is $\bar{\omega} = \frac{1}{N} \sum_{i=1}^N \omega_i$. A trajectory $\theta(t)$ is **frequency-synchronized** if $\lim_{t \to \infty} (\dot{\theta}_i(t) - \dot{\theta}_j(t)) = 0$ for all $i, j$, and **phase-locked** if all phase differences $\theta_i(t) - \theta_j(t)$ are constant in time.
-
-## Depends on
-
-- [Smooth dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
-
-## Proof depends on
-
-None.
+summed over all $N$ oscillators.
 
 ## Sources
 
