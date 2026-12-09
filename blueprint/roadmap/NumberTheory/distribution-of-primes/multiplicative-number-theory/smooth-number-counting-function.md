@@ -18,5 +18,5 @@ Statement prerequisites:
 
 ## Sources
 
-- A. Hildebrand and G. Tenenbaum, *Integers without large prime factors*, [J. Théor. Nombres Bordeaux 5 (1993), no. 2, 411–484](https://doi.org/10.5802/jtnb.101), Section 1.
+- A. Hildebrand and G. Tenenbaum, *Integers without large prime factors*, [J. Théor. Nombres Bordeaux 5 (1993), no. 2, 411–484](https://doi.org/10.5802/jtnb.101), §0 (Introduction), p. 412.
 - G. Tenenbaum, [*Introduction to Analytic and Probabilistic Number Theory*](https://doi.org/10.1090/gsm/163), 3rd ed., AMS Graduate Studies in Mathematics 163 (2015), Chapter III.5, Section 5.1, p. 512.
