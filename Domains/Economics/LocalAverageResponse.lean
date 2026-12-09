@@ -35,7 +35,8 @@ namespace Domains.Economics.LocalAverageResponse
 /-- **Local average response.** For a structural function `m` and a conditional density `f x`
 of the unobservables given the regressor value `x`, the integral
 `∫ e, ∂m/∂x (x, e) · f x e` of the derivative of `m` in its first argument against the
-conditional density at `x`. -/
+conditional density at `x`. Lean's conventions apply: `deriv` is `0` where `t ↦ m t e` is not
+differentiable, and the integral is `0` when the integrand is not integrable. -/
 noncomputable def localAverageResponseAt {n : ℕ} (m : ℝ → (Fin n → ℝ) → ℝ)
     (f : ℝ → (Fin n → ℝ) → ℝ) (x : ℝ) : ℝ :=
   ∫ e, deriv (fun t => m t e) x * f x e ∂volume
@@ -43,7 +44,7 @@ noncomputable def localAverageResponseAt {n : ℕ} (m : ℝ → (Fin n → ℝ) 
 /-- **Finite-change local average response.** For a structural function `m`, a conditional
 density `f`, and regressor values `x''` and `x'`, the integral `∫ e, (m x'' e - m x' e) · f x' e`
 of the change of `m` from `x'` to `x''` against the conditional density at the initial value
-`x'`. -/
+`x'`. Lean's convention applies: the integral is `0` when the integrand is not integrable. -/
 noncomputable def finiteChangeResponse {n : ℕ} (m : ℝ → (Fin n → ℝ) → ℝ)
     (f : ℝ → (Fin n → ℝ) → ℝ) (x'' x' : ℝ) : ℝ :=
   ∫ e, (m x'' e - m x' e) * f x' e ∂volume
