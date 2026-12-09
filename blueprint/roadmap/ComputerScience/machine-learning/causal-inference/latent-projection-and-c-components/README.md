@@ -2,11 +2,12 @@
 
 ## C-components of an acyclic directed mixed graph
 
+- [Acyclic directed mixed graph](admg.md)
+- [C-component](c-component.md)
 - [Membership in a c-component is bidirected reachability](mem-c-component-iff.md)
 - [C-components of an acyclic directed mixed graph](c-components.md)
 - [Bidirected-reachable vertices have the same c-component](filter-c-component-eq-of-reachable.md)
 - [Overlapping c-components are equal](filter-c-component-eq-of-shared.md)
-- [Characterization of c-components](mem-c-components-iff.md)
 
 ## Latent paths and the latent projection
 
@@ -16,8 +17,6 @@
 - [A latent path increases the topological index](lt.md)
 - [The directed part of the latent projection is irreflexive](latent-projection-dir-irrefl.md)
 - [Ancestry agrees between a network and its latent projection](is-descendant-iff-refl-trans-gen-latent.md)
-- [Acyclic directed mixed graph](admg.md)
-- [C-component](c-component.md)
 - [Latent projection](latent-projection.md)
 - [Bidirected edges of the latent projection](latent-projection-bidir-adj-iff.md)
 - [Directed edges of the latent projection](latent-projection-dir-iff.md)

@@ -13,6 +13,7 @@ public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlined
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlinedRegularCubicOverlinedCountThreePrimeModTwelve
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlinedRegularCubicOverlinedCountFiveModSixteenEight
 
 /-!
 # Congruences for `ℓ`-regular cubic partitions with odd parts overlined (statements)
@@ -194,19 +195,6 @@ public theorem_wanted regularCubicOverlinedCount_five_prime_mod_eight (p : ℕ) 
       ∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
         regularCubicOverlinedCount 5 (40 * p ^ (2 * δ + 2) * n + 40 * p ^ (2 * δ + 1) * t +
           (65 * p ^ (2 * δ + 2) - 2) / 3) ≡ 0 [ZMOD 8]
-
-/-- **Congruences modulo 16 and 8 for 5-regular cubic partitions with odd parts overlined.** Let
-$a_5(n)$ be the number of $5$-regular cubic partitions of $n$ with odd parts overlined, that is,
-the $n$th coefficient of $f_2 f_5^2 f_{20} / (f_1^2 f_4 f_{10})$, where
-$f_k = \prod_{m \ge 1} (1 - q^{km})$. Then for every $n \ge 0$, $16$ divides $a_5(8n + 7)$, and
-$8$ divides $a_5(20n + 2j + 1)$ for each $j = 1, \ldots, 9$.
-
-Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
-Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Corollary 3,
-eqs. (76), (77) (`integers-2024-A101-cor-3`). -/
-public theorem_wanted regularCubicOverlinedCount_five_mod_sixteen_eight (n : ℕ) :
-    (16 : ℤ) ∣ regularCubicOverlinedCount 5 (8 * n + 7) ∧
-      ∀ j ∈ Finset.Icc 1 9, (8 : ℤ) ∣ regularCubicOverlinedCount 5 (20 * n + 2 * j + 1)
 
 /-- **Congruences modulo 4 for 5-regular cubic partitions with odd parts overlined.** Write
 $f_k = \prod_{m \ge 1} (1 - q^{km})$ for the Euler products in the ring of integer power series
