@@ -35,18 +35,23 @@ noncomputable def cumulant {M : ℕ} (θ : Haplotype M → ℝ) (s : Finset (Fin
     (-1 : ℝ) ^ (p.parts.card - 1) * ((p.parts.card - 1).factorial : ℝ) *
       ∏ b ∈ p.parts, moment θ b
 
-/-- The partition polynomial converting cumulants back to mixed moments. -/
+/-- For a function `δ` on locus sets and a locus set `s`, the partition polynomial: the sum,
+over all partitions of `s` into nonempty blocks, of the product of `δ` over the blocks. -/
 noncomputable def momentOfCumulants {M : ℕ} (δ : Finset (Fin M) → ℝ)
     (s : Finset (Fin M)) : ℝ :=
   ∑ p : Finpartition s, ∏ b ∈ p.parts, δ b
 
-/-- Inclusion-exclusion for a specified pattern of present and absent alleles. -/
+/-- For a function `δ` on locus sets and a haplotype `h`, the inclusion-exclusion sum, over the
+subsets `t` of the loci where `h` carries the allele coded `false`, of $(-1)^{|t|}$ times
+$\mathrm{momentOfCumulants}(\delta)$ at the union of `t` with the loci where `h` carries the allele
+coded `true`. -/
 noncomputable def frequencyOfCumulants {M : ℕ} (δ : Finset (Fin M) → ℝ)
     (h : Haplotype M) : ℝ :=
   ∑ t ∈ (univ.filter fun i => h i = false).powerset,
     (-1 : ℝ) ^ t.card * momentOfCumulants δ ((univ.filter fun i => h i = true) ∪ t)
 
-/-- The contribution from partitions with at least two blocks. -/
+/-- For a function `δ` on locus sets and a locus set `s`, the sum, over the partitions of `s`
+into at least two nonempty blocks, of the product of `δ` over the blocks. -/
 noncomputable def lowerOrderRemainder {M : ℕ} (δ : Finset (Fin M) → ℝ)
     (s : Finset (Fin M)) : ℝ :=
   ∑ p : Finpartition s with 1 < p.parts.card, ∏ b ∈ p.parts, δ b
