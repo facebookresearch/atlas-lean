@@ -144,25 +144,11 @@ theorem comp_closure (n : ℕ) :
     · intro P hP g hg
       obtain ⟨Q, hQ, hiff⟩ := hP
       refine ⟨fun z ↦ Q (Nat.pair (g z.unpair.1) z.unpair.2),
-        ihP Q hQ _ (hpair g hg), fun w ↦ ?_⟩
-      constructor
-      · intro h
-        obtain ⟨y, hy⟩ := (hiff (g w)).1 h
-        exact ⟨y, by simpa [Nat.unpair_pair] using hy⟩
-      · intro h
-        obtain ⟨y, hy⟩ := h
-        exact (hiff (g w)).2 ⟨y, by rwa [Nat.unpair_pair] at hy⟩
+        ihP Q hQ _ (hpair g hg), fun w ↦ by simpa [Nat.unpair_pair] using hiff (g w)⟩
     · intro P hP g hg
       obtain ⟨Q, hQ, hiff⟩ := hP
       refine ⟨fun z ↦ Q (Nat.pair (g z.unpair.1) z.unpair.2),
-        ihS Q hQ _ (hpair g hg), fun w ↦ ?_⟩
-      constructor
-      · intro h y
-        simpa [Nat.unpair_pair] using (hiff (g w)).1 h y
-      · intro h
-        apply (hiff (g w)).2
-        intro y
-        simpa [Nat.unpair_pair] using h y
+        ihS Q hQ _ (hpair g hg), fun w ↦ by simpa [Nat.unpair_pair] using hiff (g w)⟩
 
 /-- **Every Σₙ predicate is Πₙ₊₁.** Let $\Sigma_n$ and $\Pi_n$ be the levels of the arithmetical
 hierarchy of predicates on $\mathbb{N}$: $\Sigma_0 = \Pi_0$ is the class of computable predicates,
@@ -215,24 +201,8 @@ theorem mono_aux : ∀ n : ℕ,
   intro n
   induction n with
   | zero =>
-    refine ⟨?_, ?_⟩
-    · intro P hP
-      refine ⟨fun w ↦ P w.unpair.1, computablePred_comp hP computable_unpair_fst,
-        fun x ↦ ?_⟩
-      constructor
-      · intro h
-        exact ⟨0, by simpa [Nat.unpair_pair] using h⟩
-      · intro h
-        obtain ⟨y, hy⟩ := h
-        simpa [Nat.unpair_pair] using hy
-    · intro P hP
-      refine ⟨fun w ↦ P w.unpair.1, computablePred_comp hP computable_unpair_fst,
-        fun x ↦ ?_⟩
-      constructor
-      · intro h _
-        simpa [Nat.unpair_pair] using h
-      · intro h
-        simpa [Nat.unpair_pair] using h 0
+    exact ⟨fun _ hP ↦ pi_subset_sigma_succ (n := 0) hP,
+      fun _ hP ↦ sigma_subset_pi_succ (n := 0) hP⟩
   | succ n ih =>
     obtain ⟨ihS, ihP⟩ := ih
     refine ⟨?_, ?_⟩

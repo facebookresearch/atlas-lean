@@ -207,10 +207,7 @@ theorem abs_head_le {n : ℕ} (M : Machine n) (t : ℕ) :
     by_cases hs : (run M t).state = none
     · rw [step_of_state_none M hs]
       exact ih.trans (by exact_mod_cast Nat.le_succ t)
-    · obtain ⟨q, hq⟩ : ∃ q, (run M t).state = some q := by
-        cases h : (run M t).state with
-        | none => exact absurd h hs
-        | some q => exact ⟨q, rfl⟩
+    · obtain ⟨q, hq⟩ := Option.ne_none_iff_exists'.mp hs
       rw [step_head_of_some M hq]
       have hshift : |(M q ((run M t).tape (run M t).head)).2.1.shift| = 1 := by
         cases (M q ((run M t).tape (run M t).head)).2.1 <;> rfl
@@ -242,10 +239,7 @@ theorem tape_eq_zero_of_abs_gt {n : ℕ} (M : Machine n) (t : ℕ)
         push_cast at h2 ⊢
         linarith
       exact_mod_cast h1
-    · obtain ⟨q, hq⟩ : ∃ q, (run M t).state = some q := by
-        cases h : (run M t).state with
-        | none => exact absurd h hs
-        | some q => exact ⟨q, rfl⟩
+    · obtain ⟨q, hq⟩ := Option.ne_none_iff_exists'.mp hs
       rw [step_tape_of_some M hq]
       have hhead : |(run M t).head| ≤ t := abs_head_le M t
       have hne : i ≠ (run M t).head := by
@@ -321,10 +315,7 @@ theorem onesAt_succ_le {n : ℕ} (M : Machine n) (t : ℕ) :
     show onesAt M (t + 1) ≤ onesAt M t + 1
     rw [onesAt, onesAt, hfilter]
     exact Nat.le_succ _
-  · obtain ⟨q, hq⟩ : ∃ q, (run M t).state = some q := by
-      cases h : (run M t).state with
-      | none => exact absurd h hs
-      | some q => exact ⟨q, rfl⟩
+  · obtain ⟨q, hq⟩ := Option.ne_none_iff_exists'.mp hs
     set p := (run M t).head with hp
     have htape : (run M (t + 1)).tape =
         Function.update (run M t).tape p
@@ -397,7 +388,7 @@ noncomputable def busyBeaverOnes (n : ℕ) : ℕ :=
 theorem haltTime_le_busyBeaverSteps {n : ℕ} (M : Machine n) (h : Halts M) :
     haltTime M h ≤ busyBeaverSteps n := by
   have h1 : stepsOf M = haltTime M h := by
-    rw [stepsOf, dif_pos h]
+    rw [stepsOf, dite_eq_left h]
   rw [busyBeaverSteps, ← h1]
   exact Finset.le_sup (Finset.mem_univ M)
 
@@ -413,19 +404,19 @@ theorem busyBeaverSteps_le_of_forall_le {n B : ℕ}
   apply Finset.sup_le
   intro M _hM
   by_cases h : Halts M
-  · have h1 : stepsOf M = haltTime M h := by rw [stepsOf, dif_pos h]
+  · have h1 : stepsOf M = haltTime M h := by rw [stepsOf, dite_eq_left h]
     rw [h1]
     exact hB M h
-  · have h1 : stepsOf M = 0 := by rw [stepsOf, dif_neg h]
+  · have h1 : stepsOf M = 0 := by rw [stepsOf, dite_eq_right h]
     rw [h1]
     exact Nat.zero_le B
 
 theorem scoreOf_le_stepsOf {n : ℕ} (M : Machine n) :
     scoreOf M ≤ stepsOf M := by
   by_cases h : Halts M
-  · rw [scoreOf, stepsOf, dif_pos h, dif_pos h]
+  · rw [scoreOf, stepsOf, dite_eq_left h, dite_eq_left h]
     exact onesAt_le_steps M _
-  · rw [scoreOf, stepsOf, dif_neg h, dif_neg h]
+  · rw [scoreOf, stepsOf, dite_eq_right h, dite_eq_right h]
 
 /-- **The Busy Beaver score is at most the shift.** For every $n \in \mathbb{N}$, Rado's score
 function $\Sigma$ and Rado's shift function $S$ satisfy $\Sigma(n) \le S(n)$: the largest number
@@ -503,7 +494,7 @@ theorem embedMachine_castSucc {n : ℕ} (M : Machine n) (q : Fin n)
     embedMachine M (Fin.castSucc q) s =
       ((M q s).1, (M q s).2.1, (M q s).2.2.map Fin.castSucc) := by
   unfold embedMachine
-  rw [dif_pos (show (Fin.castSucc q).val < n from q.isLt)]
+  rw [dite_eq_left (show (Fin.castSucc q).val < n from q.isLt)]
   rfl
 
 theorem embedConfig_step {n : ℕ} (M : Machine n) (c : Config n) :
@@ -529,7 +520,7 @@ theorem embedConfig_initial {n : ℕ} (hn : 0 < n) :
     embedConfig (initial n) = initial (n + 1) := by
   rw [embedConfig, initial, initial]
   congr 1
-  rw [initialState, initialState, dif_pos hn, dif_pos (Nat.succ_pos n)]
+  rw [initialState, initialState, dite_eq_left hn, dite_eq_left (Nat.succ_pos n)]
   rfl
 
 theorem embedConfig_run {n : ℕ} (hn : 0 < n) (M : Machine n) (t : ℕ) :
@@ -544,48 +535,26 @@ theorem state_eq_none_of_map_eq_none {n : ℕ} {o : Option (Fin n)}
   | none => rfl
   | some q => simp at h
 
+/-- **Embedding preserves halting within $t$ steps.** For $n \ge 1$, an $n$-state machine
+$M$ and $t \in \mathbb{N}$, the embedding of $M$ into $n + 1$ states halts within $t$ steps
+if and only if $M$ halts within $t$ steps. -/
+private theorem haltsWithin_embed {n : ℕ} (hn : 0 < n) (M : Machine n) (t : ℕ) :
+    HaltsWithin (embedMachine M) t ↔ HaltsWithin M t := by
+  rw [HaltsWithin, HaltsWithin, ← embedConfig_run hn M t, embedConfig_state,
+    Option.map_eq_none_iff]
+
 theorem halts_embed {n : ℕ} (hn : 0 < n) (M : Machine n) :
-    Halts (embedMachine M) ↔ Halts M := by
-  constructor
-  · rintro ⟨t, ht⟩
-    refine ⟨t, ?_⟩
-    have ht' : (run (embedMachine M) t).state = none := ht
-    rw [← embedConfig_run hn M t] at ht'
-    have : (run M t).state = none := by
-      have h := ht'
-      rw [embedConfig_state] at h
-      exact state_eq_none_of_map_eq_none h
-    exact this
-  · rintro ⟨t, ht⟩
-    refine ⟨t, ?_⟩
-    show (run (embedMachine M) t).state = none
-    rw [← embedConfig_run hn M t]
-    rw [embedConfig_state]
-    have ht' : (run M t).state = none := ht
-    rw [ht']
-    rfl
+    Halts (embedMachine M) ↔ Halts M :=
+  exists_congr (haltsWithin_embed hn M)
 
 theorem haltTime_embed {n : ℕ} (hn : 0 < n) (M : Machine n) (h : Halts M) :
     haltTime (embedMachine M) ((halts_embed hn M).mpr h) = haltTime M h := by
-  have hto : ∀ t, HaltsWithin (embedMachine M) t ↔ HaltsWithin M t := by
-    intro t
-    constructor
-    · intro ht
-      have ht' : (run (embedMachine M) t).state = none := ht
-      rw [← embedConfig_run hn M t] at ht'
-      rw [embedConfig_state] at ht'
-      exact state_eq_none_of_map_eq_none ht'
-    · intro ht
-      have ht' : (run M t).state = none := ht
-      show (run (embedMachine M) t).state = none
-      rw [← embedConfig_run hn M t, embedConfig_state, ht']
-      rfl
   apply Nat.le_antisymm
   · exact haltTime_le (embedMachine M) ((halts_embed hn M).mpr h)
-      ((hto _).mpr (haltsWithin_haltTime M h))
+      ((haltsWithin_embed hn M _).mpr (haltsWithin_haltTime M h))
   · have hspec := haltsWithin_haltTime (embedMachine M)
       ((halts_embed hn M).mpr h)
-    exact haltTime_le M h ((hto _).mp hspec)
+    exact haltTime_le M h ((haltsWithin_embed hn M _).mp hspec)
 
 theorem busyBeaverSteps_zero : busyBeaverSteps 0 = 0 := by
   apply Nat.eq_zero_of_le_zero
@@ -604,13 +573,13 @@ theorem busyBeaverSteps_mono (n : ℕ) :
     apply Finset.sup_le
     intro M _hM
     by_cases h : Halts M
-    · have hsteps : stepsOf M = haltTime M h := by rw [stepsOf, dif_pos h]
+    · have hsteps : stepsOf M = haltTime M h := by rw [stepsOf, dite_eq_left h]
       have hembed : stepsOf (embedMachine M) = haltTime M h := by
-        rw [stepsOf, dif_pos ((halts_embed (Nat.succ_pos n) M).mpr h)]
+        rw [stepsOf, dite_eq_left ((halts_embed (Nat.succ_pos n) M).mpr h)]
         exact haltTime_embed (Nat.succ_pos n) M h
       rw [hsteps, ← hembed]
       exact Finset.le_sup (Finset.mem_univ _)
-    · have hsteps : stepsOf M = 0 := by rw [stepsOf, dif_neg h]
+    · have hsteps : stepsOf M = 0 := by rw [stepsOf, dite_eq_right h]
       rw [hsteps]
       exact Nat.zero_le _
 
@@ -628,7 +597,7 @@ theorem busyBeaverOnes_mono (n : ℕ) :
     by_cases h : Halts M
     · have hscore : scoreOf (embedMachine M) = scoreOf M := by
         rw [scoreOf, scoreOf,
-          dif_pos ((halts_embed (Nat.succ_pos n) M).mpr h), dif_pos h,
+          dite_eq_left ((halts_embed (Nat.succ_pos n) M).mpr h), dite_eq_left h,
           haltTime_embed (Nat.succ_pos n) M h]
         have hrun : run (embedMachine M) (haltTime M h) =
             embedConfig (run M (haltTime M h)) := by
@@ -637,7 +606,7 @@ theorem busyBeaverOnes_mono (n : ℕ) :
         rfl
       rw [← hscore]
       exact Finset.le_sup (Finset.mem_univ _)
-    · have hscore : scoreOf M = 0 := by rw [scoreOf, dif_neg h]
+    · have hscore : scoreOf M = 0 := by rw [scoreOf, dite_eq_right h]
       rw [hscore]
       exact Nat.zero_le _
 
@@ -780,7 +749,7 @@ theorem busyBeaverOnes_one : busyBeaverOnes 1 = 1 := by
     have htime : haltTime (fun _ _ => (1, Move.right, none) : Machine 1) hM =
         1 := haltTime_one_of_halts hM
     have hscore : scoreOf (fun _ _ => (1, Move.right, none) : Machine 1) = 1 := by
-      rw [scoreOf, dif_pos hM, htime]
+      rw [scoreOf, dite_eq_left hM, htime]
       have htape : (run (fun _ _ => (1, Move.right, none) : Machine 1) 1).tape
           (0 : ℤ) = 1 := by
         rw [run_one]

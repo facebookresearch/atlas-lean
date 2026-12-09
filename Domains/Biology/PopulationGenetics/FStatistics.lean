@@ -111,6 +111,29 @@ theorem f2_comm (X Y : P) : f2 μ p X Y = f2 μ p Y X := by
 theorem f2_nonneg (X Y : P) : 0 ≤ f2 μ p X Y :=
   integral_nonneg fun _ => sq_nonneg _
 
+/-- A difference of square-integrable frequencies has integrable square. -/
+theorem integrable_sub_sq (hp : ∀ X, MemLp (p X) 2 μ) (X Y : P) :
+    Integrable (fun ω => (p X ω - p Y ω) ^ 2) μ :=
+  ((hp X).sub (hp Y)).integrable_sq
+
+/-- `f4` in terms of `f2`, for square-integrable frequencies:
+`f4 A B C D = (f2 A D + f2 B C - f2 A C - f2 B D) / 2`. -/
+theorem f4_eq_f2 (hp : ∀ X, MemLp (p X) 2 μ) (A B C D : P) :
+    f4 μ p A B C D = (f2 μ p A D + f2 μ p B C - f2 μ p A C - f2 μ p B D) / 2 := by
+  unfold f4 f2
+  have h1 : Integrable (fun ω => (p A ω - p D ω) ^ 2 + (p B ω - p C ω) ^ 2) μ :=
+    (integrable_sub_sq hp A D).add (integrable_sub_sq hp B C)
+  have h2 : Integrable
+      (fun ω => (p A ω - p D ω) ^ 2 + (p B ω - p C ω) ^ 2 - (p A ω - p C ω) ^ 2) μ :=
+    h1.sub (integrable_sub_sq hp A C)
+  have h : ∀ ω, (p A ω - p B ω) * (p C ω - p D ω) = ((p A ω - p D ω) ^ 2 + (p B ω - p C ω) ^ 2
+      - (p A ω - p C ω) ^ 2 - (p B ω - p D ω) ^ 2) / 2 := fun ω => by
+    ring
+  simp_rw [h]
+  rw [integral_div, integral_sub h2 (integrable_sub_sq hp B D),
+    integral_sub h1 (integrable_sub_sq hp A C),
+    integral_add (integrable_sub_sq hp A D) (integrable_sub_sq hp B C)]
+
 /-- `f4` is symmetric under exchanging the two pairs. -/
 theorem f4_comm_pairs (A B C D : P) : f4 μ p A B C D = f4 μ p C D A B := by
   unfold f4
@@ -136,41 +159,11 @@ theorem f2_eq_f4 (A B : P) : f2 μ p A B = f4 μ p A B A B := by
 /-- `f3` is the special case `f4 C A C B`. -/
 theorem f3_eq_f4 (C A B : P) : f3 μ p C A B = f4 μ p C A C B := rfl
 
-/-- A difference of square-integrable frequencies has integrable square. -/
-theorem integrable_sub_sq (hp : ∀ X, MemLp (p X) 2 μ) (X Y : P) :
-    Integrable (fun ω => (p X ω - p Y ω) ^ 2) μ :=
-  ((hp X).sub (hp Y)).integrable_sq
-
 /-- `f3` in terms of `f2`: `f3 C A B = (f2 C A + f2 C B - f2 A B) / 2`. -/
 theorem f3_eq_f2 (hp : ∀ X, MemLp (p X) 2 μ) (C A B : P) :
     f3 μ p C A B = (f2 μ p C A + f2 μ p C B - f2 μ p A B) / 2 := by
-  unfold f3 f2
-  have h1 : Integrable (fun ω => (p C ω - p A ω) ^ 2 + (p C ω - p B ω) ^ 2) μ :=
-    (integrable_sub_sq hp C A).add (integrable_sub_sq hp C B)
-  have h : ∀ ω, (p C ω - p A ω) * (p C ω - p B ω) =
-      ((p C ω - p A ω) ^ 2 + (p C ω - p B ω) ^ 2 - (p A ω - p B ω) ^ 2) / 2 := fun ω => by
-    ring
-  simp_rw [h]
-  rw [integral_div, integral_sub h1 (integrable_sub_sq hp A B),
-    integral_add (integrable_sub_sq hp C A) (integrable_sub_sq hp C B)]
-
-/-- `f4` in terms of `f2`, for square-integrable frequencies:
-`f4 A B C D = (f2 A D + f2 B C - f2 A C - f2 B D) / 2`. -/
-theorem f4_eq_f2 (hp : ∀ X, MemLp (p X) 2 μ) (A B C D : P) :
-    f4 μ p A B C D = (f2 μ p A D + f2 μ p B C - f2 μ p A C - f2 μ p B D) / 2 := by
-  unfold f4 f2
-  have h1 : Integrable (fun ω => (p A ω - p D ω) ^ 2 + (p B ω - p C ω) ^ 2) μ :=
-    (integrable_sub_sq hp A D).add (integrable_sub_sq hp B C)
-  have h2 : Integrable
-      (fun ω => (p A ω - p D ω) ^ 2 + (p B ω - p C ω) ^ 2 - (p A ω - p C ω) ^ 2) μ :=
-    h1.sub (integrable_sub_sq hp A C)
-  have h : ∀ ω, (p A ω - p B ω) * (p C ω - p D ω) = ((p A ω - p D ω) ^ 2 + (p B ω - p C ω) ^ 2
-      - (p A ω - p C ω) ^ 2 - (p B ω - p D ω) ^ 2) / 2 := fun ω => by
-    ring
-  simp_rw [h]
-  rw [integral_div, integral_sub h2 (integrable_sub_sq hp B D),
-    integral_sub h1 (integrable_sub_sq hp A C),
-    integral_add (integrable_sub_sq hp A D) (integrable_sub_sq hp B C)]
+  rw [f3_eq_f4, f4_eq_f2 hp, f2_self, f2_comm A C]
+  ring
 
 /-! ### The drift (admixture-graph) model -/
 

@@ -6,12 +6,12 @@ probability is at most $(M - 1)^\rho e^{-N E_0(\rho, p)}$, and the exponent is p
 rate below the mutual information.
 
 - [Gaussian MIMO channel](gaussian-mimo-channel/README.md)
+- [Mutual-information capacity of finite symmetric channels](mutual-information-capacity-of-finite-symmetric/README.md)
 - [Shannon's channel coding theorem](shannon-s-channel-coding-theorem/README.md)
+- [Two-user discrete memoryless multiple-access channels](two-user-discrete-memoryless-multiple-access-cha/README.md)
 - [Random coding bound and Gallager's exponent](random-coding-bound-and-gallager-s-exponent/README.md)
-
 - [Capacity of the binary deletion channel](capacity-of-the-binary-deletion-channel.md)
 - [Capacity region of the two-receiver broadcast channel](capacity-region-of-the-two-receiver-broadcast-channel.md)
-
 - [Two-user discrete memoryless multiple-access channel and its capacity region](two-user-discrete-memoryless-multiple-access-channel-and-its.md)
 - [Capacity of BSC, BEC and symmetric channels](capacity-of-bsc-bec-and-symmetric-channels.md)
 - [Differential entropy and Gaussian maximum entropy](differential-entropy-and-gaussian-maximum-entropy.md)
@@ -20,5 +20,15 @@ rate below the mutual information.
 - [Time-sharing convexity of the MAC achievable region](time-sharing-convexity-of-the-mac-achievable-region.md)
 - [One-shot achievability (Shannon/Feinstein/DT bounds)](one-shot-achievability.md)
 - [Polar transform: channel combining/splitting conservation](polar-transform-channel-combining-splitting-conservation.md)
-
 - [Scalar Gaussian channel](scalar-gaussian-channel/README.md)
+
+- [Classical capacity of the generalized amplitude-damping channel](generalized-amplitude-damping-capacity.md)
+- [Trace reconstruction](trace-reconstruction/README.md)
+
+- [Generalized amplitude-damping Kraus channel and finite codes](generalized-amplitude-damping-model.md)
+- [Polar Codes: Polarization Speed and Scaling Exponents](polarization-speed-and-scaling-exponents/README.md)
+- [Binary polar transform](binary-polar-transform/README.md)
+- [Binary symmetric channel capacity computation](binary-symmetric-channel-capacity-computation/README.md)
+- [Nearest-codeword decoding](nearest-codeword-decoding/README.md)
+- [Computability of channel capacity](computability-of-channel-capacity/README.md)
+- [Network coding solvability](network-coding-solvability/README.md)

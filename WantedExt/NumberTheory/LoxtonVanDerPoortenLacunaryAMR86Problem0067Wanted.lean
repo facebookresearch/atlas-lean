@@ -30,7 +30,7 @@ namespace MathlibExt.NumberTheory.LoxtonVanDerPoortenLacunaryAMR86Problem0067Wan
 /-!
 Source: M. Waldschmidt, Open Diophantine Problems, Moscow Math. J. 4 (2004), arXiv:math/0312440,
 Conjecture 5.4 (Loxton and van der Poorten). UnsolvedMath record UM-08700067 (`AMR-086-0067`),
-dataset ulamai/UnsolvedMath v1.8.0.
+dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Algebraicity and rationality of `∑ z^{n_i}` are taken in the field `𝔽_p((z))` of Laurent series,
 made an `𝔽_p(z)`-algebra by Mathlib's (scoped) `RatFunc.liftAlgebra`, the embedding of `𝔽_p(z)`
@@ -43,17 +43,17 @@ noncomputable def decimalLacunary (n : ℕ → ℕ) : ℝ :=
   ∑' i, (10 : ℝ)⁻¹ ^ n i
 
 open Classical in
-/-- The power series `∑_i z^{n_i} ∈ 𝔽_p[[z]]`: the coefficient of `z^k` is `1` if `k` is one of the
-`n_i` and `0` otherwise. -/
+/-- The power series `∑_i z^{n_i}` with coefficients in `ZMod p` (`ℤ/pℤ`, so in `𝔽_p[[z]]` only when
+`p` is prime): the coefficient of `z^k` is `1` if `k` is one of the `n_i` and `0` otherwise. -/
 noncomputable def lacunarySeries (p : ℕ) (n : ℕ → ℕ) : PowerSeries (ZMod p) :=
   PowerSeries.mk fun k => if k ∈ Set.range n then 1 else 0
 
 open scoped RatFunc in
 /-- The conjecture of Loxton and van der Poorten in Waldschmidt's form (Open Diophantine Problems,
-Conjecture 5.4): let `(n_i)` be an increasing sequence of positive integers and `p` a prime such
-that `∑ z^{n_i} ∈ 𝔽_p[[z]]` is algebraic over `𝔽_p(z)` and not in `𝔽_p(z)` (inside the field of
-Laurent series `𝔽_p((z))`, an `𝔽_p(z)`-algebra through Mathlib's scoped `RatFunc.liftAlgebra`);
-then `∑ 10^{-n_i}` is transcendental. -/
+Conjecture 5.4): let `(n_i)` be a strictly increasing sequence of positive integers and `p` a prime
+such that `∑ z^{n_i} ∈ 𝔽_p[[z]]` is algebraic over `𝔽_p(z)` and not in `𝔽_p(z)` (inside the field of
+Laurent series `𝔽_p((z))`, an `𝔽_p(z)`-algebra through Mathlib's scoped `RatFunc.liftAlgebra`); then
+`∑ 10^{-n_i}` is transcendental. -/
 def loxtonVanDerPoortenConjecture : Prop :=
   ∀ (p : ℕ) [Fact p.Prime] (n : ℕ → ℕ), StrictMono n → 0 < n 0 →
     IsAlgebraic (RatFunc (ZMod p)) (lacunarySeries p n : LaurentSeries (ZMod p)) →

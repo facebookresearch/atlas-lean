@@ -6,9 +6,9 @@ An algorithm is uniformly stable if replacing one example of its training sample
 - [Replace-one sampling preserves the law of an i.i.d. sample](map-update-prod-pi.md)
 - [Uniform stability implies generalization in expectation](abs-integral-empirical-risk-sub-risk-le.md)
 - [On-average replace-one stability](on-average-replace-one-stability.md)
-- [Expected generalization gap equals replace-one stability term](expected-generalization-gap-equals-replace-one-stability-ter.md)
 - [Uniform stability implies high-probability generalization](uniform-stability-implies-high-probability-generalization.md)
 - [Deletion stability bounds replacement stability](deletion-stability-bounds-replacement-stability.md)
+- [Sharp Generalization of Uniformly Stable Algorithms](sharp-generalization-of-uniformly-stable-algorithms/README.md)
 
 ## Stability of stochastic gradient descent
 
@@ -23,6 +23,22 @@ Stochastic gradient descent on convex, $\beta$-smooth, $L$-Lipschitz losses with
 - [SGM is uniformly stable](is-uniformly-stable-sgm.md)
 - [SGM moves at most $L \sum_t \alpha_t$ from its start](norm-sgm-iterate-sub-start-le.md)
 - [Generalization of SGM in expectation](abs-integral-empirical-risk-sub-risk-sgm.md)
+- [Dataset swap identity](swap-identity.md)
+
+## High-probability generalization from deletion stability
+
+- [Is Deletion Stable](is-deletion-stable.md)
+- [Leave One Out Risk](leave-one-out-risk.md)
+
+## High-probability bound when deletion stability scales as `κ / m`
+
+- [Algorithmic stability](one-sub-le-measure-real-risk-le-div.md)
+## Mixed moment growth implies mixed sub-exponential tails
+- [Mixed moment growth implies mixed sub-exponential tails](mixed-moment-growth-tail-le.md)
+
+## Feldman–Vondrák high-probability stability bound
+
+- [Feldman–Vondrák high-probability generalization bound](feldman-vondrak-high-probability-general.md)
 
 ## Related topics
 

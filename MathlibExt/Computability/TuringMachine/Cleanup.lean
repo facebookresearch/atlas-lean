@@ -78,6 +78,24 @@ theorem stepAux_popAll (q : TM2.Stmt Γ Λ σ) :
           · simp [h, h']
           · simp [h, h']
 
+/-- **A cleanup round on empty stacks exits.** If $M$ runs at $\mathit{self}$ the cleanup round
+for a list $ks$ of pairwise distinct stacks, exiting to $\mathit{next}$, and every stack of $ks$ is
+empty in $S$, then from label $\mathit{self}$, any state $v$ and stacks $S$, $M$ reaches in one
+step label $\mathit{next}$ with flag false and the stacks of $ks$ emptied, the others unchanged. -/
+private theorem clean_run_of_empty {M : Λ → TM2.Stmt Γ Λ σ} {ks : List K} {self next : Λ}
+    (hM : M self = cleanS ks self next) (hks : ks.Nodup) (v : σ) (S : ∀ k, List (Γ k))
+    (he : ∀ k ∈ ks, S k = []) :
+    Run M 1 ⟨some self, v, S⟩
+      ⟨some next, Flag.tag false, fun k => if k ∈ ks then [] else S k⟩ := by
+  refine Run.single ?_
+  simp only [hM, cleanS, TM2.stepAux]
+  rw [stepAux_popAll _ _ hks]
+  have hany : (ks.any fun k => !(S k).isEmpty) = false :=
+    List.any_eq_false.2 fun k hk => by simp [he k hk]
+  simp only [TM2.stepAux, hany, Bool.false_or, Flag.untag_tag, Bool.cond_false]
+  congr 2 with k
+  by_cases hk : k ∈ ks <;> simp [hk, he]
+
 /-- **Cleanup empties its stacks.** Let $ks$ be a list of pairwise distinct stacks of a program
 $M$ whose state carries a flag bit, and $\mathit{self}$, $\mathit{next}$ labels such that $M$
 runs at $\mathit{self}$ the cleanup round for $ks$, looping at $\mathit{self}$ and exiting to
@@ -97,17 +115,7 @@ theorem clean_run {M : Λ → TM2.Stmt Γ Λ σ} {ks : List K} {self next : Λ}
       intro v S hl
       have he : ∀ k ∈ ks, S k = [] := fun k hk =>
         List.eq_nil_of_length_eq_zero (Nat.le_zero.1 (hl k hk))
-      refine Run.le (Run.single ?_) le_rfl
-      simp only [hM, cleanS, TM2.stepAux]
-      rw [stepAux_popAll _ _ hks]
-      have hany : (ks.any fun k => !(S k).isEmpty) = false := by
-        rw [List.any_eq_false]
-        intro k hk
-        simp [he k hk]
-      simp only [TM2.stepAux, hany, Bool.false_or, Flag.untag_tag, Bool.cond_false]
-      congr 2
-      funext k
-      by_cases hk : k ∈ ks <;> simp [hk, he]
+      exact Run.le (clean_run_of_empty hM hks v S he) le_rfl
   | succ m ih =>
       intro v S hl
       set S' : ∀ k, List (Γ k) := fun k => if k ∈ ks then (S k).tail else S k with hS'
@@ -124,18 +132,7 @@ theorem clean_run {M : Λ → TM2.Stmt Γ Λ σ} {ks : List K} {self next : Λ}
         simp only [TM2.step, hM, cleanS, TM2.stepAux, Option.some.injEq]
         rw [stepAux_popAll _ _ hks]
         simp [TM2.stepAux, hany, hS']
-      · have he : ∀ k ∈ ks, S k = [] := by
-          intro k hk
-          simp only [Bool.not_eq_true, List.any_eq_false, Bool.not_eq_false',
-            List.isEmpty_iff] at hany
-          exact hany k hk
-        refine Run.le (Run.single ?_) (by omega)
-        simp only [hM, cleanS, TM2.stepAux]
-        rw [stepAux_popAll _ _ hks]
-        simp only [Bool.not_eq_true] at hany
-        simp only [TM2.stepAux, hany, Bool.false_or, Flag.untag_tag, Bool.cond_false]
-        congr 2
-        funext k
-        by_cases hk : k ∈ ks <;> simp [hk, he]
+      · have he : ∀ k ∈ ks, S k = [] := by simpa using hany
+        exact Run.le (clean_run_of_empty hM hks v S he) (by omega)
 
 end MetaMathlibExt.TM2Program

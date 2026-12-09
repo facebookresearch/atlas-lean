@@ -30,7 +30,8 @@ namespace MathlibExt.Algebra.RegularSetSubgroupEquivalenceKourovka10Problem48Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.48 (N. D.
-Podufalov). UnsolvedMath record UM-00700663 (`KOU-10.48`), dataset ulamai/UnsolvedMath v1.8.0.
+Podufalov). UnsolvedMath record UM-00700663 (`KOU-10.48`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `V = (ZMod p)^m` with matrices acting on row vectors (`Matrix.vecMul`). Part (a) asks for a study,
 not a proposition, and is not formalized. Equivalence is reachability by finitely many steps
@@ -38,9 +39,11 @@ not a proposition, and is not formalized. Equivalence is reachability by finitel
 undoes `μ_g`, as `g⁻¹ = 1 · g⁻¹` lies in the transformed set).
 -/
 
-/-- A regular subset of `GL(V) ∪ {0}` for `V = (ZMod p)^m` (matrices acting on row vectors): `|R| =
-|V|`, `0, 1 ∈ R`, every nonzero element of `R` is invertible, and `v x ≠ v y` for every nonzero
-`v ∈ V` and distinct `x, y ∈ R`. -/
+/-- A regular subset of `GL(V) ∪ {0}` for `V = (ZMod p)^m` (matrices acting on row vectors):
+`R.ncard = p ^ m` (natural-number cardinality, an infinite set counting as `0`; for prime `p` the
+set `R` is finite and this says `|R| = |V|`), `0, 1 ∈ R`, every nonzero element of `R` is
+invertible, and `v x ≠ v y` for every nonzero `v ∈ V` and distinct `x, y ∈ R`. Kourovka 10.48
+concerns prime `p`. -/
 def IsRegularSet (p m : ℕ) (R : Set (Matrix (Fin m) (Fin m) (ZMod p))) : Prop :=
   R.ncard = p ^ m ∧ 0 ∈ R ∧ 1 ∈ R ∧ (∀ x ∈ R, x ≠ 0 → IsUnit x) ∧
     ∀ v : Fin m → ZMod p, v ≠ 0 → ∀ x ∈ R, ∀ y ∈ R, x ≠ y → Matrix.vecMul v x ≠ Matrix.vecMul v y

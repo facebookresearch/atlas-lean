@@ -307,6 +307,58 @@ theorem exists_isConstrainedMaximizer {Q : Matrix ι ι ℝ} (hQ : Q.PosDef)
   exact ⟨x, (isConstrainedMaximizer_iff_forall B f).mpr
     ⟨hx0, fun l hl => hxmax l hl fun e he => absurd (Finset.mem_univ e) he⟩⟩
 
+/-- Ascent step: for positive definite `Q`, if the direction `d` has positive inner product with
+the gradient `g = Bᵀ Q⁻¹ (f - B l)`, then there is `t₀ > 0` such that every step `l + t • d`
+with `0 < t ≤ t₀` strictly increases the score. -/
+private theorem exists_improving_step {Q : Matrix ι ι ℝ} (hQ : Q.PosDef)
+    (B : Matrix ι E ℝ) (f : ι → ℝ) (l d : E → ℝ)
+    (hd : 0 < d ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l)))) :
+    ∃ t₀ : ℝ, 0 < t₀ ∧ ∀ t : ℝ, 0 < t → t ≤ t₀ →
+      scoreS1 Q f (B *ᵥ l) < scoreS1 Q f (B *ᵥ (l + t • d)) := by
+  set c : ℝ := d ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l)))
+  set C : ℝ := (B *ᵥ d) ⬝ᵥ (Q⁻¹ *ᵥ (B *ᵥ d)) with hC_def
+  have hC : 0 ≤ C := quad_nonneg_of_posDef hQ.inv _
+  have hC1 : (0 : ℝ) < C + 1 := by linarith
+  refine ⟨c / (C + 1), div_pos hd hC1, fun t ht ht₀ => ?_⟩
+  have htC : t * C ≤ c := by
+    have ht₀C : c / (C + 1) * C ≤ c := by
+      rw [div_mul_eq_mul_div, div_le_iff₀ hC1]
+      nlinarith [hd.le, hC]
+    calc t * C ≤ c / (C + 1) * C := mul_le_mul_of_nonneg_right ht₀ hC
+      _ ≤ c := ht₀C
+  have hlin : (t • d) ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) = t * c := by
+    rw [smul_dotProduct, smul_eq_mul]
+  have hquad : (B *ᵥ (t • d)) ⬝ᵥ (Q⁻¹ *ᵥ (B *ᵥ (t • d))) = t ^ 2 * C := by
+    simp only [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, ← hC_def]
+    ring
+  rw [scoreS1_add (inv_transpose_eq_of_posDef hQ) B f l (t • d), hlin, hquad]
+  have hcore := improve_of_pos ht hd htC
+  linarith
+
+/-- For positive definite `Q`, if `l` satisfies the KKT conditions `g ≤ 0` and `l e * g e = 0`
+for the gradient `g = Bᵀ Q⁻¹ (f - B l)`, then every `l' ≥ 0` scores at most the score of `l`
+minus half the quadratic form `(B (l' - l))ᵀ Q⁻¹ (B (l' - l))`. -/
+private theorem score_le_of_kkt {Q : Matrix ι ι ℝ} (hQ : Q.PosDef)
+    (B : Matrix ι E ℝ) (f : ι → ℝ) {l l' : E → ℝ}
+    (hg : ∀ e, (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e ≤ 0)
+    (hcs : ∀ e, l e * (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e = 0) (hl' : ∀ e, 0 ≤ l' e) :
+    scoreS1 Q f (B *ᵥ l') ≤ scoreS1 Q f (B *ᵥ l) -
+      1 / 2 * ((B *ᵥ (l' - l)) ⬝ᵥ (Q⁻¹ *ᵥ (B *ᵥ (l' - l)))) := by
+  have hexp := scoreS1_add (inv_transpose_eq_of_posDef hQ) B f l (l' - l)
+  rw [add_sub_cancel] at hexp
+  have hsub : (l' - l) ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) =
+      l' ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) -
+      l ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) :=
+    sub_dotProduct _ _ _
+  have hnonpos : l' ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) ≤ 0 := by
+    unfold dotProduct
+    exact Finset.sum_nonpos
+      (fun e _ => mul_nonpos_of_nonneg_of_nonpos (hl' e) (hg e))
+  have hzero : l ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) = 0 := by
+    unfold dotProduct
+    exact Finset.sum_eq_zero (fun e _ => hcs e)
+  linarith [hexp, hsub, hnonpos, hzero]
+
 /-- KKT characterization with gradient `g = Bᵀ Q⁻¹ (f - B l)`, for positive
 definite `Q`: a feasible `l` is a maximizer iff `g ≤ 0` coordinatewise and
 `l e * g e = 0` for every `e`. -/
@@ -315,7 +367,6 @@ theorem isConstrainedMaximizer_iff {Q : Matrix ι ι ℝ} (hQ : Q.PosDef)
     IsConstrainedMaximizer Q B f l ↔
       (∀ e, 0 ≤ l e) ∧ (∀ e, (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e ≤ 0) ∧
         ∀ e, l e * (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e = 0 := by
-  have hW : (Q⁻¹)ᵀ = Q⁻¹ := inv_transpose_eq_of_posDef hQ
   rw [isConstrainedMaximizer_iff_forall]
   constructor
   · intro h
@@ -328,38 +379,14 @@ theorem isConstrainedMaximizer_iff {Q : Matrix ι ι ℝ} (hQ : Q.PosDef)
       set u : E → ℝ := Pi.single e 1 with hu_def
       have hug : u ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) =
           (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e := dir_dotProduct e _
-      have hu_nonneg : ∀ e', 0 ≤ u e' := fun e' => dir_nonneg e e'
-      set C : ℝ := (B *ᵥ u) ⬝ᵥ (Q⁻¹ *ᵥ (B *ᵥ u)) with hC_def
-      have hC : 0 ≤ C := by
-        rw [hC_def]
-        exact quad_nonneg_of_posDef hQ.inv _
-      have hC1 : (0 : ℝ) < C + 1 := by linarith
-      set t : ℝ := (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e / (C + 1) with ht_def
-      have ht : 0 < t := by
-        rw [ht_def]
-        exact div_pos hcon hC1
-      have htC : t * C ≤ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e := by
-        rw [ht_def, div_mul_eq_mul_div, div_le_iff₀ hC1]
-        nlinarith [hcon.le, hC]
+      obtain ⟨t, ht, hstep⟩ := exists_improving_step hQ B f l u (by rw [hug]; exact hcon)
       have hfeas' : ∀ e', 0 ≤ (l + t • u) e' := by
         intro e'
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-        have h2 := mul_nonneg ht.le (hu_nonneg e')
+        have h2 := mul_nonneg ht.le (dir_nonneg e e')
         linarith [hfeas e']
-      have hexp := scoreS1_add hW B f l (t • u)
-      have hlin : (t • u) ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) =
-          t * (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e := by
-        rw [smul_dotProduct, hug, smul_eq_mul]
-      have hquad : (B *ᵥ (t • u)) ⬝ᵥ (Q⁻¹ *ᵥ (B *ᵥ (t • u))) = t ^ 2 * C := by
-        simp only [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul,
-          ← hC_def]
-        ring
       have himp := hmax (l + t • u) hfeas'
-      have hlt : scoreS1 Q f (B *ᵥ l) < scoreS1 Q f (B *ᵥ (l + t • u)) := by
-        rw [hexp, hlin, hquad]
-        have hcore := improve_of_pos ht hcon htC
-        linarith
-      exact absurd himp (not_le_of_gt hlt)
+      exact absurd himp (not_le_of_gt (hstep t ht le_rfl))
     refine ⟨hfeas, hg, ?_⟩
     intro e
     by_cases h0 : l e = 0
@@ -373,80 +400,41 @@ theorem isConstrainedMaximizer_iff {Q : Matrix ι ι ℝ} (hQ : Q.PosDef)
         set u : E → ℝ := Pi.single e 1 with hu_def
         have hug : u ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) =
             (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e := dir_dotProduct e _
-        set C : ℝ := (B *ᵥ u) ⬝ᵥ (Q⁻¹ *ᵥ (B *ᵥ u)) with hC_def
-        have hC : 0 ≤ C := by
-          rw [hC_def]
-          exact quad_nonneg_of_posDef hQ.inv _
-        have hC1 : (0 : ℝ) < C + 1 := by linarith
-        set b : ℝ := (-((Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e)) / (C + 1) with hb_def
-        have hb : 0 < b := by
-          rw [hb_def]
-          exact div_pos (neg_pos.mpr hneg) hC1
-        set t : ℝ := min (l e) b with ht_def
-        have ht : 0 < t := by rw [ht_def]; exact lt_min hpos hb
+        obtain ⟨t₀, ht₀, hstep⟩ := exists_improving_step hQ B f l (-u)
+          (by rw [neg_dotProduct, hug]; exact neg_pos.mpr hneg)
+        set t : ℝ := min (l e) t₀ with ht_def
+        have ht : 0 < t := by rw [ht_def]; exact lt_min hpos ht₀
         have ht_le_l : t ≤ l e := by rw [ht_def]; exact min_le_left _ _
-        have ht_le_b : t ≤ b := by rw [ht_def]; exact min_le_right _ _
-        have htC : t * C ≤ (-((Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e)) := by
-          have hbC : b * C ≤ (-((Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e)) := by
-            rw [hb_def, div_mul_eq_mul_div, div_le_iff₀ hC1]
-            nlinarith [neg_pos.mpr hneg, hC]
-          calc t * C ≤ b * C := mul_le_mul_of_nonneg_right ht_le_b hC
-            _ ≤ (-((Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e)) := hbC
-        have hfeas' : ∀ e', 0 ≤ (l + (-(t • u))) e' := by
+        have ht_le_t₀ : t ≤ t₀ := by rw [ht_def]; exact min_le_right _ _
+        have hfeas' : ∀ e', 0 ≤ (l + t • (-u)) e' := by
           intro e'
           by_cases h : e' = e
           · rw [h]
-            have h1 : (l + (-(t • u))) e = l e - t := by
+            have h1 : (l + t • (-u)) e = l e - t := by
               simp only [Pi.add_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul,
-                hu_def, Pi.single_eq_same, mul_one]
+                hu_def, Pi.single_eq_same, mul_neg, mul_one]
               ring
             rw [h1]
             linarith [ht_le_l]
           · have h0' : u e' = 0 := by
               rw [hu_def]
               exact Pi.single_eq_of_ne h _
-            have h1 : (l + (-(t • u))) e' = l e' := by
+            have h1 : (l + t • (-u)) e' = l e' := by
               simp only [Pi.add_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul,
                 h0', mul_zero, neg_zero, add_zero]
             rw [h1]
             exact hfeas e'
-        have hexp := scoreS1_add hW B f l (-(t • u))
-        have hlin : (-(t • u)) ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) =
-            t * (-((Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) e)) := by
-          rw [neg_dotProduct, smul_dotProduct, hug, smul_eq_mul]
-          ring
-        have hquad : (B *ᵥ (-(t • u))) ⬝ᵥ (Q⁻¹ *ᵥ (B *ᵥ (-(t • u)))) =
-            t ^ 2 * C := by
-          simp only [mulVec_neg, neg_dotProduct, dotProduct_neg,
-            mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, ← hC_def]
-          ring
-        have himp := hmax (l + (-(t • u))) hfeas'
-        have hlt : scoreS1 Q f (B *ᵥ l) < scoreS1 Q f (B *ᵥ (l + (-(t • u)))) := by
-          rw [hexp, hlin, hquad]
-          have hcore := improve_of_pos ht (neg_pos.mpr hneg) htC
-          linarith
-        exact absurd himp (not_le_of_gt hlt)
+        have himp := hmax (l + t • (-u)) hfeas'
+        exact absurd himp (not_le_of_gt (hstep t ht ht_le_t₀))
       rw [hge0, mul_zero]
   · intro h
     obtain ⟨hfeas, hg, hcs⟩ := h
     refine ⟨hfeas, ?_⟩
     intro l' hl'
-    have hexp := scoreS1_add hW B f l (l' - l)
-    rw [add_sub_cancel] at hexp
+    have hle := score_le_of_kkt hQ B f hg hcs hl'
     have hC : 0 ≤ (B *ᵥ (l' - l)) ⬝ᵥ (Q⁻¹ *ᵥ (B *ᵥ (l' - l))) :=
       quad_nonneg_of_posDef hQ.inv _
-    have hsub : (l' - l) ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) =
-        l' ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) -
-        l ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) :=
-      sub_dotProduct _ _ _
-    have hnonpos : l' ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) ≤ 0 := by
-      unfold dotProduct
-      exact Finset.sum_nonpos
-        (fun e _ => mul_nonpos_of_nonneg_of_nonpos (hl' e) (hg e))
-    have hzero : l ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l))) = 0 := by
-      unfold dotProduct
-      exact Finset.sum_eq_zero (fun e _ => hcs e)
-    linarith [hexp, hC, hsub, hnonpos, hzero]
+    linarith [hle, hC]
 
 /-- For positive definite `Q`, the fitted value `B l` is the same for every
 constrained maximizer. -/
@@ -454,31 +442,18 @@ theorem mulVec_eq_of_isConstrainedMaximizer {Q : Matrix ι ι ℝ} (hQ : Q.PosDe
     {B : Matrix ι E ℝ} {f : ι → ℝ} {l₁ l₂ : E → ℝ}
     (h₁ : IsConstrainedMaximizer Q B f l₁) (h₂ : IsConstrainedMaximizer Q B f l₂) :
     B *ᵥ l₁ = B *ᵥ l₂ := by
-  have hW : (Q⁻¹)ᵀ = Q⁻¹ := inv_transpose_eq_of_posDef hQ
   obtain ⟨hfeas₁, hmax₁⟩ := (isConstrainedMaximizer_iff_forall B f).mp h₁
   obtain ⟨hfeas₂, hmax₂⟩ := (isConstrainedMaximizer_iff_forall B f).mp h₂
   have kkt₁ := (isConstrainedMaximizer_iff hQ B f).mp h₁
   obtain ⟨_, hg₁, hcs₁⟩ := kkt₁
   have heq : scoreS1 Q f (B *ᵥ l₂) = scoreS1 Q f (B *ᵥ l₁) :=
     le_antisymm (hmax₁ l₂ hfeas₂) (hmax₂ l₁ hfeas₁)
-  have hexp := scoreS1_add hW B f l₁ (l₂ - l₁)
-  rw [add_sub_cancel] at hexp
+  have hkkt := score_le_of_kkt hQ B f hg₁ hcs₁ hfeas₂
   have hC : 0 ≤ (B *ᵥ (l₂ - l₁)) ⬝ᵥ (Q⁻¹ *ᵥ (B *ᵥ (l₂ - l₁))) :=
     quad_nonneg_of_posDef hQ.inv _
-  have hsub : (l₂ - l₁) ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l₁))) =
-      l₂ ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l₁))) -
-      l₁ ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l₁))) :=
-    sub_dotProduct _ _ _
-  have hnonpos : l₂ ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l₁))) ≤ 0 := by
-    unfold dotProduct
-    exact Finset.sum_nonpos
-      (fun e _ => mul_nonpos_of_nonneg_of_nonpos (hfeas₂ e) (hg₁ e))
-  have hzero : l₁ ⬝ᵥ (Bᵀ *ᵥ (Q⁻¹ *ᵥ (f - B *ᵥ l₁))) = 0 := by
-    unfold dotProduct
-    exact Finset.sum_eq_zero (fun e _ => hcs₁ e)
   have hC0 : (B *ᵥ (l₂ - l₁)) ⬝ᵥ (Q⁻¹ *ᵥ (B *ᵥ (l₂ - l₁))) = 0 := by
     have hle : (B *ᵥ (l₂ - l₁)) ⬝ᵥ (Q⁻¹ *ᵥ (B *ᵥ (l₂ - l₁))) ≤ 0 := by
-      linarith [hexp, heq, hC, hsub, hnonpos, hzero]
+      linarith [hkkt, heq]
     exact le_antisymm hle hC
   have hB0 : B *ᵥ (l₂ - l₁) = 0 := eq_zero_of_quad_eq_zero_of_posDef hQ.inv hC0
   have hsub2 : B *ᵥ (l₂ - l₁) = B *ᵥ l₂ - B *ᵥ l₁ := by simp only [mulVec_sub]

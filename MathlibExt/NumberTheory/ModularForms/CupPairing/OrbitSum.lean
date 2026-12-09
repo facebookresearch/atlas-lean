@@ -16,7 +16,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -30,6 +30,7 @@ removed and the names restated in Mathlib style.
 
 module
 
+public import MathlibExt.Data.Finset.PeriodicCount
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
@@ -182,22 +183,6 @@ theorem exists_out_eq_pow_smul (q₀ : G ⧸ H) [Finite (G ⧸ H)] :
   change t ^ i • q₀ = _
   rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ (by exact_mod_cast (NeZero.ne _))),
     zpow_smul_mod_minimalPeriod]
-
-theorem sum_range_mul_of_periodic (F : ℕ → M) (w : ℕ) (hF : ∀ k, F (k + w) = F k) (m : ℕ) :
-    ∑ k ∈ Finset.range (w * m), F k = m • ∑ k ∈ Finset.range w, F k := by
-  have hper : ∀ m k, F (w * m + k) = F k := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      intro k
-      rw [Nat.mul_succ, show w * m + w + k = w * m + (k + w) by ring, ih, hF]
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.mul_succ, Finset.sum_range_add, ih, succ_nsmul]
-    congr 1
-    exact Finset.sum_congr rfl fun k _ => hper m k
 
 theorem sum_mul_indicator_class [DecidableEq (orbitRel.Quotient (Subgroup.zpowers t) (G ⧸
     H))]

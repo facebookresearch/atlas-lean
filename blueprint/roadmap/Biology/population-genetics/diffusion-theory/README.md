@@ -8,7 +8,7 @@ The Wright–Fisher diffusion as the continuum limit of allele-frequency dynamic
 - [Neutral Wright–Fisher martingale problem](neutral-wright-fisher-martingale-problem/README.md)
 - [Sojourn times of the Wright–Fisher diffusion](sojourn-times-of-the-wright-fisher-diffusion/README.md)
 - [Strong Markov property of the Wright–Fisher diffusion](strong-markov-property-of-the-wright-fisher-diff/README.md)
-- [Strong Markov property of the Wright–Fisher diffusion with selection](strong-markov-property-of-the-wright-fisher-diff-2/README.md)
+- [Strong Markov property of the Wright–Fisher diffusion with selection](strong-markov-wright-fisher-with-selection/README.md)
 - [Poisson random field model](poisson-random-field-model/README.md)
 - [Scale and speed of one-dimensional diffusions](scale-and-speed-of-one-dimensional-diffusions/README.md)
 - [Selection and dominance in Kimura's fixation probability](selection-and-dominance-in-kimura-s-fixation-pro/README.md)
@@ -26,3 +26,5 @@ The Wright–Fisher diffusion as the continuum limit of allele-frequency dynamic
 
 - [Conditioned Wright–Fisher diffusions](conditioned-wright-fisher-diffusions/README.md)
 - [Numerical analysis of Wright–Fisher equations](numerical-analysis-of-wright-fisher-equations/README.md)
+- [Coupled Wright–Fisher diffusion duality](coupled-wright-fisher-diffusion-duality/README.md)
+- [Fixation under demographic fluctuations](fixation-under-demographic-fluctuations/README.md)

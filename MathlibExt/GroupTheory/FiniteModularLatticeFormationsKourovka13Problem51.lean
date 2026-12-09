@@ -26,7 +26,7 @@ counterexample. Its two perspective triangles violate a Desargues implication fo
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 13.51 (A. N. Skiba). UnsolvedMath record
-UM-00700969 (`KOU-13.51`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700969 (`KOU-13.51`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A class of finite groups is a predicate on finite groups in `Type`; a formation is closed under
 homomorphic images and finite subdirect products (`G / N₁, G / N₂ ∈ 𝔉 → G / (N₁ ∩ N₂) ∈ 𝔉`), and the
@@ -34,6 +34,9 @@ empty class counts as a formation, as in the resolving preprint. Meets are inter
 are generated formations. An embedding is an injective map preserving binary meets and joins;
 preservation of the least or greatest element is not required. Allowing the empty formation makes
 the refuted statement weaker, since the nonempty formations form a sublattice.
+
+The module also defines the inclusion of classes of finite groups, `ClassLE`, which other results
+on formations use to compare classes.
 -/
 
 @[expose] public section
@@ -548,10 +551,11 @@ private theorem flat_le_top (x : Flat) : x ≤ flat 183 := by
   exact of_decide_eq_true (List.all_eq_true.1 check x.index (List.mem_finRange _))
 
 /--
-**Not every finite modular lattice embeds in the lattice of formations.** There is a finite modular
-lattice $L$ that admits no injective map $f$ from $L$ to the formations of finite groups such that,
-for all $a, b \in L$, $f(a \wedge b) = f(a) \cap f(b)$ and $f(a \vee b)$ is the smallest formation
-containing $f(a) \cup f(b)$. This answers Kourovka Problem 13.51 (Skiba) in the negative.
+**Negation of the embedding of finite modular lattices in formations, as a statement.** There is a
+finite modular lattice $L$ that admits no injective map $f$ from $L$ to the formations of finite
+groups such that, for all $a, b \in L$, $f(a \wedge b) = f(a) \cap f(b)$ and $f(a \vee b)$ is the
+smallest formation containing $f(a) \cup f(b)$. This answers Kourovka Problem 13.51 (Skiba) in the
+negative.
 
 Jayadevan constructs a modular lattice with 184 elements that admits no such map (a six-variable
 Desargues implication holds for formations and fails in the lattice); the Kourovka Notebook (21st
@@ -577,3 +581,15 @@ public theorem finiteModularLatticeEmbedsInFormations_refuted :
   exact (of_decide_eq_false (by decide +kernel)) axial
 
 end MathlibExt.GroupTheory.FiniteModularLatticeFormationsKourovka13Problem51Wanted
+
+namespace MathlibExt.GroupTheory.FiniteGroupFormationShared
+
+open MathlibExt.GroupTheory.FiniteModularLatticeFormationsKourovka13Problem51Wanted
+
+/-- **Inclusion of classes of finite groups.** For classes $\mathfrak{F}$ and $\mathfrak{G}$ of
+finite groups, $\mathfrak{F} \subseteq \mathfrak{G}$ means that every finite group in
+$\mathfrak{F}$ belongs to $\mathfrak{G}$. -/
+def ClassLE (𝔉 𝔊 : FiniteGroupClass) : Prop :=
+  ∀ (G : Type) [Group G] [Finite G], 𝔉 G → 𝔊 G
+
+end MathlibExt.GroupTheory.FiniteGroupFormationShared

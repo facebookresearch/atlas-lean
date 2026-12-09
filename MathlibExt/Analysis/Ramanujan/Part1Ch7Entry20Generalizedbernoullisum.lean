@@ -85,29 +85,25 @@ private lemma phi_sub (s : ℂ) (x y : Chapter7PhiArgument) :
   unfold chapter7Phi
   ring
 
+/-- The difference of `chapter7Phi s` at `-1/3` and `-2/3` is the difference of the Hurwitz zeta
+functions at `a1 = 1/3` and `a2 = 2/3`, evaluated at `-s`. -/
+private lemma phiDiff (s : ℂ) :
+    chapter7Phi s ⟨-1 / 3, by change (-1 : ℝ) < -1 / 3 ∧ (-1 / 3 : ℝ) < 0; norm_num⟩ -
+      chapter7Phi s ⟨-2 / 3, by change (-1 : ℝ) < -2 / 3 ∧ (-2 / 3 : ℝ) < 0; norm_num⟩ =
+      HurwitzZeta.hurwitzZeta a1 (-s) - HurwitzZeta.hurwitzZeta a2 (-s) := by
+  rw [phi_sub, phiArg1, phiArg2]
+
 private lemma leftInner (r : ℂ) :
     chapter7Phi (r - 1) ⟨-1 / 3, by change (-1 : ℝ) < -1 / 3 ∧ (-1 / 3 : ℝ) < 0; norm_num⟩ -
       chapter7Phi (r - 1) ⟨-2 / 3, by change (-1 : ℝ) < -2 / 3 ∧ (-2 / 3 : ℝ) < 0; norm_num⟩ =
       HurwitzZeta.hurwitzZeta a1 (1 - r) - HurwitzZeta.hurwitzZeta a2 (1 - r) := by
-  have h := phi_sub (r - 1)
-    (⟨-1 / 3, by change (-1 : ℝ) < -1 / 3 ∧ (-1 / 3 : ℝ) < 0; norm_num⟩ : Chapter7PhiArgument)
-    (⟨-2 / 3, by change (-1 : ℝ) < -2 / 3 ∧ (-2 / 3 : ℝ) < 0; norm_num⟩ : Chapter7PhiArgument)
-  rw [phiArg1, phiArg2] at h
-  have hneg : -((r : ℂ) - 1) = 1 - r := by ring
-  rw [hneg] at h
-  exact h
+  rw [phiDiff, neg_sub]
 
 private lemma rightInner (r : ℂ) :
     chapter7Phi (-r) ⟨-1 / 3, by change (-1 : ℝ) < -1 / 3 ∧ (-1 / 3 : ℝ) < 0; norm_num⟩ -
       chapter7Phi (-r) ⟨-2 / 3, by change (-1 : ℝ) < -2 / 3 ∧ (-2 / 3 : ℝ) < 0; norm_num⟩ =
       HurwitzZeta.hurwitzZeta a1 r - HurwitzZeta.hurwitzZeta a2 r := by
-  have h := phi_sub (-r)
-    (⟨-1 / 3, by change (-1 : ℝ) < -1 / 3 ∧ (-1 / 3 : ℝ) < 0; norm_num⟩ : Chapter7PhiArgument)
-    (⟨-2 / 3, by change (-1 : ℝ) < -2 / 3 ∧ (-2 / 3 : ℝ) < 0; norm_num⟩ : Chapter7PhiArgument)
-  rw [phiArg1, phiArg2] at h
-  have hneg : -(-(r : ℂ)) = r := by ring
-  rw [hneg] at h
-  exact h
+  rw [phiDiff, neg_neg]
 
 private lemma Hdiff_eq_two_odd (s : ℂ) :
     HurwitzZeta.hurwitzZeta a1 s - HurwitzZeta.hurwitzZeta a2 s =
@@ -141,32 +137,40 @@ private lemma sinDiff : Differentiable ℂ (fun r : ℂ => Complex.sin (Real.pi 
     exact ((differentiable_const (Real.pi : ℂ)).mul differentiable_id).div_const 2
   exact Complex.differentiable_sin.comp haff
 
-private lemma meroLeft : MeromorphicOn chapter7Entry20Left Set.univ := by
-  have hEq : chapter7Entry20Left = (fun r : ℂ =>
-      Complex.cpow (((6 * Real.pi : ℝ)) : ℂ) r /
-        ((((2 * Real.sqrt 3 : ℝ)) : ℂ) * Complex.Gamma r) *
-        (HurwitzZeta.hurwitzZeta a1 (1 - r) - HurwitzZeta.hurwitzZeta a2 (1 - r))) := by
-    funext r
-    simp only [chapter7Entry20Left, leftInner]
-  rw [hEq]
-  apply MeromorphicOn.mul
-  · apply MeromorphicOn.div
-    · exact (Complex.analyticOnNhd_univ_iff_differentiable.mpr cpowDiff).meromorphicOn
-    · apply MeromorphicOn.mul
-      · exact analyticOnNhd_const.meromorphicOn
-      · exact MeromorphicOn.Gamma
-  · exact (Complex.analyticOnNhd_univ_iff_differentiable.mpr diffDiff1).meromorphicOn
+private lemma hEqLeftProd : chapter7Entry20Left = (fun r : ℂ =>
+    Complex.cpow ((((6*Real.pi:ℝ))):ℂ) r * ((((2*Real.sqrt 3:ℝ))):ℂ)⁻¹ *
+      (Complex.Gamma r)⁻¹ *
+      (HurwitzZeta.hurwitzZeta a1 (1 - r) - HurwitzZeta.hurwitzZeta a2 (1 - r))) := by
+  funext r
+  unfold chapter7Entry20Left
+  rw [leftInner r, div_eq_mul_inv, mul_inv]
+  ring
 
-private lemma meroRight : MeromorphicOn chapter7Entry20Right Set.univ := by
+private lemma hLeftDiff : Differentiable ℂ chapter7Entry20Left := by
+  rw [hEqLeftProd]
+  exact ((cpowDiff.mul (differentiable_const _)).mul
+    Complex.differentiable_one_div_Gamma).mul diffDiff1
+
+private lemma hRightDiff : Differentiable ℂ chapter7Entry20Right := by
   have hEq : chapter7Entry20Right = (fun r : ℂ =>
       Complex.sin (Real.pi * r / 2) *
         (HurwitzZeta.hurwitzZeta a1 r - HurwitzZeta.hurwitzZeta a2 r)) := by
     funext r
     simp only [chapter7Entry20Right, rightInner]
   rw [hEq]
-  apply MeromorphicOn.mul
-  · exact (Complex.analyticOnNhd_univ_iff_differentiable.mpr sinDiff).meromorphicOn
-  · exact (Complex.analyticOnNhd_univ_iff_differentiable.mpr diffDiff2).meromorphicOn
+  exact sinDiff.mul diffDiff2
+
+private lemma hLeftAn : AnalyticOnNhd ℂ chapter7Entry20Left Set.univ :=
+  Complex.analyticOnNhd_univ_iff_differentiable.mpr hLeftDiff
+
+private lemma hRightAn : AnalyticOnNhd ℂ chapter7Entry20Right Set.univ :=
+  Complex.analyticOnNhd_univ_iff_differentiable.mpr hRightDiff
+
+private lemma meroLeft : MeromorphicOn chapter7Entry20Left Set.univ :=
+  hLeftAn.meromorphicOn
+
+private lemma meroRight : MeromorphicOn chapter7Entry20Right Set.univ :=
+  hRightAn.meromorphicOn
 
 -- === Series for triplication ===
 private noncomputable def useries (s : ℂ) : ℕ → ℂ :=
@@ -389,35 +393,6 @@ private lemma agree_on_Re_gt_one {r : ℂ} (hs : 1 < r.re) :
   ring
 
 -- === Entire continuation ===
-private lemma hEqLeftProd : chapter7Entry20Left = (fun r : ℂ =>
-    Complex.cpow ((((6*Real.pi:ℝ))):ℂ) r * ((((2*Real.sqrt 3:ℝ))):ℂ)⁻¹ *
-      (Complex.Gamma r)⁻¹ *
-      (HurwitzZeta.hurwitzZeta a1 (1 - r) - HurwitzZeta.hurwitzZeta a2 (1 - r))) := by
-  funext r
-  unfold chapter7Entry20Left
-  rw [leftInner r, div_eq_mul_inv, mul_inv]
-  ring
-
-private lemma hLeftDiff : Differentiable ℂ chapter7Entry20Left := by
-  rw [hEqLeftProd]
-  exact ((cpowDiff.mul (differentiable_const _)).mul
-    Complex.differentiable_one_div_Gamma).mul diffDiff1
-
-private lemma hRightDiff : Differentiable ℂ chapter7Entry20Right := by
-  have hEq : chapter7Entry20Right = (fun r : ℂ =>
-      Complex.sin (Real.pi * r / 2) *
-        (HurwitzZeta.hurwitzZeta a1 r - HurwitzZeta.hurwitzZeta a2 r)) := by
-    funext r
-    simp only [chapter7Entry20Right, rightInner]
-  rw [hEq]
-  exact sinDiff.mul diffDiff2
-
-private lemma hLeftAn : AnalyticOnNhd ℂ chapter7Entry20Left Set.univ :=
-  Complex.analyticOnNhd_univ_iff_differentiable.mpr hLeftDiff
-
-private lemma hRightAn : AnalyticOnNhd ℂ chapter7Entry20Right Set.univ :=
-  Complex.analyticOnNhd_univ_iff_differentiable.mpr hRightDiff
-
 private lemma hNbhd : chapter7Entry20Left =ᶠ[𝓝 (2:ℂ)] chapter7Entry20Right := by
   have hU : {s : ℂ | 1 < s.re} ∈ 𝓝 (2:ℂ) := by
     have h2 : (1:ℝ) < ((2:ℂ)).re := by simp
