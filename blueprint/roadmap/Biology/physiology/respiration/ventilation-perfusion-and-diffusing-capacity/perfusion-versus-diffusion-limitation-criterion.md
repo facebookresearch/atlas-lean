@@ -16,15 +16,6 @@ $$\dot{M} = \dot{Q}\,\beta\,\bigl(P(1) - P_{\bar{v}}\bigr) = \beta\,\dot{Q}\,(P_
 
 **Proof sketch.** Applying [Duhamel's formula](../../../../Analysis/ordinary-differential-equations/duhamel-variation-of-constants.md) to $d(P_A - P)/dx = -Y(P_A - P)$ on $[0, 1]$ yields $P_A - P(x) = (P_A - P_{\bar{v}}) e^{-Y x}$, giving $P(1) - P_{\bar{v}} = (P_A - P_{\bar{v}})(1 - e^{-Y})$ and $\dot{M} = \beta \dot{Q}(P(1) - P_{\bar{v}})$. The limits $1 - e^{-Y} \to 1$ as $Y \to \infty$ and $(1 - e^{-Y})/Y \to 1$ as $Y \to 0^+$ follow directly from the exponential function and its derivative at $0$.
 
-## Depends on
-
-- [Fick alveolar–capillary diffusion model](fick-alveolar-capillary-diffusion-model.md)
-
-## Proof depends on
-
-- [Fick alveolar–capillary diffusion model](fick-alveolar-capillary-diffusion-model.md)
-- [Duhamel's formula (variation of constants)](../../../../Analysis/ordinary-differential-equations/duhamel-variation-of-constants.md)
-
 ## Sources
 
 - J. Piiper and P. Scheid, "Model for capillary-alveolar equilibration with special reference to $\mathrm{O}_2$ uptake in hypoxia", *Respiration Physiology* 46(3) (1981), 193–208, Section 2 ($D/(\dot{Q}\beta)$ equilibration index), <https://doi.org/10.1016/0034-5687(81)90121-3>.

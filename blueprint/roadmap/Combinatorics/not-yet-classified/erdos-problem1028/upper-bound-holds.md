@@ -8,12 +8,11 @@ The erdosproblems database (Erdős Problem #1028) defines $H(n)=\min_f \max_{X\s
 
 Erdős and Spencer write "Erdös [1] showed $n/4 \le H_2(n) \le cn^{3/2}$" (Section 1, pp. 379–380), with [1] Erdős's 1963 paper; that lower bound also fails at $n = 1$ and $n = 5$ (see [Linear Lower Bound holds](linear-lower-bound-holds.md)). They prove that for $k \ge 1$ and $n$ sufficiently large, $c_k n^{(k+1)/2} \le H_k(n) \le c_k' n^{(k+1)/2}$, with positive absolute constants $c_k$ and $c_k'$; $H$ above is their $H_2$, the case $k = 2$, with the exponent $3/2$.
 
-The problem database records Problem #1028 with status "solved (Lean)". The formal-conjectures project states the problem in Lean (`ErdosProblems/1028.lean`), with a link to a Lean proof.
+The formal-conjectures project states the problem in Lean (`ErdosProblems/1028.lean`).
 
 ## Sources
 
 - P. Erdős, "On combinatorial problems concerning a theorem of Ramsey and van der Waerden", Matematikai Lapok 14 (1963), 29–37 (in Hungarian): Theorem II, p. 31; the reference [Er63d] of Erdős Problem #1028.
 - P. Erdős and J. Spencer, "Imbalances in $k$-colorations", Networks 1 (1971/72), no. 4, 379–385, <https://doi.org/10.1002/net.3230010407>: Section 1 (pp. 379–380) and its Theorem.
-- T. F. Bloom, Erdős Problem #1028, <https://www.erdosproblems.com/1028>, accessed 2026-12-06: the definition of $H(n)$ and the bounds credited to Erdős and to Erdős and Spencer.
-- Erdős problem database, teorth/erdosproblems, `data/problems.yaml` at commit `5b5a9d2e7a22f04d66590a1a666d89fa15043d7c`, entry 1028 (status "solved (Lean)"), <https://github.com/teorth/erdosproblems/blob/5b5a9d2e7a22f04d66590a1a666d89fa15043d7c/data/problems.yaml>.
+- T. F. Bloom, Erdős Problem #1028, <https://www.erdosproblems.com/1028>, accessed 2026-12-06: for the attribution of the bounds to Erdős and to Erdős and Spencer. The unordered-pair convention used here follows the Formal Conjectures statement below.
 - Formal Conjectures, `FormalConjectures/ErdosProblems/1028.lean`, <https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1028.lean>.
