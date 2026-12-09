@@ -10,3 +10,4 @@ Periodic-lattice electronic band models and localized-carrier hopping models, wi
 - [Drude–Sommerfeld metals and Landauer conductance](drude-sommerfeld-and-landauer-conductance/README.md)
 - [Topological band theory](topological-band-theory/README.md)
 - [BCS superconductivity and Ginzburg–Landau theory](superconductivity-bcs-and-ginzburg-landau/README.md)
+- [Optimal hop radius in Mott's three-dimensional hopping model](mott-variable-range-hopping.md)

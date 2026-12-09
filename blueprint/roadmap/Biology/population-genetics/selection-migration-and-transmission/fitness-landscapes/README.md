@@ -52,3 +52,15 @@ different claims. For valley crossing in large populations, see Weinreich and Ch
 - [Occupation Time](occupation-time.md)
 
 - [Zero Absorption](zero-absorption.md)
+
+- [Is Moran Law](is-moran-law.md)
+
+- [Population](population.md)
+
+- [Trajectory](trajectory.md)
+
+- [Moran Generator](moran-generator.md)
+
+- [Type Count](type-count.md)
+
+- [Waiting Time](waiting-time.md)
