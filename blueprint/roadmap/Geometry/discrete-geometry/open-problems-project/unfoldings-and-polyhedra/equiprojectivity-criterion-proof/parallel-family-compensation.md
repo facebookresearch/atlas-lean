@@ -12,7 +12,9 @@ For a full-dimensional convex polytope in $\mathbb R^3$, group edge–face incid
 - Compensation is possible only within a family. Within that family it holds for every pair of incidences with opposite directed tangents, and for no pair with the same directed tangent.
 - A complete bipartite graph on two finite sets has a perfect matching exactly when its two sides have equal size.
 
-In a fixed family, its compensation graph is complete bipartite on the two sets of orientations. A compensating partition matches one incidence from each of these sets for every pair. Conversely, if the two sets have equal cardinality, biject them and form a pair for each matched pair of incidences; doing this separately in all the families partitions the whole set. A parallel facet class has at most two facets, and in each convex facet there is at most one edge with a specified directed tangent. Thus the orientation sets each have at most two members. This accounts for the one-vertex, two-isolate, single-edge, three-vertex-path and four-cycle cases of the compensation graph in Figure 4. A choice of one compensating partner for every incidence would not by itself prove the pairs are disjoint; the equal-size condition ensures a genuine matching.
+## Expansion
+
+A good expansion lists the parallel-family configurations in Hasan and Lubiw, §3, Figure 4, identifying which admit disjoint compensating pairs and recording both orientation counts in each case.
 
 ## Sources
 
