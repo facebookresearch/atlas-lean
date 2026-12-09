@@ -9,3 +9,4 @@ Rings and modules with chain conditions: Noetherian and Artinian rings and modul
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](lasker-noether-theorem.md)
 - [A module is Noetherian iff every increasing chain of submodules stabilizes](noetherian-acc.md)
 - [Maximal condition for Noetherian modules](noetherian-maximal-condition.md)
+- [Noetherian ring](noetherian-ring.md)

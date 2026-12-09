@@ -1,6 +1,12 @@
 # Approximate lattice problems GapSVP and SIVP
 
-For a full-rank lattice $\Lambda\subseteq\mathbb{R}^{n}$ given by a basis, let $\lambda_1(\Lambda)$ be the length of a shortest nonzero vector and $\lambda_n(\Lambda)$ the smallest $r$ such that $\Lambda$ contains $n$ linearly independent vectors of length at most $r$. For an approximation factor $\gamma=\gamma(n)\ge 1$: $\mathrm{GapSVP}_\gamma$ is the promise problem of deciding, given $(\Lambda,d)$, whether $\lambda_1(\Lambda)\le d$ or $\lambda_1(\Lambda)>\gamma d$; $\mathrm{SIVP}_\gamma$ asks to output $n$ linearly independent lattice vectors of length at most $\gamma\lambda_n(\Lambda)$. Both are believed hard for polynomial $\gamma$, even for quantum algorithms, and are the worst-case problems underlying LWE.
+Let $\gamma:\mathbb N\to\mathbb R$ satisfy $\gamma(k)\ge 1$ for every $k$. For each $n>0$ and each real basis $b$ of Euclidean $n$-space, let $L$ be its integer span. Write $\lambda_1(L)$ for the length of a shortest nonzero lattice vector and $\lambda_n(L)$ for the least radius containing $n$ linearly independent lattice vectors.
+
+For every real threshold $d$, $(b,d)$ is a YES input of GapSVP exactly when $\lambda_1(L)\le d$, and a NO input exactly when $\lambda_1(L)>\gamma(n)d$. Its promise is the union of these two sets. The acceptable SIVP outputs for $b$ are precisely the $n$-tuples of vectors in $L$ that are linearly independent over $\mathbb R$ and each have norm at most $\gamma(n)\lambda_n(L)$. They are not required to generate $L$ over $\mathbb Z$.
+
+## Remarks
+
+The source's claims beyond the statement above. Regev, Definition 2.6: “An instance of $\mathrm{GapSVP}_\gamma$ is given by an $n$-dimensional lattice $L$ and a number $d>0$” (small capitals not reproduced).
 
 ## Sources
 
