@@ -8,7 +8,9 @@
 
 - [Combinatorial diameter of a polytope](combinatorial-diameter-of-a-polytope.md)
 
-- [Is there large face-move distance at prescribed dimension and excess?](large-face-move-distance-at-prescribed-dimension-and-excess.md)
+- [Large face-move distances at prescribed dimension and facet excess](large-face-move-distances-with-prescribed-dimension-and-excess.md)
+- [Padding to prescribed dimension and excess without shortening face-move distances](padding-preserves-face-move-distances.md)
+- [Capped constructions with bounded dimension and facet count](capped-face-move-constructions.md)
 
 - [Facets and vertex graphs of polytope products](facets-and-vertex-graphs-of-polytope-products.md)
 
