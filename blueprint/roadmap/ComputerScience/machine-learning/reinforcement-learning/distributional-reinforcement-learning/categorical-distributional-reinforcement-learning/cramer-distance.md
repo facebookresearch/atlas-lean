@@ -28,4 +28,4 @@ None.
 
 ## Sources
 
-- M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical Distributional Reinforcement Learning*, Proceedings of the 21st International Conference on Artificial Intelligence and Statistics (AISTATS 2018); numbers from arXiv:1802.08163v1, <https://arxiv.org/abs/1802.08163v1>: Section 4.1, Definition 3; appendix Section 9, proof of Proposition 1 (the inner product of distribution-function differences).
+- M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical Distributional Reinforcement Learning*, Proceedings of the 21st International Conference on Artificial Intelligence and Statistics (AISTATS 2018); numbers from arXiv:1802.08163v1, <https://arxiv.org/abs/1802.08163v1>: Section 2.1 (p. 2), "a finite state space $\mathcal{X}$, a finite action space $\mathcal{A}$"; Section 4.1, Definition 3; appendix Section 9, proof of Proposition 1 (the inner product of distribution-function differences).
