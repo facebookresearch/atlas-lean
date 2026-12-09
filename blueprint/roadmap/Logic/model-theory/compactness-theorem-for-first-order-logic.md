@@ -7,7 +7,7 @@ $$
 \bigl(\forall T_0\subseteq T\text{ finite},\ \exists M_0\; M_0\models T_0\bigr).
 $$
 
-The model on the right may depend on $T_0$. “Finite” qualifies the subtheory, not the carrier. For example, in the language with equality, take one sentence for each positive $k$ saying that there are at least $k$ elements. Every finite subtheory has a finite model, but the whole theory has no finite model. The theorem makes no countability assumption on $T$ or on the signature. It is a statement about satisfiability, not about what a proof calculus derives.
+The model on the right may depend on $T_0$. “Finite” qualifies the subtheory, not the carrier. The theorem makes no countability assumption on $T$ or on the signature. It is a statement about satisfiability, not about what a proof calculus derives.
 
 In Mathlib a sentence has no free variables, so no assignment is an argument of this judgment. Satisfiability uses a bundled nonempty model in the universe of the language symbols. In the reverse implication the formal proof chooses a model for each finite subtheory and forms an ultraproduct. These choices and the ultraproduct are proof ingredients, not extra hypotheses.
 
