@@ -45,10 +45,10 @@ The undecidability is stated for closed formulas: no decidable predicate on form
 every closed formula with "some state satisfies it". This implies that model checking is
 undecidable on all formulas, and it needs no decision of closedness.
 
-Public helpers: `Formula.codeOf`, `Formula.primrec₂_and`, `Formula.primrec_not`,
-`Formula.primrec_ex`, `Formula.primrec_eqZero`, `Formula.primrec_eqAdd`, `Formula.primrec_poss`,
-`Formula.primrec₂_announce`, `Formula.primrec₂_star`, `Formula.encode_eq` and
-`CounterEncoding.primrec_machineFormula`.
+Public helpers: `Formula.codeOf`, `Formula.decodeF_encodeF`, `Formula.encodeF_decodeF`,
+`Formula.primrec₂_and`, `Formula.primrec_not`, `Formula.primrec_ex`, `Formula.primrec_eqZero`,
+`Formula.primrec_eqAdd`, `Formula.primrec_poss`, `Formula.primrec₂_announce`,
+`Formula.primrec₂_star`, `Formula.encode_eq` and `CounterEncoding.primrec_machineFormula`.
 
 ## References
 
@@ -145,6 +145,7 @@ decreasing_by
 private theorem decodeF_codeOf (t m : ℕ) :
     decodeF (AP := AP) (codeOf t m) = decodeF (AP := AP) (11 * m + t + 1) := rfl
 
+-- Decoding a formula's code gives the formula back.
 theorem decodeF_encodeF : ∀ φ : Formula AP, decodeF φ.encodeF = φ := by
   have hmod : ∀ t m, t < 11 → (11 * m + t) % 11 = t := fun t m ht ↦ by omega
   have hdiv : ∀ t m, t < 11 → (11 * m + t) / 11 = m := fun t m ht ↦ by omega
@@ -194,6 +195,7 @@ theorem decodeF_encodeF : ∀ φ : Formula AP, decodeF φ.encodeF = φ := by
     rw [encodeF, decodeF_codeOf, decodeF]
     simp [hmod, hdiv, ihφ, ihψ]
 
+-- Every natural number is the code of the formula it decodes to.
 theorem encodeF_decodeF : ∀ n : ℕ, (decodeF (AP := AP) n).encodeF = n := by
   intro n
   induction n using Nat.strong_induction_on with
