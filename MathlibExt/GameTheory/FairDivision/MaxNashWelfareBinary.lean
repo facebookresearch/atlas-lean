@@ -68,7 +68,10 @@ Public helpers: `HeldByLikers`, `LikesBundle`, `card_bundle_update` and its thre
 
 * D. Halpern, A. D. Procaccia, A. Psomas and N. Shah, *Fair division with binary valuations: one
   rule to rule them all*, Web and Internet Economics (WINE 2020), Lecture Notes in Computer
-  Science 12495, 370–383.
+  Science, Springer, 2020, 370–383.
+* I. Caragiannis, D. Kurokawa, H. Moulin, A. D. Procaccia, N. Shah and J. Wang, *The unreasonable
+  fairness of maximum Nash welfare*, ACM Transactions on Economics and Computation 7(3), 2019,
+  article 12.
 -/
 
 @[expose] public section
@@ -737,17 +740,21 @@ all maximum Nash welfare allocations (`IsMaxNashWelfareTie`). Then:
 
 The coalition is required to be nonempty, which the source's definition of group
 strategyproofness leaves implicit: for the empty coalition its condition would fail trivially.
-The goods that no agent values stay unallocated, as in the source: if they were given to some
-agent, an agent could gain by hiding that it values such a good.
+The goods that no agent values stay unallocated, as in the source, whose Theorem 5 shows that
+no deterministic rule can always return a maximum Nash welfare allocation, always allocate all
+goods and be strategyproof, already for two agents and six goods: an agent can gain by hiding
+that it values some goods.
 
 Source: D. Halpern, A. D. Procaccia, A. Psomas and N. Shah, "Fair division with binary valuations:
 one rule to rule them all", Web and Internet Economics (WINE 2020), Lecture Notes in Computer
-Science 12495, 370–383; numbering of arXiv:2007.06073v2 (the version read): Theorem 1, its
-envy-freeness up to one good, Pareto optimality and group strategyproofness, for the rule of
+Science, Springer, 2020, 370–383; numbering of arXiv:2007.06073v2 (the version read): Theorem 1,
+its envy-freeness up to one good, Pareto optimality and group strategyproofness, for the rule of
 Definition 8 with the group strategyproofness of Definition 7, and its proof (Lemmas 4–8), which
-holds for every allocation satisfying Definition 8. Envy-freeness up to one good and Pareto
-optimality hold for every maximum Nash welfare allocation (`isEF1_of_isMaxNashWelfare`,
-`isParetoOptimal_of_isMaxNashWelfare`). -/
+holds for every allocation satisfying Definition 8; Theorem 5 (Appendix B) for the goods that no
+agent values. As the source's proof of Theorem 1 recalls, every maximum Nash welfare allocation
+is envy-free up to one good and Pareto optimal by I. Caragiannis, D. Kurokawa, H. Moulin,
+A. D. Procaccia, N. Shah and J. Wang, "The unreasonable fairness of maximum Nash welfare", ACM
+Transactions on Economics and Computation 7(3) (2019), article 12. -/
 theorem maxNashWelfareTie_fair_groupStrategyproof {ι γ : Type*} [Fintype ι] [LinearOrder ι]
     [Nonempty ι] [Fintype γ] [DecidableEq γ] {v : ι → γ → ℝ} (hv : IsBinary v) :
     (∃ A, IsMaxNashWelfareTie v A) ∧
