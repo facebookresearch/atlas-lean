@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Physics.TwoInertiaFlexibleShaft
+import Domains.Physics.Mechanics.TwoInertiaFlexibleShaft
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Tests for the two-inertia flexible-shaft state-space equation
 
-`MathlibExtTest.Physics.TwoInertiaFlexibleShaft.polynomial_state_space` applies the theorem
+`DomainsTest.Physics.Mechanics.TwoInertiaFlexibleShaft.polynomial_state_space` applies the theorem
 with inertias 2 and 3, stiffness 5, polynomial angles, and a nonempty breakpoint set.
 Examples specialize to damping 7 and 0 at zero and at time 3. The twist, speed difference,
 input torques, and accelerations are nonzero at both times. The polynomial inputs have
@@ -37,7 +37,7 @@ regularity and breakpoint assumptions used here.
 
 open Set Matrix
 
-namespace MathlibExtTest.Physics.TwoInertiaFlexibleShaft
+namespace DomainsTest.Physics.Mechanics.TwoInertiaFlexibleShaft
 
 private theorem polynomial_state_space (c : ℝ) (hc : 0 ≤ c) (t : ℝ) (ht : 0 ≤ t)
     (ht1 : t ≠ 1) :
@@ -75,7 +75,7 @@ private theorem polynomial_state_space (c : ℝ) (hc : 0 ≤ c) (t : ℝ) (ht : 
     simpa [ωm] using ((hasDerivAt_id r).const_mul 2).add_const 2
   have hωl (r : ℝ) : HasDerivAt ωl 4 r := by
     simpa [ωl] using ((hasDerivAt_id r).const_mul 4).sub_const 1
-  have h := MathlibExt.Physics.two_inertia_flexible_shaft_state_space
+  have h := WantedExt.Physics.two_inertia_flexible_shaft_state_space
     (Jm := 2) (Jl := 3) (k := 5) (c := c) (by norm_num) (by norm_num) (by norm_num) hc
     Tm TL {1} (fun _ _ => (finite_singleton 1).inter_of_left _) hTm.continuousOn
     hTL.continuousOn (fun r _ => ⟨Tm r, hTm.continuousAt.tendsto.mono_left nhdsWithin_le_nhds⟩)
@@ -128,4 +128,4 @@ example :
   ext i
   fin_cases i <;> norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
 
-end MathlibExtTest.Physics.TwoInertiaFlexibleShaft
+end DomainsTest.Physics.Mechanics.TwoInertiaFlexibleShaft
