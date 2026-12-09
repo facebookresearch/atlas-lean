@@ -2266,6 +2266,7 @@
   "WantedExt/EarthScience/SurveyObservationWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "WantedExt/Economics/FamilyFirmsWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
   "WantedExt/Economics/PositiveHomogeneousUnbiasedEstimatorWanted": {"to": "Economics/econometric-theory", "title": "Inference under moment inequalities"},
+  "WantedExt/Economics/ProductionNetworkDegreeBoundsWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/ProfessionalManagerWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
   "WantedExt/Economics/UtilityImprovingConsumptionWanted": {"to": "Economics/labor-and-distribution", "title": "Persistent inequality with missing credit markets"},
   "WantedExt/GameTheory/AlphaMaximinShareWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
