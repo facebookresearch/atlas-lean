@@ -57,5 +57,3 @@ graphs with at most one vertex, as in the sources.
   mirror minors and tree-width.
 - [Graph minors](../graph-minors/README.md): the minor relation whose role vertex-minors play
   for rank-width.
-
-- [Ncard image union ite](ncard-image-union-ite.md)

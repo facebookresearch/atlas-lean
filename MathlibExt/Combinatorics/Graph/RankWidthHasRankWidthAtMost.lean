@@ -97,9 +97,9 @@ theorem neighbor_glue_inr {A B : Type} (G : SimpleGraph A) (H : SimpleGraph B)
   ext x
   cases x <;> simp [glue, neighborSet, edge_adj, eq_comm]
 
-/-- For a finite type `α`, an injective `f : α → β`, a point `c` outside the range of `f` and a
-decidable proposition `p`, adding `c` to `f '' s` exactly when `p` holds gives `s.ncard + 1`
-elements if `p` holds and `s.ncard` elements otherwise. -/
+-- For a finite type `α`, an injective `f : α → β`, a point `c` outside the range of `f` and a
+-- decidable proposition `p`, adding `c` to `f '' s` exactly when `p` holds gives `s.ncard + 1`
+-- elements if `p` holds and `s.ncard` elements otherwise.
 theorem ncard_image_union_ite {α β : Type*} [Finite α] {f : α → β}
     (hf : Function.Injective f) (s : Set α) (c : β) (hc : c ∉ Set.range f) (p : Prop)
     [Decidable p] : (f '' s ∪ if p then {c} else ∅).ncard = s.ncard + if p then 1 else 0 := by
