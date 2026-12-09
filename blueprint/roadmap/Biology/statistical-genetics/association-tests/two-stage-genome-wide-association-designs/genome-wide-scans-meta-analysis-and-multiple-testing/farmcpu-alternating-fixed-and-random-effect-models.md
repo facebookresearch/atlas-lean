@@ -16,7 +16,7 @@ where the kinship $K$ is computed from the candidate pseudo QTNs only, so the on
 
 **Iteration.** Start from known candidates (or the empty set); run the FEM with substitution; stop if no marker passes the multiple-testing threshold; otherwise update the pseudo QTNs from the REM and repeat until the set no longer changes or a maximum number of iterations is reached.
 
-**Complexity.** For a fixed number of iterations and pseudo QTNs, the FEM scan costs $O(nm)$ and the REM, solved through a low-rank decomposition of the pseudo-QTN genotype matrix, costs $O(n)$, so FarmCPU runs in $O(nm)$ time.
+**Complexity.** For a fixed number of iterations and pseudo QTNs, the FEM scan costs $O(nm)$ and the REM, solved through a low-rank decomposition of the pseudo-QTN genotype matrix, costs $O(n)$, so FarmCPU runs in $O(nm)$ time. Liu et al. estimate FarmCPU's memory use as $O(nt)$ when the dominant storage is the REM genotype table for $n$ individuals and $t$ pseudo QTNs.
 
 ## Remarks
 
