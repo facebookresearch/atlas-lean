@@ -63,7 +63,7 @@ lemma antichain_le : ∀ s t : PIDNode,
   unfold FamilyLE antichain
   decide
 
-/-- Source and target antichains, with the existing componentwise product lattice order. -/
+/-- Source and target antichains, with the componentwise product lattice order. -/
 abbrev DoubleNode := PIDNode × PIDNode
 
 /-- The product lattice has sixteen nodes. -/

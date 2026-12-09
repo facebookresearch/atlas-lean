@@ -28,22 +28,6 @@ $$
 \text{maximize }\mu(f)\ \text{ over } f\in\mathbb R^N\quad\text{subject to}\quad \gamma^{\mathsf T}f=1,\qquad f\odot\tau(f)\ge0,\qquad Mf\ge0 .
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-*Meaning of the constraints.* In flux fractions, mass conservation becomes $Mf=b$, independent of $\mu$; the density constraint $\sum_ib^i=1$ becomes the surface flux balance $\gamma^{\mathsf T}f=1$, which involves only transport reactions; $f\odot\tau(f)=p/(\mu\rho)\ge0$ and $Mf=b\ge0$ express nonnegative protein and reactant concentrations. The total protein mass fraction $b^a=M^a_rf_r$ equals $\mu f^{\mathsf T}\tau(f)$, which is how the growth function arises. A nonzero flux fraction must have the sign of its turnover time, so reaction directions are outputs, not inputs. The [correspondence with balanced growth states](balanced-growth-states-correspond-to-feasible-flux-fractions.md) is proved separately.
-
-*Relation to the active-matrix formulation.* "Balanced growth state" here names a state of the density-constrained model $(M,\tau,\rho)$ just defined. The [active-matrix formulation](growth-equation-of-a-balanced-growth-state.md) instead fixes a positive composition and an active reaction set; its investment formula uses a full-column-rank matrix. The formulation here keeps all columns of $M$, permits inactive reactions ($f_j=0$), and uses the explicit density equation $\rho=\sum_i c^i$. No rank condition is imposed on $M$.
-
-*Source conventions.* The source builds $M$ from the closed-system stoichiometric matrix by converting to mass units, normalizing each column so that its negative entries sum to $-1$ and its positive entries to $+1$, and dropping external reactant rows; in the source's convention $\tau_j<0$ for a reaction running backwards. It assumes $\mu\rho>0$ when defining flux fractions and that no turnover time vanishes.
-
 ## Sources
 
 - H. Dourado, W. Liebermeister, O. Ebenhöh and M. J. Lercher, *Mathematical properties of optimal fluxes in cellular reaction networks at balanced growth*, PLoS Computational Biology 19 (2023) e1011156, <https://doi.org/10.1371/journal.pcbi.1011156>, published open-access version (PubMed Central PMC10275479): Results, "Growth modeling", Eqs. (2)–(8); "A reformulation in terms of flux fractions f", Eqs. (9)–(21).
