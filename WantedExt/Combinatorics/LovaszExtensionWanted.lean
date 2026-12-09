@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Algorithms.Lean.Approximation.MaxNTimesCoverage
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 @[expose] public section
