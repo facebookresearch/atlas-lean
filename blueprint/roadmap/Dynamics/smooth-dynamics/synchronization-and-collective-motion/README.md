@@ -35,3 +35,10 @@ Phase-oscillator synchronization in finite and continuum Kuramoto models, a work
 - [Social and complex networks](../../../GraphTheory/social-networks/README.md)
 
 - [Smoothness of the finite-`N` Kuramoto model](kuramoto-field-cont-diff.md)
+- [Diffusively coupled oscillator field](coupled-field.md)
+
+- [Linearized coupled field at a synchronous profile](linearized-field.md)
+
+- [Decoupled modal variational field](modal-field.md)
+
+- [Synchronous invariance and variational splitting for diffusively coupled oscillators](sync-invariance-variational-splitting.md)

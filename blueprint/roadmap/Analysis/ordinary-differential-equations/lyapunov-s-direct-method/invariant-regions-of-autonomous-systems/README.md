@@ -5,5 +5,6 @@
 - [Tangency preserves a closed set along solutions](maps-to-of-mem-pos-tangent-cone-at.md)
 - [Invariance forces tangency](mem-pos-tangent-cone-at-of-invariant.md)
 - [Nagumo's invariance criterion](invariant-iff-mem-pos-tangent-cone-at.md)
+- [Barrier lemma for a scalar function](nonneg-of-derivative-nonneg-below-zero.md)
 - [Forward solutions in an inward-pointing coordinate box](exists-forward-solution-in-icc.md)
 - [Inward-pointing coordinate boxes are forward invariant](maps-to-icc-of-inward.md)

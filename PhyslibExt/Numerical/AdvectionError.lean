@@ -260,16 +260,20 @@ lemma travelingWave_contDiff (c₀ a v L : ℝ) :
   rw [heq]
   exact hadd
 
+/-- The phase `θ = 2π (y - v t) / L` has spatial derivative `2π / L` at every point `x`. -/
+private lemma phase_hasDerivAt_space (v L t x : ℝ) :
+    HasDerivAt (fun y : ℝ => 2 * Real.pi * (y - v * t) / L) (2 * Real.pi / L) x := by
+  have h := (hasDerivAt_mul_const (2 * Real.pi / L) (x := x)).add_const
+    (-(2 * Real.pi * (v * t) / L))
+  convert h using 1
+  funext y
+  ring
+
 /-- Spatial derivative through the affine phase: `∂ₓc = a (2π / L) cos θ`. -/
 lemma travelingWave_hasDerivAt_space (c₀ a v L t x : ℝ) :
     HasDerivAt (fun y => travelingWave c₀ a v L t y)
       (a * (2 * Real.pi / L) * Real.cos (2 * Real.pi * (x - v * t) / L)) x := by
-  have h1 : HasDerivAt (fun y : ℝ => y - v * t) 1 x := (hasDerivAt_id x).sub_const (v * t)
-  have h2 : HasDerivAt (fun y : ℝ => 2 * Real.pi * (y - v * t)) ((2 * Real.pi) * 1) x :=
-    HasDerivAt.const_mul (2 * Real.pi) h1
-  have hphase : HasDerivAt (fun y : ℝ => 2 * Real.pi * (y - v * t) / L) (2 * Real.pi / L) x := by
-    have h3 := h2.div_const L
-    simpa using h3
+  have hphase := phase_hasDerivAt_space v L t x
   have hsin : HasDerivAt (fun y : ℝ => Real.sin (2 * Real.pi * (y - v * t) / L))
       (Real.cos (2 * Real.pi * (x - v * t) / L) * (2 * Real.pi / L)) x := by
     have h := (Real.hasDerivAt_sin (2 * Real.pi * (x - v * t) / L)).comp x hphase
@@ -287,21 +291,20 @@ lemma travelingWave_hasDerivAt_space (c₀ a v L t x : ℝ) :
   convert hadd using 1
   ring
 
+/-- The phase `θ = 2π (x - v τ) / L` has time derivative `-v (2π / L)` at every time `t`. -/
+private lemma phase_hasDerivAt_time (v L x t : ℝ) :
+    HasDerivAt (fun τ : ℝ => 2 * Real.pi * (x - v * τ) / L) (-(v * (2 * Real.pi / L))) t := by
+  have h := (hasDerivAt_mul_const (-(v * (2 * Real.pi / L))) (x := t)).add_const
+    (2 * Real.pi * x / L)
+  convert h using 1
+  funext τ
+  ring
+
 /-- Time derivative through the affine phase: `∂ₜc = -v a (2π / L) cos θ`. -/
 lemma travelingWave_hasDerivAt_time (c₀ a v L t x : ℝ) :
     HasDerivAt (fun τ => travelingWave c₀ a v L τ x)
       (-(v * (a * (2 * Real.pi / L) * Real.cos (2 * Real.pi * (x - v * t) / L)))) t := by
-  have hmul : HasDerivAt (fun τ : ℝ => v * τ) (v * 1) t :=
-    HasDerivAt.const_mul v (hasDerivAt_id t)
-  have hsub : HasDerivAt (fun τ : ℝ => x - v * τ) (-(v * 1)) t :=
-    HasDerivAt.const_sub x hmul
-  have h2 : HasDerivAt (fun τ : ℝ => 2 * Real.pi * (x - v * τ)) ((2 * Real.pi) * (-(v * 1))) t :=
-    HasDerivAt.const_mul (2 * Real.pi) hsub
-  have hphase : HasDerivAt (fun τ : ℝ => 2 * Real.pi * (x - v * τ) / L)
-      (-(v * (2 * Real.pi / L))) t := by
-    have h3 := h2.div_const L
-    convert h3 using 1
-    ring
+  have hphase := phase_hasDerivAt_time v L x t
   have hsin : HasDerivAt (fun τ : ℝ => Real.sin (2 * Real.pi * (x - v * τ) / L))
       (Real.cos (2 * Real.pi * (x - v * t) / L) * (-(v * (2 * Real.pi / L)))) t := by
     have h := (Real.hasDerivAt_sin (2 * Real.pi * (x - v * t) / L)).comp t hphase
@@ -327,12 +330,7 @@ lemma travelingWave_hasDerivAt_space_two (c₀ a v L t x : ℝ) :
   have hder : ∀ y, deriv (fun y => travelingWave c₀ a v L t y) y =
       a * (2 * Real.pi / L) * Real.cos (2 * Real.pi * (y - v * t) / L) :=
     fun y => (travelingWave_hasDerivAt_space c₀ a v L t y).deriv
-  have h1 : HasDerivAt (fun y : ℝ => y - v * t) 1 x := (hasDerivAt_id x).sub_const (v * t)
-  have h2 : HasDerivAt (fun y : ℝ => 2 * Real.pi * (y - v * t)) ((2 * Real.pi) * 1) x :=
-    HasDerivAt.const_mul (2 * Real.pi) h1
-  have hphase : HasDerivAt (fun y : ℝ => 2 * Real.pi * (y - v * t) / L) (2 * Real.pi / L) x := by
-    have h3 := h2.div_const L
-    simpa using h3
+  have hphase := phase_hasDerivAt_space v L t x
   have hcos : HasDerivAt (fun y : ℝ => Real.cos (2 * Real.pi * (y - v * t) / L))
       ((-Real.sin (2 * Real.pi * (x - v * t) / L)) * (2 * Real.pi / L)) x := by
     have h := (Real.hasDerivAt_cos (2 * Real.pi * (x - v * t) / L)).comp x hphase
@@ -360,17 +358,7 @@ lemma travelingWave_hasDerivAt_time_two (c₀ a v L t x : ℝ) :
   have hder : ∀ τ, deriv (fun τ' => travelingWave c₀ a v L τ' x) τ =
       (-(v * (a * (2 * Real.pi / L) * Real.cos (2 * Real.pi * (x - v * τ) / L)))) :=
     fun τ => (travelingWave_hasDerivAt_time c₀ a v L τ x).deriv
-  have hmul : HasDerivAt (fun τ : ℝ => v * τ) (v * 1) t :=
-    HasDerivAt.const_mul v (hasDerivAt_id t)
-  have hsub : HasDerivAt (fun τ : ℝ => x - v * τ) (-(v * 1)) t :=
-    HasDerivAt.const_sub x hmul
-  have h2 : HasDerivAt (fun τ : ℝ => 2 * Real.pi * (x - v * τ)) ((2 * Real.pi) * (-(v * 1))) t :=
-    HasDerivAt.const_mul (2 * Real.pi) hsub
-  have hphase : HasDerivAt (fun τ : ℝ => 2 * Real.pi * (x - v * τ) / L)
-      (-(v * (2 * Real.pi / L))) t := by
-    have h3 := h2.div_const L
-    convert h3 using 1
-    ring
+  have hphase := phase_hasDerivAt_time v L x t
   have hcos : HasDerivAt (fun τ : ℝ => Real.cos (2 * Real.pi * (x - v * τ) / L))
       ((-Real.sin (2 * Real.pi * (x - v * t) / L)) * (-(v * (2 * Real.pi / L)))) t := by
     have h := (Real.hasDerivAt_cos (2 * Real.pi * (x - v * t) / L)).comp t hphase

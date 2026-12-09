@@ -1,12 +1,8 @@
 # Functional unit and reference flow
 
-A functional unit specifies the performance to be delivered, including its magnitude, quality and duration where relevant. The reference flow is the amount of product needed to deliver that performance in the system being studied. Two systems can serve the same functional unit with different reference flows.
+Fix one service and its required performance, including quality and duration where relevant. In the divisible, proportional model, let $s>0$ be the required service amount and $u>0$ the service delivered per unit of product under the fixed conditions. Use real amounts and a common product unit when comparing systems.
 
-In the divisible, proportional-service model, let $s>0$ be the required amount of a specified service and $u>0$ the service delivered per unit of product under the stated conditions. The reference amount $r$ is the unique nonnegative amount satisfying $ur=s$, namely $r=s/u$. Service units cancel, leaving units of product. The equation assumes proportionality; it does not measure $u$ or say that fractional items can be purchased.
-
-## Try two coatings
-
-Suppose the service is to protect one square metre for one year to the same specified quality. If coatings A and B deliver 2 and 4 square-metre-years per kg, their reference flows are 0.5 and 0.25 kg. Comparing one kilogram of each instead compares unequal service. These rates are illustrative; actual coverage, durability and maintenance need evidence. Sharing the same functional unit does not excuse different, undisclosed system boundaries.
+The reference amount $s/u$ is positive. There is exactly one nonnegative real amount $r$ with $ur=s$: for every real $r$, $0\le r$ and $ur=s$ hold if and only if $r=s/u$. For every other service rate $v>0$ (not necessarily different from $u$), $s/u\ne s/v$ if and only if $u\ne v$.
 
 ## Sources
 
