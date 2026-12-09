@@ -22,7 +22,7 @@
 - [Reciprocal Specht degrees and the eight-block Fourier bound](reciprocal-degrees-and-eight-block-fourier.md)
 - [Uniform regular Fourier trace bound for Thorp sweeps](regular-fourier-trace-bound-for-thorp-sweeps.md)
 - [Uniform total-variation bound for Thorp sweeps](uniform-total-variation-bound-for-thorp-sweeps.md)
-- [Weighted signed-occurrence moments of binary sweeps](signed-occurrence-sweep-moment.md)
+- [Signed-occurrence moment bounds](signed-moment-bounds/README.md)
 - [Signed spin types and fiber projections](signed-spin-types-and-fiber-projections.md)
 - [One-sided angle bound for signed spin types](one-sided-angle-bound-for-signed-spin-types.md)
 - [Fiber-type dimension bound on occupied boards](fiber-type-dimension-bound-on-occupied-boards.md)
