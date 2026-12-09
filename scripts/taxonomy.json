@@ -28523,6 +28523,7 @@
   "WantedExt/ComputerScience/HindleyMilnerPrincipalSchemesWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Hindley–Milner type inference"},
   "WantedExt/ComputerScience/IntegerHullBitSizeWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
   "WantedExt/ComputerScience/InteractiveOracleProofsOfProximityWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Rate-Shifting Reed–Solomon Proximity Tests"},
+  "WantedExt/ComputerScience/IntervalBoundPropagationWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Certified neural-network verification"},
   "WantedExt/ComputerScience/KMergerWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-oblivious algorithms"},
   "WantedExt/ComputerScience/L1LinearPredictorsRademacherWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Rademacher Generalization and Margin Bounds", "folder": "rademacher-and-margin-bounds"},
   "WantedExt/ComputerScience/LWEWithSecretDistributionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
