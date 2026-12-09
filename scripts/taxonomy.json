@@ -31936,6 +31936,7 @@
   "WantedExt/AlgebraicGeometry/VertexWeightedMetricGraphWanted": {"to": "AlgebraicGeometry/nonarchimedean-geometry", "title": "Vertex-weighted metric graphs"},
   "WantedExt/Analysis/StationaryIterationConvergenceWanted": {"to": "Analysis/numerical-analysis", "title": "Stationary iterative methods"},
   "WantedExt/Analysis/SteadyStateStepResponseWanted": {"to": "Analysis/control-theory", "title": "Steady-state step response of a stable linear system"},
+  "WantedExt/Biology/BidomainModelWanted": {"to": "Biology/physiology/electrophysiology", "title": "Cardiac tissue models", "folder": "tissue-models"},
   "WantedExt/Biology/GeneralizedGrowthModelWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/LDAKWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/MeanRevertingTreatmentWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Stochastic optimal treatment in the SIR model"},
