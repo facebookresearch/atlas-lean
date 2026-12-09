@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/RichDistances.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9ac255e0e4b81e0359ceca40fbc4d581e8c92be64a0ae83be1edd1f178cd6b1c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also: moved from WantedExt/Geometry/ErdosProblem756Wanted.lean when the rich distances theorem was proved, keeping the same names and statements. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}
