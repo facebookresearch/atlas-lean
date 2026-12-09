@@ -3,8 +3,8 @@
 Let $-d$ be a fundamental discriminant with $d > 4$, $K = \mathbb{Q}(\sqrt{-d})$ and $h = h(-d)$; let $M$, $\gamma$, $\Psi$
 and $G = \prod_p G_p$ be as in [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), the parameters $\alpha_p, \beta_p, \alpha'_p, \beta'_p$ of $G_p$ satisfying his condition (C2), $|\alpha_p|, |\beta_p|, |\alpha'_p|, |\beta'_p| \le \sqrt p$, with
 $G(U, s) = \prod_{p < U} G_p(s)$. Let $U > 1$, $V = (d/4)^{1/h}$, $P(d)$ the set of primes dividing $d$ other than the largest
-one, and $P_U(d) = \{p \in P(d) : p < U\}$. Let $0 < \eta \le 1/4$. Suppose that every prime $p < U$ is either in $P_U(d)$, with $\alpha'_p = \beta'_p = 0$, so that $G_p(s) = (1 + \alpha_p p^{-s})(1 + \beta_p p^{-s})$, or
-satisfies $G_p = 1$ (that is, $G_p(s) = 1$ for every $s$), or is at least $V$, and that at most one prime $p < U$ outside $P_U(d)$ has $G_p \not\equiv 1$ (every such prime being at least $V$). Suppose $V > 1$.
+one, and $P_U(d) = \{p \in P(d) : p < U\}$. Let $0 < \eta \le 1/4$. Suppose that $\alpha'_p = \beta'_p = 0$ for every $p \in P_U(d)$, so that $G_p(s) = (1 + \alpha_p p^{-s})(1 + \beta_p p^{-s})$ there; that every other prime $p < U$ satisfies $G_p = 1$ (that is, $G_p(s) = 1$ for every $s$) or is at least $V$;
+and that at most one prime $p < U$ outside $P_U(d)$ has $G_p \not\equiv 1$ (every such prime being at least $V$). Suppose $V > 1$.
 
 **Lemma.** For every $s$ with $\operatorname{Re} s \ge 3/4$,
 
