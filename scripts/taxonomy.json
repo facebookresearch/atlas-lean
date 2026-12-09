@@ -29993,6 +29993,7 @@
   "WantedExt/Physics/FermiDiracOccupationWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
   "WantedExt/Physics/FeynmanPolePrescriptionWanted": {"to": "Physics/quantum-field-theory", "title": "Quantum electrodynamics"},
   "WantedExt/Physics/FeynmanPositiveFrequencyDeltaWanted": {"to": "Physics/quantum-field-theory", "title": "Quantum electrodynamics"},
+  "WantedExt/Physics/FieldFeynmanHardScatteringWanted": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},
   "WantedExt/Physics/FiniteSquareWellWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/FirstOrderChargeCurrentWanted": {"to": "Physics/fields-electromagnetism", "title": "Space plasma"},
   "WantedExt/Physics/FirstOrderTransitionProbabilityWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
