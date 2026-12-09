@@ -9,7 +9,9 @@ b) $J_2 \le c_5 h \sum_{q \in Q_d^{\mathrm{réd}}} a(q)^{-1}$ with $c_5 = 16\pi 
 
 c) $J_3 \le c_6 \frac{h^2}{\sqrt d}$ with $c_6 = 4\pi^2 e M^{3/2} \sup(2, \log(4M))$.
 
-Oesterlé, §3.4, Proposition 1 (p. 317), gives the value $c_4 = M/96$ in a).
+## Remarks
+
+The source's claims beyond the statement above. Oesterlé, §3.4, Proposition 1 (p. 317), gives the value $c_4 = M/96$ in a).
 
 ## Sources
 
