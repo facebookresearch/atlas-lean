@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SchatunowskyGaussian.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7936889ae4963f51126fd7db4d398342ee98ef30d850312adbc233ddd7c882c3", "rationale": "Proves Dalezman's Schatunowsky theorem for the Gaussian integers: 5 + 5i has the property, every element with the property has norm at most 50, and every element with the property of norm 50 is an associate of 5 + 5i. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

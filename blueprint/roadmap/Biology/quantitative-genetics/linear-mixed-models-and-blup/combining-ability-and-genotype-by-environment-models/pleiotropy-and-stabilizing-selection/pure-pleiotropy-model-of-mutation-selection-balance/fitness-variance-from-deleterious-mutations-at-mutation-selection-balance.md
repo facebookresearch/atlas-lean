@@ -1,20 +1,29 @@
 # Variance in fitness from deleterious mutations at mutation–selection balance
 
-Consider a diploid population at a site where a deleterious, semidominant allele arises by mutation at rate $u$ per generation, with genotype fitnesses $1$, $1 - s$ and $1 - 2s$ for $0 < u \ll s \le 1/2$. Ignoring drift, the allele is held near the equilibrium frequency $q^* \approx u/s$ (the [diploid mutation–selection equilibrium](../../../../../population-genetics/selection-and-mutation/mutation-selection-balance/diploid-step-mult-fixed.md)). A segregating allele at frequency $x$ contributes additive variance $2x(1-x)s^2$ in fitness, so at equilibrium the site contributes
+Let $I$ be a finite nonempty set of sites. At each site $i \in I$, wild-type alleles mutate at rate $u_i > 0$ per generation to a deleterious, semidominant allele with genotype fitnesses $1$, $1 - s_i$ and $1 - 2s_i$, where $0 < s_i \le 1/2$. Fix $0 < \varepsilon < 1$ with $u_i \le \varepsilon s_i$ for every $i$ (rare mutation). Ignoring drift, let $q_i \in [0, 1)$ be an equilibrium frequency of the deleterious allele under one generation of selection in Hardy–Weinberg proportions followed by mutation:
 
-$$V \approx 2 q^* s^2 \approx 2us.$$
+$$q_i = (1 - u_i)\, \frac{q_i \big(1 - s_i (1 - q_i) - 2 s_i q_i\big)}{1 - 2 q_i (1 - q_i) s_i - 2 s_i q_i^2} + u_i.$$
 
-Summing over independent sites $i$ with mutation rates $u_i$ and selection coefficients $s_i$, the additive variance in fitness is $\sum_i 2u_i s_i = 2U\bar s$, where $U = \sum_i u_i$ is the total mutation rate of the class and $\bar s = \sum_i u_i s_i / U$ is its mutation-weighted mean selection coefficient. A class of mutations therefore contributes variance in proportion to its total mutation rate times its mean strength of selection: strongly selected mutations, though rare, contribute more variance per mutation than weakly selected ones.
+Let the dosage $k_i \in \{0, 1, 2\}$ of the deleterious allele at site $i$ have law $\mathrm{Bin}(2, q_i)$, independently across sites. Let $V_i$ be the variance of the fitness $1 - s_i k_i$, let $V$ be the variance of the additive fitness $1 - \sum_i s_i k_i$, and let $U = \sum_i u_i$ and $\bar s = \sum_i u_i s_i / U$. Then:
 
-## Proof sketch
+1. $q_i = u_i / \big(s_i (1 + u_i)\big)$ for every $i$;
+2. for every $i$ and every $x \in [0, 1]$, if $k$ has law $\mathrm{Bin}(2, x)$ then $1 - s_i k$ has variance $2x(1 - x)s_i^2$;
+3. $0 \le 2 u_i s_i - V_i \le 3 u_i^2$ for every $i$;
+4. $V = \sum_i V_i$;
+5. $\sum_i 2 u_i s_i = 2 U \bar s$;
+6. $2 u_i s_i / u_i = 2 s_i$ for every $i$;
+7. $0 \le 2 U \bar s - V$;
+8. $2 U \bar s - V \le \tfrac{3}{2}\, \varepsilon \cdot 2 U \bar s$.
 
-With additive (semidominant) effects, the average effect of the allele on fitness is $-s$, so the additive variance at frequency $x$ is $2x(1-x)s^2$. Because $q^* \ll 1$, $2q^*(1-q^*)s^2 \approx 2q^* s^2$, and substituting $q^* \approx u/s$ gives $2us$. With drift the frequency fluctuates, but for $4N_e s \gg 1$ the mean frequency is still approximately $u/s$ and the variance is approximately linear in the frequency, so the same expression holds on average. Additivity across freely recombining sites gives the sum.
+## Remarks
 
-## Expansion
+**The source's claims beyond the statement above.** Eyre-Walker, Results, the argument following Fig. 2: "The variance contributed by a mutation of selective strength *s* at a frequency *x* in the population is … If the mutation is deleterious, it will be rare, so the variance is approximately … At equilibrium, the mean frequency of such a mutation in the population is approximately *u*/*s*, so the variance contributed by such mutations is 2*us*. The variance therefore depends upon the mutation rate and the strength of selection; hence categories of mutations that are numerous or are strongly selected tend to contribute most to the variance in fitness", where the two elided variances are $2x(1 - x)s^2$ and $2xs^2$.
 
-Statement prerequisites:
+Eyre-Walker, Discussion: "This is because, to a first approximation, the variance contributed by a category of mutations is the total mutation rate for the category multiplied by the mean strength of selection."
 
-- [The frequency $U/s$ is an equilibrium](../../../../../population-genetics/selection-and-mutation/mutation-selection-balance/diploid-step-mult-fixed.md)
+## Related topics
+
+- Compare [The frequency $U/s$ is an equilibrium](../../../../../population-genetics/selection-and-mutation/mutation-selection-balance/diploid-step-mult-fixed.md) (multiplicative fitnesses).
 
 ## Sources
 

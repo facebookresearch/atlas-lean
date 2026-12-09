@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DirichletCharacter/QuadraticDirichletCharacter.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "80557668effee6a00d1d8101424cd2ad41b368c5952e6628354b08063d7bbdc7", "rationale": "Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b28e3f7e448f9c94a779ae443fd1c0a0e294af9f72d986d927efa5424813c870"}
+  ]
+}

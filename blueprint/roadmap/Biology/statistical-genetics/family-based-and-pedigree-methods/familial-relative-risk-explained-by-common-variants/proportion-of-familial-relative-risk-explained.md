@@ -1,49 +1,23 @@
 # Proportion of familial relative risk explained by a set of variants
 
-Let a disease follow a log-additive polygenic model in which variant $i$ has minor allele frequency
-$p_i \in (0,1)$ and per-allele log odds ratio $\beta_i$, estimated by $\hat\beta_i$ with standard error
-$\tau_i$, the variants being approximately independent and each genotype $G_i \in \{0,1,2\}$ following
-the [Hardy–Weinberg genotype law](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring.md), so that
-$\operatorname{Var}(G_i) = 2p_i(1-p_i)$. Let $\lambda > 1$ be the overall familial relative risk to
-first-degree relatives, a [recurrence-risk ratio](../risch-recurrence-risk-ratios-for-multilocus-trai/recurrence-ratio.md)
-taken as an external input (the source uses $\lambda = 2$). The source's estimator of the proportion of
-the familial relative risk explained by a set $\mathcal{V}$ of variants is
+For variants $i$ with minor allele frequencies $p_i$, estimates $\hat\beta_i$ of their per-allele log effects with standard errors $\tau_i$, and an overall familial relative risk $\lambda$ to first-degree relatives, taken as an external input, the estimate of the proportion of that familial relative risk explained by a finite set $\mathcal{V}$ of variants is
 
-$$\hat\Pi(\mathcal{V}) = \frac{\sum_{i \in \mathcal{V}} p_i (1 - p_i)\big(\hat\beta_i^{2} - \tau_i^{2}\big)}{\log \lambda}.$$
+$$\hat\Pi(\mathcal{V}) = \frac{\sum_{i \in \mathcal{V}} p_i (1 - p_i)\big(\hat\beta_i^{2} - \tau_i^{2}\big)}{\ln \lambda}.$$
 
-Its numerator estimates $\sum_{i \in \mathcal{V}} p_i(1-p_i)\beta_i^{2}$, half the contribution of
-$\mathcal{V}$ to the variance $\sum_i 2p_i(1-p_i)\beta_i^{2}$ of the log-risk score $\sum_i \beta_i G_i$,
-and the ratio is read as the share of $\log \lambda$ attributable to $\mathcal{V}$. This is an
-estimator under a model-based approximation, not an exact decomposition of $\log \lambda$. Because of
-the bias correction, $\hat\Pi(\mathcal{V})$ is negative whenever
-$\sum_{i \in \mathcal{V}} p_i(1-p_i)\hat\beta_i^{2} < \sum_{i \in \mathcal{V}} p_i(1-p_i)\tau_i^{2}$, and
-nothing confines it to $[0,1]$.
+The intended domain is $0 < p_i < 1$ and $\lambda > 1$. Here $\ln \lambda$ is extended to every real $\lambda$ as $\ln |\lambda|$ for $\lambda \ne 0$ and $0$ at $\lambda = 0$, and division follows the convention $x / 0 = 0$.
 
-## Depends on
+## Remarks
 
-- [Risch's recurrence-risk ratio](../risch-recurrence-risk-ratios-for-multilocus-trai/recurrence-ratio.md)
-- [Offspring genotype law under random union of gametes](../../../population-genetics/mendelian-foundations-and-mating/hardy-weinberg-law/offspring.md)
+**The source's claims beyond the statement above.**
 
-## Expansion
+> We estimated the proportion of the familial risk of breast cancer due to the identified variants, under a log-additive model, using the formula: $\sum_i p_i(1-p_i)(\beta_i^2-\tau_i^2)/\ln(\lambda)$, where $p_i$ is the MAF for variant *i*, $\beta_i$ is the log(OR) estimate for variant *i*, $\tau_i$ is the standard error of $\beta_i$ and λ=2 is the assumed overall familial relative risk.
 
-The approximation behind the denominator: if risk is multiplicative across independent loci with
-per-allele log risk $\beta_i$ (the odds ratio approximating the risk ratio for a rare disease) and the
-outcomes of two relatives are conditionally independent given their genotypes, the log recurrence-risk
-ratio contributed by locus $i$ is
-$\log \mathbb{E}\,e^{\beta_i(G_i + G'_i)} - 2\log \mathbb{E}\,e^{\beta_i G_i}$, whose expansion to second
-order in $\beta_i$ is $\beta_i^{2}\operatorname{Cov}(G_i, G'_i) = p_i(1-p_i)\beta_i^{2}$ for a
-parent–offspring pair, which shares one allele identical by descent. Summing over loci gives
-$\log \lambda \approx \tfrac{1}{2}\operatorname{Var}\big(\sum_i \beta_i G_i\big)$ only to second order and
-only for the part of $\lambda$ the modelled variants carry. The relation is not exact: at one
-Hardy–Weinberg locus with allele frequency $1/2$ and disease probabilities $1/2$, $2/3$ and $4/5$ for
-$0$, $1$ and $2$ alleles (odds doubling per allele), a parent–offspring pair with conditionally
-independent outcomes has relative risk $6322/6241 \approx 1.013$, while
-$\exp\big((\log 2)^{2}/4\big) \approx 1.128$. Subtracting $\tau_i^{2}$ is a bias correction:
-$\mathbb{E}[\hat\beta_i^{2}] = \beta_i^{2} + \tau_i^{2}$ for an unbiased estimator, so the raw sum of squared estimates systematically
-overstates the explained variance, most severely for variants whose effects are small relative to
-their standard errors. The estimator still inherits winner's curse when $\mathcal{V}$ is selected by
-significance in the same data, and it assumes the variants are in linkage equilibrium with each other,
-so correlated variants in one locus must be reduced to independent signals before summing.
+— K. Michailidou, S. Lindström, J. Dennis et al., *Nature* 551 (2017), Methods, "Contribution of Identified Variants to the Familial Relative Risk of Breast Cancer".
+
+## Related topics
+
+- [Bias correction, sign and selection of the proportion of familial relative risk explained](../risch-recurrence-risk-ratios-for-multilocus-trai/familial-relative-risk-proportion-explai.md)
+- [Log-risk score variance and log recurrence-risk ratio behind the proportion explained](../risch-recurrence-risk-ratios-for-multilocus-trai/familial-relative-risk-proportion-explai-2.md)
 
 ## Sources
 

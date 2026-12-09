@@ -18,28 +18,6 @@ $$A_i^* = \frac{d_B}{K_i\,(\rho_{\max} - d_B)} > 0.$$
 
 **3. (Clone-1 boundary equilibrium.)** A positive single-clone equilibrium where only clone $1$ survives exists if and only if $A_1^* < S_A / d_A$, in which case it is unique with $A^* = A_1^*$ and $B_1^* = (S_A - d_A A_1^*) / (\gamma_1 d_B) > 0$.
 
-**Proof sketch.** Setting $\rho_{\max} K_i A / (1 + K_i A) = d_B$ solves uniquely to $A = A_i^*$; strict ordering of $K_i$ makes $A_i^*$ strictly increasing, proving (1). Putting $W(t) = A(t) + \sum_{i=1}^n \gamma_i B_i(t)$ and $d_{\min} = \min(d_A, d_B) > 0$ gives
-
-$$\dot{W} = S_A - d_A A - d_B \sum_{i=1}^n \gamma_i B_i \le S_A - d_{\min} W,$$
-
-so $W(t) \le \max(W(0), S_A / d_{\min}) =: M$ for all $t \ge 0$; hence $A(t)$ and every $B_i(t)$ remain uniformly bounded. Using $K_i A / (1 + K_i A) \le K_i A$ and $\gamma_i B_i \le M$ yields $\dot{A} \ge S_A - (d_A + \rho_{\max} M \sum_i K_i) A$, giving
-
-$$\liminf_{t \to \infty} A(t) \ge \frac{S_A}{d_A + \rho_{\max} M \sum_{i=1}^n K_i} > 0.$$
-
-Thus there exist $0 < a_- \le a_+ < \infty$ and $T \ge 0$ with $a_- \le A(t) \le a_+$ for all $t \ge T$. For each $i \ge 2$,
-
-$$\frac{d}{dt}\ln\Bigl(\frac{B_i}{B_1}\Bigr) = -\frac{\rho_{\max} (K_1 - K_i) A}{(1 + K_i A)(1 + K_1 A)} \le -\frac{\rho_{\max}(K_1 - K_i) a_-}{(1 + K_i a_+)(1 + K_1 a_+)} < 0$$
-
-on $[T, \infty)$, forcing $B_i(t) / B_1(t) \to 0$ exponentially; since $B_1(t)$ is bounded, $B_i(t) \to 0$, proving (2). Setting $B_i = 0$ for $i \ge 2$ and $\dot{B}_1 = \dot{A} = 0$ with $B_1^* > 0$ gives $A^* = A_1^*$ and $\gamma_1 d_B B_1^* = S_A - d_A A_1^* > 0$ iff $A_1^* < S_A / d_A$, proving (3).
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - S. B. Hsu, S. Hubbell, and P. Waltman, "A mathematical theory for single-nutrient competition in continuous cultures of micro-organisms", *SIAM Journal on Applied Mathematics* 32(2) (1977), 366–383 (competitive exclusion for Monod/Michaelis–Menten uptake of a single shared resource), <https://doi.org/10.1137/0132030>.

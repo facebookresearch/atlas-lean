@@ -18,11 +18,13 @@ The weights $w_k = m_k / \sum_j m_j$ give the sample proportion $\hat p_i$ and $
 
 For positive definite $K$, take the [minimum-variance weights](../../../../statistical-genetics/association-tests/two-stage-genome-wide-association-designs/correlated-fixed-effect-summary-blue.md) $w = K^{-1}\mathbf 1 / (\mathbf 1^{\mathsf T} K^{-1} \mathbf 1)$ and write $\kappa_2 = w^{\mathsf T} K w$ for their weighted mean kinship. When these weights also lie in $[0,1]$, they give the best linear unbiased estimator $\tilde p_i$ of the allele frequency. The corresponding diversity estimator $\tilde H_{\mathrm{BLUE}}$ requires $\kappa_2<1$ as well.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. The general statistic uses the observed fractions, specified kinship coefficients and fixed weights above.
 
-## Proof depends on
+Proof prerequisites:
 
 None for the definition. The result about the optional minimum-variance weights is linked above.
 

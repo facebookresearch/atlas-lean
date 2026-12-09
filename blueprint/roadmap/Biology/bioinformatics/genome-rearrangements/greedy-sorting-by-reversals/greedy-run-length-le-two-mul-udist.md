@@ -7,13 +7,15 @@ twice the least number of reversals that sort `π` (implied by Kececioglu–Sank
 The source derives it from Theorem 1, which bounds every greedy run by the number `φ(π)` of
 breakpoints, and from `φ(π) ≤ 2 d(π)`, since a reversal removes at most two breakpoints.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Greedy Run](greedy-run.md)
 - [Permutation of 1, …, n as a list of integers](../../../../Combinatorics/permutations/permutation-statistics/sorting-by-reversals/uvalid.md)
 - [Unsigned reversal distance of a permutation of 1, …, n](../../../../Combinatorics/permutations/permutation-statistics/sorting-by-reversals/udist.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The greedy algorithm sorts within `φ(π)` reversals](greedy-run-length-le-and-sorts.md)
 - [Unsigned breakpoints are at most twice the unsigned reversal distance](../../../../Combinatorics/permutations/permutation-statistics/sorting-by-reversals/ub-le-two-mul-udist.md)
