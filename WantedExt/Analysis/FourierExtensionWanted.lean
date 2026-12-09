@@ -21,8 +21,10 @@ open scoped ENNReal ContDiff Manifold
 
 namespace MathlibExt.Analysis.FourierExtensionWanted
 
-/-- **Fourier extension operator for a compact smooth hypersurface.** For
-`S = Set.range ι` and the finite smooth surface measure `σ = β dH^{d-1}|_S`,
+/-- **Fourier extension operator for a compact smooth hypersurface.** Let `d ≥ 2`,
+let `ι : M → ℝ^d` be a smooth embedding of a `(d - 1)`-dimensional manifold `M` into
+Euclidean space `ℝ^d`, with compact image `S = Set.range ι`. For the finite smooth
+surface measure `σ = β dH^{d-1}|_S`,
 construct the operator `E_S` with the pointwise defining formula
 `E_S g(x) = ∫ g(ξ) exp(2π i ⟪x, ξ⟫) dσ(ξ)` for every `σ`-integrable `g`.
 This is also called the adjoint Fourier restriction operator.
@@ -35,8 +37,7 @@ of functions on `S`; the defining integral is independent of the choice of
 normalization, whose fixed factor can be absorbed into the density.
 
 Sources: E. M. Stein, *Harmonic Analysis* (1993), Ch. IX, §2, pp. 386–390,
-https://doi.org/10.1515/9781400883929; T. Tao, *Nonlinear Dispersive Equations*
-(2006), §1.2, https://doi.org/10.1090/cbms/106. -/
+https://doi.org/10.1515/9781400883929. -/
 public def_wanted fourierExtension {d : ℕ} (_hd : 2 ≤ d)
     {H : Type*} [TopologicalSpace H]
     (I : ModelWithCorners ℝ (EuclideanSpace ℝ (Fin (d - 1))) H)
