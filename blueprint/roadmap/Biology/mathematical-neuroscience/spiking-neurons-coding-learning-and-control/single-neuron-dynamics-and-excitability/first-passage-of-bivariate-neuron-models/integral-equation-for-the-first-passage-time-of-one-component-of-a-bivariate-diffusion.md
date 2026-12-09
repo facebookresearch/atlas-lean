@@ -16,7 +16,7 @@ $$
 
 Discretizing the integral on a grid of step $h$ and estimating the expectation over $Z$ by Monte Carlo with error of order $h^2$ yields an algorithm whose error at the grid points is $O(h)$, at the confidence level $\alpha$ of the Monte Carlo estimate, under a Lipschitz-type condition on the kernel.
 
-Examples include integrated Brownian motion and the integrated Ornstein–Uhlenbeck process, and the two-compartment neuron model, whose components are the dendritic and somatic membrane potentials, the spike time being a first passage of one component.
+Examples include integrated Brownian motion, the integrated Ornstein–Uhlenbeck process and the two-compartment neuron model, whose components are the dendritic and somatic membrane potentials, the spike time being a first passage of one component.
 
 ## Related topics
 

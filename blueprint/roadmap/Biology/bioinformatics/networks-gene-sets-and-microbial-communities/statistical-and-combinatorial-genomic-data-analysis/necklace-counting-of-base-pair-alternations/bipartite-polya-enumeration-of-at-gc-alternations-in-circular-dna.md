@@ -22,10 +22,18 @@ $$[x^r]f(x^a)^b = \begin{cases} 1, & b = r = 0,\\ \binom{r/a - 1}{b - 1}, & b \g
 
 (the case $b = 0$ occurs in the reflection terms for $M = 1, 2$); normalizing over $M$ gives the probability distribution of the number of alternations, a measure of sequence heterogeneity which, the source notes, could affect the chain's dynamics.
 
+## Remarks
+
+**The source's version.** Lemma 5, eq. (2.17), prints the case $b = 0$ as "$1$ if $b = 0$ and $a = 0$" and "$0$ if $b = 0$ and $a > 0$". As printed, it fails: see the Expansion.
+
+## Expansion
+
+- Check (derived, not stated in the source) that $f(x^a)^0 = 1$, so that $[x^r]f(x^a)^0 = 1$ exactly when $r = 0$; for instance $a = 2$, $b = 0$, $r = 0$ gives $1$, where (2.17) as printed gives $0$.
+
 ## Depends on
 
 - [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
 ## Sources
 
-- Malcolm Hillebrand, Guy Paterson-Jones, George Kalosakas and Charalampos Skokos, "Distribution of Base Pair Alternations in a Periodic DNA Chain: Application of Pólya Counting to a Physical System", *Regular and Chaotic Dynamics* 23 (2018), 135–151, <https://doi.org/10.1134/s1560354718020016>; preprint arXiv:1805.06245v1 (2018), §2.3 (Definition (Partition-Preserving Group Action); Definition (Bipartite Cycle Index), eq. (2.8); Theorem 1, eq. (2.9), and its Corollary, eq. (2.12)), §2.5 (Lemma 5, eq. (2.17)) and §3 (eqs. (3.2), (3.3)). Eq. (2.17) as printed gives the $b = 0$ case as $1$ if $b = 0$ and $a = 0$, and $0$ if $b = 0$ and $a > 0$; the page uses the corrected form ($1$ exactly when $b = r = 0$), which is the form the paper's Appendix code implements.
+- Malcolm Hillebrand, Guy Paterson-Jones, George Kalosakas and Charalampos Skokos, "Distribution of Base Pair Alternations in a Periodic DNA Chain: Application of Pólya Counting to a Physical System", *Regular and Chaotic Dynamics* 23 (2018), 135–151, <https://doi.org/10.1134/s1560354718020016>; preprint arXiv:1805.06245v1 (2018), §2.3 (Definition (Partition-Preserving Group Action); Definition (Bipartite Cycle Index), eq. (2.8); Theorem 1, eq. (2.9), and its Corollary, eq. (2.12)), §2.5 (Lemma 5, eq. (2.17)) and §3 (eqs. (3.2), (3.3)). The page's case $b = r = 0$ is the form the paper's Appendix code implements; (2.17) as printed is quoted under Remarks.

@@ -8,9 +8,13 @@ The **wiring diagram** has vertices $1,\dots,N$ and signed edges $j\to i$: a pos
 
 **Theorem (continuous bound; Veliz-Cuba et al., Theorem 4.2).** Under both conditions of the steady-state correspondence theorem (uniform convergence of $\bar f^n$ on compact subsets of each region $[x]$ to a point of $[f(x)]$, and uniform convergence of the Jacobians $(\bar f^n)'$ to $0$ there), for $n$ large enough the number of steady states in $K$ of $\bar x'=D(\bar f^n(\bar x)-\bar x)$ is at most $\prod_{i\in P}(m_i+1)$, where $P$ is a PFVS of the wiring diagram, and the exceptional set $[0,1]^N\setminus K$ can be made of arbitrarily small Lebesgue measure.
 
-The source's Theorem 4.2 prints "Under the assumptions of Theorem 3.4 and for $n$ large enough, the number of steady states in $K$ of $\bar x'=D(\bar f^n(\bar x)-\bar x)$ is at most $\prod_{i\in P}(m_i+1)$". This page reads them as both conditions of Theorem 3.4; under the first condition alone the bound fails (see the description for a counterexample).
+The source's Theorem 4.2 prints "Under the assumptions of Theorem 3.4 and for $n$ large enough, the number of steady states in $K$ of $\bar x'=D(\bar f^n(\bar x)-\bar x)$ is at most $\prod_{i\in P}(m_i+1)$". This page reads them as both conditions of Theorem 3.4.
 
 For example, a nine-variable Hill-type network whose positive loops all pass through a single node has at most $2$ steady states (all stable) in $K$ for large Hill exponents.
+
+## Expansion
+
+- Check (derived, not stated in the source) that under the first condition of Theorem 3.4 alone the bound fails.
 
 ## Depends on
 
