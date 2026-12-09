@@ -14,6 +14,10 @@ Oberwolfach workshop Combinatorics (2011), P. Seymour, Colouring tournaments, st
 number at most `k` has chromatic number at most `c`; (8) for `H = Δ(T₂, T₂, T₂)` and every `ε > 0`
 there is `c > 0` such that every `H`-free tournament `G` has a transitive subset of size at least
 `c|V(G)|^{1-ε}`.
+
+The theorem `localToGlobalColouring_holds` is proved in
+`MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014LocalToGlobalColouringHolds`, and
+`localToGlobalColouring`, `IsTournament`, `IsTransitiveSet` and `IsColourableOn` are defined there.
 -/
 
 module
@@ -22,6 +26,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Logic.Equiv.Fin.Rotate
+public import MathlibExt.GraphTheory.ColouringTournamentsOWR4791Problem014LocalToGlobalColouringHolds
 
 @[expose] public section
 
@@ -45,27 +50,6 @@ Statement 8 is stated for nonempty tournaments: for the empty tournament `|V|^{1
 and at `ε = 1` Lean's `0 ^ 0 = 1` would make the empty tournament a spurious counterexample.
 -/
 
-/-- `G` is a tournament: no loops, and for distinct `u, v` exactly one of the edges `uv`, `vu`. -/
-def IsTournament {V : Type*} (G : Digraph V) : Prop :=
-  (∀ v, ¬ G.Adj v v) ∧ ∀ u v, u ≠ v → (G.Adj u v ↔ ¬ G.Adj v u)
-
-/-- `X` is transitive in `G`: the subtournament induced on `X` has no directed cycle (no closed
-directed walk `c 0 → c 1 → ⋯ → c k → c 0` inside `X`). -/
-def IsTransitiveSet {V : Type*} (G : Digraph V) (X : Set V) : Prop :=
-  ∀ (k : ℕ) (c : Fin (k + 1) → V), (∀ i, c i ∈ X) → ¬ ∀ i, G.Adj (c i) (c (finRotate (k + 1) i))
-
-/-- The subtournament of `G` induced on `X` admits a `k`-colouring: `X` is the union of at most `k`
-transitive subsets, the colour classes of some `col : X → Fin k` (so `∅` is `0`-colourable). -/
-def IsColourableOn {V : Type*} (G : Digraph V) (X : Set V) (k : ℕ) : Prop :=
-  ∃ col : X → Fin k, ∀ i : Fin k, IsTransitiveSet G {v | ∃ h : v ∈ X, col ⟨v, h⟩ = i}
-
-/-- Statement 7 of Seymour's abstract (Oberwolfach Report 1/2011, pp. 27-28): for every `k` there is
-`c` such that every tournament in which the out-neighbourhood of each vertex has chromatic number at
-most `k` has chromatic number at most `c`. -/
-def localToGlobalColouring : Prop :=
-  ∀ k : ℕ, ∃ c : ℕ, ∀ (V : Type) [Finite V] (G : Digraph V), IsTournament G →
-    (∀ v, IsColourableOn G {u | G.Adj v u} k) → IsColourableOn G Set.univ c
-
 /-- The tournament `Δ(T₂, T₂, T₂)` on `Fin 3 × Fin 2`: the parts `{i} × Fin 2` induce the transitive
 tournament `T₂` (`(i, 0) → (i, 1)`), and every vertex of part `i` dominates every vertex of part
 `i + 1` (mod `3`), so the parts form a trisection `A ⇒ B ⇒ C ⇒ A`. -/
@@ -84,20 +68,6 @@ def nearLinearTransitiveSubsets : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ c : ℝ, 0 < c ∧ ∀ (V : Type) [Fintype V] [Nonempty V] (G : Digraph V),
     IsTournament G → ¬ Contains G deltaT2T2T2 →
       ∃ X : Finset V, IsTransitiveSet G (X : Set V) ∧ c * (Fintype.card V : ℝ) ^ (1 - ε) ≤ X.card
-
-/--
-Resolved true: Harutyunyan, Le, Thomassé and Wu (Theorem 6) prove that there is a function `f` such
-that every tournament whose out-neighbourhoods all have chromatic number at most `t` has chromatic
-number at most `f(t)`. Source: P. Seymour (joint work with E. Berger, K. Choromanski, M. Chudnovsky,
-J. Fox, M. Loebl, A. Scott and S. Thomassé), Colouring tournaments, in Combinatorics, Oberwolfach
-Reports 8 (2011), no. 1, pp. 25-28, statements 7 and 8, pp. 27-28, DOI 10.4171/OWR/2011/01;
-resolution: A. Harutyunyan, T.-N. Le, S. Thomassé and H. Wu, Coloring tournaments: from local to
-global, J. Combin. Theory Ser. B 138 (2019), 166-171, DOI 10.1016/j.jctb.2019.01.005,
-arXiv:1702.01607, Theorem 6: there is a function f such that every t-local tournament T (every
-out-neighbourhood has chromatic number at most t) has chromatic number at most f(t); the abstract
-states that this answers a question of Berger et al., https://arxiv.org/abs/1702.01607.
--/
-public theorem_wanted localToGlobalColouring_holds : localToGlobalColouring
 
 /--
 Resolved true: Choromanski, Chudnovsky and Seymour prove that `Δ(T₂, T₂, T₂)`, their `Δ(2, 2, 2)`,

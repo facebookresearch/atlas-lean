@@ -7,11 +7,13 @@ $$I = \{z \in \mathbb R : \psi_{n n'}(z) < \infty \text{ for all } n, n'\},$$
 
 a convex set containing $0$. For constants $c_{n n'} \ge 0$ and $z \in I$, let $A(z)$ be the $N \times N$ matrix with entries $a_{n n'}(z) = c_{n n'}\, \psi_{n n'}(z)$. Then the spectral radius $z \mapsto \rho(A(z))$ is a convex function on $I$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the statement is about a matrix of real functions; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Spectral radius formula in a complex Banach algebra](../../../Analysis/operator-algebras/spectral-radius-formula.md): a proof prerequisite, applied to the $N \times N$ complex matrices with the operator norm $\|\cdot\|_\infty$ induced by the maximum norm, the maximum row sum of absolute values.
 

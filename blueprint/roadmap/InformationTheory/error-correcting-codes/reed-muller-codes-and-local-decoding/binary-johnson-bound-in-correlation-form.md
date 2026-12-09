@@ -4,18 +4,7 @@ Read binary words of length $n \ge 1$ as $\pm 1$ vectors, with sign correlation 
 
 $$s \le \frac{1 - \beta}{\alpha^2 - \beta}.$$
 
-In particular, if an error-correcting code $E : \{0,1\}^k \to \{0,1\}^n$ has relative distance at least $1/2 - \varepsilon$, then for every word $w$ and every $\delta \ge \sqrt{\varepsilon}$ there are at most $1/(2\delta^2)$ codewords within relative distance $1/2 - \delta$ of $w$.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Johnson bound](../list-decoding/johnson-bound.md)
-- [List-decodable code](../list-decoding/is-list-decodable.md)
-
-Proof prerequisites:
-
-- [Local decoding of the Hadamard code](../hadamard-code-local-decoding.md)
+In particular, if an error-correcting code $E : \{0,1\}^k \to \{0,1\}^n$ has relative distance at least $1/2 - \varepsilon$, where $\varepsilon \ge 0$, then for every word $w$ and every $\delta > 0$ with $\delta \ge \sqrt{\varepsilon}$ there are at most $1/(2\delta^2)$ distinct codewords within relative distance $1/2 - \delta$ of $w$.
 
 ## Sources
 

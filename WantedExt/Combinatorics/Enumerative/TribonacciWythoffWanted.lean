@@ -28,6 +28,7 @@ public import MathlibExt.Combinatorics.Enumerative.ExtraTribFiniteInversion
 public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTendstoTrithoffFirstColumnDiv
 public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordOfPartialSum
 public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordEventuallyContains
+public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciLeftmostCarryBoundaryWeight
 
 /-!
 # Tribonacci analogues of Wythoff-array facts (statements)
@@ -235,20 +236,6 @@ public theorem not_isExtraTrib_zero : ¬ IsExtraTrib (fun _ => 0) := by
 Words in this section are written most significant digit first, as in the paper; the
 procedure pads a word with a `0` on the left before each step. -/
 
-/-- **Weight of an improper word.** Let $w$ be a word of natural-number digits, written most
-significant digit first, and let $v = 0w$ be $w$ padded with a $0$ on the left, with positions
-numbered from $0$. Let $p$ be the position of the leftmost digit $\ge 2$ of $v$ (the improper
-boundary), or the length of $v$ if there is no such digit. The weight of $w$ is the sum of the
-digits of $v$ that come after the last $0$ of $v$ before position $p$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Section 6.1. -/
-public def tribonacciImproperWeight (w : List ℕ) : ℕ :=
-  let v := 0 :: w
-  let p := v.findIdx (fun d => 2 ≤ d)
-  ((v.take p).reverse.takeWhile (fun d => d ≠ 0)).sum + (v.drop p).sum
-
 /-- **Weight of the improper word $010113$.** The word $010113$, written most significant digit
 first, has weight $1 + 1 + 3 = 5$.
 
@@ -258,21 +245,6 @@ Section 6.1. -/
 public theorem tribonacciImproperWeight_example : tribonacciImproperWeight [0, 1, 0, 1, 1,
     3] = 5 := by
   decide
-
-/-- **Leftmost carrying does not move the improper boundary left or raise the weight.** Let $w$ be
-a word of natural-number digits, written most significant digit first, with some digit $\ge 2$.
-Suppose leftmost carrying applied to the padded word $0w$ gives a word $u$ (of the same length as
-$0w$) that still has a digit $\ge 2$. Then the position of the leftmost digit $\ge 2$ in $u$ is at
-least its position in $0w$, and the weight of $u$ is at most the weight of $w$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Lemma 15 (`jis-2025-25.5.4-lem-15`). -/
-public theorem_wanted tribonacciLeftmostCarry_boundary_weight (w u : List ℕ)
-    (hw : ∃ d ∈ w, 2 ≤ d) (hu : tribonacciLeftmostCarry (0 :: w) = some u)
-    (hu' : ∃ d ∈ u, 2 ≤ d) :
-    (0 :: w).findIdx (fun d => 2 ≤ d) ≤ u.findIdx (fun d => 2 ≤ d) ∧
-      tribonacciImproperWeight u ≤ tribonacciImproperWeight w
 
 /-- **Termination of the canonization procedure.** Words are written most significant digit
 first. Let $w$ be a word of natural numbers with some digit at least $2$, let $m$ be its
