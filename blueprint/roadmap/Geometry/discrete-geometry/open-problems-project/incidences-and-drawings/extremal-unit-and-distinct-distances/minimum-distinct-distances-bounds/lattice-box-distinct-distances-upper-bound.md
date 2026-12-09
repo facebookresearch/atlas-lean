@@ -8,7 +8,7 @@ For each fixed integer $d\ge3$ there is a constant $C_d>0$ such that for every i
 
 ## Proof depends on
 
-Put $m=\lceil n^{1/d}\rceil$. A set of $n$ sites exists inside the box $\{0,\ldots,m-1\}^d$. The square of any distance between such sites is the sum of $d$ squared integer coordinate differences, so is an integer from $0$ to $d(m-1)^2$. Each resulting squared value gives at most one distance. There are at most $d(m-1)^2+1$ values, which is at most $(d+1)n^{2/d}$. This is a construction for an upper bound on the minimum, not an upper bound on the distance count in every set.
+Solymosi and Vu (§1, p. 113) take the integer lattice points $(x_1,\ldots,x_d)$ with $1\le x_i\le n^{1/d}$, when $n^{1/d}$ is an integer; every distance between two of them is the square root of a positive integer less than $dn^{2/d}$, which shows that the minimum number of distinct distances is $O(n^{2/d})$. This is a construction for an upper bound on the minimum, not an upper bound on the distance count in every set.
 
 ## Sources
 
