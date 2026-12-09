@@ -500,28 +500,43 @@ private lemma fixed_ternary_mass (n h : ℕ) (hh : WeightSupported (ternarySecre
       _ = _ := by rw [ENNReal.mul_inv_cancel h0 htop, mul_one]
   · rw [Set.indicator_of_notMem ((hT s).not.mpr hs), ite_eq_right hs, zero_mul]
 
-/-- **LWE with a prescribed secret distribution.** For `n,m ≥ 1` and `q ≥ 2`, draw a uniform
-matrix, a secret with arbitrary law `χs`, and independent errors with coordinate law `χe`,
-independently. The public output is `(A, As + e)`. Its joint mass with the sampled secret,
-its public marginal, and its search/decision experiments are specified below. Uniform secrets
-recover the existing LWE experiments; no hardness assertion for arbitrary `χs` is made.
+/-- **LWE with a prescribed secret distribution.**
 
-The integer-secret examples are binary, sign, ternary, centered binomial and rounded Gaussian,
-with independent coordinates. Fixed weight conditions the integer vector before reduction,
-and exists only for a supported event. Binary and ternary permit exactly `h ≤ n`; sign permits
-only `h = n`. Conditioned ternary vectors have the uniform law `S_{n,h}`. For binary vectors
-`integerWeight` is Hamming weight and `(h : ℝ) / n` is sparsity.
+Let the dimension `n` and sample count `m` be positive and the modulus `q` at least two.
+Independently draw a uniform `m`-by-`n` matrix `A` modulo `q`, a residue vector `s` of any law
+`χs`, and `m` independent errors of common residue law `χe`. Write `b = As + e` and let `M` be
+the number of such matrices. The joint mass at `((A,b),s)` is
+`M⁻¹ χs(s) ∏ᵢ χe(bᵢ − (As)ᵢ)`; summing over all residue secrets gives the mass at `(A,b)`.
+For a uniform residue secret, every solver's search experiment and every distinguisher's real
+experiment are equal in law to the corresponding uniform-secret LWE experiments, with independent
+uniform coins in any finite nonempty coin type. This is not a hardness reduction.
 
-Injectivity of reduction on the integer support permits recovery. This includes support in
-`(-q/2,q/2]^n`, binary secrets for `q ≥ 2`, sign and ternary for `q ≥ 3`, and centered binomial
-for `q > 2η`. The full-support and nonrecovery clauses for rounded Gaussian require `σ > 0`;
-at zero variance the Gaussian is a point mass. At `q = 2` sign vectors reduce to all ones.
+For independent integer coordinates of common law `χ`, the vector mass is the product of the
+coordinate masses. Reduction modulo `q` admits a left inverse on the integer law's support if it
+is injective there; in particular this holds for support in `(-q/2,q/2]^n`, for uniform binary
+secrets at `q ≥ 2`, for uniform sign and ternary secrets at `q ≥ 3`, and for centered-binomial
+coordinates of positive integer parameter `η` at `q > 2η`. Rounding independent centered normal
+coordinates of positive standard deviation to the nearest integer gives full integer support, so
+the residue vector cannot determine the original vector throughout its support. Modulo two,
+every sign vector gives the all-ones residue vector.
 
-Sources: E. Wenger et al., "Benchmarking Attacks on Learning with Errors", arXiv:2408.00882v2,
-§2.1; D. Micciancio, "On the Hardness of Learning With Errors with Binary Secrets", Theory of
-Computing 14(13), 2018, Definitions 2.10–2.11, https://doi.org/10.4086/toc.2018.v014a013;
-A. Gupte, N. Vafa and V. Vaikuntanathan, "Continuous LWE is as Hard as LWE & Applications to
-Learning Gaussian Mixtures", arXiv:2204.02550v3, §4, Definition 10. -/
+Weight counts the nonzero integer coordinates before reduction. A natural weight `h` is
+supported exactly for `h ≤ n` in the binary and ternary laws, and exactly for `h = n` in the sign
+law. Conditioned on a supported weight `h`, a ternary vector has mass `1 / (binom(n,h) 2^h)` on
+the weight-`h` ternary set and zero elsewhere. For any integer-vector law and supported weight,
+the support after conditioning and reduction is the image under reduction of the weight-`h`
+vectors in the original support. The mass identities, game equalities, support and recovery
+statements are derived here from the definitions.
+
+Source: E. Wenger et al., “Benchmarking Attacks on Learning with Errors”, arXiv:2408.00882v2,
+§II–II-A, for the LWE sampling and small-secret conventions, including nearest-integer rounding.
+
+Source: D. Micciancio, “On the Hardness of Learning With Errors with Binary Secrets”,
+Theory of Computing 14(13), 2018, Definitions 2.10–2.11, for the binary and sign secret laws.
+
+Source: A. Gupte, N. Vafa and V. Vaikuntanathan, “Continuous LWE is as Hard as LWE &
+Applications to Learning Gaussian Mixtures”, arXiv:2204.02550v3, §4, Definition 10 and Lemma 10,
+for the weight-`h` ternary set and its cardinality. -/
 theorem lweWithSecretDistribution {n m q : ℕ} [NeZero q]
     (hn : 1 ≤ n) (hm : 1 ≤ m) (hq : 2 ≤ q)
     (χs : PMF (Fin n → ZMod q)) (χe : PMF (ZMod q)) :
@@ -579,5 +594,21 @@ theorem lweWithSecretDistribution {n m q : ℕ} [NeZero q]
     fixed_ternary_mass n,
     conditioned_support q,
     sign_mod_two n⟩
+
+/-- For a nonzero modulus and independent uniform coins in a finite nonempty type, the
+probability that the solver returns the sampled residue secret. -/
+noncomputable def secretSearchAdvantage {n m q : ℕ} [NeZero q]
+    (χs : PMF (Fin n → ZMod q)) (χe : PMF (ZMod q))
+    {S : Type*} [Fintype S] [Nonempty S]
+    (F : Matrix (Fin m) (Fin n) (ZMod q) → (Fin m → ZMod q) → S → Fin n → ZMod q) : ℝ :=
+  Cslib.Crypto.Framework.winProb (secretSearchGame χs χe F)
+
+/-- For a nonzero modulus and independent uniform coins in a finite nonempty type, the absolute
+acceptance-probability difference between prescribed-secret LWE and a uniform matrix/vector pair. -/
+noncomputable def secretAdvantage {n m q : ℕ} [NeZero q]
+    (χs : PMF (Fin n → ZMod q)) (χe : PMF (ZMod q))
+    {S : Type*} [Fintype S] [Nonempty S]
+    (D : Matrix (Fin m) (Fin n) (ZMod q) → (Fin m → ZMod q) → S → Bool) : ℝ :=
+  Cslib.Crypto.Framework.advantage (secretReal χs χe D) (lweRand D)
 
 end Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret
