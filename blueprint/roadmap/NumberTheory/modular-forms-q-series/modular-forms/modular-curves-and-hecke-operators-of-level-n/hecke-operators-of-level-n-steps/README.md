@@ -22,3 +22,5 @@ definition of $T_q$ are finitely many. The normalization of $[\Gamma \alpha \Gam
 - [Mul singleton mul eq](mul-singleton-mul-eq.md)
 
 - [Reduction of integral matrices](exists-smul-mem-reps.md)
+
+- [The double coset operator $\[\Gamma \alpha \Gamma\]_2$ on weight-two cusp forms](double-coset-operator-on-weight-two-cusp-forms.md)
