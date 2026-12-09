@@ -1,16 +1,16 @@
-# Generalized outer radii for neutral Coulomb ground states
+# Generalized outer radii for neutral Coulomb ground states, as a statement
 
-For each integer $Z\geq1$, choose any normalized ground wavefunction of the neutral $Z$-electron Coulomb form for one fixed nucleus of charge $Z$: two spin states per electron, antisymmetry in simultaneous spin/position permutations, square-integrable weak partial derivatives, and integrable Coulomb terms with kinetic coefficient $1/2$. A ground state minimizes this form over normalized wavefunctions in that domain. Its spatial density $\rho_Z(x)$ is $Z$ times the sum over all spins and integral over the other $Z-1$ positions of the squared modulus with first position $x$. Put $R_m(Z)=\inf\{r\geq0:\int_{|x|>r}\rho_Z(x)\,dx\leq m\}$. For each $m$ take the extended-real upper and lower limits of $R_m(Z)$ as integers $Z>m$ tend to infinity. Multiplying each by $m^{1/3}$ and taking $m\to\infty$ gives the same limit $(81\pi^2/2)^{1/3}$. The family of ground states is an input, not an asserted existence result.
+For each integer $Z\geq1$, choose any normalized ground wavefunction of the neutral $Z$-electron Coulomb form for one fixed nucleus of charge $Z$: two spin states per electron, antisymmetry in simultaneous spin/position permutations, square-integrable weak partial derivatives, and integrable Coulomb terms with kinetic coefficient $1/2$. A ground state minimizes this form over normalized wavefunctions in that domain. Its spatial density $\rho_Z(x)$ is $Z$ times the sum over all spins and integral over the other $Z-1$ positions of the squared modulus with first position $x$. Put $R_m(Z)=\inf\{r\geq0:\int_{|x|>r}\rho_Z(x)\,dx\leq m\}$. For each $m$ take the extended-real upper and lower limits of $R_m(Z)$ as integers $Z>m$ tend to infinity. This is the statement that multiplying each by $m^{1/3}$ and taking $m\to\infty$ gives the same limit $(81\pi^2/2)^{1/3}$. The family of ground states is an input, not an asserted existence result.
 
-## Depends on
-The full two-spin neutral form domain, normalization, the one-particle marginal and its strict-exterior threshold, and extended-real limits.
-
-## Proof depends on
-Control of the exterior charge distribution compared to its Thomas–Fermi profile with a uniform radius error for the iterated regime.
+In Hartree–Fock theory, Solovej (2003, Theorem 1.5) proved that the upper and lower large-charge limits of the radius outside which a neutral atom has a prescribed expected number $\nu$ of electrons are bounded and behave like a constant times $\nu^{-1/3}$ as $\nu\to\infty$, and wrote (p. 511) that "the corresponding results for the full Schrödinger theory are still open and only much simpler results are known". The statement here concerns the full Schrödinger model. A proof of the statement here has been claimed in an OpenAI preprint, "Generalized outer-electron radii of neutral Coulomb atoms" (24 September 2026).
 
 ## Expansion
+
 Derive the normalization and monotonicity of the exterior mass function and characterize the radius infimum. Use both sides of the exterior mass comparison for each ground-state choice, preserving the order of the charge and exterior-mass limits.
 
 ## Sources
 
-- OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CoulombRadii.lean#L77-L85) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/263.md).
+- Formal development in the openai/math repository at commit 3344da59: the statement `OAI.NeutralAtom.generalized_outer_radii` in the challenge file [lean/ComparatorChallenges/CoulombRadii.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CoulombRadii.lean#L77-L85), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CoulombRadii.json), which permits only the axioms propext, Quot.sound and Classical.choice.
+- [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/263.md)
+- J. P. Solovej, *The ionization conjecture in Hartree–Fock theory*, Annals of Mathematics 158 (2003), 509–576, <https://doi.org/10.4007/annals.2003.158.509>: Section 1, p. 511, and Theorem 1.5; read in the arXiv version, <https://arxiv.org/abs/math-ph/0012026v3>.
+- OpenAI, *Generalized outer-electron radii of neutral Coulomb atoms* (24 September 2026, released in the openai/math repository), Theorem 1.1, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Generalized-outer-electron-radii-of-neutral-Coulomb-atoms-September-24-2026/paper.pdf). The source is a preprint; no published version is listed.
