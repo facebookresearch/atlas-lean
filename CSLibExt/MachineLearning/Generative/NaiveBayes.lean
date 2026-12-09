@@ -371,10 +371,12 @@ theorem log_joint_sub (hprior : ∀ c, 0 < q.prior.weights c)
   rw [sum_sub_distrib, sum_add_distrib] at this
   linarith
 
-/-- **Naive Bayes with positive probabilities is logistic in its posterior.** With two classes,
-finitely many binary features and strictly positive prior and conditional probabilities, the
-posterior probability of the class `true` is the logistic function of an affine function of the
-features. -/
+/-- **Logistic form of the naive Bayes posterior.** For a naive Bayes
+model with two classes and finitely many Boolean features, with strictly positive prior and
+conditional probabilities, the posterior probability of the class $\text{true}$ given a feature
+vector $x$ is $\sigma\bigl(b + \sum_i w_i \mathbf{1}\{x_i = \text{true}\}\bigr)$, where
+$\sigma(z) = 1/(1 + e^{-z})$ is the logistic function, $b$ the [bias](bernoulli-bias.md) and $w_i$
+the [weights](bernoulli-weight.md). -/
 theorem posterior_true_eq_sigmoid (hprior : ∀ c, 0 < q.prior.weights c)
     (hcond : ∀ c i v, 0 < (q.cond c i).weights v) (x : ι → Bool) :
     q.posterior x true =
