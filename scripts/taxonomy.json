@@ -25921,6 +25921,7 @@
   "WantedExt/Biology/Epidemiology/InfectionRateFeedbackWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral-feedback epidemic models"},
   "WantedExt/Biology/Epidemiology/LeakyVaccineBackwardBifurcationWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Next-generation matrix and the basic reproduction number"},
   "WantedExt/Biology/Epidemiology/LogisticDelayEpidemicWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
+  "WantedExt/Biology/Epidemiology/LogisticSIRDoubleZeroBifurcationWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SIR model with logistic susceptibles and constant vaccination", "folder": "sir-model-with-logistic-susceptibles-and-constant-vaccination"},
   "WantedExt/Biology/Epidemiology/LogisticSIRThresholdBelyakovWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "SIR model with logistic susceptibles and constant vaccination", "folder": "sir-model-with-logistic-susceptibles-and-constant-vaccination"},
   "WantedExt/Biology/Epidemiology/MemoryDrivenSVQIWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral quarantine and vaccination with distributed delay", "folder": "behavioral-quarantine-and-vaccination-with-distributed-delay"},
   "WantedExt/Biology/Epidemiology/MultigroupSIRGlobalStabilityWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global stability of multigroup SIR epidemics"},
