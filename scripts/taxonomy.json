@@ -28591,6 +28591,7 @@
   "WantedExt/ComputerScience/EluderDimensionWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Contextual Bandits and Bellman Complexity Measures", "folder": "contextual-bandits-and-bellman-complexity-measures"},
   "WantedExt/ComputerScience/EmbeddingDegreeWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Advanced encryption and pairings"},
   "WantedExt/ComputerScience/EqualityPolyWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Plonkish Polynomial IOPs"},
+  "WantedExt/ComputerScience/EvasiveLWEWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"},
   "WantedExt/ComputerScience/EvenShiloachWanted": {"to": "ComputerScience/graph-algorithms/shortest-paths", "title": "Decremental SSSP and Dynamic Vertex Sparsifiers"},
   "WantedExt/ComputerScience/ExternalMemorySortingWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "External memory algorithms"},
   "WantedExt/ComputerScience/FOmegaTypeIntervalsWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Advanced type systems"},
