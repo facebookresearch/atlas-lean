@@ -37,12 +37,29 @@ Fernández-Baca that compute the distance of trees with the same leaf set from t
 
 ## Implementation notes
 
-Distinct nodes of a rooted tree with no unary node have distinct clusters, so the clusters of its
-non-root internal nodes are as many as these nodes: the node counts `|I(S)|`, `|I(T)|` and
-`|F_T|` of the source are the numbers of internal clusters. The non-root internal nodes of the
-leaf-induced subtree `T[L]` of a tree `T` whose leaf set contains `L` have the clusters `C ∩ L`,
-for `C` a cluster of `T`, with at least two elements other than `L`. The lemmas assume that `S`
-and `T` have the same leaf set; then `T[L] = T`.
+The source's trees may have unary nodes ("the term tree refers to a rooted tree"); the hypothesis
+that `S` has no unary node is added here, and the hierarchy `HS` builds it in. Both lemmas fail
+without it: if the root of `S` has the children `c` and the leaf `d`, `c` has the single child
+`u`, and `u` has the leaves `a` and `b` as children, then for `T = ((a, b), d)` we get
+`RF(S, T) = 0`, while `|I(T)| - |I(S)| + 2 |F_T| = 1 - 2 + 0 = -1`.
+
+In a rooted tree with no unary node, distinct nodes have distinct clusters, every non-root internal
+node has a cluster with at least two elements other than the leaf set, and every such cluster is
+the cluster of a non-root internal node. So for its hierarchy `H` of clusters on its leaf set `L`,
+`internalClusters L H` is the set `ℋ` of clusters of the non-root internal nodes, as many as these
+nodes: the node counts `|I(S)|`, `|I(T)|` and `|F_T|` of the source are numbers of internal
+clusters.
+
+For a rooted tree `T` whose leaf set contains `L`, the subtree `T[L]` induced by the leaves in `L`
+has no unary node, and its clusters are the nonempty sets `C ∩ L`, for `C` a cluster of `T`; so
+`rfDist L HS HT` is the source's distance `|ℋ(S) ∆ ℋ(T[L])|`. The lemmas assume that `S` and `T`
+have the same leaf set; then `T[L] = T`.
+
+In a hierarchy, the members containing a nonempty set `C` of leaves form a chain, so the leaves
+lying in all of them form the smallest of them, which is a member (the private lemma
+`lcaCluster_mem`): the cluster of the least common ancestor of `C`. For the cluster `C` of a node
+`u` of `S`, `lcaCluster L HT C` is thus the cluster of `ℳ_{S,T}(u) = lca_T(C)`, the image of `u`
+under the LCA mapping.
 
 ## References
 
@@ -62,10 +79,10 @@ open scoped symmDiff
 
 variable {α : Type*} [DecidableEq α]
 
-/-- **Clusters of the non-root internal nodes.** For a rooted phylogenetic tree with no unary node
-and leaf set `L`, encoded by its hierarchy `H` of clusters, the clusters of its non-root internal
-nodes: the members `C` of `H` with at least two elements and `C ≠ L`. Distinct nodes of such a
-tree have distinct clusters, so these clusters are as many as the non-root internal nodes.
+/-- **Clusters of the non-root internal nodes.** For a finite set `L` of leaves and a family `H` of
+subsets of `L`, encoding a rooted phylogenetic tree with no unary node and leaf set `L` by its
+clusters, the members `C` of `H` with at least two elements and `C ≠ L`. The module notes relate
+these members to the non-root internal nodes of the tree.
 
 Source: M. S. Bansal, J. G. Burleigh, O. Eulenstein and D. Fernández-Baca, "Robinson–Foulds
 supertrees", Algorithms for Molecular Biology 5 (2010), 18, section "Basic Notation and
@@ -74,14 +91,15 @@ clusters). -/
 def internalClusters (L : Finset α) (H : Finset (Finset α)) : Finset (Finset α) :=
   H.filter fun C => 2 ≤ C.card ∧ C ≠ L
 
-/-- **Robinson–Foulds distance of rooted trees.** For a rooted phylogenetic tree `S` with no unary
-node and leaf set `L`, and a rooted phylogenetic tree `T` whose leaf set contains `L`, encoded by
-their hierarchies `HS` and `HT` of clusters, the number of sets that are clusters of non-root
-internal nodes of one of `S` and `T[L]` but not of both, where `T[L]` is the subtree of `T`
-induced by the leaves in `L`: its non-root internal nodes have the clusters `C ∩ L`, for `C` a
-cluster of `T`, with at least two elements other than `L`. The distance is not normalized by the
-factor `1 / 2`. Compare `Cslib.Bioinformatics.Phylogenetics.Splits.rfDist`, the Robinson–Foulds
-distance of unrooted binary trees on the same taxa, counted on their splits.
+/-- **Robinson–Foulds distance of rooted trees.** For a finite set `L` of leaves and families `HS`
+and `HT` of sets of leaves, encoding by their clusters a rooted phylogenetic tree `S` with no unary
+node and leaf set `L` and a rooted phylogenetic tree `T` whose leaf set contains `L`, the number of
+sets with at least two elements other than `L` that belong to exactly one of `HS` and the family of
+the sets `C ∩ L`, for `C ∈ HT`: the size of the symmetric difference of `internalClusters L HS` and
+`internalClusters L` of that family. It is not normalized by the factor `1 / 2`. The module notes
+relate it to the distance `|ℋ(S) ∆ ℋ(T[L])|` of the source, with `T[L]` the subtree of `T` induced
+by the leaves in `L`. Compare `Cslib.Bioinformatics.Phylogenetics.Splits.rfDist`, the
+Robinson–Foulds distance of unrooted binary trees on the same taxa, which counts each split once.
 
 Source: M. S. Bansal, J. G. Burleigh, O. Eulenstein and D. Fernández-Baca, "Robinson–Foulds
 supertrees", Algorithms for Molecular Biology 5 (2010), 18, section "The RF Supertree Problem",
@@ -89,11 +107,10 @@ Definition 1, item 1. -/
 def rfDist (L : Finset α) (HS HT : Finset (Finset α)) : ℕ :=
   (internalClusters L HS ∆ internalClusters L (HT.image (· ∩ L))).card
 
-/-- **Cluster of the least common ancestor.** For a rooted phylogenetic tree with leaf set `L`,
-encoded by its hierarchy `H` of clusters, and a set `C ⊆ L` of leaves, the leaves that lie in
-every cluster containing `C`. For nonempty `C` this is the smallest cluster containing `C`, the
-cluster of the least common ancestor of `C`; so for a node `u` of another tree, with cluster `C`,
-it is the cluster of the image of `u` under the LCA mapping.
+/-- **Cluster of the least common ancestor.** For a finite set `L` of leaves, a family `H` of
+subsets of `L`, encoding a rooted phylogenetic tree with leaf set `L` by its clusters, and a set
+`C ⊆ L` of leaves, the leaves of `L` that lie in every member of `H` containing `C`. The module
+notes relate it to the least common ancestor of `C` and to the LCA mapping.
 
 Source: M. S. Bansal, J. G. Burleigh, O. Eulenstein and D. Fernández-Baca, "Robinson–Foulds
 supertrees", Algorithms for Molecular Biology 5 (2010), 18, section "Structural Properties",
@@ -150,7 +167,9 @@ for the clusters in `I(S)` that are not in `I(T)`. Then:
 Source: M. S. Bansal, J. G. Burleigh, O. Eulenstein and D. Fernández-Baca, "Robinson–Foulds
 supertrees", Algorithms for Molecular Biology 5 (2010), 18, section "Structural Properties",
 Lemmas 1 and 2, with the distance of Definition 1 and the LCA mapping of Definition 6, for a
-supertree `T` (fully binary) and an input tree `S` with the same leaf set. -/
+supertree `T` (fully binary) and an input tree `S` with the same leaf set. The source's trees may
+have unary nodes; the hypothesis that `S` has none, which the hierarchy `HS` builds in, is added
+here, as both lemmas fail without it (the module notes give a counterexample). -/
 theorem rfDist_eq_and_mem_internalClusters_iff {L : Finset α} {HS HT : Finset (Finset α)}
     (hS : IsHierarchy L HS) (hT : IsBinaryHierarchy L HT) :
     ((rfDist L HS HT : ℤ) = (internalClusters L HT).card - (internalClusters L HS).card +
