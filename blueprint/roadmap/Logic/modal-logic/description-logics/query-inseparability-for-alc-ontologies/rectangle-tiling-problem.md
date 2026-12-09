@@ -10,6 +10,8 @@ A *tile type* $T$ is a [Wang tile](../../../../TheoryOfComputation/undecidable-p
 
 The rectangle tiling problem asks, given an instance, whether it admits tiling.
 
+The first condition matches horizontally adjacent tiles as the source's construction does (axioms (2), (6) and (13), p. 11); the source's definition on p. 10 writes it as $\mathit{left}(T) = \mathit{right}(T')$ for a tile of type $T$ at $(i, j)$ and a tile of type $T'$ at $(i + 1, j)$.
+
 ## Remarks
 
 The source states: "Our undecidability proofs are by reduction of the undecidable *rectangle tiling problem*: given a finite set $\mathfrak{T}$ of *tile types* $T$ with four colours $\mathit{up}(T)$, $\mathit{down}(T)$, $\mathit{left}(T)$ and $\mathit{right}(T)$, a tile type $I \in \mathfrak{T}$, and two colours $W$ (for wall) and $C$ (for ceiling), decide whether there exist $N, M \in \mathbb{N}$ such that the $N \times M$ grid can be tiled using $\mathfrak{T}$ …" (p. 10), and "If an instance $\mathfrak{T}$ of the rectangle tiling problem has a positive solution, we say that $\mathfrak{T}$ *admits tiling*." (p. 10).
