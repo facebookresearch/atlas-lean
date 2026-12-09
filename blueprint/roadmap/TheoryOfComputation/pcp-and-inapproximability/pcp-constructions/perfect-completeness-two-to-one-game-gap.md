@@ -6,6 +6,8 @@ Input decoding uses a list of three-slot clauses, a sign bit for each literal, $
 
 Khot (2002) proposed the $d$-to-$1$ Games Conjecture, whose YES case asks for a coloring satisfying all the constraints, as Dinur, Khot, Kindler, Minzer and Safra (2025) state it; they write that their reduction "led to the proof of Conjecture 1.5 with imperfect completeness and $d = 2$", the variant in which a coloring need only satisfy a $1-\delta$ fraction of the constraints, and Khot, Minzer and Safra (2023) completed the proof of the 2-to-2 Games Conjecture "(albeit with imperfect completeness)". A proof of the statement here has been claimed in an OpenAI preprint, "Perfect completeness for 2-to-1 games" (23 September 2026).
 
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+
 ## Depends on
 
 - The exact two-to-one projection game, value and coded-input reduction model above.
