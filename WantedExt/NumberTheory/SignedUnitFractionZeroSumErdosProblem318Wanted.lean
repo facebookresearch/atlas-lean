@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.SignedUnitFractionZeroSumErdosProblem318Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #318, https://www.erdosproblems.com/318 (status SOLVED
-(LEAN)). UnsolvedMath record UM-00002044 (`EP-318`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-00002044 (`EP-318`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 One target per question, for the property `P₁` of a set `A` of positive integers. Arithmetic
 progressions are `{a + k d}` with `a, d ≥ 1`. Positive density is read as natural density `δ > 0`,

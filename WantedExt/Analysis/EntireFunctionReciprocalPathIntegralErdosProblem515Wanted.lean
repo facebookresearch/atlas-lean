@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.EntireFunctionReciprocalPathIntegralErdosProblem51
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #515, https://www.erdosproblems.com/515 (status
-PROVED). UnsolvedMath record UM-30006912 (`EP-515`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006912 (`EP-515`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The path is parametrized by arc length (`γ : [0, ∞) → ℂ` with the variation of `γ` on `[s, t]` equal
 to `t - s`), so the line integral is `∫₀^∞ |f(γ t)| ^ (-λ) dt`; any locally rectifiable path to `∞`
@@ -47,13 +47,25 @@ def pathWithFiniteReciprocalIntegrals : Prop :=
         MeasureTheory.IntegrableOn (fun t => ‖f (γ t)‖ ^ (-lam)) (Set.Ici 0)
 
 /--
-Resolved true: Lewis, Rossi and Weitsman proved it (for `e ^ u` with `u` subharmonic, so for `|f| =
-e ^ (log |f|)`); Huber had a path `C_λ` for each single `λ`, and Zhang the finite-order case.
-Source: T. F. Bloom, Erdős Problems, Problem #515, https://www.erdosproblems.com/515 (status
-PROVED); resolution: J. Lewis, J. Rossi and A. Weitsman, On the growth of subharmonic functions
-along paths, Ark. Mat. (1984), 109-119, erdosproblems.com/515: true; finite order by Zhang (1977),
-general case by Lewis, Rossi and Weitsman (for e^u, u subharmonic),
-https://www.erdosproblems.com/515.
+**Lewis–Rossi–Weitsman theorem on paths with finite reciprocal integrals.**
+For every entire function $f$ that is not a polynomial there is one path
+$\gamma : [0, \infty) \to \mathbb{C}$, parametrized by arc length (the variation of $\gamma$ on
+$[s, t]$ is $t - s$ whenever $0 \le s \le t$) and with $|\gamma(t)| \to \infty$ as $t \to \infty$,
+such that $\int_0^\infty |f(\gamma(t))|^{-\lambda} \, dt < \infty$ for every $\lambda > 0$. The same
+path serves every $\lambda$.
+
+Source claims: T. F. Bloom, *Erdős Problems*, Problem #515: "Let $f(z)$ be an entire function, not a
+polynomial. Does there exist a locally rectifiable path $C$ tending to infinity such that, for every
+$\lambda>0$, the integral $\int_C \lvert f(z)\rvert^{-\lambda} \mathrm{d}z$ is finite?" "Huber
+[Hu57] proved that for every $\lambda>0$ there is such a path $C_\lambda$ such that this integral is
+finite." "This is true. The case when $f$ has finite order was proved by Zhang [Zh77]. The general
+case was proved by Lewis, Rossi, and Weitsman [LRW84], who in fact proved this with $\lvert f\rvert$
+replaced by $e^u$ where $u$ is any subharmonic function." As recorded in Erdős Problems,
+Problem #515, the general case is due to Lewis, Rossi and Weitsman (1984, Ark. Mat.).
+
+Source: T. F. Bloom, *Erdős Problems*, Problem #515, <https://www.erdosproblems.com/515>; J. Lewis,
+J. Rossi and A. Weitsman, On the growth of subharmonic functions along paths, Ark. Mat. 22 (1984),
+109–119, <https://doi.org/10.1007/BF02384375>.
 -/
 public theorem_wanted pathWithFiniteReciprocalIntegrals_holds : pathWithFiniteReciprocalIntegrals
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/LacunaryDifferenceColoringErdosProblem894Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "59fc0735b41334efe7eff866a9b9ce309e3c9bfbe13aefb8635a32ceae5965b4", "rationale": "Move and prove the lacunary coloring theorem, with its predicate, in MathlibExt and re-export both here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5462336260e89d29bd21e550504da00d653143a0aae6da894e0b17597b234234"}
+  ]
+}

@@ -1,17 +1,24 @@
-# Sign of the Robertson–Spärck Jones idf
+# Robertson–Spärck Jones weight of a term in every document
 
-For a collection of $N \ge 1$ documents and a term with document frequency $0 \le \mathrm{df} \le N$, the Robertson–Spärck Jones weight
-$\mathrm{idf}_{\mathrm{RSJ}} = \log \frac{N - \mathrm{df} + 1/2}{\mathrm{df} + 1/2}$ is negative if and only if $\mathrm{df} > N/2$, zero if and only if $\mathrm{df} = N/2$, and
-equals $-\log(2N + 1) < 0$ when the term occurs in every document; the classical weight $\log(N/\mathrm{df})$ is $0$ at $\mathrm{df} = N$ and positive for
-$1 \le \mathrm{df} < N$.
+For a collection of $N \ge 1$ documents, the Robertson–Spärck Jones weight $\mathrm{idf}_{\mathrm{RSJ}} = \log \frac{N - \mathrm{df} + 1/2}{\mathrm{df} + 1/2}$
+of a term that occurs in every document, $\mathrm{df} = N$, is $-\log(2N + 1) < 0$.
+
+## Remarks
+
+Over $0 \le \mathrm{df} \le N$, the weight is negative exactly when $\mathrm{df} > N/2$ ([Negative RSJ boundary](rsj-neg-iff.md)) and zero exactly when
+$\mathrm{df} = N/2$ ([Zero RSJ boundary](rsj-eq-zero-iff.md)). The classical weight $\log(N/\mathrm{df})$ is $0$ for a term in every document
+([Idf eq zero of forall mem](../information-retrieval/idf-eq-zero-of-forall-mem.md)) and positive for a term in some but not every document
+([Idf pos](../information-retrieval/idf-pos.md)).
 
 ## Proof
 
-The ratio $\frac{N - \mathrm{df} + 1/2}{\mathrm{df} + 1/2}$ is below $1$ exactly when $N - \mathrm{df} < \mathrm{df}$; at $\mathrm{df} = N$ it is $\frac{1/2}{N + 1/2} = \frac{1}{2N+1}$.
+At $\mathrm{df} = N$ the ratio $\frac{N - \mathrm{df} + 1/2}{\mathrm{df} + 1/2}$ is $\frac{1/2}{N + 1/2} = \frac{1}{2N+1}$, whose logarithm is $-\log(2N + 1)$, negative since $2N + 1 > 1$.
 
-## Depends on
+## Expansion
 
-- [Binary independence model and BM25 term weighting](binary-independence-model-and-bm25-term-weighting.md)
+Statement prerequisites:
+
+- [Rsj](rsj.md)
 
 ## Sources
 

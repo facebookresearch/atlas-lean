@@ -39,7 +39,8 @@ namespace MathlibExt.Combinatorics.TransitiveSubtournamentLogErdosProblem1216Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1216, https://www.erdosproblems.com/1216 (status
-DISPROVED). UnsolvedMath record UM-30007257 (`EP-1216`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007257 (`EP-1216`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `f(n)` is the largest such number (the source's "let f(n) be such that" with the asked equality
 means the optimal value), as `sSup`; the set is bounded by `n`. The equality is read for every `n ≥
@@ -81,16 +82,16 @@ private abbrev Rel := V → V → Prop
 private def HasChain (T : Rel) (s : Finset V) (k : ℕ) : Prop :=
   ∃ u ⊆ s, u.card = k ∧ IsTransitiveOn T u
 
+/-- In a tournament, `T a b` and `T b a` never both hold. -/
+private theorem tournament_asymm {n : ℕ} {T : Fin n → Fin n → Prop} (ht : IsTournament T)
+    {a b : Fin n} (hab : T a b) : ¬ T b a :=
+  (ht.2 a b fun e => ht.1 a (e ▸ hab)).mp hab
+
 /-- Extending a transitive subtournament at either end. -/
 private theorem extendChain {T : Rel} (ht : IsTournament T) {s u : Finset V} {x : V}
     (hx : x ∈ s) (hu : u ⊆ s) (h : IsTransitiveOn T u)
     (he : (∀ y ∈ u, T x y) ∨ (∀ y ∈ u, T y x)) : HasChain T s (u.card + 1) := by
   have hxx := ht.1 x
-  have asymm (a b : V) : T a b → ¬ T b a := by
-    by_cases e : a = b
-    · subst b
-      exact fun hab => (ht.1 a hab).elim
-    · exact (ht.2 a b e).mp
   have hn : x ∉ u := by
     intro hxu
     rcases he with he | he <;> exact hxx (he x hxu)
@@ -99,7 +100,7 @@ private theorem extendChain {T : Rel} (ht : IsTournament T) {s u : Finset V} {x 
   simp only [Finset.mem_insert] at ha hb hc
   rcases ha with rfl | ha <;> rcases hb with rfl | hb <;> rcases hc with rfl | hc <;>
     first | contradiction | exact h _ ha _ hb _ hc hab hbc |
-      rcases he with he | he <;> solve_by_elim
+      rcases he with he | he <;> solve_by_elim [tournament_asymm ht]
 
 private noncomputable def outs (T : Rel) (s : Finset V) (x : V) : Finset V := by
   classical
@@ -112,10 +113,8 @@ private noncomputable def ins (T : Rel) (s : Finset V) (x : V) : Finset V := by
 private theorem split_card {T : Rel} (ht : IsTournament T) {s : Finset V} {x : V} (hx : x ∈ s) :
     (outs T s x).card + (ins T s x).card + 1 = s.card := by
   classical
-  have hd : Disjoint (outs T s x) (ins T s x) := by
-    simp only [Finset.disjoint_left, outs, ins, Finset.mem_filter]
-    rintro y ⟨_, hxy⟩ ⟨_, hyx⟩
-    exact ((ht.2 x y (fun e => ht.1 x (e ▸ hxy))).mp hxy) hyx
+  have hd : Disjoint (outs T s x) (ins T s x) := Finset.disjoint_left.mpr fun {y} hy hz =>
+    tournament_asymm ht (Finset.mem_filter.mp hy).2 (Finset.mem_filter.mp hz).2
   have he : insert x (outs T s x ∪ ins T s x) = s := by
     ext y
     simp only [Finset.mem_insert, Finset.mem_union, outs, ins, Finset.mem_filter]
@@ -314,11 +313,9 @@ private theorem labeling {T : Rel} (ht : IsTournament T) (h : Tight T 4 Finset.u
     constructor
     · exact order i j
     · intro hij
-      rcases lt_trichotomy i j with hlt | rfl | hgt
-      · exact hlt
-      · exact (ht.1 _ hij).elim
-      · have hji := order j i hgt
-        exact ((ht.2 _ _ (fun eq => ht.1 _ (eq ▸ hij))).mp hij hji).elim
+      exact lt_of_le_of_ne
+        (le_of_not_gt fun hgt => tournament_asymm ht hij (order j i hgt))
+        (fun e => ht.1 (p i) (e ▸ hij))
   exact ⟨e, fun i v => actual i ▸ ha v i⟩
 
 private abbrev Row := V × Finset V
@@ -481,13 +478,18 @@ private theorem hasChain_fifteen (T : Rel) (ht : IsTournament T) :
     ⟨oriented_of_records hu hr, counts_of_tight hu hr 4 _ hsu⟩
 
 /--
-**Erdős Problem 1216 is false.** It is not the case that $f(n) = \lfloor \log_2 n \rfloor + 1$ for
-every $n \ge 1$, where $f(n)$ is the largest $m$ such that every tournament on $n$ vertices
-contains a transitive subtournament on $m$ vertices.
+**Negation of Erdős Problem 1216, as a statement.** It is not the case that
+$f(n) = \lfloor \log_2 n \rfloor + 1$ for every $n \ge 1$, where $f(n)$ is the largest $m$ such that
+every tournament on $n$ vertices contains a transitive subtournament on $m$ vertices.
 
 Reid and Parker proved $f(n) \ge \lfloor \log_2 n + 4 - \log_2 7 \rfloor$ for all $n \ge 14$; at
 $n = 14$ this gives $f(14) \ge 5 > 4 = \lfloor \log_2 14 \rfloor + 1$, while Stearns' bound
 $f(n) \ge \lfloor \log_2 n \rfloor + 1$ holds for every $n \ge 1$.
+
+As of 7 December 2026, the Lean statement `transitiveSubtournamentNumberEqLogTwo_refuted` is proved
+in this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only
+`propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
 
 Source: T. F. Bloom, Erdős Problems, Problem
 #1216, https://www.erdosproblems.com/1216 (status DISPROVED); resolution: K. B. Reid and E. T.

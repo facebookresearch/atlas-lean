@@ -1,5 +1,8 @@
 # Score, Wald and likelihood-ratio tests
 
+- [Pearson's chi-square goodness-of-fit test](pearson-s-chi-square-goodness-of-fit-test/README.md)
+- [Two-sample t and variance-ratio F tests](two-sample-t-and-variance-ratio-f-tests/README.md)
+
 ## Chi-square limits
 
 - [Squared normalized Gaussian is chi-square with one degree of freedom](gaussian-real-map-sq-div.md)
@@ -8,6 +11,7 @@
 
 ## Asymptotic tests
 
+- [Second-order Taylor remainder bound](abs-taylor-two-le.md)
 - [Rao's score test, known information](tendsto-in-distribution-score-statistic.md)
 - [Rao's score test with an estimated information](tendsto-in-distribution-score-statistic-2.md)
 - [Consistency of the observed information](tendsto-in-measure-observed-information.md)
@@ -73,6 +77,39 @@
 - [Each SKAT-O p-value is valid under the null for invertible Xᵀ V⁻¹ X](is-valid-pvalue-skat-opvalue.md)
 - [Davies' integral gives the SKAT-O p-value when some weight is nonzero](tendsto-davies-skat-opvalue.md)
 - [Bonferroni bound for the SKAT-O minimum p-value under the null](measure-skat-omin-p-le.md)
+
+## Pooled statistics for paired differences and trimmed scores
+
+- [Pooled Cov](pooled-cov.md)
+- [Pooled Variance sub](pooled-variance-sub.md)
+- [Two Sample TStatistic sub](two-sample-tstatistic-sub.md)
+- [Retained Scores](retained-scores.md)
+- [Trimmed Median](trimmed-median.md)
+- [Trimmed Mean](trimmed-mean.md)
+- [Mean div sqrt ge](mean-div-sqrt-ge.md)
+
+## Likelihood-ratio tests between nested finite mixtures
+
+- [Finite mixture likelihood](mixture-lik.md)
+- [Log-likelihood of a finite mixture](mixture-log-lik.md)
+- [A class with proportion zero leaves a mixture unchanged](mixture-lik-snoc-zero.md)
+- [A class with proportion zero leaves a mixture log-likelihood unchanged](mixture-log-lik-snoc-zero.md)
+- [A mixture of classes with one parameter](mixture-lik-of-forall-eq.md)
+- [A mixture of probabilities is a probability](mixture-lik-mem-icc.md)
+- [The log-likelihood of a mixture of probabilities is nonpositive](mixture-log-lik-nonpos.md)
+- [Likelihood-ratio statistic](lrt-statistic.md)
+- [Chi-square likelihood-ratio test](chi-square-lrtrejects.md)
+- [Nested models have ordered maximized log-likelihoods](s-sup-image-le-s-sup-image-of-nested.md)
+- [The likelihood-ratio statistic of nested models is nonnegative](lrt-statistic-nonneg-of-nested.md)
+- [The chi-square test with two degrees of freedom](chi-square-lrtrejects-two-iff.md)
+- [Median of an equal-probability class](class-median.md)
+- [Class levels lie in the open unit interval](class-level-mem-ioo.md)
+- [Quantiles of a law carried by an interval](cdf-quantile-mem-icc-of-ae-mem-icc.md)
+- [Class medians of a law carried by an interval](class-median-mem-icc-of-ae-mem-icc.md)
+- [Beta class medians lie in the unit interval](class-median-beta-measure-mem-icc.md)
+- [A class median has cumulative probability (2k + 1)/(2K)](cdf-class-median.md)
+- [The beta cumulative distribution function is continuous](continuous-cdf-beta-measure.md)
+- [Beta class medians split the law into equal halves of each class](cdf-class-median-beta-measure.md)
 
 ## Related topics
 

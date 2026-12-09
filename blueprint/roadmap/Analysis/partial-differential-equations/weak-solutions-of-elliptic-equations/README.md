@@ -38,6 +38,8 @@ $H^1_0(U)$ for Poisson's equation; and interior $H^2$ regularity.
 - [Weak solutions of steady diffusion on (0, 1) exist and are unique](weak-diffusion-exists-unique.md)
 - [Integration by parts of a primitive against a function of H¹₀(0, 1)](weak-diffusion-ibp.md)
 
+- [Elliptic Fredholm theory, maximum principles, regularity and nonlinear problems](elliptic-fredholm-regularity-and-maximum-principles/README.md)
+
 ## Related topics
 
 - [Céa's lemma](../../numerical-analysis/c-a-s-lemma/README.md): the Lax–Milgram solution of a
@@ -55,3 +57,5 @@ $H^1_0(U)$ for Poisson's equation; and interior $H^2$ regularity.
 - [Bayesian inverse problems](../../../Probability/bayesian-statistics/bayesian-inverse-problems/README.md):
   the well-posedness theory there is stated for an abstract forward map; solution operators of
   elliptic equations are a standard example of such maps.
+
+- [Poisson Solution Operator](poisson-solution-operator.md)

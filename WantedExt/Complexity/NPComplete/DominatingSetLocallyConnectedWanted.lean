@@ -20,12 +20,9 @@ locally connected graph with the same domination number.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import WantedExt.Complexity.NPComplete.DominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetLocallyConnectedDefs
 
 @[expose] public section
 
@@ -42,7 +39,7 @@ QUESTION: is there a dominating set of size `K` or less for `G`, i.e. a subset `
 `|V'| ≤ K` such that every vertex of `V - V'` is adjacent to a vertex of `V'`?
 
 This is DOMINATING SET on the ISGCI class `gc_932`. The instance, its well-formedness and the
-question are those of `WantedExt.Complexity.NPComplete.DominatingSetWanted` ([GT2]: a simple
+question are those of `CSLibExt.Complexity.NPComplete.DominatingSetDefs` ([GT2]: a simple
 graph on `Fin n` given by an edge list, and the bound `K`). The restriction adds `0 < K ≤ |V|`
 ([GT2]'s instance class) and local connectivity, written as in
 `WantedExt.Complexity.NPComplete.LocallyConnectedHamiltonianCircuitWanted`:
@@ -61,34 +58,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed DOMINATING SET instance with `0 < K ≤ |V|`
-whose graph is locally connected (every neighbourhood induces a connected graph). -/
-def WellFormed (i : DominatingSetInstance) : Prop :=
-  DominatingSet.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧
-    ∀ v, ((Graph i).induce ((Graph i).neighborSet v)).Connected
+/-- **DOMINATING SET on locally connected graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetLocallyConnected_mem_NP :
+    dominatingSetLocallyConnectedDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- DOMINATING SET on locally connected graphs as a decision problem over bitstrings. -/
-noncomputable def dominatingSetLocallyConnectedDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
-  | none => false
+/-- **SAT reduces to DOMINATING SET on locally connected graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **DOMINATING SET on locally connected graphs is NP-complete.** Source: Garey and Johnson
-(1979), [GT2]; ISGCI (`gc_932`, note 1506). -/
-public theorem_wanted dominatingSetLocallyConnected_npComplete :
-    dominatingSetLocallyConnectedDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetLocallyConnectedDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT2]; ISGCI (`gc_932`, note
+1506). -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetLocallyConnected :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetLocallyConnectedDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetLocallyConnected

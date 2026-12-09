@@ -27,7 +27,7 @@ namespace MathlibExt.Probability.RandomTranspositionLimitProfileAIMProbabilityPr
 /-!
 Source: AimPL: Markov chain mixing times, Problem 5.3 (N. Berestycki),
 http://aimpl.org/markovmixing/5/. UnsolvedMath record UM-20002609 (`AIM-PROBABILITY-0051`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The walk is Diaconis and Shahshahani's random transposition shuffle as in Teyssier's paper: the
 transposition `(i j)` of a uniform pair `(i, j) ∈ [n]²`, so the identity has probability `1/n` and
@@ -38,9 +38,10 @@ P(Poiss(b) = k)|`, with Mathlib's `poissonMeasure`.
 
 open Filter Topology ProbabilityTheory MathlibExt.Probability.SymmetricGroupRandomWalkShared
 
-/-- The step law of the random transposition shuffle on `n` cards: the transposition `(i j)` of a
-uniform pair `(i, j) ∈ Fin n × Fin n`, so the identity has probability `1/n` and each
-transposition probability `2/n²` (Diaconis-Shahshahani). -/
+/-- For `n > 0`, the step law of the random transposition shuffle on `n` cards: the transposition
+`(i j)` of a uniform pair `(i, j) ∈ Fin n × Fin n`, so the identity has probability `1/n` and each
+transposition probability `2/n²` (Diaconis-Shahshahani). For `n = 0`, `pairStepLaw` divides by
+`n² = 0`, so the function is `0`, not a law. -/
 noncomputable def randomTranspositionStep (n : ℕ) : Equiv.Perm (Fin n) → ℝ :=
   pairStepLaw fun ij => Equiv.swap ij.1 ij.2
 

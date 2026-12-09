@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/ArithmeticRootsCriticalGapsErdosProblem1114Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "23a7e466c1d7b683d28628d944ad87b099bb6ea3bd260de726c9f3756ca1f7e9", "rationale": "ATLAS-side docstring edit not in formal-math: the criticalGapsIncreaseOutward docstring introduces f as the real polynomial prod_{i=0}^m (x - (a + i d)) with d > 0, whose roots are simple (#12038). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the criticalGapsIncreaseOutward_holds docstring is restated as Bálint's theorem with a status-free bold title and quotes Erdős Problem #1114 under Source claims.", "upstream_sha256": "9c7a973b34f66b2b4780de64a0d86f14f1715e9d3206f51d16d686a2c314de4b"}
+  ]
+}

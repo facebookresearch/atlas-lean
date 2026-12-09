@@ -267,20 +267,11 @@ private theorem reverse_forward
     (q : BalancedTensor (E₁ := E₁) φ) :
     balancedReverse φ ψ σ₁ U₁ U₂ hinner₁ hφ
         (balancedForward φ ψ σ₁ U₁ U₂ hinner₁ hφ q) = q := by
-  have hq : q ∈ Submodule.span ℂ
-      (Set.range fun p : E₁ × E₂ => balancedPure φ p.1 p.2) := by
-    rw [balancedPure_span_eq_top]
-    trivial
-  refine Submodule.span_induction
-    (p := fun q _ => balancedReverse φ ψ σ₁ U₁ U₂ hinner₁ hφ
-      (balancedForward φ ψ σ₁ U₁ U₂ hinner₁ hφ q) = q) ?_ ?_ ?_ ?_ hq
-  · rintro _ ⟨⟨x, y⟩, rfl⟩
-    exact reverse_forward_pure φ ψ σ₁ U₁ U₂ hinner₁ hφ x y
-  · simp
-  · intro x y _ _ hx hy
-    simpa only [map_add] using congrArg₂ (· + ·) hx hy
-  · intro c x _ hx
-    simpa only [map_smul] using congrArg (c • ·) hx
+  have h : (balancedReverse φ ψ σ₁ U₁ U₂ hinner₁ hφ).comp
+      (balancedForward φ ψ σ₁ U₁ U₂ hinner₁ hφ) = LinearMap.id :=
+    LinearMap.ext_on_range (balancedPure_span_eq_top φ) fun p =>
+      reverse_forward_pure φ ψ σ₁ U₁ U₂ hinner₁ hφ p.1 p.2
+  exact LinearMap.congr_fun h q
 
 omit [StarOrderedRing B₁ᵐᵒᵖ] [StarOrderedRing C₁ᵐᵒᵖ]
   [StarOrderedRing B₂ᵐᵒᵖ] [StarOrderedRing C₂ᵐᵒᵖ]
@@ -289,20 +280,11 @@ private theorem forward_reverse
     (q : BalancedTensor (E₁ := F₁) ψ) :
     balancedForward φ ψ σ₁ U₁ U₂ hinner₁ hφ
         (balancedReverse φ ψ σ₁ U₁ U₂ hinner₁ hφ q) = q := by
-  have hq : q ∈ Submodule.span ℂ
-      (Set.range fun p : F₁ × F₂ => balancedPure ψ p.1 p.2) := by
-    rw [balancedPure_span_eq_top]
-    trivial
-  refine Submodule.span_induction
-    (p := fun q _ => balancedForward φ ψ σ₁ U₁ U₂ hinner₁ hφ
-      (balancedReverse φ ψ σ₁ U₁ U₂ hinner₁ hφ q) = q) ?_ ?_ ?_ ?_ hq
-  · rintro _ ⟨⟨x, y⟩, rfl⟩
-    exact forward_reverse_pure φ ψ σ₁ U₁ U₂ hinner₁ hφ x y
-  · simp
-  · intro x y _ _ hx hy
-    simpa only [map_add] using congrArg₂ (· + ·) hx hy
-  · intro c x _ hx
-    simpa only [map_smul] using congrArg (c • ·) hx
+  have h : (balancedForward φ ψ σ₁ U₁ U₂ hinner₁ hφ).comp
+      (balancedReverse φ ψ σ₁ U₁ U₂ hinner₁ hφ) = LinearMap.id :=
+    LinearMap.ext_on_range (balancedPure_span_eq_top ψ) fun p =>
+      forward_reverse_pure φ ψ σ₁ U₁ U₂ hinner₁ hφ p.1 p.2
+  exact LinearMap.congr_fun h q
 
 omit [StarOrderedRing B₁ᵐᵒᵖ] [StarOrderedRing C₁ᵐᵒᵖ]
   [StarOrderedRing B₂ᵐᵒᵖ] [StarOrderedRing C₂ᵐᵒᵖ] in
@@ -379,13 +361,9 @@ private theorem balancedInner_reverse
         (balancedReverse φ ψ σ₁ U₁ U₂ hinner₁ hφ q)
         (balancedReverse φ ψ σ₁ U₁ U₂ hinner₁ hφ r) =
       σ₂.symm (balancedInner ψ q r) := by
-  have h := balancedInner_forward
-    φ ψ σ₁ σ₂ U₁ U₂ hinner₁ hinner₂ hφ
-      (balancedReverse φ ψ σ₁ U₁ U₂ hinner₁ hφ q)
-      (balancedReverse φ ψ σ₁ U₁ U₂ hinner₁ hφ r)
-  rw [forward_reverse, forward_reverse] at h
-  have h' := congrArg σ₂.symm h
-  simpa only [σ₂.symm_apply_apply] using h'.symm
+  rw [σ₂.eq_symm_apply,
+    ← balancedInner_forward φ ψ σ₁ σ₂ U₁ U₂ hinner₁ hinner₂ hφ,
+    forward_reverse, forward_reverse]
 
 include hinner₁ hinner₂ hφ in
 omit [StarOrderedRing B₁ᵐᵒᵖ] [StarOrderedRing C₁ᵐᵒᵖ]
@@ -530,15 +508,9 @@ private theorem radicalInner_reverse
         (radicalReverse φ ψ σ₁ σ₂ U₁ U₂
           hinner₁ hinner₂ hφ r) =
       σ₂.symm (radicalInner ψ q r) := by
-  have h := radicalInner_forward
-    φ ψ σ₁ σ₂ U₁ U₂ hinner₁ hinner₂ hφ
-      (radicalReverse φ ψ σ₁ σ₂ U₁ U₂
-        hinner₁ hinner₂ hφ q)
-      (radicalReverse φ ψ σ₁ σ₂ U₁ U₂
-        hinner₁ hinner₂ hφ r)
-  rw [radicalForward_reverse, radicalForward_reverse] at h
-  have h' := congrArg σ₂.symm h
-  simpa only [σ₂.symm_apply_apply] using h'.symm
+  rw [σ₂.eq_symm_apply,
+    ← radicalInner_forward φ ψ σ₁ σ₂ U₁ U₂ hinner₁ hinner₂ hφ,
+    radicalForward_reverse, radicalForward_reverse]
 
 private theorem radicalRightInner_forward
     (q r : RadicalTensor (E₁ := E₁) φ) :
@@ -768,21 +740,12 @@ private theorem reverse_comp_forward :
         (completedForward φ ψ σ₁ σ₂ U₁ U₂
           hinner₁ hinner₂ hφ).toContinuousLinearMap =
       ContinuousLinearMap.id ℂ (CompletedTensor (E₁ := E₁) φ) := by
-  apply ContinuousLinearMap.ext_on
-    (UniformSpace.Completion.denseRange_coe.mono Submodule.subset_span)
-  rintro _ ⟨q, rfl⟩
-  change completedReverse φ ψ σ₁ σ₂ U₁ U₂
-      hinner₁ hinner₂ hφ
-        (completedForward φ ψ σ₁ σ₂ U₁ U₂
-          hinner₁ hinner₂ hφ
-            (q : CompletedTensor (E₁ := E₁) φ)) =
-      (q : CompletedTensor (E₁ := E₁) φ)
-  rw [completedForward_coe, completedReverse_coe]
-  exact congrArg
-    (fun r : RadicalTensor (E₁ := E₁) φ =>
-      (r : CompletedTensor (E₁ := E₁) φ))
-    (radicalReverse_forward
-      φ ψ σ₁ σ₂ U₁ U₂ hinner₁ hinner₂ hφ q)
+  refine ContinuousLinearMap.ext (UniformSpace.Completion.ext'
+    (ContinuousLinearMap.continuous _) (ContinuousLinearMap.continuous _) ?_)
+  intro q
+  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
+    LinearIsometry.coe_toContinuousLinearMap, LinearIsometry.coe_toContinuousLinearMap,
+    completedForward_coe, completedReverse_coe, radicalReverse_forward]
 
 private theorem forward_comp_reverse :
     (completedForward φ ψ σ₁ σ₂ U₁ U₂
@@ -790,67 +753,30 @@ private theorem forward_comp_reverse :
         (completedReverse φ ψ σ₁ σ₂ U₁ U₂
           hinner₁ hinner₂ hφ).toContinuousLinearMap =
       ContinuousLinearMap.id ℂ (CompletedTensor (E₁ := F₁) ψ) := by
-  apply ContinuousLinearMap.ext_on
-    (UniformSpace.Completion.denseRange_coe.mono Submodule.subset_span)
-  rintro _ ⟨q, rfl⟩
-  change completedForward φ ψ σ₁ σ₂ U₁ U₂
-      hinner₁ hinner₂ hφ
-        (completedReverse φ ψ σ₁ σ₂ U₁ U₂
-          hinner₁ hinner₂ hφ
-            (q : CompletedTensor (E₁ := F₁) ψ)) =
-      (q : CompletedTensor (E₁ := F₁) ψ)
-  rw [completedReverse_coe, completedForward_coe]
-  exact congrArg
-    (fun r : RadicalTensor (E₁ := F₁) ψ =>
-      (r : CompletedTensor (E₁ := F₁) ψ))
-    (radicalForward_reverse
-      φ ψ σ₁ σ₂ U₁ U₂ hinner₁ hinner₂ hφ q)
+  refine ContinuousLinearMap.ext (UniformSpace.Completion.ext'
+    (ContinuousLinearMap.continuous _) (ContinuousLinearMap.continuous _) ?_)
+  intro q
+  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply,
+    LinearIsometry.coe_toContinuousLinearMap, LinearIsometry.coe_toContinuousLinearMap,
+    completedReverse_coe, completedForward_coe, radicalForward_reverse]
 
 private theorem forward_reverse_linear :
     (completedForward φ ψ σ₁ σ₂ U₁ U₂
       hinner₁ hinner₂ hφ).toLinearMap.comp
         (completedReverse φ ψ σ₁ σ₂ U₁ U₂
           hinner₁ hinner₂ hφ).toLinearMap =
-      LinearMap.id := by
-  apply LinearMap.ext
-  intro z
-  change completedForward φ ψ σ₁ σ₂ U₁ U₂
-      hinner₁ hinner₂ hφ
-        (completedReverse φ ψ σ₁ σ₂ U₁ U₂
-          hinner₁ hinner₂ hφ z) = z
-  have h := congrArg
-    (fun L : CompletedTensor (E₁ := F₁) ψ →L[ℂ]
-      CompletedTensor (E₁ := F₁) ψ => L z)
-    (forward_comp_reverse
-      φ ψ σ₁ σ₂ U₁ U₂ hinner₁ hinner₂ hφ)
-  change completedForward φ ψ σ₁ σ₂ U₁ U₂
-      hinner₁ hinner₂ hφ
-        (completedReverse φ ψ σ₁ σ₂ U₁ U₂
-          hinner₁ hinner₂ hφ z) = z at h
-  exact h
+      LinearMap.id :=
+  congrArg ContinuousLinearMap.toLinearMap
+    (forward_comp_reverse φ ψ σ₁ σ₂ U₁ U₂ hinner₁ hinner₂ hφ)
 
 private theorem reverse_forward_linear :
     (completedReverse φ ψ σ₁ σ₂ U₁ U₂
       hinner₁ hinner₂ hφ).toLinearMap.comp
         (completedForward φ ψ σ₁ σ₂ U₁ U₂
           hinner₁ hinner₂ hφ).toLinearMap =
-      LinearMap.id := by
-  apply LinearMap.ext
-  intro z
-  change completedReverse φ ψ σ₁ σ₂ U₁ U₂
-      hinner₁ hinner₂ hφ
-        (completedForward φ ψ σ₁ σ₂ U₁ U₂
-          hinner₁ hinner₂ hφ z) = z
-  have h := congrArg
-    (fun L : CompletedTensor (E₁ := E₁) φ →L[ℂ]
-      CompletedTensor (E₁ := E₁) φ => L z)
-    (reverse_comp_forward
-      φ ψ σ₁ σ₂ U₁ U₂ hinner₁ hinner₂ hφ)
-  change completedReverse φ ψ σ₁ σ₂ U₁ U₂
-      hinner₁ hinner₂ hφ
-        (completedForward φ ψ σ₁ σ₂ U₁ U₂
-          hinner₁ hinner₂ hφ z) = z at h
-  exact h
+      LinearMap.id :=
+  congrArg ContinuousLinearMap.toLinearMap
+    (reverse_comp_forward φ ψ σ₁ σ₂ U₁ U₂ hinner₁ hinner₂ hφ)
 
 /-- Let B₁, B₂, C₁ and C₂ be possibly nonunital complex C-star algebras and E₁, E₂, F₁ and F₂
 complete right Hilbert modules over their respective algebras. Let σ₁ and σ₂ be star algebra

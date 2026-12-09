@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Planning.MotionPlanning.PolygonalWorkspace
 public meta import CSLibExt.Planning.MotionPlanning.PolygonalWorkspace
+import CSLibExt.Algorithms.Lean.Geometry.PolygonTriangulation
+import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Lp.PiLp
@@ -1977,7 +1979,8 @@ This file appends after the stub and hole declarations in the test module
 namespace `Cslib.Planning.MotionPlanning.PolygonalWorkspace`.
 -/
 
-/-- Free-space witness: outer interior, outside the hole (x-3y=-3/2<0, 2x-y=9/2<5 outer-strict; 2x-y=9/2>4 violates hole half-plane 2). -/
+/-- Free-space witness: outer interior, outside the hole (x-3y=-3/2<0,
+2x-y=9/2<5 outer-strict; 2x-y=9/2>4 violates hole half-plane 2). -/
 noncomputable def holeFreePoint : plane := !₂[(3 : ℝ), (3 / 2 : ℝ)]
 
 /-! Free-space membership tests. -/
@@ -2023,5 +2026,885 @@ theorem vertexCount_oneHole : oneHoleWorkspace.vertexCount = 6 := by
 
 #print axioms frontier_holeRegion
 #print axioms oneHoleWorkspace
+
+/-! Shifted hole fixture (general-position case). -/
+
+noncomputable def hole2Region : Set plane :=
+  {p | p 0 - 3 * p 1 ≤ -3 / 4 ∧ 2 * p 0 - p 1 ≤ 9 / 2 ∧
+    7 / 4 ≤ 3 * p 0 - 4 * p 1}
+
+noncomputable def hole2Interior : Set plane :=
+  {p | p 0 - 3 * p 1 < -3 / 4 ∧ 2 * p 0 - p 1 < 9 / 2 ∧
+    7 / 4 < 3 * p 0 - 4 * p 1}
+
+noncomputable def hole2Center : plane := !₂[(53 / 20 : ℝ), (4 / 3 : ℝ)]
+
+noncomputable def h2A : plane := !₂[(33 / 20 : ℝ), (4 / 5 : ℝ)]
+noncomputable def h2B : plane := !₂[(57 / 20 : ℝ), (6 / 5 : ℝ)]
+noncomputable def h2C : plane := !₂[(13 / 4 : ℝ), (2 : ℝ)]
+noncomputable def hole2Verts : List plane := [h2A, h2B, h2C]
+
+theorem hole2_coord0_cont : Continuous (fun p : plane => p 0) :=
+  PiLp.continuous_apply 2 _ 0
+theorem hole2_coord1_cont : Continuous (fun p : plane => p 1) :=
+  PiLp.continuous_apply 2 _ 1
+
+theorem isClosed_hole2Region : IsClosed hole2Region := by
+  unfold hole2Region
+  exact IsClosed.inter
+    (isClosed_le (hole2_coord0_cont.sub (hole2_coord1_cont.const_mul 3))
+      continuous_const)
+    (IsClosed.inter
+      (isClosed_le ((hole2_coord0_cont.const_mul 2).sub hole2_coord1_cont)
+        continuous_const)
+      (isClosed_le continuous_const
+        ((hole2_coord0_cont.const_mul 3).sub
+          (hole2_coord1_cont.const_mul 4))))
+
+theorem isBounded_hole2Region : Bornology.IsBounded hole2Region := by
+  rw [Metric.isBounded_iff_subset_closedBall (0 : plane)]
+  refine ⟨8, ?_⟩
+  intro p hp
+  simp only [hole2Region, Set.mem_ofPred_eq] at hp
+  obtain ⟨h1, h2, h3⟩ := hp
+  have b0 : |p 0| ≤ 5 := by
+    rw [abs_le]
+    constructor <;> linarith
+  have b1 : |p 1| ≤ 5 := by
+    rw [abs_le]
+    constructor <;> linarith
+  have s0 : (p 0) ^ 2 ≤ 25 := by
+    obtain ⟨hlo, hhi⟩ := abs_le.mp b0
+    have h := sq_le_sq' hlo hhi
+    norm_num at h ⊢
+    linarith
+  have s1 : (p 1) ^ 2 ≤ 25 := by
+    obtain ⟨hlo, hhi⟩ := abs_le.mp b1
+    have h := sq_le_sq' hlo hhi
+    norm_num at h ⊢
+    linarith
+  have hnorm : ‖p‖ ≤ 8 := by
+    rw [EuclideanSpace.norm_eq]
+    have hsum : (∑ i, ‖p.ofLp i‖ ^ 2) = (p 0) ^ 2 + (p 1) ^ 2 := by
+      rw [Fin.sum_univ_two]
+      simp [Real.norm_eq_abs, sq_abs]
+    rw [hsum]
+    have hb : (p 0) ^ 2 + (p 1) ^ 2 ≤ 64 := by linarith
+    calc √( (p 0) ^ 2 + (p 1) ^ 2 ) ≤ √(64 : ℝ) := Real.sqrt_le_sqrt hb
+      _ = 8 := by norm_num
+  rw [Metric.mem_closedBall, dist_zero_right]
+  exact hnorm
+
+theorem hole2Center_mem : hole2Center ∈ hole2Interior := by
+  simp only [hole2Center, hole2Interior, Set.mem_ofPred_eq]
+  refine ⟨by norm_num, by norm_num, by norm_num⟩
+
+theorem isOpen_hole2Interior : IsOpen hole2Interior := by
+  unfold hole2Interior
+  exact IsOpen.inter
+    (isOpen_lt (hole2_coord0_cont.sub (hole2_coord1_cont.const_mul 3))
+      (continuous_const : Continuous fun _ : plane => (-3 / 4 : ℝ)))
+    (IsOpen.inter
+      (isOpen_lt ((hole2_coord0_cont.const_mul 2).sub hole2_coord1_cont)
+        (continuous_const : Continuous fun _ : plane => (9 / 2 : ℝ)))
+      (isOpen_lt (continuous_const : Continuous fun _ : plane => (7 / 4 : ℝ))
+        ((hole2_coord0_cont.const_mul 3).sub
+          (hole2_coord1_cont.const_mul 4))))
+
+theorem hole2Interior_subset : hole2Interior ⊆ hole2Region := by
+  intro p hp
+  simp only [hole2Interior, hole2Region, Set.mem_ofPred_eq] at hp ⊢
+  obtain ⟨a, b, c⟩ := hp
+  exact ⟨le_of_lt a, le_of_lt b, le_of_lt c⟩
+
+theorem interiorNonempty_hole2Region : (interior hole2Region).Nonempty :=
+  ⟨hole2Center,
+    interior_maximal hole2Interior_subset isOpen_hole2Interior hole2Center_mem⟩
+
+theorem h2AB_ne : h2A ≠ h2B := by
+  intro h
+  have hc := congrArg (fun p : plane => p 0) h
+  norm_num [h2A, h2B] at hc
+theorem h2AC_ne : h2A ≠ h2C := by
+  intro h
+  have hc := congrArg (fun p : plane => p 0) h
+  norm_num [h2A, h2C] at hc
+theorem h2BC_ne : h2B ≠ h2C := by
+  intro h
+  have hc := congrArg (fun p : plane => p 0) h
+  norm_num [h2B, h2C] at hc
+theorem h2CA_ne : h2C ≠ h2A := fun h => h2AC_ne h.symm
+
+theorem nodup_hole2Verts : List.Nodup hole2Verts := by
+  simp [hole2Verts, List.nodup_cons, h2AB_ne, h2AC_ne, h2BC_ne]
+
+theorem len_ge_hole2Verts : 3 ≤ hole2Verts.length := by
+  simp [hole2Verts]
+
+theorem cyclicEdges_hole2Verts :
+    cyclicEdges hole2Verts = [(h2A, h2B), (h2B, h2C), (h2C, h2A)] := by
+  rfl
+
+theorem noZero_hole2Verts : ∀ e ∈ cyclicEdges hole2Verts, e.1 ≠ e.2 := by
+  intro e he
+  rw [cyclicEdges_hole2Verts] at he
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+  rcases he with rfl | rfl | rfl
+  · exact h2AB_ne
+  · exact h2BC_ne
+  · exact h2CA_ne
+noncomputable def hole2L1 : Set plane := {p | p 0 - 3 * p 1 = -3 / 4}
+noncomputable def hole2L2 : Set plane := {p | 2 * p 0 - p 1 = 9 / 2}
+noncomputable def hole2L3 : Set plane := {p | 3 * p 0 - 4 * p 1 = 7 / 4}
+
+theorem convex_hole2L1 : Convex ℝ hole2L1 := by
+  intro x hx y hy a b ha hb hab
+  simp only [hole2L1, Set.mem_ofPred_eq] at hx hy ⊢
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at ⊢
+  have h : (a * x 0 + b * y 0) - 3 * (a * x 1 + b * y 1)
+      = a * (x 0 - 3 * x 1) + b * (y 0 - 3 * y 1) := by ring
+  rw [h, hx, hy]
+  linarith
+
+theorem convex_hole2L2 : Convex ℝ hole2L2 := by
+  intro x hx y hy a b ha hb hab
+  simp only [hole2L2, Set.mem_ofPred_eq] at hx hy ⊢
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at ⊢
+  have h : 2 * (a * x 0 + b * y 0) - (a * x 1 + b * y 1)
+      = a * (2 * x 0 - x 1) + b * (2 * y 0 - y 1) := by ring
+  rw [h, hx, hy]
+  linarith
+
+theorem convex_hole2L3 : Convex ℝ hole2L3 := by
+  intro x hx y hy a b ha hb hab
+  simp only [hole2L3, Set.mem_ofPred_eq] at hx hy ⊢
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at ⊢
+  have h : 3 * (a * x 0 + b * y 0) - 4 * (a * x 1 + b * y 1)
+      = a * (3 * x 0 - 4 * x 1) + b * (3 * y 0 - 4 * y 1) := by ring
+  rw [h, hx, hy]
+  linarith
+
+theorem h2A_L1 : h2A ∈ hole2L1 := by simp [h2A, hole2L1]; norm_num
+theorem h2B_L1 : h2B ∈ hole2L1 := by simp [h2B, hole2L1]; norm_num
+theorem h2B_L2 : h2B ∈ hole2L2 := by simp [h2B, hole2L2]; norm_num
+theorem h2C_L2 : h2C ∈ hole2L2 := by simp [h2C, hole2L2]; norm_num
+theorem h2C_L3 : h2C ∈ hole2L3 := by simp [h2C, hole2L3]; norm_num
+theorem h2A_L3 : h2A ∈ hole2L3 := by simp [h2A, hole2L3]; norm_num
+
+theorem seg_AB_sub_hole2L1 : segment ℝ h2A h2B ⊆ hole2L1 :=
+  convex_hole2L1.segment_subset h2A_L1 h2B_L1
+theorem seg_BC_sub_hole2L2 : segment ℝ h2B h2C ⊆ hole2L2 :=
+  convex_hole2L2.segment_subset h2B_L2 h2C_L2
+theorem seg_CA_sub_hole2L3 : segment ℝ h2C h2A ⊆ hole2L3 :=
+  convex_hole2L3.segment_subset h2C_L3 h2A_L3
+
+theorem point_eq_h2B_of_lines (p : plane)
+    (l1 : p 0 - 3 * p 1 = -3 / 4) (l2 : 2 * p 0 - p 1 = 9 / 2) :
+    p = h2B := by
+  have e0 : p 0 = 57 / 20 := by linarith
+  have e1 : p 1 = 6 / 5 := by linarith
+  have hb0 : h2B 0 = 57 / 20 := by simp [h2B]
+  have hb1 : h2B 1 = 6 / 5 := by simp [h2B]
+  apply PiLp.ext
+  intro i
+  fin_cases i
+  · simp only [Fin.mk_zero]
+    rw [e0, hb0]
+  · simp only [Fin.mk_one]
+    rw [e1, hb1]
+
+theorem point_eq_h2A_of_lines (p : plane)
+    (l1 : p 0 - 3 * p 1 = -3 / 4) (l3 : 3 * p 0 - 4 * p 1 = 7 / 4) :
+    p = h2A := by
+  have e0 : p 0 = 33 / 20 := by linarith
+  have e1 : p 1 = 4 / 5 := by linarith
+  have ha0 : h2A 0 = 33 / 20 := by simp [h2A]
+  have ha1 : h2A 1 = 4 / 5 := by simp [h2A]
+  apply PiLp.ext
+  intro i
+  fin_cases i
+  · simp only [Fin.mk_zero]
+    rw [e0, ha0]
+  · simp only [Fin.mk_one]
+    rw [e1, ha1]
+
+theorem point_eq_h2C_of_lines (p : plane)
+    (l2 : 2 * p 0 - p 1 = 9 / 2) (l3 : 3 * p 0 - 4 * p 1 = 7 / 4) :
+    p = h2C := by
+  have e0 : p 0 = 13 / 4 := by linarith
+  have e1 : p 1 = 2 := by linarith
+  have hc0 : h2C 0 = 13 / 4 := by simp [h2C]
+  have hc1 : h2C 1 = 2 := by simp [h2C]
+  apply PiLp.ext
+  intro i
+  fin_cases i
+  · simp only [Fin.mk_zero]
+    rw [e0, hc0]
+  · simp only [Fin.mk_one]
+    rw [e1, hc1]
+
+theorem seg_inter_hole2_AB_BC :
+    segment ℝ h2A h2B ∩ segment ℝ h2B h2C = {h2B} := by
+  apply Set.eq_singleton_iff_unique_mem.mpr
+  constructor
+  · exact ⟨right_mem_segment ℝ h2A h2B, left_mem_segment ℝ h2B h2C⟩
+  · intro p hp
+    obtain ⟨hp1, hp2⟩ := hp
+    have q1 := seg_AB_sub_hole2L1 hp1
+    have q2 := seg_BC_sub_hole2L2 hp2
+    simp only [hole2L1, hole2L2, Set.mem_ofPred_eq] at q1 q2
+    exact point_eq_h2B_of_lines p q1 q2
+
+theorem seg_inter_hole2_AB_CA :
+    segment ℝ h2A h2B ∩ segment ℝ h2C h2A = {h2A} := by
+  apply Set.eq_singleton_iff_unique_mem.mpr
+  constructor
+  · exact ⟨left_mem_segment ℝ h2A h2B, right_mem_segment ℝ h2C h2A⟩
+  · intro p hp
+    obtain ⟨hp1, hp2⟩ := hp
+    have q1 := seg_AB_sub_hole2L1 hp1
+    have q3 := seg_CA_sub_hole2L3 hp2
+    simp only [hole2L1, hole2L3, Set.mem_ofPred_eq] at q1 q3
+    exact point_eq_h2A_of_lines p q1 q3
+
+theorem seg_inter_hole2_BC_CA :
+    segment ℝ h2B h2C ∩ segment ℝ h2C h2A = {h2C} := by
+  apply Set.eq_singleton_iff_unique_mem.mpr
+  constructor
+  · exact ⟨right_mem_segment ℝ h2B h2C, left_mem_segment ℝ h2C h2A⟩
+  · intro p hp
+    obtain ⟨hp1, hp2⟩ := hp
+    have q2 := seg_BC_sub_hole2L2 hp1
+    have q3 := seg_CA_sub_hole2L3 hp2
+    simp only [hole2L2, hole2L3, Set.mem_ofPred_eq] at q2 q3
+    exact point_eq_h2C_of_lines p q2 q3
+
+theorem simple_hole2Verts : PolySimple hole2Verts := by
+  refine ⟨len_ge_hole2Verts, nodup_hole2Verts, noZero_hole2Verts, ?_⟩
+  intro i j hi hj hne
+  have hi3 : i < 3 := hi
+  have hj3 : j < 3 := hj
+  interval_cases i <;> interval_cases j
+  · exact absurd rfl hne
+  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
+    · show ∃ p ∈ (({h2A, h2B} : Set plane) ∩ ({h2B, h2C} : Set plane)),
+        (segment ℝ h2A h2B ∩ segment ℝ h2B h2C : Set plane) = {p}
+      exact ⟨h2B, by simp, seg_inter_hole2_AB_BC⟩
+    · show edgeAdjacent 0 1 3
+      unfold edgeAdjacent
+      decide
+  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
+    · show ∃ p ∈ (({h2A, h2B} : Set plane) ∩ ({h2C, h2A} : Set plane)),
+        (segment ℝ h2A h2B ∩ segment ℝ h2C h2A : Set plane) = {p}
+      exact ⟨h2A, by simp, seg_inter_hole2_AB_CA⟩
+    · show edgeAdjacent 0 2 3
+      unfold edgeAdjacent
+      decide
+  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
+    · show ∃ p ∈ (({h2B, h2C} : Set plane) ∩ ({h2A, h2B} : Set plane)),
+        (segment ℝ h2B h2C ∩ segment ℝ h2A h2B : Set plane) = {p}
+      refine ⟨h2B, by simp, ?_⟩
+      rw [Set.inter_comm]
+      exact seg_inter_hole2_AB_BC
+    · show edgeAdjacent 1 0 3
+      unfold edgeAdjacent
+      decide
+  · exact absurd rfl hne
+  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
+    · show ∃ p ∈ (({h2B, h2C} : Set plane) ∩ ({h2C, h2A} : Set plane)),
+        (segment ℝ h2B h2C ∩ segment ℝ h2C h2A : Set plane) = {p}
+      exact ⟨h2C, by simp, seg_inter_hole2_BC_CA⟩
+    · show edgeAdjacent 1 2 3
+      unfold edgeAdjacent
+      decide
+  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
+    · show ∃ p ∈ (({h2C, h2A} : Set plane) ∩ ({h2A, h2B} : Set plane)),
+        (segment ℝ h2C h2A ∩ segment ℝ h2A h2B : Set plane) = {p}
+      refine ⟨h2A, by simp, ?_⟩
+      rw [Set.inter_comm]
+      exact seg_inter_hole2_AB_CA
+    · show edgeAdjacent 2 0 3
+      unfold edgeAdjacent
+      decide
+  · refine ⟨fun _ => ?_, fun h => absurd ?_ h⟩
+    · show ∃ p ∈ (({h2C, h2A} : Set plane) ∩ ({h2B, h2C} : Set plane)),
+        (segment ℝ h2C h2A ∩ segment ℝ h2B h2C : Set plane) = {p}
+      refine ⟨h2C, by simp, ?_⟩
+      rw [Set.inter_comm]
+      exact seg_inter_hole2_BC_CA
+    · show edgeAdjacent 2 1 3
+      unfold edgeAdjacent
+      decide
+  · exact absurd rfl hne
+def hole2_e0 : plane := !₂[(1 : ℝ), (0 : ℝ)]
+theorem hole2_e0_norm : ‖hole2_e0‖ = 1 := by
+  simp [hole2_e0, EuclideanSpace.norm_eq, Fin.sum_univ_two]
+
+def hole2_d3 : plane := !₂[(-1 : ℝ), (0 : ℝ)]
+theorem norm_hole2_d3 : ‖hole2_d3‖ = 1 := by
+  simp [hole2_d3, EuclideanSpace.norm_eq, Fin.sum_univ_two]
+
+theorem not_interior_of_hole2L1_eq (p : plane)
+    (heq : p 0 - 3 * p 1 = -3 / 4) : p ∉ interior hole2Region := by
+  intro hmem
+  rw [mem_interior_iff_mem_nhds, Metric.mem_nhds_iff] at hmem
+  obtain ⟨ε, hεpos, hball⟩ := hmem
+  set q := p + (ε / 2) • hole2_e0 with hq
+  have hqball : q ∈ Metric.ball p ε := by
+    rw [Metric.mem_ball, dist_eq_norm]
+    have hsub : q - p = (ε / 2) • hole2_e0 := by simp [hq]
+    rw [hsub, norm_smul, Real.norm_eq_abs, hole2_e0_norm, mul_one]
+    rw [abs_of_pos (by linarith : (0 : ℝ) < ε / 2)]
+    linarith
+  have hqout : q ∉ hole2Region := by
+    simp only [hole2Region, Set.mem_ofPred_eq]
+    intro h
+    obtain ⟨h1, _h2, _h3⟩ := h
+    have e0 : q 0 = p 0 + ε / 2 := by
+      simp [hq, PiLp.add_apply, PiLp.smul_apply, hole2_e0]
+    have e1 : q 1 = p 1 := by
+      simp [hq, PiLp.add_apply, PiLp.smul_apply, hole2_e0]
+    rw [e0, e1] at h1
+    linarith
+  exact hqout (hball hqball)
+
+theorem not_interior_of_hole2L2_eq (p : plane)
+    (heq : 2 * p 0 - p 1 = 9 / 2) : p ∉ interior hole2Region := by
+  intro hmem
+  rw [mem_interior_iff_mem_nhds, Metric.mem_nhds_iff] at hmem
+  obtain ⟨ε, hεpos, hball⟩ := hmem
+  set q := p + (ε / 2) • hole2_e0 with hq
+  have hqball : q ∈ Metric.ball p ε := by
+    rw [Metric.mem_ball, dist_eq_norm]
+    have hsub : q - p = (ε / 2) • hole2_e0 := by simp [hq]
+    rw [hsub, norm_smul, Real.norm_eq_abs, hole2_e0_norm, mul_one]
+    rw [abs_of_pos (by linarith : (0 : ℝ) < ε / 2)]
+    linarith
+  have hqout : q ∉ hole2Region := by
+    simp only [hole2Region, Set.mem_ofPred_eq]
+    intro h
+    obtain ⟨_h1, h2, _h3⟩ := h
+    have e0 : q 0 = p 0 + ε / 2 := by
+      simp [hq, PiLp.add_apply, PiLp.smul_apply, hole2_e0]
+    have e1 : q 1 = p 1 := by
+      simp [hq, PiLp.add_apply, PiLp.smul_apply, hole2_e0]
+    rw [e0, e1] at h2
+    linarith
+  exact hqout (hball hqball)
+
+theorem not_interior_of_hole2L3_eq (p : plane)
+    (heq : 3 * p 0 - 4 * p 1 = 7 / 4) : p ∉ interior hole2Region := by
+  intro hmem
+  rw [mem_interior_iff_mem_nhds, Metric.mem_nhds_iff] at hmem
+  obtain ⟨ε, hεpos, hball⟩ := hmem
+  set q := p + (ε / 2) • hole2_d3 with hq
+  have hqball : q ∈ Metric.ball p ε := by
+    rw [Metric.mem_ball, dist_eq_norm]
+    have hsub : q - p = (ε / 2) • hole2_d3 := by simp [hq]
+    rw [hsub, norm_smul, Real.norm_eq_abs, norm_hole2_d3, mul_one]
+    rw [abs_of_pos (by linarith : (0 : ℝ) < ε / 2)]
+    linarith
+  have hqout : q ∉ hole2Region := by
+    simp only [hole2Region, Set.mem_ofPred_eq]
+    intro h
+    obtain ⟨_h1, _h2, h3⟩ := h
+    have e0 : q 0 = p 0 - ε / 2 := by
+      simp [hq, PiLp.add_apply, PiLp.smul_apply, hole2_d3]
+      ring
+    have e1 : q 1 = p 1 := by
+      simp [hq, PiLp.add_apply, PiLp.smul_apply, hole2_d3]
+    rw [e0, e1] at h3
+    linarith
+  exact hqout (hball hqball)
+
+theorem interior_hole2Region_eq : interior hole2Region = hole2Interior := by
+  apply Set.Subset.antisymm
+  · intro p hp
+    have hmem : p ∈ hole2Region := interior_subset hp
+    simp only [hole2Region, Set.mem_ofPred_eq] at hmem
+    simp only [hole2Interior, Set.mem_ofPred_eq]
+    obtain ⟨h1, h2, h3⟩ := hmem
+    refine ⟨?_, ?_, ?_⟩
+    · rcases lt_or_eq_of_le h1 with hlt | heq
+      · exact hlt
+      · exact absurd hp (not_interior_of_hole2L1_eq p heq)
+    · rcases lt_or_eq_of_le h2 with hlt | heq
+      · exact hlt
+      · exact absurd hp (not_interior_of_hole2L2_eq p heq)
+    · rcases lt_or_eq_of_le h3 with hlt | heq
+      · exact hlt
+      · exact absurd hp (not_interior_of_hole2L3_eq p heq.symm)
+  · exact interior_maximal hole2Interior_subset isOpen_hole2Interior
+
+noncomputable def hole2H1 : Set plane := {p | p 0 - 3 * p 1 ≤ -3 / 4}
+noncomputable def hole2H2 : Set plane := {p | 2 * p 0 - p 1 ≤ 9 / 2}
+noncomputable def hole2H3 : Set plane := {p | 7 / 4 ≤ 3 * p 0 - 4 * p 1}
+
+theorem convex_hole2H1 : Convex ℝ hole2H1 := by
+  intro x hx y hy a b ha hb hab
+  simp only [hole2H1, Set.mem_ofPred_eq] at hx hy ⊢
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at ⊢
+  have h : (a * x 0 + b * y 0) - 3 * (a * x 1 + b * y 1)
+      = a * (x 0 - 3 * x 1) + b * (y 0 - 3 * y 1) := by ring
+  rw [h]
+  have i1 : a * (x 0 - 3 * x 1) ≤ a * (-3 / 4) :=
+    mul_le_mul_of_nonneg_left hx ha
+  have i2 : b * (y 0 - 3 * y 1) ≤ b * (-3 / 4) :=
+    mul_le_mul_of_nonneg_left hy hb
+  have i3 : a * (x 0 - 3 * x 1) + b * (y 0 - 3 * y 1) ≤
+      a * (-3 / 4) + b * (-3 / 4) := add_le_add i1 i2
+  have i4 : a * (-3 / 4 : ℝ) + b * (-3 / 4) = -3 / 4 := by
+    have h4 : a * (-3 / 4 : ℝ) + b * (-3 / 4) = (-3 / 4) * (a + b) := by ring
+    rw [h4, hab]
+    norm_num
+  linarith
+
+theorem convex_hole2H2 : Convex ℝ hole2H2 := by
+  intro x hx y hy a b ha hb hab
+  simp only [hole2H2, Set.mem_ofPred_eq] at hx hy ⊢
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at ⊢
+  have h : 2 * (a * x 0 + b * y 0) - (a * x 1 + b * y 1)
+      = a * (2 * x 0 - x 1) + b * (2 * y 0 - y 1) := by ring
+  rw [h]
+  have i1 : a * (2 * x 0 - x 1) ≤ a * (9 / 2) :=
+    mul_le_mul_of_nonneg_left hx ha
+  have i2 : b * (2 * y 0 - y 1) ≤ b * (9 / 2) :=
+    mul_le_mul_of_nonneg_left hy hb
+  have i3 : a * (2 * x 0 - x 1) + b * (2 * y 0 - y 1) ≤
+      a * (9 / 2) + b * (9 / 2) := add_le_add i1 i2
+  have i4 : a * (9 / 2 : ℝ) + b * (9 / 2) = 9 / 2 := by
+    have h4 : a * (9 / 2 : ℝ) + b * (9 / 2) = (a + b) * (9 / 2) := by ring
+    rw [h4, hab]
+    norm_num
+  linarith
+
+theorem convex_hole2H3 : Convex ℝ hole2H3 := by
+  intro x hx y hy a b ha hb hab
+  simp only [hole2H3, Set.mem_ofPred_eq] at hx hy ⊢
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at ⊢
+  have h : 3 * (a * x 0 + b * y 0) - 4 * (a * x 1 + b * y 1)
+      = a * (3 * x 0 - 4 * x 1) + b * (3 * y 0 - 4 * y 1) := by ring
+  rw [h]
+  have i1 : a * (7 / 4 : ℝ) ≤ a * (3 * x 0 - 4 * x 1) :=
+    mul_le_mul_of_nonneg_left hx ha
+  have i2 : b * (7 / 4 : ℝ) ≤ b * (3 * y 0 - 4 * y 1) :=
+    mul_le_mul_of_nonneg_left hy hb
+  have i3 : a * (7 / 4 : ℝ) + b * (7 / 4) ≤
+      a * (3 * x 0 - 4 * x 1) + b * (3 * y 0 - 4 * y 1) :=
+    add_le_add i1 i2
+  have i4 : a * (7 / 4 : ℝ) + b * (7 / 4) = 7 / 4 := by
+    have h4 : a * (7 / 4 : ℝ) + b * (7 / 4) = (a + b) * (7 / 4) := by ring
+    rw [h4, hab]
+    norm_num
+  linarith
+
+theorem hole2Region_eq_inter : hole2Region = hole2H1 ∩ (hole2H2 ∩ hole2H3) := by
+  ext p
+  simp [hole2Region, hole2H1, hole2H2, hole2H3]
+
+theorem convex_hole2Region : Convex ℝ hole2Region := by
+  rw [hole2Region_eq_inter]
+  exact convex_hole2H1.inter (convex_hole2H2.inter convex_hole2H3)
+
+theorem h2A_mem_hole2 : h2A ∈ hole2Region := by
+  simp only [hole2Region, Set.mem_ofPred_eq, h2A]
+  refine ⟨by norm_num, by norm_num, by norm_num⟩
+theorem h2B_mem_hole2 : h2B ∈ hole2Region := by
+  simp only [hole2Region, Set.mem_ofPred_eq, h2B]
+  refine ⟨by norm_num, by norm_num, by norm_num⟩
+theorem h2C_mem_hole2 : h2C ∈ hole2Region := by
+  simp only [hole2Region, Set.mem_ofPred_eq, h2C]
+  refine ⟨by norm_num, by norm_num, by norm_num⟩
+
+theorem seg_AB_sub_hole2 : segment ℝ h2A h2B ⊆ hole2Region :=
+  convex_hole2Region.segment_subset h2A_mem_hole2 h2B_mem_hole2
+theorem seg_BC_sub_hole2 : segment ℝ h2B h2C ⊆ hole2Region :=
+  convex_hole2Region.segment_subset h2B_mem_hole2 h2C_mem_hole2
+theorem seg_CA_sub_hole2 : segment ℝ h2C h2A ⊆ hole2Region :=
+  convex_hole2Region.segment_subset h2C_mem_hole2 h2A_mem_hole2
+theorem mem_seg_hole2_AB_of_L1 (p : plane)
+    (heq : p 0 - 3 * p 1 = -3 / 4)
+    (h2 : 2 * p 0 - p 1 ≤ 9 / 2)
+    (h3 : 7 / 4 ≤ 3 * p 0 - 4 * p 1) : p ∈ segment ℝ h2A h2B := by
+  have hlo : 33 / 20 ≤ p 0 := by linarith
+  have hhi : p 0 ≤ 57 / 20 := by linarith
+  set t : ℝ := (p 0 - 33 / 20) / (6 / 5) with ht
+  have ht0 : 0 ≤ t := by
+    rw [ht]
+    apply div_nonneg _ (by norm_num)
+    linarith
+  have ht1 : t ≤ 1 := by
+    rw [ht]
+    have h6 : (0 : ℝ) < 6 / 5 := by norm_num
+    rw [div_le_one h6]
+    linarith
+  have hmem : (AffineMap.lineMap h2A h2B) t ∈ segment ℝ h2A h2B :=
+    lineMap_mem_segment ℝ h2A h2B ⟨ht0, ht1⟩
+  have hpeq : p = (AffineMap.lineMap h2A h2B) t := by
+    rw [AffineMap.lineMap_apply, vadd_eq_add, vsub_eq_sub]
+    apply PiLp.ext
+    intro i
+    fin_cases i
+    · simp only [Fin.mk_zero]
+      simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
+      have hb0 : h2B 0 = 57 / 20 := by simp [h2B]
+      have ha0 : h2A 0 = 33 / 20 := by simp [h2A]
+      rw [hb0, ha0, ht]
+      field_simp
+      ring
+    · simp only [Fin.mk_one]
+      simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
+      have hb1 : h2B 1 = 6 / 5 := by simp [h2B]
+      have ha1 : h2A 1 = 4 / 5 := by simp [h2A]
+      rw [hb1, ha1, ht]
+      field_simp
+      linarith
+  rw [hpeq]
+  exact hmem
+
+theorem mem_seg_hole2_BC_of_L2 (p : plane)
+    (h1 : p 0 - 3 * p 1 ≤ -3 / 4)
+    (heq : 2 * p 0 - p 1 = 9 / 2)
+    (h3 : 7 / 4 ≤ 3 * p 0 - 4 * p 1) : p ∈ segment ℝ h2B h2C := by
+  have hlo : 57 / 20 ≤ p 0 := by linarith
+  have hhi : p 0 ≤ 13 / 4 := by linarith
+  set t : ℝ := (p 0 - 57 / 20) / (2 / 5) with ht
+  have ht0 : 0 ≤ t := by
+    rw [ht]
+    apply div_nonneg _ (by norm_num)
+    linarith
+  have ht1 : t ≤ 1 := by
+    rw [ht]
+    have h6 : (0 : ℝ) < 2 / 5 := by norm_num
+    rw [div_le_one h6]
+    linarith
+  have hmem : (AffineMap.lineMap h2B h2C) t ∈ segment ℝ h2B h2C :=
+    lineMap_mem_segment ℝ h2B h2C ⟨ht0, ht1⟩
+  have hpeq : p = (AffineMap.lineMap h2B h2C) t := by
+    rw [AffineMap.lineMap_apply, vadd_eq_add, vsub_eq_sub]
+    apply PiLp.ext
+    intro i
+    fin_cases i
+    · simp only [Fin.mk_zero]
+      simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
+      have hc0 : h2C 0 = 13 / 4 := by simp [h2C]
+      have hb0 : h2B 0 = 57 / 20 := by simp [h2B]
+      rw [hc0, hb0, ht]
+      field_simp
+      ring
+    · simp only [Fin.mk_one]
+      simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
+      have hc1 : h2C 1 = 2 := by simp [h2C]
+      have hb1 : h2B 1 = 6 / 5 := by simp [h2B]
+      rw [hc1, hb1, ht]
+      field_simp
+      linarith
+  rw [hpeq]
+  exact hmem
+
+theorem mem_seg_hole2_CA_of_L3 (p : plane)
+    (h1 : p 0 - 3 * p 1 ≤ -3 / 4)
+    (h2 : 2 * p 0 - p 1 ≤ 9 / 2)
+    (heq : 3 * p 0 - 4 * p 1 = 7 / 4) : p ∈ segment ℝ h2C h2A := by
+  have hlo : 33 / 20 ≤ p 0 := by linarith
+  have hhi : p 0 ≤ 13 / 4 := by linarith
+  set t : ℝ := (13 / 4 - p 0) / (8 / 5) with ht
+  have ht0 : 0 ≤ t := by
+    rw [ht]
+    apply div_nonneg _ (by norm_num)
+    linarith
+  have ht1 : t ≤ 1 := by
+    rw [ht]
+    have h6 : (0 : ℝ) < 8 / 5 := by norm_num
+    rw [div_le_one h6]
+    linarith
+  have hmem : (AffineMap.lineMap h2C h2A) t ∈ segment ℝ h2C h2A :=
+    lineMap_mem_segment ℝ h2C h2A ⟨ht0, ht1⟩
+  have hpeq : p = (AffineMap.lineMap h2C h2A) t := by
+    rw [AffineMap.lineMap_apply, vadd_eq_add, vsub_eq_sub]
+    apply PiLp.ext
+    intro i
+    fin_cases i
+    · simp only [Fin.mk_zero]
+      simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
+      have ha0 : h2A 0 = 33 / 20 := by simp [h2A]
+      have hc0 : h2C 0 = 13 / 4 := by simp [h2C]
+      rw [ha0, hc0, ht]
+      field_simp
+      ring
+    · simp only [Fin.mk_one]
+      simp only [PiLp.add_apply, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
+      have ha1 : h2A 1 = 4 / 5 := by simp [h2A]
+      have hc1 : h2C 1 = 2 := by simp [h2C]
+      rw [ha1, hc1, ht]
+      field_simp
+      linarith
+  rw [hpeq]
+  exact hmem
+
+theorem frontier_hole2Region_eq :
+    frontier hole2Region = hole2Region \ hole2Interior := by
+  have h : frontier hole2Region =
+      closure hole2Region \ interior hole2Region := rfl
+  rw [h, isClosed_hole2Region.closure_eq, interior_hole2Region_eq]
+
+theorem hole2_edge_AB_mem : (h2A, h2B) ∈ cyclicEdges hole2Verts := by
+  rw [cyclicEdges_hole2Verts]
+  simp
+theorem hole2_edge_BC_mem : (h2B, h2C) ∈ cyclicEdges hole2Verts := by
+  rw [cyclicEdges_hole2Verts]
+  simp
+theorem hole2_edge_CA_mem : (h2C, h2A) ∈ cyclicEdges hole2Verts := by
+  rw [cyclicEdges_hole2Verts]
+  simp
+
+theorem boundary_subset_hole2Frontier :
+    boundarySet hole2Verts ⊆ frontier hole2Region := by
+  intro p hp
+  simp only [boundarySet, Set.mem_ofPred_eq] at hp
+  obtain ⟨e, he, hmem⟩ := hp
+  rw [cyclicEdges_hole2Verts] at he
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+  rw [frontier_hole2Region_eq]
+  simp only [Set.mem_sdiff]
+  rcases he with rfl | rfl | rfl
+  · refine ⟨seg_AB_sub_hole2 hmem, ?_⟩
+    have hline := seg_AB_sub_hole2L1 hmem
+    simp only [hole2L1, Set.mem_ofPred_eq] at hline
+    intro h
+    simp only [hole2Interior, Set.mem_ofPred_eq] at h
+    obtain ⟨s1, _s2, _s3⟩ := h
+    linarith
+  · refine ⟨seg_BC_sub_hole2 hmem, ?_⟩
+    have hline := seg_BC_sub_hole2L2 hmem
+    simp only [hole2L2, Set.mem_ofPred_eq] at hline
+    intro h
+    simp only [hole2Interior, Set.mem_ofPred_eq] at h
+    obtain ⟨_s1, s2, _s3⟩ := h
+    linarith
+  · refine ⟨seg_CA_sub_hole2 hmem, ?_⟩
+    have hline := seg_CA_sub_hole2L3 hmem
+    simp only [hole2L3, Set.mem_ofPred_eq] at hline
+    intro h
+    simp only [hole2Interior, Set.mem_ofPred_eq] at h
+    obtain ⟨_s1, _s2, s3⟩ := h
+    linarith
+
+theorem frontier_subset_hole2Boundary :
+    frontier hole2Region ⊆ boundarySet hole2Verts := by
+  intro p hp
+  rw [frontier_hole2Region_eq] at hp
+  simp only [Set.mem_sdiff] at hp
+  obtain ⟨hreg, hnout⟩ := hp
+  simp only [hole2Region, Set.mem_ofPred_eq] at hreg
+  obtain ⟨h1, h2, h3⟩ := hreg
+  simp only [boundarySet, Set.mem_ofPred_eq]
+  by_cases hs1 : p 0 - 3 * p 1 < -3 / 4
+  · by_cases hs2 : 2 * p 0 - p 1 < 9 / 2
+    · by_cases hs3 : (7 / 4 : ℝ) < 3 * p 0 - 4 * p 1
+      · exfalso
+        apply hnout
+        simp only [hole2Interior, Set.mem_ofPred_eq]
+        exact ⟨hs1, hs2, hs3⟩
+      · have heq3 : 3 * p 0 - 4 * p 1 = 7 / 4 :=
+          le_antisymm (not_lt.mp hs3) h3
+        exact ⟨(h2C, h2A), hole2_edge_CA_mem,
+          mem_seg_hole2_CA_of_L3 p h1 h2 heq3⟩
+    · have heq2 : 2 * p 0 - p 1 = 9 / 2 :=
+        le_antisymm h2 (not_lt.mp hs2)
+      exact ⟨(h2B, h2C), hole2_edge_BC_mem,
+        mem_seg_hole2_BC_of_L2 p h1 heq2 h3⟩
+  · have heq1 : p 0 - 3 * p 1 = -3 / 4 :=
+      le_antisymm h1 (not_lt.mp hs1)
+    exact ⟨(h2A, h2B), hole2_edge_AB_mem,
+      mem_seg_hole2_AB_of_L1 p heq1 h2 h3⟩
+
+theorem frontier_hole2Region :
+    frontier hole2Region = boundarySet hole2Verts :=
+  Set.Subset.antisymm frontier_subset_hole2Boundary
+    boundary_subset_hole2Frontier
+noncomputable def hole2Poly : Poly where
+  vertices := hole2Verts
+  region := hole2Region
+  boundary_eq := frontier_hole2Region
+  closed_region := isClosed_hole2Region
+  bounded := isBounded_hole2Region
+  interior_nonempty := interiorNonempty_hole2Region
+  simple := simple_hole2Verts
+
+theorem hole2Region_subset_slantInterior : hole2Region ⊆ slantTriInterior := by
+  intro p hp
+  simp only [hole2Region, Set.mem_ofPred_eq] at hp
+  simp only [slantTriInterior, Set.mem_ofPred_eq]
+  obtain ⟨h1, h2, h3⟩ := hp
+  refine ⟨by linarith, by linarith, by linarith⟩
+
+theorem hole2_inside_proof :
+    ∀ h ∈ ([hole2Poly] : List Poly),
+      closure h.region ⊆ interior slantTriPoly.region := by
+  intro h he
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+  subst he
+  show closure hole2Region ⊆ interior slantTriRegion
+  rw [isClosed_hole2Region.closure_eq, frontier_interior_eq]
+  exact hole2Region_subset_slantInterior
+
+theorem holes2_disjoint_proof :
+    List.Pairwise
+      (fun h₁ h₂ => Disjoint (closure h₁.region) (closure h₂.region))
+      ([hole2Poly] : List Poly) := by
+  simp
+
+noncomputable def gpHoleWorkspace : Workspace where
+  outer := slantTriPoly
+  holes := [hole2Poly]
+  hole_inside := hole2_inside_proof
+  holes_disjoint := holes2_disjoint_proof
+
+#print axioms frontier_hole2Region
+#print axioms gpHoleWorkspace
+
+/-! ## Triangulating the slanted triangle
+
+Keep this regression with its existing test fixture. No private declarations are imported into
+another module. The single closed triangular face covers the polygon, and its only sides are the
+three boundary sides, including the closing side from the last vertex to the first. -/
+
+namespace TriangulationFixture
+
+open Cslib.Algorithms.Lean.Geometry.PolygonTriangulation
+
+private theorem tri_len : slantTriPoly.vertices.length = 3 := rfl
+
+private theorem region_eq : slantTriPoly.region = slantTriRegion := rfl
+
+private theorem get0 : slantTriPoly.vertices.get ⟨0, by decide⟩ = slA := rfl
+private theorem get1 : slantTriPoly.vertices.get ⟨1, by decide⟩ = slB := rfl
+private theorem get2 : slantTriPoly.vertices.get ⟨2, by decide⟩ = slC := rfl
+
+private theorem vertex_cases (i : Vertex slantTriPoly) :
+    i = ⟨0, by decide⟩ ∨ i = ⟨1, by decide⟩ ∨ i = ⟨2, by decide⟩ := by
+  obtain ⟨n, hn⟩ := i
+  have h3 : n < 3 := hn
+  interval_cases n <;> simp
+
+private theorem mid_mem (x y : plane) :
+    (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y ∈ openSegment ℝ x y :=
+  ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, rfl⟩
+
+-- Each midpoint between distinct vertices is on a boundary side, not in the interior.
+private theorem no_diagonal (d : Finset (Vertex slantTriPoly)) : ¬ IsDiagonal slantTriPoly d := by
+  rintro ⟨i, j, hij, -, hin⟩
+  have hm := hin (mid_mem _ _)
+  rw [region_eq, frontier_interior_eq] at hm
+  rcases vertex_cases i with rfl | rfl | rfl <;> rcases vertex_cases j with rfl | rfl | rfl
+  all_goals first
+    | exact hij rfl
+    | (simp only [get0, get1, get2] at hm
+       simp [slantTriInterior, slA, slB, slC] at hm
+       norm_num at hm)
+
+private theorem convex_slantTriRegion : Convex ℝ slantTriRegion := by
+  intro x hx y hy a b ha hb hab
+  simp only [slantTriRegion, Set.mem_ofPred_eq] at hx hy ⊢
+  obtain ⟨x1, x2, x3⟩ := hx
+  obtain ⟨y1, y2, y3⟩ := hy
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  exact ⟨by nlinarith, by nlinarith, by nlinarith⟩
+
+private theorem vertexSet_univ : vertexSet slantTriPoly Finset.univ = {slA, slB, slC} := by
+  ext x
+  simp only [vertexSet, Finset.coe_univ, Set.image_univ, Set.mem_range, Set.mem_insert_iff,
+    Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, rfl⟩
+    rcases vertex_cases i with rfl | rfl | rfl
+    exacts [Or.inl rfl, Or.inr (Or.inl rfl), Or.inr (Or.inr rfl)]
+  · rintro (rfl | rfl | rfl)
+    exacts [⟨_, get0⟩, ⟨_, get1⟩, ⟨_, get2⟩]
+
+private theorem face_univ : face slantTriPoly Finset.univ = slantTriRegion := by
+  rw [face, vertexSet_univ]
+  apply Set.Subset.antisymm
+  · apply convexHull_min _ convex_slantTriRegion
+    intro x hx
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+    rcases hx with rfl | rfl | rfl <;>
+      simp [slantTriRegion, slA, slB, slC] <;> norm_num
+  · intro p hp
+    simp only [slantTriRegion, Set.mem_ofPred_eq] at hp
+    obtain ⟨h1, h2, h3⟩ := hp
+    -- Barycentric weights recovered from the three half-plane inequalities.
+    have hp_eq : p = ∑ k : Fin 3,
+        (![1 - (2 * p 0 - p 1) / 5, (3 * p 0 - 4 * p 1) / 5, (3 * p 1 - p 0) / 5] k) •
+          (![slA, slB, slC] k) := by
+      ext k
+      fin_cases k <;> simp [Fin.sum_univ_three, slA, slB, slC] <;> ring
+    rw [hp_eq]
+    refine (convex_convexHull ℝ _).sum_mem ?_ ?_ ?_
+    · intro k _
+      fin_cases k <;> simp <;> linarith
+    · simp [Fin.sum_univ_three]
+      ring
+    · intro k _
+      apply subset_convexHull
+      fin_cases k <;> simp
+
+private theorem not_collinear : ¬ Collinear ℝ ({slA, slB, slC} : Set plane) := by
+  intro hcol
+  rw [collinear_iff_of_mem (p₀ := slA) (by simp)] at hcol
+  obtain ⟨v, hv⟩ := hcol
+  obtain ⟨r₁, hr₁⟩ := hv slB (by simp)
+  obtain ⟨r₂, hr₂⟩ := hv slC (by simp)
+  have e1 := congrArg (fun p : plane => p 0) hr₁
+  have e2 := congrArg (fun p : plane => p 1) hr₁
+  have e3 := congrArg (fun p : plane => p 0) hr₂
+  have e4 := congrArg (fun p : plane => p 1) hr₂
+  simp [slA, slB, slC] at e1 e2 e3 e4
+  nlinarith [e1, e2, e3, e4]
+
+private theorem tri_affineIndependent :
+    AffineIndependent ℝ (fun i : (Finset.univ : Finset (Vertex slantTriPoly)) ↦
+      slantTriPoly.vertices.get i.val) := by
+  have key : AffineIndependent ℝ ![slA, slB, slC] :=
+    (affineIndependent_iff_not_collinear_set).2 not_collinear
+  have hfun : (fun i : Fin 3 => slantTriPoly.vertices.get i) = ![slA, slB, slC] := by
+    funext i
+    fin_cases i <;> rfl
+  have ha : AffineIndependent ℝ (fun i : Fin 3 => slantTriPoly.vertices.get i) := hfun ▸ key
+  exact ha.comp_embedding (Function.Embedding.subtype _)
+
+example : IsTriangulation slantTriPoly ∅ {Finset.univ} where
+  noncrossing := ⟨by simp, by simp⟩
+  maximal := by
+    intro es _ hes
+    ext d
+    simp only [Finset.notMem_empty, iff_false]
+    exact fun hd => no_diagonal d (hes.1 d hd)
+  triangles := by
+    intro t ht
+    rw [Finset.mem_singleton] at ht
+    subst ht
+    exact ⟨by simp [tri_len], tri_affineIndependent⟩
+  cover := by
+    simp only [Finset.mem_singleton, iUnion_iUnion_eq_left]
+    rw [face_univ, region_eq]
+  meet := by simp
+  sides := by
+    intro s hs
+    simp only [Finset.mem_singleton, exists_eq_left, Finset.subset_univ, true_iff,
+      Finset.notMem_empty, or_false]
+    unfold IsBoundarySide
+    revert s
+    decide
+
+-- Adding a two-vertex face to the valid triangulation is not allowed.
+example : ¬ IsTriangulation slantTriPoly ∅ {Finset.univ, {⟨0, by decide⟩, ⟨1, by decide⟩}} := by
+  intro h
+  have hc := (h.triangles {⟨0, by decide⟩, ⟨1, by decide⟩} (by simp)).1
+  revert hc
+  decide
+
+end TriangulationFixture
 
 end Cslib.Planning.MotionPlanning.PolygonalWorkspace

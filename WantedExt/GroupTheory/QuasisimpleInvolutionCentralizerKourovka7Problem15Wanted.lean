@@ -21,7 +21,7 @@ public import Mathlib.GroupTheory.IsSubnormal
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.Order.CompletePartialOrder
-public import WantedExt.GroupTheory.GroupClassesShared
+public import MathlibExt.GroupTheory.GroupClassesShared
 public import WantedExt.GroupTheory.NilpotentThreeConjugatesFittingKourovka17Problem40Wanted
 
 @[expose] public section
@@ -31,7 +31,7 @@ namespace MathlibExt.GroupTheory.QuasisimpleInvolutionCentralizerKourovka7Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 7.15 (R. Griess). UnsolvedMath record
-UM-00700416 (`KOU-7.15`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700416 (`KOU-7.15`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G` is finite. The definitions follow the resolving preprint: `G` is quasisimple when it is perfect
 and `G / Z(G)` is non-abelian simple; `F(G)` is the Fitting subgroup (`fittingSubgroup` of the

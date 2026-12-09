@@ -16,7 +16,7 @@ finite groups that have Hall π-subgroups closed under taking finite subdirect p
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.DPiHallIntersectionKourovka18Problem31Wanted
+public import MathlibExt.GroupTheory.DPiHallIntersectionKourovka18Problem31
 
 @[expose] public section
 
@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.HallSubgroupSubdirectProductKourovka5Problem65W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.65 (L. A.
-Shemetkov). UnsolvedMath record UM-00700344 (`KOU-5.65`), dataset ulamai/UnsolvedMath v1.8.0.
+Shemetkov). UnsolvedMath record UM-00700344 (`KOU-5.65`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Hall `π`-subgroups are `IsHallPiSubgroup` of the Kourovka 18.31 module (order a `π`-number, index
 with no prime divisor in `π`). A subdirect product of `G₁` and `G₂` is a group `G` with normal

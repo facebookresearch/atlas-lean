@@ -24,11 +24,9 @@ Picouleau (1994).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitRegularDefs
 
 @[expose] public section
 
@@ -44,7 +42,7 @@ For a fixed `k ≥ 4`: INSTANCE: a finite simple undirected graph `G = (V, E)` t
 `k`-regular (every vertex has degree `k`). QUESTION: does `G` contain a Hamiltonian circuit?
 
 This is HAMILTONIAN CIRCUIT ([GT37], stated on `main` as
-`WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted`) restricted to `k`-regular
+`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs`) restricted to `k`-regular
 graphs, one decision problem for each fixed `k`. The instance type, the graph, the parent's
 well-formedness (at least one vertex, simple edge list on `Fin n`) and the question (`3 ≤ n` and
 Mathlib's `SimpleGraph.IsHamiltonian`) are the parent's; the restriction adds to `WellFormed` that
@@ -57,34 +55,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open Classical in
-/-- Well-formedness of an instance for a fixed `k`: a well-formed HAMILTONIAN CIRCUIT instance
-(at least one vertex, simple edge list on `Fin n`) whose graph is `k`-regular. -/
-def WellFormed (k : ℕ) (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCycleUndirected.WellFormed i ∧ (Graph i).IsRegularOfDegree k
+/-- **HAMILTONIAN CIRCUIT on `k`-regular graphs belongs to NP for every fixed `k ≥ 4`.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitRegular_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
+    hamiltonianCircuitRegularDec k ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- HAMILTONIAN CIRCUIT on `k`-regular graphs as a decision problem over bitstrings. -/
-noncomputable def hamiltonianCircuitRegularDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed k i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on `k`-regular graphs for every fixed `k ≥ 4`.** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **HAMILTONIAN CIRCUIT on `k`-regular graphs is NP-complete for every fixed `k ≥ 4`.**
-Source: Picouleau (1994); Garey and Johnson (1979), [GT37] (parent problem). -/
-public theorem_wanted hamiltonianCircuitRegular_npComplete (k : ℕ) (_hk : 4 ≤ k) :
-    hamiltonianCircuitRegularDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (hamiltonianCircuitRegularDec k)
+For the underlying NP-hardness result: Picouleau (1994) (abstract). -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitRegular (k : ℕ) (_hk : 4 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (hamiltonianCircuitRegularDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitRegular

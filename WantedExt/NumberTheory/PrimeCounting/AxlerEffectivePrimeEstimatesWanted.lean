@@ -12,12 +12,13 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.Analysis.SpecialFunctions.Log.IntegralDerivative
 public import MathlibExt.NumberTheory.PrimeCounting.AxlerEffectivePrimeEstimates
+public import MathlibExt.NumberTheory.PrimeCounting.AxlerMertensRemainder
 public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.NumberTheory.PrimeCounting
 public import WantedExt.NumberTheory.PrimeCounting.DusartMertensLogSumWanted
-public import WantedExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumWanted
+public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDefs
 
 namespace MetaMathlibExt
 
@@ -365,28 +366,6 @@ public theorem_wanted abs_primeCounting_sub_logarithmicIntegral_lt (x : ℝ) (hx
     |(Nat.primeCounting ⌊x⌋₊ : ℝ) - Real.logarithmicIntegralReal x| <
       Real.sqrt x * Real.log x / (8 * Real.pi)
 
-/-- **The Mertens remainder from a Chebyshev bound.** Let $k \ge 1$ be an integer and let
-$\eta > 0$ and $x_0 > 1$ be reals such that $|\vartheta(y) - y| < \eta y / \log^k y$ for every
-real $y \ge x_0$, where $\vartheta(y) = \sum_{p \le y} \log p$ is Chebyshev's function. For
-real $x$ let $S(x) = \sum_{p > x} \big(\log(1 - 1/p) + 1/p\big)$, the sum over the primes
-$p > x$. Then for every real $x \ge x_0$,
-$$
-\Big|S(x) - \sum_{m \ge 1} \frac{\operatorname{li}(x^{-m})}{m+1}\Big| <
-\frac{\eta}{\log^{k+1} x} \Big((x+1) \log\frac{x}{x-1} - 1\Big),
-$$
-where $\operatorname{li}$ is the logarithmic integral.
-
-Source: Christian Axler, *Effective Estimates for Some Functions Defined over Primes*,
-INTEGERS 24 (2024), Article A34, Proposition 8 (`integers-2024-A34-prop-8`); `S(x)` as in
-the paper's equation (6.5). -/
-public theorem_wanted abs_mertensRemainder_sub_tsum_logarithmicIntegral_lt (k : ℕ) (hk : 0 < k)
-    (η x₀ : ℝ) (hη : 0 < η) (hx₀ : 1 < x₀)
-    (hθ : ∀ y : ℝ, x₀ ≤ y → |Chebyshev.theta y - y| < η * y / Real.log y ^ k)
-    (x : ℝ) (hx : x₀ ≤ x) :
-    |(∑' p : ℕ, if p.Prime ∧ x < p then Real.log (1 - 1 / (p : ℝ)) + 1 / (p : ℝ) else 0) -
-        ∑' m : ℕ, Real.logarithmicIntegralReal (x ^ (-((m : ℝ) + 1))) / ((m : ℝ) + 2)| <
-      η / Real.log x ^ (k + 1) * ((x + 1) * Real.log (x / (x - 1)) - 1)
-
 /-- **Tails of prime power sums under the Riemann hypothesis.** Assume the Riemann
 hypothesis. Then for every integer $n \ge 2$ and every real $x \ge 599$,
 $$
@@ -395,8 +374,41 @@ $$
 $$
 where $\operatorname{li}$ is the logarithmic integral and the sum runs over the primes $p > x$.
 
+As of 7 December 2026, this statement is not proved here. Its conclusion follows from Mathlib's
+`RiemannHypothesis`, which has a Lean proof outside this library (the theorem `riemannHypothesis` of
+Levent Alpöge's Lean library of 20 November 2026, mirrored on branch `original` of
+https://github.com/leanprover-community/riemann-hypothesis at commit
+40e56bab026552e089d7afcfeff08d2defb9c005 (read on 7 December 2026), with Lean 4.33.1 and Mathlib
+commit 0df444a360eaa60ab8c11dca51a86af692955474; its source archive `lean.tar.gz` has sha256
+9631b4f020199e580ba86178cb56c6e9b09f690c2369a80dc4334aa93f49c7fc, as A. Sutherland's verification
+record (https://math.mit.edu/~drew/grh/, last updated 27 November 2026) gives it; its statement is
+certified in the joint statement of the Lean FRO and the Mathlib Initiative of 21 November 2026,
+`posts/riemann_hypothesis.md` of https://github.com/leanprover-community/blog at commit
+d01066fd27759b7abae93e1b137090f3b5996a0f, where `comparator` and `con-leche --compare` both confirm
+"that the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann
+Hypothesis"; these checks are reported by those sources and were not run here), by Proposition 9 of
+the cited source (INTEGERS 24 (2024), Article A34), whose hypothesis reads "Under the assumption
+that the Riemann hypothesis is true". Its inequality, as rendered in arXiv:2203.05917v4, Proposition
+6.5 (the same proposition under the arXiv numbering; `\emph{li}` typeset as `\operatorname{li}`),
+reads, for a positive integer $n\geq 2$:
+$$
+\left|\operatorname{li}(x^{1-n})+\sum_{p>x}\frac{1}{p^{n}}\right|<\frac{1}{8\pi x^{n-1/2}}
+\left(1+\frac{2n}{2n-1}\right)\left(\log x+\frac{2}{2n-1}\right)
+$$
+for every $x\geq 599$.
+
 Source: Christian Axler, *Effective Estimates for Some Functions Defined over Primes*,
-INTEGERS 24 (2024), Article A34, Proposition 9 (`integers-2024-A34-prop-9`). -/
+INTEGERS 24 (2024), Article A34, Proposition 9 (`integers-2024-A34-prop-9`); inequality as rendered
+in arXiv:2203.05917v4 (`\emph{li}` typeset as `\operatorname{li}`), Proposition 6.5,
+https://arxiv.org/html/2203.05917v4; L. Alpöge, Lean library of 20 November 2026, `src/Main.lean`,
+theorem `riemannHypothesis`, as mirrored on branch `original` of
+https://github.com/leanprover-community/riemann-hypothesis at commit
+40e56bab026552e089d7afcfeff08d2defb9c005 (read on 7 December 2026); A. Sutherland (MIT), RH Lean
+proof: verification files, https://math.mit.edu/~drew/grh/ (page last updated 27 November 2026),
+Source archive row; Lean FRO and Mathlib Initiative, Lean verification of the Riemann Hypothesis,
+joint statement, 21 November 2026 (byline as revised on 23 November 2026),
+https://github.com/leanprover-community/blog/blob/d01066fd27759b7abae93e1b137090f3b5996a0f/posts/riemann_hypothesis.md.
+-/
 public theorem_wanted abs_logarithmicIntegral_add_tsum_inv_prime_pow_lt_of_RH
     (hRH : RiemannHypothesis) (n : ℕ) (hn : 2 ≤ n) (x : ℝ) (hx : 599 ≤ x) :
     |Real.logarithmicIntegralReal (x ^ ((1 : ℝ) - n)) +

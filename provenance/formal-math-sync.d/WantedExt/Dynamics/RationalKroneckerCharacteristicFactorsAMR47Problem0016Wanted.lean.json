@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Dynamics/RationalKroneckerCharacteristicFactorsAMR47Problem0016Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dbb0d86eab73fd6acc21dd4a365027c86b44d77dc3f3973ea3469ef732c42ec5", "rationale": "Restate docstrings to match their wiki pages, stating the values on degenerate inputs (follow-up to #7669). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a16f6f4250921054fa904510b3078892d940bf24b81058e44cba02a1a42af6d7"}
+  ]
+}

@@ -73,3 +73,93 @@
 - [Closed form maximizes the spectral criterion for positive class means](is-max-on-spectral-log-lik-two-level-rem.md)
 - [Closed form is the unique REML maximizer for positive class means](is-max-on-reml-log-lik-two-level-reml.md)
 - [The closed-form REML estimator is unbiased when both eigenvalues occur](integral-two-level-reml.md)
+
+## Further topics
+
+- [Sparse two-stage SNP heritability estimation](sparse-two-stage-snp-heritability-estimation/README.md)
+- [ARG-based variance-component analysis](arg-based-variance-component-analysis/README.md)
+- [Pleiotropic shared heritability](pleiotropic-shared-heritability/README.md)
+- [GREML converges to a negative heritability when genetic similarity lowers phenotypic variance](negative-limiting-greml-heritability-under-phenotypic-repulsion.md)
+- [Bias from truncating or discarding negative heritability estimates](truncation-bias-of-nonnegative-heritability-estimates.md)
+- [Partitioned GREML with several relationship matrices](partitioned-greml-with-several-relationship-matrices.md)
+- [Regression-calibrated relationship matrix for imperfect LD with causal variants](regression-calibrated-grm-for-imperfect-ld.md)
+- [Sib-pair Haseman–Elston heritability from realized genome-wide IBD](sib-pair-haseman-elston-heritability-from-realized-ibd.md)
+- [Sampling variance of single-SNP genetic relationships](single-snp-relationship-sampling-variance.md)
+- [Variance of genome-wide IBD sharing between full siblings](variance-of-genome-wide-ibd-sharing-between-full-sibs.md)
+- [X-chromosome relationship matrix and dosage compensation](x-chromosome-relationship-matrix-and-dosage-compensation.md)
+- [Hutchinson's randomized trace estimator](hutchinson-randomized-trace-estimator.md)
+- [MINQUE variance components from summary statistics](minque-variance-components-from-summary-statistics.md)
+- [RHE-reg: randomized Haseman–Elston regression](rhe-reg-randomized-haseman-elston-regression.md)
+- [Local SNP heritability from summary statistics](local-snp-heritability-from-summary-statistics/README.md)
+- [LD-weighted genetic relationship matrix (LDAK)](ld-weighted-relationship-matrix-ldak.md)
+- [Thresholded-relatedness variance-component model for total and SNP heritability](../../quantitative-genetics/covariance-between-relatives/heritability-from-relatedness-classes/thresholded-relatedness-model-for-total-and-snp-heritability.md)
+- [Polygenicity bounds from regional heritability](polygenicity-bounds-from-regional-heritability/README.md)
+- [IBD variance components for expression heritability](ibd-variance-components-for-expression-heritability/README.md)
+- [Heritability from local ancestry](heritability-from-local-ancestry/README.md)
+
+- [Full-sib inheritance under Haldane's model](full-sib-haldane-model.md)
+
+- [Chromosome-wide IBD proportion](chromosome-ibd.md)
+
+- [Chromosome-wide IBD2 proportion](chromosome-ibd2.md)
+
+- [Genome-wide IBD proportion](genome-ibd.md)
+
+- [Genome-wide IBD2 proportion](genome-ibd2.md)
+
+- [IBD2 indicator](ibd2.md)
+
+- [Maternal IBD indicator](ibd-mat.md)
+
+- [Paternal IBD indicator](ibd-pat.md)
+
+- [Proportion of alleles shared IBD](ibd-proportion.md)
+
+- [Poisson crossover law of full-sib inheritance](haldane-sib-measure.md)
+
+- [Poisson crossover model of full-sib inheritance](haldane-sib-model.md)
+
+- [Centered](centered.md)
+
+- [Heritability Estimate](heritability-estimate.md)
+
+- [Linearized Heritability](linearized-heritability.md)
+
+- [Normal Difference Square Variance](normal-difference-square-variance.md)
+
+- [Regression Matrix](regression-matrix.md)
+
+- [Sample Mean](sample-mean.md)
+
+- [Sharing Variance](sharing-variance.md)
+
+- [Slope Estimate](slope-estimate.md)
+
+- [Squared Differences](squared-differences.md)
+
+- [Wald Noncentrality](wald-noncentrality.md)
+
+- [Working Heritability Variance](working-heritability-variance.md)
+
+- [Working Slope Variance](working-slope-variance.md)
+
+- [Centering Adjustment](centering-adjustment.md)
+
+
+- [Estimate](estimate.md)
+
+- [Marginal Score](marginal-score.md)
+
+- [Moment Matrix](moment-matrix.md)
+
+- [Partition Cov](partition-cov.md)
+
+- [Quadratic](quadratic.md)
+
+- [Sample Variance](sample-variance.md)
+
+- [Weighted Form](weighted-form.md)
+- [GREML phenotype law](is-gremllaw.md)
+
+- [Per-SNP effect variance for centered, unscaled genotypes](effect-variance.md)
+

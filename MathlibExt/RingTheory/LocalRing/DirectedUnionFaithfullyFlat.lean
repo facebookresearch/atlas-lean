@@ -16,7 +16,7 @@ of_directed_of_flat_of_map_maximalIdeal_eq.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -189,7 +189,6 @@ private lemma InitProp.mul (h𝔪 : Ideal.span (Set.range t) = 𝔪) (c : MvPoly
     fun n _ => InitProp.mul_of_isHomogeneous h𝔪 (homogeneousComponent_isHomogeneous n c) hQ
 
 variable (𝔪 t I) in
-
 private def initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪) : Ideal (MvPolynomial σ (A ⧸ 𝔪)) where
   carrier := {Q | InitProp 𝔪 t I Q}
   add_mem' := InitProp.add
@@ -208,8 +207,8 @@ private lemma map_mem_initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪) {G : M
       isHomogeneous_map _ hG)]
   by_cases hnm : n = m
   · subst hnm
-    exact ⟨G, hG, by rw [if_pos rfl], hev⟩
-  · exact ⟨0, isHomogeneous_zero _ _ _, by rw [if_neg hnm, map_zero], by simp⟩
+    exact ⟨G, hG, by rw [ite_eq_left rfl], hev⟩
+  · exact ⟨0, isHomogeneous_zero _ _ _, by rw [ite_eq_right hnm, map_zero], by simp⟩
 
 private lemma homogeneousComponent_mem_initIdeal (h𝔪 : Ideal.span (Set.range t) = 𝔪)
     {Q : MvPolynomial σ (A ⧸ 𝔪)} (hQ : Q ∈ initIdeal 𝔪 t I h𝔪) (m : ℕ) :
@@ -218,9 +217,9 @@ private lemma homogeneousComponent_mem_initIdeal (h𝔪 : Ideal.span (Set.range 
   rw [homogeneousComponent_of_mem (homogeneousComponent_mem m Q)]
   by_cases hnm : n = m
   · subst hnm
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact hQ n
-  · exact ⟨0, isHomogeneous_zero _ _ _, by rw [if_neg hnm, map_zero], by simp⟩
+  · exact ⟨0, isHomogeneous_zero _ _ _, by rw [ite_eq_right hnm, map_zero], by simp⟩
 
 private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : 𝔪.FG)
     [IsNoetherianRing (A ⧸ 𝔪)] (I : Ideal A) :
@@ -267,7 +266,7 @@ private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : �
       MvPolynomial.map π F = Fb p ∧ y ∈ I ∧ m' ∈ 𝔪 ^ (p.2 + 1) ∧ eval t F = y + m' := by
     intro p hp
     obtain ⟨F, hFh, hFmap, hFev⟩ := hFb_mem p hp p.2
-    rw [homogeneousComponent_of_mem (hFb_hom p), if_pos rfl] at hFmap
+    rw [homogeneousComponent_of_mem (hFb_hom p), ite_eq_left rfl] at hFmap
     obtain ⟨y, hy, m', hm', h⟩ := Submodule.mem_sup.mp hFev
     exact ⟨F, y, m', hFh, hFmap, hy, hm', h.symm⟩
   choose! F y m' hFh hFmap hyI hm'𝔪 hFev using hgen
@@ -295,7 +294,7 @@ private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : �
         ∑ p ∈ T with p.2 ≤ m, homogeneousComponent (m - p.2) (l p) * Fb p := by
       have h1 : homogeneousComponent m (MvPolynomial.map π G) = MvPolynomial.map π G := by
         rw [homogeneousComponent_of_mem (show MvPolynomial.map π G ∈
-          homogeneousSubmodule s (A ⧸ 𝔪) m from isHomogeneous_map _ hGh), if_pos rfl]
+          homogeneousSubmodule s (A ⧸ 𝔪) m from isHomogeneous_map _ hGh), ite_eq_left rfl]
       rw [← h1, ← hlG, map_sum, Finset.sum_filter]
       refine Finset.sum_congr rfl fun p _ => ?_
       rw [smul_eq_mul, homogeneousComponent_mul_right _ (hFb_hom p)]
@@ -586,8 +585,8 @@ end Tower
 end P2mTowerNoetherian
 
 /-- A directed union of Noetherian local subrings, with flat inclusion maps
-between comparable stages and with the maximal ideal of each stage mapping
-exactly onto the maximal ideal of any larger stage, is itself Noetherian
+between comparable stages and with the maximal ideal of each stage extending
+to the maximal ideal of any larger stage, is itself Noetherian
 and local, and is faithfully flat over every stage, with each stage maximal
 ideal extending to the maximal ideal of the union. -/
 public theorem

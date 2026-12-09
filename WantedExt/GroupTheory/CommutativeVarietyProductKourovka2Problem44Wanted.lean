@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.GroupTheory.QuotientGroup.Defs
-public import WantedExt.Algebra.VarietyIdentitiesShared
+public import MathlibExt.Algebra.VarietyIdentitiesSharedDefs
 
 @[expose] public section
 
@@ -29,13 +29,14 @@ namespace MathlibExt.GroupTheory.CommutativeVarietyProductKourovka2Problem44Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.44 (A. I.
-Mal'cev). UnsolvedMath record UM-00700117 (`KOU-2.44`), dataset ulamai/UnsolvedMath v1.8.0.
+Mal'cev). UnsolvedMath record UM-00700117 (`KOU-2.44`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Varieties are given by sets of laws `L ⊆ FreeGroup ℕ` and compared as classes of groups in `Type`
-(`InVariety`, shared in `WantedExt.Algebra.VarietyIdentitiesShared`); the product `𝔄𝔅` is the class
-of groups with a normal subgroup in `𝔄` and quotient in `𝔅`. An infinite lattice of subvarieties
-means `n` pairwise distinct subvarieties for every `n`; commutativity means `(𝔄𝔅) ∩ 𝔐 = (𝔅𝔄) ∩ 𝔐`
-for all subvarieties `𝔄`, `𝔅`.
+(`InVariety`, shared in `MathlibExt.Algebra.VarietyIdentitiesSharedDefs`); the product `𝔄𝔅` is the
+class of groups with a normal subgroup in `𝔄` and quotient in `𝔅`. An infinite lattice of
+subvarieties means `n` pairwise distinct subvarieties for every `n`; commutativity means
+`(𝔄𝔅) ∩ 𝔐 = (𝔅𝔄) ∩ 𝔐` for all subvarieties `𝔄`, `𝔅`.
 -/
 
 open MathlibExt.Algebra.VarietyIdentitiesShared

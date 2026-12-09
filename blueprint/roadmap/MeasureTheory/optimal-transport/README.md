@@ -8,6 +8,8 @@ Couplings of probability measures, transport costs, existence of optimal couplin
 - [Brenier's theorem](brenier-s-theorem/README.md)
 - [McCann's condition for displacement convexity](displacement-convexity/README.md)
 - [Wasserstein gradient flows and the JKO scheme](wasserstein-gradient-flows-and-the-jko-scheme/README.md)
+- [Martingale optimal transport](martingale-optimal-transport/README.md)
+- [Geometric and dynamic optimal transport](geometric-and-dynamic-optimal-transport/README.md)
 
 ## Related topics
 
@@ -30,3 +32,10 @@ Couplings of probability measures, transport costs, existence of optimal couplin
   inequality links entropy, $W_2$ and Fisher information.
 - [Fokker–Planck equation](../../Probability/stochastic-calculus/fokker-planck-equation/README.md):
   the gradient flow of the free energy for $W_2$, through the JKO scheme.
+- [Equal infima without a Monge optimizer for the three-marginal Coulomb cost](three-marginal-coulomb-nonattainment.md)
+
+- [Weak Ma–Trudinger–Wang curvature](weak-ma-trudinger-wang-curvature/README.md)
+
+- [Is Coupling iff map](is-coupling-iff-map.md)
+
+- [Transport cost as a sum over ordered pairs](transport-cost-eq-sum-prod.md)

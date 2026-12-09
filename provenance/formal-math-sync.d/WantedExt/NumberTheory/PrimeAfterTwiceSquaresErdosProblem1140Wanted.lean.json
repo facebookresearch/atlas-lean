@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/PrimeAfterTwiceSquaresErdosProblem1140Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4b03e2e51ae06083b4836e7fd6e66069b66e45c39d250f7d00f640b2c42dcc66", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "df2d6359eff032970f9af8a9b1a462ccd75ab7fc2b54c22141d0d120302dc429"}
+  ]
+}

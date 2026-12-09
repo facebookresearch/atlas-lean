@@ -117,26 +117,26 @@ theorem p2b {m : ℕ} {v : V} (hm : H.chosenAt m v) :
       · exact ih c hcn hlt w (H.voted_proposed _ _ _ ha₀)
       · exact H.unique _ _ _ (H.voted_proposed _ _ _ ha₀) (H.voted_proposed _ _ _ (hCv a haC))
 
+/-- If the proposal numbered `b` with value `v` is chosen, it was issued. -/
+private theorem proposed_of_chosenAt {b : ℕ} {v : V} (h : H.chosenAt b v) : H.proposed b v := by
+  obtain ⟨C, hC, hCv⟩ := h
+  obtain ⟨a, ha, -⟩ := Q.inter C C hC hC
+  exact H.voted_proposed a b v (hCv a ha)
+
 /-- **At most one value is chosen** (Lamport, *Paxos Made Simple*, Section 2.1, second safety
 requirement: "Only a single value is chosen"). -/
 theorem chosen_unique {v w : V} (hv : H.chosen v) (hw : H.chosen w) : v = w := by
   obtain ⟨m, hm⟩ := hv
   obtain ⟨n, hn⟩ := hw
-  have prop : ∀ {b u}, H.chosenAt b u → H.proposed b u := by
-    rintro b u ⟨C, hC, hCu⟩
-    obtain ⟨a, ha, -⟩ := Q.inter C C hC hC
-    exact H.voted_proposed a b u (hCu a ha)
   rcases lt_trichotomy m n with h | rfl | h
-  · exact (H.p2b hm n h w (prop hn)).symm
-  · exact H.unique _ _ _ (prop hm) (prop hn)
-  · exact H.p2b hn m h v (prop hm)
+  · exact (H.p2b hm n h w (H.proposed_of_chosenAt hn)).symm
+  · exact H.unique _ _ _ (H.proposed_of_chosenAt hm) (H.proposed_of_chosenAt hn)
+  · exact H.p2b hn m h v (H.proposed_of_chosenAt hm)
 
 /-- **Only a proposed value is chosen** (Lamport, *Paxos Made Simple*, Section 2.1, first safety
 requirement). -/
 theorem proposed_of_chosen {v : V} (hv : H.chosen v) : ∃ b, H.proposed b v := by
-  obtain ⟨b, C, hC, hCv⟩ := hv
-  obtain ⟨a, ha, -⟩ := Q.inter C C hC hC
-  exact ⟨b, H.voted_proposed a b v (hCv a ha)⟩
+  exact Exists.imp (fun b hb => H.proposed_of_chosenAt (b := b) hb) hv
 
 end Voting
 

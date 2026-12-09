@@ -16,6 +16,9 @@ public import Mathlib.Data.Nat.Digits.Defs
 public import Mathlib.Data.Nat.Squarefree
 public import Mathlib.Data.Nat.Totient
 public import MathlibExt.NumberTheory.HurwitzQuaternionGreedy
+public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeQuaternionGreedyNeNormPreimage
+public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeCardHurwitzNormEq
+public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeSSupUpperDensityHurwitzGpFreeBounds
 
 /-!
 # Avoiding 3-term geometric progressions in Hurwitz quaternions: wishlist
@@ -87,20 +90,6 @@ set_option quotPrecheck false in
 /-- `Q = U R²` for a unit `U ∈ Q_Hur` and some `R ∈ Q_Hur` of norm `r`. -/
 local notation "IsUnitMulSq" Q:max r:max => ∃ U ∈ 𝐇, Quaternion.normSq U = 1 ∧
   ∃ R ∈ 𝐇, Quaternion.normSq R = ((r : ℕ) : ℚ) ∧ Q = U * R ^ 2
-
-/-- **Number of Hurwitz quaternions of a given norm.** A Hurwitz quaternion is a quaternion
-$q = x_0 + x_1 i + x_2 j + x_3 k$ whose rational coordinates $x_0, x_1, x_2, x_3$ are either all
-integers or all halves of odd integers, and its norm is
-$\mathrm{Nm}(q) = x_0^2 + x_1^2 + x_2^2 + x_3^2$. For every positive integer $N$, the number of
-Hurwitz quaternions of norm $N$ is $24 \sum_{d \mid N,\ d \text{ odd}} d$, that is, $24$ times
-the sum of the odd divisors of $N$.
-
-Source: Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
-3-Term Geometric Progressions in Hurwitz Quaternions*, J. Integer Seq. 27 (2024), Article
-24.7.7, Lemma 1. -/
-public theorem_wanted card_hurwitz_norm_eq (N : ℕ) (hN : 0 < N) :
-    (Set.ofPred fun q : Quaternion ℚ => q ∈ 𝐇 ∧ Quaternion.normSq q = (N : ℚ)).ncard =
-      24 * ∑ d ∈ N.divisors with Odd d, d
 
 /-- **Counting Hurwitz quaternions of bounded norm.** A Hurwitz quaternion is a quaternion whose
 four rational coordinates are either all integers or all halves of odd integers; its norm is the
@@ -246,25 +235,6 @@ public theorem_wanted upperDensity_le_of_hurwitz_gpFree (A : Set (Quaternion ℚ
     (hA : GPFree A) :
     Filter.limsup (fun N : ℕ => ρ A N) Filter.atTop ≤ 20 / 21
 
-/-- **Bounds on the supremum of upper densities of geometric-progression-free Hurwitz sets.** Let
-$Q_{\mathrm{Hur}}$ be the set of Hurwitz quaternions, the rational quaternions whose four
-coordinates are all integers or all lie in $\mathbb{Z} + \tfrac12$, and let $\mathrm{Nm}(q)$ be
-the sum of the squares of the coordinates of $q$. For $N \in \mathbb{N}$ let $S(N)$ be the set of
-nonzero $q \in Q_{\mathrm{Hur}}$ with $\mathrm{Nm}(q) \le N$, and define the upper density of a
-set $A$ of quaternions as $\limsup_{N \to \infty} |A \cap S(N)| / |S(N)|$. Call
-$A \subseteq Q_{\mathrm{Hur}}$ free of 3-term geometric progressions if there are no
-$a, r \in Q_{\mathrm{Hur}}$ with $a \ne 0$, $r \ne 0$ and $\mathrm{Nm}(r) \ne 1$ such that $a$,
-$ar$ and $ar^2$ all lie in $A$. Let $\bar m_{\mathrm{Hur}}$ be the supremum of the upper
-densities of such sets. Then $17665627/18662400 \le \bar m_{\mathrm{Hur}} \le 20/21$.
-
-Source: Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
-3-Term Geometric Progressions in Hurwitz Quaternions*, J. Integer Seq. 27 (2024), Article
-24.7.7, Theorem 14 (restated as the unnumbered theorem of the introduction). -/
-public theorem_wanted sSup_upperDensity_hurwitz_gpFree_bounds :
-    let m : ℝ := sSup (Set.ofPred fun x : ℝ => ∃ A : Set (Quaternion ℚ), (GPFree A) ∧
-      Filter.limsup (fun N : ℕ => ρ A N) Filter.atTop = x)
-    17665627 / 18662400 ≤ m ∧ m ≤ 20 / 21
-
 /-- **Squarefree norms and the lower density of the quaternion greedy set.** A Hurwitz quaternion is
 a quaternion whose four rational coordinates are either all integers or all halves of odd integers;
 the norm $\mathrm{Nm}(q)$ of a quaternion $q$ is the sum of the squares of its coordinates. For a
@@ -285,42 +255,6 @@ public theorem_wanted quaternionGreedy_squarefree_norm_and_lowerDensity
     (∀ q ∈ 𝐇, (∃ n : ℕ, Squarefree n ∧ Quaternion.normSq q = (n : ℚ)) → q ∈ Gq) ∧
       60 / (7 * Real.pi ^ 2 * ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 3) ≤
         Filter.liminf (fun N : ℕ => ρ Gq N) Filter.atTop
-
-/-- **The quaternion greedy set is not determined by norms.** A Hurwitz quaternion is a quaternion
-whose four rational coordinates are either all integers or all halves of odd integers; the norm
-$\mathrm{Nm}(q)$ of a quaternion $q$ is the sum of the squares of its coordinates. Let
-$\mathcal{G}$ be a set of quaternions such that a quaternion $q$ lies in $\mathcal{G}$ if and only
-if $q$ is a nonzero Hurwitz quaternion and there are no $a \in \mathcal{G}$ and Hurwitz quaternion
-$r \ne 0$ with norm $\mathrm{Nm}(r) \ne 1$, $ar \in \mathcal{G}$ and $q = ar^2$ (this recursion on
-the norm characterizes the quaternion greedy set). Then for every set $G$ of positive integers,
-$\mathcal{G}$ is not the set of Hurwitz quaternions whose norm lies in $G$.
-
-Source: Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
-3-Term Geometric Progressions in Hurwitz Quaternions*, J. Integer Seq. 27 (2024), Article
-24.7.7, Proposition 18. -/
-public theorem_wanted quaternionGreedy_ne_norm_preimage
-    (Gq : Set (Quaternion ℚ)) (hGq : IsQuaternionGreedy Gq) (G : Set ℕ)
-    (hG : ∀ n ∈ G, 0 < n) :
-    Gq ≠ 𝐒ᴳ G
-
-/-- **The quaternion greedy set and the norm preimage of Rankin's set differ infinitely.** A
-Hurwitz quaternion is a quaternion whose four rational coordinates are either all integers or all
-halves of odd integers; the norm $\mathrm{Nm}(q)$ of a quaternion $q$ is the sum of the squares of
-its coordinates. Let $\mathcal{G}$ be a set of quaternions such that a quaternion $q$ lies in
-$\mathcal{G}$ if and only if $q$ is a nonzero Hurwitz quaternion and there are no
-$a \in \mathcal{G}$ and Hurwitz quaternion $r \ne 0$ with norm $\mathrm{Nm}(r) \ne 1$,
-$ar \in \mathcal{G}$ and $q = ar^2$ (this recursion on the norm characterizes the quaternion
-greedy set). Let $G^*_3$ be Rankin's greedy set, the set of positive integers $n$ such that for
-every prime $p$ the base-$3$ digits of the exponent of $p$ in $n$ include no digit $2$, and let
-$S(G^*_3)$ be the set of Hurwitz quaternions whose norm lies in $G^*_3$. Then both
-$\mathcal{G} \setminus S(G^*_3)$ and $S(G^*_3) \setminus \mathcal{G}$ are infinite.
-
-Source: Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
-3-Term Geometric Progressions in Hurwitz Quaternions*, J. Integer Seq. 27 (2024), Article
-24.7.7, Proposition 19. -/
-public theorem_wanted quaternionGreedy_diff_rankin_infinite
-    (Gq : Set (Quaternion ℚ)) (hGq : IsQuaternionGreedy Gq) :
-    (Gq \ 𝐒ᴳ 𝐆ʳ).Infinite ∧ (𝐒ᴳ 𝐆ʳ \ Gq).Infinite
 
 /-- **Hurwitz quaternions of square norm that are not a unit times a square.** A Hurwitz
 quaternion is a quaternion whose four rational coordinates are either all integers or all halves
