@@ -28,3 +28,11 @@ Discrete-time collective belief formation, bounded-confidence clustering, coordi
 - [Finite voter-model duality with coalescing random walks](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/finite-voter-model-and-coalescing-random-walks.md)
 - [Network Contagion and Influence](../../../GameTheory/noncooperative-games/potential-games/network-contagion-and-influence/README.md) and [Monotonicity and termination of irreversible threshold processes](../../../GraphTheory/social-networks/termination-of-threshold-activation-processes.md)
 - [Social and complex networks](../../../GraphTheory/social-networks/README.md)
+
+- [Susceptibility matrix](susceptibility-matrix.md)
+
+- [Confidence Neighbors](confidence-neighbors.md)
+
+- [Confidence Weights](confidence-weights.md)
+
+- [Synchronous Hegselmann–Krause bounded-confidence opinion dynamics](hegselmann-krause-opinion.md)
