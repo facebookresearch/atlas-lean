@@ -74,15 +74,18 @@ Vinodchandran list replicability with lists of size at most `k`, a target `f ∈
 
 ## References
 
-* Z. Chase, S. Moran and A. Yehudayoff, *Replicability and stability in learning*, FOCS 2023,
-  in the numbering of arXiv:2304.03757v2: Section 2, Definitions 1, 2, 4 and 5, and the
-  remarks after Definitions 2 and 5.
-* M. Bun, R. Livni and S. Moran, *An equivalence between private classification and online
-  prediction*, FOCS 2020, in the numbering of arXiv:2003.00563v3: Section 1.1.1, Definition 4
-  and the remark after it.
-* P. Dixon, A. Pavan, J. Vander Woude and N. V. Vinodchandran, *List and certificate complexities
-  in replicable learning*, NeurIPS 2023, in the numbering of arXiv:2304.02240v1: Section 5.1,
-  Definition 5.4.
+* Z. Chase, S. Moran and A. Yehudayoff, "Stability and Replicability in Learning", 2023 IEEE 64th
+  Annual Symposium on Foundations of Computer Science (FOCS) (2023), pp. 2430–2439,
+  doi 10.1109/focs57990.2023.00148; numbering of arXiv:2304.03757v2 (the version read):
+  Section 2, Definitions 1, 2, 4 and 5, and the remarks after Definitions 2 and 5.
+* M. Bun, R. Livni and S. Moran, "An Equivalence Between Private Classification and Online
+  Prediction", 2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS) (2020),
+  pp. 389–402, doi 10.1109/focs46700.2020.00044; numbering of arXiv:2003.00563v3 (the version
+  read): Section 1.1.1, Definition 4 and the remark after it.
+* P. Dixon, A. Pavan, J. Vander Woude and N. V. Vinodchandran, "List and Certificate Complexities
+  in Replicable Learning", Advances in Neural Information Processing Systems 36 (2023),
+  pp. 30784–30806, doi 10.52202/075280-1342; numbering of arXiv:2304.02240v1 (the version read):
+  Section 5.1, Definition 5.4.
 -/
 
 @[expose] public section
@@ -104,10 +107,15 @@ probability distribution `D` on `X × Bool` with `optimalError D H = 0` there is
 `η ≤ D^n {S | A S = h_D}`.
 
 Source: introduced here, for the `ρ`-globally stable learning rules of Z. Chase, S. Moran and
-A. Yehudayoff, *Replicability and stability in learning*, arXiv:2304.03757v2 (Section 2.1,
-Definition 1), which is stated there for every distribution on a countable `X` and hypotheses
-with values in `{±1}`; M. Bun, R. Livni and S. Moran, arXiv:2003.00563v3 (Section 1.1.1,
-Definition 4), state the condition for one distribution `D`. -/
+A. Yehudayoff, "Stability and Replicability in Learning", 2023 IEEE 64th Annual Symposium on
+Foundations of Computer Science (FOCS) (2023), pp. 2430–2439, doi 10.1109/focs57990.2023.00148;
+numbering of arXiv:2304.03757v2 (the version read): Section 2.1, Definition 1, which is stated
+there for every distribution on a countable `X` and hypotheses with values in `{±1}`.
+
+Source: M. Bun, R. Livni and S. Moran, "An Equivalence Between Private Classification and Online
+Prediction", 2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS) (2020),
+pp. 389–402, doi 10.1109/focs46700.2020.00044; numbering of arXiv:2003.00563v3 (the version
+read): Section 1.1.1, Definition 4, which states the condition for one distribution `D`. -/
 def IsGloballyStable (H : ConceptClass X Bool) (η : ℝ≥0∞) {n : ℕ} (A : Learner X Bool n) :
     Prop :=
   ∀ (D : Measure (X × Bool)) [IsProbabilityMeasure D], optimalError D H = 0 →
@@ -122,9 +130,11 @@ rule `A` on samples of size `n` with the following property: for every probabili
 `η ≤ D^n {S | A S = h_D}`.
 
 Source: introduced here, for the global stability parameter of Z. Chase, S. Moran and
-A. Yehudayoff, *Replicability and stability in learning*, arXiv:2304.03757v2 (Section 2.1, the
-paragraph before Definition 2, and Definition 2), which is stated there for a countable `X`,
-hypotheses with values in `{±1}`, `error D h_D < ε` and the supremum over `ρ ∈ [0, 1]`. -/
+A. Yehudayoff, "Stability and Replicability in Learning", 2023 IEEE 64th Annual Symposium on
+Foundations of Computer Science (FOCS) (2023), pp. 2430–2439, doi 10.1109/focs57990.2023.00148;
+numbering of arXiv:2304.03757v2 (the version read): Section 2.1, the paragraph before
+Definition 2, and Definition 2, which is stated there for a countable `X`, hypotheses with values
+in `{±1}`, `error D h_D < ε` and the supremum over `ρ ∈ [0, 1]`. -/
 noncomputable def globalStabilityParameter (H : ConceptClass X Bool) : ℝ≥0∞ :=
   sSup {η : ℝ≥0∞ | ∀ ε : ℝ≥0∞, 0 < ε → ∃ (n : ℕ) (A : Learner X Bool n),
     ∀ (D : Measure (X × Bool)) [IsProbabilityMeasure D], optimalError D H = 0 →
@@ -139,11 +149,16 @@ each with `error D h_l ≤ ε`, and
 `1 - δ ≤ D^n {S | A S ∈ {h_1, …, h_L}}`.
 
 Source: introduced here, for the `(ε, L)`-list replicable learners of Z. Chase, S. Moran and
-A. Yehudayoff, *Replicability and stability in learning*, arXiv:2304.03757v2 (Section 2.3,
-Definition 4), which is stated there for a countable `X` and hypotheses with values in `{±1}`;
-P. Dixon, A. Pavan, J. Vander Woude and N. V. Vinodchandran, arXiv:2304.02240v1 (Section 5.1,
-Definition 5.4), state `k`-list replicable learnability with lists of size at most `k` of
-`ε`-approximate hypotheses, for a target `f ∈ H` and inputs `ε` and `δ`. -/
+A. Yehudayoff, "Stability and Replicability in Learning", 2023 IEEE 64th Annual Symposium on
+Foundations of Computer Science (FOCS) (2023), pp. 2430–2439, doi 10.1109/focs57990.2023.00148;
+numbering of arXiv:2304.03757v2 (the version read): Section 2.3, Definition 4, which is stated
+there for a countable `X` and hypotheses with values in `{±1}`.
+
+Source: P. Dixon, A. Pavan, J. Vander Woude and N. V. Vinodchandran, "List and Certificate
+Complexities in Replicable Learning", Advances in Neural Information Processing Systems 36
+(2023), pp. 30784–30806, doi 10.52202/075280-1342; numbering of arXiv:2304.02240v1 (the version
+read): Section 5.1, Definition 5.4, which states `k`-list replicable learnability with lists of
+size at most `k` of `ε`-approximate hypotheses, for a target `f ∈ H` and inputs `ε` and `δ`. -/
 def IsListReplicable (H : ConceptClass X Bool) (ε : ℝ≥0∞) (L : ℕ)
     (A : (n : ℕ) → Learner X Bool n) : Prop :=
   ∀ δ : ℝ≥0∞, 0 < δ → ∃ n : ℕ, ∀ (D : Measure (X × Bool)) [IsProbabilityMeasure D],
@@ -155,9 +170,11 @@ least `L ∈ ℕ` such that for every `ε > 0` some learning rule is `(ε, L)`-l
 (`IsListReplicable`), and `⊤` if there is no such `L`.
 
 Source: introduced here, for the list replicability number of Z. Chase, S. Moran and
-A. Yehudayoff, *Replicability and stability in learning*, arXiv:2304.03757v2 (Section 2.3, the
-paragraph before Definition 5, and Definition 5), which is stated there for a countable `X` and
-hypotheses with values in `{±1}`. -/
+A. Yehudayoff, "Stability and Replicability in Learning", 2023 IEEE 64th Annual Symposium on
+Foundations of Computer Science (FOCS) (2023), pp. 2430–2439, doi 10.1109/focs57990.2023.00148;
+numbering of arXiv:2304.03757v2 (the version read): Section 2.3, the paragraph before
+Definition 5, and Definition 5, which is stated there for a countable `X` and hypotheses with
+values in `{±1}`. -/
 noncomputable def listReplicabilityNumber (H : ConceptClass X Bool) : ℕ∞ :=
   ⨅ (L : ℕ) (_ : ∀ ε : ℝ≥0∞, 0 < ε → ∃ A, IsListReplicable H ε L A), (L : ℕ∞)
 
@@ -170,8 +187,11 @@ probability distribution `D` on `X × Bool` there is a hypothesis `h_D` with
 `η ≤ D^n {S | A S = h_D}`.
 
 Source: introduced here, as `globalStabilityParameter` with the excess error over
-`optimalError D H` in place of the error, under every distribution; Z. Chase, S. Moran and
-A. Yehudayoff, arXiv:2304.03757v2 (Section 2), define the realizable notion only. -/
+`optimalError D H` in place of the error, under every distribution, for the realizable notion of
+Z. Chase, S. Moran and A. Yehudayoff, "Stability and Replicability in Learning", 2023 IEEE 64th
+Annual Symposium on Foundations of Computer Science (FOCS) (2023), pp. 2430–2439,
+doi 10.1109/focs57990.2023.00148; numbering of arXiv:2304.03757v2 (the version read): Section 2,
+which defines the realizable notion only. -/
 noncomputable def agnosticGlobalStabilityParameter (H : ConceptClass X Bool) : ℝ≥0∞ :=
   sSup {η : ℝ≥0∞ | ∀ ε : ℝ≥0∞, 0 < ε → ∃ (n : ℕ) (A : Learner X Bool n),
     ∀ (D : Measure (X × Bool)) [IsProbabilityMeasure D],
@@ -187,8 +207,11 @@ every probability distribution `D` on `X × Bool` there are hypotheses `h_1, …
 `1 - δ ≤ D^n {S | A S ∈ {h_1, …, h_L}}`.
 
 Source: introduced here, as `IsListReplicable` with the excess error over `optimalError D H` in
-place of the error, under every distribution; Z. Chase, S. Moran and A. Yehudayoff,
-arXiv:2304.03757v2 (Section 2.3), define the realizable notion only. -/
+place of the error, under every distribution, for the realizable notion of Z. Chase, S. Moran and
+A. Yehudayoff, "Stability and Replicability in Learning", 2023 IEEE 64th Annual Symposium on
+Foundations of Computer Science (FOCS) (2023), pp. 2430–2439, doi 10.1109/focs57990.2023.00148;
+numbering of arXiv:2304.03757v2 (the version read): Section 2.3, which defines the realizable
+notion only. -/
 def IsAgnosticListReplicable (H : ConceptClass X Bool) (ε : ℝ≥0∞) (L : ℕ)
     (A : (n : ℕ) → Learner X Bool n) : Prop :=
   ∀ δ : ℝ≥0∞, 0 < δ → ∃ n : ℕ, ∀ (D : Measure (X × Bool)) [IsProbabilityMeasure D],
@@ -200,9 +223,11 @@ def IsAgnosticListReplicable (H : ConceptClass X Bool) (ε : ℝ≥0∞) (L : �
 agnostically `(ε, L)`-list replicable for `H` (`IsAgnosticListReplicable`), and `⊤` if there is
 no such `L`.
 
-Source: introduced here, as `listReplicabilityNumber` with agnostic list replicability; Z. Chase,
-S. Moran and A. Yehudayoff, arXiv:2304.03757v2 (Section 2.3), define the realizable notion
-only. -/
+Source: introduced here, as `listReplicabilityNumber` with agnostic list replicability, for the
+realizable notion of Z. Chase, S. Moran and A. Yehudayoff, "Stability and Replicability in
+Learning", 2023 IEEE 64th Annual Symposium on Foundations of Computer Science (FOCS) (2023),
+pp. 2430–2439, doi 10.1109/focs57990.2023.00148; numbering of arXiv:2304.03757v2 (the version
+read): Section 2.3, which defines the realizable notion only. -/
 noncomputable def agnosticListReplicabilityNumber (H : ConceptClass X Bool) : ℕ∞ :=
   ⨅ (L : ℕ) (_ : ∀ ε : ℝ≥0∞, 0 < ε → ∃ A, IsAgnosticListReplicable H ε L A), (L : ℕ∞)
 
@@ -305,14 +330,20 @@ private theorem exists_list_of_card_le {α : Type*} (G : Finset α) {a : α} (ha
 a finite class `H` of hypotheses `X → Bool`, `(|H| : ℝ≥0∞)⁻¹ ≤ globalStabilityParameter H`; for the
 empty class both sides are `⊤`.
 
-Source: Z. Chase, S. Moran and A. Yehudayoff, *Replicability and stability in learning*,
-arXiv:2304.03757v2 (Section 2.1, the remark after Definition 2: every finite class `H` has
-`ρ(H) ≥ 1 / |H|`), stated there without proof, and M. Bun, R. Livni and S. Moran,
-arXiv:2003.00563v3 (Section 1.1.1, after Definition 4: a learner with outputs in a finite class
-`H` is `(n, 1 / |H|)`-globally stable, by an averaging argument); derived here: by the Occam
-bound with `δ = 1 / |H|`, the consistent learner outputs a hypothesis of error at most `ε` with
-probability at least `1 - 1 / |H|`, and averaging over the at most `|H|` such hypotheses gives one
-that is the output with probability at least `1 / |H|`. -/
+Source: Z. Chase, S. Moran and A. Yehudayoff, "Stability and Replicability in Learning", 2023
+IEEE 64th Annual Symposium on Foundations of Computer Science (FOCS) (2023), pp. 2430–2439,
+doi 10.1109/focs57990.2023.00148; numbering of arXiv:2304.03757v2 (the version read):
+Section 2.1, the remark after Definition 2 (every finite class `H` has `ρ(H) ≥ 1 / |H|`), stated
+there without proof.
+
+Source: M. Bun, R. Livni and S. Moran, "An Equivalence Between Private Classification and Online
+Prediction", 2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS) (2020),
+pp. 389–402, doi 10.1109/focs46700.2020.00044; numbering of arXiv:2003.00563v3 (the version
+read): Section 1.1.1, after Definition 4 (a learner with outputs in a finite class `H` is
+`(n, 1 / |H|)`-globally stable, by an averaging argument); derived here: by the Occam bound with
+`δ = 1 / |H|`, the consistent learner outputs a hypothesis of error at most `ε` with probability
+at least `1 - 1 / |H|`, and averaging over the at most `|H|` such hypotheses gives one that is
+the output with probability at least `1 / |H|`. -/
 theorem inv_card_le_globalStabilityParameter [Countable X] [MeasurableSingletonClass X]
     (H : Finset (X → Bool)) :
     (H.card : ℝ≥0∞)⁻¹ ≤ globalStabilityParameter (H : ConceptClass X Bool) := by
@@ -362,9 +393,11 @@ theorem inv_card_le_globalStabilityParameter [Countable X] [MeasurableSingletonC
 finite class `H` of hypotheses `X → Bool`, `listReplicabilityNumber H ≤ |H|`; for the empty class
 it is `0`.
 
-Source: Z. Chase, S. Moran and A. Yehudayoff, *Replicability and stability in learning*,
-arXiv:2304.03757v2 (Section 2.3, the remark after Definition 5: every finite class `H` has
-`LR(H) ≤ |H|`), stated there without proof; derived here: by the Occam bound, the consistent
+Source: Z. Chase, S. Moran and A. Yehudayoff, "Stability and Replicability in Learning", 2023
+IEEE 64th Annual Symposium on Foundations of Computer Science (FOCS) (2023), pp. 2430–2439,
+doi 10.1109/focs57990.2023.00148; numbering of arXiv:2304.03757v2 (the version read):
+Section 2.3, the remark after Definition 5 (every finite class `H` has `LR(H) ≤ |H|`), stated
+there without proof; derived here: by the Occam bound, the consistent
 learner outputs, with probability at least `1 - δ` for large enough samples, a hypothesis of `H`
 of error at most `ε`, and those hypotheses fill a list of length `|H|`. -/
 theorem listReplicabilityNumber_le_card [Countable X] [MeasurableSingletonClass X]
