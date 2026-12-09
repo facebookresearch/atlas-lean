@@ -28454,6 +28454,7 @@
   "WantedExt/ComputerScience/StatePackagesWanted": {"to": "ComputerScience/cryptography/security-games", "title": "State-Separating Proofs"},
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
   "WantedExt/ComputerScience/StochasticRoundingWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
+  "WantedExt/ComputerScience/StrictSaddleWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Regularized Loss Minimization, Stability and SGD", "folder": "regularized-loss-minimization-and-sgd"},
   "WantedExt/ComputerScience/StringAttractorsWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures", "folder": "string-attractors-and-repetitiveness-measures"},
   "WantedExt/ComputerScience/StrongRSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/SubstringComplexityWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
