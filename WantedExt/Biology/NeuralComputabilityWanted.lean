@@ -15,9 +15,9 @@ public import Mathlib.Data.Fintype.Pi
 
 namespace WantedExt.Biology.NeuralComputabilityWanted
 
-/-- The conditional mass of coordinate `k = a`, given all the other coordinates of `z`.
-There are exactly two compatible binary configurations. Strictly positive joint masses make
-this common denominator positive, and their conditional odds equal their joint-mass ratio. -/
+/-- For a mass function `p` on configurations `z`, the conditional mass for bit `a` at coordinate
+`k` is the mass of `z` with that bit set to `a`, divided by the sum of its masses with that bit set
+to true and false. -/
 noncomputable def coordinateConditionalProbability {K : ℕ}
     (p : (Fin K → Bool) → ℝ) (z : Fin K → Bool) (k : Fin K) (a : Bool) : ℝ :=
   p (Function.update z k a) /
@@ -30,7 +30,8 @@ def NeuralComputabilityCondition {K : ℕ} (p : (Fin K → Bool) → ℝ)
     (coordinateConditionalProbability p (z t) k true /
       coordinateConditionalProbability p (z t) k false)
 
-/-- The Boltzmann exponent, with binary coordinates coerced from `Bool.toNat` to `ℝ`. -/
+/-- For real weights $W_{ij}$, biases $b_i$ and binary coordinates $x_i$ read as real zeros or ones,
+the score is $\tfrac12\sum_{i,j} W_{ij}x_i x_j + \sum_i b_i x_i$. -/
 noncomputable def boltzmannScore {K : ℕ} (W : Fin K → Fin K → ℝ) (b : Fin K → ℝ)
     (z : Fin K → Bool) : ℝ :=
   (1 / 2 : ℝ) * (∑ i, ∑ j, W i j * (z i).toNat * (z j).toNat) +
