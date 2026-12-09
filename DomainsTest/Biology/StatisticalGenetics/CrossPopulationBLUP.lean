@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.CrossPopulationBLUP
+public import Domains.Biology.StatisticalGenetics.CrossPopulationBLUP
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 
