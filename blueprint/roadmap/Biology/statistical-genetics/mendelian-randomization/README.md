@@ -134,7 +134,6 @@ See [potential outcomes and the local average treatment effect](../../../Probabi
 - [Measurement-error sensitivity of the Steiger direction](measurement-error-sensitivity-of-the-steiger-direction.md)
 - [MR Steiger test of causal direction](mr-steiger-test-of-causal-direction.md)
 - [Multivariable Mendelian randomization: summary-data likelihood and direct effects](multivariable-mr-summary-data-likelihood-and-direct-effects.md)
-- [Q GX](q-gx.md)
 - [I2 GX](i2-gx.md)
 - [Exposure Sample](exposure-sample.md)
 - [Outcome Sample](outcome-sample.md)

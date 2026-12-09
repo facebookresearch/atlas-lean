@@ -1,3 +1,4 @@
 # I2 Sample
 
-Exposure `I²` for the homoskedastic two-sample model.
+`i2GX` of the first `n + 4` SNP–exposure estimates `exposureSample`, all with the common
+standard error `σX`.
