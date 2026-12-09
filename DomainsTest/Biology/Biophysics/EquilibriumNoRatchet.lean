@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.EquilibriumNoRatchet
+import Domains.Biology.Biophysics.EquilibriumNoRatchet
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.NormNum
 
@@ -22,7 +22,7 @@ checks zero current, a positive partition function and strict positivity of the 
 A final example derives uniqueness for two stationary densities in the same sine potential.
 -/
 
-namespace DomainsTest.Biology.EquilibriumNoRatchet
+namespace DomainsTest.Biology.Biophysics.EquilibriumNoRatchet
 
 open WantedExt.Biology.EquilibriumNoRatchetWanted
 open WantedExt.Biology.OverdampedSmoluchowskiWanted
@@ -65,4 +65,4 @@ example (P Q : ℝ → ℝ) (hP : ContDiff ℝ 1 P) (hQ : ContDiff ℝ 1 Q)
     (by norm_num) Real.sin Real.contDiff_sin Real.sin_periodic Q hQ hQperiod hQnorm k hQstat).2.2
   exact funext fun x => (hp x).trans (hq x).symm
 
-end DomainsTest.Biology.EquilibriumNoRatchet
+end DomainsTest.Biology.Biophysics.EquilibriumNoRatchet
