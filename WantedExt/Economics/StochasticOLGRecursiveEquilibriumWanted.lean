@@ -46,10 +46,9 @@ structure StochasticOLGEconomy where
     StrictConcaveOn ℝ {x : Fin C → ℝ | ∀ i, 0 < x i} (util h)
   util_negHess : ∀ (h : Fin H) (x : Fin C → ℝ), (∀ i, 0 < x i) →
     ∀ v : Fin C → ℝ, v ≠ 0 → fderiv ℝ (fun y => fderiv ℝ (util h) y) x v v < 0
-  util_inada : ∀ (h : Fin H) (i : Fin C) (x₀ : Fin C → ℝ),
-    (∀ j, 0 ≤ x₀ j) → x₀ i = 0 →
-    Tendsto (fun x => ‖fderiv ℝ (util h) x‖)
-      (nhdsWithin x₀ {x : Fin C → ℝ | ∀ j, 0 < x j}) atTop
+  util_inada : ∀ (h : Fin H) (i : Fin C) (x : ℕ → Fin C → ℝ),
+    (∀ n j, 0 < x n j) → Tendsto (fun n => x n i) atTop (nhds (0 : ℝ)) →
+    Tendsto (fun n => ‖fderiv ℝ (util h) (x n)‖) atTop atTop
   endow : Fin H → Fin (G + 1) → Fin S → Fin C → ℝ
   endow_pos : ∀ (h : Fin H) (a : Fin (G + 1)) (s : Fin S) (i : Fin C),
     0 < endow h a s i
