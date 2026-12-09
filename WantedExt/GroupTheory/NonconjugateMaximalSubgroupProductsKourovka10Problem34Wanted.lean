@@ -25,7 +25,7 @@ namespace MathlibExt.GroupTheory.NonconjugateMaximalSubgroupProductsKourovka10Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 10.34 (V. S. Monakhov). UnsolvedMath record
-UM-00700649 (`KOU-10.34`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700649 (`KOU-10.34`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Maximal subgroups are coatoms of the subgroup lattice; `N` is conjugate to `M` if `N = g M g⁻¹` for
 some `g`; the product is the set product `MN`. The condition is not vacuous: a finite group is not

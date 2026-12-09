@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/AMR37Problem2Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "652b311b6afaf829558537832310fdb24424cfcc11489cb76ab4350050527760", "rationale": "ATLAS-side docstring edit not in formal-math: the resolution docstring credits the second acute triangulation of the cube to VanderZee, Hirani, Zharnitsky and Guoy and cites its published version, Computational Geometry 43(5) (2010), 445-452. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "005b20b91d59e5fc9166565fdd1ff8f9e4a6634a7764c7321cdbdc3d165eaf58"}
+  ]
+}

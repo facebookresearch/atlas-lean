@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Analysis/UltraflatUnimodularPolynomialsAMR22Problem4031Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cc7cff93c91844ebd7c0616cc368b5ec779602993fda9a2b82ed467e3defe766", "rationale": "ATLAS-side docstring edit not in formal-math: the module note points (D2) for coefficients ±1 to WantedExt ErdosProblem1150Wanted instead of the removed path OpenConjectures/Analysis/ErdosProblem1150.", "upstream_sha256": "39a19b08c3716b1fc99bf5ee8a7c10b3bdbe05bb9ee35f13bf7a4d3811db565a"}
+    {"path": "WantedExt/Analysis/UltraflatUnimodularPolynomialsAMR22Problem4031Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7bdfa1d049b63529167e618765a5140a4d02e5c757d25941997702a23b8afee7", "rationale": "ATLAS-side docstring edit not in formal-math: the module note points (D2) for coefficients ±1 to WantedExt ErdosProblem1150Wanted instead of the removed path OpenConjectures/Analysis/ErdosProblem1150. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "39a19b08c3716b1fc99bf5ee8a7c10b3bdbe05bb9ee35f13bf7a4d3811db565a"}
   ]
 }

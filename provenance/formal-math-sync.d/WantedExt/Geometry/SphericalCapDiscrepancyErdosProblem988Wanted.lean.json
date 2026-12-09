@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/SphericalCapDiscrepancyErdosProblem988Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "92f30338df18e1bb8d14d82f2a1f247c4993ad335a8605cccb899544eff59cce", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "89e5ec798f6c9f9b93014c4219f68f7c59bca8a62c6772f82ef78d39d9563743"}
+  ]
+}

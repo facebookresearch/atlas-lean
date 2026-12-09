@@ -40,6 +40,9 @@
 - [Mutation–selection balance in a haploid population](haploid-mutation-selection-balance.md)
 - [Mutation–selection balance for a recessive allele](recessive-mutation-selection-balance.md)
 
+- [Fitness](fitness.md)
+- [Select](select.md)
+- [Generation](generation.md)
 - [Poisson equilibrium of multiplicative mutation–selection balance in an asexual population](poisson-equilibrium-of-asexual-mutation-selection-balance.md)
 
 - [Background selection reduces the effective size to the mutation-free class](background-selection-deterministic-reduction-fac.md)

@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Topology.Order.LocalExtr
+public import MathlibExt.Analysis.Calculus.SaturatingArgmin
 
 /-!
 # Pointwise dosing with Michaelis–Menten pharmacodynamics
@@ -42,20 +43,19 @@ Discrete and Continuous Dynamical Systems - B 38, 280–302; arXiv:2609.11213, S
 noncomputable def channelObjective (a φ w : ℝ) : ℝ :=
   a * w + φ * w / (1 + w)
 
-/-- **Three-regime dose.** For exposure weight `a`, switching potential `φ` and dose bound
-`m`, the dose `0` if `φ ≥ -a`; otherwise `m` if `φ ≤ -a (1 + m)²`; otherwise
-`-1 + √(-φ / a)`.
+/-- **Three-regime dose.** A deprecated alias of `Real.saturatingArgmin`, which has the same
+definition: for exposure weight `a`, switching potential `φ` and dose bound `m`, the dose `0` if
+`φ ≥ -a`; otherwise `m` if `φ ≤ -a (1 + m)²`; otherwise `-1 + √(-φ / a)`. Use
+`Real.saturatingArgmin` instead.
 
 Source: Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduling",
 Discrete and Continuous Dynamical Systems - B 38, 280–302; arXiv:2609.11213, Proposition 1. -/
-noncomputable def optimalDose (a φ m : ℝ) : ℝ :=
-  if -a ≤ φ then 0
-  else if φ ≤ -a * (1 + m) ^ 2 then m
-  else -1 + Real.sqrt (-φ / a)
+@[deprecated Real.saturatingArgmin (since := "2026-12-07")]
+alias optimalDose := Real.saturatingArgmin
 
 /-- **Channel minimizer properties.** For exposure weight `a`, switching potential `φ` and
-dose bound `m`, with `w = optimalDose a φ m` and `f = channelObjective a φ`, the conjunction
-of: `w ∈ [0, m]`; `w` minimizes `f` on `[0, m]`; `w = 0` if `φ ≥ -a`; if
+dose bound `m`, with `w = Real.saturatingArgmin a φ m` and `f = channelObjective a φ`, the
+conjunction of: `w ∈ [0, m]`; `w` minimizes `f` on `[0, m]`; `w = 0` if `φ ≥ -a`; if
 `-a (1 + m)² < φ < -a`, then `w = -1 + √(-φ / a)`, `w ∈ (0, m)`, `f` has derivative `0` at
 `w`, the second derivative of `f` at `w` is positive, `w` is a local minimizer of `f` on
 `[0, m]`, and every local minimizer of `f` on `[0, m]` equals `w`; `w = m` if
@@ -66,7 +66,7 @@ Source: Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduli
 Discrete and Continuous Dynamical Systems - B 38, 280–302; arXiv:2609.11213, Proposition 1
 and its proof. -/
 def ChannelMinimizerSpec (a φ m : ℝ) : Prop :=
-  let w := optimalDose a φ m
+  let w := Real.saturatingArgmin a φ m
   w ∈ Set.Icc 0 m ∧
   IsMinOn (channelObjective a φ) (Set.Icc 0 m) w ∧
   (-a ≤ φ → w = 0) ∧

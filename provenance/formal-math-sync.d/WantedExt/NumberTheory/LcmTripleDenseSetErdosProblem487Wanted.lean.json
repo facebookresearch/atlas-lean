@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/LcmTripleDenseSetErdosProblem487Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "223b921eb9c01b982a073b0cdbb130d5f2d5a6d130fb892283074a9115105611", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0afc5679f199a375ef6cbc44ce4c27639d0c700ff62135d0c3f0fb9d1e9e765c"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDualIndex.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0c3287cdba1b736ebdbf612336f6c336dcb0b07ed35958568c04e37569b5e3bc", "rationale": "Moved `szStarQMZVPartial`, `szStarQMZV` from WantedExt/NumberTheory/QMultipleZetaValuesWanted.lean when `oozQMZV_eq_szStarQMZV_szDualIndex` was proved, preserving their names, definitions and statements."}
+  ]
+}

@@ -46,9 +46,9 @@ namespace BayesNet
 variable (b : BayesNet α n)
 
 
-/-- **Ancestors of a set of nodes** (including the set itself): `v` is an
-ancestor of `S` when there is a directed path from `v` to a node of `S`
-(zero steps allowed). Evans's `an(S)`. -/
+/-- **Ancestors of a set of nodes.** In the directed acyclic graph of a Bayesian network on $n$
+nodes, the ancestors of a set $S$ of nodes are the nodes $v$ with a directed path from $v$ to some
+node of $S$, paths of zero steps allowed, so $S$ is contained in its ancestors. -/
 def ancestorsOf (S : Set (Fin n)) : Set (Fin n) :=
   {v | ∃ s ∈ S, b.IsDescendant v s}
 
@@ -71,10 +71,15 @@ theorem isAncestral_ancestorsOf (S : Set (Fin n)) :
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
   exact b.ancestorsOf_edge_closed h hj
 
-/-- **The moral graph on an ancestral vertex set `A`** (Lauritzen): distinct
-`i, j ∈ A` are adjacent when they are adjacent in the skeleton of `b`, or
-they are both parents of a common child in `A` (marrying parents, directions
-dropped). Vertices outside `A` are isolated. -/
+/-- **Moral graph on a vertex set.** For a Bayesian network $b$ on vertices $\{0, \dots, n-1\}$ and
+a set $A$ of vertices, the moral graph on $A$ makes distinct $i, j \in A$ adjacent when they are
+adjacent in the skeleton of $b$ (an edge in either direction), or they are both parents of a common
+child in $A$. Vertices outside $A$ are isolated.
+
+Source: Steffen L. Lauritzen, *Elements of Graphical Models*, lectures from the XXXVIth
+International Probability Summer School in Saint-Flour, 2006, notes of September 4, 2011, Section
+2.3, p. 19 (the moral graph of a directed acyclic graph),
+https://www.stats.ox.ac.uk/~steffen/teaching/gm10/stflournotes.pdf. -/
 def moralGraph (A : Set (Fin n)) : SimpleGraph (Fin n) where
   Adj i j := i ≠ j ∧ i ∈ A ∧ j ∈ A ∧ (b.Adj i j ∨ ∃ c ∈ A, b.Edge i c ∧ b.Edge j c)
   symm := ⟨by
@@ -2069,8 +2074,10 @@ private theorem exists_isPath_of_trail {α : Type*} {n : ℕ} (b : BayesNet α n
           hhead hlast htriple hex le_rfl
         exact ⟨x, hx, y, hy, p, hpath, hunblk⟩
 
-/-- **Moralization criterion, forward** (Evans Thm 5.1, =>): d-separation
-implies separation in the moral graph of the ancestral closure. -/
+/-- **Moralization criterion, forward direction.** Let $b$ be a Bayesian network on $n$ nodes and
+$X$, $Y$, $Z$ pairwise disjoint sets of nodes. If $Z$ d-separates $X$ from $Y$ in the graph of $b$,
+then $Z$ separates $X$ from $Y$ in the moral graph of the ancestral set
+$\operatorname{an}(X \cup Y \cup Z)$. -/
 theorem separatedBy_moralGraph_of_dSeparated {X Y Z : Set (Fin n)}
     (hXY : Disjoint X Y) (hXZ : Disjoint X Z) (hYZ : Disjoint Y Z)
     (h : b.DSeparated X Y Z) :
@@ -2285,8 +2292,10 @@ private theorem exists_walk_avoiding_of_unblocked
                     · exact hxZ
                     · exact hw' v hv'
 
-/-- **Moralization criterion, backward** (Evans Thm 5.1, <=): separation in
-the moral graph of the ancestral closure implies d-separation. -/
+/-- **Moralization criterion, backward direction.** Let $b$ be a Bayesian network on $n$ nodes and
+$X$, $Y$, $Z$ pairwise disjoint sets of nodes. If $Z$ separates $X$ from $Y$ in the moral graph of
+the ancestral set $\operatorname{an}(X \cup Y \cup Z)$, then $Z$ d-separates $X$ from $Y$ in the
+graph of $b$. -/
 theorem dSeparated_of_separatedBy_moralGraph {X Y Z : Set (Fin n)}
     (hXY : Disjoint X Y) (hXZ : Disjoint X Z) (hYZ : Disjoint Y Z)
     (h : (b.moralGraph (b.ancestorsOf (X ∪ Y ∪ Z))).SeparatedBy X Y Z) :
@@ -2317,9 +2326,9 @@ theorem dSeparated_of_separatedBy_moralGraph {X Y Z : Set (Fin n)}
   obtain ⟨v, hvZ, hvsup⟩ := h hx hy w
   exact hw v hvsup hvZ
 
-/-- **Moralization criterion** (Evans Thm 5.1): for disjoint `X Y Z`,
-d-separation in the DAG is separation in the moral graph of the ancestral
-closure `an(X ∪ Y ∪ Z)`. -/
+/-- **Moralization criterion.** For pairwise disjoint sets $X$, $Y$, $Z$ of nodes of the DAG of a
+Bayesian network on $n$ nodes, $X$ and $Y$ are d-separated by $Z$ if and only if $Z$ separates $X$
+from $Y$ in the moral graph of the ancestral set $\operatorname{an}(X \cup Y \cup Z)$. -/
 theorem dSeparated_iff_separatedBy_moralGraph {X Y Z : Set (Fin n)}
     (hXY : Disjoint X Y) (hXZ : Disjoint X Z) (hYZ : Disjoint Y Z) :
     b.DSeparated X Y Z ↔

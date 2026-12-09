@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/UnitSumFreeMaxSizeErdosProblem300Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "74edd61c87edb7d7b2ea119e95746f551c521267700466a80735042cb8a3ad62", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ca080a50358f98714697a6c02697f285863b052c4b85e01d24263364c82f35b0"}
+  ]
+}

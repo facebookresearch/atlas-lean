@@ -271,34 +271,44 @@ private lemma prod_sub_quadratic_dvd {p : ℕ} [Fact p.Prime] {ι : Type*} [Fint
   classical
   let E (k : ℕ) := (univ.val.map f).esymm k
   rw [prod_one_add_mul_eq_sum_esymm]
-  have hs := sum_range_add (fun k => x ^ k * E k) 4 (Fintype.card ι + 1 - 4)
-  rw [Nat.add_sub_of_le hc] at hs
+  have hs := sum_range_add (fun k => x ^ k * E k) 3 (Fintype.card ι + 1 - 3)
+  rw [Nat.add_sub_of_le (by omega : 3 ≤ Fintype.card ι + 1)] at hs
   change (p : ℤ_[p]) ^ 7 ∣ (∑ k ∈ range (Fintype.card ι + 1), x ^ k * E k) - _
-  rw [hs]
-  have hlow : (∑ k ∈ range 4, x ^ k * E k) = 1 + x * E 1 + x ^ 2 * E 2 + x ^ 3 * E 3 := by
+  have hlow : (∑ k ∈ range 3, x ^ k * E k) = 1 + x * E 1 + x ^ 2 * E 2 := by
     simp [sum_range_succ, E]
-  rw [hlow]
-  have htail : (p : ℤ_[p]) ^ 7 ∣
-      ∑ i ∈ range (Fintype.card ι + 1 - 4), x ^ (4 + i) * E (4 + i) := by
-    apply dvd_sum
-    intro i _
-    apply dvd_mul_of_dvd_left
-    exact (pow_dvd_pow _ (by omega : 7 ≤ 2 * (4 + i))).trans (by
-      rw [pow_mul]
-      exact pow_dvd_pow_of_dvd hx _)
-  have hcubic : (p : ℤ_[p]) ^ 7 ∣ x ^ 3 * E 3 := by
+  rw [hs, hlow, add_sub_cancel_left]
+  refine dvd_sum fun i _ => ?_
+  rcases i with _ | i
+  · -- The cubic term: `p⁶ ∣ x³` and `p ∣ e₃`.
     rw [show (7 : ℕ) = 2 * 3 + 1 by decide, pow_succ, pow_mul]
     exact mul_dvd_mul (pow_dvd_pow_of_dvd hx 3) h₃
-  convert dvd_add hcubic htail using 1
-  change _ + x ^ 3 * E 3 + _ - (1 + x * E 1 + x ^ 2 * E 2) = _
-  ring
+  · -- Higher terms: `p⁸ ∣ x ^ (4 + i)`.
+    apply dvd_mul_of_dvd_left
+    exact (pow_dvd_pow _ (by omega : 7 ≤ 2 * (3 + (i + 1)))).trans (by
+      rw [pow_mul]
+      exact pow_dvd_pow_of_dvd hx _)
+
+/-- Let `p > 3` be prime, `n ≥ 3` and `f : Icc 1 n → ℤ_[p]` with `∑ i, f i ^ r ≡ 0 (mod p)` for
+`r = 1, 2, 3`. Then `p` divides the elementary symmetric sums `e₁` and `e₂` of `f`, and for every
+`x` divisible by `p²`, `∏ i, (1 + x * f i) ≡ 1 + x * e₁ + x² * e₂ (mod p⁷)`. -/
+private lemma prod_sub_quadratic_dvd_of_powerSums {p n : ℕ} [Fact p.Prime] (hp3 : 3 < p)
+    (hn : 3 ≤ n) (f : ↥(Icc 1 n) → ℤ_[p]) (x : ℤ_[p]) (hx : (p : ℤ_[p]) ^ 2 ∣ x)
+    (hzero : ∀ r, 1 ≤ r → r ≤ 3 → PadicInt.toZMod (∑ i, f i ^ r) = 0) :
+    (p : ℤ_[p]) ∣ (univ.val.map f).esymm 1 ∧ (p : ℤ_[p]) ∣ (univ.val.map f).esymm 2 ∧
+      (p : ℤ_[p]) ^ 7 ∣ (∏ i, (1 + x * f i)) -
+        (1 + x * (univ.val.map f).esymm 1 + x ^ 2 * (univ.val.map f).esymm 2) := by
+  obtain ⟨h₁, h₂, h₃⟩ := esymm_dvd_of_toZMod_powerSums_eq_zero hp3 f
+    (by simpa only [pow_one] using hzero 1 le_rfl (by decide))
+    (hzero 2 (by decide) (by decide)) (hzero 3 (by decide) le_rfl)
+  refine ⟨h₁, h₂, prod_sub_quadratic_dvd f x hx ?_ h₃⟩
+  rw [Fintype.card_coe, Nat.card_Icc]
+  omega
 
 private lemma paired_prod_expansion (p : ℕ) [Fact p.Prime] (hp11 : 11 ≤ p) (a : ℤ_[p]) :
     (p : ℤ_[p]) ^ 7 ∣
       (∏ j : HarmonicIndex p, (1 - (a * p) ^ 2 * invSquare j)) -
         (1 - (a * p) ^ 2 * invSquareSum p 1 +
           (a * p) ^ 4 * (2 : ℤ_[p]).inv * (invSquareSum p 1 ^ 2 - invSquareSum p 2)) := by
-  classical
   let f : HarmonicIndex p → ℤ_[p] := invSquare
   let E (k : ℕ) := (univ.val.map f).esymm k
   let x : ℤ_[p] := -(a * p) ^ 2
@@ -312,16 +322,8 @@ private lemma paired_prod_expansion (p : ℕ) [Fact p.Prime] (hp11 : 11 ≤ p) (
     change 2 * E 2 = _ at he
     simp only [invSquareSum, pow_one]
     rw [← he, ← mul_assoc, mul_comm (2 : ℤ_[p]).inv, hh, one_mul]
-  have hzero (r : ℕ) (hr1 : 1 ≤ r) (hr3 : r ≤ 3) :
-      PadicInt.toZMod (invSquareSum p r) = 0 :=
-    toZMod_invSquareSum p r (by omega) (by omega)
-  have h₃ := (esymm_dvd_of_toZMod_powerSums_eq_zero (by omega : 3 < p) f
-    (by simpa only [invSquareSum, pow_one] using hzero 1 (by decide) (by decide))
-    (hzero 2 (by decide) (by decide)) (hzero 3 (by decide) (by decide))).2.2
-  have hc : 4 ≤ Fintype.card (HarmonicIndex p) + 1 := by
-    rw [Fintype.card_coe, Nat.card_Icc]
-    omega
-  have h := prod_sub_quadratic_dvd f x hx hc h₃
+  have h := (prod_sub_quadratic_dvd_of_powerSums (by omega : 3 < p) (by omega : 3 ≤ p - 1) f x hx
+    fun r hr1 hr3 => toZMod_invSquareSum p r (by omega) (by omega)).2.2
   change (p : ℤ_[p]) ^ 7 ∣ (∏ i, (1 + x * f i)) - (1 + x * E 1 + x ^ 2 * E 2) at h
   rw [h₁, h₂] at h
   simpa only [x, f, neg_mul, ← sub_eq_add_neg, even_two.neg_pow, ← pow_mul,
@@ -703,16 +705,9 @@ public theorem choose_mul_prime_prime_harmonic_congr (p t : ℕ) (hp : p.Prime)
       map_pow, map_sub]
     exact choose_mul_prime_eq_paired_prod p t hp11 (Nat.pos_of_ne_zero ht)
   -- The three power sums vanish modulo `p`, so Newton's identities apply.
-  have hzero (r : ℕ) (hr1 : 1 ≤ r) (hr3 : r ≤ 3) :
-      PadicInt.toZMod (∑ j, f j ^ r) = 0 :=
-    toZMod_invPair_powerSum p hp11 r (by omega) (by omega)
-  obtain ⟨h₁, h₂, h₃⟩ := esymm_dvd_of_toZMod_powerSums_eq_zero (by omega : 3 < p) f
-    (by simpa only [pow_one] using hzero 1 (by decide) (by decide))
-    (hzero 2 (by decide) (by decide)) (hzero 3 (by decide) (by decide))
-  have hcard : 4 ≤ Fintype.card (HalfIndex p) + 1 := by
-    rw [Fintype.card_coe, Nat.card_Icc]
-    omega
-  have hexpand := prod_sub_quadratic_dvd f x ⟨T * (T - 1), by dsimp [x, P]; ring⟩ hcard h₃
+  obtain ⟨h₁, h₂, hexpand⟩ := prod_sub_quadratic_dvd_of_powerSums (by omega : 3 < p)
+    (by omega : 3 ≤ p / 2) f x ⟨T * (T - 1), by dsimp [x, P]; ring⟩
+    fun r hr1 hr3 => toZMod_invPair_powerSum p hp11 r (by omega) (by omega)
   obtain ⟨hH1, hH11⟩ : H1 = P * E 1 ∧ H11 = E 1 + P ^ 2 * E 2 := harmonicLift_pair p hp11
   have hmodel7 : T * (1 + x * E 1 + x ^ 2 * E 2) = C7 := by
     dsimp only [x, C7, L, A]

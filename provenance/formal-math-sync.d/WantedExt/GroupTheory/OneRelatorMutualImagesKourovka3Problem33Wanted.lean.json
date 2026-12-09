@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OneRelatorMutualImagesKourovka3Problem33Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bcb829003e10e2b209fad2b9ca7268ff906212d6fbb8852aeeb7693430d6d507", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2963b04402dc7240cb81843ae55e50e0802ded4327c75205429e800e578a9743"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/TorsionFreeThreeClassesIndexTwoKourovka11Problem42.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "39d31b095dde152f1bfc0fe52100839e1c7cc18104027ede36332a8504009af6", "rationale": "Moved from WantedExt/GroupTheory/TorsionFreeThreeClassesIndexTwoKourovka11Problem42Wanted.lean when the wanted theorem was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/TorsionFreeThreeClassesIndexTwoKourovka11Problem42Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Add to the module documentation that Minasyan's group is finitely generated while the group built here is not shown to be, as review 6070200604 on #8281 suggested. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

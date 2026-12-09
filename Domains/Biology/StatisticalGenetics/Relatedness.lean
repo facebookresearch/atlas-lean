@@ -136,28 +136,24 @@ theorem integrable_allele_mul (c d : ι × Fin 2) :
   (D.integrable_allele d).bdd_mul (D.measurable_allele c).aestronglyMeasurable
     (ae_of_all _ (D.norm_allele_le c))
 
+/-- At a polymorphic locus the heterozygosity factor is nonzero: `p (1 - p) ≠ 0`. -/
+private theorem p_mul_one_sub_ne_zero : D.p * (1 - D.p) ≠ 0 :=
+  mul_ne_zero D.p_pos.ne' (sub_pos.mpr D.p_lt_one).ne'
+
 /-- A gene copy is identical by descent with itself: `ibd c c = 1`. -/
 theorem ibd_self (c : ι × Fin 2) : D.ibd c c = 1 := by
   have hsq : (fun ω => D.allele c ω * D.allele c ω) = D.allele c := by
     funext ω; rcases D.allele_mem c ω with h | h <;> simp [h]
   have h := D.integral_allele_mul c c
   rw [hsq, D.integral_allele] at h
-  have hp : D.p * (1 - D.p) ≠ 0 := mul_ne_zero D.p_pos.ne' (sub_pos.mpr D.p_lt_one).ne'
-  have : D.p * (1 - D.p) * (D.ibd c c - 1) = 0 := by linear_combination -h
-  rcases mul_eq_zero.mp this with h' | h'
-  · exact absurd h' hp
-  · linarith
+  exact mul_left_cancel₀ D.p_mul_one_sub_ne_zero (by linear_combination -h)
 
 /-- Identity by descent is symmetric. -/
 theorem ibd_comm (c d : ι × Fin 2) : D.ibd c d = D.ibd d c := by
   have h1 := D.integral_allele_mul c d
   have h2 := D.integral_allele_mul d c
   simp_rw [mul_comm (D.allele d _)] at h2
-  have hp : D.p * (1 - D.p) ≠ 0 := mul_ne_zero D.p_pos.ne' (sub_pos.mpr D.p_lt_one).ne'
-  have : D.p * (1 - D.p) * (D.ibd c d - D.ibd d c) = 0 := by linear_combination h2 - h1
-  rcases mul_eq_zero.mp this with h' | h'
-  · exact absurd h' hp
-  · linarith
+  exact mul_left_cancel₀ D.p_mul_one_sub_ne_zero (by linear_combination h2 - h1)
 
 /-- `φ_ii = (1 + F_i) / 2`. -/
 theorem kinship_self (i : ι) : D.kinship i i = (1 + D.inbreeding i) / 2 := by
@@ -203,36 +199,43 @@ theorem integral_genotype_mul (i j : ι) :
   simp only [D.integral_allele_mul, kinship, Fin.sum_univ_two]
   ring
 
+/-- For an `IBDModel` on a probability measure `μ`, the following expectation identity holds
+for any individuals `i`, `j` and real coefficients `a`, `b`, `c`, `d`:
+`𝔼[a x_i x_j + b x_i + c x_j + d] = a (4p² + 4p(1 - p) φ_ij) + b · 2p + c · 2p + d`. -/
+private theorem integral_quadratic_genotype (i j : ι) (a b c d : ℝ) :
+    ∫ ω, (a * (D.genotype i ω * D.genotype j ω) + b * D.genotype i ω + c * D.genotype j ω + d) ∂μ =
+      a * (4 * D.p ^ 2 + 4 * D.p * (1 - D.p) * D.kinship i j) + b * (2 * D.p) + c * (2 * D.p) +
+        d := by
+  have hab := ((D.integrable_genotype_mul i j).const_mul a).add
+    ((D.integrable_genotype i).const_mul b)
+  rw [integral_add (by exact hab.add ((D.integrable_genotype j).const_mul c))
+      (integrable_const d),
+    integral_add (by exact hab) (by exact (D.integrable_genotype j).const_mul c),
+    integral_add (by exact (D.integrable_genotype_mul i j).const_mul a)
+      (by exact (D.integrable_genotype i).const_mul b),
+    integral_const_mul, integral_const_mul, integral_const_mul, D.integral_genotype_mul,
+    D.integral_genotype, D.integral_genotype, integral_const]
+  simp
+
 /-- **The genetic relationship covariance** (Yang et al. 2010):
 `𝔼[(x_i - 2p)(x_j - 2p)] = 2p(1 - p) · 2 φ_ij`. -/
 theorem integral_centered_mul (i j : ι) :
     ∫ ω, (D.genotype i ω - 2 * D.p) * (D.genotype j ω - 2 * D.p) ∂μ =
       2 * D.p * (1 - D.p) * (2 * D.kinship i j) := by
   have h : (fun ω => (D.genotype i ω - 2 * D.p) * (D.genotype j ω - 2 * D.p)) =
-      fun ω => D.genotype i ω * D.genotype j ω - 2 * D.p * D.genotype i ω -
-        2 * D.p * D.genotype j ω + 4 * D.p ^ 2 := by
+      fun ω => 1 * (D.genotype i ω * D.genotype j ω) + -(2 * D.p) * D.genotype i ω +
+        -(2 * D.p) * D.genotype j ω + 4 * D.p ^ 2 := by
     funext ω; ring
-  rw [h, integral_add (by exact (((D.integrable_genotype_mul i j).sub
-      ((D.integrable_genotype i).const_mul _)).sub ((D.integrable_genotype j).const_mul _)))
-      (by exact (integrable_const _)),
-    integral_sub (by exact ((D.integrable_genotype_mul i j).sub
-      ((D.integrable_genotype i).const_mul _))) (by exact ((D.integrable_genotype j).const_mul _)),
-    integral_sub (by exact (D.integrable_genotype_mul i j))
-        (by exact ((D.integrable_genotype i).const_mul _)),
-    integral_const_mul, integral_const_mul, D.integral_genotype_mul, D.integral_genotype,
-    D.integral_genotype, integral_const]
-  simp only [probReal_univ, smul_eq_mul, one_mul]
+  rw [h, D.integral_quadratic_genotype]
   ring
 
 /-- **The GRM is unbiased for twice the kinship** (Yang et al. 2010):
 `𝔼[A_ij] = 2 φ_ij`, for every pair `i, j` (including `i = j`, where `2 φ_ii = 1 + F_i`). -/
 theorem integral_grm (i j : ι) : ∫ ω, D.grm i j ω ∂μ = 2 * D.kinship i j := by
-  have hp : D.p * (1 - D.p) ≠ 0 := by
-    have := D.p_pos; have := D.p_lt_one; positivity
   simp only [grm]
   rw [integral_div, D.integral_centered_mul]
   field_simp
-  exact mul_div_cancel_left₀ _ hp
+  exact mul_div_cancel_left₀ _ D.p_mul_one_sub_ne_zero
 
 /-- The diagonal GRM entry is unbiased for `1 + F_i`: `𝔼[A_ii] = 1 + F_i`. -/
 theorem integral_grm_self (i : ι) : ∫ ω, D.grm i i ω ∂μ = 1 + D.inbreeding i := by
@@ -269,30 +272,14 @@ theorem integral_sub_sq_of_inbreeding_eq_zero {i j : ι} (hi : D.inbreeding i = 
 /-- **The GCTA diagonal estimator is unbiased for `1 + F_i`** (Yang et al. 2011):
 `𝔼[1 + (x_i² - (1 + 2p) x_i + 2p²) / (2p(1 - p))] = 1 + F_i`. -/
 theorem integral_grmDiag (i : ι) : ∫ ω, D.grmDiag i ω ∂μ = 1 + D.inbreeding i := by
-  have hp : D.p * (1 - D.p) ≠ 0 := by
-    have := D.p_pos; have := D.p_lt_one; positivity
-  have hint : Integrable (fun ω => D.genotype i ω ^ 2 - (1 + 2 * D.p) * D.genotype i ω +
-      2 * D.p ^ 2) μ := by
-    simp only [sq]
-    exact ((D.integrable_genotype_mul i i).sub ((D.integrable_genotype i).const_mul _)).add
-      (integrable_const _)
-  have hnum : ∫ ω, (D.genotype i ω ^ 2 - (1 + 2 * D.p) * D.genotype i ω + 2 * D.p ^ 2) ∂μ =
-      2 * D.p * (1 - D.p) * D.inbreeding i := by
-    simp only [sq]
-    rw [integral_add (by exact ((D.integrable_genotype_mul i i).sub
-        ((D.integrable_genotype i).const_mul _))) (by exact (integrable_const _)),
-      integral_sub (by exact (D.integrable_genotype_mul i i))
-          (by exact ((D.integrable_genotype i).const_mul _)),
-      integral_const_mul, D.integral_genotype_mul, D.integral_genotype, D.kinship_self,
-      integral_const]
-    simp only [probReal_univ, smul_eq_mul, one_mul]
-    ring
-  simp only [grmDiag]
-  rw [integral_add (by exact (integrable_const _))
-      (by exact (hint.div_const _)), integral_const, integral_div, hnum]
-  simp only [probReal_univ, smul_eq_mul, one_mul]
-  field_simp
-  rw [mul_div_cancel_left₀ _ hp]
+  have hp : 2 * (D.p * (1 - D.p)) ≠ 0 := mul_ne_zero two_ne_zero D.p_mul_one_sub_ne_zero
+  have h : (fun ω => D.grmDiag i ω) = fun ω =>
+      1 / (2 * D.p * (1 - D.p)) * (D.genotype i ω * D.genotype i ω) +
+        -(1 + 2 * D.p) / (2 * D.p * (1 - D.p)) * D.genotype i ω + 0 * D.genotype i ω +
+        (1 + 2 * D.p ^ 2 / (2 * D.p * (1 - D.p))) := by
+    funext ω; simp only [grmDiag]; ring
+  rw [h, D.integral_quadratic_genotype, D.kinship_self]
+  linear_combination D.inbreeding i * mul_inv_cancel₀ hp
 
 end IBDModel
 
