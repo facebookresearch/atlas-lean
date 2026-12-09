@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SinglePeakSIR
+import Domains.Biology.Epidemiology.SinglePeakSIR
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
