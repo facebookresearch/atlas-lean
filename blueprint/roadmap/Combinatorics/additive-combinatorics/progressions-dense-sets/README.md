@@ -2,7 +2,7 @@
 
 Density versions: Szemerédi's and Roth's theorems and Roth-number bounds, Gowers uniformity norms and the generalized von Neumann theorem, Sárközy's theorem, cap sets, counts of three-term progressions, progressions in complements and in walks, basic facts on arithmetic progressions and progression-free sets, and polynomial triangle removal in vector spaces.
 
-The pages below state, as claims, intermediate estimates from an OpenAI preprint ("A power saving for square-difference-free sets", September 24, 2026; unrefereed).
+The eight pages below from "The signed square-difference functional" to "Power decay of the signed square-difference functional" state, as claims, the definitions and intermediate estimates of an OpenAI preprint ("A power saving for square-difference-free sets", September 24, 2026; unrefereed); "A fixed power bound for square-difference-free sets" states Bloom and Maynard's open question, for which that preprint claims a proof.
 
 - [Arithmetic progressions and progression-free sets](arithmetic-progressions-and-progression-free-set/README.md)
 - [Bounds for Roth numbers](bounds-for-roth-numbers/README.md)
