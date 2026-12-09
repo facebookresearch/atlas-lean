@@ -21,7 +21,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
-import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
 
@@ -50,7 +50,7 @@ namespace f1_mul_f3_two_dissection
 
 local notation "P" => qPochhammerInfRaw
 
-private lemma norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {n : ℕ} (hn : n ≠ 0) :
+public lemma norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {n : ℕ} (hn : n ≠ 0) :
     ‖q ^ n‖ < 1 := by
   rw [norm_pow]
   exact pow_lt_one₀ (norm_nonneg _) hq hn
