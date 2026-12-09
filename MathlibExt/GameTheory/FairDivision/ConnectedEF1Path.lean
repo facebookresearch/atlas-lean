@@ -779,14 +779,14 @@ private theorem round_bundle {Y : Fin (k + 1) → Fin (k + 2) → ℕ} (hY : IsC
       have h1 : Y r ⟨1, by omega⟩ = 2 * m := hlast r
       have hc0 : cut 0 m P o 0 = 0 := by simp [cut]
       have hc1 : cut 0 m P o (0 + 1) = m := by simp [cut]
-      simp only [Fin.val_mk] at *
+      simp only at *
       rw [h1, hc0, hc1, show 2 * m / 2 = m by omega]
       exact ⟨vm_le hw (by omega), le_rfl⟩
     · have hc0 : cut k m P o 0 = 0 := by simp [cut]
       have hc1 : cut k m P o (0 + 1) = P 1 / 2 + if GoesLeft P o 1 then 1 else 0 := by
         have : (1 : ℕ) ≠ k + 1 := by omega
         simp only [cut, zero_add, one_ne_zero, this, ↓reduceIte]
-      simp only [Fin.val_mk]
+      simp only
       rw [hc0, hc1]
       have hP1 : P 1 = Y 0 ⟨1, by omega⟩ := kn_of_lt _ _
       have h := hstep ⟨1, by omega⟩
@@ -796,7 +796,7 @@ private theorem round_bundle {Y : Fin (k + 1) → Fin (k + 2) → ℕ} (hY : IsC
   · have hv : vhat w (Y r) ⟨j, hj⟩ = vhatI w (Y r ⟨j, by omega⟩) (Y r ⟨j + 1, by omega⟩) := by
       simp only [vhat, hj0, ↓reduceIte]
       rfl
-    simp only [Fin.val_mk]
+    simp only
     rw [hv]
     have hcj : cut k m P o j = P j / 2 + if GoesLeft P o j then 1 else 0 := by
       have : j ≠ k + 1 := by omega
@@ -858,6 +858,59 @@ private theorem round_bundle {Y : Fin (k + 1) → Fin (k + 2) → ℕ} (hY : IsC
           omega,
         show P (j' + 1 + 1) + (Y r ⟨j' + 1 + 1, by omega⟩ - P (j' + 1 + 1)) =
           Y r ⟨j' + 1 + 1, by omega⟩ by omega] at this
+
+private theorem cut_le_succ {Y : Fin (k + 1) → Fin (k + 2) → ℕ} (hY : IsChain k m Y) {j : ℕ}
+    (hj : j < k + 1) :
+    cut k m (kn (Y 0)) (MovesFirst Y) j ≤ cut k m (kn (Y 0)) (MovesFirst Y) (j + 1) := by
+  classical
+  set P := kn (Y 0)
+  set o := MovesFirst Y
+  by_cases hj0 : j = 0
+  · subst hj0
+    simp [cut]
+  have hcj : cut k m P o j = P j / 2 + if GoesLeft P o j then 1 else 0 := by
+    have : j ≠ k + 1 := by omega
+    simp only [cut, hj0, this, ↓reduceIte]
+  rw [hcj]
+  by_cases hjk : j = k
+  · subst hjk
+    have hc : cut j m P o (j + 1) = m := by simp [cut]
+    rw [hc]
+    have hmv := hY.moves ⟨j, by omega⟩ (by simp only; omega) (by simp only; omega)
+    have hle := (hY.valid (Fin.last j)).2.2
+      (show (⟨j, by omega⟩ : Fin (j + 2)) ≤ ⟨j + 1, by omega⟩ from
+        Fin.le_iff_val_le_val.2 (by simp only; omega))
+    have hl2 : Y (Fin.last j) ⟨j + 1, by omega⟩ = 2 * m := (hY.valid _).2.1
+    have hPj : P j = Y 0 ⟨j, by omega⟩ := kn_of_lt _ _
+    split_ifs <;> omega
+  · have hc : cut k m P o (j + 1) = P (j + 1) / 2 + if GoesLeft P o (j + 1) then 1 else 0 := by
+      have h1 : j + 1 ≠ 0 := by omega
+      have h2 : j + 1 ≠ k + 1 := by omega
+      simp only [cut, h1, h2, ↓reduceIte]
+    rw [hc]
+    have hPj : P j = Y 0 ⟨j, by omega⟩ := kn_of_lt _ _
+    have hPj1 : P (j + 1) = Y 0 ⟨j + 1, by omega⟩ := kn_of_lt _ _
+    have hmono := (hY.valid 0).2.2 (show (⟨j, by omega⟩ : Fin (k + 2)) ≤ ⟨j + 1, by omega⟩ from
+      Fin.le_iff_val_le_val.2 (by simp only; omega))
+    obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+    by_cases h : P (j' + 1) / 2 = P (j' + 1 + 1) / 2
+    · have : GoesLeft P o (j' + 1 + 1) := Or.inl h
+      rw [if_pos this]
+      split_ifs <;> omega
+    · split_ifs <;> omega
+
+private theorem cut_le {Y : Fin (k + 1) → Fin (k + 2) → ℕ} (hY : IsChain k m Y) {j j' : ℕ}
+    (h : j ≤ j') (hj' : j' ≤ k + 1) :
+    cut k m (kn (Y 0)) (MovesFirst Y) j ≤ cut k m (kn (Y 0)) (MovesFirst Y) j' := by
+  induction j', h using Nat.le_induction with
+  | base => exact le_rfl
+  | succ j' hjj' ih => exact (ih (by omega)).trans (cut_le_succ hY (by omega))
+
+private theorem cut_last (P : ℕ → ℕ) (o : ℕ → Prop) : cut k m P o (k + 1) = m := by
+  simp [cut]
+
+private theorem cut_zero (P : ℕ → ℕ) (o : ℕ → Prop) : cut k m P o 0 = 0 := by
+  simp [cut]
 
 end Round
 
