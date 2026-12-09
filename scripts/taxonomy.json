@@ -25437,7 +25437,7 @@
   "WantedExt/AlgebraicGeometry/TropicalVarietyWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Tropical varieties"},
   "WantedExt/AlgebraicGeometry/UchidaGlobalFunctionFieldWanted": {"to": "AlgebraicGeometry/nonarchimedean-geometry", "title": "Anabelian and birational Galois geometry", "folder": "anabelian-galois-theory"},
   "WantedExt/AlgebraicGeometry/VeryAmpleStructureSheafWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Isogenies over a field"},
-  "WantedExt/AlgebraicGeometry/WeightedBalancedPolyhedralComplexWanted": {"to": "AlgebraicGeometry/nonarchimedean-geometry", "title": "Tropical geometry and Payne's limit theorem", "folder": "tropical-geometry"},
+  "MathlibExt/AlgebraicGeometry/WeightedBalancedPolyhedralComplex": {"to": "AlgebraicGeometry/nonarchimedean-geometry", "title": "Tropical geometry and Payne's limit theorem", "folder": "tropical-geometry"},
   "WantedExt/AlgebraicGeometry/WeilConjecturesWanted": {"to": "AlgebraicGeometry/arithmetic-geometry", "title": "Weil conjectures"},
   "WantedExt/Algorithms/Lean/Geometry/IntegerElementDistinctnessWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/Analysis/AMR22Problem2017Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Hayman admissibility"},
