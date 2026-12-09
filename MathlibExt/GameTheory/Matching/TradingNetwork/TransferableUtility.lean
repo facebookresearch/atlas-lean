@@ -46,6 +46,9 @@ stable (`IsStronglyGroupStable.isStable`).
 
 ## Implementation notes
 
+* The structure takes any types `I` and `Ω`. The notions and results that need finitely many
+  agents or trades, such as demand, competitive equilibrium and efficiency, assume `Fintype I` or
+  `Fintype Ω`.
 * Contracts are pairs `(ω, p) : Ω × ℝ`. An agent chooses from any set `Y : Set (Ω × ℝ)` of
   contracts, such as all the contracts that prices make acceptable to it, among the feasible finite
   subsets of `Y` (`choice`). Outcomes and blocks are finite sets of contracts, as a feasible set has
@@ -79,17 +82,18 @@ namespace MathlibExt.GameTheory.Matching.TradingNetwork
 open Finset
 
 /-- **Trading networks with transferable utility.** A trading network has finitely many agents `I`
-and trades `Ω`. Each trade `ω` has a seller `s(ω)` and a buyer `b(ω) ≠ s(ω)`; several trades may
-have the same seller and buyer, and trades may form cycles. A contract `(ω, p_ω) : Ω × ℝ` is a trade
-at a price, and a set of contracts is feasible if no trade appears in two of its contracts
-(`IsFeasible`); the outcome of an arrangement `[Ψ; p]`, a set of trades `Ψ` with prices
-`p : Ω → ℝ`, is `κ([Ψ; p]) = {(ψ, p_ψ) : ψ ∈ Ψ}` (`outcomeOf`). Each agent `i` values sets `Ψ` of
-trades at `uᵢ(Ψ) ∈ ℝ ∪ {-∞}`, depending only on the trades of `Ψ` that involve `i`, with
+and trades `Ω`; the structure takes any types, and the notions and results that use finiteness
+assume `Fintype I` or `Fintype Ω`. Each trade `ω` has a seller `s(ω)` and a buyer `b(ω) ≠ s(ω)`;
+several trades may have the same seller and buyer, and trades may form cycles. A contract
+`(ω, p_ω) : Ω × ℝ` is a trade at a price, and a set of contracts is feasible if no trade appears in
+two of its contracts (`IsFeasible`); the outcome of an arrangement `[Ψ; p]`, a set of trades `Ψ`
+with prices `p : Ω → ℝ`, is `κ([Ψ; p]) = {(ψ, p_ψ) : ψ ∈ Ψ}` (`outcomeOf`). Each agent `i` values
+sets `Ψ` of trades at `uᵢ(Ψ) ∈ ℝ ∪ {-∞}`, depending only on the trades of `Ψ` that involve `i`, with
 `uᵢ(∅)` finite, and its utility for a feasible `Y` is quasilinear:
-`Uᵢ(Y) = uᵢ(τ(Y)) + ∑_{(ω, p_ω) ∈ Y_{i→}} p_ω - ∑_{(ω, p_ω) ∈ Y_{→i}} p_ω`, where `τ(Y)` is the
-set of trades of `Y`, and `Y_{i→}` and `Y_{→i}` its contracts in which `i` sells and buys
-(`utility`). The choice `Cᵢ(Y)` is the set of feasible `Z ⊆ Y_i` maximizing `Uᵢ(Z)` (`choice`), and
-the demand `Dᵢ(p)` is the set of `Ψ ⊆ Ωᵢ` maximizing `Uᵢ(κ([Ψ; p]))` (`demand`).
+`Uᵢ(Y) = uᵢ(τ(Y)) + ∑_{(ω, p_ω) ∈ Y_{i→}} p_ω - ∑_{(ω, p_ω) ∈ Y_{→i}} p_ω`, where `τ(Y)` is the set
+of trades of `Y`, and `Y_{i→}` and `Y_{→i}` its contracts in which `i` sells and buys (`utility`).
+The choice `Cᵢ(Y)` is the set of feasible `Z ⊆ Y_i` maximizing `Uᵢ(Z)` (`choice`), and the demand
+`Dᵢ(p)` is the set of `Ψ ⊆ Ωᵢ` maximizing `Uᵢ(κ([Ψ; p]))` (`demand`).
 
 Source: J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and A. Westkamp, *Stability and
 Competitive Equilibrium in Trading Networks*, Journal of Political Economy 121(5) (2013), 966–1005,
