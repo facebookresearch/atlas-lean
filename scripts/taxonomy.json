@@ -26727,6 +26727,7 @@
   "WantedExt/Combinatorics/CanonicalLineEhrhartWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Ehrhart polynomials with roots on the canonical line"},
   "WantedExt/Combinatorics/CentralLozengeOneThirdAMR122Problem0001Wanted": {"to": "Combinatorics/tilings-board-placements", "title": "Lozenge tilings of hexagons"},
   "WantedExt/Combinatorics/ChromaticQuasisymmetricElementaryExpansionWanted": {"to": "Combinatorics/symmetric-functions-q-analogues", "title": "Elementary expansion for natural unit interval graph colorings"},
+  "WantedExt/Combinatorics/ChvatalGomoryElementaryClosureAndRankWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Polyhedral combinatorics and linear programming"},
   "WantedExt/Combinatorics/CleanLatticeParallelogramWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Clean lattice parallelograms"},
   "WantedExt/Combinatorics/Coding/CycleShannonBoundsWanted": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Shannon capacity of a graph"},
   "WantedExt/Combinatorics/ConjectureOfMartonWanted": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Polynomial Freiman–Ruzsa theorem"},
