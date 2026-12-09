@@ -34,9 +34,26 @@ open scoped ENNReal
 
 namespace Cslib.Algorithms.Lean.MarkovDecision
 
-/-- A family of real Borel probability measures indexed by state and action. In the finite
-state–action setting this is the space of return-distribution functions; the family itself
-requires no finiteness or nonemptiness instances on the index types. -/
+/-- **Return-distribution function.** Let $\mathcal{X}$ and $\mathcal{A}$ be sets of states and
+actions, not necessarily finite or nonempty, and write $\mathscr{P}(\mathbb{R})$ for the set of
+Borel probability measures on $\mathbb{R}$. A *return-distribution function* is a family
+$\eta = (\eta^{(x,a)})_{(x,a) \in \mathcal{X} \times \mathcal{A}}$ of elements of
+$\mathscr{P}(\mathbb{R})$, one for each state–action pair; the set of them is
+$\mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$.
+
+The family is curried: `η s a : ProbabilityMeasure ℝ` is the law $\eta^{(s,a)}$.
+
+Source: M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of
+Categorical Distributional Reinforcement Learning*, AISTATS 2018, arXiv:1802.08163v1, which works
+with finite spaces, "We consider a Markov decision process (MDP) with a finite state space
+$\mathcal{X}$, a finite action space $\mathcal{A}$, and a transition kernel
+$p : \mathcal{X} \times \mathcal{A} \to \mathscr{P}(\mathbb{R} \times \mathcal{X})$ that defines a
+joint distribution over immediate reward and next state given a current state-action pair."
+(Section 2.1, p. 2), and names the family of the return laws of a policy: "Although Bellemare et
+al. [2017a] referred to the object $\eta_\pi$ as a *value distribution*, here we favour the more
+technically correct name *return distribution function*, to highlight that $\eta_\pi$ is a
+function mapping state-action pairs to probability distributions over returns." (Section 2.2,
+p. 2). <https://arxiv.org/abs/1802.08163v1> -/
 abbrev ReturnDistribution (S A : Type*) := S → A → ProbabilityMeasure ℝ
 
 namespace ReturnDistribution
