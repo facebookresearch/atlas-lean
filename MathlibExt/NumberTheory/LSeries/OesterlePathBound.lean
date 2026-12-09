@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.LSeries.OesterleEulerValueBound
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
+public import MathlibExt.NumberTheory.QuadraticForms.GaussClassNumber
 
 /-!
 # Oesterlé's (3.5.4): the partial Euler product on the path `Δ`
@@ -19,6 +21,8 @@ Euler factors are identically one except possibly at a single prime, which must 
 (`MetaMathlibExt.OesterleFundamentalIdentity.LocalShapeBelow`). Then for `Re s ≥ 3/4`
 `|G(U, s)| ≤ (1 + V^{-1/2})² / (1 - V^{-1/4})⁴ ∏_{p ∈ P} (1 - p^{-1/4})^{-2} |G(U, 1)|`
 (`MetaMathlibExt.OesterleFundamentalIdentity.norm_partialEuler_le_of_three_quarters_le`).
+Its instance at `P = P_U(d)` and `V = (d/4)^{1/h}`, with the supremum over the path `Δ`, is
+`MetaMathlibExt.OesterleFundamentalIdentity.norm_partialEuler_le_and_sSup_path_le`.
 -/
 
 @[expose] public section
@@ -219,6 +223,63 @@ theorem norm_partialEuler_le_of_three_quarters_le
         mul_le_mul hPb hAb (norm_nonneg _) (mul_nonneg hc0
           (Finset.prod_nonneg fun p _ => norm_nonneg (eulerFactor α β α' β' p 1)))
     _ = _ := by ring
+
+/-- **The partial Euler product on the path `Δ`.** Let `-d` be a fundamental discriminant with
+`d > 4`, `h = h(-d)` its Gauss class number, `U > 1`, `V = (d/4)^{1/h}`, `P(d)` the set of primes
+dividing `d` other than the largest one and `P_U(d) = {p ∈ P(d) : p < U}`. Let
+`α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2), `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, let
+`G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s}) / ((1 + α'_p p^{-s})(1 + β'_p p^{-s}))` be the Euler
+factors and `G(U, s) = ∏_{p<U} G_p(s)`. Suppose that every prime `p < U` is either in `P_U(d)`,
+with `α'_p = β'_p = 0`, so that `G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s})`, or satisfies
+`G_p = 1`, or is at least `V`, and that at most one prime `p < U` outside `P_U(d)` has
+`G_p ≠ 1`. Suppose `V > 1`. Then for every `s` with `Re s ≥ 3/4`
+`|G(U, s)| ≤ α₄ ∏_{p ∈ P_U(d)} (1 - p^{-1/4})^{-2} |G(U, 1)|` with
+`α₄ = (1 + V^{-1/2})² / (1 - V^{-1/4})⁴`; in particular, for `0 < η ≤ 1/4` and every nonempty set
+`Δ` of points with `Re s ≥ 1 - η`, such as the path `Δ` of the evaluation of `J(U)`,
+`sup_{s ∈ Δ} |G(U, s)| / |G(U, 1)| ≤ α₄ ∏_{p ∈ P_U(d)} (1 - p^{-1/4})^{-2}` (Oesterlé's (3.5.4)).
+
+Here `G_p = 1` means `G_p(s) = 1` for every `s`, and the supremum is the real supremum of the
+ratios over `Δ`. The instance of `norm_partialEuler_le_of_three_quarters_le` at `P = P_U(d)`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, (3.5.4) (p. 318), with `P(d)` restricted
+to the primes below `U`. -/
+theorem norm_partialEuler_le_and_sSup_path_le {d : ℕ}
+    (_hfund : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant
+      (-(d : ℤ)))
+    (_hd : 4 < d) {U : ℝ} (_hU : 1 < U) {V : ℝ}
+    (_hVdef : V = ((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ))) {P : Finset ℕ}
+    (hPdef : P = (d.primeFactors.erase (d.primeFactors.sup id)).filter fun p : ℕ => (p : ℝ) < U)
+    (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
+    (hP : ∀ p ∈ P, α' p = 0 ∧ β' p = 0)
+    (hrest : ∀ p : ℕ, p.Prime → (p : ℝ) < U → p ∉ P → V ≤ p ∨ ∀ s, eulerFactor α β α' β' p s = 1)
+    (huniq : ∀ p q : ℕ, p.Prime → q.Prime → (p : ℝ) < U → (q : ℝ) < U → p ∉ P → q ∉ P →
+      ¬ (∀ s, eulerFactor α β α' β' p s = 1) → ¬ (∀ s, eulerFactor α β α' β' q s = 1) → p = q)
+    (hV : 1 < V) {η : ℝ} (_hη : 0 < η) (hη4 : η ≤ 1 / 4) {Δ : Set ℂ} (hΔ : Δ.Nonempty)
+    (hΔre : ∀ s ∈ Δ, 1 - η ≤ s.re) :
+    (∀ s : ℂ, 3 / 4 ≤ s.re → ‖partialEuler α β α' β' U s‖ ≤
+      (1 + V ^ (-(1 / 2 : ℝ))) ^ 2 / (1 - V ^ (-(1 / 4 : ℝ))) ^ 4 *
+        (∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4 : ℝ))) ^ 2)⁻¹) * ‖partialEuler α β α' β' U 1‖) ∧
+    sSup ((fun s => ‖partialEuler α β α' β' U s‖ / ‖partialEuler α β α' β' U 1‖) '' Δ) ≤
+      (1 + V ^ (-(1 / 2 : ℝ))) ^ 2 / (1 - V ^ (-(1 / 4 : ℝ))) ^ 4 *
+        ∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4 : ℝ))) ^ 2)⁻¹ := by
+  have hshape : LocalShapeBelow α β α' β' P U V := by
+    refine ⟨fun p hp => ?_, hrest, huniq⟩
+    have hp' := hp
+    rw [hPdef, Finset.mem_filter] at hp'
+    exact ⟨Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp'.1), hp'.2, hP p hp⟩
+  have hB : 0 ≤ (1 + V ^ (-(1 / 2 : ℝ))) ^ 2 / (1 - V ^ (-(1 / 4 : ℝ))) ^ 4 *
+      ∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4 : ℝ))) ^ 2)⁻¹ :=
+    mul_nonneg (by positivity) (Finset.prod_nonneg fun _ _ => by positivity)
+  refine ⟨fun s hs => norm_partialEuler_le_of_three_quarters_le hC2 hV hshape hs, ?_⟩
+  refine csSup_le (hΔ.image _) ?_
+  rintro _ ⟨s, hs, rfl⟩
+  dsimp only
+  rcases (norm_nonneg (partialEuler α β α' β' U 1)).eq_or_lt with h0 | h0
+  · rw [← h0, div_zero]
+    exact hB
+  · rw [div_le_iff₀ h0]
+    exact norm_partialEuler_le_of_three_quarters_le hC2 hV hshape (by linarith [hΔre s hs])
 
 end OesterleFundamentalIdentity
 end MetaMathlibExt
