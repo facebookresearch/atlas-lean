@@ -35,8 +35,8 @@ state consists of trimmed bundles `Z b ⊆ X b`, one per agent `b` of the maximu
 allocation `X`, and a partial matching of the agents to them. Every matched pair is an edge of
 their EFX feasibility graph: the bundle is EFX-feasible for the agent and, unless it is the agent's
 own, better for the agent than its own trimmed bundle. The invariants also ask that every bundle
-nobody holds be untouched, that every agent keep at least half its value for its own bundle, and
-that some bundle be untouched. From an unmatched agent `i`, a step
+nobody holds be untouched, that every agent value its own trimmed bundle at least half as much as
+its bundle in `X`, and that some bundle be untouched. From an unmatched agent `i`, a step
 * matches `i` to a free bundle that is an edge for it, or
 * gives `i` back its own bundle, if that bundle is EFX-feasible for `i`, or
 * otherwise removes from some bundle `Z j` the good `c` for which `Z j \ {c}` is worth the most to
@@ -45,16 +45,18 @@ that some bundle be untouched. From an unmatched agent `i`, a step
 Each step decreases the goods left, then the agents not matched to their own bundles, then the
 unmatched agents, in lexicographic order.
 
-The half bound for the trimmed bundle (the source's Lemma 2) does not decompose the matching into
-paths and cycles. Instead, every held trimmed bundle in the chain of holders starting from the
-trimmed bundle moves to its holder. A count shows that if the trimmed bundle's owner loses it
-without gaining another bundle of the chain, some agent of the chain whose own bundle nobody held
-gains more than its value. Otherwise the holder of the trimmed bundle gains strictly. Either way
-the Nash welfare would increase.
+The half bound for a trimmed bundle `Z j` (the source's Lemma 2) does not decompose the matchings
+into paths and cycles. It follows the chain of holders from `Z j`: the agent holding it, the agent
+holding that agent's bundle, and so on. If `Z j` were worth less than half of `X j` to `j`, every
+held trimmed bundle of the chain could move to its holder. If `j` itself holds a bundle of the
+chain, then `j` gains strictly and nobody loses. Otherwise `j` keeps more than half of its value,
+and a count shows that some agent of the chain other than `j` has an own bundle that nobody holds;
+that agent keeps its whole bundle and gains a better one, so its value more than doubles. Either
+way the Nash welfare would increase.
 
 At the end every agent is matched. Moving every trimmed bundle along the matching would be a
-Pareto improvement of `X` unless every agent holds its own bundle (main's
-`isParetoOptimal_of_isMaxNashWelfare`). The bound follows from the half invariant and the untouched
+Pareto improvement of `X` unless every agent holds its own bundle
+(`isParetoOptimal_of_isMaxNashWelfare`). The bound follows from the half invariant and the untouched
 bundle. When some agent has value `0` at `X`, every allocation has Nash welfare `0`, and the empty
 partial allocation works.
 
@@ -129,9 +131,9 @@ private theorem mem_chain {M : ι → Option ι} {j b : ι} :
 
 omit [DecidableEq γ] in
 -- If the holder of bundle `j` is not `j`, and every bundle that nobody holds is untouched, then
--- giving up the trimmed bundle `Z j` costs agent `j` less than half of its value at a maximum
--- Nash welfare allocation `X` in which every agent has positive value: otherwise moving the
--- trimmed bundles of the chain of holders from `j` would raise the Nash welfare.
+-- the trimmed bundle `Z j` keeps at least half of agent `j`'s value at a maximum Nash welfare
+-- allocation `X` in which every agent has positive value: otherwise moving the trimmed bundles of
+-- the chain of holders from `j` would raise the Nash welfare.
 private theorem half_le (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v X)
     (hpos : ∀ i, 0 < value v X i) (Z : ι → Finset γ) (M : ι → Option ι)
     (hsub : ∀ b, Z b ⊆ bundle X b)
@@ -410,8 +412,8 @@ private def Edge (Z : ι → Finset γ) (a b : ι) : Prop :=
     (b ≠ a → bundleValue v a (Z a) < bundleValue v a (Z b))
 
 -- The invariants of the process: trimmed bundles `Z b ⊆ X b` and a partial matching `M` of the
--- agents to them by edges, every bundle that nobody holds is untouched, every agent keeps at
--- least half of its value for its own bundle, and some bundle is untouched.
+-- agents to them by edges, every bundle that nobody holds is untouched, every agent values its
+-- own trimmed bundle at least half as much as its bundle in `X`, and some bundle is untouched.
 private structure Inv (Z : ι → Finset γ) (M : ι → Option ι) : Prop where
   sub : ∀ b, Z b ⊆ bundle X b
   inj : ∀ a a' b, M a = some b → M a' = some b → a = a'
