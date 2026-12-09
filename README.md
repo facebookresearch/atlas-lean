@@ -2,8 +2,6 @@
   <img src="assets/logo.svg" alt="ATLAS logo" width="720" />
 </p>
 
-<h1 align="center">ATLAS</h1>
-
 <p align="center">
   <a href="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml"><img src="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
   <a href="https://github.com/leanprover/lean4/releases/tag/v4.36.0"><img src="https://img.shields.io/badge/Lean-v4.36.0-blue" alt="Lean v4.36.0" /></a>
