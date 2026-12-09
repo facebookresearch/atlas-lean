@@ -5,6 +5,33 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+The ATLAS article “Uniform tracial quotient and all-order trace splitting” follows the two models
+below in `openai/math` at 3344da59991ed94f9ba711217b29c1d760badfa6
+(https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6).
+
+* `lean/OAI/Analysis/TracialSplitting/Model.lean`: the uniform two-seminorm, trace-null ideal,
+  bounded-sequence quotient, diagonal map and varying-index traces. The null-ideal proofs follow
+  the squeeze estimates of `isFamilyNull_add`, `isFamilyNull_mul_left` and `isFamilyNull_mul_right`
+  and the half-epsilon argument of `familyNull_isClosed` (lines 481–532). As in `isFamilyNull_star`
+  (lines 496–498), invariance of the two-seminorm under star gives star-closure. The descent of
+  `sequenceTrace` uses the norm squeeze of `ultraTrace_null` (lines 819–828); normalization and
+  cyclicity pass the coordinate identities to the limit as in `ultraTrace` (lines 798–809).
+  Here the bounded sequences are bounded continuous functions on the discrete natural numbers,
+  and `Submodule.liftQ` descends a linear functional to their quotient.
+* `lean/OAI/Analysis/JiangSu/Model.lean`: the normalized traces, their unitization and weak-star
+  trace space, and the unital and nonunital splitting models. The proof of cyclicity in
+  `unitizedTrace` expands the unitization product and applies cyclicity in the original algebra
+  as in `unitizedFunctional_tracial` (lines 2161–2167). The positive norm-one extension used
+  here is `PositiveContinuousLinearMap.unitizationState`.
+
+Project author: OpenAI (`lean/formalization.yaml`). Neither model file names an individual author
+or a copyright holder. Both use the Apache License, Version 2.0 (`LICENSE` and `lean/LICENSE`;
+https://www.apache.org/licenses/LICENSE-2.0).
+-/
 module
 
 public import MathlibExt.Analysis.CStarAlgebra.State.Unitization
@@ -19,10 +46,13 @@ public import Mathlib.Topology.Algebra.Module.Spaces.WeakDual
 The two-norm comes from the entire specified trace family. In the unitized model the
 quotient has the adjoined unit, but the commutation and splitting tests use the original algebra.
 
-See the ATLAS article “Uniform tracial quotient and all-order trace splitting” and its cited
-OpenAI Math models (`OAI/Analysis/JiangSu/Model.lean` and
-`OAI/Analysis/TracialSplitting/Model.lean`).
-The definitions below do not assert that splitting projections exist.
+The ATLAS article “Uniform tracial quotient and all-order trace splitting” describes the two
+models credited above. The definitions here impose the splitting conditions; they do not assert
+that splitting projections exist.
+
+The public interface to the null ideal and the quotient traces is `mem_nullIdeal_iff`,
+`quotientMap_eq_iff`, `tendsto_sequenceTrace` and `quotientTrace_apply`. Clients can use these
+without unfolding the ideal's closure proofs or the construction of the ultralimit.
 -/
 
 public section
@@ -70,7 +100,9 @@ private theorem gns_le (t : NormalizedTrace D) (x : D) : ‖gns t x‖ ≤ ‖x�
     _ ≤ ‖t.1.toContinuousLinearMap‖ * ‖star x * x‖ := t.1.toContinuousLinearMap.le_opNorm _
     _ = _ := by rw [t.2.1, one_mul, CStarRing.norm_star_mul_self, pow_two]
 
-/-- The uniform two-seminorm over the given family, without dividing by its cardinality. -/
+/-- For a nonempty family of tracial states on a unital complex C*-algebra, the uniform tracial
+two-seminorm is $\|x\|_{2,u}=\sup_i\sqrt{\operatorname{Re}\tau_i(x^*x)}$. This is a supremum,
+not an average; it may vanish on nonzero elements. -/
 @[expose] def twoNorm (x : D) : ℝ := ⨆ i, √(((τ i).1 (star x * x)).re)
 
 omit [Nonempty I] in
@@ -143,8 +175,9 @@ private theorem null_closed (ω : Ultrafilter ℕ) : IsClosed {x : ℕ →ᵇ D 
   rw [dist_eq_norm] at hxy
   linarith
 
-/-- The closed two-sided star ideal of bounded sequences whose uniform two-seminorm tends to zero
-along the specified ultrafilter. The discrete topology on `ℕ` imposes no continuity restriction. -/
+/-- In the algebra of operator-norm-bounded sequences in $D$, the trace-null ideal $J_\omega$
+consists of those $(x_n)$ with $\lim_{n\to\omega}\|x_n\|_{2,u}=0$. It is a norm-closed two-sided
+star ideal. The discrete topology on the index set imposes no continuity restriction. -/
 def nullIdeal (ω : Ultrafilter ℕ) : ClosedStarIdeal (ℕ →ᵇ D) where
   carrier := {
     carrier := {x | Tendsto (fun n ↦ twoNorm τ (x n)) ω (𝓝 0)}
@@ -166,19 +199,21 @@ def nullIdeal (ω : Ultrafilter ℕ) : ClosedStarIdeal (ℕ →ᵇ D) where
       simpa using (show Null τ ω x from hx).const_mul ‖y‖ }
   isClosed := null_closed τ ω
 
-/-- The null ideal is defined by convergence in the uniform two-seminorm, not the operator norm. -/
+/-- A bounded sequence $(x_n)$ belongs to the trace-null ideal if and only if
+$\|x_n\|_{2,u}\to 0$ along $\omega$. Boundedness is in operator norm; convergence here is not. -/
 theorem mem_nullIdeal_iff (ω : Ultrafilter ℕ) (x : ℕ →ᵇ D) :
     x ∈ nullIdeal τ ω ↔ Tendsto (fun n ↦ twoNorm τ (x n)) ω (𝓝 0) := by rfl
 
 variable (ω : Ultrafilter ℕ)
 
-/-- Quotient of the bounded-sequence algebra by the uniform trace-null ideal. -/
+/-- The uniform tracial quotient $\ell^\infty(\mathbb{N},D)/J_\omega$ of the bounded-sequence
+algebra by the ideal of sequences tending to zero in the uniform tracial two-seminorm. -/
 abbrev TracialQuotient := (nullIdeal τ ω).Quotient
 
 instance : CStarAlgebra (TracialQuotient τ ω) := (nullIdeal τ ω).unitalQuotientCStarAlgebra
 
-/-- Two bounded sequences define the same class precisely when their difference goes to zero
-in the uniform tracial two-seminorm. -/
+/-- For two bounded sequences, $[x]=[y]$ if and only if $\|x_n-y_n\|_{2,u}\to 0$ along
+$\omega$. Thus the test for equality is uniform over the given family of tracial states. -/
 theorem quotientMap_eq_iff (x y : ℕ →ᵇ D) :
     (nullIdeal τ ω).unitalQuotientMap x = (nullIdeal τ ω).unitalQuotientMap y ↔
       Tendsto (fun n ↦ twoNorm τ (x n - y n)) ω (𝓝 0) := by
@@ -186,7 +221,8 @@ theorem quotientMap_eq_iff (x y : ℕ →ᵇ D) :
   exact ((nullIdeal τ ω).unitalQuotientMap_eq_zero_iff (x - y)).trans
     (mem_nullIdeal_iff τ ω (x - y))
 
-/-- The diagonal map sends an element to the class of its constant sequence. -/
+/-- The unital star-algebra homomorphism $\iota:D\to\ell^\infty(\mathbb{N},D)/J_\omega$
+sends $a$ to the class of the constant sequence $(a,a,\ldots)$. -/
 @[expose] def diagonal : D →⋆ₐ[ℂ] TracialQuotient τ ω :=
   (nullIdeal τ ω).unitalQuotientMap.comp
     { toFun := BoundedContinuousFunction.const ℕ
@@ -230,8 +266,9 @@ private def traceOnSequences (s : ℕ → I) : (ℕ →ᵇ D) →ₗ[ℂ] ℂ wh
     simpa only [smul_apply, map_smul, RingHom.id_apply] using
       (hasTraceLimit τ ω s x).const_smul c
 
-/-- For any sequence of indices, evaluation along that sequence followed by the ultralimit
-is a well-defined complex-linear functional on the quotient. -/
+/-- For any sequence of indices $s:\mathbb{N}\to I$, the complex-linear functional on the
+quotient is $\lambda_s([x])=\lim_{n\to\omega}\tau_{s(n)}(x_n)$. The indices may vary with $n$;
+the value depends only on the quotient class of the bounded sequence $(x_n)$. -/
 def sequenceTrace (s : ℕ → I) : TracialQuotient τ ω →ₗ[ℂ] ℂ :=
   (NonUnitalStarSubalgebra.quotientSubmodule (nullIdeal τ ω).carrier).liftQ
     (traceOnSequences τ ω s) fun x hx ↦ by
@@ -241,13 +278,15 @@ def sequenceTrace (s : ℕ → I) : TracialQuotient τ ω →ₗ[ℂ] ℂ :=
       exact squeeze_zero (fun _ ↦ norm_nonneg _) (fun n ↦ trace_le τ (s n) (x n))
         ((mem_nullIdeal_iff τ ω x).mp hx)
 
-/-- Every representative yields the value of the quotient trace, including for varying indices. -/
+/-- For every bounded representative $(x_n)$ and index sequence $s:\mathbb{N}\to I$, the scalars
+$\tau_{s(n)}(x_n)$ converge along $\omega$ to $\lambda_s([x])$, the sequence trace of its class. -/
 theorem tendsto_sequenceTrace (s : ℕ → I) (x : ℕ →ᵇ D) :
     Tendsto (fun n ↦ (τ (s n)).1 (x n)) ω
       (𝓝 (sequenceTrace τ ω s ((nullIdeal τ ω).unitalQuotientMap x))) :=
   hasTraceLimit τ ω s x
 
-/-- Cyclicity survives passage to the quotient. -/
+/-- For any index sequence $s$ and any two quotient elements $x,y$, the descended functional
+satisfies the trace identity $\lambda_s(xy)=\lambda_s(yx)$. -/
 theorem sequenceTrace_mul_comm (s : ℕ → I) (x y : TracialQuotient τ ω) :
     sequenceTrace τ ω s (x * y) = sequenceTrace τ ω s (y * x) := by
   obtain ⟨a, rfl⟩ := (nullIdeal τ ω).unitalQuotientMap_surjective x
@@ -257,7 +296,8 @@ theorem sequenceTrace_mul_comm (s : ℕ → I) (x y : TracialQuotient τ ω) :
     (tendsto_sequenceTrace τ ω s (b * a))
   exact .of_forall fun n ↦ (τ (s n)).2.2 _ _
 
-/-- Each sequence trace is normalized at the quotient unit. -/
+/-- For every index sequence $s$, the descended trace satisfies $\lambda_s(1)=1$ at the unit
+of the quotient. -/
 theorem sequenceTrace_one (s : ℕ → I) : sequenceTrace τ ω s 1 = 1 := by
   have h (n : ℕ) : (τ (s n)).1 1 = 1 := by
     rw [← (τ (s n)).1.ofReal_opNorm_eq_map_one, (τ (s n)).2.1, Complex.ofReal_one]
@@ -268,7 +308,8 @@ theorem sequenceTrace_one (s : ℕ → I) : sequenceTrace τ ω s 1 = 1 := by
   simp only [h]
   exact tendsto_const_nhds
 
-/-- The descended trace is nonnegative on every positive square. -/
+/-- For every index sequence $s$ and quotient element $q$, the scalar $\lambda_s(q^*q)$ is
+real and nonnegative. -/
 theorem sequenceTrace_star_mul_self_nonneg (s : ℕ → I) (q : TracialQuotient τ ω) :
     0 ≤ sequenceTrace τ ω s (star q * q) := by
   obtain ⟨x, rfl⟩ := (nullIdeal τ ω).unitalQuotientMap_surjective q
@@ -281,8 +322,9 @@ section QuotientOrder
 local instance : PartialOrder (TracialQuotient τ ω) := CStarAlgebra.spectralOrder _
 local instance : StarOrderedRing (TracialQuotient τ ω) := CStarAlgebra.spectralOrderedRing _
 
-/-- The ultralimit for each sequence of indices is a normalized positive continuous trace for the
-quotient C-star algebra's spectral order. No continuity or positivity is assumed on the quotient. -/
+/-- For each index sequence $s$, the functional `sequenceTrace τ ω s` is a positive continuous
+trace of operator norm one for the quotient's spectral order. Its value on $[x]$ is
+$\lambda_s([x])=\lim_{n\to\omega}\tau_{s(n)}(x_n)$. -/
 def quotientTrace (s : ℕ → I) : NormalizedTrace (TracialQuotient τ ω) := by
   let f := sequenceTrace τ ω s
   have hpos (a : TracialQuotient τ ω) (ha : 0 ≤ a) : 0 ≤ f a := by
@@ -311,8 +353,11 @@ end Family
 /-- A specified free ultrafilter on `ℕ`: it contains every cofinite set. -/
 abbrev FreeUltrafilter := {ω : Ultrafilter ℕ // (ω : Filter ℕ) ≤ cofinite}
 
-/-- Uniform splitting of all positive finite orders on a specified set of inputs. For each order
-one family of projections works for all inputs and for all sequences of trace indices. -/
+/-- For every positive integer $r=m+1$, there are $r$ self-adjoint projections $p_i$ in the
+uniform tracial quotient at the free ultrafilter $\omega$, with $\sum_i p_i=1$. Each $p_i$
+commutes with the constant image $\iota(a)$ of every $a\in S$. The same family satisfies
+$\lambda_s(\iota(a)p_i)=\lambda_s(\iota(a))/r$ for every $i$, $a\in S$ and sequence of trace
+indices $s:\mathbb{N}\to I$. Here $\lambda_s$ is the sequence trace. -/
 @[expose] def SplitsOn {D : Type*} [CStarAlgebra D] [PartialOrder D] [StarOrderedRing D]
     {I : Type*} [Nonempty I] (τ : I → NormalizedTrace D) (ω : FreeUltrafilter) (S : Set D) :
     Prop := ∀ m : ℕ, ∃ p : Fin (m + 1) → TracialQuotient τ ω.1,
@@ -321,18 +366,28 @@ one family of projections works for all inputs and for all sequences of trace in
         ∀ s : ℕ → I, sequenceTrace τ ω.1 s (diagonal τ ω.1 a * p i) =
           sequenceTrace τ ω.1 s (diagonal τ ω.1 a) / ((m + 1 : ℕ) : ℂ)
 
-/-- The unital model uses every tracial state and tests every element of the algebra. -/
+/-- All-order splitting for a unital complex C*-algebra $D$ with nonempty tracial state space:
+`SplitsOn` for the family of all tracial states, tested on every $a\in D$. At each positive order
+$r$, one family of $r$ self-adjoint projections sums to the quotient unit. Each $p_i$ commutes
+with every constant image $\iota(a)$ and satisfies $\lambda_s(\iota(a)p_i)=\lambda_s(\iota(a))/r$
+for every sequence $s$ of tracial states. -/
 @[expose] def UnitalSplitting (D : Type*) [CStarAlgebra D] [PartialOrder D] [StarOrderedRing D]
     [Nonempty (NormalizedTrace D)] (ω : FreeUltrafilter) : Prop :=
   SplitsOn (id : NormalizedTrace D → NormalizedTrace D) ω Set.univ
 
-/-- In the nonunital model the unit and projections live in the unitized quotient. Only constant
-images of the original algebra are tested, against all sequences of extended normalized traces. -/
+/-- All-order splitting for a possibly nonunital complex C*-algebra $A$ with nonempty normalized
+trace space: use the quotient of its forced unitization for the extensions $(z,a)\mapsto z+\tau(a)$
+of all norm-one positive linear traces on $A$. At every positive order $r$, one family of $r$
+self-adjoint projections sums to the quotient unit. Test only the inputs $b=(0,a)$ for $a\in A$:
+each $p_i$ commutes with $\iota(b)$ and satisfies $\lambda_s(\iota(b)p_i)=\lambda_s(\iota(b))/r$
+for every sequence of the extended traces. -/
 @[expose] def NonunitalSplitting (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] [Nonempty (NormalizedTrace A)] (ω : FreeUltrafilter) : Prop :=
   SplitsOn (unitizedTrace (A := A)) ω (Set.range (Unitization.inr : A → Unitization ℂ A))
 
-/-- Compactness of the C*-positive normalized traces in the original algebra's weak-star dual. -/
+/-- The norm-one positive linear traces on $A$, viewed as continuous linear functionals, form a
+compact subset of the weak-star dual of $A$. Compactness uses pointwise convergence on $A$,
+not the operator norm on functionals. -/
 @[expose] def HasCompactTraceSpace (A : Type*) [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] : Prop :=
   IsCompact (Set.range fun t : NormalizedTrace A ↦ StrongDual.toWeakDual t.1.toContinuousLinearMap)
