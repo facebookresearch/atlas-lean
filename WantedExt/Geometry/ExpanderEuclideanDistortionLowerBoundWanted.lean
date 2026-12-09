@@ -39,10 +39,12 @@ connected `d`-regular `λ`-spectral expander `G` on `n ≥ 2` vertices, with sho
 The maxima are `sSup` over the pairs `u ≠ v` (equal to the maximum since `V` is finite);
 `ℓ₂ = ↥(lp (fun _ : ℕ => ℝ) 2)`; `n = Fintype.card V`; `d_G = SimpleGraph.dist`; regularity and
 spectral expansion are `IsSpectralExpander`. `Fintype V` supplies the page's finiteness;
-`DecidableEq V` and `DecidableRel G.Adj` are computability instances. Sources: N. Linial,
-E. London and Y. Rabinovich, *The geometry of graphs and some of its algorithmic applications*,
-Combinatorica 15(2) (1995), 215–245, §4, https://doi.org/10.1007/bf01200757; J. Matoušek,
-*Lectures on Discrete Geometry*, Springer GTM 212 (2002), Ch. 15, §15.5,
+`DecidableEq V` and `DecidableRel G.Adj` are computability instances.
+
+Source: N. Linial, E. London and Y. Rabinovich, *The geometry of graphs and some of its algorithmic
+applications*, Combinatorica 15(2) (1995), 215–245, §4, https://doi.org/10.1007/bf01200757.
+
+Source: J. Matoušek, *Lectures on Discrete Geometry*, Springer GTM 212 (2002), Ch. 15, §15.5,
 https://doi.org/10.1007/978-1-4613-0039-7. -/
 public theorem_wanted expanderEuclideanDistortionLowerBound :
     ∀ (d : ℕ) (lam : ℝ), 3 ≤ d → 0 ≤ lam → lam < 1 →
