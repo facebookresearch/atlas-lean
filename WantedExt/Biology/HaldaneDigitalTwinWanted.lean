@@ -89,6 +89,7 @@ On each finite fiber of `(X_{-g}, A)`, `h_null` is the local conditional-indepen
 the full `X` and `X_g` carry the same information there. An arbitrary site group includes any
 block of a partition. The measurable phenotype space and ambient probability space are
 unrestricted. Nonnegative map distances and `ε ∈ [0, 1]` express the probability parameters.
+The parents `A`, the alleles `X`, the phenotype `Y` and each twin `twins k` are measurable.
 
 The transmission disequilibrium test is the instance with `Φ = Fin n → ℝ`, `g` the whole
 chromosome containing `j`, and `T x y = transmissionScore n c p j x y`. Its p-value is the
