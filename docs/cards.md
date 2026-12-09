@@ -438,7 +438,7 @@ build/card-moves.json` after removing any earlier receipt ([Move ledger](#move-l
 code: its tests (`scripts/test_card_pages.py`) run with the wiki job's other tests, so a regression in it fails
 that job, as a change to any other part of the site does.
 
-`hooks/card_pages.py` keeps the moved addresses only with the ledger check's receipt: an `atlas-card-moves/v3`
+`website/hooks/card_pages.py` keeps the moved addresses only with the ledger check's receipt: an `atlas-card-moves/v3`
 receipt of the commit being built whose digests are those of the ledger's files it reads (the frozen file must
 exist, and every entry of `scripts/card-moves.d/` be a fragment) and of `blueprint/links/` as it is now, which shows the receipt refers to the current inputs, and only when every address
 resolves to a page the site publishes, a retired card's folder or statement's page that is gone leading to the
@@ -474,7 +474,7 @@ A card's folder page shows, before its first section, a block with:
   to, a group of cards that each use every other one, directly or through cards of the group, with its members
   and one cycle among them whose steps list their dependencies (no single cycle need pass through them all).
 
-The block is plain HTML, styled by `theme/stylesheets/atlas-cards.css`: a reader without JavaScript reads it
+The block is plain HTML, styled by `website/theme/stylesheets/atlas-cards.css`: a reader without JavaScript reads it
 as it is, and the explorer shows it in the page's reading.
 
 Every address the move ledger retired keeps leading to its page. The hook resolves them all at once, by replaying
@@ -526,4 +526,4 @@ From the ledger, the hook writes:
   an old explorer link can reach loads first: a link `#node=<old address>` is rewritten to where the address
   leads before the explorer starts.
 
-Notices are bare redirect pages, as `hooks/trim_pages.py` publishes render's own.
+Notices are bare redirect pages, as `website/hooks/trim_pages.py` publishes render's own.
