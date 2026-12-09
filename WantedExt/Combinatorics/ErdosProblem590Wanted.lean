@@ -25,6 +25,7 @@ public import MathlibExt.SetTheory.Cardinal.SimpleGraph
 public import Mathlib.SetTheory.Ordinal.Exponential
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.ErdosProblem590RamseyOmega2Holds
+public import MathlibExt.Combinatorics.ErdosProblem590NoRamseyOmegaNHolds
 
 @[expose] public section
 
@@ -45,11 +46,6 @@ FC's `FormalConjecturesForMathlib`). Status: resolved (Chang [Ch72], Specker
 def ramseyOmegaOmega : Prop :=
   OrdinalCardinalRamsey (ω ^ ω : Ordinal.{u}) (ω ^ ω : Ordinal.{u}) (3 : Cardinal.{u})
 
-/-- No `ω^n` Ramsey statement for `n ≥ 3` (established negative). -/
-def noRamseyOmegaN : Prop :=
-  ∀ {n : ℕ}, 3 ≤ n →
-    ¬ OrdinalCardinalRamsey (ω ^ (n : Ordinal.{u})) (ω ^ (n : Ordinal.{u})) (3 : Cardinal.{u})
-
 /-- The finite-cardinal `ω^ω` Ramsey statements (established). -/
 def ramseyFiniteCardinal : Prop :=
   ∀ (m : ℕ),
@@ -66,18 +62,6 @@ Source: Erdős Problems #590, https://www.erdosproblems.com/590. Moved from
 `OpenConjectures/Combinatorics/ErdosProblem590`.
 -/
 public theorem_wanted ramseyOmegaOmega_holds : ramseyOmegaOmega
-
-/--
-Resolved true: Each target matches one recorded theorem: OrdinalCardinalRamsey is the 2-colour
-pair partition relation (red clique of order type beta or blue clique of cardinality c).
-ramseyFiniteCardinal for m = 0, 1, 2 is trivial and m >= 3 is Milner/Larson; noRamseyOmegaN is
-itself the negative statement Specker proved, so its polarity is holds. All four hold. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target holds: Specker [Sp57]: the relation fails for omega^n with 3 <= n < omega; the
-target states this negation, per erdosproblems.com/590. Source: Erdős Problems #590,
-https://www.erdosproblems.com/590. Moved from `OpenConjectures/Combinatorics/ErdosProblem590`.
--/
-public theorem_wanted noRamseyOmegaN_holds : noRamseyOmegaN
 
 /--
 Resolved true: Each target matches one recorded theorem: OrdinalCardinalRamsey is the 2-colour
