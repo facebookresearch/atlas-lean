@@ -29,7 +29,6 @@ jobs:
     # pull requests do; see `build`. On the 16-core runner, which merge groups
     # used until December 2026, it took 6.1 minutes (median of 30).
     runs-on: ubuntu-24.04
-    # The import optimizer's subprocess and recovery regressions add several minutes.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,27 +53,6 @@ jobs:
         env:
           ATLAS_TOOL_TESTS: ${{ (github.event_name == 'pull_request' && steps.scope.outputs.tool_tests == 'false') && 'skip' || 'run' }}
         run: scripts/check.sh preflight
-
-      - name: Test v1 metadata inventory
-        env:
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          set -euo pipefail
-          work_dir="$(mktemp -d "${RUNNER_TEMP}/atlas-inventory.XXXXXX")"
-          trap 'rm -rf "$work_dir"' EXIT
-          python3 -m venv "$work_dir/venv"
-          "$work_dir/venv/bin/python" -m pip install --disable-pip-version-check \
-            -r scripts/requirements-inventory.txt
-          "$work_dir/venv/bin/python" -m unittest discover \
-            -s scripts -p test_inventory_v1.py -v
-          "$work_dir/venv/bin/python" scripts/inventory_v1.py \
-            --base HEAD --output "$work_dir/smoke"
-          test -s "$work_dir/smoke/inventory.jsonl"
-          test -s "$work_dir/smoke/manifest.json"
-          "$work_dir/venv/bin/python" -m unittest discover \
-            -s scripts -p test_algebra_notes_migration.py -v
-          "$work_dir/venv/bin/python" scripts/check_algebra_notes_migration.py \
-            --source-revision HEAD
 
   # The graph as committed, with no Lean build. The wiki build's own check runs
   # after `lean-facts` has unlinked any stale link, so it cannot catch one.

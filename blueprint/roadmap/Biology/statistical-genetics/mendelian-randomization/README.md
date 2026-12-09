@@ -142,3 +142,7 @@ See [potential outcomes and the local average treatment effect](../../../Probabi
 - [Sample-overlap bias in two-sample Mendelian randomization](sample-overlap-bias-in-two-sample-mendelian-randomization.md)
 - [SIMEX correction of the MR-Egger slope](simex-correction-of-mr-egger.md)
 - [Summarized-data allele score estimator](summarized-data-allele-score-estimator.md)
+
+## Fast covariance inversion for the group-wise eQTL latent model
+
+- [Mendelian randomization](covariance-inv-eq.md)

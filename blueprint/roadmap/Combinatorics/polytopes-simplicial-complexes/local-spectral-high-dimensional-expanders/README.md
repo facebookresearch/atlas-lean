@@ -28,6 +28,7 @@
 - [Uniform weighting](uniform-weighting.md)
 - [Uniform weighting is a weighting](uniform-weighting-is-weighting.md)
 - [Induced face distribution (downward rule)](face-distribution.md)
+- [Face distributions are full-support probability distributions](face-distribution-is-weighting.md)
 - [Link of a face in a weighted complex](link-of-face.md)
 - [Up-down and down-up random walks on a weighted complex](up-down-walks.md)
 - [Garland's method: localization of the link Laplacian quadratic form](garland-method.md)

@@ -15,20 +15,6 @@ $$
 \bigl(\forall x, y \in H,\; \|\nabla f(x) - \nabla f(y)\| \le L\|x - y\|\bigr) \iff \bigl(\forall x, y \in H,\; \langle \nabla f(x) - \nabla f(y), x - y \rangle \ge \frac{1}{L}\|\nabla f(x) - \nabla f(y)\|^2\bigr).
 $$
 
-The forward implications $(1) \Rightarrow (2) \Rightarrow (3) \Rightarrow (4)$ follow from the descent lemma, minimizing the auxiliary convex function $z \mapsto f(z) - \langle \nabla f(x), z \rangle$ at $z = y - \frac{1}{L}(\nabla f(y) - \nabla f(x))$, and adding $(3)$ with $x$ and $y$ swapped. Conversely, $(4) \Rightarrow (1)$ follows directly from the Cauchy–Schwarz inequality: $\frac{1}{L}\|\nabla f(x) - \nabla f(y)\|^2 \le \|\nabla f(x) - \nabla f(y)\|\|x - y\|$, dividing through when $\nabla f(x) \neq \nabla f(y)$. Without convexity of $f$, $L$-Lipschitz continuity of $\nabla f$ does not imply $\frac{1}{L}$-cocoercivity (for instance $f(x) = -\frac{L}{2}\|x\|^2$).
-
-## Depends on
-
-- [Co-coercivity of the gradient](../../gradient-descent/inner-gradient-sub-ge.md)
-- [Descent lemma](../../gradient-descent/gradient-descent-descent-lemma.md)
-- [First-order characterization of convexity](../../first-order-conditions-for-convexity/convex-on-iff-forall-add-fderiv-le.md)
-
-## Proof depends on
-
-- [Co-coercivity of the gradient](../../gradient-descent/inner-gradient-sub-ge.md)
-- [Descent lemma](../../gradient-descent/gradient-descent-descent-lemma.md)
-- [First-order characterization of convexity](../../first-order-conditions-for-convexity/convex-on-iff-forall-add-fderiv-le.md)
-
 ## Sources
 
 - J.-B. Baillon and G. Haddad, "Quelques propriétés des opérateurs angle-bornés et $n$-cycliquement monotones," *Israel Journal of Mathematics* 26(2):137–150, 1977, Corollaire 10, [doi:10.1007/BF03007664](https://doi.org/10.1007/BF03007664).
