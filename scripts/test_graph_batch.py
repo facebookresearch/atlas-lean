@@ -6178,9 +6178,12 @@ class Batches(unittest.TestCase):
         self.git("switch", "-q", "trees")
         self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #13 from someone/topic-13", "topic-13")
         self.git("switch", "-q", "main")
+        # Main moves on after the merge-back: the tree's merge of main is an ancestor of the push's first parent, not
+        # that first parent itself.
+        self.merge(14, lambda: self.write("fourteen.txt", "Fourteen.\n"))
         self.git("merge", "-q", "--no-ff", "-m", "Merge tree 40 into main (internal-main push 22)", "trees")
         listed = self.merged_list(self.base)["merged"]
-        self.assertEqual([entry["number"] for entry in listed], [1, 2, 3, 4, 12, 11, 13])
+        self.assertEqual([entry["number"] for entry in listed], [1, 2, 3, 4, 12, 14, 11, 13])
         self.assertNotIn(back, [entry["commit"] for entry in listed])
         self.assertEqual(self.merged_list(self.base, pushed)["merged"], listed[:5])
         # read_merged, which make --merged and verify --merged run, accepts exactly the list the script prints.
@@ -6190,7 +6193,34 @@ class Batches(unittest.TestCase):
                                 "import graph_batch as batch; "
                                 f"print(len(batch.read_merged(Path({path!r}), {self.base!r}, {head!r}).merged))"],
                                cwd=self.root, capture_output=True, text=True)
-        self.assertEqual((check.returncode, check.stdout), (0, "7\n"), check.stderr)
+        self.assertEqual((check.returncode, check.stdout), (0, "8\n"), check.stderr)
+        # An octopus on a tree's line that merges main back together with another line of trees brings a pull request
+        # main's line does not list: it is still a merge of trees within another, and stops the list.
+        self.git("switch", "-q", "-c", "other-trees", "main")
+        self.git("switch", "-q", "-c", "topic-21")
+        self.write("twenty-one.txt", "Twenty-one.\n")
+        self.commit("Pull request 21")
+        self.git("switch", "-q", "other-trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #21 from someone/topic-21", "topic-21")
+        self.git("switch", "-q", "-c", "octopus-trees", "main")
+        self.git("switch", "-q", "-c", "topic-22")
+        self.write("twenty-two.txt", "Twenty-two.\n")
+        self.commit("Pull request 22")
+        self.git("switch", "-q", "octopus-trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #22 from someone/topic-22", "topic-22")
+        self.git("switch", "-q", "main")
+        self.merge(23, lambda: self.write("twenty-three.txt", "Twenty-three.\n"))
+        self.git("switch", "-q", "octopus-trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge main and tree 41b into tree-41", "main", "other-trees")
+        octopus = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.git("rev-list", "--parents", "-n", "1", octopus).split()[2:],
+                         [self.git("rev-parse", "main"), self.git("rev-parse", "other-trees")])
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge tree 41 into main (internal-main push 23)", "octopus-trees")
+        refused = subprocess.run([sys.executable, str(SCRIPTS / "merged_list.py"), self.base, "HEAD"], cwd=self.root,
+                                 capture_output=True, text=True)
+        self.assertEqual(refused.returncode, 1, refused.stdout)
+        self.assertIn(f"{octopus} (`Merge main and tree 41b into tree-41`) merges trees on the line of trees", refused.stderr)
 
     def test_a_merged_pr_list_that_drops_or_bends_a_merge_is_refused(self) -> None:
         # The list is git's own entries: make and verify refuse one that leaves out, renumbers or moves a merge queue's
