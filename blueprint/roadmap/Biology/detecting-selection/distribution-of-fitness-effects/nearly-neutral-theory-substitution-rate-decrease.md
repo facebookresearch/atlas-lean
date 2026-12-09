@@ -1,7 +1,7 @@
 # Monotonicity of the deleterious F-based rate model
 
 Fix $u>0$ and a probability measure $\mu$ on $(-\infty,0]$, independent
-of $N$. With the [scaling function](../../molecular-evolution/substitution-rate-with-selection.md)
+of $N$. With the [scaling function](../../molecular-evolution/origination-fixation-and-neutral-theory/substitution-rate-with-selection.md)
 $F(0)=1$ and $F(-y)=y/(e^y-1)$ for $y>0$, **define**
 
 $$\frac{k_N}u=\int F(4Ns)\,\mu(ds),\qquad N>0.$$
@@ -16,7 +16,7 @@ of $k_N$ is not asserted.
 
 ## Depends on
 
-- [Selected scaling function and finite-size distinction](../../molecular-evolution/substitution-rate-with-selection.md)
+- [Selected scaling function and finite-size distinction](../../molecular-evolution/origination-fixation-and-neutral-theory/substitution-rate-with-selection.md)
 
 ## Expansion
 
