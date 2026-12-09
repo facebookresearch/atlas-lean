@@ -70,7 +70,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 ### 2015
 
 - [Clonality inference in multiple tumor samples using phylogeny](<https://doi.org/10.1093/bioinformatics/btv003>). *Bioinformatics*.
-- [A Big Bang model of human colorectal tumor growth](<https://doi.org/10.1038/ng.3214>). *Nature genetics*. Cited on the roadmap: [Gland-fission cellular automaton with Gaussian fitness changes](age-structured-microlesion-model-of-tumour-growth/big-bang-model-of-tumour-growth/gland-fission-cellular-automaton-with-gaussian-fitness-changes.md).
+- [A Big Bang model of human colorectal tumor growth](<https://doi.org/10.1038/ng.3214>). *Nature genetics*. Cited on the roadmap: [Gland-fission cellular automaton with Gaussian fitness changes](branching-and-phenotype-structured-tumour-models/age-structured-microlesion-model-of-tumour-growth/big-bang-model-of-tumour-growth/gland-fission-cellular-automaton-with-gaussian-fitness-changes.md).
 - [BitPhylogeny: a probabilistic framework for reconstructing intra-tumor phylogenies](<https://doi.org/10.1186/s13059-015-0592-6>). *Genome biology*.
 - [Systematic identification of cancer driving signaling pathways based on mutual exclusivity of genomic alterations](<https://doi.org/10.1186/s13059-015-0612-6>). *Genome biology*.
 - [MAD Bayes for Tumor Heterogeneity—Feature Allocation With Exponential Family Sampling](<https://doi.org/10.1080/01621459.2014.995794>). *Journal of the American Statistical Association*.
