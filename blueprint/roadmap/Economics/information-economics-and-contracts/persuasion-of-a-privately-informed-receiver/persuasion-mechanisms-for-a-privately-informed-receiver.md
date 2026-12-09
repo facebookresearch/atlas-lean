@@ -32,4 +32,4 @@ The source's claims beyond the statement above. Kolotilin, Mylovanov, Zapechelny
 
 ## Sources
 
-- A. Kolotilin, T. Mylovanov, A. Zapechelnyuk and M. Li, "Persuasion of a privately informed receiver", *Econometrica* 85(6) (2017), 1949–1964, <https://doi.org/10.3982/ECTA13251>: Sections 2.1–2.3 (the setup, utilities (1), persuasion mechanisms and incentive compatibility (2), experiments, direct experiments and equivalence (6)) and Section 3.1 (the bounds). Read in the published version.
+- A. Kolotilin, T. Mylovanov, A. Zapechelnyuk and M. Li, "Persuasion of a privately informed receiver", *Econometrica* 85(6) (2017), 1949–1964, <https://doi.org/10.3982/ECTA13251>: Sections 2.1–2.3 (the setup, utilities (1), persuasion mechanisms and incentive compatibility (2), experiments, direct experiments and equivalence (6)), Section 3.1 (the bounds) and Section 3.2 (implementability, and implementability by an experiment). Read in the published version.
