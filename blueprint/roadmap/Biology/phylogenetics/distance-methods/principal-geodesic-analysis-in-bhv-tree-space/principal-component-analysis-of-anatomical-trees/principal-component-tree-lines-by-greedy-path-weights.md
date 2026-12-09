@@ -18,12 +18,25 @@ $$
 w_k(v) = \begin{cases} 0, & v \in V_{L_1^*} \cup \dots \cup V_{L_{k-1}^*},\\ \#\{i : v \in t_i\}, & \text{otherwise.} \end{cases}
 $$
 
-Then $L_k^*$ is the tree-line starting at $\ell_0$ whose path maximizes $\sum_{v \in V_L} w_k(v)$ over tree-lines $L$ starting at $\ell_0$ with paths in the support tree (the source's Claim 3.3, for tree-lines with starting tree $\ell_0$). Consequently each principal component tree-line is found by a single bottom-up pass over the support tree, in time linear in its size.
+Then $L_k^*$ is the tree-line starting at $\ell_0$ whose path maximizes $\sum_{v \in V_L} w_k(v)$ over tree-lines $L$ starting at $\ell_0$ with paths in the support tree (the source's Theorem 2.1, via Claim 3.3 for starting tree $\ell_0$). Consequently the principal component tree-lines can be computed in linear time (the source's Section 1).
 
 ## Expansion
 
-Two projection identities drive the proof. For one tree-line, $P_L(t) = \ell_0 \cup (t \cap V_L)$: walking down the line adds a node that lies in $t$ (reducing the distance by one) or not (increasing it by one), and the best stopping point keeps exactly the initial run of path nodes contained in $t$, which, by closure of $t$ under parents, is $t \cap V_L$. For tree-lines with a common start, the projection onto their union is the union of the individual projections. Hence minimizing the total residual distance is equivalent to maximizing $\sum_i |(V_L \cup S) \cap t_i|$ with $S$ the nodes already covered by earlier components, and every new path node contributes its data multiplicity unless it is already in $S$, which is exactly the weight $w_k$. The maximum-weight root-to-node path in a tree is computed by dynamic programming from the leaves up. Applied to brain-artery trees of 73 adults aged 18 to 72, the first-component score of the left tree (descendant correspondence) decreases with age (regression $p = 0.0025$), a location-specific version of the known age-related loss of branches.
+Two projection identities drive the proof (the source's Section 3, Claims 3.1–3.3). For one tree-line, $P_L(t) = \ell_0 \cup (t \cap V_L)$: walking down the line adds a node that lies in $t$ (reducing the distance by one) or not (increasing it by one), and the best stopping point keeps exactly the initial run of path nodes contained in $t$, which, by closure of $t$ under parents, is $t \cap V_L$. For tree-lines with a common start, the projection onto their union is the union of the individual projections. Hence minimizing the total residual distance is equivalent to maximizing $\sum_i |(V_L \cup S) \cap t_i|$ with $S$ the nodes already covered by earlier components, and every new path node contributes its data multiplicity unless it is already in $S$, which is exactly the weight $w_k$.
+
+## Remarks
+
+**The source's claims beyond the statement above.**
+
+> Note that most of the lines slope downwards, suggesting that older people tend to have a smaller *PC1* projection than younger people. Statistical significance of this downward slope is tested by calculating the standard linear regression *p*-value for the null hypothesis of 0 slope. For the left tree, using the descendant correspondence, the *p*-value is 0.0025. This result is strongly significant, indicating that this component is connected with age. This is consistent with the results of Bullitt et al (2008), who noted a decreasing trend with age in the total number of nodes. Our result is the first location specific version of this.
+
+— B. Aydın, G. Pataki, H. Wang, E. Bullitt and J. S. Marron, arXiv:0810.0944v2, Section 2.3, "Real Data Results", p. 14.
+
+> The data analyzed here are from a study of Magnetic Resonance Angiography brain images of a set of 73 human subjects of both sexes, ranging in age from 18 to 72, which can be found at Handle (2008).
+
+— ibid., Section 2, "Data and Analysis".
 
 ## Sources
 
-- B. Aydın, G. Pataki, H. Wang, E. Bullitt and J. S. Marron, *A principal component analysis for trees*, preprint arXiv:0810.0944 (2008), Section 2.2 (Definitions 2.1–2.9, Theorem 2.1) and Section 3 (Claims 3.1–3.3). <https://doi.org/10.48550/arXiv.0810.0944>
+- B. Aydın, G. Pataki, H. Wang, E. Bullitt and J. S. Marron, "A principal component analysis for trees", *Ann. Appl. Stat.* 3(4) (2009), 1597–1615, <https://doi.org/10.1214/09-AOAS263>.
+- B. Aydın, G. Pataki, H. Wang, E. Bullitt and J. S. Marron, *A principal component analysis for trees*, preprint arXiv:0810.0944v2, Section 2.2 (Definitions 2.1–2.9, Theorem 2.1), Section 2.3 and Section 3 (Claims 3.1–3.3); the locators on this page follow its numbering. <https://doi.org/10.48550/arXiv.0810.0944>

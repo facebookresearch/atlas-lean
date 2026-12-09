@@ -7,5 +7,5 @@
 - [Test rank of a group](has-test-rank.md)
 - [Timoshenko's test rank question, part (a)](test-rank-variety-abelian.md)
 - [Timoshenko's test rank question, part (b)](test-rank-nonperiodic-variety-all-abelia.md)
-- [Negative answer to Timoshenko's test rank question, part (a)](test-rank-variety-abelian-refuted.md)
-- [Non-periodic varieties with full test rank need not be abelian](test-rank-nonperiodic-variety-all-abelia-2.md)
+- [Negation of Timoshenko's test rank question, part (a), as a statement](test-rank-variety-abelian-refuted.md)
+- [Negation of Timoshenko's test rank question, part (b), as a statement](test-rank-nonperiodic-variety-all-abelia-2.md)
