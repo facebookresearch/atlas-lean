@@ -15945,7 +15945,7 @@
   "Domains/Biology/LtiTransferIdentifiabilityTransferDegreeBounds": {"to": "Biology/systems-biology/parameter-estimation-for-dynamic-models", "title": "Model reduction and identifiability"},
   "Domains/Biology/MatrixNormContainment": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "Domains/Biology/PopulationGenetics/Diffusion/MeanAgeIncludingFixation": {"to": "Biology/population-genetics/diffusion-theory", "title": "Allele age and the Maruyama effect"},
-  "Domains/Biology/Transcriptomics/MetabolicLabellingKinetics": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "Domains/Biology/Dynamics/MetabolicLabellingKinetics": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "Domains/Biology/MorphogenPositionalError": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
   "Domains/Biology/MultivariableMendelianRandomization": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "Domains/Biology/MutationGeneratorMonomials": {"to": "Biology/population-genetics/diffusion-theory", "title": "Wright–Fisher diffusion with mutation"},
