@@ -25549,6 +25549,7 @@
   "WantedExt/Analysis/KadisonSingerPureStateExtensionOWR4807Problem001Wanted": {"to": "Analysis/operator-algebras", "title": "Kadison–Singer problem"},
   "WantedExt/Analysis/KhinchinStrongUniformDistributionErdosProblem994Wanted": {"to": "Analysis/real-functions/continuity-and-functional-equations", "title": "Uniform distribution and dilates of sets"},
   "WantedExt/Analysis/KreissMatrixTheoremWanted": {"to": "Analysis/numerical-analysis", "title": "Stability of finite-difference schemes"},
+  "WantedExt/Analysis/KruzkovEntropyWanted": {"to": "Analysis/partial-differential-equations", "title": "Riemann problem for hyperbolic systems"},
   "WantedExt/Analysis/LagrangeLebesgueSubintervalErdosProblem1153Wanted": {"to": "Analysis/approximation-theory", "title": "Lagrange interpolation"},
   "WantedExt/Analysis/LemniscateAreaLowerBoundErdosProblem116Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/LemniscateLargeComponentsErdosProblem511Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
