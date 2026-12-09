@@ -31,9 +31,10 @@ namespace InformationTheory.TwoComplementFIR
 open CSLibExt.Algorithms.Numerical.FixedPointFIR
 open MathlibExt.Analysis.Numerical
 
-/-- The integer `z` is representable as a signed `w`-bit code:
-`signedMinCode w ≤ z ≤ signedMaxCode w`, that is `-2 ^ (w - 1) ≤ z ≤ 2 ^ (w - 1) - 1` for
-`1 ≤ w`. At `w = 0` the range is `{-1, 0}` by the same formula. -/
+/-- The integer $z$ lies between the signed code bounds `signedMinCode w` and `signedMaxCode w`,
+that is $-2^{w-1} \le z \le 2^{w-1} - 1$, with $w - 1$ truncated at $0$. For $1 \le w$ these are
+exactly the integers representable as a signed $w$-bit code. At $w = 0$ the same formula gives
+$\{-1, 0\}$, of which only $0$ is representable. -/
 def signedFits (w : ℕ) (z : ℤ) : Prop :=
   SaturatingRoundHalfUp.signedMinCode w ≤ z ∧
     z ≤ SaturatingRoundHalfUp.signedMaxCode w
