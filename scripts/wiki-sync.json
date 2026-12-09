@@ -118745,6 +118745,7 @@
 "MathlibExt.GroupTheory.FiniteAbelianDualWanted.finite_abelian_dual_iso": "bbe50a3e0c4ead29",
 "MathlibExt.GroupTheory.FiniteCentralizerAlmostSolubleKourovka4Problem76Wanted.finiteCentralizerAlmostSoluble": "4f87cce2561176a7",
 "MathlibExt.GroupTheory.FiniteCentralizerAlmostSolubleKourovka4Problem76Wanted.finiteCentralizerAlmostSoluble_holds": "c3c624f70685cc8f",
+"MathlibExt.GroupTheory.FiniteGroupCompositionSeriesWanted.existsCompositionSeries": "88a7db776b025156",
 "MathlibExt.GroupTheory.FiniteGroupConvolutionWanted.charPair_conv": "0186c3c59a5a2de7",
 "MathlibExt.GroupTheory.FiniteGroupConvolutionWanted.conv": "9ed4b39a5118dc21",
 "MathlibExt.GroupTheory.FiniteGroupConvolutionWanted.conv_assoc": "6817d91e27c4236e",
