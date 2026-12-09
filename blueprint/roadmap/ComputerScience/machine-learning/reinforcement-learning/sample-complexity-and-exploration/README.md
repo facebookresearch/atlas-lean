@@ -72,3 +72,4 @@ How many samples reinforcement learning needs: planning in an empirical model bu
 - [Ridge estimates and optimistic values in the sweep of LSVI-UCB](sweep-spec.md)
 - [LSVI-UCB with operation counts](run-t.md)
 - [Running time and memory of LSVI-UCB](run-t-spec.md)
+- [Witness rank of measurable-kernel models](witness-rank-of-measurable-kernel-models/README.md)

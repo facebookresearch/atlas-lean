@@ -10,6 +10,10 @@ In $[F!]G$, both the announcement $F$ and the postcondition $G$ are formulas of 
 
 In both languages, $F\to G$ abbreviates $\neg(F\land\neg G)$ and $F\leftrightarrow G$ abbreviates $(F\to G)\land(G\to F)$. To write falsity $\bot$, fix any letter $p_0\in P$ and use $p_0\land\neg p_0$.
 
+## Depends on
+
+None.
+
 ## Sources
 
 - A. Baltag and B. Renne, "Dynamic Epistemic Logic", *Stanford Encyclopedia of Philosophy*, [§2.1, grammars (ML) and (PAL)](https://plato.stanford.edu/entries/dynamic-epistemic/#PublAnnoLogi) for the two languages and their letter and agent sets, and [Appendix A, “Kripke models for modal logic”](https://plato.stanford.edu/entries/dynamic-epistemic/appendix-A-kripke.html#Def-Kripke) for the notation of the Boolean abbreviations. The source writes $[a]F$ for $K_a F$.
