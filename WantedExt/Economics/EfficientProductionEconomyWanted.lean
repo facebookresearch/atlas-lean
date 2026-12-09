@@ -77,7 +77,7 @@ structure EfficientProductionEconomyData (N F : ℕ) where
   steadyState : Fin N → ℝ
 
 /-- **Efficient production economy with Hicks-neutral productivity** is the type of all
-`E : EfficientProductionEconomyData N F` satisfying the six conditions below; the wanted
+`E : EfficientProductionEconomyData N F` satisfying the following conditions; the wanted
 datum is a type equal to this subtype. Each member supplies its own primitives and equilibrium
 selection. Goods and factors are indexed by `Fin N` and `Fin F`, for arbitrary natural `N, F`,
 including zero. Fixed supplies satisfy `l_f > 0`. Production functions `F_i` and the household
@@ -90,15 +90,17 @@ Every selected allocation is a competitive equilibrium: `A_i > 0`,
 Profits equal sales less input costs. The household maximizes `D(c)` at fixed prices subject
 to `sum_i p_i c_i = sum_f w_f l_f + sum_i pi_i`. Goods and factors clear:
 `y_i = sum_j x_ji + c_i` and `l_f = sum_i l_if`. Aggregate output is `Y = D(c)` and Domar
-weights are `lambda_i = p_i y_i / sum_j p_j c_j`.
+weights are `lambda_i = p_i y_i / sum_j p_j c_j`. At each admitted technology vector, the selected
+allocation maximises final demand over all nonnegative allocations satisfying the production
+equations and the goods and factor balances.
 
-Physical quantities, production values, and aggregator values lie in `ℝ≥0`; prices and wages
-are real without additional sign restrictions. `Y(A)` equals aggregate output of a specified
-equilibrium selection on exactly the technologies admitting equilibrium, without asserting
-existence for all positive `A` or uniqueness. The steady-state technology vector is
-`(1, ..., 1)`, a normalization. Domar weights use total real division, hence are zero at zero
-nominal final expenditure; their interpretation as a fraction of nominal GDP applies when
-that expenditure is nonzero.
+Physical quantities, production values, and aggregator values lie in `ℝ≥0`; prices and wages are
+real without additional sign restrictions. `Y(A)` equals aggregate output of a specified equilibrium
+selection on exactly the technologies admitting equilibrium, without asserting existence for all
+positive `A` or uniqueness. The steady-state technology vector is the all-ones vector and admits a
+competitive equilibrium, so its selected output is defined. Domar weights use total real division,
+hence are zero at zero nominal final expenditure; their interpretation as a fraction of nominal GDP
+applies when that expenditure is nonzero.
 
 Source: D. R. Baqaee and E. Farhi, "The macroeconomic impact of microeconomic shocks:
 beyond Hulten's theorem", Econometrica 87(4), 1155–1203 (2019), Section 2,
@@ -114,7 +116,14 @@ def_wanted efficientProductionEconomy (N F : ℕ) :
         (∀ (t : ℝ≥0) (c : Fin N → ℝ≥0),
           E.primitives.demand (fun i => t * c i) = t * E.primitives.demand c) ∧
         (∀ A, CompetitiveProductionEquilibrium E.primitives A.val (E.equilibrium A)) ∧
+        (∀ (A : {a // a ∈ equilibriumTechnologies E.primitives})
+            (l : Fin N → Fin F → ℝ≥0) (x : Fin N → Fin N → ℝ≥0) (c : Fin N → ℝ≥0),
+            (∀ i, A.val i * (E.primitives.production i (l i) (x i) : ℝ) =
+              (((∑ j, x j i) + c i : ℝ≥0) : ℝ)) →
+            (∀ f, E.primitives.supply f = ∑ i, l i f) →
+            E.primitives.demand c ≤ E.primitives.demand (E.equilibrium A).consumption) ∧
         (∀ A, E.output A = (E.equilibrium A).aggregateOutput) ∧
+        E.steadyState ∈ equilibriumTechnologies E.primitives ∧
         E.steadyState = fun _ => 1}}
 
 end WantedExt.Economics
