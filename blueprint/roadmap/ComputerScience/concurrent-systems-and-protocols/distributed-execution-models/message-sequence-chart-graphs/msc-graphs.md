@@ -6,21 +6,17 @@ A message sequence chart describes one scenario of message exchanges among proce
 
 **MSC graphs.** An MSC graph $G$ is a directed graph with a finite set of vertices, an initial vertex, a set of terminal vertices and a labeling $\mu$ of vertices by MSCs. An *accepting path* is a finite walk $v_0 v_1 \cdots v_k$ from the initial vertex to a terminal vertex; vertices may repeat. The language $L(G)$ consists of the MSCs $\mu(v_0) \cdot \mu(v_1) \cdots \mu(v_k)$ for the accepting paths, where $\cdot$ pastes MSCs process by process: the result has the events, labels and matching of both charts, and on each process the events of the first chart, in their order, precede those of the second, in their order. For a set $U$ of vertices, the *communication graph* $H_U$ has the processes as vertices and an arc from $P_i$ to $P_j$ when $P_i$ sends to $P_j$ in $\mu(v)$ for some $v \in U$; the *active processes* of $U$ are those that send or receive in some $\mu(v)$, $v \in U$. $G$ is *bounded* if, for every cycle $\rho$ of $G$ (a closed walk with at least one edge, in which vertices may repeat; accepting paths, by contrast, may have no edge), the subgraph of $H_\rho$ induced by the active processes of $\rho$ is strongly connected.
 
-## Depends on
-
-- [Linear extensions of a finite poset](../../../../Combinatorics/partially-ordered-sets/linear-extensions-of-posets/linear-extensions.md)
-- [Walks of a given length](../../../graph-algorithms/traversal-and-connectivity/adjacency-list/walk.md)
-- [Strongly connected vertices](../../../graph-algorithms/traversal-and-connectivity/strongly-connected-components/strongly-connected.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Finiteness of the vertex set matters. Take an infinite one-way ray with every vertex terminal and every vertex labeled by the chart of a single message from $P_1$ to $P_2$. This graph has no cycle, yet its linearizations intersected with $\mathrm{send}^*\mathrm{receive}^*$ are the words $\mathrm{send}^n \mathrm{receive}^n$, $n \ge 1$, which form no regular language. For a single vertex with a self-loop labeled by a one-message chart, $L(G)$ is not regular either, because repeated walks through the loop let sends run arbitrarily far ahead of receives (Section 2.2 of the source).
 
 For bounded MSC graphs the set of linearizations of $L(G)$ is regular, recognized by a nondeterministic automaton exponential in the size of $G$ (Section 2.2 of the source, citing Alur and Yannakakis). Separately, model checking LTL properties of $L(G)$ is undecidable for general MSC graphs and PSPACE-complete for bounded ones (abstract and Section 1 of the source).
+
+Statement prerequisites:
+
+- [Linear extensions of a finite poset](../../../../Combinatorics/partially-ordered-sets/linear-extensions-of-posets/linear-extensions.md)
+- [Walks of a given length](../../../graph-algorithms/traversal-and-connectivity/adjacency-list/walk.md)
+- [Strongly connected vertices](../../../graph-algorithms/traversal-and-connectivity/strongly-connected-components/strongly-connected.md)
 
 ## Sources
 

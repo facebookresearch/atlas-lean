@@ -32,7 +32,8 @@ The theorem `conjecture_holds` realizes this preimage by a locally uniform limit
 
 namespace MathlibExt.Analysis.ErdosEntireFunctionCountableDensePreimageWanted
 
-/-! Source record `AMR-022-2031`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-2031`), CC BY 4.0. -/
 
 /-- **Erdős's problem on countable dense preimages.** This is the statement that for any two
 countable dense subsets $A$ and $B$ of $\mathbb{C}$, there is an entire function
@@ -309,10 +310,10 @@ private theorem limit_of_stages {A B : Set ℂ} (d : ℕ → Stage A B)
     (.of_forall fun n => (d n).p.differentiableOn) isOpen_univ, hmem⟩
 
 /--
-**Every countable dense set is a preimage of any other under an entire function.** For any two
-countable dense subsets $A$ and $B$ of $\mathbb{C}$, there is an entire function
-$f : \mathbb{C} \to \mathbb{C}$ such that for every $z \in \mathbb{C}$, $f(z) \in B$ if and only
-if $z \in A$; that is, $f^{-1}(B) = A$.
+**Each countable dense set as the preimage of any other under an entire function, as a statement.**
+For any two countable dense subsets $A$ and $B$ of $\mathbb{C}$, there is an entire function
+$f : \mathbb{C} \to \mathbb{C}$ such that for every $z \in \mathbb{C}$, $f(z) \in B$ if and only if
+$z \in A$; that is, $f^{-1}(B) = A$.
 
 Hayman's update to Problem 2.31 reports that Barth and Schneider constructed such functions.
 

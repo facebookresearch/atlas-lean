@@ -22,3 +22,5 @@ Undecidable problems about products of matrices, matrix exponentials, bilinear s
 - [Point-mass rows](deterministic-iff-point-mass.md)
 - [Transition probabilities by signed addition](transition-apply.md)
 - [Mass of a prescribed increment](transition-apply-of-step.md)
+- [History](history.md)
+- [Path laws of a constrained homogeneous random walk in the nonnegative orthant](orthant-random-walk-path-law-wanted.md)
