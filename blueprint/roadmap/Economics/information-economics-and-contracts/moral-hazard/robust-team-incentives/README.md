@@ -19,5 +19,6 @@
 - [Technology Extension](technology-extension.md)
 - [Surplus Guarantee](surplus-guarantee.md)
 - [Profit Guarantee](profit-guarantee.md)
+- [Aligns Agents Interests](aligns-agents-interests.md)
 - [Robust moral hazard in teams](robust-moral-hazard-in-teams.md)
 - [Robust team contracts must align the agents' interests](contracts-must-align-interests.md)

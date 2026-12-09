@@ -12,13 +12,11 @@ $E(w, A)$ is nonempty by Nash's theorem and compact, being the closed subset of 
 
 A contract *aligns the agents' interests* if for all agents $i, j$ and all distributions $F, G$ on $Y$, $\mathbb{E}_F[w_i(y)] > \mathbb{E}_G[w_i(y)]$ implies $\mathbb{E}_F[w_j(y)] \ge \mathbb{E}_G[w_j(y)]$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Nash's theorem](../../../../GameTheory/noncooperative-games/nash-s-theorem/exists-is-mixed-nash.md)
 
-Proof prerequisites:
+## Proof depends on
 
 None: a definition has no proof.
 

@@ -176,7 +176,8 @@ structure TechnologyExtension (I Y : Type*) [Fintype Y] {acts0 : I → Type*}
     toTeamTechnology.dist (fun i => emb i (a0 i)) = known.toTeamTechnology.dist a0
 
 /-- Surplus guarantee: the infimum, over all finite technology extensions of the known
-technology, of the maximum surplus over that extension's mixed Nash equilibria. -/
+technology, of the supremum of surplus (`surplusValue`) over that extension's mixed Nash
+equilibria. -/
 noncomputable def surplusGuarantee {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
     [Fintype Y] {acts0 : I → Type*} [∀ i, Fintype (acts0 i)] [∀ i, Nonempty (acts0 i)]
     (out : TeamOutputs Y) (w : TeamContract I Y)
@@ -188,7 +189,8 @@ noncomputable def surplusGuarantee {I Y : Type*} [Fintype I] [DecidableEq I] [No
     letI := fin; letI := ne; s = surplusValue out w ext.toTeamTechnology}
 
 /-- Profit guarantee: the infimum, over all finite technology extensions of the known
-technology, of the maximum profit over that extension's mixed Nash equilibria. -/
+technology, of the supremum of profit (`profitValue`) over that extension's mixed Nash
+equilibria. -/
 noncomputable def profitGuarantee {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
     [Fintype Y] {acts0 : I → Type*} [∀ i, Fintype (acts0 i)] [∀ i, Nonempty (acts0 i)]
     (out : TeamOutputs Y) (w : TeamContract I Y)
@@ -199,8 +201,8 @@ noncomputable def profitGuarantee {I Y : Type*} [Fintype I] [DecidableEq I] [Non
       acts fin ne),
     letI := fin; letI := ne; s = profitValue out w ext.toTeamTechnology}
 
-/-- A contract aligns the agents' interests when the agents rank output distributions the
-same way: whenever some agent strictly prefers `F` to `G`, every agent weakly prefers `F`
+/-- A contract aligns the agents' interests when, whenever some agent strictly prefers an output
+distribution `F` to an output distribution `G`, every agent weakly prefers `F`
 to `G` (T. Dai and J. Toikka, *Robust incentives for teams*, Econometrica 90(4) (2022),
 Definition 3.1, https://doi.org/10.3982/ecta16280). The outputs `out` ground `Y` as the
 model's finite output set. -/
