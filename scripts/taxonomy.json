@@ -31778,6 +31778,7 @@
   "WantedExt/Economics/ParametricSubmodelsWanted": {"to": "Economics/econometric-theory", "title": "Semiparametric efficiency bounds"},
   "WantedExt/Economics/PhaseOneInflationWanted": {"to": "Economics/general-equilibrium", "title": "Computational market equilibrium"},
   "WantedExt/Economics/PoissonTechniqueMaximumWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
+  "WantedExt/Economics/PriceDependentExchangeEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
   "WantedExt/Economics/PrincipalComponentsWanted": {"to": "Economics/econometric-theory", "title": "Time series identification"},
   "WantedExt/Economics/ProductionEconomyWalrasianEquilibriumWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
   "WantedExt/Economics/ProductionNetworkWithEntryWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
