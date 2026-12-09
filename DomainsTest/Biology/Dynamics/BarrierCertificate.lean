@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.BarrierCertificate
+import Domains.Biology.Dynamics.BarrierCertificate
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -28,16 +28,18 @@ A one-dimensional model with constant unit velocity on `Set.univ`, measured at t
 and `1` in the sets `X₁ = {x | x 0 = 0}` and `Xₗ = {x | x 0 = 2}`: the linear barrier
 `Bbar(x, p, t) = x 0 - t` has endpoint difference `1` and zero derivative along the
 dynamics, so the model is invalidated. The examples apply
-`Domains.Biology.BarrierCertificate.model_invalidated_of_barrier` to this instance,
+`WantedExt.Biology.BarrierCertificateWanted.model_invalidated_of_barrier` to this instance,
 show the ramp trajectory from the initial set cannot reach the final set, and show the
 ramp trajectory reaching the final set cannot have started in the initial set.
 
 ## Main results
 
-* `DomainsTest.Biology.BarrierCertificate.X₁`, `DomainsTest.Biology.BarrierCertificate.Xₗ`,
-  `DomainsTest.Biology.BarrierCertificate.fconst`, `DomainsTest.Biology.BarrierCertificate.Bbar`,
-  `DomainsTest.Biology.BarrierCertificate.p₀` and `DomainsTest.Biology.BarrierCertificate.proj0`:
-  the concrete instance.
+* `DomainsTest.Biology.Dynamics.BarrierCertificate.X₁`,
+  `DomainsTest.Biology.Dynamics.BarrierCertificate.Xₗ`,
+  `DomainsTest.Biology.Dynamics.BarrierCertificate.fconst`,
+  `DomainsTest.Biology.Dynamics.BarrierCertificate.Bbar`,
+  `DomainsTest.Biology.Dynamics.BarrierCertificate.p₀` and
+  `DomainsTest.Biology.Dynamics.BarrierCertificate.proj0`: the concrete instance.
 * Three examples applying the invalidation theorem to it.
 
 ## References
@@ -47,9 +49,9 @@ ramp trajectory reaching the final set cannot have started in the initial set.
   https://doi.org/10.1186/1471-2105-10-132
 -/
 
-namespace DomainsTest.Biology.BarrierCertificate
+namespace DomainsTest.Biology.Dynamics.BarrierCertificate
 
-open Domains.Biology.BarrierCertificate
+open WantedExt.Biology.BarrierCertificateWanted
 
 private def X₁ : Set (Fin 1 → ℝ) := {x | x 0 = 0}
 
@@ -155,4 +157,4 @@ example : (fun t : ℝ => fun _ : Fin 1 => t + 1) 0 ∉ X₁ := by
     (by norm_num) hB_inst hsep_inst hnonpos_inst
     ⟨p₀, Set.mem_univ _, (fun t : ℝ => fun _ : Fin 1 => t + 1), shift_is_curve, hmaps, hcon, hend⟩
 
-end DomainsTest.Biology.BarrierCertificate
+end DomainsTest.Biology.Dynamics.BarrierCertificate
