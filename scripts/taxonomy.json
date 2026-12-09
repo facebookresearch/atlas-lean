@@ -26546,6 +26546,7 @@
   "WantedExt/Biology/StructureNoAdmixtureWanted": {"to": "Biology/population-structure", "title": "STRUCTURE Bayesian clustering of multilocus genotypes", "folder": "structure-bayesian-clustering"},
   "WantedExt/Biology/SuccessiveNeutralMutationMoranWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Fitness landscapes"},
   "WantedExt/Biology/SumHerWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
+  "WantedExt/Biology/SummaryStatisticNNLSWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/SuperpositionWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Early outbreak inference from simulated branching processes", "folder": "early-outbreak-inference-from-simulated-branching-processes"},
   "WantedExt/Biology/SupervisedPCAWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/SupportTreeRankingWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
