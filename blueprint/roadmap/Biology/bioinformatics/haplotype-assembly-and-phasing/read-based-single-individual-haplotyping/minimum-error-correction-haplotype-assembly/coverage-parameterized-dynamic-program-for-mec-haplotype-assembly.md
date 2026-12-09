@@ -1,40 +1,13 @@
 # Coverage-parameterized dynamic program for minimum error correction haplotype assembly
 
-**Setting.** Sequencing fragments from the two homologous copies of a chromosome are aligned to $n$
-SNP sites and written as an $m \times n$ fragment matrix $M$ over $\{0, 1, -\}$, where $-$ means the site
-is not observed in that fragment. Row $i$ **covers** column $j$ if it has a non-gap entry at $j$ or at
-positions on both sides of $j$; the **coverage** of a column is the number of rows covering it, and
-$t$ is the maximum coverage. In the **minimum error correction (MEC)** formulation, partition the rows
-into two groups and choose haplotypes $h_1, h_2 \in \{0, 1\}^n$, one per group, to minimize the number of
-non-gap entries that disagree with their group's haplotype (the number of entry flips needed to make
-each group conflict-free).
+**Setting.** $M$ is an $m \times n$ [fragment matrix](fragment-matrix.md): each entry is an allele $0$ or $1$, or a gap $-$; sites are numbered $0, \dots, n - 1$. A row [covers](covering-rows.md) site $j$ when it has non-gap entries at some sites $a \le j \le b$; $R_j$ is the set of rows covering $j$, and the coverage $t$ is the largest $|R_j|$ ($t = 0$ when $n = 0$). A grouping $g$ of the rows into groups $0$ and $1$ (either may be empty), with haplotypes $h_0, h_1 \in \{0, 1\}^n$ chosen independently, costs the number of non-gap entries that differ from the haplotype of their row's group.
 
-**Recurrence.** Let $R_i$ be the rows covering column $i$, let $P$ range over the bipartitions of $R_i$, let
-$C(P)$ be the number of minority entries in column $i$ summed over the two groups (the cost of setting
-each group's haplotype to its majority value), and let $\mathrm{MEC}(i, P)$ be the optimal cost of the first
-$i$ columns when column $i$ is split by $P$. For bipartitions $Q$ of $R_i \cap R_{i+1}$ set
+**Recurrence.** For a site $i$ and $P \subseteq R_i$, let $C_i(P)$ be the smaller of the numbers of entries $0$ and $1$ at site $i$ among the rows of $P$, plus the same count for $R_i \setminus P$; let $\mathrm{MEC}(i, P)$ be the [least cost on the sites $j \le i$](mec-prefix.md) over all groupings and haplotype pairs whose rows of $R_i$ in group $1$ are exactly $P$; and, for sites $i, j$ and a set $Q$ of rows, let $\mathrm{ME}(i, j, Q)$ be the [least $\mathrm{MEC}(i, P)$](marginal.md) over the $P \subseteq R_i$ with $P \cap R_j = Q$. Then $\mathrm{MEC}(0, P) = C_0(P)$ for every $P \subseteq R_0$, and $\mathrm{MEC}(i + 1, P) = C_{i + 1}(P) + \mathrm{ME}(i, i + 1, P \cap R_i)$ for every $P \subseteq R_{i + 1}$.
 
-$$\mathrm{ME}(i, Q) = \min_{P :\, P|_{R_i \cap R_{i+1}} = Q} \mathrm{MEC}(i, P), \qquad
-\mathrm{MEC}(i + 1, P') = C(P') + \mathrm{ME}\bigl(i, P'|_{R_i \cap R_{i+1}}\bigr).$$
-
-The optimum is $\min_{P} \mathrm{MEC}(n, P)$, recovered by backtracking.
-
-**Theorem.** MEC haplotype assembly is solvable exactly in $O(n \cdot 2^{t} \cdot t)$ time, where $n$ is the
-number of SNP columns and $t$ the maximum column coverage; in particular it is fixed-parameter
-tractable in the coverage and linear in the number of sites.
-
-## Expansion
-
-Only rows covering a column can influence its correction cost, and the partition of the rows shared
-by consecutive columns is all the information that must pass from one column to the next, because a
-row's group is fixed once and for all. Each column has at most $2^t$ partitions of its covering rows,
-restricting a partition and counting minorities take $O(t)$, and the table $\mathrm{ME}$ is filled by one
-pass over the partitions of $R_i$. The haplotypes need not be complementary, unlike formulations that
-assume heterozygosity at every site. With high coverage the exponent becomes prohibitive, so the
-exact program is used on a subsample of fragments to seed a heuristic refinement.
+**Theorem.** There are a program (a list of [instructions](instruction.md)) and a constant $C > 0$ such that, for every $M$ and every family of lists `rows` with [sorted coverage lists of a fragment matrix](indexed-coverage.md) (for each site, the rows covering it in strictly increasing order), the program, [stepped](step.md) from the initial configuration (program counter, registers and memory words all $0$), reading the [input fields](input-field.md) of $M$ and `rows`, with every written value reduced modulo $2^{w}$ for $w = t + \lfloor \log_2 (m + 1) \rfloor + \lfloor \log_2 (n + 1) \rfloor + C$ ([word bits](word-bits.md)), has halted within $C (n + 1)\, 2^{t} (t + 1)$ steps, and within $4 C n\, 2^{t}\, t$ steps when $n > 0$ and $t > 0$. At that point, with $g$ its [output grouping](output-group.md) and $h_0, h_1$ its output haplotypes ($h_0(j)$ is $1$ when memory word $1 + m + j$ is nonzero, $h_1(j)$ when word $1 + m + n + j$ is): memory word $0$ is the cost of $(g, h_0, h_1)$; no grouping and haplotype pair costs less; for every site $i$, the cost of $(g, h_0, h_1)$ on the sites $j \le i$ equals $\mathrm{MEC}(i, P)$ for $P$ the rows of $R_i$ in group $1$; and if $n > 0$, memory word $0$ equals the least $\mathrm{MEC}(n - 1, P)$ over $P \subseteq R_{n - 1}$.
 
 ## Sources
 
 - F. Deng, W. Cui, L. Wang, "A highly accurate heuristic algorithm for the haplotype assembly
-  problem", BMC Genomics 14(Suppl 2) (2013) S2, Methods, Eqs. 1-4 and Theorem 1,
+  problem", BMC Genomics 14(Suppl 2) (2013) S2, Methods, Eqs. (3)–(4) and Theorem 1,
   <https://doi.org/10.1186/1471-2164-14-s2-s2> (PMC3582451).
