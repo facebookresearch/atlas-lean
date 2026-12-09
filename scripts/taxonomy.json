@@ -25742,6 +25742,7 @@
   "WantedExt/Biology/AnisotropicParallelLinesWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains", "folder": "chemotaxis-alignment-and-wavetrains"},
   "WantedExt/Biology/AnnotationInformedFineMappingWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/AntigenDrivenEffectorMemoryWanted": {"to": "Biology/physiology/hematopoietic-and-cellular-homeostasis", "title": "Lymphocyte clonal selection and memory"},
+  "WantedExt/Biology/ApparentStabilizingSelectionWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/AscertainmentClockCalibrationWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "SNP-based divergence-time estimation under the multispecies coalescent", "folder": "snp-based-divergence-time-estimation-under-the-msc"},
   "WantedExt/Biology/AspirationIndependentSigmaRuleWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "WantedExt/Biology/AsymptomaticContactProcessWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
