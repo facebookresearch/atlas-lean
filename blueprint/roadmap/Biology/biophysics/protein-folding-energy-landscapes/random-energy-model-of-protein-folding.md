@@ -17,16 +17,6 @@ $$S_{\mathrm{REM}}(E) = k_B \left(N \ln\gamma - \frac{(E - E_0)^2}{2 \Delta E^2}
 
 with lower **support edge** $E_g = E_0 - \Delta E \sqrt{2 N \ln\gamma}$ where $S_{\mathrm{REM}}(E_g) = 0$.
 
-*Remark:* As $N \to \infty$, $E_g$ equals the asymptotic typical minimum energy among $M = \gamma^N$ independent Gaussian draws.
-
-## Depends on
-
-- [Partition function of a finite canonical ensemble](../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/partition-function.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - B. Derrida, "Random-energy model: An exactly solvable model of disordered systems", *Physical Review B* 24(5) (1981), 2613–2626, Sec. II (microcanonical entropy and density of states). <https://doi.org/10.1103/PhysRevB.24.2613>

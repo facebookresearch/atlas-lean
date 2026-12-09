@@ -22,3 +22,4 @@
 - TOPP 77: [Single-path unfoldings of convex polyhedra](single-path-unfoldings-of-convex-polyhedra.md)
 
 - [Compensating edge–face pairs of a convex polyhedron](compensating-edge-face-pairs.md)
+- [Equiprojective convex polyhedra with a given number of sides](k-equiprojective-convex-polyhedra.md)

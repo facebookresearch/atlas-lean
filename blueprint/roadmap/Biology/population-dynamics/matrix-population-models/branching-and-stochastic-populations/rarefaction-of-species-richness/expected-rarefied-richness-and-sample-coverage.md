@@ -9,26 +9,9 @@ $$
 =\sum_{i=1}^k \bigl(1-(1-p_i)^m\bigr)(1-p_i)^{n-m}.
 $$
 
+Equivalently, the expected loss is the difference of the expected richnesses of $n$ and of $n-m$ independent draws from $p$.
+
 The sum is zero for $m=0$. For $m=n$ the retained sample is empty, so the loss is the original richness. A factor raised to the zeroth power is one, including when $p_i=1$.
-
-## Depends on
-
-- [Alleles retained in a founder sample](../../../../population-genetics/allelic-diversity-and-sampling-formulas/founder-sampling-and-allelic-richness/retained-alleles.md), for the set of distinct labels in a sample.
-- [Expected allelic richness of a founder sample](../../../../population-genetics/allelic-diversity-and-sampling-formulas/founder-sampling-and-allelic-richness/expected-richness.md), for the expected number of distinct labels among $r$ independent draws.
-
-## Proof depends on
-
-- [Expected allelic richness under founder sampling](../../../../population-genetics/allelic-diversity-and-sampling-formulas/founder-sampling-and-allelic-richness/expected-richness-eq.md), which gives $\mathbb E[S(r)]=\sum_{i=1}^k\bigl(1-(1-p_i)^r\bigr)$ for $r$ independent draws, including $r=0$.
-
-## Expansion
-
-This is a derived proof, not part of the statement. The retained individuals are chosen independently of the labels, and the labels are independent and identically distributed, so given which individuals are retained, their $n-m$ labels are independent draws from $p$. The [expected richness formula](../../../../population-genetics/allelic-diversity-and-sampling-formulas/founder-sampling-and-allelic-richness/expected-richness-eq.md) at $r=n-m$ and at $r=n$ then gives
-
-$$
-\mathbb E[S(n)-S(n-m)]=\sum_{i=1}^k\bigl((1-p_i)^{n-m}-(1-p_i)^n\bigr),
-$$
-
-and each term equals $\bigl(1-(1-p_i)^m\bigr)(1-p_i)^{n-m}$. The source proves Proposition 1 the same way: it evaluates equation (6) at $j=0$ for samples of $n$ and of $n-m$ individuals.
 
 ## Sources
 
