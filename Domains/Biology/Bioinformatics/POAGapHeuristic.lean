@@ -15,10 +15,14 @@ import Mathlib.Data.Nat.Cast.Order.Ring
 /-!
 # The remaining-gap heuristic along partial order alignments
 
-We use the character-labelled POA graph, alignment steps, paths, and exact edge-length extrema
-from `Cslib.Bioinformatics.Alignment.POAGapHeuristic`. For linear penalties, the distance from
-the remaining query length to the interval of remaining graph lengths is a lower bound, not
-necessarily the smallest attainable indel count: a branch need not realize every interior length.
+In a finite POA DAG, each vertex that reaches the sink has paths attaining both `dMin` and
+`dMax`, the shortest and longest lengths in edges. The definitions also accept infinite DAGs:
+if the lengths to the sink are unbounded, `dMax` is zero, not an attained maximum.
+
+With decidable vertex equality, every completion in a finite POA DAG has at least
+`remainingIndels` indels. This bound need not be attained: not every length between the shortest
+and longest paths need occur. With zero match cost and nonnegative mismatch and linear gap
+penalties in an ordered semiring, `remainingGapCost` bounds the cost of every such completion.
 
 Source: L. R. van Dijk, A. L. Manson, A. M. Earl, K. V. Garimella and T. Abeel,
 “Fast and exact gap-affine partial order alignment with POASTA”, *Bioinformatics* (2024),
@@ -38,17 +42,20 @@ open Cslib.Bioinformatics.Alignment.POAGapHeuristic Relation
 variable {V α K : Type*} {m : ℕ} {G : POAGraph V α} {Q : Fin m → α}
 variable {s t z : V × ℕ} {op : Edit}
 
-/-- For a POA graph with decidable vertex equality, a query length `m` and a state `(v,i)`,
-use `dMin G v - 1` and `dMax G v - 1` as the character-length bounds in Definition 1;
-at the sink use only `m - i`. All subtractions are natural subtractions. -/
+/-- For a POA DAG with decidable vertex equality, query length `m` and state `(v,i)`, use
+`dMin G v - 1` and `dMax G v - 1` in Definition 1 when `v` is not the sink; at the sink return
+`m - i`. Subtraction is truncated at zero. In a finite DAG, if `v` reaches the sink, the two
+edge lengths are attained. At a non-sink `v`, subtracting one then omits the final sentinel edge.
+The resulting estimate bounds the indel count of every completion in a finite POA DAG. -/
 noncomputable def remainingIndels [DecidableEq V] (G : POAGraph V α) (m : ℕ) (s : V × ℕ) : ℕ :=
   minRemainingIndels G s.1 s.2 m (dMin G s.1 - 1) (dMax G s.1 - 1)
 
 variable [Semiring K] [PartialOrder K]
 
-/-- For a POA graph with decidable vertex equality, a length `m`, a state and nonnegative
-mismatch and gap penalties in a partially ordered semiring, Definition 2 multiplies the
-exact-extrema indel estimate by the linear gap penalty. -/
+/-- For a POA DAG with decidable vertex equality, query length `m`, state `s` and nonnegative
+mismatch and linear gap penalties in a partially ordered semiring, multiply `remainingIndels`
+by the gap penalty (Definition 2). If the DAG is finite and the semiring is ordered, this product
+is a lower bound on the cost of every completion from `s`, with zero cost per match. -/
 noncomputable def remainingGapCost [DecidableEq V] (G : POAGraph V α) (m : ℕ) (c : CostParams K)
     (s : V × ℕ) : K := remainingIndels G m s * c.gapCost
 
