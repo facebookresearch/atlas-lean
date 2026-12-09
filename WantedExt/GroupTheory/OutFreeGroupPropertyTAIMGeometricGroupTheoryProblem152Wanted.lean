@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.GroupTheory.OnPropertyTWanted
-public import WantedExt.GroupTheory.OutFreeGroupShared
+public import MathlibExt.GroupTheory.OutFreeGroupSharedDefs
 
 @[expose] public section
 
