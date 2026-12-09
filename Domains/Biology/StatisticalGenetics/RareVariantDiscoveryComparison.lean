@@ -31,14 +31,15 @@ sequencing”, BMC Genomics 10 (2009), 485, Theorems 1 and 2.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.RareVariantDiscovery
+namespace Domains.Biology.StatisticalGenetics.RareVariantDiscoveryComparison
 
 open MeasureTheory ProbabilityTheory
 open Domains.Biology.StatisticalGenetics.RareVariantDiscovery
 
 /-- For frequency `φ` and coverage probability `c` in `[0,1]`, the one-genome genotype and
 allele detection probabilities of Wendl and Wilson (2009, Theorems 1–2) satisfy
-`0 ≤ φ c² ≤ 2φc − φ²c² ≤ 1`. -/
+`0 ≤ φ c² ≤ 2φc − φ²c² ≤ 1`. The inequalities are derived here; the source gives only the two
+probabilities. -/
 theorem detection_bounds {φ c : ℝ} (hφ : φ ∈ Set.Icc 0 1) (hc : c ∈ Set.Icc 0 1) :
     0 ≤ φ * c ^ 2 ∧ φ * c ^ 2 ≤ 2 * φ * c - φ ^ 2 * c ^ 2 ∧
       2 * φ * c - φ ^ 2 * c ^ 2 ≤ 1 := by
@@ -51,8 +52,9 @@ theorem detection_bounds {φ c : ℝ} (hφ : φ ∈ Set.Icc 0 1) (hc : c ∈ Set
   · nlinarith only [sq_nonneg (1 - φ * c)]
 
 /-- For `σ` mutually independent measurable Bernoulli detection indicators of common parameter
-`p`, the probability of at least `N` detections is the inclusive binomial upper tail
-(Wendl and Wilson 2009, Theorems 1–2). -/
+`p`, the probability of at least `N` detections is the inclusive binomial upper tail.
+Wendl and Wilson (2009, Theorems 1–2, Eq. 3) give this tail as the discovery probability of
+their detection counts; the statement for general indicators is derived here. -/
 theorem iid_discovery_probability {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {σ : ℕ} {D : Fin σ → Ω → ℕ} {p : ℝ}
     (hD : ∀ i, IsBernoulliRV (D i) P p) (hind : iIndepFun D P)
@@ -86,10 +88,18 @@ private theorem hasLaw_detectionCount {Ω : Type*} [MeasurableSpace Ω] {P : Mea
   ext ω
   simp [hcount]
 
-/-- With mutually independent, measurable allele and coverage events of respective probabilities
-`φ` and `c`, the union of the two covered-allele events has probability `2φc − φ²c²` in each
-sample. Its indicator sum has the corresponding `σ`-trial binomial law, and the probability of
-at least `N` detections is its inclusive upper tail (Wendl and Wilson 2009, Theorem 1). -/
+/-- **Binomial law of the rare-allele detection count.** Let $\varphi, c \in [0, 1]$, and let
+$A_{ij}$ (chromosome $j$ of sample $i$ carries the allele) and $C_{ij}$ (it is covered at the
+variant), for $i < \sigma$ and $j \in \{0, 1\}$, be measurable events, mutually independent
+under a measure $P$, with $P(A_{ij}) = \varphi$ and $P(C_{ij}) = c$. Let
+$D_i = (A_{i0} \cap C_{i0}) \cup (A_{i1} \cap C_{i1})$, $q = 2\varphi c - \varphi^2 c^2$ and
+$K = \sum_{i < \sigma} \mathbf{1}_{D_i}$. Then $P(D_i) = q$ for every $i$, $q \in [0, 1]$, $K$
+has law $\operatorname{Bin}(\sigma, q)$ under $P$, and for every $N \in \mathbb{N}$,
+$P(K \ge N) = \sum_{k=N}^{\sigma} \binom{\sigma}{k} q^k (1 - q)^{\sigma - k}$. Derived here from
+the rare-allele part of `binomial_discovery_probability`, which gives the law as a mass function.
+
+Source: M. C. Wendl and R. K. Wilson, BMC Genomics 10 (2009), 485, Theorem 1 (Eqs. 1 and 3)
+and its proof; the bound $q \in [0, 1]$ is derived here. -/
 theorem allele_detection_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {σ : ℕ}
     (φ c : unitInterval) (A C : Fin σ → Fin 2 → Set Ω)
     (hA : ∀ i j, MeasurableSet (A i j)) (hC : ∀ i j, MeasurableSet (C i j))
@@ -107,10 +117,18 @@ theorem allele_detection_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} 
   refine ⟨hdet, ⟨hg.trans hga, ha⟩, hasLaw_detectionCount D (fun i => ?_) _ hmass htail⟩
   exact ((hA i 0).inter (hC i 0)).union ((hA i 1).inter (hC i 1))
 
-/-- With mutually independent, measurable genotype and coverage events of respective probabilities
-`φ` and `c`, the genotype intersected with both coverage events has probability `φc²` in each
-sample. Its indicator sum has the corresponding `σ`-trial binomial law, and the probability of
-at least `N` detections is its inclusive upper tail (Wendl and Wilson 2009, Theorem 2). -/
+/-- **Binomial law of the rare-genotype detection count.** Let $\varphi, c \in [0, 1]$, and let
+$G_i$ (sample $i$ has the genotype) and $C_{ij}$ (its chromosome $j$ is covered at the
+variant), for $i < \sigma$ and $j \in \{0, 1\}$, be measurable events, mutually independent
+under a measure $P$, with $P(G_i) = \varphi$ and $P(C_{ij}) = c$. Let
+$D_i = G_i \cap C_{i0} \cap C_{i1}$, $q = \varphi c^2$ and
+$K = \sum_{i < \sigma} \mathbf{1}_{D_i}$. Then $P(D_i) = q$ for every $i$, $q \in [0, 1]$, $K$
+has law $\operatorname{Bin}(\sigma, q)$ under $P$, and for every $N \in \mathbb{N}$,
+$P(K \ge N) = \sum_{k=N}^{\sigma} \binom{\sigma}{k} q^k (1 - q)^{\sigma - k}$. Derived here from
+the rare-genotype part of `binomial_discovery_probability`, which gives the law as a mass function.
+
+Source: M. C. Wendl and R. K. Wilson, BMC Genomics 10 (2009), 485, Theorem 2 (Eq. 4, with Eq. 3)
+and its proof; the bound $q \in [0, 1]$ is derived here. -/
 theorem genotype_detection_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {σ : ℕ}
     (φ c : unitInterval) (G : Fin σ → Set Ω) (C : Fin σ → Fin 2 → Set Ω)
     (hG : ∀ i, MeasurableSet (G i)) (hC : ∀ i j, MeasurableSet (C i j))
@@ -130,7 +148,8 @@ theorem genotype_detection_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
 
 /-- The binomial discovery tail of Wendl and Wilson (2009, Theorems 1–2) cannot decrease if
 per-sample detection probability and sample size increase and the discovery threshold decreases.
-Both probability endpoints and all natural sample sizes and thresholds are included. -/
+Both probability endpoints and all natural sample sizes and thresholds are included. The
+monotonicity is derived here; the source gives only the tail (its Eq. 3). -/
 theorem discovery_tail_mono {p q : ℝ} {σ₁ σ₂ N₁ N₂ : ℕ} (hp : 0 ≤ p) (hpq : p ≤ q)
     (hq : q ≤ 1) (hσ : σ₁ ≤ σ₂) (hN : N₂ ≤ N₁) :
     binomTail σ₁ N₁ p ≤ binomTail σ₂ N₂ q := by
@@ -155,7 +174,8 @@ theorem discovery_tail_mono {p q : ℝ} {σ₁ σ₂ N₁ N₂ : ℕ} (hp : 0 �
 allele frequency and genotype frequency are both `φ`, and each chromosome has coverage
 probability `c`. A genotype discovery is no more probable than an allele discovery when the
 allele study has at least as many samples and requires no more positive samples. The measures
-may differ; no independence between studies is assumed. -/
+may differ; no independence between studies is assumed. The comparison is derived here; the
+source gives only the two discovery probabilities. -/
 theorem genotype_discovery_le_allele {Ωg Ωa : Type*} [MeasurableSpace Ωg] [MeasurableSpace Ωa]
     {Pg : Measure Ωg} {Pa : Measure Ωa} {g a Ng Na : ℕ} {φ c : ℝ}
     (hφ : φ ∈ Set.Icc 0 1) (hc : c ∈ Set.Icc 0 1) (hsize : g ≤ a) (hcut : Na ≤ Ng)
@@ -175,4 +195,4 @@ theorem genotype_discovery_le_allele {Ωg Ωa : Type*} [MeasurableSpace Ωg] [Me
   obtain ⟨hp, hpq, hq⟩ := detection_bounds hφ hc
   exact discovery_tail_mono hp hpq hq hsize hcut
 
-end Domains.Biology.Bioinformatics.RareVariantDiscovery
+end Domains.Biology.StatisticalGenetics.RareVariantDiscoveryComparison
