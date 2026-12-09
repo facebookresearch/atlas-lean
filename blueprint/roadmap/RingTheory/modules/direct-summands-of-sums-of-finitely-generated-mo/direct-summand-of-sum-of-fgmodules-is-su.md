@@ -1,9 +1,9 @@
 # Direct summands of direct sums of finitely generated modules
 
-The statement (Kourovka Notebook Problem 2.33, V. I. Kuz'minov): for every Noetherian ring $R$ (associative with $1$, not necessarily commutative; Noetherian means the ascending chain condition on left ideals), every index type $\iota$ and every family $(M_i)_{i\in\iota}$ of finitely generated left $R$-modules, every submodule $N$ of the direct sum $\bigoplus_{i\in\iota} M_i$ that has a complement (a submodule $N'$ with $N \oplus N' = \bigoplus_i M_i$, i.e. $N \cap N' = 0$ and $N + N' = \bigoplus_i M_i$) is isomorphic, as a left $R$-module, to a direct sum $\bigoplus_{k\in\kappa} P_k$ of finitely generated left $R$-modules $P_k$ over some index type $\kappa$.
+Kuz'minov's question asks whether a direct summand of a direct sum of finitely generated modules over a Noetherian ring is again a direct sum of finitely generated modules. As a statement: over a Noetherian ring $R$, every direct summand $N$ of a direct sum $\bigoplus_i M_i$ of finitely generated left $R$-modules is isomorphic to a direct sum of finitely generated left $R$-modules. That rings are associative with $1$, that Noetherian means the ascending chain condition on left ideals, and that the modules are left modules are conventions of this statement. The Kourovka Notebook's Archive of Solved Problems records the answer as negative (Linnell 1982).
 
-The rings, index types and modules range over types of the lowest universe.
+Source claims: E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka Notebook*, arXiv:1401.0300v51 (30 November 2026), Archive of solved problems (2nd ed., 1966), p. 213, Problem 2.33 (V. I. Kuz'minov): "Is a direct summand of a direct sum of finitely generated modules over a Noetherian ring again a direct sum of finitely generated modules?" The answer recorded there: "Not always (P. A. Linnell, Bull. London Math. Soc., 14 (1982), 124–126)."
 
 ## Sources
 
-E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka Notebook*, arXiv:1401.0300, Archive of Solved Problems, Problem 2.33 (V. I. Kuz'minov).
+- E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka Notebook*, arXiv:1401.0300v51, Archive of solved problems (2nd ed., 1966), p. 213, Problem 2.33.
