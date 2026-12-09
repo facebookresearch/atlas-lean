@@ -17,6 +17,7 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -32,8 +33,9 @@ equation in the conservation coordinates `(w, c)` factors over the two branches 
 lower nullcline branch `lowerNullcline` (the quasi-steady-state manifold), the nullcline
 separation bound `phi`, the complex bound `lambdaZ`, the physical region `physicalRegion`
 and its subregion `refinedRegion`, and the singular perturbation parameter
-`singularPerturbationParameter`, and proves `qss_error_sq_le`: every solution starting in
-`Λ*` satisfies `(c(t) - h⁻(w(t)))² ≤ (c(0) - h⁻(w(0)))² exp(-k₁ φ t) + ε² λ_Z²` for `t ≥ 0`.
+`singularPerturbationParameter`, and proves `qss_error_sq_le`: for positive rate constants `k₁`,
+`k₋₁` (`kb`) and `k₂` and nonnegative totals `z₀` and `e₀`, every solution starting in `Λ*`
+satisfies `(c(t) - h⁻(w(t)))² ≤ (c(0) - h⁻(w(0)))² exp(-k₁ φ t) + ε² λ_Z²` for `t ≥ 0`.
 
 Source: J. Eilertsen, M. A. Tyczynska and S. Schnell, "Hunting ε: The Origin and Validity of
 Quasi-Steady-State Reductions in Enzyme Kinetics", SIAM Journal on Applied Dynamical Systems
@@ -252,17 +254,12 @@ private theorem lambdaZ_eq (KM z₀ e₀ : ℝ) :
       rw [harg]
     · simp only [hL, hP, ite_false]
 
-/-- Comparison by squares against a nonnegative bound. -/
-private theorem le_of_sq_le_sq {x y : ℝ} (hy : 0 ≤ y)
-    (h : x ^ 2 ≤ y ^ 2) : x ≤ y :=
-  (le_abs_self x).trans (abs_le_of_sq_le_sq h hy)
-
 /-- The complex bound `λ_Z` is nonnegative. -/
 private theorem lambdaZ_nonneg {KM z₀ e₀ : ℝ} (hKM : 0 < KM) (hz₀ : 0 ≤ z₀)
     (he₀ : 0 ≤ e₀) : 0 ≤ lambdaZ KM z₀ e₀ := by
   rw [lambdaZ_eq]
   have hle : phi KM z₀ e₀ ≤ KM + (z₀ + e₀) := by
-    refine le_of_sq_le_sq (by linarith) ?_
+    refine (abs_le_of_sq_le_sq' ?_ (by linarith)).2
     rw [phi_sq hKM hz₀ he₀]
     split_ifs
     · nlinarith [sq_nonneg (z₀ + e₀)]
@@ -277,7 +274,7 @@ private theorem lower_le_lambdaZ {KM z₀ e₀ w : ℝ} (hKM : 0 < KM) (hz₀ : 
   unfold lowerNullcline
   have hDnn : 0 ≤ disc KM z₀ e₀ w := (disc_pos hKM (by linarith)).le
   have hle : phi KM z₀ e₀ ≤ Real.sqrt (disc KM z₀ e₀ w) := by
-    refine le_of_sq_le_sq (Real.sqrt_nonneg _) ?_
+    refine (abs_le_of_sq_le_sq' ?_ (Real.sqrt_nonneg _)).2
     rw [Real.sq_sqrt hDnn]
     exact phi_sq_le_disc hKM hz₀ he₀ hw0
   unfold disc at hle
@@ -363,7 +360,7 @@ private theorem derivNullcline_abs_le {KM z₀ e₀ w : ℝ} (hKM : 0 < KM) (hz�
   have hsqrt_pos : 0 < Real.sqrt (disc KM z₀ e₀ w) := Real.sqrt_pos.mpr hDpos
   have hmul : |z₀ - e₀ - 2 * w| * (KM + (z₀ + e₀))
       ≤ (z₀ + e₀) * Real.sqrt (disc KM z₀ e₀ w) := by
-    refine le_of_sq_le_sq (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) ?_
+    refine (abs_le_of_sq_le_sq' ?_ (mul_nonneg (by linarith) (Real.sqrt_nonneg _))).2
     rw [mul_pow, mul_pow, sq_abs, Real.sq_sqrt hDnn]
     have hid : (z₀ + e₀) ^ 2 * disc KM z₀ e₀ w
           - (z₀ - e₀ - 2 * w) ^ 2 * (KM + (z₀ + e₀)) ^ 2
@@ -653,7 +650,7 @@ private theorem errSq_deriv_le {k₁ kb k₂ KM z₀ e₀ : ℝ} {w c : ℝ → 
   have hDnn : 0 ≤ disc KM z₀ e₀ (w t) := (disc_pos hKMpos (by linarith)).le
   have hfact := complexRate_eq_factor (w := w t) (c := c t) hKM hDnn
   have hsqrt_ge : phi KM z₀ e₀ ≤ Real.sqrt (disc KM z₀ e₀ (w t)) := by
-    refine le_of_sq_le_sq (Real.sqrt_nonneg _) ?_
+    refine (abs_le_of_sq_le_sq' ?_ (Real.sqrt_nonneg _)).2
     rw [Real.sq_sqrt hDnn]
     exact phi_sq_le_disc hKMpos hz₀ he₀ hw0
   have hlam := lambdaZ_eq KM z₀ e₀
@@ -762,56 +759,6 @@ private theorem errSq_deriv_le {k₁ kb k₂ KM z₀ e₀ : ℝ} {w c : ℝ → 
     nlinarith [hsq, hE2, sq_nonneg (k₁ * phi KM z₀ e₀)]
   linarith [hT1δ, hT2δ, hYmul]
 
-/-- Decay estimate for right-differentiable functions: if `V' ≤ -λ V + M` on `[0, T]`
-with `λ > 0` and `M ≥ 0`, then `V t ≤ V 0 * exp (-λ t) + M / λ`. -/
-private theorem le_of_decay_within {V F : ℝ → ℝ} {lam M T : ℝ}
-    (hlam : 0 < lam) (hM : 0 ≤ M)
-    (hV : ∀ r ∈ Set.Ico 0 T, HasDerivWithinAt V (F r) (Set.Ici r) r)
-    (hcont : ContinuousOn V (Set.Icc 0 T))
-    (hle : ∀ r ∈ Set.Ico 0 T, F r ≤ -lam * V r + M) {t : ℝ}
-    (ht : t ∈ Set.Icc 0 T) :
-    V t ≤ V 0 * Real.exp (-lam * t) + M / lam := by
-  refine le_of_forall_pos_le_add fun δ hδ => ?_
-  have hBat : ∀ r : ℝ, HasDerivAt
-      (fun r => V 0 * Real.exp (-lam * r) + M / lam + δ)
-      (V 0 * (Real.exp (-lam * r) * (-lam * 1))) r := by
-    intro r
-    exact (((((hasDerivAt_id' r).const_mul (-lam)).exp.const_mul (V 0)).add_const
-      (M / lam)).add_const δ)
-  have hB : ContinuousOn (fun r => V 0 * Real.exp (-lam * r) + M / lam + δ)
-      (Set.Icc 0 T) := by
-    intro r _
-    exact (hBat r).continuousAt.continuousWithinAt
-  have hB' : ∀ r ∈ Set.Ico 0 T, HasDerivWithinAt
-      (fun r => V 0 * Real.exp (-lam * r) + M / lam + δ)
-      (V 0 * (Real.exp (-lam * r) * (-lam * 1))) (Set.Ici r) r := by
-    intro r _
-    exact (hBat r).hasDerivWithinAt
-  have ha : V 0 ≤ V 0 * Real.exp (-lam * 0) + M / lam + δ := by
-    simp only [mul_zero, Real.exp_zero, mul_one]
-    have hMlam : 0 ≤ M / lam := div_nonneg hM hlam.le
-    linarith
-  have bound : ∀ r ∈ Set.Ico 0 T,
-      V r = V 0 * Real.exp (-lam * r) + M / lam + δ →
-      F r < V 0 * (Real.exp (-lam * r) * (-lam * 1)) := by
-    intro r hr heq
-    have h1 := hle r hr
-    rw [heq] at h1
-    have hlam' : lam ≠ 0 := ne_of_gt hlam
-    have hBeq : V 0 * (Real.exp (-lam * r) * (-lam * 1))
-        = -lam * (V 0 * Real.exp (-lam * r) + M / lam + δ) + M + lam * δ := by
-      field_simp
-      ring
-    rw [hBeq]
-    have hpos : 0 < lam * δ := mul_pos hlam hδ
-    linarith
-  have hle2 := image_le_of_deriv_right_lt_deriv_boundary' (f := V) (f' := F)
-    (a := 0) (b := T)
-    (B := fun r => V 0 * Real.exp (-lam * r) + M / lam + δ)
-    (B' := fun r => V 0 * (Real.exp (-lam * r) * (-lam * 1)))
-    hcont hV ha hB hB' bound ht
-  exact hle2
-
 /-- For intermolecular autocatalytic zymogen activation with positive mass-action rate
 constants and nonnegative concentration totals, every solution initially in `Λ*` satisfies
 `(c(t) - h⁻(w(t)))² ≤ (c(0) - h⁻(w(0)))² exp(-k₁ φ t) + ε² λ_Z²` for every `t ≥ 0`.
@@ -907,19 +854,24 @@ public theorem qss_error_sq_le (k₁ kb k₂ z₀ e₀ : ℝ) (w c : ℝ → ℝ
       * lambdaZ (michaelisConstant k₁ kb k₂) z₀ e₀) ^ 2
       / (k₁ * phi (michaelisConstant k₁ kb k₂) z₀ e₀)) :=
     div_nonneg (sq_nonneg _) hδ.le
-  have hfin := le_of_decay_within
-    (V := fun t => (c t
-      - lowerNullcline (michaelisConstant k₁ kb k₂) z₀ e₀ (w t)) ^ 2)
-    (F := fun r => 2 * (c r - lowerNullcline (michaelisConstant k₁ kb k₂) z₀ e₀ (w r)) *
-      (complexRate k₁ kb k₂ (z₀ - w r - c r) (c r) (e₀ + w r - c r)
-        - ((z₀ - e₀ - 2 * w r)
-          / Real.sqrt (disc (michaelisConstant k₁ kb k₂) z₀ e₀ (w r)))
-          * (k₂ * c r)))
-    (lam := k₁ * phi (michaelisConstant k₁ kb k₂) z₀ e₀)
-    (M := ((z₀ + e₀) / (michaelisConstant k₁ kb k₂ + (z₀ + e₀)) * k₂
+  have hgr := le_gronwallBound_of_liminf_deriv_right_le
+    (K := -(k₁ * phi (michaelisConstant k₁ kb k₂) z₀ e₀))
+    (ε := ((z₀ + e₀) / (michaelisConstant k₁ kb k₂ + (z₀ + e₀)) * k₂
       * lambdaZ (michaelisConstant k₁ kb k₂) z₀ e₀) ^ 2
       / (k₁ * phi (michaelisConstant k₁ kb k₂) z₀ e₀))
-    (T := t) hδ hM hV hcont hle (⟨ht, le_rfl⟩ : t ∈ Set.Icc 0 t)
+    hcont (fun r hr _ hlt => (hV r hr).liminf_right_slope_le hlt) le_rfl hle t ⟨ht, le_rfl⟩
+  rw [gronwallBound_of_K_ne_0 (neg_ne_zero.mpr hδ.ne'), sub_zero, div_neg] at hgr
+  beta_reduce at hgr
+  have hfin : (c t - lowerNullcline (michaelisConstant k₁ kb k₂) z₀ e₀ (w t)) ^ 2 ≤
+      (c 0 - lowerNullcline (michaelisConstant k₁ kb k₂) z₀ e₀ (w 0)) ^ 2 *
+        Real.exp (-(k₁ * phi (michaelisConstant k₁ kb k₂) z₀ e₀) * t) +
+      (((z₀ + e₀) / (michaelisConstant k₁ kb k₂ + (z₀ + e₀)) * k₂
+      * lambdaZ (michaelisConstant k₁ kb k₂) z₀ e₀) ^ 2
+      / (k₁ * phi (michaelisConstant k₁ kb k₂) z₀ e₀))
+        / (k₁ * phi (michaelisConstant k₁ kb k₂) z₀ e₀) := by
+    have hE := Real.exp_nonneg (-(k₁ * phi (michaelisConstant k₁ kb k₂) z₀ e₀) * t)
+    have hMl := div_nonneg hM hδ.le
+    nlinarith [mul_nonneg hMl hE]
   have hMeq : ((((z₀ + e₀) / (michaelisConstant k₁ kb k₂ + (z₀ + e₀)) * k₂
       * lambdaZ (michaelisConstant k₁ kb k₂) z₀ e₀) ^ 2
       / (k₁ * phi (michaelisConstant k₁ kb k₂) z₀ e₀))
