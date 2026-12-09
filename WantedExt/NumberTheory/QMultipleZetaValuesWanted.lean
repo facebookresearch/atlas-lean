@@ -38,6 +38,7 @@ public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDu
 public import MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumSzShuffle
 public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb
 public import MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual
+public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanSzQMZV
 public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceEqSpanOozQMZV
 
 /-!
@@ -56,6 +57,8 @@ The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is prove
 `MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
 The theorem `qMZVSpace_zero_eq_span_tbzQMZV` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanTbzQMZV`.
+The theorem `qMZVSpace_zero_eq_span_szQMZV` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanSzQMZV`.
 The theorem `oozQMZV_eq_szStarQMZV_szDualIndex` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDualIndex`.
 The theorem `szQMZV_mul_eq_sum_szShuffle` is proved in
@@ -169,21 +172,6 @@ Article A6, Theorem 7, index notation. -/
 public theorem bzBlockIndex_cons (a b : ℕ) (ab : List (ℕ × ℕ)) :
     bzBlockIndex ((a, b) :: ab) = (a + 1) :: (List.replicate (b - 1) 1 ++ bzBlockIndex ab) :=
   rfl
-
-/-- **Spanning set of Schlesinger–Zudilin qMZVs.** Let $\mathcal{Z}_q$ be the space
-$\mathcal{Z}_{q,d}$ of general qMZVs for $d = 0$. Then $\mathcal{Z}_q$ is the $\mathbb{Q}$-span of
-the Schlesinger–Zudilin qMZVs $\zeta_q^{\mathrm{SZ}}(k_1, \dots, k_r)$ over all indices of natural
-numbers with $k_1 \ge 1$ when $r \ge 1$ (including the empty index, with
-$\zeta_q^{\mathrm{SZ}}(\varnothing) = 1$). Moreover, $\mathcal{Z}_q$ is closed under the operator
-$q \frac{d}{dq}$: for every $f \in \mathcal{Z}_q$, the series $q f'$ lies in $\mathcal{Z}_q$, where
-$f'$ is the formal derivative of $f$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Proposition 3 (`integers-2024-A6-prop-3`). -/
-public theorem_wanted qMZVSpace_zero_eq_span_szQMZV :
-    qMZVSpace 0 = Submodule.span ℚ {f | ∃ k : List ℕ,
-        (∀ k₁ ∈ k.head?, 1 ≤ k₁) ∧ f = szQMZV k} ∧
-      ∀ f ∈ qMZVSpace 0, X * derivative f ∈ qMZVSpace 0
 
 /-- **Spanning set of Bradley–Zhao qMZVs.** Let $\mathcal{Z}_{q,1}$ be the space
 $\mathcal{Z}_{q,d}$ of general qMZVs for $d = 1$. Then $\mathcal{Z}_{q,1}$ is the
