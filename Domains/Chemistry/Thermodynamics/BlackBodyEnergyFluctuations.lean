@@ -385,6 +385,105 @@ theorem band_mode_count {c V a b : ℝ} (hc : 0 < c) (hV : 0 < V) (ha : 0 < a) (
     convert he using 1
     ring
 
+/-- **Energy fluctuations of black-body radiation.** Einstein's black-body energy fluctuation
+formula, the Wien and Rayleigh–Jeans identities, and its finite-band and narrow-band continuum
+interpretations. The constants `h`, `c`, `k`, frequency and temperature are positive;
+differentiation varies temperature only.
+
+The independent canonical continuum model is specified at the level of its first two cumulants. A
+photon mode has energy quantum `ε f = h * f` and canonical mean occupation
+`n f T = 1 / (exp (h * f / (k * T)) - 1)`. Its mean energy and energy variance are `modeMean f T`
+and `modeVariance f T`, respectively. The two band hypotheses replace sums of these mode moments by
+integrals against the continuum mode density `g`, including both polarizations. Variance additivity
+is the assumed moment-level consequence of mode independence. This moment model does not specify a
+microscopic probability space or the discrete spectrum of a finite cavity. The hypotheses apply to
+every positive finite band, so they also apply to the shrinking bands in the two right-hand limits.
+Multiplying the left-endpoint integrand by a positive bandwidth is an approximation, not an exact
+finite-band formula.
+
+Sources: A. Einstein, *Zum gegenwärtigen Stande des Strahlungsproblems*, Physikalische
+Zeitschrift 10 (1909), 185–193; English translation DOI: 10.1515/9780691272184-010.
+S. Varró, *Einstein's fluctuation formula. A historical overview*, Fluctuation and Noise
+Letters 6 (2006), R11–R46, DOI: 10.1142/S0219477506003379, arXiv:quant-ph/0611023v1,
+Eqs. (3), (5), (10)–(14) and the differential mode count after (14).
+F. E. Irons, *Reappraising Einstein's 1909 application of fluctuation theory to Planckian
+radiation*, American Journal of Physics 72 (2004), 1059–1067, DOI: 10.1119/1.1767098.
+The finite-band integrals and right-hand limits are the continuum refinements of the spectral
+formula. -/
+theorem blackBody_energy_fluctuations (h c k : ℝ)
+    (hh : 0 < h) (hc : 0 < c) (hk : 0 < k) :
+    let ρ : ℝ → ℝ → ℝ := planckDensity h c k
+    let ρW : ℝ → ℝ → ℝ := fun ν T =>
+      (8 * Real.pi * h * ν ^ 3 / c ^ 3) * Real.exp (-(h * ν / (k * T)))
+    let ρRJ : ℝ → ℝ → ℝ := fun ν T => 8 * Real.pi * ν ^ 2 * k * T / c ^ 3
+    let g : ℝ → ℝ := fun f => 8 * Real.pi * f ^ 2 / c ^ 3
+    let ε : ℝ → ℝ := fun f => h * f
+    let n : ℝ → ℝ → ℝ := fun f T => 1 / (Real.exp (h * f / (k * T)) - 1)
+    let modeMean : ℝ → ℝ → ℝ := fun f T => ε f * n f T
+    let modeVariance : ℝ → ℝ → ℝ := fun f T => ε f ^ 2 * n f T * (1 + n f T)
+    let fluctuation : ℝ → ℝ → ℝ := fun f T =>
+      h * f * ρ f T + c ^ 3 / (8 * Real.pi * f ^ 2) * (ρ f T) ^ 2
+    (∀ (ν T : ℝ), 0 < ν → 0 < T →
+      (DifferentiableAt ℝ (ρ ν) T ∧
+        k * T ^ 2 * deriv (ρ ν) T = fluctuation ν T) ∧
+      (DifferentiableAt ℝ (ρW ν) T ∧
+        k * T ^ 2 * deriv (ρW ν) T = h * ν * ρW ν T) ∧
+      (DifferentiableAt ℝ (ρRJ ν) T ∧
+        k * T ^ 2 * deriv (ρRJ ν) T =
+          c ^ 3 / (8 * Real.pi * ν ^ 2) * (ρRJ ν T) ^ 2)) ∧
+    ∀ (T V : ℝ), 0 < T → 0 < V → ∀ (bandMean bandVariance : ℝ → ℝ → ℝ),
+      (∀ (a b : ℝ), 0 < a → a < b →
+        bandMean a b = V * ∫ f in a..b, g f * modeMean f T) →
+      (∀ (a b : ℝ), 0 < a → a < b →
+        bandVariance a b = V * ∫ f in a..b, g f * modeVariance f T) →
+      (∀ (a b : ℝ), 0 < a → a < b →
+        bandMean a b = V * ∫ f in a..b, ρ f T ∧
+        bandVariance a b = V * ∫ f in a..b, fluctuation f T) ∧
+      ∀ (ν : ℝ), 0 < ν →
+        Tendsto (fun δ : ℝ => bandMean ν (ν + δ) / (V * δ))
+          (𝓝[Set.Ioi (0 : ℝ)] 0) (𝓝 (ρ ν T)) ∧
+        Tendsto (fun δ : ℝ => bandVariance ν (ν + δ) / (V * δ))
+          (𝓝[Set.Ioi (0 : ℝ)] 0) (𝓝 (fluctuation ν T)) := by
+  dsimp only
+  refine ⟨fun ν T hν hT => ⟨⟨(hasDerivAt_planckDensity hh hc hk hν hT).differentiableAt,
+      planck_fluctuation hh hc hk hν hT⟩, ⟨?_, wien_fluctuation hh hc hk hν hT⟩,
+      ⟨by fun_prop, rayleighJeans_fluctuation hc hk hν hT⟩⟩, fun T V hT hV bm bv hm hv => ?_⟩
+  · have hx : DifferentiableAt ℝ (fun t : ℝ => h * ν / (k * t)) T :=
+      (differentiableAt_const _).div ((differentiableAt_id).const_mul k) (mul_pos hk hT).ne'
+    exact hx.neg.exp.const_mul _
+  have hband : ∀ a b : ℝ, 0 < a → a < b →
+      bm a b = V * ∫ f in a..b, planckDensity h c k f T ∧
+      bv a b = V * ∫ f in a..b, (h * f * planckDensity h c k f T +
+        c ^ 3 / (8 * Real.pi * f ^ 2) * (planckDensity h c k f T) ^ 2) := by
+    intro a b ha hab
+    have hpos : ∀ f ∈ Set.uIcc a b, 0 < f := fun f hf =>
+      ha.trans_le (by rw [Set.uIcc_of_le hab.le] at hf; exact hf.1)
+    refine ⟨?_, ?_⟩
+    · rw [hm a b ha hab]
+      congr 1
+      refine intervalIntegral.integral_congr fun f hf => ?_
+      have hf0 := hpos f hf
+      have hd := denom_pos hh hk hf0 hT
+      simp only [planckDensity]
+      field_simp [hd.ne', hc.ne']
+    · rw [hv a b ha hab]
+      congr 1
+      refine intervalIntegral.integral_congr fun f hf => ?_
+      have hf0 := hpos f hf
+      have hd := denom_pos hh hk hf0 hT
+      simp only [planckDensity]
+      generalize Real.exp (h * f / (k * T)) = e at hd ⊢
+      field_simp [hd.ne', hc.ne', hf0.ne', Real.pi_ne_zero]
+  refine ⟨hband, fun ν hν => ⟨?_, ?_⟩⟩
+  · refine (narrow_band_limits hh hc hk hV hν hT).1.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with δ hδ
+    rw [(hband ν (ν + δ) hν (by linarith [Set.mem_Ioi.mp hδ])).1]
+    rfl
+  · refine (narrow_band_limits hh hc hk hV hν hT).2.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with δ hδ
+    rw [(hband ν (ν + δ) hν (by linarith [Set.mem_Ioi.mp hδ])).2]
+    rfl
+
 end
 
 end Domains.Chemistry.Thermodynamics.BlackBodyEnergyFluctuations

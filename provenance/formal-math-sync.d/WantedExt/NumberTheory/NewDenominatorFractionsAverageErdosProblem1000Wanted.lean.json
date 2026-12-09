@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/NewDenominatorFractionsAverageErdosProblem1000Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "41990d0b920db33141a7407ac943514b901e08f2a818186bd6fff8c9a648cfec", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "be85d0277f0e1ae60e80edaf3799c4df1d4c59736203cb984e13fe00105c88e4"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/GeneralizedTorsionFreeProductKourovka16Problem49.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e9d73d0efbd1167041aa276fdb6fa8bbb4a63522ea182aa599c590e6ff7ce70c", "rationale": "Moved from WantedExt/GroupTheory/GeneralizedTorsionFreeProductKourovka16Problem49Wanted.lean when the wanted theorem was proved, preserving the declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}
