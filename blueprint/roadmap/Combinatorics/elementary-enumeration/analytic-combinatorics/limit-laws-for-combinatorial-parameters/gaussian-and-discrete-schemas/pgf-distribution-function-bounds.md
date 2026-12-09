@@ -23,7 +23,7 @@ $$d\le\frac{\sup_{|u|=r}|p(u)-q(u)|}{r-1}.$$
 
 ## Sources
 
-The outer-arc constant above uses the authors’ correction to Eq. (11), p. 625.
+The outer-arc factor follows from the proof of Eq. (11) on p. 625; it differs from the factor printed in that equation.
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.2.2, Theorem IX.2(i)–(ii), Eqs. (11)–(13) and proof, p. 625](https://ac.cs.princeton.edu/home/AC.pdf).
 - Flajolet and Sedgewick, [book errata](https://ac.cs.princeton.edu/errata), p. 625, Eq. (11), corrected outer-arc constant.
