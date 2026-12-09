@@ -29813,6 +29813,7 @@
   "WantedExt/Physics/FeynmanPositiveFrequencyDeltaWanted": {"to": "Physics/quantum-field-theory", "title": "Quantum electrodynamics"},
   "WantedExt/Physics/FiniteSquareWellWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/FloquetMonodromyWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
+  "WantedExt/Physics/FluxoidQuantizationWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/ForcedHarmonicOscillatorVacuumWanted": {"to": "Physics/quantum-mechanics", "title": "Harmonic oscillator eigenstates"},
   "WantedExt/Physics/FreeMolecularFlatPlateWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Ballistic atmospheric entry: velocity, heating and peak deceleration"},
   "WantedExt/Physics/GravitationalLensMagnificationWanted": {"to": "Physics/astrophysics", "title": "Gravitational lensing"},
