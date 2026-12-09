@@ -14,5 +14,5 @@
 - [$k$-regularity over a field is having a linear representation](is-kregular-sequence-over-iff-has-klinea.md)
 - [$k$-regular sequences over a ring](k-regular-sequences-over-a-ring.md)
 - [Growth problems for k-regular sequences are undecidable](growth-of-k-regular-sequences-is-undecidable.md)
-- [Image and preimage problems for k-regular sequences are undecidable](image-problems-for-k-regular-sequences.md)
+- [Image and preimage problems for $k$-regular sequences](image-problems/README.md)
 - [Whether a k-regular sequence contains an α-power or a palindrome is undecidable](powers-and-palindromes-in-k-regular-sequences.md)
