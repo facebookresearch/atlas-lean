@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.HaplotypingMaxSum
+public import Domains.Biology.ComputationalBiology.HaplotypingMaxSum
 
 /-!
 # An error-free read crossing a gap
@@ -22,9 +22,9 @@ cross the unobserved middle site, where the observation itself contributes nothi
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.HaplotypingMaxSum
+namespace DomainsTest.Biology.ComputationalBiology.HaplotypingMaxSum
 
-open Finset Cslib.Bioinformatics.Haplotyping Domains.Biology.Bioinformatics.HaplotypingMaxSum
+open Finset Cslib.Bioinformatics.Haplotyping Domains.Biology.ComputationalBiology.HaplotypingMaxSum
 
 private def gapped : ReadData 1 3 where
   allele _ := ![some true, none, some false]
@@ -103,4 +103,4 @@ example : anchoredMessage conflicting 2 ∅ = (Real.log (27 / 256) : EReal) := b
   rw [← (eq_root_iff_isMEC conflicting (by norm_num) (by norm_num) hQ z z).mpr hM,
     ReadData.logLikelihood, hval, ENNReal.log_ofReal_of_pos (by norm_num)]
 
-end DomainsTest.Biology.Bioinformatics.HaplotypingMaxSum
+end DomainsTest.Biology.ComputationalBiology.HaplotypingMaxSum
