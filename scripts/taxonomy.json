@@ -5563,6 +5563,7 @@
   "CSLibExt/Languages/StaticAnalysis/OctagonDomain": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "CSLibExt/Languages/StaticAnalysis/ReachingDefinitions": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "CSLibExt/Languages/StaticAnalysis/WorkList": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
+  "CSLibExt/Languages/StaticAnalysis/WorkListCostedRun": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "CSLibExt/Languages/StaticAnalysis/WorkListTime": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "CSLibExt/Languages/SyntacticTypeSoundness": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Type soundness"},
   "CSLibExt/Languages/TimedIMP/BigStep": {"to": "ComputerScience/program-logics-and-verification", "title": "Hoare logic"},
