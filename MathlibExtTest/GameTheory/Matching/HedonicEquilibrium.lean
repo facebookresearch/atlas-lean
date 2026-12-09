@@ -61,15 +61,12 @@ example : (⊤ : EReal) - ⊤ = ⊥ := EReal.sub_top _
 
 -- A model on `ℕ`: buyer type `1` values contract `1` at `1`, seller type `1` produces it at cost
 -- `2`, and other types and contracts take no part.
-
--- Buyer type `1` values contract `1` at `1`; seller type `1` produces it at cost `2`; types and
--- contracts beyond `1` take no part.
 private noncomputable def u (x z : ℕ) : EReal :=
   if z = 0 then 0 else if x = 0 then ⊥ else if z = 1 then ((1 : ℝ) : EReal) else ⊥
 private noncomputable def v (y z : ℕ) : EReal :=
   if z = 0 then 0 else if y = 0 then ⊤ else if z = 1 then ((2 : ℝ) : EReal) else ⊤
 
--- Every contract other than `0` gives a negative or no surplus.
+-- Arithmetic in `EReal`.
 private theorem one_sub_two : (1 : EReal) - ((2 : ℝ) : EReal) < 0 := by
   rw [← EReal.coe_one, ← EReal.coe_sub, ← EReal.coe_zero, EReal.coe_lt_coe_iff]
   norm_num
@@ -85,6 +82,7 @@ private theorem one_le_two' : (1 : EReal) ≤ ((2 : ℝ) : EReal) := by
   rw [← EReal.coe_one, EReal.coe_le_coe_iff]
   norm_num
 
+-- Every contract other than `0` gives a negative or no surplus.
 private theorem surplus_neg (x y z : ℕ) (hz : z ≠ 0) : u x z - v y z < 0 := by
   unfold u v
   simp only [hz, ↓reduceIte]
@@ -96,6 +94,7 @@ private theorem surplus_le (x y z : ℕ) : u x z - v y z ≤ u x 0 - v y 0 := by
   · rw [hz]
   · exact (surplus_neg x y z hz).le.trans (by simp [u, v])
 
+-- `ℕ` is complete, so its completion maps back onto it.
 private noncomputable def ext : Completion ℕ → ℕ := Completion.extension id
 
 private theorem ext_coe (n : ℕ) : ext n = n := Completion.extension_coe uniformContinuous_id n
@@ -165,6 +164,7 @@ private noncomputable def P (z : ℕ) : EReal := if z = 1 then ((1 : ℝ) : ERea
 private noncomputable def α : Measure (ℕ × ℕ × ℕ) :=
   (3 : ENNReal)⁻¹ • (Measure.dirac (1, 0, 0) + Measure.dirac (0, 1, 0) + Measure.dirac (0, 0, 0))
 
+-- At this price every buyer and every seller has indirect utility `0`.
 private theorem U_eq (x : ℕ) : (⨆ z, u x z - P z) = 0 := by
   refine le_antisymm (iSup_le fun z => ?_) (le_iSup_of_le 0 (by simp [u, P]))
   unfold u P
