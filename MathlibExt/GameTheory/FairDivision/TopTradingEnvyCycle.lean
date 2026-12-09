@@ -23,7 +23,7 @@ cycle, as for goods, can break EF1.
 
 ## Main definitions
 
-* `Envies`, `IsSink`: envy for chores and the sinks of the envy graph.
+* `IsSink`: the sinks of the envy graph.
 * `IsEF1`: envy-freeness up to one chore.
 * `IsTopTradingEdge`, `TopTradingCycle`, `TopTradingCycle.swapped`: the top-trading envy graph,
   its cycles and the allocation swapped along a cycle.
@@ -37,7 +37,8 @@ cycle, as for goods, can break EF1.
 ## Implementation notes
 
 Partial allocations are those of `EnvyCycleElimination`, a map from chores to `Option ι`, with
-bundles `Indivisible.bundle`. A top-trading cycle is an envy cycle for the negated costs
+bundles `Indivisible.bundle`, and envy for the costs `c` is its envy for the valuations `-c`
+(`envy_neg_iff`). A top-trading cycle is an envy cycle for the negated costs
 (`TopTradingCycle.toCycle`), so its swapped allocation reassigns the bundles along the donor
 permutation `EnvyCycleElimination.Cycle.donor`. A cycle exists when there is no sink: each agent
 points to a cheapest bundle, the walk from any agent closes up, and
@@ -46,9 +47,10 @@ points to a cheapest bundle, the walk from any agent closes up, and
 The source states EF1 with an item removed from either bundle; for monotone costs this follows
 from the form here (`isEF1_either_of_isEF1`), and the main theorem states both.
 
-Public helpers: `TopTradingCycle.toCycle`, `TopTradingCycle.donor`, `bundle_swapped`,
-`bundle_swapped_agent`, `bundle_swapped_off`, `isSink_swapped_agent`, `isEF1_swapped`,
-`isEF1_give`, `isEF1_empty`, `isEF1_either_of_isEF1` and `exists_topTradingCycle`.
+Public helpers: `envy_neg_iff`, `TopTradingCycle.toCycle`, `TopTradingCycle.donor`,
+`bundle_swapped`, `bundle_swapped_agent`, `bundle_swapped_off`, `isSink_swapped_agent`,
+`isEF1_swapped`, `isEF1_give`, `isEF1_empty`, `isEF1_either_of_isEF1` and
+`exists_topTradingCycle`.
 
 ## References
 
@@ -61,31 +63,28 @@ Public helpers: `TopTradingCycle.toCycle`, `TopTradingCycle.donor`, `bundle_swap
 namespace MathlibExt.GameTheory.FairDivision.TopTradingEnvyCycle
 
 open Indivisible (bundle)
-open EnvyCycleElimination (give reassign Cycle bundle_reassign bundle_give_self bundle_give_of_ne
-  give_apply reassign_eq_none_iff envy_iff)
+open EnvyCycleElimination (Envy give reassign Cycle bundle_reassign bundle_give_self
+  bundle_give_of_ne give_apply reassign_eq_none_iff envy_iff)
 
 variable {ι γ : Type*} [Fintype γ] [DecidableEq ι]
 
-/-- **Envy for chores.** Let agents have costs $c_i$ on the sets of chores, and let $A$ be a
-partial allocation with bundles $A_i$. Agent $i$ envies agent $k$ if $c_i(A_k) < c_i(A_i)$.
-
-Source: introduced here, for the envy graph of U. Bhaskar, A. R. Sricharan and R. Vaish, *On
-approximate envy-freeness for indivisible chores and mixed resources*, APPROX/RANDOM 2021, LIPIcs
-207, 1:1–1:23, Section 3 (the published version, open access, the version read), which is stated
-there for valuations $v_i$, here $v_i = -c_i$. -/
-def Envies (c : ι → Finset γ → ℝ) (A : γ → Option ι) (i k : ι) : Prop :=
-  c i (bundle A (some k)) < c i (bundle A (some i))
+-- For costs `c`, agent `i` envies agent `k` under the valuations `-c` when `c_i(A_k) < c_i(A_i)`.
+theorem envy_neg_iff {c : ι → Finset γ → ℝ} {A : γ → Option ι} {i k : ι} :
+    Envy (-c) A i k ↔ c i (bundle A (some k)) < c i (bundle A (some i)) := by
+  rw [envy_iff]
+  simp only [Pi.neg_apply, neg_lt_neg_iff]
 
 /-- **Sink of the envy graph.** Let agents have costs $c_i$ on the sets of chores, and let $A$ be
-a partial allocation with bundles $A_i$. Agent $i$ is a sink if it envies nobody:
-$c_i(A_i) \le c_i(A_k)$ for every agent $k$.
+a partial allocation with bundles $A_i$, where agent $i$ envies agent $k$ if
+$c_i(A_k) < c_i(A_i)$. Agent $i$ is a sink if it envies nobody: $c_i(A_i) \le c_i(A_k)$ for every
+agent $k$.
 
 Source: introduced here, for the sinks of U. Bhaskar, A. R. Sricharan and R. Vaish, *On
 approximate envy-freeness for indivisible chores and mixed resources*, APPROX/RANDOM 2021, LIPIcs
 207, 1:1–1:23, Section 5.1, Algorithm 2 (the published version, open access, the version read),
 which are stated there for valuations $v_i$, here $v_i = -c_i$. -/
 def IsSink (c : ι → Finset γ → ℝ) (A : γ → Option ι) (i : ι) : Prop :=
-  ∀ k, ¬ Envies c A i k
+  ∀ k, ¬ Envy (-c) A i k
 
 /-- **Envy-freeness up to one chore.** Let agents have costs $c_i$ on the sets of chores. A
 partial allocation $A$ with bundles $A_i$ is EF1 if for all agents $i$ and $k$ with $A_i$
@@ -109,7 +108,7 @@ R. Vaish, *On approximate envy-freeness for indivisible chores and mixed resourc
 2021, LIPIcs 207, 1:1–1:23, Section 3 (the published version, open access, the version read),
 which is stated there for valuations $v_i$, here $v_i = -c_i$. -/
 def IsTopTradingEdge (c : ι → Finset γ → ℝ) (A : γ → Option ι) (i k : ι) : Prop :=
-  Envies c A i k ∧ ∀ j, c i (bundle A (some k)) ≤ c i (bundle A (some j))
+  Envy (-c) A i k ∧ ∀ j, c i (bundle A (some k)) ≤ c i (bundle A (some j))
 
 /-- **Top-trading envy cycle.** Let agents have costs $c_i$ on the sets of chores, and let $A$ be
 a partial allocation. A top-trading envy cycle of length $m \ge 2$ is a sequence of distinct
@@ -135,12 +134,12 @@ namespace TopTradingCycle
 variable {c : ι → Finset γ → ℝ} {A : γ → Option ι}
 
 -- A top-trading cycle is an envy cycle for the negated costs.
-def toCycle (C : TopTradingCycle c A) : Cycle (fun i S => -c i S) A where
+def toCycle (C : TopTradingCycle c A) : Cycle (-c) A where
   length := C.length
   two_le := C.two_le
   agent := C.agent
   injective := C.injective
-  envy_next t := envy_iff.2 (neg_lt_neg (C.edge t).1)
+  envy_next t := (C.edge t).1
 
 -- The permutation sending each agent of the cycle to the agent it points to, and fixing the
 -- others.
@@ -180,8 +179,7 @@ theorem bundle_swapped_off (C : TopTradingCycle c A) {i : ι} (hi : i ∉ Set.ra
 theorem isSink_swapped_agent (C : TopTradingCycle c A) (t : ZMod C.length) :
     IsSink c C.swapped (C.agent t) := by
   intro k hk
-  unfold Envies at hk
-  rw [bundle_swapped_agent, bundle_swapped] at hk
+  rw [envy_neg_iff, bundle_swapped_agent, bundle_swapped] at hk
   exact absurd ((C.edge t).2 (C.donor k)) (not_le.2 hk)
 
 end TopTradingCycle
@@ -230,7 +228,7 @@ theorem isEF1_give (hm : ∀ i, Monotone (c i)) {A : γ → Option ι} (h : IsEF
     have hn : g ∉ bundle A (some i) := by simp [Indivisible.bundle, hg]
     refine ⟨g, by rw [bundle_give_self A g i hg]; exact Finset.mem_insert_self _ _, ?_⟩
     rw [bundle_give_self A g i hg, Finset.erase_insert hn]
-    exact (not_lt.1 (hi k)).trans (hm i (hgrow k))
+    exact (not_lt.1 (envy_neg_iff.not.1 (hi k))).trans (hm i (hgrow k))
   · rw [bundle_give_of_ne A g hg e] at hj ⊢
     obtain ⟨x, hx, hval⟩ := h j k hj
     exact ⟨x, hx, hval.trans (hm j (hgrow k))⟩
@@ -274,14 +272,14 @@ theorem exists_topTradingCycle [Finite ι] [Nonempty ι] {c : ι → Finset γ �
   choose f hf using hbest
   have hedge (i : ι) : IsTopTradingEdge c A i (f i) := by
     refine ⟨?_, hf i⟩
-    obtain ⟨k, hk⟩ := not_forall.1 (fun h : ∀ k, ¬ Envies c A i k => hs ⟨i, h⟩)
-    exact lt_of_le_of_lt (hf i k) (not_not.1 hk)
+    obtain ⟨k, hk⟩ := not_forall.1 (fun h : ∀ k, ¬ Envy (-c) A i k => hs ⟨i, h⟩)
+    exact envy_neg_iff.2 (lt_of_le_of_lt (hf i k) (envy_neg_iff.1 (not_not.1 hk)))
   -- The 0–1 matrix of top-trading edges, with each agent holding the item named after it.
   let w : ι → ι → ℝ := fun i k => if IsTopTradingEdge c A i k then 1 else 0
   have hb (i : ι) : Indivisible.bundle (id : ι → ι) i = {i} := by
     ext j
     simp [Indivisible.bundle]
-  have hirr (i : ι) : ¬ IsTopTradingEdge c A i i := fun h => lt_irrefl _ h.1
+  have hirr (i : ι) : ¬ IsTopTradingEdge c A i i := fun h => lt_irrefl _ (envy_neg_iff.1 h.1)
   have he (i k : ι) : Indivisible.Envy w id i k ↔ IsTopTradingEdge c A i k := by
     simp only [Indivisible.Envy, Indivisible.value, hb, Indivisible.bundleValue_singleton, w,
       hirr i, ↓reduceIte]

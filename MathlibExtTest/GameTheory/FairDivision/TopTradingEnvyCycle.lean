@@ -56,9 +56,8 @@ private theorem cost_other (i : Bool) : cost i (Indivisible.bundle own (some (!i
   rw [bundle_own]
   cases i <;> norm_num [cost]
 
-private theorem envies_own (i : Bool) : Envies cost own i (!i) := by
-  unfold Envies
-  rw [cost_own, cost_other]
+private theorem envies_own (i : Bool) : EnvyCycleElimination.Envy (-cost) own i (!i) := by
+  rw [envy_neg_iff, cost_own, cost_other]
   norm_num
 
 -- Each agent envies the other, so there is no sink.
