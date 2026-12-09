@@ -22,7 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.LinearAlgebra.FreeModule.Basic
-public import WantedExt.GroupTheory.PureSubgroupShared
+public import MathlibExt.GroupTheory.PureSubgroupSharedDefs
 
 @[expose] public section
 
