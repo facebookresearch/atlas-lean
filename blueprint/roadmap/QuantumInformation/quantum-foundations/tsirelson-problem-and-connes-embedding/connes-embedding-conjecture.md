@@ -2,7 +2,7 @@
 
 Let $\mathcal{R}$ be the hyperfinite $\mathrm{II}_1$ factor and $\mathcal{R}^\omega$ its ultrapower along a free ultrafilter $\omega$ on $\mathbb{N}$, with trace $\tau_\omega$. The *Connes embedding conjecture* asserts that every finite von Neumann algebra $(M, \tau)$ with faithful normal tracial state acting on a separable Hilbert space admits a trace-preserving embedding into $(\mathcal{R}^\omega, \tau_\omega)$. Equivalently, for all self-adjoint $x_1, \dots, x_m \in M$ and every $\varepsilon > 0$, $k \in \mathbb{N}$, there are $n$ and self-adjoint $X_1, \dots, X_m \in M_n(\mathbb{C})$ with $\|X_i\| \le \|x_i\|$ whose normalized-trace moments of order at most $k$ agree with those of $(x_i)$ up to $\varepsilon$.
 
-As of 8 December 2026, the [negation of the Connes embedding conjecture](negation-of-the-connes-embedding-conjecture.md) holds: it follows from MIP* = RE (Ji, Natarajan, Vidick, Wright and Yuen; see Sources), which states this consequence (p. 6), by Fritz (Theorem 4.1, p. 17) and the equivalence of the QWEP conjecture with the Connes embedding conjecture (Fritz, p. 8, crediting Kirchberg; Ozawa, Theorem 1.1). This library does not prove it.
+As of 8 December 2026, the [negation of the Connes embedding conjecture](negation-of-the-connes-embedding-conjecture.md) holds: it follows from MIP* = RE (Ji, Natarajan, Vidick, Wright and Yuen; see Sources), which states this consequence (p. 6), by Fritz (Theorem 4.1, p. 17) and the equivalence of the QWEP conjecture with the Connes embedding conjecture (Fritz, p. 8, crediting Kirchberg; Ozawa, Theorem 1.1).
 
 ## Remarks
 
