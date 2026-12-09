@@ -12,7 +12,9 @@ Item 3 rests on the observation that when every diagonal entry is dominated (eac
 
 ## Depends on
 
-- [Stability hierarchy for fixed points of diploid selection](stability-hierarchy-of-fixed-points-of-diploid-selection.md)
+- [Stable fixed points maximize mean fitness](stable-fixed-points-maximize-mean-fitness.md)
+- [Nash stability hierarchy of diploid selection](nash-stability-hierarchy-of-diploid-selection.md)
+- [Linearly unstable points attract a null set](linearly-unstable-points-attract-a-null-set.md)
 
 ## Expansion
 
