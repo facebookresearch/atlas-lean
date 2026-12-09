@@ -1,4 +1,4 @@
-# Is Deterministic
+# Deterministic counter net
 
-A counter net is *deterministic* (`k`-DCN) when `|Q₀| = 1` and each pair
-`(p, σ)` has at most one transition.
+A counter net with $k$ counters is *deterministic* ($k$-DCN)
+when $|Q_0| = 1$ and each pair $(p, \sigma)$ has at most one transition.
