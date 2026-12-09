@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/VectorBalancingVolumeBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9cf9a11947a7a8ea0b7c473b5e2d50e22f76504670a954f3813256b7d1fdefea", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: moved from WantedExt/Combinatorics/VectorBalancingVolumeBoundAIMCombinatoricsProblem42Wanted.lean (retired row) when the wanted statement was proved: same declaration names and statements, with the counterexample from S. Nikolov's remark and the proof; upstream_sha256 is that of the old path. Also: Specify the finite index set for the ℓ₁ seminorm and the signed basis sum. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: give the docstring of `volumeBoundIsUpperBound_refuted` a neutral bold title naming the statement.", "upstream_sha256": "15772bd78627fdbfe9dfaa8ffb4ff4e24a3e42c120c26cccf0ab0fca325d52e3"}
+  ]
+}
