@@ -73,20 +73,9 @@ available in every state. A causal trace `c : CausalTrace X A` has the coefficie
 The products of a trace along a trajectory are `traceProd`, Markovian traces are `IsMarkovian`,
 and admissibility for a target and a behaviour policy is `IsAdmissible`.
 
-The source works with a finite set of states and, for simplicity, a finite set of actions:
-"We consider an agent interacting with a Markov Decision Process $(\mathcal X, \mathcal A, \gamma,
-P, r)$. $\mathcal X$ is a finite state space, $\mathcal A$ the action space", and "For notational
-simplicity we will consider a finite action space, but the case of infinite – possibly continuous –
-action space can be handled by the Retrace($\lambda$) algorithm as well." (Section 1, p. 2). It
-writes trajectories "$x_0 = x, a_0 = a, r_0, x_1, a_1, r_1, x_2, a_2, r_2, \dots$" and states: "We
-denote by $\mathcal F_t$ this sequence up to time $t$" (Section 1, p. 2). It defines its operator
-"for some non-negative coefficients $(c_s)$", and "we informally call the coefficients $(c_s)$ the
-traces of the operator" (Section 2, p. 3). Its first result holds for "any set of non-negative
-coefficients $c_s = c_s(a_s, \mathcal F_s)$ (in order to emphasize that $c_s$ can be a function of
-the whole history $\mathcal F_s$)" (Section 3.1, p. 4). The statement above writes the history
-$\mathcal F_s$ as $h_s$, which ends with the state $x_s$ and records no rewards, the source's
-rewards being "$r_t = r(x_t, a_t)$" (Section 1, p. 2), so that along a trajectory $c_s$ stands for
-$c_s(a_s, h_s)$, a function of $(x_0, a_0, \dots, x_s, a_s)$.
+Munos et al. use finite state and action spaces. In their notation the coefficient is a function of
+the current action and the preceding history through the current state (§§1, 3.1). Rewards are
+determined by state and action in their setting, so this representation omits reward coordinates.
 
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
 Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016),
@@ -150,9 +139,7 @@ for every $s \ge 1$, every history $h_s$ of length $s$ with last state $x_s$, an
 $b \in A$.
 
 In Lean it is `c.IsAdmissible π μ`, for `π μ : StochasticPolicy X A` with probabilities
-`π.prob x b`. Where $\mu(b \mid x_s) > 0$ the condition is the bound
-$c_s(b, h_s) \le \pi(b \mid x_s) / \mu(b \mid x_s)$, and where $\mu(b \mid x_s) = 0$ it imposes
-nothing (`isAdmissible_iff`).
+`π.prob x b`. For the ratio formulation, see `isAdmissible_iff`.
 
 Source: R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
 Reinforcement Learning*, NIPS 2016, arXiv:1606.02647v2, Section 3.1 (p. 4), whose first result
@@ -176,9 +163,10 @@ theorem traceProd_nonneg (c : CausalTrace X A) : ∀ (t : ℕ) (h : History X A 
   | 0, _, _ => zero_le_one
   | t + 1, h, _ => mul_nonneg (traceProd_nonneg c t h.1 h.2.1) (c.coeff_nonneg _ _ _)
 
-/-- **Admissibility as a bound by the ratio of the policies.** Let $X$ and $A$ be sets of states
-and actions, not necessarily finite or nonempty, let $\pi$ and $\mu$ be stochastic policies and let
-$c$ be a causal trace. Then $c$ is admissible for $(\pi, \mu)$ if and only if
+/-- **Admissibility as a bound by the ratio of the policies.** Let $X$ and $A$ be sets of states and
+actions, not necessarily finite or nonempty, let $\pi$ and $\mu$ be stationary policies that assign
+a finitely supported probability distribution on $A$ to each state and let $c$ be a causal trace.
+Then $c$ is admissible for $(\pi, \mu)$ if and only if
 
 $$c_s(b, h_s) \le \frac{\pi(b \mid x_s)}{\mu(b \mid x_s)}$$
 
