@@ -18,10 +18,6 @@ $$
 
 - [Posterior mul marginal](posterior-mul-marginal.md)
 
-## Proof outline
-
-At each $y$, the weighted absolute deviation for spin $i$ is $|P_i(y)-m(y)|/3$. If $m(y)=0$, all three conditional masses vanish, so both sides of this pointwise identity are zero.
-
 ## Sources
 
 - [OpenAI, three-state model: marginal mass and null observations](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Basic.lean#L124-L139).

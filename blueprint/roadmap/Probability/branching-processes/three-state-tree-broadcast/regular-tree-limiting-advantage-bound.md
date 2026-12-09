@@ -19,11 +19,11 @@ $$
 
 ## Remarks
 
-For the qualitative threshold statement in the joint-weight formulation, see [Three-state reconstruction on a regular tree above Kesten–Stigum](regular-tree-above-kesten-stigum.md).
+For the qualitative statement above Kesten–Stigum in the joint-weight formulation, see [Three-state reconstruction on a regular tree above Kesten–Stigum](regular-tree-above-kesten-stigum.md).
 
 ## Sources
 
 - [OpenAI, `regular_supercritical`: uniform-null posterior, regular advantage and positive-limit statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThreeStateSupercritical.lean#L53-L99).
-- [Claimed proof of the lower bound on the limit and its regular-tree specialization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Supercritical.lean#L329-L362); [formal statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThreeStateSupercritical.json#L2-L13).
+- [Claimed proof of the lower bound on the limit and its regular-tree specialization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Supercritical.lean#L329-L362).
 - [Scope of the formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/229.md#L7-L18).
 - [*The exact reconstruction threshold for the three-state symmetric channel*, §1.1 and Proposition 2.7](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-exact-reconstruction-threshold-for-the-three-state-symmetric-channel-September-25-2026/paper.pdf). The source is a preprint; no published version is listed.
