@@ -11,6 +11,7 @@ module
 public import CSLibExt.Bioinformatics.RNA.PartitionFunction
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.RingTheory.PowerSeries.Basic
 
 /-!
 # Backbone distance in RNA secondary structures
@@ -89,5 +90,22 @@ noncomputable def count (r n d : ℕ) : ℕ :=
 /-- **No distance class at length zero.** `count r 0 d = 0` for all `r,d`.
 Source: derived here. -/
 @[simp] theorem count_zero (r d : ℕ) : count r 0 d = 0 := by simp [count]
+
+/-- **Counting series by length.** For all natural `r,n`, `[zⁿ] Sᵣ(z) = total r n`, counting
+structures with minimum stack length `r`, including the empty structure at length zero.
+Source: Han–Reidys, arXiv:1104.3316v3, §§3, 6. -/
+noncomputable def totalSeries (r : ℕ) : PowerSeries ℝ :=
+  PowerSeries.mk fun n ↦ (total r n : ℝ)
+
+/-- **Distance-marked counting series.** For natural `r,n` and real `u`, the length coefficient
+`[zⁿ] Wᵣ(z,u) = ∑_{0 ≤ d < n} count r n d · uᵈ`; in particular `[z⁰] Wᵣ = 0`.
+Source: Han–Reidys, arXiv:1104.3316v3, Theorems 1, 5. -/
+noncomputable def distanceSeries (r : ℕ) (u : ℝ) : PowerSeries ℝ :=
+  PowerSeries.mk fun n ↦ ∑ d ∈ Finset.range n, (count r n d : ℝ) * u ^ d
+
+/-- **Unrestricted distance frequency.** `frequency n d = count 1 n d / total 1 n` in `ℝ`.
+For `n > 0` this is the probability of distance `d` at uniform length `n` and stack bound one;
+at `n = 0` the numerator is zero. Source: Han–Reidys, arXiv:1104.3316v3, Theorem 4. -/
+noncomputable def frequency (n d : ℕ) : ℝ := (count 1 n d : ℝ) / total 1 n
 
 end Domains.Biology.ComputationalBiology.RNAEndpointDistance

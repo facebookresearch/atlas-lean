@@ -54,4 +54,12 @@ example (r d : ℕ) : count r 0 d = 0 := count_zero _ _
 example (A : Finset (ℕ × ℕ)) : distance 1 A = 0 := distance_one A
 example : total 1 5 = 8 := by rw [total_one]; decide +kernel
 
+example (r n : ℕ) : PowerSeries.coeff n (totalSeries r) = (total r n : ℝ) := by
+  simp [totalSeries]
+
+example (r : ℕ) (u : ℝ) : PowerSeries.coeff 0 (distanceSeries r u) = 0 := by
+  simp [distanceSeries]
+
+example (d : ℕ) : frequency 0 d = 0 := by simp [frequency]
+
 end DomainsTest.Biology.ComputationalBiology.RNAEndpointDistance
