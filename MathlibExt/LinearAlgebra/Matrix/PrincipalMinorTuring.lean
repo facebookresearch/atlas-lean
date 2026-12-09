@@ -29,7 +29,7 @@ locate an imaginary-axis crossing between a stable matrix and a growing mode.
 
 ## Main results
 
-* `Domains.Biology.PrincipalMinorTuring.neg_one_pow_mul_det_sub_smul_diagonal_pos`
+* `WantedExt.Biology.PrincipalMinorTuringWanted.neg_one_pow_mul_det_sub_smul_diagonal_pos`
   proves determinant positivity, exclusion of zero from the spectrum, and an earlier
   nonzero imaginary conjugate pair for any growing mode.
 
@@ -48,7 +48,7 @@ https://doi.org/10.1007/s00285-023-01870-3, Section 2, Definition 1 and Theorem 
 
 open Matrix Filter Topology
 
-namespace Domains.Biology.PrincipalMinorTuring
+namespace WantedExt.Biology.PrincipalMinorTuringWanted
 
 private theorem det_add_diagonal {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (q : Fin n → ℝ) :
@@ -343,4 +343,4 @@ public theorem neg_one_pow_mul_det_sub_smul_diagonal_pos {n : ℕ}
     rw [← heq] at hc
     simpa using hc
 
-end Domains.Biology.PrincipalMinorTuring
+end WantedExt.Biology.PrincipalMinorTuringWanted
