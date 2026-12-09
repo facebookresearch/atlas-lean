@@ -8,7 +8,7 @@ Near a point, a manifold looks like a piece of a normed space, so a map between 
 
 Three conventions matter. First, differentiability includes continuity at the point, since otherwise points near $x$ could leave the chart around $f(x)$. Second, the derivative is taken within the range of the model with corners, so it makes sense at boundary and corner points, as on the half-line $[0,\infty)$; the range of a model with corners has unique differentiability, so the derivative is still determined by $f$ there. Third, a map that is not differentiable at $x$ is given the derivative $0$, so the derivative is always defined.
 
-For example, between two normed spaces with their trivial charts, this derivative is the usual Fréchet derivative. Collecting the derivatives at all points gives the tangent map $TM\to TM'$.
+For example, between two normed spaces with their trivial charts, this derivative is the usual Fréchet derivative. Collecting the derivatives at all points gives the tangent map $TM\to TM'$. As in calculus, over $\mathbb{R}$ or $\mathbb{C}$ a map from a $C^1$ manifold to a normed space that is differentiable with zero derivative near a point is constant near that point, and a locally constant map has zero derivative.
 
 ## Statements
 
@@ -21,6 +21,12 @@ For example, between two normed spaces with their trivial charts, this derivativ
 - [Unique differentiability within a set](unique-differentiability-within-a-set.md) — the condition that makes derivatives within a set unique.
 - [The manifold derivative between normed spaces](the-manifold-derivative-between-normed-spaces.md) — agreement with the Fréchet derivative.
 - [Charts of the atlas are differentiable](charts-of-the-atlas-are-differentiable.md) — a basic example on a $C^1$ manifold.
+- [Differentiable maps are continuous](differentiable-maps-are-continuous.md) — continuity is part of differentiability.
+- [Zero derivative near a point gives a map constant near it](eventually-apply-eq-of-eventually-mfderi.md) — for maps to a normed space, over the real or complex numbers.
+- [Zero derivative everywhere gives a locally constant map](is-locally-constant-of-mfderiv-eq-zero.md) — the same at every point.
+- [Zero derivative on a connected open set gives a constant map](is-const-of-mfderiv-eq-zero-2.md) — the same on a preconnected open subset.
+- [Zero derivative on a connected manifold gives a constant map](is-const-of-mfderiv-eq-zero.md) — the same on a preconnected manifold.
+- [A locally constant map has zero derivative](mfderiv-eq-zero-4.md) — the converse.
 
 ## Sources
 

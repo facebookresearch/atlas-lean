@@ -6,9 +6,9 @@ Let $k$ be a nontrivially normed field, $B$ a charted space with a model with co
 
 A vector bundle is locally a product $U\times F$. Where two such local pictures overlap, one passes from one to the other by linear isomorphisms of $F$ that depend on the base point. Requiring this dependence to be $C^n$ is what lets one talk about $C^n$ sections and $C^n$ bundle maps.
 
-The total space has natural charts, a trivialization followed by a chart of the base. In these charts the projection and the zero section are smooth; this needs only the charts, not smooth transition maps.
+The total space has natural charts, a trivialization followed by a chart of the base. In these charts the projection is smooth for any fibre bundle, and the zero section is smooth for any topological vector bundle; neither needs smooth transition maps.
 
-Standard examples are trivial bundles $B\times F$, the tangent bundle of a manifold, and pullbacks of smooth bundles along smooth maps. A Riemannian metric on a bundle is an inner product on each fibre that varies smoothly with the base point.
+Standard examples are trivial bundles $B\times F$, the tangent bundle of a manifold, and pullbacks of smooth bundles along smooth maps. A Riemannian metric on a real vector bundle is an inner product on each fibre that varies smoothly with the base point.
 
 ## Statements
 
@@ -17,7 +17,7 @@ Standard examples are trivial bundles $B\times F$, the tangent bundle of a manif
 - [The bundle projection is smooth](the-bundle-projection-is-smooth.md) — smoothness of the projection.
 - [The zero section is smooth](the-zero-section-is-smooth.md) — smoothness of the zero section.
 - [Pullback of a Cⁿ vector bundle](pullback-of-a-cn-vector-bundle.md) — a way to build new smooth bundles.
-- [Cⁿ Riemannian metric on a vector bundle](cn-riemannian-metric-on-a-vector-bundle.md) — extra structure on a smooth real bundle.
+- [Cⁿ Riemannian metric on a vector bundle](cn-riemannian-metric-on-a-vector-bundle.md) — a fibrewise inner product varying $C^n$ with the base point, on a real vector bundle.
 
 ## Sources
 

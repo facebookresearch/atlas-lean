@@ -1,4 +1,4 @@
-# Riemannian distance and lengths of curves
+# Riemannian manifolds: distance as infimum of path lengths
 
 Let $M$ be a space with charts modelled by a model with corners $I$ on a real normed space, whose tangent spaces carry an inner product (more generally, an extended norm). The length of a curve is the integral of the norm of its velocity, and the Riemannian distance $d(x,y)\in[0,\infty]$ is the infimum of the lengths of $C^1$ paths $[0,1]\to M$ from $x$ to $y$, equal to $\infty$ when there is none. A space with charts, an extended distance (not required to induce the given topology) and inner products on its tangent spaces is a Riemannian manifold in this sense when its distance is this Riemannian distance; on a $C^1$ manifold whose topology is $T_0$ and regular and whose inner products depend continuously on the point, the Riemannian distance defines an extended metric space structure with the original topology.
 

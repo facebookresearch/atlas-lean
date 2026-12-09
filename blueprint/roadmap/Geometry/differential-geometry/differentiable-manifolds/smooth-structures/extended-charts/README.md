@@ -4,7 +4,7 @@ Let $\mathbb{k}$ be a nontrivially normed field, $I$ a model with corners on a n
 
 ## Idea
 
-Charts land in the model space $H$, which may be a half-space or a quadrant rather than a vector space. Composing with $I$ moves everything into $E$, where differential calculus makes sense; derivatives of maps between manifolds are defined through these extended charts. For a manifold without boundary modelled on $E$ itself, $I$ is the identity and the extended chart is just the chart.
+Charts land in the model space $H$, which may be a half-space or a quadrant rather than a vector space. Composing with $I$ moves everything into $E$, where differential calculus makes sense; derivatives of maps between manifolds are defined through these extended charts. For a manifold modelled on $E$ itself with the trivial model with corners ($I$ the identity of $E$), the extended chart is just the chart.
 
 ## Statements
 

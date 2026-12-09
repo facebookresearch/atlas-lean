@@ -1,6 +1,6 @@
 # Covariant derivative
 
-Let $M$ be a charted space with a model with corners $I$ on a normed space $E$ over a nontrivially normed field $k$, and let $V\to M$ be a fibre bundle whose model fibre is a normed $k$-space $F$ and whose fibres are topological vector spaces. A covariant derivative on $V$ sends each section $\sigma$ to continuous linear maps $(\nabla\sigma)(x):T_xM\to V_x$. At every point $x$, for sections $\sigma,\sigma'$ and functions $g:M\to k$ differentiable at $x$, it satisfies $\nabla(\sigma+\sigma')(x)=\nabla\sigma(x)+\nabla\sigma'(x)$ and the Leibniz rule $\nabla(g\sigma)(x)(v)=g(x)\,\nabla\sigma(x)(v)+dg_x(v)\,\sigma(x)$. In the usual notation, $\nabla_X\sigma(x)=(\nabla\sigma)(x)(X(x))$.
+Let $M$ be a charted space with a model with corners $I$ on a normed space $E$ over a nontrivially normed field $k$, and let $V\to M$ be a fibre bundle whose model fibre is a normed $k$-space $F$ and whose fibres are topological vector spaces. A covariant derivative on $V$ sends each section $\sigma$ to continuous linear maps $(\nabla\sigma)(x):T_xM\to V_x$. At every point $x$, for sections $\sigma,\sigma'$ differentiable at $x$ and functions $g:M\to k$ differentiable at $x$, it satisfies $\nabla(\sigma+\sigma')(x)=\nabla\sigma(x)+\nabla\sigma'(x)$ and the Leibniz rule $\nabla(g\sigma)(x)(v)=g(x)\,\nabla\sigma(x)(v)+dg_x(v)\,\sigma(x)$. In the usual notation, $\nabla_X\sigma(x)=(\nabla\sigma)(x)(X(x))$.
 
 ## Idea
 

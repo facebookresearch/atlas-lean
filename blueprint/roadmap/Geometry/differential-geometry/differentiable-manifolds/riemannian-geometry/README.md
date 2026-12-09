@@ -2,7 +2,7 @@
 
 Manifolds with smoothly varying inner products on tangent spaces: connections, curvature, geodesics, differential operators and rigidity theorems.
 
-- [Riemannian distance and lengths of curves](riemannian-distance-and-lengths-of-curves/README.md)
+- [Riemannian manifolds: distance as infimum of path lengths](riemannian-distance-and-lengths-of-curves/README.md)
 - [Conformal classes of Riemannian metrics](conformal-classes-of-riemannian-metrics/README.md)
 - [Conformal group](conformal-group/README.md)
 - [Covariant derivatives along curves, Jacobi fields and conjugate points](covariant-derivatives-along-curves-jacobi-fields/README.md)

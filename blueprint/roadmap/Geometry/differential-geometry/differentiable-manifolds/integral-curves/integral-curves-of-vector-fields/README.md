@@ -12,8 +12,6 @@
 - [Ord Connected maximal MIntegral Curve Domain](ord-connected-maximal-mintegral-curve-do.md)
 - [Convex maximal MIntegral Curve Domain](convex-maximal-mintegral-curve-domain.md)
 - [Zero mem maximal MIntegral Curve Domain of cont MDiff At](zero-mem-maximal-mintegral-curve-domain-2.md)
-- [Maximality of the domain](subset-maximal-mintegral-curve-domain.md)
-- [Maximality of the curve](eq-on-maximal-mintegral-curve.md)
 - [Is MIntegral Curve On maximal MIntegral Curve](is-mintegral-curve-on-maximal-mintegral.md)
 
 ## The maximal flow

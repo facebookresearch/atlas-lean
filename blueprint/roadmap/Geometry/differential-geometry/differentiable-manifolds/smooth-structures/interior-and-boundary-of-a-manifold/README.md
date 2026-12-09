@@ -4,7 +4,7 @@ Let $\mathbb{k}$ be a nontrivially normed field, $I$ a model with corners on a n
 
 ## Idea
 
-For a manifold modelled on the closed half-space $\{x_d\ge 0\}$, a point is a boundary point when its chart image has last coordinate $x_d=0$. The closed unit disc, as a manifold with boundary, has the unit circle as its boundary, while $\mathbb{R}^d$ modelled on itself has empty boundary. This boundary is intrinsic to $M$ and differs from the topological boundary of a subset of an ambient space.
+For a manifold modelled on the closed half-space $\{x_d\ge 0\}$, a point is a boundary point when its chart image has last coordinate $x_d=0$. The closed unit disc, as a manifold with boundary, has the unit circle as its boundary, while $\mathbb{R}^d$ modelled on itself has empty boundary. This boundary comes from the charts of $M$ read through $I$, not from an embedding of $M$ in a larger space, so it differs from the topological boundary of a subset of an ambient space.
 
 Being boundaryless can come from the model or from the manifold. If the model's range is all of $E$, every point is interior. But the open half-space $\{x_d>0\}$, charted by its inclusion into the closed half-space, also has only interior points although its model has boundary. For $C^1$ manifolds the interior is open and the boundary closed.
 

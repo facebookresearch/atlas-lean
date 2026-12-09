@@ -6,7 +6,7 @@ Let $\mathbb{K}$ be a nontrivially normed field, let $n\in\mathbb{N}\cup\{\infty
 
 An immersion is a map that, near each point, looks like the inclusion of a coordinate subspace $\mathbb{R}^m\hookrightarrow\mathbb{R}^m\times\mathbb{R}^k$. It may fail to be injective or to be a homeomorphism onto its image: the figure-eight curve $t\mapsto(\sin 2t,\sin t)$ on the circle is an immersion that is not injective, and a line of irrational slope wound on a torus is an injective immersion whose image is dense.
 
-For finite-dimensional real manifolds without boundary and $n\ge1$, the normal form above is equivalent, by the inverse function theorem, to the more familiar condition that the differential $df_x$ is injective at every point. Asking for the normal form directly also works for manifolds modelled on infinite-dimensional spaces, where the complement $F$ of the image of the differential has to be supplied. The pointwise notion fixes one point; the global notion asks for it at every point with a single complement $F$.
+For finite-dimensional real manifolds without boundary and $n\ge1$, a map satisfies the normal form above exactly when it is $C^n$ and its differential $df_x$ is injective at every point (by the inverse function theorem). Asking for the normal form directly also works for manifolds modelled on infinite-dimensional spaces, where the complement $F$ of the image of the differential has to be supplied. The pointwise notion fixes one point; the global notion asks for it at every point with a single complement $F$.
 
 ## Statements
 
