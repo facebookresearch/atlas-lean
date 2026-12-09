@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.IBDHaplotypeScore
+public import Domains.Biology.StatisticalGenetics.IBDHaplotypeScore
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic

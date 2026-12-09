@@ -15,7 +15,7 @@ public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.HasLaw
 public import Domains.Biology.Phylogenetics.FordAlphaModel
-public import Domains.Biology.FordAlphaCherryPitchforkFordAlphaPitchforkVarianceStrictAnti
+public import Domains.Biology.Phylogenetics.FordAlphaCherryPitchforkFordAlphaPitchforkVarianceStrictAnti
 public import Domains.Biology.Phylogenetics.FordAlphaCherryPitchforkFordAlphaCovSign
 
 /-!
