@@ -21,4 +21,4 @@ The first term tends to zero by the AEP, and the second tends to zero because $m
 
 ## Sources
 
-- Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025, [author manuscript](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), Theorem 11.2 and Corollary 11.3 (the finite-block error bound and the $R<H$ limit).
+- Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025, [author manuscript](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), Remark 11.1 (correctly decoded blocks when errors need not be detected), Theorem 11.4 (positive-bit finite-block converse), Corollary 11.3 (positive rates below entropy), and §11.2, p. 218 (typical-set proof).
