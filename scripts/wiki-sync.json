@@ -198201,6 +198201,7 @@
 "WantedExt.Probability.GeneralizedPareto.generalizedParetoDistributionFunction": "5e76dde0df15897a",
 "WantedExt.Probability.LogarithmicPotential.logarithmicPotential": "3efc6e03215ce508",
 "WantedExt.Probability.LogarithmicPotential.logarithmicPotential_locallyIntegrable": "72b7f53e11801c10",
+"WantedExt.Probability.LogarithmicPotential.logarithmicPotential_recovers_measure": "1d520a0f838f0913",
 "WantedExt.Probability.MartingaleTransportPlans.martingaleTransportPlans": "ef404eb85f10b2b2",
 "WantedExt.Probability.MultivariateLevyKhintchine.isInfinitelyDivisible_iff_levyKhintchine": "6c399a5868562775",
 "WantedExt.Probability.NoiselessGaussianDensity.noiselessGaussianModels": "1d903ff2524f0aac",
