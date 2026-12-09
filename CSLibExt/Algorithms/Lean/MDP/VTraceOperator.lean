@@ -123,17 +123,9 @@ generates, `x_0 = x`, `a_s ∼ μ(· | x_s)` and `x_{s+1} ∼ p(· | x_s, a_s)`,
 `ρ_t = min(ρ̄, π(a_t | x_t)/μ(a_t | x_t))` and `c_s = min(c̄, π(a_s | x_s)/μ(a_s | x_s))`, and
 `c_0 ⋯ c_{t-1} = 1` for `t = 0`.
 
-The discount and the truncation levels are a `Parameters`, the MDP is `M : MDP S A ℝ` with
-`hM : M.Stochastic`, and the expectation at time `t` is the finite sum over the histories of
-`t + 1` transitions weighted by their law `HistoryPolicy.law` under `μ.toHistoryPolicy`
-(`expectedTerm`). The weights divide by `μ(a | x)` with the convention `x / 0 = 0`, which no
-history of positive mass meets: the mass of a history is a product with a factor `μ(a | x)` for
-each of its actions (`HistoryPolicy.law_toReal_apply_succ`), so it is `0` when one of them has
-`μ(a | x) = 0` (`law_toReal_eq_zero_of_prob_eq_zero`). The series converges absolutely
-(`summable_abs_discountedTerm`), and `operator_eq_tsum_mulVec` gives its matrix form. The source
-writes the operator with the expectation outside the sum,
-`𝓡V(x) = V(x) + 𝔼_μ[∑_{t ≥ 0} γ^t (c_0 ⋯ c_{t-1}) ρ_t (r_t + γ V(x_{t+1}) - V(x_t)) | x_0 = x, μ]`,
-over the infinite trajectory that `μ` generates.
+The expectation at time `t` is taken over histories of $t+1$ transitions starting at `x` under the
+behaviour policy `μ`. The importance ratios use the convention $z/0 = 0$. This is the finite-history
+formulation of the operator in the source below.
 
 Source: L. Espeholt et al., *IMPALA: Scalable Distributed Deep-RL with Importance Weighted
 Actor-Learner Architectures*, ICML 2018, supplementary material, Appendix A.1, equation (1) and
