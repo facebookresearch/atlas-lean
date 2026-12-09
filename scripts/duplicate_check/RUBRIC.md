@@ -114,8 +114,10 @@ picks the action itself and leaves this section out of the prompt it gives a jud
 
 | Target | Existing result | Relation | Suggested action |
 | --- | --- | --- | --- |
+| A page the pull request adds that holds a declaration back | a page, or a theorem with a page, neither held | `exact` | Leave the page out and use the existing page, repointing the pull request's own links to it, and move the page's hold to that page if the hold is still needed |
 | A page | a page or a theorem, when either page holds a declaration back or a page holds the theorem back | `exact`, `equivalent`, `target_from_candidate` | Leave the page planned; do not link or retire it on this match. Check the hold and its recorded repair first |
-| A page | a page, or a theorem with a page | `equivalent` | Check the two statements clause by clause: if they state the same result, act as for `exact`; otherwise keep both, listing one under the other's `## Proof depends on` when its proof uses it |
+| A page whose row names a Lean declaration but credits none | a theorem, unless it has a page and the relation is `exact` or `equivalent` | any | The page's row names a Lean declaration but credits none: relink the row to a declaration that states the page, or remove the stale link, before recording a counterpart (docs/cards.md, Counterparts) |
+| A page | a page, or a theorem with a page | `equivalent` | Check the two statements clause by clause: if they state the same result, act as for `exact`; otherwise keep both, and when a planned page's proof uses the other result, list that result's page under the planned page's `## Proof depends on` |
 | A page | a theorem without a page | `equivalent` | Check the two statements clause by clause. Link only if the declaration states the page's main result exactly and records its prerequisites; otherwise keep the page planned and record the verified relationship |
 | A page the pull request adds | a page, or a theorem with a page | `exact` | Leave the page out and use the existing page, repointing the pull request's own links to it |
 | A page already on `main` | a page, or a theorem with a page | `exact` | Two pages state one result: keep one and retire the other with a move-ledger row (`replaced_by`), repointing every link to it |
@@ -125,10 +127,10 @@ picks the action itself and leaves this section out of the prompt it gives a jud
 | A page | a theorem | `target_from_candidate` | Record the theorem as a counterpart with relation `stronger`, and list the theorem's page, if it has one, under `## Proof depends on` when the proof uses it |
 | A page | a page | `candidate_from_target` | Keep it; a planned existing page whose proof uses this result may list it under `## Proof depends on` |
 | A page | a theorem | `candidate_from_target` | Keep it, and record the theorem as a counterpart with relation `weaker` |
-| A page | a page | `shared_core` | Keep both; if one page's proof uses the shared fact, list the other under `## Proof depends on` |
+| A page | a page | `shared_core` | Keep both; when a planned page's proof uses the shared fact, list the other page under the planned page's `## Proof depends on` |
 | A page | a theorem | `shared_core` | Keep it, and record the theorem as a counterpart with relation `variant` |
-| A `theorem_wanted` statement | a page that holds a declaration back, or a theorem a page holds back | `exact`, `equivalent` | Leave the page planned; do not link or retire it on this match. Check the hold and its recorded repair first |
-| A `theorem_wanted` statement | a planned page | `exact` | In this pull request, link the planned page's row to the wanted statement, keeping its article id, so that the sync gives the statement no second page |
+| A `theorem_wanted` statement | a page that holds a declaration back, or a theorem a page holds back | `exact`, `equivalent`, `target_from_candidate` | Leave the page planned; do not link or retire it on this match. Check the hold and its recorded repair first |
+| A `theorem_wanted` statement | a planned page | `exact` | Link the planned page's row to the wanted statement, keeping its article id, so that the sync gives the statement no second page: in this pull request if it is a graph pull request, which runs the scoped sync, and otherwise by naming the page on the `Graph:` line |
 | A `theorem_wanted` statement | a planned page | `equivalent` | Check the two statements clause by clause. Link only if the declaration states the page's main result exactly and records its prerequisites; otherwise keep the page planned and record the verified relationship |
 | A `theorem_wanted` statement | a `theorem_wanted` statement | `exact`, `equivalent` | Do not add a second wanted statement: use the existing one and its page |
 | A `theorem_wanted` statement | a theorem | `equivalent` | Do not add the wanted statement, as the theorem proves it (once public, if it is private to another file). For a planned page the wanted statement would state, check the two statements clause by clause: act as for `exact` only if the theorem states the page's main result exactly and records its prerequisites; otherwise keep the page planned and record the verified relationship |
@@ -137,27 +139,30 @@ picks the action itself and leaves this section out of the prompt it gives a jud
 | A `theorem_wanted` statement | a theorem without a page | `exact` | Do not add the wanted statement, as the theorem proves it: link the planned page it would state to the theorem once the theorem's Lean records the page's prerequisites, and until then keep the page planned |
 | A `theorem_wanted` statement | a theorem | `target_from_candidate` | Do not add the wanted statement: prove the statement from the theorem in a library module, or keep its page planned with the theorem as a counterpart with relation `stronger` |
 | A `theorem_wanted` statement | any other case | any | Keep the wanted statement: the existing result does not prove it |
-| A declaration | a page that holds a declaration back, or any planned page when a page holds the declaration back | any | Leave the page planned; do not link or retire it on this match. Check the hold and its recorded repair first |
-| A declaration that already has a page | a planned page | `exact` | The declaration already has a page, so two pages state one result: retire one of them with a move-ledger row (`replaced_by`), as One page per result says |
-| A declaration that already has a page | a planned page | `equivalent` | Check the two statements clause by clause: if they state the same result, act as for `exact`; otherwise keep both, listing one under the other's `## Proof depends on` when its proof uses it |
-| A declaration | a planned page | `exact` | Name the page's article id on the pull request's `Graph:` line: the batch links a planned page only when that line names it, and otherwise gives the declaration a second page; naming it does not make the batch link it |
-| A declaration | a planned page | `equivalent` | Check the two statements clause by clause. Link only if the declaration states the page's main result exactly and records its prerequisites; otherwise keep the page planned and record the verified relationship |
+| A declaration | a page that holds a declaration back, or any planned page when a page holds the declaration back | any | Leave the page planned; do not link or retire it on this match. Check the hold and its recorded repair first. If the declaration is the hold's repair and states the page's main result, name the page on the `Graph:` line, so that the batch leaves it to an editor rather than giving the declaration a second page |
+| A declaration that already has a page | a planned page | `exact` | The declaration already has a page, so two pages state one result (One page per result): keep its own page true in this pull request, and retire one of the two in a graph pull request with a move-ledger row (`replaced_by`), or open a page-problem issue for it |
+| A declaration that already has a page | a planned page | `equivalent` | Check the two statements clause by clause: if they state the same result, act as for `exact`; otherwise keep both, and when a planned page's proof uses the other result, list that result's page under the planned page's `## Proof depends on` |
+| A declaration | a planned page | `exact` | Name the page's article id on the pull request's `Graph:` line. Without it the batch gives the declaration a second page; with it the batch links the page when it can tell that the declaration states it, and otherwise leaves the page for an editor |
+| A declaration | a planned page | `equivalent` | Check the two statements clause by clause. Name the page on the `Graph:` line only if the declaration states the page's main result exactly and records its prerequisites; otherwise leave the page planned, and record the verified relationship as a counterpart in a graph pull request |
 | A declaration | a planned page | any other | Name the page on the `Graph:` line only if the declaration states it, alone or with others; otherwise leave the page to its own declaration |
 | A declaration | a `theorem_wanted` statement | `exact`, `equivalent`, `candidate_from_target` | Prove the wanted statement itself, keeping its name and its page: a proof takes the place of the wanted statement it moves |
 | A declaration | a `theorem_wanted` statement | `target_from_candidate`, `shared_core` | Keep it: the existing statement is not proved, so there is nothing to cite |
 | A declaration | a theorem private to another file | any but `shared_core` | Make one copy public, use it in both places and delete the other; if that would change modules the pull request does not otherwise touch, keep both and say why in the description |
 | A declaration | a theorem in a library it may not import | any but `candidate_from_target` | Move the existing result to a library that both may import and use it in both places, or keep both and say why in the description |
-| A declaration the target branch already has | a theorem | `exact`, `equivalent`, `target_from_candidate` | Keep it in this pull request, as other code may use it; derive it from the existing result or deprecate it in a separate pull request |
-| A declaration | a theorem | `exact`, `equivalent` | Drop it and cite the existing result, or derive one from the other in a line |
+| A declaration the target branch already has | a theorem | `exact`, `equivalent`, `target_from_candidate` | Keep it in this pull request, as other code may use it; derive it from the existing result or deprecate it in a separate pull request; if both stay documented and public, a graph pull request lists the new one under `duplicates` on the existing page's row, so that the batch gives the two one page |
+| A declaration | a theorem | `exact`, `equivalent` | Drop it and cite the existing result, or derive one from the other in a line; if both stay documented and public, a graph pull request lists the new one under `duplicates` on the existing page's row, so that the batch gives the two one page |
 | A declaration | a theorem | `target_from_candidate` | Derive it from the existing result, or drop it and cite that |
 | A declaration | a theorem | `candidate_from_target` | Keep it if it generalizes the existing result, and consider deriving that from it |
 | A declaration | a theorem | `shared_core` | Factor the shared core into one public lemma, or cite the existing result in the new proof when it is public |
 
 A declaration is a new or restated theorem or lemma. A private theorem cannot be cited from another file, a library
-cites only what it may import (docs/contributing/reviewing.md, Library roles), and a wanted statement is closed by a proof, not dropped. A
-counterpart is a record in the planned page's own row ([cards.md](../../docs/cards.md#counterparts)); a page of `main`
-is retired with a row of the pull request's fragment of the move ledger. A page that holds a declaration back gives it
-no page and is no page of it (docs/BLUEPRINT.md, Maintaining articles), so a hold calls for a check, never a link or a
-retirement. An equivalent statement may have other clauses than the page (an implication and its contrapositive, say),
-and a linked page states exactly what its declaration states (docs/BLUEPRINT.md, Writing pages), so `equivalent` alone
-never links a page. A `Graph:` line that names a page lets the batch link it; it does not make the batch link it.
+cites only what it may import (docs/contributing/reviewing.md, Library roles), and a wanted statement is closed by a
+proof, not dropped. A counterpart is a record in the row of a planned page that links no Lean declaration
+([cards.md](../../docs/cards.md#counterparts)); a page of `main` is retired with a row of the pull request's fragment of
+the move ledger. A page that holds a declaration back gives it no page and is no page of it (docs/BLUEPRINT.md,
+Maintaining articles), so a hold calls for a check, never a link or a retirement. An equivalent statement may have other
+clauses than the page (an implication and its contrapositive, say), and a linked page states exactly what its
+declaration states (docs/BLUEPRINT.md, Writing pages), so `equivalent` alone never links a page. A `Graph:` line that
+names a page lets the batch link it when the batch can tell that the declaration states it, and otherwise the batch
+leaves the page for an editor. A linked page has no dependency sections of its own and a wanted statement no proof edges
+(docs/BLUEPRINT.md, Leave no gaps), and a Lean pull request leaves retiring pages to a graph pull request.

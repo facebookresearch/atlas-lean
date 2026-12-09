@@ -28,23 +28,26 @@ branch's other new items, what the branch deletes, theorems the new proof (witho
 prerequisites and, for a restated theorem, the theorems whose proofs use it are left out; a target that changes an
 existing theorem or page is left out of its own query only. The row reader mirrors sync_wiki's, so that listing
 needs only Python and Git, and `MirrorTest` holds it to the original where Autoform is installed: run it, as
-docs/BLUEPRINT.md (Local environment and tests) says, after a change to `row_state`, `is_project` or
-`sync_wiki.page_owner`. A page's statement and prerequisites are read with a small reader of its own.
+docs/BLUEPRINT.md (Local environment and tests) says, after a change to `row_state`, `local`, `is_project`,
+`subject_page`, `legacy_name`, `field_names`, or to `sync_wiki.page_owner`, `sync_wiki.read_subject`,
+`sync_wiki.legacy_lean_name` or Autoform's index. A page's statement and prerequisites are read with a small reader of
+its own.
 
 It writes packet.md (scripts/duplicate_check/RUBRIC.md, then one section per target, every repository text in it a JSON
 string with `<` and `&` escaped) and packet.json, in a new directory under the system's temporary directory (printed),
 or in `--out`, where it refuses existing files and symbolic links. An agent judges the packet by the rubric, as the
-atlas-duplicate-check skill says. With `--judge CMD`, a command with no tools, network or file access, the command is
-run once per target that has candidates, four at a time, in an empty temporary directory with only PATH, HOME, the
-locale and the variables `--judge-env` names, with the rubric and that target's section on standard input but for the
-rubric's "What to report" section, for at most `--judge-timeout` seconds (default 1800). Its program and any argument
-naming an existing file are made absolute first. The empty directory and the short environment keep the checkout and
-other credentials out of its way; they are no filesystem or network isolation, which is the caller's to arrange. It must
-print exactly one valid assessment per candidate, with a reason, as the rubric asks; a target whose answer is incomplete
-after one retry, or that times out, is reported as not judged, and Ctrl-C, SIGTERM or SIGHUP stops the judges and writes
-the report of what was judged. report.md then lists the level-3 overlaps with the judge's reason, quoted and cut to 300
-characters, and the rubric's suggested action. Nothing here is a gate: the exit status is 0 whatever is found, 2 for a
-usage or Git error, existing output files or too many targets, and 1 when a target could not be judged.
+atlas-duplicate-check skill says. With `--judge CMD`, a command whose model has no tools (no shell, files or web), the
+command is run once per target that has candidates, four at a time, in an empty temporary directory with only PATH,
+HOME, the locale and the variables `--judge-env` names, with the rubric and that target's section on standard input but
+for the rubric's "What to report" section, for at most `--judge-timeout` seconds (default 1800). Its program and any
+argument naming an existing file are made absolute first. The empty directory and the short environment keep the
+checkout and other credentials out of its way; they are no filesystem or network isolation, which is the caller's to
+arrange. It must print exactly one valid assessment per candidate, with a reason, as the rubric asks; a target whose
+answer is incomplete after one retry, or that times out, is reported as not judged, and Ctrl-C, SIGTERM or SIGHUP stops
+the judges and writes the report of what was judged. report.md then lists the level-3 overlaps with the judge's reason,
+quoted and cut to 300 characters, and the rubric's suggested action. Nothing here is a gate: the exit status is 0
+whatever is found, 2 for a usage or Git error, existing output files or too many targets, and 1 when a target could not
+be judged.
 """
 from __future__ import annotations
 
@@ -86,9 +89,11 @@ CONTINUATION_LINES = 200  # a declaration's header goes on at column 0 for at mo
 OVERLAP = ("exact", "equivalent", "target_from_candidate", "candidate_from_target", "shared_core")
 RELATIONS = OVERLAP + ("related", "unrelated", "uncertain")
 # The suggested actions, as the table in RUBRIC.md words them.
+DUPLICATES = ("; if both stay documented and public, a graph pull request lists the new one under `duplicates` on the "
+              "existing page's row, so that the batch gives the two one page")
 ACTION = {
-    "exact": "Drop it and cite the existing result, or derive one from the other in a line",
-    "equivalent": "Drop it and cite the existing result, or derive one from the other in a line",
+    "exact": "Drop it and cite the existing result, or derive one from the other in a line" + DUPLICATES,
+    "equivalent": "Drop it and cite the existing result, or derive one from the other in a line" + DUPLICATES,
     "target_from_candidate": "Derive it from the existing result, or drop it and cite that",
     "candidate_from_target": "Keep it if it generalizes the existing result, and consider deriving that from it",
     "shared_core": "Factor the shared core into one public lemma, or cite the existing result in the new proof when it "
@@ -100,18 +105,29 @@ PRIVATE_ACTION = ("Make one copy public, use it in both places and delete the ot
 PROVE_WANTED = ("Prove the wanted statement itself, keeping its name and its page: a proof takes the place of the "
                 "wanted statement it moves")
 UNPROVED = "Keep it: the existing statement is not proved, so there is nothing to cite"
-GRAPH_LINE = ("Name the page's article id on the pull request's `Graph:` line: the batch links a planned page only "
-              "when that line names it, and otherwise gives the declaration a second page; naming it does not make "
-              "the batch link it")
+GRAPH_LINE = ("Name the page's article id on the pull request's `Graph:` line. Without it the batch gives the "
+              "declaration a second page; with it the batch links the page when it can tell that the declaration "
+              "states it, and otherwise leaves the page for an editor")
 EQUIVALENT = ("Check the two statements clause by clause. Link only if the declaration states the page's main result "
               "exactly and records its prerequisites; otherwise keep the page planned and record the verified "
               "relationship")
+EQUIVALENT_DECLARATION = ("Check the two statements clause by clause. Name the page on the `Graph:` line only if the "
+                          "declaration states the page's main result exactly and records its prerequisites; otherwise "
+                          "leave the page planned, and record the verified relationship as a counterpart in a graph "
+                          "pull request")
 PAGE_EQUIVALENT = ("Check the two statements clause by clause: if they state the same result, act as for `exact`; "
-                   "otherwise keep both, listing one under the other's `## Proof depends on` when its proof uses it")
+                   "otherwise keep both, and when a planned page's proof uses the other result, list that result's "
+                   "page under the planned page's `## Proof depends on`")
 HOLD = ("Leave the page planned; do not link or retire it on this match. Check the hold and its recorded repair "
         "first")
-PAGE_TWICE = ("The declaration already has a page, so two pages state one result: retire one of them with a "
-              "move-ledger row (`replaced_by`), as One page per result says")
+HOLD_DECLARATION = (HOLD + ". If the declaration is the hold's repair and states the page's main result, name the page "
+                    "on the `Graph:` line, so that the batch leaves it to an editor rather than giving the declaration "
+                    "a second page")
+STALE_LINK = ("The page's row names a Lean declaration but credits none: relink the row to a declaration that states "
+              "the page, or remove the stale link, before recording a counterpart (docs/cards.md, Counterparts)")
+PAGE_TWICE = ("The declaration already has a page, so two pages state one result (One page per result): keep its own "
+              "page true in this pull request, and retire one of the two in a graph pull request with a move-ledger "
+              "row (`replaced_by`), or open a page-problem issue for it")
 GRAPH_LINE_PART = ("Name the page on the `Graph:` line only if the declaration states it, alone or with others; "
                    "otherwise leave the page to its own declaration")
 # A new wanted statement.
@@ -132,15 +148,17 @@ WANTED_EQUIVALENT = ("Do not add the wanted statement, as the theorem proves it 
                      "relationship")
 WANTED_STRONGER = ("Do not add the wanted statement: prove the statement from the theorem in a library module, or keep "
                    "its page planned with the theorem as a counterpart with relation `stronger`")
-WANTED_PAGE = ("In this pull request, link the planned page's row to the wanted statement, keeping its article id, so "
-               "that the sync gives the statement no second page")
+WANTED_PAGE = ("Link the planned page's row to the wanted statement, keeping its article id, so that the sync gives "
+               "the statement no second page: in this pull request if it is a graph pull request, which runs the "
+               "scoped sync, and otherwise by naming the page on the `Graph:` line")
 # A declaration the target branch already has, or a result in a library the target's library may not import.
 CHANGED = ("Keep it in this pull request, as other code may use it; derive it from the existing result or deprecate it "
-           "in a separate pull request")
+           "in a separate pull request" + DUPLICATES)
 OTHER_LIBRARY = ("Move the existing result to a library that both may import and use it in both places, or keep both "
                  "and say why in the description")
 # A planned page.
 PAGE_SAME = "Leave the page out and use the existing page, repointing the pull request's own links to it"
+PAGE_SAME_HELD = PAGE_SAME + ", and move the page's hold to that page if the hold is still needed"
 PAGE_SAME_EDITED = ("Two pages state one result: keep one and retire the other with a move-ledger row (`replaced_by`), "
                     "repointing every link to it")
 PAGE_SAME_UNPAGED = ("Link the page to the theorem once the theorem's Lean records the page's prerequisites; until "
@@ -154,10 +172,12 @@ PAGE_WEAKER_THEOREM = ("Record the theorem as a counterpart with relation `stron
 PAGE_STRONGER = ("Keep it; a planned existing page whose proof uses this result may list it under "
                  "`## Proof depends on`")
 PAGE_STRONGER_THEOREM = "Keep it, and record the theorem as a counterpart with relation `weaker`"
-PAGE_SHARED = "Keep both; if one page's proof uses the shared fact, list the other under `## Proof depends on`"
+PAGE_SHARED = ("Keep both; when a planned page's proof uses the shared fact, list the other page under the planned "
+               "page's `## Proof depends on`")
 PAGE_SHARED_THEOREM = "Keep it, and record the theorem as a counterpart with relation `variant`"
 ACTIONS = [*ACTION.values(), PRIVATE_ACTION, PROVE_WANTED, UNPROVED, PAGE_TWICE, GRAPH_LINE, GRAPH_LINE_PART,
-           EQUIVALENT, PAGE_EQUIVALENT, HOLD, WANTED_EQUIVALENT, WANTED_PAGED,
+           EQUIVALENT, EQUIVALENT_DECLARATION, PAGE_EQUIVALENT, HOLD, HOLD_DECLARATION, STALE_LINK, PAGE_SAME_HELD,
+           WANTED_EQUIVALENT, WANTED_PAGED,
            WANTED_UNPAGED, SECOND_WANTED, WANTED_PRIVATE, WANTED_KEEP, WANTED_STRONGER, WANTED_PAGE, CHANGED,
            OTHER_LIBRARY, PAGE_SAME, PAGE_SAME_EDITED, PAGE_SAME_UNPAGED, PAGE_WEAKER, PAGE_WEAKER_EDITED,
            PAGE_WEAKER_THEOREM, PAGE_STRONGER, PAGE_STRONGER_THEOREM, PAGE_SHARED, PAGE_SHARED_THEOREM]
@@ -245,7 +265,7 @@ NAME = r"[^\s(){}\[\]⦃⦄:,]+"
 HEAD = re.compile(r"\s*((?:(?:" + "|".join(MODIFIERS) + r")\s+)*)(\S+)\s+(" + NAME + ")")
 
 
-LEXEME = re.compile(r"/-|--|\"|'")
+LEXEME = re.compile(r"/-|--|(?<![\w'.])r#*\"|\"|'")
 DELIMITER = re.compile(r"/-|-/")
 STRING = re.compile(r'"(?:\\.|[^"\\])*"', re.S)
 CHAR = re.compile(r"'(?:\\.|[^'\\])'")
@@ -281,6 +301,9 @@ def mask(text: str) -> tuple[str, str, dict[int, str], list[tuple[int, int]]]:
         elif lexeme == '"':
             literal = STRING.match(text, start)
             end, comment = literal.end() if literal else n, False
+        elif lexeme[0] == "r":  # a raw string, r"…" or r#"…"#, which has no escapes
+            close = text.find('"' + lexeme[1:-1], match.end())
+            end, comment = n if close < 0 else close + len(lexeme) - 1, False
         else:
             literal = CHAR.match(text, start)
             if not literal or (start and (text[start - 1].isalnum() or text[start - 1] in "_'.")):
@@ -307,10 +330,6 @@ def squeezed(text: str, literals: list[tuple[int, int]], start: int, end: int) -
     while k < len(literals) and literals[k][0] < end:
         inside.append(literals[k])
         k += 1
-    if not inside:
-        part = text[start:end]
-        return "\n".join(re.sub(r"(?<=\S)\s{2,}", " ", line.rstrip()) for line in part.split("\n")
-                         if line.strip()), " ".join(part.split())
     pieces, held, i = [], [], start
     mark = next(chr(c) for c in range(0xE000, 0xF900) if chr(c) not in text[start:end])  # a character not in it
     for a, b in inside:
@@ -482,6 +501,102 @@ def attribute_lines(code: str, offsets: list[int]) -> set[int]:
     return out
 
 
+OPENERS = ("(", "[", "{", "⦃")
+FIELD_HEAD = re.compile(r"[()\[\]{}⦃⦄]|\bwhere\b|:=")
+FIELD_NAME = re.compile(r"[^\W\d][\w'!?₀-₉]*|«[^»]*»")
+NO_FIELD = KEYWORDS | MODIFIERS | {"where", "extends", "by", "do", "in", "let", "letI", "have", "haveI", "show", "fun",
+                                  "calc", "if", "then", "else", "match", "deriving"}
+
+
+def after_binders(text: str) -> str:
+    """What follows the names and bracketed binders at the start of a field's text: `: T`, `:= v`, `:: …` or ``."""
+    while True:
+        text = text.lstrip()
+        if text[:1] in OPENERS:
+            depth, k = 0, 0
+            for k, c in enumerate(text):
+                depth += (c in "([{⦃") - (c in ")]}⦄")
+                if depth == 0:
+                    break
+            text = text[k + 1:]
+        elif (name := FIELD_NAME.match(text)) and name.group() not in NO_FIELD:
+            text = text[name.end():]
+        else:
+            return text
+
+
+def field_line(text: str, extends: bool, constructor: bool = True) -> list[str]:
+    """The fields one field line declares: every name of each bracketed group typed with `:`, or a plain field's
+    first name, after a constructor's `mk ::` if any; a field given only a default when the structure extends
+    nothing."""
+    words = text.split()
+    while words and words[0] in MODIFIERS:
+        words.pop(0)
+    text, out = " ".join(words), []
+    if text[:1] in OPENERS:
+        while text[:1] in OPENERS:
+            inner, names = text[1:].lstrip(), []
+            while (name := FIELD_NAME.match(inner)) and name.group() not in NO_FIELD:
+                names.append(name.group())
+                inner = inner[name.end():].lstrip()
+            if inner.startswith(":") and not inner.startswith("::") and (not inner.startswith(":=") or not extends):
+                out += names
+            depth, k = 0, 0
+            for k, c in enumerate(text):  # past this group
+                depth += (c in "([{⦃") - (c in ")]}⦄")
+                if depth == 0:
+                    break
+            text = text[k + 1:].lstrip()
+        return out
+    name = FIELD_NAME.match(text)
+    if not name or name.group() in NO_FIELD:
+        return out
+    tail = after_binders(text[name.end():])
+    if tail.startswith("::"):  # the constructor; a field may follow it on its line
+        return field_line(tail[2:].strip(), extends, False) if constructor else out
+    return [name.group()] if tail.startswith(":") and (not tail.startswith(":=") or not extends) else out
+
+
+def field_names(body: str) -> list[str]:
+    """The fields a `structure` or `class` command (masked) declares, as Autoform's index lists them
+    (autoform_cli.lean._fields) in their usual forms: a parent its header names (`extends toA : A`), then the field
+    lines after `where`, which start at the column of the first one; a deeper line goes on with a field, and a
+    shallower one ends them, as does `deriving`."""
+    depth, where = 0, None
+    for token in FIELD_HEAD.finditer(body):
+        if token.group() in "([{⦃":
+            depth += 1
+        elif token.group() in ")]}⦄":
+            depth -= 1
+        elif depth <= 0:
+            where = token
+            break
+    header = body[:where.start()] if where else body
+    extends = re.search(r"\bextends\b", header)
+    out = re.findall(r"([^\W\d][\w'!?₀-₉]*)\s*:(?![:=])", header[extends.end():]) if extends else []
+    if where is None:
+        return out
+    first, *rest = body[where.end():].split("\n")
+    column = None
+    if first.strip():
+        out += field_line(first, bool(extends))
+        column = where.end() - body.rfind("\n", 0, where.end()) - 1 + len(first) - len(first.lstrip())
+    for line in rest:
+        text = re.sub(r"@\[[^\]]*\]", " ", line).strip()
+        if not text:
+            continue
+        indent = len(line) - len(line.lstrip())
+        if column is None:
+            if re.fullmatch(r"[^\W\d][\w']*\s*(?:\([^)]*\))?\s*::", text):
+                continue  # the constructor, alone on its line
+            column = indent
+        if indent < column or text.split()[0] == "deriving":
+            break
+        if indent == column:
+            out += field_line(text, bool(extends))
+    return [n for n in out if n not in NO_FIELD]
+
+
 def declarations(text: str, path: str) -> list[dict]:
     """The declarations of one Lean file, named by their namespaces as Lean 4 scopes them (one scope per name
     component), private when marked so or, in a `module` file, when neither marked `public` nor in a `public
@@ -550,7 +665,9 @@ def declarations(text: str, path: str) -> list[dict]:
                     "statement": statement, "compared": compared,
                     "variables": " ".join(applicable(groups, statement, maps)),
                     "docstring": docs.get(doc_line, "") if doc_line in docs else "",
-                    "proof": body[stop:len(body.rstrip())], "complete": not re.search(r"\b(sorry|admit)\b", body)})
+                    "proof": body[stop:len(body.rstrip())], "complete": not re.search(r"\b(sorry|admit)\b", body),
+                    "fields": [f"{full}.{f}" for f in field_names(body[head.end():])] if kind in ("structure", "class")
+                    else []})
     return out
 
 
@@ -569,7 +686,7 @@ def library_rows(items: list[tuple[str, str]]) -> tuple[list[tuple[dict, dict]],
         for d in declarations(text, path):
             names[d["name"]] = d["kind"]
             if is_library(d):
-                d = {k: v for k, v in d.items() if k not in ("proof", "complete", "compared")}
+                d = {k: v for k, v in d.items() if k not in ("proof", "complete", "compared", "fields")}
                 out.append((d, {f: tokens(d[f]) for f in Library.FIELDS}))
     return out, names
 
@@ -599,7 +716,7 @@ END_TYPES = {"pdf", "latex", "html", "lean", "generic"}
 MATHLIB = "https://github.com/leanprover-community/mathlib4"
 DEFAULTS = {"object": {"type": "lean", "uri": "../.."}}  # blueprint/links/_defaults.json, which a test compares
 NO_ROW = {"id": None, "state": "planned", "name": None, "kind": None, "not_ready": False, "held": False,
-          "held_name": None, "others": []}
+          "held_name": None, "others": [], "linked": False}
 STATEMENT_SECTIONS = {"statement", "definition", "setting"}
 PREREQUISITES = {"depends on", "proof depends on", "informally uses"}
 LINK_TARGET = re.compile(r"\]\(\s*(?:<([^<>\n]*)>|([^\s()<>]+))")
@@ -720,8 +837,10 @@ def module_file(module: str) -> str:
 
 
 def legacy_name(module: str, name: str, names_in) -> str | None:
-    """sync_wiki.legacy_lean_name: the one declaration of the module's file, whose names `names_in(file)` gives, whose
-    last name component is the name's; None when there is none or more than one."""
+    """sync_wiki.legacy_lean_name: the one declaration of the module's file, whose names (structure and class fields
+    included) `names_in(file)` gives, whose last name component is the name's; None when there is none or more than
+    one. Like the Lean index it counts each full name once; the index keeps one occurrence of a full name, preferring
+    a public one, so a name private in this module and public in another may resolve differently (none on main)."""
     last = name.split(".")[-1]
     found = list(dict.fromkeys(n for n in names_in(module_file(module)) if n.split(".")[-1] == last))
     return found[0] if len(found) == 1 else None
@@ -734,13 +853,15 @@ def row_state(row: dict) -> dict:
     for a row flagged as Mathlib's, "other" for a row whose Lean links credit nothing (several, or stated elsewhere),
     and "planned" for a row with no such link; any other link is a reference. With the kind it records, whether it
     is a node still to expand or holds a declaration back, and the declarations it lists as duplicates or holds back
-    ("others"), which have its page, but not the one it holds back ("held_name"), which has none. A legacy row's name
+    ("others"), which have its page, but not the one it holds back ("held_name"), which has none, and whether it
+    links a Lean declaration at all, as cards.lean_linked reads it ("linked"; a counterpart belongs only on a page
+    whose row links none). A legacy row's name
     is resolved by page_rows. A value of the wrong type raises TypeError, AttributeError or ValueError. A row
     whose only Lean link is an unflagged Mathlib reference reads as planned, as for sync_wiki.page_owner, where
     graph_batch.page_state sees a Lean link; main has none."""
     extensions = row.get("extensions", {})
     own, autoform = extensions.get(OWN, {}), extensions.get(AUTOFORM, {})
-    ours, mathlib, elsewhere = [], [], False
+    ours, mathlib, elsewhere, linked = [], [], False, False
     for end in row.get("object", []):
         end = end if "uri" in end else {**DEFAULTS["object"], **end}  # the links folder's defaults
         role, uri, location = end.get("role"), end.get("uri"), end.get("location")
@@ -749,6 +870,7 @@ def row_state(row: dict) -> dict:
         elif end["type"] == "lean" and location is None:
             elsewhere = elsewhere or (role == "states" and not is_project(uri))
         elif end["type"] == "lean":
+            linked = linked or location.get("declaration") is not None  # cards.lean_linked
             name = location.get("declaration") if location.get("declaration", "").strip() else None
             if name and is_project(uri):
                 ours.append((name, role))
@@ -761,7 +883,8 @@ def row_state(row: dict) -> dict:
     out = {"id": row.get("id"), "kind": own.get("kind") if own.get("kind") in KINDS else None,
            "not_ready": bool(autoform.get("not_ready")), "held": "held" in own, "state": "planned", "name": None,
            "held_name": held["declaration"] if isinstance(held, dict) and isinstance(held.get("declaration"), str)
-           else None, "others": [n for n in (listed if isinstance(listed, list) else []) if isinstance(n, str) and n]}
+           else None, "others": [n for n in (listed if isinstance(listed, list) else []) if isinstance(n, str) and n],
+           "linked": linked or (not row.get("object") and "module" in own and "name" in own)}
     states = list(dict.fromkeys(n for n, role in ours if role == "states"))
     names = list(dict.fromkeys(n for n, _ in ours))
     if autoform.get("mathlib") is True:
@@ -804,7 +927,7 @@ def page_rows(rev: str) -> dict[str, dict]:
                 out[page] = state
     legacy = {p: r for p, r in out.items() if r["state"] == "legacy"}
     texts = read_blobs(rev, list({module_file(r["module"]) for r in legacy.values()}))
-    found = {f: [d["name"] for d in declarations(t, f)] for f, t in texts.items()}
+    found = {f: [n for d in declarations(t, f) for n in [d["name"], *d["fields"]]] for f, t in texts.items()}
     for p, r in legacy.items():
         out[p] = dict(r, name=legacy_name(r["module"], r["name"], lambda f: found.get(f, [])))
     return out
@@ -1007,8 +1130,8 @@ def branch(base: str, head: str, library: str, max_targets: int | None = None) -
     theorems = [r[0] for r in rows]
     # A row that names a declaration that exists credits it; one that names nothing that exists credits nothing. A
     # legacy row's name is the declaration page_rows found at head, if any.
-    page_targets = [t for t in page_targets if not (t["state"] == "atlas" and t["name"] in names or
-                                                    t["state"] == "legacy" and t["name"])]
+    page_targets = [dict(t, stale=t["state"] in ("atlas", "legacy")) for t in page_targets
+                    if not (t["state"] == "atlas" and t["name"] in names or t["state"] == "legacy" and t["name"])]
     if max_targets is not None and len(targets) + len(page_targets) > max_targets:
         raise TooManyTargets(len(targets) + len(page_targets))
 
@@ -1085,8 +1208,9 @@ def candidates(b: dict) -> list[dict]:
         # public one, or a wanted statement.
         paged = t["kind"] == "theorem_wanted" or (t["docstring"] and not t["private"])
         query = tokens(" ".join([t["name"], t["docstring"], t["statement"]]))
-        pages = ranked(lib.page_index.scores(query), lambda i: lib.pages[i]["state"] == "planned" and lib.pages[i][
-            "path"] not in own_pages and lib.pages[i]["id"] not in own_ids)[:PAGE_K] if planned and paged else []
+        pages = ranked(lib.page_index.scores(query), lambda i: lib.pages[i]["state"] == "planned" and not lib.pages[i][
+            "linked"] and lib.pages[i]["path"] not in own_pages and lib.pages[i]["id"] not in own_ids)[
+            :PAGE_K] if planned and paged else []
         queries.append({"target": t, "candidates": [lib.theorems[i] for i in top],
                         "scope": [lib.theorems[i] for i in scope], "pages": [lib.pages[i] for i in pages]})
     for t in targets:
@@ -1145,12 +1269,20 @@ def quoted(value) -> str:
 
 def page_kind(page: dict) -> str:
     """What a page is, in words: planned, with what it records, or the page of which declaration."""
+    if page.get("stale"):
+        return (f"page whose row names {page['name'] or 'a declaration'} by "
+                f"{'the module and name an earlier sync wrote' if page['state'] == 'legacy' else 'a Lean link'}, "
+                "which credits no declaration at the head")
     if page["state"] == "planned":
         notes = [f"records the kind {page['kind']}" if page["kind"] else "", "a node still to expand"
                  if page["not_ready"] else "", "holds a declaration back" if page["held"] else ""]
-        return ", ".join(["planned page (no Lean link)"] + [n for n in notes if n])
+        head = "page whose row names a Lean declaration only by a reference and credits none" if page.get(
+            "linked") else "planned page (no Lean link)"
+        return ", ".join([head] + [n for n in notes if n])
     if page["state"] in ("atlas", "legacy") and page["name"]:
         return f"page of the {page.get('declaration_kind') or 'declaration'} {page['name']}"
+    if page["state"] == "legacy":
+        return "page whose module and name, which an earlier sync wrote, match no single declaration"
     if page["state"] == "mathlib":
         return f"page of Mathlib's {page['name'] or 'declaration'}"
     return "page whose Lean links credit no declaration"
@@ -1298,13 +1430,18 @@ def judge(command: str, prompt: str, labels: list[str], env: tuple[str, ...] = (
 def action(target: dict, candidate: dict, relation: str) -> str:
     """The rubric's suggested action for an overlap of a target with a candidate, checked in the order of the rubric's
     table: page targets, `theorem_wanted` targets, then declarations. A hold (a page holding a declaration back) is no
-    page credit, and `equivalent` is no licence to link a page."""
+    page credit, `equivalent` is no licence to link a page, and a counterpart goes only on a page whose row links no
+    Lean declaration."""
     same, page = relation in ("exact", "equivalent"), "path" in candidate
     held = candidate["held"] if page else candidate.get("held_on")
     if "path" in target:
         edited = target["old_path"] is not None
+        if relation == "exact" and target["held"] and not edited and not held and (page or candidate.get("page")):
+            return PAGE_SAME_HELD
         if (target["held"] or held) and relation in ("exact", "equivalent", "target_from_candidate"):
             return HOLD
+        if target.get("linked") and not page and not (same and candidate.get("page")):
+            return STALE_LINK
         if relation == "equivalent":
             return PAGE_EQUIVALENT if page or candidate.get("page") else EQUIVALENT
         if page:
@@ -1317,7 +1454,7 @@ def action(target: dict, candidate: dict, relation: str) -> str:
                 "shared_core": PAGE_SHARED_THEOREM}[relation]
     elsewhere = candidate.get("private") and candidate.get("file") != target["file"]
     if target["kind"] == "theorem_wanted":
-        if held and same:
+        if held and relation in ("exact", "equivalent", "target_from_candidate"):
             return HOLD
         if page:
             return (WANTED_PAGE if relation == "exact" else EQUIVALENT) if same else WANTED_KEEP
@@ -1332,10 +1469,10 @@ def action(target: dict, candidate: dict, relation: str) -> str:
         return WANTED_STRONGER if relation == "target_from_candidate" else WANTED_KEEP
     if page:
         if held or target.get("held_on"):
-            return HOLD
+            return HOLD_DECLARATION
         if same and target.get("page"):
             return PAGE_TWICE if relation == "exact" else PAGE_EQUIVALENT
-        return (GRAPH_LINE if relation == "exact" else EQUIVALENT) if same else GRAPH_LINE_PART
+        return (GRAPH_LINE if relation == "exact" else EQUIVALENT_DECLARATION) if same else GRAPH_LINE_PART
     if candidate["kind"] == "theorem_wanted":
         return PROVE_WANTED if same or relation == "candidate_from_target" else UNPROVED
     if elsewhere and relation != "shared_core":
@@ -1383,8 +1520,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", help="the revision new items are counted from (default: merge base of --head and "
                                        "--main)")
     parser.add_argument("--out", type=Path, help="output directory (default: a new temporary directory)")
-    parser.add_argument("--judge", help="a tool-free command that reads one target's prompt and prints the rubric's "
-                                        "JSON")
+    parser.add_argument("--judge", help="a command that runs a model without tools on one target's prompt and prints "
+                                        "the rubric's JSON")
     parser.add_argument("--judge-env", default="", help="comma-separated variables the judge needs, such as its API "
                                                          "key; it gets no others beyond PATH, HOME and the locale")
     parser.add_argument("--judge-timeout", type=float, default=1800, help="seconds per judge call (default 1800)")
