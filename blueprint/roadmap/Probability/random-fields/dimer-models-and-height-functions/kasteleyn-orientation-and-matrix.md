@@ -18,7 +18,7 @@ $$
 \prod_{j=1}^k \frac{\phi(w_j b_j)}{\phi(w_{j+1} b_j)} = (-1)^{k+1} \qquad (w_{k+1} := w_1).
 $$
 
-On subgraphs of $\mathbb{Z}^2$ (where every bounded face is a $4$-cycle, $k = 2$, so $(-1)^{k+1} = -1$), weighting horizontal edges by $1$ and vertical edges by $i$ satisfies this condition: $\frac{1 \cdot 1}{i \cdot i} = -1$.
+On a subgraph of $\mathbb{Z}^2$ all of whose bounded faces are unit squares (so $k = 2$ and $(-1)^{k+1} = -1$), for example the grid graph of a simply connected union of unit squares, weighting horizontal edges by $1$ and vertical edges by $i$ satisfies this condition: $\frac{1 \cdot 1}{i \cdot i} = -1$.
 
 ## Depends on
 
