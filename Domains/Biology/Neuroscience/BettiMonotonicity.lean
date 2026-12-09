@@ -18,7 +18,7 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 ## Main results
 
-`Domains.Biology.BettiMonotonicity.euler_characteristic_and_betti_monotonicity`
+`Domains.Biology.Neuroscience.BettiMonotonicity.euler_characteristic_and_betti_monotonicity`
 proves the graph Euler identity and the two possible Betti increments along supplied
 single-edge-deletion filtrations of a finite nonempty weighted complete graph with
 positive, pairwise distinct edge weights. The proof uses chain-space dimensions,
@@ -26,14 +26,14 @@ rank–nullity, and the dimension formula for a sum and intersection of subspace
 
 ## Supporting lemmas
 
-`Domains.Biology.BettiMonotonicity.chain_rank`,
-`Domains.Biology.BettiMonotonicity.chain_rank_zero`,
-`Domains.Biology.BettiMonotonicity.chain_rank_one`,
-`Domains.Biology.BettiMonotonicity.graph_cycles_zero`,
-`Domains.Biology.BettiMonotonicity.graph_boundaries_one`,
-`Domains.Biology.BettiMonotonicity.graph_ranks`,
-`Domains.Biology.BettiMonotonicity.graph_euler`,
-`Domains.Biology.BettiMonotonicity.graph_deletion`
+`Domains.Biology.Neuroscience.BettiMonotonicity.chain_rank`,
+`Domains.Biology.Neuroscience.BettiMonotonicity.chain_rank_zero`,
+`Domains.Biology.Neuroscience.BettiMonotonicity.chain_rank_one`,
+`Domains.Biology.Neuroscience.BettiMonotonicity.graph_cycles_zero`,
+`Domains.Biology.Neuroscience.BettiMonotonicity.graph_boundaries_one`,
+`Domains.Biology.Neuroscience.BettiMonotonicity.graph_ranks`,
+`Domains.Biology.Neuroscience.BettiMonotonicity.graph_euler`,
+`Domains.Biology.Neuroscience.BettiMonotonicity.graph_deletion`
 compute the graph chain dimensions and control single-edge deletion.
 
 Source: M. K. Chung, H. Lee, A. DiChristofano, H. Ombao and V. Solo,
@@ -44,7 +44,7 @@ Theorem 1 and its proof. https://doi.org/10.1162/netn_a_00091
 
 @[expose] public section
 
-namespace Domains.Biology.BettiMonotonicity
+namespace Domains.Biology.Neuroscience.BettiMonotonicity
 
 open WantedExt.Biology.GraphFiltrationWanted MathlibExt.Topology.TDA
 
@@ -327,4 +327,4 @@ public theorem euler_characteristic_and_betti_monotonicity {V : Type*}
       omega
 
 
-end Domains.Biology.BettiMonotonicity
+end Domains.Biology.Neuroscience.BettiMonotonicity
