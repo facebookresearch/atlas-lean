@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/AlgebraicGeometry/FunctionFieldGenus.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f3c0da079877f498d4b6ee00c300fe0a7a181c779257723105564e7eae509899", "rationale": "Move the integral adeles and base-field algebra out of FaltingsWanted, give the coordinatewise membership criterion, and realize the scalar tower and the genus quotient by integral and principal adeles."}
+    {"path": "MathlibExt/AlgebraicGeometry/FunctionFieldGenus.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "934934ef95762cb720e524356e380c983694d00c86cfbb40b62faac1bcd8c70f", "rationale": "Move the integral adeles and base-field algebra out of FaltingsWanted, provide the coordinatewise membership criterion, and realize the scalar tower and genus quotient. State the bundled function-field hypothesis and the chosen-base finrank convention for the quotient by integral and principal adeles."}
   ]
 }

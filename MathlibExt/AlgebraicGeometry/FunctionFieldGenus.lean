@@ -99,11 +99,11 @@ Source: derived here. -/
     {x : Adele K F} : x ∈ integralAdele K F ↔ ∀ v, x v ∈ v := Iff.rfl
 
 set_option linter.dupNamespace false in
-/-- **Adelic genus over the chosen base field.** For a finite extension $F/K(t)$, take the
-$K$-dimension of the adelic class space $\mathcal A_F/(\mathcal A_F(0)+F)$, with $F$ embedded
-diagonally. This is the LeanEval convention. It gives the classical function-field genus when
-$K$ is the full constant field (Stichtenoth, Corollary 1.5.5); it need not do so for smaller
-$K$. The natural-valued finite rank is zero for an infinite-dimensional quotient.
+/-- **Adelic genus over the chosen base field.** Let $F$ be a bundled function field over $K$
+(`[BundledFunctionField K F]`), finite over $K(t)$. Its genus is the $K$-finrank of
+$\mathcal A_F/(\mathcal A_F(0)+F)$, where $\mathcal A_F(0)$ is the subspace of integral adeles
+and $F$ denotes its image under the principal embedding $f \mapsto (f)_v$. This natural-valued
+finrank is zero if the quotient is infinite-dimensional over $K$.
 
 Source: leanprover/lean-eval, revision 38361be, problem `faltings`. -/
 noncomputable def genus [BundledFunctionField K F] : ℕ :=
@@ -111,11 +111,10 @@ noncomputable def genus [BundledFunctionField K F] : ℕ :=
     (Adele K F ⧸ integralAdele K F ⊔ (IsScalarTower.toAlgHom K F _).toLinearMap.range)
 
 set_option linter.dupNamespace false in
-/-- **Adelic dimension formula over the chosen base.** The LeanEval genus of $F/K$ equals the
-$K$-finrank of the adeles modulo the sum of the integral adeles and the principal image of $F$.
-The formula is unconditional for this convention: neither this identity nor its comparison with
-the index of specialty changes the scalar field to the field of constants. The classical genus
-formula uses that full constant field (Stichtenoth, Corollary 1.5.5).
+/-- **Adelic dimension formula over the chosen base.** Let $F$ be a bundled function field over
+$K$ (`[BundledFunctionField K F]`), finite over $K(t)$. Then `genus K F` equals the $K$-finrank
+of the adeles modulo the sum of the integral adeles and the image of the principal embedding
+$f \mapsto (f)_v$. The finrank is zero if this quotient is infinite-dimensional over $K$.
 
 Source: leanprover/lean-eval, revision 38361be, problem `faltings`. -/
 theorem genus_eq [BundledFunctionField K F] :
