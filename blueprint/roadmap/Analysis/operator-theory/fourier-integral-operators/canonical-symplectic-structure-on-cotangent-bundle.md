@@ -24,13 +24,13 @@ Integral curves $(x(t), \xi(t))$ of $H_f$ satisfy Hamilton's equations $\dot{x}_
 
 ## Depends on
 
-- [Symplectic 2-form fields](../../../Geometry/complex-and-symplectic-geometry/darboux-s-theorem/is-symplectic-on.md)
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md)
+- [Symplectic 2-form fields](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/darboux-s-theorem/is-symplectic-on.md)
+- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/poisson-bracket.md)
 
 ## Proof depends on
 
-- [Symplectic 2-form fields](../../../Geometry/complex-and-symplectic-geometry/darboux-s-theorem/is-symplectic-on.md)
-- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md)
+- [Symplectic 2-form fields](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/darboux-s-theorem/is-symplectic-on.md)
+- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/liouville-arnold-theorem/poisson-bracket.md)
 
 ## Sources
 
