@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.DivisorInDyadicIntervalErdosProblem446Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #446, https://www.erdosproblems.com/446 (status
-SOLVED). UnsolvedMath record UM-30006876 (`EP-446`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006876 (`EP-446`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Densities are natural densities (`Set.HasDensity`, MathlibExt); they exist because membership
 depends only on the residue modulo the product of the `d ∈ (n, 2n)`. The growth rate is Ford's `δ(n)

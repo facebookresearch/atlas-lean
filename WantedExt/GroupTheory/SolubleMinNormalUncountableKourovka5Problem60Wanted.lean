@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.SolubleMinNormalUncountableKourovka5Problem60Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.60 (B.
-Hartley). UnsolvedMath record UM-00700339 (`KOU-5.60`), dataset ulamai/UnsolvedMath v1.8.0.
+Hartley). UnsolvedMath record UM-00700339 (`KOU-5.60`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Soluble is Mathlib's `Group.IsSolvable`. The minimum condition for normal subgroups (Min-n) is the
 absence of a strictly descending sequence `N 0 > N 1 > ⋯` of normal subgroups.

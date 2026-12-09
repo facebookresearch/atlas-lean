@@ -20,11 +20,13 @@ For $x \ne x'$ the truncated products collide with probability $\Pr_a[(ax)|_i = 
 
 The following forms for an arbitrary hash family are derived here and are not stated in the cited source. Let $(h_s)_s$ be a family $\mathrm{In} \to \mathrm{Out}$ with $\Pr_s[h_s(x) = h_s(x')] \le 1/|\mathrm{Out}|$ for $x \ne x'$, and $f : \mathrm{In} \to \mathrm{Im}$ a function on finite sets. For every $x$, the probability over $s$ that some $x' \ne x$ with $f(x') = f(x)$ has $h_s(x') = h_s(x)$ is at most $\min\big(1, (|f^{-1}(f(x))| - 1)/|\mathrm{Out}|\big)$. Consequently, for $x \sim p$ and every predicate $\phi(s, x) \in \{0, 1\}$, $H(\phi(s, x) \mid s, f(x), h_s(x)) \le \sum_x p(x) \min\big(1, (|f^{-1}(f(x))| - 1)/|\mathrm{Out}|\big)$, and if for each $\ell \in \{1, \dots, L\}$ a family with $\ell$ output bits is used, the average over $\ell$ of these conditional entropies is at most $\big(\mathbb{E}_{x \sim p}[\log_2|f^{-1}(f(x))|] + 2\big)/L$, since $\sum_{\ell} \min(1, (N - 1)2^{-\ell}) \le \log_2 N + 2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Conditional entropy of a finite joint law](../../../../entropy-and-mutual-information/conditional-entropy-and-mutual-information/finite-conditional-entropy.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Universal hash family](../../../../../ComputerScience/data-structures/hashing/universal-hashing/is-universal.md)
 

@@ -2,12 +2,14 @@
 
 An uncountable cardinal $\kappa$ is **supercompact** if, for every cardinal $\lambda\geq\kappa$, there is a normal fine ultrafilter on $P_\kappa(\lambda)$. Here $P_\kappa(\lambda)$ consists of the subsets of the initial ordinal of $\lambda$ of cardinality less than $\kappa$; fineness and normality use the conventions of the linked definition. This defines a property of $\kappa$, not an assertion that such a cardinal exists.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Normal fine ultrafilter](normal-fine-ultrafilter.md).
 - [Subsets of size less than the given cardinal](../../infinitary-combinatorics/clubs-stationary-sets-and-normal-ideals/subsets-of-lambda-of-size-less-than-kapp.md).
 
-## Proof depends on
+Proof prerequisites:
 
 None: this is the ultrafilter definition.
 

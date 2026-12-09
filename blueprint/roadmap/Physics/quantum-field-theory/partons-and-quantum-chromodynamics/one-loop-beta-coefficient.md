@@ -16,14 +16,6 @@ For $SU(3)$ color with $n_f$ active quark flavors, perturbation theory identifie
 
 At $n_f=16$ the numerator is $1$; at $n_f=17$ it is $-1$. Thus the coefficient never vanishes for an integer flavor count, and is positive precisely for $n_f\le 16$. These boundary values test the arithmetic convention; they are not physical flavor thresholds.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Particle Data Group, [*Quantum Chromodynamics* (2024)](https://pdg.lbl.gov/2024/reviews/rpp2024-rev-qcd.pdf), §9.1 for $C_A=3$ and $T_R=1/2$; §9.1.1, Eq. (9.3) for the coefficient in this convention.

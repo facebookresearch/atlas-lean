@@ -1,8 +1,8 @@
 # Neutral clonal drift and fixation time in a 1D stem-cell niche
 
-In a one-dimensional periodic niche (such as an intestinal crypt base) of $N \ge 2$ equipotent stem cells undergoing neutral nearest-neighbor replacement at rate $\lambda > 0$ per cell, a contiguous clone of size $k_0$ fixes with probability $k_0 / N$, reaches absorption in mean time $k_0(N - k_0)/(2\lambda)$, and fixes from a single stem cell in conditional mean time $(N^2 - 1)/(6\lambda)$.
+For the clone-size walk below, the fixation probability is $k_0/N$, the mean absorption time is $k_0(N-k_0)/(2\lambda)$, and the conditional mean fixation time from one cell is $(N^2-1)/(6\lambda)$.
 
-**Setting.** Consider $N \ge 2$ stem cells arranged on the discrete ring $\mathbb{Z} / N\mathbb{Z}$. Each stem cell independently divides at rate $\lambda > 0$ and replaces its left or right nearest neighbor with equal probability $1/2$. Starting from a contiguous labelled arc of $k_0 \in \{1, \dots, N - 1\}$ stem cells, the clone remains contiguous until absorption at $0$ (extinction) or $N$ (monoclonal fixation). At every interior size $k \in \{1, \dots, N - 1\}$, the two clone–background interfaces contribute equal total expansion and contraction rates $q_{k, k+1} = q_{k, k-1} = \lambda$, so the clone size $K(t)$ is a symmetric continuous-time simple random walk on $\{0, 1, \dots, N\}$ with jump rate $\lambda$ in each direction and total exit rate $2\lambda$. Let $\tau = \inf\{t \ge 0 : K(t) \in \{0, N\}\}$ be the absorption time.
+**Setting.** Let $N\ge2$, $\lambda>0$ and $0<k_0<N$. Let $K$ start at $k_0$ on $\{0,\ldots,N\}$, jump from each interior size to each neighbour at rate $\lambda$, and be absorbed at $0$ or $N$. Let $\tau$ be its first hitting time of $\{0,N\}$.
 
 **Theorem (1D niche neutral drift to monoclonality).** For every $N \ge 2$, $\lambda > 0$, and $k_0 \in \{1, \dots, N - 1\}$:
 
@@ -16,14 +16,6 @@ $$\mathbb{E}[\tau \mid K(0) = k_0] = \frac{k_0(N - k_0)}{2\lambda}.$$
 $$\mathbb{E}[\tau \mid K(\tau) = N,\ K(0) = k_0] = \frac{N^2 - k_0^2}{6\lambda},$$
 
 which for a single labelled stem cell ($k_0 = 1$) gives $\mathbb{E}[\tau \mid K(\tau) = N,\ K(0) = 1] = (N^2 - 1) / (6\lambda)$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
