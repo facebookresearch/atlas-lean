@@ -22,12 +22,6 @@ In the independent-letter model on at least two letters with all probabilities p
 - [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md): the simple dominant eigenvalue and the spectral gap.
 - [Independence of σ-fields, random variables and events](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md): the independent-letter case.
 
-## Proof
-
-The suffix transition matrix at $t=0$ is primitive: after enough appended letters any feasible suffix can follow any other, by primitivity of $P$. The simple eigenvalue equal to $1$ at $t=0$ extends analytically to $\lambda(t)$ near zero. The logarithm of the dominant term of $\mu B(t)^K\mathbf 1$ is $K\log\lambda(t)$ plus an analytic term of bounded size. Its first two derivatives per transition at zero therefore equal $p$ and $c_1$. In Fourier inversion on $[-\pi,\pi]$, the strong lattice condition bounds the matrix power geometrically on compact sets away from zero. Near zero, the analytic eigenprojection and the expansion $\log\lambda(i\theta)=ip\theta-c_1\theta^2/2+O(|\theta|^3)$ give the centered Gaussian integral after scaling by $\sqrt K$. Integrating the cubic error against the Gaussian gives the uniform error stated above.
-
-For independent letters choose $b\ne h_m$. From the suffix consisting only of $b$ there are positive-probability closed walks of the same length labeled $b^{m+\ell}$ and $Hb^\ell$. The first has zero occurrences, the second exactly one. An occurrence ending in the final $b$ padding is impossible; an earlier occurrence crossing into $H$ from the initial padding would force $H$ to have a period $d$ with its first $d$ letters all $b$, hence to be entirely $b$. If $B(i\theta)$ had an eigenvalue on the unit circle, equality in the triangle inequality for a corresponding eigenvector would force every transition to agree in phase with that eigenvalue, after the phases of its endpoints are included. The two equal-length closed walks then give $e^{i\theta}=1$. This is excluded on the stated range of nonzero $\theta$.
-
 ## Sources
 
 - M. Régnier and W. Szpankowski, *On Pattern Frequency Occurrences in a Markovian Sequence*, Algorithmica 22 (1998), 631–649, Theorem 2.2(iii), equation (23) and §3.3C, <https://doi.org/10.1007/PL00009244>. The point-probability statement here uses the explicit lattice condition, not primitivity alone.
