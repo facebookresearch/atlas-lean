@@ -6147,6 +6147,51 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(f"error: --merged {path} cannot be checked: {problem}", result.stderr)
 
+    def test_main_merged_back_into_a_tree_line_gives_nothing(self) -> None:
+        # Push 22's tree 40 merged main (push 21) back into its line under a subject that is no `Merge branch`: a merge
+        # of trees on the line of trees the next push merges. Everything it brings is already on main's own first-parent
+        # line, so it gives nothing, and the list reads the tree's own pull requests around it; a merge on the line whose
+        # second parent is not on main still stops the list (test_a_merge_of_trees_within_a_merge_of_trees_stops_the_list).
+        self.lean_only_merges()
+        self.git("switch", "-q", "-c", "trees")
+        self.git("switch", "-q", "-c", "topic-11")
+        self.write("eleven.txt", "Eleven.\n")
+        self.commit("Pull request 11")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/topic-11", "topic-11")
+        self.git("switch", "-q", "main")
+        self.git("switch", "-q", "-c", "earlier-trees")
+        self.git("switch", "-q", "-c", "topic-12")
+        self.write("twelve.txt", "Twelve.\n")
+        self.commit("Pull request 12")
+        self.git("switch", "-q", "earlier-trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #12 from someone/topic-12", "topic-12")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge tree 39 into main (internal-main push 21)", "earlier-trees")
+        pushed = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge main (internal-main push 21) into tree-40", "main")
+        back = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "-c", "topic-13")
+        self.write("thirteen.txt", "Thirteen.\n")
+        self.commit("Pull request 13")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #13 from someone/topic-13", "topic-13")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge tree 40 into main (internal-main push 22)", "trees")
+        listed = self.merged_list(self.base)["merged"]
+        self.assertEqual([entry["number"] for entry in listed], [1, 2, 3, 4, 12, 11, 13])
+        self.assertNotIn(back, [entry["commit"] for entry in listed])
+        self.assertEqual(self.merged_list(self.base, pushed)["merged"], listed[:5])
+        # read_merged, which make --merged and verify --merged run, accepts exactly the list the script prints.
+        head = self.git("rev-parse", "HEAD")
+        path = self.merged_file(self.merged_list(self.base))
+        check = subprocess.run([sys.executable, "-c", "import sys; from pathlib import Path; sys.path.insert(0, 'scripts'); "
+                                "import graph_batch as batch; "
+                                f"print(len(batch.read_merged(Path({path!r}), {self.base!r}, {head!r}).merged))"],
+                               cwd=self.root, capture_output=True, text=True)
+        self.assertEqual((check.returncode, check.stdout), (0, "7\n"), check.stderr)
+
     def test_a_merged_pr_list_that_drops_or_bends_a_merge_is_refused(self) -> None:
         # The list is git's own entries: make and verify refuse one that leaves out, renumbers or moves a merge queue's
         # merge, names a commit outside the range or twice, a kind its commit is not, or is not oldest first, before
