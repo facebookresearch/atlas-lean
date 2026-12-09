@@ -64,4 +64,29 @@ theorem stableModels_self_and_mutual_negation (p q : ℕ) (hpq : p ≠ q) :
       ∀ M, IsStableModel [(p, [], [q]), (q, [], [p])] M ↔ M = {p} ∨ M = {q} :=
   ⟨no_self p, mutual_negation p q hpq⟩
 
+/-- Over the singleton atom set `{p}`, the normal program with its only rule
+`p ← not p` has no stable model. The empty candidate has the fact reduct with
+least model `{p}`; the candidate `{p}` has the empty reduct with empty least model.
+Thus neither candidate is the least model of its own reduct.
+
+Sources: M. Gelfond and V. Lifschitz, "The stable model semantics for logic
+programming" (1988), §§2–3, https://www.cs.utexas.edu/~vl/papers/stable.ps;
+V. Lifschitz, "Foundations of logic programming" (1996), §§3.1, 3.8,
+https://www.cs.utexas.edu/~vl/papers/flp.ps. -/
+theorem selfNegation_no_stableModel (p : ℕ) :
+    let P : StableModelExistenceInstance := [(p, [], [p])]
+    (∀ M : Finset ℕ, ¬ IsStableModel P M) ∧
+      reduct P ∅ = [[(p, true)]] ∧
+      close (reduct P ∅) ∅ = {p} ∧
+      reduct P {p} = [] ∧
+      close (reduct P {p}) ∅ = ∅ := by
+  intro P
+  have h0 : reduct P ∅ = [[(p, true)]] := by simp [P, reduct]
+  have h1 : reduct P {p} = [] := by simp [P, reduct]
+  refine ⟨fun M hM => no_self p ⟨M, hM⟩, h0, ?_, h1, ?_⟩
+  · rw [h0]
+    simpa using close_facts [p]
+  · rw [h1]
+    simpa using close_facts []
+
 end MetaMathlibExt.Complexity.NPComplete.StableModelExistence
