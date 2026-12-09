@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Abelianization.Defs
 public import Mathlib.GroupTheory.Index
-public import WantedExt.GroupTheory.OutFreeGroupShared
+public import MathlibExt.GroupTheory.OutFreeGroupSharedDefs
 
 @[expose] public section
 
@@ -32,8 +32,8 @@ https://aimath.org/WWN/outerauto/outerauto.pdf, Problem 3.2 (with Problem 3.1). 
 UM-20001644 (`AIM-GEOMETRIC_GROUP_THEORY-0153`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Out(Fₙ) = Aut(Fₙ) / Inn(Fₙ)` is the `OutFreeGroup n` of
-`WantedExt/GroupTheory/OutFreeGroupShared.lean` (`Inn(Fₙ)` is the normal closure of the image of
-`MulAut.conj`, that image itself), shared with the other `Out(Fₙ)` entries. Only `n ≥ 5` is
+`MathlibExt/GroupTheory/OutFreeGroupSharedDefs.lean` (`Inn(Fₙ)` is the normal closure of the image
+of `MulAut.conj`, that image itself), shared with the other `Out(Fₙ)` entries. Only `n ≥ 5` is
 formalized, where the answer is no: `Out(Fₙ)` has Property (T) (Kaluba-Kielak-Nowak for `n ≥ 6`,
 Kaluba-Nowak-Ozawa for `n = 5`), Property (T) passes to finite-index subgroups, and a countable
 group with Property (T) has finite abelianization, each step as printed in the sources quoted in the
