@@ -16,6 +16,10 @@ $$
 
 ## Proof depends on
 
+- [Posterior mul marginal](posterior-mul-marginal.md)
+
+## Proof outline
+
 Let $p_0(y)$ be the posterior mass of spin $0$ and put $s(y)=3p_0(y)-1$. The marginal expectation of $sf$ is the difference of means on the left. Apply Cauchy–Schwarz and use $\mathbb E_m[s^2]\le 12 A$.
 
 ## Sources

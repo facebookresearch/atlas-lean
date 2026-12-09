@@ -18,6 +18,8 @@ No supercriticality assumption is needed for this limit to exist.
 
 - [Reconstruction advantage as an average of conditional-law distances](advantage-as-mean-conditional-distance.md)
 
+## Proof outline
+
 A single random transition, independent of the root given the current observation, grows the boundary by one level. Applying it to each conditional law and to their marginal cannot increase their total variation distances.
 
 ## Sources

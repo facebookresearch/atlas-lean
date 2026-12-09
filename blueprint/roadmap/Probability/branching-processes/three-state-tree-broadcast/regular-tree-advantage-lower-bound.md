@@ -16,6 +16,8 @@ At every depth $n\ge 0$ the advantage satisfies $a_n\ge 1/(3C)$. The bound is po
 
 - [A score inequality for three-state reconstruction advantage](score-inequality-for-advantage.md)
 
+## Proof outline
+
 Give color $0$ score $2$ and each other color score $-1$. Sum these scores over the observed boundary, counting multiplicities. Conditional on root color $i$, the sum has mean $(b\lambda)^n$ times the score of $i$. Its mean under the uniform root is zero, and its second moment is at most $C(b\lambda)^{2n}$. The score inequality bounds the squared difference between the color-$0$ mean and the marginal mean by $12a_n$ times this second moment.
 
 ## Sources
