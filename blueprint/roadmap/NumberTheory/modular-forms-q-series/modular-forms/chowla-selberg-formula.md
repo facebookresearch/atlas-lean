@@ -25,7 +25,7 @@ Proof. By [Kronecker's limit formula at $s = 0$](kronecker-limit-formula-imagina
 $\zeta_K(0) = -h/w$ and $\zeta_K'(0) = -\frac{1}{12w} \sum_c \log F(\mathfrak{a}_c)$. The factorization
 [$\zeta_K(s) = \zeta(s) L(s, \chi)$](../../zeta-l-functions/dirichlet-l-functions/dedekind-zeta-quadratic-field-factorization.md),
 which persists from $\operatorname{Re} s > 1$ to all of $\mathbb{C}$ as an identity of meromorphic functions, by the
-[identity theorem](../../../Geometry/complex-and-symplectic-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md) on the complement of their poles, a connected open set, with
+[identity theorem](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md) on the complement of their poles, a connected open set, with
 $\zeta(0) = -\frac{1}{2}$ and $\zeta'(0) = -\frac{1}{2} \log 2\pi$ (the case $a = 1$ of [Lerch's formula](../../zeta-l-functions/dirichlet-l-functions/lerch-formula-hurwitz-zeta.md)),
 gives $L(0, \chi) = 2h/w$ and $\zeta_K'(0) = -\frac{h}{w} \log 2\pi - \frac{1}{2} L'(0, \chi)$. The character $\chi$ is not
 the principal character modulo $|D|$: for that character
@@ -50,7 +50,7 @@ $\frac{1}{h} \sum_c \log(4\pi \operatorname{Im}(\tau_c) |\eta(\tau_c)|^4) = \fra
 - [Dedekind zeta function of a quadratic field as $\zeta(s) L(s, \chi_D)$](../../zeta-l-functions/dirichlet-l-functions/dedekind-zeta-quadratic-field-factorization.md)
 - [Lerch's formula for the Hurwitz zeta function at $s = 0$](../../zeta-l-functions/dirichlet-l-functions/lerch-formula-hurwitz-zeta.md), for $\zeta(0) = -\frac{1}{2}$ and $\zeta'(0) = -\frac{1}{2} \log 2\pi$, its case $a = 1$
 - [The derivative at $s = 0$ of a Dirichlet $L$-function through the gamma function](../../zeta-l-functions/dirichlet-l-functions/dirichlet-l-derivative-at-zero-gamma.md)
-- [Identity theorem for holomorphic maps](../../../Geometry/complex-and-symplectic-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md), for extending $\zeta_K(s) = \zeta(s) L(s, \chi)$ and the formula for the principal character from $\operatorname{Re} s > 1$
+- [Identity theorem for holomorphic maps](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md), for extending $\zeta_K(s) = \zeta(s) L(s, \chi)$ and the formula for the principal character from $\operatorname{Re} s > 1$
 
 ## Sources
 
