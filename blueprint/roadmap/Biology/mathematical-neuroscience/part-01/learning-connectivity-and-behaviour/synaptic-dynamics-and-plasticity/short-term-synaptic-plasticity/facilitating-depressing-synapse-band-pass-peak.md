@@ -14,21 +14,13 @@ $$
 E_{\mathrm{mf}}(f) = A\, u_{\mathrm{mf}}(f)\, x_{\mathrm{mf}}(f) = \frac{A U(1 + f\tau_F)}{1 + U f(\tau_F + \tau_D) + U f^2 \tau_F \tau_D}.
 $$
 
-1. If $\tau_F(1 - U) > U\tau_D$, then $E_{\mathrm{mf}}$ is strictly unimodal on $(0, \infty)$: it increases strictly on $(0, f^*)$ and decreases strictly on $(f^*, \infty)$, attaining a unique band-pass maximum at the positive root
+1. If $\tau_F(1 - U) > U\tau_D$, then $E_{\mathrm{mf}}$ is strictly unimodal on $(0, \infty)$: it increases strictly on $(0, f^*)$ and decreases strictly on $(f^*, \infty)$, attaining a unique band-pass maximum at
 
     $$
     f^* = \frac{1}{\tau_F}\left(\sqrt{\frac{\tau_F(1 - U)}{U\tau_D}} - 1\right) > 0.
     $$
 
 2. If $\tau_F(1 - U) \le U\tau_D$, then $E_{\mathrm{mf}}'(f) < 0$ for all $f > 0$, so the synapse acts as a low-pass filter on $(0, \infty)$.
-
-**Derivation.** Differentiating $E_{\mathrm{mf}}(f)$ yields
-
-$$
-E_{\mathrm{mf}}'(f) = \frac{A U\bigl[\tau_F(1 - U) - U\tau_D - 2 U\tau_D\tau_F f - U\tau_D\tau_F^2 f^2\bigr]}{\bigl(1 + U f(\tau_F + \tau_D) + U f^2\tau_F\tau_D\bigr)^2}.
-$$
-
-The quadratic numerator in $f$ has strictly negative leading and linear coefficients ($-U\tau_D\tau_F^2 < 0$ and $-2U\tau_D\tau_F < 0$), so it is strictly decreasing on $[0, \infty)$. Hence it has a unique positive root $f^*$ if and only if its value at $f = 0$, namely $\tau_F(1 - U) - U\tau_D$, is strictly positive; completing the square $U\tau_D(1 + f\tau_F)^2 = \tau_F(1 - U)$ gives the closed form for $f^*$.
 
 ## Expansion
 
