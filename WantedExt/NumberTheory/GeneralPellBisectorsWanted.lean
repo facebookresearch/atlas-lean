@@ -30,42 +30,13 @@ public import MathlibExt.NumberTheory.RationalBisectorParametrization
 public import MathlibExt.NumberTheory.NegativePellAdditionFormulas
 public import MathlibExt.NumberTheory.GeneralPellBisectorsExistsStrictlyPrimitiveDvdIffSplit
 public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictPrimitiveExponentLeClassNumber
+public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictlyPrimitivePow
+public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictPrimitivePrimesEqSplitInsertTwo
+public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationIntSolution
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Integer solutions of the bisector equation.** For a natural number $d > 1$ such that
-$x^2 - d y^2 = -1$ has an integer solution, let $(X, Y)$ be its solution in positive integers
-with $Y$ least, and define integers $f^{(d)}_k$ and $g^{(d)}_k$ by
-$f^{(d)}_k + g^{(d)}_k \sqrt{d} = (X + Y \sqrt{d})^k$ for natural numbers $k$. Let $a, b, c$ be
-integers with $|a| \ne |b|$ and
-$$(a - c)^2 (b^2 + 1) = (b - c)^2 (a^2 + 1).$$
-Then there is $s \in \{1, -1\}$ such that one of the following holds: there are a square-free
-natural number $d > 1$ for which $x^2 - d y^2 = -1$ has an integer solution and natural numbers
-$m, n > 0$ such that $(a, b, c)$ or $(b, a, c)$ equals
-$$s \left(f^{(d)}_{(2m-1)(2n-1)}, \ f^{(d)}_{(2m-1)(2n+1)}, \
-g^{(d)}_{(2m-1) 2n} / g^{(d)}_{2m-1}\right);$$
-or there is a natural number $n > 0$ such that $(a, b, c)$ or $(b, a, c)$ equals
-$$s \left(f^{(2)}_{2n-1}, \ -f^{(2)}_{2n+1}, \ f^{(2)}_{2n}\right).$$
-
-Here $g^{(d)}_{(2m-1) 2n} / g^{(d)}_{2m-1}$ is the integer quotient; the division is exact.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 3 (`integers-2024-A111-thm-3`). -/
-public theorem_wanted bisector_equation_int_solution (a b c : ℤ) (hab : |a| ≠ |b|)
-    (h : (a - c) ^ 2 * (b ^ 2 + 1) = (b - c) ^ 2 * (a ^ 2 + 1)) :
-    ∃ s : ℤ, (s = 1 ∨ s = -1) ∧
-      ((∃ d m n : ℕ, 1 < d ∧ Squarefree d ∧ (∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) ∧ 0 < m ∧
-          0 < n ∧
-          let t : ℤ × ℤ × ℤ := (s * negPellF d ((2 * m - 1) * (2 * n - 1)),
-            s * negPellF d ((2 * m - 1) * (2 * n + 1)),
-            s * (negPellG d ((2 * m - 1) * (2 * n)) / negPellG d (2 * m - 1)))
-          (a, b, c) = t ∨ (b, a, c) = t) ∨
-        ∃ n : ℕ, 0 < n ∧
-          let t : ℤ × ℤ × ℤ := (s * negPellF 2 (2 * n - 1), -(s * negPellF 2 (2 * n + 1)),
-            s * negPellF 2 (2 * n))
-          (a, b, c) = t ∨ (b, a, c) = t)
 
 
 open Classical in
@@ -144,25 +115,6 @@ theorem strictPrimitiveExponent_two_seven : strictPrimitiveExponent 2 7 = 1 := b
     Nat.find_min' hp.2 ⟨Nat.one_pos, 3, 1, ⟨1, -1, by norm_num⟩, by norm_num⟩
   omega
 
-/-- **Powers of strictly primitive solutions.** Let $d > 1$ be a square-free integer, $p$ an odd
-prime, and $m, n > 0$ natural numbers. Write elements of $\mathbb{Z}[\sqrt{d}]$ as $u + v\sqrt{d}$
-with integers $u, v$, and let $N(u + v\sqrt{d}) = u^2 - d v^2$ be the norm. If
-$a = u + v\sqrt{d}$ satisfies $|N(a)| = p^m$ with $u$ and $d v$ coprime, then
-$a^n = u' + v'\sqrt{d}$ satisfies $|N(a^n)| = p^{mn}$ with $u'$ and $d v'$ coprime; that is, $a^n$
-gives a strictly primitive solution of $|x^2 - d y^2| = p^{mn}$.
-
-The source states this without $p \ne 2$, and it fails for $p = 2$: for $d = 3$ and
-$a = 1 + \sqrt{3}$ we have $N(a) = -2$, but $a^2 = 4 + 2\sqrt{3}$ and $\gcd(4, 6) = 2$. The sign
-$\pm$ in the source's equation (14) is dropped.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 3(b)
-(`integers-2024-A111-prop-3`). -/
-public theorem_wanted strictlyPrimitive_pow (d : ℤ) (hd : 1 < d) (hsq : Squarefree d) (p : ℕ)
-    (hp : p.Prime) (hp2 : p ≠ 2) (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (a : ℤ√d)
-    (ha : IsCoprime a.re (d * a.im)) (hN : |a.norm| = (p : ℤ) ^ m) :
-    IsCoprime (a ^ n).re (d * (a ^ n).im) ∧ |(a ^ n).norm| = (p : ℤ) ^ (m * n)
-
 /-- **Strictly primitive primes are the split primes.** Let $d > 1$ be a square-free integer, let
 $K$ be any number field of degree $2$ over $\mathbb{Q}$ containing an element $s$ with $s^2 = d$,
 and let $\mathcal{O}_K$ be its ring of integers. Suppose that $d \equiv 1 \pmod 8$, or that
@@ -185,27 +137,6 @@ public theorem_wanted strictPrimitivePrimes_eq_split (d : ℤ) (hd : 1 < d) (hsq
     (hcase : d % 8 = 1 ∨ (d % 8 = 5 ∧ ∀ u : (NumberField.RingOfIntegers K)ˣ,
       ((u : NumberField.RingOfIntegers K) : K) ∈ Algebra.adjoin ℤ {s}) ∨ d % 4 = 2) :
     strictPrimitivePrimes d =
-      {p : ℕ | p.Prime ∧
-        ((Ideal.span {(p : ℤ)}).primesOver (NumberField.RingOfIntegers K)).ncard = 2}
-
-/-- **Strictly primitive primes are 2 and the split primes.** Let $d > 1$ be a square-free
-integer, let $K$ be any number field of degree $2$ over $\mathbb{Q}$ containing an element $s$
-with $s^2 = d$, and let $\mathcal{O}_K$ be its ring of integers. Suppose that $d \equiv 5 \pmod 8$
-and that some unit of $\mathcal{O}_K$ does not lie in $\mathbb{Z}[s]$ (equivalently, the
-fundamental unit of $K$ does not lie in $\mathbb{Z}[s]$). Then $S(d)$, the set of primes $p$ for
-which $|x^2 - d y^2| = p^l$ has an integral solution with $x$ and $d y$ coprime for some integer
-$l > 0$, consists of $2$ together with the primes $p$ that split in $K$, that is, for which
-exactly two prime ideals of $\mathcal{O}_K$ lie over $p\mathbb{Z}$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 8(b)
-(`integers-2024-A111-thm-8`). -/
-public theorem_wanted strictPrimitivePrimes_eq_split_insert_two (d : ℤ) (hd : 1 < d)
-    (hsq : Squarefree d) (K : Type*) [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2)
-    (s : K) (hs : s ^ 2 = d) (h5 : d % 8 = 5)
-    (hη : ∃ u : (NumberField.RingOfIntegers K)ˣ,
-      ((u : NumberField.RingOfIntegers K) : K) ∉ Algebra.adjoin ℤ {s}) :
-    strictPrimitivePrimes d = insert 2
       {p : ℕ | p.Prime ∧
         ((Ideal.span {(p : ℤ)}).primesOver (NumberField.RingOfIntegers K)).ncard = 2}
 

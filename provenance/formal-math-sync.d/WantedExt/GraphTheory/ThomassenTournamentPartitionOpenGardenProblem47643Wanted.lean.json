@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/ThomassenTournamentPartitionOpenGardenProblem47643Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "e10db143a1bbceac356f7a1e26e484421fac362a90170daf93537adfaa622fb1", "rationale": "Import the tournament definitions from their proved MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "eb926143eb04e9adbb143df0cf0254aafbd2ca1ece26145f1828e0e5be05db08"}
+  ]
+}

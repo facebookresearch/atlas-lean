@@ -35,7 +35,7 @@ chain is compact.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 18.92 (A. N. Skiba). UnsolvedMath record
-UM-00701521 (`KOU-18.92`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701521 (`KOU-18.92`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Classes of groups are isomorphism-closed predicates on groups in `Type` (`GroupClass`, as in the
 WantedExt module for Kourovka 12.97); a formation consists of finite groups, contains the trivial
@@ -257,9 +257,9 @@ private theorem not_compact {u : Set.Icc (0 : ℝ) 1} (hu : 0 < u.1) :
     incl_trans hle hleJ
   exact not_incl_cutSet hsu hle'
 
-/-- **Non-algebraic complete lattices of formations exist.** There is a set $\Theta$ of classes of
-groups that is a complete lattice of formations of finite groups and is not algebraic; that is,
-Kourovka Problem 18.92(a) has a positive answer.
+/-- **Existence of a non-algebraic complete lattice of formations, as a statement.** There is a set
+$\Theta$ of classes of groups that is a complete lattice of formations of finite groups and is not
+algebraic; that is, Kourovka Problem 18.92(a) has a positive answer.
 
 The Kourovka Notebook (21st issue) answers 18.92(a) "Yes", by an AI-generated solution confirmed by
 A. N. Skiba (Kinyon–Urban, 2026): for a set $S$ of primes let $\mathfrak{F}_S$ be the class of

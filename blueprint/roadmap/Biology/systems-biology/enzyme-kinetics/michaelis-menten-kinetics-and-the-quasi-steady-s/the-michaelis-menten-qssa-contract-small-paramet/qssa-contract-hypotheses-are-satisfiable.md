@@ -17,34 +17,26 @@ For $T > 0$ the window $[0, t_S T]$ has positive length, so every $\delta \in (0
 genuine instance of both clauses of the
 [QSSA contract](qssacontract.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Slow time scale of substrate depletion](slow-time-scale.md)
 - [Solution of the reduced problem on a slow-time window](is-reduced-solution-on.md)
 - [Solution of the Michaelis–Menten system on a time window](is-solution-on.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [For K > 0 a positive reduced solution passes through every s₀ > 0](../exists-reduced-solution.md)
 - [Global nonnegative trajectories exist from nonnegative data](../global-positive-trajectories-of-the-michaelis-me/exists-is-solution-nonneg.md)
 - [A global solution solves the system on every window](is-solution-on-2.md)
 - [Reduced vector field in slow time](reduced-field.md)
 
-## Expansion
-
-For (1), take the positive solution $\bar S$ of $\bar S' = -k_2\bar S/(K_M + \bar S)$ through $s_0$
-(it exists because $K_M > 0$) and set $u(\theta) = \bar S((s_0 + K_M)\theta/k_2)/s_0$; the chain rule
-and $(s_0 + K_M)/s_0 = 1 + \kappa$ give $u' = -(1 + \kappa)u/(\kappa + u)$, the reduced field, at
-every $\theta$, and $u(0) = 1$.
-
-For (2), take the global nonnegative solution $(s, c, e, p)$ with data $(s_0, 0, e_0, 0)$. Its total
-enzyme $e + c$ stays $e_0$, so $c \le e_0$; $s$ starts positive and stays positive. A global solution
-with $e(0) + c(0) = e_0$ is a window solution on every window, in particular on $[0, t_S T]$.
-
 ## Sources
 
-- The reduced trajectory is the linear state/time rescaling of
-  [existence of a positive reduced solution through $s_0$](../exists-reduced-solution.md).
+- The reduced trajectory is
+  [existence of a positive reduced solution through $s_0$](../exists-reduced-solution.md)
+  applied at $K = \kappa$ and $k_2 = 1 + \kappa$, started at $1$.
   The full trajectory is the restriction of
   [global nonnegative existence](../global-positive-trajectories-of-the-michaelis-me/exists-is-solution-nonneg.md)
   at initial data $(s_0,0,e_0,0)$, using the

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/LacunaryEssentialComponentErdosProblem37Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "17cae1e96206a861d910debe31a9f77182f510c4f8c826b3511e83422f656410", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "51e17edc5607daab391dced93b737988c270fff95f449ee577e637538a28dab5"}
+  ]
+}

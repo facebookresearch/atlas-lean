@@ -9,3 +9,6 @@
 - [Triangle-freeness is testable with a constant number of queries](triangle-freeness-is-testable.md)
 - [Testing strict majority by sampling](testing-strict-majority-by-sampling.md)
 - [Linearity testing: amplification and three queries are necessary](linearity-testing-query-bounds.md)
+- [Bounded-degree graph property testing model](bounded-degree-graph-property-testing-model.md)
+- [Square-root query lower bound for bounded-degree bipartiteness testing](goldreich-ron-bipartiteness-testing-lower-bound.md)
+- [Alon–Fischer–Newman–Shapira characterization of testable dense graph properties](afns-regularity-characterization-of-dense-graph-testing.md)

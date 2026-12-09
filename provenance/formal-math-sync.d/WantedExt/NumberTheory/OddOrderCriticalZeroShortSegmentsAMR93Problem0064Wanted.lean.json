@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/OddOrderCriticalZeroShortSegmentsAMR93Problem0064Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3e6b6ec950e2cc07407e87e1e9f46808f07b085c3c939285be8e4efd428ed6ed", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 84b28be08 (Address Codex review on three WantedExt number-theory entries). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e9d720887641d2dc63788749dc41525070d4252f6a4ee2ffdac58cb039ab5f94"}
+  ]
+}

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.List.Count
 import Mathlib.Data.List.Forall2
@@ -540,7 +541,10 @@ public theorem spot_injective {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirli
   apply (Finite.surjective_iff_bijective.mp (stirlingTotalDisplacement_eq.spots_surjective hw)).1
   exact Fin.ext (Nat.add_right_cancel h)
 
-private theorem earlier_of_skipped {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w)
+/-- For a Stirling permutation read as a parking function, a skipped spot already has an
+occupant: if car `i` parks past the spot where car `j` parks, despite preferring that spot or one
+before it, then `j` arrived before `i`. -/
+public theorem earlier_of_skipped {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w)
     {i j : Fin (2 * n)} (hp : w i ≤ stirlingParkSpot w j)
     (hs : stirlingParkSpot w j < stirlingParkSpot w i) : j < i := by
   let q := parkSpots (stirlingPref w) j
@@ -588,7 +592,11 @@ private theorem spot_le_iff_lucky {n : ℕ} {w : Fin (2 * n) → ℕ}
   rw [spot_injective hw hji] at hj
   exact (Finset.mem_filter.mp hj).2
 
-private theorem spot_le_of_later {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w)
+/-- **An upper bound for an earlier car's parking spot.** Let $w$ be a Stirling permutation of
+order $n$, read as a parking function of length $2n$. Number cars and spots from $1$, and let
+$p(i)$ be the spot where car $i$ parks. For cars $i < j$, if $w_i \le p(j)$, then
+$p(i) \le p(j)$: spot $p(j)$ is still free when car $i$ arrives. -/
+public theorem spot_le_of_later {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w)
     {i j : Fin (2 * n)} (hij : i < j) (h : w i ≤ stirlingParkSpot w j) :
     stirlingParkSpot w i ≤ stirlingParkSpot w j :=
   le_of_not_gt (fun hs => (not_lt_of_ge hij.le) (earlier_of_skipped hw h hs))
@@ -1215,6 +1223,51 @@ public theorem stirlingLuckySet_card_eq_iff (n : ℕ) (w : Fin (2 * n) → ℕ)
         (fun _ _ h => Fin.ext (Nat.add_right_cancel h))
       _ = (lucky.image w).card := (Finset.card_image_of_injOn hinj).symm
       _ = n := by rw [hcover, Nat.card_Icc]; omega
+
+/-- Let `w` be a Stirling permutation of order `n`. If car $j+1$ is lucky, then
+$(j+1) + w_j \le 2n$. -/
+public theorem stirling_lucky_position_add_pref_le {n : ℕ} {w : Fin (2 * n) → ℕ}
+    (hw : IsStirlingPermutation n w) (j : Fin (2 * n)) (hj : j.val + 1 ∈ stirlingLuckySet w) :
+    j.val + 1 + w j ≤ 2 * n := by
+  classical
+  have hspot := mem_stirlingLuckySet_iff.mp hj
+  obtain ⟨hpos, htop⟩ := Finset.mem_Icc.mp (hw.1 j)
+  let lo := (Finset.Iio j).filter fun i => w i ≤ w j
+  let hi := (Finset.Iio j).filter fun i => ¬ w i ≤ w j
+  have hlow : lo.card ≤ (Finset.Ico 1 (w j)).card := by
+    apply Finset.card_le_card_of_injOn (stirlingParkSpot w) _
+      (ExtremelyLuckyDisplacement.spot_injective hw).injOn
+    intro i hi
+    obtain ⟨hij, hp⟩ := Finset.mem_filter.mp hi
+    have hl := Finset.mem_Iio.mp hij
+    have hp' : w i ≤ stirlingParkSpot w j := hspot.symm ▸ hp
+    have hlt := lt_of_le_of_ne (ExtremelyLuckyDisplacement.spot_le_of_later hw hl hp')
+      (fun he => hl.ne (ExtremelyLuckyDisplacement.spot_injective hw he))
+    exact Finset.mem_Ico.mpr ⟨(Finset.mem_Icc.mp (hw.1 i)).1.trans
+      (stirlingTotalDisplacement_eq.pref_le_spot hw.1 i), hspot ▸ hlt⟩
+  have hhigh : hi.card ≤ (Finset.Ioc (w j) n).card * 2 := by
+    have hmap : (↑hi : Set (Fin (2 * n))).MapsTo w (Finset.Ioc (w j) n) := by
+      intro i h
+      exact Finset.mem_Ioc.mpr ⟨lt_of_not_ge (Finset.mem_filter.mp h).2,
+        (Finset.mem_Icc.mp (hw.1 i)).2⟩
+    rw [Finset.card_eq_sum_card_fiberwise hmap]
+    calc
+      _ ≤ ∑ _v ∈ Finset.Ioc (w j) n, 2 := by
+        apply Finset.sum_le_sum
+        intro v hv
+        obtain ⟨hl, hu⟩ := Finset.mem_Ioc.mp hv
+        refine le_trans (Finset.card_le_card (s := hi.filter (fun i => w i = v))
+          (t := Finset.univ.filter (fun i => w i = v)) ?_)
+          (hw.2.1 v (Finset.mem_Icc.mpr ⟨by omega, hu⟩)).le
+        intro i h
+        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp h).2⟩
+      _ = _ := by simp
+  have hparts : lo.card + hi.card = (Finset.Iio j).card :=
+    Finset.card_filter_add_card_filter_not (s := Finset.Iio j) _
+  rw [Fin.card_Iio] at hparts
+  rw [Nat.card_Ico] at hlow
+  rw [Nat.card_Ioc] at hhigh
+  omega
 
 end
 

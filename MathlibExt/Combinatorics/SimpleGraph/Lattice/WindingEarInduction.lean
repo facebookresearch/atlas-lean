@@ -164,17 +164,28 @@ theorem wei_rayCount_trans (K : Set (Site 2)) (w : Site 2)
   simp only [Function.comp_apply, decide_eq_true_eq]
   exact wei_rayEdge_trans w z _ _
 
+/-- If `a` is a boundary dart of `K` with underlying dart `e` and orbit period `4`, then the edges
+of the face loop of `a` are the pairs of faces of the darts `(dartNext K)^[k] e` and
+`(dartNext K)^[k + 1] e` for `k = 0, 1, 2, 3`. -/
+private theorem wei_orbitLoop_edges_of_period_four (K : Set (Site 2))
+    (a : {e : Dart // IsBoundaryDart K e}) (e : Dart) (ha : a.1 = e)
+    (hper : dartOrbitPeriod K a = 4) :
+    (mpl_orbitLoop K a).edges
+      = [s(dartFace e, dartFace ((dartNext K)^[1] e)),
+          s(dartFace ((dartNext K)^[1] e), dartFace ((dartNext K)^[2] e)),
+          s(dartFace ((dartNext K)^[2] e), dartFace ((dartNext K)^[3] e)),
+          s(dartFace ((dartNext K)^[3] e), dartFace ((dartNext K)^[4] e))] := by
+  subst ha
+  rw [wei_mpl_orbitLoop_edges_eq, hper]
+  rfl
+
 /-- The edges of the face loop of the unit cell orbit based at the second dart. -/
 theorem wei_ucBase1_edges :
     (mpl_orbitLoop unitCell ucBase1).edges
       = [s((![0, -1] : Site 2), ![-1, -1]), s((![-1, -1] : Site 2), ![-1, 0]),
           s((![-1, 0] : Site 2), ![0, 0]), s((![0, 0] : Site 2), ![0, -1])] := by
-  rw [wei_mpl_orbitLoop_edges_eq, ucBase1_orbitPeriod]
-  change ((List.range 4).map (fun k => s(dartFace ((dartNext unitCell)^[k] ucDart1),
-      dartFace ((dartNext unitCell)^[k + 1] ucDart1)))) = _
-  rw [show (List.range 4) = [0, 1, 2, 3] from rfl]
-  simp only [List.map_cons, List.map_nil]
-  rw [show ((dartNext unitCell)^[0] ucDart1) = ucDart1 from rfl, it1_1, it1_2, it1_3, it1_4]
+  rw [wei_orbitLoop_edges_of_period_four unitCell ucBase1 ucDart1 rfl ucBase1_orbitPeriod,
+    it1_1, it1_2, it1_3, it1_4]
   rw [mpl_dartFace_ucDart1, mpl_dartFace_ucDart2, mpl_dartFace_ucDart3, mpl_dartFace_ucDart0]
 
 /-- The edges of the face loop of the unit cell orbit based at the third dart. -/
@@ -182,12 +193,8 @@ theorem wei_ucBase2_edges :
     (mpl_orbitLoop unitCell ucBase2).edges
       = [s((![-1, -1] : Site 2), ![-1, 0]), s((![-1, 0] : Site 2), ![0, 0]),
           s((![0, 0] : Site 2), ![0, -1]), s((![0, -1] : Site 2), ![-1, -1])] := by
-  rw [wei_mpl_orbitLoop_edges_eq, ucBase2_orbitPeriod]
-  change ((List.range 4).map (fun k => s(dartFace ((dartNext unitCell)^[k] ucDart2),
-      dartFace ((dartNext unitCell)^[k + 1] ucDart2)))) = _
-  rw [show (List.range 4) = [0, 1, 2, 3] from rfl]
-  simp only [List.map_cons, List.map_nil]
-  rw [show ((dartNext unitCell)^[0] ucDart2) = ucDart2 from rfl, it2_1, it2_2, it2_3, it2_4]
+  rw [wei_orbitLoop_edges_of_period_four unitCell ucBase2 ucDart2 rfl ucBase2_orbitPeriod,
+    it2_1, it2_2, it2_3, it2_4]
   rw [mpl_dartFace_ucDart2, mpl_dartFace_ucDart3, mpl_dartFace_ucDart0, mpl_dartFace_ucDart1]
 
 /-- The edges of the face loop of the unit cell orbit based at the fourth dart. -/
@@ -195,36 +202,22 @@ theorem wei_ucBase3_edges :
     (mpl_orbitLoop unitCell ucBase3).edges
       = [s((![-1, 0] : Site 2), ![0, 0]), s((![0, 0] : Site 2), ![0, -1]),
           s((![0, -1] : Site 2), ![-1, -1]), s((![-1, -1] : Site 2), ![-1, 0])] := by
-  rw [wei_mpl_orbitLoop_edges_eq, ucBase3_orbitPeriod]
-  change ((List.range 4).map (fun k => s(dartFace ((dartNext unitCell)^[k] ucDart3),
-      dartFace ((dartNext unitCell)^[k + 1] ucDart3)))) = _
-  rw [show (List.range 4) = [0, 1, 2, 3] from rfl]
-  simp only [List.map_cons, List.map_nil]
-  rw [show ((dartNext unitCell)^[0] ucDart3) = ucDart3 from rfl, it3_1, it3_2, it3_3, it3_4]
+  rw [wei_orbitLoop_edges_of_period_four unitCell ucBase3 ucDart3 rfl ucBase3_orbitPeriod,
+    it3_1, it3_2, it3_3, it3_4]
   rw [mpl_dartFace_ucDart3, mpl_dartFace_ucDart0, mpl_dartFace_ucDart1, mpl_dartFace_ucDart2]
 
 /-- For every base dart of the unit cell orbit, the origin has ray count one. -/
 theorem wei_unitCell_basepoint_rayCount (b : {e : Dart // IsBoundaryDart unitCell e})
     (hb : b.1 = ucDart0 ∨ b.1 = ucDart1 ∨ b.1 = ucDart2 ∨ b.1 = ucDart3) :
     jec_rayCount (![0, 0] : Site 2) (mpl_orbitLoop unitCell b) = 1 := by
-  rcases hb with h | h | h | h
-  · have hb0 : b = ucBase := Subtype.ext h
-    rw [hb0]; exact mpl_unitCell_rayCount_eq_one
-  · have hb1 : b = ucBase1 := Subtype.ext h
-    rw [hb1, wei_rayCount_of_perm (mpl_orbitLoop unitCell ucBase1) (mpl_orbitLoop unitCell ucBase)
-        (![0, 0] : Site 2) ?_]
-    · exact mpl_unitCell_rayCount_eq_one
-    · rw [wei_ucBase1_edges, jsf_unitCell_loop_edges]; decide
-  · have hb2 : b = ucBase2 := Subtype.ext h
-    rw [hb2, wei_rayCount_of_perm (mpl_orbitLoop unitCell ucBase2) (mpl_orbitLoop unitCell ucBase)
-        (![0, 0] : Site 2) ?_]
-    · exact mpl_unitCell_rayCount_eq_one
-    · rw [wei_ucBase2_edges, jsf_unitCell_loop_edges]; decide
-  · have hb3 : b = ucBase3 := Subtype.ext h
-    rw [hb3, wei_rayCount_of_perm (mpl_orbitLoop unitCell ucBase3) (mpl_orbitLoop unitCell ucBase)
-        (![0, 0] : Site 2) ?_]
-    · exact mpl_unitCell_rayCount_eq_one
-    · rw [wei_ucBase3_edges, jsf_unitCell_loop_edges]; decide
+  refine (wei_rayCount_of_perm (mpl_orbitLoop unitCell b) (mpl_orbitLoop unitCell ucBase)
+    (![0, 0] : Site 2) ?_).trans mpl_unitCell_rayCount_eq_one
+  have hb' : b = ucBase ∨ b = ucBase1 ∨ b = ucBase2 ∨ b = ucBase3 :=
+    hb.imp Subtype.ext (Or.imp Subtype.ext (Or.imp Subtype.ext Subtype.ext))
+  rcases hb' with rfl | rfl | rfl | rfl <;>
+    simp only [wei_ucBase1_edges, wei_ucBase2_edges, wei_ucBase3_edges,
+      jsf_unitCell_loop_edges] <;>
+    decide
 
 /-- Every boundary orbit of a single site has a winding witness: the site itself. -/
 theorem wei_singleton_windingWitness (v : Site 2)
@@ -345,7 +338,8 @@ theorem wei_holeBase_loop_edges :
     (mpl_orbitLoop bpc_holeRing bpc_holeBase).edges =
       [s((![0, -1] : Site 2), ![0, 0]), s((![0, 0] : Site 2), ![-1, 0]),
         s((![-1, 0] : Site 2), ![-1, -1]), s((![-1, -1] : Site 2), ![0, -1])] := by
-  rw [wei_mpl_orbitLoop_edges_eq, wei_holeBase_period]
+  rw [wei_orbitLoop_edges_of_period_four bpc_holeRing bpc_holeBase bpc_holeBase.1 rfl
+    wei_holeBase_period]
   have hf : ∀ k, dartFace ((dartNext bpc_holeRing)^[k] bpc_holeBase.1) =
       ![(rot90Fun^[k] ![1, 0]) 0 + negPart (-(rot90Fun^[k] ![1, 0]) 0)
           + negPart ((rot90Fun^[k] ![1, 0]) 1),
@@ -356,8 +350,9 @@ theorem wei_holeBase_loop_edges :
       wei_holeDart_face (bpc_holeDart_iterate bpc_holeDart0_hole k),
       wei_holeDart_iterate_tail bpc_holeDart0_hole k]
     rfl
-  simp only [List.range_succ, List.range_zero, List.nil_append, List.map_cons, List.map_nil,
-    List.cons_append, hf]
+  have hf0 := hf 0
+  simp only [Function.iterate_zero_apply] at hf0
+  simp only [hf, hf0]
   simp [rot90Fun, negPart]
 
 /-- `wei_WindingSaturatingWitness` is false. The orbit around the hole of `bpc_holeRing` (the four

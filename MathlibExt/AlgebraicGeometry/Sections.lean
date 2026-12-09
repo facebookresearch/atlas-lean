@@ -23,7 +23,7 @@ of_isAlgClosed.lean` and
 of_isAlgClosed.lean`
 in https://github.com/anthropics/fermats-last-theorem
 at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The source is machine-generated proof code built around a proof-extraction
 framework; the statements and proofs are reused here with that machinery
@@ -136,48 +136,9 @@ theorem AlgebraicGeometry.ext_of_forall_comp_eq_of_isAlgClosed
   · rw [Dense, ← Set.eq_univ_iff_forall]
     exact closure_closedPoints
   · intro x hx
-    have hxcl : IsClosed ({x} : Set X) := hx
-    have : LocallyOfFiniteType (X.fromSpecResidueField x) :=
-      isClosed_singleton_iff_locallyOfFiniteType.1 hxcl
-    have : LocallyOfFiniteType (X.fromSpecResidueField x ≫ fX) := inferInstance
-    set φ : CommRingCat.of κ ⟶ CommRingCat.of (X.residueField x) :=
-      Spec.preimage (X.fromSpecResidueField x ≫ fX) with hφdef
-    have hφ : Spec.map φ = X.fromSpecResidueField x ≫ fX := Spec.map_preimage _
-    have hft : RingHom.FiniteType φ.hom := by
-      have : LocallyOfFiniteType (Spec.map φ) := by rw [hφ]; infer_instance
-      exact HasRingHomProperty.Spec_iff.mp this
-    let _ : Algebra κ (X.residueField x) := φ.hom.toAlgebra
-    have : Algebra.FiniteType κ (X.residueField x) := hft
-    have : Module.Finite κ (X.residueField x) :=
-      finite_of_finite_type_of_isJacobsonRing κ (X.residueField x)
-    have : Algebra.IsIntegral κ (X.residueField x) := inferInstance
-    have hbij : Function.Bijective (algebraMap κ (X.residueField x)) :=
-      IsAlgClosed.algebraMap_bijective_of_isIntegral
-    let e : κ ≃+* X.residueField x := RingEquiv.ofBijective (algebraMap κ (X.residueField x)) hbij
-    let ψ : CommRingCat.of (X.residueField x) ⟶ CommRingCat.of κ :=
-      CommRingCat.ofHom e.symm.toRingHom
-    have hψφ : φ ≫ ψ = 𝟙 _ := by
-      apply CommRingCat.hom_ext
-      apply RingHom.ext
-      intro a
-      change e.symm (algebraMap κ (X.residueField x) a) = a
-      exact e.symm_apply_apply a
-    have : IsIso ψ := by
-      refine ⟨⟨φ, ?_, hψφ⟩⟩
-      apply CommRingCat.hom_ext
-      apply RingHom.ext
-      intro b
-      change algebraMap κ (X.residueField x) (e.symm b) = b
-      exact e.apply_symm_apply b
-    let x₀ : Spec (CommRingCat.of κ) ⟶ X := Spec.map ψ ≫ X.fromSpecResidueField x
-    have hx₀ : x₀ ≫ fX = 𝟙 _ := by
-      change (Spec.map ψ ≫ X.fromSpecResidueField x) ≫ fX = 𝟙 _
-      rw [Category.assoc, ← hφ, ← Spec.map_comp, hψφ, Spec.map_id]
-    have hx₀' := h x₀ hx₀
-    change (Spec.map ψ ≫ X.fromSpecResidueField x) ≫ f =
-      (Spec.map ψ ≫ X.fromSpecResidueField x) ≫ g at hx₀'
-    rw [Category.assoc, Category.assoc] at hx₀'
-    exact (cancel_epi (Spec.map ψ)).1 hx₀'
+    have hx₀ := h (pointOfClosedPoint fX x hx) (pointOfClosedPoint_comp fX x hx)
+    simp only [pointOfClosedPoint, Category.assoc] at hx₀
+    exact (cancel_epi (Spec.map (residueFieldIsoBase fX x hx).hom)).1 hx₀
 
 /-- A surjective morphism locally of finite type lifts rational points over
 an algebraically closed field. -/

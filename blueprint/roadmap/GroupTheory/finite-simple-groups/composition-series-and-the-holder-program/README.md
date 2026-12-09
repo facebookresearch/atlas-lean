@@ -27,3 +27,4 @@ Finite groups as built from simple groups: existence of composition series, the 
 - [Criterion by complementary normal subgroups](is-indecomposable-group-iff-normal-compl.md)
 - [Simple groups are indecomposable](is-indecomposable-group-of-is-simple-gro.md)
 - [$S_3$ is indecomposable but not simple](perm-fin-three-indecomposable-with-prope.md)
+- [Zassenhaus Butterfly Equiv](zassenhaus-butterfly-equiv.md)
