@@ -2,29 +2,19 @@
 
 Freeze LTL with quasi-ordered attributes is a temporal logic on finite data words whose positions carry a letter and a data value for each attribute. A freeze quantifier $\downarrow^x$ stores the values of $x$ and of every attribute below it, and a check $\uparrow^x$ compares them with the current position.
 
-**Data words.** Fix a finite alphabet $\Sigma$, an infinite data domain $\Delta$, and a finite set $A$ of attributes with a quasi-ordering $\sqsubseteq$ (reflexive and transitive). An *$A$-attributed data word* is a nonempty finite word $w = (a_1, \mathbf{d}_1) \cdots (a_n, \mathbf{d}_n) \in (\Sigma \times \Delta^A)^+$. For $x \in A$ let $\mathrm{cl}(x) = \{y \in A : y \sqsubseteq x\}$, let $\mathbf{d}|_x$ be the restriction of $\mathbf{d}$ to $\mathrm{cl}(x)$, and let $\Delta^A_\bot$ be the set of these partial valuations. Two partial valuations $\mathbf{d}, \mathbf{d}'$ are *equivalent*, $\mathbf{d} \simeq \mathbf{d}'$, if some bijection $h : \mathrm{dom}(\mathbf{d}) \to \mathrm{dom}(\mathbf{d}')$ preserves and reflects $\sqsubseteq$ and satisfies $\mathbf{d}(y) = \mathbf{d}'(h(y))$.
+**Data words.** Fix a type $\Sigma$ of letters, a type $\Delta$ of data values and a type $A$ of attributes with a preorder $\sqsubseteq$ (reflexive and transitive). An *$A$-attributed data word* is a nonempty finite word $w = (a_0, \mathbf{d}_0) \cdots (a_n, \mathbf{d}_n) \in (\Sigma \times \Delta^A)^+$, indexed from $0$. For $x \in A$ let $\mathrm{cl}(x) = \{y \in A : y \sqsubseteq x\}$. A *partial valuation* is an attribute $x$, its root, together with values $\mathbf{d} : \mathrm{cl}(x) \to \Delta$; for a valuation $\mathbf{d} \in \Delta^A$, $\mathbf{d}|_x$ is its restriction to $\mathrm{cl}(x)$. Two partial valuations $\mathbf{d}, \mathbf{d}'$ are *equivalent*, $\mathbf{d} \simeq \mathbf{d}'$, if some order isomorphism $h : \mathrm{dom}(\mathbf{d}) \to \mathrm{dom}(\mathbf{d}')$ satisfies $\mathbf{d}(y) = \mathbf{d}'(h(y))$ for every $y$.
 
-**Syntax and semantics.** Formulas of $\mathrm{LTL}^{\downarrow}_A$ are $\varphi ::= a \mid \neg\varphi \mid \varphi \wedge \varphi \mid X\varphi \mid \varphi \mathbin{U} \varphi \mid {\downarrow^x}\varphi \mid {\uparrow^x}$ with $a \in \Sigma$ and $x \in A$. For a position $i$ of $w$ and a stored partial valuation $\mathbf{d} \in \Delta^A_\bot$: $(w, i, \mathbf{d}) \models a$ iff $a_i = a$; Boolean connectives are as usual; $(w, i, \mathbf{d}) \models X\varphi$ iff $i < n$ and $(w, i+1, \mathbf{d}) \models \varphi$; $(w, i, \mathbf{d}) \models \varphi \mathbin{U} \psi$ iff for some $k$ with $i \leq k \leq n$, $(w, k, \mathbf{d}) \models \psi$ and $(w, j, \mathbf{d}) \models \varphi$ for all $i \leq j < k$;
+**Syntax and semantics.** Formulas of $\mathrm{LTL}^{\downarrow}_A$ are $\varphi ::= a \mid \neg\varphi \mid \varphi \wedge \varphi \mid X\varphi \mid \varphi \mathbin{U} \varphi \mid {\downarrow^x}\varphi \mid {\uparrow^x}$ with $a \in \Sigma$ and $x \in A$. For a position $i$ of $w$ and a register $r$, either empty or a stored partial valuation: $(w, i, r) \models a$ iff $a_i = a$; negation and conjunction are as usual; $(w, i, r) \models X\varphi$ iff $i < n$ and $(w, i+1, r) \models \varphi$; $(w, i, r) \models \varphi \mathbin{U} \psi$ iff for some $k$ with $i \leq k \leq n$, $(w, k, r) \models \psi$ and $(w, j, r) \models \varphi$ for all $i \leq j < k$;
 
 $$
-(w, i, \mathbf{d}) \models {\downarrow^x}\varphi \iff (w, i, \mathbf{d}_i|_x) \models \varphi, \qquad (w, i, \mathbf{d}) \models {\uparrow^x} \iff \mathbf{d}|_y \simeq \mathbf{d}_i|_x \text{ for some } y \in A.
+(w, i, r) \models {\downarrow^x}\varphi \iff (w, i, \mathbf{d}_i|_x) \models \varphi,
 $$
 
-For sentences, in which every check lies under a freeze quantifier, $w \models \varphi$ means $(w, 1, \mathbf{d}) \models \varphi$ for any $\mathbf{d}$. The *satisfiability problem* asks whether some $A$-attributed data word satisfies a given sentence.
+and $(w, i, r) \models {\uparrow^x}$ iff $r$ is a stored partial valuation $\mathbf{d}$ with root $z$ and $\mathbf{d}|_y \simeq \mathbf{d}_i|_x$ for some $y \sqsubseteq z$.
 
-**Tree-quasi-orderings.** $(A, \sqsubseteq)$ is a *tree-quasi-ordering* if for every $x \in A$ the downward closure $\mathrm{cl}(x)$ is totally quasi-ordered; equivalently, there are no $x, y, z$ with $x \sqsubseteq z$, $y \sqsubseteq z$ and $x$, $y$ incomparable.
+A formula is a *sentence* if every check lies in the scope of a freeze quantifier. A word $w$ satisfies $\varphi$, $w \models \varphi$, if $\varphi$ is a sentence and $(w, 0, r) \models \varphi$ for the empty register $r$. A formula is *satisfiable* over $\Delta$ if some nonempty finite data word satisfies it.
 
-## Depends on
-
-- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
-
-## Proof depends on
-
-None.
-
-## Remarks
-
-With the identity ordering on a single attribute this is the one-register freeze LTL of Demri and Lazić. For a linear ordering $[k] = \{1 < \dots < k\}$, freezing attribute $x$ stores the prefix $d_1 \dots d_x$ of the value vector and a check succeeds if the current prefix of length $y$ agrees with a stored one. If $x \sqsubseteq z \sqsupseteq y$ with $x$, $y$ incomparable, freezing $z$ stores the *set* of values of $x$ and $y$, which is what makes undecidability possible.
+**Tree-quasi-orderings.** $(A, \sqsubseteq)$ is a *tree-quasi-ordering* if for every $z \in A$ any two attributes of $\mathrm{cl}(z)$ are comparable.
 
 ## Sources
 
