@@ -70,16 +70,16 @@
     },
     {
       "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroIndependentBaseUniverse.lean",
-      "sha256": "dc972af0caa9c34a7b5db9986646b74c89fb994ec4ba22a987b05d95f1d58a72",
-      "bytes": 2385,
-      "lines": 66,
+      "sha256": "316571acb44a9273e6938304bc4c3d7d57da5b7367eb3a077cdc07dd89ec009e",
+      "bytes": 2496,
+      "lines": 71,
       "role": "client"
     },
     {
       "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroZModFour.lean",
-      "sha256": "d358e943c2e34cd3f7b181042cea99c5c64e5dbccf6befc53cb990eff03fa295",
-      "bytes": 9772,
-      "lines": 239,
+      "sha256": "28b67dec12265047e731817ada1ec62e05f61178ba2797b4bc930fa455492bd6",
+      "bytes": 12837,
+      "lines": 303,
       "role": "client"
     }
   ],
