@@ -110,7 +110,7 @@ Project: compute the extreme eigenvalues of a large sparse symmetric matrix by L
 Outcomes: derive conjugate gradients as energy-norm minimization over Krylov spaces and GMRES and MINRES as residual minimization; prove the polynomial bounds and the $\sqrt\kappa$ rate; explain the effect of nonnormality on GMRES.
 
 - [Conjugate gradient method](../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/README.md), [GMRES](../../LinearAlgebra/matrix-decompositions/gmres/README.md) and [projection methods for linear systems](stationary-iterative-methods/projection-methods-for-linear-systems/README.md).
-- Their convergence: the [GMRES bound for diagonalizable matrices](../../LinearAlgebra/matrix-decompositions/gmres/gmres-residual-bound-for-diagonalizable-matrices.md) and the [convergence of MINRES for positive definite matrices](../../LinearAlgebra/matrix-decompositions/gmres/convergence-of-minres-for-positive-definite-matrices.md).
+- Their convergence: the [GMRES bound for diagonalizable matrices](../../LinearAlgebra/matrix-decompositions/gmres/gmres-residual-bound-for-diagonalizable-matrices.md) and the [convergence of MINRES for positive definite matrices](../../LinearAlgebra/matrix-decompositions/gmres/minres-residual-bound-for-positive-definite-matrices.md).
 
 Project: solve a two-dimensional Poisson problem and a convection–diffusion problem with CG, MINRES and restarted GMRES, and compare the residual histories with the bounds.
 

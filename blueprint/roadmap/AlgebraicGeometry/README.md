@@ -25,6 +25,7 @@ uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of 
 - [Arithmetic geometry](arithmetic-geometry/README.md)
 - [Arakelov geometry](arakelov-geometry/README.md)
 - [Group schemes](group-schemes/README.md)
+- [Algebraic spaces and stacks](algebraic-stacks/README.md)
 - [Logarithmic geometry](logarithmic-geometry/README.md)
 - [Derived algebraic geometry](derived-algebraic-geometry/README.md)
 - [Moduli of bundles and geometric Langlands](moduli-of-bundles/README.md)
