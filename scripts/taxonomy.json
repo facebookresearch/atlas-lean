@@ -31494,6 +31494,7 @@
   "WantedExt/GroupTheory/OneRelatorMutualImagesKourovka3Problem33Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
   "WantedExt/GroupTheory/OneRelatorPowerResiduallyFiniteKourovka8Problem68Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
   "WantedExt/GroupTheory/OneRelatorTorsionConjugacySeparableKourovka8Problem69Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
+  "WantedExt/GroupTheory/OrderAndTorsionProblemsWanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Conjugacy, order and power problems"},
   "WantedExt/GroupTheory/OrderTypeAbelianRealizationKourovka3Problem19Wanted": {"to": "GroupTheory/orderable-groups", "title": "Order types of linearly ordered groups"},
   "WantedExt/GroupTheory/OrderedFinitelyManyConvexLinearKourovka2Problem31Wanted": {"to": "GroupTheory/orderable-groups", "title": "Convex subgroups of ordered groups"},
   "WantedExt/GroupTheory/OrderedGroupConjugatingEmbeddingKourovka5Problem4Wanted": {"to": "GroupTheory/orderable-groups", "title": "Conjugacy in extensions of ordered groups"},
