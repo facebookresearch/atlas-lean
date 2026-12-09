@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `SqueezeBench/Problems/ExC4/README.md` (SqueezeBench), for the values in the statement.
-Copyright the SqueezeBench contributors. Authors: P. Manrique, H. Xia, S. Szeider.
+The source file and the applicable license files name no copyright holder.
+Authors: P. Manrique, H. Xia, S. Szeider.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
