@@ -9,7 +9,7 @@ $$
 \tau_x \dot x = -x + \tanh\bigl((k_p p + k_x x^2 + u_0)\,x\bigr).
 $$
 
-Assume $u_0 < 1$ and $k_p + u_0 > 1$ (low basal urgency, but full infection pushes the population to form an opinion), and set $\bar\beta^* = \delta k_p/(k_p - 1 + u_0)$.
+Assume weak peer pressure, $k_x < 1/3$, and $u_0 < 1$ and $k_p + u_0 > 1$ (low basal urgency, but full infection pushes the population to form an opinion), and set $\bar\beta^* = \delta k_p/(k_p - 1 + u_0)$.
 
 The indifferent endemic equilibrium is $(1 - \delta/\bar\beta, 0)$. Opinionated endemic equilibria $(p^*,x^*)$, $x^* \ne 0$, are the roots of
 
@@ -19,7 +19,7 @@ $$
 
 When $f_2$ has exactly two roots $x^*_- \le x^*_+$, write $p^*_\pm = 1 - \delta/(\bar\beta(1+x^*_\pm))$. The risk-averse equilibrium is $\mathrm{OEE}^- = (p^*_-, x^*_-)$.
 
-**Theorem.** If $f_2$ has exactly two roots $x^*_- \le x^*_+$ and $\bar\beta^* < 1$, a second transcritical bifurcation occurs at $\bar\beta = \bar\beta^*$, where the indifferent endemic equilibrium passes its stability to the risk-averse equilibrium $\mathrm{OEE}^- = (p^*_-, x^*_-)$.
+**Theorem.** If the peer pressure is weak, $k_x < 1/3$, $f_2$ has exactly two roots $x^*_- \le x^*_+$ and $\bar\beta^* < 1$, a second transcritical bifurcation occurs at $\bar\beta = \bar\beta^*$, where the indifferent endemic equilibrium passes its stability to the risk-averse equilibrium $\mathrm{OEE}^- = (p^*_-, x^*_-)$.
 
 ## Depends on
 

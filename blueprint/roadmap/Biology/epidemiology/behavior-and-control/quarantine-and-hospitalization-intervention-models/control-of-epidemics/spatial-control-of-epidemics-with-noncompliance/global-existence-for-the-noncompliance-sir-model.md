@@ -22,6 +22,10 @@ A classical solution on $[0,T)$ is a function $y$ with the following properties.
 
 **Theorem.** For nonnegative bounded data and admissible controls, the unique local classical solution stays bounded in every $L^p(Q_t)$, $p<\infty$, and then in $L^\infty(Q_t)$ on every finite time interval; hence it exists globally in time.
 
+## Proof depends on
+
+- [Lp bounds for the noncompliance SIR model](lp-bounds-for-the-noncompliance-sir-model.md)
+
 ## Expansion
 
 1. The mass identity for the total population and Pierre's $L^p$-duality estimates for systems with mass control give $L^p$ bounds. The quadratic reaction terms then allow a bootstrap to $L^\infty$.
