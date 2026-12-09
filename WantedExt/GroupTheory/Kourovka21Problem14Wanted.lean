@@ -19,7 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.Kourovka21Problem14Wanted
 
-/-! Source record `UM-00002523-Q001`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-21.14`), CC BY 4.0. -/
 -- Inner automorphism: conjugation by some element of G
 /-- `α` is conjugation by some `g : G`, that is, `α x = g * x * g⁻¹` for every `x`. -/
 def IsInnerAutomorphism {G : Type} [Group G] (α : G →* G) : Prop :=

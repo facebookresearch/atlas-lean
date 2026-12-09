@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CohomologicalDimensionJustNonPolycyclicKourovka12Problem41Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "270b91f5731eb2ed2bdc09f8aa6e480bc1f0adf2bc43d12fd3c5efb4828f7449", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f509ad0bac6f6ca8c74ee735347c572b9979ece6554ad2c29d20d2f10ad46200"}
+  ]
+}

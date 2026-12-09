@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AmalgamRelativelyConvexOrderableKourovka1Problem48Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "77b39d70cec00d7a83cfb8385ab36c04c70a7ed02b35dace60de88e5c5e2755b", "rationale": "Meta header and Adam Kiezun/Metamate-attribution port notice added (consolidation commit f204b2a6, PR #9859); body identical to upstream at the pin. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

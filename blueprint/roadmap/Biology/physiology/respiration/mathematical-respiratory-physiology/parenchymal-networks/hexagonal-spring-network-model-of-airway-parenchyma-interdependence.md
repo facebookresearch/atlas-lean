@@ -29,10 +29,6 @@ The source compares this network with a triangular spring network and a linear e
 same dimensions, for which the normalized radial displacement $X$ as a function of $Y = r/D$ has the form
 $X = A/Y + B\,Y$ with constants $A$ and $B$.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - B. Ma and J. H. T. Bates, "Continuum vs. spring network models of airway-parenchymal interdependence", *Journal of Applied Physiology* 113(1) (2012), 124–129, <https://doi.org/10.1152/japplphysiol.01578.2011>; published version (PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC3404829/>), Methods, "Computational modeling" ("HSN model": geometry, prestressed equilibrium, Equations 1–2 for linear and nonlinear springs, stiffness ratios, contraction by reducing zero-load lengths, the superposition remark on the unstressed initial configuration, solution by successive relaxation; "Triangular spring network model"; "Continuum model"; normalized displacement and distance; Equation 3, the continuum form quoted from earlier analysis by Wilson). The equilibrium is computed numerically; the paper's findings that stresses and displacements in the hexagonal network propagate substantially farther from the airway than in the triangular network or the continuum, and that spring nonlinearity has no important effect on the normalized fields, are numerical results and are not stated here.

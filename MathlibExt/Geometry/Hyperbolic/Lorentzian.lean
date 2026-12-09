@@ -296,6 +296,22 @@ theorem IsTimelike.eq_zero_of_orthogonal {x y : Minkowski n} (hx : IsTimelike x)
   rw [IsSpacelike] at hp
   linarith
 
+/-- Lorentz-orthogonal projection away from a vector `x` with `⟪x, x⟫_L ≠ 0`: the vector
+`p = y + (-⟪x, y⟫_L / ⟪x, x⟫_L) • x` is Lorentz orthogonal to `x`, and
+`⟪p, p⟫_L ⟪x, x⟫_L = ⟪x, x⟫_L ⟪y, y⟫_L - ⟪x, y⟫_L ^ 2`. -/
+private theorem lorentzForm_proj {x : Minkowski n} (y : Minkowski n) (hx : lorentzForm x x ≠ 0) :
+    lorentzForm x (y + (-lorentzForm x y / lorentzForm x x) • x) = 0 ∧
+      lorentzForm (y + (-lorentzForm x y / lorentzForm x x) • x)
+          (y + (-lorentzForm x y / lorentzForm x x) • x) * lorentzForm x x =
+        lorentzForm x x * lorentzForm y y - lorentzForm x y ^ 2 := by
+  constructor
+  · simp only [map_add, map_smul, smul_eq_mul]
+    field_simp
+    ring
+  · rw [lorentzForm_add_smul_self, lorentzForm_comm y x]
+    field_simp
+    ring
+
 /-- **Cauchy–Schwarz on the orthogonal complement of a time-like vector**, squared form. -/
 theorem IsTimelike.lorentzForm_sq_le_of_orthogonal {x u v : Minkowski n} (hx : IsTimelike x)
     (hu : lorentzForm x u = 0) (hv : lorentzForm x v = 0) :
@@ -303,17 +319,11 @@ theorem IsTimelike.lorentzForm_sq_le_of_orthogonal {x u v : Minkowski n} (hx : I
   by_cases hz : v = 0
   · simp [hz]
   have hp : 0 < lorentzForm v v := hx.isSpacelike_of_orthogonal hz hv
-  have ho : lorentzForm x (u + (-lorentzForm u v / lorentzForm v v) • v) = 0 := by
+  have ho : lorentzForm x (u + (-lorentzForm v u / lorentzForm v v) • v) = 0 := by
     rw [map_add, map_smul, hu, hv, smul_zero, add_zero]
   have hn := hx.lorentzForm_self_nonneg_of_orthogonal ho
-  have he : lorentzForm (u + (-lorentzForm u v / lorentzForm v v) • v)
-      (u + (-lorentzForm u v / lorentzForm v v) • v) * lorentzForm v v =
-      lorentzForm u u * lorentzForm v v - lorentzForm u v ^ 2 := by
-    rw [lorentzForm_add_smul_self]
-    field_simp
-    ring
   have h := mul_nonneg hn hp.le
-  rw [he] at h
+  rw [(lorentzForm_proj u hp.ne').2, lorentzForm_comm v u] at h
   linarith
 
 /-- **Cauchy–Schwarz on the orthogonal complement of a time-like vector**: for `u, v` Lorentz
@@ -359,18 +369,8 @@ theorem IsFutureTimelike.isFutureTimelike_of_lorentzForm_neg {x y : Minkowski n}
 theorem IsTimelike.lorentzForm_sq_le {x : Minkowski n} (hx : IsTimelike x) (y : Minkowski n) :
     lorentzForm x x * lorentzForm y y ≤ lorentzForm x y ^ 2 := by
   have hq : lorentzForm x x ≠ 0 := ne_of_lt hx
-  set p := y + (-lorentzForm x y / lorentzForm x x) • x
-  have ho : lorentzForm x p = 0 := by
-    simp only [p, map_add, map_smul, smul_eq_mul]
-    field_simp
-    ring
+  obtain ⟨ho, he⟩ := lorentzForm_proj y hq
   have hn := hx.lorentzForm_self_nonneg_of_orthogonal ho
-  have he : lorentzForm p p * lorentzForm x x =
-      lorentzForm x x * lorentzForm y y - lorentzForm x y ^ 2 := by
-    simp only [p]
-    rw [lorentzForm_add_smul_self, lorentzForm_comm y x]
-    field_simp
-    ring
   have hm := mul_nonpos_of_nonneg_of_nonpos hn hx.le
   rw [he] at hm
   linarith
@@ -382,17 +382,8 @@ theorem IsTimelike.lorentzForm_sq_eq_iff {x : Minkowski n} (hx : IsTimelike x) (
   have hq : lorentzForm x x ≠ 0 := ne_of_lt hx
   constructor
   · intro heq
+    obtain ⟨ho, he⟩ := lorentzForm_proj y hq
     set t : ℝ := -lorentzForm x y / lorentzForm x x
-    have ho : lorentzForm x (y + t • x) = 0 := by
-      simp only [t, map_add, map_smul, smul_eq_mul]
-      field_simp
-      ring
-    have he : lorentzForm (y + t • x) (y + t • x) * lorentzForm x x =
-        lorentzForm x x * lorentzForm y y - lorentzForm x y ^ 2 := by
-      rw [lorentzForm_add_smul_self, lorentzForm_comm y x]
-      simp only [t]
-      field_simp
-      ring
     rw [heq, sub_self] at he
     have hz := hx.eq_zero_of_orthogonal ho ((mul_eq_zero.mp he).resolve_right hq)
     refine ⟨-t, ?_⟩
@@ -427,16 +418,22 @@ theorem IsFutureTimelike.lorentzForm_le {x y : Minkowski n} (hx : IsFutureTimeli
   have hp : 0 ≤ timeNorm x * timeNorm y := mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
   nlinarith
 
+/-- Equality case of the reverse Cauchy–Schwarz inequality, for time-like `x, y` with
+`⟪x, y⟫_L ≤ -timeNorm x * timeNorm y`: equality holds iff `y` is a scalar multiple of `x`. -/
+private theorem IsTimelike.lorentzForm_eq_iff_of_le {x y : Minkowski n} (hx : IsTimelike x)
+    (hy : IsTimelike y) (hxy : lorentzForm x y ≤ -timeNorm x * timeNorm y) :
+    lorentzForm x y = -timeNorm x * timeNorm y ↔ ∃ t : ℝ, y = t • x := by
+  have hs := timeNorm_mul_sq hx hy
+  have hp : 0 ≤ timeNorm x * timeNorm y := mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+  rw [← hx.lorentzForm_sq_eq_iff y]
+  constructor <;> intro h <;> nlinarith
+
 /-- Equality case of the reverse Cauchy–Schwarz inequality: for future-pointing time-like `x, y`,
 `⟪x, y⟫_L = -timeNorm x * timeNorm y` iff `y` is a scalar multiple of `x`. -/
 theorem IsFutureTimelike.lorentzForm_eq_iff {x y : Minkowski n} (hx : IsFutureTimelike x)
     (hy : IsFutureTimelike y) :
-    lorentzForm x y = -timeNorm x * timeNorm y ↔ ∃ t : ℝ, y = t • x := by
-  have hs := timeNorm_mul_sq hx.1 hy.1
-  have hn := hx.lorentzForm_neg hy
-  have hp : 0 ≤ timeNorm x * timeNorm y := mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-  rw [← hx.1.lorentzForm_sq_eq_iff y]
-  constructor <;> intro h <;> nlinarith
+    lorentzForm x y = -timeNorm x * timeNorm y ↔ ∃ t : ℝ, y = t • x :=
+  hx.1.lorentzForm_eq_iff_of_le hy.1 (hx.lorentzForm_le hy)
 
 private theorem lorentzForm_neg_neg (u v : Minkowski n) :
     lorentzForm (-u) (-v) = lorentzForm u v := by
@@ -454,12 +451,8 @@ theorem IsPastTimelike.lorentzForm_le {x y : Minkowski n} (hx : IsPastTimelike x
 /-- Equality case of the reverse Cauchy–Schwarz inequality for past-pointing time-like vectors. -/
 theorem IsPastTimelike.lorentzForm_eq_iff {x y : Minkowski n} (hx : IsPastTimelike x)
     (hy : IsPastTimelike y) :
-    lorentzForm x y = -timeNorm x * timeNorm y ↔ ∃ t : ℝ, y = t • x := by
-  have hs := timeNorm_mul_sq hx.1 hy.1
-  have hn := hx.lorentzForm_le hy
-  have hp : 0 ≤ timeNorm x * timeNorm y := mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-  rw [← hx.1.lorentzForm_sq_eq_iff y]
-  constructor <;> intro h <;> nlinarith
+    lorentzForm x y = -timeNorm x * timeNorm y ↔ ∃ t : ℝ, y = t • x :=
+  hx.1.lorentzForm_eq_iff_of_le hy.1 (hx.lorentzForm_le hy)
 
 /-- **Reverse Cauchy–Schwarz inequality** for any two time-like vectors, on the same sheet or
 not: `timeNorm x * timeNorm y ≤ |⟪x, y⟫_L|`. -/

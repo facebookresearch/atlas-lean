@@ -2,6 +2,7 @@
 
 Rates of chemical reactions and reactors: integrated rate laws and half-lives, the Arrhenius law, conservation laws, deficiency and stochastic dynamics of reaction networks, Turing patterns of the Brusselator, stirred-tank and box reactors, and diffusion-controlled rate constants of bimolecular reactions (Smoluchowski, Debye). Biochemical reaction networks are under Biology.
 
+- [Absorption of stochastic reaction networks](absorption-of-stochastic-reaction-networks/README.md)
 - [Arrhenius law](arrhenius-law/README.md)
 - [Conservation laws of reaction networks](conservation-laws-of-reaction-networks/README.md)
 - [Continuous stirred-tank reactor](continuous-stirred-tank-reactor/README.md)

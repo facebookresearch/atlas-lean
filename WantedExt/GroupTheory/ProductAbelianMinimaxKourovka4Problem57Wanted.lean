@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.ProductAbelianMinimaxKourovka4Problem57Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.57 (N. F.
-Sesekin). UnsolvedMath record UM-00700264 (`KOU-4.57`), dataset ulamai/UnsolvedMath v1.8.0.
+Sesekin). UnsolvedMath record UM-00700264 (`KOU-4.57`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G = AB` means every element is a product `ab`. A minimax group has a finite series, each term
 normal in the next, whose factors satisfy the maximal or the minimal condition on subgroups; a

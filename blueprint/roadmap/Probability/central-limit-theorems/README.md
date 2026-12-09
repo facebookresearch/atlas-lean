@@ -28,8 +28,9 @@ Convergence in law of normalized sums and their error terms: central limit theor
 - [Donsker conditions under uniform bracketing entropy](donsker-conditions-under-uniform-bracketing-entr/README.md)
 - [Chen–Stein Poisson approximation](chen-stein-poisson-approximation/README.md)
 
-- [Negative log of a Poisson point probability](neg-log-poisson-prob-measure-real-single.md)
 
-- [Point probabilities of the Poisson law](poisson-prob-measure-real-singleton.md)
 
-- [Poisson Prob Measure zero real singleton](poisson-prob-measure-zero-real-singleton.md)
+
+- [Poisson limit of binomial point probabilities](tendsto-binomial-real-singleton-poisson.md)
+
+- [De Moivre–Laplace for `0`/`1` variables with a common probability of `0`](de-moivre-laplace-tendsto-in-distributio-2.md)

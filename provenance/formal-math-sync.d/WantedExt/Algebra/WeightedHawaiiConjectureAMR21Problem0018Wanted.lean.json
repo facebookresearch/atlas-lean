@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/WeightedHawaiiConjectureAMR21Problem0018Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0ef5e219cfe2f3742b62d341aa804979e8fbabb8e93e85731cbdac0532829f13", "rationale": "Move the proposition `weightedHawaiiConjecture` and the proved refutation to `MathlibExt/Algebra/WeightedHawaiiConjecture.lean` and publicly re-export both under their existing qualified names. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "98e075e11c6ebce340c110d150026be7a5fa586477fb69a34da96d8db8bcf92b"}
+  ]
+}

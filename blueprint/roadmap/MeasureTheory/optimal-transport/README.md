@@ -8,6 +8,8 @@ Couplings of probability measures, transport costs, existence of optimal couplin
 - [Brenier's theorem](brenier-s-theorem/README.md)
 - [McCann's condition for displacement convexity](displacement-convexity/README.md)
 - [Wasserstein gradient flows and the JKO scheme](wasserstein-gradient-flows-and-the-jko-scheme/README.md)
+- [Martingale optimal transport](martingale-optimal-transport/README.md)
+- [Geometric and dynamic optimal transport](geometric-and-dynamic-optimal-transport/README.md)
 
 ## Related topics
 

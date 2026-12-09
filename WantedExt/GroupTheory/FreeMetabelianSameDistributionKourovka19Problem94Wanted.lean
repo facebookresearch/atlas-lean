@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.FreeMetabelianSameDistributionKourovka19Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 19.94 (E. I. Timoshenko). UnsolvedMath
-record UM-00701642 (`KOU-19.94`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701642 (`KOU-19.94`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Mₙ = Fₙ / Fₙ''` (`derivedSeries _ 2`); elements of `Mₙ` are given by words `w ∈ Fₙ`, evaluated in a
 finite metabelian group (`derivedSeries G 2 = ⊥`) by `FreeGroup.lift`, which depends only on the

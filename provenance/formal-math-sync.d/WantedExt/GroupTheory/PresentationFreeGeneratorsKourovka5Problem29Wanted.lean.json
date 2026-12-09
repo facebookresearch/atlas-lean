@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/PresentationFreeGeneratorsKourovka5Problem29Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "86ea13935adc5b05e3891c4220fcea880c15cf9c5f73b9ac675fb2fd7c5cc7cc", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "42dba7ded08b62e5c1d5e73350b84f92f1cd9f96749108fab7cc2df56efd0932"}
+  ]
+}
