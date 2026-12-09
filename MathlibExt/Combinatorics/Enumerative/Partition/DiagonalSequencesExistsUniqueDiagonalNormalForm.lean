@@ -27,6 +27,8 @@ diagonal normal form, and the staircase size plus the weighted multiplicities su
 
 * Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
   INTEGERS 25 (2025), Article A60 (arXiv:2412.06856), Corollary 1.
+* The proofs of `tailBlocks_succ` and `le_tailBlocks_getD` follow `blocks_succ` and
+  `le_blocks_getD` in `MathlibExt.Combinatorics.Enumerative.Partition.ExtremalDiagonalSequences`.
 -/
 
 namespace MetaMathlibExt
