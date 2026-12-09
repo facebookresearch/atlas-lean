@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SunZeroSumNewTypes.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6562e5d34b2a2d6071170d2d509243571849dd57a0cf2ac386bcebff91e4a469", "rationale": "New module: defines Sun's zero-sum constant s_2(n) (n terms summing to zero modulo n but not modulo n^2) and his conjecture s_2(n) = 4n+1, and proves it false for every n >= 4 with a sequence of 6(n-1) vectors, the r = 2 case of the lower bound s_r(n) >= (2^(r+1)-2)(n-1)+1 of arXiv:2610.19965. It has no upstream counterpart."}
-  ]
-}

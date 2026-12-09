@@ -24,13 +24,14 @@ public import Mathlib.Tactic.Ring
 
 For `r ≥ 1` and `n ≥ 2`, Z.-W. Sun defined `s_r(n)` as the least `N` such that every sequence of
 `N` vectors of `ℤ^r`, each nonzero modulo `n`, contains `n` terms whose sum is zero modulo `n` but
-nonzero modulo `n²`, and conjectured `s₂(n) = 4n + 1`. The preprint arXiv:2610.19965 proves
-`s_r(n) ≥ (2^{r+1} - 2)(n - 1) + 1` and so disproves the conjecture for `n ≥ 4`
-(for `r = 2` the bound is `6n - 5 > 4n + 1`).
+nonzero modulo `n²`. In *On zero-sum problems of new types* (arXiv:2606.18234, Conjecture 1.2),
+Sun conjectured `s₂(n) = 4n + 1` for every `n > 2`.
 
-This file proves the case `r = 2` in Lean. The sequence is the one with `n - 1` copies of each of
-the six vectors `(1,0), (-1,0), (0,1), (0,-1), (1,1), (-1,-1)`, written down from the bound above
-(not copied from the preprint). If `n` of its terms had a sum that is zero modulo `n`, then, with
+This file formalizes the two-dimensional construction of Y. Li, S. Ling, Z. Sun and S. Zhu,
+*Proofs and disproofs of some conjectures on zero-sum problems of new types*
+(arXiv:2610.19965, Theorem 1.1 and Remark 1.1). Their sequence `A_{2,n}` has `n - 1` copies of
+each of the six vectors `(1,0), (-1,0), (0,1), (0,-1), (1,1), (-1,-1)`.
+If `n` of its terms have a sum that is zero modulo `n`, then, with
 `c_t ≤ n - 1` the number of chosen terms equal to the `t`-th vector and `∑ c_t = n`, both
 coordinates `c₀ - c₁ + c₄ - c₅` and `c₂ - c₃ + c₄ - c₅` are multiples of `n` of absolute value at
 most `n`, and a short case check shows both are `0`, so the sum is zero modulo `n²`.
@@ -38,7 +39,7 @@ most `n`, and a short case check shows both are `0`, so the sum is zero modulo `
 ## Main declarations
 
 - `HasNewZeroSum`: some `n` terms of a sequence sum to zero modulo `n` but not modulo `n²`.
-- `SunConjecture`: `s₂(n) = 4n + 1` for every `n ≥ 2`.
+- `SunConjecture`: the statement that `s₂(n) = 4n + 1` for every `n > 2`.
 - `not_hasNewZeroSum_hexSeq`: the hexagon sequence of length `6 (n - 1)` has no such `n` terms.
 - `sunConjecture_false`: `¬ SunConjecture`.
 -/
@@ -55,11 +56,13 @@ def HasNewZeroSum {r N : ℕ} (n : ℕ) (v : Fin N → Fin r → ℤ) : Prop :=
   ∃ S : Finset (Fin N), S.card = n ∧ (∀ i, (n : ℤ) ∣ ∑ j ∈ S, v j i) ∧
     ¬ ∀ i, (n : ℤ) ^ 2 ∣ ∑ j ∈ S, v j i
 
-/-- Sun's conjecture `s₂(n) = 4n + 1` for every `n ≥ 2`: `4n + 1` is the least `N` such that every
-sequence of `N` vectors of `ℤ²`, each nonzero modulo `n`, has an `n`-term zero-sum of the new
-type. -/
+/-- Sun's rank-two conjecture states that for every `n > 2`, `4n + 1` is the least `N` such that
+any sequence of `N` vectors of `ℤ²`, each nonzero modulo `n`, contains `n` terms whose sum is
+zero modulo `n` and nonzero modulo `n²`.
+
+Source: Z.-W. Sun, *On zero-sum problems of new types*, arXiv:2606.18234v5, Conjecture 1.2. -/
 def SunConjecture : Prop :=
-  ∀ n : ℕ, 2 ≤ n →
+  ∀ n : ℕ, 3 ≤ n →
     IsLeast {N : ℕ | ∀ v : Fin N → Fin 2 → ℤ, (∀ j, ∃ i, ¬ (n : ℤ) ∣ v j i) → HasNewZeroSum n v}
       (4 * n + 1)
 
@@ -185,13 +188,14 @@ theorem not_hasNewZeroSum_hexSeq {n N : ℕ} (hn : 2 ≤ n) (hN : N ≤ 6 * (n -
   exact ⟨by rw [e0, z0]; exact dvd_zero _, by rw [e1, z1]; exact dvd_zero _⟩
 
 /-- For every `n ≥ 2` there is a sequence of `6 (n - 1)` vectors of `ℤ²`, each nonzero modulo `n`,
-with no `n` terms summing to zero modulo `n` but not modulo `n²`: `s₂(n) ≥ 6 n - 5`. -/
+with no `n`-term zero-sum of the new type. -/
 theorem exists_free_sequence {n : ℕ} (hn : 2 ≤ n) :
     ∃ v : Fin (6 * (n - 1)) → Fin 2 → ℤ, (∀ j, ∃ i, ¬ (n : ℤ) ∣ v j i) ∧ ¬ HasNewZeroSum n v :=
   ⟨hexSeq n (6 * (n - 1)), hexSeq_nonzero hn le_rfl, not_hasNewZeroSum_hexSeq hn le_rfl⟩
 
-/-- For `n ≥ 4`, `4 n + 1` is not the least `N` with the zero-sum property: already a sequence of
-`4 n + 1` vectors (a prefix of the hexagon sequence) has no `n`-term zero-sum of the new type. -/
+/-- For `n ≥ 4`, the prefix of length `4 n + 1` of the hexagon sequence has all terms nonzero
+modulo `n` and has no `n`-term zero-sum of the new type. Thus `4 n + 1` cannot be the least
+length with the zero-sum property. -/
 theorem not_isLeast_four_mul_add_one {n : ℕ} (hn : 4 ≤ n) :
     ¬ IsLeast {N : ℕ | ∀ v : Fin N → Fin 2 → ℤ, (∀ j, ∃ i, ¬ (n : ℤ) ∣ v j i) →
       HasNewZeroSum n v} (4 * n + 1) := by
@@ -199,8 +203,10 @@ theorem not_isLeast_four_mul_add_one {n : ℕ} (hn : 4 ≤ n) :
   exact not_hasNewZeroSum_hexSeq (n := n) (N := 4 * n + 1) (by omega) (by omega)
     (hmem (hexSeq n (4 * n + 1)) (hexSeq_nonzero (by omega) (by omega)))
 
-/-- **Sun's conjecture `s₂(n) = 4n + 1` is false**: it fails for every `n ≥ 4`
-(arXiv:2610.19965). -/
+/-- **Refutation of Sun's conjecture `s₂(n) = 4n + 1`.** The equality fails at `n = 4`.
+
+Source: Y. Li, S. Ling, Z. Sun and S. Zhu, *Proofs and disproofs of some conjectures on zero-sum
+problems of new types*, arXiv:2610.19965v1, Remark 1.1. -/
 theorem sunConjecture_false : ¬ SunConjecture :=
   fun h => not_isLeast_four_mul_add_one (n := 4) le_rfl (h 4 (by norm_num))
 

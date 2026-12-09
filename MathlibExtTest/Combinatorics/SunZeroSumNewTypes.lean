@@ -20,7 +20,7 @@ terms summing to zero modulo `4` but not modulo `16`. -/
 example : ∃ v : Fin 18 → Fin 2 → ℤ, (∀ j, ∃ i, ¬ ((4 : ℕ) : ℤ) ∣ v j i) ∧ ¬ HasNewZeroSum 4 v :=
   exists_free_sequence (n := 4) (by norm_num)
 
-/-- The general lower bound `s₂(n) ≥ 6n - 5`, as a sequence of `6 (n - 1)` vectors. -/
+/-- The sequence of `6 (n - 1)` vectors exists for every `n ≥ 2`. -/
 example (n : ℕ) (hn : 2 ≤ n) :
     ∃ v : Fin (6 * (n - 1)) → Fin 2 → ℤ, (∀ j, ∃ i, ¬ (n : ℤ) ∣ v j i) ∧ ¬ HasNewZeroSum n v :=
   exists_free_sequence hn
