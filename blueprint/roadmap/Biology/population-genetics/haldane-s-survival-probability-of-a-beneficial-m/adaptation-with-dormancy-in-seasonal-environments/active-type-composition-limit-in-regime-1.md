@@ -1,0 +1,17 @@
+# Active type composition limit in Regime 1
+
+In a seasonal population with a seed bank, the active population is mostly made of one type at a time. This page asks how the type composition of the active population evolves on the time scale between selective sweeps, when seasons and sweeps happen on comparable time scales (Regime 1).
+
+**Model.** A discrete-time population has $N$ active and $K_N$ dormant (seed-bank) individuals. The environment $R_N(m) \in \{1, -1\}$ is $1$ (summer) for $V_N$ generations and $-1$ (winter) for $U_N - V_N$ generations, periodically. Each individual has a type $k \in \mathbb{Z}$ with fitness $(1 + s_N)^{k R_N(m)}$ in generation $m$; initially all types are $0$. Each generation, $c_N$ dormant individuals become active and $c_N$ active ones become dormant, both chosen at random; the other $N - c_N$ active individuals choose parents from the previous active generation with probability proportional to fitness and inherit the parent's type, except that with probability $\mu_N$ each the type moves up or down by one. Assume $s_N \to s \in (0, \infty]$, $V_N / U_N \to \beta \in (0,1)$, $U_N \gg \log N$, $c_N \ll N$ and $N^b \mu_N \to \infty$ for some $b > 0$, where $x_N \ll y_N$ (or $y_N \gg x_N$) means $x_N / y_N \to 0$ as $N \to \infty$. Let $\omega(u)$ be the survival probability of a Galton–Watson process with Poisson$(1+u)$ offspring, with $\omega(\infty) = 1$, and $\rho_N = N\mu_N\,\omega(s_N)$, the per-generation probability of a mutation that will sweep.
+
+**Regime 1.** Assume $c_N/(K_N\rho_N) \to \alpha \in (0,\infty)$ and $U_N \rho_N \to \theta \in (0, \infty)$, with limiting environment $R(t) = 1$ on $[j\theta, j\theta + \beta\theta)$ for integers $j \ge 0$ and $R(t) = -1$ otherwise. Let $\mathcal{N}^\pm$ be independent Poisson processes on $[0, \infty)$ with intensities $\mathbf{1}\{R(t) = \pm 1\}$, and let $\mathcal{N}^\pm(t)$ be the number of jumps of $\mathcal{N}^\pm$ in $[0, t]$. Let $A_{k,N}(m)$ count the active individuals of type $k$ in generation $m$, write $X_{k,N}(m) = A_{k,N}(m)/N$ for the fraction of type $k$ among the $N$ active individuals, and let $\mathbf{X}_N(m) = (X_{k,N}(m))_{k \in \mathbb{Z}}$. For an integer $J$, its indicator vector is the vector whose $k$-th coordinate is $\mathbf{1}\{J = k\}$.
+
+**Theorem.** In Regime 1, with $J(t) = \mathcal{N}^+(t)\mathbf{1}\{R(t) = 1\} - \mathcal{N}^-(t)\mathbf{1}\{R(t) = -1\}$ and $\mathbf{J}(t)$ the indicator vector of $J(t)$, the type composition $\mathbf{X}_N(\lfloor \rho_N^{-1} t \rfloor)$ converges to $\mathbf{J}(t)$ in the Meyer–Zheng topology: the summer-dominant type is the number of positive sweeps so far, and each winter the winter-dominant type returns from the seed bank.
+
+## Expansion
+
+Without dormancy, winter sweeps would push the summer type back down. With a seed bank, the type that won the last summer is stored and re-emerges at the start of the next summer, so the positive and negative lineages each accumulate their own sweeps: two separately adapting subpopulations, a mechanism for speciation.
+
+## Sources
+
+- Fernando Cordero, Adrián González Casanova and Jason Schweinsberg, "Two waves of adaptation: Speciation induced by dormancy in a model with changing environment", Stoch. Process. Appl. 202 (2026), 105076, <https://doi.org/10.1016/j.spa.2026.105076>. Numbering follows the arXiv version, arXiv:2410.10890 (2024): Section 1.4, <https://doi.org/10.48550/arXiv.2410.10890>.

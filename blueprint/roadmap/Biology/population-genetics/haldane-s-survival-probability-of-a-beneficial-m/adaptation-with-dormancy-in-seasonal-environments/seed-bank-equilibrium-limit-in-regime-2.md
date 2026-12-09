@@ -1,0 +1,19 @@
+# Seed bank equilibrium limit in Regime 2
+
+In a seasonal population with a seed bank, the dormant population stores the types that dominated the active population earlier. This page asks how the type composition of the seed bank evolves on the time scale between selective sweeps, when seasons turn faster than the seed bank mixes and the seed bank mixes faster than sweeps arrive (Regime 2).
+
+**Model.** A discrete-time population has $N$ active and $K_N$ dormant (seed-bank) individuals. The environment $R_N(m) \in \{1, -1\}$ is $1$ (summer) for $V_N$ generations and $-1$ (winter) for $U_N - V_N$ generations, periodically. Each individual has a type $k \in \mathbb{Z}$ with fitness $(1 + s_N)^{k R_N(m)}$ in generation $m$; initially all types are $0$. Each generation, $c_N$ dormant individuals become active and $c_N$ active ones become dormant, both chosen at random; the other $N - c_N$ active individuals choose parents from the previous active generation with probability proportional to fitness and inherit the parent's type, except that with probability $\mu_N$ each the type moves up or down by one. Assume $s_N \to s \in (0, \infty]$, $V_N / U_N \to \beta \in (0,1)$, $U_N \gg \log N$, $c_N \ll N$ and $N^b \mu_N \to \infty$ for some $b > 0$, where $x_N \ll y_N$ (or $y_N \gg x_N$) means $x_N / y_N \to 0$ as $N \to \infty$. Let $\omega(u)$ be the survival probability of a Galton–Watson process with Poisson$(1+u)$ offspring, with $\omega(\infty) = 1$, and $\rho_N = N\mu_N\,\omega(s_N)$, the per-generation probability of a mutation that will sweep.
+
+**Regime 2.** Assume $U_N \ll K_N / c_N \ll \rho_N^{-1}$ and $c_N^2 U_N^2 / (K_N \log N) \to \infty$. Let $\mathcal{N}^+$ and $\mathcal{N}^-$ be independent homogeneous Poisson processes on $[0, \infty)$ with intensities $\beta$ and $1 - \beta$. For $k \ge 1$ let $T_k$ be the $k$-th jump time of $\mathcal{N}^+$ and $T_{-k}$ the $k$-th jump time of $\mathcal{N}^-$. Here $\mathbf{1}\{E\}$ is $1$ if $E$ holds and $0$ otherwise.
+
+**Seed-bank composition.** Let $\Delta$ be the set of vectors $(y_k)_{k \in \mathbb{Z}}$ with $y_k \ge 0$ and $\sum_k y_k = 1$. Write $Y_{k,N}(m) = D_{k,N}(m)/K_N$ for the fraction of type $k$ among the $K_N$ dormant individuals, where $D_{k,N}(m)$ counts the dormant individuals of type $k$ in generation $m$ (the source's §1.4 prints $D_{k,N}/N$, a misprint: it calls $Y_{k,N}$ the proportion in the dormant population, takes $\mathbf{Y}_N$ simplex-valued with limit started at $\delta_0$, and uses $D_{k,N}/K_N$ in its proofs). Let $\mathbf{Y}_N(m) = (Y_{k,N}(m))_{k \in \mathbb{Z}}$, a $\Delta$-valued random variable. Convergence means weak convergence of processes in $t \ge 0$ as $N \to \infty$ with respect to the Meyer–Zheng topology; the limit is the $\Delta$-valued process $\mathbf{Y}(t) = (Y_k(t))_{k \in \mathbb{Z}}$ given below.
+
+**Theorem.** In Regime 2, $\mathbf{Y}_N(\lfloor \rho_N^{-1}t \rfloor)$ converges in the Meyer–Zheng topology to the vector with $Y_k(t) = \beta\,\mathbf{1}\{T_k \le t < T_{k+1}\}$ for $k \ge 1$, $Y_k(t) = (1-\beta)\mathbf{1}\{T_k \le t < T_{k-1}\}$ for $k \le -1$, and $Y_0(t) = \beta\,\mathbf{1}\{t < T_1\} + (1-\beta)\mathbf{1}\{t < T_{-1}\}$.
+
+## Expansion
+
+In Regime 2 the seed bank mixes faster than sweeps arrive but slower than seasons turn, so it holds the two current dominant types in proportions $\beta$ and $1 - \beta$.
+
+## Sources
+
+- Fernando Cordero, Adrián González Casanova and Jason Schweinsberg, "Two waves of adaptation: Speciation induced by dormancy in a model with changing environment", Stoch. Process. Appl. 202 (2026), 105076, <https://doi.org/10.1016/j.spa.2026.105076>. Numbering follows the arXiv version, arXiv:2410.10890 (2024): Section 1.4 (limit theorem for the dormant population in Regime 2), <https://doi.org/10.48550/arXiv.2410.10890>.
