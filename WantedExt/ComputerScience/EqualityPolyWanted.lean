@@ -15,7 +15,7 @@ multilinear extensions, and its linear-time table.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Complexity.KeyTheorems.AlgebrizationWanted
+public import CSLibExt.Complexity.KeyTheorems.MultilinearExtension
 public import CSLibExt.Complexity.Algebraic.DecomposableLookupTables
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.ZMod.Basic
