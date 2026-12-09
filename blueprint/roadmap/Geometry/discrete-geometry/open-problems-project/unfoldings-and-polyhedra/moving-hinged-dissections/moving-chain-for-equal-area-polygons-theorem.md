@@ -1,8 +1,10 @@
 # A moving chain for equal-area polygons
 
-For any nonempty finite family of simple planar polygons of the same area, there is a single chain of polygonal pieces hinged at vertices that can form each polygon. More precisely, each target has a configuration in which the pieces tile its region, and the chain can move continuously between any two of these configurations in the plane without crossings or overlap of piece interiors. The pieces and their hinges are the same for every target; only their placements change.
+Abbott, Abel, Charlton, Demaine, Demaine and Kominers proved that any finite set of polygons of equal area has a common hinged dissection that can fold continuously, without self-intersection, between the polygons (Discrete Comput. Geom. 47 (2012), Theorem 1).
 
-For a family of two this answers the question in The Open Problems Project, problem 47. Producing two static assemblies would answer a weaker question: it would not show that the hinges can carry one assembly to the other through legal configurations.
+This is the statement that for any nonempty finite family of simple planar polygons of the same area, there is a single chain of polygonal pieces hinged at vertices that can form each polygon. More precisely, each target has a configuration in which the pieces tile its region, and the chain can move continuously between any two of these configurations in the plane without crossings or overlap of piece interiors. The pieces and their hinges are the same for every target; only their placements change.
+
+The Open Problems Project records problem 47 as settled by this result (status line, read 9 December 2026).
 
 ## Depends on
 
