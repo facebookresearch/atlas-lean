@@ -40,3 +40,4 @@
 - [The Perron root is the largest real part of an eigenvalue](forall-re-le-iff.md)
 - [The Perron bound after an affine change](re-le-of-mem-spectrum-smul-add.md)
 - [Decay along a nonnegative left eigenvector](dot-product-le-exp-mul-of-vec-mul-eq-smu.md)
+- [Hurwitz criterion for a `3 × 3` matrix with a decoupled last coordinate](is-hurwitz-of-col-two-eq-zero.md)

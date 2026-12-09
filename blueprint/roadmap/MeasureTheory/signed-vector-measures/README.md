@@ -9,3 +9,4 @@ Signed, complex and vector-valued measures: construction, Hahn and Jordan decomp
 - [Complex measures](complex-measures/README.md)
 - [Regular signed-measure subspace and continuous integration](regular-signed-measure-subspace-and-continuous-i/README.md)
 - [Regular total variation of vector, signed and complex measures](regular-total-variation-of-vector-signed-and-com/README.md)
+- [Vectors of signed measures](vectors-of-signed-measures/README.md)
