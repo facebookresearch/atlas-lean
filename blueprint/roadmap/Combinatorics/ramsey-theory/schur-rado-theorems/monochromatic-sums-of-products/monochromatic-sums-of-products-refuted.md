@@ -1,4 +1,4 @@
-# Smith's counterexample to Erdős Problem 1198
+# Negation of Erdős Problem 1198 on monochromatic sums of products, as a statement
 
 There is a colouring
 $c : \mathbb{N} \to \{0, 1\}$ such that for every strictly increasing sequence
@@ -17,4 +17,4 @@ singleton.
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #1198, https://www.erdosproblems.com/1198 (status DISPROVED); resolution: G. L. Smith, Partitions and (m and n) sums of products, J. Combin. Theory Ser. A 72 (1995), 77-94; G. L. Smith, Partitions and (m and n) sums of products - two cell partition, SIAM J. Discrete Math. 14 (2001), 356-369, erdosproblems.com/1198: a counterexample was provided by Smith [Sm95]; the two-colour counterexample is the 2001 paper (abstract: for m ≠ n, a two cell partition of ℕ such that neither cell contains SP_n(⟨x_t⟩) ∪ SP_m(⟨y_t⟩), SP_m the sums of m increasing products), https://doi.org/10.1137/S0895480198349014.
+- T. F. Bloom, Erdős Problems, Problem #1198, https://www.erdosproblems.com/1198 (listed as "disproved" in teorth/erdosproblems, data/problems.yaml at commit bfc2381fd7300aad307d8899f26c81c616edbec8, as read on 7 December 2026); resolution: G. L. Smith, Partitions and (m and n) sums of products, J. Combin. Theory Ser. A 72 (1995), 77-94; G. L. Smith, Partitions and (m and n) sums of products - two cell partition, SIAM J. Discrete Math. 14 (2001), 356-369, erdosproblems.com/1198: a counterexample was provided by Smith [Sm95]; the two-colour counterexample is the 2001 paper (abstract: for m ≠ n, a two cell partition of ℕ such that neither cell contains SP_n(⟨x_t⟩) ∪ SP_m(⟨y_t⟩), SP_m the sums of m increasing products), https://doi.org/10.1137/S0895480198349014.
