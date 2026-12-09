@@ -10,11 +10,13 @@ $$\widetilde{ES}^\varphi(t) = \frac{c\, n_\varphi(t, \mathcal A)}{\rho} + \int_{
 
 and $\varphi$ is *dynamically efficient* if at every time $t$ it maximizes this quantity.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model uses finite sets, a partial order, a Poisson arrival process and discounted expectations as background notions.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof. The source derives the exchange surplus from the expected discounted waiting cost, and it is the part of that cost a mechanism can influence. The page states the surplus directly, since the definition of efficiency uses only it.
 
