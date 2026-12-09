@@ -6,13 +6,11 @@ Let $I$ be a finite nonempty set of consumers, let $L \ge 1$ be the number of ph
 
 The **contingent commodity space** is $\mathbb{R}^{L |\mathcal{N}|}$, with nonnegative consumption set $X_i = \mathbb{R}_+^{L |\mathcal{N}|}$ for each consumer $i \in I$. Each consumer $i \in I$ is endowed with a contingent bundle $\omega_i = (\omega_{i,n})_{n \in \mathcal{N}} \in X_i$ (with aggregate endowment $\sum_{i \in I} \omega_i \gg 0$) and a utility function $U_i : X_i \to \mathbb{R}$ over state-contingent consumption plans $x_i = (x_{i,n})_{n \in \mathcal{N}} \in X_i$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Pure exchange economy](../../first-welfare-theorem/exchange-economy.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
