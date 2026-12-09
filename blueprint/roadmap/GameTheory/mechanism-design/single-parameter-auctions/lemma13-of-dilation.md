@@ -1,0 +1,9 @@
+# Dilation cutoff bounds and hybrid feasibility
+
+Under `0 < ε < 1` and the hypotheses of
+`ineq31_of_dilation`: `ε²/16 ≤ δ* ≤ ε/2`, `u* < γ* ≤ 33/ε²`, and `Cont(γ*) ∪ {Fs}` satisfies
+constraint (C2) at every price `p > 1`.
+
+## Sources
+
+- Jin, Lu, Qi, Tang and Xiao, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §5.1, Lemma 13 (Appendix E.1) states `ε²/32 ≤ δ* ≤ ε/2` and `u* ≤ γ* ≤ 33/ε²`; the stronger bounds `ε²/16 ≤ δ*` and `u* < γ*` proved here come from `slackParam_ge` and `uStar_lt_gammaStar` in `Preprocessing.lean`.
