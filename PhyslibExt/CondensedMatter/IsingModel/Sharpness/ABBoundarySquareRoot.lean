@@ -209,6 +209,30 @@ lemma abbs_infinite_integratingFactor_antitone {d : Nat}
     abbs_finite_integratingFactor_antitone (Nat.succ_pos n)
       beta h hbeta hh.le hcrit hb₁ hb₂ hb₁₂
 
+/-- For `β ≥ 0` and `h > 0`, the field map `t ↦ M(β, t)` on `ℤ^d` is differentiable at `h`
+with `0 ≤ ∂_h M(β, h)`. -/
+private lemma abbs_field_regularity {d : Nat} (beta h : Real)
+    (hbeta : 0 ≤ beta) (hh : 0 < h) :
+    DifferentiableAt Real (fun t ↦ abigMag (hypercubicLattice d)
+        (abblLatticeCoupling d) (0 : Site d) beta t) h ∧
+      0 ≤ deriv (fun t ↦ abigMag (hypercubicLattice d)
+        (abblLatticeCoupling d) (0 : Site d) beta t) h := by
+  have hdiff := abigMag_differentiableAt_field_of_exhaustion
+    (hypercubicLattice d) (abblLatticeCoupling d) (0 : Site d)
+    beta h hbeta hh (abblLatticeCoupling_nonneg d)
+    abblLatticeCoupling_support (ablBoxFinset d)
+    (zero_mem_ablBoxFinset d) (ablGhostWindow_mono d)
+    (ablGhostWindow_cover d)
+  have hmono := abigMag_monotoneOn_field_of_exhaustion
+    (hypercubicLattice d) (abblLatticeCoupling d) (0 : Site d)
+    beta hbeta (abblLatticeCoupling_nonneg d)
+    abblLatticeCoupling_support (ablBoxFinset d)
+    (zero_mem_ablBoxFinset d) (ablGhostWindow_mono d)
+    (ablGhostWindow_cover d)
+  exact ⟨hdiff, abigMag_deriv_field_nonneg_of_monotone
+    (hypercubicLattice d) (abblLatticeCoupling d) (0 : Site d)
+    beta h hh hmono hdiff⟩
+
 /-- For `p̃_c ≤ 1 - e^{-β}` and `h > 0`: `1 - M(β, h) ≤ 2dβ M(β, h) ∂_h M(β, h)`. -/
 lemma abbs_infinite_field_meanfield {d : Nat} (beta h : Real)
     (hbeta : 0 ≤ beta) (hh : 0 < h)
@@ -227,24 +251,7 @@ lemma abbs_infinite_field_meanfield {d : Nat} (beta h : Real)
   have hanti : AntitoneOn (fun b ↦ b * (1 - M b h)) (Ici beta) := by
     simpa [M] using
       abbs_infinite_integratingFactor_antitone beta h hbeta hh hcrit
-  have hdiff : DifferentiableAt Real (fun t ↦ M beta t) h := by
-    exact abigMag_differentiableAt_field_of_exhaustion
-      (hypercubicLattice d) (abblLatticeCoupling d) (0 : Site d)
-      beta h hbeta hh (abblLatticeCoupling_nonneg d)
-      abblLatticeCoupling_support (ablBoxFinset d)
-      (zero_mem_ablBoxFinset d) (ablGhostWindow_mono d)
-      (ablGhostWindow_cover d)
-  have hmono : MonotoneOn (fun t ↦ M beta t) (Ici 0) := by
-    exact abigMag_monotoneOn_field_of_exhaustion
-      (hypercubicLattice d) (abblLatticeCoupling d) (0 : Site d)
-      beta hbeta (abblLatticeCoupling_nonneg d)
-      abblLatticeCoupling_support (ablBoxFinset d)
-      (zero_mem_ablBoxFinset d) (ablGhostWindow_mono d)
-      (ablGhostWindow_cover d)
-  have hdh : 0 ≤ deriv (fun t ↦ M beta t) h :=
-    abigMag_deriv_field_nonneg_of_monotone
-      (hypercubicLattice d) (abblLatticeCoupling d) (0 : Site d)
-      beta h hh hmono hdiff
+  obtain ⟨hdiff, hdh⟩ := abbs_field_regularity (d := d) beta h hbeta hh
   have hepsilon : ∀ epsilon : Real, 0 < epsilon →
       1 - M beta h ≤ beta *
         (J0 * (M beta h + epsilon)) *
@@ -457,30 +464,9 @@ lemma abbs_perco_meanfield_sqrt {d : Nat} (hd : 0 < d)
   have hK : 0 < K := mul_pos hbeta (by positivity)
   apply abbs_field_sqrt_lower_bound_pos K hK m
   · intro h hh
-    exact abigMag_differentiableAt_field_of_exhaustion
-      (hypercubicLattice d) (abblLatticeCoupling d) (0 : Site d)
-      beta h hbeta.le hh (abblLatticeCoupling_nonneg d)
-      abblLatticeCoupling_support (ablBoxFinset d)
-      (zero_mem_ablBoxFinset d) (ablGhostWindow_mono d)
-      (ablGhostWindow_cover d)
+    exact (abbs_field_regularity beta h hbeta.le hh).1
   · intro h hh
-    have hmono : MonotoneOn m (Ici 0) := by
-      exact abigMag_monotoneOn_field_of_exhaustion
-        (hypercubicLattice d) (abblLatticeCoupling d) (0 : Site d)
-        beta hbeta.le (abblLatticeCoupling_nonneg d)
-        abblLatticeCoupling_support (ablBoxFinset d)
-        (zero_mem_ablBoxFinset d) (ablGhostWindow_mono d)
-        (ablGhostWindow_cover d)
-    have hdiff : DifferentiableAt Real m h := by
-      exact abigMag_differentiableAt_field_of_exhaustion
-        (hypercubicLattice d) (abblLatticeCoupling d) (0 : Site d)
-        beta h hbeta.le hh (abblLatticeCoupling_nonneg d)
-        abblLatticeCoupling_support (ablBoxFinset d)
-        (zero_mem_ablBoxFinset d) (ablGhostWindow_mono d)
-        (ablGhostWindow_cover d)
-    exact abigMag_deriv_field_nonneg_of_monotone
-      (hypercubicLattice d) (abblLatticeCoupling d) (0 : Site d)
-      beta h hh hmono hdiff
+    exact (abbs_field_regularity beta h hbeta.le hh).2
   · intro h
     exact abigMag_nonneg (hypercubicLattice d) (abblLatticeCoupling d)
       (0 : Site d) beta h
