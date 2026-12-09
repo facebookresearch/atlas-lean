@@ -7,19 +7,15 @@
 - *Steady-state distribution (SSD):* for each pair $(x,\tilde x)$, compute the undesirable mass $\tilde\pi_U(x)$, $\tilde\pi_U(\tilde x)$ after the corresponding one-row perturbation, and control toward the smaller one when it is below $\pi_U$; combine all such decisions.
 - *Conservative SSD (CSSD):* starting from $P_0 = P$, at iteration $k$ choose among undecided states the one-row perturbation of $P_{k-1}$ with the largest decrease of undesirable mass, apply it only if the mass decreases, and update $\pi$ and $Z$ exactly; stop when no perturbation decreases the mass.
 
-**Theorem.** If CSSD performs $K$ iterations producing $P_0, P_1, \dots, P_K$, then
+**Theorem.** Suppose each of $P_0, P_1, \dots, P_K$, and each one-row perturbation of $P_{k-1}$ that iteration $k$ considers, is row-stochastic and irreducible. If CSSD performs $K$ iterations producing $P_0, P_1, \dots, P_K$, then
 
 $$\pi_U(P_K) \le \pi_U(P_{K-1}) \le \cdots \le \pi_U(P_0) = \pi_U,$$
 
-so the derived policy never increases the undesirable stationary mass. MFPT and SSD carry no such guarantee, because their independently chosen one-row changes interact.
+so the derived policy never increases the undesirable stationary mass.
 
-## Depends on
+## Remarks
 
-- [Stationary distribution of a rank-one perturbed gene network chain](stationary-distribution-of-a-rank-one-perturbed-gene-network-chain.md)
-
-## Expansion
-
-Each CSSD step is a single-row (rank-one) perturbation of the current matrix, so the exact new stationary distribution and fundamental matrix follow from the rank-one update formulas, and the step is accepted only when the exact undesirable mass decreases; induction on $k$ gives monotonicity. The SSD and MFPT policies cost $O(2^n)$ decisions with one analytic evaluation each, while CSSD trades extra iterations for the guarantee; all avoid the $O(2^{2^n})$ search over policies and the cost-function tuning of discounted dynamic programming.
+The source's claims beyond the statement above. Of its MFPT, BOA and SSD control policies, the source says that "there is no theoretical guarantee that applying these control policies will lead to the reduction of the stationary mass for undesirable states" (Qian, Ivanov, Ghaffari and Dougherty 2009, Methods, "Conservative steady-state distribution (CSSD) control policy").
 
 ## Sources
 
