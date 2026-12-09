@@ -19,11 +19,11 @@ exactly the same reads.
 
 The triple-repeat statement assumes that the repeated factor is nonempty, that the copies of the
 repeat are pairwise disjoint and lie inside the sequence (through `IsTripleRepeat`), that every
-read starts early enough to have its `L` letters inside the sequence, and that `2 ≤ L`. It assumes
-in addition that the letters following the first two copies differ, which is what makes the
-exchange of the two gaps change the sequence. The conclusion gives a different sequence of the
-same length together with a list of starting positions in it, of the same length as `T`, at which
-the reads are exactly the reads observed in `s`, in the same order.
+read starts early enough to have its `L` letters inside the sequence, and that `2 ≤ L`. It
+assumes in addition that the letters following the first two copies differ, which is what makes
+the exchange of the two gaps change the sequence. The conclusion gives a different sequence of
+the same length together with a list of starting positions in it, of the same length as `T`, at
+which the reads are exactly the reads observed in `s`, in the same order.
 
 The exchange of the segments lying between the repeats is already proved for window lengths at
 or below the critical length, where no read can reach across a copy, in
