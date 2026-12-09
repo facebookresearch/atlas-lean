@@ -1218,21 +1218,27 @@ private theorem avoidCount_succ (n k : ℕ) :
   intro q hq
   exact hstep q hq
 
+/-- For `n ≤ 1`, `peakT n k` is `1` when `k = 0` and `0` otherwise. -/
+private theorem peakT_of_le_one {n : ℕ} (hn : n ≤ 1) (k : ℕ) :
+    peakT n k = if k = 0 then 1 else 0 := by
+  have hn1 : n - 1 = 0 := by omega
+  unfold peakT
+  by_cases hk : k = 0
+  · simp [hk, hn1]
+  · rw [hn1, Nat.choose_eq_zero_of_lt (by omega : 0 < 2 * k)]
+    simp [hk]
+
+/-- If `a = 0` or `b = 0`, then `peakConv peakT a b k = peakT (a + b) k`, since `peakT 0` is
+the unit for this convolution. -/
+private theorem peakConv_peakT_of_eq_zero {a b : ℕ} (h : a = 0 ∨ b = 0) (k : ℕ) :
+    peakConv peakT a b k = peakT (a + b) k := by
+  rcases h with rfl | rfl
+  · simp [peakConv, peakT_of_le_one, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  · rw [peakConv, ← Finset.Nat.sum_antidiagonal_swap]
+    simp [peakT_of_le_one, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+
 -- N13
 private theorem peakT_succ (n k : ℕ) : peakT (n + 1) k = peakRec peakT n k := by
-  have hT0 : ∀ j : ℕ, peakT 0 j = (if j = 0 then 1 else 0) := by
-    intro j
-    unfold peakT
-    by_cases hj : j = 0
-    · subst hj
-      simp
-    · have hC : Nat.choose (0 - 1) (2 * j) = 0 := by
-        have h1 : (0:ℕ) - 1 = 0 := by omega
-        rw [h1]
-        apply Nat.choose_eq_zero_of_lt
-        omega
-      rw [hC]
-      simp only [mul_zero, zero_mul, hj, ite_false]
   have hTV : ∀ m j : ℕ, m ≠ 0 → peakT m j = peakV m (2 * j) * catalan j := by
     intro m j hm
     unfold peakT peakV
@@ -1241,99 +1247,17 @@ private theorem peakT_succ (n k : ℕ) : peakT (n + 1) k = peakRec peakT n k := 
     intro x
     unfold peakV
     simp only [ite_true]
-  have edgeConvL : ∀ b k : ℕ, peakConv peakT 0 b k = peakT b k := by
-    intro b k
-    unfold peakConv
-    have h1 : ∀ p ∈ Finset.HasAntidiagonal.antidiagonal k,
-        peakT 0 p.1 * peakT b p.2 = (if p = (0, k) then peakT b k else 0) := by
-      intro p hp
-      have hmem : p.1 + p.2 = k :=
-        Finset.HasAntidiagonal.mem_antidiagonal.mp hp
-      by_cases he : p = (0, k)
-      · simp only [he, ite_true]
-        have e0 : peakT 0 (0, k).1 = 1 := by
-          rw [hT0]
-          have c0 : (0, k).1 = 0 := rfl
-          rw [c0]
-          simp only [ite_true]
-        have e1 : peakT b (0, k).2 = peakT b k := rfl
-        rw [e0, e1, one_mul]
-      · have h1 : p.1 ≠ 0 := by
-          intro h1
-          apply he
-          have h2 : p.2 = k := by omega
-          exact Prod.ext h1 h2
-        simp only [he, ite_false]
-        have e0 : peakT 0 p.1 = 0 := by
-          simp only [hT0, h1, ite_false]
-        rw [e0, zero_mul]
-    have h2 : (∑ p ∈ Finset.HasAntidiagonal.antidiagonal k,
-        peakT 0 p.1 * peakT b p.2) =
-        ∑ p ∈ Finset.HasAntidiagonal.antidiagonal k,
-        (if p = (0, k) then peakT b k else 0) :=
-      Finset.sum_congr rfl h1
-    rw [h2]
-    have hmem' : (0, k) ∈ Finset.HasAntidiagonal.antidiagonal k :=
-      Finset.HasAntidiagonal.mem_antidiagonal.mpr (by change (0:ℕ) + k = k; omega)
-    rw [Finset.sum_ite_eq' _ (0, k) (fun _ => peakT b k), ite_eq_left hmem']
-  have edgeConvR : ∀ a k : ℕ, peakConv peakT a 0 k = peakT a k := by
-    intro a k
-    unfold peakConv
-    have h1 : ∀ p ∈ Finset.HasAntidiagonal.antidiagonal k,
-        peakT a p.1 * peakT 0 p.2 = (if p = (k, 0) then peakT a k else 0) := by
-      intro p hp
-      have hmem : p.1 + p.2 = k :=
-        Finset.HasAntidiagonal.mem_antidiagonal.mp hp
-      by_cases he : p = (k, 0)
-      · simp only [he, ite_true]
-        have e0 : peakT 0 (k, 0).2 = 1 := by
-          rw [hT0]
-          have c0 : (k, 0).2 = 0 := rfl
-          rw [c0]
-          simp only [ite_true]
-        have e1 : peakT a (k, 0).1 = peakT a k := rfl
-        rw [e0, e1, mul_one]
-      · have h2 : p.2 ≠ 0 := by
-          intro h2
-          apply he
-          have h1 : p.1 = k := by omega
-          exact Prod.ext h1 h2
-        simp only [he, ite_false]
-        have e0 : peakT 0 p.2 = 0 := by
-          simp only [hT0, h2, ite_false]
-        rw [e0, mul_zero]
-    have h2 : (∑ p ∈ Finset.HasAntidiagonal.antidiagonal k,
-        peakT a p.1 * peakT 0 p.2) =
-        ∑ p ∈ Finset.HasAntidiagonal.antidiagonal k,
-        (if p = (k, 0) then peakT a k else 0) :=
-      Finset.sum_congr rfl h1
-    rw [h2]
-    have hmem' : (k, 0) ∈ Finset.HasAntidiagonal.antidiagonal k :=
-      Finset.HasAntidiagonal.mem_antidiagonal.mpr (by change k + (0:ℕ) = k; omega)
-    rw [Finset.sum_ite_eq' _ (k, 0) (fun _ => peakT a k), ite_eq_left hmem']
   by_cases hn0 : n = 0
   · subst hn0
-    have hL : peakT 1 k = (if k = 0 then 1 else 0) := by
-      unfold peakT
-      by_cases hk : k = 0
-      · subst hk
-        simp
-      · have hC : Nat.choose (1 - 1) (2 * k) = 0 := by
-          have h1 : (1:ℕ) - 1 = 0 := by omega
-          rw [h1]
-          apply Nat.choose_eq_zero_of_lt
-          omega
-        rw [hC]
-        simp only [mul_zero, zero_mul, hk, ite_false]
     have h00 : peakRec peakT 0 k = peakConv peakT 0 0 k := by
       unfold peakRec
       rw [Finset.Nat.antidiagonal_zero, Finset.sum_singleton]
       have hc : ((0, 0).1 = 0 ∨ (0, 0).2 = 0) := Or.inl rfl
       exact ite_eq_left hc
     have hR : peakRec peakT 0 k = (if k = 0 then 1 else 0) := by
-      rw [h00, edgeConvL 0 k]
-      exact hT0 k
-    rw [hL, hR]
+      rw [h00, peakConv_peakT_of_eq_zero (Or.inl rfl) k]
+      exact peakT_of_le_one (by omega) k
+    rw [peakT_of_le_one le_rfl k, hR]
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     have hSEM : ∀ q ∈ Finset.HasAntidiagonal.antidiagonal (m + 1),
         (if q.1 = 0 ∨ q.2 = 0 then peakConv peakT q.1 q.2 k
@@ -1380,11 +1304,9 @@ private theorem peakT_succ (n k : ℕ) : peakT (n + 1) k = peakRec peakT n k := 
         · have hcon2 : (0:ℕ) = m + 1 := congrArg Prod.fst (h10.symm.trans h20)
           omega
         · have hq1 : q.1 = 0 := congrArg Prod.fst h10
-          have hq2 : q.2 = m + 1 := by omega
           have hc : q.1 = 0 ∨ q.2 = 0 := Or.inl hq1
           have eE : peakConv peakT q.1 q.2 k = peakT (m + 1) k := by
-            rw [hq1, hq2]
-            exact edgeConvL (m + 1) k
+            rw [peakConv_peakT_of_eq_zero hc k, hmem]
           simp only [hc, ite_true]
           rw [eE]
           have hneq : (0, m + 1) ≠ (m + 1, 0) := by
@@ -1394,11 +1316,9 @@ private theorem peakT_succ (n k : ℕ) : peakT (n + 1) k = peakRec peakT n k := 
           simp only [h10, ite_true, hneq, ite_false, add_zero]
       · by_cases h20 : q = (m + 1, 0)
         · have hq2 : q.2 = 0 := congrArg Prod.snd h20
-          have hq1 : q.1 = m + 1 := by omega
           have hc : q.1 = 0 ∨ q.2 = 0 := Or.inr hq2
           have eE : peakConv peakT q.1 q.2 k = peakT (m + 1) k := by
-            rw [hq1, hq2]
-            exact edgeConvR (m + 1) k
+            rw [peakConv_peakT_of_eq_zero hc k, hmem]
           simp only [hc, ite_true]
           rw [eE]
           have hneq : (m + 1, 0) ≠ (0, m + 1) := by
@@ -1513,19 +1433,7 @@ private theorem avoidCount_eq_peakT (n k : ℕ) : avoidCount n k = peakT n k := 
           simp only [ite_true, Finset.card_univ, Fintype.card_perm,
             Fintype.card_fin, Nat.factorial_zero]
         · simp only [hk, ite_false, Finset.card_empty]
-      have hT : peakT 0 k = (if k = 0 then 1 else 0) := by
-        unfold peakT
-        by_cases hk : k = 0
-        · subst hk
-          simp
-        · have hC : Nat.choose (0 - 1) (2 * k) = 0 := by
-            have h1 : (0:ℕ) - 1 = 0 := by omega
-            rw [h1]
-            apply Nat.choose_eq_zero_of_lt
-            omega
-          rw [hC]
-          simp only [mul_zero, zero_mul, hk, ite_false]
-      rw [hcard, hT]
+      rw [hcard, peakT_of_le_one (Nat.zero_le 1) k]
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
       have hEq : ∀ a : ℕ, a ≤ m → ∀ j : ℕ, avoidCount a j = peakT a j := by
         intro a ha j
