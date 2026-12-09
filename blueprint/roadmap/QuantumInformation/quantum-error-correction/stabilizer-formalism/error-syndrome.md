@@ -12,7 +12,9 @@ $M_j |\psi\rangle = |\psi\rangle$ for all $j$) one has $M_j E |\psi\rangle = (-1
 the generators on the corrupted state returns the outcomes $(-1)^{f_j(E)}$ with certainty; this is how the syndrome is
 read out in error correction.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
 - [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
