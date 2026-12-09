@@ -2733,10 +2733,12 @@ def cmd_guard(args: argparse.Namespace) -> int:
     # The config is validated even when no pin file changed: otherwise a
     # PR touching only pinned_deps.json would sail through the old
     # pin-files-only early return and could repoint/remove a dependency
-    # or weaken a replacement unexamined. A PR tree that predates the
-    # config file (and does not touch it) is treated as base-config.
+    # or weaken a replacement unexamined. A PR whose tree and merge base
+    # both predate the config file (and which does not touch it) is
+    # treated as base-config.
     problems: list[str] = []
     pr_config_path = pr / CONFIG_FILE
+    merge_base_config_path = merge_base / CONFIG_FILE
     if CONFIG_FILE in changed:
         if not pr_config_path.is_file():
             print(f"guard: FAIL - {CONFIG_FILE} was deleted")
@@ -2766,17 +2768,47 @@ def cmd_guard(args: argparse.Namespace) -> int:
             check_config_extension(base_config, pr_config, repairable)
         )
     elif pr_config_path.is_file():
+        # The PR does not touch the config (the changed-file list is the
+        # workflow's --no-renames diff from the merge base, so a deletion,
+        # rename or mode change of it lands in the branch above). Its copy
+        # is the merge base's, which can predate a change of main's config
+        # or of its schema (an unknown key there is not the PR's doing), so
+        # it is compared byte for byte with the merge-base copy, never with
+        # main's and never parsed. The merge keeps main's config, so main's
+        # config is the effective one for every check below. A copy that
+        # differs from the merge base's, or a merge-base copy that is
+        # missing, means an inconsistent changed-file list: fail closed.
         try:
-            pr_config = load_config_file(pr_config_path)
-        except (OSError, ValueError, json.JSONDecodeError) as exc:
-            print(f"guard: FAIL - cannot read PR {CONFIG_FILE}: {exc}")
-            return 1
-        if pr_config != base_config:
-            problems.append(
-                f"{CONFIG_FILE} differs from base but is not in the changed-file list; "
-                "failing closed (enumeration inconsistency)"
+            pr_bytes = pr_config_path.read_bytes()
+            mb_bytes = (
+                merge_base_config_path.read_bytes()
+                if merge_base_config_path.is_file() else None
             )
+        except OSError as exc:
+            print(f"guard: FAIL - cannot read {CONFIG_FILE}: {exc}")
+            return 1
+        if mb_bytes is None:
+            problems.append(
+                f"{CONFIG_FILE} is absent from the merge base but present in the PR and "
+                "not in the changed-file list; failing closed (enumeration inconsistency)"
+            )
+        elif pr_bytes != mb_bytes:
+            problems.append(
+                f"{CONFIG_FILE} differs from the merge base but is not in the changed-file "
+                "list; failing closed (enumeration inconsistency)"
+            )
+        pr_config = base_config
+    elif merge_base_config_path.is_file():
+        # Present at the merge base, absent from the PR, yet not in the
+        # changed-file list: an unlisted deletion. Fail closed.
+        problems.append(
+            f"{CONFIG_FILE} is absent from the PR but present in the merge base and "
+            "not in the changed-file list; failing closed (enumeration inconsistency)"
+        )
+        pr_config = base_config
     else:
+        # Neither the PR tree nor its merge base has the config: both
+        # predate it, so the PR runs against main's config.
         pr_config = base_config
     if not (changed & set(PIN_FILES)):
         # Config-only (or unrelated) PR: still check the require-names
