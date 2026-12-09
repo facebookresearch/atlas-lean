@@ -520,8 +520,9 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
     frozen file's), each file read on its own, line by line, and each row named by its file and line. A page or folder
     address moves once, an article moves into an address once, and a card or a statement is retired once; a folder may
     be the last address of several retired cards, and a page of several retired statements, each replaced in place by
-    the next, in the ledger's order (docs/cards.md#move-ledger), but an address is never both moved and retired, or a
-    card's and a statement's: an address has one owner, as scripts/cards.py's check_moves requires."""
+    the next, in the ledger's order (docs/cards.md#move-ledger), but an address is never both moved and retired, save a
+    retired statement's page that its final replacement moves away from, nor a card's and a statement's: an address has
+    one owner, as scripts/cards.py's check_moves requires."""
     ledger = Ledger()
     moved: set[tuple[str, str]] = set()
     page_moved: dict[str, str] = {}
