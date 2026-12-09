@@ -32,9 +32,9 @@ or a full declaration counts wherever the body's Markdown holds it, though, and 
 
 Formalization tasks keep their order: statements to write first, then proofs; within each phase, higher
 priorities first, with ties in tasks.json's order. blueprint/priorities.json weighs the graph's subjects and fields
-(CONTRIBUTING.md, Picking a task). A longer node-id prefix overrides a shorter one, and default weighs the rest.
---priorities reads another file or URL; without one all tasks have the same priority. Graph tasks use the same
-priorities, with ties in graph-tasks.json's order.
+(docs/contributing/picking-work.md, Which areas come first). A longer node-id prefix overrides a shorter one, and
+default weighs the rest. --priorities reads another file or URL; without one all tasks have the same priority. Graph
+tasks use the same priorities, with ties in graph-tasks.json's order.
 
 The default invocation reads both tasks.json and graph-tasks.json. The latter lists the nodes still to expand
 (docs/BLUEPRINT.md, Nodes still to expand), with the same commit and commit date as tasks.json. A missing, malformed
@@ -1015,7 +1015,7 @@ def main(argv: list[str] | None = None) -> int:
               f"  node         {shown(item['node_id'])}\n  Lean         {shown(', '.join(declarations(item)) or '-')}\n"
               f"  article      {shown(item.get('article_path'))}\n  priority     {shown(priority(item, priorities))}")
     if chosen:
-        print("\nTo take one, open a draft pull request that names its article id (CONTRIBUTING.md, Picking a task).")
+        print("\nTo take one, open a draft pull request that names its article id (docs/contributing/picking-work.md, Picking a task).")
     if with_graph:
         print(f"\n{len(graph)} nodes to expand; pull requests take {len(graph_held)} of them, so {len(graph_free)} "
               "are free.")
@@ -1028,8 +1028,8 @@ def main(argv: list[str] | None = None) -> int:
                   f"  page         {shown(item.get('page'))}\n  article      {shown(item['article_path'])}\n"
                   f"  priority     {shown(priority(item, priorities))}")
         if graph_chosen:
-            print("\nTo take one, open a draft pull request that names its node id (CONTRIBUTING.md, Picking a "
-                  "task). Read its page's `## Expansion` section first: it may only ask for a missing link.")
+            print("\nTo take one, open a draft pull request that names its node id (docs/contributing/picking-work.md, "
+                  "Picking a task). Read its page's `## Expansion` section first: it may only ask for a missing link.")
     return 0
 
 

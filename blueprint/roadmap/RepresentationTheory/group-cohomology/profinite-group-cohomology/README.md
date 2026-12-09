@@ -18,6 +18,23 @@ treat cohomological dimension and duality.
 - [Properties of cohomological dimension](properties-of-cohomological-dimension.md)
 - [Cohomological dimension of a field and the multiplicative group](cohomological-dimension-of-fields.md)
 - [Dualizing modules and the abstract duality theorems](dualizing-modules-and-duality-theorems.md)
+- [Cohomological Dimension](cohomological-dimension-2.md)
+- [Strict Cohomological Dimension](strict-cohomological-dimension.md)
+- [Cohomological PDimension](cohomological-pdimension.md)
+- [Strict Cohomological PDimension](strict-cohomological-pdimension.md)
+- [Cohomological Dimension le strict Cohomological Dimension](cohomological-dimension-le-strict-cohomo.md)
+- [Cohomological PDimension le strict Cohomological PDimension](cohomological-pdimension-le-strict-cohom.md)
+- [Cohomological PDimension le cohomological Dimension](cohomological-pdimension-le-cohomologica.md)
+- [Strict Cohomological PDimension le strict Cohomological Dimension](strict-cohomological-pdimension-le-stric.md)
+- [Subgroup Invariants](subgroup-invariants.md)
+- [Coe subgroup Invariants eq invariants restrict](coe-subgroup-invariants-eq-invariants-re.md)
+- [Subgroup Invariants anti](subgroup-invariants-anti.md)
+- [Subgroup Invariants Conj](subgroup-invariants-conj.md)
+- [Level Invariants](level-invariants.md)
+- [Conj](conj.md)
+- [Inclusion](inclusion.md)
+- [Level Compact Structure](level-compact-structure.md)
+- [Is Closed Embedding inclusion](is-closed-embedding-inclusion.md)
 
 ## Sources
 

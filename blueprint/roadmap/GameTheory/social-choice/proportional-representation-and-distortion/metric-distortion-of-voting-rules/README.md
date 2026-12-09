@@ -2,7 +2,9 @@
 
 - [Maximal lotteries](maximal-lotteries.md)
 - [Metric election and distortion of a voting rule](metric-election-and-distortion.md)
-- [The uncovered set is nonempty and contains every Copeland winner](uncovered-set-contains-copeland-winners.md)
+- [Covers](covers.md)
+- [Uncovered Set](uncovered-set.md)
+- [The uncovered set is nonempty and contains every Copeland winner, as a statement](uncovered-set-contains-copeland-winners.md)
 - [No deterministic voting rule has metric distortion below three](deterministic-distortion-lower-bound-three.md)
 - [Domination graph of a candidate](domination-graph-of-a-candidate.md)
 - [Random dictatorship has metric distortion 3 - 2/n](random-dictatorship-distortion.md)
