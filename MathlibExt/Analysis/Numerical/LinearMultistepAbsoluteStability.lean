@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Analysis.Numerical.LinearMultistep
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Data.EReal.Basic
 import MathlibExt.Analysis.ODE.TimeStepping.EulerStability
 import Mathlib.Algebra.Polynomial.Reverse
 import Mathlib.Topology.Algebra.Polynomial
@@ -36,25 +37,49 @@ open Polynomial
 
 variable {k : ℕ}
 
-/-- The polynomial $\rho-w\sigma$ of the scalar test equation, over the complex numbers. -/
+/-- **Stability polynomial.** For a $k$-step method with real characteristic polynomials
+$ρ,σ$ and $w∈ℂ$, the stability polynomial is $π_w(z)=ρ(z)-wσ(z)$ over $ℂ$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §3.6, equation (78)
+and Definition 9, p. 43. -/
 noncomputable def stabilityPolynomial (m : LinearMultistepData k) (w : ℂ) : Polynomial ℂ :=
   m.rho.map Complex.ofRealHom - C w * m.sigma.map Complex.ofRealHom
 
-/-- A method is absolutely stable at the scaled step $w$ when its stability polynomial has
-full degree $k$ and every complex root lies strictly inside the unit disk. Instability is the
-negation; in particular, a drop in degree is not stable. -/
+/-- **Absolute stability at a parameter.** For $w∈ℂ$, let $π_w=ρ-wσ$. A $k$-step method
+is absolutely stable at $w$ if $\deg π_w=k$ and $|z|<1$ for every complex root $z$ of $π_w$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §3.6, equation (78)
+and Definition 9, p. 43. -/
 def IsAbsolutelyStable (m : LinearMultistepData k) (w : ℂ) : Prop :=
   (m.stabilityPolynomial w).degree = k ∧ ∀ z : ℂ, (m.stabilityPolynomial w).IsRoot z → ‖z‖ < 1
 
-/-- The region of absolute stability is the set of all stable complex step parameters. -/
+/-- **Region of absolute stability.** The region is the set of all $w∈ℂ$ at which the
+method is absolutely stable: $R_A=\{w∈ℂ : m.\mathrm{IsAbsolutelyStable}(w)\}$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §4, Definition 10
+and Exercise 6(a), p. 53. -/
 def absoluteStabilityRegion (m : LinearMultistepData k) : Set ℂ := {w | m.IsAbsolutelyStable w}
 
-/-- An open real interval with ordered endpoints is an interval of absolute stability if
-its image in the complex plane lies in the region. No maximality is required. -/
-def IsIntervalOfAbsoluteStability (m : LinearMultistepData k) (a b : ℝ) : Prop :=
-  a < b ∧ ∀ x ∈ Set.Ioo a b, (x : ℂ) ∈ m.absoluteStabilityRegion
+/-- **Membership in the stability region.** A complex parameter $w$ belongs to the stability
+region of $m$ if and only if $m$ is absolutely stable at $w$.
 
-/-- The coefficient of the stability polynomial is the coefficient of the model recurrence. -/
+Source: derived here. -/
+@[simp] theorem mem_absoluteStabilityRegion {m : LinearMultistepData k} {w : ℂ} :
+    w ∈ m.absoluteStabilityRegion ↔ m.IsAbsolutelyStable w := Iff.rfl
+
+/-- **Interval of absolute stability.** For extended real endpoints $a,b$, this means
+$a<b$ and every real $x$ with $a<x<b$, viewed in $ℂ$, belongs to the stability region of $m$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §3.6, equation (78)
+and Definition 9, p. 43. -/
+def IsIntervalOfAbsoluteStability (m : LinearMultistepData k) (a b : EReal) : Prop :=
+  a < b ∧ ∀ x : ℝ, a < (x : EReal) → (x : EReal) < b → (x : ℂ) ∈ m.absoluteStabilityRegion
+
+/-- **Coefficients of the stability polynomial.** For each $w∈ℂ$ and $j∈ℕ$, the coefficient
+of $z^j$ in $π_w$ is $ρ_j-wσ_j$, where $ρ_j,σ_j$ are the coefficients of $z^j$ in the
+characteristic polynomials, viewed in $ℂ$.
+
+Source: derived here. -/
 theorem coeff_stabilityPolynomial (m : LinearMultistepData k) (w : ℂ) (j : ℕ) :
     (m.stabilityPolynomial w).coeff j = (m.rho.coeff j : ℂ) - w * (m.sigma.coeff j : ℂ) := by
   simp [stabilityPolynomial, coeff_C_mul, coeff_map]
@@ -105,9 +130,10 @@ private theorem stabilityPolynomial_degree_le (w : ℂ) :
   have hkj : k < j := by exact_mod_cast hj
   simp [coeff_stabilityPolynomial, coeff_rho, coeff_sigma, Nat.not_lt.mpr hkj]
 
-/-- For a method built from coefficients, the degree is exactly the step number if and only if
-its last test-equation coefficient is nonzero. In particular a constant nonzero polynomial
-with no roots cannot pass the stability test of a positive-step-number method. -/
+/-- **Full degree criterion.** Let $k>0$, $α_k≠0$, and $α_0,β_0$ not both be zero. For the
+method built from these real coefficients and every $w∈ℂ$, $\deg π_w=k$ if and only if $α_k-wβ_k≠0$.
+
+Source: derived here. -/
 theorem degree_stabilityPolynomial_eq_iff (w : ℂ) :
     ((M).stabilityPolynomial w).degree = k ↔
       (α (Fin.last k) : ℂ) - w * (β (Fin.last k) : ℂ) ≠ 0 := by
@@ -118,9 +144,10 @@ theorem degree_stabilityPolynomial_eq_iff (w : ℂ) :
   exact ⟨coeff_ne_zero_of_eq_degree,
     degree_eq_of_le_of_coeff_ne_zero (stabilityPolynomial_degree_le w)⟩
 
-/-- The complex region of absolute stability of a linear multistep method is open.
-Reflecting the polynomial in degree $k$ turns the test into nonvanishing on the compact
-closed unit disk, including at zero, which tests the leading coefficient. -/
+/-- **Openness of the stability region.** Let $k>0$, $α_k≠0$, and $α_0,β_0$ not both be zero.
+The absolute stability region of the method built from these real coefficients is open in $ℂ$.
+
+Source: derived here. -/
 theorem isOpen_absoluteStabilityRegion : IsOpen (M).absoluteStabilityRegion := by
   let F (t : ℂ × ℂ) := (reflect k ((M).stabilityPolynomial t.1)).eval t.2
   have hF : Continuous F := by
@@ -129,7 +156,7 @@ theorem isOpen_absoluteStabilityRegion : IsOpen (M).absoluteStabilityRegion := b
       (continuous_fst.mul ((Polynomial.continuous _).comp continuous_snd))
   have mem (w : ℂ) : w ∈ (M).absoluteStabilityRegion ↔
       ∀ u ∈ Metric.closedBall (0 : ℂ) 1, F (w, u) ≠ 0 := by
-    simp only [absoluteStabilityRegion, Set.mem_ofPred_eq, IsAbsolutelyStable,
+    simp only [mem_absoluteStabilityRegion, IsAbsolutelyStable,
       Metric.mem_closedBall, dist_zero_right, F]
     exact fullDegree_roots_iff (stabilityPolynomial_degree_le w)
   rw [isOpen_iff_forall_mem_open]
@@ -142,8 +169,13 @@ theorem isOpen_absoluteStabilityRegion : IsOpen (M).absoluteStabilityRegion := b
       exact (mem w).mp hw u hu)
   exact ⟨U, fun a ha ↦ (mem a).mpr fun u hu ↦ hUV ⟨ha, hV hu⟩, hU, hwU rfl⟩
 
-/-- Substitution of the scalar test field into one multistep window is equivalent to the
-homogeneous recurrence with coefficients of the stability polynomial at $h\lambda$. -/
+/-- **Recurrence for the scalar test equation.** Let $k>0$, $α_k≠0$, and $α_0,β_0$ not both be zero.
+For the method built from these real coefficients, any real $h$, complex $λ$, sequence
+$y:ℕ→ℂ$ and $n∈ℕ$, the equation $∑_{j=0}^k α_j y_{n+j}=h∑_{j=0}^k β_j λ y_{n+j}$ holds
+if and only if $∑_{j=0}^k [z^j]π_{hλ} \, y_{n+j}=0$, where $[z^j]$ denotes a coefficient.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §3.6, equation (78)
+and Definition 9, p. 43. -/
 theorem testEquation_iff (h : ℝ) (lam : ℂ) (y : ℕ → ℂ) (n : ℕ) :
     (∑ j, (α j : ℂ) * y (n + j.val)) =
         h * ∑ j, (β j : ℂ) * (lam * y (n + j.val)) ↔
@@ -155,39 +187,53 @@ theorem testEquation_iff (h : ℝ) (lam : ℂ) (y : ℕ → ℂ) (n : ℕ) :
   intro j _
   ring
 
-/-- When the last test-equation coefficient is nonzero, the recurrence uniquely determines the
-newest value by division. -/
-theorem testEquation_update_iff (w : ℂ) (y : ℕ → ℂ) (n : ℕ)
-    (hlast : (α (Fin.last k) : ℂ) - w * (β (Fin.last k) : ℂ) ≠ 0) :
-    (∑ j : Fin (k + 1), ((α j : ℂ) - w * (β j : ℂ)) * y (n + j.val)) = 0 ↔
-      y (n + k) = -(∑ j : Fin k,
-        ((α j.castSucc : ℂ) - w * (β j.castSucc : ℂ)) * y (n + j.val)) /
-          ((α (Fin.last k) : ℂ) - w * (β (Fin.last k) : ℂ)) := by
-  rw [Fin.sum_univ_castSucc, eq_div_iff hlast]
+end Coefficients
+
+/-- **Newest value in the test recurrence.** Let $w∈ℂ$ and let $p_j$ denote the
+coefficient of $z^j$ in the stability polynomial $π_w$ of a $k$-step method. If $\deg π_w=k$,
+then for every $y:ℕ→ℂ$ and $n∈ℕ$, $∑_{j=0}^k p_j y_{n+j}=0$ if and only if
+$y_{n+k}=-(∑_{j<k} p_j y_{n+j})/p_k$.
+
+Source: derived here. -/
+theorem testEquation_update_iff (m : LinearMultistepData k) (w : ℂ) (y : ℕ → ℂ) (n : ℕ)
+    (hdeg : (m.stabilityPolynomial w).degree = k) :
+    (∑ j : Fin (k + 1), (m.stabilityPolynomial w).coeff j * y (n + j.val)) = 0 ↔
+      y (n + k) = -(∑ j : Fin k, (m.stabilityPolynomial w).coeff j * y (n + j.val)) /
+        (m.stabilityPolynomial w).coeff k := by
+  rw [Fin.sum_univ_castSucc, eq_div_iff (coeff_ne_zero_of_eq_degree hdeg)]
   simp only [Fin.val_last, Fin.val_castSucc]
   rw [mul_comm (y (n + k)), eq_neg_iff_add_eq_zero, add_comm]
 
-end Coefficients
+/-- **Stability polynomial of explicit Euler.** If a one-step method has $ρ(z)=z-1$ and
+$σ(z)=1$, then for every $w∈ℂ$ its stability polynomial is $π_w(z)=z-(1+w)$.
 
-/-- Euler's first and second characteristic polynomials give the stability polynomial
-$z-(1+w)$. -/
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §4, Definition 10
+and Exercise 6(a), p. 53. -/
 theorem stabilityPolynomial_of_explicitEuler {m : LinearMultistepData 1}
     (hρ : m.rho = X - 1) (hσ : m.sigma = 1) (w : ℂ) :
     m.stabilityPolynomial w = X - C (1 + w) := by
   simp [stabilityPolynomial, hρ, hσ, sub_sub]
 
-/-- The region of explicit Euler is the open unit disk centered at $-1$. -/
+/-- **Stability disk of explicit Euler.** If a one-step method has $ρ(z)=z-1$ and $σ(z)=1$,
+then its stability region is the open disk $\{w∈ℂ : |1+w|<1\}$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §4, Definition 10
+and Exercise 6(a), p. 53. -/
 theorem absoluteStabilityRegion_of_explicitEuler {m : LinearMultistepData 1}
     (hρ : m.rho = X - 1) (hσ : m.sigma = 1) :
     m.absoluteStabilityRegion = {w : ℂ | ‖1 + w‖ < 1} := by
   ext w
-  change (_ ∧ _) ↔ _
-  simp only [stabilityPolynomial_of_explicitEuler hρ hσ, degree_X_sub_C, Nat.cast_one,
-    true_and, IsRoot, eval_sub, eval_X, eval_C, sub_eq_zero, Set.mem_ofPred_eq, forall_eq]
+  simp only [mem_absoluteStabilityRegion, IsAbsolutelyStable,
+    stabilityPolynomial_of_explicitEuler hρ hσ, degree_X_sub_C, Nat.cast_one, true_and, IsRoot,
+    eval_sub, eval_X, eval_C, sub_eq_zero, Set.mem_ofPred_eq, forall_eq]
 
 open Filter Topology in
-/-- For explicit Euler at a positive real step, the multistep root criterion is equivalent
-to decay of the iterates from every complex initial value. -/
+/-- **Decay criterion for explicit Euler.** For a one-step method with $ρ(z)=z-1$ and
+$σ(z)=1$, any real $h>0$ and $λ∈ℂ$, the parameter $hλ$ belongs to its stability region if and
+only if $(1+hλ)^n y₀→0$ as $n→∞$ for every $y₀∈ℂ$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §4, Definition 10
+and Exercise 6(a), p. 53. -/
 theorem explicitEuler_mem_iff_decay {m : LinearMultistepData 1}
     (hρ : m.rho = X - 1) (hσ : m.sigma = 1) {h : ℝ} (hh : 0 < h) (lam : ℂ) :
     (h : ℂ) * lam ∈ m.absoluteStabilityRegion ↔
