@@ -23,8 +23,7 @@ in `Domains.Biology.Epidemiology.SterileInsectRelease`,
 `Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStableZeroOfOffspringNumberEqOne`, and
 `globallyStable_positiveEquilibrium` is proved in
 `Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStablePositiveEquilibrium`.
-Recorded here is the remaining part of Bliman's Theorem 6, for solutions in the nonnegative
-orthant:
+Recorded here is part of Bliman's Theorem 6, for solutions in the nonnegative orthant:
 
 * for a solution of the clamped system (16a) and a trajectory of the interval observer (16b) with
   gain `ω_M ≥ 0`, driven by the measured male count `M + M_s`: if `E ≤ E^U`, `M ≤ M^U`,
