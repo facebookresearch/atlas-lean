@@ -17,6 +17,7 @@ The maximum exists because $A$ is finite and nonempty. Since a policy average of
 ## Proof depends on
 
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
+- [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
 
 ## Expansion
 

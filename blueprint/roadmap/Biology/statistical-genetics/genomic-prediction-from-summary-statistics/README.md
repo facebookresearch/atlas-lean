@@ -173,7 +173,7 @@
 
 ## Absolute risk under proportional hazards with competing mortality
 
-- [Absolute risk under proportional hazards with competing mortality](absolute-risk.md)
+- [Absolute-risk integral under proportional hazards with competing mortality](absolute-risk.md)
 - [Forward-horizon absolute risk as a set integral](absolute-risk-eq-integral-ioc.md)
 - [Conservation of disease, death and event-free mass](absolute-risk-add-death-add-survival.md)
 - [Range of absolute risk](absolute-risk-mem-ico.md)

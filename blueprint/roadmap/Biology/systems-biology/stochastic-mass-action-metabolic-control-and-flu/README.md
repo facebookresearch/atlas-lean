@@ -44,6 +44,7 @@
 - [Markov chain tree theorem](tree-weight-vec-mul-eq-zero.md)
 - [In-tree weights of an irreducible rate matrix are positive](tree-weight-pos.md)
 - [Uniqueness in the Markov chain tree theorem](eq-smul-tree-weight-of-vec-mul-eq-zero.md)
+- [Loops of an internal flux scale and depend only on its sign vector](contains-loop-smul-and-sign-invariance.md)
 - [Finitely many dual solutions suffice](exists-finset-optimal-fba-dual.md)
 - [The FBA value is piecewise linear](exists-finset-is-least-fba-value.md)
 - [Shadow prices are derivatives when unique](has-fderiv-at-fba-value-of-unique.md)
