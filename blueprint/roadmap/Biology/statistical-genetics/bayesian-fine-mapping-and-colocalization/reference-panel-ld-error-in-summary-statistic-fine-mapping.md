@@ -16,7 +16,7 @@ and the expectation of the right-hand side over $\varepsilon \sim N(0, 1 - \rho^
 
 $$\log n - \frac{n}{d}\lambda_C^2 .$$
 
-Without such a growth condition the dropped terms are not bounded: writing $\delta = \varepsilon/\sqrt d$, at $\hat{\mathbf z} = \sqrt n\, R \boldsymbol\lambda$ with $\boldsymbol\lambda = (\lambda_C, 0)$ the quadratic form is $\hat{\mathbf z}^\top \tilde R^{-1} \hat{\mathbf z} = n\lambda_C^2\bigl(1 + \delta^2/(1 - \tilde\rho^2)\bigr)$, and expanding $1/(1 - \tilde\rho^2)$ in $\delta$ leaves the term $2\rho\lambda_C^2 n\varepsilon^3/\bigl((1 - \rho^2)^2 d^{3/2}\bigr)$, which is unbounded when $n/d^{3/2} \to \infty$ and $\rho\varepsilon \ne 0$.
+The page assumes $n = O(d^{3/2})$. Benner et al. state the step from Equation A3 to Equation A4 as "For a large GWAS sample size *n* and reference-panel size *d*, we drop those terms in Equation A3 that remain bounded by a constant independent of *n* and *d* as *n* and *d* grow", with no condition relating $n$ and $d$.
 
 The factor $2$ on the left corrects the source. Benner et al. print Equations A4–A5 as "log{Pr(γ10|D)/Pr(γ11|D)} ≈ log n − …", without it, but their Equation A1 writes the log odds with a factor $0.5$ on every term and Equations A2–A3 accordingly read "2 log{Pr(γ10|D)/Pr(γ11|D)} = log n + …". Read without the $2$, A4–A5 differ from A1–A3 by an amount unbounded in $n$ (at $\varepsilon = 0$ they give $\log n$ instead of $\tfrac12\log n$); the sign conclusions below are the same for both forms.
 
