@@ -32051,6 +32051,7 @@
   "WantedExt/Economics/StrongBlackwellDominanceWanted": {"to": "Economics/information-economics-and-contracts", "title": "Comparisons of signals"},
   "WantedExt/Economics/TailExponentWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/TaskBasedEconomyWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
+  "WantedExt/Economics/TechnologyChoiceByNetProductionFunctionWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/TwoLocationPlanningWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/TwoRiskBernoulliIndividualModelWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/Economics/VariableInputOutputMultiplierWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
