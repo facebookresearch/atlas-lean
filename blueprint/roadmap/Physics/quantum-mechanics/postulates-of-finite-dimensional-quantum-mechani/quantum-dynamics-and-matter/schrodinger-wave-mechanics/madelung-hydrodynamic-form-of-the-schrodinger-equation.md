@@ -16,7 +16,7 @@ $$
 
 on $I\times U$. In that case the probability current of $\psi$ is $J=R^2v$, so the first equation is the continuity equation for $\rho=R^2$.
 
-Taking the gradient of the second equation, when $d=3$, $R$ is three times and $S$ twice continuously differentiable in all variables, and $\varphi$ and $A$ are continuously differentiable in all variables, gives the Euler-type equation $m(\partial_t+v\cdot\nabla)v=q(E+v\times B)+\nabla\big(\frac{\hbar^2}{2m}\Delta\sqrt\rho/\sqrt\rho\big)$ with $E=-\nabla\varphi-\partial_tA$ and $B=\nabla\times A$: a charged fluid under the Lorentz force and a force from the density alone. Feynman derives these equations for the macroscopic wave function of a superconductor, where the last term is negligible on large scales. The equivalence requires $\psi\ne0$ and a phase $S$ defined on all of $I\times U$; near a zero of $\psi$, or around a hole in $U$ where the phase winds, the decomposition fails, which is the situation of [fluxoid quantization](../superconducting-order-parameter/fluxoid-quantization-along-a-current-free-loop.md).
+Taking the gradient of the second equation, when $R$ is three times and $S$ twice continuously differentiable in all variables, and $\varphi$ and $A$ are continuously differentiable in all variables, gives the Euler-type equation $m(\partial_t+v\cdot\nabla)v=q(E+v\times B)+\nabla\big(\frac{\hbar^2}{2m}\Delta\sqrt\rho/\sqrt\rho\big)$ with $E=-\nabla\varphi-\partial_tA$ and $B=\nabla\times A$: a charged fluid under the Lorentz force and a force from the density alone.
 
 ## Expansion
 
