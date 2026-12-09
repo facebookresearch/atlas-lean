@@ -13,7 +13,7 @@ Let $P\subseteq\mathbb{R}^2$ be a magic configuration with $n\ge 2$ points. Supp
 
 ## Expansion
 
-Link the counting step of the proof: under the assumption that every ordinary line of $P$ contains $p$, each ordinary line of $P\setminus\{p\}$ must also contain $p$. The argument counts the points of $P\setminus\{p\}$ used by those lines and the points still available for ordinary lines through $p$.
+Formalize the cited §1 argument, which applies the [Kelly–Moser lower bound for ordinary lines](kelly-moser-ordinary-lines-bound.md) to $P\setminus\{p\}$ and to $P$. Source to read: Ackerman–Buchin–Knauer–Pinchasi–Rote, §1, the claim following the invocation of Sylvester–Gallai.
 
 ## Sources
 
