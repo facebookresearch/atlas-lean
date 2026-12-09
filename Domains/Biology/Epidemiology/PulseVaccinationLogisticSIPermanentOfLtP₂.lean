@@ -13,13 +13,14 @@ public import Domains.Biology.Epidemiology.PulseVaccinationLogisticSI
 /-!
 # Permanence below the transcritical curve
 
-The theorem `WantedExt.Biology.Epidemiology.PulseVaccinationLogisticSIWanted.permanent_of_lt_p₂`
+The theorem
+`Domains.Biology.Epidemiology.PulseVaccinationLogisticSIPermanentOfLtP₂.permanent_of_lt_p₂`
 states uniform eventual positive lower and upper bounds for both populations when
 `A, β₀, σ + g, T > 0`, `S_c < A` and `0 < p < p₂(T)`.
 
 ## Main results
 
-* `WantedExt.Biology.Epidemiology.PulseVaccinationLogisticSIWanted.permanent_of_lt_p₂`:
+* `Domains.Biology.Epidemiology.PulseVaccinationLogisticSIPermanentOfLtP₂.permanent_of_lt_p₂`:
   permanence below the transcritical curve.
 
 ## References
