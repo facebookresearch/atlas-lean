@@ -58,11 +58,11 @@ at `s` gives `t - t^{d+1} ≤ s - s^{d+1} = d (d + 1)^{-(d+1)/d} = β_d` for `t 
 
 * T. Roughgarden, *CS364A: Algorithmic Game Theory*, Stanford University, Fall 2013, Lecture 11:
   Table 1 (p. 5), the Pigou bound (2) and Theorem 3.3 (p. 6), and the proof of Theorem 3.3
-  (Section 5, pp. 8–9). <https://timroughgarden.org/f13/l/l11.pdf>
+  (Section 5, pp. 8–9). <https://theory.stanford.edu/~tim/f13/l/l11.pdf>
 * T. Roughgarden, *The price of anarchy is independent of the network topology*, Journal of
   Computer and System Sciences 67(2) (2003), 341–364, Proposition 5.1, with the numbering and
   pages of the author's version of 23 December 2002 (the version read), pp. 18–19.
-  <https://timroughgarden.org/papers/indep.pdf>
+  <https://theory.stanford.edu/~tim/papers/indep.pdf>
 -/
 
 @[expose] public section
@@ -116,7 +116,7 @@ $C(f)/C(f^*) \le \alpha(\mathcal C)$ for an equilibrium flow $f$ and an optimal 
 
 Source: T. Roughgarden, *CS364A: Algorithmic Game Theory*, Stanford University, Fall 2013,
 Lecture 11, Theorem 3.3 (p. 6) and its proof (Section 5, pp. 8–9).
-<https://timroughgarden.org/f13/l/l11.pdf> -/
+<https://theory.stanford.edu/~tim/f13/l/l11.pdf> -/
 theorem IsWardrop.ofReal_cost_le_bound_mul [Finite ι] {C : Set Latency}
     (hC : ∀ e, ∃ c ∈ C, ∀ x : ℝ≥0, N.latency e x = c x) {r : ι → ℝ} {f g : P → ℝ}
     (hW : N.IsWardrop f) (hf : N.IsFeasible r f) (hg : N.IsFeasible r g) :
@@ -313,9 +313,9 @@ state that it is the Pigou bound.
 
 Source: T. Roughgarden, *The price of anarchy is independent of the network topology*, Journal of
 Computer and System Sciences 67(2) (2003), 341–364, Proposition 5.1 (pp. 18–19 of the author's
-version of 23 December 2002, the version read), <https://timroughgarden.org/papers/indep.pdf>;
+version of 23 December 2002, the version read), <https://theory.stanford.edu/~tim/papers/indep.pdf>;
 T. Roughgarden, *CS364A: Algorithmic Game Theory*, Stanford University, Fall 2013, Lecture 11,
-Table 1 (p. 5) and p. 6. <https://timroughgarden.org/f13/l/l11.pdf> -/
+Table 1 (p. 5) and p. 6. <https://theory.stanford.edu/~tim/f13/l/l11.pdf> -/
 theorem bound_polynomials {d : ℕ} (hd : 1 ≤ d) :
     bound (polynomials d) =
       ENNReal.ofReal (1 - d * ((d : ℝ) + 1) ^ (-((d : ℝ) + 1) / d))⁻¹ := by
@@ -379,7 +379,7 @@ theorem bound_polynomials {d : ℕ} (hd : 1 ≤ d) :
 $c(x) = a x + b$ on $[0, \infty)$ with $a, b \ge 0$ has Pigou bound $4/3$.
 
 Source: T. Roughgarden, *CS364A: Algorithmic Game Theory*, Stanford University, Fall 2013,
-Lecture 11, Table 1 (p. 5) and p. 6. <https://timroughgarden.org/f13/l/l11.pdf> -/
+Lecture 11, Table 1 (p. 5) and p. 6. <https://theory.stanford.edu/~tim/f13/l/l11.pdf> -/
 theorem bound_polynomials_one : bound (polynomials 1) = 4 / 3 := by
   rw [bound_polynomials le_rfl, show (1 - ((1 : ℕ) : ℝ) * (((1 : ℕ) : ℝ) + 1) ^
     (-(((1 : ℕ) : ℝ) + 1) / ((1 : ℕ) : ℝ)))⁻¹ = 4 / 3 by norm_num,
@@ -525,7 +525,8 @@ constants $c, C > 0$ with $c\, d / \ln d \le \alpha_d \le C\, d / \ln d$ for all
 
 Source: T. Roughgarden, *The price of anarchy is independent of the network topology*, Journal of
 Computer and System Sciences 67(2) (2003), 341–364, Proposition 5.1 (pp. 18–19 of the author's
-version of 23 December 2002, the version read). <https://timroughgarden.org/papers/indep.pdf> -/
+version of 23 December 2002, the version read).
+<https://theory.stanford.edu/~tim/papers/indep.pdf> -/
 theorem isTheta_bound_polynomials :
     (fun d : ℕ ↦ (bound (polynomials d)).toReal) =Θ[Filter.atTop]
       fun d : ℕ ↦ (d : ℝ) / Real.log d := by
