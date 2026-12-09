@@ -13,10 +13,10 @@ Let $\mathcal{B}$ be a [ribbon fusion category](ribbon-categories-and-topologica
 A ribbon fusion category satisfying these equivalent conditions is a **modular tensor category** (MTC). In any modular tensor category over $\mathbb{C}$, the Gauss sums satisfy $\tau_+ \tau_- = \dim(\mathcal{B}) = \mathcal{D}^2$ (hence $|\tau_+| = \mathcal{D} > 0$ in the unitary case), and the matrices $S, T, C$ obey the modular relations
 
 $$
-S^2 = C, \qquad C^2 = I, \qquad (ST)^3 = \frac{\tau_+}{\mathcal{D}} S^2 = \frac{\tau_+}{\mathcal{D}} C, \qquad CT = TC, \qquad CS = SC.
+S^2 = C, \qquad C^2 = I, \qquad (ST^{-1})^3 = \frac{\tau_-}{\mathcal{D}} S^2 = \frac{\tau_-}{\mathcal{D}} C, \qquad CT = TC, \qquad CS = SC.
 $$
 
-In particular, $\mathcal{S} = S$ and $\mathcal{T} = (\tau_+ / \mathcal{D})^{-1/3} T$ define a linear representation of $\mathrm{SL}(2, \mathbb{Z})$ (and $S, T$ define a projective representation of $\mathrm{SL}(2, \mathbb{Z})$). When $\mathcal{B}$ is unitary, $S$ is both symmetric and unitary ($S^T = S$ and $S^\dagger S = I$).
+In particular, $\mathcal{S} = S$ and $\mathcal{T} = (\tau_- / \mathcal{D})^{-1/3} T^{-1}$ define a linear representation of $\mathrm{SL}(2, \mathbb{Z})$ (and $S, T$ define a projective representation of $\mathrm{SL}(2, \mathbb{Z})$). When $\mathcal{B}$ is unitary, $S$ is both symmetric and unitary ($S^T = S$ and $S^\dagger S = I$).
 
 ## Depends on
 
