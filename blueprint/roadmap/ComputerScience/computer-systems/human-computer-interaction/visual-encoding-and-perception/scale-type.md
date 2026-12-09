@@ -1,3 +1,3 @@
 # Scale Type
 
-Stevens's four measurement scale types.
+Stevens's measurement scale type has four cases: nominal, ordinal, interval and ratio.
