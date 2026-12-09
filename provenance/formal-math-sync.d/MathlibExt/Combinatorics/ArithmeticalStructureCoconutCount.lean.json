@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ArithmeticalStructureCoconutCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "db976a31b17e1dcafb851f2e3b34c4749e8a6c375f36545c7007b794f7b0e947", "rationale": "Moved from WantedExt/Combinatorics/ArithmeticalStructureCoconutTreeWanted.lean when the coconut tree counting statement was proved, together with the count definitions and lemmas. Names, statements and docstrings are preserved. Also: Prove ncard_arithmeticalStructure_coconutTree_one_leaf_ne_one (Proposition 5) using the reduced one-leaf count, and add published references for the module. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
