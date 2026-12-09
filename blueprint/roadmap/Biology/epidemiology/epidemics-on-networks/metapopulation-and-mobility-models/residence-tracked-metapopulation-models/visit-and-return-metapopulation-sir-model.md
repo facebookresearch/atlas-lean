@@ -27,7 +27,11 @@ Let $S^*$ be a disease-free state with $S^*_{ij}\ge 0$, positive local totals $\
 
     $$\dot s_a=\nu_a-\beta_0s_a\frac{y_a}{s_a+y_a+z_a}-\mu s_a,\qquad \dot y_a=\beta_0s_a\frac{y_a}{s_a+y_a+z_a}-\gamma y_a-(\mu+\delta)y_a,\qquad \dot z_a=\gamma y_a-(\mu+\delta)z_a,$$
 
-    with zero right-hand sides in every visitor compartment.
+    (a quotient with denominator $0$ read as $0$), with zero right-hand sides in every visitor compartment.
+
+## Remarks
+
+**The source's claims beyond the statement above.** Isdory, Mureithi and Sumpter, Methods, after Theorem 1: "it can be observed that the basic reproduction number depends on the travel rates, demographic and the epidemic parameters." Abstract: "We found that movement between different regions appears to have a relatively small overall effect on the total increase in HIV cases in Kenya. However, the most important consequence of movement patterns was transmission of the disease from high infection to low prevalence areas. Mobility slightly increases HIV incidence rates in regions with initially low HIV prevalences and slightly decreases incidences in regions with initially high HIV prevalence."
 
 ## Sources
 
