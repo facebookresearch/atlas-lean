@@ -21,28 +21,6 @@ These relations give the exact stationary means in order of increasing populatio
 - [The arrival theorem for closed product-form networks](the-arrival-theorem-for-closed-product-form-networks.md): remove the arriving customer before counting the customers observed at its destination.
 - [Little's law](../littles-law/littles-law.md): the sample-path relation underlying the stationwise stationary identity.
 
-## Proof
-
-At population zero every station is empty. At population $K\ge 1$, the arrival theorem gives mean $L_i(K-1)$ other customers at station $i$ when the tagged visit begins. FCFS puts each of these customers ahead of the tagged one. By exponential memorylessness the expected remaining service of a customer already in service is $1/\mu_i$, the same as the mean service time of each customer waiting ahead and of the tagged customer. Conditional on the number observed, the expected duration of the visit is therefore that number plus one, divided by $\mu_i$. Taking expectations gives the first relation.
-
-For the law chosen above, write $G_K$ for the normalizing constant at population $K$. Station $i$ completes visits at rate $\mu_i$ when nonempty. Subtracting one customer at $i$ maps the population-$K$ states in which $i$ is nonempty bijectively to the population-$(K-1)$ states. Their weights differ by the factor $\lambda_i/\mu_i$. Hence
-
-$$
-X_i(K)=\mu_i\,\mathbb P(L_i^{\mathrm{state}}>0)
-      =\lambda_i\,\frac{G_{K-1}}{G_K},
-$$
-
-where $L_i^{\mathrm{state}}$ denotes the queue length under the population-$K$ law. Arrivals and completions have the same stationary visit intensity at each station. In particular, the throughput ratios use the same $\lambda$ as the stationary law.
-
-The stationwise stationary form of Little's law gives $L_i(K)=X_i(K)S_i(K)$. Summing over stations and using the constant total population gives
-
-$$
-K=\sum_j L_j(K)=\sum_j X_j(K)S_j(K)
- =X_i(K)\sum_j (\lambda_j/\lambda_i) S_j(K).
-$$
-
-The final factor is positive, so division gives the throughput formula. Compute $B(K)=\sum_j\lambda_j S_j(K)$ once for the current population; then $X_i(K)=K\lambda_i/B(K)$ and the station identity update all means in linear time. The zero-population initial values give the stated one-customer initialization.
-
 ## Expansion
 
 - State and link the stationary visit form of Little's law for a single station of this closed network, using stationary visit intensity and the mean duration at a visit arrival, including self-routed visits. Relate it to the sample-path identity without assuming a single long-run average represents the chosen stationary law when routing is reducible.
