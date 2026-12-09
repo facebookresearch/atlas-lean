@@ -13,7 +13,7 @@ $$d(x_i) = \sum_{k=1}^r \frac{\eta_k(x_i)\,g_k}{1 + \eta_k(x_1)\bar u_1 + \eta_k
 1. If $(\mathbf x, y) \in \mathcal D_{n+1}$, then $f(y;\mathbf x) > 0$ and $f(x_i;\mathbf x') > 0$.
 2. If $f(y;\mathbf x) > 0$ and $f(x_i;\mathbf x') > 0$, then $\bar u_i(\mathbf x, y) > 0$ and $\bar u_{n+1}(\mathbf x, y) > 0$: the mutant and $x_i$ both persist.
 
-For $n = 1$ the two parts together are the dimorphic criterion above. For $n \ge 2$, mutual invasibility of $y$ and $x_i$ does not by itself give $(\mathbf x, y) \in \mathcal D_{n+1}$: another resident may be driven out.
+For $n = 1$ the two parts together are the dimorphic criterion above.
 
 ## Depends on
 
@@ -22,11 +22,11 @@ For $n = 1$ the two parts together are the dimorphic criterion above. For $n \ge
 
 ## Expansion
 
-The saturated equilibrium of $\mathrm{CH}(n+1;\mathbf x,y)$ equals $(\bar u(\mathbf x),0)$ exactly when the mutant cannot grow, $f(y;\mathbf x) \le 0$, by uniqueness of the saturated equilibrium; in the same way it equals $\bar u(\mathbf x')$ with $0$ in place $i$ exactly when $f(x_i;\mathbf x') \le 0$. This gives part 1. For part 2, the saturated equilibrium is the unique global minimizer of the functional of the source's proof of global convergence. Its minimizers on the faces $\{u_{n+1} = 0\}$ and $\{u_i = 0\}$ are these two points, where its derivatives in the $u_{n+1}$ and $u_i$ directions are $-f(y;\mathbf x) < 0$ and $-f(x_i;\mathbf x') < 0$, so the global minimizer lies on neither face. It may lie on another face $\{u_j = 0\}$, $j \ne i$. Smoothness of $\bar u$ on $\mathcal D_n$ follows from the implicit function theorem applied to the equilibrium equations.
+Smoothness of $\bar u$ on $\mathcal D_n$ follows from the implicit function theorem applied to the equilibrium equations.
 
 ## Remarks
 
-The source's claims beyond the statement above. Proposition 3.7 (arXiv:1302.0552): "For any $\mathbf x \in \mathcal D_n$ and $y \in \mathcal X$ such that for some $i \in \{1,\ldots,n\}$, $(x_1,\ldots,x_{i-1},y,x_{i+1},\ldots,x_n) \in \mathcal D_n$ (this holds for example if $y$ is close enough to $x_i$). Then $(\mathbf x,y) = (x_1,\ldots,x_n,y) \in \mathcal D_{n+1}$ if and only if $f(y;\mathbf x) > 0$ and $f(x_i;x_1,\ldots,x_{i-1},y,x_{i+1},\ldots,x_n) > 0$." Its "if" direction fails for $n \ge 2$ (see part 2 above).
+The source's claims beyond the statement above. Proposition 3.7 (arXiv:1302.0552): "For any $\mathbf x \in \mathcal D_n$ and $y \in \mathcal X$ such that for some $i \in \{1,\ldots,n\}$, $(x_1,\ldots,x_{i-1},y,x_{i+1},\ldots,x_n) \in \mathcal D_n$ (this holds for example if $y$ is close enough to $x_i$). Then $(\mathbf x,y) = (x_1,\ldots,x_n,y) \in \mathcal D_{n+1}$ if and only if $f(y;\mathbf x) > 0$ and $f(x_i;x_1,\ldots,x_{i-1},y,x_{i+1},\ldots,x_n) > 0$." Part 1 above is the "only if" direction of this proposition; part 2 states, in place of its "if" direction, that $y$ and $x_i$ persist.
 
 ## Sources
 
