@@ -67,9 +67,10 @@ slopes do not increase from one segment to the next, the last one included, and 
 length of the segments before the `k`-th and `a` the total length of the bounded segments. So `f`
 is nonnegative, nondecreasing, concave and piecewise linear, with `f(0) = 0`.
 
-Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011), Section 2, which describes the
-functions by their segments, each with a rational slope and a rational amount, and Section 6,
-whose last segment is infinite. -/
+Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011; read in the authors' posted copy of
+the published version), Section 2, which describes the functions by their segments, each with a
+rational slope and a rational amount, and Section 6, where the last segment of a function is
+infinite. -/
 structure PLCUtility where
   /-- The bounded segments, in order from `0`, each given by its slope and its length. -/
   segments : List (ℚ × ℚ)
@@ -114,8 +115,9 @@ for a bundle `x : G → ℝ`, `x ≥ 0`, is `uᵢ(x) = ∑ⱼ fᵢⱼ(xⱼ)`. Th
   `w(i) = (w i j)ⱼ ≥ 0` with rational entries, with `∑ᵢ w i j = 1` for every good `j`, and at prices
   `p` she can afford the bundles `x ≥ 0` with `p ⬝ᵥ x ≤ p ⬝ᵥ w(i)`.
 
-Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011), Section 2 (the Fisher model) and
-Sections 5 and 6 (the Arrow–Debreu model). -/
+Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011; read in the authors' posted copy of
+the published version), Section 2 (the Fisher model) and Sections 5 and 6 (the Arrow–Debreu
+model). -/
 structure SPLCMarket (B G : Type*) [Fintype B] where
   /-- `utility i j` is agent `i`'s utility function `fᵢⱼ` for good `j`. -/
   utility : B → G → PLCUtility
@@ -148,8 +150,9 @@ prices `p : G → ℝ` are equilibrium prices if `p ≥ 0` and there is an alloc
 Arrow–Debreu market), `x i` itself being such a bundle, and every good is allocated in full:
 `∑ᵢ x i j = 1` for every good `j`.
 
-Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011), Section 2 (market-clearing prices
-of a Fisher market) and Section 6 (price equilibria of an Arrow–Debreu market). -/
+Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011; read in the authors' posted copy of
+the published version), Section 2 (market-clearing prices of a Fisher market) and Section 6
+(price equilibria of an Arrow–Debreu market). -/
 def IsEquilibriumPrices (p : G → ℝ) : Prop :=
   (∀ j, 0 ≤ p j) ∧ ∃ x : B → G → ℝ,
     (∀ i, _root_.Economics.Consumer.IsMarshallianDemand (M.utilityOf i) {z | 0 ≤ z} p
@@ -162,8 +165,9 @@ its utility functions, and its budgets or endowments. A rational `q` takes
 `1 + ⌈log₂(|num q| + 1)⌉ + ⌈log₂(den q + 1)⌉` bits, for its sign, its numerator and its
 denominator in lowest terms.
 
-Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011), Section 6, whose input numbers are
-rationals written in binary. -/
+Source: Vazirani and Yannakakis (Journal of the ACM 58, 2011; read in the authors' posted copy of
+the published version), Section 6, which counts the bits of the numerators and denominators of
+the input rationals: the endowments and the slopes and lengths of all segments. -/
 def size : ℕ :=
   (∑ i, ∑ j, (M.utility i j).size) +
     match M.means with
