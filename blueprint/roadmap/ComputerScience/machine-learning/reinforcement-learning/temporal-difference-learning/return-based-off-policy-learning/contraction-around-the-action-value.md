@@ -20,6 +20,7 @@ moreover $\mathcal{R}Q^\pi = Q^\pi$ and every fixed point of $\mathcal{R}$ equal
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Admissible causal trace](is-admissible.md)
+- [Admissibility as a bound by the ratio of the policies](../is-admissible-iff.md)
 
 ## Proof depends on
 
