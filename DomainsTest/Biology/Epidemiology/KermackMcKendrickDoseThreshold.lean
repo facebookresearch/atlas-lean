@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.KermackMcKendrickDoseThreshold
+import Domains.Biology.Epidemiology.KermackMcKendrickDoseThreshold
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
@@ -28,7 +28,7 @@ numbering as in arXiv:2409.17278, Sections 2 and 4, especially (2.3), (2.12)–(
 (3.4) and (4.15).
 -/
 
-namespace DomainsTest.Biology.KermackMcKendrickDoseThreshold
+namespace DomainsTest.Biology.Epidemiology.KermackMcKendrickDoseThreshold
 
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology
@@ -533,4 +533,4 @@ example :
     rw [max_eq_left hpos.le]
     exact sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos hpos))
 
-end DomainsTest.Biology.KermackMcKendrickDoseThreshold
+end DomainsTest.Biology.Epidemiology.KermackMcKendrickDoseThreshold
