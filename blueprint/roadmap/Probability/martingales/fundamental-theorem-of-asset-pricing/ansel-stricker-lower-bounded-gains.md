@@ -9,7 +9,7 @@ Let $S$ be a càdlàg $\mathbb R^d$-valued local martingale on a finite time int
 
 ## Expansion
 
-State and link the martingale-limit criterion of De Donno and Pratelli, Theorem 1. Their proof uses martingales obtained by truncating the portfolio and localizing. Convergence uniformly in probability is not the only input: the criterion also controls the positive and negative parts of the jumps of the approximants and requires local integrable lower bounds for the limit.
+State and link the martingale-limit criterion of De Donno and Pratelli (Theorem 1), including uniform convergence in probability, local integrable lower bounds, and control of both jump parts at stopping times.
 
 ## Sources
 
