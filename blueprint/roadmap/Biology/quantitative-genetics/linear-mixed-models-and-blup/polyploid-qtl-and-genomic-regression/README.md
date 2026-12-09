@@ -7,4 +7,7 @@ Marker-based models of quantitative variation: haplotype reconstruction and QTL 
 - [Random-effect QTL mapping in autopolyploids](random-effect-qtl-mapping-in-autopolyploids/README.md)
 - [RKHS genomic regression](rkhs-genomic-regression/README.md)
 - [Variance of actual relationship](variance-of-actual-relationship/README.md)
+- [Homolog At](homolog-at.md)
+- [Homolog Pair](homolog-pair.md)
+- [Model identities](model-identities.md)
 - [Haplotype-dosage QTL model and IBD relationships for polyploid diallel populations](haplotype-dosage-qtl-model-for-polyploid-diallel-populations.md)

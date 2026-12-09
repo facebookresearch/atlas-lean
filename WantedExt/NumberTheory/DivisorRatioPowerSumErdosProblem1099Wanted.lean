@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.DivisorRatioPowerSumErdosProblem1099Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1099, https://www.erdosproblems.com/1099 (status
-PROVED). UnsolvedMath record UM-30007162 (`EP-1099`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007162 (`EP-1099`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `liminf h_α(n) < ∞` is "`h_α(n) ≤ C_α` for infinitely many `n`" (the liminf is at least `1`). The
 successor of a divisor `d < n` is the least divisor of `n` exceeding `d`. Compared with the
