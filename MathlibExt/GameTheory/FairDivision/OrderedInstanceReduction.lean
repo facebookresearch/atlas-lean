@@ -55,7 +55,8 @@ of the conversion, `m(m - 1)/2` comparisons of two values, is stated by
 * S. Bouveret and M. Lemaître, *Characterizing conflicts in fair division of indivisible goods
   using a scale of criteria*, Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290.
 * U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*,
-  WINE 2021; arXiv:2104.04977v2.
+  Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer, 2022,
+  355–372; numbering of arXiv:2104.04977v2 (the version read).
 * J. Garg and S. Taki, *An improved approximation algorithm for maximin shares*, Artificial
   Intelligence 300 (2021), 103547; arXiv:1903.00029v2.
 -/
@@ -93,9 +94,10 @@ Source: introduced here, for the instance $w^\uparrow$ of S. Bouveret and M. Lem
 *Characterizing conflicts in fair division of indivisible goods using a scale of criteria*,
 Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290, Section 6.1.3 (numbering of the
 authors' manuscript, the version read), and the ordered version of an instance of U. Feige,
-A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*, WINE 2021, Section 1.3
-(arXiv:2104.04977v2, the version read), which are stated there for nonnegative weights
-(Bouveret and Lemaître, Section 3; Feige, Sapir and Tauber, Introduction). -/
+A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*, Web and Internet
+Economics (WINE 2021), Lecture Notes in Computer Science, Springer, 2022, 355–372, Section 1.3
+(numbering of arXiv:2104.04977v2, the version read), which are stated there for nonnegative
+weights (Bouveret and Lemaître, Section 3; Feige, Sapir and Tauber, Introduction). -/
 noncomputable def orderedValuation (v : ι → γ → ℝ) (i : ι) (k : Fin (Fintype.card γ)) : ℝ :=
   v i (sortingEquiv v i k)
 
@@ -391,7 +393,8 @@ a scale of criteria*, Autonomous Agents and Multi-Agent Systems 30(2) (2016), 25
 sequence of the agents who receive the objects $1, \dots, m$ of the ordered instance (numbering of
 the authors' manuscript, the version read), and the choosing sequence of the proof of
 Proposition 8 of U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair
-allocations*, WINE 2021 (arXiv:2104.04977v2, the version read), which are stated there for
+allocations*, Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer,
+2022, 355–372 (numbering of arXiv:2104.04977v2, the version read), which are stated there for
 nonnegative weights, with ties broken arbitrarily (Bouveret and Lemaître, Section 3; Feige, Sapir
 and Tauber, Introduction and Proposition 8). -/
 noncomputable def choosingAllocation (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) : γ → ι :=
@@ -444,9 +447,11 @@ Source: S. Bouveret and M. Lemaître, *Characterizing conflicts in fair division
 goods using a scale of criteria*, Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290,
 Section 6.1.3, Proposition 14 and its proof, and Example 9 (numbering of the authors' manuscript,
 the version read); U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair
-allocations*, WINE 2021, Section 1.3, Proposition 8 and its proof (arXiv:2104.04977v2, the version
-read); J. Garg and S. Taki, *An improved approximation algorithm for maximin shares*, Artificial
-Intelligence 300 (2021), 103547, Section 2.1.1, Lemma 3 (arXiv:1903.00029v2, the version read). -/
+allocations*, Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer,
+2022, 355–372, Section 1.3, Proposition 8 and its proof (numbering of arXiv:2104.04977v2, the
+version read); J. Garg and S. Taki, *An improved approximation algorithm for maximin shares*,
+Artificial Intelligence 300 (2021), 103547, Section 2.1.1, Lemma 3 (arXiv:1903.00029v2, the version
+read). -/
 theorem ordered_instance_reduction [Fintype ι] [Nonempty ι] [DecidableEq ι]
     (v : ι → γ → ℝ) :
     (∀ i, Antitone (orderedValuation v i) ∧
