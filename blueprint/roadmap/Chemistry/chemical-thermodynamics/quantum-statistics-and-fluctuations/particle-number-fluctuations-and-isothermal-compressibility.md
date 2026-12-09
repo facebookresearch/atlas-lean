@@ -10,15 +10,15 @@ For $\mu\in I$ let $P_\mu(N)=e^{\beta\mu N}Q_N/\Xi(\mu)$, write $\langle\cdot\ra
 
 $$p(\mu)=\frac{kT}{V}\ln\Xi(\mu),\qquad n(\mu)=\frac{\langle N\rangle}{V}.$$
 
-The sources state items 1–3 for $N$ particles in a volume $V$ (Kardar, (V.52)–(V.54); Tong, §5.1.3); for arbitrary coefficients as above, the smoothness of $\Xi$ and the strict inequalities are derived (see the Expansion). Then $\Xi$ is smooth on $I$, $n(\mu)>0$, and
+Then
 
 1. $\langle N\rangle=V\,dp/d\mu$, so $dp/d\mu=n$;
-2. $\operatorname{Var}N=\langle N^2\rangle-\langle N\rangle^2=kT\,d\langle N\rangle/d\mu>0$;
+2. $\operatorname{Var}N=\langle N^2\rangle-\langle N\rangle^2=kT\,d\langle N\rangle/d\mu$;
 3. with the isothermal compressibility of this equation of state, $\kappa_T=\dfrac1n\,\dfrac{dn/d\mu}{dp/d\mu}=\dfrac1{n^2}\dfrac{dn}{d\mu}$,
 
 $$\operatorname{Var}N=\langle N\rangle\,n\,kT\,\kappa_T,\qquad\text{equivalently}\qquad \frac{\operatorname{Var}N}{\langle N\rangle^2}=\frac{kT\kappa_T}{V}.$$
 
-In particular $\kappa_T>0$. For the classical ideal gas, $Q_N=q_1^N/N!$ with a one-particle partition function $q_1>0$ gives a Poisson law, $\operatorname{Var}N=\langle N\rangle$ and $\kappa_T=1/(nkT)$, as item 3 requires.
+For the classical ideal gas, $Q_N=q_1^N/N!$ with a one-particle partition function $q_1>0$ gives a Poisson law, $\operatorname{Var}N=\langle N\rangle$ and $\kappa_T=1/(nkT)$, as item 3 requires.
 
 Near a fluid critical point the compressibility becomes large, increasing $\operatorname{Var}(N)/\langle N\rangle$ at fixed $n$ and $T$. Enhanced density fluctuations scatter light strongly (critical opalescence). The number variance alone does not determine the scattered intensity at a fixed nonzero angle. Einstein's 1910 theory of the effect, as Sen (§3.11) describes it, assumes that fluctuations in neighbouring volume elements are uncorrelated.
 
@@ -32,7 +32,7 @@ None.
 
 ## Expansion
 
-**Derived (not in the cited sources).** $\Xi$ is a power series in $e^{\beta\mu}$ with nonnegative coefficients, finite on $I$, hence smooth there with termwise derivatives. Then $\partial_\mu\ln\Xi=\beta\langle N\rangle$ gives item 1, and $\partial_\mu^2\ln\Xi=\beta^2\operatorname{Var}N$ gives item 2. The variance is positive because both $N=0$ and some $N\ge1$ have positive probability, which also gives $n>0$. Item 3 is algebra: $kT\,d\langle N\rangle/d\mu=kTV\,dn/d\mu=kTV n^2\kappa_T=\langle N\rangle nkT\kappa_T$. Here $\kappa_T$ is $-(1/v)(\partial v/\partial p)_T$ for the specific volume $v=1/n$, written along the curve $\mu\mapsto(p(\mu),n(\mu))$ at fixed $T$ and $V$.
+- Show that $\Xi$ is smooth on $I$, that $n(\mu)>0$, and that $\operatorname{Var}N>0$ and $\kappa_T>0$ for coefficients as above (derived; the sources state items 1–3 for $N$ particles in a volume $V$).
 
 ## Sources
 

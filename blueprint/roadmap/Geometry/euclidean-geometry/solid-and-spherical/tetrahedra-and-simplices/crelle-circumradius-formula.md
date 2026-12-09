@@ -16,7 +16,7 @@ The same Heron-type product occurs in Todhunter's semiperimeter form: with $2\si
 
 ## Expansion
 
-- Derived (stated in neither Crelle nor Todhunter): the formula also follows from the Cayley–Menger formulas for the circumradius and the volume, together with the polynomial identity $\det D = -\Pi$ for the $4 \times 4$ matrix $D$ of squared distances.
+- Derive the formula from the Cayley–Menger formulas for the circumradius and the volume, using the identity $\det D = -\Pi$ for the $4\times4$ matrix $D$ of squared distances (derived; stated in neither Crelle nor Todhunter).
 
 ## Depends on
 
