@@ -1,13 +1,10 @@
 # K-Ramsey graphs and bipartite K-Ramsey graphs
 
-A graph on $N$ vertices is *$K$-Ramsey* if it contains no clique and no independent set on $K$ vertices. A bipartite graph with sides of size $N$ is *bipartite $K$-Ramsey* if for all $S, T$ of size $K$ on the two sides, the induced bipartite subgraph on $S \times T$ is neither complete nor empty. A family of graphs is *explicit* if adjacency of two vertices given in binary is decidable in time $\mathrm{poly}(\log N)$. By Erdős's probabilistic argument, $K = 2\log_2 N$ is achieved by almost all graphs.
+A graph on $N$ vertices is *$K$-Ramsey* if it contains no clique and no independent set on $K$ vertices. A bipartite graph with sides of size $N$ is *bipartite $K$-Ramsey* if for all $S, T$ of size $K$ on the two sides, the induced bipartite subgraph on $S \times T$ is neither complete nor empty.
 
-## Expansion
+## Remarks
 
-Statement prerequisites:
-
-- [Diagonal Ramsey number of a graph](../../../GraphTheory/graph-ramsey-theory/graph-ramsey-numbers/diagonal-graph-ramsey.md)
-- [Erdős's lower bound on $R(k, k)$](../../../GraphTheory/graph-ramsey-theory/graph-ramsey-numbers/lt-graph-ramsey-of-choose-mul-lt.md)
+The source's claims beyond the statement above. Chattopadhyay and Zuckerman, [ECCC TR15-119, revision 5](https://eccc.weizmann.ac.il/report/2015/119/revision/5/download), §1, immediately after Definition 1.1, on deciding adjacency: “the algorithm’s running time is polynomial in log N.” Immediately before Definition 1.1 they credit Erdős with showing that “there exist graphs on N nodes with no clique or independent set of size 2 log₂ N.”
 
 ## Sources
 
