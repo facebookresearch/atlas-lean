@@ -12,6 +12,7 @@
 - [Sum of odd divisors](sigma-odd.md)
 - [Sum of the even divisors](sigma-even.md)
 - [Odd and even divisor sums of 12 and 9](sigma-odd-sigma-even-small.md)
+- [Generating function for marked sizes in $n$-color partitions](n-color-parts-filter-generating-function.md)
 - [Total number of parts of $n$-color partitions via the divisor sum](n-color-total-parts-eq-sum-sigma.md)
 - [Odd-divisor sum via the total number of parts of $n$-color partitions](sigma-odd-eq-sum-n-color-parts-diff-mul.md)
 - [Even divisor sums count the even parts of $n$-color partitions](n-color-even-parts-eq-sum-sigma-even.md)

@@ -7,7 +7,7 @@ Spatial and spatio-temporal modal logics with undecidable satisfiability problem
 - [Modal logics of RCC8 relations over Euclidean regions are undecidable](modal-logics-of-rcc8-relations-are-undecidable.md)
 - [Multi-lane spatial logic](multi-lane-spatial-logic.md)
 - [Satisfiability of spatial multi-lane spatial logic is undecidable](satisfiability-of-spatial-multi-lane-spatial.md)
-- [Dynamic topological logic with homeomorphisms is undecidable](dynamic-topological-logic-with-homeomorphisms.md)
+- [Dynamic topological logic](dynamic-topological-logic/README.md)
 - [Satisfiability of LTL × S4u is Σ¹₁-complete](satisfiability-of-ltl-x-s4u-is-sigma-1-1.md)
 - [Satisfiability of the logic MS over metric spaces is undecidable](satisfiability-of-ms-over-metric-spaces-is.md)
 - [The spatio-temporal logics PTL∘S4u and PTL□×S4u are undecidable](ptl-next-and-box-fragments-of-ptl-x-s4u.md)

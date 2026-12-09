@@ -1,6 +1,6 @@
 # Denominator lemma for Beukers's logarithmic double integral
 
-For all integers `$r, s \ge 0$`, the improper double integral of `$(-\log(xy)) x^r y^s / (1 - xy)$` over `$(0, 1)^2$` converges and equals
+For all integers $r, s \ge 0$, the improper double integral of $(-\log(xy)) x^r y^s / (1 - xy)$ over $(0, 1)^2$ converges and equals
 
 $$
 \int_0^1 \int_0^1 \frac{-\log(xy)}{1 - xy}\, x^r y^s\, dx\, dy =
@@ -10,17 +10,7 @@ $$
 \end{cases}
 $$
 
-In particular, whenever `$r \ne s$`, the integral is a positive rational number whose denominator in lowest terms divides `$d_{\max(r, s)}^3$`, where `$d_N = \operatorname{lcm}\{1, 2, \dots, N\}$` (with `$d_0 = 1$`). At `$r = s = 0$`, the empty sum vanishes and the integral equals `$2\zeta(3)$`.
-
-## Expansion
-
-Statement prerequisites:
-
-- [The zeta series at integers $k \ge 2$](../../../zeta-l-functions/riemann-zeta/irrationality-of-zeta-values/zeta-series-at-integers.md)
-
-Proof prerequisites:
-
-- [The zeta series at integers $k \ge 2$](../../../zeta-l-functions/riemann-zeta/irrationality-of-zeta-values/zeta-series-at-integers.md)
+In particular, whenever $r \ne s$, the integral is a positive rational number whose denominator in lowest terms divides $d_{\max(r, s)}^3$, where $d_N = \operatorname{lcm}\{1, 2, \dots, N\}$ (with $d_0 = 1$). At $r = s = 0$, the empty sum vanishes and the integral equals $2\zeta(3)$.
 
 ## Sources
 
