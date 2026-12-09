@@ -6,6 +6,8 @@ Size-graded classes, ordinary and exponential generating functions, and construc
 
 - [Marked generating functions](marked-generating-functions/README.md)
 
+- [Labelled symbolic method](labelled-symbolic-method/README.md)
+
 ## Related topics
 
 - [Formal power series](../../../../RingTheory/formal-power-series/README.md)
