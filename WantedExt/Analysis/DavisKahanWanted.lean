@@ -82,14 +82,29 @@ theorem_wanted davis_kahan_sin_theta_population_gap
       finrank_euclideanSpace_fin)
     (r s d : ℕ) (hr : 1 ≤ r) (hrs : r ≤ s) (hsp : s ≤ p) (hd : d = s - r + 1)
     (δ : ℝ) (hδ : 0 < δ)
-    (hgap_left : ∀ _ : 1 < r, δ ≤ ev ⟨r - 2, by omega⟩ - ev ⟨r - 1, by omega⟩)
-    (hgap_right : ∀ (hlt : s < p), δ ≤ ev ⟨s - 1, by omega⟩ - ev ⟨s, hlt⟩)
+    (hgap_left : ∀ _ : 1 < r, δ ≤
+      ev ⟨r - 2, Nat.lt_of_lt_of_le (Nat.sub_lt (Nat.lt_of_lt_of_le
+        Nat.zero_lt_one hr) Nat.zero_lt_two) (Nat.le_trans hrs hsp)⟩ -
+      ev ⟨r - 1, Nat.lt_of_lt_of_le (Nat.sub_lt (Nat.lt_of_lt_of_le
+        Nat.zero_lt_one hr) Nat.zero_lt_one) (Nat.le_trans hrs hsp)⟩)
+    (hgap_right : ∀ (hlt : s < p), δ ≤
+      ev ⟨s - 1, Nat.lt_of_le_of_lt (Nat.sub_le s 1) hlt⟩ - ev ⟨s, hlt⟩)
     (V Vhat : Matrix (Fin p) (Fin d) ℝ)
     (hV : Vᵀ * V = 1) (hVhat : Vhatᵀ * Vhat = 1)
     (heigV : ∀ j : Fin d, S *ᵥ (fun i => V i j) =
-      ev ⟨r - 1 + j.val, by have h1 := j.isLt; omega⟩ • (fun i => V i j))
+      ev ⟨r - 1 + j.val,
+        Nat.lt_of_lt_of_le (Nat.add_lt_add_left (Nat.lt_of_lt_of_eq j.isLt hd) (r - 1))
+        (Nat.le_trans (Nat.le_of_eq ((Nat.add_assoc (r - 1) (s - r) 1).symm.trans
+          ((Nat.add_right_comm (r - 1) (s - r) 1).trans
+            ((congrArg (· + (s - r)) (Nat.sub_add_cancel hr)).trans
+              (Nat.add_sub_cancel' hrs))))) hsp)⟩ • (fun i => V i j))
     (heigVhat : ∀ j : Fin d, Shat *ᵥ (fun i => Vhat i j) =
-      evhat ⟨r - 1 + j.val, by have h1 := j.isLt; omega⟩ • (fun i => Vhat i j)) :
+      evhat ⟨r - 1 + j.val,
+        Nat.lt_of_lt_of_le (Nat.add_lt_add_left (Nat.lt_of_lt_of_eq j.isLt hd) (r - 1))
+        (Nat.le_trans (Nat.le_of_eq ((Nat.add_assoc (r - 1) (s - r) 1).symm.trans
+          ((Nat.add_right_comm (r - 1) (s - r) 1).trans
+            ((congrArg (· + (s - r)) (Nat.sub_add_cancel hr)).trans
+              (Nat.add_sub_cancel' hrs))))) hsp)⟩ • (fun i => Vhat i j)) :
     (‖Matrix.diagonal (fun j : Fin d => Real.sin (Real.arccos
       ((Matrix.toEuclideanLin (Vhatᵀ * V)).singularValues j.val)))‖ ≤
       2 * min (√(d : ℝ) * ‖(Matrix.toEuclideanLin (Shat - S)).toContinuousLinearMap‖)
@@ -114,14 +129,29 @@ theorem_wanted davis_kahan_sin_theta_population_gap
         (r' s' d' : ℕ) (hr' : 1 ≤ r') (hrs' : r' ≤ s') (hsp' : s' ≤ p')
         (hd' : d' = s' - r' + 1)
         (δ' : ℝ) (hδ' : 0 < δ')
-        (hgap_left' : ∀ _ : 1 < r', δ' ≤ ev' ⟨r' - 2, by omega⟩ - ev' ⟨r' - 1, by omega⟩)
-        (hgap_right' : ∀ (hlt : s' < p'), δ' ≤ ev' ⟨s' - 1, by omega⟩ - ev' ⟨s', hlt⟩)
+        (hgap_left' : ∀ _ : 1 < r', δ' ≤
+          ev' ⟨r' - 2, Nat.lt_of_lt_of_le (Nat.sub_lt (Nat.lt_of_lt_of_le
+            Nat.zero_lt_one hr') Nat.zero_lt_two) (Nat.le_trans hrs' hsp')⟩ -
+          ev' ⟨r' - 1, Nat.lt_of_lt_of_le (Nat.sub_lt (Nat.lt_of_lt_of_le
+            Nat.zero_lt_one hr') Nat.zero_lt_one) (Nat.le_trans hrs' hsp')⟩)
+        (hgap_right' : ∀ (hlt : s' < p'), δ' ≤
+          ev' ⟨s' - 1, Nat.lt_of_le_of_lt (Nat.sub_le s' 1) hlt⟩ - ev' ⟨s', hlt⟩)
         (V' Vhat' : Matrix (Fin p') (Fin d') ℝ)
         (hV' : V'ᵀ * V' = 1) (hVhat' : Vhat'ᵀ * Vhat' = 1)
         (heigV' : ∀ j : Fin d', S' *ᵥ (fun i => V' i j) =
-          ev' ⟨r' - 1 + j.val, by have h1 := j.isLt; omega⟩ • (fun i => V' i j))
+          ev' ⟨r' - 1 + j.val,
+        Nat.lt_of_lt_of_le (Nat.add_lt_add_left (Nat.lt_of_lt_of_eq j.isLt hd') (r' - 1))
+        (Nat.le_trans (Nat.le_of_eq ((Nat.add_assoc (r' - 1) (s' - r') 1).symm.trans
+          ((Nat.add_right_comm (r' - 1) (s' - r') 1).trans
+            ((congrArg (· + (s' - r')) (Nat.sub_add_cancel hr')).trans
+              (Nat.add_sub_cancel' hrs'))))) hsp')⟩ • (fun i => V' i j))
         (heigVhat' : ∀ j : Fin d', Shat' *ᵥ (fun i => Vhat' i j) =
-          evhat' ⟨r' - 1 + j.val, by have h1 := j.isLt; omega⟩ • (fun i => Vhat' i j)),
+          evhat' ⟨r' - 1 + j.val,
+        Nat.lt_of_lt_of_le (Nat.add_lt_add_left (Nat.lt_of_lt_of_eq j.isLt hd') (r' - 1))
+        (Nat.le_trans (Nat.le_of_eq ((Nat.add_assoc (r' - 1) (s' - r') 1).symm.trans
+          ((Nat.add_right_comm (r' - 1) (s' - r') 1).trans
+            ((congrArg (· + (s' - r')) (Nat.sub_add_cancel hr')).trans
+              (Nat.add_sub_cancel' hrs'))))) hsp')⟩ • (fun i => Vhat' i j)),
         C * min (√(d' : ℝ) *
           ‖(Matrix.toEuclideanLin (Shat' - S')).toContinuousLinearMap‖) ‖Shat' - S'‖ / δ' <
           ‖Matrix.diagonal (fun j : Fin d' => Real.sin (Real.arccos
@@ -137,14 +167,29 @@ theorem_wanted davis_kahan_sin_theta_population_gap
         (r' s' d' : ℕ) (hr' : 1 ≤ r') (hrs' : r' ≤ s') (hsp' : s' ≤ p')
         (hd' : d' = s' - r' + 1)
         (δ' : ℝ) (hδ' : 0 < δ')
-        (hgap_left' : ∀ _ : 1 < r', δ' ≤ ev' ⟨r' - 2, by omega⟩ - ev' ⟨r' - 1, by omega⟩)
-        (hgap_right' : ∀ (hlt : s' < p'), δ' ≤ ev' ⟨s' - 1, by omega⟩ - ev' ⟨s', hlt⟩)
+        (hgap_left' : ∀ _ : 1 < r', δ' ≤
+          ev' ⟨r' - 2, Nat.lt_of_lt_of_le (Nat.sub_lt (Nat.lt_of_lt_of_le
+            Nat.zero_lt_one hr') Nat.zero_lt_two) (Nat.le_trans hrs' hsp')⟩ -
+          ev' ⟨r' - 1, Nat.lt_of_lt_of_le (Nat.sub_lt (Nat.lt_of_lt_of_le
+            Nat.zero_lt_one hr') Nat.zero_lt_one) (Nat.le_trans hrs' hsp')⟩)
+        (hgap_right' : ∀ (hlt : s' < p'), δ' ≤
+          ev' ⟨s' - 1, Nat.lt_of_le_of_lt (Nat.sub_le s' 1) hlt⟩ - ev' ⟨s', hlt⟩)
         (V' Vhat' : Matrix (Fin p') (Fin d') ℝ)
         (hV' : V'ᵀ * V' = 1) (hVhat' : Vhat'ᵀ * Vhat' = 1)
         (heigV' : ∀ j : Fin d', S' *ᵥ (fun i => V' i j) =
-          ev' ⟨r' - 1 + j.val, by have h1 := j.isLt; omega⟩ • (fun i => V' i j))
+          ev' ⟨r' - 1 + j.val,
+        Nat.lt_of_lt_of_le (Nat.add_lt_add_left (Nat.lt_of_lt_of_eq j.isLt hd') (r' - 1))
+        (Nat.le_trans (Nat.le_of_eq ((Nat.add_assoc (r' - 1) (s' - r') 1).symm.trans
+          ((Nat.add_right_comm (r' - 1) (s' - r') 1).trans
+            ((congrArg (· + (s' - r')) (Nat.sub_add_cancel hr')).trans
+              (Nat.add_sub_cancel' hrs'))))) hsp')⟩ • (fun i => V' i j))
         (heigVhat' : ∀ j : Fin d', Shat' *ᵥ (fun i => Vhat' i j) =
-          evhat' ⟨r' - 1 + j.val, by have h1 := j.isLt; omega⟩ • (fun i => Vhat' i j)),
+          evhat' ⟨r' - 1 + j.val,
+        Nat.lt_of_lt_of_le (Nat.add_lt_add_left (Nat.lt_of_lt_of_eq j.isLt hd') (r' - 1))
+        (Nat.le_trans (Nat.le_of_eq ((Nat.add_assoc (r' - 1) (s' - r') 1).symm.trans
+          ((Nat.add_right_comm (r' - 1) (s' - r') 1).trans
+            ((congrArg (· + (s' - r')) (Nat.sub_add_cancel hr')).trans
+              (Nat.add_sub_cancel' hrs'))))) hsp')⟩ • (fun i => Vhat' i j)),
         ∀ O : Matrix (Fin d') (Fin d') ℝ, O ∈ Matrix.orthogonalGroup (Fin d') ℝ →
           C * min (√(d' : ℝ) *
             ‖(Matrix.toEuclideanLin (Shat' - S')).toContinuousLinearMap‖) ‖Shat' - S'‖ / δ' <

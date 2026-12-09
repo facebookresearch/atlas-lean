@@ -1,10 +1,8 @@
-# No Ramsey Omega N holds
+# Specker's negative partition relation for finite powers of omega
 
-Resolved true: Each target matches one recorded theorem: OrdinalCardinalRamsey is the 2-colour
-pair partition relation (red clique of order type beta or blue clique of cardinality c).
-ramseyFiniteCardinal for m = 0, 1, 2 is trivial and m >= 3 is Milner/Larson; noRamseyOmegaN is
-itself the negative statement Specker proved, so its polarity is holds. All four hold. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target holds: Specker [Sp57]: the relation fails for omega^n with 3 <= n < omega; the
-target states this negation, per erdosproblems.com/590. Source: Erdős Problems #590,
-https://www.erdosproblems.com/590. Moved from `OpenConjectures/Combinatorics/ErdosProblem590`.
+For every natural number $n\ge 3$, the unordered pairs of $\omega^n$ admit a red/blue colouring
+with neither a red subset of order type $\omega^n$ nor a blue triangle.
+
+## Sources
+
+- Specker (1957), as stated in E. C. Milner, *Partition Relations for Ordinal Numbers*, §1, (1.9), p. 319, https://doi.org/10.4153/CJM-1969-034-2.

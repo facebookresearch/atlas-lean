@@ -12,11 +12,9 @@ $$k \;\ge\; \frac{\ln\frac{\epsilon_{\mathrm{fp}}}{1-\epsilon_{\mathrm{fp}}} + \
 
 then in every $(N, n, k)$-multipool strategy the probability that a positive result is a false positive is at most $\epsilon_{\mathrm{fp}}$.
 
-The design uses $Nk/n$ tests, a saving of a factor $n/k$ over individual testing; with $n\rho \approx C$ fixed the required $k$ grows only logarithmically in $1/\rho$.
+## Remarks
 
-## Expansion
-
-An infected sample makes all its pools positive, so there are no false negatives. For an uninfected sample, its $k$ pools contain disjoint sets of $n - 1$ other samples by (M3), so the events "pool $j$ contains another infected sample" are independent, each with probability $1 - (1-\rho)^{n-1}$; this gives the false-positive probability and, by Bayes' rule, the stated ratio. Requiring the ratio to be at most $\epsilon_{\mathrm{fp}}$ and rearranging gives $\big(1 - (1-\rho)^{n-1}\big)^k \le \epsilon_{\mathrm{fp}}\rho / ((1 - \epsilon_{\mathrm{fp}})(1-\rho))$; taking logarithms (the base is in $(0,1)$, which flips the inequality) gives the bound on $k$. In design language a multipool is a $(k-1)$-disjunct matrix, which identifies all infected samples exactly when there are at most $k - 1$ of them; the probabilistic bound covers the regime where the number of infections exceeds $k$.
+The source's claims beyond the statement above. "The number of tests required in a multipool strategy is $Nk/n$, an improvement compared to individual testing by a factor $n/k$" (Täufer 2020, Section 3, after Theorem 1). Taking "$n$ proportional to the inverse of $\rho$, i.e. $n\rho \approx C$", "$k$ grows only logarithmically with the pool size $n$" (Täufer 2020, Section 3, Eq. (3.12) and the text around it).
 
 ## Sources
 

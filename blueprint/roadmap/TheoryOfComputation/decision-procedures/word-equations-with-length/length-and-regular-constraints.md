@@ -4,26 +4,14 @@ A length constraint restricts the lengths of the words a solution assigns to the
 
 Let $A$ be a nonempty finite alphabet of constants and $X$ a finite set of variables disjoint from $A$. A word equation $\alpha = \beta$ is a pair of words $\alpha, \beta \in (A \cup X)^*$, and a solution is a substitution $\sigma : X \to A^*$ (extended to $(A \cup X)^*$ as the morphism fixing every constant) with $\sigma(\alpha) = \sigma(\beta)$. Variables may be mapped to the empty word: solutions are taken in the free monoid $A^*$, not in the free semigroup $A^+$.
 
-- A **length constraint** restricts the vector $(|\sigma(x)|)_{x \in X}$ of lengths. *Presburger arithmetic* is first-order logic over the structure $(\mathbb N, 0, 1, +, \le)$. Three presentations occur in the sources: (i) a Presburger formula whose free variables are among the length variables $|x|$, $x \in X$; (ii) a finite system of linear equations $c_0 + \sum_{x} c_x |x| = 0$ with integer coefficients; (iii) a quantifier-free Boolean combination of such linear equations. In every case $\sigma$ satisfies the constraint when it holds with $|x|$ interpreted as $|\sigma(x)|$, and integer coefficients are written in binary.
-- A **regular constraint** for a variable $x$ is a regular language $L_x \subseteq A^*$, given by an explicitly listed nondeterministic finite automaton (states, initial and final states, and transitions labelled by letters), or by a deterministic one where a result says so. A solution $\sigma$ satisfies it when $\sigma(x) \in L_x$.
+- A **length constraint** restricts the vector $(|\sigma(x)|)_{x \in X}$ of lengths, in one of three presentations: (i) a first-order Presburger formula over the natural numbers whose atoms say that a signed affine expression $c_0 + \sum_{x} c_x |x|$ with integer coefficients is zero or is at most zero, its quantifiers ranging over all natural numbers; (ii) a finite list of such expressions, each required to be zero (the empty list imposes nothing); (iii) a quantifier-free Boolean combination of equalities $c_0 + \sum_{x} c_x |x| = 0$. The substitution $\sigma$ satisfies the constraint when it holds with $|x|$ interpreted as $|\sigma(x)|$.
+- A **regular constraint** names a variable $x$ and gives an explicitly listed nondeterministic finite automaton over $A$, possibly with $\varepsilon$-transitions (initial and final states, letter transitions and $\varepsilon$-transitions), together with a list of states that contains every state the automaton mentions. A solution $\sigma$ satisfies it when $\sigma(x)$ lies in the language of the automaton.
 
-The **satisfiability problem for word equations with length constraints** asks, given $\alpha = \beta$ and a length constraint, whether some solution satisfies it; with regular constraints, whether some solution satisfies every $L_x$; with both, whether some solution satisfies all of them. The encoding conventions of this page are: integer coefficients are written in binary, and automata are given by explicit lists of states and transitions. In complexity statements the size of an instance is the length of its full encoding under these conventions: the equation (letters and variables written as identifiers), the complete syntax of the length constraint including its coefficients in binary (and, for a Presburger formula, its connectives and quantifiers), the alphabet, and the full lists of states and transitions of the automata.
+An instance is a word equation together with an optional length constraint and a finite list of regular constraints. It is **satisfiable** when a single substitution $\sigma$ solves the equation, satisfies the length constraint if there is one, and satisfies every regular constraint in the list.
 
-Whether the satisfiability problem for word equations with linear length constraints is decidable is an open problem. Decidability is known only for restricted classes of equations or constraints, and undecidability is known for stronger counting constraints.
+## Remarks
 
-## Depends on
-
-- [Ordinary word equation](../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
-- [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
-- [Encoded NFA](../encoded-finite-automata/encoded-nfa.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-This is a definition. The three presentations of length constraints are different input languages, and the sources treat them separately; no translation between them that preserves size is claimed here, so complexity statements always name the presentation they use. A system of linear equations is a special Boolean combination. In a positive, existential setting a strict inequality $c_0 + \sum c_x |x| < 0$ can be added with fresh string variables $y, z$ as $|y| = 1 \wedge c_0 + |y| + |z| + \sum c_x |x| = 0$, since $A$ is nonempty (Day et al., Remark 2); this is an existential projection, not a substitution that may be used under negation. Matiyasevich proposed word equations with length constraints as a route to the undecidability of Hilbert's tenth problem; Makanin's decidability theorem for word equations closed this route without length constraints, and the problem with length constraints remains open. Word equations with explicit NFA regular constraints alone remain decidable, and their satisfiability problem is PSPACE-complete.
+The source's claims beyond the statement above. Ciobanu (arXiv:2406.02160v1, Section 2): "However, it remains a well-known open problem whether the satisfiability of word equations with length constraints, as in (1), is decidable." Lin and Majumdar (arXiv:2007.15478v6, §1, p. 2): “While Makanin's later result shows that word equations could not, by themselves, show undecidability, Matiyasevich in 1968 considered an extension of word equations with length constraints as a possible route to showing undecidability of Hilbert's 10th problem [Mat68].”
 
 ## Sources
 

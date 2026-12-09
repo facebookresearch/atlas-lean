@@ -37,7 +37,7 @@
 
 - [Mean identity for multitype Galton–Watson processes](multitype-galton-watson-processes.md)
 
-- [Exploration walk of a Galton–Watson forest](exploration-walk-of-a-realized-galton-watson-for.md)
+- [Forest exploration](forest-exploration/README.md)
 - [Normalized growth of supercritical multitype Galton–Watson processes](normalized-growth-of-multitype-galton-watson-pro.md)
 
 - [Concat Pow](concat-pow.md)
