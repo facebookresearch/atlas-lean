@@ -18,4 +18,5 @@ Termination is shown with the weight of a type relative to $\Gamma$, in which a 
 
 ## Sources
 
-- R. Álvarez Castro, *Mechanized Undecidability of Subtyping in System F*, Master's thesis, Saarland University, <https://ps.uni-saarland.de/~alvarez/thesis.pdf>: Section 1.1.
+- Benjamin C. Pierce, *Types and Programming Languages*, MIT Press, 2002, Section 28.3 (subtyping in kernel $F_{<:}$).
+- Luca Cardelli and Peter Wegner, "On understanding types, data abstraction, and polymorphism", *ACM Computing Surveys* 17(4) (1985), 471–522, <https://doi.org/10.1145/6041.6042>.

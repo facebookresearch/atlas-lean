@@ -12,4 +12,4 @@ $$\frac{\Gamma, x{<:}\varphi \vdash_N \sigma <: \tau}{\Gamma \vdash_N \forall x{
 
 ## Sources
 
-- R. Álvarez Castro, *Mechanized Undecidability of Subtyping in System F*, Master's thesis, Saarland University, <https://ps.uni-saarland.de/~alvarez/thesis.pdf>: Lemma 5.4 (Section 5.1.1).
+- Benjamin C. Pierce, *Types and Programming Languages*, MIT Press, 2002, Section 28.3 (subtyping in kernel $F_{<:}$).
