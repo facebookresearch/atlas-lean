@@ -86,6 +86,9 @@ def ExtendsTrace {n : ℕ} (e f : Trace n) (t : ℕ) : Prop :=
   f.arrival = e.arrival ∧ f.ticket = e.ticket ∧
     (∀ u < t, f.running u = e.running u) ∧ (∀ u ≤ t, f.clock u = e.clock u)
 
+-- Here “wait”, “blocked” and the beta sets below refer only to release order in this trace
+-- model. An unrelated release can precede every later step of a job; if the job cannot step,
+-- the implication is vacuous. These tests do not identify the resource that prevents progress.
 def waitForExit {Task Resource SharedData : Type*} {n : ℕ}
     (m : Model Task Resource SharedData n) (e : Trace n) (t : ℕ) (i j : Fin n)
     (k : Fin (m.workload.code j).count) : Prop :=
@@ -137,41 +140,30 @@ structure Conditions {Task Resource SharedData : Type*} {n : ℕ}
     ((m.workload.code j).sec l).Held (Semaphore.service e.running t j) →
       ((m.workload.code i).sec k).lock ≠ ((m.workload.code j).sec l).lock
 
-/-- **Jobs sharing binary semaphores.** The set of models consisting of a finite workload,
-an arrival-aware protocol, real instruction costs, optional shared-data accesses and their
-protecting semaphores, with membership exactly characterized by `Conditions`.
-The reused workload numbers jobs by nondecreasing fixed task rank (smaller means higher
-priority). Every job at counter zero has its task's rank. The protocol's `rank` and
-`extraGuards` depend on the set of arrived jobs, all instruction counters and the queried job.
-At P(S), `required` is {S} union the extra guards; at other instructions it is empty.
-A job is eligible exactly when unfinished and no other job holds a required semaphore.
-Dispatch selects an arrived eligible job of least current rank, then least arrival time,
-then least ticket; simultaneous arrivals have distinct tickets. Traces start at time zero
-with nonnegative arrivals. Each step executes one indivisible instruction of nonnegative
-real cost; preemption is only between instructions. Idle steps occur only when no arrived
-job is eligible, advance the clock strictly, and end no later than any future arrival.
-There is no self-suspension instruction. Solo instruction times are successive cost sums.
+/-- **Finite semaphore workloads with arrival-aware dispatch.**
+The set of finite semaphore-workload models satisfying the following four conditions:
 
-The reused program gives matching P/V endpoints in acquisition order. Sections are disjoint
-or properly nested, nested sections use distinct semaphores, and all locks are released
-by completion. Shared-data accesses are CPU instructions strictly inside a section of their
-protecting semaphore. Distinct jobs cannot hold the same semaphore at an admissible boundary.
-Section code is the inclusive endpoint interval; duration is the sum of solo costs strictly
-between P and V, excluding the endpoint operations.
+* A job at instruction counter zero has its task's fixed rank for every arrival set and
+  vector of counters.
+* Every in-range instruction has nonnegative real cost.
+* Every recorded in-range shared-data access is a CPU instruction strictly between the
+  acquisition and release of that datum's protecting semaphore.
+* At every admissible execution boundary, sections held by distinct jobs have distinct
+  semaphores.
 
-`waitForExit e t i j k` holds exactly when the prefix is admissible, i and j are distinct,
-i has arrived and is unfinished, section k of j is held, and in every admissible extension
-preserving arrivals, tickets, earlier instructions and clocks through t, any next instruction
-of i at a boundary u ≥ t is preceded by j's matching V. This universal condition also applies
-when no such instruction is possible. Blocking is exactly this relation with the owner of
-strictly lower base priority; waiting for higher or equal base priority is not blocking.
-Blocking through S additionally requires that the owner's section uses S. For j > i,
-βᵢⱼ comprises precisely sections that block i at some admissible prefix; β*ᵢⱼ retains exactly
-those not strictly contained in another member. β*ᵢ is their union, retaining owner tags.
+Here an admissible execution starts at clock zero with nonnegative arrivals and distinct
+arrival tickets among simultaneous arrivals. Each nonidle step runs one arrived, eligible
+job, minimising current rank, then arrival time, then ticket, and advances the clock by the
+instruction's cost. Eligibility requires an unfinished job and no other holder of a required
+semaphore. Only a lock instruction requires semaphores: its own and the protocol's extra
+guards. Both guards and ranks may depend on all counters, the arrival set and the job.
+An idle step requires no arrived eligible job and advances time strictly without crossing
+a future arrival.
 
 Source: L. Sha, R. Rajkumar and J. P. Lehoczky, “Priority inheritance protocols: an approach
 to real-time synchronization”, IEEE Transactions on Computers 39(9):1175–1185, 1990,
-Section II. -/
+Section II, for the classical semaphore setting. The trace and dispatch conventions above
+specify this particular model. -/
 def_wanted jobsSharingBinarySemaphores (Task Resource SharedData : Type*) (n : ℕ) :
     {models : Set (Model Task Resource SharedData n) //
       ∀ m, m ∈ models ↔ Conditions m}
