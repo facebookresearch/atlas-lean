@@ -29,8 +29,6 @@ where $\bar{h}(\theta) = \int_{-\pi}^{\pi} J(\theta - \theta')\bar{m}(\theta')\,
     D_{\mathrm{bump}} = \frac{\sigma^2 \|\psi_0^\dagger\|_2^2}{2\tau^2 \langle \psi_0^\dagger, \bar{m}' \rangle^2} + O(\sigma^4).
     $$
 
-**Derivation.** Rotational invariance implies $\bar{m}(\theta - \theta_0)$ is an equilibrium for every $\theta_0$; differentiating at $\theta_0 = 0$ yields $\mathcal{L}\bar{m}' = 0$. Expanding $m(\theta, t) = \bar{m}(\phi) + \varepsilon v(\phi, t)$ with $\phi = \theta - \theta_0(t)$ and applying the Fredholm solvability condition $\langle \psi_0^\dagger, \cdot \rangle = 0$ eliminates $v$ and gives both the drift velocity and the noise variance.
-
 ## Depends on
 
 - [Turing bifurcation and marginal bump equilibria of the ring attractor](ring-attractor-turing-bifurcation-and-marginal-phase.md)

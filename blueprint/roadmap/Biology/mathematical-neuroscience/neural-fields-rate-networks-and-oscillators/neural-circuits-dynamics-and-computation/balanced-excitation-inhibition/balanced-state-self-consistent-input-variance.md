@@ -14,8 +14,6 @@ In the sparse balanced limit, excitatory and inhibitory mean currents cancel whi
 
 2. In a densely connected ($K = O(N)$) balanced network, active excitatory–inhibitory tracking cancels shared input covariance so that the population-averaged pairwise correlation remains $O(1/N)$ rather than $O(1)$ (Renart et al. asynchronous cancellation).
 
-**Derivation.** Because each incoming weight has magnitude $|J_{\alpha\beta}| / \sqrt{K}$ and the number of active inputs from population $\beta$ is asymptotically Poisson with mean and variance $K m_\beta$, the variance contribution is $(J_{\alpha\beta}^2 / K) \cdot K m_\beta = J_{\alpha\beta}^2 m_\beta$, independent of $K$; the signs of $J_{\alpha E}$ and $J_{\alpha I}$ cancel in the mean but square to positive terms in the variance.
-
 ## Depends on
 
 - [Two-population balance inequalities and emergent linear population response](two-population-balance-conditions-and-linear-response.md)
