@@ -348,8 +348,10 @@ node `b`, a field weight `ρ`, and a previous weight table `v`, compute the row 
 two shared sums: the total previous weight and the weight of the continuing occurrences.
 With `w` occurrences on the new node and `n = len (h (b+1)) - 1`, use the factors
 `fₛ = (1+(w-1)ρ)^n` and `fₜ = (1-ρ)^n`. Division is totalized at zero; `forwardRow_correct`
-requires `w ≠ 0` in the field. Source: Rosen, Eizenga and Paten (2017), §2.3, Eqs. (6)–(8);
-the two-sum formulation below is derived from the mosaic recurrence. -/
+requires `w ≠ 0` in the field. Source: Rosen, Eizenga and Paten (2017), §2.3, Eqs. (6)–(8).
+Printed Eq. (6) applies the old-class indicator to the whole correction. In the recurrence
+derived here from mosaic weights, the indicator applies only to `fₜ * v a`: the continuing-sum
+term `(1-ρ) * ((fₛ-fₜ)/w) * continuing` remains for a new class `a = b+1`. -/
 def forwardRow {F : Type*} [Field F] (ρ : F) (b : ℕ) (v : ℕ → F) : ℕ → F :=
   let w : F := (positionsOn H (h (b + 1))).card
   let n := len (h (b + 1)) - 1
@@ -364,7 +366,9 @@ omit [DecidableEq ι] in
 /-- For a finite cohort with decidable node equality, query `h`, label lengths `len`,
 field weight `ρ`, and node `b`, if the number of occurrences of `h (b+1)` is nonzero in the
 field, applying `forwardRow` to `classWeight` at `b` gives the entire row at `b+1`. Source:
-Rosen, Eizenga and Paten (2017), §2.3, Eqs. (6)–(8); this shared-total form is derived here. -/
+Rosen, Eizenga and Paten (2017), §2.3, Eqs. (6)–(8). Unlike printed Eq. (6), whose indicator
+multiplies the whole correction, the equality derived here retains the continuing-sum correction
+for the newly started class `a = b+1`; only its prior-class contribution is omitted. -/
 theorem forwardRow_correct {F : Type*} [Field F] (ρ : F) (b : ℕ)
     (hw : ((positionsOn H (h (b + 1))).card : F) ≠ 0) :
     forwardRow H h len ρ b (classWeight H h len ρ b) = classWeight H h len ρ (b + 1) := by
@@ -464,8 +468,10 @@ omit [DecidableEq ι] in
 be the maximum number of active starts from node zero through node `n`. Count one visit per
 old start for interval extension, two per old start for the shared sums in `forwardRow`, one
 singleton query, and one evaluation per new active start. The total is at most `n*(4*m+1)`.
-Source: Rosen, Eizenga and Paten (2017), §§2.3–2.4; this operation count is derived here in
-their model of unit-cost cached queries, tabulated polynomial factors and row lookups. -/
+Source: Rosen, Eizenga and Paten (2017), §§2.3–2.4. The bound derived here counts the prescribed
+visits with unit-cost cached queries, tabulated factors and row lookups. `forwardRow` scans
+candidate starts via `activeClasses`. This visit count does not prove an end-to-end time bound
+for an implementation that maintains cached intervals. -/
 theorem forwardVisitBudget (n : ℕ) :
     let m := (range (n + 1)).sup (fun b => (activeClasses H h b).card)
     ∑ b ∈ range n, (3 * (activeClasses H h b).card + 1 + (activeClasses H h (b + 1)).card) ≤
