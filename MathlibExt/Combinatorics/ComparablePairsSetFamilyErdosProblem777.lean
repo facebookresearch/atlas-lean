@@ -156,11 +156,11 @@ private theorem edge_count (k : ℕ) :
       · exact lower_ssubset_upper (by simp) (by simp)
 
 /--
-**Negative answer to Erdős Problem 777, second question.** It is not the case that for every
-real $c > 0$ there is a real constant $C$ such that for every $n$ and every family $F$ of subsets
-of $\{0, \dots, n - 1\}$ with at least $c |F|^2$ comparable pairs (ordered pairs $(A, B)$ of
-members of $F$ with $A \subsetneq B$), we have $|F| \le C \cdot 2^{n/2}$. Equivalently, there is
-a real $c > 0$ such that for every real $C$ some $n$ and some family $F$ of subsets of
+**Negation of Erdős Problem 777, second question, as a statement.** It is not the case that for
+every real $c > 0$ there is a real constant $C$ such that for every $n$ and every family $F$ of
+subsets of $\{0, \dots, n - 1\}$ with at least $c |F|^2$ comparable pairs (ordered pairs $(A, B)$ of
+members of $F$ with $A \subsetneq B$), we have $|F| \le C \cdot 2^{n/2}$. Equivalently, there is a
+real $c > 0$ such that for every real $C$ some $n$ and some family $F$ of subsets of
 $\{0, \dots, n - 1\}$ with at least $c |F|^2$ comparable pairs have $|F| > C \cdot 2^{n/2}$.
 
 Alon and Frankl's Example 6.1 with $d = 1$ gives such families: $m \gg n 2^{n/2}$ subsets of an
@@ -280,10 +280,10 @@ private theorem comparablePairs_moment {n : ℕ} (F : Finset (Finset (Fin n))) (
       ring
 
 /--
-**Affirmative answer to Erdős Problem 777, third question.** For every real $\varepsilon > 0$
-there is a real $\delta > 0$ such that for every $n$, every family $F$ of subsets of
-$\{0, \dots, n - 1\}$ with more than $|F|^{2 - \delta}$ comparable pairs (ordered pairs $(A, B)$
-of members of $F$ with $A \subsetneq B$) satisfies $|F| < (2 + \varepsilon)^{n/2}$.
+**Erdős Problem 777, third question, as a statement.** For every real $\varepsilon > 0$ there is a
+real $\delta > 0$ such that for every $n$, every family $F$ of subsets of $\{0, \dots, n - 1\}$ with
+more than $|F|^{2 - \delta}$ comparable pairs (ordered pairs $(A, B)$ of members of $F$ with
+$A \subsetneq B$) satisfies $|F| < (2 + \varepsilon)^{n/2}$.
 
 According to erdosproblems.com/777 this follows from the case $k = 1$ of Theorem 1.4 of Alon and
 Frankl, conjectured by Daykin and Erdős: there is $\beta > 0$ such that for every $\eta > 0$, a
@@ -484,10 +484,10 @@ private theorem error_moment {n : ℕ} (F : Finset (Finset (Fin n))) :
     _ = _ := by ring
 
 /--
-**Affirmative answer to Erdős Problem 777, first question.** For every real $\varepsilon > 0$
-there is $N$ such that for every $n \ge N$, every family $F$ of subsets of $\{0, \dots, n - 1\}$
-with $|F| \le (2 - \varepsilon) 2^{n/2}$ has fewer than $2^n$ comparable pairs, that is, ordered
-pairs $(A, B)$ of members of $F$ with $A \subsetneq B$.
+**Erdős Problem 777, first question, as a statement.** For every real $\varepsilon > 0$ there is $N$
+such that for every $n \ge N$, every family $F$ of subsets of $\{0, \dots, n - 1\}$ with
+$|F| \le (2 - \varepsilon) 2^{n/2}$ has fewer than $2^n$ comparable pairs, that is, ordered pairs
+$(A, B)$ of members of $F$ with $A \subsetneq B$.
 
 The constant $2$ is sharp. For even $n \ge 4$, fix an $n/2$-element set $H$. The lower cube of
 subsets of $H$ and the upper cube of supersets of $H$ share only $H$, so their union has

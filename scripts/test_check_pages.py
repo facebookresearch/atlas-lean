@@ -620,7 +620,8 @@ class Lean(Fixture):
                                                    "statement", "warning")
         # It says what CONTRIBUTING asks, before and after the rule on page fixes changes.
         self.assertFound(self.check(head), "lean", "; check that the page still states what the declaration states; "
-                         "if not, fix it as CONTRIBUTING.md's \"Say how a pull request touches the graph\" says",
+                         "if not, fix it as docs/contributing/working.md's "
+                         "\"Say how a pull request touches the graph\" says",
                          "warning")
 
     def test_a_removed_declaration_a_held_marker_or_a_duplicates_entry_names_is_an_error(self) -> None:

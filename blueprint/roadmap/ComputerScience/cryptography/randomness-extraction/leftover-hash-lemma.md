@@ -1,14 +1,8 @@
 # Leftover hash lemma
 
-Let $H : K \times S \to T$ be a keyed hash with finite $K$, $S$, $T$ and $N = |T|$, which is a $(1+\alpha)/N$-universal hash function: for all $s \ne s'$, $\Pr_k[H(k, s) = H(k, s')] \le (1 + \alpha)/N$. Let $k, s_1, \dots, s_m$ be mutually independent random variables with $k$ uniform on $K$ and each $s_i$ of guessing probability at most $\gamma$. Then the statistical distance $\delta$ between $(k, H(k, s_1), \dots, H(k, s_m))$ and the uniform distribution on $K \times T^m$ satisfies
+Let $H$ be a keyed hash function over finite sets $(K, S, T)$ that is a $(1 + \alpha)/N$-UHF, where $N = |T|$. Let $k, s_1, \dots, s_m$ be mutually independent random variables, where $k$ is uniformly distributed over $K$ and each $s_i$ has law $\mu_i$ with guessing probability at most $\gamma$. Then the statistical distance between $(k, H(k, s_1), \dots, H(k, s_m))$ and the uniform distribution on $K \times T^m$ is at most $\frac{m}{2}\sqrt{N\gamma + \alpha}$.
 
-$$\delta \le \frac{m}{2}\sqrt{N\gamma + \alpha}.$$
-
-
-## Depends on
-
-- [Bounded universal hash functions](../hash-functions/bounded-universal-hash-functions.md)
-- [Guessing probability, min-entropy and collision probability](guessing-probability-min-entropy-and-collision.md)
+The joint law of $(s_1, \dots, s_m)$ is a law $\nu$ on $S^m$ whose masses are the products of those of $\mu_1, \dots, \mu_m$, and $k$ is drawn independently of it.
 
 ## Sources
 

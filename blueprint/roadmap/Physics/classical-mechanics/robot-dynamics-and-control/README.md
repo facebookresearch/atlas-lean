@@ -38,6 +38,13 @@ Rigid-body spatial inertia, Lie-algebraic Newton–Euler equations, Euler–Lagr
 - [Control Lyapunov function for control-affine systems](control-lyapunov-function-for-control-affine-systems.md)
 - [Artstein's theorem on control-Lyapunov stabilizability](artstein-theorem-on-control-lyapunov-stabilizability.md)
 - [Sontag's universal stabilizing feedback formula](sontag-universal-stabilizing-feedback-formula.md)
+- [Is Class K](is-class-k.md)
+- [Is Class KInf](is-class-kinf.md)
+- [Is Class KL](is-class-kl.md)
+- [Is Caratheodory Solution](is-caratheodory-solution.md)
+- [Is Input To State Stable](is-input-to-state-stable.md)
+- [Is ISSLyapunov](is-isslyapunov.md)
+- [Is ISSLyapunov Diss](is-isslyapunov-diss.md)
 - [Input-to-state stability and ISS-Lyapunov characterization](input-to-state-stability-and-iss-lyapunov-characterization.md)
 - [CLF–CBF quadratic program for unified stabilization and safety](clf-cbf-quadratic-program-unified-control.md)
 - [Local Lipschitz continuity of the CLF–CBF quadratic program](feasibility-regularity-and-safety-of-clf-cbf-qp.md)
@@ -45,6 +52,10 @@ Rigid-body spatial inertia, Lie-algebraic Newton–Euler equations, Euler–Lagr
 - [Zeroing CBF robustness and input-to-state safety](zeroing-cbf-robustness-and-input-to-state-safety.md)
 - [Robust positively invariant sets and error tubes for linear systems](robust-positively-invariant-sets-and-error-tubes.md)
 - [Tube model predictive control: recursive feasibility and robust stability](tube-model-predictive-control-recursive-feasibility-and-robust-stability.md)
+
+## Spatial Inertia
+
+- [Spatial inertia and rigid-body kinetic energy](spatial-inertia-kinetic-energy.md)
 
 ## Related topics
 

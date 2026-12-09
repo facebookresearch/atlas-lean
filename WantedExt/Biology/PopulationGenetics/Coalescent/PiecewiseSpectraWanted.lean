@@ -12,6 +12,9 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
 public import MathlibExt.AlgebraicGeometry.SemialgebraicSets
 public import Mathlib.Analysis.Convex.Intrinsic
+public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraCoalZariskiClosure
+public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraCoalSetStrictGrowth
+public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraSpectrumNonconvexBeforeSaturation
 
 /-!
 # Geometry of spectra of piecewise-constant histories
@@ -71,23 +74,12 @@ theorem_wanted normalized_dimension {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k) (r :
       (interior ((fun v : Fin (n - 1) → ℝ => v ∘ e) '' (normalize '' coalSet n k))).Nonempty) ↔
       r ≤ min (2 * k - 2) (n - 2)
 
-/-- For `n ≥ 2` and `1 ≤ k < ⌈n/2⌉`, the `k`-epoch coalescence image is a proper subset
-of the `(k+1)`-epoch image (Proposition 6). -/
-theorem_wanted coalSet_strict_growth {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k)
-    (hlt : k < (n + 1) / 2) : coalSet n k ⊂ coalSet n (k + 1)
-
 /-- For each `n ≥ 2`, there is a least positive `κ` such that the `κ`-epoch spectrum
 image contains every positive finite-epoch spectrum image, and `⌈n/2⌉ ≤ κ ≤ 2n−1`
 (Theorem 8). This is attainment, not equality of closures. -/
 theorem_wanted finite_epoch_saturation {n : ℕ} (hn : 2 ≤ n) :
     ∃ κ : ℕ, IsLeast {l : ℕ | 0 < l ∧ ∀ q, 0 < q → spectrumSet n q ⊆ spectrumSet n l} κ ∧
       (n + 1) / 2 ≤ κ ∧ κ ≤ 2 * n - 1
-
-/-- For `2 ≤ k < κ`, where `κ` is the least saturating epoch count, the spectrum image
-is nonconvex (Theorem 8). No conclusion about convexity at or beyond `κ` is needed here. -/
-theorem_wanted spectrum_nonconvex_before_saturation {n k κ : ℕ} (hn : 2 ≤ n) (hk : 2 ≤ k)
-    (hκ : IsLeast {l : ℕ | 0 < l ∧ ∀ q, 0 < q → spectrumSet n q ⊆ spectrumSet n l} κ)
-    (hlt : k < κ) : ¬ Convex ℝ (spectrumSet n k)
 
 /-- For `n ≥ 2` and measurable `η` positive on nonnegative times, assume locally integrable
 reciprocal size and integrable pair survival `exp(−Rη(t))` on `(0,∞)`. The occupation spectrum
@@ -97,14 +89,5 @@ assertion or an already proved extension of the piecewise formula. -/
 theorem_wanted general_spectrum_realization {n : ℕ} (hn : 2 ≤ n) (η : ℝ → ℝ)
     (hmeas : Measurable η) (hη : Admissible η) :
     occupationSpectrum n η ∈ spectrumSet n (2 * n - 1)
-
-/-- For `n ≥ 2`, `k ≥ 2`, the complex Zariski closure of the real image `coalSet n k`
-embedded coordinatewise in complex space is `monomialJoinCone n (k−1)`: the cone over the join
-of the inverse-pair-count point with the `(k−2)`-nd secant of the monomial curve (Lemma 9).
-The secant uses `k−1` points; for `n = 2` the projective image is a point. -/
-theorem_wanted coal_zariski_closure {n k : ℕ} (hn : 2 ≤ n) (hk : 2 ≤ k) :
-    MvPolynomial.zeroLocus ℂ (MvPolynomial.vanishingIdeal ℂ
-      ((fun v : Fin (n - 1) → ℝ => fun i => (v i : ℂ)) '' coalSet n k)) =
-        monomialJoinCone n (k - 1)
 
 end Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
