@@ -6,7 +6,7 @@ The computation is chosen after $\varepsilon$ and may depend on it; clients may 
 
 As of 9 December 2026, a proof has been claimed in an OpenAI preprint, "The approximation threshold for metric k-median" (OpenAI Math Release preprint OAI:The-Approximation-Threshold-for-Metric-k-Median-September-24-2026, September 24, 2026, Theorem 1.1), which its companion preprint "Single-exponential recovery and bounded-price strictness for metric k-median" (OpenAI Math Release preprint OAI:Single-Exponential-Recovery-and-Bounded-Price-Strictness-for-Metric-k-Median-September-24-2026, September 24, 2026) cites for this result, with a Lean formalization described in the [`openai/math` repository](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/125.md) at commit 3344da59. Both are preprints; no published version is listed.
 
-This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 ## Remarks
 

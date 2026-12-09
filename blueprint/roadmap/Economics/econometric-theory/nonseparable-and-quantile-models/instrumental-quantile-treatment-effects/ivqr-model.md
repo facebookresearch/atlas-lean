@@ -10,6 +10,14 @@ On a probability space $(\Omega, \mathcal{F}, P)$, let $D \in \{0, 1\}$ be a tre
 
 Rank similarity allows the two ranks to differ for an individual; it requires their conditional distributions given $(X,Z,V)$ to agree.
 
+## Expansion
+
+Statement prerequisites:
+
+- [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
+
+The representation $Y_d = q(d, x, U_d)$ with $U_d$ uniform is the Skorohod (quantile) representation the source cites.
+
 ## Sources
 
 - V. Chernozhukov and C. Hansen, "An IV model of quantile treatment effects", *Econometrica* 73(1):245–261, 2005, <https://doi.org/10.1111/j.1468-0262.2005.00570.x>: Section 2.1, equations (2.1)–(2.4); Section 2.2, equation (2.5), conditions A1–A5 and footnote 9, and Section 2.3 (rank similarity, equation (2.9)).

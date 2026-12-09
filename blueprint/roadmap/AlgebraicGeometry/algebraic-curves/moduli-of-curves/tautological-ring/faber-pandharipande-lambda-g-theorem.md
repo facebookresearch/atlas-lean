@@ -10,7 +10,7 @@ so that $b_1 = \frac{1}{24}$, $b_2 = \frac{7}{5760}$, and $b_3 = \frac{31}{96768
 
 $$\int_{\overline{\mathcal{M}}_{g,n}} \psi_1^{d_1} \cdots \psi_n^{d_n} \lambda_g = \binom{2g - 3 + n}{d_1, \dots, d_n} b_g = \frac{(2g - 3 + n)!}{d_1! \cdots d_n!} \frac{2^{2g-1} - 1}{2^{2g-1}} \frac{|B_{2g}|}{(2g)!}.$$
 
-In particular, setting $n = 1$ and $d_1 = 2g - 2$ gives $\int_{\overline{\mathcal{M}}_{g,1}} \psi_1^{2g-2} \lambda_g = b_g$, and the multinomial dependence on $(d_1, \dots, d_n)$ is forced by the string equation once the $n = 1$ evaluation is known for all $g \ge 1$ and the $d_i > 0$ cases are handled by virtual localization.
+In particular, setting $n = 1$ and $d_1 = 2g - 2$ gives $\int_{\overline{\mathcal{M}}_{g,1}} \psi_1^{2g-2} \lambda_g = b_g$.
 
 ## Depends on
 

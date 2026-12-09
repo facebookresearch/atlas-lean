@@ -9,6 +9,13 @@ Let $F$ be a closed formula over a signature $\Sigma$, let $G$ be a prenex form 
 
 ## Depends on
 
+- [Prenex Formula](prenex-formula.md)
+- [Step](step.md)
+- [Is Prenex](is-prenex.md)
+- [To Bounded Formula](to-bounded-formula.md)
+
+## Proof depends on
+
 - [Prenex transformation preserves equivalence](prenex-transformation-preserves-equivalence.md)
 
 ## Sources

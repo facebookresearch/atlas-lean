@@ -4,7 +4,7 @@ This is the statement that for each real $0<\delta<1/3$ there is a deterministic
 
 Status (9 December 2026): a proof has been claimed in OpenAI, *Hardness of finding large independent sets in three-colorable graphs*, OpenAI Math Release preprint OAI:Hardness-of-finding-large-independent-sets-in-three-colorable-graphs-September-24-2026, dated 24 September 2026, Theorem 1.1. The source is a preprint; no published version is listed.
 
-This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 ## Remarks
 
