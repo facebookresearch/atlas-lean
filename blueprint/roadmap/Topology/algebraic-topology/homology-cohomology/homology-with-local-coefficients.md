@@ -13,7 +13,9 @@ the face identities and makes the boundary square to zero. The homology
 of this complex is $H_n(X;\mathcal L)$; for a constant local system the
 formula reduces to the ordinary singular complex with coefficients.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Local coefficient systems](local-coefficients.md)
 - [The singular chain complex with coefficients](singular-chain-complex-functor.md): a constant system gives the same chain groups and face maps.
