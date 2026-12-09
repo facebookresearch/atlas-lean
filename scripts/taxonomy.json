@@ -2220,6 +2220,7 @@
   "WantedExt/Complexity/NPComplete/UnorderedTreeEditDistanceWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Tree comparison and phylogeny"},
   "WantedExt/Complexity/NPComplete/WitnessEdgeHexagonsWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Combinatorial puzzles"},
   "WantedExt/Computation/EllipticCurvePointWanted": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Finding points on elliptic curves modulo a prime"},
+  "WantedExt/ComputerScience/AdaBoostMarginDecayWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Rademacher Generalization and Margin Bounds"},
   "WantedExt/ComputerScience/BWTRunsWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
   "WantedExt/ComputerScience/BaseFoldEvaluationWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Foldable codes and binary-tower commitments"},
   "WantedExt/ComputerScience/BooleanPCFReachabilityWanted": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},

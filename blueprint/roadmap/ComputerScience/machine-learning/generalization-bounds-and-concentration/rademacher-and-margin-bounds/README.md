@@ -1,5 +1,7 @@
 # Rademacher Generalization and Margin Bounds
 
+- [Stopped Score](stopped-score.md)
+- [Stopped Margin Err](stopped-margin-err.md)
 - [Exponential decay of AdaBoost's empirical margin distribution](adaboost-empirical-margin-decay.md)
 - [Rademacher complexity of l1-bounded linear predictors](rademacher-complexity-of-l1-bounded-linear-predictors.md)
 - [Rademacher generalization bound for bounded function classes](rademacher-generalization-bound.md)
