@@ -1,10 +1,14 @@
 # Freeman-Tukey variance-stabilizing transform for Poisson counts
 
-For a count $X \sim \mathrm{Poisson}(\lambda)$ with $\lambda > 0$, the Freeman-Tukey transform is
+For a natural-valued count $X:\Omega\to\mathbb N$ on a measurable space with measure $P$, with $X \sim \mathrm{Poisson}(\lambda)$ and $\lambda\in\mathbb R_{\ge0}$ satisfying $\lambda > 0$, the Freeman-Tukey transform is
 
 $$\mathrm{FT}(X) = \sqrt{X} + \sqrt{X + 1}.$$
 
+Here the Poisson-law assumption includes $P$-almost-everywhere measurability of $X$ and states that its pushforward measure under $P$ is the Poisson measure of rate $\lambda$. Counts are cast to real numbers, and the displayed formula holds pointwise at every $\omega\in\Omega$.
+
 In single-cell copy-number inference the transformed counts are further log-transformed, $\log\bigl(\sqrt{X} + \sqrt{X+1}\bigr)$, before smoothing along the genome.
+
+The transform and its logarithmic refinement are recorded as a pair of functions $\Omega\to\mathbb R$, with the second component defined pointwise as the real logarithm of the first.
 
 ## Expansion
 
