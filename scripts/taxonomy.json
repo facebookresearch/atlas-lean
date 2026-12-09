@@ -31698,6 +31698,7 @@
   "WantedExt/Economics/TailExponentWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/TwoLocationPlanningWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/TwoRiskBernoulliIndividualModelWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
+  "WantedExt/Economics/WangTransformWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/GameTheory/SlotSpecificPrioritiesWanted": {"to": "GameTheory/matching-markets", "title": "School choice and priority design"},
   "WantedExt/Logic/FischerLadnerClosureWanted": {"to": "Logic/modal-logic", "title": "Propositional dynamic logic"},
   "WantedExt/Logic/PropositionalCalculusWanted": {"to": "Logic/propositional-logic", "title": "Recognizing problems for propositional calculi"},
