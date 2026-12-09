@@ -17,6 +17,7 @@ Representations of matroids over division rings, by subspace arrangements and by
 - [Undecidability of representation by subspace arrangements of unbounded scale](undecidability-of-unbounded-scale-representation.md)
 - [Entropic and almost multilinear representability of matroids are undecidable](entropic-representability-is-undecidable.md)
 - [Representability of matroids over division rings is undecidable](skew-linear-representability-is-undecidable.md)
+- [From group words to matroid representations](skew-linear-undecidability/README.md)
 - [Is Almost Multilinear Over](is-almost-multilinear-over-2.md)
 - [Multilinear Representation](multilinear-representation.md)
 - [Is Multilinear](is-multilinear.md)
