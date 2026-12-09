@@ -14,7 +14,7 @@ public import MathlibExt.Probability.Statistics.GaussianGraphicalModel
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Order.Filter.Extr
-public import CSLibExt.Biology.CrossTraitLaplacian
+public import Domains.Biology.StatisticalGenetics.CrossTraitLaplacian
 
 @[expose] public section
 
