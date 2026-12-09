@@ -16,12 +16,6 @@ $$J(x) = \int H(x t_1 \cdots t_r) \, d\mu_1(t_1) \cdots d\mu_r(t_r).$$
 
 This is [Lemme 2](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/mellin-inv-prod-transform-inv-sub-pow.md)'s formula with $(s - a)^{-m}$ replaced by these kernels, as Oesterlé applies it ("Utilisant le théorème de Fubini") in the proof of his Proposition 1.
 
-## Expansion
-
-Proof prerequisites:
-
-- [Inverse Mellin transforms of products of transforms of positive measures](../../../../Analysis/harmonic-analysis/integral-transforms/mellin-transform-and-inversion/mellin-inv-prod-transform-inv-sub-pow.md), for the setting
-
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Lemme 2 (p. 315), the formula for the kernels $(s - a)^{-m}$; §3.4, (3.4.7)–(3.4.9) and the proof of Proposition 1, "Utilisant le théorème de Fubini" (p. 317), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
