@@ -103,7 +103,9 @@ denominator exceeds $n - \nu \ge 0$.
 
 Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
 Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Proposition 25 (`jis-2024-24.2.5-prop-25`). -/
+Article 24.2.5, Proposition 25 (`jis-2024-24.2.5-prop-25`), for $n \ge 1$. The case $n = 0$
+is derived here: $0 \le \nu \le n\alpha$ forces $\nu = 0$, the set of denominators is empty,
+and every floor in both formulas is zero. -/
 public theorem shiftedFloorResidueCount_eq_sum_floor_sub (n m : ℕ)
     (hm : 2 ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hν₀ : 0 ≤ ν)
     (hν₁ : ν < 1) (hnαν : ν ≤ n * α) :
