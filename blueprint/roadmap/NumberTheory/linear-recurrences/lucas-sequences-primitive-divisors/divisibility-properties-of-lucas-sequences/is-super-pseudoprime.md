@@ -10,4 +10,4 @@ parameters $(P, Q)$ gives the super Lucas, super strong Lucas and super Frobeniu
 
 ## Sources
 
-- Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*, INTEGERS 25 (2025), Article A107, Definition 3.13.
+- Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*, INTEGERS 25 (2025), Article A107, generalising Definition 3.13, which defines the Lucas case and says the strong Lucas and Frobenius cases are defined similarly.
