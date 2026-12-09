@@ -1,5 +1,5 @@
 # State Mass
 
-The two-state law with mixing coefficient ρ: mass ρ on the HBD state (`true`) and 1 − ρ on
-the non-HBD state (`false`); it is the law redrawn after a coancestry change and the stationary
-law.
+The two-state law with mixing coefficient $\rho$: mass $\rho$ on the HBD state (`true`) and
+$1 - \rho$ on the non-HBD state (`false`). Its stationarity for `transition` is part of
+`singleClassHBD_specification`.
