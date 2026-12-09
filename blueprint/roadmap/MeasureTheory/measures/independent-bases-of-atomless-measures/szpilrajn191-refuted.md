@@ -1,7 +1,6 @@
-# Szpilrajn's Problem 191 has a negative answer
+# Negation of Szpilrajn's Problem 191, as a statement
 
-The claim of Szpilrajn's Problem 191 is false:
-not every convex measure possesses a base. That is, there are a measurable space $X$ and a convex
+Not every convex measure possesses a base. That is, there are a measurable space $X$ and a convex
 measure $\mu$ on $X$ such that no class of subsets of $X$ is a base of $\mu$.
 
 By Maharam's theorem, a non-atomic (convex) measure has a base exactly when its measure algebra is

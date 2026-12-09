@@ -6,13 +6,11 @@ $$r=\sum_k h_k^2+\sum_j(\sum_k s_{jk}^2)q_j+\sum_i\lambda_i p_i,$$
 
 where every nonzero $h_k^2$, $s_{jk}^2q_j$ and $\lambda_i p_i$ has total degree at most $d$. The sums are finite; the coefficients are real. Boolean equations are available only when included in $P$. This definition does not prescribe an encoding or a computational running time.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 Finite real multivariate polynomial rings, polynomial equality and total degree.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

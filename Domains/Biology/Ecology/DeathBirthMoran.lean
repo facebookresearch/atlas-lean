@@ -225,12 +225,24 @@ section Absorption
 
 variable {W : Matrix V V ℝ} {r : ℝ} [Nonempty V]
 
+/-- For nonnegative weights, `r > 0`, a finite, nonempty vertex set with decidable equality
+and an in-neighbour of positive weight at every vertex, if the mutant set `S` is closed
+(`replace S u v = S` for all `u`, `v`), then for every `n` the probability `Pⁿ(S, univ)` is `1`
+if `S = univ` and `0` otherwise. -/
+private theorem pow_apply_univ_of_closed (hW : ∀ u v, 0 ≤ W u v) (hr : 0 < r)
+    (hin : ∀ v, ∃ u, 0 < W u v) {S : Finset V} (hS : ∀ u v, replace S u v = S) (n : ℕ) :
+    (transitionMatrix W r ^ n) S univ = if S = univ then 1 else 0 := by
+  induction n with
+  | zero => rw [pow_zero, Matrix.one_apply]
+  | succ n ih =>
+    rw [pow_succ', Matrix.mul_apply]
+    exact sum_transitionMatrix_mul_of_forall hW hr hin S
+      (g := fun T => (transitionMatrix W r ^ n) T univ) fun u v => by simp only [hS, ih]
+
 -- The all-mutant state is absorbing.
 theorem transitionMatrix_univ_univ (hW : ∀ u v, 0 ≤ W u v) (hr : 0 < r)
     (hin : ∀ v, ∃ u, 0 < W u v) : transitionMatrix W r univ univ = 1 := by
-  have h := sum_transitionMatrix_mul_of_forall hW hr hin univ
-    (g := fun T => if T = univ then 1 else 0) (c := 1) fun u v => by simp [replace_univ]
-  simpa using h
+  simpa using pow_apply_univ_of_closed hW hr hin replace_univ 1
 
 -- The probability `Pⁿ(S, univ)` of fixation within `n` steps increases with `n`.
 theorem monotone_pow_apply_univ (hW : ∀ u v, 0 ≤ W u v) (hr : 0 < r)
@@ -281,31 +293,14 @@ theorem fixationProbFrom_eq_sum (hW : ∀ u v, 0 ≤ W u v) (hr : 0 < r)
 
 theorem fixationProbFrom_univ (hW : ∀ u v, 0 ≤ W u v) (hr : 0 < r)
     (hin : ∀ v, ∃ u, 0 < W u v) : fixationProbFrom W r univ = 1 := by
-  have h (n : ℕ) : (transitionMatrix W r ^ n) univ univ = 1 := by
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      rw [pow_succ', Matrix.mul_apply]
-      exact sum_transitionMatrix_mul_of_forall hW hr hin univ
-        (g := fun T => (transitionMatrix W r ^ n) T univ) fun u v => by
-          simp only [replace_univ, ih]
-  refine tendsto_nhds_unique (tendsto_fixationProbFrom hW hr hin univ) ?_
-  simp_rw [h]
-  exact tendsto_const_nhds
+  simp_rw [fixationProbFrom, pow_apply_univ_of_closed hW hr hin replace_univ]
+  exact tendsto_const_nhds.limUnder_eq
 
 theorem fixationProbFrom_empty (hW : ∀ u v, 0 ≤ W u v) (hr : 0 < r)
     (hin : ∀ v, ∃ u, 0 < W u v) : fixationProbFrom W r ∅ = 0 := by
-  have h (n : ℕ) : (transitionMatrix W r ^ n) ∅ univ = 0 := by
-    induction n with
-    | zero => rw [pow_zero, Matrix.one_apply_ne univ_nonempty.ne_empty.symm]
-    | succ n ih =>
-      rw [pow_succ', Matrix.mul_apply]
-      exact sum_transitionMatrix_mul_of_forall hW hr hin ∅
-        (g := fun T => (transitionMatrix W r ^ n) T univ) fun u v => by
-          simp only [replace_empty, ih]
-  refine tendsto_nhds_unique (tendsto_fixationProbFrom hW hr hin ∅) ?_
-  simp_rw [h]
-  exact tendsto_const_nhds
+  simp_rw [fixationProbFrom, pow_apply_univ_of_closed hW hr hin replace_empty,
+    univ_nonempty.ne_empty.symm]
+  exact tendsto_const_nhds.limUnder_eq
 
 -- The fixation probability of a uniformly placed single mutant is a probability.
 theorem fixationProb_nonneg (hW : ∀ u v, 0 ≤ W u v) (hr : 0 < r) (hin : ∀ v, ∃ u, 0 < W u v) :
