@@ -2783,6 +2783,7 @@
   "WantedExt/Probability/MinimalCTMCBackwardEquationWanted": {"to": "Probability/markov-chains", "title": "Finite continuous-time Markov chains"},
   "WantedExt/Probability/MinimalCTMCWanted": {"to": "Probability/markov-chains", "title": "Finite continuous-time Markov chains"},
   "WantedExt/Probability/MultivariateLevyKhintchineWanted": {"to": "Probability/infinite-divisibility-regular-variation", "title": "Lévy processes, jump decompositions, and functional limit theorems"},
+  "WantedExt/Probability/NeymanRosenbergerAllocationsWanted": {"to": "Probability/causal-inference", "title": "Sequential and adaptive clinical trials"},
   "WantedExt/Probability/AffineMinimumMeanSquareErrorWanted": {"to": "Probability/foundations", "title": "Conditional expectation as the best predictor"},
   "WantedExt/NumberTheory/ShortEgyptianFractionsWanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Short Egyptian fractions"},
   "WantedExt/NumberTheory/Cyclotomic/SevenPidWanted": {"to": "NumberTheory/diophantine-equations/higher-degree-equations", "title": "Fermat: prime exponents"},
