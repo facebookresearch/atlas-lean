@@ -46,7 +46,7 @@ namespace MathlibExt.GroupTheory.PGroupPartitionAbelianComponentKourovka15Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.26 (Ya. G. Berkovich). UnsolvedMath
-record UM-00701114 (`KOU-15.26`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701114 (`KOU-15.26`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Components are proper subgroups that cover `G` and meet pairwise in `1`. They are not required to be
 nontrivial, as in Theorem A of the resolving preprint: a trivial component is abelian, and removing
@@ -187,10 +187,10 @@ private theorem exists_inf_frattini_eq_bot [Finite G] (hG : IsPGroup p G)
 end Proof
 
 /--
-**Every partition of a finite $p$-group has an abelian component.** For every prime $p$, every
-finite $p$-group $G$ and every partition $C$ of $G$ (a set of proper subgroups of $G$ whose union is
-$G$ and any two distinct members of which intersect in the trivial subgroup), some member $H$ of $C$
-is abelian, that is, $xy = yx$ for all $x, y \in H$.
+**Kourovka 15.26 on abelian components of partitions of finite $p$-groups, as a statement.** For
+every prime $p$, every finite $p$-group $G$ and every partition $C$ of $G$ (a set of proper
+subgroups of $G$ whose union is $G$ and any two distinct members of which intersect in the trivial
+subgroup), some member $H$ of $C$ is abelian, that is, $xy = yx$ for all $x, y \in H$.
 
 Resolved true: by Theorem B of Cat's preprint, every partition of a finite $p$-group into nontrivial
 components has an abelian component (for non-abelian $G$ an elementary abelian one meeting the
