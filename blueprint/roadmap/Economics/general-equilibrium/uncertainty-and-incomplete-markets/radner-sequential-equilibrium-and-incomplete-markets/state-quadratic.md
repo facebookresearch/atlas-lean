@@ -1,9 +1,12 @@
 # State-separable quadratic in a consumption plan
 
-For constant coefficients `c s`,
-linear coefficients `b s l` and quadratic coefficient matrices `Q s`, the state-separable
-polynomial
-`∑ s, (c s + ∑ l, b s l * (x s l : ℝ)) +
-  ∑ s, ∑ l, ∑ k, Q s l k * (x s l : ℝ) * (x s k : ℝ)`.
-It includes constant, linear and quadratic terms, with no factor of one-half. Every
-quadratic term uses goods in the same state, and no symmetry condition is imposed on `Q`.
+For a nonnegative consumption plan $x$, let
+$c_s$ be a real constant, $b_{s\ell}$ a real linear coefficient, and $Q_{s\ell k}$ a real quadratic
+coefficient, with $s$ ranging over states and $\ell,k$ over goods. The value of the polynomial is
+
+$$
+\sum_s\left(c_s+\sum_\ell b_{s\ell}x_{s\ell}+\sum_{\ell,k}Q_{s\ell k}x_{s\ell}x_{sk}\right).
+$$
+
+Each quadratic term uses two goods in the same state. The sum uses ordered pairs of goods, with no
+factor of one-half and no symmetry requirement on the coefficients.
