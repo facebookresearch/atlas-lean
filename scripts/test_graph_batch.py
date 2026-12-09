@@ -508,6 +508,13 @@ class Fields(unittest.TestCase):
                                                         {"slug": "rings", "subfields": []}]}}}
         self.assertEqual(batch.fields_of(taxonomy), {"Algebra/groups", "Algebra/groups/finite", "Algebra/rings"})
 
+    def test_subfields_at_any_depth(self) -> None:
+        taxonomy = {"subjects": {"Algebra": {"fields": [{"slug": "groups", "subfields": [
+            {"slug": "finite", "subfields": [{"slug": "sylow", "subfields": [{"slug": "p-groups"}]}]}]}]}}}
+        self.assertEqual(batch.fields_of(taxonomy), {
+            "Algebra/groups", "Algebra/groups/finite", "Algebra/groups/finite/sylow",
+            "Algebra/groups/finite/sylow/p-groups"})
+
 
 class Describe(unittest.TestCase):
     def describe(self, plan=None, links=None, report=None, full=False, folders=()) -> str:
@@ -1618,7 +1625,7 @@ class Batches(unittest.TestCase):
         for name in ("graph_batch.py", "sync_wiki.py", "card_moves.py", "generate_wiki.py",
                      "extract_v2_lean_dependencies.py", "check_blueprint_site.py", "merged_list.py"):
             self.write(f"scripts/{name}", (SCRIPTS / name).read_text())
-        self.write("mkdocs.yml", (ROOT / "mkdocs.yml").read_text())
+        self.write("website/mkdocs.yml", (ROOT / "website" / "mkdocs.yml").read_text())
         self.write(".gitignore", "__pycache__/\n")
         self.write("scripts/taxonomy.json", self.taxonomy_text(TAXONOMY))
         for path, text in LEAN.items():
