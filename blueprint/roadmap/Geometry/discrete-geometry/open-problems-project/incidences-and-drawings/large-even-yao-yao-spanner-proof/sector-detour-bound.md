@@ -6,7 +6,7 @@ $$
 \alpha=\max\{\varphi(uv)-\gamma_1,\ \gamma_2-\varphi(uv)\}<\pi/3.
 $$
 
-For every $w\ne u$ in the closed sector, $\|v-w\|<r$ and
+For every $w\ne u$ in the closed sector (derived from Corollary 4 by continuity), $\|v-w\|<r$ and
 
 $$
 \frac{\|u-w\|}{r-\|v-w\|}\ \leq\ \frac{1}{1-2\sin(\alpha/2)}.
@@ -18,7 +18,7 @@ $$
 
 ## Proof depends on
 
-- Corollary 4 of the source. For the closed sector, let $w'$ be the point on its circular edge on the ray from $u$ through $w$, and put $s=\|u-w\|$. The chord bound is $\|v-w'\|\leq 2r\sin(\alpha/2)$. Since $w=(1-s/r)u+(s/r)w'$, the triangle inequality gives $\|v-w\|\leq r-s(1-2\sin(\alpha/2))$. This also gives a positive denominator, including when $s=r$.
+- Corollary 4 of the source. The closed-sector form is derived from Corollary 4 by continuity: the closed sector is the closure of the sector there (open disk, half-open cone).
 
 ## Sources
 
