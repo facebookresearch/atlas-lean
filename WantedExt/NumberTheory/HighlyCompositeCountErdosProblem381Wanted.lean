@@ -25,7 +25,8 @@ namespace MathlibExt.NumberTheory.HighlyCompositeCountErdosProblem381Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #381, https://www.erdosproblems.com/381 (status
-DISPROVED). UnsolvedMath record UM-30006847 (`EP-381`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006847 (`EP-381`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Highly composite numbers are MathlibExt's `Nat.IsHighlyComposite` (positive, with more divisors than
 every smaller positive integer). `Q(x) ≫_k (log x)^k` means `Q(x) ≥ c_k (log x)^k` for some `c_k >

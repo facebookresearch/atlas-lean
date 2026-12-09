@@ -266,15 +266,11 @@ private theorem biot_existsUnique_of {n m : Type*} [Fintype n] [Fintype m]
     abel
   · intro u' p' hsat' hu'0 hp'0
     obtain ⟨hu'_diff, hp'_diff, heq'⟩ := hsat'
+    have hrates := fun t =>
+      biot_pressure_rate_eq_of hrate hK hK' ⟨hu'_diff, hp'_diff, heq'⟩ t
     have hp'_ode : ∀ t, deriv p' t
         = (Sinv * H) *ᵥ p' t + Sinv *ᵥ (Qᵀ *ᵥ (Kinv *ᵥ df) - s) :=
       fun t => by
-        obtain ⟨heq1, heq2⟩ := heq' t
-        obtain ⟨-, hdp⟩ :=
-          hrate K Kinv hK hK' Q C H _ _ df s (p' t) heq1 heq2
-        have hred' : biotStorage Kinv Q C *ᵥ deriv p' t
-            = Qᵀ *ᵥ (Kinv *ᵥ df) - s + H *ᵥ p' t := by
-          simpa [biotStorage] using hdp
         have hback : Sinv *ᵥ (biotStorage Kinv Q C *ᵥ deriv p' t)
             = deriv p' t := by
           rw [Matrix.mulVec_mulVec, hS', Matrix.one_mulVec]
@@ -284,16 +280,12 @@ private theorem biot_existsUnique_of {n m : Type*} [Fintype n] [Fintype m]
             = Sinv *ᵥ (Qᵀ *ᵥ (Kinv *ᵥ df) - s)
               + (Sinv * H) *ᵥ p' t := by
           rw [Matrix.mulVec_add, h2]
-        have h := congrArg (Sinv *ᵥ ·) hred'
+        have h := congrArg (Sinv *ᵥ ·) (hrates t).1
         rw [hback, hsplit] at h
         rw [h, add_comm]
     have hpp : p' = p := hp_unique p' hp'0 hp'_diff hp'_ode
     have hu'_deriv : ∀ t, deriv u' t = Kinv *ᵥ (df - Q *ᵥ deriv p' t) :=
-      fun t => by
-        obtain ⟨heq1, heq2⟩ := heq' t
-        obtain ⟨hdu, -⟩ :=
-          hrate K Kinv hK hK' Q C H _ _ df s (p' t) heq1 heq2
-        exact hdu
+      fun t => (hrates t).2
     have hderiv_eq : ∀ t, deriv u' t
         = deriv (fun t => u0 + Kinv *ᵥ (t • df - Q *ᵥ (p t - p0))) t :=
       fun t => by
@@ -425,32 +417,11 @@ private theorem satisfiesBiotRateSystem_iff_aux {n m : Type*}
     SatisfiesBiotRateSystem K Q C H df s u p
       ↔ SatisfiesBiotRateSystemAux K (-Q) C (-H) df s u
           (fun t => -p t) := by
-  constructor
-  · rintro ⟨hu, hp, heq⟩
-    refine ⟨hu, hp.neg, fun t => ?_⟩
-    have hderiv : deriv (fun t => -p t) t = -deriv p t :=
-      ((hp t).hasDerivAt.neg).deriv
-    obtain ⟨h1, h2⟩ := heq t
-    refine ⟨?_, ?_⟩
-    · rw [hderiv, Matrix.neg_mulVec, Matrix.mulVec_neg, neg_neg]
-      exact h1
-    · rw [hderiv]
-      simp only [Matrix.transpose_neg, Matrix.neg_mulVec,
-        Matrix.mulVec_neg, neg_neg, sub_neg_eq_add]
-      exact h2
-  · rintro ⟨hu, hp, heq⟩
-    have hp' : Differentiable ℝ p := by
-      have h := hp.neg
-      simpa using h
-    refine ⟨hu, hp', fun t => ?_⟩
-    have hderiv : deriv (fun t => -p t) t = -deriv p t :=
-      ((hp' t).hasDerivAt.neg).deriv
-    obtain ⟨h1, h2⟩ := heq t
-    rw [hderiv, Matrix.neg_mulVec, Matrix.mulVec_neg, neg_neg] at h1
-    rw [hderiv] at h2
-    simp only [Matrix.transpose_neg, Matrix.neg_mulVec,
-      Matrix.mulVec_neg, neg_neg, sub_neg_eq_add] at h2
-    exact ⟨h1, h2⟩
+  unfold SatisfiesBiotRateSystem SatisfiesBiotRateSystemAux
+  rw [differentiable_fun_neg_iff]
+  refine and_congr Iff.rfl (and_congr Iff.rfl (forall_congr' fun t => ?_))
+  simp only [deriv.fun_neg, Matrix.transpose_neg, Matrix.neg_mulVec,
+    Matrix.mulVec_neg, neg_neg, sub_neg_eq_add]
 
 /-- Negating the coupling does not change reduced storage. -/
 private theorem biotStorage_neg {n m : Type*} [Fintype n]
@@ -477,11 +448,8 @@ theorem biot_pressure_rate_eq {n m : Type*} [Fintype n]
       ∧ deriv u t = Kinv *ᵥ (df - Q *ᵥ deriv p t) := by
   have haux := satisfiesBiotRateSystem_iff_aux.mp hsat
   obtain ⟨h1, h2⟩ := biot_pressure_rate_eq_aux hK hK' haux t
-  rw [biotStorage_neg] at h1
-  have hderiv : deriv (fun t => -p t) t = -deriv p t :=
-    ((hsat.2.1 t).hasDerivAt.neg).deriv
-  rw [hderiv, Matrix.mulVec_neg] at h1
-  rw [hderiv] at h2
+  rw [biotStorage_neg, deriv.fun_neg, Matrix.mulVec_neg] at h1
+  rw [deriv.fun_neg] at h2
   simp only [Matrix.transpose_neg, Matrix.neg_mulVec,
     Matrix.mulVec_neg, neg_neg] at h1 h2
   refine ⟨?_, h2⟩

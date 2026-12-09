@@ -17,7 +17,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -118,11 +118,11 @@ open ModularForm
 
 variable {R M d : ℕ}
 
-private lemma aux_neZero_d [NeZero M] (hdRM : d * R ∣ M) : d ≠ 0 := by
-  rintro rfl; exact NeZero.ne M (Nat.eq_zero_of_zero_dvd (zero_mul R ▸ hdRM))
+private lemma aux_neZero_d [NeZero M] (hdRM : d * R ∣ M) : d ≠ 0 :=
+  ne_zero_of_dvd_ne_zero (NeZero.ne M) (dvd_of_mul_right_dvd hdRM)
 
 private lemma aux_neZero_R [NeZero M] (hdRM : d * R ∣ M) : NeZero R :=
-  ⟨by rintro rfl; exact NeZero.ne M (Nat.eq_zero_of_zero_dvd (mul_zero d ▸ hdRM))⟩
+  ⟨ne_zero_of_dvd_ne_zero (NeZero.ne M) (dvd_of_mul_left_dvd hdRM)⟩
 
 
 /-- If `d * R ∣ M` and `γ ∈ Γ₀(M)`, then `diag(d, 1) * γ = δ * diag(d, 1)` as integer
@@ -250,17 +250,13 @@ slash-action factor, the substitution `τ ↦ d • τ`. -/
 noncomputable def rescaleLin [NeZero M] (hdRM : d * R ∣ M) (k : ℤ) :
     CuspForm (Gamma0 R) k →ₗ[ℂ] CuspForm (Gamma0 M) k where
   toFun f :=
-    haveI : NeZero R := ⟨by
-      rintro rfl
-      exact NeZero.ne M (Nat.eq_zero_of_zero_dvd (mul_zero d ▸ hdRM))⟩
+    haveI : NeZero R := by exact aux_neZero_R hdRM
     { toSlashInvariantForm :=
         { toFun := ⇑f ∣[k] heckeDiagMatrix d
           slash_action_eq' := fun γ hγ => rescaleSlash_slash hdRM k
             (fun γ hγ => SlashInvariantFormClass.slash_action_eq f γ hγ) hγ }
       holo' := (CuspFormClass.holo f).slash k (heckeDiagMatrix d)
-      zero_at_cusps' := fun {c} hc => rescaleSlash_isZeroAt (by
-          rintro rfl
-          exact NeZero.ne M (Nat.eq_zero_of_zero_dvd (zero_mul R ▸ hdRM))) k
+      zero_at_cusps' := fun {c} hc => rescaleSlash_isZeroAt (by exact aux_neZero_d hdRM) k
         (fun c' hc' => CuspFormClass.zero_at_cusps f hc') hc }
   map_add' f g := DFunLike.coe_injective <| by
     show (⇑(f + g)) ∣[k] heckeDiagMatrix d

@@ -181,7 +181,7 @@ DEFAULTS = {"object": {"type": "lean", "uri": "../.."}}
 MATHLIB = "https://github.com/leanprover-community/mathlib4"
 STATE = wiki.ROOT / "scripts" / "wiki-sync.json"
 # The site's build configuration, whose Markdown extensions a folder page is rendered with to check an edit.
-SITE = wiki.ROOT / "mkdocs.yml"
+SITE = wiki.ROOT / "website" / "mkdocs.yml"
 LEAN_SECTIONS = ("Depends on", "Proof depends on")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n\n?", re.S)
 SECTION = re.compile(r"(?m)^## (.+)$")
@@ -246,7 +246,9 @@ def without_title_lead(title: str, body: str) -> str:
     most docstrings open ("**Title.** The statement", "**Title**: the statement"), since the heading already says
     it; else *body* as written. What follows a label starts its sentence, so it gets a capital."""
     match = BOLD_LEAD.match(body)
-    if not match or plain_title(match.group("lead")) != plain_title(title):
+    # The body is the docstring as the generator writes it, whose prose it escapes (generate_wiki.plain_prose).
+    titles = {plain_title(title), plain_title(wiki.kept_markdown(title)), plain_title(wiki.escaped_markdown(title))}
+    if not match or plain_title(match.group("lead")) not in titles:
         return body
     lead = match.group("lead").rstrip()
     stop = lead[-1] if lead.endswith((".", ":")) else match.group("stop")
@@ -1570,7 +1572,7 @@ def run_lean_facts(dependency_file: Path, registry_file: Path | None = None) -> 
         print(f"error: {len(stray)} roadmap pages have no annotation row in {LINKS.relative_to(wiki.ROOT)}",
               file=sys.stderr)
         return 1
-    index = index_project(wiki.ROOT, exclude_roots=("v1", "Atlas"))
+    index = index_project(wiki.ROOT, exclude_roots=("v1",))
     # With the index, a row an earlier sync wrote with a module and a name stands for a declaration too; no credit
     # overrides a held marker; and every kind a page records is one lean-facts takes.
     problems = (owner_problems(read_annotations(), index) + held_conflicts(read_annotations(), index)
@@ -2362,6 +2364,31 @@ def retired_addresses() -> set[str]:
     return found
 
 
+def missing_named_folders(taxonomy: dict, cards: set[Path] | None = None) -> list[str]:
+    """generate_wiki.missing_folders for the folders *taxonomy*'s placements name: a folder page on the disk, a regular
+    file, that the checkout tracks, as the batch reads it from Git (a folder page Git ignores is none); in a revision's
+    tree written out for a check, or outside a checkout, the disk alone; and none is a card (*cards*, the card folders
+    the annotation rows have, read from them when not given)."""
+    def has_folder_page(folder: str) -> bool:
+        page = wiki.ROADMAP / folder / "README.md"
+        if not page.is_file() or page.is_symlink():
+            return False
+        if wiki.ROADMAP != wiki.ROOT / "blueprint" / "roadmap":
+            # A revision's tree written out for a check (sync_output, relocated), wherever it is: every file in it is
+            # the revision's.
+            return True
+        try:
+            return bool(git("ls-files", "--", page.relative_to(wiki.ROOT).as_posix()).strip())
+        except GitError:
+            return True
+    folders = wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects"))
+    if cards is None and folders:
+        cards = {subject_path(a).parent for rows in read_annotations().values() for a in rows
+                 if subject_path(a) is not None and subject_path(a).name == "README.md"
+                 and "card" in a.get("extensions", {}).get(OWN, {})}
+    return wiki.missing_folders(folders, has_folder_page, lambda folder: wiki.ROADMAP / folder in (cards or set()))
+
+
 def new_article_id(taken: set[str]) -> str:
     """A fresh article id, `af_` and 24 hex digits, none of `taken`, which it joins. Random, so a page that replaces a
     deleted one never takes its id."""
@@ -2804,6 +2831,17 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
     cards = {subject_path(a).parent for rows in files.values() for a in rows
              if subject_path(a).name == "README.md" and "card" in a.get("extensions", {}).get(OWN, {})}
     retired = retired_addresses()
+    # A placement names only a folder that exists: the run stops on any other before it writes.
+    taxonomy = json.loads(wiki.TAXONOMY.read_text(encoding="utf-8")) if wiki.TAXONOMY.is_file() else {}
+    if missing_named := missing_named_folders(taxonomy, cards):
+        raise SystemExit("; ".join(missing_named))
+    named = wiki.topic_folders(taxonomy.get("placements") or {}, taxonomy.get("subjects"))
+
+    def named_home(module: tuple[str, ...]) -> Path | None:
+        """The folder a placement names for the module's topic, which holds every new page of the topic."""
+        placed = wiki.placement(module, taxonomy.get("placements") or {})
+        folder = named.get((placed[1]["to"], placed[1]["title"])) if placed else None
+        return wiki.ROADMAP / placed[1]["to"] / folder if folder else None
 
     def card_above(path: Path) -> Path | None:
         for up in (path, *path.parents):
@@ -2897,6 +2935,10 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         else:
             folder, laid_out = kept_layout(target.path.parent, created, flat=scope is not None)
             layouts.update(laid_out)
+        if (home := named_home(target.module)) is not None and not folder.is_relative_to(home):
+            # Within the folder its topic's placements name, which exists (missing_named_folders), wherever the
+            # module's other pages are: a place within it stays, one outside it gives way to it.
+            folder, laid_out = home, {}
         # A new page that would land in a card, or in a folder below one, goes beside the card, for an editor to
         # place in one: a card never gains a page or a folder it was not given.
         holder = card_above(folder)
@@ -3163,8 +3205,8 @@ def run_declarations() -> int:
     return 1 if report["unlisted"] else 0
 
 
-# What the Lean index leaves out (see run_declarations): the archived release and the standalone developments.
-EXCLUDED = ("v1", "Atlas")
+# What the Lean index leaves out (see run_declarations): the archived release.
+EXCLUDED = ("v1",)
 # The graph's files outside blueprint/ (docs/BLUEPRINT.md, Graph rules), and the folders of them: the move ledger's
 # fragments, each of which a pull request adds (docs/cards.md#move-ledger).
 GRAPH_FILES = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/card-moves.jsonl",
@@ -3803,8 +3845,9 @@ def read_by_sync(path: str) -> bool:
     """Whether a run reads the file at *path*, from the repository's root: the Lean (see lean_source), the wiki, the
     taxonomy, the card move ledger and its fragments, the baseline, and the site configuration, theme and hooks its
     renderer reads."""
-    return bool(lean_source(path) or path.startswith(("blueprint/", "theme/", "hooks/", *GRAPH_FOLDERS))
-                or path in GRAPH_FILES or path == "mkdocs.yml")
+    return bool(lean_source(path) or path.startswith(("blueprint/", "website/theme/", "website/hooks/",
+                                                      *GRAPH_FOLDERS))
+                or path in GRAPH_FILES or path == "website/mkdocs.yml")
 
 
 def links_in_wiki(changed: list[str] = ()) -> list[str]:
@@ -3816,12 +3859,12 @@ def links_in_wiki(changed: list[str] = ()) -> list[str]:
     one could lead anywhere, and a write leave the repository."""
     libraries = [wiki.ROOT / library for library in wiki.LIBRARIES]
     fragments = wiki.ROOT / "scripts" / "card-moves.d"
+    theme, hooks = wiki.ROOT / "website" / "theme", wiki.ROOT / "website" / "hooks"
     inputs = (wiki.VAULT, wiki.ROADMAP, LINKS, STATE.parent, STATE, wiki.TAXONOMY,
-              wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, SITE, wiki.ROOT / "theme", wiki.ROOT / "hooks",
+              wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, SITE, theme, hooks,
               *libraries, *(wiki.ROOT / path for path in changed if read_by_sync(path)))
     found = [path for path in inputs if path.is_symlink() or path.exists() and os.path.realpath(path) != str(path)]
-    pending = [(folder, folder in libraries) for folder in (wiki.VAULT, fragments, wiki.ROOT / "theme",
-                                                            wiki.ROOT / "hooks", *libraries)
+    pending = [(folder, folder in libraries) for folder in (wiki.VAULT, fragments, theme, hooks, *libraries)
                if folder.is_dir() and folder not in found]
     while pending:
         folder, library = pending.pop()

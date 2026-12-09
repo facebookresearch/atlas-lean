@@ -119,8 +119,7 @@ private theorem table_eq_zero_of_left [∀ i, Fintype (α i)]
     (hql : ∀ i j, τ.parent i = some j → ∀ a, ∑ b, q j i a b = μ j a)
     {i j : ι} (h : τ.parent i = some j) {a : α j} (ha : μ j a = 0) (b : α i) :
     q j i a b = 0 :=
-  le_antisymm ((single_le_sum (fun b _ ↦ hq0 i j h a b) (mem_univ b)).trans
-    ((hql i j h a).trans ha).le) (hq0 i j h a b)
+  (sum_eq_zero_iff_of_nonneg fun b _ ↦ hq0 i j h a b).1 ((hql i j h a).trans ha) b (mem_univ b)
 
 -- The factor of `i` vanishes where `μ i (x i)` does.
 private theorem factor_eq_zero_of_eq_zero [∀ i, Fintype (α i)]
@@ -130,8 +129,8 @@ private theorem factor_eq_zero_of_eq_zero [∀ i, Fintype (α i)]
   rcases h : τ.parent i with _ | j
   · rw [factor_of_none h, hx]
   · have hzero : q j i (x j) (x i) = 0 :=
-      le_antisymm ((single_le_sum (fun a _ ↦ hq0 i j h a (x i)) (mem_univ (x j))).trans
-        ((hqr i j h (x i)).trans hx).le) (hq0 i j h _ _)
+      (sum_eq_zero_iff_of_nonneg fun a _ ↦ hq0 i j h a (x i)).1 ((hqr i j h (x i)).trans hx)
+        (x j) (mem_univ (x j))
     rw [factor_of_some h, hzero, zero_div]
 
 -- `q j i a b / μ j a * μ j a = q j i a b`, also where `μ j a = 0`.
@@ -285,19 +284,7 @@ private theorem padded_spec [DecidableEq ι] [Fintype ι] [∀ i, Fintype (α i)
       rw [← mul_sum, mul_assoc, hmass]
     -- The sums over the values of `x w`, and over those of the edge into `w`, come from the sums
     -- over the values of the parent of `w`.
-    have hw1 : ∀ ψ : α w → ℝ, ∑ x, ψ (x w) * padded τ μ q S x = ∑ a, ψ a * μ w a := by
-      intro ψ
-      rw [hinsert (fun _ b ↦ ψ b) fun _ _ ↦ rfl]
-      rcases h : τ.parent w with _ | j
-      · simp only [factor_of_none h, Function.update_self]
-        rw [← mul_sum, ih0, mul_one]
-      · have hjw := parent_ne_self h
-        simp only [factor_of_some h, Function.update_self, Function.update_of_ne hjw]
-        rw [ih1 j (hpw j h) fun a ↦ ∑ b, ψ b * (q j w a b / μ j a)]
-        simp only [sum_mul, mul_assoc, table_div_mul hq0 hql h]
-        rw [sum_comm]
-        simp only [← mul_sum, hqr w j h]
-    have hw2 : ∀ j, τ.parent w = some j → ∀ ψ : α j → α w → ℝ,
+    have hedgeMarginal : ∀ j, τ.parent w = some j → ∀ ψ : α j → α w → ℝ,
         ∑ x, ψ (x j) (x w) * padded τ μ q S x = ∑ a, ∑ b, ψ a b * q j w a b := by
       intro j h ψ
       have hjw := parent_ne_self h
@@ -305,6 +292,14 @@ private theorem padded_spec [DecidableEq ι] [Fintype ι] [∀ i, Fintype (α i)
       simp only [factor_of_some h, Function.update_self, Function.update_of_ne hjw]
       rw [ih1 j (hpw j h) fun a ↦ ∑ b, ψ a b * (q j w a b / μ j a)]
       simp only [sum_mul, mul_assoc, table_div_mul hq0 hql h]
+    have hw1 : ∀ ψ : α w → ℝ, ∑ x, ψ (x w) * padded τ μ q S x = ∑ a, ψ a * μ w a := by
+      intro ψ
+      rcases h : τ.parent w with _ | j
+      · rw [hinsert (fun _ b ↦ ψ b) fun _ _ ↦ rfl]
+        simp only [factor_of_none h, Function.update_self]
+        rw [← mul_sum, ih0, mul_one]
+      · rw [hedgeMarginal j h fun _ b ↦ ψ b, sum_comm]
+        simp only [← mul_sum, hqr w j h]
     refine ⟨?_, fun k hk ψ ↦ ?_, fun k hk j hj ψ ↦ ?_⟩
     · simpa [ih0] using htransfer (fun _ ↦ 1) fun _ _ ↦ rfl
     · by_cases hkw : k = w
@@ -314,7 +309,7 @@ private theorem padded_spec [DecidableEq ι] [Fintype ι] [∀ i, Fintype (α i)
         rw [htransfer _ fun x a ↦ by rw [Function.update_of_ne hkw], ih1 k hkT]
     · by_cases hkw : k = w
       · subst hkw
-        exact hw2 j hj ψ
+        exact hedgeMarginal j hj ψ
       · have hkT : k ∈ S.erase w := Finset.mem_erase.mpr ⟨hkw, hk⟩
         have hjw : j ≠ w := Finset.ne_of_mem_erase (hTclosed k hkT j hj)
         rw [htransfer _ fun x a ↦ by rw [Function.update_of_ne hkw, Function.update_of_ne hjw],

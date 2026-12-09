@@ -11,3 +11,4 @@ Logical characterizations of complexity classes on finite structures: Fagin's th
 - [A polynomial-time linear-system query outside choiceless polynomial time with counting](choiceless-polynomial-time-counting-separation.md)
 - [Strict expressive gain from one witnessed symmetric choice](one-witnessed-choice-expressive-gain.md)
 - [First-order projections](first-order-projections/README.md)
+- [Is there a logic capturing PTIME?](is-there-a-logic-capturing-ptime.md)

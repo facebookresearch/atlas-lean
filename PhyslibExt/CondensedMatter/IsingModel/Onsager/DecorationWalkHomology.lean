@@ -107,6 +107,21 @@ lemma ons_decCycleDartLoop_valid
   simpa only [List.cons_append, ons_decCycleFirstReturn] using
     ons_decCycleFirstReturn_isChain_KW q hq hsnd
 
+/-- For `2 < L`, if `q` is a decorated cycle rooted at `d` whose second dart is the reverse of
+`d`, then the dart list of `q` is a permutation of its list of external darts. -/
+private lemma ons_decCycleDartList_perm
+    {L : ℕ} [Fact (2 < L)] {d : ons_Dart L}
+    (q : (ons_decGraph L).Walk d d) (hq : q.IsCycle)
+    (hsnd : q.snd = ons_dartRev L d) :
+    (ons_decCycleDartList q).Perm (ons_decWalkExternalDarts q) := by
+  have hext : ons_decWalkExternalDarts q = d :: (ons_decWalkExternalDarts q).tail := by
+    apply List.eq_cons_of_mem_head?
+    simp [ons_decWalkExternalDarts_head q hq hsnd]
+  calc ons_decCycleDartList q = d :: (ons_decWalkExternalDarts q).tail.reverse :=
+        ons_decCycleDartList_eq q
+    List.Perm _ (d :: (ons_decWalkExternalDarts q).tail) := (List.reverse_perm _).cons d
+    _ = ons_decWalkExternalDarts q := hext.symm
+
 lemma ons_decCycleDartLoop_portEdge_injective
     {L : ℕ} [Fact (2 < L)] {d : ons_Dart L}
     (q : (ons_decGraph L).Walk d d) (hq : q.IsCycle)
@@ -114,23 +129,10 @@ lemma ons_decCycleDartLoop_portEdge_injective
     Function.Injective
       (fun k : Fin (ons_decCycleDartList q).length =>
         ons_portEdge L (ons_decCycleDartLoop q k)) := by
-  let ext := ons_decWalkExternalDarts q
   let base := ons_decCycleDartList q
-  have hhead : ext.head? = some d :=
-    ons_decWalkExternalDarts_head q hq hsnd
-  have hext : ext = d :: ext.tail := by
-    apply List.eq_cons_of_mem_head?
-    simp [hhead]
-  have hbase : base = d :: ext.tail.reverse := by
-    exact ons_decCycleDartList_eq q
-  have hextNodup := ons_decWalkExternalDarts_portEdge_nodup q hq
-  change (ext.map (ons_portEdge L)).Nodup at hextNodup
-  rw [hext, List.map_cons, List.nodup_cons] at hextNodup
-  have hbaseNodup :
-      (base.map (ons_portEdge L)).Nodup := by
-    rw [hbase, List.map_cons, List.nodup_cons,
-      List.map_reverse, List.mem_reverse]
-    exact ⟨hextNodup.1, List.nodup_reverse.mpr hextNodup.2⟩
+  have hbaseNodup : (base.map (ons_portEdge L)).Nodup :=
+    ((ons_decCycleDartList_perm q hq hsnd).map (ons_portEdge L)).nodup_iff.mpr
+      (ons_decWalkExternalDarts_portEdge_nodup q hq)
   intro i j hij
   change ons_portEdge L (base.get i) =
     ons_portEdge L (base.get j) at hij
@@ -149,17 +151,7 @@ lemma ons_decCycleDartLoop_edgeSet
   classical
   let ext := ons_decWalkExternalDarts q
   let base := ons_decCycleDartList q
-  have hhead : ext.head? = some d :=
-    ons_decWalkExternalDarts_head q hq hsnd
-  have hext : ext = d :: ext.tail := by
-    apply List.eq_cons_of_mem_head?
-    simp [hhead]
-  have hbase : base = d :: ext.tail.reverse :=
-    ons_decCycleDartList_eq q
-  have hbaseExt : ∀ e, e ∈ base ↔ e ∈ ext := by
-    intro e
-    rw [hbase, hext]
-    simp
+  have hperm : base.Perm ext := ons_decCycleDartList_perm q hq hsnd
   rw [← ons_decWalkExternalDarts_image_portEdge q]
   ext edge
   simp only [ons_dartEdgeSet, Finset.mem_image, Finset.mem_univ,
@@ -167,11 +159,11 @@ lemma ons_decCycleDartLoop_edgeSet
   constructor
   · rintro ⟨k, rfl⟩
     refine ⟨base.get k, ?_, rfl⟩
-    exact (hbaseExt _).mp (List.get_mem base k)
+    exact hperm.mem_iff.mp (List.get_mem base k)
   · rintro ⟨e, he, rfl⟩
     have heBase : e ∈ base := by
       change e ∈ ext at he
-      exact (hbaseExt e).mpr he
+      exact hperm.mem_iff.mpr he
     obtain ⟨k, hk⟩ := List.get_of_mem heBase
     refine ⟨k, ?_⟩
     simpa [ons_decCycleDartLoop, base] using congrArg (ons_portEdge L) hk

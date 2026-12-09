@@ -61,34 +61,49 @@ theorem jkd_faceRegion_botPush_adj (P : PlanarZ2Subgraph) {a b : Site 2}
   rw [SimpleGraph.edgeSet_bot]
   exact fun h => h
 
-theorem jkd_shared_bottom :
-    sharedPrimalEdge ![(0:ℤ), 0] ![(0:ℤ), -1] = s(jbc_Pce.emb jbc_v0, jbc_Pce.emb jbc_v1) := by
-  rw [jbc_Pce_emb0, jbc_Pce_emb1,
+/-- If `P` embeds `u` at `(0, 0)` and `v` at `(1, 0)`, then the primal edge shared by the faces
+`(0, 0)` and `(0, -1)` is the edge `{P.emb u, P.emb v}`. -/
+private theorem jkd_shared_bottom_of_emb (P : PlanarZ2Subgraph) {u v : P.V}
+    (hu : P.emb u = ![0, 0]) (hv : P.emb v = ![1, 0]) :
+    sharedPrimalEdge ![(0:ℤ), 0] ![(0:ℤ), -1] = s(P.emb u, P.emb v) := by
+  rw [hu, hv,
     show (![(0:ℤ), -1] : Site 2) = ![(0:ℤ), 0 - 1] by norm_num, sharedPrimalEdge_bottom]
   unfold faceCorner00 faceCorner10; norm_num
 
-theorem jkd_witness_square_reach :
-    ((whb_faceRegion (jei_pushGraph jbc_Pce ⊥)).deleteEdges
+theorem jkd_shared_bottom :
+    sharedPrimalEdge ![(0:ℤ), 0] ![(0:ℤ), -1] = s(jbc_Pce.emb jbc_v0, jbc_Pce.emb jbc_v1) :=
+  jkd_shared_bottom_of_emb jbc_Pce jbc_Pce_emb0 jbc_Pce_emb1
+
+/-- After deleting the wall edge `{(0, 0), (0, -1)}` from the face region of the pushforward of the
+empty subgraph of any `P`, the site `(0, 0)` still reaches `(0, -1)`, via the detour
+`(0, 0) → (1, 0) → (1, -1) → (0, -1)`. -/
+private theorem jkd_witness_reach (P : PlanarZ2Subgraph) :
+    ((whb_faceRegion (jei_pushGraph P ⊥)).deleteEdges
         {s(![(0:ℤ), 0], ![(0:ℤ), -1])}).Reachable ![(0:ℤ), 0] ![(0:ℤ), -1] := by
   set wall := s(![(0:ℤ), 0], ![(0:ℤ), -1]) with hwall
   have mkAdj : ∀ a b : Site 2, (hypercubicLattice 2).Adj a b → s(a, b) ≠ wall →
-      ((whb_faceRegion (jei_pushGraph jbc_Pce ⊥)).deleteEdges {wall}).Adj a b := by
+      ((whb_faceRegion (jei_pushGraph P ⊥)).deleteEdges {wall}).Adj a b := by
     intro a b hlat hne
     rw [deleteEdges_adj, Set.mem_singleton_iff]
-    exact ⟨jkd_faceRegion_botPush_adj jbc_Pce hlat, hne⟩
-  have e1 : ((whb_faceRegion (jei_pushGraph jbc_Pce ⊥)).deleteEdges {wall}).Adj
+    exact ⟨jkd_faceRegion_botPush_adj P hlat, hne⟩
+  have e1 : ((whb_faceRegion (jei_pushGraph P ⊥)).deleteEdges {wall}).Adj
       ![(0:ℤ), 0] ![(1:ℤ), 0] :=
     mkAdj _ _ (jbc_latadj (by rw [Fin.sum_univ_two]; norm_num))
       (by rw [hwall, ne_eq, Sym2.eq_iff]; simp only [whc_site_eq_iff]; norm_num)
-  have e2 : ((whb_faceRegion (jei_pushGraph jbc_Pce ⊥)).deleteEdges {wall}).Adj
+  have e2 : ((whb_faceRegion (jei_pushGraph P ⊥)).deleteEdges {wall}).Adj
       ![(1:ℤ), 0] ![(1:ℤ), -1] :=
     mkAdj _ _ (jbc_latadj (by rw [Fin.sum_univ_two]; norm_num))
       (by rw [hwall, ne_eq, Sym2.eq_iff]; simp only [whc_site_eq_iff]; norm_num)
-  have e3 : ((whb_faceRegion (jei_pushGraph jbc_Pce ⊥)).deleteEdges {wall}).Adj
+  have e3 : ((whb_faceRegion (jei_pushGraph P ⊥)).deleteEdges {wall}).Adj
       ![(1:ℤ), -1] ![(0:ℤ), -1] :=
     mkAdj _ _ (jbc_latadj (by rw [Fin.sum_univ_two]; norm_num))
       (by rw [hwall, ne_eq, Sym2.eq_iff]; simp only [whc_site_eq_iff]; norm_num)
   exact e1.reachable.trans (e2.reachable.trans e3.reachable)
+
+theorem jkd_witness_square_reach :
+    ((whb_faceRegion (jei_pushGraph jbc_Pce ⊥)).deleteEdges
+        {s(![(0:ℤ), 0], ![(0:ℤ), -1])}).Reachable ![(0:ℤ), 0] ![(0:ℤ), -1] :=
+  jkd_witness_reach jbc_Pce
 
 theorem jkd_keepResidue_witness_square :
     (⊥ : SimpleGraph jbc_Pce.V) ≤ jbc_Pce.G ∧
@@ -162,33 +177,13 @@ theorem jkd_ring_emb0 : jkd_ringP.emb jkd_r0 = ![0, 0] := rfl
 theorem jkd_ring_emb1 : jkd_ringP.emb jkd_r1 = ![1, 0] := rfl
 
 theorem jkd_ring_shared_bottom :
-    sharedPrimalEdge ![(0:ℤ), 0] ![(0:ℤ), -1] = s(jkd_ringP.emb jkd_r0, jkd_ringP.emb jkd_r1) := by
-  rw [jkd_ring_emb0, jkd_ring_emb1,
-    show (![(0:ℤ), -1] : Site 2) = ![(0:ℤ), 0 - 1] by norm_num, sharedPrimalEdge_bottom]
-  unfold faceCorner00 faceCorner10; norm_num
+    sharedPrimalEdge ![(0:ℤ), 0] ![(0:ℤ), -1] = s(jkd_ringP.emb jkd_r0, jkd_ringP.emb jkd_r1) :=
+  jkd_shared_bottom_of_emb jkd_ringP jkd_ring_emb0 jkd_ring_emb1
 
 theorem jkd_ring_witness_reach :
     ((whb_faceRegion (jei_pushGraph jkd_ringP ⊥)).deleteEdges
-        {s(![(0:ℤ), 0], ![(0:ℤ), -1])}).Reachable ![(0:ℤ), 0] ![(0:ℤ), -1] := by
-  set wall := s(![(0:ℤ), 0], ![(0:ℤ), -1]) with hwall
-  have mkAdj : ∀ a b : Site 2, (hypercubicLattice 2).Adj a b → s(a, b) ≠ wall →
-      ((whb_faceRegion (jei_pushGraph jkd_ringP ⊥)).deleteEdges {wall}).Adj a b := by
-    intro a b hlat hne
-    rw [deleteEdges_adj, Set.mem_singleton_iff]
-    exact ⟨jkd_faceRegion_botPush_adj jkd_ringP hlat, hne⟩
-  have e1 : ((whb_faceRegion (jei_pushGraph jkd_ringP ⊥)).deleteEdges {wall}).Adj
-      ![(0:ℤ), 0] ![(1:ℤ), 0] :=
-    mkAdj _ _ (jbc_latadj (by rw [Fin.sum_univ_two]; norm_num))
-      (by rw [hwall, ne_eq, Sym2.eq_iff]; simp only [whc_site_eq_iff]; norm_num)
-  have e2 : ((whb_faceRegion (jei_pushGraph jkd_ringP ⊥)).deleteEdges {wall}).Adj
-      ![(1:ℤ), 0] ![(1:ℤ), -1] :=
-    mkAdj _ _ (jbc_latadj (by rw [Fin.sum_univ_two]; norm_num))
-      (by rw [hwall, ne_eq, Sym2.eq_iff]; simp only [whc_site_eq_iff]; norm_num)
-  have e3 : ((whb_faceRegion (jei_pushGraph jkd_ringP ⊥)).deleteEdges {wall}).Adj
-      ![(1:ℤ), -1] ![(0:ℤ), -1] :=
-    mkAdj _ _ (jbc_latadj (by rw [Fin.sum_univ_two]; norm_num))
-      (by rw [hwall, ne_eq, Sym2.eq_iff]; simp only [whc_site_eq_iff]; norm_num)
-  exact e1.reachable.trans (e2.reachable.trans e3.reachable)
+        {s(![(0:ℤ), 0], ![(0:ℤ), -1])}).Reachable ![(0:ℤ), 0] ![(0:ℤ), -1] :=
+  jkd_witness_reach jkd_ringP
 
 theorem jkd_keepResidue_witness_ring :
     (⊥ : SimpleGraph jkd_ringP.V) ≤ jkd_ringP.G ∧

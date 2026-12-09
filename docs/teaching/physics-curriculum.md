@@ -5,8 +5,11 @@
 1. **Inference from a telescope.** The [stellar observables](../../blueprint/roadmap/Physics/astrophysics/stellar-observables/README.md) show how a half-angle fixes a geometric distance, how a known luminosity allows a photometric distance, and why a circular binary's two velocity amplitudes determine only a projected total mass without inclination.
 2. **From material laws to a star.** The [stellar structure guide](physics-stellar-structure.md) maps course topics to equilibrium, transport and compact-remnant models and distinguishes inputs from predictions.
 3. **From light to a galaxy.** The [galaxies and radiation guide](physics-galaxies-and-radiation.md) identifies what radiative transfer and gravitational models add to the measured light and velocities.
+4. **From redshift to a cosmological distance.** The [physical cosmology course](physics-physical-cosmology.md) follows a light ray through an expanding background and tests the linear Hubble approximation against an exact dust solution.
 
-The [astrophysics graph](../../blueprint/roadmap/Physics/astrophysics/README.md) is the reading order for the new articles. They are planned statements for eventual reuse in `PhyslibExt`, not new Lean proofs. Each guide labels existing results separately from narrower examples and later targets. A course syllabus provides scope; the cited articles and notes supply the actual model or theorem.
+## One-semester course
+
+[**Reading an unresolved sky: syllabus and worked problems**](physics-astrophysical-inference.md) starts with what reaches the detector and ends with the masses that the observations leave undetermined. Use the [double-lined binary lab](physics-spectroscopic-binary-lab.md) to test the circular model first on four synthetic velocity pairs, then on a published velocity series. The [astrophysics graph](../../blueprint/roadmap/Physics/astrophysics/README.md), the two crosswalks above and, for cosmology, the [expanding-universe topic](../../blueprint/roadmap/Physics/physical-cosmology/expanding-universe/README.md) supply the models; the syllabus distinguishes proofs, deferred statements, model predictions and data.
 
 ## Reusing the existing libraries
 

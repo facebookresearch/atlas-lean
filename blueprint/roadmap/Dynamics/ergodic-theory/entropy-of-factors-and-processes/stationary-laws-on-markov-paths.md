@@ -23,7 +23,7 @@ A row-stochastic matrix $P$ gives transition probabilities, not the probability 
 
 - [Ergodicity from Cesàro correlations on a generating class](../orbit-averages-in-discrete-and-continuous-time/ergodicity-from-visit-frequencies.md)
 - [Consistent finite-dimensional laws](../../../Probability/foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
-- [State frequencies on an irreducible class, including the periodic case](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/strong-law-for-additive-functionals-of-finite-ir.md)
+- [State frequencies on an irreducible class, including the periodic case](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/occupation-strong-law-for-a-finite-irreducible-markov-chain.md)
 - [Primitive stochastic powers](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)
 - [Pointwise ergodic theorem](../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 - [One-sided generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md)

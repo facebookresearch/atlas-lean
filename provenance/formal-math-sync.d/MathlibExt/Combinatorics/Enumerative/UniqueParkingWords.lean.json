@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/UniqueParkingWords.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8edd75c2ccc4c2fa9ff6df147e9cb3ef6999644472be9dddadece7b5d87f1a3f", "rationale": "Characterize the comparison words that determine exactly one parking function."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/UniqueParkingWords.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "db24f7af461d72f54ce3ab038f477054ebf8779af52c5afe675e1d2b9c824e99", "rationale": "Characterize the comparison words that determine exactly one parking function. Use the named parking-function extensions for unchanged and shifted preferences."}
   ]
 }

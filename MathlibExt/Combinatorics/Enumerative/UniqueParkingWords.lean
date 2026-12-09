@@ -15,9 +15,11 @@ import Mathlib.Order.Interval.Finset.Fin
 /-!
 # Unique comparison words of parking functions
 
-Appending one car can preserve every old comparison. In a unique word, a final ascent
-must exhaust the available ranks, while a descent after an ascent would admit a jump of
-at least two. Reversing the car order gives the dual statement for descents.
+A comparison word determines exactly one parking function if and only if it consists of
+ascents followed by ties or ties followed by descents. Either block may be empty. The proof
+extends a prefix with one new preference: if a final ascent admits only one extension across
+all realizations, every comparison in the prefix must also be an ascent. Reversal exchanges
+ascents and descents.
 
 Source: Cruz et al., *On Some Discrete Statistics of Parking Functions*, Journal of Integer
 Sequences 27 (2024), Article 24.8.6, Theorem 52.
@@ -48,7 +50,7 @@ private lemma realizes_cast {m : ℕ} {w : Fin m → Ordering} {f : Fin (m + 1) 
     (hf : Realizes w f) (a : Fin (m + 2)) (l : Ordering)
     (hl : compare (f (Fin.last m)).castSucc a = l) :
     Realizes (Fin.snoc w l) (Fin.snoc (Fin.castSucc ∘ f) a) := by
-  refine ⟨parking_snoc_castSucc hf.1 _, ?_⟩
+  refine ⟨hf.1.snoc_castSucc_comp _, ?_⟩
   have e : statEnc (m + 1) f = w := funext hf.2
   have h := statEnc_snoc f Fin.castSuccOrderEmb a
   rw [e, show compare (Fin.castSuccOrderEmb (f (Fin.last m))) a = l from hl] at h
@@ -56,7 +58,7 @@ private lemma realizes_cast {m : ℕ} {w : Fin m → Ordering} {f : Fin (m + 1) 
 
 private lemma realizes_shift {m : ℕ} {w : Fin m → Ordering} {f : Fin (m + 1) → Fin (m + 1)}
     (hf : Realizes w f) : Realizes (Fin.snoc w .gt) (Fin.snoc (Fin.succ ∘ f) 0) := by
-  refine ⟨parking_snoc_succ_zero hf.1, ?_⟩
+  refine ⟨hf.1.snoc_succ_comp_zero, ?_⟩
   have e : statEnc (m + 1) f = w := funext hf.2
   have h := statEnc_snoc f (Fin.succOrderEmb _) 0
   rw [e, show compare (Fin.succOrderEmb _ (f (Fin.last m))) 0 = .gt from

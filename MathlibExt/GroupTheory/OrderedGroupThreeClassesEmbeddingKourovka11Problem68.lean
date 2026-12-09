@@ -35,7 +35,8 @@ that cannot acquire a square root in any bi-ordered overgroup.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.68 (B.
-Neumann). UnsolvedMath record UM-00700760 (`KOU-11.68`), dataset ulamai/UnsolvedMath v1.8.0.
+Neumann). UnsolvedMath record UM-00700760 (`KOU-11.68`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A fully ordered group is a group with a two-sided invariant linear order: Mathlib's `MulLeftMono`
 and `MulRightMono` (`a ≤ b` implies `c * a ≤ c * b` and `a * c ≤ b * c`). "Continuing the given
@@ -481,11 +482,11 @@ public theorem _root_.MathlibExt.GroupTheory.exists_positive_not_isSquare_in_ord
     exact no_square_eq_dil f hf s hs.symm
 
 /--
-**Not every fully ordered group embeds in one with three conjugacy classes.** There is a fully
-ordered group $G$ such that for every fully ordered group $H$ with exactly three conjugacy
-classes, no homomorphism $G \to H$ is strictly increasing. Here a fully ordered group is a group
-with a linear order $\le$ such that $a \le b$ implies $ca \le cb$ and $ac \le bc$ for all $a$, $b$,
-$c$. That is, the answer to Kourovka Problem 11.68 is negative.
+**Negation of Kourovka 11.68 on ordered groups with three conjugacy classes, as a statement.** There
+is a fully ordered group $G$ such that for every fully ordered group $H$ with exactly three
+conjugacy classes, no homomorphism $G \to H$ is strictly increasing. Here a fully ordered group is a
+group with a linear order $\le$ such that $a \le b$ implies $ca \le cb$ and $ac \le bc$ for all $a$,
+$b$, $c$. That is, the answer to Kourovka Problem 11.68 is negative.
 
 The Kourovka Archive records the answer "No, not every", given by Bludov.
 
@@ -517,13 +518,14 @@ monotone homomorphism). -/
     1 < g → 1 < h → ∃ (H : Type) (_ : Group H) (_ : LinearOrder H) (_ : MulLeftMono H)
       (_ : MulRightMono H) (f : G →* H), StrictMono f ∧ IsConj (f g) (f h)
 
-/-- **Positive elements that are conjugate in no ordered extension.** Some linearly ordered group
-has positive elements `g`, `h` whose images under any strictly monotone homomorphism into a
-linearly ordered group are not conjugate. Both orders are invariant under multiplication on both
-sides. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
-Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.4
-(V. V. Bludov); resolution: V. V. Bludov, Completion of Linearly Ordered Groups, Algebra and Logic
-44 (2005), 370-380, https://doi.org/10.1007/s10469-005-0036-6.
+/-- **Negation of Kourovka 5.4 on positive elements conjugate in an extension, as a statement.**
+Some linearly ordered group has positive elements `g`, `h` (`1 < g` and `1 < h`) whose images under
+any strictly monotone homomorphism into a linearly ordered group are not conjugate. Both orders are
+invariant under multiplication on both sides. Source: E. I. Khukhro and V. D. Mazurov (eds.),
+Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026),
+Archive of Solved Problems, Problem 5.4 (V. V. Bludov); resolution: V. V. Bludov, Completion of
+Linearly Ordered Groups, Algebra and Logic 44 (2005), 370-380,
+https://doi.org/10.1007/s10469-005-0036-6.
 -/
 public theorem positiveElementsConjugateInExtension_refuted :
     ¬ positiveElementsConjugateInExtension := by

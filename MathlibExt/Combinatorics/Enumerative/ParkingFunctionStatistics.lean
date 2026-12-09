@@ -1052,7 +1052,12 @@ set_option quotPrecheck false in
 local notation "statEnc" n:max f:max => fun i : Fin (n - 1) =>
   compare (f ⟨i.val, by have := i.isLt; omega⟩) (f ⟨i.val + 1, by have := i.isLt; omega⟩)
 
-/-- Appending one preference preserves the old comparisons and adds the last comparison. -/
+/-- For `f : Fin (n + 1) → Fin (n + 1)`, relabel its preferences by an order embedding
+`e : Fin (n + 1) ↪o Fin (n + 2)` and append `a : Fin (n + 2)`. The adjacent comparisons
+are those of `f`, followed by `compare (e (f (Fin.last n))) a`.
+
+Source: Cruz et al., *On Some Discrete Statistics of Parking Functions*, Definition 46 for
+the comparison word; the order-embedding formula is derived here. -/
 public theorem statEnc_snoc {n : ℕ} (f : Fin (n + 1) → Fin (n + 1))
     (e : Fin (n + 1) ↪o Fin (n + 2)) (a : Fin (n + 2)) :
     statEnc (n + 2) (Fin.snoc (α := fun _ => Fin (n + 2)) (e ∘ f) a) =
@@ -1073,9 +1078,14 @@ public theorem statEnc_snoc {n : ℕ} (f : Fin (n + 1) → Fin (n + 1))
     | eq => exact compare_eq_iff_eq.2 (e.eq_iff_eq.2 (compare_eq_iff_eq.1 h))
     | gt => exact compare_gt_iff_gt.2 (e.lt_iff_lt.2 (compare_gt_iff_gt.1 h))
 
-/-- A parking function remains one after including its spots and appending any preference. -/
-public theorem parking_snoc_castSucc {n : ℕ} {f : Fin n → Fin n} (hf : IsParkingFunction n f)
-    (a : Fin (n + 1)) : IsParkingFunction (n + 1) (Fin.snoc (Fin.castSucc ∘ f) a) := by
+/-- If `f : Fin n → Fin n` is a parking function, keep its zero-based preferences unchanged
+in `Fin (n + 1)` and append any preference `a : Fin (n + 1)`. The resulting sequence is a
+parking function of length `n + 1`.
+
+Source: derived here from the parking-function counting criterion. -/
+public theorem IsParkingFunction.snoc_castSucc_comp {n : ℕ} {f : Fin n → Fin n}
+    (hf : IsParkingFunction n f) (a : Fin (n + 1)) :
+    IsParkingFunction (n + 1) (Fin.snoc (Fin.castSucc ∘ f) a) := by
   apply (isParkingFunction_iff_card_filter_le _ _).2
   intro k
   refine Fin.lastCases ?_ (fun j => ?_) k
@@ -1086,8 +1096,14 @@ public theorem parking_snoc_castSucc {n : ℕ} {f : Fin n → Fin n} (hf : IsPar
     simpa [Fin.snoc_castSucc] using hi
 
 open parkingFunction_descentSet_card_eq_ascentSet valleyless_tieless_prepend_one_bijOn in
-/-- A parking function remains one after shifting all its spots and appending zero. -/
-public theorem parking_snoc_succ_zero {n : ℕ} {f : Fin n → Fin n} (hf : IsParkingFunction n f) :
+/-- If `f : Fin n → Fin n` is a parking function, increase each zero-based preference by
+one and append the preference zero. The resulting sequence is a parking function of length
+`n + 1`.
+
+Source: derived here by reversing the preference sequence and applying the prepend-zero
+criterion. -/
+public theorem IsParkingFunction.snoc_succ_comp_zero {n : ℕ} {f : Fin n → Fin n}
+    (hf : IsParkingFunction n f) :
     IsParkingFunction (n + 1) (Fin.snoc (Fin.succ ∘ f) 0) := by
   apply (parking_comp_perm Fin.revPerm _).2
   change IsParkingFunction _ (Fin.snoc (Fin.succ ∘ f) 0 ∘ Fin.rev)
@@ -1131,13 +1147,13 @@ public theorem exists_parkingFunction_statEnc (n : ℕ) (w : Fin (n - 1) → Ord
         exact Fin.snoc_init_self (q := w)
       cases h : w (Fin.last n) with
       | lt =>
-        exact extend Fin.castSuccOrderEmb (Fin.last (n + 1)) (parking_snoc_castSucc hf _)
+        exact extend Fin.castSuccOrderEmb (Fin.last (n + 1)) (hf.snoc_castSucc_comp _)
           (h.symm ▸ compare_lt_iff_lt.mpr (Fin.castSucc_lt_last _))
       | eq =>
-        exact extend Fin.castSuccOrderEmb (f (Fin.last n)).castSucc (parking_snoc_castSucc hf _)
+        exact extend Fin.castSuccOrderEmb (f (Fin.last n)).castSucc (hf.snoc_castSucc_comp _)
           (h.symm ▸ compare_eq_iff_eq.mpr rfl)
       | gt =>
-        exact extend (Fin.succOrderEmb _) 0 (parking_snoc_succ_zero hf)
+        exact extend (Fin.succOrderEmb _) 0 hf.snoc_succ_comp_zero
           (h.symm ▸ compare_gt_iff_gt.mpr (Fin.succ_pos _))
 
 end MetaMathlibExt

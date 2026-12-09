@@ -10,14 +10,13 @@ The parameter $\lambda$ measures how aggressively the virus shortens its host's 
 
 **Theorem.** Assume $\gamma_0 = 0$ (every lysis infects at least one healthy cell when one is available) and $X(0), Y(0) \ge 1$. Then $\eta$ is monotonically increasing in $\lambda \ge 0$ and in $(\gamma_k)$ with respect to $\preceq$. In particular the virus maximizes its long-run survival probability at $\lambda = 0$, i.e. by not shortening its host's life-cycle at all.
 
-**Coupling.** For $0 \le \lambda_1 \le \lambda_2$ and $\gamma^{(1)} \preceq \gamma^{(2)}$ with $\gamma^{(1)}_0 = \gamma^{(2)}_0 = 0$, the processes $Z_i = (X_i, Y_i)$ with parameters $(\lambda_i, \gamma^{(i)})$ can be coupled so that, almost surely, with $T_i$ the time healthy cells run out in process $i$:
+## Remarks
 
-1. $T_2 \le T_1$;
-2. $Y_2(t) \ge Y_1(t)$ for $t < T_2$;
-3. $X_2(t) \le X_1(t)$ for $t \le T_2$;
-4. $X_1(t) + Y_1(t) \ge X_2(t) + Y_2(t)$ for all $t \ge 0$.
+The source's claims beyond the statement above.
 
-After healthy cells are gone, infected cells form a Markov branching process with the extra death rate $\lambda$, so the more aggressive virus is left with a smaller total population and a worse branching law.
+Björnberg, Britton, Broman and Natan (arXiv:1112.4694v2, §4, p. 10) write "$T_i = \inf\{t \ge 0 : X_i(t) = 0\}$" and state: "**Theorem 4.1.** Let $0 \le \lambda_1 \le \lambda_2$, $\gamma^{(1)} \preceq \gamma^{(2)}$, and $\gamma_0^{(1)} = \gamma_0^{(2)} = 0$. Then there is a coupling of the processes $(Z_i(t))_{t \ge 0}$ ($i = 1, 2$) such that the following hold almost surely: (1) $T_2 \le T_1$, (2) $Y_2(t) \ge Y_1(t)$ for all $t < T_2$, (3) $X_2(t) \le X_1(t)$ for all $t \le T_2$, and (4) $X_1(t) + Y_1(t) \ge X_2(t) + Y_2(t)$ for all $t \ge 0$."
+
+Their Proposition 3.1(2) reads: "If $X(t) = 0$ for some $t \ge 0$, then $(Y(t+s))_{s \ge 0}$ is a Markov branching process with intensity $1+\lambda$ and offspring distribution $(p'_k)_{k \ge 0}$".
 
 ## Expansion
 
@@ -25,4 +24,4 @@ A more aggressive virus converts healthy cells faster (items 2–3), but every c
 
 ## Sources
 
-- J. E. Björnberg, T. Britton, E. I. Broman and E. Natan, "A stochastic model for virus growth in a cell population", arXiv:1112.4694 (2011), Section 2.1 (Table of transition rates), Theorem 1.1, Proposition 3.3 and Theorem 4.1, <https://doi.org/10.48550/arXiv.1112.4694>.
+- J. E. Björnberg, T. Britton, E. I. Broman and E. Natan, "A stochastic model for virus growth in a cell population", arXiv:1112.4694 (2011), Section 2.1 (Table of transition rates), Theorem 1.1, Proposition 3.1(2), Proposition 3.3 and Theorem 4.1, <https://doi.org/10.48550/arXiv.1112.4694>.
