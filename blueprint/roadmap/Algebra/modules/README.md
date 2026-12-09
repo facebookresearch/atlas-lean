@@ -18,3 +18,5 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Modules over product rings](modules-over-product-rings/README.md)
 - [Simple and semisimple modules](simple-and-semisimple-modules/README.md)
 - [Simultaneous eventual vanishing of a finite family](zero-exact-finite-family.md)
+- [Quotient chain complex $C/A$ of a chain complex of $R$-modules by a subcomplex $A$: the modules $C_n/A_n$ with the boundary maps induced by $\partial$](quotient-chain-complex.md)
+- [Short exact sequence of chain complexes of $R$-modules](short-exact-sequence-chain-complexes.md)
