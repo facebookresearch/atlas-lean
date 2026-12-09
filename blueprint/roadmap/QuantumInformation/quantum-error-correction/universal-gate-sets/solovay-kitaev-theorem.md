@@ -27,5 +27,5 @@ the implied constant depending on $\mathcal{G}$ only (the bound concerns $\varep
 
 ## Sources
 
-- C. M. Dawson and M. A. Nielsen, *The Solovay–Kitaev algorithm*, Quantum Inf. Comput. 6 (2006), 81–95, arXiv:quant-ph/0505030, Section 2, Theorem 1 and the discussion after it (compilation of an $m$-gate circuit: each gate to accuracy $\epsilon/m$, $O(m \log^{3.97}(m/\epsilon))$ instructions), and Section 3, equations (8)–(9) and the sentence after them (the exponent $\ln 5/\ln(3/2) \approx 3.97$).
+- C. M. Dawson and M. A. Nielsen, *The Solovay–Kitaev algorithm*, Quantum Inf. Comput. 6 (2006), 81–95, arXiv:quant-ph/0505030, Section 2, Theorem 1 and the discussion after it (compilation of an $m$-gate circuit: each gate to accuracy $\epsilon/m$, $O(m \log^{3.97}(m/\epsilon))$ instructions), and Section 3, equations (8)–(9) and the sentence after them (the exponent $\ln 5/\ln(3/2) \approx 3.97$ for qubits), and Section 5.1 (the same exponent for $SU(d)$).
 - D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Section 4.5 (polylog$(1/\epsilon)$ gates suffice).

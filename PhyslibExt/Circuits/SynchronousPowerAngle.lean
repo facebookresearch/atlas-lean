@@ -112,18 +112,21 @@ lemma synchronousCurrent_eq (E V Xs delta : ℝ) (hXs : 0 < Xs) :
 
 /-! ## B. Power-angle formulas -/
 
+/-- Complex power of the synchronous current, for `Xs > 0`: real part
+`3 * V * E * sin delta / Xs` and imaginary part `3 * V * (E * cos delta - V) / Xs`. -/
+private lemma totalComplexPower_synchronousCurrent (E V Xs delta : ℝ) (hXs : 0 < Xs) :
+    totalComplexPower V (synchronousCurrent E V Xs delta) =
+      ⟨3 * V * E * Real.sin delta / Xs, 3 * V * (E * Real.cos delta - V) / Xs⟩ := by
+  unfold totalComplexPower PhyslibExt.Circuits.BalancedThreePhase.complexPower
+  rw [synchronousCurrent_eq E V Xs delta hXs]
+  apply Complex.ext <;> simp [Complex.sin_ofReal_re, Complex.cos_ofReal_re] <;> ring
+
 /-- Real power angle formula, for `E, V, Xs > 0`: three times the voltage
 product times the sine of the load angle over the synchronous reactance. -/
 theorem realPower_eq (E V Xs delta : ℝ)
     (hE : 0 < E) (hV : 0 < V) (hXs : 0 < Xs) :
     realPower E V Xs delta = 3 * V * E * Real.sin delta / Xs := by
-  have h3 : (3 : ℂ) = ((3 : ℝ) : ℂ) := (Complex.ofReal_ofNat 3).symm
-  unfold realPower totalComplexPower PhyslibExt.Circuits.BalancedThreePhase.complexPower
-  rw [synchronousCurrent_eq E V Xs delta hXs, h3]
-  simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
-    Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.I_re, Complex.I_im]
-  ring
+  rw [realPower, totalComplexPower_synchronousCurrent E V Xs delta hXs]
 
 /-- Reactive power angle formula, for `E, V, Xs > 0`: three times the
 terminal voltage times the cosine term minus the terminal voltage, over the
@@ -131,13 +134,7 @@ reactance. -/
 theorem reactivePower_eq (E V Xs delta : ℝ)
     (hE : 0 < E) (hV : 0 < V) (hXs : 0 < Xs) :
     reactivePower E V Xs delta = 3 * V * (E * Real.cos delta - V) / Xs := by
-  have h3 : (3 : ℂ) = ((3 : ℝ) : ℂ) := (Complex.ofReal_ofNat 3).symm
-  unfold reactivePower totalComplexPower PhyslibExt.Circuits.BalancedThreePhase.complexPower
-  rw [synchronousCurrent_eq E V Xs delta hXs, h3]
-  simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im,
-    Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.I_re, Complex.I_im]
-  ring
+  rw [reactivePower, totalComplexPower_synchronousCurrent E V Xs delta hXs]
 
 /-- Complex power in rectangular form, for `E, V, Xs > 0`: its real and
 imaginary parts are the two power angle formulas. -/
