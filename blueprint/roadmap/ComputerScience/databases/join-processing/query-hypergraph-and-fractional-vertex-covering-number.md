@@ -9,11 +9,13 @@ edge packing (weights $u_S \ge 0$ on atoms with $\sum_{S \ni x} u_S \le 1$ for e
 covering problem is the one in the MPC lower bound; it is not the fractional edge cover of the AGM
 bound.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
 
