@@ -26,7 +26,7 @@ namespace MathlibExt.Probability.NoncommutativeKhintchineImprovementAMR27Problem
 /-!
 Source: A. S. Bandeira, Ten Lectures and Forty-Two Open Problems in the Mathematics of Data Science
 (2015-2016), Open Problem 4.1, https://afonsobandeira.wordpress.com/2015/10/25/10l42concentration/.
-UnsolvedMath record UM-02800401 (`AMR-027-0401`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-02800401 (`AMR-027-0401`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Open Problem 4.1 asks to prove or disprove Conjecture 4.21 of the notes. There `σ = ‖∑ₖ Aₖ²‖^{1/2}`
 and the weak variance is `σ_* = max_{‖v‖ = 1} (∑ₖ (vᵀ Aₖ v)²)^{1/2}` (Definition 4.15); `‖·‖` is the

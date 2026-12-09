@@ -18,7 +18,7 @@ That is, the zero interaction potency reference coincides with Bliss independenc
 
 ## Depends on
 
-- [Loewe additivity and the combination index](loewe-additivity-and-the-combination-index.md)
+- [Characterization of Loewe additivity by the combination index](loewe-additivity-characterization.md)
 - [Baseline-plus-increment Hill response](../pharmacodynamic-response-models/response.md)
 
 ## Proof sketch

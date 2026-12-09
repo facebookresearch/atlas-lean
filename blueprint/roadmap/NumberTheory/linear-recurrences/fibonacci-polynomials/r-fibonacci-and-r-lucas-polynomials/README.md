@@ -38,6 +38,7 @@
 - [Recurrence-type formula for second-kind (p, q)-Lucas polynomials](pq-rlucas-second-eq-mul-add.md)
 - [Second-kind $(p,q)$-$r$-Lucas polynomial at index $r+1$](pq-rlucas-second-at-order-succ.md)
 - [Geometrically weighted sum of $r$-Lucas polynomials](sum-pow-mul-r-lucas-polynomial.md)
+- [R Lucas Polynomial eq fibonacci difference](r-lucas-polynomial-eq-fibonacci-differen.md)
 - [Sum of the first $n$ $r$-Lucas polynomials](sum-r-lucas-polynomial.md)
 - [Alternating sum of $r$-Lucas polynomials](sum-neg-one-pow-mul-r-lucas-polynomial.md)
 - [The (-r)-Fibonacci polynomials](neg-rfibonacci.md)

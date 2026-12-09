@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-20.57`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-20.57`), CC BY 4.0.
 # Periodic groups whose finite subgroups lie in finite alternating subgroups
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 20.57 (V. D. Mazurov).

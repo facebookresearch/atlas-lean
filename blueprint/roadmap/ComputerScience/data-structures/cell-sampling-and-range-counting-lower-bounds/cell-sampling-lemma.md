@@ -1,14 +1,10 @@
 # Cell-sampling lemma
 
-Let a static cell-probe structure with $S$ cells answer every query with at most $t$ probes, and let $C$ be a uniformly random set of $\Delta$ cells, $2t \le \Delta \le S$. For every fixed query $q$, the probability that all cells probed by $q$ (on the actual input) lie in $C$ is at least $\left(\frac{\Delta - t}{S}\right)^{t} \ge \left(\frac{\Delta}{2S}\right)^{t}$. Hence some set of $\Delta$ cells resolves at least $|\mathcal{Q}| \left(\frac{\Delta}{2S}\right)^{t}$ queries: their answers are determined by the addresses and contents of the cells in $C$.
+Let $f(d,q)$ be the required answer to query $q$ on input $d$. Consider a static cell-probe structure with $S$ cells of $w$ bits, where $S\le 2^w$, and a finite, possibly empty query set $\mathcal Q$. On each input it answers every query using at most $t$ read or write probes, counting repeats. Fix an input $d$ and sample a set $C$ uniformly from all sets of exactly $\Delta$ addresses, where $2t\le\Delta\le S$.
 
-## Proof sketch
+A query is captured if every distinct address read or written during its execution on the preprocessed memory for $d$ belongs to $C$. For each fixed query the capture probability is the fraction of the $\Delta$-address sets containing all those addresses. It is at least $((\Delta-t)/S)^t$, which is at least $(\Delta/(2S))^t$.
 
-If $q$ probes $t' \le t$ distinct cells, the probability that a random $\Delta$-set contains them is $\prod_{i=0}^{t'-1} \frac{\Delta - i}{S - i} \ge \left(\frac{\Delta - t}{S}\right)^{t}$. Taking expectations over $C$ of the number of resolved queries and choosing $C$ attaining the expectation gives the second claim; a resolved query can be answered by simulating its probe sequence on $C$, which never leaves $C$.
-
-## Depends on
-
-- [Static cell-probe structure with space $S$ and query time $t$](static-cell-probe-structure.md)
+Some such set $C$ captures at least $|\mathcal Q|(\Delta/(2S))^t$ queries. Each captured query $q$ returns $f(d,q)$ on every initial memory agreeing with the preprocessed memory on $C$, even when the program uses adaptive reads and writes. The bounds use real arithmetic, with division by zero equal to zero and zeroth powers equal to one. Empty memory ($S=\Delta=t=0$), zero probes and zero-width words are allowed.
 
 ## Sources
 

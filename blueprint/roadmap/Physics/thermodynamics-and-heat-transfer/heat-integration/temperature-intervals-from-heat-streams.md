@@ -8,11 +8,11 @@ active in it minus that of the active cold streams. Each stream's duty is the su
 so these intervals feed the heat cascade, whose utility targets they determine. A feasible cascade is not a synthesized
 exchanger network.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Minimum hot utility of a heat cascade](minimum-hot-utility-of-a-heat-cascade.md)
-
-## Proof depends on
 
 ## Sources
 

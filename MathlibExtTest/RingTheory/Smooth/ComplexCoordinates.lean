@@ -11,7 +11,8 @@ The examples restate the theorem type from
 `Theorems/Thm_Algebra_exists_bijOn_eval_differentiableOn_pi_of_smooth_of_kaehlerDifferential.lean`
 in https://github.com/anthropics/fermats-last-theorem at commit
 6e837e75355538c7f80bab5b956861e86c4eacc2, without its `Algebra.FiniteType` hypothesis.
-Copyright (c) 2026 Anthropic, PBC. Licensed under the Apache License, Version 2.0.
+Copyright 2026 Anthropic, PBC
+Licensed under the Apache License, Version 2.0.
 The upstream NOTICE also credits Mathlib and its respective authors under Apache 2.0.
 -/
 

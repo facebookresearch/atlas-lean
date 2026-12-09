@@ -135,4 +135,5 @@
 - [Effective polygenicity and LD fourth moments](effective-polygenicity-and-ld-fourth-moments/README.md)
 - [Expression-mediated heritability](expression-mediated-heritability/README.md)
 - [Covariate-adjusted LD score regression (cov-LDSC)](covariate-adjusted-ld-score-regression.md)
+- [Expected association statistic under covariate adjustment](covariate-adjusted-expected-association-statistic.md)
 - [Genomic structural equation modelling](genomic-structural-equation-modelling/README.md)

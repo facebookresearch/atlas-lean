@@ -46,14 +46,14 @@ namespace Cslib.MachineLearning.DepthSeparationPieces
 
 open Cslib.MachineLearning.Backpropagation
 
-/-- Bounded piece-count predicate: `PiecesLE n f` holds when `f` satisfies the
-collinearity equation on each interval avoiding some breakpoint set `s` with at
-most `n` intervals (`s.card + 1` intervals). This captures continuous
-piecewise-affine functions: `f` is affine on each closed interval between
-consecutive breakpoints, with values agreeing at shared endpoints. This is the
-bounded form of the lecture-notes affine-pieces definition for continuous `f`,
-so `PiecesLE n f` implies the source piece count of `f` is at most `n`; no
-minimality of the breakpoint set is claimed. -/
+/-- **Bounded number of affine pieces.** A function $f : \mathbb R \to \mathbb R$ has at most $n$
+affine pieces when there is a finite set $s$ of breakpoints with $|s| + 1 \le n$ such that for all
+$x \le y \le z$ with no breakpoint strictly between $x$ and $z$,
+
+$$(f(y) - f(x))(z - x) = (f(z) - f(x))(y - x).$$
+
+This condition also applies on either side of all breakpoints, and on the whole real line if the
+breakpoint set is empty. Minimality of the breakpoint set is not required. -/
 def PiecesLE (n : ℕ) (f : ℝ → ℝ) : Prop :=
   ∃ s : Finset ℝ, s.card + 1 ≤ n ∧ ∀ (x y z : ℝ), x ≤ y → y ≤ z →
     (∀ p ∈ s, ¬(x < p ∧ p < z)) →
@@ -67,8 +67,9 @@ def inputVec (d : ℕ → ℕ) (x : ℝ) : EuclideanSpace ℝ (Fin (d 0)) :=
 theorem inputVec_apply (d : ℕ → ℕ) (x : ℝ) (j : Fin (d 0)) :
     inputVec d x j = x := rfl
 
-/-- A ReLU network: every layer applies `posPart` coordinatewise after an
-affine map with the given weights and biases. -/
+/-- **ReLU networks.** A network is a ReLU network if, for each layer, there exist weights and
+biases such that on every input the layer applies their affine map followed by the coordinatewise
+positive part. -/
 def IsReluNet (d : ℕ → ℕ) (Nnet : Net d) : Prop :=
   ∀ (k : ℕ), ∃ (W : Fin (d (k + 1)) → Fin (d k) → ℝ)
     (b : Fin (d (k + 1)) → ℝ),
@@ -116,7 +117,8 @@ theorem piecesLE_affine (a b : ℝ) : PiecesLE 1 (fun x => a * x + b) := by
     ((a * z + b) - (a * x + b)) * (y - x)
   ring
 
-/-- The ReLU has two pieces, with breakpoint set `{0}`. -/
+/-- **The ReLU has at most two pieces.** The ReLU $x \mapsto \max(x, 0)$ has at most two affine
+pieces. -/
 theorem piecesLE_relu : PiecesLE 2 (fun x => x⁺) := by
   refine ⟨{0}, by norm_num [Finset.card_singleton], ?_⟩
   intro x y z hxy hyz hmem
@@ -149,7 +151,8 @@ theorem piecesLE_add (n m : ℕ) (f g : ℝ → ℝ) :
     simp only [Pi.add_apply] at h1 h2 ⊢
     linear_combination h1 + h2
 
-/-- Scaling keeps the same piece bound. -/
+/-- **Scaling keeps the piece bound.** Multiplying a function by a real constant keeps its piece
+bound: if $f$ has at most $n$ pieces, so does $c f$ for every $c \in \mathbb{R}$. -/
 theorem piecesLE_smul (n : ℕ) (c : ℝ) (f : ℝ → ℝ) :
     PiecesLE n f → PiecesLE n (c • f) := by
   rintro ⟨s, hsn, hs⟩
@@ -159,7 +162,8 @@ theorem piecesLE_smul (n : ℕ) (c : ℝ) (f : ℝ → ℝ) :
   simp only [Pi.smul_apply, smul_eq_mul]
   linear_combination c * h1
 
-/-- A constant shift keeps the same piece bound. -/
+/-- **Constant shifts keep the piece bound.** Adding a real constant to a function keeps its piece
+bound: if $f$ has at most $n$ pieces, so does $x \mapsto f(x) + c$ for every $c \in \mathbb{R}$. -/
 theorem piecesLE_add_const (n : ℕ) (c : ℝ) (f : ℝ → ℝ) :
     PiecesLE n f → PiecesLE n (fun x => f x + c) := by
   rintro ⟨s, hsn, hs⟩
@@ -169,8 +173,9 @@ theorem piecesLE_add_const (n : ℕ) (c : ℝ) (f : ℝ → ℝ) :
   change ((f y + c) - (f x + c)) * (z - x) = ((f z + c) - (f x + c)) * (y - x)
   linear_combination h1
 
-/-- Sum over a nonempty index set: bounds add. The nonemptiness hypothesis
-is needed since the empty sum would claim bound zero. -/
+/-- **Piece bounds add over a nonempty sum.** Let $S$ be a nonempty finite set. If each
+$f_i : \mathbb{R} \to \mathbb{R}$, $i \in S$, has at most $n_i$ affine pieces, then
+$x \mapsto \sum_{i \in S} f_i(x)$ has at most $\sum_{i \in S} n_i$ affine pieces. -/
 theorem piecesLE_sum_nonempty (ι : Type*) (s : Finset ι)
     (n : ι → ℕ) (f : ι → ℝ → ℝ) (hne : s.Nonempty)
     (h : ∀ i ∈ s, PiecesLE (n i) (f i)) :
@@ -203,7 +208,10 @@ theorem piecesLE_sum_nonempty (ι : Type*) (s : Finset ι)
       simp only [Finset.insert_empty, Finset.sum_singleton]
       exact h a (Finset.mem_insert_self a ∅)
 
-/-- Affine combination rule for a positive number of terms. -/
+/-- **Piece bound for an affine combination of positively many terms.** For $k \ge 1$ functions
+$g_1, \dots, g_k : \mathbb R \to \mathbb R$, where $g_i$ has at most $n_i$ affine pieces, and for
+real coefficients $a_1, \dots, a_k$ and $b$, the function $x \mapsto \sum_i a_i g_i(x) + b$ has at
+most $\sum_i n_i$ affine pieces. -/
 theorem piecesLE_sum_of_pos (k : ℕ) (n : Fin k → ℕ) (g : Fin k → ℝ → ℝ)
     (a : Fin k → ℝ) (b : ℝ) (h : ∀ i, PiecesLE (n i) (g i)) (hk : 0 < k) :
     PiecesLE (∑ i, n i) (fun x => (∑ i, a i * g i x) + b) := by
@@ -223,8 +231,9 @@ theorem piecesLE_sum_of_pos (k : ℕ) (n : Fin k → ℕ) (g : Fin k → ℝ →
   have hC := piecesLE_add_const _ b _ hS
   exact hC
 
-/-- The affine combination rule is false for zero terms: it would claim
-`PiecesLE 0` of a constant function. -/
+/-- **The affine combination rule fails for zero terms.** The [affine combination
+rule](pieces-le-sum-of-pos.md) is false for zero terms: for $k = 0$ it would claim that the constant
+function $x \mapsto b$ has at most $0$ pieces. -/
 theorem piecesLE_sum_empty_false :
     ¬ ∀ (n : Fin 0 → ℕ) (g : Fin 0 → ℝ → ℝ) (a : Fin 0 → ℝ) (b : ℝ),
       (∀ i, PiecesLE (n i) (g i)) →
@@ -243,9 +252,10 @@ theorem piecesLE_mono (n m : ℕ) (f : ℝ → ℝ) (hle : n ≤ m)
   obtain ⟨s, hsn, hs⟩ := h
   exact ⟨s, le_trans hsn hle, hs⟩
 
-/-- Affine combination rule: the bound of an affine combination is at most
-the sum of the bounds, and at least one. The maximum with `1` covers the
-zero-term case (see above); the positive case is proved separately. -/
+/-- **Piece bound for an affine combination.** Let $g_1, \dots, g_k : \mathbb{R} \to \mathbb{R}$ be
+piecewise affine, with $g_i$ having at most $n_i$ pieces, and let
+$a_1, \dots, a_k, b \in \mathbb{R}$. Then $x \mapsto \sum_i a_i g_i(x) + b$ is piecewise affine with
+at most $\max\bigl(\sum_i n_i, 1\bigr)$ pieces. The family may be empty. -/
 theorem piecesLE_sum (k : ℕ) (n : Fin k → ℕ) (g : Fin k → ℝ → ℝ)
     (a : Fin k → ℝ) (b : ℝ) (h : ∀ i, PiecesLE (n i) (g i)) :
     PiecesLE (max (∑ i, n i) 1) (fun x => (∑ i, a i * g i x) + b) := by
@@ -403,8 +413,8 @@ private theorem reluRoot_mixed_contra (s : Finset ℝ) (h : ℝ → ℝ) (k : �
     exact absurd ⟨hrx, hrz⟩ (hmem r hrt)
   · exact (hex ⟨r, hrmem, hr0⟩).elim
 
-/-- ReLU after a bounded-piece function: at most one new breakpoint per
-affine piece (the unique root of a nonconstant affine piece). -/
+/-- **ReLU after a piecewise affine function.** If $h : \mathbb{R} \to \mathbb{R}$ has at most $n$
+affine pieces, then $x \mapsto \max(h(x), 0)$ has at most $2n$ affine pieces. -/
 theorem piecesLE_relu_comp (n : ℕ) (h : ℝ → ℝ) :
     PiecesLE n h → PiecesLE (2 * n) (fun x => (h x)⁺) := by
   classical
@@ -512,11 +522,11 @@ theorem piecesLE_relu_comp (n : ℕ) (h : ℝ → ℝ) :
           exact (reluRoot_mixed_contra s h k x z m c hmc hxmem hzmem
             hxx hmzx hm0 hsigns.1 hsigns.2 hRsub hmem).elim
 
-/-- Per-node bound for positive widths: the output of node `j` after `i`
-layers has at most `2 ^ i` times the product of widths over layers `1` to
-`i - 1` pieces. Only the traversed layers are constrained, so widths after
-layer `i` may be zero (finite-network encodings); positivity of the traversed
-widths is still necessary (a zero traversed width collapses the product bound). -/
+/-- **Piece-count bound for a node of a ReLU network.** Let a network with layer widths
+$d_0, d_1, \dots$ have input width $d_0 = 1$, and let it be a ReLU network through layer $i$, with
+$d_k > 0$ for every $k < i$. Then, as a function of the real input $x$, the output of each node $j$
+of layer $i$ has at most $2^i \prod_{k=1}^{i-1} d_k$ affine pieces. Widths after layer $i$ are
+unconstrained. -/
 theorem node_piecesLE (d : ℕ → ℕ) (Nnet : Net d) (i : ℕ)
     (hN : IsReluNetUpTo d Nnet i) (hd0 : d 0 = 1) (hpos : ∀ j < i, 0 < d j)
     (j : Fin (d i)) :
@@ -619,11 +629,11 @@ private theorem prod_le_mean_pow (ι : Type*) (s : Finset ι) (w : ι → ℝ) (
   rw [← hA, ← hB]
   exact pow_le_pow_left₀ hnonneg hAM L
 
-/-- Whole-network bound for positive widths, via the per-node bound and
-the arithmetic-geometric mean inequality on the width product. Only the
-traversed layers are constrained, so widths after layer `L` may be zero
-(finite-network encodings); positivity of the traversed widths is still
-necessary. -/
+/-- **Piece-count bound for univariate ReLU networks.** Let a ReLU network have $L \ge 1$ layers
+with widths $d_0, d_1, \dots$, where the input and output widths are $d_0 = d_L = 1$ and $d_j > 0$
+for every $j < L$. Then the real function computed by its first $L$ layers is piecewise affine with
+at most $n$ pieces for some $n \le \left(2 \sum_{i=1}^{L} d_i / L\right)^L$. Widths after layer $L$
+are unconstrained and may be zero. -/
 theorem net_piecesLE (d : ℕ → ℕ) (Nnet : Net d) (L : ℕ)
     (hN : IsReluNetUpTo d Nnet L) (hd0 : d 0 = 1) (hdL : d L = 1) (hL : 0 < L)
     (hpos : ∀ j < L, 0 < d j) :

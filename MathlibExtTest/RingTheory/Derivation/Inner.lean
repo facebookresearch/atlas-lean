@@ -11,7 +11,8 @@ are adapted from the following files:
 Theorems/Thm_Algebra_exists_forall_add_sub_eq_zero_of_map_mul_of_separabilityElement_tensor.lean
 P2M/Sol/S_Algebra_exists_forall_add_sub_eq_zero_of_map_mul_of_separabilityElement_tensor.lean
 at FLT 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright 2026 Anthropic, PBC. Apache License, Version 2.0.
+Copyright 2026 Anthropic, PBC
+Apache License, Version 2.0.
 https://www.apache.org/licenses/LICENSE-2.0
 No individual authors are supplied for that file upstream.
 The matrix and block applications and boundaries are original here.

@@ -1,7 +1,7 @@
 # Lower bound for Autissier's invariant
 
 Let $(A; L)$ be a principally polarized complex abelian variety of dimension $g \ge 1$, let
-$\rho(A; L)$ be its [injectivity diameter](complex-uniformization-and-riemann-form.md) and
+$\rho(A; L)$ be its [injectivity diameter](injectivity-diameter-of-a-polarization.md) and
 $I(A; L)$ [Autissier's invariant](invariant-i.md), and put $\rho = \min\bigl(\rho(A; L),
 \sqrt{\pi/(3g)}\bigr)$. Then
 
@@ -16,7 +16,7 @@ function $\theta_\Omega$, puts $Y = \operatorname{Im} \Omega$, and computes $I(A
 section $s$ of $\mathcal{O}_A(\Theta)$ defined by $\Theta = \operatorname{div}(\theta_\Omega)$ and
 the metric of the cube $\lVert s \rVert(z) = \det(Y)^{1/4} \exp\bigl(-\pi\, {}^t w\, Y^{-1}
 w\bigr) \lvert \theta_\Omega(z) \rvert$, $w = \operatorname{Im} z$
-([complex uniformization](complex-uniformization-and-riemann-form.md)). With $F = [0, 1]^g$ and
+([reduced period matrix](reduced-period-matrix-of-a-principal-polarization.md)). With $F = [0, 1]^g$ and
 $\nu$ the Lebesgue measure, the Haar probability measure on $A(\mathbb{C})$ is the image of $\nu
 \otimes \nu$ on $F \times F$ under $(x, y) \mapsto x + \Omega y$.
 
@@ -32,7 +32,7 @@ $\nu$ the Lebesgue measure, the Haar probability measure on $A(\mathbb{C})$ is t
   [bound for the mean logarithm of the periodized Gaussian](mean-logarithm-of-the-periodized-gaussian.md)
   gives $2 I(A; L) \ge \frac{\pi}{6 \lambda^2} + g \log \lambda + \frac{g}{2} \log \frac{3g}{\pi
   e}$ with $\lambda = \min\bigl(\lambda_1(Y^{-1}), \sqrt{\pi/(3g)}\bigr)$.
-- Finally $\lambda = \rho$ by [Lemme 3.2](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/min-i-inf-sqrt-quad-form-eq-min-sqrt-suc.md).
+- Finally $\lambda = \rho$ by [Lemme 3.2](min-i-inf-sqrt-quad-form-eq-min-sqrt-suc.md).
 
 The normalization step gets a dependency link once the page of
 `Siegel.integral_thetaNorm_sq_mulVec_add` is written.
@@ -40,17 +40,21 @@ The normalization step gets a dependency link once the page of
 ## Depends on
 
 - [Autissier's invariant of a principally polarized complex abelian variety](invariant-i.md)
-- [Complex uniformization, Riemann form and injectivity diameter](complex-uniformization-and-riemann-form.md),
+- [The injectivity diameter of a polarized complex abelian variety](injectivity-diameter-of-a-polarization.md),
   for $\rho(A; L)$
 
 ## Proof depends on
 
 - [Jensen's inequality and Parseval's formula for the norm of the theta function](jensen-and-parseval-for-the-theta-norm.md)
 - [Bound for the mean logarithm of the periodized Gaussian](mean-logarithm-of-the-periodized-gaussian.md)
-- [The injectivity diameter of a reduced period matrix](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/min-i-inf-sqrt-quad-form-eq-min-sqrt-suc.md)
+- [The injectivity diameter of a reduced period matrix](min-i-inf-sqrt-quad-form-eq-min-sqrt-suc.md)
 - [The periodized Gaussian of a positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/periodized-gaussian.md)
 - [First minimum](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md),
   for $\lambda_1(Y^{-1})$
+- [A reduced period matrix of a principally polarized complex abelian variety](reduced-period-matrix-of-a-principal-polarization.md),
+  for $\Omega$, $\theta_\Omega$ and the identification of $A(\mathbb{C})$
+- [The Riemann form of a principal polarization in period coordinates](riemann-form-in-period-coordinates.md),
+  for $H_L(\gamma, \gamma)$ at $\gamma = m + \Omega n$ in the step $\lambda = \rho$
 
 ## Sources
 

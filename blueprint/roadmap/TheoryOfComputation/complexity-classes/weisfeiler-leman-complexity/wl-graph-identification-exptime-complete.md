@@ -8,17 +8,7 @@ Lichter, Raßmann and Schweitzer prove as their Theorem 3 that "The problem of d
 
 ## Expansion
 
-Statement prerequisites:
-
-- One-dimensional neighbor refinement and higher-dimensional joint refinement, infimum of identifying dimensions, binary coding, and local tape deciders and reducers.
-
-## Proof outline
-
-A plan for a statement that no refereed source proves.
-
-Check all-round and finite-round tests against the histogram definitions, and prove any monotonicity needed to replace the infimum comparison by identification at the input dimension. Separate the reduction and its correctness from the cost/encoding proof.
-
-- Exponential upper decision bound, existence of a positive identifying dimension, and a reduction preserving identification against all comparison graphs.
+A good expansion gives pages for one-dimensional colour refinement, higher-dimensional joint Weisfeiler–Leman refinement, identification of a graph by dimension $k$, the Weisfeiler–Leman dimension $\dim_{WL}(G)$, the encoding of a graph and a dimension, and EXPTIME and polynomial-time many-one reductions in the one-tape machine model, and states the upper bound and the hardness on their own pages. It gives a page to the result the sources prove, Lichter, Raßmann and Schweitzer's Theorem 3, that deciding whether the Weisfeiler–Leman dimension of a graph is at most $k$ is NP-hard.
 
 ## Sources
 

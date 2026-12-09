@@ -15,7 +15,9 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderParts
 public import MathlibExt.Combinatorics.Enumerative.Partition.NColorDistinctPartCountSeries
 public import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartsDivisorSum
 public import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartitionParts
+public import MathlibExt.Combinatorics.Enumerative.Partition.NColorResidueParts
 public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsNColorDistinctTotalPartsGeneratingFunction
+public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsSigmaOddEqSumNColorPartsDiffMulDistinct
 public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsSigmaOddEqSumNColorDistinctTotalPartsMulSigned
 public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsNegOnePowMulSigmaOddEqSumNColorOddPartsDiff
 
@@ -24,8 +26,10 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsNe
 
 The two classical results quoted in the introduction of Shruti Sharma and Amandeep Kaur,
 *Enumerating Parts of n-Color Partitions*, INTEGERS 25 (2025), Article A94, and the paper's
-`n`-color divisor-sum corollaries whose objects the records define (the rest are listed as
-blocked in the audit table).
+`n`-color divisor-sum corollaries whose objects the records define, except
+`sigmaOdd_eq_sum_nColor_partsDiff_mul_distinct`, which is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsSigmaOddEqSumNColorPartsDiffMulDistinct`
+(the rest are listed as blocked in the audit table).
 
 The paper's generating-function theorems (Theorems 3-12, stated "for `|q| < 1`") are stated as
 identities of formal power series in `ℚ⟦X⟧`, with `q = X`, infinite sums and products taken in
@@ -46,36 +50,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Elder's theorem.** Let $n$ and $k$ be natural numbers with $k \ge 1$. The total number of
-times the part $k$ occurs, counted with multiplicity, over all partitions of $n$ equals the sum,
-over all partitions $\lambda$ of $n$, of the number of distinct parts of $\lambda$ that occur at
-least $k$ times in $\lambda$.
-
-The hypothesis $k \ge 1$ is needed: for $k = 0$ and $n = 1$ the left side is $0$ and the right
-side is $1$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Theorem 2 (Elder's theorem). -/
-public theorem_wanted sum_count_eq_sum_card_parts_count_ge (n k : ℕ) (hk : 1 ≤ k) :
-    ∑ p : Nat.Partition n, p.parts.count k =
-      ∑ p : Nat.Partition n, (p.parts.toFinset.filter fun i => k ≤ p.parts.count i).card
-
-
-/-- **Odd-divisor sum via the total number of parts of $n$-color partitions.** For $r \ge 0$
-let $T_o(r)$ (resp. $T_e(r)$) be the total number of parts, counted with multiplicity, over the
-$n$-color partitions of $r$ having an odd (resp. even) number of parts, and let $C(D, r)$ be the
-number of $n$-color partitions of $r$ into distinct colored parts. Then for every $m \ge 1$,
-$$\sigma_{\mathrm{odd}}(m) = \sum_{k=1}^{m} \bigl(T_o(k) - T_e(k)\bigr)\, C(D, m-k),$$
-where $\sigma_{\mathrm{odd}}(m)$ is the sum of the odd divisors of $m$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Corollary 2 (`integers-2025-A94-cor-2`). -/
-public theorem_wanted sigmaOdd_eq_sum_nColor_partsDiff_mul_distinct (m : ℕ) (hm : 1 ≤ m) :
-    (sigmaOdd m : ℤ) =
-      ∑ k ∈ Finset.Icc 1 m,
-        (((∑ s ∈ (nColorPartitions k).filter (fun s => Odd s.card), s.card : ℕ) : ℤ) -
-            ((∑ s ∈ (nColorPartitions k).filter (fun s => Even s.card), s.card : ℕ) : ℤ)) *
-          ((nColorPartitions (m - k)).filter fun s => s.Nodup).card
 
 /-- **Divisor sum via distinct $n$-color partitions.** For $r \ge 0$ let $C(r)$ be the number
 of $n$-color partitions of $r$, and let $C_o(D, r)$ (resp. $C_e(D, r)$) be the total number of
@@ -120,41 +94,6 @@ public theorem_wanted nColor_totalParts_generatingFunction :
           PowerSeries.mk fun n =>
             ((∑ s ∈ (nColorPartitions n).filter (fun s => Odd s.card), s.card : ℕ) : ℚ) -
               ((∑ s ∈ (nColorPartitions n).filter (fun s => Even s.card), s.card : ℕ) : ℚ)
-
-/-- **Generating function for the number of odd parts in n-color partitions.** For $i \ge 0$ let
-$A_o(i)$ be the total number of odd parts (parts of odd size, counted with multiplicity) over the
-$n$-color partitions of $i$. Then in the ring $\mathbb{Q}[[q]]$ of formal power series, with
-infinite sums and products taken coefficientwise,
-$$
-\sum_{m \ge 0} \frac{(2m+1)\,q^{2m+1}}{1 - q^{2m+1}} =
-\prod_{m \ge 1} (1 - q^m)^m \sum_{i \ge 0} A_o(i)\, q^i.
-$$
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Theorem 5 (`integers-2025-A94-thm-5`). -/
-public theorem_wanted nColor_oddParts_generatingFunction :
-    ∑' m : ℕ, ((2 * m + 1 : ℕ) : ℚ⟦X⟧) * X ^ (2 * m + 1) * (1 - X ^ (2 * m + 1))⁻¹ =
-      (∏' m : ℕ, (1 - X ^ (m + 1)) ^ (m + 1) : ℚ⟦X⟧) *
-        PowerSeries.mk fun n =>
-          ((∑ s ∈ nColorPartitions n, (s.filter fun p => Odd p.1).card : ℕ) : ℚ)
-
-/-- **Generating function for parts in a residue class over n-color partitions.** Let $r$ and
-$k$ be natural numbers with $0 < k < r$, and for $i \ge 0$ let $C(k \bmod r, i)$ be the total
-number of parts of size congruent to $k$ modulo $r$, counted with multiplicity, over the
-$n$-color partitions of $i$. Then in the ring $\mathbb{Q}[[q]]$ of formal power series, with
-infinite sums and products taken coefficientwise,
-$$
-\sum_{m \ge 0} \frac{(rm+k)\,q^{rm+k}}{1 - q^{rm+k}} =
-\prod_{m \ge 1} (1 - q^m)^m \sum_{i \ge 0} C(k \bmod r, i)\, q^i.
-$$
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Theorem 7 (`integers-2025-A94-thm-7`). -/
-public theorem_wanted nColor_partsModEq_generatingFunction (r k : ℕ) (hk : 0 < k) (hkr : k < r) :
-    ∑' m : ℕ, ((r * m + k : ℕ) : ℚ⟦X⟧) * X ^ (r * m + k) * (1 - X ^ (r * m + k))⁻¹ =
-      (∏' m : ℕ, (1 - X ^ (m + 1)) ^ (m + 1) : ℚ⟦X⟧) *
-        PowerSeries.mk fun n =>
-          ((∑ s ∈ nColorPartitions n, (s.filter fun p => p.1 % r = k).card : ℕ) : ℚ)
 
 /-- **Parts of n-color partitions into odd parts, by parity of the number of parts.** For
 $i \ge 0$ let $U_o(i)$ (resp. $U_e(i)$) be the total number of parts, counted with multiplicity,
