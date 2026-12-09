@@ -431,11 +431,13 @@ alleles, each site independently Binomial (`siteSampleProb`), and let `Fᵢ`
    alleles is `D(N) = Σ_{x ∈ X} h(x) (1 - (1-x)^N)` (`discovery`); `D` is nondecreasing
    and concave (antitone increments) in `N`, with increments
    `D(N+1) - D(N) = Σ_x h(x) x (1-x)^N = E[F₁⁽ᴺ⁺¹⁾] / (N+1)`, and `D(N) → Σ_x h(x)`.
-3. **Limit of identifiability.** Each `E[Fᵢ]`, `i ≤ k`, depends on `h` only through the
-   moments `mⱼ = Σ_x h(x) x^j` (`histMoment`) for `1 ≤ j ≤ k`, whereas
+3. **Limit of identifiability.** For `1 ≤ i ≤ k`,
+   `E[Fᵢ] = C(k,i) Σ_{t=0}^{k-i} C(k-i,t) (-1)^t m_{i+t}`, so `E[Fᵢ]` depends on `h` only
+   through the moments `mⱼ = Σ_x h(x) x^j` (`histMoment`) for `i ≤ j ≤ k`, whereas
    `D(N) = Σ_{j=1}^N (-1)^{j+1} C(N,j) mⱼ` involves moments up to order `N`. Two
-   histograms with the same first `k` moments produce the same expected spectrum in a
-   cohort of `k` alleles but can have different discovery curves for `N > k`.
+   histograms with the same first `k` moments produce the same `E[Fᵢ]` for `1 ≤ i ≤ k` in
+   a cohort of `k` alleles, and for every `k` there are two such histograms whose
+   discovery curves differ at some `N > k`.
 
 Source: Zou et al. (2016), https://doi.org/10.1038/ncomms13293. The source states the two
 formulas; it does not prove the monotonicity, concavity, increment, singleton and limit
