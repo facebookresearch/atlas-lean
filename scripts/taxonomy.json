@@ -31754,7 +31754,7 @@
   "WantedExt/Biology/HaplotypeDosageQTLWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/HastingsTilmanWanted": {"to": "Biology/population-dynamics", "title": "Levins metapopulation on a patch network"},
   "WantedExt/Biology/HeterogeneousSizeIICRWanted": {"to": "Biology/coalescent-theory", "title": "Inverse instantaneous coalescence rate"},
-  "WantedExt/Biology/ImpulsiveGoodwinAffineFeedbackWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
+  "Domains/Biology/Physiology/ImpulsiveGoodwinAffineFeedback": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
   "WantedExt/Biology/ImpulsiveGoodwinOscillatorWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/Biology/LDCorrectionWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/LTFHAssociationStatisticWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
