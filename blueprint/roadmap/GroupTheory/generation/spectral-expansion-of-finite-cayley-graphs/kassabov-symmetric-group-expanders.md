@@ -6,8 +6,6 @@ There exist universal constants $k \in \mathbb{N}$ and $\varepsilon > 0$ (indepe
 
 $$\kappa(G, T) \ge \varepsilon.$$
 
-Equivalently, the family of bounded-degree Cayley graphs $\mathrm{Cay}(A_n, T_n)$ (and likewise $\mathrm{Cay}(S_n, T'_n)$) for $n \ge 5$ has degree at most $k$ and uniform one-sided normalized spectral gap bounded below by $\varepsilon^2 / (2k) > 0$.
-
 ## Depends on
 
 - [Kazhdan constant of a finite group with respect to a subset](kazhdan-constant-of-a-finite-group.md)
