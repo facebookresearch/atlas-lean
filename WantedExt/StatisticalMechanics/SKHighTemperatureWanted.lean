@@ -50,9 +50,10 @@ The disorder is the image of `gaussianSKHeatBath`'s independent centered varianc
 couplings under multiplication by `β`. By `gaussianSKHeatBath_disorder_map_mul`, these
 are independent centered couplings of variance `β²/n`; the realized Gibbs model uses
 inverse temperature `1`. The energy uses native conditional expectations and sums over
-sites. `gaussianSKHeatBath_discreteGap_eq` identifies the discrete gap with the infimum
-of the energy divided by `n Varπ(f)` over observables of strictly positive variance.
-Sizes are indexed by `n + 1`, covering all positive sizes and the same limit at infinity.
+sites. `gaussianSKHeatBath_discreteGap_eq` identifies the discrete gap with the infimum,
+over observables of strictly positive variance, of the average over sites of the
+Gibbs-expected site conditional variances divided by `Varπ(f)`. Sizes are indexed by
+`n + 1`, covering all positive sizes and the same limit at infinity.
 
 Source: OpenAI, *A spectral gap throughout the high-temperature Sherrington–Kirkpatrick
 phase*, and the accompanying formal statement and model:
