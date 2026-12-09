@@ -41,7 +41,10 @@ open scoped Topology NNReal
 $L$-Lipschitz, where $L≥0$. If $h|b|L<|a|$, then for every $A,B∈ℝ$ there is a unique
 $z∈ℝ$ satisfying $az=h(B+b g(z))-A$.
 
-Source: derived here. -/
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, 2 March 2022, §3.8,
+p. 48, states this for the step equation of an implicit multistep method, with $L$ the Lipschitz
+constant of Picard's theorem (on a rectangle) and without proof. The hypothesis that $g$ is
+Lipschitz on all of $ℝ$, and the proof, are derived here. -/
 theorem existsUnique_implicit_step {a b h : ℝ} {L : ℝ≥0} {g : ℝ → ℝ}
     (hh : 0 < h) (hg : LipschitzWith L g) (hsmall : h * |b| * L < |a|)
     (A B : ℝ) : ∃! z : ℝ, a * z = h * (B + b * g z) - A := by
@@ -74,9 +77,9 @@ every such choice, every fixed $x∈I$ and every $ε>0$, all sufficiently small 
 $|u_n-y(x)|<ε$ for every trace $u$ of the method with starts $η(h)$ and every $n∈ℕ$ with
 $nh=x-x₀$.
 
-Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §3.4, Definition 7,
-equation (51) and the following paragraph, pp. 29–30; the strip-wide Lipschitz hypothesis is
-used here. -/
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, 2 March 2022, §3.4,
+Definition 7, equation (51) and the following paragraph, pp. 29–30; G. Dahlquist, *Math. Scand.*
+4 (1956), 33–53. The strip-wide Lipschitz hypothesis is used here. -/
 def IsConvergent {k : ℕ} (m : LinearMultistepData k) : Prop :=
   ∀ (x₀ X y₀ : ℝ), x₀ ≤ X → ∀ f : ℝ → ℝ → ℝ,
     ContinuousOn (Function.uncurry f) (Icc x₀ X ×ˢ univ) →
