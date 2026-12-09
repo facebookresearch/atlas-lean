@@ -26636,7 +26636,7 @@
   "WantedExt/Biology/Epidemiology/VirusCTLSaturatedStabilityWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Virus and CTL response on multi-epitope networks"},
   "WantedExt/Biology/EpisodeSupportWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
   "WantedExt/Biology/EpistasisPropagationWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Epistasis in metabolic networks"},
-  "WantedExt/Biology/EquilibriumNoRatchetWanted": {"to": "Biology/biophysics", "title": "Brownian ratchets and molecular motors"},
+  "Domains/Biology/Biophysics/EquilibriumNoRatchet": {"to": "Biology/biophysics", "title": "Brownian ratchets and molecular motors"},
   "WantedExt/Biology/Ecology/BevertonHoltCushingHensonWanted": {"to": "Biology/population-dynamics", "title": "Logistic growth equation"},
   "WantedExt/Biology/Ecology/ColeParadoxWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/Ecology/EigenvalueSensitivityWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
