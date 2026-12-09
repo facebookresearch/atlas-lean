@@ -19,9 +19,10 @@ Areas: `PopulationGenetics` (with `Admixture/`, `Coalescent/` and `Diffusion/`),
 population models), `Biophysics` (compartment and pharmacokinetic models), `Omics`
 (compositional normalization of count data), `Immunology` (population coverage of peptide
 vaccines), `Demography` (life-table quantities, crude and standardized rates over population
-categories, and Leslie-matrix demography), `Physiology` (respiratory ventilation, blood
-bicarbonate buffering, insulin secretion and hepatic insulin extraction, menstrual-cycle hormone,
-circadian entrainment, tissue homeostasis, and smooth-muscle active-contraction models),
+categories, and Leslie-matrix demography), `Physiology` (respiratory ventilation,
+alveolar–capillary diffusion, blood bicarbonate buffering, insulin secretion and hepatic insulin
+extraction, menstrual-cycle hormone, circadian entrainment, tissue homeostasis, programmed T-cell
+expansion, and smooth-muscle active-contraction models),
 `PatternFormation` (linear stability of uniform self-propelled particle densities),
 `ComputationalBiology`, `Biochemistry`, `Neuroscience`, `Transcriptomics`, `Diagnostics`.
 Distributions, Markov chains, statistics and
