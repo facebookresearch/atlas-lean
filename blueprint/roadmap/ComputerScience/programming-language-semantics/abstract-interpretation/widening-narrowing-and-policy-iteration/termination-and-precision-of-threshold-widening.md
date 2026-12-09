@@ -1,18 +1,16 @@
 # Termination and precision of threshold widening
 
-For every finite threshold set, threshold widening on finite-dimensional interval boxes is a valid widening operator with an explicit step bound and is pointwise at least as precise as standard interval widening.
+For every finite threshold set, threshold widening on finite-dimensional interval boxes is a valid widening operator with a worst-case iteration count and is pointwise at least as precise as standard interval widening.
 
 Let $V$ be a finite set of variables, let $T \subset \mathbb{Z}$ (or $T \subset \mathbb{Q}$) be a finite set of thresholds with cardinality $|T|$, and let $\nabla_T$ be the [threshold widening operator](threshold-widening-operator.md) on $\mathcal{I}^V$, with $\nabla = \nabla_\emptyset$ denoting standard interval widening. Then:
 
 1. **Upper bound property.** For all $X, Y \in \mathcal{I}^V$, $X \sqcup Y \sqsubseteq X \mathbin{\nabla_T} Y$.
-2. **Finite stabilization with explicit bound.** For every sequence $(Y_n)_{n \in \mathbb{N}}$ in $\mathcal{I}^V$, the ascending sequence $X_0 = Y_0$, $X_{n+1} = X_n \mathbin{\nabla_T} Y_{n+1}$ is increasing and makes at most $1 + 2|V|(|T| + 1)$ strict steps (at most $1$ step from $\bot_V$ to a nonempty box, and thereafter for each of the $2|V|$ endpoints at most $|T| + 1$ strict moves into $T \cup \{\pm\infty\}$). Hence $\nabla_T$ is a [widening operator](../../static-analysis/widening-and-narrowing/operators.md).
+2. **Finite stabilization.** For every sequence $(Y_n)_{n \in \mathbb{N}}$ in $\mathcal{I}^V$, the ascending sequence $X_0 = Y_0$, $X_{n+1} = X_n \mathbin{\nabla_T} Y_{n+1}$ is increasing and eventually constant; in the worst case each value of $T \cup \{-\infty, +\infty\}$ is tested for each of the $2|V|$ bounds. Hence $\nabla_T$ is a [widening operator](../../static-analysis/widening-and-narrowing/operators.md).
 3. **Precision refinement.** For all $X, Y \in \mathcal{I}^V$,
 
 $$
 X \mathbin{\nabla_T} Y \sqsubseteq X \mathbin{\nabla} Y.
 $$
-
-If $T$ is infinite (for instance $T = \mathbb{Z}$), finite stabilization fails because $\nabla_{\mathbb{Z}}$ reduces to the join $\sqcup$ on increasing chains.
 
 ## Depends on
 

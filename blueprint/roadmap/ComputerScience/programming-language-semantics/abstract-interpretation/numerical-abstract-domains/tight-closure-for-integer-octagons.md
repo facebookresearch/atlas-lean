@@ -12,7 +12,7 @@ A coherent integer DBM $m^+$ is *tightly closed* if:
 
 Define the *tight closure* $(m^+)^\diamond$ in $O(N^3)$ time by: (a) computing the shortest-path closure $n$ of $m^+$ (returning $\bot$ if $n_{i i} < 0$ for some $i$); (b) tightening unary bounds $n'_{i \bar\imath} = 2 \lfloor n_{i \bar\imath} / 2 \rfloor$ for every $i$ (returning $\bot$ if $n'_{i \bar\imath} + n'_{\bar\imath i} < 0$ for some $i$); and (c) setting $(m^+)^\diamond_{i j} = \min\bigl(n_{i j},\, (n'_{i \bar\imath} + n'_{\bar\jmath j}) / 2\bigr)$ for all $i, j$. Then:
 
-1. **Exact integer emptiness.** $D^+_{\mathbb{Z}}(m^+) = \emptyset$ if and only if step (a) finds a strictly negative cycle or step (b) finds $n'_{i \bar\imath} + n'_{\bar\imath i} < 0$ (for example, $2x \le 1$ and $-2x \le -1$ is feasible over $\mathbb{Q}$ at $x = 1/2$, while tight closure rounds to $2x \le 0$ and $-2x \le -2$, detecting $0 + (-2) < 0$).
+1. **Exact integer emptiness.** $D^+_{\mathbb{Z}}(m^+) = \emptyset$ if and only if step (a) finds a strictly negative cycle or step (b) finds $n'_{i \bar\imath} + n'_{\bar\imath i} < 0$.
 2. **Canonical normal form.** Whenever $D^+_{\mathbb{Z}}(m^+) \neq \emptyset$, $(m^+)^\diamond$ is tightly closed, satisfies $D^+_{\mathbb{Z}}((m^+)^\diamond) = D^+_{\mathbb{Z}}(m^+)$, and is the unique pointwise least coherent integer DBM with integer concretization $D^+_{\mathbb{Z}}(m^+)$. In particular, for nonempty integer octagons, $D^+_{\mathbb{Z}}(m^+) \subseteq D^+_{\mathbb{Z}}(q^+)$ iff $(m^+)^\diamond \le q^+$ entrywise.
 
 ## Depends on
