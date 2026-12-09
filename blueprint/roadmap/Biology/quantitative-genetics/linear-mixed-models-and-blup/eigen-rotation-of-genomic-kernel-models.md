@@ -16,13 +16,13 @@ since $\operatorname{Var}(Q\alpha) = QQ^\top\sigma_g^2 = K\sigma_g^2$; the model
 
 3. **Diagonalization.** Regressing on eigenvectors instead, $y = \mathbf 1\mu + U\theta + e$ with $\theta \sim N(0, D^2\sigma_g^2)$, and premultiplying by $U^\top$ (when $U$ is square orthogonal) gives $U^\top y = U^\top\mathbf 1\mu + \theta + U^\top e$ with $\operatorname{Var}(U^\top e) = I\sigma_e^2$: the genetic effects become independent with heteroscedastic variances $d_i^2\sigma_g^2$.
 
-## Depends on
-
-- [BLUP is the conditional expectation](cond-exp-mixed-model.md)
-
 ## Expansion
 
 $QQ^\top = UD^2U^\top = K$ and $KR = UD^2U^\top UD^{-1} = UD = Q$ use $U^\top U = I$. For part 2 with $K$ nonsingular, $\hat\alpha = Q^{-1}\hat g_{\mathrm{TS}} = D^{-1}U^\top\hat g_{\mathrm{TS}}$, so $Q_{\mathrm{PS}\mid\mathrm{TS}}\hat\alpha = K_{\mathrm{PS},\mathrm{TS}}UD^{-2}U^\top\hat g_{\mathrm{TS}} = K_{\mathrm{PS},\mathrm{TS}}K^{-1}\hat g_{\mathrm{TS}}$, which is the conditional mean of $g_{\mathrm{PS}}$ given $g_{\mathrm{TS}}$ under a joint Gaussian law with covariance kernel $K$. The same $U$ and $D$ come from the singular value decomposition $Z = UDV^\top$, which gives $Q = ZV$ and $\beta = V\alpha$.
+
+Statement prerequisites:
+
+- [BLUP is the conditional expectation](cond-exp-mixed-model.md)
 
 ## Sources
 

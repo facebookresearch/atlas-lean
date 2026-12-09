@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.ConstantTermDigitCarry
 import MathlibExt.Combinatorics.Enumerative.CentralTrinomialPrimeSymmetry
+import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinDigitPrimeMinusTwo
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.LinearCombination
 
@@ -68,7 +69,6 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_two
   let A : ZMod p := a
   let B : ZMod p := b
   let T (r : ℕ) : ZMod p := centralTrinomial a b r
-  let D : ZMod p := 4 * A ^ 2 - B ^ 2
   have ha' : A ≠ 0 := by
     simpa only [A, ← ZMod.intCast_eq_intCast_iff, Int.cast_zero] using ha
   have h₂ : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rw [ZMod.ringChar_zmod_n]; omega)
@@ -76,31 +76,11 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_two
   have hq : T q ≠ 0 := by
     simpa only [T, ← ZMod.intCast_eq_intCast_iff, Int.cast_zero] using
       centralTrinomial_mod_prime_ne_zero a b p q hp hT
-  have hstep : p - 2 + 1 = p - 1 := by omega
-  have htop : p - 2 + 2 = p := by omega
-  have hcast : ((p - 2 : ℕ) : ZMod p) = -2 := by
-    rw [Nat.cast_sub hp2.le, ZMod.natCast_self, zero_sub, Nat.cast_ofNat]
-  have hlow : D * T (p - 2) + 2 * B * T (p - 1) = B * T (p - 1) := by
-    have hrec := congrArg (Int.castRingHom (ZMod p)) (centralTrinomial_recurrence a b (p - 2))
-    norm_num [htop, hstep, hcast] at hrec
-    dsimp only [D, A, B, T]
-    linear_combination hrec
-  -- Only shift 2 crosses into the prefix, and then the last digit is 0.
-  have hcarry : (4 * a ^ 2 - b ^ 2) * centralTrinomial a b n +
-        2 * b * centralTrinomial a b (n + 1) - centralTrinomial a b (n + 2) ≡
-      centralTrinomial a b q *
-        (centralTrinomial a b m * centralTrinomial a b (p - 1) ^ k *
-          ((4 * a ^ 2 - b ^ 2) * centralTrinomial a b (p - 2) +
-            2 * b * centralTrinomial a b (p - 1)) - centralTrinomial a b (m + 1)) [ZMOD p] := by
-    have h := centralTrinomial_two_shift_digit_decomposition a b (motzkinCarryWeight a b)
-      p q m k (p - 2) n hp hp2 hm (by omega) hn
-    have hgap : p - (p - 2) = 2 := by omega
-    simpa [motzkinCarryWeight, hgap, Finset.sum_range_succ, hstep, sub_eq_add_neg] using h
-  rw [← generalizedMotzkin_centralTrinomial_relation, ← ZMod.intCast_eq_intCast_iff] at hcarry
+  have hcarry := generalizedMotzkin_digit_prime_minus_two a b p q m k n hp hp2 hdisc hm hn
+  rw [← ZMod.intCast_eq_intCast_iff] at hcarry
   push_cast at hcarry
   change 2 * A ^ 2 * (generalizedMotzkin a b n : ZMod p) =
-    T q * (T m * T (p - 1) ^ k * (D * T (p - 2) + 2 * B * T (p - 1)) - T (m + 1)) at hcarry
-  rw [hlow] at hcarry
+    T q * (B * T m * T (p - 1) ^ (k + 1) - T (m + 1)) at hcarry
   let u := T (p - 1) ^ (k + 1)
   have hsquare : T (p - 1) ^ 2 = 1 := by
     have h := centralTrinomial_prime_minus_one_sq a b p hp hdisc
@@ -109,11 +89,6 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_two
   have hu : u * u = 1 := by
     dsimp only [u]
     rw [← pow_two, ← pow_mul, Nat.mul_comm, pow_mul, hsquare, one_pow]
-  have hfactor : T m * T (p - 1) ^ k * (B * T (p - 1)) = B * T m * u := by
-    dsimp only [u]
-    rw [pow_succ]
-    ring
-  rw [hfactor] at hcarry
   simp only [← ZMod.intCast_eq_intCast_iff, Int.cast_zero, Int.cast_mul, Int.cast_pow]
   change (generalizedMotzkin a b n : ZMod p) = 0 ↔ B * T m = u * T (m + 1)
   rw [← mul_eq_zero_iff_left hscale, hcarry, mul_eq_zero_iff_left hq, sub_eq_zero]

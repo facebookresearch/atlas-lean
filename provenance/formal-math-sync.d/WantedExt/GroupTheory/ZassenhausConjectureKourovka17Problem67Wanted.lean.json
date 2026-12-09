@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ZassenhausConjectureKourovka17Problem67Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6229f11d7bb830844e913deb954172ebe2c1f4e2b901935dadfa4fc2f2f253f0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d5ddf27696489739ffe4e77b2bc67dea6dad1230c043ffff003bdea10f9e8612"}
+  ]
+}

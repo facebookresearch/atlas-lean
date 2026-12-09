@@ -45,6 +45,13 @@ For a finite graph $G = (V, E)$, the matching polytope is the convex hull in $\m
 - [Matching polytope](matching-polytope.md)
 - [Perfect matching polytope](perfect-matching-polytope.md)
 - [Edmonds' perfect matching polytope theorem](perfect-matching-polytope-eq.md)
+- [Value of a fractional assignment](assignment-value.md)
+- [Perm Value](perm-value.md)
+- [Assignment Value perm Matrix](assignment-value-perm-matrix.md)
+- [Exists perm assignment Value le](exists-perm-assignment-value-le.md)
+- [The assignment LP maximum is attained at a permutation matrix](exists-perm-matrix-is-max-on.md)
+- [The assignment LP minimum is attained at a permutation matrix](exists-perm-matrix-is-min-on.md)
+- [Fractional value bounded by the integral optimum](assignment-value-le-of-forall-perm-value.md)
 - [Edmonds' matching polytope theorem](matching-polytope-eq.md)
 - [Lower bound for perfect matchings from an edge partition](perfect-matching-count-from-an-edge-partition.md)
 

@@ -37,7 +37,7 @@
 
 ## Martingales, time changes and limit laws
 
-- [Compensated and exponential martingales of a Poisson process](poisson-process-martingales.md)
+- [Poisson martingales](poisson-martingales/README.md)
 - [Inhomogeneous Poisson processes by a deterministic time change](inhomogeneous-poisson-processes-by-deterministic.md)
 - [Functional law of large numbers for the unit Poisson process](functional-lln-and-clt-for-the-unit-poisson-proc.md)
 
@@ -48,3 +48,7 @@
 - [Independent interarrival times of a Poisson process](i-indep-fun-interarrival.md)
 - [Exponential interarrival times of a Poisson process](has-law-interarrival.md)
 - [Gamma law of the hitting times of a Poisson process](has-law-hitting-time.md)
+
+## Expected number of points of a thinning
+
+- [Expected number of points of a thinning](lintegral-thinning.md)

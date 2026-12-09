@@ -59,6 +59,25 @@ private lemma cbdPad_value {c n z : ℕ} (hc : 2 ≤ c) :
   rw [cbdPad, baseWordValue_append, cbdReplicateVal hc, zero_mul, zero_add,
     baseWordValue_baseDigits]
 
+/-- Suppose `2 ≤ c`. If a DFA `(trans, init, accept)` accepts a base-`c` word exactly when the
+word is canonical and its value lies in `S`, then for `t ≠ 0` and `z < c ^ n` it accepts the
+digits of `t` followed by the `n`-digit zero-padded expansion of `z` exactly when
+`t * c ^ n + z ∈ S`. -/
+private lemma cbd_accept_pad {c ns : ℕ} {S : Set ℕ} (hc : 2 ≤ c) {init : Fin ns}
+    {trans : Fin ns → Fin c → Fin ns} {accept : Fin ns → Bool}
+    (hacc : ∀ w : List (Fin c),
+      accept (w.foldl trans init) = true ↔ IsCanonicalBaseWord w ∧ baseWordValue w ∈ S)
+    {t n z : ℕ} (ht : t ≠ 0) (hlt : z < c ^ n) :
+    accept ((baseDigits hc t ++ cbdPad n z hc).foldl trans init) = true ↔
+      t * c ^ n + z ∈ S := by
+  have hcanon : IsCanonicalBaseWord (baseDigits hc t ++ cbdPad n z hc) :=
+    (isCanonicalBaseWord_baseDigits hc t).append (baseDigits_ne_nil hc ht)
+  have hval : baseWordValue (baseDigits hc t ++ cbdPad n z hc) = t * c ^ n + z := by
+    rw [baseWordValue_append, baseWordValue_baseDigits, cbdPad_length hc hlt,
+      cbdPad_value hc]
+  rw [hacc, hval]
+  exact and_iff_right hcanon
+
 /-- Node N1: the class map from the DFA. Equal classes see the same membership
 for `x * c ^ n + z` with `z < c ^ n`. -/
 private lemma cbd_class0 {c : ℕ} {S : Set ℕ} (hR : IsBaseRecognizable c S) :
@@ -80,32 +99,8 @@ private lemma cbd_class0 {c : ℕ} {S : Set ℕ} (hR : IsBaseRecognizable c S) :
     have hs : (baseDigits hc x).foldl trans init =
         (baseDigits hc y).foldl trans init :=
       Option.some_inj.mp heq
-    have hpadlen : (cbdPad n z hc).length = n := cbdPad_length hc hlt
-    have hpadval : baseWordValue (cbdPad n z hc) = z := cbdPad_value hc
-    have hcanonX : IsCanonicalBaseWord (baseDigits hc x ++ cbdPad n z hc) :=
-      (isCanonicalBaseWord_baseDigits hc x).append (baseDigits_ne_nil hc hx)
-    have hcanonY : IsCanonicalBaseWord (baseDigits hc y ++ cbdPad n z hc) :=
-      (isCanonicalBaseWord_baseDigits hc y).append (baseDigits_ne_nil hc hy)
-    have hvalX : baseWordValue (baseDigits hc x ++ cbdPad n z hc) =
-        x * c ^ n + z := by
-      rw [baseWordValue_append, baseWordValue_baseDigits, hpadlen, hpadval]
-    have hvalY : baseWordValue (baseDigits hc y ++ cbdPad n z hc) =
-        y * c ^ n + z := by
-      rw [baseWordValue_append, baseWordValue_baseDigits, hpadlen, hpadval]
-    have hstate : (baseDigits hc x ++ cbdPad n z hc).foldl trans init =
-        (baseDigits hc y ++ cbdPad n z hc).foldl trans init := by
-      rw [List.foldl_append, List.foldl_append, hs]
-    have haccX : accept ((baseDigits hc x ++ cbdPad n z hc).foldl trans init) =
-        true ↔ x * c ^ n + z ∈ S := by
-      have h1 := hacc (baseDigits hc x ++ cbdPad n z hc)
-      simp only [hcanonX, hvalX, true_and] at h1
-      exact h1
-    have haccY : accept ((baseDigits hc y ++ cbdPad n z hc).foldl trans init) =
-        true ↔ y * c ^ n + z ∈ S := by
-      have h1 := hacc (baseDigits hc y ++ cbdPad n z hc)
-      simp only [hcanonY, hvalY, true_and] at h1
-      exact h1
-    rw [← haccX, ← haccY, hstate]
+    rw [← cbd_accept_pad hc hacc hx hlt, ← cbd_accept_pad hc hacc hy hlt,
+      List.foldl_append, List.foldl_append, hs]
   · exact Iff.rfl
 
 /-- Node N2: widened class map, valid for `z ≤ 2 * c ^ n`. -/
@@ -411,26 +406,20 @@ private lemma cbd_window_aux {S : Set ℕ} {a b : ℕ} {Ta Tb : Type}
     have h1 : ((x₀ : ℤ) - (y₀ : ℤ)) * d = |((x₀ : ℤ) - (y₀ : ℤ)) * d| :=
       (abs_of_pos hpos).symm
     rw [hpcast, h1, abs_mul]
+  have hbound : ∀ w : ℤ, w ≤ (ξ : ℤ) → 12 * (w * |d|) ≤ (N : ℤ) := by
+    intro w hw
+    have hwD : w * |d| ≤ (ξ : ℤ) * |d| := mul_le_mul_of_nonneg_right hw (abs_nonneg d)
+    linarith [hsmall]
   have hple : 12 * p ≤ N := by
-    have hyD : (y₀ : ℤ) * |d| ≤ (ξ : ℤ) * |d| :=
-      mul_le_mul_of_nonneg_right (by exact_mod_cast hy₀.le) (abs_nonneg d)
-    have hstep : |(x₀ : ℤ) - (y₀ : ℤ)| * |d| ≤ (ξ : ℤ) * |d| :=
-      mul_le_mul_of_nonneg_right hxy (abs_nonneg d)
-    have h2 : (12 : ℤ) * (|(x₀ : ℤ) - (y₀ : ℤ)| * |d|) ≤
-        12 * ((ξ : ℤ) * |d|) :=
-      mul_le_mul_of_nonneg_left hstep (by norm_num)
     have h12 : (12 : ℤ) * ((p : ℕ) : ℤ) ≤ (N : ℤ) := by
       rw [hpeq]
-      linarith [hsmall]
+      exact hbound |(x₀ : ℤ) - (y₀ : ℤ)| hxy
     exact_mod_cast h12
   have hξ1 : (1 : ℤ) ≤ (ξ : ℤ) := by
     have hxnn : (0 : ℤ) ≤ (x₀ : ℤ) := by positivity
     linarith
   have hdle : (12 : ℤ) * |d| ≤ (N : ℤ) := by
-    have hs1 : (12 : ℤ) * |d| ≤ (12 * (ξ : ℤ)) * |d| := by
-      apply mul_le_mul_of_nonneg_right _ (abs_nonneg d)
-      linarith
-    linarith [hsmall]
+    simpa using hbound 1 hξ1
   refine ⟨hp0, hple, fun x hx => ?_⟩
   intro u hu1 hu2
   obtain ⟨z, hz⟩ : ∃ z, u = x * N + z := ⟨u - x * N, by omega⟩
@@ -441,22 +430,11 @@ private lemma cbd_window_aux {S : Set ℕ} {a b : ℕ} {Ta Tb : Type}
   have hxb : κb x = κb y₀ := hx.trans hκb
   have step1 : x * N + z ∈ S ↔ y₀ * N + z ∈ S :=
     hb x y₀ mb z hxb hz2b
-  have h1 : -((y₀ : ℤ) * |d|) ≤ (y₀ : ℤ) * d := by
-    have habs : |(y₀ : ℤ) * d| = (y₀ : ℤ) * |d| := by
-      rw [abs_mul, abs_of_nonneg (by positivity)]
-    rw [← habs]
-    exact neg_abs_le _
-  have h2 : (y₀ : ℤ) * d ≤ (y₀ : ℤ) * |d| := by
-    have habs : |(y₀ : ℤ) * d| = (y₀ : ℤ) * |d| := by
-      rw [abs_mul, abs_of_nonneg (by positivity)]
-    rw [← habs]
-    exact le_abs_self _
-  have hy12 : (12 : ℤ) * ((y₀ : ℤ) * |d|) ≤ (N : ℤ) := by
-    have hyD : (y₀ : ℤ) * |d| ≤ (ξ : ℤ) * |d| :=
-      mul_le_mul_of_nonneg_right (by exact_mod_cast hy₀.le) (abs_nonneg d)
-    have h2' : (12 : ℤ) * ((y₀ : ℤ) * |d|) ≤ 12 * ((ξ : ℤ) * |d|) :=
-      mul_le_mul_of_nonneg_left hyD (by norm_num)
-    linarith [hsmall]
+  have habs : |(y₀ : ℤ) * d| = (y₀ : ℤ) * |d| := by
+    rw [abs_mul, abs_of_nonneg (by positivity)]
+  obtain ⟨h1, h2⟩ := abs_le.mp habs.le
+  have hy12 : (12 : ℤ) * ((y₀ : ℤ) * |d|) ≤ (N : ℤ) :=
+    hbound (y₀ : ℤ) hy.le
   have hZnn : (0 : ℤ) ≤ (z : ℤ) - (y₀ : ℤ) * d := by omega
   obtain ⟨z', hz'⟩ : ∃ z' : ℕ, ((z' : ℕ) : ℤ) = (z : ℤ) - (y₀ : ℤ) * d :=
     ⟨((z : ℤ) - (y₀ : ℤ) * d).toNat, Int.toNat_of_nonneg hZnn⟩

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/WordMapsSurjectivityKourovka16Problem68.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0607df6e6bc2d3a7901193526c0f8277f59935b10dd8b9814d6b6d565d543e46", "rationale": "Move the definitions and the real word-map statement from WantedExt/GroupTheory/WordMapsSurjectivityKourovka16Problem68Wanted.lean when proving the latter, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/WordMapsSurjectivityKourovka16Problem68Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Moved `so3WordMapsSurjective_refuted` from WantedExt/GroupTheory/WordMapsSurjectivityKourovka16Problem68Wanted.lean when proved, with the same names and statements. Prove the rotation-group word-map statement by constructing a nontrivial word with uniformly small image. Also: the docstring's bold lead is a neutral title."}
+  ]
+}

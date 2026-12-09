@@ -9,6 +9,7 @@ The topology of Polish spaces and their definable subsets: classical characteriz
 - [Brouwer's characterization of the Cantor space](brouwer-cantor-space-characterization.md)
 - [Existence of a Bernstein set](bernstein-set-exists.md)
 - [Sierpinski's characterization of the rationals](sierpinski-rationals-characterization.md)
+- [Polish subspaces and embeddings into the Hilbert cube](polish-subspaces-and-embeddings-into-the-hilbert-cube/README.md)
 
 ## Related topics
 
