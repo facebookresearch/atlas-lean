@@ -17,7 +17,7 @@ import MathlibExt.Analysis.InnerProductSpace.KantorovichInequality
 /-!
 # Tests for principal components and factor least squares
 
-The tests apply `Domains.Economics.principal_components_solve_factor_least_squares`
+The tests apply `WantedExt.Economics.principal_components_solve_factor_least_squares`
 to the matrix `diag(2, 1)` at ranks one and two. They check uniqueness and the residual
 formula for fixed factors, spectral attainment and the joint minimum.
 
@@ -67,7 +67,7 @@ private theorem rank_one_fixed (F : Matrix (Fin 2) (Fin 1) ℝ)
       B = loading 1 F) ∧
     ‖sample - F * loading 1 F‖ ^ 2 =
       5 - (2 : ℝ)⁻¹ * trace (Fᵀ * (sample * sampleᵀ) * F) := by
-  have h := Domains.Economics.principal_components_solve_factor_least_squares
+  have h := WantedExt.Economics.principal_components_solve_factor_least_squares
     2 2 1 sample (by decide) (by decide) vectors vectors_orthonormal vectors_eigen
   have ht : trace (sampleᵀ * sample) = 5 := by
     norm_num [trace, sample, Matrix.mul_apply, Fin.sum_univ_two]
@@ -79,7 +79,7 @@ private theorem rank_one_spectral :
     (factors 1 (by decide))ᵀ * factors 1 (by decide) = (2 : ℝ) • 1 ∧
     trace ((factors 1 (by decide))ᵀ * (sample * sampleᵀ) * factors 1 (by decide)) =
       2 * eigenvalues 0 := by
-  have h := Domains.Economics.principal_components_solve_factor_least_squares
+  have h := WantedExt.Economics.principal_components_solve_factor_least_squares
     2 2 1 sample (by decide) (by decide) vectors vectors_orthonormal vectors_eigen
   unfold factors eigenvalues
   simpa only [Fin.sum_univ_one, Fin.castLE_zero, Nat.cast_ofNat] using h.2.1
@@ -90,7 +90,7 @@ private theorem rank_one_joint :
         ‖sample - F * B‖ ^ 2) ∧
     ‖sample - factors 1 (by decide) * loading 1 (factors 1 (by decide))‖ ^ 2 =
       5 - eigenvalues 0 := by
-  have h := Domains.Economics.principal_components_solve_factor_least_squares
+  have h := WantedExt.Economics.principal_components_solve_factor_least_squares
     2 2 1 sample (by decide) (by decide) vectors vectors_orthonormal vectors_eigen
   have ht : trace (sampleᵀ * sample) = 5 := by
     norm_num [trace, sample, Matrix.mul_apply, Fin.sum_univ_two]
@@ -104,7 +104,7 @@ private theorem rank_two_joint :
         ‖sample - F * B‖ ^ 2) ∧
     ‖sample - factors 2 (by decide) * loading 2 (factors 2 (by decide))‖ ^ 2 =
       5 - (eigenvalues 0 + eigenvalues 1) := by
-  have h := Domains.Economics.principal_components_solve_factor_least_squares
+  have h := WantedExt.Economics.principal_components_solve_factor_least_squares
     2 2 2 sample (by decide) (by decide) vectors vectors_orthonormal vectors_eigen
   have ht : trace (sampleᵀ * sample) = 5 := by
     norm_num [trace, sample, Matrix.mul_apply, Fin.sum_univ_two]
