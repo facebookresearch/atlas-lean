@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/WeakOrderSpernerAMR30Problem0039.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "993d8add673dcd19c5c4d9eaacea9f426905844c9c6083ab7d4c88d2029906ac", "rationale": "Moved from WantedExt/Combinatorics/WeakOrderSpernerAMR30Problem0039Wanted.lean (retired row) when its wanted statement weakOrderSperner_holds was proved: same namespace, declaration names, statements and docstrings for inversions, weakLE, weakOrderSperner and weakOrderSperner_holds; the wanted module notes (sources, UnsolvedMath record, conventions) are kept in the module docstring, the import of Batteries.Util.ProofWanted is replaced by the Mathlib imports the proof needs, and the proof is new. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: give the docstring of `weakOrderSperner_holds` a neutral bold title naming the statement."}
+  ]
+}
