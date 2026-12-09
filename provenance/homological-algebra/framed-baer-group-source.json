@@ -1,0 +1,121 @@
+{
+  "source_scope": "Baer groups, algebra-section splitting and fixed-framing criteria",
+  "source_origin": "General MathlibExt APIs and integral clients",
+  "producer_source_revision": "7a2ee22a2f2259cf46854223fea6f8e7a0ccd07f",
+  "producer_source_revision_publication": "pending",
+  "client_origin": "MathlibExtTest semantic regressions",
+  "actual_public_parent": {
+    "PR": 28606,
+    "head": "b1f4635922a4c6b2c06254e75cf377ddd6845f8e",
+    "branch": "codex/framed-square-zero-extensions-baer-addition-20261208"
+  },
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerAssociativity.lean",
+      "sha256": "0df96968355852e466b3480430d5eed7f1848130dcbaf89fa3ba68a5391f7293",
+      "bytes": 44280,
+      "lines": 885,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerGroup.lean",
+      "sha256": "0274fda14f7f2b2d99ec9e2308e8af1a0907f8d16e8fc272676abe8e4b5fb1eb",
+      "bytes": 3096,
+      "lines": 90,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerLaws.lean",
+      "sha256": "fe571c5d705444f17a3691bb4d0f9b5ef99ec321ba86c5b9fb0936fd21bf4433",
+      "bytes": 27470,
+      "lines": 600,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/NegationReframing.lean",
+      "sha256": "80a6faf3be368ee61f734164f91000c7861186563e13380e395d1ce41bdc9902",
+      "bytes": 2004,
+      "lines": 59,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Nontriviality.lean",
+      "sha256": "fa6fe8e55315f0112ba878dd5f71d1c8d6cfe65c8a27eef2f7580899c5cafd6e",
+      "bytes": 2971,
+      "lines": 74,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Splitting.lean",
+      "sha256": "825df4a282d0d2176868ef4456b30f9fa8365ca58b4e859826efdde4bad7058b",
+      "bytes": 8373,
+      "lines": 189,
+      "role": "producer",
+      "published_sha": "addafd8c3dbe79505182602c3dc2817e1587c379"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroZModFourBaerGroup.lean",
+      "sha256": "a5ca8e977927a27b9a4f113e7d29a78e932a54f6818fffb2c4d5b9c42d118f90",
+      "bytes": 2672,
+      "lines": 71,
+      "role": "client",
+      "published_sha": "e72c6b88b41f318959158d748f4de659463c4ea6"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroZModNineBaerInverse.lean",
+      "sha256": "53fafc5a8614cc546af1a4816c98b73eae9fd76e1bb068ab772254e42658de61",
+      "bytes": 7845,
+      "lines": 189,
+      "role": "client",
+      "published_sha": "c06d207b31f7d623903b898fe2f4335e70053f5c"
+    }
+  ],
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Graph": "new",
+  "Native": "SCOPED_PRIVATE_FOUNDATION_GROUP_VALIDATION_PASSED",
+  "compiled_acceptance": false,
+  "source_repair": {
+    "public_owner_parent": "2c06243c039035303ba18ebefe8f29433de92f9a",
+    "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Splitting.lean",
+    "previous_published_sha": "2bab936301e3d298f5f8c6eab29623dd24d43ab6",
+    "published_sha": "addafd8c3dbe79505182602c3dc2817e1587c379",
+    "private_module_compilation": {
+      "source_sha256": "825df4a282d0d2176868ef4456b30f9fa8365ca58b4e859826efdde4bad7058b",
+      "passed": true,
+      "exit_code": 0,
+      "Lean": "4.36.0",
+      "Mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "default_heartbeats": 200000,
+      "validation_receipt_sha256": "bbc1c2ccb436ef2fa90d1d7a07562e10bb1cef8b21069deb488e36c0fb9018a3",
+      "validation_baseline": "ac6d5c1574ca3c01457d1bcf2fe6f89d062859a4"
+    },
+    "complete_closure_and_clients": "Not accepted; the recorded replay remains blocked by Constructor and PushoutIdeal compiler errors.",
+    "CI_or_landing_evidence": false,
+    "integrity_axioms_checked": false
+  },
+  "scoped_native_validation": {
+    "scope": "15 foundation/Baer producer modules and their four clients",
+    "input_id": 9768795,
+    "artifact_id": "1050762014775978",
+    "producer_modules": 15,
+    "client_modules": 4,
+    "all_19_source_hashes_match_compiled_bindings": true,
+    "Lean": "4.36.0",
+    "Mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "principal_axiom_reports": 30,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "copyright_files": 19,
+    "copyright_exit": 0,
+    "audit_receipt_sha256": "cea74097cc985a54a910b4c518aa039b92d23260c850c2ab85f046dfbb8d0616",
+    "compiled_input_bindings_sha256": "62ee98f58f273dfce591347ec3f832397c0ea854ab9ca251efe5bb130a169623",
+    "scope_excludes": [
+      "PushoutBaer",
+      "coefficient client"
+    ],
+    "published_head_CI_acceptance": false
+  }
+}
