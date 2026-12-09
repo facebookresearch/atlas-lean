@@ -36,7 +36,7 @@ where $\Phi$ ($\|\Phi\| = 1$) and $\Psi$ ($\Psi\Phi = 1$) are the right and left
 
 ## Remarks
 
-**The source's version.** Theorem 2.5 prints "The Euler-Lotka equation has a unique real solution $\rho$ with either $1< \rho < {\mathcal R}_0$ or $\rho = 1 = {\mathcal R}_0$", and it assumes only $\|G(t)\| \le M$ for the input, also when $\mathcal R_0 = 1$. As printed, it fails: see the Expansion.
+**The source's version.** Theorem 2.5 prints "The Euler-Lotka equation (2.11) has a unique real solution $\rho$ with either $1< \rho < {\mathcal R}_0$ or $\rho = 1 = {\mathcal R}_0$", and it assumes only $\|G(t)\| \le M$ for the input, also when $\mathcal R_0 = 1$. As printed, it fails: see the Expansion.
 
 ## Expansion
 
