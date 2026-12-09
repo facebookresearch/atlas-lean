@@ -1,6 +1,6 @@
 # Cancellation on good residue assignments
 
-For each $p\in\mathcal P_N$, let $\varepsilon_p\le\mu_p$ be the exceptional submeasure as defined in the claimed preprint, Prop. 3.1 (p. 8), as on the signed square-difference functional page, of mass $\eta_p\le p^{-4}$. For sufficiently large $N$, any square-difference-free $A\subseteq[N]$, and **each** good assignment $s$, put $G_{s_v}=L_{[N],\mathcal P_N,Q}f_{s_v}$. There is an absolute constant $C$ such that
+For each $p\in\mathcal P_N$, let $\varepsilon_p\le\mu_p$ be the exceptional submeasure as defined in the claimed preprint, Prop. 3.1 (p. 8), as on the signed square-difference functional page, of mass $\eta_p\le p^{-4}$. For sufficiently large $N$, any square-difference-free $A\subseteq[N]$, and **each** good assignment $s$, put $G_{s_v}=\mathcal L_{[N],\mathcal P_N,Q}f_{s_v}$. There is an absolute constant $C$ such that
 
 $$
 \left|\int\prod_{v\in V}G_{s_v}(z_v)\,d\!\bigotimes_{p\in\mathcal P_N}(\mu_p-\varepsilon_p)\right|\le C N^{-\sigma_0}.
