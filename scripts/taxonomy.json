@@ -28634,6 +28634,7 @@
   "WantedExt/ComputerScience/ShamirSecretSharingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
   "WantedExt/ComputerScience/ShamirTrickWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/ShiftedGaussianMassWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
+  "WantedExt/ComputerScience/ShiftedSoftmaxRoundingWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/ShiftedSoftmaxWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/ShoupGenericDlogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
   "WantedExt/ComputerScience/SigmaLanguageReductionEfficientWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma Protocol Language Reductions"},
