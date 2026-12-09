@@ -13,9 +13,6 @@ public import Mathlib.Data.EReal.Operations
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Topology.Algebra.Monoid
 public import Mathlib.Topology.Instances.EReal.Lemmas
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Powerset
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -62,14 +59,13 @@ Public helpers: `Involves`, `IsOutcome`, `outcomeOf`, `contractsOf`, `transferAt
 `mem_outcomeOf`, `isOutcome_outcomeOf`, `contractsOf_outcomeOf`, `transfers_of_mem`,
 `transfers_of_notMem`, `image_fst_outcomeOf`, `utility_outcomeOf`, `util_mono`, `transferAt_le`,
 `utility_le_of_noBetterThan`, `contractsOf_mem_choice_of_isCompetitiveEquilibrium`,
-`not_locallyImproves_of_isCompetitiveEquilibrium`, `LocallyBlocks.locallyImproves` and
-`continuous_add_coe`.
+`not_locallyImproves_of_isCompetitiveEquilibrium` and `LocallyBlocks.locallyImproves`.
 
 ## References
 
 * T. Fleiner, R. Jagadeesan, Z. Jankó and A. Teytelboym, *Trading Networks with Frictions*,
-  Econometrica 87(5) (2019), 1633–1661
-  (the version read: KRTK-KTI Working Paper 2020/8, Sections 2 and 5 and Appendix E.1).
+  Econometrica 87(5) (2019), 1633–1661, with its online supplement; numbering of KRTK-KTI Working
+  Paper 2020/8 (the version read): Sections 2 and 5 and Appendix E.1.
 -/
 
 @[expose] public section
@@ -111,9 +107,10 @@ The requirement `s(ω) ≠ b(ω)` is introduced here, for the transfers of a tra
 receives and its buyer pays.
 
 Source: T. Fleiner, R. Jagadeesan, Z. Jankó and A. Teytelboym, *Trading Networks with Frictions*,
-Econometrica 87(5) (2019), 1633–1661; numbering of KRTK-KTI Working Paper 2020/8 (the version
-read): Sections 2.1–2.3 and Definition 1, and Section 5, Definitions 2–4, whose Definition 4 asks
-instead that no firm of the trail keep just its contracts of `A` among those choices. -/
+Econometrica 87(5) (2019), 1633–1661, with its online supplement; numbering of KRTK-KTI Working
+Paper 2020/8 (the version read): Sections 2.1–2.3 and Definition 1, and Section 5, Definitions 2–4,
+whose Definition 4 asks instead that no firm of the trail keep just its contracts of `A` among
+those choices, while the proofs in the publisher's supplement use the form here. -/
 structure ITUTradingNetwork (F Ω : Type*) [DecidableEq F] where
   /-- The seller `s(ω)` of each trade. -/
   seller : Ω → F
@@ -384,18 +381,6 @@ private theorem isChain_and {α : Type*} {R S : α → α → Prop} :
     rw [List.isChain_cons_cons] at hR hS ⊢
     exact ⟨⟨hR.1, hS.1⟩, isChain_and hR.2 hS.2⟩
 
-omit [DecidableEq F] in
--- Along a chain `R`, a property `Q` that `R` carries forward passes from the first element to the
--- last.
-private theorem isChain_getLast {α : Type*} {R : α → α → Prop} {Q : α → Prop}
-    (hstep : ∀ a b, R a b → Q a → Q b) :
-    ∀ (l : List α) (hl : l ≠ []), l.IsChain R → Q (l.head hl) → Q (l.getLast hl)
-  | [_], _, _, ha => ha
-  | a :: b :: l, _, hc, ha => by
-    rw [List.isChain_cons_cons] at hc
-    rw [List.getLast_cons (List.cons_ne_nil b l)]
-    exact isChain_getLast hstep (b :: l) (List.cons_ne_nil b l) hc.2 (hstep a b hc.1 ha)
-
 -- No trail locally improves on a competitive equilibrium outcome: along it, every contract would
 -- have to be priced above `p`, but its last buyer would then keep its contracts.
 theorem not_locallyImproves_of_isCompetitiveEquilibrium {Ξ : Finset Ω} {p : Ω → ℝ}
@@ -411,7 +396,8 @@ theorem not_locallyImproves_of_isCompetitiveEquilibrium {Ξ : Finset Ω} {p : Ω
     exact ⟨fun _ => hle, fun hb => absurd hb.symm (N.seller_ne_buyer _)⟩
   -- each firm that buys a contract above `p` sells the next one above `p`
   have hlast' : p (l.getLast hne).1 < (l.getLast hne).2 := by
-    refine isChain_getLast (Q := fun z => p z.1 < z.2) ?_ l hne (isChain_and hchain hlink) h1
+    refine (isChain_and hchain hlink).induction (fun z => p z.1 < z.2) l ?_ (fun _ => h1) _
+      (List.getLast_mem hne)
     rintro z z' ⟨hzz, hl⟩ hz
     refine not_le.1 fun hle => hzz (contractsOf_mem_choice_of_isCompetitiveEquilibrium h _
       fun y hy => ?_)
@@ -457,14 +443,15 @@ theorem LocallyBlocks.locallyImproves {A : Finset (Ω × ℝ)} {l : List (Ω × 
 transferable utility, every competitive equilibrium outcome is trail-stable. No full
 substitutability or other condition on the utility functions is needed.
 
-Source's version: Fleiner et al. state it for their local blocking, in which no firm of the trail
-keeps just its contracts of the outcome among its choices; the proof here shows that no such trail
-exists (`not_locallyImproves_of_isCompetitiveEquilibrium`), and every locally blocking trail is one
-(`LocallyBlocks.locallyImproves`).
+Source's version: the version read states it for its own local blocking, in which no firm of the
+trail keeps just its contracts of the outcome among its choices, while the proofs in the
+publisher's supplement use the form here; the proof here shows that no trail of the version read's
+kind exists (`not_locallyImproves_of_isCompetitiveEquilibrium`), and every locally blocking trail
+is one (`LocallyBlocks.locallyImproves`).
 
 Source: T. Fleiner, R. Jagadeesan, Z. Jankó and A. Teytelboym, *Trading Networks with Frictions*,
-Econometrica 87(5) (2019), 1633–1661
-(the version read: KRTK-KTI Working Paper 2020/8, Section 5.2, Theorem 2, and Appendix E.1). -/
+Econometrica 87(5) (2019), 1633–1661, with its online supplement; numbering of KRTK-KTI Working
+Paper 2020/8 (the version read): Section 5.2, Theorem 2, and Appendix E.1. -/
 theorem IsCompetitiveEquilibriumOutcome.isTrailStable {A : Finset (Ω × ℝ)}
     (h : N.IsCompetitiveEquilibriumOutcome A) : N.IsTrailStable A := by
   obtain ⟨Ξ, p, hce, rfl⟩ := h
@@ -474,19 +461,6 @@ theorem IsCompetitiveEquilibriumOutcome.isTrailStable {A : Finset (Ω × ℝ)}
   rwa [union_empty] at this
 
 /-! ### Transferable utility -/
-
-omit [DecidableEq F] [DecidableEq Ω] [Fintype Ω] in
--- Adding a continuous real function to an extended real other than `⊤` is continuous.
-theorem continuous_add_coe {X : Type*} [TopologicalSpace X] {x : EReal} (hx : x ≠ ⊤)
-    {g : X → ℝ} (hg : Continuous g) : Continuous fun a => x + (g a : EReal) := by
-  induction x using EReal.rec with
-  | bot => simpa only [EReal.bot_add] using continuous_const
-  | coe r =>
-    have : (fun a => (r : EReal) + (g a : EReal)) = fun a => ((r + g a : ℝ) : EReal) :=
-      funext fun a => (EReal.coe_add r (g a)).symm
-    rw [this]
-    exact continuous_coe_real_ereal.comp (continuous_const.add hg)
-  | top => exact absurd rfl hx
 
 omit [DecidableEq Ω] in
 -- The network of quasilinear utilities `u_f(Ξ, t) = v_f(Ξ) + ∑_{ω ∈ Ω_f} t_ω`, for valuations
@@ -505,8 +479,13 @@ noncomputable def ofValuation (seller buyer : Ω → F) (hsb : ∀ ω, seller ω
   util_congr f Ξ t t' h := by
     congr 2
     exact sum_congr rfl fun ω hω => h ω (mem_filter.1 hω).2
-  continuous_util f Ξ :=
-    continuous_add_coe (hv_top f Ξ) (continuous_finsetSum _ fun ω _ => continuous_apply ω)
+  continuous_util f Ξ := by
+    have hg : Continuous fun t : Ω → ℝ =>
+        ∑ ω ∈ univ.filter (fun ω => seller ω = f ∨ buyer ω = f), t ω :=
+      continuous_finsetSum _ fun ω _ => continuous_apply ω
+    refine continuous_iff_continuousAt.2 fun t => ?_
+    exact (EReal.continuousAt_add (Or.inr (EReal.coe_ne_bot _)) (Or.inr (EReal.coe_ne_top _))).comp
+      (continuous_const.prodMk (continuous_coe_real_ereal.comp hg)).continuousAt
   util_lt f Ξ t t' hle hlt := by
     have hsum : ∑ ω ∈ univ.filter (fun ω => seller ω = f ∨ buyer ω = f), t ω <
         ∑ ω ∈ univ.filter (fun ω => seller ω = f ∨ buyer ω = f), t' ω := by
