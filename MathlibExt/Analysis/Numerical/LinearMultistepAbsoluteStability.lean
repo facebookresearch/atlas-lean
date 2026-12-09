@@ -41,7 +41,7 @@ variable {k : ℕ}
 $ρ,σ$ and $w∈ℂ$, the stability polynomial is $π_w(z)=ρ(z)-wσ(z)$ over $ℂ$.
 
 Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §3.6, equation (78)
-and Definition 9, p. 43. -/
+and Definition 9, p. 43; §4, Definition 10, p. 53, for the complex parameter. -/
 noncomputable def stabilityPolynomial (m : LinearMultistepData k) (w : ℂ) : Polynomial ℂ :=
   m.rho.map Complex.ofRealHom - C w * m.sigma.map Complex.ofRealHom
 
@@ -49,7 +49,7 @@ noncomputable def stabilityPolynomial (m : LinearMultistepData k) (w : ℂ) : Po
 is absolutely stable at $w$ if $\deg π_w=k$ and $|z|<1$ for every complex root $z$ of $π_w$.
 
 Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §3.6, equation (78)
-and Definition 9, p. 43. -/
+and Definition 9, p. 43; §4, Definition 10, p. 53, for the complex parameter. -/
 def IsAbsolutelyStable (m : LinearMultistepData k) (w : ℂ) : Prop :=
   (m.stabilityPolynomial w).degree = k ∧ ∀ z : ℂ, (m.stabilityPolynomial w).IsRoot z → ‖z‖ < 1
 
@@ -174,8 +174,10 @@ For the method built from these real coefficients, any real $h$, complex $λ$, s
 $y:ℕ→ℂ$ and $n∈ℕ$, the equation $∑_{j=0}^k α_j y_{n+j}=h∑_{j=0}^k β_j λ y_{n+j}$ holds
 if and only if $∑_{j=0}^k [z^j]π_{hλ} \, y_{n+j}=0$, where $[z^j]$ denotes a coefficient.
 
-Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §3.6, equation (78)
-and Definition 9, p. 43. -/
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §3.6, p. 43,
+derives the recurrence preceding (78) for $h>0$ and negative real $λ$, noting the extension to
+$\operatorname{Re} λ<0$. The algebraic equivalence for every real $h$ and complex $λ$ is
+derived here. -/
 theorem testEquation_iff (h : ℝ) (lam : ℂ) (y : ℕ → ℂ) (n : ℕ) :
     (∑ j, (α j : ℂ) * y (n + j.val)) =
         h * ∑ j, (β j : ℂ) * (lam * y (n + j.val)) ↔
