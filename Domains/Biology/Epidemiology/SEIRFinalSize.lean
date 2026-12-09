@@ -28,7 +28,7 @@ equations (5)–(17), https://doi.org/10.1007/s00466-020-01880-8.
 
 @[expose] public section
 
-namespace Domains.Biology.SEIRFinalSize
+namespace Domains.Biology.Epidemiology.SEIRFinalSize
 
 open Filter
 open scoped Topology
@@ -143,4 +143,4 @@ public theorem final_size_lambertW (β σ γ : ℝ) (S E I R : ℝ → ℝ)
   dsimp only [r] at *
   linarith
 
-end Domains.Biology.SEIRFinalSize
+end Domains.Biology.Epidemiology.SEIRFinalSize
