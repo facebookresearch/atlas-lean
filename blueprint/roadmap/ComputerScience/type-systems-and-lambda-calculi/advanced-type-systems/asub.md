@@ -1,4 +1,4 @@
-# Algorithmic kernel subtyping
+# Syntax-directed subtyping rules of kernel F-sub
 
 The syntax-directed rules of kernel F-sub: every type is a
 subtype of `top`; a variable is a subtype of itself and of every supertype of its bound; arrows

@@ -20,17 +20,17 @@ with an independent $U$ for each event.
 
 On intervals where $\nu_a, \nu_b, m$ are linear, the migration rate $f_{a \to b}$ has the form $\frac{(a_1 + b_1 t)(a_2 + b_2 t)}{a_3 + b_3 t}$. If $b_3 \ne 0$, polynomial division gives $c_0 + c_1 t + \frac{c_2}{a_3 + b_3 t}$ for constants $c_0, c_1, c_2$ (the source's Eq. 5); if $b_3 = 0$ (constant $\nu_a$), it is a polynomial in $t$ of degree at most $2$ (quadratic when $b_1 b_2 \ne 0$). In either case it integrates in closed form. When population $B$ splits into $B_1, B_2$, migration between $A$ and $B_1 \cup B_2$ proceeds as if the $B$'s were one population, with immigrants from $A$ divided in proportion to the sizes of $B_1$ and $B_2$.
 
-## Depends on
-
-- [Poisson point process with finite intensity](../../../../Probability/point-processes/poisson-point-processes/poisson-point-process.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites; this page is a definition.
-
 ## Expansion
 
 The backward rate is the continuous-time version of the per-generation backward migration probability in a Wright–Fisher model with migration: each individual of $A$ picks its parent uniformly from the previous generation's members present in $A$, a fraction of whom are immigrants from $B$. Parametrizing by emigration fractions rather than fixed backward rates keeps the interpretation stable when population sizes change, and unequal migration does not alter the population sizes, which remain prescribed. Lineages are moved back in time until a speciation time is reached, where the species are merged; with all functions constant the scheme reduces to the classical island model. A two-parameter "gradual separation" scenario, migration maximal at divergence and declining linearly to zero, generates realistic decreasing gene flow along a species tree.
+
+Statement prerequisites:
+
+- [Poisson point process with finite intensity](../../../../Probability/point-processes/poisson-point-processes/poisson-point-process.md)
+
+Proof prerequisites:
+
+None beyond the statement prerequisites; this page is a definition.
 
 ## Sources
 

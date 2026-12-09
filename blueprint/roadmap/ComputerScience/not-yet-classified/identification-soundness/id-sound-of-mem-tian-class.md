@@ -8,5 +8,5 @@ returns an expression `e` for the effect of `do(X)` on `Y`, then for every Bayes
 observed node, latent projection `G`, observed law strictly positive at every observed
 assignment), `e` evaluated against that network's observed law equals its effect `P_x(y)` at
 every observed assignment. The descendant condition is Tian and Pearl's 2002 semi-Markovian
-hypothesis (AAAI-02, p. 568), which `ID_sound` shows is not needed. Nothing is claimed when ID
+hypothesis (AAAI-02, p. 569), which `ID_sound` shows is not needed. Nothing is claimed when ID
 returns a failure pair.

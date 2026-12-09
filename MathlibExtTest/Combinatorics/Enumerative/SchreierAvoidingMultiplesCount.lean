@@ -64,3 +64,15 @@ example : (schreierAvoidingMultiplesCount 2 5 : ℤ) =
         schreierAvoidingMultiplesCount 2 (5 - i) +
       schreierAvoidingMultiplesCount 2 (5 - 2 * 2 + 1) :=
   (schreierAvoidingMultiplesCount_fib_and_recurrence (u := 2) (by decide)).2 5 (by decide)
+
+-- At the first recurrence index for `u = 3`, the parent index is 16, not 18.
+example : schreierAvoidingMultiplesCount 3 6 = schreierParentD 3 16 := by
+  exact schreierAvoidingMultiplesCount_eq_schreierParentD (u := 3) (n := 6)
+    (by decide) (by decide)
+
+-- Independently count the actual subsets and evaluate the parent recurrence past the cutoff.
+example : schreierAvoidingMultiplesCount 4 9 = 38 := by decide
+
+example : schreierParentD 4 33 = 38 := by
+  rw [schreierParentD_eq_sum_choose (u := 4) (n := 33) (by decide) (by decide)]
+  decide

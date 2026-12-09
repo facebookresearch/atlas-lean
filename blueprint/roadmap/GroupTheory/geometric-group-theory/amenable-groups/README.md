@@ -21,6 +21,7 @@
 - [Near-isometric nonunitarizable representations of nonamenable groups](near-isometric-nonamenable-witness.md)
 - [Kourovka Problem 8.7 (finitely presented non-amenable groups without free subgroups)](finitely-presented-nonamenable-no-free-s.md)
 - [Finitely presented non-amenable groups without free subgroups](finitely-presented-nonamenable-no-free-s-2.md)
+- [Paradoxical decompositions and the von Neumann-Day problem](von-neumann-day-and-paradoxicality/README.md)
 
 ## Følner sequences and tilings
 
@@ -30,6 +31,7 @@
 - [$E$-tilings of groups](separated-covering-sets.md)
 - [Elementwise covering criterion for an $E$-tiling](is-etiling-iff-exists-mul.md)
 - [Existence of $E$-tilings](existence-of-separated-coverings.md)
+- [Interior tiling centers](interior-tiles.md)
 - [Interior tiles have positive density along a right Følner sequence](positive-density-of-tiles.md)
 
 ## Left-invariant means on groups
@@ -43,4 +45,16 @@
 - [Boundary Ratio eq two mul](boundary-ratio-eq-two-mul.md)
 - [Is Right Folner Sequence iff sdiff](is-right-folner-sequence-iff-sdiff.md)
 - [Eventually boundary Ratio lt](eventually-boundary-ratio-lt.md)
-- [Is Right Folner Sequence univ](is-right-folner-sequence-univ.md)
+- [The whole finite group is a right Følner sequence](is-right-folner-sequence-univ.md)
+
+## Invariant means on homomorphic images
+
+- [Map Of Surjective](map-of-surjective.md)
+
+## Left-invariant means on finite groups
+
+- [Of Fintype](of-fintype.md)
+
+## Invariant means on subgroups
+
+- [The mean induced on a subgroup by right-coset representatives](of-subgroup.md)

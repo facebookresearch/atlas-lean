@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/GirthFiveExtremalValues.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2702cb96b5ae254fcbfdf7fe80ae87c35714fff8c7bff32d76453d8f878b8df8", "rationale": "Moved the extremal-number table from WantedExt/Combinatorics/SimpleGraph/GirthFiveExtremalValuesWanted.lean when the wanted statement was proved, preserving its name and statement. Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
+  ]
+}

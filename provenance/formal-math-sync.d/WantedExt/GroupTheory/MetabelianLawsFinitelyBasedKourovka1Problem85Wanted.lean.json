@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/MetabelianLawsFinitelyBasedKourovka1Problem85Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d2d0caca451056862ad2d07920e2182e7c45279a60c4b9d8b2b8db5f99e61f4f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "835497db2b6e7a4e1f1fd787ff2e1b52f2bb527a28bc3caab9e9c2dbf3db0d38"}
+  ]
+}

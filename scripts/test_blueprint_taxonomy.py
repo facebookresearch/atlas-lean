@@ -33,8 +33,7 @@ class BlueprintTaxonomyTests(unittest.TestCase):
                 wrong.append((key, spot["to"]))
                 continue
             fields = taxonomy["subjects"][subject].get("fields", [])
-            known = {wiki.UNPLACED["slug"], *(field["slug"] for field in fields),
-                     *(f"{field['slug']}/{sub['slug']}" for field in fields for sub in field.get("subfields", []))}
+            known = {wiki.UNPLACED["slug"], *(path for path, _ in wiki.taxonomy_folders(fields))}
             if rest not in known:
                 wrong.append((key, spot["to"]))
         self.assertEqual(wrong, [])
@@ -56,13 +55,15 @@ class BlueprintTaxonomyTests(unittest.TestCase):
         for subject, entry in taxonomy["subjects"].items():
             if not named(subject, r"[A-Z][A-Za-z]*", entry, ".jsonl"):
                 wrong.append(subject)
-            for field in entry.get("fields", []):
-                path = f"{subject}/{field['slug']}"
-                if not named(field["slug"], slug, field):
-                    wrong.append(path)
-                wrong += [f"{path}/{sub['slug']}" for sub in field.get("subfields", [])
-                          if not named(sub["slug"], slug, sub)]
+            wrong += [f"{subject}/{path}" for path, spec in wiki.taxonomy_folders(entry.get("fields", []))
+                      if not named(spec["slug"], slug, spec)]
         self.assertEqual(wrong, [])
+
+    def test_every_folder_a_placement_names_exists(self):
+        # A placement's `folder` names a folder right in its field, with its folder page, and no card
+        # (generate_wiki.missing_folders): a pull request that moves or deletes it changes the key too, as the sync and
+        # the batch stop on a folder that is not there.
+        self.assertEqual(sync_wiki.missing_named_folders(wiki.load_taxonomy()), [])
 
     def test_the_committed_taxonomy_writes_as_utf8(self):
         # The build writes its titles, descriptions and reasons into UTF-8 files: a lone surrogate would stop it.
@@ -215,9 +216,21 @@ class BlueprintTaxonomyTests(unittest.TestCase):
         for subject, entry in taxonomy["subjects"].items():
             fields = [field["slug"] for field in entry["fields"]]
             self.assertEqual(len(fields), len(set(fields)), subject)
-            for field in entry["fields"]:
-                subfields = [subfield["slug"] for subfield in field["subfields"]]
-                self.assertEqual(len(subfields), len(set(subfields)), f"{subject}/{field['slug']}")
+            for path, spec in wiki.taxonomy_folders(entry["fields"]):
+                subfields = [subfield["slug"] for subfield in spec.get("subfields", [])]
+                self.assertEqual(len(subfields), len(set(subfields)), f"{subject}/{path}")
+
+    def test_taxonomy_folders_walk_subfields_at_any_depth(self):
+        fields = [{"slug": "a", "subfields": [{"slug": "b", "subfields": [{"slug": "c", "subfields": [{"slug": "d"}]}]},
+                                              {"slug": "e"}]},
+                  {"slug": "f", "subfields": []}]
+        self.assertEqual([path for path, _ in wiki.taxonomy_folders(fields)],
+                         ["a", "a/b", "a/b/c", "a/b/c/d", "a/e", "f"])
+        # The committed taxonomy's placements are checked against the same paths (the test above), at any depth.
+        taxonomy = wiki.load_taxonomy()
+        for subject, entry in taxonomy["subjects"].items():
+            paths = [path for path, _ in wiki.taxonomy_folders(entry.get("fields", []))]
+            self.assertEqual(len(paths), len(set(paths)), subject)
 
     def test_every_subject_is_in_exactly_one_region(self):
         taxonomy = wiki.load_taxonomy()

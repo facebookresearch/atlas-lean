@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "CSLibExt/Computability/Decidability/PCP.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "06318affb5044e1d8a5c40aa7271fde267293f2858d87f26864910c22704f18a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967) Also: Expose the first-domino characterization of finite PCP solvability for its morphism presentation.", "upstream_sha256": "64d2fdf6f145f20e7ef8583c4e20c2b72ac946f6cff77acb3a25f0217490526f"}
+    {"path": "CSLibExt/Computability/Decidability/PCP.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "99bdb364c00f7e71cefe5326006eb47195fd9424a916daa8e7f7356a9df98282", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967) Also: Expose the first-domino characterization of finite PCP solvability for its morphism presentation. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "64d2fdf6f145f20e7ef8583c4e20c2b72ac946f6cff77acb3a25f0217490526f"}
   ]
 }

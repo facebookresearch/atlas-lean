@@ -5,6 +5,8 @@ Differentiation on normed spaces, from Fréchet derivatives and tangent cones to
 - [Evaluating an exterior derivative on fixed vectors](exterior-derivative-on-fixed-vectors.md)
 - [Fréchet derivatives](frechet-derivatives/README.md)
 - [Higher derivatives and smooth maps](smooth-maps/README.md)
+- [Extending smooth germs](exists-cont-diff-eventually-eq.md)
 
 - [Constant rank theorem](constant-rank-theorem.md)
 - [Inverse function theorem](inverse-function-theorem.md)
+- [Fermat's theorem](fermat-rule/README.md)

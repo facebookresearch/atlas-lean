@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/JohnsonPresentationsInfiniteKourovka8Problem10Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d377149286c8f8ff1512a61309ef7008fd9dcb93a42ea957cd1620ebadd0070", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f581e87aa29e7c4c29f7ed745fd4b0059b40edca110ef50dcc885a00b4144079"}
+  ]
+}

@@ -15,10 +15,10 @@ import Mathlib.Data.ZMod.ValMinAbs
 # Examples of the exact division of two additive shares
 
 The balanced residue `Int.bmod` reads the midpoint of an even modulus as negative, unlike Mathlib's
-`ZMod.valMinAbs`; `rdiv` rounds negative quotients toward `-∞`; `corr` takes each of its three
-values; neither `corr` nor `C` is determined by the shares' signs and remainders alone; and the
-remainder sum `A` reaches both ends of its range. A worked instance checks every term of the
-identity.
+`ZMod.valMinAbs`; `rdiv` rounds negative quotients toward `-∞`, and for modulus zero divides the
+absolute value; `corr` takes each of its three values; neither `corr` nor `C` is determined by the
+shares' signs and remainders alone; and the remainder sum `A` reaches both ends of its range. A
+worked instance checks every term of the identity.
 -/
 
 @[expose] public section
@@ -39,6 +39,18 @@ private theorem bmod_midpoint :
 -- would give 0); 4 reads as -3 and `idiv(-3, 2) = -2`, which is 5; and `idiv(3, 2) = 1`.
 private theorem rdiv_floor : rdiv (6 : ZMod 7) 2 = 6 ∧ rdiv (4 : ZMod 7) 2 = 5 ∧
     rdiv (3 : ZMod 7) 2 = 1 := by decide
+
+-- For `n = 0`, `ZMod 0 = ℤ` and `x.val` is `x.natAbs`, so `rdiv x d` is the floor quotient of `|x|`
+-- by `d`.
+private theorem rdiv_modulus_zero (x : ZMod 0) (d : ℤ) : rdiv x d = (x.natAbs : ℤ).fdiv d := by
+  simp only [rdiv, Int.bmod_zero]
+  rfl
+
+-- So `-3` and `3` give the same quotient by 2, `idiv(3, 2) = 1`, while signed floor division of
+-- `-3` by 2 gives `-2`.
+private theorem rdiv_modulus_zero_example :
+    rdiv (-3 : ZMod 0) 2 = 1 ∧ rdiv (3 : ZMod 0) 2 = 1 ∧ (-3 : ℤ).fdiv 2 = -2 := by
+  decide
 
 -- Modulo 8 (`n' = 4`): 3 + 2 = 5 reads as negative from two nonnegative shares, 4 + 4 = 0 as
 -- nonnegative from two negative shares, and 3 + 6 = 1 has shares of both signs.

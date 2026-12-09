@@ -26,6 +26,7 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Substitution
+public import MathlibExt.Combinatorics.Enumerative.BoundedCompositionParity
 public import MathlibExt.Combinatorics.Enumerative.CircularCompositionGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.CompositionIndexSets
 public import MathlibExt.Combinatorics.Enumerative.CompositionsOddParts
@@ -33,6 +34,7 @@ public import MathlibExt.NumberTheory.GeneralizedFibonacciPolynomial
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.NStepFibonacciSequence
 public import MathlibExt.NumberTheory.NStepLucasSequence
+public import MathlibExt.Combinatorics.Enumerative.CompositionsOddPartsCompositionCountModOddEq
 
 namespace MetaMathlibExt
 
@@ -187,56 +189,6 @@ public theorem_wanted cyclicCompositionCountMod_two_eq_sum (A : Set ℕ)
         = (1 / 2 : ℚ) * ∑ k ∈ n.divisors.filter Odd, ((Nat.totient k : ℚ) / k)
             * (2 * PowerSeries.coeff (n / k)
                 ((logSeriesMod 2 1).subst (partSeries (setMultiplicity A))))
-
-/-- Theorem 12: for `N ≥ 2` and `n ≥ 1`, with `[N] = {1, …, N}`,
-`b([N], 2, 0; n) = F^{(N)}_{n+1}/2 + ε`, `b([N], 2, 1; n) = F^{(N)}_{n+1}/2 - ε` where
-`ε = 1/2, -1/2, 0` according as `n ≡ 0, n ≡ 1`, or neither modulo `N + 1`, and
-`c([N], 2, 0; n) = L^{(N)}_n/2 + δ`, `c([N], 2, 1; n) = L^{(N)}_n/2 - δ` where `δ = N/2` if
-`n ≡ 0 (mod N + 1)` and `δ = -1/2` otherwise. For `n ≥ 1` the paper's `N`-step Lucas number
-`L^{(N)}_n` (Noe and Post: `L_0 = N`, `L_{<0} = -1`, sum of the `N` preceding terms) is
-`nStepLucas N n` (`2ⁿ - 1` for `1 ≤ n ≤ N`, sum of the `N` preceding terms afterwards).
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 12 (`jis-2024-24.3.6-thm-12`). -/
-public theorem_wanted compositionCountMod_Icc_two {N n : ℕ} (hN : 2 ≤ N) (hn : 0 < n) :
-    (compositionCountMod (setMultiplicity (Set.Icc 1 N)) 2 0 n : ℚ)
-        = (nStepFibonacci N (n + 1) : ℚ) / 2
-          + (if n % (N + 1) = 0 then 1 / 2 else if n % (N + 1) = 1 then -1 / 2 else 0) ∧
-      (compositionCountMod (setMultiplicity (Set.Icc 1 N)) 2 1 n : ℚ)
-        = (nStepFibonacci N (n + 1) : ℚ) / 2
-          + (if n % (N + 1) = 0 then -1 / 2 else if n % (N + 1) = 1 then 1 / 2 else 0) ∧
-      (circularCompositionCountMod (setMultiplicity (Set.Icc 1 N)) 2 0 n : ℚ)
-        = (nStepLucas N n : ℚ) / 2 + (if n % (N + 1) = 0 then (N : ℚ) / 2 else -1 / 2) ∧
-      (circularCompositionCountMod (setMultiplicity (Set.Icc 1 N)) 2 1 n : ℚ)
-        = (nStepLucas N n : ℚ) / 2 + (if n % (N + 1) = 0 then -(N : ℚ) / 2 else 1 / 2)
-
-/-- Theorem 13: for `m ≥ 1`, `ζ = e^{2πi/m}`, `0 ≤ q < m` and `n ≥ 1`, with Fibonacci and
-Lucas polynomials `𝓕_n`, `𝓛_n` (`𝓕_0 = 0, 𝓕_1 = 1`, `𝓛_0 = 2, 𝓛_1 = z`,
-`P_{n+2} = z P_{n+1} + P_n`) and `S(m, n, q) = {k : 2k ≡ n - q (mod m), 0 ≤ k ≤ ⌊(n-1)/2⌋}`:
-`b(O, m, q; n) = (1/m)∑_{k<m} ζ^{k(1-q)} 𝓕_n(ζ^k) = ∑_{k ∈ S(m,n,q)} C(n-k-1, k)` and
-`c(O, m, q; n) = -(1 + (-1)ⁿ)0^q + (1/m)∑_{k<m} ζ^{-kq} 𝓛_n(ζ^k)
-  = ∑_{k ∈ S(m,n,q)} (n/(n-k)) C(n-k, k)`, where `O` is the set of odd naturals.
-
-Source: Bowman, *Compositions with an Odd Number of Parts, and Other
-Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6,
-Theorem 13 (`jis-2024-24.3.6-thm-13`). -/
-public theorem_wanted compositionCountMod_odd_eq {m q n : ℕ} (hq : q < m) (hn : 0 < n) :
-    ((compositionCountMod (setMultiplicity {a | Odd a}) m q n : ℂ)
-        = (1 / m : ℂ) * ∑ k ∈ Finset.range m,
-            Complex.exp (2 * Real.pi * Complex.I / m) ^ ((k : ℤ) * (1 - (q : ℤ)))
-              * Polynomial.aeval (Complex.exp (2 * Real.pi * Complex.I / m) ^ k)
-                  (generalizedFibonacciPolynomial 0 1 Polynomial.X 1 n) ∧
-      compositionCountMod (setMultiplicity {a | Odd a}) m q n
-        = ∑ᶠ k ∈ compositionHalfIndexSet m n q, (n - k - 1).choose k) ∧
-    ((circularCompositionCountMod (setMultiplicity {a | Odd a}) m q n : ℂ)
-        = -(1 + (-1) ^ n) * (0 : ℂ) ^ q + (1 / m : ℂ) * ∑ k ∈ Finset.range m,
-            Complex.exp (2 * Real.pi * Complex.I / m) ^ (-((k : ℤ) * q))
-              * Polynomial.aeval (Complex.exp (2 * Real.pi * Complex.I / m) ^ k)
-                  (generalizedFibonacciPolynomial 2 Polynomial.X Polynomial.X 1 n) ∧
-      (circularCompositionCountMod (setMultiplicity {a | Odd a}) m q n : ℚ)
-        = ∑ᶠ k ∈ compositionHalfIndexSet m n q,
-            ((n : ℚ) / (n - k : ℕ)) * ((n - k).choose k : ℚ))
 
 /-- Theorem 17: for `m ≥ 1`, `0 ≤ q < m` and `n ≥ 1`, with `ν(a) = a` colors for a part `a`
 (the multiset `ℕ_[ν]`) and `T(m, n, q) = {k : k ≡ n - q (mod m), 0 ≤ k ≤ n - 1}`:

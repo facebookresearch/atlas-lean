@@ -153,6 +153,16 @@ lemma bc30_globalCutDownArmData_of_uniqueTrif (ω : ConfigSpace (Sym2 (Site d)))
   · intro x hxbox htri y hybox htriy hxy _ _
     exact absurd ((huniq x hxbox htri).trans (huniq y hybox htriy).symm) hxy
 
+/-- For pairwise distinct sites `x₀`, `m`, `g`, the chain rank sending `x₀ ↦ (0, 0)`, `m ↦ (1, 0)`
+and every other site to `(2, 0)` never puts `m` below `x₀`, `g` below `x₀`, or `g` below `m`. -/
+private lemma bc30_threeChainRank_not_lt {x₀ m g : Site d}
+    (hx0m : x₀ ≠ m) (hx0g : x₀ ≠ g) (hmg : m ≠ g) :
+    let rank : Site d → ℕ ×ₗ ℕ := fun z => if z = x₀ then toLex (0, 0)
+      else if z = m then toLex (1, 0) else toLex (2, 0)
+    ¬ rank m < rank x₀ ∧ ¬ rank g < rank x₀ ∧ ¬ rank g < rank m := by
+  intro rank
+  simp [rank, hx0m.symm, hx0g.symm, hmg.symm, Prod.Lex.toLex_lt_toLex]
+
 lemma bc30_globalCutDownArmData_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ m g : Site d} (b : Site d → Site d)
     (hx0box : x₀ ∈ box d n) (hmbox : m ∈ box d n) (hgbox : g ∈ box d n)
@@ -170,16 +180,8 @@ lemma bc30_globalCutDownArmData_of_threeChain (ω : ConfigSpace (Sym2 (Site d)))
     bc30_GlobalCutDownArmData ω n
       (fun z => if z = x₀ then toLex (0, 0)
                 else if z = m then toLex (1, 0) else toLex (2, 0)) := by
-  classical
-  set dep : Site d → ℕ := fun z => if z = x₀ then 0 else if z = m then 1 else 2 with hdep
-  have hdepx0 : dep x₀ = 0 := by simp [hdep]
-  have hdepm : dep m = 1 := by simp [hdep, hx0m.symm]
-  have hdepg : dep g = 2 := by simp [hdep, hx0g.symm, hmg.symm]
-  have hrankeq : (fun z : Site d => if z = x₀ then toLex (0, 0)
-        else if z = m then toLex (1, 0) else toLex (2, 0))
-      = fun z => toLex (dep z, 0) := by
-    funext z; simp only [hdep]; split_ifs <;> rfl
-  rw [bc30_globalCutDownArmData_iff_rootedDownArmForest, hrankeq]
+  obtain ⟨hmx0, hgx0, hgm⟩ := bc30_threeChainRank_not_lt hx0m hx0g hmg
+  rw [bc30_globalCutDownArmData_iff_rootedDownArmForest]
   refine ⟨b, ?_, ?_⟩
   · intro x hxbox htri
     rcases hthree x hxbox htri with rfl | rfl | rfl
@@ -192,15 +194,29 @@ lemma bc30_globalCutDownArmData_of_threeChain (ω : ConfigSpace (Sym2 (Site d)))
     · exact absurd rfl hxy
     · exact hsxm
     · exact hsxg
-    · simp only [] at hlt; rw [hdepm, hdepx0] at hlt
-      exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
+    · exact absurd hlt hmx0
     · exact absurd rfl hxy
     · exact hsmg
-    · simp only [] at hlt; rw [hdepg, hdepx0] at hlt
-      exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-    · simp only [] at hlt; rw [hdepg, hdepm] at hlt
-      exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
+    · exact absurd hlt hgx0
+    · exact absurd hlt hgm
     · exact absurd rfl hxy
+
+/-- For an injective `y : Fin 3 → Site d` with every `y i ≠ x₀`, the claw rank sending
+`x₀ ↦ (0, 0)`, `y i ↦ (1, i)` and every other site to `(2, 0)` never puts a `y j` below `x₀`, and
+puts `y j` below `y i` only when `j < i`. -/
+private lemma bc30_clawRank_lt (x₀ : Site d) (y : Fin 3 → Site d)
+    (hyinj : Function.Injective y) (hne : ∀ i, x₀ ≠ y i) :
+    let rank : Site d → ℕ ×ₗ ℕ := fun z => if z = x₀ then toLex (0, 0)
+      else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0)
+    (∀ j, ¬ rank (y j) < rank x₀) ∧ ∀ i j, rank (y j) < rank (y i) → (j : ℕ) < i := by
+  intro rank
+  have hry : ∀ i, rank (y i) = toLex (1, (i : ℕ)) := by
+    intro i
+    have hex : ∃ k, y i = y k := ⟨i, rfl⟩
+    simp [rank, (hne i).symm, hex, hyinj hex.choose_spec.symm]
+  refine ⟨fun j => ?_, fun i j => ?_⟩
+  · simp [hry, rank, Prod.Lex.toLex_lt_toLex]
+  · simp [hry, Prod.Lex.toLex_lt_toLex]
 
 lemma bc30_globalCutDownArmData_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (x₀ : Site d) (y : Fin 3 → Site d) (b : Site d → Site d)
@@ -218,17 +234,7 @@ lemma bc30_globalCutDownArmData_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : 
     bc30_GlobalCutDownArmData ω n
       (fun z => if z = x₀ then toLex (0, 0)
                 else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0)) := by
-  classical
-  set rank : Site d → ℕ ×ₗ ℕ := fun z =>
-    if z = x₀ then toLex (0, 0)
-    else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0) with hrank
-  have hrx0 : rank x₀ = toLex (0, 0) := by simp only [hrank, ite_eq_left rfl]
-  have hry : ∀ i, rank (y i) = toLex (1, (i : ℕ)) := by
-    intro i
-    have hne : y i ≠ x₀ := (hydata i).2.1.symm
-    have hex : ∃ k, y i = y k := ⟨i, rfl⟩
-    have hchoose : hex.choose = i := hyinj hex.choose_spec.symm
-    simp only [hrank, ite_eq_right hne, dite_eq_left hex, hchoose]
+  obtain ⟨hyx0, hyy⟩ := bc30_clawRank_lt x₀ y hyinj (fun i => (hydata i).2.1)
   rw [bc30_globalCutDownArmData_iff_rootedDownArmForest]
   refine ⟨b, ?_, ?_⟩
   · intro x hxbox htri
@@ -239,16 +245,10 @@ lemma bc30_globalCutDownArmData_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : 
     rcases hsingle yv hyvbox htriv with rfl | ⟨i, rfl⟩
     · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
       · exact absurd rfl hxy
-      · rw [hry j, hrx0] at hlt; exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
+      · exact absurd hlt (hyx0 j)
     · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
       · exact hsx0 i
-      · rw [hry j, hry i] at hlt
-        have hji : (j : ℕ) < i := by
-          rw [Prod.Lex.toLex_lt_toLex] at hlt
-          rcases hlt with h | ⟨_, h⟩
-          · exact absurd h (lt_irrefl 1)
-          · exact h
-        exact hssib i j hji
+      · exact hssib i j (hyy i j hlt)
 
 /-! ## C. Up-arm funnelling -/
 
@@ -306,17 +306,7 @@ lemma bc30_upArmFunneling_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     bc30_UpArmFunneling ω n
       (fun z => if z = x₀ then toLex (0, 0)
                 else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0)) := by
-  classical
-  set rank : Site d → ℕ ×ₗ ℕ := fun z =>
-    if z = x₀ then toLex (0, 0)
-    else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0) with hrank
-  have hrx0 : rank x₀ = toLex (0, 0) := by simp only [hrank, ite_eq_left rfl]
-  have hry : ∀ i, rank (y i) = toLex (1, (i : ℕ)) := by
-    intro i
-    have hne : y i ≠ x₀ := (hydata i).2.1.symm
-    have hex : ∃ k, y i = y k := ⟨i, rfl⟩
-    have hchoose : hex.choose = i := hyinj hex.choose_spec.symm
-    simp only [hrank, ite_eq_right hne, dite_eq_left hex, hchoose]
+  obtain ⟨hyx0, hyy⟩ := bc30_clawRank_lt x₀ y hyinj (fun i => (hydata i).2.1)
   refine ⟨b, (fun z => if z = x₀ then x₀ else b x₀), ?_, ?_, ?_⟩
   · intro x hxbox htri
     rcases hsingle x hxbox htri with rfl | ⟨i, rfl⟩
@@ -331,18 +321,12 @@ lemma bc30_upArmFunneling_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     rcases hsingle yv hyvbox htriv with rfl | ⟨i, rfl⟩
     · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
       · exact absurd rfl hxy
-      · rw [hry j, hrx0] at hlt; exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
+      · exact absurd hlt (hyx0 j)
     · have hne : y i ≠ x₀ := (hydata i).2.1.symm
       simp only [ite_eq_right hne]
       rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
       · exact connected_rfl
-      · rw [hry j, hry i] at hlt
-        have hji : (j : ℕ) < i := by
-          rw [Prod.Lex.toLex_lt_toLex] at hlt
-          rcases hlt with h | ⟨_, h⟩
-          · exact absurd h (lt_irrefl 1)
-          · exact h
-        exact hsibfun i j hji
+      · exact hsibfun i j (hyy i j hlt)
 
 lemma bc30_upArmFunneling_clauses_consistent :
     ∃ (ω : ConfigSpace (Sym2 (Site 1))) (y by' uy bx₁ bx₂ : Site 1),
@@ -374,16 +358,7 @@ lemma bc30_upArmFunneling_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n : 
     bc30_UpArmFunneling ω n
       (fun z => if z = x₀ then toLex (0, 0)
                 else if z = m then toLex (1, 0) else toLex (2, 0)) := by
-  classical
-  set dep : Site d → ℕ := fun z => if z = x₀ then 0 else if z = m then 1 else 2 with hdep
-  have hdepx0 : dep x₀ = 0 := by simp [hdep]
-  have hdepm : dep m = 1 := by simp [hdep, hx0m.symm]
-  have hdepg : dep g = 2 := by simp [hdep, hx0g.symm, hmg.symm]
-  have hrankeq : (fun z : Site d => if z = x₀ then toLex (0, 0)
-        else if z = m then toLex (1, 0) else toLex (2, 0))
-      = fun z => toLex (dep z, 0) := by
-    funext z; simp only [hdep]; split_ifs <;> rfl
-  rw [hrankeq]
+  obtain ⟨hmx0, hgx0, hgm⟩ := bc30_threeChainRank_not_lt hx0m hx0g hmg
   refine ⟨b, (fun z => if z = x₀ then x₀ else if z = m then b x₀ else b m), ?_, ?_, ?_⟩
   · intro x hxbox htri
     rcases hthree x hxbox htri with rfl | rfl | rfl
@@ -399,16 +374,13 @@ lemma bc30_upArmFunneling_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n : 
     rcases hthree yv hyvbox htriv with rfl | rfl | rfl
     · rcases hthree x hxbox htri with rfl | rfl | rfl
       · exact absurd rfl hxy
-      · simp only [] at hlt; rw [hdepm, hdepx0] at hlt
-        exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-      · simp only [] at hlt; rw [hdepg, hdepx0] at hlt
-        exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
+      · exact absurd hlt hmx0
+      · exact absurd hlt hgx0
     · simp only [ite_eq_right hx0m.symm]
       rcases hthree x hxbox htri with rfl | rfl | rfl
       · exact connected_rfl
       · exact absurd rfl hxy
-      · simp only [] at hlt; rw [hdepg, hdepm] at hlt
-        exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
+      · exact absurd hlt hgm
     · simp only [ite_eq_right hx0g.symm, ite_eq_right hmg.symm]
       rcases hthree x hxbox htri with rfl | rfl | rfl
       · exact hfunx0g

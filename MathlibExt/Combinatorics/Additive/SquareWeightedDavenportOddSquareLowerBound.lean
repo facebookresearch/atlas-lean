@@ -20,6 +20,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Lower bounds for the square-weighted Davenport constant of an odd modulus
 
+For an odd prime $p$ and a positive exponent $r$, a pair of units modulo $p^r$ has
+no nonzero-square-weighted zero-sum subsequence if its reduction modulo $p$ has none.
+The proof uses prime-power divisibility of the two square weights.
+
 For an odd modulus $n \ge 2$, the pair $(u,v)$ of Proposition 17 gives a lower bound of three.
 For each prime power dividing $n$, if a square-weighted sum of this pair vanishes modulo that
 prime power, both weights vanish there.
@@ -130,6 +134,66 @@ private theorem pow_dvd_squares_of_square_pair_sum {p u v : ℕ} (hp : p.Prime)
     have hle := pow_dvd_pow p (show r ≤ (k + 1) * 2 by omega)
     rw [pow_mul] at hle
     exact ⟨hle.trans (pow_dvd_pow_of_dvd ha 2), hle.trans (pow_dvd_pow_of_dvd hb 2)⟩
+
+/-- **Square-weighted zero-sum free unit pairs lift to odd prime powers.** Let $p$ be an odd
+prime, let $r \ge 1$, and let $x_1, x_2$ be units of $\mathbb{Z}_{p^r}$. Write $S(m)$ for the set
+of nonzero squares in $\mathbb{Z}_m$, and say that a sequence $(y_i)$ in $\mathbb{Z}_m$ has an
+$A$-weighted zero-sum subsequence when there are a non-empty set $J$ of indices and weights
+$a_j \in A$ for $j \in J$ with $\sum_{j \in J} a_j y_j = 0$. If the reduction
+$(\bar x_1, \bar x_2)$ of $(x_1, x_2)$ modulo $p$ has no $S(p)$-weighted zero-sum subsequence,
+then $(x_1, x_2)$ has no $S(p^r)$-weighted zero-sum subsequence.
+
+The paper rules out an $S(p)$-weighted zero sum of the full reduced pair. This is equivalent here:
+the reductions of units are units, and a singleton unit cannot cancel with a nonzero weight.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Lemma 18. -/
+public theorem no_squareWeightedSubseq_pair_of_reduction (p r : ℕ)
+    (hp : p.Prime) (hpOdd : Odd p) (hr : 0 < r) (S : Fin 2 → ZMod (p ^ r))
+    (hunit : ∀ i, IsUnit (S i))
+    (hred : ¬HasWeightedZeroSumSubseq (squareSet p)
+      (fun i => (ZMod.cast (S i) : ZMod p))) :
+    ¬HasWeightedZeroSumSubseq (squareSet (p ^ r)) S := by
+  classical
+  let : NeZero (p ^ r) := ⟨pow_ne_zero _ hpOdd.pos.ne'⟩
+  let : Fact p.Prime := ⟨hp⟩
+  intro h
+  obtain ⟨J, hJ, w, hw, hsum⟩ := hasWeightedZeroSumSubseq_iff.mp h
+  -- A singleton sum cannot vanish: the entry is a unit and its weight is nonzero.
+  have hnot_singleton : J.card ≠ 1 := by
+    intro hcard
+    obtain ⟨i, rfl⟩ := Finset.card_eq_one.mp hcard
+    rw [Finset.sum_singleton] at hsum
+    exact (mem_squareSet_iff.mp (hw i (Finset.mem_singleton_self i))).1
+      ((hunit i).mul_left_eq_zero.mp hsum)
+  have hfull : J = Finset.univ := by
+    apply Finset.eq_univ_of_card
+    have hpos := Finset.card_pos.mpr hJ
+    have hle := Finset.card_le_univ J
+    simp only [Fintype.card_fin] at hle ⊢
+    omega
+  subst J
+  have hroot (i : Fin 2) : ∃ a : ℕ, (a : ZMod (p ^ r)) ^ 2 = w i := by
+    obtain ⟨-, y, hy⟩ := mem_squareSet_iff.mp (hw i (Finset.mem_univ i))
+    exact ⟨y.val, by simp [hy]⟩
+  choose a ha using hroot
+  have hd : p ^ r ∣ a 0 ^ 2 * (S 0).val + a 1 ^ 2 * (S 1).val := by
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    simpa only [Fin.sum_univ_two, Nat.cast_add, Nat.cast_mul, Nat.cast_pow,
+      ZMod.natCast_zmod_val, ha] using hsum
+  let f := ZMod.castHom (dvd_pow_self p hr.ne') (ZMod p)
+  have hcast : (fun i : Fin 2 => (ZMod.cast (S i) : ZMod p)) =
+      ![((S 0).val : ZMod p), ((S 1).val : ZMod p)] := by
+    funext i
+    change f (S i) = _
+    rw [ZMod.castHom_apply, ZMod.cast_eq_val]
+    fin_cases i <;> rfl
+  rw [hcast] at hred
+  obtain ⟨h₀, -⟩ := pow_dvd_squares_of_square_pair_sum hp
+    (fun _ _ => dvd_roots_of_square_pair_sum hred) r _ _ hd
+  have hz := (ZMod.natCast_eq_zero_iff _ _).mpr h₀
+  rw [Nat.cast_pow, ha] at hz
+  exact (mem_squareSet_iff.mp (hw 0 (Finset.mem_univ 0))).1 hz
 
 /-- **The square-weighted Davenport constant of an odd modulus is at least three.** Let $n \ge 2$
 be odd, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$ be the set of

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/OpenGardenProblem46634Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a8d8348c30b7a81c92a2d5e53b608d4fa3b1d36e27d5ec315288ce7d18a41995", "rationale": "Moved `conjecture` from WantedExt/GraphTheory/OpenGardenProblem46634Wanted.lean when `conjecture_refuted` was proved, preserving its name, definition and namespace. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion). Also: dated status lines, with the axiom check, for the proved `conjecture_refuted`, and a neutral bold title, the planarity meaning and an Open Problem Garden source for `conjecture` (Atlas status follow-ups, #25272)"}
+  ]
+}

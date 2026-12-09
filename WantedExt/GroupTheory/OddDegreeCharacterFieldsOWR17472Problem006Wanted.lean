@@ -27,8 +27,9 @@ namespace MathlibExt.GroupTheory.OddDegreeCharacterFieldsOWR17472Problem006Wante
 /-!
 Source: G. Navarro, in Mini-Workshop: Kronecker, Plethysm, and Sylow Branching Coefficients and
 their Applications to Complexity Theory, Oberwolfach Reports 17 (2020), no. 9, pp. 526-527, DOI
-10.4171/OWR/2020/09. UnsolvedMath record UM-30004416 (`OWR-17472-006`), dataset ulamai/UnsolvedMath
-v1.8.0.
+10.4171/OWR/2020/09. UnsolvedMath record UM-30004416 (`OWR-17472-006`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Fields are subfields of `ℂ`. `ℚ(χ)` is generated over `ℚ` by the values of the character of an
 irreducible (simple) finite-dimensional complex representation; odd degree is odd dimension. `F/ℚ`

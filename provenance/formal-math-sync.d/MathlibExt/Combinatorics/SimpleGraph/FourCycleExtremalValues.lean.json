@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/FourCycleExtremalValues.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "028aece869a7fad4d42647d82b1807aa66adb0e9b1f1c9f8eaaf9148feafd72b", "rationale": "Move the extremal numbers of the four-cycle up to twenty vertices from WantedExt/Combinatorics/SimpleGraph/FourCycleExtremalValuesWanted.lean when proved, preserving the name and statement. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
+  ]
+}
