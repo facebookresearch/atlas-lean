@@ -33,7 +33,8 @@ factor cannot be improved (`exists_isEFX_nashWelfare_le`).
 
 ## Implementation notes
 
-The proof follows Caragiannis, Gravin and Huang's Algorithm 1, in a form driven by invariants. A
+The proof follows Caragiannis, Gravin and Huang's Algorithm 1, in a form driven by invariants (the
+source also shows that the algorithm runs in polynomial time, which is not stated here). A
 state consists of trimmed bundles `Z b ⊆ X b`, one per agent `b` of the maximum Nash welfare
 allocation `X`, and a partial matching of the agents to them. Every matched pair is an edge of
 their EFX feasibility graph: the bundle is EFX-feasible for the agent and, unless it is the agent's
@@ -894,11 +895,10 @@ Here a maximum Nash welfare allocation is one that maximizes the number of agent
 value and, among those, the product of their values (`IsMaxNashWelfare`), and EFX is
 `partialEFXPredicate` for the valuation profile of the additive valuations.
 
-Source's version: Caragiannis, Gravin and Huang show, for positive valuations $v_i(g) > 0$, that
-their Algorithm 1, started from an allocation $X$ maximizing the Nash welfare of all the agents,
-computes such a $Y$ in polynomial time. The case of values $0$ is derived here: the proof needs
-only that every agent has positive value at $X$, and otherwise the empty partial allocation has
-these properties.
+Source's version: Caragiannis, Gravin and Huang show this for positive valuations $v_i(g) > 0$,
+with $Y$ the output of their Algorithm 1 started from an allocation $X$ maximizing the Nash welfare
+of all the agents. The case of values $0$ is derived here: the proof needs only that every agent
+has positive value at $X$, and otherwise the empty partial allocation has these properties.
 
 Source: I. Caragiannis, N. Gravin and X. Huang, *Envy-freeness up to any item with high Nash
 welfare: the virtue of donating items*, Proceedings of the 2019 ACM Conference on Economics and
