@@ -146,8 +146,9 @@ private theorem count_square_le (a : ℕ → ℕ) (ha : StrictMono a)
     nlinarith
 
 /-- **Consecutive terms with small least common multiple are at most of order the square root.**
-For every strictly increasing sequence `a` of positive integers there is a constant `C` with
-`A(x) ≤ C √x` for every natural number `x`, where `A(x) = lcmCount a x`; this proof takes `C = 2`.
+For every strictly increasing sequence $a_0 < a_1 < \cdots$ of positive integers there is a real
+$C$ with $A(x) \le C\sqrt{x}$ for every natural number $x$, where $A(x)$ is the number of
+indices $i$ with $\operatorname{lcm}(a_i, a_{i+1}) \le x$.
 
 Source: T. F. Bloom, Erdős Problems, Problem #440, https://www.erdosproblems.com/440.
 P. Erdős and E. Szemerédi, Remarks on a problem of the American Mathematical Monthly,
