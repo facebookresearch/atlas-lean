@@ -12,9 +12,9 @@ In particular, $X$ satisfies the Hasse principle whenever $X(\mathbb{A}_K)^{\ope
 
 ## Expansion
 
-This is one of the central open conjectures on rational points of higher-dimensional varieties. Known supporting theorems and sub-goals include:
+Wittenberg (2018, §2.1) writes: "Conjecture 2.3 is wide open even for surfaces." Known supporting theorems and sub-goals include:
 
-- smooth quadrics (Hasse–Minkowski), Severi–Brauer varieties (Châtelet), toric varieties, and homogeneous spaces of connected linear algebraic groups with connected (or abelian) geometric stabilizers (Sansuc 1981, Borovoi 1996);
+- smooth quadrics (Hasse–Minkowski), Severi–Brauer varieties (Châtelet), toric varieties, and homogeneous spaces of connected linear algebraic groups with connected geometric stabilizers (Sansuc 1981, Borovoi 1996), and homogeneous spaces of semi-simple simply connected groups with finite abelian geometric stabilizers (Borovoi 1996);
 - Châtelet surfaces (Colliot-Thélène–Sansuc–Swinnerton-Dyer 1987) and del Pezzo surfaces of degree $\ge 5$ (and partial results for degree $4$ and smooth cubic surfaces);
 - fibration method over $\mathbb{P}^1$ (Harpaz–Wittenberg 2016) reducing to Schinzel's hypothesis / additive combinatorics (Browning–Matthiesen–Skorobogatov 2014).
 

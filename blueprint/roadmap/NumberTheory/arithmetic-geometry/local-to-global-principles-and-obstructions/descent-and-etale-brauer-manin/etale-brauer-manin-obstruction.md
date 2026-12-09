@@ -14,15 +14,15 @@ $$
 X(\mathbb{A}_K)^{\mathrm{\acute{e}t}, \operatorname{Br}} := \bigcap_{f \colon Y \to X} X(\mathbb{A}_K)^{f, \operatorname{Br}}.
 $$
 
-Since every $P \in X(K)$ lifts to $Y^\sigma(K) \subseteq Y^\sigma(\mathbb{A}_K)^{\operatorname{Br}}$ for some $\sigma \in H^1(K, G)$ and the trivial torsor $\mathrm{id} \colon X \to X$ is included in the intersection, one has the nested chain of closed subsets
+One has
 
 $$
-X(K) \subseteq \overline{X(K)} \subseteq X(\mathbb{A}_K)^{\mathrm{\acute{e}t}, \operatorname{Br}} \subseteq X(\mathbb{A}_K)^{\operatorname{Br}} \subseteq X(\mathbb{A}_K).
+X(K) \subseteq X(\mathbb{A}_K)^{\mathrm{\acute{e}t}, \operatorname{Br}} \subseteq X(\mathbb{A}_K)^{\operatorname{Br}} \subseteq X(\mathbb{A}_K).
 $$
 
 ## Remarks
 
-Even the étale Brauer–Manin obstruction does not explain all failures of the Hasse principle for smooth projective varieties: Poonen (2010) constructed a smooth projective threefold $X/\mathbb{Q}$ with $X(\mathbb{A}_{\mathbb{Q}})^{\mathrm{\acute{e}t}, \operatorname{Br}} \ne \emptyset$ and $X(\mathbb{Q}) = \emptyset$, and Harpaz–Skorobogatov (2014) constructed smooth projective surfaces with the same property.
+Poonen (2010, abstract): "Let $k$ be any global field of characteristic not 2. We construct a $k$-variety $X$ such that $X(k)$ is empty, but for which the emptiness cannot be explained by the Brauer-Manin obstruction or even by the Brauer-Manin obstruction applied to finite étale covers."
 
 ## Depends on
 

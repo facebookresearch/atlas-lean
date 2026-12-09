@@ -16,10 +16,6 @@ $$
 
 which implies $C(\mathbb{Q}) = \emptyset$ by global reciprocity.
 
-## Proof sketch
-
-By Manin's identification of the Brauer–Manin pairing on a torsor $C$ under an elliptic curve $E$ with the Cassels–Tate pairing on $\text{Ш}(E/\mathbb{Q})$, for any lift $\widetilde{\mathcal{A}}_\eta \in \operatorname{Br}_1(C)$ of $\mathcal{A}_\eta \in \text{Б}(C)$, the local evaluation map $P_v \mapsto \operatorname{inv}_v(\widetilde{\mathcal{A}}_\eta(P_v))$ is constant on $C(\mathbb{Q}_v)$ at every place $v$ (and vanishes outside a finite set of places $S$ depending on the lift), and the global sum $\sum_v \operatorname{inv}_v(\widetilde{\mathcal{A}}_\eta(P_v))$ is independent of the lift and equals $\langle [C], \eta \rangle_{\mathrm{CT}}$. Since $\langle [C], \eta \rangle_{\mathrm{CT}} \in \{1/3, 2/3\}$ is nonzero in $\mathbb{Q}/\mathbb{Z}$, no adelic point lies in the orthogonal locus $C(\mathbb{A}_{\mathbb{Q}})^{\{\widetilde{\mathcal{A}}_\eta\}}$, so $C(\mathbb{A}_{\mathbb{Q}})^{\operatorname{Br}_1} = C(\mathbb{A}_{\mathbb{Q}})^{\operatorname{Br}} = \emptyset$.
-
 ## Depends on
 
 - [Everywhere local solubility of Selmer's cubic](selmer-cubic-local-solubility.md)

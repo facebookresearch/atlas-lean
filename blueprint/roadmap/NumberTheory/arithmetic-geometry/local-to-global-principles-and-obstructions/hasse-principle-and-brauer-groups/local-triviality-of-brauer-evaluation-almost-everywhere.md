@@ -10,10 +10,6 @@ $$
 
 and consequently $\operatorname{inv}_v(\mathcal{A}(P_v)) = 0$ in $\mathbb{Q}/\mathbb{Z}$. Moreover, for every place $v$ of $K$, the evaluation map $X(K_v) \to \mathbb{Q}/\mathbb{Z}$, $P_v \mapsto \operatorname{inv}_v(\mathcal{A}(P_v))$, is locally constant with respect to the $v$-adic topology on $X(K_v)$.
 
-## Proof sketch
-
-Choose a finite set $S$ of places containing all archimedean places such that $X$ spreads out to a proper $\mathcal{O}_{K,S}$-scheme $\mathcal{X} \to \operatorname{Spec}\mathcal{O}_{K,S}$ and $\mathcal{A}$ extends to a class $\widetilde{\mathcal{A}} \in \operatorname{Br}(\mathcal{X})$ (using $\varinjlim_S H^2_{\mathrm{\acute{e}t}}(\mathcal{X}_S, \mathbb{G}_m) = H^2_{\mathrm{\acute{e}t}}(X, \mathbb{G}_m)$). For any $v \notin S$, properness of $\mathcal{X}$ gives $\mathcal{X}(\mathcal{O}_v) = X(K_v)$ by the valuative criterion, so any $P_v \in X(K_v)$ extends to $\widetilde{P}_v \colon \operatorname{Spec}\mathcal{O}_v \to \mathcal{X}$. Thus $\mathcal{A}(P_v)$ lies in the image of $\operatorname{Br}(\mathcal{O}_v) \to \operatorname{Br}(K_v)$. Since $\mathcal{O}_v$ is a complete discrete valuation ring with finite residue field $\mathbb{F}_v$, $\operatorname{Br}(\mathcal{O}_v) \cong \operatorname{Br}(\mathbb{F}_v) = 0$ by Wedderburn's theorem and Hensel lifting, whence $\mathcal{A}(P_v) = 0$. Local constancy on $X(K_v)$ follows from the implicit function theorem / Hensel lifting on an étale trivializing cover.
-
 ## Depends on
 
 - [Cohomological and Azumaya Brauer groups of a scheme](cohomological-brauer-group-of-a-scheme.md)
