@@ -68,7 +68,7 @@ identifies the ordered waiting-time integral, including final survival, with the
 
 $$I_P(q,m,t)=\sum_{j=0}^m \frac{\exp(-r_jt)}{\prod_{0\le k\le m,\ k\ne j}(r_k-r_j)}.$$
 
-The feasible rates are distinct; $m=0$ gives ordinary survival, with denominator one. -/
+$m=0$ gives ordinary survival, with denominator one. -/
 theorem_wanted intervalMass_eq_spectral (S : DatedTree n) (G : RankedHistory n)
     (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
     intervalMass (epoch S e).1 G q m (epoch S e).2 = spectral (epoch S e).1 G q m (epoch S e).2

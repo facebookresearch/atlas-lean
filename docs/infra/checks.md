@@ -66,7 +66,7 @@ configured to run on every PR and merge group, without filters. It reports a
 link or marker the Lean leaves behind, and whether a graph PR's wiki is in step
 with its own Lean
 ([Maintaining articles](../BLUEPRINT.md#maintaining-articles)).
-Check workflows and Binary64 conformance are path-filtered on PRs. Blueprint
+Check workflows are path-filtered on PRs. Blueprint
 Pages builds `main` every six hours. On a PR, its first job reads the whole diff and
 lets the build run only when the PR changes the wiki (`blueprint/`, but
 modules' sidecars), the import map, the card move ledger, the tooling that

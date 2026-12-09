@@ -8,9 +8,9 @@ the two observations in the noiseless model. The two displayed fields also induc
 fixed, parameter-independent noise law, so the inventory remains statistically unidentified. The difference-of-observations
 reconstruction is a noiseless identity, not an equality for each noisy sample. Nonlinear inversion is outside this result.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Observability in a linear flowsheet model](observability-in-a-linear-flowsheet-model.md)
 

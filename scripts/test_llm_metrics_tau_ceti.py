@@ -687,7 +687,7 @@ class OfficialSuiteTests(unittest.TestCase):
     def test_prepare_and_report_without_the_old_scripts(self) -> None:
         self.prepare_fixture()   # builds the fixture checkout
         scripts, alone, run = Path(evaluation.__file__).resolve().parent, self.root / "alone", self.root / "alone-run"
-        alone.mkdir()   # llm_metrics.py and its helpers, without quality_eval.py or quality_review.py
+        alone.mkdir()   # llm_metrics.py and its helpers, and nothing else of scripts/
         for name in ("llm_metrics.py", "source_diagnostics.py"):
             (alone / name).write_bytes((scripts / name).read_bytes())
         subprocess.run(["cp", "-R", str(scripts / "bump"), str(alone)], check=True)
