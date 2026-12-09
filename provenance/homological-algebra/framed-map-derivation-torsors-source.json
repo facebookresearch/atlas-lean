@@ -1,0 +1,87 @@
+{
+  "source_scope": "Native derivation torsors and affine transport of actual framed and relative extension maps",
+  "source_origin": "Original general MathlibExt APIs for actual framed-map derivation torsors",
+  "source_credit": "Derived here using native Mathlib derivations, torsors, affine maps and actual coefficient-pushout universal equivalences",
+  "client_origin": "Integral coefficient semantic regressions in MathlibExtTest",
+  "actual_public_parent": {
+    "PR": 29524,
+    "head": "357193a478de6907e773c4ee4ff8f2aa01ddd0cd",
+    "branch": "codex/framed-pullback-derivation-automorphisms-20261209"
+  },
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/HomTorsor.lean",
+      "sha256": "55b49c31332ad1112006b432cd569d7152758ffc1d83c1133ce71fe966f5a395",
+      "bytes": 9066,
+      "lines": 201,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/HomTorsorComposition.lean",
+      "sha256": "6882ca976973318f854c17b60cf3da5936f253baab023e5e5fd0b5b3206b611e",
+      "bytes": 9446,
+      "lines": 215,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/HomTorsorNaturality.lean",
+      "sha256": "ea154ad865369c9c42ef515e554686ceedb2645b0b8546488ef055df02be662b",
+      "bytes": 8288,
+      "lines": 178,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/IdentityCoefficientTorsor.lean",
+      "sha256": "e045fa98c2382ad93a8613b9078957c8684661e35051af07c9505d49a416d4a4",
+      "bytes": 3862,
+      "lines": 98,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/RelativeHomTorsor.lean",
+      "sha256": "516fc40bf78f3e1048c68c58dd6b70b31d1570416031bf504283fa1e633aeec7",
+      "bytes": 11887,
+      "lines": 251,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/RelativeHomTorsorComposition.lean",
+      "sha256": "acc4a3d586af4d2f9d18526cbda358ad997f448069261f3971494b990e1f4069",
+      "bytes": 9881,
+      "lines": 214,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Automorphisms/RelativeHomTorsorNaturality.lean",
+      "sha256": "c577fbb990cc9ab39b5e83bbdf09dd3f9299b022ebe4352266cac7e1d39f3eba",
+      "bytes": 13100,
+      "lines": 251,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/SplitMaps.lean",
+      "sha256": "30a9aca8cd86d3c06622bd4e3679f230dba7065db40335b6c74dd91381be3c45",
+      "bytes": 8124,
+      "lines": 184,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/FramedMapDerivationTorsors.lean",
+      "sha256": "dff4e642cbe7a49c009bf5cfadfcb9940b700250efb14b42ed404ff23a717017",
+      "bytes": 10773,
+      "lines": 219,
+      "role": "client"
+    }
+  ],
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Graph": "new",
+  "Native": "UNPERFORMED: compilation of the eight new producers and one new client is pending",
+  "compiled_acceptance": false,
+  "native_validation": {
+    "new_producers": 8,
+    "new_clients": 1,
+    "Lean_lines": 1811,
+    "status": "pending",
+    "GitHub_CI": "pending"
+  }
+}
