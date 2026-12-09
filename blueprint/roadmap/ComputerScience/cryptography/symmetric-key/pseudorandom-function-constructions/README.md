@@ -9,6 +9,7 @@
 - [Extendable prefix-free pseudorandom function](extendable-prefix-free-prf.md)
 - [Prefix-free pseudorandom function](prefix-free-pseudorandom-function.md)
 - [Pseudorandom coins derived from a pseudorandom function](pseudorandom-coins-from-a-prf.md)
+- [RAM model for several independent PRF keys](ram-model-for-several-independent-prf-keys/README.md)
 - [Several independent keys of a pseudorandom function](multi-key-prf-hybrid.md)
 - [Weak pseudorandom function](weak-pseudorandom-function.md)
 - [Prefix-free encoding of messages](prefix-free-encoding.md)
@@ -20,3 +21,4 @@
 - [Selected-product formula for Naor–Reingold evaluation](eval-eq-pow.md)
 - [Injectivity, proper prefixes and the length bound](is-bounded-prefix-free-encoding-iff.md)
 - [Prepending the block count](is-bounded-prefix-free-encoding-prepend.md)
+- [Naor–Reingold construction with evaluation cost and universal hashing](evaluation.md)

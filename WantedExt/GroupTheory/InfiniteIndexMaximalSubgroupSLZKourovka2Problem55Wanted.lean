@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.InfiniteIndexMaximalSubgroupSLZKourovka2Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.55 (V. P.
-Platonov). UnsolvedMath record UM-00700127 (`KOU-2.55`), dataset ulamai/UnsolvedMath v1.8.0.
+Platonov). UnsolvedMath record UM-00700127 (`KOU-2.55`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Maximal subgroups are coatoms of the subgroup lattice; infinite index is `Subgroup.index = 0`. The
 Notebook records only part (b) of Problem 2.55.

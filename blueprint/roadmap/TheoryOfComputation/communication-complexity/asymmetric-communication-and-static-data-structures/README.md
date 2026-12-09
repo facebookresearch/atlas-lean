@@ -10,10 +10,10 @@
 
 - [Asymmetric $\[a, b\]$-protocols](asymmetric-protocol.md)
 
-- [Is One Rectangle](is-one-rectangle.md)
+- [`1`-rectangle of a Boolean function](is-one-rectangle.md)
 
-- [Is ABProtocol](is-abprotocol.md)
+- [Deterministic `[a, b]`-protocol](is-abprotocol.md)
 
-- [Bits Sent](bits-sent.md)
+- [Bits sent by Alice and Bob](bits-sent.md)
 
-- [Is ABProtocol](is-abprotocol-2.md)
+- [Public-coin `[a, b]`-protocol](is-abprotocol-2.md)

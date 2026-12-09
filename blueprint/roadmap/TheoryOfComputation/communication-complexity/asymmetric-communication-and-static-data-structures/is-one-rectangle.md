@@ -1,3 +1,4 @@
-# Is One Rectangle
+# `1`-rectangle of a Boolean function
 
-A rectangle on which the Boolean function is identically `true`.
+A rectangle `A × B` on which the Boolean function
+`f` is identically `true`.
