@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.ComputerScience.OwickiGriesSoundness
+import CSLibExt.ComputerScience.OwickiGriesSoundness
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Tactic.FinCases
 
@@ -28,7 +28,7 @@ Original method: S. Owicki and D. Gries, "An axiomatic proof technique for paral
 Acta Informatica 6(4):319–340, 1976.
 -/
 
-namespace MathlibExtTest.ComputerScience.OwickiGriesSoundness
+namespace CSLibExtTest.ComputerScience.OwickiGriesSoundness
 
 open Cslib.OwickiGries
 
@@ -200,4 +200,4 @@ example : (point (2, 2) [] false).state ∈ post 0 ∧
     (by intro i; fin_cases i <;> simp [point])
   exact ⟨h 0, h 1⟩
 
-end MathlibExtTest.ComputerScience.OwickiGriesSoundness
+end CSLibExtTest.ComputerScience.OwickiGriesSoundness

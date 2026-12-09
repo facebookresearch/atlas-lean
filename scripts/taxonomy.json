@@ -28525,7 +28525,7 @@
   "WantedExt/ComputerScience/OperationalSemanticsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Operational semantics of IMP"},
   "WantedExt/ComputerScience/OrderedFamiliesOfEquivalencesWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "WantedExt/ComputerScience/OutcomeIndistinguishabilityWanted": {"to": "ComputerScience/machine-learning", "title": "Outcome Indistinguishability and Omniprediction"},
-  "WantedExt/ComputerScience/OwickiGriesSoundnessWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
+  "CSLibExt/ComputerScience/OwickiGriesSoundness": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "WantedExt/ComputerScience/PaletteSparsificationWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
   "WantedExt/ComputerScience/ParsingExpressionGrammarsWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Lexing and parsing"},
   "WantedExt/ComputerScience/PartiallyPersistentLinkedStructuresWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "Advanced data structures"},
