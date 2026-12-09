@@ -29699,7 +29699,7 @@
   "WantedExt/Probability/LogarithmicPotentialWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Probability/LongClusterGiantComponentAMR99Problem0044Wanted": {"to": "Probability/percolation/phase-transition", "title": "Giant components in percolation on expanders"},
   "WantedExt/Probability/NoThreeWayMLECollapsingAIMComputationProblem22Wanted": {"to": "Probability/statistical-estimation", "title": "Existence of maximum likelihood estimates in log-linear models"},
-  "WantedExt/Probability/NoiselessGaussianDensityWanted": {"to": "Probability/high-dimensional-probability", "title": "Noiseless Gaussian regression"},
+  "MathlibExt/Probability/NoiselessGaussianDensityNoiselessGaussianModels": {"to": "Probability/high-dimensional-probability", "title": "Noiseless Gaussian regression"},
   "WantedExt/Probability/NoncommutativeKhintchineImprovementAMR27Problem0401Wanted": {"to": "Probability/high-dimensional-probability", "title": "Norms of nonhomogeneous Gaussian random matrices"},
   "WantedExt/Probability/NonuniquenessClusterEndsAMR99Problem0085Wanted": {"to": "Probability/percolation/phase-transition", "title": "Ends of infinite percolation clusters"},
   "WantedExt/Probability/NullRecurrentRenewalRelativeAgeAMR98Problem0001Wanted": {"to": "Probability/point-processes", "title": "Relative age in null recurrent renewal processes"},
