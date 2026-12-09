@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.HierarchicalPoissonContacts
+import Domains.Biology.Epidemiology.HierarchicalPoissonContacts
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FinCases
 

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.AsynchronousHIndexCoreness
+import Domains.Biology.Epidemiology.AsynchronousHIndexCoreness
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Order.Filter.AtTopBot.ModEq
 

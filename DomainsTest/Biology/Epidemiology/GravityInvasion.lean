@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.GravityInvasion
+import Domains.Biology.Epidemiology.GravityInvasion
 
 /-! # Tests for the gravity-type invasion partial likelihood
 

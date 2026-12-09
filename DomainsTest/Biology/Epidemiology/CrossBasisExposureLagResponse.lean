@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.CrossBasisExposureLagResponse
+import Domains.Biology.Epidemiology.CrossBasisExposureLagResponse
 
 /-!
 # Numerical regressions for the cross-basis exposure–lag–response model

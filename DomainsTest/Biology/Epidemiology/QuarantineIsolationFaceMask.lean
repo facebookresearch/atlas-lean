@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.QuarantineIsolationFaceMask
+import Domains.Biology.Epidemiology.QuarantineIsolationFaceMask
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
