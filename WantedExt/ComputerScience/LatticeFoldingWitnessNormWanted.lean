@@ -14,8 +14,8 @@ public import CSLibExt.ComputerScience.AjtaiRelaxedBinding
 /-!
 # Worst-case norm bounds for folding lattice witnesses
 
-Without norm reduction, a binary folding tree has exponential worst-case norm growth,
-while accumulating fresh bounded witnesses has linear worst-case norm growth.
+Without norm reduction, the statement gives an exponential upper bound for binary-tree folding
+and a linear upper bound for folding in fresh bounded witnesses. Neither bound is asserted tight.
 
 Source: Dan Boneh and Binyi Chen, *LatticeFold: A Lattice-Based Folding Scheme and
 Its Applications to Succinct Proof Systems*, ASIACRYPT 2025, IACR ePrint 2024/257,
@@ -42,9 +42,9 @@ can be smaller. Their binding interpretation requires the parameterized Module-S
 setting of `ajtaiRelaxedBinding`.
 
 Norms are `ajtaiVectorNorm`, the maximum coefficient norm of the centered lifts.
-The hypothesis `0 < q` allows the centered-lift norm comparison. Strong sampling
-supplies unit challenge differences; `h𝒞short` separately bounds individual
-challenges. Folding takes place in the modular ring before centering.
+The positive modulus allows the centered-lift norm comparison. Strong sampling requires the
+difference of any two distinct challenges to be a unit. The norm bound on each individual
+challenge is a separate hypothesis. Folding takes place in the modular ring before centering.
 
 Source: Dan Boneh and Binyi Chen, *LatticeFold: A Lattice-Based Folding Scheme and
 Its Applications to Succinct Proof Systems*, ASIACRYPT 2025, IACR ePrint 2024/257,
