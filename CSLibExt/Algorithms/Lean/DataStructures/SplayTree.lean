@@ -1204,9 +1204,9 @@ private theorem splayMax_eq_node_aux {α : Type u} (n : Nat) (t : BinaryTree α)
             refine ⟨hD, ?_⟩
             simp [inorder_node, List.append_assoc, hIrr]
 
-/-- **Characterisation of `splayMax`.** If `splayMax t` is a node, its
-right subtree is empty and its inorder traversal is `inorder l ++ [a]`;
-as a consequence, for an ordered tree the root `a` is the maximum key of `t`. -/
+/-- **Characterisation of `splayMax`.** If `splayMax t` is a node with root
+`a`, left subtree `l` and right subtree `r`, then `r` is empty and the
+inorder traversal of `t` is `inorder l ++ [a]`. -/
 public theorem splayMax_eq_node {α : Type u} {t : BinaryTree α} {l : BinaryTree α}
     {a : α} {r : BinaryTree α} (h : splayMax t = .node a l r) :
     r = .nil ∧ inorder l ++ [a] = inorder t :=
