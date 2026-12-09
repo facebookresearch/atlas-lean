@@ -664,9 +664,8 @@ market of refugee matching with multidimensional knapsack constraints
 is the null locality, and one dimension (`Fin 1`), given by family sizes `size`, all at most `2`,
 capacities `cap`, priorities `prio` and an endowment `endow` that meet the model's conditions, in
 which no mechanism is strategy-proof, individually rational and chain-efficient
-(`Predicates.IsStrategyProof`, `Predicates.IsMechanismIR`, `Predicates.IsMechanismChainEfficient`).
-Since a Pareto-efficient matching has no Pareto-improving chain, no mechanism is strategy-proof,
-individually rational and Pareto-efficient in this market either
+(`Predicates.IsStrategyProof`, `Predicates.IsMechanismIR`, `Predicates.IsMechanismChainEfficient`),
+and none is strategy-proof, individually rational and Pareto-efficient
 (`Predicates.IsMechanismParetoEfficient`: every matching the mechanism selects is one that no
 matching Pareto dominates).
 
@@ -674,8 +673,8 @@ Source: Theorem 1 of D. Delacrétaz, S. D. Kominers and A. Teytelboym, "Matching
 refugee resettlement", *American Economic Review* 113 (2023), 2689–2717 (the published version;
 the version read: the authors' version of September 21, 2020, on A. Teytelboym's homepage,
 Section 4.2, Theorem 1, the remark after it and Corollary 1, which states the Pareto-efficient
-form). The market is the counterexample of the published online appendix, Appendix A, proof of
-Theorem 1 and Figure A.1, with each family's preferences completed by the remaining localities in
+form). The proof uses the counterexample of the published online appendix (Appendix A, proof of
+Theorem 1, Figure A.1), with each family's preferences completed by the remaining localities in
 increasing order and the null locality last. -/
 theorem exists_not_strategyProof_individuallyRational_chainEfficient :
     ∃ (size : Fin 4 → Fin 1 → ℕ) (cap : Fin 5 → Fin 1 → WithTop ℕ)
