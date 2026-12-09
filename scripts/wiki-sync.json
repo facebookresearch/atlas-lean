@@ -197690,6 +197690,7 @@
 "WantedExt.GraphTheory.KhandekarRaoVaziraniCutMatchingGame.cutMatchingGame": "9878d9c87f2daa71",
 "WantedExt.GraphTheory.KhandekarRaoVaziraniCutMatchingGame.edgeExpansion": "145d10826e5d5e2c",
 "WantedExt.GraphTheory.SeymourSecondNeighborhood.seymourSecondOutNeighborhood": "f979f4078110076c",
+"WantedExt.LinearAlgebra.CartanDieudonneWanted.cartan_dieudonne": "ec029c0913c9b564",
 "WantedExt.LinearAlgebra.NearestSemiOrthogonalWanted.IsThinSVD": "d689145298e3ff3b",
 "WantedExt.LinearAlgebra.NearestSemiOrthogonalWanted.nearest_semi_orthogonal": "053ef933418c4256",
 "WantedExt.LinearAlgebra.RealJordanFormWanted.Block": "9025bc6e3540bc8f",
