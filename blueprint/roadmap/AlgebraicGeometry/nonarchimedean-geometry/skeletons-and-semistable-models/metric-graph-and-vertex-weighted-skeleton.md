@@ -8,14 +8,6 @@ More generally, a **metric graph with legs** $\Gamma$ is obtained from a compact
 
 $$g(\Gamma, g) = b_1(\Gamma) + \sum_{x \in \Gamma_0} g(x).$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Matthew Baker, *Specialization of linear systems from curves to graphs*, Algebra & Number Theory 2 (2008), no. 6, 613–653 ([doi:10.2140/ant.2008.2.613](https://doi.org/10.2140/ant.2008.2.613)), Section 1, pp. 616–618.
