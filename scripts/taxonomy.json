@@ -25764,6 +25764,7 @@
   "WantedExt/Biology/DynamicalCompensationWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/Biology/Dynamics/AllelopathicPhytoplanktonFearWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/Dynamics/QuasispeciesLongGenomeWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
+  "WantedExt/Biology/EWeightedBenjaminiHochbergWanted": {"to": "Biology/statistical-genetics/multiple-testing", "title": "Multiple testing with e-value weights"},
   "WantedExt/Biology/EadieHofsteeWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Diagnostic plots and inhibition patterns", "folder": "diagnostic-plots-and-inhibition"},
   "WantedExt/Biology/EcaviarColocalizationWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/Ecology/AdditionalFoodPredatorPestCompetitionWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
