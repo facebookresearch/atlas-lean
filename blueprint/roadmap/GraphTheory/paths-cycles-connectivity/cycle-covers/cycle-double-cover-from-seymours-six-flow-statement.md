@@ -1,6 +1,6 @@
 # Cycle double cover from the nowhere-zero six-flow statement
 
-Assume every finite bridgeless loopless multigraph admits an integer flow with $0<|f(e)|<6$ on each edge and signed conservation at each vertex. Under that assumption every finite bridgeless loopless multigraph has a cycle double cover. The premise is a single universal six-flow statement, not merely a flow supplied on the original graph.
+The statement that, if every finite bridgeless loopless multigraph has a nowhere-zero $6$-flow, then every finite bridgeless loopless multigraph has a cycle double cover. Its premise is Seymour's six-flow statement: every finite bridgeless loopless multigraph $H$ has an orientation of its edges and an integer $f(e)$ on each edge $e$ with $0<|f(e)|<6$ such that at every vertex of $H$ the sum of $f$ over the edges directed out of it equals the sum over the edges directed into it. The premise is this single universal six-flow statement, not merely a flow supplied on the original graph.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ Assume every finite bridgeless loopless multigraph admits an integer flow with $
 
 ## Expansion
 
-Apply the hypothesis on the bridgeless cubic expansion. Check that integer reduction modulo eight preserves conservation and nonzero labels, and formalize the coefficient-group transfer from cyclic order eight to the elementary abelian group of the same order. Then use the flow-to-cover implication.
+Prove that, under the six-flow premise, every finite bridgeless loopless multigraph $G$ has a cycle double cover. Establish that $G$ has a rotation system $R$ and that the cubic expansion of $(G, R)$ is a finite bridgeless loopless multigraph, so that the premise gives it a nowhere-zero $6$-flow; that reducing such a flow modulo $8$ gives a nowhere-zero $\mathbb{Z}/8\mathbb{Z}$-flow, since $0<|f(e)|<6$; and that a finite multigraph with a nowhere-zero flow in one abelian group of order $8$ has one in every abelian group of order $8$, in particular in $(\mathbb{Z}/2\mathbb{Z})^3$. Then apply the statement on cubic expansions listed under Proof depends on.
 
 ## Sources
 
-- [Pinned source: `cycleDoubleCover_of_sixFlow`](https://github.com/openai/cdc-lean/blob/577e9d9ea326d520f80672ee69b830bf1d513df5/CDCLean/Main.lean#L24-L28)
+- P. D. Seymour, "Nowhere-zero 6-flows", J. Combin. Theory Ser. B 30 (1981), no. 2, 130–135: every bridgeless graph has a nowhere-zero $6$-flow.

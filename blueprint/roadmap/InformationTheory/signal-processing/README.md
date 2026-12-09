@@ -14,3 +14,4 @@ Discrete and continuous signals and linear time-invariant systems, sampling and 
 - [Multivariate neural connectivity and spectral Granger causality](multivariate-connectivity-and-spectral-granger/README.md)
 - [Formal hierarchical event-annotation schemas](hierarchical-event-annotation-schemas/README.md)
 - [Blind source separation and independent component analysis](blind-source-separation-and-ica/README.md)
+- [Neural time-frequency and multitaper spectral analysis](neural-time-frequency-and-spectral-analysis/README.md)

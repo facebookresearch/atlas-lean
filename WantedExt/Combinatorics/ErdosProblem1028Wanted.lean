@@ -47,7 +47,11 @@ checked against erdosproblems.com/1028. Upstream `≪`/`≫` is restated as
 `=O[atTop]` (Vinogradov notation is absent here). The four conjoined
 bounds are split into separate targets. -/
 
-/-- The linear lower bound `H n ≥ n / 4` eventually. -/
+/-- **Linear lower bound on the minimal largest imbalance of a two-colouring, as a statement.**
+For $n \ge 1$, let $H(n)$ be the minimum, over all colourings $f$ of the pairs $x < y$ of
+$\{1,\dots,n\}$ with values $f(x,y) \in \{-1, 1\}$, of the largest imbalance
+$\bigl|\sum_{x,y \in X,\ x<y} f(x,y)\bigr|$ of a subset $X \subseteq \{1,\dots,n\}$.
+The statement is that $H(n) \ge n/4$ for all sufficiently large $n$. -/
 def linearLowerBound : Prop :=
   ∀ᶠ n : ℕ in atTop, (n : ℝ) / 4 ≤ (H n : ℝ)
 
