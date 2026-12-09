@@ -5,4 +5,4 @@ COMPLETION TIME (`FMPM2||∑ Cᵢ`).** The reduction is polynomial-time and pres
 every bit string.
 
 For the underlying NP-hardness result: Garey, Johnson and Sethi (1976) (abstract; $F2||\sum C_i$,
-the special case $\mu_j = \{M_j\}$); Brucker (2004) (model).
+the special case $\mu_j = \{M_j\}$).

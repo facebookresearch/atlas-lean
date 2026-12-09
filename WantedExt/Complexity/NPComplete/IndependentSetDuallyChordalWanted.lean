@@ -129,8 +129,7 @@ public theorem_wanted independentSetDuallyChordal_mem_NP :
 and preserves the decision on every bit string.
 
 For the underlying NP-hardness result: Brandstädt, Chepoi and Dragan (1998), §9, p. 73 (the four
-problems of §1, p. 44, via the universal-vertex construction, p. 45); ISGCI (gc_185); Garey and
-Johnson (1979), [GT20] (parent problem). -/
+problems of §1, p. 44, via the universal-vertex construction, p. 45); ISGCI (gc_185). -/
 public theorem_wanted satDec_polyManyOneRed_independentSetDuallyChordal :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec independentSetDuallyChordalDec
