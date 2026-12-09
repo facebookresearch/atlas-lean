@@ -12,6 +12,20 @@ Topology studies spaces, continuous maps, and the structures and invariants that
 
 **[Homotopy Theory](homotopical-algebra/README.md).** Compare models and constructions up to weak equivalence. This route starts with model categories and leads to [simplicial methods](simplicial-homotopy-theory/README.md), [spectra](algebraic-topology/stable-homotopy-theory/README.md), and [chromatic homotopy](algebraic-topology/chromatic-homotopy-theory/README.md). For abstract localization or specific higher-category presentations as such, see [Category Theory](../CategoryTheory/README.md).
 
+### Topological algebra
+
+- [Topological Groups](topological-groups/README.md): compatible group operations, [metrizability](topological-groups/birkhoff-kakutani-metrization.md), and [profinite completion](topological-groups/profinite-completion-of-topological-groups/README.md). For algebraic questions on finite quotients, see [Groups](../GroupTheory/profinite-and-topological-groups/README.md).
+- **Topological Rings.** Ring operations are continuous in the given topology. One source of such a topology is the powers of an ideal; see [adic completion](../RingTheory/local-rings/adic-completion/README.md) in Rings.
+- [Topological Modules](topological-modules/README.md): continuity of scalar multiplication and linear maps, with examples such as the [weak-star topology](topological-modules/weak-star-topology.md). See [Modules](../RingTheory/modules/README.md) for algebraic module theory.
+
+### Locales
+
+[Locales](categorical-topology/README.md#locales) describe spaces by their frames of opens. A continuous map acts on opens by inverse image. See [categories of spaces](categorical-topology/README.md) for how this compares with ordinary topological spaces.
+
+### Sheaves on Spaces
+
+[Sheaves on Spaces](sheaves-on-spaces/README.md) describe how local data glue over open covers. For sheaves on general sites and the associated categories, see [Toposes](../CategoryTheory/topos-theory/README.md).
+
 ### Other routes
 
 [Descriptive set theory](descriptive-set-theory/README.md) includes characterizations of Cantor and Baire spaces and the [Banach–Mazur game](descriptive-set-theory/banach-mazur-game/README.md). [Manifolds and geometric topology](manifolds-geometric-topology/README.md) runs from the
