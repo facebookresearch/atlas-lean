@@ -1,4 +1,4 @@
-# Homotopy groups of spheres
+# Fundamental group of the circle
 
 - [The fundamental group of the circle is infinite cyclic](pi1-circle-mul-equiv-int.md)
 

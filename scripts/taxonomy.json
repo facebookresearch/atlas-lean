@@ -24781,7 +24781,7 @@
   "MathlibExt/Topology/Homotopy/HomotopyGroupTrivial": {"to": "Topology/algebraic-topology", "title": "Homotopy Group Functoriality"},
   "MathlibExt/Topology/Homotopy/SerreFibration": {"to": "Topology/algebraic-topology", "title": "Serre fibrations"},
   "MathlibExt/Topology/Homotopy/SphereSimplyConnected": {"to": "Topology/algebraic-topology", "title": "Simply connected spaces"},
-  "MathlibExt/Topology/HomotopyGroups": {"to": "Topology/algebraic-topology/homotopy-theory", "title": "Homotopy groups of spheres"},
+  "MathlibExt/Topology/HomotopyGroups": {"to": "Topology/algebraic-topology/homotopy-theory", "title": "Fundamental group of the circle", "folder": "homotopy-groups-of-spheres"},
   "MathlibExt/Topology/HouseWithTwoRooms": {"to": "Topology/algebraic-topology", "title": "Contractibility and local contractibility", "folder": "contractible-spaces"},
   "MathlibExt/Topology/Hurewicz": {"to": "Topology/algebraic-topology/homology-cohomology", "title": "Hurewicz theorem"},
   "MathlibExt/Topology/Inside": {"to": "Topology/general-topology", "title": "Bounded components of the complement"},
