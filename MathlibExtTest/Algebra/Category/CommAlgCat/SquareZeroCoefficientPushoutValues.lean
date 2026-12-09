@@ -151,7 +151,8 @@ theorem coefficient_double_detected : doubleCoefficient ≠
   rw [double_one, LinearMap.id_apply] at hv
   exact (by decide : (2 : ZMod 3) ≠ 1) hv
 
-private def firstKernel : ↥firstPushout.ker := (e.pushoutRelativeHom doubleCoefficient).kernelMap three
+private def firstKernel : ↥firstPushout.ker :=
+  (e.pushoutRelativeHom doubleCoefficient).kernelMap three
 private def secondKernel : ↥secondPushout.ker :=
   (firstPushout.pushoutRelativeHom doubleCoefficient).kernelMap firstKernel
 
