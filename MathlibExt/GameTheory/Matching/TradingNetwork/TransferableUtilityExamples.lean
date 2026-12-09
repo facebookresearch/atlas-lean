@@ -107,24 +107,8 @@ private theorem isBlock_of_forall_subset {A Z : Finset (Ω × ℝ)} (hne : Z.Non
 -- The subsets of a set of two elements.
 private theorem subset_pair {α : Type*} [DecidableEq α] {a b : α} {W : Finset α} (h : W ⊆ {a, b}) :
     W = ∅ ∨ W = {a} ∨ W = {b} ∨ W = {a, b} := by
-  by_cases ha : a ∈ W <;> by_cases hb : b ∈ W
-  · refine Or.inr (Or.inr (Or.inr (subset_antisymm h ?_)))
-    intro x hx
-    rcases mem_insert.1 hx with rfl | hx
-    · exact ha
-    · exact (mem_singleton.1 hx) ▸ hb
-  · refine Or.inr (Or.inl (subset_antisymm (fun x hx => ?_) (singleton_subset_iff.2 ha)))
-    rcases mem_insert.1 (h hx) with rfl | hx'
-    · exact mem_singleton_self _
-    · exact absurd ((mem_singleton.1 hx') ▸ hx) hb
-  · refine Or.inr (Or.inr (Or.inl (subset_antisymm (fun x hx => ?_) (singleton_subset_iff.2 hb))))
-    rcases mem_insert.1 (h hx) with rfl | hx'
-    · exact absurd hx ha
-    · exact hx'
-  · refine Or.inl (eq_empty_of_forall_notMem fun x hx => ?_)
-    rcases mem_insert.1 (h hx) with rfl | hx'
-    · exact ha hx
-    · exact hb ((mem_singleton.1 hx') ▸ hx)
+  have := Set.subset_pair_iff_eq.1 (by simpa using coe_subset.2 h : (↑W : Set α) ⊆ {a, b})
+  simpa only [← coe_empty, ← coe_singleton, ← coe_pair, ← coe_insert, coe_inj] using this
 
 omit [DecidableEq I] [DecidableEq Ω] in
 private theorem isFeasible_singleton (c : Ω × ℝ) :
@@ -622,9 +606,9 @@ network with agents `i`, `j`, `k` and `l` and four trades, `ψ` and `ψ̂` sold 
 and `l` value selling both of their trades at `-∞` and anything else at `0`
 (`complementaryInputs`), no outcome is stable, and so there is no competitive equilibrium.
 
-Source's version: Hatfield et al. give the example for Theorem 7 and Corollary 1, ruling out
-outcomes whose trades are `{ψ, ω}`, `{ψ̂}` or `{ω̂}`; the proof here also rules out the other sets
-of trades, by individual rationality or by blocks of the same kinds.
+Source's version: Hatfield et al. give the example for Theorem 7 and Corollary 1, ruling out the
+outcomes in which a seller sells both of its trades and those whose trades are `{ψ, ω}`, `{ψ̂}` or
+`{ω̂}`; the proof here also rules out the other six sets of trades, by blocks of the same kinds.
 
 Source: J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and A. Westkamp, *Stability and
 Competitive Equilibrium in Trading Networks*, Journal of Political Economy 121(5) (2013), 966–1005,
