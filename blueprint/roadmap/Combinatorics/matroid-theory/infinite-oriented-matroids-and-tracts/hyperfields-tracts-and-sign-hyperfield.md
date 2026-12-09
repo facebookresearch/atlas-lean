@@ -10,7 +10,7 @@ $$
 0 \boxplus x = \{x\}, \qquad 1 \boxplus 1 = \{1\}, \qquad (-1) \boxplus (-1) = \{-1\}, \qquad 1 \boxplus (-1) = \{0, 1, -1\}.
 $$
 
-$\mathbb{S}$ is both stringent and doubly distributive. Other canonical examples include the **Krasner hyperfield** $\mathbb{K} = \{0, 1\}$ ($1 \boxplus 1 = \{0, 1\}$) and the **tropical hyperfield** $\mathbb{T}$.
+$\mathbb{S}$ is doubly distributive (Baker–Bowler 2019, §3.13) and stringent (Bowler–Pendavingh 2026, §4.1). Other canonical examples include the **Krasner hyperfield** $\mathbb{K} = \{0, 1\}$ ($1 \boxplus 1 = \{0, 1\}$) and the **tropical hyperfield** $\mathbb{T}$.
 
 **Tract.** A **tract** (Baker–Bowler 2019) is a pair $F = (G, N_G)$ consisting of an abelian group $G$ (written multiplicatively, with $F := G \cup \{0\} \subset \mathbb{N}[G]$) and a subset $N_G \subseteq \mathbb{N}[G]$ (the **null set**) satisfying:
 
@@ -25,7 +25,7 @@ $$
 N_{H^\times} = \left\{\sum_{i=1}^k g_i \in \mathbb{N}[H^\times] : 0 \in g_1 \boxplus \cdots \boxplus g_k\right\},
 $$
 
-and every [Dress–Wenzel fuzzy ring](dress-wenzel-fuzzy-rings.md) $(K; +; \cdot; \varepsilon; K_0)$ defines a tract $(K^*, \pi^{-1}(K_0))$, where $\pi \colon \mathbb{N}[K^*] \to K$ is the canonical additive–multiplicative homomorphism extending the inclusion $K^* \hookrightarrow K$. In particular, the **sign tract** is $\mathbb{S} = (\{+1, -1\}, N_{\mathbb{S}})$ with $N_{\mathbb{S}} = \{0\} \cup \{a(+1) + b(-1) : a, b \ge 1\}$, and $\operatorname{sign} \colon \mathbb{R} \to \mathbb{S}$ is a tract homomorphism.
+and every [Dress–Wenzel fuzzy ring](dress-wenzel-fuzzy-rings.md) $(K; +; \cdot; \varepsilon; K_0)$ defines a tract $(K^*, \pi^{-1}(K_0))$, where $\pi \colon \mathbb{N}[K^*] \to K$ is the canonical additive–multiplicative homomorphism extending the inclusion $K^* \hookrightarrow K$. In particular, the **sign tract** is the tract associated to the sign hyperfield $\mathbb{S}$, and $\operatorname{sign} \colon \mathbb{R} \to \mathbb{S}$ is a tract homomorphism (Anderson 2019, Example 1.8(3)).
 
 ## Depends on
 
@@ -37,6 +37,6 @@ None.
 
 ## Sources
 
-- Matthew Baker and Nathan Bowler, "Matroids over partial hyperstructures", *Advances in Mathematics* 343 (2019), 821–863, <https://doi.org/10.1016/j.aim.2018.12.004>; read as arXiv:1709.09707v2, §§1.1, 2.1–2.4, 2.9, and 3.15, <https://arxiv.org/abs/1709.09707v2>.
+- Matthew Baker and Nathan Bowler, "Matroids over partial hyperstructures", *Advances in Mathematics* 343 (2019), 821–863, <https://doi.org/10.1016/j.aim.2018.12.004>; read as arXiv:1709.09707v2, §§1.1, 2.1–2.4 (Examples 2.10, 2.11, and 2.13), 2.7, 3.13, and Appendix B, <https://arxiv.org/abs/1709.09707v2>.
 - Laura Anderson, "Vectors of matroids over tracts", *Journal of Combinatorial Theory, Series A* 161 (2019), 236–270, <https://doi.org/10.1016/j.jcta.2018.08.002>; read as arXiv:1607.04868v4, §1.1, <https://arxiv.org/abs/1607.04868v4>.
-- Nathan Bowler and Rudi A. Pendavingh, "Perfect matroids over skew hyperfields", *European Journal of Combinatorics* 134 (2026), 104327, <https://doi.org/10.1016/j.ejc.2025.104327>.
+- Nathan Bowler and Rudi A. Pendavingh, "Perfect matroids over skew hyperfields", *European Journal of Combinatorics* 134 (2026), 104327, §4.1 and Corollary 34, <https://doi.org/10.1016/j.ejc.2025.104327>.

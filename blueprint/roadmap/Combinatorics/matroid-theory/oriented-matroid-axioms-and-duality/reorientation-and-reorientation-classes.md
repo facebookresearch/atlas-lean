@@ -18,7 +18,7 @@ on $r$-tuples of distinct elements (and $0$ on tuples with repeated entries).
 
 Reorientation defines an action of the elementary abelian 2-group $(\mathbb{Z}/2\mathbb{Z})^E$ on the set of oriented matroids on $E$: ${}_{\emptyset} M = M$, ${}_{-A}({}_{-B} M) = {}_{-(A \triangle B)} M$, and $({}_{-A} M)^* = {}_{-A}(M^*)$ with respect to the [exact dual](exact-dual-oriented-matroid.md). An orbit $[M] = \{{}_{-A} M : A \subseteq E\}$ under this action is called a **reorientation class**. Geometrically, reorienting a realizable vector configuration $(v_e)_{e \in E}$ on $A$ replaces $v_e$ by $-v_e$ for $e \in A$, leaving the unoriented projective hyperplane arrangement unchanged while flipping the positive half-spaces of hyperplanes in $A$.
 
-Within a reorientation class, an oriented matroid $M$ is **acyclic** if it has no positive signed circuit ($X \in \mathcal{C} \implies X^- \neq \emptyset$, equivalently $(+, \dots, +) \in \mathcal{L}$), and **totally cyclic** if every element $e \in E$ belongs to a positive signed circuit of $M$ (equivalently $(+, \dots, +) \in \mathcal{V}$).
+An oriented matroid $M$ is **acyclic** if it has no positive signed circuit ($X \in \mathcal{C} \implies X^- \neq \emptyset$, equivalently $(+, \dots, +) \in \mathcal{L}$), and **totally cyclic** if every element $e \in E$ belongs to a positive signed circuit of $M$ (equivalently $(+, \dots, +) \in \mathcal{V}$).
 
 ## Depends on
 

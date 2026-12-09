@@ -1,6 +1,6 @@
 # Oriented matroid axioms and duality
 
-Cryptomorphic axiom systems for finite oriented matroids (signed circuits, vectors, covectors, topes, and Grassmann–Plücker chirotopes), exact duality, signed orthogonality, Minty's colored lemma and Farkas dichotomy, deletion and contraction minors, reorientation classes, and worked $U_{3,4}$ and Grassmann–Plücker verification examples.
+Cryptomorphic axiom systems for finite oriented matroids (signed circuits, vectors, covectors, topes, and Grassmann–Plücker chirotopes), exact duality, signed orthogonality, Minty's colored lemma and Farkas dichotomy, deletion and contraction minors, and reorientation classes.
 
 - [Signed sets, composition, and signed orthogonality](signed-sets-composition-and-orthogonality.md)
 - [Signed-circuit axioms for finite oriented matroids](signed-circuit-axioms.md)
@@ -13,8 +13,6 @@ Cryptomorphic axiom systems for finite oriented matroids (signed circuits, vecto
 - [Minty's colored lemma and Farkas property for oriented matroids](minty-colored-lemma-and-farkas-property.md)
 - [Deletion and contraction minors of oriented matroids](deletion-and-contraction-minors.md)
 - [Reorientation and reorientation classes of oriented matroids](reorientation-and-reorientation-classes.md)
-- [Worked capstone: rank-3 oriented matroid $U_{3,4}$, duality, and Farkas dichotomy](worked-capstone-uniform-u34-duality-and-farkas.md)
-- [Strict necessity of the 3-term Grassmann–Plücker chirotope axiom](necessity-of-grassmann-plucker-chirotope-axiom.md)
 
 ## Related topics
 
