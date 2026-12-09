@@ -416,4 +416,129 @@ theorem exists_tendsto_riccatiCostToGo_zero [DecidableEq σ] (hQ : Q.PosSemidef)
     (tendsto_add_atTop_iff_nat 1).2 hlim
   exact ⟨P, hP, tendsto_nhds_unique h1 h2, hlim⟩
 
+/-! ### Stability of the closed loop -/
+
+-- At a positive semidefinite fixed point, `P = (A - B K)ᵀ P (A - B K) + Q + Kᵀ R K`.
+theorem eq_lyapunov_of_fixed (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.PosSemidef)
+    (hfix : riccatiMap A B Q R P = P) :
+    P = (A - B * riccatiGain A B R P)ᵀ * P * (A - B * riccatiGain A B R P) + Q +
+      (riccatiGain A B R P)ᵀ * R * riccatiGain A B R P := by
+  have hS := isUnit_det_of_posSemidef (B := B) hR hP
+  have h := transpose_mul_mul_sub_gain (A := A) (B := B) (R := R) (M := P) hS
+  have e1 : (A - B * riccatiGain A B R P)ᵀ * P * (A - B * riccatiGain A B R P) =
+      Aᵀ * P * (A - B * riccatiGain A B R P) -
+        (riccatiGain A B R P)ᵀ * (Bᵀ * P * (A - B * riccatiGain A B R P)) := by
+    simp only [transpose_sub, transpose_mul, Matrix.sub_mul, Matrix.mul_assoc]
+  rw [h] at e1
+  conv_lhs => rw [← hfix, riccatiMap_eq_add_mul_sub_gain]
+  rw [e1, Matrix.mul_assoc (riccatiGain A B R P)ᵀ R]
+  abel
+
+omit [Fintype ι] [DecidableEq ι] in
+-- Real and imaginary parts of a real matrix applied to a complex vector.
+theorem re_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
+    ((X.map (RCLike.map ℝ ℂ) *ᵥ v) i).re = (X *ᵥ fun j => (v j).re) i := by
+  simp [Matrix.mulVec, dotProduct, Complex.re_sum]
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem im_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
+    ((X.map (RCLike.map ℝ ℂ) *ᵥ v) i).im = (X *ᵥ fun j => (v j).im) i := by
+  simp [Matrix.mulVec, dotProduct, Complex.im_sum]
+
+omit [Fintype ι] [DecidableEq ι] in
+private theorem quad_transpose_mul {κ τ : Type*} [Fintype κ] [Fintype τ] (X : Matrix τ κ ℝ)
+    (Y : Matrix τ τ ℝ) (y : κ → ℝ) : y ⬝ᵥ ((Xᵀ * Y * X) *ᵥ y) = (X *ᵥ y) ⬝ᵥ (Y *ᵥ (X *ᵥ y)) := by
+  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_transpose_mulVec']
+
+-- Under detectability of `(C, A)` with `Q = Cᵀ C`, the closed loop at a positive semidefinite
+-- fixed point is convergent.
+theorem isConvergent_sub_gain [DecidableEq σ] {κ : Type*} [Fintype κ] {C : Matrix κ σ ℝ}
+    (hQ : Q = Cᵀ * C) (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.PosSemidef)
+    (hfix : riccatiMap A B Q R P = P) (hdet : IsDetectable C A) :
+    IsConvergent (A - B * riccatiGain A B R P) := by
+  obtain ⟨L, hL⟩ := hdet
+  have hly := eq_lyapunov_of_fixed hR hP hfix
+  set K := riccatiGain A B R P with hK
+  set Φ := A - B * K with hΦ
+  intro μ hμ
+  by_contra hge'
+  have hge : 1 ≤ ‖μ‖ := not_lt.1 hge'
+  obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
+  have hvΦ : Φ.map (RCLike.map ℝ ℂ) *ᵥ v = μ • v := by
+    simpa [Matrix.toLin'_apply] using hv.apply_eq_smul
+  set a : σ → ℝ := fun j => (v j).re with ha
+  set b : σ → ℝ := fun j => (v j).im with hb
+  have h1 : Φ *ᵥ a = μ.re • a - μ.im • b := by
+    ext i
+    have := congrArg Complex.re (congrFun hvΦ i)
+    rw [re_map_mulVec] at this
+    simpa [Complex.mul_re, a, b] using this
+  have h2 : Φ *ᵥ b = μ.im • a + μ.re • b := by
+    ext i
+    have := congrArg Complex.im (congrFun hvΦ i)
+    rw [im_map_mulVec] at this
+    simp only [Pi.smul_apply, smul_eq_mul, Complex.mul_im] at this
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, a, b]
+    linarith
+  have hsplit : ∀ y : σ → ℝ, y ⬝ᵥ (P *ᵥ y) =
+      (Φ *ᵥ y) ⬝ᵥ (P *ᵥ (Φ *ᵥ y)) + (C *ᵥ y) ⬝ᵥ (C *ᵥ y) + (K *ᵥ y) ⬝ᵥ (R *ᵥ (K *ᵥ y)) := by
+    intro y
+    conv_lhs => rw [hly]
+    rw [Matrix.add_mulVec, Matrix.add_mulVec, dotProduct_add, dotProduct_add, quad_transpose_mul,
+      quad_transpose_mul, hQ, ← Matrix.mulVec_mulVec, dotProduct_transpose_mulVec']
+  have hrot : (Φ *ᵥ a) ⬝ᵥ (P *ᵥ (Φ *ᵥ a)) + (Φ *ᵥ b) ⬝ᵥ (P *ᵥ (Φ *ᵥ b)) =
+      (μ.re * μ.re + μ.im * μ.im) * (a ⬝ᵥ (P *ᵥ a) + b ⬝ᵥ (P *ᵥ b)) := by
+    rw [h1, h2]
+    simp only [Matrix.mulVec_sub, Matrix.mulVec_add, Matrix.mulVec_smul, dotProduct_sub,
+      dotProduct_add, sub_dotProduct, add_dotProduct, smul_dotProduct, dotProduct_smul,
+      smul_eq_mul]
+    ring
+  have hμ1 : 1 ≤ μ.re * μ.re + μ.im * μ.im := by
+    have := Complex.sq_norm μ
+    rw [Complex.normSq_apply] at this
+    nlinarith [norm_nonneg μ]
+  have hPa := quad_nonneg hP a
+  have hPb := quad_nonneg hP b
+  have hCa : 0 ≤ (C *ᵥ a) ⬝ᵥ (C *ᵥ a) := by
+    simp only [dotProduct]; exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+  have hCb : 0 ≤ (C *ᵥ b) ⬝ᵥ (C *ᵥ b) := by
+    simp only [dotProduct]; exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+  have hRa := quad_nonneg hR.posSemidef (K *ᵥ a)
+  have hRb := quad_nonneg hR.posSemidef (K *ᵥ b)
+  have hsa := hsplit a
+  have hsb := hsplit b
+  have hzero : (C *ᵥ a) ⬝ᵥ (C *ᵥ a) + (C *ᵥ b) ⬝ᵥ (C *ᵥ b) + (K *ᵥ a) ⬝ᵥ (R *ᵥ (K *ᵥ a)) +
+      (K *ᵥ b) ⬝ᵥ (R *ᵥ (K *ᵥ b)) = 0 := by nlinarith
+  have hCa0 : C *ᵥ a = 0 := dotProduct_self_eq_zero.1 (by linarith)
+  have hCb0 : C *ᵥ b = 0 := dotProduct_self_eq_zero.1 (by linarith)
+  have hKa0 : K *ᵥ a = 0 := by
+    by_contra hne
+    have := hR.dotProduct_mulVec_pos hne
+    simp only [star_trivial] at this
+    linarith
+  have hKb0 : K *ᵥ b = 0 := by
+    by_contra hne
+    have := hR.dotProduct_mulVec_pos hne
+    simp only [star_trivial] at this
+    linarith
+  have hXa : (A + L * C) *ᵥ a = μ.re • a - μ.im • b := by
+    rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, hCa0, Matrix.mulVec_zero, add_zero, ← h1, hΦ,
+      Matrix.sub_mulVec, ← Matrix.mulVec_mulVec, hKa0, Matrix.mulVec_zero, sub_zero]
+  have hXb : (A + L * C) *ᵥ b = μ.im • a + μ.re • b := by
+    rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, hCb0, Matrix.mulVec_zero, add_zero, ← h2, hΦ,
+      Matrix.sub_mulVec, ← Matrix.mulVec_mulVec, hKb0, Matrix.mulVec_zero, sub_zero]
+  have heq : (A + L * C).map (RCLike.map ℝ ℂ) *ᵥ v = μ • v := by
+    ext i
+    apply Complex.ext
+    · rw [re_map_mulVec, hXa]
+      simp [Complex.mul_re, a, b]
+    · rw [im_map_mulVec, hXb]
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Complex.mul_im, a, b]
+      ring
+  have hev : Module.End.HasEigenvalue (Matrix.toLin' ((A + L * C).map (RCLike.map ℝ ℂ))) μ :=
+    Module.End.hasEigenvalue_of_hasEigenvector
+      (Module.End.hasEigenvector_iff.2
+        ⟨Module.End.mem_eigenspace_iff.2 (by simpa [Matrix.toLin'_apply] using heq), hv.2⟩)
+  exact absurd (hL μ hev) (not_lt.2 hge)
+
 end CSLibExt.MachineLearning.LinearQuadraticRegulator
