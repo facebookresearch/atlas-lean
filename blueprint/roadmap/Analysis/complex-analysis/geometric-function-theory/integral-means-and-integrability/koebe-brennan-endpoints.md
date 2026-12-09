@@ -17,4 +17,5 @@ Check normalization and injectivity using the explicit rational map. Prove logar
 
 ## Sources
 
-- OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BrennanSharp.lean#L36-L38) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/072.md).
+- D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral thesis, Royal Institute of Technology, Stockholm (1999), Section 1.1, <https://www.diva-portal.org/smash/get/diva2:8593/FULLTEXT01.pdf>: "By a change of variables (1.13) can be written in terms of $f=\varphi^{-1}$: $\iint_{\mathbb D}|f'|^{2-q}\,dA<\infty$. (1.14) When $f$ is a Koebe function, and $q\le\frac43$ or $q\ge4$, this integral diverges."
+- H. Hedenmalm and S. Shimorin, "Weighted Bergman spaces and the integral means spectrum of conformal mappings", Duke Mathematical Journal 127(2) (2005), 341–393, Section 1, <https://doi.org/10.1215/s0012-7094-04-12725-3>: of the Koebe function $\kappa(z)=z/(1-z)^2$, "this function is in $\mathcal S$ and maps the disk onto the plane minus the slit $]-\infty,-1/4]$".

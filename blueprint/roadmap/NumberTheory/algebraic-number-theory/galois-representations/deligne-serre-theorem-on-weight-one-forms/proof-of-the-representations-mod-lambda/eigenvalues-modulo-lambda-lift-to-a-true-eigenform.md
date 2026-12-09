@@ -21,7 +21,7 @@ This is the reduction 6.10 of Deligne–Serre, completed in 6.12 by an eigenvect
 type $(k, \varepsilon)$ with coefficients in $\mathcal{O}_\lambda$ form a free $\mathcal{O}_\lambda$-module $M$ of finite
 type on which the $T_p$, $p \nmid N$, act as commuting endomorphisms, and the image of $f$ in $M/\mathfrak{m}_\lambda M$ is
 a nonzero common eigenvector of the $T_p$, $p \nmid N\ell$, with eigenvalues $a_p$.
-[Lifting common eigenvalues](../lifting-common-eigenvalues-over-a-discrete-valuation-ring.md) then gives a discrete
+[Lifting common eigenvalues](lifting-common-eigenvalues-over-a-discrete-valuation-ring.md) then gives a discrete
 valuation ring $\mathcal{O}' \supseteq \mathcal{O}_\lambda$ with $\mathfrak{m}' \cap \mathcal{O}_\lambda = \mathfrak{m}_\lambda$
 and fraction field $K'$ finite over $K$, and a nonzero common eigenvector $f'$ of these $T_p$ in
 $\mathcal{O}' \otimes_{\mathcal{O}_\lambda} M$ with eigenvalues $a'_p \in \mathcal{O}'$ lifting the $a_p$. Embed $K'$ in
@@ -40,7 +40,7 @@ normalized in the same way, whose eigenvalue lies in the valuation ring because 
 ## Proof depends on
 
 - [λ-integral modular forms of type $(k, \varepsilon)$ form a free module stable under the Hecke operators](lambda-integral-modular-forms-of-type-k-epsilon.md), for the module $M$ and the commuting $T_p$
-- [Lifting common eigenvalues from the residue field of a discrete valuation ring](../lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), applied to the $T_p$, $p \nmid N\ell$, on $M$
+- [Lifting common eigenvalues from the residue field of a discrete valuation ring](lifting-common-eigenvalues-over-a-discrete-valuation-ring.md), applied to the $T_p$, $p \nmid N\ell$, on $M$
 
 ## Sources
 

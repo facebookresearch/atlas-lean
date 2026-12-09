@@ -9,6 +9,7 @@ The touched set of any execution on $X$, an optimal one in particular, is an arb
 ## Depends on
 
 - [Arborally satisfied point sets](arborally-satisfied-set.md)
+- [Arborally satisfied superset of an access sequence](is-arborally-satisfied-superset.md)
 - [Point set of an access sequence and touched set of a BST execution](access-point-set.md)
 - [The binary search tree access model](../dynamic-optimality/the-binary-search-tree-access-model.md)
 

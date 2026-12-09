@@ -40,3 +40,4 @@ Single-individual haplotyping phases the heterozygous sites of one diploid genom
 - [Bipartite graph with light self-edges](double-cover-with-self-edges.md)
 - [Weight of a matching of $B^\varepsilon$](matching-weight.md)
 - [Components of a contracted matching](contracted-components.md)
+- [Diploid paths and the size of the diploid path graph](diploid-path-graph-spec.md)

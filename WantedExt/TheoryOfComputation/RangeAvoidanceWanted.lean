@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Cslib.Computability.Circuit.Basic
-public import WantedExt.TheoryOfComputation.SearchProblemsWanted
+public import CSLibExt.Computability.Complexity.SearchProblems
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Logic.Function.DependsOn
 

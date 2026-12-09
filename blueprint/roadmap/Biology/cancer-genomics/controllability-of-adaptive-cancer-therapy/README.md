@@ -886,3 +886,80 @@ Control-theoretic limits of containing a tumour whose drug-resistance trait co-e
 ## Unique optimal drug and nutrient control for a stochastic free-boundary tumour model
 
 - [Unique optimal drug and nutrient control for a stochastic free-boundary tumour model](unique-optimal-drug-nutrient-control.md)
+
+## Probability of acquiring resistance in a growing drug-tolerant population
+
+- [Probability of acquiring resistance by time `T`](acquisition-prob.md)
+- [Probability of acquiring resistance in a growing drug-tolerant population](acquisition-prob-spec.md)
+
+## Glioma under chemotherapy and anti-angiogenic therapy: the glioma-free equilibrium
+
+- [Parameters of the glioma model under chemotherapy and anti-angiogenic therapy](params-8.md)
+- [Chemotherapy kill rate on glial cells](d.md)
+- [Chemotherapy kill rate on sensitive glioma cells](d-2.md)
+- [Chemotherapy kill rate on neurons](d-3.md)
+- [Glial growth rate](glial-rate.md)
+- [The vector field of the glioma model](field-3.md)
+- [Forward solutions](is-solution-4.md)
+- [Chemotherapy level without cells](q.md)
+- [Anti-angiogenic level without cells](y.md)
+- [The glioma-free equilibrium](glioma-free.md)
+- [The Jacobian at the glioma-free equilibrium](jacobian.md)
+- [`E₀` is an equilibrium](field-glioma-free.md)
+- [The Jacobian at `E₀` is lower triangular](jacobian-is-lower-triangular.md)
+- [Eigenvalues of the Jacobian at `E₀`](mem-spectrum-jacobian-iff.md)
+- [Linear stability of `E₀`](is-hurwitz-jacobian-iff.md)
+- [Linearization at `E₀`](has-fderiv-at-field.md)
+- [Local exponential stability of the glioma-free equilibrium](glioma-free-decay.md)
+- [The endothelial condition as a lower bound on the anti-angiogenic infusion](p-lt-iff.md)
+
+## Forward trajectories and bounded controls for the surface-loss model
+
+- [Is Forward Volume](is-forward-volume.md)
+- [Surface Rate](surface-rate.md)
+- [Early Growth](early-growth.md)
+- [Root Profile](root-profile.md)
+- [Admissible Control](admissible-control.md)
+- [Sensitivity](sensitivity.md)
+- [Is Controlled State](is-controlled-state.md)
+- [Terminal Volume](terminal-volume.md)
+
+## Positive equilibria and the resection map for Gompertz growth with surface loss
+
+- [Growth](growth-3.md)
+- [Resection](resection.md)
+
+## Expected pre-existing resistant cells in a birth–death tumour
+
+- [Mutation coins](coins.md)
+- [Law of the mutation coins](coin-law.md)
+- [Resistance mutation at a division](mutates.md)
+- [Resistant potential cells](is-resistant.md)
+- [Law of the tumour with resistance mutations](model-law.md)
+- [Number of sensitive cells](sensitive-count.md)
+- [Number of resistant cells](resistant-count.md)
+- [Mean number of sensitive cells](integral-sensitive-count.md)
+- [Mean number of resistant cells](integral-resistant-count.md)
+- [Mutant inflow integral](integral-mutation-inflow.md)
+- [Resistant mean as an inflow integral](integral-resistant-count-eq-integral.md)
+- [Upper first-order bound on the resistant mean](integral-resistant-count-le.md)
+- [Lower first-order bound on the resistant mean](le-integral-resistant-count.md)
+- [First-order limit of the resistant mean](tendsto-integral-resistant-count-div.md)
+- [First-order resistant number at detection](integral-mutation-inflow-at-detection.md)
+- [Resistant mean at detection: bound and first-order limit](integral-resistant-count-at-detection.md)
+
+## Three-regime optimal dosing in chemo-immunotherapy with Michaelis–Menten saturation
+
+- [Parameters of the chemo-immunotherapy model](params-9.md)
+- [Vector field of the model](field-4.md)
+- [Running cost](running-cost.md)
+- [Hamiltonian](hamiltonian-2.md)
+- [Chemotherapy switching potential](switching-potential-u.md)
+- [Immunotherapy switching potential](switching-potential-v.md)
+- [Pointwise minimizers of the model Hamiltonian, in iff form](hamiltonian-pointwise-minimizers.md)
+- [Vector field of the control-affine (log-kill) model](log-kill-field.md)
+- [Hamiltonian of the control-affine (log-kill) model](log-kill-hamiltonian.md)
+
+## Optimal chemotherapy in a nonlocal transport model of solid tumour growth
+
+- [Optimal chemotherapy in a nonlocal transport model of solid tumor growth](well-posedness-existence-and-optimal-dos.md)

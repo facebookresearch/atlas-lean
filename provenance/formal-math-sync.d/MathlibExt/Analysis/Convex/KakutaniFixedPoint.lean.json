@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Convex/KakutaniFixedPoint.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "85e793ee5cad40595f681c238128b6be38d37d2c36c9250b17f051e49c634959", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 92c22acbe (Analysis: Kakutani's fixed-point theorem from Brouwer). Also: Corrected Lean docstring to match declaration hypotheses. Also: Mark docstring remarks that the declaration does not prove. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "45cfb0994fe7e7dcaf23fa5c413e96c23ed49aea719b866e8bd3eed9b99f43d5"}
+  ]
+}

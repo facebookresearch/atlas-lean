@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/ErdosProblem570Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "685c5d55c4f4c27e3fe6f12b06a0eed7ae225b85943d2394b21550aa3ed3b6cf", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978) Also: adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/570.lean` (commit b82b08faa9006484021c12005ab41287fb2ffb69) after the Meta header.", "upstream_sha256": "697f39a4df82be78494ad16ac4ad79b8caca0e773142240f0beb11738aabb980"}
+  ]
+}

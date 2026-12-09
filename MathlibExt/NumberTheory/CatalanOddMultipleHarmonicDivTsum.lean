@@ -169,19 +169,16 @@ lemma generalizedHyperharmonic_half_eq (k n : ℕ) :
 
 namespace catalan_oddMultipleHarmonic_div_tsum
 
-private lemma zero_one_eq_one (n : ℕ) : generalizedHyperharmonic n 0 (1 : ℂ) = 1 := by
-  have hcard : (Finset.range n).powersetCard n = {Finset.range n} := by
-    ext s
-    simp only [Finset.mem_powersetCard, Finset.mem_singleton]
-    constructor
-    · rintro ⟨hsub, hcard⟩
-      exact Finset.eq_of_subset_of_card_le hsub (by rw [hcard, Finset.card_range])
-    · intro h
-      rw [h]
-      exact ⟨Finset.Subset.refl _, Finset.card_range n⟩
+/-- At depth zero, $H_n^{[r]}(0) = \prod_{j < n} (r + j) / n!$. -/
+private lemma generalizedHyperharmonic_zero_right (n : ℕ) (r : ℂ) :
+    generalizedHyperharmonic n 0 r = (∏ j ∈ Finset.range n, (r + j)) / n.factorial := by
+  have hcard := Finset.powersetCard_self (Finset.range n)
+  rw [Finset.card_range] at hcard
   unfold generalizedHyperharmonic
   simp only [Nat.zero_le, ↓reduceIte, Nat.sub_zero, hcard, Finset.sum_singleton]
-  rw [div_eq_one_iff_eq]
+
+private lemma zero_one_eq_one (n : ℕ) : generalizedHyperharmonic n 0 (1 : ℂ) = 1 := by
+  rw [generalizedHyperharmonic_zero_right, div_eq_one_iff_eq]
   · have h1 : (∏ j ∈ Finset.range n, ((1 : ℂ) + j)) =
         ∏ j ∈ Finset.range n, ((j + 1 : ℕ) : ℂ) := by
       apply Finset.prod_congr rfl; intro j _; push_cast; ring
@@ -193,18 +190,8 @@ private lemma zero_zero_eq_ite (n : ℕ) :
   cases n with
   | zero => simp [generalizedHyperharmonic]
   | succ n =>
-    have hcard : (Finset.range (n + 1)).powersetCard (n + 1) = {Finset.range (n + 1)} := by
-      ext s
-      simp only [Finset.mem_powersetCard, Finset.mem_singleton]
-      constructor
-      · rintro ⟨hsub, hcard⟩
-        exact Finset.eq_of_subset_of_card_le hsub (by rw [hcard, Finset.card_range])
-      · intro h
-        rw [h]
-        exact ⟨Finset.Subset.refl _, Finset.card_range _⟩
     simp only [Nat.succ_ne_zero, ↓reduceIte]
-    unfold generalizedHyperharmonic
-    simp only [Nat.zero_le, ↓reduceIte, Nat.sub_zero, hcard, Finset.sum_singleton]
+    rw [generalizedHyperharmonic_zero_right]
     have hprod : (∏ j ∈ Finset.range (n + 1), ((0 : ℂ) + j)) = 0 := by
       apply Finset.prod_eq_zero (Finset.mem_range.mpr (Nat.zero_lt_succ n))
       simp
@@ -350,6 +337,26 @@ private lemma term_eq (k n : ℕ) (hk : 0 < k) :
     push_cast
     ring_nf
 
+/-- **Duality at $r = 1/2$.** If $\operatorname{Re} t < k + 1$ and the depth-zero Euler sum
+$S_{0,t}(k + 1; 1/2)$ equals $V$, then $S_{k,1/2}(1; 1 - t) = V$, and the series
+$\sum_n H_n^{[1/2]}(k)/(n + 1 - t)$ defining it is summable. -/
+private lemma dual_half (k : ℕ) (t V : ℂ) (ht : t.re < k + 1)
+    (hV : hyperharmonicEulerSum 0 t ((k : ℤ) + 1) (1 / 2) = V) :
+    hyperharmonicEulerSum k (1 / 2 : ℂ) 1 (1 - t) = V ∧
+      Summable (fun n : ℕ => generalizedHyperharmonic n k (1 / 2 : ℂ) /
+        ((n : ℂ) + (1 - t)) ^ (1 : ℤ)) := by
+  have hr : ((1 / 2 : ℂ)).re < (0 : ℕ) + 1 := by norm_num
+  obtain ⟨hs, _, hdual⟩ := hyperharmonicEulerSum_duality k 0 (1 / 2 : ℂ) t hr ht
+  have hval : hyperharmonicEulerSum 0 t ((k : ℤ) + 1) (1 - 1 / 2) = V := by
+    convert hV using 3
+    norm_num
+  refine ⟨?_, ?_⟩
+  · convert hdual.trans hval using 2
+    norm_num
+  · apply (summable_nat_add_iff k).mp
+    refine hs.congr fun n => ?_
+    rw [show (((0 : ℕ) : ℤ) + 1) = 1 by norm_num]
+
 private lemma dual_values (k : ℕ) (hk : 0 < k) :
     hyperharmonicEulerSum k (1 / 2 : ℂ) 1 0 =
         (2 ^ (k + 1) - 1) * riemannZeta ((k + 1 : ℕ) : ℂ) ∧
@@ -358,49 +365,10 @@ private lemma dual_values (k : ℕ) (hk : 0 < k) :
         ((n : ℂ) + 0) ^ (1 : ℤ)) ∧
       Summable (fun n : ℕ => generalizedHyperharmonic n k (1 / 2 : ℂ) /
         ((n : ℂ) + 1) ^ (1 : ℤ)) := by
-  have hr : ((1 / 2 : ℂ)).re < (0 : ℕ) + 1 := by
-    have h : ((1 / 2 : ℂ)).re = (1 / 2 : ℝ) := by simp
-    rw [h]
-    norm_num
-  have ht1 : ((1 : ℂ)).re < (k : ℕ) + 1 := by
-    have h : ((1 : ℂ)).re = (1 : ℝ) := by simp
-    rw [h]
-    have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-    linarith
-  have ht0 : ((0 : ℂ)).re < (k : ℕ) + 1 := by
-    have h : ((0 : ℂ)).re = (0 : ℝ) := by simp
-    rw [h]
-    have hk0 : (0 : ℝ) ≤ (k : ℝ) := by exact_mod_cast Nat.zero_le k
-    linarith
-  obtain ⟨hs1, _, hdual1⟩ := hyperharmonicEulerSum_duality k 0 (1 / 2 : ℂ) 1 hr ht1
-  obtain ⟨hs0, _, hdual0⟩ := hyperharmonicEulerSum_duality k 0 (1 / 2 : ℂ) 0 hr ht0
-  have hval1' : hyperharmonicEulerSum 0 (1 : ℂ) ((k : ℤ) + 1) (1 - 1 / 2) =
-      (2 ^ (k + 1) - 1) * riemannZeta ((k + 1 : ℕ) : ℂ) := by
-    convert eulerSum_zero_one_half k hk using 3
-    norm_num
-  have hval0' : hyperharmonicEulerSum 0 (0 : ℂ) ((k : ℤ) + 1) (1 - 1 / 2) =
-      (2 : ℂ) ^ (k + 1) := by
-    convert eulerSum_zero_zero_half k using 3
-    norm_num
-  have hA : hyperharmonicEulerSum k (1 / 2 : ℂ) 1 0 =
-      (2 ^ (k + 1) - 1) * riemannZeta ((k + 1 : ℕ) : ℂ) := by
-    have h := hdual1.trans hval1'
-    convert h using 3 <;> norm_num
-  have hB : hyperharmonicEulerSum k (1 / 2 : ℂ) 1 1 = (2 : ℂ) ^ (k + 1) := by
-    have h := hdual0.trans hval0'
-    convert h using 3 <;> norm_num
-  have hsumm0 : Summable (fun n : ℕ => generalizedHyperharmonic n k (1 / 2 : ℂ) /
-      ((n : ℂ) + 0) ^ (1 : ℤ)) := by
-    apply (summable_nat_add_iff k).mp
-    refine hs1.congr fun n => ?_
-    rw [show (1 - 1 : ℂ) = 0 by norm_num,
-      show (((0 : ℕ) : ℤ) + 1) = 1 by norm_num]
-  have hsumm1 : Summable (fun n : ℕ => generalizedHyperharmonic n k (1 / 2 : ℂ) /
-      ((n : ℂ) + 1) ^ (1 : ℤ)) := by
-    apply (summable_nat_add_iff k).mp
-    refine hs0.congr fun n => ?_
-    rw [show (1 - 0 : ℂ) = 1 by norm_num,
-      show (((0 : ℕ) : ℤ) + 1) = 1 by norm_num]
+  obtain ⟨hA, hsumm0⟩ := dual_half k 1 _ (by simpa using hk) (eulerSum_zero_one_half k hk)
+  obtain ⟨hB, hsumm1⟩ := dual_half k 0 _ (by simp; positivity) (eulerSum_zero_zero_half k)
+  rw [sub_self] at hA hsumm0
+  rw [sub_zero] at hB hsumm1
   exact ⟨hA, hB, hsumm0, hsumm1⟩
 
 end catalan_oddMultipleHarmonic_div_tsum

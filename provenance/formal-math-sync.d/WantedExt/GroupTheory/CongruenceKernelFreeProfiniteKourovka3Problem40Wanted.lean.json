@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CongruenceKernelFreeProfiniteKourovka3Problem40Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a70b706471430aca7578333b5b6dcb139f4a706b92d5be3ac6b17904b5ed399", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f8fa3310e429f6949e68179b2f3b992168b5be47b43fe378bdac70bb32d4d84c"}
+  ]
+}

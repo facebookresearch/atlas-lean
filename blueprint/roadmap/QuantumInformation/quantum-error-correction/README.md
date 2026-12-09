@@ -26,3 +26,4 @@ The topics follow the order of Preskill's lecture notes (Chapter 7): the Knillâ€
 - [Stabilizer codes: correctability criterion and distance](stabilizer-codes-correctability-criterion-and-distance.md)
 - [Asymptotically Good Quantum LDPC Codes and Quantum Tanner Codes](asymptotically-good-quantum-ldpc-codes/README.md)
 - [Homological Quantum LDPC Codes and the Square-Root Distance Barrier](homological-quantum-ldpc-codes/README.md)
+- [Decoding and thresholds for surface and LDPC codes](decoding-and-thresholds-for-surface-and-ldpc-codes/README.md)

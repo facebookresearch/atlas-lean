@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Euclidean/NapoleonTheorem.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d7e8a3c96b6ed91c726c5abf78840a6bf114da5c01cc2928c380016fc636251a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a37ea06098403cfe38f3716ee37ca9c81ce51d22893b50d8f1301bc4250a0d3c"}
+  ]
+}

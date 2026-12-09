@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NilpotentInjectorConjugatesKourovka19Problem37Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d4a09bd89d037ea871eabbc981c3d7f8dd189756aa104bb2c5097f0064871609", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "aa81bb410ad531855dc79eaf0a891419fab140752fa21f56256cf8a69ec20160"}
+  ]
+}

@@ -1,4 +1,4 @@
-# Lamplighter group algebras are not Ore
+# Negation of Kourovka Problem 12.47 on Ore lamplighter group algebras, as a statement
 
 For every field $k$ and every prime $p$, the group
 algebra $k[\mathbb{Z}/p \wr \mathbb{Z}]$ of the lamplighter group $\mathbb{Z}/p \wr \mathbb{Z}$
@@ -6,7 +6,7 @@ does not satisfy the right Ore condition for its non-zero-divisors: there are $s
 with $s$ a non-zero-divisor, such that $sy = tx$ holds for no $x$ and $y$ with $x$ a
 non-zero-divisor.
 
-Resolved false: Linnell, Lück and Schick (Theorem 3, with W. Dicks's argument) prove that $kG$ is
+Linnell, Lück and Schick (Theorem 3, with W. Dicks's argument) prove that $kG$ is
 not an Ore ring for every field $k$ and every group $G$ containing $H \wr \mathbb{Z}$ with
 $H \ne 1$ finite, in particular for $G = \mathbb{Z}/p \wr \mathbb{Z}$ and every prime $p$; the
 Kourovka Archive answers 12.47 "No, it does not".

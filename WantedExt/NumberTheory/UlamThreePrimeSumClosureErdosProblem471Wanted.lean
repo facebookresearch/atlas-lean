@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.UlamThreePrimeSumClosureErdosProblem471Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #471, https://www.erdosproblems.com/471 (status
-PROVED). UnsolvedMath record UM-30006886 (`EP-471`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006886 (`EP-471`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Qᵢ = ulamStep^[i] Q₀`; "arbitrarily large" is unbounded cardinality. Ulam's specific question about
 `Q₀ = {3, 5, 7, 11}` appears in the page commentary, not in the recorded problem.
