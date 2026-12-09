@@ -12,13 +12,13 @@ $$qT = N(L - K),$$
 so each ungapped segment contains on average exactly $K$ neutral sites.
 3. Hence the expected number of neutral sites per ungapped segment that contains functional material lies between $K$ and $2K$, depending on clustering. Combining this with the excess $\sigma$ of long ungapped segments over the neutral geometric law gives an upper bound on indel-purified DNA (attribute all excess to selection, assume high clustering, overhang $K$) and a lower bound (subtract the excess seen in neutrally evolving ancestral repeats, assume isolation, overhang $2K$).
 
-## Depends on
-
-- [Geometric intergap lengths under the neutral indel model](geometric-intergap-lengths-under-the-neutral-indel-model.md)
-
 ## Expansion
 
 For item 1, by the memorylessness of the geometric law, the distance from either end of a functional segment to the nearest neutral indel outward has mean $K$. For item 2, the region would carry $T/K$ indels without selection and carries $n = (1 - q)T/K$ after purification, so $L = T/n = K/(1 - q)$, i.e. $q = 1 - K/L$; then $qT = qNL = (1 - K/L)NL = N(L - K)$. Applied to human–mouse alignments this yields between about 2.6% and 3.25% of human euchromatin under indel-purifying selection (roughly 79 to 100 Mb), and ungapped-segment length thresholds chosen per G+C stratum identify candidate functional segments at a controlled false discovery rate.
+
+Statement prerequisites:
+
+- [Geometric intergap lengths under the neutral indel model](geometric-intergap-lengths-under-the-neutral-indel-model.md)
 
 ## Sources
 
