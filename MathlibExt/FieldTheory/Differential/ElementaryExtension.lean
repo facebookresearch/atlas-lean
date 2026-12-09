@@ -36,6 +36,8 @@ extension `(E, D) ⊇ (F, D)` is a field `E` with `[Differential E]`, `[Algebra 
   `ℚ`.
 * `Differential.map_constants_eq_iff_containConstants`: an extension has the same constants as `F`
   exactly when every constant of the extension lies in `F`.
+* `Differential.isElementaryExtension_of_finiteDimensional`: in characteristic `0`, a
+  finite-dimensional differential field extension is elementary.
 
 ## Implementation notes
 
@@ -54,9 +56,9 @@ extension `(E, D) ⊇ (F, D)` is a field `E` with `[Differential E]`, `[Algebra 
 * Mathlib's `IsLiouville F K` (`Mathlib/FieldTheory/Differential/Liouville.lean`) states that every
   `a ∈ F` written as `∑ cᵢ * logDeriv uᵢ + v′`, with constants `cᵢ ∈ F` and `uᵢ, v ∈ K`, can be
   written so with `uᵢ, v ∈ F`; `isLiouville_of_finiteDimensional` proves it for finite-dimensional
-  `K`. Rosenlicht's theorem concludes such a representation, with `uᵢ, v ∈ F`, of an `f ∈ F` with an
-  elementary antiderivative in the sense of `HasElementaryAntiderivative`. This module proves
-  neither that theorem nor its converse.
+  `K` over `F` of characteristic `0`. Rosenlicht's theorem concludes such a representation, with
+  `uᵢ, v ∈ F`, of an `f ∈ F` with an elementary antiderivative in the sense of
+  `HasElementaryAntiderivative`. This module proves neither that theorem nor its converse.
 
 ## References
 
@@ -182,19 +184,25 @@ theorem map_constants_eq_iff_containConstants [Differential F] [DifferentialAlge
       rw [map_zero, ← deriv_algebraMap, hx]
 
 -- The trivial tower: `E` adjoins nothing to `F` when `F → E` is onto.
-theorem isElementaryExtension_of_bot_eq_top [Differential F] [DifferentialAlgebra F E]
+private theorem isElementaryExtension_of_bot_eq_top [Differential F] [DifferentialAlgebra F E]
     (h : (⊥ : IntermediateField F E) = ⊤) : IsElementaryExtension F E :=
   ⟨0, fun _ => ⊤, h.symm, rfl, fun _ _ _ => mem_top, fun i => i.elim0⟩
 
 -- The intermediate field `⊥`, the image of `F`, is closed under the derivation.
-theorem deriv_mem_bot [Differential F] [DifferentialAlgebra F E] {x : E}
+private theorem deriv_mem_bot [Differential F] [DifferentialAlgebra F E] {x : E}
     (hx : x ∈ (⊥ : IntermediateField F E)) : x′ ∈ (⊥ : IntermediateField F E) := by
   obtain ⟨a, rfl⟩ := mem_bot.mp hx
   rw [deriv_algebraMap]
   exact IntermediateField.algebraMap_mem _ _
 
--- A finite-dimensional extension in characteristic `0` is elementary: one algebraic generator, a
--- primitive element.
+/-- **Finite extensions are elementary.** Let $(F, D)$ be a differential field of characteristic
+$0$ and $(E, D) \supseteq (F, D)$ a differential field extension with $E$ finite-dimensional over
+$F$. Then $(E, D)$ is an elementary extension of $(F, D)$.
+
+Source: derived here, from the primitive element theorem, for the elementary differential extension
+fields of M. Rosenlicht, "Liouville's theorem on functions with elementary integrals", *Pacific
+Journal of Mathematics* 24 (1968), 153–161, read in the PDF on the Mathematical Sciences Publishers
+web site: pp. 153–154. -/
 theorem isElementaryExtension_of_finiteDimensional [Differential F] [DifferentialAlgebra F E]
     [CharZero F] [FiniteDimensional F E] : IsElementaryExtension F E := by
   obtain ⟨θ, hθ⟩ := Field.exists_primitive_element F E
