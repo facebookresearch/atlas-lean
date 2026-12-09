@@ -11,7 +11,7 @@
 
     $$\sum_{c \in \Sigma} \mathrm{app}_{cn}(q \cdot c, U) \ne 1 \quad \text{or} \quad \sum_{c \in \Sigma} \mathrm{app}_{cn}(c \cdot q, U) \ne 1.$$
 
-Without reverse complements and with $a = 1$, these conditions describe exactly the maximal unitigs of the edge-centric de Bruijn graph of $R$ (nodes are $(k-1)$-mers, edges are the $k$-mers of $R$) when no connected component of that graph is a cycle whose nodes all have in- and out-degree one: unitigs are paths whose internal nodes have in- and out-degree one, and the maximal ones partition the $k$-mers of $R$. A component that is such a cycle is a maximal unitig, but every $(k-1)$-mer on it has exactly one successor and one predecessor, so condition 3 fails at the ends of every string spelling it, and no set $U$ satisfies the conditions. For example, $R = \{ACA\}$ with $k = 2$ gives the cycle $A \to C \to A$.
+Without reverse complements and with $a = 1$, these conditions describe exactly the maximal unitigs of the edge-centric de Bruijn graph of $R$ (nodes are $(k-1)$-mers, one edge per distinct $k$-mer of $R$) when no connected component of that graph is a cycle whose nodes all have in- and out-degree one: a unitig is a path containing at least one edge, with no repeated node except possibly its first and last, whose internal nodes have in-degree and out-degree one, and the maximal unitigs partition the $k$-mers of $R$. A component that is such a cycle is a maximal unitig, but every $(k-1)$-mer on it has exactly one successor and one predecessor, so condition 3 fails at the ends of every string spelling it, and no set $U$ satisfies the conditions. For example, $R = \{ACA\}$ with $k = 2$ gives the cycle $A \to C \to A$.
 
 ## Depends on
 
@@ -23,7 +23,7 @@ Condition 1 makes $U$ a spectrum-preserving string set for the solid $k$-mers. C
 
 ## Remarks
 
-The source introduces the conditions without reverse complements as "an equivalent string-centric definition of the set U of maximal unitigs", imposing maximality by stating "that a (k − 1)-mer is a prefix or a suffix of a unitig if and only if it is either branching, a sink, or a source" (Methods, "Preliminaries", before Definition 1). The equivalence fails for a component that is a cycle of nodes with in- and out-degree one, which the source's graph definition counts as a maximal unitig; the statement above excludes such components.
+The source introduces the conditions without reverse complements as "an equivalent string-centric definition of the set U of maximal unitigs", imposing maximality by stating "that a (k − 1)-mer is a prefix or a suffix of a unitig if and only if it is either branching, a sink, or a source" (Methods, "Preliminaries", before Definition 1).
 
 ## Sources
 
