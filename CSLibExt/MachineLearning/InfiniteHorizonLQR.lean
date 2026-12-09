@@ -277,4 +277,144 @@ theorem lqrInfiniteCost_eq_add {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q 
     hd.tsum_eq, ← ENNReal.ofReal_add (quadForm_nonneg hP x₀) hd0, add_sub_cancel,
     lqrInfiniteCost_eq_ofReal_tsum hQ hR.posSemidef hs]
 
+-- The equality case: the cost equals `x₀ᵀ P x₀` exactly for the feedback input.
+theorem lqrInfiniteCost_eq_iff {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q : Matrix σ σ ℝ}
+    {R : Matrix ι ι ℝ} (hQ : Q.PosSemidef) (hR : R.PosDef) {P : Matrix σ σ ℝ}
+    (hP : P.PosSemidef) (hfix : riccatiMap A B Q R P = P)
+    (hlim : Tendsto (riccatiCostToGo A B Q R 0) atTop (𝓝 P)) {x₀ : σ → ℝ} {u : ℕ → ι → ℝ}
+    (hJ : lqrInfiniteCost A B Q R x₀ u < ⊤) :
+    lqrInfiniteCost A B Q R x₀ u = ENNReal.ofReal (x₀ ⬝ᵥ (P *ᵥ x₀)) ↔
+      ∀ k, u k = -(riccatiGain A B R P *ᵥ lqrState A B x₀ u k) := by
+  have hS := posDef_add_of_posSemidef (B := B) hR hP
+  rw [lqrInfiniteCost_eq_add hQ hR hP hfix hlim hJ]
+  have key : ∀ T : ℝ≥0∞, ENNReal.ofReal (x₀ ⬝ᵥ (P *ᵥ x₀)) + T = ENNReal.ofReal (x₀ ⬝ᵥ (P *ᵥ x₀)) ↔
+      T = 0 := fun T => by
+    constructor
+    · intro h
+      exact (ENNReal.add_right_inj ENNReal.ofReal_ne_top).1 (h.trans (add_zero _).symm)
+    · intro h
+      rw [h, add_zero]
+  rw [key, tsum_eq_zero_iff]
+  refine forall_congr' fun k => ?_
+  rw [ENNReal.ofReal_eq_zero, ← add_eq_zero_iff_eq_neg]
+  constructor
+  · intro h
+    by_contra hne
+    have := hS.dotProduct_mulVec_pos hne
+    simp only [star_trivial] at this
+    linarith
+  · intro h
+    rw [h, Matrix.mulVec_zero, dotProduct_zero]
+
+/-! ### The Stein series -/
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem summable_steinSeries [DecidableEq σ] {Φ : Matrix σ σ ℝ} (hΦ : IsConvergent Φ)
+    (W : Matrix σ σ ℝ) : Summable fun k : ℕ => Φᵀ ^ k * W * Φ ^ k := by
+  obtain ⟨C, r, hC, hr0, hr1, hb⟩ := hΦ.exists_abs_pow_le
+  have hW : 0 ≤ ∑ a, ∑ b, |W a b| := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+    abs_nonneg _
+  have hr2 : r ^ 2 < 1 := by nlinarith
+  refine Pi.summable.2 fun i => Pi.summable.2 fun j => ?_
+  refine Summable.of_norm_bounded
+    ((summable_geometric_of_lt_one (pow_nonneg hr0 2) hr2).mul_left (C ^ 2 * ∑ a, ∑ b, |W a b|))
+    fun k => ?_
+  rw [Real.norm_eq_abs, ← transpose_pow]
+  calc |((Φ ^ k)ᵀ * W * Φ ^ k) i j| = |∑ b, (∑ a, (Φ ^ k) a i * W a b) * (Φ ^ k) b j| := by
+        simp only [Matrix.mul_apply, Matrix.transpose_apply]
+    _ ≤ ∑ b, ∑ a, |(Φ ^ k) a i| * |W a b| * |(Φ ^ k) b j| := by
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun b _ => ?_)
+        rw [abs_mul]
+        calc |∑ a, (Φ ^ k) a i * W a b| * |(Φ ^ k) b j| ≤
+              (∑ a, |(Φ ^ k) a i * W a b|) * |(Φ ^ k) b j| :=
+              mul_le_mul_of_nonneg_right (Finset.abs_sum_le_sum_abs _ _) (abs_nonneg _)
+          _ = ∑ a, |(Φ ^ k) a i| * |W a b| * |(Φ ^ k) b j| := by
+              rw [Finset.sum_mul]
+              exact Finset.sum_congr rfl fun a _ => by rw [abs_mul]
+    _ ≤ ∑ b, ∑ a, C * r ^ k * |W a b| * (C * r ^ k) := by
+        refine Finset.sum_le_sum fun b _ => Finset.sum_le_sum fun a _ => ?_
+        exact mul_le_mul (mul_le_mul_of_nonneg_right (hb k a i) (abs_nonneg _)) (hb k b j)
+          (abs_nonneg _) (mul_nonneg (mul_nonneg hC (pow_nonneg hr0 k)) (abs_nonneg _))
+    _ = C ^ 2 * ∑ a, ∑ b, |W a b| * (r ^ 2) ^ k := by
+        rw [Finset.sum_comm, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun b _ => ?_
+        rw [← pow_mul, mul_comm 2 k, pow_mul]
+        ring
+    _ = C ^ 2 * (∑ a, ∑ b, |W a b|) * (r ^ 2) ^ k := by
+        rw [mul_assoc]
+        congr 1
+        rw [Finset.sum_mul]
+        exact Finset.sum_congr rfl fun a _ => (Finset.sum_mul _ _ _).symm
+
+omit [Fintype ι] [DecidableEq ι] in
+-- The Stein series solves `X = Φᵀ X Φ + W`.
+theorem steinSeries_eq [DecidableEq σ] {Φ : Matrix σ σ ℝ} (hΦ : IsConvergent Φ)
+    (W : Matrix σ σ ℝ) : steinSeries Φ W = Φᵀ * steinSeries Φ W * Φ + W := by
+  have hs := summable_steinSeries hΦ W
+  have hdef : steinSeries Φ W = ∑' k : ℕ, Φᵀ ^ k * W * Φ ^ k := rfl
+  have h2 : ∑' k : ℕ, Φᵀ ^ (k + 1) * W * Φ ^ (k + 1) = Φᵀ * steinSeries Φ W * Φ := by
+    rw [hdef, ← hs.tsum_mul_left Φᵀ, ← (hs.mul_left Φᵀ).tsum_mul_right Φ]
+    refine tsum_congr fun k => ?_
+    rw [pow_succ', pow_succ]
+    simp only [Matrix.mul_assoc]
+  calc steinSeries Φ W = Φᵀ ^ 0 * W * Φ ^ 0 + ∑' k : ℕ, Φᵀ ^ (k + 1) * W * Φ ^ (k + 1) := by
+        rw [hdef]; exact hs.tsum_eq_zero_add
+    _ = Φᵀ * steinSeries Φ W * Φ + W := by
+        rw [h2]; simp [add_comm]
+
+omit [Fintype ι] [DecidableEq ι] in
+-- The Stein series is the only solution of `X = Φᵀ X Φ + W`.
+theorem eq_steinSeries [DecidableEq σ] {Φ : Matrix σ σ ℝ} (hΦ : IsConvergent Φ)
+    {W X : Matrix σ σ ℝ} (hX : X = Φᵀ * X * Φ + W) : X = steinSeries Φ W := by
+  set D := X - steinSeries Φ W with hD
+  have hstep : D = Φᵀ * D * Φ := by
+    have h := steinSeries_eq hΦ W
+    rw [hD, Matrix.mul_sub, Matrix.sub_mul]
+    conv_lhs => rw [hX, h]
+    abel
+  have hpow : ∀ k : ℕ, D = (Φ ^ k)ᵀ * D * Φ ^ k := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      calc D = (Φ ^ k)ᵀ * D * Φ ^ k := ih
+        _ = (Φ ^ k)ᵀ * (Φᵀ * D * Φ) * Φ ^ k := by rw [← hstep]
+        _ = (Φ ^ (k + 1))ᵀ * D * Φ ^ (k + 1) := by
+          rw [show (Φ ^ (k + 1))ᵀ = (Φ ^ k)ᵀ * Φᵀ by rw [pow_succ', transpose_mul],
+            show Φ ^ (k + 1) = Φ * Φ ^ k from pow_succ' Φ k]
+          simp only [Matrix.mul_assoc]
+  have hlim : Tendsto (fun k : ℕ => (Φ ^ k)ᵀ * D * Φ ^ k) atTop
+      (𝓝 ((0 : Matrix σ σ ℝ)ᵀ * D * 0)) :=
+    ((((continuous_id.matrix_transpose).tendsto 0).comp hΦ.tendsto_pow).mul tendsto_const_nhds).mul
+      hΦ.tendsto_pow
+  have hconst : Tendsto (fun _ : ℕ => D) atTop (𝓝 ((0 : Matrix σ σ ℝ)ᵀ * D * 0)) :=
+    hlim.congr fun k => (hpow k).symm
+  have h0 := tendsto_nhds_unique tendsto_const_nhds hconst
+  rw [Matrix.mul_zero] at h0
+  exact sub_eq_zero.1 h0
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem transpose_steinSeries [DecidableEq σ] {Φ W : Matrix σ σ ℝ} (hW : Wᵀ = W) :
+    (steinSeries Φ W)ᵀ = steinSeries Φ W := by
+  change (∑' k : ℕ, Φᵀ ^ k * W * Φ ^ k)ᵀ = ∑' k : ℕ, Φᵀ ^ k * W * Φ ^ k
+  rw [Matrix.transpose_tsum]
+  refine tsum_congr fun k => ?_
+  rw [transpose_mul, transpose_mul, hW, transpose_pow, transpose_pow, transpose_transpose,
+    Matrix.mul_assoc]
+
+omit [Fintype ι] [DecidableEq ι] in
+-- Quadratic forms of the Stein series are the sums of the quadratic forms of its terms.
+theorem hasSum_quad_steinSeries [DecidableEq σ] {Φ : Matrix σ σ ℝ} (hΦ : IsConvergent Φ)
+    (W : Matrix σ σ ℝ) (x : σ → ℝ) :
+    HasSum (fun k : ℕ => x ⬝ᵥ ((Φᵀ ^ k * W * Φ ^ k) *ᵥ x)) (x ⬝ᵥ (steinSeries Φ W *ᵥ x)) := by
+  let g : Matrix σ σ ℝ →+ ℝ :=
+    { toFun := fun M => x ⬝ᵥ (M *ᵥ x)
+      map_zero' := by simp
+      map_add' := fun M N => by simp [Matrix.add_mulVec, dotProduct_add] }
+  have hg : Continuous g :=
+    continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const)
+  exact (summable_steinSeries hΦ W).hasSum.map g hg
+
 end CSLibExt.MachineLearning.LinearQuadraticRegulator
