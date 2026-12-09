@@ -10,15 +10,6 @@ $$\tilde Z = (I - \tilde P + e\tilde\pi^{\mathsf T})^{-1} = \Big[I - \frac{(\pi^
 
 $$\tilde\pi^{\mathsf T} = \pi^{\mathsf T} + \frac{\pi_x}{1 - (p_{\tilde x} - p_x)^{\mathsf T}z_x}\,(p_{\tilde x} - p_x)^{\mathsf T}Z.$$
 
-## Expansion
-
-For the perturbation theorem, write $\tilde\pi^{\mathsf T}(I - \tilde P) = 0$ as $\tilde\pi^{\mathsf T}(I - P) = (\tilde\pi^{\mathsf T}a)\,b^{\mathsf T}$; multiplying by $Z$ and using $(I-P)Z = I - e\pi^{\mathsf T}$, $b^{\mathsf T}e = 0$ and $\tilde\pi^{\mathsf T}e = 1$ gives $\tilde\pi^{\mathsf T} = \pi^{\mathsf T} + (\tilde\pi^{\mathsf T}a)\,b^{\mathsf T}Z$; solving for the scalar $\tilde\pi^{\mathsf T}a$ yields the formula.
-
-Proof prerequisites:
-
-- [Existence of a stationary distribution](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
-- [Uniqueness of the stationary distribution of a primitive chain](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
-
 ## Sources
 
 - X. Qian, I. Ivanov, N. Ghaffari, E. R. Dougherty, "Intervention in gene regulatory networks via greedy control policies based on long-run behavior", BMC Systems Biology 3 (2009) 61, Theorems 1–3 and the gene-flipping specialization, <https://doi.org/10.1186/1752-0509-3-61>, PMCID PMC2728102.
