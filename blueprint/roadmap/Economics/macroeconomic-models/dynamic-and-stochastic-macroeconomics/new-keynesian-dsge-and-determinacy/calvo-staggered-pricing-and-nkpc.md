@@ -41,14 +41,6 @@ $$
 
 Multiplying through by $(1 - \theta) / \theta > 0$ gives the NKPC.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Michael Woodford, *Interest and Prices: Foundations of a Theory of Monetary Policy*, Princeton University Press, 2003, [doi:10.2307/j.ctv30pnvmf](https://doi.org/10.2307/j.ctv30pnvmf), Chapter 3, Section 2.1 (pp. 177–188).
