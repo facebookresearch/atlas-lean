@@ -2666,6 +2666,7 @@
   "WantedExt/TheoryOfComputation/PresburgerDecidabilityWanted": {"to": "Logic/first-order-logic", "title": "Decidability of Presburger arithmetic"},
   "WantedExt/TheoryOfComputation/PresburgerQuantifierEliminationWanted": {"to": "Logic/first-order-logic", "title": "Quantifier elimination for Presburger arithmetic"},
   "WantedExt/TheoryOfComputation/ProbabilisticCounterMachinesWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Counter systems and vector addition systems"},
+  "WantedExt/TheoryOfComputation/ProbabilisticTimeBoundedKolmogorovComplexityWanted": {"to": "TheoryOfComputation/kolmogorov-complexity", "title": "Probabilistic Kolmogorov Complexity and Symmetry of Information", "folder": "probabilistic-kolmogorov-and-symmetry-of-information"},
   "WantedExt/TheoryOfComputation/PromiseConstraintSatisfactionWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Promise and Quantified Constraint Satisfaction", "folder": "promise-and-quantified-csp"},
   "WantedExt/TheoryOfComputation/QCMAWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/TheoryOfComputation/QuadrantTilingWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
