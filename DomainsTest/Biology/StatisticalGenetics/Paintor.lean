@@ -7,26 +7,26 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Paintor
+import Domains.Biology.StatisticalGenetics.Paintor
 
 /-!
 # Tests for PAINTOR fine-mapping
 
-`DomainsTest.Biology.Paintor.annotations`, `DomainsTest.Biology.Paintor.effects`,
-`DomainsTest.Biology.Paintor.observation`, and `DomainsTest.Biology.Paintor.coefficients` specify
+`DomainsTest.Biology.StatisticalGenetics.Paintor.annotations`, `DomainsTest.Biology.StatisticalGenetics.Paintor.effects`,
+`DomainsTest.Biology.StatisticalGenetics.Paintor.observation`, and `DomainsTest.Biology.StatisticalGenetics.Paintor.coefficients` specify
 two loci, each with two SNPs and one binary annotation, distinct conditional means, and
 unequal inclusion priors. The tests specialize the model theorem to identity LD matrices and cap
 one, retaining the Gaussian density hypotheses.
 
 ## Main results
 
-* `DomainsTest.Biology.Paintor.priors`: both annotation values and full prior normalization.
-* `DomainsTest.Biology.Paintor.capped_support`: retained null and singleton configurations and
+* `DomainsTest.Biology.StatisticalGenetics.Paintor.priors`: both annotation values and full prior normalization.
+* `DomainsTest.Biology.StatisticalGenetics.Paintor.capped_support`: retained null and singleton configurations and
   an excluded two-causal configuration.
-* `DomainsTest.Biology.Paintor.posteriors`: positive evidence and likelihood, normalized capped
+* `DomainsTest.Biology.StatisticalGenetics.Paintor.posteriors`: positive evidence and likelihood, normalized capped
   posteriors, inclusion bounds, and zero mass outside the cap.
-* `DomainsTest.Biology.Paintor.em_interpolation`: concavity between distinct coefficient vectors.
-* `DomainsTest.Biology.Paintor.fitted_ratio`: the fitted likelihood ratio is at least one and
+* `DomainsTest.Biology.StatisticalGenetics.Paintor.em_interpolation`: concavity between distinct coefficient vectors.
+* `DomainsTest.Biology.StatisticalGenetics.Paintor.fitted_ratio`: the fitted likelihood ratio is at least one and
   its statistic has the stated nonnegative logarithmic form.
 
 Source: G. Kichaev et al., "Integrating functional data to prioritize causal variants in
@@ -35,7 +35,7 @@ https://doi.org/10.1371/journal.pgen.1004722, Methods, "PAINTOR probabilistic mo
 1–5), "Model fitting", and "Measuring enrichment significance".
 -/
 
-namespace DomainsTest.Biology.Paintor
+namespace DomainsTest.Biology.StatisticalGenetics.Paintor
 
 open MeasureTheory ProbabilityTheory
 open WantedExt.Biology.PaintorWanted
@@ -137,4 +137,4 @@ private theorem fitted_ratio
   apply (le_div_iff₀ (h.2.1 γnull).1).2
   simpa using hfull (Set.mem_univ γnull)
 
-end DomainsTest.Biology.Paintor
+end DomainsTest.Biology.StatisticalGenetics.Paintor

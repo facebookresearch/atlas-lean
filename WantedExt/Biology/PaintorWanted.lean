@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.MeasureTheory.Measure.WithDensity
-public import Domains.Biology.Paintor
+public import Domains.Biology.StatisticalGenetics.Paintor
 
 @[expose] public section
 
