@@ -36,6 +36,7 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnLabelInj
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnTreeNegSndEq
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessGenCohnTripleReachable
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleOddPrimePow
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleIffExistsUniqueLabel
 
 namespace MetaMathlibExt
 
@@ -159,24 +160,6 @@ public theorem isGenCohnLabel_one (k : ℕ) (ℓ : ℤ) :
     IsGenCohnLabel k ℓ (1, 1) (genCohnTree k ℓ []).2.1 :=
   ⟨[], Or.inr (Or.inl ⟨rfl, rfl⟩)⟩
 
-/-- **Fraction labeling of generalized Markov numbers.** Let $k$ be a natural number. Write a
-fraction $n/d$ as the pair $(n, d)$ of natural numbers, with $1/0$ standing for $\infty$. Let
-$FT$ be the Farey tree and $MT(k)$ the $k$-generalized Markov tree, with vertices of both
-indexed by finite paths of left and right steps from the root. A natural number $m$ carries the
-label $q$, written $m = m_q$, when there are a path $w$ and a position $i \in \{1, 2, 3\}$ such
-that the $i$-th entry of the vertex of $FT$ at $w$ is $q$ and the $i$-th entry of the vertex of
-$MT(k)$ at $w$ is $m$.
-
-On fractions in $[0, 1]$ this gives $m_{0/1} = 1$, $m_{1/1} = k + 2$ and, for $t \in (0, 1)$,
-the number $m_t$ of Gyoda and Maruyama.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 4. -/
-public def IsGenMarkovLabel (k : ℕ) (q : ℕ × ℕ) (m : ℕ) : Prop :=
-  ∃ w, ((fareyTree w).1 = q ∧ (genMarkovTree k w).1 = m) ∨
-    ((fareyTree w).2.1 = q ∧ (genMarkovTree k w).2.1 = m) ∨
-    ((fareyTree w).2.2 = q ∧ (genMarkovTree k w).2.2 = m)
-
 /-- **The fraction $1/1$ labels $k + 2$.** For every natural number $k$, the number $k + 2$
 carries the label $1/1$ in the fraction labeling of $k$-generalized Markov numbers, that is,
 $m_{1/1} = k + 2$.
@@ -185,18 +168,6 @@ Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numb
 Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 4. -/
 public theorem isGenMarkovLabel_one (k : ℕ) : IsGenMarkovLabel k (1, 1) (k + 2) :=
   ⟨[], Or.inr (Or.inl ⟨rfl, by rw [genMarkovTree_nil]⟩)⟩
-
-/-- **Unique maximal triple via the fraction labeling.** Let $k$ be a natural number and $b$
-a $k$-generalized Markov number. Then $b$ is the maximum of a unique $k$-generalized Markov
-triple up to order if and only if there is exactly one pair $(n, d)$ of natural numbers with
-$n \le d$ such that $b$ is a label of the fraction $n/d$ in the fraction labeling of
-$k$-generalized Markov numbers.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 4.1. -/
-public theorem_wanted hasUniqueMaxGenMarkovTriple_iff_existsUnique_label {k b : ℕ}
-    (hb : IsGenMarkovNumber k b) :
-    HasUniqueMaxGenMarkovTriple k b ↔ ∃! q : ℕ × ℕ, q.1 ≤ q.2 ∧ IsGenMarkovLabel k q b
 
 /-- **Uniqueness of maximal triples and injectivity of the fraction labeling.** For every
 natural number $k$, the following are equivalent: every $k$-generalized Markov number is the

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralizedMarkovUniquenessHasUniqueMaxGenMarkovTripleIffExistsUniqueLabel.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f71981659c24724db757f65dcd456e3a407caddcbb9de0908c726e694a25405d", "rationale": "Moved `IsGenMarkovLabel` from WantedExt/NumberTheory/GeneralizedMarkovUniquenessWanted.lean when `hasUniqueMaxGenMarkovTriple_iff_existsUnique_label` was proved, preserving their names, definitions and statements."}
+  ]
+}
