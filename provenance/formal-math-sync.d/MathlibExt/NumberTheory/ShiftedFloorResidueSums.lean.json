@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/ShiftedFloorResidueSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "17f7ea45c3aee396b97ab435742640c747160596030912f8c22b1ced7c56029a", "rationale": "Proves the floor-sum formulas for shifted residue counts (Dent and Shor, Proposition 25), preserving the name, statement and documentation of the wanted theorem. The moved docstring retains the pending editorial backport from the Atlas wiki audit (#987)."}
+    {"path": "MathlibExt/NumberTheory/ShiftedFloorResidueSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4d13c972ebecbe639dcfd9f90ceb2646823e0ca32a638a674c42322f02584d7f", "rationale": "Proves the floor-sum formulas for shifted residue counts, preserving the name and statement of the wanted theorem. The moved docstring retains the pending editorial backport from the Atlas wiki audit (#987). Credit Dent and Shor, Proposition 25, for positive numerators and distinguish the zero-numerator case derived here."}
   ]
 }
