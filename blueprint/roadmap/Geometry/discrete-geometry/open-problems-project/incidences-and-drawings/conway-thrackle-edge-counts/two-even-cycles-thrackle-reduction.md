@@ -1,6 +1,6 @@
 # The topological thrackle conjecture reduces to two even cycles meeting at one vertex
 
-For the topological thrackle convention, Fulek and Pach reduced the conjecture that every thrackle has at most as many edges as vertices to the following assertion (§2, Lemma 5): no graph consisting of two even cycles sharing exactly one vertex admits a thrackle drawing. The graph in this assertion contains exactly the vertices and edges of the two cycles.
+For the topological thrackle convention, Fulek and Pach (§2, the last paragraphs with Figure 4, recalling an observation of Woodall; Lemma 5 gives the doubling step) reduced the conjecture that every thrackle has at most as many edges as vertices to the following assertion: no graph consisting of two even cycles sharing exactly one vertex admits a thrackle drawing. The graph in this assertion contains exactly the vertices and edges of the two cycles.
 
 ## Depends on
 
