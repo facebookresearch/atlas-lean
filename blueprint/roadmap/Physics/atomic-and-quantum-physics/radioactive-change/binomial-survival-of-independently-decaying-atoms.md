@@ -13,8 +13,6 @@ Let $N_0 \ge 1$ be an integer and $\lambda > 0$, and let $T_1, \dots, T_{N_0}$ b
 4. The number of changes in $(s, t]$, $S(s) - S(t)$, is binomial with $N_0$ trials and success probability $e^{-\lambda s} - e^{-\lambda t}$.
 5. With the half-life $t_{1/2} = \log 2 / \lambda$, $\mathbb{E}\, S(t + t_{1/2}) = \tfrac12\, \mathbb{E}\, S(t)$ for every $t \ge 0$.
 
-The sources state the deterministic law $N(t) = N_0 e^{-\lambda t}$, obtained from measured activities, and read it as a constant proportion of the remaining matter changing per unit time. The independent-lifetime model is the idealization whose mean is that law; it adds fluctuations, which are relatively large when $N_0 e^{-\lambda t}$ is small. Counts from a source whose activity is steady over the observation are treated on [Poisson law of counts from a steady source](poisson-law-of-counts-from-a-steady-source.md).
-
 ## Sources
 
 - E. Rutherford and F. Soddy, "Radioactive change", *Philosophical Magazine*, Series 6, 5 (1903), 576–591, Section 4, "The law of radioactive change", pp. 580–581: the experimental law $I_t / I_0 = e^{-\lambda t}$ and its reading as a constant proportion changing per unit time. [doi:10.1080/14786440309462960](https://doi.org/10.1080/14786440309462960)
