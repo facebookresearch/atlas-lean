@@ -32,6 +32,9 @@ where `P_L` is the Stein series, which dominates the Riccati iterates from zero 
 
 * The cost `lqrInfiniteCost` takes values in `ℝ≥0∞`, as a sum of `ENNReal.ofReal` of the stage
   costs, which are nonnegative.
+* Under the theorem's hypotheses, `P` is the stabilizing solution of
+  `riccatiCostToGo_tendsto_stabilizing`: the limit of the Riccati iterates from zero and the only
+  positive semidefinite fixed point, with a convergent closed loop.
 * The boundary term `x_Nᵀ P x_N` of the completion of squares is bounded by the tail of the cost,
   as in the source's bound `x₀ᵀ Π(τ) x₀ ≤ J_∞(x₀, ω)`: `x_Nᵀ M_j x_N` is at most the cost of the
   shifted input over `j` steps (`main`'s `lqrCost_ge`), and `M_j → P`.
@@ -509,8 +512,8 @@ theorem posSemidef_steinSeries_sub [DecidableEq σ] {A : Matrix σ σ ℝ} {B : 
 matrix, `B` and `C` real matrices with `B` having as many rows and `C` as many columns as `A`,
 `Q = Cᵀ C`, and `R` positive definite, with `(A, B)` stabilizable (`IsStabilizable`) and `(C, A)`
 detectable (`IsDetectable`). Let `P` be positive semidefinite with `P = 𝓡(P)`, where
-`𝓡 = riccatiMap A B Q R` (under these hypotheses `P` is unique and stabilizing,
-`riccatiCostToGo_tendsto_stabilizing`), and let `K = (R + Bᵀ P B)⁻¹ Bᵀ P A` (`riccatiGain A B R P`).
+`𝓡(M) = Q + Aᵀ M A - Aᵀ M B (R + Bᵀ M B)⁻¹ Bᵀ M A` (`riccatiMap A B Q R`), and let
+`K = (R + Bᵀ P B)⁻¹ Bᵀ P A` (`riccatiGain A B R P`).
 For an initial state `x₀` and an input sequence `u`, let `x_{k+1} = A x_k + B u_k`
 (`lqrState A B x₀ u`) and `J(x₀, u) = ∑_k (x_kᵀ Q x_k + u_kᵀ R u_k) ∈ [0, ∞]`
 (`lqrInfiniteCost A B Q R x₀ u`). Then:
