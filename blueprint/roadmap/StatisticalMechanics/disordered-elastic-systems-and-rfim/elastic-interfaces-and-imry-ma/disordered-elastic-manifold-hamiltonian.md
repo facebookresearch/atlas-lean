@@ -22,14 +22,6 @@ $$
 
 and the quenched Gibbs measure on $(\mathbb{R}^N)^\Lambda$ has density $(Z_{\Lambda, \beta, V}^{\eta})^{-1} \exp(-\beta\, \mathcal{H}_{\Lambda, V}^{\eta}(u))$ with respect to Lebesgue measure. At zero temperature ($\beta = \infty$), equilibrium configurations are minimizers of $\mathcal{H}_{\Lambda, V}^{\eta}(u)$. The scalar case $N = 1$ represents a domain wall or contact line; $d = 1$ corresponds to an elastic line or directed polymer.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Background
 
 - [Infinite-volume canonical free-energy function and Gibbs law](../../ensembles-and-thermodynamic-limit/ensembles-and-equivalence/canonical-free-energy-and-gibbs-measure.md): canonical Gibbs measure and free-energy framework
