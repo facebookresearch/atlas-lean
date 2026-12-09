@@ -31630,6 +31630,7 @@
   "WantedExt/Economics/FirmWorkerGameWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/InstrumentValidityWanted": {"to": "Economics/econometric-theory", "title": "Program evaluation"},
   "WantedExt/Economics/IntegralIdentityWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
+  "WantedExt/Economics/LongevityBondWanted": {"to": "Economics/actuarial-mathematics", "title": "Reserving and mortality models"},
   "WantedExt/Economics/MarkovMultiplicativeProcessWithResetWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/MarriageMarketWithNoisySignalsWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/OneSidedUnsustainabilityWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Sustainability measurement"},
