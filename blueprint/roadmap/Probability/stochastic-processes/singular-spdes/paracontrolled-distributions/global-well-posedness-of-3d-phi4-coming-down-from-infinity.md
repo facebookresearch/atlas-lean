@@ -2,7 +2,7 @@
 
 Despite the two diverging mass renormalizations in 3D $\Phi^4_3$, the defocusing cubic nonlinearity controls the paracontrolled remainder globally in time and forces solutions to come down from infinity uniformly over arbitrary initial data.
 
-Let $\kappa > 0$ be sufficiently small (e.g. $\kappa < 1/10$), let $\phi_0 \in \mathcal{C}^{-1/2 - \kappa}(\mathbb{T}^3)$ be any deterministic initial datum, and let $\phi = Z - Z^{:\!3\!:} + u$ be the maximal Catellier–Chouk paracontrolled solution of the renormalized 3D $\Phi^4_3$ equation on $\mathbb{T}^3$.
+Let $\kappa > 0$ be sufficiently small, let $\phi_0 \in \mathcal{C}^{-1/2 - \kappa}(\mathbb{T}^3)$ be any deterministic initial datum, and let $\phi = Z - Z^{(3)} + u$, where $(\partial_t - \Delta) Z^{(3)} = Z^{:\!3\!:}$, be the maximal Catellier–Chouk paracontrolled solution of the renormalized 3D $\Phi^4_3$ equation on $\mathbb{T}^3$.
 
 **Theorem (Mourrat–Weber global well-posedness and coming down from infinity for $\Phi^4_3$).**
 

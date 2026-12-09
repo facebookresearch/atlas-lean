@@ -16,10 +16,6 @@ Where $S(t) > 0$, the posterior hazard is the mixture $\lambda(t) = w(t)\,\lambd
 
 The source's claims beyond the statement above. Nuel, Lefebvre and Bouaziz (2017), Section 2.2, after Theorem 1: "Using Theorem 1, it is therefore possible to obtain $\mathbb P(\mathrm{FH})$ and *all* $\mathbb P(X_i\mid\mathrm{FH})$ by just recursively computing once all forward and backward quantities."
 
-## Expansion
-
-Condition on the genotype: by the factorization, $T_i$ is conditionally independent of the rest of the family history given $X_i$, so given carrier status and the family history the residual survival from $\tau$ is $S_1(t)/S_1(\tau)$ (or $S_0(t)/S_0(\tau)$), and the law of total probability with weights $\pi, 1 - \pi$ gives $S(t)$. The hazard is $-S'(t)/S(t)$, and $-\frac{d}{dt}S_g(t) = \lambda_g(t)S_g(t)$ gives the mixture form.
-
 ## Sources
 
-- G. Nuel, A. Lefebvre and O. Bouaziz, "Computing individual risks based on family history in genetic disease in the presence of competing risks", Computational and Mathematical Methods in Medicine 2017 (2017) 9193630, <https://doi.org/10.1155/2017/9193630>, PMCID PMC5700554. Section 2.1, Equation (1) (conditional independence of the $T_i$ given the genotypes); Section 2.2, Theorem 1 (posterior genotype distribution by forward–backward recursions); Section 2.3, Theorem 2 (Equations (9)–(10)).
+- G. Nuel, A. Lefebvre and O. Bouaziz, "Computing individual risks based on family history in genetic disease in the presence of competing risks", Computational and Mathematical Methods in Medicine 2017 (2017) 9193630, <https://doi.org/10.1155/2017/9193630>, PMCID PMC5700554. Section 2.1, Equation (1) (conditional independence of the $T_i$ given the genotypes); Section 2.2, Theorem 1 (posterior genotype distribution by forward–backward recursions); Section 2.3, Theorem 2 (Equations (9)–(10)); Appendix B, Equations (B.2) and (B.5) (the posterior carrier probability given survival to age $t$, and the mixed hazard).

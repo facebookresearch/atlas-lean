@@ -35,7 +35,7 @@ Statement prerequisites:
 The source's claims beyond the statement above.
 
 - Kiouvrekis and Stamatiou, arXiv:2307.14404, Section 1, sentence before Theorem 2: "We denote the deterministic reproduction number by $\mathcal{R}_0^D=\frac{\beta}{K(b+\gamma)}$."
-- Kiouvrekis and Stamatiou, arXiv:2307.14404, Theorem 2 ("see Theorem 4.1 in [4]"; their [4] is A. Gray, D. Greenhalgh, L. Hu, X. Mao and J. Pan, "A stochastic differential equation SIS epidemic model", SIAM Journal on Applied Mathematics 71(3) (2011), 876–902; their (3) is the stochastic SIS equation of the Setting above): "Let $\mathcal{R}_0^S:=\mathcal{R}_0^D-\frac{\sigma^2K^2}{2(b+\gamma)}<1$ and $\sigma^2\leq\frac{\beta}{K^2}$ Then for any $I_0\in(0,K)$ the solution process of (3) tends exponentially fast to zero a.s., that is $\limsup_{t\to\infty}\frac{1}{t}\ln(I_t)\leq\beta-b-\gamma-\frac{1}{2}\sigma^2K^2<0$" (display set inline)
+- Kiouvrekis and Stamatiou, arXiv:2307.14404, Theorem 2 ("see Theorem 4.1 in [4]"; their [4] is A. Gray, D. Greenhalgh, L. Hu, X. Mao and J. Pan, "A stochastic differential equation SIS epidemic model", SIAM Journal on Applied Mathematics 71(3) (2011), 876–902; their (0.3) is the stochastic SIS equation of the Setting above): "Let $\mathcal{R}_0^S:=\mathcal{R}_0^D-\frac{\sigma^2K^2}{2(b+\gamma)}<1$ and $\sigma^2\leq\frac{\beta}{K^2}$ Then for any $I_0\in(0,K)$ the solution process of (0.3) tends exponentially fast to zero a.s., that is $\limsup_{t\to\infty}\frac{1}{t}\ln(I_t)\leq\beta-b-\gamma-\frac{1}{2}\sigma^2K^2<0$" (display set inline)
 
 ## Sources
 

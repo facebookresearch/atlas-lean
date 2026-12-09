@@ -3,5 +3,7 @@
 The reduction
 is polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT20], comment; Poljak (1974);
-Alekseev (1983); ISGCI (`gc_814`).
+For the underlying NP-hardness result: per ISGCI (graphclasses.org, class gc_814, P-free, where P is
+the banner), Independent set is NP-complete, citing Alekseev, and Alekseev and Lozin, Augmenting
+graphs for independent sets; the construction replacing every edge by a path of three edges, which
+raises the stability number by the number of edges, is Poljak (1974), p. 308.

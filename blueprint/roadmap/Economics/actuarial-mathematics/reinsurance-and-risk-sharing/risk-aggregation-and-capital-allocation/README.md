@@ -1,0 +1,27 @@
+# Risk aggregation and capital allocation
+
+How the aggregate capital of an insurer is divided among business lines, how large aggregate losses behave when the components are heavy tailed, and how insurance prices are built from distortions of loss distributions.
+
+- [Discrimination-free insurance price](discrimination-free-insurance-price.md)
+- [Additive best-estimate prices give an unbiased discrimination-free price](additive-best-estimate-prices-give-an-unbiased-discrimination-free-price.md)
+- [Bias-adjusted discrimination-free prices are unbiased](bias-adjusted-discrimination-free-prices-are-unbiased.md)
+- [Prices that avoid direct and indirect discrimination](prices-that-avoid-direct-and-indirect-discrimination.md)
+- [Existence of a price that avoids indirect discrimination](existence-of-a-price-that-avoids-indirect-discrimination.md)
+- [Bounds on discrimination-free prices](bounds-on-discrimination-free-prices.md)
+- [Covariance form of a tilted discrimination-free price](covariance-form-of-a-tilted-discrimination-free-price.md)
+- [A tilted discrimination-free price is at least the portfolio-weighted price](tilted-discrimination-free-price-is-at-least-the-portfolio-weighted-price.md)
+- [Normal-score correlation of two risks](normal-score-correlation.md)
+- [Optimal capital allocation under a quadratic deviation](quadratic-optimal-capital-allocation.md)
+- [Wang transform](wang-transform.md)
+- [The Wang transform preserves normal and lognormal laws](wang-transform-of-normal-and-lognormal-laws.md)
+- [Wang transform of a lognormal price with the implied market price of risk](wang-transform-of-a-lognormal-price-with-the-implied-market-price-of-risk.md)
+- [The Wang transform recovers the Black–Scholes call price](wang-transform-recovers-the-black-scholes-call-price.md)
+- [Weighted sums of extremely heavy-tailed losses dominate a single loss](weighted-sums-of-heavy-tailed-losses-dominate-a-single-loss.md)
+- [Fréchet and Pareto laws in the heavy-tailed class](frechet-and-pareto-laws-in-the-heavy-tailed-class.md)
+- [Closure of the heavy-tailed class under powers and products](closure-of-the-heavy-tailed-class-under-powers-and-products.md)
+- [Super-Fréchet distribution](super-frechet-distribution.md)
+- [Distribution functions of super-Fréchet laws](characterization-of-super-frechet-laws.md)
+- [The weighted geometric mean is at most the weighted power mean](weighted-geometric-mean-is-at-most-the-weighted-power-mean.md)
+- [Weighted sums of super-Fréchet losses dominate a generalized mean](weighted-sums-of-super-frechet-losses-dominate-a-generalized-mean.md)
+- [Asymptotic conditional tail expectation allocation for regularly varying risks](asymptotic-cte-allocation-for-regularly-varying-risks.md)
+- [Comonotonic improvement of an allocation in the convex order](comonotonic-improvement-of-an-allocation-in-convex-order.md)

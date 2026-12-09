@@ -6,7 +6,7 @@ Fix $\alpha \in (1/3, 1/2)$ and let $\mathcal{L} = \partial_t - \partial_x^2$ on
 
 **Theorem (Gubinelli–Perkowski paracontrolled KPZ).**
 
-1. *(Deterministic paracontrolled fixed point.)* For every $\mathbb{Y} \in \mathcal{Y}_{\mathrm{kpz}}$ and initial datum $h_0 = Y(0) + \tilde{h}_0$ with $\tilde{h}_0 \in \mathcal{C}^{2\alpha+1}(\mathbb{T}^1)$ (and more generally $h_0 \in \mathcal{C}^\alpha$ via time-weighted spaces), there exists a unique maximal paracontrolled solution $h$ of $\mathcal{L} h = (\partial_x h)^{\diamond 2} + \xi$ on $[0, T^*)$ of the form
+1. *(Deterministic paracontrolled fixed point.)* For every $\mathbb{Y} \in \mathcal{Y}_{\mathrm{kpz}}$ and initial datum $h_0 = Y(0) + \tilde{h}_0$ with $\tilde{h}_0 \in \mathcal{C}^{2\alpha+1}(\mathbb{T}^1)$, there exists a unique maximal paracontrolled solution $h$ of $\mathcal{L} h = (\partial_x h)^{\diamond 2} + \xi$ on $[0, T^*)$ of the form
 
 $$
 h = Y + Y^{\vee} + 2 Y^{\vee\vee} + h^P, \qquad h^P = h' \prec\!\!\!\prec P + h^\#,

@@ -9,18 +9,6 @@ $$
 
 No symmetry or identity-element assumption on $S$ is needed.
 
-## Proof sketch
-
-The set $F_nS\setminus F_n$ is the union over $s\in S$ of $F_ns\setminus F_n$. Its size divided by $|F_n|$ is at most the sum of the corresponding ratios. Each term tends to zero, and the sum is finite. This also covers $S=\varnothing$.
-
-## Depends on
-
-- [Right Følner sequences](right-folner-sequences.md)
-
-## Proof depends on
-
-None beyond finite union bounds and the definition of convergence.
-
 ## Sources
 
 - T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), Lemma 5.11 and its proof.
