@@ -196129,6 +196129,7 @@
 "WantedExt.Economics.BilinearFlowSurplusWanted.bilinearFlowSurplus": "86d82eaf34474ae8",
 "WantedExt.Economics.BilinearFlowSurplusWanted.boundedBelowInterval": "738729179ce19088",
 "WantedExt.Economics.BilinearFlowSurplusWanted.twiceDifferentiableOnOrthant": "1062c52cc03de7d5",
+"WantedExt.Economics.CobbDouglasDemandUniqueWanted.cobbDouglasDemand_unique": "f7c8cb81b84563ab",
 "WantedExt.Economics.MarriageMarketWithNoisySignals.BellmanValues": "19d6dad1bcad4241",
 "WantedExt.Economics.MarriageMarketWithNoisySignals.MatchingEquilibriumSpecification": "c5b958396ff62741",
 "WantedExt.Economics.MarriageMarketWithNoisySignals.Policy": "48e16d47959c8562",
