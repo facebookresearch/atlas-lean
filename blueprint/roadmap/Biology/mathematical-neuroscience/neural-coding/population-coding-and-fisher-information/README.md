@@ -2,6 +2,13 @@
 
 Parametric neural tuning curves, Poisson and correlated Gaussian population Fisher information, Cramér–Rao decoding bounds, tuning-width scaling, population vectors, and information-limiting correlations.
 
+- [Count Response Law](count-response-law.md)
+- [Rate Response Law](rate-response-law.md)
+- [Population Response Law](population-response-law.md)
+- [Euclidean Population Tuning Model](euclidean-population-tuning-model.md)
+- [Circle Population Tuning Model](circle-population-tuning-model.md)
+- [Gaussian Tuning](gaussian-tuning.md)
+- [Cosine Tuning](cosine-tuning.md)
 - [Parametric neural tuning curves and population encoding model](neural-tuning-curve-and-population-response.md)
 - [Fisher information of an independent Poisson neural population](independent-poisson-population-fisher-information.md)
 - [Cramér–Rao decoding variance lower bound for Poisson neural populations](population-decoding-cramer-rao-bound.md)
