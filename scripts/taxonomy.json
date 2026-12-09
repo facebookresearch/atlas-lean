@@ -28446,6 +28446,7 @@
   "WantedExt/Complexity/NPComplete/ZhedWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Tilings, packings and puzzles"},
   "WantedExt/ComputerScience/AggregateCombineGNNWanted": {"to": "ComputerScience/machine-learning", "title": "Graph neural network verification"},
   "WantedExt/ComputerScience/AggregateSignatureBindingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lamport signature"},
+  "WantedExt/ComputerScience/AjtaiBaseDecompositionWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
   "WantedExt/ComputerScience/AjtaiRelaxedBindingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
   "WantedExt/ComputerScience/AnscombeQuartetWanted": {"to": "ComputerScience/computer-systems", "title": "Human computer interaction"},
   "WantedExt/ComputerScience/ArithmeticRightShiftWanted": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
