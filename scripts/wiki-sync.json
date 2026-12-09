@@ -81700,6 +81700,7 @@
 "MathlibExt.Algebra.CommutativeAlgebra.EakinNagataWanted.eakin_nagata": "dd85e0d341b60427",
 "MathlibExt.Algebra.CompleteLocalRingReconstructionWanted.conjecture": "4f850c35236928ba",
 "MathlibExt.Algebra.CompleteLocalRingReconstructionWanted.conjecture_refuted": "9adab04708dd3efa",
+"MathlibExt.Algebra.ComputableSubfieldWanted.isComputable_iff": "f6b55b480e988268",
 "MathlibExt.Algebra.ContinuousIntegerFunctionsFreeKourovka2Problem36Wanted.continuousIntegerFunctionsFreeAbelian": "1583bd18b6c7fa30",
 "MathlibExt.Algebra.ContinuousIntegerFunctionsFreeKourovka2Problem36Wanted.continuousIntegerFunctionsFreeAbelian_holds": "60c18535d1508237",
 "MathlibExt.Algebra.DescartesNonrealization.IsAdmissible": "3e0775b251209f47",

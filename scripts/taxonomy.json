@@ -1869,6 +1869,7 @@
   "WantedExt/Algebra/AverageFixedPointDimensionKourovka8Problem5Wanted": {"to": "RepresentationTheory/finite-group-representations", "title": "Average dimension of fixed point spaces"},
   "WantedExt/Algebra/BarrettJohnsonConverseAIMLinearAlgebraProblem15Wanted": {"to": "LinearAlgebra/special-matrices", "title": "Total positivity"},
   "WantedExt/Algebra/BirkhoffMarkovDegreeAIMComputationProblem16Wanted": {"to": "RingTheory/ideals-and-constructions", "title": "Toric ideals and Markov bases"},
+  "WantedExt/Algebra/ComputableSubfieldWanted": {"to": "Algebra/polynomials", "title": "Difference equations in sequences"},
   "WantedExt/Algebra/DesignInterpolationVarietyAIMComputationProblem61Wanted": {"to": "RingTheory/ideals-and-constructions", "title": "Ideals of points and standard monomials"},
   "WantedExt/Algebra/DomainNotEmbeddableSkewFieldKourovka1Problem4Wanted": {"to": "Algebra/associative-algebras", "title": "Embedding domains in skew fields"},
   "WantedExt/Algebra/EvenDegreeWeightedLaguerreRealZeroAMR21Problem0019Wanted": {"to": "Algebra/zeros-of-polynomials", "title": "Real zeros of Laguerre-type expressions"},
