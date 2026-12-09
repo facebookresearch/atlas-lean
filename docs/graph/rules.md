@@ -1,8 +1,8 @@
 # Graph rules
 
 The graph covers the maintained libraries: `MathlibExt`, `CSLibExt`,
-`PhyslibExt`, `Domains` and `WantedExt`; the archived `v1/` is outside it.
-These rules apply to every pull request that changes the graph
+`PhyslibExt`, `Domains` and `WantedExt`. These rules apply to every pull request
+that changes the graph
 ([which files](../contributing/working.md#lean-pull-requests-and-graph-pull-requests)).
 Reviewers hold graph PRs to them
 ([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)).

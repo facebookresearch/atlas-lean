@@ -26,18 +26,8 @@ python -m unittest \
   scripts.test_check_pages
 ```
 
-Render from a dedicated checkout that excludes `v1/`, as the workflow does. Do
-not change the sparse settings of a checkout that has uncommitted work. For a
-fresh clone:
-
-```sh
-git clone --filter=blob:none --sparse \
-  https://github.com/facebookresearch/atlas-lean.git atlas-blueprint
-cd atlas-blueprint
-git sparse-checkout set --no-cone '/*' '!/v1/'
-```
-
-Install the Python environment above in that checkout, then, in Bash:
+Render from a dedicated checkout. Install the Python environment above in it,
+then, in Bash:
 
 ```sh
 (
