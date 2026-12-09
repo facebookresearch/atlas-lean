@@ -24,10 +24,8 @@ in $(0,\infty)\times(\mu,\infty)\times(0,\infty)$.
 
 ## Expansion
 
-1. Continuity of the flow in the data (with the weak-$*$ topology on controls) and existence of optimal controls give the semicontinuity and the dynamic programming principle.
-2. The dynamic programming principle yields the sub- and supersolution properties in the usual way; the Hamiltonian is convex in $\partial_x u$ through the term $x(\partial_x u)_+$, which encodes the optimal bang-bang vaccination choice.
-3. Uniqueness follows from a comparison principle with the given boundary data.
-4. Check (derived, not stated in the source) that $\mu_1$ depends on the rate functions $\beta$, $\gamma$ themselves, not only on their bounds: rates that keep $I$ decaying for a long time and then raise $\beta$ produce a local minimum of $I$ below any threshold fixed in advance.
+1. Uniqueness follows from a comparison principle with the given boundary data.
+2. Check (derived, not stated in the source) that $\mu_1$ depends on the rate functions $\beta$, $\gamma$ themselves, not only on their bounds: rates that keep $I$ decaying for a long time and then raise $\beta$ produce a local minimum of $I$ below any threshold fixed in advance.
 
 ## Sources
 
