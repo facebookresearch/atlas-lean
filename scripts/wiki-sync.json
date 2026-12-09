@@ -118428,6 +118428,7 @@
 "MathlibExt.GroupTheory.ClassNumberNilpotentSubgroupKourovka14Problem54Wanted.classNumberAtMostNilpotentSubgroupOrder_refuted": "dda66aa057f7feac",
 "MathlibExt.GroupTheory.ClassPreservingAutomorphismsInnerKourovka16Problem62Wanted.classPreservingAutomorphismsInner": "0cdb55610e308e41",
 "MathlibExt.GroupTheory.ClassPreservingAutomorphismsInnerKourovka16Problem62Wanted.classPreservingAutomorphismsInner_refuted": "b4c293cdd06d3201",
+"MathlibExt.GroupTheory.ClassSumsCenterBasisWanted.classSums_basis_center": "c2e9e0425a281f32",
 "MathlibExt.GroupTheory.ClassTranspositionProductOrdersKourovka18Problem48Wanted.IsClassTrans": "6fb669ea2246921e",
 "MathlibExt.GroupTheory.ClassTranspositionProductOrdersKourovka18Problem48Wanted.IsClassTransposition": "37e37d1ed10dff6e",
 "MathlibExt.GroupTheory.ClassTranspositionProductOrdersKourovka18Problem48Wanted.classTranspositionProductOrdersFinite": "160ccd3e73a8659c",
