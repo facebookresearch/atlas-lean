@@ -86,6 +86,10 @@ def hc2 : Fin 2 → BitVec 8 := fun i => if i.val = 0 then 4 else 2
 
 def xc2 : Fin 2 → BitVec 8 := fun i => if i.val = 0 then 6 else 8
 
+noncomputable def hErr : Fin 2 → ℝ := fun k => decode 1 (hc2 k).toInt + 1 / 8
+
+noncomputable def xErr : Fin 2 → ℝ := fun k => decode 1 (xc2 k).toInt + 1 / 8
+
 theorem fold_clean_example :
     (wordFold 1 (extendWords hc2) (extendWords xc2) 2).2 = false
       ∧ (wordFold 1 (extendWords hc2) (extendWords xc2) 2).1.toInt = 20 := by
@@ -178,5 +182,82 @@ theorem output_clean_example :
     (fun k => decode 1 (xc2 k).toInt) hc2 xc2
     (fun k => by simp) (fun k => by simp) hW_false
   exact h.1
+
+theorem output_error_bound_example :
+    ∃ ŷ : ℝ, ((wordFold 1 (extendWords hc2) (extendWords xc2) 2).1.toInt : ℝ)
+          = 2 * ŷ ∧
+        (wordFold 1 (extendWords hc2) (extendWords xc2) 2).1.toInt = 20 ∧
+        |ŷ - ∑ k : Fin 2, hErr k * xErr k| ≤ 13 / 4 := by
+  have hmain := twoComplementWordsImplementFIR 8 1 (by decide) (by decide)
+  obtain ⟨_, _, _, _, _, _, houtput⟩ := hmain
+  have hW_false : (wordFold 1 (extendWords hc2)
+      (extendWords xc2) 2).2 = false := by
+    decide
+  have hW20 : (wordFold 1 (extendWords hc2)
+      (extendWords xc2) 2).1.toInt = 20 := by
+    decide
+  have hdh : ∀ k : Fin 2,
+      |decode 1 (hc2 k).toInt - hErr k| ≤ 1 / (2 * (2 : ℝ) ^ 1) := by
+    intro k
+    simp only [hErr]
+    have hsub : decode 1 (hc2 k).toInt
+        - (decode 1 (hc2 k).toInt + 1 / 8) = -(1 / 8 : ℝ) := by
+      norm_num
+    rw [hsub]
+    norm_num
+  have hdx : ∀ k : Fin 2,
+      |decode 1 (xc2 k).toInt - xErr k| ≤ 1 / (2 * (2 : ℝ) ^ 1) := by
+    intro k
+    simp only [xErr]
+    have hsub : decode 1 (xc2 k).toInt
+        - (decode 1 (xc2 k).toInt + 1 / 8) = -(1 / 8 : ℝ) := by
+      norm_num
+    rw [hsub]
+    norm_num
+  have h := houtput 2 hErr xErr hc2 xc2 hdh hdx hW_false
+  obtain ⟨ŷ, _hŷ, hWŷ, hbound⟩ := h.2
+  have hWŷ20 : ((20 : ℤ) : ℝ) = (2 : ℝ) ^ 1 * ŷ := by
+    rw [← hW20]
+    exact hWŷ
+  have hWŷ2 : ((wordFold 1 (extendWords hc2)
+      (extendWords xc2) 2).1.toInt : ℝ) = 2 * ŷ := by
+    rw [hW20]
+    simpa using hWŷ20
+  have huniv : (Finset.univ : Finset (Fin 2)) = {0, 1} := by decide
+  have h01 : (0 : Fin 2) ∉ ({1} : Finset (Fin 2)) := by decide
+  have hsum2 : ∀ g : Fin 2 → ℝ, (∑ k : Fin 2, g k) = g 0 + g 1 := by
+    intro g
+    rw [huniv, Finset.sum_insert h01, Finset.sum_singleton]
+  have hc0 : (hc2 0).toInt = 4 := by decide
+  have hc1 : (hc2 1).toInt = 2 := by decide
+  have hx0 : (xc2 0).toInt = 6 := by decide
+  have hx1 : (xc2 1).toInt = 8 := by decide
+  have hh0 : hErr 0 = 17 / 8 := by
+    simp only [hErr, hc0, decode]
+    norm_num
+  have hh1 : hErr 1 = 9 / 8 := by
+    simp only [hErr, hc1, decode]
+    norm_num
+  have hx0v : xErr 0 = 25 / 8 := by
+    simp only [xErr, hx0, decode]
+    norm_num
+  have hx1v : xErr 1 = 33 / 8 := by
+    simp only [xErr, hx1, decode]
+    norm_num
+  have hSh : (∑ k : Fin 2, |hErr k|) = 13 / 4 := by
+    rw [hsum2, hh0, hh1]
+    norm_num
+  have hSx : (∑ k : Fin 2, |xErr k|) = 29 / 4 := by
+    rw [hsum2, hx0v, hx1v]
+    norm_num
+  have hdelta : (1 / (2 * (2 : ℝ) ^ 1)) = 1 / 4 := by norm_num
+  have hbound' : |ŷ - ∑ k : Fin 2, hErr k * xErr k| ≤
+      (1 / (2 * (2 : ℝ) ^ 1)) * (∑ k : Fin 2, |hErr k|) +
+      (1 / (2 * (2 : ℝ) ^ 1)) * (∑ k : Fin 2, |xErr k|) +
+      ((2 : ℕ) : ℝ) * (1 / (2 * (2 : ℝ) ^ 1)) ^ 2 +
+      ((2 : ℕ) : ℝ) * (1 / (2 * (2 : ℝ) ^ 1)) := hbound
+  rw [hSh, hSx, hdelta] at hbound'
+  refine ⟨ŷ, hWŷ2, hW20, hbound'.trans ?_⟩
+  norm_num
 
 end CSLibExtTest.InformationTheory.TwoComplementFIR
