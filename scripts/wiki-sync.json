@@ -197117,6 +197117,7 @@
 "WantedExt.Physics.dalambertian": "4536ce94d7f4e808",
 "WantedExt.Physics.dampedOscillator_absorbedPower": "5be56545d6bfe294",
 "WantedExt.Physics.darcy_law_hydraulic_head": "4291e930f55128b8",
+"WantedExt.Physics.debye_screening": "6e4b822632bbcb0c",
 "WantedExt.Physics.decayRecovery_constantSupply": "a2e19fbc35d265f3",
 "WantedExt.Physics.degenerate_first_order_rayleigh_schrodinger": "30df7671678bf6c2",
 "WantedExt.Physics.diracDown": "96c4c654b8216a3a",
