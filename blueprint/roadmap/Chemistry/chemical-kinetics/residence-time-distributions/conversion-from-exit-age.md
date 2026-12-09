@@ -32,18 +32,6 @@ $$
 
 At $k=0$ the outlet conversion is zero for every $P$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Exit-age distribution of a steady flow](exit-age-distribution.md)
-- [First-order batch concentration](../rate-laws/first-order-sol-unique.md), for the first-order specialization.
-
-Proof prerequisites:
-
-- [Exit-age distribution of a steady flow](exit-age-distribution.md), for the outlet-flow weighting.
-- [First-order batch concentration](../rate-laws/first-order-sol-unique.md), divided by the common inlet concentration.
-
 ## Sources
 
 - H. S. Fogler, *Elements of Chemical Reaction Engineering*, 5th ed., [Chapter 17, Predicting Conversion Directly from the Residence Time Distribution](https://websites.umich.edu/~elements/5e/17chap/Fogler_Web_Ch17.pdf), §§17.1.2 and 17.2.1, especially Eq. (17-2) and the first-order case. Integration against the age law writes the density formula and its discrete counterpart in one notation.
