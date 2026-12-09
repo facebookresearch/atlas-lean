@@ -45,7 +45,6 @@ structure EconomyData (E : Type*) (Ω : Type*) [AddCommGroup E] [Module ℝ E]
     (n : ℕ) where
   info : Fin n → Finpartition (Finset.univ : Finset Ω)
   pref : ∀ i, ↥(consumptionSet E Ω info i) → Set ↥(consumptionSet E Ω info i)
-  pref_irrefl : ∀ i (x : ↥(consumptionSet E Ω info i)), x ∉ pref i x
   endow : Fin n → (Ω → E)
   endow_mem : ∀ i, endow i ∈ consumptionSet E Ω info i
   total_nonzero : ∑ i, endow i ≠ 0
@@ -84,7 +83,7 @@ structure DifferentialInformationEconomy (E : Type*) (Ω : Type*) [AddCommGroup 
 /-- **Differential information economies and their quasi-equilibria.** Over an ordered
 Hausdorff locally convex commodity space `E` (`hE`) and a nonempty finite state space `Ω`,
 an economy `d` is a family `(H i, P i, w i)` of private-information partitions
-`H i : Finpartition Finset.univ`, strict (irreflexive, `x ∉ P i x`) preferences
+`H i : Finpartition Finset.univ`, strict preferences
 `P i : X i → 2 ^ X i` and endowments `w i ∈ X i` with `∑ i, w i ≠ 0`, where
 `X i = {x ∈ E ^ Ω₊ : x H i-measurable}`. An allocation `(x i)` with `x i ∈ X i` is
 feasible when `∑ i, x i = ∑ i, w i`, individually rational when `w i ∉ P i (x i)` for
