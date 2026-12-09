@@ -31974,6 +31974,7 @@
   "WantedExt/Economics/OnTheJobSearchWanted": {"to": "Economics/labor-and-distribution", "title": "Strategic wage bargaining with on-the-job search"},
   "WantedExt/Economics/OneSidedUnsustainabilityWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Sustainability measurement"},
   "WantedExt/Economics/ParametricSubmodelsWanted": {"to": "Economics/econometric-theory", "title": "Semiparametric efficiency bounds"},
+  "WantedExt/Economics/PerfectCompetitionWithAdverseSelectionWanted": {"to": "Economics/information-economics-and-contracts", "title": "Screening"},
   "WantedExt/Economics/PhaseOneInflationWanted": {"to": "Economics/general-equilibrium", "title": "Computational market equilibrium"},
   "WantedExt/Economics/PoissonTechniqueMaximumWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/PriceDependentExchangeEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
