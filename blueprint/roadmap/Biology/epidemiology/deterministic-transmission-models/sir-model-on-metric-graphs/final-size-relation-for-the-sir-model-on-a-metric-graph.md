@@ -1,6 +1,6 @@
 # Final-size relation for the SIR model on a metric graph
 
-Consider the [SIR PDE–ODE model on a metric graph](sir-pde-ode-model-on-a-metric-graph-and-mass-conservation.md) with its standing hypotheses and well-prepared initial data ($S_v^0 > 0$, $\sum_v I_v^0 > 0$, $u_e^0 \ge 0$ satisfying the exchange condition), and let $M^0$ be the initial total mass. Write $\mathcal I_v(t) = \int_0^t I_v(s)\, ds$ for the cumulative infected population at vertex $v$.
+Consider the [SIR PDE–ODE model on a metric graph](mass-conservation-in-the-metric-graph-sir-model.md) with its standing hypotheses and well-prepared initial data ($S_v^0 > 0$, $\sum_v I_v^0 > 0$, $u_e^0 \ge 0$ satisfying the exchange condition), and let $M^0$ be the initial total mass. Write $\mathcal I_v(t) = \int_0^t I_v(s)\, ds$ for the cumulative infected population at vertex $v$.
 
 **Theorem (Besse and Faye 2021, Theorem 2).** As $t \to \infty$, $u_e(t,x) \to 0$ for every edge $e$ and $x \in \Omega_e$, with $\int_0^\infty u_e(s,v)\, ds < \infty$ at each endpoint $v$ of $e$; the limits $\mathcal I_v^\infty = \lim_{t\to\infty} \mathcal I_v(t)$ satisfy $0 < \mathcal I_v^\infty < \infty$, and
 
@@ -26,7 +26,8 @@ where $W_0(x)$ is the principal branch of the Lambert $W$ function: the unique $
 
 ## Depends on
 
-- [SIR PDE–ODE model on a metric graph and conservation of total population](sir-pde-ode-model-on-a-metric-graph-and-mass-conservation.md)
+- [Mass conservation in the metric-graph SIR model](mass-conservation-in-the-metric-graph-sir-model.md)
+- [Well-posedness of the metric-graph SIR model](well-posedness-of-the-metric-graph-sir-model.md)
 
 ## Proof depends on
 

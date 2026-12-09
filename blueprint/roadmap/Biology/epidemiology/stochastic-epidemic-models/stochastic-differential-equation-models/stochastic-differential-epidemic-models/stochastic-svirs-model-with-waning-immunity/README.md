@@ -1,3 +1,6 @@
 # Stochastic SVIRS model with waning immunity
 
-- [Absorption and outbreak incidence in a stochastic SVIRS model with waning immunity](absorption-and-outbreak-incidence-in-a-stochastic-svirs-model.md)
+- [Certain absorption of the SVIRS epidemic chain](certain-absorption-of-the-svirs-epidemic-chain.md)
+- [Binomial stationary law of the SVIRS chain](binomial-stationary-law-of-the-svirs-chain.md)
+- [Recursion for SVIRS incidence tail probabilities](recursion-for-svirs-incidence-tail-probabilities.md)
+- [Recursion for SVIRS incidence factorial moments](recursion-for-svirs-incidence-factorial-moments.md)
