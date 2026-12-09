@@ -18,15 +18,11 @@ $$
 \bar{X}\, \bar{Z} = e^{-2\pi i / n}\, \bar{Z}\, \bar{X}.
 $$
 
-In particular, for a qubit ($n = 2$), $\bar{X}\bar{Z} = -\bar{Z}\bar{X}$; choosing the square-lattice spacing $\alpha = \sqrt{\pi}$ gives $S_q = e^{2i\sqrt{\pi}\hat{q}}$, $S_p = e^{-2i\sqrt{\pi}\hat{p}}$, $\bar{Z} = e^{i\sqrt{\pi}\hat{q}}$, and $\bar{X} = e^{-i\sqrt{\pi}\hat{p}}$, symmetrically interchanged by the Fourier transform (logical Hadamard).
+In particular, for a qubit ($n = 2$), $\bar{X}\bar{Z} = -\bar{Z}\bar{X}$; choosing the square-lattice spacing $\alpha = \sqrt{\pi}$ gives $S_q = e^{2i\sqrt{\pi}\hat{q}}$, $S_p = e^{-2i\sqrt{\pi}\hat{p}}$, $\bar{Z} = e^{i\sqrt{\pi}\hat{q}}$, and $\bar{X} = e^{-i\sqrt{\pi}\hat{p}}$. The Fourier gate, for $n = 2$ the Hadamard gate, acts on the logical Pauli operators by conjugation as $\bar{X} \to \bar{Z}$, $\bar{Z} \to \bar{X}^{-1}$, and for these $q$–$p$ symmetric generators it is realized by the symplectic transformation $\hat{q} \to \hat{p}$, $\hat{p} \to -\hat{q}$ (Section IX, equations (101), (103) and (104)).
 
-## Proof sketch
+## Expansion
 
-Apply the Weyl commutation identity $e^{-i u \hat{p}} e^{i v \hat{q}} = e^{-i u v} e^{i v \hat{q}} e^{-i u \hat{p}}$ directly to each pair:
-- For $(S_p, S_q)$, $u = n\alpha$ and $v = 2\pi / \alpha$, so $u v = 2\pi n \in 2\pi \mathbb{Z}$ and $e^{-i u v} = 1$.
-- For $(\bar{X}, S_q)$, $u = \alpha$ and $v = 2\pi / \alpha$, so $u v = 2\pi$ and $e^{-i u v} = 1$.
-- For $(S_p, \bar{Z})$, $u = n\alpha$ and $v = 2\pi / (n\alpha)$, so $u v = 2\pi$ and $e^{-i u v} = 1$.
-- For $(\bar{X}, \bar{Z})$, $u = \alpha$ and $v = 2\pi / (n\alpha)$, so $u v = 2\pi / n$, yielding $\bar{X}\bar{Z} = e^{-2\pi i / n} \bar{Z}\bar{X}$.
+Derived here; no cited source states it. Under $\hat{q} \to \hat{p}$, $\hat{p} \to -\hat{q}$ the operators above map as $\bar{X} = e^{-i\sqrt{\pi}\hat{p}} \mapsto e^{i\sqrt{\pi}\hat{q}} = \bar{Z}$, $\bar{Z} \mapsto e^{i\sqrt{\pi}\hat{p}} = \bar{X}^{-1}$, $S_p \mapsto S_q$ and $S_q \mapsto e^{2i\sqrt{\pi}\hat{p}} = S_p^{-1}$, so on $L^2(\mathbb{R})$ the transformation interchanges neither $\bar{X}$ and $\bar{Z}$ nor $S_q$ and $S_p$. On the code space, where $S_p = \bar{X}^2$ acts as the identity, $\bar{X}^{-1}$ and $\bar{X}$ agree, so there the Hadamard gate interchanges the logical operators $\bar{X}$ and $\bar{Z}$.
 
 ## Depends on
 
@@ -38,4 +34,4 @@ Apply the Weyl commutation identity $e^{-i u \hat{p}} e^{i v \hat{q}} = e^{-i u 
 
 ## Sources
 
-- D. Gottesman, A. Kitaev and J. Preskill, *Encoding a qubit in an oscillator*, Phys. Rev. A 64 (2001), 012310, Section IV, equations (21)–(24). <https://doi.org/10.1103/PhysRevA.64.012310>
+- D. Gottesman, A. Kitaev and J. Preskill, *Encoding a qubit in an oscillator*, Phys. Rev. A 64 (2001), 012310, Section IV, equations (21)–(24), and Section IX, equations (101), (103) and (104), as read in arXiv:quant-ph/0008040v3 (ar5iv HTML rendering). <https://doi.org/10.1103/PhysRevA.64.012310>
