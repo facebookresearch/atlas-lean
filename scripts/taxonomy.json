@@ -26910,6 +26910,7 @@
   "WantedExt/Biology/CountMatrixCoordinateStorageWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/CoupledLimitCycleSynchronizationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Coupled oscillators"},
   "WantedExt/Biology/CoupledPopulationGrowthRateWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/CovariateAdjustedLDScoreWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "LD-score regression"},
   "WantedExt/Biology/CoverageMECWanted": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Read-based single-individual haplotyping"},
   "WantedExt/Biology/CredibleSetPriorPredictiveWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Simulation-based validation of Bayesian models"},
   "WantedExt/Biology/CrossTraitLaplacianWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
