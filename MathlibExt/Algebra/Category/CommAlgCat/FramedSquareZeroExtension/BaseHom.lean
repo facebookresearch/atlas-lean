@@ -197,9 +197,8 @@ theorem map_kerIso_symm (r : BaseHom f α e₁ e₀) (m : M₁) :
         r.frame (e₁.kerIso.symm m)
           (r.ker_mem (e₁.kerIso.symm m).val (e₁.kerIso.symm m).property)
       _ = (show M₀.carrier from α m) :=
-        @congrArg M₁.carrier M₀.carrier
-          (fun z : M₁.carrier => (show M₀.carrier from α z))
-          (e₁.kerIso (e₁.kerIso.symm m)) m (e₁.kerIso.apply_symm_apply m)
+        congrArg (fun z : M₁.carrier => (show M₀.carrier from α z))
+          (e₁.kerIso.apply_symm_apply m)
   have h : y = e₀.kerIso.symm (show M₀.carrier from α m) :=
     e₀.kerIso.injective
       (hy.trans (e₀.kerIso.apply_symm_apply (show M₀.carrier from α m)).symm)
