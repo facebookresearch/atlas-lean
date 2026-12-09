@@ -197551,6 +197551,7 @@
 "WantedExt.Economics.FlowUtilitySingleCrossingWanted.flowUtility_optimalAction_increasing_singleCrossing": "df97546375fcb793",
 "WantedExt.Economics.FrechetEfficienciesWanted.frechetEfficiencies_fixedPoint_iff": "95be9c102d076501",
 "WantedExt.Economics.InstrumentValidityWanted.iv_validity": "dff319ad1630cc6a",
+"WantedExt.Economics.KrugmanCorePeripheryWanted.krugmanCorePeripheryModel": "b205a7133351a54f",
 "WantedExt.Economics.LinearRationalExpectationsSystemWanted.linearRationalExpectationsSystem": "aef47ed9ccfa3c0b",
 "WantedExt.Economics.LogWealthWanted.gamma": "466251598825f350",
 "WantedExt.Economics.LogWealthWanted.stationary_density": "793829bb1b80a679",

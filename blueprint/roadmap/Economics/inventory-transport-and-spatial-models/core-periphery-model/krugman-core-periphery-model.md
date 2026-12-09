@@ -14,11 +14,13 @@ Two regions $j = 1, 2$ have two sectors. Sector $A$ produces a homogeneous good 
 
 - **Long-run equilibrium.** The real skilled wage is $v_j = w_jG_j^{-\mu}$, and skilled workers migrate according to $\dot\lambda = \gamma\lambda(1 - \lambda)(v_1 - v_2)$ with $\gamma > 0$. A long-run equilibrium (steady state) is an instantaneous equilibrium with $\dot\lambda = 0$: either a core–periphery outcome $\lambda \in \{0, 1\}$ or an interior one with $v_1 = v_2$. $\mathcal L_0$ denotes the set of $\lambda \in [0, 1]$ at which an instantaneous equilibrium has $v_1 = v_2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No page: the statement is self-contained.
 
-## Proof depends on
+Proof prerequisites:
 
 No page: a definition has no proof.
 
