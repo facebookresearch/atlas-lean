@@ -17,7 +17,7 @@ Let $K$ consist of the terminal gains $G_T$ of admissible portfolios, and set $C
 
 ## Expansion
 
-The remaining proof ingredient is Fatou closedness of $C_0$: under NFLVR, if $f_n\in C_0$ share a deterministic lower bound and converge almost surely to a finite $f$, then $f\in C_0$. State and link this result independently of the existence of a martingale measure. It supplies the limit step on bounded slices of $C$; Krein–Smulian then gives weak-star closedness.
+Locate the Fatou-closedness result for the terminal-claim cone and state its hypotheses on a separate page. Link that result here and identify the bounded-slice criterion needed for the weak-star topology.
 
 ## Sources
 

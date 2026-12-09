@@ -6,7 +6,7 @@ On a probability space $(\Omega,\mathcal F,P)$, let $C$ be a convex cone in the 
 
 For each event $A$ of positive probability, strictly separate $\mathbf 1_A$ from $C$ in the weak-star topology. The separating functional is integration against some $Y\in L^1(P)$. Since $C$ is a cone containing zero, orient the separator so that $E_P[YX]\le 0$ for all $X\in C$ and $E_P[Y\mathbf 1_A]>0$. Testing against negative indicators shows that $Y\ge 0$ almost surely, so it can be normalized to have expectation one.
 
-Among all such normalized nonnegative separators, choose $Y_n$ for which $P(Y_n>0)$ approaches its supremum. The mixture $Z=\sum_{n\ge 1}2^{-n}Y_n$ converges in $L^1$ and is again a normalized separator. Its positive set contains every $\{Y_n>0\}$ up to null sets, so it attains the supremum. If $\{Z=0\}$ had positive probability, the first step would give a separator positive on part of that event. Averaging it with $Z$ would increase the probability of the positive set, a contradiction.
+In the proof of Theorem 4.10, Teichmann takes a countable family of nonnegative separators whose positive sets cover the space up to a null set. A positive weighted sum gives an integrable separator that is strictly positive almost surely; normalize it to have expectation one.
 
 ## Depends on
 
