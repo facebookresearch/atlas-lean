@@ -1,17 +1,9 @@
 # Continuous inclusion property
 
-Let $X$ and $Y$ be Hausdorff topological vector spaces and $\psi$ a correspondence from $X$ to $Y$, assigning to each $x \in X$ a set $\psi(x) \subseteq Y$.
+Let $X$ and $Y$ be Hausdorff topological vector spaces over $\mathbb{R}$ and $\psi$ a correspondence from $X$ to $Y$, assigning to each $x \in X$ a set $\psi(x) \subseteq Y$.
 
-- $\psi$ has the *local intersection property* at $x$ if there is an open set $O_x \ni x$ with $\bigcap_{x' \in O_x}\psi(x') \ne \emptyset$.
-- $\psi$ has the *continuous inclusion property* at $x$ if there are an open set $O_x \ni x$ and a correspondence $F_x$ from $O_x$ to $Y$ with nonempty values such that $F_x(z) \subseteq \psi(z)$ for every $z \in O_x$ and the correspondence $z \mapsto \operatorname{co}F_x(z)$, the convex hull, has a closed graph in $O_x \times Y$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+- $\psi$ has the _local intersection property_ at $x$ if there is an open set $O_x \ni x$ with $\bigcap_{x' \in O_x}\psi(x') \ne \emptyset$.
+- $\psi$ has the _continuous inclusion property_ at $x$ if there are an open set $O_x \ni x$ and a correspondence $F_x$ from $O_x$ to $Y$ with nonempty values such that $F_x(z) \subseteq \psi(z)$ for every $z \in O_x$ and the correspondence $z \mapsto \operatorname{co}F_x(z)$, the convex hull, has a closed graph in $O_x \times Y$.
 
 ## Sources
 

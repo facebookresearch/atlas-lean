@@ -108274,6 +108274,7 @@
 "MathlibExt.Economics.Consumer.quasilinearSqrtDemand": "c22f4622820f4ccb",
 "MathlibExt.Economics.Consumer.strictQuasiconcaveOn_of_strictConcaveOn": "d5f1cc23876869a1",
 "MathlibExt.Economics.Consumer.twoGoodSet": "48c6c2449f620714",
+"MathlibExt.Economics.ContinuousInclusionWanted.continuousInclusionProperty": "d634f2feb5a5f1a8",
 "MathlibExt.Economics.Cournot.IsCournotNash": "fce162b79bccf6fe",
 "MathlibExt.Economics.Cournot.isCournotNash_linear": "a415238a18faf88e",
 "MathlibExt.Economics.Cournot.profit": "5559a334f81fc74f",

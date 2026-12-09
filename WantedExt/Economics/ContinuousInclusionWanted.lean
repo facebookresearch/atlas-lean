@@ -1,0 +1,52 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.Convex.Hull
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Topology.Algebra.Group.Defs
+public import Mathlib.Topology.Algebra.MulAction
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import Mathlib.Topology.Separation.Hausdorff
+
+@[expose] public section
+
+namespace MathlibExt.Economics.ContinuousInclusionWanted
+
+/-- **Local intersection property and continuous inclusion property.** Let `X`
+and `Y` be Hausdorff topological vector spaces over `ℝ` and `ψ : X → Set Y` a
+correspondence. Then `ψ` has the local intersection property at `x : X` when
+there is an open set `O ∋ x` with `(⋂ z ∈ O, ψ z).Nonempty`, and `ψ` has the
+continuous inclusion property at `x : X` when there are an open set `O ∋ x` and
+a correspondence `F : ↥O → Set Y` with `(F z).Nonempty` and `F z ⊆ ψ z` for
+every `z : ↥O`, such that the graph `{p : ↥O × Y | p.2 ∈ convexHull ℝ (F p.1)}`
+of `z ↦ convexHull ℝ (F z)` is closed in `↥O × Y`.
+
+Source: W. He and N. C. Yannelis, "Existence of Walrasian equilibria with
+discontinuous, non-ordered, interdependent and price-dependent preferences",
+Economic Theory 61(3):497–513, 2016, https://doi.org/10.1007/s00199-015-0875-x,
+Section 2, the local intersection property and Definition 1 (pages 498–499). -/
+def_wanted continuousInclusionProperty
+    {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+    [AddCommGroup X] [AddCommGroup Y] [Module ℝ X] [Module ℝ Y]
+    [IsTopologicalAddGroup X] [IsTopologicalAddGroup Y]
+    [ContinuousSMul ℝ X] [ContinuousSMul ℝ Y]
+    [T2Space X] [T2Space Y]
+    (ψ : X → Set Y) :
+    { P : (X → Prop) × (X → Prop) //
+      ∀ x : X,
+        (P.1 x ↔ ∃ O : Set X, IsOpen O ∧ x ∈ O ∧ (⋂ z ∈ O, ψ z).Nonempty) ∧
+        (P.2 x ↔ ∃ (O : Set X) (F : ↥O → Set Y),
+          IsOpen O ∧ x ∈ O ∧
+          (∀ z : ↥O, (F z).Nonempty) ∧
+          (∀ z : ↥O, F z ⊆ ψ ↑z) ∧
+          IsClosed { p : ↥O × Y | p.2 ∈ convexHull ℝ (F p.1) }) }
+
+end MathlibExt.Economics.ContinuousInclusionWanted
