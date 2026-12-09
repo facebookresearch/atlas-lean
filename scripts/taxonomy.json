@@ -27814,6 +27814,7 @@
   "WantedExt/Combinatorics/HibiSymmetricHStarUnimodalOWR741Problem003Wanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Unimodality of h*-vectors"},
   "WantedExt/Combinatorics/HighGirthSteinerTripleSystemErdosProblem207Wanted": {"to": "Combinatorics/designs-latin-squares", "title": "High-girth Steiner triple systems"},
   "WantedExt/Combinatorics/HockeyStickWanted": {"to": "Combinatorics/binomial-coefficients/binomial-sums", "title": "Hockey-stick identity"},
+  "WantedExt/Combinatorics/HolomorphicMorseWanted": {"to": "Combinatorics/elementary-enumeration/analytic-combinatorics", "title": "Smooth, multiple and cone point asymptotics"},
   "WantedExt/Combinatorics/HoneycombBridgeFinitenessWanted": {"to": "Combinatorics/tilings-board-placements", "title": "Self-avoiding walks on the honeycomb lattice"},
   "WantedExt/Combinatorics/HoneycombConnectiveConstantWanted": {"to": "Combinatorics/tilings-board-placements", "title": "Self-avoiding walks on the honeycomb lattice"},
   "WantedExt/Combinatorics/HopcroftKarpAugmentingPathsWanted": {"to": "GraphTheory/matchings-and-flows", "title": "Berge's lemma"},
