@@ -56,36 +56,25 @@ def argmax (X S : Type*) [MeasurableSpace S] (Θ : Set ℝ) (μ : Measure S)
     (u : X × S → ℝ) (f : S × Θ → ℝ) (θ : Θ) (B : Set X) : Set X :=
   {x ∈ B | IsMaxOn (fun y => expectedObjective X S Θ μ u f y θ) B x}
 
-/-- **Stochastic monotone comparative statics problem.** Let `Θ ⊆ ℝ`,
-`X = ∏ i, Xᵢ` and `S = ∏ j, Sⱼ`, with real coordinate subsets represented by
-`CoordinateProduct`, with their induced Borel measurable structures. All
-orders, joins and meets are coordinatewise. Let
-`μ = Measure.pi ν` be a nonnegative sigma-finite product measure on `S`, and
-let `u : X × S → ℝ` and `f : S × Θ → ℝ` be bounded measurable functions with
-`f(·, θ)` integrable for every `θ`. Set
-`U(x, θ) = ∫ s, u(x, s) * f(s, θ) ∂μ` and
-`x*(θ, B) = {x ∈ B | ∀ y ∈ B, U(y, θ) ≤ U(x, θ)}`.
+/-- **Stochastic monotone comparative statics problem.**
+Let $X$ and $S$ be finite products of subsets of the real line, ordered coordinatewise,
+and let $\Theta$ be a subset of the real line. Use the induced Borel measurable spaces
+on the coordinate sets and on $\Theta$, and the product measurable spaces on products.
+Let $\mu$ be a nonnegative, sigma-finite product measure on $S$.
+Let $u:X\times S\to\mathbb{R}$ and $f:S\times\Theta\to\mathbb{R}$ be bounded and measurable,
+with $f(\cdot,\theta)$ integrable against $\mu$ for each $\theta\in\Theta$.
+Write $U(x,\theta)=\int_S u(x,s)f(s,\theta)\,d\mu(s)$.
+For $B\subseteq X$, let $M(\theta,B)$ be the set of all maximizers of $U(\cdot,\theta)$ on $B$.
 
-Strong set order `A ≽ B` means `a ⊔ b ∈ A` and `a ⊓ b ∈ B` for every
-`a ∈ A` and `b ∈ B`; a sublattice is a set closed under both operations.
-A set-valued map on a real subset is strong-set nondecreasing when
-`tH > tL` implies `A(tH) ≽ A(tL)`. Log-supermodularity of a nonnegative
-function means `h(y) * h(y') ≤ h(y ⊔ y') * h(y ⊓ y')`.
-For nonnegative `f`, its almost-everywhere version requires, for each `θ, θ'`,
-`f(s, θ) * f(s', θ') ≤ f(s ⊔ s', θ ⊔ θ') * f(s ⊓ s', θ ⊓ θ')`
-for `μ.prod μ`-almost every `(s, s')`; for nonnegative `u`, it requires, for
-each `x, x'`, `u(x, s) * u(x', s') ≤ u(x ⊔ x', s ⊔ s') * u(x ⊓ x', s ⊓ s')`
-almost everywhere. The exceptional sets may depend on these fixed pairs.
+For sets $A,B\subseteq X$, write $A\succeq B$ when every $a\in A$ and $b\in B$
+satisfy $a\vee b\in A$ and $a\wedge b\in B$. A sublattice is a set closed under joins and meets.
+The proposition (MCS) holds exactly when, for every $\theta_L\leq\theta_H$ in $\Theta$
+and every pair of sublattices $B_H\succeq B_L$, one has
+$M(\theta_H,B_H)\succeq M(\theta_L,B_L)$. Empty feasible sets and empty sets of maximizers
+are allowed.
 
-The returned proposition `MCS` holds exactly when
-`x*(θH, BH) ≽ x*(θL, BL)` for every `θH ≥ θL` and sublattices `BH ≽ BL`.
-No nonemptiness or existence of maximizers is required; empty sets are allowed.
-The density-section integrability makes explicit the source's footnote 7.
-
-Source: S. Athey, "Monotone comparative statics under uncertainty",
-The Quarterly Journal of Economics 117(1):187–223, 2002,
-https://doi.org/10.1162/003355302753399481, Section II.A, footnotes 6–8,
-Definitions 1–3, and Section II.C, footnotes 17–19. -/
+Source: S. Athey, “Monotone Comparative Statics Under Uncertainty”, Quarterly Journal of
+Economics 117(1) (2002), 187–223, Section II.A, https://doi.org/10.1162/003355302753399481. -/
 public def_wanted stochasticMonotoneComparativeStaticsProblem
     (n m : ℕ) (X : Fin n → Set ℝ) (S : Fin m → Set ℝ) (Θ : Set ℝ)
     (ν : (j : Fin m) → Measure (S j)) [SigmaFinite (Measure.pi ν)]
