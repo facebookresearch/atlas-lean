@@ -1,22 +1,21 @@
 # Non-equilibrium potential of one-species birth–death reaction networks
 
-**Setting.** Let a reaction network have a single species $S$, with every reaction of the form $nS \to (n+1)S$ (rate constant $\kappa_n$, $n \ge 0$) or $nS \to (n-1)S$ (rate constant $\kappa_{-n}$), and at least one reaction of each kind. For a volume parameter $V > 0$, scale the rate constants as $\kappa^V_k = \kappa_k / V^{|\nu_k| - 1}$, where $|\nu_k|$ is the source molecularity, and use stochastic mass-action intensities $\lambda^V_k(x) = \kappa^V_k\, x!/(x - |\nu_k|)!$. The count process is then a birth–death chain with birth rates $p_i = \sum_{n \ge 0}\lambda^V_n(i)$ and death rates $q_i = \sum_{n < 0}\lambda^V_n(i)$. If needed, modify it so that its lowest reachable state $i_0$ is not absorbing. Let $n_u$ be the largest $n$ with $\kappa_n > 0$ and $n_d$ the largest $n$ with $\kappa_{-n} > 0$. For a positive stationary distribution $\pi$, its non-equilibrium potential is $-\ln\pi$.
+**Setting.** Let a reaction network have a single species $S$ and finitely many reactions $r$, each a birth $y_r S \to (y_r + 1) S$ or a death $y_r S \to (y_r - 1) S$, with rate constants $\kappa_r \ge 0$, at least one birth and at least one death having a positive rate constant. Let $b(u) = \sum_{\text{births } r} \kappa_r u^{y_r}$ and $d(u) = \sum_{\text{deaths } r} \kappa_r u^{y_r}$ (reactions with the same source add their rate constants). For a volume $V > 0$, the birth and death rates at count $i$ are $p^V_i = \sum_{\text{births } r} \kappa_r V^{1 - y_r}\, i(i-1)\cdots(i - y_r + 1)$ and $q^V_i = \sum_{\text{deaths } r} \kappa_r V^{1 - y_r}\, i(i-1)\cdots(i - y_r + 1)$, a falling factorial being $0$ when $i < y_r$. Fix a lowest state $i_0$, independent of $V$, such that $p^1_i > 0$ and $q^1_i > 0$ for every $i > i_0$. The modified chain on $\{i \ge i_0\}$ has no deaths at $i_0$, birth rate $1$ at $i_0$ when $p^V_{i_0} = 0$, and all other rates unchanged; write $\tilde p^V_i$ for its birth rates. A stationary law at volume $V$ is a probability law $\pi$ on $\mathbb Z_{\ge 0}$ with $\pi(i) = 0$ for $i < i_0$, $\pi(i) > 0$ for $i \ge i_0$, and $\pi(i)\, \tilde p^V_i = \pi(i+1)\, q^V_{i+1}$ for every $i \ge i_0$; its non-equilibrium potential is $-\ln \pi$. Let $\ell(u) = \ln\big(b(u)/d(u)\big)$; its value at $u = 0$, where $d$ vanishes, does not affect the integrals below.
 
-**Theorem.** A stationary distribution $\pi^V$ exists on $\{i \ge i_0\}$ (for every $V > 0$) if
+**Theorem.** Suppose $\deg d > \deg b$, or $\deg d = \deg b$ and the leading coefficient of $d$ is larger than that of $b$. Then:
 
-$$\text{(1)}\ \ n_d > n_u, \qquad\text{or}\qquad \text{(2)}\ \ n_d = n_u \text{ and } \kappa_{-n_d} > \kappa_{n_u}.$$
+1. for every $V > 0$ a stationary law $\pi^V$ exists;
+2. $\ell$ is integrable on $[0, y]$ for every $y \ge 0$, and some $x_{\max} \ge 0$ maximises $y \mapsto \int_0^{y} \ell(u)\, du$ on $[0, \infty)$;
+3. with $g(x) = -\int_{x_{\max}}^{x} \ell(u)\, du$: for every choice of stationary laws $\pi^V$ ($V > 0$), every sequence of volumes $V_n > 0$ with $V_n \to \infty$, every sequence of counts $i_n \ge i_0$ and every $x > 0$ with $i_n / V_n \to x$,
 
-The conditions are sufficient but not necessary (this corrects Theorem 9 of arXiv:1410.4820, which states that a stationary distribution exists "if and only if" (1) or (2) holds): when $n_d = n_u$ and $\kappa_{-n_d} = \kappa_{n_u}$, existence depends on lower-order terms (for $2S \to 3S$ and $2S \to S$, both with rate constant $1$, $\pi(x) \propto 2/(x(x-1))$ is summable). Under (1) or (2), let $\tilde\pi^V(\tilde x) = \pi^V(V\tilde x)$ on $V^{-1}\mathbb Z_{\ge 0}$. For every sequence $\tilde x^V \to \tilde x \in (0, \infty)$,
+    $$-\frac{1}{V_n} \ln \pi^{V_n}(i_n) \to g(x);$$
 
-$$\lim_{V\to\infty} -\frac1V\ln\tilde\pi^V(\tilde x^V) = g(\tilde x) = -\int_{\tilde x_{\max}}^{\tilde x}\ln\Big(\frac{\sum_{n\ge0}\kappa_n u^{n}}{\sum_{n<0}\kappa_n u^{|n|}}\Big)\, du,$$
+4. for every $x > 0$, $g$ is differentiable at $x$ with $g'(x) = -\ell(x)$, and $-\ell(x)\,\big(b(x) - d(x)\big) \le 0$;
+5. if $x(t)$ is positive on an interval $[t_1, t_2]$ and $\dot x(t) = b(x(t)) - d(x(t))$ at every $t \in [t_1, t_2]$, then $t \mapsto g(x(t))$ is nonincreasing on $[t_1, t_2]$.
 
-where $\tilde x_{\max}$ maximises $\int_0^{\tilde x}\ln(\cdot)\, du$ over $[0,\infty)$. Moreover $g$ decreases along trajectories of the deterministic mass-action ODE $\dot x = \sum_{n\ge0}\kappa_n x^n - \sum_{n<0}\kappa_n x^{|n|}$, so the scaled non-equilibrium potential converges to a Lyapunov-type function even when the network is not complex balanced.
+## Remarks
 
-**Example.** For $\emptyset \rightleftarrows X$, $2X \rightleftarrows 3X$ (rate constants $\kappa_0, \kappa_{-1}, \kappa_2, \kappa_{-3}$), condition (1) holds ($n_u = 2 < n_d = 3$) and
-
-$$g(\tilde x) = -\int_{\tilde x_{\max}}^{\tilde x}\ln\frac{\kappa_0 + \kappa_2 x^2}{\kappa_{-1}x + \kappa_{-3}x^3}\, dx,$$
-
-whose minima are the stable equilibria of the bistable ODE.
+The source's claims beyond the statement above. Anderson, Craciun, Gopalkrishnan and Wiuf, arXiv:1410.4820v2, Section 4.1: "Let $i_0 \in \mathbb{Z}_{\ge 0}$ be the smallest value such that (i) all birth rates of $i_0$ are non-zero, that is, $\lambda_n(i_0) > 0$ for $n \ge 0$, and (ii) all death rates of $i_0 + 1$ are non-zero, that is, $\lambda_n(i_0 + 1) > 0$ for $n < 0$. We modify the system by letting $\lambda_n(i_0) = 0$ for $n < 0$." Theorem 9: "a stationary distribution, $\pi^V$, for the modified birth-death process with rates (25) and rate constants $\kappa_n^V$ exists on the irreducible component $\Gamma = \{i| i \ge i_0\}$ if and only if either of the following holds, (1) $n_d > n_u$, or (2) $n_d = n_u$ and $\kappa_{-n_d} > \kappa_{n_u}$, in which case such a $\pi^V$ exists for each choice of $V > 0$" (its displayed conditions (1) and (2) set inline, with the display's alignment spacing removed), and "the function $g(\tilde{x})$ of (27) fulfills condition (2) in Definition 5; that is, $g(\tilde{x})$ decreases along paths of the deterministically modeled system with rate constants $\{\kappa_n\}$." The statement above gives the "if" direction of the existence claim only.
 
 ## Proof sketch
 

@@ -8,10 +8,6 @@ with $[\cdot]_+=\max\{\cdot,0\}$ and constant inputs $b_i$. Each node is excitat
 
 **Theorem 1.** If $G$ contains no directed cycle, then for any positive weights and any inputs $b$, $\mathrm{TLN}(W,b)$ has a unique globally asymptotically stable fixed point. In particular, no acyclic network of excitatory and inhibitory threshold-linear populations can oscillate, whatever the signs and strengths of its connections.
 
-## Expansion
-
-An acyclic digraph admits a topological layering: a partition $\sigma_1,\dots,\sigma_k$ of $[n]$ with no edges inside a layer and every edge into $\sigma_i$ coming from $\sigma_1\cup\dots\cup\sigma_{i-1}$. Nodes of $\sigma_1$ receive no network input, so $\dot x_i=-x_i+[b_i]_+$ and they converge exponentially to $[b_i]_+$. Once the earlier layers have (asymptotically) settled, each node of the next layer is driven by an asymptotically constant input through the Lipschitz map $[\cdot]_+$, so it converges to a unique limit as well; induction over layers gives global convergence to a unique fixed point. The result isolates connectivity as the source of oscillation by excluding intrinsic node dynamics, plasticity and delays.
-
 ## Sources
 
 - Zang J, Liu S, Helson P, Kumar A, "Structural constraints on the emergence of oscillations in multi-population neural networks" (2024), equation (1) and Theorem 1 with its proof, <https://doi.org/10.7554/elife.88777>, PMCID PMC10937037.
