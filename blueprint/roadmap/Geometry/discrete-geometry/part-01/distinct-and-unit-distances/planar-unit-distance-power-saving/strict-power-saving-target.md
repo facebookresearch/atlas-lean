@@ -4,27 +4,23 @@ For each natural number $n$, let $u(n)$ be the supremum of the numbers of unorde
 
 Huang writes that "The best known upper bound, $O(n^{4/3})$, was proved by Spencer et al. in 1984 (4), with a subsequent shorter proof by Székely (5)" (section "The Erdős Unit Distance Conjecture"). A 2026 preprint claims a proof of the statement: OpenAI, "A power saving for planar unit distances", states as its Theorem 1.1 "There are absolute constants $0 \lt C \lt \infty$ and $1 \le \beta \lt \frac{4}{3}$ such that $u(n) \le Cn^\beta$ for every nonnegative integer $n$" (Section 1).
 
-Huang also writes that Erdős "conjectured the upper bound $n^{1+o(1)}$" and that "The OpenAI proof (6) refuted the conjecture by showing that there exists an absolute constant $\delta\gt 0$ such that $u(n)\ge n^{1+\delta}$ for infinitely many positive integers $n$" (section "The Erdős Unit Distance Conjecture"); see [Erdős's unit distance conjecture is false](erdos-unit-distance-conjecture-false.md).
+Huang also writes that Erdős "conjectured the upper bound $n^{1+o(1)}$" and that "The OpenAI proof (6) refuted the conjecture by showing that there exists an absolute constant $\delta\gt 0$ such that $u(n)\ge n^{1+\delta}$ for infinitely many positive integers $n$" (section "The Erdős Unit Distance Conjecture"); see [Erdős's unit distance conjecture is false](../erdos-unit-distance-conjecture-false.md).
 
 ## Depends on
 
-- [Number of unit distances](unit-dist-num.md)
-- [Ordered and unordered unit-distance counts](ordered-and-unordered-unit-distance-counts.md)
+- [Number of unit distances](../unit-dist-num.md)
+- [Ordered and unordered unit-distance counts](../ordered-and-unordered-unit-distance-counts.md)
 - The size-indexed supremum of the unordered count.
 
 ## Proof depends on
-
-A plan for a statement that no refereed source proves.
 
 - Establish a strict power saving, not merely a better constant in the classical bound.
 
 ## Expansion
 
-A plan for a statement that no refereed source proves.
-
 Count unordered pairs, each pair at distance $1$ once. Isolate the estimate that supplies an exponent strictly below $4/3$. This is neither the existing classical upper bound nor the negation of a subpower conjecture.
 
-For the classical $O(n^{4/3})$ bound, Székely’s proof of Theorem 4 draws a unit circle centered at each given point and joins consecutive points on each circle by arcs. It discards circles with at most two of the given points and retains one arc per pair of endpoints before applying the crossing-number bound. The edges in this auxiliary drawing are circular arcs; the original count is of pairs of points one unit apart.
+The [folder roadmap](README.md#what-the-preprints-route-would-need) separates the September 2026 preprint's reductions, height-weighted extraction, and algebraic obstruction. Check that the claimed estimates are uniform over all retained edges and rectangles, and that the final argument yields one absolute exponent gap for all $n$. In particular, the classical [incidence bound for points and unit circles](point-unit-circle-incidences.md) does not itself give this exponent gap.
 
 ## Sources
 
