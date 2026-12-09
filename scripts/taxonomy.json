@@ -25915,6 +25915,7 @@
   "WantedExt/Biology/GaussianDataFissionWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/GeneDriveDemographicFeedbackWanted": {"to": "Biology/population-genetics", "title": "Gene drive spread with demographic feedback"},
   "WantedExt/Biology/GeneDuplicationTriplesWanted": {"to": "Biology/phylogenetics/reconciliation-and-cophylogeny", "title": "Gene tree reconciliation and gene duplication"},
+  "WantedExt/Biology/GeneNetworkGreedyControlWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Dominant vertices of Boolean networks"},
   "WantedExt/Biology/GeneNetworkRankOneWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Dominant vertices of Boolean networks"},
   "WantedExt/Biology/GeneTreeBranchRatesWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/GeneralPhylogeneticNetworkCountWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
