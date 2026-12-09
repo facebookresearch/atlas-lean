@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Dynamics/SimultaneouslyPCFPlaneCurvesAIMDynamicalSystemsProblem79Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0bf8ffd9573a75ae51cfef1606c857df015fa81855144a1bbb37cebcff99edeb", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2fdf2e9d6d72fd9a19123495e4bcc9a9187cb6b1a73cace44551305fd25cd071"}
+  ]
+}

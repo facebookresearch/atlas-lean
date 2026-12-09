@@ -14,7 +14,7 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Combinatorics.BlockingWythoff
-public import MathlibExt.Combinatorics.WythoffMexGoldenRatio
+public import MathlibExt.Combinatorics.WythoffMexLimits
 public import MathlibExt.Combinatorics.WythoffTerminalOneMorphic
 public import MathlibExt.Combinatorics.WythoffTerminalKomakHofstadter
 public import MathlibExt.Combinatorics.WythoffTerminalKomakPPositions
@@ -41,21 +41,6 @@ and absorbing set of the (well-founded) move relation, `MetaMathlibExt.pPosition
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Growth of the mex sequences of $K^\ell$.** Let $\ell \ge 1$. Let $a_n$ be the least natural
-number $m > \ell$ with $m \ne a_i$ and $m \ne b_i$ for all $i < n$, where
-$b_i = a_i + i + \ell + 1$ (the mex sequences of the game $K^\ell$), and let
-$\varphi = (1 + \sqrt{5})/2$ be the golden ratio. Then $a_n / n \to \varphi$ and
-$b_n / n \to \varphi^2$ as $n \to \infty$.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Corollary 20 (`jis-2026-26.1.6-cor-20`). -/
-public theorem_wanted wythoffMex_tendsto_goldenRatio (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
-    Filter.Tendsto (fun n : ℕ => (wythoffMexA ℓ n : ℝ) / n) Filter.atTop
-        (nhds Real.goldenRatio) ∧
-      Filter.Tendsto (fun n : ℕ => (wythoffMexB ℓ n : ℝ) / n) Filter.atTop
-        (nhds (Real.goldenRatio ^ 2))
 
 
 /-- **Golden-ratio formula for Wythoff's game with terminal positions up to total 3.** Let

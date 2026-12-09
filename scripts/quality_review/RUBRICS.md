@@ -25,8 +25,8 @@ Does the Lean say what the docstring, the name and the underlying mathematics sa
 Unfold project-local definitions. Penalize vacuous or contradictory hypotheses,
 conclusions that are tautological once unfolded, structures whose fields assume the
 result, definitions that are not the named object, missing or extra cases, and
-statements less general than claimed. See
-[REVIEWING.md](../../REVIEWING.md#mathematical-faithfulness).
+statements less general than claimed. See the
+[review guide](../../docs/contributing/reviewing.md#mathematical-faithfulness).
 
 ## tactics
 

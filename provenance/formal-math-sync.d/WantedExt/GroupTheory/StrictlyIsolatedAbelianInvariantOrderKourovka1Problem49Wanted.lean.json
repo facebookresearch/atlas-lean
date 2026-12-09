@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/StrictlyIsolatedAbelianInvariantOrderKourovka1Problem49Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bec355d3ebdcdf74cc313eca7a61be5f18e73533888e4f06540dac08214edc91", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "307be31e11c2e899e937751ae03f8cf8050594252ee4bf5a1704fde4c090eed9"}
+  ]
+}

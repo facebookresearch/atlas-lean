@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/SidonIsolatedSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c4cefc7c316d59c8764746bd45e703700ea99fe3b5259a3b67acaebe58f493b6", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Move the definitions and statement unchanged from WantedExt/Combinatorics/ErdosSidonIsolatedSumsWanted.lean when proving the wanted statement. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+    {"path": "MathlibExt/Combinatorics/Additive/SidonIsolatedSums.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e06814826ac6a4f9ee2e82298b8f6cd36045ef461f99106790fc71290033f5c0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Move the definitions and statement unchanged from WantedExt/Combinatorics/ErdosSidonIsolatedSumsWanted.lean when proving the wanted statement. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion). Also: give the docstring of `conjecture_holds` a neutral bold title naming the statement."}
   ]
 }

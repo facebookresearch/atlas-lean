@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/TransientHyperbolicGraphTransientSubtreeAMR99Problem0008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "69a0532549fb14c7b8bf774e443c34f4128f41733c83a8455d317cdf5dd1d31b", "rationale": "ATLAS-side docstring edit not in formal-math (#9876): the docstrings state the normalisation and counting conventions of their definitions (Set.ncard and Nat.card give 0 on infinite sets; ENNReal inverts 0 to infinity). No statement changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "61d15a203871255f2acca306551fb3432a37e4bbdd9b243672758c4580d05df3"}
+  ]
+}

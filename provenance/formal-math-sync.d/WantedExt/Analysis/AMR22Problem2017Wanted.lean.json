@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/AMR22Problem2017Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9609ce64735d2de808d512deef6648d82b3db0f2398b80ad41b10d2b76057596", "rationale": "ATLAS-side docstring edit not in formal-math: the theta and haymanB docstrings state the total-derivative convention, and the conjecture docstring says that it is only the lower bound 1/4, not the best-constant claim. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "e6af72b4f4740e6c59acc50ab8dfd1d8efc331ada42ff56fdad4b7447b2b98d1"}
+  ]
+}

@@ -28,13 +28,15 @@ lies between $-\frac{n}{2} \log d$ and $\frac{n}{2} \log d$. If $d = p^k$, a div
 $p^h$ with $0 \le h \le n k$, and then $-\frac{n}{2} k \log p + h \log p = \frac{2h - nk}{2} \log p$
 with $-nk \le 2h - nk \le nk$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Absolute norm of an ideal](../../../../RingTheory/dedekind-domains/ideal-absolute-norm.md)
 - [Integral closure of ℤ in a field and the ring of integers of a number
   field](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The absolute norm of a principal
   ideal](../../../../RingTheory/dedekind-domains/ideal-absolute-norm-principal.md), for

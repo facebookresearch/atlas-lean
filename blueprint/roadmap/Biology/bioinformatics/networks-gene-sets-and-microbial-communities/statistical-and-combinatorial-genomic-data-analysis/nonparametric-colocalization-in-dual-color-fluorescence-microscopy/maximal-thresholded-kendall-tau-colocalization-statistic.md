@@ -16,15 +16,7 @@ a maximum over finitely many retained sets. The two expressions agree because $K
 
 $$R_n=\big\{\lfloor n-(1+1/\log\log n)^{j}\rfloor : j\in\mathbb{N}_{+}\big\}\cap\{\lfloor n/2\rfloor,\dots,n\},\qquad \tau^*_{\rm app}=\max_{j,k\in R_n} Z\big(X_{(j)},Y_{(k)}\big),$$
 
-with the convention that a maximum over the empty set is $-\infty$.
-
-## Depends on
-
-- [Kendall tau sign-product kernel](../../../../../Probability/nonparametric-survival/kendall-tau-a/kendall-tau-kernel.md)
-
-## Proof depends on
-
-None.
+with the convention that a maximum over the empty set is $-\infty$, so that $\tau^*_{\rm app}\le\tau^*$.
 
 ## Expansion
 
@@ -35,6 +27,10 @@ None.
 *Null variance and the searched maximum.* Let the pairs be i.i.d. with continuous marginals and independent coordinates, and fix a threshold pair independently of the data. Write $M=|K(t_X,t_Y)|$. For each $m\ge2$ with $\mathbb P(M=m)>0$, conditional on $M=m$ the statistic $\tau_K$ has mean $0$ and variance $2(2m+5)/(9m(m-1))$. This is what the normalizing factor reflects. The statement concerns one threshold pair. The maximum $\tau^*$ over thresholds has a different null distribution; the source gives no closed form for it and estimates it by Monte Carlo, recomputing $\tau^*$ after shuffling one coordinate. With ties the sign convention above is kept, and this variance is not asserted.
 
 *Computation and the grid.* Exact evaluation scans $O(n^2)$ threshold pairs with an $O(n\log n)$ Kendall evaluation each, for $O(n^3\log n)$ in total. The grid indices are nearly geometric, which makes the cost nearly linear in $n$. The manuscript remarks, without a written proof, that a careful inspection of the proof of its Theorem 1 shows that a test using $\tau^*_{\rm app}$ remains consistent and optimal under that theorem's condition. No equality of finite-sample power is claimed. The motivation in the source is that Pearson's correlation and Manders' split coefficients are linear statistics of particular monotone transforms of the intensities, whereas $\tau^*$ depends only on ranks within the retained set.
+
+Statement prerequisites:
+
+- [Kendall tau sign-product kernel](../../../../../Probability/nonparametric-survival/kendall-tau-a/kendall-tau-kernel.md)
 
 ## Sources
 

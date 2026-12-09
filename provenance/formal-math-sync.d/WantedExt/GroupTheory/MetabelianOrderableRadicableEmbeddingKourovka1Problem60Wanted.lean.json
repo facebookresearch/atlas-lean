@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/MetabelianOrderableRadicableEmbeddingKourovka1Problem60Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4e4668a27dd9f977c6a02a2cd979b42eca8ff5ebc9996b96ca50b84d225ace76", "rationale": "Meta header and Adam Kiezun/Metamate-attribution port notice added (consolidation commit f204b2a6, PR #9859); body identical to upstream at the pin. Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}
