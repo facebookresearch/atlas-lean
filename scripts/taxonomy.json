@@ -27676,6 +27676,7 @@
   "WantedExt/Combinatorics/DehnSommervilleWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Face numbers of simplicial spheres"},
   "WantedExt/Combinatorics/DensityRestrictedSumsetShiftErdosProblem656Wanted": {"to": "Combinatorics/additive-combinatorics/additive-bases", "title": "Shifted sumsets in sets of positive density"},
   "WantedExt/Combinatorics/Digraph/ReadabilityBoundsWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Assembly graph repeat resolution"},
+  "WantedExt/Combinatorics/DirectionalDiagonalWanted": {"to": "Combinatorics/elementary-enumeration/analytic-combinatorics", "title": "Diagonals, amoebas and minimal points"},
   "WantedExt/Combinatorics/DisjunctiveRadoWanted": {"to": "Combinatorics/ramsey-theory/schur-rado-theorems", "title": "Disjunctive Rado numbers"},
   "WantedExt/Combinatorics/DivisorSumFreeSetLowerBoundWanted": {"to": "Combinatorics/additive-combinatorics/sum-free-sets", "title": "Divisor-sum-free sets"},
   "WantedExt/Combinatorics/Enumerative/AlzerRichardsIdentitiesWanted": {"to": "Combinatorics/stirling-bell-eulerian/stirling-lah-numbers", "title": "Alzer–Richards identities for Stirling numbers"},
