@@ -312,8 +312,9 @@ stipulating the null Gaussian error law under that conditional sampling measure 
 The asymptotic claim explicitly requires positive total score variance, the Lindeberg
 condition, and consistency of the specified LT variance estimator relative to that variance.
 These are additional CLT and normalization hypotheses; centering alone does not imply them.
-The Lindeberg and Slutsky conditions follow the formulations of A. W. van der Vaart,
-Asymptotic Statistics (1998), Theorem 2.27 and Lemma 2.8.
+The Lindeberg condition follows A. W. van der Vaart, Asymptotic Statistics (1998),
+Proposition 2.27 (Lindeberg–Feller), and the chi-square limit applies Slutsky's lemma
+(Lemma 2.8) with the consistency hypothesis.
 
 Source: N. Zaitlen, S. Lindström, B. Pasaniuc et al., "Informed conditioning on clinical
 covariates increases power in case-control association studies", PLoS Genetics 8 (2012),

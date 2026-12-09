@@ -27,3 +27,7 @@
 - [Stochastic and random-environment population dynamics](stochastic-and-random-environment-dynamics/README.md)
 - [Branching and stochastic populations](branching-and-stochastic-populations/README.md)
 - [Spatial and managed populations](spatial-and-managed-populations/README.md)
+- [Fixed-density matrix product](mat-product.md)
+- [Log-norm of the fixed-density product](log-norm-mat-product.md)
+- [Population trajectory](traj.md)
+- [Trajectory of a density-independent model](traj-eq-mat-product-mul-vec.md)
