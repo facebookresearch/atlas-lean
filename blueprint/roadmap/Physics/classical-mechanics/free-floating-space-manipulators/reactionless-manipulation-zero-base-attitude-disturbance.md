@@ -21,8 +21,6 @@ $$
 achieves exact inertial end-effector task tracking $J_{\mathrm{task}}(\theta)\dot\theta = \dot x_{\mathrm{task},d}$ with identically zero base angular velocity $\omega_0 \equiv 0$.
 3. **Acceleration-level realization.** Differentiating $\tilde H_{\omega m}(\theta)\dot\theta = 0$ shows that along a reactionless path, the joint accelerations obey $\tilde H_{\omega m}(\theta)\ddot\theta + \dot{\tilde H}_{\omega m}(\theta, \dot\theta)\dot\theta = 0$, which is realized by internal joint torques $\tau = H^*(\theta)\ddot\theta + C^*(\theta, \dot\theta)\dot\theta$ with zero net angular reaction torque on the base.
 
-**Proof.** From barycentric reduction under $P_0 = 0, L_O = 0$, $\tilde H_\omega(\theta)\omega_0^{(0)}(t) = -\tilde H_{\omega m}(\theta(t))\dot\theta(t)$. Since $P_{\mathrm{RNS}}(\theta)$ projects onto $\ker \tilde H_{\omega m}(\theta)$, $\dot\theta(t) = P_{\mathrm{RNS}}(\theta(t))\zeta(t)$ yields $\tilde H_{\omega m}(\theta(t))\dot\theta(t) = 0$. Because $\tilde H_\omega(\theta) \succ 0$ is invertible, $\omega_0^{(0)}(t) = 0$ identically for all $t \in [0, T]$, whence $\dot R_0 = R_0[\omega_0^{(0)}]_\times = 0$ and $R_0(t) \equiv R_0(0)$. For part 2, $P_{\mathrm{RNS}}^2 = P_{\mathrm{RNS}}$ is idempotent, so $\dot\theta \in \mathcal{N}_{\mathrm{RNS}}(\theta)$ automatically; full row rank $k$ of $J_{\mathrm{task}} P_{\mathrm{RNS}}$ implies $(J_{\mathrm{task}} P_{\mathrm{RNS}})(J_{\mathrm{task}} P_{\mathrm{RNS}})^+ = I_k$, giving $J_{\mathrm{task}}\dot\theta = (J_{\mathrm{task}} P_{\mathrm{RNS}})(J_{\mathrm{task}} P_{\mathrm{RNS}})^+ \dot x_{\mathrm{task},d} = \dot x_{\mathrm{task},d}$.
-
 ## Depends on
 
 - [Reaction null-space (RNS) of a redundant free-floating space manipulator](reaction-null-space-definition-and-existence.md)

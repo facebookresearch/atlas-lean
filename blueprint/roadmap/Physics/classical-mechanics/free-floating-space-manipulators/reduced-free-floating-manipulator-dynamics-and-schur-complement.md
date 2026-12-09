@@ -31,8 +31,6 @@ $$
 with strict reduction $v^\top H^* v < v^\top H_m v$ for every joint velocity $v$ with $H_{bm} v \neq 0$ (the arm feels strictly lighter in microgravity than on a fixed base because the base recoils).
 3. **Passivity and skew-symmetry.** Under zero momentum ($\mathcal{P} \equiv 0$), the reduced Christoffel matrix $C^*(\theta, \dot\theta)$ satisfies the skew-symmetry identity $\dot H^*(\theta) - 2 C^*(\theta, \dot\theta) = -(\dot H^*(\theta) - 2 C^*(\theta, \dot\theta))^\top$, so the power balance $\frac{d}{dt}\bigl(\frac{1}{2}\dot\theta^\top H^*\dot\theta\bigr) = \dot\theta^\top \tau$ holds identically.
 
-**Proof.** Because $H = \begin{pmatrix} H_b & H_{bm} \\ H_{bm}^\top & H_m \end{pmatrix} \succ 0$, congruent block diagonalization with $L = \begin{pmatrix} I_6 & 0 \\ -H_{bm}^\top H_b^{-1} & I_n \end{pmatrix}$ gives $L H L^\top = \operatorname{diag}(H_b, H^*) \succ 0$, proving $H^* \succ 0$ is symmetric positive definite. Since $H_b^{-1} \succ 0$, $H_{bm}^\top H_b^{-1} H_{bm} \succeq 0$, whence $H^* = H_m - H_{bm}^\top H_b^{-1} H_{bm} \preceq H_m$, with $v^\top H_{bm}^\top H_b^{-1} H_{bm} v > 0$ whenever $H_{bm} v \neq 0$. Under $\mathcal{P} \equiv 0$, substituting $\dot x_b = -H_b^{-1} H_{bm}\dot\theta$ into $T = \frac{1}{2}(\dot x_b^\top, \dot\theta^\top) H (\dot x_b; \dot\theta)$ yields $T = \frac{1}{2}\dot\theta^\top H^*(\theta)\dot\theta$ directly; by the standard open-chain skew-symmetry theorem applied to the reduced kinetic energy $\frac{1}{2}\dot\theta^\top H^*(\theta)\dot\theta$, $\dot H^* - 2 C^*$ is skew-symmetric and $\dot T = \dot\theta^\top \tau$.
-
 ## Depends on
 
 - [Euler–Lagrange manipulator equation of an open chain](../robot-dynamics-and-control/euler-lagrange-manipulator-equation-of-an-open-chain.md)

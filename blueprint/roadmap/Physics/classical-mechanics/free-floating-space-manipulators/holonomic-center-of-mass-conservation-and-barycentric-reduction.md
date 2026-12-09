@@ -32,8 +32,6 @@ $$
 
 is symmetric positive definite (the Schur complement of $M_{\mathrm{tot}} I_3$ in $H_b^{(0)}$), and $\tilde H_{\omega m}(\theta) = H_{\omega m}^{(0)}(\theta) - [r_{g/0}^{(0)}(\theta)]_\times J_{Tw}^{(0)}(\theta) \in \mathbb{R}^{3 \times n}$ depends solely on the joint configuration $\theta$ (independent of $R_0$).
 
-**Proof.** Integrating $\dot r_g = P_0 / M_{\mathrm{tot}}$ yields $r_g(t) = r_g(0) + (P_0 / M_{\mathrm{tot}}) t$. In the zero-momentum frame ($r_g \equiv 0$), writing $r_i = r_0 + R_0 p_{i/0}^{(0)}(\theta)$ gives $0 = M_{\mathrm{tot}} r_0 + R_0 \sum_{i=1}^n m_i p_{i/0}^{(0)}(\theta)$, solving uniquely for $r_0 = -R_0 r_{g/0}^{(0)}(\theta)$. Applying block Gaussian elimination to the $6 \times 6$ system $H_b^{(0)} (v_0^{(0)}; \omega_0^{(0)}) + H_{bm}^{(0)} \dot\theta = (0;\, R_0^\top L_O)$ using $H_{b,11}^{(0)} = M_{\mathrm{tot}} I_3$ and $H_{b,12}^{(0)} = -M_{\mathrm{tot}}[r_{g/0}^{(0)}]_\times$ eliminates $v_0^{(0)}$ and produces the Schur complement $\tilde H_\omega = H_\omega^{(0)} - (M_{\mathrm{tot}}[r_{g/0}^{(0)}]_\times)(M_{\mathrm{tot}} I_3)^{-1}(-M_{\mathrm{tot}}[r_{g/0}^{(0)}]_\times) = H_\omega^{(0)} + M_{\mathrm{tot}}[r_{g/0}^{(0)}]_\times^2 \succ 0$ (which is positive definite since $H_b^{(0)} \succ 0$) and the reduced coupling matrix $\tilde H_{\omega m}(\theta)$.
-
 ## Depends on
 
 - [Partitioned block inertia matrix and microgravity Lagrangian of a space manipulator](partitioned-block-inertia-matrix-of-a-space-manipulator.md)

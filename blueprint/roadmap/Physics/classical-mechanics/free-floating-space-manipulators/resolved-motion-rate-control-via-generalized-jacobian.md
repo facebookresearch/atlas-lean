@@ -20,8 +20,6 @@ $$
 
 which is nonzero whenever the joint motion $J_m^+ v_{e,d}$ excites base momentum ($H_{bm} J_m^+ v_{e,d} \neq 0$).
 
-**Proof.** When $\operatorname{rank} J^* = 6$, $J^* (J^*)^\top \in \mathbb{R}^{6\times 6}$ is symmetric positive definite and invertible, so $J^*(J^*)^+ = I_6$ and $J^*(I_n - (J^*)^+ J^*) = 0$. Substituting the GJM control law into $v_e = J^*\dot\theta + J_b H_b^{-1}\mathcal{P}$ yields $v_e = (v_{e,d} - J_b H_b^{-1}\mathcal{P}) + 0 + J_b H_b^{-1}\mathcal{P} = v_{e,d}$. For part 2, substituting $\dot\theta_{\mathrm{fixed}} = J_m^+ v_{e,d}$ into $v_e = (J_m - J_b H_b^{-1} H_{bm})\dot\theta_{\mathrm{fixed}}$ with $J_m J_m^+ = I_6$ gives $v_e = v_{e,d} - J_b H_b^{-1} H_{bm} J_m^+ v_{e,d}$, proving the exact error formula (and since $J_b H_b^{-1}$ is invertible, the error vanishes if and only if $H_{bm} J_m^+ v_{e,d} = 0$).
-
 ## Depends on
 
 - [Umetani–Yoshida Generalized Jacobian Matrix (GJM)](umetani-yoshida-generalized-jacobian-matrix.md)
