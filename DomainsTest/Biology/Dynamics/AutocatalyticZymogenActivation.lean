@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.AutocatalyticZymogenActivation
+import Domains.Biology.Dynamics.AutocatalyticZymogenActivation
 
 /-!
 Tests for the quasi-steady-state error bound in autocatalytic zymogen activation: concrete
