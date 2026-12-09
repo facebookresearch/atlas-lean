@@ -12,10 +12,6 @@ where the membership predicates $\ell_j \in T_B$ are enforced by a sound lookup 
 
 **Theorem.** Assuming $B^c \le p$ and soundness of the underlying lookup check, the chunked lookup range check is complete, sound, and strongly witness-deterministic for the range predicate $x \in \{0, 1, \dots, B^c - 1\} \bmod p$. This replaces $k = c \log_2 B$ binary witness wires and booleanity constraints with $c$ base-$B$ limb wires plus the amortized lookup-argument overhead. When $B^c > p$, wraparound collisions occur identically to binary decomposition ($0$ and $p$ both admit valid chunk vectors).
 
-## Proof sketch
-
-Lookup soundness guarantees that each $\ell_j$ equals the $\mathbb{F}_p$-image of a unique integer $\hat{\ell}_j \in \{0, \dots, B - 1\}$. Over $\mathbb{Z}$, the base-$B$ expansion $(\hat{\ell}_0, \dots, \hat{\ell}_{c-1}) \mapsto \sum_{j=0}^{c-1} B^j \hat{\ell}_j$ is a bijection onto $\{0, \dots, B^c - 1\}$. Since $B^c \le p$, reduction modulo $p$ is injective on $\{0, \dots, B^c - 1\}$, establishing completeness, soundness, and uniqueness of the witness tuple.
-
 ## Depends on
 
 - [Soundness of the Plookup sorted-difference lookup argument](plookup-lookup-argument-soundness.md)

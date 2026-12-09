@@ -10,10 +10,6 @@ Let $R$ be a commutative ring, $D \subseteq R^{n_{\mathrm{in}}}$ an input domain
 2. **Strictness of strong determinism:** Strong witness determinism implies output determinism, but the converse fails whenever an auxiliary witness wire $w$ is unconstrained yet decoupled from the output $y$ (for instance, an unused dummy witness $w$ leaves $\mathrm{IO}(\mathcal{C}) = S$ while admitting $|R|$ distinct witnesses per input).
 3. **Orthogonality of under-constrained and over-constrained defects:** For a non-functional or partial specification $S$, a circuit $\mathcal{C}$ can be simultaneously over-constrained ($S \setminus \mathrm{IO}(\mathcal{C}) \neq \emptyset$, rejecting honest provers) and under-constrained ($\mathrm{IO}(\mathcal{C}) \setminus S \neq \emptyset$, accepting forged outputs).
 
-## Proof sketch
-
-For (1), let $(x, y) \in \mathrm{IO}_D(\mathcal{C})$, so $x \in D$ and there exists $w_1$ with $(x, y, w_1) \in \mathcal{R}_{\mathcal{C}}$. By completeness for $S$, since $x \in D$ we have $(x, g(x)) \in S \subseteq \mathrm{IO}_D(\mathcal{C})$, so there exists $w_2$ with $(x, g(x), w_2) \in \mathcal{R}_{\mathcal{C}}$. Output determinism on $D$ then forces $y = g(x)$, hence $(x, y) \in S$. Thus $\mathrm{IO}_D(\mathcal{C}) \subseteq S$, and combining with completeness gives $\mathrm{IO}_D(\mathcal{C}) = S$. For (2), adjoining a fresh witness variable $w_0$ appearing in no polynomial of $\mathcal{F}$ preserves $\mathrm{IO}(\mathcal{C})$ and output determinism while breaking strong determinism whenever $|R| \ge 2$. For (3), taking $D = R$ ($|R| \ge 3$) and $S = \{(0, 0), (1, 1)\}$ with constraint $x = 0$ accepts $(0, y)$ for all $y \in R$ (under-constrained) while rejecting $(1, 1)$ (over-constrained).
-
 ## Depends on
 
 - [Relational semantics of an arithmetic constraint system](arithmetic-constraint-system-semantics.md)
