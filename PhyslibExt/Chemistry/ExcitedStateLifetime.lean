@@ -8,11 +8,43 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Field
 public import PhyslibExt.Chemistry.Kinetics.RateLaws
 
-/-! # Lifetime of an excited state -/
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Lifetime of an excited state
+
+`WantedExt.Chemistry.excitedStateLifetime` and `WantedExt.Chemistry.radiativeLifetime`
+are reciprocal sums of first-order rate constants.
+
+## Main results
+
+`WantedExt.Chemistry.excitedStateLifetime_firstOrder` shows that, for nonnegative rates
+with positive sum and a positive initial population obeying the first-order equation,
+the population at the lifetime `τ` is `c0 / Real.exp 1`. It also shows that the half-life
+`τ * Real.log 2` halves the population and is the unique nonnegative halving time.
+When the radiative rates have a positive sum, it gives `τ ≤ τ₀`, with equality exactly
+when every non-radiative rate is zero.
+
+## Reference
+
+Silvia E. Braslavsky, *Glossary of terms used in photochemistry, 3rd edition
+(IUPAC Recommendations 2006)*, Pure and Applied Chemistry 79 (2007) 293–465,
+https://doi.org/10.1351/pac200779030293 (readable copy:
+https://publications.iupac.org/pac/pdf/2007/pdf/7903x0293.pdf), entry “lifetime, s”, p. 363,
+with its mathematical definition and its notes on non-first-order decay and on half-life,
+and entry “radiative lifetime, s”, p. 411, which takes the sum over radiative steps when
+there is more than one; table of symbols, rows “lifetime” (p. 448: `τ = 1/∑ i, k i`, unit s)
+and “radiative lifetime” and “rate constant for radiative step” (p. 452: `τ₀ = 1/k_r` in s,
+`k_r` in `s⁻¹`). The cited entries do not prove uniqueness of the nonnegative halving time
+or the radiative-lifetime inequality and its equality criterion.
+-/
+
+public section
 
 namespace WantedExt.Chemistry
 
@@ -68,7 +100,7 @@ there is more than one; table of symbols, rows “lifetime” (p. 448: `τ = 1/�
 and “radiative lifetime” and “rate constant for radiative step” (p. 452: `τ₀ = 1/k_r` in s,
 `k_r` in `s⁻¹`). The cited entries do not prove uniqueness of the nonnegative halving time
 or the radiative-lifetime inequality and its equality criterion. -/
-public theorem_wanted excitedStateLifetime_firstOrder
+public theorem excitedStateLifetime_firstOrder
     {I : Type*} [Fintype I]
     (k : I → ℝ) (hk : ∀ i, 0 ≤ k i)
     (hK : 0 < ∑ i, k i)
@@ -87,5 +119,46 @@ public theorem_wanted excitedStateLifetime_firstOrder
     c (τ * Real.log 2) = c0 / 2 ∧
     (∀ t, 0 ≤ t → c t = c0 / 2 → t = τ * Real.log 2) ∧
     (0 < Kr → τ ≤ τ₀ ∧ (τ = τ₀ ↔ ∀ i ∉ S, k i = 0))
+    := by
+  classical
+  dsimp only
+  let K := ∑ i, k i
+  have hKne : K ≠ 0 := hK.ne'
+  have htime : Real.log 2 / K = excitedStateLifetime k * Real.log 2 := by
+    simp only [excitedStateLifetime, div_eq_mul_inv, one_mul]
+    ring
+  have hsol := Chemistry.Kinetics.firstOrderSol_unique c0 K c hc hc0'
+  refine ⟨?_, htime, htime, ?_, ?_, ?_⟩
+  · rw [hsol (excitedStateLifetime k) (by exact (one_div_pos.mpr hK).le)]
+    have harg : -K * excitedStateLifetime k = -(1 : ℝ) := by
+      change -K * (1 / K) = -1
+      simp only [one_div, neg_mul, mul_inv_cancel₀ hKne]
+    rw [Chemistry.Kinetics.firstOrderSol, harg, Real.exp_neg, div_eq_mul_inv]
+  · rw [← htime, hsol _ (by positivity)]
+    exact Chemistry.Kinetics.firstOrderSol_halfLife c0 K hK hc0
+  · intro t ht hhalf
+    rw [← htime]
+    exact Chemistry.Kinetics.firstOrderSol_halfLife_unique c0 K t hK hc0
+      ((hsol t ht).symm.trans hhalf)
+  · intro hKr
+    have hsub : S ⊆ Finset.univ := Finset.subset_univ S
+    have hle : ∑ i ∈ S, k i ≤ K :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub (fun i _ _ => hk i)
+    refine ⟨one_div_le_one_div_of_le hKr hle, ?_⟩
+    have heq : excitedStateLifetime k = radiativeLifetime k S ↔ K = ∑ i ∈ S, k i := by
+      change 1 / K = 1 / (∑ i ∈ S, k i) ↔ K = ∑ i ∈ S, k i
+      simp only [one_div, inv_inj]
+    rw [heq]
+    constructor
+    · intro h i hi
+      have hsum : ∑ j ∈ Finset.univ \ S, k j = 0 := by
+        have hsplit := Finset.sum_sdiff (f := k) hsub
+        change (∑ j ∈ Finset.univ \ S, k j) + (∑ j ∈ S, k j) = K at hsplit
+        rw [h] at hsplit
+        exact add_right_cancel (hsplit.trans (zero_add _).symm)
+      exact (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hk j)).mp hsum i
+        (Finset.mem_sdiff.mpr ⟨Finset.mem_univ i, hi⟩)
+    · intro h
+      exact (Finset.sum_subset hsub (fun i _ hi => h i hi)).symm
 
 end WantedExt.Chemistry
