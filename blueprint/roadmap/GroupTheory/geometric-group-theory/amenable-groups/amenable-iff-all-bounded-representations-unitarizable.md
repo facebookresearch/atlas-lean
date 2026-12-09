@@ -6,7 +6,7 @@ A discrete group $G$ admits a complex-linear mean $m$ on bounded complex functio
 The positive complex invariant-mean condition and uniformly bounded group homomorphisms into the algebra of bounded Hilbert-space operators.
 
 ## Proof depends on
-- [Near-isometric nonunitarizable witnesses](near-isometric-nonamenable-witness.md), for the nonamenable direction.
+- [Near-isometric nonunitarizable representations of nonamenable groups, as a statement](near-isometric-nonamenable-witness.md), for the nonamenable direction.
 
 The amenable direction needs averaging the inner product with the invariant mean and uniform lower as well as upper norm comparison.
 

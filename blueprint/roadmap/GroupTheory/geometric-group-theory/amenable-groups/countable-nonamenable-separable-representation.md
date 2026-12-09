@@ -1,16 +1,11 @@
-# A separable 101-bounded representation of a countable nonamenable group
+# A separable 101-bounded representation of a countable nonamenable group, as a statement
 
-If a countable discrete group $G$ has no normalized positive left-invariant complex-linear mean on bounded complex functions on $G$, then there is a group representation $\pi$ on a separable complete complex Hilbert space $H$ by bounded linear operators, with $\|\pi(g)\|\leq101$ for every $g\in G$, that is not similar to a unitary representation. Left translation of $f$ by $g$ is $x\mapsto f(g^{-1}x)$; positivity means pointwise real nonnegative functions have real nonnegative mean. Similarity would require a bounded complex-linear isomorphism $S$ with $\|S\pi(g)S^{-1}x\|=\|x\|$ for all $g,x$. The group and Hilbert-space universes are independent in the source.
+This is the statement that if a countable discrete group $G$ has no normalized positive left-invariant complex-linear mean on bounded complex functions on $G$, then there is a group representation $\pi$ on a separable complete complex Hilbert space $H$ by bounded linear operators, with $\|\pi(g)\|\leq101$ for every $g\in G$, that is not similar to a unitary representation. Left translation of $f$ by $g$ is $x\mapsto f(g^{-1}x)$; positivity means pointwise real nonnegative functions have real nonnegative mean. Similarity would require a bounded complex-linear isomorphism $S$ with $\|S\pi(g)S^{-1}x\|=\|x\|$ for all $g,x$. The group and Hilbert-space universes are independent in the source.
 
-## Depends on
-Positive means, bounded representations on complete Hilbert spaces, and separability of the witness.
-
-## Proof depends on
-A construction of a separable witness at a fixed absolute norm bound with a verified obstruction to every invariant equivalent inner product.
-
-## Expansion
-Separate the nonamenability input, countable witness construction, norm estimate and failure of unitarizability. The larger-universe all-group statement does not by itself establish the independent witness-universe formulation.
+Monod and Ozawa (2010) write that "J. Dixmier asked in 1950 whether every non-amenable group admits uniformly bounded representations that cannot be unitarised", and provide such representations "upon passing to extensions by abelian groups". A proof has been claimed in an OpenAI preprint, "Unitarizability implies amenability for discrete groups" (23 September 2026), which claims, for every nonamenable discrete group and every $\varepsilon>0$, a representation of uniform norm at most $1+\varepsilon$ that is not similar to a unitary one, on a separable Hilbert space when the group is countable.
 
 ## Sources
 
-- OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Dixmier.lean#L43-L46) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/251.md).
+- Formal development in the openai/math repository at commit 3344da59: the statement `OAI.Dixmier.main_theorem_all_universes` in the challenge file [lean/ComparatorChallenges/Dixmier.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Dixmier.lean#L39-L45), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Dixmier.json), which permits only the axioms propext, Quot.sound and Classical.choice.
+- N. Monod and N. Ozawa, *The Dixmier problem, lamplighters and Burnside groups*, J. Funct. Anal. 258 (2010), 255–259, <https://doi.org/10.1016/j.jfa.2009.06.029>: abstract; read in [arXiv:0902.4585](https://arxiv.org/abs/0902.4585).
+- OpenAI, *Unitarizability implies amenability for discrete groups* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Unitarizability-Implies-Amenability-for-Countable-Groups-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.

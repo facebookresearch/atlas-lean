@@ -14,13 +14,13 @@
 - [The generators generate the Artin group](closure-range-of.md)
 - [Braid relations in the Artin group](braid-relation.md)
 
-- [A 116-generator Artin group without a geometric CAT(0) action](artin-group-without-geometric-cat-zero-action.md)
+- [A 116-generator Artin group without a geometric CAT(0) action, as a statement](artin-group-without-geometric-cat-zero-action.md)
 
-- [Intersection of two Artin parabolics](two-parabolic-subgroups-intersect-parabolically.md)
+- [Intersection of two Artin parabolics, as a statement](two-parabolic-subgroups-intersect-parabolically.md)
 
-- [Arbitrary Artin parabolic intersections reduce to at most the rank](arbitrary-parabolic-intersection-rank-bound.md)
+- [Arbitrary Artin parabolic intersections reduce to at most the rank, as a statement](arbitrary-parabolic-intersection-rank-bound.md)
 
-- [Unique smallest Artin parabolic containing a subset](unique-parabolic-closure.md)
+- [Unique smallest Artin parabolic containing a subset, as a statement](unique-parabolic-closure.md)
 
 - [Acylindrical hyperbolicity and weak malnormality for non-clique irreducible Artin groups](nonclique-artin-group-dynamics.md)
 
