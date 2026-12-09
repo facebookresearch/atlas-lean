@@ -20,14 +20,14 @@ import MathlibExt.Analysis.InnerProductSpace.KantorovichInequality
 /-!
 # Principal components and factor least squares
 
-`Domains.Economics.principal_components_solve_factor_least_squares` proves uniqueness
+`WantedExt.Economics.principal_components_solve_factor_least_squares` proves uniqueness
 of the optimal loadings for each normalized factor matrix, the top-eigenvalue trace
 bound and its attainment, and the joint least-squares minimum. The proof completes the
 square and bounds eigenbasis weights between zero and one with total mass equal to the rank.
 
 ## Main results
 
-- `Domains.Economics.principal_components_solve_factor_least_squares`.
+- `WantedExt.Economics.principal_components_solve_factor_least_squares`.
 
 Source: J. Bai, "Inferential theory for factor models of large dimensions", Econometrica
 71(1):135–171 (2003), Section 2, https://doi.org/10.1111/1468-0262.00392, for the reduction
@@ -36,7 +36,7 @@ to maximizing `tr(Fᵀ X Xᵀ F)` under `Fᵀ F / T = I_r` and the principal-com
 
 @[expose] public section
 
-namespace Domains.Economics
+namespace WantedExt.Economics
 
 open Matrix
 open scoped Matrix.Norms.Frobenius
@@ -364,4 +364,4 @@ public theorem principal_components_solve_factor_least_squares
     linarith
   exact hmin.trans ((hfixed F hF).1 B)
 
-end Domains.Economics
+end WantedExt.Economics
