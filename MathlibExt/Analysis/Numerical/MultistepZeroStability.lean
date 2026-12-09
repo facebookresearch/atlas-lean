@@ -45,7 +45,8 @@ for every `0 < h ≤ h₀` and every two traces `y, z` at step `h` with starts `
 `|y n - z n| ≤ K * ‖a - b‖` for all `n : ℕ` with `x₀ + n*h ≤ X`. The norm on the `k`
 starting values is the maximum norm.
 
-Source: Süli, §3.2, Definition 4, (43); here the Lipschitz bound is global in the state on the
+Source: E. Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes, version
+of 2 March 2022, §3.2, Definition 4, (43); here the Lipschitz bound is global in the state on the
 time strip, and the positive step ceiling satisfies the strict implicit-step bound. -/
 def IsZeroStable (hk : 0 < k) (α β : Fin (k + 1) → ℝ) (hα : α (Fin.last k) ≠ 0)
     (hfirst : α 0 ≠ 0 ∨ β 0 ≠ 0) (f : ℝ → ℝ → ℝ) (x₀ X : ℝ) : Prop :=
@@ -66,7 +67,8 @@ there is a `δ > 0` that works for every step `0 < h ≤ h₀`: for any two trac
 method and field with respective starts `a, b` at step `h`, if `‖a - b‖ < δ` in the maximum
 norm, then `|y n - z n| < ε` for every `n : ℕ` with `x₀ + n*h ≤ X`.
 
-Source: derived here from Süli, §3.2, Definition 4, (43). -/
+Source: derived here from E. Süli, *Numerical Solution of Ordinary Differential Equations*,
+lecture notes, version of 2 March 2022, §3.2, Definition 4, (43). -/
 theorem IsZeroStable.uniform_perturbation (hs : IsZeroStable hk α β hα hfirst f x₀ X) :
     ∃ h₀ > 0, ∀ ε : ℝ, 0 < ε → ∃ δ > 0, ∀ h ∈ Set.Ioc 0 h₀,
     ∀ (a b : Fin k → ℝ) (y z : ℕ → ℝ),
@@ -97,8 +99,9 @@ private lemma euler_update {h : ℝ} {a : Fin 1 → ℝ} {y : ℕ → ℝ}
 `|y n - z n| ≤ exp (L * (X - x₀)) * ‖a - b‖` at every `n : ℕ` with `x₀ + n*h ≤ X`.
 There is no upper bound on `h` and no continuity assumption in time.
 
-Source: the explicit exponential bound is derived here for the method of Süli, §3.2,
-Example 4(a). -/
+Source: the explicit exponential bound is derived here for explicit Euler (E. Süli,
+*Numerical Solution of Ordinary Differential Equations*, lecture notes, version of 2 March 2022,
+§3.2, Example 4(a)). -/
 theorem explicitEuler_abs_sub_le {L : NNReal} {h : ℝ}
     (hf : ∀ x ∈ Set.Icc x₀ X, LipschitzWith L (f x))
     {a b : Fin 1 → ℝ} {y z : ℕ → ℝ}
@@ -139,7 +142,8 @@ continuous on `[x₀, X] × ℝ`. If `f x` is `L`-Lipschitz on `ℝ` for every `
 with the same `L ≥ 0`, the one-step method with coefficients `α = (-1, 1)` and `β = (1, 0)`
 is zero-stable for `f` on `[x₀, X]`.
 
-Source: Süli, §3.2, Definition 4 and Example 4(a), explicit Euler case. -/
+Source: E. Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes, version
+of 2 March 2022, §3.2, Definition 4 and Example 4(a), explicit Euler case. -/
 theorem explicitEuler_isZeroStable (hx : x₀ ≤ X)
     (hc : ContinuousOn (Function.uncurry f) (Set.Icc x₀ X ×ˢ Set.univ)) {L : NNReal}
     (hf : ∀ x ∈ Set.Icc x₀ X, LipschitzWith L (f x)) :
