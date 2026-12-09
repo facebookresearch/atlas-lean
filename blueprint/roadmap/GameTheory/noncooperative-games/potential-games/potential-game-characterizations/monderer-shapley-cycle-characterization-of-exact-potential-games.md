@@ -12,7 +12,9 @@ Let $G$ be a game with finitely many players and arbitrary strategy sets. The fo
 
 An exact potential makes every path integral telescope. Conversely, fix a base profile and define $\Phi(s)$ as the integral of any unilateral path from the base to $s$; vanishing integrals on four-cycles allow any two such paths to be transformed into each other by local swaps, so $\Phi$ is well defined and is an exact potential.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite unilateral deviation path](../unilateral-path.md)
 - [Path integral](../path-integral.md)

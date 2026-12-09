@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.CliqueTransversalBoundErdosProblem610Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #610, https://www.erdosproblems.com/610 (status PROVED
-(LEAN)). UnsolvedMath record UM-00002210 (`EP-610`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-00002210 (`EP-610`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Maximal cliques are `Maximal G.IsClique`; those with a single vertex (the isolated vertices) are
 excluded by `Set.Nontrivial`. Graphs are on `Fin n` and `log` is the natural logarithm. The two

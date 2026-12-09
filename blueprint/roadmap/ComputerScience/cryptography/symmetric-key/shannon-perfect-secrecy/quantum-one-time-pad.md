@@ -12,7 +12,9 @@ for every state $\rho$; hence the eavesdropper's state is independent of the pla
 
 The $4^n$ Pauli strings form an orthogonal basis of the operators on $n$ qubits; averaging the conjugation by all of them is the completely depolarizing channel, which sends every density operator to $I/2^n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Characterizations of perfect security](perfect-security-characterizations.md)
 

@@ -25,7 +25,7 @@ namespace MathlibExt.Dynamics.BernoulliShiftFactorNonamenableAMR11Problem0034Wan
 
 /-!
 Source: M. Abért, Some questions (2010), Question 34, https://www.renyi.hu/~abert/questions.pdf.
-UnsolvedMath record UM-01200034 (`AMR-011-0034`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-01200034 (`AMR-011-0034`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Bernoulli shifts carry the uniform product measures and the shift action `(γ • x) h = x (γ⁻¹ h)`. A
 factor map is a measurable `Γ`-equivariant map pushing one measure to the other (Bowen's

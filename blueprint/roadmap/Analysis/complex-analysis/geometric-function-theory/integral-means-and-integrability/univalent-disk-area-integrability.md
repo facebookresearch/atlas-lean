@@ -1,22 +1,21 @@
-# Area integrability of derivative moments of univalent disk maps
+# Brennan's conjecture for univalent maps of the disk
 
-If $f$ is holomorphic and injective on the open unit disk, then $z\mapsto|f'(z)|^t$ is Lebesgue-area integrable on the disk for every real $-2<t<2/3$. The map need not have bounded image or be normalized at the origin.
+Let $f$ be holomorphic and injective on the open unit disk $\mathbb D$.
+
+In the form obtained from [Brennan's conjecture](brennan-area-integrability.md) by the change of variables $f=\phi^{-1}$, the conjecture asserts that $\iint_{\mathbb D}|f'|^{2-q}\,dA<\infty$ for every real $q$ with $4/3<q<4$, that is, $\iint_{\mathbb D}|f'|^{t}\,dA<\infty$ for every real $t$ with $-2<t<2/3$.
 
 ## Depends on
 
 - [Open unit disk](../riemann-mapping-theorem/unit-disk.md).
 
-## Proof depends on
+## Remarks
 
-- [Uniform inverse-square integral means](inverse-square-integral-means.md), for negative exponents via interpolation.
+**The source's formulation.** Bertilsson: "Brennan [Bre78] originally formulated it as an estimate for conformal maps $\varphi$ mapping some domain $\Omega$ onto the unit disc: $\iint_\Omega|\varphi'|^q\,dA<\infty$ (1.13) for $\frac43<q<4$." and "By a change of variables (1.13) can be written in terms of $f=\varphi^{-1}$: $\iint_{\mathbb D}|f'|^{2-q}\,dA<\infty$. (1.14)" (Section 1.1).
 
-The positive-exponent range uses the growth bound for positive moments and area integration near the unit circle.
+**Known results.** In Bertilsson's words (Section 1.1), for the integral (1.14): "When $f$ is a Koebe function, and $q\le\frac43$ or $q\ge4$, this integral diverges. It follows from Feng's and MacGregor's result (1.6) and the distortion estimate (1.2) that the integral is finite if $\frac43<q<3$. Using a harmonic measure argument of Carleson, Brennan increased the upper bound to $3+\varepsilon$. It follows from Pommerenke's estimate (1.10) that (1.14) holds for $\frac43<q<3.399$."
 
-## Expansion
-
-Separate normalization, positive moments, and interpolation of the inverse-square bound with the unit exponent-zero integrand. Check radial integrability for strict exponents and do not infer endpoint convergence.
+**Unrefereed claims.** The unrefereed claims of a proof of Brennan's conjecture are quoted on [Brennan's conjecture](brennan-area-integrability.md).
 
 ## Sources
 
-- OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Brennan.lean#L47-L49) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/072.md).
-- OpenAI, [univalent disk-map area integrability in the comparator proposition](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Brennan.lean#L43-L45).
+- D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral thesis, Royal Institute of Technology, Stockholm (1999), Section 1.1, <https://www.diva-portal.org/smash/get/diva2:8593/FULLTEXT01.pdf>.

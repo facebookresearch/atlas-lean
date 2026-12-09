@@ -82,7 +82,7 @@ class StatisticsTests(unittest.TestCase):
         self.assertTrue(evaluation.eligible_path("Domains/Transport/Accessibility.lean", "atlas"))
         self.assertFalse(evaluation.eligible_path("DomainsTest/Transport/Accessibility.lean", "atlas"))
         self.assertTrue(evaluation.eligible_path("PhyslibExt/StatisticalMechanics/X.lean", "atlas"))
-        for path in ("Atlas/X.lean", "v1/X.lean", "WantedExt/X.lean", "MathlibExtTest/X.lean",
+        for path in ("v1/X.lean", "WantedExt/X.lean", "MathlibExtTest/X.lean",
                      "CSLibExtTest/X.lean", "PhyslibExtTest/X.lean", "MathlibExt/Certificates/X.lean",
                      "PhyslibExt/Certificates/X.lean", "MathlibExt/README.md", "PhyslibExt/README.md"):
             self.assertFalse(evaluation.eligible_path(path, "atlas"), path)

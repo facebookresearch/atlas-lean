@@ -2,9 +2,11 @@
 
 Let $n \ge 1$ and let $B$ be a real $n \times n$ matrix with nonnegative entries, not necessarily irreducible. Then its spectral radius $\rho(B)$ is an eigenvalue of $B$, with an eigenvector $u \ne 0$ whose entries are all nonnegative.
 
-This is the weak form of the Perron–Frobenius theorem; for irreducible $B$ the eigenvalue is simple and $u$ can be taken positive. It follows from the irreducible case applied to $B + \varepsilon E$, $E$ the all-ones matrix, and a limit as $\varepsilon \to 0$. The hypothesis $n \ge 1$ is needed: for $n = 0$ the only vector is $0$.
+This is the weak form of the Perron–Frobenius theorem.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
 - [Monotonicity of the spectral radius on nonnegative matrices](spectral-radius-is-monotone-on-nonnegative-matrices.md)

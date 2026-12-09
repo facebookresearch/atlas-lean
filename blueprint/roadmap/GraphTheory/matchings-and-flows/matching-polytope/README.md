@@ -45,13 +45,20 @@ For a finite graph $G = (V, E)$, the matching polytope is the convex hull in $\m
 - [Matching polytope](matching-polytope.md)
 - [Perfect matching polytope](perfect-matching-polytope.md)
 - [Edmonds' perfect matching polytope theorem](perfect-matching-polytope-eq.md)
+- [Value of a fractional assignment](assignment-value.md)
+- [Perm Value](perm-value.md)
+- [Assignment Value perm Matrix](assignment-value-perm-matrix.md)
+- [Exists perm assignment Value le](exists-perm-assignment-value-le.md)
+- [The assignment LP maximum is attained at a permutation matrix](exists-perm-matrix-is-max-on.md)
+- [The assignment LP minimum is attained at a permutation matrix](exists-perm-matrix-is-min-on.md)
+- [Fractional value bounded by the integral optimum](assignment-value-le-of-forall-perm-value.md)
 - [Edmonds' matching polytope theorem](matching-polytope-eq.md)
 - [Lower bound for perfect matchings from an edge partition](perfect-matching-count-from-an-edge-partition.md)
 
 ## Related topics
 
 - [Kőnig's theorem](../k-nig-s-theorem/README.md): the bipartite case, where the degree constraints already describe the matching polytope.
-- [Total dual integrality](../../../Geometry/convex-geometry/total-dual-integrality/README.md): Edmonds' system is totally dual integral (Cunningham–Marsh), so its integrality also follows from the Edmonds–Giles theorem.
+- [Total dual integrality](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/README.md): Edmonds' system is totally dual integral (Cunningham–Marsh), so its integrality also follows from the Edmonds–Giles theorem.
 - [Ellipsoid method](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/README.md): with a polynomial separation routine for the odd-set constraints, it optimises over the matching polytope in polynomial time.
 - [Exponential deficit bound for perfect-matching entropy](perfect-matching-entropy-exponential-deficit.md)
 - [Pointwise upper and lower bounds for matching entropy](pointwise-perfect-matching-entropy-bounds.md)

@@ -1,14 +1,13 @@
-# Majority Is Least Stable fails in every odd dimension at least five
+# Negation of Majority Is Least Stable in some odd dimension at least five, as a statement
 
 For every odd natural
-number $n \ge 5$, the Majority Is Least Stable conjecture in $n$ variables fails: there are a
+number $n \ge 5$ there are a
 linear threshold function $f : \{-1, 1\}^n \to \mathbb{R}$ and a real number $\rho$ with
 $0 \le \rho \le 1$ such that $\mathrm{Stab}_\rho[f] < \mathrm{Stab}_\rho[\mathrm{Maj}_n]$, where
 $\mathrm{Stab}_\rho$ is the noise stability and $\mathrm{Maj}_n$ is the majority function.
 
 Biswas and Sarkar exhibit, for every odd $n \ge 5$, a linear threshold function $g_n$ with
-$\mathrm{Stab}_\rho[g_n] < \mathrm{Stab}_\rho[\mathrm{Maj}_n]$ for all small $\rho > 0$. The
-conjecture holds for $n = 1$ and $n = 3$.
+$\mathrm{Stab}_\rho[g_n] < \mathrm{Stab}_\rho[\mathrm{Maj}_n]$ for all small $\rho > 0$.
 
 ## Sources
 

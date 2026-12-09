@@ -55,32 +55,15 @@ lemma fwt_insert_mul (w : α → Bool → ℝ) {t : Finset α} {a : α} (ha : a 
 lemma fwt_le_erase {w : α → Bool → ℝ} (hw0 : ∀ x b, 0 ≤ w x b) {a : α}
     (hdom : w a true ≤ w a false) {s : Finset α} (ha : a ∈ s) :
     fwt w s ≤ fwt w (s.erase a) := by
-  have heq : fwt w s * w a false = fwt w (s.erase a) * w a true := by
-    have := fwt_insert_mul w (a := a) (t := s.erase a) (Finset.notMem_erase a s)
-    rwa [Finset.insert_erase ha] at this
-  rcases lt_or_eq_of_le (hw0 a false) with hf | hf
-  · have : fwt w s * w a false ≤ fwt w (s.erase a) * w a false := by
-      rw [heq]; exact mul_le_mul_of_nonneg_left hdom (fwt_nonneg hw0 _)
-    exact le_of_mul_le_mul_right this hf
-  · have htrue : w a true = 0 := le_antisymm (hf ▸ hdom) (hw0 a true)
-    have hfs : fwt w s = 0 := by
-      unfold fwt; apply Finset.prod_eq_zero (Finset.mem_univ a)
-      rw [decide_eq_true (by simpa using ha), htrue]
-    rw [hfs]; exact fwt_nonneg hw0 _
+  rw [fwt_of_mem w ha, fwt_of_notMem w (Finset.notMem_erase a s)]
+  exact mul_le_mul_of_nonneg_right hdom (fwt'_nonneg hw0 a (s.erase a))
 
 /-- Adding `a` to a support does not decrease its weight when `w a false ≤ w a true`. -/
 lemma fwt_le_insert {w : α → Bool → ℝ} (hw0 : ∀ x b, 0 ≤ w x b) {a : α}
     (hdom : w a false ≤ w a true) {s : Finset α} (ha : a ∉ s) :
     fwt w s ≤ fwt w (insert a s) := by
-  have heq : fwt w (insert a s) * w a false = fwt w s * w a true := fwt_insert_mul w ha
-  rcases lt_or_eq_of_le (hw0 a false) with hf | hf
-  · have : fwt w s * w a false ≤ fwt w (insert a s) * w a false := by
-      rw [heq]; exact mul_le_mul_of_nonneg_left hdom (fwt_nonneg hw0 _)
-    exact le_of_mul_le_mul_right this hf
-  · have hfs : fwt w s = 0 := by
-      unfold fwt; apply Finset.prod_eq_zero (Finset.mem_univ a)
-      rw [decide_eq_false (by simpa using ha), ← hf]
-    rw [hfs]; exact fwt_nonneg hw0 _
+  rw [fwt_of_notMem w ha, fwt_of_mem w (Finset.mem_insert_self a s), Finset.erase_insert ha]
+  exact mul_le_mul_of_nonneg_right hdom (fwt'_nonneg hw0 a s)
 
 omit [Fintype α] in
 /-- If `s ∈ 𝒜` but `s.erase a ∉ 𝒜`, then `a ∈ s`. -/

@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.Cyclotomic.HomogenizedCyclotomicPrimitiveD
 public import MathlibExt.NumberTheory.PrimitiveDivisor
 public import MathlibExt.NumberTheory.LargeZsigmondyPrimesHomogenizedCyclotomicMemIcc
 public import MathlibExt.NumberTheory.LargeZsigmondyPrimesHomogenizedCyclotomicPrimePowMul
+public import MathlibExt.NumberTheory.LargeZsigmondyPrimesPrimeDvdHomogenizedCyclotomicCases
 
 /-!
 # Large Zsigmondy primes
@@ -82,27 +83,6 @@ theorem_wanted padicValInt_homogenizedCyclotomic_odd {a b n p k : ℕ} (hb : 0 <
       (n ≠ k → (¬ ∃ β, 1 ≤ β ∧ n = p ^ β * k) →
         padicValInt p (homogenizedCyclotomic n a b) = 0)
 
-
-/-- **Prime divisors of homogenized cyclotomic values.** Let $a > b$ be coprime positive
-integers, let $n \ge 2$, let $\Phi_n(a, b)$ be the homogenized cyclotomic value, let $p$ be a
-prime dividing $\Phi_n(a, b)$, and let $k$ be the least positive integer such that $p$ divides
-$a^k - b^k$. Then one of the following holds: (i) $p = 2$ and $n = 2^\beta$ for some
-$\beta \ge 1$; (ii) $p \ge 3$, $n = k$, and $p$ is a primitive prime divisor of the term
-$a^n - b^n$ of the sequence $(a^m - b^m)_{m \ge 0}$; (iii) $p$ is the greatest prime factor of
-$n$, $p > 2$, $n = p^\beta k$ for some $\beta \ge 1$, and the $p$-adic valuation of
-$\Phi_n(a, b)$ is $1$.
-
-Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 4. -/
-theorem_wanted prime_dvd_homogenizedCyclotomic_cases {a b n p k : ℕ} (hb : 0 < b)
-    (hba : b < a) (hab : a.Coprime b) (hn : 2 ≤ n) (hp : p.Prime)
-    (hpΦ : (p : ℤ) ∣ homogenizedCyclotomic n a b) (hk : 0 < k)
-    (hpk : (p : ℤ) ∣ (a : ℤ) ^ k - (b : ℤ) ^ k)
-    (hkmin : ∀ m, 0 < m → m < k → ¬ (p : ℤ) ∣ (a : ℤ) ^ m - (b : ℤ) ^ m) :
-    (p = 2 ∧ ∃ β, 1 ≤ β ∧ n = 2 ^ β) ∨
-      (3 ≤ p ∧ n = k ∧
-        IntegerSequence.IsPrimitivePrimeDivisor (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n p) ∨
-      (p ∈ n.primeFactors ∧ (∀ r ∈ n.primeFactors, r ≤ p) ∧ 2 < p ∧
-        (∃ β, 1 ≤ β ∧ n = p ^ β * k) ∧ padicValInt p (homogenizedCyclotomic n a b) = 1)
 
 /-- **A Zsigmondy prime $q$ that is not large satisfies $n = q - 1$.** Let $a > b$ be coprime
 positive integers and let $n \ge 2$. If $q$ is a primitive prime divisor of the term $a^n - b^n$

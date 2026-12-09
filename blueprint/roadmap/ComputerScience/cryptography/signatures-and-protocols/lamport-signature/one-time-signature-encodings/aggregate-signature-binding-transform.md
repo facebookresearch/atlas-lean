@@ -6,7 +6,9 @@ Let an aggregate signature scheme combine signatures under key vector $\vec{pk}$
 
 An aggregate valid for two distinct pairs carries one appended digest equal to the hash of both, which is a collision.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Signature scheme](../../../security-games/generic-security-games/sig-scheme.md)
 - [Collision resistance](../../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)

@@ -80,6 +80,18 @@ private theorem fib_cast_prime_indices {p : ℕ} (hp : p.Prime) (hp₂ : 2 < p)
   rw [show 4 * p = 2 * (2 * p) by omega, fib_two_mul_cast, hdouble, hnext]
   ring
 
+/-- Let `q` and `p` be coprime, and suppose the Pisano period of `k` divides `q * p`. If
+`q ∣ k + c` and `k ≡ -c (mod p)`, then `F_{k+c} ≡ 0` and `F_{k+c+1} ≡ 1 (mod k)`. -/
+private theorem fib_cast_add_eq_zero_and_one {k p q c : ℕ} (hcoprime : q.Coprime p)
+    (hperiod : pisanoPeriod k ∣ q * p) (hq : q ∣ k + c) (hp : (k : ZMod p) = -c) :
+    (Nat.fib (k + c) : ZMod k) = 0 ∧ (Nat.fib (k + c + 1) : ZMod k) = 1 := by
+  have hpDvd : p ∣ k + c :=
+    (ZMod.natCast_eq_zero_iff (k + c) p).mp (by rw [Nat.cast_add, hp, neg_add_cancel])
+  have hstep := Function.isPeriodicPt_iff_minimalPeriod_dvd.mpr
+    (hperiod.trans (hcoprime.mul_dvd_of_dvd_of_dvd hq hpDvd))
+  rw [Function.IsPeriodicPt, Function.IsFixedPt, iterate_fib_pair] at hstep
+  exact Prod.mk.inj hstep
+
 /-- **Odd Fibonacci numbers $F_n$ with $F_{F_n + 2} \equiv 1 \pmod{F_n}$.** Let $F_m$ denote the
 $m$-th Fibonacci number, with $F_0 = 0$ and $F_1 = 1$. If $p$ is an odd prime with
 $p \equiv 2 \pmod 3$ and $p \equiv 2$ or $3 \pmod 5$, and $n = 2p$ or $n = 4p$, then $F_n$ is odd
@@ -118,16 +130,9 @@ public theorem fib_two_mul_prime_odd_and_fib_fib_add_two_mod
         change (Nat.fib (2 * p) : ZMod 4) = (3 : ℕ)
         rw [← (fib_cast_periodic hper).map_mod_nat (2 * p), show (2 * p) % 6 = 4 by omega]
         rfl
-      have hpDvd : p ∣ k + 1 := by
-        apply (CharP.cast_eq_zero_iff (ZMod p) p _).mp
-        change ((Nat.fib (2 * p) + 1 : ℕ) : ZMod p) = 0
-        rw [Nat.cast_add, Nat.cast_one, hdouble, neg_add_cancel]
-      have hdiv : 2 * (2 * p) ∣ k + 1 := by
-        rw [show 2 * (2 * p) = 4 * p by omega]
-        exact (hcoprime.pow_left 2).mul_dvd_of_dvd_of_dvd (by omega) hpDvd
-      refine ⟨by omega, ?_⟩
-      simpa only [show 1 + (k + 1) = k + 2 by omega, Nat.fib_one, Nat.cast_one] using
-        fib_cast_periodic (hperiod.trans hdiv) 1
+      exact ⟨by omega, (fib_cast_add_eq_zero_and_one (c := 1) (hcoprime.pow_left 2)
+        (by simpa only [← Nat.mul_assoc] using hperiod) (by omega)
+        (by rw [Nat.cast_one]; exact hdouble)).2⟩
     · have hmod : k % 8 = 5 := by
         apply (ZMod.natCast_eq_natCast_iff' k 5 8).mp
         have hper : pisanoPeriod 8 ∣ 12 := by
@@ -136,20 +141,11 @@ public theorem fib_two_mul_prime_odd_and_fib_fib_add_two_mod
         change (Nat.fib (4 * p) : ZMod 8) = (5 : ℕ)
         rw [← (fib_cast_periodic hper).map_mod_nat (4 * p), show (4 * p) % 12 = 8 by omega]
         rfl
-      have hpDvd : p ∣ k + 3 := by
-        apply (CharP.cast_eq_zero_iff (ZMod p) p _).mp
-        change ((Nat.fib (4 * p) + 3 : ℕ) : ZMod p) = 0
-        rw [Nat.cast_add, Nat.cast_ofNat, hquadruple, neg_add_cancel]
-      have hdiv : 2 * (4 * p) ∣ k + 3 := by
-        rw [show 2 * (4 * p) = 8 * p by omega]
-        exact (hcoprime.pow_left 3).mul_dvd_of_dvd_of_dvd (by omega) hpDvd
-      have hper := fib_cast_periodic (hperiod.trans hdiv)
-      have hzero : (Nat.fib (k + 3) : ZMod k) = 0 := by
-        simpa only [zero_add, Nat.fib_zero, Nat.cast_zero] using hper 0
-      have hone : (Nat.fib (k + 4) : ZMod k) = 1 := by
-        simpa only [show 1 + (k + 3) = k + 4 by omega, Nat.fib_one, Nat.cast_one] using hper 1
+      obtain ⟨hzero, hone⟩ := fib_cast_add_eq_zero_and_one (c := 3) (hcoprime.pow_left 3)
+        (by simpa only [← Nat.mul_assoc] using hperiod) (by omega)
+        (by rw [Nat.cast_ofNat]; exact hquadruple)
       refine ⟨by omega, ?_⟩
-      rwa [show k + 4 = (k + 2) + 2 by omega, Nat.fib_add_two, Nat.cast_add,
+      rwa [show k + 3 + 1 = (k + 2) + 2 by omega, Nat.fib_add_two, Nat.cast_add,
         show k + 2 + 1 = k + 3 by omega, hzero, add_zero] at hone
   refine ⟨hresult.1, ?_⟩
   have hcast : (Nat.fib (k + 2) : ZMod k) = ((1 : ℕ) : ZMod k) := by

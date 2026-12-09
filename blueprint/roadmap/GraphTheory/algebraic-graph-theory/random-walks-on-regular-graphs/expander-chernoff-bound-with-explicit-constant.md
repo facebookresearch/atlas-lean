@@ -13,7 +13,7 @@ For $g$ of mean zero with $|g| \le 1$, the moment generating function $\mathbb{E
 ## Depends on
 
 - [Probability of an event for a random walk on a regular graph](../../graph-families-and-operations/expander-graphs/walk-prob.md)
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](../../graph-families-and-operations/expander-graph-operations/spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](../../graph-families-and-operations/expander-graph-operations/spectral-expansion.md)
 
 ## Proof depends on
 

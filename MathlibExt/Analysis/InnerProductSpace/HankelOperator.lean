@@ -113,6 +113,21 @@ noncomputable def hankelSliceLinMap (k : ℕ) : ℓ²(ℕ, 𝕜) →ₗ[𝕜] �
 theorem hankelSliceLinMap_apply (k : ℕ) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
     hankelSliceLinMap k x i = hankelSliceFun k (x : ℕ → 𝕜) i := rfl
 
+/-- If `F i 0 = 0` for every `i`, then the series `∑' i, F i (hankelSliceFun k x i)`
+reduces to the finite sum of `F i (x (k - i))` over `i ∈ range (k + 1)`, since the
+slice vanishes at every index `i > k`. -/
+private theorem tsum_hankelSliceFun {M : Type*} [AddCommMonoid M] [TopologicalSpace M]
+    (k : ℕ) (x : ℕ → 𝕜) (F : ℕ → 𝕜 → M) (hF : ∀ i, F i 0 = 0) :
+    ∑' i, F i (hankelSliceFun k x i) = ∑ i ∈ Finset.range (k + 1), F i (x (k - i)) := by
+  rw [tsum_eq_sum (s := Finset.range (k + 1))]
+  · apply Finset.sum_congr rfl
+    intro i hi
+    simp only [Finset.mem_range] at hi
+    rw [hankelSliceFun_apply, ite_eq_left (by omega : i ≤ k)]
+  · intro i hi
+    simp only [Finset.mem_range, not_lt] at hi
+    rw [hankelSliceFun_apply, ite_eq_right (by omega : ¬ i ≤ k), hF]
+
 /-- The (squared) norms of a sliced sequence sum to at most the squared
 norms of the original sequence: only the first `k + 1` coordinates survive,
 in reverse order. -/
@@ -120,17 +135,11 @@ theorem hankel_tsum_normSq_slice_le {k : ℕ} (x : ℓ²(ℕ, 𝕜)) :
     ∑' i, ‖hankelSliceFun k (x : ℕ → 𝕜) i‖ ^ 2 ≤ ∑' i, ‖(x : ℕ → 𝕜) i‖ ^ 2 := by
   have hsum : ∑' i, ‖hankelSliceFun k (x : ℕ → 𝕜) i‖ ^ 2 =
       ∑ j ∈ Finset.range (k + 1), ‖(x : ℕ → 𝕜) j‖ ^ 2 := by
-    rw [tsum_eq_sum (s := Finset.range (k + 1))]
-    · rw [← Finset.sum_range_reflect (fun j => ‖(x : ℕ → 𝕜) j‖ ^ 2) (k + 1)]
-      apply Finset.sum_congr rfl
-      intro i hi
-      simp only [Finset.mem_range] at hi
-      have hik : i ≤ k := by omega
-      simp [hankelSliceFun, hik]
-    · intro i hi
-      simp only [Finset.mem_range, not_lt] at hi
-      have hik : ¬ i ≤ k := by omega
-      simp [hankelSliceFun, hik]
+    refine (tsum_hankelSliceFun k (x : ℕ → 𝕜) (fun _ v => ‖v‖ ^ 2) (fun _ => by simp)).trans ?_
+    rw [← Finset.sum_range_reflect (fun j => ‖(x : ℕ → 𝕜) j‖ ^ 2) (k + 1)]
+    apply Finset.sum_congr rfl
+    intro i _
+    simp
   rw [hsum]
   have hsumm := (memℓp_gen_iff (p := (2 : ℝ≥0∞))
     (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)).mp (lp.memℓp x)
@@ -173,36 +182,12 @@ is a finite-sum reflection. -/
 theorem hankelSlice_inner_symm (k : ℕ) (x y : ℓ²(ℕ, 𝕜)) :
     ⟪hankelSlice k x, y⟫_𝕜 = ⟪x, hankelSlice k y⟫_𝕜 := by
   rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
-  have key1 : ∀ z w : ℓ²(ℕ, 𝕜),
-      ∑' i, ⟪hankelSlice k z i, w i⟫_𝕜 =
-        ∑ j ∈ Finset.range (k + 1), ⟪z (k - j), w j⟫_𝕜 := by
-    intro z w
-    rw [tsum_eq_sum (s := Finset.range (k + 1))]
-    · apply Finset.sum_congr rfl
-      intro i hi
-      simp only [Finset.mem_range] at hi
-      rw [hankelSlice_apply, hankelSliceFun_apply,
-        ite_eq_left (by omega : i ≤ k)]
-    · intro i hi
-      simp only [Finset.mem_range, not_lt] at hi
-      rw [hankelSlice_apply, hankelSliceFun_apply,
-        ite_eq_right (by omega : ¬ i ≤ k)]
-      simp
-  have key2 : ∀ z w : ℓ²(ℕ, 𝕜),
-      ∑' i, ⟪z i, hankelSlice k w i⟫_𝕜 =
-        ∑ j ∈ Finset.range (k + 1), ⟪z j, w (k - j)⟫_𝕜 := by
-    intro z w
-    rw [tsum_eq_sum (s := Finset.range (k + 1))]
-    · apply Finset.sum_congr rfl
-      intro i hi
-      simp only [Finset.mem_range] at hi
-      rw [hankelSlice_apply, hankelSliceFun_apply,
-        ite_eq_left (by omega : i ≤ k)]
-    · intro i hi
-      simp only [Finset.mem_range, not_lt] at hi
-      rw [hankelSlice_apply, hankelSliceFun_apply,
-        ite_eq_right (by omega : ¬ i ≤ k)]
-      simp
+  have key1 : ∑' i, ⟪hankelSlice k x i, y i⟫_𝕜 =
+      ∑ j ∈ Finset.range (k + 1), ⟪x (k - j), y j⟫_𝕜 :=
+    tsum_hankelSliceFun k (x : ℕ → 𝕜) (fun i v => ⟪v, y i⟫_𝕜) (fun _ => inner_zero_left _)
+  have key2 : ∑' i, ⟪x i, hankelSlice k y i⟫_𝕜 =
+      ∑ j ∈ Finset.range (k + 1), ⟪x j, y (k - j)⟫_𝕜 :=
+    tsum_hankelSliceFun k (y : ℕ → 𝕜) (fun i v => ⟪x i, v⟫_𝕜) (fun _ => inner_zero_right _)
   rw [key1, key2]
   -- reflect the finite sum: `∑ j ∈ range (k+1), ⟪x (k-j), y j⟫`
   -- equals `∑ j ∈ range (k+1), ⟪x j, y (k-j)⟫`.
@@ -220,17 +205,17 @@ theorem adjoint_hankelSlice (k : ℕ) :
     (hankelSlice (𝕜 := 𝕜) k)† = hankelSlice (𝕜 := 𝕜) k :=
   ((ContinuousLinearMap.eq_adjoint_iff _ _).mpr (hankelSlice_inner_symm k)).symm
 
+/-- A scalar multiple `c • hankelSlice k` has operator norm at most `‖c‖`. -/
+private theorem norm_smul_hankelSlice_le (c : 𝕜) (k : ℕ) :
+    ‖c • hankelSlice (𝕜 := 𝕜) k‖ ≤ ‖c‖ := by
+  rw [norm_smul]
+  exact mul_le_of_le_one_right (norm_nonneg _) (norm_hankelSlice_le k)
+
 /-- The slice operators weighted by `a` are summable in operator norm when
 `a` is absolutely summable. -/
 theorem hankel_summable_slices {a : ℕ → 𝕜} (ha : Summable fun k => ‖a k‖) :
     Summable fun k => (a k) • hankelSlice (𝕜 := 𝕜) k := by
-  apply Summable.of_norm_bounded ha
-  intro k
-  calc ‖(a k) • hankelSlice (𝕜 := 𝕜) k‖ = ‖a k‖ * ‖hankelSlice (𝕜 := 𝕜) k‖ :=
-        norm_smul _ _
-    _ ≤ ‖a k‖ * 1 := by
-        exact mul_le_mul_of_nonneg_left (norm_hankelSlice_le k) (norm_nonneg _)
-    _ = ‖a k‖ := mul_one _
+  exact Summable.of_norm_bounded ha fun k => norm_smul_hankelSlice_le (a k) k
 
 /-- The Hankel operator with symbol `a`. Defined as the norm-convergent
 series `∑' k, a k • hankelSlice k` over the anti-diagonal slices. -/
@@ -253,11 +238,9 @@ theorem hankelOperator_apply {a : ℕ → 𝕜} (ha : Summable fun k => ‖a k�
     calc ‖((a k) • hankelSlice (𝕜 := 𝕜) k) x‖
         ≤ ‖(a k) • hankelSlice (𝕜 := 𝕜) k‖ * ‖x‖ :=
           ContinuousLinearMap.le_opNorm _ _
-      _ = ‖a k‖ * ‖hankelSlice (𝕜 := 𝕜) k‖ * ‖x‖ := by rw [norm_smul]
-      _ ≤ ‖a k‖ * 1 * ‖x‖ := by
+      _ ≤ ‖a k‖ * ‖x‖ := by
           gcongr
-          exact norm_hankelSlice_le k
-      _ = ‖a k‖ * ‖x‖ := by ring
+          exact norm_smul_hankelSlice_le (a k) k
   have hT : Tendsto (fun N => ∑ k ∈ Finset.range N, ((a k) • hankelSlice (𝕜 := 𝕜) k) x)
       atTop (𝓝 (hankelOperator a ha x)) := by
     have h := (hankel_hasSum_slices ha).tendsto_sum_nat
@@ -327,12 +310,8 @@ theorem hankelOperator_zero : hankelOperator (0 : ℕ → 𝕜) (by simp) = 0 :=
 /-- Operator-norm bound: `‖Hₐ‖ ≤ ∑' k, ‖a k‖`. -/
 theorem norm_hankelOperator_le {a : ℕ → 𝕜} (ha : Summable fun k => ‖a k‖) :
     ‖hankelOperator a ha‖ ≤ ∑' k, ‖a k‖ :=
-  (hankel_hasSum_slices ha).norm_le_of_bounded ha.hasSum (fun k => by
-    calc ‖(a k) • hankelSlice (𝕜 := 𝕜) k‖ = ‖a k‖ * ‖hankelSlice (𝕜 := 𝕜) k‖ :=
-          norm_smul _ _
-      _ ≤ ‖a k‖ * 1 :=
-          mul_le_mul_of_nonneg_left (norm_hankelSlice_le k) (norm_nonneg _)
-      _ = ‖a k‖ := mul_one _)
+  (hankel_hasSum_slices ha).norm_le_of_bounded ha.hasSum
+    (fun k => norm_smul_hankelSlice_le (a k) k)
 
 /-- Adjoint of a Hankel operator: `(Hₐ)† = H_{star a}`, by passing the
 adjoint through the finite partial sums and taking the limit. -/

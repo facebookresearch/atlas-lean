@@ -18,13 +18,13 @@ Classification uses posterior thresholds: pathogenic if $\mathrm{Post}_P > 0.99$
 
 With the calibration $X = 2$, $O_{\mathrm{VSt}} = 350$ the four pathogenic levels have odds $350^{1/8} \approx 2.08$, $350^{1/4} \approx 4.33$, $350^{1/2} \approx 18.7$ and $350$.
 
-## Depends on
-
-- [Formula for the positive predictive value](../../../epidemiology/sensitivity-specificity-and-predictive-values/ppv-eq.md)
-
 ## Expansion
 
 Posterior odds equal the likelihood ratio times the prior odds, $\mathrm{Post}_P/(1-\mathrm{Post}_P) = O_P\,P_0/(1-P_0)$; solving for $\mathrm{Post}_P$ gives the displayed formula. Conditional independence makes the log odds additive, so one evidence item of level $\ell$ contributes $X^{-m(\ell)}\ln O_{\mathrm{VSt}}$ with $m = 3, 2, 1, 0$ for Su, M, St, VSt, and benign items subtract the same amounts; mixed pathogenic and benign evidence is therefore combined by adding exponents. The exponential scaling means two items of one level weigh as much as one item of the next level up exactly when $X = 2$. The independence assumption is the main modelling caveat: correlated lines of evidence (for example two computational predictors) would be double-counted.
+
+Statement prerequisites:
+
+- [Formula for the positive predictive value](../../../epidemiology/sensitivity-specificity-and-predictive-values/ppv-eq.md)
 
 ## Sources
 

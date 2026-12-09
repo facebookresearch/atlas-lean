@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.FlowPolynomialRealRootsOpenGardenProblem135Want
 /-!
 Source: Open Problem Garden, Real roots of the flow polynomial (node 135; D. J. A. Welsh),
 http://www.openproblemgarden.org/op/real_roots_of_the_flow_polynomial. UnsolvedMath record
-UM-00003221 (`OPG-135`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00003221 (`OPG-135`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs may have loops and parallel edges: a finite edge type `E` with an endpoint map `ends : E →
 Sym2 V`. The flow polynomial is given by its subset expansion `Φ(G, x) = ∑_{A ⊆ E} (-1)^{|E \ A|}

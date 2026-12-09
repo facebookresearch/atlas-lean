@@ -1,4 +1,4 @@
-# Fully invariant subgroups of every order do not force cyclicity
+# Negation of MacHale's question on fully invariant subgroups (Kourovka 16.61), as a statement
 
 Not every finite group $G$
 having, for every divisor $d$ of $|G|$, a fully invariant subgroup of order $d$ (a subgroup $H$
