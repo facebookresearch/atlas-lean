@@ -2781,6 +2781,7 @@
   "WantedExt/Physics/RindlerCoordinatesWanted": {"to": "Physics/classical-mechanics", "title": "Special relativity"},
   "WantedExt/Physics/RobotForwardDynamicsWanted": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
   "WantedExt/Physics/RollingInclinedPlaneWanted": {"to": "Physics/classical-mechanics/rigid-bodies-and-mechanisms", "title": "Moments of inertia and rolling"},
+  "WantedExt/Physics/ScalarFieldEnergyBalanceWanted": {"to": "Physics/fields-electromagnetism", "title": "Classical field theory: from action to boundary flux", "folder": "classical-field-theory"},
   "WantedExt/Physics/SchottkyShotNoiseWanted": {"to": "Physics/quantities-and-measurement", "title": "Noise and phase-sensitive detection"},
   "WantedExt/Physics/SchwarzschildCriterionWanted": {"to": "Physics/astrophysics", "title": "Stellar energy transport"},
   "WantedExt/Physics/So3CrossProductWanted": {"to": "Physics/classical-mechanics", "title": "Robot kinematics"},
