@@ -11,7 +11,9 @@ the variables of $s$. Then
 
 Hence $q(D)$ is true if and only if $Q_r(D) \ne \emptyset$ for the root $r$, which a bottom-up pass of semijoins computes.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Characterizations of acyclic database schemas](../../join-processing/characterizations-of-acyclic-database-schemas.md)
