@@ -29,6 +29,8 @@ Source: M. Talagrand, *The Parisi formula*, Ann. of Math. 163 (2006), 221–263,
 - [Guerra's replica-symmetry-breaking bound for the SK model](free-energy-le-parisi-functional-eventua.md)
 - [The Parisi formula for the SK model](tendsto-free-energy-parisi.md)
 - [Gaussian SK energy and the single-site heat bath](gaussian-sk-heat-bath.md)
+- [SK Gibbs measure](sk-gibbs-measure.md)
+- [Site conditional deviations under the SK Gibbs measure](sk-heat-bath-energy.md)
 
 ## Related topics
 
@@ -84,7 +86,3 @@ Source: M. Talagrand, *The Parisi formula*, Ann. of Math. 163 (2006), 221–263,
 - [Single-site heat-bath entries](gaussian-skheat-bath-site-kernel-apply.md)
 
 - [SK total variation relative to Gibbs](gaussian-skheat-bath-total-variation-eq.md)
-
-- [Sk Gibbs Measure](sk-gibbs-measure.md)
-
-- [Sk Heat Bath Energy](sk-heat-bath-energy.md)

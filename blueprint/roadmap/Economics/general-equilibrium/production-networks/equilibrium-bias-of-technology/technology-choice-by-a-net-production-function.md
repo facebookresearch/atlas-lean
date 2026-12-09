@@ -1,31 +1,25 @@
 # Technology choice by a net production function
 
-Fix sets $\mathcal Z \subseteq \mathbb{R}_+$ and $\mathcal L \subseteq \mathbb{R}^N_+$ of factor supplies and a convex set $\Theta \subseteq \mathbb{R}^K$ of technologies, and a *net production function* $F : \mathcal Z \times \mathcal L \times \Theta \to \mathbb{R}$, output net of the cost of technology, twice continuously differentiable in $(Z, \theta)$. The *equilibrium technology* at factor supplies $(\bar Z, \bar L) \in \mathcal Z \times \mathcal L$ is a choice $\theta^*(\bar Z, \bar L)$ of a maximizer of $\theta \mapsto F(\bar Z, \bar L, \theta)$ over $\Theta$, and the *price of factor $Z$* at technology $\theta$ is its marginal product $w_Z = \partial F / \partial Z$, evaluated at $(\bar Z, \bar L, \theta)$.
+Fix sets $\mathcal Z \subseteq \mathbb{R}_+$ and $\mathcal L \subseteq \mathbb{R}^N_+$ of factor supplies and a convex set $\Theta \subseteq \mathbb{R}^K$ of technologies, with finite dimensions $N,K\in\mathbb N$. Coordinates are indexed by `Fin N` and `Fin K`, corresponding respectively to $1,\dots,N$ and $1,\dots,K$. Fix a _net production function_ $F : \mathcal Z \times \mathcal L \times \Theta \to \mathbb{R}$, output net of the cost of technology, together with an ambient extension to $\mathbb R\times\mathbb R^N\times\mathbb R^K$. For each feasible $L$, this extension is twice continuously differentiable in $(Z,\theta)$ in a neighborhood of every feasible $(Z,\theta)$. No differentiability in $L$ is required. All derivatives below are ordinary ambient derivatives of the fixed extensions, including at boundary points.
 
-At factor supplies $(\bar Z, \bar L)$, when the partial derivatives $\partial \theta^*_j / \partial Z$ exist for $j = 1, \dots, K$:
+The _equilibrium technology_ at factor supplies $(\bar Z,\bar L)\in\mathcal Z\times\mathcal L$ is a feasible choice $\theta^*(\bar Z,\bar L)\in\Theta$ of a maximizer of $\theta\mapsto F(\bar Z,\bar L,\theta)$ over $\Theta$, and the _price of factor_ _$Z$_ at technology $\theta$ is its marginal product $w_Z=\partial F/\partial Z$, evaluated at $(\bar Z,\bar L,\theta)$. An equilibrium selection is an ambient function $\theta^*:\mathbb R\times\mathbb R^N\to\mathbb R^K$ whose value is an equilibrium technology at every feasible supply pair. No existence, uniqueness or differentiability of such a selection is asserted.
 
-- an increase in technology $\theta_j$ is *absolutely biased* toward $Z$ if $\partial w_Z / \partial \theta_j \ge 0$;
-- there is *weak absolute equilibrium bias* if
+At factor supplies $(\bar Z,\bar L)$, for an equilibrium selection when the partial derivatives $\partial\theta^*_j/\partial Z$ exist for $j=1,\dots,K$:
 
-    $$\sum_{j=1}^K \frac{\partial w_Z}{\partial \theta_j} \frac{\partial \theta^*_j}{\partial Z} \ge 0,$$
+- an increase in technology $\theta_j$, at any feasible technology $\theta$, is _absolutely biased_ toward $Z$ exactly when $\partial w_Z/\partial\theta_j\ge0$, with this partial derivative varying only coordinate $j$;
+- there is _weak absolute equilibrium bias_ exactly when
 
-    the derivatives taken at $\theta = \theta^*(\bar Z, \bar L)$: the change in technology that an increase in the supply of $Z$ induces raises the price of $Z$;
+$$\sum_{j=1}^K \frac{\partial w_Z}{\partial\theta_j}\frac{\partial\theta^*_j}{\partial Z}\ge0,$$
 
-- there is *strong absolute equilibrium bias* if the total derivative
+the derivatives taken at $\theta=\theta^*(\bar Z,\bar L)$: the change in technology that an increase in the supply of $Z$ induces raises the price of $Z$;
 
-    $$\frac{d w_Z}{dZ} = \frac{\partial w_Z}{\partial Z} + \sum_{j=1}^K \frac{\partial w_Z}{\partial \theta_j} \frac{\partial \theta^*_j}{\partial Z}$$
+- there is _strong absolute equilibrium bias_ exactly when the actual total derivative
 
-    of $Z \mapsto w_Z(Z, \bar L, \theta^*(Z, \bar L))$ at $\bar Z$ is positive: the induced change in technology outweighs the direct, diminishing-returns effect, so the price of a factor rises when its supply rises.
+$$\frac{d w_Z}{dZ}=\frac{\partial w_Z}{\partial Z}+\sum_{j=1}^K\frac{\partial w_Z}{\partial\theta_j}\frac{\partial\theta^*_j}{\partial Z}$$
 
-In the source's competitive Economy D, firms choose factors and a technology at given factor prices and $F$ is production net of the cost of technology; this page takes the equilibrium technology and the factor price in the reduced form above, which the source uses in its bias theorems.
+of $Z\mapsto w_Z(Z,\bar L,\theta^*(Z,\bar L))$ at $\bar Z$ exists with this chain-rule value and is strictly positive. No diminishing-returns hypothesis or nonnegative factor-price condition is imposed.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+These inequalities define bias classifications, rather than universal conclusions about every net production function.
 
 ## Sources
 
