@@ -38,16 +38,19 @@ tag `t`, numbered from `0` for `∧` to `10` for `{φ!}*`, from data whose code 
 `11 * m + t + 1`, the data of a connective being coded by `Nat.pair`, and the data of an atom
 `pᵢ`, the proposition `p` and the agent `i`, by `|AP| * i + e(p)` for the enumeration
 `e = Fintype.equivFin AP` of the propositions. Every natural number codes one formula. The
-constructors are primitive recursive (`Formula.primrec₂_and` and the following lemmas), which is
-what makes the encoding the natural one.
+constructors are primitive recursive in all their arguments, the proposition of an atom being
+fixed (`Formula.primrec₂_and` and the following lemmas), and reading a formula off its code is
+arithmetic on the code, the tag of a code `n > 0` being `(n - 1) % 11` and its data
+`(n - 1) / 11`, unpaired by `Nat.unpair`; this is what makes the encoding the natural one.
 
 The undecidability is stated for closed formulas: no decidable predicate on formulas agrees on
 every closed formula with "some state satisfies it". This implies that model checking is
 undecidable on all formulas, and it needs no decision of closedness.
 
 Public helpers: `Formula.codeOf`, `Formula.decodeF_encodeF`, `Formula.encodeF_decodeF`,
-`Formula.primrec₂_and`, `Formula.primrec_not`, `Formula.primrec_ex`, `Formula.primrec_eqZero`,
-`Formula.primrec_eqAdd`, `Formula.primrec_poss`, `Formula.primrec₂_announce`,
+`Formula.primrec₂_and`, `Formula.primrec_not`, `Formula.primrec₂_ex`, `Formula.primrec_eqZero`,
+`Formula.primrec₂_modZero`, `Formula.primrec_eqAdd`, `Formula.primrec_atom`,
+`Formula.primrec₂_poss`, `Formula.primrec₂_announce`, `Formula.primrec_iter`,
 `Formula.primrec₂_star`, `Formula.encode_eq` and `CounterEncoding.primrec_machineFormula`.
 
 ## References
@@ -74,8 +77,9 @@ variable {AP : Type*} [Fintype AP] [Nonempty AP]
 def codeOf (t m : ℕ) : ℕ := 11 * m + t + 1
 
 /-- **Encoding of PPAL* formulas.** Let $AP$ be a finite nonempty type of propositions, enumerated
-as $e : AP \simeq \{0, \dots, |AP| - 1\}$, and let $\langle a, b \rangle$ be Cantor's pairing of
-natural numbers. The code of a PPAL* formula is defined by recursion: $\top$ has code $0$, and a
+as $e : AP \simeq \{0, \dots, |AP| - 1\}$, and let $\langle a, b \rangle$ be Mathlib's pairing
+`Nat.pair` of natural numbers, $b^2 + a$ if $a < b$ and $a^2 + a + b$ otherwise. The code of a
+PPAL* formula is defined by recursion: $\top$ has code $0$, and a
 formula built by the connective of tag $t$ from data of code $m$ has code $11m + t + 1$, where the
 tags and the codes of the data are: $\varphi \wedge \psi$, tag $0$, $\langle \varphi, \psi \rangle$;
 $\neg\varphi$, tag $1$, $\varphi$; $\exists i\, \varphi$, tag $2$, $\langle i, \varphi \rangle$;
@@ -277,28 +281,45 @@ theorem primrec_not : Primrec (not : Formula AP → Formula AP) :=
   Primrec.encode_iff.1 (primrec_codeOf 1 Primrec.encode)
 
 -- `∃ i` is primitive recursive.
-theorem primrec_ex (i : ℕ) : Primrec (ex i : Formula AP → Formula AP) :=
-  Primrec.encode_iff.1 (primrec_codeOf 2 (Primrec₂.natPair.comp (Primrec.const i)
-    Primrec.encode))
+theorem primrec₂_ex : Primrec₂ (ex : ℕ → Formula AP → Formula AP) :=
+  Primrec.encode_iff.1 (primrec_codeOf 2 (Primrec₂.natPair.comp Primrec.fst
+    (Primrec.encode.comp Primrec.snd)))
 
 -- `i = 0` is primitive recursive in `i`.
 theorem primrec_eqZero : Primrec (eqZero : ℕ → Formula AP) :=
   Primrec.encode_iff.1 (primrec_codeOf 3 Primrec.id)
 
--- `i = j + k` is primitive recursive in `k`.
-theorem primrec_eqAdd (i j : ℕ) : Primrec (eqAdd i j : ℕ → Formula AP) :=
-  Primrec.encode_iff.1 (primrec_codeOf 5 (Primrec₂.natPair.comp (Primrec.const i)
-    (Primrec₂.natPair.comp (Primrec.const j) Primrec.id)))
+-- `i % k = 0` is primitive recursive.
+theorem primrec₂_modZero : Primrec₂ (modZero : ℕ → ℕ → Formula AP) :=
+  Primrec.encode_iff.1 (primrec_codeOf 4 Primrec₂.natPair)
+
+-- `i = j + k` is primitive recursive.
+theorem primrec_eqAdd : Primrec fun p : ℕ × ℕ × ℕ ↦ (eqAdd p.1 p.2.1 p.2.2 : Formula AP) :=
+  Primrec.encode_iff.1 (primrec_codeOf 5 (Primrec₂.natPair.comp Primrec.fst
+    (Primrec₂.natPair.comp (Primrec.fst.comp Primrec.snd) (Primrec.snd.comp Primrec.snd))))
+
+-- `pᵢ` is primitive recursive in `i`.
+theorem primrec_atom (p : AP) : Primrec (atom p : ℕ → Formula AP) :=
+  Primrec.encode_iff.1 (primrec_codeOf 6 (Primrec.nat_add.comp
+    (Primrec.nat_mul.comp (Primrec.const (Fintype.card AP)) Primrec.id)
+    (Primrec.const ((Fintype.equivFin AP p : ℕ)))))
 
 -- `⟨i⟩` is primitive recursive.
-theorem primrec_poss (i : ℕ) : Primrec (poss i : Formula AP → Formula AP) :=
-  Primrec.encode_iff.1 (primrec_codeOf 7 (Primrec₂.natPair.comp (Primrec.const i)
-    Primrec.encode))
+theorem primrec₂_poss : Primrec₂ (poss : ℕ → Formula AP → Formula AP) :=
+  Primrec.encode_iff.1 (primrec_codeOf 7 (Primrec₂.natPair.comp Primrec.fst
+    (Primrec.encode.comp Primrec.snd)))
 
 -- `{φ!}ψ` is primitive recursive.
 theorem primrec₂_announce : Primrec₂ (announce : Formula AP → Formula AP → Formula AP) :=
   Primrec.encode_iff.1 (primrec_codeOf 8 (Primrec₂.natPair.comp
     (Primrec.encode.comp Primrec.fst) (Primrec.encode.comp Primrec.snd)))
+
+-- `{φ!}ᵏ ψ` is primitive recursive.
+theorem primrec_iter :
+    Primrec fun p : ℕ × Formula AP × Formula AP ↦ iter p.1 p.2.1 p.2.2 :=
+  Primrec.encode_iff.1 (primrec_codeOf 9 (Primrec₂.natPair.comp Primrec.fst
+    (Primrec₂.natPair.comp (Primrec.encode.comp (Primrec.fst.comp Primrec.snd))
+      (Primrec.encode.comp (Primrec.snd.comp Primrec.snd)))))
 
 -- `{φ!}* ψ` is primitive recursive.
 theorem primrec₂_star : Primrec₂ (star : Formula AP → Formula AP → Formula AP) :=
@@ -313,21 +334,25 @@ namespace CounterEncoding
 theorem primrec_machineFormula {K : ℕ} [NeZero K] (prog : List CounterInstr) :
     Primrec fun x ↦ machineFormula (K := K) prog x := by
   unfold machineFormula initFormula
-  exact Formula.primrec₂_and.comp ((Formula.primrec_ex vz).comp (Formula.primrec₂_and.comp
-    (Primrec.const _) (Formula.primrec₂_and.comp (Primrec.const _) (Formula.primrec₂_and.comp
-      ((Formula.primrec_ex vy).comp (Formula.primrec₂_and.comp (Formula.primrec_eqAdd vy vz)
-        (Primrec.const _))) (Primrec.const _))))) (Primrec.const _)
+  have hadd : Primrec fun x : ℕ ↦ (Formula.eqAdd vy vz x : Formula (Option (Fin K))) :=
+    Formula.primrec_eqAdd.comp (Primrec.pair (Primrec.const vy)
+      (Primrec.pair (Primrec.const vz) Primrec.id))
+  exact Formula.primrec₂_and.comp (Formula.primrec₂_ex.comp (Primrec.const vz)
+    (Formula.primrec₂_and.comp (Primrec.const _) (Formula.primrec₂_and.comp (Primrec.const _)
+      (Formula.primrec₂_and.comp (Formula.primrec₂_ex.comp (Primrec.const vy)
+        (Formula.primrec₂_and.comp hadd (Primrec.const _))) (Primrec.const _)))))
+    (Primrec.const _)
 
 end CounterEncoding
 
 /-- **Model checking iterated public announcements over a regular Kripke structure is undecidable.**
 There is a regular parameterized Kripke structure with an undecidable model-checking problem for
-closed PPAL* formulas: for some $K \geq 1$, the complete structure on
-the propositions $p, c^{(0)}, \dots, c^{(K-1)}$, whose states are all words over the sets of these
-propositions and whose agents consider possible every state of the same length, is regular, and
-no predicate on PPAL* formulas that a multi-stack Turing machine decides, formulas being encoded
-by their codes, agrees on every closed formula $\varphi$ with "some state of the structure
-satisfies $\varphi$".
+closed PPAL* formulas: for some $K \geq 1$, the complete structure on the propositions
+$p, c^{(0)}, \dots, c^{(K-1)}$, whose states are all words over the sets of these propositions and
+whose agents consider possible every state of the same length, is regular, and no predicate on
+PPAL* formulas that a multi-stack Turing machine decides, formulas being given to the machine by
+the encoding of PPAL* formulas, agrees on every closed formula $\varphi$ with "some state of the
+structure satisfies $\varphi$".
 
 Source: D. Stan and A. W. Lin, *Regular model checking approach to knowledge reasoning over
 parameterized systems*, AAMAS 2021, 1254–1262, Theorem 4.5(2) (numbering of arXiv:2102.04361v3,
@@ -340,18 +365,17 @@ theorem exists_isRegular_not_tm2Decidable_satSet_nonempty :
       ¬∃ q : Formula (Option (Fin K)) → Prop, TM2Decidable q ∧
         ∀ φ, φ.IsClosed → (q φ ↔ ((complete (Option (Fin K))).satSet φ).Nonempty) := by
   obtain ⟨prog, hprog⟩ := exists_not_tm2Decidable_dom_counterEval
-  have hK : ∀ ins ∈ prog,
-      CounterEncoding.instrReg ins < (prog.map CounterEncoding.instrReg).sum + 1 :=
-    fun ins h ↦ Nat.lt_succ_of_le (List.le_sum_of_mem (List.mem_map_of_mem h))
-  have hK0 : NeZero ((prog.map CounterEncoding.instrReg).sum + 1) := ⟨by omega⟩
-  refine ⟨(prog.map CounterEncoding.instrReg).sum + 1, hK0, isRegular_complete _, ?_⟩
+  have hK0 : NeZero (CounterMachineEquivalenceWanted.regBound prog) :=
+    ⟨by simp [CounterMachineEquivalenceWanted.regBound]⟩
+  refine ⟨CounterMachineEquivalenceWanted.regBound prog, hK0, isRegular_complete _, ?_⟩
   rintro ⟨q, hq, hqφ⟩
   apply hprog
   have heq : (fun x : ℕ ↦ (counterEval prog [x]).Dom) =
       fun x ↦ q (CounterEncoding.machineFormula prog x) := by
     funext x
     rw [hqφ _ (CounterEncoding.isClosed_machineFormula prog x),
-      CounterEncoding.satSet_machineFormula_nonempty_iff hK x, counterEval_dom_iff]
+      CounterEncoding.satSet_machineFormula_nonempty_iff
+        (fun _ h ↦ CounterMachineEquivalenceWanted.instrReg_lt h) x, counterEval_dom_iff]
   rw [heq]
   exact tm2Decidable_of_manyOneReducible
     ⟨_, (CounterEncoding.primrec_machineFormula prog).to_comp, fun _ ↦ Iff.rfl⟩ hq

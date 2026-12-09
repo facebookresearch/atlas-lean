@@ -115,7 +115,8 @@ theorem Exec.eq_of_bound_le {c : Cmd} {R S : ℕ → ℕ} (h : Exec c R S) {j : 
     simp only [Cmd.bound, max_le_iff] at hj ih₂
     rw [ih₂ hj, ih₁ hj.2]
 
-private theorem counterExecN_add (prog : List CounterInstr) (a b : ℕ) (s : CounterState) :
+-- Running `a + b` steps runs `a` steps and then `b`.
+theorem counterExecN_add (prog : List CounterInstr) (a b : ℕ) (s : CounterState) :
     counterExecN prog (a + b) s = counterExecN prog b (counterExecN prog a s) := by
   simp only [counterExecN, Nat.add_comm a b, Function.iterate_add_apply]
 
@@ -582,16 +583,17 @@ private theorem counterDecidable_of_computablePred {P : ℕ → Prop} (hP : Comp
 
 /-! ### From counter machines to computability -/
 
-/-- The register an instruction mentions. -/
-private def instrReg : CounterInstr → ℕ
+-- The register an instruction mentions.
+def instrReg : CounterInstr → ℕ
   | .inc r => r
   | .dec r => r
   | .jz r _ => r
 
-/-- A strict upper bound on the registers a program mentions, and at least `1`. -/
-private def regBound (prog : List CounterInstr) : ℕ := (prog.map instrReg).sum + 1
+-- A strict upper bound on the registers a program mentions, and at least `1`.
+def regBound (prog : List CounterInstr) : ℕ := (prog.map instrReg).sum + 1
 
-private theorem instrReg_lt {prog : List CounterInstr} {ins : CounterInstr} (h : ins ∈ prog) :
+-- Every instruction of a program mentions a register below `regBound`.
+theorem instrReg_lt {prog : List CounterInstr} {ins : CounterInstr} (h : ins ∈ prog) :
     instrReg ins < regBound prog :=
   Nat.lt_succ_of_le (List.single_le_sum (fun _ _ ↦ Nat.zero_le _) _ (List.mem_map_of_mem h))
 

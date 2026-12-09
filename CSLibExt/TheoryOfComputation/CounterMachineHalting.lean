@@ -64,10 +64,6 @@ theorem counterEval_dom_iff {prog : List CounterInstr} {inputs : List ℕ} :
 
 /-! ### The search loop -/
 
-private theorem counterExecN_add' (prog : List CounterInstr) (a b : ℕ) (s : CounterState) :
-    counterExecN prog (a + b) s = counterExecN prog b (counterExecN prog a s) := by
-  simp only [counterExecN, Nat.add_comm a b, Function.iterate_add_apply]
-
 -- The loop around `c`: run `c`, halt if register `2` holds `0`, else increment register `1` and
 -- jump back to the start through the register `c.bound + 3`, which holds `0`.
 private def searchProg (c : Cmd) : List CounterInstr :=
@@ -109,12 +105,12 @@ private theorem searchProg_round (R : ℕ → ℕ) (hz : R (c.bound + 3) = 0) :
   constructor
   · intro hg
     refine ⟨t + 1, ?_⟩
-    rw [counterExecN_add', ht]
+    rw [counterExecN_add, ht]
     simp only [counterExecN, Function.iterate_one, counterStep, h0, hS2, hg, ↓reduceIte,
       length_searchProg, le_refl]
   · intro hg
     refine ⟨t + 3, Function.update S 1 (S 1 + 1), ?_, by omega, ?_, ?_, ?_⟩
-    · rw [counterExecN_add', ht]
+    · rw [counterExecN_add, ht]
       have hS2' : S 2 ≠ 0 := by rw [hS2]; exact hg
       simp [counterExecN, counterStep, h0, h1, h2, hS2', Nat.add_assoc, hSz]
     · rw [Function.update_of_ne (by omega), hS0]
@@ -132,7 +128,7 @@ private theorem searchProg_reach (x : ℕ) : ∀ k, (∀ j < k, g x j ≠ 0) →
     have hne : g (R 0) (R 1) ≠ 0 := by rw [hR0, hR1]; exact h k (by omega)
     obtain ⟨t', R', ht', ht'pos, h0', h1', hz'⟩ := (searchProg_round hc R hRz).2 hne
     refine ⟨t + t', R', ?_, by omega, by rw [h0', hR0], by rw [h1', hR1], hz'⟩
-    rw [counterExecN_add', ht, ht']
+    rw [counterExecN_add, ht, ht']
 
 -- The loop halts on `x` exactly when `g x k = 0` for some `k`.
 private theorem dom_counterEval_searchProg (x : ℕ) :
@@ -152,7 +148,7 @@ private theorem dom_counterEval_searchProg (x : ℕ) :
     obtain ⟨t, R, ht, -, hR0, hR1, hRz⟩ :=
       searchProg_reach hc x (Nat.find hex) fun j hj ↦ Nat.find_min hex hj
     obtain ⟨t', ht'⟩ := (searchProg_round hc R hRz).1 (by rw [hR0, hR1]; exact Nat.find_spec hex)
-    exact ⟨t + t', by rw [counterExecN_add', ht]; exact ht'⟩
+    exact ⟨t + t', by rw [counterExecN_add, ht]; exact ht'⟩
 
 end Loop
 
@@ -204,11 +200,13 @@ least the length of $P$, that is, whether the output of $P$ on $x$ is defined.
 
 Source: D. Stan and A. W. Lin, *Regular model checking approach to knowledge reasoning over
 parameterized systems*, AAMAS 2021, 1254–1262, proof of Theorem 4.5 (numbering of
-arXiv:2102.04361v3, the version read), which reduces the halting problem of two-counter machines
-from M. L. Minsky, *Computation: Finite and Infinite Machines*, Prentice-Hall, 1967.
+arXiv:2102.04361v3, the version read), which reduces from the halting problem of two-counter
+machines, for which it cites M. L. Minsky, *Computation: Finite and Infinite Machines*,
+Prentice-Hall, 1967.
 
 Source's version: the halting problem of two-counter machines with a final state, each given
-machine run from both counters at $0$. -/
+machine run from both counters at $0$. Derived here: the form with one fixed program, reduced from
+the halting problem of partial recursive functions. -/
 theorem exists_not_tm2Decidable_dom_counterEval :
     ∃ prog : List CounterInstr, ¬TM2Decidable fun x : ℕ ↦ (counterEval prog [x]).Dom := by
   obtain ⟨c, hc⟩ := computes_of_primrec' primrec_haltTest ![0, 1] 2 3 (by decide) (by decide)
