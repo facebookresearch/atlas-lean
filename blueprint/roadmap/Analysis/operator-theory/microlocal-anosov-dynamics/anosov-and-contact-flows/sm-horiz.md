@@ -1,3 +1,4 @@
-# Sm Horiz
+# Horizontal space of the unit tangent bundle
 
-Horizontal space at `q ∈ SM` for a connection map `K`: `ℋ(q) = ker K_q`.
+For a connection map $K$, the horizontal
+space at $q \in SM$ is $\mathcal{H}(q) = \ker K_q$.
