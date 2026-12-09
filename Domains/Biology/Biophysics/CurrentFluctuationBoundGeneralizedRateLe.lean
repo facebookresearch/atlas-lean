@@ -19,10 +19,10 @@ public import Domains.Biology.Biophysics.CurrentFluctuationBoundCurrentRateLe
 # Dissipation bounds every generalized current
 
 This module defines the entropy production rate `entropyRate`, the generalized current
-`generalizedCurrent` and its contracted rate function `generalizedRate`. The remaining notions
-(the edge function, currents, traffic, forces, conservative currents, contracted rate functions
-and the Markov-chain setting) are the background the bound builds on, defined here alongside
-the new notions. For `Setting r π` and weights with nonzero stationary generalized current, it
+`generalizedCurrent` and its contracted rate function `generalizedRate`, together with the
+background notions (the edge function, currents, traffic, forces, conservative currents,
+contracted rate functions and the Markov-chain setting) that the bound builds on. For
+`Setting r π` and weights with nonzero stationary generalized current, it
 proves the quadratic dissipation bound for every real target. The proof bounds the edge function
 using concavity of the inverse hyperbolic sine and the force identity, then uses the stationary
 density and a scalar multiple of its conservative current in the two infima.
