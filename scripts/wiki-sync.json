@@ -39257,7 +39257,7 @@
 "Cslib.Crypto.Protocols.LatticeFolding.IsAjtaiModuleSIS": "8c8d23927f8e7bf7",
 "Cslib.Crypto.Protocols.LatticeFolding.IsAjtaiRelaxedOpening": "155b73dea3e2c75f",
 "Cslib.Crypto.Protocols.LatticeFolding.IsStrongSamplingSet": "eb434b932fdff47c",
-"Cslib.Crypto.Protocols.LatticeFolding.ajtaiBaseDecomposition": "cde3dafa0eed5e18",
+"Cslib.Crypto.Protocols.LatticeFolding.ajtaiBaseDecomposition": "64a9a3931a5594e0",
 "Cslib.Crypto.Protocols.LatticeFolding.ajtaiChallengeBound": "0f5894be907f0fd7",
 "Cslib.Crypto.Protocols.LatticeFolding.ajtaiExtract": "6dcbe8fa38a746be",
 "Cslib.Crypto.Protocols.LatticeFolding.ajtaiLift": "e332fb83a03841d5",
