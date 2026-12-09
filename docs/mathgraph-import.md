@@ -93,7 +93,8 @@ What a run guarantees:
   are not checked, as its SHA-256 must equal the reviewed digest, which is what
   binds its content. Folder listings, used to place pages and check names, and
   any other file that `sync_wiki.py`, `generate_wiki.py` and Autoform read, such
-  as `mkdocs.yml` and `lake-manifest.json`, are read as those tools read them.
+  as `website/mkdocs.yml` and `lake-manifest.json`, are read as those tools read
+  them.
 - **The worktree is the importer's alone.** The importer assumes an exclusive
   worktree that nothing else changes while it runs. It detects some concurrent
   changes and then refuses or reports an incomplete rollback, but it does not

@@ -2,6 +2,9 @@
 
 Multivariate expressivity bounds and depth-width tradeoffs for feedforward networks: hyperplane-arrangement upper and lower bounds on linear regions, width-bounded universal approximation, high-dimensional radial and smooth depth separations, and compositional approximation without the curse of dimensionality.
 
+- [Bottleneck Dim](bottleneck-dim.md)
+- [Act Pattern Const On](act-pattern-const-on.md)
+- [Is Linear Region](is-linear-region.md)
 - [Upper bound on linear regions of deep ReLU networks](deep-relu-linear-region-upper-bound.md)
 - [Exponential-in-depth lower bound on ReLU linear regions](deep-relu-linear-region-lower-bound.md)
 - [Width-bounded universal approximation for deep ReLU networks](width-bounded-relu-universal-approximation.md)
