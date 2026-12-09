@@ -9,6 +9,7 @@ The touched set contains $P(X)$ because each access touches its key. Take touche
 ## Depends on
 
 - [Arborally satisfied point sets](arborally-satisfied-set.md)
+- [Arborally satisfied superset of an access sequence](is-arborally-satisfied-superset.md)
 - [Point set of an access sequence and touched set of a BST execution](access-point-set.md)
 
 ## Sources

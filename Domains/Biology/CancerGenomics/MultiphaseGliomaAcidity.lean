@@ -50,6 +50,8 @@ closed simplex under the positivity conditions.
 * `Params.PositivityConditions`: the two quartic positivity conditions.
 * `ReactionHypotheses`, `TotalFluxAdmissible`, `IsInitialDatum`: the data of the problem.
 * `IsWeakSolution`: global weak solutions on `[0, ∞) × Ω` with no-flux boundary conditions.
+* `IsDualWeakSolution`: weak solutions whose time derivatives lie in `L²_loc((H¹)′)` and whose
+  initial data are taken in `L²(Ω)`.
 
 ## Main results
 
@@ -842,6 +844,39 @@ def IsWeakSolution {N : ℕ} (p : Params) (Ω : Set (E N)) (fc fm fh : ℝ × �
         ∫ t in Ioi (0 : ℝ), ψ t *
           (-(∫ x in Ω, ∑ i, p.Dh * Dh t i x * Dφ i x) +
             (∫ x in Ω, fh (uc t x, um t x, h t x) * φ x)))
+
+/-- **Weak solution with a dual time derivative and an `L²` initial trace.** Functions
+`u_c, u_m, h` with gradient witnesses `Du_c, Du_m, Dh` form a global weak solution of the no-flux
+problem (`IsWeakSolution`), and each component `u` (`u_c`, `u_m` or `h`, with initial datum `u₀`
+equal to `u_c0`, `u_m0` or `h_0`) also satisfies:
+
+1. for every `T > 0` there is `c ∈ L²(0, T)` with
+    `|∫_{(0,T)} ψ'(t) (∫_Ω u(t) φ) dt| ≤ ∫_{(0,T)} |ψ(t)| c(t) ‖φ‖_{H¹} dt` for every smooth
+    `ψ : ℝ → ℝ` whose support is compact and contained in `(0, T)` and every `φ ∈ L²(Ω)` whose weak
+    partial derivatives `Dφᵢ` on `Ω` lie in `L²(Ω)`, where
+    `‖φ‖_{H¹} = (∫_Ω φ² + ∑ᵢ ∫_Ω Dφᵢ²)^{1/2}` (that is, `∂ₜu ∈ L²(0, T; H¹(Ω)′)`);
+2. `∫_Ω (u(t) - u₀)² → 0` as `t → 0⁺` outside a null set of times (the initial datum is taken in
+    `L²(Ω)`).
+
+Integrals are Lebesgue integrals, taken to be `0` when the integrand is not integrable.
+
+Source: P. Kumar, C. Surulescu, A. Zhigun, *Multiphase modelling of glioma pseudopalisading under
+acidosis*, arXiv:2106.15241 (2021), Theorem 4.3: regularity (4.13) and weak equations
+(4.14a)–(4.14c), with the initial data taken in `L²(Ω)`. -/
+def IsDualWeakSolution {N : ℕ} (p : Params) (Ω : Set (E N)) (fc fm fh : ℝ × ℝ × ℝ → ℝ)
+    (J : ℝ → Fin N → E N → ℝ) (uc0 um0 h0 : E N → ℝ) (uc um h : ℝ → E N → ℝ)
+    (Duc Dum Dh : ℝ → Fin N → E N → ℝ) : Prop :=
+  IsWeakSolution p Ω fc fm fh J uc0 um0 h0 uc um h Duc Dum Dh ∧
+  ∀ k : Fin 3,
+    (∀ T > 0, ∃ c : ℝ → ℝ, MemLp c 2 (volume.restrict (Ioo (0 : ℝ) T)) ∧
+      ∀ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ → HasCompactSupport ψ → tsupport ψ ⊆ Ioo 0 T →
+      ∀ (φ : E N → ℝ) (Dφ : Fin N → E N → ℝ), MemLp φ 2 (volume.restrict Ω) →
+        (∀ i, MemLp (Dφ i) 2 (volume.restrict Ω) ∧ IsWeakPartialDerivOn Ω i φ (Dφ i)) →
+        |∫ t in Ioo (0 : ℝ) T, deriv ψ t * ∫ x in Ω, ![uc, um, h] k t x * φ x| ≤
+          ∫ t in Ioo (0 : ℝ) T, |ψ t| * c t *
+            Real.sqrt ((∫ x in Ω, φ x ^ 2) + ∑ i, ∫ x in Ω, Dφ i x ^ 2)) ∧
+    Tendsto (fun t => ∫ x in Ω, (![uc, um, h] k t x - ![uc0, um0, h0] k x) ^ 2)
+      (ae (volume.restrict (Ioi (0 : ℝ))) ⊓ 𝓝[>] 0) (𝓝 0)
 
 end Domains.Biology.CancerGenomics.MultiphaseGliomaAcidity
 

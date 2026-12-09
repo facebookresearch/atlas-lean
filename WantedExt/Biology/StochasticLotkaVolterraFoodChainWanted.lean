@@ -124,13 +124,14 @@ public theorem_wanted invasion_rate_classification
         y = p.chainSol j hj)) ∧
     (∀ k : ℕ, ∀ hk : k + 1 ≤ p.n, ∀ hk1 : 1 ≤ k,
       0 < p.sweepC (k - 1) ∧
-      p.chainSol (k + 1) hk ⟨k, by omega⟩ =
-        p.invasionRate k (by omega) /
+      p.chainSol (k + 1) hk ⟨k, Nat.lt_succ_self k⟩ =
+        p.invasionRate k (Nat.lt_of_succ_le hk) /
           (p.comp k + p.conv k * p.sweepC (k - 1)) ∧
-      (0 < p.chainSol (k + 1) hk ⟨k, by omega⟩ ↔
-        0 < p.invasionRate k (by omega))) ∧
+      (0 < p.chainSol (k + 1) hk ⟨k, Nat.lt_succ_self k⟩ ↔
+        0 < p.invasionRate k (Nat.lt_of_succ_le hk))) ∧
     ∀ x : State p, ∀ hx : ∀ i : Fin p.n, 0 < x i,
-      (0 < p.invasionRate (p.n - 1) (by have h2 := p.hn; omega) →
+      (0 < p.invasionRate (p.n - 1)
+        (Nat.sub_lt (Nat.lt_of_lt_of_le Nat.zero_lt_two p.hn) Nat.zero_lt_one) →
         persistentInProb p X P p.n (le_refl p.n) ∧
         (∀ᵐ ω ∂P, ∀ i : Fin p.n,
           Filter.Tendsto (fun t : ℝ≥0 => p.timeAvg (X x) ω i t) Filter.atTop
@@ -155,7 +156,8 @@ public theorem_wanted invasion_rate_classification
                 (fun t : ℝ≥0 => ∫ y, f y ∂(p.transProb X P t z))
                 Filter.atTop (𝓝 (∫ y, f y ∂π))))) ∧
       ∀ jstar : ℕ, ∀ hj : jstar < p.n,
-        (jstar = 0 ∨ 0 < p.invasionRate (jstar - 1) (by omega)) →
+        (jstar = 0 ∨ 0 < p.invasionRate (jstar - 1)
+          (Nat.lt_of_le_of_lt (Nat.sub_le jstar 1) hj)) →
         p.invasionRate jstar hj < 0 →
         (∀ i : Fin p.n, jstar ≤ i.val →
           ∀ᵐ ω ∂P, Filter.Tendsto (fun t : ℝ≥0 => (X x) ω t i) Filter.atTop (𝓝 0) ∧

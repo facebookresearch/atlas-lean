@@ -15,22 +15,6 @@ The ionizable group is at equilibrium in a solution of the given pH, with ideal 
 2. $u$ is strictly increasing in $d$, and $u>1/2$, $u=1/2$ or $u<1/2$ exactly when $d>0$, $d=0$ or $d<0$.
 3. For every real $k$, $u\ge 10^{k}/(1+10^{k})$ if and only if $d\ge k$. In particular $u\ge10/11$ (about 91%) exactly when $d\ge1$, and $u\ge100/101$ (about 99%) exactly when $d\ge2$.
 
-## Context
-
-Undergraduate biochemistry and pharmacology. The source says that drugs are best absorbed at the pH where dissociation gives the most neutral molecule, and that the effective concentration of the permeable form at the absorption site is set by the relative amounts of the charged and uncharged forms. This page gives only that split. It does not state which form crosses a membrane or how fast, and it is not a model of absorption.
-
-## Depends on
-
-- [Henderson–Hasselbalch equation](../amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md)
-
-## Proof depends on
-
-- [Henderson–Hasselbalch equation](../amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md)
-
-## Expansion
-
-By the [Henderson–Hasselbalch equation](../amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md), item 2, with $\alpha$ the deprotonated fraction: for a weak acid the uncharged form is HA, so $u=1-\alpha=1/(1+10^{\,\mathrm{pH}-pK_a})=1/(1+10^{-d})$; for a weak base the pair is $\mathrm{BH^+}\rightleftharpoons\mathrm B$ with the charges shifted by one, as that page allows, the uncharged form is B, so $u=\alpha=1/(1+10^{\,pK_a-\mathrm{pH}})=1/(1+10^{-d})$. Multiplying numerator and denominator by $10^{d}$ gives item 1. Item 2: $10^{-d}$ is strictly decreasing in $d$ and equals $1$ exactly at $d=0$. Item 3 follows from item 2, since $u$ at $d=k$ is $10^{k}/(1+10^{k})$; at $k=1$ and $k=2$ this is $10/11$ and $100/101$.
-
 ## Sources
 
 - E. E. Abali, S. D. Cline, D. S. Franklin and S. M. Viselli, *Lippincott Illustrated Reviews: Biochemistry*, 9th ed., Wolters Kluwer, 2025, Chapter 1, "Amino Acids and the Role of pH", Section III.D, "pH and drug absorption": acid drugs HA release a proton to form a charged anion $\mathrm A^-$; the protonated form of a weak base $\mathrm{BH^+}$ is usually charged and loss of a proton gives the uncharged base B; drugs are best absorbed at the pH where dissociation gives the most neutral molecule.
