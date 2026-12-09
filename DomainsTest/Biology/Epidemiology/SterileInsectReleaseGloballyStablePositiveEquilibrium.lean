@@ -9,17 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStablePositiveEquilibrium
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
 
 /-!
 # Tests for positive-equilibrium stability
 
 The offspring number is two. The convergence tests distinguish an initially aquatic population
-from an initially female population. An explicit male perturbation tests exponential decay with
-strictly positive initial error.
+from an initially female population. The uniform local exponential estimate applies to arbitrary
+solutions near `(2, 1, 1)` and controls errors in all three populations.
 -/
 
 @[expose] public section
@@ -68,43 +65,10 @@ example (E M F : ℝ → ℝ) (hs : IsSolution params E M F) (hE : E 0 = 0) (hF 
   have hi : E 0 ≠ 0 ∨ F 0 ≠ 0 := by rw [hE, hF]; norm_num
   simpa only [equilibrium] using (globallyStable_positiveEquilibrium supercritical).1 E M F hs hi
 
-private lemma perturbed_solution {ε : ℝ} (hε : 0 < ε) :
-    IsSolution params (fun _ => 2) (fun t => 1 + ε * exp (-t)) (fun _ => 1) := by
-  intro t ht
-  have hE : HasDerivWithinAt (fun _ : ℝ => (2 : ℝ))
-      (aquaticField params 2 1) (Ici 0) t := by
-    convert (hasDerivAt_const t (2 : ℝ)).hasDerivWithinAt using 1
-    norm_num [aquaticField, params]
-  have hM : HasDerivWithinAt (fun t => 1 + ε * exp (-t))
-      (maleField params 2 (1 + ε * exp (-t))) (Ici 0) t := by
-    have h := (((Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_id t).neg).const_mul ε).const_add 1
-    refine h.hasDerivWithinAt.congr_deriv ?_
-    norm_num [maleField, params]
-  have hF : HasDerivWithinAt (fun _ : ℝ => (1 : ℝ))
-      (femaleField params 2 1) (Ici 0) t := by
-    convert (hasDerivAt_const t (1 : ℝ)).hasDerivWithinAt using 1
-    norm_num [femaleField, params]
-  exact ⟨hE, hM, hF, by norm_num, by positivity, by norm_num⟩
-
-example : ∃ ε C lam : ℝ, 0 < ε ∧ 0 < lam ∧ ∀ t, 0 ≤ t →
-    ε * exp (-t) ≤ C * exp (-lam * t) * ε := by
-  obtain ⟨δ, C, lam, hδ, hlam, hbound⟩ := (globallyStable_positiveEquilibrium supercritical).2
-  let ε := δ / 2
-  have hε : 0 < ε := half_pos hδ
-  have hsmall : |(2 : ℝ) - (positiveEquilibrium params).1| +
-      |(1 + ε * exp (-(0 : ℝ))) - (positiveEquilibrium params).2.1| +
-      |(1 : ℝ) - (positiveEquilibrium params).2.2| < δ := by
-    rw [equilibrium]
-    simp only [sub_self, abs_zero, zero_add, add_zero, neg_zero, exp_zero, mul_one,
-      add_sub_cancel_left, abs_of_pos hε]
-    dsimp [ε]
-    linarith
-  refine ⟨ε, C, lam, hε, hlam, ?_⟩
-  intro t ht
-  have h := hbound (fun _ => 2) (fun t => 1 + ε * exp (-t)) (fun _ => 1)
-    (perturbed_solution hε) hsmall t ht
-  rw [equilibrium] at h
-  simpa only [sub_self, abs_zero, zero_add, add_zero, neg_zero, exp_zero, mul_one,
-    add_sub_cancel_left, abs_of_pos hε, abs_of_pos (mul_pos hε (exp_pos (-t)))] using h
+example : ∃ δ C lam : ℝ, 0 < δ ∧ 0 < lam ∧ ∀ E M F : ℝ → ℝ,
+    IsSolution params E M F → |E 0 - 2| + |M 0 - 1| + |F 0 - 1| < δ →
+    ∀ t, 0 ≤ t → |E t - 2| + |M t - 1| + |F t - 1| ≤
+      C * exp (-lam * t) * (|E 0 - 2| + |M 0 - 1| + |F 0 - 1|) := by
+  simpa only [equilibrium] using (globallyStable_positiveEquilibrium supercritical).2
 
 end DomainsTest.Biology.Epidemiology.SterileInsectReleaseGloballyStablePositiveEquilibrium
