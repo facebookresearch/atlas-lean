@@ -52,7 +52,6 @@ compatibility class.
 - [Molecular evolution](molecular-evolution/README.md)
 - [Conservation genetics](conservation-genetics/README.md)
 - [Biophysics](biophysics/README.md)
-- [Not yet classified](not-yet-classified/README.md)
 
 ## Field reading routes
 
