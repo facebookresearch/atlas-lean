@@ -49,7 +49,9 @@ example (Q : Clause testLanguage) :
   cases h with
   | @intro C a b sign σ hperm _ =>
     have hlength := hperm.length_eq
-    have hnil : C = [] := List.length_eq_zero_iff.mp (by simpa using hlength.symm)
+    simp only [List.length_cons, List.length_nil] at hlength
+    have hnil : C = [] := List.length_eq_zero_iff.mp
+      (Nat.succ.inj (Nat.succ.inj hlength.symm))
     subst C
     have signs := hperm.map Prod.fst
     cases sign
@@ -57,5 +59,15 @@ example (Q : Clause testLanguage) :
       simp at hmem
     · have hmem := signs.mem_iff.mp (by simp : false ∈ [(true, atomAt 0), (false, atomAt 0)].map Prod.fst)
       simp at hmem
+
+-- The public result applies even to the derivation consisting of an empty premise alone.
+example (M : Type) [testLanguage.Structure M] [Nonempty M]
+    (h : Clause.ValidIn M ([] : Clause testLanguage)) : False := by
+  let S : Set (Clause testLanguage) := {[]}
+  have d : Derivable S [] := Derivable.premise (by simp [S])
+  apply (binaryResolutionAndFactoring_sound (L := testLanguage) M).2.2 S d
+  intro C hC
+  have hnil : C = [] := by simpa [S] using hC
+  simpa only [hnil] using h
 
 end Cslib.FirstOrderResolution
