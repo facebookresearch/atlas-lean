@@ -12,7 +12,6 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.RNAEndpointDistance
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-!
 # Generating functions and the limiting endpoint-distance law
@@ -28,23 +27,6 @@ namespace WantedExt.Biology.ComputationalBiology.RNAEndpointDistanceWanted
 
 open Domains.Biology.ComputationalBiology.RNAEndpointDistance PowerSeries Filter
 open scoped Asymptotics Topology BigOperators
-
-/-- **Counting series by length.** For all natural `r,n`, `[zⁿ] Sᵣ(z) = total r n`, counting
-structures with minimum stack length `r`, including the empty structure at length zero.
-Source: Han–Reidys, arXiv:1104.3316v3, §§3, 6. -/
-noncomputable def totalSeries (r : ℕ) : PowerSeries ℝ :=
-  PowerSeries.mk fun n ↦ (total r n : ℝ)
-
-/-- **Distance-marked counting series.** For natural `r,n` and real `u`, the length coefficient
-`[zⁿ] Wᵣ(z,u) = ∑_{0 ≤ d < n} count r n d · uᵈ`; in particular `[z⁰] Wᵣ = 0`.
-Source: Han–Reidys, arXiv:1104.3316v3, Theorems 1, 5. -/
-noncomputable def distanceSeries (r : ℕ) (u : ℝ) : PowerSeries ℝ :=
-  PowerSeries.mk fun n ↦ ∑ d ∈ Finset.range n, (count r n d : ℝ) * u ^ d
-
-/-- **Unrestricted distance frequency.** `frequency n d = count 1 n d / total 1 n` in `ℝ`.
-For `n > 0` this is the probability of distance `d` at uniform length `n` and stack bound one;
-at `n = 0` the numerator is zero. Source: Han–Reidys, arXiv:1104.3316v3, Theorem 4. -/
-noncomputable def frequency (n d : ℕ) : ℝ := (count 1 n d : ℝ) / total 1 n
 
 /-- **Limit generating-function numerator.** `m₁(u) = (−7 + 3√5)u` for real `u`.
 Source: Han–Reidys, arXiv:1104.3316v3, Theorem 4. -/
@@ -73,7 +55,7 @@ At stack bound one there is `q : ℕ → ℝ` with `q(0)=0`, `q(d) ≥ 0` and `�
 satisfies `1 − ∑_{d=0}^D frequency n d < ε` for all sufficiently large `n`.
 
 Source: Han–Reidys, J. Comput. Biol. 19 (2012), 867–878; arXiv:1104.3316v3,
-Theorems 1, 4, 5 and Corollary 1. Tightness follows from the normalized pointwise limit. -/
+Theorems 1, 4, 5 and Corollary 1. Han and Reidys do not state the last (tightness) clause. -/
 public theorem_wanted endpointDistanceLaw :
     (let z : PowerSeries ℝ := X
      ∃ root : PowerSeries ℝ, constantCoeff root = 1 ∧
