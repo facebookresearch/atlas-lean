@@ -10,15 +10,13 @@ $$
 
 Here $N$, the positive number of scored positions, counts one stop per sentence. A marker supplied only as initial context is not an output. If the only output is stop, a corpus of empty sentences thus has perplexity $1$.
 
-## Calculation
+## Expansion
 
-The observed corpus likelihood is $k^{-N}$. The [log-loss product formula](cross-entropy-loss-eq-neg-logb-prod.md) gives $\log_2 k$ bits per scored token. For example, with outputs *go*, *stay* and stop, the complete sentence *go* has two scored positions, *go* and stop. Its likelihood is $1/9$ and its perplexity is $3$, not $9$.
-
-## Depends on
+Statement prerequisites:
 
 - [Per-token perplexity on held-out text](held-out-token-perplexity.md).
 
-## Proof depends on
+Proof prerequisites:
 
 - [Per-token perplexity on held-out text](held-out-token-perplexity.md).
 - [Cross-entropy loss via the likelihood](cross-entropy-loss-eq-neg-logb-prod.md).
