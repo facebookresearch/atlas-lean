@@ -24,7 +24,8 @@ suppliers of basic inputs and the consumers of final outputs like best.
 
 ## Main results
 
-* `chainStable_fixedPoints`: Ostrovsky's Lemmas 1–3 and Theorems 1–2.
+* `chainStable_fixedPoints`: Ostrovsky's Lemmas 1–3 and Theorems 1–2, without the uniqueness
+  in Lemma 1.
 
 ## Implementation notes
 
@@ -1136,7 +1137,7 @@ Source: M. Ostrovsky, *Stability in supply chain networks*, American Economic Re
 Section I.B (chain stability, p. 903), Section II (pre-networks, the maps $T$ and $F$, Lemmas 1
 and 2 and Theorem 1, pp. 905–907), Section III (Lemma 3 and Theorem 2, p. 909) and Appendix A
 (the proofs of Lemmas 1–3 and Theorem 2, pp. 916–918). -/
-theorem chainStable_fixedPoints :
+theorem chainStable_fixedPoints (N : AcyclicTradingNetwork I X) :
     Monotone N.step ∧
     (∀ S : Set (PreNetwork X), (∀ p ∈ S, N.step p = p) →
       (∃ q, IsLeast (upperBounds S ∩ {p | N.step p = p}) q) ∧
