@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.VariantBasesNull
+import Domains.Biology.ComputationalBiology.VariantBasesNull
 
 /-!
 # Tests for the variant-base null and quality policy
