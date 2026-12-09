@@ -22,25 +22,25 @@ public section
 /-!
 # Potential of a polarized box
 
+Exterior dipole potentials are represented by volume and surface polarization charges.
+
+## i. Overview
+
 `polarized_box_potential` identifies the exterior dipole potential
 with the potential of volume and surface polarization charges, proves their
 integrability, and proves zero total charge. It applies the box divergence theorem
 to the polarization and to its reciprocal-distance weighted field.
 
-## Main results
+## ii. Key results
 
 - `polarized_box_potential`: polarization-charge potential and neutrality.
 
-## Private lemmas
+## iii. Table of contents
 
-- `face_mem`, `face_continuous`, and
-  `normal_continuous`: face geometry and density continuity.
-- `radius_ne` and `radius_continuous`:
-  nonvanishing and continuity of Euclidean distance.
-- `inverse_radius_derivative`: the reciprocal-distance derivative.
-- `weighted_divergence`: the weighted field's divergence.
+- A. Face geometry and the reciprocal-distance kernel
+- B. Polarized-box potential
 
-## References
+## iv. References
 
 R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
 New Millennium Edition, Basic Books, 2010, Section 10-3, Eqs. (10.12) and (10.16), Section 10-4,
@@ -51,6 +51,8 @@ open MeasureTheory
 open PhyslibExt.Circuits.BoxTerminalFlux
 
 namespace PhyslibExt.Physics
+
+/-! ## A. Face geometry and the reciprocal-distance kernel -/
 
 private lemma face_mem (a b : Fin 3 → ℝ) (hab : a ≤ b) (f : Fin 6)
     (u : Fin 2 → ℝ) (hu : u ∈ boxFaceDomain a b f) :
@@ -141,6 +143,8 @@ private lemma weighted_divergence (x y : Fin 3 → ℝ) (hxy : x ≠ y)
     intro i _
     ring
 
+/-! ## B. Polarized-box potential -/
+
 /-- Outside a closed axis-aligned box, the potential of a continuously differentiable
 polarization equals the potential of its volume charge `ρpol = -div P` and surface charge
 `σpol = P · n`. The total polarization charge is zero. Distance and the dot product are
@@ -149,9 +153,11 @@ sum the six oriented face integrals, with `σpol` given by `boxNormalDensity`. T
 `a ≤ b` includes degenerate boxes; coincident faces retain their opposite orientations.
 All densities occurring in these integrals are integrable under the stated regularity.
 
-Sources: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
+Sources for the polarization-charge formulas and charge balance:
+R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
 New Millennium Edition, Basic Books, 2010, Section 10-3, Eqs. (10.12) and (10.16), Section 10-4,
-and Section 36-1, Eqs. (36.1)–(36.2). -/
+and Section 36-1, Eqs. (36.1)–(36.2). The exterior potential identity for a box, the integrability
+assertions and the treatment of coincident faces are derived here. -/
 public theorem polarized_box_potential
     (a b : Fin 3 → ℝ) (hab : a ≤ b)
     (P : (Fin 3 → ℝ) → Fin 3 → ℝ)
