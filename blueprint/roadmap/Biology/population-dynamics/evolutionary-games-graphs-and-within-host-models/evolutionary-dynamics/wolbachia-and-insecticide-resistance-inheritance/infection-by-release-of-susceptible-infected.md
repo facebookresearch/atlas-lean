@@ -16,7 +16,7 @@ $$v_{A1}(t)=\Big|\tilde m^U(t)\frac{|A^U|}{|A^U|+|A^W|}-\tilde\mu^U(t)-\big(\til
 
 with a constant $\varepsilon>0$.
 
-**Theorem.** If $v_{A1}\not\equiv0$ (as in the setting of the release of resistant infected: infected resistant homozygotes are released at some times) and, for all large enough $t$, infected adults are released as releases of infected susceptible homozygotes by the law (19), which is (18) with the release put in $v_{A3}$ instead ($v_{A1}=v_{A2}=0$), under $\mu^U_1+m^W_3(b^{**})-\mu^W_3>0$ and $\varepsilon\in\big(0,\mu^U_1+m^W_3(b^{**})-\mu^W_3\big)\cap(0,\mu^U_1)$, then every solution converges to the *Wolbachia*-infected resistant equilibrium $A^{W*}_r(e^W \otimes e_1)$, and $v_A\equiv0$ after a finite time.
+**Theorem.** If $v_{A1}\not\equiv0$ (a hypothesis of the [release of resistant infected](infection-by-release-of-resistant-infected.md) that the source keeps by reference, assuming "the setting of Theorem 8": infected resistant homozygotes are released at some times) and, for all large enough $t$, infected adults are released as releases of infected susceptible homozygotes by the law (19), which is (18) with the release put in $v_{A3}$ instead ($v_{A1}=v_{A2}=0$), under $\mu^U_1+m^W_3(b^{**})-\mu^W_3>0$ and $\varepsilon\in\big(0,\mu^U_1+m^W_3(b^{**})-\mu^W_3\big)\cap(0,\mu^U_1)$, then every solution converges to the *Wolbachia*-infected resistant equilibrium $A^{W*}_r(e^W \otimes e_1)$, and $v_A\equiv0$ after a finite time.
 
 ## Expansion
 
