@@ -13,11 +13,13 @@ $$
 
 The proof splits the weak integral over $Q_-$ and $Q_+$, applies the divergence theorem on each side, uses the outward unit normal proportional to $(1, -\dot{\gamma}(t))$ on $\partial Q_-$ and its negative on $\partial Q_+$, and applies the fundamental lemma of the calculus of variations along $\gamma$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
 

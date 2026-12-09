@@ -96404,6 +96404,7 @@
 "MathlibExt.Analysis.Ramanujan.ramanujan1103_one_term_error": "4663d184ef75140f",
 "MathlibExt.Analysis.Ramanujan.ramanujan1103_tail_bound": "3249cf3f598454d9",
 "MathlibExt.Analysis.Ramanujan.summable_ramanujan1103Term": "b5aa979b09f584cf",
+"MathlibExt.Analysis.RankineHugoniotWanted.integral_weak_solution_iff_rankine_hugoniot": "e646c332e4ebfaf0",
 "MathlibExt.Analysis.RealRootedTrigPolynomialIntegralErdosProblem225Wanted.realRootedTrigPolynomialIntegralLeFour": "ce5b035dfae4b2b4",
 "MathlibExt.Analysis.RealRootedTrigPolynomialIntegralErdosProblem225Wanted.realRootedTrigPolynomialIntegralLeFour_holds": "5e15d766334dbc8e",
 "MathlibExt.Analysis.RealRootedTrigPolynomialIntegralErdosProblem225Wanted.trigPoly": "caf69eb6ccbf7c5e",
