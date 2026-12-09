@@ -81445,6 +81445,7 @@
 "Manifold.ScalarCurvatureGE": "8c5cfbee7e030021",
 "Manifold.SectionalCurvatureGE": "13db8be5870159bb",
 "Manifold.SectionalCurvatureLE": "503ce0471f8a998b",
+"Manifold.SimpleRiemannianManifold": "b01ecb869cae0c09",
 "Manifold.coe_testFunctionLinearEquiv": "9ec01d1eb7a795e1",
 "Manifold.coe_testFunctionLinearEquiv_symm": "3613458a27dea543",
 "Manifold.conformalClass": "8599482a40216697",

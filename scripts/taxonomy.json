@@ -25547,6 +25547,7 @@
   "WantedExt/Analysis/SendovRadiusConstantWanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Sendov's conjecture"},
   "WantedExt/Analysis/Series/ScottishBook5BoundedWanted": {"to": "Analysis/sequences-and-series/summability", "title": "Permanent summability methods"},
   "WantedExt/Analysis/SeveralComplexVariablesShared": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Pseudoconvex domains"},
+  "WantedExt/Analysis/SimpleRiemannianManifoldWanted": {"to": "Analysis/operator-theory", "title": "Microlocal Anosov dynamics"},
   "WantedExt/Analysis/SingularSequencesWanted": {"to": "Analysis/operator-theory/spectral-theory", "title": "Spectrum of self-adjoint operators"},
   "WantedExt/Analysis/SobolevCompletenessWanted": {"to": "Analysis/function-spaces", "title": "Sobolev spaces and variational foundations"},
   "WantedExt/Analysis/SokhotskiPlemeljWanted": {"to": "Analysis/distributions", "title": "Worked capstone: wavefront sets and multiplication on the real line", "folder": "wavefront-sets-worked-capstone"},
