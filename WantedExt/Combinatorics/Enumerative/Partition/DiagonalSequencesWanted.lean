@@ -16,6 +16,7 @@ public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Data.Int.Interval
 public import MathlibExt.Combinatorics.Enumerative.Partition.DiagonalMaxPartitionSpec
 public import MathlibExt.Combinatorics.Enumerative.Partition.DiagonalSequencesCardDiagonalClassOfTruncate
+public import MathlibExt.Combinatorics.Enumerative.Partition.DiagonalSequencesDiagonalClassClassificationCardLeThree
 
 /-!
 # Diagonal sequences of integer partitions
@@ -85,55 +86,6 @@ public theorem_wanted card_diagonalClass_filter_card_parts_eq_of_lt {n : ℕ}
           ((diagonalSequence p.parts i - diagonalSequence p.parts (i + 1)) +
               (diagonalSequence p.parts (i + 1) - diagonalSequence p.parts (i + 2))).choose
             (diagonalSequence p.parts i - diagonalSequence p.parts (i + 1))
-
-/-- **Diagonal classes of size at most three.** Let $\alpha$ be a partition of $n \ge 1$, let
-$d = \delta(\alpha)$ be its diagonal sequence, written without its trailing zeros, and let
-$[\alpha]$ be the set of partitions of $n$ with diagonal sequence $d$, each written by its parts
-in decreasing order. Here $v^{(r)}$ means $r$ copies of $v$, and a run $a, a - 1, \dots, b$ with
-$a < b$ is empty.
-(1) If $|[\alpha]| = 1$, then there is $q \ge 1$ with $n = \binom{q+1}{2}$,
-$d = (1, 2, \dots, q)$ and $[\alpha] = \{(q, q - 1, \dots, 1)\}$.
-(2) If $|[\alpha]| = 2$, then either there are $q \ge 1$ and $k \ge 2$ with
-$n = \binom{q+1}{2} + k$, $d = (1, 2, \dots, q, 1^{(k)})$ and
-$[\alpha] = \{(q + k, q - 1, \dots, 1), (q, q - 1, \dots, 1, 1^{(k)})\}$, or $n = 2$,
-$d = (1, 1)$ and $[\alpha] = \{(2), (1, 1)\}$.
-(3) If $|[\alpha]| = 3$, then either there are $q \ge 2$ and $k \ge 2$ with
-$n = \binom{q+1}{2} + 2k$, $d = (1, 2, \dots, q, 2^{(k)})$ and $[\alpha] = \{(q + k, q - 1 + k,
-q - 2, \dots, 1), (q, q - 1, \dots, 3, 2^{(k+1)}, 1), (q + k, q - 1, \dots, 2, 1^{(k+1)})\}$, or
-$d = (1, 2, 1)$ and $[\alpha] = \{(3, 1), (2, 2), (2, 1, 1)\}$, or $d = (1, 2, 2)$ and
-$[\alpha] = \{(3, 2), (3, 1, 1), (2, 2, 1)\}$.
-
-Part (4) of the corollary, on classes of size $4$, is false as printed and is not included.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Corollary 7 (1)–(3). -/
-public theorem_wanted diagonalClass_classification_card_le_three {n : ℕ} (hn : 0 < n)
-    (p : Nat.Partition n) :
-    ((diagonalClass p).card = 1 →
-      ∃ q, 1 ≤ q ∧ n = (q + 1).choose 2 ∧
-        diagonalSequence p.parts = diagonalOfList (List.range' 1 q) ∧
-        (diagonalClass p).image (·.parts) = {(((List.range' 1 q).reverse : List ℕ) : Multiset ℕ)}) ∧
-    ((diagonalClass p).card = 2 →
-      (∃ q k, 1 ≤ q ∧ 2 ≤ k ∧ n = (q + 1).choose 2 + k ∧
-        diagonalSequence p.parts = diagonalOfList (List.range' 1 q ++ List.replicate k 1) ∧
-        (diagonalClass p).image (·.parts) =
-          {(((q + k) :: (List.range' 1 (q - 1)).reverse : List ℕ) : Multiset ℕ),
-            (((List.range' 1 q).reverse ++ List.replicate k 1 : List ℕ) : Multiset ℕ)}) ∨
-      (n = 2 ∧ diagonalSequence p.parts = diagonalOfList [1, 1] ∧
-        (diagonalClass p).image (·.parts) = {{2}, {1, 1}})) ∧
-    ((diagonalClass p).card = 3 →
-      (∃ q k, 2 ≤ q ∧ 2 ≤ k ∧ n = (q + 1).choose 2 + 2 * k ∧
-        diagonalSequence p.parts = diagonalOfList (List.range' 1 q ++ List.replicate k 2) ∧
-        (diagonalClass p).image (·.parts) =
-          {(([q + k, q - 1 + k] ++ (List.range' 1 (q - 2)).reverse : List ℕ) : Multiset ℕ),
-            (((List.range' 3 (q - 2)).reverse ++ List.replicate (k + 1) 2 ++ [1] : List ℕ) :
-              Multiset ℕ),
-            (((q + k) :: ((List.range' 2 (q - 2)).reverse ++ List.replicate (k + 1) 1) :
-              List ℕ) : Multiset ℕ)}) ∨
-      (diagonalSequence p.parts = diagonalOfList [1, 2, 1] ∧
-        (diagonalClass p).image (·.parts) = {{3, 1}, {2, 2}, {2, 1, 1}}) ∨
-      (diagonalSequence p.parts = diagonalOfList [1, 2, 2] ∧
-        (diagonalClass p).image (·.parts) = {{3, 2}, {3, 1, 1}, {2, 2, 1}}))
 
 end
 
