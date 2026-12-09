@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DecreasingLargestPrimeFactorChainErdosProblem648Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c17922064e2443f8bfd667ab827a66346a63eb9d49e7b3228ab2be4eb6ad9607", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change a36d269ff (Inline the largest prime factor in Erdős 372, 648 and 649 wanted modules). Also: Move the proved `decreasingPrimeFactorChainOrder_holds` to MathlibExt/NumberTheory/DecreasingLargestPrimeFactorChainErdosProblem648.lean and re-export it here.", "upstream_sha256": "7dad7d5fb9a436689ade44cf956d4d4db8a8602a960b93df7607002e2d3f5d14"}
+  ]
+}
