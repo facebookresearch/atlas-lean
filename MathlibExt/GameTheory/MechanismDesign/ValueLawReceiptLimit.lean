@@ -298,6 +298,38 @@ private lemma integral_eq_apCurve {N : ℕ} (rr : Fin N → ℝ → ℝ)
   congr 2
   exact Finset.prod_congr rfl fun i _ => valueLaw_real_Iio (hr i) (hc i) (h0 i) p
 
+/-- **Receipt change when replacing one buyer's curve.** Let `rr : Fin N → ℝ → ℝ` and `f : ℝ →
+ℝ` be concave and continuous on `[0, 1]` with nonnegative values at `0`. In the original
+instance the buyers' values are independent with laws `valueLaw (rr i)`. In the replacement
+instance they are again independent, with buyer `k` now having law `valueLaw f` and all other
+laws unchanged. Replacing buyer `k`'s curve by `f` changes the expected anonymous-pricing
+receipt at price `p` by `p * (∏ i ∈ univ.erase k, (1 - sellQuantile (rr i) p)) * (sellQuantile f
+p - sellQuantile (rr k) p)`. -/
+theorem integral_anonymousReceipt_update_sub {N : ℕ} (rr : Fin N → ℝ → ℝ)
+    (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (rr i)) (hc : ∀ i, ContinuousOn (rr i) (Icc 0 1))
+    (h0 : ∀ i, 0 ≤ rr i 0) (k : Fin N) (f : ℝ → ℝ) (hf : ConcaveOn ℝ (Icc 0 1) f)
+    (hfc : ContinuousOn f (Icc 0 1)) (hf0 : 0 ≤ f 0) (p : ℝ) :
+    ∫ v, anonymousReceipt p v ∂Measure.pi (fun i => valueLaw (Function.update rr k f i)) -
+        ∫ v, anonymousReceipt p v ∂Measure.pi (fun i => valueLaw (rr i)) =
+      p * (∏ i ∈ Finset.univ.erase k, (1 - sellQuantile (rr i) p)) *
+        (sellQuantile f p - sellQuantile (rr k) p) := by
+  have hu : ∀ i, ConcaveOn ℝ (Icc 0 1) (Function.update rr k f i) ∧
+      ContinuousOn (Function.update rr k f i) (Icc 0 1) ∧ 0 ≤ Function.update rr k f i 0 := by
+    intro i
+    by_cases hik : i = k
+    · subst hik; simp only [Function.update_self]; exact ⟨hf, hfc, hf0⟩
+    · simp only [Function.update_of_ne hik]; exact ⟨hr i, hc i, h0 i⟩
+  rw [integral_eq_apCurve _ (fun i => (hu i).1) (fun i => (hu i).2.1) (fun i => (hu i).2.2),
+    integral_eq_apCurve rr hr hc h0]
+  unfold apCurve
+  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ k),
+    ← Finset.mul_prod_erase Finset.univ (fun i => 1 - sellQuantile (rr i) p) (Finset.mem_univ k)]
+  have : ∏ i ∈ Finset.univ.erase k, (1 - sellQuantile (Function.update rr k f i) p) =
+      ∏ i ∈ Finset.univ.erase k, (1 - sellQuantile (rr i) p) :=
+    Finset.prod_congr rfl fun i hi => by rw [Function.update_of_ne (Finset.ne_of_mem_erase hi)]
+  rw [this, Function.update_self]
+  ring
+
 /-- **Upper semicontinuity of the expected receipt.** Let `rᵢ` and `Rₙᵢ` be continuous and concave
 on `[0, 1]` with nonnegative values at `0`, `Rₙᵢ → rᵢ` uniformly on `[0, 1]` for each `i`, and
 `Pₙ → p > 0`. For every `ε > 0`, eventually the expected receipt of `Pₙ` for independent buyers

@@ -3,14 +3,19 @@
 A local system of abelian groups on $X$ is a functor
 $\Pi_1(X)\to\mathbf{Ab}$, where the fundamental groupoid has points as
 objects and homotopy classes of paths relative to their endpoints as arrows.
-A path class from $x$ to $y$ acts by an isomorphism from the group at
-$x$ to the group at $y$, and transport along concatenated paths is
-composition in this order. On a path-connected space, choosing a basepoint
-identifies such a system up to isomorphism with its fibre together with the
-action of the fundamental group. The constant system puts the same group
-at every point and has identity transport.
+Transport along a path class from $x$ to $y$ is an isomorphism from the group
+at $x$ to the group at $y$ whose forward map is the functor's map, and
+transport along $p$ then $q$ is the composite of the two transports in that
+order. On a path-connected space, for a basepoint $x$ the monodromy
+equivalence between local systems and abelian groups with an action of
+$\pi_1(X,x)$ sends a system to its fibre at $x$, each loop class acting by the
+functor's map, and sends a morphism of systems to its component at $x$. The
+constant system with fibre $A$ has fibre $A$ at every point and identity
+transport.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The fundamental groupoid](../homotopy-theory/fundamental-groupoid.md): the functor uses path classes and their composition, with loop classes giving the monodromy action.
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)

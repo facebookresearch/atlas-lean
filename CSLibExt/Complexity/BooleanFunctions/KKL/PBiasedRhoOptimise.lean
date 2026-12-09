@@ -124,32 +124,18 @@ theorem pro_master_lhs_zero_of_totalInfl_zero {p : ℝ} (hp0 : 0 < p) (hp1 : p <
     (∑ S : Finset E, 4 * (S.card : ℝ) * (1 - u) ^ (S.card - 1)
         * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2) = 0 := by
   set f := fun ω => if φ ω then (1 : ℝ) else 0 with hf
-  have hσ2 : (0:ℝ) < (ptn_sigma p) ^ 2 := by have := ptn_sigma_pos hp0 hp1; positivity
-  have hsum0 : (∑ S : Finset E, (S.card : ℝ) * (ptn_coeff p f S) ^ 2) = 0 := by
-    have heq : (0:ℝ) = (1 / (ptn_sigma p) ^ 2)
-        * ∑ S : Finset E, (S.card : ℝ) * (ptn_coeff p f S) ^ 2 := by
-      rw [← ptn_totalInfl_eq_fourierWeight hp0 hp1 φ]; exact hT.symm
-    rcases mul_eq_zero.mp heq.symm with h | h
-    · exact absurd h (by positivity)
-    · exact h
-  have hterm0 : ∀ S : Finset E, (S.card : ℝ) * (ptn_coeff p f S) ^ 2 = 0 := by
+  have hsum0 : (∑ S : Finset E, 4 * (S.card : ℝ) * (ptn_coeff p f S) ^ 2) = 0 := by
+    rw [pro_degreeWeight_eq hp0 hp1 φ, hT, mul_zero]
+  have hterm0 : ∀ S : Finset E, 4 * (S.card : ℝ) * (ptn_coeff p f S) ^ 2 = 0 := by
     intro S
     have hnn : ∀ S' : Finset E, S' ∈ (Finset.univ : Finset (Finset E)) →
-        0 ≤ (S'.card : ℝ) * (ptn_coeff p f S') ^ 2 := fun S' _ => by positivity
+        0 ≤ 4 * (S'.card : ℝ) * (ptn_coeff p f S') ^ 2 := fun S' _ => by positivity
     exact (Finset.sum_eq_zero_iff_of_nonneg hnn).mp hsum0 S (Finset.mem_univ S)
   apply Finset.sum_eq_zero
   intro S _
-  rcases Nat.eq_zero_or_pos S.card with hc0 | hcpos
-  · rw [hc0]; simp
-  · have hcS : (ptn_coeff p f S) ^ 2 = 0 := by
-      have hts := hterm0 S
-      have hcard : (S.card : ℝ) ≠ 0 := by
-        have : (0:ℕ) < S.card := hcpos
-        exact_mod_cast this.ne'
-      rcases mul_eq_zero.mp hts with h | h
-      · exact absurd h hcard
-      · exact h
-    rw [hcS]; ring
+  calc 4 * (S.card : ℝ) * (1 - u) ^ (S.card - 1) * (ptn_coeff p f S) ^ 2
+      = (1 - u) ^ (S.card - 1) * (4 * (S.card : ℝ) * (ptn_coeff p f S) ^ 2) := by ring
+    _ = 0 := by rw [hterm0 S, mul_zero]
 
 theorem pro_master_holds_of_totalInfl_zero {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     {E : Type} [Fintype E] [DecidableEq E] [Nonempty E] (φ : ConfigSpace E → Bool)

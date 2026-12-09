@@ -6,6 +6,10 @@ The statement that every such $J$ which is tamed by a symplectic form is compati
 
 The question keeps the same $J$; it does not prescribe the cohomology class of the compatible form or assume that $J$ is integrable. The page assumes that $X$ is connected, Hausdorff and second-countable.
 
+## Expansion
+
+A good expansion gives pages for an almost-complex structure on a four-manifold and for a symplectic form taming, or compatible with, it, and gives each case the sources settle its own page: the standard symplectic form on $\mathbf{CP}^2$ (Gromov's argument, as Donaldson notes in Section 5.2); self-dual second Betti number one (Taubes, for an open dense set of tamed structures; Tan, Wang, Zhou and Zhu); $J$-anti-invariant cohomology of dimension one less than the self-dual second Betti number (Tan, Wang, Zhou and Zhu); and complex structures (Li and Zhang, Theorem 1.5).
+
 ## Remarks
 
 The question is Donaldson's: "If $J$ is an almost-complex structure on a compact $4$-manifold which is tamed by a symplectic form, is there a symplectic form compatible with $J$?" (Section 5.2, Question 2). He notes that "the answer is known to be affirmative in the case when the taming form is the standard symplectic form on ${\bf CP}^{2}$, by an argument of Gromov" (Section 5.2).

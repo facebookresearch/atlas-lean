@@ -4,11 +4,13 @@ For an infinite cardinal $\kappa$ define the iterated exponentials $2^\kappa_0 =
 
 For $n = 2$ this is $(2^\kappa)^+ \to (\kappa^+)^2_\kappa$, for example $(2^{\aleph_0})^+ \to (\aleph_1)^2_{\aleph_0}$. The bound is optimal for pairs: by Monk's Theorem 24.9 and Corollary 24.10, $2^\kappa \not\to (3)^2_\kappa$ and hence $2^\kappa \not\to (\kappa^+)^2_\kappa$. The proof is by induction on $n$, the case $n = 1$ being the pigeonhole principle for the regular cardinal $\kappa^+$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partition relation for cardinals](partition-relation.md)
 
-## Proof depends on
+Proof prerequisites:
 
 Monk, Theorem 24.7, uses regularity of the successor cardinal in the inductive step, a bound on the number of colourings of the smaller configurations, and the pigeonhole principle at $\kappa^+$ for the base case. The cardinal power calculation and the closure construction at the successor are separate proof inputs, not part of the partition relation being defined.
 
