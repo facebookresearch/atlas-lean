@@ -23,17 +23,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespanWanted
+public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupTotalCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupTotalCompletion
-
-open MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespan
-  (SingleServerTwoMachinesEqualSetupMakespanInstance WellFormed IsSingleServerSchedule)
 
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal setups, total completion time, is
@@ -67,23 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some single-server schedule on two machines, with setup time `s` for every job, has total
-completion time `Σ_j (t j + s + p_j)` at most `K`. -/
-def SingleServerTwoMachinesEqualSetupTotalCompletionFeasible
-    (i : SingleServerTwoMachinesEqualSetupMakespanInstance) : Prop :=
-  ∃ μ : Fin i.2.1.length → Fin 2, ∃ t : Fin i.2.1.length → ℕ,
-    IsSingleServerSchedule (fun _ => i.1) i.2.1.get μ t ∧
-      (∑ j, (t j + i.1 + i.2.1.get j)) ≤ i.2.2
-
-open Classical in
-/-- `P2;S1|s_i=s|ΣC_i` as a decision problem over bitstrings. -/
-noncomputable def singleServerTwoMachinesEqualSetupTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SingleServerTwoMachinesEqualSetupMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ SingleServerTwoMachinesEqualSetupTotalCompletionFeasible i)
-  | none => false
 
 /-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal setups, total completion time
 (`P2;S1|s_i=s|ΣC_i`) belongs to NP.** A yes-instance has a polynomially bounded certificate

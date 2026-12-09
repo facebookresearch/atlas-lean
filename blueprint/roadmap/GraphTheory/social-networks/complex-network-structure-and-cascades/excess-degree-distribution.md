@@ -30,7 +30,7 @@ Let $(p_k)_{k \ge 0}$ satisfy $p_k \ge 0$, $\sum_{k=0}^\infty p_k = 1$, and $0 <
 
 ## Depends on
 
-- [The friendship paradox](../friendship-paradox.md)
+- [Degree bias at a uniform edge end](../degree-bias-at-a-uniform-edge-end.md)
 
 ## Proof depends on
 

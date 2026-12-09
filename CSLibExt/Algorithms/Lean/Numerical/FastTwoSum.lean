@@ -91,39 +91,31 @@ private theorem isFloat_div_two' {p : ℕ} {x : K}
     rw [div_eq_mul_inv, zpow_sub_one₀ h2ne e]
   rw [hx, mul_div_assoc, h2]
 
+/-- For `p ≥ 1`, rounding preserves lower bounds by floats: if `f` is a `p`-bit
+float with `f ≤ x`, then `f ≤ fl p x`. -/
+private theorem le_fl_of_isFloat_le {p : ℕ} (hp : 1 ≤ p) {f x : K}
+    (hf : IsFloat (K := K) p f) (h : f ≤ x) : f ≤ fl p x := by
+  by_contra hlt
+  have hflx : fl p x < x := lt_of_lt_of_le (lt_of_not_ge hlt) h
+  have hopt := abs_fl_sub_le_of_isFloat hp x hf
+  rw [abs_of_neg (sub_neg.mpr hflx), abs_of_nonpos (sub_nonpos.mpr h)] at hopt
+  linarith
+
+/-- For `p ≥ 1`, rounding preserves upper bounds by floats: if `f` is a `p`-bit
+float with `x ≤ f`, then `fl p x ≤ f`. -/
+private theorem fl_le_of_le_isFloat {p : ℕ} (hp : 1 ≤ p) {f x : K}
+    (hf : IsFloat (K := K) p f) (h : x ≤ f) : fl p x ≤ f := by
+  by_contra hlt
+  have hxfl : x < fl p x := lt_of_le_of_lt h (lt_of_not_ge hlt)
+  have hopt := abs_fl_sub_le_of_isFloat hp x hf
+  rw [abs_of_pos (sub_pos.mpr hxfl), abs_of_nonneg (sub_nonneg.mpr h)] at hopt
+  linarith
+
 /-- Rounding stays within float brackets. -/
 private theorem fl_bracket' {p : ℕ} (hp : 1 ≤ p) {x f1 f2 : K}
     (hf1 : IsFloat (K := K) p f1) (hf2 : IsFloat (K := K) p f2)
-    (h1 : f1 ≤ x) (h2 : x ≤ f2) : f1 ≤ fl p x ∧ fl p x ≤ f2 := by
-  constructor
-  · by_contra hlt
-    have hlt' : fl p x < f1 := lt_of_not_ge hlt
-    have hflx : fl p x < x := lt_of_lt_of_le hlt' h1
-    have e1 : |fl p x - x| = x - fl p x := by
-      have hneg : fl p x - x < 0 := sub_neg.mpr hflx
-      rw [abs_of_neg hneg]
-      ring
-    have e2 : |f1 - x| = x - f1 := by
-      have hnonpos : f1 - x ≤ 0 := sub_nonpos.mpr h1
-      rw [abs_of_nonpos hnonpos]
-      ring
-    have hopt := abs_fl_sub_le_of_isFloat hp x hf1
-    rw [e1, e2] at hopt
-    have : f1 ≤ fl p x := by linarith
-    exact absurd this hlt
-  · by_contra hlt
-    have hlt' : f2 < fl p x := lt_of_not_ge hlt
-    have hxfl : x < fl p x := lt_of_le_of_lt h2 hlt'
-    have e1 : |fl p x - x| = fl p x - x := by
-      have hpos : 0 < fl p x - x := sub_pos.mpr hxfl
-      exact abs_of_pos hpos
-    have e2 : |f2 - x| = f2 - x := by
-      have hnonneg : 0 ≤ f2 - x := sub_nonneg.mpr h2
-      exact abs_of_nonneg hnonneg
-    have hopt := abs_fl_sub_le_of_isFloat hp x hf2
-    rw [e1, e2] at hopt
-    have : fl p x ≤ f2 := by linarith
-    exact absurd this hlt
+    (h1 : f1 ≤ x) (h2 : x ≤ f2) : f1 ≤ fl p x ∧ fl p x ≤ f2 :=
+  ⟨le_fl_of_isFloat_le hp hf1 h1, fl_le_of_le_isFloat hp hf2 h2⟩
 
 /-- First subtraction `s - a` is exact in all sign cases. -/
 private theorem isFloat_sub_first' {p : ℕ} (hp : 1 ≤ p) {a b : K}
@@ -224,39 +216,15 @@ private theorem isFloat_sub_first' {p : ℕ} (hp : 1 ≤ p) {a b : K}
 private theorem not_opposite_signs' {p : ℕ} (hp : 1 ≤ p) {a b : K}
     (ha : IsFloat (K := K) p a) (hbpos : 0 < b)
     (hqneg : fl p (a + b) - a < 0) : False := by
-  have hs_lt_a : fl p (a + b) < a := by linarith
-  have ha_lt_x : a < a + b := by linarith
-  have hfl_lt_x : fl p (a + b) < a + b := lt_trans hs_lt_a ha_lt_x
-  have e1 : |fl p (a + b) - (a + b)| = (a + b) - fl p (a + b) := by
-    have hneg : fl p (a + b) - (a + b) < 0 := sub_neg.mpr hfl_lt_x
-    rw [abs_of_neg hneg]
-    ring
-  have e2 : |a - (a + b)| = (a + b) - a := by
-    have hneg : a - (a + b) < 0 := by linarith
-    rw [abs_of_neg hneg]
-    ring
-  have hopt := abs_fl_sub_le_of_isFloat hp (a + b) ha
-  rw [e1, e2] at hopt
-  have : a ≤ fl p (a + b) := by linarith
-  exact absurd this (not_le_of_gt hs_lt_a)
+  have := le_fl_of_isFloat_le hp ha (show a ≤ a + b by linarith)
+  linarith
 
 /-- `b` negative and `s - a` positive contradict optimality. -/
 private theorem not_opposite_signs2' {p : ℕ} (hp : 1 ≤ p) {a b : K}
     (ha : IsFloat (K := K) p a) (hbneg : b < 0)
     (hqpos : 0 < fl p (a + b) - a) : False := by
-  have ha_lt_s : a < fl p (a + b) := by linarith
-  have hx_lt_a : a + b < a := by linarith
-  have hx_lt_s : a + b < fl p (a + b) := lt_trans hx_lt_a ha_lt_s
-  have e1 : |fl p (a + b) - (a + b)| = fl p (a + b) - (a + b) := by
-    have hpos : 0 < fl p (a + b) - (a + b) := sub_pos.mpr hx_lt_s
-    exact abs_of_pos hpos
-  have e2 : |a - (a + b)| = a - (a + b) := by
-    have hpos : 0 < a - (a + b) := by linarith
-    exact abs_of_pos hpos
-  have hopt := abs_fl_sub_le_of_isFloat hp (a + b) ha
-  rw [e1, e2] at hopt
-  have : fl p (a + b) ≤ a := by linarith
-  exact absurd this (not_le_of_gt ha_lt_s)
+  have := fl_le_of_le_isFloat hp ha (show a + b ≤ a by linarith)
+  linarith
 
 /-- One direction of the second factor bound. -/
 private theorem factor2_one_dir' {p : ℕ} (hp : 1 ≤ p) {a b : K}

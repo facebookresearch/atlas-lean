@@ -1,24 +1,20 @@
-# A metric-entropy duality counterexample for the cube
+# A metric-entropy duality counterexample for the cube, as a statement
 
-For every $a,b\ge1$ there exist a positive integer $n$ and a compact origin-symmetric convex set $K\subset\mathbb R^n$ with nonempty interior. Put $Q=[-1,1]^n$ and $A^\circ=\{y:x\cdot y\le1\text{ for all }x\in A\}$. For sets $A,B$ let $N(A,B)$ be the least number of translates of $B$ covering $A$, with centers arbitrary in $\mathbb R^n$. Require actual finite covers of $K$ by translates of $Q$ and of $Q^\circ$ by translates of $a^{-1}K^\circ$. Then
+This is the statement that for every $a,b\ge1$ there exist a positive integer $n$ and a compact origin-symmetric convex set $K\subset\mathbb R^n$ with nonempty interior. Put $Q=[-1,1]^n$ and $A^\circ=\{y:x\cdot y\le1\text{ for all }x\in A\}$. For sets $A,B$ let $N(A,B)$ be the least number of translates of $B$ covering $A$, with centers arbitrary in $\mathbb R^n$. Require actual finite covers of $K$ by translates of $Q$ and of $Q^\circ$ by translates of $a^{-1}K^\circ$. Then
 
 $$b\log N(Q^\circ,a^{-1}K^\circ)<\log N(K,Q).$$
 
 No asymptotic sequence of witnesses or limit is asserted in this endpoint.
 
-## Depends on
-
-- Ordinary real polarity and finite translate covers with the minimum over natural counts.
-
-## Proof depends on
-
-- Simultaneous finite cover witnesses and the strict gap between the two logarithmic entropies for arbitrary $a,b\ge1$.
+Artstein, Milman and Szarek (2004) state as their Conjecture 2 (Duality Conjecture): "Do there exist two numerical constants $a,b\ge1$ such that for any dimension $n$, and for any two symmetric convex bodies $K$ and $T$ in $\mathbb R^n$ one has" $\log N(T^\circ,aK^\circ)\le b\log N(K,T)$, "where $A^\circ$ denotes the polar body of $A$?", and their Theorem 1 "verifies this conjecture in the case where one of the two bodies is a euclidean ball or, more generally, by affine invariance of the problem, when one of the two bodies is an ellipsoid" (Section 1). A counterexample to that conjecture, with the cube as covering body, has been claimed in an OpenAI preprint, "Counterexamples to the duality conjecture for metric entropy" (24 September 2026).
 
 ## Expansion
 
-Prove the upper cover estimate on the polar side and the lower bound on the primal side for the same symmetric convex body. Separate finite cover existence from numerical entropy bounds so no totalized infimum over an empty set certifies the strict inequality.
+- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
 
 ## Sources
 
-- OpenAI, [MetricEntropyDuality comparator, exists_entropy_duality_counterexample_with_covers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MetricEntropyDuality.lean#L45-L54).
-- OpenAI, [scope and accompanying papers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/329.md).
+- Formal development in the openai/math repository at commit 3344da59: the statement `OAI.MetricEntropyDuality.exists_entropy_duality_counterexample_with_covers` in the challenge file [lean/ComparatorChallenges/MetricEntropyDuality.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MetricEntropyDuality.lean#L45-L53), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MetricEntropyDuality.json), which permits only the axioms propext, Quot.sound and Classical.choice.
+- [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/329.md)
+- S. Artstein, V. Milman and S. J. Szarek, *Duality of metric entropy*, Ann. of Math. (2) 159 (2004), 1313–1328, <https://doi.org/10.4007/annals.2004.159.1313>: abstract and Section 1 (Conjecture 2); read in [arXiv:math/0407236](https://arxiv.org/abs/math/0407236).
+- OpenAI, *Counterexamples to the duality conjecture for metric entropy* (24 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Counterexamples-to-the-duality-conjecture-for-metric-entropy-September-24-2026/main.pdf). The source is a preprint; no published version is listed.

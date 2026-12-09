@@ -12,10 +12,6 @@ Topics added since this subject's fields were last revised.
 
 - [Component Observations](part-02/component-observations/README.md)
 
-## [Part 4 of 17](part-04/README.md)
-
-- [De Groot](part-04/de-groot/README.md)
-
 ## [Part 5 of 17](part-05/README.md)
 
 - [Expected Consequence](part-05/expected-consequence/README.md)

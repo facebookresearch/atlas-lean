@@ -11,8 +11,6 @@ Homotopy groups, singular homology and other algebraic invariants of spaces and 
 - [Chromatic homotopy theory](chromatic-homotopy-theory/README.md)
 - [Fixed points and antipodal maps](fixed-points-antipodal-maps/README.md)
 - [Topological data analysis](topological-data-analysis/README.md)
-- [Complex oriented cohomology](complex-oriented-cohomology-2/README.md)
-- [Complex-oriented cohomology](complex-oriented-cohomology-3/README.md)
 - [Covering spaces and quotient coverings](covering-spaces-and-quotient-coverings/README.md)
 - [Deck transformation groups](deck-transformation-groups/README.md)
 - [Fundamental group](fundamental-group/README.md)
