@@ -99,9 +99,15 @@ zero-contrast pooled test. This identity also holds when the standard error is z
     (a : Fin m → ℝ) (b : Fin n → ℝ) (i k : G) :
     pairT (shift A a) (shift B b) i k = pairT A B i k := by simp [pairT]
 
+/-- For real vectors `f, g` on a finite index type, `mean(f − g) = mean f − mean g`. -/
+private lemma sampleMean_fun_sub {ι : Type*} [Fintype ι] (f g : ι → ℝ) :
+    sampleMean (fun j => f j - g j) = sampleMean f - sampleMean g := by
+  simpa only [Fintype.expect_eq_sum_div_card, sampleMean_eq_sum_div] using
+    (Finset.expect_sub_distrib Finset.univ f g)
+
 private lemma mean_delta (X : G → Fin n → ℝ) (i k : G) :
-    sampleMean (delta X i k) = sampleMean (X i) - sampleMean (X k) := by
-  simp [sampleMean_eq_sum_div, delta, Finset.sum_sub_distrib, sub_div]
+    sampleMean (delta X i k) = sampleMean (X i) - sampleMean (X k) :=
+  sampleMean_fun_sub (X i) (X k)
 
 /-- For any two real expression arrays and genes `i,k`, the group contrast of deltas is
 `mean(Aᵢ−Aₖ) − mean(Bᵢ−Bₖ) = (mean Aᵢ−mean Bᵢ) − (mean Aₖ−mean Bₖ)`. This includes empty
@@ -136,7 +142,7 @@ gene average in main-text equation (5) subtracts, rather than adds, the bias ter
 theorem centered_contrast [Fintype G] (μA μB : G → ℝ) (i : G) :
     (μA i - sampleMean μA) - (μB i - sampleMean μB) =
       (μA i - μB i) - sampleMean (fun k => μA k - μB k) := by
-  simp only [sampleMean_eq_sum_div, Finset.sum_sub_distrib, sub_div]
+  rw [sampleMean_fun_sub]
   ring
 
 open MeasureTheory in
@@ -369,10 +375,7 @@ theorem nullReference_mean_numerator {Ω : Type*} [MeasurableSpace Ω] {P : Meas
       sampleMean x - sampleMean y := by
   obtain ⟨h₁, h₂⟩ := mean_reference_sample hm hR hmR
   obtain ⟨h₃, h₄⟩ := mean_reference_sample hn hS hmS
-  have sub (s : ℕ) (f g : Fin s → ℝ) : sampleMean (fun j => f j - g j) =
-      sampleMean f - sampleMean g := by
-    simp [sampleMean_eq_sum_div, Finset.sum_sub_distrib, sub_div]
-  simp only [sub]
+  simp only [sampleMean_fun_sub]
   have hx : Integrable (fun ω => sampleMean x - sampleMean (fun j => R j ω)) P :=
     (integrable_const (sampleMean x)).sub h₁
   have hy : Integrable (fun ω => sampleMean y - sampleMean (fun j => S j ω)) P :=
@@ -511,15 +514,10 @@ private theorem relative_centers_of_limits {Ω : Type*} [MeasurableSpace Ω] {P 
     have h1 : (0 : ℝ) < a t := Nat.cast_pos.mpr hat
     have h2 : (0 : ℝ) < b t := Nat.cast_pos.mpr hbt
     have h3 : (0 : ℝ) < 1 / (a t : ℝ) + 1 / (b t : ℝ) := by positivity
-    dsimp only [ratio, Pi.mul_apply, Pi.div_apply, Pi.sub_apply, twoSampleTStatistic]
-    simp only [Real.sqrt_mul' _ h3.le, sampleMean_eq_sum_div, Fintype.card_fin,
-      Finset.sum_sub_distrib, sub_div (∑ j, x t j) (∑ j, R t ω j),
-      sub_div (∑ j, y t j) (∑ j, S t ω j), sub_zero]
-    generalize (∑ i, x t i) / (a t : ℝ) = A
-    generalize (∑ i, y t i) / (b t : ℝ) = B
-    generalize (∑ i, R t ω i) / (a t : ℝ) = C
-    generalize (∑ i, S t ω i) / (b t : ℝ) = D
-    rw [show A - C - (B - D) = (A - B) - (C - D) by ring]
+    dsimp only [ratio, Pi.mul_apply, Pi.div_apply, Pi.sub_apply]
+    rw [twoSampleTStatistic_sub, ← pooledVariance_sub]
+    simp only [twoSampleTStatistic, Real.sqrt_mul' _ h3.le, sampleMean_eq_sum_div,
+      Fintype.card_fin, sub_zero]
     rw [div_div_div_comm, mul_div_mul_right _ _ (Real.sqrt_pos.mpr h3).ne', div_div_eq_mul_div]
     ring
   refine ⟨hlim, ?_, ?_⟩

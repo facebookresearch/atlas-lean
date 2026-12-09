@@ -67,7 +67,7 @@ earlier commit makes it the head again. A new head starts
 a new `awaiting-CI` spell, as a re-applied label would; CI running again on a head
 that has passed, as it does when a draft is marked ready, does not. A dismissed
 review stops counting when it is dismissed. An approval counts only on the exact
-head (CONTRIBUTING.md, How PRs merge), while a reviewer's change request stands
+head (docs/infra/merging.md, How PRs merge), while a reviewer's change request stands
 until that reviewer reviews again or it is dismissed, on any head, as CONTRIBUTING.md
 asks: on the head it puts the pull request with its author, and on an earlier head it
 holds the pull request in `awaiting-review` until that reviewer looks again.

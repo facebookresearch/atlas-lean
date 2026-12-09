@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Topology/CountableGroupCompleteStrengtheningKourovka10Problem7Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "13c2fd8d9b81032bab0acb4939360ca6727e706faa1a9be88822e5543f69e688", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0d3605730f76f8a185b4b4e2690f12292323ae2626a4ea7f040e6b6676750f6b"}
+  ]
+}

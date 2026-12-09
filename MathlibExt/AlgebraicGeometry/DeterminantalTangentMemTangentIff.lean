@@ -63,8 +63,13 @@ private theorem eval_minor_eq_zero {K : Type*} [Field K] {m n r : ℕ}
   rw [hA] at hle
   omega
 
-private theorem mem_tangent_iff_forall {K : Type*} [Field K] {m n r : ℕ}
-    (A B : Matrix (Fin m) (Fin n) K) (hA : Matrix.rank A = r) :
+/-- For `m × n` matrices `A` and `B` over a field `K` such that every `(r+1)`-minor vanishes at
+`A`, `B` lies in `tangent r A` if and only if the differential at `A` of every `(r+1)`-minor
+vanishes on `B`. -/
+private theorem mem_tangent_iff_forall_of_eval_minor {K : Type*} [Field K] {m n r : ℕ}
+    (A B : Matrix (Fin m) (Fin n) K)
+    (hz : ∀ (rows : Fin (r + 1) ↪ Fin m) (cols : Fin (r + 1) ↪ Fin n),
+      MvPolynomial.eval (fun ij ↦ A ij.1 ij.2) (minorPolynomial r rows cols) = 0) :
     (fun ij ↦ B ij.1 ij.2) ∈ tangent r A ↔
       ∀ (rows : Fin (r + 1) ↪ Fin m) (cols : Fin (r + 1) ↪ Fin n),
         differential (minorPolynomial r rows cols) (fun ij ↦ A ij.1 ij.2)
@@ -75,7 +80,7 @@ private theorem mem_tangent_iff_forall {K : Type*} [Field K] {m n r : ℕ}
       MvPolynomial.eval (fun ij ↦ A ij.1 ij.2) f = 0 := by
     intro f hf
     obtain ⟨p, rfl⟩ := hf
-    exact eval_minor_eq_zero A hA p.1 p.2
+    exact hz p.1 p.2
   have ht : tangent r A =
       ⨅ f ∈ Set.range (fun p :
         (Fin (r + 1) ↪ Fin m) × (Fin (r + 1) ↪ Fin n) ↦
@@ -91,48 +96,46 @@ private theorem mem_tangent_iff_forall {K : Type*} [Field K] {m n r : ℕ}
     obtain ⟨p, rfl⟩ := hf
     exact h p.1 p.2
 
+private theorem mem_tangent_iff_forall {K : Type*} [Field K] {m n r : ℕ}
+    (A B : Matrix (Fin m) (Fin n) K) (hA : Matrix.rank A = r) :
+    (fun ij ↦ B ij.1 ij.2) ∈ tangent r A ↔
+      ∀ (rows : Fin (r + 1) ↪ Fin m) (cols : Fin (r + 1) ↪ Fin n),
+        differential (minorPolynomial r rows cols) (fun ij ↦ A ij.1 ij.2)
+          (fun ij ↦ B ij.1 ij.2) = 0 :=
+  mem_tangent_iff_forall_of_eval_minor A B (eval_minor_eq_zero A hA)
+
+/-- Leibniz rule for a finite product: let `S` be a commutative monoid, `K` a commutative
+semiring, `f : S →* K` a monoid hom and `d : S → K` a map with `d 1 = 0` and
+`d (a * b) = f a * d b + f b * d a`. Then for a type `ι` with decidable equality,
+`s : Finset ι` and `x : ι → S`,
+`d (∏ i ∈ s, x i) = ∑ t ∈ s, (∏ i ∈ s \ {t}, f (x i)) * d (x t)`. -/
+private theorem leibniz_prod {S K : Type*} [CommMonoid S] [CommSemiring K]
+    {ι : Type*} [DecidableEq ι] (f : S →* K) (d : S → K) (hd1 : d 1 = 0)
+    (hd : ∀ a b, d (a * b) = f a * d b + f b * d a) (s : Finset ι) (x : ι → S) :
+    d (∏ i ∈ s, x i) = ∑ t ∈ s, (∏ i ∈ s \ {t}, f (x i)) * d (x t) := by
+  induction s using Finset.induction with
+  | empty => simp [hd1]
+  | @insert a s ha ih =>
+    rw [Finset.prod_insert ha, hd, ih, map_prod, Finset.sum_insert ha,
+      Finset.sdiff_singleton_eq_erase, Finset.erase_insert ha, add_comm]
+    congr 1
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro t ht
+    have hat : a ≠ t := fun h => ha (h ▸ ht)
+    rw [Finset.insert_sdiff_of_notMem _ (by simpa using hat),
+      Finset.prod_insert fun h => ha (Finset.mem_sdiff.1 h).1]
+    ring
+
 private theorem differential_prod_X {K : Type*} [Field K] {σ : Type*} [Fintype σ]
     {ι : Type*} [DecidableEq ι]
     (e : ι → σ) (s : Finset ι) (p v : σ → K) :
     differential (∏ i ∈ s, MvPolynomial.X (e i) : MvPolynomial σ K) p v =
       ∑ k ∈ s, (∏ i ∈ s \ {k}, p (e i)) * v (e k) := by
-  classical
-  induction s using Finset.induction with
-  | empty =>
-    simp
-  | @insert a t hat ih =>
-    rw [Finset.prod_insert hat, Finset.sum_insert hat]
-    have hmul := differential_mul (MvPolynomial.X (e a) : MvPolynomial σ K)
-      (∏ i ∈ t, MvPolynomial.X (e i)) p
-    have happ := congrArg (fun L : (σ → K) →ₗ[K] K => L v) hmul
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul] at happ
-    rw [happ, ih]
-    simp only [MvPolynomial.eval_X]
-    have heval : MvPolynomial.eval p (∏ i ∈ t, MvPolynomial.X (e i) : MvPolynomial σ K)
-        = ∏ i ∈ t, p (e i) := by
-      simp [map_prod]
-    rw [heval]
-    have hX : differential (MvPolynomial.X (e a) : MvPolynomial σ K) p v = v (e a) := by
-      simp
-    rw [hX]
-    have hsdiff_a : (insert a t \ {a} : Finset ι) = t := by
-      have h1 : (insert a t \ {a} : Finset ι) = t \ {a} :=
-        Finset.insert_sdiff_of_mem t (Finset.mem_singleton_self a)
-      rw [h1, Finset.sdiff_singleton_eq_erase, Finset.erase_eq_of_notMem hat]
-    rw [hsdiff_a, add_comm (p (e a) * _ : K) _]
-    congr 1
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have hak : a ≠ k := fun h => hat (h ▸ hk)
-    have hsdiff_k : (insert a t \ {k} : Finset ι) = insert a (t \ {k}) := by
-      apply Finset.insert_sdiff_of_notMem
-      simp [hak]
-    rw [hsdiff_k, Finset.prod_insert]
-    · ring
-    · simp only [hak, Finset.mem_sdiff, Finset.mem_singleton, not_and, Decidable.not_not]
-      intro hmem
-      exact hat hmem
+  have h := leibniz_prod (MvPolynomial.eval p : MvPolynomial σ K →* K)
+    (fun q ↦ differential q p v) (by simp [differential_one])
+    (fun a b ↦ by simp [differential_mul]) s (fun i ↦ MvPolynomial.X (e i))
+  simpa using h
 
 private theorem differential_sum {K : Type*} [Field K] {σ : Type*} [Fintype σ]
     {ι : Type*} (s : Finset ι) (f : ι → MvPolynomial σ K) (p : σ → K) :
@@ -271,31 +274,12 @@ private theorem tsze_snd_mul {K : Type*} [Field K] (x₁ x₂ : TrivSqZeroExt K 
 private theorem tsze_snd_prod {K : Type*} [Field K] {ι : Type*} [DecidableEq ι]
     (s : Finset ι) (x : ι → TrivSqZeroExt K K) :
     TrivSqZeroExt.snd (∏ i ∈ s, x i) =
-      ∑ t ∈ s, (∏ i ∈ s \ {t}, TrivSqZeroExt.fst (x i)) * TrivSqZeroExt.snd (x t) := by
-  induction s using Finset.induction with
-  | empty => simp
-  | @insert a s ha ih =>
-    rw [Finset.prod_insert ha, tsze_snd_mul, ih, tsze_fst_prod,
-      Finset.sum_insert ha]
-    have hsdiff_a : (insert a s \ {a} : Finset ι) = s := by
-      have h1 : (insert a s \ {a} : Finset ι) = s \ {a} :=
-        Finset.insert_sdiff_of_mem s (Finset.mem_singleton_self a)
-      rw [h1, Finset.sdiff_singleton_eq_erase, Finset.erase_eq_of_notMem ha]
-    rw [hsdiff_a, add_comm ((x a).fst * _ : K) _,
-      mul_comm (TrivSqZeroExt.snd (x a)) (∏ i ∈ s, TrivSqZeroExt.fst (x i))]
-    congr 1
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro t ht
-    have hat : a ≠ t := fun h => ha (h ▸ ht)
-    have hsdiff_t : (insert a s \ {t} : Finset ι) = insert a (s \ {t}) := by
-      apply Finset.insert_sdiff_of_notMem
-      simp [hat]
-    rw [hsdiff_t, Finset.prod_insert]
-    · ring
-    · simp only [hat, Finset.mem_sdiff, Finset.mem_singleton, not_and, Decidable.not_not]
-      intro hmem
-      exact ha hmem
+      ∑ t ∈ s, (∏ i ∈ s \ {t}, TrivSqZeroExt.fst (x i)) * TrivSqZeroExt.snd (x t) :=
+  leibniz_prod (TrivSqZeroExt.fstHom K K K : TrivSqZeroExt K K →* K) TrivSqZeroExt.snd
+    TrivSqZeroExt.snd_one
+    (fun a b ↦ by
+      rw [tsze_snd_mul, mul_comm (TrivSqZeroExt.snd a) (TrivSqZeroExt.fst b)]
+      rfl) s x
 
 private theorem dual_det_snd {K : Type*} [Field K] {m n r : ℕ}
     (F : Fin (r + 1) → Fin m) (G : Fin (r + 1) → Fin n)
@@ -825,29 +809,8 @@ private theorem mem_canonical_tangent_iff_forall {K : Type*} [Field K] {m n r : 
       ∀ (rows : Fin (r + 1) ↪ Fin m) (cols : Fin (r + 1) ↪ Fin n),
         differential (minorPolynomial r rows cols)
           (fun ij ↦ (canonicalMatrix (K := K) m n r) ij.1 ij.2)
-          (fun ij ↦ B ij.1 ij.2) = 0 := by
-  have hp : ∀ f ∈ Set.range (fun p :
-      (Fin (r + 1) ↪ Fin m) × (Fin (r + 1) ↪ Fin n) ↦
-      minorPolynomial r p.1 p.2),
-      MvPolynomial.eval (fun ij ↦ (canonicalMatrix (K := K) m n r) ij.1 ij.2) f = 0 := by
-    intro f hf
-    obtain ⟨p, rfl⟩ := hf
-    exact eval_canonical_minor_eq_zero p.1 p.2
-  have ht : tangent r (canonicalMatrix (K := K) m n r) =
-      ⨅ f ∈ Set.range (fun p :
-        (Fin (r + 1) ↪ Fin m) × (Fin (r + 1) ↪ Fin n) ↦
-        minorPolynomial r p.1 p.2),
-        LinearMap.ker (differential f
-          (fun ij ↦ (canonicalMatrix (K := K) m n r) ij.1 ij.2)) := by
-    rw [tangent, minorIdeal, tangentIdeal_span hp]
-  rw [ht]
-  simp only [Submodule.mem_iInf, LinearMap.mem_ker]
-  constructor
-  · intro h rows cols
-    exact h _ ⟨(rows, cols), rfl⟩
-  · intro h f hf
-    obtain ⟨p, rfl⟩ := hf
-    exact h p.1 p.2
+          (fun ij ↦ B ij.1 ij.2) = 0 :=
+  mem_tangent_iff_forall_of_eval_minor (canonicalMatrix m n r) B eval_canonical_minor_eq_zero
 
 private theorem canonical_diff_of_bottom_zero {K : Type*} [Field K] {m n r : ℕ}
     (B : Matrix (Fin m) (Fin n) K)

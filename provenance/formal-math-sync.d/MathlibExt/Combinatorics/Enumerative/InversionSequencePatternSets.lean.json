@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/InversionSequencePatternSets.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "11859dc078eda760b3818d9ef523725920e6961719d6acd001994b568d52b427", "rationale": "Makes invSeq_wilf_000_010_100_120_101_110.IsInversion public and exposed, so the five-class I-Wilf proof for 010, 102 and 120 reuses it instead of a copy."}
+  ]
+}
