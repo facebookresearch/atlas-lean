@@ -33,7 +33,8 @@ open Cslib.Bioinformatics.Alignment.Supergenome
 
 variable {n : ℕ} {width : Fin n → ℕ} (A : Assembly width)
 
-/-- The projection of block `b` to assembly `A`: the rows (aligned intervals) of `A` in `b`. -/
+/-- `projection A b` is the set of row identifiers `r` in assembly `A` with `A.block r = b`.
+The union of the physical positions covered by those rows is `support A b`. -/
 def projection (b : Fin n) : Set (Fin A.rows) := {r | A.block r = b}
 
 /-- The physical positions covered by the projected intervals of `b` in `A`. -/
@@ -82,8 +83,8 @@ theorem isSupergenome_iff {g : ℕ} (M : MultipleAlignment g n) :
 def blocksOn (c : Fin A.contigs) : Set (Fin n) :=
   {b | ∃ r ∈ projection A b, A.contig r = c}
 
-/-- Strict physical order on blocks in `A`: an interval of the first lies before an interval
-of the second in the two-endpoint order on a common contig. -/
+/-- `BlockBefore A b d` holds when a row `r` of block `b` and a row `s` of block `d` lie on the
+same contig of `A`, with `A.start r < A.start s` and `A.stop r < A.stop s`. -/
 def BlockBefore (b d : Fin n) : Prop :=
   ∃ r ∈ projection A b, ∃ s ∈ projection A d, A.Before r s
 
