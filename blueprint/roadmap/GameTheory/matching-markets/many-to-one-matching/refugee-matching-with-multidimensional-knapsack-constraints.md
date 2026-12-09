@@ -14,11 +14,13 @@ Fix an *endowment*, a matching $\mu^E$. A matching $\mu$ is *individually ration
 
 A matching is *chain-efficient* if it has no Pareto-improving chain, and a mechanism is individually rational or chain-efficient if every matching it selects is.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model uses only finite sets, integer vectors and strict orders.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof.
 
