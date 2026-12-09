@@ -2,6 +2,10 @@
 
 **Question as posed (TOPP 28).** Let $A\subset\mathbb R^3$ be a finite point set with three-dimensional convex hull and no four points coplanar. Form a graph whose nodes are geometric tetrahedralizations of $\operatorname{conv}(A)$ with vertex set exactly $A$. Two nodes are adjacent if one is obtained from the other by a geometric 2-to-3 or 3-to-2 flip. Is this graph always connected?
 
+Posed by Edelsbrunner, Preparata and West (1990) and Joe (1991), as recorded in The Open Problems Project, Problem 28. TOPP lists it as open (entry last revised 22 December 2008; read 9 December 2026).
+
+Partial result: "We prove that every configuration of four through eight points in three-dimensional space, with no four points coplanar, has a connected full geometric flip graph under $2 \leftrightarrow 3$ flips." (Khoury, arXiv:2609.14797v2 (29 November 2026), a preprint.)
+
 Equivalently, can any two such tetrahedralizations be joined by a finite sequence of valid geometric replacements, keeping the coordinates and every site of $A$ fixed and present in all intermediate tetrahedralizations? The graph includes tetrahedralizations that are not regular. A change of abstract incidences is not enough unless the geometric tetrahedra on both sides fill the same local region and the result is a geometric tetrahedralization.
 
 ## Depends on
@@ -20,3 +24,4 @@ Distinguish the full graph from the [subgraph on regular triangulations](../fixe
 ## Sources
 
 - [The Open Problems Project, problem 28](https://topp.openproblem.net/p28), the geometric connectivity question.
+- M. Khoury, *Flip graphs for eight points in three dimensions are connected*, [arXiv:2609.14797v2](https://arxiv.org/abs/2609.14797v2) (29 November 2026), preprint: abstract.
