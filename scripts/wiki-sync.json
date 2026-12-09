@@ -121771,6 +121771,7 @@
 "MathlibExt.Logic.LKSoundness.PForm": "f8fd5362d17a10fe",
 "MathlibExt.Logic.LKSoundness.PForm.eval": "21e3e21166d0ebb2",
 "MathlibExt.Logic.LKSoundness.Valid": "55cd875490de6dd5",
+"MathlibExt.Logic.LambekCalculusWithBuszkowskiRulesWanted.lambekCalculusWithBuszkowskiRules": "df821cdb7fe348e1",
 "MathlibExt.Logic.LambekCalculusWithRelevantModalityWanted.Derivation": "7db37c83302db23c",
 "MathlibExt.Logic.LambekCalculusWithRelevantModalityWanted.Formula": "9ac8fd87d680dea7",
 "MathlibExt.Logic.LambekCalculusWithRelevantModalityWanted.IsRelevantLambekCalculus": "20883e292ba7ce25",
