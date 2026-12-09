@@ -18,6 +18,8 @@ Lower bounds on the minimax risk $\inf_{\hat\theta} \sup_\theta \mathbb{E}_\thet
 
 - [Low-Degree Likelihood Ratio Method](low-degree-likelihood-ratio-method/README.md)
 
+- [Comparison of statistical experiments](comparison-of-statistical-experiments/README.md)
+
 ## Related topics
 
 - [Total variation and Pinsker's inequality](../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/README.md)
