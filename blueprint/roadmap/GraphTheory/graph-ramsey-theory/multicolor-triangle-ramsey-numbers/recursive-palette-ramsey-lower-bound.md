@@ -1,6 +1,6 @@
 # Ramsey lower bound from a recursive palette construction
 
-Let $H,a$ be natural numbers with $H\ge2$, $a\ge2$, and $\log H\le a$, where the logarithm is natural. Put $w=\lceil 2H\log H\rceil$, $s=w(w+1)+1$, and $q=Has$. Then the multicolor triangle Ramsey number satisfies
+Let $H,a$ be natural numbers with $H\ge2$, $a\ge2$, and $\log H\le a$, where the logarithm is natural. Put $w=\lceil 2H\log H\rceil$, $s=w(w+1)+1$, and $q=Has$. The openai/ten-proofs multicolor-triangle-Ramsey development at revision 94bc0feb states the following finite bound:
 
 $$ R_q(3)\ge (H/e^4)^q. $$
 
