@@ -18,7 +18,6 @@ public import Domains.Biology.PhenotypeLikelihoodRatio
 
 namespace WantedExt.Biology.PhenotypeLikelihoodRatioWanted
 
-open MeasureTheory ProbabilityTheory Set
 open MathlibExt.Biology.Diagnostics.BinaryObservation
 
 /-- The ranking score in closed form: for all real `p`, `a`, `b`,
