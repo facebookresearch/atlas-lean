@@ -487,7 +487,7 @@ python scripts/cards.py rollup build/cards.json \
   --registry build/mathlib-registry.json
 autoform render blueprint --output site-src --lean-root . \
   --require-declarations --ileans .lake/build/lib/lean
-mkdocs build --strict
+mkdocs build --strict --config-file website/mkdocs.yml
 python scripts/check_blueprint_site.py site-src site
 )
 ```
@@ -599,7 +599,7 @@ It does not replace the site's build: what needs the compiled Lean (dependencies
 `lean-facts`, the strict card check against the extraction, `autoform check`) and
 the rendered site as a whole stay that build's and `check the graph`'s. It reads
 rows with the checkout's annotation reader and renders with the checkout's
-`mkdocs.yml`, so run it from `main`.
+`website/mkdocs.yml`, so run it from `main`.
 
 The advisory `graph sync` job runs it on every pull request and merge group, in
 a step after its sync check, against the commit that check compares with: a
@@ -777,11 +777,11 @@ on a page that is not simple is left as it is and reported too. Every edit is
 checked before it is written: Autoform's check of what the site may publish
 must pass on the page, as `autoform render` would otherwise show it as typed,
 with no link, and the text it publishes is rendered with the site's Markdown
-extensions, read from `mkdocs.yml`, and read as a browser builds the page. An
-edit that would lose a link, move a heading or its id, or not show the new link
-where it belongs is left out and reported the same way, and a line of a part
-list that the refresh replaces or removes is reported when it differs from the
-part's own entries.
+extensions, read from `website/mkdocs.yml`, and read as a browser builds the
+page. An edit that would lose a link, move a heading or its id, or not show the
+new link where it belongs is left out and reported the same way, and a line of a
+part list that the refresh replaces or removes is reported when it differs from
+the part's own entries.
 
 An annotation can hold its declaration back: its page states the mathematics
 while the declaration is false, vacuous or otherwise does not say it, or the
@@ -932,14 +932,14 @@ from here would stop the same way. Nor is anything committed when a page the
 batch writes holds a math delimiter that does not pair, which would fail the
 site's build, and which the page did not have on `main`: `make` renders each
 page it adds or changes, as Autoform publishes it, with the site's Markdown
-(`mkdocs.yml`'s extensions), runs the site's own check for such a delimiter
-(`scripts/check_blueprint_site.py`) on it, and names each page, with the
-declaration whose docstring the page's text is, its file and its line. Fix that
-docstring on `main` first, in a Lean pull request, with no space just inside the
-`$` signs of a math span and a `$` that is no delimiter in code, and make the
-batch after it. `make` also warns of a math span there that opens or closes on a
-space, such as `$G = $`, which the site shows as typed though its check lets it
-pass; the fix is the same. If the check after the commit fails,
+(`website/mkdocs.yml`'s extensions), runs the site's own check for such a
+delimiter (`scripts/check_blueprint_site.py`) on it, and names each page, with
+the declaration whose docstring the page's text is, its file and its line. Fix
+that docstring on `main` first, in a Lean pull request, with no space just
+inside the `$` signs of a math span and a `$` that is no delimiter in code, and
+make the batch after it. `make` also warns of a math span there that opens or
+closes on a space, such as `$G = $`, which the site shows as typed though its
+check lets it pass; the fix is the same. If the check after the commit fails,
 `git reset --hard HEAD^` takes the commit away.
 
 A `Place:` line, one per module in a pull request's description, reads
@@ -1496,19 +1496,20 @@ mathgraph revision changed.
 GitHub Pages publishes a site of at most 1 GB, so the theme's share of each
 page is kept small. Readers with JavaScript browse with the explorer, which
 hides Material's header, sidebars and footer; the theme's layout serves readers
-without JavaScript and the explorer's fallback. `theme/partials/nav.html` lists
-Home, the sections above the page, the page's siblings and its own entries;
-each folder page lists its children too. In a folder of more than 50 entries, a
-page's sidebar lists only the 50 entries around it, then a link to the folder
-page, which lists them all, so that a page's sidebar stops growing with its
-folder. `hooks/trim_pages.py` publishes the
-renderer's notices for moved explorer URLs as bare redirects and collapses the
-theme's indentation, `hooks/title_only_search.py` keeps one title record per
-page in the search index, and `hooks/card_pages.py` shows each card on its
-folder page, from card data of the commit being built, and keeps every address
-the card move ledger retired leading to its page, with the ledger check's
-receipt of that commit and with or without card data
-([cards.md](cards.md#reading)), with `theme/stylesheets/atlas-cards.css`.
+without JavaScript and the explorer's fallback.
+`website/theme/partials/nav.html` lists Home, the sections above the page, the
+page's siblings and its own entries; each folder page lists its children too. In
+a folder of more than 50 entries, a page's sidebar lists only the 50 entries
+around it, then a link to the folder page, which lists them all, so that a
+page's sidebar stops growing with its folder. `website/hooks/trim_pages.py`
+publishes the renderer's notices for moved explorer URLs as bare redirects and
+collapses the theme's indentation, `website/hooks/title_only_search.py` keeps
+one title record per page in the search index, and `website/hooks/card_pages.py`
+shows each card on its folder page, from card data of the commit being built,
+and keeps every address the card move ledger retired leading to its page, with
+the ledger check's receipt of that commit and with or without card data
+([cards.md](cards.md#reading)), with
+`website/theme/stylesheets/atlas-cards.css`.
 
 ## GitHub Actions and publication
 
@@ -1518,7 +1519,7 @@ starts on every PR too, but its first job, `decide whether to build`, lets the
 build run only when the PR's merge commit changes, compared with its first
 parent, what builds and checks the site: the scripts its jobs run and their
 tests, `scripts/check_public_references.py`, which the importer imports, the
-site configuration (`mkdocs.yml`, `theme/`, `hooks/`), the documents the build
+site configuration (`website/`), the documents the build
 reads (`docs/mathgraph-import.md`, whose JSON schemas a test of the importer
 compares with the importer's, and `docs/mathlib-layer.md`, which the Mathlib
 layer job copies into its artifact), the workflows, which its tests read,
