@@ -1,6 +1,6 @@
 # Convergence, thick-point factorization, and conformal covariance of Brownian multiplicative chaos
 
-For every $\gamma \in (0, 2)$, Jego's approximating Brownian multiplicative chaos measures converge in probability to a nontrivial non-atomic random measure $\mu^\gamma$ supported on planar Brownian thick points, satisfying exact exponential thick-point factorization and conformal covariance of exponent $2 - \gamma^2/2$.
+For every $\gamma \in (0, 2)$, Jego's approximating Brownian multiplicative chaos measures converge in probability to a nontrivial non-atomic random measure $\mu^\gamma$ supported on planar Brownian thick points, satisfying exact exponential thick-point factorization and conformal covariance of exponent $2 + \gamma^2/2$.
 
 Let $D \subset \mathbb{R}^2$ be a bounded open simply connected planar domain with starting point $x_0 \in D$, conformal radius $R(x, D)$, and Dirichlet Green's function $G_D(x_0, x)$ (normalized for standard planar Brownian motion), and fix $\gamma \in (0, 2)$. Let $\mu_\varepsilon^\gamma$ and $\nu_\varepsilon^\gamma$ be Jego's approximating Brownian multiplicative chaos and flat thick-point measures for planar Brownian motion killed upon exiting $D$.
 
@@ -27,7 +27,7 @@ $$
 3. **Conformal covariance:** For every conformal bijection $\varphi : D \to D'$, writing $\mu_{D', \varphi(x_0)}^\gamma$ for the Brownian multiplicative chaos measure of planar Brownian motion started at $\varphi(x_0)$ and killed on exiting $D'$, we have the distributional identity
 
 $$
-\mu_{D', \varphi(x_0)}^\gamma\bigl(\varphi(A)\bigr) \stackrel{d}{=} \int_A \bigl|\varphi'(x)\bigr|^{2 - \gamma^2/2}\, \mu_{D, x_0}^\gamma(dx) \qquad \text{for all Borel } A \subseteq D.
+\mu_{D', \varphi(x_0)}^\gamma\bigl(\varphi(A)\bigr) \stackrel{d}{=} \int_A \bigl|\varphi'(x)\bigr|^{2 + \gamma^2/2}\, \mu_{D, x_0}^\gamma(dx) \qquad \text{for all Borel } A \subseteq D.
 $$
 
 ## Expansion
@@ -51,5 +51,5 @@ Break this Brownian multiplicative chaos theorem into intermediate results:
 
 ## Sources
 
-- A. Jego, *Planar Brownian motion and Gaussian multiplicative chaos*, Ann. Probab. 48 (2020), 1597–1643, [Project Euclid](https://doi.org/10.1214/19-AOP1399), Theorem 1.1, Theorem 1.2, and Corollary 1.1.
+- A. Jego, *Planar Brownian motion and Gaussian multiplicative chaos*, Ann. Probab. 48 (2020), 1597–1643, [Project Euclid](https://doi.org/10.1214/19-AOP1399), Theorem 1.1, Theorem 1.2, Corollary 1.1, (1.3), and Corollary 1.4(iv).
 - A. Jego, *Characterisation of planar Brownian multiplicative chaos*, Comm. Math. Phys. 399 (2023), 971–1019, [Springer](https://doi.org/10.1007/s00220-022-04570-z), Theorem 1.1.

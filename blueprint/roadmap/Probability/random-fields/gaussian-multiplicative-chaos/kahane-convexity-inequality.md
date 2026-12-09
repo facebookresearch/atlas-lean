@@ -18,7 +18,7 @@ $$
 
 2. **Concave comparison:** If $F$ is concave ($F'' \le 0$), the inequality reverses.
 
-3. **Continuum corollary for GMC:** By discrete approximation, if $h^{(1)}, h^{(2)}$ are centered Gaussian fields on a bounded domain $D \subset \mathbb{R}^d$ with regularizations satisfying $\operatorname{Cov}(h_\varepsilon^{(1)}(x), h_\varepsilon^{(1)}(y)) \le \operatorname{Cov}(h_\varepsilon^{(2)}(x), h_\varepsilon^{(2)}(y))$ for all $x, y \in D$, then $\mathbb{E}[F(M_{\gamma, \varepsilon}^{(1)}(A))] \le \mathbb{E}[F(M_{\gamma, \varepsilon}^{(2)}(A))]$ for every Borel $A \subseteq D$ and convex $F$ of polynomial growth, enabling comparison of arbitrary log-correlated fields against exact-scaling star-scale-invariant fields.
+3. **Continuum corollary for GMC:** If $h^{(1)}, h^{(2)}$ are centered Gaussian fields on a bounded domain $D \subset \mathbb{R}^d$ with regularizations satisfying $\operatorname{Cov}(h_\varepsilon^{(1)}(x), h_\varepsilon^{(1)}(y)) \le \operatorname{Cov}(h_\varepsilon^{(2)}(x), h_\varepsilon^{(2)}(y))$ for all $x, y \in D$, then $\mathbb{E}[F(M_{\gamma, \varepsilon}^{(1)}(A))] \le \mathbb{E}[F(M_{\gamma, \varepsilon}^{(2)}(A))]$ for every Borel $A \subseteq D$ and convex $F$ of polynomial growth.
 
 ## Depends on
 

@@ -12,7 +12,7 @@ $$
 \sqrt{\log(1/\varepsilon)}\, M_{\sqrt{2d}, \varepsilon} \xrightarrow{\mathbb{P}} \sqrt{\frac{2}{\pi}}\, M'.
 $$
 
-Moreover, the limit $M'$ is independent of the choice of regularization in the stated class, has finite moments $\mathbb{E}[M'(K)^q] < \infty$ for every $q < 1$ and compact $K \subset D$, and satisfies $\mathbb{E}[M'(U)] = \infty$ for every nonempty open $U \subseteq D$.
+Moreover, the limit $M'$ is independent of the choice of regularization in the stated class, has finite moments $\mathbb{E}[M'(K)^q] < \infty$ for every $q \in (0, 1)$ and compact $K \subset D$, and satisfies $\mathbb{E}[M'(U)] = \infty$ for every nonempty open $U \subseteq D$.
 
 ## Expansion
 
