@@ -4,7 +4,7 @@ For $p\ge5$ prime put $m=\lfloor p/3\rfloor$. For $F_\lambda=wy^2+\lambda wxy+\l
 
 $$h_p(\lambda)=\sum_{n=0}^m \frac{(3n)!}{(n!)^3}\lambda^{p-1-n}.$$
 
-As a coefficient identity this holds for all parameter values; it gives an elliptic Hasse coefficient on the smooth locus.
+As a coefficient identity this holds for all parameter values.
 
 ## Proof sketch
 
@@ -12,7 +12,7 @@ Choose the four displayed monomials respectively $a,b,c,d$ times. The powers of 
 
 ## Depends on
 
-- [The smooth locus and j-invariant of the one-third family](smooth-one-third-elliptic-family.md)
+No page: the statement is self-contained.
 
 ## Sources
 
