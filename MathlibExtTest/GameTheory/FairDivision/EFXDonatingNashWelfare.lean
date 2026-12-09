@@ -17,6 +17,8 @@ import Mathlib.Tactic.NormNum
 * For any instance, the partial allocation of `exists_isEFX_subset_nashWelfare` has at least half
   of the maximum Nash welfare, since `2 ^ (1 - 1 / n) ≤ 2`, and its EFX condition unfolds to the
   inequalities `v i (Y j \ {g}) ≤ v i (Y i)` through `partialEFXPredicate`.
+* For two agents and `ε = 1/4`, the lower bound gives an instance in which every EFX partial
+  allocation `Z` has `(√2 - 1/2) · NW(Z) ≤ NW(B)` for some allocation `B` of all the goods.
 * `single`: one agent who values each of two goods at `1`. Giving it both goods is a maximum Nash
   welfare allocation, and every partial allocation with the theorem's bound keeps both goods: with
   one agent the factor `2 ^ (1 - 1 / n)` is `1`.
@@ -85,5 +87,20 @@ example : ∃ Y : PartialAllocation (Fin 1) (Fin 2), Y.val 0 = univ := by
   obtain ⟨Y, -, -, -, hbound⟩ :=
     exists_isEFX_subset_nashWelfare single single_nonneg _ isMaxNashWelfare_single
   exact ⟨Y, eq_univ_of_bound Y hbound⟩
+
+-- The lower bound for two agents and `ε = 1/4`.
+example : ∃ (v : Fin 2 → Fin 3 → ℝ) (hv : ∀ i g, 0 ≤ v i g) (B : Fin 3 → Fin 2),
+    ∀ Z : PartialAllocation (Fin 2) (Fin 3), (partialEFXPredicate (additiveProfile v hv) Z).val →
+      (Real.sqrt 2 - 1 / 2) * (∏ i, bundleValue v i (Z.val i)) ^ ((2 : ℝ)⁻¹) ≤
+        nashWelfare v B ^ ((2 : ℝ)⁻¹) := by
+  obtain ⟨v, hv, B, h⟩ := exists_isEFX_nashWelfare_le 2 (by norm_num) (1 / 4) (by norm_num)
+  refine ⟨v, hv, B, fun Z hZ => ?_⟩
+  have := h Z hZ
+  have hsqrt : (2 : ℝ) ^ (1 - ((2 : ℕ) : ℝ)⁻¹) = Real.sqrt 2 := by
+    rw [Real.sqrt_eq_rpow]
+    norm_num
+  rw [hsqrt] at this
+  norm_num at this ⊢
+  linarith
 
 end MathlibExtTest.GameTheory.FairDivision.EFXDonatingNashWelfare
