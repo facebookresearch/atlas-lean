@@ -6,12 +6,14 @@ Let $n \ge 1$ and let $S_{\mathrm{all}} = \{(i\,j) : 1 \le i < j \le n\} \subset
 
 $$\ell_{S_{\mathrm{all}}}(\pi) = n - c(\pi).$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Full cycle type of a permutation of a finite set, fixed points included](../symmetric-groups/permutation-cycle-type.md)
 - [Word distance of a finite subset of a group](../../geometric-group-theory/hilbert-space-compression/word-dist.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Full cycle type of a permutation of a finite set, fixed points included](../symmetric-groups/permutation-cycle-type.md)
 - [Word distance of a finite subset of a group](../../geometric-group-theory/hilbert-space-compression/word-dist.md)

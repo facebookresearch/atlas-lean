@@ -32382,6 +32382,7 @@
   "WantedExt/GroupTheory/CannonThurstonMapHyperbolicSubgroupAMR61Problem0067Wanted": {"to": "GroupTheory/geometric-group-theory", "title": "Cannon–Thurston maps"},
   "WantedExt/GroupTheory/CarlsonThevenazConjectureOWR13681Problem015Wanted": {"to": "GroupTheory/group-rings", "title": "Torsion endotrivial modules"},
   "WantedExt/GroupTheory/CartesianSquareManyOneReducibleKourovka4Problem20aWanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Word problem for groups"},
+  "WantedExt/GroupTheory/CayleyTranspositionWordLengthWanted": {"to": "GroupTheory/permutation-groups", "title": "Symmetric group Cayley metrics", "folder": "symmetric-group-cayley-capstone"},
   "WantedExt/GroupTheory/CommutativeVarietyProductKourovka2Problem44Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Products of varieties of groups"},
   "WantedExt/GroupTheory/CompactElementsClosedKourovka9Problem48Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Totally disconnected locally compact groups"},
   "WantedExt/GroupTheory/CompactGroupElementarySylowComplementKourovka3Problem58Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Complements in profinite groups"},
