@@ -36,7 +36,11 @@ These are Theorems 6 and 7 and Conjecture 1 of the source.
 
 ## Depends on
 
-- [Growth of mutant generations under bounded random fitness increments](growth-of-mutant-generations-under-bounded-random-fitness-increments.md)
+- [Mean growth of the first mutant generation](mean-growth-of-the-first-mutant-generation.md)
+- [Stable limit law of the first mutant generation](stable-limit-law-of-the-first-mutant-generation.md)
+- [Poisson structure of the first-generation limit](poisson-structure-of-the-first-generation-limit.md)
+- [Mean growth of the k-th mutant generation](mean-growth-of-the-k-th-mutant-generation.md)
+- [Scaling limit of the k-th mutant generation](scaling-limit-of-the-k-th-mutant-generation.md)
 
 ## Sources
 

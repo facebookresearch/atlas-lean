@@ -1,3 +1,4 @@
 # Estrogen-driven breast cancer treatment models
 
-- [Well-posedness and positivity of a five-compartment ER+ breast cancer model](five-compartment-model-of-er-positive-breast-cancer-under-combined-therapy.md)
+- [Unique solutions of an ER+ breast cancer model](unique-solutions-of-an-er-breast-cancer-model.md)
+- [Positive invariance in an ER+ breast cancer model](positive-invariance-in-an-er-breast-cancer-model.md)
