@@ -28,9 +28,12 @@ converges absolutely, and its sum is the unique solution of `X = Mᵀ * X * N + 
 Absolute convergence means summability of the Frobenius norms of the terms. The finite index
 types may be empty. The transpose `Mᵀ` is ordinary transpose, without complex conjugation.
 
-Source: B. D. O. Anderson and J. B. Moore, *Optimal Filtering*, Prentice-Hall, 1979,
-Section 4.2, Lemma 2.1 and the existence and uniqueness argument in the proof of Theorem 2.1,
-pp. 64–65, https://users.cecs.anu.edu.au/~john/papers/BOOK/B02.PDF. -/
+Source: generalising B. D. O. Anderson and J. B. Moore, *Optimal Filtering*, Prentice-Hall,
+1979, Section 4.2, Lemma 2.1 and the existence and uniqueness argument in the proof of
+Theorem 2.1, pp. 64–65, https://users.cecs.anu.edu.au/~john/papers/BOOK/B02.PDF, which treat
+the case `M = N = Fᵀ`, `W = Q` of a single square matrix `F` (convergence of the series, and
+in Theorem 2.1 a symmetric nonnegative definite `Q`), not two matrices, a rectangular `W` or
+absolute convergence. -/
 public theorem_wanted stein_equation_series_solution_unique
     {n m : Type*} [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
     (M : Matrix n n ℂ) (N : Matrix m m ℂ) (W : Matrix n m ℂ)
