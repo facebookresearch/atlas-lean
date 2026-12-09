@@ -53,8 +53,9 @@ open scoped RestrictedProduct
 open RestrictedProduct
 
 set_option linter.dupNamespace false in
-/-- **Base-field algebra on the adeles.** For a field extension `F/K`, the scalar map sends
-`c : K` to the constant adele with value `algebraMap K F c` at every place.
+/-- **Base-field algebra on the adeles.** For a field extension `F/K`, `K` acts on `Adele K F`
+coordinatewise, and the algebra map sends `c : K` to the constant adele with value
+`algebraMap K F c`.
 
 Source: LeanEval, problem `faltings` (revision `38361be`). -/
 instance instAlgebraAdele_1 : Algebra K (Adele K F) where
@@ -68,9 +69,9 @@ instance instAlgebraAdele_1 : Algebra K (Adele K F) where
   smul_def' _ _ := by ext; apply Algebra.smul_def
 
 set_option linter.dupNamespace false in
-/-- **Scalar tower on the adeles.** For a finite extension `F/K(t)`, the base-field action,
-field action and multiplication on `Adele K F` form the tower `K → F → Adele K F`, where the
-second map sends a field element to its principal adele.
+/-- **Scalar tower on the adeles.** For a finite extension `F/K(t)`, the actions of `K` and `F`
+on `Adele K F` are compatible: `(c • f) • a = c • (f • a)` for `c : K`, `f : F` and an adele `a`,
+where `F` acts through its principal adeles.
 
 Source: LeanEval, problem `faltings` (revision `38361be`). -/
 instance instIsScalarTowerAdele [BundledFunctionField K F] :
