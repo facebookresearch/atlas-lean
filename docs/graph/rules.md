@@ -122,6 +122,12 @@ drifts from its declaration ([Maintaining the graph](maintaining.md)).
   node. When the Lean states a result twice, the page credits one declaration
   and lists the others under `duplicates`
   ([Maintaining the graph](maintaining.md)).
+- **Write maths the website renders.** A display formula `$$…$$` is a
+  Markdown block of its own, with a blank line before and after it, indented by
+  four spaces inside a list item; otherwise it renders as inline math. The
+  website check fails on an unpaired delimiter or a `$` attached to TeX-shaped
+  text. Markdown drops the backslash of `\$`, so write such a literal dollar as
+  `&#36;` or inside inline code.
 - **Prose is timeless.** Don't describe the library's state ("not formalized
   yet"): the website shows status. A dated status line is fine.
 - **`## Informally uses`** lists results the cited proof uses but the Lean need
@@ -172,24 +178,13 @@ other level-two section, or regeneration refuses, and never edit the counts.
 
 ## Cards
 
-- **A card is a folder whose folder page's annotation carries a card record**
-  (`extensions["org.atlas-wiki"]["card"]`, [cards.md](cards.md)): a concept or
-  a result, its main statement's `id`, an importance and a level. Its folder
-  page credits no declaration and has no dependency sections. It lists its 1
-  to 24 statements once under `## Statements`, the main one first, and
-  explains them under `## Idea`.
-- **Links between cards go only under `## Background`;** elsewhere, link the
-  other card's main statement. Card edges are derived from the statements.
-- **A move that retires an address goes into a new fragment of the move
-  ledger,** `scripts/card-moves.d/<stamp>-<slug>.jsonl`, which
-  `python scripts/card_moves.py new-moves <slug>` starts. One fragment holds a
-  PR's rows, in order, and a page gets an `id` before it moves. Never edit
-  `scripts/card-moves.jsonl` or a merged fragment
-  ([Move ledger](cards.md#move-ledger)). `scripts/cards.py check` must pass.
-- **A planned page may record counterparts,** Mathlib or ATLAS declarations
-  that state its result or a close form, each verified clause by clause
-  ([Counterparts](cards.md#counterparts)). They give no credit, make no edge
-  and never change readiness.
+A card is a folder that groups a concept or a named result with its statements.
+[cards.md](cards.md) holds the rules: the card record, links between cards,
+counterparts, and the move ledger. Every move that retires an address goes in a
+new fragment of the move ledger, which
+`python scripts/card_moves.py new-moves <slug>` starts; never edit
+`scripts/card-moves.jsonl` or a merged fragment
+([Move ledger](cards.md#move-ledger)). `scripts/cards.py check` must pass.
 
 ## What the tools own
 
