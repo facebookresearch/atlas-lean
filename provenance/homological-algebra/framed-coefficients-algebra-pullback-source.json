@@ -53,9 +53,9 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackNaturality.lean",
-      "sha256": "5eb1498b1be90aabc41d9032188cb28ff08d600cc880236a37cc9c229129b5ec",
-      "bytes": 14572,
-      "lines": 333,
+      "sha256": "e02131a7c8619ff58e303c73524bbcd0b7f30c7e28824a906be699d03006d343",
+      "bytes": 14653,
+      "lines": 335,
       "role": "producer"
     },
     {
