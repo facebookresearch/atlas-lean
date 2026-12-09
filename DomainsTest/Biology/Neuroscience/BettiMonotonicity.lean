@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.BettiMonotonicity
+public import Domains.Biology.Neuroscience.BettiMonotonicity
 import Mathlib.Algebra.CharP.Two
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.FinCases
@@ -19,31 +19,31 @@ import Mathlib.Tactic.NormNum
 
 ## Main results
 
-`DomainsTest.Biology.BettiMonotonicity.betti_values` and
-`DomainsTest.Biology.BettiMonotonicity.triangle_filtration` use a triangle with edge weights
-`1`, `2`, and `3`. They compute the Betti curves at thresholds `0`, `1`, `2`, and `3`
-and apply the filtration theorem to check cycle deletion and bridge deletion.
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.betti_values` and
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.triangle_filtration` use a triangle with edge
+weights `1`, `2`, and `3`. They compute the Betti curves at thresholds `0`, `1`, `2`, and `3` and
+apply the filtration theorem to check cycle deletion and bridge deletion.
 
 ## Supporting declarations
 
-`DomainsTest.Biology.BettiMonotonicity.graph`,
-`DomainsTest.Biology.BettiMonotonicity.graph_decidableRel`,
-`DomainsTest.Biology.BettiMonotonicity.cycle_decidablePred`,
-`DomainsTest.Biology.BettiMonotonicity.cycle_coefficients`,
-`DomainsTest.Biology.BettiMonotonicity.coefficient`,
-`DomainsTest.Biology.BettiMonotonicity.coefficient_injective`,
-`DomainsTest.Biology.BettiMonotonicity.cycle_rank`,
-`DomainsTest.Biology.BettiMonotonicity.triangle_betti_one`,
-`DomainsTest.Biology.BettiMonotonicity.weight`,
-`DomainsTest.Biology.BettiMonotonicity.weight_positive`,
-`DomainsTest.Biology.BettiMonotonicity.weight_injective`,
-`DomainsTest.Biology.BettiMonotonicity.binary_eq_graph`,
-`DomainsTest.Biology.BettiMonotonicity.orderFun`,
-`DomainsTest.Biology.BettiMonotonicity.order`,
-`DomainsTest.Biology.BettiMonotonicity.level`,
-`DomainsTest.Biology.BettiMonotonicity.level_strict`,
-`DomainsTest.Biology.BettiMonotonicity.order_levels`,
-`DomainsTest.Biology.BettiMonotonicity.graph_deletions`
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.graph`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.graph_decidableRel`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.cycle_decidablePred`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.cycle_coefficients`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.coefficient`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.coefficient_injective`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.cycle_rank`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.triangle_betti_one`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.weight`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.weight_positive`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.weight_injective`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.binary_eq_graph`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.orderFun`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.order`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.level`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.level_strict`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.order_levels`,
+`DomainsTest.Biology.Neuroscience.BettiMonotonicity.graph_deletions`
 provide the finite graphs, cycle calculations, weights, and filtration hypotheses.
 
 Source: M. K. Chung, H. Lee, A. DiChristofano, H. Ombao and V. Solo,
@@ -52,10 +52,10 @@ Network Neuroscience 3(3) (2019), 674–694, section “Betti numbers”,
 Theorem 1 and its proof. https://doi.org/10.1162/netn_a_00091
 -/
 
-namespace DomainsTest.Biology.BettiMonotonicity
+namespace DomainsTest.Biology.Neuroscience.BettiMonotonicity
 
 open WantedExt.Biology.GraphFiltrationWanted MathlibExt.Topology.TDA
-open Domains.Biology.BettiMonotonicity
+open Domains.Biology.Neuroscience.BettiMonotonicity
 
 private def graph (k : ℕ) : SimpleGraph (Fin 3) where
   Adj a b := a ≠ b ∧ k < a.val + b.val
@@ -218,7 +218,7 @@ private theorem graph_deletions (k : Fin 3) :
     | decide +kernel
     | (ext a b; fin_cases a <;> fin_cases b <;> decide +kernel)
 
-/-- `DomainsTest.Biology.BettiMonotonicity.triangle_filtration` checks both Betti
+/-- `DomainsTest.Biology.Neuroscience.BettiMonotonicity.triangle_filtration` checks both Betti
 changes for the triangle with edge weights `1`, `2`, and `3`, and the monotonicity
 conclusions of the filtration theorem. -/
 public theorem triangle_filtration :
@@ -267,4 +267,4 @@ public theorem triangle_filtration :
     have hprev := betti_values k.castSucc
     fin_cases k <;> simp_all [level]
 
-end DomainsTest.Biology.BettiMonotonicity
+end DomainsTest.Biology.Neuroscience.BettiMonotonicity
