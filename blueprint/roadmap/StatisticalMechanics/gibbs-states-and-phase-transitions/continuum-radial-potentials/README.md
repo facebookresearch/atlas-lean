@@ -8,3 +8,4 @@
 - [Radial Configuration Box](radial-configuration-box.md)
 - [Radial Box Volume](radial-box-volume.md)
 - [Canonical Radial Gibbs Data](canonical-radial-gibbs-data.md)
+- [Radial Gibbs data with an extended partition integral and a normalized-log operator](canonical-radial-gibbs-weight.md)
