@@ -18,6 +18,10 @@ Consequently there is no algorithm that decides, given $F$, whether $F$ restrict
 
 - [Nilpotency of cellular automata is undecidable](../nilpotency-of-cellular-automata-is-undecidable.md)
 
+## Expansion
+
+A good expansion links pages for what the proofs of Theorems 3.4 and 3.5 use: the undecidability of nilpotency "also under the additional condition of a spreading state", which the source states after Theorem 2.2 (Kari's theorem) and Guillon and Richard state as Theorem 2.2 of arXiv:1001.0253v4; and Lemma 3.3, which constructs from a cellular automaton $(A^{\mathbb Z}, F)$ with a spreading state a cellular automaton $(B^{\mathbb Z}, G)$ with a spreading state "such that $(B^{\mathbb Z}, G)$ is nilpotent if and only if $(A^{\mathbb Z}, F)$ is nilpotent and $(B^{\mathbb Z}, G)$ is unstable otherwise". For Theorem 3.5 the source notes that "The construction of Theorem 3.4 can be used also for the unique subshift attractor case."
+
 ## Sources
 
 - P. Di Lena and L. Margara, "Undecidable Properties of Limit Set Dynamics of Cellular Automata", in *26th International Symposium on Theoretical Aspects of Computer Science (STACS 2009)*, Leibniz International Proceedings in Informatics 3, Schloss Dagstuhl–Leibniz-Zentrum für Informatik, 2009, pp. 337–348, doi:[10.4230/LIPIcs.STACS.2009.1819](https://doi.org/10.4230/LIPIcs.STACS.2009.1819); read as arXiv:0902.1441v1, whose numbering is used here: Definitions 1.2, 1.5, 1.9, 2.4, 3.1 and 3.2, Theorem 2.3, Lemma 3.3, Theorems 3.4 and 3.5 with their proofs, and Corollary 3.7.
