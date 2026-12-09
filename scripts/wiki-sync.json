@@ -200251,6 +200251,8 @@
 "WantedExt.Biology.MixedInhibitionWanted.mixedProd": "737f8dd6fa5d2822",
 "WantedExt.Biology.MixedInhibitionWanted.mixedRates": "e0e32b73392be905",
 "WantedExt.Biology.MixedInhibitionWanted.mixedSrc": "d2417f95b7dab386",
+"WantedExt.Biology.ModalProtocellCompositionWanted.fastSlowModalFormula": "f8431c89807ba229",
+"WantedExt.Biology.ModalProtocellCompositionWanted.fastSlow_protocell_modalComposition": "73ad5d349fc12f46",
 "WantedExt.Biology.ModalTablesWanted.atMostTwo_modal_tables": "dd7ddeeba16dc0c4",
 "WantedExt.Biology.ModularityPrincipleWanted.NeuralComputability": "71e932c214e94269",
 "WantedExt.Biology.ModularityPrincipleWanted.augmentedPotential": "bbdbfffcccafc0ed",
