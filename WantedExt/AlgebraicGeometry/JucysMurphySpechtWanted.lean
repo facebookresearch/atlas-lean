@@ -30,7 +30,8 @@ namespace MathlibExt.RepresentationTheory.JucysMurphySpechtWanted
 /-- The complex group algebra of permutations of $0, \dots, d - 1$. -/
 abbrev SymmetricAlgebra (d : ℕ) := ℂ[Equiv.Perm (Fin d)]
 
-/-- `jucysMurphy d k` is $\sum_{i < k} (i\ k)$, the sum of `MonoidAlgebra.single (Equiv.swap i k) 1`
+/-- **Jucys–Murphy elements.**
+`jucysMurphy d k` is $\sum_{i < k} (i\ k)$, the sum of `MonoidAlgebra.single (Equiv.swap i k) 1`
 over the indices $i < k$, with zero-based indices. In one-based labels this is
 $J_{k+1} = \sum_{1 \le i < k+1} (i,\ k+1)$; index zero gives $J_1 = 0$. -/
 def jucysMurphy (d : ℕ) (k : Fin d) : SymmetricAlgebra d :=
@@ -46,7 +47,8 @@ def transpositions (d : ℕ) : Finset (Equiv.Perm (Fin d)) :=
 def transpositionClassSum (d : ℕ) : SymmetricAlgebra d :=
   ∑ g ∈ transpositions d, MonoidAlgebra.single g 1
 
-/-- `jmPolynomialEval d p` is $\sum_{m} c_m \, J_0^{m(0)} \cdots J_{d-1}^{m(d-1)}$, where $m$ runs
+/-- **Evaluation of polynomials at Jucys–Murphy elements.**
+`jmPolynomialEval d p` is $\sum_{m} c_m \, J_0^{m(0)} \cdots J_{d-1}^{m(d-1)}$, where $m$ runs
 over `p.support`, $c_m$ is `p.coeff m` and $J_k$ is `jucysMurphy d k`.
 Variable `k` is replaced by `jucysMurphy d k`, and the product of powers is taken in
 increasing index order. When these elements commute, this is polynomial evaluation. -/
@@ -84,7 +86,8 @@ content $j - i$. Subtraction is in `ℂ`. -/
 def contentSum (μ : YoungDiagram) : ℂ :=
   ∑ c ∈ μ.cells, ((c.2 : ℂ) - (c.1 : ℂ))
 
-/-- `rowContentSum μ` is $\frac{1}{2} \sum_{r} \mu_r (\mu_r - 2r - 1)$, where $r$ runs over
+/-- **Row expression for the content sum.**
+`rowContentSum μ` is $\frac{1}{2} \sum_{r} \mu_r (\mu_r - 2r - 1)$, where $r$ runs over
 `Finset.range (μ.colLen 0)` (zero-based rows) and $\mu_r$ is `μ.rowLen r`, computed in `ℂ`.
 All casts and subtraction in this formula are in `ℂ`. -/
 def rowContentSum (μ : YoungDiagram) : ℂ :=

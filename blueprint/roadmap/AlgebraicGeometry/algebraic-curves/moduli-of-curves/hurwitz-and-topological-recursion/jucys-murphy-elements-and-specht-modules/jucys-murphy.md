@@ -1,4 +1,4 @@
-# Jucys Murphy
+# Jucys–Murphy elements
 
 `jucysMurphy d k` is $\sum_{i < k} (i\ k)$, the sum of `MonoidAlgebra.single (Equiv.swap i k) 1`
 over the indices $i < k$, with zero-based indices. In one-based labels this is
