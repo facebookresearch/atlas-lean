@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.EngelElementSimpleGroupKourovka16Problem17Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.17 (V. V.
-Bludov). UnsolvedMath record UM-00701209 (`KOU-16.17`), dataset ulamai/UnsolvedMath v1.8.0.
+Bludov). UnsolvedMath record UM-00701209 (`KOU-16.17`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 An Engel element is a (left) Engel element: `g` with `[h, g, …, g] = 1` for every `h`, the number of
 `g`s depending on `h`, where `[x, g] = x⁻¹ g⁻¹ x g`. Simple is Mathlib's `IsSimpleGroup` and

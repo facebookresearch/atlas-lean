@@ -1,4 +1,4 @@
-# Strunkov's two-generation criterion fails (Kourovka 12.79)
+# Negation of Strunkov's two-generation criterion (Kourovka 12.79), as a statement
 
 It is not true that for every
 finite group $G$ and all $a, b \in G$ such that Strunkov's class function

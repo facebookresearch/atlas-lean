@@ -31,7 +31,7 @@ Wilson. The proof given here is self-contained (double counting, the Cauchy–Sc
 a rank argument) and does not use that `p` is a prime power.
 
 Source: T. F. Bloom, Erdős Problems, Problem #903, https://www.erdosproblems.com/903 (status
-PROVED). UnsolvedMath record UM-30007078 (`EP-903`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007078 (`EP-903`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `{1, …, n}` is `Fin n` and the blocks form an indexed family `Fin t → Finset (Fin n)`. As for Erdős,
 Fowler, Sós and Wilson, a block design (`2`-design, pairwise balanced design, linear space) has
@@ -184,21 +184,25 @@ private lemma card_le_deg (hA : IsTwoDesign A) {x : Fin v} {i : Fin t} (hx : x �
     exact hx hj.2
   exact card_inter_le_one hA hji
 
+/-- If the family of lines `A` is a `2`-design, then for any finset of points `B`, the number of
+ordered pairs of distinct points of `B` summed over the lines equals `B.card * (B.card - 1)`. -/
+private lemma sum_card_inter_mul_card_inter_sub_one (hA : IsTwoDesign A) (B : Finset (Fin v)) :
+    ∑ j, (A j ∩ B).card * ((A j ∩ B).card - 1) = B.card * (B.card - 1) := by
+  have hpt : ∀ y ∈ B,
+      ∑ j ∈ univ.filter (fun j => y ∈ A j), ((A j ∩ B).card - 1) = B.card - 1 := by
+    intro y hy
+    rw [sum_tsub_distrib _ fun j hj => card_pos.2 ⟨y, mem_inter.2 ⟨(mem_filter.1 hj).2, hy⟩⟩,
+      sum_card_inter_of_mem hA hy, ← card_eq_sum_ones]
+    omega
+  have h := sum_inter_comm (A := A) B fun j _ => (A j ∩ B).card - 1
+  simp only [sum_const, smul_eq_mul] at h
+  rw [h, sum_congr rfl hpt, sum_const, smul_eq_mul]
+
 /-- Counting ordered pairs of distinct points: `∑_L |L| (|L| - 1) = v (v - 1)`. -/
 private lemma sum_card_mul_card_sub_one (hA : IsTwoDesign A) :
     ∑ j, (A j).card * ((A j).card - 1) = v * (v - 1) := by
-  have hpt : ∀ z : Fin v, ∑ j ∈ univ.filter (fun j => z ∈ A j), ((A j).card - 1) = v - 1 := by
-    intro z
-    have h := sum_card_lines_through hA z
-    have h' : ∑ j ∈ univ.filter (fun j => z ∈ A j), ((A j).card - 1) +
-        (univ.filter fun j => z ∈ A j).card =
-          ∑ j ∈ univ.filter (fun j => z ∈ A j), (A j).card := by
-      rw [card_eq_sum_ones, ← sum_add_distrib]
-      exact sum_congr rfl fun j _ => Nat.sub_add_cancel (by have := hA.1 j; omega)
-    omega
-  have h := sum_inter_comm (A := A) univ fun j _ => (A j).card - 1
-  simp only [inter_univ, sum_const, smul_eq_mul, hpt, card_univ, Fintype.card_fin] at h
-  exact h
+  simpa only [inter_univ, card_univ, Fintype.card_fin] using
+    sum_card_inter_mul_card_inter_sub_one hA univ
 
 /-- Summing a function over the lines through `y` counts every other point once and `y` once per
 line. -/
@@ -338,23 +342,12 @@ private lemma case_long_line (hA : IsTwoDesign A) {n : ℕ} (hn : 2 ≤ n) (hv :
       simpa using card_nsmul_le_sum T _ _ hdegT
     have hsq : ∑ j ∈ univ.erase i₀, (A j ∩ T).card ^ 2 + T.card =
         T.card * T.card + ∑ j ∈ univ.erase i₀, (A j ∩ T).card := by
-      have h1 : ∑ j ∈ univ.erase i₀, (A j ∩ T).card ^ 2 = ∑ j, (A j ∩ T).card ^ 2 := by
-        rw [← add_sum_erase _ _ (mem_univ i₀), hi₀T]
-        simp
-      have h2 := sum_inter_comm (A := A) T fun j _ => (A j ∩ T).card
-      simp only [sum_const, smul_eq_mul] at h2
-      have h3 : ∀ y ∈ T, ∑ j ∈ univ.filter (fun j => y ∈ A j), (A j ∩ T).card =
-          (univ.filter fun j => y ∈ A j).card + (T.card - 1) :=
-        fun y hy => sum_card_inter_of_mem hA hy
-      rw [sum_congr rfl h3, sum_add_distrib, sum_const, smul_eq_mul] at h2
-      rw [h1, hS]
-      simp only [sq]
-      rw [h2]
-      have : T.card * (T.card - 1) + T.card = T.card * T.card := by
-        obtain ⟨k, hk⟩ : ∃ k, T.card = k + 1 := ⟨T.card - 1, by omega⟩
-        rw [hk, Nat.add_sub_cancel]
-        ring
-      omega
+      have h := sum_card_inter_mul_card_inter_sub_one hA T
+      rw [← add_sum_erase _ _ (mem_univ i₀), hi₀T, zero_mul, zero_add] at h
+      have hc : ∀ c : ℕ, c * (c - 1) + c = c * c := fun c => by
+        rw [Nat.mul_sub_one, Nat.sub_add_cancel (Nat.le_mul_self c)]
+      simp only [sq, ← hc, sum_add_distrib, h]
+      ring
     have hCS := sq_sum_le_card_mul_sum_sq (s := univ.erase i₀) (f := fun j => (A j ∩ T).card)
     rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin] at hCS
     have hCS' : (∑ j ∈ univ.erase i₀, (A j ∩ T).card) ^ 2 + (t - 1) * T.card ≤

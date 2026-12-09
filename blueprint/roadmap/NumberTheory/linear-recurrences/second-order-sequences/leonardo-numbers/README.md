@@ -5,6 +5,7 @@
 - [Generalized Leonardo numbers as Leonardo $p$-numbers with $p = 1$](gen-leonardo-eq-leonardo-pk-one.md)
 - [Dual generalized Leonardo numbers](gen-leonardo-companion.md)
 - [The dual generalized Leonardo number of index one](gen-leonardo-companion-one.md)
+- [Generalized Leonardo numbers as multiples of Fibonacci numbers](gen-leonardo-add-eq-mul-fib.md)
 - [Product of a generalized Leonardo number and its dual](gen-leonardo-mul-companion.md)
 - [Cross-product identity for generalized Leonardo numbers](gen-leonardo-cross.md)
 - [Square-difference identity for generalized Leonardo numbers](gen-leonardo-sq-sub-sq.md)

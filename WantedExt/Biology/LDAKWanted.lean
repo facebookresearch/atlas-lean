@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.GREML
+public import Domains.Biology.PopulationGenetics.LogitLinearMixedModel
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Probability.Distributions.Gaussian.Basic
 
@@ -29,12 +30,6 @@ namespace WantedExt.Biology.LDAKWanted
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-/-- Allele-frequency-standardized diploid genotypes. This scaling does not assert
-empirical column mean zero or empirical column variance one. -/
-noncomputable def standardizedGenotypes {N M : ℕ}
-    (x : Matrix (Fin N) (Fin M) ℝ) (p : Fin M → ℝ) : Matrix (Fin N) (Fin M) ℝ :=
-  fun i k => (x i k - 2 * p k) / Real.sqrt (2 * p k * (1 - p k))
-
 /-- The joint Gaussian GREML phenotype law with fixed-effect design `D`, coefficients `β`,
 and covariance `σgSq K + σeSq I`. The variance components are nonnegative.
 Source: Evans et al. (2018), Online Methods, LDAK-SC and LDAK-MS. -/
@@ -46,9 +41,12 @@ def IsGREMLLaw {N C : ℕ} (K : Matrix (Fin N) (Fin N) ℝ)
     ∀ i j, covariance (fun y => y i) (fun y => y j) ν =
       (σgSq : ℝ) * K i j + (σeSq : ℝ) * (1 : Matrix (Fin N) (Fin N) ℝ) i j
 
-/-- Per-SNP effect variance for centered, unscaled genotypes, with total genetic variance
-component `σgSq`: LD weighting times `[2p(1-p)]⁻¹`, the `α = -1` convention.
-Used for frequencies in `(0, 1)` and nonnegative weights with positive total weight.
+/-- Per-SNP effect variance for centered, unscaled genotypes: for SNP `k`,
+`σgSq * w k / ((∑ l, w l) * (2 * p k * (1 - p k)))`, the total genetic variance component
+`σgSq` times the normalized weight `w k / ∑ l, w l` times `[2 p_k (1 - p_k)]⁻¹` (the `α = -1`
+convention). No hypothesis is imposed; with `x / 0 = 0` the value is `0` when the total weight
+or `2 p_k (1 - p_k)` is `0`. Used for frequencies in `(0, 1)` and nonnegative weights with
+positive total weight.
 Sources: Speed et al. (2012); Evans et al. (2018). -/
 noncomputable def effectVariance {M : ℕ} (p w : Fin M → ℝ) (σgSq : ℝ≥0)
     (k : Fin M) : ℝ :=
@@ -59,11 +57,12 @@ allele frequencies in `(0, 1)`, and nonnegative SNP weights that are not all zer
 Its entries are weighted standardized genotype cross-products divided by total weight.
 The frequency bounds make each SNP denominator positive, and the weight assumptions make
 total weight positive, so no division by zero occurs. Unit weights recover `GREML.grm`
-on `standardizedGenotypes`; no empirical standardization hypothesis is imposed.
+on `Domains.Biology.PopulationGenetics.LogitLinearMixedModel.standardizedGenotype`; no
+empirical standardization hypothesis is imposed.
 
 For the returned matrix `K`, `IsGREMLLaw K D β σgSq σeSq ν` expresses the substitution
-`y ∼ N(Dβ, σgSq K + σeSq I)`. The associated effect-variance scaling is `effectVariance`.
-Local LD informs the supplied weights as described above; no inverse-LD-score formula
+`y ∼ N(Dβ, σgSq K + σeSq I)`.
+Local LD informs the supplied weights; no inverse-LD-score formula
 or universal monotonicity assertion is assumed.
 
 Sources: D. Speed, G. Hemani, M. R. Johnson, D. J. Balding,
@@ -81,6 +80,7 @@ def_wanted ldakGRM {N M : ℕ} (x : Matrix (Fin N) (Fin M) ℝ) (p w : Fin M →
         (∑ k, w k * ((x i k - 2 * p k) * (x j k - 2 * p k) /
           (2 * p k * (1 - p k)))) / (∑ k, w k)) ∧
       ((∀ k, w k = 1) →
-        K = MathlibExt.Biology.StatisticalGenetics.GREML.grm (standardizedGenotypes x p))}
+        K = MathlibExt.Biology.StatisticalGenetics.GREML.grm
+          (Domains.Biology.PopulationGenetics.LogitLinearMixedModel.standardizedGenotype x p))}
 
 end WantedExt.Biology.LDAKWanted
