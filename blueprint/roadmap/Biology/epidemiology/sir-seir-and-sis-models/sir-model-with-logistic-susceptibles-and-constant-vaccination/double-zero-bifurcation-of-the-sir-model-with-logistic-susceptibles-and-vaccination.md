@@ -32,14 +32,14 @@ Theorem A of the source prints $\mathbf{H}$ as the set of all $(\mathcal{R}_0, p
 
 **Consequence.** There are open regions of the $(\mathcal{R}_0, p)$ plane in which the disease persists on a set of initial conditions of positive measure, including a region where an unstable limit cycle born at the Hopf curve bounds the basin of the endemic equilibrium; in the source's high-vaccination regions F, G and H the disease disappears for almost all initial conditions, but mainly because the carrying capacity $A$ is small, not because of the vaccination.
 
-## Depends on
-
-- [Threshold and Belyakov transition of the logistic SIR model without vaccination](threshold-and-belyakov-transition-of-the-logistic-sir-model-without-vaccination.md)
-- [Solution of the Kermack–McKendrick SIR system](../kermack-mckendrick-sir-model/is-solution.md)
-
 ## Expansion
 
 At $(\mathcal{R}_0, p) = (2, A^2/(4m))$ one has $pm\beta^2 = (\sigma+g)^2$, so the trace of the Jacobian at $E_2^p$ vanishes, and the lower-left entry $(-pm\beta^2 + A(\sigma+g)\beta - (\sigma+g)^2)/(\beta(\sigma+g))$ also vanishes; the Jacobian becomes $\begin{pmatrix} 0 & -(\sigma+g) \\ 0 & 0 \end{pmatrix}$. Instead of checking the normal-form nondegeneracy conditions, the authors verify analytically each codimension-one curve through this point: $E_0^p$ and $E_1^p$ collide when $A^2 = 4pm$ (saddle-node); $E_2^p$ crosses $E_0^p$ or $E_1^p$ when its $I$-coordinate vanishes (transcritical); the trace vanishes when $pm\beta^2 = (\sigma+g)^2$, i.e. $p = A^2/(m\mathcal{R}_0^2)$, and the real part of the eigenvalues has derivative $A/(2\mathcal{R}_0^2) \ne 0$ in $\mathcal{R}_0$ there (Hopf). The heteroclinic curve connecting the saddles $E_0^p$ and $E_1^p$ is located numerically at thirteen parameter points and fitted by $y = a x^b + c$.
+
+Statement prerequisites:
+
+- [Threshold and Belyakov transition of the logistic SIR model without vaccination](threshold-and-belyakov-transition-of-the-logistic-sir-model-without-vaccination.md)
+- [Solution of the Kermack–McKendrick SIR system](../kermack-mckendrick-sir-model/is-solution.md)
 
 ## Sources
 
