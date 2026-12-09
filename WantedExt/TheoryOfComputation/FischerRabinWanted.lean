@@ -137,9 +137,7 @@ def NdNeedsMoreThan (M : FRNTM) (φ : FRLang.Sentence) (k : ℕ) : Prop :=
 
 /-- **Fischer–Rabin lower bound for Presburger arithmetic.** Let `PATheory` be the set of
 sentences in the first-order language with `+` and the constants `0`, `1` that hold in `ℕ`,
-with sentences identified with their writings over the fixed binary alphabet (the source's
-fixed finite alphabet, binary-coded with variables by innermost de Bruijn index, so the
-source's hard sentences keep linear length; the constant-factor recoding is absorbed in `c`).
+with sentences written in a fixed binary prefix code using innermost-first de Bruijn indices.
 There is a constant `c > 0` such that every decision procedure for `PATheory` — every
 deterministic program `M` with `DetDecides M` (halting with the correct accept/reject answer on
 every binary input) and every nondeterministic program `M` with `NdDecides M` (accepting exactly
@@ -149,9 +147,8 @@ a threshold `n₀` such that for every `n > n₀`, some sentence `φ` of binary 
 than `2 ^ (2 ^ (c * n))` computation steps: in the deterministic case `DetNeedsMoreThan` (still
 running after `k` steps) holds for some `k` above that bound, and in the nondeterministic case the
 hard `φ` is true (`φ ∈ PATheory`) and `NdNeedsMoreThan` (no accepting halted computation within `k`
-steps, so the shortest accepting computation exceeds `k`) holds for some `k` above that bound,
-following the source's Section 2 model where nondeterministic time is the shortest accepting
-computation. The deterministic case is Theorem 1 and the nondeterministic case the remark after it.
+steps, so the shortest accepting computation exceeds `k`) holds for some `k` above that bound.
+The cited result motivates this formulation; no comparison of encodings is asserted.
 Source: M. J. Fischer and M. O. Rabin, "Super-exponential complexity of Presburger
 arithmetic", MIT Project MAC Technical Memorandum 43, 1974, also in Complexity of Computation,
 SIAM-AMS Proceedings 7:27–41, 1974, Section 1, Theorem 1 and the remark after it on
