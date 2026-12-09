@@ -20,7 +20,7 @@ open MathlibExt.Geometry.PlatonicClassificationWanted.Geometry.PlatonicClassific
 open scoped InnerProductSpace
 
 def IsFacet (P : ConvexPolytope 3) (f : Set (E 3)) : Prop :=
-  P.IsFace f ∧ ConvexPolytope.faceDim f = 2
+  P.IsFace f ∧ ConvexPolytope.faceDim f + 1 = P.dim
 
 def IsPolyEdge (P : ConvexPolytope 3) (e : Set (E 3)) : Prop :=
   P.IsFace e ∧ ConvexPolytope.faceDim e = 1
@@ -61,12 +61,10 @@ dimension $1$ contained in $f$); each incidence carries its oriented unit tangen
 \mathbb{R}^3$, the unit vector parallel to $e$ pointing along the clockwise traversal of the
 boundary of $f$ viewed from outside $P$. Two distinct incidences $(e,f)$ and $(e',f')$
 compensate when their edges are parallel, their facets are equal or have parallel planes, and
-$v(e,f) = -v(e',f')$. For a set $S$ of sets of edge–face incidences of $P$,
-`partition_into_compensating_pairs P hP S` is the proposition that $S$ is a partition of the
-set of incidences of $P$ into two-element blocks whose members compensate: each block of $S$
-is a pair of distinct compensating incidences, and every incidence lies in exactly one block
-of $S$. This is a property of the given $S$; it does not assert that such an $S$ exists for
-every $P$.
+$v(e,f) = -v(e',f')$. For a set $S$ of sets of edge–face incidences of $P$, the requested value
+consists of a proposition and a proof that it holds exactly when every block of $S$ consists of two
+distinct compensating incidences and every incidence belongs to exactly one block of $S$. This is a
+property of the given $S$; it does not assert that such an $S$ exists for every $P$.
 
 The clockwise convention is pinned down by the facet vertex centroid and the edge vertex
 midpoint: with $c$ the average of the vertices of $P$ lying in $f$ and $m$ the average of the
