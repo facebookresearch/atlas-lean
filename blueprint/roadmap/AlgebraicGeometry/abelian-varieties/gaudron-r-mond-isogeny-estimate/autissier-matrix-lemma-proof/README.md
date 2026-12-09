@@ -25,7 +25,12 @@ inequality and Parseval's formula.
 - [The real inequality behind the simplified matrix lemma](real-inequality-for-the-matrix-lemma.md)
 - [Autissier's invariant of a principally polarized complex abelian variety](invariant-i.md)
 - [Bost's bound by integrals of theta functions](bost-theta-integral-bound.md)
-- [Complex uniformization, Riemann form and injectivity diameter](complex-uniformization-and-riemann-form.md)
+- [The exponential and the lattice of periods of a complex abelian variety](exponential-and-lattice-of-periods.md)
+- [The Riemann form of an invertible sheaf on a complex abelian variety](riemann-form-of-an-invertible-sheaf.md)
+- [The Riemann form is positive definite exactly for ample sheaves](riemann-form-positive-definite-iff-ample.md)
+- [The injectivity diameter of a polarized complex abelian variety](injectivity-diameter-of-a-polarization.md)
+- [A reduced period matrix of a principally polarized complex abelian variety](reduced-period-matrix-of-a-principal-polarization.md)
+- [The Riemann form of a principal polarization in period coordinates](riemann-form-in-period-coordinates.md)
 
 Several steps use statements about the Siegel upper half space, Siegel's fundamental domain, the
 norm of the theta function and the first successive minimum of a positive definite matrix that the

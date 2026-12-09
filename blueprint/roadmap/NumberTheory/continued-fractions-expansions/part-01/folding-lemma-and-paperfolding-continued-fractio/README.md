@@ -6,6 +6,8 @@
 - [The continued fraction $(1; 2, 2)$](finite-cont-frac-one-two-two.md)
 - [Folding lemma for finite continued fractions](finite-cont-frac-add-inv-mul-den-sq.md)
 - [A zero partial quotient merges its neighbours](finite-cont-frac-zero-merge.md)
+- [Negating every entry negates the value](map-neg.md)
+- [Positive entries give a positive value](pos.md)
 - [Normalizing a negated block](finite-cont-frac-neg-block.md)
 - [Terms of the paperfolding sums](paperfolding-sum-term.md)
 - [First term of the paperfolding sums](paperfolding-sum-term-zero.md)

@@ -8,4 +8,4 @@
 - [Shift on the aperiodic part of the full 2-shift](shift-xres.md)
 - [Shift on the aperiodic part of the 3-colouring shift](shift-yres.md)
 - [Hochman's aperiodic conjugacy question](conjecture.md)
-- [The aperiodic parts of the full 2-shift and the 3-colouring shift are not conjugate](conjecture-refuted.md)
+- [Negation of Hochman's aperiodic conjugacy question, as a statement](conjecture-refuted.md)
