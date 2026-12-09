@@ -4,9 +4,9 @@ A **semi-directed network** on $X$ ($|X| \ge 4$) is obtained from a binary roote
 
 **Quarnet puzzling (Squirrel).** Given dense $Q$:
 
-1. Let $T^*$ be the most refined tree on $X$ that induces no quartet conflicting with a quartet tree of $Q$ (Berry and Gascuel); refine it to a binary tree $T_1$ by an adapted Quartetjoining using the quartet weights.
-2. For each edge of $T_1$ with split $A|B$, let $Q(A|B)$ be the tf-quarnets with two leaves on each side and $Q'(A|B)$ those that are quartet trees with split $(A \cap L(q))|(B \cap L(q))$; the **split-support** is $w(Q'(A|B))/w(Q(A|B))$. For $i = 1, \dots, n-2$, contracting the $i-1$ least supported of the $n-3$ internal edges of $T_1$ gives the candidate blobtree $T_i$; the last candidate $T_{n-2}$ is the star.
-3. In each candidate, replace every vertex of degree $s \ge 4$, whose incident edges partition $X$ into $Y_1 | \dots | Y_s$, by an $s$-cycle: order the blocks by a shortest travelling-salesman tour for a distance aggregated from the quarnets restricted to one leaf per block (neighbouring leaves of a 4-cycle, or leaves on one side of a quartet split, are at distance 1, other pairs at distance 2), and rank the blocks for the reticulation: for $s \ge 5$, by how often the block's representative leaf appears in a 4-cycle of the representative quarnets; for $s = 4$, with first the block below the reticulation of the single representative quarnet if it is a 4-cycle. Place the reticulation at the first block of this ranking, falling back down the ranking until the network is rootable.
+1. Let $T^*$ be the tree returned by the Berry–Gascuel algorithm on leaf set $X$ with the quartet-tree subset of $Q$ as input; refine it to a binary tree $T_1$ by an adapted Quartetjoining using the quartet weights.
+2. For each internal edge of $T_1$ with split $A|B$, let $Q(A|B)$ be the tf-quarnets with two leaves on each side and $Q'(A|B)$ those that are quartet trees with split $(A \cap L(q))|(B \cap L(q))$; the **split-support** is $w(Q'(A|B))/w(Q(A|B))$. For $i = 1, \dots, n-2$, contracting the $i-1$ least supported of the $n-3$ internal edges of $T_1$ gives the candidate blobtree $T_i$; the last candidate $T_{n-2}$ is the star.
+3. In each candidate, replace every vertex of degree $s \ge 4$, whose incident edges partition $X$ into $Y_1 | \dots | Y_s$, by an $s$-cycle: order the blocks by a shortest travelling-salesman tour for a distance aggregated from the quarnets restricted to one leaf per block (sum over representative quarnets containing the pair; a representative of weight $u$ contributes $(3-u)/2$ for neighbouring cycle leaves or leaves on the same side of a quartet split, and $(3+u)/2$ otherwise), and rank the blocks for the reticulation: for $s \ge 5$, by how often the block's representative leaf appears in a 4-cycle of the representative quarnets; for $s=4$, if the sole representative is a 4-cycle, rank its below-reticulation block first and order the other three at random; if it is a quartet tree, order all four at random. Place the reticulation at the first block of this ranking, falling back down the ranking until the network is rootable.
 4. Return the candidate network with the largest weighted fraction of input tf-quarnets that it induces.
 
 **Theorem 1.** Let $N$ be a triangle-free semi-directed level-1 network on $X$ and let $Q$ be the set of (unweighted) tf-quarnets induced by $N$. Then Squirrel applied to $Q$, with the travelling-salesman instances solved exactly, reconstructs $N$.
@@ -14,10 +14,6 @@ A **semi-directed network** on $X$ ($|X| \ge 4$) is obtained from a binary roote
 ## Proof depends on
 
 - [An unrooted binary tree is determined by its induced quartet trees](../../splits-and-quartets/quartet-support-and-determination-of-trees-by-qu/iso-of-induces-iff.md)
-
-## Expansion
-
-Two ingredients carry the proof. First (supplementary Lemma A.2), if $Q$ is induced by a network, the Berry-Gascuel tree $T^*$ is exactly the blobtree of $N$. Every cut-edge split of $N$ is supported by all quarnets straddling it (split-support 1), and because $T_1$ refines $T^*$, contracting least supported edges passes through $T^*$, so the true blobtree is among the candidates. Second, at a blob vertex the leaf-to-leaf distances derived from the quarnets form a Kalmanson metric for the circular order of the true cycle, and for a Kalmanson metric that order is an optimal travelling-salesman tour, so the cycle order is recovered; the 4-cycle quarnets then locate the reticulation. Statistical consistency is not claimed: it is inherited only from a statistically consistent method for producing the input quarnets, such as an invariant-based quarnet classifier.
 
 ## Remarks
 
