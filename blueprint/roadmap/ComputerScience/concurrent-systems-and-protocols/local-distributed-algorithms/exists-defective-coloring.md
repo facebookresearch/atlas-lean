@@ -1,4 +1,4 @@
-# Local distributed algorithms
+# Defective Colouring
 
 Every finite simple graph of maximum degree `Δ` has a `d`-defective colouring with
 `⌈(Δ + 1) / (d + 1)⌉` available colours: each vertex has at most `d` neighbours of its own
