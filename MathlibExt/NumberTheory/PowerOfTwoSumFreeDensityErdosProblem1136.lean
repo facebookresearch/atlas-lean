@@ -71,15 +71,15 @@ private theorem count_lower_bound (N : ℕ) :
     dsimp [f] at hij
     split_ifs at hij <;> omega
 
-/--
-Resolved true: Müller showed that the set of integers congruent to `3·2^i` modulo `2^{i+2}` for some
-`i ≥ 0` has density `1/2` and contains no `a, b` with `a + b` a power of two (and that `1/2` is
-optimal); erdosproblems.com/1136 lists the problem as proved. Source: T. F. Bloom, Erdős Problems,
-Problem #1136, https://www.erdosproblems.com/1136 (status PROVED (LEAN)); resolution: H. Müller,
-Über ein additiv-zahlentheoretisches Problem von P. Erdős, Mitt. Math. Ges. Hamburg (2011), 75-78,
-erdosproblems.com/1136: the integers congruent to 3·2^i modulo 2^{i+2} for some i ≥ 0 have density
-1/2 and no two sum to a power of two; density 1/2 is optimal.
--/
+/-- **Dense sets with no two elements summing to a power of two.** Some set $A \subseteq \mathbb{N}$
+of lower density $\liminf_{N \to \infty} |A \cap [0, N)|/N$ greater than $1/3$ has no two elements
+(equal elements allowed) summing to a power of two $2^k$, $k \ge 0$. As recorded in Erdős Problems,
+Problem #1136, Müller (2011) settled the problem in the affirmative, with density 1/2, which is best
+possible.
+
+Source: T. F. Bloom, Erdős Problems, Problem #1136, https://www.erdosproblems.com/1136, which
+records the resolution by H. Müller, Über ein additiv-zahlentheoretisches Problem von P. Erdős,
+Mitt. Math. Ges. Hamburg (2011), 75-78. -/
 public theorem powerOfTwoSumFreeLowerDensityAboveThird_holds :
     powerOfTwoSumFreeLowerDensityAboveThird := by
   let A : Set ℕ := {n | n % 8 = 3 ∨ n % 8 = 6 ∨ n % 8 = 7}
