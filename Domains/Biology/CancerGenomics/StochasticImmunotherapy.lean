@@ -61,8 +61,8 @@ system of ordinary differential equations (`sourceField`, `IsSolution`).
   to `0` as `K → ∞`.
 
 The almost-sure form of Proposition 1, for one family of driving Poisson processes shared by
-all scales, is `ae_tendstoUniformlyOn` in
-`WantedExt.Biology.CancerGenomics.StochasticImmunotherapyWanted`.
+all scales, is `ae_tendstoUniformlyOn`, proved in
+`Domains.Biology.CancerGenomics.StochasticImmunotherapyAeTendstoUniformlyOn`.
 
 ## References
 
