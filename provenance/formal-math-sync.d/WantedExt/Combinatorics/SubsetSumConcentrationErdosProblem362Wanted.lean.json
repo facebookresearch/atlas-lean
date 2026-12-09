@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/SubsetSumConcentrationErdosProblem362Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "681cf397291f9927f0f5ab9f2bee5979bbc21e3c6689026f56b8d1f6730c9f0a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Move `subsetSumCountBound` and `subsetSumCountBound_holds` to MathlibExt/Combinatorics/SubsetSumConcentrationErdosProblem362.lean and re-export them here. Import the proved subset-sum estimate for callers of this module. Also: Move the proved `fixedSizeSubsetSumCountBound_holds` to MathlibExt/Combinatorics/SubsetSumConcentrationErdosProblem362FixedSizeSubsetSumCountBoundHolds.lean and re-export it here.", "upstream_sha256": "3248161377d791d5b00a09a32834da122b4bfc9d9911c8b025fa6bacf17e599e"}
+  ]
+}

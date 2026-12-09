@@ -125,10 +125,8 @@ theorem jes_nullity_one_boundedRegionCount_one {G : SimpleGraph V} (hnull : null
 
 omit [DecidableEq V] [Finite V] in
 theorem jes_path_edge_ncard {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (hp : p.IsPath) :
-    p.edgeSet.ncard = p.length := by
-  classical
-  have hset : p.edgeSet = (↑p.edges.toFinset : Set (Sym2 V)) := by ext e; simp [Walk.edgeSet]
-  rw [hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hp.edges_nodup, Walk.length_edges]
+    p.edgeSet.ncard = p.length :=
+  hp.isTrail.ncard_edgeSet
 
 omit [DecidableEq V] in
 theorem jes_path_coe_isTree {G : SimpleGraph V} {u v : V} (p : G.Walk u v) (hp : p.IsPath) :
