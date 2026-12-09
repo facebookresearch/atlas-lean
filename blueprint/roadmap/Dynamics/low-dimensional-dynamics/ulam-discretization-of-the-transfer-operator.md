@@ -14,14 +14,6 @@ $$
 
 Example: for the doubling map $T x = 2x \bmod 1$ and even $n$, each row of $P^{(n)}$ has two entries $1/2$, the matrix is doubly stochastic, the uniform vector is stationary, and $f_n = 1$ is the exact invariant density. In general $f_n$ only approximates an invariant density, and a stationary vector need not be unique.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Part 1: the sets $I_i \cap T^{-1} I_j$, $1 \le j \le n$, partition $I_i$. Part 2: the averages $\frac1N \sum_{k<N} q (P^{(n)})^k$ of any probability vector $q$ lie in the compact simplex, and any limit point is stationary. Part 3: by the defining identity, $\int_{I_j} \mathcal L \mathbf 1_{I_i} \, dm = m(I_i \cap T^{-1} I_j)$, and linearity in $f = \sum_i v_i \mathbf 1_{I_i} / m(I_i)$ gives the masses; $f_n \ge 0$ and $\int f_n \, dm = \sum_j p_j = 1$. For the doubling map, $T$ maps $I_i$ affinely onto two consecutive intervals of the partition, each receiving half of $m(I_i)$.
