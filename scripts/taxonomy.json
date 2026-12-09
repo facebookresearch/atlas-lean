@@ -28589,6 +28589,7 @@
   "WantedExt/ComputerScience/IntegerHullBitSizeWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
   "WantedExt/ComputerScience/InteractiveOracleProofsOfProximityWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Rate-Shifting Reed–Solomon Proximity Tests"},
   "WantedExt/ComputerScience/KMergerWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-oblivious algorithms"},
+  "WantedExt/ComputerScience/KeyGuessingSecurityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Diffie–Hellman key exchange"},
   "WantedExt/ComputerScience/L1LinearPredictorsRademacherWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Rademacher Generalization and Margin Bounds", "folder": "rademacher-and-margin-bounds"},
   "WantedExt/ComputerScience/LWEWithSecretDistributionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/LZ77FactorizationSizeWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
