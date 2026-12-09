@@ -42,11 +42,20 @@ identity `∑_{i < N} ⌊x + i / N⌋ = ⌊N x⌋` (`Int.sum_floor_add_div`).
 
 ## Main results
 
-* `thresholdBit_ne_iff`, `measureReal_thresholdBit_ne_le`: threshold rounding.
-* `abs_gridRound_sub_le`, `floor_sub_div_ne_iff`, `gridRound_ne_iff`,
-  `measureReal_floor_sub_div_ne_le`: random-grid rounding.
+* `measureReal_thresholdBit_ne_le`: a threshold uniform on `[a, b)` separates `x₁` and `x₂` with
+  probability at most `|x₁ - x₂| / (b - a)`.
+* `abs_gridRound_sub_le`: for every offset, the rounded value is within `w / 2` of `x`.
+* `measureReal_floor_sub_div_ne_le`: an offset uniform on `[0, w)` puts `x₁` and `x₂` in different
+  cells with probability at most `|x₁ - x₂| / w`.
+
+## Supporting lemmas
+
+* `thresholdBit_ne_iff`, `floor_sub_div_ne_iff`, `gridRound_ne_iff`: the exact criteria, a
+  threshold or a grid point in `(min x₁ x₂, max x₁ x₂]`, and rounded values that differ exactly
+  when the cells do.
 * `card_thresholdBit_grid_ne_le`, `measureReal_thresholdBit_grid_ne_le`,
-  `card_floor_sub_shift_ne_le`, `measureReal_floor_sub_shift_ne_le`: the discrete versions.
+  `card_floor_sub_shift_ne_le`, `measureReal_floor_sub_shift_ne_le`: the discrete thresholds
+  `a + (b - a) i / N` and shifts `i w / N`, with the bounds up to an additive `1 / N`.
 
 ## Implementation notes
 
@@ -96,15 +105,9 @@ Algorithm 1 (p. 6), which is stated there for the regions `[α_off + i α, α_of
 noncomputable def gridRound (w u x : ℝ) : ℝ :=
   u + ((⌊(x - u) / w⌋ : ℝ) + 1 / 2) * w
 
-/-- **Threshold bits differ exactly when the threshold separates the reals.** For reals `θ`,
-`x₁` and `x₂`, the bits `[x₁ ≥ θ]` and `[x₂ ≥ θ]` differ if and only if
-`min x₁ x₂ < θ ≤ max x₁ x₂`.
-
-Source: R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, "Reproducibility in learning",
-Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2022) (read at
-arXiv, 2201.08430v2), proof of Lemma 3.3 (p. 8), where thresholding the estimates gives the
-exact set unless the threshold falls within the estimation error of a true probability; derived
-here: the exact form. -/
+-- The bits `[x₁ ≥ θ]` and `[x₂ ≥ θ]` differ exactly when `min x₁ x₂ < θ ≤ max x₁ x₂` (derived
+-- here, in exact form, from the proof of Lemma 3.3 of Impagliazzo, Lei, Pitassi and Sorrell,
+-- p. 8).
 theorem thresholdBit_ne_iff (θ x₁ x₂ : ℝ) :
     thresholdBit θ x₁ ≠ thresholdBit θ x₂ ↔ θ ∈ Ioc (min x₁ x₂) (max x₁ x₂) := by
   simp only [thresholdBit, ne_eq, decide_eq_decide, mem_Ioc, le_max_iff, ← not_le, le_min_iff]
@@ -138,6 +141,9 @@ theorem measureReal_thresholdBit_ne_le {a b : ℝ} (hab : a < b) (x₁ x₂ : �
 particular the shifts `i w / N`), the midpoint of the cell of `x` in the grid `u + wℤ` is within
 `w / 2` of `x`.
 
+Source's version: the regions of `[0, 1]`, cut at `0` and `1`, with an offset `α_off` uniform in
+`[0, α]`.
+
 Source: R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, "Reproducibility in learning",
 Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2022) (read at
 arXiv, 2201.08430v2), proof of Theorem 2.3 (p. 7): "Outputting the midpoint of region `r_v` can
@@ -150,15 +156,10 @@ theorem abs_gridRound_sub_le {w : ℝ} (hw : 0 < w) (u x : ℝ) : |gridRound w u
   rw [abs_le, gridRound]
   constructor <;> nlinarith
 
-/-- **Different cells exactly when a grid point separates the reals.** For `w > 0`, an offset
-`u` and reals `x₁` and `x₂`, the cells of `x₁` and `x₂` in the grid `u + wℤ`, of indices
-`⌊(x₁ - u) / w⌋` and `⌊(x₂ - u) / w⌋`, differ if and only if some grid point `u + k w` lies in
-`(min x₁ x₂, max x₁ x₂]`.
-
-Source: R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, "Reproducibility in learning",
-Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2022) (read at
-arXiv, 2201.08430v2), proof of Theorem 2.3 (p. 7): different regions "if some region's endpoint
-is between `v₁` and `v₂`"; derived here: the exact form. -/
+-- For `w > 0`, the cells of `x₁` and `x₂` in the grid `u + wℤ` differ exactly when some grid
+-- point `u + k w` lies in `(min x₁ x₂, max x₁ x₂]` (derived here, in exact form, from the proof
+-- of Theorem 2.3 of Impagliazzo, Lei, Pitassi and Sorrell, p. 7: different regions "if some
+-- region's endpoint is between `v₁` and `v₂`").
 theorem floor_sub_div_ne_iff {w : ℝ} (hw : 0 < w) (u x₁ x₂ : ℝ) :
     ⌊(x₁ - u) / w⌋ ≠ ⌊(x₂ - u) / w⌋ ↔ ∃ k : ℤ, u + k * w ∈ Ioc (min x₁ x₂) (max x₁ x₂) := by
   have key : ∀ (k : ℤ) (y z : ℝ),
@@ -179,14 +180,8 @@ theorem floor_sub_div_ne_iff {w : ℝ} (hw : 0 < w) (u x₁ x₂ : ℝ) :
     obtain ⟨h1, h2⟩ := (key k x₁ x₂).1 hk
     exact (lt_of_lt_of_le h1 h2).ne
 
-/-- **Rounded values differ exactly when the cells differ.** For `w > 0`, an offset `u` and
-reals `x₁` and `x₂`, the midpoints of the cells of `x₁` and `x₂` in the grid `u + wℤ` differ if
-and only if the cell indices `⌊(x₁ - u) / w⌋` and `⌊(x₂ - u) / w⌋` do.
-
-Source: R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, "Reproducibility in learning",
-Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2022) (read at
-arXiv, 2201.08430v2), proof of Theorem 2.3 (p. 7): "rSTAT outputs different values for the two
-runs if and only if `v₁` and `v₂` are in different regions". -/
+-- For `w > 0`, the rounded values of `x₁` and `x₂` differ exactly when their cells do (the proof
+-- of Theorem 2.3 of Impagliazzo, Lei, Pitassi and Sorrell, p. 7).
 theorem gridRound_ne_iff {w : ℝ} (hw : 0 < w) (u x₁ x₂ : ℝ) :
     gridRound w u x₁ ≠ gridRound w u x₂ ↔ ⌊(x₁ - u) / w⌋ ≠ ⌊(x₂ - u) / w⌋ := by
   rw [gridRound, gridRound]
@@ -270,14 +265,8 @@ theorem measureReal_floor_sub_div_ne_le {w : ℝ} (hw : 0 < w) (x₁ x₂ : ℝ)
   gcongr
   exact ENNReal.toReal_le_of_le_ofReal (abs_nonneg _) hle
 
-/-- **Discrete thresholds: the count.** For `a < b`, `N : ℕ` and reals `x₁` and `x₂`, at most
-`N |x₁ - x₂| / (b - a) + 1` of the `N` thresholds `a + (b - a) i / N`, `0 ≤ i < N`, give `x₁`
-and `x₂` different bits.
-
-Source: derived here, for the thresholds of R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell,
-"Reproducibility in learning", Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of
-Computing (STOC 2022) (read at arXiv, 2201.08430v2), proof of Lemma 3.3 (p. 8), which are drawn
-there from a continuous interval. -/
+-- At most `N |x₁ - x₂| / (b - a) + 1` of the thresholds `a + (b - a) i / N`, `0 ≤ i < N`,
+-- separate `x₁` and `x₂` (derived here; the source draws its thresholds from an interval).
 theorem card_thresholdBit_grid_ne_le {a b : ℝ} (hab : a < b) (N : ℕ) (x₁ x₂ : ℝ) :
     ((Finset.univ.filter fun i : Fin N =>
         thresholdBit (a + (b - a) * i / N) x₁ ≠ thresholdBit (a + (b - a) * i / N) x₂).card : ℝ) ≤
@@ -329,14 +318,8 @@ theorem card_thresholdBit_grid_ne_le {a b : ℝ} (hab : a < b) (N : ℕ) (x₁ x
     _ ≤ β - α + 1 := hfloor
     _ = N * |x₁ - x₂| / (b - a) + 1 := by rw [hβα]
 
-/-- **Discrete thresholds: the probability.** For `a < b`, `N ≥ 1` and reals `x₁` and `x₂`, a
-threshold `a + (b - a) i / N` with `i` uniform in `{0, …, N - 1}` gives `x₁` and `x₂` different
-bits with probability at most `|x₁ - x₂| / (b - a) + 1 / N`.
-
-Source: derived here, for the thresholds of R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell,
-"Reproducibility in learning", Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of
-Computing (STOC 2022) (read at arXiv, 2201.08430v2), proof of Lemma 3.3 (p. 8), which are drawn
-there from a continuous interval. -/
+-- A threshold `a + (b - a) i / N` with `i` uniform in `{0, …, N - 1}` separates `x₁` and `x₂`
+-- with probability at most `|x₁ - x₂| / (b - a) + 1 / N` (derived here).
 theorem measureReal_thresholdBit_grid_ne_le {a b : ℝ} (hab : a < b) {N : ℕ} (hN : 0 < N)
     (x₁ x₂ : ℝ) :
     (uniformOn (univ : Set (Fin N))).real
@@ -375,15 +358,9 @@ private lemma sum_floor_sub_div (y : ℝ) {N : ℕ} (hN : 0 < N) :
     field_simp
   rw [hmul, Int.floor_sub_intCast]
 
-/-- **Discrete shifts: the count.** For `w > 0`, `N : ℕ` and reals `x₁` and `x₂`, at most
-`N |x₁ - x₂| / w + 1` of the `N` shifts `u = i w / N`, `0 ≤ i < N`, put `x₁` and `x₂` in different
-cells of the grid `u + wℤ` (different indices `⌊(x₁ - u) / w⌋` and `⌊(x₂ - u) / w⌋`). The proof
-sums the differences of the cell indices with Hermite's identity.
-
-Source: derived here, for the offsets of R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell,
-"Reproducibility in learning", Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of
-Computing (STOC 2022) (read at arXiv, 2201.08430v2), Algorithm 1 (p. 6), which are drawn there
-from a continuous interval. -/
+-- At most `N |x₁ - x₂| / w + 1` of the shifts `u = i w / N`, `0 ≤ i < N`, put `x₁` and `x₂` in
+-- different cells of the grid `u + wℤ`; the proof sums the differences of the cell indices with
+-- Hermite's identity (derived here; the source draws its offset from an interval).
 theorem card_floor_sub_shift_ne_le {w : ℝ} (hw : 0 < w) (N : ℕ) (x₁ x₂ : ℝ) :
     ((Finset.univ.filter fun i : Fin N =>
         ⌊(x₁ - i * w / N) / w⌋ ≠ ⌊(x₂ - i * w / N) / w⌋).card : ℝ) ≤
@@ -430,15 +407,8 @@ theorem card_floor_sub_shift_ne_le {w : ℝ} (hw : 0 < w) (N : ℕ) (x₁ x₂ :
         exact_mod_cast hsum
     _ ≤ N * |x₁ - x₂| / w + 1 := hfloor
 
-/-- **Discrete shifts: the probability.** For `w > 0`, `N ≥ 1` and reals `x₁` and `x₂`, a shift
-`u = i w / N` with `i` uniform in `{0, …, N - 1}` puts `x₁` and `x₂` in different cells of the
-grid `u + wℤ` (different indices `⌊(x₁ - u) / w⌋` and `⌊(x₂ - u) / w⌋`) with probability at most
-`|x₁ - x₂| / w + 1 / N`.
-
-Source: derived here, for the offsets of R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell,
-"Reproducibility in learning", Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of
-Computing (STOC 2022) (read at arXiv, 2201.08430v2), Algorithm 1 (p. 6), which are drawn there
-from a continuous interval. -/
+-- A shift `u = i w / N` with `i` uniform in `{0, …, N - 1}` puts `x₁` and `x₂` in different
+-- cells of the grid `u + wℤ` with probability at most `|x₁ - x₂| / w + 1 / N` (derived here).
 theorem measureReal_floor_sub_shift_ne_le {w : ℝ} (hw : 0 < w) {N : ℕ} (hN : 0 < N)
     (x₁ x₂ : ℝ) :
     (uniformOn (univ : Set (Fin N))).real
