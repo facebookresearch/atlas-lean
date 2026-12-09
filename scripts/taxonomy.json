@@ -2601,6 +2601,7 @@
   "WantedExt/TheoryOfComputation/ApproximateRankWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized and DAG-like Lifting"},
   "WantedExt/TheoryOfComputation/ArrayInsertionPSystemEmptinessWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "P systems with array insertion"},
   "WantedExt/TheoryOfComputation/BellantoniCookWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "The classes P, NP and coNP"},
+  "WantedExt/TheoryOfComputation/BennettGillWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Proof Complexity Bounds and Barrier Frontiers", "folder": "proof-complexity-and-barrier-frontiers"},
   "WantedExt/TheoryOfComputation/BinPackingApproximationWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "WantedExt/TheoryOfComputation/BilinearSystemsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
   "WantedExt/TheoryOfComputation/BinaryGrammarTerminationWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Probabilistic context-free grammars"},
