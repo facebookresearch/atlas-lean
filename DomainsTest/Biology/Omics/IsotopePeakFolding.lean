@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.IsotopePeakFolding
+public import Domains.Biology.Omics.IsotopePeakFolding
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -24,9 +24,9 @@ Source for the folding model: Böcker et al., *SIRIUS*, §3.3.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.IsotopePeakFolding
+namespace DomainsTest.Biology.Omics.IsotopePeakFolding
 
-open Domains.Biology.Bioinformatics.IsotopePeakFolding
+open Domains.Biology.Omics.IsotopePeakFolding
 open Finset
 
 noncomputable section
@@ -79,4 +79,4 @@ example : (entry (foldPrefix (carbon.pattern.prefix 1) (carbon.pattern.prefix 1)
 
 end
 
-end DomainsTest.Biology.Bioinformatics.IsotopePeakFolding
+end DomainsTest.Biology.Omics.IsotopePeakFolding
