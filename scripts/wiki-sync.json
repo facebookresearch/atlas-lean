@@ -196495,6 +196495,7 @@
 "WantedExt.Physics.minimumEffort_intercept_proportionalNavigation": "717daab7786cdcb1",
 "WantedExt.Physics.minkowskiBilin": "14e5637d81ca2059",
 "WantedExt.Physics.minkowskiQuad": "84b87adf7c741e57",
+"WantedExt.Physics.minkowski_conformalDiagram": "db202293ea799296",
 "WantedExt.Physics.minkowski_conformal_compactification": "dd69aa8094a9236b",
 "WantedExt.Physics.minkowski_hermitian_parametrisation": "555b653ec0113082",
 "WantedExt.Physics.monteCarlo_canonicalAverage": "f3d27697773b994f",
