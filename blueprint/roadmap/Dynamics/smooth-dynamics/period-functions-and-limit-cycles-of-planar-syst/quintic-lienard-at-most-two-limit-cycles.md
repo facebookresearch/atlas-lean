@@ -1,16 +1,12 @@
-# At most two limit cycles in the quintic Liénard model
+# At most two limit cycles in the quintic Liénard model, as a statement
 
-For every real polynomial $F$ of degree at most five, the system $\dot x=y-F(x),\ \dot y=-x$ has at most two limit cycles. A periodic orbit is the image of a nonconstant solution $z:\mathbb R\to\mathbb R^2$ solving the differential equation at all times, with some period $T>0$. Its image $C$ is a limit cycle if some open set containing $C$ contains no other complete periodic-orbit image. Count distinct images, not times, parameterizations or periods. There are no restrictions on signs, parity or hyperbolicity, and the zero polynomial is included.
+For a real polynomial $F$, a periodic orbit of the system $\dot x=y-F(x),\ \dot y=-x$ is the image of a nonconstant solution $z:\mathbb R\to\mathbb R^2$ solving the differential equation at all times, with some period $T>0$. Its image $C$ is a limit cycle if some open set containing $C$ contains no other complete periodic-orbit image. This is the statement that for every real polynomial $F$ of degree at most five, the system has at most two limit cycles, counting distinct images, not times, parameterizations or periods. There are no restrictions on signs, parity or hyperbolicity, and the zero polynomial is included.
 
-## Depends on
-The autonomous planar polynomial vector field, the global solution convention and isolation of a periodic image in an open containing set.
-
-## Proof depends on
-A return-map or equivalent planar analysis bounding all distinct isolated cycles, including degenerate polynomial coefficients and nonhyperbolic cycles.
-
-## Expansion
-Derive the relevant return-map expression and establish a root-counting/sign-change bound that respects orbit images and possible degenerate cases. This does not assert uniform boundedness for all planar polynomial vector fields.
+Lins, de Melo and Pugh conjectured in 1977 that the classical Liénard equation of degree $n\ge3$ has at most $\lfloor(n-1)/2\rfloor$ limit cycles. Li and Llibre (2012) proved the case $n=4$, recalled the counterexamples of Dumortier, Panazzolo and Roussarie for $n=7$ and of De Maesschalck and Dumortier for $n\ge6$, and wrote that only the case $n=5$, the statement here, then remained open. A proof of the statement here has been claimed in an OpenAI preprint, "Two limit cycles for quintic Liénard systems" (24 September 2026).
 
 ## Sources
 
-- OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/QuinticLienard.lean#L39-L43) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/143.md).
+- Formal development in the openai/math repository at commit 3344da59: the statement `OAI.QuinticLienard.main` in the challenge file [lean/ComparatorChallenges/QuinticLienard.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/QuinticLienard.lean#L39-L42) (its first conjunct; the second asserts that some such system has exactly two limit cycles), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/QuinticLienard.json), which permits only the axioms propext, Quot.sound and Classical.choice.
+- [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/143.md)
+- C. Li and J. Llibre, *Uniqueness of limit cycles for Liénard differential equations of degree four*, Journal of Differential Equations 252 (2012), 3142–3162, <https://www.sciencedirect.com/science/article/pii/S002203961100461X>: abstract and Section 1; read in the authors' copy, <https://ddd.uab.cat/pub/artpub/2012/gsduab_3055/joudifequ_a2012v252p3142preprint.pdf>.
+- OpenAI, *Two limit cycles for quintic Liénard systems* (24 September 2026, released in the openai/math repository), Theorem 1.1, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/two-limit-cycles-for-quintic-lienard-systems-September-24-2026/two-limit-cycles-for-quintic-lienard-systems-September-24-2026.pdf). The source is a preprint; no published version is listed.
