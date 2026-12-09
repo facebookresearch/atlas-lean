@@ -1,12 +1,12 @@
 # Regular boundary charts for the planar Gamma time constant
 
-The statement that, with independent measurable Gamma weights of shape $a>0$ and rate $b>0$ on unoriented nearest-neighbor edges of $\mathbb Z^2$, there exists a deterministic norm $\mu$ with the [directional passage-time limit](directional-time-constant-for-planar-gamma-weights.md) and [Fréchet differentiability away from the origin](frechet-differentiability-of-the-planar-gamma-time-constant.md) for which the following chart property also holds.
+On a probability space, with independent measurable Gamma weights of shape $a>0$ and rate $b>0$ on unoriented nearest-neighbor edges of $\mathbb Z^2$, there exists a deterministic norm $\mu$ with the [directional passage-time limit](directional-time-constant-for-planar-gamma-weights.md) and [Fréchet differentiability away from the origin](frechet-differentiability-of-the-planar-gamma-time-constant.md) for which the following chart property also holds.
 
-Put $S=\partial\{z\in\mathbb R^2:\mu(z)\le1\}$. The chart property is that for each $v\in S$ there are an open set $U\subseteq\mathbb R^2$ containing $v$, a $C^1$ map $\gamma:\mathbb R\to\mathbb R^2$ with $\gamma'(t)\ne0$ for every $t\in\mathbb R$, and a function $\theta:\mathbb R^2\to\mathbb R$ continuous on $U$, such that
+Put $S=\partial\{z\in\mathbb R^2:\mu(z)\le1\}$. For each $v\in S$ there are an open set $U\subseteq\mathbb R^2$ containing $v$, a $C^1$ map $\gamma:\mathbb R\to\mathbb R^2$ with $\gamma'(t)\ne0$ for every $t\in\mathbb R$, and a function $\theta:\mathbb R^2\to\mathbb R$ continuous on $U$, such that
 
 $$\gamma(\mathbb R)\subseteq S\cap U,\qquad \theta(\gamma(t))=t\ (t\in\mathbb R),\qquad \gamma(\theta(z))=z\ (z\in S\cap U).$$
 
-The inverse condition makes the image exactly $S\cap U$. The statement asks for one norm witnessing the directional limit, differentiability, and charts; it makes no strict convexity claim.
+One norm witnesses the directional limit, differentiability, and charts; no strict convexity claim is made.
 
 ## Depends on
 
@@ -15,8 +15,6 @@ The inverse condition makes the image exactly $S\cap U$. The statement asks for 
 ## Proof depends on
 
 - [Fréchet differentiability of the planar Gamma time constant](frechet-differentiability-of-the-planar-gamma-time-constant.md)
-
-A regular-level-set and local parametrization argument for the differentiable norm. The analytic step would have to use differentiability of that very norm and supply the inverse on the full chart neighborhood.
 
 ## Expansion
 
@@ -33,3 +31,4 @@ Separate the regularity and nonvanishing derivative on the unit level from const
 ## Sources
 
 - [Accompanying manuscript: Strict convexity and differentiability of the planar exponential first-passage limit shape](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strict-convexity-and-differentiability-of-the-planar-exponential-first-passage-limit-shape-September-24-2026/main.pdf). The source is a preprint; no published version is listed.
+- Proved in the openai/math formal development ([OAI.GammaFPP.gamma_differentiability](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/GammaPassage/Differentiability.lean), commit fd4aeeb2), checked with Comparator v4.34.0 against the challenge statement lean/ComparatorChallenges/GammaPassage.lean, permitting only the axioms propext, Quot.sound and Classical.choice; certificate record (run of 2026-10-10): [cert-machine, openai-math-kernel.json, GammaPassage row](https://github.com/carlostoledo1891/cert-machine/blob/250a6ce116bcb511254582ec10ee91667dfb8a8c/certs/openai-math-kernel.json).
