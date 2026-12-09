@@ -9,22 +9,13 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Domains.Biology.Physiology.HuxleyMoments
 
 @[expose] public section
 
 namespace WantedExt.Biology.HuxleyMomentEquationsWanted
 
-open MeasureTheory Filter Topology
-
-/-- **Raw moments of the Huxley attachment field.** The raw moment
-`M_k(t) = ∫ x, x^k n(x,t)` of the attachment field. -/
-noncomputable def rawMoment (n : ℝ → ℝ → ℝ) (k : ℕ) (t : ℝ) : ℝ :=
-  ∫ x : ℝ, x ^ k * n x t
-
-/-- **Binding moments of the Huxley attachment rate.** The binding moment
-`b_k = ∫ x, x^k f(x)`. -/
-noncomputable def bindingMoment (f : ℝ → ℝ) (k : ℕ) : ℝ :=
-  ∫ x : ℝ, x ^ k * f x
+open MeasureTheory Filter Topology Domains.Biology.Physiology.HuxleyMoments
 
 /-- **Exact moment equation of the Huxley crossbridge model.** Let `n` be the attachment
 field, `v` the shortening velocity, `f` and `g` the binding and unbinding rates, `k` the
