@@ -26336,6 +26336,7 @@
   "WantedExt/Biology/RollingCarpetWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models"},
   "WantedExt/Biology/RootedSpeciesTreeIdentifiabilityWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/SARIIqSqReproductionNumberWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers"},
+  "WantedExt/Biology/SBayesRWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/SEIARDAnnuityWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/SEIRDropletFomiteWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers", "folder": "compartmental-models-and-reproduction-numbers"},
   "WantedExt/Biology/SEIRFinalSizeWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers"},
