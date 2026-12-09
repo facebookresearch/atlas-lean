@@ -25667,6 +25667,7 @@
   "WantedExt/Analysis/UnivalentClassSShared": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Classical problems on univalent functions"},
   "WantedExt/Analysis/ValidationConfidenceIntervalMetricWanted": {"to": "Analysis/numerical-analysis", "title": "Simulation verification and validation"},
   "WantedExt/Analysis/ValidationConfidenceIntervalWanted": {"to": "Analysis/numerical-analysis", "title": "Simulation verification and validation"},
+  "WantedExt/Analysis/VanDerCorputOscillatoryIntegralWanted": {"to": "Analysis/harmonic-analysis", "title": "Oscillatory integrals, Fourier restriction, and Kakeya bounds", "folder": "oscillatory-integrals-and-restriction"},
   "WantedExt/Analysis/VanishingPowerSumRunsErdosProblem974Wanted": {"to": "Analysis/inequalities", "title": "Turán's power sum method"},
   "WantedExt/Analysis/VariableOrderNeighbourhoodsWanted": {"to": "Analysis/distributions", "title": "Spaces of test functions"},
   "WantedExt/Analysis/ViscositySolution/ComparisonHopfLaxWanted": {"to": "Analysis/partial-differential-equations", "title": "Viscosity solutions of Hamilton–Jacobi equations"},
