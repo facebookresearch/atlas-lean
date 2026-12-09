@@ -16,16 +16,12 @@ public import Mathlib.Topology.MetricSpace.Sequences
 
 /-! # Parameter-independent pieces of the Case I.1 one-step argument (JQ §4.3)
 
-* `sellQuantile_eq_of_eqOn_tail` (locality): a larger curve that agrees with `r` on `[q₀, 1]`
-  sells every price `p` with `sellQuantile r p ≥ q₀` with the same probability. A raise of a
-  curve on quantiles below `q₀` changes anonymous pricing only above the price `r(q₀)/q₀`.
-* `eventually_sellQuantile_lt` (upper semicontinuity under uniform convergence): if curves
-  `rₙ → r` uniformly on `[0, 1]` and prices `pₙ → p`, then eventually
-  `sellQuantile rₙ pₙ < sellQuantile r p + ε`. No density or atom assumption; buying at equality.
-* `eventually_apRevenue_lt`: the anonymous revenue `p (1 - ∏ᵢ (1 - sellQuantile rᵢ p))` is jointly
-  upper semicontinuous under uniform convergence of each buyer's curve.
-* `hull` with `le_hull`, `hull_zero`, `hull_le_add`: the concave hull of `r` and `(0, c)` lies
-  between `r` and `r + (c - r(0))`, so raises converge uniformly as `c ↓ r(0)`. -/
+* `eventually_apCurve_lt` gives an upper bound on curve-level anonymous revenue along uniformly
+  convergent continuous curves with nonnegative intercepts and prices tending to a positive limit.
+* `eventually_tail` gives a uniform bound at high prices when the sum of the limiting intercepts
+  is less than one.
+* `eventually_raise_feasible` combines this with strict slack above a positive cutoff and
+  eventual feasibility below it. -/
 
 open MeasureTheory Set Filter Topology
 open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
@@ -33,25 +29,6 @@ open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 namespace MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing
 
 variable {r s : ℝ → ℝ}
-
-/-! ## Locality -/
-
-/- If `s ≥ r` agrees with `r` on `[q₀, 1]`, prices with `sellQuantile r p ≥ q₀` sell equally. -/
-theorem sellQuantile_eq_of_eqOn_tail (h0 : 0 ≤ r 0)
-    (hle : ∀ q ∈ Icc (0 : ℝ) 1, r q ≤ s q) {q₀ : ℝ} (heq : ∀ q ∈ Icc q₀ 1, s q = r q) {p : ℝ}
-    (hp : q₀ ≤ sellQuantile r p) : sellQuantile s p = sellQuantile r p :=
-  sellQuantile_eq_of_eqOn_Icc h0 hle heq hp
-
-/-! ## Upper semicontinuity -/
-
-/- **Upper semicontinuity of the selling quantile.** -/
-theorem eventually_sellQuantile_lt {ι : Type*} {l : Filter ι} {R : ι → ℝ → ℝ} {P : ι → ℝ}
-    (hc : ContinuousOn r (Icc 0 1)) (h0 : 0 ≤ r 0)
-    (hR : ∀ ε > 0, ∀ᶠ n in l, ∀ q ∈ Icc (0 : ℝ) 1, |R n q - r q| < ε) {p : ℝ}
-    (hP : Tendsto P l (𝓝 p)) (hR0 : ∀ n, 0 ≤ R n 0) (hRc : ∀ n, ContinuousOn (R n) (Icc 0 1))
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in l, sellQuantile (R n) (P n) < sellQuantile r p + ε :=
-  eventually_sellQuantile_lt_add hc h0 hR hP hR0 hRc hε
 
 /-! ## Anonymous revenue of an instance given by curves -/
 
@@ -96,7 +73,7 @@ theorem eventually_apCurve_lt {N : ℕ} {ι : Type*} {l : Filter ι} {R : ι →
   set δ := ε / (4 * (p + ε) * (N + 1))
   have hδ : 0 < δ := by positivity
   have hs : ∀ i, ∀ᶠ n in l, sellQuantile (R n i) (P n) < sellQuantile (rr i) p + δ :=
-    fun i => eventually_sellQuantile_lt (hc i) (h0 i) (hR i) hP (fun n => hR0 n i)
+    fun i => eventually_sellQuantile_lt_add (hc i) (h0 i) (hR i) hP (fun n => hR0 n i)
       (fun n => hRc n i) hδ
   have hall : ∀ᶠ n in l, ∀ i, sellQuantile (R n i) (P n) < sellQuantile (rr i) p + δ :=
     eventually_all.mpr hs
