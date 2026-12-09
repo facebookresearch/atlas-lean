@@ -21,14 +21,14 @@ As an immediate corollary for $n = 2$ (**Hodge index theorem**), the intersectio
 
 - [Hard Lefschetz theorem for compact Kähler manifolds](hard-lefschetz-theorem-for-kahler-manifolds.md)
 - [Hodge decomposition on compact Kähler manifolds](hodge-decomposition-on-compact-kahler-manifolds.md)
-- [Poincaré duality in de Rham cohomology](../../../Geometry/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-poincare-duality.md)
+- [Poincaré duality in de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-poincare-duality.md)
 
 ## Proof depends on
 
 - [Hard Lefschetz theorem for compact Kähler manifolds](hard-lefschetz-theorem-for-kahler-manifolds.md)
 - [Lefschetz operators and the $\mathfrak{sl}_2$-action on differential forms](kahler-lefschetz-operators-and-sl2-action.md)
 - [Hodge decomposition on compact Kähler manifolds](hodge-decomposition-on-compact-kahler-manifolds.md)
-- [Poincaré duality in de Rham cohomology](../../../Geometry/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-poincare-duality.md)
+- [Poincaré duality in de Rham cohomology](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-poincare-duality.md)
 
 ## Sources
 

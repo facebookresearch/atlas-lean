@@ -18,4 +18,4 @@ Polyhedral combinatorics of matroids and submodular functions: matroid independe
 - [Matroid partition theorem](../matroid-partition-theorem/README.md): covering and partitioning into independent sets.
 - [Submodular optimization](../submodular-optimization/README.md): Lovász extension, submodular minimization, and continuous greedy maximization.
 - [Greedy algorithms and matroids](../../../ComputerScience/greedy-algorithms-and-matroids/README.md): Rado–Edmonds greedy characterization and matroid union.
-- [Total dual integrality](../../../Geometry/convex-geometry/total-dual-integrality/README.md): TDI systems and the Edmonds–Giles vertex integrality theorem.
+- [Total dual integrality](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/README.md): TDI systems and the Edmonds–Giles vertex integrality theorem.
