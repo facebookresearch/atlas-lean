@@ -1,6 +1,6 @@
 # General topology
 
-Point-set topology of topological and metric spaces: connectedness, separation and cardinal invariants, homogeneous spaces, direct and inverse limits of spaces, restricted products, and dimension theory.
+Point-set topology of topological and metric spaces: connectedness, separation and cardinal invariants, homogeneous spaces, direct and inverse limits of spaces, restricted products, dimension theory, and Brouwer's invariance of domain and of dimension.
 
 - [Bounded components of the complement](bounded-components-of-the-complement/README.md)
 - [Connectedness](connectedness/README.md)
