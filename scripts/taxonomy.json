@@ -2328,6 +2328,7 @@
   "WantedExt/Geometry/FinslerSphereTwoOrInfinityAMR149Problem0001Wanted": {"to": "Geometry/riemannian-geometry", "title": "Finsler metrics"},
   "WantedExt/Geometry/FourPointFiveDistancesErdosProblem135Wanted": {"to": "Geometry/discrete-geometry", "title": "Four points determining at least five distances"},
   "WantedExt/Geometry/GallaiTriangleLineArrangementErdosProblem209Wanted": {"to": "Geometry/discrete-geometry", "title": "Gallai triangles in line arrangements"},
+  "WantedExt/Geometry/GergonnePointWanted": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Incircle and excircles"},
   "WantedExt/Geometry/InscribedRegularOctahedronWanted": {"to": "Geometry/euclidean-geometry/solid-and-spherical", "title": "Regular octahedra inscribed in embedded spheres"},
   "WantedExt/Geometry/IntegralHeptagonGeneralPositionAMR38Problem0008Wanted": {"to": "Geometry/discrete-geometry", "title": "Integral heptagons in general position"},
   "WantedExt/Geometry/JointsThreeHalvesAIMCombinatoricsProblem250Wanted": {"to": "Geometry/discrete-geometry", "title": "The joints problem"},
