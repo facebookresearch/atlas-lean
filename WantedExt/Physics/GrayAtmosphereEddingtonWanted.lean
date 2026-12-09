@@ -34,7 +34,9 @@ temperature is `T 0 = 2 ^ (-1 / 4 : ℝ) * Teff`.
 
 Source: S. Srinivasan, [*Stellar Atmospheres*][srinivasan], lecture notes, Instituto de
 Radioastronomía y Astrofísica, Universidad Nacional Autónoma de México (2020), Lecture 05, slides
-"Grey atmospheres" and "The Eddington approximation(s)".
+4, 7, 8, 9 and 10 ("Moments for some standard Iν(μ)", "Grey atmospheres", "Moments of the RT
+equation for GLPP atmospheres", "The Eddington approximation(s)", "GLPP + Edd. Application #1:
+Temperature Stratification").
 
 [srinivasan]: https://www.irya.unam.mx/gente/s.srinivasan/Teaching/Stellar_Atmospheres2020/Lecture05.pdf -/
 public theorem_wanted grayAtmosphere_eddington (J H K S : ℝ → ℝ) (hJ : ContDiffOn ℝ 1 J (Ici 0))
