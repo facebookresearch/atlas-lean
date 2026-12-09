@@ -148,6 +148,8 @@ def pushoutIdentityIso (e : FramedSquareZeroExtension S M) :
       ((pushoutIdentityHom e).hom ≫ (pushoutIdentityInv e).hom) =
         (pushoutRelativeHom e LinearMap.id).hom ≫ 𝟙 _
     rw [← Category.assoc, pushoutIdentityHom_comp_hom, Category.id_comp, Category.comp_id]
+    simpa only [pushoutIdentityInv] using
+      RelativeHom.toHom_hom (pushoutRelativeHom e LinearMap.id)
   inv_hom_id := by
     apply Hom.ext
     exact pushoutIdentityHom_comp_hom e
@@ -174,7 +176,8 @@ theorem pushoutCompositionInv_comp_hom (e : FramedSquareZeroExtension S M)
   pushoutDesc_comp_hom e (ψ.comp φ)
     ((pushoutRelativeHom e φ).comp (pushoutRelativeHom (e.pushout φ) ψ))
 
-private theorem pushoutCompositionMiddle_comp_inv (e : FramedSquareZeroExtension S M)
+/-- The middle comparison followed by the reverse map is the canonical second inclusion. -/
+theorem pushoutCompositionMiddle_comp_inv (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (ψ : N.carrier →ₗ[↥S] P.carrier) :
     (pushoutCompositionMiddle e φ ψ).comp (RelativeHom.ofHom (pushoutCompositionInv e φ ψ)) =
       pushoutRelativeHom (e.pushout φ) ψ := by
@@ -219,10 +222,18 @@ def pushoutReframeIso (e : FramedSquareZeroExtension S M)
   inv := pushoutReframeInv e α
   hom_inv_id := by
     apply pushoutHom_ext e α.toLinearMap
-    change (pushoutRelativeHom e α.toLinearMap).hom ≫
-        ((pushoutReframeHom e α).hom ≫ (pushoutReframeInv e α).hom) =
-      (pushoutRelativeHom e α.toLinearMap).hom ≫ 𝟙 _
-    rw [← Category.assoc, pushoutReframeHom_comp_hom, Category.id_comp, Category.comp_id]
+    let c : e.E ⟶ (e.pushout α.toLinearMap).E := (pushoutRelativeHom e α.toLinearMap).hom
+    let a : (e.pushout α.toLinearMap).E ⟶ e.E := (pushoutReframeHom e α).hom
+    let i : e.E ⟶ (e.pushout α.toLinearMap).E := (pushoutReframeInv e α).hom
+    change c ≫ (a ≫ i) = c ≫ 𝟙 (e.pushout α.toLinearMap).E
+    have hcomp : c ≫ a = 𝟙 e.E := pushoutReframeHom_comp_hom e α
+    have hi : i = c := rfl
+    calc
+      c ≫ (a ≫ i) = (c ≫ a) ≫ i := (Category.assoc _ _ _).symm
+      _ = (𝟙 e.E) ≫ i := congrArg (fun q : e.E ⟶ e.E => q ≫ i) hcomp
+      _ = i := Category.id_comp i
+      _ = c := hi
+      _ = c ≫ 𝟙 (e.pushout α.toLinearMap).E := (Category.comp_id c).symm
   inv_hom_id := by
     apply Hom.ext
     exact pushoutReframeHom_comp_hom e α
@@ -286,11 +297,26 @@ def pushoutFunctorReframeIso (α : M.carrier ≃ₗ[↥S] N.carrier) :
   NatIso.ofComponents (fun e => pushoutReframeIso e α) (by
     intro e f h
     apply pushoutHom_ext e α.toLinearMap
-    change (pushoutRelativeHom e α.toLinearMap).hom ≫
-        ((pushoutMap α.toLinearMap h).hom ≫ (pushoutReframeHom f α).hom) =
-      (pushoutRelativeHom e α.toLinearMap).hom ≫ ((pushoutReframeHom e α).hom ≫ h.hom)
-    rw [← Category.assoc, pushoutMap_comp_hom, Category.assoc,
-      pushoutReframeHom_comp_hom, Category.comp_id, ← Category.assoc,
-      pushoutReframeHom_comp_hom, Category.id_comp])
+    let c : e.E ⟶ (e.pushout α.toLinearMap).E := (pushoutRelativeHom e α.toLinearMap).hom
+    let d : f.E ⟶ (f.pushout α.toLinearMap).E := (pushoutRelativeHom f α.toLinearMap).hom
+    let p : (e.pushout α.toLinearMap).E ⟶ (f.pushout α.toLinearMap).E :=
+      (pushoutMap α.toLinearMap h).hom
+    let a : (e.pushout α.toLinearMap).E ⟶ e.E := (pushoutReframeHom e α).hom
+    let b : (f.pushout α.toLinearMap).E ⟶ f.E := (pushoutReframeHom f α).hom
+    let h₀ : e.E ⟶ f.E := h.hom
+    change c ≫ (p ≫ b) = c ≫ (a ≫ h₀)
+    have hp : c ≫ p = h₀ ≫ d := pushoutMap_comp_hom α.toLinearMap h
+    have he : c ≫ a = 𝟙 e.E := pushoutReframeHom_comp_hom e α
+    have hf : d ≫ b = 𝟙 f.E := pushoutReframeHom_comp_hom f α
+    calc
+      c ≫ (p ≫ b) = (c ≫ p) ≫ b := (Category.assoc _ _ _).symm
+      _ = (h₀ ≫ d) ≫ b :=
+        congrArg (fun q : e.E ⟶ (f.pushout α.toLinearMap).E => q ≫ b) hp
+      _ = h₀ ≫ (d ≫ b) := Category.assoc _ _ _
+      _ = h₀ ≫ 𝟙 f.E := congrArg (fun q : f.E ⟶ f.E => h₀ ≫ q) hf
+      _ = h₀ := Category.comp_id h₀
+      _ = (𝟙 e.E) ≫ h₀ := (Category.id_comp h₀).symm
+      _ = (c ≫ a) ≫ h₀ := congrArg (fun q : e.E ⟶ e.E => q ≫ h₀) he.symm
+      _ = c ≫ (a ≫ h₀) := Category.assoc _ _ _)
 
 end CommAlgCat.FramedSquareZeroExtension

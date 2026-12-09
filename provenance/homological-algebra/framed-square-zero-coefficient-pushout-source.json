@@ -14,16 +14,16 @@
   "source_files": [
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Pushout.lean",
-      "bytes": 7090,
-      "lines": 160,
-      "sha256": "c5f856ca54705787b2392593645de8b6d427a541a58476cb3c3aefba32a6752a",
+      "bytes": 8193,
+      "lines": 182,
+      "sha256": "28df8d9dce31cadb4612a291bb77ff75e51d32bc419fab4cdfea2d4a37865a98",
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PushoutBaer.lean",
-      "bytes": 15937,
-      "lines": 328,
-      "sha256": "ea975d060abcea24b9055d763ddadf08dfe7f656a2824831c60a503204858c54",
+      "bytes": 18560,
+      "lines": 370,
+      "sha256": "f36eaa4d69d96037e95300b4894aebfd489735151c129b69cb4a4240bd3f0eb5",
       "role": "producer"
     },
     {
@@ -42,9 +42,9 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PushoutNaturality.lean",
-      "bytes": 15270,
-      "lines": 296,
-      "sha256": "c8ba80633f53e937e2abf619ef5110106b3168c151b85915754fdf3a6a0927a7",
+      "bytes": 16796,
+      "lines": 322,
+      "sha256": "b396b5aa9dd3eb72fb9391e8b158b2fe5fe62342d76061277564de9b5dd00763",
       "role": "producer"
     },
     {
@@ -56,9 +56,9 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PushoutUniversal.lean",
-      "bytes": 19035,
-      "lines": 388,
-      "sha256": "777582e443b03366481d7f40318020a2ac6f9431294599a9bca1b121798d4f8e",
+      "bytes": 21022,
+      "lines": 420,
+      "sha256": "a70f1834af65c927905332a69bb016193b0995a2a6301cd147994448776cf6e5",
       "role": "producer"
     },
     {
