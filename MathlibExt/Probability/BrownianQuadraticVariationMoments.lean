@@ -56,7 +56,7 @@ private `memLp_sq_gaussianReal` repeats the Hölder-exponent argument of the pri
 * G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
   revised 15 February 2023, Section 2.8, p. 63.
 * D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of
-  Kansas, Section 3.1, proof of Proposition 3.2, p. 11 (read in the Wayback Machine's copy of
+  Kansas, Section 3.1, proof of Proposition 3.2, p. 12 (read in the Wayback Machine's copy of
   9 September 2025 of the author's posting `nualart.ku.edu/Course.pdf`).
 -/
 
@@ -248,7 +248,7 @@ $$\operatorname{Var}\Big[\sum_{k < n} \big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2\Big]
 where $2T^2/0 = 0$.
 
 Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of
-Kansas, Section 3.1, proof of Proposition 3.2, p. 11, which shows for a Brownian motion and every
+Kansas, Section 3.1, proof of Proposition 3.2, p. 12, which shows for a Brownian motion and every
 subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$ that the variables
 $\xi_j = (B_{t_{j+1}} - B_{t_j})^2 - (t_{j+1} - t_j)$ are independent and centered, with
 $\mathbb E\big[\big(\sum_j \xi_j\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$, here for $t_j = jT/n$; G.
@@ -283,7 +283,7 @@ $$\mathbb E\Big[\Big(\sum_{k < n} \big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2 - T\Big)
 = \frac{2T^2}{n}.$$
 
 Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of
-Kansas, Section 3.1, proof of Proposition 3.2, p. 11, which computes
+Kansas, Section 3.1, proof of Proposition 3.2, p. 12, which computes
 $\mathbb E\big[\big(\sum_j (B_{t_{j+1}} - B_{t_j})^2 - t\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$
 for a Brownian motion and every subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$, here for
 $t_j = jT/n$; G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's
@@ -312,7 +312,7 @@ an explicit rate for the convergence of these quadratic sums to $T$ in $L^2$.
 
 Source: derived here, from `IsPreBrownianReal.integral_sum_sq_increment_uniformMesh_sub_sq`, the
 square of this distance, which D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture
-notes, University of Kansas, Section 3.1, proof of Proposition 3.2, p. 11, computes for a Brownian
+notes, University of Kansas, Section 3.1, proof of Proposition 3.2, p. 12, computes for a Brownian
 motion and every subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$, and which G. F. Lawler,
 *Stochastic Calculus: An Introduction with Applications*, author's draft, last revised 15 February
 2023, Section 2.8, p. 63, gives as $\operatorname{Var}[Q_n] = 2/n$ for $T = 1$. -/
@@ -349,7 +349,7 @@ Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, 
 revised 15 February 2023, Section 2.8, p. 63, which states for $T = 1$ that the normalized squared
 increments are independent, each distributed as $Z^2$ for a standard normal $Z$, and that
 $\mathbb E[Q_n] = 1$ and $\operatorname{Var}[Q_n] = 2/n$; D. Nualart, *Malliavin Calculus and Normal
-Approximations*, lecture notes, University of Kansas, Section 3.1, proof of Proposition 3.2, p. 11,
+Approximations*, lecture notes, University of Kansas, Section 3.1, proof of Proposition 3.2, p. 12,
 which computes
 $\mathbb E\big[\big(\sum_j (B_{t_{j+1}} - B_{t_j})^2 - t\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$
 for a Brownian motion and every subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$; derived here:
