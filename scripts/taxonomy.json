@@ -29932,6 +29932,7 @@
   "WantedExt/Probability/BrownianBridgeWanted": {"to": "Probability/stochastic-calculus", "title": "Strong Markov property and reflection principle"},
   "WantedExt/Probability/CardyConformalCrossingWanted": {"to": "Probability/percolation", "title": "Conformal invariance of critical planar percolation", "folder": "conformal-invariance-of-percolation"},
   "WantedExt/Probability/CauchySelfNormalizedBoundAIMProbabilityProblem23Wanted": {"to": "Probability/martingales", "title": "Self-normalized bounds for symmetric random walks"},
+  "WantedExt/Probability/ComplementaryPermutationCosetCapsWanted": {"to": "Probability/markov-chains", "title": "Card shuffling and cutoff"},
   "WantedExt/Probability/ConvexSubGaussianComparisonWanted": {"to": "Probability/concentration-inequalities", "title": "Convex comparison under sub-Gaussian tails"},
   "WantedExt/Probability/CriticalSitePercolationExplorationWanted": {"to": "Probability/percolation", "title": "Conformal invariance of critical planar percolation"},
   "WantedExt/Probability/DirectedConfigurationMeeting": {"to": "Biology/coalescent-theory", "title": "Structured coalescent"},
