@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.ComputerScience.RecursionRuleSoundness
+import CSLibExt.Logics.Hoare.RecursionRuleSoundness
 import Mathlib.Data.Set.Insert
 
 /-!
@@ -26,7 +26,7 @@ Source: T. Nipkow, "Hoare logics for recursive procedures and unbounded nondeter
 CSL 2002, LNCS 2471, Sections 2–3.
 -/
 
-namespace MathlibExtTest.ComputerScience.RecursionRuleSoundness
+namespace CSLibExtTest.Logics.Hoare.RecursionRuleSoundness
 
 open Cslib.RecursiveHoare
 
@@ -334,4 +334,4 @@ private theorem recursion_closed_at :
         ⟨fun _ s => s ≤ 1, .call, fun _ s => s ≤ 1⟩ :=
   ⟨exec_rec_call_at, recursion_sound.2⟩
 
-end MathlibExtTest.ComputerScience.RecursionRuleSoundness
+end CSLibExtTest.Logics.Hoare.RecursionRuleSoundness
