@@ -142,7 +142,7 @@ def kernelMap (f : RelativeHom φ e₁ e₂) :
         change e₂.kerIso
             ⟨f.hom ((s • x : ↥e₁.ker) : ↥e₁.E), _⟩ =
           e₂.kerIso (s • (⟨f.hom x.val, _⟩ : ↥e₂.ker))
-        simp only [f.frame, LinearEquiv.map_smul, LinearMap.map_smul, RingHom.id_apply] }
+        simp only [f.frame, LinearEquiv.map_smul, LinearMap.map_smul] }
 
 /-- The kernel map has the original algebra map as its literal underlying value. -/
 @[simp]
@@ -172,8 +172,8 @@ theorem kernelMap_frame_square (f : RelativeHom φ e₁ e₂) :
     letI := e₁.kerMod
     letI := e₂.kerMod
     e₂.kerIso.toLinearMap.comp f.kernelMap = φ.comp e₁.kerIso.toLinearMap := by
-  letI := e₁.kerMod
-  letI := e₂.kerMod
+  let := e₁.kerMod
+  let := e₂.kerMod
   ext x
   exact kernelMap_frame f x
 
@@ -182,9 +182,8 @@ theorem kernelMap_frame_square (f : RelativeHom φ e₁ e₂) :
 theorem kernelMap_id (e : FramedSquareZeroExtension S M) :
     letI := e.kerMod
     (id e).kernelMap = (LinearMap.id : ↥e.ker →ₗ[↥S] ↥e.ker) := by
-  letI := e.kerMod
+  let := e.kerMod
   ext x
-  apply Subtype.ext
   rfl
 
 /-- Induced kernel maps compose as the actual algebra maps do. -/
@@ -193,11 +192,10 @@ theorem kernelMap_comp (f : RelativeHom φ e₁ e₂) (g : RelativeHom ψ e₂ e
     letI := e₂.kerMod
     letI := e₃.kerMod
     (f.comp g).kernelMap = g.kernelMap.comp f.kernelMap := by
-  letI := e₁.kerMod
-  letI := e₂.kerMod
-  letI := e₃.kerMod
+  let := e₁.kerMod
+  let := e₂.kerMod
+  let := e₃.kerMod
   ext x
-  apply Subtype.ext
   rfl
 
 section IdentityCoefficient

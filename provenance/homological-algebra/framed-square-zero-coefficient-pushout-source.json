@@ -49,9 +49,9 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PushoutRing.lean",
-      "bytes": 13571,
-      "lines": 312,
-      "sha256": "72e959b83055bc458d42ec808aa536d01692cdb4a85701c6a8e5116719bef084",
+      "bytes": 14893,
+      "lines": 333,
+      "sha256": "8e29603a715cda7392da00c1fabf23a26aab002898b51f0941b8187b3247b680",
       "role": "producer"
     },
     {
@@ -63,9 +63,9 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/RelativeHom.lean",
-      "bytes": 10128,
-      "lines": 277,
-      "sha256": "b7f986632bb1a5273714ecc9380b84b42452d15bac782b18d05a81ebc183c9e8",
+      "bytes": 10064,
+      "lines": 275,
+      "sha256": "ab1cf8f620a6a482d7619b74984e3e507130085f4f03bff3335875840f8dd6dc",
       "role": "producer"
     },
     {
