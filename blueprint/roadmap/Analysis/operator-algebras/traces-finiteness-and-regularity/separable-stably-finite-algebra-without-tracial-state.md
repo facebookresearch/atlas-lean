@@ -6,10 +6,10 @@ Haagerup (2014) proved that "all 2-quasitraces on a unital exact C*-algebra are 
 
 ## Expansion
 
-Separate the finite tuple certificate (column sum the unit and row sum strictly below the unit) from its tracial obstruction. Transfer the obstruction by pulling tracial states back along the quotient map, and then verify the separable extraction retains the obstruction and all positive-size matrix finiteness conditions.
+- Add pages, each with its source (the OpenAI preprint cited below), for: a nonzero separable unital $C^*$-algebra in which every isometry in every positive-size matrix algebra is unitary; the absence of a normalized tracial positive linear functional on that algebra.
 
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.KaplanskyConsequences.stable_finiteness_bundle` in the challenge file [lean/ComparatorChallenges/KaplanskyStableFiniteness.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KaplanskyStableFiniteness.lean#L237-L241), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KaplanskyStableFiniteness.json), which permits only the axioms propext, Quot.sound and Classical.choice; this page states its third conjunct, `TraceFreeStablyFinite`.
-- U. Haagerup, *Quasitraces on exact C\*-algebras are traces*, C. R. Math. Rep. Acad. Sci. Canada 36 (2014), 67–92: abstract; read in [arXiv:1403.7653](https://arxiv.org/abs/1403.7653).
+- U. Haagerup, *Quasitraces on exact C\*-algebras are traces*, C. R. Math. Rep. Acad. Sci. Canada 36 (2014), 67–92 (published version not read): abstract; read in [arXiv:1403.7653](https://arxiv.org/abs/1403.7653).
 - OpenAI, *A counterexample to Kaplansky's quasitrace conjecture and failure of tensor-product stable finiteness* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-counterexample-to-Kaplanskys-quasitrace-conjecture-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
