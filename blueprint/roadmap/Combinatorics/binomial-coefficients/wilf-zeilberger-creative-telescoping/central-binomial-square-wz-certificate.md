@@ -16,7 +16,7 @@ $$
 
 Then:
 
-1. **Certificate relation and removable boundary singularity:** For all integers $n \ge 0$ and $0 \le k \le n$, the denominator $2(2n + 1)(n + 1 - k)^2$ is strictly positive and $G(n, k) = R(n, k)\, F(n, k)$ holds identically, since $k\binom{n}{k} = (n + 1 - k)\binom{n}{k - 1}$ for $1 \le k \le n$ and $R(n, 0) = G(n, 0) = 0$. At $k = n + 1$, where $R(n, k)$ has a pole and $F(n, n + 1) = 0$, the cancelled binomial formula assigns the nonzero removable-singularity value $G(n, n + 1) = -\frac{n + 1}{2(2n + 1)\binom{2n}{n}} = -F(n + 1, n + 1)$. For $n = 3$, the certificate values are $R(3, 1) = -5/63$, $R(3, 2) = -4/7$, and $R(3, 3) = -27/7$.
+1. **Certificate relation and removable boundary singularity:** For all integers $n \ge 0$ and $0 \le k \le n$, the denominator $2(2n + 1)(n + 1 - k)^2$ is strictly positive and $G(n, k) = R(n, k)\, F(n, k)$ holds identically, since $k\binom{n}{k} = (n + 1 - k)\binom{n}{k - 1}$ for $1 \le k \le n$ and $R(n, 0) = G(n, 0) = 0$. At $k = n + 1$, where $R(n, k)$ has a pole and $F(n, n + 1) = 0$, the cancelled binomial formula assigns the nonzero removable-singularity value $G(n, n + 1) = -\frac{n + 1}{2(2n + 1)\binom{2n}{n}} = -F(n + 1, n + 1)$.
 2. **Exact WZ identity on $\mathbb{N} \times \mathbb{Z}$:** For all $n \ge 0$ and $k \in \mathbb{Z}$,
 
 $$

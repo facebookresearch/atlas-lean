@@ -1,13 +1,12 @@
 # Wilf–Zeilberger pairs and creative telescoping
 
-Certified proof theory for definite hypergeometric summation: proper hypergeometric terms, Wilf–Zeilberger pairs and rational certificates, finite-support telescoping, WZ duality, the worked central-binomial capstone with truncated-boundary obstruction, Sister Celine's method, and Zeilberger's fast creative telescoping algorithm.
+Certified proof theory for definite hypergeometric summation: proper hypergeometric terms, Wilf–Zeilberger pairs and rational certificates, finite-support telescoping, WZ duality, the worked central-binomial capstone, Sister Celine's method, and Zeilberger's fast creative telescoping algorithm.
 
 - [Proper hypergeometric term](proper-hypergeometric-term.md)
 - [Wilf–Zeilberger pair and rational certificate](wilf-zeilberger-pair.md)
 - [Finite-support Wilf–Zeilberger telescoping theorem](wz-compact-support-telescoping-theorem.md)
 - [Companion identity and duality for Wilf–Zeilberger pairs](wz-companion-and-dual-identities.md)
 - [Wilf–Zeilberger certificate for the central binomial square sum](central-binomial-square-wz-certificate.md)
-- [Nonzero boundary remainder in truncated central-binomial WZ telescoping](central-binomial-truncated-wz-boundary-obstruction.md)
 - [Sister Celine's theorem on k-free recurrences for proper hypergeometric terms](sister-celine-k-free-recurrence-existence.md)
 - [Sister Celine's recurrence theorem for definite hypergeometric sums](sister-celine-definite-sum-recurrence.md)
 - [Creative telescoping pair (Z-pair)](creative-telescoping-pair.md)

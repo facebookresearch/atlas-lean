@@ -16,7 +16,7 @@ $$
 E_i(n) = \sum_{k \in I(n+i) \setminus I(n)} F(n + i, k) - \sum_{k \in I(n) \setminus I(n+i)} F(n + i, k), \qquad I(m) = \{k \in \mathbb{Z} : A(m) \le k \le B(m)\}.
 $$
 
-In particular, whenever natural boundary vanishing holds ($G(n, B(n) + 1) = G(n, A(n)) = 0$ and $F(n + i, k) = 0$ outside $I(n + i)$ on all boundary-difference indices), the right-hand side vanishes identically and $S(n)$ satisfies the homogeneous recurrence $\sum_{i=0}^{I} a_i(n)\, S(n + i) = 0$.
+In particular, whenever $G(n, B(n) + 1) = G(n, A(n)) = 0$ and $F(n + i, k) = 0$ for every $0 \le i \le I$ and every $k$ that lies in exactly one of $I(n)$ and $I(n + i)$, every $E_i(n)$ vanishes, the right-hand side vanishes identically and $S(n)$ satisfies the homogeneous recurrence $\sum_{i=0}^{I} a_i(n)\, S(n + i) = 0$.
 
 ## Depends on
 
