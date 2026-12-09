@@ -121974,6 +121974,7 @@
 "MathlibExt.Logic.RandomFunctionalPigeonholeResolutionWanted.longRefutationProbability": "835838c443c7d16e",
 "MathlibExt.Logic.RandomFunctionalPigeonholeResolutionWanted.randomFunctionalPigeonholeResolutionLength": "f472de4f5ff9452b",
 "MathlibExt.Logic.RandomFunctionalPigeonholeResolutionWanted.resolution_length_lower_bound": "8e30d4bfadaf77b0",
+"MathlibExt.Logic.ResolutionRefutationWanted.resolutionRefutation": "ff2f3cefa9e558b0",
 "MathlibExt.Logic.ScalarPresburgerArithmeticWanted.RealFunction": "46e5287644ed5cbc",
 "MathlibExt.Logic.ScalarPresburgerArithmeticWanted.RealRelation": "12f98675a8554138",
 "MathlibExt.Logic.ScalarPresburgerArithmeticWanted.ScalarPresburgerPresentation": "30d3fe7463217b93",
