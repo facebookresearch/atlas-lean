@@ -20,7 +20,9 @@ Initially the TLBs are empty.
 
 Both disciplines are needed. Without shootdown, a core may keep using a translation to a frame that has been reassigned. Without tags or flushes, the virtual page 10 of process $P_1$, mapped to frame 100, and the same virtual page of $P_2$, mapped to frame 170, are indistinguishable in the TLB.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Paged address translation](paged-address-translation.md)
 
