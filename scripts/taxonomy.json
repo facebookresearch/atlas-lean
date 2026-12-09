@@ -16194,6 +16194,7 @@
   "MathlibExt/Combinatorics/Additive/BalogSzemerediGowers": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Freiman and Balog–Szemerédi–Gowers theorems"},
   "MathlibExt/Combinatorics/Additive/Basis": {"to": "Combinatorics/additive-combinatorics/additive-bases", "title": "Asymptotic additive bases"},
   "MathlibExt/Combinatorics/Additive/BhSet": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "B_h-sets"},
+  "MathlibExt/Combinatorics/Additive/BohrSet": {"to": "Combinatorics/additive-combinatorics/progressions-dense-sets", "title": "Bohr sets and Bourgain's quantitative Roth bound", "folder": "bohr-sets-and-quantitative-roth"},
   "MathlibExt/Combinatorics/Additive/BoseChowlaSubgroup": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "Difference bases"},
   "MathlibExt/Combinatorics/Additive/BoseSet": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "Constructions of thick B_h-sets"},
   "MathlibExt/Combinatorics/Additive/BoundedSubsequenceSums": {"to": "Combinatorics/additive-combinatorics/zero-sum-subset-sums", "title": "Subset sums with a bounded number of terms"},
