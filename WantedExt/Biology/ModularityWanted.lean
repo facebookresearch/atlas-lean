@@ -18,14 +18,15 @@ namespace WantedExt.Biology.ModularityWanted
 
 open scoped BigOperators
 
-/-- **Modularity of a partition of a nearest-neighbour cell graph.** For cells indexed by
-`Fin n`, a supplied nonnegative symmetric adjacency matrix `A`, cluster labels `c`, and
-resolution `γ > 0`, modularity is the real number
-`Q = (1 / twoM) * ∑ i, ∑ j, (A i j - γ * (k i * k j / twoM)) * δ(c i, c j)`,
-where `k i = ∑ j, A i j`, `twoM = ∑ i, ∑ j, A i j`, and `δ` is `1` for equal labels and `0`
-otherwise. Require `twoM > 0` so both denominators are nonzero. Labels need decidable equality
-but need not be surjective. The adjacency matrix is supplied; embedding, normalization and
-nearest-neighbour selection are contextual inputs rather than part of this definition.
+/-- **Modularity of a partition of a nearest-neighbour cell graph.** For cells indexed by `Fin n`, a
+supplied nonnegative symmetric adjacency matrix `A`, cluster labels `c`, and resolution `γ > 0`,
+modularity is the real number
+$Q = \frac{1}{2m} \sum_{i,j} \left(A_{ij} - \gamma \frac{k_i k_j}{2m}\right) \delta(c_i, c_j)$,
+where $k_i = \sum_j A_{ij}$, $2m = \sum_{i,j} A_{ij}$ (`twoM`), and $\delta(c_i, c_j)$ is $1$ for
+equal labels and $0$ otherwise. Require $2m > 0$ so both denominators are nonzero. Labels need
+decidable equality but need not be surjective. The adjacency matrix is supplied; embedding,
+normalization and nearest-neighbour selection are contextual inputs rather than part of this
+definition.
 
 Sources: M. D. Luecken and F. J. Theis, "Current best practices in single-cell RNA-seq
 analysis: a tutorial", Molecular Systems Biology 15 (2019), e8746, "Clustering",
@@ -33,7 +34,8 @@ https://doi.org/10.15252/msb.20188746;
 M. E. J. Newman and M. Girvan, "Finding and evaluating community structure in networks",
 Physical Review E 69 (2004), 026113;
 J. Reichardt and S. Bornholdt, "Statistical mechanics of community detection",
-Physical Review E 74 (2006), 016110. -/
+Physical Review E 74 (2006), 016110, Eqs. (2) and (10) (resolution $\gamma$, summed over
+$i \neq j$) and Eq. (16) ($\gamma = 1$), authors' copy https://arxiv.org/abs/cond-mat/0603718. -/
 public def_wanted modularity (n : ℕ) (A : Fin n → Fin n → ℝ)
     (_hA : ∀ i j, 0 ≤ A i j) (_hSymm : ∀ i j, A i j = A j i)
     (_hTotal : 0 < ∑ i, ∑ j, A i j)
