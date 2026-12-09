@@ -8,13 +8,15 @@ then
 
 $$A_0 + \sum_{i=1}^n \delta_i A_i \succeq 0 \qquad \text{for all } \delta \text{ with } |\delta_i| \le \eta.$$
 
-For fixed $A_0, \dots, A_n$ the conditions are affine in $(\eta, W_1, \dots, W_n)$, so the largest certified $\eta$ is found by one semidefinite program.
+For fixed $A_0, \dots, A_n$ the map $(\eta, W_1, \dots, W_n) \mapsto \bigl(\eta,\ A_0 - \sum_{i=1}^n W_i,\ (W_i + \eta A_i)_{i},\ (W_i - \eta A_i)_{i}\bigr)$ is affine, and the set of all $(\eta, W_1, \dots, W_n)$ with $\eta \ge 0$ and symmetric $W_i$ that satisfy the displayed conditions is convex.
 
-**Application to parameter regions.** In the semidefinite relaxation of steady-state data consistency, only the matrices $Q_i$ depend on the rate constants, and affinely. Around a nominal point $k^0$ with half-widths $\Delta k_j$, write $\delta_j = (k_j - k_j^0)/\Delta k_j$ and
+**Application to parameter regions.** In the semidefinite relaxation of steady-state data consistency, only the symmetric matrices $Q_i$ depend on the rate constants, and affinely: around a nominal point $k^0$ with half-widths $\Delta k_j \ge 0$,
 
-$$Q_i(k) = Q_i^0 + \sum_j Q_{ij}\, \delta_j\, \Delta k_j .$$
+$$Q_i(k) = Q_i^0 + \sum_j (k_j - k_j^0)\, Q_{ij},$$
 
-Fix dual multipliers $(\gamma, \lambda, r, S)$ with $\gamma > 0$ that certify infeasibility at $k^0$. The dual matrix inequality is then an LMI of the form $A_0 + \sum_j \delta_j A_j \succeq 0$, and the Lemma yields a factor $\eta$ such that the same multipliers remain dual feasible on the whole box $|k_j - k_j^0| \le \eta\, \Delta k_j$. Every parameter vector in that box is therefore inconsistent with the steady-state data.
+with $Q_i^0$ and $Q_{ij}$ symmetric; when every $\Delta k_j > 0$ this is $Q_i^0 + \sum_j Q_{ij}\, \delta_j\, \Delta k_j$ with $\delta_j = (k_j - k_j^0)/\Delta k_j$.
+
+Fix multipliers $(\gamma, \lambda, r, S)$ with $\gamma > 0$ that are dual feasible for zero objective at $Q^0$, let $A_0 = -\bigl(\gamma e_1 e_1^\top + \sum_i \lambda_i Q_i^0 + e_1 (L^\top r)^\top + (L^\top r) e_1^\top + L^\top S L\bigr)$ be their dual slack matrix at $Q^0$, and let $A_j = -\Delta k_j \sum_i \lambda_i Q_{ij}$. If $\eta > 0$ and symmetric matrices $W_j$ satisfy the conditions of the Lemma for these $A_0$ and $A_j$, then for every $k$ in the box $|k_j - k_j^0| \le \eta\, \Delta k_j$ the same multipliers are dual feasible at $Q(k)$, and both the semidefinite relaxation and the original data-consistency problem are infeasible at $Q(k)$: every parameter vector in that box is inconsistent with the steady-state data.
 
 ## Expansion
 
@@ -26,7 +28,7 @@ whose right side is a sum of positive semidefinite matrices with nonnegative coe
 
 The classification algorithm repeatedly picks an unexplored parameter point, solves the dual problem there, and, if a certificate exists, grows the surrounding box while dual feasibility holds, then removes the box from the search space and adds it to the inconsistent set. Unlike grid sampling, a single small SDP discards a full-dimensional region, and no feasible parameter can be missed by falling between grid points. Certified boxes grow with distance from the feasible region, so the maximal perturbation $\eta$ also indicates promising search directions. When no parameter of a candidate mechanism survives, the model structure is rejected; in a branched enzymatic pathway this discriminates whether a metabolite cooperatively activates one conversion, since the model without that effect requires an implausibly large measurement tolerance to fit the data.
 
-## Depends on
+Statement prerequisites:
 
 - [Semidefinite relaxation for steady-state data consistency](semidefinite-relaxation-for-steady-state-data-consistency.md)
 

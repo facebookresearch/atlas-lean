@@ -23,6 +23,9 @@ counterexample to Kourovka Notebook Problem 11.20.
 
 Commutators use the Kourovka–Hall convention `[x, y] = x⁻¹ y⁻¹ x y`. The formal commutators are
 ordered by weight with a linear order on their codes to break ties.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `KOU-11.20`), CC BY 4.0.
 -/
 
 @[expose] public section
@@ -112,15 +115,15 @@ private theorem bracketCode_injective : Function.Injective bracketCode := by
       exact congrArg₂ Bracket.comm (ihLeft hst.1) (ihRight hst.2)
 
 /--
-**Equal commutators of basic commutators do not determine their entries.** The Gaglione–Spellman
-claim on equal commutators of basic commutators (Kourovka Problem 11.20) is false: writing
-$[x, y] = x^{-1} y^{-1} x y$, there are a linearly ordered type $\alpha$, a linear order $<$ on the
-formal commutators in the letters $\alpha$ that orders the letters as in $\alpha$ and puts formal
-commutators of smaller weight first, formal commutators $a$ and $b$ such that the formal commutator
-$[a, b]$ is basic for $<$, and elements $c$ and $d$ of the free group $F(\alpha)$, each of the form
-$[x, y]$ with $x, y \in F(\alpha)$, such that $[\bar a, \bar b] = [c, d]$ in $F(\alpha)$, where
-$\bar a$ and $\bar b$ are the values of $a$ and $b$ in $F(\alpha)$, but $\bar a \ne c$ or
-$\bar b \ne d$.
+**Negation of the Gaglione–Spellman basic commutator claim (Kourovka 11.20), as a statement.** The
+Gaglione–Spellman claim on equal commutators of basic commutators (Kourovka Problem 11.20) is false:
+writing $[x, y] = x^{-1} y^{-1} x y$, there are a linearly ordered type $\alpha$, a linear order $<$
+on the formal commutators in the letters $\alpha$ that orders the letters as in $\alpha$ and puts
+formal commutators of smaller weight first, formal commutators $a$ and $b$ such that the formal
+commutator $[a, b]$ is basic for $<$, and elements $c$ and $d$ of the free group $F(\alpha)$, each
+of the form $[x, y]$ with $x, y \in F(\alpha)$, such that $[\bar a, \bar b] = [c, d]$ in
+$F(\alpha)$, where $\bar a$ and $\bar b$ are the values of $a$ and $b$ in $F(\alpha)$, but
+$\bar a \ne c$ or $\bar b \ne d$.
 
 Source: E. I. Khukhro and V. D.
 Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue,

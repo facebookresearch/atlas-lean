@@ -5,4 +5,4 @@
 - [Monotone zmultiples inv factorial](monotone-zmultiples-inv-factorial.md)
 - [I Sup zmultiples inv factorial](i-sup-zmultiples-inv-factorial.md)
 - [Is Empty rat add Equiv](is-empty-rat-add-equiv.md)
-- [Refutation of Scottish Book Problem 62](mazur-ulam62-refuted.md)
+- [Negation of Scottish Book Problem 62, as a statement](mazur-ulam62-refuted.md)
