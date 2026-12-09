@@ -23,6 +23,6 @@ Infinite groups defined by torsion and finiteness conditions: Burnside problems 
 - [Quasi-finite groups](quasi-finite-groups/README.md)
 - [Sylow bases of locally finite groups](sylow-bases-of-locally-finite-groups/README.md)
 - [Weak chain conditions on subgroups](weak-chain-conditions-on-subgroups/README.md)
-- [An infinite finitely presented periodic Steinberg group](characteristic-two-periodic-steinberg-group.md)
+- [An infinite finitely presented periodic Steinberg group, as a statement](characteristic-two-periodic-steinberg-group.md)
 - [An infinite finitely presented periodic group](infinite-finitely-presented-periodic-group.md)
 - [Decision problems in Burnside varieties](decision-problems-in-burnside-varieties/README.md)
