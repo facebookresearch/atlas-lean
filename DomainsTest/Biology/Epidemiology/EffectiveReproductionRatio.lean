@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.EffectiveReproductionRatio
+public import Domains.Biology.Epidemiology.EffectiveReproductionRatio
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -28,11 +28,11 @@ Source: B. Tang, N. L. Bragazzi, Q. Li, S. Tang, Y. Xiao and J. Wu,
 PMCID PMC7029158.
 -/
 
-namespace DomainsTest.Biology.EffectiveReproductionRatio
+namespace DomainsTest.Biology.Epidemiology.EffectiveReproductionRatio
 
 open scoped Matrix
 open MathlibExt.Biology.Epidemiology.NextGenerationMatrix
-open Domains.Biology.EffectiveReproductionRatio
+open WantedExt.Biology.EffectiveReproductionRatioWanted
 
 private theorem initial_ratio (S : ℝ) (hS : 0 ≤ S) :
     R0 (!![0, S / 2, S / 4; 0, 0, 0; 0, 0, 0] : Matrix (Fin 3) (Fin 3) ℝ)
@@ -129,4 +129,4 @@ private theorem positive_time_subthreshold :
   have hratio : u / (8 * d) + u / 16 < 1 := by linarith
   exact ⟨hr.1, hr.2.mp hratio⟩
 
-end DomainsTest.Biology.EffectiveReproductionRatio
+end DomainsTest.Biology.Epidemiology.EffectiveReproductionRatio
