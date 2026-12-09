@@ -1,11 +1,10 @@
 # Asymmetric $[a, b]$-protocols
 
-For $f : X \times Y \to \{0, 1\}$, an *$[a, b]$-protocol* is a (deterministic or public-coin randomized) two-party communication protocol in which, on every input, Alice (holding $x \in X$) sends at most $a$ bits in total and Bob (holding $y \in Y$) sends at most $b$ bits in total. A rectangle $A \times B$ with $A \subseteq X$, $B \subseteq Y$ is a *$1$-rectangle* if $f \equiv 1$ on it.
+An *$[a, b]$-protocol* is a deterministic two-party communication protocol, with Alice holding $x \in X$ and Bob holding $y \in Y$, in which, on every input pair, Alice sends at most $a$ bits and Bob sends at most $b$ bits. A public-coin protocol is an $[a, b]$-protocol if it is one for every shared random string.
 
-## Depends on
+## Context
 
-- [Deterministic two-party protocol](../deterministic-communication-protocols/protocol.md)
-- [Public-coin randomized protocol](../randomized-communication-protocols/public-coin-protocol.md)
+For $f : X \times Y \to \{0, 1\}$, a rectangle $A \times B$ with $A \subseteq X$, $B \subseteq Y$ is a [`1`-rectangle of a Boolean function](is-one-rectangle.md) if $f \equiv 1$ on it.
 
 ## Sources
 

@@ -39,12 +39,16 @@ values are reduced modulo `2 ^ wordBits m n t C` at every write. Thus the word w
 `O(t + log(m + 1) + log(n + 1))`, with the same uniform constant `C`. Sorted
 coverage lists and the observations at their indexed slots are supplied (`IndexedCoverage`);
 constructing these lists by scanning a dense matrix is a separate preprocessing cost.
-The step bounds include degenerate inputs and recovery, with empty rows represented by the
-default output group. No complementary-haplotype or nonempty-row hypothesis is imposed. Empty
-groups and majority ties are allowed.
+The bound `C * (n + 1) * 2^t * (t + 1)` holds on every input, `n = 0` or `coverage M = 0`
+included. No complementary-haplotype or nonempty-row hypothesis is imposed. Empty groups and
+majority ties are allowed.
 Source: F. Deng, W. Cui and L. Wang, "A highly accurate heuristic algorithm for the haplotype
-assembly problem", BMC Genomics 14(Suppl 2) (2013), S2, Methods, equations 1–4 and Theorem 1,
-https://doi.org/10.1186/1471-2164-14-s2-s2. -/
+assembly problem", BMC Genomics 14(Suppl 2) (2013), S2, Preliminaries (fragment matrix, covering,
+coverage, MEC) and Methods, "A dynamic programming algorithm", equations (3) and (4) and
+Theorem 1, https://doi.org/10.1186/1471-2164-14-s2-s2. The source states its bound as
+`O(n × 2^t × t)` time with no machine model or input representation; it does not prove the
+word-RAM form, the supplied coverage lists, the first-site case or that the recovered solution
+realizes an optimal prefix at every site, as stated here. -/
 theorem_wanted coverage_mec :
     (∀ (m n : ℕ) (M : FragmentMatrix m n) (i : Fin n), i.val = 0 →
       ∀ P ⊆ coveringRows M i, mecPrefix M i P = columnCost M i P) ∧
