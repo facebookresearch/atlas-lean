@@ -29147,6 +29147,7 @@
   "WantedExt/InformationTheory/TwoComplementFIRWanted": {"to": "InformationTheory/signal-processing", "title": "Fixed-point FIR filters"},
   "WantedExt/InformationTheory/UniversalHashingWanted": {"to": "InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality", "title": "Leftover hash lemma: collision probability of the source"},
   "WantedExt/InformationTheory/VoiceOnsetTimeWanted": {"to": "InformationTheory/quantitative-linguistics", "title": "Speech sounds and contrasts"},
+  "WantedExt/LinearAlgebra/CartanDieudonneWanted": {"to": "LinearAlgebra/bilinear-and-quadratic-forms", "title": "Clifford algebras, spin geometry, and geometric algebra", "folder": "clifford-algebras-and-spin-geometry"},
   "WantedExt/LinearAlgebra/CartesianGraphCPCompletionWanted": {"to": "LinearAlgebra/multilinear-algebra", "title": "Cartesian graph regularization for tensor completion"},
   "WantedExt/LinearAlgebra/Matrix/PolarPolynomialIterationWanted": {"to": "LinearAlgebra/matrix-decompositions", "title": "Polar decomposition"},
   "WantedExt/LinearAlgebra/Matrix/PrescribedMarginScalingTriangularWanted": {"to": "LinearAlgebra/special-matrices", "title": "Row-stochastic matrices"},
