@@ -31,10 +31,6 @@
 
 ## Library notes
 
-- [complexity-framework.md](complexity-framework.md): the canonical complexity
-  framework.
-- [logics.md](logics.md): program logics and verification conditions.
-- [specifications.md](specifications.md): relational specifications.
 - [synthetic-geometry-foundations.md](synthetic-geometry-foundations.md):
   mates, Beck–Chevalley, slice pullbacks and generalized elements.
 - [synthetic-geometry-modal-foundations.md](synthetic-geometry-modal-foundations.md):
