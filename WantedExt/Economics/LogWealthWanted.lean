@@ -36,7 +36,7 @@ $\tfrac12 b_0^2 f''(x)-a_0 f'(x)-\delta f(x)=0$ for every $x\ne x_0$, with
 $\tfrac12 b_0^2(d_+-d_-)=-\delta$.
 
 The one-sided derivatives are derivatives within the closed half-lines
-$(-\infty,x_0]$ and $[x_0,\infty)$, respectively; $f''$ is `deriv (deriv f)`.
+$(-\infty,x_0]$ and $[x_0,\infty)$, respectively.
 
 Source: K. Kasa and X. Lei, "Risk, uncertainty, and the dynamics of inequality",
 Journal of Monetary Economics 94 (2018), 60–78, typeset journal article,

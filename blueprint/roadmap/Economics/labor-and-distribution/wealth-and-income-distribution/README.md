@@ -16,3 +16,4 @@ Theory of the cross-sectional distribution of wealth and income: when the tails 
 - [Knowledge spillovers and inequality](knowledge-spillovers-and-inequality/README.md)
 - [Occupational mobility with heterogeneous education costs](occupational-mobility-with-heterogeneous-education-costs/README.md)
 - [Gamma](gamma.md)
+- [Stationary density](stationary-density.md)
