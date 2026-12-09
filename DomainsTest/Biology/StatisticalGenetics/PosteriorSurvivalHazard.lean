@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.PosteriorSurvivalHazard
+public import Domains.Biology.StatisticalGenetics.PosteriorSurvivalHazard
 import Mathlib.Probability.Distributions.Exponential
 import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
@@ -31,7 +31,7 @@ https://doi.org/10.1155/2017/9193630.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.PosteriorSurvivalHazard
+namespace DomainsTest.Biology.StatisticalGenetics.PosteriorSurvivalHazard
 
 open MeasureTheory ProbabilityTheory Set
 open MathlibExt.Biology.StatisticalGenetics.Kinship
@@ -502,4 +502,4 @@ private theorem concrete_posterior :
   refine ⟨prior_carrier, hbase, hπ, hbase_lt, hlt, hS, hw₁, hw₂, hwlt, hazard, hh, ?_, ?_⟩
   · simpa [w, S, Q, μ] using hm 2 (by norm_num) hpos
   · exact ha (by intro t ht; norm_num)
-end DomainsTest.Biology.PosteriorSurvivalHazard
+end DomainsTest.Biology.StatisticalGenetics.PosteriorSurvivalHazard
