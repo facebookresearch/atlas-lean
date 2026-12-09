@@ -2,7 +2,7 @@
 
 For a spherical star in hydrostatic equilibrium with zero surface pressure, three times the volume integral of the pressure equals minus the gravitational energy; for a gas with $P = (\gamma - 1)\rho u$ the star is bound exactly when $\gamma > 4/3$.
 
-Let $\rho$, $m$, $M > 0$, $R$ and $P$ be as in the [lower bound on the central pressure](central-pressure-lower-bound.md): continuous density, mass function $m$, $P(R) = 0$ and $dP/dr = -Gm\rho/r^2$. Define the gravitational energy and the pressure integral
+Let $R > 0$, let $G > 0$ be the gravitational constant, and let $\rho : [0, R] \to [0, \infty)$ be continuous, with mass function $m(r) = \int_0^r 4\pi s^2 \rho(s)\,ds$ and total mass $M = m(R) > 0$. Let the pressure $P : [0, R] \to \mathbb{R}$ be continuously differentiable (one-sided at the ends), with $P(R) = 0$ and hydrostatic equilibrium $dP/dr = -G\,m(r)\,\rho(r)/r^2$ for $0 < r \le R$, as in the [lower bound on the central pressure](central-pressure-lower-bound.md). Define the gravitational energy and the pressure integral
 
 $$
 E_{\mathrm{gr}} = -\int_0^R \frac{G\,m(r)}{r}\,4\pi r^2\rho(r)\,dr, \qquad \int_V P\,dV = \int_0^R 4\pi r^2 P(r)\,dr.
@@ -19,7 +19,7 @@ $$
 
     the total energy is negative if and only if $\gamma > 4/3$, and zero for $\gamma = 4/3$.
 
-3. For a monatomic ideal gas ($\gamma = 5/3$), $E_{\mathrm{int}} = -E_{\mathrm{gr}}/2$ and the total energy is $E_{\mathrm{gr}}/2$.
+3. Under the hypothesis of part 2 with $\gamma = 5/3$ (a monatomic ideal gas), $E_{\mathrm{int}} = -E_{\mathrm{gr}}/2$ and the total energy is $E_{\mathrm{gr}}/2$.
 
 ## Remarks
 

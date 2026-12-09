@@ -425,7 +425,7 @@ would put the page beside the card for an editor to place.
 A folder the importer makes gets a folder page as `generate_wiki` writes one:
 its title, the description of a field or subfield, and the list of its pages and
 folders, in `generate_wiki.subject_tree`'s order whatever the manifest's: a
-field's subfields first, in the taxonomy's order, then its other children, each
+field's or subfield's subfields first, in the taxonomy's order, then its other children, each
 after the siblings whose pages its pages use (`generate_wiki.dependency_order`),
 the rest by title, titles equal up to case by file name. Like `subject_tree`,
 the importer builds the new folders from their children up, so that this order

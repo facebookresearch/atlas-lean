@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.ReporterScalingInvariance
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -18,6 +20,11 @@ On the steady-state instance `τ = 2`, `M = 2`, `P = 6` with `α = 3` and
 `sM = 2` and `sP = 3` solves the system with transcription `2 * τ`, translation rate
 `(3 / 2) * 3` and unchanged degradation rates. The rescaled mRNA and protein both have
 derivative `0` at `t = 0`.
+
+On the decaying instance `τ = 0`, `M(t) = exp (-t)`, `P(t) = t * exp (-t)` with
+`α = δm = δp = 1`, which is not constant, the same scales give the rescaled mRNA the
+derivative `-2 = 2 * (-1)` and the rescaled protein the derivative `3 = 3 * 1` at `t = 0`:
+the original derivatives scaled by `sM` and `sP`.
 
 Sources: B. Finkenstädt, E. A. Heron, M. Komorowski, K. Edwards, S. Tang, C. V. Harper,
 J. R. E. Davis, M. R. H. White, A. J. Millar and D. A. Rand, "Reconstruction of
@@ -94,5 +101,65 @@ example : HasDerivAt (fun t => (3 : ℝ) * p0 t) 0 0 := by
     simp only [m0, p0]
     norm_num
   exact eP ▸ hP
+
+/-- No transcription, `τ₁ = 0`. -/
+private def tau1 : ℝ → ℝ := fun _ => 0
+
+/-- Decaying mRNA abundance `M₁(t) = exp (-t)`. -/
+private noncomputable def m1 : ℝ → ℝ := fun t => Real.exp (-t)
+
+/-- Protein abundance `P₁(t) = t * exp (-t)`, which rises and then decays. -/
+private noncomputable def p1 : ℝ → ℝ := fun t => t * Real.exp (-t)
+
+private theorem hasDerivAt_m1 (t : ℝ) : HasDerivAt m1 (-Real.exp (-t)) t := by
+  have h : HasDerivAt (fun x => Real.exp (-x)) (Real.exp (-t) * -1) t :=
+    (hasDerivAt_neg t).exp
+  rw [show Real.exp (-t) * -1 = -Real.exp (-t) by ring] at h
+  exact h
+
+private theorem hasDerivAt_p1 (t : ℝ) :
+    HasDerivAt p1 (Real.exp (-t) - t * Real.exp (-t)) t := by
+  have h : HasDerivAt (fun y => y * m1 y) (1 * m1 t + t * (-Real.exp (-t))) t :=
+    (hasDerivAt_id' t).mul (hasDerivAt_m1 t)
+  have e : 1 * m1 t + t * (-Real.exp (-t)) = Real.exp (-t) - t * Real.exp (-t) := by
+    simp only [m1]
+    ring
+  rw [e] at h
+  exact h
+
+/-- The decaying instance solves the reporter mean model with `α = δm = δp = 1`. -/
+private theorem decay_isSolution : IsReporterSolution tau1 m1 p1 1 1 1 := by
+  refine ⟨fun t => by simp [tau1], by norm_num, by norm_num, by norm_num, fun t => ⟨?_, ?_⟩⟩
+  · have e : -Real.exp (-t) = tau1 t - 1 * m1 t := by simp [tau1, m1]
+    exact e ▸ hasDerivAt_m1 t
+  · have e : Real.exp (-t) - t * Real.exp (-t) = 1 * m1 t - 1 * p1 t := by simp [m1, p1]
+    exact e ▸ hasDerivAt_p1 t
+
+/-- The original decaying mRNA has derivative `-1` at `t = 0`. -/
+example : HasDerivAt m1 (-1) 0 := by
+  simpa using hasDerivAt_m1 0
+
+/-- With `sM = 2` the rescaled mRNA has derivative `-2 = 2 * (-1)` at `t = 0`. -/
+example : HasDerivAt (fun t => (2 : ℝ) * m1 t) (-2) 0 := by
+  have h := ((rescaled_isReporterSolution tau1 m1 p1 1 1 1 2 3 decay_isSolution
+    (by norm_num) (by norm_num)).2.2.2.2 0).1
+  have e : (fun t => (2 : ℝ) * tau1 t) 0 - 1 * ((fun t => (2 : ℝ) * m1 t) 0) = -2 := by
+    norm_num [tau1, m1]
+  rw [e] at h
+  exact h
+
+/-- The original protein has derivative `1` at `t = 0`. -/
+example : HasDerivAt p1 1 0 := by
+  simpa using hasDerivAt_p1 0
+
+/-- With `sM = 2` and `sP = 3` the rescaled protein has derivative `3 = 3 * 1` at `t = 0`. -/
+example : HasDerivAt (fun t => (3 : ℝ) * p1 t) 3 0 := by
+  have h := ((rescaled_isReporterSolution tau1 m1 p1 1 1 1 2 3 decay_isSolution
+    (by norm_num) (by norm_num)).2.2.2.2 0).2
+  have e : (((3 : ℝ) / 2) * 1) * ((fun t => (2 : ℝ) * m1 t) 0)
+      - 1 * ((fun t => (3 : ℝ) * p1 t) 0) = 3 := by
+    norm_num [m1, p1]
+  rw [e] at h
+  exact h
 
 end DomainsTest.Biology.ReporterScalingInvariance
