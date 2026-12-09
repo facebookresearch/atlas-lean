@@ -79,7 +79,9 @@ parametrizations; the remaining edges, in order, are exactly one traversal of th
 boundary `γ`, using increasing `C¹` reparametrizations fixing `0` and `1` on each interval
 of a finite partition of `[0,1]`. Flux is the sum of the Lebesgue integrals of
 `curl A' (rᵢ) · (∂₁rᵢ × ∂₂rᵢ)` over the squares. The surface need not lie in `U`.
-These explicit patch and boundary conventions specify the surface refinement.
+Feynman, Leighton and Sands derive flux quantization for a current-free path inside a
+superconducting ring. The source does not state the arbitrary-dimensional circulation result
+or the finite-patch surface formulation in this generality.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
 Vol. III, New Millennium Edition, §§21-5 and 21-7,
