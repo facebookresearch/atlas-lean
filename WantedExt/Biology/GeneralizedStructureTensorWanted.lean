@@ -32,6 +32,9 @@ parameter `κ = dispersionParameter ρ = (1 / 4) * ∫ Θ in 0..π, ρ Θ * (sin
 `[0, π]` and the normalization `∫ Θ in 0..π, ρ Θ * sin Θ = 2`; `ρ` is interval integrable on
 `[0, π]` as the source calls it integrable, and integrability of the weighted integrands
 `ρ Θ * sin Θ` and `ρ Θ * (sin Θ)^3` follows since the sine factors are bounded.
+The source also requires its density $\rho(\mathbf{M})$ of fibre orientations $\mathbf{M}$ to obey
+the symmetry requirement $\rho(\mathbf{M}) \equiv \rho(-\mathbf{M})$ (Section 3.4, before equation
+(3.13)); this definition does not assume it.
 
 Source: T. C. Gasser, R. W. Ogden and G. A. Holzapfel, "Hyperelastic modelling of arterial
 layers with distributed collagen fibre orientations", Journal of the Royal Society Interface 3

@@ -10,6 +10,15 @@ The **dispersion parameter** and the **generalized structure tensor** of the fam
 
 $$\kappa = \frac{1}{4} \int_0^\pi \rho(\Theta) \sin^3 \Theta \, d\Theta, \qquad \mathbf{H} = \kappa \mathbf{I} + (1 - 3\kappa) \, \mathbf{a}_0 \otimes \mathbf{a}_0 .$$
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+- "The density function $\rho(\mathbf{M})$ is defined such that $\rho(\mathbf{M}(\Theta, \Phi)) \sin \Theta \, d\Theta \, d\Phi$
+  represents the (normalized) number of fibres with orientations in the range
+  $[(\Theta, \Theta + d\Theta), (\Phi, \Phi + d\Phi)]$, and it has to obey the symmetry requirement
+  $\rho(\mathbf{M}) \equiv \rho(-\mathbf{M})$." (Gasser, Ogden and Holzapfel 2006, Section 3.4, before equation (3.13))
+
 ## Sources
 
 - T. C. Gasser, R. W. Ogden and G. A. Holzapfel, "Hyperelastic modelling of arterial layers with distributed collagen fibre orientations", *Journal of the Royal Society Interface* 3 (2006), 15–35, <https://doi.org/10.1098/rsif.2005.0073>:
