@@ -1,14 +1,16 @@
 # Partial EFX allocation with an unallocated pool
 
-Let $N$ be a finite set of $n$ agents and $M$ a finite set of goods, and let each agent have a monotone valuation $v_i : 2^M \to \mathbb{R}_{\ge 0}$ with $v_i(\emptyset) = 0$. A partial allocation is a tuple $X = (X_1, \dots, X_n)$ of pairwise disjoint subsets of $M$; its pool is $P = M \setminus \bigcup_i X_i$. The partial allocation is EFX if for all agents $i, j$ and every good $g \in X_j$,
+Let $N$ be a finite set of $n$ agents and $M$ a finite set of goods, and let each agent have a monotone valuation $v_i : 2^M \to \mathbb{R}_{\ge 0}$ with $v_i(\emptyset) = 0$. A partial allocation is a tuple $X = (X_1, \dots, X_n)$ of pairwise disjoint subsets of $M$; it need not allocate all goods. The partial allocation is EFX if for all agents $i, j$ and every good $g \in X_j$,
 
 $$
 v_i(X_i) \ge v_i(X_j \setminus \{g\}).
 $$
 
-It is complete if $P = \emptyset$. For $\alpha \in (0, 1]$ it is $\alpha$-EFX if $v_i(X_i) \ge \alpha\, v_i(X_j \setminus \{g\})$ for all such $i, j, g$. Agent $i$ envies the pool if $v_i(P) > v_i(X_i)$.
+## Expansion
 
-## Depends on
+See also: [unallocated pool](unallocated-pool.md), [completeness](is-complete.md), [approximate EFX](is-approx-efx.md), and [envy of the pool](envies-pool.md).
+
+Statement prerequisites:
 
 - [Envy-freeness up to any good](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/is-efx.md)
 

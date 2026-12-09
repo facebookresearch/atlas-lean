@@ -4,5 +4,5 @@
 - [Largest Sidon subset of $\{1, \dots, N\}$ (Erdős Problem 861)](max-sidon-size.md)
 - [Erdős Problem 861, first question](sidon-count-over-two-pow-max-diverges.md)
 - [Erdős Problem 861, second question](sidon-count-exponent-asymptotic.md)
-- [Erdős Problem 861, first question: positive answer](sidon-count-over-two-pow-max-diverges-ho.md)
-- [Erdős Problem 861, second question: negative answer](sidon-count-exponent-asymptotic-refuted.md)
+- [Erdős Problem 861, first question, as a statement](sidon-count-over-two-pow-max-diverges-ho.md)
+- [Negation of Erdős Problem 861, second question, as a statement](sidon-count-exponent-asymptotic-refuted.md)

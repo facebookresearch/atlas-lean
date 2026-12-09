@@ -39,6 +39,8 @@ public import MathlibExt.Analysis.OddWeightedCatalanSeries
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.HalfIntegerShifts
 public import MathlibExt.Analysis.NorlundSeriesTsumOddMulCatalanMulHarmonicSpecial
 public import MathlibExt.Analysis.NorlundSeriesTsumOddHarmonicDivAndCatalanMulHarmonicSpecial
+public import MathlibExt.Analysis.NorlundSeriesTsumNatMulCatalanMulHarmonicSpecial
+public import MathlibExt.Analysis.NorlundSeriesTsumCentralBinomDivChooseMulCentralBinomMulSq
 
 namespace MetaMathlibExt
 
@@ -123,44 +125,6 @@ public theorem_wanted tsum_nat_mul_catalan_mul_harmonic_div_four_pow_mul_binom {
           (2 * Complex.digamma z - Complex.digamma (z + 1 / 2) - Complex.digamma (z - 1 / 2)) +
         z * ∑' j : ℕ, (1 / ((j : ℂ) + z + 1 / 2) ^ 2 + 1 / ((j : ℂ) + z - 1 / 2) ^ 2 -
           2 / ((j : ℂ) + z) ^ 2)
-
-/-- **Special values of the $n$-weighted Catalan–harmonic series.** Let $C_n$ be the $n$-th
-Catalan number, $H_k = \sum_{j=1}^{k} 1/j$ the $k$-th harmonic number and
-$O_k = \sum_{j=1}^{k} 1/(2j-1)$ the $k$-th odd harmonic number. Then
-$$\sum_{n=0}^{\infty} \frac{n\,C_n H_{n+1}}{4^n (n+1)} = \frac{2\pi^2}{3} - 4$$
-and
-$$\sum_{n=0}^{\infty} \frac{n\,O_{n+2}}{(n+1)(2n+1)(2n+3)} =
-\frac{13}{4} - 2\ln 2 - \frac{\pi^2}{6}.$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 7, particular cases and identity (16)
-(`integers-2025-A18-thm-7`). -/
-public theorem_wanted tsum_nat_mul_catalan_mul_harmonic_special :
-    ∑' n : ℕ, (n : ℝ) * catalan n / 4 ^ n * (harmonic (n + 1) : ℝ) / ((n : ℝ) + 1) =
-        2 * Real.pi ^ 2 / 3 - 4 ∧
-      ∑' n : ℕ, (n : ℝ) * (∑ j ∈ Finset.range (n + 2), 1 / (2 * (j : ℝ) + 1)) /
-          (((n : ℝ) + 1) * (2 * n + 1) * (2 * n + 3)) =
-        13 / 4 - 2 * Real.log 2 - Real.pi ^ 2 / 6
-
-/-- **A shifted central binomial series.** For every natural number $h$, with
-$H_h = \sum_{j=1}^{h} \frac{1}{j}$ the $h$th harmonic number,
-$$\sum_{n=0}^{\infty} \frac{\binom{2n}{n}}{\binom{n+h}{h} \binom{2(n+h+1)}{n+h+1} (n + h + 1)^2} =
-\frac{(-1)^h (H_h + 2 \log 2)}{(h + 1) \binom{2(h+1)}{h+1}} -
-\sum_{n=0}^{h-1} \frac{(-1)^{h-n} \binom{h}{n}}{\binom{2(h-n)}{h-n} \binom{2(n+1)}{n+1} (n+1)^2}.$$
-
-After replacing $n$ by $n - h$, the left side is
-$\sum_{n \ge h} \binom{2(n-h)}{n-h} / \bigl(\binom{n}{h} \binom{2(n+1)}{n+1} (n + 1)^2\bigr)$.
-
-Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Corollary 2, identity (20)
-(`integers-2025-A18-cor-2`). -/
-public theorem_wanted tsum_centralBinom_div_choose_mul_centralBinom_mul_sq (h : ℕ) :
-    ∑' n : ℕ, (n.centralBinom : ℝ) /
-        (((n + h).choose h : ℝ) * ((n + h + 1).centralBinom : ℝ) * ((n : ℝ) + h + 1) ^ 2) =
-      (-1) ^ h * ((harmonic h : ℝ) + 2 * Real.log 2) /
-          (((h : ℝ) + 1) * ((h + 1).centralBinom : ℝ)) -
-        ∑ n ∈ Finset.range h, (-1) ^ (h - n) * (h.choose n : ℝ) /
-          (((h - n).centralBinom : ℝ) * ((n + 1).centralBinom : ℝ) * ((n : ℝ) + 1) ^ 2)
 
 /-- **A shifted central binomial series with odd harmonic numbers.** For every natural number $h$,
 write $H_h = \sum_{j=1}^{h} \frac{1}{j}$, $H^{(2)}_h = \sum_{j=1}^{h} \frac{1}{j^2}$ and

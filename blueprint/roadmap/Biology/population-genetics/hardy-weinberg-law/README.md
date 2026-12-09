@@ -28,3 +28,13 @@
 - J. Felsenstein, *Theoretical Evolutionary Genetics* (December 2019), <https://felsenst.github.io/pgbook/pgbook.pdf>:
   p. 240, "Other matrix approaches", at the end of Section V.11, mentions the matrix approach of Bartlett and Haldane
   (1934) to an autotetraploid case in the context of regular systems of inbreeding.
+- [Segregation](segregation.md)
+- [Zygote Frequencies](zygote-frequencies.md)
+
+- [Assortative Step](assortative-step.md)
+
+- [Generation](generation.md)
+
+- [Genotype Weights](genotype-weights.md)
+
+- [Initial Weights](initial-weights.md)

@@ -315,27 +315,45 @@ private lemma areaDensity_measurable (region : Set V3) (hr : MeasurableSet regio
   unfold areaDensity
   exact Measurable.ite (sphereCoordinates_continuous.measurable hr) (by fun_prop) measurable_const
 
+/-- For a measurable region, the area density is integrable over the parameter window
+`(t, t + 2π] × (0, π]`, for every starting longitude `t`. -/
+private lemma areaDensity_integrable_window (region : Set V3) (hr : MeasurableSet region)
+    (t : ℝ) :
+    Integrable (areaDensity region) ((volume.restrict (Set.Ioc t (t + 2 * Real.pi))).prod
+      (volume.restrict (Set.Ioc (0 : ℝ) Real.pi))) := by
+  apply Integrable.of_bound (areaDensity_measurable region hr).aestronglyMeasurable 1
+  exact ae_of_all _ fun p => by
+    unfold areaDensity
+    split_ifs <;> simp [Real.norm_eq_abs, Real.abs_sin_le_one]
+
 open Classical in
 private lemma areaDensity_integrable (region : Set V3) (hr : MeasurableSet region) :
     Integrable (areaDensity region) areaSourceMeasure := by
-  have : IsFiniteMeasure areaSourceMeasure := by unfold areaSourceMeasure; infer_instance
-  apply Integrable.of_bound (areaDensity_measurable region hr).aestronglyMeasurable 1
-  apply Filter.Eventually.of_forall
-  intro p
-  unfold areaDensity
-  split_ifs
-  · simpa only [Real.norm_eq_abs] using Real.abs_sin_le_one p.2
-  · norm_num
+  simpa only [areaSourceMeasure, zero_add] using areaDensity_integrable_window region hr 0
+
+open Classical in
+/-- For a measurable region, the spherical area is the integral of the area density over the
+parameter window `(t, t + 2π] × (0, π]`, for every starting longitude `t`. -/
+private lemma sphericalArea_eq_window_integral (region : Set V3) (hr : MeasurableSet region)
+    (t : ℝ) :
+    sphericalArea region = ∫ p, areaDensity region p
+      ∂(volume.restrict (Set.Ioc t (t + 2 * Real.pi))).prod
+        (volume.restrict (Set.Ioc (0 : ℝ) Real.pi)) := by
+  let g : ℝ → ℝ := fun theta => ∫ phi in (0 : ℝ)..Real.pi, areaDensity region (theta, phi)
+  have hperiod : Function.Periodic g (2 * Real.pi) := by
+    intro theta
+    simp only [g, areaDensity, sphereCoordinates_periodic]
+  rw [integral_prod _ (areaDensity_integrable_window region hr t)]
+  simpa only [g, areaDensity, sphericalArea, zero_add,
+    intervalIntegral.integral_of_le (by linarith [Real.pi_pos] : t ≤ t + 2 * Real.pi),
+    intervalIntegral.integral_of_le (by positivity : (0 : ℝ) ≤ 2 * Real.pi),
+    intervalIntegral.integral_of_le Real.pi_pos.le] using
+      (hperiod.intervalIntegral_add_eq t 0).symm
 
 open Classical in
 private lemma sphericalArea_eq_source_integral (region : Set V3) (hr : MeasurableSet region) :
     sphericalArea region = ∫ p, areaDensity region p ∂areaSourceMeasure := by
-  have hi := areaDensity_integrable region hr
-  symm
-  rw [areaSourceMeasure, integral_prod _ hi]
-  unfold sphericalArea areaDensity
-  simp only [intervalIntegral.integral_of_le (by positivity : (0 : ℝ) ≤ 2 * Real.pi),
-    intervalIntegral.integral_of_le Real.pi_pos.le]
+  simpa only [areaSourceMeasure, zero_add] using sphericalArea_eq_window_integral region hr 0
 
 private lemma analytic_ae_ne_zero (f : ℝ → ℝ) (hf : AnalyticOnNhd ℝ f Set.univ)
     (x : ℝ) (hx : f x ≠ 0) : ∀ᵐ t : ℝ ∂volume, f t ≠ 0 := by
@@ -860,18 +878,9 @@ private theorem sphericalArea_lintegral_longitude (region : Set V3) (hr : Measur
   let mu : Measure (ℝ × ℝ) :=
     (volume.restrict (Set.Ioc t (t + 2 * Real.pi))).prod
       (volume.restrict (Set.Ioc (0 : ℝ) Real.pi))
-  have : IsFiniteMeasure mu := by dsimp [mu]; infer_instance
-  have hi : Integrable (areaDensity region) mu := by
-    apply Integrable.of_bound (areaDensity_measurable region hr).aestronglyMeasurable 1
-    apply Filter.Eventually.of_forall
-    intro p
-    unfold areaDensity
-    split_ifs
-    · simpa only [Real.norm_eq_abs] using Real.abs_sin_le_one p.2
-    · norm_num
+  have hi : Integrable (areaDensity region) mu := areaDensity_integrable_window region hr t
   have hnonneg : 0 ≤ᵐ[mu] areaDensity region := by
-    change ∀ᵐ p ∂(volume.restrict (Set.Ioc t (t + 2 * Real.pi))).prod
-      (volume.restrict (Set.Ioc (0 : ℝ) Real.pi)), 0 ≤ areaDensity region p
+    dsimp only [mu]
     apply (Measure.ae_prod_iff_ae_ae
       (measurableSet_le measurable_const (areaDensity_measurable region hr))).mpr
     apply Filter.Eventually.of_forall
@@ -881,19 +890,6 @@ private theorem sphericalArea_lintegral_longitude (region : Set V3) (hr : Measur
     split_ifs
     · exact Real.sin_nonneg_of_nonneg_of_le_pi hp.1.le hp.2
     · exact le_refl 0
-  let g : ℝ → ℝ := fun theta => ∫ phi in (0 : ℝ)..Real.pi, areaDensity region (theta, phi)
-  have hperiod : Function.Periodic g (2 * Real.pi) := by
-    intro theta
-    simp only [g, areaDensity, sphereCoordinates_periodic]
-  have harea : (∫ p, areaDensity region p ∂mu) = sphericalArea region := by
-    change (∫ p, areaDensity region p
-      ∂(volume.restrict (Set.Ioc t (t + 2 * Real.pi))).prod
-        (volume.restrict (Set.Ioc (0 : ℝ) Real.pi))) = sphericalArea region
-    rw [integral_prod _ hi]
-    simpa only [g, areaDensity, sphericalArea, zero_add,
-      intervalIntegral.integral_of_le (by linarith [Real.pi_pos] : t ≤ t + 2 * Real.pi),
-      intervalIntegral.integral_of_le (by positivity : (0 : ℝ) ≤ 2 * Real.pi),
-      intervalIntegral.integral_of_le Real.pi_pos.le] using hperiod.intervalIntegral_add_eq t 0
   have hlin := ofReal_integral_eq_lintegral_ofReal hi hnonneg
   calc
     _ = ∫⁻ theta in Set.Ioc t (t + 2 * Real.pi), ∫⁻ phi in Set.Ioc (0 : ℝ) Real.pi,
@@ -905,7 +901,7 @@ private theorem sphericalArea_lintegral_longitude (region : Set V3) (hr : Measur
     _ = ∫⁻ p, ENNReal.ofReal (areaDensity region p) ∂mu :=
       (lintegral_prod _
         (ENNReal.measurable_ofReal.comp (areaDensity_measurable region hr)).aemeasurable).symm
-    _ = _ := by rw [← hlin, harea]
+    _ = _ := by rw [← hlin, sphericalArea_eq_window_integral region hr t]
 
 private lemma radial_square_lintegral :
     (∫⁻ r in Set.Ioi (0 : ℝ), if r ≤ 1 then ENNReal.ofReal (r ^ 2) else 0) =
