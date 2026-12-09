@@ -843,8 +843,8 @@ def page_identity(target: str, known: Wiki) -> tuple[dict | None, list[str]]:
         problems.append(f"{target} has more than one annotation row, so no one identity to bind")
     own = annotation.get("extensions", {}).get(sync.OWN)
     if isinstance(own, dict) and "held" in own:
-        problems.append(f"{target} is held back, and unlinked until its declaration is fixed (docs/graph/rules.md, "
-                        "Maintaining articles); a held page is no dependency of an imported page")
+        problems.append(f"{target} is held back, and unlinked until its declaration is fixed (docs/graph/maintaining.md); "
+                        "a held page is no dependency of an imported page")
     identity = {"path": target, "statement_sha256": statement_sha256(page),
                 "annotation_sha256": annotation_sha256(annotation)}
     return identity, problems
