@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.HorvitzThompson
+import Domains.Biology.Epidemiology.HorvitzThompson
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -28,7 +28,7 @@ https://doi.org/10.1093/biomet/asac008.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.HorvitzThompson
+namespace DomainsTest.Biology.Epidemiology.HorvitzThompson
 
 open scoped BigOperators
 open WantedExt.Biology.AverageCausalEffectsWanted
@@ -111,4 +111,4 @@ example :
       probabilities, denseOutcomes, finTwoArrowEquiv]
   exact ⟨h.1.trans hd, h.2.trans hi⟩
 
-end DomainsTest.Biology.HorvitzThompson
+end DomainsTest.Biology.Epidemiology.HorvitzThompson

@@ -26028,7 +26028,7 @@
   "WantedExt/Biology/HillGeneNetworkSmallGainWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Passivity-based stability of gene regulatory networks"},
   "WantedExt/Biology/HonestHypocriticalStabilityWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/HopfTorusPersistenceWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural networks, fields and perception"},
-  "WantedExt/Biology/HorvitzThompsonWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
+  "Domains/Biology/Epidemiology/HorvitzThompson": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/HotSubnetworksWanted": {"to": "Biology/cancer-genomics", "title": "Saturation power for cancer gene discovery"},
   "WantedExt/Biology/HubAndCitiesSIRSReproductionNumberWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/HumanSuperficialNephronWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Nephron and tubular transport"},
