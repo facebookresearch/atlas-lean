@@ -10,11 +10,13 @@ $$|f(x) - Q_n(x)| \le \frac{1}{2^n (n+1)!} \max_{|\xi| \le 1} |f^{(n+1)}(\xi)|.$
 
 Here $\prod_j (x - x_j) = 2^{-n} T_{n+1}(x)$ is the monic Chebyshev polynomial, whose maximum modulus on $[-1, 1]$ is $2^{-n}$, the smallest possible for a monic polynomial of degree $n + 1$; so these nodes minimize the factor $\max_{[-1,1]} |\prod_j (x - x_j)|$ of the error formula.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Lagrange interpolant](../../approximation-theory/lagrange-interpolation/eval-interpolant.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Error of polynomial interpolation](interpolation-error-formula.md)
 - [Bound for the monic Chebyshev polynomial on the interval](../../approximation-theory/minimax-property-of-the-chebyshev-polynomials/abs-eval-chebyshev-monic-le.md)
