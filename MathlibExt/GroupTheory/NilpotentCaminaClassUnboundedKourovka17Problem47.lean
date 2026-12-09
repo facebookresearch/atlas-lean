@@ -544,10 +544,11 @@ private theorem frobenius_solvable (a b c : AlgebraicClosure (ZMod 2)) (ha : a â
   linear_combination hz
 
 /--
-**Nilpotent Camina-type groups have unbounded class.** There is no natural number $c$ such that
-every nilpotent group $G$ in which, for every $x \notin [G, G]$, the coset $x[G, G]$ of the
-commutator subgroup $[G, G]$ equals the conjugacy class $x^G$ of $x$, has nilpotency class at
-most $c$. So Kourovka Problem 17.47 has a negative answer.
+**Negation of Kourovka 17.47 on bounded class of nilpotent Camina-type groups, as a statement.**
+There is no natural number $c$ such that every nilpotent group $G$ in which, for every
+$x \notin [G, G]$, the coset $x[G, G]$ of the commutator subgroup $[G, G]$ equals the conjugacy
+class $x^G$ of $x$, has nilpotency class at most $c$. So Kourovka Problem 17.47 has a negative
+answer.
 
 Ionin and Semidetnov (Answer 4.2) construct, for every integer $c \ge 2$, a nilpotent group of
 class exactly $c$ in which $x^G = x[G, G]$ for every $x \notin [G, G]$. The Kourovka Notebook

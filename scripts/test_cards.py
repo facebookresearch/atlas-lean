@@ -84,9 +84,10 @@ def walk(edge: dict) -> list[str]:
 
 
 def load_hook():
-    """hooks/card_pages.py, which MkDocs loads by path rather than as a package module."""
+    """website/hooks/card_pages.py, which MkDocs loads by path rather than as a package module."""
     spec = importlib.util.spec_from_file_location("atlas_hook_card_pages_for_cards",
-                                                  Path(__file__).resolve().parents[1] / "hooks" / "card_pages.py")
+                                                  Path(__file__).resolve().parents[1] / "website" / "hooks" /
+                                                  "card_pages.py")
     hook = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = hook
     spec.loader.exec_module(hook)
@@ -509,9 +510,9 @@ class Origins(Vault):
         self.assertEqual(cards.check(dependencies=self.extraction())[0], [])
 
     def test_the_site_shows_a_mathlib_credited_main_and_its_edges(self) -> None:
-        # The wiki job's rollup, with the build's registry, gives the site the card data hooks/card_pages.py shows: a
-        # card headed by a Mathlib-credited statement shows it in Mathlib, and each edge the registry vouches for says
-        # how it is known, `bridge` from an ATLAS declaration and `Mathlib` between two Mathlib ones.
+        # The wiki job's rollup, with the build's registry, gives the site the card data website/hooks/card_pages.py
+        # shows: a card headed by a Mathlib-credited statement shows it in Mathlib, and each edge the registry vouches
+        # for says how it is known, `bridge` from an ATLAS declaration and `Mathlib` between two Mathlib ones.
         g = "Algebra/groups"
         self.mathlib_page(f"{g}/n/n-main.md", 40, "Mathlib.other")
         self.mathlib_page(f"{g}/m/m-main.md", 30, "Mathlib.thing", depends=(f"{g}/n/n-main.md",))
@@ -1412,6 +1413,22 @@ class Check(Vault):
                 self.leaf(f"{folder}/x-main.md", 30)
                 self.card(folder, 3, 30, ["x-main"])
                 self.assert_found(f"{folder}: a card is a topic folder or a folder inside one, never a", self.errors())
+
+    def test_subfields_at_any_depth_are_no_topic(self) -> None:
+        (wiki.ROOT / "scripts" / "taxonomy.json").write_text(json.dumps({"subjects": {"Algebra": {"fields": [
+            {"slug": "groups", "subfields": [{"slug": "finite", "subfields": [{"slug": "sylow", "subfields": [
+                {"slug": "p-groups"}]}]}]}]}}}))
+        for folder, expected in (("Algebra/groups/finite", "a subfield"), ("Algebra/groups/finite/sylow", "a subfield"),
+                                 ("Algebra/groups/finite/sylow/p-groups", "a subfield"),
+                                 ("Algebra/groups/finite/sylow/p-groups/topic", None),
+                                 ("Algebra/groups/finite/topic/sylow", None), ("Algebra/groups/topic", None)):
+            with self.subTest(folder=folder):
+                self.assertEqual(cards.structural(wiki.ROADMAP / folder), expected)
+        self.rows.clear()
+        self.leaf("Algebra/groups/finite/sylow/x-main.md", 30)
+        self.card("Algebra/groups/finite/sylow", 3, 30, ["x-main"])
+        self.assert_found("Algebra/groups/finite/sylow: a card is a topic folder or a folder inside one, never a",
+                          self.errors())
 
     def test_a_card_is_not_its_own_background(self) -> None:
         self.card(f"{self.g}/a", 1, 10, ["a-main", "a-lemma"],
@@ -2748,7 +2765,8 @@ class Arguments(Vault):
 
 
 class SiteData(Vault):
-    """The wiki job's own rollup gives its site the card data hooks/card_pages.py shows, or, on any error, none."""
+    """The wiki job's own rollup gives its site the card data website/hooks/card_pages.py shows, or, on any error,
+    none."""
 
     def setUp(self) -> None:
         super().setUp()
@@ -2808,9 +2826,9 @@ class SiteData(Vault):
 
 class LedgerCheck(Vault):
     """`scripts/cards.py moves` checks the move ledger alone, with check_moves and no base, and on success writes the
-    receipt hooks/card_pages.py keeps the moved addresses with: the commit, digests of the very ledger and annotation
-    bytes it checked, and the cards it can list (docs/cards.md#move-ledger). A history of every kind: a folder renamed
-    with its page, and a page moved out of card 7, which is retired in favour of card 1."""
+    receipt website/hooks/card_pages.py keeps the moved addresses with: the commit, digests of the very ledger and
+    annotation bytes it checked, and the cards it can list (docs/cards.md#move-ledger). A history of every kind: a
+    folder renamed with its page, and a page moved out of card 7, which is retired in favour of card 1."""
 
     def setUp(self) -> None:
         super().setUp()
@@ -6303,7 +6321,7 @@ class RealCards(unittest.TestCase):
 class SiteHistory(Vault):
     """Histories the strict check accepts, made in a real Git repository (the base commit, the change and its
     ledger rows, Git's renames between them, the base commit's annotations and ledger), keep every old address on
-    the site, as hooks/card_pages.py resolves it."""
+    the site, as website/hooks/card_pages.py resolves it."""
 
     def setUp(self) -> None:
         super().setUp()

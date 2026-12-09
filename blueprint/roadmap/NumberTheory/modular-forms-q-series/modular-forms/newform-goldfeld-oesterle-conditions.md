@@ -4,9 +4,10 @@ Let $f = \sum_{n \ge 1} a_n(f) q^n$, $q = e^{2\pi i \tau}$, be a [normalized new
 a newform of weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the Hecke operators $T_p$ for
 $p \nmid N$, with $a_1(f) = 1$. Let $L(f, s) = \sum_{n \ge 1} a_n(f) n^{-s}$, continued to $\mathbb{C}$ through the
 entire function $\Lambda(f, s) = N^{s/2} (2\pi)^{-s} \Gamma(s) L(f, s)$, and let $\varepsilon(f) \in \{\pm 1\}$ be the sign
-with $f(-1/(N\tau)) = -\varepsilon(f) N \tau^2 f(\tau)$, so that $\Lambda(f, 2 - s) = \varepsilon(f) \Lambda(f, s)$. The page reads
-Oesterlé's multiplicative $\lambda$ with $\lambda(p) = -1$ as completely multiplicative (Liouville's
-function), and puts $L(f \otimes \lambda, s) = \sum_{n \ge 1} a_n(f) \lambda(n) n^{-s}$.
+with $f(-1/(N\tau)) = -\varepsilon(f) N \tau^2 f(\tau)$, so that $\Lambda(f, 2 - s) = \varepsilon(f) \Lambda(f, s)$. Oesterlé
+(§1.4, p. 312) calls $\lambda$ multiplicative, with $\lambda(p) = -1$ for every prime $p$; the page takes
+$\lambda$ completely multiplicative, as values fixed by $\lambda(p)$ alone require. Put
+$L(f \otimes \lambda, s) = \sum_{n \ge 1} a_n(f) \lambda(n) n^{-s}$.
 
 Suppose that $L(f, s)$ has a zero of order at least $3$ at $s = 1$. Let $K$ be an imaginary quadratic
 field of discriminant $-d$ with $d > 4$, $d$ prime to $N$, and quadratic character
@@ -27,7 +28,7 @@ The page assumes $a_p(f) \in \mathbb Z$ for this bound.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Oesterlé (§4.1) writes: « Pour tout nombre premier $p$ ramifié dans $K$, on a … avec … d'où … » Oesterlé, §4.1, states this bound for $G_p(1)$ without dividing by $p$; the statement above divides by $p$. Oesterlé's §2.1 prints « $\Lambda(f, 1 - s) = \varepsilon \Lambda(f, s)$ »; the statement above uses $\Lambda(f, 2 - s) = \varepsilon(f) \Lambda(f, s)$, the symmetry $s \mapsto 2 - s$ of his condition (C3) and of Gross–Zagier (7.1).
+**The source's claims beyond the statement above.** Oesterlé (§4.1, p. 319) prints $G_p(1) = 1 + a_p(f) + p$ and, using $a_p(f) \in \mathbb Z$ and $|a_p(f)| \le 2\sqrt p$, $|G_p(1)| \ge 1 + p - [2\sqrt p]$. He states this bound for $G_p(1)$ without dividing by $p$; the statement above divides by $p$ and normalises by $1 + p^{-1}$. Oesterlé (§2.1, p. 313) prints $\Lambda(f, 1 - s) = \varepsilon\Lambda(f, s)$; the statement above uses $\Lambda(f, 2 - s) = \varepsilon(f)\Lambda(f, s)$, the symmetry $s \mapsto 2 - s$ of his condition (C3) and of Gross–Zagier (7.1).
 
 ## Depends on
 
@@ -53,5 +54,5 @@ The page assumes $a_p(f) \in \mathbb Z$ for this bound.
 
 ## Sources
 
-- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §4.1, Proposition 2 and the value of $G_p(1)$ (p. 319), §4.2 (p. 320) for the common-prime case not stated here, and §§2.1–2.3 (pp. 312–314) for the properties of newforms used, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
+- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.4 (p. 312), §3 (p. 314), §4.1, Proposition 2 and the value of $G_p(1)$ (p. 319), §4.2 (p. 320) for the common-prime case not stated here, and §§2.1–2.3 (pp. 312–314) for the properties of newforms used, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
 - B. Gross and D. Zagier, *Heegner points and derivatives of L-series*, Invent. Math. 84 (1986), 225–320, Chapter I, (7.1) (p. 231), for the functional equation $L^*(E, s) = \pm L^*(E, 2 - s)$, [https://doi.org/10.1007/BF01388809](https://doi.org/10.1007/BF01388809).
