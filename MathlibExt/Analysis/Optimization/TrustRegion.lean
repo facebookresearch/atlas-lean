@@ -115,6 +115,27 @@ theorem pred_ge_of_isMinOn {g s : E} {B : E →L[ℝ] E} {Δ M : ℝ} (hM : 0 < 
   have := hmin (-(t • g)) (by rwa [norm_neg])
   linarith
 
+private theorem model_expand {g s : E} {B : E →L[ℝ] E}
+    (hsymm : ∀ u v, ⟪B u, v⟫ = ⟪u, B v⟫) (v : E) (t : ℝ) :
+    2 * (trustRegionModel g B (s + t • v) - trustRegionModel g B s) =
+      2 * t * ⟪g + B s, v⟫ + t ^ 2 * ⟪B v, v⟫ := by
+  have heq : ⟪B v, s⟫ = ⟪B s, v⟫ := (hsymm v s).trans (real_inner_comm _ _)
+  simp only [trustRegionModel, map_add, map_smul, inner_add_left, inner_add_right,
+    real_inner_smul_left, real_inner_smul_right, heq]
+  ring
+
+private theorem shifted_expand {g s : E} {B : E →L[ℝ] E} {μ : ℝ}
+    (hsymm : ∀ u v, ⟪B u, v⟫ = ⟪u, B v⟫) (heq : B s + μ • s = -g) (v : E) (t : ℝ) :
+    2 * (trustRegionModel g B (s + t • v) - trustRegionModel g B s) =
+      t ^ 2 * ⟪B v + μ • v, v⟫ + μ * (‖s‖ ^ 2 - ‖s + t • v‖ ^ 2) := by
+  have hG : g + B s = -(μ • s) := by
+    calc g + B s = -(B s + μ • s) + B s := by rw [heq, neg_neg]
+      _ = -(μ • s) := by abel
+  rw [model_expand hsymm, hG, norm_add_sq_real]
+  simp only [inner_neg_left, inner_add_left, real_inner_smul_left, real_inner_smul_right,
+    real_inner_self_eq_norm_sq, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
+  ring
+
 /-- **Sufficient optimality condition for the trust-region subproblem.** Let `B` be symmetric,
 `μ ≥ 0`, `B s + μ • s = -g`, `⟪B v + μ • v, v⟫ ≥ 0` for all `v` and `μ (Δ - ‖s‖) = 0`.
 Then `q(s) ≤ q(p)` for every `p` with `‖p‖ ≤ Δ`, where `q(p) = ⟪g, p⟫ + ½ ⟪B p, p⟫`; so if moreover
@@ -131,12 +152,9 @@ theorem trustRegionModel_le_of_optimality {g s : E} {B : E →L[ℝ] E} {Δ μ :
     (hpsd : ∀ v, 0 ≤ ⟪B v + μ • v, v⟫) (hcompl : μ * (Δ - ‖s‖) = 0) :
     ∀ p : E, ‖p‖ ≤ Δ → trustRegionModel g B s ≤ trustRegionModel g B p := by
   intro p hp
-  have hg : g = -(B s + μ • s) := by rw [heq, neg_neg]
+  have hexp := shifted_expand hsymm heq (p - s) 1
+  rw [one_smul, add_sub_cancel] at hexp
   have hw := hpsd (p - s)
-  simp only [map_sub, inner_sub_left, inner_sub_right, inner_add_left, real_inner_smul_left,
-    real_inner_self_eq_norm_sq] at hw
-  have hBps : ⟪B p, s⟫ = ⟪B s, p⟫ := by rw [hsymm, real_inner_comm]
-  have hsp : ⟪s, p⟫ = ⟪p, s⟫ := real_inner_comm _ _
   have hss : μ * ‖s‖ ^ 2 = μ * Δ ^ 2 := by
     have h : μ * ‖s‖ ^ 2 - μ * Δ ^ 2 = -(μ * (Δ - ‖s‖)) * (‖s‖ + Δ) := by ring
     rw [hcompl] at h
@@ -144,23 +162,12 @@ theorem trustRegionModel_le_of_optimality {g s : E} {B : E →L[ℝ] E} {Δ μ :
   have hpp : μ * ‖p‖ ^ 2 ≤ μ * Δ ^ 2 := by
     have := (norm_nonneg p)
     gcongr
-  simp only [trustRegionModel, hg, inner_neg_left, inner_add_left, real_inner_smul_left,
-    real_inner_self_eq_norm_sq]
-  nlinarith
+  linarith
 
 section
 
 open Filter Set
 open scoped Topology
-
-private theorem model_expand {g s : E} {B : E →L[ℝ] E}
-    (hsymm : ∀ u v, ⟪B u, v⟫ = ⟪u, B v⟫) (v : E) (t : ℝ) :
-    2 * (trustRegionModel g B (s + t • v) - trustRegionModel g B s) =
-      2 * t * ⟪g + B s, v⟫ + t ^ 2 * ⟪B v, v⟫ := by
-  have heq : ⟪B v, s⟫ = ⟪B s, v⟫ := (hsymm v s).trans (real_inner_comm _ _)
-  simp only [trustRegionModel, map_add, map_smul, inner_add_left, inner_add_right,
-    real_inner_smul_left, real_inner_smul_right, heq]
-  ring
 
 private theorem support {g s : E} {B : E →L[ℝ] E} {Δ : ℝ}
     (hsymm : ∀ u v, ⟪B u, v⟫ = ⟪u, B v⟫) (hs : ‖s‖ ≤ Δ)
@@ -170,11 +177,8 @@ private theorem support {g s : E} {B : E →L[ℝ] E} {Δ : ℝ}
   have hp' : p ∈ Metric.closedBall (0 : E) Δ := by simpa [Metric.mem_closedBall] using hp
   have hc : Continuous fun t : ℝ => 2 * ⟪g + B s, p - s⟫ + t * ⟪B (p - s), p - s⟫ := by
     fun_prop
-  have hl : Tendsto (fun t : ℝ => 2 * ⟪g + B s, p - s⟫ + t * ⟪B (p - s), p - s⟫)
-      (𝓝[>] 0) (𝓝 (2 * ⟪g + B s, p - s⟫)) := by
-    simpa using hc.continuousAt.tendsto.mono_left (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
-  have hh := ge_of_tendsto hl (show ∀ᶠ t : ℝ in 𝓝[>] 0,
-      0 ≤ 2 * ⟪g + B s, p - s⟫ + t * ⟪B (p - s), p - s⟫ from by
+  have hh : 0 ≤ 2 * ⟪g + B s, p - s⟫ + (0 : ℝ) * ⟪B (p - s), p - s⟫ := by
+    refine ge_of_tendsto (hc.tendsto 0 |>.mono_left (nhdsWithin_le_nhds (s := Ioi 0))) ?_
     filter_upwards [Ioc_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with t ht
     have hm := (convex_closedBall (0 : E) Δ).add_smul_sub_mem hs' hp' ⟨ht.1.le, ht.2⟩
     have hh := hmin (s + t • (p - s)) (by simpa [Metric.mem_closedBall] using hm)
@@ -183,7 +187,7 @@ private theorem support {g s : E} {B : E →L[ℝ] E} {Δ : ℝ}
         2 * t * ⟪g + B s, p - s⟫ + t ^ 2 * ⟪B (p - s), p - s⟫ by ring,
         ← model_expand hsymm]
       linarith
-    exact nonneg_of_mul_nonneg_right hn ht.1)
+    exact nonneg_of_mul_nonneg_right hn ht.1
   linarith
 
 private theorem multiplier {g s : E} {B : E →L[ℝ] E} {Δ : ℝ}
@@ -230,18 +234,6 @@ private theorem multiplier {g s : E} {B : E →L[ℝ] E} {Δ : ℝ}
   refine ⟨μ, hμ, ?_, by simp [hsΔ]⟩
   have hz : g + (B s + μ • s) = 0 := by simpa only [G, add_assoc] using hvec
   exact eq_neg_of_add_eq_zero_right hz
-
-private theorem shifted_expand {g s : E} {B : E →L[ℝ] E} {μ : ℝ}
-    (hsymm : ∀ u v, ⟪B u, v⟫ = ⟪u, B v⟫) (heq : B s + μ • s = -g) (v : E) (t : ℝ) :
-    2 * (trustRegionModel g B (s + t • v) - trustRegionModel g B s) =
-      t ^ 2 * ⟪B v + μ • v, v⟫ + μ * (‖s‖ ^ 2 - ‖s + t • v‖ ^ 2) := by
-  have hG : g + B s = -(μ • s) := by
-    calc g + B s = -(B s + μ • s) + B s := by rw [heq, neg_neg]
-      _ = -(μ • s) := by abel
-  rw [model_expand hsymm, hG, norm_add_sq_real]
-  simp only [inner_neg_left, inner_add_left, real_inner_smul_left, real_inner_smul_right,
-    real_inner_self_eq_norm_sq, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
-  ring
 
 private theorem shifted_nonneg {g s : E} {B : E →L[ℝ] E} {μ Δ : ℝ}
     (hsymm : ∀ u v, ⟪B u, v⟫ = ⟪u, B v⟫) (heq : B s + μ • s = -g)
@@ -291,15 +283,13 @@ private theorem shifted_psd {g s : E} {B : E →L[ℝ] E} {Δ μ : ℝ}
   · have hc : Continuous fun t : ℝ => v + t • s := by fun_prop
     have hf : Continuous fun t : ℝ => ⟪B (v + t • s) + μ • (v + t • s), v + t • s⟫ :=
       ((B.continuous.comp hc).add (hc.const_smul μ)).inner hc
-    have ht : Tendsto (fun t : ℝ => ⟪B (v + t • s) + μ • (v + t • s), v + t • s⟫)
-        (𝓝[>] (0 : ℝ)) (𝓝 ⟪B v + μ • v, v⟫) := by
-      simpa using hf.continuousAt.tendsto.mono_left
-        (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
-    refine ge_of_tendsto ht ?_
-    filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with t htp
-    apply hn
-    rw [inner_add_right, hv, zero_add, real_inner_smul_right, real_inner_self_eq_norm_sq, hb]
-    exact mul_ne_zero htp.ne' (pow_ne_zero _ hΔ.ne')
+    have h0 : 0 ≤ ⟪B (v + (0 : ℝ) • s) + μ • (v + (0 : ℝ) • s), v + (0 : ℝ) • s⟫ := by
+      refine ge_of_tendsto (hf.tendsto 0 |>.mono_left (nhdsWithin_le_nhds (s := Ioi 0))) ?_
+      filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ))] with t htp
+      apply hn
+      rw [inner_add_right, hv, zero_add, real_inner_smul_right, real_inner_self_eq_norm_sq, hb]
+      exact mul_ne_zero htp.ne' (pow_ne_zero _ hΔ.ne')
+    simpa using h0
   · exact hn v hv
 
 /-- **Necessary optimality conditions for the trust-region subproblem.** Let `E` be a
