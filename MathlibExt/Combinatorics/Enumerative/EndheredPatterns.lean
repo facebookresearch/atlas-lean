@@ -34,6 +34,10 @@ Source: Biane, Hampikian, Kirgizov and Nurligareev, *Endhered patterns in matchi
 RNA*, arXiv:2404.18802v4, §2. The vertices here are numbered from zero. -/
 abbrev Matching (n : ℕ) := {σ : Fin (2 * n) → Fin (2 * n) // IsLinearChordDiagram n σ}
 
+/-- **Existence of a perfect matching.** For every natural `n`, the type `Matching n` is
+nonempty: reversal pairs each of the `2*n` vertices with its opposite.
+
+Source: derived here. -/
 instance (n : ℕ) : Nonempty (Matching n) :=
   ⟨⟨Fin.rev, fun i ↦ ⟨fun h ↦ by
     have he := congrArg Fin.val h
@@ -47,11 +51,17 @@ of length `p` occurs at the zero-based starts `i,j` exactly when `0 < p`, `i + p
 the empty pattern occurs nowhere by convention.
 
 Source: Biane, Hampikian, Kirgizov and Nurligareev, *Endhered patterns in matchings and
-RNA*, arXiv:2404.18802v4, §2, Definition 2.1. The empty-pattern convention is local. -/
+RNA*, arXiv:2404.18802v4, §2, Definition 2.1, which prints `j ≤ n − p`. Here `j + p ≤ 2*n`
+allows the right block to end at the last of the `2*n` vertices. The empty-pattern convention
+is local. -/
 def OccursAt {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) (i j : Fin (2 * n)) : Prop :=
   0 < p ∧ ∃ h : i.val + p ≤ j.val, j.val + p ≤ 2 * n ∧
     ∀ t : Fin p, (M.val ⟨i.val + t.val, by have := t.isLt; omega⟩).val = j.val + (π.symm t).val
 
+/-- **Deciding an occurrence.** For a size-`n` matching `M`, a length-`p` pattern `π`, and
+starts `i,j` among the `2*n` vertices, `OccursAt M π i j` is decidable.
+
+Source: derived here. -/
 instance {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) (i j : Fin (2 * n)) :
     Decidable (OccursAt M π i j) := by
   unfold OccursAt
