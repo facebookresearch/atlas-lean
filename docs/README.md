@@ -19,8 +19,7 @@ them and go into detail.
   [code style](contributing/code-style.md), and the
   [review guide](contributing/reviewing.md): what a review checks.
 - [infra/](infra/): how the project's infrastructure runs:
-  [checks](infra/checks.md), [merging](infra/merging.md) and the
-  [CI guide](infra/ci.md).
+  [checks](infra/checks.md) and [merging](infra/merging.md).
 - [scaling.md](scaling.md): what has limited how fast ATLAS grows, and what
   helps.
 - [glossary.md](glossary.md): the words used in this repository, in plain
