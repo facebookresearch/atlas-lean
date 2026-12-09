@@ -30062,6 +30062,7 @@
   "WantedExt/Probability/NonuniquenessClusterEndsAMR99Problem0085Wanted": {"to": "Probability/percolation/phase-transition", "title": "Ends of infinite percolation clusters"},
   "WantedExt/Probability/NullRecurrentRenewalRelativeAgeAMR98Problem0001Wanted": {"to": "Probability/point-processes", "title": "Relative age in null recurrent renewal processes"},
   "WantedExt/Probability/ObrienFlemingSpendingWanted": {"to": "Probability/causal-inference", "title": "Sequential and adaptive clinical trials"},
+  "WantedExt/Probability/OrnsteinUhlenbeckEulerMaruyamaWanted": {"to": "Probability/stochastic-calculus", "title": "Stochastic differential equations"},
   "WantedExt/Probability/OttoVillaniWanted": {"to": "Probability/concentration-inequalities", "title": "Transport-cost inequalities"},
   "WantedExt/Probability/ParisiFormulaWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Sherrington–Kirkpatrick model"},
   "WantedExt/Probability/PengLimitTheoremsWanted": {"to": "Probability/central-limit-theorems", "title": "Limit theorems under sublinear expectations"},
