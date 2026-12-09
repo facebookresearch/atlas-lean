@@ -14,4 +14,4 @@ The source's claims beyond the statement above. ‘Under Assumption 2, every sol
 
 ## Sources
 
-- E. Oberfield, "A theory of input–output architecture", *Econometrica* 86(2):559–589, 2018, <https://doi.org/10.3982/ECTA10731>: Section 3, Assumption 2 and the Fréchet solution of equation (12). Pages 575–576.
+- E. Oberfield, "A theory of input–output architecture", *Econometrica* 86(2):559–589, 2018, <https://doi.org/10.3982/ECTA10731>: Section 4, Assumption 2 and the Fréchet solution of equation (12) of Section 3, pp. 575–576.
