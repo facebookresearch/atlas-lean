@@ -1,6 +1,6 @@
 ---
 name: atlas-manage-machine
-description: Run one machine of an ATLAS agent fleet. Start one agent per task or pull request, wake it when its pull request changes, keep the machine within its limits, clean up after merges, and hand over before your memory fills. Use when an orchestrator puts you in charge of a machine.
+description: Use when an orchestrator puts you in charge of one machine of an ATLAS agent fleet.
 ---
 
 # Manage one machine
