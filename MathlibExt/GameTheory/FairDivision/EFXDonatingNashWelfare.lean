@@ -20,7 +20,49 @@ import Mathlib.Tactic.Positivity
 /-!
 # EFX with high Nash welfare by donating items
 
-WORK IN PROGRESS
+With additive valuations, a maximum Nash welfare allocation can be trimmed into a partial
+allocation that is EFX and Pareto optimal among the allocations of the goods it keeps, losing at
+most a factor `2 ^ (1 - 1 / n)` of Nash welfare (`exists_isEFX_subset_nashWelfare`).
+
+## Main results
+
+* `exists_isEFX_subset_nashWelfare`: EFX with high Nash welfare by donating items.
+
+## Implementation notes
+
+The proof follows Caragiannis, Gravin and Huang's Algorithm 1, in a form driven by invariants. A
+state consists of trimmed bundles `Z b ⊆ X b`, one per agent `b` of the maximum Nash welfare
+allocation `X`, and a partial matching of the agents to them. Every matched pair is an edge of
+their EFX feasibility graph: the bundle is EFX-feasible for the agent and, unless it is the agent's
+own, better for the agent than its own trimmed bundle. The invariants also ask that every bundle
+nobody holds be untouched, that every agent keep at least half its value for its own bundle, and
+that some bundle be untouched. From an unmatched agent `i`, a step
+* matches `i` to a free bundle that is an edge for it, or
+* gives `i` back its own bundle, if that bundle is EFX-feasible for `i`, or
+* otherwise removes from some bundle `Z j` the good `c` for which `Z j \ {c}` is worth the most to
+  `i`, and matches `i` to it in place of its holder (the source's robust demand).
+
+Each step decreases the goods left, then the agents not matched to their own bundles, then the
+unmatched agents, in lexicographic order.
+
+The half bound for the trimmed bundle (the source's Lemma 2) does not decompose the matching into
+paths and cycles. Instead, every held trimmed bundle in the chain of holders starting from the
+trimmed bundle moves to its holder. A count shows that if the trimmed bundle's owner loses it
+without gaining another bundle of the chain, some agent of the chain whose own bundle nobody held
+gains more than its value. Otherwise the holder of the trimmed bundle gains strictly. Either way
+the Nash welfare would increase.
+
+At the end every agent is matched. Moving every trimmed bundle along the matching would be a
+Pareto improvement of `X` unless every agent holds its own bundle (main's
+`isParetoOptimal_of_isMaxNashWelfare`). The bound follows from the half invariant and the untouched
+bundle. When some agent has value `0` at `X`, every allocation has Nash welfare `0`, and the empty
+partial allocation works.
+
+## References
+
+* I. Caragiannis, N. Gravin and X. Huang, *Envy-freeness up to any item with high Nash welfare:
+  the virtue of donating items*, EC 2019; numbering of arXiv:1902.04319v1 (the version read),
+  <https://arxiv.org/abs/1902.04319>: §4, Algorithm 1, Lemmas 1 and 2, Claim 6 and Theorem 2.
 -/
 
 @[expose] public section
@@ -85,6 +127,7 @@ private theorem mem_chain {M : ι → Option ι} {j b : ι} :
   classical
   simp [chain]
 
+omit [DecidableEq γ] in
 -- If the holder of bundle `j` is not `j`, and every bundle that nobody holds is untouched, then
 -- giving up the trimmed bundle `Z j` costs agent `j` less than half of its value at a maximum
 -- Nash welfare allocation `X` in which every agent has positive value: otherwise moving the
@@ -388,9 +431,9 @@ private def Lt (p q : ℕ × ℕ × ℕ) : Prop := Prod.Lex (· < ·) (Prod.Lex 
 private theorem lt_wellFounded : WellFounded Lt :=
   WellFounded.prod_lex wellFounded_lt (WellFounded.prod_lex wellFounded_lt wellFounded_lt)
 
-omit [Fintype γ] [DecidableEq ι] [DecidableEq γ] in
+omit [Fintype ι] [Fintype γ] [DecidableEq ι] [DecidableEq γ] in
 -- If every bundle is held, every agent is matched.
-private theorem all_matched {M : ι → Option ι} (hall : ∀ b, ∃ a, M a = some b) (a : ι) :
+private theorem all_matched [Finite ι] {M : ι → Option ι} (hall : ∀ b, ∃ a, M a = some b) (a : ι) :
     M a ≠ none := by
   choose h hh using hall
   have hinjh : Function.Injective h := fun b b' e => by
@@ -838,16 +881,17 @@ may leave goods unallocated, such that:
 * $Y$ is Pareto optimal among the partial allocations of the goods it keeps: no partial allocation
   of goods of $\bigcup_i Y_i$ gives every agent at least its value under $Y$ and some agent more;
 * $2^{1 - 1/n} \cdot \mathrm{NW}(Y) \ge \mathrm{NW}(B)$ for every allocation $B$ of all the goods,
-  where $n$ is the number of agents and $\mathrm{NW}(Y) = \bigl(\prod_i v_i(Y_i)\bigr)^{1/n}$; so
-  $2^{1 - 1/n} \cdot \mathrm{NW}(Y) \ge \mathrm{opt}(M)$, the maximum Nash welfare.
+  where $n$ is the number of agents and $\mathrm{NW}(Z) = \bigl(\prod_i v_i(Z_i)\bigr)^{1/n}$ is
+  the Nash welfare of a partial allocation $Z$; so $2^{1 - 1/n} \cdot \mathrm{NW}(Y) \ge
+  \mathrm{opt}(M)$, the maximum Nash welfare over the allocations of all the goods $M$.
 
 Here a maximum Nash welfare allocation is one that maximizes the number of agents with positive
 value and, among those, the product of their values (`IsMaxNashWelfare`), and EFX is
 `partialEFXPredicate` for the valuation profile of the additive valuations.
 
-Source's version: Caragiannis, Gravin and Huang show that their Algorithm 1, started from a Nash
-welfare maximizing allocation $X$, computes such a $Y$ in polynomial time; their maximum is that of
-the product of all the agents' values.
+Source's version: Caragiannis, Gravin and Huang show that their Algorithm 1, started from an
+allocation $X$ maximizing the Nash welfare of all the agents, computes such a $Y$ in polynomial
+time.
 
 Source: I. Caragiannis, N. Gravin and X. Huang, *Envy-freeness up to any item with high Nash
 welfare: the virtue of donating items*, Proceedings of the 2019 ACM Conference on Economics and
