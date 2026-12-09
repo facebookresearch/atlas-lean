@@ -8,7 +8,7 @@ The product form of [Jackson networks](stationary-product-form-for-an-open-jacks
 
 ## Depends on
 
-- [Product-form stationary distribution of a Jackson network](stationary-product-form-for-an-open-jackson-network.md)
+- [Product-form stationary distribution of an open Jackson network](stationary-product-form-for-an-open-jackson-network.md)
 - [Stationary product form for a closed queueing network](stationary-product-form-for-a-closed-queueing-network.md)
 
 ## Expansion

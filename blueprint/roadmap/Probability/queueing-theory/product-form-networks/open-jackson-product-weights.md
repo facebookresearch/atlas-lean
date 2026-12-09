@@ -16,4 +16,4 @@ Each factor uses the geometric law on the number of failures, starting at zero, 
 
 ## Sources
 
-- F. P. Kelly, *Reversibility and Stochastic Networks*, Wiley (1979), [author's copy, §2.4, pp. 49–50 and 54, Theorem 2.4, equation (2.10), and “Optimal allocation of effort”](https://www.statslab.cam.ac.uk/~fpk1/BOOKS/book/ch2.pdf): product weights and their normalized single-server factors.
+- H. Daduna, [*Stochastic Networks with Product Form Equilibrium*](https://doi.org/10.1016/S0169-7161(01)19013-9), *Handbook of Statistics* 19 (2001), Theorem 2.6, p. 314, equation (3) and the displayed formula for $\pi_j$: the product and its normalized factors, here with one server at each station.

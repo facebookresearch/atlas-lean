@@ -6,7 +6,7 @@ In an open Jackson network with single servers, let $n_i$ count the customers at
 - $q(n,n-e_i)=\mu_i p_{i0}$ for $1\le i\le N$ with $n_i>0$;
 - $q(n,n-e_i+e_j)=\mu_i p_{ij}$ for $1\le i,j\le N$ with $i\ne j$ and $n_i>0$.
 
-All other off-diagonal rates are zero. The diagonal is $q(n,n)=-\sum_{m\ne n}q(n,m)$.
+All other off-diagonal rates are zero. A completion that sends a customer back to the same station leaves $n$ unchanged and is not an off-diagonal transition. The diagonal is $q(n,n)=-\sum_{m\ne n}q(n,m)$.
 
 ## Depends on
 
@@ -26,5 +26,4 @@ Link the identification of the queueing process with the jump-and-holding-time c
 
 ## Sources
 
-- F. P. Kelly, *Reversibility and Stochastic Networks*, Wiley (1979), [author's copy, §2.4, pp. 48–49, equation (2.8), and p. 54](https://www.statslab.cam.ac.uk/~fpk1/BOOKS/book/ch2.pdf): transition rates, irreducibility and the single-server specialization.
-- H. Daduna, [*Stochastic Networks with Product Form Equilibrium*](https://doi.org/10.1016/S0169-7161(01)19013-9), *Handbook of Statistics* 19 (2001), Theorem 2.6, pp. 313–314: the generator, conservativity, irreducibility and non-explosion, here with one server per station.
+- H. Daduna, [*Stochastic Networks with Product Form Equilibrium*](https://doi.org/10.1016/S0169-7161(01)19013-9), *Handbook of Statistics* 19 (2001), Definition 2.5 and Theorem 2.6, pp. 313–314: the generator, conservativity, irreducibility and non-explosion with one server per station, including routing back to the same station.
