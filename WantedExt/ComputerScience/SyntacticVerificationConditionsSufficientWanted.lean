@@ -30,9 +30,9 @@ inductive Cmd (L : Language.{u, v}) (Var : Type w) where
   | whileLoop (guard : L.Formula Var) (body : Cmd L Var)
   | seq (first second : Cmd L Var)
 
-/-- **Erasing annotations.** The unannotated command underlying a properly annotated command:
-assignments, guards and bodies are kept; loop invariants and sequence assertions are dropped;
-each appended command becomes a binary sequence. -/
+/-- **Erasing annotations of properly annotated while commands.** The unannotated command underlying
+a properly annotated command: assignments, guards and bodies are kept; loop invariants and sequence
+assertions are dropped; each appended command becomes a binary sequence. -/
 def erase {L : Language.{u, v}} {Var : Type w} : {b : Bool} → AnnotatedCmd L Var b → Cmd L Var
   | _, .assign name value => .assign name value
   | _, .ite guard thenBranch elseBranch => .ite guard (erase thenBranch) (erase elseBranch)
@@ -81,15 +81,11 @@ If every syntactic verification condition in `conditions P C Q` is provable in `
 `{P} erase C {Q}` is derivable in the Hoare logic over `T`, which uses Gordon's separate
 precondition-strengthening and postcondition-weakening rules. Decidable equality on `Var` is
 required by `conditions` and by the substitution in the assignment axiom. Only sufficiency is
-stated: the converse fails in general, and the semantic reading of the derivation via soundness
-of Hoare logic is an application of the soundness theorem, not claimed here.
+stated.
 
 Sources: M. Gordon, *Background reading on Hoare Logic*, University of Cambridge Computer
-Laboratory, 2016, §3.5 (the theorem, proved by induction on the command, and the non-necessity
-example), <https://www.cl.cam.ac.uk/archive/mjcg/HL/Notes/Notes.pdf>;
-S. A. Cook, "Soundness and completeness of an axiom system for program verification",
-*SIAM Journal on Computing* 7(1):70–90, 1978, §5,
-<http://www.cs.utoronto.ca/~sacook/homepage/soundness.pdf>, for the semantic reading only. -/
+Laboratory, 2016, §3.5 (the theorem, proved by induction on the command),
+<https://www.cl.cam.ac.uk/archive/mjcg/HL/Notes/Notes.pdf>. -/
 theorem_wanted conditions_sufficient {L : Language.{u, v}} {Var : Type w} [DecidableEq Var]
     (T : L.Formula Var → Prop) (P Q : L.Formula Var) {b : Bool} (C : AnnotatedCmd L Var b) :
     (∀ φ ∈ conditions P C Q, T φ) → HoareDerivable T P (erase C) Q

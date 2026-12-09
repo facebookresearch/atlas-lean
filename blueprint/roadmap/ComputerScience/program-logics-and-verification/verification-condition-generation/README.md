@@ -17,7 +17,7 @@
 - [Soundness of Hoare logic over a first-order assertion language](soundness-of-hoare-logic-over-a-first-order-assertion-language.md)
 - [Syntactic verification conditions](syntactic-verification-conditions.md)
 - [Unannotated while commands](cmd.md)
-- [Erasing annotations](erase.md)
+- [Erasing annotations of properly annotated while commands](erase.md)
 - [Derivability in Hoare logic over an assertion proof system](hoare-derivable.md)
 - [Syntactic verification conditions are sufficient](syntactic-verification-conditions-are-sufficient.md)
 - [Total-correctness verification conditions with variants](total-correctness-verification-conditions-with-variants.md)
