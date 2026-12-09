@@ -8,4 +8,6 @@
 - [Ross-Selinger: optimal Clifford+T approximation of z-rotations](optimal-clifford-t-approximation-of-z-rotations.md)
 - [Bounded-error quantum polynomial time is independent of the universal gate set](bqp-is-independent-of-the-universal-gate-set.md)
 - [Kitaev-Shen-Vyalyi: compilation with exponent arbitrarily close to three](kitaev-shen-vyalyi-improved-compilation-exponent.md)
-- [Kliuchnikov-Maslov-Mosca: exact synthesis of single-qubit Clifford+T unitaries](exact-synthesis-of-clifford-t-unitaries.md)
+- [One-qubit Clifford+T exact synthesis criterion](one-qubit-clifford-t-exact-synthesis-criterion.md)
+- [Minimal H- and T-counts of a Clifford+T unitary](minimal-h-and-t-counts-of-a-clifford-t-unitary.md)
+- [Running time of Clifford+T exact synthesis](running-time-of-clifford-t-exact-synthesis.md)
