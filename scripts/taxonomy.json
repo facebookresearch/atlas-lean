@@ -18381,6 +18381,7 @@
   "MathlibExt/Complexity/SumCheck": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Arthur–Merlin and Merlin–Arthur classes"},
   "MathlibExt/Computability/BinaryNatEncoding": {"to": "TheoryOfComputation/complexity-classes", "title": "The classes P, NP and coNP"},
   "MathlibExt/Computability/CommunicationComplexity/ApproxRank": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized and DAG-like Lifting"},
+  "MathlibExt/Computability/CommunicationComplexity/Asymmetric": {"to": "TheoryOfComputation/communication-complexity", "title": "Asymmetric Communication and Static Data-Structure Lower Bounds", "folder": "asymmetric-communication-and-static-data-structures"},
   "MathlibExt/Computability/CommunicationComplexity/Deterministic": {"to": "TheoryOfComputation/communication-complexity", "title": "Deterministic communication protocols"},
   "MathlibExt/Computability/CommunicationComplexity/Discrepancy": {"to": "TheoryOfComputation/communication-complexity", "title": "Query and communication measures"},
   "MathlibExt/Computability/CommunicationComplexity/Disjointness": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized communication protocols"},
