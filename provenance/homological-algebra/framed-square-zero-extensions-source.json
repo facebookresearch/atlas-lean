@@ -28,9 +28,9 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Constructor.lean",
-      "sha256": "1d242c29d9270d17908ee37d6f1628a0f8f8d6b441646a7ff5e42635a62509d4",
-      "bytes": 8676,
-      "lines": 198,
+      "sha256": "30e2a3b22b8c59d373f52daeefddcc3e95e4d78311eb8d3299c58ac2a121ba56",
+      "bytes": 9127,
+      "lines": 212,
       "role": "producer"
     },
     {
