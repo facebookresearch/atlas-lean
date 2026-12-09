@@ -3777,9 +3777,29 @@ class EvaluateTests(unittest.TestCase):
         facts = ready_facts()
         facts["reviews"]["codex"] = None
         facts["reviews"]["codex_latest"] = {"state": "APPROVED", "commit": "9" * 40}
-        self.assertIn("@codex", self.failed(facts)["codex"]["next"])
+        self.assertIn("codex-review-retired", self.failed(facts)["codex"]["next"])
         self.assertIn("ask a maintainer", self.failed(dict(facts, fork=True))["codex"]["next"])
+        # Codex review is retired: a missing verdict alone leaves a hand check, and --enqueue refuses it.
+        result = preflight.evaluate(facts, NOW)
+        self.assertEqual(result["verdict"], "NOT READY")
+        self.assertTrue(result["next"].startswith("only hand checks remain"))
+        self.assertIn("stands in for Codex's review", result["next"])
+        self.assertEqual(preflight.enqueue(enqueue_github(), result)["ok"], False)
+        # A Codex change request still blocks: on an earlier head until dismissed, and at the head.
+        facts["reviews"]["codex_latest"] = {"state": "CHANGES_REQUESTED", "commit": "9" * 40}
+        failed = self.failed(facts)["codex"]
+        self.assertIn("an earlier head", failed["detail"])
+        self.assertFalse(failed["hand_check"])
+        self.assertFalse(preflight.evaluate(facts, NOW)["next"].startswith("only hand checks remain"))
+        facts["reviews"]["codex_latest"] = {"state": "DISMISSED", "commit": "9" * 40}
+        self.assertTrue(self.failed(facts)["codex"]["hand_check"])  # dismissed: only the missing verdict is left
+        facts["reviews"]["codex"] = {"state": "DISMISSED", "commit": facts["head"], "submitted_at": "x"}
+        facts["reviews"]["codex_latest"] = facts["reviews"]["codex"]
+        failed = self.failed(facts)["codex"]
+        self.assertIn("was dismissed", failed["detail"])
+        self.assertFalse(failed["hand_check"])
         facts["reviews"]["codex"] = {"state": "CHANGES_REQUESTED", "commit": facts["head"], "submitted_at": "x"}
+        facts["reviews"]["codex_latest"] = facts["reviews"]["codex"]
         self.assertIn("Codex's findings", self.failed(facts)["codex"]["next"])
         facts = ready_facts()
         facts["reviews"]["codex"]["attested_by"] = None

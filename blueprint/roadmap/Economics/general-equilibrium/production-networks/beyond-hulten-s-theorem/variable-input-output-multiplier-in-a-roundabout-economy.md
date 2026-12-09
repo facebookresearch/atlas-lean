@@ -4,13 +4,13 @@ Fix $\omega \in (0, 1)$ and $\theta > 0$ with $\theta \ne 1$, and let $\rho = (\
 
 $$\frac{y}{\bar y} = A\, F\Bigl(\frac{x}{\bar x}\Bigr), \qquad F(u) = \bigl(\omega + (1 - \omega) u^{\rho}\bigr)^{1/\rho},$$
 
-where $x$ is the good used as an input, the factor is at its steady-state level, and the steady-state normalizing constants satisfy $\bar x = (1 - \omega)\bar y$, so that $u = 1$ is optimal at $A = 1$. Aggregate output is the efficient net output
+where $x$ is the good used as an input, the factor is at its steady-state level, and the steady-state normalizing constants satisfy $\bar x = (1 - \omega)\bar y$. Aggregate output is the efficient net output
 
 $$Y(A) = \max_{x > 0} \Bigl(\bar y\, A\, F(x/\bar x) - x\Bigr),$$
 
 and the input-output multiplier is $\xi = \partial \log Y/\partial \log A$.
 
-Let $J$ be an open interval of technologies containing $1$ on which the maximum is attained at a unique point $x(A)$ and $Y$ is twice differentiable.
+Assume $\bar y>0$. Let $J\subset(0,\infty)$ be an open interval containing $1$ on which the maximum is attained at a unique point $x(A)>0$ and $Y$ is positive and twice differentiable.
 
 **Theorem.** On $J$, with $s(A) = x(A)/(\bar y A F(x(A)/\bar x))$ the share of gross output used as input:
 
@@ -48,14 +48,6 @@ Let $J$ be an open interval of technologies containing $1$ on which the maximum 
     $$\partial^2 \log Y/\partial (\log A)^2 = \partial \xi/\partial \log A = \xi\, \partial \log \xi/\partial \log A.$$
 
     ∎
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

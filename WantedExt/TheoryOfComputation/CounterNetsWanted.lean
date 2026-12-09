@@ -36,8 +36,8 @@ namespace Cslib.CounterNetsWanted
 
 namespace CounterNet
 
-/-- A counter net is *deterministic* (`k`-DCN) when `|Q₀| = 1` and each pair
-`(p, σ)` has at most one transition. -/
+/-- **Deterministic counter net.** A counter net with $k$ counters is *deterministic* ($k$-DCN)
+when $|Q_0| = 1$ and each pair $(p, \sigma)$ has at most one transition. -/
 def IsDeterministic {α : Type*} {Q : Type*} {k : ℕ} [Finite α] [Finite Q]
     (A : CounterNet α Q k) : Prop :=
   A.init.card = 1 ∧

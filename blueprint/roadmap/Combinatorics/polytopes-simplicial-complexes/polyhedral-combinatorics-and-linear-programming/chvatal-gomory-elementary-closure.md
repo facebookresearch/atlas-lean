@@ -18,7 +18,8 @@ with $P' = \emptyset$ whenever $P = \emptyset$. Each defining halfspace of $P'$ 
 
 ## Depends on
 
-- [Polyhedral cones, H-polyhedra, and recession cones](polyhedral-cone-and-recession-cone.md)
+- [H-polyhedron](polyhedra-and-cones-basic-definitions/h-polyhedron.md)
+- [Rational polyhedron](polyhedra-and-cones-basic-definitions/is-rational-polyhedron.md)
 
 ## Proof depends on
 
