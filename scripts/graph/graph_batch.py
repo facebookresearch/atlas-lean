@@ -162,6 +162,7 @@ import sys
 import tempfile
 import textwrap
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import SimpleNamespace
@@ -169,6 +170,7 @@ from types import SimpleNamespace
 if __package__:
     from ..website import check_blueprint_site as site_check
     from . import generate_wiki as wiki
+    from . import graph_folder
     from ..landing import merged_list as listing
     from . import sync_wiki as sync
 else:
@@ -178,6 +180,7 @@ else:
             sys.path.append(str(Path(__file__).resolve().parents[1] / _folder))
     import check_blueprint_site as site_check
     import generate_wiki as wiki
+    import graph_folder
     import merged_list as listing
     import sync_wiki as sync
 
@@ -255,7 +258,9 @@ TRAIL_SUBJECT = "Merge main at "
 TRAIL_ENVELOPE = re.compile(rf"{re.escape(TRAIL_SUBJECT)}[0-9a-f]{{12}} into the graph-sync batch [0-9a-f]{{12}}")
 # The files a trailing merge may resolve when git cannot merge them, each as the three-way merge of its two parents'
 # files (check_trail): folder pages, links files, the taxonomy and the docstring baseline.
-TRAIL_PATHS = re.compile(r"blueprint/roadmap/(?:[^/]+/)*README\.md|blueprint/links/[^/]+\.jsonl|"
+# In either folder, graph/ or blueprint/ (graph_folder).
+TRAIL_PATHS = re.compile(rf"{graph_folder.PATTERN}/roadmap/(?:[^/]+/)*README\.md|"
+                         rf"{graph_folder.PATTERN}/links/[^/]+\.jsonl|"
                          rf"{re.escape(TAXONOMY_PATH)}|{re.escape(DIGESTS_PATH)}")
 REPOSITORY = "facebookresearch/atlas-lean"
 # A merged-PR list (--merged, read_merged): its schema, and the kinds of commit that merge a pull request.
@@ -372,21 +377,74 @@ def mainline(head: str) -> frozenset[str]:
     return frozenset(git("rev-list", "--first-parent", head).decode().split())
 
 
-def blob(commit: str, path: str) -> bytes | None:
+# The trees seen gave, by repository, commit and folder: only for a commit named by its full id, which never changes.
+_SEEN: dict[tuple[str, str, str], str] = {}
+
+
+def vault() -> str:
+    """The wiki's folder of the checkout at the repository's root, graph or blueprint (graph_folder): the folder the
+    batch writes in, and in which it reads every commit (see seen)."""
+    return sync.wiki_folder()
+
+
+def roadmap_path(page: str = "") -> str:
+    """The path from the repository's root of *page*, a path below the roadmap, in the checkout's folder (vault); the
+    roadmap's own folder, with a final slash, for none."""
+    return f"{vault()}/{graph_folder.ROADMAP}/{page}"
+
+
+def links_folder() -> str:
+    """The links folder, from the repository's root, in the checkout's folder (vault)."""
+    return f"{vault()}/links"
+
+
+def seen(commit: str) -> str:
+    """*commit* (or a tree) as a tree-ish whose wiki is in the checkout's folder: itself when it is, else its tree with
+    its folder renamed (graph_folder.laid_out). Every read of a commit's files goes through it, so that a commit from
+    before the move to graph/ and one after it name each page by the same path."""
+    name = vault()
+    key = (str(wiki.ROOT), commit, name)
+    if key in _SEEN:
+        return _SEEN[key]
+    try:
+        found = graph_folder.laid_out(commit, name, run=git)
+    except graph_folder.FolderError as error:
+        raise sync.GitError(str(error)) from None
+    if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
+        _SEEN[key] = found
+    return found
+
+
+def read_as(commit: str, path: str, raw: bool) -> str:
+    """The tree-ish to read *path* at *commit* from: *commit* in the checkout's folder (seen) for a path in the wiki's
+    folder, given in the checkout's layout; *commit* itself for any other path, and for any path when *raw*: a path
+    git gave for that commit as it is, from `git merge-tree`, `git diff-tree` or `git ls-tree` of the commit itself,
+    names its own folder, which a commit from before the move to graph/ has as blueprint/ (check_trail)."""
+    return commit if raw or not graph_folder.under(path) else seen(commit)
+
+
+def blob(commit: str, path: str, raw: bool = False) -> bytes | None:
     """The bytes of the file *path* at *commit*, or None if it has no file there, as `git ls-tree` says without
-    failing: no entry, or a directory."""
+    failing: no entry, or a directory. A path in the wiki's folder is read in the checkout's folder (seen) unless
+    *raw*, a path git gave for *commit* itself (read_as)."""
+    commit = read_as(commit, path, raw)
     entry = git("ls-tree", "--full-tree", commit, "--", path).split(b"\t", 1)[0].split()
     if len(entry) < 2 or entry[1] != b"blob":
         return None
     return git("cat-file", "blob", f"{commit}:{path}")
 
 
-def blobs(specs: list[str]) -> dict[str, bytes | None]:
+def blobs(specs: list[str], raw: bool = False) -> dict[str, bytes | None]:
     """The bytes of each file *specs* names as `<commit>:<path>`, or None for one with no such file, read with one git
-    process."""
+    process; each read as blob reads it (read_as: in the checkout's folder for a wiki path, unless *raw*), each result
+    keyed by its spec as given."""
     if not specs:
         return {}
-    output = git("cat-file", "--batch", data="".join(f"{spec}\n" for spec in specs).encode())
+    read = []
+    for spec in specs:
+        commit, colon, path = spec.partition(":")
+        read.append(f"{read_as(commit, path, raw)}:{path}" if colon else spec)
+    output = git("cat-file", "--batch", data="".join(f"{spec}\n" for spec in read).encode())
     found: dict[str, bytes | None] = {}
     at = 0
     for spec in specs:
@@ -403,9 +461,10 @@ def blobs(specs: list[str]) -> dict[str, bytes | None]:
 
 
 def files_holding(commit: str, text: str, path: str) -> set[str]:
-    """The files under *path* at *commit* (a commit or a tree) that hold *text*, by their path from the repository's
-    root."""
-    result = subprocess.run(["git", "-C", str(wiki.ROOT), "grep", "-l", "-z", "-F", "-e", text, commit, "--", path],
+    """The files under *path* at *commit* (a commit or a tree, read in the checkout's folder: seen) that hold *text*,
+    by their path from the repository's root."""
+    result = subprocess.run(["git", "-C", str(wiki.ROOT), "grep", "-l", "-z", "-F", "-e", text, seen(commit), "--",
+                             path],
                             capture_output=True, check=False)
     if result.returncode not in (0, 1):
         raise sync.GitError(result.stderr.decode("utf-8", "replace").strip() or "git grep failed")
@@ -413,14 +472,17 @@ def files_holding(commit: str, text: str, path: str) -> set[str]:
 
 
 def tree_files(commit: str, *paths: str) -> set[str]:
-    """Every file of *commit*, or those under *paths*, by its path from the repository's root."""
-    listing = git("ls-tree", "-r", "-z", "--name-only", "--full-tree", commit, "--", *paths)
+    """Every file of *commit* (read in the checkout's folder: seen), or those under *paths*, by its path from the
+    repository's root."""
+    listing = git("ls-tree", "-r", "-z", "--name-only", "--full-tree", seen(commit), "--", *paths)
     return {os.fsdecode(path) for path in listing.split(b"\0") if path}
 
 
 def changed_between(older: str, newer: str) -> list[str]:
-    return sorted(os.fsdecode(path) for path in git("diff", "--name-only", "--no-renames", "-z", older, newer,
-                                                    "--").split(b"\0") if path)
+    """The files that differ between *older* and *newer*, both read in the checkout's folder (seen): the move from
+    blueprint/ to graph/ changes none."""
+    return sorted(os.fsdecode(path) for path in git("diff", "--name-only", "--no-renames", "-z", seen(older),
+                                                    seen(newer), "--").split(b"\0") if path)
 
 
 def batch_path(path: str) -> bool:
@@ -1262,7 +1324,7 @@ def lean_index(commit: str):
 
     with tempfile.TemporaryDirectory(prefix="atlas-batch-") as folder:
         root = Path(folder).resolve()
-        sync.extract_tree(commit, root, sync.lean_source)
+        sync.extract_tree(seen(commit), root, sync.lean_source)
         return index_project(root, exclude_roots=sync.EXCLUDED)
 
 
@@ -1287,7 +1349,7 @@ def module_pages(head: str, index) -> dict[str, set[str]]:
     """The pages that already stand for a declaration of each module at *head*, by path from the roadmap: those whose
     row links the declaration, holds it back or lists it as a duplicate, read as the sync reads rows."""
     pages: dict[str, set[str]] = {}
-    for path in sorted(tree_files(head, "blueprint/links")):
+    for path in sorted(tree_files(head, links_folder())):
         if not sync.LINKS_FILE.fullmatch(path):
             continue
         try:
@@ -1515,12 +1577,12 @@ def missing_folders(commit: str, named: dict[tuple[str, str], str]) -> list[str]
     folder right in their field with its folder page; make stops on them before it writes anything, and verify too."""
     if not named:
         return []
-    pages = {f"blueprint/roadmap/{to}/{folder}/README.md" for (to, _), folder in named.items()}
+    pages = {roadmap_path(f"{to}/{folder}/README.md") for (to, _), folder in named.items()}
     found = set()
-    for entry in git("ls-tree", "-z", "--full-tree", commit, "--", *sorted(pages)).decode().split("\0"):
+    for entry in git("ls-tree", "-z", "--full-tree", seen(commit), "--", *sorted(pages)).decode().split("\0"):
         # A folder page is a regular file: not a folder, a link or a submodule of that name.
         if entry and (meta := entry.split("\t", 1))[0].split()[:2] in (["100644", "blob"], ["100755", "blob"]):
-            found.add(meta[1].removeprefix("blueprint/roadmap/").removesuffix("/README.md"))
+            found.add(meta[1].removeprefix(roadmap_path()).removesuffix("/README.md"))
     return wiki.missing_folders(named, found.__contains__, card_folders(commit).__contains__)
 
 
@@ -1528,11 +1590,11 @@ def card_folders(commit: str) -> set[str]:
     """The folders of *commit*'s roadmap that are cards, by path from the roadmap: those whose folder page's own row
     says so (docs/graph/cards.md), each row read as the sync reads it (sync.read_rows) and joined to its page by its
     subject as Autoform finds it, over the links folder's defaults (sync.effective, sync.subject_of)."""
-    defaults = blob(commit, "blueprint/links/_defaults.json")
+    defaults = blob(commit, f"{links_folder()}/_defaults.json")
     template = {} if defaults is None else sync.template_of(defaults)
     roadmap = sync.LINKS.parent / "roadmap"
     found = set()
-    for path in sorted(tree_files(commit, "blueprint/links")):
+    for path in sorted(tree_files(commit, links_folder())):
         if not sync.LINKS_FILE.fullmatch(path):
             continue
         try:
@@ -1898,7 +1960,7 @@ def graph_claims(base: str, head: str, bodies: dict[int, str]) -> tuple[dict[str
 def article_rows(head: str) -> dict[str, list[tuple[str, dict]]]:
     """The rows of *head*'s links files, by their article id, each with its file."""
     found: dict[str, list[tuple[str, dict]]] = {}
-    for path in sorted(tree_files(head, "blueprint/links")):
+    for path in sorted(tree_files(head, links_folder())):
         if not sync.LINKS_FILE.fullmatch(path):
             continue
         try:
@@ -1938,12 +2000,12 @@ def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
 
     root = Path("/roadmap")
     paths: dict[str, str] = {}
-    for entry in git("ls-tree", "-r", "-z", "--full-tree", commit, "--", "blueprint/roadmap/").split(b"\0"):
+    for entry in git("ls-tree", "-r", "-z", "--full-tree", seen(commit), "--", roadmap_path()).split(b"\0"):
         if not entry:
             continue
         meta, name = entry.split(b"\t", 1)
         mode, kind, _ = meta.split()
-        path = os.fsdecode(name).removeprefix("blueprint/roadmap/")
+        path = os.fsdecode(name).removeprefix(roadmap_path())
         if (kind == b"blob" and mode in (b"100644", b"100755") and path.endswith(".md")
                 and not any(part.startswith(".") for part in path.split("/"))):
             paths.setdefault(_node_id(root / path, root), path)
@@ -1953,8 +2015,8 @@ def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
         if parent is not None:
             children.setdefault(parent, []).append(node)
     with tempfile.TemporaryDirectory(prefix="atlas-batch-folders-") as folder:
-        blueprint = Path(folder).resolve() / "blueprint"
-        sync.extract_tree(commit, blueprint.parent, lambda path: path.startswith("blueprint/links/"))
+        blueprint = Path(folder).resolve() / vault()
+        sync.extract_tree(seen(commit), blueprint.parent, lambda path: path.startswith(f"{links_folder()}/"))
         spots = {node: blueprint / "roadmap" / paths[node] for node in children}
         links = read_links(blueprint, {spot: node for node, spot in spots.items()})
     sizes = {}
@@ -1966,7 +2028,7 @@ def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
             continue
         facts = links.facts.get(spots[node]) if links is not None else None
         if facts is None:
-            text = (blob(commit, f"blueprint/roadmap/{page}") or b"").decode("utf-8", "replace")
+            text = (blob(commit, roadmap_path(page)) or b"").decode("utf-8", "replace")
             parsed, _ = _parse_node(node, root / page, text)
             facts = parsed.metadata if parsed is not None else {}
             navigation = facts.get("navigation")
@@ -2016,7 +2078,7 @@ def page_state(head: str, row: dict) -> tuple[str, str, str | None]:
     folder, _, leaf = page.rpartition("/")
     if leaf == "README.md":
         return page, "none", "it is a folder page"
-    if blob(head, f"blueprint/roadmap/{page}") is None:
+    if blob(head, roadmap_path(page)) is None:
         return page, "none", "its page is missing"
     if name:
         return page, "linked", f"it is linked to `{name}` already"
@@ -2038,7 +2100,7 @@ def page_state(head: str, row: dict) -> tuple[str, str, str | None]:
     if recorded_kind(row) == "instance":
         return page, "keep", ("it records the kind `instance`, and an instance gets no page, so no candidate can state "
                               "it: linking it is an editor's call")
-    readme = (blob(head, f"blueprint/roadmap/{folder}/README.md" if folder else "blueprint/roadmap/README.md")
+    readme = (blob(head, roadmap_path(f"{folder}/README.md" if folder else "README.md"))
               or b"").decode("utf-8", "replace")
     if leaf not in {listed for block in sync.blocks(readme) if (listed := sync.own_page(block))}:
         return page, "keep", "its folder page does not list it: listing and linking it are an editor's call"
@@ -2083,7 +2145,7 @@ def keyed_targets(commit: str, paths: set[str], taxonomy: dict, index=None) -> d
         return found
     with tempfile.TemporaryDirectory(prefix="atlas-batch-files-") as folder:
         root = Path(folder).resolve()
-        sync.extract_tree(commit, root, lambda path: path in paths)
+        sync.extract_tree(seen(commit), root, lambda path: path in paths)
         index = index if index is not None else index_project(root, exclude_roots=sync.EXCLUDED)
         with sync.relocated(root=root):
             for library in wiki.LIBRARIES:
@@ -2100,9 +2162,9 @@ def page_keys(head: str, index) -> set[str]:
     (sync_wiki.scoped_plan): those a row links, holds back or lists as a duplicate, which it gives no page."""
     with tempfile.TemporaryDirectory(prefix="atlas-batch-links-") as folder:
         root = Path(folder).resolve()
-        sync.extract_tree(head, root, lambda path: path.startswith("blueprint/links/"))
-        (root / "blueprint" / "links").mkdir(parents=True, exist_ok=True)
-        with sync.relocated(vault=root / "blueprint"):
+        sync.extract_tree(seen(head), root, lambda path: path.startswith(f"{links_folder()}/"))
+        (root / links_folder()).mkdir(parents=True, exist_ok=True)
+        with sync.relocated(vault=root / vault()):
             rows, named, held, _ = sync.held_markers(sync.readable_rows(sync.read_annotations()), index)
             twins = sync.duplicate_markers(rows)[0]
     return set(named) | set(held) | set(twins)
@@ -2212,7 +2274,7 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
         path, row = found[0]
         page, state, why = page_state(head, row)
         if state == "link":
-            text = blob(head, f"blueprint/roadmap/{page}").decode("utf-8")
+            text = blob(head, roadmap_path(page)).decode("utf-8")
             prerequisites = own_prerequisites(text, page)
             if prerequisites is None:
                 state, why = "keep", "Autoform cannot read the page: linking it is an editor's call"
@@ -2485,7 +2547,7 @@ def release_plan(plan: LinkPlan, releases: list[Release], base: str, head: str, 
             raise BatchError(f"{source} releases {release.article} (`{page}`), which has a row at the batch's base "
                              f"{base} but is no planned page there")
         # A page with no row at the base was created after it, unless a file the batch cannot read holds the row.
-        if not found and (holding := files_holding(base, release.article, "blueprint/links")):
+        if not found and (holding := files_holding(base, release.article, links_folder())):
             one = len(holding) == 1
             raise BatchError(f"{source} releases {release.article} (`{page}`), which no row the batch can read has at "
                              f"its base {base}, though {', '.join(sorted(holding))} {'holds' if one else 'hold'} its "
@@ -2512,8 +2574,22 @@ def release_values(plan: LinkPlan) -> list[str]:
     return [item.value for item in plan.released]
 
 
+def in_own_folder(commit: str, paths) -> Callable[[str], str]:
+    """A function that gives each of *paths* as *commit*'s own tree names it: a path in the wiki's folder, given in
+    either (the checkout's, say), in *commit*'s folder (graph_folder.at, which refuses a commit with both folders or
+    neither roadmap); any other path as it is. A tree written from *commit*'s index keeps *commit*'s layout, so that a batch
+    from before the move to graph/ is rebuilt, and checked by its own scripts, as it was made."""
+    if not any(graph_folder.under(path) for path in paths):
+        return lambda path: path
+    own = graph_folder.at(commit, run=git)
+    return lambda path: graph_folder.rebase(path, own) if graph_folder.under(path) else path
+
+
 def tree_with(commit: str, blobs: dict[str, str]) -> str:
-    """The tree of *commit* with the files *blobs* gives, by path and blob, each with the mode *commit* gives it."""
+    """The tree of *commit* with the files *blobs* gives, by path and blob, each with the mode *commit* gives it; a
+    path in the wiki's folder is put in *commit*'s own folder (in_own_folder)."""
+    placed = in_own_folder(commit, blobs)
+    blobs = {placed(path): sha for path, sha in blobs.items()}
     with tempfile.TemporaryDirectory(prefix="atlas-batch-index-") as folder:
         environment = {**os.environ, "GIT_INDEX_FILE": str(Path(folder) / "index")}
 
@@ -2719,7 +2795,8 @@ def named_drivers(tree: str) -> frozenset[str]:
     """The merge drivers the .gitattributes files of *tree* name (`merge=<name>`), in an attribute or a macro."""
     listing = git("ls-tree", "-r", "-z", "--name-only", "--full-tree", tree).split(b"\0")
     paths = [os.fsdecode(path) for path in listing if path == b".gitattributes" or path.endswith(b"/.gitattributes")]
-    return frozenset(token[len("merge="):] for data in blobs([f"{tree}:{path}" for path in paths]).values() if data
+    return frozenset(token[len("merge="):] for data in blobs([f"{tree}:{path}" for path in paths], raw=True).values()
+                     if data
                      for token in data.decode("utf-8", "replace").split() if token.startswith("merge="))
 
 
@@ -2801,8 +2878,18 @@ def merge_run(ours: str, theirs: str, *options: str) -> subprocess.CompletedProc
 
 def merge_tree(onto: str, commit: str) -> tuple[bool, str, list[str]]:
     """Whether `git merge-tree` merges *commit* into *onto* cleanly, the tree it writes, and the files it cannot
-    merge (merge_run)."""
-    result = merge_run(onto, commit, "--name-only", "-z")
+    merge (merge_run). A commit whose wiki is in the other folder than *onto*'s (a batch from before the move to
+    graph/, merged into main after it) is merged in *onto*'s folder: its side and their merge base are read there
+    (graph_folder.laid_out), so that the move is no change of either side, and git's rename detection neither holds
+    back a page the batch adds in a folder main moved (a conflict of file location) nor leaves one it adds in a new
+    folder under the old name (a tree with both folders)."""
+    options, theirs = ["--name-only", "-z"], commit
+    own = graph_folder.at(onto, run=git)
+    if graph_folder.at(commit, run=git) != own:
+        base = git("merge-base", onto, commit).decode().strip()
+        options.insert(0, f"--merge-base={graph_folder.laid_out(base, own, run=git)}")
+        theirs = graph_folder.laid_out(commit, own, run=git)
+    result = merge_run(onto, theirs, *options)
     if result.returncode not in (0, 1):
         raise RunnerError(f"git merge-tree could not merge {commit} into {onto} (exit {result.returncode}: "
                           f"{result.stderr.decode('utf-8', 'replace').strip()}): git itself failed, which says nothing "
@@ -2946,7 +3033,9 @@ def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
             if modes[2] != modes[0] or modes[2] != modes[1]:
                 raise BatchError(f"{link} gives {path} the mode {modes[2]}, where {ours} gives it {modes[0]} and "
                                  f"{onto} {modes[1]}: a trailing merge keeps a resolved file's mode")
-            if problem := merge_problem(path, *(blob(rev, path) for rev in (bases[0], ours, onto, link))):
+            # *path* is as git gave it for these commits, in their own folder: read it there (raw), never in the
+            # checkout's, so that a trailing merge from before the move to graph/ reads the same after it.
+            if problem := merge_problem(path, *(blob(rev, path, raw=True) for rev in (bases[0], ours, onto, link))):
                 raise BatchError(f"{link} does not resolve {path} as the three-way merge of {ours} and {onto} from "
                                  f"{bases[0]}: {problem}")
 
@@ -3063,10 +3152,12 @@ def split_conflicts(head: str, commit: str, released: list[Released]) -> list[st
         located = rows.get(item.article, [])
         if len(located) != 1:
             continue
-        path = located[0][0]
+        # The links file in *head*'s own folder: the trial commit is *head*'s tree with that file changed, so its path
+        # is the one *head* has, whatever the checkout's folder (a batch from before the move to graph/, verified after).
+        path = graph_folder.rebase(located[0][0], graph_folder.at(head, run=git))
         # Lines as the sync reads them, at CR LF, LF or a bare CR, each separator kept so the file is unchanged but for
         # the page's row.
-        lines = re.split(rb"(\r\n|\n|\r)", blob(head, path) or b"")
+        lines = re.split(rb"(\r\n|\n|\r)", blob(head, path, raw=True) or b"")
         at = [number for number in range(0, len(lines), 2)
               if lines[number].strip() and identified(lines[number]) == item.article]
         if len(at) != 1:
@@ -3188,7 +3279,7 @@ def link_edits(head: str, links: list[Link]) -> dict[str, bytes]:
     the Lean for a linked page, its other text kept."""
     texts: dict[str, str] = {}
     for link in links:
-        page = f"blueprint/roadmap/{link.page}"
+        page = roadmap_path(link.page)
         text = blob(head, page).decode("utf-8")
         if sync.has_lean_sections(text):
             texts[page] = sync.without_sections(text, sync.LEAN_SECTIONS)
@@ -3216,7 +3307,11 @@ def synthetic_base(base: str, head: str, blobs: dict[str, str]) -> str:
     the taxonomy the batch writes, and the pages and links files its links change (link_edits), each with the mode
     *head* gives it. The scoped sync run from it takes every Lean change from *base* to *head* as its own, on *head*'s
     wiki and baseline as the batch edits them before the sync, read with the taxonomy the batch writes. It is a local
-    commit, never pushed."""
+    commit, never pushed. It is in *head*'s own layout, the paths of *blobs* moved into *head*'s folder (in_own_folder):
+    verify runs the scoped check of a batch with that batch's own scripts, on its own tree, which a batch from before
+    the move to graph/ has in blueprint/."""
+    placed = in_own_folder(head, blobs)
+    blobs = {placed(path): sha for path, sha in blobs.items()}
     with tempfile.TemporaryDirectory(prefix="atlas-batch-index-") as folder:
         environment = {**os.environ, "GIT_INDEX_FILE": str(Path(folder) / "index")}
 
@@ -3359,7 +3454,7 @@ def math_issues(head: str, commit: str, index=None) -> tuple[list[str], list[str
     doubtful: list[str] = []
     credited: dict[str, str] | None = None
     # Only a page with a `$` can have either, read in one go with what it was on *head*.
-    pages = sorted(set(changed_between(head, commit)) & files_holding(commit, "$", "blueprint/roadmap/"))
+    pages = sorted(set(changed_between(head, commit)) & files_holding(commit, "$", roadmap_path()))
     pages = [path for path in pages if path.endswith(".md")]
     texts = blobs([f"{rev}:{path}" for path in pages for rev in (commit, head)])
     for path in pages:
@@ -3382,7 +3477,7 @@ def math_issues(head: str, commit: str, index=None) -> tuple[list[str], list[str
                                     credited[sync.page_name(row)] = name
                             except (ValueError, TypeError, AttributeError, KeyError):
                                 continue
-                page = path.removeprefix("blueprint/roadmap/")
+                page = path.removeprefix(roadmap_path())
                 where = ", a page that states no declaration: its titles come from docstrings and `Place:` lines"
                 if name := credited.get(page):
                     index = index or lean_index(head)
@@ -3502,7 +3597,7 @@ def make(options) -> int:
         status, output = run_sync(wiki.ROOT, synthetic, report_path, check=False, withheld=links.unpaged)
         report = json.loads(report_path.read_text()) if report_path.is_file() else {}
     print(output, end="" if output.endswith("\n") else "\n", flush=True)
-    restore = "`git reset --hard` and `git clean -fd blueprint` restore the checkout"
+    restore = f"`git reset --hard` and `git clean -fd {vault()}` restore the checkout"
     if status:
         raise BatchError(f"the sync stopped, and nothing is committed; {restore}. When it stops on what main already "
                          "carries, fix that on main first: every batch from here would stop the same way")
@@ -3521,7 +3616,7 @@ def make(options) -> int:
                                       for article, page, why, _ in links.left]):
             print(f"note: {note}")
         return 0
-    git("add", "-A", "--", TAXONOMY_PATH, "scripts/wiki-sync.json", "blueprint/roadmap", "blueprint/links")
+    git("add", "-A", "--", TAXONOMY_PATH, "scripts/wiki-sync.json", roadmap_path().rstrip("/"), links_folder())
     # The site's check, on the pages the batch writes, before the batch is committed.
     refused, doubtful = math_issues(head, git("write-tree").decode().strip(), indexes[1])
     if refused:
@@ -3736,8 +3831,11 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
                 subprocess.run(["git", "-C", str(tree), "checkout", "-q", "--detach", through], check=True,
                                capture_output=True)
                 (tree / TAXONOMY_PATH).write_bytes(git("cat-file", "blob", f"{commit}:{TAXONOMY_PATH}"))
+                # In *through*'s own folder, which the worktree has (in_own_folder), whatever the checkout's: a batch
+                # from before the move keeps its own.
+                placed = in_own_folder(through, edits)
                 for path, data in edits.items():
-                    (tree / path).write_bytes(data)
+                    (tree / placed(path)).write_bytes(data)
                 made_path = Path(folder) / "made-report.json"
                 status, output = run_sync(tree, synthetic, made_path, check=False, withheld=links.unpaged)
                 if status or not made_path.is_file():
@@ -3872,7 +3970,7 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
     for key in missing:
         modules[report["new"][key]] = modules.get(report["new"][key], 0) + 1
     folder_pages = sum(1 for path in changed_between(head, commit)
-                       if path.startswith("blueprint/roadmap/") and path.endswith("/README.md"))
+                       if path.startswith(roadmap_path()) and path.endswith("/README.md"))
     digests = report.get("digests", {})
     recorded = sum(1 for value in digests.values() if value is not None)
     unrecorded = [page for page in report.get("changed", []) if page.split(" (", 1)[0] in digests]
@@ -4508,7 +4606,15 @@ def main(argv: list[str]) -> int:
     options = parser.parse_args(argv)
     pin_git()
     try:
+        # The runner first: a git too old, or none, stops every command before it does anything.
         runner_preflight()
+        try:
+            # The checkout the batch reads and writes: one folder, its roadmap not empty, the folder of its commit HEAD
+            # too.
+            graph_folder.consistent(wiki.ROOT, run=git)
+        except graph_folder.FolderError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return graph_folder.REFUSED
         return {"make": make, "verify": run_verify, "refresh": run_refresh, "base": run_base}[options.command](options)
     except (BatchError, sync.GitError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)

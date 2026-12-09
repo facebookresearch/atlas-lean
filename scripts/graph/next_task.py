@@ -114,8 +114,20 @@ API = "https://api.github.com"
 MAIN = "main"
 # The `autoform work list --json` format tasks.json has; another one may mean other fields.
 SCHEMA = "autoform-work/v2"
+
+
+def wiki_folder(root: Path) -> str:
+    """The wiki's folder of the checkout at *root*: graph when it has a directory graph/roadmap, else blueprint, as
+    scripts/graph/graph_folder.py decides for constants (its expected(), a checkout with both aside). Written out here:
+    AutoformBot loads this file alone, as the work loop's taken_module, with nothing beside it importable."""
+    return "graph" if (root / "graph" / "roadmap").is_dir() else "blueprint"
+
+
+# The checkout this script is in, and its wiki's folder, graph/ or blueprint/.
+CHECKOUT = Path(__file__).resolve().parents[2]
+VAULT = wiki_folder(CHECKOUT)
 # The priorities of the graph's areas, in the checkout this script is in, and the format of that file.
-PRIORITIES = Path(__file__).resolve().parents[2] / "blueprint" / "priorities.json"
+PRIORITIES = CHECKOUT / VAULT / "priorities.json"
 PRIORITIES_SCHEMA = "atlas-task-priorities/v1"
 PER_PAGE = 100
 # Open pull requests are read a page at a time up to the last page, every one of them; a listing longer than this
@@ -724,7 +736,7 @@ def load_graph(tasks: dict) -> list[dict]:
     if {node["node_id"] for node in nodes} & {item["node_id"] for item in tasks.get("items", [])}:
         raise Failure("tasks.json and graph-tasks.json list a node in both work pools")
     return [{"node_id": node["node_id"], "title": node.get("title"),
-             "article_path": f"blueprint/roadmap/{node['node_id']}.md", "page": page(node.get("page"))}
+             "article_path": f"{VAULT}/roadmap/{node['node_id']}.md", "page": page(node.get("page"))}
             for node in nodes]
 
 
@@ -906,7 +918,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tasks", "--t", default=TASKS, metavar="FILE_OR_URL",
                         help=f"the task list (default {TASKS})")
     parser.add_argument("--priorities", metavar="FILE_OR_URL",
-                        help="the priorities of the graph's areas (default blueprint/priorities.json in the checkout "
+                        help=f"the priorities of the graph's areas (default {VAULT}/priorities.json in the checkout "
                              "this script is in, if there is one; without it all tasks have the same priority)")
     parser.add_argument("--repo", default=REPOSITORY, metavar="OWNER/NAME",
                         help=f"the repository whose pull requests take tasks (default {REPOSITORY})")

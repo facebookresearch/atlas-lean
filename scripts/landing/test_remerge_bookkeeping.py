@@ -228,6 +228,39 @@ class Fixture:
         return self.git("show", f"{revision}:{path}")
 
 
+class GraphFolder(unittest.TestCase):
+    """The bookkeeping files in the wiki's folder, blueprint/ or, since its move, graph/."""
+
+    def test_the_bookkeeping_files_are_known_in_either_folder(self) -> None:
+        for folder in ("blueprint", "graph"):
+            self.assertEqual(rb.kind_of(f"{folder}/links/Algebra.jsonl"), "links")
+            self.assertEqual(rb.kind_of(f"{folder}/roadmap/README.md"), "folder-page")
+            self.assertEqual(rb.kind_of(f"{folder}/roadmap/Algebra/groups/README.md"), "folder-page")
+            self.assertIsNone(rb.kind_of(f"{folder}/roadmap/Algebra/page.md"))
+            self.assertIsNone(rb.kind_of(f"{folder}/links/sub/Algebra.jsonl"))
+        self.assertIsNone(rb.kind_of("other/links/Algebra.jsonl"))
+
+    def test_the_merge_s_folder_is_one_roadmap_and_both_or_neither_fails_the_check(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.assertEqual(rb.merge_folder(root), ("blueprint", "the merge has neither graph/roadmap nor "
+                                                                  "blueprint/roadmap"))
+            (root / "blueprint" / "roadmap").mkdir(parents=True)
+            self.assertEqual(rb.merge_folder(root), ("blueprint", ""))
+            # A graph/ beside blueprint/, with its roadmap or without it, is both folders.
+            (root / "graph" / "links").mkdir(parents=True)
+            both = "the merge has both graph/ and blueprint/: move everything under blueprint/ into graph/"
+            self.assertEqual(rb.merge_folder(root)[1], both)
+            (root / "graph" / "roadmap").mkdir()
+            self.assertEqual(rb.merge_folder(root), ("graph", both))
+            shutil.rmtree(root / "blueprint")
+            self.assertEqual(rb.merge_folder(root), ("graph", ""))
+            # After the move, a links file left under blueprint/ by a pull request made before it.
+            (root / "blueprint" / "links").mkdir(parents=True)
+            (root / "blueprint" / "links" / "B.jsonl").write_text("{}\n")
+            self.assertEqual(rb.merge_folder(root), ("graph", both))
+
+
 class RemergeTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = Path(tempfile.mkdtemp(prefix="remerge-test-"))
@@ -757,7 +790,8 @@ class RemergeTests(unittest.TestCase):
         repo = Fixture(self.temp / name)
         if real:
             (repo.root / "scripts" / "graph").mkdir(exist_ok=True)
-            for script in ("sync_wiki.py", "generate_wiki.py", "card_moves.py", "extract_v2_lean_dependencies.py"):
+            for script in ("sync_wiki.py", "generate_wiki.py", "card_moves.py", "extract_v2_lean_dependencies.py",
+                           "graph_folder.py"):
                 shutil.copy(SCRIPTS / "graph" / script, repo.root / "scripts" / "graph" / script)
             (repo.root / "website").mkdir(exist_ok=True)
             shutil.copy(SCRIPTS.parent / "website" / "mkdocs.yml", repo.root / "website" / "mkdocs.yml")

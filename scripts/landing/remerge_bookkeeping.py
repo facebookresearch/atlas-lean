@@ -102,10 +102,12 @@ SCRIPTS = HERE.parent  # its checkout's scripts/
 ROOT = SCRIPTS.parent
 # The folders of scripts/ that hold modules, besides scripts/ itself (scripts/README.md); bump/ is a package of its own.
 SCRIPT_FOLDERS = ("checks", "graph", "landing", "metrics", "website")
-LINKS = re.compile(r"blueprint/links/[^/]+\.jsonl")
+# The wiki's folder is blueprint/ or, since the move, graph/ (scripts/graph/graph_folder.py, which this script does
+# not import: see the top of this file); its files are matched in either.
+LINKS = re.compile(r"(?:graph|blueprint)/links/[^/]+\.jsonl")
 TAXONOMY = "scripts/taxonomy.json"
 WIKI_SYNC = "scripts/wiki-sync.json"
-FOLDER_PAGE = re.compile(r"blueprint/roadmap/(?:[^/]+/)*README\.md")
+FOLDER_PAGE = re.compile(r"(?:graph|blueprint)/roadmap/(?:[^/]+/)*README\.md")
 # The members of scripts/taxonomy.json merged entry by entry: objects written one entry a line, keyed by module.
 KEYED_MEMBERS = ("placements", "mathlib_exclusions")
 # What git merge-tree may report on a path this script resolves; any other conflict (a rename, a file against a
@@ -1040,6 +1042,20 @@ def stage(git: Repo, paths: list[str]) -> None:
         git.run("add", "-A", "--", *paths)
 
 
+def merge_folder(worktree: Path) -> tuple[str, str]:
+    """The merge's wiki folder, graph when it has graph/roadmap and blueprint when it has blueprint/roadmap, as
+    scripts/graph/graph_folder.py decides, and what keeps it from being checked, if anything: both folders (an entry
+    of each name, of any kind, such as a links file a pull request made before the move adds under blueprint/), or
+    neither roadmap, fails the check rather than checking half the wiki or none of it."""
+    has_new, has_old = ((worktree / name / "roadmap").is_dir() for name in ("graph", "blueprint"))
+    vault = "graph" if has_new else "blueprint"
+    if all(os.path.lexists(worktree / name) for name in ("graph", "blueprint")):
+        return vault, "the merge has both graph/ and blueprint/: move everything under blueprint/ into graph/"
+    if not (has_new or has_old):
+        return vault, "the merge has neither graph/roadmap nor blueprint/roadmap"
+    return vault, ""
+
+
 def checks(sandbox: Sandbox, skip: bool) -> list[dict]:
     """The checks of the resolved merge, each passed, failed or skipped, with why. Each runs main's pinned scripts, or
     the installed Autoform, on the worktree in a child's environment. None runs the merge's code, so `scripts/check.sh`,
@@ -1064,10 +1080,14 @@ def checks(sandbox: Sandbox, skip: bool) -> list[dict]:
     moved = [name for name in GRAPH_CHECK_EXCLUDES if (worktree / name).is_dir()]
     for name in moved:
         os.rename(worktree / name, aside / name)
+    vault, folder_problem = merge_folder(worktree)
     try:
-        check("graph: declarations and dependencies", "autoform check blueprint --lean-root .",
-              [autoform or "autoform", "check", "blueprint", "--lean-root", "."],
-              no_autoform or ("" if (worktree / "blueprint").is_dir() else "blueprint is not in this tree"))
+        if folder_problem and not (skip or no_autoform):
+            found.append({"name": "graph: declarations and dependencies", "command": f"autoform check {vault} "
+                          "--lean-root .", "status": "failed", "exit": 1, "output": folder_problem})
+        else:
+            check("graph: declarations and dependencies", f"autoform check {vault} --lean-root .",
+                  [autoform or "autoform", "check", vault, "--lean-root", "."], no_autoform)
     finally:
         for name in moved:
             os.rename(aside / name, worktree / name)

@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.graph import card_moves, cards
+from scripts.graph import card_moves, cards, graph_folder
 from scripts.graph import generate_wiki as wiki
 
 THEOREM = {"kind": "theorem", "status": "formalized"}
@@ -4755,15 +4755,21 @@ class RequiredCheckClosure(unittest.TestCase):
     entries below the roadmap, is a folder, which such a scanner neither follows nor counts."""
 
     def test_the_required_check_imports_the_standard_library_alone(self) -> None:
-        tree = ast.parse(Path(card_moves.__file__).read_text())
-        imported = set()
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                imported |= {alias.name.split(".")[0] for alias in node.names}
-            elif isinstance(node, ast.ImportFrom):
-                self.assertEqual(node.level, 0, ast.dump(node))
-                imported.add(node.module.split(".")[0])
-        self.assertEqual(sorted(name for name in imported if name not in sys.stdlib_module_names | {"__future__"}), [])
+        # Besides the standard library, card_moves.py imports one module beside it, graph_folder.py, which finds the
+        # roadmap's folder; that one imports the standard library alone.
+        for module, beside in ((card_moves, ["graph_folder"]), (graph_folder, [])):
+            tree = ast.parse(Path(module.__file__).read_text())
+            imported = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    imported |= {alias.name.split(".")[0] for alias in node.names}
+                elif isinstance(node, ast.ImportFrom) and node.level:
+                    self.assertEqual((node.level, node.module), (1, None), ast.dump(node))
+                    imported |= {alias.name for alias in node.names}
+                elif isinstance(node, ast.ImportFrom):
+                    imported.add(node.module.split(".")[0])
+            self.assertEqual(sorted(name for name in imported if name not in sys.stdlib_module_names | {"__future__"}),
+                             beside, module.__name__)
 
     @staticmethod
     def named(text: str, root: Path, here: str) -> set[str]:
@@ -4793,8 +4799,10 @@ class RequiredCheckClosure(unittest.TestCase):
         root = Path(card_moves.__file__).resolve().parents[2]
         text = Path(card_moves.__file__).read_text()
         # Exactly itself, the frozen file and the glob of the fragments' files, whether or not the folder exists yet;
-        # the folder's own path counts only while it does not, as a file the checks may come to read.
+        # the folder's own path counts only while it does not, as a file the checks may come to read. Of the checkout,
+        # it also imports graph_folder.py, which finds the roadmap's folder from Git's tree entries alone.
         ledger = {"scripts/graph/card_moves.py", card_moves.FROZEN, f"glob:{card_moves.FRAGMENT_FILES}"}
+        helper = {"scripts/graph/graph_folder.py"}
         for folder in (False, True):
             with self.subTest(folder=folder), tempfile.TemporaryDirectory() as checkout:
                 (Path(checkout) / "scripts" / "graph").mkdir(parents=True)
@@ -4806,7 +4814,10 @@ class RequiredCheckClosure(unittest.TestCase):
                 self.assertEqual(self.named(text, Path(checkout), "scripts/graph"),
                                  ledger | ({card_moves.FRAGMENTS} if not folder else set()))
         found = self.named(text, root, "scripts/graph")
-        self.assertLessEqual(found, ledger | {card_moves.FRAGMENTS}, found - ledger)
+        self.assertLessEqual(found, ledger | helper | {card_moves.FRAGMENTS}, found - ledger - helper)
+        # The helper itself names no file of the checkout but its own: it reads Git's tree entries and asks whether
+        # two folders are there.
+        self.assertLessEqual(self.named(Path(graph_folder.__file__).read_text(), root, "scripts/graph"), helper)
         # The glob is the reader's own: every fragment is one of its files, and an entry that is not, none.
         self.assertIsNone(card_moves.name_problem("20260101T000000Z-a.jsonl"))
         self.assertIsNotNone(card_moves.name_problem("20260101T000000Z-a.json"))
@@ -4817,6 +4828,71 @@ class RequiredCheckClosure(unittest.TestCase):
         # The folder it lists, a folder's path with no extension, the scanner counts as no file.
         self.assertNotIn(card_moves.ROADMAP, found)
 
+
+
+class AcrossTheMove(unittest.TestCase):
+    """The move ledger's checks across the wiki's move from blueprint/ to graph/ (scripts/graph/graph_folder.py): each
+    commit's roadmap is read in its own folder, and a page that only moved with its folder keeps its address."""
+
+    PAGES = {"roadmap/README.md": "# Roadmap\n", "roadmap/A/README.md": "# A\n", "roadmap/A/B/README.md": "# B\n",
+             "roadmap/A/p.md": "# p\n", "roadmap/A/B/q.md": "# q\n"}
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        self.git("init", "-q", "-b", "main")
+        for path, text in self.PAGES.items():
+            self.write(f"blueprint/{path}", text)
+        self.write("scripts/card-moves.jsonl", "")
+        self.base = self.commit("base")
+        self.git("mv", "blueprint", "graph")
+        self.head = self.commit("move")
+
+    def write(self, path: str, text: str) -> None:
+        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / path).write_text(text)
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                              check=True, capture_output=True, text=True).stdout
+
+    def commit(self, message: str) -> str:
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD").strip()
+
+    def test_the_live_folders_are_read_in_each_commit_s_own_folder(self) -> None:
+        self.assertEqual(card_moves.live_folders(self.root, self.base), {"A", "A/B"})
+        self.assertEqual(card_moves.live_folders(self.root, self.head), {"A", "A/B"})
+        self.write("blueprint/roadmap/C/README.md", "# C\n")
+        both = self.commit("both")
+        with self.assertRaises(graph_folder.FolderError):
+            card_moves.live_folders(self.root, both)
+
+    def test_the_required_check_passes_the_move_against_its_base(self) -> None:
+        # As ci.yml's `check the graph` runs it, on the move's head checked out, against its base.
+        for name in ("card_moves.py", "graph_folder.py"):
+            self.write(f"scripts/graph/{name}", (Path(card_moves.__file__).parent / name).read_text())
+        ran = subprocess.run([sys.executable, "scripts/graph/card_moves.py", "check", "--base", self.base],
+                             cwd=self.root, capture_output=True, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        self.assertEqual((ran.returncode, ran.stdout, ran.stderr), (0, f"0 ledger rows checked against {self.base}\n", ""))
+
+    def test_a_rename_from_one_folder_to_the_other_is_no_move(self) -> None:
+        renames = self.root / "renames.tsv"
+        renames.write_text("R100\tblueprint/roadmap/A/p.md\tgraph/roadmap/A/p.md\n"
+                           "R090\tblueprint/roadmap/A/B/q.md\tgraph/roadmap/A/q.md\n"
+                           "R100\tgraph/roadmap/A/x.md\tgraph/roadmap/A/y.md\n"
+                           "R100\tblueprint/roadmap/A/u.md\tblueprint/roadmap/A/v.md\n"
+                           "M\tgraph/roadmap/A/z.md\nR100\tscripts/a.md\tscripts/b.md\n"
+                           "R100\tblueprint/links/A.jsonl\tgraph/links/A.jsonl\n")
+        self.assertEqual(cards.read_renames(renames), [("A/B/q.md", "A/q.md"), ("A/x.md", "A/y.md"),
+                                                       ("A/u.md", "A/v.md")])
+        # The card job reads the base in the head's folder: Git then finds no rename at all for the move.
+        tree = graph_folder.laid_out(self.base, "graph", self.root)
+        renames.write_text(self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", tree, self.head, "--",
+                                    "graph/roadmap"))
+        self.assertEqual(cards.read_renames(renames), [])
+        self.assertEqual(renames.read_text(), "")
 
 class NewMoves(Vault):
     """`scripts/graph/card_moves.py new-moves` starts a fragment named with the current UTC time; with --take-appended it
@@ -5108,7 +5184,7 @@ class NewMovesEntryPoint(unittest.TestCase):
     each helper writes in the checkout it is run from, and refuses before it writes, changing nothing there or anywhere
     else, when scripts/ is a link to another checkout's scripts, or when the script run is another checkout's."""
 
-    MODULES = ("card_moves.py",)
+    MODULES = ("card_moves.py", "graph_folder.py")
     PUBLISHED = json.dumps({"page": "Algebra/old", "to": "Algebra/p", "article_id": af(20)}) + "\n"
     ADDED = json.dumps({"page": "Algebra/older", "to": "Algebra/q", "article_id": af(21)}) + "\n"
 

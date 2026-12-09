@@ -28,16 +28,19 @@ from autoform_cli.markdown import article_parts
 
 if __package__:
     from . import generate_wiki as wiki
+    from . import graph_folder
     from . import sync_wiki as sync
 else:
     import generate_wiki as wiki
+    import graph_folder
     import sync_wiki as sync
 
 MAP = wiki.ROOT / "scripts" / "mathgraph-map.jsonl"
 SKETCH = "Proof sketch"
 # The folder a page of the map lies in: every page the importer wrote lies in a folder a manifest's page_dir could
-# name, at least one folder below its subject.
-PAGE_DIR = "^blueprint/roadmap/[A-Z][A-Za-z]*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+# name, at least one folder below its subject, in the wiki's folder, blueprint/ or, since the move, graph/
+# (graph_folder): a page is named in either, and read in the folder of the tree that holds it.
+PAGE_DIR = f"^{graph_folder.PATTERN}/roadmap/[A-Z][A-Za-z]*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)+$"
 REVISION = {"type": "string", "pattern": "^[0-9a-f]{40}$"}
 
 # A line of scripts/mathgraph-map.jsonl: its fields, in the order the importer wrote them (see map_line), a Mathlib
@@ -55,8 +58,8 @@ MAP_SCHEMA = {
         "key": {"$ref": "#/$defs/key"},
         "node": {"type": "string", "pattern": "^mg_[0-9a-f]{24}$"},
         "revision": REVISION,
-        "page": {"type": "string", "pattern": ("^blueprint/roadmap/[A-Z][A-Za-z]*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*/"
-                                               "[a-z0-9]+(?:-[a-z0-9]+)*\\.md$")},
+        "page": {"type": "string", "pattern": (f"^{graph_folder.PATTERN}/roadmap/[A-Z][A-Za-z]*"
+                                               "(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*/[a-z0-9]+(?:-[a-z0-9]+)*\\.md$")},
         **{name: {"$ref": "#/$defs/sha256"} for name in MAP_FIELDS if name.endswith("_sha256")},
         "pending": {"type": "array", "items": {
             "type": "object",
@@ -299,10 +302,12 @@ def map_problems(data: bytes, label: str) -> tuple[list[tuple[int, dict]], list[
             problems.append(f"{where}: it is not written as the importer wrote its row: the fields in the map's "
                             "order, json.dumps's separators `, ` and `: `, non-ASCII characters as they are")
         for field, lines_of in seen.items():
-            if row[field] in lines_of:
-                problems.append(f"{where}: its {field} {row[field]} is line {lines_of[row[field]]}'s too")
+            # A page named in either folder is the same page.
+            value = graph_folder.rebase(row[field], graph_folder.NEW) if field == "page" else row[field]
+            if value in lines_of:
+                problems.append(f"{where}: its {field} {row[field]} is line {lines_of[value]}'s too")
             else:
-                lines_of[row[field]] = number
+                lines_of[value] = number
         rows.append((number, row))
     return rows, problems
 
@@ -400,10 +405,18 @@ def base_map(rev: str) -> tuple[bytes, str]:
     return read.stdout, commit
 
 
+def in_one_folder(data: bytes) -> bytes:
+    """The map's bytes with every page named in the folder graph/: a line whose page moved from blueprint/ to graph/,
+    and nothing else, is the same line (see growth_problems)."""
+    return data.replace(b'"page": "blueprint/roadmap/', b'"page": "graph/roadmap/')
+
+
 def growth_problems(base: bytes, head: bytes, commit: str) -> list[str]:
     """What keeps the map's bytes *head* from being the map at *commit*, *base*, with lines appended: the base must be
     the head's start, ending at a line break, so that no line of it is edited, removed or moved. Each problem names
-    the first line that differs."""
+    the first line that differs. A page's folder, blueprint/ or graph/, is no difference (in_one_folder): the move of
+    the wiki to graph/ may rename the map's pages."""
+    base, head = in_one_folder(base), in_one_folder(head)
     if head.startswith(base) and (not base or base.endswith(b"\n")):
         return []
     label, rule = repo_path(MAP), "the map only grows: lines are appended to it, never edited, removed or moved"
@@ -449,7 +462,13 @@ def appended_problems(appended: list[tuple[int, dict]], commit: str, label: str)
     problems = input_problems()
     if problems:
         return problems
-    before = paths_at(commit, [row["page"] for _, row in appended])
+    # Each page as the commit's tree names it, in its own folder, and as the worktree names it, in the checkout's.
+    try:
+        base_folder = graph_folder.at(commit, wiki.ROOT)
+    except (subprocess.CalledProcessError, graph_folder.FolderError) as error:
+        raise Refused([f"the tree of {commit} cannot be read: {error}"]) from None
+    at_base = {row["page"]: graph_folder.rebase(row["page"], base_folder) for _, row in appended}
+    before = paths_at(commit, sorted(set(at_base.values())))
     owners, doubled = annotation_owners()
     # The pages crediting each Mathlib declaration an appended line records (claimants), and the Mathlib revision
     # lake-manifest.json pins.
@@ -457,9 +476,10 @@ def appended_problems(appended: list[tuple[int, dict]], commit: str, label: str)
     claims = claimants(sync.read_annotations(), names) if names else {}
     pinned = pinned_mathlib() if names else (None, None)
     for number, row in appended:
-        where, page = f"{label} line {number} ({row['key']}), appended since {commit}", wiki.ROOT / row["page"]
+        where = f"{label} line {number} ({row['key']}), appended since {commit}"
+        page = wiki.ROOT / graph_folder.rebase(row["page"], wiki.VAULT.name)
         unsafe = symlink_problem(page)
-        if row["page"] in before:
+        if at_base[row["page"]] in before:
             problems.append(f"{where}: its page {row['page']} is in the tree of {commit} already, so this change did "
                             "not add it")
             continue

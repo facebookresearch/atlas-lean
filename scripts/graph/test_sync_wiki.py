@@ -624,6 +624,13 @@ class LeanFacts(Vault):
                                                    *end("M.e")])]
         self.annotate(rows)
         output = self.tmp / "build" / "names.txt"
+        # It reads only the rows, but in a checkout whose wiki folder can be told (graph_folder.consistent): with no
+        # roadmap, nothing is written.
+        with redirect_stderr(io.StringIO()) as errors:
+            self.assertEqual(sync.main(["mathlib-names", str(output)]), 2)
+        self.assertIn("has neither graph/roadmap nor blueprint/roadmap", errors.getvalue())
+        self.assertFalse(output.exists())
+        self.page("README.md", "# Roadmap\n")
         with patch("sys.stdout", new_callable=io.StringIO):
             self.assertEqual(sync.main(["mathlib-names", str(output)]), 0)
         self.assertEqual(output.read_text(), "M.a\nM.b\tMathlib.B\nM.d\n")
@@ -3802,6 +3809,7 @@ class ArticleIds(Vault):
             "blueprint/links/Algebra.jsonl:7: the row repeats uri",
             "blueprint/links/Algebra.jsonl:8: the row holds NaN, which JSON does not allow",
         ]))
+        self.page("README.md", "# Roadmap\n")
         with redirect_stderr(io.StringIO()) as errors:
             self.assertEqual(sync.main(["ids"]), 1)
         self.assertIn("error: 7 rows to fix; the run wrote nothing", errors.getvalue())
@@ -5965,6 +5973,87 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual((status, report["in_step"]), (1, False))
         self.assertTrue([error for error in report["errors"] if "carries `kind` or `status`" in error], report["errors"])
 
+
+
+class ScopedRunAcrossTheMove(unittest.TestCase):
+    """declarations --base on a working tree whose wiki moved from blueprint/ to graph/ since its base
+    (scripts/graph/graph_folder.py): every read of the base is made in graph/, so the move itself is no change, and
+    what else changed is read as it would be with no move. ScopedRun's repository, with its wiki moved."""
+
+    TAXONOMY, LAGRANGE, GROUPS, PAGES = ScopedRun.TAXONOMY, ScopedRun.LAGRANGE, ScopedRun.GROUPS, ScopedRun.PAGES
+    write, git, groups, run_sync, tree = ScopedRun.write, ScopedRun.git, ScopedRun.groups, ScopedRun.run_sync, ScopedRun.tree
+
+    def setUp(self) -> None:
+        ScopedRun.setUp(self)
+        # The base before the move has blueprint/, whichever folder ScopedRun wrote its wiki in: the move's sweep
+        # rewrites the fixtures' paths to graph/.
+        if (self.root / "graph").is_dir():
+            self.git("mv", "graph", "blueprint")
+            self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "the wiki before the move")
+            self.base = self.git("rev-parse", "HEAD")
+        # The move, committed on the branch as the move's pull request has it; the base still has blueprint/.
+        self.git("mv", "blueprint", "graph")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "move")
+        vault = self.root / "graph"
+        for one in (patch.object(wiki, "VAULT", vault), patch.object(wiki, "ROADMAP", vault / "roadmap"),
+                    patch.object(wiki, "PAGE_MAP", vault / "pages.json"), patch.object(wiki, "SOURCES", vault / "sources"),
+                    patch.object(sync, "LINKS", vault / "links")):
+            one.start()
+            self.addCleanup(one.stop)
+
+    def test_the_move_alone_is_in_step_and_changes_no_wiki_file(self) -> None:
+        self.assertEqual(sync.wiki_folder(), "graph")
+        self.assertNotEqual(sync.seen(self.base), self.base)
+        self.assertEqual(sync.changed_paths(sync.seen(self.base)), [])
+        before = self.tree()
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "none"), out + err)
+        self.assertIn("In step: yes\nWiki changes since the base: none\n", out)
+        self.assertEqual(report["differences"], [])
+        self.assertEqual(self.tree(), before)
+        # Git itself, comparing the commits as they are, finds every file of the wiki renamed.
+        status = self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", self.base, "HEAD").splitlines()
+        self.assertEqual(len(status), len(self.PAGES) + 3)
+        self.assertTrue(all(line.startswith("R100\tblueprint/") for line in status), status)
+
+    def test_a_lean_change_beside_the_move_writes_its_pages_in_graph(self) -> None:
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["missing"], report["wiki_changes"]),
+                         (1, False, ["Ext.fresh"], "none"), out + err)
+        before = self.tree()
+        status, out, err, report = self.run_sync()
+        self.assertEqual(status, 0, err)
+        self.assertEqual(sorted(report["written"]), [
+            "graph/links/Algebra.jsonl", "graph/roadmap/Algebra/groups/group-basics/README.md",
+            "graph/roadmap/Algebra/groups/group-basics/fresh.md", "scripts/wiki-sync.json"])
+        after = self.tree()
+        self.assertEqual(sorted(path for path in after if before.get(path) != after[path]), sorted(report["written"]))
+        self.assertFalse((self.root / "blueprint").exists())
+        self.assertEqual((self.root / "graph/roadmap/Algebra/groups/group-basics/fresh.md").read_text(),
+                         "# Fresh\n\nA new result.\n")
+        # The check finds it in step, its wiki changes the sync's own: the move is none of them.
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "sync"), out + err)
+        self.assertEqual(report["differences"], [])
+
+    def test_a_wiki_edit_beside_the_move_is_the_only_change(self) -> None:
+        page = "graph/roadmap/Algebra/groups/group-basics/lagrange.md"
+        self.write(page, f"# Lagrange\n\n{self.LAGRANGE} Edited.\n")
+        self.assertEqual(sync.changed_paths(sync.seen(self.base)), [page])
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["wiki_changes"], "other", out + err)
+        self.assertEqual(report["differences"], [f"{page}: the sync writes nothing when no Lean changes"])
+
+    def test_a_base_in_graph_reads_as_before(self) -> None:
+        self.base = self.git("rev-parse", "HEAD")
+        self.assertEqual(sync.seen(self.base), self.base)
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        status, out, err, report = self.run_sync()
+        self.assertEqual(status, 0, err)
+        self.assertIn("graph/roadmap/Algebra/groups/group-basics/fresh.md", report["written"])
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "sync"), out + err)
 
 
 INDEX_DIFFERS = sync.INDEX_DIFFERS

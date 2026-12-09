@@ -18,7 +18,7 @@ from unittest import mock
 
 import yaml
 
-from scripts.graph import next_task
+from scripts.graph import graph_folder, next_task
 
 ROOT = Path(__file__).resolve().parents[2]
 # The card files, whose presence in the build's list and on disk the card job's own test checks
@@ -132,6 +132,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             "scripts/graph/next_task.py", "scripts/website/build_mathlib_pages.py", "scripts/website/mathlib_link.py",
             "scripts/website/mathlib_pages.css", "scripts/website/pack_pages_site.py", "scripts/website/pages_packing.js",
             "scripts/website/pages_size.sh", "scripts/cards.py", "scripts/graph/cards.py", "scripts/graph/card_moves.py",
+            "scripts/graph/graph_folder.py",
             # Their tests.
             "scripts/graph/test_generate_wiki_navigation.py", "scripts/graph/test_generate_wiki_docstrings.py",
             "scripts/graph/test_sync_wiki.py", "scripts/graph/test_graph_batch.py",
@@ -141,12 +142,14 @@ class BlueprintWorkflowTests(unittest.TestCase):
             "scripts/graph/test_blueprint_taxonomy.py", "scripts/website/test_build_mathlib_pages.py",
             "scripts/website/test_pack_pages_site.py", "scripts/graph/test_cards.py", "scripts/website/test_card_pages.py",
             "scripts/graph/test_check_pages.py", "scripts/graph/regroup_folder.py", "scripts/graph/test_regroup_folder.py",
+            "scripts/graph/test_graph_folder.py",
             # The document the build reads: the Mathlib layer job copies it into its artifact.
             "docs/mathlib-layer.md",
             # The wiki, and what only a PR's build can check: the two ledgers, which its checks compare with the base
             # commit's, the wiki's moves and card retirements since the base, which the card check compares with the
-            # move ledger, and its Mathlib source links, which it checks strictly.
-            "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl", FRAGMENTS, "blueprint/**",
+            # move ledger, and its Mathlib source links, which it checks strictly. The wiki in either folder, before
+            # its move to graph/ and after it.
+            "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl", FRAGMENTS, "blueprint/**", "graph/**",
             # The Mathlib pages' move record, whose new rows only a PR's build can judge against the base commit.
             MATHLIB_MOVES,
         ))
@@ -168,13 +171,16 @@ class BlueprintWorkflowTests(unittest.TestCase):
             self.assertIn(f"scripts/{folder}/{module}.py", paths)
         # A path that no longer exists would silently stop building the site. The card job's own test checks its files;
         # the root has none of uv's Python toolchain files yet, the Mathlib pages' move record has no row yet, and
-        # nothing is committed where the build writes.
+        # nothing is committed where the build writes. Of the wiki's two folders, the checkout has one, graph/ once
+        # the wiki has moved there and blueprint/ before.
+        other = {"graph": "blueprint/**", "blueprint": "graph/**"}[graph_folder.checkout(ROOT)]
+        self.assertIn(other, paths)
         for path in paths:
             if path in CARD_INPUTS or path in ("lakefile.lean", ".python-version", ".python-versions", "uv.toml",
                                                "pyproject.toml", ".venv/**", "scripts/__init__.py",
                                                "scripts/graph/__init__.py", "scripts/website/__init__.py",
                                                "scripts/landing/__init__.py", FRAGMENTS,
-                                               MATHLIB_MOVES, *OUTPUTS):
+                                               MATHLIB_MOVES, other, *OUTPUTS):
                 continue
             target = ROOT / path.removesuffix("/**")
             self.assertTrue(target.is_dir() if path.endswith("/**") else target.is_file(), path)
@@ -861,7 +867,8 @@ elif "/compare/" in path:
         step = self.step(name)
         script = step["run"]
         self.assertIn("set -euo pipefail", script)
-        self.assertIn('uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" autoform work list blueprint --json', script)
+        self.assertIn('uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" autoform work list "$GRAPH_DIR" --json',
+                      script)
         self.assertIn("cp build/tasks.json site-src/tasks.json", script)
         # The format it accepts is the one next_task.py reads.
         self.assertIn(f'.schema != "{next_task.SCHEMA}"', script)
@@ -970,7 +977,8 @@ elif "/compare/" in path:
         (root / "bin" / "uvx").write_text(f'#!/bin/sh\necho "$@" > uvx-arguments\ncat output.json\nexit {status}\n')
         (root / "bin" / "uvx").chmod(0o755)
         environment = {**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}",
-                       "AUTOFORM_SOURCE": "https://example.invalid/autoform.git", "AUTOFORM_REF": "a" * 40}
+                       "AUTOFORM_SOURCE": "https://example.invalid/autoform.git", "AUTOFORM_REF": "a" * 40,
+                       "GRAPH_DIR": "graph"}
         result = subprocess.run(["bash", "-c", self.step("List the ready formalization tasks")["run"]], cwd=root,
                                 env=environment, text=True, capture_output=True, check=False)
         git = lambda *args: subprocess.run(["git", "-C", str(root), *args], text=True, capture_output=True,
@@ -985,7 +993,7 @@ elif "/compare/" in path:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((root / "uvx-arguments").read_text().split(), [
             "--from", "git+https://example.invalid/autoform.git@" + "a" * 40,
-            "autoform", "work", "list", "blueprint", "--json"])
+            "autoform", "work", "list", "graph", "--json"])
         published = json.loads((root / "site-src" / "tasks.json").read_text())
         self.assertEqual(published, {**work, "commit": commit, "commit_date": date, "autoform_ref": "a" * 40})
         self.assertEqual((root / "build" / "tasks.json").read_text(), (root / "site-src" / "tasks.json").read_text())
@@ -1112,9 +1120,16 @@ elif "/compare/" in path:
         self.assertIn('fragments="$(git ls-tree "$BASE" -- scripts/card-moves.d)"', ledger["run"])
         self.assertIn('git archive "$BASE" scripts/card-moves.d | tar -x -C build/base', ledger["run"])
         self.assertIn('echo "BASE_LEDGER=build/base/scripts"', ledger["run"])
-        self.assertIn('git archive "$BASE" blueprint/links', ledger["run"])
-        self.assertIn('echo "BASE_LINKS=build/base/blueprint/links"', ledger["run"])
-        self.assertIn('diff --name-status -M "$BASE" HEAD -- blueprint/roadmap', ledger["run"])
+        # The base's annotations and renames in the checkout's graph folder: the base's own folder worked out apart,
+        # and the base read as its tree with that folder renamed, so that the move is no rename.
+        self.assertIn('base_dir="$(python3 -I scripts/graph/graph_folder.py "$BASE")"', ledger["run"])
+        self.assertIn('base_tree="$(python3 -I scripts/graph/graph_folder.py --as "$GRAPH_DIR" "$BASE")"',
+                      ledger["run"])
+        self.assertIn('git archive "$base_tree" "$GRAPH_DIR/links"', ledger["run"])
+        self.assertIn('echo "BASE_LINKS=build/base/$GRAPH_DIR/links"', ledger["run"])
+        self.assertIn('diff --name-status -M "$base_tree" HEAD -- "$GRAPH_DIR/roadmap"', ledger["run"])
+        self.assertLess(names.index("Find the graph's folder"),
+                        names.index("Read the move ledger and annotations the base commit published"))
         self.assertIn('echo "BASE_RENAMES=build/base-renames.tsv"', ledger["run"])
         self.assertIn('base=(--base-ledger "$BASE_LEDGER" --base-links "$BASE_LINKS" --renames "$BASE_RENAMES")', check)
         self.assertIn('"${base[@]}"', check)
@@ -1454,11 +1469,13 @@ class GraphSyncWorkflowTests(unittest.TestCase):
 
     def run_check(self, status: int, report: str | None = None, extra: str = "", fix_fetch: str = "refs/heads/main",
                   changed: str | None = None, event: str = "pull_request", lean: bool = True, existing: str = "",
-                  removed: str = "", step: str = "Check that the graph is in step with the Lean"):
+                  removed: str = "", step: str = "Check that the graph is in step with the Lean", moved: bool = False):
         """Run the check's step with a uv that prints a verdict, writes *report* as the check's JSON report, if any,
         and exits with *status*, in a repository whose HEAD changes the files *changed* names, beside a README and,
         when *lean*, a Lean file, and deletes those *removed* names, from the commit BASE names, which holds the files
-        *existing* and *removed* name; with a git that fails when *changed* is None. *step* names the step run.
+        *existing* and *removed* name; with a git that fails when *changed* is None. *step* names the step run. The
+        graph's folder is blueprint/ (GRAPH_DIR, and BASE_TREE the base); when *moved*, HEAD also moves blueprint/
+        to graph/, and the step that finds the graph's folder runs first, as in the workflow.
         Returns the result, the job summary and the arguments uv got."""
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -1478,6 +1495,8 @@ class GraphSyncWorkflowTests(unittest.TestCase):
             git("add", "-A")
             git("commit", "-q", "--allow-empty", "-m", "base")
             base = git("rev-parse", "HEAD")
+            if moved:
+                git("mv", "blueprint", "graph")
             for path in [*(["MathlibExt/Algebra/Changed.lean"] if lean else []), "README.md", *changed.split()]:
                 (root / path).parent.mkdir(parents=True, exist_ok=True)
                 (root / path).write_text("changed\n")
@@ -1495,12 +1514,24 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                                         f'[ -f report.json ] && cp report.json "$out"\nexit {status}\n')
         (root / "bin" / "uv").chmod(0o755)
         summary = root / "summary.md"
+        folders = {"GRAPH_DIR": "blueprint", "BASE_TREE": base}
+        if moved:
+            # The workflow's own step, on the helper it runs (untracked here: it reads the commits alone).
+            (root / "scripts" / "graph").mkdir(parents=True)
+            shutil.copyfile(ROOT / "scripts" / "graph" / "graph_folder.py", root / "scripts" / "graph" / "graph_folder.py")
+            found = subprocess.run(["bash", "-c", self.steps["Find the graph's folder"]["run"]], cwd=root, text=True,
+                                   capture_output=True, env={**os.environ, "BASE": base,
+                                                             "GITHUB_ENV": str(root / "folders.env")})
+            self.assertEqual(found.returncode, 0, found.stderr)
+            folders = dict(line.split("=", 1) for line in (root / "folders.env").read_text().splitlines())
+            self.assertEqual(found.stdout, "The base commit's graph folder is blueprint/, this commit's graph/.\n")
+            self.assertEqual(folders["GRAPH_DIR"], "graph")
         result = subprocess.run(
             ["bash", "-c", self.steps[step]["run"]], cwd=root, text=True,
             capture_output=True, env={**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "BASE": base,
                                       "AUTOFORM_SOURCE": "https://example.invalid/autoform.git", "AUTOFORM_REF": "a" * 40,
                                       "GITHUB_STEP_SUMMARY": str(summary), "UV_EXTRA": extra, "FIX_FETCH": fix_fetch,
-                                      "EVENT": event})
+                                      "EVENT": event, **folders})
         return result, summary.read_text(), (root / "uv-arguments").read_text().split()
 
     def test_the_check_output_can_neither_issue_a_command_nor_end_the_summary_block(self):
@@ -1670,6 +1701,27 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                                     for line in summary.splitlines()), summary)
                 self.assertEqual("::warning title=Pages::" in result.stdout, exit != 0)
 
+    def test_the_move_to_graph_is_no_change_of_the_graph_files(self):
+        # On a change whose base has blueprint/ and whose head graph/, the step that finds the folders reads the base
+        # in the head's folder (graph_folder.py --as): the move changes no graph file, so a Lean change that moves the
+        # folder with links files and pages it edits is still a Lean pull request, and one that adds a page is not.
+        if shutil.which("jq") is None:
+            self.skipTest("jq is not installed")
+        pages = '{"in_step": false, "errors": [], "missing": ["Ext.fresh"], "changed": []}'
+        page, links = "roadmap/Algebra/edited.md", "links/Algebra.jsonl"
+        existing = f"blueprint/{page} blueprint/{links} blueprint/roadmap/Algebra/README.md"
+        for changed, lean_pr in (("", True), (f"graph/{links}", True), (f"graph/{page}", True),
+                                 (f"graph/{links} graph/{page}", True), ("graph/roadmap/Algebra/fresh.md", False),
+                                 ("graph/roadmap/Algebra/README.md graph/roadmap/Algebra/fresh.md", False)):
+            with self.subTest(changed=changed):
+                result, summary, _ = self.run_check(1, pages, changed=changed, existing=existing, moved=True)
+                if lean_pr:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("the next graph-sync\nbatch writes its new declarations' pages", summary)
+                else:
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn("::warning title=Graph sync::The graph is not in step", result.stdout)
+
     def test_the_graph_files_it_reads_are_the_syncs(self):
         # Whether a pull request is a graph pull request turns on the graph files it changes: the step names them as
         # sync_wiki.py does (graph_file), blueprint/ and its GRAPH_FILES and GRAPH_FOLDERS, so that a new place for the
@@ -1680,10 +1732,11 @@ class GraphSyncWorkflowTests(unittest.TestCase):
                  and target.id in ("GRAPH_FILES", "GRAPH_FOLDERS")}
         self.assertEqual(set(names), {"GRAPH_FILES", "GRAPH_FOLDERS"})
         run = self.steps["Check that the graph is in step with the Lean"]["run"].replace("\\\n", " ")
-        pathspec = re.search(r'changed="\$\(git diff --name-only --no-renames "\$BASE" HEAD -- ([^)]*)\)"', run)
+        pathspec = re.search(r'changed="\$\(git diff --name-only --no-renames "\$BASE_TREE" HEAD -- ([^)]*)\)"', run)
         self.assertIsNotNone(pathspec, run)
         folders = [folder.rstrip("/") for folder in names["GRAPH_FOLDERS"]]
-        self.assertEqual(sorted(pathspec.group(1).split()), sorted(["blueprint", *names["GRAPH_FILES"], *folders]))
+        self.assertEqual(sorted(pathspec.group(1).split()),
+                         sorted(['"$GRAPH_DIR"', *names["GRAPH_FILES"], *folders]))
 
     def find_base(self, event: str, env=lambda main, merge: {}):
         """Run the step that finds the base in a repository whose HEAD merges a branch into main, as a pull request's
@@ -1782,12 +1835,14 @@ class MoveLedgerGateTests(unittest.TestCase):
                               env=env).stdout
 
     def repository(self) -> Path:
-        """A repository with scripts/graph/card_moves.py and its shim, scripts/card_moves.py, and no other script, a
-        small wiki, a frozen ledger, a published fragment and Lean, on main."""
+        """A repository with scripts/graph/card_moves.py, the helper it imports, graph_folder.py, and its shim,
+        scripts/card_moves.py, and no other script, a small wiki, a frozen ledger, a published fragment and Lean, on
+        main."""
         root = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, root)
         (root / "scripts" / "graph").mkdir(parents=True)
-        shutil.copyfile(ROOT / "scripts" / "graph" / "card_moves.py", root / "scripts" / "graph" / "card_moves.py")
+        for name in ("card_moves.py", "graph_folder.py"):
+            shutil.copyfile(ROOT / "scripts" / "graph" / name, root / "scripts" / "graph" / name)
         shutil.copyfile(ROOT / "scripts" / "card_moves.py", root / "scripts" / "card_moves.py")
         files = {"blueprint/roadmap/README.md": "# Roadmap\n\n- [A](A/README.md)\n",
                  "blueprint/roadmap/A/README.md": "# A\n",
