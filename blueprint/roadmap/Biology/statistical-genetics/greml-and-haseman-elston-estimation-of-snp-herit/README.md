@@ -159,7 +159,7 @@
 - [Sample Variance](sample-variance.md)
 
 - [Weighted Form](weighted-form.md)
-- [Is GREMLLaw](is-gremllaw.md)
+- [GREML phenotype law](is-gremllaw.md)
 
-- [Effect Variance](effect-variance.md)
+- [Per-SNP effect variance for centered, unscaled genotypes](effect-variance.md)
 
