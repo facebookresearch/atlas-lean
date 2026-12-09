@@ -198122,6 +198122,7 @@
 "WantedExt.Probability.RegularlyVaryingTailsStableDomain.stableDomainOfAttraction_of_regularlyVaryingTails": "047f4ed8b185f0c7",
 "WantedExt.Probability.RewindingBoundedAtoms.sq_sub_mul_le_winProb_rewind": "6c3903527f0b7014",
 "WantedExt.Probability.Statistics.BalkePearlBoundsWanted.width_le_noncompliance": "fe11976fddf930c6",
+"WantedExt.Probability.Statistics.DecisionCurveNetBenefitWanted.netBenefit": "dbc8392e7329092a",
 "WantedExt.Probability.Statistics.DerSimonianLairdWanted.RandomEffectsModel": "2cdf3ffdce279610",
 "WantedExt.Probability.Statistics.DerSimonianLairdWanted.dlEstimator": "dd88b5c826b4a9bb",
 "WantedExt.Probability.Statistics.DerSimonianLairdWanted.equal_variances": "d32e857810b433df",
