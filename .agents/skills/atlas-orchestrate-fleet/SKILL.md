@@ -1,6 +1,6 @@
 ---
 name: atlas-orchestrate-fleet
-description: Run a fleet of agents on ATLAS, with one manager per machine and one short-lived agent per task or pull request. Set it up, share out the work and the limits, keep the rules short, replace managers before their memory fills, check quality, and report to the owner. Use when you are asked to run many agents rather than do the work yourself.
+description: Use when you are asked to run a fleet of agents on ATLAS rather than do the work yourself.
 ---
 
 # Run a fleet of agents
