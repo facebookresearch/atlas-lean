@@ -2,11 +2,11 @@
 
 Let finitely generated groups $P,J$ be coarsely equivalent in the group-difference sense below. This is the statement that if $P$ has a finite-index subgroup with a finite subnormal series of cyclic quotients, then $J$ does as well, and that moreover a finite-index subgroup of $J$ is isomorphic to a uniform lattice in some simply connected solvable Lie group. The coarse equivalence consists of maps in both directions such that pairs whose group difference $x^{-1}y$ lies in any fixed finite set have image differences in a fixed finite set, and both inverse-composite errors $x^{-1}g(f(x))$ lie in finite sets. A uniform lattice here is a discrete subgroup $\Lambda$ for which a compact set $K$ satisfies $\Lambda K=S$; the ambient group is a simply connected finite-dimensional real solvable Lie group with Hausdorff second-countable topology.
 
-Eskin, Fisher and Whyte (2007) conjectured the recognition of lattices in solvable Lie groups up to quasi-isometry (their Conjecture 1.2) and remark that "The conjecture is equivalent to saying that any finitely generated group quasiisometric to a polycyclic group is virtually polycyclic". A proof has been claimed in an OpenAI preprint, "Quasi-isometric Recognition of Virtually Polycyclic Groups" (24 September 2026).
+Eskin, Fisher and Whyte (2007) conjectured the recognition of lattices in solvable Lie groups up to quasi-isometry (their Conjecture 1.2) and remark that "The conjecture is equivalent to saying that any finitely generated group quasi-isometric to a polycyclic group is virtually polycyclic". A proof has been claimed in an OpenAI preprint, "Quasi-isometric Recognition of Virtually Polycyclic Groups" (24 September 2026).
 
 ## Depends on
 
-- [Polycyclic series](../../group-rings/projective-modules-over-group-rings/is-polycyclic.md), group-difference coarse equivalence and uniform lattice realization.
+- [Polycyclic group](../../group-rings/projective-modules-over-group-rings/is-polycyclic.md), group-difference coarse equivalence and uniform lattice realization.
 
 ## Sources
 

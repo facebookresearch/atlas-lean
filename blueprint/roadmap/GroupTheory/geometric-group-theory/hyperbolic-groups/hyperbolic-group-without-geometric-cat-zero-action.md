@@ -8,8 +8,8 @@ The OpenAI preprint cited below gives its own account of the question whether ev
 
 ## Depends on
 
-- [CAT(0) four-point comparison](../../../Geometry/metric-geometry/cat-0-spaces/is-cat0-four-point.md)
-- [Word-hyperbolicity model](is-hyperbolic.md)
+- [CAT(0) four-point condition](../../../Geometry/metric-geometry/cat-0-spaces/is-cat0-four-point.md)
+- [Word-hyperbolic groups](is-hyperbolic.md)
 
 ## Sources
 

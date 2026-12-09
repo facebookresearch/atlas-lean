@@ -8,8 +8,8 @@ Haettel (2022) states "Conjecture A. Every Artin-Tits group is CAT(0)", meaning 
 
 ## Depends on
 
-- [Artin group presentation](artin-group.md)
-- [CAT(0) four-point comparison](../../../../Geometry/metric-geometry/cat-0-spaces/is-cat0-four-point.md)
+- [Artin group](artin-group.md)
+- [CAT(0) four-point condition](../../../../Geometry/metric-geometry/cat-0-spaces/is-cat0-four-point.md)
 
 ## Sources
 
