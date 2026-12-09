@@ -155944,6 +155944,7 @@
 "MetaMathlibExt.OesterleFundamentalIdentity.eulerFactor_estimate": "962c1de4fa0309c2",
 "MetaMathlibExt.OesterleFundamentalIdentity.eulerFactor_shape_of_kroneckerSym": "eb091b690299f4ce",
 "MetaMathlibExt.OesterleFundamentalIdentity.eulerFactor_shape_of_kroneckerSym_neg": "57888a267aefd351",
+"MetaMathlibExt.OesterleFundamentalIdentity.exists_closingAlphaSix_mul_le_norm_oesterleIntegral_of_fundamental": "e5df025501d575d0",
 "MetaMathlibExt.OesterleFundamentalIdentity.exists_closingConstants_ratio_le": "6bee7fd100e2d255",
 "MetaMathlibExt.OesterleFundamentalIdentity.exists_closingConstants_ratio_le_of_kappa": "cf1c77c63bdef922",
 "MetaMathlibExt.OesterleFundamentalIdentity.exists_closingPrimes_bounds": "5f2594d5cd3473f1",
