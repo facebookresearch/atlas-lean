@@ -16,12 +16,12 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
-public import Domains.Biology.DescribingFunctionError
+public import Domains.Biology.Dynamics.DescribingFunctionError
 
 /-!
 # Total-variation error bound for describing function approximations
 
-`fourierTail_error_bound` is proved in `Domains.Biology.DescribingFunctionError`,
+`fourierTail_error_bound` is proved in `Domains.Biology.Dynamics.DescribingFunctionError`,
 where `partialFourierSum` and `meanSquareError` are defined.
 -/
 
