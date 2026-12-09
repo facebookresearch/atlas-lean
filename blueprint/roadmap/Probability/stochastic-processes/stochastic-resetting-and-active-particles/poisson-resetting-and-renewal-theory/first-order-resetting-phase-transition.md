@@ -14,7 +14,7 @@ $$
 
 ## Remarks
 
-Kuśmierz, Majumdar, Sabhapandit and Schehr (2014, abstract), for a discrete-time jump process reset to $x_0$ with probability $r$ at each step: "For the heavy-tailed Lévy stable jump distribution characterized by the Lévy index $0 < \mu < 2$, we show that, for any given $x_0$, the MFPT has a global minimum in the $(\mu, r)$ plane at $(\mu^*(x_0), r^*(x_0))$. We find a remarkable first-order phase transition as $x_0$ crosses a critical value $x_0^*$ at which the optimal parameters change discontinuously."
+**The source's claims beyond the statement above.** Kuśmierz, Majumdar, Sabhapandit and Schehr (2014, abstract), for a discrete-time jump process reset to $x_0$ with probability $r$ at each step: "For the heavy-tailed Lévy stable jump distribution characterized by the Lévy index $0 < \mu < 2$, we show that, for any given $x_0$, the MFPT has a global minimum in the $(\mu, r)$ plane at $(\mu^*(x_0), r^*(x_0))$. We find a remarkable first-order phase transition as $x_0$ crosses a critical value $x_0^*$ at which the optimal parameters change discontinuously."
 
 ## Depends on
 
