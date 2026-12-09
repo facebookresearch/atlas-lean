@@ -59,18 +59,18 @@ worktree as data, each in a child with a scrubbed environment: no token, credent
 setting, a PATH with no folder of the worktree, an empty home, and a Git that reads no user or system configuration and
 reaches no network. No Git command on the worktree, its own or a child's, runs a hook, filter, Git LFS or submodule. A
 head that changes any file it runs (the modules of main's scripts/ it uses, found by reading their imports, and
-mkdocs.yml, whose Markdown extensions the sync loads) or any file that tells Git how to check files out (.gitattributes
-at any depth, .lfsconfig, .gitmodules, a submodule) is refused, so that main's copy and the merge's cannot differ, and a
-child refuses any import that would load a file of the worktree. With the files resolved it runs, so: main's
-check_formal_math_sync.py --base MAIN, card_moves.py check and taxonomy tests, and the installed `autoform check
-blueprint`, each skipped when it cannot run here. It does not run `scripts/check.sh`, which runs the checkout's own
-scripts and tests: CI runs it on the pushed head. --proof writes the mechanical proof as JSON: the merge's tree compared
-with Git's own merge of the head and main, identical outside the resolved files, every one of them a bookkeeping file,
-and for each resolved file the rows of each side and of the result, what came from where, and what was recorded again;
-with the files it ran, as main has them. --commit creates the merge commit, with the head and main as its parents and
-the author and committer of the environment's Git configuration, on a local branch (remerge/<head> by default), only
-when every check passes. Pushed, the merge is a new head: it needs the approval that docs/infra/merging.md (How PRs merge)
-requires of any head, and the proof file is the evidence for that review.
+website/mkdocs.yml, whose Markdown extensions the sync loads) or any file that tells Git how to check files out
+(.gitattributes at any depth, .lfsconfig, .gitmodules, a submodule) is refused, so that main's copy and the merge's
+cannot differ, and a child refuses any import that would load a file of the worktree. With the files resolved it runs,
+so: main's check_formal_math_sync.py --base MAIN, card_moves.py check and taxonomy tests, and the installed `autoform
+check blueprint`, each skipped when it cannot run here. It does not run `scripts/check.sh`, which runs the checkout's
+own scripts and tests: CI runs it on the pushed head. --proof writes the mechanical proof as JSON: the merge's tree
+compared with Git's own merge of the head and main, identical outside the resolved files, every one of them a
+bookkeeping file, and for each resolved file the rows of each side and of the result, what came from where, and what was
+recorded again; with the files it ran, as main has them. --commit creates the merge commit, with the head and main as
+its parents and the author and committer of the environment's Git configuration, on a local branch (remerge/<head> by
+default), only when every check passes. Pushed, the merge is a new head: it needs the approval that docs/infra/merging.md
+(How PRs merge) requires of any head, and the proof file is the evidence for that review.
 
 Exit status: 0 resolved (and committed with --commit), every check passing; 1 an error; 2 refused, with the conflicting
 paths listed; 3 no conflict, nothing to do; 4 resolved, but a check failed, so nothing was committed.
@@ -135,7 +135,7 @@ OUTPUT_TAIL = 40  # lines of a check's output kept in the report
 # module of main's scripts/ they import, found by reading their sources, and the site configuration, whose Markdown
 # extensions the sync and Autoform load by name.
 PINNED_ENTRIES = ("check_formal_math_sync", "sync_wiki", "card_moves", "test_blueprint_taxonomy")
-SITE_CONFIG = "mkdocs.yml"
+SITE_CONFIG = "website/mkdocs.yml"
 # What a child's environment keeps of this one (see child_env), and the Git settings it overrides.
 ENV_KEPT = ("PATH", "LANG", "LANGUAGE", "TZ", "TMPDIR")
 # The Git settings of every Git command that checks out, reads or stages the worktree, this script's or a child's: no
@@ -150,7 +150,7 @@ FILTER_KEYS = ("process", "smudge", "clean")
 # Files that tell Git how to check the tree out, at any depth for attributes: a head that changes one is refused, as one
 # that changes code this script runs (see git_settings).
 GIT_SETTINGS_ROOT = (".lfsconfig", ".gitmodules")
-GRAPH_CHECK_EXCLUDES = ("v1", "Atlas")  # what CI's `check the graph` leaves out of its checkout
+GRAPH_CHECK_EXCLUDES = ("v1",)  # what CI's `check the graph` leaves out of its checkout
 
 
 class Refusal(Exception):
@@ -1281,8 +1281,8 @@ def checks(sandbox: Sandbox, skip: bool) -> list[dict]:
           sandbox.missing("check_formal_math_sync"))
     autoform = autoform_command(sandbox.env()["PATH"])
     no_autoform = "" if autoform else "Autoform is not installed here (docs/BLUEPRINT.md installs it)"
-    # CI checks the graph on a checkout without the archived v1/ and the standalone Atlas/, whose declarations would
-    # otherwise read as second definitions; they are moved aside for this check alone.
+    # CI checks the graph on a checkout without the archived v1/, whose declarations would otherwise read as second
+    # definitions; it is moved aside for this check alone.
     aside = worktree.parent / "aside"
     aside.mkdir(exist_ok=True)
     moved = [name for name in GRAPH_CHECK_EXCLUDES if (worktree / name).is_dir()]

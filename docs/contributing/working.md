@@ -94,9 +94,9 @@ issue, but both need a code owner's approval. A graph PR:
 - **Changes no Lean outside `WantedExt`** when it is an expansion.
 - **Leaves what the tools own alone**
   ([What the tools own](../BLUEPRINT.md#what-the-tools-own)).
-- **Has a code owner's approval after its last push, and Codex's review;**
-  while Codex's review is not required, [How PRs merge](../infra/merging.md#how-prs-merge) says
-  what stands in.
+- **Has a code owner's approval after its last push.** Codex review is
+  retired; [How PRs merge](../infra/merging.md#how-prs-merge) says which other
+  approval it needs.
 
 [Graph PRs in detail](graph-in-pull-requests.md#graph-prs-in-detail)
 gives the exceptions in full, and why.

@@ -15,3 +15,4 @@ How can one tell that a subset of Euclidean three-space is a smooth sheet, and w
 - [Smooth regular surface chart](is-surface-chart.md)
 - [Tangent plane of a smooth embedded surface](tangent-plane-eq-span.md)
 - [Affine tangent plane](affine-tangent-plane.md)
+- [Fundamental forms, Theorema Egregium, and Gauss–Bonnet](fundamental-forms-and-gauss-bonnet/README.md)
