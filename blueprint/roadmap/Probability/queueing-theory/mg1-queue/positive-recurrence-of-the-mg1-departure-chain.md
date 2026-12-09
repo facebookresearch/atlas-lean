@@ -18,20 +18,6 @@ $$
 - [Foster's criterion for positive recurrence](../../markov-chains/foster-lyapunov-criteria/foster-s-criterion-for-positive-recurrence.md)
 - [Moments from generating functions and Laplace–Stieltjes transforms](moments-from-generating-functions-and-laplace-stieltjes-transforms.md)
 
-## Proof sketch
-
-Let $A$ count arrivals during the next service. It has mean $\rho$ and, conditional on $B=t$, is Poisson with mean $\lambda t$. Since $P(B>0)>0$, every nonnegative count has positive probability. Starting from $i>0$, taking no arrivals during each of the next $i$ services reaches zero. From zero a single service can leave any number behind, including zero itself. Thus the chain is irreducible and the self-loop at zero makes it aperiodic.
-
-For $\rho<1$, take $V(i)=i/(1-\rho)$. From state $i>0$ the next state is $i-1+A$, so the expected change in $V$ is $(\rho-1)/(1-\rho)=-1$. From zero the next state is $A$, giving expected change $\rho/(1-\rho)<\infty$. Foster's criterion applies with exceptional set $\{0\}$. For an irreducible aperiodic positive recurrent chain, the stationary probabilities are the limits from every initial state.
-
-Conversely, suppose the chain is positive recurrent, and let $D(z)=\sum_{n\ge 0}d_n z^n$ be the generating function of its stationary law. Write $H(z)=E[z^A]$. Conditioning on whether the previous departure left zero customers gives
-
-$$
-D(z)\,\frac{H(z)-z}{1-z}=d_0 H(z),\qquad 0<z<1.
-$$
-
-As $z\uparrow1$, both generating functions tend to one and $(1-H(z))/(1-z)$ tends to $E[A]=\rho$. Hence $d_0=1-\rho$. Irreducibility gives $d_0>0$, so $\rho<1$ is necessary, even without a finite mean for the stationary queue length.
-
 ## Expansion
 
 The remaining proof prerequisite is the convergence theorem for an irreducible, aperiodic, positive recurrent discrete-time Markov chain on a countable state space: from each initial state the transition probabilities converge to the unique stationary law.
