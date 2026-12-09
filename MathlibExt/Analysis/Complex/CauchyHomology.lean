@@ -67,7 +67,7 @@ commit 6191bf1ba03d204784385ef5be2472be88035b93). Archived defects fixed:
   also covers cycles.
 
 The archived formalization and its original license/provenance remain in `v1/` (the original
-license text is `v1/LICENSE`).
+license text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false

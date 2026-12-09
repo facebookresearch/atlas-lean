@@ -26,7 +26,7 @@ helpers from `v1/Atlas/FourierAnalysis/code/CentralLimitTheorem.lean` at commit
 `6191bf1ba03d204784385ef5be2472be88035b93`, lines 18–101, stated on the
 remainder itself instead of the archived `expTaylorRemainder` wrapper. The
 archived formalization and its original license/provenance remain in `v1/`
-(the original license text is `v1/LICENSE`). This records equivalence to the
+(the original license text is `LICENSE-v1`). This records equivalence to the
 archived Lean statement, not verification against the printed textbook.
 -/
 

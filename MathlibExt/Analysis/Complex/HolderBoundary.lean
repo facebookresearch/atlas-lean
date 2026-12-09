@@ -35,7 +35,7 @@ Motion). The public statement inlines the archived `SatisfiesGradientBound` pred
 the conclusion as Mathlib's `HolderWith`; the archived explicit bound
 `‖F (circleMap 0 1 t₁) - F (circleMap 0 1 t₂)‖ ≤ C' |t₁ - t₂|^α` is the private
 `holder_boundary_of_gradient_bound`. The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`). This records
+license/provenance remain in `v1/` (the original license text is `LICENSE-v1`). This records
 equivalence to the archived Lean statement, not verification against the printed textbook.
 -/
 

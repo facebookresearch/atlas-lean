@@ -19,7 +19,7 @@ Code-derived port of `AbelianGroups.torsion_subgroup_structure` from
 `v1/Atlas/AlgebraNotes/code/AbelianGroups.lean` at commit
 `8de8f74fa5760eb8b768a9804494ca2ab631cf87`, lines 44–72.
 The archived formalization and its original license/provenance remain in `v1/`
-(the original license text is `v1/LICENSE`). This records equivalence to the
+(the original license text is `LICENSE-v1`). This records equivalence to the
 archived Lean statement, not verification against the printed textbook.
 -/
 

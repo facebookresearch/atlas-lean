@@ -31,7 +31,7 @@ Rubric-guided revision of v1 ComplexVariables target 9 (`complex_line_integral_s
 `6191bf1ba03d204784385ef5be2472be88035b93`, lines 21–40). The archived statement used its own
 `complexLineIntegral` and required the curve to be differentiable at every point, which excludes
 curves with corners; both are fixed here. The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+license/provenance remain in `v1/` (the original license text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false

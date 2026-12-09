@@ -44,7 +44,7 @@ chapter namespace with project-local `Circle` (shadowing Mathlib's `Circle`),
 informally, and needed `maxHeartbeats 800000` for a long symmetric-points proof. Here circles are
 `Metric.sphere`, Möbius maps act through Mathlib's `OnePoint.instGLAction`, the conclusion is
 equality of images in `OnePoint ℂ`, and no option is raised. The archived formalization and its
-original license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+original license/provenance remain in `v1/` (the original license text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false

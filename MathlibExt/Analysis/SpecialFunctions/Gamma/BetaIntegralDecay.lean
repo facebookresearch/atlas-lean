@@ -29,7 +29,7 @@ Code-derived port of `BetaIntegralBound.beta_integral_bound` and its helper
 commit `6191bf1ba03d204784385ef5be2472be88035b93`, lines 124–219, restated on the
 interval integral itself instead of the archived `R_beta` wrapper and with the
 sharp Gamma bound exposed. The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+license/provenance remain in `v1/` (the original license text is `LICENSE-v1`).
 This records equivalence to the archived Lean statement, not verification
 against the printed textbook.
 -/

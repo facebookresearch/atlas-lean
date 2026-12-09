@@ -60,7 +60,7 @@ Rubric-guided revision of v1 ComplexVariables target 19 (`residue_theorem` in
   deformation to small circles is now Cauchy's theorem for cycles homologous to zero.
 
 The archived formalization and its original license/provenance remain in `v1/` (the original
-license text is `v1/LICENSE`).
+license text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false
