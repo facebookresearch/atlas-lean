@@ -40,16 +40,20 @@ namespace CommAlgCat.FramedSquareZeroExtension
 variable {k : Type v} [CommRing k] {S S' S'' : CommAlgCat.{u} k}
   {M : ModuleCat.{u} ↥S}
 
-private theorem basePullbackLift_frame (e : FramedSquareZeroExtension S M)
+/-- The kernel framing of the compatible-pair lift reads the original first coordinate. -/
+theorem basePullbackLift_frame (e : FramedSquareZeroExtension S M)
     (f : S' ⟶ S) {Z : CommAlgCat.{u} k} (a : Z ⟶ e.E) (b : Z ⟶ S')
     (h : a ≫ e.proj = b ≫ f) (z : ↥Z)
     (hz : (e.basePullbackLift f a b h).hom z ∈ (e.basePullback f).ker)
     (ha : a.hom z ∈ e.ker) :
     (e.basePullback f).kerIso ⟨(e.basePullbackLift f a b h).hom z, hz⟩ =
       e.kerIso ⟨a.hom z, ha⟩ := by
-  rw [e.basePullback_kerIso f]
-  apply congrArg e.kerIso
-  exact Subtype.ext rfl
+  let y : ↥(projectionKernel (e.basePullbackProj f)) :=
+    ⟨(e.basePullbackLift f a b h).hom z, hz⟩
+  change (show M.carrier from (e.basePullback f).kerIso y) =
+    (show M.carrier from e.kerIso ⟨a.hom z, ha⟩)
+  have hy : e.basePullbackKernelFst f y = (⟨a.hom z, ha⟩ : ↥e.ker) := Subtype.ext rfl
+  exact (e.basePullback_kerIso f y).trans (congrArg e.kerIso hy)
 
 section SameBase
 
@@ -276,16 +280,21 @@ def basePullbackFactorBase (e : FramedSquareZeroExtension S M) (f : S' ⟶ S)
       comm := e.basePullbackLift_proj f r.hom (d.proj ≫ g) hcompat
       frame := ?_ }
   intro x hx
+  let liftedFrame : M.carrier := (e.basePullback f).kerIso
+    ⟨(e.basePullbackLift f r.hom (d.proj ≫ g) hcompat).hom x.val, hx⟩
+  let originalFrame : M.carrier :=
+    e.kerIso ⟨r.hom x.val, r.ker_mem x.val x.property⟩
+  let directCoefficient : M.carrier := (BaseHom.compCoefficient g f β
+    (𝟙 ((ModuleCat.restrictScalars f.hom.toRingHom).obj M))) (d.kerIso x)
+  let iteratedCoefficient : M.carrier := β (d.kerIso x)
+  change liftedFrame = iteratedCoefficient
   calc
-    (e.basePullback f).kerIso
-        ⟨(e.basePullbackLift f r.hom (d.proj ≫ g) hcompat).hom x.val, hx⟩ =
-        e.kerIso ⟨r.hom x.val, r.ker_mem x.val x.property⟩ :=
+    liftedFrame = originalFrame :=
       basePullbackLift_frame e f r.hom (d.proj ≫ g) hcompat x.val hx
         (r.ker_mem x.val x.property)
-    _ = (BaseHom.compCoefficient g f β
-        (𝟙 ((ModuleCat.restrictScalars f.hom.toRingHom).obj M))) (d.kerIso x) :=
+    _ = directCoefficient :=
       r.frame x (r.ker_mem x.val x.property)
-    _ = β (d.kerIso x) :=
+    _ = iteratedCoefficient :=
       BaseHom.compCoefficient_apply g f β
         (𝟙 ((ModuleCat.restrictScalars f.hom.toRingHom).obj M)) (d.kerIso x)
 
@@ -298,10 +307,10 @@ theorem basePullbackFactorBase_fst (e : FramedSquareZeroExtension S M) (f : S' �
     (r : BaseHom (g ≫ f) (BaseHom.compCoefficient g f β
       (𝟙 ((ModuleCat.restrictScalars f.hom.toRingHom).obj M))) d e) :
     (e.basePullbackFactorBase f g β r).hom ≫ (e.basePullbackToOriginal f).hom = r.hom := by
-  apply CommAlgCat.hom_ext
-  apply AlgHom.ext
-  intro x
-  rfl
+  dsimp only [basePullbackFactorBase, basePullbackToOriginal, basePullback,
+    ofAdditiveFraming]
+  exact e.basePullbackLift_fst f r.hom (d.proj ≫ g)
+    (r.comm.trans (Category.assoc d.proj g f).symm)
 
 /-- The second coordinate of the mixed-base factor is the source projection followed by g. -/
 theorem basePullbackFactorBase_proj (e : FramedSquareZeroExtension S M) (f : S' ⟶ S)

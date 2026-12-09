@@ -84,8 +84,9 @@ theorem basePullbackKernelFstAddEquiv_symm_val (e : FramedSquareZeroExtension S 
 /-- Compose the original framing with the actual kernel coordinate equivalence. -/
 def basePullbackKernelAddEquiv (e : FramedSquareZeroExtension S M) (f : S' ⟶ S) :
     ↥(projectionKernel (e.basePullbackProj f)) ≃+
-      ((ModuleCat.restrictScalars f.hom.toRingHom).obj M).carrier :=
-  (e.basePullbackKernelFstAddEquiv f).trans e.kerIso.toAddEquiv
+      ((ModuleCat.restrictScalars f.hom.toRingHom).obj M).carrier := by
+  letI := e.kerMod
+  exact (e.basePullbackKernelFstAddEquiv f).trans e.kerIso.toAddEquiv
 
 /-- The coefficient framing reads the original framing of the first kernel coordinate. -/
 @[simp]
@@ -97,8 +98,10 @@ theorem basePullbackKernelAddEquiv_apply (e : FramedSquareZeroExtension S M)
 @[simp]
 theorem basePullbackKernelAddEquiv_symm_val (e : FramedSquareZeroExtension S M)
     (f : S' ⟶ S) (m : ((ModuleCat.restrictScalars f.hom.toRingHom).obj M).carrier) :
-    ((e.basePullbackKernelAddEquiv f).symm m).val.val = ((e.kerIso.symm m).val, 0) :=
-  e.basePullbackKernelFstAddEquiv_symm_val f (e.kerIso.symm m)
+    ((e.basePullbackKernelAddEquiv f).symm m).val.val = ((e.kerIso.symm m).val, 0) := by
+  change ((e.basePullbackKernelFstAddEquiv f).symm (e.kerIso.symm m)).val.val =
+    ((e.kerIso.symm m).val, 0)
+  exact e.basePullbackKernelFstAddEquiv_symm_val f (e.kerIso.symm m)
 
 /-- The actual pullback projection has square-zero kernel. -/
 theorem basePullbackKernel_sqZero (e : FramedSquareZeroExtension S M) (f : S' ⟶ S) :
@@ -114,8 +117,9 @@ theorem basePullbackKernelAddEquiv_smul (e : FramedSquareZeroExtension S M)
     (x : ↥(projectionKernel (e.basePullbackProj f))) :
     e.basePullbackKernelAddEquiv f (a • x) =
       (e.basePullbackProj f).hom a • e.basePullbackKernelAddEquiv f x := by
-  change e.kerIso (e.basePullbackKernelFst f ⟨a * x.val, (a • x).property⟩) =
-    f.hom ((e.basePullbackProj f).hom a) • e.kerIso (e.basePullbackKernelFst f x)
+  change (show M.carrier from e.kerIso (e.basePullbackKernelFst f (a • x))) =
+    f.hom.toRingHom ((e.basePullbackProj f).hom a) •
+      (show M.carrier from e.kerIso (e.basePullbackKernelFst f x))
   exact e.basePullbackKernel_frame_mul f a x
 
 /-- The native cotangent action makes the actual coefficient framing S′-linear. -/

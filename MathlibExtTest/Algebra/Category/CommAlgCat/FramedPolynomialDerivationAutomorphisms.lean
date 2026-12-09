@@ -37,6 +37,17 @@ abbrev S : CommAlgCat ℤ := CommAlgCat.of ℤ (Polynomial ℤ)
 abbrev M : ModuleCat ↥S := ModuleCat.of ↥S (Polynomial ℤ)
 abbrev e : FramedSquareZeroExtension S M := split S M
 
+/-- Use the actual coefficient action restricted through the bundled residue algebra. -/
+local instance coefficientIntModule : Module ℤ M.carrier := by
+  letI : Module ↥S M.carrier := M.isModule
+  exact Module.compHom M.carrier (algebraMap ℤ ↥S)
+
+/-- The canonical coefficient action has its native residue-algebra scalar tower. -/
+local instance coefficientIntTower :
+    @IsScalarTower ℤ ↥S M.carrier S.algebra.toSMul M.isModule.toSMul
+      coefficientIntModule.toSMul :=
+  ModuleCat.Algebra.instIsScalarTowerCarrier (S₀ := ℤ) (S := ↥S) (M := M)
+
 /-- Mathlib's polynomial derivation, with value one on the indeterminate. -/
 def derivative : Derivation ℤ ↥S M.carrier :=
   Polynomial.mkDerivation ℤ (1 : M.carrier)
@@ -53,10 +64,11 @@ private theorem split_ofDerivation_apply (d : Derivation ℤ ↥S M.carrier)
     (p m : Polynomial ℤ) :
     (Hom.ofDerivation e d).hom.hom ((p, m) : ↥e.E) =
       ((p, m + d p) : ↥e.E) := by
-  rw [Hom.ofDerivation_apply]
-  change ((p, m) : TrivSqZeroExt (Polynomial ℤ) (Polynomial ℤ)) +
-    TrivSqZeroExt.inr (d p) = (p, m + d p)
-  apply TrivSqZeroExt.ext <;> simp
+  refine (Hom.ofDerivation_apply e d ((p, m) : ↥e.E)).trans ?_
+  let x : TrivSqZeroExt (Polynomial ℤ) (Polynomial ℤ) := (p, m)
+  change x + (TrivSqZeroExt.inr (d p) : TrivSqZeroExt (Polynomial ℤ) (Polynomial ℤ)) =
+    ((p, m + d p) : TrivSqZeroExt (Polynomial ℤ) (Polynomial ℤ))
+  exact TrivSqZeroExt.ext (add_zero p) rfl
 
 /-- The framed polynomial shift furnished by the general derivation construction. -/
 def shift : e ⟶ e := Hom.ofDerivation e derivative
@@ -69,7 +81,9 @@ def shiftAut : CategoryTheory.Aut e :=
 @[simp]
 theorem shift_apply (p m : Polynomial ℤ) :
     shift.hom.hom ((p, m) : ↥e.E) = ((p, m + p.derivative) : ↥e.E) := by
-  simpa only [derivative_apply] using split_ofDerivation_apply derivative p m
+  change (Hom.ofDerivation e derivative).hom.hom ((p, m) : ↥e.E) = _
+  exact (split_ofDerivation_apply derivative p m).trans
+    (congrArg (fun z : M.carrier => ((p, m + z) : ↥e.E)) (derivative_apply p))
 
 /-- The indeterminate is moved by the nonzero framed kernel element one. -/
 theorem shift_variable :
@@ -154,9 +168,11 @@ theorem doubleCoefficient_apply (p : Polynomial ℤ) :
 theorem doubleCoefficient_not_surjective : ¬ Function.Surjective doubleCoefficient := by
   intro h
   obtain ⟨p, hp⟩ := h 1
+  have hpMul : (2 : Polynomial ℤ) * p = 1 :=
+    (doubleCoefficient_apply p).symm.trans hp
   have hv : (2 : ℤ) * p.eval 0 = 1 := by
-    simpa only [doubleCoefficient_apply, Polynomial.eval_mul, Polynomial.eval_ofNat,
-      Polynomial.eval_one] using congrArg (Polynomial.eval (0 : ℤ)) hp
+    simpa only [Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_one] using
+      congrArg (Polynomial.eval (0 : ℤ)) hpMul
   exact (by decide : ¬ (2 : ℤ) ∣ 1) ⟨p.eval 0, hv.symm⟩
 
 /-- The coefficient transport is Mathlib's native composition of a linear map and derivation. -/
@@ -218,6 +234,10 @@ abbrev zeroBaseCoefficient : ModuleCat ↥S :=
   (ModuleCat.restrictScalars zeroBase.hom.toRingHom).obj M
 abbrev zeroBaseExtension := e.basePullback zeroBase
 
+/-- The native coefficient comparison supplies actual polynomial one in the restricted module. -/
+local instance zeroBaseCoefficientOne : OfNat zeroBaseCoefficient.carrier 1 where
+  ofNat := basePullbackCoefficientKLinear (M := M) zeroBase (1 : M.carrier)
+
 /-- In the native restricted coefficient module, the new indeterminate kills one. -/
 theorem zeroBase_coefficient_X :
     (Polynomial.X : ↥S) • (1 : zeroBaseCoefficient.carrier) = 0 := by
@@ -228,16 +248,30 @@ theorem zeroBase_coefficient_X :
 theorem zeroBase_coefficient_not_flat :
     ¬ Module.Flat ↥S zeroBaseCoefficient.carrier := by
   intro h
-  letI : Module.Flat ↥S zeroBaseCoefficient.carrier := h
+  let : Module.Flat ↥S zeroBaseCoefficient.carrier := h
   have hr : IsRegular (Polynomial.X : ↥S) := IsRegular.of_ne_zero Polynomial.X_ne_zero
   have hzero : (1 : zeroBaseCoefficient.carrier) = 0 :=
     hr.smul_eq_zero_iff_right.mp zeroBase_coefficient_X
-  exact one_ne_zero hzero
+  have hzeroPoly : (1 : Polynomial ℤ) = 0 := by
+    let c := ModuleCat.restrictScalarsComp'App (algebraMap ℤ ↥S) zeroBase.hom.toRingHom
+      (algebraMap ℤ ↥S) (by
+        apply RingHom.ext
+        intro a
+        exact (zeroBase.hom.commutes a).symm) M
+    have hi : Function.Injective (basePullbackCoefficientKLinear (M := M) zeroBase) :=
+      c.toLinearEquiv.injective
+    change (1 : M.carrier) = 0
+    apply hi
+    change basePullbackCoefficientKLinear (M := M) zeroBase (1 : M.carrier) = 0 at hzero
+    exact hzero.trans (map_zero (basePullbackCoefficientKLinear (M := M) zeroBase)).symm
+  exact one_ne_zero hzeroPoly
 
 /-- The native derivation transport vanishes along evaluation at zero. -/
 theorem zeroBase_derivation : basePullbackDerivation zeroBase derivative = 0 := by
-  apply Derivation.ext
-  intro p
+  let : Module ↥S zeroBaseCoefficient.carrier := zeroBaseCoefficient.isModule
+  let : Module ℤ zeroBaseCoefficient.carrier :=
+    Module.compHom zeroBaseCoefficient.carrier (algebraMap ℤ ↥S)
+  refine Derivation.ext fun p => ?_
   rw [basePullbackDerivation_apply]
   change derivative (Polynomial.aeval (0 : Polynomial ℤ) p) = 0
   rw [derivative.map_aeval, map_zero, smul_zero]

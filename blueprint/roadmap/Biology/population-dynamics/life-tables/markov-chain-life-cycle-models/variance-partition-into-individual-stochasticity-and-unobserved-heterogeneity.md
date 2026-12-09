@@ -6,11 +6,11 @@
 
 $$\sum_k \pi_k \sum_j a_{kj} \sum_l w_k(j,l)\,\bigl(\xi_k(j,l) - m\bigr)^2 = \underbrace{\sum_k \pi_k\, v_k}_{\text{within-group}} + \underbrace{\sum_k \pi_k\,(\mu_k - m)^2}_{\text{unobserved heterogeneity}},$$
 
-that is, $V(\xi) = \mathbb E_\pi\bigl[V(\xi_k)\bigr] + V_\pi\bigl[\mathbb E(\xi_k)\bigr]$, with $\mathbb E_\pi$ and $V_\pi$ the mean and variance over the mixing distribution. The first, within-group term is the variance among individuals sharing identical stage-specific rates, and is due to individual stochasticity when all newborns start in the same stage (in the source, as pre-breeders); the second, between-group term is $0$ when all groups of positive mixing probability have the same mean.
+that is, $V(\xi) = \mathbb E_\pi\bigl[V(\xi_k)\bigr] + V_\pi\bigl[\mathbb E(\xi_k)\bigr]$, with $\mathbb E_\pi$ and $V_\pi$ the mean and variance over the mixing distribution. The first, within-group term is the variance among individuals sharing identical stage-specific rates; the second, between-group term is $0$ when all groups of positive mixing probability have the same mean.
 
 ## Remarks
 
-The source's claims beyond the statement above. Jenouvrier et al. (2018), Section 3.6, on the second term of Eq. (14): "In the absence of UH, this component is zero." Jenouvrier et al. (2018), Section 3.6 (Table 3): "About 4% of the variance in age at first reproduction, 6% of the variance in longevity and 22% of the variance in LRO is due to UH."
+**The source's claims beyond the statement above.** Jenouvrier et al. (2018), Section 3.6, on the first term of Eq. (14): "The first term in Equation (14) is the within‐group variance, and is due to individual stochasticity." Jenouvrier et al. (2018), Section 3.6, on the second term of Eq. (14): "In the absence of UH, this component is zero." Jenouvrier et al. (2018), Section 3.6 (Table 3): "About 4% of the variance in age at first reproduction, 6% of the variance in longevity and 22% of the variance in LRO is due to UH."
 
 ## Sources
 

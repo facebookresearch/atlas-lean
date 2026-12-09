@@ -83,10 +83,13 @@ def basePullbackToOriginal (e : FramedSquareZeroExtension S M) (f : S' ⟶ S) :
   hom := e.basePullbackFst f
   comm := e.basePullback_comm f
   frame x hx := by
-    change e.kerIso ⟨(e.basePullbackFst f).hom x.val, hx⟩ = (e.basePullback f).kerIso x
-    rw [basePullback_kerIso]
-    apply congrArg e.kerIso
-    exact Subtype.ext rfl
+    let y : ↥(projectionKernel (e.basePullbackProj f)) := x
+    have hy : (e.basePullbackFst f).hom y.val ∈ e.ker := hx
+    change (show M.carrier from e.kerIso ⟨(e.basePullbackFst f).hom y.val, hy⟩) =
+      (show M.carrier from (e.basePullback f).kerIso y)
+    have h : (⟨(e.basePullbackFst f).hom y.val, hy⟩ : ↥e.ker) =
+        e.basePullbackKernelFst f y := Subtype.ext rfl
+    exact (congrArg e.kerIso h).trans (e.basePullback_kerIso f y).symm
 
 /-- The canonical base-relative algebra map is the actual first-coordinate projection. -/
 @[simp]

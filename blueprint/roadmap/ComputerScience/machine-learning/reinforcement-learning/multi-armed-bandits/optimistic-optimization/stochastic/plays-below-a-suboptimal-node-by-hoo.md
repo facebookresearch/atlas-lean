@@ -29,16 +29,17 @@ $$
   satisfies that for all $x, y \in \mathcal X$, $f^* - f(y) \le f^* - f(x) + \max\{f^* - f(x), \ell(x, y)\}$. (4)"
   (Section 4.1, pp. 1665–1666). A1 is the geometric shrinking of the regions and A2 the weak Lipschitz property of $f$.
 - *The run.* The run is the source's, with random tie-breaking: Algorithm 1 draws "$Z \sim \mathrm{Ber}(0.5)$" at each
-  tie ("e.g., choose a child at random") and moves to $(h + 1, 2i - Z)$ (lines 10–11, p. 1662). It is the run of HOO
-  with random tie-breaking, with the parameters $\nu_1$ and $\rho$, any point kernels and the noisy evaluations given by
-  the Markov kernel: fair coins are drawn in advance, one for each round $t \le n$ and each node of depth less than $n$,
-  and, given the coins, the history follows the interaction of the noisy evaluations with HOO with the tie-breaking
-  rules given by the coins. $T_{h,i}(n)$ is the number of plays below $(h, i)$ among the nodes that HOO plays in the
-  first $n$ rounds with the coins and the history.
+  tie ("e.g., choose a child at random") and moves to $(h + 1, 2i - Z)$ (lines 10–11, p. 1662). It is the
+  [run of HOO with random tie-breaking](coin-run.md), with the parameters $\nu_1$ and $\rho$, any point kernels and the
+  noisy evaluations given by the Markov kernel: fair coins are drawn in advance, one for each round $t \le n$ and each
+  node of depth less than $n$, and, given the coins, the history follows the interaction of the noisy evaluations with
+  HOO with the tie-breaking rules given by the coins. $T_{h,i}(n)$ is the number of plays below $(h, i)$ among the nodes
+  that HOO plays in the first $n$ rounds with the coins and the history.
 - *Given tie-breaking rules.* The bound also holds, for all real constants $\nu_1$, $\rho$ and $\nu_2$, for the run of
-  HOO with any tie-breaking rules given in advance, one for each round; the statement follows by averaging that bound
-  over the coins. A run with given tie-breaking rules has, in general, another law than the run with random
-  tie-breaking: in round 1, it plays each child of the root surely or never.
+  HOO with any tie-breaking rules given in advance, one for each round (the bound on
+  [plays below a suboptimal node by HOO with given tie-breaking rules](../../integral-count-le.md)); the statement
+  follows by averaging that bound over the coins. A run with given tie-breaking rules has, in general, another law than
+  the run with random tie-breaking: in round 1, it plays each child of the root surely or never.
 - *The proof and the source.* The source proves the lemma from its Lemmas 14, 15 and 16 (pp. 1678–1681). The proof
   below fixes the coins first, so that the node played in each round is determined by the earlier rewards; with random
   tie-breaking, the node of round 1 is not determined by the empty history. The B- and U-values that choose the node of
@@ -57,7 +58,8 @@ $$
 
 Fix the coins. Then the tie-breaking rule of each round is fixed, and, given the coins, the history follows the
 interaction of the noisy evaluations with HOO with these rules; the node played in each round is determined by the
-earlier rewards. The proof below bounds $\mathbb E[T_{h,i}(n)]$ for this run, with fixed tie-breaking rules; as the
+earlier rewards. The proof below bounds $\mathbb E[T_{h,i}(n)]$ for this run, with fixed tie-breaking rules, which is
+the bound on [plays below a suboptimal node by HOO with given tie-breaking rules](../../integral-count-le.md); as the
 bound does not depend on the rules, it holds for every outcome of the coins, and averaging over the coins gives the
 statement. The proof does not use $\nu_1 > 0$, $\rho \in (0, 1)$ or $\nu_2 > 0$.
 

@@ -194,7 +194,9 @@ theorem toDerivationLinearMap_leibniz (h : e ⟶ e) (s t : ↥S) :
   letI := e.kerMod
   obtain ⟨x, rfl⟩ := e.proj_surj s
   obtain ⟨y, rfl⟩ := e.proj_surj t
-  rw [← e.proj.hom.map_mul x y]
+  have hproj : e.proj.hom (x * y) = e.proj.hom x * e.proj.hom y :=
+    map_mul e.proj.hom x y
+  rw [← hproj]
   simpa only [toDerivationLinearMap_apply_proj, e.kerIso.map_add, e.kerIso.map_smul]
     using congrArg e.kerIso (h.difference_mul x y)
 

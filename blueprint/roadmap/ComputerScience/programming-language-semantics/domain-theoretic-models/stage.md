@@ -1,3 +1,3 @@
 # Stage
 
-A lattice together with its carrier, for iterating the function-space construction.
+A stage is a type equipped with a complete lattice structure.

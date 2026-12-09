@@ -9,16 +9,12 @@ $$\mathcal X[\mathbf x] = \sum_{\sigma\in\Sigma}\mu_\sigma(\mathbf x)\,f^{(\sigm
 where $\mu(\mathbf x)$ is the invariant measure of the frozen chain $K(\mathbf x)$. The averaged interaction graph $\bar{\mathcal I}$ combines $\mathcal I_D$ and $\mathcal I_{MC}$.
 
 **Propositions.**
-1. *Long-time behaviour of the chain.* From any initial law $p_0$, $p(t) = p_0e^{Kt} \to \mu = \sum_l\theta_l\mu^{(l)}$, a convex combination of the extremal invariant measures of the closed classes.
-2. *Uniqueness.* If $\mathcal I_{MC}$ has exactly one closed class (a single terminal strongly connected component), then $K$ has rank $|\Sigma| - 1$ and the invariant measure $\mu(\mathbf x)$, hence the average dynamics, is unique. Eigenvalues of $K$ are the eigenvalues of its diagonal blocks on the strongly connected components of $\mathcal I_{MC}$, so a unique terminal component gives a simple zero eigenvalue.
+1. *Long-time behaviour of the chain.* From any initial law $p_0$, $p(t) = p_0e^{Kt} \to \mu = \sum_l\theta_l\mu^{(l)}$, a convex combination of the stationary measures $\mu^{(l)}$ generating $\ker K$.
+2. *Uniqueness.* If $\vec{\mathcal I}_{MC}$ is $\star$-connected (for any two states a directed path joins them in at least one direction, and there is at most one end-vertex), then $\operatorname{rank} K = |\Sigma| - 1$ and the invariant measure $\mu(\mathbf x)$, hence the average dynamics, is unique. Eigenvalues of $K$ are the eigenvalues of its diagonal blocks on the strongly connected components of $\mathcal I_{MC}$.
 3. *Independent machines.* If the generator on $\Sigma_1\times\Sigma_2$ has the product form in which each machine's transition rates do not depend on the other's state, then the marginals $\mu_1, \mu_2$ of the joint invariant measure are invariant for the component chains $K_1, K_2$, and the machines act as independent subsystems.
 
-Applied to gene regulation, this derives the macroscopic equations of feed-forward loops and genetic switches, with Hill-type or Michaelis–Menten-type rate laws arising as averages $\sum_\sigma\mu_\sigma(\mathbf x)f^{(\sigma)}(\mathbf x)$ over promoter states, together with the scalings under which they hold.
-
-## Proof sketch
-
-The averaging principle is the adiabatic elimination of the fast variable: on the fast time scale $\mathbf x$ is frozen and the chain relaxes to $\mu(\mathbf x)$; on the slow scale the drift seen by $\mathbf x$ is the $\mu(\mathbf x)$-average of the state-dependent drifts, and fluctuations vanish at leading order. For example, a gene with promoter states free/bound, binding rate $k_{\mathrm{on}}x^n$ and unbinding rate $k_{\mathrm{off}}$, produces protein at rate $\alpha$ only when free; then $\mu_{\mathrm{free}}(x) = k_{\mathrm{off}}/(k_{\mathrm{off}} + k_{\mathrm{on}}x^n)$ and the average dynamics is a repressive Hill function, as in models of the genetic toggle switch.
+Applied to gene regulation, this derives the macroscopic equations of feed-forward loops and genetic switches, together with the scalings under which they hold.
 
 ## Sources
 
-- Markus Kirkilionis and Luca Sbano, "An averaging principle for combined interaction graphs: connectivity and applications to genetic switches", *Advances in Complex Systems* 13 (2010), 293–326, <https://doi.org/10.1142/s0219525910002669>. Preprint version: arXiv:0803.0635 (2008), average dynamics vector field, invariant-measure theorem, the $\star$-connectivity, strongly-connected-component and product-measure propositions, and the gene-regulation examples, <https://doi.org/10.48550/arXiv.0803.0635>.
+- Markus Kirkilionis and Luca Sbano, "An averaging principle for combined interaction graphs: connectivity and applications to genetic switches", *Advances in Complex Systems* 13 (2010), 293–326, <https://doi.org/10.1142/s0219525910002669>. Preprint version: arXiv:0803.0635 (2008), Section 1 (eq. (2)), Theorem 2.1, Definitions 2.4–2.8, Propositions 2.1–2.2 (Section 2.2), eq. (16) and Proposition 3.1 (Section 3), <https://doi.org/10.48550/arXiv.0803.0635>.

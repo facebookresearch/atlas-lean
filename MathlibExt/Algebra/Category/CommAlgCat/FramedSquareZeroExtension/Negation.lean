@@ -31,7 +31,7 @@ namespace CommAlgCat
 variable {k : Type v} [CommRing k]
 
 /-- Negate the kernel framing while retaining the extending algebra and its
-projection. This is the representative used for Baer inversion. -/
+projection. -/
 noncomputable def FramedSquareZeroExtension.neg {S : CommAlgCat.{u} k}
     {M : ModuleCat.{u} ↥S} (e : FramedSquareZeroExtension S M) : FramedSquareZeroExtension S M :=
   e.reframe (LinearEquiv.neg ↥S)

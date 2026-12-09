@@ -60,8 +60,10 @@ variable {e₁ : FramedSquareZeroExtension S₁ M₁} {e₀ : FramedSquareZeroEx
 
 /-- The native restriction identity gives the coefficient map for the relative identity. -/
 def idCoefficient (M : ModuleCat.{u} ↥S₀) :
-    M ⟶ (ModuleCat.restrictScalars (𝟙 S₀).hom.toRingHom).obj M :=
-  (ModuleCat.restrictScalarsId ↥S₀).inv.app M
+    M ⟶ (ModuleCat.restrictScalars
+      (𝟙 S₀ : CommAlgCat.Hom S₀ S₀).hom.toRingHom).obj M :=
+  (ModuleCat.restrictScalarsId'App
+    (𝟙 S₀ : CommAlgCat.Hom S₀ S₀).hom.toRingHom rfl M).inv
 
 @[simp]
 theorem idCoefficient_apply (M : ModuleCat.{u} ↥S₀) (x : M) :
@@ -119,13 +121,14 @@ theorem ker_mem (r : BaseHom f α e₁ e₀) (x : ↥e₁.E) (hx : x ∈ e₁.ke
 def id (e : FramedSquareZeroExtension S₀ M₀) :
     BaseHom (𝟙 S₀) (idCoefficient M₀) e e where
   hom := 𝟙 e.E
-  comm := by simp
+  comm := by rw [Category.id_comp, Category.comp_id]
   frame x hx := by
     change e.kerIso ⟨x.val, hx⟩ = e.kerIso x
     exact congrArg e.kerIso (Subtype.ext rfl)
 
 @[simp]
-theorem id_hom (e : FramedSquareZeroExtension S₀ M₀) : (id e).hom = 𝟙 e.E := rfl
+theorem id_hom (e : FramedSquareZeroExtension S₀ M₀) :
+    (BaseHom.id e).hom = 𝟙 e.E := rfl
 
 /-- The actual kernel with its stored canonical base action, as a native module object. -/
 abbrev kernelObject {S : CommAlgCat.{u} k} {M : ModuleCat.{u} ↥S}
@@ -150,7 +153,7 @@ def kernelSemilinear (r : BaseHom f α e₁ e₀) :
         intro s x
         apply e₀.kerIso.injective
         change e₀.kerIso ⟨r.hom ((s • x : ↥e₁.ker) : ↥e₁.E), _⟩ =
-          e₀.kerIso (f.hom s • (⟨r.hom x.val, _⟩ : ↥e₀.ker))
+          e₀.kerIso (f.hom.toRingHom s • (⟨r.hom x.val, _⟩ : ↥e₀.ker))
         have hα := (coefficientSemilinear f α).map_smulₛₗ s (e₁.kerIso x)
         simpa only [r.frame, LinearEquiv.map_smul, coefficientSemilinear_apply] using hα }
 
@@ -169,21 +172,37 @@ def kernelMap (r : BaseHom f α e₁ e₀) :
 
 @[simp]
 theorem kernelMap_val (r : BaseHom f α e₁ e₀) (x : ↥e₁.ker) :
-    (r.kernelMap x : ↥e₀.E) = r.hom x.val := rfl
+    @Subtype.val ↥e₀.E (fun z => z ∈ e₀.ker) (r.kernelMap x) = r.hom x.val := rfl
 
 /-- The actual kernel map realizes the coefficient framing square. -/
 @[simp]
 theorem kernelMap_frame (r : BaseHom f α e₁ e₀) (x : ↥e₁.ker) :
-    e₀.kerIso (r.kernelMap x) = α (e₁.kerIso x) :=
-  r.frame x (r.ker_mem x.val x.property)
+    e₀.kerIso (show ↥e₀.ker from r.kernelMap x) =
+      (show M₀.carrier from α (e₁.kerIso x)) := by
+  change e₀.kerIso ⟨r.hom x.val, r.ker_mem x.val x.property⟩ =
+    (show M₀.carrier from α (e₁.kerIso x))
+  exact r.frame x (r.ker_mem x.val x.property)
 
 /-- The actual algebra map sends framed kernel coordinates through the restricted coefficient map. -/
 theorem map_kerIso_symm (r : BaseHom f α e₁ e₀) (m : M₁) :
-    r.hom (e₁.kerIso.symm m).val = (e₀.kerIso.symm (α m)).val := by
-  have h : r.kernelMap (e₁.kerIso.symm m) = e₀.kerIso.symm (α m) := by
-    apply e₀.kerIso.injective
-    rw [kernelMap_frame, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
-  simpa only [kernelMap_val] using congrArg Subtype.val h
+    r.hom (e₁.kerIso.symm m).val =
+      (e₀.kerIso.symm (show M₀.carrier from α m)).val := by
+  let y : ↥e₀.ker :=
+    ⟨r.hom (e₁.kerIso.symm m).val,
+      r.ker_mem (e₁.kerIso.symm m).val (e₁.kerIso.symm m).property⟩
+  have hy : e₀.kerIso y = (show M₀.carrier from α m) := by
+    calc
+      e₀.kerIso y =
+          (show M₀.carrier from α (e₁.kerIso (e₁.kerIso.symm m))) :=
+        r.frame (e₁.kerIso.symm m)
+          (r.ker_mem (e₁.kerIso.symm m).val (e₁.kerIso.symm m).property)
+      _ = (show M₀.carrier from α m) :=
+        congrArg (fun z : M₁.carrier => (show M₀.carrier from α z))
+          (e₁.kerIso.apply_symm_apply m)
+  have h : y = e₀.kerIso.symm (show M₀.carrier from α m) :=
+    e₀.kerIso.injective
+      (hy.trans (e₀.kerIso.apply_symm_apply (show M₀.carrier from α m)).symm)
+  exact congrArg (fun z : ↥e₀.ker => z.val) h
 
 section IdentityBase
 
@@ -192,26 +211,33 @@ variable {a : FramedSquareZeroExtension S₀ A} {b : FramedSquareZeroExtension S
 
 /-- The native restriction identity turns an identity-base coefficient map into a linear map. -/
 def relativeCoefficient
-    (α : A ⟶ (ModuleCat.restrictScalars (𝟙 S₀).hom.toRingHom).obj B) :
+    (α : A ⟶ (ModuleCat.restrictScalars
+      (𝟙 S₀ : CommAlgCat.Hom S₀ S₀).hom.toRingHom).obj B) :
     A.carrier →ₗ[↥S₀] B.carrier :=
-  (α ≫ (ModuleCat.restrictScalarsId ↥S₀).hom.app B).hom
+  (α ≫ (ModuleCat.restrictScalarsId'App
+    (𝟙 S₀ : CommAlgCat.Hom S₀ S₀).hom.toRingHom rfl B).hom).hom
 
 @[simp]
 theorem relativeCoefficient_apply
-    (α : A ⟶ (ModuleCat.restrictScalars (𝟙 S₀).hom.toRingHom).obj B) (x : A) :
-    relativeCoefficient α x = α x := rfl
+    (α : A ⟶ (ModuleCat.restrictScalars
+      (𝟙 S₀ : CommAlgCat.Hom S₀ S₀).hom.toRingHom).obj B) (x : A) :
+    relativeCoefficient α x = (show B.carrier from α x) := rfl
 
 /-- Identity-base maps recover the existing coefficient-relative map type. -/
 def toRelativeHom
-    {α : A ⟶ (ModuleCat.restrictScalars (𝟙 S₀).hom.toRingHom).obj B}
+    {α : A ⟶ (ModuleCat.restrictScalars
+      (𝟙 S₀ : CommAlgCat.Hom S₀ S₀).hom.toRingHom).obj B}
     (r : BaseHom (𝟙 S₀) α a b) : RelativeHom (relativeCoefficient α) a b where
   hom := r.hom
   comm := by simpa only [Category.comp_id] using r.comm
-  frame := r.frame
+  frame x hx := by
+    change b.kerIso ⟨r.hom x.val, hx⟩ = (show B.carrier from α (a.kerIso x))
+    exact r.frame x hx
 
 /-- The native inverse restriction identity supplies the coefficient map of an existing relative map. -/
 def ofRelativeHomCoefficient (φ : A.carrier →ₗ[↥S₀] B.carrier) :
-    A ⟶ (ModuleCat.restrictScalars (𝟙 S₀).hom.toRingHom).obj B :=
+    A ⟶ (ModuleCat.restrictScalars
+      (𝟙 S₀ : CommAlgCat.Hom S₀ S₀).hom.toRingHom).obj B :=
   ModuleCat.ofHom (X := A) (Y := B) φ ≫ idCoefficient B
 
 /-- Every existing coefficient-relative map is an actual identity-base map. -/
@@ -219,29 +245,35 @@ def ofRelativeHom {φ : A.carrier →ₗ[↥S₀] B.carrier} (r : RelativeHom φ
     BaseHom (𝟙 S₀) (ofRelativeHomCoefficient φ) a b where
   hom := r.hom
   comm := by simpa only [Category.comp_id] using r.comm
-  frame := r.frame
+  frame x hx := by
+    change b.kerIso ⟨r.hom x.val, hx⟩ = φ (a.kerIso x)
+    exact r.frame x hx
 
 /-- At a fixed identity-base coefficient map, the bridge is an actual equivalence. -/
 def equivRelativeHom
-    (α : A ⟶ (ModuleCat.restrictScalars (𝟙 S₀).hom.toRingHom).obj B)
+    (α : A ⟶ (ModuleCat.restrictScalars
+      (𝟙 S₀ : CommAlgCat.Hom S₀ S₀).hom.toRingHom).obj B)
     (a : FramedSquareZeroExtension S₀ A) (b : FramedSquareZeroExtension S₀ B) :
     BaseHom (𝟙 S₀) α a b ≃ RelativeHom (relativeCoefficient α) a b where
   toFun := toRelativeHom
   invFun r :=
     { hom := r.hom
       comm := by simpa only [Category.comp_id] using r.comm
-      frame := r.frame }
+      frame x hx := by
+        change b.kerIso ⟨r.hom x.val, hx⟩ = relativeCoefficient α (a.kerIso x)
+        exact r.frame x hx }
   left_inv r := by cases r; rfl
   right_inv r := by cases r; rfl
 
 @[simp]
 theorem toRelativeHom_hom
-    {α : A ⟶ (ModuleCat.restrictScalars (𝟙 S₀).hom.toRingHom).obj B}
-    (r : BaseHom (𝟙 S₀) α a b) : r.toRelativeHom.hom = r.hom := rfl
+    {α : A ⟶ (ModuleCat.restrictScalars
+      (𝟙 S₀ : CommAlgCat.Hom S₀ S₀).hom.toRingHom).obj B}
+    (r : BaseHom (𝟙 S₀) α a b) : (BaseHom.toRelativeHom r).hom = r.hom := rfl
 
 @[simp]
 theorem ofRelativeHom_hom {φ : A.carrier →ₗ[↥S₀] B.carrier}
-    (r : RelativeHom φ a b) : (ofRelativeHom r).hom = r.hom := rfl
+    (r : RelativeHom φ a b) : (BaseHom.ofRelativeHom r).hom = r.hom := rfl
 
 end IdentityBase
 

@@ -1,7 +1,5 @@
 # Almost-invariant vectors and Kazhdan's property (T) for locally compact groups
 
-A locally compact topological group $G$ has Kazhdan's property (T) if every continuous unitary representation of $G$ on a Hilbert space that admits almost-invariant unit vectors over compact subsets already admits a nonzero $G$-invariant vector.
-
 Let $G$ be a locally compact Hausdorff topological group, and let $(\pi, \mathcal{H})$ be a strongly continuous unitary representation of $G$ on a complex Hilbert space $\mathcal{H}$.
 
 **Definition (Kazhdan, 1967; Bekka–de la Harpe–Valette, Definitions 1.1.1 and 1.1.3).**
@@ -21,15 +19,6 @@ Let $G$ be a locally compact Hausdorff topological group, and let $(\pi, \mathca
 ## Background
 
 - [Kazhdan's property (T)](../../property-t-for-automorphism-groups-of-free-group/property-t.md): the algebraic sum-of-squares characterization for finitely generated discrete groups.
-
-## Depends on
-
-- [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
-- [Subgroup](../../../group-basics/subgroup.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

@@ -90,3 +90,6 @@ Classes of matrices defined by their structure or entries: Toeplitz, Hankel and 
 - [Phasing removes the sign of a vector](phase-by-neg.md)
 - [Phasing preserves eigenvectors](mul-vec-phase-by.md)
 - [Phasing keeps nonzero vectors nonzero](phase-by-ne-zero.md)
+- [A positive matrix is irreducible](is-irreducible-of-pos.md)
+- [Nonnegative eigenvectors of a positive matrix](eigenvalue-eq-and-exists-pos-smul-of-pos.md)
+- [The eigenvalue of a positive eigenvector is the Perron root](pos-and-norm-le-of-mem-spectrum-of-pos.md)

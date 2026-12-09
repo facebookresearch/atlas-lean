@@ -1,10 +1,10 @@
-# Smale horseshoe map and maximal invariant set
+# Affine Smale horseshoe map
 
-An affine Smale horseshoe is a diffeomorphism $F$ of a planar region containing the unit square $S = [0, 1]^2$ that maps two disjoint horizontal strips $H_0, H_1 \subset S$ affinely onto two disjoint vertical strips $V_0, V_1 \subset S$ with uniform vertical expansion $\lambda > 2$ and uniform horizontal contraction $0 < \mu < 1/2$.
+An affine Smale horseshoe is a diffeomorphism $F$ of the plane that maps two disjoint horizontal strips $H_0, H_1$ of the unit square $S = [0, 1]^2$ affinely onto two disjoint vertical strips $V_0, V_1 \subset S$ with uniform vertical expansion $\lambda > 2$ and uniform horizontal contraction $0 < \mu < 1/2$.
 
 ## Definition
 
-Fix constants $\lambda > 2$ and $0 < \mu < 1/2$, together with two disjoint closed horizontal strips $H_0 = [0, 1] \times I_0$ and $H_1 = [0, 1] \times I_1$ inside $S = [0, 1]^2$, each of vertical height $1/\lambda$, and two disjoint closed vertical strips $V_0 = J_0 \times [0, 1]$ and $V_1 = J_1 \times [0, 1]$ inside $S$, each of horizontal width $\mu$. A $C^1$ diffeomorphism $F : \mathbb{R}^2 \to \mathbb{R}^2$ (or onto a planar disk containing $S$) is an **affine Smale horseshoe map** if:
+Fix constants $\lambda > 2$ and $0 < \mu < 1/2$, together with two disjoint closed horizontal strips $H_0 = [0, 1] \times I_0$ and $H_1 = [0, 1] \times I_1$ inside $S = [0, 1]^2$, each of vertical height $1/\lambda$, and two disjoint closed vertical strips $V_0 = J_0 \times [0, 1]$ and $V_1 = J_1 \times [0, 1]$ inside $S$, each of horizontal width $\mu$. A $C^1$ diffeomorphism $F : \mathbb{R}^2 \to \mathbb{R}^2$ is an **affine Smale horseshoe map** if:
 
 1. For each $i \in \{0, 1\}$, $F(H_i) = V_i$ and the restriction $F|_{H_i}$ is affine with constant diagonal Jacobian
 
@@ -16,19 +16,7 @@ Fix constants $\lambda > 2$ and $0 < \mu < 1/2$, together with two disjoint clos
 
 2. The remaining points $S \setminus (H_0 \cup H_1)$ are mapped by $F$ strictly outside $S$, and $F(S) \cap S = V_0 \cup V_1$, $F^{-1}(S) \cap S = H_0 \cup H_1$.
 
-The **maximal invariant set** of $F$ in $S$ is the compact $F$-invariant set
-
-$$
-\Lambda = \bigcap_{n \in \mathbb{Z}} F^n(S).
-$$
-
-## Depends on
-
-None. The affine horseshoe is defined directly on the unit square $[0, 1]^2$.
-
-## Proof depends on
-
-None.
+The [maximal invariant set](maximal-invariant-set.md) of such a map in $S$, and the theorem that it is [compact and $F$-invariant](maximal-invariant-compact-invariant.md), have pages of their own.
 
 ## Sources
 

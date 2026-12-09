@@ -169,8 +169,12 @@ theorem toDerivation_pushout (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (h : e ⟶ e) :
     ((pushoutFunctor φ).map h).toDerivation = φ.compDer h.toDerivation := by
   have hmap := pushout_ofDerivation e φ h.toDerivation
-  rw [ofDerivation_toDerivation] at hmap
-  rw [hmap, toDerivation_ofDerivation]
+  have hinput := congrArg (fun q : e ⟶ e => (pushoutFunctor φ).map q)
+    (ofDerivation_toDerivation h)
+  have hout : (show e.pushout φ ⟶ e.pushout φ from (pushoutFunctor φ).map h) =
+      ofDerivation (e.pushout φ) (φ.compDer h.toDerivation) := hinput.symm.trans hmap
+  exact (congrArg (toDerivation (e := e.pushout φ)) hout).trans
+    (toDerivation_ofDerivation (e.pushout φ) (φ.compDer h.toDerivation))
 
 /-- The endomorphism equivalence commutes with arbitrary coefficient pushout. -/
 @[simp]
@@ -193,19 +197,29 @@ theorem basePullback_ofDerivation (e : FramedSquareZeroExtension S M)
   apply CommAlgCat.hom_ext
   apply AlgHom.ext
   intro x
+  let y : ↥(e.basePullbackRing f) := x
+  have hx : e.proj.hom y.val.1 = f.hom y.val.2 := y.property
   apply Subtype.ext
   change ((basePullbackMap f (ofDerivation e d)).hom.hom x).val =
     ((ofDerivation (e.basePullback f) (basePullbackDerivation f d)).hom.hom x).val
   rw [basePullbackMap_val,
     ofDerivation_apply (e.basePullback f) (basePullbackDerivation f d) x]
-  change ((ofDerivation e d).hom.hom x.val.1, x.val.2) =
-    (x.val.1 + ((e.basePullback f).framingInclusion
-        (basePullbackDerivation f d x.val.2)).val.1,
-      x.val.2 + ((e.basePullback f).framingInclusion
-        (basePullbackDerivation f d x.val.2)).val.2)
-  have hx : e.proj.hom x.val.1 = f.hom x.val.2 := x.property
-  simp only [ofDerivation_apply, basePullback_framingInclusion_val,
-    basePullbackDerivation_apply, hx, add_zero]
+  have hframe : ((e.basePullback f).framingInclusion
+      (basePullbackDerivation f d y.val.2)).val =
+      (e.framingInclusion (d (f.hom y.val.2)), (0 : ↥S')) :=
+    (basePullback_framingInclusion_val e f _).trans
+      (congrArg (fun m : M.carrier => (e.framingInclusion m, (0 : ↥S')))
+        (basePullbackDerivation_apply f d y.val.2))
+  change ((ofDerivation e d).hom.hom y.val.1, y.val.2) =
+    y.val + ((e.basePullback f).framingInclusion
+      (basePullbackDerivation f d y.val.2)).val
+  rw [hframe]
+  apply Prod.ext
+  · change (ofDerivation e d).hom.hom y.val.1 =
+      y.val.1 + e.framingInclusion (d (f.hom y.val.2))
+    rw [ofDerivation_apply e d, hx]
+  · change y.val.2 = y.val.2 + 0
+    exact (add_zero y.val.2).symm
 
 /-- The derivation of an actual pullback map is algebra-map precomposition
 with values in the exact restricted coefficient module. -/
@@ -215,8 +229,14 @@ theorem toDerivation_basePullback (e : FramedSquareZeroExtension S M)
     ((basePullbackFunctor f).map h).toDerivation =
       basePullbackDerivation f h.toDerivation := by
   have hmap := basePullback_ofDerivation e f h.toDerivation
-  rw [ofDerivation_toDerivation] at hmap
-  rw [hmap, toDerivation_ofDerivation]
+  have hinput := congrArg (fun q : e ⟶ e => (basePullbackFunctor f).map q)
+    (ofDerivation_toDerivation h)
+  have hout : (show e.basePullback f ⟶ e.basePullback f from
+      (basePullbackFunctor f).map h) =
+      ofDerivation (e.basePullback f) (basePullbackDerivation f h.toDerivation) :=
+    hinput.symm.trans hmap
+  exact (congrArg (toDerivation (e := e.basePullback f)) hout).trans
+    (toDerivation_ofDerivation (e.basePullback f) (basePullbackDerivation f h.toDerivation))
 
 /-- The endomorphism equivalence commutes with arbitrary algebra pullback. -/
 @[simp]
@@ -277,7 +297,8 @@ coefficient-composed derivation. -/
 @[simp]
 theorem toDerivation_pushout (e : FramedSquareZeroExtension S M)
     (φ : M.carrier →ₗ[↥S] N.carrier) (a : CategoryTheory.Aut e) :
-    ((pushoutFunctor φ).mapAut e a).toDerivation = φ.compDer a.toDerivation :=
+    CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation ((pushoutFunctor φ).mapAut e a) =
+      φ.compDer (CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation a) :=
   Hom.toDerivation_pushout e φ a.asIso.hom
 
 /-- The derivation of the pulled-back native automorphism is its native
@@ -285,8 +306,9 @@ algebra-map precomposition. -/
 @[simp]
 theorem toDerivation_basePullback (e : FramedSquareZeroExtension S M)
     (f : S' ⟶ S) (a : CategoryTheory.Aut e) :
-    ((basePullbackFunctor f).mapAut e a).toDerivation =
-      basePullbackDerivation f a.toDerivation :=
+    CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation
+        ((basePullbackFunctor f).mapAut e a) =
+      basePullbackDerivation f (CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation a) :=
   Hom.toDerivation_basePullback e f a.asIso.hom
 
 /-- The native automorphism group description commutes with coefficient pushout. -/

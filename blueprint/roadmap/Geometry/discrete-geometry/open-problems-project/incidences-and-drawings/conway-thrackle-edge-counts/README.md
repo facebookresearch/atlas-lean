@@ -1,0 +1,25 @@
+# Conway’s thrackle question: straight edges and topological reductions
+
+The [extremal question](conways-question-on-thrackle-edge-counts.md) allows curved edges. Separate the [straight-line case](straight-line-thrackle-edge-bound.md), where the proposed inequality holds, from the [reduction to two even cycles meeting at one vertex](two-even-cycles-thrackle-reduction.md), which concerns the topological conjecture. The [Fulek–Pach edge bound](../fulek-pach-thrackle-edge-bound.md) applies to topological thrackles but does not give coefficient one.
+
+- [The question as posed](conways-question-on-thrackle-edge-counts.md)
+- [The straight-line edge bound](straight-line-thrackle-edge-bound.md)
+- [The reduction for drawings by arcs](two-even-cycles-thrackle-reduction.md)
+
+## Drawing conventions
+
+The Open Problems Project uses [smooth arcs with distinct tangents at a meeting](../the-one-meeting-rule-for-thrackle-drawings.md). Lovász–Pach–Szegedy and Fulek–Pach use [topological thrackles](../topological-thrackle-drawing.md): incident edges meet only at the endpoint and nonincident edges meet once in a proper crossing. The reduction below is stated in the latter convention. An [odd number of meetings](../generalized-plane-thrackle-drawing.md) in place of exactly one gives a different problem. Lovász–Pach–Szegedy, Theorem 1.4 and its consequence in §1, show why the conjectured edge inequality does not extend to that relaxation: bipartite planar graphs admit such drawings and can have $2n-4$ edges.
+
+## From excess edges to a specific drawing obstruction
+
+The last paragraphs of Fulek–Pach §2 give Woodall’s reduction. A counterexample has a connected component with more edges than vertices. A spanning tree and two extra edges give a connected subgraph with one more edge than vertex; deleting degree-one vertices preserves this excess. Among the vertices left, the sum of the degrees minus two per vertex is two. The resulting graph consists of two cycles joined by a path, two cycles with only a common vertex, or the union of three internally disjoint paths between two vertices (two cycles sharing a path).
+
+This abstract graph reduction is not yet the drawing reduction. For a nonzero connecting or shared path, Figure 4 of Fulek–Pach §2 describes how to double the path in the drawing and obtain two cycles with just a common vertex. If either cycle is odd, apply Conway’s cycle doubling (Lemma 5) and use the path step again if necessary, as in the same section. The resulting obstruction has two even cycles and a single common vertex. It still needs to be excluded: if the lengths are $a$ and $b$, it has $a+b$ edges on $a+b-1$ vertices.
+
+The straight-line case cannot exclude this configuration for arcs. Conversely, a topological example with equally many edges and vertices does not rule out an excess. For examples attaining equality in the topological convention, Fulek–Pach §1 gives drawings of the five- and six-cycles in Figure 1 and cites Woodall for cycles of every length at least five.
+
+## Sources
+
+- [The Open Problems Project, problem 30](https://topp.openproblem.net/p30), statement and drawing convention.
+- L. Lovász, J. Pach, and M. Szegedy, [*On Conway’s Thrackle Conjecture*](https://doi.org/10.1007/PL00009322), *Discrete & Computational Geometry* 18 (1997), 369–376, §1 and Theorem 1.4; [author copy](https://lovasz.web.elte.hu/morepapers/thrackle.pdf), §1.
+- R. Fulek and J. Pach, [*A computational approach to Conway’s thrackle conjecture*](https://doi.org/10.1016/j.comgeo.2011.02.001), *Computational Geometry* 44 (2011), 345–355, §§1–2; [proceedings edition](https://doi.org/10.1007/978-3-642-18469-7_21), [author copy](https://users.renyi.hu/~pach/publications/thrackleLNCS0080910.pdf), §2, Lemma 5 and Figure 4.
