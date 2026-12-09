@@ -39318,6 +39318,7 @@
 "Cslib.Crypto.Protocols.VOLE.isAuthenticated_iff": "b1d925bb7c8c51f5",
 "Cslib.Crypto.Protocols.VOLE.isAuthenticated_sum_smul": "1ebdac93124e77c0",
 "Cslib.Crypto.PublicKey.Assumptions.DecisionLWE": "5ba5a389408f5d0e",
+"Cslib.Crypto.PublicKey.Assumptions.EvasiveLWE.evasiveLWE": "2373cc4de84576ee",
 "Cslib.Crypto.PublicKey.Assumptions.GapCDH": "26f75a6bef8cda8e",
 "Cslib.Crypto.PublicKey.Assumptions.GapCDH.negligible_success": "b15540fa94272045",
 "Cslib.Crypto.PublicKey.Assumptions.IsFactorization": "31047bf1e62e8b80",
