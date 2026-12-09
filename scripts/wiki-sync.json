@@ -52594,6 +52594,7 @@
 "Cslib.Logic.MonadicOrder.theoryOfClass": "f02bd4ab99fe136d",
 "Cslib.Logic.MonadicOrder.theoryOfOrder": "42b857bfce49162b",
 "Cslib.Logic.MonadicOrder.theoryOfRealOrder": "8453c1bf8d89bc35",
+"Cslib.Logic.MonomodalMemoryLogicWanted.monomodalMemoryLogic": "1f0e1ccf78aa1afc",
 "Cslib.Logic.NMatrix": "c97b2306ac698106",
 "Cslib.Logic.NMatrix.ArgumentClosed": "0512aba699da5cea",
 "Cslib.Logic.NMatrix.Deterministic": "81eeb329303f8c68",
