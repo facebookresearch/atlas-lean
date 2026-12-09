@@ -8,4 +8,4 @@ $e(Y)$ are d-separated by $e(Z)$ in the second.
 
 ## Sources
 
-- T. Verma and J. Pearl, "Equivalence and synthesis of causal models", *Proceedings of UAI 1990*, Theorem 1 (the labelled-DAG criterion; the statement above is its d-separation formulation along a relabelling); arXiv:1304.1108.
+- T. Verma and J. Pearl, "Equivalence and synthesis of causal models", *Proceedings of UAI 1990*, §2, Theorem 1 (the labelled-DAG criterion; the statement above is its d-separation formulation along a relabeling); arXiv:1304.1108.
