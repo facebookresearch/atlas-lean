@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.ComputerScience.GrammarConstraint
+import all CSLibExt.ComputerScience.GrammarConstraint
 
 /-!
 # GRAMMAR and REGULAR constraint tests
@@ -45,44 +45,52 @@ private theorem testCard : testTransitions.card = 2 := by
   decide
 
 example : productionCount (testDFA.transitionGrammar testTransitions) ≤ 4 := by
-  obtain ⟨_, _, _, _, _, hF, _, _, _⟩ := grammar_regular_constraints testDFA testTransitions testHtransitions
+  obtain ⟨_, _, _, _, _, hF, _, _, _⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
   have hcard := testCard
   omega
 
 example : symbolSize (testDFA.transitionGrammar testTransitions) ≤ 10 := by
-  obtain ⟨_, _, _, _, _, _, hG, _, _⟩ := grammar_regular_constraints testDFA testTransitions testHtransitions
+  obtain ⟨_, _, _, _, _, _, hG, _, _⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
   have hcard := testCard
   omega
 
 example : [false, true] ∈ (testDFA.transitionGrammar testTransitions).language ↔
     [false, true] ≠ [] ∧ [false, true] ∈ testDFA.accepts := by
-  obtain ⟨_, _, _, _, _, _, _, hH, _⟩ := grammar_regular_constraints testDFA testTransitions testHtransitions
+  obtain ⟨_, _, _, _, _, _, _, hH, _⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
   exact hH [false, true]
 
 example : ([] : List Bool) ∈ (testDFA.transitionGrammar testTransitions).language ↔
     ([] : List Bool) ≠ [] ∧ ([] : List Bool) ∈ testDFA.accepts := by
-  obtain ⟨_, _, _, _, _, _, _, hH, _⟩ := grammar_regular_constraints testDFA testTransitions testHtransitions
+  obtain ⟨_, _, _, _, _, _, _, hH, _⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
   exact hH []
 
 example : GrammarSatisfies (testDFA.transitionGrammar testTransitions) testDomains
     testAssignment ↔
     RegularSatisfies testDFA.complete testDomains testAssignment := by
-  obtain ⟨_, _, _, _, _, _, _, _, hI⟩ := grammar_regular_constraints testDFA testTransitions testHtransitions
+  obtain ⟨_, _, _, _, _, _, _, _, hI⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
   exact (hI 2 (by decide) testDomains).1 testAssignment
 
 example : GrammarSupports (testDFA.transitionGrammar testTransitions) testDomains 0
     false ↔
     RegularSupports testDFA.complete testDomains 0 false := by
-  obtain ⟨_, _, _, _, _, _, _, _, hI⟩ := grammar_regular_constraints testDFA testTransitions testHtransitions
+  obtain ⟨_, _, _, _, _, _, _, _, hI⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
   exact (hI 2 (by decide) testDomains).2 0 false
 
 example : testDFA.complete.accepts = testDFA.accepts := by
-  obtain ⟨_, hB, _, _, _, _, _, _, _⟩ := grammar_regular_constraints testDFA testTransitions testHtransitions
+  obtain ⟨_, hB, _, _, _, _, _, _, _⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
   exact hB
 
 example : (∀ r ∈ (testDFA.transitionGrammar testTransitions).rules, r.output ≠ []) ∧
     ([] : List Bool) ∉ (testDFA.transitionGrammar testTransitions).language := by
-  obtain ⟨_, _, _, hD, hE, _, _, _, _⟩ := grammar_regular_constraints testDFA testTransitions testHtransitions
+  obtain ⟨_, _, _, hD, hE, _, _, _, _⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
   exact hD _ hE
 
 /-- The word `[false, true]` has a defined run ending in the accepting state `1`. -/
@@ -98,14 +106,19 @@ example : [false, true] ∈ (testDFA.transitionGrammar testTransitions).language
   exact (hH [false, true]).mpr ⟨List.cons_ne_nil _ _, testAccepts⟩
 
 /-- The run on `[true, false]` is undefined: state `1` has no outgoing transition. -/
-example : testDFA.evalFrom testDFA.start [true, false] = none := by
+private theorem testRunUndefined : testDFA.evalFrom testDFA.start [true, false] = none := by
+  decide
+
+/-- The run on `[false, false]` stays in the nonaccepting state `0`. -/
+private theorem testRunStays : testDFA.evalFrom testDFA.start [false, false] = some 0 := by
   decide
 
 /-- So `[true, false]` is rejected. -/
 example : [true, false] ∉ testDFA.accepts := by
-  rintro ⟨q, -, h⟩
-  have hnone : testDFA.evalFrom testDFA.start [true, false] = none := by decide
-  rw [hnone] at h
+  intro hmem
+  obtain ⟨q, -, h⟩ : ∃ q ∈ testDFA.accept,
+      testDFA.evalFrom testDFA.start [true, false] = some q := hmem
+  rw [testRunUndefined] at h
   cases h
 
 /-- `testAssignment`, spelling `[false, true]`, satisfies the grammar constraint. -/
@@ -113,8 +126,13 @@ private theorem testSatisfies :
     GrammarSatisfies (testDFA.transitionGrammar testTransitions) testDomains testAssignment := by
   obtain ⟨_, _, hC, _, _, _, _, _, hI⟩ :=
     grammar_regular_constraints testDFA testTransitions testHtransitions
+  have hw : List.ofFn testAssignment = [false, true] := by
+    simp [List.ofFn_succ, testAssignment]
+  have hrun : testDFA.evalFrom testDFA.start (List.ofFn testAssignment) = some 1 := by
+    rw [hw]
+    decide
   exact ((hI 2 (by decide) testDomains).1 testAssignment).mpr
-    ((hC 2 testDomains testAssignment).mpr ⟨⟨1, Set.mem_singleton 1, by decide⟩, by decide⟩)
+    ((hC 2 testDomains testAssignment).mpr ⟨⟨1, Set.mem_singleton 1, hrun⟩, by decide⟩)
 
 /-- The assignment spelling `[true, true]` fails: its run is undefined after one step. -/
 example :
@@ -124,7 +142,10 @@ example :
     grammar_regular_constraints testDFA testTransitions testHtransitions
   rw [(hI 2 (by decide) testDomains).1, hC]
   rintro ⟨⟨q, -, h⟩, -⟩
+  have hw : (List.ofFn fun _ : Fin 2 => true) = [true, true] := by
+    simp [List.ofFn_succ]
   have hnone : testDFA.evalFrom testDFA.start (List.ofFn fun _ : Fin 2 => true) = none := by
+    rw [hw]
     decide
   rw [hnone] at h
   cases h
@@ -138,13 +159,15 @@ example : ¬ GrammarSupports (testDFA.transitionGrammar testTransitions) testDom
   obtain ⟨_, _, hC, _, _, _, _, _, hI⟩ :=
     grammar_regular_constraints testDFA testTransitions testHtransitions
   rintro ⟨x, hx, hx1⟩
-  rw [(hI 2 (by decide) testDomains).1, hC] at hx
-  obtain ⟨⟨q, hq, h⟩, -⟩ := hx
-  rw [Set.mem_singleton_iff] at hq
-  subst hq
-  have hall : ∀ y : Fin 2 → Bool, y 1 = false →
-      testDFA.evalFrom testDFA.start (List.ofFn y) ≠ some 1 := by
-    decide
-  exact hall x hx1 h
+  obtain ⟨⟨q, hq, h⟩, -⟩ := (hC 2 testDomains x).mp (((hI 2 (by decide) testDomains).1 x).mp hx)
+  obtain rfl : q = 1 := hq
+  have hw : List.ofFn x = [x 0, x 1] := by
+    simp [List.ofFn_succ]
+  rw [hw, hx1] at h
+  cases h0 : x 0
+  · rw [h0, testRunStays] at h
+    exact absurd (Option.some.inj h) (by decide)
+  · rw [h0, testRunUndefined] at h
+    cases h
 
 end CSLibExtTest.ComputerScience.GrammarConstraint
