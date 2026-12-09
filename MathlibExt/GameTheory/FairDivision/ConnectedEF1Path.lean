@@ -391,4 +391,108 @@ private theorem exists_chain (m : ℕ) (L : (Fin (k + 2) → ℕ) → Fin (k + 1
 
 end Kuhn
 
+/-! ### The rounding lemma -/
+
+section Rounding
+
+-- Values of the intervals `[a, b)` of the path, monotone under inclusion, with every empty interval
+-- worth at most every interval.
+private def IMono (w : ℕ → ℕ → ℝ) : Prop :=
+  (∀ a b a' b', a' ≤ a → b ≤ b' → w a b ≤ w a' b') ∧ ∀ a b a' b', b ≤ a → w a b ≤ w a' b'
+
+-- The value after the removal of the worse end good.
+private noncomputable def vm (w : ℕ → ℕ → ℝ) (a b : ℕ) : ℝ :=
+  if a < b then min (w (a + 1) b) (w a (b - 1)) else w a b
+
+-- The corrected virtual value of an interior or right bundle between knives at `a` and `b`.
+private noncomputable def vhatI (w : ℕ → ℕ → ℝ) (a b : ℕ) : ℝ :=
+  if b % 2 = 0 ∧ a + 2 ≤ b then w (a / 2 + 1) (b / 2) else vm w (a / 2) ((b + 1) / 2)
+
+private theorem w_le {w : ℕ → ℕ → ℝ} (hw : IMono w) {a b c d : ℕ}
+    (h : (c ≤ a ∧ b ≤ d) ∨ b ≤ a) : w a b ≤ w c d := by
+  rcases h with ⟨h1, h2⟩ | h
+  · exact hw.1 a b c d h1 h2
+  · exact hw.2 a b c d h
+
+private theorem vm_le {w : ℕ → ℕ → ℝ} (hw : IMono w) {a b c d : ℕ}
+    (h : b ≤ a + 1 ∨ (c ≤ a + 1 ∧ b ≤ d) ∨ (c ≤ a ∧ b ≤ d + 1)) : vm w a b ≤ w c d := by
+  unfold vm
+  split_ifs with hab
+  · rcases h with h | ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact (min_le_left _ _).trans (hw.2 _ _ _ _ (by omega))
+    · exact (min_le_left _ _).trans (hw.1 _ _ _ _ h1 h2)
+    · exact (min_le_right _ _).trans (hw.1 _ _ _ _ h1 (by omega))
+  · exact hw.2 _ _ _ _ (by omega)
+
+-- An empty or one-good interval is worth, after a removal, at most any interval.
+private theorem vm_le_of_small {w : ℕ → ℕ → ℝ} (hw : IMono w) {a b : ℕ} (h : b ≤ a + 1)
+    (c d : ℕ) : vm w a b ≤ w c d :=
+  vm_le hw (Or.inl h)
+
+private theorem vm_le_vm {w : ℕ → ℕ → ℝ} (hw : IMono w) {a b c d : ℕ}
+    (h : b ≤ a + 1 ∨ (c < d ∧ ((c + 1 ≤ a + 1 ∧ b ≤ d) ∨ (c + 1 ≤ a ∧ b ≤ d + 1)) ∧
+      ((c ≤ a + 1 ∧ b ≤ d - 1) ∨ (c ≤ a ∧ b ≤ d - 1 + 1)))) : vm w a b ≤ vm w c d := by
+  rcases h with h | ⟨hcd, h1, h2⟩
+  · conv_rhs => unfold vm
+    split_ifs
+    · exact le_min (vm_le_of_small hw h _ _) (vm_le_of_small hw h _ _)
+    · exact vm_le_of_small hw h _ _
+  · conv_rhs => unfold vm
+    simp only [hcd, ↓reduceIte]
+    exact le_min (vm_le hw (Or.inr h1)) (vm_le hw (Or.inr h2))
+
+-- The rounding lemma for an interior bundle, between the knives at `p + sa` and `q + sb` of a
+-- vertex whose base positions are `p` and `q`.
+private theorem round_interior {w : ℕ → ℕ → ℝ} (hw : IMono w) (p q sa sb : ℕ) (o gl : Prop)
+    [Decidable o] [Decidable gl] (hsa : sa ≤ 1) (hsb : sb ≤ 1) (h10 : sa = 1 → sb = 0 → o)
+    (h01 : sa = 0 → sb = 1 → ¬ o) (hpq : p ≤ q) (ho : o → p + 1 ≤ q) (hgl : p % 2 = 1 → gl) :
+    vm w (p / 2 + if gl then 1 else 0)
+        (q / 2 + if p / 2 = q / 2 ∨ q % 2 = 1 ∨ (gl ∧ ¬(p % 2 = 1 ∧ q % 2 = 0 ∧ o)) then 1 else 0)
+      ≤ vhatI w (p + sa) (q + sb) ∧
+    vhatI w (p + sa) (q + sb) ≤
+      w (p / 2 + if gl then 1 else 0)
+        (q / 2 +
+          if p / 2 = q / 2 ∨ q % 2 = 1 ∨ (gl ∧ ¬(p % 2 = 1 ∧ q % 2 = 0 ∧ o)) then 1 else 0) := by
+  unfold vhatI
+  have hsa2 : sa = 0 ∨ sa = 1 := by omega
+  have hsb2 : sb = 0 ∨ sb = 1 := by omega
+  by_cases hgl' : gl <;> by_cases ho' : o <;>
+    simp only [hgl', ho', ite_true, ite_false, true_and, and_true, false_and, and_false, or_false,
+      or_true, not_true_eq_false, not_false_eq_true, true_implies, implies_true, imp_false]
+      at h10 h01 ho hgl ⊢ <;>
+    split_ifs <;>
+    first
+    | (constructor
+       · first
+         | exact vm_le hw (by omega)
+         | exact vm_le_vm hw (by omega)
+       · first
+         | exact w_le hw (by omega)
+         | exact vm_le hw (by omega))
+
+-- The rounding lemma for the left bundle, whose right knife is at `q + sb`.
+private theorem round_first {w : ℕ → ℕ → ℝ} (hw : IMono w) (q sb : ℕ) (hsb : sb ≤ 1) :
+    vm w 0 (q / 2 + if q % 2 = 1 then 1 else 0) ≤ w 0 ((q + sb) / 2) ∧
+    w 0 ((q + sb) / 2) ≤ w 0 (q / 2 + if q % 2 = 1 then 1 else 0) := by
+  split_ifs <;> exact ⟨vm_le hw (by omega), w_le hw (by omega)⟩
+
+-- The rounding lemma for the right bundle, whose left knife is at `p + sa`.
+private theorem round_last {w : ℕ → ℕ → ℝ} (hw : IMono w) (m p sa : ℕ) (gl : Prop) [Decidable gl]
+    (hsa : sa ≤ 1) (hp : p + 1 ≤ 2 * m) (hgl : p % 2 = 1 → gl) :
+    vm w (p / 2 + if gl then 1 else 0) m ≤ vhatI w (p + sa) (2 * m) ∧
+    vhatI w (p + sa) (2 * m) ≤ w (p / 2 + if gl then 1 else 0) m := by
+  unfold vhatI
+  have hsa2 : sa = 0 ∨ sa = 1 := by omega
+  have h2m : (2 * m) % 2 = 0 := by omega
+  have h2m' : 2 * m / 2 = m := by omega
+  have h2m'' : (2 * m + 1) / 2 = m := by omega
+  rw [h2m', h2m'']
+  by_cases hgl' : gl <;> simp only [hgl', ite_true, ite_false, imp_false] at hgl ⊢ <;>
+    split_ifs <;>
+    first
+    | exact ⟨vm_le hw (by omega), w_le hw (by omega)⟩
+    | exact ⟨vm_le_vm hw (by omega), vm_le hw (by omega)⟩
+
+end Rounding
+
 end MathlibExt.GameTheory.FairDivision.ConnectedEF1Path
