@@ -5,4 +5,4 @@ How much does the length of a longest common subsequence fluctuate between two i
 ## Statements
 
 - [Linear variance upper bound for binary LCS](linear-variance-upper-bound-for-binary-lcs.md): Steele's Efron–Stein bound gives at most half the word length.
-- [Linear variance lower-bound question for binary LCS](linear-variance-lower-bound-question-for-binary-lcs.md): ask whether the variance is at least a fixed positive multiple of the word length for all sufficiently large lengths.
+- [Linear variance lower-bound question for binary LCS](linear-variance-lower-bound-question-for-binary-lcs.md): ask whether the variance is at least a fixed positive multiple of the word length, for every length $n\ge1$.
