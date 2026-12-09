@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ThreeMaximalSubgroupsInfiniteKourovka17Problem17Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cd9c0dabc3b1a440c91b875663325f7b36cbe5ac5a290fc4aa5fe220f2f656fa", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4e989bda1caf3d5e118c5196ed2b74dd066851b4303c0d6acce3e4e679d104de"}
+  ]
+}

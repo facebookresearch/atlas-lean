@@ -26,7 +26,7 @@ Testing monotonicity: the infection rate among the tested is $P(C_d=1\mid T_d=1)
 
 Temporal monotonicity: date is a monotone instrumental variable. For $d' \le d$, $P(C_d=1) \ge P(C_{d'}=1) \ge B^-_{d'}$; for $d' \ge d$, $P(C_d=1) \le P(C_{d'}=1) \le B^+_{d'}$; take the best bound over each side. If people are tested more than once, reported test counts overstate $P(T_d=1)$, which makes the lower bound too high and the upper bound too low.
 
-## Depends on
+Statement prerequisites:
 
 - [Infection-rate bounds under selective testing](infection-rate-bounds-under-selective-testing.md)
 

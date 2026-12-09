@@ -71,3 +71,12 @@
 - [Is Observable](is-observable.md)
 - [Observable Count](observable-count.md)
 - [Fisher's sampling times](fisher-time.md)
+
+## The Ewens–Pitman urn on allelic partitions
+
+- [Step](step.md)
+- [Step Kernel](step-kernel.md)
+- [Law](law.md)
+- [Pitman's `α`-diversity](diversity.md)
+- [Block Freq](block-freq.md)
+- [Centering](centering.md)

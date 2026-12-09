@@ -26,7 +26,8 @@ import Mathlib.Tactic.Ring
 
 namespace MathlibExt.NumberTheory.ErdosProblem939Question2Wanted
 
-/-! Source record `UM-00002394-Q002`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-939`), CC BY 4.0. -/
 
 /-- A finite set of naturals is collectively coprime when its gcd is one. -/
 @[reducible] def IsCoprime (S : Finset ℕ) : Prop :=

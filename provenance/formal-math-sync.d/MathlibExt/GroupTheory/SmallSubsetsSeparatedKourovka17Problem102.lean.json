@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/SmallSubsetsSeparatedKourovka17Problem102.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d76f9e7bf7de7464806886f3bc1aeea5b247e8d897f04ae2ba79cbe4dac13fdf", "rationale": "Moved from WantedExt/GroupTheory/SmallSubsetsSeparatedKourovka17Problem102Wanted.lean when the separation assertion was refuted, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/SmallSubsetsSeparatedKourovka17Problem102Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the docstring's bold lead is a neutral title."}
+  ]
+}

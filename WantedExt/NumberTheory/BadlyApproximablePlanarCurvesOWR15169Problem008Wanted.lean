@@ -29,7 +29,7 @@ namespace MathlibExt.NumberTheory.BadlyApproximablePlanarCurvesOWR15169Problem00
 Source: H. Husakova, Davenport's problem: an overview, in Arbeitsgemeinschaft: Diophantine
 Approximation, Fractal Geometry and Dynamics, Oberwolfach Reports 13 (2016), no. 48, pp. 2779-2780,
 Problem 1 and Definition 1, DOI 10.4171/OWR/2016/48. UnsolvedMath record UM-30003234
-(`OWR-15169-008`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OWR-15169-008`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `Bad(i, j)` is defined in the same report (p. 2757, Definition 2) for weights `0 < i, j < 1`, `i + j
 = 1`: `(x, y)` with `max(‖qx‖^{1/i}, ‖qy‖^{1/j}) > c q⁻¹` for all `q ∈ ℕ`, some `c > 0`, `‖·‖` the

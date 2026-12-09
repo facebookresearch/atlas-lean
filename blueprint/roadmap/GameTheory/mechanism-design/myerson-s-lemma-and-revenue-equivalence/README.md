@@ -29,6 +29,13 @@ An agent with a value $t \in [a, b]$ who reports $s$ to a single-parameter mecha
 - [Myerson payment of a step allocation curve](myerson-payment-eq-sum-of-step.md)
 - [Myerson Payment eq sum of step of forall](myerson-payment-eq-sum-of-step-of-forall.md)
 
+## Revenue equivalence for identical interim assignments
+
+- [Locality of incentive compatibility](congr.md)
+- [Payment equivalence for allocation rules agreeing on the value interval](payment-eq-on-of-allocation-eq-on.md)
+- [Expected revenue gap from the lowest types' utilities](integral-sum-payment-sub-eq-of-interim-a.md)
+- [Revenue equivalence for identical interim assignments](integral-sum-payment-eq-of-interim-alloc.md)
+
 ## Related topics
 
 - [Revelation principle](../revelation-principle/README.md): why direct, incentive-compatible mechanisms suffice.

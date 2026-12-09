@@ -9,7 +9,7 @@ A coalition can object to a division of worth; a player can also ask what their 
 Start with a [transferable-utility game](shapley-value/coop-game.md). Give two players standalone worths $3$ and $-1$, and the pair worth $2$. The game is additive, but adding the second player lowers worth. Normalization does not imply monotonicity.
 ### Week 2. Divisions and imputations
 
-Divide the grand worth exactly, then impose the singleton guarantees. Compare [imputations and preimputations](nucleolus-and-ntu-games-2/imputations-subset-preimputations.md): in the first game $(2,0)$ is efficient but fails the first player's guarantee.
+Divide the grand worth exactly, then impose the singleton guarantees. Compare [imputations and preimputations](nucleolus-and-ntu-games/imputations-subset-preimputations.md): in the first game $(2,0)$ is efficient but fails the first player's guarantee.
 ### Week 3. Blocking and the core
 
 A nonempty coalition can make every member strictly better off precisely when its worth exceeds their total allocation. Use [blocking](nucleolus-and-ntu-games/blocks-to-ntugame-iff.md) to derive the [core inequalities](bondareva-shapley-theorem/is-core-allocation-iff-sum-le.md). Equality is not a block.

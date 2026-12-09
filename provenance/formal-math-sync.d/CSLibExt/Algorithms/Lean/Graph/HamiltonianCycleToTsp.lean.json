@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/Graph/HamiltonianCycleToTsp.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9d4ceaae3398a1993faf6cf873f81ba6750a5a2dae72d1f424a7448803005d09", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "756c34d71f650e7ee91df949451e5cdcb10bcd5cab7616e27e93f67932732b45"}
+  ]
+}

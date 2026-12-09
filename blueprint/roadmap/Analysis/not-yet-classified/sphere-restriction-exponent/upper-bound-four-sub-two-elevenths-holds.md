@@ -1,6 +1,6 @@
 # Upper Bound Four Sub Two Elevenths holds
 
-Wolff and Moyua--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/11`.
+The statement that Wolff and Moyua--Vargas--Vega's row holds: `C₄₆ ≤ 4 - 2/11`.
 
 ## Sources
 

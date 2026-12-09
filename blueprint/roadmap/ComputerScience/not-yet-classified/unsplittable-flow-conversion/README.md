@@ -11,4 +11,4 @@
 - [Is Valid](is-valid.md)
 - [Is Capacity Feasible](is-capacity-feasible.md)
 - [Conjecture](conjecture.md)
-- [Conjecture refuted](conjecture-refuted.md)
+- [Negation of Goemans' cost-preserving no-bottleneck unsplittable-flow conjecture, as a statement](conjecture-refuted.md)

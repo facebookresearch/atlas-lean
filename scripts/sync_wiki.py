@@ -181,7 +181,7 @@ DEFAULTS = {"object": {"type": "lean", "uri": "../.."}}
 MATHLIB = "https://github.com/leanprover-community/mathlib4"
 STATE = wiki.ROOT / "scripts" / "wiki-sync.json"
 # The site's build configuration, whose Markdown extensions a folder page is rendered with to check an edit.
-SITE = wiki.ROOT / "mkdocs.yml"
+SITE = wiki.ROOT / "website" / "mkdocs.yml"
 LEAN_SECTIONS = ("Depends on", "Proof depends on")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n\n?", re.S)
 SECTION = re.compile(r"(?m)^## (.+)$")
@@ -3205,8 +3205,8 @@ def run_declarations() -> int:
     return 1 if report["unlisted"] else 0
 
 
-# The archived and standalone developments, and unproved conjectures and their tests, are outside the wiki index.
-EXCLUDED = ("v1", "Atlas", "OpenConjectures", "OpenConjecturesTest")
+# The archived release, unproved conjectures and their tests stay outside the wiki index.
+EXCLUDED = ("v1", "OpenConjectures", "OpenConjecturesTest")
 # The graph's files outside blueprint/ (docs/BLUEPRINT.md, Graph rules), and the folders of them: the move ledger's
 # fragments, each of which a pull request adds (docs/cards.md#move-ledger).
 GRAPH_FILES = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/card-moves.jsonl",
@@ -3845,8 +3845,9 @@ def read_by_sync(path: str) -> bool:
     """Whether a run reads the file at *path*, from the repository's root: the Lean (see lean_source), the wiki, the
     taxonomy, the card move ledger and its fragments, the baseline, and the site configuration, theme and hooks its
     renderer reads."""
-    return bool(lean_source(path) or path.startswith(("blueprint/", "theme/", "hooks/", *GRAPH_FOLDERS))
-                or path in GRAPH_FILES or path == "mkdocs.yml")
+    return bool(lean_source(path) or path.startswith(("blueprint/", "website/theme/", "website/hooks/",
+                                                      *GRAPH_FOLDERS))
+                or path in GRAPH_FILES or path == "website/mkdocs.yml")
 
 
 def links_in_wiki(changed: list[str] = ()) -> list[str]:
@@ -3858,12 +3859,12 @@ def links_in_wiki(changed: list[str] = ()) -> list[str]:
     one could lead anywhere, and a write leave the repository."""
     libraries = [wiki.ROOT / library for library in wiki.LIBRARIES]
     fragments = wiki.ROOT / "scripts" / "card-moves.d"
+    theme, hooks = wiki.ROOT / "website" / "theme", wiki.ROOT / "website" / "hooks"
     inputs = (wiki.VAULT, wiki.ROADMAP, LINKS, STATE.parent, STATE, wiki.TAXONOMY,
-              wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, SITE, wiki.ROOT / "theme", wiki.ROOT / "hooks",
+              wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, SITE, theme, hooks,
               *libraries, *(wiki.ROOT / path for path in changed if read_by_sync(path)))
     found = [path for path in inputs if path.is_symlink() or path.exists() and os.path.realpath(path) != str(path)]
-    pending = [(folder, folder in libraries) for folder in (wiki.VAULT, fragments, wiki.ROOT / "theme",
-                                                            wiki.ROOT / "hooks", *libraries)
+    pending = [(folder, folder in libraries) for folder in (wiki.VAULT, fragments, theme, hooks, *libraries)
                if folder.is_dir() and folder not in found]
     while pending:
         folder, library = pending.pop()

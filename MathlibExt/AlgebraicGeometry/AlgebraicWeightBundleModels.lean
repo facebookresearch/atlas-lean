@@ -51,7 +51,8 @@ instance schemeModulesFiniteBiproducts (Y : Scheme.{0}) : HasFiniteBiproducts Y.
 abbrev base : Scheme := Spec (.of ℂ)
 abbrev Gm := ComplexTorusTorsors.Gm
 
-/-- The actual Laurent unit defines the universal G_m coordinate. -/
+/-- **The coordinate unit of `G_m`.** The unit of the global sections `Γ(G_m, ⊤)` of
+`G_m = Spec ℂ[T, T⁻¹]` given by the Laurent variable `T`, transported along `Scheme.ΓSpecIso`. -/
 def gmUnit : Γ(Gm.left, ⊤)ˣ :=
   Units.map (Scheme.ΓSpecIso (.of (LaurentPolynomial ℂ))).inv.hom.toMonoidHom
     (LaurentPolynomial.isUnit_T (R := ℂ) 1).unit

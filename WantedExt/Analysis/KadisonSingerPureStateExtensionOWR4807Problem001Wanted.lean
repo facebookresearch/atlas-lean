@@ -28,7 +28,7 @@ namespace MathlibExt.Analysis.KadisonSingerPureStateExtensionOWR4807Problem001Wa
 /-!
 Source: workshop introduction, in Operator Algebras and Representation Theory: Frames, Wavelets and
 Fractals, Oberwolfach Reports 8 (2011), no. 1 (Report 17/2011), p. 902, DOI 10.4171/OWR/2011/17.
-UnsolvedMath record UM-30001746 (`OWR-4807-001`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30001746 (`OWR-4807-001`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `H = ℓ²(ℕ)`. A state on `B(H)` is a linear functional `ψ` with `ψ 1 = 1` and `ψ(T* T) ≥ 0` (positive
 functionals on a C*-algebra are automatically bounded). States and pure states on the diagonal

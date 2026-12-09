@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.RamseyNumberSqrtEdgesErdosProblem546Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #546, https://www.erdosproblems.com/546 (status
-PROVED). UnsolvedMath record UM-30006926 (`EP-546`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006926 (`EP-546`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `R(G)` is the two-colour Ramsey number, MathlibExt's `SimpleGraph.diagonalGraphRamsey`: the least
 `N` such that for every graph `R` on `Fin N` (the red edges; the blue edges form the complement

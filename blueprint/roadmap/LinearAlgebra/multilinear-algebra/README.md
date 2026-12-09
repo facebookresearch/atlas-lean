@@ -7,6 +7,7 @@ Multilinear and alternating maps, tensor products of modules and of families of 
 - [Balanced tensor products over a possibly noncommutative ring](balanced-tensor-products-over-a-possibly-noncomm/README.md)
 - [Base change for exterior powers](base-change-for-exterior-powers/README.md)
 - [Bilinear maps](bilinear-maps/README.md)
+- [Cartesian graph regularization for tensor completion](cartesian-graph-regularization-for-tensor-comple/README.md)
 - [Coefficient exterior powers under surjective scalar extension](coefficient-exterior-powers-under-surjective-sca/README.md)
 - [Coefficient ideals and determinantal ideals](coefficient-ideals-and-determinantal-ideals/README.md)
 - [Conjugation-invariant multilinear maps on matrices](conjugation-invariant-multilinear-maps-on-matric/README.md)

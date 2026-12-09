@@ -27,12 +27,13 @@ yet $G(\mathrm{Aho}(\mathcal{R}), \sigma)$ lacks the arc $bc_2$ of $(G, \sigma)$
 - If $(G, \sigma)$ is an $n$-cBMG, then $\mathrm{Aho}(R(G, \sigma)) = \mathrm{Aho}(\mathcal{R})$.
 - If $(G, \sigma)$ is properly $n$-coloured and all its 2-coloured induced subgraphs are 2-cBMGs, then consistency of $R(G, \sigma)$ implies $G(\mathrm{Aho}(R(G, \sigma)), \sigma) \subseteq (G, \sigma)$, and consistency of $\mathcal{R}$ implies $G(\mathrm{Aho}(\mathcal{R}), \sigma) \subseteq (G, \sigma)$. So under conditions 1 and 2 the Aho tree can only lose arcs, never create spurious ones, and condition 3 detects exactly the missing arcs.
 
-## Depends on
-
-- [The Aho tree of informative triples characterizes best match graphs](aho-tree-of-informative-triples-characterizes-best-match-graphs.md)
 ## Expansion
 
 Condition 3 is clearly sufficient, and conditions 1–2 are needed for $\mathcal{R}$ and its Aho tree to exist. Necessity of condition 3 follows from the informative-triple characterization. Each informative triple involves only two colours, so $R(G, \sigma) \subseteq \mathcal{R}$, and for an $n$-cBMG the same connected-component argument used for $R(G, \sigma)$ shows that BUILD on $\mathcal{R}$ splits the leaves exactly as the least resolved tree does. Every triple of $\mathcal{R}$ is displayed by that tree, so no Aho-graph edge crosses a child cluster. The subgraph statements use sink-freeness. If the Aho tree had an arc $ab$ missing from $G$, the 2-cBMG on colours $\sigma(a), \sigma(b)$ supplies some $b'$ of colour $\sigma(b)$ with $ab' \in E(G)$. Then $ab' \mid b$ is informative and displayed by the Aho tree, which contradicts $ab$ being a best match there. The original statement of the theorem omitted condition 3 and the sink-free hypothesis, and this note restores both. The recognition algorithm becomes simpler: build the Aho tree of the informative triples and compare graphs, without requiring a connected input.
+
+Statement prerequisites:
+
+- [The Aho tree of informative triples characterizes best match graphs](aho-tree-of-informative-triples-characterizes-best-match-graphs.md)
 
 ## Sources
 

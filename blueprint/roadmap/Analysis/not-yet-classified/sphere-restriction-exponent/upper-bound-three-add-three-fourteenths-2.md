@@ -1,6 +1,6 @@
 # Upper Bound Three Add Three Fourteenths holds
 
-Wang--Wu's 2022 row holds: `C₄₆ ≤ 3 + 3/14`.
+The statement that Wang--Wu's 2022 row holds: `C₄₆ ≤ 3 + 3/14`.
 
 ## Sources
 

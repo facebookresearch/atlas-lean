@@ -42,6 +42,37 @@ See [Henderson's mixed-model equations](../../../Probability/linear-models-multi
 - [Shared-copy matrix of an autopolyploid full-sib family](shared-copy-matrix.md)
 - [IBD relationship matrix of an autopolyploid full-sib family](ibd-relationship-matrix.md)
 - [Genotype classes and IBD relationship matrix of an autopolyploid full-sib family](genotype-classes-and-ibd-relationship-ma.md)
+## Single-locus variance of actual relationship
+- [Gene-dropping law of the Mendelian coins](coin-law.md)
+- [Number of IBD pairs of gene copies](ibd-pairs.md)
+- [IBD-sharing indicator](ibd-indicator.md)
+- [IBD-sharing probability](ibd-coeff.md)
+- [Actual relationship at one locus](actual-relationship.md)
+
+## Additive–dominance confounding in the DGBLUP marker model
+
+- [Confounding of additive and dominance marker effects with two genotype classes](not-injective-of-two-genotype-classes.md)
+## Cross Population BLUP
+- [Effect Covariance](effect-covariance.md)
+- [Genotype Design](genotype-design.md)
+- [Population Blocks](population-blocks.md)
+- [Residual Covariance](residual-covariance.md)
+- [Target Design](target-design.md)
+
+## Pseudo Expectation Gauss Seidel
+
+- [State](state.md)
+- [Residual](residual.md)
+- [Objective](objective.md)
+- [Marker Step](marker-step.md)
+- [Intercept Step](intercept-step.md)
+- [Sweep](sweep.md)
+- [Iterates](iterates.md)
+- [Absorption](absorption.md)
+- [Pseudo Variances](pseudo-variances.md)
+- [Pseudo Sweep](pseudo-sweep.md)
+- [Environment Design](environment-design.md)
+- [Block Marker Step](block-marker-step.md)
 
 ## Related topics
 

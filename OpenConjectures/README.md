@@ -7,7 +7,7 @@ definitions in a statement's file are fully implemented, and lemmas about them (
 by proof, for example) are proved; they are not conjectures and need no record of their own.
 
 - Only `OpenConjecturesTest` imports this library; it may import `MathlibExt`, `CSLibExt`,
-  `PhyslibExt` and `Domains` ([Library roles](../REVIEWING.md#library-roles)).
+  `PhyslibExt` and `Domains` ([Library roles](../docs/contributing/reviewing.md#library-roles)).
 - It is built, audited and checked for declaration collisions with the other libraries, but it is not
   a default target. Wiki generation and dependency extraction exclude both conjecture libraries, and
   the compiled Autoform library index does not include them. No graph pages or proof credit are

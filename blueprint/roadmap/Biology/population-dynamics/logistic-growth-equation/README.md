@@ -23,3 +23,4 @@
 - [First Cushing–Henson theorem](exists-unique-periodic-attractor.md)
 - [Second Cushing–Henson theorem](periodic-average-lt.md)
 - [Logistic equations with piecewise constant arguments](logistic-equations-with-piecewise-constant-arguments/README.md)
+- [Logistic comparison principle](le-logistic-of-has-deriv-within-at.md)

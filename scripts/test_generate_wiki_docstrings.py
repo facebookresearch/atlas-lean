@@ -322,6 +322,114 @@ class SafeMathMarkdown(unittest.TestCase):
         page = f"# Result\n\n{wiki.safe_math_markdown('∑ [x^{λ+δ}](a_δ f).')}\n"
         self.assertEqual(publishable_article(page)[1], ())
 
+
+class NameTitle(unittest.TestCase):
+    """A page whose docstring opens with no bold title takes its title from its declaration's name."""
+
+    def check(self, cases: dict[str, str], declared=(), folder=()) -> None:
+        for name, title in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(wiki.name_title(name.split(".")[-1], name, declared, folder), title)
+
+    def test_a_verdict_name_gives_what_it_states(self) -> None:
+        self.check({
+            "Ext.conjecture_refuted": "Negation of Ext",
+            "Ext.NonsoficWanted.nonsoficGroupExistence_holds": "Nonsofic Group Existence",
+            "Ext.upper_bound_of_degree_holds": "Upper bound of degree",
+            "Ext.ErdosProblem1Wanted.erdos_sumset_refuted": "Negation of Erdos sumset",
+        })
+
+    def test_a_generic_verdict_is_titled_by_its_namespace(self) -> None:
+        self.check({
+            "MathlibExt.Algebra.KotheConjectureWanted.conjecture_refuted": "Negation of Kothe Conjecture",
+            "MathlibExt.Algebra.ErdosProblem920Wanted.conjecture_holds": "Erdos Problem 920",
+            "MathlibExt.Analysis.ZhaoBound.statement_holds": "Zhao Bound",
+            "MathlibExt.Analysis.ZhaoBound.Statement_refuted": "Negation of Zhao Bound",
+            "MathlibExt.Analysis.TwoPartWanted.conjecture_two_holds": "Two Part (conjecture two)",
+            "MathlibExt.Analysis.TwoPartWanted.question2_refuted": "Negation of Two Part (question 2)",
+            "MathlibExt.Analysis.TwoPartWanted.conjectureII_refuted": "Negation of Two Part (conjecture ii)",
+            "conjecture_refuted": "Negation of Conjecture",  # no namespace to stand for it
+        })
+
+    def test_a_remainder_that_only_starts_like_a_generic_one_is_its_own(self) -> None:
+        self.check({
+            "Ext.ZWanted.statement_of_bound_holds": "Statement of bound",
+            "Ext.ZWanted.problem2017Bound_refuted": "Negation of Problem 2017 Bound",
+            "Ext.ZWanted.conjectureWeak_holds": "Conjecture Weak",
+            "Ext.ZWanted.mainClaim_holds": "Main Claim",
+        })
+
+    def test_a_number_is_split_from_a_word_but_not_from_a_code(self) -> None:
+        self.check({
+            "Ext.ErdosProblem960Question2Wanted.conjecture_refuted": "Negation of Erdos Problem 960 Question 2",
+            "Ext.LittlewoodL1ConjectureWanted.conjecture_holds": "Littlewood L1 Conjecture",
+            "Ext.OeisA357513Wanted.a357513_supercongruence_holds": "A357513 supercongruence",
+            "Ext.Groups.mathieu23Construction_holds": "Mathieu 23 Construction",
+            "Ext.Groups.finitelyManyPSL2_holds": "Finitely Many PSL2",
+            "Ext.AMR22Problem2017Wanted.conjecture_refuted": "Negation of AMR22 Problem 2017",
+        })
+
+    def test_a_claim_beside_its_own_proposition_repeats_its_title(self) -> None:
+        # `X_holds` in a module that also declares `X` (the proposition it asserts, whose page is "X"), in any
+        # namespace, is "X (claim)", with X's title exactly; its negation and a generic remainder need no mark.
+        declared = {"fourPropAll", "fourPropAll_holds", "conjecture", "conjecture_holds", "Mathieu23Polynomial"}
+        self.check({
+            "Ext.ConvWanted.fourPropAll_holds": "Four Prop All (claim)",
+            "Ext.ConvWanted.fourPropAll_refuted": "Negation of Four Prop All",
+            "Ext.KotheConjectureWanted.conjecture_holds": "Kothe Conjecture",
+            "Ext.InverseGaloisWanted.Mathieu23Polynomial_holds": "Mathieu23 Polynomial (claim)",
+        }, declared)
+        self.check({"Ext.OtherWanted.fourPropAll_holds": "Four Prop All"}, {"fourPropAll_holds"})
+
+    def test_a_title_repeating_its_folder_is_a_claim(self) -> None:
+        folder = ("Oeis A113255", "Erdos Problem920")
+        self.check({
+            "Ext.OeisA113255Wanted.conjecture_holds": "Oeis A113255 (claim)",
+            "Ext.OeisA113255Wanted.conjecture_refuted": "Negation of Oeis A113255",
+            "Ext.OeisA113255Wanted.square_terms_holds": "Square terms",
+            "Ext.ErdosProblem920Wanted.conjecture_holds": "Erdos Problem 920 (claim)",
+            "Ext.OEISWanted.oeis_a113255_holds": "Oeis a113255 (claim)",
+        }, folder=folder)
+
+    def test_other_names_are_humanized_as_before(self) -> None:
+        for name in ("plain_statement", "refuted_count", "holds_of_le", "holds", "refuted", "_holds", "_refuted",
+                     "upperBound", "x_refuted_twice", "conjecture", "statement_of_bound", "problem2017Bound"):
+            with self.subTest(name=name):
+                self.assertEqual(wiki.name_title(name, f"Ext.SomeWanted.{name}", {name}, (wiki.humanize(name),)),
+                                 wiki.humanize(name))
+                self.assertEqual(wiki.name_title(name), wiki.humanize(name))
+
+
+class LabelRest(unittest.TestCase):
+    """A bold run a docstring opens with is a label of its own when it ends with a stop or with its line."""
+
+    def test_a_label_gives_what_follows_and_a_sentence_stays_whole(self) -> None:
+        cases = {
+            "**Conjecture holds.** Every nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds**. Every nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds**: every nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds**\nEvery nil ideal is nil.": "Every nil ideal is nil.",
+            "**Conjecture holds.**": "",
+            "**Upper bound holds** only when n is even.": None,
+            "**Upper bound holds.** only when n is even.": None,
+        }
+        for text, rest in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(wiki.label_rest(text, wiki.BOLD_TITLE.match(text)), rest)
+
+    def test_a_page_shows_what_it_shows_and_the_description_keeps_the_whole_statement(self) -> None:
+        target = wiki.Target(
+            book="MathlibExt", idx=0, title="Kothe Conjecture", slug="conjecture-holds", location="Algebra",
+            description="**Conjecture holds.** Every nil ideal is nil.", declaration="theorem", lean=None,
+            statement=True, proof=False, names=[], path=wiki.ROADMAP / "Algebra/conjecture-holds.md",
+            shown="Every nil ideal is nil.",
+        )
+        page = wiki.render_target(target, None)
+        self.assertIn("# Kothe Conjecture\n\nEvery nil ideal is nil.\n", page)
+        self.assertNotIn("Conjecture holds", page)
+        self.assertEqual(target.description, "**Conjecture holds.** Every nil ideal is nil.")
+
+
 class Citations(unittest.TestCase):
     def _page(self, citations: list[str]) -> str:
         target = wiki.Target(
@@ -370,7 +478,7 @@ class ConjectureIndexExclusion(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.kept = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
-        self.excluded = ("v1", "Atlas", "OpenConjectures", "OpenConjecturesTest")
+        self.excluded = ("v1", "OpenConjectures", "OpenConjecturesTest")
         for library in (*self.kept, *self.excluded):
             source = self.root / library / "Fixture.lean"
             source.parent.mkdir()
@@ -379,7 +487,7 @@ class ConjectureIndexExclusion(unittest.TestCase):
         self.expected = {f"{library}.sourceControl" for library in self.kept}
 
     def test_old_exclusions_are_a_failing_control(self) -> None:
-        names = set(index_project(self.root, exclude_roots=("v1", "Atlas")).declarations)
+        names = set(index_project(self.root, exclude_roots=("v1",)).declarations)
         self.assertEqual(names, self.expected | {"OpenConjectures.sourceControl",
                                                 "OpenConjecturesTest.sourceControl"})
 

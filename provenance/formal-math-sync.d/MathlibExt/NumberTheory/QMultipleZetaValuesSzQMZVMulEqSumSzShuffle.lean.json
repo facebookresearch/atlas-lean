@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/QMultipleZetaValuesSzQMZVMulEqSumSzShuffle.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "232cf44bea8a63b23abd9a449d75b63aab7cb6973e514cb15f27f8569ce25a13", "rationale": "Moved `szShuffle`, `szQMZVWord` from WantedExt/NumberTheory/QMultipleZetaValuesWanted.lean when `szQMZV_mul_eq_sum_szShuffle` was proved, preserving their names, definitions and statements."}
+  ]
+}

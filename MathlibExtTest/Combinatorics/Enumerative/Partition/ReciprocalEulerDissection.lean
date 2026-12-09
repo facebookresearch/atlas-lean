@@ -15,6 +15,10 @@ open MetaMathlibExt PowerSeries
 
 local notation "𝔣" => qEulerProduct
 
+open MetaMathlibExt.one_div_f1_pow_four_eight_twelve_two_dissection in
+example : Represents (X + C (2 : ℤ)) (fun q : ℂ ↦ q + 2) := by
+  simpa using represents_X.add (represents_const 2)
+
 -- The shifted term of the fourth-power identity starts with 4X.
 example : coeff 1 (𝔣 2 ^ 14 * 𝔣 8 ^ 4 - 𝔣 1 ^ 4 * 𝔣 4 ^ 14) = 4 := by
   let F := 4 * 𝔣 1 ^ 4 * 𝔣 2 ^ 4 * 𝔣 4 ^ 2 * 𝔣 8 ^ 8
