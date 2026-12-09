@@ -325,14 +325,16 @@ private theorem visits_le {M D : ℕ} (pred : Fin M → Finset (Fin M))
   calc M + (∑ m, (pred m).card) * 2 ≤ M + (M * D) * 2 := by gcongr
     _ = M * (1 + 2 * D) := by ring
 
-/-- In the unit-visit rolling-slice schedule on a `(d+1)`-dimensional grid of side `L`, with
-`M` states, predecessor sets of outgoing degree at most `D`, `T` transition and `E` emission
-parameters, and `c > 0` parallel slots, `b = ⌈(T+E)/c⌉` is the least number of batches.
-The two double-column buffers have `4 L^d M c` scalar slots; keeping one state column per
-binary checkpoint level instead has `(1 + L.log2) L^d M` slots (`Nat.log2 0 = 0`). One state
-update and two predecessor passes per state per site per batch give at most `b L^(d+1) M (1+2D)`
-visits on the parallel critical path. This is an address and visit count for that schedule, not a
-machine-runtime bound. Source: Miklós and Meyer (2005), discussion of computational complexity. -/
+/-- For a `(d+1)`-dimensional grid of side `L`, `M` states, predecessor sets of outgoing degree
+at most `D`, `T` transition and `E` emission parameters, and `c > 0` parallel slots,
+`b = ⌈(T+E)/c⌉` is the least number of batches. The two double-column buffers have `4 L^d M c`
+possible scalar addresses; one state column per binary checkpoint level has `(1 + L.log2) L^d M`
+possible addresses (`Nat.log2 0 = 0`). Assuming one grid traversal per batch, index each possible
+visit by its batch, grid site, and either a state update or a predecessor visit in one of two
+columns. This index type has cardinality at most `b L^(d+1) M (1+2D)`. The theorem does not
+prove that a multidimensional HMM sweep realizes this traversal; the algorithmic complexity
+corollary remains open here. Source: Miklós and Meyer (2005), discussion of computational
+complexity. -/
 theorem rollingSchedule_bounds {M D : ℕ} (pred : Fin M → Finset (Fin M))
     (fanout : ∀ n, (Finset.univ.filter fun m => n ∈ pred m).card ≤ D)
     (L d T E c : ℕ) (hc : 0 < c) :
