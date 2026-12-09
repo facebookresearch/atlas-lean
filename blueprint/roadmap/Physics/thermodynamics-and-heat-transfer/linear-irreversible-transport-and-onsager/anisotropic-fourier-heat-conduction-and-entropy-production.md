@@ -28,10 +28,6 @@ Hence $\sigma_s \ge 0$ holds for every temperature gradient $\nabla T \in \mathb
 
 Generalizes one-dimensional scalar thermal-resistance conduction to three-dimensional anisotropic crystals and connects Fourier's law directly to the local second law of irreversible thermodynamics.
 
-## Expansion
-
-Use $\nabla(1/T) = -T^{-2}\nabla T$ and $v^\mathsf{T}Kv = v^\mathsf{T}K_s v$ (where $\mathbf{K}_s = \frac{1}{2}(\mathbf{K}+\mathbf{K}^\mathsf{T})$) for every $\mathbf{v} \in \mathbb{R}^3$ (since the antisymmetric part has zero quadratic form). Thus $\sigma_s \ge 0$ for all $\nabla T$ iff $\mathbf{K}_{\mathrm{sym}} \succeq 0$.
-
 ## Sources
 
 - J. Fourier, *Théorie analytique de la chaleur* (Firmin Didot, Paris, 1822); English translation by A. Freeman (Cambridge University Press, 1878).
