@@ -127,3 +127,7 @@ Calibration of allelic imbalance estimates from RNA sequencing against technical
 - [Transition estimate of Algorithm 2](trans-estimate.md)
 - [Consistency of product-projection spectral learning for tree HMMs](consistency.md)
 - [Finite-sample accuracy of product-projection spectral learning for tree HMMs](finite-sample.md)
+- [Base Log](base-log.md)
+- [Likelihood Share Weight](likelihood-share-weight.md)
+- [Share Log Score](share-log-score.md)
+- [Q93 fallback and likelihood-share second pass for HLA allele typing](read-likelihood-fallback-and-share-secon.md)

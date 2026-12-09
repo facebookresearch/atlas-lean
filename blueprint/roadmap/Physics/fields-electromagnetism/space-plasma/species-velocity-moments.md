@@ -1,31 +1,25 @@
 # Velocity moments of a plasma species
 
-The same population of particles supplies a number density, a flow velocity and a pressure tensor. Pressure measures the spread of velocities **about the flow**: a common drift is not thermal motion.
+At one position and time, the density counts particles, the first velocity moment transports them, and the centered second moment measures momentum carried by motion relative to the flow.
 
-At one position and time let $f_s(v)\geq 0$ be a measurable number density per unit velocity volume for species $s$ in $\mathbb R^3$, with mass $m_s>0$ and charge $q_s$ per particle. Assume $0<\int f_s\,d^3v<\infty$ and $\int |v|^2 f_s\,d^3v<\infty$. All integrals below are over velocity space. Its number density $n_s$, particle flux $\Gamma_s$, bulk velocity $u_s$ and pressure tensor $P_s$ are
-
-$$
-n_s=\int f_s\,d^3v,\qquad \Gamma_s=\int v f_s\,d^3v,\qquad u_s=\Gamma_s/n_s,
-$$
+Fix a species of mass $m>0$ and charge $q\in\mathbb R$. Its velocity density is a measurable nonnegative real function $f$ on $\mathbb R^3$. All integrals are with respect to Lebesgue measure $d^3v$. Assume $f$ and $v\mapsto |v|^2 f(v)$ are integrable. Write $v_i$ for the Cartesian coordinates, $i\in\{1,2,3\}$. The number density and particle flux are
 
 $$
-(P_s)_{ij}=m_s\int (v_i-u_{s,i})(v_j-u_{s,j})f_s(v)\,d^3v.
+n=\int f(v)\,d^3v,\qquad \Gamma_i=\int v_i f(v)\,d^3v.
 $$
 
-The scalar pressure is $p_s=\operatorname{tr}(P_s)/3$; replacing the full tensor by $p_s I$ requires isotropic second moments. For finitely many species the charge and current densities are $\rho=\sum_s q_s n_s$ and $J=\sum_s q_s\Gamma_s$. Opposite charges can cancel in the first sum without canceling in the second. Where a species has zero density its flux still makes sense, but its mean velocity is not defined by this quotient.
+The charge and current densities of this species are $qn$ and $q\Gamma$; sum these over the species for the total sources. For $n>0$ define the bulk velocity $u_i=\Gamma_i/n$, the pressure tensor $P$ and the scalar pressure $p$ by
 
-## Depends on
+$$
+P_{ij}=m\int (v_i-u_i)(v_j-u_j)f(v)\,d^3v,\qquad p=\tfrac13\sum_{i=1}^3 P_{ii}.
+$$
 
-None.
-
-## Proof depends on
-
-None.
+There is no isotropy assumption: $p$ is the mean of the three diagonal entries, not a replacement for the matrix. At $n=0$, nonnegativity gives $f=0$ almost everywhere, so $\Gamma=0$ and both sources vanish. The bulk velocity is **undefined** in this case; no quotient or centered tensor at zero density is part of this definition.
 
 ## Expansion
 
-To see what centering removes, write $v=u_s+w$. Then $\int w f_s\,d^3v=0$, so the uncentered momentum flux has components $m_s\int v_i v_j f_s\,d^3v=m_s n_s u_{s,i}u_{s,j}+(P_s)_{ij}$. The first term transports bulk momentum; the second remains even for a species at rest on average.
+All the component integrals are absolute integrals. For the first moments use $2|v_i|\leq 1+|v|^2$; for the second moments use $2|v_i v_j|\leq v_i^2+v_j^2$. Expanding a centered product adds only constant and first-moment terms. For instance $f(v)=(1+|v|)^{-5}$ in three dimensions has finite density but infinite second moment: in spherical coordinates its radial integrands at infinity scale as $r^{-3}$ for density and $r^{-1}$ for the second moment.
 
 ## Sources
 
-- Richard Fitzpatrick, *Plasma Physics*, [Moments of Distribution Function](https://farside.ph.utexas.edu/teaching/plasma/Plasma/node45.html), Eqs. (4.4)–(4.9) for moments and electromagnetic sources, (4.11)–(4.14) for peculiar velocity and pressure, and the decomposition following (4.16) for the momentum flux.
+- Richard Fitzpatrick, *Plasma Physics*, [Moments of Distribution Function](https://farside.ph.utexas.edu/teaching/plasma/Plasma/node45.html), Eqs. (4.4)–(4.8) for the raw moments and sources; Eqs. (4.11)–(4.14) for the centered tensor and its trace. His bold lowercase pressure tensor is denoted by $P$ here.

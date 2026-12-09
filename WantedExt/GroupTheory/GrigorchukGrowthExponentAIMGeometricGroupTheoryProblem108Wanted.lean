@@ -24,8 +24,9 @@ namespace MathlibExt.GroupTheory.GrigorchukGrowthExponentAIMGeometricGroupTheory
 
 /-!
 Source: AimPL: Amenability of discrete groups, Problem 3.6, http://aimpl.org/amenablediscrete/3/.
-UnsolvedMath record UM-20001599 (`AIM-GEOMETRIC_GROUP_THEORY-0108`), dataset ulamai/UnsolvedMath
-v1.8.0.
+UnsolvedMath record UM-20001599 (`AIM-GEOMETRIC_GROUP_THEORY-0108`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The Grigorchuk group is the first Grigorchuk group `G = ⟨a, b, c, d⟩` acting on the binary rooted
 tree (finite words over `Bool`), with `a` swapping the two subtrees, `b = (a, c)`, `c = (a, d)`, `d

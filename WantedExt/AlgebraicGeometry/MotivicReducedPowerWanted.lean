@@ -136,12 +136,12 @@ theorem_wanted beta_Cartan (X Y : PointedSpaces (k := k)) (p q r s : ℤ)
     bockstein B ell F (smash X Y) (p + r) (q + s) betaQS
       (externalCup N B K₀ F₀ D S F M₁ hF X Y p q r s _ _ _
         (ringCoefficientMultiplication (ULift.{1} (ZMod ell))) u v) =
-      regrade N (B := B) (R₁ := F) (smash X Y) (ModCoefficients ell) (by omega) rfl
+      regrade N (B := B) (R₁ := F) (smash X Y) (ModCoefficients ell) (add_right_comm p 1 r) rfl
         (externalCup N B K₀ F₀ D S F M₁ hF X Y (p + 1) q r s _ _ _
           (ringCoefficientMultiplication (ULift.{1} (ZMod ell)))
           (bockstein B ell F X p q betaQ u) v) +
       p.negOnePow •
-        regrade N (B := B) (R₁ := F) (smash X Y) (ModCoefficients ell) (by omega) rfl
+        regrade N (B := B) (R₁ := F) (smash X Y) (ModCoefficients ell) (add_assoc p r 1).symm rfl
           (externalCup N B K₀ F₀ D S F M₁ hF X Y p q (r + 1) s _ _ _
             (ringCoefficientMultiplication (ULift.{1} (ZMod ell))) u
             (bockstein B ell F Y r s betaS v))

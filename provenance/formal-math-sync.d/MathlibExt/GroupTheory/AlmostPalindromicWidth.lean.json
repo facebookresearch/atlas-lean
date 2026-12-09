@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/AlmostPalindromicWidth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2a9b18e0faacb5fdba5d1242965149e5442d39c9ac86837458fec19cf7510e67", "rationale": "Moved from WantedExt/GroupTheory/AlmostPalindromicWidthKourovka19Problem8Wanted.lean when the wanted statement was proved, retaining the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/AlmostPalindromicWidthKourovka19Problem8Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Its header keeps the record ids of the retired wanted module WantedExt/GroupTheory/AlmostPalindromicWidthKourovka19Problem8Wanted.lean. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Give the docstring of almostPalindromicWidthFinite_refuted a neutral bold title naming the statement."}
+  ]
+}

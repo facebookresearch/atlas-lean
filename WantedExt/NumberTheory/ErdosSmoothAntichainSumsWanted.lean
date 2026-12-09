@@ -18,7 +18,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosSmoothAntichainSumsWanted
 
-/-! Source record `EP-123`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-123`), CC BY 4.0. -/
 
 /-- `IsSmoothForm a b c s` holds when `s = a ^ k * b ^ l * c ^ m` for some
 `k l m : ℕ`. Zero exponents are allowed, so `1` is always a smooth form. -/

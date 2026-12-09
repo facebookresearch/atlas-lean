@@ -8,15 +8,7 @@ $$
 K/M=g s.
 $$
 
-This identity follows by cancellation; it does not assume independence. If $I=0$, the observed intrinsic ratio is undefined. A photon stopped in a detector and a pulse accepted by its electronics are not synonymous. Neither fraction is a count rate per becquerel.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+Here $M$, $I$ and $K$ are natural numbers, taken as real numbers before division, with $0<M$, $0<I$, $K\leq I$ and $I\leq M$.
 
 ## Sources
 

@@ -2,6 +2,7 @@
 
 - [Chasing tableau queries with functional and join dependencies](chasing-tableau-queries-with-functional-and-join-dependencie.md)
 - [Satisfaction of an inclusion dependency](inclusion-dependencies-and-finite-implication.md)
+- [Finite DB](finite-db.md)
 - [Tuple- and equality-generating dependencies and the chase](tuple-and-equality-generating-dependencies-and-the-chase.md)
 - [Weakly acyclic dependencies have polynomially bounded chase](weakly-acyclic-dependencies-have-polynomially-bounded-chase.md)
 - [Finite implication of functional and inclusion dependencies need not be unrestricted](finite-and-unrestricted-implication-of-functional-and-inclusion.md)
@@ -91,3 +92,7 @@ A set of hypotheses may contain both functional and inclusion dependencies. Impl
 - [The chase is terminal](is-terminal-chase.md)
 - [Every terminal result is the chase](chase-eq-of-is-terminal.md)
 - [The chase preserves answers on satisfying relations](answers-chase.md)
+
+## Finite completeness of the inclusion dependency rules
+
+- [Derives](derives.md)

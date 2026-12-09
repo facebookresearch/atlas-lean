@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.FactorialBoundedFactorsErdosProblem392Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #392, https://www.erdosproblems.com/392 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006850 (`EP-392`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006850 (`EP-392`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A(n)` is the least number of factors, each at most `n²`, with product `n!` (the order of the
 factors is irrelevant); `log` is the natural logarithm. Compared with the formal-conjectures

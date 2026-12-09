@@ -17,9 +17,14 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import MathlibExt.Combinatorics.CanonicalLineInterlacing
 public import MathlibExt.Combinatorics.CanonicalLineModelRootAsymptotic
+public import MathlibExt.Combinatorics.CanonicalLineRealInterlacing
 public import MathlibExt.Combinatorics.Enumerative.OrdinaryEhrhartCount
 public import WantedExt.Combinatorics.WeightedProjectiveSimplexIDPWanted
 import Mathlib
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartPBasisCanonicalLineProperties
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartSortedClParametersAreSnn
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartClParameterBoundedByPBasisRoot
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartClspanSubsetClspanPBasisZero
 
 namespace MetaMathlibExt
 
@@ -76,23 +81,6 @@ public def ListAlternates {α : Type*} (r : α → α → Prop) : List α → Li
   | a :: a' :: as, b :: bs => r a b ∧ r b a' ∧ ListAlternates r (a' :: as) bs
   | _, _ => False
 
-/-- **Real interlacing.** Let $f$ and $g$ be real polynomials. Then $f$ interlaces $g$ when $f$ and
-$g$ are nonzero with $\deg g = \deg f + 1$, the real roots of $f$, listed with multiplicity, are
-exactly $a_1 \le \dots \le a_d$ where $d = \deg f$, the real roots of $g$, listed with
-multiplicity, are exactly $b_1 \le \dots \le b_{d+1}$ (so all roots of $f$ and $g$ are real), and
-the roots alternate as $b_1 \le a_1 \le b_2 \le a_2 \le \dots \le a_d \le b_{d+1}$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, definition of real interlacing.
--/
-public def RealInterlaces (f g : Polynomial ℝ) : Prop :=
-  f ≠ 0 ∧ g ≠ 0 ∧ f.natDegree + 1 = g.natDegree ∧
-    ∃ as bs : List ℝ,
-      (as : Multiset ℝ) = f.roots ∧ (bs : Multiset ℝ) = g.roots ∧
-        as.length = f.natDegree ∧ bs.length = g.natDegree ∧
-        List.Pairwise (· ≤ ·) as ∧ List.Pairwise (· ≤ ·) bs ∧
-        ListInterlaces (· ≤ ·) as bs
-
 /-- **Alternating roots of equal-degree real polynomials.** Let $f$ and $g$ be real polynomials.
 Their roots alternate when $f$ and $g$ are nonzero of the same degree $n$, the real roots of $f$,
 listed with multiplicity, are exactly $a_1 \le \dots \le a_n$, those of $g$ are exactly
@@ -112,15 +100,6 @@ public def RealAlternates (f g : Polynomial ℝ) : Prop :=
         as.length = f.natDegree ∧ bs.length = g.natDegree ∧
         List.Pairwise (· ≤ ·) as ∧ List.Pairwise (· ≤ ·) bs ∧
         (ListAlternates (· ≤ ·) as bs ∨ ListAlternates (· ≤ ·) bs as)
-
-/-- **Real-rooted polynomials.** A real polynomial $f$ has only real roots when $f \ne 0$ and the
-number of real roots of $f$, counted with multiplicity, equals the degree of $f$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Proposition 2 (quoting Fisk, Lemma 1.26).
--/
-public def HasOnlyRealRoots (f : Polynomial ℝ) : Prop :=
-  f ≠ 0 ∧ f.roots.card = f.natDegree
 
 /-- **Lattice points as real points.** A lattice point $x = (x_1, \dots, x_d) \in \mathbb{Z}^d$
 is regarded as the point of $\mathbb{R}^d$ with the same coordinates $x_1, \dots, x_d$.
@@ -225,48 +204,6 @@ public theorem_wanted leibniz_rule_interlacing (f f₁ g g₁ : Polynomial ℝ)
       RealAlternates (f * g₁ + f₁ * g) (f₁ * g) ∧
       HasOnlyRealRoots (f * g₁ + f₁ * g)
 
-/-- **Coefficientwise limits preserve real interlacing.** Let $(f_n)$ and $(g_n)$ be sequences
-of real polynomials with only real roots, and let $f$ and $g$ be nonzero real polynomials such
-that, for every $k$, the coefficient of $X^k$ in $f_n$ tends to that in $f$ and the coefficient
-of $X^k$ in $g_n$ tends to that in $g$ as $n \to \infty$. Suppose that for all sufficiently
-large $n$ the degree of $f_n$ equals the degree of $f$ and the degree of $g_n$ equals the degree
-of $g$, and that $f_n$ interlaces $g_n$ for every $n$, in the sense of real interlacing. Then $f$
-interlaces $g$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Proposition 3 (quoting Fisk, Corollary 1.41).
--/
-public theorem_wanted coefficientwise_limit_interlaces
-    (fs gs : ℕ → Polynomial ℝ) (f g : Polynomial ℝ)
-    (hfs : ∀ n, HasOnlyRealRoots (fs n)) (hgs : ∀ n, HasOnlyRealRoots (gs n))
-    (hfconv : ∀ k, Tendsto (fun n => (fs n).coeff k) atTop (nhds (f.coeff k)))
-    (hgconv : ∀ k, Tendsto (fun n => (gs n).coeff k) atTop (nhds (g.coeff k)))
-    (hf0 : f ≠ 0) (hg0 : g ≠ 0)
-    (hfdeg : ∀ᶠ n in atTop, (fs n).natDegree = f.natDegree)
-    (hgdeg : ∀ᶠ n in atTop, (gs n).natDegree = g.natDegree)
-    (hint : ∀ n, RealInterlaces (fs n) (gs n)) :
-    RealInterlaces f g
-
-/-- **Small sorted CL parameters give an SNN polynomial.** Let $f$ be a complex polynomial of
-degree $d$, let $a > 0$ be real, and let $c_0 \le c_1 \le \dots \le c_{m-1}$ be real numbers, each
-at least $1/4$, with $m = \lfloor d/2 \rfloor$, such that $f = a \prod_{k=0}^{m-1} (X^2 + X + c_k)$
-if $d$ is even and $f = a (2X + 1) \prod_{k=0}^{m-1} (X^2 + X + c_k)$ if $d$ is odd. Suppose that
-$c_k \le 2k + 2$ for every $k$ when $d$ is odd, and $c_k \le 2k + 1$ for every $k$ when $d$ is
-even. Then $f$ is an SNN polynomial.
-
-The hypothesis $a > 0$ is needed: for $d = 1$, $a = -1$ and no parameters, $f = -(2X + 1)$ is not
-SNN, since its zeroth $h^*$-coefficient is $f(0) = -1 < 0$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Proposition 5.
--/
-public theorem_wanted sorted_cl_parameters_are_snn (f : Polynomial ℂ) (a : ℝ) (cs : List ℝ)
-    (d : ℕ) (hdeg : f.natDegree = d) (ha : 0 < a) (hcl : IsCLWithParameters f a cs)
-    (hsorted : List.Pairwise (· ≤ ·) cs)
-    (hupper : ∀ (k : ℕ) (c : ℝ), cs[k]? = some c →
-      if Odd d then c ≤ 2 * (k : ℝ) + 2 else c ≤ 2 * (k : ℝ) + 1) :
-    IsSNN f
-
 /-- **Classical bounds on Ehrhart roots.** Let $P \subseteq \mathbb{R}^d$ be a full-dimensional
 lattice polytope, the convex hull of a finite set of points of $\mathbb{Z}^d$, and let $E$ be a
 complex polynomial with $E(k) = |kP \cap \mathbb{Z}^d|$ for every natural number $k$. Then every
@@ -331,35 +268,6 @@ INTEGERS 25 (2025), Article A68, Theorem 6.
 public theorem_wanted canonicalLineRootSet_isConnected (d : ℕ) (hd : 0 < d) :
     IsConnected (canonicalLineRootSet d)
 
-/-- **Parameter bound for SNN CL-polynomials.** Let $f$ be a complex polynomial of degree $d$
-that is a CL-polynomial with real scale $a$ and list of real parameters $c_1, \dots, c_m$, and
-suppose that $f$ is SNN. Then for each parameter $c_k$ there is a real number $\beta$ such that
-$-\tfrac12 + \beta i$ is a root of the symmetric basis polynomial $p^d_0$ and
-$c_k \le \tfrac14 + \beta^2$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 7 (restatement of Theorem 4).
--/
-public theorem_wanted cl_parameter_bounded_by_pBasis_root (f : Polynomial ℂ) (a : ℝ)
-    (cs : List ℝ) (d : ℕ) (hdeg : f.natDegree = d)
-    (hcl : IsCLWithParameters f a cs) (hsnn : IsSNN f) :
-    ∀ c ∈ cs, ∃ β : ℝ,
-      (pBasis d 0).IsRoot (-(1 / 2 : ℝ) + (β : ℂ) * Complex.I) ∧
-        c ≤ 1 / 4 + β ^ 2
-
-/-- **CL-span.** The CL-span of a complex polynomial $f$ is the convex hull, in $\mathbb{C}$
-viewed as a real vector space, of the set of roots of $f$ lying on the canonical line, the line
-of complex numbers with real part $-1/2$. Here the zero polynomial is regarded as having no
-roots, so its CL-span is empty.
-
-When nonempty, the CL-span is an interval of the canonical line.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Section 2 (definition of `clspan`).
--/
-public def clspan (f : Polynomial ℂ) : Set ℂ :=
-  convexHull ℝ {z | z ∈ f.roots ∧ z ∈ canonicalLine}
-
 /-- The zero polynomial has empty CL-span (its root multiset is empty).
 Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
 INTEGERS 25 (2025), Article A68, Section 2 (definition of `clspan`).
@@ -390,42 +298,6 @@ INTEGERS 25 (2025), Article A68, Section 2.2 (definition of `Δᵈ_sr`).
 public theorem neg_one_mem_standardReflexiveSimplexVertices (d : ℕ) :
     (fun _ => -1) ∈ standardReflexiveSimplexVertices d := by
   simp [standardReflexiveSimplexVertices]
-
-/-- **The symmetric basis polynomials on the canonical line.** Let $d \ge 1$ and $j$ be natural
-numbers with $2j \le d$, let $p^d_j$ be the symmetric basis polynomial, and let $i$ be the
-imaginary unit. Then:
-(a) the real part of $p^d_j(it - \tfrac12) / i^d$ tends to $+\infty$ as the real number $t$
-tends to $+\infty$;
-(b) if $2j \ne d$, then for every real $t$ we have $p^d_j(it - \tfrac12) = 0$ if and only if
-there is a real number $r$ with
-$\prod_{k=0}^{d-2j-1} \bigl(it - \tfrac12 + (d - j) - k\bigr) = r \, i^{d-2j+1}$, that is,
-the falling factorial $(it - \tfrac12 + d - j)_{d-2j}$ lies in $\mathbb{R} \, i^{d-2j+1}$;
-(c) if $j \ge 1$, then the CL-span of $p^d_j$ is contained in the CL-span of $p^d_{j-1}$.
-
-The values in (a) are real by Remark 1 of the paper. The paper also allows $d = 0$, where (a)
-fails because $p^0_0 = 1$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Lemma 3.
--/
-public theorem_wanted pBasis_canonicalLine_properties (d j : ℕ) (hd : 0 < d) (hj : 2 * j ≤ d) :
-    Tendsto (fun t : ℝ =>
-        ((pBasis d j).eval ((t : ℂ) * Complex.I - 1 / 2) / Complex.I ^ d).re) atTop atTop ∧
-    (2 * j ≠ d → ∀ t : ℝ, (pBasis d j).eval ((t : ℂ) * Complex.I - 1 / 2) = 0 ↔
-      ∃ r : ℝ, ∏ i ∈ Finset.range (d - 2 * j),
-          ((t : ℂ) * Complex.I - 1 / 2 + ((d - j : ℕ) : ℂ) - (i : ℂ)) =
-        (r : ℂ) * Complex.I ^ (d - 2 * j + 1)) ∧
-    (0 < j → clspan (pBasis d j) ⊆ clspan (pBasis d (j - 1)))
-
-/-- **CL-span bound for SNN CL-polynomials.** Let $f$ be a complex polynomial of degree $d$ that
-is both a CL-polynomial and an SNN polynomial. Then the CL-span of $f$ is contained in the
-CL-span of the symmetric basis polynomial $p^d_0$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 4.
--/
-public theorem_wanted clspan_subset_clspan_pBasis_zero (f : Polynomial ℂ) (hcl : IsCL f)
-    (hsnn : IsSNN f) : clspan f ⊆ clspan (pBasis f.natDegree 0)
 
 /-- **Ehrhart CL-spans of reflexive polytopes in dimension at most 9.** Let $d \le 9$, let
 $P \subseteq \mathbb{R}^d$ be the convex hull of a finite set of integer points, and suppose

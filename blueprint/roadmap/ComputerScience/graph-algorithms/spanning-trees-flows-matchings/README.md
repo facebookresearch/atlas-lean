@@ -13,6 +13,7 @@ Minimum spanning trees (Kruskal, Prim), maximum flow and minimum cut (Edmonds-Ka
 - [Prim's algorithm](prim-s-algorithm/README.md)
 
 - [Component halving in Borůvka's algorithm](boruvka-halving.md)
+- [Fractional spanning-tree packing number](tree-packing-number.md)
 - [Hoffman's circulation theorem](hoffman-circulation-theorem.md)
 - [Gale's feasibility condition for transportation problems](gale-feasibility-for-transportation-problems.md)
 - [Reduced-cost optimality certificate for minimum-cost flow](potential-certificate-for-minimum-cost-flow.md)
@@ -28,3 +29,4 @@ Minimum spanning trees (Kruskal, Prim), maximum flow and minimum cut (Edmonds-Ka
 - [Optimum Arborescences and Branchings](optimum-arborescences-and-branchings/README.md)
 - [The Auction Algorithm for Assignment](auction-algorithm-for-assignment/README.md)
 - [Fixed-value flow rerouting](fixed-value-flow-rerouting/README.md)
+- [Almost-Linear Flows, Cuts and Dynamic Matching](almost-linear-flows-cuts-and-dynamic-matching/README.md)

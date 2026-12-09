@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -240,12 +240,11 @@ proartinian `𝓞`-algebra to the residue field of `𝓞`. -/
 noncomputable def toResidueField (R : ProartinianCat 𝓞) : R ⟶ residueField where
   hom := ⟨(IsResidueAlgebra.algEquiv 𝓞 R).symm.toAlgHom.comp (IsScalarTower.toAlgHom 𝓞 R _), by
     refine (RingHom.continuous_iff_isOpen_ker (β := residueField) (f := AlgHom.toRingHom _)).mpr ?_
-    dsimp [residueField]
-    rw [AlgHom.comp_toRingHom, RingHom.ker_comp_of_injective]
-    · simp only [IsScalarTower.coe_toAlgHom, ResidueField.algebraMap_eq, residue]
-      rw [Ideal.mk_ker]
-      exact isOpen_maximalIdeal_of_isProartinian
-    · exact (IsResidueAlgebra.algEquiv 𝓞 R).symm.injective⟩
+    have hker := IsLocalRing.ker_eq_maximalIdeal
+      ((IsResidueAlgebra.algEquiv 𝓞 R).symm.toRingHom.comp (residue R))
+      ((IsResidueAlgebra.algEquiv 𝓞 R).symm.surjective.comp
+        (IsLocalRing.residue_surjective (R := R)))
+    exact hker ▸ isOpen_maximalIdeal_of_isProartinian⟩
 
 theorem toResidueField_surjective (R : ProartinianCat 𝓞) :
     Function.Surjective (toResidueField R).hom :=
@@ -253,8 +252,7 @@ theorem toResidueField_surjective (R : ProartinianCat 𝓞) :
 
 theorem ker_toResidueField (R : ProartinianCat 𝓞) :
     RingHom.ker (toResidueField R).hom = maximalIdeal R :=
-  (RingHom.ker_comp_of_injective _ (f := (IsResidueAlgebra.algEquiv 𝓞 R).symm.toRingHom)
-    (IsResidueAlgebra.algEquiv 𝓞 R).symm.injective).trans Ideal.mk_ker
+  IsLocalRing.ker_eq_maximalIdeal (toResidueField R).hom.toRingHom (toResidueField_surjective R)
 
 /-- **Morphisms to the residue field.** Every morphism to the residue field sends `r` to the
 residue of its chosen preimage. -/
