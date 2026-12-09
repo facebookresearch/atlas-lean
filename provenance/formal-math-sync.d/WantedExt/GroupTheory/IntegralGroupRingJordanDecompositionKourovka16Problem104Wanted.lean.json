@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/IntegralGroupRingJordanDecompositionKourovka16Problem104Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "556087da95cef0f2a9d6aea6aba2f7bec07f354b947f0ee20d500bdb031f1ab8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981) Also: Comment-only: removes or marks unproved bounded-order equivalence remarks. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2bfca88f93154618e8fb42a06cd1aca524540bfb88bb91635e7b45ddbeeac731"}
+  ]
+}

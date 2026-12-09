@@ -22,11 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.UnitFlowShopDelaysWeightedWanted
-public import WantedExt.Complexity.NPComplete.UnitOpenShopTransportationDelaysWanted
+public import CSLibExt.Complexity.NPComplete.UnitOpenShopDelaysWeightedDefs
 
 @[expose] public section
 
@@ -54,8 +50,8 @@ derives new complexity results; the full text was not available to this formaliz
 
 The instance (job `j` is the `j`-th pair `(t_j, w_j)` of delay and weight) and the well-formedness
 (every such list with a bound is an instance) are those of the flow shop `F2|p_ij=1; t_j|∑ w_j C_j`
-(`UnitFlowShopDelaysWeightedWanted`). A schedule is the open-shop schedule of
-`UnitOpenShopTransportationDelaysWanted` (`O2|p_ij=1; t_i|C_max`):
+(`UnitFlowShopDelaysWeightedDefs`). A schedule is the open-shop schedule of
+`UnitOpenShopTransportationDelaysDefs` (`O2|p_ij=1; t_i|C_max`):
 `IsUnitOpenShopScheduleWithDelays` with the job delays, i.e. the operations on each machine, and the
 two operations of each job, start at different times, and the two operations of job `j`, in either
 order, are separated by at least `t_j`; `C_j = max(σ₁(j), σ₂(j)) + 1`. Start times are natural
@@ -72,24 +68,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some open-shop schedule with the job delays `t_j = (i.1.get j).1` has total weighted
-completion time `∑_j w_j C_j` at most `K`, where `w_j = (i.1.get j).2` and
-`C_j = max (σ 0 j) (σ 1 j) + 1`. -/
-def UnitOpenShopDelaysWeightedFeasible (i : UnitFlowShopDelaysWeightedInstance) : Prop :=
-  ∃ σ : Fin 2 → Fin i.1.length → ℕ,
-    IsUnitOpenShopScheduleWithDelays (fun j => (i.1.get j).1) σ ∧
-    ∑ j, (i.1.get j).2 * (max (σ 0 j) (σ 1 j) + 1) ≤ i.2
-
-open Classical in
-/-- OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i|∑ w_i C_i` as a decision problem over
-bitstrings. -/
-noncomputable def unitOpenShopDelaysWeightedDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitFlowShopDelaysWeightedInstance) x with
-  | some i => decide (WellFormed i ∧ UnitOpenShopDelaysWeightedFeasible i)
-  | none => false
 
 /-- **OPEN SHOP WITH TRANSPORTATION DELAYS `O2|p_ij=1;t_i|∑ w_i C_i` belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

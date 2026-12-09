@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import WantedExt.GroupTheory.KourovkaNotebookShared
-public import WantedExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted
+public import MathlibExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Defs
 
 @[expose] public section
 
@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.CountableAbelianVerbalSubgroupKourovka8Problem1
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.18 (Yu. G.
-Kleiman). UnsolvedMath record UM-00700470 (`KOU-8.18`), dataset ulamai/UnsolvedMath v1.8.0.
+Kleiman). UnsolvedMath record UM-00700470 (`KOU-8.18`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A finitely generated relatively free group is `F_m / N` for a fully invariant subgroup `N` of the
 free group `F_m` of finite rank (`IsFullyInvariant` of Kourovka 3.53). The verbal subgroup `W(F)` of
