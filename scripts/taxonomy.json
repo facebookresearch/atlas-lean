@@ -26287,7 +26287,7 @@
   "WantedExt/Biology/PerturbedLaplacianInverseWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Monotone systems and sign consistency"},
   "WantedExt/Biology/PhageTherapyWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/PhaseFreeIBDWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
-  "WantedExt/Biology/PhaseTypeSpeciationWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Phase-type diversification models"},
+  "Domains/Biology/Phylogenetics/PhaseTypeSpeciation": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Phase-type diversification models"},
   "WantedExt/Biology/PhenotypeLikelihoodRatioWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/PhenotypePartitionBayesFactorWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/Phylo2VecWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Integer vector encodings of tree topologies"},
