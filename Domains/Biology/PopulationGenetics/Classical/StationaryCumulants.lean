@@ -435,7 +435,8 @@ private theorem weak_mgf_eq (μn : ℕ → ProbabilityMeasure (ℝ × ℝ))
 
 /-- **Stationary MGF and mixed cumulants under pure pleiotropy.**
 An infinite population has haplotype law `f τ` after `τ` generations, initially
-concentrated at `(0, 0)`. Negative log-fitness and the neutral trait are additive.
+concentrated at `(0, 0)`. Every population law is supported on nonnegative negative
+log-fitness. Negative log-fitness and the neutral trait are additive.
 Mutation effects have probability law `m`, with strictly positive negative log-fitness.
 The nonnegative Poisson mean `ν` represents `n * μ`. The MGF recurrence expresses
 selection reweighting by `exp(-x)`, followed by addition of independent effects with
