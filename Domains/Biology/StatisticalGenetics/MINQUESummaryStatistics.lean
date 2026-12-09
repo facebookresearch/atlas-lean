@@ -56,7 +56,8 @@ noncomputable def partitionCov {n k : ℕ} (p : Fin k → ℕ)
     (σ : Fin k → ℝ) (σe : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   (∑ i, σ i • Matrix.of (GREML.grm (X i))) + σe • centeringMatrix n
 
-/-- The observed quadratic form, before any summary-statistic representation. -/
+/-- The quadratic form $y^\top A y$ of the phenotype vector $y$ under the matrix $A$, before any
+summary-statistic representation. -/
 noncomputable def quadratic {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (y : Fin n → ℝ) : ℝ :=
   y ⬝ᵥ (A *ᵥ y)
@@ -76,7 +77,8 @@ noncomputable def estimate {n k : ℕ} (p : Fin k → ℕ)
     (A : Fin k → Matrix (Fin n) (Fin n) ℝ) (y : Fin n → ℝ) : Fin k → ℝ :=
   (momentMatrix p X A)⁻¹ *ᵥ (fun i => quadratic (A i) y)
 
-/-- Phenotype sample variance for a centred sample with more than one individual. -/
+/-- Phenotype sample variance $s_y^2 = y^\top y/(n-1)$ of a centred sample $y$ of $n > 1$
+individuals. -/
 noncomputable def sampleVariance {n : ℕ} (y : Fin n → ℝ) : ℝ :=
   (y ⬝ᵥ y) / ((n : ℝ) - 1)
 
@@ -383,6 +385,11 @@ Variance parameters `σ` and `σe` denote variances, not standard deviations. SN
 positive sizes, columns are centred, and the sample has `n > 1` individuals. Weights and matrices
 are fixed before observing the phenotype. Score normalization requires positive sample variance
 only in the deterministic summary-statistic clause; estimates are unconstrained real numbers.
+
+The moment equations assume that each matrix `A i` of the quadratic forms is symmetric with
+`trace (A i * centeringMatrix n) = 0`, and unbiasedness further assumes that the moment matrix
+(`momentMatrix`) is invertible. The summary-statistic clause takes nonnegative SNP weights `w`
+and a centred phenotype vector `y`, that is `centeringMatrix n *ᵥ y = y`.
 
 The summary-statistic clause assumes explicitly that every SNP column has squared norm `n`:
 `(fun a => X i a l) ⬝ᵥ (fun a => X i a l) = n`. The orthonormal-vector clause records why arbitrary
