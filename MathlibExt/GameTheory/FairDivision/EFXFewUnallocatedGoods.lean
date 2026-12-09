@@ -726,11 +726,11 @@ Fiat earlier proved it for nice cancelable valuations, which include additive on
 
 Source: R. Mahara, *Extension of additive valuations to general valuations on the existence of
 EFX*, Mathematics of Operations Research 49(2) (2024), 1263–1277; numbering of arXiv:2107.09901v2
-(the version read), <https://arxiv.org/abs/2107.09901>: §2.2–§2.3 and §3, Lemmas 5, 8, 11 and 12
-and Theorem 2 (pp. 7–11). B. Berger, A. Cohen, M. Feldman and A. Fiat, *Almost full EFX exists for
-four agents*, Proceedings of the AAAI Conference on Artificial Intelligence 36(5) (2022),
-4826–4833; numbering of arXiv:2102.10654v2 (the version read): Lemma 2.4, Lemma 3.5 and
-Theorem 4.1 (pp. 6–13). -/
+(the version read), <https://arxiv.org/abs/2107.09901>: §2.2–§2.3 and §3, Definition 7,
+Lemmas 8, 11 and 12 and Theorem 2 (pp. 7–11). B. Berger, A. Cohen, M. Feldman and A. Fiat,
+*Almost full EFX exists for four agents*, Proceedings of the AAAI Conference on Artificial
+Intelligence 36(5) (2022), 4826–4833; numbering of arXiv:2102.10654v2 (the version read):
+Lemma 2.4, Lemma 3.5 and Theorem 4.1 (pp. 6–13). -/
 public theorem exists_efx_card_unallocatedPool_le {ι γ : Type*} [Fintype ι] [Fintype γ]
     [DecidableEq γ] (hn : 2 ≤ Fintype.card ι) (v : ValuationProfile ι γ) :
     ∃ X : PartialAllocation ι γ, (partialEFXPredicate v X).val ∧
