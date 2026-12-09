@@ -17,6 +17,7 @@ A bimatrix game is a two-player game given by a payoff matrix for each player. T
 - [Constant shifts preserve Nash equilibria](is-bimatrix-nash-add-const-iff.md)
 - [A nondegenerate bimatrix game has an odd number of Nash equilibria](odd-ncard-is-bimatrix-nash.md)
 - [The labelled-vertex interface of the Lemke–Howson algorithm](the-labelled-vertex-interface-of-the-lemke-howso/README.md)
+- [Reachable endpoint and global parity of completely labelled configurations](reachable-endpoint-and-global-parity-of-complete/README.md)
 - [First Prob Equiv](first-prob-equiv.md)
 - [Row Gap](row-gap.md)
 - [Col Gap](col-gap.md)

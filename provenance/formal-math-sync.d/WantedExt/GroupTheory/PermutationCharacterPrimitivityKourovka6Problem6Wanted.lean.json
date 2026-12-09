@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/PermutationCharacterPrimitivityKourovka6Problem6Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8c10549549454ec6094f8d63346157728f2d81f0d1ddbdc765103723ab13caa3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "21831807eb9461549af33d990fc3f6701edcdedbc44f3def9a2cc029d557270b"}
+  ]
+}

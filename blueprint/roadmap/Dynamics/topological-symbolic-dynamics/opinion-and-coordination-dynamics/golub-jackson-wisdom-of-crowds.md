@@ -28,12 +28,12 @@ Thus $\|\pi^{(n)}\|_2^2 \to 0$ if and only if $\max_i \pi_i^{(n)} \to 0$, provin
 
 ## Depends on
 
-- [DeGroot opinion dynamics](../../../Probability/not-yet-classified/part-04/de-groot/degroot-opinion.md)
-- [DeGroot opinions converge to consensus](../../../Probability/not-yet-classified/part-04/de-groot/tendsto-degroot-opinion-consensus.md)
+- [DeGroot opinion dynamics](de-groot/degroot-opinion.md)
+- [DeGroot opinions converge to consensus](de-groot/tendsto-degroot-opinion-consensus.md)
 
 ## Proof depends on
 
-- [DeGroot opinions converge to consensus](../../../Probability/not-yet-classified/part-04/de-groot/tendsto-degroot-opinion-consensus.md)
+- [DeGroot opinions converge to consensus](de-groot/tendsto-degroot-opinion-consensus.md)
 - [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
 
 ## Sources

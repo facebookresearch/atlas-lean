@@ -280,9 +280,9 @@ theorem existsUnique_isSolution {α : Type*} {n : ℕ} {U : Fin n → Type*}
   intro y hy
   exact IsSolution.eq_solve hy
 
-/-- On a set `S` of nodes closed under taking parents (an ancestral set), the solution depends
-only on the noise at the nodes of `S`. In particular the value of node `k` depends only on the
-noise at `k` and its ancestors. -/
+/-- **On an ancestral set the solution depends only on its noise.** Let $S$ be a set of nodes closed
+under taking parents (an ancestral set). If two noise values $u$ and $u'$ agree at every node of
+$S$, then the solutions at $u$ and $u'$ agree at every node of $S$. -/
 theorem solve_congr_of_ancestral {α : Type*} {n : ℕ} {U : Fin n → Type*}
     (M : FiniteSCM α n U) {S : Set (Fin n)}
     (hS : ∀ k ∈ S, ∀ j ∈ M.pa k, Fin.castLE k.2.le j ∈ S) {u u' : (k : Fin n) → U k}
@@ -636,7 +636,9 @@ theorem doNode_pa_of_ne {α : Type*} {n : ℕ} {U : Fin n → Type*}
     (M.doNode k a).pa j = M.pa j := by
   simp [doNode, hjk]
 
-/-- Helper: at the surgery node, the structural map is constant. -/
+/-- **The structural map at the intervened node is constant.** At the surgery node $k$, the
+structural map of $\operatorname{do}(X_k = a)$ is the constant map with value $a$, whatever the
+parent values. -/
 theorem doNode_f_of_eq {α : Type*} {n : ℕ} {U : Fin n → Type*}
     (M : FiniteSCM α n U) (k : Fin n) (a : α) (z : (M.doNode k a).pa k → α) :
     (M.doNode k a).f k z = fun _ => a := by
@@ -658,7 +660,9 @@ theorem doSet_pa_of_not_mem {α : Type*} {n : ℕ} {U : Fin n → Type*}
     (M.doSet W w).pa j = M.pa j := by
   simp [doSet, hjW]
 
-/-- Helper: on the surgery set, the structural map is constant. -/
+/-- **The structural map on the intervened set is constant.** For a node $j$ of the surgery set $W$,
+the structural map of $j$ in the surgery setting the nodes of $W$ to the values $w$ is the constant
+map with value $w_j$, whatever the parent values. -/
 theorem doSet_f_of_mem {α : Type*} {n : ℕ} {U : Fin n → Type*}
     (M : FiniteSCM α n U) (W : Finset (Fin n)) (w : Fin n → α) {j : Fin n} (hjW : j ∈ W)
     (z : (M.doSet W w).pa j → α) :
@@ -780,8 +784,8 @@ noncomputable def posteriorWeight {α : Type*} {n : ℕ} {U : Fin n → Type*}
     [DecidablePred E] (u : (k : Fin n) → U k) : ℝ :=
   if E (M.solve u) then noiseWeight μ u / M.evidenceProb μ E else 0
 
-/-- The noise weights sum to `1` over the product of the supports of the noise laws: the
-product noise law is a probability distribution. No finiteness of the noise types is needed. -/
+/-- **Product noise weights sum to one.** The noise weights sum to `1` over the product of the
+supports of the noise laws. No finiteness of the noise types is needed. -/
 theorem sum_noiseWeight_eq_one {n : ℕ} {U : Fin n → Type*}
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) :
     ∑ u ∈ Fintype.piFinset (fun j => (μ j).weights.support), noiseWeight μ u = 1 := by
