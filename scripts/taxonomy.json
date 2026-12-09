@@ -31525,6 +31525,7 @@
   "WantedExt/Economics/IntegralIdentityWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/MarriageMarketWithNoisySignalsWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/ParametricSubmodelsWanted": {"to": "Economics/econometric-theory", "title": "Semiparametric efficiency bounds"},
+  "WantedExt/Economics/PoissonTechniqueMaximumWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/ShallowLakeWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Hysteresis in the shallow lake model"},
   "WantedExt/Economics/TailExponentWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Logic/PropositionalCalculusWanted": {"to": "Logic/propositional-logic", "title": "Recognizing problems for propositional calculi"},
