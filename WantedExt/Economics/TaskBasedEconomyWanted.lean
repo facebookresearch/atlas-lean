@@ -147,7 +147,9 @@ The wage bill is `∑ z, w_z ℓ_z` and the net capital share is `r K/(r K + ∑
 
 Source: B. Moll, L. Rachel and P. Restrepo, “Uneven growth: automation's impact on income and
 wealth inequality”, Econometrica 90(6):2645–2683 (2022), Section 2.1, equations (1), (2), and
-Definition 1. This definition takes (2) as the production function, without its task derivation.
+Definition 1; the wage bill and the net capital share are from Section 2.2 (Proposition 1 and
+the paragraph after it). This definition takes (2) as the production function, without its task
+derivation.
 https://doi.org/10.3982/ECTA19417 ; https://discovery.ucl.ac.uk/id/eprint/10160452/ -/
 def_wanted taskBasedEconomyWithDissipationShocks (Z : Type*) [Fintype Z] :
     {economy : (ℝ → ℝ × ℝ) × (Parameters Z → Set (State Z)) //
