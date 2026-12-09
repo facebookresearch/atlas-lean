@@ -505,6 +505,31 @@ class InTopic(unittest.TestCase):
         self.assertTrue(batch.in_topic(f"{field}/part-02/x.md", field, inner, None, heading, topics))
         self.assertFalse(batch.in_topic(f"{field}/part-02/actual-causation/x.md", field, inner, None, heading, topics))
 
+    def test_the_title_a_named_folder_s_page_carries_is_that_topic_s_too(self) -> None:
+        # littles-law/ is the slug of one topic's title and carries another's: the two are one topic, so that a page
+        # the sync gives the second (titled_home) is in its topic.
+        field = "Probability/queueing-theory"
+        slugged, carried = "Littles Law", "Little's law"
+        heading = {f"{field}/littles-law": carried}.get
+        topics = {(slugged, None), (carried, None)}
+        page = f"{field}/littles-law/x.md"
+        for title in (slugged, carried):
+            with self.subTest(title=title):
+                self.assertTrue(batch.in_topic(page, field, title, None, heading, topics))
+                self.assertTrue(batch.in_topic_folder(page, field, title, None, heading, topics))
+        self.assertEqual(batch.topic_of_page(page, field, heading, topics), (frozenset({slugged, carried}), None))
+        # Without the page's title, the slug alone names the folder, as before.
+        self.assertFalse(batch.in_topic(page, field, carried, None, None, topics))
+        # A folder a key names: the title its page carries is that topic's too.
+        keyed, other = ("Cohomology of profinite groups", "profinite-group-cohomology"), "Profinite group cohomology"
+        heading = {f"{field}/profinite-group-cohomology": other}.get
+        topics = {keyed, (other, None)}
+        page = f"{field}/profinite-group-cohomology/x.md"
+        self.assertTrue(batch.in_topic(page, field, keyed[0], keyed[1], heading, topics))
+        self.assertTrue(batch.in_topic(page, field, other, None, heading, topics))
+        self.assertEqual(batch.topic_of_page(page, field, heading, topics),
+                         (frozenset({keyed[0], other}), "profinite-group-cohomology"))
+
     def test_titles_whose_slugs_name_one_folder_are_one_topic(self) -> None:
         field = "Biology/population-genetics/selection-migration-and-transmission"
         one, other = "Selection drives and polygenic adaptation", "Selection, drives, and polygenic adaptation"
@@ -1511,6 +1536,36 @@ class MathFindings(unittest.TestCase):
                      "It costs $5, or $6.\n", "---\ntitle: a $x_i\n---\n\n# A\n", "A <br> break and $x_i alone.\n"):
             with self.subTest(text=text):
                 self.assertEqual(batch.math_findings(text), ([], []))
+
+
+class FolderHeadings(unittest.TestCase):
+    def test_a_field_s_or_a_subfield_s_folder_carries_no_topic_s_title(self) -> None:
+        root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        subprocess.run(["git", "-C", str(root), "init", "-q", "-b", "main"], check=True)
+        files = {"scripts/taxonomy.json": json.dumps({"subjects": {"Analysis": {"title": "Analysis", "fields": [
+                     {"slug": "complex-analysis", "title": "Complex analysis", "subfields": [
+                         {"slug": "analytic-function-spaces", "title": "Spaces of analytic functions"}]}]}},
+                     "placements": {}}),
+                 "blueprint/roadmap/Analysis/complex-analysis/README.md": "# Complex analysis\n",
+                 "blueprint/roadmap/Analysis/complex-analysis/analytic-function-spaces/README.md":
+                     "# Spaces of analytic functions\n",
+                 "blueprint/roadmap/Analysis/complex-analysis/part-01/README.md": "# Bergman spaces\n",
+                 "blueprint/roadmap/Analysis/complex-analysis/riemann-mapping/README.md": "---\nx: y\n---\n\n# Riemann **mapping**\n"}
+        for path, text in files.items():
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).write_text(text)
+        for args in (["add", "-A"], ["commit", "-q", "-m", "files"]):
+            subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True)
+        commit = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], check=True, capture_output=True,
+                                text=True).stdout.strip()
+        with sync.relocated(root=root):
+            heading = batch.folder_headings(commit)
+            self.assertIsNone(heading("Analysis/complex-analysis/analytic-function-spaces"))
+            self.assertIsNone(heading("Analysis/complex-analysis"))
+            self.assertEqual(heading("Analysis/complex-analysis/part-01"), "Bergman spaces")
+            self.assertEqual(heading("Analysis/complex-analysis/riemann-mapping"), "Riemann mapping")
+            self.assertIsNone(heading("Analysis/complex-analysis/none"))
 
 
 class FolderSizes(unittest.TestCase):

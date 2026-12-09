@@ -2649,6 +2649,41 @@ class Declarations(Vault):
                 self.assertEqual(report["added"], [f"Ext.counting -> {expected}"])
                 self.assertEqual((groups / "part-02" / "sylow-theorems").exists(), second != "Sylow theorems")
 
+    def test_no_field_subfield_or_card_folder_takes_a_topic_s_pages_by_its_title(self) -> None:
+        # A folder whose page carries the topic's title is its home only when it is no subfield's folder and no card:
+        # else the new page goes where it went before, in a new folder of the title's slug.
+        groups = wiki.ROADMAP / "Algebra" / "groups"
+        for case, expected in (("plain", "Algebra/groups/sylow/counting.md"),
+                               ("subfield", "Algebra/groups/sylow-theorems/counting.md"),
+                               ("card", "Algebra/groups/sylow-theorems/counting.md")):
+            with self.subTest(case=case):
+                for folder in (wiki.ROADMAP, sync.LINKS):
+                    if folder.exists():
+                        shutil.rmtree(folder)
+                taxonomy = self.tmp / "taxonomy.json"
+                subfields = [{"slug": "sylow", "title": "Sylow theorems"}] if case == "subfield" else []
+                taxonomy.write_text(json.dumps({
+                    "subjects": {"Algebra": {"title": "Algebra", "fields": [
+                        {"slug": "groups", "title": "Groups", "subfields": subfields}]}},
+                    "placements": {"Ext/Fresh": {"to": "Algebra/groups", "title": "Sylow theorems"}}}))
+                self.page("Algebra/groups/README.md", "# Groups\n\n- [Sylow theorems](sylow/README.md)\n")
+                self.page("Algebra/groups/sylow/README.md", "# Sylow theorems\n\n- [Sylow](sylow.md)\n")
+                self.page("Algebra/groups/sylow/sylow.md", "# Sylow\n\nText.\n")
+                rows = [self.about("Algebra/groups/sylow/sylow.md", id="af_000000000000000000000001",
+                                   object=[{"location": {"declaration": "Ext.sylow"}}])]
+                if case == "card":
+                    rows.append(self.about("Algebra/groups/sylow/README.md", id="af_000000000000000000000002",
+                                           extensions={sync.OWN: {"card": {"main": "af_000000000000000000000001"}}}))
+                self.annotate(rows)
+                counting = declaration("Ext.counting", "counting", "Counting", "Counting.", module=("Ext", "Fresh"))
+                counting.path = groups / "sylow-theorems" / "counting.md"
+                with patch.object(wiki, "TAXONOMY", taxonomy):
+                    report = sync.apply_declarations(
+                        [declaration("Ext.sylow", "sylow", "Sylow", "Text.", module=("Ext", "Old")), counting],
+                        SimpleNamespace(declarations={"Ext.sylow": None, "Ext.counting": None}),
+                        generated={groups / "sylow-theorems" / "README.md": "# Sylow theorems\n\n- [Counting](counting.md)\n"})
+                self.assertEqual(report["added"], [f"Ext.counting -> {expected}"])
+
     def test_a_folder_page_split_into_parts_lists_what_its_parts_list(self) -> None:
         groups = wiki.ROADMAP / "Algebra" / "groups"
         self.page("Algebra/groups/README.md", "# Groups\n\n## [Part 1 of 2](part-01/README.md)\n\n- [Old](part-01/old.md)\n\n"

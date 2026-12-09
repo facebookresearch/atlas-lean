@@ -1351,7 +1351,7 @@ def topic_spot(page: str, to: str, title: str, folder: str | None = None, headin
         # Right in the field, or in its parts, is where a topic of one page goes, unless its placements name a folder.
         return "field" if folder is None and all(re.fullmatch(r"part-\d+", name) for name in rest[:-1]) else None
     titles, named = owner
-    return "folder" if title in titles and named == folder else None
+    return "folder" if title in titles and (folder is None or named == folder) else None
 
 
 def topic_of_page(page: str, to: str, heading=None, topics=frozenset()) -> tuple[frozenset[str], str | None] | None:
@@ -1360,7 +1360,8 @@ def topic_of_page(page: str, to: str, heading=None, topics=frozenset()) -> tuple
     name, if any: the innermost topic folder on its path, so that a page is in one topic only; None for a page in no
     topic's folder. A topic's folder is the one its placements name (*folder*), right in the field; else the folder of
     its title's slug, right in the field or within its parts, however deeply they nest; with *heading* (folder_headings)
-    also such a folder, or a part, whose page carries its title."""
+    also such a folder, or a part, whose page carries its title, and a title the page of a folder a slug or a key names
+    carries is that topic's too."""
     rest = page[len(to) + 1:].split("/")[:-1]
     keyed: dict[str, set[str]] = {}
     slugs: dict[str, set[str]] = {}
@@ -1374,12 +1375,17 @@ def topic_of_page(page: str, to: str, heading=None, topics=frozenset()) -> tuple
             break
         at = f"{at}/{name}"
         part = re.fullmatch(r"part-\d+", name) is not None
+        group, key = set(), None
         if not part and depth == 0 and name in keyed:
-            found = (frozenset(keyed[name]), name)
+            group, key = set(keyed[name]), name
         elif not part and name in slugs:
-            found = (frozenset(slugs[name]), None)
-        elif heading is not None and (carried := heading(at)) in titles:
-            found = (frozenset({carried}), None)
+            group = set(slugs[name])
+        if heading is not None and (carried := heading(at)) in titles:
+            # The title the folder's page carries is that folder's topic's too: with a slug or a key that names the
+            # folder, one topic of several titles, as titles whose slugs name one folder are.
+            group.add(carried)
+        if group:
+            found = (frozenset(group), key)
         if not part:
             break
     return found
@@ -1398,10 +1404,16 @@ def field_topics(placements: dict, named: dict) -> dict[str, frozenset[tuple[str
 @functools.cache
 def folder_headings(commit: str):
     """The title each folder's page gives at *commit*, by the folder's path from the roadmap (the title of its
-    first `# ` heading, sync_wiki.heading_title), or None for a folder with no page or no such heading: what in_topic matches a topic's title
-    against."""
+    first `# ` heading, sync_wiki.heading_title), or None for a folder with no page or no such heading, or for a
+    field's or a subfield's folder: what in_topic matches a topic's title against."""
+    taxonomy = json.loads(blob(commit, TAXONOMY_PATH) or b"{}")
+    subjects = fields_of(taxonomy) if isinstance(taxonomy.get("subjects"), dict) else set()
+
     @functools.cache
     def heading(folder: str) -> str | None:
+        if folder in subjects:
+            # A field's or a subfield's folder is no topic's, whatever its page's title (as topic_folders has it).
+            return None
         text = (blob(commit, f"blueprint/roadmap/{folder}/README.md") or b"").decode("utf-8", "replace")
         return next((sync.heading_title(line) for line in text.splitlines() if line.startswith("# ")), None)
     return heading
