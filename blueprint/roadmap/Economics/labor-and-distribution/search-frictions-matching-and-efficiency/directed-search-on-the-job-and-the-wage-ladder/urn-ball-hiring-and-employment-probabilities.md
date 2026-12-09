@@ -15,11 +15,13 @@ $$f(a) = q(a)\,\bigl(e^{a} - 1 - a\bigr).$$
 
 Given a vacancy cost $C > 0$ and an application cost $S > 0$, the *maximal queue length* $\bar a > 0$ is the solution of $e^{\bar a} - 1 - \bar a = C/S$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real numbers and the exponential function; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove. The maximal queue length is well defined because $a \mapsto e^{a} - 1 - a$ is continuous, vanishes at $0$, has derivative $e^{a} - 1 > 0$ for $a > 0$ and is at least $a^2/2$, so it takes the value $C/S > 0$ exactly once on $(0, \infty)$.
 

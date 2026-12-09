@@ -32056,6 +32056,7 @@
   "WantedExt/Economics/TechnologyChoiceByNetProductionFunctionWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/TwoLocationPlanningWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/TwoRiskBernoulliIndividualModelWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
+  "WantedExt/Economics/UrnBallHiringEmploymentWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/VariableInputOutputMultiplierWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/WangTransformWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/GameTheory/DynamicExchangeWanted": {"to": "GameTheory/matching-markets", "title": "Dynamic matching markets"},
