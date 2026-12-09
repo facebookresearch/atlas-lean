@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.TransEthnicFineMapping
+public import Domains.Biology.StatisticalGenetics.TransEthnicFineMapping
 
 /-!
 # Tests for trans-ethnic fine-mapping

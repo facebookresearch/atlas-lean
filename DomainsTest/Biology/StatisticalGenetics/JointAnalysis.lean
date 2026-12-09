@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.JointAnalysis
+public import Domains.Biology.StatisticalGenetics.JointAnalysis
 public import Mathlib.MeasureTheory.Measure.Prod
 
 /-!

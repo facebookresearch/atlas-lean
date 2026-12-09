@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.AnnotationInformedFineMapping
+import Domains.Biology.StatisticalGenetics.AnnotationInformedFineMapping
 
 /-!
 # Tests for annotation-informed hierarchical cis-eQTL fine-mapping

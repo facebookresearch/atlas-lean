@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.MultivariableMendelianRandomization
+public import Domains.Biology.StatisticalGenetics.MultivariableMendelianRandomization
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
