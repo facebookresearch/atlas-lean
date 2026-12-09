@@ -133,15 +133,22 @@ negative binomial regression with joint parameter `p = (β, θ)`, with respect t
 noncomputable def nbRegDensity (p : NBParam κ) (z : (κ → ℝ) × ℕ) : ℝ :=
   negBinomialReal (nbParamShape p) (exp (z.1 ⬝ᵥ nbParamCoef p)) z.2
 
-/-- The joint score vector of one observation `z = (x, y)` in closed form: `nbScore θ y η • x` in
-the coefficient block and `nbShapeScore θ y η` in the shape coordinate, `η = x ⬝ᵥ β`. -/
+/-- **Joint score of negative binomial regression.** For a joint parameter $(\beta, \theta)$ and an
+observation $(x, y)$, with $\eta = x^\top\beta$, the joint score has coefficient block
+$\frac{\theta(y - e^\eta)}{\theta + e^\eta}\,x$ and shape coordinate
+$\sum_{j<y}1/(\theta + j) + \log\theta + 1 - \log(\theta + e^\eta) - (y+\theta)/(\theta+e^\eta)$.
+For $\theta > 0$ this is the gradient of the log density; see `hasGradientAt_log_nbRegDensity`. -/
 noncomputable def nbRegScore (p : NBParam κ) (z : (κ → ℝ) × ℕ) : NBParam κ :=
   WithLp.toLp 2 (Sum.elim
     (fun j => nbScore (nbParamShape p) z.2 (z.1 ⬝ᵥ nbParamCoef p) * z.1 j)
     (fun _ => nbShapeScore (nbParamShape p) z.2 (z.1 ⬝ᵥ nbParamCoef p)))
 
-/-- The observed information operator of one observation `z = (x, y)`: the matrix
-`nbObsInfoRow θ x y η` of `NegativeBinomialDispersion` acting on `NBParam κ`. -/
+/-- **Observed information of negative binomial regression.** For a joint parameter
+$(\beta, \theta)$ and an observation $(x, y)$, the observed information is the operator
+$\begin{pmatrix} w\,xx^\top & -c\,x \\ -c\,x^\top & v\end{pmatrix}$ on the joint parameter space,
+with $w$, $c$ and $v$ the observation weight, the cross term and the observed shape information at
+$(\theta, y, \eta)$, $\eta = x^\top\beta$. For $\theta > 0$ it is minus the derivative of the score;
+see `hasFDerivAt_score_nbRegDensity`. -/
 noncomputable def nbRegObsInfo (p : NBParam κ) (z : (κ → ℝ) × ℕ) : NBParam κ →L[ℝ] NBParam κ :=
   toEuclideanCLM (𝕜 := ℝ) (nbObsInfoRow (nbParamShape p) z.1 z.2 (z.1 ⬝ᵥ nbParamCoef p))
 
@@ -299,7 +306,8 @@ theorem measurable_nbRegScore (p : NBParam κ) : Measurable (nbRegScore p) := by
   · simp only [Sum.elim_inr, nbShapeScore]
     fun_prop
 
-theorem measurable_nbRegObsInfo (p : NBParam κ) : Measurable (nbRegObsInfo p) := by
+theorem measurable_uncurry_nbRegObsInfo :
+    Measurable fun q : NBParam κ × ((κ → ℝ) × ℕ) => nbRegObsInfo q.1 q.2 := by
   have hc : Continuous fun A : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ =>
       toEuclideanCLM (n := κ ⊕ Unit) (𝕜 := ℝ) A := by
     let L : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ →ₗ[ℝ] (NBParam κ →L[ℝ] NBParam κ) :=
@@ -307,14 +315,39 @@ theorem measurable_nbRegObsInfo (p : NBParam κ) : Measurable (nbRegObsInfo p) :
         map_add' := map_add _
         map_smul' := map_smul _ }
     exact L.continuous_of_finiteDimensional
-  refine hc.measurable.comp ?_
-  refine measurable_from_prod_countable_left fun y => ?_
-  refine measurable_pi_iff.2 fun a => measurable_pi_iff.2 fun b => ?_
-  rcases a with j | _ <;> rcases b with l | _ <;>
-    simp only [nbObsInfoRow, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
-      fromBlocks_apply₂₂, Matrix.smul_apply, vecMulVec_apply, smul_eq_mul, of_apply,
-      nbObsWeight, nbCross, nbShapeObsInfo] <;>
-    fun_prop
+  have hg : Measurable fun w : (ℝ × (κ → ℝ) × (κ → ℝ)) × ℕ =>
+      nbObsInfoRow w.1.1 w.1.2.1 w.2 (w.1.2.1 ⬝ᵥ w.1.2.2) := by
+    refine measurable_from_prod_countable_left fun y => ?_
+    refine measurable_pi_iff.2 fun a => measurable_pi_iff.2 fun b => ?_
+    rcases a with j | _ <;> rcases b with l | _ <;>
+      simp only [nbObsInfoRow, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
+        fromBlocks_apply₂₂, Matrix.smul_apply, vecMulVec_apply, smul_eq_mul, of_apply,
+        nbObsWeight, nbCross, nbShapeObsInfo, dotProduct] <;>
+      fun_prop
+  have hφ : Measurable fun q : (NBParam κ × (κ → ℝ)) × ℕ =>
+      ((nbParamShape q.1.1, q.1.2, nbParamCoef q.1.1), q.2) := by
+    refine Measurable.prodMk (Measurable.prodMk
+      (continuous_nbParamShape.measurable.comp (measurable_fst.comp measurable_fst))
+      ((measurable_snd.comp measurable_fst).prodMk ?_)) measurable_snd
+    refine measurable_pi_iff.2 fun j => ?_
+    exact (EuclideanSpace.proj (𝕜 := ℝ) (Sum.inl j : κ ⊕ Unit)).continuous.measurable.comp
+      (measurable_fst.comp measurable_fst)
+  have e : (fun q : NBParam κ × ((κ → ℝ) × ℕ) => nbRegObsInfo q.1 q.2) =
+      ((fun A : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ => toEuclideanCLM (n := κ ⊕ Unit) (𝕜 := ℝ) A) ∘
+        ((fun w : (ℝ × (κ → ℝ) × (κ → ℝ)) × ℕ =>
+          nbObsInfoRow w.1.1 w.1.2.1 w.2 (w.1.2.1 ⬝ᵥ w.1.2.2)) ∘
+        fun q : (NBParam κ × (κ → ℝ)) × ℕ =>
+          ((nbParamShape q.1.1, q.1.2, nbParamCoef q.1.1), q.2))) ∘
+        (MeasurableEquiv.prodAssoc (α := NBParam κ) (β := κ → ℝ) (γ := ℕ)).symm := by
+    funext q
+    obtain ⟨p, x, y⟩ := q
+    simp only [Function.comp_apply]
+    rfl
+  rw [e]
+  exact (hc.measurable.comp (hg.comp hφ)).comp MeasurableEquiv.prodAssoc.symm.measurable
+
+theorem measurable_nbRegObsInfo (p : NBParam κ) : Measurable (nbRegObsInfo p) :=
+  measurable_uncurry_nbRegObsInfo.of_uncurry_left
 
 omit [DecidableEq κ] in
 theorem measurable_uncurry_nbRegDensity :
@@ -382,46 +415,6 @@ theorem observedInformation_nbRegDensity {p : NBParam κ} (hp : 0 < nbParamShape
     EstimatedInformation.observedInformation nbRegDensity n zs p = nbRegAvgObsInfo n zs p := by
   simp only [EstimatedInformation.observedInformation, fderiv_score_nbRegDensity hp,
     Finset.sum_neg_distrib, smul_neg, neg_neg, nbRegAvgObsInfo]
-
-theorem measurable_uncurry_nbRegObsInfo :
-    Measurable fun q : NBParam κ × ((κ → ℝ) × ℕ) => nbRegObsInfo q.1 q.2 := by
-  have hc : Continuous fun A : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ =>
-      toEuclideanCLM (n := κ ⊕ Unit) (𝕜 := ℝ) A := by
-    let L : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ →ₗ[ℝ] (NBParam κ →L[ℝ] NBParam κ) :=
-      { toFun := fun A => toEuclideanCLM (n := κ ⊕ Unit) (𝕜 := ℝ) A
-        map_add' := map_add _
-        map_smul' := map_smul _ }
-    exact L.continuous_of_finiteDimensional
-  have hg : Measurable fun w : (ℝ × (κ → ℝ) × (κ → ℝ)) × ℕ =>
-      nbObsInfoRow w.1.1 w.1.2.1 w.2 (w.1.2.1 ⬝ᵥ w.1.2.2) := by
-    refine measurable_from_prod_countable_left fun y => ?_
-    refine measurable_pi_iff.2 fun a => measurable_pi_iff.2 fun b => ?_
-    rcases a with j | _ <;> rcases b with l | _ <;>
-      simp only [nbObsInfoRow, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
-        fromBlocks_apply₂₂, Matrix.smul_apply, vecMulVec_apply, smul_eq_mul, of_apply,
-        nbObsWeight, nbCross, nbShapeObsInfo, dotProduct] <;>
-      fun_prop
-  have hφ : Measurable fun q : (NBParam κ × (κ → ℝ)) × ℕ =>
-      ((nbParamShape q.1.1, q.1.2, nbParamCoef q.1.1), q.2) := by
-    refine Measurable.prodMk (Measurable.prodMk
-      (continuous_nbParamShape.measurable.comp (measurable_fst.comp measurable_fst))
-      ((measurable_snd.comp measurable_fst).prodMk ?_)) measurable_snd
-    refine measurable_pi_iff.2 fun j => ?_
-    exact (EuclideanSpace.proj (𝕜 := ℝ) (Sum.inl j : κ ⊕ Unit)).continuous.measurable.comp
-      (measurable_fst.comp measurable_fst)
-  have e : (fun q : NBParam κ × ((κ → ℝ) × ℕ) => nbRegObsInfo q.1 q.2) =
-      ((fun A : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ => toEuclideanCLM (n := κ ⊕ Unit) (𝕜 := ℝ) A) ∘
-        ((fun w : (ℝ × (κ → ℝ) × (κ → ℝ)) × ℕ =>
-          nbObsInfoRow w.1.1 w.1.2.1 w.2 (w.1.2.1 ⬝ᵥ w.1.2.2)) ∘
-        fun q : (NBParam κ × (κ → ℝ)) × ℕ =>
-          ((nbParamShape q.1.1, q.1.2, nbParamCoef q.1.1), q.2))) ∘
-        (MeasurableEquiv.prodAssoc (α := NBParam κ) (β := κ → ℝ) (γ := ℕ)).symm := by
-    funext q
-    obtain ⟨p, x, y⟩ := q
-    simp only [Function.comp_apply]
-    rfl
-  rw [e]
-  exact (hc.measurable.comp (hg.comp hφ)).comp MeasurableEquiv.prodAssoc.symm.measurable
 
 /-! ### The coefficient block
 
@@ -538,6 +531,30 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
   {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
 
 omit [DecidableEq κ] [IsProbabilityMeasure P] in
+/-- **Transferring a vanishing measure along a consistent estimator.** Let `phat n` converge in
+measure with respect to `P` to `p₀` as `n → ∞`, where `p₀` has shape `θ₀ > 0`, and let `S n`,
+`T n` be sets with `ω ∈ S n → ω ∈ T n` whenever `phat n ω` has positive shape. If `P (T n) → 0`,
+then `P (S n) → 0`. -/
+private theorem tendsto_measure_of_mem_of_nbParamShape_pos {p₀ : NBParam κ}
+    (hp₀ : 0 < nbParamShape p₀) {phat : ℕ → Ω → NBParam κ}
+    (hcons : TendstoInMeasure P phat atTop (fun _ => p₀)) {S T : ℕ → Set Ω}
+    (hST : ∀ n ω, 0 < nbParamShape (phat n ω) → ω ∈ S n → ω ∈ T n)
+    (hT : Tendsto (fun n => P (T n)) atTop (𝓝 0)) :
+    Tendsto (fun n => P (S n)) atTop (𝓝 0) := by
+  rw [tendstoInMeasure_iff_dist] at hcons
+  have hsum := hT.add (hcons (nbParamShape p₀) hp₀)
+  rw [add_zero] at hsum
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => zero_le)
+    fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
+  by_cases hpos : 0 < nbParamShape (phat n ω)
+  · exact Or.inl (hST n ω hpos hω)
+  · right
+    simp only [Set.mem_ofPred_eq]
+    by_contra hlt
+    exact hpos (nbParamShape_pos_of_mem_ball le_rfl (by
+      rw [Metric.mem_ball]; exact lt_of_not_ge hlt))
+
+omit [DecidableEq κ] [IsProbabilityMeasure P] in
 /-- An estimator that is a root of the closed-form likelihood equation with probability tending to
 one, and is consistent for a parameter with positive shape, is a root of the generic likelihood
 equation `∑ score = 0` with probability tending to one. -/
@@ -547,22 +564,9 @@ theorem tendsto_measure_sum_score_ne_zero {p₀ : NBParam κ} (hp₀ : 0 < nbPar
       atTop (𝓝 0))
     (hcons : TendstoInMeasure P phat atTop (fun _ => p₀)) :
     Tendsto (fun n => P {ω | ∑ i ∈ range n, score nbRegDensity (phat n ω) (X i ω) ≠ 0})
-      atTop (𝓝 0) := by
-  rw [tendstoInMeasure_iff_dist] at hcons
-  have hsum := hroot.add (hcons (nbParamShape p₀) hp₀)
-  rw [add_zero] at hsum
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => zero_le)
-    fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
-  simp only [Set.mem_ofPred_eq] at hω
-  by_cases hpos : 0 < nbParamShape (phat n ω)
-  · left
-    simp only [Set.mem_ofPred_eq]
-    simpa [score_nbRegDensity_eq hpos] using hω
-  · right
-    simp only [Set.mem_ofPred_eq]
-    by_contra hlt
-    exact hpos (nbParamShape_pos_of_mem_ball le_rfl (by
-      rw [Metric.mem_ball]; exact lt_of_not_ge hlt))
+      atTop (𝓝 0) :=
+  tendsto_measure_of_mem_of_nbParamShape_pos hp₀ hcons
+    (fun n ω hpos hω => by simpa [score_nbRegDensity_eq hpos] using hω) hroot
 
 /-- The Fisher information operator `I(p₀) = E[s sᵀ]` of the joint model at `p₀`, with
 `s = score nbRegDensity p₀` (`VectorInference.fisherInformation`). -/
@@ -570,24 +574,21 @@ noncomputable abbrev nbRegFisherInfo (ν : Measure ((κ → ℝ) × ℕ)) (p₀ 
     NBParam κ →L[ℝ] NBParam κ :=
   fisherInformation ν nbRegDensity p₀
 
-/-- **Asymptotic normality of the joint `(β, θ)` MLE, generic weighted-density form.** Let
-`(xᵢ, yᵢ)` be i.i.d. with law `lawOf ν nbRegDensity p₀`, the law with density `nbRegDensity p₀`
-with respect to an arbitrary reference measure `ν`, with true shape `θ₀ > 0`. This is
-random-design negative binomial regression only for `ν = μX ⊗ count`
-(`tendstoInDistribution_sqrt_smul_sub_nbJointMLE_randomDesign`); for other `ν` the counts need
-not be negative binomial. Assume on the ball of radius
-`δ ∈ (0, θ₀]` about `p₀ = (β₀, θ₀)` the Lipschitz envelope
-`‖nbRegObsInfo p z - nbRegObsInfo p₀ z‖ ≤ M z ‖p - p₀‖` (integrable `M`), a square-integrable
-centered score `nbRegScore p₀`, an integrable observed information with mean the Fisher
-information (information identity), and a nonsingular Fisher information. Let `p̂ n` be
-consistent and a root of `∑_{i<n} nbRegScore p (xᵢ, yᵢ) = 0` with probability tending to one.
-Then `√n (p̂ n - p₀) → Z` in distribution for any `Z` with `⟪Z, t⟫ ~ N(0, ⟪I(p₀)⁻¹ t, t⟫)`.
-
-The score `nbRegScore` and the observed information `nbRegObsInfo` are the closed forms of
-`NegativeBinomialDispersion` (`score_nbRegDensity`, `hasFDerivAt_score_nbRegDensity`); the
-differentiability conditions of `VectorInference` are proved, not assumed. The moment identities,
-the envelope, the root property and consistency are hypotheses (consistency is the conclusion of
-`tendstoInMeasure_nbJointMLE` under its explicit hypotheses). -/
+/-- **Asymptotic normality of the joint negative binomial maximum-likelihood estimate.** Consider
+negative binomial regression with joint parameter $p = (\beta, \theta)$, coefficients
+$\beta \in \mathbb{R}^\kappa$ ($\kappa$ finite) and shape $\theta$: an observation $z = (x, y)$
+(covariate row $x$, count $y$) has density $f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with
+closed-form score $s_p(z)$ and observed information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually
+independent observations on a probability space with law $f_{p_0}\,\nu$ for a reference measure
+$\nu$ and true shape $\theta_0 > 0$, and let $I(p_0)$ be the Fisher information. Assume, for some
+$0 < \delta \le \theta_0$: $\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ on $B(p_0, \delta)$ for a
+measurable integrable $M$; $s_{p_0}$ is square integrable with mean zero; $J_{p_0}$ is integrable
+with mean $I(p_0)$; and $I(p_0)$ is invertible. Let $\hat p_n$ be almost everywhere measurable,
+consistent for $p_0$, and solve $\sum_{i\lt n}s_{\hat p_n}(z_i) = 0$ with probability tending to
+one. Then $\sqrt n(\hat p_n - p_0)$ converges in distribution to any almost everywhere measurable
+$Z$ with $\langle Z, t\rangle \sim \mathcal N(0, \langle I(p_0)^{-1}t, t\rangle)$. For
+$\nu = \mu_X \otimes$ counting measure this is random-design negative binomial regression, the case
+that the companion result `tendstoInDistribution_sqrt_smul_sub_nbJointMLE_randomDesign` states. -/
 theorem tendstoInDistribution_sqrt_smul_sub_nbJointMLE
     {ν : Measure ((κ → ℝ) × ℕ)} {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)
@@ -635,14 +636,22 @@ omit [DecidableEq κ] in
 theorem finrank_nbParam : Module.finrank ℝ (NBParam κ) = Fintype.card κ + 1 := by
   simp [finrank_euclideanSpace, Fintype.card_sum]
 
-/-- **Wald's test for the joint `(β, θ)` with estimated information, generic weighted-density
-form** (arbitrary reference measure `ν`; negative binomial regression is
-`tendstoInDistribution_waldStatistic_nbJointMLE_randomDesign`). Under the hypotheses of
-`tendstoInDistribution_sqrt_smul_sub_nbJointMLE`, with positive definite Fisher information, and
-for any a.e.-measurable information estimators `Î n → I(p₀)` in probability (for example the
-closed-form observed information at the estimator, `tendstoInMeasure_nbRegAvgObsInfo`), the Wald
-statistic `n ⟪Î n (p̂ n - p₀), p̂ n - p₀⟫` converges in distribution to `χ²` with `|κ| + 1`
-degrees of freedom: the shape is estimated jointly and counts as one more degree of freedom. -/
+/-- **Wald test for the joint negative binomial parameter.** Consider negative binomial regression
+with joint parameter $p = (\beta, \theta)$, coefficients $\beta \in \mathbb{R}^\kappa$ ($\kappa$
+finite) and shape $\theta$: an observation $z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$ and observed
+information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually independent observations on a probability
+space with law $f_{p_0}\,\nu$ for a reference measure $\nu$ (negative binomial regression when
+$\nu = \mu_X \otimes$ counting measure) and true shape $\theta_0 > 0$, and let $I(p_0)$ be the
+Fisher information. Assume, for some $0 < \delta \le \theta_0$:
+$\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ on $B(p_0, \delta)$ for a measurable integrable $M$;
+$s_{p_0}$ is square integrable with mean zero; and $J_{p_0}$ is integrable with mean $I(p_0)$. Let
+$\hat p_n$ be almost everywhere measurable, consistent for $p_0$, and solve
+$\sum_{i<n}s_{\hat p_n}(z_i) = 0$ with probability tending to one. Assume moreover $I(p_0)$ is
+positive definite, and let $\hat I_n$ be almost everywhere measurable estimators converging to
+$I(p_0)$ in probability. Then $n\langle\hat I_n(\hat p_n - p_0), \hat p_n - p_0\rangle$ converges in
+distribution to the chi-square law with $|\kappa| + 1$ degrees of freedom ($|\kappa|$ coefficients
+plus the shape). -/
 theorem tendstoInDistribution_waldStatistic_nbJointMLE
     {ν : Measure ((κ → ℝ) × ℕ)} {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)
@@ -688,13 +697,16 @@ theorem tendstoInDistribution_waldStatistic_nbJointMLE
     rw [integral_neg, h_info]
 
 omit [DecidableEq κ] in
-/-- **Rao's score test for the joint `(β, θ)` with estimated information, generic
-weighted-density form** (arbitrary reference measure `ν`; negative binomial regression is
-`tendstoInDistribution_scoreStatistic_nbJointMLE_randomDesign`). For i.i.d. observations with law
-`lawOf ν nbRegDensity p₀` (shape `θ₀ > 0`), a square-integrable centered score and a
-positive definite Fisher information, and any a.e.-measurable `Î n → I(p₀)` in probability, the
-score statistic `⟪Î n⁻¹ Sₙ, Sₙ⟫` with `Sₙ = n^{-1/2} ∑_{i<n} nbRegScore p₀ (xᵢ, yᵢ)` converges
-in distribution to `χ²` with `|κ| + 1` degrees of freedom. -/
+/-- **Score test for the joint negative binomial parameter.** Consider negative binomial regression
+with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and shape $\theta$: an observation
+$z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$. Let $z_i$ be
+mutually independent observations with law $f_{p_0}\,\nu$, $\theta_0 > 0$, $s_{p_0}$ square
+integrable with mean zero, and the Fisher information $I(p_0)$ positive definite; let $\hat I_n$ be
+almost everywhere measurable estimators converging to $I(p_0)$ in probability. With
+$S_n = n^{-1/2}\sum_{i<n}s_{p_0}(z_i)$, the score statistic $\langle\hat I_n^{-1}S_n, S_n\rangle$
+converges in distribution to the chi-square law with $|\kappa| + 1$ degrees of freedom ($|\kappa|$
+coefficients plus the shape). -/
 theorem tendstoInDistribution_scoreStatistic_nbJointMLE
     {ν : Measure ((κ → ℝ) × ℕ)} {p₀ : NBParam κ} (hp₀ : 0 < nbParamShape p₀)
     {X : ℕ → Ω → (κ → ℝ) × ℕ} (hX_law : ∀ i, HasLaw (X i) (lawOf ν nbRegDensity p₀) P)
@@ -769,18 +781,22 @@ theorem tendstoInDistribution_two_mul_logLik_sub_nbJointMLE
   · simp_rw [fderiv_score_nbRegDensity hp₀]
     rw [integral_neg, h_info]
 
-/-- **Wald's test for the coefficients with an estimated shape, generic weighted-density form**
-(arbitrary reference measure `ν`; negative binomial regression is
-`tendstoInDistribution_coefWaldStatistic_nbJointMLE_randomDesign`). Under the hypotheses of
-`tendstoInDistribution_waldStatistic_nbJointMLE`, assume the cross information between `β` and
-`θ` vanishes, `⟪I(p₀) (0, 1), (t, 0)⟫ = 0` (proved for negative binomial regression,
-`ν = μX ⊗ count`, in `inner_nbRegFisherInfo_nbShapeVec_nbCoefIncl`). Let `B̂ n` be any
-a.e.-measurable estimators of the coefficient block `B = Πβ I(p₀) ιβ` (for example the
-coefficient block of a consistent estimator of `I(p₀)`). Then, with `θ` estimated jointly and
-treated as a nuisance parameter, the Wald statistic for `β` alone, `n ⟪B̂ n (β̂ - β₀), β̂ - β₀⟫`,
-converges in distribution to `χ²` with `|κ|` degrees of freedom. The block `B` is the
-information for `β` when `θ` is known, so estimating the shape costs no degree of freedom and
-does not change the reference law. -/
+/-- **Wald test for negative binomial coefficients with an estimated shape.** Consider negative
+binomial regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and shape
+$\theta$: an observation $z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$ and observed
+information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually independent observations on a probability
+space with law $f_{p_0}\,\nu$ for a reference measure $\nu$ and true shape $\theta_0 > 0$, and let
+$I(p_0)$ be the Fisher information. Assume, for some $0 < \delta \le \theta_0$:
+$\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ on $B(p_0, \delta)$ for a measurable integrable $M$;
+$s_{p_0}$ is square integrable with mean zero; $J_{p_0}$ is integrable with mean $I(p_0)$; and
+$I(p_0)$ is invertible. Let $\hat p_n$ be almost everywhere measurable, consistent for $p_0$, and
+solve $\sum_{i<n}s_{\hat p_n}(z_i) = 0$ with probability tending to one. Assume $|\kappa| \ge 1$ and
+$I(p_0)$ is positive definite with vanishing cross information,
+$\langle I(p_0)(0, 1), (t, 0)\rangle = 0$ for every $t \in \mathbb{R}^\kappa$, and let $\hat B_n$ be
+almost everywhere measurable estimators of the coefficient block $B$ of $I(p_0)$, consistent in
+probability. Then $n\langle\hat B_n(\hat\beta_n - \beta_0), \hat\beta_n - \beta_0\rangle$ converges
+in distribution to the chi-square law with $|\kappa|$ degrees of freedom. -/
 theorem tendstoInDistribution_coefWaldStatistic_nbJointMLE
     {ν : Measure ((κ → ℝ) × ℕ)} {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)
@@ -915,22 +931,11 @@ theorem tendstoInMeasure_nbRegAvgObsInfo
       exact hM z p hp)
     (by rw [hDs]; exact (measurable_nbRegObsInfo p₀).neg.stronglyMeasurable)
     (by rw [hDs]; exact hJ_int.neg) (by rw [hDs, integral_neg, h_info]) hphat_meas hcons
-  rw [tendstoInMeasure_iff_dist] at hgen hcons ⊢
+  rw [tendstoInMeasure_iff_dist] at hgen ⊢
   intro ε hε
-  have hsum := (hgen ε hε).add (hcons (nbParamShape p₀) hp₀)
-  rw [add_zero] at hsum
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => zero_le)
-    fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
-  simp only [Set.mem_ofPred_eq] at hω
-  by_cases hpos : 0 < nbParamShape (phat n ω)
-  · left
-    simp only [Set.mem_ofPred_eq]
-    rwa [observedInformation_nbRegDensity hpos]
-  · right
-    simp only [Set.mem_ofPred_eq]
-    by_contra hlt
-    exact hpos (nbParamShape_pos_of_mem_ball le_rfl (by
-      rw [Metric.mem_ball]; exact lt_of_not_ge hlt))
+  refine tendsto_measure_of_mem_of_nbParamShape_pos hp₀ hcons (fun n ω hpos hω => ?_) (hgen ε hε)
+  simp only [Set.mem_ofPred_eq] at hω ⊢
+  rwa [observedInformation_nbRegDensity hpos]
 
 omit [IsProbabilityMeasure P] in
 theorem aemeasurable_nbRegAvgObsInfo {X : ℕ → Ω → (κ → ℝ) × ℕ} (hX : ∀ i, AEMeasurable (X i) P)
@@ -943,11 +948,21 @@ theorem aemeasurable_nbRegAvgObsInfo {X : ℕ → Ω → (κ → ℝ) × ℕ} (h
     Finset.aemeasurable_fun_sum _ fun i _ => hi i
   simpa only [nbRegAvgObsInfo] using hs.fun_const_smul ((n : ℝ)⁻¹)
 
-/-- **Wald's test for the joint `(β, θ)` with the observed information at the estimator,
-generic weighted-density form** (arbitrary reference measure `ν`; negative binomial regression is
-`tendstoInDistribution_waldStatistic_nbJointMLE_obsInfo_randomDesign`). The corollary of
-`tendstoInDistribution_waldStatistic_nbJointMLE` with `Î n` the closed-form observed information
-`nbRegAvgObsInfo n (x, y) (p̂ n)` (`tendstoInMeasure_nbRegAvgObsInfo`). -/
+/-- **Wald test for the joint negative binomial parameter with observed information.** Consider
+negative binomial regression with joint parameter $p = (\beta, \theta)$, coefficients
+$\beta \in \mathbb{R}^\kappa$ ($\kappa$ finite) and shape $\theta$: an observation $z = (x, y)$
+(covariate row $x$, count $y$) has density $f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with
+closed-form score $s_p(z)$ and observed information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually
+independent observations on a probability space with law $f_{p_0}\,\nu$ for a reference measure
+$\nu$ (negative binomial regression when $\nu = \mu_X \otimes$ counting measure) and true shape
+$\theta_0 > 0$, and let $I(p_0)$ be the Fisher information. Assume, for some
+$0 < \delta \le \theta_0$: $\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ on $B(p_0, \delta)$ for a
+measurable integrable $M$; $s_{p_0}$ is square integrable with mean zero; and $J_{p_0}$ is
+integrable with mean $I(p_0)$. Let $\hat p_n$ be almost everywhere measurable, consistent for $p_0$,
+and solve $\sum_{i<n}s_{\hat p_n}(z_i) = 0$ with probability tending to one. Assume $I(p_0)$ is
+positive definite and let $\hat J_n = n^{-1}\sum_{i<n}J_{\hat p_n}(z_i)$. Then
+$n\langle\hat J_n(\hat p_n - p_0), \hat p_n - p_0\rangle$ converges in distribution to the
+chi-square law with $|\kappa| + 1$ degrees of freedom ($|\kappa|$ coefficients plus the shape). -/
 theorem tendstoInDistribution_waldStatistic_nbJointMLE_obsInfo
     {ν : Measure ((κ → ℝ) × ℕ)} {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)
@@ -1063,12 +1078,15 @@ theorem inner_nbCoefIncl_nbRegObsInfo_nbCoefIncl (p : NBParam κ) (z : (κ → �
     add_zero, Finset.mul_sum, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
-/-- **The coefficient block of the Fisher information is the known-shape information.** In the
-random-design model (covariates of law `μX`, true shape `θ₀ > 0`), under the information identity
-`E[nbRegObsInfo p₀] = I(p₀)`, the coefficient block of `I(p₀)` is
-`E_x[F(θ₀, x ⬝ᵥ β₀) x xᵀ]` with `F = nbFisherWeight`: the information for `β` when `θ` is known
-(the random-design form of `toBlocks₁₁_inv_nbJointFisherInfo`). The proof averages
-`hasSum_nbObsWeight_mul_negBinomialReal` over the covariates. -/
+/-- **Coefficient block of the negative binomial Fisher information.** Consider negative binomial
+regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and shape $\theta$: an
+observation $z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$ and observed
+information $J_p(z)$. For an s-finite covariate law $\mu_X$ (reference measure $\mu_X \otimes$
+counting measure), $\theta_0 > 0$, $J_{p_0}$ integrable with mean $I(p_0)$, the coefficient block of
+$I(p_0)$ is $\mathbb{E}_x\big[F(\theta_0, x^\top\beta_0)\,xx^\top\big]$ with
+$F(\theta, \eta) = \theta e^\eta/(\theta + e^\eta)$: the information for $\beta$ with known shape.
+-/
 theorem inner_nbCoefBlock_nbRegFisherInfo {μX : Measure (κ → ℝ)} [SFinite μX]
     {p₀ : NBParam κ} (hp₀ : 0 < nbParamShape p₀)
     (hJ_int : Integrable (nbRegObsInfo p₀) (lawOf (μX.prod Measure.count) nbRegDensity p₀))
@@ -1107,11 +1125,21 @@ random-design negative binomial regression data: covariates of law `μX` and cou
 conditionally `NB(θ₀, exp (xᵢ ⬝ᵥ β₀))`. The theorems below restate every asymptotic result of
 the file for this reference measure. -/
 
-/-- **Asymptotic normality of the joint `(β, θ)` negative binomial MLE, random design.** For
-i.i.d. `(xᵢ, yᵢ)` with covariates of law `μX` and counts conditionally `NB(θ₀, exp (xᵢ ⬝ᵥ β₀))`
-(reference measure `μX ⊗ count`), under the hypotheses of
-`tendstoInDistribution_sqrt_smul_sub_nbJointMLE`, `√n (p̂ n - p₀) → Z` in distribution for any
-`Z` with `⟪Z, t⟫ ~ N(0, ⟪I(p₀)⁻¹ t, t⟫)`. -/
+/-- **Asymptotic normality of negative binomial regression with random design.** Consider negative
+binomial regression with joint parameter $p = (\beta, \theta)$, coefficients
+$\beta \in \mathbb{R}^\kappa$ ($\kappa$ finite) and shape $\theta$: an observation $z = (x, y)$
+(covariate row $x$, count $y$) has density $f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with
+closed-form score $s_p(z)$ and observed information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually
+independent observations on a probability space with covariates of law $\mu_X$ and counts
+conditionally $\mathrm{NB}(\theta_0, e^{x_i^\top\beta_0})$, $\theta_0 > 0$ (reference measure
+$\mu_X \otimes$ counting measure), and let $I(p_0)$ be the Fisher information. Let
+$0 < \delta \le \theta_0$ and let $M$ be a measurable function, integrable under the law of $z_i$,
+with $\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ for every $z$ and every $p$ within distance
+$\delta$ of $p_0$; let $J_{p_0}$ be integrable with mean $I(p_0)$, and let $s_{p_0}$ be
+square-integrable with mean $0$, and let $I(p_0)$ be invertible. Let $\hat p_n$ be almost everywhere
+measurable and consistent for $p_0$, with $\sum_{i<n}s_{\hat p_n}(z_i) = 0$ with probability tending
+to one. Then $\sqrt n(\hat p_n - p_0)$ converges in distribution to any almost everywhere measurable
+$Z$ with $\langle Z, t\rangle \sim \mathcal N(0, \langle I(p_0)^{-1}t, t\rangle)$. -/
 theorem tendstoInDistribution_sqrt_smul_sub_nbJointMLE_randomDesign
     {μX : Measure (κ → ℝ)} {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)
@@ -1233,11 +1261,16 @@ theorem tendstoInDistribution_waldStatistic_nbJointMLE_obsInfo_randomDesign
     hM hs_sq hs_mean hJ_int h_info hI_pos hphat_meas hroot hcons hQ
 
 omit [DecidableEq κ] in
-/-- **Rao's score test for the joint `(β, θ)` with estimated information, random design.** The
-negative binomial regression form (reference measure `μX ⊗ count`) of
-`tendstoInDistribution_scoreStatistic_nbJointMLE`: the score statistic `⟪Î n⁻¹ Sₙ, Sₙ⟫`,
-`Sₙ = n^{-1/2} ∑_{i<n} nbRegScore p₀ (xᵢ, yᵢ)`, converges in distribution to `χ²` with `|κ| + 1`
-degrees of freedom. -/
+/-- **Score test for negative binomial regression with random design.** Consider negative binomial
+regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and shape $\theta$: an
+observation $z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$. Let $z_i$ be
+mutually independent with covariates of law $\mu_X$ and counts conditionally
+$\mathrm{NB}(\theta_0, e^{x_i^\top\beta_0})$, $\theta_0 > 0$, $s_{p_0}$ square integrable with mean
+zero, the Fisher information $I(p_0)$ positive definite, and $\hat I_n \to I(p_0)$ in probability
+(almost everywhere measurable). With $S_n = n^{-1/2}\sum_{i<n}s_{p_0}(z_i)$,
+$\langle\hat I_n^{-1}S_n, S_n\rangle$ converges in distribution to the chi-square law with
+$|\kappa| + 1$ degrees of freedom ($|\kappa|$ coefficients plus the shape). -/
 theorem tendstoInDistribution_scoreStatistic_nbJointMLE_randomDesign
     {μX : Measure (κ → ℝ)} {p₀ : NBParam κ} (hp₀ : 0 < nbParamShape p₀)
     {X : ℕ → Ω → (κ → ℝ) × ℕ}
@@ -1292,13 +1325,24 @@ theorem tendstoInDistribution_two_mul_logLik_sub_nbJointMLE_randomDesign
   tendstoInDistribution_two_mul_logLik_sub_nbJointMLE hδ hδθ hX_law hX_indep hM_meas hM_int hM
     hs_sq hs_mean hJ_int h_info hI_pos hphat_meas hroot hcons hQ
 
-/-- **Wald's test for the coefficients with an estimated shape, random design.** For i.i.d.
-`(xᵢ, yᵢ)` with covariates of law `μX` and counts conditionally `NB(θ₀, exp (xᵢ ⬝ᵥ β₀))`
-(reference measure `μX ⊗ count`), the cross-information hypothesis of
-`tendstoInDistribution_coefWaldStatistic_nbJointMLE` holds
-(`inner_nbRegFisherInfo_nbShapeVec_nbCoefIncl`), so `n ⟪B̂ n (β̂ - β₀), β̂ - β₀⟫ → χ²_{|κ|}` for any
-consistent estimator `B̂ n` of the coefficient block, which is `E_x[F(θ₀, x ⬝ᵥ β₀) x xᵀ]`
-(`inner_nbCoefBlock_nbRegFisherInfo`). -/
+/-- **Wald test for negative binomial coefficients with random design.** Consider negative binomial
+regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and shape $\theta$: an
+observation $z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$ and observed
+information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually independent observations on a probability
+space with covariates of an s-finite law $\mu_X$ and counts conditionally
+$\mathrm{NB}(\theta_0, e^{x_i^\top\beta_0})$, $\theta_0 > 0$ (reference measure $\mu_X \otimes$
+counting measure), and let $I(p_0)$ be the Fisher information. Let $0 < \delta \le \theta_0$ and let
+$M$ be a measurable function, integrable under the law of $z_i$, with
+$\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ for every $z$ and every $p$ within distance $\delta$
+of $p_0$; let $J_{p_0}$ be integrable with mean $I(p_0)$, and let $s_{p_0}$ be square-integrable
+with mean $0$. Let $\hat p_n$ be almost everywhere measurable and consistent for $p_0$, with
+$\sum_{i<n}s_{\hat p_n}(z_i) = 0$ with probability tending to one. Assume $|\kappa| \ge 1$ and
+$I(p_0)$ is positive definite and let $\hat B_n$ be almost everywhere measurable estimators
+converging in probability to the coefficient block $B$ of $I(p_0)$. Then
+$n\langle\hat B_n(\hat\beta_n - \beta_0), \hat\beta_n - \beta_0\rangle$ converges in distribution to
+the chi-square law with $|\kappa|$ degrees of freedom. The companion result
+`inner_nbCoefBlock_nbRegFisherInfo` gives the closed form of $B$. -/
 theorem tendstoInDistribution_coefWaldStatistic_nbJointMLE_randomDesign
     {μX : Measure (κ → ℝ)} [SFinite μX] {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)

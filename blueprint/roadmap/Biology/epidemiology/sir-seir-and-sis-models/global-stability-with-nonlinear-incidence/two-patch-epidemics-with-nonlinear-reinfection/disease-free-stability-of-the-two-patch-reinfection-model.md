@@ -26,7 +26,7 @@ Both $\lambda_{3\pm}<0$ iff $\eta_{ur}+\eta_{ru}<0$ and $\delta_{ru}\delta_{ur}<
 
 ## Proof depends on
 
-- [Hurwitz criterion for $2 \times 2$ real matrices](../../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/hurwitz-criterion-for-two-by-two-matrices.md)
+- [Hurwitz criterion for $2 \times 2$ real matrices](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md)
 - [Lyapunov's indirect method (linearized stability), conditional decay form](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md)
 
 ## Sources

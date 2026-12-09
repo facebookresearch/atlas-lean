@@ -328,8 +328,8 @@ private theorem prime_modEq_of_dvd_lucasV (L : LucasSequenceParams) (p : ℕ) [F
     · rw [hδ] at hk ⊢
       exact ⟨-i - 1, by linear_combination hk - 2 * hkj⟩
 
-/-- Every strong Lucas pseudoprime is an Euler–Lucas pseudoprime. -/
-private theorem isEulerLucasPseudoprime_of_strong (L : LucasSequenceParams) (N : ℕ)
+-- Every strong Lucas pseudoprime is an Euler–Lucas pseudoprime.
+public theorem isEulerLucasPseudoprime_of_strong (L : LucasSequenceParams) (N : ℕ)
     (h : IsStrongLucasPseudoprime L N) : IsEulerLucasPseudoprime L N := by
   obtain ⟨hNodd, hN1, hNprime, hgcd, s, d, hd, hsd, hcase⟩ := h
   refine ⟨hNodd, hN1, hNprime, hgcd, ?_⟩

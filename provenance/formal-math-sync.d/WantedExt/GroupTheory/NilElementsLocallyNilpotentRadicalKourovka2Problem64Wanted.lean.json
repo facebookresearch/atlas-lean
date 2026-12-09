@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NilElementsLocallyNilpotentRadicalKourovka2Problem64Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9acbe932fe82228216fdd42c5755811a8deb1d737b84c7dfad9478fc7930eb42", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "101b2292580fbfcc4af140b117d075a86e80e575988d2439b6f13363d456c175"}
+  ]
+}

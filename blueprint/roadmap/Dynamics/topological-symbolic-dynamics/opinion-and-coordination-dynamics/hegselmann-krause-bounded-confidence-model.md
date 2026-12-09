@@ -20,7 +20,7 @@ Equivalently, $x(t + 1) = A(x(t))\, x(t)$, where $A(x)$ is the state-dependent r
 
 ## Depends on
 
-- [DeGroot opinion dynamics](../../../Probability/not-yet-classified/part-04/de-groot/degroot-opinion.md)
+- [DeGroot opinion dynamics](de-groot/degroot-opinion.md)
 
 ## Proof depends on
 

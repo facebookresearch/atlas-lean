@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.ZeroDensityCycleLengthsErdosProblem72Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #72, https://www.erdosproblems.com/72 (status PROVED).
-UnsolvedMath record UM-30006711 (`EP-72`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006711 (`EP-72`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Density is natural density (`Set.HasDensity`, MathlibExt). Average degree `≥ c` on `n` vertices is
 `c n ≤ 2 |E(G)|`; cycles are `Walk.IsCycle`, whose lengths are at least `3`. Compared with the

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/FourCliqueFiveColoursErdosProblem136Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "18e7c115a52c01c850ccf12d62d80dfdda6ba3cca2f7b4c23348bf158895c4b5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "66da0067d032b31505f5ddda9d64b2316d37f020c45c039a3e4cb820a36dc884"}
+  ]
+}
