@@ -1,7 +1,7 @@
 # Closed-loop model of respiratory rhythm, lung oxygen and chemosensory feedback
 
 A single bursting pacemaker unit of the pre-Bötzinger complex drives the lungs, and arterial oxygen feeds back on its
-excitatory drive. The central pattern generator has membrane potential $V$ and gating variables $n$, $h$:
+excitatory drive. All the equations below hold on the states with $vol_L > 0$ and $Pa_{O_2} > 0$ (a page restriction, needed for the equations to be defined). The central pattern generator has membrane potential $V$ and gating variables $n$, $h$:
 
 $$C \frac{dV}{dt} = -I_K - I_{NaP} - I_{Na} - I_L - I_{tonic}, \qquad \frac{dn}{dt} = \frac{n_\infty(V) - n}{\tau_n(V)}, \qquad \frac{dh}{dt} = \frac{h_\infty(V) - h}{\tau_h(V)},$$
 
@@ -14,7 +14,7 @@ $vol_L$ follow
 
 $$\frac{d\alpha}{dt} = r_a [T](1 - \alpha) - r_d \alpha, \qquad [T] = \frac{T_{max}}{1 + \exp[-(V - V_T)/K_p]}, \qquad \frac{d}{dt} vol_L = E_1 \alpha - E_2 (vol_L - vol_0).$$
 
-The alveolar and arterial oxygen partial pressures $PA_{O_2}$ and $Pa_{O_2}$ satisfy, while $vol_L > 0$ and $Pa_{O_2} > 0$ (a page restriction, needed for the equations to be defined),
+The alveolar and arterial oxygen partial pressures $PA_{O_2}$ and $Pa_{O_2}$ satisfy
 
 $$\frac{d}{dt} PA_{O_2} = \frac{P_{ext}O_2 - PA_{O_2}}{vol_L}\Bigl[\frac{d}{dt} vol_L\Bigr]_+ - \frac{PA_{O_2} - Pa_{O_2}}{\tau_{LB}}, \qquad \frac{d}{dt} Pa_{O_2} = \frac{J_{LB} - J_{BT}}{\zeta\bigl(\beta_{O_2} + \eta\, \partial Sa_{O_2}/\partial Pa_{O_2}\bigr)},$$
 
@@ -34,11 +34,11 @@ Here $C$, the conductances, $r_a$, $r_d$, $T_{max}$, $K_p$, $E_1$, $E_2$, $vol_0
 $\beta_{O_2}$, $M$, $\phi$, $\sigma_g$ and the gas constant $R$ and body temperature $T_{body}$ are positive constants (page restriction; the source gives positive values),
 $P_{ext}O_2$ is the inspired oxygen partial pressure, and $M$ is the metabolic oxygen demand.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Hill response function](../../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md), for hemoglobin saturation with positive pressure, half-saturation constant and exponent
-
-## Proof depends on
 
 ## Sources
 

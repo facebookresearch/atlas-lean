@@ -1,10 +1,10 @@
 # Supervised principal component analysis by HSIC maximization
 
-Let $X \in \mathbb{R}^{p \times n}$ hold $p$ features (genes) for $n$ cells, let $L \in \mathbb{R}^{n \times n}$ be a symmetric cell–cell kernel encoding a response (for example similarities from a multimodal neighbour graph), and let $H = I_n - \frac{1}{n} e e^{\top}$ be the centring matrix, $e = (1, \dots, 1)^{\top}$. The Hilbert–Schmidt Independence Criterion of two $n \times n$ kernels is
+Let $X \in \mathbb{R}^{p \times n}$ hold $p$ features (genes) for $n \ge 2$ cells, let $L \in \mathbb{R}^{n \times n}$ be a symmetric cell–cell kernel encoding a response (for example similarities from a multimodal neighbour graph), and let $H = I_n - \frac{1}{n} e e^{\top}$ be the centring matrix, $e = (1, \dots, 1)^{\top}$. The Hilbert–Schmidt Independence Criterion of two $n \times n$ kernels is
 
 $$\mathrm{HSIC}(K, L) = \frac{1}{(n-1)^2} \operatorname{tr}(K H L H).$$
 
-For a projection $U \in \mathbb{R}^{p \times d}$ with $U^{\top} U = I_d$, the linear kernel of the projected data is $K = (U^{\top} X)^{\top} U^{\top} X$, and
+For $d \le p$ and a projection $U \in \mathbb{R}^{p \times d}$ with $U^{\top} U = I_d$, the linear kernel of the projected data is $K = (U^{\top} X)^{\top} U^{\top} X$, and
 
 $$\mathrm{HSIC}(K, L) = \frac{1}{(n-1)^2} \operatorname{tr}\!\left(U^{\top} X H L H X^{\top} U\right).$$
 
@@ -12,13 +12,9 @@ $$\mathrm{HSIC}(K, L) = \frac{1}{(n-1)^2} \operatorname{tr}\!\left(U^{\top} X H 
 
 $$\max_{U^{\top} U = I_d} \operatorname{tr}(U^{\top} Q U) = \sum_{j=1}^{d} \lambda_j,$$
 
-attained at $U = [u_1, \dots, u_d]$. The maximizer is unique up to right multiplication by an orthogonal $d \times d$ matrix when $\lambda_d > \lambda_{d+1}$. If $L$ is positive semidefinite, so is $Q$, and all $\lambda_j \ge 0$.
+attained at $U = [u_1, \dots, u_d]$. When $0 < d < p$ and $\lambda_d > \lambda_{d+1}$, every maximizer is $[u_1, \dots, u_d] R$ for some orthogonal $d \times d$ matrix $R$. If $L$ is positive semidefinite, so is $Q$, and all $\lambda_j \ge 0$.
 
 The columns of $U$ are gene loadings of components that maximally depend, in the HSIC sense, on the structure in $L$.
-
-## Proof sketch
-
-Since $\operatorname{tr}(KHLH)$ with $K = X^{\top} U U^{\top} X$ equals $\operatorname{tr}(U^{\top} X H L H X^{\top} U)$ by cyclicity of the trace, the problem is a trace maximization over the Stiefel manifold, solved by Ky Fan's maximum principle. With $L = I_n$ the matrix $Q$ is $(n-1)$ times the sample covariance of the features and the procedure reduces to ordinary PCA, so supervision enters only through $L$. Positive semidefiniteness of $Q$ follows from $Q = (X H) L (X H)^{\top}$ because $H$ is symmetric. In multimodal reference mapping, $L$ is built from the weighted nearest neighbour graph, so the transcriptomic components are chosen to reproduce structure defined jointly by RNA and protein.
 
 ## Sources
 
