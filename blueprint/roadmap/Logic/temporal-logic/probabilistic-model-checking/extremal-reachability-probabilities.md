@@ -8,6 +8,11 @@ the infimum and supremum being taken over all adversaries. The *qualitative* set
 
 ## Depends on
 
+- [MDP](mdp.md)
+- [Adversary](adversary.md)
+
+## Proof depends on
+
 - [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
 
 ## Sources

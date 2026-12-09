@@ -8,8 +8,13 @@ where $c$ is an atomic proposition, ${\bowtie} \in \{\le, <, \ge, >\}$, $p \in [
 
 ## Depends on
 
-- [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
+- [MDP](mdp.md)
+- [Adversary](adversary.md)
 - [Discrete-time Markov chains](discrete-time-markov-chains.md)
+
+## Proof depends on
+
+- [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
 
 ## Sources
 
