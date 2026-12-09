@@ -4,7 +4,11 @@ Under the fragile breakage model, genome rearrangements reuse a limited set of f
 
 - [Borel law for breakpoint-graph cycles under random DCJs](borel-law-for-breakpoint-graph-cycles-under-random-dcjs.md)
 - [Estimating the true DCJ distance from the ratio of DCJ distance to breakpoints](estimating-the-true-dcj-distance-from-the-ratio-of-dcj-distance-to-breakpoints.md)
-- [k-break distances and lower bounds on breakpoint reuse](k-break-distances-and-lower-bounds-on-breakpoint-reuse.md)
+- [2-break distance between circular genomes](2-break-distance-between-circular-genomes.md)
+- [3-break distance between circular genomes](3-break-distance-between-circular-genomes.md)
+- [Lower bound on breaks made by a k-break series](lower-bound-on-breaks-made-by-k-break-series.md)
+- [Number of 3-breaks given t complete 3-breaks](number-of-3-breaks-given-t-complete-3-breaks.md)
+- [Breaks lower bound with t complete 3-breaks](breaks-lower-bound-with-t-complete-3-breaks.md)
 - [Estimating the rate of transpositions from breakpoint graphs](estimating-the-rate-of-transpositions-from-breakpoint-graphs/README.md)
 - [Expected breakpoints after random DCJ operations](expected-breakpoints-after-random-dcj-operations.md)
 - [DCJ breakpoint cycles versus random transpositions](dcj-breakpoint-cycles-versus-random-transpositions.md)

@@ -10,7 +10,11 @@ Moreover, among the $4^m$ assignments of $m$ positions forming a connected compo
 
 ## Depends on
 
-- [Treewidth-parameterized Boltzmann sampling of multi-target RNA designs](treewidth-parameterized-boltzmann-sampling-of-multi-target-rna-designs.md)
+- [Treewidth FPT Boltzmann sampling of RNA designs](treewidth-fpt-boltzmann-sampling-of-rna-designs.md)
+- [Component-bounded precomputation for RNA designs](component-bounded-precomputation-for-rna-designs.md)
+- [Expected feature decreases in its weight](expected-feature-decreases-in-its-weight.md)
+- [Convex weight calibration for target energies](convex-weight-calibration-for-target-energies.md)
+- [Multidimensional Boltzmann sampling of designs](multidimensional-boltzmann-sampling-of-designs.md)
 
 ## Expansion
 
