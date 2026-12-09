@@ -95927,6 +95927,7 @@
 "MathlibExt.Analysis.PDE.EllipticRegularityWanted.IsWeakSolutionOn": "d4969101a1294db6",
 "MathlibExt.Analysis.PDE.EllipticRegularityWanted.MemH10On": "a420a21a2771d470",
 "MathlibExt.Analysis.PDE.EllipticRegularityWanted.MemH1On": "c360e63fac7dbda0",
+"MathlibExt.Analysis.PDE.EllipticRegularityWanted.caccioppoli_energy_inequality": "4820cb7378cb13e9",
 "MathlibExt.Analysis.PDE.EllipticRegularityWanted.existsUnique_weakSolution_poisson": "e9569a1de9d05ea2",
 "MathlibExt.Analysis.PDE.EllipticRegularityWanted.interior_H2_regularity": "d5ed0272bf755e27",
 "MathlibExt.Analysis.PDE.EllipticRegularityWanted.interior_H2_regularity_hypotheses_laplacian": "5f675701af01a509",

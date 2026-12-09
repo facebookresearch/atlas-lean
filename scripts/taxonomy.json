@@ -25460,6 +25460,7 @@
   "WantedExt/Analysis/BergmanCyclicityWanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Bergman space"},
   "WantedExt/Analysis/BeurlingAhlforsWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Beurling–Ahlfors transform"},
   "WantedExt/Analysis/CKMRVInterpolationWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Fourier interpolation in dimensions 8 and 24"},
+  "WantedExt/Analysis/CaccioppoliWanted": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of elliptic equations"},
   "WantedExt/Analysis/Calculus/GreensTheoremWanted": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Green's theorem"},
   "MathlibExt/Analysis/Calculus/MonotoneDiscontinuousDeriv": {"to": "Analysis/real-functions/differential-calculus", "title": "Monotone function with discontinuous derivative"},
   "WantedExt/Analysis/Calculus/NewtonMethodGlobalConvergenceWanted": {"to": "Analysis/numerical-analysis", "title": "Newton's method"},
