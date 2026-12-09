@@ -36,7 +36,7 @@ $(t_1 - t_2)^2 > (\alpha_1 - \alpha_2)^2$.
 
 The proof uses the market shares of the two-sided Hotelling duopoly and, for the profit comparison, the equilibrium of platform competition with single-homing, both listed under Depends on, together with:
 
-- [Fermat's theorem](../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-rule.md)
+- [Fermat's theorem at a local maximum](../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-rule.md)
 - [Stationary points of convex functions are global minimizers](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/is-min-on-of-has-fderiv-at-eq-zero.md)
 
 ## Sources

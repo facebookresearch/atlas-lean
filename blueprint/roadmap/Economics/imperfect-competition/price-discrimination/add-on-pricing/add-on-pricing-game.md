@@ -31,5 +31,5 @@ None.
 
 ## Sources
 
-- G. Ellison, "A model of add-on pricing", *Quarterly Journal of Economics* 120(2):585–637, 2005, <https://doi.org/10.1162/0033553053970151>, Section II: the model and utilities, pp. 591–592, the timelines of Figure I (p. 592) with footnote 10,
+- G. Ellison, "A model of add-on pricing", *Quarterly Journal of Economics* 120(2):585–637, 2005, <https://doi.org/10.1093/qje/120.2.585>, Section II: the model and utilities, pp. 591–592, the timelines of Figure I (p. 592) with footnote 10,
   and the solution concept, p. 593.
