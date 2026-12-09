@@ -16,9 +16,10 @@ import Mathlib.Tactic.NormNum
 # Tests for Rachford–Rice monotonicity
 
 These applications of `Domains.Chemistry.rachford_rice_monotonicity` check strict
-decrease, negative derivatives, an interior root and its uniqueness, each endpoint
-root, and absence of an interior root for positive two-component feeds. The degenerate
-case includes a zero-feed component with a nonunit ratio and covers every real argument.
+decrease on `[0, 1]`, negative derivatives, an interior root and its uniqueness, each endpoint
+root, and absence of an interior root for positive two-component feeds with a nonunit
+equilibrium ratio. The degenerate case includes a zero-feed component with a nonunit ratio
+and covers every real argument.
 
 ## Reference
 
