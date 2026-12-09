@@ -249,7 +249,7 @@ is "not a number", it only checks that all three agree on that.
 ### Moving to new versions of Lean and Mathlib
 
 A *bump* moves ATLAS to new releases of Lean, Mathlib, CSLib and Physlib at
-once ([BUMPS.md](../BUMPS.md)). Besides the bump guard above, two workflows help.
+once ([version-bumps.md](../version-bumps.md)). Besides the bump guard above, two workflows help.
 
 **Bump pinned Lean/Mathlib release**
 ([`bump-pinned-release.yml`](../../.github/workflows/bump-pinned-release.yml))
@@ -266,7 +266,7 @@ scratch: the build of the bump to Lean v4.36.0 took 316 minutes, close to the
 six-hour limit. A maintainer starts it by hand for a version of the bump they
 reviewed: first as soon as the bump passes the guard, again after bringing in
 the latest `main`, and last for the version that will be queued
-([BUMPS.md](../BUMPS.md)). It runs on a large machine, where a build from scratch
+([version-bumps.md](../version-bumps.md)). It runs on a large machine, where a build from scratch
 that takes hours on a standard machine took 49 minutes on 24 November 2026, and
 saves the result where the bump's own checks and the merge groups find it.
 

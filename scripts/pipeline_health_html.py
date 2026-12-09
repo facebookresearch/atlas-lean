@@ -440,7 +440,8 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
     if waiting:
         side += ('<div class="panel"><h3>Approved, not queued: why</h3><p class="sub">Open pull requests out of the '
                  'queue with green CI and a standing approval of their exact head, by the first thing GitHub shows that '
-                 'stands between them and the queue under CONTRIBUTING.md and <code>scripts/queue/preflight.py</code> '
+                 'stands between them and the queue under docs/infra/merging.md and '
+                 '<code>scripts/queue/preflight.py</code> '
                  '(leaving out preflight\'s missing Codex verdict, which every pull request has while Codex gives '
                  'none).</p>'
                  + table(["What stands in the way", "PRs"], [[esc(k), v] for k, v in waiting["reasons"].items()])
