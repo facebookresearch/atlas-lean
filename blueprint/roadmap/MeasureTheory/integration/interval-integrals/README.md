@@ -4,6 +4,7 @@
 - [Abel's inequality, endpoint form](le-interval-integral-mul-of-monotone-on-2.md)
 - [Abel's inequality, right-limit form](le-interval-integral-mul-of-monotone-on-3.md)
 - [Abel's inequality at the right limit](le-interval-integral-mul-of-monotone-on-4.md)
+- [A continuous function with an affine primitive is constant](eq-on-icc-of-integral-eq-affine.md)
 - [A function of the integer part is interval integrable](interval-integrable-comp-nat-floor.md)
 - [The integral of a function of the integer part over `(n, n + 1)`](integral-comp-nat-floor-succ.md)
 - [The integral of a function of the integer part up to a natural number](integral-comp-nat-floor-eq-sum.md)

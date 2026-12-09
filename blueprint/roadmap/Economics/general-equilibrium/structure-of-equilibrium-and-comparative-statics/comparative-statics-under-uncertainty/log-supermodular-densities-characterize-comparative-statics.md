@@ -2,6 +2,20 @@
 
 In the [stochastic monotone comparative statics problem](stochastic-monotone-comparative-statics-problem.md), let $f : S \times \Theta \to \mathbb{R}$ be nonnegative, bounded and measurable, with each $f(\cdot\,;\theta)$ $\mu$-integrable (footnote 7 of the source assumes the integrability that its integrals need), and suppose that $n \ge 2$ if $m \ge 2$, where $n$ and $m$ are the numbers of coordinates of $X$ and of $S$.
 
+A nonnegative function $h$ on a product of subsets of the real line is *log-supermodular* if, for every pair $y,y'$ in its domain,
+
+$$h(y\vee y')h(y\wedge y')\ge h(y)h(y').$$
+
+Here joins and meets are coordinatewise. For nonnegative $f$, log-supermodularity in $(s,\theta)$ $\mu$-almost everywhere means that for each $\theta,\theta'\in\Theta$,
+
+$$f(s\vee s';\max(\theta,\theta'))f(s\wedge s';\min(\theta,\theta'))\ge f(s;\theta)f(s';\theta')$$
+
+for $(\mu\otimes\mu)$-almost every $(s,s')\in S\times S$. For a nonnegative utility $u:X\times S\to\mathbb R$, log-supermodularity $\mu$-almost everywhere means that for each $x,x'\in X$,
+
+$$u(x\vee x',s\vee s')u(x\wedge x',s\wedge s')\ge u(x,s)u(x',s')$$
+
+for $(\mu\otimes\mu)$-almost every $(s,s')\in S\times S$.
+
 **Theorem.** The following are equivalent:
 
 1. (MCS) holds for every bounded measurable $u : X \times S \to \mathbb{R}_+$ that is log-supermodular $\mu$-almost everywhere;

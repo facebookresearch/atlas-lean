@@ -1,3 +1,4 @@
 # Quadratic
 
-The observed quadratic form, before any summary-statistic representation.
+The quadratic form $y^\top A y$ of the phenotype vector $y$ under the matrix $A$, before any
+summary-statistic representation.

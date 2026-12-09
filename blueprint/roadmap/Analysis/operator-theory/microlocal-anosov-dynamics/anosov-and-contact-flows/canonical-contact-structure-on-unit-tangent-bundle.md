@@ -20,16 +20,7 @@ $$
 \alpha_{(x,v)}(\xi) := g_x\bigl(v,\, d\pi_{(x,v)}(\xi)\bigr) \qquad (\xi \in T_{(x,v)} SM).
 $$
 
-## Depends on
-
-- [Unit tangent bundle of a Riemannian manifold](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/unit-tangent-bundle.md)
-- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. P. Paternain, *Geodesic Flows*, Progress in Mathematics 180, Birkhäuser, 1999, §1.3, [DOI: 10.1007/978-1-4612-1600-1](https://doi.org/10.1007/978-1-4612-1600-1).
-- G. P. Paternain, M. Salo, and G. Uhlmann, *Geometric Inverse Problems: With Emphasis on Two Dimensions*, Cambridge University Press, 2023, §3.5, [DOI: 10.1017/9781009039901](https://doi.org/10.1017/9781009039901).
+- G. P. Paternain, M. Salo, and G. Uhlmann, *Geometric Inverse Problems: With Emphasis on Two Dimensions*, Cambridge University Press, 2023, §3.6, [DOI: 10.1017/9781009039901](https://doi.org/10.1017/9781009039901).

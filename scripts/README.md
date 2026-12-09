@@ -38,29 +38,17 @@ package cannot enter the root build through a glob, dependency, or extra target.
 The approved `theorem_wanted` and `def_wanted` source forms are enforced in
 review using `docs/contributing/reviewing.md` and the pull request checklist.
 
-For a read-only source/report inventory of the archived v1 books, see
-[`INVENTORY.md`](INVENTORY.md). It records historical metadata and source
-identity without scanning or compiling Lean.
-
-For AlgebraNotes' compact, non-accepted migration ledger and identity validator,
-see [`blueprint/migrations/README.md`](../blueprint/migrations/README.md).
-
 For the regular quality review, which scores a sample of public statements on faithfulness,
 tactics, Mathlib conventions and code quality with an LLM judge, see
-[`quality_review/RUBRICS.md`](quality_review/RUBRICS.md) and `scripts/quality_review.py --help`.
-The judge is fixed to GPT-6.2 Sol, with no fallback. Run it on Linux with Codex CLI
+[`quality_review/RUBRICS.md`](quality_review/RUBRICS.md) and
+`scripts/llm_metrics.py statement-quality --help`. The judge is fixed to GPT-6.2 Sol, with no fallback. Run it on Linux with Codex CLI
 and access to `gpt-6.2-sol`. It checks the source-only shell sandbox before judging.
 `cost_usd` is `null` because the CLI does not report a dollar amount. Keep the first
 Sol run separate from earlier Sonnet runs when comparing scores over time.
 Its tests run in preflight; repository CI never calls the judge.
 
-`scripts/llm_metrics.py` is the self-contained successor of both scripts, one subcommand per metric:
-`llm_metrics.py statement-quality ...` (as `quality_review.py`) and `llm_metrics.py tau-ceti prepare|judge|report ...`
-(as `quality_eval.py`), with the same options, judges and outputs. It imports neither script. Both scripts stay
-until the switch; until then, make a change to a metric in both places.
-
 For the reproducible, opt-in Tau Ceti quality evaluation of maintained Atlas
-libraries, see [`QUALITY_EVAL.md`](QUALITY_EVAL.md). Its deterministic tests run
+libraries (`scripts/llm_metrics.py tau-ceti prepare|judge|report`), see [`QUALITY_EVAL.md`](QUALITY_EVAL.md). Its deterministic tests run
 in preflight; model inference is never launched by repository CI.
 
 For the pull-request pipeline health report (where pull requests wait, why throughput
@@ -106,9 +94,3 @@ taxonomy keep every row and entry that neither side removed. Pushed, the merge i
 that docs/infra/merging.md (How PRs merge) requires of any head, and the proof file is the evidence for that review. The
 exit status is 0 when resolved, 2 when refused, 3 when there is no conflict and 4 when a check failed; see
 `scripts/remerge_bookkeeping.py --help`.
-
-For opt-in import optimization, see [`import_optimizer/README.md`](import_optimizer/README.md).
-The inventory generator and optimizer use the pinned Lean tools, compile isolated
-candidates, and compare owned declarations before saving patches. They never apply
-those patches to library sources. Python regressions run in preflight; native
-optimization and its smoke test are explicit commands, not CI-wide import rewrites.

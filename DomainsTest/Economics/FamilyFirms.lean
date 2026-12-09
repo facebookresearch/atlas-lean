@@ -61,15 +61,15 @@ example : managerPayoff 2 (1 / 2) (1 / 2) (1 / 4) = 3 / 2 ∧
   have h := founderManagement_payoffs_and_monitoring (1 / 2) 1 2 3 (1 / 2) 4
     (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)
-  have hm := h.2.2.2.1 (1 / 2) (by norm_num) (1 / 4) (by norm_num)
+  have hm := h.2.2.2.1 (1 / 2) (by norm_num) (1 / 4) (by norm_num) (by norm_num) (by norm_num)
   have hp := h.2.2.2.2.1 (1 / 4) (by norm_num)
-  have haccept := hp.1.mpr (by norm_num)
+  have haccept := (hp.1 (by norm_num)).mpr (by norm_num)
   have hwelfare := hp.2.1 haccept
   have habove := h.2.2.2.2.2.1 (3 / 4) (by norm_num)
   have hnegative := founderManagement_payoffs_and_monitoring (1 / 2) 1 2 3 (1 / 2) 4
     (-1) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)
-  have hreject := (hnegative.2.2.2.2.1 (1 / 4) (by norm_num)).1
+  have hreject := (hnegative.2.2.2.2.1 (1 / 4) (by norm_num)).1 (by norm_num)
   norm_num at hm hwelfare habove
   refine ⟨hm, haccept, hwelfare, hp.2.2, ?_, ?_⟩
   · simpa only [neg_div] using habove

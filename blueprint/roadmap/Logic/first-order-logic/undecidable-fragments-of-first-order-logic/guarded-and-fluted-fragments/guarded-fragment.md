@@ -2,21 +2,9 @@
 
 The guarded fragment restricts first-order quantification to the bounded forms $\forall \bar{y}\,(G \to \varphi)$ and $\exists \bar{y}\,(G \wedge \varphi)$, where the guard $G$ is an atom containing all free variables of $\varphi$; its extensions declare some binary relations transitive or functional.
 
-**Definition.** Over a relational signature with equality, the *guarded fragment* $\mathrm{GF}$ is the least set of formulas that contains all atomic formulas, is closed under $\neg$, $\vee$, $\wedge$ and $\to$, and contains $\forall \bar{y}\,(G \to \varphi)$ and $\exists \bar{y}\,(G \wedge \varphi)$ whenever $\varphi \in \mathrm{GF}$ and $G$ is an atomic formula, the *guard*, containing all free variables of $\varphi$. For $k \geq 1$, $\mathrm{GF}^k$ is the set of $\mathrm{GF}$ formulas in which only $k$ distinct variables occur; for $k = 2$ the guarded quantifiers have the form $\forall u\,(G \to \varphi)$ and $\exists u\,(G \wedge \varphi)$ with $u \in \{x, y\}$ free in $G$, and equality may serve as a guard.
+**Definition.** Over a relational signature with equality, with variable names indexed by $\mathbb{N}$, the _guarded fragment_ $\mathrm{GF}$ is the least set of formulas that contains all atomic formulas, is closed under $\neg$, $\vee$, $\wedge$ and $\to$, and contains $\forall \bar{y}\,(G \to \varphi)$ and $\exists \bar{y}\,(G \wedge \varphi)$ whenever $\varphi \in \mathrm{GF}$ and $G$ is an atomic formula, the _guard_, containing all free variables of $\varphi$ and every quantified variable. Quantifier blocks are nonempty lists of distinct variable names; binding avoids capture, and bound names may be reused in nested scopes. For $k \geq 1$, $\mathrm{GF}^k$ consists of formulas admitting a guarded construction using one finite pool of at most $k$ distinct names, counting both bound and free names; for $k = 2$ we use the singleton-quantifier presentation, and choosing the pool $\{x,y\}=\{0,1\}$ gives guarded quantifiers of the form $\forall u\,(G \to \varphi)$ and $\exists u\,(G \wedge \varphi)$ with $u \in \{x, y\}$ free in $G$, and equality may serve as a guard.
 
-**Special relations.** In extensions of $\mathrm{GF}$ (or $\mathrm{GF}^k$) by *transitive relations*, some binary relation symbols are distinguished and required to denote transitive relations; their occurrence may be unrestricted, or, in $\mathrm{GF}$ *with transitive guards*, restricted to guard positions. In an extension by a *functional relation*, a distinguished binary relation symbol is required to denote a partial function (a *functionality statement*, Section 5.2 of Grädel's paper). Satisfiability (respectively finite satisfiability) asks whether a sentence has a model (a finite model) in which the distinguished symbols are interpreted as required.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-The guarded fragment was introduced by Andréka, van Benthem and Németi as a first-order counterpart of modal logics. It is decidable, in 2EXPTIME (Grädel), and has the finite model property and is invariant under guarded bisimulation. The transitivity axiom $\forall xyz\,(xTy \wedge yTz \to xTz)$ is not guarded, which is why transitivity is added as a semantic constraint.
+**Special relations.** In extensions of $\mathrm{GF}$ (or $\mathrm{GF}^k$) by _transitive relations_, some binary relation symbols are distinguished and required to denote transitive relations; their occurrence may be unrestricted, or, in $\mathrm{GF}$ _with transitive guards_, restricted to guard positions. In an extension by a _functional relation_, a distinguished binary relation symbol is required to denote a partial function (a _functionality statement_, Section 5.2 of Grädel's paper): each input has at most one output, without requiring an output to exist. Satisfiability (respectively finite satisfiability) asks whether a sentence in the chosen fragment has a nonempty model (a finite nonempty model), with domain in a fixed universe $\mathrm{Type}\,w$, in which the distinguished symbols are interpreted as required.
 
 ## Sources
 
