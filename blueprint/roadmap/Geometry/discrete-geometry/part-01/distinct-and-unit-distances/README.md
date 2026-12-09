@@ -37,4 +37,4 @@
 
 - [Counting ordered pairs in large pinned-distance fibers](large-pinned-fibers-weighted-count.md)
 
-- [Is there a power saving over the four-thirds planar unit-distance bound?](power-saving-unit-distance-bound.md)
+- [A proof roadmap for a planar unit-distance power saving](planar-unit-distance-power-saving/README.md)

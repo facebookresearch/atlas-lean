@@ -12,7 +12,7 @@
 - [Normalized univalent functions (the class $S$)](../successive-coefficients-of-starlike-functions/is-in-class-s.md)
 - [Spherical area of a plane set](spherical-area.md)
 - [Minimal spherical area of the image of a univalent function](minimal-spherical-area-of-univalent-imag.md)
-- [The image of the disc under a normalized univalent function has spherical area at least half the sphere](minimal-spherical-area-of-univalent-imag-2.md)
+- [Hayman–Lingham 6.78: the answer $2\pi$, attained only by the identity, as a statement](minimal-spherical-area-of-univalent-imag-2.md)
 - [Convex univalent functions](is-convex-univalent.md)
 - [Hadamard product of power series](hadamard-product.md)
 - [Pólya–Schoenberg conjecture](hadamard-product-of-convex-is-convex.md)
