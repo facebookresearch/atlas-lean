@@ -709,15 +709,15 @@ def render_chrome(plan: Plan, work: Path, mkdocs: list[str]) -> tuple[dict[str, 
     (docs / "SUMMARY.md").write_text(summary_markdown(plan), encoding="utf-8")
     config = work / "mkdocs.yml"
     config.write_text("\n".join([
-        f"INHERIT: {json.dumps(str(ROOT / 'mkdocs.yml'))}",
+        f"INHERIT: {json.dumps(str(ROOT / 'website' / 'mkdocs.yml'))}",
         f"docs_dir: {json.dumps(str(docs))}",
         f"site_dir: {json.dumps(str(built))}",
         "theme:",
         "  name: material",
-        f"  custom_dir: {json.dumps(str(ROOT / 'theme'))}",
+        f"  custom_dir: {json.dumps(str(ROOT / 'website' / 'theme'))}",
         "hooks:",
-        f"  - {json.dumps(str(ROOT / 'hooks' / 'title_only_search.py'))}",
-        f"  - {json.dumps(str(ROOT / 'hooks' / 'trim_pages.py'))}",
+        f"  - {json.dumps(str(ROOT / 'website' / 'hooks' / 'title_only_search.py'))}",
+        f"  - {json.dumps(str(ROOT / 'website' / 'hooks' / 'trim_pages.py'))}",
         "extra_css:",
         "  - stylesheets/blueprint.css",
         f"  - {STYLESHEET_PATH}",
@@ -2174,19 +2174,20 @@ def propose(before: dict[str, Owner], after: dict[str, Owner], modules: Collecti
 
 
 def site_name() -> str:
-    """The site's name, mkdocs.yml's `site_name`, which ends every page's title."""
+    """The site's name, website/mkdocs.yml's `site_name`, which ends every page's title."""
     try:
-        found = re.search(r"^site_name:\s*(.+?)\s*$", (ROOT / "mkdocs.yml").read_text(encoding="utf-8"), re.M)
+        found = re.search(r"^site_name:\s*(.+?)\s*$", (ROOT / "website" / "mkdocs.yml").read_text(encoding="utf-8"),
+                          re.M)
     except OSError:
         found = None
     return found.group(1).strip("\"'") if found else "ATLAS"
 
 
 def notice_page(notice: Notice) -> str:
-    """The notice at ``notice``'s route, in the form of the card pages' notices (hooks/card_pages.py, which
-    hooks/trim_pages.py publishes as a bare document): a heading and a plain relative link to the live page; when
-    automatic, a script that follows the link with `location.replace`, keeping the address's fragment when the link has
-    none, a refresh for a reader without JavaScript and the link as canonical; never indexed by a search engine."""
+    """The notice at ``notice``'s route, in the form of the card pages' notices (website/hooks/card_pages.py, which
+    website/hooks/trim_pages.py publishes as a bare document): a heading and a plain relative link to the live page;
+    when automatic, a script that follows the link with `location.replace`, keeping the address's fragment when the link
+    has none, a refresh for a reader without JavaScript and the link as canonical; never indexed by a search engine."""
     href = relative(notice.target, route_path(notice.index))
     noun = "section" if notice.kind == "group" else "page"
     heading = f"This {noun} moved" if notice.automatic else f"This {noun} was reorganised"

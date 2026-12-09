@@ -4,7 +4,7 @@ Let $A$, $L$, $r$, the number field $K$, the
 [Moret-Bailly model](../moret-bailly-models/moret-bailly-model.md) $(\pi \colon \mathcal{A} \to
 \operatorname{Spec} \mathcal{O}_K, i, \overline{\mathcal{L}}, \varphi, (\varepsilon_x)_{x \in
 A_{r^2}})$, the good choice $(i_x)$ and $\Gamma$ be as for the
-[isometric extension of the theta structure](isometric-extension-of-the-theta-structure.md), and
+[isometric extension of the theta structure](theta-structure-extends-isometrically.md), and
 let $\Theta \colon \mathcal{A}_K \to \mathbb{P}_K^{r^{2g} - 1}$ be the
 [theta embedding](../theta-structure.md) they define. Let $\overline{\mathcal{F}} = (\pi_*
 \overline{\mathcal{L}})^{\Gamma}$, a sub-$\mathcal{O}_K$-module of $\pi_*
@@ -53,7 +53,7 @@ formula.
 
 ## Depends on
 
-- [Isometric extension of the theta structure to a Moret-Bailly model](isometric-extension-of-the-theta-structure.md),
+- [Isometric extension of the theta structure to a Moret-Bailly model](theta-structure-extends-isometrically.md),
   for the setting and $\overline{\mathcal{F}}$
 - [Base-point multiplicities of a hermitian linear system](base-point-multiplicities.md), for
   $h_{\overline{\mathcal{L}}^{\otimes r^2}}$, $\beta_{\mathfrak{p}}$ and $\beta_\sigma$
@@ -68,7 +68,7 @@ formula.
   the comparison of $h_{\overline{\mathcal{L}}^{\otimes r^2}}$ and $h_{\overline{\mathcal{F}}}$
 - [Arakelov slope of a Moret-Bailly model](../moret-bailly-models/arakelov-slope-of-moret-bailly-models.md),
   for $\widehat{\deg}(\pi_* \overline{\mathcal{L}})$
-- [Isometric extension of the theta structure to a Moret-Bailly model](isometric-extension-of-the-theta-structure.md),
+- [Isometric extension of the theta structure to a Moret-Bailly model](theta-structure-extends-isometrically.md),
   for the isometry $\overline{\mathcal{F}} \to \pi_* \overline{\mathcal{L}}^{\otimes r^2}$
 - [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $\rho(L) =
   h^0(A, L) = 1$ when $\varphi_L$ is an isomorphism
