@@ -443,23 +443,21 @@ private theorem vm_le_vm {w : ℕ → ℕ → ℝ} (hw : IMono w) {a b c d : ℕ
 
 -- The rounding lemma for an interior bundle, between the knives at `p + sa` and `q + sb` of a
 -- vertex whose base positions are `p` and `q`.
-private theorem round_interior {w : ℕ → ℕ → ℝ} (hw : IMono w) (p q sa sb : ℕ) (o gl : Prop)
-    [Decidable o] [Decidable gl] (hsa : sa ≤ 1) (hsb : sb ≤ 1) (h10 : sa = 1 → sb = 0 → o)
-    (h01 : sa = 0 → sb = 1 → ¬ o) (hpq : p ≤ q) (ho : o → p + 1 ≤ q) (hgl : p % 2 = 1 → gl) :
-    vm w (p / 2 + if gl then 1 else 0)
-        (q / 2 + if p / 2 = q / 2 ∨ q % 2 = 1 ∨ (gl ∧ ¬(p % 2 = 1 ∧ q % 2 = 0 ∧ o)) then 1 else 0)
+private theorem round_interior {w : ℕ → ℕ → ℝ} (hw : IMono w) (p q sa sb : ℕ) (o gl gl' : Prop)
+    [Decidable o] [Decidable gl] [Decidable gl'] (hsa : sa ≤ 1) (hsb : sb ≤ 1)
+    (h10 : sa = 1 → sb = 0 → o) (h01 : sa = 0 → sb = 1 → ¬ o) (hpq : p ≤ q)
+    (ho : o → p + 1 ≤ q) (hgl : p % 2 = 1 → gl)
+    (hgl2 : gl' ↔ p / 2 = q / 2 ∨ q % 2 = 1 ∨ (gl ∧ ¬(p % 2 = 1 ∧ q % 2 = 0 ∧ o))) :
+    vm w (p / 2 + if gl then 1 else 0) (q / 2 + if gl' then 1 else 0)
       ≤ vhatI w (p + sa) (q + sb) ∧
-    vhatI w (p + sa) (q + sb) ≤
-      w (p / 2 + if gl then 1 else 0)
-        (q / 2 +
-          if p / 2 = q / 2 ∨ q % 2 = 1 ∨ (gl ∧ ¬(p % 2 = 1 ∧ q % 2 = 0 ∧ o)) then 1 else 0) := by
+    vhatI w (p + sa) (q + sb) ≤ w (p / 2 + if gl then 1 else 0) (q / 2 + if gl' then 1 else 0) := by
   unfold vhatI
   have hsa2 : sa = 0 ∨ sa = 1 := by omega
   have hsb2 : sb = 0 ∨ sb = 1 := by omega
-  by_cases hgl' : gl <;> by_cases ho' : o <;>
-    simp only [hgl', ho', ite_true, ite_false, true_and, and_true, false_and, and_false, or_false,
-      or_true, not_true_eq_false, not_false_eq_true, true_implies, implies_true, imp_false]
-      at h10 h01 ho hgl ⊢ <;>
+  by_cases hgl' : gl <;> by_cases ho' : o <;> by_cases hg2 : gl' <;>
+    simp only [hgl', ho', hg2, ite_true, ite_false, true_and, and_true, false_and, and_false,
+      or_false, or_true, not_true_eq_false, not_false_eq_true, true_implies, implies_true,
+      imp_false, true_iff, false_iff, not_or] at h10 h01 ho hgl hgl2 ⊢ <;>
     split_ifs <;>
     first
     | (constructor
@@ -471,10 +469,12 @@ private theorem round_interior {w : ℕ → ℕ → ℝ} (hw : IMono w) (p q sa 
          | exact vm_le hw (by omega))
 
 -- The rounding lemma for the left bundle, whose right knife is at `q + sb`.
-private theorem round_first {w : ℕ → ℕ → ℝ} (hw : IMono w) (q sb : ℕ) (hsb : sb ≤ 1) :
-    vm w 0 (q / 2 + if q % 2 = 1 then 1 else 0) ≤ w 0 ((q + sb) / 2) ∧
-    w 0 ((q + sb) / 2) ≤ w 0 (q / 2 + if q % 2 = 1 then 1 else 0) := by
-  split_ifs <;> exact ⟨vm_le hw (by omega), w_le hw (by omega)⟩
+private theorem round_first {w : ℕ → ℕ → ℝ} (hw : IMono w) (q sb : ℕ) (gl : Prop) [Decidable gl]
+    (hsb : sb ≤ 1) (hgl : gl ↔ q % 2 = 1) :
+    vm w 0 (q / 2 + if gl then 1 else 0) ≤ w 0 ((q + sb) / 2) ∧
+    w 0 ((q + sb) / 2) ≤ w 0 (q / 2 + if gl then 1 else 0) := by
+  by_cases hg : gl <;> simp only [hg, ite_true, ite_false, true_iff, false_iff] at hgl ⊢ <;>
+    exact ⟨vm_le hw (by omega), w_le hw (by omega)⟩
 
 -- The rounding lemma for the right bundle, whose left knife is at `p + sa`.
 private theorem round_last {w : ℕ → ℕ → ℝ} (hw : IMono w) (m p sa : ℕ) (gl : Prop) [Decidable gl]
@@ -714,5 +714,87 @@ private theorem IsChain.moves {Y : Fin (k + 1) → Fin (k + 2) → ℕ} (hY : Is
   omega
 
 end Chain
+
+section Round
+
+variable {k m : ℕ}
+
+-- Knife positions indexed by natural numbers.
+private def kn (V : Fin (k + 2) → ℕ) (l : ℕ) : ℕ := if h : l < k + 2 then V ⟨l, h⟩ else 0
+
+private theorem kn_of_lt (V : Fin (k + 2) → ℕ) {l : ℕ} (h : l < k + 2) : kn V l = V ⟨l, h⟩ := by
+  simp [kn, h]
+
+-- Knife `l` moves before knife `l + 1` along the chain.
+private def MovesFirst (Y : Fin (k + 1) → Fin (k + 2) → ℕ) (l : ℕ) : Prop :=
+  ∃ r, kn (Y r) l = kn (Y 0) l + 1 ∧ kn (Y r) (l + 1) = kn (Y 0) (l + 1)
+
+-- The good hidden by knife `l` goes to the bundle on the left of the knife.
+private def GoesLeft (P : ℕ → ℕ) (o : ℕ → Prop) : ℕ → Prop
+  | 0 => False
+  | 1 => P 1 % 2 = 1
+  | l + 2 => P (l + 1) / 2 = P (l + 2) / 2 ∨ P (l + 2) % 2 = 1 ∨
+      (GoesLeft P o (l + 1) ∧ ¬(P (l + 1) % 2 = 1 ∧ P (l + 2) % 2 = 0 ∧ o (l + 1)))
+
+private theorem goesLeft_of_odd (P : ℕ → ℕ) (o : ℕ → Prop) {l : ℕ} (hl : 0 < l)
+    (h : P l % 2 = 1) : GoesLeft P o l := by
+  match l, hl with
+  | 1, _ => exact h
+  | l + 2, _ => exact Or.inr (Or.inl h)
+
+open Classical in
+-- The cuts of the rounded division: bundle `j` is the interval `[cut j, cut (j + 1))`.
+private noncomputable def cut (k m : ℕ) (P : ℕ → ℕ) (o : ℕ → Prop) (l : ℕ) : ℕ :=
+  if l = 0 then 0 else if l = k + 1 then m else P l / 2 + if GoesLeft P o l then 1 else 0
+
+-- The corrected rounding lemma: at every vertex of the chain, every agent's virtual value of a
+-- bundle lies between the values of its rounded bundle before and after the removal of an end good.
+private theorem round_bundle {Y : Fin (k + 1) → Fin (k + 2) → ℕ} (hY : IsChain k m Y)
+    {w : ℕ → ℕ → ℝ} (hw : IMono w) (r j : Fin (k + 1)) :
+    vm w (cut k m (kn (Y 0)) (MovesFirst Y) j) (cut k m (kn (Y 0)) (MovesFirst Y) (j + 1)) ≤
+        vhat w (Y r) j ∧
+      vhat w (Y r) j ≤
+        w (cut k m (kn (Y 0)) (MovesFirst Y) j) (cut k m (kn (Y 0)) (MovesFirst Y) (j + 1)) := by
+  classical
+  set P := kn (Y 0) with hP
+  set o := MovesFirst Y with ho
+  have hstep : ∀ l, Y 0 l ≤ Y r l ∧ Y r l ≤ Y 0 l + 1 := fun l =>
+    ⟨hY.mono 0 r (Fin.zero_le _) l, hY.near 0 r l⟩
+  have hvr := hY.valid r
+  have hv0 := hY.valid 0
+  obtain ⟨j, hj⟩ := j
+  have hjc : (Fin.castSucc ⟨j, hj⟩ : Fin (k + 2)) = ⟨j, by omega⟩ := rfl
+  have hjs : (Fin.succ ⟨j, hj⟩ : Fin (k + 2)) = ⟨j + 1, by omega⟩ := rfl
+  have hPj : P j = Y 0 ⟨j, by omega⟩ := kn_of_lt _ _
+  have hPj1 : P (j + 1) = Y 0 ⟨j + 1, by omega⟩ := kn_of_lt _ _
+  -- The last knife sits at `2 * m`.
+  have hlast : ∀ r', Y r' ⟨k + 1, by omega⟩ = 2 * m := fun r' => (hY.valid r').2.1
+  by_cases hj0 : j = 0
+  · subst hj0
+    have hv : vhat w (Y r) ⟨0, hj⟩ = w 0 (Y r ⟨1, by omega⟩ / 2) := by
+      simp [vhat]
+    rw [hv]
+    by_cases hk : k = 0
+    · subst hk
+      have h1 : Y r ⟨1, by omega⟩ = 2 * m := hlast r
+      have hc0 : cut 0 m P o 0 = 0 := by simp [cut]
+      have hc1 : cut 0 m P o (0 + 1) = m := by simp [cut]
+      simp only [Fin.val_mk] at *
+      rw [h1, hc0, hc1, show 2 * m / 2 = m by omega]
+      exact ⟨vm_le hw (by omega), le_rfl⟩
+    · have hc0 : cut k m P o 0 = 0 := by simp [cut]
+      have hc1 : cut k m P o (0 + 1) = P 1 / 2 + if GoesLeft P o 1 then 1 else 0 := by
+        have : (1 : ℕ) ≠ k + 1 := by omega
+        simp only [cut, zero_add, one_ne_zero, this, ↓reduceIte]
+      simp only [Fin.val_mk]
+      rw [hc0, hc1]
+      have hP1 : P 1 = Y 0 ⟨1, by omega⟩ := kn_of_lt _ _
+      have h := hstep ⟨1, by omega⟩
+      have := round_first hw (P 1) (Y r ⟨1, by omega⟩ - P 1) (GoesLeft P o 1) (by omega)
+        Iff.rfl
+      rwa [show P 1 + (Y r ⟨1, by omega⟩ - P 1) = Y r ⟨1, by omega⟩ by omega] at this
+  · sorry
+
+end Round
 
 end MathlibExt.GameTheory.FairDivision.ConnectedEF1Path
