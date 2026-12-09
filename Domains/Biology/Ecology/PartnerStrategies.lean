@@ -28,7 +28,7 @@ gives the Nash property.
 
 ## Main results
 
-* `Domains.Biology.PartnerStrategies.linked_partner_forgiving_after_two_defections`:
+* `WantedExt.Biology.PartnerStrategiesWanted.linked_partner_forgiving_after_two_defections`:
   the linked partner above, proved from the characterizations of
   `Domains.Biology.Ecology.MultichannelPartnerStrategies`.
 
@@ -42,7 +42,7 @@ gives the Nash property.
 
 @[expose] public section
 
-namespace Domains.Biology.PartnerStrategies
+namespace WantedExt.Biology.PartnerStrategiesWanted
 
 open Domains.Biology.Ecology.MultichannelGameDistribution
 open Domains.Biology.Ecology.MultichannelPartnerStrategies
@@ -208,4 +208,4 @@ public theorem linked_partner_forgiving_after_two_defections (m : ℕ) (hm : 2 �
   · rw [hp10]
     exact hzr
 
-end Domains.Biology.PartnerStrategies
+end WantedExt.Biology.PartnerStrategiesWanted
