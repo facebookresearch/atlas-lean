@@ -75,6 +75,7 @@ Proof prerequisites:
 
 ## Sources
 
-- J. T. Tate, "Fourier analysis in number fields, and Hecke's zeta-functions" (PhD thesis, Princeton University, 1950), in *Algebraic Number Theory*, ed. J. W. S. Cassels and A. Fröhlich, Academic Press, 1967, pp. 305–347, §2.4–§2.5, Theorem 2.4.1.
-- D. Ramakrishnan and R. J. Valenza, *Fourier Analysis on Number Fields*, Graduate Texts in Mathematics 186, Springer, 1999, Chapter 7, §7.1, Theorem 7-3 and Proposition 7-4 ([DOI](https://doi.org/10.1007/978-1-4757-3085-2)).
-- D. Bump, *Automorphic Forms and Representations*, Cambridge Studies in Advanced Mathematics 55, Cambridge University Press, 1997, §3.1 (Tate's thesis, local functional equation) ([DOI](https://doi.org/10.1017/CBO9780511609572)).
+- B. Poonen, "Tate's thesis", lecture notes for MIT 18.786 (Spring 2015), https://math.mit.edu/~poonen/786/notes.pdf, §4: Def. 4.1 and §4.2 (local field, modulus), §4.3 (additive character), Def. 4.6–4.7 (Schwartz–Bruhat space, self-dual measure), §4.8 (multiplicative measure), Cor. 4.13 (exponent σ(χ)), Theorem 4.18(a) (convergence and holomorphy for Re s > −σ(χ)), (c) (Z/L entire), (e) (the functional equation with ε), and §4.7 (L-factors);
+- D. Prasad, "Lectures on Tate's thesis", ICTP school, July 2007, https://www.math.iitb.ac.in/~dprasad/ictptate.pdf, §3: Corollary 1 (ε has the form c·a^{-s}, c ≠ 0, a > 0) and the Remark after the unramified computation (Z/L ∈ ℂ[q^{±s}]);
+- J. Weinstein, "Lecture Notes: Tate's thesis" (MA843, Sept 19, 2011), http://math.bu.edu/people/jsweinst/Teaching/MA843/TatesThesis.pdf, §3 (the strip −σ(χ) < Re s < 1 − σ(χ) where both integrals converge);
+- J. Tate, Fourier analysis in number fields and Hecke's zeta-functions (thesis, 1950; in Cassels–Fröhlich 1967), as cited in Poonen's notes (introduction and §4); and D. Ramakrishnan and R. J. Valenza, *Fourier Analysis on Number Fields*, Chapter 7, as cited in those notes (§4).
