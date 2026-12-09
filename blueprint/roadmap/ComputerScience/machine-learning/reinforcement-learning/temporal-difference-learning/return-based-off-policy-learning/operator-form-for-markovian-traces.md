@@ -1,6 +1,6 @@
 # Operator form of the return-based operator for Markovian traces
 
-For a Markovian admissible trace $c(a,x)$, the return-based operator is $\mathcal{R}Q = Q + (I - \gamma P^{c\mu})^{-1}(T^\pi Q - Q)$, where $P^{c\mu}$ is the substochastic matrix that moves by the transition probabilities and weights the behaviour action by the trace.
+For a [Markovian](is-markovian.md) [admissible](is-admissible.md) trace $c(a,x)$, the return-based operator is $\mathcal{R}Q = Q + (I - \gamma P^{c\mu})^{-1}(T^\pi Q - Q)$, where $P^{c\mu}$ is the substochastic matrix that moves by the transition probabilities and weights the behaviour action by the trace.
 
 Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$, real rewards $r(x,a)$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. Let $\pi$ (target) and $\mu$ (behaviour) be stochastic policies and let $c : A \times X \to [0,\infty)$ define a Markovian trace $c_s = c(a_s, x_s)$, the same function at every time, admissible for $(\pi,\mu)$: $\mu(b \mid y)\, c(b,y) \le \pi(b \mid y)$ for all $y, b$. Define the operator on Q-functions
 
@@ -17,6 +17,9 @@ The identity uses that the trace is Markovian and time-homogeneous; for history-
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
 - [Causal trace](causal-trace.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Admissible causal trace](is-admissible.md)
+- [Markovian causal trace](is-markovian.md)
 
 ## Proof depends on
 
@@ -27,6 +30,7 @@ The identity uses that the trace is Markovian and time-homogeneous; for history-
 - [Causal trace](causal-trace.md)
 - [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
+- [Product of a causal trace along a trajectory](trace-prod.md)
 
 ## Expansion
 

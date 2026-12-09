@@ -12,7 +12,7 @@ $$\mathcal{R}Q(x,a) = Q(x,a) + \sum_{t \ge 0} \gamma^t\, \mathbb{E}^\mu_{x,a}\Bi
 
 The $t$-th expectation is a finite sum over histories of length $t+1$, and since $|\delta_t| \le \|r\| + (1+\gamma)\|Q\|$ the series is absolutely convergent. The source writes a single expectation of the whole series; here each time step contributes an expectation computed as a finite sum, and the definition is the absolutely convergent series of these numbers. The map $Q \mapsto \mathcal{R}Q$ is affine. With the Retrace(λ) trace it is the Retrace(λ) operator.
 
-The source defines $\mathcal{R}$ for arbitrary nonnegative coefficients; without a bound on the trace mass the series can diverge (for $\gamma > 0$, the constant trace $c_s = 2/\gamma$ with $r = 1$ and $Q = 0$ gives $\delta_t = 1$ and terms $\gamma^t \prod_{s \le t} c_s\, \delta_t = 2^t$), so the finiteness of $C$ is part of the definition here. Every admissible trace has $C \le 1/(1-\gamma)$, by [Admissible traces have bounded expected discounted mass](admissible-trace-products-mean-at-most-one.md).
+The source defines $\mathcal{R}$ for arbitrary nonnegative coefficients; without a bound on the trace mass the series can diverge (for $\gamma > 0$, the constant trace $c_s = 2/\gamma$ with $r = 1$ and $Q = 0$ gives $\delta_t = 1$ and terms $\gamma^t \prod_{s \le t} c_s\, \delta_t = 2^t$), so the finiteness of $C$ is part of the definition here. Every [admissible](is-admissible.md) trace has $C \le 1/(1-\gamma)$, by [Admissible traces have bounded expected discounted mass](admissible-trace-products-mean-at-most-one.md).
 
 ## Depends on
 
@@ -20,6 +20,8 @@ The source defines $\mathcal{R}$ for arbitrary nonnegative coefficients; without
 - [Causal trace](causal-trace.md)
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
+- [Product of a causal trace along a trajectory](trace-prod.md)
+- [Admissible causal trace](is-admissible.md)
 
 ## Proof depends on
 

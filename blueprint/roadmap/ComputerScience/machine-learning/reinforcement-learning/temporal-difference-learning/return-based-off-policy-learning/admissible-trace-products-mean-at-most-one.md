@@ -2,7 +2,7 @@
 
 For a causal trace admissible for $(\pi, \mu)$, its mean over the current action is at most $1$, and its expected discounted trace mass lies in $[1, 1/(1-\gamma)]$. In particular, the return-based operator is defined.
 
-Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. Let $\pi, \mu$ be stochastic policies and $c$ a causal trace admissible for $(\pi, \mu)$. Then for every pair $(x,a)$, every $t \ge 1$ and every history $h_t$ of length $t$,
+Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. Let $\pi, \mu$ be stochastic policies and $c$ a causal trace [admissible](is-admissible.md) for $(\pi, \mu)$. Then for every pair $(x,a)$, every $t \ge 1$ and every history $h_t$ of length $t$,
 
 $$\sum_{b \in A} \mu(b \mid x_t)\, c_t(b, h_t) \le 1, \qquad 1 \le C(x,a) \le \frac{1}{1-\gamma}.$$
 
@@ -13,6 +13,8 @@ The finite action sum is a version of the conditional expectation $\mathbb{E}^\m
 - [Causal trace](causal-trace.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
 - [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Admissible causal trace](is-admissible.md)
 
 ## Proof depends on
 
@@ -20,6 +22,7 @@ The finite action sum is a version of the conditional expectation $\mathbb{E}^\m
 - [Causal trace](causal-trace.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
 - [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
+- [Product of a causal trace along a trajectory](trace-prod.md)
 
 ## Expansion
 
