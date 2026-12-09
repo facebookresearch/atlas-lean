@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.AdaptiveKalmanLearningRate
+import Domains.Biology.Neuroscience.AdaptiveKalmanLearningRate
 
 /-!
 # Tests of the averaged adaptive Kalman learning-rate trade-off
@@ -17,7 +17,7 @@ The covariance budget `1 / 3` and one-step contraction budget `1 / 2` select the
 learning rate `1 / 2`, and the expected error contracts geometrically from a nonzero initial error.
 -/
 
-namespace DomainsTest.Biology.AdaptiveKalmanLearningRate
+namespace DomainsTest.Biology.Neuroscience.AdaptiveKalmanLearningRate
 
 open Matrix MeasureTheory ProbabilityTheory Filter Topology
 open WantedExt.Biology.AdaptiveKalmanLearningRateWanted
@@ -147,4 +147,4 @@ example (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure
   refine ⟨hmono, hanti, horder, ?_, ht.2.2.2.2.1, hnorm, hrec⟩
   exact hformula
 
-end DomainsTest.Biology.AdaptiveKalmanLearningRate
+end DomainsTest.Biology.Neuroscience.AdaptiveKalmanLearningRate
