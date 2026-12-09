@@ -1,6 +1,6 @@
 # Sharkovsky forcing theorem
 
-Let $I \subseteq \mathbb{R}$ be a nondegenerate interval and let $f : I \to I$ be continuous. If $f$ has a periodic point of minimal period $m \in \mathbb{Z}_{\ge 1}$, then for every positive integer $n$ with $m \succ_S n$ in the Sharkovsky order, $f$ also has a periodic point of minimal period $n$.
+Let `$I \subseteq \mathbb{R}$` be a nondegenerate interval and let `$f : I \to I$` be continuous. If `$f$` has a periodic point of minimal period `$m \in \mathbb{Z}_{\ge 1}$`, then for every positive integer `$n$` with `$m \succ_S n$` in the Sharkovsky order, `$f$` also has a periodic point of minimal period `$n$`.
 
 ## Statement
 
@@ -21,11 +21,13 @@ No differentiability, monotonicity, or invertibility of $f$ is required.
 
 Let $[a, b] \subseteq I$ be the compact convex hull of the $m$-cycle, and work with covering relations among the $m - 1$ elementary closed subintervals formed by partitioning $[a, b]$ at the $m$ orbit points (noting $f([a, b])$ need not stay inside $[a, b]$). Form the Markov transition digraph on these subintervals, with $J_r \to J_s$ whenever $f(J_r) \supseteq J_s$. By the intermediate value theorem, every closed loop of length $n$ in this digraph produces a fixed point of $f^n$; choosing a non-repetitive loop of minimal period $n$ (first proving the odd-period case $p \succ_S n$ for $p \ge 3$ odd via Stefan orbits, then passing to even periods via $f^2$) yields a point of minimal period $n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sharkovsky order on the positive integers](sharkovsky-order.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Sharkovsky order on the positive integers](sharkovsky-order.md)
 - [Li–Yorke theorem: period three implies all periods](../../low-dimensional-dynamics/li-yorke-period-three-implies-periods.md)
