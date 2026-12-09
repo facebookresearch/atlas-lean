@@ -161,7 +161,6 @@ def write_tree(root: Path, tag: str, *, tamper_toolchain=False, tamper_transitiv
     (root / "lakefile.toml").write_text('name = "fixture"\n\n' + requires + "\n")
     (root / "README.md").write_text(
         'badge Lean-v4.35.0 <img alt="Lean v4.35.0" /> end\n')
-    (root / "BACKPORTS.md").write_text("The repository now pins Mathlib and Lean `v4.35.0`.\n")
     direct = []
     for dep in config["deps"]:
         direct.append({

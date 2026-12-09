@@ -44,9 +44,10 @@ The unitary QFT acting on state vectors and phase estimation are not included he
 
 namespace MathlibExt.Quantum.QFTAmplitudes
 
-/-- The amplitude `ω ^ (j * k) * s` from input basis index `j` to output index `k`. With
-`ω = exp (2πi / N)` and `s = 1 / √N` these are the QFT matrix entries on `N` basis
-states. -/
+/-- **Quantum Fourier transform amplitude.** For a complex number `ω`, a real scale `s` and natural
+numbers `j` and `k`, `qftAmp ω s j k` is the scaled Fourier coefficient `ω ^ (j * k) * s`. With
+`ω = exp (2πi / N)` and `s = 1 / √N` these are the entries of the quantum Fourier transform matrix
+on `N` basis states. -/
 noncomputable def qftAmp (ω : ℂ) (s : ℝ) (j k : ℕ) : ℂ :=
   (ω ^ (j * k)) * s
 
