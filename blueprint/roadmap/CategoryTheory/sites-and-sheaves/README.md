@@ -4,6 +4,8 @@ Grothendieck topologies, sieves, coverages and pretopologies, sheaves on sites w
 category, sheafification, continuous and cocontinuous functors, dense subsites, the coherent and
 canonical topologies, hypercovers, points of sites and sheaf cohomology.
 
+For a concrete site, take the open subsets of a topological space with ordinary open covers. [Sheaves on Spaces](../../Topology/sheaves-on-spaces/README.md) starts with gluing continuous functions and relates that example to stalks and morphisms of sheaves.
+
 - [The topology induced on an over category](topology-on-an-over-category.md)
 - [The sheaf of morphisms between two sheaves](sheaf-of-morphisms-of-sheaves.md)
 - [The Čech complex of a presheaf](cech-complex-of-a-presheaf.md)

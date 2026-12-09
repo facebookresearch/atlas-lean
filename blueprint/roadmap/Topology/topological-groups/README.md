@@ -1,6 +1,12 @@
 # Topological groups
 
+## Mathematical overview
+
 Groups carrying a compatible topology: metrizability, profinite groups and profinite completions, and functions on locally compact groups.
+
+Start with continuity of the group operations, then study [metrizability](birkhoff-kakutani-metrization.md) and [profinite completion](profinite-completion-of-topological-groups/README.md). For a topological group, this completion uses the finite quotients by [open normal subgroups of finite index](profinite-completion-of-topological-groups/index-2.md). For algebraic questions on finite quotients, see [Groups](../../GroupTheory/profinite-and-topological-groups/README.md).
+
+## Contents
 
 - [Completion of topological groups](completion-of-topological-groups/README.md)
 - [Continuous general linear groups and kernel commutators](continuous-general-linear-groups-and-kernel-comm/README.md)
