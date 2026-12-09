@@ -27,7 +27,7 @@ reduces to `0 < E * S`.
 
 ## Main results
 
-- `WantedExt.Chemistry.water_removal_increases_solids_fraction_iff`: the
+- `PhyslibExt.Chemistry.water_removal_increases_solids_fraction_iff`: the
   final wet-basis solids fraction exceeds the initial fraction if and only
   if `S > 0` and `E > 0`.
 
