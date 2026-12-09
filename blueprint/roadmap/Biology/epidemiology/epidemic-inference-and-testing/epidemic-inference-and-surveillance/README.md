@@ -41,3 +41,4 @@ Estimation from epidemic data: reproduction numbers and intervention effects, of
 - [Reference measure of a coloured genealogy](genealogy-reference.md)
 - [Density of a coloured genealogy](genealogy-density.md)
 - [Epidemic inference and surveillance](correlated-cumulative-incidence.md)
+- [Explicit solution of the generalized-growth model](generalized-growth-explicit-solution.md)

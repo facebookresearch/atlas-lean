@@ -16,39 +16,9 @@ Then:
     \big[[a], [[b], [c]]\big] + \big[[b], [[c], [a]]\big] + \big[[c], [[a], [b]]\big] = 0.
     $$
 
-2. **Squared skew-symmetric identity.** For every $\omega \in \mathbb{R}^3$, $[\omega]^2 = \omega\omega^\top - \|\omega\|_2^2 I_3$ and $[\omega]^3 = -\|\omega\|_2^2 [\omega]$.
+2. **Squared skew-symmetric identity.** For every $\omega \in \mathbb{R}^3$, $[\omega]^2 = \omega\omega^\top - \|\omega\|_2^2 I_3$ and $[\omega]^3 = -\|\omega\|_2^2 [\omega]$, where $\|\omega\|_2^2 = \sum_{i=1}^3 \omega_i^2$.
 3. **Conjugation equivariance.** For every $R \in \mathrm{SO}(3)$ and every $\omega \in \mathbb{R}^3$, $R[\omega]R^\top = [R\omega]$.
-4. **Tangent space at the identity.** For every $C^1$ curve $R : (-\varepsilon, \varepsilon) \to \mathrm{SO}(3)$ with $R(0) = I_3$, $\dot R(0) \in \mathfrak{so}(3)$; more generally, $\dot R(t) R(t)^\top \in \mathfrak{so}(3)$ and $R(t)^\top \dot R(t) \in \mathfrak{so}(3)$ along every $C^1$ curve in $\mathrm{SO}(3)$.
-
-**Proof.** Part 1 follows by applying both sides to any $x \in \mathbb{R}^3$ and using the vector triple-product identity
-
-$$
-a \times (b \times x) - b \times (a \times x) = (a \times b) \times x.
-$$
-
-Part 2 likewise follows from the triple-product expansion
-
-$$
-\omega \times (\omega \times x) = (\omega^\top x)\omega - \|\omega\|_2^2 x.
-$$
-
-For part 3, since $R \in \mathrm{SO}(3)$ preserves the cross product, for every $x \in \mathbb{R}^3$,
-
-$$
-R[\omega]R^\top x = R(\omega \times R^\top x) = (R\omega) \times x = [R\omega]x.
-$$
-
-For part 4, differentiating $R(t)R(t)^\top = I_3$ and $R(t)^\top R(t) = I_3$ shows both $\dot R R^\top$ and $R^\top \dot R$ are skew-symmetric.
-
-## Depends on
-
-- [Angular velocity skew](../../../Geometry/not-yet-classified/rotations/angular-velocity-skew.md)
-- [Mul Vec cross mul Vec of mem orthogonal Group](../../../LinearAlgebra/determinants-and-matrix-identities/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
-
-## Proof depends on
-
-- [Angular velocity skew](../../../Geometry/not-yet-classified/rotations/angular-velocity-skew.md)
-- [Mul Vec cross mul Vec of mem orthogonal Group](../../../LinearAlgebra/determinants-and-matrix-identities/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
+4. **Tangent space at the identity.** For every $\varepsilon > 0$ and every $C^1$ curve $R : (-\varepsilon, \varepsilon) \to \mathrm{SO}(3)$ with $R(0) = I_3$, $\dot R(0) \in \mathfrak{so}(3)$; more generally, $\dot R(t) R(t)^\top \in \mathfrak{so}(3)$ and $R(t)^\top \dot R(t) \in \mathfrak{so}(3)$ along every $C^1$ curve in $\mathrm{SO}(3)$ on an open time domain $U \subseteq \mathbb{R}$, at every $t \in U$. Such a curve is represented by an ambient function $R : \mathbb{R} \to \mathbb{R}^{3 \times 3}$ whose restriction to $U$ is $C^1$ and satisfies $R(t) \in \mathrm{SO}(3)$ for every $t \in U$; $\dot R(t)$ is its matrix derivative in the usual finite-dimensional topology.
 
 ## Background
 

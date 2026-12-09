@@ -1,6 +1,6 @@
 # Denominator lemma for Beukers's double integral
 
-For all integers $r, s \ge 0$, the improper double integral of $x^r y^s / (1 - xy)$ over $(0, 1)^2$ converges and equals
+For all integers $r, s \ge 0$, the function $x^r y^s / (1 - xy)$ is Lebesgue integrable over $(0, 1)^2$. The improper double integral converges as its two upper endpoints independently approach $1$ from below, its limit equals the iterated Lebesgue integral over $(0, 1)^2$, and it equals
 
 $$
 \int_0^1 \int_0^1 \frac{x^r y^s}{1 - xy}\, dx\, dy =
@@ -10,19 +10,19 @@ $$
 \end{cases}
 $$
 
+Here $\zeta(2)$ denotes $\operatorname{Re}(\mathrm{riemannZeta}(2))$.
+
 In particular, whenever $r \ne s$, the integral is a positive rational number whose denominator divides $d_{\max(r, s)}^2$, where $d_N = \operatorname{lcm}\{1, 2, \dots, N\}$ (with $d_0 = 1$). When $r = s = 0$, the empty sum is $0$ and the integral equals $\zeta(2)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The zeta series at integers $k \ge 2$](../../../zeta-l-functions/riemann-zeta/irrationality-of-zeta-values/zeta-series-at-integers.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The zeta series at integers $k \ge 2$](../../../zeta-l-functions/riemann-zeta/irrationality-of-zeta-values/zeta-series-at-integers.md)
-
-## Proof route
-
-Expand $(1 - xy)^{-1} = \sum_{k=0}^{\infty} (xy)^k$ on $(0, 1)^2$ and apply Tonelli's theorem to the nonnegative terms to get $\sum_{k=0}^{\infty} \frac{1}{(k + r + 1)(k + s + 1)}$. When $r = s$, shifting indices yields $\sum_{m=r+1}^{\infty} m^{-2} = \zeta(2) - \sum_{m=1}^{r} m^{-2}$. When $r > s$ (and symmetrically for $s > r$), partial fractions write $\frac{1}{(k+r+1)(k+s+1)} = \frac{1}{r-s}\bigl(\frac{1}{k+s+1} - \frac{1}{k+r+1}\bigr)$, which telescopes to $\frac{1}{r-s}\sum_{m=s+1}^{r} \frac{1}{m}$. Both $|r-s|$ and every $m \in \{\min(r,s)+1, \dots, \max(r,s)\}$ lie in $\{1, \dots, \max(r,s)\}$ and therefore divide $d_{\max(r,s)}$, so $d_{\max(r,s)}^2$ clears all denominators.
 
 ## Sources
 
