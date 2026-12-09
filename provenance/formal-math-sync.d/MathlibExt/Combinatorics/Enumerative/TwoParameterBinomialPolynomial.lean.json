@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/TwoParameterBinomialPolynomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "135bf3e90c93dc3730601201c7232d21bab4ef519c810bd41263137b5958174a", "rationale": "Promote Theorem 14 of Adegoke and apply the two-parameter transform to the translated binomial expansion."}
+  ]
+}

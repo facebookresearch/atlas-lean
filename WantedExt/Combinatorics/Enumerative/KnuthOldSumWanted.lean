@@ -35,6 +35,7 @@ public import MathlibExt.Combinatorics.KnuthEvenBinomialReciprocal
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleCosineIntegral
 public import MathlibExt.Combinatorics.KnuthOldSumBinomialQuotients
 public import MathlibExt.Combinatorics.Enumerative.KnuthTwoParameterGammaBinomialTransform
+public import MathlibExt.Combinatorics.Enumerative.TwoParameterBinomialPolynomial
 public import MathlibExt.Combinatorics.Enumerative.KnuthReciprocalGammaBinomialTransform
 public import MathlibExt.Combinatorics.Enumerative.KnuthBinomialTransformOddLeft
 
@@ -198,32 +199,6 @@ public theorem_wanted sum_inv_gammaBinom_one_sub_pow (n : ℕ) (u v x : ℂ) (hu
       (u + 1) / (v + 1) *
         ∑ k ∈ range (n + 1),
           (-1) ^ k * (n.choose k : ℂ) * (gammaBinom (k + u + v + 1) (v + 1))⁻¹ * x ^ (n - k)
-
-/-- **A two-parameter polynomial identity for generalized central binomial coefficients.**
-Write $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ for the generalized binomial
-coefficient of complex numbers $a, b$. For every natural number $n$ and all complex numbers
-$u, v, x$ with $\operatorname{Re} u > -1$ and $\operatorname{Re} v > -1$,
-$$
-\binom{v}{v/2} \sum_{k=0}^{n} (-1)^{n-k} \binom{n}{k} 2^{-2k} \binom{2k+u}{(2k+u)/2}
-\binom{(2k+u+v)/2}{v/2}^{-1} (1-x)^{n-k}
-= \binom{u}{u/2} \sum_{k=0}^{n} (-1)^{k} \binom{n}{k} 2^{-2k} \binom{2k+v}{(2k+v)/2}
-\binom{(2k+u+v)/2}{u/2}^{-1} x^{n-k}.
-$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 14 (`integers-2026-A19-thm-14`). -/
-public theorem_wanted two_param_poly_gammaBinom_one_sub_pow (n : ℕ) (u v x : ℂ)
-    (hu : -1 < u.re) (hv : -1 < v.re) :
-    gammaBinom v (v / 2) *
-        ∑ k ∈ range (n + 1),
-          (-1) ^ (n - k) * (n.choose k : ℂ) / 2 ^ (2 * k) *
-            gammaBinom (2 * k + u) ((2 * k + u) / 2) *
-            (gammaBinom ((2 * k + u + v) / 2) (v / 2))⁻¹ * (1 - x) ^ (n - k) =
-      gammaBinom u (u / 2) *
-        ∑ k ∈ range (n + 1),
-          (-1) ^ k * (n.choose k : ℂ) / 2 ^ (2 * k) *
-            gammaBinom (2 * k + v) ((2 * k + v) / 2) *
-            (gammaBinom ((2 * k + u + v) / 2) (u / 2))⁻¹ * x ^ (n - k)
 
 /-! ## More combinatorial identities -/
 
