@@ -16,13 +16,11 @@ $$
 
 This expression is independent of how ties among equal coordinates of $x$ are broken, agrees with $f$ on the vertices of the hypercube ($\hat{f}(\chi^S) = f(S)$ for all $S \subseteq E$), is continuous and piecewise linear on the $n!$ simplices of the Kuhn triangulation of $[0, 1]^E$, and equals the expectation $\mathbb{E}[f(\{e : x_e \ge \lambda\})]$ for $\lambda \sim \mathrm{Unif}[0, 1]$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Submodular set function](../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
