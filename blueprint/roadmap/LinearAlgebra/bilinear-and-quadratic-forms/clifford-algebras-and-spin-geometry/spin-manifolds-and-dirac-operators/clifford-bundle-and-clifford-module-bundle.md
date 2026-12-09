@@ -15,13 +15,19 @@ Let $(M, g)$ be a smooth $n$-dimensional Riemannian manifold ($n \ge 1$). Throug
 
 - [Even Odd eq parity Piece](../../../multilinear-algebra/graded-tensor-algebras/even-odd-eq-parity-piece.md)
 - [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
-- [Principal G-bundle and connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
+- [Principal G-bundle](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-g-bundle.md)
+- [Connection one-form on a principal G-bundle](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/connection-one-form-on-a-principal-g-bundle.md)
+- [Horizontal distribution of a connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/horizontal-distribution-of-a-connection-one-form.md)
+- [Existence of connections over paracompact bases](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/existence-of-connections-over-paracompact-bases.md)
 
 ## Proof depends on
 
 - [Even Odd eq parity Piece](../../../multilinear-algebra/graded-tensor-algebras/even-odd-eq-parity-piece.md)
 - [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
-- [Principal G-bundle and connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
+- [Principal G-bundle](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-g-bundle.md)
+- [Connection one-form on a principal G-bundle](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/connection-one-form-on-a-principal-g-bundle.md)
+- [Horizontal distribution of a connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/horizontal-distribution-of-a-connection-one-form.md)
+- [Existence of connections over paracompact bases](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/existence-of-connections-over-paracompact-bases.md)
 
 ## Sources
 

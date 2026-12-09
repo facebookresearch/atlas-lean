@@ -13,12 +13,18 @@ $$\Omega = dA + A \wedge A, \qquad \Omega' = g^{-1} \Omega g.$$
 ## Depends on
 
 - [Connection value in a local representative](../connection-value-eq-of-local-triv.md)
-- [Principal G-bundle and connection one-form](principal-bundle-and-connection-form.md)
+- [Principal G-bundle](principal-g-bundle.md)
+- [Connection one-form on a principal G-bundle](connection-one-form-on-a-principal-g-bundle.md)
+- [Horizontal distribution of a connection one-form](horizontal-distribution-of-a-connection-one-form.md)
+- [Existence of connections over paracompact bases](existence-of-connections-over-paracompact-bases.md)
 
 ## Proof depends on
 
 - [Connection value in a local representative](../connection-value-eq-of-local-triv.md)
-- [Principal G-bundle and connection one-form](principal-bundle-and-connection-form.md)
+- [Principal G-bundle](principal-g-bundle.md)
+- [Connection one-form on a principal G-bundle](connection-one-form-on-a-principal-g-bundle.md)
+- [Horizontal distribution of a connection one-form](horizontal-distribution-of-a-connection-one-form.md)
+- [Existence of connections over paracompact bases](existence-of-connections-over-paracompact-bases.md)
 
 ## Sources
 

@@ -16,12 +16,18 @@ $$
 ## Depends on
 
 - [Exact double-cover sequences for Pin, Spin, and reduced Spin groups](../pin-spin-and-spin-c-groups/pin-and-spin-double-cover-exact-sequences.md)
-- [Principal G-bundle and connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
+- [Principal G-bundle](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-g-bundle.md)
+- [Connection one-form on a principal G-bundle](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/connection-one-form-on-a-principal-g-bundle.md)
+- [Horizontal distribution of a connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/horizontal-distribution-of-a-connection-one-form.md)
+- [Existence of connections over paracompact bases](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/existence-of-connections-over-paracompact-bases.md)
 
 ## Proof depends on
 
 - [Exact double-cover sequences for Pin, Spin, and reduced Spin groups](../pin-spin-and-spin-c-groups/pin-and-spin-double-cover-exact-sequences.md)
-- [Principal G-bundle and connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-bundle-and-connection-form.md)
+- [Principal G-bundle](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/principal-g-bundle.md)
+- [Connection one-form on a principal G-bundle](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/connection-one-form-on-a-principal-g-bundle.md)
+- [Horizontal distribution of a connection one-form](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/horizontal-distribution-of-a-connection-one-form.md)
+- [Existence of connections over paracompact bases](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/existence-of-connections-over-paracompact-bases.md)
 
 ## Sources
 

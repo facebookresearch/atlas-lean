@@ -2,7 +2,10 @@
 
 Principal bundles and connections, curvature two-forms and the Bianchi identity, Ad-invariant polynomials, the Chern–Weil homomorphism, Chern, Pontryagin, and Euler classes in de Rham cohomology, and the Gauss–Bonnet–Chern theorem.
 
-- [Principal G-bundle and connection one-form](principal-bundle-and-connection-form.md)
+- [Principal G-bundle](principal-g-bundle.md)
+- [Connection one-form on a principal G-bundle](connection-one-form-on-a-principal-g-bundle.md)
+- [Horizontal distribution of a connection one-form](horizontal-distribution-of-a-connection-one-form.md)
+- [Existence of connections over paracompact bases](existence-of-connections-over-paracompact-bases.md)
 - [Curvature two-form and Bianchi identity of a bundle connection](curvature-two-form-and-bianchi-identity.md)
 - [Ad-invariant polynomials on a Lie algebra](invariant-polynomials-on-lie-algebras.md)
 - [Chern–Weil homomorphism](chern-weil-homomorphism.md)
