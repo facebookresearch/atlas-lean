@@ -13,7 +13,7 @@ The sum of the leading terms can cancel; the estimate is not in general an asymp
 
 ## Expansion
 
-Use the same statement prerequisites for [meromorphic normal form](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Meromorphic/NormalForm.lean) and [negative order at a pole](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Meromorphic/Order.lean#L97) as in the disc expansion. Retain only the degree-$m-1$ monomials, using the negative of the leading residue coefficient. Terms from lower-order poles and lower degrees go into the additive error. When $m=1$ there are no lower-degree terms; the outer-circle error alone is $O(r^{-n}/n)$ because $r<R$.
+Prerequisites still to attach: the statement notions of [meromorphic normal form](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Meromorphic/NormalForm.lean) and [negative order at a pole](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Meromorphic/Order.lean#L97), as on [Meromorphic coefficient expansion on a disc](meromorphic-disc-coefficients.md).
 
 ## Proof depends on
 
