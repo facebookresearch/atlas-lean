@@ -177,11 +177,12 @@ equality-and-relation postcondition `φ` is `CorrectModulo S R A s.val φ`.
 An `A`-model satisfies every sentence in `A`. An execution is feasible modulo `A` precisely
 when some nonempty `A`-model satisfies all accumulated equality, disequality, and positive or
 negative relational assumptions. Correctness requires every complete execution feasible in
-each `A`-model to satisfy `φ` in its final state. Term equivalence at a prefix means equality
-in every nonempty model of `A` and that prefix's assumptions; inconsistent assumptions give
-vacuous entailment. All model quantifiers in feasibility, term equivalence, and correctness use
-carriers in `Type (max u w)`, a universe containing the language symbols. By downward
-Löwenheim–Skolem, this bounded quantification agrees with unrestricted first-order semantics.
+each nonempty `A`-model to satisfy `φ` in its final state. Term equivalence at a prefix means
+equality in every nonempty model of `A` and that prefix's assumptions; inconsistent
+assumptions give vacuous entailment. All model quantifiers in feasibility, term equivalence,
+and correctness use carriers in `Type (max u w)`, a universe containing the language symbols.
+By downward Löwenheim–Skolem, this bounded quantification agrees with unrestricted
+first-order semantics.
 
 Memoizing requires an assignment that recomputes a term equivalent to a historical term to
 have an equivalent term already stored immediately before that assignment. Early assumes
