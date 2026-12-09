@@ -1,6 +1,6 @@
 # Eleven jigsaw pieces force a rectangle
 
-There is a fixed set of eleven square jigsaw pieces with the following property. A polyomino region $R$ has a color-matched tiling by copies of these pieces, with color $0$ precisely on its boundary, if and only if $R$ is a rectangle whose width and height are both at least three.
+There is a fixed set of eleven square jigsaw pieces with the following property. Allow translations and quarter-turn rotations, but not reflections. A polyomino region $R$ has a color-matched tiling by copies of these pieces, with color $0$ precisely on its boundary, if and only if $R$ is a rectangle whose width and height are both at least three.
 
 ## Depends on
 
