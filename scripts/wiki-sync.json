@@ -197664,6 +197664,7 @@
 "WantedExt.Physics.floquet_monodromy_discriminant": "07d51b1fb71c84c7",
 "WantedExt.Physics.forced_harmonic_oscillator_vacuum_persistence": "2f1e25fb4da66c2a",
 "WantedExt.Physics.free_molecular_flat_plate_hypersonic_limit": "a58cb03b57a0e071",
+"WantedExt.Physics.gauge_covariance_schrodinger": "21ebf344916e3d7b",
 "WantedExt.Physics.gibbsEnergy": "4223648aa2e448be",
 "WantedExt.Physics.grayAtmosphere_eddington": "7d8c76478e2d7cd9",
 "WantedExt.Physics.griffith_energy_balance": "ec45851f98754671",
