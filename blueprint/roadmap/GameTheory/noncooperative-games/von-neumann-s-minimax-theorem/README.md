@@ -53,7 +53,7 @@ For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, an
 ## Related topics
 
 - [Nash's theorem](../nash-s-theorem/README.md): the generalisation to finite games with any number of players.
-- [Linear programming](../../../Geometry/convex-geometry/linear-programming/README.md): strong duality, equivalent to the minimax theorem.
+- [Linear programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md): strong duality, equivalent to the minimax theorem.
 - [No-regret dynamics](../no-regret-dynamics/README.md): learning dynamics whose averages approach equilibrium.
 - [Yao's minimax principle](../../../TheoryOfComputation/randomized-and-quantum-complexity/yao-s-minimax-principle/README.md): the theorem applied to the game between an input player and an algorithm player, relating randomized and distributional complexity.
 - [Boosting and the minimax theorem](../../../ComputerScience/machine-learning/online-learning-and-boosting/boosting-and-the-minimax-theorem/README.md): applied to the mistake matrix, the theorem turns weak learnability into a weighted-majority representation of the target.

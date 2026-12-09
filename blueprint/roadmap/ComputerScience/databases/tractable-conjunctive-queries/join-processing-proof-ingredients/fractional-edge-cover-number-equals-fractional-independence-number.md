@@ -13,7 +13,7 @@ weight, so $\rho^*(H_q)$ equals the fractional independence number of $H_q$.
 
 ## Proof depends on
 
-- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 

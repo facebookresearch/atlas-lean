@@ -10,7 +10,7 @@ The source also defines brightness on nonunit $u$ by multiplying the induced sha
 
 ## Depends on
 
-- [Convex body](../../../../packings-and-coverings/hadwiger-covering-and-illumination-problem/is-convex-body.md)
+- [Convex body](../../../../discrete-geometry/packings-and-coverings/hadwiger-covering-and-illumination-problem/is-convex-body.md)
 - Coordinate simplex and Euclidean product; projection-body brightness with homogeneous extension.
 
 ## Proof depends on

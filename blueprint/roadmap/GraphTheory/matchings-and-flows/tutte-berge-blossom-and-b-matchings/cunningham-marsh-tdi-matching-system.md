@@ -32,7 +32,7 @@ First observe that for any optimal dual solution $(y^*, z^*) \ge 0$ of Edmonds' 
 ## Proof depends on
 
 - [Edmonds' matching polytope theorem](../matching-polytope/matching-polytope-eq.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 

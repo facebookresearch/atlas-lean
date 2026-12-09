@@ -55,7 +55,7 @@ Equality constraints are not covered yet: Boyd–Vandenberghe's Slater theorem a
 
 - [First-order conditions for convexity and optimality](../first-order-conditions-for-convexity/README.md)
 - [Fenchel–Moreau theorem](../fenchel-moreau-theorem/README.md)
-- [Linear programming](../../../Geometry/convex-geometry/linear-programming/README.md)
+- [Linear programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md)
 - [Moreau decomposition](../moreau-decomposition/README.md)
 - [Newton's method for minimization](../newton-s-method-for-minimization/README.md)
 - [Alternating direction method of multipliers](../alternating-direction-method-of-multipliers/README.md)

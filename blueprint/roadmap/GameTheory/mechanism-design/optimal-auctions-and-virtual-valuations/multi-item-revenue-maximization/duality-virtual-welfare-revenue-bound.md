@@ -20,7 +20,7 @@ Write revenue maximization as a linear program over allocations and payments sub
 ## Proof depends on
 
 - [Payment formula](../../myerson-s-lemma-and-revenue-equivalence/payment-formula.md)
-- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 

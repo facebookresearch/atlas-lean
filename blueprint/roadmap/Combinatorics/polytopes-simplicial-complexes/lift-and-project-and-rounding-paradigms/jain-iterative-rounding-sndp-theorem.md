@@ -35,7 +35,7 @@ $$
 
 - [Skew-supermodular requirements and the survivable network design LP](skew-supermodular-requirement-and-sndp-lp.md)
 - [Jain's extreme-point 1/2-edge lemma for survivable network design](jain-half-integrality-lemma.md)
-- [A linear program attaining its minimum attains it at a basic point](../../../Geometry/convex-geometry/linear-programming/basic-feasible-solutions/exists-basic-optimal.md)
+- [A linear program attaining its minimum attains it at a basic point](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/exists-basic-optimal.md)
 
 ## Sources
 

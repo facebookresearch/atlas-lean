@@ -7,7 +7,7 @@ Proof of the reverse inclusion. Let $y$ be a supergradient. For $b' = b + e_i$, 
 ## Proof depends on
 
 - [Optimal dual solutions are supergradients of the LP value function](lp-value-supporting-price-inequality.md): optimal dual solutions are supergradients.
-- [Weak duality](../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-le-primal-value.md): weak duality.
+- [Weak duality](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-le-primal-value.md): weak duality.
 
 ## Expansion
 

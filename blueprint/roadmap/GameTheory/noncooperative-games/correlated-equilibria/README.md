@@ -87,7 +87,7 @@ Reading: Osborne and Rubinstein (1994), §3.3; Roughgarden, [No-Regret Dynamics,
 - [No-regret dynamics](../no-regret-dynamics/README.md): coarse correlated equilibria (the Hannan set), which contain the correlated equilibria, and the unconditional regrets that lead to them.
 - [Adaptive heuristics](../adaptive-heuristics/README.md): regret matching, whose empirical play converges to the set of correlated equilibria.
 - [Blackwell approachability](../blackwell-approachability/README.md): the tool that makes conditional regrets vanish.
-- [Linear programming](../../../Geometry/convex-geometry/linear-programming/README.md): the correlated equilibria are the feasible set of a linear program, and linear duality proves that it is nonempty (Hart and Schmeidler 1989).
+- [Linear programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md): the correlated equilibria are the feasible set of a linear program, and linear duality proves that it is nonempty (Hart and Schmeidler 1989).
 - [Revelation principle](../../mechanism-design/revelation-principle/README.md): the reduction to direct, obeyed recommendations is the revelation argument for mechanisms with private information.
 - [Common knowledge and the agreement theorem](../common-knowledge-and-the-agreement-theorem/README.md): the partition model with a common prior that underlies Aumann's Bayesian view of correlated equilibrium.
 

@@ -31,7 +31,7 @@ Write the maximum concurrent flow problem as an LP in path-flow variables $f_i(P
 ## Proof depends on
 
 - [Multicommodity flows and sparsest cuts](multicommodity-flow-and-sparsest-cut.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 

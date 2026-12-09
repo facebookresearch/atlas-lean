@@ -23,7 +23,7 @@ For (1), take integral generators $r_1, \dots, r_k \in \mathbb{Z}^n$ of $C$ (by 
 ## Proof depends on
 
 - [Farkas–Minkowski–Weyl theorem for cones](farkas-minkowski-weyl-cone-theorem.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 - [Totally dual integral system](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/is-tdi.md)
 - [Edmonds–Giles theorem](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
 

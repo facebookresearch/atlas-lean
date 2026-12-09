@@ -9,7 +9,7 @@ A *fractional matching* of a graph $G = (V, E)$ is a vector $x \in \mathbb{R}_{\
 ## Proof depends on
 
 - [Kőnig's theorem for finite bipartite graphs](../../../../../GraphTheory/matchings-and-flows/k-nig-s-theorem/konig-matching-cover.md)
-- [Strong linear programming duality](../../../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 

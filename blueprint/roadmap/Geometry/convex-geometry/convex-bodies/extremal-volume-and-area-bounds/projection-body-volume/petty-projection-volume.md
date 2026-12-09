@@ -6,7 +6,7 @@ For every integer $n\ge4$ and every such $K$, $R(K)\ge\kappa_{n-1}^{n}\kappa_n^{
 
 ## Depends on
 
-- [Convex body](../../../../packings-and-coverings/hadwiger-covering-and-illumination-problem/is-convex-body.md)
+- [Convex body](../../../../discrete-geometry/packings-and-coverings/hadwiger-covering-and-illumination-problem/is-convex-body.md)
 - Projection-body half-space construction and intrinsic Euclidean volume on hyperplanes.
 
 ## Proof depends on

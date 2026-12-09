@@ -7,7 +7,7 @@ Let $u_1, u_2 > 0$.
 
 ## Proof
 
-For 1, write $\hat q_l = q(g_l) - q(g_{l-1}) \ge 0$ for $l = 1, \dots, n$, so that $q(g_k) = -u_2 + \sum_{l \le k}\hat q_l$. The constraints become $\sum_{l \le m}\hat q_l = u_1$, $\sum_{m < l \le n}\hat q_l = u_2$ and $\sum_{l=1}^n\hat q_l\sum_{k \ge l}d_k = e + u_2\sum_k d_k$, that is $L\hat q = b$ for a linear map $L : \mathbb{R}^n \to \mathbb{R}^3$ and some $b$, and the objective is a linear function of $\hat q$ plus a constant; this correspondence between feasible $q$ and feasible $\hat q \ge 0$ is a bijection. Since the negated objective attains its minimum, [some minimizer is basic](../../../Geometry/convex-geometry/linear-programming/basic-feasible-solutions/exists-basic-optimal.md): the only $d$ with $Ld = 0$ vanishing off the support of $\hat q$ is $0$. So the vectors $Le_l$ for $l$ in the support are linearly independent in $\mathbb{R}^3$, and the support has at most three elements. The corresponding $q$ is nondecreasing with at most three jumps, so it takes at most four values, two of which are $q(g_0) = -u_2$ and $q(g_n) = u_1$; the others lie in $(-u_2, u_1)$. The proof above covers item 1.
+For 1, write $\hat q_l = q(g_l) - q(g_{l-1}) \ge 0$ for $l = 1, \dots, n$, so that $q(g_k) = -u_2 + \sum_{l \le k}\hat q_l$. The constraints become $\sum_{l \le m}\hat q_l = u_1$, $\sum_{m < l \le n}\hat q_l = u_2$ and $\sum_{l=1}^n\hat q_l\sum_{k \ge l}d_k = e + u_2\sum_k d_k$, that is $L\hat q = b$ for a linear map $L : \mathbb{R}^n \to \mathbb{R}^3$ and some $b$, and the objective is a linear function of $\hat q$ plus a constant; this correspondence between feasible $q$ and feasible $\hat q \ge 0$ is a bijection. Since the negated objective attains its minimum, [some minimizer is basic](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/exists-basic-optimal.md): the only $d$ with $Ld = 0$ vanishing off the support of $\hat q$ is $0$. So the vectors $Le_l$ for $l$ in the support are linearly independent in $\mathbb{R}^3$, and the support has at most three elements. The corresponding $q$ is nondecreasing with at most three jumps, so it takes at most four values, two of which are $q(g_0) = -u_2$ and $q(g_n) = u_1$; the others lie in $(-u_2, u_1)$. The proof above covers item 1.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ For 1, write $\hat q_l = q(g_l) - q(g_{l-1}) \ge 0$ for $l = 1, \dots, n$, so th
 
 ## Proof depends on
 
-- [A linear program attaining its minimum attains it at a basic point](../../../Geometry/convex-geometry/linear-programming/basic-feasible-solutions/exists-basic-optimal.md)
+- [A linear program attaining its minimum attains it at a basic point](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/basic-feasible-solutions/exists-basic-optimal.md)
 
 ## Sources
 

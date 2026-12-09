@@ -21,7 +21,7 @@ For (i), each vertex $v_j$ lifts to $(v_j,V^{j})$, and any $x$ violating a row $
 ## Proof depends on
 
 - [A nonnegative factorization bounds the nonnegative rank](../../../machine-learning/unsupervised-learning/non-negative-matrix-factorization/nonneg-rank-le-of-mul-eq.md)
-- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 

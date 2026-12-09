@@ -8,7 +8,7 @@ Let $M$ be a finite [Markov decision process](markov-decision-processes-and-adve
 ## Depends on
 
 - [Extremal reachability probabilities](extremal-reachability-probabilities.md)
-- [Linear program](../../../Geometry/convex-geometry/linear-programming/linear-program.md)
+- [Linear program](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md)
 - [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
 - [Qualitative reachability by graph analysis](qualitative-reachability-by-graph-analysis.md)
 
