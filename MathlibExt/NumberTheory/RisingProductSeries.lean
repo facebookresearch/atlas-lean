@@ -34,7 +34,7 @@ namespace MathlibExt.NumberTheory.RisingProductSeriesIrrationalErdosProblem270Wa
 Source: T. F. Bloom, Erdős Problems, Problem #270, https://www.erdosproblems.com/270 (status
 DISPROVED (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial
 number theory (1980), p. 66. UnsolvedMath record UM-30006800 (`EP-270`), dataset ulamai/UnsolvedMath
-v1.8.0.
+v1.8.0, CC BY 4.0.
 
 `f : ℕ → ℕ` with `f n → ∞`; the term with index `m` is the source's term `n = m + 1`, i.e. `1 / ∏_{i
 = n + 1}^{n + f n} i`. Since `f n ≥ 2` eventually, the series converges, so the `tsum` is the actual

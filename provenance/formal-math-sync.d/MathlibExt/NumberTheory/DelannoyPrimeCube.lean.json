@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DelannoyPrimeCube.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b591deaf2503d534011c7a1dffaf835479a9b296c4236bc44dbed465a1376488", "rationale": "Move the Delannoy prime-cube congruences from WantedExt/NumberTheory/DelannoyTriangleWanted.lean when proved, preserving the declaration name, statement, and docstring. Also: Document the source and hypotheses of the two Delannoy congruences in the module overview. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
