@@ -95,7 +95,8 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 
 ## Research directions
 
-- [Crystallization for the Lennard-Jones potential in the plane](crystallization-for-the-lennard-jones-potential-in-the-plane.md)
+- [Unrestricted planar Lennard–Jones crystallization: the bulk energy question](planar-lennard-jones-energy-question.md)
+- [Fixed-density Bravais comparison for the planar Lennard–Jones potential](planar-lennard-jones-fixed-density-bravais.md), where the lattice density is prescribed.
 - [Classical Coulomb jellium and the Wigner crystal](classical-coulomb-jellium-and-the-wigner-crystal/README.md)
 - [Power-saving bound for planar halving pairs](power-saving-planar-halving-and-level-switches.md)
 - [Power-saving bound for planar level switches](power-saving-planar-level-switch-count.md)
