@@ -32009,6 +32009,7 @@
   "WantedExt/QuantumInformation/QuditPauliWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/RepresentationTheory/FiniteGenerationCriterionWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/TheoryOfComputation/FolnerPatternEntropyWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
+  "WantedExt/TheoryOfComputation/IndependentSetGapReductionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Gap reduction to independent sets in three-colourable graphs"},
   "WantedExt/TheoryOfComputation/WordSystemToSingleEquationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"}
  },
  "mathlib_exclusions": {
