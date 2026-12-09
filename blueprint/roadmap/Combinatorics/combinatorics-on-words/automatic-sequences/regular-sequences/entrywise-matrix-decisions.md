@@ -6,7 +6,9 @@ $$
 F(n)=F_{n_0}\cdots F_{n_{s-1}},\qquad (n)_k=n_{s-1}\cdots n_0,
 $$
 
-using the standard expansion, so $F(0)=I$. Extend $P$ to matrix sequences by requiring it of **all** fixed-entry sequences, or instead by requiring it of **at least one** fixed-entry sequence. Under either extension, a decision algorithm for $P$ on $k$-regular sequences presented by linear representations yields a decision algorithm for $P$ on these matrix sequences.
+using the standard expansion, so $F(0)=I$. Suppose a scalar algorithm takes **every** finite base-$k$ linear representation over $S$ as input. On a row $v$, digit matrices $M_0,\ldots,M_{k-1}$ and a column $w$ of compatible sizes, it halts and decides $P$ for the sequence they represent. Then one can decide whether $P$ holds for **all** fixed-entry sequences of $F(n)$, or instead whether it holds for **at least one** of them.
+
+Here $k$-regularity uses Krenn and Shallit’s convention (§1): the $k$-kernel is **contained in** a finitely generated $S$-module of sequences. The algorithm must not require the kernel span itself to be finitely generated. Over $\mathbb Q$ the two conditions agree, since every subspace of a finite-dimensional vector space is finite-dimensional.
 
 ## Depends on
 
@@ -19,8 +21,8 @@ using the standard expansion, so $F(0)=I$. Extend $P$ to matrix sequences by req
 
 ## Proof outline
 
-For each row $i$ and column $j$, the scalar sequence $n\mapsto e_i^{\mathsf T}F(n)e_j$ is given by the original digit matrices with the two coordinate vectors as endpoints. Apply the scalar algorithm once to each of these finitely many representations. Take the conjunction of its answers for the universal extension, or their disjunction for the existential one. The pair $(i,j)$ stays fixed as $n$ varies.
+For each row $i$ and column $j$, the scalar sequence $n\mapsto e_i^{\mathsf T}F(n)e_j$ is given by the original digit matrices with the two coordinate vectors as endpoints. This is a finite scalar representation, so the algorithm applies without a separate test on the kernel span. Apply it to each of the finitely many pairs $(i,j)$ and take the conjunction or disjunction of its answers, respectively. The pair stays fixed as $n$ varies.
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §1.4 and Lemma 3.4 with its proof.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §1 (kernel containment), §1.4 (finite representations) and Lemma 3.4 with its proof.
