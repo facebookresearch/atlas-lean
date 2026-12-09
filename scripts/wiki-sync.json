@@ -137984,7 +137984,7 @@
 "MetaMathlibExt.Complexity.NPComplete.CommunicationComplexity.communicationComplexityDec": "b5e4da1b72500c71",
 "MetaMathlibExt.Complexity.NPComplete.CommunicationComplexity.communicationComplexity_mem_NP": "df20da1ecbb9580e",
 "MetaMathlibExt.Complexity.NPComplete.CommunicationComplexity.entry": "aa66b0e082529aa5",
-"MetaMathlibExt.Complexity.NPComplete.CommunicationComplexity.satDec_polyManyOneRed_communicationComplexity": "eba8eeffb4e6dcd1",
+"MetaMathlibExt.Complexity.NPComplete.CommunicationComplexity.satDec_polyManyOneRed_communicationComplexity": "a4fc18c588920a13",
 "MetaMathlibExt.Complexity.NPComplete.CommutativeCodeGenerationUnlimitedRegisters.CommInstruction": "0e79be1e43755768",
 "MetaMathlibExt.Complexity.NPComplete.CommutativeCodeGenerationUnlimitedRegisters.CommStep": "1d5796793f0b63f9",
 "MetaMathlibExt.Complexity.NPComplete.CommutativeCodeGenerationUnlimitedRegisters.CommutativeCodeGenerationUnlimitedRegistersFeasible": "19230418f5426ddc",
