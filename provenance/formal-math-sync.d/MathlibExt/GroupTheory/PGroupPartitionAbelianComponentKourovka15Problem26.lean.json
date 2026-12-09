@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PGroupPartitionAbelianComponentKourovka15Problem26.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "739381c78dff3f5100b14cf967a5c75c85b896c49fd14d49c36d19dbb6aee5a1", "rationale": "Moved from WantedExt/GroupTheory/PGroupPartitionAbelianComponentKourovka15Problem26Wanted.lean when the wanted statement was proved, preserving the declaration names, statements and docstrings. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
+  ]
+}
