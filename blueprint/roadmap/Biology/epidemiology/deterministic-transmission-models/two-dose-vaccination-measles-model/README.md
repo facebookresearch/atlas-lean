@@ -4,6 +4,9 @@ A compartmental SVEIR model of measles in which susceptibles receive a first vac
 
 - [Reproduction number and disease-free threshold of the two-dose SVEIR measles model](reproduction-number-and-disease-free-threshold-of-the-two-dose-sveir-measles-model.md)
 - [Endemic equilibrium of the two-dose SVEIR measles model](endemic-equilibrium-of-the-two-dose-sveir-measles-model.md)
+- [Endemic State](endemic-state.md)
+- [Jacobian](jacobian.md)
+- [Endemic Quartic](endemic-quartic.md)
 - [State](state.md)
 - [Params](params.md)
 - [Admissible](admissible.md)

@@ -11,9 +11,7 @@ the origin. The absolute shortfall is `T_i * m_i / M`; strict shortfall and the 
 shortfall `m_i / M` require `T_i > 0`. Preserving the distance order, including ties,
 preserves intervening populations and fluxes when populations and commuter counts are fixed.
 Distances are represented by a nonnegative array; no metric axioms are needed. Closed balls
-are used, with the destination excluded. As a remark on this convention, not part of the
-statement: in the strictly ordered case the open and closed balls give the same intervening
-population.
+are used, with the destination excluded.
 
 ## Sources
 

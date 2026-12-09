@@ -17,6 +17,8 @@ Error analysis of interpolation: divided differences and Newton's form of the in
 
 - [Error of polynomial interpolation](interpolation-error-formula.md)
 - [Interpolation error at the Chebyshev points](interpolation-error-at-chebyshev-points.md)
+- [Derivative of a Lagrange basis polynomial](eval-basis-deriv.md)
+- [Hermite interpolant in Lagrange form](eval-hermite-interpolant.md)
 - [Error of Hermite interpolation](hermite-interpolation-error.md)
 
 ## Barycentric interpolation

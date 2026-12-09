@@ -56,6 +56,18 @@ def consecutiveLargestPrimeFactors : Prop :=
   ∀ p q : ℕ, p.Prime → q.Prime → p ≠ q →
     ∃ n : ℕ, n.primeFactors.sup id = p ∧ (n + 1).primeFactors.sup id = q
 
+/-- If the largest prime factor `m.primeFactors.sup id` of `m` equals `q ≠ 0`, then `q ∣ m`. -/
+private theorem dvd_of_primeFactors_sup_id_eq {m q : ℕ} (hq : q ≠ 0)
+    (h : m.primeFactors.sup id = q) : q ∣ m := by
+  have hne : m.primeFactors.Nonempty := by
+    rw [Finset.nonempty_iff_ne_empty]
+    intro he
+    simp [he] at h
+    exact hq h.symm
+  obtain ⟨r, hr, hsup⟩ := m.primeFactors.exists_mem_eq_sup hne id
+  rw [← h, hsup]
+  exact Nat.dvd_of_mem_primeFactors hr
+
 /--
 Resolved false: no `n` has `P(n) = 2` and `P(n + 1) = 7`, since `n` would be a power of `2` and `2^k
 ≢ -1 (mod 7)`; erdosproblems.com/649 lists the problem as disproved, with a Lean proof of the
@@ -78,14 +90,7 @@ theorem consecutiveLargestPrimeFactors_refuted : ¬ consecutiveLargestPrimeFacto
     have hrle : r ≤ n.primeFactors.sup id := Finset.le_sup (f := id) (hr.mem_primeFactors hrd hn)
     rw [hp] at hrle
     exact le_antisymm hrle hr.two_le
-  have hs : (n + 1).primeFactors.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
-    intro he
-    simp [he] at hq
-  obtain ⟨q, hqmem, hqeq⟩ := (n + 1).primeFactors.exists_mem_eq_sup hs id
-  have hdvd : 7 ∣ n + 1 := by
-    rw [← hq, hqeq]
-    exact Nat.dvd_of_mem_primeFactors hqmem
+  have hdvd : 7 ∣ n + 1 := dvd_of_primeFactors_sup_id_eq (by norm_num) hq
   rw [hk] at hdvd
   have hperiod : (2 : ℕ) ^ 3 ≡ 1 [MOD 7] := by decide
   have hreduce : (2 : ℕ) ^ k ≡ 2 ^ (k % 3) [MOD 7] := calc
@@ -102,6 +107,10 @@ large distinct primes `p, q` there is a natural number `n` with `P(n) = p` and `
 def consecutiveLargestPrimeFactorsLargePrimes : Prop :=
   ∃ N : ℕ, ∀ p q : ℕ, p.Prime → q.Prime → N ≤ p → N ≤ q → p ≠ q →
     ∃ n : ℕ, n.primeFactors.sup id = p ∧ (n + 1).primeFactors.sup id = q
+
+/-- The cast of `m` in `ZMod n` equals `-1` if and only if `n` divides `m + 1`. -/
+private theorem natCast_eq_neg_one_iff_dvd_succ {m n : ℕ} : (m : ZMod n) = -1 ↔ n ∣ m + 1 := by
+  rw [eq_neg_iff_add_eq_zero, ← Nat.cast_succ, ZMod.natCast_eq_zero_iff]
 
 /-- If `2 ≤ p` and `q > p` is a prime with `q ≡ -1 (mod 4 · p!)`, then every prime `ℓ ≤ p` is a
 square modulo `q`. -/
@@ -121,12 +130,9 @@ theorem isSquare_natCast_prime_of_dvd (p q : ℕ) [hq : Fact q.Prime] (hp : 2 �
     exact (ZMod.exists_sq_eq_two_iff hq2).2 (Or.inr hq7)
   · have : Fact ℓ.Prime := ⟨hℓ⟩
     have hodd : ℓ % 2 = 1 := (hℓ.eq_two_or_odd).resolve_left h2
-    have hneg : (q : ZMod ℓ) = -1 := by
-      have hdℓ : ℓ ∣ q + 1 :=
-        ((Nat.dvd_factorial hℓ.pos hℓp).trans (dvd_mul_left _ 4)).trans hdvd
-      have : ((q + 1 : ℕ) : ZMod ℓ) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 hdℓ
-      push_cast at this
-      exact eq_neg_of_add_eq_zero_left this
+    have hdℓ : ℓ ∣ q + 1 :=
+      ((Nat.dvd_factorial hℓ.pos hℓp).trans (dvd_mul_left _ 4)).trans hdvd
+    have hneg : (q : ZMod ℓ) = -1 := natCast_eq_neg_one_iff_dvd_succ.mpr hdℓ
     have hne : ℓ ≠ q := by omega
     by_cases h1 : ℓ % 4 = 1
     · have hsq : IsSquare (q : ZMod ℓ) := by
@@ -171,10 +177,7 @@ theorem not_dvd_succ_of_forall_prime_isSquare (p q : ℕ) [hq : Fact q.Prime] (h
     have : ℓ ∈ n.primeFactors := Nat.mem_primeFactors.2 ⟨hℓ, hd, hn0⟩
     rw [← hn]
     exact Finset.le_sup (f := id) this
-  have hneg : (n : ZMod q) = -1 := by
-    have : ((n + 1 : ℕ) : ZMod q) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 hdvd
-    push_cast at this
-    exact eq_neg_of_add_eq_zero_left this
+  have hneg : (n : ZMod q) = -1 := natCast_eq_neg_one_iff_dvd_succ.mpr hdvd
   rw [hneg] at hsqn
   exact (ZMod.exists_sq_eq_neg_one_iff.1 hsqn) hq3
 
@@ -201,12 +204,7 @@ theorem consecutiveLargestPrimeFactorsLargePrimes_refuted :
   obtain ⟨q, hqp, hq, hqmod⟩ :=
     Nat.forall_exists_prime_gt_and_eq_mod (q := 4 * p.factorial) (a := -1)
       (isUnit_one.neg) p
-  have hdvd : 4 * p.factorial ∣ q + 1 := by
-    have : ((q + 1 : ℕ) : ZMod (4 * p.factorial)) = 0 := by
-      push_cast
-      rw [hqmod]
-      ring
-    exact (ZMod.natCast_eq_zero_iff _ _).1 this
+  have hdvd : 4 * p.factorial ∣ q + 1 := natCast_eq_neg_one_iff_dvd_succ.mp hqmod
   have : Fact q.Prime := ⟨hq⟩
   obtain ⟨n, hn, hn'⟩ := hN p q hp hq hNp (by omega) (by omega)
   have hq3 : q % 4 = 3 := by
@@ -214,16 +212,6 @@ theorem consecutiveLargestPrimeFactorsLargePrimes_refuted :
     omega
   refine not_dvd_succ_of_forall_prime_isSquare p q hq3
     (fun ℓ hℓ hℓp => isSquare_natCast_prime_of_dvd p q hp2 hqp hdvd ℓ hℓ hℓp) n hn ?_
-  have hne : (n + 1).primeFactors.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
-    intro h
-    rw [h] at hn'
-    simp at hn'
-    exact hq.ne_zero hn'.symm
-  obtain ⟨r, hr, hsup⟩ := Finset.exists_mem_eq_sup _ hne id
-  rw [hn'] at hsup
-  have : r = q := hsup.symm
-  subst this
-  exact (Nat.mem_primeFactors.1 hr).2.1
+  exact dvd_of_primeFactors_sup_id_eq hq.ne_zero hn'
 
 end MathlibExt.NumberTheory.ConsecutiveLargestPrimeFactorsErdosProblem649Wanted

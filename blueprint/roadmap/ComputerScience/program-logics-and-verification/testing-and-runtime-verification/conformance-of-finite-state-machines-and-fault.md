@@ -2,7 +2,9 @@
 
 A deterministic, completely specified Mealy machine over finite input and output alphabets $I$ and $O$ maps every input word $u \in I^*$ to an output word of the same length. An implementation machine $M'$ *conforms* to a specification $M$ when both produce the same output word from their initial states on every input word. For $m \ge 1$, the fault domain $\mathcal{D}_m$ is the set of deterministic, completely specified Mealy machines over $I$ and $O$ with at most $m$ states; a test suite is $m$-complete for $M$ when every machine in $\mathcal{D}_m$ that passes it conforms to $M$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Mealy machine](../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
 - [Output word of a Mealy machine run](../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/run-out-2.md)
