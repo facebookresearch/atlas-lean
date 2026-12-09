@@ -35,6 +35,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 public import MathlibExt.Combinatorics.ContinuousTuran
 public import MathlibExt.Combinatorics.ContinuousTuranOpxUnionSegmentLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDDilateLe
+public import MathlibExt.Combinatorics.ContinuousTuranOpxGridTwoColumnsIsTheta
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -232,18 +233,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted exists_opx_isBigO_rpow {P : Set (ℝ × ℝ)} (hP : P.Finite) :
     ∃ ε : ℝ, 0 < ε ∧
       (fun n : ℕ => opx n P) =O[Filter.atTop] (fun n : ℕ => (n : ℝ) ^ (2 - ε))
-
-/-- **Continuous Turán number of a grid with two columns.** Let $X$ and $Y$ be finite sets of real
-numbers with $|X| = 2$ and $|Y| \ge 2$, and let $P = X \times Y$ be the grid with $2$ columns and
-$|Y|$ rows. Then $\operatorname{opx}(n, P) = \Theta(n^{3/2})$ as the natural number $n$ tends to
-infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.7
-(`integers-2024-A1-cor-3-7`), first sentence. -/
-public theorem_wanted opx_grid_two_columns_isTheta {X Y : Finset ℝ} (hX : X.card = 2)
-    (hY : 2 ≤ Y.card) :
-    (fun n : ℕ => opx n ((X : Set ℝ) ×ˢ (Y : Set ℝ))) =Θ[Filter.atTop]
-      (fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ))
 
 /-- **Almost linear bound for patterns with at most one point in each row.** Let
 $P \subseteq \mathbb{R}^2$ be a finite set whose points have pairwise distinct $y$-coordinates.
