@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.PartnerStrategies
+import Domains.Biology.Ecology.PartnerStrategies
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -18,7 +18,7 @@ import Mathlib.Tactic.NormNum
 With two donation games, benefits `b = ![2, 3]` and costs `c = ![1, 1]`, so
 `0 < c k < b k` holds strictly in both games and the unlinked bounds are
 `1 - c 0 / b 0 = 1/2` and `1 - c 1 / b 1 = 2/3`, the witness of
-`Domains.Biology.PartnerStrategies.linked_partner_forgiving_after_two_defections`
+`WantedExt.Biology.PartnerStrategiesWanted.linked_partner_forgiving_after_two_defections`
 gives a profile with defections in two distinct games on which its own cooperation
 probabilities satisfy the strict unlinked bounds, a partner for the all-cooperate and
 the all-defect first moves, and full cooperation after full cooperation.
@@ -33,12 +33,12 @@ satisfies both strict bounds and is a partner for the all-cooperate first move.
   https://doi.org/10.1038/s41467-020-17730-3
 -/
 
-open Domains.Biology.PartnerStrategies
+open WantedExt.Biology.PartnerStrategiesWanted
 open Domains.Biology.Ecology.MultichannelGameDistribution
 open Domains.Biology.Ecology.MultichannelPartnerStrategies
 open Matrix
 
-namespace DomainsTest.Biology.PartnerStrategies
+namespace DomainsTest.Biology.Ecology.PartnerStrategies
 
 private theorem hbc_two : ∀ k : Fin 2, (0 : ℝ) < (![1, 1] : Fin 2 → ℝ) k ∧
     (![1, 1] : Fin 2 → ℝ) k < (![2, 3] : Fin 2 → ℝ) k := by
@@ -104,4 +104,4 @@ private theorem three_game_partner_strict_bounds :
     linked_partner_forgiving_after_two_defections 3 (by decide) ![2, 3, 4] ![1, 1, 1] hbc_three
   exact ⟨p, hp, a, i, j, hP _ _, hij, hai, haj, hlo, hhi⟩
 
-end DomainsTest.Biology.PartnerStrategies
+end DomainsTest.Biology.Ecology.PartnerStrategies
