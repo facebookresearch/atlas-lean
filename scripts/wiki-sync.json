@@ -39340,6 +39340,7 @@
 "Cslib.Crypto.PublicKey.Assumptions.LPN": "7bfadec587d73ae9",
 "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.RecoversIntegerSecret": "7250f29d4a0bfd2a",
 "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.WeightSupported": "febb28ee41756639",
+"Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.binaryAndSignSecretsEquivalent": "33cc0d007e3868e7",
 "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.binarySecrets": "c3015fc02e4307e5",
 "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.centeredBinomialSecrets": "1bb3b216f1f7c374",
 "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.distinguisherBasedSecretRecovery": "815dd54f11d7b6b3",
