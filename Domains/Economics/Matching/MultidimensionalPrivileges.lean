@@ -48,8 +48,13 @@ disadvantaged minorities, stability and incentive compatibility.
   (`fillSeats`). Each seat takes the available contract that maximizes its rank `seatKey`, a triple
   compared lexicographically: the class (`2 ^ k` for the contracts whose vector is at least the
   seat's, the binary value of the vector otherwise), the grade, and the binary value of the vector.
-  Since the binary value is injective (`binaryValue_injective`) and grades have no ties, the ranks
-  of a program's contracts are distinct, so each seat's choice is determined (`bestAt_eq`).
+  The binary value is Batteries' `Nat.ofBits`, which reads the vector as a binary number with
+  privilege `i` worth `2 ^ i`. Since it is injective and grades have no ties, the ranks of a
+  program's contracts are distinct, so each seat's choice is determined (`bestAt_eq`).
+* `fillSeats` is the slot-by-slot choice of a program with slot-specific priorities, each seat in
+  turn taking the available contract it ranks highest, with the seats' rankings `seatKey`. Pull
+  request #28979 adds that choice to `MathlibExt` as `branchChoice`; a follow-up will define this
+  choice function through `branchChoice` once #28979 merges.
 * Privilege monotonicity compares the seat fillings from `Y ∪ {x'}` and from `Y ∪ {x}`, for two
   contracts of one student with `x'_T ≤ x_T`: until one of them is taken, the two fillings take the
   same contracts, and `x` ranks at every seat at least as high as `x'` (`seatKey_le_of_le`,
@@ -57,10 +62,10 @@ disadvantaged minorities, stability and incentive compatibility.
   available at every seat (`not_forall_seatKey_lt`), while a contract with a higher grade and at
   least as many privileges ranks higher at every seat (`seatKey_lt_of_le_of_lt`).
 
-Public helpers: `PrivilegeVector`, `Contract`, `Report`, `Predicates`, `atProgram`,
+Public helpers: `PrivilegeVector`, `Contract`, `Problem`, `Report`, `Predicates`, `atProgram`,
 `atProgramVector`, `students`, `OnePerStudent`, `IsAssigned`, `card_students_atProgramVector`,
-`binaryValue` and its lemmas, `seatKey` and its lemmas, `bestAt` and its lemmas, `fillSeats` and
-its lemmas, and `atProgram_insert`.
+`seatKey` and its lemmas, `bestAt` and its lemmas, `fillSeats` and its lemmas, and
+`atProgram_insert`.
 
 ## References
 
@@ -480,60 +485,31 @@ end Impossibility
 
 section Choice
 
--- The binary value `v(t) = ∑ᵢ tᵢ 2^i` of a vector, indexing privileges from `0`.
-def binaryValue (t : PrivilegeVector k) : ℕ := ∑ i : Fin k, if t i then 2 ^ (i : ℕ) else 0
+-- Batteries' `Nat.ofBits`, the binary value `∑ᵢ tᵢ 2^i` of a vector, is injective.
+private theorem ofBits_injective {k : ℕ} : Function.Injective (Nat.ofBits (n := k)) :=
+  fun f g h => funext fun i => by
+    have := congrArg (fun m => m.testBit i) h
+    simpa [Nat.testBit_ofBits_lt _ _ i.isLt] using this
 
-theorem binaryValue_succ (t : PrivilegeVector (k + 1)) :
-    binaryValue t =
-      binaryValue (fun i : Fin k => t i.castSucc) + if t (Fin.last k) then 2 ^ k else 0 := by
-  unfold binaryValue
-  rw [Fin.sum_univ_castSucc]
-  simp [Fin.val_last]
-
-theorem binaryValue_lt : ∀ {k : ℕ} (t : PrivilegeVector k), binaryValue t < 2 ^ k
-  | 0, t => by simp [binaryValue]
-  | k + 1, t => by
-    rw [binaryValue_succ, pow_succ]
-    have := binaryValue_lt (fun i : Fin k => t i.castSucc)
-    split_ifs <;> omega
-
-theorem binaryValue_injective : ∀ {k : ℕ}, Function.Injective (binaryValue (k := k))
-  | 0, t, t', _ => funext fun i => i.elim0
-  | k + 1, t, t', h => by
-    rw [binaryValue_succ, binaryValue_succ] at h
-    have h1 := binaryValue_lt (fun i : Fin k => t i.castSucc)
-    have h2 := binaryValue_lt (fun i : Fin k => t' i.castSucc)
-    have hlast : t (Fin.last k) = t' (Fin.last k) := by
-      cases ht : t (Fin.last k) <;> cases ht' : t' (Fin.last k) <;>
-        simp only [ht, ht', Bool.false_eq_true, ↓reduceIte] at h <;> first | rfl | omega
-    have hinit : (fun i : Fin k => t i.castSucc) = fun i => t' i.castSucc := by
-      apply binaryValue_injective
-      rw [hlast] at h
-      split_ifs at h <;> omega
-    funext i
-    refine Fin.lastCases ?_ (fun j => ?_) i
-    · exact hlast
-    · exact congrFun hinit j
-
-theorem binaryValue_mono {t t' : PrivilegeVector k} (h : t ≤ t') :
-    binaryValue t ≤ binaryValue t' := by
-  unfold binaryValue
-  refine Finset.sum_le_sum fun i _ => ?_
-  have hi : t i ≤ t' i := h i
-  cases ht : t i <;> cases ht' : t' i
-  · exact le_refl _
-  · exact Nat.zero_le _
-  · rw [ht, ht'] at hi
-    exact absurd hi (by decide)
-  · exact le_refl _
+-- Claiming more privileges does not lower the binary value.
+private theorem ofBits_mono : ∀ {n : ℕ} {f g : Fin n → Bool}, f ≤ g → Nat.ofBits f ≤ Nat.ofBits g
+  | 0, _, _, _ => by simp
+  | n + 1, f, g, h => by
+    rw [Nat.ofBits_succ, Nat.ofBits_succ]
+    have h1 : Nat.ofBits (f ∘ Fin.succ) ≤ Nat.ofBits (g ∘ Fin.succ) := ofBits_mono fun i => h i.succ
+    have h2 : (f 0).toNat ≤ (g 0).toNat := by
+      have h0 : f 0 ≤ g 0 := h 0
+      revert h0
+      cases f 0 <;> cases g 0 <;> decide
+    omega
 
 -- The rank of the contract `x` at a seat of `p` reserved for `t`, larger being better: first the
 -- contracts whose vector is at least `t`, then the others by decreasing binary value of their
 -- vector; within a class by grade at `p`, and for one student by the binary value of the vector.
 def seatKey (M : Problem S P k) (p : P) (t : PrivilegeVector k) (x : Contract S P k) :
     Lex (ℕ × Lex (ℝ × ℕ)) :=
-  toLex (if t ≤ x.2.2 then 2 ^ k else binaryValue x.2.2,
-    toLex (M.grade p x.1, binaryValue x.2.2))
+  toLex (if t ≤ x.2.2 then 2 ^ k else Nat.ofBits x.2.2,
+    toLex (M.grade p x.1, Nat.ofBits x.2.2))
 
 -- Two contracts with program `p` and the same rank at a seat of `p` are equal.
 theorem eq_of_seatKey_eq (M : Problem S P k) (p : P) (t : PrivilegeVector k)
@@ -544,7 +520,7 @@ theorem eq_of_seatKey_eq (M : Problem S P k) (p : P) (t : PrivilegeVector k)
   simp only [ofLex_toLex, Prod.mk.injEq] at h2
   obtain ⟨hg, hv⟩ := h2
   have hs := M.grade_injective p hg
-  have ht := binaryValue_injective hv
+  have ht := ofBits_injective hv
   obtain ⟨xs, xp, xt⟩ := x
   obtain ⟨ys, yp, yt⟩ := y
   simp only at hx hy hs ht ⊢
@@ -555,8 +531,8 @@ theorem seatKey_le_of_le (M : Problem S P k) (p : P) (t : PrivilegeVector k)
     {x x' : Contract S P k} (hs : x'.1 = x.1) (h : x'.2.2 ≤ x.2.2) :
     seatKey M p t x' ≤ seatKey M p t x := by
   unfold seatKey
-  have hv := binaryValue_mono h
-  have h1 := binaryValue_lt x'.2.2
+  have hv := ofBits_mono h
+  have h1 := Nat.ofBits_lt_two_pow x'.2.2
   rw [Prod.Lex.toLex_le_toLex]
   by_cases ha : t ≤ x'.2.2
   · have hb : t ≤ x.2.2 := le_trans ha h
@@ -580,8 +556,8 @@ theorem seatKey_lt_of_le_of_lt (M : Problem S P k) (p : P) (t : PrivilegeVector 
     {x y : Contract S P k} (h : y.2.2 ≤ x.2.2) (hg : M.grade p y.1 < M.grade p x.1) :
     seatKey M p t y < seatKey M p t x := by
   unfold seatKey
-  have hv := binaryValue_mono h
-  have h1 := binaryValue_lt y.2.2
+  have hv := ofBits_mono h
+  have h1 := Nat.ofBits_lt_two_pow y.2.2
   rw [Prod.Lex.toLex_lt_toLex]
   by_cases ha : t ≤ y.2.2
   · have hb : t ≤ x.2.2 := le_trans ha h
@@ -604,10 +580,12 @@ noncomputable def bestAt (M : Problem S P k) (p : P) (t : PrivilegeVector k)
     (A : Finset (Contract S P k)) (h : A.Nonempty) : Contract S P k :=
   Classical.choose (Finset.exists_max_image A (seatKey M p t) h)
 
+-- The contract ranked highest belongs to the set.
 theorem bestAt_mem (M : Problem S P k) (p : P) (t : PrivilegeVector k)
     {A : Finset (Contract S P k)} (h : A.Nonempty) : bestAt M p t A h ∈ A :=
   (Classical.choose_spec (Finset.exists_max_image A (seatKey M p t) h)).1
 
+-- Every contract of the set ranks at most as high as the one ranked highest.
 theorem le_bestAt (M : Problem S P k) (p : P) (t : PrivilegeVector k)
     {A : Finset (Contract S P k)} (h : A.Nonempty) {y : Contract S P k} (hy : y ∈ A) :
     seatKey M p t y ≤ seatKey M p t (bestAt M p t A h) :=
@@ -635,6 +613,7 @@ noncomputable def fillSeats (M : Problem S P k) (p : P) :
         (fillSeats M p ts (A.filter fun y => y.1 ≠ (bestAt M p t A h).1))
     else ∅
 
+-- The first seat of a nonempty set of available contracts takes the one it ranks highest.
 theorem fillSeats_cons (M : Problem S P k) (p : P) (t : PrivilegeVector k)
     (ts : List (PrivilegeVector k)) {A : Finset (Contract S P k)} (h : A.Nonempty) :
     fillSeats M p (t :: ts) A = insert (bestAt M p t A h)
@@ -642,6 +621,7 @@ theorem fillSeats_cons (M : Problem S P k) (p : P) (t : PrivilegeVector k)
   rw [fillSeats]
   simp only [h, ↓reduceDIte]
 
+-- The seats take only available contracts.
 theorem fillSeats_subset (M : Problem S P k) (p : P) :
     ∀ (ts : List (PrivilegeVector k)) (A : Finset (Contract S P k)), fillSeats M p ts A ⊆ A
   | [], _ => by simp [fillSeats]
@@ -654,6 +634,7 @@ theorem fillSeats_subset (M : Problem S P k) (p : P) :
       simp only [h, ↓reduceDIte]
       exact Finset.empty_subset _
 
+-- The seats take at most one contract each.
 theorem card_fillSeats_le (M : Problem S P k) (p : P) :
     ∀ (ts : List (PrivilegeVector k)) (A : Finset (Contract S P k)),
       (fillSeats M p ts A).card ≤ ts.length
@@ -666,6 +647,7 @@ theorem card_fillSeats_le (M : Problem S P k) (p : P) :
       simp only [h, ↓reduceDIte, Finset.card_empty]
       exact Nat.zero_le _
 
+-- The seats take at most one contract of each student.
 theorem onePerStudent_fillSeats (M : Problem S P k) (p : P) :
     ∀ (ts : List (PrivilegeVector k)) (A : Finset (Contract S P k)),
       OnePerStudent (fillSeats M p ts A)
@@ -776,6 +758,7 @@ section ChoiceFunction
 
 variable [Fintype S] [DecidableEq S] [Fintype P] [DecidableEq P]
 
+-- Adding a contract with program `p` adds it to the contracts at `p`.
 omit [Fintype S] [Fintype P] in
 theorem atProgram_insert (Y : Finset (Contract S P k)) {p : P} {x : Contract S P k}
     (hx : x.2.1 = p) : atProgram (insert x Y) p = insert x (atProgram Y p) := by
@@ -785,7 +768,7 @@ theorem atProgram_insert (Y : Finset (Contract S P k)) {p : P} {x : Contract S P
 
 /-- **Multidimensional privileges choice functions.** In a college admission problem `M` with `k`
 privileges (`collegeAdmissionPredicates`), give each vector $t = (t_0, \dots, t_{k-1})$ the binary
-value $v(t) = \sum_i t_i 2^i$ (`binaryValue`), and let program `p` have reserved-seat numbers
+value $v(t) = \sum_i t_i 2^i$ (`Nat.ofBits`), and let program `p` have reserved-seat numbers
 $q^t_p \ge 0$ with $\sum_t q^t_p = q_p$; the $q^0_p$ seats for the zero vector are its unreserved
 seats. Its seats, in an order of precedence, form the list `seats`, in which each vector `t` occurs
 $q^t_p$ times. For a set `Y` of contracts, a seat reserved for `t` ranks the contracts of $Y_p$ as

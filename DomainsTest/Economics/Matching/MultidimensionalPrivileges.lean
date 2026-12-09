@@ -21,9 +21,9 @@ import Mathlib.Tactic.NormNum
   students: two eligible for the privilege, with grades 2 and 1, and one not eligible, with grade 0.
   - The privileged student with the higher grade claiming no privilege ranks below the other
     privileged student, claiming it, at the reserved seat.
-  - The set of the three students' contracts, each claiming every privilege she is eligible for,
-    violates weakly disadvantaged minorities, and no choice function of the program is both fair
-    and legalistic (`not_exists_fair_legalistic`, with all its assumptions checked).
+  - For the set of the three students' contracts, each claiming every privilege she is eligible
+    for, the hypotheses of `not_exists_fair_legalistic` hold (they describe a violation of weakly
+    disadvantaged minorities), so no choice function of the program is both fair and legalistic.
   - With the reserved seat filled first, the multidimensional privileges choice function is
     privilege monotonic.
 -/
@@ -33,9 +33,9 @@ open Domains.Economics.Matching.MultidimensionalPrivileges MathlibExt.Order
 
 namespace DomainsTest.Economics.Matching.MultidimensionalPrivileges
 
-example : binaryValue (k := 3) ![true, false, true] = 5 := by decide
+example : Nat.ofBits (![true, false, true] : PrivilegeVector 3) = 5 := by decide
 
-example : binaryValue (k := 3) ![false, true, true] = 6 := by decide
+example : Nat.ofBits (![false, true, true] : PrivilegeVector 3) = 6 := by decide
 
 -- The vector claiming the privilege, and the one claiming nothing.
 private def priv : PrivilegeVector 1 := fun _ => true
@@ -77,10 +77,10 @@ example : seatKey M () priv (2, (), none₀) < seatKey M () priv (1, (), priv) :
   unfold seatKey
   rw [Prod.Lex.toLex_lt_toLex]
   left
-  show (if priv ≤ none₀ then 2 ^ 1 else binaryValue none₀) <
-    (if priv ≤ priv then 2 ^ 1 else binaryValue priv)
+  show (if priv ≤ none₀ then 2 ^ 1 else Nat.ofBits none₀) <
+    (if priv ≤ priv then 2 ^ 1 else Nat.ofBits priv)
   simp only [h, le_refl, ↓reduceIte]
-  exact binaryValue_lt none₀
+  exact Nat.ofBits_lt_two_pow none₀
 
 private def Y : Finset (Contract (Fin 3) Unit 1) := {(2, (), priv), (1, (), priv), (0, (), none₀)}
 
