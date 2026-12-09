@@ -6,15 +6,14 @@ $$
 \dot x = r x(1-x) - y\sqrt{x},\qquad \dot y = -\alpha y + \beta y\sqrt{x},\qquad x,y\ge 0,
 $$
 
-with $r,\alpha,\beta>0$. The nonnegative equilibria are $P_0 = (0,0)$, $P_1 = (1,0)$ and, for $\alpha<\beta$, the interior point $P_2 = (x^*,y^*)$ with $x^* = (\alpha/\beta)^2$, $y^* = r\alpha(\beta^2-\alpha^2)/\beta^3$. The right-hand side is not differentiable at $x=0$, so the axis $\{x=0\}$ is not covered by standard linearization.
+Here $r,\alpha,\beta>0$. A solution consists of real functions $x,y$ of real time, nonnegative and
+satisfying the displayed differential equations at every $t\ge0$.
 
-**Theorem (finite-time extinction of prey).** Let $x(0)\in(0,1]$ and $y(0)>0$ satisfy
-
-$$
-(r+2\alpha)\sqrt{x(0)} < y(0).
-$$
-
-Then $x(t)$ reaches $0$ at a finite time. In particular, for every parameter choice there are positive initial conditions whose trajectories hit the predator axis in finite time, so $P_2$ is never globally asymptotically stable on the open quadrant, even when $\alpha/\beta>1/\sqrt3$ makes it locally stable. This corrects an earlier claim of global stability under that condition.
+**Theorem (finite-time extinction of prey).** Every such solution with $0<x(0)\le1$, $y(0)>0$ and
+$(r+2\alpha)\sqrt{x(0)}<y(0)$ has $x(T)=0$ for some $T>0$. For every choice of the positive
+parameters. There exists a solution satisfying these initial conditions and reaching $x=0$ at such a
+time. If $\alpha<\beta$, this same solution can be chosen so that $(x(t),y(t))$ does not converge
+to $((\alpha/\beta)^2,r\alpha(\beta^2-\alpha^2)/\beta^3)$ as $t\to\infty$.
 
 ## Sources
 
