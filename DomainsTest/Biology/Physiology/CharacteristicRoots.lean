@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.CharacteristicRoots
+import Domains.Biology.Physiology.CharacteristicRoots
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
