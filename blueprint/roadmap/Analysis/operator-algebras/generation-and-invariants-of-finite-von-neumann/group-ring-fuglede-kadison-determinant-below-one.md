@@ -6,7 +6,7 @@ $$0<\exp\!\left(\frac12\operatorname{Re}\sum_i\langle e_i,\log(T^*T)e_i\rangle\r
 
 The logarithm uses continuous functional calculus; the trace is not divided by $n$.
 
-Elek and Szabó (2005) proved that "the Determinant Conjecture holds for sofic groups"; as the OpenAI preprint cited below records, the conjecture is Conjecture 13.2 of Lück's monograph on $L^2$-invariants. A counterexample has been claimed in an OpenAI preprint, "A Counterexample to the Group-Ring Determinant Conjecture" (23 September 2026).
+Elek and Szabó (2005) proved that "the Determinant Conjecture holds for sofic groups"; as recorded in the OpenAI preprint "A Counterexample to the Group-Ring Determinant Conjecture" (23 September 2026), the conjecture is Conjecture 13.2 of Lück's monograph on $L^2$-invariants. A counterexample has been claimed in an OpenAI preprint, "A Counterexample to the Group-Ring Determinant Conjecture" (23 September 2026).
 
 ## Proof depends on
 
