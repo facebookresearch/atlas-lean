@@ -37,10 +37,11 @@ The field `w` and both endpoint values are arbitrary reals, including zero field
 are represented by real functions; endpoint derivatives are within `[0, a]`, and uniqueness
 asserts equality only on that slab.
 
-Source: O. Alvarez and R. Latorre, "The enduring legacy of the 'constant-field equation' in
-membrane ion transport", Journal of General Physiology 149(10) (2017), 911–920,
-https://doi.org/10.1085/jgp.201711839, Appendix A, equations (A2)–(A8), and
-"The Goldman current equation", equations (13a)–(14). -/
+Source: generalising O. Alvarez and R. Latorre, "The enduring legacy of the 'constant-field
+equation' in membrane ion transport", Journal of General Physiology 149(10) (2017), 911–920,
+https://doi.org/10.1085/jgp.201711839, Appendix A, equations (A2)–(A8), which derive the flux
+formula for nonzero reduced voltage, and "The Goldman current equation", equations
+(13a)–(14), which combine the cation and anion currents. -/
 public theorem_wanted constant_field_boundary_value :
     Continuous vtrap ∧
     (∀ w : ℝ, 0 < vtrap w) ∧
