@@ -19,7 +19,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.RE
 public import Mathlib.GroupTheory.OrderOfElement
 public import MathlibExt.GroupTheory.HyperbolicGroup
-public import WantedExt.GroupTheory.PrenexSentenceShared
+public import MathlibExt.GroupTheory.PrenexSentenceShared
 
 @[expose] public section
 
