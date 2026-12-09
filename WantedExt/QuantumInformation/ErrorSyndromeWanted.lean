@@ -30,8 +30,7 @@ Each coordinate equals the symplectic product
 `f j = PauliGroup.symplecticForm n E.vec (M j).vec`. For every code vector
 `ψ : (Fin n → ZMod 2) → ℂ` fixed by all generators, the corrupted vector satisfies
 `(M j).toMatrix *ᵥ (E.toMatrix *ᵥ ψ) = ((-1 : ℂ) ^ (f j).val) • (E.toMatrix *ᵥ ψ)`.
-For a normalized code state, this eigenvector identity gives the generator measurement
-outcomes `(-1) ^ (f j).val` with certainty. Generator indices start at zero; their order
+Generator indices start at zero; their order
 determines the coordinates of `f`.
 
 Sources: D. Gottesman, *An introduction to quantum error correction and fault-tolerant
