@@ -4,13 +4,15 @@ Let $H$ be a subgroup of a group $G$. The map $gN_G(H) \mapsto gHg^{-1}$ is a we
 
 This is the [orbit–coset bijection](../../permutation-groups/group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md) for the action of $G$ on its subgroups by conjugation, in which the orbit of $H$ is its set of conjugates and its stabilizer is $N_G(H)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Normalizer of a subset of a group](normalizer.md)
 - [Conjugate subgroup](../../subgroup-embedding/polynormal-and-paranormal-subgroups/conj-subgroup.md)
 - [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [An orbit is in bijection with the cosets of the stabilizer](../../permutation-groups/group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md)
