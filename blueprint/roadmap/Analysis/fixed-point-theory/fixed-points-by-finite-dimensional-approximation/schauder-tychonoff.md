@@ -4,14 +4,16 @@ Let $C$ be a **nonempty compact convex** subset of a Hausdorff locally convex re
 
 Convexity means that $C$ contains the segment joining any two of its points. Compactness and continuity are for the subspace topology of $C$. Local convexity means that zero has a neighbourhood basis of convex sets, equivalently here that continuous seminorms generate the topology.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Convex set](../../../Geometry/convex-geometry/convex-set.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 - [Continuous map](../../../Topology/topological-spaces/continuous-map.md)
 - [Hausdorff space](../../../Topology/general-topology/hausdorff-separation/hausdorff-space.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Brouwer's theorem on a finite simplex](../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point-of-finite.md)
 - [A compact subset of a Hausdorff space is closed](../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)

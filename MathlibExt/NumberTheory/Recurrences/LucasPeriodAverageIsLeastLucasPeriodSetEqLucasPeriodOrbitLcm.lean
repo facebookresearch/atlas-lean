@@ -118,7 +118,7 @@ private theorem orbitIndex_closes (params : LucasSequenceParams) (n : ℕ)
   obtain ⟨k, hk⟩ := h
   exact ⟨k, hk⟩
 
-/-- Orbit terms up to a closing step are positive. -/
+/-- For `0 < n`, orbit terms up to a closing step are positive. -/
 private theorem orbitTerm_pos_of_closes (params : LucasSequenceParams) (n k : ℕ)
     (hn : 0 < n) (hclose : LucasPeriodOrbitCloses params n k) :
     ∀ i, i ≤ k → 0 < (lucasUPeriod params)^[i] n := by
@@ -140,7 +140,7 @@ private theorem orbitTerm_pos_of_closes (params : LucasSequenceParams) (n k : �
     rw [h2]
     exact hπpos
 
-/-- The orbit lcm is positive when the orbit closes. -/
+/-- For `0 < n`, the orbit lcm is positive when the orbit closes. -/
 private theorem orbitLcm_pos (params : LucasSequenceParams) (n : ℕ) (hn : 0 < n)
     (h : ∃ k, LucasPeriodOrbitCloses params n k) :
     0 < lucasPeriodOrbitLcm params n := by
@@ -216,7 +216,8 @@ private theorem orbitPeriod_dvd_orbitLcm (params : LucasSequenceParams) (n : ℕ
     rw [Finset.mem_range]
     omega
 
-/-- Each orbit term divides the Lucas values at the orbit lcm. -/
+/-- When the orbit closes, for every `i ≤ lucasPeriodOrbitIndex params n` the `i`-th orbit term
+divides `U(L)` and `U(L + 1) - 1`, where `L` is the orbit lcm. -/
 private theorem orbitTerm_dvd_lucas_at_orbitLcm (params : LucasSequenceParams) (n : ℕ)
     (h : ∃ k, LucasPeriodOrbitCloses params n k) (i : ℕ)
     (hi : i ≤ lucasPeriodOrbitIndex params n) :

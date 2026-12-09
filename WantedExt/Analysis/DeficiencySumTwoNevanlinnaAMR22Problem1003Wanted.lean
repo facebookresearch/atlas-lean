@@ -27,7 +27,7 @@ namespace MathlibExt.Analysis.DeficiencySumTwoNevanlinnaAMR22Problem1003Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 1.3 (conjecture of F. Nevanlinna). UnsolvedMath record
-UM-02301003 (`AMR-022-1003`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-02301003 (`AMR-022-1003`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Nevanlinna theory uses Mathlib's `ValueDistribution`: `T(r, f) = characteristic f ⊤ r = m(r, ∞) +
 N(r, ∞)` and `m(r, a) = proximity f a r` for `a ∈ ℂ ∪ {∞}` (`WithTop ℂ`). The deficiency is `δ(a, f)

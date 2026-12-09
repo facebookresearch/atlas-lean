@@ -33,12 +33,17 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockCount
 public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockLex
 public import MathlibExt.NumberTheory.Digits.ZeckendorfSubcollection
 public import MathlibExt.NumberTheory.Digits.ZeckendorfClosureUnitReduction
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionZeckendorfCollectionSubsetIff
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLimsupZeckendorfBinaryCountDivRpow
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear
 
 /-!
 # Fundamental sequences and the duality formula for Zeckendorf binary expansions
 
 Statement-only targets from Sungkon Chang, *Distribution of Zeckendorf Expressions*,
 INTEGERS 25 (2025), Article A25 (texts checked against arXiv:2308.12872v1, Lemmas 1.2 and 1.5).
+The theorem `exists_prefix_eq_of_lStar_near` is proved in
+`MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear`.
 Indices are shifted to start at `0`: the paper's `2^(k-1)` and Fibonacci terms `F_k`
 (`F_1 = 1`, `F_2 = 2`) become `2 ^ k` and `Nat.fib (k + 2)`. A coefficient function with entries
 at most `1` is a finite index set `s : Finset ℕ`.
@@ -113,20 +118,6 @@ public theorem_wanted isZeckendorfCollection_periodic (L : List ℕ) (hL : 2 ≤
       ∀ m, 1 ≤ m → IsImmediatePredecessor (periodicZeckendorfCollection L)
         (Finsupp.single m 1) (periodicTheta L m)
 
-/-- **Criterion for one Zeckendorf collection to contain another.** Let $E$ and $\tilde E$ be
-Zeckendorf collections. For $n \ge 2$ let $\beta^n$ be the basis coefficient function with entry
-$1$ at position $n$ (positions counted from $1$) and $0$ elsewhere, and let $\hat\beta^n$ be the
-immediate predecessor of $\beta^n$ in $E$ (the largest element of $E$ that is $<_a \beta^n$ in the
-ascending lexicographic order). Then $E \subseteq \tilde E$ if and only if
-$\hat\beta^n \in \tilde E$ for all $n \ge 2$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 1 (`integers-2025-A25-prop-1`; arXiv:2308.12872v1, Section 2.2). -/
-public theorem_wanted zeckendorfCollection_subset_iff {E E' : Set (ℕ →₀ ℕ)}
-    (hE' : IsZeckendorfCollection E') (hE : IsZeckendorfCollection E) (θ : ℕ → ℕ →₀ ℕ)
-    (hθ : ∀ m, 1 ≤ m → IsImmediatePredecessor E (Finsupp.single m 1) (θ m)) :
-    E ⊆ E' ↔ ∀ m, 1 ≤ m → θ m ∈ E'
-
 /-- **The counting function $z$ vanishes for $x \le 0$.** Let $E$ be a set of finitely supported
 coefficient functions and $H$ a sequence of natural numbers, and for real $x$ let $z(x)$ be the
 number of natural numbers $n < x$ of the form $n = \sum_k \mu_k H_k$ with $\mu \in E$. Then
@@ -163,19 +154,6 @@ public theorem_wanted exists_rpow_bounds_subcollectionCount (L L' : List ℕ) (h
     ∃ γ a b : ℝ, 0 < γ ∧ γ < 1 ∧ 0 < a ∧ 0 < b ∧ ∀ᶠ x in Filter.atTop,
       a < (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ ∧
         (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ < b
-
-/-- **Limsup of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
-be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
-adjacent $1$s, let $\varphi$ be the golden ratio and let $\gamma = \log_2 \varphi$. Then
-$\limsup_{x \to \infty} z(x) / x^{\gamma} = 3^{\gamma} (\varphi + 2) / 5$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 1, Equation (1) (`integers-2025-A25-thm-1`; arXiv:2308.12872v1, Section 1). -/
-public theorem_wanted limsup_zeckendorfBinaryCount_div_rpow :
-    Filter.limsup (fun x : ℝ =>
-      ({n : ℕ | (n : ℝ) < x ∧ n &&& (n >>> 1) = 0}.ncard : ℝ) /
-        x ^ Real.logb 2 Real.goldenRatio) Filter.atTop =
-      3 ^ Real.logb 2 Real.goldenRatio * (Real.goldenRatio + 2) / 5
 
 /-- **Liminf of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
 be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
@@ -291,32 +269,6 @@ public theorem_wanted existsUnique_lStar_fundamentalSequence (L : List ℕ) (hL 
 
 
 
-
-/-- **Nearby expansions share long prefixes.** Let $L$ be a list of natural numbers of length at
-least $2$ with nonzero first entry, let $E^*$ be its $L^*$-collection, and let $Q$ be a strictly
-decreasing sequence in $(0, 1)$ such that $\varepsilon \mapsto \sum_k \varepsilon_k Q_k$ is a
-bijection from $E^*$ onto $(0, 1)$; indices start at $0$. Let $\varepsilon \in E^*$, put
-$x = \sum_k \varepsilon_k Q_k$, and let $n \in \mathbb N$. Define $\inf(\varepsilon)$ as follows:
-if $\varepsilon$ has infinitely many nonzero entries, then $\inf(\varepsilon) = \varepsilon$;
-otherwise, with $c$ the largest index such that $\varepsilon_c \ne 0$, $\inf(\varepsilon)$ agrees
-with $\varepsilon$ at indices below $c$, has entry $\varepsilon_c - 1$ at index $c$, and agrees
-at indices above $c$ with the maximal $L^*$-block starting at index $c + 1$. Then there is
-$\delta > 0$ such that every $\varepsilon' \in E^*$ with
-$x < \sum_k \varepsilon'_k Q_k < x + \delta$ satisfies $\varepsilon'_i = \varepsilon_i$ for all
-$i \le n$, and every $\varepsilon' \in E^*$ with $x - \delta < \sum_k \varepsilon'_k Q_k < x$
-satisfies $\varepsilon'_i = \inf(\varepsilon)_i$ for all $i \le n$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 5 (`integers-2025-A25-lem-5`; arXiv:2308.12872v1, Section 2.3). -/
-public theorem_wanted exists_prefix_eq_of_lStar_near (L : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) {Q : ℕ → ℝ} (hQ : StrictAnti Q) (hQ01 : ∀ n, 0 < Q n ∧ Q n < 1)
-    (hbij : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q k) (lStarCollection L)
-      (Set.Ioo 0 1)) {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L) (n : ℕ) :
-    ∃ δ > 0,
-      (∀ ε' ∈ lStarCollection L, ∑' k, (ε k : ℝ) * Q k < ∑' k, (ε' k : ℝ) * Q k →
-        ∑' k, (ε' k : ℝ) * Q k < ∑' k, (ε k : ℝ) * Q k + δ → ∀ i ≤ n, ε' i = ε i) ∧
-      (∀ ε' ∈ lStarCollection L, ∑' k, (ε k : ℝ) * Q k - δ < ∑' k, (ε' k : ℝ) * Q k →
-        ∑' k, (ε' k : ℝ) * Q k < ∑' k, (ε k : ℝ) * Q k → ∀ i ≤ n, ε' i = lStarInf L ε i)
 
 /-! ### Sections 3.3-4: the function `δ*` on `(0, 1)`
 

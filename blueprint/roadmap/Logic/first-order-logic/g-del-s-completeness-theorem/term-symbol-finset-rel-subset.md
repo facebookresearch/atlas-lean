@@ -8,4 +8,4 @@ variables: the finite set of symbols of $t_i$ is contained in that of $R(t_0, \d
 
 ## Sources
 
-- D. van Dalen, *Logic and Structure*, 5th ed., Springer 2013, §3.1.
+- [`Cslib.Logic.FOL.termSymbolFinset_rel_subset`](https://github.com/facebookresearch/atlas-lean/blob/cea07bb7e6be6836c82c7ec09c0f8c3d71703f45/CSLibExt/Logics/FirstOrder/CompletenessUncountable.lean#L192-L198), the exact formal statement and proof.

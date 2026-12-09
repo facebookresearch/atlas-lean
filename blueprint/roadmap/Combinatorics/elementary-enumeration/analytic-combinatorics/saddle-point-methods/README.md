@@ -1,0 +1,8 @@
+# Saddle-point methods
+
+Coefficient estimates from contour integrals near saddles, with admissibility conditions specifying when the local approximation controls the integral.
+
+## Related topics
+
+- [Hayman admissibility](../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/README.md)
+- [Watson’s lemma for Laplace integrals](../../../../Analysis/asymptotic-analysis/watson-laplace-integral-asymptotic.md)
