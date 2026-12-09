@@ -38,7 +38,7 @@ Observations 1–2 and Lemma 1. The fitting-score bridge and finite-set equaliti
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.KmerSpectrumEditDistanceBound
+namespace CSLibExt.Bioinformatics.KmerSpectrumEditDistanceBound
 
 open Cslib.Algorithms.Lean
 open Cslib.Bioinformatics.Filtering.KmerSpectrumFilter
@@ -118,8 +118,10 @@ theorem filter_spectrumCandidates {ι : Type*} (widths : Finset ℕ) (d : ℕ) (
 /-- Given a finite pool of labeled DNA centroids, query `q`, natural budget `d` and a positive
 `k` among the chosen word lengths, suppose the positive mass of the query spectrum minus the
 sum of all centroid spectra exceeds `k * d`. Then no label survives the spectrum filter.
-Source: Ghodsi, Liu and Pop (2011), “Word-based Filter”, for pooling spectra of candidate
-centroids; emptiness of this multiple-width candidate set is derived here. -/
+Source: Ghodsi, Liu and Pop (2011), Lemma 1 and “Word-based Filter”, for the group-pruning idea
+with summed spectra (where the paper fixes the centroid and pools unclustered sequences, whereas
+the blueprint's summed-centroid bound pools candidate centroids on the opposite side); emptiness
+of this multiple-width candidate set is derived here. -/
 theorem spectrumCandidates_eq_empty_of_pool_deficit {ι : Type*} {widths : Finset ℕ} {k d : ℕ}
     {q : List (Fin 4)} (seq : ι → List (Fin 4)) (pool : Finset ι) (hw : k ∈ widths) (hk : 0 < k)
     (h : (k : ℤ) * d < pos (spectrum k q - ∑ j ∈ pool, spectrum k (seq j))) :
@@ -137,4 +139,4 @@ theorem spectrumCandidates_eq_empty_of_pool_deficit {ι : Type*} {widths : Finse
       (f := fun j => spectrum k (seq j) w) (fun j _ => spectrum_nonneg k (seq j) w) hmem) _
   exact (not_lt_of_ge (hle.trans (hpass k hw hk))) h
 
-end Domains.Biology.Bioinformatics.KmerSpectrumEditDistanceBound
+end CSLibExt.Bioinformatics.KmerSpectrumEditDistanceBound
