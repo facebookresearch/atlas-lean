@@ -11,7 +11,7 @@ Let $X_i$ be the offspring number revealed at step $i$ if the queue is nonempty 
 ## Expansion
 
 - Define the queue recursively and show that the next label, or the fact that the queue is empty, is determined by the earlier revealed counts. Establish that each label is removed at most once and that a FIFO queue visits a whole generation before the next one.
-- For each deterministic history of counts of length $i-1$, replay the queue with that history. The event of this history prescribes only the coordinates of $\xi$ and $Y$ used in the earlier steps. In particular it imposes no constraint on the next chosen coordinate: it is either a distinct, previously unqueried $\xi_u$, or the unused $Y_i$. By independence, adjoining $X_i=a$ multiplies the probability of this history by $\nu(\{a\})$. This argument also handles zero-probability histories without conditioning on them. Induct on the length and use countability to identify the finite-dimensional product laws.
+- Locate a source for the joint law of the padded offspring counts, including when the queue empties before the end of a finite observation.
 
 ## Sources
 
