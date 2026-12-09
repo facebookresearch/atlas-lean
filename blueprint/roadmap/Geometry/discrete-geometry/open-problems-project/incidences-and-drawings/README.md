@@ -32,3 +32,5 @@
 - TOPP 75: [A sublinear saving in plane partitions of complete geometric graphs](sublinear-saving-for-plane-edge-partitions.md)
 - TOPP 75: [Dense point sets admit a fixed-proportion saving in plane partitions](plane-edge-partitions-for-dense-point-sets.md)
 - TOPP 75: [The worst-case number of plane classes in a complete geometric graph](worst-case-plane-edge-partition-number.md)
+
+- [The proper-crossing conflict graph of a complete geometric graph](proper-crossing-conflict-graph.md)
