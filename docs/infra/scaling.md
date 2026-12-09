@@ -213,7 +213,7 @@ matches it: the build of the bump to Lean v4.36.0 took 316 minutes, close to
 the six-hour limit, while `main` kept changing under it.
 
 - **What helped:** one owner per bump, a cache prepared for it in several
-  rounds, and landing it at a quiet hour ([version-bumps.md](../version-bumps.md)).
+  rounds, and landing it at a quiet hour ([version-bumps.md](version-bumps.md)).
 
 ### Landing
 
@@ -252,7 +252,7 @@ GitHub Pages publishes sites of up to 1 GB, and the site grows with every
 statement. On 27 November 2026 the full site was 3.0 GB as built. Stored with
 its pages compressed, for the reader's browser to unpack, it took 635 MB as
 GitHub Pages receives it
-([The GitHub Pages copy](../BLUEPRINT.md#the-github-pages-copy)). A build took
+([The GitHub Pages copy](website.md#the-github-pages-copy)). A build took
 about 50 minutes at the end of November 2026, so the site is rebuilt every six
 hours rather than after each merge.
 

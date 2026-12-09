@@ -75,7 +75,7 @@ A maintainer handles version bumps. Lean, Mathlib, CSLib and Physlib move
 together to the next final release, never a release candidate, once every
 library ATLAS depends on has tagged it; `guard` checks the pins. If a bump
 removes your pull request from landing, update it on the new toolchain.
-[docs/version-bumps.md](docs/version-bumps.md) gives the routine.
+[docs/infra/version-bumps.md](docs/infra/version-bumps.md) gives the routine.
 
 ## Contributor License Agreement ("CLA")
 In order to accept your pull request, we need you to submit a CLA. You only need
