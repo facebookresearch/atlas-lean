@@ -62,3 +62,4 @@ Scores that predict the effect of sequence changes or rank genes, guides and dru
 - [Not is Proximal univ](not-is-proximal-univ.md)
 - [Eligibility and minimality of the gene score](gene-score-spec.md)
 - [Single-subfamily case and bounds of the functional impact score](functional-impact-score-spec.md)
+- [Properties of the cutting frequency determination score](cfd-score-spec.md)

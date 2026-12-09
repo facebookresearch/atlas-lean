@@ -1,4 +1,3 @@
-
 # Geometric ergodicity of irreducible chains
 
 For Markov chains on general state spaces, irreducibility is defined with respect to a measure, and small or petite sets play the role that single states play on countable spaces. Meyn and Tweedie's geometric ergodic theorem says that, for a $\psi$-irreducible aperiodic chain, a Foster–Lyapunov drift condition toward a petite set is equivalent to geometric convergence of the transition probabilities to a unique invariant probability, in the norm weighted by the drift function. It is the standard tool for proving that an economic model has a unique stationary distribution and converges to it.

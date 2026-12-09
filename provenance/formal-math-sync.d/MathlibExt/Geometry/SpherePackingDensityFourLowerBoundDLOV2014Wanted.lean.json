@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/SpherePackingDensityFourLowerBoundDLOV2014Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "74a353a3f10fe099f406f000af1a59e4356e0892f8a5010725188fe9fd3a97f4", "rationale": "Moved `lowerBound_dLOV2014` from WantedExt/Geometry/SpherePackingDensityFourWanted.lean when `lowerBound_dLOV2014_wanted` was proved, preserving their names, definitions and statements, and dropped the placeholder sentence of the former `theorem_wanted` from the proved theorem's docstring."}
+  ]
+}

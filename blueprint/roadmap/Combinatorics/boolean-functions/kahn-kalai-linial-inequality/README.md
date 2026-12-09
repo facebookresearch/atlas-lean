@@ -61,3 +61,5 @@
 - [The summed BKKKL inequality: the OR witness, and refutations](the-summed-bkkkl-inequality-the-or-witness-and-r/README.md)
 
 - [Wiring the sharp-threshold argument: exponent ranges and the remaining goal](wiring-the-sharp-threshold-argument-exponent-ran/README.md)
+
+- [Walsh partial sums on the uniform cube](walsh-partial-sums-on-the-uniform-cube/README.md)

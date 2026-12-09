@@ -1,0 +1,89 @@
+{
+  "source_scope": "Framed commutative square-zero extensions and Baer addition",
+  "source_origin": "General MathlibExt APIs and integral clients",
+  "source_revision": "7a2ee22a2f2259cf46854223fea6f8e7a0ccd07f",
+  "source_revision_publication": "pending",
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerFiber.lean",
+      "sha256": "959092b5e5109e5dbe2bd44e71b9ebbdc98894d486c7efbea4fe86affdd7159b",
+      "bytes": 14685,
+      "lines": 313,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaerSum.lean",
+      "sha256": "b9582bba86b3cd8966b3f10fab6070acbacfd7b5f3a6e4e648df0d291f261c3a",
+      "bytes": 30346,
+      "lines": 642,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Basic.lean",
+      "sha256": "45d84897d1b9c74b32337ca46eaa8b91b6cc7cbfa745820bba3315d12eb332d6",
+      "bytes": 2988,
+      "lines": 78,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Constructor.lean",
+      "sha256": "30e2a3b22b8c59d373f52daeefddcc3e95e4d78311eb8d3299c58ac2a121ba56",
+      "bytes": 9127,
+      "lines": 212,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Equiv.lean",
+      "sha256": "e2542bce2052f6f3f938e09e86651b0fbbeca85eb70989678384bc6417f25544",
+      "bytes": 4165,
+      "lines": 105,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Morphisms.lean",
+      "sha256": "001f5785fa376024a31032c5526968242430fe787ff3e2a3299260617347110a",
+      "bytes": 9534,
+      "lines": 256,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Negation.lean",
+      "sha256": "de11fe2d2868c95274de0b397d40f7b8f6c3a2f175d43d5533513bd47ac0231f",
+      "bytes": 3350,
+      "lines": 90,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Reframing.lean",
+      "sha256": "cb18193be6934959083260347723cf1860ed5048a78ebb8a460c354837c9dac2",
+      "bytes": 4573,
+      "lines": 127,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Split.lean",
+      "sha256": "4383bf683ecb02f85d360db4aa29f9679737da0634d2612e5594b0a0379be6cc",
+      "bytes": 4195,
+      "lines": 108,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroIndependentBaseUniverse.lean",
+      "sha256": "316571acb44a9273e6938304bc4c3d7d57da5b7367eb3a077cdc07dd89ec009e",
+      "bytes": 2496,
+      "lines": 71,
+      "role": "client"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroZModFour.lean",
+      "sha256": "28b67dec12265047e731817ada1ec62e05f61178ba2797b4bc930fa455492bd6",
+      "bytes": 12837,
+      "lines": 303,
+      "role": "client"
+    }
+  ],
+  "Graph": "new",
+  "Native": "UNPERFORMED",
+  "compiled_acceptance": false
+}

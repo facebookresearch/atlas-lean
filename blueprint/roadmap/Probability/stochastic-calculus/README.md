@@ -44,3 +44,5 @@ Continuous-time processes with continuous paths or independent increments: the c
 - [Capacity-two chordal Loewner trace and Hausdorff gauge](capacity-two-chordal-loewner-trace-and-hausdorff/README.md)
 
 - [Ordinary integrals of progressive processes](ordinary-integrals-of-progressive-processes/README.md)
+
+- [Coalescing Brownian paths](coalescing-brownian-paths/README.md)
