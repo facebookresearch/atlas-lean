@@ -8,18 +8,11 @@ Then for every $x \in [-1, 1]$,
 
 $$|f(x) - Q_n(x)| \le \frac{1}{2^n (n+1)!} \max_{|\xi| \le 1} |f^{(n+1)}(\xi)|.$$
 
-Here $\prod_j (x - x_j) = 2^{-n} T_{n+1}(x)$ is the monic Chebyshev polynomial, whose maximum modulus on $[-1, 1]$ is $2^{-n}$, the smallest possible for a monic polynomial of degree $n + 1$; so these nodes minimize the factor $\max_{[-1,1]} |\prod_j (x - x_j)|$ of the error formula.
+## Remarks
 
-## Expansion
-
-Statement prerequisites:
-
-- [Lagrange interpolant](../../approximation-theory/lagrange-interpolation/eval-interpolant.md)
-
-Proof prerequisites:
-
-- [Error of polynomial interpolation](interpolation-error-formula.md)
-- [Bound for the monic Chebyshev polynomial on the interval](../../approximation-theory/minimax-property-of-the-chebyshev-polynomials/abs-eval-chebyshev-monic-le.md)
+In §3.8, between Theorems 3.12 and 3.13, Levy identifies the nodal polynomial
+as $\prod_{j=0}^{n}(x-x_j)=2^{-n}T_{n+1}(x)$ and shows that these nodes
+minimise its maximum absolute value on $[-1,1]$ among choices of $n+1$ nodes.
 
 ## Informally uses
 
