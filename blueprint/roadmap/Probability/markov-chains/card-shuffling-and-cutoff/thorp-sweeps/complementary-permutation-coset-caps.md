@@ -16,7 +16,9 @@ $$
 
 with the supremum read as the totalized real supremum. Boundedness of the set in this supremum is not part of the definition.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fourier transform at a representation](../../../../RepresentationTheory/finite-group-representations/fourier-transform-on-finite-groups/fourier.md)
 
