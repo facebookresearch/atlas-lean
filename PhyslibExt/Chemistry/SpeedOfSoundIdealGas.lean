@@ -76,7 +76,6 @@ private lemma mixed (f : ℝ → ℝ → ℝ)
   rw [h₁.deriv, h₂.deriv]
   simpa using (hf.contDiffAt.isSymmSndFDerivAt (by norm_num)).eq (1, 0) (0, 1)
 private lemma wave (a b : ℝ) (hb : b ≠ 0) (r p u : ℝ → ℝ → ℝ)
-    (hr : ContDiff ℝ 2 (fun q : ℝ × ℝ => r q.1 q.2))
     (hp : ContDiff ℝ 2 (fun q : ℝ × ℝ => p q.1 q.2))
     (hu : ContDiff ℝ 2 (fun q : ℝ × ℝ => u q.1 q.2))
     (hc : ∀ t x, deriv (fun s => r s x) t + b * deriv (fun y => u t y) x = 0)
@@ -307,9 +306,9 @@ public theorem speedOfSound_idealGas
   have hi : 0 < p₀ / ρ₀ := div_pos hp₀ hρ₀
   refine ⟨⟨hc, congrArg Real.sqrt hcoef, hs, hs.trans hcoef, he⟩, ?_, ?_, ?_,
     ⟨Real.sqrt_pos.2 hi, congrArg Real.sqrt hratio, ?_⟩, ?_, ?_, ?_⟩
-  · rintro ⟨hr, hp, hu⟩
+  · rintro ⟨-, hp, hu⟩
     rw [hs]
-    exact wave (γ * p₀ / ρ₀) ρ₀ hb ρ₁ p₁ u hr hp hu hContinuity hMomentum hAdiabatic
+    exact wave (γ * p₀ / ρ₀) ρ₀ hb ρ₁ p₁ u hp hu hContinuity hMomentum hAdiabatic
   · intro P U hP hU hp hu
     have ht : ∀ t x : ℝ, ρ₀ * deriv (fun s => U (x - c * s)) t =
         -deriv (fun y => P (y - c * t)) x := by
@@ -337,9 +336,9 @@ public theorem speedOfSound_idealGas
   · apply Real.sqrt_lt_sqrt (le_of_lt hi)
     have h : p₀ < γ * p₀ := by nlinarith
     exact (div_lt_div_iff_of_pos_right hρ₀).2 h
-  · intro ρ₁' p₁' u' hIsoDensity hIsoPressure hIsoVelocity hIsoContinuity hIsoMomentum hIsothermal
+  · intro ρ₁' p₁' u' _ hIsoPressure hIsoVelocity hIsoContinuity hIsoMomentum hIsothermal
     rw [Real.sq_sqrt (le_of_lt hi)]
-    exact wave (p₀ / ρ₀) ρ₀ hb ρ₁' p₁' u' hIsoDensity hIsoPressure hIsoVelocity
+    exact wave (p₀ / ρ₀) ρ₀ hb ρ₁' p₁' u' hIsoPressure hIsoVelocity
       hIsoContinuity hIsoMomentum hIsothermal
   · refine ⟨1, one_ne_zero, ?_⟩
     refine ⟨⟨contDiff_const, contDiff_const, contDiff_const⟩, ?_, ?_, ?_, ?_, ?_⟩
