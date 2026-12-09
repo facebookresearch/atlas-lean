@@ -60,7 +60,7 @@ Slutsky's lemma for a deterministic perturbation; both are proved here. The proo
 `56a005855ea17e0b0958f73ec801ae140b0a1679` (Apache License 2.0). The public statement
 inlines the archived `IsRademacher`, `fnIncrement` and `varianceVector` definitions. The archived
 formalization and its original license/provenance remain in `v1/` (the original license text is
-`v1/LICENSE`). This records equivalence to the archived Lean statement, not verification against
+`LICENSE-v1`). This records equivalence to the archived Lean statement, not verification against
 the printed textbook.
 -/
 

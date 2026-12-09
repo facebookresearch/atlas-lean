@@ -67,7 +67,7 @@ representation part was conditional on an unasserted function with those poles a
 series behind an abstract witness, so neither the correcting polynomials nor the series appeared
 in the statement; its distinct-points hypothesis was undocumented; and its singular-part
 predicate constrained the junk value `f (b ν)`. The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+license/provenance remain in `v1/` (the original license text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false

@@ -62,7 +62,7 @@ than a derivative within the parameter interval; it is now defined on Mathlib pa
 Mathlib's `curveIntegral`, and the integrality argument (the `exp (-∫)` trick, adapted from the
 archive) runs off a countable set so that it covers piecewise `C¹` paths. The archived
 formalization and its original license/provenance remain in `v1/` (the original license text is
-`v1/LICENSE`).
+`LICENSE-v1`).
 -/
 
 set_option autoImplicit false

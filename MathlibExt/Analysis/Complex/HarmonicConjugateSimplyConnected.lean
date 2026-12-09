@@ -91,7 +91,7 @@ connectivity with the project-local `Complex.IsSimplyConnected` instead of Mathl
 needed `set_option backward.isDefEq.respectTransparency false` and an `aesop` step for a
 function equality. This proof goes through the Riemann mapping theorem instead, uses Mathlib's
 `IsSimplyConnected` and `HarmonicOnNhd`, and has none of these. The archived formalization and
-its original license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+its original license/provenance remain in `v1/` (the original license text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false

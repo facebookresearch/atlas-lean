@@ -21,7 +21,7 @@ and `AbelianGroups.fundamental_theorem_fg_abelian_groups_invariant_factors`
 from `v1/Atlas/AlgebraNotes/code/AbelianGroups.lean` at ATLAS commit
 `8de8f74fa5760eb8b768a9804494ca2ab631cf87`, lines 27–42.
 The original formalization, copyright and license provenance remain in `v1/`
-(with license text at `v1/LICENSE`). Only the existence and divisibility clauses
+(with license text at `LICENSE-v1`). Only the existence and divisibility clauses
 encoded in that Lean source are retained; no uniqueness claim or printed-source
 fidelity is asserted here. No deferred declaration remains in this module.
 -/

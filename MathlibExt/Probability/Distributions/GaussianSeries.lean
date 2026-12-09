@@ -38,7 +38,7 @@ are inlined as `HasLaw.hasGaussianLaw` and `HasGaussianLaw.memLp_two`, `variance
 `HasLaw.integral_eq`, and the heartbeat overrides are dropped. The law of the limit is
 identified with ATLAS's `HasGaussianLaw.of_tendsto_eLpNorm_real` instead of the archived argument
 through convergence in distribution and Lévy's continuity theorem. The archived formalization and
-its original license/provenance remain in `v1/` (the original license text is `v1/LICENSE`). This
+its original license/provenance remain in `v1/` (the original license text is `LICENSE-v1`). This
 records equivalence to the archived Lean statement, not verification against the printed
 textbook.
 -/
