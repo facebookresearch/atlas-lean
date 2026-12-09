@@ -83,8 +83,8 @@
   in `scripts/taxonomy.json`.
 - **Wanted statement**: a Lean statement whose proof or definition is
   deferred, in the `WantedExt` library.
-- **Wiki**: the graph's pages and data: everything under `blueprint/`, with
-  `scripts/taxonomy.json`, `scripts/wiki-sync.json`, the card move ledger and
-  `scripts/mathgraph-map.jsonl`. The website is built from it.
+- **Wiki**: the graph's pages and data
+  ([which files](contributing/working.md#lean-pull-requests-and-graph-pull-requests)).
+  The website is built from it.
 - **Workflow**: an automatic job that GitHub runs when something happens
   ([Where the checks run](infra/checks.md#where-the-checks-run)).

@@ -59,9 +59,7 @@ folder page it cannot edit safely, it appends the new item, or leaves the page
 alone, and reports it for an editor to place. It never puts a new page in a card
 ([Identity and membership](cards.md#identity-and-membership)).
 
-Every page under `blueprint/roadmap/` needs a row in `blueprint/links/`
-(`lean-facts` fails otherwise); a folder page takes its sibling folders'
-navigation.
+A folder page takes its sibling folders' navigation.
 
 Changing AutoformBot needs a reviewed `.github/autoform-ref` update and passing
 tests.

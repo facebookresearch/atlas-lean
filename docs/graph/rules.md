@@ -2,10 +2,9 @@
 
 The graph covers the maintained libraries: `MathlibExt`, `CSLibExt`,
 `PhyslibExt`, `Domains` and `WantedExt`; the archived `v1/` is outside it.
-These rules apply to every pull request that changes the graph: `blueprint/`,
-`scripts/taxonomy.json`, `scripts/wiki-sync.json`, the card move ledger
-(`scripts/card-moves.jsonl`, `scripts/card-moves.d/`) and
-`scripts/mathgraph-map.jsonl`. Reviewers hold graph PRs to them
+These rules apply to every pull request that changes the graph
+([which files](../contributing/working.md#lean-pull-requests-and-graph-pull-requests)).
+Reviewers hold graph PRs to them
 ([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)).
 
 They extend AutoformBot's
@@ -30,10 +29,6 @@ issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
   The value of a definition (`def`, `abbrev`, `inductive`, an `instance` of
   data) adds statement dependencies; a proof (a theorem, an `instance` of a
   proposition, an `opaque` body) adds proof dependencies only.
-
-Build outputs (the website, the dependency dump, `site-src/`, `site/`) are
-never committed. Pages keep their edited prose; the sync reports where a page
-drifts from its declaration ([Maintaining the graph](maintaining.md)).
 
 ## Writing pages
 
@@ -166,11 +161,9 @@ where the page uses it.
   expansion contains. It is never a task to state or prove, and it keeps its
   folder from looking finished. Breaking it down is a graph task
   ([Graph tasks](../contributing/picking-work.md#graph-tasks)).
-- **An expansion replaces the node** with pages beside it that cover its
-  mathematics, deletes its page and annotation (its `id` is never reused),
-  records its retirement in the move ledger and repoints every link to it. A
-  new page that is still high-level is a new marked node. Follow
-  [Expanding a node](#expanding-a-node).
+- **An expansion replaces the node:** follow
+  [Expanding a node](#expanding-a-node). A new page that is still high-level is
+  a new marked node.
 
 ## Placing pages
 
@@ -185,8 +178,7 @@ where the page uses it.
   (`roadmap.jsonl` for the root page), naming at most one Lean declaration.
   `autoform links set` does not write these files.
 - **Moving a module or folder changes `scripts/taxonomy.json` in the same PR**
-  ([Moving a page](#moving-a-page)). Moving pages into a card inside their
-  topic goes in the move ledger instead. A Lean PR that moves declarations to a
+  ([Moving a page](#moving-a-page)). A Lean PR that moves declarations to a
   new module leaves this to the next
   [graph-sync batch](maintaining.md#graph-sync-batches).
 
@@ -221,8 +213,8 @@ Never edit these by hand:
   Lean links, and the edits that unlink a page whose declaration is gone.
   Committed rows never carry `kind` or `status`: `declarations` and `ids`
   refuse them, and the tests fail on them.
-- Build outputs: `lean-facts` output, `site-src/`, `site/`, the dependency
-  dump.
+- Build outputs, never committed: the website, `lean-facts` output,
+  `site-src/`, `site/`, the dependency dump.
 - `scripts/wiki-sync.json` and `blueprint/atlas.json`
   ([Maintaining the graph](maintaining.md)), and `scripts/mathgraph-map.jsonl`
   ([mathgraph-import.md](../mathgraph-import.md#the-map)).
@@ -237,8 +229,8 @@ one stops `autoform work`.
 
 The required `check the graph` job runs `autoform check blueprint`, which fails
 on cycles, dangling targets and missing declarations. CI does not run
-`autoform audit blueprint --lean-root .`; reviewers still check what it
-reports, such as overfull folders and two pages for one declaration. The
+`autoform audit blueprint --lean-root .`; reviewers check what it reports
+([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)). The
 `build the wiki` job publishes the task list as `tasks.json`
 ([Picking a task](../contributing/picking-work.md#picking-a-task)).
 
@@ -265,8 +257,8 @@ the new folder's title, stay your choice.
 
 1. Add the new pages beside the node and list them on the folder page. Move
    the node's prose and sources to them or to the folder page.
-2. Delete the node's page and annotation, and add its retirement row to the
-   PR's move-ledger fragment,
+2. Delete the node's page and annotation (its `id` is never reused), and add its
+   retirement row to the PR's move-ledger fragment,
    `{"statement": "<its id>", "page": "<its path>", "replaced_by": "<new id>"}`
    ([Move ledger](cards.md#move-ledger)). Repoint every link to it to the new
    pages that link needs: `autoform check` fails on one left under

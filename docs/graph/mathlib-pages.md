@@ -195,9 +195,8 @@ python scripts/build_mathlib_pages.py check site mathlib-graph site-full
 
 `build` needs the website's MkDocs environment and refuses a layer of another
 ATLAS revision than the website's. The workflow's `build the Mathlib pages` job
-runs the tests, builds and checks the full website (keeping `main`'s for three
-days as `blueprint-site-full`), then packs and checks the GitHub Pages copy and
-uploads it as a second Pages artifact, `github-pages-full`, once
-`scripts/pages_size.sh` measures it at most 950 MB. [GitHub Actions and
+runs the tests, builds and checks the full website, then packs and checks the
+GitHub Pages copy and uploads it as a second Pages artifact,
+`github-pages-full`. [GitHub Actions and
 publication](../infra/website.md#github-actions-and-publication) says when it is
-published.
+kept and published.

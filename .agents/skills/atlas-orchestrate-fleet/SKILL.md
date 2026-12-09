@@ -25,10 +25,9 @@ pull request keeps each agent's memory small and fresh.
 5. Use the models the owner names; otherwise a strong model for managers and
    the best you can afford for agents.
 6. Turn every limit into a number per machine: sessions, model quotas and
-   GitHub writes. GitHub generally allows about 80 new posts (comments,
-   reviews, pull requests) a minute and 500 an hour per account, sometimes
-   fewer, and about 5,000 ordinary API calls an hour per user; everyone
-   posting from one account shares them.
+   GitHub writes
+   ([GitHub's limits](../../../docs/infra/scaling.md#what-slowed-us-and-what-helped));
+   everyone posting from one account shares them.
 7. Write down which of your agents may queue pull requests, within what
    [CONTRIBUTING.md](../../../CONTRIBUTING.md) and
    [atlas-merge-queue](../atlas-merge-queue/SKILL.md) allow.

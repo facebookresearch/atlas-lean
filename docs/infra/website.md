@@ -68,8 +68,7 @@ python scripts/check_blueprint_site.py site-src site
 )
 ```
 
-`lean-facts` rewrites pages and annotations for rendering: run it only in a
-clean, disposable checkout and never commit what it writes
+`lean-facts` rewrites pages and annotations for rendering
 ([What the tools own](../graph/rules.md#what-the-tools-own)).
 
 ### Checking a pull request's pages

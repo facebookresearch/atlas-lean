@@ -12,6 +12,8 @@
   the others' article ids and `Place:` lines; drop the article ids of any that
   merged into `main` before it, as the batch links no planned page that two
   merged pull requests name.
+- The batch leaves out the `Graph:` line of a description edited after the
+  merge, as it does its `Place:` lines.
 
 ## `Place:` lines
 
