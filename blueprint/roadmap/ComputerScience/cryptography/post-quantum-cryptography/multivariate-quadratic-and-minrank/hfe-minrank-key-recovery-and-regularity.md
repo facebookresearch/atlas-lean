@@ -19,12 +19,6 @@ $$
 d_{\mathrm{reg}} \le \begin{cases} \dfrac{(q - 1)(r + v + a - 1)}{2} + 2 & \text{if } q \text{ is even and } r + a \text{ is odd}, \\[8pt] \dfrac{(q - 1)(r + v + a)}{2} + 2 & \text{otherwise}. \end{cases}
 $$
 
-For basic HFE ($a = v = 0$) over $\mathbb{F}_2$, this yields $d_{\mathrm{reg}} \le \lfloor r / 2 \rfloor + 2$, independent of $n$. Under the standard heuristic that the solving degree satisfies $d_{\mathrm{sol}} \approx d_{\mathrm{reg}}$, basic HFE with fixed $D$ is broken in polynomial time in $n$ by $F_4/F_5$ Gröbner-basis computation or Support-Minors MinRank solving.
-
-## Proof sketch
-
-Since $q^i + q^j \le D \le q^r$ implies $q^i, q^j < q^r$ for all terms of $F$, every index $i, j$ appearing in the quadratic part of $F$ satisfies $i, j \le r - 1$, confining the nonzero entries of $\mathbf{F}$ to its leading $r \times r$ block and proving $\operatorname{rank}(\mathbf{F}) \le r$. Because the secret linear map $T$ acts on $\underline{X}$ by an invertible Moore matrix $W_T$ over $\mathbb{F}_{q^n}$, the lifted public map is an $\mathbb{F}_{q^n}$-linear combination of Frobenius conjugates of $W_T^{\mathsf T} \mathbf{F} W_T$, so applying $S^{-1}$ recovers a matrix congruent to $\mathbf{F}$ of rank at most $r$. Ding and Yang lift the public system to $\mathbb{F}_{q^n}$ and construct nontrivial low-degree syzygies from the rank-$(r + v + a)$ quadratic-form matrix to establish the stated two-case upper bound on $d_{\mathrm{reg}}$.
-
 ## Depends on
 
 - [Hidden Field Equations (HFE) multivariate trapdoor](hfe-hidden-field-equations-scheme.md)
