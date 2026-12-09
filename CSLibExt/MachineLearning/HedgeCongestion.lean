@@ -323,7 +323,7 @@ Source: T. Roughgarden, *Intrinsic robustness of the price of anarchy*, Journal 
 <https://theory.stanford.edu/~tim/papers/robust.pdf>; T. Roughgarden, *CS364A: Algorithmic Game
 Theory*, Stanford University, Fall 2013, Lecture 17, §2.2 and the proof of Theorem 2.1 in §2.3
 (pp. 4–7), <https://theory.stanford.edu/~tim/f13/l/l17.pdf>. -/
-theorem expected_socialCost_le_of_affine {ι R : Type*} [Fintype ι] [DecidableEq ι] [Fintype R]
+theorem expected_socialCost_le_of_affine {ι R : Type*} [Fintype ι] [DecidableEq ι] [Finite R]
     [DecidableEq R] {n : ι → ℕ} (hn : ∀ i, 0 < n i) (G : CongestionGame ι R fun i => Fin (n i))
     {a b : R → ℝ} (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e)
     (hdelay : ∀ e k, G.delay e k = a e * k + b e) {M : ℝ} (hM : 0 < M)
