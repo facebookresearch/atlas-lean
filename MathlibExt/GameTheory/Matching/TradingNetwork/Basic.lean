@@ -81,11 +81,13 @@ networks*, American Economic Review 98(3) (2008), Section I and Section I.A (pp.
 are stated there with contracts that also carry a serial number and a price, with an
 upstream–downstream partial order on the agents in which every seller comes before its buyer, and
 with same-side substitutability and cross-side complementarity stated through the rejected and the
-chosen contracts (p. 902); and for the full substitutability of J. W. Hatfield, S. D. Kominers,
-A. Nichifor, M. Ostrovsky and A. Westkamp, *Stability and competitive equilibrium in trading
-networks*, Journal of Political Economy 121(5) (2013), Section II.A, Definition 1 (pp. 974–975),
-which is stated there for choice correspondences where they are single-valued, through the
-rejected contracts on the side that expands and the chosen contracts on the other side. -/
+chosen contracts (p. 902).
+
+Source: for full substitutability, J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and
+A. Westkamp, *Stability and competitive equilibrium in trading networks*, Journal of Political
+Economy 121(5) (2013), Section II.A, Definition 1 (pp. 974–975), stated for choice
+correspondences where they are single-valued, through the rejected contracts on the side that
+expands and the chosen contracts on the other side. -/
 structure AcyclicTradingNetwork (I X : Type*) [Fintype I] [Fintype X] [DecidableEq I]
     [DecidableEq X] where
   -- The seller of a contract.

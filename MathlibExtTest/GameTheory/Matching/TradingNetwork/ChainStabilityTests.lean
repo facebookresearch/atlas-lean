@@ -105,7 +105,7 @@ theorem chain_step_top : chain.step (univ, toDual univ) = (univ, toDual univ) :=
 
 example : chain.IsChainStable univ := by
   have h := isChainStable_network chain_step_top
-  rwa [show network ((univ, toDual univ) : PreNetwork (Fin 2)) = univ by decide] at h
+  rwa [show network ((univ, toDual univ) : Market.Offers (Fin 2)) = univ by decide] at h
 
 -- The chain `0, 1` blocks the empty network.
 example : ¬ chain.IsChainStable ∅ := by
@@ -136,10 +136,10 @@ def market : AcyclicTradingNetwork (Fin 4) (Fin 4) where
   fullSubstitutability := fullSubstitutability_of_powerset _ _ _ (by decide)
 
 -- The lowest pre-network: every arrow from a buyer and none from a seller.
-def bot : PreNetwork (Fin 4) := (∅, toDual univ)
+def bot : Market.Offers (Fin 4) := (∅, toDual univ)
 
 -- The highest pre-network: every arrow from a seller and none from a buyer.
-def top : PreNetwork (Fin 4) := (univ, toDual ∅)
+def top : Market.Offers (Fin 4) := (univ, toDual ∅)
 
 theorem market_step_step_bot : market.step (market.step bot) = market.step bot := by decide
 

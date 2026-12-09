@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.Matching.TradingNetwork.Basic
+public import MathlibExt.GameTheory.Matching.Contracts.Stability
 public import Mathlib.Data.Fintype.Order
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.FixedPoints
@@ -35,8 +36,8 @@ In an acyclic network an agent takes part in at most two contracts of a chain, c
 (`image_inter_contracts_buyer` and its neighbours), so this agrees with Ostrovsky's chain blocks.
 
 A pre-network `(D, U)` lists the contracts with an arrow from the seller to the buyer and those
-with an arrow from the buyer to the seller. Pre-networks have the type of main's
-`Contracts.Market.Offers`, `Finset X × (Finset X)ᵒᵈ`, with the same order.
+with an arrow from the buyer to the seller. Pre-networks are main's `Contracts.Market.Offers X`,
+the pairs `Finset X × (Finset X)ᵒᵈ` ordered by `D` increasing and `U` decreasing.
 
 Ostrovsky's proof that every chain-stable network comes from a fixed point iterates `T` from the
 pre-network with both arrows of every contract of the network. A contract with an arrow at some
@@ -56,6 +57,7 @@ grown towards the suppliers come from the reversed network, which exchanges sell
 namespace MathlibExt.GameTheory.Matching.TradingNetwork
 
 open Finset OrderDual
+open MathlibExt.GameTheory.Matching.Contracts.Market (Offers)
 
 namespace AcyclicTradingNetwork
 
@@ -83,32 +85,31 @@ def IsChainStable (A : Finset X) : Prop :=
 
 /-! ### Pre-networks and Ostrovsky's map -/
 
-/- A pre-network `(D, U)`: `D` holds the contracts whose arrow from the seller to the buyer is
-present and `U` those whose arrow from the buyer to the seller is present. Pre-networks are
-ordered by `D` increasing and `U` decreasing. -/
-abbrev PreNetwork (X : Type*) := Finset X × (Finset X)ᵒᵈ
+/- A pre-network `(D, U) : Offers X`: `D` holds the contracts whose arrow from the seller to the
+buyer is present and `U` those whose arrow from the buyer to the seller is present. Pre-networks
+are ordered by `D` increasing and `U` decreasing. -/
 
 /- The contracts attached to the arrows of `p` pointing to agent `i`: the arrows from sellers to
 `i` as a buyer and the arrows from buyers to `i` as a seller. -/
-def offersTo (p : PreNetwork X) (i : I) : Finset X :=
+def offersTo (p : Offers X) (i : I) : Finset X :=
   p.1.filter (fun x ↦ N.buyer x = i) ∪ (ofDual p.2).filter (fun x ↦ N.seller x = i)
 
 /- Ostrovsky's map `T`: an arrow is kept when its origin chooses its contract from the contracts
 of the arrows pointing to the origin together with that contract. -/
-def step (p : PreNetwork X) : PreNetwork X :=
+def step (p : Offers X) : Offers X :=
   (univ.filter (fun x ↦ x ∈ N.choice (N.seller x) (N.offersTo p (N.seller x) ∪ {x})),
     toDual (univ.filter (fun x ↦ x ∈ N.choice (N.buyer x) (N.offersTo p (N.buyer x) ∪ {x}))))
 
 /- Ostrovsky's map `F`: the contracts with both arrows. -/
-def network (p : PreNetwork X) : Finset X := p.1 ∩ ofDual p.2
+def network (p : Offers X) : Finset X := p.1 ∩ ofDual p.2
 
 variable {N}
 
-theorem mem_offersTo {p : PreNetwork X} {i : I} {x : X} :
+theorem mem_offersTo {p : Offers X} {i : I} {x : X} :
     x ∈ N.offersTo p i ↔ (x ∈ p.1 ∧ N.buyer x = i) ∨ (x ∈ ofDual p.2 ∧ N.seller x = i) := by
   simp [offersTo]
 
-theorem offersTo_subset_contracts (p : PreNetwork X) (i : I) : N.offersTo p i ⊆ N.contracts i := by
+theorem offersTo_subset_contracts (p : Offers X) (i : I) : N.offersTo p i ⊆ N.contracts i := by
   intro x hx
   rw [mem_offersTo] at hx
   rw [mem_contracts]
@@ -116,22 +117,22 @@ theorem offersTo_subset_contracts (p : PreNetwork X) (i : I) : N.offersTo p i �
   · exact Or.inr h.2
   · exact Or.inl h.2
 
-theorem mem_step_fst {p : PreNetwork X} {x : X} :
+theorem mem_step_fst {p : Offers X} {x : X} :
     x ∈ (N.step p).1 ↔ x ∈ N.choice (N.seller x) (N.offersTo p (N.seller x) ∪ {x}) := by
   simp [step]
 
-theorem mem_step_snd {p : PreNetwork X} {x : X} :
+theorem mem_step_snd {p : Offers X} {x : X} :
     x ∈ ofDual (N.step p).2 ↔ x ∈ N.choice (N.buyer x) (N.offersTo p (N.buyer x) ∪ {x}) := by
   simp [step]
 
 omit [Fintype X] in
-theorem mem_network {p : PreNetwork X} {x : X} :
+theorem mem_network {p : Offers X} {x : X} :
     x ∈ network p ↔ x ∈ p.1 ∧ x ∈ ofDual p.2 := by
   simp [network]
 
 /- The offers to `i` split into its buy contracts with an arrow from the seller and its sell
 contracts with an arrow from the buyer. -/
-theorem offersTo_eq (p : PreNetwork X) (i : I) :
+theorem offersTo_eq (p : Offers X) (i : I) :
     N.offersTo p i = p.1 ∩ N.buys i ∪ ofDual p.2 ∩ N.sells i := by
   ext x
   simp [mem_offersTo, mem_buys, mem_sells]
@@ -300,7 +301,7 @@ end Chains
 
 section FixedPoint
 
-variable {p : PreNetwork X}
+variable {p : Offers X}
 
 -- At a fixed point, each agent's contracts in the network are its choice from its offers.
 private theorem network_inter_contracts (hp : N.step p = p) (a : I) :
@@ -450,10 +451,10 @@ noncomputable local instance : CompleteLattice (Finset X) := Fintype.toCompleteL
 
 variable (N) in
 /- Ostrovsky's map as a monotone map. -/
-private def stepHom : PreNetwork X →o PreNetwork X := ⟨N.step, step_mono⟩
+private def stepHom : Offers X →o Offers X := ⟨N.step, step_mono⟩
 
 -- Every set of fixed points has a least fixed upper bound.
-private theorem exists_isLeast_upperBounds (S : Set (PreNetwork X))
+private theorem exists_isLeast_upperBounds (S : Set (Offers X))
     (hS : ∀ p ∈ S, N.step p = p) :
     ∃ q, N.step q = q ∧ IsLeast (upperBounds S ∩ {p | N.step p = p}) q := by
   have hu : sSup S ≤ N.stepHom (sSup S) := sSup_le fun p hp ↦ by
@@ -465,7 +466,7 @@ private theorem exists_isLeast_upperBounds (S : Set (PreNetwork X))
   exact N.stepHom.nextFixed_le hu (y := ⟨r, hrf⟩) (sSup_le hr)
 
 -- Every set of fixed points has a greatest fixed lower bound.
-private theorem exists_isGreatest_lowerBounds (S : Set (PreNetwork X))
+private theorem exists_isGreatest_lowerBounds (S : Set (Offers X))
     (hS : ∀ p ∈ S, N.step p = p) :
     ∃ q, N.step q = q ∧ IsGreatest (lowerBounds S ∩ {p | N.step p = p}) q := by
   have hu : N.stepHom (sInf S) ≤ sInf S := le_sInf fun p hp ↦ by
@@ -526,15 +527,15 @@ private theorem reverse_reverse : N.reverse.reverse = N := rfl
   simp only [mem_contracts, reverse_seller, reverse_buyer, or_comm]
 
 /- Exchanging the two kinds of arrows of a pre-network. -/
-private def swap (p : PreNetwork X) : PreNetwork X := (ofDual p.2, toDual p.1)
+private def swap (p : Offers X) : Offers X := (ofDual p.2, toDual p.1)
 
-private theorem reverse_offersTo (p : PreNetwork X) (i : I) :
+private theorem reverse_offersTo (p : Offers X) (i : I) :
     N.reverse.offersTo (swap p) i = N.offersTo p i := by
   ext x
   simp only [mem_offersTo, swap, reverse_seller, reverse_buyer, ofDual_toDual]
   tauto
 
-private theorem reverse_step (p : PreNetwork X) : N.reverse.step (swap p) = swap (N.step p) := by
+private theorem reverse_step (p : Offers X) : N.reverse.step (swap p) = swap (N.step p) := by
   refine Prod.ext ?_ ?_
   · ext x
     change x ∈ (N.reverse.step (swap p)).1 ↔ x ∈ ofDual (N.step p).2
@@ -544,7 +545,7 @@ private theorem reverse_step (p : PreNetwork X) : N.reverse.step (swap p) = swap
     rw [mem_step_snd, mem_step_fst, reverse_offersTo, reverse_buyer, reverse_choice]
 
 omit [Fintype X] in
-private theorem network_swap (p : PreNetwork X) : network (swap p) = network p := by
+private theorem network_swap (p : Offers X) : network (swap p) = network p := by
   simp [network, swap, inter_comm]
 
 private theorem isChainStable_reverse_of {A : Finset X} (hA : N.IsChainStable A) :
@@ -584,7 +585,7 @@ variable {A : Finset X}
 
 variable (N) in
 /- Ostrovsky's iterates `T^k (G(A))`, starting from both arrows of every contract in `A`. -/
-private def iter (A : Finset X) (k : ℕ) : PreNetwork X := N.step^[k] (A, toDual A)
+private def iter (A : Finset X) (k : ℕ) : Offers X := N.step^[k] (A, toDual A)
 
 private theorem iter_zero : N.iter A 0 = (A, toDual A) := rfl
 
@@ -603,7 +604,7 @@ private theorem offersTo_iter_zero (o : I) : N.offersTo (N.iter A 0) o = A ∩ N
 -- One step of growing a blocking chain downstream (Ostrovsky's proof of Lemma 1): an agent `o`
 -- that buys `y` and keeps the arrow from itself, but does not choose `y` from its contracts in
 -- `A` together with `y`, sells a contract `z ∉ A` with an arrow to `o`, and chooses both.
-private theorem grow_step {q : PreNetwork X} {o : I} {y : X}
+private theorem grow_step {q : Offers X} {o : I} {y : X}
     (hAq1 : A ⊆ q.1) (hAq2 : A ⊆ ofDual q.2)
     (hq : ∀ z, N.seller z = o → z ∈ N.choice o (A ∩ N.contracts o ∪ {z}) → z ∈ ofDual q.2 →
       z ∈ A)
@@ -696,8 +697,8 @@ private theorem grow_step {q : PreNetwork X} {o : I} {y : X}
     exact hzA (hq z hzS hz' (mem_inter.1 hzD).1)
   exact ⟨z, (mem_inter.1 hzD).1, hzS, hzA, insert_subset hyc (singleton_subset_iff.2 hz)⟩
 
--- Growing a blocking chain downstream from an arrow from a buyer, as long as the iterates up to
--- `k` increase and their networks lie within `A`.
+-- Growing a blocking chain downstream from an arrow from a buyer, as long as both sets of arrows
+-- of the iterates up to `k` grow by inclusion and their networks lie within `A`.
 private theorem grow {k : ℕ}
     (hsub : ∀ j < k, (N.iter A j).1 ⊆ (N.iter A (j + 1)).1 ∧
       ofDual (N.iter A j).2 ⊆ ofDual (N.iter A (j + 1)).2)
@@ -987,7 +988,8 @@ private theorem snd_sub (hA : N.IsChainStable A) {k : ℕ}
   rw [hsmall, ← hSeq] at h1
   exact hxc h1
 
--- Ostrovsky's induction: the iterates increase and their networks lie within `A`.
+-- Ostrovsky's induction: both sets of arrows of the iterates grow by inclusion, and their networks
+-- lie within `A`.
 private theorem iter_spec (hA : N.IsChainStable A) (k : ℕ) :
     (∀ j < k, (N.iter A j).1 ⊆ (N.iter A (j + 1)).1 ∧
       ofDual (N.iter A j).2 ⊆ ofDual (N.iter A (j + 1)).2) ∧
@@ -1077,7 +1079,7 @@ end Converse
 
 section Optimality
 
-variable {p q : PreNetwork X}
+variable {p q : Offers X}
 
 -- A supplier of basic inputs weakly prefers the network of a lower fixed point.
 private theorem weaklyPrefers_of_le_of_buys (hp : N.step p = p) (hq : N.step q = q) (hpq : p ≤ q)
@@ -1139,7 +1141,7 @@ and 2 and Theorem 1, pp. 905–907), Section III (Lemma 3 and Theorem 2, p. 909)
 (the proofs of Lemmas 1–3 and Theorem 2, pp. 916–918). -/
 theorem chainStable_fixedPoints (N : AcyclicTradingNetwork I X) :
     Monotone N.step ∧
-    (∀ S : Set (PreNetwork X), (∀ p ∈ S, N.step p = p) →
+    (∀ S : Set (Offers X), (∀ p ∈ S, N.step p = p) →
       (∃ q, IsLeast (upperBounds S ∩ {p | N.step p = p}) q) ∧
         ∃ q, IsGreatest (lowerBounds S ∩ {p | N.step p = p}) q) ∧
     (∀ p, N.step p = p → N.IsChainStable (network p)) ∧
