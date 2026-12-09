@@ -13,10 +13,6 @@ Define the row-sum norm $\alpha := \max_{1 \le i \le d} \sum_{j=1}^d C_{ij}$ and
 1. (Random-scan Gibbs) Let $P_{\mathrm{RS}} = \frac{1}{d} \sum_{i=1}^d P_i$ update a uniformly random coordinate from its full conditional. If $\alpha' < 1$, one step contracts the Hamming $W_1$ metric $d_H(x, y) = \sum_{i=1}^d \mathbf{1}_{x_i \ne y_i}$ by a factor at most $1 - (1 - \alpha') / d$, yielding $t_{\mathrm{mix}}(\varepsilon) \le \lceil \frac{d}{1 - \alpha'} \log(d / \varepsilon) \rceil$ for every $\varepsilon \in (0, 1)$.
 2. (Systematic-scan Gibbs) Let $P_{\mathrm{SS}} = P_1 P_2 \cdots P_d$ update coordinates in fixed order. If $\alpha < 1$, one full sweep contracts the coordinatewise disagreement vector $u \in [0, 1]^d$ in $\ell_\infty$ norm by at most $\alpha$, and $t_{\mathrm{mix}}^{\mathrm{SS}}(\varepsilon) \le \lceil \frac{1}{1 - \alpha} \log(d / \varepsilon) \rceil$ sweeps for every $\varepsilon \in (0, 1)$.
 
-## Proof sketch
-
-Couple two chains at each single-site update $P_i$ using the maximal coupling of the conditionals $\pi_i(\cdot \mid X_{-i})$ and $\pi_i(\cdot \mid Y_{-i})$. By the triangle inequality for total variation along coordinate flips, the disagreement probability after updating site $i$ is bounded by $\sum_{j=1}^d C_{ij} \mathbf{1}_{X_j \ne Y_j}$. Summing over $i$ with uniform weights $1/d$ gives the random-scan contraction $1 - (1 - \alpha')/d$ via path coupling; iterating the triangular Gauss–Seidel recursion across $i = 1, \dots, d$ gives the systematic-scan $\ell_\infty$ contraction bound $\alpha$.
-
 ## Depends on
 
 - [Systematic-scan Gibbs sampler](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/markov-chain-monte-carlo/gibbs-sweep.md)
