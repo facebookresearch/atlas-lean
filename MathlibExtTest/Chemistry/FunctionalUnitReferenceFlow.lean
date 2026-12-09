@@ -15,9 +15,9 @@ import Mathlib.Tactic.NormNum
 # Tests for the functional unit and reference flow
 
 The instance `s = 6`, `u = 2` has reference flow `3`: the tests check positivity of
-`6 / 2`, unique existence of the nonnegative solution of `2 * r = 6`, the
-characterization of solutions at `r = 3` (which holds and identifies `3` as the flow)
-and at `r = 2` (which fails and shows `2` is not the flow). A second system with
+`6 / 2`, unique existence of the nonnegative solution of `2 * r = 6`, and the
+characterization at both candidates: its two sides are true at `r = 3` and false at
+`r = 2`. A second system with
 `v = 3` has flow `2`: the tests check that distinct coefficients give distinct flows
 in both directions, and that equal coefficients (`v = 2`) give equal flows.
 
