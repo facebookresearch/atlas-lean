@@ -25,7 +25,8 @@ The theorem `existsNonnilpotentClassOfSmallWidth_refuted` gives a negative answe
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.82 (A. N.
-Skiba). UnsolvedMath record UM-00701273 (`KOU-16.82`), dataset ulamai/UnsolvedMath v1.8.0.
+Skiba). UnsolvedMath record UM-00701273 (`KOU-16.82`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Classes of finite groups are predicates on finite groups in `Type`. A subgroup functor assigns a set
 of subgroups to every finite group, only the values on `𝔛` mattering, with the problem's conditions:
@@ -263,16 +264,16 @@ private theorem exists_antichain {X : FiniteGroupClass} (hX : IsClosedClass X)
     exact hne (congrArg F (reflects hle))
   · simpa using Cardinal.mk_range_eq_of_injective hF
 
-/-- **Kourovka Problem 16.82 has a negative answer.** For a class $\mathfrak{X}$ of finite groups,
-let $\pi(\mathfrak{X})$ be the set of primes dividing the order of some group in $\mathfrak{X}$,
-and for subgroup assignments $\tau_1, \tau_2$ write $\tau_1 \le \tau_2$ on $\mathfrak{X}$ when
-$\tau_1(G) \subseteq \tau_2(G)$ for every $G \in \mathfrak{X}$. There is no class $\mathfrak{X}$ of
-finite groups that contains at least one group, is closed under homomorphic images, subgroups and
-direct products, contains a non-nilpotent group, and has the following property: every set of
-closed subgroup functors on $\mathfrak{X}$ in which no two distinct members $\tau_1, \tau_2$
-satisfy $\tau_1 \le \tau_2$ on $\mathfrak{X}$ has cardinality at most $|\pi(\mathfrak{X})|$. In
-other words, for every such class the lattice $F(\mathfrak{X})$ of closed subgroup functors on
-$\mathfrak{X}$ has width greater than $|\pi(\mathfrak{X})|$.
+/-- **Negation of Kourovka Problem 16.82, as a statement.** For a class $\mathfrak{X}$ of finite
+groups, let $\pi(\mathfrak{X})$ be the set of primes dividing the order of some group in
+$\mathfrak{X}$, and for subgroup assignments $\tau_1, \tau_2$ write $\tau_1 \le \tau_2$ on
+$\mathfrak{X}$ when $\tau_1(G) \subseteq \tau_2(G)$ for every $G \in \mathfrak{X}$. There is no
+class $\mathfrak{X}$ of finite groups that contains at least one group, is closed under homomorphic
+images, subgroups and direct products, contains a non-nilpotent group, and has the following
+property: every set of closed subgroup functors on $\mathfrak{X}$ in which no two distinct members
+$\tau_1, \tau_2$ satisfy $\tau_1 \le \tau_2$ on $\mathfrak{X}$ has cardinality at most
+$|\pi(\mathfrak{X})|$. In other words, for every such class the lattice $F(\mathfrak{X})$ of closed
+subgroup functors on $\mathfrak{X}$ has width greater than $|\pi(\mathfrak{X})|$.
 
 The Kourovka Archive answers 16.82 "No such classes exist", citing Kamornikov (2010).
 

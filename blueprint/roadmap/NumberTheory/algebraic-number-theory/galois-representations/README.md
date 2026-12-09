@@ -27,4 +27,3 @@
 - [Fontaine's crystalline and semistable period rings](fontaine-s-crystalline-and-semistable-period-rin/README.md)
 - [Mazur's principle](mazur-s-principle/README.md)
 - [Tate modules](tate-modules/README.md)
-- [The Deligne–Serre theorem on modular forms of weight one](the-deligne-serre-theorem-on-modular-forms-of-we/README.md)

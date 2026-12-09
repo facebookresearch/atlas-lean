@@ -15,8 +15,8 @@ $p$, so are $\tilde\rho$ and $\varphi$, and $P_{\varphi,p}(T)$ is the reduction 
 [Semisimple Galois representations with the same Frobenius polynomials](../image-of-galois-steps/equal-frobenius-polynomials-proof/semisimple-galois-representations-with-equal-frobenius-polynomials.md).
 
 This is the step of §6.12 of Deligne–Serre from $\rho_\lambda$ to $\varphi$. The
-[semisimplification with the same characteristic polynomials](semisimplification-with-the-same-characteristic-polynomials.md)
-gives $\varphi$; the characteristic polynomial of a reduced matrix is the reduction of its characteristic polynomial.
+[semisimplification with the same characteristic polynomials](../../../../../RepresentationTheory/representations-of-groups/exists-semisimple-charpoly-eq.md)
+gives a semisimple representation of the same dimension with the same characteristic polynomials. Here $\varphi$ is the direct sum of the composition factors as above; the characteristic polynomial of a reduced matrix is the reduction of its characteristic polynomial.
 The kernel of
 $\mathrm{GL}_n(\mathcal{O}_E) \to \mathrm{GL}_n(k_E)$ is open, so $\tilde\rho$ is continuous with finite image, and so is
 $\varphi$, on which $G$ acts through the same finite quotient. The characteristic polynomial of $\tilde\rho(s)$ is the
@@ -30,7 +30,7 @@ inertia group that acts trivially through $\rho$ acts trivially on $k_E^n$ and s
 
 ## Proof depends on
 
-- [Semisimplification with the same characteristic polynomials](semisimplification-with-the-same-characteristic-polynomials.md), for $\varphi$ and its characteristic polynomials
+- [Semisimplification with the same characteristic polynomials](../../../../../RepresentationTheory/representations-of-groups/exists-semisimple-charpoly-eq.md), for the existence of a semisimple representation of the same dimension with the same characteristic polynomials
 
 ## Sources
 

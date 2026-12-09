@@ -23,16 +23,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TwoProcessorTaskSizeTotalCompletionWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorTaskSizeWeightedCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorTaskSizeWeightedCompletion
-
-open TwoProcessorTaskSizeTotalCompletion (TwoProcessorTaskSizeTotalCompletionInstance
-  FitsOnTwoProcessors)
 
 /-!
 # TWO-PROCESSOR TASKS, TOTAL WEIGHTED COMPLETION TIME `P2|size_i|Σw_iC_i` is NP-complete
@@ -68,36 +63,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: a `P2|size_i|ΣC_i` instance (tasks `(p_i, size_i)`, bound `K`) and the weights,
-task `j` having the `j`-th listed weight `w_j`. -/
-abbrev TwoProcessorTaskSizeWeightedCompletionInstance :=
-  TwoProcessorTaskSizeTotalCompletionInstance × List ℕ
-
-/-- The weight `w_j` of task `j`. -/
-def weight (i : TwoProcessorTaskSizeWeightedCompletionInstance) (j : Fin i.1.1.length) : ℕ :=
-  i.2.getD j 0
-
-/-- Well-formedness: a well-formed `P2|size_i|ΣC_i` instance (every size `1` or `2`) with one
-weight per task. -/
-def WellFormed (i : TwoProcessorTaskSizeWeightedCompletionInstance) : Prop :=
-  TwoProcessorTaskSizeTotalCompletion.WellFormed i.1 ∧ i.2.length = i.1.1.length
-
-/-- There are start times `s` that fit on two processors with total weighted completion time
-`∑_j w_j (s j + p_j) ≤ K`. -/
-def TwoProcessorTaskSizeWeightedCompletionFeasible
-    (i : TwoProcessorTaskSizeWeightedCompletionInstance) : Prop :=
-  ∃ s : Fin i.1.1.length → ℕ, FitsOnTwoProcessors i.1.1 s ∧
-    ∑ j, weight i j * (s j + (i.1.1.get j).1) ≤ i.1.2
-
-open Classical in
-/-- `P2|size_i|Σw_iC_i` as a decision problem over bitstrings. -/
-noncomputable def twoProcessorTaskSizeWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoProcessorTaskSizeWeightedCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorTaskSizeWeightedCompletionFeasible i)
-  | none => false
 
 /-- **TWO-PROCESSOR TASKS, TOTAL WEIGHTED COMPLETION TIME `P2|size_i|Σw_iC_i` belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
