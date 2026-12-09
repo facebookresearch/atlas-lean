@@ -121,6 +121,16 @@ theorem verticalHomologyComplexOfShapes_d_one_zero_comp_termColumnZeroHomologyAu
     P.bicomplex_d_one_zero_comp_termColumnZeroAugmentation,
     HomologicalComplex.homologyMap_zero]
 
+/-- Let C be abelian, L a nonnegative chain complex, and P a Cartan–Eilenberg resolution of L.
+For each original degree q, the first resolution differential of vertical homology followed by
+the homology map of the column-zero augmentation is zero: d^{1,0} ≫ H_q(ε) = 0. -/
+@[reassoc]
+theorem verticalHomologyComplex_d_one_zero_comp_termColumnZeroHomologyAugmentation
+    (q : ℕ) :
+    (P.bicomplex.verticalHomologyComplex q).d 1 0 ≫
+        P.termColumnZeroHomologyAugmentation q = 0 :=
+  P.verticalHomologyComplexOfShapes_d_one_zero_comp_termColumnZeroHomologyAugmentation q
+
 /-- Let C be abelian, L a nonnegative chain complex, and P a Cartan–Eilenberg resolution of L. Write
 Rⱼ for its chosen projective resolution of Lⱼ and Cⱼ for its chosen cycles resolution. For each
 original degree q, H_q(ε) in resolution degree zero extends to an augmentation of the
