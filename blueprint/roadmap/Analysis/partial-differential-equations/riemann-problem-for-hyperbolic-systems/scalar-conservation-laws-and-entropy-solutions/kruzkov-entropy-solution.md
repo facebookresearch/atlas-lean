@@ -18,12 +18,14 @@ $$
 
 Taking $k = \pm \|u\|_{L^\infty}$ in (1) recovers both signs of the interior distributional conservation law on $\mathbb{R}^n \times (0, T)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
 - [Test function on an open set](../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
 
