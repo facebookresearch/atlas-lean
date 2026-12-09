@@ -25905,6 +25905,7 @@
   "WantedExt/Biology/DDCFixationChainWanted": {"to": "Biology/population-genetics", "title": "Mutation–selection balance"},
   "WantedExt/Biology/DDxPRSPosteriorWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Liability-scale heritability from LD-score regression"},
   "WantedExt/Biology/DStatisticCLTWanted": {"to": "Biology/population-structure/f-statistics", "title": "ABBA–BABA test and f-statistic estimators"},
+  "WantedExt/Biology/DailyBileSaltPoolBalanceWanted": {"to": "Biology/biochemistry/metabolism-and-bioenergetics", "title": "Lipid transport and ketone bodies"},
   "WantedExt/Biology/DeBruijnSuperwalkMultiplicitiesWanted": {"to": "Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs", "title": "De Bruijn superwalk with multiplicities"},
   "WantedExt/Biology/DeNovoEvolutionaryRescueWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/DegradeAndFireSynchronyWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Cyclic repressor ring oscillators"},
