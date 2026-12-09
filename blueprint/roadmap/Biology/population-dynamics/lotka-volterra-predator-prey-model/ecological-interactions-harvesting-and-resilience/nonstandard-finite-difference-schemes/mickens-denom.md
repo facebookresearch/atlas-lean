@@ -1,8 +1,8 @@
 # Mickens denominator function
 
-`φ(Δt) = (1 - e^{-qΔt}) / q`, the step-size
-replacement of a nonstandard finite difference scheme: `φ(Δt) = Δt + O(Δt²)` with
-`0 < φ(Δt) < 1 / q` for `q > 0` and `Δt > 0`.
+$\varphi(\Delta t) = (1 - e^{-q\Delta t}) / q$ for real `q`
+and $\Delta t$ ($0$ when $q = 0$), the step-size replacement of a nonstandard finite difference
+scheme. Gabbriellini uses it for $\Delta t > 0$, with `q` chosen by the eigenvalue condition (7).
 
 ## Sources
 
