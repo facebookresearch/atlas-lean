@@ -26611,6 +26611,7 @@
   "WantedExt/Analysis/Geometry/IsoperimetricInequalityWanted": {"to": "Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds", "title": "Isoperimetric inequality"},
   "WantedExt/Analysis/GleasonWanted": {"to": "QuantumInformation/quantum-foundations", "title": "Gleason's theorem"},
   "WantedExt/Analysis/HadamardProductCircleBoundWanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Hadamard products of univalent functions"},
+  "WantedExt/Analysis/HadamardWellPosedWanted": {"to": "Analysis/operator-theory/compact-and-fredholm", "title": "Ill-posed equations and spectral regularization"},
   "WantedExt/Analysis/HankelDeterminantUnivalentAMR22Problem6014Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Classical problems on univalent functions"},
   "WantedExt/Analysis/HarmonicAnalysis/BallMultiplierWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Kakeya sets"},
   "WantedExt/Analysis/HarmonicAnalysis/CarlesonWanted": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Convergence of Fourier series"},

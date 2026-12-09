@@ -98166,6 +98166,7 @@
 "MathlibExt.Analysis.HadamardProductCircleBoundWanted.conjecture": "c6b8184c3db3fe12",
 "MathlibExt.Analysis.HadamardProductCircleBoundWanted.conjecture_holds": "9bd870e3ec91ff53",
 "MathlibExt.Analysis.HadamardProductCircleBoundWanted.hadamardProduct": "031b339baa646e85",
+"MathlibExt.Analysis.HadamardWellPosedWanted.hadamardWellPosed": "db17e0b281bd5ec4",
 "MathlibExt.Analysis.HankelDeterminantUnivalentAMR22Problem6014Wanted.hankelDet": "98fe3f49cf7be74f",
 "MathlibExt.Analysis.HankelDeterminantUnivalentAMR22Problem6014Wanted.hankelDeterminantBound": "89956e6d981ab51d",
 "MathlibExt.Analysis.HankelDeterminantUnivalentAMR22Problem6014Wanted.hankelDeterminantBound_holds": "c01bcef3d7b244dd",

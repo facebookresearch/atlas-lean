@@ -16,14 +16,6 @@ is **well-posed in the sense of Hadamard** if all three of the following hold:
 
 The equation is **ill-posed** if at least one of (1)–(3) fails.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H. W. Engl, M. Hanke, and A. Neubauer, [*Regularization of Inverse Problems*](https://doi.org/10.1007/978-94-009-1740-8), Mathematics and Its Applications 375, Springer, 1996: Section 1.1.
