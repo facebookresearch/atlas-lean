@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/Convex/Tverberg.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "256673b37e922a02a471bdb6cac59c7bde62ceced53c96cbbaa0b9ea99e19e0c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a73cdbe3781ab986873a9258f5275f71cc9271367cf3cb268557ad2e6a3d74bd"}
+  ]
+}

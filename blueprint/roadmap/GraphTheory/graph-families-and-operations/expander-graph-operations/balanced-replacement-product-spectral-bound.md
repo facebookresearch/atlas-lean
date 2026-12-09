@@ -14,7 +14,7 @@ Expand the cube $\frac18(\tilde B + \tilde A)^3$ into eight words; one of them i
 
 - [Balanced replacement product of rotation maps](balanced-replacement-product.md)
 - [Zig-zag product of rotation maps](../zig-zag-product-and-explicit-expanders/zigzag.md)
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](spectral-expansion.md)
 
 ## Proof depends on
 

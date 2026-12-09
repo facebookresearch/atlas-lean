@@ -1,4 +1,4 @@
-# Sylow 2-subgroups of the symmetric groups of degree $2^n$ are rational (Kourovka 15.25)
+# Rationality of Sylow $2$-subgroups of $S_{2^n}$ (Kourovka 15.25), as a statement
 
 For
 every natural number $n$, every Sylow $2$-subgroup $P$ of the symmetric group $S_{2^n}$ on $2^n$

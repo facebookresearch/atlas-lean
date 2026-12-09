@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.HereditarilyJustInfiniteGroupsKourovka15Problem
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.18 (L.
 Bartholdi, R. I. Grigorchuk, Z. Šunić). UnsolvedMath record UM-00701106 (`KOU-15.18`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The definition is the notebook's with `G` infinite added: read literally, the trivial group
 qualifies vacuously (it has no nontrivial normal subgroups), while for a nontrivial group `G` itself
