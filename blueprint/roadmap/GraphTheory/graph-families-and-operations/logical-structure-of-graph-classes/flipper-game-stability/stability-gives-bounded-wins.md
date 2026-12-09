@@ -1,6 +1,6 @@
 # Monadic stability gives bounded Flipper wins
 
-If a class $\mathcal C$ of graphs is monadically stable, then for every radius $r\in\mathbb N$ there is a bound $k\in\mathbb N$ such that Flipper can win the radius-$r$ game on each $G\in\mathcal C$ within $k$ rounds, whatever Localizer plays.
+If a class $\mathcal C$ of graphs is monadically stable, then for every radius $r\in\mathbb N$ there is a bound $k\in\mathbb N$ such that Flipper can win the radius-$r$ game on each nonempty graph $G\in\mathcal C$ within $k$ rounds, whatever Localizer plays.
 
 The combinatorial proof uses *predictable* flip-flatness at radius $2r$. Fix an ordering of the vertices. From a sufficiently large set of centers previously chosen by Localizer, the proof extracts seven vertices that some bounded set of flips puts pairwise farther than $2r$ apart. The first five of the seven centers determine those flips. The strategy tests that prediction before the last two centers are chosen: one radius-$r$ ball cannot retain them both. Thus the list of centers cannot keep growing.
 
