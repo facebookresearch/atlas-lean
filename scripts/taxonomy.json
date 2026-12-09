@@ -2475,7 +2475,6 @@
   "WantedExt/Logic/LasserreGapsWanted": {"to": "Logic/proof-theory", "title": "Algebraic and Semialgebraic Proof Systems"},
   "WantedExt/Logic/LexicographicPathOrderingWanted": {"to": "Logic/first-order-logic", "title": "Term rewriting"},
   "WantedExt/Logic/MarkovDecisionProcessWanted": {"to": "Logic/temporal-logic", "title": "Probabilistic model checking"},
-  "WantedExt/Logic/ModalGridTauTwoWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
   "WantedExt/Logic/NonstandardInterpretationWanted": {"to": "Logic/modal-logic", "title": "Propositional dynamic logic"},
   "WantedExt/Logic/OptimalPropositionalProofSystemsWanted": {"to": "Logic/proof-theory", "title": "Extended Frege and bounded arithmetic"},
   "WantedExt/Logic/PolyadicCountingFiniteSatWanted": {"to": "Logic/first-order-logic", "title": "Undecidable fragments of first-order logic"},
