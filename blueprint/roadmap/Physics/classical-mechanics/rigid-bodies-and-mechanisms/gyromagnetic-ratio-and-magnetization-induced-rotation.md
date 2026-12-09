@@ -14,14 +14,6 @@ $$\hat e\cdot\Delta L_{\mathrm{lat}}=-\frac2\gamma\,\hat e\cdot\Delta\mu .$$
 
 For electrons, $\gamma=-e/m_e$ and $\hat e\cdot\Delta L_{\mathrm{lat}}=(2m_e/e)\,\hat e\cdot\Delta\mu$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The moment $\mu$ is the magnetic dipole moment $\tfrac12\int r\times J\,d^3r$ of the current density $J=\sum_iq_iv_i\,\delta(r-r_i)$ (Tong, eq. (3.24)), and the identity is termwise: $\tfrac12q_i\,r_i\times v_i=\tfrac\gamma2m_i\,r_i\times v_i$. For the rotation, $\hat e\cdot\Delta L_{\mathrm{lat}}=-\hat e\cdot\Delta L=-\tfrac2\gamma\hat e\cdot\Delta\mu$. The identity holds about any origin used for both sides. Reversing the magnetization of a suspended iron cylinder must therefore twist it. Einstein and de Haas built this experiment in 1915 to test Ampère's hypothesis that magnetization is carried by orbiting charges, and reported agreement with the orbital ratio $2m_e/e$; later measurements gave about half of it, $m_e/e$, the signature of electron spin. Frenkel recounts the measurements; San Miguel and Pallandre, describing a surviving version of the apparatus, give the same account in an openly readable form (reported value $g=1$, later value $g\approx2$). The spin correction is the factor $g\approx2$ in $\mu=g\tfrac\gamma2S$ (Tong, Section 3.4.3); for magnetization carried by spins the predicted rotation is $\hat e\cdot\Delta L_{\mathrm{lat}}=-\tfrac2{g\gamma}\hat e\cdot\Delta\mu$, which this classical page does not derive.

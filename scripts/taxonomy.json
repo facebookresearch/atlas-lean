@@ -29631,6 +29631,7 @@
   "WantedExt/Physics/GriffithEnergyBalanceWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
   "WantedExt/Physics/GrossNetElectricityGenerationWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Civilian power-plant accounting", "folder": "power-plant-accounting"},
   "WantedExt/Physics/GroupAffineSystemsWanted": {"to": "Physics/classical-mechanics", "title": "Robot estimation and SLAM"},
+  "WantedExt/Physics/GyromagneticRatioWanted": {"to": "Physics/classical-mechanics/rigid-bodies-and-mechanisms", "title": "Gyromagnetic ratio and magnetization-induced rotation"},
   "WantedExt/Physics/HahnSpinEchoWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "WantedExt/Physics/HelicalMotionWanted": {"to": "Physics/fields-electromagnetism", "title": "Charged particle motion"},
   "WantedExt/Physics/HelmholtzOutgoingGreensWanted": {"to": "Physics/waves-and-acoustics", "title": "Acoustic Helmholtz equation and Green's-function radiation", "folder": "acoustic-helmholtz-and-radiation"},
