@@ -25638,7 +25638,7 @@
   "WantedExt/Biology/AbsorbedDiffusionQuasiStationaryWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/AbsorbedDiffusionUniqueQSDWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/ActiveContractionTensorWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue"},
-  "WantedExt/Biology/AdaptiveKalmanLearningRateWanted": {"to": "Biology/mathematical-neuroscience", "title": "Adaptive learning of neural encoding models"},
+  "Domains/Biology/Neuroscience/AdaptiveKalmanLearningRate": {"to": "Biology/mathematical-neuroscience", "title": "Adaptive learning of neural encoding models"},
   "WantedExt/Biology/AdaptiveMonteCarloMultipleTestingWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/AdaptiveShrinkageWanted": {"to": "Biology/statistical-genetics/multiple-testing", "title": "Adaptive shrinkage and the local false sign rate", "folder": "adaptive-shrinkage-and-local-false-sign-rate"},
   "WantedExt/Biology/AdditiveByAdditiveEpistasisWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
