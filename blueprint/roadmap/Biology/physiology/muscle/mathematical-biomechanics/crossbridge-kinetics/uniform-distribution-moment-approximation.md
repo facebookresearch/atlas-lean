@@ -15,6 +15,10 @@ The approximation is the closed system of three ordinary differential equations
 
 $$M_0' = b_0 - \tilde\phi_0, \qquad M_1' + v(t) M_0 = b_1 - \tilde\phi_1, \qquad M_2' + 2 v(t) M_1 = b_2 - \tilde\phi_2 .$$
 
+## Remarks
+
+The source's claims beyond the statement above. Donovan (2020, p. 4, immediately after (19)): “for which $\int_{-\infty}^{\infty} x^\lambda n(x,t)\,dx = M_\lambda(t)$ for $\lambda = 0,1,2$.”
+
 ## Sources
 
 - G. M. Donovan, "Generalized distribution-moment approximation for kinetic theories of muscular contraction", *Mathematical Biosciences* 329 (2020), 108455, <https://doi.org/10.1016/j.mbs.2020.108455>, pp. 2–4:
