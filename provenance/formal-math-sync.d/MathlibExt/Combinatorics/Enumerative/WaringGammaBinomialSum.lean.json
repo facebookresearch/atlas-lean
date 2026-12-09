@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/WaringGammaBinomialSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ffa957597533669ebf50f3053887293cbd5478cd83eed01d6c2f62a13b5811bd", "rationale": "Prove the Waring gamma-binomial sum using a weighted Pascal antidiagonal recurrence and mixed trigonometric moments."}
+  ]
+}

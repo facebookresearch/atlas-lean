@@ -13,6 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleBetaIntegral
+public import MathlibExt.Combinatorics.Enumerative.WaringGammaBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPolynomial
 public import MathlibExt.Combinatorics.Enumerative.AlternatingCentralBinomialConvolution
 public import MathlibExt.Combinatorics.Enumerative.AlternatingCentralBinomialSum
@@ -320,28 +321,6 @@ public theorem_wanted sum_choose_two_mul_sub_one_gammaBinom_odd (n : ℕ) (v : �
         (n.choose (2 * k - 1) : ℂ) * 2 ^ (2 * n + 1 - 2 * k) * ((2 * k).choose k : ℂ) *
           gammaBinom (2 * k - 1 + v) ((2 * k - 1 + v) / 2) *
           (gammaBinom ((4 * k + v - 1) / 2) k)⁻¹
-
-/-- **Waring-type sum of generalized central binomial coefficients.** Write
-$\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ for the generalized binomial
-coefficient. For every integer $n \ge 1$ and every real number $v > -1$,
-$$
-\sum_{k=0}^{\lfloor n/2 \rfloor} (-1)^k \frac{n}{n-k} \binom{n-k}{k} 2^{-4k}
-\binom{2k+v}{(2k+v)/2} =
-\binom{2n+v}{(2n+v)/2} \binom{v}{v/2} \, 2^{1-2n} \binom{n+v}{v/2}^{-1}.
-$$
-
-The paper states this for every non-negative integer $n$, but at $n = 0$ the factor
-$n/(n-k)$ is $0/0$, and the paper derives the identity from Waring's formula, which it
-states for positive $n$ only.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Theorem 20 (`integers-2026-A19-thm-20`). -/
-public theorem_wanted waring_sum_gammaBinom (n : ℕ) (hn : 0 < n) (v : ℝ) (hv : -1 < v) :
-    ∑ k ∈ range (n / 2 + 1),
-        (-1) ^ k * (n : ℂ) / ((n : ℂ) - k) * ((n - k).choose k : ℂ) / 2 ^ (4 * k) *
-          gammaBinom (2 * k + v) ((2 * k + v) / 2) =
-      gammaBinom (2 * n + v) ((2 * n + v) / 2) * gammaBinom v (v / 2) * 2 / 2 ^ (2 * n) *
-        (gammaBinom (n + v) (v / 2))⁻¹
 
 end
 
