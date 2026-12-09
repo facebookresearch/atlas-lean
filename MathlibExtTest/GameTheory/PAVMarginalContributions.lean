@@ -8,14 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.PAVMarginalContributions
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Fintype.Card
-public import Mathlib.Algebra.Order.Field.Rat
-public import Mathlib.Tactic.NormNum
-public import MathlibExt.GameTheory.SocialChoice.ApprovalCommitteeResolute
+import MathlibExt.GameTheory.PAVMarginalContributions
+import Mathlib.Tactic.NormNum
 
 /-!
 # Tests for marginal contributions under proportional approval voting
@@ -41,39 +35,34 @@ its bound, and its addition formula with distinct denominators.
   increases the score by `1`.
 -/
 
-@[expose] public section
-
 namespace MathlibExtTest.GameTheory.PAVMarginalContributions
 
 open MathlibExt.GameTheory.SocialChoice.ApprovalCommittee
 
-/-- The test ballots: voter `0` approves `{0, 1, 2}`, voter `1` approves `{1}` and voter
-`2` approves `{2, 3}`. -/
-def testBallots : Fin 3 → Finset (Fin 4) := ![{0, 1, 2}, {1}, {2, 3}]
+private def testBallots : Fin 3 → Finset (Fin 4) := ![{0, 1, 2}, {1}, {2, 3}]
 
-/-- The test committee `{0, 1}`. -/
-def testCommittee : Finset (Fin 4) := {0, 1}
+private def testCommittee : Finset (Fin 4) := {0, 1}
 
 /-- The removal total on `testBallots` and `testCommittee` equals the number of
 represented voters, which is `2`. -/
 theorem test_removal_eq_two :
     (∑ w ∈ testCommittee, (pavScore testBallots testCommittee -
       pavScore testBallots (testCommittee.erase w))) = 2 := by
-  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by simp)
-    testCommittee (by decide)).1
+  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by decide)
+    testCommittee rfl).1
   rw [h]
   have hcard : (Finset.univ.filter fun i : Fin 3 =>
       (testBallots i ∩ testCommittee).Nonempty).card = 2 := by decide
   rw [hcard]
-  norm_num
+  rfl
 
 /-- The represented count on `testBallots` and `testCommittee` is at most the number of
 voters. -/
 theorem test_card_le :
     (Finset.univ.filter fun i : Fin 3 =>
       (testBallots i ∩ testCommittee).Nonempty).card ≤ Fintype.card (Fin 3) := by
-  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by simp)
-    testCommittee (by decide)).2.1
+  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by decide)
+    testCommittee rfl).2.1
   exact h
 
 /-- Adding candidate `2` on `testBallots` and `testCommittee` increases the PAV score by
@@ -82,8 +71,8 @@ theorem test_addition_c2 :
     pavScore testBallots (insert (2 : Fin 4) testCommittee) -
       pavScore testBallots testCommittee = 4 / 3 := by
   have hmem : (2 : Fin 4) ∉ testCommittee := by decide
-  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by simp)
-    testCommittee (by decide)).2.2 (2 : Fin 4) hmem
+  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by decide)
+    testCommittee rfl).2.2 (2 : Fin 4) hmem
   rw [h]
   have hfilter : Finset.univ.filter (fun i : Fin 3 => (2 : Fin 4) ∈ testBallots i) =
       {0, 2} := by decide
@@ -99,8 +88,8 @@ theorem test_addition_c3 :
     pavScore testBallots (insert (3 : Fin 4) testCommittee) -
       pavScore testBallots testCommittee = 1 := by
   have hmem : (3 : Fin 4) ∉ testCommittee := by decide
-  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by simp)
-    testCommittee (by decide)).2.2 (3 : Fin 4) hmem
+  have h := (pavScore_marginal_contributions testBallots 2 (by decide) (by decide)
+    testCommittee rfl).2.2 (3 : Fin 4) hmem
   rw [h]
   have hfilter : Finset.univ.filter (fun i : Fin 3 => (3 : Fin 4) ∈ testBallots i) =
       {2} := by decide
