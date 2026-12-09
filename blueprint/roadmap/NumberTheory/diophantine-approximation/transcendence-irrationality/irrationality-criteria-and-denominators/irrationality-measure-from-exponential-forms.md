@@ -16,19 +16,17 @@ $$
 
 Here $\log$ denotes the natural logarithm, and for $q_n = 0$ the convention $\log 0 = -\infty$ is understood in the upper limit.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Irrationality Exponent](../../../not-yet-classified/irrationality-exponent/irrationality-exponent.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Irrationality Exponent](../../../not-yet-classified/irrationality-exponent/irrationality-exponent.md)
 - [Irrationality Exponent le of finite](../../../not-yet-classified/irrationality-exponent/irrationality-exponent-le-of-finite.md)
 - [Irrational Of Int Linear Forms](../../../not-yet-classified/irrational-of-tendsto-int-linear-forms.md)
-
-## Proof route
-
-Irrationality follows immediately from $0 < |q_n \alpha - p_n| \to 0$. For any $\varepsilon \in (0, \tau / 2)$, pick $N_0$ so that $|q_n| \le e^{(\sigma + \varepsilon)n}$ and $e^{-(\tau + \varepsilon)n} \le |q_n \alpha - p_n| \le e^{-(\tau - \varepsilon)n}$ for all $n \ge N_0$. Given integers $p, q$ with $q$ sufficiently large, choose $n = \lceil \log(2q) / (\tau - \varepsilon) \rceil \ge N_0$, so $q |q_n \alpha - p_n| < 1/2$. If $q_n p \ne p_n q$, then $1 \le |q_n p - p_n q| \le |q_n| |q\alpha - p| + q |q_n \alpha - p_n| < q |q_n| |\alpha - p/q| + 1/2$, giving $|\alpha - p/q| > (2 q |q_n|)^{-1} \gg q^{-1 - (\sigma + \varepsilon)/(\tau - \varepsilon)}$. If instead $q_n p = p_n q$, then $q_n \ne 0$ (since $q_n \alpha - p_n \ne 0$) and $|\alpha - p/q| = |q_n \alpha - p_n| / |q_n| \ge e^{-(\sigma + \tau + 2\varepsilon)n} \gg q^{-1 - (\sigma + 3\varepsilon)/(\tau - \varepsilon)}$. Letting $\varepsilon \to 0^+$ yields $\mu(\alpha) \le 1 + \sigma / \tau$.
 
 ## Sources
 
