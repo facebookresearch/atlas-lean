@@ -32,8 +32,12 @@ The circular order of each tree acts transitively. For each `i < j` and starting
 turn has a unique result and the right turn is reversed by the left turn on the same colors
 at that vertex. Two trees are induction equivalent exactly when their circular orders agree;
 every induction class contains a color-preserving relabeling of every tree shape.
-Source: Marsh and Schroll, §§2–4, especially Lemma 2.1, Theorems 3.1, 3.5 and 4.11,
-Corollaries 3.4, 3.6, 3.7, 3.9 and 4.15, and Remark 4.2. -/
+
+Source: Bethany Marsh and Sibylle Schroll, *A circular order on edge-coloured trees and RNA
+m-diagrams*, Adv. in Appl. Math. 54 (2014), 11–26,
+[doi:10.1016/j.aam.2013.09.009](https://doi.org/10.1016/j.aam.2013.09.009);
+[arXiv:1010.3763](https://arxiv.org/abs/1010.3763), §§2–4, especially Lemma 2.1, Theorems
+3.1, 3.5 and 4.11, Corollaries 3.4, 3.6, 3.7, 3.9 and 4.15, and Remark 4.2. -/
 theorem_wanted enumeration_and_induction_classes (k m : ℕ) (hk : 1 ≤ k) (hm : 3 ≤ m) :
     (Nonempty (Diagram k m ≃ RootedTree k m) ∧
       Nonempty (RootedTree k m ≃ DescendingTree k m) ∧

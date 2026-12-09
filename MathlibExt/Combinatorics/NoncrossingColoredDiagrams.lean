@@ -172,10 +172,14 @@ inductive Turn where
   | left
   deriving DecidableEq
 
-/-- **One whole-chain move.** Let `p` be the action of `j` for a right turn, of `i` for a
-left turn. At vertices on the `i,j` component of `a`, the new actions of `i,j` respectively
-are `p ∘ T.act j ∘ p` and `p ∘ T.act i ∘ p`. All other colors there, and every entry outside
-the component, stay unchanged. Source: Marsh and Schroll, Definition 4.1. -/
+/-- **One whole-chain move on color matchings.** Let `p` be the action of `j` for a right turn,
+of `i` for a left turn. On the `i,j` component of `a`, the new actions of `i,j` are respectively
+`p ∘ T.act j ∘ p` and `p ∘ T.act i ∘ p`. All other colors there and every entry outside the
+component stay unchanged. When `i = j`, the move is the identity: conjugating an involution by
+itself leaves it unchanged.
+
+Source: Marsh and Schroll, Definition 4.1, treats labeled colored trees with `i < j`.
+The relation on arbitrary color matchings without an ordering hypothesis is defined here. -/
 def ColorMatchings.TurnsTo {k m : ℕ} (T U : ColorMatchings k m) (dir : Turn) (i j : Fin m)
     (a : Fin k) : Prop := by
   classical
