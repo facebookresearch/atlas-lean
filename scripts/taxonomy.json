@@ -27318,6 +27318,7 @@
   "WantedExt/Biology/SIRVaccinationWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers"},
   "WantedExt/Biology/SIRefiningGridWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/SISPatchGlobalStabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/SISRecruitmentConvexRiskProfilesWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/SackinIndexWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Sackin and colless building blocks"},
   "WantedExt/Biology/SameSignSelfRegulationWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/SchistosomiasisThresholdWanted": {"to": "Biology/epidemiology", "title": "Schistosomiasis transmission models"},
