@@ -20,9 +20,9 @@ public import Mathlib.Data.List.OfFn
 The finite model of the variational quantum eigensolver (VQE): a real-weighted Pauli Hamiltonian
 with a reference state and a parametrized circuit, exact energies, sampled Pauli estimates on
 independent copies, the probability of a measurement batch, the finite experiment that feeds the
-history to a classical optimizer, and the exact energies of a sector. The statement about it is
-`Quantum.VariationalQuantumEigensolver.variationalQuantumEigensolver` in
-`WantedExt.ComputerScience.VariationalQuantumEigensolverWanted`.
+history to a classical optimizer, and the exact energies of a sector. The statement about it,
+`Quantum.VariationalQuantumEigensolver.variationalQuantumEigensolver`, is proved in
+`PhyslibExt.Quantum.VariationalQuantumEigensolver`.
 
 ## ii. Key results
 
