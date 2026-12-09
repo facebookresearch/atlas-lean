@@ -16,13 +16,11 @@ $$
 
 For $1 \le x \le y$ (i.e. $0 \le u \le 1$) every integer $n \le x$ satisfies $P^+(n) \le n \le y$, so $\Psi(x, y) = \lfloor x \rfloor$; for $y < 2$, $\Psi(x, y) = 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Integers divisible only by primes from a given set](../../arithmetic-functions/special-integer-classes/smooth-numbers/is-smooth-over.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
