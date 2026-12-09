@@ -14,19 +14,11 @@ with firing times and weights
 
 $$t_{k+1}=t_k+\Phi\bigl(Cx(t_k^-)\bigr),\qquad \lambda_k=F\bigl(Cx(t_k^-)\bigr),$$
 
-where the frequency modulation function $\Phi$ and the amplitude modulation function $F$, taken here as functions on $\mathbb R$, are continuous, strictly positive and bounded above and below, with $\Phi$ monotonically increasing and $F$ monotonically decreasing. The states, which are concentrations, are taken in $\mathbb R_+$, as in the source; that solutions remain there is not asserted. A solution is determined by $x(t_0)$ and $t_0$, and with $\beta\equiv0$ the model is the autonomous impulsive Goodwin oscillator.
+where the frequency modulation function $\Phi$ and the amplitude modulation function $F$, taken here as functions on $\mathbb R$, are continuous, each bounded below by a positive constant and above by a finite constant, with $\Phi$ nondecreasing and $F$ nonincreasing. The states, which are concentrations, are taken in $\mathbb R_+$, as in the source; that solutions remain there is not asserted. A solution starts at an initial time $t_0$, which is the first firing time (the case $k=0$ above), from the pre-pulse state $x(t_0)=x_0$; the differential equation is required at every $t>t_0$ that is not a firing time, and at every firing time $t_k$, $t_0$ included, the trajectory equals its left limit, $x(t_k)=x(t_k^-)$. With $\beta\equiv0$ the model is the autonomous impulsive Goodwin oscillator.
 
 ## Context
 
 The decreasing $F$ and increasing $\Phi$ encode the observation that high testosterone produces sparser, smaller GnRH pulses. The input $\beta$ stands for basal secretion following the circadian rhythm, or for a continuous drug influx; this page records it only as a mathematical forcing. The source writes every solution as $x=x_p+Dx_f$, where $\dot x_p=Ax_p$ with the jumps $\lambda_kB$ and $\dot x_f=-b_3x_f+\beta$; the firing times and weights in this decomposition are those of the full model, determined by the total output $Cx=Cx_p+x_f$. The source derives from this a pointwise map between firing times and analyzes its periodic solutions, their stability, and entrainment and chaos under constant and periodic inputs. Those analyses are largely numerical bifurcation studies and are not stated here.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Expansion
 

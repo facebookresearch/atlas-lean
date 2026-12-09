@@ -2,7 +2,7 @@
 
 Despite Hart's non-existence counterexample, a Radner sequential equilibrium with real assets exists for an open dense full-measure set of endowments and asset payoff structures via pseudo-equilibria on the Grassmannian of marketed subspaces.
 
-Consider a [two-period GEI economy](incomplete-asset-market-gei-economy.md) with $L \ge 1$ goods, $|S| \ge 2$ states, $1 \le J < |S|$ real assets, and smooth, strictly increasing, strictly concave utilities satisfying boundary Inada conditions. A **pseudo-equilibrium** is a tuple $((p_0^*, p_1^*, M^*), (x_i^*)_{i \in I})$ with unit-simplex-normalized contingent spot prices $p^* = (p_0^*, p_1^*) \in \Delta_{++}^{L(1+|S|) - 1}$ (absorbing state prices into $p_1^*$), a $J$-dimensional subspace $M^* \in \operatorname{Gr}(J, \mathbb{R}^{|S|})$ (a point of the [real Grassmannian](../../../../Geometry/differential-topology/smooth-structure-on-grassmannians/real-grassmannian.md)) satisfying $\operatorname{im} V(p_1^*) \subseteq M^*$, and consumption plans $x_i^*$ such that:
+Consider a [two-period GEI economy](incomplete-asset-market-gei-economy.md) with $L \ge 1$ goods, $|S| \ge 2$ states, $1 \le J < |S|$ real assets, and smooth, strictly increasing, strictly concave utilities satisfying boundary Inada conditions. A **pseudo-equilibrium** is a tuple $((p_0^*, p_1^*, M^*), (x_i^*)_{i \in I})$ with unit-simplex-normalized contingent spot prices $p^* = (p_0^*, p_1^*) \in \Delta_{++}^{L(1+|S|) - 1}$ (absorbing state prices into $p_1^*$), a $J$-dimensional subspace $M^* \in \operatorname{Gr}(J, \mathbb{R}^{|S|})$ (a point of the [real Grassmannian](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structure-on-grassmannians/real-grassmannian.md)) satisfying $\operatorname{im} V(p_1^*) \subseteq M^*$, and consumption plans $x_i^*$ such that:
 
 1. each consumer $i$ maximizes $U_i(x_i)$ over $x_i \in X_i$ with state-transfer vector $\tau_i = (p_s^* \cdot (x_{i,s} - \omega_{i,s}))_{s \in S} \in M^*$ and single present-value budget constraint
 
@@ -21,12 +21,12 @@ Consider a [two-period GEI economy](incomplete-asset-market-gei-economy.md) with
 
 - [Two-period general equilibrium economy with incomplete asset markets](incomplete-asset-market-gei-economy.md)
 - [Radner equilibrium of plans, prices, and price expectations](radner-sequential-equilibrium.md)
-- [Real Grassmannian](../../../../Geometry/differential-topology/smooth-structure-on-grassmannians/real-grassmannian.md)
+- [Real Grassmannian](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structure-on-grassmannians/real-grassmannian.md)
 
 ## Proof depends on
 
 - [Radner equilibrium of plans, prices, and price expectations](radner-sequential-equilibrium.md)
-- [Real Grassmannian](../../../../Geometry/differential-topology/smooth-structure-on-grassmannians/real-grassmannian.md)
+- [Real Grassmannian](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structure-on-grassmannians/real-grassmannian.md)
 
 ## Expansion
 

@@ -18,14 +18,10 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import MathlibExt.Analysis.UnivalentClassSSharedDefs
 
 @[expose] public section
 
 namespace MathlibExt.Analysis.UnivalentClassSShared
-
-/-- The class `S`: holomorphic injective functions on the unit disc with `f 0 = 0` and
-`f' 0 = 1`. -/
-def IsNormalizedUnivalent (f : ℂ → ℂ) : Prop :=
-  DifferentiableOn ℂ f (Metric.ball 0 1) ∧ Set.InjOn f (Metric.ball 0 1) ∧ f 0 = 0 ∧ deriv f 0 = 1
 
 end MathlibExt.Analysis.UnivalentClassSShared
