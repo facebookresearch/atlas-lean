@@ -11,7 +11,7 @@ Assume every nontrivial partition of $S$ has a cross-label different from $2$ an
 
 ## Proof depends on
 
-- [Binary parabolic intersections](two-parabolic-subgroups-intersect-parabolically.md)
+- [Intersection of two Artin parabolics, as a statement](two-parabolic-subgroups-intersect-parabolically.md)
 - Build the action and its three limit classes; analyze proper parabolic intersections to produce the finite-intersection conjugator.
 
 ## Expansion

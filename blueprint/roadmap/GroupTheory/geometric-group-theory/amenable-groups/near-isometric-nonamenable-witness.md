@@ -1,16 +1,11 @@
-# Near-isometric nonunitarizable representations of nonamenable groups
+# Near-isometric nonunitarizable representations of nonamenable groups, as a statement
 
-For every nonamenable discrete group $G$ and real $\varepsilon>0$, there exists a representation $\pi:G\to\mathcal B(H)$ on a complete complex Hilbert space $H$ with $\|\pi(g)\|\leq1+\varepsilon$ for all $g$, such that no bounded linear isomorphism makes all conjugated operators preserve the norm. If $G$ is countable, the same witness can be chosen separable. Amenability here means existence of a normalized positive complex-linear mean on bounded functions on $G$, invariant under left translations. In the comparator the witness space is in a universe dominating the group's universe.
+This is the statement that for every nonamenable discrete group $G$ and real $\varepsilon>0$, there exists a representation $\pi:G\to\mathcal B(H)$ on a complete complex Hilbert space $H$ with $\|\pi(g)\|\leq1+\varepsilon$ for all $g$, such that no bounded linear isomorphism makes all conjugated operators preserve the norm. If $G$ is countable, the same witness can be chosen separable. Amenability here means existence of a normalized positive complex-linear mean on bounded functions on $G$, invariant under left translations. In the comparator the witness space is in a universe dominating the group's universe.
 
-## Depends on
-Uniformly bounded representations and similarities on a complete Hilbert space, and the specified invariant mean on bounded functions.
-
-## Proof depends on
-The passage from nonamenability to a nonunitarizable representation, and lowering the uniform norm arbitrarily close to one without destroying the obstruction.
-
-## Expansion
-Verify the universal representation construction, control of the interpolated or perturbed operator norms, and transport of nonunitarizability. Prove separability only under the countability premise.
+Monod and Ozawa (2010) write that "J. Dixmier asked in 1950 whether every non-amenable group admits uniformly bounded representations that cannot be unitarised", and provide such representations "upon passing to extensions by abelian groups". A proof has been claimed in an OpenAI preprint, "Unitarizability implies amenability for discrete groups" (23 September 2026), which claims, for every nonamenable discrete group and every $\varepsilon>0$, a representation of uniform norm at most $1+\varepsilon$ that is not similar to a unitary one, on a separable Hilbert space when the group is countable.
 
 ## Sources
 
-- OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DixmierAllDiscrete.lean#L43-L45) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/251.md).
+- Formal development in the openai/math repository at commit 3344da59: the statement `OAI.Dixmier.current_main_theorem` in the challenge file [lean/ComparatorChallenges/DixmierAllDiscrete.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DixmierAllDiscrete.lean#L34-L44), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DixmierAllDiscrete.json), which permits only the axioms propext, Quot.sound and Classical.choice.
+- N. Monod and N. Ozawa, *The Dixmier problem, lamplighters and Burnside groups*, J. Funct. Anal. 258 (2010), 255–259, <https://doi.org/10.1016/j.jfa.2009.06.029>: abstract; read in [arXiv:0902.4585](https://arxiv.org/abs/0902.4585).
+- OpenAI, *Unitarizability implies amenability for discrete groups* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Unitarizability-Implies-Amenability-for-Countable-Groups-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
