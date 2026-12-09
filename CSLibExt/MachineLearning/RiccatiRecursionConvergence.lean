@@ -11,6 +11,7 @@ module
 public import CSLibExt.MachineLearning.LinearQuadraticRegulator
 public import MathlibExt.Analysis.ExponentialStabilityLinearDifferenceEquations
 public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Normed.Module.Seminorm.Norm
 import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
@@ -18,7 +19,32 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 /-!
 # The Riccati recursion converges to the stabilizing solution
 
-Work in progress.
+For the discrete-time Riccati update `𝓡(M) = Q + Aᵀ M A - Aᵀ M B (R + Bᵀ M B)⁻¹ Bᵀ M A` of `main`'s
+`CSLibExt.MachineLearning.LinearQuadraticRegulator`, with `Q = Cᵀ C` and `R` positive definite:
+the iterates from zero converge to a positive semidefinite fixed point when `(A, B)` is
+stabilizable; with `(C, A)` detectable as well, the iterates from every positive semidefinite
+matrix converge to it at a geometric rate, its closed-loop matrix is convergent, and it is the only
+positive semidefinite solution of the algebraic Riccati equation; and two positive semidefinite
+fixed points with convergent closed-loop matrices are equal.
+
+## Main results
+
+* `riccatiCostToGo_tendsto_stabilizing`: the three parts.
+
+## Implementation notes
+
+* A matrix is convergent (`IsConvergent`) when every eigenvalue of its complexification has modulus
+  less than `1`, as in `main`'s `exponential_stability_linear_difference_equations`, which gives
+  that its powers tend to zero at a geometric rate.
+* Positive semidefinite inequalities are handled through quadratic forms `x ⬝ᵥ (M *ᵥ x)`; the
+  bound from zero uses `main`'s `lqrCost_ge` and `lqrCost_feedback`.
+* The rate is proved in the entrywise `ℓ¹` norm, which is submultiplicative, and transferred to
+  the Euclidean operator norm, the norm of `Matrix.toEuclideanCLM`.
+
+## References
+
+* B. D. O. Anderson and J. B. Moore, *Optimal Filtering*, Prentice-Hall, 1979, Section 4.4,
+  pp. 76–83.
 -/
 
 @[expose] public section
@@ -962,5 +988,101 @@ theorem exists_entrySum_riccatiCostToGo_sub_le [DecidableEq σ] {κ : Type*} [Fi
         exact mul_le_mul (mul_le_mul_of_nonneg_right (hc j) (entrySum_nonneg _)) hpowΦ
           (entrySum_nonneg _) (mul_nonneg hc0 (entrySum_nonneg _))
     _ = _ := by ring
+
+/-! ### The theorem -/
+
+/-- **The Riccati recursion converges to the stabilizing solution.** Let `A` be a real square
+matrix, `B` and `C` real matrices with `B` having as many rows and `C` as many columns as `A`,
+`Q = Cᵀ C`, and `R` positive definite. Let
+`𝓡(M) = Q + Aᵀ M A - Aᵀ M B (R + Bᵀ M B)⁻¹ Bᵀ M A` (`riccatiMap A B Q R`), with gain
+`K(M) = (R + Bᵀ M B)⁻¹ Bᵀ M A` (`riccatiGain A B R`), and let `M_0` and `M_{j+1} = 𝓡(M_j)` be the
+Riccati recursion (`riccatiCostToGo A B Q R M_0`). A square real matrix is convergent
+(`IsConvergent`) when its eigenvalues, complex ones included, have modulus less than `1`; `(A, B)`
+is stabilizable (`IsStabilizable`) when some `F` makes `A + B F` convergent, and `(C, A)` is
+detectable (`IsDetectable`) when some `L` makes `A + L C` convergent. Then:
+
+1. if `(A, B)` is stabilizable, the recursion from `M_0 = 0` is nondecreasing and bounded above
+   in the positive semidefinite order, and it converges to a positive semidefinite `P` with
+   `P = 𝓡(P)`;
+2. if `(A, B)` is stabilizable and `(C, A)` is detectable, then for every positive semidefinite
+   `P` with `P = 𝓡(P)` (item 1 gives one): the recursion from every positive semidefinite `M_0`
+   converges to `P`; `A - B K(P)` is convergent; `P` is the only positive semidefinite solution
+   of the algebraic Riccati equation `P = 𝓡(P)`; and for every positive semidefinite `M_0` there
+   are `a ≥ 0` and `0 < θ < 1` with `‖M_j - P‖ ≤ a θ^j` for all `j`, in the Euclidean operator
+   norm (the norm of `Matrix.toEuclideanCLM (M_j - P)`);
+3. if `P_1` and `P_2` are positive semidefinite with `P_i = 𝓡(P_i)` and both `A - B K(P_i)` are
+   convergent, then `P_1 = P_2`.
+
+Source: B. D. O. Anderson and J. B. Moore, *Optimal Filtering*, Prentice-Hall, 1979, Section 4.4,
+pp. 76–83: the conclusions (4.3), (4.4) and (4.6) of point 2 (p. 77), the bound by a suboptimal
+gain (pp. 78–79), the monotonicity from zero (pp. 79–80), the stability argument (pp. 80–81) and
+the uniqueness of the nonnegative definite solution (p. 82), stated there for the variance
+equation (4.1) of the Kalman filter, which is this recursion under `F = Aᵀ`, `H = B`, `G = Cᵀ` and
+`Q = 1`. The convergence from every `M_0` is derived here by comparison with the fixed gain
+`K(P)`, and the rate by bounding the products of the gains `K(M_j)`, where the source treats
+`M_0 = ρ I` (p. 81); item 3 is derived here from the identity
+`𝓡(M_1) - 𝓡(M_2) = (A - B K(M_1))ᵀ (M_1 - M_2) (A - B K(M_2))`. -/
+theorem riccatiCostToGo_tendsto_stabilizing [DecidableEq σ] {κ : Type*} [Fintype κ]
+    (A : Matrix σ σ ℝ) (B : Matrix σ ι ℝ) (C : Matrix κ σ ℝ) {R : Matrix ι ι ℝ}
+    (hR : R.PosDef) :
+    (IsStabilizable A B →
+      (∀ j, (riccatiCostToGo A B (Cᵀ * C) R 0 (j + 1) -
+        riccatiCostToGo A B (Cᵀ * C) R 0 j).PosSemidef) ∧
+      (∃ X : Matrix σ σ ℝ, ∀ j, (X - riccatiCostToGo A B (Cᵀ * C) R 0 j).PosSemidef) ∧
+      ∃ P : Matrix σ σ ℝ, P.PosSemidef ∧ riccatiMap A B (Cᵀ * C) R P = P ∧
+        Tendsto (riccatiCostToGo A B (Cᵀ * C) R 0) atTop (𝓝 P)) ∧
+    (IsStabilizable A B → IsDetectable C A → ∀ P : Matrix σ σ ℝ, P.PosSemidef →
+      riccatiMap A B (Cᵀ * C) R P = P →
+      (∀ M₀ : Matrix σ σ ℝ, M₀.PosSemidef →
+        Tendsto (riccatiCostToGo A B (Cᵀ * C) R M₀) atTop (𝓝 P)) ∧
+      IsConvergent (A - B * riccatiGain A B R P) ∧
+      (∀ P' : Matrix σ σ ℝ, P'.PosSemidef → riccatiMap A B (Cᵀ * C) R P' = P' → P' = P) ∧
+      ∀ M₀ : Matrix σ σ ℝ, M₀.PosSemidef → ∃ a θ : ℝ, 0 ≤ a ∧ 0 < θ ∧ θ < 1 ∧ ∀ j,
+        ‖Matrix.toEuclideanCLM (n := σ) (𝕜 := ℝ)
+          (riccatiCostToGo A B (Cᵀ * C) R M₀ j - P)‖ ≤ a * θ ^ j) ∧
+    ∀ P₁ P₂ : Matrix σ σ ℝ, P₁.PosSemidef → P₂.PosSemidef →
+      riccatiMap A B (Cᵀ * C) R P₁ = P₁ → riccatiMap A B (Cᵀ * C) R P₂ = P₂ →
+      IsConvergent (A - B * riccatiGain A B R P₁) →
+      IsConvergent (A - B * riccatiGain A B R P₂) → P₁ = P₂ := by
+  have hQ : (Cᵀ * C).PosSemidef := posSemidef_transpose_mul_self' C
+  refine ⟨fun hstab => ?_, fun hstab hdet P hP hfix => ?_,
+    fun P₁ P₂ hP₁ hP₂ hfix₁ hfix₂ hc₁ hc₂ => eq_of_isConvergent hR hP₁ hP₂ hfix₁ hfix₂ hc₁ hc₂⟩
+  · obtain ⟨P, hP, hfix, hlim⟩ := exists_tendsto_riccatiCostToGo_zero (A := A) (B := B) hQ hR hstab
+    have hpsd : ∀ j, (riccatiCostToGo A B (Cᵀ * C) R 0 j).PosSemidef :=
+      riccatiCostToGo_posSemidef hQ hR Matrix.PosSemidef.zero
+    have hq : ∀ x : σ → ℝ, Tendsto (fun j => x ⬝ᵥ (riccatiCostToGo A B (Cᵀ * C) R 0 j *ᵥ x))
+        atTop (𝓝 (x ⬝ᵥ (P *ᵥ x))) := fun x =>
+      ((continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const)).tendsto
+        P).comp hlim
+    refine ⟨fun j => ?_, ⟨P, fun j => ?_⟩, P, hP, hfix, hlim⟩
+    · refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ((hpsd (j + 1)).1.sub (hpsd j).1)
+        fun x => ?_
+      rw [star_trivial, Matrix.sub_mulVec, dotProduct_sub, sub_nonneg]
+      exact riccatiCostToGo_zero_le_succ hQ hR x j
+    · refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (hP.1.sub (hpsd j).1) fun x => ?_
+      rw [star_trivial, Matrix.sub_mulVec, dotProduct_sub, sub_nonneg]
+      exact (monotone_nat_of_le_succ (riccatiCostToGo_zero_le_succ hQ hR x)).ge_of_tendsto
+        (hq x) j
+  · obtain ⟨P₀, hP₀, hfix₀, hlim₀⟩ :=
+      exists_tendsto_riccatiCostToGo_zero (A := A) (B := B) hQ hR hstab
+    have hlim : Tendsto (riccatiCostToGo A B (Cᵀ * C) R 0) atTop (𝓝 P) := by
+      rwa [eq_of_fixed rfl hR hdet hP₀ hP hfix₀ hfix] at hlim₀
+    refine ⟨fun M₀ hM₀ => tendsto_riccatiCostToGo rfl hR hdet hP hfix hlim hM₀,
+      isConvergent_sub_gain rfl hR hP hfix hdet,
+      fun P' hP' hfix' => eq_of_fixed rfl hR hdet hP' hP hfix' hfix, fun M₀ hM₀ => ?_⟩
+    obtain ⟨a, θ, ha, hθ0, hθ1, hb⟩ :=
+      exists_entrySum_riccatiCostToGo_sub_le rfl hR hdet hP hfix hlim hM₀
+    let f : Matrix σ σ ℝ →ₗ[ℝ] (EuclideanSpace ℝ σ →L[ℝ] EuclideanSpace ℝ σ) :=
+      { toFun := fun E => Matrix.toEuclideanCLM (n := σ) (𝕜 := ℝ) E
+        map_add' := map_add _
+        map_smul' := map_smul _ }
+    let p : Seminorm ℝ (Matrix σ σ ℝ) := (normSeminorm ℝ _).comp f
+    have hp : ∀ E, p E = ‖Matrix.toEuclideanCLM (n := σ) (𝕜 := ℝ) E‖ := fun E => by
+      simp [p, f, Seminorm.comp_apply, coe_normSeminorm]
+    have hc : 0 ≤ ∑ i, ∑ j, p (Matrix.single i j 1) :=
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => apply_nonneg p _
+    refine ⟨(∑ i, ∑ j, p (Matrix.single i j 1)) * a, θ, mul_nonneg hc ha, hθ0, hθ1, fun j => ?_⟩
+    rw [← hp, mul_assoc]
+    exact (seminorm_le_entrySum p _).trans (mul_le_mul_of_nonneg_left (hb j) hc)
 
 end CSLibExt.MachineLearning.LinearQuadraticRegulator
