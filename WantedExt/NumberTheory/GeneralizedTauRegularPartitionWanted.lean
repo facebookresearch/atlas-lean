@@ -36,9 +36,10 @@ public import MathlibExt.NumberTheory.GeneralizedTauRegularPartition
 /-!
 # Regular partition functions and a generalized tau function
 
-This module re-exports the proved statement `MetaMathlibExt.ramanujanTau_modEq_divisors_twentyfour`
-from `MathlibExt.NumberTheory.GeneralizedTauRegularPartition`, along with its other imports.
-Reference: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition
+This module re-exports the proved statement `MetaMathlibExt.ramanujanTau_modEq_divisors_twentyfour`,
+and any definitions that moved with it, from
+`MathlibExt.NumberTheory.GeneralizedTauRegularPartition`, along with its other imports. The
+source is S. Sriram and A. David Christopher, *Congruences Relating Regular Partition
 Functions, a Generalized Tau Function, and Partition Function Weighted Composition Sums*,
 INTEGERS 24 (2024), Article A39 (arXiv:2509.26559).
 
