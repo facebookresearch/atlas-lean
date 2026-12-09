@@ -13,7 +13,9 @@ $$X_0 = S, \qquad X_{k+1} = S \cap E_G(X_k).$$
 The step tests the condition by scanning the worlds and the group. The guard $w \in S$ at every
 stage requires the starting world itself to belong to $S$, not just its successors.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Epistemic models](../model.md)
 - [One accessibility step by a group member](../group-rel.md)

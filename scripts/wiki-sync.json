@@ -47785,6 +47785,8 @@
 "Cslib.Logic.ChurchWanted.codeSentence": "8fc01e3f18c2ee10",
 "Cslib.Logic.ChurchWanted.codeTerm": "4d2d0785a7a9ed00",
 "Cslib.Logic.ChurchWanted.codeTuple": "6dc5fae3259ddc17",
+"Cslib.Logic.CommonKnowledgeStagesWanted.CommonKnowledgeStages": "4463a52c6b704e0a",
+"Cslib.Logic.CommonKnowledgeStagesWanted.commonKnowledgeStages": "c19c69aa701dcf20",
 "Cslib.Logic.CongruenceClosureWanted.congruence_closure_decides_ground_equalities": "6b7449cfcc243662",
 "Cslib.Logic.CooperWanted.CooperFormula": "a2cfae5e2af88233",
 "Cslib.Logic.CooperWanted.CooperFormula.delta": "78066faf164595d8",

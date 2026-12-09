@@ -2466,6 +2466,7 @@
   "WantedExt/Logic/CircumscribedKnowledgeBasesWanted": {"to": "Logic/modal-logic", "title": "Description logics"},
   "WantedExt/Logic/ClarkCompletionWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/Logic/ClockRegionsWanted": {"to": "Logic/temporal-logic", "title": "Timed and infinite-state verification"},
+  "WantedExt/Logic/CommonKnowledgeStagesWanted": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
   "WantedExt/Logic/DPLLFuelSufficesWanted": {"to": "Logic/propositional-logic", "title": "DPLL algorithm"},
   "WantedExt/Logic/DadushTiwariSerializationWanted": {"to": "Logic/proof-theory", "title": "Stabbing Planes and Semi-Algebraic Branching"},
   "WantedExt/Logic/DefiniteStableModelWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
