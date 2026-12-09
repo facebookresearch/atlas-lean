@@ -11,6 +11,7 @@ The sum includes $w=0$ if it is a pole of $J_t$, and poles need not be simple.
 
 ## Depends on
 
+- [Directional diagonal of a formal power series](directional-diagonal.md)
 - [Residue of a function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/residue.md)
 
 ## Proof depends on

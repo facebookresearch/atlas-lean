@@ -10,6 +10,10 @@ Here $\partial_yP$ is the derivative in the last argument of $P$, taken before s
 
 Let $g(x)$ be a complex algebraic power series and $P\in\mathbb C[x,y]$ satisfy $P(x,g(x))=0$. If $g(0)=0$ and $\partial_yP(0,0)\ne0$, then $g$ is the main diagonal of $y^2(\partial_yP)(xy,y)/P(xy,y)$ expanded at the origin.
 
+## Depends on
+
+- [Directional diagonal of a formal power series](directional-diagonal.md)
+
 ## Sources
 
 - Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded 2nd ed., Cambridge University Press, 2024, [Definition 2.28, p. 62, and Proposition 2.36, p. 65](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=65) (separated branch).
