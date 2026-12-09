@@ -26774,7 +26774,7 @@
   "WantedExt/Biology/WilsonCowanConnectomeWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
   "WantedExt/Biology/WilsonCowanStabilityWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field limits and neural fields"},
   "WantedExt/Biology/WithinHostCoalescentDensityWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
-  "WantedExt/Biology/WithinHostReproductionNumberWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers"},
+  "Domains/Biology/Epidemiology/WithinHostReproductionNumber": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers"},
   "WantedExt/Biology/WithinSibshipGenotypeWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Within-sibship genome-wide association", "folder": "within-sibship-gwas"},
   "WantedExt/Biology/WobblePairingWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Sequence recognition"},
   "WantedExt/Biology/WordSurprisalWanted": {"to": "Biology/mathematical-neuroscience", "title": "Brain and cognitive science"},
