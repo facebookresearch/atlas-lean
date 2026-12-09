@@ -18,14 +18,6 @@ So the right side of the equation is $\exp(-m\Gamma(1-\alpha)\theta^{\alpha}q^{-
 
 The source states that under Assumption 2 every solution of its equation (12) is Fréchet. This page proves which Fréchet distributions solve it.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - E. Oberfield, "A theory of input–output architecture", *Econometrica* 86(2):559–589, 2018, <https://doi.org/10.3982/ECTA10731>: Section 3, Assumption 2 and the Fréchet solution of equation (12). Pages 575–576.
