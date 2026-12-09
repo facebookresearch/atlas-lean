@@ -28,7 +28,7 @@ the actual Mach-number inequalities, and the Hugoniot compression bound and limi
 
 ## ii. Main results
 
-- `WantedExt.Physics.prandtl_rankine_hugoniot_adiabat`.
+- `PhyslibExt.Physics.prandtl_rankine_hugoniot_adiabat`.
 
 ## iii. References
 
