@@ -95171,6 +95171,7 @@
 "MathlibExt.Analysis.Numerical.exists_lagrange_interpolation_error_eq": "79b7cefc3c9f9e00",
 "MathlibExt.Analysis.Numerical.exists_tendsto_of_three_samples": "0c16834f4bb679af",
 "MathlibExt.Analysis.Numerical.finite_pipe_upwind_error": "f2c481ab73fbfedc",
+"MathlibExt.Analysis.Numerical.gStable": "d3a4d8297c5abf5f",
 "MathlibExt.Analysis.Numerical.isOneLegStep_iff": "8c5d91cff648cc9b",
 "MathlibExt.Analysis.Numerical.linearMultistepMethod": "eb38eb299f25f754",
 "MathlibExt.Analysis.Numerical.norm_discrete_error_le": "19b6575178d7d86d",
