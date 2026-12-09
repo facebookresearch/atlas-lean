@@ -248,14 +248,9 @@ private theorem exists_int_mul_repr {u : Basis (Fin (finrank ℝ E)) ℝ E}
     (hv : v ∈ translationLattice Γ) (i : Fin (finrank ℝ E)) :
     ∃ z : ℤ, (normalizedDenom E : ℝ) * u.repr v i = z := by
   have hmem := hu.1.factorial_smul_mem_span u (fun i ↦ (hu.2 i).1) (fun i ↦ (hu.2 i).2.le) hv
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℤ).1 hmem
-  refine ⟨c i, ?_⟩
-  have hrepr : u.repr ((normalizedDenom E) • v) i = c i := by
-    rw [← hc]
-    have h : ∑ k, c k • u k = ∑ k, (c k : ℝ) • u k :=
-      Finset.sum_congr rfl fun k _ ↦ (Int.cast_smul_eq_zsmul ℝ _ _).symm
-    rw [h, u.repr_sum_self]
-  rw [← hrepr, map_nsmul, Finsupp.smul_apply, nsmul_eq_mul]
+  obtain ⟨c, hc⟩ := (u.mem_span_iff_repr_mem ℤ _).1 hmem i
+  rw [map_nsmul, Finsupp.smul_apply, nsmul_eq_mul, eq_intCast] at hc
+  exact ⟨c, hc.symm⟩
 
 /-- A linear map preserving coordinates in normalized bases, for groups with the same lattice code,
 sends the translation lattice of the first group into that of the second. -/
@@ -277,22 +272,15 @@ private theorem apply_mem_of_latticeCode_eq {u u₀ : Basis (Fin (finrank ℝ E)
     rw [hw, round_intCast, ZMod.intCast_eq_intCast_iff_dvd_sub] at h
     exact h
   choose k hk using hk
-  have hdiff : Φ x - v = ∑ i, k i • u₀ i := by
-    apply u₀.repr.injective
-    ext i
-    have h1 : (d : ℝ) * (u₀.repr (Φ x - v) i) = d * k i := by
-      rw [map_sub, Finsupp.sub_apply, hΦ, mul_sub, hz, hw]
-      exact_mod_cast hk i
-    have h2 : ∑ j, k j • u₀ j = ∑ j, (k j : ℝ) • u₀ j :=
-      Finset.sum_congr rfl fun j _ ↦ (Int.cast_smul_eq_zsmul ℝ _ _).symm
-    rw [h2, u₀.repr_sum_self]
-    exact mul_left_cancel₀ hd h1
   have hspan : Submodule.span ℤ (range u₀) ≤ translationLattice Γ₀ :=
     Submodule.span_le.2 (range_subset_iff.2 fun i ↦ (hu₀.2 i).1)
   have hmem : Φ x - v ∈ translationLattice Γ₀ := by
-    rw [hdiff]
-    exact hspan (Submodule.sum_mem _ fun i _ ↦
-      Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
+    refine hspan ((u₀.mem_span_iff_repr_mem ℤ _).2 fun i ↦ ⟨k i, ?_⟩)
+    have h1 : (d : ℝ) * (u₀.repr (Φ x - v) i) = d * k i := by
+      rw [map_sub, Finsupp.sub_apply, hΦ, mul_sub, hz, hw]
+      exact_mod_cast hk i
+    rw [eq_intCast]
+    exact (mul_left_cancel₀ hd h1).symm
   have := (translationLattice Γ₀).add_mem hmem hv
   rwa [sub_add_cancel] at this
 
