@@ -1,22 +1,12 @@
 # Trigonometric form of Ceva's theorem
 
-Let `$A$`, `$B$`, `$C$` be affinely independent points of a two-dimensional real Euclidean affine space, so that `$ABC$` is a nondegenerate triangle. Write `$|XY|$` for the distance between points `$X$` and `$Y$`, `$\angle XYZ \in [0, \pi]$` for the unoriented angle at `$Y$` between distinct points `$X \ne Y \ne Z$`, and `$a = |BC|$`, `$b = |CA|$`, `$c = |AB|$` for the side lengths. Let `$D$`, `$E$`, `$F$` be points strictly between `$B$` and `$C$`, strictly between `$C$` and `$A$`, and strictly between `$A$` and `$B$` respectively. Then the three segments `$AD$`, `$BE$` and `$CF$` pass through one common point if and only if
+Let $A$, $B$, $C$ be affinely independent points of a two-dimensional real Euclidean affine space, so that $ABC$ is a nondegenerate triangle. Write $|XY|$ for the distance between points $X$ and $Y$, $\angle XYZ \in [0, \pi]$ for the unoriented angle at $Y$ between distinct points $X \ne Y \ne Z$, and $a = |BC|$, $b = |CA|$, $c = |AB|$ for the side lengths. Let $D$, $E$, $F$ be points strictly between $B$ and $C$, strictly between $C$ and $A$, and strictly between $A$ and $B$ respectively. Then the three segments $AD$, $BE$ and $CF$ pass through one common point if and only if
 
 $$
 \sin \angle ABE \cdot \sin \angle BCF \cdot \sin \angle CAD = \sin \angle CBE \cdot \sin \angle ACF \cdot \sin \angle BAD.
 $$
 
-All six angles lie strictly between `$0$` and `$\pi$`, so every sine is positive and the identity may equally be written as a product of three quotients equal to `$1$`. Restricting `$D$`, `$E$`, `$F$` to the open sides keeps the cevians inside the triangle; two such cevians from different vertices always meet, so no parallel case arises.
-
-## Expansion
-
-Statement prerequisites:
-
-None among the graph's pages: the statement uses only points, segments and unoriented angles, defined in its opening.
-
-Proof prerequisites:
-
-- [Converse of Ceva's theorem](ceva-converse.md)
+All six angles lie strictly between $0$ and $\pi$, so every sine is positive and the identity may equally be written as a product of three quotients equal to $1$. Restricting $D$, $E$, $F$ to the open sides keeps the cevians inside the triangle; two such cevians from different vertices always meet, so no parallel case arises.
 
 ## Sources
 
