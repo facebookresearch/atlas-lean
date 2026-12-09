@@ -26660,6 +26660,7 @@
   "WantedExt/Biology/Neuroscience/GersteinMandelbrotWanted": {"to": "Biology/mathematical-neuroscience", "title": "Inverse-Gaussian interspike interval law"},
   "WantedExt/Biology/Neuroscience/NeuralFieldFrontWanted": {"to": "Biology/mathematical-neuroscience", "title": "Travelling fronts in bistable neural fields"},
   "WantedExt/Biology/Neuroscience/OttAntonsenWanted": {"to": "Biology/mathematical-neuroscience", "title": "Ott–Antonsen ansatz for the continuum Kuramoto model"},
+  "WantedExt/Biology/Neuroscience/PulseCoupledReturnMapWanted": {"to": "Biology/mathematical-neuroscience", "title": "Coupled oscillators"},
   "WantedExt/Biology/Neuroscience/PulseCoupledSynchronyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Coupled oscillators"},
   "WantedExt/Biology/Neuroscience/SiegertFormulaWanted": {"to": "Biology/mathematical-neuroscience", "title": "Siegert mean first-passage formula"},
   "WantedExt/Biology/Neuroscience/SpikeTriggeredAverageWanted": {"to": "Biology/mathematical-neuroscience", "title": "Consistency of the spike-triggered average"},

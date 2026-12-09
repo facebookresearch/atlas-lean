@@ -194347,6 +194347,7 @@
 "WantedExt.Biology.Neuroscience.OttAntonsenWanted.poissonDensity": "cff9369501e1ce67",
 "WantedExt.Biology.Neuroscience.OttAntonsenWanted.poissonDensity_moments": "5d4e9e64a4b33cca",
 "WantedExt.Biology.Neuroscience.OttAntonsenWanted.velocity": "05278eaa654f38c9",
+"WantedExt.Biology.Neuroscience.PulseCoupledReturnMapWanted.mapsTo_injOn_returnMap": "0639e50d30cdb960",
 "WantedExt.Biology.Neuroscience.PulseCoupledSynchronyWanted.IsAbsorbed": "547d5b8a96729e9e",
 "WantedExt.Biology.Neuroscience.PulseCoupledSynchronyWanted.StateFunction": "c3977bbc2387bf6d",
 "WantedExt.Biology.Neuroscience.PulseCoupledSynchronyWanted.Synchronized": "4e7d76b38a859bc1",
