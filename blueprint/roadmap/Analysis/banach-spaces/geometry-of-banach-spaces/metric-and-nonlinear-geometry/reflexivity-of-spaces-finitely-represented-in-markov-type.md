@@ -22,6 +22,6 @@ Naor (2012) writes that "the following question remains open. Question 4. Does t
 
 ## Sources
 
-- Formal development in the openai/math repository at commit 3344da59: a theorem in [lean/OAI/Analysis/MarkovType/MarkovReflexivity.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/MarkovType/MarkovReflexivity.lean#L22-L24), a module of the repository's formal development outside its Comparator challenges.
+- Formal development in the openai/math repository at commit 3344da59: the theorem `OAI.MarkovSuperreflexivity.HasNontrivialMarkovType.finitelyRepresentable_reflexive` in [lean/OAI/Analysis/MarkovType/MarkovReflexivity.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/MarkovType/MarkovReflexivity.lean#L22-L24), a module of the repository's formal development outside its Comparator challenges.
 - A. Naor, *An introduction to the Ribe program*, Jpn. J. Math. 7 (2012), 167–233, <https://doi.org/10.1007/s11537-012-1222-7>: Question 4; read in [arXiv:1205.5993](https://arxiv.org/abs/1205.5993).
 - OpenAI, *Nontrivial Markov Type Forces Superreflexivity* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Nontrivial-Markov-Type-Forces-Superreflexivity-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
