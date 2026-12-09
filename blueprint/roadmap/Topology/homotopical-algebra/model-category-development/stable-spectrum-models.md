@@ -8,7 +8,7 @@ Let C be a closed symmetric monoidal model category and T a cofibrant stabilizin
 - [Diagram model structures and realization](diagram-models-realization.md)
 - [Enriched and monoidal left Bousfield localization](left-bousfield-localization.md)
 - [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
-- [Simplicial set](../../simplicial-homotopy-theory/simplicial-set.md)
+- [Simplicial set](../simplicial-methods/simplicial-set.md)
 
 ## Expansion
 

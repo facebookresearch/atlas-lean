@@ -2,8 +2,9 @@
 
 The simplex category, simplicial and cosimplicial objects, simplicial sets with their standard simplices, horns, boundaries, skeleta and subcomplexes, Kan complexes and quasicategories, nerves and homotopy categories, anodyne extensions, homotopy limits, simplicial homology, geometric realization, the Dold–Kan correspondence and shuffle products; model categories are in [Homotopy Theory](../homotopical-algebra/README.md).
 
+For simplicial sets and Kan complexes as tools for spaces, start with [Simplicial Methods](../homotopical-algebra/simplicial-methods/README.md).
+
 - [Quasi-categories and inner horn fillers](quasi-category.md)
-- [Simplicial set](simplicial-set.md)
 - [Nerve of a category](nerve-of-category.md)
 - [Augmented data reversal](augmented-data-reversal/README.md)
 - [Augmented data to augmented simplicial objects](augmented-data-to-augmented-simplicial-objects/README.md)
@@ -20,10 +21,8 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 - [Right extra degeneracies for augmented simplicial objects](right-extra-degeneracies-for-augmented-simplicia/README.md)
 - [Simplex reversal for simplicial data](simplex-reversal-for-simplicial-data/README.md)
 - [Simplicial data to simplicial objects](simplicial-data-to-simplicial-objects/README.md)
-- [Simplicial sets](simplicial-sets/README.md)
 - [To Simplicial](to-simplicial/README.md)
 - [Data-level left extra degeneracy](extra-degeneracy.md)
-- [Kan complex](kan-complex.md)
 - [Undecidable problems for complexes and maps](undecidable-problems-for-complexes-and-maps/README.md)
 - [Street nerve detection of Thomason weak equivalences in all supplied dimensions](street-nerve-detection-all-strict-dimensions.md)
 - [Higher-category development route](development-route/README.md)

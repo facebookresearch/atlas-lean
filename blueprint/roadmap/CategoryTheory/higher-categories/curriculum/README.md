@@ -10,7 +10,7 @@ It is an exposition: it states no result of its own and counts toward no total.
 - The [monoidal categories guide](../../monoidal-categories/curriculum/README.md), steps 1–3. A
   monoidal category is a bicategory with one object.
 - [Adjunctions and Kan extensions](../../adjunctions-and-kan-extensions/README.md).
-- For the last part, [simplicial sets](../../../Topology/simplicial-homotopy-theory/simplicial-set.md).
+- For the last part, [simplicial sets](../../../Topology/homotopical-algebra/simplicial-methods/simplicial-set.md).
 
 ## Hypotheses and conventions
 
@@ -81,7 +81,7 @@ It is an exposition: it states no result of its own and counts toward no total.
      ([CategoryTheory.nerve](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/SimplicialSet/Nerve.lean#L35 "CategoryTheory.nerve")) is a
      [quasi-category](../../../Topology/simplicial-homotopy-theory/quasi-category.md)
      ([SSet.Quasicategory](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/Quasicategory/Basic.lean#L40 "SSet.Quasicategory"), [CategoryTheory.Nerve.quasicategory](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/Quasicategory/Nerve.lean#L32 "CategoryTheory.Nerve.quasicategory")), as HTT §1.1.2 shows;
-   - [Kan complexes](../../../Topology/simplicial-homotopy-theory/kan-complex.md)
+   - [Kan complexes](../../../Topology/homotopical-algebra/simplicial-methods/kan-complex.md)
      ([SSet.KanComplex](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/SimplicialSet/KanComplex.lean#L39 "SSet.KanComplex")) are the ∞-groupoids;
    - the homotopy category functor [SSet.hoFunctor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/SimplicialSet/HomotopyCat.lean#L608 "SSet.hoFunctor") is left adjoint to the nerve
      ([CategoryTheory.nerveAdjunction](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/SimplicialSet/NerveAdjunction.lean#L385 "CategoryTheory.nerveAdjunction"); HTT §1.2.3);

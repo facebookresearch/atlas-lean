@@ -4,7 +4,7 @@ Let $K$ be a subset of a topological space $X$. The set $K$ is *compact* if ever
 
 ## Remarks
 
-For the open-cover characterization, see [Compactness by finite subcovers](finite-subcover.md). Compactness of $K$ refers to its subspace topology: $K$ need not be closed, and $X$ need not be compact or Hausdorff. A [compact space](../../topological-spaces/compact-space.md) is the case $K=X$.
+For the open-cover characterization, see [Compactness by finite subcovers](finite-subcover.md). Compactness of $K$ refers to its subspace topology: $K$ need not be closed, and $X$ need not be compact or Hausdorff. A [compact space](../../../topological-spaces/compact-space.md) is the case $K=X$.
 
 ## Sources
 
