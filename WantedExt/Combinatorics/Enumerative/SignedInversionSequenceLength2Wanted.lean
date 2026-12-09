@@ -38,6 +38,7 @@ public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B0b0B0101
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b00b100
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB1b0B0b1B0b000
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB1b0B00B010b01b0
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB1b0B0b0B010b0
 
 /-!
@@ -46,8 +47,10 @@ public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength
 Statements from Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of
 Length-2 Signed Patterns*, INTEGERS 26 (2026), Article A74. The statement
 `signedInvSeq_wilf_and_gf_b0b1_b00_01` is proved in
-`MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B0001`,
-and the statement `signedInvSeq_wilf_b1b0_b0b0_b01_0b0` is proved in
+`MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndGfB0b1B0001`.
+The statement `signedInvSeq_wilf_b1b0_b00_b01_0b0_1b0` is proved in
+`MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB1b0B00B010b01b0`.
+The statement `signedInvSeq_wilf_b1b0_b0b0_b01_0b0` is proved in
 `MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfB1b0B0b0B010b0`.
 
 A signed inversion sequence of length `n` is `e₁ ⋯ eₙ` with `e_{i+1} ∈ {0, 0̄, 1, 1̄, …, i, ī}`;
@@ -350,20 +353,6 @@ public theorem_wanted signedInvSeq_wilf_b10_b0b1_0b1_0b0_1b0 :
         ⟨.lt, false, true⟩, ⟨.gt, false, true⟩} =
       signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.eq, true, true⟩,
           ⟨.eq, true, false⟩, ⟨.lt, true, false⟩}
-
-/-- **Mansour–Safadi Theorem 15.** Write $\bar{I}_n(B)$ for the set of signed inversion
-sequences of length $n$ that avoid every length-2 signed pattern in $B$, where a pattern is
-one of $00$, $01$, $10$ with a bar over each barred letter. Then for every $n \ge 0$,
-$|\bar{I}_n(\{\bar{1}\bar{0}, \bar{0}0, \bar{0}1, 0\bar{0}, 1\bar{0}\})| =
-|\bar{I}_n(\{\bar{1}\bar{0}, \bar{0}\bar{0}, \bar{0}1, 0\bar{0}, 1\bar{0}\})|$.
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 15 (`integers-2026-A74-thm-15`). -/
-public theorem_wanted signedInvSeq_wilf_b1b0_b00_b01_0b0_1b0 :
-    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.eq, true, false⟩, ⟨.lt, true, false⟩,
-        ⟨.eq, false, true⟩, ⟨.gt, false, true⟩} =
-      signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.eq, true, true⟩, ⟨.lt, true, false⟩,
-          ⟨.eq, false, true⟩, ⟨.gt, false, true⟩}
 
 end
 
