@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ExpectedRichnessLoss
+public import Domains.Biology.Ecology.ExpectedRichnessLoss
 
 import Mathlib.Tactic.NormNum
 
@@ -20,16 +20,16 @@ the richness difference, zero removal, full removal, and zeroth powers.
 
 ## Main results
 
-* `DomainsTest.Biology.ExpectedRichnessLoss.partial_removal`: removing one of three
+* `DomainsTest.Biology.Ecology.ExpectedRichnessLoss.partial_removal`: removing one of three
   individuals loses `2 / 9` species in expectation.
-* `DomainsTest.Biology.ExpectedRichnessLoss.richness_difference`: the same loss is the
+* `DomainsTest.Biology.Ecology.ExpectedRichnessLoss.richness_difference`: the same loss is the
   difference of the expected richnesses for three and two independent draws.
-* `DomainsTest.Biology.ExpectedRichnessLoss.zero_removal`: both expressions vanish.
-* `DomainsTest.Biology.ExpectedRichnessLoss.full_removal`: only the empty subset remains,
+* `DomainsTest.Biology.Ecology.ExpectedRichnessLoss.zero_removal`: both expressions vanish.
+* `DomainsTest.Biology.Ecology.ExpectedRichnessLoss.full_removal`: only the empty subset remains,
   and the expected loss is the original richness `5 / 3`.
-* `DomainsTest.Biology.ExpectedRichnessLoss.zeroth_powers`: both species satisfy the
+* `DomainsTest.Biology.Ecology.ExpectedRichnessLoss.zeroth_powers`: both species satisfy the
   zeroth-power conclusion.
-* `DomainsTest.Biology.ExpectedRichnessLoss.probability_one`: the zeroth-power conclusion
+* `DomainsTest.Biology.Ecology.ExpectedRichnessLoss.probability_one`: the zeroth-power conclusion
   also holds for a species with probability one.
 
 ## References
@@ -42,7 +42,7 @@ the richness difference, zero removal, full removal, and zeroth powers.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.ExpectedRichnessLoss
+namespace DomainsTest.Biology.Ecology.ExpectedRichnessLoss
 
 open WantedExt.Biology.ExpectedRichnessLossWanted
 open MathlibExt.Biology.PopulationGenetics.FounderSampling
@@ -89,4 +89,4 @@ private theorem probability_one : (1 - (1 : ℝ)) ^ (0 : ℕ) = 1 := by
     (by simp) 3 1 (by decide)
   exact h.2.2.2.2 ()
 
-end DomainsTest.Biology.ExpectedRichnessLoss
+end DomainsTest.Biology.Ecology.ExpectedRichnessLoss
