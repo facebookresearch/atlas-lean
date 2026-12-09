@@ -28666,6 +28666,7 @@
   "WantedExt/ComputerScience/TerminalSteinerMSTWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "WantedExt/ComputerScience/TerminationSensitiveNoninterferenceWanted": {"to": "ComputerScience/computer-security", "title": "Information flow"},
   "WantedExt/ComputerScience/TimedBigStepSemanticsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Hoare logic"},
+  "WantedExt/ComputerScience/TlbShootdownConsistencyWanted": {"to": "ComputerScience/computer-systems", "title": "Os resource management"},
   "WantedExt/ComputerScience/TorusLWESamplesWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Homomorphic encryption"},
   "WantedExt/ComputerScience/TotallyAsynchronousIterationModelWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Routing protocols"},
   "WantedExt/ComputerScience/TrapezoidalMapInsertionWanted": {"to": "ComputerScience/computational-geometry", "title": "Point location"},
