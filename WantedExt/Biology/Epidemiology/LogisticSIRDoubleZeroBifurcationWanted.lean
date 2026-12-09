@@ -126,45 +126,6 @@ def CycleBoundsBasin (q : Params) (m r p : ℝ) (φ : Evolution) : Prop :=
       U ⊆ invariantRegion q r ∧ E₂ q m r p ∈ U ∧
       frontier U = range γ ∧ endemicBasin q m r p φ = U
 
-def numericalHeteroclinicFit : ℝ → ℝ :=
-  fun r => (4495 / 1000 : ℝ) * Real.rpow r (-(2313 / 1000 : ℝ)) - 39 / 1000
-
-structure NumericalFitReport where
-  source : String
-  A : ℝ
-  β : ℝ
-  m : ℝ
-  reportedPointCount : ℕ
-  fittedCurve : ℝ → ℝ
-  analyticallyCertified : Bool
-
-def heteroclinicReport (q : Params) (m : ℝ) : Option NumericalFitReport :=
-  if q.A = 11 / 10 ∧ q.β = 13 / 10 ∧ m = 35 / 100 then
-    some { source := "https://doi.org/10.48550/arXiv.2211.16339"
-           A := q.A, β := q.β, m := m, reportedPointCount := 13
-           fittedCurve := numericalHeteroclinicFit, analyticallyCertified := false }
-  else none
-
-def highVaccinationCells (q : Params) (m : ℝ) : Set (ℝ × ℝ) :=
-  {θ | 0 < θ.1 ∧ 0 < θ.2 ∧
-    ((2 < θ.1 ∧ pH q m θ.1 < θ.2 ∧ θ.2 < pT q m θ.1) ∨
-      (pT q m θ.1 < θ.2 ∧ θ.2 < pSN q m) ∨ pSN q m < θ.2)}
-
-def highVaccinationRegion (q : Params) (m : ℝ) : Set (ℝ × ℝ) :=
-  {θ | 0 < θ.1 ∧ 0 < θ.2 ∧
-    (pT q m θ.1 < θ.2 ∨ (2 < θ.1 ∧ pH q m θ.1 < θ.2) ∨ pSN q m < θ.2)}
-
-def highVaccinationCellsInclusion (q : Params) (m : ℝ) :
-    highVaccinationCells q m → highVaccinationRegion q m := by
-  intro θ
-  refine ⟨θ.1, ?_⟩
-  rcases θ.2 with ⟨hr, hp, h⟩
-  refine ⟨hr, hp, ?_⟩
-  rcases h with h | h | h
-  · exact Or.inr (Or.inl ⟨h.1, h.2.1⟩)
-  · exact Or.inl h.1
-  · exact Or.inr (Or.inr h)
-
 structure BifurcationDiagram (q : Params) (m : ℝ) : Prop where
   original_model :
     (∀ z : State, polynomialField q m q.R₀ 0 z = q.field z) ∧
@@ -239,15 +200,6 @@ structure BifurcationDiagram (q : Params) (m : ℝ) : Prop where
     (∀ r : ℝ, 1 < r → r ≠ 2 → pT q m r < pSN q m) ∧
     pT q m 2 = pSN q m ∧ pH q m 2 = pSN q m ∧ pB q m 2 = pSN q m ∧
     (∀ r : ℝ, 2 < r → pH q m r < pT q m r ∧ pT q m r < pSN q m)
-  numerical_record :
-    ((q.A = 11 / 10 ∧ q.β = 13 / 10 ∧ m = 35 / 100) →
-      ∃ report : NumericalFitReport, heteroclinicReport q m = some report ∧
-        report.source = "https://doi.org/10.48550/arXiv.2211.16339" ∧
-        report.A = q.A ∧ report.β = q.β ∧ report.m = m ∧
-        report.reportedPointCount = 13 ∧ report.analyticallyCertified = false ∧
-        ∀ r : ℝ, 0 < r → report.fittedCurve r =
-          (4495 / 1000 : ℝ) * Real.rpow r (-(2313 / 1000 : ℝ)) - 39 / 1000) ∧
-    (¬ (q.A = 11 / 10 ∧ q.β = 13 / 10 ∧ m = 35 / 100) → heteroclinicReport q m = none)
   open_persistence_region : ∃ V : Set (ℝ × ℝ), IsOpen V ∧ V.Nonempty ∧
     ∀ θ ∈ V, 2 < θ.1 ∧ 0 < θ.2 ∧ θ.2 < pH q m θ.1 ∧
       ∀ φ, IsEvolution q m θ.1 θ.2 φ →
@@ -256,13 +208,6 @@ structure BifurcationDiagram (q : Params) (m : ℝ) : Prop where
     ∀ θ ∈ V, 2 < θ.1 ∧ 0 < θ.2 ∧ θ.2 < pH q m θ.1 ∧
       ∀ φ, IsEvolution q m θ.1 θ.2 φ → CycleBoundsBasin q m θ.1 θ.2 φ ∧
         MeasurableSet (persistenceSet q θ.1 φ) ∧ 0 < volume (persistenceSet q θ.1 φ)
-  extinction_region_open :
-    IsOpen (highVaccinationRegion q m) ∧ (highVaccinationRegion q m).Nonempty
-  almost_everywhere_extinction : ∀ θ : ℝ × ℝ,
-    θ ∈ highVaccinationRegion q m →
-    ∀ φ, IsEvolution q m θ.1 θ.2 φ →
-      ∀ᵐ z ∂(volume.restrict quadrant),
-        Tendsto (fun t : ℝ => (φ z t).2) atTop (𝓝 0)
   small_capacity_extinction : ∀ r p : ℝ, 0 < r → r < 1 → 0 ≤ p →
     ∀ φ, IsEvolution q m r p φ → ∀ z ∈ quadrant,
       Tendsto (fun t : ℝ => (φ z t).2) atTop (𝓝 0)
@@ -286,21 +231,19 @@ requires `0 ≤ pB < pT`. At `r > 2`, Hopf is transversal and its stable side ha
 nonconstant periodic solutions with positive divergence integral (a transverse Floquet
 multiplier greater than one), shrinking to the equilibrium as `r` increases to the Hopf point.
 
-The optional numerical report is present exactly at `A = 1.1`, `β = 1.3`, `m = 0.35`,
-and records the source DOI, those parameter values, a reported point count of thirteen,
-the fitted function and `analyticallyCertified = false`. It records an external numerical
-report, without raw sample data, analytic heteroclinic existence or a certified error bound.
-The extinction consequence is stated on the open analytic envelope
-`highVaccinationRegion = {r > 0, p > 0, p > pT or (r > 2 and p > pH) or p > pSN}`.
-It contains the source's high-vaccination cells F, G and H (Sections 4.3 and 7,
-Figure 5): their analytic bounds place them between H and T in the physical Hopf
-domain `r > 2`, above T and below SN, or above SN. The union of these three parts is
-`highVaccinationCells`, and `highVaccinationCellsInclusion` maps each point into the
-stated envelope. In particular, both `1 < r < 2, pT < p < pSN` and
-`r > 2, pT < p < pSN` are covered. This assertion requires no numerical location of
-the heteroclinic boundary and does not identify the fitted curve with an exact boundary.
 For `r < 1` extinction holds for every initial state, including at `p = 0`,
 expressing the effect of small carrying capacity independently of vaccination.
+
+The source does not prove `evolution_exists`; the derivative values in `saddle_node` and
+`SubcriticalHopf`; the types of `E₂` outside the open quadrant in `transcritical_endpoint`,
+`transcritical_lower_R₀`, `transcritical_upper_R₀` and `excluded_hopf_domain`; the node
+classifications where it says sink or source; the positive divergence integral of the cycles in
+`SubcriticalHopf` (it says unstable periodic solution); the determinant value in `hopf_determinant`;
+the identification of the basin in `open_cycle_basin_region`, which it describes from simulations
+(Section 7); or `small_capacity_extinction` (its hypothesis (C3) considers vaccination only for
+`R₀ > 1`). For the Hopf crossing it shows only a nonzero derivative: the proof of Lemma 8 prints
+`A / (2 R₀²)` for the derivative of the real part of the eigenvalues, whereas at fixed `p = pH r₀`
+that derivative is `A / r₀²`, half the trace derivative stated here.
 
 Source: J. P. S. Maurício de Carvalho and A. A. Rodrigues, "SIR model with vaccination:
 bifurcation analysis", arXiv:2211.16339 (2022), Section 3, Lemma 1, Theorem A, Lemmas 3 and 8,
