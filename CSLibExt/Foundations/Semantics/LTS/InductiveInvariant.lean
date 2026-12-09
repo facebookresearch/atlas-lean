@@ -62,4 +62,22 @@ theorem disjoint_reachableFrom_iff_exists_inductive (initial bad : Set State) :
   · rintro ⟨J, hJ, hsafe⟩
     exact hsafe.mono_left (lts.reachableFrom_subset_of_inductive hJ)
 
+/-- **Safety by inductive invariants.** For a labelled transition system `lts`, initial states
+`initial` and bad states `bad`: every set inductive from `initial` contains
+`reachableFrom initial`; `reachableFrom initial` is the least set inductive from `initial`; and
+no bad state is reachable from `initial` exactly when some set inductive from `initial` is
+disjoint from `bad`.
+
+Source: A. R. Bradley, *SAT-Based Model Checking Without Unrolling*, VMCAI 2011, §§2–3, treats
+the finite-state propositional case. The arbitrary labelled-transition-system result follows
+from `reachableFrom_subset_of_inductive`, `isLeast_reachableFrom`, and
+`disjoint_reachableFrom_iff_exists_inductive`. -/
+theorem safety_by_inductive_invariants (initial bad : Set State) :
+    (∀ J, lts.InductiveFrom initial J → lts.reachableFrom initial ⊆ J) ∧
+      IsLeast {J | lts.InductiveFrom initial J} (lts.reachableFrom initial) ∧
+      (Disjoint (lts.reachableFrom initial) bad ↔
+        ∃ J, lts.InductiveFrom initial J ∧ Disjoint J bad) :=
+  ⟨fun _ hJ => lts.reachableFrom_subset_of_inductive hJ, lts.isLeast_reachableFrom initial,
+    lts.disjoint_reachableFrom_iff_exists_inductive initial bad⟩
+
 end Cslib.LTS

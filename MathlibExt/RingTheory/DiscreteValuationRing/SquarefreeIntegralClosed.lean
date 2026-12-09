@@ -134,10 +134,11 @@ private theorem isIntegrallyClosedIn_of_isReduced_quotient_span_singleton
     exact ih b' hz
 
 /-- Dedekind's squarefree-reduction criterion: if `ϖ` is an irreducible
-element of a discrete valuation ring `O`, `α` is integral over `O`, the
-reduction of the minimal polynomial of `α` modulo `ϖ` is squarefree, and
-every element of the field `F` acquires a denominator that is a power of
-`ϖ` landing in `O[α]`, then `O[α]` is integrally closed in `F`. -/
+element of a discrete valuation ring `O`, `F` is a field with an injective
+`O`-algebra structure map, `α ∈ F` is integral over `O`, the reduction of the
+minimal polynomial of `α` modulo `ϖ` is squarefree, and for every `x ∈ F`,
+some `n ∈ ℕ` satisfies `ϖ ^ n x ∈ O[α]`, then `O[α]` is integrally closed in
+`F`. -/
 public theorem IsDiscreteValuationRing.isIntegrallyClosedIn_adjoin_singleton_of_squarefree
     {O : Type*} [CommRing O] [IsDomain O] [IsDiscreteValuationRing O]
     {ϖ : O} (hϖ : Irreducible ϖ)
