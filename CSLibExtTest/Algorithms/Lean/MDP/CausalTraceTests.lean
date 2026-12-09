@@ -36,8 +36,9 @@ differ at `true`, where the behaviour probability is positive, have the expectat
 
 Causal traces need neither finite nor nonempty sets: there is one on the states and actions `ℕ`,
 Markovian and admissible; one on an empty set of actions, Markovian (admissibility there would be
-vacuous, as there is no stochastic policy with no action); and one on an empty set of states,
-which has no history, admissible for a pair of policies that exists.
+vacuous, as there is no stochastic policy from a nonempty state set to distributions on an empty
+action set); and one on an empty set of states, which has no history, admissible for a pair of
+policies that exists.
 -/
 
 namespace CSLibExtTest.Algorithms.Lean.MarkovDecision.CausalTrace
@@ -289,8 +290,7 @@ example : actionTrace.IsAdmissible onlyZero onlyZero := fun s h b ↦ by
   · simp [actionTrace, onlyZero, StochasticPolicy.ofDet_prob]
   · simp [onlyZero, StochasticPolicy.ofDet_prob, hb.ne']
 
-/-- On an empty set of actions there is a causal trace, and it is Markovian. (There is no
-stochastic policy on an empty set of actions, so admissibility would hold vacuously.) -/
+/-- A causal trace on one state and no actions. -/
 def emptyTrace : CausalTrace Unit Empty where
   coeff _ b _ := b.elim
   coeff_nonneg _ b _ := b.elim
