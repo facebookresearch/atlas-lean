@@ -88,35 +88,13 @@ private lemma elog_eq_bot_iff {x : ℝ} : elog x = ⊥ ↔ ¬ 0 < x := by
   · simp [h]
 
 private lemma ereal_sum_eq_bot {ι : Type*} (s : Finset ι) (f : ι → EReal) :
-    (∃ i ∈ s, f i = ⊥) → ∑ i ∈ s, f i = ⊥ := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      intro hex
-      obtain ⟨i, hi, _⟩ := hex
-      exact absurd hi (Finset.notMem_empty i)
-  | insert i s hi ih =>
-      intro hex
-      obtain ⟨j, hj, hfj⟩ := hex
-      rw [Finset.mem_insert] at hj
-      rw [Finset.sum_insert hi]
-      rcases hj with rfl | hjs
-      · rw [hfj, EReal.bot_add]
-      · rw [ih ⟨j, hjs, hfj⟩, EReal.add_bot]
+    (∃ i ∈ s, f i = ⊥) → ∑ i ∈ s, f i = ⊥ :=
+  WithBot.sum_eq_bot_iff.mpr
 
 private lemma ereal_sum_ne_bot {ι : Type*} (s : Finset ι) (f : ι → EReal)
     (h : ∀ i ∈ s, f i ≠ ⊥) : ∑ i ∈ s, f i ≠ ⊥ := by
-  classical
-  revert h
-  induction s using Finset.induction_on with
-  | empty =>
-      intro h
-      rw [Finset.sum_empty]
-      exact EReal.zero_ne_bot
-  | insert i s hi ih =>
-      intro h
-      rw [Finset.sum_insert hi, EReal.add_ne_bot_iff]
-      exact ⟨h i (Finset.mem_insert_self i s), ih fun j hj => h j (Finset.mem_insert_of_mem hj)⟩
+  rw [ne_eq, show (∑ i ∈ s, f i) = ⊥ ↔ ∃ i ∈ s, f i = ⊥ from WithBot.sum_eq_bot_iff]
+  simpa [not_exists, not_and] using h
 
 private lemma ereal_sum_eq_top {ι : Type*} (s : Finset ι) (f : ι → EReal)
     (hbot : ∀ i ∈ s, f i ≠ ⊥) : (∃ i ∈ s, f i = ⊤) → ∑ i ∈ s, f i = ⊤ := by
