@@ -17,8 +17,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Generating functions and the limiting endpoint-distance law
 
 Source: H. S. W. Han and C. M. Reidys, *The 5′–3′ distance of RNA secondary structures*,
-J. Comput. Biol. 19 (2012), 867–878; arXiv:1104.3316v3, Theorems 1, 4, 5 and Corollary 1.
-The canonical-stack identity uses the corrected factor in Theorem 5 of this version.
+J. Comput. Biol. 19 (2012), 867–878; arXiv:1104.3316v3, equation (4.1), Theorems 1, 4, 5
+and Corollary 1. The canonical-stack identity uses the corrected factor in Theorem 5.
 -/
 
 @[expose] public section
@@ -55,7 +55,8 @@ At stack bound one there is `q : ℕ → ℝ` with `q(0)=0`, `q(d) ≥ 0` and `�
 satisfies `1 − ∑_{d=0}^D frequency n d < ε` for all sufficiently large `n`.
 
 Source: Han–Reidys, J. Comput. Biol. 19 (2012), 867–878; arXiv:1104.3316v3,
-Theorems 1, 4, 5 and Corollary 1. Han and Reidys do not state the last (tightness) clause. -/
+Theorems 1, 4, 5 and Corollary 1. The closed form of `S₁` is the source's equation (4.1),
+stated there without proof. Han and Reidys do not state the last (tightness) clause. -/
 public theorem_wanted endpointDistanceLaw :
     (let z : PowerSeries ℝ := X
      ∃ root : PowerSeries ℝ, constantCoeff root = 1 ∧
