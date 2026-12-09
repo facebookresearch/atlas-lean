@@ -227,10 +227,10 @@ private theorem sum_sum_eq_two_mul_sum_sym2 [DecidableEq V] (S : Finset V) (f : 
 
 end Proof
 
-/-- **Expected community distance of two random tip samples.** Let $T$ be a finite tree with
-real edge weights $w$, positive on its edges, rooted at `root`, with tip (leaf) set
-$S$ = `tips T root` of $s$ tips, and let $\mathrm{cost}(u, v)$ be the total weight of the edges
-on the path between $u$ and $v$, with $\mathrm{cost}(u, u) = 0$. Then $\mathrm{cost}$ is
+/-- **Expected community distance of two random tip samples.** Let $T$ be a finite rooted tree
+with real edge weights $w$, positive on its edges, let $S$ be its set of $s$ tips, the leaves of
+$T$ oriented away from its root, and let $\mathrm{cost}(u, v)$ be the total weight of the edges on
+the path between $u$ and $v$, with $\mathrm{cost}(u, u) = 0$. Then $\mathrm{cost}$ is
 symmetric, so the total path cost
 
 $$\mathrm{TC}(T) = \sum_{\{u, v\} \subseteq S} \mathrm{cost}(u, v),$$
