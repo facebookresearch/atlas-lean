@@ -8,8 +8,7 @@ For every integer $k\geq1$ and every subset of $\{0,\ldots,k\}^2$, the convex hu
 
 ## Proof depends on
 
-- For a nondegenerate hull, the directed successive edge vectors are nonzero integer pairs with distinct directions after collinear intermediate vertices are omitted. Their total length in the $\ell_1$ norm is twice the horizontal span plus twice the vertical span, hence at most $4k$. This follows by following the monotone chains in each coordinate around a convex polygon.
-- For $r=k^{1/3}$, there are at most $(2\lfloor r\rfloor+1)^2\leq9r^2$ integer pairs of max norm at most $r$. The remaining edges each have $\ell_1$ length greater than $r$, so their number is at most $4k/r$. This proves the order of growth without needing the sharper constant cited in the source.
+- No other page of the graph; the source states the bound as established, citing J. Matoušek, *Lectures on Discrete Geometry*, Springer, 2002, Exercise 2, p. 34, and I. Bárány and M. Prodromou, *Israel J. Math.* 154 (2006), 337–360.
 
 ## Sources
 
