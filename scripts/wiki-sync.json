@@ -73196,6 +73196,7 @@
 "Equiv.Perm.mul_mul_inv_eq_inv": "99ff0fdf4ab3aa40",
 "Equiv.Perm.mul_sq_eq_one": "2109b0ae8a561cb7",
 "Equiv.Perm.normal_iff_eq_bot_or_eq_alternatingGroup_or_eq_top": "f07f0cf1de6aa3a0",
+"Equiv.Perm.normal_iff_eq_bot_or_eq_alternatingGroup_or_eq_top_wanted": "a6137ee565a67d5a",
 "Equiv.Perm.normal_subgroupOf_sup_zpowers": "6b4874b4d8976f5e",
 "Equiv.Perm.orderedFirst": "40356c631efe3d1f",
 "Equiv.Perm.orderedFirstEquiv": "b3aec560d39e0c44",

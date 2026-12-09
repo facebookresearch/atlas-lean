@@ -29161,6 +29161,7 @@
   "WantedExt/GroupTheory/SylowMaximalPSolubleSupplementKourovka17Problem111Wanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Supplements of maximal subgroups of Sylow subgroups"},
   "WantedExt/GroupTheory/SylowTwoIntersectionIndexKourovka5Problem12Wanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Intersections of Sylow 2-subgroups"},
   "WantedExt/GroupTheory/SymmetricGroupEqualCharacterDegreesKourovka16Problem67Wanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Character degrees of symmetric groups"},
+  "WantedExt/GroupTheory/SymmetricGroupNormalSubgroupsWanted": {"to": "GroupTheory/permutation-groups/symmetric-groups", "title": "Normal subgroups of the symmetric group of degree at least five"},
   "WantedExt/GroupTheory/TestRankNonabelianVarietyKourovka16Problem87Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Test ranks of relatively free groups"},
   "WantedExt/GroupTheory/ThompsonClassSizesKourovka12Problem38Wanted": {"to": "GroupTheory/conjugacy-classes", "title": "Thompson's conjecture on conjugacy class sizes"},
   "WantedExt/GroupTheory/ThreeFiveInvolutionsKourovka19Problem36Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Periodic groups with {3, 5}-involutions"},
