@@ -28942,6 +28942,7 @@
   "WantedExt/GroupTheory/CoprimeGenerationRankKourovka16Problem53Wanted": {"to": "GroupTheory/generation", "title": "Coprime generation"},
   "WantedExt/GroupTheory/CountablyManyRightOrdersKourovka16Problem51Wanted": {"to": "GroupTheory/orderable-groups", "title": "Spaces of right orders"},
   "WantedExt/GroupTheory/CoverAvoidIntersectionCoreKourovka19Problem38Wanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Frattini and complemented chief factors"},
+  "WantedExt/GroupTheory/CoxeterExchangeDeletionWanted": {"to": "GroupTheory/geometric-group-theory", "title": "CAT(0) groups"},
   "WantedExt/GroupTheory/DPiNormalSubgroupKourovka13Problem33Wanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Hall π-subgroups"},
   "WantedExt/GroupTheory/DayFixedPointWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Amenable groups"},
   "WantedExt/GroupTheory/DefectZeroBlocksCommutatorCountKourovka12Problem80Wanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Blocks of defect zero"},
