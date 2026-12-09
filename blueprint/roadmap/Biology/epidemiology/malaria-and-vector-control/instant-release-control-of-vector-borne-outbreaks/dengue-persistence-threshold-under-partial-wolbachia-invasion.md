@@ -17,7 +17,7 @@ When $R_{p^*} > 1$, the equilibrium equations have an endemic solution attached 
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 - [Impulsive limit of short mosquito releases](impulsive-limit-of-short-mosquito-releases.md)
 
 ## Expansion

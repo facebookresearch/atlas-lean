@@ -28,7 +28,7 @@ Outside $[t_i, t_i + \varepsilon]$ the dynamics are $p' = f(p)$. Inside it, comp
 
 Proof prerequisites:
 
-- [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
 
