@@ -18,7 +18,12 @@ Theorems 5.2 and 5.3 give explicit networks whose mass-action dynamics contain a
 
 ## Depends on
 
-- [Quasi-chemical map preserves robust dynamics](quasi-chemical-map-preserves-robust-dynamics.md)
+- [Quasi-chemical map preserves robust systems](quasi-chemical-map-preserves-robust-systems.md)
+- [Quasi-chemical map tracks finite-time solutions](quasi-chemical-map-tracks-finite-time-solutions.md)
+- [Quasi-chemical map keeps hyperbolic equilibria](quasi-chemical-map-keeps-hyperbolic-equilibria.md)
+- [Quasi-chemical map keeps hyperbolic limit cycles](quasi-chemical-map-keeps-hyperbolic-limit-cycles.md)
+- [Quasi-chemical map preserves robust bifurcations](quasi-chemical-map-preserves-robust-bifurcations.md)
+- [Quasi-chemical map extends to robust C1 systems](quasi-chemical-map-extends-to-robust-c1-systems.md)
 
 ## Expansion
 
