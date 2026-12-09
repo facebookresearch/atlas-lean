@@ -32,8 +32,8 @@ at every $t\in S$, for every vector field $W$ differentiable at $\gamma(t)$. A J
 
 Statement prerequisites:
 
-- [Unit tangent bundle of a Riemannian manifold](../../../../Geometry/riemannian-geometry/geodesic-flow/unit-tangent-bundle.md)
-- [Has No Conjugate Points](../../../../Geometry/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/has-no-conjugate-points.md)
+- [Unit tangent bundle of a Riemannian manifold](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/unit-tangent-bundle.md)
+- [Has No Conjugate Points](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/has-no-conjugate-points.md)
 
 ## Sources
 

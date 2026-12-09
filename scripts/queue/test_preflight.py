@@ -724,10 +724,10 @@ class CheckCodeTests(unittest.TestCase):
     def test_code_and_data(self):
         for path in (".github/workflows/ci.yml", ".github/autoform-ref", ".github/actions/setup/action.yml",
                      "scripts/check.sh", "scripts/bump/pinned_bump.py", "scripts/check_axioms.lean", "tools/verify.py",
-                     "scripts/requirements-inventory.txt", "requirements.txt", "pyproject.toml", "poetry.lock",
+                     "scripts/requirements-extra.txt", "requirements.txt", "pyproject.toml", "poetry.lock",
                      "scripts/bump/pinned_deps.json", "scripts/suite.json", "policies/a.json", "lean-toolchain",
                      "scripts/queue/fixtures/preflight/github_6650.json", "tools/lint", "v1/Atlas/targets.yaml",
-                     "blueprint/migrations/AlgebraNotes.json", "config/checks.list", "Makefile",
+                     "blueprint/records/Ledger.json", "config/checks.list", "Makefile",
                      "website/hooks/card_pages.py",
                      "provenance/sync.py", "blueprint/roadmap/run.sh", "provenance/check.awk", "scripts/card-moves.d/0002",
                      "blueprint/links/rules.cfg", "provenance/limits.txt", "provenance/record.schema.json",

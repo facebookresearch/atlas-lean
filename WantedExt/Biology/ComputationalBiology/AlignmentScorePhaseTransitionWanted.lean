@@ -44,7 +44,7 @@ equation (14) (p.209), and Theorem 2 (p.210).
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.ComputationalBiology.SequenceComparisonShared
+public import Domains.Biology.ComputationalBiology.SequenceComparisonShared
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
