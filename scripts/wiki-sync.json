@@ -170595,7 +170595,7 @@
 "ProbabilityTheory.RootedExtension.measureReal_le_extensionCount_eq_poissonBinomialTail": "36f6d6f74b3fc2b2",
 "ProbabilityTheory.RootedExtension.measureReal_prod_fst_eq_and_le_extensionCount_div_eq_poissonBinomialTail": "1a1ed760ee615ae7",
 "ProbabilityTheory.RootedExtension.measureReal_prod_fst_eq_and_snd_mem": "f77199df9b1582c6",
-"ProbabilityTheory.RootedExtension.poissonBinomialTail_le_prefactor_mul_exp_neg_rate": "7989d09b8ad8f6f4",
+"ProbabilityTheory.RootedExtension.poissonBinomialTail_le_prefactor_mul_exp_neg_rate": "11d375522414ee4f",
 "ProbabilityTheory.RootedExtension.prefactor": "ae4f8b46d67a87b7",
 "ProbabilityTheory.RootedExtension.randomSubsetLaw_real_eq_sum_prod": "753198aa5fb2bddf",
 "ProbabilityTheory.RootedExtension.readSite": "bcee343ceefdd475",
