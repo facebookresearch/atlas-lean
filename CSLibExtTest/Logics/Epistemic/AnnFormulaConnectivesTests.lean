@@ -23,10 +23,10 @@ example (φ ψ : AnnFormula Unit (Fin 2)) :
 example (φ ψ : AnnFormula Unit (Fin 2)) :
     φ.iff ψ = (AnnFormula.imp φ ψ).conj (AnnFormula.imp ψ φ) := rfl
 
--- A knowledge formula over a conjunction of atoms is basic.
+-- A knowledge formula over the conjunction of an atom and its negation is basic.
 example : (AnnFormula.know (1 : Fin 2) ((AnnFormula.atom ()).conj (AnnFormula.atom ()).neg) :
     AnnFormula Unit (Fin 2)).IsBasic :=
-  ⟨⟨⟨trivial, ⟨trivial, trivial⟩⟩, trivial⟩, trivial⟩
+  ⟨⟨trivial, ⟨⟨trivial, trivial⟩, trivial⟩⟩, trivial⟩
 
 -- An announcement is not basic, and neither is a formula containing one.
 example : ¬ (AnnFormula.announce (.atom ()) (.atom ()) : AnnFormula Unit (Fin 2)).IsBasic :=
