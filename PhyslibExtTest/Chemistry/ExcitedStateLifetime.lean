@@ -16,11 +16,12 @@ import Mathlib.Tactic.NormNum
 /-!
 # Excited-state lifetime tests
 
-Concrete three-channel decays exercise the kinetic conclusions, strict radiative
-comparison, equality with a zero omitted rate, and a zero radiative sum in
-`PhyslibExtTest.Chemistry.ExcitedStateLifetime.strictRadiative`,
-`PhyslibExtTest.Chemistry.ExcitedStateLifetime.zeroNonradiative`, and
-`PhyslibExtTest.Chemistry.ExcitedStateLifetime.zeroRadiative`, respectively.
+Concrete three-channel decays exercise the kinetic conclusions and strict radiative
+comparison (`PhyslibExtTest.Chemistry.ExcitedStateLifetime.strictRadiative`), equality
+when the only non-radiative rate is zero
+(`PhyslibExtTest.Chemistry.ExcitedStateLifetime.zeroNonradiative`), and the kinetic
+conclusion with a zero radiative sum, where the comparison is vacuous
+(`PhyslibExtTest.Chemistry.ExcitedStateLifetime.zeroRadiative`).
 -/
 
 namespace PhyslibExtTest.Chemistry.ExcitedStateLifetime
