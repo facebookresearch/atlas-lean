@@ -21,6 +21,7 @@ Finite complex superpositions carry the conjugate-first coordinate inner product
 `WantedExt.Physics.coordinateMap`, `WantedExt.Physics.coordinateMap_inner`,
 `WantedExt.Physics.occupationCore`, and `WantedExt.Physics.coordinateMap_dense` construct its
 isometric dense inclusion into ℓ².
+These declarations belong to the namespace `WantedExt.Physics`.
 
 ## Main results
 
