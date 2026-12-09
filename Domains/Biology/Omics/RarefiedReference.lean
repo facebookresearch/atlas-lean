@@ -87,9 +87,9 @@ def Contrast.AugmentedNull [MeasurableSpace Ω] [MeasurableSpace T] (c : Contras
 
 /-- **Joint null for conditioning.** The augmented composition is independent under `μ`
 of the tuple `(trait, original depth, augmented mass)`, not merely of each coordinate.
-Source: not in the source; this is the stronger joint-independence hypothesis that the proof of
-Proposition 1 (Brill, Amir and Heller, arXiv:1904.08937v5, Appendix A), which conditions on the
-totals, needs beyond (2.2). -/
+Source: a sufficient strengthening of (2.2) used here to justify conditioning on the totals in
+the proof of Proposition 1 (Brill, Amir and Heller, arXiv:1904.08937v5, Appendix A); it is not
+assumed in the source. -/
 def Contrast.JointNull [MeasurableSpace Ω] [MeasurableSpace T] (c : Contrast C)
     (μ : Measure Ω) (p : Ω → PMF C) (y : Ω → T) (depth : Ω → ℕ) : Prop :=
   IndepFun (fun w ↦ composition c.augmented (p w))
