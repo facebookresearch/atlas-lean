@@ -22,9 +22,9 @@ import Mathlib.Data.Fintype.Prod
 
 Building on `HierarchicalEqualityAtoms`, this module constructs the `(d + 1)`-sorted imaginary tree
 domain `HierImag Atom d` and its `DclSystem` (`dclSystem_hierEq Atom d`) by induction on `d : ℕ`,
-and proves Theorem 3 and multi-register Theorem 1 (`DRA = NRA ∩ co-NRA`, resolving the Section 9
-Conjecture of Klin, Lasota, and Toruńczyk, FoSSaCS 2021) across the entire family of finite-depth
-equivalence hierarchies `(Atom^(d+1), =₁, …, =_d, =)`.
+and proves Theorem 3 and multi-register Theorem 1 (`DRA = NRA ∩ co-NRA`; the Section 9 Conjecture
+of Klin, Lasota, and Toruńczyk, FoSSaCS 2021, for these structures) for every finite-depth
+equivalence hierarchy `(Atom^(d+1), =₁, …, =_d, =)`.
 
 ## Main definitions
 
@@ -65,6 +65,8 @@ inductive HierImag (Atom : Type*) : ℕ → Type _
   | inr {d : ℕ} (a : Atom) (u : HierImag Atom d) : HierImag Atom (d + 1)
   deriving DecidableEq
 
+/-- Action of `RelAut (hierEqStructure Atom d)` on `HierImag Atom d`, defined recursively through
+`hierFstPerm` and `hierSndPerm`. -/
 noncomputable def hierImagSmul {Atom : Type*} [Nonempty Atom] :
     ∀ {d : ℕ}, RelAut (hierEqStructure Atom d) → HierImag Atom d → HierImag Atom d
   | 0, π, .zero a => .zero ((hierAutZeroEquiv Atom π) a)
@@ -98,6 +100,8 @@ theorem hierImagSmul_mul {Atom : Type*} [Nonempty Atom] :
     rw [hierFstPerm_mul, hmul_snd, hierImagSmul_mul]
     rfl
 
+-- `no_index` wildcards the implicit carrier slot of `RelAut` in the discrimination tree so
+-- `HierAtom` reduction at numerals (`0`, `2`) still matches this single `d`-parametric instance.
 noncomputable instance instMulActionHierImag (Atom : Type*) [Nonempty Atom] (d : ℕ) :
     @MulAction (@RelAut (HierEqSig d) (no_index (HierAtom Atom d)) (hierEqStructure Atom d))
       (HierImag Atom d) _ where
@@ -680,6 +684,8 @@ instance instDclNominalDataWordHier {Atom S : Type*} [Nonempty Atom] {d : ℕ} :
       supports_hierImag_of_supports_atoms fun g hg => DataWord.ext ?_⟩
     exact actWord_eq_self_of_fix_wordAtoms fun a ha => hg ha
 
+/-- The configuration language of `c` as a `DclFSSet` over `HierImag Atom d`, supported by the
+leaves of the atoms stored in `c`. -/
 def configHierFSSet {Atom S Q : Type*} [Nonempty Atom] [DecidableEq Atom] {d r : ℕ}
     (A : RegisterAutomaton (hierEqStructure Atom d) S Q r)
     (c : Config Q (HierAtom Atom d) r) :
@@ -722,13 +728,14 @@ theorem card_dclSupp_configHierFSSet_le {Atom S Q : Type*} [Infinite Atom] [Deci
     _ ≤ r * (d + 1) := Nat.mul_le_mul_right _ c.card_atoms_le
     _ = (d + 1) * r := Nat.mul_comm _ _
 
-/-- Configurations over any oligomorphic structure `M` have finitely many `RelAut M`-orbits. -/
+/-- For a finite state type `Q`, a nonempty type `Atom`, and an oligomorphic structure `M` on
+`Atom`, the configurations `Config Q Atom r` have at most `l` orbits under `RelAut M` for some
+`l : ℕ`. -/
 theorem exists_hasAtMostOrbits_config_of_oligomorphic {Sig : ℕ → Type*} {Atom Q : Type*}
     [Finite Q] [Nonempty Atom] {M : RelStructure Sig Atom} (holigo : Oligomorphic M) (r : ℕ) :
     ∃ l : ℕ, HasAtMostOrbits (RelAut M) (Set.univ : Set (Config Q Atom r)) l := by
   classical
   let a₀ : Atom := Classical.arbitrary Atom
-  have _ : Finite Q := inferInstance
   have _ := holigo r
   let Pack := Q × (Fin r → Bool) × MulAction.orbitRel.Quotient (RelAut M) (Fin r → Atom)
   have _ : Finite Pack := inferInstance
@@ -786,8 +793,10 @@ theorem draRecognizable_iff_orbitFinite_nerodeClass_hierEq
     (homogeneous_hierEqStructure Atom d)
     (hasSubsupports_hierEqStructure Atom d).hasBoundedSubsupports hL
 
-/-- **Orbit-finiteness of the Myhill–Nerode quotient for complementary multi-register NRAs over
-`(Atom^(d+1), =₁, …, =_d, =)`** at any finite depth `d : ℕ`. -/
+/-- **Orbit-finiteness of the Myhill–Nerode quotient over `(Atom^(d+1), =₁, …, =_d, =)`.** Let
+`Atom` be infinite and `Q₁`, `Q₂` finite. If NRAs `A` (`r₁` registers) and `B` (`r₂` registers)
+over `hierEqStructure Atom d` recognize `L` and `Lᶜ`, then `L` is equivariant and its Myhill–Nerode
+quotient is orbit-finite. -/
 theorem orbitFinite_nerodeClass_of_complementary_nras_hierEq
     {Atom S Q₁ Q₂ : Type*} [Infinite Atom] [Finite Q₁] [Finite Q₂]
     {d r₁ r₂ : ℕ} {L : Language (S × HierAtom Atom d)}
@@ -937,11 +946,11 @@ theorem orbitFinite_nerodeClass_of_complementary_nras_hierEq
   exact (orbitFinite_iff_exists_hasAtMostOrbits fun _ => Set.smul_set_univ).mpr ⟨_, hNerodeOrb⟩
 
 /-- **Section 9 Conjecture (`NRA ∩ co-NRA = DRA`) for finite-depth hierarchical equality atoms**
-(resolving Klin, Lasota, and Toruńczyk, FoSSaCS 2021, Section 9 across the entire family of
-iterated nested equivalence hierarchies `(Atom^(d+1), =₁, …, =_d, =)` for every `d : ℕ`): when
-`Atom` is infinite and `S` is finite, if `L` and `Lᶜ` are recognized by nondeterministic register
-automata with arbitrary register counts (without guessing), then both `L` and `Lᶜ` are recognized
-by syntactic deterministic register automata. -/
+(the conjecture of Klin, Lasota, and Toruńczyk, FoSSaCS 2021, Section 9, for the equivalence
+hierarchy `(Atom^(d+1), =₁, …, =_d, =)` at each depth `d : ℕ`): when `Atom` is infinite and `S` is
+finite, if `L` and `Lᶜ` are recognized by nondeterministic register automata with arbitrary
+register counts (without guessing), then both `L` and `Lᶜ` are recognized by syntactic
+deterministic register automata. -/
 theorem nra_and_coNra_imp_dra_hierEq
     {Atom S : Type*} [Infinite Atom] [Finite S] {d : ℕ}
     {L : Language (S × HierAtom Atom d)}
@@ -956,7 +965,10 @@ theorem nra_and_coNra_imp_dra_hierEq
     (draRecognizable_iff_orbitFinite_nerodeClass_hierEq hEqv).mpr hOF
   exact ⟨hDRA, hDRA.compl⟩
 
-/-- **Characterization `DRA = NRA ∩ co-NRA` at every finite depth `d : ℕ`.** -/
+/-- **`DRA = NRA ∩ co-NRA` over `(Atom^(d+1), =₁, …, =_d, =)` at every depth `d : ℕ`.** For
+infinite `Atom` and finite `S`, a data language `L` is recognized by a syntactic deterministic
+register automaton if and only if both `L` and `Lᶜ` are recognized by nondeterministic register
+automata (with arbitrary numbers of registers, without guessing). -/
 theorem draRecognizable_iff_nra_and_coNra_hierEq
     {Atom S : Type*} [Infinite Atom] [Finite S] {d : ℕ}
     {L : Language (S × HierAtom Atom d)} :
@@ -966,7 +978,9 @@ theorem draRecognizable_iff_nra_and_coNra_hierEq
   ⟨fun h => ⟨h.toNRA, h.compl.toNRA⟩,
     fun ⟨hL, hLc⟩ => (nra_and_coNra_imp_dra_hierEq hL hLc).1⟩
 
-/-- **Section 9 Conjecture over `(ℕ^(d+1), =₁, …, =_d, =)` for every `d : ℕ`.** -/
+/-- **Section 9 Conjecture over `(ℕ^(d+1), =₁, …, =_d, =)`.** For every depth `d : ℕ` and finite
+label set `S`, if `L` and `Lᶜ` are recognized by nondeterministic register automata over
+`hierEqStructure ℕ d`, then both are recognized by syntactic deterministic register automata. -/
 theorem nra_and_coNra_imp_dra_hierEq_nat
     {S : Type*} [Finite S] (d : ℕ) {L : Language (S × HierAtom ℕ d)}
     (hL : IsNRARecognizable (hierEqStructure ℕ d) L)

@@ -21,10 +21,10 @@ import Mathlib.Data.Fintype.Pi
 
 Section 9 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021) conjectures that Theorem 1 (`NRA ∩ co-NRA =
 DRA` for multi-register automata without guessing) holds for oligomorphic `ω`-stable atoms. Beyond
-depth-2 nested equality atoms `(ℕ², =₁, =)` (`NestedEqualityDeterminization`), the canonical
-arbitrary-rank family of oligomorphic `ω`-stable structures consists of finite-depth equivalence
-hierarchies `(Atom^(d+1), =₁, …, =_d, =)` (`hierEqStructure Atom d`), whose automorphism groups are
-iterated permutational wreath products `Perm Atom ≀ ⋯ ≀ Perm Atom`.
+depth-2 nested equality atoms `(ℕ², =₁, =)` (`NestedEqualityDeterminization`), finite-depth
+equivalence hierarchies `(Atom^(d+1), =₁, …, =_d, =)` (`hierEqStructure Atom d`) provide an
+infinite-depth family of oligomorphic `ω`-stable structures whose automorphism groups are iterated
+permutational wreath products `Perm Atom ≀ ⋯ ≀ Perm Atom`.
 
 This module defines `hierEqStructure Atom d` for every finite depth `d : ℕ`, establishes the
 wreath-product decomposition of `RelAut (hierEqStructure Atom (d + 1))`, and proves by induction on
@@ -34,8 +34,9 @@ exact `HasSubsupports` (`|S'| ≤ |U|`).
 ## Main definitions
 
 * `HierAtom Atom d`, `HierEqSig d`, `hierEqStructure Atom d`: the `(d + 1)`-level nested
-  equivalence structure (`d = 0` is isomorphic to `eqStructure Atom`, `d = 1` to
-  `nestedEqStructure Atom Atom`, and general `d` carries `d` refining binary equivalence relations).
+  equivalence structure (`d = 0` has no relation symbols, so `hierAutZeroEquiv` identifies its
+  automorphisms with `Equiv.Perm Atom`; `d = 1` has the single relation `eqAt 0`; in general
+  `eqAt i` is agreement on the first `i + 1` coordinates).
 * `ofHierWreath`, `hierFstPerm`, `hierSndPerm`: wreath-product constructors and projections for
   `RelAut (hierEqStructure Atom (d + 1))`.
 
@@ -161,7 +162,8 @@ theorem fst_smul_eq_iff_hier {d : ℕ} (π : RelAut (hierEqStructure Atom (d + 1
     (p q : HierAtom Atom (d + 1)) : (π • p).1 = (π • q).1 ↔ p.1 = q.1 :=
   π.map_rel_iff (HierEqSig.eqAt 0) ![p, q]
 
-/-- Top-level permutation induced by `π : RelAut (hierEqStructure Atom (d + 1))`. -/
+/-- For nonempty `Atom`, top-level permutation induced by
+`π : RelAut (hierEqStructure Atom (d + 1))`. -/
 noncomputable def hierFstPerm [Nonempty Atom] {d : ℕ}
     (π : RelAut (hierEqStructure Atom (d + 1))) : Equiv.Perm Atom :=
   let x₀ : HierAtom Atom d := Classical.arbitrary _
@@ -205,8 +207,8 @@ theorem hierFstPerm_ofHierWreath [Nonempty Atom] {d : ℕ} (σ : Equiv.Perm Atom
     hierFstPerm (ofHierWreath σ τ) = σ :=
   Equiv.ext fun _ => rfl
 
-/-- Fiber automorphism on class `a : Atom` induced by `π : RelAut (hierEqStructure Atom (d + 1))`.
--/
+/-- For nonempty `Atom`, fiber automorphism on class `a : Atom` induced by
+`π : RelAut (hierEqStructure Atom (d + 1))`. -/
 noncomputable def hierSndPerm [Nonempty Atom] {d : ℕ}
     (π : RelAut (hierEqStructure Atom (d + 1))) (a : Atom) :
     RelAut (hierEqStructure Atom d) where
@@ -254,8 +256,8 @@ def hierWreathFstHom {d : ℕ} :
   MonoidHom.mk' (fun ρ => ofHierWreath ρ fun _ => 1) fun _ _ =>
     RelAut.ext (Equiv.ext fun _ => rfl)
 
-/-- Single-fiber lift `RelAut (hierEqStructure Atom d) →* RelAut (hierEqStructure Atom (d + 1))`.
--/
+/-- For `Atom` with decidable equality, single-fiber lift
+`RelAut (hierEqStructure Atom d) →* RelAut (hierEqStructure Atom (d + 1))`. -/
 def hierWreathFiberHom [DecidableEq Atom] {d : ℕ} (a : Atom) :
     RelAut (hierEqStructure Atom d) →* RelAut (hierEqStructure Atom (d + 1)) :=
   MonoidHom.mk' (fun η => ofHierWreath 1 (Pi.mulSingle a η)) fun η₁ η₂ =>

@@ -40,8 +40,8 @@ Section 9 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021). Passing to the two-sor
 
 ## Main results
 
-* `realSupport_of_isClosed_supports`: every `dcl`-closed imaginary support `S` of size `k` yields a
-  real pair support `P : Finset (Atom₁ × Atom₂)` of size at most `k`.
+* `realSupport_of_supports`: for nonempty `Atom₂`, every finite imaginary support `S` of `x` yields
+  a real pair support `P : Finset (Atom₁ × Atom₂)` of `x` with `P.card ≤ S.card`.
 * `hasAtMostOrbits_config_nestedEq`: `Config Q (Atom₁ × Atom₂) r` has at most
   `Nat.card Q * (r * r + 1) ^ r` orbits under `RelAut (nestedEqStructure Atom₁ Atom₂)`.
 * `card_le_of_nonemptyReachable_nestedEq`: **Corollary 1 for nested equality atoms** (arbitrary
@@ -160,7 +160,11 @@ private theorem card_fibPart_le [DecidableEq Atom₁] [DecidableEq Atom₂]
   intro _ _ _ _ h
   exact (Prod.mk.inj (Sum.inr.inj h)).2
 
-/-- **Nested equality atoms form a `DclSystem` over `Atom₁ ⊕ (Atom₁ × Atom₂)`.** -/
+/-- **Nested equality atoms form a `DclSystem`.** For infinite types `Atom₁` and `Atom₂` with
+decidable equality, `RelAut (nestedEqStructure Atom₁ Atom₂)` acting on
+`NestedImag Atom₁ Atom₂ = Atom₁ ⊕ (Atom₁ × Atom₂)` is a `DclSystem` with closure
+`dcl (inl a) = {inl a}`, `dcl (inr (a, b)) = {inl a, inr (a, b)}` and universal-container bound
+`univBound N = N + N * N`. -/
 noncomputable def dclSystem_nestedEq (Atom₁ Atom₂ : Type*) [Infinite Atom₁] [Infinite Atom₂]
     [DecidableEq Atom₁] [DecidableEq Atom₂] :
     DclSystem (RelAut (nestedEqStructure Atom₁ Atom₂)) (NestedImag Atom₁ Atom₂) where
@@ -507,8 +511,9 @@ noncomputable def dclSystem_nestedEq (Atom₁ Atom₂ : Type*) [Infinite Atom₁
         · exact hσ₁ (Finset.mem_image_of_mem _ hp1)
         · exact hτ p.1 (Finset.mem_image_of_mem _ (mem_fibPart.mpr huS))
 
-/-- **Real support extraction.** Every imaginary support `S` of `x` yields a real pair support
-`P : Finset (Atom₁ × Atom₂)` of `x` with `P.card ≤ S.card`. -/
+/-- **Real support extraction.** If `Atom₂` is nonempty, every finite imaginary support `S` of `x`
+in `NestedImag Atom₁ Atom₂` yields a finite set `P` of atom pairs with `P.card ≤ S.card` that
+supports `x`. -/
 theorem realSupport_of_supports {X : Type*} [Nonempty Atom₂]
     [MulAction (RelAut (nestedEqStructure Atom₁ Atom₂)) X]
     {S : Finset (NestedImag Atom₁ Atom₂)} {x : X}
@@ -574,7 +579,8 @@ end ImaginaryAction
 
 section ConfigAndUniversalBound
 
-/-- Every real pair support `P` induces a `NestedImag` support `P.image Sum.inr` of equal size. -/
+/-- If a finite set `P` of atom pairs supports `x`, then `P.image Sum.inr` supports `x` in
+`NestedImag Atom₁ Atom₂` (`DecidableEq` on `Atom₁` and `Atom₂`). -/
 theorem supports_nestedImag_of_supports_pairs {Atom₁ Atom₂ X : Type*}
     [DecidableEq Atom₁] [DecidableEq Atom₂]
     [MulAction (RelAut (nestedEqStructure Atom₁ Atom₂)) X]
@@ -749,20 +755,22 @@ theorem card_dclSupp_configNestedFSSet_le {Atom₁ Atom₂ S Q : Type*}
     _ ≤ r * 2 := Nat.mul_le_mul_right 2 c.card_atoms_le
     _ = 2 * r := Nat.mul_comm r 2
 
-/-- Computable numerical bound on nonempty reachable configurations of a universal `r`-register URA
-with `nQ` control states over nested equality atoms. -/
+/-- The bound `dclPartitionSizeBound (fun N => N + N * N) (nQ * (r * r + 1) ^ r) (2 * r)`;
+`card_le_of_nonemptyReachable_nestedEq` shows it bounds nonempty reachable configurations when
+`nQ = Nat.card Q`. -/
 def nestedUniversalBoundNum (nQ r : ℕ) : ℕ :=
   dclPartitionSizeBound (fun N => N + N * N) (nQ * (r * r + 1) ^ r) (2 * r)
 
-/-- Upper bound on nonempty reachable configurations of a universal `r`-register URA over nested
-equality atoms. -/
+/-- The bound `nestedUniversalBoundNum (Nat.card Q) r` for a finite state type `Q`;
+`card_le_of_nonemptyReachable_nestedEq` shows it bounds nonempty reachable configurations. -/
 noncomputable def nestedUniversalBound (Q : Type*) [Finite Q] (r : ℕ) : ℕ :=
   nestedUniversalBoundNum (Nat.card Q) r
 
 /-- **Corollary 1 over nested equality atoms** (extending Klin, Lasota, and Toruńczyk, FoSSaCS
-2021, Corollary 1 to multi-register automata over `(Atom₁ × Atom₂, =₁, =)`): for any universal
-unambiguous `r`-register automaton `A`, at most `nestedUniversalBound Q r` nonempty configurations
-are reachable along any input word `w`. -/
+2021, Corollary 1 to multi-register automata over `(Atom₁ × Atom₂, =₁, =)`): let `Atom₁` and
+`Atom₂` be infinite and `Q` finite. If the `r`-register automaton `A` is unambiguous and accepts
+every word, then for every word `w`, any finite set `Y` consisting exactly of the configurations
+reachable along `w` with nonempty configuration language has `Y.card ≤ nestedUniversalBound Q r`. -/
 theorem card_le_of_nonemptyReachable_nestedEq {Atom₁ Atom₂ S Q : Type*}
     [Infinite Atom₁] [Infinite Atom₂] [Finite Q] {r : ℕ}
     (A : RegisterAutomaton (nestedEqStructure Atom₁ Atom₂) S Q r)

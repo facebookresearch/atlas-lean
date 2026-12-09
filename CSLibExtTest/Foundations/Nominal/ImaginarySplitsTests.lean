@@ -13,10 +13,10 @@ import CSLibExt.Foundations.Nominal.ImaginaryPartitionBound
 /-!
 # Tests for deductively closed imaginary support systems, splits, and partition bounds
 
-Unit tests exercising `DclSystem`, `dclSupp`, `dclSuppOver`, Lemma 2
-(`hasAtMostOrbits_add_constants`), Lemma 3 (`exists_support_of_isSplitOn`), Lemma 1
-(`splits_support_card_le`, `hasAtMostOrbits_splits`, `orbitFinite_splits`), and Lemma 4
-(`card_le_of_isFinitePartition`) on concrete instances.
+Unit tests exercising `DclSystem.ofPerm`, `dclSupp`, `dclSuppOver`, Lemma 2
+(`hasAtMostOrbits_add_constants`), the `ofPerm` specializations of `dclSplitOrbitBound` and
+`dclPartitionSizeBound`, Lemma 1 (`splits_support_card_le`, `hasAtMostOrbits_splits`,
+`orbitFinite_splits`), and Lemma 4 (`card_le_of_isFinitePartition`) on concrete instances over `ℕ`.
 -/
 
 namespace Cslib.Nominal.ImaginarySplitsTests
@@ -54,8 +54,7 @@ example (l d : ℕ) :
       dclPartitionSizeBound (DclSystem.ofPerm ℕ).univBound l d = partitionSizeBound l d :=
   ⟨rfl, rfl⟩
 
-/-- Concrete nontrivial family `ℱ` of singleton sets `{n}` and co-singleton sets `{n}ᶜ` on `ℕ`:
-exercise `orbitFinite_splits` and `card_le_of_isFinitePartition` on `{0} ∪ {0}ᶜ = Set.univ`. -/
+/-- Singleton `{n}` as a `DclFSSet` over `(Equiv.Perm ℕ, ℕ)`. -/
 private def singDcl (n : ℕ) : DclFSSet (Equiv.Perm ℕ) ℕ ℕ where
   carrier := {n}
   finiteSupport := ⟨{n}, fun π hπ => by
@@ -161,5 +160,89 @@ example :
     by_cases hx : x = 0
     · exact ⟨singDcl 0, Or.inl rfl, hx⟩
     · exact ⟨complSingDcl 0, Or.inr rfl, hx⟩
+
+/-- Relative support `dclSuppOver {0} 0 = ∅` and Lemma 2 (`hasAtMostOrbits_add_constants`) on `ℕ`.
+-/
+example :
+    (DclSystem.ofPerm ℕ).dclSuppOver {0} (0 : ℕ) = ∅ ∧
+      HasAtMostOrbits (dclFixing (Equiv.Perm ℕ) ((∅ : Finset ℕ) ∪ {0}))
+        (Set.univ : Set ℕ) (1 * (({0} : Finset ℕ).card + 1) ^ 1) := by
+  have h0 : (DclSystem.ofPerm ℕ).dclSupp (0 : ℕ) ⊆ {0} :=
+    (DclSystem.ofPerm ℕ).dclSupp_subset_of_isClosed
+      (fun u hu v hv => Finset.mem_singleton.mp hv ▸ hu)
+      (fun _ hπ => hπ (Finset.mem_singleton_self 0))
+  refine ⟨Finset.sdiff_eq_empty_iff_subset.mpr h0, ?_⟩
+  have hOrb0 : HasAtMostOrbits (dclFixing (Equiv.Perm ℕ) (∅ : Finset ℕ)) (Set.univ : Set ℕ) 1 :=
+    ⟨{0}, le_rfl, fun _ _ => Set.mem_univ _, fun n _ =>
+      ⟨0, Finset.mem_singleton_self 0,
+        ⟨Equiv.swap 0 n, mem_dclFixing_iff.mpr fun _ h => absurd h (Finset.notMem_empty _)⟩,
+        Equiv.swap_apply_left 0 n⟩⟩
+  refine (DclSystem.ofPerm ℕ).hasAtMostOrbits_add_constants {0}
+    (DclSystem.ofPerm ℕ).isClosed_empty
+    (fun u hu v hv => Finset.mem_singleton.mp hv ▸ hu)
+    (fun _ _ _ => Set.mem_univ _) hOrb0 fun n _ => ?_
+  have hsub : (DclSystem.ofPerm ℕ).dclSupp n ⊆ {n} :=
+    (DclSystem.ofPerm ℕ).dclSupp_subset_of_isClosed
+      (fun u hu v hv => Finset.mem_singleton.mp hv ▸ hu)
+      (fun _ hπ => hπ (Finset.mem_singleton_self n))
+  simpa using (Finset.card_le_card hsub).trans (by simp)
+
+open scoped Classical in
+/-- Direct check of `splits_support_card_le` and `hasAtMostOrbits_splits` on `ℱ = range singDcl ∪
+range complSingDcl`. -/
+example :
+    let ℱ : Set (DclFSSet (Equiv.Perm ℕ) ℕ ℕ) :=
+      Set.range singDcl ∪ Set.range complSingDcl
+    HasAtMostOrbits (Equiv.Perm ℕ)
+      {p : Set ℕ × Set ℕ | IsSplit (DclFSSet.carrier '' ℱ) p.1 p.2}
+      (dclSplitOrbitBound (DclSystem.ofPerm ℕ).univBound 2 1) ∧
+      ∃ S : Finset ℕ, S.card ≤ splitSupportBound 2 2 1 ∧
+        MulAction.Supports (Equiv.Perm ℕ) (S : Set ℕ) ({0} : Set ℕ) := by
+  intro ℱ
+  have hℱinv : ∀ π : Equiv.Perm ℕ, ∀ {F}, F ∈ ℱ → π • F ∈ ℱ := by
+    rintro π _ (⟨n, rfl⟩ | ⟨n, rfl⟩)
+    · exact Or.inl ⟨π • n, (singDcl_smul π n).symm⟩
+    · exact Or.inr ⟨π • n, (complSingDcl_smul π n).symm⟩
+  have hOrb1 : HasAtMostOrbits (Equiv.Perm ℕ) (Set.range singDcl) 1 :=
+    ⟨{singDcl 0}, le_rfl, fun _ h => Finset.mem_singleton.mp h ▸ ⟨0, rfl⟩, by
+      rintro _ ⟨n, rfl⟩
+      refine ⟨singDcl 0, Finset.mem_singleton_self _, Equiv.swap 0 n, ?_⟩
+      change Equiv.swap 0 n • singDcl 0 = singDcl n
+      rw [singDcl_smul]
+      exact congrArg singDcl (Equiv.swap_apply_left 0 n)⟩
+  have hOrb2 : HasAtMostOrbits (Equiv.Perm ℕ) (Set.range complSingDcl) 1 :=
+    ⟨{complSingDcl 0}, le_rfl, fun _ h => Finset.mem_singleton.mp h ▸ ⟨0, rfl⟩, by
+      rintro _ ⟨n, rfl⟩
+      refine ⟨complSingDcl 0, Finset.mem_singleton_self _, Equiv.swap 0 n, ?_⟩
+      change Equiv.swap 0 n • complSingDcl 0 = complSingDcl n
+      rw [complSingDcl_smul]
+      exact congrArg complSingDcl (Equiv.swap_apply_left 0 n)⟩
+  have hℱorb : HasAtMostOrbits (Equiv.Perm ℕ) ℱ 2 := hOrb1.union hOrb2
+  have hℱdim : ∀ F ∈ ℱ, ((DclSystem.ofPerm ℕ).dclSupp F).card ≤ 1 := by
+    rintro _ (⟨n, rfl⟩ | ⟨n, rfl⟩)
+    · exact (Finset.card_le_card ((DclSystem.ofPerm ℕ).dclSupp_subset_of_isClosed
+        (T := {n}) (fun u hu v hv => Finset.mem_singleton.mp hv ▸ hu)
+        (DclFSSet.supports_iff_carrier.mpr fun π hπ => by
+          have := congrArg DclFSSet.carrier (singDcl_smul π n)
+          simpa [hπ (Finset.mem_singleton_self n)] using this))).trans (by simp)
+    · exact (Finset.card_le_card ((DclSystem.ofPerm ℕ).dclSupp_subset_of_isClosed
+        (T := {n}) (fun u hu v hv => Finset.mem_singleton.mp hv ▸ hu)
+        (DclFSSet.supports_iff_carrier.mpr fun π hπ => by
+          have := congrArg DclFSSet.carrier (complSingDcl_smul π n)
+          simpa [hπ (Finset.mem_singleton_self n)] using this))).trans (by simp)
+  have hsp : IsSplit (DclFSSet.carrier '' ℱ) ({0} : Set ℕ) ({0}ᶜ : Set ℕ) := by
+    refine ⟨Set.union_compl_self _, disjoint_compl_right,
+      ⟨{({0} : Set ℕ)}, ?_, ?_⟩, ⟨{({0}ᶜ : Set ℕ)}, ?_, ?_⟩⟩
+    · intro A hA
+      rw [Finset.mem_coe, Finset.mem_singleton] at hA; subst hA
+      exact ⟨singDcl 0, Or.inl ⟨0, rfl⟩, rfl⟩
+    · simp
+    · intro A hA
+      rw [Finset.mem_coe, Finset.mem_singleton] at hA; subst hA
+      exact ⟨complSingDcl 0, Or.inr ⟨0, rfl⟩, rfl⟩
+    · simp
+  obtain ⟨S, -, hSc, hSU, -⟩ :=
+    (DclSystem.ofPerm ℕ).splits_support_card_le hℱinv hℱorb hℱdim hsp
+  exact ⟨(DclSystem.ofPerm ℕ).hasAtMostOrbits_splits hℱinv hℱorb hℱdim, S, hSc, hSU⟩
 
 end Cslib.Nominal.ImaginarySplitsTests

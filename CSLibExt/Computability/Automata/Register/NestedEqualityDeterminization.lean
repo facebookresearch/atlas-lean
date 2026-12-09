@@ -22,14 +22,13 @@ import Mathlib.Tactic.Ring
 
 Section 9 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021) conjectures that Theorem 1 (`NRA ∩ co-NRA =
 DRA` for multi-register nondeterministic automata without guessing) extends from equality atoms to
-oligomorphic `ω`-stable atoms, naming the nested equality atoms `(ℕ², =₁, =)` of Section 2 as the
-primary concrete instance.
+oligomorphic `ω`-stable atoms, such as the nested equality atoms `(ℕ², =₁, =)` of Section 2.
 
 Combining the two-sorted imaginary support system `dclSystem_nestedEq` (`NestedEqualitySplits`),
 the abstract `DclSystem` split bounds (`ImaginarySplits`), and homogeneous bounded-subsupport
-Myhill–Nerode synthesis (`HomogeneousSynthesis`, `NestedEqualitySynthesis`), this module resolves
-that conjecture positively for nested equality atoms, both qualitatively and with explicit
-elementary register and control-state bounds:
+Myhill–Nerode synthesis (`HomogeneousSynthesis`, `NestedEqualitySynthesis`), this module confirms
+that conjecture for nested equality atoms, both qualitatively and with explicit elementary register
+and control-state bounds:
 
 * `hasAtMostOrbits_nerodeClass_of_complementary_nras_nestedEq`: explicit elementary orbit bound
   `nestedNerodeOrbitBound` and real pair-support bound on every Myhill–Nerode class of `L` when `L`
@@ -63,22 +62,27 @@ automata with `(n₁, r₁)` and `(n₂, r₂)` states and registers over nested
 def nestedPairOrbitBound (n₁ r₁ n₂ r₂ : ℕ) : ℕ :=
   n₁ * (r₁ * r₁ + 1) ^ r₁ + n₂ * (r₂ * r₂ + 1) ^ r₂
 
-/-- Explicit elementary upper bound on the number of `RelAut`-orbits of Myhill–Nerode classes for
-complementary `(n₁, r₁)`- and `(n₂, r₂)`-register automata over nested equality atoms. -/
+/-- The bound `dclSplitOrbitBound (fun N => N + N * N) l d` with
+`l := nestedPairOrbitBound n₁ r₁ n₂ r₂` and `d := 2 * max r₁ r₂`;
+`hasAtMostOrbits_nerodeClass_of_complementary_nras_nestedEq` shows it bounds the number of
+`RelAut`-orbits of Myhill–Nerode classes. -/
 def nestedNerodeOrbitBound (n₁ r₁ n₂ r₂ : ℕ) : ℕ :=
   let l := nestedPairOrbitBound n₁ r₁ n₂ r₂
   let d := 2 * max r₁ r₂
   dclSplitOrbitBound (fun N => N + N * N) l d
 
-/-- Explicit elementary register budget `max 1 (splitSupportBound (2 * d) l d)` for the
-synthesized deterministic register automaton over nested equality atoms. -/
+/-- Elementary register budget `max 1 (splitSupportBound (2 * d) l d)` with
+`l := nestedPairOrbitBound n₁ r₁ n₂ r₂` and `d := 2 * max r₁ r₂` for the synthesized deterministic
+register automaton over nested equality atoms. -/
 def nestedDetRegisterBound (n₁ r₁ n₂ r₂ : ℕ) : ℕ :=
   let l := nestedPairOrbitBound n₁ r₁ n₂ r₂
   let d := 2 * max r₁ r₂
   max 1 (splitSupportBound (2 * d) l d)
 
-/-- Explicit elementary control-state bound `K * (4 * r² + 1) ^ (2 * r)` for the synthesized
-deterministic register automaton over nested equality atoms. -/
+/-- Elementary control-state bound
+`nestedNerodeOrbitBound n₁ r₁ n₂ r₂ * (4 * r * r + 1) ^ (2 * r)` with
+`r := nestedDetRegisterBound n₁ r₁ n₂ r₂`, shown by `exists_dra_of_complementary_nras_nestedEq` to
+bound the states of the synthesized deterministic register automaton. -/
 def nestedDetStateBound (n₁ r₁ n₂ r₂ : ℕ) : ℕ :=
   let K := nestedNerodeOrbitBound n₁ r₁ n₂ r₂
   let r := nestedDetRegisterBound n₁ r₁ n₂ r₂
@@ -86,12 +90,12 @@ def nestedDetStateBound (n₁ r₁ n₂ r₂ : ℕ) : ℕ :=
 
 /-! ### Orbit-finiteness and bounded supports of Myhill–Nerode classes -/
 
-/-- **Explicit Myhill–Nerode orbit and support bounds over nested equality atoms.** Given
-complementary multi-register NRAs `A` (`r₁` registers) and `B` (`r₂` registers) over
-`(Atom₁ × Atom₂, =₁, =)` with `Atom₁` and `Atom₂` infinite, the Myhill–Nerode quotient of `L` has
-at most `nestedNerodeOrbitBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂` orbits, and every Myhill–Nerode
-class admits a real pair support of size at most `nestedDetRegisterBound (Nat.card Q₁) r₁
-(Nat.card Q₂) r₂`. -/
+/-- **Explicit Myhill–Nerode orbit and support bounds over nested equality atoms.** Let `Atom₁` and
+`Atom₂` be infinite and `Q₁`, `Q₂` finite. If NRAs `A` (`r₁` registers) and `B` (`r₂` registers)
+over `(Atom₁ × Atom₂, =₁, =)` recognize `L` and `Lᶜ`, then `L` is equivariant, its Myhill–Nerode
+quotient has at most `nestedNerodeOrbitBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂` orbits, and every
+Myhill–Nerode class admits a real pair support of size at most
+`nestedDetRegisterBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂`. -/
 theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_nestedEq
     {Atom₁ Atom₂ S Q₁ Q₂ : Type*} [Infinite Atom₁] [Infinite Atom₂]
     [Finite Q₁] [Finite Q₂] {r₁ r₂ : ℕ} {L : Language (S × (Atom₁ × Atom₂))}
@@ -264,8 +268,10 @@ theorem hasAtMostOrbits_nerodeClass_of_complementary_nras_nestedEq
   rw [htoSplit_eqv]
   exact hPU g hg
 
-/-- **Orbit-finiteness of the Myhill–Nerode quotient for complementary multi-register NRAs over
-nested equality atoms.** -/
+/-- **Orbit-finiteness of the Myhill–Nerode quotient over nested equality atoms.** Let `Atom₁` and
+`Atom₂` be infinite and `Q₁`, `Q₂` finite. If NRAs `A` (`r₁` registers) and `B` (`r₂` registers)
+over `(Atom₁ × Atom₂, =₁, =)` recognize `L` and `Lᶜ`, then `L` is equivariant and its
+Myhill–Nerode quotient is orbit-finite. -/
 theorem orbitFinite_nerodeClass_of_complementary_nras_nestedEq
     {Atom₁ Atom₂ S Q₁ Q₂ : Type*} [Infinite Atom₁] [Infinite Atom₂]
     [Finite Q₁] [Finite Q₂] {r₁ r₂ : ℕ} {L : Language (S × (Atom₁ × Atom₂))}
@@ -278,9 +284,9 @@ theorem orbitFinite_nerodeClass_of_complementary_nras_nestedEq
   obtain ⟨hL, hOrb, -⟩ := hasAtMostOrbits_nerodeClass_of_complementary_nras_nestedEq A B hAL hBL
   refine ⟨hL, (orbitFinite_iff_exists_hasAtMostOrbits fun _ => Set.smul_set_univ).mpr ⟨_, hOrb⟩⟩
 
-/-! ### Resolution of the Section 9 Conjecture for nested equality atoms -/
+/-! ### Section 9 Conjecture for nested equality atoms -/
 
-/-- **Section 9 Conjecture for nested equality atoms `(Atom₁ × Atom₂, =₁, =)`** (resolving the
+/-- **Section 9 Conjecture for nested equality atoms `(Atom₁ × Atom₂, =₁, =)`** (confirming the
 conjecture of Klin, Lasota, and Toruńczyk, FoSSaCS 2021, Section 9, for nested equality atoms):
 when `Atom₁` and `Atom₂` are infinite and the label set `S` is finite, if a data language `L` and
 its complement `Lᶜ` are both recognized by nondeterministic register automata (with arbitrary
@@ -300,9 +306,11 @@ theorem nra_and_coNra_imp_dra_nestedEq
     (draRecognizable_iff_orbitFinite_nerodeClass_nestedEq hEqv).mpr hOF
   exact ⟨hDRA, hDRA.compl⟩
 
-/-- **Characterization `DRA = NRA ∩ co-NRA` over nested equality atoms `(Atom₁ × Atom₂, =₁, =)`**
-(resolving the Section 9 Conjecture of Klin, Lasota, and Toruńczyk, FoSSaCS 2021, for nested
-equality atoms). -/
+/-- **`DRA = NRA ∩ co-NRA` over nested equality atoms `(Atom₁ × Atom₂, =₁, =)`** (the Section 9
+Conjecture of Klin, Lasota, and Toruńczyk, FoSSaCS 2021, for nested equality atoms): when `Atom₁`
+and `Atom₂` are infinite and `S` is finite, a data language `L` is recognized by a syntactic
+deterministic register automaton if and only if both `L` and `Lᶜ` are recognized by
+nondeterministic register automata (with arbitrary numbers of registers, without guessing). -/
 theorem draRecognizable_iff_nra_and_coNra_nestedEq
     {Atom₁ Atom₂ S : Type*} [Infinite Atom₁] [Infinite Atom₂] [Finite S]
     {L : Language (S × (Atom₁ × Atom₂))} :
@@ -313,8 +321,9 @@ theorem draRecognizable_iff_nra_and_coNra_nestedEq
     fun ⟨hL, hLc⟩ => (nra_and_coNra_imp_dra_nestedEq hL hLc).1⟩
 
 /-- **Section 9 Conjecture for `(ℕ × ℕ, =₁, =)`** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021,
-Sections 2 and 9): for any finite label set `S`, `NRA ∩ co-NRA = DRA` holds over `(ℕ × ℕ, =₁, =)`
-for arbitrary register counts without guessing. -/
+Sections 2 and 9): for a finite label set `S`, if `L` and `Lᶜ` are recognized by nondeterministic
+register automata over `(ℕ × ℕ, =₁, =)` (arbitrary register counts, without guessing), then both
+`L` and `Lᶜ` are recognized by syntactic deterministic register automata. -/
 theorem nra_and_coNra_imp_dra_nestedEq_nat
     {S : Type*} [Finite S] {L : Language (S × (ℕ × ℕ))}
     (hL : IsNRARecognizable (nestedEqStructure ℕ ℕ) L)
@@ -323,7 +332,10 @@ theorem nra_and_coNra_imp_dra_nestedEq_nat
       IsDRARecognizable (nestedEqStructure ℕ ℕ) Lᶜ :=
   nra_and_coNra_imp_dra_nestedEq hL hLc
 
-/-- **Characterization `DRA = NRA ∩ co-NRA` over `(ℕ × ℕ, =₁, =)`.** -/
+/-- **`DRA = NRA ∩ co-NRA` over `(ℕ × ℕ, =₁, =)`.** For a finite label set `S`, a data language
+`L` over `S × (ℕ × ℕ)` is recognized by a syntactic deterministic register automaton if and only if
+both `L` and `Lᶜ` are recognized by nondeterministic register automata (with arbitrary numbers of
+registers, without guessing). -/
 theorem draRecognizable_iff_nra_and_coNra_nestedEq_nat
     {S : Type*} [Finite S] {L : Language (S × (ℕ × ℕ))} :
     IsDRARecognizable (nestedEqStructure ℕ ℕ) L ↔
@@ -372,9 +384,10 @@ private theorem optAtomsNested_smul {G Atom : Type*} [Group G] [MulAction G Atom
 
 /-- **Quantitative multi-register determinization over nested equality atoms.** Given concrete
 complementary NRAs `A` (`r₁` registers) and `B` (`r₂` registers) over `(Atom₁ × Atom₂, =₁, =)`
-with `Atom₁` and `Atom₂` infinite and `S` finite, there exists an equivalent syntactic deterministic
-register automaton using `nestedDetRegisterBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂` registers and at
-most `nestedDetStateBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂` control states. -/
+with `Atom₁` and `Atom₂` infinite, `S` finite, and finite state types `Q₁` and `Q₂`, some syntactic
+deterministic register automaton on states `Fin n` recognizes `L`, using
+`nestedDetRegisterBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂` registers and
+`n ≤ nestedDetStateBound (Nat.card Q₁) r₁ (Nat.card Q₂) r₂` control states. -/
 theorem exists_dra_of_complementary_nras_nestedEq
     {Atom₁ Atom₂ S Q₁ Q₂ : Type*} [Infinite Atom₁] [Infinite Atom₂] [Finite S]
     [Finite Q₁] [Finite Q₂] {r₁ r₂ : ℕ} {L : Language (S × (Atom₁ × Atom₂))}
