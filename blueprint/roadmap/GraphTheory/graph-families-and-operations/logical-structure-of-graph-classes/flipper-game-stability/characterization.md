@@ -1,6 +1,6 @@
 # The Flipper game characterization
 
-A class $\mathcal C$ of simple undirected graphs is monadically stable if and only if, for every $r\in\mathbb N$, there is a $k\in\mathbb N$ such that on every $G\in\mathcal C$ Flipper has a strategy to win the radius-$r$ game within $k$ rounds. The bound may depend on $\mathcal C$ and $r$, but not on $G$ or Localizer's choices.
+A class $\mathcal C$ of simple undirected graphs is monadically stable if and only if, for every $r\in\mathbb N$, there is a $k\in\mathbb N$ such that on every nonempty graph $G\in\mathcal C$ Flipper has a strategy to win the radius-$r$ game within $k$ rounds. The bound may depend on $\mathcal C$ and $r$, but not on $G$ or Localizer's choices.
 
 In particular the equivalence holds for hereditary classes (classes closed under taking induced subgraphs). The theorem does not require the class to be hereditary.
 

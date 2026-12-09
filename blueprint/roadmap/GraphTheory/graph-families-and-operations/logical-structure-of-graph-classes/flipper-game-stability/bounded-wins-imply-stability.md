@@ -1,6 +1,6 @@
 # Bounded Flipper wins imply monadic stability
 
-Suppose that for every $r\in\mathbb N$ there is a $k\in\mathbb N$ such that Flipper can win the radius-$r$ game within $k$ rounds on every graph in a class $\mathcal C$. Then $\mathcal C$ is monadically stable. In contrapositive form, for a class that is not monadically stable there is **one fixed radius** at which, for every proposed round bound, some graph in the class admits no Flipper strategy meeting that bound.
+Suppose that for every $r\in\mathbb N$ there is a $k\in\mathbb N$ such that Flipper can win the radius-$r$ game within $k$ rounds on every nonempty graph in a class $\mathcal C$. Then $\mathcal C$ is monadically stable. In contrapositive form, for a class that is not monadically stable there is **one fixed radius** at which, for every proposed round bound, some nonempty graph in the class admits no Flipper strategy meeting that bound.
 
 A semi-induced half-graph of order $n$ has two disjoint sequences of vertices $a_1,\ldots,a_n$ and $b_1,\ldots,b_n$ with $a_i b_j$ an edge exactly when $i<j$; edges within either sequence do not matter. Arbitrarily large such half-graphs witness instability of the edge relation. This is one obstruction, not the whole converse: a first-order formula in a unary expansion, rather than adjacency itself, can witness instability.
 

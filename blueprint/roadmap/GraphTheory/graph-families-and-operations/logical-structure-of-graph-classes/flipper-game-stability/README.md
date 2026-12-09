@@ -1,6 +1,6 @@
 # The Flipper game and monadic stability
 
-A class of graphs is monadically stable exactly when, for each fixed radius, Flipper can force the game down to one vertex in a number of rounds bounded across the class. This includes hereditary classes; closure under induced subgraphs is not a hypothesis.
+A class of graphs is monadically stable exactly when, for each fixed radius, there is a round bound within which Flipper can force a single vertex to remain on every nonempty graph in the class. This includes hereditary classes; closure under induced subgraphs is not a hypothesis.
 
 ## Idea
 
