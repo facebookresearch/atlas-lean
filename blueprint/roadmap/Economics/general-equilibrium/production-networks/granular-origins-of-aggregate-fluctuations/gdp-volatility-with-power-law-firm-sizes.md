@@ -1,6 +1,6 @@
 # GDP volatility with power-law firm sizes
 
-In the islands economy of [GDP volatility in an islands economy](gdp-volatility-in-an-islands-economy.md), let all firms have volatility $\sigma$. Let the sizes $S_1, S_2, \dots$ be i.i.d. with $\Pr(S > x) = ax^{-\zeta}$ for $x \ge a^{1/\zeta}$, where $a > 0$ and $\zeta \ge 1$. Let $h_N$ be the Herfindahl root of the first $N$ firms.
+In the islands economy of [GDP volatility in an islands economy](gdp-growth-volatility-in-an-islands-economy.md), let all firms have volatility $\sigma$. Let the sizes $S_1, S_2, \dots$ be i.i.d. with $\Pr(S > x) = ax^{-\zeta}$ for $x \ge a^{1/\zeta}$, where $a > 0$ and $\zeta \ge 1$. Let $h_N$ be the Herfindahl root of the first $N$ firms.
 
 **Theorem.** There are nondegenerate random variables $v_\zeta$, not depending on $N$ or $\sigma$, such that, in distribution as $N \to \infty$:
 
@@ -11,11 +11,13 @@ When $\zeta > 2$, $\sqrt N\,h_N$ converges almost surely to the constant $E[S^2]
 
 ## Depends on
 
-- [GDP volatility in an islands economy](gdp-volatility-in-an-islands-economy.md)
+- [GDP growth volatility in an islands economy](gdp-growth-volatility-in-an-islands-economy.md)
+- [Herfindahl root under i.i.d. firm sizes](herfindahl-root-under-i-i-d-firm-sizes.md)
 
 ## Proof depends on
 
-- [GDP volatility in an islands economy](gdp-volatility-in-an-islands-economy.md)
+- [GDP growth volatility in an islands economy](gdp-growth-volatility-in-an-islands-economy.md)
+- [Herfindahl root under i.i.d. firm sizes](herfindahl-root-under-i-i-d-firm-sizes.md)
 - [Regularly varying tails lie in a stable domain of attraction](../../../../Probability/infinite-divisibility-regular-variation/stable-distributions-and-domains-of-attraction/in-domain-of-attraction-index-of-regularly-varying-tail.md)
 - [Karamata's integral theorem](../../../../Probability/infinite-divisibility-regular-variation/regular-variation/karamata-integral.md)
 
@@ -35,7 +37,7 @@ A proof must:
     - for $1 < \zeta < 2$, the mean is finite and $\frac1N\sum_iS_i \to E[S]$;
     - for $\zeta = 1$, the truncated mean grows like $a\ln N$, so $\sum_iS_i/(aN\ln N) \to 1$ in probability;
 - combine the joint convergence of numerator and denominator by Slutsky's lemma;
-- for $\zeta > 2$, apply part 2 of [GDP volatility in an islands economy](gdp-volatility-in-an-islands-economy.md).
+- for $\zeta > 2$, apply part 2 of [GDP volatility in an islands economy](gdp-growth-volatility-in-an-islands-economy.md).
 
 The page assumes $\zeta > 2$ for the thin-tailed case; the source states equation (11), $\sigma_{GDP} \sim v_\zeta\,\sigma/N^{1/2}$, "for $\zeta \ge 2$".
 

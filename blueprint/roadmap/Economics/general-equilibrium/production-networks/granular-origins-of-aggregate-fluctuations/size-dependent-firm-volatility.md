@@ -1,6 +1,6 @@
 # Size-dependent firm volatility
 
-In the islands economy of [GDP volatility in an islands economy](gdp-volatility-in-an-islands-economy.md), let the sizes be i.i.d. with $\Pr(S > x) = x^{-\zeta}$ for $x \ge 1$, with $\zeta \ge 1$. Let a firm of size $S$ have volatility $\sigma_{\mathrm{Firm}}(S) = kS^{-\alpha}$, with $k > 0$ and $0 < \alpha < 1$. Let the shocks $\varepsilon_i$ be i.i.d., independent of the sizes, symmetric, with variance $1$ and $E|\varepsilon_1|^p < \infty$ for some $p > \max\{2, \zeta/(1-\alpha)\}$, and assume $\zeta \ne 2(1-\alpha)$. Set
+In the islands economy of [GDP volatility in an islands economy](gdp-growth-volatility-in-an-islands-economy.md), let the sizes be i.i.d. with $\Pr(S > x) = x^{-\zeta}$ for $x \ge 1$, with $\zeta \ge 1$. Let a firm of size $S$ have volatility $\sigma_{\mathrm{Firm}}(S) = kS^{-\alpha}$, with $k > 0$ and $0 < \alpha < 1$. Let the shocks $\varepsilon_i$ be i.i.d., independent of the sizes, symmetric, with variance $1$ and $E|\varepsilon_1|^p < \infty$ for some $p > \max\{2, \zeta/(1-\alpha)\}$, and assume $\zeta \ne 2(1-\alpha)$. Set
 
 $$\alpha' = \min\Bigl(\frac12,\ 1 - \frac{1-\alpha}{\zeta}\Bigr).$$
 
@@ -16,7 +16,8 @@ The source prints equation (13) as $\alpha' = \min\bigl(\frac12,\ 1 + \alpha - \
 
 ## Depends on
 
-- [GDP volatility in an islands economy](gdp-volatility-in-an-islands-economy.md)
+- [GDP growth volatility in an islands economy](gdp-growth-volatility-in-an-islands-economy.md)
+- [Herfindahl root under i.i.d. firm sizes](herfindahl-root-under-i-i-d-firm-sizes.md)
 
 ## Proof depends on
 

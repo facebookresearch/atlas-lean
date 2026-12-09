@@ -9,7 +9,8 @@ GDP volatility from independent firm shocks equals firm volatility times the squ
 ## Statements
 
 - [GDP volatility with power-law firm sizes](gdp-volatility-with-power-law-firm-sizes.md)
-- [GDP volatility in an islands economy](gdp-volatility-in-an-islands-economy.md)
+- [GDP growth volatility in an islands economy](gdp-growth-volatility-in-an-islands-economy.md)
+- [Herfindahl root under i.i.d. firm sizes](herfindahl-root-under-i-i-d-firm-sizes.md)
 - [Size-dependent firm volatility](size-dependent-firm-volatility.md)
 - [Aggregation in a granular economy with comovement](aggregation-in-a-granular-economy-with-comovement.md)
 - [The granular residual maximizes correlation with TFP](the-granular-residual-maximizes-correlation-with-tfp.md)
