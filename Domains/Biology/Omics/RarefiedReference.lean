@@ -20,9 +20,10 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 # A rarefied reference test for compositional counts
 
 The response in each row is its target count after sampling from the target and reference
-categories without replacement. All rows are sampled to the smallest augmented total. The
-implementation sums over hit counts, not individual subsets of reads. Its exact rational
-probability agrees with the product of the row hypergeometric masses.
+categories without replacement. All rows are sampled to the smallest augmented total. A zero
+minimum gives no test. Otherwise the exact rejection probability is the sum over rejected
+response vectors of the product of the row hypergeometric masses for each vector. The
+implementation computes this sum in rational arithmetic without enumerating subsets of reads.
 
 Source: B. Brill, A. Amir and R. Heller, *Testing for differential abundance in compositional
 counts data, with application to microbiome studies*, Ann. Appl. Stat. 16(4) (2022), 2648–2671,
