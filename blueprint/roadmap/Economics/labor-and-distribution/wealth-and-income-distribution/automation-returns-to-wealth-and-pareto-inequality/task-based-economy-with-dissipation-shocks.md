@@ -19,11 +19,13 @@ with $\eta_z > 0$, $\sum_z \eta_z = 1$, automation levels $\alpha_z \in [0, 1)$ 
 
 The wage bill is $\bar w = \sum_z w_z \ell_z$, and the *net capital share* is $\alpha_{\text{net}} = r K/(r K + \bar w)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real functions and an optimization problem; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
