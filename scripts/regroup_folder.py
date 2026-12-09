@@ -32,14 +32,15 @@ The primitive moves entries of FOLDER into a new folder G inside it (docs/BLUEPR
   G's page in the order FOLDER listed them, each item as FOLDER wrote it but for its link; an entry FOLDER does not
   list comes after them, by name, titled by its page's heading; a section of FOLDER's page that this leaves empty
   loses its heading, as the sync drops an empty section (sync_wiki.without_empty_headings);
-- when FOLDER is a field of scripts/taxonomy.json, G is a new subfield: nest adds it to the field's subfields, with
-  --description as its description, and gives the subfield as their place to the placements of the field that place
-  a page it moves (found from the module of the declaration the page's row credits) or name a topic folder it moves,
-  and to every placement of the field sharing their titles, so that the generator and the sync place those modules
-  there; a placement places every page of its modules, so a nest that would move one while the field keeps a page it
-  places is refused, naming those pages: nest them too;
+- when FOLDER is a field or a subfield of scripts/taxonomy.json, G is a new subfield: nest adds it to FOLDER's
+  subfields, with --description as its description (a subfield may hold subfields of its own, at any depth), and
+  gives the subfield as their place to the placements of FOLDER that place a page it moves (found from the module of
+  the declaration the page's row credits) or name a topic folder it moves, and to every placement of FOLDER sharing
+  their titles, so that the generator and the sync place those modules there; a placement places every page of its
+  modules, so a nest that would move one while FOLDER keeps a page it places is refused, naming those pages: nest
+  them too;
 - after it writes, it runs `card_moves.py check --base BASE` and `autoform check blueprint --lean-root .` (the
-  latter as CI runs it, from a checkout without v1/ and Atlas/) and reports both, unless --skip-checks; the ledger
+  latter as CI runs it, from a checkout without v1/) and reports both, unless --skip-checks; the ledger
   check compares with the newest commit of origin/main the branch holds instead of BASE when BASE is older, as CI
   compares a pull request with main.
 
@@ -105,8 +106,8 @@ never rewrites them, and warns that they keep their bytes, which the run reports
 Refusals write nothing: a FOLDER split into parts already, or that is a card, a subject or the roadmap's root, or
 whose folder page is not simple (sync_wiki.simple_page); an entry that does not exist, a page or folder without an
 article id, or G or a new address that exists or that the move ledger records as left (sync_wiki.retired_addresses);
-for nest, a FOLDER that is a subfield or the not-yet-classified field, where the taxonomy has no level for G, and at a
-field, an entry that is a subfield, a G named as a topic the taxonomy places there, or a nest that would split a
+for nest, a FOLDER that is the not-yet-classified field, where the taxonomy has no level for G, and at a field or
+subfield, an entry that is a subfield, a G named as a topic the taxonomy places there, or a nest that would split a
 placement; for parts, a folder of at most 20 entries, or a module folder of at most 120, which generate_wiki leaves
 whole, or a folder page whose own list holds other lines among its items, which the part sections would drop; for
 by-module, a FOLDER that is no topic folder, or whose pages give no module two of them; an empty or multi-line
@@ -280,20 +281,17 @@ def taken_ids() -> set[str]:
 
 def level(folder: str, taxonomy: dict) -> str:
     """What *folder* is in the taxonomy's hierarchy: "subject", "field", "unplaced" (a subject's not-yet-classified
-    folder), "subfield", or "topic" for a topic folder or any folder below one."""
+    folder), "subfield" (at any depth), or "topic" for a topic folder or any folder below one."""
     parts = folder.split("/")
     subject = taxonomy["subjects"].get(parts[0])
     if len(parts) == 1:
         return "subject"
     if subject is None:
         return "topic"
-    fields = {spec["slug"]: spec for spec in subject["fields"]}
-    if len(parts) == 2:
-        if parts[1] == wiki.UNPLACED["slug"]:
-            return "unplaced"
-        return "field" if parts[1] in fields else "topic"
-    if len(parts) == 3 and parts[1] in fields and parts[2] in {sub["slug"] for sub in fields[parts[1]]["subfields"]}:
-        return "subfield"
+    if parts[1:] == [wiki.UNPLACED["slug"]]:
+        return "unplaced"
+    if "/".join(parts[1:]) in {path for path, _ in wiki.taxonomy_folders(subject["fields"])}:
+        return "field" if len(parts) == 2 else "subfield"
     return "topic"
 
 
@@ -635,17 +633,14 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
         if kind == "unplaced":
             raise Refused(f"{folder_path}: the not-yet-classified field holds topics the taxonomy has not placed, so "
                           "it has no subfield to put them in; place their modules in the taxonomy instead")
-        if kind == "subfield":
-            raise Refused(f"{folder_path}: a subfield, below which the taxonomy has no level for a new folder of "
-                          "topics; nest them in a field's new subfield, or regroup their pages inside a topic")
         description = options.description or ""
-        if kind == "field" and not description:
+        if kind in ("field", "subfield") and not description:
             notes.append("taxonomy: the new subfield has no description (--description); the generator reads an "
                          "empty one as no prose")
         group = Group(f"{folder_path}/{slug}", options.title, options.navigation, description=description)
         group.children = folder.ordered(names)
         groups = [group]
-        if kind == "field":
+        if kind in ("field", "subfield"):
             taxonomy_base, taxonomy_text = subfield_taxonomy(folder_path, group, folder, taxonomy, notes)
     elif mode == "parts":
         entries = folder.ordered(list(folder.entries))
@@ -823,18 +818,19 @@ def module_groups(folder: Folder, notes: list[str]) -> list[Group]:
 
 def subfield_taxonomy(field_path: str, group: Group, folder: Folder, taxonomy: dict,
                       notes: list[str]) -> tuple[str, str]:
-    """scripts/taxonomy.json with *group* a new last subfield of the field *field_path*, and placed there every
-    placement of the field that places a page it receives (by the module of the declaration the page's row credits) or
-    names a topic folder it receives (by the slug of its title, as generate_wiki names a topic folder), with every
-    placement of the field that shares one of their titles; refused when one of those also places a page the field
-    keeps."""
-    subject, slug = field_path.split("/")
-    spec = next(spec for spec in taxonomy["subjects"][subject]["fields"] if spec["slug"] == slug)
-    subfields = {sub["slug"] for sub in spec["subfields"]}
+    """scripts/taxonomy.json with *group* a new last subfield of the field or subfield *field_path*, and placed there
+    every placement of *field_path* that places a page it receives (by the module of the declaration the page's row
+    credits) or names a topic folder it receives (by the slug of its title, as generate_wiki names a topic folder),
+    with every placement of *field_path* that shares one of their titles; refused when one of those also places a page
+    *field_path* keeps."""
+    subject, slug = field_path.split("/", 1)
+    spec = dict(wiki.taxonomy_folders(taxonomy["subjects"][subject]["fields"]))[slug]
+    subfields = {sub["slug"] for sub in spec.get("subfields", [])}
     if group.slug in subfields:
         raise Refused(f"{group.path}: the field has that subfield already")
     if nested := sorted(child.name for child in group.children if child.name in subfields):
-        raise Refused(f"{field_path}/{nested[0]}: a subfield, which the taxonomy cannot nest in another")
+        raise Refused(f"{field_path}/{nested[0]}: a subfield, which nest does not move; move it in "
+                      "scripts/taxonomy.json and its folder by hand")
     placements = taxonomy["placements"]
     if clash := sorted(key for key, spot in placements.items()
                        if spot["to"] == field_path and wiki.slugify(spot["title"]) == group.slug):
@@ -911,15 +907,40 @@ def page_modules(rows: dict[str, tuple[int, dict]]) -> dict[str, tuple[str, ...]
 
 
 def with_subfield(text: str, subject: str, field_slug: str, sub: dict) -> str:
-    """*text*, scripts/taxonomy.json, with *sub* the last subfield of the subject's field, written as the file writes a
-    subfield, one line; every other line kept."""
+    """*text*, scripts/taxonomy.json, with *sub* the last subfield of the subject's field or subfield *field_slug*
+    (`field` or `field/subfield/...`), written as the file writes a subfield, one line, the subfields of a subfield
+    inside that line; every other line kept."""
     lines = text.split("\n")
     start = lines.index(f"  {json.dumps(subject, ensure_ascii=False)}: {{")
-    prefix = f'    {{"slug": {json.dumps(field_slug, ensure_ascii=False)}, '
+    field, *below = field_slug.split("/")
+    prefix = f'    {{"slug": {json.dumps(field, ensure_ascii=False)}, '
     at = next(number for number in range(start, len(lines)) if lines[number].startswith(prefix))
     entry = "     " + json.dumps(sub, ensure_ascii=False)
     row = lines[at]
-    if row.endswith('"subfields": []},') or row.endswith('"subfields": []}'):
+    if below:
+        # A subfield's line holds its own subfields: find it among the field's lines and write it again.
+        close = next((number for number in range(at + 1, len(lines)) if lines[number].startswith("    ]}")), at)
+        found = None
+        for number in range(at + 1, close):
+            line = lines[number]
+            comma = line.endswith(",")
+            try:
+                spec = json.loads(line[:-1] if comma else line)
+            except ValueError:
+                continue
+            if isinstance(spec, dict) and spec.get("slug") == below[0]:
+                found = number, spec, comma
+                break
+        if not row.endswith('"subfields": [') or found is None:
+            raise Refused(f"scripts/taxonomy.json: the subfield {subject}/{field}/{below[0]} is not written one line a "
+                          "subfield, so its subfields cannot be added to in place")
+        number, spec, comma = found
+        holder = spec
+        for slug in below[1:]:
+            holder = next(child for child in holder.get("subfields", []) if child["slug"] == slug)
+        holder.setdefault("subfields", []).append(sub)
+        lines[number] = "     " + json.dumps(spec, ensure_ascii=False) + ("," if comma else "")
+    elif row.endswith('"subfields": []},') or row.endswith('"subfields": []}'):
         comma = "," if row.endswith(",") else ""
         lines[at:at + 1] = [row[: row.rindex('"subfields": []}')] + '"subfields": [', entry, "    ]}" + comma]
     elif row.endswith('"subfields": ['):
@@ -931,9 +952,8 @@ def with_subfield(text: str, subject: str, field_slug: str, sub: dict) -> str:
                       "a subfield, so its subfields cannot be added to in place")
     edited = "\n".join(lines)
     before, after = json.loads(text), json.loads(edited)
-    for spec in before["subjects"][subject]["fields"]:
-        if spec["slug"] == field_slug:
-            spec["subfields"].append(sub)
+    holder = dict(wiki.taxonomy_folders(before["subjects"][subject]["fields"]))[field_slug]
+    holder.setdefault("subfields", []).append(sub)
     if before != after:
         raise Refused("scripts/taxonomy.json: adding the subfield would change something else")
     return edited
@@ -2343,8 +2363,8 @@ def main(argv: list[str]) -> int:
         if options.skip_checks:
             writing = False
             return 0
-        if any((wiki.ROOT / name).exists() for name in ("v1", "Atlas")):
-            log("note: v1/ or Atlas/ is checked out; CI runs autoform check without them")
+        if (wiki.ROOT / "v1").exists():
+            log("note: v1/ is checked out; CI runs autoform check without it")
         # The rollback stays armed through the checks: an interrupt or error while they run undoes the apply. A check
         # that runs and fails leaves the regroup in place for its report to be read, and exits 1.
         against = check_base(plan_.base, plan_.published)
