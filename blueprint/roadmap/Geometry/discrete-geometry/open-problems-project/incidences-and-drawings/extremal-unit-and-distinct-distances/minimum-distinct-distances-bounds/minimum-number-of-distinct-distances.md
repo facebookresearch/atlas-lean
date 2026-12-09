@@ -10,18 +10,16 @@ The question asks for upper and lower bounds on $g_d(n)$, particularly when $d=2
 
 ## Depends on
 
-- [Distance set of a finite point set](../../../part-01/distinct-and-unit-distances/distance-set.md).
-- [Minimum number of distinct distances](../../../part-01/distinct-and-unit-distances/minimal-distinct-distances.md): the extremum over sets of a prescribed size.
+- [Distance set of a finite point set](../../../../part-01/distinct-and-unit-distances/distance-set.md).
+- [Minimum number of distinct distances](../../../../part-01/distinct-and-unit-distances/minimal-distinct-distances.md): the extremum over sets of a prescribed size.
 
 ## Proof depends on
 
 The question does not assume any particular bound.
 
-## Expansion
-
-TOPP permits $u=v$; for nonempty $P$ the distance set therefore includes zero. Use this convention when stating bounds.
-
 ## Remarks
+
+TOPP permits $u=v$; for nonempty $P$ the distance set therefore includes zero. The [bounds and their proof outlines](README.md) distinguish this convention from counting positive distances only.
 
 The source's claims beyond the statement above. Guth and Katz (2015, Abstract): “a set of $N$ points in ${\bf R}^2$ has at least $c{N \over \log N}$ distinct distances”.
 
