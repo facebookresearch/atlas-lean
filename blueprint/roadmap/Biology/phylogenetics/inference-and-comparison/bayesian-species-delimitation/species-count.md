@@ -1,3 +1,4 @@
 # Species Count
 
-The number of delimited species is the number of retained internal nodes plus one.
+The species count of a representation, defined as the number of its retained internal nodes
+plus one.
