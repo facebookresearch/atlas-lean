@@ -33,7 +33,7 @@ energy structure prediction”, Algorithms for Molecular Biology 11 (2016), 7, L
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.CandidateSparsificationMFE
+namespace Cslib.Bioinformatics.RNA.CandidateSparsificationMFE
 
 open Cslib.Bioinformatics.RNA.SparseZuker
 
@@ -49,8 +49,10 @@ def wCandidateStarts (V : ℕ → ℕ → α) (j : ℕ) : Finset ℕ :=
 /-- For any closed-pair table `V` and penalties `b,c` in a linearly ordered additive commutative
 monoid with top and any natural right endpoint `j`, the starts `k < j` for which `V + b` on
 `[k,j]` is strictly below `WMᵖ` there, including both unpaired alternatives at cost `c`.
-Table arguments are start and length. Source: Will and Jabbari (2016), Results, WM-candidate
-criterion and candidate lists by right end; `b` charges the retained branch. -/
+Table arguments are start and length.
+
+Source: Will and Jabbari (2016), Results, WM-candidate criterion and candidate lists by right end;
+`b` charges the retained branch. -/
 def wmCandidateStarts (V : ℕ → ℕ → α) (b c : α) (j : ℕ) : Finset ℕ :=
   (Finset.range j).filter fun k => IsWMCandidate V b c k (j + 1 - k)
 
@@ -91,9 +93,11 @@ theorem wCandidateStarts_min (V : ℕ → ℕ → α) (i j : ℕ) (hij : i < j) 
 /-- For any closed-pair table `V` and penalties `b,c` in a linearly ordered additive commutative
 monoid with top and natural `i ≤ j`, minimizing `WM²(i,j-1) + c` and `WM(i,k-1) + (V(k,j) + b)`
 over the stored WM-candidate starts `i < k < j` gives the dense `WM²(i,j)`. At `i = j` the
-prefix is empty; an empty inner minimum is top. Source: Will and Jabbari (2016), Lemma 1,
-multiloop recurrence, with the branch charge as in the proof of Lemma 5; the equality for the
-finite set of absolute start coordinates is derived here from `sparseWM2_eq_fragWM2`. -/
+prefix is empty; an empty inner minimum is top.
+
+Source: Will and Jabbari (2016), Lemma 1, multiloop recurrence, with the branch charge as in the
+proof of Lemma 5; the equality for the finite set of absolute start coordinates is derived here from
+`sparseWM2_eq_fragWM2`. -/
 theorem wmCandidateStarts_min (V : ℕ → ℕ → α) (b c : α) (i j : ℕ) (hij : i ≤ j) :
     min (fragWM2 V b c i (j - i) + c) (((wmCandidateStarts V b c j).filter (i < ·)).inf
       fun k => fragWM V b c i (k - i) + (V k (j + 1 - k) + b)) =
@@ -233,4 +237,4 @@ theorem wmSplit_replacement (V : ℕ → ℕ → α) (b c : α) {i k j : ℕ} (h
     rintro rfl
     exact hn (Finset.mem_filter.mp he).2
 
-end Domains.Biology.Bioinformatics.CandidateSparsificationMFE
+end Cslib.Bioinformatics.RNA.CandidateSparsificationMFE
