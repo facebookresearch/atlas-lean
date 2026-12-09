@@ -10,12 +10,14 @@ $$
 
 The first term measures approximation quality of $V_h$, while the second term measures the nonconforming consistency error (for example, inter-element jump residuals in the Crouzeix–Raviart element or discontinuous Galerkin methods). Unlike Strang's first lemma, which treats variational crimes inside $V_h \subset V$, the second lemma applies whenever $V_h \not\subset V$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Strang's first lemma](../../strang-s-lemma/strang-first-lemma.md)
 - [Céa's lemma, infimum form](../../c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Strang's first lemma](../../strang-s-lemma/strang-first-lemma.md)
 - [Céa's lemma, infimum form](../../c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
