@@ -26,5 +26,5 @@ $$
 
 ## Sources
 
-- D. L. Donoho and M. Elad, *Optimally sparse representation in general (nonorthogonal) dictionaries via $\ell^1$ minimization*, Proceedings of the National Academy of Sciences 100(5) (2003), 2197–2202, Theorems 1–2 and Lemma 1. <https://doi.org/10.1073/pnas.0437847100>
+- D. L. Donoho and M. Elad, *Optimally sparse representation in general (nonorthogonal) dictionaries via $\ell^1$ minimization*, Proceedings of the National Academy of Sciences 100(5) (2003), 2197–2202, Definition 1, Theorem 3, Corollary 1, and Theorems 4–5. <https://doi.org/10.1073/pnas.0437847100>
 - S. Foucart and H. Rauhut, *A Mathematical Introduction to Compressive Sensing*, Birkhäuser, 2013, Section 2.2 (spark) and Section 5.1 (coherence lower bound on spark). <https://doi.org/10.1007/978-0-8176-4948-7>

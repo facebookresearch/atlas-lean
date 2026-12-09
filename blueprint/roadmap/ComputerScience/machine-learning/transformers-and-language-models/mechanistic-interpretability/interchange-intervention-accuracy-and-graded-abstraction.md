@@ -23,4 +23,4 @@ Suppose $d$ satisfies the triangle inequality and is nonexpansive under determin
 ## Sources
 
 - S. Beckers, F. Eberhardt, and J. Y. Halpern, *Approximate causal abstractions*, Proceedings of the 35th Uncertainty in Artificial Intelligence Conference (UAI 2019), PMLR 115, 606–615, Section 3–4. <https://proceedings.mlr.press/v115/beckers20a.html>
-- A. Geiger, D. Ibeling, A. Zur, M. Chaudhary, S. Chauhan, J. Huang, A. Arora, Z. Wu, N. Goodman, C. Potts, and T. Icard, *Causal abstraction: a theoretical foundation for mechanistic interpretability*, Journal of Machine Learning Research 26(83) (2025), 1–64, Section 5 (graded faithfulness). <https://jmlr.org/papers/v26/23-0058.html>
+- A. Geiger, D. Ibeling, A. Zur, M. Chaudhary, S. Chauhan, J. Huang, A. Arora, Z. Wu, N. Goodman, C. Potts, and T. Icard, *Causal abstraction: a theoretical foundation for mechanistic interpretability*, Journal of Machine Learning Research 26(83) (2025), 1–64, Section 2.4 (approximate transformation) and Section 5 (graded faithfulness). <https://jmlr.org/papers/v26/23-0058.html>

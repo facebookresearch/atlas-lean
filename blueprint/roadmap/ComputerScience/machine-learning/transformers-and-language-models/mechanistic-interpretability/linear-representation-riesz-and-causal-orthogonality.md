@@ -8,7 +8,7 @@ Then (Park, Choe, and Veitch, ICML 2024, Lemma 2.4 and Theorems 2.2, 2.5, and 3.
 
 1. **Biorthogonality and interventional steering (Lemma 2.4, Theorem 2.5).** For every $i, j \in \{1, \dots, d\}$, $\langle \bar{\lambda}_{W_i}, \bar{\gamma}_{W_j} \rangle = 0$ whenever $i \ne j$ and $\langle \bar{\lambda}_{W_i}, \bar{\gamma}_{W_i} \rangle > 0$; consequently, adding $\alpha \bar{\lambda}_{W_i}$ to $\lambda(x)$ shifts the log-odds of $W_i$ while leaving every causally separable concept $W_j$ ($j \ne i$) invariant.
 
-2. **Existence of a causal inner product and Riesz unification (Theorem 3.2).** There exists a symmetric positive-definite matrix $M \in \mathbb{R}^{d \times d}$ such that $\langle u, v \rangle_C = u^\top M v$ satisfies $\langle \bar{\gamma}_{W_i}, \bar{\gamma}_{W_j} \rangle_C = 0$ for all $i \ne j$, and the associated Riesz map $u \mapsto M u$ identifies each unembedding direction with a positive scalar multiple of its embedding direction: $\bar{\lambda}_{W_i} \propto M \bar{\gamma}_{W_i}$.
+2. **Riesz unification (Theorem 3.2).** Suppose that for every concept $W$ there are concepts $Z_1, \dots, Z_{d-1}$, each causally separable with $W$, such that $\bar{\gamma}_W, \bar{\gamma}_{Z_1}, \dots, \bar{\gamma}_{Z_{d-1}}$ is a basis of $\mathbb{R}^d$. If $\langle \cdot, \cdot \rangle_C$ is a causal inner product, then the Riesz isomorphism $\bar{\gamma} \mapsto \langle \bar{\gamma}, \cdot \rangle_C$ maps the unembedding representation $\bar{\gamma}_W$ of each concept $W$ to its embedding representation: $\langle \bar{\gamma}_W, \cdot \rangle_C = \bar{\lambda}_W^\top$ (for the canonical representation, $\langle \bar{\gamma}_W, \bar{\gamma}_W \rangle_C = 1$).
 
 ## Depends on
 

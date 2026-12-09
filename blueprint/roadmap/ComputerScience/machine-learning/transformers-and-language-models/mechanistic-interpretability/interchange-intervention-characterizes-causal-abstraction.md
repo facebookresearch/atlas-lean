@@ -14,8 +14,6 @@ $$
 \tau\!\left(\mathcal{L}_{\mathbf{I}_\mathcal{L}}(b)\right) = \mathcal{H}_{\mathbf{I}_\mathcal{H}}(\tau_I(b)).
 $$
 
-When additionally every low-level block value in $\operatorname{Val}(\Pi_Y)$ is realized by some input $s$, (2) is equivalent to exact constructive abstraction across all aligned interventions. Requiring commutation across all aligned variables $V_\mathcal{H}$ (not merely output variables) is essential for the converse direction.
-
 ## Depends on
 
 - [Constructive causal abstraction between structural causal models](constructive-causal-abstraction-between-scms.md)
