@@ -12,9 +12,9 @@ Equivalently, the question asks for the chromatic number of the graph with every
 
 The question does not assume an answer.
 
-## Expansion
+## Remarks
 
-Keep the entire plane as the vertex set. The question imposes no planarity condition on the graph and no measurability condition on the coloring. The published [finite obstruction to four colors](finite-unit-distance-obstruction-to-four-colors.md) and the [seven-color upper bound](../../../part-02/exists-seven-coloring.md) describe separate sides of the question.
+The [finite-witness criterion](finite-witnesses-for-unit-distance-coloring.md) uses the entire plane as the vertex set, with no planarity condition on its unit-distance graph. The [finite obstruction to four colors](finite-unit-distance-obstruction-to-four-colors.md) and the [seven-color upper bound](../../../part-02/exists-seven-coloring.md) describe separate sides of the question.
 
 ## Sources
 
