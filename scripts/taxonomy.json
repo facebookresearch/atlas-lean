@@ -29531,6 +29531,7 @@
   "WantedExt/NumberTheory/MartinetTotallyRealTowersWanted": {"to": "NumberTheory/algebraic-number-theory/discriminants-ramification", "title": "Martinet's totally real towers"},
   "WantedExt/NumberTheory/MaximalUnramifiedValuationWanted": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "p-adic Hodge theory"},
   "WantedExt/NumberTheory/MaynardSmallGapsWanted": {"to": "NumberTheory/distribution-of-primes/prime-gaps-short-intervals", "title": "Bounded gaps between primes"},
+  "WantedExt/NumberTheory/MaynardTaoSieveWeightsWanted": {"to": "NumberTheory/distribution-of-primes/sieve-methods", "title": "Sieve theory and prime gaps"},
   "WantedExt/NumberTheory/MaynardVariationalBoundsWanted": {"to": "NumberTheory/distribution-of-primes/sieve-methods", "title": "GPY–Maynard sieve"},
   "WantedExt/NumberTheory/MazurTorsionWanted": {"to": "NumberTheory/arithmetic-geometry", "title": "Mazur's torsion theorem"},
   "WantedExt/NumberTheory/MellinInverseOesterleKernelsWanted": {"to": "NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms", "title": "Goldfeld Oesterle class number criterion proof"},

@@ -197622,6 +197622,7 @@
 "WantedExt.NumberTheory.MaynardSmallGaps.frequently_nth_prime_add_sub_le_cube_mul_exp": "e61290441d3fdb97",
 "WantedExt.NumberTheory.MaynardSmallGaps.frequently_nth_prime_add_sub_le_of_exists": "436f7c58e020010b",
 "WantedExt.NumberTheory.MaynardSmallGaps.two_le_primeShiftCount_infinite_of_level_ge": "b9da2bc8286df999",
+"WantedExt.NumberTheory.MaynardTaoSieveWeights.maynardTaoSieveWeights": "307664ac098db9c4",
 "WantedExt.NumberTheory.MaynardVariationalBounds.eventually_log_sub_lt_maynardM": "334e5919252e0b4b",
 "WantedExt.NumberTheory.MaynardVariationalBounds.four_lt_maynardM_105": "df26f0b6f5fe2d7e",
 "WantedExt.NumberTheory.MaynardVariationalBounds.two_lt_maynardM_five": "3bbcdc290501e164",
