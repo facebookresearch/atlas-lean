@@ -14,14 +14,12 @@ $$\int_{\mathbb{R}^d} f(x) \overline{E_S g(x)}\,dx = \int_S \widehat{f}(\xi) \ov
 
 Consequently, for exponents $1 \le p, q \le \infty$ with Hölder conjugates $p', q'$, an a priori extension estimate $\|E_S g\|_{L^{p'}(\mathbb{R}^d)} \le C \|g\|_{L^{q'}(S, \sigma)}$ is equivalent to the restriction estimate $\|\widehat{f}|_S\|_{L^q(S, \sigma)} \le C \|f\|_{L^p(\mathbb{R}^d)}$. Canonical models are the unit sphere $\mathbb{S}^{d-1}$ and the truncated paraboloid $\mathbb{P}^{d-1} = \{(\xi', |\xi'|^2) : \xi' \in [-1, 1]^{d-1}\}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fourier transform on the Schwartz space](../fourier-transform/fourier-transform-clm.md)
 - [Hausdorff measure](../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

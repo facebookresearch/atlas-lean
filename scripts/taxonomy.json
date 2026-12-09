@@ -25469,6 +25469,7 @@
   "WantedExt/Analysis/Fourier/AiryKatoSmoothingIdentityWanted": {"to": "Analysis/partial-differential-equations", "title": "Airy equation and Kato smoothing"},
   "WantedExt/Analysis/Fourier/ApproximateIdentityRealWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Approximate identities"},
   "WantedExt/Analysis/Fourier/TorusLogarithmicRemainderWanted": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Brezis–Gallouët inequality on the two-dimensional torus"},
+  "WantedExt/Analysis/FourierExtensionWanted": {"to": "Analysis/harmonic-analysis", "title": "Oscillatory integrals, Fourier restriction, and Kakeya bounds", "folder": "oscillatory-integrals-and-restriction"},
   "WantedExt/Analysis/FractalUncertaintyWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Fractal uncertainty principle"},
   "WantedExt/Analysis/FraenkelAsymmetricCapacityAMR22Problem3018Wanted": {"to": "Analysis/potential-theory", "title": "Capacity and asymmetry"},
   "WantedExt/Analysis/FriedrichsMollifierWanted": {"to": "Analysis/function-spaces", "title": "Sobolev spaces and variational foundations"},
