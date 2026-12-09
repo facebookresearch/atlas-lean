@@ -26077,6 +26077,7 @@
   "WantedExt/Biology/GeneralizedMatrixDecompositionWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Generalized matrix decomposition biplot"},
   "WantedExt/Biology/GeneralizedOaxacaBlinderWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/GeneralizedPropensityScoreSpatialInterferenceWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
+  "WantedExt/Biology/GeneralizedStructureTensorWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue", "folder": "mathematical-biomechanics"},
   "WantedExt/Biology/GenerationIntervalContractionWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Generation interval contraction"},
   "WantedExt/Biology/GenerationReweightingWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
   "WantedExt/Biology/GenerationStructuredBranchingSDEWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},

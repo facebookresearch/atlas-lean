@@ -10,28 +10,6 @@ The **dispersion parameter** and the **generalized structure tensor** of the fam
 
 $$\kappa = \frac{1}{4} \int_0^\pi \rho(\Theta) \sin^3 \Theta \, d\Theta, \qquad \mathbf{H} = \kappa \mathbf{I} + (1 - 3\kappa) \, \mathbf{a}_0 \otimes \mathbf{a}_0 .$$
 
-## Remarks
-
-These remarks are background from the source; they are not part of the definition.
-
-- $\mathbf{H} : \mathbf{I} = 1$.
-
-- The parameter $\kappa$ describes the fibre distribution in an integral sense, its degree of anisotropy. The isotropic
-    distribution, $\rho \equiv 1$, has $\kappa = \tfrac{1}{3}$. In the ideal-alignment limit along $\mathbf{a}_0$, described by the
-    source with a Dirac distribution rather than an integrable density, $\kappa = 0$ and $\mathbf{H} = \mathbf{a}_0 \otimes \mathbf{a}_0$.
-
-- A standard example is the transversely isotropic, $\pi$-periodic von Mises distribution with concentration parameter
-    $b > 0$, normalized as above:
-
-    $$\rho(\Theta) \propto \exp\bigl[ b \bigl( \cos(2\Theta) + 1 \bigr) \bigr] .$$
-
-    As $b \to 0$, $\rho \to 1$, so the isotropic case is the limit $b \to 0$; ideal alignment is the limit $b \to \infty$. For
-    this family the dispersion parameter lies in $[0, \tfrac{1}{3}]$.
-
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - T. C. Gasser, R. W. Ogden and G. A. Holzapfel, "Hyperelastic modelling of arterial layers with distributed collagen fibre orientations", *Journal of the Royal Society Interface* 3 (2006), 15–35, <https://doi.org/10.1098/rsif.2005.0073>:
