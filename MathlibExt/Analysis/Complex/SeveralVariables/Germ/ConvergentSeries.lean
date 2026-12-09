@@ -103,6 +103,17 @@ theorem norm_taylorCoeff_le_of_hasFPowerSeriesOnBall {f : (Fin n → ℂ) → �
         exact card_filter_exponentOf_le k m
     _ = _ := by ring
 
+/-- Shrinking the radius by the factor `max n 1` absorbs a factor `n ^ k`: if `0 ≤ C` and
+`a * ρ ^ k ≤ n ^ k * C`, then `a * (ρ / max n 1) ^ k ≤ C`. -/
+private theorem mul_div_max_pow_le {a C ρ : ℝ} {k : ℕ} (hC : 0 ≤ C)
+    (h : a * ρ ^ k ≤ (n : ℝ) ^ k * C) : a * (ρ / max (n : ℝ) 1) ^ k ≤ C := by
+  rw [div_pow, ← mul_div_assoc, div_le_iff₀ (by positivity)]
+  calc a * ρ ^ k ≤ (n : ℝ) ^ k * C := h
+    _ ≤ max (n : ℝ) 1 ^ k * C := by
+        gcongr
+        exact le_max_left _ _
+    _ = C * max (n : ℝ) 1 ^ k := mul_comm _ _
+
 /-- **Coefficient bound.** The Taylor series at `0` of a function analytic at `0` has a Cauchy
 bound. -/
 theorem hasCauchyBound_taylorSeries {f : (Fin n → ℂ) → ℂ} (hf : AnalyticAt ℂ f 0) :
@@ -111,23 +122,15 @@ theorem hasCauchyBound_taylorSeries {f : (Fin n → ℂ) → ℂ} (hf : Analytic
   obtain ⟨s, hs0, hslt⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hr.radius_pos
   have hs : (0 : ℝ) < s := by exact_mod_cast ENNReal.coe_pos.1 hs0
   obtain ⟨C, -, hp⟩ := p.norm_le_div_pow_of_pos_of_lt_radius hs hslt
-  set N : ℝ := max (n : ℝ) 1
-  have hN : 0 < N := lt_of_lt_of_le one_pos (le_max_right _ _)
-  refine ⟨C, s / N, div_pos hs hN, fun m => ?_⟩
+  have hC : 0 ≤ C := (norm_nonneg _).trans ((hp 0).trans_eq (by simp))
+  refine ⟨C, s / max (n : ℝ) 1, by positivity, fun m => ?_⟩
   set k := m.degree
   rw [coeff_taylorSeries]
-  calc ‖taylorCoeff f m‖ * (s / N) ^ k ≤ (n : ℝ) ^ k * (C / (s : ℝ) ^ k) * (s / N) ^ k := by
+  refine mul_div_max_pow_le hC ?_
+  calc ‖taylorCoeff f m‖ * (s : ℝ) ^ k ≤ (n : ℝ) ^ k * (C / (s : ℝ) ^ k) * (s : ℝ) ^ k := by
         gcongr
         exact (norm_taylorCoeff_le_of_hasFPowerSeriesOnBall hr m).trans (by gcongr; exact hp k)
-    _ = C * ((n : ℝ) / N) ^ k := by
-        have hsk : (s : ℝ) ^ k ≠ 0 := pow_ne_zero _ hs.ne'
-        rw [div_pow, div_pow]
-        field_simp
-    _ ≤ C * 1 := by
-        have hC : 0 ≤ C := (norm_nonneg _).trans ((hp 0).trans_eq (by simp))
-        gcongr
-        exact pow_le_one₀ (by positivity) ((div_le_one hN).2 (le_max_left _ _))
-    _ = C := mul_one C
+    _ = (n : ℝ) ^ k * C := by rw [mul_assoc, div_mul_cancel₀ C (by positivity)]
 
 /-! ### Series with a Cauchy bound converge -/
 
@@ -226,22 +229,12 @@ private theorem norm_formalSeriesOf_mul_pow_le {Φ : MvPowerSeries (Fin n) ℂ} 
 private theorem formalSeriesOf_radius_pos {Φ : MvPowerSeries (Fin n) ℂ}
     (h : HasCauchyBound Φ) : 0 < (formalSeriesOf Φ).radius := by
   obtain ⟨C, r, hr, hbound⟩ := h
-  set N : ℝ := max (n : ℝ) 1
-  have hN : 0 < N := lt_of_lt_of_le one_pos (le_max_right _ _)
   have hC : 0 ≤ C := (mul_nonneg (norm_nonneg _) (pow_nonneg hr.le _)).trans (hbound 0)
-  have hs : 0 < r / N := div_pos hr hN
+  have hs : 0 < r / max (n : ℝ) 1 := by positivity
   refine lt_of_lt_of_le (ENNReal.coe_pos.2 (Real.toNNReal_pos.2 hs)) ?_
   refine (formalSeriesOf Φ).le_radius_of_bound C fun k => ?_
   rw [Real.coe_toNNReal _ hs.le]
-  calc ‖formalSeriesOf Φ k‖ * (r / N) ^ k = ‖formalSeriesOf Φ k‖ * r ^ k * (1 / N) ^ k := by
-        rw [div_eq_mul_one_div r, mul_pow, mul_assoc]
-    _ ≤ (n : ℝ) ^ k * C * (1 / N) ^ k :=
-        mul_le_mul_of_nonneg_right (norm_formalSeriesOf_mul_pow_le hr hbound k) (by positivity)
-    _ = C * ((n : ℝ) / N) ^ k := by rw [div_eq_mul_one_div (n : ℝ), mul_pow]; ring
-    _ ≤ C * 1 := by
-        gcongr
-        exact pow_le_one₀ (by positivity) ((div_le_one hN).2 (le_max_left _ _))
-    _ = C := mul_one C
+  exact mul_div_max_pow_le hC (norm_formalSeriesOf_mul_pow_le hr hbound k)
 
 private theorem formalSeriesOf_apply_single (Φ : MvPowerSeries (Fin n) ℂ) (k : ℕ)
     (a : Fin k → Fin n) :

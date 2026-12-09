@@ -55,7 +55,9 @@ private theorem forcing_set_eq (r k : ℕ) :
   ext N
   simp only [Set.mem_ofPred_eq, forcesProgression_iff, hasProgression_iff]
 
-/-- When a positive forcing size exists, the forcing number is itself the least forcing size. -/
+/-- **Least forcing size.** For `r` colors and progression length `k`, if some positive `N` forces a
+monochromatic `k`-term progression with positive step in `[0, N)` for every coloring `c : ℕ → Fin r`
+(`ForcesProgression r k N`), then `vanDerWaerdenNumber r k` is the least such `N`. -/
 theorem isLeast_forcingSizes {r k : ℕ} (hn : ∃ N, ForcesProgression r k N) :
     IsLeast {N : ℕ | ForcesProgression r k N} (vanDerWaerdenNumber r k) := by
   rw [forcing_set_eq]
@@ -66,7 +68,9 @@ theorem isLeast_forcingSizes {r k : ℕ} (hn : ∃ N, ForcesProgression r k N) :
     rw [forcing_set_eq, he] at hm
     exact (Set.notMem_empty N hm).elim
 
-/-- A positive forcing size bounds the forcing number from above. -/
+/-- **Forcing sizes bound the van der Waerden number.** For `r` colors and progression length `k`,
+if a positive `N` forces a monochromatic `k`-term progression with positive step in `[0, N)` for
+every coloring `c : ℕ → Fin r` (`ForcesProgression r k N`), then `vanDerWaerdenNumber r k ≤ N`. -/
 theorem number_le_of_forces {r k N : ℕ} (hN : ForcesProgression r k N) :
     vanDerWaerdenNumber r k ≤ N :=
   (isLeast_forcingSizes ⟨N, hN⟩).2 hN

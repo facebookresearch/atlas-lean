@@ -19,7 +19,9 @@ where $j_{\infty n} : D_\infty \to D_n$ is the $n$-th projection and $i_{n\infty
 The function-space isomorphism uses this particular lifted system of projections; it is not claimed for arbitrary embedding–projection
 pairs between the same lattices.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Scott's inverse-limit theorem](../../../Order/fixed-points-domain-theory/scott-s-inverse-limit-theorem.md)
 

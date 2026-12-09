@@ -11,17 +11,11 @@ H_{\xi,\beta}(y)=\begin{cases}
 \end{cases}
 $$
 
-## Interpret the branches
+## Expansion
 
-At zero the CDF is zero for every shape. With negative shape the last branch includes the finite upper endpoint; do not evaluate a real power on a negative base. With positive shape there is no finite upper endpoint. Shape zero gives an exponential **excess** CDF, not a Gumbel **maximum** CDF. The formula defines a model, not the empirical distribution of observations above a threshold.
-
-## Depends on
+Statement prerequisites:
 
 - [Distribution functions](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/NonSupersolubleUncomplementedMaximalKourovka15Problem81.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fb6023d64575d485d154bfd7c469b0f2ba49d30bc29deaffcb86f3882cf72239", "rationale": "Moved from WantedExt/GroupTheory/NonSupersolubleUncomplementedMaximalKourovka15Problem81Wanted.lean when the wanted theorem was proved, preserving the names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+    {"path": "MathlibExt/GroupTheory/NonSupersolubleUncomplementedMaximalKourovka15Problem81.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c9a69bf1192d04e4cd7adff7d8a8f79b70a149a752b2a6d5d0ee18d96d890366", "rationale": "Moved from WantedExt/GroupTheory/NonSupersolubleUncomplementedMaximalKourovka15Problem81Wanted.lean when the wanted theorem was proved, preserving the names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: gives a theorem docstring a neutral bold title naming its statement (docstring only)."}
   ]
 }

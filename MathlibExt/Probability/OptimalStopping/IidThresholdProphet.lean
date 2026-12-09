@@ -155,56 +155,29 @@ private theorem integral_max_le_mul_tail [NeZero n] (hX : ∀ i, Measurable (X i
     (hreject : ν.real (Iic t) = 1 - 1 / (n : ℝ)) :
     (∫ ω, Finset.univ.sup' Finset.univ_nonempty (fun i ↦ X i ω) ∂μ) ≤
       (n : ℝ) * (∫ x in Ioi t, x ∂ν) := by
-  let V (ω : Ω) := Finset.univ.sup' Finset.univ_nonempty (fun i ↦ X i ω)
-  let G (i : Fin n) (ω : Ω) := max (X i ω - t) 0
-  have hV : Measurable V := by
-    apply measurable_of_Iic
-    intro x
-    have hset : V ⁻¹' Iic x = ⋂ i, X i ⁻¹' Iic x := by
-      ext ω
-      simp [V, Finset.sup'_le_iff]
-    rw [hset]
-    exact MeasurableSet.iInter fun i ↦ hX i measurableSet_Iic
-  have hVi : Integrable V μ := by
-    refine (integrable_finsetSum Finset.univ (fun i _ ↦ hint i)).mono_nonneg
-      hV.aestronglyMeasurable ?_ ?_
-    · filter_upwards [hpos] with ω hω
-      exact (hω 0).trans (Finset.le_sup' (fun i ↦ X i ω) (Finset.mem_univ 0))
-    · filter_upwards [hpos] with ω hω
-      obtain ⟨i, hi, he⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (fun i ↦ X i ω)
-      exact he.le.trans (Finset.single_le_sum (fun j _ ↦ hω j) hi)
-  have hGi (i : Fin n) : Integrable (G i) μ :=
-    ((hint i).sub (integrable_const t)).sup (integrable_const 0)
-  have hle : (∫ ω, V ω - t ∂μ) ≤ ∫ ω, ∑ i, G i ω ∂μ := by
-    refine integral_mono (hVi.sub (integrable_const t))
-      (integrable_finsetSum Finset.univ (fun i _ ↦ hGi i)) (fun ω ↦ ?_)
-    obtain ⟨i, hi, he⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty (fun i ↦ X i ω)
-    change V ω = X i ω at he
-    rw [he]
-    exact (le_max_left _ _).trans
-      (Finset.single_le_sum (f := fun j ↦ G j ω) (fun _ _ ↦ le_max_right _ _) hi)
+  have h := integral_max_le_threshold_add_excess X hX hint hpos t
   have haccept (i : Fin n) : μ.real (X i ⁻¹' Ioi t) = 1 / (n : ℝ) := by
     rw [← compl_Iic, preimage_compl, measureReal_compl (hX i measurableSet_Iic), probReal_univ,
       ← map_measureReal_apply (hX i) measurableSet_Iic, hlaw i, hreject, sub_sub_cancel]
-  have htail (i : Fin n) : (∫ ω, G i ω ∂μ) = (∫ x in Ioi t, x ∂ν) - t / (n : ℝ) := by
+  have htail (i : Fin n) :
+      (∫ ω, max (X i ω - t) 0 ∂μ) = (∫ x in Ioi t, x ∂ν) - t / (n : ℝ) := by
     let A := X i ⁻¹' Ioi t
     have hA : MeasurableSet A := hX i measurableSet_Ioi
-    have hG : G i = fun ω ↦ A.indicator (X i) ω - A.indicator (fun _ ↦ t) ω := by
+    have hG : (fun ω ↦ max (X i ω - t) 0) =
+        fun ω ↦ A.indicator (X i) ω - A.indicator (fun _ ↦ t) ω := by
       funext ω
       by_cases h : t < X i ω
-      · simp [G, A, h, max_eq_left (sub_nonneg.mpr h.le)]
-      · simp [G, A, h, max_eq_right (sub_nonpos.mpr (le_of_not_gt h))]
+      · simp [A, h, max_eq_left (sub_nonneg.mpr h.le)]
+      · simp [A, h, max_eq_right (sub_nonpos.mpr (le_of_not_gt h))]
     rw [hG, integral_sub ((hint i).indicator hA) ((integrable_const t).indicator hA),
       integral_indicator_const t hA, smul_eq_mul, haccept i,
       integral_tail_indicator (hX i) ν (hlaw i) t]
     ring
-  rw [integral_sub hVi (integrable_const t), integral_const, probReal_univ, one_smul,
-    integral_finsetSum Finset.univ (fun i _ ↦ hGi i)] at hle
-  simp only [htail, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hle
+  simp only [htail, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
   have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
   have hcancel : (n : ℝ) * (t / n) = t := by field_simp
-  rw [mul_sub, hcancel] at hle
-  simpa only [sub_le_sub_iff_right] using hle
+  rw [mul_sub, hcancel] at h
+  linarith
 
 /-- A calibrated fixed threshold for `n` independent nonnegative integrable observations from the
 same law earns at least `1 - (1 - 1/n)^n` times the expected maximum. The one-step rejection
