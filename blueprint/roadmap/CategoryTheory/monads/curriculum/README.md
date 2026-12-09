@@ -84,7 +84,7 @@ A left module over $T$ is a functor $N$ with an action $TN \Rightarrow N$; a rig
 - [Functoriality of the augmented adjunction bar](../functoriality-of-the-augmented-adjunction-bar/README.md)
 - [Two-sided bar constructions in a monoidal category](../two-sided-bar-constructions-in-a-monoidal-catego/README.md)
 
-The homological use of these resolutions, comonadic resolutions and relative derived functors, belongs to homological algebra. See for example [Abelian coalgebras for an additive left exact comonad](../../homological-algebra/resolutions-and-derived-functors/abelian-coalgebras-for-an-additive-left-exact-co/README.md).
+The homological use of these resolutions, comonadic resolutions and relative derived functors, belongs to homological algebra. See for example [Abelian coalgebras for an additive left exact comonad](../../../HomologicalAlgebra/resolutions-and-derived-functors/abelian-coalgebras-for-an-additive-left-exact-co/README.md).
 
 Source for the background on triples: Barr–Wells, Section 3.1.
 

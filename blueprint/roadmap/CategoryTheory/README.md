@@ -27,5 +27,6 @@ Curriculum guides listed on the field pages give prerequisites, a reading sequen
 - [Additive and abelian categories](additive-and-abelian-categories/README.md)
 - [Triangulated categories](triangulated-categories/README.md)
 - [Homological algebra](homological-algebra/README.md)
-- [Condensed mathematics](condensed-mathematics/README.md)
 - [Not yet classified](not-yet-classified/README.md)
+
+For sheaves on the coherent sites of profinite and compact Hausdorff spaces, see [Condensed mathematics](../CondensedMathematics/README.md).

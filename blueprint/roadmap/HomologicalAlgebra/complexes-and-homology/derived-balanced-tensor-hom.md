@@ -19,9 +19,9 @@ conditions.
 
 ## Depends on
 
-- [The derived category](../homotopy-and-derived-categories/derived-category.md)
+- [The derived category](../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
 - [The balanced tensor complex](balanced-tensor-complex.md)
-- [K-flat and K-injective model methods](../homotopy-and-derived-categories/unbounded-resolution-methods.md)
+- [K-flat and K-injective model methods](../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/unbounded-resolution-methods.md)
 
 ## Proof depends on
 

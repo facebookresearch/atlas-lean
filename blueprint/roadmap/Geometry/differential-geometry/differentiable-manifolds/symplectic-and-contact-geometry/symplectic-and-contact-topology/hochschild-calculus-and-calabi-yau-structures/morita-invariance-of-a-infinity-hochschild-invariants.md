@@ -22,13 +22,13 @@ $$
 
 - [Quasi-equivalence invariance of $D^\pi(\mathcal A)$ and split-generation](../a-infinity-structures-and-homological-perturbation/quasi-equivalence-invariance-and-split-generation.md)
 - [Non-commutative calculus on Hochschild cohomology and homology](non-commutative-calculus-on-hochschild-homology-and-cohomology.md)
-- [Derived Hochschild homology, Morita invariance, and excision](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-hochschild-morita-excision.md)
+- [Derived Hochschild homology, Morita invariance, and excision](../../../../../../HomologicalAlgebra/complexes-and-homology/derived-hochschild-morita-excision.md)
 
 ## Proof depends on
 
 - [Quasi-equivalence invariance of $D^\pi(\mathcal A)$ and split-generation](../a-infinity-structures-and-homological-perturbation/quasi-equivalence-invariance-and-split-generation.md)
 - [Non-commutative calculus on Hochschild cohomology and homology](non-commutative-calculus-on-hochschild-homology-and-cohomology.md)
-- [Derived Hochschild homology, Morita invariance, and excision](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-hochschild-morita-excision.md)
+- [Derived Hochschild homology, Morita invariance, and excision](../../../../../../HomologicalAlgebra/complexes-and-homology/derived-hochschild-morita-excision.md)
 
 ## Sources
 

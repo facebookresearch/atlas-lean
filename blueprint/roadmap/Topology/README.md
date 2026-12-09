@@ -31,6 +31,8 @@ Every topological space has a [locale](categorical-topology/README.md#locales) g
 [absolute retracts](general-topology/continuum-theory/absolute-retracts/README.md) belong to continuum theory and
 infinite-dimensional topology.
 
+For the sheaf-theoretic comparison with topological spaces, see [Condensed mathematics](../CondensedMathematics/README.md).
+
 ## Contents
 
 - [General Topology](general-topology/README.md)

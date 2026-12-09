@@ -21,15 +21,15 @@ the obstruction class characterizes the existence of a lift.
 
 ## Depends on
 
-- [The derived category](../homotopy-and-derived-categories/derived-category.md)
+- [The derived category](../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
 - [Cochain complexes](../complexes-and-homology/cochain-complex.md)
 - [The endpoint-fixing Ext-one classification](classification-of-short-exact-extensions-by-ext/classifying-equiv.md)
-- [Exact couples for truncation filtrations](../spectral-sequences/exact-couples.md)
+- [Exact couples for truncation filtrations](../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md)
 
 ## Proof depends on
 
 - [The Hom-cochain comparison with derived Ext](projective-linear-ext-and-derived-category-ext/linear-yoneda-homology-iso-ext.md)
-- [Spectral sequence pages and indexing](../spectral-sequences/pages-and-indexing.md)
+- [Spectral sequence pages and indexing](../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md)
 
 ## Sources
 

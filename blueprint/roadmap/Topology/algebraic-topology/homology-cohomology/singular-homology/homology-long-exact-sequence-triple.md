@@ -23,7 +23,7 @@ A good expansion of this node links each result it uses: Third isomorphism theor
 
 ## Proof depends on
 
-- [Exactness of the six-term segments of the long exact homology sequence](../../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md)
+- [Exactness of the six-term segments of the long exact homology sequence](../../../../HomologicalAlgebra/complexes-and-homology/long-exact-homology-sequence.md)
 - [Short exact sequence of chain complexes of $R$-modules](../../../../Algebra/modules/short-exact-sequence-chain-complexes.md)
 
 ## Sources

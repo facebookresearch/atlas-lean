@@ -25,9 +25,9 @@ ordinary tensor complex computes a derived tensor product.
 
 Statement prerequisites:
 
-- [Modules over a semiring](../../../Algebra/modules/module.md)
+- [Modules over a semiring](../../Algebra/modules/module.md)
 - [Cochain complexes](cochain-complex.md)
-- [The balanced tensor functor](../../../Algebra/categories-of-algebraic-structures/modules/balanced-tensor-functors-on-left-modules/functor.md)
+- [The balanced tensor functor](../../Algebra/categories-of-algebraic-structures/modules/balanced-tensor-functors-on-left-modules/functor.md)
 
 ## Sources
 

@@ -11,4 +11,4 @@ is regular on it raises its projective dimension by one
 starting from $R$, of projective dimension $0$, this gives $n$
 ([`ModuleCat.projectiveDimension_quotient_eq_add_length_of_isWeaklyRegular`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Regular/ProjectiveDimension.lean#L141 "ModuleCat.projectiveDimension_quotient_eq_add_length_of_isWeaklyRegular")). The Koszul complex on
 $x_1, \ldots, x_n$ is a projective resolution of $R/(x_1, \ldots, x_n)$
-([Finite Family Projective Resolution Quotient](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-resolutions-from-weakly-regular-koszu/finite-family-projective-resolution-quot.md)).
+([Finite Family Projective Resolution Quotient](../../../HomologicalAlgebra/resolutions-and-derived-functors/projective-resolutions-from-weakly-regular-koszu/finite-family-projective-resolution-quot.md)).
