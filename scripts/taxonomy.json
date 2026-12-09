@@ -30718,6 +30718,7 @@
   "WantedExt/TheoryOfComputation/CombinatorialSubstitutionWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
   "WantedExt/TheoryOfComputation/IntegerMultiplicationWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Integer multiplication in time O(n log n)"},
   "WantedExt/TheoryOfComputation/IntegerWeightedAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Weighted and counter omega-automata"},
+  "WantedExt/TheoryOfComputation/KRamseyGraphsWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Non-Malleable Extraction, Logarithmic Min-Entropy and Explicit Ramsey Graphs", "folder": "non-malleable-extraction-and-explicit-ramsey-graphs"},
   "WantedExt/TheoryOfComputation/KilledWalkPowerWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Components of Dinur's Proof of the PCP Theorem", "folder": "dinur-proof-components"},
   "WantedExt/TheoryOfComputation/KroneckerCoefficientsWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Border Complexity and Geometric Complexity Theory"},
   "WantedExt/TheoryOfComputation/RealClosedFieldQEWanted": {"to": "Logic/model-theory", "title": "Quantifier elimination for real closed fields"},
