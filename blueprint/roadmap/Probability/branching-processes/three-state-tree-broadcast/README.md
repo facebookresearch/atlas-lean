@@ -5,7 +5,11 @@
 
 - [Three-state broadcast law and multiset observations](three-state-multiset-observation.md)
 
-- [Regular-tree supercritical advantage with the uniform null posterior](regular-tree-supercritical-advantage.md)
+- [Reconstruction advantage as an average of conditional-law distances](advantage-as-mean-conditional-distance.md)
+- [Convergence of the regular-tree advantage to its infimum](regular-tree-advantage-infimum.md)
+- [A score inequality for three-state reconstruction advantage](score-inequality-for-advantage.md)
+- [A depth-uniform lower bound for the regular-tree advantage](regular-tree-advantage-lower-bound.md)
+- [A positive lower bound for the limiting regular-tree advantage](regular-tree-limiting-advantage-bound.md)
 
 - [Poisson-tree supercritical advantage with the uniform null posterior](poisson-tree-supercritical-advantage.md)
 - [Spin](spin.md)
