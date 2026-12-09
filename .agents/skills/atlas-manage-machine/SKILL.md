@@ -15,10 +15,10 @@ finishing a turn, a message, your timer); never wait in a loop.
 
 1. Read your status files, not your memory.
 2. Wake the agent that owns each pull request that changed (a review, a new
-   commit, a failed check, a removal from the merge queue). When a pull
-   request merges or closes, note the result, keep any work that was never
-   pushed, then delete the agent's working copy and stop the processes it
-   started (check that each one is still the agent's before stopping it).
+   commit, a failed check, a drop from a batch). When a pull request merges or
+   closes, note the result, keep any work that was never pushed, then delete the
+   agent's working copy and stop the processes it started (check that each one
+   is still the agent's before stopping it).
 3. Fill free slots: first what the orchestrator asked for; then pull
    requests just marked ready, which reviewers should pick up within minutes;
    then new work from your share.
@@ -63,7 +63,7 @@ successor; agents keep their tasks.
 
 ## Don't
 
-Don't push, close, label or dequeue pull requests yourself unless your
+Don't push, close or label pull requests yourself unless your
 instructions say so, and never work around a tool that refuses. Contact the
 orchestrator only for real problems: setup, access, limits, a tool bug, an
 agent posting something wrong, or a policy question.

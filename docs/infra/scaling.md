@@ -119,8 +119,9 @@ reviewer, a coordinator. Split it, or give each role its own.
 - **Lean and Mathlib bumps.** No saved build matches a bump; one owner and a
   warmed cache help ([version bumps](version-bumps.md)).
 - **Landing.** One failing pull request at landing costs everyone landing with
-  it, so check before landing (`scripts/queue/preflight.py`) and never push to
-  a pull request while it lands.
+  it, so the maintainers check the combined batch before they push it
+  ([Checks on the batch](merging.md#checks-on-the-batch)); never push to a pull
+  request while it lands.
 - **GitHub's limits on one account.** About 5,000 API requests an hour, at
   most 80 content-creating requests a minute and 500 an hour, and 30 searches a
   minute; an account cannot approve its own pull requests. Could help: one

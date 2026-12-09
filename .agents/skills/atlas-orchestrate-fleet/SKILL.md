@@ -28,9 +28,6 @@ pull request keeps each agent's memory small and fresh.
    GitHub writes
    ([GitHub's limits](../../../docs/infra/scaling.md#what-slowed-us-and-what-helped));
    everyone posting from one account shares them.
-7. Write down which of your agents may queue pull requests, within what
-   [CONTRIBUTING.md](../../../CONTRIBUTING.md) and
-   [atlas-merge-queue](../atlas-merge-queue/SKILL.md) allow.
 
 ## Run
 
