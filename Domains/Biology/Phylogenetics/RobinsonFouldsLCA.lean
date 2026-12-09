@@ -39,9 +39,12 @@ Fernández-Baca that compute the distance of trees with the same leaf set from t
 
 The source's trees may have unary nodes ("the term tree refers to a rooted tree"); the hypothesis
 that `S` has no unary node is added here, and the hierarchy `HS` builds it in. Both lemmas fail
-without it: if the root of `S` has the children `c` and the leaf `d`, `c` has the single child
-`u`, and `u` has the leaves `a` and `b` as children, then for `T = ((a, b), d)` we get
-`RF(S, T) = 0`, while `|I(T)| - |I(S)| + 2 |F_T| = 1 - 2 + 0 = -1`.
+without it. For Lemma 1: if the root of `S` has the children `c` and the leaf `d`, `c` has the
+single child `u`, and `u` has the leaves `a` and `b` as children, then for `T = ((a, b), d)` we get
+`RF(S, T) = 0`, while `|I(T)| - |I(S)| + 2 |F_T| = 1 - 2 + 0 = -1`. For Lemma 2: if the root of `S`
+has the single child `u`, and `u` has the leaves `a` and `b` as children, then for `T = (a, b)` the
+cluster `{a, b}` of `u` has as many leaves as the cluster of its least common ancestor in `T`, the
+root of `T`, although `T` has no non-root internal node, so that `f_T(u) = 0`.
 
 In a rooted tree with no unary node, distinct nodes have distinct clusters, every non-root internal
 node has a cluster with at least two elements other than the leaf set, and every such cluster is
