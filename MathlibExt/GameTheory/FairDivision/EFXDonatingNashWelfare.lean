@@ -1195,7 +1195,10 @@ $(2^{1 - 1/n} - 2\varepsilon) \cdot \mathrm{NW}(Z) \le \mathrm{opt}(M)$, the max
 Here EFX is `partialEFXPredicate` for the valuation profile of the additive valuations.
 
 Source's version: Caragiannis, Gravin and Huang state this for positive valuations, with the
-instance and the allocation used here.
+instance and the allocation used here. Two parts are derived here: the case $\varepsilon \ge 1$,
+in which the source's instance would have nonpositive values, and the bound
+$\mathrm{NW}(B) \ge 2^{1 - 1/n}(1 - \varepsilon)$, where the source's step uses a reversed
+Bernoulli inequality.
 
 Source: I. Caragiannis, N. Gravin and X. Huang, *Envy-freeness up to any item with high Nash
 welfare: the virtue of donating items*, Proceedings of the 2019 ACM Conference on Economics and
