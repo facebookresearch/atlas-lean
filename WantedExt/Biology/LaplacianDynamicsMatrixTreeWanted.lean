@@ -19,7 +19,7 @@ public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Domains.Biology.Dynamics.SystemsBiology
-public import Domains.Biology.LaplacianDynamicsMatrixTree
+public import Domains.Biology.Dynamics.LaplacianDynamicsMatrixTree
 
 /-!
 # Laplacian dynamics and matrix-tree steady states of regulatory microstates
@@ -32,17 +32,5 @@ namespace WantedExt.Biology.LaplacianDynamicsMatrixTreeWanted
 open Matrix Finset
 open MathlibExt.Biology.Dynamics.SystemsBiology
 open scoped BigOperators
-
-/-- Every positive-rate edge has a positive-rate reverse edge. -/
-def Reversible {V : Type*} (W : V → V → ℝ) : Prop :=
-  ∀ i j, 0 < W i j → 0 < W j i
-
-/-- A path of `n` positive-rate edges from `r` to `j`, as vertices `v 0, …, v n`. -/
-def IsPath {V : Type*} (W : V → V → ℝ) (r j : V) (n : ℕ) (v : Fin (n + 1) → V) : Prop :=
-  v 0 = r ∧ v (Fin.last n) = j ∧ ∀ k : Fin n, 0 < W (v k.castSucc) (v k.succ)
-
-/-- The detailed-balance product `∏_{k} W(v_k, v_{k+1}) / W(v_{k+1}, v_k)` along a path. -/
-noncomputable def pathWeight {V : Type*} (W : V → V → ℝ) (n : ℕ) (v : Fin (n + 1) → V) : ℝ :=
-  ∏ k : Fin n, W (v k.castSucc) (v k.succ) / W (v k.succ) (v k.castSucc)
 
 end WantedExt.Biology.LaplacianDynamicsMatrixTreeWanted

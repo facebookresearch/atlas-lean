@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.LaplacianDynamicsMatrixTree
+import Domains.Biology.Dynamics.LaplacianDynamicsMatrixTree
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -28,7 +28,7 @@ equilibrium" (Eq. 7), "Non-strongly connected graphs",
 https://doi.org/10.1186/s12915-014-0102-4.
 -/
 
-namespace DomainsTest.Biology.LaplacianDynamicsMatrixTree
+namespace DomainsTest.Biology.Dynamics.LaplacianDynamicsMatrixTree
 
 open Matrix Finset
 open scoped BigOperators
@@ -316,4 +316,4 @@ example : laplacian reducibleRates *ᵥ ![0, 3, 2, -5] = 0 ∧
     h.2.2.2.2.2.2.2.2.2 _ hu _ pairTerminal,
     h.2.2.2.2.2.2.2.2.2 _ hu _ singletonTerminal⟩
 
-end DomainsTest.Biology.LaplacianDynamicsMatrixTree
+end DomainsTest.Biology.Dynamics.LaplacianDynamicsMatrixTree
