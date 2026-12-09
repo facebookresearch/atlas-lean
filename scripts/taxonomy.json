@@ -26871,6 +26871,7 @@
   "WantedExt/Combinatorics/RyserOddExtensionsWanted": {"to": "Combinatorics/extremal-set-theory/hypergraph-colouring-matching", "title": "Counterexamples to Ryser's covering conjecture in odd extension degrees"},
   "WantedExt/Combinatorics/SchurNumbersWanted": {"to": "Combinatorics/ramsey-theory/schur-rado-theorems", "title": "Schur numbers"},
   "WantedExt/Combinatorics/SelfDualInfiniteMatroidsWanted": {"to": "Combinatorics/matroid-theory", "title": "Matroid intersection theorem"},
+  "WantedExt/Combinatorics/SemidefiniteDualityWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Lift-and-project hierarchies, iterative rounding, and SDP paradigms", "folder": "lift-and-project-and-rounding-paradigms"},
   "WantedExt/Combinatorics/Sequences/UnimodalProductsWanted": {"to": "Combinatorics/symmetric-functions-q-analogues", "title": "Unimodal and log-concave sequences"},
   "WantedExt/Combinatorics/ShamirPerfectMatchingThresholdErdosProblem747Wanted": {"to": "Combinatorics/probabilistic-combinatorics", "title": "Shamir's problem"},
   "WantedExt/Combinatorics/SimpleGraph/GraphLimitsWanted": {"to": "GraphTheory/random-graphs", "title": "Graph limits"},

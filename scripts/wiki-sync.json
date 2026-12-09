@@ -105880,6 +105880,7 @@
 "MathlibExt.Combinatorics.ScottishBook179Wanted.littlewoodOffordSharpBound": "b65d4eb50876194b",
 "MathlibExt.Combinatorics.ScottishBook179Wanted.mul_choose_half_sq_le_four_pow": "f680d86a1fee5850",
 "MathlibExt.Combinatorics.ScottishBook9Wanted.finiteSetsCommonElement": "ecc0387ebabe234c",
+"MathlibExt.Combinatorics.SemidefiniteDualityWanted.semidefinite_weak_and_strong_duality": "ba99ed338d8c225d",
 "MathlibExt.Combinatorics.Sequences.Unimodal.IsLogConcave": "1d105edba0fd7bef",
 "MathlibExt.Combinatorics.Sequences.Unimodal.IsUnimodal": "3b5728e577500174",
 "MathlibExt.Combinatorics.Sequences.Unimodal.NoInternalZeros": "ec9205a05c4050bd",
