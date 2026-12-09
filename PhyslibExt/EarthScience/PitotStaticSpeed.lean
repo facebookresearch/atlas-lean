@@ -18,7 +18,7 @@ import PhyslibExt.EarthScience.BernoulliStreamline
 # Ideal incompressible Pitot-static speed
 
 The module `PhyslibExt.EarthScience.PitotStaticSpeed` proves
-`WantedExt.Physics.ideal_incompressible_pitot_static_speed`.
+`PhyslibExt.Physics.ideal_incompressible_pitot_static_speed`.
 It compares the conserved Bernoulli head at a reference point with its limit
 along a stagnating sequence on the same streamline. Positive constant density,
 nonnegative reference speed, the open preconnected streamline and Euler hypotheses,
@@ -27,7 +27,7 @@ speed formula.
 
 ## Main results
 
-- `WantedExt.Physics.ideal_incompressible_pitot_static_speed`:
+- `PhyslibExt.Physics.ideal_incompressible_pitot_static_speed`:
   the pressure identity, square-root formula, nonnegative pressure difference,
   uniqueness among nonnegative speeds, and the equivalence of zero speed and equal pressures.
 
