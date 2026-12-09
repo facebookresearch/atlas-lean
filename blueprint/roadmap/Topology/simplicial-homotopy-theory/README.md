@@ -2,9 +2,10 @@
 
 The simplex category, simplicial and cosimplicial objects, simplicial sets with their standard simplices, horns, boundaries, skeleta and subcomplexes, Kan complexes and quasicategories, nerves and homotopy categories, anodyne extensions, homotopy limits, simplicial homology, geometric realization, the Dold–Kan correspondence and shuffle products; model categories are in [Homotopy Theory](../homotopical-algebra/README.md).
 
+For inner horns as a model of higher categories, see [Quasicategories](../../CategoryTheory/infinity-categories/quasicategories/README.md).
+
 For simplicial sets and Kan complexes as tools for spaces, start with [Simplicial Methods](../homotopical-algebra/simplicial-methods/README.md).
 
-- [Quasi-categories and inner horn fillers](quasi-category.md)
 - [Nerve of a category](nerve-of-category.md)
 - [Augmented data reversal](augmented-data-reversal/README.md)
 - [Augmented data to augmented simplicial objects](augmented-data-to-augmented-simplicial-objects/README.md)

@@ -79,7 +79,7 @@ It is an exposition: it states no result of its own and counts toward no total.
 7. **Toward ∞-categories.** In the canonical Topology pages:
    - the [nerve of a category](../../../Topology/simplicial-homotopy-theory/nerve-of-category.md)
      ([CategoryTheory.nerve](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/SimplicialSet/Nerve.lean#L35 "CategoryTheory.nerve")) is a
-     [quasi-category](../../../Topology/simplicial-homotopy-theory/quasi-category.md)
+     [quasi-category](../../infinity-categories/quasicategories/quasi-category.md)
      ([SSet.Quasicategory](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/Quasicategory/Basic.lean#L40 "SSet.Quasicategory"), [CategoryTheory.Nerve.quasicategory](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/Quasicategory/Nerve.lean#L32 "CategoryTheory.Nerve.quasicategory")), as HTT §1.1.2 shows;
    - [Kan complexes](../../../Topology/homotopical-algebra/simplicial-methods/kan-complex.md)
      ([SSet.KanComplex](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicTopology/SimplicialSet/KanComplex.lean#L39 "SSet.KanComplex")) are the ∞-groupoids;
