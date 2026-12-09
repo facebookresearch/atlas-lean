@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PoissonLinearChain
+import Domains.Biology.Epidemiology.PoissonLinearChainTrick
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.Linarith
@@ -22,13 +22,15 @@ an exponential downstream state starting from three units with a unit external i
 
 ## Main results
 
-* `DomainsTest.Biology.PoissonLinearChain.kernel_first` and
-  `DomainsTest.Biology.PoissonLinearChain.kernel_transfer` check both kernel ODEs.
-* `DomainsTest.Biology.PoissonLinearChain.explicit_first` and
-  `DomainsTest.Biology.PoissonLinearChain.explicit_second` check convolutions and positivity.
-* `DomainsTest.Biology.PoissonLinearChain.downstream_equation` checks exponential
+* `DomainsTest.Biology.Epidemiology.PoissonLinearChainTrick.kernel_first` and
+  `DomainsTest.Biology.Epidemiology.PoissonLinearChainTrick.kernel_transfer` check both kernel ODEs.
+* `DomainsTest.Biology.Epidemiology.PoissonLinearChainTrick.explicit_first` and
+  `DomainsTest.Biology.Epidemiology.PoissonLinearChainTrick.explicit_second` check convolutions
+  and positivity.
+* `DomainsTest.Biology.Epidemiology.PoissonLinearChainTrick.downstream_equation` checks exponential
   downstream survival.
-* `DomainsTest.Biology.PoissonLinearChain.mean_field` checks the resulting mean-field equations.
+* `DomainsTest.Biology.Epidemiology.PoissonLinearChainTrick.mean_field` checks the resulting
+  mean-field equations.
 
 Source: P. J. Hurtado and A. S. Kirosingh, "Generalizations of the 'Linear Chain Trick':
 Incorporating more flexible dwell time distributions into mean field ODE models", Journal of
@@ -38,7 +40,7 @@ section, lemma and theorem numbering: Section 3.4, Lemma 2 and Theorem 3; Sectio
 Definition 1; Section 3.3, Corollary 1.
 -/
 
-namespace DomainsTest.Biology.PoissonLinearChain
+namespace DomainsTest.Biology.Epidemiology.PoissonLinearChainTrick
 
 open MeasureTheory
 open scoped BigOperators
@@ -75,7 +77,7 @@ private theorem certificate (x y : ℝ → ℝ) :
       ∀ z : ℕ → ℝ → ℝ, StageChain (fun _ => 1) (fun _ => 1) 2 2 z →
         (Downstream (fun _ => 1) (fun _ => 1) (fun t τ => Real.exp (τ - t)) 2 3 z y ↔
           ODESolution y (fun t => (1 : ℝ) + (1 : ℝ) * z 2 t - μ t * y t) 0 3)) :=
-  Domains.Biology.PoissonLinearChain.meanField_iff_stageChain
+  Domains.Biology.Epidemiology.PoissonLinearChainTrick.meanField_iff_stageChain
     (fun _ => 1) (fun _ => 1) (fun _ => 1) (fun t τ => Real.exp (τ - t))
     2 2 3 x y (by norm_num) (by norm_num) (by norm_num)
     (by intros; norm_num) (by intros; norm_num) (by intros; norm_num)
@@ -176,4 +178,4 @@ private theorem mean_field :
   norm_num [Finset.sum_Icc_succ_top, stages]
   ring
 
-end DomainsTest.Biology.PoissonLinearChain
+end DomainsTest.Biology.Epidemiology.PoissonLinearChainTrick
