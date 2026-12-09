@@ -18,7 +18,7 @@ Associative, many-valued and spatial modal logics, and properties of modal logic
 - [Decidability, the finite model property and tabularity of finitely axiomatized modal logics are undecidable](decidability-fmp-and-tabularity-of-modal.md)
 - [Global satisfiability over elementary frame classes](global-satisfiability-over-elementary-frames.md)
 - [Kripke completeness of finitely axiomatized normal modal logics is undecidable](kripke-completeness-of-finitely-axiomatized.md)
-- [Local consequence in transitive modal many-valued logics is undecidable](local-transitive-modal-many-valued-logics.md)
+- [Transitive modal many-valued logics](transitive-modal-many-valued-logics/README.md)
 - [Logic of functional dependence](logic-of-functional-dependence.md)
 - [Most properties of transitive tense logics are undecidable](most-properties-of-transitive-tense-logics-are.md)
 - [Normal extensions of transitive tense logic](normal-extensions-of-transitive-tense-logic.md)
