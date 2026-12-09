@@ -93,31 +93,31 @@ structure InGeneralPosition (S : Finset Seg) : Prop where
   ordered : ∀ s ∈ S, s.1.1 < s.2.1
   /-- **Containment.** Every closed segment in `S` is contained in the closed unit square.
 
-  Source: derived here. -/
+  Source: ETH Zürich, *Computational Geometry* (autumn 2013), §10.1, p. 100. -/
   inside : ∀ s ∈ S, seg[s] ⊆ Icc 0 1 ×ˢ Icc 0 1
   /-- **Unique meeting point.** The intersection of two distinct segments of `S`
   contains at most one point.
 
-  Source: derived here. -/
+  Source: ETH Zürich, *Computational Geometry* (autumn 2013), §10.1, p. 100. -/
   uniqueMeet : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → (seg[s] ∩ seg[t]).Subsingleton
   /-- **Types of meeting point.** If a point lies on two distinct segments of `S`,
   it is an endpoint of both or its abscissa lies strictly between the endpoint abscissas
   of each segment.
 
-  Source: derived here. -/
+  Source: ETH Zürich, *Computational Geometry* (autumn 2013), §10.1, p. 100. -/
   meetKind : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ∀ p ∈ seg[s] ∩ seg[t],
     ((p = s.1 ∨ p = s.2) ∧ (p = t.1 ∨ p = t.2)) ∨
     (s.1.1 < p.1 ∧ p.1 < s.2.1 ∧ t.1.1 < p.1 ∧ p.1 < t.2.1)
   /-- **No triple intersection.** The intersection of any three pairwise distinct
   segments of `S` is empty.
 
-  Source: derived here. -/
+  Source: ETH Zürich, *Computational Geometry* (autumn 2013), §10.1, p. 100. -/
   noTriple : ∀ s ∈ S, ∀ t ∈ S, ∀ u ∈ S, s ≠ t → s ≠ u → t ≠ u →
     seg[s] ∩ seg[t] ∩ seg[u] = ∅
   /-- **Distinct event abscissas.** Two members of `events S` with the same first
   coordinate are equal.
 
-  Source: derived here. -/
+  Source: ETH Zürich, *Computational Geometry* (autumn 2013), §10.1, p. 100. -/
   distinctX : (events S).InjOn Prod.fst
 
 /-- **Vertical extension from a point.** A point $p$ belongs to the extension from $e$ exactly
