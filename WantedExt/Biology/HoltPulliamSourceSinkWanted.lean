@@ -39,9 +39,12 @@ def IsEquilibrium (r1 K1 s2 d12 d21 N1 N2 : ℝ) : Prop :=
     -s2 * N2 + d12 * N1 - d21 * N2 = 0
 
 /-- **Source–sink persistence threshold.** In the continuous-time Holt–Pulliam two-patch
-source–sink model with logistic source growth `r1 > 0`, carrying capacity `K1 > 0`, sink
-mortality `s2 > 0`, emigration `d12 > 0` and return dispersal `d21 ≥ 0`, the critical
-source-loss rate `θ = d12 * s2 / (s2 + d21)` is positive. If `r1 ≤ θ`, the origin is the
+source–sink model `N1' = r1 * N1 * (1 - N1 / K1) - d12 * N1 + d21 * N2`,
+`N2' = -s2 * N2 + d12 * N1 - d21 * N2` (a solution satisfies both equations at every `t ≥ 0`;
+an equilibrium makes both right-hand sides vanish), with logistic source growth `r1 > 0`,
+carrying capacity `K1 > 0`, sink mortality `s2 > 0`, emigration `d12 > 0` and return dispersal
+`d21 ≥ 0`, the critical source-loss rate `θ = d12 * s2 / (s2 + d21)` is positive.
+If `r1 ≤ θ`, the origin is the
 unique nonnegative equilibrium and attracts every solution starting in the nonnegative
 quadrant. If `r1 > θ`, there is a unique strictly positive equilibrium with
 `N1* = K1 * (1 - d12 * s2 / (r1 * (s2 + d21)))` and `N2* = d12 / (s2 + d21) * N1*`. When
@@ -56,7 +59,8 @@ Sources: R. D. Holt, "Population dynamics in two-patch environments: Some anomal
 consequences of an optimal habitat distribution", Theoretical Population Biology 28(2)
 (1985), 181–208, Sec. 2, https://doi.org/10.1016/0040-5809(85)90027-9; H. R. Pulliam,
 "Sources, Sinks, and Population Regulation", The American Naturalist 132(5) (1988),
-652–661, https://doi.org/10.1086/284880. -/
+652–661, Sec. "A Simple Model" (the discrete-time source–sink framework; background for
+the continuous-time model above), https://doi.org/10.1086/284880. -/
 theorem_wanted source_sink_persistence_threshold
     (r1 K1 s2 d12 d21 : ℝ)
     (hr1 : 0 < r1) (hK1 : 0 < K1) (hs2 : 0 < s2) (hd12 : 0 < d12) (hd21 : 0 ≤ d21) :
