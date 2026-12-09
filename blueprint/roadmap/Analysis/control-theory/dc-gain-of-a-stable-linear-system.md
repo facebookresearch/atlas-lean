@@ -12,7 +12,9 @@ where $W(s) = C (sI - A)^{-1} B + D$ is the transfer matrix. The matrix $W(0)$ i
 
 $A$ is invertible because $0$ is not an eigenvalue. The displayed $x$ satisfies $x(0) = x_0$ and $\dot x = A e^{tA}(x_0 + A^{-1} B u) = A x + B u$, so it is the solution, by uniqueness. The term $e^{tA}(x_0 + A^{-1} B u)$ tends to $0$ because $A$ is Hurwitz.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Exponential stability of linear differential equations](../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): the flow of a Hurwitz matrix tends to $0$
 
