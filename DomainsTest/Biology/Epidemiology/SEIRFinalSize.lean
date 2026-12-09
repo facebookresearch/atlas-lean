@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SEIRFinalSize
+import Domains.Biology.Epidemiology.SEIRFinalSize
 
 /-!
 # Tests of the SEIR Lambert-W final size
@@ -22,7 +22,7 @@ correlation with public health interventions", Computational Mechanics (2020), A
 equations (5)–(17), https://doi.org/10.1007/s00466-020-01880-8.
 -/
 
-namespace DomainsTest.Biology.SEIRFinalSize
+namespace DomainsTest.Biology.Epidemiology.SEIRFinalSize
 
 open Filter MathlibExt.Biology.Epidemiology.SEIR
 open scoped Topology
@@ -45,7 +45,7 @@ private theorem latent_seed :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num [hS]) (by norm_num [hE]) (by norm_num [hI]) (by norm_num [hR])
   obtain ⟨hlog, _, _, hsW, hqW, hpos⟩ :=
-    Domains.Biology.SEIRFinalSize.final_size_lambertW 2 1 1 S E I R hsol
+    Domains.Biology.Epidemiology.SEIRFinalSize.final_size_lambertW 2 1 1 S E I R hsol
       (by norm_num) (by norm_num) (by norm_num) (by norm_num [hS])
       (by norm_num [hE]) (by norm_num [hI]) (by norm_num [hR])
       (by norm_num [hS, hE, hI, hR]) (by norm_num [hE, hI]) s q hs he hi hq
@@ -80,7 +80,7 @@ private theorem infectious_seed_with_removed :
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num [hS]) (by norm_num [hE]) (by norm_num [hI]) (by norm_num [hR])
   obtain ⟨hlog, _, _, hsW, hqW, hpos⟩ :=
-    Domains.Biology.SEIRFinalSize.final_size_lambertW (1 / 2) 2 1 S E I R hsol
+    Domains.Biology.Epidemiology.SEIRFinalSize.final_size_lambertW (1 / 2) 2 1 S E I R hsol
       (by norm_num) (by norm_num) (by norm_num) (by norm_num [hS])
       (by norm_num [hE]) (by norm_num [hI]) (by norm_num [hR])
       (by norm_num [hS, hE, hI, hR]) (by norm_num [hE, hI]) s q hs he hi hq
@@ -97,4 +97,4 @@ private theorem infectious_seed_with_removed :
   intro t ht
   simpa [hS, hR] using hlog t ht
 
-end DomainsTest.Biology.SEIRFinalSize
+end DomainsTest.Biology.Epidemiology.SEIRFinalSize
