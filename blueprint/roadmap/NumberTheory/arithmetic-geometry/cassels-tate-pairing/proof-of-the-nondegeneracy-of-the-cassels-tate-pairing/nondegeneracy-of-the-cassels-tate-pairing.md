@@ -45,7 +45,7 @@ two [agree up to sign](../construction-of-the-cassels-tate-pairing/weil-pairing-
 - [The Cassels–Tate pairing kills the divisible subgroups](cassels-tate-pairing-kills-divisible-subgroups.md)
 - [The left kernel of the Cassels–Tate pairing is the divisible subgroup](left-kernel-of-the-cassels-tate-pairing.md)
 - [The right kernel of the Cassels–Tate pairing is the divisible subgroup](right-kernel-of-the-cassels-tate-pairing.md)
-- [Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety](../selmer-groups-of-abelian-varieties.md), for the finiteness of $\text{Ш}(K, A)(\ell)$ modulo its divisible subgroup (its item 3), used to pass between the primary components and the whole groups
+- [Finiteness of the Selmer groups](../selmer-and-shafarevich-tate-groups/finiteness-of-selmer-groups.md), for the finite orders compared in the right-kernel argument
 
 ## Sources
 
@@ -55,9 +55,5 @@ two [agree up to sign](../construction-of-the-cassels-tate-pairing/weil-pairing-
   Lemmas 6.15–6.17 (pp. 86–89), Remark 6.18 (p. 89), and the Notes (p. 93: proved by Cassels for elliptic curves and by
   Tate in general); Theorem 6.26 (a) (p. 92), which restates Theorem 6.13 (a); Theorem 4.10 (pp. 56–57) for the
   Poitou–Tate duality and sequence.
-- J. W. S. Cassels, "Arithmetic on curves of genus 1. IV. Proof of the Hauptvermutung", J. Reine Angew. Math. 211
-  (1962), 95–112, for elliptic curves; and J. Tate, "Duality theorems in Galois cohomology over number fields", Proc.
-  Internat. Congr. Mathematicians (Stockholm, 1962), for abelian varieties, as cited by Milne, Notes to Chapter I, §6,
-  p. 93, and by Poonen and Stoll, Introduction, p. 1110; not read.
 - B. Poonen and M. Stoll, *The Cassels-Tate pairing on polarized abelian varieties*, Ann. of Math. (2) 150 (1999),
   1109–1149, doi:10.2307/121064: Introduction, pp. 1110–1111 (the statement).
