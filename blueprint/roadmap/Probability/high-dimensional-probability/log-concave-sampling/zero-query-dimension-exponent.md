@@ -16,8 +16,8 @@ $$
 
 ## Proof depends on
 
-- [Subpolynomial upper bound for log-concave sampling](subpolynomial-query-upper-bound.md)
-- [Logarithmic lower bound for log-concave sampling](logarithmic-query-lower-bound.md)
+- [Claimed subpolynomial upper bound for log-concave sampling](subpolynomial-query-upper-bound.md)
+- [Claimed logarithmic lower bound for log-concave sampling](logarithmic-query-lower-bound.md)
 
 ## Sources
 

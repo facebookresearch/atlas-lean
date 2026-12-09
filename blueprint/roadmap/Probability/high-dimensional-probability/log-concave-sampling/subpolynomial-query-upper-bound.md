@@ -16,7 +16,7 @@ For each dimension, one measurable randomized algorithm works for every such $V$
 
 ## Proof depends on
 
-- [Positivity and finiteness of the Gibbs partition function](gibbs-partition-positive-finite.md)
+- [Statement on positivity and finiteness of the Gibbs partition function](gibbs-partition-positive-finite.md)
 
 ## Sources
 
