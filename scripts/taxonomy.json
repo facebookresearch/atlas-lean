@@ -32052,6 +32052,7 @@
   "WantedExt/Economics/SellingExperimentsToPrivatelyInformedBuyerWanted": {"to": "Economics/information-economics-and-contracts", "title": "Selling information"},
   "WantedExt/Economics/ShallowLakeWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Hysteresis in the shallow lake model"},
   "WantedExt/Economics/StaticCompetitiveSearchWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
+  "WantedExt/Economics/StochasticMonotoneComparativeStaticsProblemWanted": {"to": "Economics/general-equilibrium", "title": "Structure of equilibrium and comparative statics"},
   "WantedExt/Economics/StochasticOLGRecursiveEquilibriumWanted": {"to": "Economics/general-equilibrium", "title": "Dynamic stochastic economies"},
   "WantedExt/Economics/StrongBlackwellDominanceWanted": {"to": "Economics/information-economics-and-contracts", "title": "Comparisons of signals"},
   "WantedExt/Economics/TailExponentWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
