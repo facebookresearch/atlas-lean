@@ -25579,6 +25579,7 @@
   "WantedExt/Analysis/FunctionalAnalysis/ScottishBook69Wanted": {"to": "Analysis/banach-spaces/geometry-of-banach-spaces", "title": "Metric characterization of Banach spaces"},
   "WantedExt/Analysis/FunctionalAnalysis/ScottishBook75Wanted": {"to": "Analysis/banach-spaces", "title": "Polynomials on Banach spaces"},
   "WantedExt/Analysis/FunctionalAnalysis/ScottishBook86Wanted": {"to": "Analysis/hilbert-spaces", "title": "Orthogonal systems and general orthogonal series"},
+  "WantedExt/Analysis/GStabilityWanted": {"to": "Analysis/numerical-analysis", "title": "Linear multistep methods"},
   "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook88": {"to": "Analysis/operator-theory/shift-toeplitz-hankel", "title": "Summability of Hankel matrix entries"},
   "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook91": {"to": "Analysis/banach-spaces/geometry-of-banach-spaces", "title": "Normed spaces isometric to their duals"},
   "WantedExt/Analysis/Geometry/IsoperimetricInequalityWanted": {"to": "Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds", "title": "Isoperimetric inequality"},
