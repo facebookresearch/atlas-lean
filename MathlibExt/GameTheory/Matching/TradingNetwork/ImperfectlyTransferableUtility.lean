@@ -40,6 +40,8 @@ used.
 
 ## Implementation notes
 
+* The structure takes any types `F` and `Ω`; the demand, competitive equilibria and their outcomes
+  assume `Fintype Ω`.
 * Utilities take values in `EReal`, never `⊤`, with `⊥` for `-∞`. They are defined for all sets of
   trades and all transfer vectors `Ω → ℝ`, and depend only on the firm's own trades and on the
   transfers on them (`util_filter`, `util_congr`): they are the source's utilities on the subsets of
@@ -77,17 +79,18 @@ namespace MathlibExt.GameTheory.Matching.TradingNetwork
 open Finset
 
 /-- **Trading networks with imperfectly transferable utility.** There are finitely many firms `F`
-and trades `Ω`; each trade `ω` has a seller `s(ω)` and a buyer `b(ω)`. A contract
-`(ω, p_ω) : Ω × ℝ` is a trade at a price, `τ(Y)` is the set of trades of a set `Y` of contracts,
-and `Y` is an outcome if no trade appears in two of its contracts (`IsOutcome`). Firm `f` has a
-utility `u_f(Ξ, t) ∈ ℝ ∪ {-∞}` of a set `Ξ ⊆ Ω_f` of its trades and the transfers `t ∈ ℝ^{Ω_f}`
-it receives on its trades, continuous in `t`, with `u_f(Ξ, t) ≤ u_f(Ξ, t')` for `t ≤ t'`,
-`t ≠ t'`, and equality only when `u_f(Ξ, t) = -∞`, and with `u_f(∅, 0)` finite; with
-`u_f(Ξ, t) = v_f(Ξ) + ∑_{ω ∈ Ω_f} t_ω` this is the model with transferable utility
-(`ofValuation`). A firm receives `p_ω` on a realized sale, pays `p_ω` on a realized purchase, and
-receives nothing on a trade not realized (`priceTransfers`, `transfers`). Its demand `D_f(p)` is
-the set of `Ξ ⊆ Ω_f` maximizing `u_f` of `Ξ` and these transfers (`demand`), its utility `U_f(Y)`
-for an outcome `Y ⊆ X_f` is `u_f` of the trades of `Y` and of the transfers they give `f`
+and trades `Ω`; the structure takes any types, and the notions that use finitely many trades, the
+demand and competitive equilibrium, assume `Fintype Ω`. Each trade `ω` has a seller `s(ω)` and a
+buyer `b(ω)`. A contract `(ω, p_ω) : Ω × ℝ` is a trade at a price, `τ(Y)` is the set of trades of a
+set `Y` of contracts, and `Y` is an outcome if no trade appears in two of its contracts
+(`IsOutcome`). Firm `f` has a utility `u_f(Ξ, t) ∈ ℝ ∪ {-∞}` of a set `Ξ ⊆ Ω_f` of its trades and
+the transfers `t ∈ ℝ^{Ω_f}` it receives on its trades, continuous in `t`, with
+`u_f(Ξ, t) ≤ u_f(Ξ, t')` for `t ≤ t'`, `t ≠ t'`, and equality only when `u_f(Ξ, t) = -∞`, and with
+`u_f(∅, 0)` finite; with `u_f(Ξ, t) = v_f(Ξ) + ∑_{ω ∈ Ω_f} t_ω` this is the model with transferable
+utility (`ofValuation`). A firm receives `p_ω` on a realized sale, pays `p_ω` on a realized
+purchase, and receives nothing on a trade not realized (`priceTransfers`, `transfers`). Its demand
+`D_f(p)` is the set of `Ξ ⊆ Ω_f` maximizing `u_f` of `Ξ` and these transfers (`demand`), its utility
+`U_f(Y)` for an outcome `Y ⊆ X_f` is `u_f` of the trades of `Y` and of the transfers they give `f`
 (`utility`), and its choice `C_f(Y)` is the set of outcomes `Z ⊆ Y` maximizing `U_f(Z)` (`choice`).
 Beside it:
 * an arrangement `[Ξ; p]` is a competitive equilibrium if `Ξ_f ∈ D_f(p_{Ω_f})` for every firm `f`
@@ -108,10 +111,9 @@ The requirement `s(ω) ≠ b(ω)` is introduced here, for the transfers of a tra
 receives and its buyer pays.
 
 Source: T. Fleiner, R. Jagadeesan, Z. Jankó and A. Teytelboym, *Trading Networks with Frictions*,
-Econometrica 87(5) (2019), 1633–1661, Section 2, Definition 1, and Section 5,
-Definitions 2–4 (the version read: KRTK-KTI Working Paper 2020/8, Sections 2.1–2.3 and 5.1, whose
-Definition 4 asks instead that no firm of the trail keep just its contracts of `A` among those
-choices). -/
+Econometrica 87(5) (2019), 1633–1661; numbering of KRTK-KTI Working Paper 2020/8 (the version
+read): Sections 2.1–2.3 and Definition 1, and Section 5, Definitions 2–4, whose Definition 4 asks
+instead that no firm of the trail keep just its contracts of `A` among those choices. -/
 structure ITUTradingNetwork (F Ω : Type*) [DecidableEq F] where
   /-- The seller `s(ω)` of each trade. -/
   seller : Ω → F
