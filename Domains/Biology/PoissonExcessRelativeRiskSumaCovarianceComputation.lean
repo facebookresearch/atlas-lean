@@ -41,7 +41,7 @@ accumulator: one multiplication and one addition per summand. -/
 def productWork (p n k : ℕ) : ℕ :=
   ∑ _r : Fin p, ∑ _c : Fin k, ∑ _i : Fin n, 2
 
-/-- The arithmetic work $2 + p(2k + 1) + p^2(2k + 1)$ of the unbiased sample covariance of $k$
+/-- The work count $4 + p k + k + 2 p^2 k$ charged for the unbiased sample covariance of $k$
 samples with $p$ coordinates. -/
 def covarianceWork (p k : ℕ) : ℕ :=
   2 + (∑ _r : Fin p, k + 1 + k) +
