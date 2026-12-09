@@ -15,15 +15,16 @@ public import Mathlib.Order.Bounds.Basic
 
 namespace Cslib.Distributed.Replication
 
-/-- **State convergence of state-based CRDTs.** A monotonic semilattice state-based object
-has strongly eventually consistent payload histories when eventual delivery and method
-termination hold. Every replica starts at the object's initial state. Each step is a no-op
-with unchanged payload and no deliveries, a local update with a singleton delivery, or a merge
-with an earlier replica snapshot that delivers exactly that snapshot's cumulative occurrences.
-A local update's recorded pre-state is its actual current state and its post-state is computed
-by the object's recorded update method, including its arguments. Each occurrence has a fixed
-origin replica and tick, and is fresh across all replicas before that tick, so its ID cannot
-identify two update executions, including simultaneous executions at distinct replicas.
+/-- **Payload convergence of state-based CRDT histories with payload-preserving queries.**
+A monotonic semilattice state-based object has strongly eventually consistent payload histories when
+eventual delivery and method termination hold. Every replica starts at the object's initial state.
+Each step is a no-op with unchanged payload and no deliveries, a local update with a singleton
+delivery, or a merge with an earlier replica snapshot that delivers exactly that snapshot's
+cumulative occurrences. A local update's recorded pre-state is its actual current state and its
+post-state is computed by the object's recorded update method, including its arguments. Each
+occurrence has a fixed origin replica and tick, and is fresh across all replicas before that tick,
+so its ID cannot identify two update executions, including simultaneous executions at distinct
+replicas.
 
 These execution constraints imply that every snapshot payload is the least upper bound of
 the common initial state and the payloads produced by its delivered update occurrences.
