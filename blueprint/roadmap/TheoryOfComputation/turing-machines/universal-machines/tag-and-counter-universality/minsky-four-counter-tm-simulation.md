@@ -13,18 +13,6 @@ The single-tape model separates writing from moving. If a transition from $(q,b)
 - Writing symbol $b' \in \{0, 1\}$ and moving left updates $(L, R) \mapsto (\lfloor L/2 \rfloor, 2R + b')$ and reads the new scanned bit $L \bmod 2$;
 - Writing symbol $b' \in \{0, 1\}$ and moving right updates $(L, R) \mapsto (2L + b', \lfloor R/2 \rfloor)$ and reads the new scanned bit $R \bmod 2$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [One step of a counter machine](../../../equivalence-of-models/counter-machines/counter-step.md)
-- [Halting of a single-tape machine](../../../computability/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
-
-Proof prerequisites:
-
-- [One step of a counter machine](../../../equivalence-of-models/counter-machines/counter-step.md)
-- [Single-tape decidable predicates are exactly the computable predicates](../../../equivalence-of-models/single-tape-machines-decide-the-recursive-predic/single-tape-decidable-iff-computable-pre.md)
-
 ## Sources
 
 - M. L. Minsky, "Recursive unsolvability of Post's problem of 'Tag' and other topics in theory of Turing machines", *Annals of Mathematics* 74(3):437–455, 1961, [doi:10.2307/1970290](https://doi.org/10.2307/1970290) (Theorem Ia: simulation of Turing machines by two-counter and three-counter machines).
