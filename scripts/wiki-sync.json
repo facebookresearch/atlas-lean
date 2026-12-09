@@ -52753,6 +52753,7 @@
 "Cslib.OneWayCommunicationComplexityWanted.oneWayDepth": "f0bdbe1fb36c67fd",
 "Cslib.OneWayCommunicationComplexityWanted.oneWayRandComplexity": "772ff29dd2165509",
 "Cslib.OneWayCommunicationComplexityWanted.randOneWayCost": "998696934ab2649c",
+"Cslib.OneWayLivenessWanted.one_way_liveness_state_cost": "fd4ede492103810c",
 "Cslib.OneWayPuzzleWanted.NonuniformAdversary": "bbc5b8b70603a780",
 "Cslib.OneWayPuzzleWanted.NonuniformAdversary.input": "ddb8fabd685d31f6",
 "Cslib.OneWayPuzzleWanted.NonuniformAdversary.input_length": "32268e62e4da09ef",

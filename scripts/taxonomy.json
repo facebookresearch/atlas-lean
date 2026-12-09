@@ -2703,6 +2703,7 @@
   "WantedExt/TheoryOfComputation/OmegaRealizabilityWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/OneTerminalWithNegationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equations with length"},
   "WantedExt/TheoryOfComputation/OneWayCommunicationComplexityWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Streaming, Sketching, and Sublinear Complexity"},
+  "WantedExt/TheoryOfComputation/OneWayLivenessWanted": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Two-way finite automata"},
   "WantedExt/TheoryOfComputation/OneWayQuantumFiniteAutomataWanted": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Quantum finite automata"},
   "WantedExt/TheoryOfComputation/ParallelRepetitionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Two-Prover Games and Parallel Repetition"},
   "WantedExt/TheoryOfComputation/ParameterizedInapproximabilityHypothesisWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Parameterized complexity"},

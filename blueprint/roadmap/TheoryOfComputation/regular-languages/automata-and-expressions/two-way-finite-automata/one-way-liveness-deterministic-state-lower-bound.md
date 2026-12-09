@@ -1,18 +1,8 @@
-# One-way liveness has exponential two-way deterministic state cost
+# Two-way deterministic state cost for one-way liveness
 
 For $h\ge2$, the letters are binary relations on an $h$-element set. A word is live if the ordered relational product is nonempty, with the empty product the identity. Use read-only input bounded by distinct endmarkers, starting on the left marker, with moves left, stay or right and no transitions stepping out from a marker. Acceptance is reaching any head position in an accepting state by a finite run. A single nondeterministic automaton with $h+3$ states and no left moves recognizes the live language both when length-zero runs are allowed and when they are forbidden. Under either respective convention any deterministic $s$-state recognizer satisfies $2^{\lfloor(h-2)/31\rfloor}\le 4(s+b)^2$, with $b=1$ when zero steps are allowed and $b=2$ when a positive run is required.
 
-## Depends on
-
-- Ordered relation product and finite two-way tape computations, with two acceptance conventions.
-
-## Proof outline
-
-Prove the small automaton and deterministic state counting separately, with explicit state overhead for converting between acceptance conventions. Check the empty word and the growing alphabet.
-
-- Same-machine one-way recognition under both conventions and deterministic liveness state lower bound.
-
 ## Sources
 
-- [Comparator statement: `OAI.OneWayLiveness.main_theorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OneWayLiveness.lean#L95-L102)
-- [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/129.md)
+- Proved in the openai/math formal development (OAI.OneWayLiveness.main_theorem, commit fd4aeeb2), checked with Comparator v4.34.0 against the challenge statement lean/ComparatorChallenges/OneWayLiveness.lean, permitting only the axioms propext, Quot.sound and Classical.choice; certificate record (run of 2026-10-10): <https://github.com/carlostoledo1891/cert-machine/blob/250a6ce116bcb511254582ec10ee91667dfb8a8c/certs/openai-math-kernel.json>, row OneWayLiveness (the challenge statement and solution files are identical at 3344da59). The solution file is <https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Combinatorics/Automata/Main.lean>.
+- OpenAI, "An exponential two-way deterministic state lower bound for one-way liveness", manuscript dated September 25, 2026, <https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/preprints/An-exponential-two-way-deterministic-state-lower-bound-for-one-way-liveness-September-25-2026/main.pdf>, Section 1.1, Theorem 1.1: "For every integer $h \ge 2$, the language $\mathrm{OWL}_h$ is recognized by a nondeterministic automaton with $h + 3$ states using no left moves. Every equivalent deterministic two-way automaton with $s$ states satisfies $4(s + 2)^2 \ge 2^{\lfloor (h-2)/31 \rfloor}$." The sentence after it: "If an initially accepting configuration counts as acceptance, $s + 2$ in (1.2) may be replaced by $s + 1$." The source is a preprint; no published version is listed.
