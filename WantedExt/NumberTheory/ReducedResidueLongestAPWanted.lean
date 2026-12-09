@@ -16,6 +16,7 @@ public import MathlibExt.NumberTheory.ReducedResidueAverage
 public import MathlibExt.NumberTheory.ReducedResidueLongestAPAbsLeastAPLengthPrimeOfModFourEqOne
 public import MathlibExt.NumberTheory.ReducedResidueLongestAPIsLeastLongestAPLengthPrimeOfModFourEqOne
 public import MathlibExt.NumberTheory.ReducedResidueLongestAPLongestAPLengthMinOfNotSquarefreeOfNotIsPrimePow
+public import MathlibExt.NumberTheory.ReducedResidueLongestAPAbsLeastAPLengthPrimePow
 public import MathlibExt.NumberTheory.ReducedResidueLongestAPIsLeastLongestAPLengthPrimePow
 public import MathlibExt.NumberTheory.ReducedResidueLongestAPIsGreatestLongestAPLength
 public import MathlibExt.NumberTheory.ReducedResidueEvenSquarefreeBounds
@@ -45,6 +46,7 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
+open UniqueFactorizationMonoid
 /-- **Longest progressions of absolute least residues: prime powers.** Let $p$ be a prime and
 $r \ge 1$, with $r \ge 2$ when $p$ is odd. Then the length $g(p^r)$ of the longest arithmetic
 progression in the absolute least reduced residue system modulo $p^r$ is $p^{r-1}$.
