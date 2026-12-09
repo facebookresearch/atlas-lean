@@ -89,11 +89,17 @@ CONTINUATION_LINES = 200  # a declaration's header goes on at column 0 for at mo
 OVERLAP = ("exact", "equivalent", "target_from_candidate", "candidate_from_target", "shared_core")
 RELATIONS = OVERLAP + ("related", "unrelated", "uncertain")
 # The suggested actions, as the table in RUBRIC.md words them.
-DUPLICATES = ("; if both stay documented and public, a graph pull request lists the new one under `duplicates` on the "
-              "existing page's row, so that the batch gives the two one page")
+LIST_NEW = ("list the new one under `duplicates` on the existing page's row in this pull request, which makes it a "
+            "graph pull request, so that the sync gives it no page")
+LIST_ONE = ("a graph pull request lists one under `duplicates` on the other's page's row and retires its own page, if "
+            "it has one")
+SAME_RESULT = ("if a clause-by-clause check shows that the two state the same result and both stay documented and "
+               "public, ")
+DUPLICATES = "; if both stay documented and public, " + LIST_NEW
+DUPLICATES_CHECKED = "; " + SAME_RESULT + LIST_NEW
 ACTION = {
     "exact": "Drop it and cite the existing result, or derive one from the other in a line" + DUPLICATES,
-    "equivalent": "Drop it and cite the existing result, or derive one from the other in a line" + DUPLICATES,
+    "equivalent": "Drop it and cite the existing result, or derive one from the other in a line" + DUPLICATES_CHECKED,
     "target_from_candidate": "Derive it from the existing result, or drop it and cite that",
     "candidate_from_target": "Keep it if it generalizes the existing result, and consider deriving that from it",
     "shared_core": "Factor the shared core into one public lemma, or cite the existing result in the new proof when it "
@@ -105,9 +111,11 @@ PRIVATE_ACTION = ("Make one copy public, use it in both places and delete the ot
 PROVE_WANTED = ("Prove the wanted statement itself, keeping its name and its page: a proof takes the place of the "
                 "wanted statement it moves")
 UNPROVED = "Keep it: the existing statement is not proved, so there is nothing to cite"
-GRAPH_LINE = ("Name the page's article id on the pull request's `Graph:` line. Without it the batch gives the "
-              "declaration a second page; with it the batch links the page when it can tell that the declaration "
-              "states it, and otherwise leaves the page for an editor")
+GRAPH_LINE = ("Name the page's article id on the pull request's `Graph:` line only if the declaration states the page "
+              "exactly. Without it the batch gives the declaration a second page; with it the batch links the page "
+              "when the pull request has exactly one fitting candidate in the page's module or topic and the page "
+              "lists no prerequisites of its own, without comparing statements, and otherwise leaves the page for an "
+              "editor")
 EQUIVALENT = ("Check the two statements clause by clause. Link only if the declaration states the page's main result "
               "exactly and records its prerequisites; otherwise keep the page planned and record the verified "
               "relationship")
@@ -124,7 +132,7 @@ HOLD_DECLARATION = (HOLD + ". If the declaration is the hold's repair and states
                     "on the `Graph:` line, so that the batch leaves it to an editor rather than giving the declaration "
                     "a second page")
 STALE_LINK = ("The page's row names a Lean declaration but credits none: relink the row to a declaration that states "
-              "the page, or remove the stale link, before recording a counterpart (docs/cards.md, Counterparts)")
+              "the page, or remove the link it names, before recording a counterpart (docs/cards.md, Counterparts)")
 PAGE_TWICE = ("The declaration already has a page, so two pages state one result (One page per result): keep its own "
               "page true in this pull request, and retire one of the two in a graph pull request with a move-ledger "
               "row (`replaced_by`), or open a page-problem issue for it")
@@ -153,7 +161,9 @@ WANTED_PAGE = ("Link the planned page's row to the wanted statement, keeping its
                "scoped sync, and otherwise by naming the page on the `Graph:` line")
 # A declaration the target branch already has, or a result in a library the target's library may not import.
 CHANGED = ("Keep it in this pull request, as other code may use it; derive it from the existing result or deprecate it "
-           "in a separate pull request" + DUPLICATES)
+           "in a separate pull request")
+CHANGED_EXACT = CHANGED + "; if both stay documented and public, " + LIST_ONE
+CHANGED_EQUIVALENT = CHANGED + "; " + SAME_RESULT + LIST_ONE
 OTHER_LIBRARY = ("Move the existing result to a library that both may import and use it in both places, or keep both "
                  "and say why in the description")
 # A planned page.
@@ -177,6 +187,7 @@ PAGE_SHARED = ("Keep both; when a planned page's proof uses the shared fact, lis
 PAGE_SHARED_THEOREM = "Keep it, and record the theorem as a counterpart with relation `variant`"
 ACTIONS = [*ACTION.values(), PRIVATE_ACTION, PROVE_WANTED, UNPROVED, PAGE_TWICE, GRAPH_LINE, GRAPH_LINE_PART,
            EQUIVALENT, EQUIVALENT_DECLARATION, PAGE_EQUIVALENT, HOLD, HOLD_DECLARATION, STALE_LINK, PAGE_SAME_HELD,
+           CHANGED_EXACT, CHANGED_EQUIVALENT,
            WANTED_EQUIVALENT, WANTED_PAGED,
            WANTED_UNPAGED, SECOND_WANTED, WANTED_PRIVATE, WANTED_KEEP, WANTED_STRONGER, WANTED_PAGE, CHANGED,
            OTHER_LIBRARY, PAGE_SAME, PAGE_SAME_EDITED, PAGE_SAME_UNPAGED, PAGE_WEAKER, PAGE_WEAKER_EDITED,
@@ -501,99 +512,37 @@ def attribute_lines(code: str, offsets: list[int]) -> set[int]:
     return out
 
 
-OPENERS = ("(", "[", "{", "⦃")
-FIELD_HEAD = re.compile(r"[()\[\]{}⦃⦄]|\bwhere\b|:=")
-FIELD_NAME = re.compile(r"[^\W\d][\w'!?₀-₉]*|«[^»]*»")
+FIELD_ID = r"[^\W\d][\w'!?₀-₉]*"
 NO_FIELD = KEYWORDS | MODIFIERS | {"where", "extends", "by", "do", "in", "let", "letI", "have", "haveI", "show", "fun",
                                   "calc", "if", "then", "else", "match", "deriving"}
 
 
-def after_binders(text: str) -> str:
-    """What follows the names and bracketed binders at the start of a field's text: `: T`, `:= v`, `:: …` or ``."""
-    while True:
-        text = text.lstrip()
-        if text[:1] in OPENERS:
-            depth, k = 0, 0
-            for k, c in enumerate(text):
-                depth += (c in "([{⦃") - (c in ")]}⦄")
-                if depth == 0:
-                    break
-            text = text[k + 1:]
-        elif (name := FIELD_NAME.match(text)) and name.group() not in NO_FIELD:
-            text = text[name.end():]
-        else:
-            return text
-
-
-def field_line(text: str, extends: bool, constructor: bool = True) -> list[str]:
-    """The fields one field line declares: every name of each bracketed group typed with `:`, or a plain field's
-    first name, after a constructor's `mk ::` if any; a field given only a default when the structure extends
-    nothing."""
-    words = text.split()
-    while words and words[0] in MODIFIERS:
-        words.pop(0)
-    text, out = " ".join(words), []
-    if text[:1] in OPENERS:
-        while text[:1] in OPENERS:
-            inner, names = text[1:].lstrip(), []
-            while (name := FIELD_NAME.match(inner)) and name.group() not in NO_FIELD:
-                names.append(name.group())
-                inner = inner[name.end():].lstrip()
-            if inner.startswith(":") and not inner.startswith("::") and (not inner.startswith(":=") or not extends):
-                out += names
-            depth, k = 0, 0
-            for k, c in enumerate(text):  # past this group
-                depth += (c in "([{⦃") - (c in ")]}⦄")
-                if depth == 0:
-                    break
-            text = text[k + 1:].lstrip()
-        return out
-    name = FIELD_NAME.match(text)
-    if not name or name.group() in NO_FIELD:
-        return out
-    tail = after_binders(text[name.end():])
-    if tail.startswith("::"):  # the constructor; a field may follow it on its line
-        return field_line(tail[2:].strip(), extends, False) if constructor else out
-    return [name.group()] if tail.startswith(":") and (not tail.startswith(":=") or not extends) else out
-
-
 def field_names(body: str) -> list[str]:
-    """The fields a `structure` or `class` command (masked) declares, as Autoform's index lists them
-    (autoform_cli.lean._fields) in their usual forms: a parent its header names (`extends toA : A`), then the field
-    lines after `where`, which start at the column of the first one; a deeper line goes on with a field, and a
-    shallower one ends them, as does `deriving`."""
-    depth, where = 0, None
-    for token in FIELD_HEAD.finditer(body):
-        if token.group() in "([{⦃":
-            depth += 1
-        elif token.group() in ")]}⦄":
-            depth -= 1
-        elif depth <= 0:
-            where = token
-            break
+    """The fields a `structure` or `class` command (masked) declares, close to how Autoform's index lists them
+    (autoform_cli.lean._fields): the parents its header names after `extends`, then each line after `where` at the
+    first field's indentation that starts with a name or a binder group and has a `:`, past a constructor's `mk ::`;
+    a field given only a default counts when the structure extends nothing."""
+    where = re.search(r"\bwhere\b", body)
     header = body[:where.start()] if where else body
     extends = re.search(r"\bextends\b", header)
-    out = re.findall(r"([^\W\d][\w'!?₀-₉]*)\s*:(?![:=])", header[extends.end():]) if extends else []
-    if where is None:
-        return out
-    first, *rest = body[where.end():].split("\n")
-    column = None
-    if first.strip():
-        out += field_line(first, bool(extends))
-        column = where.end() - body.rfind("\n", 0, where.end()) - 1 + len(first) - len(first.lstrip())
-    for line in rest:
-        text = re.sub(r"@\[[^\]]*\]", " ", line).strip()
+    typed = r":(?![:=])" if extends else r":(?!:)"
+    out, column = re.findall(rf"({FIELD_ID})\s*:(?![:=])", header[extends.end():]) if extends else [], None
+    for line in body[where.end():].split("\n") if where else []:
+        text = re.sub(r"@\[[^\]]*\]|\b(?:private|protected)\b", " ", line).strip()
+        text = re.sub(rf"^{FIELD_ID}\s*(?:\([^)]*\)\s*)?::\s*", "", text)  # the constructor
         if not text:
             continue
         indent = len(line) - len(line.lstrip())
-        if column is None:
-            if re.fullmatch(r"[^\W\d][\w']*\s*(?:\([^)]*\))?\s*::", text):
-                continue  # the constructor, alone on its line
-            column = indent
-        if indent < column or text.split()[0] == "deriving":
+        column = indent if column is None else column
+        if indent < column or text.startswith("deriving"):
             break
-        if indent == column:
-            out += field_line(text, bool(extends))
+        if indent > column:
+            continue
+        if text[0] in "({[⦃":
+            groups = re.findall(rf"[({{\[⦃]([^:()\[\]{{}}]*){typed}", text)
+            out += [n for group in groups for n in re.findall(FIELD_ID, group)]
+        elif name := re.match(rf"({FIELD_ID})[^:]*?{typed}", text):
+            out.append(name.group(1))
     return [n for n in out if n not in NO_FIELD]
 
 
@@ -1436,8 +1385,9 @@ def action(target: dict, candidate: dict, relation: str) -> str:
     held = candidate["held"] if page else candidate.get("held_on")
     if "path" in target:
         edited = target["old_path"] is not None
-        if relation == "exact" and target["held"] and not edited and not held and (page or candidate.get("page")):
-            return PAGE_SAME_HELD
+        if relation == "exact" and target["held"] and not edited and page and candidate["state"] == "planned" and \
+                not candidate["held"] and not candidate.get("linked"):
+            return PAGE_SAME_HELD  # a hold sits only on a planned row that links nothing
         if (target["held"] or held) and relation in ("exact", "equivalent", "target_from_candidate"):
             return HOLD
         if target.get("linked") and not page and not (same and candidate.get("page")):
@@ -1481,7 +1431,7 @@ def action(target: dict, candidate: dict, relation: str) -> str:
     if relation != "candidate_from_target" and library not in IMPORTS.get(target["file"].split("/")[0], {library}):
         return OTHER_LIBRARY
     if target.get("base_file") and relation in ("exact", "equivalent", "target_from_candidate"):
-        return CHANGED
+        return {"exact": CHANGED_EXACT, "equivalent": CHANGED_EQUIVALENT}.get(relation, CHANGED)
     return ACTION[relation]
 
 

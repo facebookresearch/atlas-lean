@@ -150,7 +150,7 @@ class RubricTest(unittest.TestCase):
                  ({"kind": "theorem", "file": "MathlibExt/X.lean", "base_file": "MathlibExt/X.lean"},
                   dict(theorem, file="Domains/Y.lean"), "exact", dc.OTHER_LIBRARY),
                  ({"kind": "theorem", "file": "MathlibExt/X.lean", "base_file": "MathlibExt/X.lean"}, theorem,
-                  "exact", dc.CHANGED),
+                  "exact", dc.CHANGED_EXACT),
                  ({"kind": "theorem", "file": "MathlibExt/X.lean"}, dict(theorem, file="Domains/Y.lean"),
                   "shared_core", dc.OTHER_LIBRARY)]
         rubric = dc.RUBRIC.read_text(encoding="utf-8")
@@ -165,7 +165,7 @@ class RubricTest(unittest.TestCase):
 
         def row(kind: str, act: str) -> int:
             return next(k for k, r in enumerate(rows) if r[0][2:].startswith(kind) and r[-1].rstrip(" |") == act)
-        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False}
+        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False, "state": "planned"}
         holding, wanted = dict(page, held=True), dict(theorem, kind="theorem_wanted", file="WantedExt/W.lean")
         for kind, target, candidate, relation, expected, later in [
                 ("A `theorem_wanted`", wanted, holding, "exact", dc.HOLD, dc.WANTED_PAGE),
@@ -186,7 +186,7 @@ class RubricTest(unittest.TestCase):
         paged = dict(theorem, page=("blueprint/roadmap/A/t.md", "af_t"))
         unpaged = dict(theorem, page=None)
         wanted = dict(theorem, kind="theorem_wanted", file="WantedExt/W.lean")
-        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False}
+        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False, "state": "planned"}
         edited = dict(page, old_path=page["path"])
         self.assertEqual(dc.action(page, page, "exact"), dc.PAGE_SAME)
         self.assertEqual(dc.action(edited, page, "exact"), dc.PAGE_SAME_EDITED)
@@ -213,14 +213,36 @@ class RubricTest(unittest.TestCase):
         # A Lean pull request leaves retiring a page, and listing duplicates, to a graph pull request.
         self.assertIn("retire one of the two in a graph pull request", dc.PAGE_TWICE)
         self.assertIn("if it is a graph pull request", dc.WANTED_PAGE)
-        for act in (dc.ACTION["exact"], dc.ACTION["equivalent"], dc.CHANGED):
-            self.assertIn("lists the new one under `duplicates`", act)
+        # `duplicates` is for one result stated twice. A new declaration goes on the list in this pull request (then
+        # a graph pull request): later, the batch has given it a page. An equivalent one waits for a clause-by-clause
+        # check; a declaration the target branch has is listed by a graph pull request that retires its own page; a
+        # weaker statement is never listed.
+        new = dict(theorem, file="MathlibExt/X.lean")
+        restated = dict(theorem, file="MathlibExt/R.lean", base_file="MathlibExt/R.lean")
+        checked = "if a clause-by-clause check shows that the two state the same result"
+        for target, relation, expected, listed, check in [
+                (new, "exact", dc.ACTION["exact"], dc.LIST_NEW, False),
+                (new, "equivalent", dc.ACTION["equivalent"], dc.LIST_NEW, True),
+                (restated, "exact", dc.CHANGED_EXACT, dc.LIST_ONE, False),
+                (restated, "equivalent", dc.CHANGED_EQUIVALENT, dc.LIST_ONE, True),
+                (restated, "target_from_candidate", dc.CHANGED, None, False),
+                (new, "target_from_candidate", dc.ACTION["target_from_candidate"], None, False)]:
+            with self.subTest(target=target, relation=relation):
+                act = dc.action(target, theorem, relation)
+                self.assertEqual(act, expected)
+                if listed is None:
+                    self.assertNotIn("duplicates", act)
+                else:
+                    self.assertTrue(act.endswith(listed))
+                    self.assertEqual(checked in act, check)
+        self.assertIn("in this pull request, which makes it a graph pull request", dc.LIST_NEW)
+        self.assertIn("retires its own page, if it has one", dc.LIST_ONE)
 
     def test_equivalent_is_no_link(self):
         theorem = {"kind": "theorem", "file": "MathlibExt/A.lean", "private": False, "page": None}
         paged = dict(theorem, page=("blueprint/roadmap/A/t.md", "af_t"))
         wanted = dict(theorem, kind="theorem_wanted", file="WantedExt/W.lean")
-        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False}
+        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False, "state": "planned"}
         self.assertEqual(dc.action(theorem, page, "equivalent"), dc.EQUIVALENT_DECLARATION)
         self.assertEqual(dc.action(wanted, page, "equivalent"), dc.EQUIVALENT)
         self.assertEqual(dc.action(page, theorem, "equivalent"), dc.EQUIVALENT)
@@ -233,14 +255,16 @@ class RubricTest(unittest.TestCase):
         # Between declarations, equivalence is still a citation.
         self.assertEqual(dc.action(dict(theorem, file="MathlibExt/X.lean"), theorem, "equivalent"),
                          dc.ACTION["equivalent"])
-        self.assertIn("otherwise leaves the page for an editor", dc.GRAPH_LINE)
+        self.assertIn("only if the declaration states the page exactly", dc.GRAPH_LINE)
+        self.assertIn("without comparing statements", dc.GRAPH_LINE)
+        self.assertNotIn("can tell", dc.GRAPH_LINE + dc.RUBRIC.read_text(encoding="utf-8"))
 
     def test_dependency_advice_is_for_planned_pages(self):
         # A linked page has no dependency sections of its own, and a wanted statement no proof edges.
         for act in dc.ACTIONS:
             if "Proof depends on" in act:
                 self.assertRegex(act, r"planned|it adds nothing|when the proof uses it|when its proof uses it", act)
-        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False}
+        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False, "state": "planned"}
         wanted_page = dict(page, path="blueprint/roadmap/A/w.md", state="atlas", name="W.w")
         self.assertEqual(dc.action(page, wanted_page, "equivalent"), dc.PAGE_EQUIVALENT)
         self.assertEqual(dc.action(page, wanted_page, "shared_core"), dc.PAGE_SHARED)
@@ -258,6 +282,8 @@ class RubricTest(unittest.TestCase):
         theorem = {"kind": "theorem", "file": "MathlibExt/A.lean", "private": False, "page": None}
         for relation in ("exact", "equivalent", "target_from_candidate", "candidate_from_target", "shared_core"):
             self.assertEqual(dc.action(target, theorem, relation), dc.STALE_LINK)
+        self.assertIn("remove the link it names", dc.STALE_LINK)
+        self.assertNotIn("stale link", dc.STALE_LINK)
         # With a page of its own, the theorem's page is the one to use.
         self.assertEqual(dc.action(target, dict(theorem, page=("q", "af_q")), "exact"), dc.PAGE_SAME)
         self.assertFalse(dc.row_state({"extensions": {"org.atlas-wiki": {"kind": "theorem"}}})["linked"])
@@ -267,7 +293,7 @@ class RubricTest(unittest.TestCase):
         theorem = {"kind": "theorem", "file": "MathlibExt/A.lean", "private": False, "page": None}
         held_theorem = dict(theorem, held_on=("blueprint/roadmap/A/h.md", "af_h"))
         wanted = dict(theorem, kind="theorem_wanted", file="WantedExt/W.lean")
-        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False}
+        page = {"path": "blueprint/roadmap/A/p.md", "id": "af_p", "old_path": None, "held": False, "state": "planned"}
         holding = dict(page, held=True)
         edited_holding = dict(holding, old_path=holding["path"])
         for target, candidate, relation in [(wanted, held_theorem, "exact"), (wanted, holding, "exact"),
@@ -285,7 +311,11 @@ class RubricTest(unittest.TestCase):
         self.assertIn("name the page on the `Graph:` line", dc.HOLD_DECLARATION)
         # A new page that holds a declaration back and restates an existing page is left out, its hold moved.
         self.assertEqual(dc.action(holding, page, "exact"), dc.PAGE_SAME_HELD)
-        self.assertEqual(dc.action(holding, dict(theorem, page=("p", "af")), "exact"), dc.PAGE_SAME_HELD)
+        # The build refuses a held row that credits a declaration, so the hold never moves onto a linked page.
+        for linked in (dict(page, state="mathlib", name="Nat.x"), dict(page, state="atlas", name="T.t"),
+                       dict(page, linked=True), dict(theorem, page=("p", "af"))):
+            with self.subTest(linked=linked):
+                self.assertEqual(dc.action(holding, linked, "exact"), dc.HOLD)
         # A hold does not change what a declaration does with a theorem, or a counterpart record.
         self.assertEqual(dc.action(dict(theorem, file="MathlibExt/X.lean"), held_theorem, "exact"),
                          dc.ACTION["exact"])
@@ -1472,7 +1502,8 @@ class JudgeRulesTest(unittest.TestCase):
     def test_restated_api_and_other_libraries(self):
         theorem = {"kind": "theorem", "private": False, "file": "MathlibExt/Lib.lean", "page": None}
         restated = {"kind": "theorem", "file": "MathlibExt/Rot.lean", "base_file": "MathlibExt/Rot.lean"}
-        self.assertEqual(dc.action(restated, theorem, "exact"), dc.CHANGED)
+        self.assertEqual(dc.action(restated, theorem, "exact"), dc.CHANGED_EXACT)
+        self.assertEqual(dc.action(restated, theorem, "target_from_candidate"), dc.CHANGED)
         domains = dict(theorem, file="Domains/Biology/Rot.lean")
         self.assertEqual(dc.action({"kind": "theorem", "file": "MathlibExt/Rot.lean"}, domains, "exact"),
                          dc.OTHER_LIBRARY)
