@@ -15,9 +15,9 @@ public section
 
 namespace MathlibExt.GroupTheory.CompleteGroupWanted
 
-/-- **Complete group.** For a group `G`, completeness is the proposition that there exists
-`e : G ≃* MulAut G` with `e g = MulAut.conj g` for every `g : G`. Thus the conjugation
-homomorphism, sending `g` to the automorphism `h ↦ g * h * g⁻¹`, is an isomorphism.
+/-- **Complete group.** A group $G$ is complete precisely when the conjugation homomorphism
+$G \to \operatorname{Aut}(G)$ is an isomorphism. This homomorphism sends each $g \in G$ to the
+automorphism $h \mapsto ghg^{-1}$.
 
 Source: J. S. Milne, *Group Theory*, version 4.01 (2025), Definition 3.3, p. 44,
 https://www.jmilne.org/math/CourseNotes/GT.pdf. -/
