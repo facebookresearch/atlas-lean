@@ -180,4 +180,78 @@ private theorem sum_mix (t : ℕ) (i : ι) : ∑ a, mix hn c η t i a = 1 := by
 
 end Dynamics
 
+/-! ### The regret of each player -/
+
+section Regret
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ι → ℕ} {M : ℝ}
+  (hn : ∀ i, 0 < n i) (c : ι → (∀ i, Fin (n i)) → Set.Icc (-M) M) (η : ι → Set.Ioi (0 : ℝ))
+
+-- With costs in `[0, M]`, every loss vector lies in `[0, M]`.
+private theorem lossVec_mem (hc0 : ∀ j s, 0 ≤ (c j s).val) (i : ι) (t : ℕ) (a : Fin (n i)) :
+    0 ≤ lossVec hn c η i t a ∧ lossVec hn c η i t a ≤ M := by
+  have hdist := isDistribution_productDist (mix_nonneg hn c η t) (sum_mix hn c η t)
+  rw [lossVec, ← sum_productDist_mul_update (fun j s => (c j s).val) (mix hn c η t) i
+    (sum_mix hn c η t i) a]
+  refine ⟨sum_nonneg fun s _ => mul_nonneg (hdist.1 s) (hc0 i _), ?_⟩
+  calc ∑ s, productDist (mix hn c η t) s * (c i (Function.update s i a)).val
+      ≤ ∑ s, productDist (mix hn c η t) s * M :=
+        sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (c i _).property.2 (hdist.1 s)
+    _ = M := by rw [← sum_mul, hdist.2, one_mul]
+
+-- Each player's regret against each fixed action is at most `2 M √(T log nᵢ)`.
+private theorem gameRegret_le (hc0 : ∀ j s, 0 ≤ (c j s).val) (hM : 0 < M) {T : ℕ} (hT : 0 < T)
+    (hη : ∀ i, 2 ≤ n i → (η i : ℝ) = √(log (n i) / T) / M) (i : ι) (a : Fin (n i)) :
+    ∑ t : Fin T, ∑ b, mix hn c η t i b * lossVec hn c η i t b -
+        ∑ t : Fin T, lossVec hn c η i t a ≤ 2 * M * √(T * log (n i)) := by
+  rw [sum_mix_mul_lossVec, sum_lossVec]
+  have hlen : (lossList hn c η i T).length = T := List.length_ofFn
+  rcases Nat.lt_or_ge 1 (n i) with h2 | h1
+  · rw [hη i h2]
+    have hb : ∀ ℓ ∈ lossList hn c η i T, ∀ j, 0 ≤ ℓ j ∧ ℓ j ≤ M := by
+      intro ℓ hℓ j
+      obtain ⟨k, rfl⟩ := List.mem_ofFn.1 hℓ
+      exact lossVec_mem hn c η hc0 i k j
+    have hT' : 0 < (lossList hn c η i T).length := by rw [hlen]; exact hT
+    have := regret_le_two_mul_sqrt hM (lossList hn c η i T) hb hT' h2 a
+    rwa [hlen] at this
+  · have hone : ∀ j : Fin (n i), j = a := fun j => Fin.ext (by omega)
+    rw [algLoss_eq_expertLoss_of_unique hone _ _ fun _ => one_pos, sub_self]
+    positivity
+
+end Regret
+
+/-! ### The extension theorem with a slack for each player -/
+
+-- Roughgarden's extension argument, with player `i`'s deviation gain bounded by `ε i`.
+private theorem expected_socialCost_le_of_gaps {ι : Type*} [Fintype ι] {S : ι → Type*}
+    [∀ i, Fintype (S i)] [DecidableEq ι] {cost : ι → (∀ i, S i) → ℝ} {lam mu : ℝ}
+    {σ : (∀ i, S i) → ℝ} (hsm : IsSmooth cost lam mu) (hσ : IsDistribution σ) (ε : ι → ℝ)
+    (hgap : ∀ i a, ∑ s, σ s * cost i s ≤ ∑ s, σ s * cost i (Function.update s i a) + ε i)
+    (t : ∀ i, S i) :
+    (1 - mu) * ∑ s, σ s * socialCost cost s ≤ lam * socialCost cost t + ∑ i, ε i := by
+  have hexp : ∑ s, σ s * socialCost cost s = ∑ i, ∑ s, σ s * cost i s := by
+    simp only [socialCost, mul_sum]
+    exact sum_comm
+  have hdev : ∑ i, ∑ s, σ s * cost i s ≤
+      ∑ s, σ s * ∑ i, cost i (Function.update s i (t i)) + ∑ i, ε i := by
+    calc ∑ i, ∑ s, σ s * cost i s
+        ≤ ∑ i, (∑ s, σ s * cost i (Function.update s i (t i)) + ε i) :=
+          sum_le_sum fun i _ => hgap i (t i)
+      _ = _ := by
+          rw [sum_add_distrib, sum_comm]
+          simp only [mul_sum]
+  have hsmooth : ∑ s, σ s * ∑ i, cost i (Function.update s i (t i)) ≤
+      lam * socialCost cost t + mu * ∑ s, σ s * socialCost cost s := by
+    calc ∑ s, σ s * ∑ i, cost i (Function.update s i (t i))
+        ≤ ∑ s, σ s * (lam * socialCost cost t + mu * socialCost cost s) :=
+          sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (hsm s t) (hσ.1 s)
+      _ = _ := by
+          simp only [mul_add, sum_add_distrib, ← sum_mul, hσ.2, mul_sum]
+          congr 1
+          · ring
+          · exact sum_congr rfl fun s _ => by ring
+  rw [← hexp] at hdev
+  linarith
+
 end Cslib.MachineLearning.Hedge
