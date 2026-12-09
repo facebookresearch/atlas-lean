@@ -187,7 +187,7 @@ whose odd-degree vertices are exactly `T`. Every `T`-odd cut contains an odd num
 of `J`, counting multiplicity, and the edge-multiplicity vector of `J` belongs to the dominant.
 Finiteness ensures that degrees and cut sums count all edge occurrences.
 
-Jack Edmonds and Ellis L. Johnson, "Matching, Euler Tours and the Chinese Postman",
+Source: Jack Edmonds and Ellis L. Johnson, "Matching, Euler Tours and the Chinese Postman",
 Mathematical Programming (1973). -/
 public theorem tJoin_mem_dominant {V E : Type*} [Fintype V] [DecidableEq V]
     [Fintype E] [DecidableEq E] (M : EdgeIndexedMultigraph V E)
@@ -278,5 +278,27 @@ public theorem tJoin_mem_dominant {V E : Type*} [Fintype V] [DecidableEq V]
     rw [hsum]
     have h1 : 1 ≤ (J.filter (fun e => M.ends e ∈ cutEdges M.underlying S)).card := hodd.pos
     exact_mod_cast h1
+
+/-- The odd-degree vertices form an even set, by the multigraph handshake lemma. -/
+theorem even_card_oddDegreeVertices {V E : Type*} [Fintype V] [Finite E]
+    (M : EdgeIndexedMultigraph V E) : Even (oddDegreeVertices M).card := by
+  classical
+  exact (Finset.even_sum_iff_even_card_odd M.degree).mp M.even_sum_degree
+
+/-- A simple graph viewed as a multigraph indexed by its edges. -/
+def simpleGraphAsMultigraph {V : Type*} (H : SimpleGraph V) :
+    EdgeIndexedMultigraph V H.edgeSet where
+  ends e := e.val
+  loopless := by
+    intro e v he
+    apply H.not_isDiag_of_mem_edgeSet e.property
+    rw [he]
+    rfl
+
+/-- A parity correction of a spanning tree is a join for the tree's odd-degree vertices. -/
+def IsParityCorrection {V E : Type*} [Fintype V] [DecidableEq E]
+    (M : EdgeIndexedMultigraph V E) (H : SimpleGraph V) (J : Multiset E) : Prop :=
+  H ≤ M.underlying ∧ H.IsTree ∧
+    IsTJoin M (oddDegreeVertices (simpleGraphAsMultigraph H)) J
 
 end MathlibExt.Combinatorics.Optimization.TJoin

@@ -6,5 +6,6 @@ whose odd-degree vertices are exactly `T`. Every `T`-odd cut contains an odd num
 of `J`, counting multiplicity, and the edge-multiplicity vector of `J` belongs to the dominant.
 Finiteness ensures that degrees and cut sums count all edge occurrences.
 
-Jack Edmonds and Ellis L. Johnson, "Matching, Euler Tours and the Chinese Postman",
-Mathematical Programming (1973).
+## Sources
+
+- Jack Edmonds and Ellis L. Johnson, "Matching, Euler Tours and the Chinese Postman", Mathematical Programming (1973).
