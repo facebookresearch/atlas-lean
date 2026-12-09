@@ -30,8 +30,8 @@ Polyhedral foundations of combinatorial optimization: cones, Minkowski–Weyl de
 ## Related topics
 
 - [Linear programming](../../../Geometry/convex-geometry/linear-programming/README.md): Farkas alternatives, weak and strong linear programming duality, and basic feasible solutions.
-- [Total dual integrality](../../../Geometry/convex-geometry/total-dual-integrality/README.md): totally dual integral systems and the Edmonds–Giles integrality theorem.
-- [Integer programming](../../../Geometry/convex-geometry/integer-programming/README.md): branch and bound and single-cut Chvátal–Gomory validity.
+- [Total dual integrality](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/README.md): totally dual integral systems and the Edmonds–Giles integrality theorem.
+- [Integer programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/integer-programming/README.md): branch and bound and single-cut Chvátal–Gomory validity.
 - [Ellipsoid method](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/README.md): central-cut volume reduction and geometric point finding.
 - [Matching polytope](../../../GraphTheory/matchings-and-flows/matching-polytope/README.md): Edmonds' odd-set description of the matching and perfect matching polytopes.
 - [Linear programming and flows](../../../ComputerScience/graph-algorithms/linear-programming-and-flows/README.md): algorithmic simplex and minimum-cost flow overview.
