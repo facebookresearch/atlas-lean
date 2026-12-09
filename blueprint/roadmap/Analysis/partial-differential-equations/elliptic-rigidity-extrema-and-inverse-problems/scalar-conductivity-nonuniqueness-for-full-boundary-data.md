@@ -12,6 +12,10 @@ The source leaves implicit that two conductivities are the same when they agree 
 
 OpenAI, "Nonuniqueness for Bounded Measurable Scalar Conductivities in Three Dimensions" (September 23, 2026), Theorem 1.1: "There exist real scalar functions $\gamma_0,\gamma_1\in L^\infty(B(0,3);\mathbb R)$ and constants $0<c<C<\infty$ such that" (italics not reproduced) (i) "$c\leq\gamma_j\leq C$ almost everywhere, for $j=0,1$;" (italics not reproduced) (ii) "both conductivities equal $1$ in a neighborhood of the boundary;" (italics not reproduced) (iii) "$\left\lvert\{x:\gamma_0(x)\ne\gamma_1(x)\}\right\rvert>0$;" (iv) "$\Lambda_{\gamma_0}=\Lambda_{\gamma_1}$ as bounded operators from $H^{1/2}(\partial B(0,3))$ to $H^{-1/2}(\partial B(0,3))$." (italics not reproduced) The source is an unrefereed preprint.
 
+## Expansion
+
+An expansion separates the statement's prerequisites, in the setting of Astala and Päivärinta's Section 1: the Sobolev space $H^1(\Omega)$, the trace space $H^{1/2}(\partial\Omega)$ and its dual $H^{-1/2}(\partial\Omega)$; unique solvability in $H^1(\Omega)$ of $\nabla\cdot\sigma\nabla u=0$ with $u=\varphi$ on $\partial\Omega$ for a measurable $\sigma$ bounded away from zero and infinity; and the Dirichlet-to-Neumann map $\Lambda_\sigma$, with $\sigma\,\partial u/\partial\nu\in H^{-1/2}(\partial\Omega)$ defined by $\langle\sigma\,\partial u/\partial\nu,\psi\rangle=\int_\Omega\sigma\nabla u\cdot\nabla\psi\,dm$ for $\psi\in H^1(\Omega)$ (their (1.3)).
+
 ## Sources
 
 - K. Astala and L. Päivärinta, "Calderón's inverse conductivity problem in the plane", Annals of Mathematics 163 (2006), no. 1, 265–299, Abstract and Section 1, <https://annals.math.princeton.edu/2006/163-1/p05>.

@@ -13,7 +13,7 @@ Two distinct points on a round sphere determine an oriented chord. Its direction
 
 - [Unit sphere in Euclidean space](../annulus-theorem/sph.md)
 - [The unit sphere modulo antipodes](../../continua-infinite-dimensional/topology-of-infinite-dimensional-banach-and-hilb/projective-hilbert-space.md)
-- [Unit tangent bundle](../../../Geometry/riemannian-geometry/geodesic-flow/unit-tangent-bundle.md) (the ordered boundary)
+- [Unit tangent bundle](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/unit-tangent-bundle.md) (the ordered boundary)
 - [Quotient topology](../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md) (the topology on unordered pairs)
 - [One-point compactification pointed at infinity](../../not-yet-classified/pointed-top-cat/one-point-pointed.md)
 

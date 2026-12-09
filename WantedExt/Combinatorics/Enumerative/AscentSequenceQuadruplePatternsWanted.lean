@@ -61,21 +61,6 @@ public theorem_wanted weakAscent_wilf_classes_quadruples :
       ((fun P : Finset (List ℕ) => fun n : ℕ => (weakAscentAvoiders P n).ncard) ''
         ↑(lengthThreePatterns.powersetCard 4)).ncard = 229
 
-/-- **Weakly increasing weak ascent sequences: Catalan and Motzkin counts.** Let $C_n$ denote the
-Catalan numbers and $M_n$ the Motzkin numbers. For every natural number $n$, (i) the number of
-weakly increasing weak ascent sequences of length $n$ is $C_n$, and (ii) the number of weakly
-increasing weak ascent sequences of length $n$ that avoid the pattern $000$ is $M_n$.
-
-At $n = 0$ both counts are $1$, from the empty sequence.
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Proposition 1 (`integers-2025-A80-prop-1`). -/
-public theorem_wanted weakAscent_weaklyIncreasing_card (n : ℕ) :
-    {w : List ℕ | w.length = n ∧ IsWeakAscentSeq w ∧ w.Pairwise (· ≤ ·)}.ncard = catalan n ∧
-      {w : List ℕ | w.length = n ∧ IsWeakAscentSeq w ∧ w.Pairwise (· ≤ ·) ∧
-          ¬ ContainsPattern w [0, 0, 0]}.ncard = motzkinNumber n
-
 /-- **Generating function for weak ascent sequences avoiding 101, 102, 110 and 201.** Let $a_n$
 be the number of weak ascent sequences of length $n$ that avoid each of the patterns $101$,
 $102$, $110$ and $201$, and let $F = \sum_{n \ge 0} a_n X^n$ in $\mathbb{Q}[[X]]$. For every
