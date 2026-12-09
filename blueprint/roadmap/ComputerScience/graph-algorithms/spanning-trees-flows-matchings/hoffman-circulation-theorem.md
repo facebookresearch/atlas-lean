@@ -4,6 +4,10 @@ Let $V$ and $E$ be finite sets of vertices and arcs, where each arc $e \in E$ ru
 
 **Theorem.** There is a circulation $f$ with $d \le f \le c$ if and only if $d(\delta^{\mathrm{in}}(X)) \le c(\delta^{\mathrm{out}}(X))$ for every $X \subseteq V$.
 
+## Remarks
+
+With integer bounds on every arc, feasibility over the reals guarantees a circulation that respects the same bounds and is integer-valued on every arc (Schrijver, §4.5, Theorem 4.7, p. 70).
+
 ## Sources
 
 - A. Schrijver, *A Course in Combinatorial Optimization*, lecture notes, CWI and University of Amsterdam, 2017, <https://homepages.cwi.nl/~lex/files/dict.pdf>, §4.5, Theorems 4.6 and 4.7
