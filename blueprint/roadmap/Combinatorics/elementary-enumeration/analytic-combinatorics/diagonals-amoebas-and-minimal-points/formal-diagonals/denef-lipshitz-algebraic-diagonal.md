@@ -8,8 +8,8 @@ This uses the [ordinary elementary diagonal](../../../../riordan-arrays-transfor
 
 ## Expansion
 
-Use Denef–Lipshitz, Theorem 6.2, to isolate the local-algebra reduction and the construction of the doubled-variable witness, including recovery of the original series in all $d$ pairs.
+A good expansion of Proposition 2.39 (p. 66) identifies the local-algebra and rational-witness prerequisites; the original proof cited in the chapter notes (p. 72) still needs to be checked.
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded 2nd ed., Cambridge University Press, 2024, [Definition 2.28, p. 62, and Proposition 2.39, p. 66](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=66), crediting Denef and Lipshitz, *Algebraic power series and diagonals*, J. Number Theory 26 (1987), 46–67, Theorem 6.2; [notes, p. 72](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=72).
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded 2nd ed., Cambridge University Press, 2024, [Definition 2.28, p. 62, and Proposition 2.39, p. 66](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=66)(the source for the statement here). The [chapter notes, p. 72](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=72), credit Denef and Lipshitz, *Algebraic power series and diagonals*, J. Number Theory 26 (1987), 46–67. The original proof was not consulted.
