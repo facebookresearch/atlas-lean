@@ -4,7 +4,7 @@
 - [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
 - [Adler–Adler: a monotone graph class is nowhere dense iff stable iff dependent](monotone-graph-classes-nowhere-dense-iff-stable-iff-dependent.md)
 - [The Flipper game characterizes monadically stable graph classes](flipper-game-characterizes-monadic-stability.md)
-- [Flip-breakability characterizes monadically dependent graph classes](flip-breakability-characterizes-monadic-dependence.md)
+- [Flip-breakability and monadic dependence](flip-breakability-dependence/README.md)
 - [Flip-width](flip-width.md)
 - [Classes of bounded expansion, clique-width or twin-width have bounded flip-width](bounded-flip-width-contains-bounded-expansion-and-twin-width.md)
 - [Bounded flip-width is preserved by first-order transductions](bounded-flip-width-is-closed-under-transductions.md)
