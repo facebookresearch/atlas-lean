@@ -104,8 +104,8 @@ public theorem_wanted kmer_compositional_diversity (a L k : ℕ)
       (relativeDiversity a L k hkL.le ha s = 0 ↔
         ∀ i j : Fin (L - k + 1), kmerWindow hkL.le s i = kmerWindow hkL.le s j)) ∧
     (∀ s : Fin L → Fin a,
-      kmerEntropy (k := 1) (by omega : 1 ≤ L) s =
-        shannonEntropy (baseCompPMF (by omega : 0 < L) s)) ∧
+      kmerEntropy (k := 1) (Nat.le_trans hk1 hkL.le : 1 ≤ L) s =
+        shannonEntropy (baseCompPMF (Nat.zero_lt_of_lt hkL : 0 < L) s)) ∧
     (maxKmerEntropy a L k hkL.le ha ≤
       Real.logb 2 ((min (a ^ k) (L - k + 1) : ℕ) : ℝ)) ∧
     (L - k + 1 ≤ a ^ k →
