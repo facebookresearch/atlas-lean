@@ -29694,6 +29694,7 @@
   "WantedExt/Geometry/OptimalMoebiusWanted": {"to": "Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces", "title": "Optimal paper Möbius band"},
   "WantedExt/Geometry/PicksTheoremWanted": {"to": "Geometry/discrete-geometry", "title": "Pick's theorem"},
   "WantedExt/Geometry/PlatonicClassificationWanted": {"to": "Geometry/discrete-geometry", "title": "Platonic solids and regular polytopes"},
+  "WantedExt/Geometry/PointSetDensityWanted": {"to": "Geometry/discrete-geometry", "title": "Discrete geometry in The Open Problems Project", "folder": "open-problems-project"},
   "WantedExt/Geometry/PolarCovarianceDeterminantOWR16637Problem002Wanted": {"to": "Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds", "title": "Covariance determinants of a convex body and its polar"},
   "WantedExt/Geometry/Polyhedra/EulerPolyhedronFormulaWanted": {"to": "Geometry/discrete-geometry", "title": "Euler's polyhedron formula"},
   "WantedExt/Geometry/Polytope/FaceNumbersWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Face numbers of convex polytopes"},
