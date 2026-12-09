@@ -80,11 +80,12 @@ def LikelihoodInference {Θ : Type*} (ℓ : Θ → ℝ) (admissible : Set Θ) : 
 
 /-- **Pooled-sequencing likelihood and its Gaussian approximation.**
 The latent law is the founder-initialized multi-locus diploid Wright–Fisher chain:
-random mating, relative fitnesses `1`, `1 + hs`, `1 + s` at `candidate`, meiosis with
-independent adjacent-interval switches, and multinomial sampling of `2N` gametes.
+random mating, relative fitnesses `1`, `1 + hs`, `1 + s` at `candidate`, with dominance
+`h` and selection coefficient `s`, meiosis with independent adjacent-interval switches, and
+multinomial sampling of `2N` gametes.
 Founders are nonnegative normalized frequencies of an integer configuration of `2N`
 gametes. Positive fitnesses allow overdominance (`h > 1`). Recombination is indexed by
-the `L - 1` adjacent intervals; the pairwise fraction is
+the `L - 1` adjacent intervals, with rates in `[0, 1/2]`; the pairwise fraction is
 `(1 - ∏(1 - 2r)) / 2` over the intervening intervals. This no-interference convention is
 the formalization's choice: the source gives recombination fractions only within its two-
 and three-locus models. Sampling generations are strictly increasing. There is at least one
