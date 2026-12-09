@@ -19,6 +19,9 @@ has advantage at least `1/4`; empty words have advantage `0`; the asymptotic cla
 security of the bitwise family from a single-bit family leaking the bit with probability `2⁻ⁿ`,
 whose advantage is nonzero but negligible, with word lengths `ℓ n = n`; and the asymptotic
 clause applies to a blind family as a boundary check.
+
+The cleartext, empty-word and blind-scheme tests adapt
+`CSLibExtTest/Crypto/PublicKey/BitwiseEncryptionTests.lean`; the leaky-family tests are separate.
 -/
 
 @[expose] public section
