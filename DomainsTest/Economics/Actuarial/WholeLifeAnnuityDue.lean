@@ -6,6 +6,8 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+module
+
 import Domains.Economics.Actuarial.WholeLifeAnnuityDue
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.Tactic.NormNum
@@ -49,7 +51,7 @@ private theorem identity (v : ℝ) (hv : 0 < v) : v ^ 2 = 1 - (1 - v) * (1 + v) 
   have h := prices v
   have h₀ : P.real {(_ : Unit) | (0 : ℝ≥0) < (2 : ℝ≥0)} = 1 := by norm_num
   have conclusion := wholeLife_annuityDue_identity P (T := fun _ => 2) measurable_const v hv h₀
-    h.1.summable h.2.summable h.1.summable.tendsto_atTop_zero
+    h.1.summable
   calc
     v ^ 2 = ∑' k, v ^ (k + 1) * (S k - S (k + 1)) := h.2.tsum_eq.symm
     _ = 1 - (1 - v) * ∑' k, v ^ k * S k := by simpa only [S] using conclusion.2.2
@@ -65,7 +67,7 @@ example (v : ℝ) (hv : 0 < v) :
   have h := prices v
   have h₀ : P.real {(_ : Unit) | (0 : ℝ≥0) < (2 : ℝ≥0)} = 1 := by norm_num
   have result := wholeLife_annuityDue_identity P (T := fun _ => 2) measurable_const v hv h₀
-    h.1.summable h.2.summable h.1.summable.tendsto_atTop_zero
+    h.1.summable
   rw [← h.2.tsum_eq, ← h.1.tsum_eq]
   exact ⟨result.1, result.2.1⟩
 
