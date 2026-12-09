@@ -4,21 +4,18 @@ Let $T$ be a finite rooted tree with positive edge weights $w_e$ and tip (leaf) 
 
 $$\mathrm{CD}(T,A,B) = \frac{1}{ab}\sum_{u\in A}\sum_{v \in B}\mathrm{cost}(u,v),$$
 
-the mean cost of the $ab$ paths from a tip of $A$ to a tip of $B$. It is the two-sample analogue of the [mean pairwise distance](../moments-of-the-phylogenetic-mean-pairwise-distance/README.md). The two samples may differ in size and may overlap.
+the mean cost of the $ab$ paths from a tip of $A$ to a tip of $B$. The two samples may differ in size and may overlap.
 
-## Relation to standardized scores
+## Remarks
 
-Its standardization against sample richness is its [standardized value](../../../../Probability/not-yet-classified/part-17/standardized-selection/standardized-value.md) under the null model in which $A$ and $B$ are independent and uniformly distributed on the subsets of $S$ of sizes $a$ and $b$, when the null variance is positive: the β net relatedness index $\mathrm{NRI}_\beta(T,A,B)$.
+**The source's claims beyond the statement above.** C. Tsirogiannis and B. Sandel (2016), "The Community Distance": "**The CD is analogous to the** ***Mean Pairwise Distance*** **measure for computing the average distance between two samples of species**."
 
-## Expansion
+C. Tsirogiannis and B. Sandel (2016), "The β Net Relatedness Index": "Given a phylogenetic tree $T$ and two samples of its tips *A*, *B* such that |*A*| = *a* and |*B*| = *b*, the standardized index of the CD for these samples is equal to: … where $ECD(T,a,b)$ and $sdCD(T,a,b)$ are respectively the expectation and the standard deviation of the CD for all pairs of tip samples such that one sample contains *a* tips and the other sample contains *b* tips." (formula elided; stated below): $\mathrm{NRI}_\beta(T,A,B) = (CD(T,A,B) - ECD(T,a,b))/sdCD(T,a,b)$, its Equation (1).
 
-Statement prerequisites:
+## Related topics
 
-None; the deterministic quantity uses only the specified finite weighted tree and tip sets.
-
-Proof prerequisites:
-
-None. The two-sample average is defined directly from the weighted paths.
+- [Moments of the phylogenetic mean pairwise distance](../moments-of-the-phylogenetic-mean-pairwise-distance/README.md)
+- [Standardized Value](../../../../Probability/not-yet-classified/part-17/standardized-selection/standardized-value.md)
 
 ## Sources
 

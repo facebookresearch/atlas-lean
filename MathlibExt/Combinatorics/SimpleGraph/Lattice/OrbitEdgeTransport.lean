@@ -48,29 +48,6 @@ open StatMech.Percolation (origin)
 
 variable {ω : ConfigSpace (Sym2 (Site 2))}
 
-/-- Straight step. Let `d` be a boundary dart in the orbit of `e`, and write `r` for the
-counterclockwise quarter turn. If `d.head - r d.dir` is outside `K` and `d.tail - r d.dir` is in
-`K`, the orbit of `e` reaches `d.head - r d.dir`. -/
-theorem icb_orbitReached_straight_step (K : Set (Site 2)) (e d : Dart)
-    (hd : IsBoundaryDart K d) (hsame : SameOrbit K e d)
-    (hfront : d.head + (-rot90Fun d.dir) ∉ K)
-    (hside : d.tail + (-rot90Fun d.dir) ∈ K) :
-    OrbitReached K e (d.head + (-rot90Fun d.dir)) := by
-  refine ⟨dartNext K d, dartNext_isBoundaryDart K d hd, ?_, ?_⟩
-  · exact dartNext_straight_head K d hfront hside
-  · obtain ⟨n, hn⟩ := hsame; exact ⟨n + 1, by rw [Function.iterate_succ_apply', hn]⟩
-
-/-- Corner step. Let `d` be a boundary dart in the orbit of `e`. If both `d.head - r d.dir` and
-`d.tail - r d.dir` are outside `K`, the orbit of `e` reaches `d.tail - r d.dir`. -/
-theorem icb_orbitReached_corner_step (K : Set (Site 2)) (e d : Dart)
-    (hd : IsBoundaryDart K d) (hsame : SameOrbit K e d)
-    (hfront : d.head + (-rot90Fun d.dir) ∉ K)
-    (hside : d.tail + (-rot90Fun d.dir) ∉ K) :
-    OrbitReached K e (d.tail + (-rot90Fun d.dir)) := by
-  refine ⟨dartNext K d, dartNext_isBoundaryDart K d hd, ?_, ?_⟩
-  · exact dartNext_left_head K d hfront hside
-  · obtain ⟨n, hn⟩ := hsame; exact ⟨n + 1, by rw [Function.iterate_succ_apply', hn]⟩
-
 /-- The orbit of `e` reaches the head of the successor of any of its darts, and that head equals the
 head of the dart or is a king neighbour of it. -/
 theorem icb_orbitReached_wallStep (K : Set (Site 2)) (e d : Dart)
@@ -80,6 +57,27 @@ theorem icb_orbitReached_wallStep (K : Set (Site 2)) (e d : Dart)
   refine ⟨⟨dartNext K d, dartNext_isBoundaryDart K d hd, rfl, ?_⟩,
     kf_dartNext_head_kingAdj_or_eq K d⟩
   obtain ⟨n, hn⟩ := hsame; exact ⟨n + 1, by rw [Function.iterate_succ_apply', hn]⟩
+
+/-- Straight step. Let `d` be a boundary dart in the orbit of `e`, and write `r` for the
+counterclockwise quarter turn. If `d.head - r d.dir` is outside `K` and `d.tail - r d.dir` is in
+`K`, the orbit of `e` reaches `d.head - r d.dir`. -/
+theorem icb_orbitReached_straight_step (K : Set (Site 2)) (e d : Dart)
+    (hd : IsBoundaryDart K d) (hsame : SameOrbit K e d)
+    (hfront : d.head + (-rot90Fun d.dir) ∉ K)
+    (hside : d.tail + (-rot90Fun d.dir) ∈ K) :
+    OrbitReached K e (d.head + (-rot90Fun d.dir)) := by
+  have h := (icb_orbitReached_wallStep K e d hd hsame).1
+  rwa [dartNext_straight_head K d hfront hside] at h
+
+/-- Corner step. Let `d` be a boundary dart in the orbit of `e`. If both `d.head - r d.dir` and
+`d.tail - r d.dir` are outside `K`, the orbit of `e` reaches `d.tail - r d.dir`. -/
+theorem icb_orbitReached_corner_step (K : Set (Site 2)) (e d : Dart)
+    (hd : IsBoundaryDart K d) (hsame : SameOrbit K e d)
+    (hfront : d.head + (-rot90Fun d.dir) ∉ K)
+    (hside : d.tail + (-rot90Fun d.dir) ∉ K) :
+    OrbitReached K e (d.tail + (-rot90Fun d.dir)) := by
+  have h := (icb_orbitReached_wallStep K e d hd hsame).1
+  rwa [dartNext_left_head K d hfront hside] at h
 
 /-- If the orbit of a boundary dart of `K` reaches a site `u ∉ K`, it reaches every lattice
 neighbour `v ∉ K` of `u`. This fails for every finite nonempty `K`

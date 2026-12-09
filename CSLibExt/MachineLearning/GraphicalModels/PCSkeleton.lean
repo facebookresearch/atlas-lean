@@ -79,8 +79,9 @@ in which distinct i and j are adjacent exactly when b has the edge i→j or the 
 def skeleton : SimpleGraph (Fin n) :=
   SimpleGraph.fromRel b.Edge
 
-/-- **d-separation oracle.** For a Bayesian network b, the d-separation oracle answers yes to the
-query (i,j,S) exactly when S d-separates the singleton vertex sets {i} and {j} in the graph of b. -/
+/-- **d-separation oracle.** For a Bayesian network $b$, the d-separation oracle answers yes to the
+query $(i,j,S)$ exactly when $S$ d-separates the singleton vertex sets $\{i\}$ and $\{j\}$ in the
+graph of $b$. -/
 noncomputable def dsepOracle : CIOracle n where
   Indep i j S := b.DSeparated {i} {j} ↑S
   decIndep _ _ _ := Classical.dec _
@@ -97,11 +98,15 @@ endpoint orders are quantified. For `lawOracle P` this is adjacency-faithfulness
 def AdjacencyFaithful (O : CIOracle n) : Prop :=
   ∀ (i j : Fin n) (S : Finset (Fin n)), b.Adj i j → i ∉ S → j ∉ S → ¬ O.Indep i j S
 
-/-- **Faithfulness.** Let b be a Bayesian network on the nodes {0,…,n−1}, let V be a finite set, and
-let P be a real weight on assignments from these nodes to V. $P$ is faithful to the graph of $b$ if,
-for all pairwise disjoint sets of nodes $X$, $Y$, $Z$, $X$ is conditionally independent of $Y$ given
-$Z$ under $P$ exactly when $X$ and $Y$ are d-separated by $Z$ in $b$ (MIT 6.S091, Lecture 5,
-Definition 5.1; Kalisch and Bühlmann 2007, Section 2.1). -/
+/-- **Faithfulness.** Let $b$ be a Bayesian network on the nodes $\{0,\ldots,n-1\}$. Let $V$ be a
+finite set and $P$ a real weight on assignments from those nodes to $V$. $P$ is faithful to the
+graph of $b$ if, for all pairwise disjoint sets of nodes $X$, $Y$, $Z$, $X$ is conditionally
+independent of $Y$ given $Z$ in the cross-multiplied marginal sense under $P$ exactly when $X$ and
+$Y$ are d-separated by $Z$ in $b$.
+
+Source: M. Kalisch and P. Bühlmann, "Estimating high-dimensional directed acyclic graphs with the
+PC-algorithm", *Journal of Machine Learning Research* 8 (2007), §2.1, for faithfulness of a
+probability distribution, stated there for pairs of nodes. -/
 def Faithful [Fintype β] (P : (Fin n → β) → ℝ) : Prop :=
   ∀ X Y Z : Finset (Fin n), Disjoint X Y → Disjoint X Z → Disjoint Y Z →
     (CondIndep P ↑X ↑Y ↑Z ↔ b.DSeparated ↑X ↑Y ↑Z)
@@ -113,8 +118,9 @@ end BayesNet
 /-- **State of the PC adjacency phase.** The state and output of the adjacency phase: two tables,
 the estimated adjacency $\mathrm{adj}(i, j)$, a Boolean for each ordered pair of nodes, and the
 recorded separating set $\mathrm{sepset}(i, j)$, a set of nodes for each ordered pair. The structure
-imposes no condition on them. The adjacency phase stores its separating sets symmetrically
-(`pcAdjacency_sepset_symm`). -/
+imposes no condition on them.
+
+See also: [Separating sets are stored symmetrically](pc-adjacency-sepset-symm.md). -/
 structure PCResult (n : ℕ) where
   /-- The estimated adjacency. -/
   adj : Fin n → Fin n → Bool
@@ -128,9 +134,9 @@ def complete (n : ℕ) : PCResult n where
   adj i j := decide (i ≠ j)
   sepset _ _ := ∅
 
-/-- **Skeleton estimated by the PC algorithm.** For any adjacency-phase state r, its estimated
-skeleton is the simple graph on the n nodes in which distinct i and j are adjacent exactly when at
-least one of the two flags adj(i,j) and adj(j,i) is true in r. -/
+/-- **Skeleton estimated by the PC algorithm.** For any adjacency-phase state $r$, its estimated
+skeleton is the simple graph on the $n$ nodes in which distinct $i$ and $j$ are adjacent exactly
+when at least one of the flags $\mathrm{adj}(i,j)$ and $\mathrm{adj}(j,i)$ is true in $r$. -/
 def skeleton (r : PCResult n) : SimpleGraph (Fin n) :=
   SimpleGraph.fromRel fun i j => r.adj i j = true
 
@@ -139,9 +145,9 @@ instance instDecidableRelSkeletonAdj (r : PCResult n) : DecidableRel r.skeleton.
 
 /-- **Candidate conditioning sets from one side.** In the PC algorithm, the candidate conditioning
 sets of size $d$ for testing nodes $i$ and $j$ from the side of node $u$ are listed as follows. List
-in increasing index order the nodes k for which the current adjacency flag from u to k is true,
-omitting i and j. Enumerate the d-element subsets recursively, taking those omitting the first
-remaining node before those containing it. -/
+in increasing index order the nodes $k$ other than $i$ and $j$ for which the current adjacency flag
+from $u$ to $k$ is true. Apply `List.sublistsLen d` to this list, then convert each resulting
+sublist to a set without changing the order of the list of candidates. -/
 def sideCandidates (r : PCResult n) (u i j : Fin n) (d : ℕ) : List (Finset (Fin n)) :=
   (((List.finRange n).filter fun k => r.adj u k && decide (k ≠ i) && decide (k ≠ j)).sublistsLen
     d).map List.toFinset
@@ -157,17 +163,18 @@ def candidates (r : PCResult n) (i j : Fin n) (d : ℕ) : List (Finset (Fin n)) 
 
 end PCResult
 
-/-- **First separating candidate.** For the current estimate and size d, inspect the candidates in
-their fixed order. Return the first set S for which the oracle answers the ordered query (i,j,S)
-affirmatively, or no set if all candidates fail. -/
+/-- **First separating candidate.** For the current estimate and size $d$, inspect the candidate
+sets in their fixed order. Return the first set $S$ for which the oracle answers the ordered query
+$(i,j,S)$ affirmatively, or no set if every candidate fails. -/
 def pcFirstSep (O : CIOracle n) (r : PCResult n) (i j : Fin n) (d : ℕ) :
     Option (Finset (Fin n)) :=
   (r.candidates i j d).find? fun S => decide (O.Indep i j S)
 
-/-- **One step of the PC adjacency phase.** For the ordered pair (i,j), if the current adjacency
-flag at (i,j) is true and a size-d candidate separates the ordered query, clear both adjacency flags
-and store the first such candidate in the fixed candidate order at both (i,j) and (j,i). Leave all
-other entries unchanged. If either test fails, return the original state. -/
+/-- **One step of the PC adjacency phase.** For an ordered pair $(i,j)$ with current adjacency flag
+$\mathrm{adj}(i,j)$ true, take the first size-$d$ candidate $S$ in the fixed order for which the
+oracle declares $i$ and $j$ independent given $S$, in that query order. If there is such a
+candidate, clear both adjacency flags and store $S$ at both $(i,j)$ and $(j,i)$, leaving all other
+entries unchanged. If the flag is false or no candidate qualifies, return the original state. -/
 def pcStep (O : CIOracle n) (d : ℕ) (r : PCResult n) (p : Fin n × Fin n) : PCResult n :=
   if r.adj p.1 p.2 then
     match pcFirstSep O r p.1 p.2 d with
@@ -183,20 +190,19 @@ def pcPairs (n : ℕ) : List (Fin n × Fin n) :=
   (List.finRange n).flatMap fun i =>
     ((List.finRange n).filter fun j => decide (i < j)).map fun j => (i, j)
 
-/-- **One round of the PC adjacency phase.** Starting with the given estimate, apply the size-d step
-in lexicographic order to every pair i<j, passing each updated estimate to the next step; return the
-last estimate. -/
+/-- **One round of the PC adjacency phase.** Starting with the given estimate, apply the size-$d$
+step in lexicographic order to every pair $(i,j)$ with $i<j$, passing each updated estimate to the
+next step. Return the final estimate. -/
 def pcRound (O : CIOracle n) (r : PCResult n) (d : ℕ) : PCResult n :=
   (pcPairs n).foldl (pcStep O d) r
 
-/-- **The population PC adjacency phase.** This deterministic version of the population PC adjacency
-phase starts with the complete graph on n nodes and empty separating sets. For the given
-conditional-independence oracle, it applies one round at each size d = 0, …, n−1, in order, and
-returns the final state.
+/-- **The population PC adjacency phase.** Given a conditional-independence oracle on $n$ nodes,
+this version starts with the complete graph and empty separating sets, applies one round at each
+size $d=0,\ldots,n-1$ in order, and returns the final state.
 
 Source: M. Kalisch and P. Bühlmann, "Estimating high-dimensional directed acyclic graphs with the
-PC-algorithm", *Journal of Machine Learning Research* 8 (2007), Algorithm 1, for the underlying
-algorithm; the fixed schedule of rounds is this version's. -/
+PC-algorithm", *Journal of Machine Learning Research* 8 (2007), §2.2.1, Algorithm 1, for the
+population adjacency algorithm. The fixed schedule of rounds is specific to this version. -/
 def pcAdjacency (O : CIOracle n) : PCResult n :=
   (List.range n).foldl (pcRound O) (PCResult.complete n)
 
@@ -1022,8 +1028,8 @@ private theorem pcRound_congr {O O' : CIOracle n} {r : PCResult n} {d : ℕ}
   exact gen (pcPairs n) r (fun p hm => pcPairs_mem_lt hm)
 
 /-- **Agreement on ordered queries gives the same PC adjacency result.** If two oracles on the same
-nodes agree on every query (i,j,S) with i < j and i,j both outside S, their PC adjacency phases
-return identical states, including adjacency and separating sets. -/
+nodes agree on every query $(i,j,S)$ with $i<j$ and $i,j\notin S$, their PC adjacency phases return
+identical states, including adjacency flags and recorded separating sets. -/
 theorem pcAdjacency_congr {O O' : CIOracle n}
     (h : ∀ (i j : Fin n) (S : Finset (Fin n)), i < j → i ∉ S → j ∉ S →
       (O.Indep i j S ↔ O'.Indep i j S)) :
@@ -1082,9 +1088,15 @@ theorem BayesNet.markovOracle_lawOracle_joint [Fintype α] [Nonempty α] (b : Ba
   intro i j S _ _ _ h
   exact b.condIndep_of_dSeparated h
 
-/-- **Skeleton theorem under faithfulness** (Kalisch and Bühlmann 2007, Proposition 1, skeleton
-part): for any law `P` faithful to the graph of `b`, the adjacency phase on the population
-oracle of `P` returns the skeleton of `b`. -/
+/-- **Skeleton theorem under faithfulness.** For a Bayesian network $b$ and a probability law $P$ on
+assignments with values in a finite set ($P \ge 0$, $\sum_x P(x) = 1$) that is faithful to the graph
+of $b$, the adjacency phase of the PC algorithm run with the population oracle of $P$ returns the
+skeleton of $b$.
+
+Source: M. Kalisch and P. Bühlmann, "Estimating high-dimensional directed acyclic graphs with the
+PC-algorithm", *Journal of Machine Learning Research* 8 (2007), §2.2.1, Proposition 1, for the
+skeleton that their population algorithm (Algorithm 1) returns under faithfulness; the adjacency
+phase here runs a fixed schedule of rounds. -/
 theorem pcAdjacency_lawOracle_of_faithful [Fintype β] {b : BayesNet α n}
     {P : (Fin n → β) → ℝ} (hP0 : ∀ x, 0 ≤ P x) (hP1 : ∑ x, P x = 1) (h : b.Faithful P) :
     (pcAdjacency (lawOracle P)).skeleton = b.skeleton := by
@@ -1105,13 +1117,15 @@ noncomputable def xorNet : BayesNet Bool 3 where
     else fairCoin
 
 /-- **The empty-conditioning-set oracle on three nodes.** For any two nodes of the three-node
-structure and any conditioning set S, the table answers ‘independent’ exactly when S is empty. On
-distinct endpoints outside S it agrees with the XOR law (`lawOracle_xorNet_iff`). -/
+structure and any conditioning set $S$, the oracle answers ‘independent’ if and only if $S$ is
+empty.
+
+See also: [Agreement with the XOR law](law-oracle-xor-net-iff.md). -/
 def xorTable : CIOracle 3 where
   Indep _ _ S := S = ∅
   decIndep _ _ S := inferInstanceAs (Decidable (S = ∅))
 
-/-- **Adjacency of nodes 0 and 2 in the XOR collider.** Nodes 0 and 2 are adjacent in the XOR
+/-- **Adjacency of nodes 0 and 2 in the XOR collider.** Nodes $0$ and $2$ are adjacent in the XOR
 collider. -/
 theorem xorNet_adj_zero_two : xorNet.Adj 0 2 :=
   Or.inl (by decide)

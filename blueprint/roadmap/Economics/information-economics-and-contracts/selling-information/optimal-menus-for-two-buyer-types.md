@@ -16,4 +16,4 @@ None.
 
 ## Sources
 
-- D. Bergemann, A. Bonatti and A. Smolin, "The design and price of information", *American Economic Review* 108(1) (2018), 1–49, <https://doi.org/10.1257/aer.20161079>: Section III.B, Lemma 1 (Binding Constraints) and parts (i) and (ii) of Proposition 3 (Informativeness of the Optimal Experiment), with proofs in the Appendix. This page states that some optimal menu has these properties.
+- D. Bergemann, A. Bonatti and A. Smolin, "The design and price of information", *American Economic Review* 108(1) (2018), 1–48, <https://doi.org/10.1257/aer.20161079>: Section III.B, Lemma 1 (Binding Constraints) and parts (i) and (ii) of Proposition 3 (Informativeness of the Optimal Experiment), with proofs in the Appendix. This page states that some optimal menu has these properties.

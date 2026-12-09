@@ -14,15 +14,9 @@ $$
 d_{k,n} = M_{k,n} - M_{k+1,n} \ge 0.
 $$
 
-Unlike the order statistics of i.i.d. samples, the entries of $(S_0, \dots, S_n)$ are strongly correlated, producing dense clustering of near-extrema around $M_{1,n}$.
+## Remarks
 
-## Depends on
-
-- [Partial sums of a random walk](../../drift-and-oscillation-of-random-walks/random-walk-partial-sum.md)
-
-## Proof depends on
-
-- [Partial sums of a random walk](../../drift-and-oscillation-of-random-walks/random-walk-partial-sum.md)
+The source's claims beyond the statement above. Schehr and Majumdar (p. 1, paragraph defining the ranked positions) write ‘$M_{1,n}>...>M_{k,n}>...>M_{n+1,n}$’ for their continuous-jump model.
 
 ## Sources
 
