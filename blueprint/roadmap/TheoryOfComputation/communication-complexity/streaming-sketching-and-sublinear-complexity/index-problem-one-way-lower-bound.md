@@ -36,11 +36,11 @@ whence $c \ge (1 - H_2(\varepsilon)) n$.
 
 ## Depends on
 
-- [One-way communication complexity](one-way-communication-complexity.md)
+- [Randomized one-way complexity $R_\varepsilon^{\to}(f, D)$](one-way-rand-complexity.md)
 
 ## Proof depends on
 
-- [One-way communication complexity](one-way-communication-complexity.md)
+- [Randomized one-way complexity $R_\varepsilon^{\to}(f, D)$](one-way-rand-complexity.md)
 - [Yao's minimax principle for communication complexity](../randomized-communication-protocols/rand-complexity-eq-i-sup-dist-complexity.md)
 - [Fano's inequality](../../../InformationTheory/information-inequalities/fano-s-inequality/fano-inequality.md)
 
