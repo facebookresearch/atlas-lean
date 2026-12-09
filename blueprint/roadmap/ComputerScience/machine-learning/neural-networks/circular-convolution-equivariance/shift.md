@@ -1,3 +1,5 @@
 # Cyclic shift of a signal
 
-Shift a signal on `ZMod n` by `s`: `(shift s x) i = x (i - s)`.
+For a natural number $n$, let $G = \mathbb{Z}/n\mathbb{Z}$ (so
+$G = \mathbb{Z}$ when $n = 0$). For a signal $x : G \to \mathbb{R}$ and $s \in G$, the shifted
+signal is $(\operatorname{shift}_s x)(i) = x(i - s)$.

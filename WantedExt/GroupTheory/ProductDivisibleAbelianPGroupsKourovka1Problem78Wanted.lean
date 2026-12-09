@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.ProductDivisibleAbelianPGroupsKourovka1Problem7
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.78 (N. F.
-Sesekin). UnsolvedMath record UM-00700068 (`KOU-1.78`), dataset ulamai/UnsolvedMath v1.8.0.
+Sesekin). UnsolvedMath record UM-00700068 (`KOU-1.78`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The two factors are subgroups `A` and `B` with `G = AB` (every element is a product `ab`). Divisible
 means that every element has an `n`-th root for every `n ≥ 1`. The rank of an abelian `p`-group is
