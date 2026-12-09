@@ -336,10 +336,10 @@ private theorem refuted : ¬ twistedUnitClassesSubgroupsFGImpliesAbelian := by
 end Counterexample
 
 /--
-**Negative answer to the abelian assertion of Kourovka Problem 18.14.** There is a finitely
+**Negation of the abelian assertion of Kourovka Problem 18.14, as a statement.** There is a finitely
 generated group $G$ that is not abelian although, for every automorphism $\varphi$ of $G$, the
-twisted conjugacy class of the identity $[e]_\varphi = \{g^{-1}\varphi(g) : g \in G\}$ is a
-subgroup of $G$.
+twisted conjugacy class of the identity $[e]_\varphi = \{g^{-1}\varphi(g) : g \in G\}$ is a subgroup
+of $G$.
 
 Nicotera's Theorem 1.2 gives, for every $n$ and every odd prime $p$, a finite $p$-group of
 nilpotency class $n$ with this property; for $n \ge 2$ it is not abelian.

@@ -43,8 +43,9 @@ Proof prerequisites:
 
 ## Sources
 
-- The reduced trajectory is the linear state/time rescaling of
-  [existence of a positive reduced solution through $s_0$](../exists-reduced-solution.md).
+- The reduced trajectory is
+  [existence of a positive reduced solution through $s_0$](../exists-reduced-solution.md)
+  applied at $K = \kappa$ and $k_2 = 1 + \kappa$, started at $1$.
   The full trajectory is the restriction of
   [global nonnegative existence](../global-positive-trajectories-of-the-michaelis-me/exists-is-solution-nonneg.md)
   at initial data $(s_0,0,e_0,0)$, using the
