@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.FairDivision.MaxNashWelfare
 public import MathlibExt.GameTheory.FairDivision.PartialEFXAllocation
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import MathlibExt.GameTheory.FairDivision.PositiveGoods
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Logic.Relation
@@ -89,10 +90,6 @@ private theorem bundleValue_nonneg (hv : ∀ i g, 0 ≤ v i g) (a : ι) (S : Fin
     0 ≤ bundleValue v a S :=
   sum_nonneg fun g _ => hv a g
 
-private theorem bundleValue_mono (hv : ∀ i g, 0 ≤ v i g) (a : ι) {S T : Finset γ}
-    (h : S ⊆ T) : bundleValue v a S ≤ bundleValue v a T :=
-  sum_le_sum_of_subset_of_nonneg h fun g _ _ => hv a g
-
 private theorem bundleValue_union [DecidableEq γ] (a : ι) {S T : Finset γ} (h : Disjoint S T) :
     bundleValue v a (S ∪ T) = bundleValue v a S + bundleValue v a T :=
   sum_union h
@@ -100,10 +97,6 @@ private theorem bundleValue_union [DecidableEq γ] (a : ι) {S T : Finset γ} (h
 private theorem bundleValue_sdiff [DecidableEq γ] (a : ι) {S T : Finset γ} (h : S ⊆ T) :
     bundleValue v a (T \ S) = bundleValue v a T - bundleValue v a S := by
   rw [eq_sub_iff_add_eq, bundleValue, bundleValue, bundleValue, sum_sdiff h]
-
-private theorem mem_bundle' [Fintype γ] {κ : Type*} [DecidableEq κ] (A : γ → κ) (k : κ) (g : γ) :
-    g ∈ bundle A k ↔ A g = k := by
-  simp [bundle]
 
 end Values
 
@@ -173,7 +166,7 @@ private theorem half_le (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v X)
   have hbundleY : ∀ a, bundle Y a = (bundle X a \ lose a) ∪ gain a := by
     intro a
     ext g
-    simp only [mem_bundle', mem_union, mem_sdiff, Y]
+    simp only [bundle, mem_filter, mem_univ, true_and, mem_union, mem_sdiff, Y]
     by_cases hm : moved g
     · simp only [hm, ↓reduceIte]
       obtain ⟨hXT, hheld, hgZ⟩ := hm
@@ -192,7 +185,7 @@ private theorem half_le (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v X)
           | some b =>
             simp only [gain, hMa, Option.elim] at hgain
             split_ifs at hgain with hbT
-            · have hXb : X g = b := (mem_bundle' X b g).1 (hsub b hgain)
+            · have hXb : X g = b := (mem_filter.1 (hsub b hgain)).2
               subst hXb
               exact hholder_eq a _ hMa
             · simp at hgain
@@ -214,7 +207,7 @@ private theorem half_le (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v X)
           | some b =>
             simp only [gain, hMa, Option.elim] at hgain
             split_ifs at hgain with hbT
-            · have hXb : X g = b := (mem_bundle' X b g).1 (hsub b hgain)
+            · have hXb : X g = b := (mem_filter.1 (hsub b hgain)).2
               exact hm ⟨hXb ▸ hbT, hXb ▸ ⟨a, hMa⟩, hXb ▸ hgain⟩
             · simp at hgain
   have hlose_sub : ∀ a, lose a ⊆ bundle X a := fun a => by
@@ -232,8 +225,8 @@ private theorem half_le (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v X)
     | some b =>
       simp only [gain, hMa, Option.elim] at hgain
       split_ifs at hgain with hbT
-      · have hXb : X g = b := (mem_bundle' X b g).1 (hsub b hgain)
-        have hXa : X g = a := (mem_bundle' X a g).1 hgX
+      · have hXb : X g = b := (mem_filter.1 (hsub b hgain)).2
+        have hXa : X g = a := (mem_filter.1 hgX).2
         have hab : a = b := hXa.symm.trans hXb
         subst hab
         have hh : held a := ⟨a, hMa⟩
@@ -454,10 +447,10 @@ private theorem Edge.mono (hv : ∀ i g, 0 ≤ v i g) {Z Z' : ι → Finset γ} 
     (h : Edge v Z a b) (hZ : ∀ k, Z' k ⊆ Z k) (hb : Z' b = Z b) : Edge v Z' a b := by
   refine ⟨fun k g hg => ?_, fun hba => ?_⟩
   · calc bundleValue v a ((Z' k).erase g) ≤ bundleValue v a ((Z k).erase g) :=
-          bundleValue_mono hv a (erase_subset_erase g (hZ k))
+          monotone_bundleValue a (hv a) (erase_subset_erase g (hZ k))
       _ ≤ bundleValue v a (Z b) := h.1 k g (hZ k hg)
       _ = bundleValue v a (Z' b) := by rw [hb]
-  · calc bundleValue v a (Z' a) ≤ bundleValue v a (Z a) := bundleValue_mono hv a (hZ a)
+  · calc bundleValue v a (Z' a) ≤ bundleValue v a (Z a) := monotone_bundleValue a (hv a) (hZ a)
       _ < bundleValue v a (Z b) := h.2 hba
       _ = bundleValue v a (Z' b) := by rw [hb]
 
@@ -623,11 +616,11 @@ private theorem exists_step (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v
       hviol.trans_le (hmax' k₀ g₀ hg₀)
     have hji : j ≠ i := by
       rintro rfl
-      have := bundleValue_mono hv j (erase_subset c (Z j))
+      have := monotone_bundleValue j (hv j) (erase_subset c (Z j))
       linarith
     have hedgeij : Edge v Z i j :=
-      ⟨fun k g hg => (hmax' k g hg).trans (bundleValue_mono hv i (erase_subset c (Z j))),
-        fun _ => hbest.trans_le (bundleValue_mono hv i (erase_subset c (Z j)))⟩
+      ⟨fun k g hg => (hmax' k g hg).trans (monotone_bundleValue i (hv i) (erase_subset c (Z j))),
+        fun _ => hbest.trans_le (monotone_bundleValue i (hv i) (erase_subset c (Z j)))⟩
     obtain ⟨k, hk⟩ : ∃ k, M k = some j := by
       by_contra hno
       push Not at hno
@@ -673,7 +666,7 @@ private theorem exists_step (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v
         · by_cases hk' : k' = j
           · rw [hk']
             rw [hk'] at hg
-            exact bundleValue_mono hv i (erase_subset g _)
+            exact monotone_bundleValue i (hv i) (erase_subset g _)
           · rw [hZ'ne k' hk'] at hg ⊢
             rw [hZ'j]
             exact hmax' k' g hg
@@ -758,8 +751,8 @@ private theorem eq_self_of_matched (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWe
   have hbundle : ∀ a, bundle Y a = (bundle X a \ Z a) ∪ Z (σ a) := by
     intro a
     ext g
-    have hZX : ∀ b, g ∈ Z b → X g = b := fun b hgb => (mem_bundle' X b g).1 (h.sub b hgb)
-    simp only [mem_bundle', mem_union, mem_sdiff, Y]
+    have hZX : ∀ b, g ∈ Z b → X g = b := fun b hgb => (mem_filter.1 (h.sub b hgb)).2
+    simp only [bundle, mem_filter, mem_univ, true_and, mem_union, mem_sdiff, Y]
     by_cases hg : g ∈ Z (X g)
     · simp only [hg, ↓reduceIte]
       constructor
@@ -782,8 +775,8 @@ private theorem eq_self_of_matched (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWe
     rw [Finset.disjoint_left]
     intro g hg hgσ
     obtain ⟨hgX, hgZ⟩ := mem_sdiff.1 hg
-    have hXg : X g = σ a := (mem_bundle' X _ g).1 (h.sub _ hgσ)
-    have hXa : X g = a := (mem_bundle' X a g).1 hgX
+    have hXg : X g = σ a := (mem_filter.1 (h.sub _ hgσ)).2
+    have hXa : X g = a := (mem_filter.1 hgX).2
     exact hgZ (by rw [← hXa.symm.trans hXg] at hgσ; exact hgσ)
   have hvalue : ∀ a, value v Y a = value v X a - bundleValue v a (Z a) +
       bundleValue v a (Z (σ a)) := by
@@ -891,9 +884,11 @@ Here a maximum Nash welfare allocation is one that maximizes the number of agent
 value and, among those, the product of their values (`IsMaxNashWelfare`), and EFX is
 `partialEFXPredicate` for the valuation profile of the additive valuations.
 
-Source's version: Caragiannis, Gravin and Huang show that their Algorithm 1, started from an
-allocation $X$ maximizing the Nash welfare of all the agents, computes such a $Y$ in polynomial
-time.
+Source's version: Caragiannis, Gravin and Huang show, for positive valuations $v_i(g) > 0$, that
+their Algorithm 1, started from an allocation $X$ maximizing the Nash welfare of all the agents,
+computes such a $Y$ in polynomial time. The case of values $0$ is derived here: the proof needs
+only that every agent has positive value at $X$, and otherwise the empty partial allocation has
+these properties.
 
 Source: I. Caragiannis, N. Gravin and X. Huang, *Envy-freeness up to any item with high Nash
 welfare: the virtue of donating items*, Proceedings of the 2019 ACM Conference on Economics and
@@ -930,7 +925,7 @@ theorem exists_isEFX_subset_nashWelfare [Nonempty ι] (v : ι → γ → ℝ) (h
     have hself := eq_self_of_matched hv hX h hall
     have hdisj : Pairwise fun a b => Disjoint (Z a) (Z b) := fun a b hab =>
       Finset.disjoint_left.2 fun g ha hb =>
-        hab (((mem_bundle' X a g).1 (h.sub a ha)).symm.trans ((mem_bundle' X b g).1 (h.sub b hb)))
+        hab (((mem_filter.1 (h.sub a ha)).2).symm.trans ((mem_filter.1 (h.sub b hb)).2))
     refine ⟨⟨Z, hdisj⟩, h.sub, ?_, ?_, fun B => ?_⟩
     · -- EFX: every agent holds its own bundle by an edge.
       refine (PartialEFXAllocation.partialEFXPredicate _ _).property.2 fun i j g hg => ?_
@@ -951,13 +946,13 @@ theorem exists_isEFX_subset_nashWelfare [Nonempty ι] (v : ι → γ → ℝ) (h
         have hnot : ¬ ∃ b, g ∈ W.val b := by
           rintro ⟨b, hb⟩
           obtain ⟨c, -, hc⟩ := mem_biUnion.1 (hW (mem_biUnion.2 ⟨b, mem_univ b, hb⟩))
-          have hXc : X g = c := (mem_bundle' X c g).1 (h.sub c hc)
-          have hXa : X g = a := (mem_bundle' X a g).1 hgX
+          have hXc : X g = c := (mem_filter.1 (h.sub c hc)).2
+          have hXa : X g = a := (mem_filter.1 hgX).2
           exact hgZ (hXa ▸ hXc ▸ hc)
         simp only [owner, hnot, ↓reduceDIte]
-        exact (mem_bundle' X a g).1 hgX
+        exact (mem_filter.1 hgX).2
       have hsub : ∀ a, W.val a ∪ (bundle X a \ Z a) ⊆ bundle owner a := fun a g hg => by
-        rw [mem_bundle']
+        simp only [bundle, mem_filter, mem_univ, true_and]
         rcases mem_union.1 hg with hg | hg
         · exact howner a g hg
         · exact hrest a g hg
@@ -966,8 +961,8 @@ theorem exists_isEFX_subset_nashWelfare [Nonempty ι] (v : ι → γ → ℝ) (h
           have := hrest a g hg
           obtain ⟨c, -, hc⟩ := mem_biUnion.1 (hW (mem_biUnion.2 ⟨a, mem_univ a, hgW⟩))
           obtain ⟨hgX, hgZ⟩ := mem_sdiff.1 hg
-          have hXc : X g = c := (mem_bundle' X c g).1 (h.sub c hc)
-          have hXa : X g = a := (mem_bundle' X a g).1 hgX
+          have hXc : X g = c := (mem_filter.1 (h.sub c hc)).2
+          have hXa : X g = a := (mem_filter.1 hgX).2
           exact hgZ (hXa ▸ hXc ▸ hc)
       have hvalue : ∀ a, bundleValue v a (W.val a) + (value v X a - bundleValue v a (Z a)) ≤
           value v owner a := fun a => by
@@ -975,7 +970,7 @@ theorem exists_isEFX_subset_nashWelfare [Nonempty ι] (v : ι → γ → ℝ) (h
             = bundleValue v a (W.val a ∪ (bundle X a \ Z a)) := by
               rw [bundleValue_union a (hdisjWa a), bundleValue_sdiff a (h.sub a)]
               rfl
-          _ ≤ value v owner a := bundleValue_mono hv a (hsub a)
+          _ ≤ value v owner a := monotone_bundleValue a (hv a) (hsub a)
       apply isParetoOptimal_of_isMaxNashWelfare v hv hX
       refine ⟨owner, fun a => ?_, i, ?_⟩
       · linarith [hvalue a, hle a]

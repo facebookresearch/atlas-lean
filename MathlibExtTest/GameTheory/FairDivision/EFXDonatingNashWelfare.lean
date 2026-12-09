@@ -64,7 +64,7 @@ theorem bundleValue_single (S : Finset (Fin 2)) : bundleValue single 0 S = S.car
   simp [bundleValue, single]
 
 -- Every partial allocation with the theorem's bound keeps both goods.
-example (Y : PartialAllocation (Fin 1) (Fin 2))
+theorem eq_univ_of_bound (Y : PartialAllocation (Fin 1) (Fin 2))
     (hbound : ∀ B : Fin 2 → Fin 1, nashWelfare single B ^ ((Fintype.card (Fin 1) : ℝ)⁻¹) ≤
       2 ^ (1 - (Fintype.card (Fin 1) : ℝ)⁻¹) *
         (∏ i, bundleValue single i (Y.val i)) ^ ((Fintype.card (Fin 1) : ℝ)⁻¹)) :
@@ -84,16 +84,6 @@ example (Y : PartialAllocation (Fin 1) (Fin 2))
 example : ∃ Y : PartialAllocation (Fin 1) (Fin 2), Y.val 0 = univ := by
   obtain ⟨Y, -, -, -, hbound⟩ :=
     exists_isEFX_subset_nashWelfare single single_nonneg _ isMaxNashWelfare_single
-  refine ⟨Y, ?_⟩
-  have h := hbound fun _ => 0
-  simp only [Fintype.card_fin, Nat.cast_one, inv_one, Real.rpow_one, sub_self, Real.rpow_zero,
-    one_mul, Fin.prod_univ_one, nashWelfare, value] at h
-  rw [bundleValue_single, bundleValue_single] at h
-  have hX : bundle (fun _ : Fin 2 => (0 : Fin 1)) 0 = univ := by
-    ext g
-    simp [bundle]
-  rw [hX, card_univ, Fintype.card_fin] at h
-  have h2 : 2 ≤ (Y.val 0).card := by exact_mod_cast h
-  exact eq_univ_of_card _ (le_antisymm (card_le_univ _) (by simpa using h2))
+  exact ⟨Y, eq_univ_of_bound Y hbound⟩
 
 end MathlibExtTest.GameTheory.FairDivision.EFXDonatingNashWelfare
