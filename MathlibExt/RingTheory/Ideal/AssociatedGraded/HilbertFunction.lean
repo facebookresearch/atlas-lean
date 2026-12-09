@@ -17,20 +17,19 @@ import MathlibExt.RingTheory.Ideal.AdicOrder
 public import MathlibExt.RingTheory.Ideal.AssociatedGraded.Basic
 
 /-!
-# Finite associated-graded pieces and their Hilbert function
+# Associated-graded piece ranks and residue-field Hilbert functions
 
-In a Noetherian ring, every degree of the associated graded of an ideal is
-finite over the degree-zero quotient.  At a maximal ideal this gives the
-graded-piece Hilbert function.  Krull separation also supplies a nonzero
-initial form for every supplied nonzero element of a proper ideal in a
-Noetherian local ring.
-
-This file defines neither a total adic order nor eventual polynomiality,
-multiplicity, or a ring structure on the total associated-graded carrier.
+In a Noetherian ring, every associated-graded piece of an ideal is finite
+over the degree-zero quotient. For an arbitrary ideal, its piece finrank
+is the natural-number rank over that quotient ring. At a maximal ideal,
+the quotient is a field and these ranks give the graded-piece Hilbert
+function. Krull separation supplies a nonzero initial form for every
+nonzero element at a proper ideal in a Noetherian local ring.
 
 ## Main declarations
 
 * `Ideal.associatedGradedPiece_finite`
+* `Ideal.associatedGradedPieceFinrank`
 * `Ideal.associatedGradedHilbertFunction`
 * `Ideal.exists_initialForm_ne_zero_of_ne_zero`
 -/
@@ -54,10 +53,16 @@ theorem associatedGradedPiece_finite [IsNoetherianRing R]
     Module.Finite (R ⧸ I) (I.adicGradedPiece n) := by
   infer_instance
 
-/-- The finrank-valued associated-graded function. At a maximal ideal this
-is the dimension of `I ^ n / I ^ (n + 1)` over `R / I`. -/
+/-- For any ideal I and n : ℕ, the finrank of the homogeneous piece
+Iⁿ/Iⁿ⁺¹ over R/I. No maximality or finite-generation hypothesis is needed. -/
+def associatedGradedPieceFinrank (I : Ideal R) (n : ℕ) : ℕ :=
+  Module.finrank (R ⧸ I) (I.adicGradedPiece n)
+
+/-- For a maximal ideal I, the residue-field finrank of Iⁿ/Iⁿ⁺¹ over R/I.
+If R is Noetherian, this is the finite vector-space dimension of the piece. -/
 def associatedGradedHilbertFunction
-    (I : Ideal R) (n : ℕ) : ℕ :=
+    (I : Ideal R) [I.IsMaximal] (n : ℕ) : ℕ :=
+  letI : Field (R ⧸ I) := Ideal.Quotient.field I
   Module.finrank (R ⧸ I) (I.adicGradedPiece n)
 
 /-- Krull separation supplies a nonzero initial form for every supplied
@@ -72,9 +77,5 @@ theorem exists_initialForm_ne_zero_of_ne_zero
   refine ⟨n, hxn, ?_⟩
   rw [ne_eq, adicSymbol_eq_zero_iff]
   exact hnext
-
-/-- The retained piece-finrank name uses the canonical associated-graded Hilbert function. -/
-def associatedGradedPieceFinrank (I : Ideal R) (n : ℕ) : ℕ :=
-  associatedGradedHilbertFunction I n
 
 end Ideal
