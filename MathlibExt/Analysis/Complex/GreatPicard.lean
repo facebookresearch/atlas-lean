@@ -362,6 +362,18 @@ private theorem gp_bloch_deriv_bound :
     have hδR : δ < R * ‖deriv H z‖ * B := by linarith
     exact hδ _ ((Metric.ball_subset_ball hδR.le).trans hsub)
 
+/-- For `w ≠ 0` with `‖w‖ ≤ A` and `‖w‖⁻¹ ≤ A`, the principal logarithm satisfies
+`‖Complex.log w‖ ≤ A - 1 + π`. -/
+private theorem gp_norm_log_le (w : ℂ) (hw : w ≠ 0) (A : ℝ) (hA : ‖w‖ ≤ A)
+    (hA' : ‖w‖⁻¹ ≤ A) : ‖Complex.log w‖ ≤ A - 1 + Real.pi := by
+  have hpos : 0 < ‖w‖ := norm_pos_iff.mpr hw
+  have hup := Real.log_le_sub_one_of_pos hpos
+  have hlow := Real.one_sub_inv_le_log_of_pos hpos
+  have hlog : |Real.log ‖w‖| ≤ A - 1 := abs_le.mpr ⟨by linarith, by linarith⟩
+  have hle := Complex.norm_le_abs_re_add_abs_im (Complex.log w)
+  rw [Complex.log_re, Complex.log_im] at hle
+  linarith [Complex.abs_arg_le_pi w]
+
 /-- Schottky construction: logarithms and square roots giving `H`. -/
 private theorem gp_schottky_aux (g : ℂ → ℂ) (ζ₀ : ℂ) (ρ : ℝ)
     (hρ : 0 < ρ)
@@ -494,30 +506,12 @@ private theorem gp_schottky_aux (g : ℂ → ℂ) (ζ₀ : ℂ) (ρ : ℝ)
       linear_combination h2cosh / 2
     rw [hcoshS]
     exact hS2 ζ hζ
-  have hg0pos : 0 < ‖g ζ₀‖ := lt_of_lt_of_le (by norm_num) hlo
-  have hlog1 : |Real.log ‖g ζ₀‖| ≤ 1 := by
-    have h1 : Real.log ‖g ζ₀‖ ≤ 1 / 2 := by
-      have hle := Real.log_le_sub_one_of_pos hg0pos
-      linarith [hhi]
-    have h2 : -1 ≤ Real.log ‖g ζ₀‖ := by
-      have h3 := Real.one_sub_inv_le_log_of_pos hg0pos
-      have h5 : (2 : ℝ)⁻¹ ≤ ‖g ζ₀‖ := by
-        have e : (2 : ℝ)⁻¹ = 1 / 2 := by norm_num
-        rw [e]
-        linarith [hlo]
-      have h6 : (‖g ζ₀‖)⁻¹ ≤ ((2 : ℝ)⁻¹)⁻¹ :=
-        (inv_le_inv₀ hg0pos (show (0 : ℝ) < (2 : ℝ)⁻¹ by norm_num)).mpr h5
-      rw [inv_inv] at h6
-      linarith
-    rw [abs_le]
-    exact ⟨by linarith, by linarith⟩
   have hL1c : ‖L₁ ζ₀‖ ≤ 1 + Real.pi := by
-    have e : L₁ ζ₀ = Complex.log (g ζ₀) := hL₁0
-    rw [e]
-    have hle := Complex.norm_le_abs_re_add_abs_im (Complex.log (g ζ₀))
-    rw [Complex.log_re, Complex.log_im] at hle
-    have harg := Complex.abs_arg_le_pi (g ζ₀)
-    linarith [hle, harg, hlog1]
+    have hg0pos : 0 < ‖g ζ₀‖ := lt_of_lt_of_le (by norm_num) hlo
+    have hginv : ‖g ζ₀‖⁻¹ ≤ 2 := (inv_le_comm₀ hg0pos (by norm_num)).mpr (by linarith)
+    have hlog := gp_norm_log_le (g ζ₀) (h0 ζ₀ hmem) 2 (by linarith) hginv
+    rw [hL₁0]
+    linarith
   have hF0 : ‖L₁ ζ₀ / (2 * Real.pi * Complex.I)‖ ≤ 1 := by
     rw [norm_div, h2pi_norm, div_le_one h2pir]
     linarith [hL1c, Real.pi_gt_three]
@@ -580,25 +574,10 @@ private theorem gp_schottky_aux (g : ℂ → ℂ) (ζ₀ : ℂ) (ρ : ℝ)
         _ = ‖Complex.exp (L₂ ζ₀ / 2) - Complex.exp (L₃ ζ₀ / 2)‖ * 3 := by ring
     rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 3)]
     exact h1
-  have hlogG : |Real.log ‖Complex.exp (L₂ ζ₀ / 2) - Complex.exp (L₃ ζ₀ / 2)‖| ≤ 2 := by
-    have h1 : Real.log ‖Complex.exp (L₂ ζ₀ / 2) - Complex.exp (L₃ ζ₀ / 2)‖ ≤ 2 := by
-      have hle := Real.log_le_sub_one_of_pos hGpos
-      linarith [hG0]
-    have h2 : -2 ≤ Real.log ‖Complex.exp (L₂ ζ₀ / 2) - Complex.exp (L₃ ζ₀ / 2)‖ := by
-      have h3 := Real.one_sub_inv_le_log_of_pos hGpos
-      linarith [hGinv_le]
-    rw [abs_le]
-    exact ⟨by linarith, by linarith⟩
   have hHc : ‖H ζ₀‖ ≤ 6 := by
-    have e : H ζ₀
-        = Complex.log (Complex.exp (L₂ ζ₀ / 2) - Complex.exp (L₃ ζ₀ / 2)) := hH0
-    rw [e]
-    have hle := Complex.norm_le_abs_re_add_abs_im
-      (Complex.log (Complex.exp (L₂ ζ₀ / 2) - Complex.exp (L₃ ζ₀ / 2)))
-    rw [Complex.log_re, Complex.log_im] at hle
-    have harg := Complex.abs_arg_le_pi
-      (Complex.exp (L₂ ζ₀ / 2) - Complex.exp (L₃ ζ₀ / 2))
-    linarith [hle, harg, hlogG, Real.pi_lt_d2]
+    have hlog := gp_norm_log_le _ (hGne ζ₀ hmem) 3 hG0 hGinv_le
+    rw [hH0]
+    linarith [Real.pi_lt_d2]
   have hcoshle : ∀ ζ ∈ Metric.ball ζ₀ ρ,
       ‖Complex.cosh (H ζ)‖ ≤ Real.exp ‖H ζ‖ := by
     intro ζ hζ
