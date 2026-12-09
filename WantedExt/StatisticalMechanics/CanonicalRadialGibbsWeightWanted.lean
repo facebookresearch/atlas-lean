@@ -22,7 +22,9 @@ open scoped NNReal ENNReal
 
 namespace WantedExt.StatisticalMechanics
 
-/-- Ordered configurations in a coordinate box in Euclidean space. -/
+/-- For natural numbers $d,N$ and corners $a,b\in\mathbb R^d$, the configuration box is the set of
+ordered $N$-tuples $x$ such that $a_k\le x_{ik}\le b_k$ for every particle $i$ and coordinate $k$.
+-/
 def radialConfigurationBox (d N : ℕ) (a b : EuclideanSpace ℝ (Fin d)) :
     Set (Fin N → EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ i k, x i k ∈ Set.Icc (a k) (b k)}
@@ -31,7 +33,16 @@ def radialConfigurationBox (d N : ℕ) (a b : EuclideanSpace ℝ (Fin d)) :
 noncomputable def radialBoxVolume (d : ℕ) (a b : EuclideanSpace ℝ (Fin d)) : ℝ :=
   (volume {x : EuclideanSpace ℝ (Fin d) | ∀ k, x k ∈ Set.Icc (a k) (b k)}).toReal
 
-/-- Data for a configurational radial ensemble and its density and normalization conventions. -/
+/-- In dimension $d$, these are six functions, with no laws imposed. For a radial potential on
+nonnegative distances taking real values or $+\infty$, the energy maps an ordered particle
+configuration to a real value or $+\infty$, the weight also takes a real inverse temperature and
+returns a real value, and the partition takes the inverse temperature, a particle count and two box
+corners and returns a value in $[0,+\infty]$. A second partition has the same arguments for a
+real-valued potential and returns a real value. The particle-count function takes a real density and
+two box corners and returns a natural number. The normalized-log function takes a real-valued
+partition family indexed by a real scale and natural count, a scale-indexed pair of box corners, a
+real density, a real denominator family with the same indices and a real coefficient, and returns a
+real value. -/
 structure CanonicalRadialGibbsData (d : ℕ) where
   energy : (ℝ≥0 → WithTop ℝ) → (N : ℕ) → (Fin N → EuclideanSpace ℝ (Fin d)) → WithTop ℝ
   weight : (ℝ≥0 → WithTop ℝ) → ℝ → (N : ℕ) → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ
@@ -44,25 +55,29 @@ structure CanonicalRadialGibbsData (d : ℕ) where
     (ℝ → EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) → ℝ →
     (ℝ → ℕ → ℝ) → ℝ → ℝ
 
-/-- **Canonical radial Gibbs weight in a finite box.** Supply the configurational ensemble
-in every finite Euclidean dimension. Its configurations are ordered position tuples with product
-Lebesgue measure; its energy counts each pair of distinct labels once. For positive inverse
-temperature the weight is `exp (-β * E)` at finite energy and zero at positive infinite energy.
-The partition integral has the factor `1 / N!` and includes no momentum variables.
+/-- **Radial Gibbs data with an extended partition integral and a normalized-log operator.** Supply
+the configurational ensemble in every finite Euclidean dimension $d$. Its configurations are ordered
+position tuples with product Lebesgue measure; its energy is the sum, over unordered pairs of
+distinct labels, of the radial potential at their Euclidean distance. For positive inverse
+temperature $\beta$ the weight is $\exp(-\beta E)$ at finite energy $E$ and zero at positive
+infinite energy. If the potential is $+\infty$ at every radius strictly below a nonnegative radius
+$r$, then at positive inverse temperature any configuration with two distinct labels at distance
+strictly less than $r$ has zero weight. The partition integral over $N$ particles has the factor
+$1/N!$ and includes no momentum variables.
 
 The extended partition is a nonnegative Lebesgue integral, so it may be infinite. The finite
 potential variant also records the source's real integral. Its potential is defined on all
 nonnegative distances, including zero: lifting a finite potential does not introduce a collision
-exception. In dimension three its coordinate cube is `[0,L]^3`.
+exception. In dimension three its coordinate cube of side length $L$ is $[0,L]^3$.
 
 Particle counts are the natural floor of density times box volume. `normalizedLogLimit` records
-limits of `c * log Z / A` with the endpoint's coefficient `c` and denominator `A` left explicit.
-For cubes take `a L = 0`, `b L = WithLp.toLp 2 (fun _ : Fin d => L)`; the volume denominator
-is `L^d`, and the particle denominator is `N`. For free energy the coefficient is `-1 / β`;
-this parameterization also retains other endpoint coefficients. `limUnder` records a limiting
-function without asserting
-that a thermodynamic limit exists. The finite-potential formulas hold for every real-valued
-potential, hence in particular for bounded potentials.
+limits of $c\log Z/A$ for a partition family $Z$, with the endpoint's coefficient `c` and
+denominator `A` left explicit. For a cube of nonnegative side length $L$, take the corners $0$ and
+$(L,\dots,L)\in\mathbb R^d$; the volume denominator is $L^d$, and the particle denominator is `N`.
+For free energy the coefficient is $-1/\beta$; this parameterization also retains other endpoint
+coefficients. `limUnder` records a limiting function without asserting that a thermodynamic limit
+exists. The finite-potential formulas hold for every real-valued potential, hence in particular for
+bounded potentials.
 
 Sources: the definitions in `ComparatorChallenges/ContinuumTransition.lean`, lines 10–45,
 `ComparatorChallenges/RadialDensityInterval.lean`, lines 12–55, and
