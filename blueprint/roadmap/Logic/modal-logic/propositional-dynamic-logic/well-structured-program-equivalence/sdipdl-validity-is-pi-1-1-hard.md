@@ -4,11 +4,11 @@ Strict deterministic PDL with intersection (SDIPDL) has programs built from atom
 
 ## Remarks
 
-The source states: "Recall that if atomic programs are deterministic, then intersection can be used to define fix on well-structured programs. This gives the following corollary. Corollary 4.2. Satisfiability for SDIPDL is $\Pi^1_1$-hard." (p. 6). The page states the hardness of validity, which is what Theorem 4.1 gives: its proof concludes "satisfiability for VPDL is $\Sigma^1_1$-hard and validity is $\Pi^1_1$-hard." (p. 6). The source does not name its reductions; the page states hardness under many-one reductions.
+The source states: "Recall that if atomic programs are deterministic, then intersection can be used to define fix on well-structured programs. This gives the following corollary. Corollary 4.2. Satisfiability for SDIPDL is $\Pi^1_1$-hard." (p. 6). The source's proof of Theorem 4.1 concludes: "thus satisfiability for VPDL is $\Sigma^1_1$-hard and validity is $\Pi^1_1$-hard." (p. 6).
 
-The source describes strict deterministic PDL as having "deterministic program variables, and program union and $*$ replaced by only conventional constructions of structured programming: if-then-else and while-do" (p. 1), and notes that "provided query is included, SDPDL with program equivalence can express intersection" (p. 2). The page reads these as excluding tests from the programs of SDIPDL.
+The source describes strict deterministic PDL as having "deterministic program variables, and program union and $*$ replaced by only conventional constructions of structured programming: if-then-else and while-do" (p. 1), and writes: "provided query is included, SDPDL with program equivalence can express intersection" (p. 2).
 
-The proof of Theorem 4.1, on which the corollary rests, uses one atomic proposition for each tile and four atomic programs: "For $i = 0, 1, \dots, k - 1$ we let $\alpha_i$ denote an atomic proposition variable which we think of as corresponding to the placement of tile $T_i$. In order to produce our $\omega \times \omega$ grid we introduce four atomic program variables: $\mathsf{E}$, $\mathsf{W}$, $\mathsf{S}$ and $\mathsf{N}$." (p. 4). The page adds the hypothesis that the sets of atomic programs and atomic propositions are countably infinite.
+In the source's encoding: "For $i = 0, 1, \dots, k - 1$ we let $\alpha_i$ denote an atomic proposition variable which we think of as corresponding to the placement of tile $T_i$. In order to produce our $\omega \times \omega$ grid we introduce four atomic program variables: $\mathsf{E}$, $\mathsf{W}$, $\mathsf{S}$ and $\mathsf{N}$." (p. 4).
 
 ## Depends on
 

@@ -4,13 +4,13 @@ PDL with program difference adds to the [PDL programs](../propositional-dynamic-
 
 ## Proof sketch
 
-The source's proof (p. 6): "First observe that program intersection can be expressed from program difference: $p \cap q = p - (p - q)$. Now observe that $\mathrm{fix}(p) = (\langle p \rangle \mathsf{T}) \land ([p - (p \cap \mathsf{skip})]\mathsf{F})$." Theorem 4.1 then applies. For complementation, the source notes: "Program difference can be expressed in terms of program complementation" (p. 6).
+The source's proof (p. 6): "First observe that program intersection can be expressed from program difference: $p \cap q = p - (p - q)$. Now observe that $\mathrm{fix}(p) = (\langle p \rangle \mathsf{T}) \land ([p - (p \cap \mathsf{skip})]\mathsf{F})$." For complementation, the source writes: "Program difference can be expressed in terms of program complementation" (p. 6).
 
 ## Remarks
 
-The source states: "Corollary 4.3. PDL with program difference (whence with program complementation) is $\Pi^1_1$-hard." (p. 6). The page reads this, as in Theorem 4.1, as the hardness of the set of valid formulas. The source does not name its reductions; the page states hardness under many-one reductions.
+The source states: "As a second corollary, we show that standard PDL with program difference is $\Pi^1_1$-hard. Corollary 4.3. PDL with program difference (whence with program complementation) is $\Pi^1_1$-hard." (p. 6).
 
-The proof of Theorem 4.1, on which the corollary rests, uses one atomic proposition for each tile and four atomic programs: "For $i = 0, 1, \dots, k - 1$ we let $\alpha_i$ denote an atomic proposition variable which we think of as corresponding to the placement of tile $T_i$. In order to produce our $\omega \times \omega$ grid we introduce four atomic program variables: $\mathsf{E}$, $\mathsf{W}$, $\mathsf{S}$ and $\mathsf{N}$." (p. 4). The page adds the hypothesis that the sets of atomic programs and atomic propositions are countably infinite.
+In the source's encoding: "For $i = 0, 1, \dots, k - 1$ we let $\alpha_i$ denote an atomic proposition variable which we think of as corresponding to the placement of tile $T_i$. In order to produce our $\omega \times \omega$ grid we introduce four atomic program variables: $\mathsf{E}$, $\mathsf{W}$, $\mathsf{S}$ and $\mathsf{N}$." (p. 4).
 
 ## Depends on
 

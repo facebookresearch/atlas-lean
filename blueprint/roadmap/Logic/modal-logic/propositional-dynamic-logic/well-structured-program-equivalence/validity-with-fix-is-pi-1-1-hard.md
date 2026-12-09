@@ -4,9 +4,9 @@ Consider [well-structured PDL with the fixed-point test](well-structured-pdl-wit
 
 ## Remarks
 
-The source states the theorem for every language that can express these constructions: "Theorem 4.1. Fix any variation VPDL of PDL capable of expressing the usual connectives on propositions, program composition, while-do, modal operators and fix. The validity problem for VPDL is $\Pi^1_1$-hard, regardless of whether atomic programs are assumed to be deterministic or not." (p. 5). The page states it for the language built from exactly those constructions. The source's proof concludes: "thus satisfiability for VPDL is $\Sigma^1_1$-hard and validity is $\Pi^1_1$-hard." (p. 6). The source does not name its reductions; the page states hardness under many-one reductions.
+The source states: "Theorem 4.1. Fix any variation VPDL of PDL capable of expressing the usual connectives on propositions, program composition, while-do, modal operators and fix. The validity problem for VPDL is $\Pi^1_1$-hard, regardless of whether atomic programs are assumed to be deterministic or not." (p. 5). The source's proof of Theorem 4.1 concludes: "thus satisfiability for VPDL is $\Sigma^1_1$-hard and validity is $\Pi^1_1$-hard." (p. 6).
 
-The proof uses one atomic proposition for each tile and four atomic programs: "For $i = 0, 1, \dots, k - 1$ we let $\alpha_i$ denote an atomic proposition variable which we think of as corresponding to the placement of tile $T_i$. In order to produce our $\omega \times \omega$ grid we introduce four atomic program variables: $\mathsf{E}$, $\mathsf{W}$, $\mathsf{S}$ and $\mathsf{N}$." (p. 4). The page adds the hypothesis that the sets of atomic programs and atomic propositions are countably infinite.
+In the source's encoding: "For $i = 0, 1, \dots, k - 1$ we let $\alpha_i$ denote an atomic proposition variable which we think of as corresponding to the placement of tile $T_i$. In order to produce our $\omega \times \omega$ grid we introduce four atomic program variables: $\mathsf{E}$, $\mathsf{W}$, $\mathsf{S}$ and $\mathsf{N}$." (p. 4).
 
 ## Depends on
 

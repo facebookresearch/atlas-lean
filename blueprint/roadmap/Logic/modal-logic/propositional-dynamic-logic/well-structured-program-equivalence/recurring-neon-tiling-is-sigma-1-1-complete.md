@@ -4,7 +4,9 @@ Consider the following problem. An instance is a [quadrant tiling instance](../.
 
 ## Remarks
 
-The source states: "Tiling Fact 1. The following problem is $\Sigma^1_1$-complete. Given a finite set of tiles $\mathcal{T}$ with distinguished subset $\mathcal{N}$ of “neon” tiles. Is there is a tiling of the plane $\tau$ in which $\tau(0, 0) = T_0$ and that $\tau^{-1}(\mathcal{N}) \cap \{(i, i) \mid i \in \omega\}$ is infinite (that is, the diagonal contains infinitely many neon tiles)." (p. 3). Its tiles are $\mathcal{T} = \{T_0, \dots, T_{k-1}\}$ with relations $\sim_h$ and $\sim_v$, where "$T_i \sim_h T_j$ to mean that tile $T_i$ can be placed on the left of tile $T_j$ in a horizontal row" and "$T_i \sim_v T_j$ is interpreted to mean that $T_i$ can be placed beneath $T_j$ in a vertical column", and a tiling of the plane is "a function from $\omega \times \omega$ into $\mathcal{T}$ that preserves the relations $\sim_h$ and $\sim_v$" of the lattice, $(i, j) \sim_h (i + 1, j)$ and $(i, j) \sim_v (i, j + 1)$ (p. 3). The source does not name its reductions; the page states completeness under many-one reductions.
+The source states: "Tiling Fact 1. The following problem is $\Sigma^1_1$-complete. Given a finite set of tiles $\mathcal{T}$ with distinguished subset $\mathcal{N}$ of “neon” tiles. Is there is a tiling of the plane $\tau$ in which $\tau(0, 0) = T_0$ and that $\tau^{-1}(\mathcal{N}) \cap \{(i, i) \mid i \in \omega\}$ is infinite (that is, the diagonal contains infinitely many neon tiles)." (p. 3).
+
+It defines: "A finite set of square tiles is a finite set $\mathcal{T} = \{T_0, \dots, T_{k-1}\}$ of “tiles” endowed with a pair of binary “edge” relations $\sim_h$ (horizontal) and $\sim_v$ (vertical). We interpret $T_i \sim_h T_j$ to mean that tile $T_i$ can be placed on the left of tile $T_j$ in a horizontal row. Likewise $T_i \sim_v T_j$ is interpreted to mean that $T_i$ can be placed beneath $T_j$ in a vertical column." (p. 3), and: "Consider the non-negative integer lattice $\omega \times \omega$ endowed with relations $\sim_h$ and $\sim_v$ defined by $(i, j) \sim_h (i + 1, j)$ and $(i, j) \sim_v (i, j + 1)$ for all $i, j \ge 0$ (here of course, lattice is referring to square grids rather than ordered sets). A tiling of the positive quadrant of the plane (henceforth, a tiling of the plane) is a function from $\omega \times \omega$ into $\mathcal{T}$ that preserves the relations $\sim_h$ and $\sim_v$." (p. 3).
 
 ## Depends on
 
@@ -14,7 +16,7 @@ The source states: "Tiling Fact 1. The following problem is $\Sigma^1_1$-complet
 
 ## Proof depends on
 
-None.
+- [Analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 
 ## Sources
 

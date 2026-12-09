@@ -4,9 +4,9 @@ Consider [well-structured PDL with the fixed-point test](well-structured-pdl-wit
 
 ## Remarks
 
-The source states the theorem for every language that can express these constructions, and adds a consequence: "Theorem 4.4. Fix any variation VPDL of PDL capable of expressing the usual connectives on propositions, program composition, while-do, modal operators and fix. The set of VPDL propositions valid over finite relational models of VPDL is not recursively enumerable, whence there is no axiomatisation for VPDL over finite models." (pp. 6–7). The page states it for the language built from exactly those constructions.
+The source states: "Theorem 4.4. Fix any variation VPDL of PDL capable of expressing the usual connectives on propositions, program composition, while-do, modal operators and fix. The set of VPDL propositions valid over finite relational models of VPDL is not recursively enumerable, whence there is no axiomatisation for VPDL over finite models." (pp. 6–7).
 
-The proof uses the propositions of the proof of Theorem 4.1, which has one atomic proposition for each tile and four atomic programs: "For $i = 0, 1, \dots, k - 1$ we let $\alpha_i$ denote an atomic proposition variable which we think of as corresponding to the placement of tile $T_i$. In order to produce our $\omega \times \omega$ grid we introduce four atomic program variables: $\mathsf{E}$, $\mathsf{W}$, $\mathsf{S}$ and $\mathsf{N}$." (p. 4). The page adds the hypothesis that the sets of atomic programs and atomic propositions are countably infinite.
+In the source's encoding: "For $i = 0, 1, \dots, k - 1$ we let $\alpha_i$ denote an atomic proposition variable which we think of as corresponding to the placement of tile $T_i$. In order to produce our $\omega \times \omega$ grid we introduce four atomic program variables: $\mathsf{E}$, $\mathsf{W}$, $\mathsf{S}$ and $\mathsf{N}$." (p. 4).
 
 ## Depends on
 

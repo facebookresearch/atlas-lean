@@ -10,7 +10,7 @@ where an equation between propositions states that their truth sets are equal.
 
 ## Remarks
 
-The source states item 3 for strict deterministic PDL with intersection: "Program equivalence can be expressed in SDIPDL as $\langle p \cap q \rangle \mathsf{T} \lor \neg(\langle p \rangle \mathsf{T} \lor \langle q \rangle \mathsf{T})$." (p. 2), and explains: "in deterministic variants of PDL, intersection can be used to express program equivalence" (p. 2). The page states it for programs that denote partial functions.
+The source states: "Program equivalence can be expressed in SDIPDL as $\langle p \cap q \rangle \mathsf{T} \lor \neg(\langle p \rangle \mathsf{T} \lor \langle q \rangle \mathsf{T})$." (p. 2), and: "in deterministic variants of PDL, intersection can be used to express program equivalence" (p. 2).
 
 ## Depends on
 
