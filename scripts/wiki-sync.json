@@ -104128,6 +104128,7 @@
 "MathlibExt.CategoryTheory.linear_leftAdjoint": "363f07daf95bc38b",
 "MathlibExt.Chemistry.ContractedGaussianBasisFunctionWanted.sphericalGaussian_schwartz": "d2b1f731b88326f4",
 "MathlibExt.Chemistry.functionalUnit_referenceFlow": "873b96d4e0db1b78",
+"MathlibExt.Chemistry.residenceTimeConversion_segregation": "36f3c3ae4ab13ddc",
 "MathlibExt.Coalgebra.comul_eq_convMul_includeLeft_includeRight": "d06e3129294d04c4",
 "MathlibExt.Combinatorics.AcyclicLinksIntervalDecompositionAMR156Problem0004Wanted.HasRankIntervalDecomposition": "03d27353c07fbdcc",
 "MathlibExt.Combinatorics.AcyclicLinksIntervalDecompositionAMR156Problem0004Wanted.acyclicLinksIntervalDecomposition": "56197d971ebbc601",
