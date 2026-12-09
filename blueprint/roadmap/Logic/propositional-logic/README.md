@@ -13,7 +13,6 @@ Propositional logics: classical truth-table semantics, natural deduction and its
 - [Nondeterministic logical matrices](nondeterministic-logical-matrices/README.md)
 - [Resolution](resolution/README.md)
 - [Resolution size and width](resolution-size-and-width/README.md)
-- [SAT solving](sat-solving-2/README.md)
 - [Semantic tableaux](semantic-tableaux/README.md)
 - [Tableau syntax and trees](tableau-syntax-and-trees/README.md)
 - [2-satisfiability](2-satisfiability/README.md)

@@ -1,11 +1,19 @@
 # Bishop–Hakobyan–Williams theorem on unrectifiable images of lines
 
-This settles [Quasiconformal images of uncountably many lines without rectifiable curves](qc-map-unrectifiable-images-of-uncountab.md) in the affirmative: its statement holds.
+There are a quasiconformal homeomorphism $f$ of the plane and an uncountable set
+$E \subseteq \mathbb{R}$ such that the image under $f$ of the union of the vertical lines
+$\{z : \operatorname{Re} z \in E\}$ contains no nonconstant rectifiable curve.
 
-Bishop, Hakobyan and Williams (§1.4, Corollary 1.8) construct, for Hausdorff dimensions arbitrarily close to $1$, a quasiconformal map $f$ of the plane and a set $S \subseteq \mathbb{R}$ of that dimension such that the image of every whole line $\mathbb{R} \times \{y\}$, $y \in S$, has no rectifiable subarc, and they state that this answers AimPL Problem 5.3. This result suffices for the linked statement. $S$ has positive dimension, so it is uncountable. $S$ contains no interval, because a quasiconformal map is absolutely continuous on almost every line and so maps segments of almost every horizontal line to rectifiable curves; hence $S$ is totally disconnected. A curve in the image of the union of these lines therefore pulls back under $f$ to a curve whose second coordinate ranges over a connected subset of $S$, a single point, so it lies in one line image; the image of the union of the lines $\mathbb{R} \times \{y\}$, $y \in S$, contains no nonconstant rectifiable curve. Composing with the rotation $z \mapsto iz$, which turns these horizontal lines into the vertical lines through the points of $-S$ and keeps the map quasiconformal, gives the linked statement with $E = -S$.
-
-Separately, Theorem 1.9(3) reaches Hausdorff dimension equal to $1$, with a compact $S \subset [0, 1]$, but for the segments $[0, 1] \times \{y\}$, $y \in S$: a segment whose image has no rectifiable subarc says nothing about the rest of its line, so Theorem 1.9 does not by itself give the linked statement about whole lines.
+Source claims: AimPL, Mapping theory in metric spaces, Problem 5.3 (H. Hakobyan, L. Kovalev and J.
+Tyson): "Is there a quasiconformal map $f$ of the plane and an uncountable set
+$E \subset \mathbb{R}$ so that $f(E \times \mathbb{R})$ contains no rectifiable curves?" C. J.
+Bishop, H. Hakobyan and M. Williams, Section 1: "Problem 6.4 of [6] and Problem 5.3 of [10] ask if
+this can even be improved at all, i.e., whether there is even a single uncountable family of lines
+with this property. Corollary 1.8 above already answers this question with a resounding yes; if, for
+every $y \in S$, we require that $f(\mathbb{R} \times \{y\})$ have no rectifiable subarcs, then the
+corollary tells us not only that $S$ can be uncountable, but that $\dim_H(S)$ can be arbitrarily
+close to 1".
 
 ## Sources
 
-- AimPL: Mapping theory in metric spaces, Problem 5.3 (H. Hakobyan, L. Kovalev, J. Tyson), http://aimpl.org/mappingmetric/5/; resolution: C. J. Bishop, H. Hakobyan and M. Williams, Quasisymmetric dimension distortion of Ahlfors regular subsets of a metric space, Geom. Funct. Anal. 26 (2016), 379-421, arXiv:1211.0233, Section 1.4: Problem 5.3 of [10] (AimPL mapping theory list) asks for an uncountable family of lines whose quasiconformal images contain no rectifiable subarcs, and Corollary 1.8 answers it 'with a resounding yes'; separately, Theorem 1.9(3) gives a compact S ⊂ [0, 1] of Hausdorff dimension 1 and a quasiconformal f with no rectifiable subarc in f([0, 1] × \{y\}) for every y ∈ S, https://doi.org/10.1007/s00039-016-0368-5.
+- AimPL, Mapping theory in metric spaces, Problem 5.3, <http://aimpl.org/mappingmetric/5/>; C. J. Bishop, H. Hakobyan and M. Williams, Quasisymmetric dimension distortion of Ahlfors regular subsets of a metric space, Geom. Funct. Anal. 26 (2016), 379–421, arXiv:1211.0233v3, Section 1, p. 6, Corollary 1.8, <https://doi.org/10.1007/s00039-016-0368-5>. The steps from Corollary 1.8 to the statement above (the set of lines, the union of their images, the rotation to vertical lines) are not stated in the source.

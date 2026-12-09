@@ -104,6 +104,39 @@ private theorem hasDerivAt_budget_log_sub (c u v : ℝ) (hu : u ≠ 0) :
     ring
   rwa [e] at h4
 
+/-- **First-order condition at an Eisenberg–Gale optimum.** Let `x` be an optimal solution, `v`
+a direction and `δ > 0`, such that for every `ε ∈ (0, δ]` the allocation `x + ε • v` is
+nonnegative (`0 ≤ x i k + ε * v i k`), oversells no good
+(`∑ i, x i k + ε * ∑ i, v i k ≤ 1`) and gives every buyer `i` the positive utility
+`utility i ⬝ᵥ x i + ε * utility i ⬝ᵥ v i`. Then the derivative of the objective at `x` in
+direction `v` is nonpositive: `∑ i, budget i * (utility i ⬝ᵥ v i / utility i ⬝ᵥ x i) ≤ 0`. -/
+private theorem sum_budget_mul_div_nonpos_of_optimal {x v : B → G → ℝ}
+    (hx : M.IsEisenbergGaleOptimal x) {δ : ℝ} (hδ : 0 < δ)
+    (hnn : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, ∀ i k, 0 ≤ x i k + ε * v i k)
+    (hsupply : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, ∀ k, ∑ i, x i k + ε * ∑ i, v i k ≤ 1)
+    (hpos : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, ∀ i,
+      0 < M.utility i ⬝ᵥ x i + ε * M.utility i ⬝ᵥ v i) :
+    ∑ i, M.budget i * (M.utility i ⬝ᵥ v i / (M.utility i ⬝ᵥ x i)) ≤ 0 := by
+  obtain ⟨-, hxpos, hopt⟩ := hx
+  have hfeas : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, IsFeasible (x + ε • v) := by
+    intro ε hε
+    refine ⟨fun i k => hnn ε hε i k, fun k => ?_⟩
+    simpa [Finset.sum_add_distrib, Finset.mul_sum] using hsupply ε hε k
+  have hU : ∀ (ε : ℝ) (i : B), M.utility i ⬝ᵥ (x + ε • v) i
+      = M.utility i ⬝ᵥ x i + ε * M.utility i ⬝ᵥ v i := by
+    intro ε i
+    rw [Pi.add_apply, Pi.smul_apply, dotProduct_add, dotProduct_smul, smul_eq_mul]
+  have hderiv : HasDerivAt (fun ε : ℝ => M.eisenbergGaleObjective (x + ε • v))
+      (∑ i, M.budget i * (M.utility i ⬝ᵥ v i / (M.utility i ⬝ᵥ x i))) 0 := by
+    simp only [eisenbergGaleObjective, hU]
+    exact HasDerivAt.fun_sum fun i _ =>
+      hasDerivAt_budget_log_add (M.budget i) _ _ (hxpos i).ne'
+  refine hasDerivAt_nonpos_of_eventually_le hderiv hδ fun ε hε => ?_
+  rw [zero_smul, add_zero]
+  refine hopt _ (hfeas ε hε) fun i => ?_
+  rw [hU ε i]
+  exact hpos ε hε i
+
 private theorem transfer_rate_le {x : B → G → ℝ}
     (hx : M.IsEisenbergGaleOptimal x) {i i' : B} {j : G}
     (hxj : 0 < x i' j) :
@@ -122,102 +155,51 @@ private theorem transfer_rate_le {x : B → G → ℝ}
     rw [hδdef]
     exact lt_min hxj (div_pos hui'
       (add_pos_of_nonneg_of_pos (M.utility_nonneg i' j) zero_lt_one))
-  set y : ℝ → B → G → ℝ := fun ε => Function.update
-    (Function.update x i (x i + ε • Pi.single j 1)) i'
-    (x i' - ε • Pi.single j 1) with hydef
-  have hyi : ∀ ε : ℝ, y ε i = x i + ε • Pi.single j 1 := by
-    intro ε
-    simp only [hydef]
-    rw [Function.update_of_ne (fun h : i = i' => hii h),
-      Function.update_self]
-  have hyi' : ∀ ε : ℝ, y ε i' = x i' - ε • Pi.single j 1 := by
-    intro ε
-    simp only [hydef]
-    rw [Function.update_self]
-  have hyo : ∀ (ε : ℝ) (i'' : B), i'' ≠ i → i'' ≠ i' →
-      y ε i'' = x i'' := by
-    intro ε i'' hi hi'
-    simp only [hydef]
-    rw [Function.update_of_ne hi', Function.update_of_ne hi]
-  have hUi : ∀ ε : ℝ, M.utility i ⬝ᵥ y ε i
-      = M.utility i ⬝ᵥ x i + ε * M.utility i j := by
-    intro ε
-    rw [hyi ε, dotProduct_add, dotProduct_smul, dotProduct_single,
-      smul_eq_mul, mul_one]
-  have hUi' : ∀ ε : ℝ, M.utility i' ⬝ᵥ y ε i'
-      = M.utility i' ⬝ᵥ x i' - ε * M.utility i' j := by
-    intro ε
-    rw [hyi' ε, dotProduct_sub, dotProduct_smul, dotProduct_single,
-      smul_eq_mul, mul_one]
-  have hUo : ∀ (ε : ℝ) (i'' : B), i'' ≠ i → i'' ≠ i' →
-      M.utility i'' ⬝ᵥ y ε i'' = M.utility i'' ⬝ᵥ x i'' := by
-    intro ε i'' hi hi'
-    rw [hyo ε i'' hi hi']
+  set v : B → G → ℝ :=
+    Pi.single i (Pi.single j 1) - Pi.single i' (Pi.single j 1) with hvdef
+  have hvi : v i = Pi.single j 1 := by simp [hvdef, hii]
+  have hvi' : v i' = -Pi.single j 1 := by simp [hvdef, Ne.symm hii]
+  have hvo : ∀ i'' : B, i'' ≠ i → i'' ≠ i' → v i'' = 0 := by
+    intro i'' hi hi'
+    simp [hvdef, hi, hi']
   have hsingle : (0 : G → ℝ) ≤ Pi.single j 1 :=
     Pi.single_nonneg.mpr zero_le_one
-  have hfeas : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, IsFeasible (y ε) := by
-    intro ε hε
+  have hnn' : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, ∀ i'' k, 0 ≤ x i'' k + ε * v i'' k := by
+    intro ε hε i'' k
     obtain ⟨hε0, hεδ⟩ := Set.mem_Ioc.mp hε
-    have hεδxj : ε ≤ x i' j :=
-      le_trans hεδ (by rw [hδdef]; exact min_le_left _ _)
-    constructor
-    · intro i'' k
-      by_cases hii'' : i'' = i
-      · rw [hii'']
-        rw [hyi ε, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-        exact add_nonneg (hnn i k)
-          (mul_nonneg hε0.le (hsingle k))
-      · by_cases hii''' : i'' = i'
-        · rw [hii''']
-          rw [hyi' ε, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-          by_cases hkj : k = j
-          · rw [hkj]
-            rw [Pi.single_eq_same, mul_one]
-            exact sub_nonneg.mpr hεδxj
-          · rw [Pi.single_eq_of_ne hkj, mul_zero, sub_zero]
-            exact hnn i' k
-        · rw [hyo ε i'' hii'' hii''']
-          exact hnn i'' k
-    · intro k
-      have hsum : ∑ i'' : B, y ε i'' k = ∑ i'' : B, x i'' k := by
-        have e1 : ∑ i'' : B, y ε i'' k = y ε i k + (y ε i' k +
-            ∑ i'' ∈ (Finset.univ.erase i).erase i', y ε i'' k) := by
-          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-            ← Finset.add_sum_erase _ _
-              (Finset.mem_erase.mpr ⟨Ne.symm hii, Finset.mem_univ i'⟩)]
-        have e2 : ∑ i'' : B, x i'' k = x i k + (x i' k +
-            ∑ i'' ∈ (Finset.univ.erase i).erase i', x i'' k) := by
-          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-            ← Finset.add_sum_erase _ _
-              (Finset.mem_erase.mpr ⟨Ne.symm hii, Finset.mem_univ i'⟩)]
-        have hpair : y ε i k + y ε i' k = x i k + x i' k := by
-          rw [hyi ε, hyi' ε, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-            smul_eq_mul]
-          ring
-        have herase : ∑ i'' ∈ (Finset.univ.erase i).erase i', y ε i'' k
-            = ∑ i'' ∈ (Finset.univ.erase i).erase i', x i'' k := by
-          apply Finset.sum_congr rfl
-          intro i'' hi''
-          obtain ⟨h1, h2⟩ := Finset.mem_erase.mp hi''
-          obtain ⟨h1', -⟩ := Finset.mem_erase.mp h2
-          rw [hyo ε i'' h1' h1]
-        rw [e1, e2, herase]
-        linear_combination hpair
-      rw [hsum]
-      exact hsupply k
+    by_cases hii'' : i'' = i
+    · rw [hii'', hvi]
+      exact add_nonneg (hnn i k) (mul_nonneg hε0.le (hsingle k))
+    · by_cases hii''' : i'' = i'
+      · rw [hii''', hvi', Pi.neg_apply, mul_neg, ← sub_eq_add_neg]
+        by_cases hkj : k = j
+        · have hεδxj : ε ≤ x i' j :=
+            le_trans hεδ (by rw [hδdef]; exact min_le_left _ _)
+          rw [hkj, Pi.single_eq_same, mul_one]
+          exact sub_nonneg.mpr hεδxj
+        · rw [Pi.single_eq_of_ne hkj, mul_zero, sub_zero]
+          exact hnn i' k
+      · rw [hvo i'' hii'' hii''', Pi.zero_apply, mul_zero, add_zero]
+        exact hnn i'' k
+  have hsupply' : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, ∀ k,
+      ∑ i'', x i'' k + ε * ∑ i'', v i'' k ≤ 1 := by
+    intro ε _ k
+    rw [Fintype.sum_eq_add (f := fun i'' => v i'' k) i i' hii
+        fun i'' ⟨hi, hi'⟩ => by rw [hvo i'' hi hi', Pi.zero_apply],
+      hvi, hvi', Pi.neg_apply, add_neg_cancel, mul_zero, add_zero]
+    exact hsupply k
   have hpos' : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, ∀ i'' : B,
-      0 < M.utility i'' ⬝ᵥ y ε i'' := by
+      0 < M.utility i'' ⬝ᵥ x i'' + ε * M.utility i'' ⬝ᵥ v i'' := by
     intro ε hε i''
     obtain ⟨hε0, hεδ⟩ := Set.mem_Ioc.mp hε
     by_cases hii'' : i'' = i
-    · rw [hii'']
-      rw [hUi ε]
+    · rw [hii'', hvi, dotProduct_single, mul_one]
       have hnn' : 0 ≤ ε * M.utility i j :=
         mul_nonneg hε0.le (M.utility_nonneg i j)
       linarith [hui, hnn']
     · by_cases hii''' : i'' = i'
-      · rw [hii''']
-        rw [hUi' ε]
+      · rw [hii''', hvi', dotProduct_neg, dotProduct_single, mul_one, mul_neg,
+          ← sub_eq_add_neg]
         have hεδ' : ε ≤ M.utility i' ⬝ᵥ x i' / (M.utility i' j + 1) :=
           le_trans hεδ (by rw [hδdef]; exact min_le_right _ _)
         have hv1 : (0 : ℝ) < M.utility i' j + 1 :=
@@ -239,101 +221,19 @@ private theorem transfer_rate_le {x : B → G → ℝ}
             ring
           rwa [heq]
         linarith [h1, h2]
-      · rw [hUo ε i'' hii'' hii''']
+      · rw [hvo i'' hii'' hii''', dotProduct_zero, mul_zero, add_zero]
         exact hpos i''
-  set f : ℝ → ℝ := fun ε => M.eisenbergGaleObjective (y ε) with hfdef
-  have hy0 : y 0 = x := by
-    have e1 : x i + (0 : ℝ) • Pi.single j (1 : ℝ) = x i := by simp
-    have e2 : x i' - (0 : ℝ) • Pi.single j (1 : ℝ) = x i' := by simp
-    simp only [hydef]
-    rw [e1, e2, Function.update_eq_self, Function.update_eq_self]
-  have hf0 : f 0 = M.eisenbergGaleObjective x := by
-    simp only [hfdef]
-    rw [hy0]
-  have hle : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, f ε ≤ f 0 := by
-    intro ε hε
-    rw [hf0]
-    simp only [hfdef]
-    exact hopt _ (hfeas ε hε) (hpos' ε hε)
-  have hderiv : HasDerivAt f
-      (M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i)
-        - M.budget i' * M.utility i' j / (M.utility i' ⬝ᵥ x i')) 0 := by
-    set A' : B → ℝ := Function.update
-      (Function.update (fun _ => (0 : ℝ)) i
-        (M.budget i * (M.utility i j / (M.utility i ⬝ᵥ x i)))) i'
-      (-(M.budget i' * (M.utility i' j / (M.utility i' ⬝ᵥ x i')))) with hA'def
-    have hA'i : A' i
-        = M.budget i * (M.utility i j / (M.utility i ⬝ᵥ x i)) := by
-      simp only [hA'def]
-      rw [Function.update_of_ne (fun h : i = i' => hii h),
-        Function.update_self]
-    have hA'i' : A' i'
-        = -(M.budget i' * (M.utility i' j / (M.utility i' ⬝ᵥ x i'))) := by
-      simp only [hA'def]
-      rw [Function.update_self]
-    have hA'o : ∀ i'' : B, i'' ≠ i → i'' ≠ i' → A' i'' = 0 := by
-      intro i'' hi hi'
-      simp only [hA'def]
-      rw [Function.update_of_ne hi', Function.update_of_ne hi]
-    have hA : ∀ i'' : B, i'' ∈ Finset.univ →
-        HasDerivAt
-          (fun ε : ℝ => M.budget i'' * Real.log (M.utility i'' ⬝ᵥ y ε i''))
-          (A' i'') 0 := by
-      intro i'' _
-      by_cases hii'' : i'' = i
-      · rw [hii'']
-        rw [hA'i]
-        have hbase := hasDerivAt_budget_log_add (M.budget i)
-          (M.utility i ⬝ᵥ x i) (M.utility i j) (ne_of_gt hui)
-        refine hbase.congr_of_eventuallyEq ?_
-        filter_upwards with ε
-        show M.budget i * Real.log (M.utility i ⬝ᵥ y ε i)
-          = M.budget i * Real.log (M.utility i ⬝ᵥ x i + ε * M.utility i j)
-        rw [hUi ε]
-      · by_cases hii''' : i'' = i'
-        · rw [hii''']
-          rw [hA'i']
-          have hbase := hasDerivAt_budget_log_sub (M.budget i')
-            (M.utility i' ⬝ᵥ x i') (M.utility i' j) (ne_of_gt hui')
-          refine hbase.congr_of_eventuallyEq ?_
-          filter_upwards with ε
-          show M.budget i' * Real.log (M.utility i' ⬝ᵥ y ε i')
-            = M.budget i' * Real.log
-              (M.utility i' ⬝ᵥ x i' - ε * M.utility i' j)
-          rw [hUi' ε]
-        · rw [hA'o i'' hii'' hii''']
-          have hconst : HasDerivAt (fun _ : ℝ =>
-              M.budget i'' * Real.log (M.utility i'' ⬝ᵥ x i'')) 0 0 :=
-            hasDerivAt_const 0 _
-          refine hconst.congr_of_eventuallyEq ?_
-          filter_upwards with ε
-          show M.budget i'' * Real.log (M.utility i'' ⬝ᵥ y ε i'')
-            = M.budget i'' * Real.log (M.utility i'' ⬝ᵥ x i'')
-          rw [hUo ε i'' hii'' hii''']
-    have hsum := HasDerivAt.fun_sum hA
-    have hsumA : ∑ i'' ∈ Finset.univ, A' i'' =
-        M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i)
-          - M.budget i' * M.utility i' j / (M.utility i' ⬝ᵥ x i') := by
-      have e1 : ∑ i'' ∈ Finset.univ, A' i'' = A' i +
-          (A' i' + ∑ i'' ∈ (Finset.univ.erase i).erase i', A' i'') := by
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-          ← Finset.add_sum_erase _ _
-            (Finset.mem_erase.mpr ⟨Ne.symm hii, Finset.mem_univ i'⟩)]
-      have e0 : ∑ i'' ∈ (Finset.univ.erase i).erase i', A' i'' = 0 := by
-        apply Finset.sum_eq_zero
-        intro i'' hi''
-        obtain ⟨h1, h2⟩ := Finset.mem_erase.mp hi''
-        obtain ⟨h1', -⟩ := Finset.mem_erase.mp h2
-        exact hA'o i'' h1' h1
-      rw [e1, e0, hA'i, hA'i']
-      ring
-    rw [hsumA] at hsum
-    refine hsum.congr_of_eventuallyEq ?_
-    filter_upwards with ε
-    simp only [hfdef]
-    rfl
-  have hnonpos := hasDerivAt_nonpos_of_eventually_le hderiv hδpos hle
-  exact sub_nonpos.mp hnonpos
+  have hrate := sum_budget_mul_div_nonpos_of_optimal
+    ⟨⟨hnn, hsupply⟩, hpos, hopt⟩ hδpos hnn' hsupply' hpos'
+  have hsum : ∑ i'' : B, M.budget i'' * (M.utility i'' ⬝ᵥ v i'' / (M.utility i'' ⬝ᵥ x i''))
+      = M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i)
+        - M.budget i' * M.utility i' j / (M.utility i' ⬝ᵥ x i') := by
+    rw [Fintype.sum_eq_add i i' hii fun i'' ⟨hi, hi'⟩ => by
+        rw [hvo i'' hi hi', dotProduct_zero, zero_div, mul_zero],
+      hvi, hvi', dotProduct_neg, dotProduct_single, dotProduct_single, mul_one, mul_one]
+    ring
+  rw [hsum] at hrate
+  exact sub_nonpos.mp hrate
 
 private theorem increase_rate_le {x : B → G → ℝ}
     (hx : M.IsEisenbergGaleOptimal x) {i : B} {j : G}
@@ -341,160 +241,42 @@ private theorem increase_rate_le {x : B → G → ℝ}
     M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i) ≤ 0 := by
   classical
   obtain ⟨⟨hnn, hsupply⟩, hpos, hopt⟩ := hx
-  have hui : 0 < M.utility i ⬝ᵥ x i := hpos i
   set δ : ℝ := 1 - ∑ i' : B, x i' j with hδdef
   have hδpos : 0 < δ := by
     rw [hδdef]
     exact sub_pos.mpr hlt
-  set y : ℝ → B → G → ℝ := fun ε =>
-    Function.update x i (x i + ε • Pi.single j 1) with hydef
-  have hyi : ∀ ε : ℝ, y ε i = x i + ε • Pi.single j 1 := by
-    intro ε
-    simp only [hydef]
-    rw [Function.update_self]
-  have hyo : ∀ (ε : ℝ) (i'' : B), i'' ≠ i → y ε i'' = x i'' := by
-    intro ε i'' hi
-    simp only [hydef]
-    rw [Function.update_of_ne hi]
-  have hUi : ∀ ε : ℝ, M.utility i ⬝ᵥ y ε i
-      = M.utility i ⬝ᵥ x i + ε * M.utility i j := by
-    intro ε
-    rw [hyi ε, dotProduct_add, dotProduct_smul, dotProduct_single,
-      smul_eq_mul, mul_one]
-  have hUo : ∀ (ε : ℝ) (i'' : B), i'' ≠ i →
-      M.utility i'' ⬝ᵥ y ε i'' = M.utility i'' ⬝ᵥ x i'' := by
-    intro ε i'' hi
-    rw [hyo ε i'' hi]
-  have hsingle : (0 : G → ℝ) ≤ Pi.single j 1 :=
-    Pi.single_nonneg.mpr zero_le_one
-  have hfeas : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, IsFeasible (y ε) := by
-    intro ε hε
-    obtain ⟨hε0, hεδ⟩ := Set.mem_Ioc.mp hε
-    constructor
-    · intro i'' k
-      by_cases hii'' : i'' = i
-      · rw [hii'']
-        rw [hyi ε, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-        exact add_nonneg (hnn i k)
-          (mul_nonneg hε0.le (hsingle k))
-      · rw [hyo ε i'' hii'']
-        exact hnn i'' k
-    · intro k
-      by_cases hkj : k = j
-      · rw [hkj]
-        have hsum : ∑ i'' : B, y ε i'' j = ∑ i'' : B, x i'' j + ε := by
-          have e1 : ∑ i'' : B, y ε i'' j = y ε i j +
-              ∑ i'' ∈ Finset.univ.erase i, y ε i'' j := by
-            rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-          have e2 : ∑ i'' : B, x i'' j = x i j +
-              ∑ i'' ∈ Finset.univ.erase i, x i'' j := by
-            rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-          have herase : ∑ i'' ∈ Finset.univ.erase i, y ε i'' j
-              = ∑ i'' ∈ Finset.univ.erase i, x i'' j := by
-            apply Finset.sum_congr rfl
-            intro i'' hi''
-            obtain ⟨h1, -⟩ := Finset.mem_erase.mp hi''
-            rw [hyo ε i'' h1]
-          have hyij : y ε i j = x i j + ε := by
-            rw [hyi ε, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
-              Pi.single_eq_same, mul_one]
-          rw [e1, e2, herase, hyij]
-          ring
-        rw [hsum]
-        have hεδ' : ε ≤ 1 - ∑ i' : B, x i' j := by
-          rw [hδdef] at hεδ
-          exact hεδ
-        linarith [hεδ']
-      · have hsum : ∑ i'' : B, y ε i'' k = ∑ i'' : B, x i'' k := by
-          apply Finset.sum_congr rfl
-          intro i'' _
-          by_cases hii'' : i'' = i
-          · rw [hii'']
-            rw [hyi ε, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
-              Pi.single_eq_of_ne hkj, mul_zero, add_zero]
-          · rw [hyo ε i'' hii'']
-        rw [hsum]
-        exact hsupply k
+  set v : B → G → ℝ := Pi.single i (Pi.single j 1) with hvdef
+  have hvi : v i = Pi.single j 1 := by simp [hvdef]
+  have hvo : ∀ i'' : B, i'' ≠ i → v i'' = 0 := by
+    intro i'' hi
+    simp [hvdef, hi]
+  have hv : 0 ≤ v := Pi.single_nonneg.mpr (Pi.single_nonneg.mpr zero_le_one)
+  have hnn' : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, ∀ i'' k, 0 ≤ x i'' k + ε * v i'' k :=
+    fun ε hε i'' k => add_nonneg (hnn i'' k) (mul_nonneg hε.1.le (hv i'' k))
+  have hsupply' : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, ∀ k,
+      ∑ i'', x i'' k + ε * ∑ i'', v i'' k ≤ 1 := by
+    intro ε hε k
+    rw [Fintype.sum_eq_single (f := fun i'' => v i'' k) i
+        fun i'' hi => by rw [hvo i'' hi, Pi.zero_apply],
+      hvi]
+    by_cases hkj : k = j
+    · rw [hkj, Pi.single_eq_same, mul_one]
+      linarith [hε.2]
+    · rw [Pi.single_eq_of_ne hkj, mul_zero, add_zero]
+      exact hsupply k
   have hpos' : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, ∀ i'' : B,
-      0 < M.utility i'' ⬝ᵥ y ε i'' := by
+      0 < M.utility i'' ⬝ᵥ x i'' + ε * M.utility i'' ⬝ᵥ v i'' := by
     intro ε hε i''
     obtain ⟨hε0, -⟩ := Set.mem_Ioc.mp hε
-    by_cases hii'' : i'' = i
-    · rw [hii'']
-      rw [hUi ε]
-      have hnn' : 0 ≤ ε * M.utility i j :=
-        mul_nonneg hε0.le (M.utility_nonneg i j)
-      linarith [hui, hnn']
-    · rw [hUo ε i'' hii'']
-      exact hpos i''
-  set f : ℝ → ℝ := fun ε => M.eisenbergGaleObjective (y ε) with hfdef
-  have hy0 : y 0 = x := by
-    have e1 : x i + (0 : ℝ) • Pi.single j (1 : ℝ) = x i := by simp
-    simp only [hydef]
-    rw [e1, Function.update_eq_self]
-  have hf0 : f 0 = M.eisenbergGaleObjective x := by
-    simp only [hfdef]
-    rw [hy0]
-  have hle : ∀ ε ∈ Set.Ioc (0 : ℝ) δ, f ε ≤ f 0 := by
-    intro ε hε
-    rw [hf0]
-    simp only [hfdef]
-    exact hopt _ (hfeas ε hε) (hpos' ε hε)
-  have hderiv : HasDerivAt f
-      (M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i)) 0 := by
-    set A' : B → ℝ := Function.update (fun _ => (0 : ℝ)) i
-      (M.budget i * (M.utility i j / (M.utility i ⬝ᵥ x i))) with hA'def
-    have hA'i : A' i
-        = M.budget i * (M.utility i j / (M.utility i ⬝ᵥ x i)) := by
-      simp only [hA'def]
-      rw [Function.update_self]
-    have hA'o : ∀ i'' : B, i'' ≠ i → A' i'' = 0 := by
-      intro i'' hi
-      simp only [hA'def]
-      rw [Function.update_of_ne hi]
-    have hA : ∀ i'' : B, i'' ∈ Finset.univ →
-        HasDerivAt
-          (fun ε : ℝ => M.budget i'' * Real.log (M.utility i'' ⬝ᵥ y ε i''))
-          (A' i'') 0 := by
-      intro i'' _
-      by_cases hii'' : i'' = i
-      · rw [hii'']
-        rw [hA'i]
-        have hbase := hasDerivAt_budget_log_add (M.budget i)
-          (M.utility i ⬝ᵥ x i) (M.utility i j) (ne_of_gt hui)
-        refine hbase.congr_of_eventuallyEq ?_
-        filter_upwards with ε
-        show M.budget i * Real.log (M.utility i ⬝ᵥ y ε i)
-          = M.budget i * Real.log (M.utility i ⬝ᵥ x i + ε * M.utility i j)
-        rw [hUi ε]
-      · rw [hA'o i'' hii'']
-        have hconst : HasDerivAt (fun _ : ℝ =>
-            M.budget i'' * Real.log (M.utility i'' ⬝ᵥ x i'')) 0 0 :=
-          hasDerivAt_const 0 _
-        refine hconst.congr_of_eventuallyEq ?_
-        filter_upwards with ε
-        show M.budget i'' * Real.log (M.utility i'' ⬝ᵥ y ε i'')
-          = M.budget i'' * Real.log (M.utility i'' ⬝ᵥ x i'')
-        rw [hUo ε i'' hii'']
-    have hsum := HasDerivAt.fun_sum hA
-    have hsumA : ∑ i'' ∈ Finset.univ, A' i'' =
-        M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i) := by
-      have e1 : ∑ i'' ∈ Finset.univ, A' i'' = A' i +
-          ∑ i'' ∈ Finset.univ.erase i, A' i'' := by
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-      have e0 : ∑ i'' ∈ Finset.univ.erase i, A' i'' = 0 := by
-        apply Finset.sum_eq_zero
-        intro i'' hi''
-        obtain ⟨h1, -⟩ := Finset.mem_erase.mp hi''
-        exact hA'o i'' h1
-      rw [e1, e0, hA'i]
-      ring
-    rw [hsumA] at hsum
-    refine hsum.congr_of_eventuallyEq ?_
-    filter_upwards with ε
-    simp only [hfdef]
-    rfl
-  exact hasDerivAt_nonpos_of_eventually_le hderiv hδpos hle
+    have hterm : 0 ≤ ε * M.utility i'' ⬝ᵥ v i'' :=
+      mul_nonneg hε0.le (dotProduct_nonneg_of_nonneg (M.utility_nonneg i'') (hv i''))
+    linarith [hpos i'', hterm]
+  have hrate := sum_budget_mul_div_nonpos_of_optimal
+    ⟨⟨hnn, hsupply⟩, hpos, hopt⟩ hδpos hnn' hsupply' hpos'
+  rw [Fintype.sum_eq_single i fun i'' hi => by
+      rw [hvo i'' hi, dotProduct_zero, zero_div, mul_zero],
+    hvi, dotProduct_single, mul_one, ← mul_div_assoc] at hrate
+  exact hrate
 
 /-- If `x` is an optimal solution of the Eisenberg–Gale program, there are positive prices `p`
 with `budget i * utility i j / (utility i ⬝ᵥ x i) ≤ p j` for every buyer `i` and good `j`,

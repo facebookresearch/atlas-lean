@@ -24,6 +24,9 @@
 - [Partial fitness orders and genetic interactions](partial-fitness-orders-and-genetic-interactions/README.md)
 - [Connectedness fitness landscape model](connectedness-fitness-landscape-model.md)
 - [Global epistasis from widespread epistasis](global-epistasis-from-widespread-epistasis.md)
+- [Hypotheses of the fitness-valley model](is-fitness-valley.md)
+- [The reduced success probability](success-prob.md)
+- [Recursion and explicit bounds for the reduced success probability in a fitness valley](success-prob-eq-and-bounds.md)
 
 ## Sequential fixation and stochastic tunneling
 
@@ -37,3 +40,27 @@ different claims. For valley crossing in large populations, see Weinreich and Ch
 
 - D. M. Weinreich and L. Chao, "Rapid evolutionary escape by large populations from local fitness peaks is likely
   in nature", *Evolution* 59 (2005), <https://doi.org/10.1554/04-392>.
+
+- [Moran Noise](moran-noise.md)
+
+- [Moran Rate Matrix](moran-rate-matrix.md)
+
+- [Moran Rate Matrix is Rate Matrix](moran-rate-matrix-is-rate-matrix.md)
+
+- [No Successful Mutation](no-successful-mutation.md)
+
+- [Occupation Time](occupation-time.md)
+
+- [Zero Absorption](zero-absorption.md)
+
+- [Is Moran Law](is-moran-law.md)
+
+- [Population](population.md)
+
+- [Trajectory](trajectory.md)
+
+- [Moran Generator](moran-generator.md)
+
+- [Type Count](type-count.md)
+
+- [Waiting Time](waiting-time.md)

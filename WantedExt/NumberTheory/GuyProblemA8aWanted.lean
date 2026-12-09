@@ -19,7 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.GuyProblemA8aWanted
 
-/-! Source record `UM-00001861-Q001`; also canonicalizes `FC-ErdosProblem4`. Mathlib's prime
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`GUY-A8a`), CC BY 4.0; also canonicalizes `FC-ErdosProblem4`. Mathlib's prime
 enumeration is zero-based, so source gap `dₙ` is represented by `primeGap (n - 1)` for positive
 `n`. -/
 

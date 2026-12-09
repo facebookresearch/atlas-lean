@@ -2,7 +2,9 @@
 
 Fix a static BST $T$ on the keys $[n]$, the *reference tree*. For a node $v$ of $T$ and an access sequence $X$, consider the subsequence of accesses to keys in the subtree of $v$ and label each such access $L$ if its key lies in the left subtree of $v$ or equals $v$, and $R$ if it lies in the right subtree. Let $\mathrm{alt}_v(X)$ be the number of indices at which consecutive labels differ. The *interleave bound* is $\mathrm{IB}_T(X) = \sum_{v \in T} \mathrm{alt}_v(X)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The binary search tree access model](../dynamic-optimality/the-binary-search-tree-access-model.md)
 

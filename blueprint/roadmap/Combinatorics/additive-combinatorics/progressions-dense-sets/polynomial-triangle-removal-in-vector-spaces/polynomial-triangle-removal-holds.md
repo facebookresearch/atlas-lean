@@ -1,4 +1,4 @@
-# Polynomial triangle removal holds in $\mathbb{F}_2^n$
+# Polynomial triangle removal in 𝔽₂ⁿ, as a statement
 
 There are real constants $c > 0$
 and $C > 0$ such that for every natural number $n$, every finite set $A \subseteq \mathbb{F}_2^n$
@@ -10,7 +10,7 @@ and the triangle count of $A$ is the number of ordered pairs $(x, y) \in A \time
 $x + y \in A$, so that it divided by $4^n$ is the probability that $x, y, x + y \in A$ for
 independent uniform $x, y \in \mathbb{F}_2^n$.
 
-This answers O'Donnell's Problem 14 in the affirmative. Fox and Lovász proved it with the
+Fox and Lovász proved it with the
 essentially tight exponent $C = 1 + 1/(5/3 - \log_2 3) \approx 13.239$.
 
 ## Sources

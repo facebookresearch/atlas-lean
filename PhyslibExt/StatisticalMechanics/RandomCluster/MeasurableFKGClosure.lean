@@ -113,14 +113,8 @@ lemma subset_finiteUpwardHull
 
 lemma isClosed_Iic_config (x : ConfigSpace E) :
     IsClosed (Set.Iic x) := by
-  have heq : Set.Iic x = ⋂ e : E, (fun omega : ConfigSpace E => omega e) ⁻¹'
-      {b : Bool | b ≤ x e} := by
-    ext omega
-    simp only [Set.mem_Iic, Set.mem_iInter, Set.mem_preimage,
-      Set.mem_ofPred_eq, Pi.le_def]
-  rw [heq]
-  exact isClosed_iInter fun e =>
-    (isClosed_discrete {b : Bool | b ≤ x e}).preimage (continuous_apply e)
+  let : OrderClosedTopology Bool := ⟨isClosed_discrete _⟩
+  exact isClosed_Iic (a := x)
 
 lemma finiteUpwardHull_not_mem_of_disjoint_Iic
     (F : Finset E) (A : Set (ConfigSpace E)) (x : ConfigSpace E)
@@ -257,16 +251,8 @@ lemma configUpwardClosure_subset_of_isIncreasing
 
 lemma configOrder_isClosed :
     IsClosed {z : ConfigSpace E × ConfigSpace E | z.1 ≤ z.2} := by
-  have heq : {z : ConfigSpace E × ConfigSpace E | z.1 ≤ z.2} =
-      ⋂ e : E, (fun z : ConfigSpace E × ConfigSpace E =>
-        (z.1 e, z.2 e)) ⁻¹' {b : Bool × Bool | b.1 ≤ b.2} := by
-    ext z
-    simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_preimage, Pi.le_def]
-  rw [heq]
-  exact isClosed_iInter fun e =>
-    (isClosed_discrete {b : Bool × Bool | b.1 ≤ b.2}).preimage
-      (((continuous_apply e).comp continuous_fst).prodMk
-        ((continuous_apply e).comp continuous_snd))
+  let : OrderClosedTopology Bool := ⟨isClosed_discrete _⟩
+  exact isClosed_le_prod (α := ConfigSpace E)
 
 lemma configUpwardClosure_isCompact
     {K : Set (ConfigSpace E)} (hK : IsCompact K) :
