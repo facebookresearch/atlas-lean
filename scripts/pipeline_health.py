@@ -790,7 +790,7 @@ class Lifecycle:
         """The review state of the head: `changes` when a reviewer's latest review requests changes on the
         head; `stale-changes` when one requests changes on an earlier head, which blocks the queue until that
         reviewer looks again or it is dismissed (preflight checks this for every reviewer but Codex, whose
-        earlier-head requests CONTRIBUTING.md leaves to whoever queues); `approved` when a reviewer's latest
+        earlier-head requests docs/infra/merging.md leaves to whoever queues); `approved` when a reviewer's latest
         review approves the exact head and none requests changes; otherwise None."""
         standing = self.standing_reviews(at).values()
         if any(state == "CHANGES_REQUESTED" and commit == sha for state, commit, _ in standing):
@@ -1580,7 +1580,7 @@ QUEUEABLE = UNQUEUED_REASONS[-1]
 
 def unqueued(lifecycles, current, live, now, required) -> dict:
     """Open pull requests out of the queue with green CI and a standing approval of their exact head, by the
-    first thing GitHub shows that stands between them and the queue under CONTRIBUTING.md's rules and
+    first thing GitHub shows that stands between them and the queue under docs/infra/merging.md's rules and
     scripts/queue/preflight.py's checks. CI's age counts from the creation of the head's latest passing run, as
     preflight counts it. Preflight's missing-Codex-verdict failure, which every pull request has while Codex
     gives none, is left out (docs/infra/merging.md, How PRs merge)."""
