@@ -20,4 +20,4 @@ Each realization of $\Phi$ is a weighted directed multigraph whose nodes are the
 
 ## Sources
 
-- E. Oberfield, "A theory of input–output architecture", *Econometrica* 86(2):559–589, 2018, <https://doi.org/10.3982/ECTA10731>: Section 1 (the environment: preferences, techniques and the production function (1), the random set of techniques, Assumption 1, supply chains) and Section 2 (market structure and countable stability).
+- E. Oberfield, "A theory of input–output architecture", *Econometrica* 86(2):559–589, 2018, <https://doi.org/10.3982/ECTA10731>: Section 1 (the environment: preferences, techniques and the production function (1), the random set of techniques, Assumption 1, supply chains); as background, Section 2 (market structure, with countable stability in Section 2.3).
