@@ -1,7 +1,5 @@
 # Vertex and edge tails under two-sided sampling
 
-The following is a claim of the `openai/ten-proofs` development at revision `94bc0feb`. No public comparator or kernel check for this statement is cited here.
-
 For $j,r\ge0$, sample $S$ in the bipartite Hamming host with retention probability $p=2^{-\beta j}$. Let $V=|S|$ and let $E$ count the edges of $G_{j,r}(S)$. Put $M=2^j$ and $B=\sum_{t=0}^{r}\binom jt$, the number of words in a radius-$r$ ball. The means are $\nu=\mathbb E[V]=2pM$ and $\mu=\mathbb E[E]=p^2MB$. The upper tail for vertices and the lower tail for edges satisfy
 
 $$
@@ -19,6 +17,10 @@ $$
 
 ## Sources
 
+- [ATLAS: Mean retained vertex count](https://github.com/facebookresearch/atlas-lean/blob/27f7c26a18c2d1414c6a91d2c672ee0e391276ca/MathlibExt/Combinatorics/ErdosProblem146.lean#L5500-L5509)
+- [ATLAS: Mean retained edge count](https://github.com/facebookresearch/atlas-lean/blob/27f7c26a18c2d1414c6a91d2c672ee0e391276ca/MathlibExt/Combinatorics/ErdosProblem146.lean#L6664-L6683)
+- [ATLAS: Upper tail for retained vertices](https://github.com/facebookresearch/atlas-lean/blob/27f7c26a18c2d1414c6a91d2c672ee0e391276ca/MathlibExt/Combinatorics/ErdosProblem146.lean#L5773-L5831)
+- [ATLAS: Lower tail for retained edges](https://github.com/facebookresearch/atlas-lean/blob/27f7c26a18c2d1414c6a91d2c672ee0e391276ca/MathlibExt/Combinatorics/ErdosProblem146.lean#L7121-L7202)
 - [Vertex mean](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L15043-L15059)
 - [Vertex count and expectation](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L15180-L15212)
 - [Vertex variance and upper tail](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L15286-L15381)

@@ -1,7 +1,5 @@
 # Excluding a pair-layer copy from the retained host
 
-The following is a claim of the `openai/ten-proofs` development at revision `94bc0feb`. No public comparator or kernel check for this statement is cited here.
-
 Let $H$ be the pair-layer graph of initial order $m\ge4$ and depth $d$, with $dW/2>1$. Fix a dimension $j>0$ and a set $S$ of retained vertices. For each layer $i<d$ let $k$ be its size, and suppose
 
 $$
@@ -20,6 +18,7 @@ Under these hypotheses $G_{j,r_j}(S)$ contains no subgraph isomorphic to $H$.
 
 ## Sources
 
+- [ATLAS: Pair-layer exclusion at the sampling radius](https://github.com/facebookresearch/atlas-lean/blob/27f7c26a18c2d1414c6a91d2c672ee0e391276ca/MathlibExt/Combinatorics/ErdosProblem146.lean#L8369-L8391)
 - [Empirical error](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L11562-L11564)
 - [Parent bit classes](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L12803-L12821)
 - [Coordinate weighting and averaging](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L13148-L13166)
