@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.LaughlinHistogramEqualization
+import Domains.Biology.Neuroscience.LaughlinHistogramEqualization
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -21,17 +21,18 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Tests for Laughlin histogram equalization
 
-The examples in `DomainsTest.Biology.LaughlinHistogramEqualization` exercise an
+The examples in `DomainsTest.Biology.Neuroscience.LaughlinHistogramEqualization` exercise an
 affine optimal response and a quadratic nonoptimal response to a uniform stimulus on `(0, 1)`.
 The same quadratic response is optimal for the nonuniform stimulus density `p(s) = 2 * s`
 on `(0, 1)`, whose CDF is `s ^ 2`. All responses have output range `(0, 2)`.
-The private lemmas `DomainsTest.Biology.LaughlinHistogramEqualization.unit_cdf` and
-`DomainsTest.Biology.LaughlinHistogramEqualization.unit_probability` compute the CDF
+The private lemmas `DomainsTest.Biology.Neuroscience.LaughlinHistogramEqualization.unit_cdf` and
+`DomainsTest.Biology.Neuroscience.LaughlinHistogramEqualization.unit_probability` compute the CDF
 and normalization of the uniform stimulus.
-The private lemmas `DomainsTest.Biology.LaughlinHistogramEqualization.linear_integral`,
-`DomainsTest.Biology.LaughlinHistogramEqualization.linear_cdf`, and
-`DomainsTest.Biology.LaughlinHistogramEqualization.linear_probability` compute the integral,
-CDF, and normalization of the nonuniform stimulus.
+The private lemmas
+`DomainsTest.Biology.Neuroscience.LaughlinHistogramEqualization.linear_integral`,
+`DomainsTest.Biology.Neuroscience.LaughlinHistogramEqualization.linear_cdf`, and
+`DomainsTest.Biology.Neuroscience.LaughlinHistogramEqualization.linear_probability` compute the
+integral, CDF, and normalization of the nonuniform stimulus.
 
 Sources: S. Laughlin, "A simple coding procedure enhances a neuron's information capacity,"
 Zeitschrift für Naturforschung C 36(9–10) (1981), 910–912,
@@ -39,7 +40,7 @@ https://doi.org/10.1515/znc-1981-9-1040; P. Dayan and L. F. Abbott, Theoretical 
 MIT Press, 2001, Ch. 4, §4.2, https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/.
 -/
 
-namespace DomainsTest.Biology.LaughlinHistogramEqualization
+namespace DomainsTest.Biology.Neuroscience.LaughlinHistogramEqualization
 
 open MeasureTheory WantedExt.Biology.LaughlinHistogramEqualizationWanted
 
@@ -208,4 +209,4 @@ example :
   obtain ⟨hc, hp, hj, hi, hn, hm, hb, heq, hu⟩ := h
   exact ⟨heq.mpr he, hu he⟩
 
-end DomainsTest.Biology.LaughlinHistogramEqualization
+end DomainsTest.Biology.Neuroscience.LaughlinHistogramEqualization
