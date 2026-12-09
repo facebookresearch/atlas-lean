@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.ConstantField
+import Domains.Biology.Biochemistry.ConstantField
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -24,7 +24,7 @@ formula for nonzero reduced voltage, and "The Goldman current equation", equatio
 (13a)–(14), which combine the cation and anion currents.
 -/
 
-namespace DomainsTest.Biology.ConstantField
+namespace DomainsTest.Biology.Biochemistry.ConstantField
 
 open WantedExt.Biology.ConstantFieldWanted
 open MathlibExt.Biology.Biophysics.HodgkinHuxley (vtrap)
@@ -111,4 +111,4 @@ example (c : ℝ → ℝ)
         (by norm_num) (by norm_num)).2
   exact (hu c hc).trans (hu _ exponential_solution).symm
 
-end DomainsTest.Biology.ConstantField
+end DomainsTest.Biology.Biochemistry.ConstantField
