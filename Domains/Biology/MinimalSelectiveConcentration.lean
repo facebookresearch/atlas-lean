@@ -24,8 +24,8 @@ there is a unique interior zero `MSC`, the minimal selective concentration: `s` 
 below `MSC` and positive above it up to `MIC_susc`. When `s` is also positive between the two
 MICs, the selective concentrations below `MIC_res` are exactly `(MSC, MIC_res)`, strictly
 containing `(MIC_susc, MIC_res)`. Under the pairwise-competition recurrence
-(`Domains.Biology.PopulationGenetics.PairwiseCompetition.selection_coefficient_pairwise_competition`
-), the resistant frequency (`resistantFrequency`) strictly decreases with generation count below
+`Domains.Biology.PopulationGenetics.PairwiseCompetition.selection_coefficient_pairwise_competition`,
+the resistant frequency (`resistantFrequency`) strictly decreases with generation count below
 `MSC` and strictly increases above it, including throughout the extended window. An affine model
 `s c ≈ -δ + β * c` gives `|MSC - δ / β| ≤ ε / β` from an error bound `ε` on `[0, MIC_susc]`
 within some positive radius of `MSC`, for positive slope `β`; exactly `MSC = δ / β` when the
@@ -116,6 +116,7 @@ private lemma strictAnti_freq_of_ratio_anti (R : ℕ → ℝ) (hR : ∀ t, 0 < R
   have hneg : R b - R a < 0 := sub_neg.mpr h
   linarith
 
+open Domains.Biology.PopulationGenetics.PairwiseCompetition in
 /-- **Minimal selective concentration (MSC).** For a resistant strain competing with its
 isogenic susceptible strain, assume nonnegative susceptible MIC, strictly larger resistant MIC,
 positive resistance cost `δ`, `s 0 = -δ`, continuity and strict increase of `s` on the closed
@@ -236,9 +237,7 @@ public theorem minimal_selective_concentration
       rw [Set.ssubset_iff_of_subset hsub2]
       exact ⟨MIC_susc, ⟨hMSC_lt, hMIC⟩, by simp⟩
   · intro c N_R N_S w_R w_S hR hS hwR hwS hfit hsel
-    have hpair :=
-      open Domains.Biology.PopulationGenetics in
-      PairwiseCompetition.selection_coefficient_pairwise_competition
+    have hpair := selection_coefficient_pairwise_competition
         N_R N_S w_R w_S (s c) hR hS hwR hwS hfit hsel
     have hlog : ∀ t, Real.log (N_R t / N_S t) =
         Real.log (N_R 0 / N_S 0) + (s c) * (t : ℝ) := fun t => (hpair t).1

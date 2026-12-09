@@ -64,7 +64,7 @@ example :
   have hcontinuous : ContinuousOn (fun c : ℝ => -2 + 1 * c) (Set.Icc 0 4) :=
     (continuous_const.add (continuous_const.mul continuous_id')).continuousOn
   have hincreasing : StrictMonoOn (fun c : ℝ => -2 + 1 * c) (Set.Icc 0 4) := by
-    intro a ha b hb hab
+    intro a _ b _ hab
     change -2 + 1 * a < -2 + 1 * b
     linarith
   have hendpoint : (0:ℝ) < (fun c : ℝ => -2 + 1 * c) 4 := by norm_num
@@ -72,7 +72,7 @@ example :
     minimal_selective_concentration (fun c : ℝ => -2 + 1 * c) 4 6 2
       hMIC_susc hMIC hδ hcost hcontinuous hincreasing hendpoint
   have haff : ∀ c ∈ Set.Icc (0:ℝ) 4, (fun c : ℝ => -2 + 1 * c) c = -2 + 1 * c :=
-    fun c hc => rfl
+    fun _ _ => rfl
   obtain ⟨hMSC_eq, hscale⟩ := hexact 1 one_pos haff
   have hMSC2 : MSC = 2 := by rw [hMSC_eq]; norm_num
   have hupper : ∀ c ∈ Set.Ioo (4:ℝ) 6, 0 < (fun c : ℝ => -2 + 1 * c) c := by
@@ -83,7 +83,7 @@ example :
   obtain ⟨hseteq, hssub⟩ := hwindow hupper
   have hfreq1 := hfreq 1 (fun t : ℕ => (Real.exp (-2 + 1 * (1:ℝ))) ^ t)
     (fun _ : ℕ => (1:ℝ)) (Real.exp (-2 + 1 * (1:ℝ))) 1
-    (fun t => pow_pos (Real.exp_pos _) t) (fun t => one_pos)
+    (fun t => pow_pos (Real.exp_pos _) t) (fun _ => one_pos)
     (Real.exp_pos _) one_pos (div_one _)
     (by intro t; simp only [div_one]; rw [pow_succ]; ring)
   have hAnti1 : StrictAnti (resistantFrequency
@@ -91,7 +91,7 @@ example :
     hfreq1.1 ⟨by norm_num, by rw [hMSC2]; norm_num⟩
   have hfreq3 := hfreq 3 (fun t : ℕ => (Real.exp (-2 + 1 * (3:ℝ))) ^ t)
     (fun _ : ℕ => (1:ℝ)) (Real.exp (-2 + 1 * (3:ℝ))) 1
-    (fun t => pow_pos (Real.exp_pos _) t) (fun t => one_pos)
+    (fun t => pow_pos (Real.exp_pos _) t) (fun _ => one_pos)
     (Real.exp_pos _) one_pos (div_one _)
     (by intro t; simp only [div_one]; rw [pow_succ]; ring)
   have hMono3 : StrictMono (resistantFrequency
@@ -99,7 +99,7 @@ example :
     hfreq3.2.1 ⟨by rw [hMSC2]; norm_num, by norm_num⟩
   have hfreq5 := hfreq 5 (fun t : ℕ => (Real.exp (-2 + 1 * (5:ℝ))) ^ t)
     (fun _ : ℕ => (1:ℝ)) (Real.exp (-2 + 1 * (5:ℝ))) 1
-    (fun t => pow_pos (Real.exp_pos _) t) (fun t => one_pos)
+    (fun t => pow_pos (Real.exp_pos _) t) (fun _ => one_pos)
     (Real.exp_pos _) one_pos (div_one _)
     (by intro t; simp only [div_one]; rw [pow_succ]; ring)
   have hMono5 : StrictMono (resistantFrequency
@@ -107,7 +107,7 @@ example :
     hfreq5.2.2 hupper ⟨by rw [hMSC2]; norm_num, by norm_num⟩
   have hhyp : ∀ c ∈ Set.Icc (0:ℝ) 4, |c - MSC| ≤ 1 →
       |(fun c : ℝ => -2 + 1 * c) c - (-2 + 1 * c)| ≤ 1 / 10 := by
-    intro c hc hr
+    intro c _ _
     have h0 : (fun c : ℝ => -2 + 1 * c) c = -2 + 1 * c := rfl
     rw [h0, sub_self, abs_zero]
     norm_num
@@ -117,7 +117,10 @@ example :
   exact ⟨MSC, hMSC2, hMSC_mem, hsMSC, huniq, hneg, hpos, hseteq, hssub,
     hAnti1, hMono3, hMono5, hbnd, hsc2, hsc3, hlt⟩
 
-example : ∃ MSC : ℝ, |MSC - 2 / 1| ≤ (16 / 100) / 1 ∧ MSC ≠ 2 := by
+example :
+    ∃ MSC : ℝ, MSC ∈ Set.Ioo 0 4 ∧
+      (fun c : ℝ => -2 + 1 * c + c * c * (1 / 100)) MSC = 0 ∧
+      |MSC - 2 / 1| ≤ (16 / 100) / 1 ∧ MSC ≠ 2 := by
   have hMIC_susc : (0:ℝ) ≤ 4 := by norm_num
   have hMIC : (4:ℝ) < 6 := by norm_num
   have hδ : (0:ℝ) < 2 := by norm_num
@@ -128,19 +131,19 @@ example : ∃ MSC : ℝ, |MSC - 2 / 1| ≤ (16 / 100) / 1 ∧ MSC ≠ 2 := by
       ((continuous_id'.mul continuous_id').mul continuous_const)).continuousOn
   have hincreasing :
       StrictMonoOn (fun c : ℝ => -2 + 1 * c + c * c * (1 / 100)) (Set.Icc 0 4) := by
-    intro a ha b hb hab
+    intro a ha b _ hab
     change -2 + 1 * a + a * a * (1 / 100) < -2 + 1 * b + b * b * (1 / 100)
     have hsq : a * a ≤ b * b := mul_self_le_mul_self ha.1 hab.le
     linarith
   have hendpoint : (0:ℝ) < (fun c : ℝ => -2 + 1 * c + c * c * (1 / 100)) 4 := by
     norm_num
-  obtain ⟨MSC, _, hsMSC, _, _, _, _, _, happrox, _⟩ :=
+  obtain ⟨MSC, hMSC_mem, hsMSC, _, _, _, _, _, happrox, _⟩ :=
     minimal_selective_concentration
       (fun c : ℝ => -2 + 1 * c + c * c * (1 / 100)) 4 6 2
       hMIC_susc hMIC hδ hcost hcontinuous hincreasing hendpoint
   have hhyp : ∀ c ∈ Set.Icc (0:ℝ) 4, |c - MSC| ≤ 1 →
       |(fun c : ℝ => -2 + 1 * c + c * c * (1 / 100)) c - (-2 + 1 * c)| ≤ 16 / 100 := by
-    intro c hc hr
+    intro c hc _
     have heq : (fun c : ℝ => -2 + 1 * c + c * c * (1 / 100)) c - (-2 + 1 * c) =
         c * c * (1 / 100) := by ring
     rw [heq]
@@ -156,6 +159,6 @@ example : ∃ MSC : ℝ, |MSC - 2 / 1| ≤ (16 / 100) / 1 ∧ MSC ≠ 2 := by
   have hne : MSC ≠ 2 := by
     rintro rfl
     exact hs2ne hsMSC
-  exact ⟨MSC, hbnd, hne⟩
+  exact ⟨MSC, hMSC_mem, hsMSC, hbnd, hne⟩
 
 end DomainsTest.Biology.MinimalSelectiveConcentration
