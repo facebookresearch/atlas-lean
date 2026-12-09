@@ -26388,7 +26388,7 @@
   "WantedExt/Biology/SexBiasedAdmixturePulseWanted": {"to": "Biology/population-structure", "title": "Diversity and ancestry of admixed populations"},
   "WantedExt/Biology/ShapeConformationalRatioWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Probing data soft constraints in RNA folding"},
   "WantedExt/Biology/SharedSpacerGapsWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
-  "WantedExt/Biology/ShiftedHillCircuitWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "Domains/Biology/Dynamics/ShiftedHillCircuitInvariantBox": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/ShortCycleMomentEstimatorWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Fragile breakage model distance estimation"},
   "WantedExt/Biology/ShortQuartetSCMWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Guide tree merger for disjoint tree merging"},
   "WantedExt/Biology/ShortestPathCountWanted": {"to": "Biology/bioinformatics", "title": "Shortest-path counting in probabilistic networks"},
