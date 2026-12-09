@@ -29742,6 +29742,7 @@
   "WantedExt/Probability/RandomWalkOrderStatisticsWanted": {"to": "Probability/random-walks", "title": "First-passage universality, arcsine laws, records, and walk gaps", "folder": "first-passage-and-arcsine-universality"},
   "WantedExt/Probability/RecursiveIndependenceWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Differential expression and abundance testing"},
   "WantedExt/Probability/ReducedSplittingTreeWanted": {"to": "Biology/coalescent-theory", "title": "Partition-valued Kingman coalescent"},
+  "WantedExt/Probability/RegularlyVaryingTailsStableDomainWanted": {"to": "Probability/infinite-divisibility-regular-variation", "title": "Stable distributions and domains of attraction"},
   "WantedExt/Probability/RewindingBoundedAtomsWanted": {"to": "Probability/foundations", "title": "Distributional Problems and Rewinding"},
   "WantedExt/Probability/RootedExtensionTailWanted": {"to": "GraphTheory/random-graphs", "title": "Rooted extensions in finite directed graphs"},
   "WantedExt/Probability/SKBrownianControlValueWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Zero-temperature SK Brownian control value"},
