@@ -21,8 +21,8 @@ import Mathlib.Tactic.Ring
 For natural numbers $n$ and $i$, let $b(n, i; q)$ be the capacity distribution of the Catalan
 words of length $n$ that end in $i$ and have all letters at most $i$, viewed in
 $\mathbb{Z}[q, q^{-1}]$. This file proves that, for every $i \ge 1$, the generating function
-$\sum_{n \ge 0} b(n, i; q)\, x^n$ equals $x^i$ times a product of $i$ inverted linear factors
-involving the dilated and inverted area denominators $d_{j-1}(q^j x; 1/q)$.
+$\sum_{n \ge 0} b(n, i; q)\, x^n$ equals $x^i$ times a product of $i$ inverses of power series with
+constant term one involving the dilated and inverted area denominators $d_{j-1}(q^j x; 1/q)$.
 
 The proof first establishes the $b(n, i)$ recurrence by splitting words at the rightmost
 letter $i$ (adapting the argument for the $a(n, i)$ recurrence), then converts it into the
@@ -756,6 +756,27 @@ private theorem main_eq (i : ℕ) (hi : 1 ≤ i) :
     ring
 
 end catalanMaxEndCapacityDist_genFun
+
+/-- **Recurrence for the capacity of Catalan words ending in their largest letter.** For natural
+numbers $n$ and $i$, let $b(n, i; q)$ be the capacity distribution of the Catalan words of length
+$n$ that end in $i$ and have all letters at most $i$. For natural numbers $m$ and $k$, let
+$c(m, k; q) \in \mathbb{Z}[q]$ be the area distribution of the words of length $m$ with letters
+in $\{1, \dots, k\}$, each letter at most one more than the letter before it, and last letter
+$k$, and let $c(m, k; 1/q)$ be its image under $q \mapsto q^{-1}$. For all natural numbers $n$
+and $i$ with $1 < i < n$, in $\mathbb{Z}[q, q^{-1}]$,
+$$b(n, i; q) = b(n-1, i; q) + b(n-1, i-1; q) +
+\sum_{m=1}^{n-i-1} q^{mi}\, b(n-m-1, i; q)\, c(m, i-1; 1/q).$$
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 2 (`integers-2025-A5-lem-2`). -/
+public theorem catalanMaxEndCapacityDist_recurrence (n i : ℕ) (hi : 1 < i) (hin : i < n) :
+    toLaurent (catalanMaxEndCapacityDist n i) =
+      toLaurent (catalanMaxEndCapacityDist (n - 1) i) +
+        toLaurent (catalanMaxEndCapacityDist (n - 1) (i - 1)) +
+        ∑ m ∈ Finset.Icc 1 (n - i - 1),
+          T ((m * i : ℕ) : ℤ) * toLaurent (catalanMaxEndCapacityDist (n - m - 1) i) *
+            invert (toLaurent (areaDist (catalanGrowthWords m (i - 1)))) :=
+  catalanMaxEndCapacityDist_genFun.b_recurrence n i hi hin
 
 /-- **Generating function for the capacity of Catalan words ending in their largest letter.** For
 natural numbers $n$ and $i$, let $b(n, i; q)$ be the capacity distribution of the Catalan words of
