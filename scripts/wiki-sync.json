@@ -48941,6 +48941,7 @@
 "Cslib.Logic.QuantifiedPL.Formula.subst_imp": "af99731fbc3ebb9c",
 "Cslib.Logic.QuantifiedPL.Formula.subst_or": "91f7133ad46ae3f9",
 "Cslib.Logic.QuantifiedPL.Formula.subst_var": "115ba12ba5b9b62f",
+"Cslib.Logic.RealAdditionProofLengthWanted.real_addition_proof_length": "4d7d999b0c4acdac",
 "Cslib.Logic.RepeatingValuesWanted.GameFormula": "b602c8546db9c8d4",
 "Cslib.Logic.RepeatingValuesWanted.codeFormula": "86733a27b0dd9d9e",
 "Cslib.Logic.RepeatingValuesWanted.environmentBooleansOnly": "f1df69a316a982a3",
