@@ -8,11 +8,13 @@ With the notation of [difference-bound matrices and octagons](difference-bound-m
 
 For integer bounds, the closure is computed by the Floyd–Warshall iteration $m_{k+1} = C_k(m_k)$, where $[C_k(n)]_{ii} = 0$ and $[C_k(n)]_{ij} = \min(n_{ij}, n_{ik} + n_{kj})$ for $i \ne j$: the [Floyd–Warshall theorem](../../../graph-algorithms/shortest-paths/floyd-warshall-algorithm/floyd-warshall-distance-spec.md) gives the least path weights and the iteration [takes $N^2 + N^3$ steps](../../../graph-algorithms/shortest-paths/floyd-warshall-algorithm/floyd-warshall-time.md). Rational bounds reduce to this case: multiplying all finite entries by a common positive denominator multiplies every path weight by the same positive factor. The real case is not claimed here.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Difference-bound matrices and octagons](difference-bound-matrices-and-octagons.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Floyd–Warshall computes shortest-path distances](../../../graph-algorithms/shortest-paths/floyd-warshall-algorithm/floyd-warshall-distance-spec.md)
 - [Floyd–Warshall performs $n^2 + n^3$ steps](../../../graph-algorithms/shortest-paths/floyd-warshall-algorithm/floyd-warshall-time.md)
