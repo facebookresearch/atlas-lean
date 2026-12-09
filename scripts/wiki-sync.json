@@ -22140,7 +22140,7 @@
 "Complex.continuousOn_uncurry_dslope": "b8eedb3b3efa34fd",
 "Complex.cube_le_cube_mul_log_sq_of_wiman": "a709067cc4a45514",
 "Complex.curveIntegral_circlePath": "bb648b220f2f10bc",
-"Complex.curveIntegral_dslope_eq_zero_and_cauchy_integral_formula": "0840e5958d09520b",
+"Complex.curveIntegral_dslope_eq_zero_and_cauchy_integral_formula": "5343c87f5ab1d2cc",
 "Complex.curveIntegral_dslope_of_notMem": "ca1e3b007ceb7722",
 "Complex.curveIntegral_eq_sum_circleIntegral": "5af762d5c5e3acde",
 "Complex.curveIntegral_map'_eq_comp_mul_deriv": "40d7e63a3d855a60",

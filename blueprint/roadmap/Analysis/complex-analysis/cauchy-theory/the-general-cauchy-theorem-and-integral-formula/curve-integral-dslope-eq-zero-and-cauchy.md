@@ -1,4 +1,4 @@
-# Claim 3 in the proof of Cauchy's integral formula: `h ≡ 0`, so the formula holds
+# Claim 3 in the proof of Cauchy's integral formula: $h \equiv 0$, so the formula holds
 
 Let `f`
 be holomorphic on an open set `Ω`, let `γ` be a closed piecewise `C¹` path homologous to zero in
