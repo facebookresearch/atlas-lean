@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.AspirationIndependentSigmaRule
+import Domains.Biology.Ecology.AspirationIndependentSigmaRule
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Tactic.Linarith
