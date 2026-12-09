@@ -50,6 +50,8 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Carathéodory's convexity theorem](caratheodory-convexity-theorem.md)
 - [Subdifferential calculus](subdifferential-calculus/README.md)
 
+- [Performance estimation and verifiable modeling](performance-estimation-and-verifiable-modeling/README.md)
+
 ## Related topics
 
 - [Linear programming](../../Geometry/convex-geometry/linear-programming/README.md)
