@@ -10,15 +10,7 @@ $$y(t) \to \bigl(D - C A^{-1} B\bigr) u = W(0)\, u ,$$
 
 where $W(s) = C (sI - A)^{-1} B + D$ is the transfer matrix. The matrix $W(0)$ is the **dc gain**.
 
-$A$ is invertible because $0$ is not an eigenvalue. The displayed $x$ satisfies $x(0) = x_0$ and $\dot x = A e^{tA}(x_0 + A^{-1} B u) = A x + B u$, so it is the solution, by uniqueness. The term $e^{tA}(x_0 + A^{-1} B u)$ tends to $0$ because $A$ is Hurwitz.
-
-## Expansion
-
-Proof prerequisites:
-
-- [Exponential stability of linear differential equations](../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): the flow of a Hurwitz matrix tends to $0$
-
-- [Duhamel's formula (variation of constants)](../ordinary-differential-equations/duhamel-variation-of-constants.md): the solution of the forced linear equation with constant forcing
+Here $s$ is real, $A$ is invertible, $W(0)=D-CA^{-1}B$, and the solution with the stated initial value is unique on $\mathbb R$.
 
 ## Sources
 
