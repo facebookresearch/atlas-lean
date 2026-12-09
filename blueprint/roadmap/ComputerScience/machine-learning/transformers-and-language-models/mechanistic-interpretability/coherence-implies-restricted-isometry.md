@@ -12,12 +12,6 @@ $$
 
 In particular, $D$ satisfies the restricted isometry property of order $s$ with constant $\delta = (s - 1)\mu$.
 
-**Proof.** Let $S = \operatorname{supp}(z)$ with $|S| \le s$. Expanding $\|Dz\|_2^2 = \sum_{i \in S} z_i^2 + \sum_{i, j \in S,\, i \ne j} z_i z_j \langle d_i, d_j \rangle$ and applying $|\langle d_i, d_j \rangle| \le \mu$ together with $2 |z_i z_j| \le z_i^2 + z_j^2$ gives
-
-$$
-\left|\|Dz\|_2^2 - \|z\|_2^2\right| \le \mu \sum_{i \in S} \sum_{j \in S \setminus \{i\}} |z_i| |z_j| \le \mu (|S| - 1) \sum_{i \in S} z_i^2 \le (s - 1)\mu \|z\|_2^2.
-$$
-
 ## Depends on
 
 - [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)

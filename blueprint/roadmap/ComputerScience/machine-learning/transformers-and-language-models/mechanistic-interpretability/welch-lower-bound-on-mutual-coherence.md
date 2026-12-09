@@ -10,9 +10,7 @@ $$
 \mu(D) \ge \sqrt{\frac{m - d}{d(m - 1)}}.
 $$
 
-Note that $d \ge 1$ and $m > d \ge 1$ guarantee $m - 1 \ge d \ge 1$ and $m - d \ge 1$, so the denominator $d(m - 1)$ is strictly positive and the lower bound is strictly positive. Equality holds if and only if $D$ is an **equiangular tight frame** (meaning $D D^* = \frac{m}{d} I_d$ and $|\langle d_i, d_j \rangle| = \mu(D)$ for all $i \ne j$).
-
-**Proof outline.** Let $G = D^* D \in \mathbb{K}^{m \times m}$ be the Gram matrix, which is positive semidefinite of rank at most $d$ with $\operatorname{tr}(G) = m$. By Cauchy–Schwarz applied to its at most $d$ nonzero eigenvalues $\lambda_1, \dots, \lambda_d \ge 0$, $\operatorname{tr}(G^2) = \sum_{r=1}^d \lambda_r^2 \ge \frac{1}{d}(\sum_{r=1}^d \lambda_r)^2 = \frac{m^2}{d}$. On the other hand, $\operatorname{tr}(G^2) = m + \sum_{i \ne j} |\langle d_i, d_j \rangle|^2 \le m + m(m - 1)\mu(D)^2$, and rearranging yields $\mu(D)^2 \ge \frac{m - d}{d(m - 1)}$.
+Equality holds if and only if $D$ is an **equiangular tight frame** (meaning $D D^* = \frac{m}{d} I_d$ and $|\langle d_i, d_j \rangle| = \mu(D)$ for all $i \ne j$).
 
 ## Depends on
 

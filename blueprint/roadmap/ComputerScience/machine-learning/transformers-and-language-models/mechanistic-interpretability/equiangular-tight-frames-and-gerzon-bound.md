@@ -11,8 +11,6 @@ Then **Gerzon's bound** holds:
 
 In particular, an equiangular tight frame (ETF) attaining the Welch bound $\mu(D) = \sqrt{\frac{m - d}{d(m - 1)}}$ can exist only when $m \le \frac{d(d + 1)}{2}$ in $\mathbb{R}^d$ (or $m \le d^2$ in $\mathbb{C}^d$); beyond this quadratic threshold, any frame of $m$ unit vectors in $\mathbb{R}^d$ must have strictly larger mutual coherence than the Welch bound.
 
-**Proof outline.** Consider the rank-one orthogonal projections $P_j = d_j d_j^*$ in the real vector space of self-adjoint $d \times d$ matrices (dimension $d(d+1)/2$ over $\mathbb{R}$, $d^2$ over $\mathbb{C}$) equipped with the Hilbert–Schmidt inner product $\langle A, B \rangle_{\mathrm{HS}} = \operatorname{tr}(A B)$. Their Gram matrix has diagonal entries $1$ and off-diagonal entries $\alpha^2 < 1$, namely $(1 - \alpha^2) I_m + \alpha^2 \mathbf{1}\mathbf{1}^\top \succ 0$, so $P_1, \dots, P_m$ are linearly independent.
-
 ## Depends on
 
 - [Welch lower bound on mutual coherence](welch-lower-bound-on-mutual-coherence.md)

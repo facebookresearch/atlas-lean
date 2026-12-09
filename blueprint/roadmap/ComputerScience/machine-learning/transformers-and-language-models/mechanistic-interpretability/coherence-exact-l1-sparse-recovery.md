@@ -16,8 +16,6 @@ $$
 \min_{\tilde{z} \in \mathbb{R}^m} \|\tilde{z}\|_1 \qquad \text{subject to} \qquad D \tilde{z} = D z.
 $$
 
-**Proof outline.** For any nonzero kernel vector $h \in \ker(D) \setminus \{0\}$ and any index set $S$ with $|S| \le s$, using $D h = 0$ gives $h_j = -\sum_{k \ne j} \langle d_j, d_k \rangle h_k$, hence $|h_j| \le \mu (\|h\|_1 - |h_j|)$ and $(1 + \mu)|h_j| \le \mu \|h\|_1$. Summing over $j \in S$ yields $(1 + \mu)\|h_S\|_1 \le s\mu \|h\|_1$, so $\|h_S\|_1 < \frac{1}{2}\|h\|_1$ whenever $2s\mu < 1 + \mu$, which is precisely $(2s - 1)\mu < 1$. This establishes the strict null-space property of order $s$, which guarantees unique exact $\ell_1$ recovery.
-
 ## Depends on
 
 - [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)
