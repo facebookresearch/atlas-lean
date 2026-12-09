@@ -2503,6 +2503,7 @@
   "WantedExt/Logic/SumOfSquaresCertificateWanted": {"to": "Logic/proof-theory", "title": "Algebraic and semialgebraic proof systems"},
   "WantedExt/Logic/SumsOfSquaresProofSystemWanted": {"to": "Logic/proof-theory", "title": "Algebraic and semialgebraic proof systems"},
   "WantedExt/Logic/SupportedModelsWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
+  "WantedExt/Logic/TemporalTeamSemanticsWanted": {"to": "Logic/temporal-logic", "title": "Temporal specification"},
   "WantedExt/Logic/TermRewritingSystemsWanted": {"to": "Logic/first-order-logic", "title": "Automated deduction"},
   "WantedExt/Logic/TerminatingNormalizingWanted": {"to": "Logic/first-order-logic", "title": "Term rewriting"},
   "WantedExt/Logic/TightNormalProgramWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
