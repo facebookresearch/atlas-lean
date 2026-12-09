@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/KourovkaNotebookShared.lean", "disposition": "retired", "line_fingerprint": ["0001894e6c0a", "0862f91345e6", "20849199152b", "21f29224bb65", "248591a7bbba", "2771658d5e23", "329c181fc2aa", "38ef1f9abecf", "3dff840b8298", "3e24c1c80d17", "4434982cde27", "45d94cbebdb1", "4fb0c245d45a", "600600f893af", "6657c4c6d574", "6db1e68a575f", "6e601fffdfce", "78aef52ccf58", "7a9b791d4acd", "7cc36602ae37", "7f9285ca027c", "82a64d9348bd", "84bd54f8a05d", "875a4859548a", "891b521feaf6", "8b8e8544fb62", "9513234727c1", "9796ca96ee36", "a4cc1ab12d13", "a7fe611403e2", "ab6731eccc12", "af4eba00916f", "b6e5481e78ec", "bbcea2a64eb6", "bdeab0c7c80f", "bee4c93e642d", "c318cb9d22f8", "c8fde1846ab4", "d28fb05f1f19", "d392f75a62fd", "da8c85a09371", "dbe020aa2762", "e43b9626b275", "e7ef8d8c9424", "e9643be21a78", "f28184b95557", "f552ad793773", "f9431b9bba19", "fba75608f351", "fe406df1430c"], "published_sha256": "5c2acc8a384c497cbf0bdb84d8287806614aa831aca2fa4d650fed5ba30c9229", "upstream_sha256": "30daa04f32d18d8ab91b5bb5466a6f5bc1df252f4e51c726af7968f77da6d409"}
+  ]
+}

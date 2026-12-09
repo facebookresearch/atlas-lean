@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/SylowMaximalSigmaNilpotentSupplementKourovka19Problem88.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "741d5dd8678c8420e16298031dd4c355c9161d4a5fd13461d3839ef5c67a31d4", "rationale": "Moved from WantedExt/GroupTheory/SylowMaximalSigmaNilpotentSupplementKourovka19Problem88Wanted.lean when the wanted statement was proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/SylowMaximalSigmaNilpotentSupplementKourovka19Problem88Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+    {"path": "MathlibExt/GroupTheory/SylowMaximalSigmaNilpotentSupplementKourovka19Problem88.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d33ec7c73186176784eb3f35137026795934732951c73a255fec33f77be9f051", "rationale": "Moved from WantedExt/GroupTheory/KourovkaNotebookShared.lean to the proved library, keeping every name, definition and docstring; importers now import MathlibExt.GroupTheory.KourovkaNotebookShared, and module documentation points at the new path. Statements are unchanged."}
   ]
 }

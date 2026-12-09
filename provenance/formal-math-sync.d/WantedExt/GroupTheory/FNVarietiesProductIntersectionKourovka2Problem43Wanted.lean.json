@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/FNVarietiesProductIntersectionKourovka2Problem43Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3a89361b7ef7db3875c1b253517551e2ca3d10ea1d7833f8042676ac2142d25c", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "48c8dfa17bc45e0aa71902fbe2bfe9215ca0ef69c833208fec7a0da6649dd6e6"}
+    {"path": "WantedExt/GroupTheory/FNVarietiesProductIntersectionKourovka2Problem43Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b15b078ebc99a2097611ae2c5c509cb2e790a1b9ada1d65b45a6362c11de8268", "rationale": "Moved from WantedExt/GroupTheory/KourovkaNotebookShared.lean to the proved library, keeping every name, definition and docstring; importers now import MathlibExt.GroupTheory.KourovkaNotebookShared, and module documentation points at the new path. Statements are unchanged.", "upstream_sha256": "48c8dfa17bc45e0aa71902fbe2bfe9215ca0ef69c833208fec7a0da6649dd6e6"}
   ]
 }

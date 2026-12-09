@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/FreeByCyclicConjugacySeparableKourovka19Problem41Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "69942b9dc12b91c14241e25fc9a10e6c38ef093c1a3c34b882c2f420c189ae15", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "584d091dc93bab054d22ea3465d55aebfceb35e2a2ac1b841d1dab8761da6516"}
+    {"path": "WantedExt/GroupTheory/FreeByCyclicConjugacySeparableKourovka19Problem41Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2b8cec6a4035d36d8558c624fbdad69a448cab683695dea0a8d2df6f68786f44", "rationale": "Moved from WantedExt/GroupTheory/KourovkaNotebookShared.lean to the proved library, keeping every name, definition and docstring; importers now import MathlibExt.GroupTheory.KourovkaNotebookShared, and module documentation points at the new path. Statements are unchanged.", "upstream_sha256": "584d091dc93bab054d22ea3465d55aebfceb35e2a2ac1b841d1dab8761da6516"}
   ]
 }

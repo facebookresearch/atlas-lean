@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/SchmidtSubgroupsSigmaSubnormalKourovka19Problem85Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8bb128ad094e4a7194e7c7f8467a9d3b013463971e61c44b3203c6b800c091a6", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d504fff9b4490839e0388c6d8761ce63c89abba5b72d3ef3b88091148c7edaae"}
+    {"path": "WantedExt/GroupTheory/SchmidtSubgroupsSigmaSubnormalKourovka19Problem85Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eacfc9941bef2d1ce4ff9e9c09a30524fbc9d60bdd530488d025672ced72f328", "rationale": "Moved from WantedExt/GroupTheory/KourovkaNotebookShared.lean to the proved library, keeping every name, definition and docstring; importers now import MathlibExt.GroupTheory.KourovkaNotebookShared, and module documentation points at the new path. Statements are unchanged.", "upstream_sha256": "d504fff9b4490839e0388c6d8761ce63c89abba5b72d3ef3b88091148c7edaae"}
   ]
 }

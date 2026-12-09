@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/OneRelatorTorsionConjugacySeparableKourovka8Problem69Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f7b52b7fbb081f74ad6d5a94eec5273a7b9a8e8020405b832628ddf65ab6e68d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7f9f140cda88cdba275eda73cc2c788baff5caac88dc3d9324b2c89e084f0707"}
+    {"path": "WantedExt/GroupTheory/OneRelatorTorsionConjugacySeparableKourovka8Problem69Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7860b3f43342def7959c1869440efef74ea60ad92017d83cc2c8e1726a4d9ab4", "rationale": "Moved from WantedExt/GroupTheory/KourovkaNotebookShared.lean to the proved library, keeping every name, definition and docstring; importers now import MathlibExt.GroupTheory.KourovkaNotebookShared, and module documentation points at the new path. Statements are unchanged.", "upstream_sha256": "7f9f140cda88cdba275eda73cc2c788baff5caac88dc3d9324b2c89e084f0707"}
   ]
 }

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/KourovkaNotebookShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c2acc8a384c497cbf0bdb84d8287806614aa831aca2fa4d650fed5ba30c9229", "rationale": "Moved from WantedExt/GroupTheory/KourovkaNotebookShared.lean to the proved library, keeping every name, definition and docstring; importers now import MathlibExt.GroupTheory.KourovkaNotebookShared, and module documentation points at the new path. Statements are unchanged."}
+  ]
+}

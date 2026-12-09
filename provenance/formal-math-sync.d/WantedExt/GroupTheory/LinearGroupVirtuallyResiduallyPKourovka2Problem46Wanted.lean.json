@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/LinearGroupVirtuallyResiduallyPKourovka2Problem46Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "03c9555952a9077bf273733575e96af8af67a63ac912174a48596a1004a174fe", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0120a102dee37b136a55b7a1ff4208e93cf11a389ef5090aced9b34c6e0d4d13"}
+    {"path": "WantedExt/GroupTheory/LinearGroupVirtuallyResiduallyPKourovka2Problem46Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0cf014f532749cdc9b01840bdc198f3976c5f596370b31917044fb90ddb407d6", "rationale": "Moved from WantedExt/GroupTheory/KourovkaNotebookShared.lean to the proved library, keeping every name, definition and docstring; importers now import MathlibExt.GroupTheory.KourovkaNotebookShared, and module documentation points at the new path. Statements are unchanged.", "upstream_sha256": "0120a102dee37b136a55b7a1ff4208e93cf11a389ef5090aced9b34c6e0d4d13"}
   ]
 }

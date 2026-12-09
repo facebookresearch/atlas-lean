@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/ZBarGroupNormalSubgroupKourovka8Problem16Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0e0814dc7fc09c5c99a22f865f732fa8bcc5fb1106cb628f7d1dfd0fca4f59b8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "243b420834aedb3981f9132be38af7aa2c64376c87fe7c034027fc7c69403ad6"}
+    {"path": "WantedExt/GroupTheory/ZBarGroupNormalSubgroupKourovka8Problem16Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2f7f5303c754311a73af4c4565dd7215359871eaa327fcc2967d3a5018491106", "rationale": "Moved from WantedExt/GroupTheory/KourovkaNotebookShared.lean to the proved library, keeping every name, definition and docstring; importers now import MathlibExt.GroupTheory.KourovkaNotebookShared, and module documentation points at the new path. Statements are unchanged.", "upstream_sha256": "243b420834aedb3981f9132be38af7aa2c64376c87fe7c034027fc7c69403ad6"}
   ]
 }

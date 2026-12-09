@@ -18,7 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.GroupTheory.PresentedGroup
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 
@@ -31,7 +31,7 @@ Tang). UnsolvedMath record UM-00700517 (`KOU-8.69`), dataset ulamai/UnsolvedMath
 
 A one-relator group is `⟨x₁, …, xₙ | r⟩` (Mathlib's `PresentedGroup` on `Fin n`); non-trivial
 torsion means a non-trivial element of finite order. Conjugacy separable is `IsConjugacySeparable`
-(`WantedExt/GroupTheory/KourovkaNotebookShared.lean`): elements conjugate in every finite quotient
+(`MathlibExt/GroupTheory/KourovkaNotebookShared.lean`): elements conjugate in every finite quotient
 are conjugate.
 -/
 
