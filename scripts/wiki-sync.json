@@ -95842,6 +95842,8 @@
 "MathlibExt.Analysis.PDE.NoFluxFokkerPlanckDiagonal.IsDiagonalNoFluxWeakSolution": "cdbc6b24653b67c0",
 "MathlibExt.Analysis.PDE.NoFluxFokkerPlanckDiagonal.integral_eq_integral_initial": "03925bcb7b751f32",
 "MathlibExt.Analysis.PDE.NoFluxFokkerPlanckDiagonal.isDiagonalNoFluxWeakSolution_const_iff": "a8e9fc6573aa8e3b",
+"MathlibExt.Analysis.PDE.NondivergenceFormElliptic.IsNondivergenceForm": "85d0b8df1fe73997",
+"MathlibExt.Analysis.PDE.NondivergenceFormElliptic.IsUniformlyElliptic": "3d67d015e712d01b",
 "MathlibExt.Analysis.PDE.PlanarHarmonicMaximumPrinciple.eqOn_of_isMaxOn_complex": "4a22ca56af6f5277",
 "MathlibExt.Analysis.PDE.PlanarHarmonicMaximumPrinciple.exists_ball_eqOn_of_isMaxOn_complex": "36a085b105aa64e4",
 "MathlibExt.Analysis.PDE.ScalarParabolicComparison.massAction_lipschitzOn": "647eb1136f04bae3",

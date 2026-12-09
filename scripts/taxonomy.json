@@ -1355,6 +1355,7 @@
   "MathlibExt/Analysis/PDE/NoFluxFokkerPlanck": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of parabolic equations"},
   "MathlibExt/Analysis/PDE/NoFluxFokkerPlanckDiagonal": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of parabolic equations"},
   "MathlibExt/Analysis/PDE/NonQuadraticEntireU11U22": {"to": "Analysis/partial-differential-equations", "title": "Hessian estimates for the σ₂ equation"},
+  "MathlibExt/Analysis/PDE/NondivergenceFormElliptic": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of elliptic equations"},
   "MathlibExt/Analysis/PDE/SemilinearFlow/GeneralInstability": {"to": "Analysis/partial-differential-equations", "title": "Nonlinear Turing instability"},
   "MathlibExt/Analysis/PDE/SemilinearFlow/Instability": {"to": "Analysis/partial-differential-equations", "title": "Nonlinear Turing instability"},
   "MathlibExt/Analysis/PDE/SemilinearFlow/Interface": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of parabolic equations"},
