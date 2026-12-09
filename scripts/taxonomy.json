@@ -26933,6 +26933,7 @@
   "WantedExt/Combinatorics/PiecewiseSyndeticWanted": {"to": "Combinatorics/ramsey-theory/structural-ramsey", "title": "Piecewise syndetic sets"},
   "WantedExt/Combinatorics/PlanarGraphPrismHamiltonicityWanted": {"to": "GraphTheory/paths-cycles-connectivity", "title": "Hamiltonian cycles"},
   "WantedExt/Combinatorics/PlanarOrientedAcyclicThreeFifthsWanted": {"to": "GraphTheory/directed-graphs", "title": "Acyclic sets in planar oriented graphs"},
+  "WantedExt/Combinatorics/PolymatroidsWanted": {"to": "Combinatorics/matroid-theory", "title": "Matroid polytopes and polymatroids"},
   "WantedExt/Combinatorics/PolynomialFreimanRuzsaBinaryWanted": {"to": "Combinatorics/additive-combinatorics/sumsets-inverse-theorems", "title": "Polynomial Freiman–Ruzsa theorem"},
   "WantedExt/Combinatorics/PrimeTwoAccessibilityWanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Accessible sets and diffsequences"},
   "WantedExt/Combinatorics/ProperClauseSatisfiabilityProbabilityWanted": {"to": "Combinatorics/probabilistic-combinatorics", "title": "Random k-SAT"},
