@@ -26135,6 +26135,7 @@
   "WantedExt/Biology/MultisensoryCausalInferenceWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/MultitypePureBirthIdentifiabilityWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Multitype pure-birth tree model"},
   "WantedExt/Biology/MultivariableMendelianRandomizationWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
+  "WantedExt/Biology/MultivariateLaplaceWanted": {"to": "Biology/quantitative-genetics", "title": "Bayesian-alphabet priors for marker effects", "folder": "bayesian-alphabet-marker-effect-priors"},
   "WantedExt/Biology/MultivariateMixedModelAssociationWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Multi-locus GWAS by screening and EM Bayesian LASSO"},
   "WantedExt/Biology/MuscleRedundancyWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue"},
   "WantedExt/Biology/MutantImmuneTravellingWavesWanted": {"to": "Biology/systems-biology", "title": "Travelling waves of mutant epithelial cells in inflammatory bowel disease"},
