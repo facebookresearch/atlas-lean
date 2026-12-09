@@ -12,11 +12,9 @@ $$S^\ast = \{v : \exists (v, x, \ast) \in E\}, \quad D^\ast = \{v : \exists (x, 
 
 with a node occurring in both $S^\ast$ and $D^\ast$ relabelled to keep the two sides apart. Conversely, a pair of bipartite networks gives the DSN $f^{-1}(B_1, B_2) = (S_1 \cup S_2 \cup D_1 \cup D_2,\ \{(s, d, +) : (s,d) \in E_1\} \cup \{(s, d, -) : (s,d) \in E_2\})$ after undoing the relabelling.
 
-A **rewiring** of a bipartite network keeps both node sets and every node degree and changes the edge set. The **switching algorithm** rewires $B = (S, D, E)$ by repeated switching steps: pick two edges $(a, b), (c, d) \in E$ at random and replace them by $(a, d), (c, b)$ if neither is already in $E$ (a successful step).
+A **rewiring** of a bipartite network keeps both node sets and every node degree and changes the edge set.
 
-**Proposition (reduction).** Let $G$ have no isolated nodes (every node is an endpoint of some edge, as for a pathway built from its interactions). If $R^+$ and $R^-$ are rewirings of $B^+$ and $B^-$, where $f(G) = (B^+, B^-)$, then $f^{-1}(R^+, R^-)$ is an F-rewiring of $G$.
-
-So randomizing a signed pathway while preserving every entity's functional characterization amounts to running the switching algorithm independently on the positive-edge and negative-edge bipartite graphs.
+**Proposition (reduction).** Let $G$ have no isolated nodes (every node is an endpoint of some edge). If $R^+$ and $R^-$ are rewirings of $B^+$ and $B^-$, where $f(G) = (B^+, B^-)$, then $f^{-1}(R^+, R^-)$ is an F-rewiring of $G$.
 
 ## Expansion
 

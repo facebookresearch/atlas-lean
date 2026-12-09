@@ -16,11 +16,7 @@ $$
 
 In that case $m(\alpha\xi) = -4\pi\alpha^3\rho_c\,\xi^2\theta'(\xi)$.
 
-The density and the mass depend on $K$, $\rho_c$ and $G$ only through the scales $\alpha$ and $\rho_c$, and the pressure also carries the scale $K\rho_c^{1 + 1/n}$: one solution $\theta$ of the dimensionless problem describes the whole family of polytropes of index $n$. The equation of state is mechanical only; it ties pressure to density without reference to temperature.
-
-## Expansion
-
-Hydrostatic equilibrium is equivalent to $r^2\rho^{-1}\,dP/dr = -Gm$; differentiating and using $dm/dr = 4\pi r^2\rho$ gives $\frac{1}{r^2}\frac{d}{dr}\big(\frac{r^2}{\rho}\frac{dP}{dr}\big) = -4\pi G\rho$, with the boundary value $r^2\rho^{-1}dP/dr \to 0$ at the centre recovering $m(0) = 0$. Substituting $\rho = \rho_c\theta^n$, $P = K\rho_c^{1 + 1/n}\theta^{n + 1}$ gives $\rho^{-1}dP/dr = (n + 1)K\rho_c^{1/n}\,d\theta/dr$, and $r = \alpha\xi$ turns the equation into the stated one. The mass formula integrates $\xi^2\theta^n = -(\xi^2\theta')'$.
+The density and the mass depend on $K$, $\rho_c$ and $G$ only through the scales $\alpha$ and $\rho_c$, and the pressure also carries the scale $K\rho_c^{1 + 1/n}$. The equation of state is mechanical only; it ties pressure to density without reference to temperature.
 
 ## Sources
 

@@ -4,7 +4,7 @@ Let $A$, $L$, $r$, the number field $K$, the
 [Moret-Bailly model](../moret-bailly-models/moret-bailly-model.md) $(\pi \colon \mathcal{A} \to
 \operatorname{Spec} \mathcal{O}_K, i, \overline{\mathcal{L}}, \varphi, (\varepsilon_x)_{x \in
 A_{r^2}})$, the good choice $(i_x)$ and $\Gamma$ be as for the
-[isometric extension of the theta structure](isometric-extension-of-the-theta-structure.md), and
+[isometric extension of the theta structure](theta-structure-extends-isometrically.md), and
 let $\Theta \colon \mathcal{A}_K \to \mathbb{P}_K^{r^{2g} - 1}$ be the
 [theta embedding](../theta-structure.md) they define. Let $\overline{\mathcal{F}} = (\pi_*
 \overline{\mathcal{L}})^{\Gamma}$, a sub-$\mathcal{O}_K$-module of $\pi_*
@@ -46,14 +46,14 @@ h_{\overline{\mathcal{F}}}(Q) - [K : \mathbb{Q}]^{-1} \widehat{\deg}(\pi_*
 defines a principal polarization, so the
 [Arakelov slope](../moret-bailly-models/arakelov-slope-of-moret-bailly-models.md) gives $h_2(Q) =
 h_{\overline{\mathcal{F}}}(Q) + \frac{1}{2} h_F^{\mathrm{Del}}(A) + \frac{g}{4} \log(2\pi)$, his
-(16). The [height formula with base points](heights-of-integral-points-and-base-points.md), applied
+(16). The [height formula with base points](height-formula-with-base-points.md), applied
 to $(\mathcal{A}, \overline{\mathcal{L}}^{\otimes r^2}, \overline{\mathcal{F}})$, and the equality
 of the morphism $i_K \colon \mathcal{A}_K \to \mathbb{P}(\mathcal{F}_K)$ with $\Theta$ give the
 formula.
 
 ## Depends on
 
-- [Isometric extension of the theta structure to a Moret-Bailly model](isometric-extension-of-the-theta-structure.md),
+- [Isometric extension of the theta structure to a Moret-Bailly model](theta-structure-extends-isometrically.md),
   for the setting and $\overline{\mathcal{F}}$
 - [Base-point multiplicities of a hermitian linear system](base-point-multiplicities.md), for
   $h_{\overline{\mathcal{L}}^{\otimes r^2}}$, $\beta_{\mathfrak{p}}$ and $\beta_\sigma$
@@ -64,11 +64,11 @@ formula.
 
 ## Proof depends on
 
-- [Heights of integral points and base points](heights-of-integral-points-and-base-points.md), for
+- [Heights of integral points with base points](height-formula-with-base-points.md), for
   the comparison of $h_{\overline{\mathcal{L}}^{\otimes r^2}}$ and $h_{\overline{\mathcal{F}}}$
 - [Arakelov slope of a Moret-Bailly model](../moret-bailly-models/arakelov-slope-of-moret-bailly-models.md),
   for $\widehat{\deg}(\pi_* \overline{\mathcal{L}})$
-- [Isometric extension of the theta structure to a Moret-Bailly model](isometric-extension-of-the-theta-structure.md),
+- [Isometric extension of the theta structure to a Moret-Bailly model](theta-structure-extends-isometrically.md),
   for the isometry $\overline{\mathcal{F}} \to \pi_* \overline{\mathcal{L}}^{\otimes r^2}$
 - [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $\rho(L) =
   h^0(A, L) = 1$ when $\varphi_L$ is an isomorphism
