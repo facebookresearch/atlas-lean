@@ -26588,6 +26588,7 @@
   "WantedExt/Biology/PVECalibratedEffectSizePriorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian variable selection regression"},
   "WantedExt/Biology/PaintorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/PairBasedSTDPWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
+  "WantedExt/Biology/PairwiseClosureExactnessWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/ComputationalBiology/ConvexColoringsWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/ComputationalBiology/CorruptedReadAssemblyWanted": {"to": "Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs", "title": "Safe walks in metagenomic assembly"},
   "WantedExt/Biology/ComputationalBiology/DCJDistanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Double-cut-and-join distance"},
