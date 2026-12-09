@@ -25925,6 +25925,7 @@
   "WantedExt/Biology/ErlangReproductionNumberWanted": {"to": "Biology/epidemiology/reproduction-numbers", "title": "Growth rate and staged infection periods"},
   "WantedExt/Biology/ErlangSIRIsolationWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/EvolutionaryFitnessWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
+  "WantedExt/Biology/EwensPitmanLinearConcentrationWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
   "WantedExt/Biology/ExpectedAdditiveFractionWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/ExpectedCodonUsageEntropyWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Comparing genome segmentations"},
   "WantedExt/Biology/ExpectedRichnessLossWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
