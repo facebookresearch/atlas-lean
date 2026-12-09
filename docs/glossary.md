@@ -12,7 +12,7 @@ comes with precise rules, its entry links to them.
   a new approval.
 - **Article id**: the permanent name given to a wiki page, such as `af_…`, by
   which pull requests and tasks refer to it. A page that has none yet gets one
-  before it moves ([cards.md](cards.md)).
+  before it moves ([cards.md](graph/cards.md)).
 - **Base**: the version of `main` that a pull request is tested on top of and
   merged into.
 - **Branch**: a separate line of commits in Git. Each pull request comes from
@@ -20,11 +20,11 @@ comes with precise rules, its entry links to them.
 - **Build**: compiling the Lean code, which is how Lean checks every proof. A
   build from scratch compiles everything; other builds reuse a *cache*.
 - **Bump**: moving ATLAS to new releases of Lean, Mathlib, CSLib and Physlib
-  at once ([version-bumps.md](version-bumps.md)).
+  at once ([version-bumps.md](infra/version-bumps.md)).
 - **Cache**: a saved copy of earlier build results, so that the next build
   redoes only what changed.
 - **Card**: a group of wiki pages that readers navigate by: a concept with its
-  basic facts, or a theorem with the lemmas that serve it ([cards.md](cards.md)).
+  basic facts, or a theorem with the lemmas that serve it ([cards.md](graph/cards.md)).
 - **Change request**: a review that asks for changes before a pull request can
   merge.
 - **Check**: an automatic test that runs on a pull request and passes or fails.
@@ -58,7 +58,7 @@ comes with precise rules, its entry links to them.
   to bring the wiki in step with the Lean merged since the last batch: among
   other things, it gives pages to the newly merged declarations that qualify
   for one, and places to new modules
-  ([Graph-sync batches](BLUEPRINT.md#graph-sync-batches)).
+  ([Graph-sync batches](graph/maintaining.md#graph-sync-batches)).
 - **Head**: the latest commit of a pull request, the version that reviewers
   approve. CI's build on a pull request tests it combined with its *base*.
 - **Held page**: a page whose Lean declaration is held back, for example

@@ -67,7 +67,7 @@ the rest, and how to update a branch that someone else may also push to.
 The [site](https://facebookresearch.github.io/atlas-lean/) lists the
 formalization tasks that are ready now: statements to write in Lean and
 statements to prove, as `autoform work` finds them
-([What the tools own](../BLUEPRINT.md#what-the-tools-own)). It publishes them
+([What the tools own](../graph/rules.md#what-the-tools-own)). It publishes them
 as [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json),
 which each `main` build writes with `autoform work list --json`, together with
 the commit it was computed from.
@@ -85,7 +85,7 @@ exact `claim_target` a description gives on a `Nodes:` line.
 ## Graph tasks
 
 Graph-building tasks come from the
-[nodes still to expand](../BLUEPRINT.md#nodes-still-to-expand), which each
+[nodes still to expand](../graph/rules.md#nodes-still-to-expand), which each
 `main` build publishes as
 [`graph-tasks.json`](https://facebookresearch.github.io/atlas-lean/graph-tasks.json)
 with `tasks.json`'s commit and date. Their rows in `next` have
@@ -94,8 +94,8 @@ ready-to-formalize Autoform rows. Use the
 [graph skill](../../.agents/skills/atlas-graph-pr/SKILL.md), rather than
 filtering them out as non-Lean tasks. Read the page's `## Expansion` section
 first: an imported page may only need a missing link
-([Pages imported from mathgraph](../BLUEPRINT.md#pages-imported-from-mathgraph)),
-and other nodes follow [Expanding a node](../BLUEPRINT.md#expanding-a-node).
+([Pages imported from mathgraph](../graph/maintaining.md#pages-imported-from-mathgraph)),
+and other nodes follow [Expanding a node](../graph/rules.md#expanding-a-node).
 
 ## How the picker allocates
 
@@ -218,7 +218,7 @@ fetched.
   statement means what was intended, so this takes readers. A page with no
   Lean link is checked against its source alone; its declaration may not exist
   yet, or may be held back until a known problem is fixed
-  ([Writing pages](../BLUEPRINT.md#writing-pages)). Search the open issues,
+  ([Writing pages](../graph/rules.md#writing-pages)). Search the open issues,
   then
   [report a page problem](https://github.com/facebookresearch/atlas-lean/issues/new?template=page-problem.yml);
   [Mathematical faithfulness](reviewing.md#mathematical-faithfulness)
@@ -228,7 +228,7 @@ fetched.
   issue names a source and the folders to start from: add the source's central
   definitions and results that the graph lacks, check the existing pages
   against it, and propose the changes as pull requests. Where the issue and the
-  [graph rules](../BLUEPRINT.md#graph-rules) differ, follow the rules and say
+  [graph rules](../graph/rules.md) differ, follow the rules and say
   so in the pull request.
 - **Propose a target.** To ask for results the site lacks,
   [propose a target](https://github.com/facebookresearch/atlas-lean/issues/new?template=target.yml):

@@ -17,14 +17,14 @@ Every pull request head must pass these five checks:
   can, and recompiles only what differs.
 - `check the graph`: `autoform check` on the graph as committed, which checks
   that pages and links agree with the Lean, and the integrity of the card move
-  ledger ([Move ledger](../cards.md#move-ledger)). It compiles nothing.
+  ledger ([Move ledger](../graph/cards.md#move-ledger)). It compiles nothing.
 - `source-diagnostics`: lists the definitions that share a short name across
   files, which may be duplicates, and the statements marked as wanted. The
   lists are for information: it fails only when its own tests fail or when it
   cannot read the code.
 - `guard`: checks the Lean and Mathlib pins. A change to them must move Lean,
   Mathlib, CSLib and Physlib together to one final release they share
-  ([version bumps](../version-bumps.md)). It also checks that the author has
+  ([version bumps](version-bumps.md)). It also checks that the author has
   signed the CLA.
 
 ## Advisory checks
@@ -38,10 +38,10 @@ These report but never block:
 - `graph sync` reports what a change leaves out of date in the graph: a link
   to a declaration that no longer exists, a page whose declaration changed, or
   the pages a graph pull request should have written
-  ([Maintaining articles](../BLUEPRINT.md#maintaining-articles)).
+  ([Maintaining the graph](../graph/maintaining.md)).
 - The website build builds the site on a pull request that can affect it, and
   never publishes from one
-  ([GitHub Actions and publication](../BLUEPRINT.md#github-actions-and-publication)).
+  ([GitHub Actions and publication](website.md#github-actions-and-publication)).
 - A lint of the workflow files runs on pull requests that change `.github/`.
 
 ## What a pull request skips

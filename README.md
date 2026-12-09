@@ -45,9 +45,10 @@ subject, up to whole subjects such as number theory or economics, so the graph
 can be read at any scale. It runs from the foundations of mathematics to the
 research frontier, and from mathematics to the sciences and engineering that
 rest on it; a reader can follow the prerequisites down or the consequences up.
-The pages live in [`blueprint/`](blueprint/README.md), and
-[docs/BLUEPRINT.md](docs/BLUEPRINT.md) gives the rules for the graph and how
-to build it locally. Nodes can be in the following stages:
+The pages live in [`blueprint/`](blueprint/README.md). The
+[graph rules](docs/graph/rules.md) say how to write them, and
+[the website](docs/infra/website.md) how to build it locally. Nodes can be in
+the following stages:
 
 - **To break down.** A topic or a hard result too big for one node. The task
   is to split it into smaller nodes.

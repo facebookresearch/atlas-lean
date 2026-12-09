@@ -18,30 +18,26 @@ them and go into detail.
   [code style](contributing/code-style.md), and the
   [review guide](contributing/reviewing.md): what a review checks.
 - [infra/](infra/): how the project's infrastructure runs:
-  [checks](infra/checks.md), [merging](infra/merging.md) and
-  [running ATLAS at scale](infra/scaling.md): many agents, and what limits the
-  pace.
+  [checks](infra/checks.md), [merging](infra/merging.md), the
+  [website](infra/website.md), [version bumps](infra/version-bumps.md) and
+  [running ATLAS at scale](infra/scaling.md).
 - [glossary.md](glossary.md): the words used in this repository, in plain
   terms.
-- [version-bumps.md](version-bumps.md): moving to new releases of Lean, Mathlib, CSLib and
-  Physlib.
 
-## The graph and the website
+## The graph
 
-- [BLUEPRINT.md](BLUEPRINT.md): building and maintaining the dependency
-  explorer, and the rules for the graph.
-- [cards.md](cards.md): cards, the wiki's reading level.
-- [mathgraph-import.md](mathgraph-import.md): importing pages from mathgraph.
+- [graph/](graph/): the [graph rules](graph/rules.md) for writing, placing
+  and expanding pages; [maintaining the graph](graph/maintaining.md), with
+  graph-sync batches and credited pages; [cards](graph/cards.md), the graph's
+  reading level; and the website's [Mathlib pages](graph/mathlib-pages.md).
 - [mathlib-layer.md](mathlib-layer.md): the Mathlib layer of the dependency
   graph.
-- [mathlib-pages.md](mathlib-pages.md): the website's pages for Mathlib.
+- [mathgraph-import.md](mathgraph-import.md): importing pages from mathgraph.
 
 ## Library notes
 
 - [complexity-framework.md](complexity-framework.md): the canonical complexity
   framework.
-- [functional-analysis-cstar-foundations.md](functional-analysis-cstar-foundations.md):
-  C-star algebra and operator foundations.
 - [logics.md](logics.md): program logics and verification conditions.
 - [specifications.md](specifications.md): relational specifications.
 
