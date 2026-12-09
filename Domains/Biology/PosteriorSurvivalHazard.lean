@@ -412,12 +412,16 @@ private lemma hazard_ratio_antitone (S F hazard hF : ℝ → ℝ) (τ c : ℝ)
     at infinite onset is permitted. Thus exact histories need not have positive event
     probability. `hH` requires finite positive likelihood including survival to `τ`, and the two
     component survivals at `τ` are positive so that the conditional ratios are defined.
-    The conclusion holds for each such history and every age after `τ`.
+    For each such history the prior carrier probability `π` lies in `[0, 1]`, and at every age
+    `t ≥ τ` the posterior survival is the `π`-mixture of the two component survivals
+    conditioned on survival to `τ`, and the posterior hazard is the corresponding Bayes-updated
+    mixture of the component hazards divided by the posterior survival.
 
-    Hazards are characterized by their survival-weighted densities. Division at zero posterior
-    survival gives the zero extension beyond the at-risk domain. The posterior hazard uses
-    the updated carrier probability as its mixture weight. This weight is nonincreasing
-    when the carrier hazard dominates the non-carrier hazard.
+    Hazards are characterized by their survival-weighted densities. At ages where the posterior
+    survival `S t` is zero, that division gives the zero extension. Only at ages `t ≥ τ` with
+    `S t > 0` is the updated carrier probability `w t` given by the carrier-weight formula and
+    the posterior hazard the `w`-mixture of the component hazards; when the carrier hazard
+    dominates the non-carrier hazard, `w` is nonincreasing on those ages.
 
     Source: G. Nuel, A. Lefebvre and O. Bouaziz, "Computing individual risks based on family
     history in genetic disease in the presence of competing risks", Computational and
