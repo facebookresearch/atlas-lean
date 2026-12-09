@@ -1,7 +1,5 @@
 {
  "schema": "atlas-wiki-taxonomy/v1",
-  "Domains/Biology/Biophysics/SecantCriterion": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
-  "Domains/Biology/IBDHaplotypeScorePair": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
  "regions": {
   "Foundations & Logic": ["Logic", "SetTheory", "Order", "CategoryTheory"],
   "Algebra & Number Theory": ["Algebra", "GroupTheory", "RingTheory", "FieldTheory", "LinearAlgebra", "RepresentationTheory", "NumberTheory", "AlgebraicGeometry"],
@@ -1226,6 +1224,8 @@
   "CSLibExt/Languages/ProgramBehaviors": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "CSLibExt/Languages/RelyGuarantee": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "CSLibExt/Languages/SemanticPreservation": {"to": "ComputerScience/programming-language-semantics", "title": "Compiler correctness"},
+  "Domains/Biology/Biophysics/SecantCriterion": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "Domains/Biology/IBDHaplotypeScorePair": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
   "MathlibExt/Algorithms/AssignmentDual": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Linear Programs as Symmetric Zero-Sum Games"},
   "MathlibExt/Algorithms/KCenter": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "MathlibExt/Algorithms/KCenterObjective": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
@@ -1506,6 +1506,7 @@
   "MathlibExt/Combinatorics/FiniteChainDirichlet": {"to": "GraphTheory/algebraic-graph-theory", "title": "Discrete Dirichlet problem on paths"},
   "MathlibExt/Combinatorics/SimpleGraph/PathGraphLaplacianSpectrum": {"to": "GraphTheory/algebraic-graph-theory", "title": "Laplacian spectrum of path graphs"},
   "MathlibExt/Combinatorics/SimpleGraph/VertexType": {"to": "GraphTheory/algebraic-graph-theory", "title": "Vertex types and type-preserving group actions"},
+  "MathlibExt/Dynamics/SharkovskyOrder": {"to": "Dynamics/smooth-dynamics", "title": "Bifurcations and chaotic attractors"},
   "MathlibExt/FieldTheory/BinomialIrreducibility": {"to": "FieldTheory/galois-theory", "title": "Kummer extensions and binomials"},
   "MathlibExt/Geometry/AnchoredRectanglePacking": {"to": "Geometry/packings-and-coverings", "title": "Anchored Rectangle Packing"},
   "MathlibExt/Geometry/Euclidean/DiscretePompeiuParallelogram": {"to": "Geometry/discrete-geometry", "title": "Discrete Pompeiu Parallelogram"},
@@ -28837,7 +28838,6 @@
   "WantedExt/Dynamics/RealQuadraticJuliaLocallyConnectedAMR52Problem0038Wanted": {"to": "Dynamics/complex-dynamics", "title": "Quadratic Julia sets"},
   "WantedExt/Dynamics/RepellingPeriodicPointsProjectiveSpaceAMR119Problem0065Wanted": {"to": "Dynamics/complex-dynamics", "title": "Holomorphic dynamics on projective space"},
   "WantedExt/Dynamics/SharkovskyForcingWanted": {"to": "Dynamics/smooth-dynamics", "title": "Bifurcations and chaotic attractors"},
-  "WantedExt/Dynamics/SharkovskyOrderWanted": {"to": "Dynamics/smooth-dynamics", "title": "Bifurcations and chaotic attractors"},
   "WantedExt/Dynamics/SiegelJuliaLocallyConnectedAMR52Problem0034Wanted": {"to": "Dynamics/complex-dynamics", "title": "Indifferent fixed points of quadratic polynomials"},
   "WantedExt/Dynamics/SimplicityConjectureWanted": {"to": "Dynamics/low-dimensional-dynamics", "title": "Simplicity conjecture"},
   "WantedExt/Dynamics/SimultaneouslyPCFPlaneCurvesAIMDynamicalSystemsProblem79Wanted": {"to": "Dynamics/complex-dynamics", "title": "Postcritically finite maps"},
