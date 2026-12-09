@@ -30673,6 +30673,7 @@
   "WantedExt/Physics/BareSlabCriticalityWanted": {"to": "Physics/nuclear-reactor-physics", "title": "One-group criticality of a bare slab reactor"},
   "WantedExt/Physics/BinomialSurvivalWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Radioactive change and counting statistics", "folder": "radioactive-change"},
   "WantedExt/Physics/BohrTransitionCorrespondenceWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Bohr's one-electron atom", "folder": "bohr-atom"},
+  "WantedExt/Physics/BosonicLadderRelationsWanted": {"to": "Physics/quantum-field-theory", "title": "Quantum field theory foundations: the free real scalar field", "folder": "free-scalar-field"},
   "WantedExt/Physics/BreitRabiWanted": {"to": "Physics/atomic-and-quantum-physics", "title": "Atomic perturbation theory, Zeeman and Stark effects", "folder": "atomic-perturbation-and-zeeman-stark"},
   "WantedExt/Physics/BrewsterAngleWanted": {"to": "Physics/waves-and-acoustics", "title": "Radiation, scattering and refraction"},
   "WantedExt/Physics/BuckleyLeverettCharacteristicsWanted": {"to": "Physics/fluid-mechanics", "title": "Flow in porous media"},
