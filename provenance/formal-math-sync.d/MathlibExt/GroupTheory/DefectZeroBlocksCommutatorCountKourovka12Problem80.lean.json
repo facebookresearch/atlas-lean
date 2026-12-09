@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/DefectZeroBlocksCommutatorCountKourovka12Problem80.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a5101ea8cd1aa09f886bbb8d232d0b9019cd103c54e84534784b7a8d99113f3e", "rationale": "Moved from WantedExt/GroupTheory/DefectZeroBlocksCommutatorCountKourovka12Problem80Wanted.lean when the simple-group refutation was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/DefectZeroBlocksCommutatorCountKourovka12Problem80Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the general finite-group refutation in the same module by specializing the proposed equality to simple groups and applying the existing refutation. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Give the docstrings of simpleDefectZeroBlocksEqNondivisibleClasses_refuted and defectZeroBlocksEqNondivisibleClasses_refuted a neutral bold title naming the statement."}
+  ]
+}
