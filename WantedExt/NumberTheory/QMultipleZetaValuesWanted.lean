@@ -38,6 +38,7 @@ public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDu
 public import MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumSzShuffle
 public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb
 public import MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual
+public import MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumStuffle
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -64,6 +65,8 @@ The theorem `oozQMZV_mul_eq_of_oozT_eq_stuffleComb` is proved in
 definitions `oozT` and `stuffleComb` are defined there.
 The theorem `tbzQMZV_eq_sum_tbzQMZV_szToTBZ_szDual` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual`.
+The theorem `szQMZV_mul_eq_sum_stuffle` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumStuffle`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -346,20 +349,6 @@ public theorem szQMZVWord_szWord_singleton (k : ℕ) :
     List.flatten_nil, List.append_nil]
   rw [szIndexOfWordAux_replicate_append]
   simp [szIndexOfWordAux]
-
-/-- **Stuffle product formula for Schlesinger–Zudilin qMZVs.** Write $\zeta_q^{SZ}$ for the
-Schlesinger–Zudilin qMZV. Let $v$ and $w$ be finite lists of natural numbers that are
-SZ-admissible, that is, each is empty or has first entry at least $1$. Then
-$$\zeta_q^{SZ}(v)\,\zeta_q^{SZ}(w) = \sum_{u} \zeta_q^{SZ}(u),$$
-where $u$ runs, counted with multiplicity, over the terms of the stuffle product $v \ast w$: the
-quasi-shuffle product of $v$ and $w$ as words in the alphabet $\mathbb{N}$ with the product of
-letters $a \diamond b = a + b$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 2 (`integers-2024-A6-thm-2`). -/
-public theorem_wanted szQMZV_mul_eq_sum_stuffle (v w : List ℕ)
-    (hv : ∀ k₁ ∈ v.head?, 1 ≤ k₁) (hw : ∀ k₁ ∈ w.head?, 1 ≤ k₁) :
-    szQMZV v * szQMZV w = ((quasiShuffle (fun a b => [a + b]) v w).map szQMZV).sum
 
 /-- **Analytic properties of general qMZVs.** Let $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of an
 integer $k_j \ge 1$ and a polynomial $Q_j \in \mathbb{Q}[X]$ with $\deg Q_j \le k_j$ for every
