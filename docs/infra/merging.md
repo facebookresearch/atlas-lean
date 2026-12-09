@@ -17,7 +17,8 @@ A pull request joins a batch when:
   ([Codex review retired](#codex-review-retired) says who may approve). A new
   commit needs a fresh review;
 - each file whose code owner must be a maintainer (workflows, files that the
-  required checks read, the card move ledger) has that code owner's approval;
+  required checks read, the Mathlib-moves ledger in `scripts/mathlib-moves.d/`)
+  has that code owner's approval;
 - no person's change request stands at its head.
 
 Maintainers resolve mechanical conflicts in the batch; otherwise the pull
@@ -64,7 +65,9 @@ While a pull request waits:
 - Don't edit its description after it merges: its `Graph:` and `Place:` lines
   are read as they stood at the merge.
 
-Graph-sync batches land the same way, each in its own pull request.
+A graph-sync batch lands through its own pull request once a code owner has
+reviewed it; if `main` has moved by then, it lands as a merge onto the current
+`main`, with the checks run again.
 
 ## Changes to `.github/`
 
