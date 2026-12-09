@@ -15,19 +15,15 @@ public import Mathlib.Topology.Order.Compact
 
 namespace WantedExt.Analysis.ChebyshevInterpolationErrorWanted
 
-/-- **Interpolation error at the Chebyshev points.** If `f` has `n + 1` continuous
-derivatives on `[-1, 1]`, its degree-at-most-`n` Lagrange interpolant at
-`x_j = cos ((2j + 1) π / (2n + 2))`, for `0 ≤ j ≤ n`, satisfies
-`|f(x) - Q_n(x)| ≤ max_{|ξ| ≤ 1} |f⁽ⁿ⁺¹⁾(ξ)| / (2^n (n + 1)!)`
-for every `x ∈ [-1, 1]`, including when `n = 0`.
-
-Derivatives are taken within the closed interval, so their endpoint values are
-one-sided. The maximum is expressed as the supremum of the image of the absolute
-value of `iteratedDerivWithin`; continuous differentiability on the compact,
-nonempty interval ensures that this supremum is attained.
+/-- **Interpolation error at the Chebyshev points.**
+Let $n$ be a natural number and let $f$ have $n+1$ continuous derivatives on $[-1,1]$.
+Let $Q_n$ be its Lagrange interpolant of degree at most $n$ at the nodes
+$x_j=\cos((2j+1)\pi/(2n+2))$ for $j=0,\ldots,n$.
+Let $M$ be the supremum of $|f^{(n+1)}|$ on $[-1,1]$, with derivatives taken within the interval.
+Then $|f(x)-Q_n(x)|\le M/(2^n(n+1)!)$ for every $x\in[-1,1]$.
 
 Source: D. Levy, *Introduction to Numerical Analysis*, University of Maryland,
-version of 4 January 2021, §3.8, Theorems 3.12–3.13 and equation (3.38),
+4 January 2021, §3.8, Theorem 3.13, equation (3.38),
 <https://www.math.umd.edu/~dlevy/resources/notes.pdf>. -/
 public theorem_wanted abs_sub_evalInterpolant_chebyshev_le {n : ℕ} {f : ℝ → ℝ}
     (hf : ContDiffOn ℝ (n + 1 : ℕ) f (Set.Icc (-1 : ℝ) 1)) :
