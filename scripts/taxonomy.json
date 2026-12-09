@@ -31857,6 +31857,7 @@
   "WantedExt/Economics/FlowUtilitySingleCrossingWanted": {"to": "Economics/information-economics-and-contracts", "title": "Dynamic contracts"},
   "WantedExt/Economics/FrechetEfficienciesWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/InstrumentValidityWanted": {"to": "Economics/econometric-theory", "title": "Program evaluation"},
+  "WantedExt/Economics/InstrumentalQuantileTreatmentEffectsModelWanted": {"to": "Economics/econometric-theory", "title": "Nonseparable and quantile models"},
   "WantedExt/Economics/IntegralIdentityWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/LeontiefInverseSmallerWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/LogWealthWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},

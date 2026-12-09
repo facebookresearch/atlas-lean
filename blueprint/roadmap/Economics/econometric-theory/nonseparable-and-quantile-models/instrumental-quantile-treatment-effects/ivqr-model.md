@@ -10,11 +10,13 @@ On a probability space $(\Omega, \mathcal{F}, P)$, let $D \in \{0, 1\}$ be a tre
 
 Rank similarity allows the rank to change across treatment states through "slippages" whose distribution, given the information $V$ used in selecting treatment, does not depend on the state.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page defines objects and states no result that needs a proof. The representation $Y_d = q(d, x, U_d)$ with $U_d$ uniform is the Skorohod (quantile) representation the source cites.
 
