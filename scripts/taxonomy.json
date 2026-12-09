@@ -26008,7 +26008,7 @@
   "WantedExt/Biology/EvolutionaryFitnessWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "WantedExt/Biology/ExpectedAdditiveFractionWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/ExpectedCodonUsageEntropyWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Comparing genome segmentations"},
-  "WantedExt/Biology/ExpectedRichnessLossWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
+  "Domains/Biology/Ecology/ExpectedRichnessLoss": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/ExponentiallyScaledOddsWanted": {"to": "Biology/statistical-genetics", "title": "Genotyping and variant interpretation"},
   "WantedExt/Biology/FamilyEffectiveSampleSizeWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
   "WantedExt/Biology/FastGammaInactivationMomentsWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic cell biology, transport and inference"},
