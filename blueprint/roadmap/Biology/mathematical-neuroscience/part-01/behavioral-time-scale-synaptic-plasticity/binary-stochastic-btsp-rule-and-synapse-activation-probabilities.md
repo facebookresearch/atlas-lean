@@ -24,7 +24,7 @@ $$p_f^{\mathrm{avg}} = \sum_{I=0}^m \binom{m}{I}f_p^I(1-f_p)^{m-I}\big[\tfrac{f_
 
 For $0 < f_pf_q < 1$, $p_e > 1/2 > p_o$ for every finite $M$, so neurons gated during learning of $x$ fire preferentially when $x$ is replayed, and the gap $p_e - p_o = (1-f_pf_q)^{M-1}$ decays geometrically with ratio $1 - f_pf_q$ in the number of stored items. The source calls these quantities estimates.
 
-These formulas are a re-derivation under the core rule and depart from the source: its Eq. (16) (and Eqs. 17, 20) weight $p_{f1}$ and $p_{f2}$ by $f_q$ and $1 - f_q$, and its analysis assumes the Eq. (1) rule with each synapse updated independently with probability $1/2$, which by the remark below would make $p_e = 1/2$. Under the core rule the weights $f_q/2$ and $1 - f_q/2$ are the consistent ones. The certain update of every synapse of an updated neuron matters: if instead each synapse of a neuron with a plateau toggled independently with probability $1/2$, then $P(w_{ji} = 1\mid j \text{ had a plateau for } x) = 1/2$ exactly, since adding an independent fair toggle makes the parity uniform.
+These formulas are a re-derivation under the core rule and depart from the source: its Eq. (16) (and Eqs. 17, 20) weight $p_{f1}$ and $p_{f2}$ by $f_q$ and $1 - f_q$, and its analysis assumes the Eq. (1) rule with each synapse updated independently with probability $1/2$.
 
 ## Sources
 
