@@ -15,6 +15,7 @@ import Mathlib.Algebra.Module.ULift
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Convert
 
 /-!
 # A raw form square across independent algebra and coefficient universes
@@ -41,12 +42,9 @@ private instance groundModule : Module (ZMod 6) (ULift.{2} (Polynomial (ZMod 6))
 
 private instance targetModule :
     Module (ULift.{1} (Polynomial (ZMod 6))) (ULift.{2} (Polynomial (ZMod 6))) :=
-  Module.compHom N (ULift.ringEquiv : B ≃+* A).toRingHom
+  ULift.module (R := Polynomial (ZMod 6)) (M := ULift.{2} (Polynomial (ZMod 6)))
 
-private def targetSmulCommClass :
-    letI : Module k N := groundModule
-    letI : Module B N := targetModule
-    SMulCommClass k B N := by
+private def targetSmulCommClass : SMulCommClass k B N := by
   letI : Module k N := groundModule
   letI : Module B N := targetModule
   refine ⟨?_⟩
@@ -56,10 +54,7 @@ private def targetSmulCommClass :
   simp only [Algebra.smul_def]
   ring
 
-private def targetScalarTower :
-    letI : Module k N := groundModule
-    letI : Module B N := targetModule
-    IsScalarTower k B N := by
+private def targetScalarTower : IsScalarTower k B N := by
   letI : Module k N := groundModule
   letI : Module B N := targetModule
   refine ⟨?_⟩
@@ -68,23 +63,14 @@ private def targetScalarTower :
   change (r • b.down) * n.down = r • (b.down * n.down)
   simp only [Algebra.smul_def, mul_assoc]
 
+private def targetGroundSmulCommClass : SMulCommClass B k N := by
+  letI : Module k N := groundModule
+  letI : Module B N := targetModule
+  letI : SMulCommClass k B N := targetSmulCommClass
+  exact SMulCommClass.symm k B N
+
 attribute [local instance] groundModule targetModule
-
-local instance targetSmulCommClassInstance :
-    SMulCommClass (ZMod 6) (ULift.{1} (Polynomial (ZMod 6)))
-      (ULift.{2} (Polynomial (ZMod 6))) :=
-  targetSmulCommClass
-
-local instance targetScalarTowerInstance :
-    IsScalarTower (ZMod 6) (ULift.{1} (Polynomial (ZMod 6)))
-      (ULift.{2} (Polynomial (ZMod 6))) :=
-  targetScalarTower
-
-local instance targetGroundSmulCommClassInstance :
-    SMulCommClass (ULift.{1} (Polynomial (ZMod 6))) (ZMod 6)
-      (ULift.{2} (Polynomial (ZMod 6))) :=
-  SMulCommClass.symm (ZMod 6) (ULift.{1} (Polynomial (ZMod 6)))
-    (ULift.{2} (Polynomial (ZMod 6)))
+  targetSmulCommClass targetScalarTower targetGroundSmulCommClass
 
 private def g : A →ₐ[k] B := (ULift.algEquiv : B ≃ₐ[k] A).symm.toAlgHom
 private def h : B →ₐ[k] A := (ULift.algEquiv : B ≃ₐ[k] A).toAlgHom
@@ -150,8 +136,14 @@ private def image : N ⊗[B] (⋀[B]^1 (KaehlerDifferential k B)) := by
     (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f 1 word)
 
 private lemma square : forwardImage = image := by
-  simpa only [LinearMap.comp_apply] using
-    LinearMap.congr_fun (coefficientFormProjection_algebra g f compatible 1) word
+  dsimp only [forwardImage, image]
+  have hmap :
+      (coefficientFormAlgebraLinearMap g f compatible 1).comp
+          (coefficientFormProjection k A A 1) =
+        (coefficientFormProjection k B N 1).comp
+          (ModuleCat.Algebra.Hochschild.linearMap g.toNonUnitalAlgHom f 1) :=
+    coefficientFormProjection_algebra g f compatible 1
+  convert LinearMap.congr_fun hmap word using 1 <;> rfl
 
 private lemma read_forward : read forwardImage = (2 : A) := by
   change baseRead
@@ -173,6 +165,7 @@ example :
   have bad := congrArg read hz
   simp only [hv, map_zero] at bad
   have hc := congrArg (fun a : A => a.coeff 0) bad
-  norm_num at hc
+  have hbad : (2 : ZMod 6) = 0 := by simpa using hc
+  exact (by decide : (2 : ZMod 6) ≠ 0) hbad
 
 end DifferentialFormAlgebraIndependentWorldTests
