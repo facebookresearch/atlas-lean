@@ -24,7 +24,8 @@ probabilities.
 
 namespace Cslib.Crypto.Framework
 
-/-- Run an oracle program with private coins against a stateful handler from `σ0`:
+/-- **Running an oracle program with private coins against a stateful handler.**
+Run an oracle program with private coins against a stateful handler from `σ0`:
 sample `r` from `coins`, then run `A r` with `LazySampling.runState`. -/
 noncomputable def runCoinsStateful {σ X Y α R : Type*} (H : σ → X → PMF (Y × σ))
     (coins : PMF R) (A : R → OracleComp X Y α) (σ0 : σ) : PMF (α × σ) :=
