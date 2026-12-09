@@ -6,7 +6,7 @@ Topology studies spaces, continuous maps, and the structures and invariants that
 
 [General Topology](general-topology/README.md). Start with [topological spaces](topological-spaces/topological-space.md), [continuous maps](topological-spaces/continuous-map.md), [connectedness](general-topology/connectedness/README.md), [separation](general-topology/hausdorff-separation/README.md), and [compactness](compactness/README.md). Metric spaces, uniform spaces, and dimension theory develop these ideas further.
 
-[Algebraic Topology](algebraic-topology/README.md). Study spaces through [coverings](algebraic-topology/covering-spaces-and-quotient-coverings/README.md), [fundamental groups](algebraic-topology/fundamental-group/README.md), [homology and cohomology](algebraic-topology/homology-cohomology/README.md), and [CW complexes](algebraic-topology/cellular-methods/README.md). The scope includes calculations such as [the Hurewicz theorem in degree one](algebraic-topology/homology-cohomology/hurewicz-theorem/README.md) and [homotopy groups of spheres](algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/README.md).
+[Algebraic Topology](algebraic-topology/README.md). Study spaces through [coverings](algebraic-topology/covering-spaces-and-quotient-coverings/README.md), [fundamental groups](algebraic-topology/fundamental-group/README.md), [homology and cohomology](algebraic-topology/homology-cohomology/README.md), and [CW complexes](algebraic-topology/cellular-methods/README.md). The scope includes calculations such as [the Hurewicz theorem in degree one](algebraic-topology/homology-cohomology/hurewicz-theorem/README.md) and [homotopy groups of spheres](algebraic-topology/sphere-calculations/README.md).
 
 [Knots](knot-theory/README.md). Begin with [ambient isotopy](knot-theory/knots-links-and-ambient-isotopy/README.md) and [diagrams](knot-theory/knot-diagrams/README.md). Continue through [slice knots](knot-theory/slice-knots/README.md) or geometric questions such as [ropelength](knot-theory/ropelength-and-crossing-number/README.md), [distortion](knot-theory/distortion-of-knots/README.md), and [quadrisecants](knot-theory/quadrisecant-theorem/README.md).
 
@@ -14,17 +14,19 @@ Topology studies spaces, continuous maps, and the structures and invariants that
 
 ### Topological algebra
 
-- [Topological Groups](topological-groups/README.md): compatible group operations, [metrizability](topological-groups/birkhoff-kakutani-metrization.md), and [profinite completion](topological-groups/profinite-completion-of-topological-groups/README.md). For algebraic questions on finite quotients, see [Groups](../GroupTheory/profinite-and-topological-groups/README.md).
-- **Topological Rings.** Ring operations are continuous in the given topology. One source of such a topology is the powers of an ideal; see [adic completion](../RingTheory/local-rings/adic-completion/README.md) in Rings.
-- [Topological Modules](topological-modules/README.md): continuity of scalar multiplication and linear maps, with examples such as the [weak-star topology](topological-modules/weak-star-topology.md). See [Modules](../RingTheory/modules/README.md) for algebraic module theory.
+In [Topological Groups](topological-groups/README.md), start with continuity of the group operations, then study [metrizability](topological-groups/birkhoff-kakutani-metrization.md) and [profinite completion](topological-groups/profinite-completion-of-topological-groups/README.md). For a topological group, this completion uses the finite quotients by [open normal subgroups of finite index](topological-groups/profinite-completion-of-topological-groups/index-2.md). For algebraic questions on finite quotients, see [Groups](../GroupTheory/profinite-and-topological-groups/README.md).
+
+In a topological ring, addition, negation, and multiplication are continuous. For example, in the $I$-adic topology on a commutative ring, the powers of an ideal $I$ form a neighbourhood basis at zero. See [adic completion](../RingTheory/local-rings/adic-completion/README.md) for completion in this topology.
+
+[Topological Modules](topological-modules/README.md) covers modules with continuous addition and scalar multiplication, and the continuous linear maps between them. One example is the [weak-star topology](topological-modules/weak-star-topology.md) on a continuous dual, the topology of pointwise convergence on the original space. See [Modules](../RingTheory/modules/README.md) for algebraic module theory.
 
 ### Locales
 
-[Locales](categorical-topology/README.md#locales) describe spaces by their frames of opens. A continuous map acts on opens by inverse image. See [categories of spaces](categorical-topology/README.md) for how this compares with ordinary topological spaces.
+Every topological space has a [locale](categorical-topology/README.md#locales) given by its frame of opens. A continuous map acts on opens by inverse image. See [categories of spaces](categorical-topology/README.md) for how the points of this frame recover the original space when it is sober.
 
 ### Sheaves on Spaces
 
-[Sheaves on Spaces](sheaves-on-spaces/README.md) describe how local data glue over open covers. For sheaves on general sites and the associated categories, see [Toposes](../CategoryTheory/topos-theory/README.md).
+[Sheaves on Spaces](sheaves-on-spaces/README.md) describe how local data glue over open covers. For sheaves on general sites, see [Sites and Sheaves](../CategoryTheory/sites-and-sheaves/README.md); for the resulting categories of sheaves, continue to [Toposes](../CategoryTheory/topos-theory/README.md).
 
 ### Other routes
 

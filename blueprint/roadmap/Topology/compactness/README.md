@@ -6,7 +6,7 @@ Compact, locally compact, σ-compact, Lindelöf, countably compact and paracompa
 
 ### Compactifications
 
-The [one-point compactification](one-point-compactification/README.md) of a noncompact locally compact Hausdorff space adds one point whose neighbourhoods are complements of compact subsets (with the new point included). For background, see [General Topology](../general-topology/README.md).
+The one-point compactification of a noncompact locally compact Hausdorff space $X$ adds a point $\infty$. The sets $\{\infty\} \cup (X \setminus K)$, with $K$ compact in $X$, form a neighbourhood basis at $\infty$. For $X = \mathbb{C}$, it suffices to take closed discs centered at zero; see [complex inversion on this compactification](one-point-compactification/README.md) for an example. For background, see [General Topology](../general-topology/README.md).
 
 ## Contents
 

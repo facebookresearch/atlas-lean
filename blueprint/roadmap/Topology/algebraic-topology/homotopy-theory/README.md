@@ -8,7 +8,7 @@ See [Contractibility and local contractibility](../contractible-spaces/README.md
 See [Bing's house with two rooms](../contractible-spaces/bing-s-house-with-two-rooms/README.md).
 - [Cones and suspensions](cones-and-suspensions/README.md)
 See [Higher homotopy groups](../higher-homotopy/README.md).
-- [Homotopy groups of spheres](homotopy-groups-of-spheres/README.md)
+- [Fundamental group of the circle](homotopy-groups-of-spheres/README.md)
 See [Adapting families of maps to open covers](../maps-subordinate-to-open-covers/README.md).
 See [Adams' theorem on spheres that are H-spaces](../sphere-calculations/h-space-sphere-iff.md).
 See [Eilenberg–MacLane space](../higher-homotopy/is-eilenberg-maclane-space.md).
