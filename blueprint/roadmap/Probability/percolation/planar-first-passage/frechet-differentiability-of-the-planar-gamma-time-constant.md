@@ -1,20 +1,27 @@
 # Fréchet differentiability of the planar Gamma time constant
 
-With independent measurable Gamma weights of shape $a>0$ and rate $b>0$ on unoriented nearest-neighbor edges of $\mathbb Z^2$, there exists a deterministic norm $\mu$ satisfying the [directional passage-time limit](directional-time-constant-for-planar-gamma-weights.md) and Fréchet differentiable at every nonzero vector of $\mathbb R^2$. The differentiability is for the same norm that gives the limit; it is not an additional hypothesis on a candidate norm.
+The statement that, with independent measurable Gamma weights of shape $a>0$ and rate $b>0$ on unoriented nearest-neighbor edges of $\mathbb Z^2$, there exists a deterministic norm $\mu$ satisfying the [directional passage-time limit](directional-time-constant-for-planar-gamma-weights.md) and Fréchet differentiable at every nonzero vector of $\mathbb R^2$. The statement asks for differentiability of the same norm that gives the limit; it does not assume differentiability of a candidate norm.
 
 ## Depends on
 
-- [A directional time-constant norm for planar Gamma weights](directional-time-constant-for-planar-gamma-weights.md)
+- [Directional time-constant norm for planar Gamma weights](directional-time-constant-for-planar-gamma-weights.md)
 
 ## Proof depends on
 
-The Gamma no-corner estimate for the deterministic mean norm on the slope wedge, then coordinate-swap symmetry and norm homogeneity to obtain Fréchet differentiability at every nonzero vector. The directional-limit result identifies this same mean norm as a time constant.
+A proof would need the Gamma no-corner estimate for the deterministic mean norm on the slope wedge, then coordinate-swap symmetry and norm homogeneity to obtain Fréchet differentiability at every nonzero vector. The directional-limit step would have to identify this same mean norm as a time constant.
 
 ## Expansion
 
 Separate the probabilistic no-corner estimate from the analytic extension off the slope wedge. The former must cover $0<a<1$ as well as $a\ge1$; do not assume a Gamma density bounded near zero. No strict convexity claim is made here.
 
+## Remarks
+
+**The source's version.**
+
+> For independent Gamma edge weights with any fixed shape $\kappa > 0$ and rate $\lambda > 0$, the norm $\mu$ is Fréchet differentiable at every nonzero vector, …
+
+— OpenAI, *Strict convexity and differentiability of the planar exponential first-passage limit shape* (September 24, 2026), Theorem 1.2 (Differentiability for Gamma weights), Section 1.
+
 ## Sources
 
-- [Named Lean theorem `OAI.GammaFPP.gamma_differentiability`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/GammaPassage/Differentiability.lean#L19-L27), [its differentiability conjunct](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/GammaPassage/Target.lean#L23-L33), and [analytic extension in the proof](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/GammaPassage/AnalyticSpecialization.lean#L15-L47).
-- [Comparator configuration](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/GammaPassage.json) and [recorded comparator and kernel checks](https://github.com/carlostoledo1891/cert-machine/blob/250a6ce116bcb511254582ec10ee91667dfb8a8c/certs/openai-math-kernel.json), `GammaPassage` entry.
+- [Accompanying manuscript: Strict convexity and differentiability of the planar exponential first-passage limit shape](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strict-convexity-and-differentiability-of-the-planar-exponential-first-passage-limit-shape-September-24-2026/main.pdf). The source is a preprint; no published version is listed.
