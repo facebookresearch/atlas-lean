@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/AlonFriedlandKalai.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e2bc3cc5b9634abbcf370bef27a9a62eeb6efe8aa71af20f1e778f7a8fb20b39", "rationale": "New module: formalizes the Alon-Friedland-Kalai conjecture (1984, Conjecture 3.7: a loopless multigraph on n >= 3 vertices with more than (k-1)n edges has a nonempty subgraph with all degrees divisible by k) and proves it false for k = 6 with a 265-vertex, 1326-edge multigraph built from a 76-term zero-sumfree sequence in (Z/6)^15 (arXiv:2612.06621, arXiv:2611.24775). It has no upstream counterpart."}
+    {"path": "MathlibExt/Combinatorics/AlonFriedlandKalai.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "938826ca7bfcea813da9809f45d0ee7abceb5fd60971b4cd0835b0350323ed39", "rationale": "New module: formalizes the Alon-Friedland-Kalai conjecture (1984, Conjecture 3.7: a loopless multigraph on n >= 3 vertices with more than (k-1)n edges has a nonempty subgraph with all degrees divisible by k) and proves it false for k = 6 with a 265-vertex, 1326-edge multigraph built from a 76-term zero-sumfree sequence in (Z/6)^15 (arXiv:2612.06621, arXiv:2611.24775). It has no upstream counterpart."}
   ]
 }
