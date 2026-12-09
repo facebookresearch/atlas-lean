@@ -1,5 +1,7 @@
 # Metric spaces
 
+For the main reading route, see [Metric Spaces](../general-topology/metric-spaces/README.md).
+
 Metric, pseudometric and extended metric spaces: balls, boundedness and diameter, Cauchy sequences and completeness, Lipschitz, Hölder and antilipschitz maps, isometries and dilations, Hausdorff distance and thickenings, covering numbers, ultrametrics and metrizability; curvature, geodesics and Gromov–Hausdorff convergence are in Geometry's metric geometry.
 
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](heine-borel.md)
@@ -7,9 +9,3 @@ Metric, pseudometric and extended metric spaces: balls, boundedness and diameter
 - [Ultrametric distance](is-ultrametric-dist.md)
 - [The distance to a set is 1-Lipschitz](distance-to-a-set.md)
 - [The distance to a nonempty set vanishes exactly on its closure](distance-to-a-set-vanishes-exactly-on-the-closure.md)
-- [Dilations and similarities](dilations-and-similarities/README.md)
-- [Distances between orbits](distances-between-orbits/README.md)
-- [Lipschitz maps](lipschitz-maps/README.md)
-- [Metric on the orbit space of an isometric action](metric-on-the-orbit-space-of-an-isometric-action/README.md)
-- [Minkowski dimension](minkowski-dimension/README.md)
-- [Weighted Jaccard distance](weighted-jaccard-distance/README.md)

@@ -30,7 +30,7 @@ Suppose $X$ has a **compact exhaustion**: compact sets $K_n$, indexed by $n\geq 
 
 Restriction to the $K_n$ identifies the end space homeomorphically with the sequences $C_n\in D_{K_n}$ satisfying $C_{n+1}\subseteq C_n$.
 
-For example, the exhaustion of $\mathbb R$ by $[-n,n]$ gives two coherent tails, hence two discrete ends. In $\mathbb R^d$ for $d\geq2$, the exterior of each closed ball is connected and unbounded, giving one end. For a use of the same construction in surface classification, see [Which ends carry genus?](../manifolds-geometric-topology/classification-of-surfaces/which-ends-carry-genus.md).
+For example, the exhaustion of $\mathbb R$ by $[-n,n]$ gives two coherent tails, hence two discrete ends. In $\mathbb R^d$ for $d\geq2$, the exterior of each closed ball is connected and unbounded, giving one end. For a use of the same construction in surface classification, see [Which ends carry genus?](../../manifolds-geometric-topology/classification-of-surfaces/which-ends-carry-genus.md).
 
 **Which spaces occur as end spaces?**
 
@@ -47,22 +47,22 @@ For example, the exhaustion of $\mathbb R$ by $[-n,n]$ gives two coherent tails,
 
 ## Depends on
 
-- [Hausdorff space](../general-topology/hausdorff-separation/hausdorff-space.md)
-- [Compact space](../topological-spaces/compact-space.md)
-- [Inverse limit as compatible tuples](../general-topology/inverse-limits-of-topological-spaces/carrier.md)
-- [Product topology](../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
-- [Closure of a subset](../topological-spaces/open-and-closed-sets/closure-of-subset.md)
-- [Subspace topology](../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
-- [Homeomorphism](../topological-spaces/homeomorphism.md)
+- [Hausdorff space](../hausdorff-separation/hausdorff-space.md)
+- [Compact space](../../topological-spaces/compact-space.md)
+- [Inverse limit as compatible tuples](../inverse-limits-of-topological-spaces/carrier.md)
+- [Product topology](../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
+- [Closure of a subset](../../topological-spaces/open-and-closed-sets/closure-of-subset.md)
+- [Subspace topology](../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
+- [Homeomorphism](../../topological-spaces/homeomorphism.md)
 
 ## Proof depends on
 
-- [A closed subset of a compact space is compact](closed-subset-compact.md)
-- [The inverse limit of compact Hausdorff spaces is compact](../general-topology/inverse-limits-of-topological-spaces/is-compact-carrier.md)
-- [The distance to a set is 1-Lipschitz](../metric-spaces/distance-to-a-set.md)
-- [The distance to a nonempty set vanishes exactly on its closure](../metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md)
-- [Interior of a subset](../topological-spaces/open-and-closed-sets/interior-of-subset.md)
-- [Boundary of a subset](../topological-spaces/open-and-closed-sets/boundary-of-subset.md)
+- [A closed subset of a compact space is compact](../../compactness/closed-subset-compact.md)
+- [The inverse limit of compact Hausdorff spaces is compact](../inverse-limits-of-topological-spaces/is-compact-carrier.md)
+- [The distance to a set is 1-Lipschitz](../../metric-spaces/distance-to-a-set.md)
+- [The distance to a nonempty set vanishes exactly on its closure](../../metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md)
+- [Interior of a subset](../../topological-spaces/open-and-closed-sets/interior-of-subset.md)
+- [Boundary of a subset](../../topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 
 ## Sources
 

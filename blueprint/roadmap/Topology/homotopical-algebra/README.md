@@ -4,7 +4,7 @@
 
 Quillen model categories and categories with fibrations, cofibrations and weak equivalences: fibrant and cofibrant objects, cylinders, path objects and homotopies, homotopy categories and the fundamental lemma, Reedy categories and relative cell complexes; localization of categories as such is in Category theory.
 
-Start with [the development of model categories](model-category-development/README.md) and [Quillen equivalences](quillen-equivalences-and-their-recognition/README.md). For models of spaces, follow [simplicial sets and Kan complexes](../simplicial-homotopy-theory/README.md). For stabilization, see [spectra](../algebraic-topology/stable-homotopy-theory/README.md); [chromatic homotopy](../algebraic-topology/chromatic-homotopy-theory/README.md) develops periodic phenomena in stable homotopy theory. For paths, homotopies of spaces, CW complexes, and invariants such as [singular homology](../algebraic-topology/homology-cohomology/singular-homology/README.md), see [Algebraic Topology](../algebraic-topology/README.md).
+Start with [the development of model categories](model-category-development/README.md) and [Quillen equivalences](quillen-equivalences-and-their-recognition/README.md). For models of spaces, follow [simplicial sets and Kan complexes](simplicial-methods/README.md). For stabilization, see [spectra](../algebraic-topology/stable-homotopy-theory/README.md); [chromatic homotopy](../algebraic-topology/chromatic-homotopy-theory/README.md) develops periodic phenomena in stable homotopy theory. For paths, homotopies of spaces, CW complexes, and invariants such as [singular homology](../algebraic-topology/homology-cohomology/singular-homology/README.md), see [Algebraic Topology](../algebraic-topology/README.md).
 
 ### Sources
 
@@ -12,6 +12,7 @@ Paul G. Goerss and John F. Jardine, [*Simplicial Homotopy Theory*](https://link.
 
 ## Contents
 
+- [Simplicial Methods](simplicial-methods/README.md)
 - [Development of model categories](model-category-development/README.md)
 - [Quillen adjunctions and Quillen functors](quillen-adjunctions-and-quillen-functors/README.md)
 - [Quillen equivalences and their recognition](quillen-equivalences-and-their-recognition/README.md)

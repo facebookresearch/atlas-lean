@@ -6,6 +6,8 @@ Homotopy groups, singular homology and other algebraic invariants of spaces and 
 
 Start with [paths](path-homotopy/README.md), [homotopies](homotopy.md), and [CW complexes](cellular-methods/README.md). Then study [fundamental groups](fundamental-group/README.md), [covering spaces](covering-spaces-and-quotient-coverings/README.md), and [higher homotopy groups](higher-homotopy/README.md). [Homology and cohomology](homology-cohomology/README.md) and [orientation and duality](orientation-duality/README.md) give further invariants. For model categories and spectra, see the [Homotopy Theory](../homotopical-algebra/README.md) field under Topology.
 
+For applications to data, see [Topological Data Analysis](../computational-topology/topological-data-analysis/README.md).
+
 ### Sources
 
 Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT), Cambridge University Press, 2002; Chapters 0–4 (CW complexes, fundamental groups, (co)homology and homotopy groups).
@@ -31,7 +33,6 @@ Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT
 - [Complex-oriented cohomology](complex-oriented-cohomology/README.md)
 - [Chromatic homotopy theory](chromatic-homotopy-theory/README.md)
 - [Fixed points and antipodal maps](fixed-points-antipodal-maps/README.md)
-- [Topological data analysis](topological-data-analysis/README.md)
 - [Covering spaces and quotient coverings](covering-spaces-and-quotient-coverings/README.md)
 - [Deck transformation groups](deck-transformation-groups/README.md)
 - [Fundamental group](fundamental-group/README.md)

@@ -12,17 +12,17 @@ Here convex combinations use ordinary real scalars. The hull is the **ordinary c
 
 Statement prerequisites:
 
-- [Closed set](../topological-spaces/open-and-closed-sets/closed-set.md)
-- [Continuous map between topological spaces](../topological-spaces/continuous-map.md)
-- [Subspace topology](../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
-- [Convex set](../../Geometry/convex-geometry/convex-set.md)
+- [Closed set](../../topological-spaces/open-and-closed-sets/closed-set.md)
+- [Continuous map between topological spaces](../../topological-spaces/continuous-map.md)
+- [Subspace topology](../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
+- [Convex set](../../../Geometry/convex-geometry/convex-set.md)
 
 Proof prerequisites:
 
-- [Open ball in a pseudometric space](../metric-spaces/metric-open-ball.md)
+- [Open ball in a pseudometric space](../../metric-spaces/metric-open-ball.md)
 - [Normal space](normal-space.md)
-- [The distance to a nonempty set vanishes exactly on its closure](../metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md)
-- [The distance to a set is 1-Lipschitz](../metric-spaces/distance-to-a-set.md)
+- [The distance to a nonempty set vanishes exactly on its closure](../../metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md)
+- [The distance to a set is 1-Lipschitz](../../metric-spaces/distance-to-a-set.md)
 
 ## Sources
 
