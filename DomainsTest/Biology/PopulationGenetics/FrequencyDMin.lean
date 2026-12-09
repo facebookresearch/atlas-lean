@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.FrequencyDMin
+import Domains.Biology.PopulationGenetics.FrequencyDMin
 
 /-!
 # Tests for frequency-based ABBA–BABA counts and the trio minimum D score
@@ -23,7 +23,7 @@ open MeasureTheory MathlibExt.Biology.PopulationGenetics.ADMIXTOOLS
 open MathlibExt.Biology.PopulationGenetics.FStatistics
 open WantedExt.Biology.FrequencyDMin
 
-namespace DomainsTest.Biology.FrequencyDMin
+namespace DomainsTest.Biology.PopulationGenetics.FrequencyDMin
 
 /-- Two-site interior frequencies with an ancestral outgroup. -/
 private noncomputable def testFreq : Fin 2 → Fin 4 → ℝ :=
@@ -441,4 +441,4 @@ private theorem example_minimum_vs_raw :
   rw [hmin, h3]
   exact h4
 
-end DomainsTest.Biology.FrequencyDMin
+end DomainsTest.Biology.PopulationGenetics.FrequencyDMin
