@@ -73,7 +73,9 @@ some `λ > 0`.
   `M ≤ M^U` and `M_s^L ≤ M_s` for `t ≥ 0` and `M_s^L(0) ≥ 0` (Theorem 6). That the order (18)
   propagates from `t = 0` is recorded in
   `WantedExt.Biology.Epidemiology.SterileInsectReleaseWanted`, together with the global
-  stability statements of Theorem 1 for `𝒩 = 1` and `𝒩 > 1`.
+  stability statement of Theorem 1 for `𝒩 > 1`. The global stability statement of Theorem 1
+  for `𝒩 = 1` is proved in
+  `Domains.Biology.Epidemiology.SterileInsectReleaseGloballyStableZeroOfOffspringNumberEqOne`.
 
 ## References
 

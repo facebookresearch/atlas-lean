@@ -14,7 +14,7 @@ $$
 J(X) = h(X_{\mathrm{gauss}}) - h(X).
 $$
 
-Negentropy measures statistical non-Gaussianity on an information-theoretic scale and serves as the canonical contrast functional for independent component analysis.
+Negentropy measures statistical non-Gaussianity on an information-theoretic scale and serves as a standard non-Gaussianity contrast functional for independent component analysis.
 
 ## Depends on
 

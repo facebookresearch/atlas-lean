@@ -22,11 +22,11 @@ which depends on the initialization and mixing matrix solely through $C_0 = W_0 
 
 ## Depends on
 
-- [Equivalence of Bell–Sejnowski Infomax and maximum-likelihood ICA](infomax-and-maximum-likelihood-equivalence.md)
+- [Equivalence of Bell–Sejnowski Infomax, independent component analysis, and redundancy reduction](../../../Biology/mathematical-neuroscience/neural-coding/efficient-coding-and-redundancy-reduction/infomax-ica-and-sparse-coding-redundancy-frontier.md)
 
 ## Proof depends on
 
-- [Equivalence of Bell–Sejnowski Infomax and maximum-likelihood ICA](infomax-and-maximum-likelihood-equivalence.md)
+- [Equivalence of Bell–Sejnowski Infomax, independent component analysis, and redundancy reduction](../../../Biology/mathematical-neuroscience/neural-coding/efficient-coding-and-redundancy-reduction/infomax-ica-and-sparse-coding-redundancy-frontier.md)
 
 ## Sources
 

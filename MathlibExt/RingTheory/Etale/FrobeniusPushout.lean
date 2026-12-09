@@ -316,8 +316,11 @@ end EtaleFrobeniusPushoutAux
 
 namespace RingHom.Etale
 
-/-- Frobenius forms a pushout square along an étale map of
-characteristic-`p` rings. -/
+/-- **Frobenius pushout square for an étale map.** Let `p` be a prime, `A` and `B` commutative rings
+of characteristic `p`, and `φ : A → B` an étale ring homomorphism. Then the commutative square
+`φ ∘ Frob_A = Frob_B ∘ φ`, where `Frob_A` and `Frob_B` are the Frobenius endomorphisms `x ↦ x ^ p`,
+is a pushout in the category of commutative rings: `B`, with the maps `φ : A → B` and
+`Frob_B : B → B`, is the pushout of `Frob_A : A → A` and `φ : A → B`. -/
 public theorem isPushout_frobenius
     {A B : Type u} [CommRing A] [CommRing B] (p : ℕ) [Fact p.Prime] [CharP A p] [CharP B p]
     {φ : A →+* B} (hφ : φ.Etale) :

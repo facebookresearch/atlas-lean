@@ -23,7 +23,7 @@ $$
 \varepsilon_j^+ = \frac{\mathbb{E}[g'''(S_k)]\,\kappa_4(S_j)}{6\,\gamma_k}\,\varepsilon_j^3 + O(\|\varepsilon\|_2^4),
 $$
 
-giving local cubic convergence $\|\varepsilon^+\|_2 = O(\|\varepsilon\|_2^3)$. For $G(u) = u^4 / 4$ ($\gamma_k = \kappa_4(S_k) \ne 0$, $g''' \equiv 6$), this reduces to the exact cubic law $\varepsilon_j^+ = (\kappa_4(S_j) / \kappa_4(S_k))\,\varepsilon_j^3 + O(\|\varepsilon\|_2^4)$.
+giving local cubic convergence $\|\varepsilon^+\|_2 = O(\|\varepsilon\|_2^3)$. For $G(u) = u^4 / 4$ ($\gamma_k = \kappa_4(S_k) \ne 0$, $g''' \equiv 6$), this reduces to the cubic convergence law $\varepsilon_j^+ = (\kappa_4(S_j) / \kappa_4(S_k))\,\varepsilon_j^3 + O(\|\varepsilon\|_2^4)$.
 
 **Proof sketch.** Working in source coordinates $Z = S$ ($Q = I_d$), expand $g(u^{\mathsf{T}} S) = g(S_k + \delta)$ with $\delta = \sum_{j \ne k} \varepsilon_j S_j - \frac{1}{2}\|\varepsilon\|_2^2 S_k + O(\|\varepsilon\|_2^4)$ to third order in $\varepsilon$. Because the sources are independent with zero mean and unit variance, the linear $O(\varepsilon_j)$ terms in $\mathbb{E}[S_j g(u^{\mathsf{T}} S)]$ and $\mathbb{E}[g'(u^{\mathsf{T}} S)]\varepsilon_j$ both equal $\mathbb{E}[g'(S_k)]\varepsilon_j$ and cancel identically, leaving the stated quadratic and cubic leading terms after dividing by $F_k(u) = \gamma_k + O(\|\varepsilon\|_2^2)$.
 
@@ -39,5 +39,5 @@ giving local cubic convergence $\|\varepsilon^+\|_2 = O(\|\varepsilon\|_2^3)$. F
 
 ## Sources
 
-- A. Hyvärinen, "Fast and robust fixed-point algorithms for independent component analysis", *IEEE Transactions on Neural Networks* 10(3) (1999), 626–634, Theorem 1 and Appendix, [doi:10.1109/72.761722](https://doi.org/10.1109/72.761722).
+- A. Hyvärinen, "Fast and robust fixed-point algorithms for independent component analysis", *IEEE Transactions on Neural Networks* 10(3) (1999), 626–634, Appendix A, Equations (32)–(34), [doi:10.1109/72.761722](https://doi.org/10.1109/72.761722).
 - A. Hyvärinen and E. Oja, "A fast fixed-point algorithm for independent component analysis", *Neural Computation* 9(7) (1997), 1483–1492, Theorem 1, [doi:10.1162/neco.1997.9.7.1483](https://doi.org/10.1162/neco.1997.9.7.1483).

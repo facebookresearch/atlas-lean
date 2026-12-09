@@ -10,8 +10,6 @@ $$
 
 When $\sigma^2 > 0$, the scale-invariant **standardized excess kurtosis** is $\gamma_2(Y) = \kappa_4(Y) / \sigma^4$; when $Y$ has zero mean and unit variance, $\kappa_4(Y) = \gamma_2(Y) = \mathbb{E}[Y^4] - 3$. A distribution is called **sub-Gaussian** (platykurtic) if $\kappa_4(Y) < 0$, **mesokurtic** if $\kappa_4(Y) = 0$ (which holds for every Gaussian distribution $\mathcal{N}(\mu, \sigma^2)$), and **super-Gaussian** (leptokurtic) if $\kappa_4(Y) > 0$.
 
-**Reference values (unit variance).** For $S \sim \operatorname{Uniform}(-\sqrt{3}, \sqrt{3})$, $\mathbb{E}[S^2] = 1$ and $\mathbb{E}[S^4] = 9/5$, so $\kappa_4(S) = -6/5 < 0$. For $S \sim \operatorname{Laplace}(0, 1/\sqrt{2})$ with density $\frac{1}{\sqrt{2}} e^{-\sqrt{2}|s|}$, $\mathbb{E}[S^2] = 1$ and $\mathbb{E}[S^4] = 6$, so $\kappa_4(S) = 3 > 0$. For $S \sim \mathcal{N}(0, 1)$, $\mathbb{E}[S^4] = 3$ and $\kappa_4(S) = 0$.
-
 ## Depends on
 
 None.

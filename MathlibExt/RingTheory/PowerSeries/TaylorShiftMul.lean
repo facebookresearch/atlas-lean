@@ -310,12 +310,11 @@ private theorem eq_of_forall_tsum_coeff_mul_pow_eq (F G : PowerSeries L) {ρ M M
     rw [hs1.tsum_sub hs2, h z hz, sub_self])
   exact sub_eq_zero.mp h0
 
-/-- The Taylor shift of a power series by `a`: the coefficient of degree
-`n` is the (conditionally convergent, in general) sum
-`∑' k, coeff (n + k) F * (n + k).choose n * a ^ k`. Under a coefficient
-bound `‖coeff n F‖ * ρ ^ n ≤ M` with `‖a‖ < ρ` in a complete
-nonarchimedean field, each sum converges; see
-`summable_taylorShift_coeff`. -/
+/-- **Taylor shift of a power series.** Let `L` be a complete nontrivially normed field with an
+ultrametric absolute value, `a ∈ L` and `F ∈ L⟦X⟧`. The Taylor shift of `F` by `a` is the power
+series whose coefficient of `X ^ n` is the sum `∑' k, coeff (n + k) F * (n + k).choose n * a ^ k`,
+with the convention that a sum that is not summable is `0`. For when these sums converge, see
+`PowerSeries.summable_taylorShift_coeff`. -/
 public noncomputable def taylorShift (a : L) (F : PowerSeries L) :
     PowerSeries L :=
   PowerSeries.mk fun n => ∑' k : ℕ, PowerSeries.coeff (n + k) F
