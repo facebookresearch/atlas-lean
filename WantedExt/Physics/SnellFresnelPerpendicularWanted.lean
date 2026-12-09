@@ -19,7 +19,7 @@ open PhyslibExt.Electromagnetism.ElectrostaticsAndLinearWaves
 
 namespace WantedExt.Physics
 
-/-- **Snell's law and the Fresnel equations for perpendicular polarization**
+/-- **Snell's law and perpendicular Fresnel amplitudes for propagating plane waves**
 
 A plane wave crossing the flat boundary `x = 0` between two transparent nonmagnetic
 media (`x < 0` of real index `n₁ > 0`, `x > 0` of index `n₂ > 0`) keeps its frequency
@@ -33,15 +33,14 @@ dispersion relation `|k|² = ω²n²/c²`, the reflected wave travelling away fr
 boundary (`kx' ≤ 0`), and the tangential components of `E` and `B` (with `B = k × E / ω`)
 continuous across `x = 0` for all `y` and `t`: if `n₁ ≠ n₂` then `E₀' ≠ 0`,
 `ω' = ω'' = ω`, `ky' = ky'' = ky` and `kx' = -kx`; if `n₁ = n₂` there is no reflected
-wave (`E₀' = 0`, leaving `ω'` and `k'` unconstrained) and the transmitted wave continues
+wave ($E_0' = 0$; boundary matching does not fix its phase) and the transmitted wave continues
 the incident one. If `n₁ sin θᵢ < n₂`, the transmitted angle `θₜ ∈ [0, π/2)` defined by
 Snell's law `n₂ sin θₜ = n₁ sin θᵢ` (`snell`) and the outgoing transmitted wave give the
 Fresnel amplitude ratios, the sine-quotient form for `0 < θᵢ`, the normal-incidence
 values (`fresnelR`) with reflected intensity fraction `fresnelR n₁ n₂ ^ 2`, and energy
 conservation `|E₀'/E₀|² + (n₂ cos θₜ)/(n₁ cos θᵢ) |E₀''/E₀|² = 1`.
 
-The speed of light `c > 0` and the reality of the frequencies and wavevector components
-are the source's standing conditions, stated explicitly here.
+This statement uses a positive speed of light and real frequencies and wavevector components.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
 Vol. II, New Millennium Edition, Basic Books, 2010, Sections 33-3 and 33-4,
