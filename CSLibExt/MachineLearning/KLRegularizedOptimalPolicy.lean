@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Order.Filter.Extr
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import MathlibExt.InformationTheory.FiniteEntropy
+import MathlibExt.Probability.ProbabilityMassFunction.RadonNikodym
 
 /-!
 # The optimal policy of KL-regularized reward maximization
@@ -42,7 +43,9 @@ give the same tilted policy.
 
 `partitionFunction` and `optimalPolicy` are defined for every real `β`; with Lean's convention
 `t / 0 = 0`, `β = 0` gives `π_r = π_ref`. The identity and the maximizers need `β > 0`; the
-invariance under equivalent rewards holds for every `β`.
+invariance under equivalent rewards holds for every `β`. For finite prompts and `β > 0`,
+`optimalPolicy` is the optimal policy (`optimalPolicy_spec`), so `optimalPolicy_eq_of_rewardSetoid`
+says that equivalent rewards have the same optimal policy.
 
 Public helpers: `partitionFunction`, `partitionFunction_pos`, `optimalPolicy`,
 `optimalPolicy_toReal`, `optimalPolicy_eq_zero_iff`, `sub_eq_log_partitionFunction_sub_klDiv`,
@@ -137,13 +140,13 @@ $\pi_r(y \mid x) = \pi_{\mathrm{ref}}(y \mid x)\, e^{r(x,y)/\beta} / Z_r(x)$ (`o
 with $t / 0 = 0$, so that $\beta = 0$ gives $\pi_r = \pi_{\mathrm{ref}}$. If the rewards $r$ and
 $r'$ are equivalent (`rewardSetoid`), that is, $r(x, y) - r'(x, y) = f(x)$ for all $x$ and $y$ and
 some $f : X \to \mathbb{R}$, then $\pi_r(\cdot \mid x) = \pi_{r'}(\cdot \mid x)$ for every prompt
-$x$. For finite $X$ and $\beta > 0$, $\pi_r$ is the optimal policy of KL-regularized reward
-maximization (`optimalPolicy_spec`).
+$x$.
 
 Source: R. Rafailov, A. Sharma, E. Mitchell, C. D. Manning, S. Ermon and C. Finn, *Direct
 Preference Optimization: Your Language Model is Secretly a Reward Model*, NeurIPS 2023,
 Section 5.1, Definition 1 and Lemma 2, with its proof in Appendix A.5 of the supplementary
-material, stated there for the KL coefficient $\beta > 0$. -/
+material, stated there for the optimal policy of the KL-regularized objective, whose
+coefficient is $\beta$. -/
 theorem optimalPolicy_eq_of_rewardSetoid {r r' : X × Y → ℝ} (h : rewardSetoid X Y r r')
     (πref : X → PMF Y) (β : ℝ) : optimalPolicy r πref β = optimalPolicy r' πref β := by
   obtain ⟨f, hf⟩ := rewardSetoid_apply.1 h
@@ -164,15 +167,15 @@ theorem optimalPolicy_eq_of_rewardSetoid {r r' : X × Y → ℝ} (h : rewardSeto
 
 variable [MeasurableSpace Y] [MeasurableSingletonClass Y]
 
+-- `main`'s `PMF.toMeasure_absolutelyContinuous_iff`, pointwise.
 omit [Fintype Y] in
 private theorem absolutelyContinuous_iff {p q : PMF Y} :
     p.toMeasure ≪ q.toMeasure ↔ ∀ y, q y = 0 → p y = 0 := by
-  refine ⟨fun h y hy => ?_, toMeasure_absolutelyContinuous⟩
-  have h1 : q.toMeasure {y} = 0 := by
-    rw [q.toMeasure_apply_singleton y (measurableSet_singleton y)]
-    exact hy
-  have h2 := h h1
-  rwa [p.toMeasure_apply_singleton y (measurableSet_singleton y)] at h2
+  rw [PMF.toMeasure_absolutelyContinuous_iff]
+  refine ⟨fun h y hq => ?_, fun h y hy => ?_⟩
+  · by_contra hp
+    exact (PMF.mem_support_iff _ _).1 (h ((PMF.mem_support_iff _ _).2 hp)) hq
+  · exact (PMF.mem_support_iff _ _).2 fun hq => (PMF.mem_support_iff _ _).1 hy (h y hq)
 
 private theorem absolutelyContinuous_optimalPolicy_iff (r : X × Y → ℝ) (πref : X → PMF Y)
     (β : ℝ) (x : X) (δ : PMF Y) :
@@ -379,7 +382,7 @@ Section 4, equation (4), with its derivation in Appendix A.1 of the supplementar
 D. Guo, D. Calandriello, M. Valko and R. Munos, *A General Theoretical Paradigm to Understand
 Learning from Human Preferences*, AISTATS 2024, Appendix A.1 (the identity of statement 2 and the
 maximizer of statement 3, for distributions on a finite set). The value $-\infty$ in
-statement 2 and statement 5 are introduced here. -/
+statement 2 and statement 5 are derived here. -/
 theorem optimalPolicy_spec (ρ : PMF X) (r : X × Y → ℝ) (πref : X → PMF Y) {β : ℝ}
     (hβ : 0 < β) :
     (∀ x, 0 < partitionFunction r πref β x) ∧
