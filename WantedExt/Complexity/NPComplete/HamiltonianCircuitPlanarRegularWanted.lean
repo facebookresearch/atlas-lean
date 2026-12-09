@@ -72,8 +72,7 @@ public theorem_wanted hamiltonianCircuitPlanarRegular_mem_NP (k : ℕ) (_hk : k 
 /-- **SAT reduces to HAMILTONIAN CIRCUIT on planar `k`-regular graphs for `k = 4` and `k = 5`.**
 The reduction is polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Picouleau (1994); Garey and Johnson (1979), [GT37] (parent
-problem). -/
+For the underlying NP-hardness result: Picouleau (1994) (abstract). -/
 public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitPlanarRegular (k : ℕ)
     (_hk : k = 4 ∨ k = 5) :
     Cslib.Complexity.PolyManyOneRed
