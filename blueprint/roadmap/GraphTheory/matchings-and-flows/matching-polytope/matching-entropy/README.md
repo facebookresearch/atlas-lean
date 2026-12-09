@@ -1,6 +1,6 @@
 # Entropy of perfect-matching laws
 
-A distribution on perfect matchings has two entropy quantities: the sum $F$ over its edge marginals and the largest law entropy $H$ compatible with those marginals. The first three results explain why the two maxima in the deficit argument exist: one over laws at a fixed marginal, the other over marginals in the whole polytope. The covariance results then rule out a positive value of the barrier deficit.
+For a feasible edge marginal, $F$ is the sum of the edge entropy terms and $H$ is the largest compatible law entropy. The openai/math matching-entropy development distinguishes a maximum over laws at fixed marginals from a maximum over points of the polytope. For a finite loopless multigraph with labelled edges, at least one perfect matching and $2m$ vertices with $m$ a positive integer, it claims that the barrier deficit is nonpositive at every feasible marginal.
 
 - [An entropy-maximizing law at fixed matching marginals](maximizing-law.md)
 - [Lower semicontinuity of matching entropy at the boundary](boundary-semicontinuity.md)
