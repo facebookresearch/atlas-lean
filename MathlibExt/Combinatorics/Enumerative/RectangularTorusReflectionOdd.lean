@@ -21,6 +21,7 @@ For positive dimensions `n` and `m` with `n` odd and a tile design permutation s
 A vertical shift of order `c` gives orbits of length `c` in the fixed column and length
 `lcm 2 c` in each pair of exchanged columns. The paired-column orbits have even length,
 so their representatives accept every design. Summing over shift orders gives the fixed-tiling sum.
+The per-shift count also applies to even widths, with a different number of fixed columns.
 
 ## References
 
@@ -153,12 +154,24 @@ public theorem torusShiftSum_cellF_eq_sum_card {T : Type*} [Fintype T] [Decidabl
   rw [hshift]
   rfl
 
-/-- Count reflection-equivariant tile assignments by splitting the columns into fixed
-columns and exchanged pairs. -/
-private theorem torusReflection_shift_card {T : Type*} [Fintype T] [DecidableEq T]
+/-- **Fixed tilings for a single reflected torus shift.** Let $n$ and $m$ be positive integers, let
+$T$ be a finite set of tiles and let $\sigma$ be a permutation of $T$ with $\sigma^2 = 1$. Let $(a,
+b) \in \mathbb{Z}/n \times \mathbb{Z}/m$, let $d$ be the additive order of $b$, and suppose that the
+map $x \mapsto -1 - x - a$ of $\mathbb{Z}/n$ fixes exactly $k$ points. Then the number of tilings $F
+: \mathbb{Z}/n \times \mathbb{Z}/m \to T$ with $F(-1 - x - a, y + b) = \sigma(F(x, y))$ for every
+cell $(x, y)$ is $|T|^{(n-k)m/\operatorname{lcm}(2, d)} \, t_d^{km/d}$, where $t_d$ is the number of
+tiles fixed by $\sigma^d$.
+
+If the horizontal map
+`x ↦ -1 - x - a` fixes `k` columns and the vertical shift `b` has order `d`, the fixed columns
+contribute `k * m / d` cycles of length `d`, whose design must be fixed by `σ ^ d`.
+The remaining columns are exchanged in pairs, giving `(n - k) * m / lcm 2 d` cycles of even
+length, on which any design can be chosen when `σ ^ 2 = 1`.
+This is the per-shift count in Kagey and Keehn, Theorem 36. -/
+public theorem torusReflection_shift_card {T : Type*} [Fintype T] [DecidableEq T]
     (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
     (a : ZMod n) (b : ZMod m) (k : ℕ)
-    (hk : Fintype.card {x : ZMod n // x = -1 - x - a} = k) :
+    (hk : Nat.card {x : ZMod n // x = -1 - x - a} = k) :
     Fintype.card {F : ZMod n × ZMod m → T //
       ∀ c, F (-1 - c.1 - a, c.2 + b) = σ (F c)} =
       Fintype.card T ^ ((n - k) * m / Nat.lcm 2 (addOrderOf b)) *
@@ -166,8 +179,8 @@ private theorem torusReflection_shift_card {T : Type*} [Fintype T] [DecidableEq 
   classical
   let r (x : ZMod n) := -1 - x - a
   have hrr (x : ZMod n) : r (r x) = x := by dsimp [r]; ring
-  let K := {x : ZMod n // x = r x}
-  have hk' : Fintype.card K = k := hk
+  let C := {x : ZMod n // x = r x}
+  have hC : Fintype.card C = k := (Nat.card_eq_fintype_card (α := C)).symm.trans hk
   let P := {x : ZMod n // x.val < (r x).val}
   have hp (p : P) : r p.val ≠ p.val := by
     intro h
@@ -179,9 +192,9 @@ private theorem torusReflection_shift_card {T : Type*} [Fintype T] [DecidableEq 
     rw [hrr]
     have hne' : (r x).val ≠ x.val := fun h => hne (ZMod.val_injective n h)
     omega
-  let toCol : K ⊕ (P × ZMod 2) → ZMod n :=
-    Sum.elim (fun u => u.val) (fun p => if p.2 = 0 then p.1.val else r p.1.val)
-  let fromCol (x : ZMod n) : K ⊕ (P × ZMod 2) :=
+  let toCol : C ⊕ (P × ZMod 2) → ZMod n :=
+    Sum.elim Subtype.val (fun p => if p.2 = 0 then p.1.val else r p.1.val)
+  let fromCol (x : ZMod n) : C ⊕ (P × ZMod 2) :=
     if hf : r x = x then Sum.inl ⟨x, hf.symm⟩
     else if hl : x.val < (r x).val then Sum.inr (⟨x, hl⟩, 0)
     else Sum.inr (⟨r x, hlt x hf hl⟩, 1)
@@ -192,13 +205,12 @@ private theorem torusReflection_shift_card {T : Type*} [Fintype T] [DecidableEq 
     fin_cases i
     · exact Or.inl rfl
     · exact Or.inr rfl
-  let cols : K ⊕ (P × ZMod 2) ≃ ZMod n :=
+  let cols : C ⊕ (P × ZMod 2) ≃ ZMod n :=
     { toFun := toCol
       invFun := fromCol
       left_inv := by
         rintro (u | ⟨p, i⟩)
-        · have h : r u.val = u.val := u.property.symm
-          simp [toCol, fromCol, h]
+        · simp [toCol, fromCol, u.property.symm]
         · have hh : ¬ (r p.val).val < p.val.val := not_lt_of_gt p.property
           have hne : p.val ≠ r p.val := (hp p).symm
           rcases hbits i with rfl | rfl
@@ -211,29 +223,29 @@ private theorem torusReflection_shift_card {T : Type*} [Fintype T] [DecidableEq 
         · by_cases hl : x.val < (r x).val
           · simp [fromCol, toCol, h, hl]
           · simp [fromCol, toCol, h, hl, hrr, hbne] }
-  have hcol0 (u : K) : r (cols (.inl u)) = cols (.inl u) := u.property.symm
+  have hcol0 (u : C) : r (cols (.inl u)) = cols (.inl u) := u.property.symm
   have hcol (p : P) (i : ZMod 2) : r (cols (.inr (p, i))) = cols (.inr (p, i + 1)) := by
     change r (toCol (.inr (p, i))) = toCol (.inr (p, i + 1))
     rcases hbits i with rfl | rfl <;> simp [toCol, hb0, hb1, hbne, hrr]
   have hpCard : n - k = Fintype.card P * 2 := by
     have h := Fintype.card_congr cols
-    rw [Fintype.card_sum, hk', Fintype.card_prod, ZMod.card, ZMod.card] at h
+    rw [Fintype.card_sum, hC, Fintype.card_prod, ZMod.card, ZMod.card] at h
     omega
   let U := {F : ZMod m → T // ∀ y, F (y + b) = σ (F y)}
   let V := {F : ZMod 2 × ZMod m → T // ∀ c, F (c + (1, b)) = σ (F c)}
-  let ext (g : (K → U) × (P → V)) (c : ZMod n × ZMod m) : T :=
+  let ext (g : (C → U) × (P → V)) (c : ZMod n × ZMod m) : T :=
     (cols.symm c.1).elim (fun u => (g.1 u).val c.2) (fun p => (g.2 p.1).val (p.2, c.2))
-  have hext0 (g : (K → U) × (P → V)) (u : K) (y : ZMod m) :
+  have hext0 (g : (C → U) × (P → V)) (u : C) (y : ZMod m) :
       ext g (cols (.inl u), y) = (g.1 u).val y := by
     simp only [ext, cols.symm_apply_apply, Sum.elim_inl]
-  have hextP (g : (K → U) × (P → V)) (p : P) (i : ZMod 2) (y : ZMod m) :
+  have hextP (g : (C → U) × (P → V)) (p : P) (i : ZMod 2) (y : ZMod m) :
       ext g (cols (.inr (p, i)), y) = (g.2 p).val (i, y) := by
     simp only [ext, cols.symm_apply_apply, Sum.elim_inr]
-  let e : {F : ZMod n × ZMod m → T // ∀ c, F (r c.1, c.2 + b) = σ (F c)} ≃ (K → U) × (P → V) :=
+  let e : {F : ZMod n × ZMod m → T // ∀ c, F (r c.1, c.2 + b) = σ (F c)} ≃
+      (C → U) × (P → V) :=
     { toFun := fun F =>
         (fun u => ⟨fun y => F.val (cols (.inl u), y), fun y => by
-          have h := F.property (cols (.inl u), y)
-          simpa only [hcol0] using h⟩,
+          simpa only [hcol0] using F.property (cols (.inl u), y)⟩,
         fun p => ⟨fun c => F.val (cols (.inr (p, c.1)), c.2), fun c => by
           simpa only [hcol, Prod.fst_add, Prod.snd_add] using
             F.property (cols (.inr (p, c.1)), c.2)⟩)
@@ -275,18 +287,12 @@ private theorem torusReflection_shift_card {T : Type*} [Fintype T] [DecidableEq 
   have hV : Fintype.card V = Fintype.card T ^ (2 * m / Nat.lcm 2 (addOrderOf b)) := by
     simpa only [V, fixedTilingCount, horder, hD, Fintype.card_prod, ZMod.card] using
       translation_count ((1 : ZMod 2), b) σ
-  have hbdiv : addOrderOf b ∣ m := by
-    simpa only [ZMod.card] using addOrderOf_dvd_card (x := b)
-  have hsingle : m / addOrderOf b * k = k * m / addOrderOf b :=
-    (Nat.mul_comm _ _).trans (Nat.mul_div_assoc k hbdiv).symm
-  have hpair : 2 * m / Nat.lcm 2 (addOrderOf b) * Fintype.card P =
-      (n - k) * m / Nat.lcm 2 (addOrderOf b) := by
-    rw [hpCard, mul_comm (2 * m / _) (Fintype.card P), ← Nat.mul_div_assoc _ hdiv, Nat.mul_assoc]
-  calc
-    _ = Fintype.card ((K → U) × (P → V)) := Fintype.card_congr e
-    _ = _ := by
-      simp only [Fintype.card_prod, Fintype.card_fun, hU, hV, hk', ← pow_mul, hsingle, hpair]
-      exact Nat.mul_comm _ _
+  change Fintype.card {F : ZMod n × ZMod m → T // ∀ c, F (r c.1, c.2 + b) = σ (F c)} = _
+  have hbdiv : addOrderOf b ∣ m := by simpa only [ZMod.card] using addOrderOf_dvd_card (x := b)
+  rw [Fintype.card_congr e, Fintype.card_prod, Fintype.card_fun, Fintype.card_fun, hU, hV, hC,
+    ← pow_mul, ← pow_mul, mul_comm, mul_comm (m / addOrderOf b) k, ← Nat.mul_div_assoc _ hbdiv]
+  congr 1
+  rw [hpCard, mul_comm (2 * m / _) (Fintype.card P), ← Nat.mul_div_assoc _ hdiv, Nat.mul_assoc]
 
 private theorem count_shift {T : Type*} [Fintype T] [DecidableEq T]
     (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
@@ -295,18 +301,9 @@ private theorem count_shift {T : Type*} [Fintype T] [DecidableEq T]
       ∀ c, F (-1 - c.1 - a, c.2 + b) = σ (F c)} =
       Fintype.card T ^ ((n - 1) * m / Nat.lcm 2 (addOrderOf b)) *
         tileFixedCount σ (addOrderOf b) ^ (m / addOrderOf b) := by
-  classical
-  let x₀ : ZMod n := (((n + 1) / 2 : ℕ) : ZMod n) * (-1 - a)
-  have hfix (x : ZMod n) : x = -1 - x - a ↔ x = x₀ := by
-    simpa only [Set.mem_ofPred_eq, Set.mem_singleton_iff, x₀] using
-      Set.ext_iff.mp (reflection_shift_solutions_odd n a hn) x
-  let K := {x : ZMod n // x = -1 - x - a}
-  let e : K ≃ Unit :=
-    { toFun := fun _ => ()
-      invFun := fun _ => ⟨x₀, (hfix x₀).2 rfl⟩
-      left_inv := fun x => Subtype.ext ((hfix x.val).1 x.property).symm
-      right_inv := fun u => by cases u; rfl }
-  have hk : Fintype.card K = 1 := (Fintype.card_congr e).trans Fintype.card_unit
+  have hk : Nat.card {x : ZMod n // x = -1 - x - a} = 1 := by
+    change Nat.card ↥{x : ZMod n | x = -1 - x - a} = 1
+    rw [Nat.card_coe_set_eq, reflection_shift_solutions_odd n a hn, Set.ncard_singleton]
   simpa only [one_mul] using torusReflection_shift_card n m σ hσ a b 1 hk
 
 /-- **Torus fixed-tiling sum for the reflection $f$, $n$ odd.** Let $n$ and $m$ be positive
