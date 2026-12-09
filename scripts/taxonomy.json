@@ -25528,6 +25528,7 @@
   "WantedExt/Analysis/DilatedMultiplesPositiveMeasureErdosProblem1197Wanted": {"to": "Analysis/real-functions/continuity-and-functional-equations", "title": "Uniform distribution and dilates of sets"},
   "WantedExt/Analysis/DiscreteLyapunovEquationWanted": {"to": "Analysis/ordinary-differential-equations", "title": "Stability of linear systems"},
   "WantedExt/Analysis/DiscreteQuadraticCarlesonAIMAnalysisProblem67Wanted": {"to": "Analysis/harmonic-analysis/discrete-fourier-analysis", "title": "Discrete Carleson operators"},
+  "WantedExt/Analysis/DvirKakeyaWanted": {"to": "Analysis/harmonic-analysis", "title": "Oscillatory integrals, Fourier restriction, and Kakeya bounds", "folder": "oscillatory-integrals-and-restriction"},
   "WantedExt/Analysis/Ell2DecouplingConstantWanted": {"to": "Analysis/harmonic-analysis", "title": "Fourier decoupling"},
   "WantedExt/Analysis/EntireAsymptoticPathLengthErdosProblem1115Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Asymptotic paths of entire functions"},
   "WantedExt/Analysis/EntireDerivativesVanishingOnSetsErdosProblem229Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Interpolation by entire functions"},
