@@ -20,14 +20,12 @@ $$
 \alpha_{(x,v)}(\xi) := g_x\bigl(v,\, d\pi_{(x,v)}(\xi)\bigr) \qquad (\xi \in T_{(x,v)} SM).
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Unit tangent bundle of a Riemannian manifold](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/unit-tangent-bundle.md)
 - [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

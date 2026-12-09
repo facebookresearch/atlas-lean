@@ -18,17 +18,10 @@ set_option autoImplicit false
 
 namespace MathlibExt.Computability.CommunicationComplexity.GapHammingWanted
 
-/-- **Public-coin protocol solving a promise problem.** A public-coin protocol has error at most
-`ε` on the defined inputs of a partial Boolean function. Inputs with value `none` impose no
-requirement. -/
-def publicCoinSolvesPromise {X Y R : Type*} [Fintype R] [Nonempty R]
-    (P : PublicCoinProtocol X Y R) (f : X → Y → Option Bool) (ε : ℝ) : Prop :=
-  ∀ x y b, f x y = some b → (P.errorProb (fun _ _ => b) x y : ℝ) ≤ ε
-
 /-- **Randomized communication complexity of a promise problem.** The promise version of
 `randComplexity`: the least randomized protocol cost
-with error at most `ε` on defined inputs. Like `randComplexity`, this uses
-`sInf ∅ = 0` when no protocol meets the error bound. -/
+with error at most $\varepsilon$ on defined inputs. Like `randComplexity`, this takes the value $0$
+by the convention $\operatorname{sInf} \emptyset = 0$ when no protocol meets the error bound. -/
 noncomputable def promiseRandComplexity {X Y : Type*}
     (f : X → Y → Option Bool) (ε : ℝ) : ℕ :=
   sInf {c | ∃ P : RandomizedProtocol X Y, P.cost ≤ c ∧
@@ -40,9 +33,9 @@ noncomputable def promiseRandComplexity {X Y : Type*}
 `hammingDist x y ≤ n/2 - g`; it is undefined between these thresholds.
 Threshold arithmetic is over `ℝ`. The positive gap excludes overlapping
 answer regions. Randomized error is required only on defined inputs, as in
-`publicCoinSolvesPromise` and `promiseRandComplexity`, rather than on a total
-extension via `randComplexity`. The conditions `n ≥ 1` and `g ≤ n/2` of the usual setting are not
-assumed: the definition takes any `n` and any `g > 0`, and so generalizes that setting.
+`promiseRandComplexity`, rather than on a total extension via `randComplexity`.
+The conditions `n ≥ 1` and `g ≤ n/2` of the usual setting are not assumed: the
+definition takes any `n` and any `g > 0`, and so generalizes that setting.
 
 Sources: P. Indyk and D. Woodruff, "Tight lower bounds for the distinct
 elements problem", FOCS (2003), 283–288, doi:10.1109/SFCS.2003.1238202;
