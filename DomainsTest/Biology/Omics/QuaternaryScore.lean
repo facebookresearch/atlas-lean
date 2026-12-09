@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.QuaternaryScore
+import Domains.Biology.Omics.QuaternaryScore
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
