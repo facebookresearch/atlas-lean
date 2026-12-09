@@ -28581,6 +28581,7 @@
   "WantedExt/ComputerScience/ShiftedGaussianMassWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/ShiftedSoftmaxWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/ShoupGenericDlogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
+  "WantedExt/ComputerScience/SigmaLanguageReductionEfficientWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma Protocol Language Reductions"},
   "WantedExt/ComputerScience/SigmaLanguageReductionWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma protocols and Fiat-Shamir"},
   "WantedExt/ComputerScience/SignPreservationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibration Distance and Sequential Calibration"},
   "WantedExt/ComputerScience/SignedMaskCorrelationMatrixWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Cipher Constructions: Even–Mansour, Feistel and SPN", "folder": "block-cipher-constructions"},
