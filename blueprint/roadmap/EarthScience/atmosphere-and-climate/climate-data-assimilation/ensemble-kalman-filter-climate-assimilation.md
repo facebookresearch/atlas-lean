@@ -22,15 +22,13 @@ generalizing the exact linear-Gaussian [Kalman filter update](../../../ComputerS
 
 **Forecast to step $k + 1$.** Propagate each analysis member forward through the forecast model: $x_{k+1}^{f,(j)} = \mathcal{M}_k(x_k^{a,(j)}) + \xi_k^{(j)}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Ensemble mean](../../../Probability/bayesian-statistics/ensemble-kalman-inversion/ensemble-mean.md)
 - [One step of ensemble Kalman inversion](../../../Probability/bayesian-statistics/ensemble-kalman-inversion/eki-step.md)
 - [Kalman filter update](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/update.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
