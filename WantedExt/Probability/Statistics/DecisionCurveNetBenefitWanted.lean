@@ -42,11 +42,6 @@ with harm-to-benefit odds `w(pt) = pt / (1 - pt)`, the net benefit of `Dhat` at 
 `NB(Dhat; pt) = P(Dhat = 1, D = 1) - P(Dhat = 1, D = 0) * (pt / (1 - pt))` with
 probabilities read as real numbers, equivalently
 `π * TPR - (1 - π) * FPR * (pt / (1 - pt))`, both equalities carried in the subtype below.
-The wanted object is this function `pt ↦ NB(Dhat; pt)`; it evaluates rules such as
-`MathlibExt.Probability.Decision.BinaryCostAdapter.binaryCostRule` on a common clinical
-utility scale, and plotting it alongside the treat-none and treat-all reference values
-`netBenefitTreatNone` and `netBenefitTreatAll` (the instances at `Dhat = fun _ => false`
-and `Dhat = fun _ => true`) gives the decision curve of `Dhat`.
 
 Sources: A. J. Vickers and E. B. Elkin, "Decision curve analysis: a novel method for
 evaluating prediction models", Medical Decision Making 26(6) (2006), 565–574,
