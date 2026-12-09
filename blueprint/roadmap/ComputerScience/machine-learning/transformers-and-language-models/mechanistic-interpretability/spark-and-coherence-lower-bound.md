@@ -13,8 +13,6 @@ $$
 
 (If $\mu(D) = 0$, the columns are orthonormal and $\operatorname{spark}(D) = +\infty$.) Consequently, whenever $2s < 1 + 1/\mu(D)$, every $s$-sparse superposition $x = Dz$ has a unique $s$-sparse feature decomposition.
 
-**Proof outline.** For (1), $D z = D z'$ with $\|z\|_0, \|z'\|_0 \le s$ and $z \ne z'$ gives a nonzero kernel vector $h = z - z'$ with $1 \le \|h\|_0 \le 2s$, which exists iff $\operatorname{spark}(D) \le 2s$. For (2), if $k = \operatorname{spark}(D) \le m$, there is a $k$-column submatrix $D_S$ with a nontrivial kernel vector $v$; the Gram matrix $G_S = D_S^\top D_S$ has $0$ as an eigenvalue, diagonal entries $1$, and off-diagonal row sums bounded by $(k - 1)\mu(D)$, so $1 \le (k - 1)\mu(D)$.
-
 ## Depends on
 
 - [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)
