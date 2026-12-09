@@ -26330,6 +26330,7 @@
   "WantedExt/Biology/RibosomeFlowWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Generalized ribosome flow models"},
   "WantedExt/Biology/RiccatiComparisonWanted": {"to": "Biology/pattern-formation", "title": "Turing patterns and diffusion-driven instability"},
   "WantedExt/Biology/RieszRepresenterWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
+  "WantedExt/Biology/RisksWithAndWithoutEliminationWanted": {"to": "Biology/epidemiology/chronic-disease-and-social-contagion", "title": "Causal risks with competing events"},
   "WantedExt/Biology/RnaGibbsRelaxationWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Markov chain sampling of RNA plane trees"},
   "WantedExt/Biology/RobinsonFouldsMulTreesWanted": {"to": "Biology/phylogenetics/distance-methods", "title": "Tree distances, consensus and supertrees"},
   "WantedExt/Biology/RobustLMICertificatesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Semidefinite classification of parameter regions"},
