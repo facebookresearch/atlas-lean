@@ -1,4 +1,4 @@
-# Solution of Erdős Problem 369, location variant
+# Erdős Problem 369, location variant, as a statement
 
 For every real $\varepsilon > 0$ and every
 natural number $k \ge 2$ there is a natural number $N$ such that for every natural number

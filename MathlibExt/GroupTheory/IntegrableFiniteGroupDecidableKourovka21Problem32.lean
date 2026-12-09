@@ -49,7 +49,8 @@ suffices for decidability; the complexity question is not formalized.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 21.32 (P. J. Cameron). UnsolvedMath record
-UM-00002541 (`KOU-21.32`), dataset ulamai/UnsolvedMath v1.8.0; resolution: S. Kalithasan and V. Z.
+UM-00002541 (`KOU-21.32`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0; resolution: S. Kalithasan
+and V. Z.
 Thomas, On the decidability of the integrability of finite groups, preprint, arXiv:2602.18829
 (2026), Theorem 3.3 and its Corollary.
 -/
@@ -709,13 +710,13 @@ private lemma pp_dec : PrimrecPred Dec := by
     (snd.comp (fst.comp (fst.comp ha))) hi)) (snd.comp (fst.comp (fst.comp ha)))
 
 /--
-**Integrability of finite groups is decidable.** Integrable group tables form a decidable set: some
-computable function decides, for every finite list $t = (t_0, \dots, t_{n-1})$ of finite lists of
-natural numbers, whether there is a group structure on $\{0, \dots, n-1\}$ in which, for all
-$i, j < n$, the product of $i$ and $j$ is the entry of $t_i$ at index $j$, counting from $0$ (an
-entry missing from a short row is read as $0$ and entries beyond index $n - 1$ are ignored), and
-which is isomorphic to the derived subgroup of some finite group. That is, the decidability part of
-Kourovka Problem 21.32 has a positive answer.
+**Decidability of the integrability of group tables (Kourovka 21.32), as a statement.** Integrable
+group tables form a decidable set: some computable function decides, for every finite list
+$t = (t_0, \dots, t_{n-1})$ of finite lists of natural numbers, whether there is a group structure
+on $\{0, \dots, n-1\}$ in which, for all $i, j < n$, the product of $i$ and $j$ is the entry of
+$t_i$ at index $j$, counting from $0$ (an entry missing from a short row is read as $0$ and entries
+beyond index $n - 1$ are ignored), and which is isomorphic to the derived subgroup of some finite
+group. That is, the decidability part of Kourovka Problem 21.32 has a positive answer.
 
 Kalithasan and Thomas bound the order of some integral of an integrable finite group $G$ (their
 Theorem 3.3 and its Corollary), which makes the problem decidable; the 21st issue of the Kourovka

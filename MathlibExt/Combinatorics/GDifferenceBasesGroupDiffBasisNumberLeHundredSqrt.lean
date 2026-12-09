@@ -298,6 +298,31 @@ private noncomputable instance decEqGaloisField (p : ℕ) [Fact p.Prime] (n : �
     DecidableEq (GaloisField p n) :=
   Classical.decEq _
 
+/-- For a prime `p` and a natural number `k`, the difference basis number of
+`(Fin k → ZMod p) × (Fin k → ZMod p)` is at most `2 * p ^ k`. -/
+private theorem groupDiffBasisNumber_one_pi_prod_pi_le (p k : ℕ) [Fact p.Prime] :
+    groupDiffBasisNumber 1 ((Fin k → ZMod p) × (Fin k → ZMod p)) ≤ 2 * p ^ k := by
+  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
+  calc _ ≤ Nat.card (Fin k → ZMod p) + Nat.card (Fin k → ZMod p) :=
+        groupDiffBasisNumber_one_prod_le_add _ _
+    _ = 2 * p ^ k := by rw [natCard_pi_fin_zmod]; ring
+
+/-- For a prime `p ≠ 2` and `k ≠ 0`, the difference basis number of `GaloisField p (k + k)` is
+at most `p ^ k` plus the difference basis number of `GaloisField p k`. -/
+private theorem groupDiffBasisNumber_galois_add_self_le (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2)
+    (k : ℕ) (hk : k ≠ 0) :
+    groupDiffBasisNumber 1 (GaloisField p (k + k)) ≤
+      p ^ k + groupDiffBasisNumber 1 (GaloisField p k) := by
+  let := Fintype.ofFinite (GaloisField p (k + k))
+  let := Fintype.ofFinite (GaloisField p k)
+  have e := addEquiv_prod_galois_of_card (GaloisField p (k + k)) p k
+    (GaloisField.card p (k + k) (by omega)) hk
+  rw [groupDiffBasisNumber_one_congr _ _ e, ← GaloisField.card p k hk]
+  have hchar : ringChar (GaloisField p k) ≠ 2 := by
+    rw [ringChar.eq (GaloisField p k) p]
+    exact hp2
+  exact groupDiffBasisNumber_prod_self_le hchar
+
 private theorem auxGF (p : ℕ) [Fact p.Prime] (n : ℕ) :
     n ≠ 0 →
       (groupDiffBasisNumber 1 (GaloisField p n) : ℝ) ≤
@@ -313,14 +338,9 @@ private theorem auxGF (p : ℕ) [Fact p.Prime] (n : ℕ) :
     · subst hp2
       have : NeZero (2 : ℕ) := ⟨two_ne_zero⟩
       rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
-      · have hVcard : Nat.card (Fin k → ZMod 2) = 2 ^ k := natCard_pi_fin_zmod 2 k
-        have e := addEquiv_prod_pi_of_card (GaloisField 2 (k + k)) 2 k hcard
+      · have e := addEquiv_prod_pi_of_card (GaloisField 2 (k + k)) 2 k hcard
         rw [groupDiffBasisNumber_one_congr _ _ e]
-        have hle :
-            groupDiffBasisNumber 1 ((Fin k → ZMod 2) × (Fin k → ZMod 2)) ≤ 2 * 2 ^ k :=
-          calc _ ≤ Nat.card (Fin k → ZMod 2) + Nat.card (Fin k → ZMod 2) :=
-                groupDiffBasisNumber_one_prod_le_add _ _
-            _ = 2 * 2 ^ k := by rw [hVcard]; ring
+        have hle := groupDiffBasisNumber_one_pi_prod_pi_le 2 k
         have hsqrt : Real.sqrt (Nat.card (GaloisField 2 (k + k))) = ((2 ^ k : ℕ) : ℝ) := by
           rw [hcard]
           exact sqrt_natcast_pow_add 2 k
@@ -334,14 +354,10 @@ private theorem auxGF (p : ℕ) [Fact p.Prime] (n : ℕ) :
           _ = 100 * Real.sqrt (Nat.card (GaloisField 2 (k + k))) := by rw [hsqrt]
       · have e := addEquiv_pi_prod_zmod_of_card (GaloisField 2 (2 * k + 1)) 2 k hcard
         rw [groupDiffBasisNumber_one_congr _ _ e]
-        have hWcard : Nat.card (Fin k → ZMod 2) = 2 ^ k := natCard_pi_fin_zmod 2 k
         have hV : groupDiffBasisNumber 1 (Fin (2 * k) → ZMod 2) ≤ 2 * 2 ^ k := by
           have eV := addEquiv_pi_prod_pi 2 k
           rw [groupDiffBasisNumber_one_congr _ _ eV]
-          calc groupDiffBasisNumber 1 ((Fin k → ZMod 2) × (Fin k → ZMod 2))
-              ≤ Nat.card (Fin k → ZMod 2) + Nat.card (Fin k → ZMod 2) :=
-                groupDiffBasisNumber_one_prod_le_add _ _
-            _ = 2 * 2 ^ k := by rw [hWcard]; ring
+          exact groupDiffBasisNumber_one_pi_prod_pi_le 2 k
         have hZ : groupDiffBasisNumber 1 (ZMod 2) ≤ 2 :=
           calc _ ≤ Nat.card (ZMod 2) := groupDiffBasisNumber_one_le_card _
             _ = 2 := natCard_zmod 2
@@ -372,70 +388,23 @@ private theorem auxGF (p : ℕ) [Fact p.Prime] (n : ℕ) :
         by_cases hk0 : k = 0
         · subst hk0
           omega
-        by_cases hk1 : k = 1
-        · subst hk1
-          let := Fintype.ofFinite (GaloisField p 1)
-          have hGcard : Nat.card (GaloisField p 1) = p ^ 1 :=
-            GaloisField.card p 1 one_ne_zero
-          have e := addEquiv_prod_galois_of_card (GaloisField p (1 + 1)) p 1 hcard one_ne_zero
-          rw [groupDiffBasisNumber_one_congr _ _ e]
-          have hchar : ringChar (GaloisField p 1) ≠ 2 := by
-            rw [ringChar.eq (GaloisField p 1) p]
-            exact hp2
-          have hL6 := groupDiffBasisNumber_prod_self_le (K := GaloisField p 1) hchar
-          have ihG := IH 1 (by omega : 1 < 1 + 1) one_ne_zero
-          have hsqrtG : Real.sqrt (Nat.card (GaloisField p 1)) = Real.sqrt p := by
-            rw [hGcard, pow_one]
-          rw [hsqrtG] at ihG
-          have hcardG1 : ((Nat.card (GaloisField p 1) : ℕ) : ℝ) = (p : ℝ) := by
-            rw [hGcard, pow_one]
-          have hsqrt100 : (100 : ℝ) * Real.sqrt p ≤ 99 * p :=
-            hundred_sqrt_le_of_three_le p hp3
-          have hsqrtF : Real.sqrt (Nat.card (GaloisField p (1 + 1))) = (p : ℝ) := by
-            rw [hcard, sqrt_natcast_pow_add p 1, pow_one]
-          calc ((groupDiffBasisNumber 1 (GaloisField p 1 × GaloisField p 1) : ℕ) : ℝ)
-              ≤ ((Nat.card (GaloisField p 1) +
-                  groupDiffBasisNumber 1 (GaloisField p 1) : ℕ) : ℝ) := by
-                exact_mod_cast hL6
-            _ = (p : ℝ) + (groupDiffBasisNumber 1 (GaloisField p 1) : ℝ) := by
-                rw [Nat.cast_add, hcardG1]
-            _ ≤ (p : ℝ) + 100 * Real.sqrt p := by linarith [ihG]
-            _ ≤ 100 * (p : ℝ) := by linarith [hsqrt100]
-            _ = 100 * Real.sqrt (Nat.card (GaloisField p (1 + 1))) := by rw [hsqrtF]
-        · have hk2 : 2 ≤ k := by omega
-          let := Fintype.ofFinite (GaloisField p k)
-          have hGcard : Nat.card (GaloisField p k) = p ^ k := GaloisField.card p k hk0
-          have e := addEquiv_prod_galois_of_card (GaloisField p (k + k)) p k hcard hk0
-          rw [groupDiffBasisNumber_one_congr _ _ e]
-          have hchar : ringChar (GaloisField p k) ≠ 2 := by
-            rw [ringChar.eq (GaloisField p k) p]
-            exact hp2
-          have hL6 := groupDiffBasisNumber_prod_self_le (K := GaloisField p k) hchar
-          have ihG := IH k (by omega : k < k + k) hk0
-          rw [hGcard] at ihG
-          have hpk9 : (9 : ℕ) ≤ p ^ k :=
-            calc (9 : ℕ) = 3 ^ 2 := by norm_num
-              _ ≤ p ^ 2 := Nat.pow_le_pow_left hp3 2
-              _ ≤ p ^ k := Nat.pow_le_pow_right (by omega) hk2
-          have h4 : (4 : ℝ) ≤ ((p ^ k : ℕ) : ℝ) := by
-            have h49 : (4 : ℕ) ≤ p ^ k := by omega
-            exact_mod_cast h49
-          have hsqrt_half := sqrt_le_half_of_four_le p k h4
-          have hsqrtF : Real.sqrt (Nat.card (GaloisField p (k + k))) = ((p ^ k : ℕ) : ℝ) := by
-            rw [hcard]
-            exact sqrt_natcast_pow_add p k
-          have hcardG : ((Nat.card (GaloisField p k) : ℕ) : ℝ) = ((p ^ k : ℕ) : ℝ) := by
-            rw [hGcard]
-          have hnn : (0 : ℝ) ≤ ((p ^ k : ℕ) : ℝ) := Nat.cast_nonneg _
-          calc ((groupDiffBasisNumber 1 (GaloisField p k × GaloisField p k) : ℕ) : ℝ)
-              ≤ ((Nat.card (GaloisField p k) +
-                  groupDiffBasisNumber 1 (GaloisField p k) : ℕ) : ℝ) := by
-                exact_mod_cast hL6
-            _ = ((p ^ k : ℕ) : ℝ) + (groupDiffBasisNumber 1 (GaloisField p k) : ℝ) := by
-                rw [Nat.cast_add, hcardG]
-            _ ≤ ((p ^ k : ℕ) : ℝ) + 100 * Real.sqrt ((p ^ k : ℕ) : ℝ) := by linarith [ihG]
-            _ ≤ 100 * ((p ^ k : ℕ) : ℝ) := by linarith [hsqrt_half, hnn]
-            _ = 100 * Real.sqrt (Nat.card (GaloisField p (k + k))) := by rw [hsqrtF]
+        have ihG := IH k (by omega : k < k + k) hk0
+        rw [GaloisField.card p k hk0] at ihG
+        have hpk3 : 3 ≤ p ^ k :=
+          calc 3 ≤ p := hp3
+            _ ≤ p ^ k := Nat.le_self_pow hk0 p
+        have hsqrt100 := hundred_sqrt_le_of_three_le (p ^ k) hpk3
+        have hsqrtF : Real.sqrt (Nat.card (GaloisField p (k + k))) = ((p ^ k : ℕ) : ℝ) := by
+          rw [hcard]
+          exact sqrt_natcast_pow_add p k
+        calc ((groupDiffBasisNumber 1 (GaloisField p (k + k)) : ℕ) : ℝ)
+            ≤ ((p ^ k + groupDiffBasisNumber 1 (GaloisField p k) : ℕ) : ℝ) := by
+              exact_mod_cast groupDiffBasisNumber_galois_add_self_le p hp2 k hk0
+          _ = ((p ^ k : ℕ) : ℝ) + (groupDiffBasisNumber 1 (GaloisField p k) : ℝ) := by
+              rw [Nat.cast_add]
+          _ ≤ ((p ^ k : ℕ) : ℝ) + 100 * Real.sqrt ((p ^ k : ℕ) : ℝ) := by linarith [ihG]
+          _ ≤ 100 * ((p ^ k : ℕ) : ℝ) := by linarith [hsqrt100]
+          _ = 100 * Real.sqrt (Nat.card (GaloisField p (k + k))) := by rw [hsqrtF]
       · obtain ⟨k, rfl⟩ := hod
         by_cases hk0 : k = 0
         · subst hk0
@@ -456,35 +425,18 @@ private theorem auxGF (p : ℕ) [Fact p.Prime] (n : ℕ) :
             _ ≤ 100 * Real.sqrt p := by linarith [hnn]
             _ = 100 * Real.sqrt (Nat.card (GaloisField p 1)) := by rw [hsqrtF]
         · have hk1 : 1 ≤ k := by omega
-          have h2k0 : 2 * k ≠ 0 := by omega
           let := Fintype.ofFinite (GaloisField p (2 * k))
-          let := Fintype.ofFinite (GaloisField p k)
-          have hG2card : Nat.card (GaloisField p (2 * k)) = p ^ (2 * k) :=
-            GaloisField.card p (2 * k) h2k0
-          have hG1card : Nat.card (GaloisField p k) = p ^ k := GaloisField.card p k hk0
           have e :=
             addEquiv_zmod_prod_galois_of_card (GaloisField p (2 * k + 1)) p k hcard hk0
           rw [groupDiffBasisNumber_one_congr _ _ e]
           have hprod := groupDiffBasisNumber_one_prod_le (ZMod p) (GaloisField p (2 * k))
           have hz := groupDiffBasisNumber_zmod_le p
-          have h2k : (2 : ℕ) * k = k + k := by omega
-          have hcard2 : Nat.card (GaloisField p (2 * k)) = p ^ (k + k) := by
-            rw [← h2k]
-            exact hG2card
-          have e2 := addEquiv_prod_galois_of_card (GaloisField p (2 * k)) p k hcard2 hk0
-          have hcongr2 := groupDiffBasisNumber_one_congr _ _ e2
-          have hchar : ringChar (GaloisField p k) ≠ 2 := by
-            rw [ringChar.eq (GaloisField p k) p]
-            exact hp2
-          have hL6 := groupDiffBasisNumber_prod_self_le (K := GaloisField p k) hchar
           have ihG1 := IH k (by omega : k < 2 * k + 1) hk0
-          rw [hG1card] at ihG1
+          rw [GaloisField.card p k hk0] at ihG1
           have hG2le : groupDiffBasisNumber 1 (GaloisField p (2 * k)) ≤
               p ^ k + groupDiffBasisNumber 1 (GaloisField p k) := by
-            rw [hcongr2]
-            calc groupDiffBasisNumber 1 (GaloisField p k × GaloisField p k)
-                ≤ Nat.card (GaloisField p k) + groupDiffBasisNumber 1 (GaloisField p k) := hL6
-              _ = p ^ k + groupDiffBasisNumber 1 (GaloisField p k) := by rw [hG1card]
+            rw [two_mul]
+            exact groupDiffBasisNumber_galois_add_self_le p hp2 k hk0
           have hle : groupDiffBasisNumber 1 (ZMod p × GaloisField p (2 * k)) ≤
               (2 * ⌈Real.sqrt p⌉₊) * (p ^ k + groupDiffBasisNumber 1 (GaloisField p k)) :=
             calc _ ≤ _ * _ := hprod
