@@ -17,6 +17,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Ring.Int
 import Mathlib.Combinatorics.Colex
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -512,6 +513,95 @@ public theorem isSPerfect_neg_one_two_pow_mul_prime_iff (m : ℕ) (hm : 1 ≤ m)
     exact two_pow_gap_modEq hm hp hp2 hk h h'
   · intro k α hβ h hα
     exact isSPerfect_two_pow_mul_prime_extend hm hp hp2 hβ h hα
+
+private theorem pow_two_repeat_congr {m α : ℕ} (hαβ : (m + 1).factorization 2 < α)
+    (hα : (2 : ℤ) ^ α ≡ 1 [ZMOD ((m + 1) / 2 ^ ((m + 1).factorization 2) : ℤ)])
+    (t : ℕ) : (2 * ((m : ℤ) + 1)) ∣ (2 : ℤ) ^ α * ((2 ^ α) ^ t - 1) := by
+  change (2 : ℤ) ^ α ≡ 1 [ZMOD (ordCompl[2] (m + 1) : ℤ)] at hα
+  have hd : (ordCompl[2] (m + 1) : ℤ) ∣ ((2 : ℤ) ^ α) ^ t - 1 := by
+    simpa only [one_pow] using Int.modEq_iff_dvd.mp (hα.symm.pow t)
+  have hfactor := congrArg (fun n : ℕ => (n : ℤ)) (Nat.ordProj_mul_ordCompl_eq_self (m + 1) 2)
+  push_cast at hfactor
+  rw [← hfactor, ← mul_assoc, mul_comm 2 ((2 : ℤ) ^ _), ← pow_succ]
+  exact mul_dvd_mul (pow_dvd_pow 2 hαβ) hd
+
+/-- Construction of `{-1, m}`-perfect numbers `2^k p` for `m ≥ 1`: with `β = ν₂(m + 1)`
+and `α > β` such that `2^α ≡ 1 [(m + 1) / 2^β]`, every prime
+`p ≡ 2 (2^(α+1) - 1) - 1 [2 (m + 1)]` has `2^k p` `{-1, m}`-perfect for some
+`k ≥ α`.
+
+Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
+Article 24.7.5, Theorem 10 (`jis-2024-24.7.5-thm-10`). -/
+public theorem exists_isSPerfect_neg_one_two_pow_mul_prime (m α p : ℕ) (hm : 1 ≤ m)
+    (hαβ : (m + 1).factorization 2 < α)
+    (hα : 2 ^ α ≡ 1 [ZMOD ((m + 1) / 2 ^ ((m + 1).factorization 2) : ℤ)])
+    (hp : p.Prime) (hpmod : (p : ℤ) ≡ 2 * (2 ^ (α + 1) - 1) - 1 [ZMOD 2 * ((m : ℤ) + 1)]) :
+    ∃ k, α ≤ k ∧ IsSPerfect {-1, (m : ℤ)} (2 ^ k * p) := by
+  let u : ℤ := 2 ^ α
+  let N := 2 * u - 1
+  let M := 2 * ((m : ℤ) + 1)
+  have ha : 1 ≤ α := by omega
+  have hu : 1 ≤ u := one_le_pow₀ (by decide : (1 : ℤ) ≤ 2)
+  have hm' : (1 : ℤ) ≤ m := by exact_mod_cast hm
+  have hp' : (2 : ℤ) ≤ p := by exact_mod_cast hp.two_le
+  have hpmod' : (p : ℤ) ≡ 2 * N - 1 [ZMOD M] := by
+    simpa only [N, u, M, pow_succ, mul_comm (2 : ℤ) (2 ^ α)] using hpmod
+  obtain ⟨c, hc⟩ := Int.modEq_iff_add_fac.mp hpmod'.symm
+  have hp2 : p ≠ 2 := by
+    intro he
+    rw [he] at hc
+    change (2 : ℤ) = 2 * N - 1 + 2 * ((m : ℤ) + 1) * c at hc
+    rw [mul_assoc] at hc
+    omega
+  obtain ⟨s, hs⟩ : M ∣ u * (u - 1) := by
+    simpa only [pow_one] using pow_two_repeat_congr hαβ hα 1
+  -- Increasing the exponent by a multiple of α keeps the power congruent modulo M.
+  -- Choose it large enough for both signed sums to lie in their allowed intervals.
+  let t : ℕ := (2 ^ (α + 1)) * p + 2
+  let k := α + α * t
+  let K : ℤ := 2 ^ k
+  have hak : α ≤ k := Nat.le_add_right ..
+  have hkt : t ≤ k := by
+    have hh : t ≤ α * t := by simpa using Nat.mul_le_mul_right t ha
+    dsimp [k]; omega
+  have hle : ((2 : ℤ) ^ (α + 1)) * p + 2 ≤ K := by
+    have hnat : t ≤ 2 ^ k := hkt.trans (Nat.lt_two_pow_self.le)
+    dsimp only [t] at hnat
+    dsimp only [K]
+    exact_mod_cast hnat
+  rw [pow_succ] at hle
+  change u * 2 * p + 2 ≤ K at hle
+  have hK : 1 ≤ K := one_le_pow₀ (by decide : (1 : ℤ) ≤ 2)
+  have hdiff : M ∣ K - u := by
+    simpa only [K, k, pow_add, pow_mul, u, mul_sub, mul_one] using pow_two_repeat_congr hαβ hα t
+  obtain ⟨v, hv⟩ := hdiff
+  refine ⟨k, hak, (isSPerfect_two_pow_mul_prime_iff_layers hp hp2 (ha.trans hak)).mpr ?_⟩
+  refine ⟨N * p - 1, K - N, ?_, ?_, ?_⟩
+  · apply (isSignedPowTwoSum_iff m 1 k hm (ha.trans hak) _).mpr
+    simp only [show k - 1 + 1 = k by omega, pow_one]
+    change -(2 : ℤ) * (K - 1) ≤ N * p - 1 ∧ N * p - 1 ≤ 2 * m * (K - 1) ∧ _
+    refine ⟨?_, ?_, ?_⟩
+    · dsimp only [N]; nlinarith [mul_nonneg (sub_nonneg.mpr hu) (by positivity : 0 ≤ (p : ℤ))]
+    · dsimp only [N]; nlinarith [mul_nonneg (sub_nonneg.mpr hm') (sub_nonneg.mpr hK)]
+    · apply Int.ModEq.symm
+      apply Int.modEq_iff_dvd.mpr
+      change M ∣ N * p - 1 - -2 * (K - 1)
+      refine ⟨N * c + 8 * s + 2 * v, ?_⟩
+      dsimp only [N] at hc ⊢
+      linear_combination (2 * u - 1) * hc + 8 * hs + 2 * hv
+  · apply (isSignedPowTwoSum_iff m 0 (k - 1) hm (Nat.zero_le _) _).mpr
+    simp only [Nat.sub_zero, show k - 1 + 1 = k by omega, pow_zero, neg_one_mul, one_mul]
+    change -(K - 1) ≤ K - N ∧ K - N ≤ m * (K - 1) ∧ _
+    refine ⟨?_, ?_, ?_⟩
+    · dsimp only [N]; nlinarith [mul_nonneg (by omega : 0 ≤ u) (sub_nonneg.mpr hp')]
+    · dsimp only [N]; nlinarith [mul_nonneg (sub_nonneg.mpr hm') (sub_nonneg.mpr hK)]
+    · apply Int.ModEq.symm
+      apply Int.modEq_iff_dvd.mpr
+      refine ⟨4 * v, ?_⟩
+      dsimp only [M] at hv
+      dsimp only [N]; linear_combination 2 * hv
+  · change K * p = 1 + (N * p - 1) + p * (K - N)
+    ring
 
 end
 

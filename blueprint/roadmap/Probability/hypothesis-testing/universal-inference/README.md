@@ -33,7 +33,7 @@ model.
 - [Conditional validity of the split likelihood ratio](is-evalue-split-lr-section.md)
 - [The split likelihood ratio is an e-value](is-evalue-split-lr.md)
 - [Universal inference: the split likelihood-ratio statistic is an e-value](is-evalue-split-lrt.md)
-- [A dominating denominator vanishes with probability zero](measure-set-of-denom-eq-zero.md)
+- [A dominating denominator vanishes on a null set](measure-set-of-denom-eq-zero.md)
 - [The split likelihood ratio exceeds 1/α with probability at most α](measure-set-of-lt-mul-le.md)
 - [Finite-sample type I error control of the split likelihood-ratio test](measure-split-lrtrejects-le.md)
 - [Type I error control of the boundary-inclusive split likelihood-ratio test](measure-split-lrtrejects-closed-le.md)
@@ -45,5 +45,5 @@ model.
 ## Related topics
 
 - [Score, Wald and likelihood-ratio tests](../score-wald-and-likelihood-ratio-tests/README.md): the classical likelihood ratio test, calibrated by Wilks's asymptotic chi-squared limit in regular models; universal inference splits the sample to get a level guarantee in every model and every sample size.
-- [Neyman–Pearson lemma](../neyman-pearson-dominated-two-simple.md): the likelihood ratio between two simple hypotheses, whose mean under the null is at most one, the property universal inference rests on.
+- [Neyman–Pearson lemma](../neyman-pearson-dominated-two-simple.md): thresholding the likelihood ratio between two simple hypotheses gives a most powerful test.
 - [Valid p-values and false discovery proportion](../valid-p-values-and-false-discovery-proportion/README.md): by the same Markov argument, $1/U$ (capped at $1$) is a valid p-value for the null, the form Wasserman, Ramdas and Balakrishnan use for their anytime-valid p-values (arXiv:1912.11436v4, Section 8).

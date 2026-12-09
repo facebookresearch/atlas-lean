@@ -1,16 +1,26 @@
 # Iterative compression
 
-**Iterative compression** solves a vertex-deletion problem on graphs: for a fixed class $\Pi$ of graphs that is closed under taking induced subgraphs and contains the empty graph, a *solution* for $G$ is a vertex set $X$ with $G - X \in \Pi$ (for odd cycle transversal, $\Pi$ is the class of bipartite graphs), and the task is to find one of size at most $k$. Order the vertices $v_1, \dots, v_n$, let $G_i = G[\{v_1, \dots, v_i\}]$, and maintain a solution $X_i$ of size at most $k$ for $G_i$, starting from $X_0 = \emptyset$. Then $X_i \cup \{v_{i+1}\}$ is a solution of size at most $k+1$ for $G_{i+1}$; the **compression step** either turns a size-$(k+1)$ solution into one of size at most $k$ or certifies that none exists, in which case $G$ has none either (Cygan et al., Section 4.1.1).
+Let $\Pi$ be a class of graphs that contains the graph with no vertices and is closed under isomorphism and under taking induced subgraphs. For a simple graph $G$ with vertices $v_1, \dots, v_n$ in a fixed order and a budget $k \in \mathbb{N}$, a *solution* is a vertex set $X$ with $|X| \le k$ and $G - X \in \Pi$. Write $P_i = \{v_1, \dots, v_i\}$. Suppose a *compression step* is given that, for every $i$ and every $Z \subseteq P_i$ with $|Z| = k + 1$ and $G[P_i \setminus Z] \in \Pi$, either returns a set $Y \subseteq P_i$ with $|Y| \le k$ and $G[P_i \setminus Y] \in \Pi$ or correctly reports that no such set exists.
 
-## Proof sketch
+**Iterative compression** starts from $X_0 = \emptyset$ and, for $i = 0, \dots, n - 1$, puts $Z_{i+1} = X_i \cup \{v_{i+1}\}$: if $|Z_{i+1}| \le k$, it takes $X_{i+1} = Z_{i+1}$; otherwise it applies the compression step to $P_{i+1}$ and $Z_{i+1}$, stops if that step reports that no set exists, and takes $X_{i+1}$ to be the returned set otherwise. If it does not stop, its result is $X_n$, a solution for $G$; if it stops, its result is the certificate that $G$ has no solution.
 
-$G_{i+1} - (X_i \cup \{v_{i+1}\}) = G_i - X_i \in \Pi$. If $X$ is a solution for $G$, then $G_{i+1} - (X \cap V(G_{i+1}))$ is an induced subgraph of $G - X$, so $X \cap V(G_{i+1})$ is a solution for $G_{i+1}$ of no larger size. The vertex-deletion form is needed: for a property such as "independent vertex cover", which is preserved under restriction to induced subgraphs, adding $v_{i+1}$ to $X_i$ can break independence.
+## Remarks
 
-## Depends on
+**The source's claims beyond the statement above.**
 
-- [Odd cycle transversal instances](../../../TheoryOfComputation/np-completeness/graph-covering-and-domination/odd-cycle-transversal/odd-cycle-transversal-instance.md)
+> We proceed iteratively. Suppose that for some $i > k$, we have constructed a vertex cover $X_i$ of $G_i$ of size at most $k$. Then in graph $G_{i+1}$, set $Z_{i+1} := X_i \cup \{v_{i+1}\}$ is a vertex cover of size at most $k + 1$. If actually $|Z_{i+1}| \le k$ then we are done: we can simply put $X_{i+1} = Z_{i+1}$ and proceed to the next iteration. Otherwise we have $|Z_{i+1}| = k + 1$, and we need to compress the too large solution.
+
+— M. Cygan, F. V. Fomin, Ł. Kowalik, D. Lokshtanov, D. Marx, M. Pilipczuk, M. Pilipczuk and S. Saurabh, *Parameterized Algorithms*, Section 4.1, p. 79, for Vertex Cover.
+
+> The central idea here is to design an FPT algorithm which for a given $(k + 1)$-sized solution for a problem either compresses it to a solution of size at most $k$ or proves that there is no solution of size at most $k$. This is known as the compression step of the algorithm.
+
+— ibid., Section 4.1, p. 79.
+
+> In order to stop in the case when some intermediate instance turns out to be incompressible, the problem must have the property that the optimum solution size in any intermediate instance is at most the optimum solution size in the whole graph.
+
+— ibid., Section 4.1, pp. 79–80.
 
 ## Sources
 
 - B. Reed, K. Smith and A. Vetta, "Finding Odd Cycle Transversals", Operations Research Letters 32(4), 2004.
-- M. Cygan, F. V. Fomin, L. Kowalik, D. Lokshtanov, D. Marx, M. Pilipczuk, M. Pilipczuk and S. Saurabh, "Parameterized Algorithms", Springer, 2015.
+- M. Cygan, F. V. Fomin, L. Kowalik, D. Lokshtanov, D. Marx, M. Pilipczuk, M. Pilipczuk and S. Saurabh, "Parameterized Algorithms", Springer, 2015, Sections 4.1 and 4.1.1 (pp. 79–80).

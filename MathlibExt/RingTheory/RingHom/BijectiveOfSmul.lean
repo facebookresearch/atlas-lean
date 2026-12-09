@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -37,16 +37,17 @@ public import Mathlib.RingTheory.Ideal.Maps
 
 namespace RingHom
 
-/-- A surjective ring hom `g : S →+* T` that does not change scalar action
-on a nontrivial free `S`-module is bijective.
-
-The kernel of `g` annihilates the module, and a nontrivial free module
-over a commutative ring has zero annihilator. -/
+/-- **A surjection compatible with a free module action is bijective.** Let `S` be a commutative
+ring, `T` a ring, `N` a nontrivial free `S`-module that is also a `T`-module, and `g : S →+* T` a
+surjective ring homomorphism with `g s • n = s • n` for all `s ∈ S` and `n ∈ N`. Then `g` is
+bijective. -/
 public theorem bijective_of_surjective_of_smul_eq {S T N : Type*}
     [CommRing S] [Ring T] [AddCommGroup N] [Module S N] [Module T N]
     [Module.Free S N] [Nontrivial N] (g : S →+* T)
     (hg : ∀ (s : S) (n : N), g s • n = s • n)
     (hsurj : Function.Surjective g) : Function.Bijective g := by
+  -- The kernel of `g` annihilates the module, and a nontrivial free module over a commutative ring
+  -- has zero annihilator.
   refine ⟨?_, hsurj⟩
   rw [injective_iff_ker_eq_bot, eq_bot_iff]
   intro s hs

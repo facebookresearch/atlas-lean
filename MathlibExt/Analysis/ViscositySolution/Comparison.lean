@@ -70,6 +70,62 @@ private theorem contDiff_half_mul_norm_sub_sq (a : ℝ) (c : E) :
     ContDiff ℝ 1 fun y : E => a / 2 * ‖y - c‖ ^ 2 :=
   contDiff_const.mul (contDiff_norm_sq ℝ |>.comp (contDiff_id.sub contDiff_const))
 
+/-- The two viscosity tests at a maximiser of the doubled functional: if `(x, y)` with `x, y ∈ Ω`
+maximises `u x' - v y' - (α/2) ‖x' - y'‖²` over `closure Ω ×ˢ closure Ω`, `u` is a viscosity
+subsolution and `v` a viscosity supersolution of `F = 0` on `Ω`, then
+`F(x, u x, α⟪x - y, ·⟫) ≤ 0 ≤ F(y, v y, α⟪x - y, ·⟫)`. -/
+private theorem tests_of_isMaxOn_doubled {Ω : Set E} {F : E → ℝ → (E →L[ℝ] ℝ) → ℝ}
+    {u v : E → ℝ} {α : ℝ} {x y : E} (hx : x ∈ Ω) (hy : y ∈ Ω)
+    (hmax : IsMaxOn (fun q : E × E => u q.1 - v q.2 - α / 2 * ‖q.1 - q.2‖ ^ 2)
+      (closure Ω ×ˢ closure Ω) (x, y))
+    (hsub : IsViscositySubsolution F Ω u) (hsup : IsViscositySupersolution F Ω v) :
+    F x (u x) (α • innerSL ℝ (x - y)) ≤ 0 ∧ 0 ≤ F y (v y) (α • innerSL ℝ (x - y)) := by
+  constructor
+  · have hφ := hasFDerivAt_half_mul_norm_sub_sq α y x
+    have h := hsub.2 x hx (fun w => α / 2 * ‖w - y‖ ^ 2) (contDiff_half_mul_norm_sub_sq α y) ?_
+    · rwa [hφ.fderiv] at h
+    refine IsMaxOn.isLocalMaxOn fun w hw => ?_
+    have h := hmax (show (w, y) ∈ closure Ω ×ˢ closure Ω from
+      ⟨subset_closure hw, subset_closure hy⟩)
+    change u w - v y - α / 2 * ‖w - y‖ ^ 2 ≤ u x - v y - α / 2 * ‖x - y‖ ^ 2 at h
+    change u w - α / 2 * ‖w - y‖ ^ 2 ≤ u x - α / 2 * ‖x - y‖ ^ 2
+    linarith
+  · have hψ := (hasFDerivAt_half_mul_norm_sub_sq α x y).neg
+    have hder : -(α • innerSL ℝ (y - x)) = α • innerSL ℝ (x - y) := by
+      ext w
+      simp
+      ring
+    have h := hsup.2 y hy (-(fun w : E => α / 2 * ‖w - x‖ ^ 2))
+      (contDiff_half_mul_norm_sub_sq α x).neg ?_
+    · rwa [hψ.fderiv, hder] at h
+    refine IsMinOn.isLocalMinOn fun w hw => ?_
+    have h := hmax (show (x, w) ∈ closure Ω ×ˢ closure Ω from
+      ⟨subset_closure hx, subset_closure hw⟩)
+    change u x - v w - α / 2 * ‖x - w‖ ^ 2 ≤ u x - v y - α / 2 * ‖x - y‖ ^ 2 at h
+    rw [norm_sub_rev x w, norm_sub_rev x y] at h
+    change v y - -(α / 2 * ‖y - x‖ ^ 2) ≤ v w - -(α / 2 * ‖w - x‖ ^ 2)
+    linarith
+
+omit [InnerProductSpace ℝ E] in
+/-- Interiority of a pair with a positive gap: if `Ω` is open, `x, y ∈ closure Ω`,
+`u ≤ v` on `∂Ω`, `0 < δ ≤ u x - v y`, `|u x - u y| < δ / 2` and `|v x - v y| < δ / 2`,
+then `x ∈ Ω` and `y ∈ Ω`. -/
+private theorem mem_of_doubled_gap {Ω : Set E} (hΩ : IsOpen Ω) {u v : E → ℝ} {δ : ℝ} {x y : E}
+    (hxK : x ∈ closure Ω) (hyK : y ∈ closure Ω) (hbdry : ∀ x ∈ frontier Ω, u x ≤ v x)
+    (hgap : δ ≤ u x - v y) (hδ : 0 < δ) (hdu : |u x - u y| < δ / 2)
+    (hdv : |v x - v y| < δ / 2) : x ∈ Ω ∧ y ∈ Ω := by
+  constructor
+  · by_contra hxΩ
+    have hfr : x ∈ frontier Ω := by rw [hΩ.frontier_eq]; exact ⟨hxK, hxΩ⟩
+    have := hbdry x hfr
+    have := (abs_lt.mp hdv).2
+    linarith
+  · by_contra hyΩ
+    have hfr : y ∈ frontier Ω := by rw [hΩ.frontier_eq]; exact ⟨hyK, hyΩ⟩
+    have := hbdry y hfr
+    have := (abs_lt.mp hdu).2
+    linarith
+
 variable [FiniteDimensional ℝ E]
 
 /-- **Comparison principle for `γ u + H(Du) = f(x)`** (Crandall and Lions; Crandall, Ishii and
@@ -153,48 +209,11 @@ theorem le_of_isViscositySubsolution_of_isViscositySupersolution {Ω : Set E} (h
   have hdf : |f x - f y| < γ * δ / 2 :=
     hf' x hxK y hyK (hxy.trans_le ((min_le_right _ _).trans (min_le_right _ _)))
   -- both points are interior
-  have hxΩ : x ∈ Ω := by
-    by_contra hxΩ
-    have hfr : x ∈ frontier Ω := by rw [hΩ.frontier_eq]; exact ⟨hxK, hxΩ⟩
-    have := hbdry x hfr
-    have := (abs_lt.mp hdv).2
-    linarith
-  have hyΩ : y ∈ Ω := by
-    by_contra hyΩ
-    have hfr : y ∈ frontier Ω := by rw [hΩ.frontier_eq]; exact ⟨hyK, hyΩ⟩
-    have := hbdry y hfr
-    have := (abs_lt.mp hdu).2
-    linarith
-  -- the subsolution test at `x`
-  set p : E →L[ℝ] ℝ := α • innerSL ℝ (x - y) with hp
-  have hsubx : γ * u x + H p - f x ≤ 0 := by
-    have hφ := (hasFDerivAt_half_mul_norm_sub_sq α y x).const_add (v y)
-    have h := hsub.2 x hxΩ (fun w => v y + α / 2 * ‖w - y‖ ^ 2)
-      (contDiff_const.add (contDiff_half_mul_norm_sub_sq α y)) ?_
-    · rw [hφ.fderiv] at h
-      exact h
-    refine IsMaxOn.isLocalMaxOn fun w hw => ?_
-    have : Φ (w, y) ≤ Φ q := hqmax (show (w, y) ∈ K ×ˢ K from ⟨subset_closure hw, hyK⟩)
-    simp only [hΦ, ← hx, ← hy] at this
-    change u w - (v y + α / 2 * ‖w - y‖ ^ 2) ≤ u x - (v y + α / 2 * ‖x - y‖ ^ 2)
-    linarith
-  -- the supersolution test at `y`
-  have hsupy : 0 ≤ γ * v y + H p - f y := by
-    have hψ := (hasFDerivAt_half_mul_norm_sub_sq α x y).const_sub (u x)
-    have hder : -(α • innerSL ℝ (y - x)) = p := by
-      ext w
-      simp [hp]
-      ring
-    have h := hsup.2 y hyΩ (fun w => u x - α / 2 * ‖w - x‖ ^ 2)
-      (contDiff_const.sub (contDiff_half_mul_norm_sub_sq α x)) ?_
-    · rw [hψ.fderiv, hder] at h
-      exact h
-    refine IsMinOn.isLocalMinOn fun w hw => ?_
-    have : Φ (x, w) ≤ Φ q := hqmax (show (x, w) ∈ K ×ˢ K from ⟨hxK, subset_closure hw⟩)
-    simp only [hΦ, ← hx, ← hy] at this
-    rw [norm_sub_rev x w, norm_sub_rev x y] at this
-    change v y - (u x - α / 2 * ‖y - x‖ ^ 2) ≤ v w - (u x - α / 2 * ‖w - x‖ ^ 2)
-    linarith
+  obtain ⟨hxΩ, hyΩ⟩ := mem_of_doubled_gap hΩ hxK hyK hbdry (by linarith) hδpos hdu hdv
+  -- the two viscosity tests, with the common gradient `p = α ⟪x - y, ·⟫`
+  set p : E →L[ℝ] ℝ := α • innerSL ℝ (x - y)
+  obtain ⟨hsubx, hsupy⟩ : γ * u x + H p - f x ≤ 0 ∧ 0 ≤ γ * v y + H p - f y :=
+    tests_of_isMaxOn_doubled hxΩ hyΩ hqmax hsub hsup
   -- contradiction: `γ δ ≤ γ (u x - v y) ≤ f x - f y < γ δ / 2`
   have hfxy := (abs_lt.mp hdf).2
   have : γ * δ ≤ γ * (u x - v y) := by
@@ -354,49 +373,11 @@ theorem le_of_isViscositySubsolution_of_isViscositySupersolution_of_proper {Ω :
     hu' x hxK y hyK (hxyd.trans_le ((min_le_left _ _).trans (min_le_left _ _)))
   have hdv : |v x - v y| < δ / 2 :=
     hv' x hxK y hyK (hxyd.trans_le ((min_le_left _ _).trans (min_le_right _ _)))
-  have hxΩ : x ∈ Ω := by
-    by_contra hxΩ
-    have hfr : x ∈ frontier Ω := by rw [hΩ.frontier_eq]; exact ⟨hxK, hxΩ⟩
-    have := hbdry x hfr
-    have := (abs_lt.mp hdv).2
-    linarith
-  have hyΩ : y ∈ Ω := by
-    by_contra hyΩ
-    have hfr : y ∈ frontier Ω := by rw [hΩ.frontier_eq]; exact ⟨hyK, hyΩ⟩
-    have := hbdry y hfr
-    have := (abs_lt.mp hdu).2
-    linarith
+  obtain ⟨hxΩ, hyΩ⟩ := mem_of_doubled_gap hΩ hxK hyK hbdry (by linarith) hδpos hdu hdv
   -- the two viscosity tests, with the common gradient `p = 2α ⟪x - y, ·⟫`
-  set p : E →L[ℝ] ℝ := (2 * α) • innerSL ℝ (x - y) with hp
-  have hsubx : F x (u x) p ≤ 0 := by
-    have hφ := (hasFDerivAt_half_mul_norm_sub_sq (2 * α) y x).const_add (v y)
-    have h := hsub.2 x hxΩ (fun w => v y + (2 * α) / 2 * ‖w - y‖ ^ 2)
-      (contDiff_const.add (contDiff_half_mul_norm_sub_sq (2 * α) y)) ?_
-    · rw [hφ.fderiv] at h
-      exact h
-    refine IsMaxOn.isLocalMaxOn fun w hw => ?_
-    have : Φ (2 * α) (w, y) ≤ Φ (2 * α) (q (2 * α)) :=
-      hqmax (2 * α) (show (w, y) ∈ K ×ˢ K from ⟨subset_closure hw, hyK⟩)
-    simp only [hΦ, ← hx, ← hy] at this
-    change u w - (v y + (2 * α) / 2 * ‖w - y‖ ^ 2) ≤ u x - (v y + (2 * α) / 2 * ‖x - y‖ ^ 2)
-    linarith
-  have hsupy : 0 ≤ F y (v y) p := by
-    have hψ := (hasFDerivAt_half_mul_norm_sub_sq (2 * α) x y).const_sub (u x)
-    have hder : -((2 * α) • innerSL ℝ (y - x)) = p := by
-      ext w
-      simp [hp]
-      ring
-    have h := hsup.2 y hyΩ (fun w => u x - (2 * α) / 2 * ‖w - x‖ ^ 2)
-      (contDiff_const.sub (contDiff_half_mul_norm_sub_sq (2 * α) x)) ?_
-    · rw [hψ.fderiv, hder] at h
-      exact h
-    refine IsMinOn.isLocalMinOn fun w hw => ?_
-    have : Φ (2 * α) (x, w) ≤ Φ (2 * α) (q (2 * α)) :=
-      hqmax (2 * α) (show (x, w) ∈ K ×ˢ K from ⟨hxK, subset_closure hw⟩)
-    simp only [hΦ, ← hx, ← hy] at this
-    rw [norm_sub_rev x w, norm_sub_rev x y] at this
-    change v y - (u x - (2 * α) / 2 * ‖y - x‖ ^ 2) ≤ v w - (u x - (2 * α) / 2 * ‖w - x‖ ^ 2)
-    linarith
+  set p : E →L[ℝ] ℝ := (2 * α) • innerSL ℝ (x - y)
+  obtain ⟨hsubx, hsupy⟩ : F x (u x) p ≤ 0 ∧ 0 ≤ F y (v y) p :=
+    tests_of_isMaxOn_doubled (α := 2 * α) hxΩ hyΩ (hqmax (2 * α)) hsub hsup
   -- properness at `x`, then the structure condition between `y` and `x`
   have hprop := hproper x hxK (u x) (v y) p (by linarith)
   have hγδ : γ * δ ≤ γ * (u x - v y) := mul_le_mul_of_nonneg_left (by linarith) hγ.le
@@ -568,32 +549,8 @@ theorem le_of_isViscositySubsolution_of_isViscositySupersolution_of_structure
     exists_interior_doubled_max hΩ hΩb hu hv hbdry hz hδ le_rfl hρ
   -- Fixing either coordinate gives a quadratic test with the same derivative in both tests.
   let p := α • innerSL ℝ (x - y)
-  have hsubx : F x (u x) p ≤ 0 := by
-    have hφ := hasFDerivAt_half_mul_norm_sub_sq α y x
-    have h := hsub.2 x hx (fun w => α / 2 * ‖w - y‖ ^ 2) (contDiff_half_mul_norm_sub_sq α y) ?_
-    · rwa [hφ.fderiv] at h
-    refine IsMaxOn.isLocalMaxOn fun w hw => ?_
-    have h := hmax (show (w, y) ∈ closure Ω ×ˢ closure Ω from
-      ⟨subset_closure hw, subset_closure hy⟩)
-    change u w - v y - α / 2 * ‖w - y‖ ^ 2 ≤ u x - v y - α / 2 * ‖x - y‖ ^ 2 at h
-    change u w - α / 2 * ‖w - y‖ ^ 2 ≤ u x - α / 2 * ‖x - y‖ ^ 2
-    linarith
-  have hsupy : 0 ≤ F y (v y) p := by
-    have hψ := (hasFDerivAt_half_mul_norm_sub_sq α x y).neg
-    have hder : -(α • innerSL ℝ (y - x)) = p := by
-      ext w
-      simp [p]
-      ring
-    have h := hsup.2 y hy (-(fun w : E => α / 2 * ‖w - x‖ ^ 2))
-      (contDiff_half_mul_norm_sub_sq α x).neg ?_
-    · rwa [hψ.fderiv, hder] at h
-    refine IsMinOn.isLocalMinOn fun w hw => ?_
-    have h := hmax (show (x, w) ∈ closure Ω ×ˢ closure Ω from
-      ⟨subset_closure hx, subset_closure hw⟩)
-    change u x - v w - α / 2 * ‖x - w‖ ^ 2 ≤ u x - v y - α / 2 * ‖x - y‖ ^ 2 at h
-    rw [norm_sub_rev x w, norm_sub_rev x y] at h
-    change v y - -(α / 2 * ‖y - x‖ ^ 2) ≤ v w - -(α / 2 * ‖w - x‖ ^ 2)
-    linarith
+  obtain ⟨hsubx, hsupy⟩ : F x (u x) p ≤ 0 ∧ 0 ≤ F y (v y) p :=
+    tests_of_isMaxOn_doubled hx hy hmax hsub hsup
   have hprop := hproper x (subset_closure hx) (u x) (v y) p (by linarith)
   have hγδ : γ * δ ≤ F y (v y) p - F x (v y) p := by
     linarith [mul_le_mul_of_nonneg_left hgap hγ.le]

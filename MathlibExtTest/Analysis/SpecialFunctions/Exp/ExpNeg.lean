@@ -15,7 +15,8 @@ import Mathlib.Tactic.NormNum
 # Tests for `x exp (-x)` and `1 - exp (-x)`
 
 The strict maximum of `x exp (-x)` at concrete points, the boundary case `x = 1`, the
-small-rate equivalence in limit form, and its inversion.
+small-rate equivalence in limit form, and its inversion; the concavity and convexity of
+`t exp (-2 t)` on either side of its inflection point `1`.
 -/
 
 @[expose] public section
@@ -57,5 +58,14 @@ example : Tendsto (fun N : ℝ => 3 / (1 - Real.exp (-3 / N)) / N) atTop (𝓝 1
 /-- Junk value: with `T = 0` the left side is `0 / 0 = 0`, not equivalent to `N`, so the
 inversion needs `T ≠ 0`. -/
 example (N : ℝ) : (0 : ℝ) / (1 - Real.exp (-0 / N)) = 0 := by simp
+
+/-- `t exp (-2 t)` is concave on `(-∞, 1]` and convex on `[1, ∞)`. -/
+example : ConcaveOn ℝ (Set.Iic 1) (fun t => t * Real.exp (-(2 * t))) ∧
+    ConvexOn ℝ (Set.Ici 1) (fun t => t * Real.exp (-(2 * t))) := by
+  have h : (2 : ℝ) / 2 = 1 := by norm_num
+  have h1 := Real.concaveOn_mul_exp_neg_mul (k := 2) two_pos
+  have h2 := Real.convexOn_mul_exp_neg_mul (k := 2) two_pos
+  rw [h] at h1 h2
+  exact ⟨h1, h2⟩
 
 end MathlibExtTest.Analysis.SpecialFunctions.Exp.ExpNeg
