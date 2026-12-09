@@ -2736,6 +2736,7 @@
   "WantedExt/Physics/LoadingRecordMassAndMomentWanted": {"to": "Physics/fluid-mechanics", "title": "Buoyancy and flotation of a prism"},
   "WantedExt/Physics/LookbackTimeComovingDistanceWanted": {"to": "Physics/physical-cosmology", "title": "The expanding universe", "folder": "expanding-universe"},
   "WantedExt/Physics/MacroscopicDeviationTimeAverageWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Foundations of statistical mechanics"},
+  "WantedExt/Physics/MadelungHydrodynamicFormWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/MagneticDipolePotentialWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
   "WantedExt/Physics/MaxwellHomogeneousLinearMediumWanted": {"to": "Physics/waves-and-acoustics", "title": "Rectangular waveguides"},
   "WantedExt/Physics/MaxwellLorenzGaugeWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrodynamics"},
