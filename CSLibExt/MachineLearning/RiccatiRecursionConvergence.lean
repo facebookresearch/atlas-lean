@@ -541,4 +541,184 @@ theorem isConvergent_sub_gain [DecidableEq σ] {κ : Type*} [Fintype κ] {C : Ma
         ⟨Module.End.mem_eigenspace_iff.2 (by simpa [Matrix.toLin'_apply] using heq), hv.2⟩)
   exact absurd (hL μ hev) (not_lt.2 hge)
 
+-- `Cᵀ C` is positive semidefinite.
+theorem posSemidef_transpose_mul_self' {κ τ : Type*} [Fintype κ] [Finite τ] (C : Matrix κ τ ℝ) :
+    (Cᵀ * C).PosSemidef := by
+  have := Fintype.ofFinite τ
+  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun x => ?_
+  · simp [Matrix.IsHermitian, conjTranspose_eq_transpose_of_trivial, Matrix.transpose_mul]
+  · rw [star_trivial, ← Matrix.mulVec_mulVec, dotProduct_transpose_mulVec']
+    simp only [dotProduct]
+    exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+
+/-! ### Uniqueness among positive semidefinite solutions -/
+
+-- Under detectability of `(C, A)` with `Q = Cᵀ C`, two positive semidefinite solutions of the
+-- algebraic Riccati equation are equal.
+theorem eq_of_fixed [DecidableEq σ] {κ : Type*} [Fintype κ] {C : Matrix κ σ ℝ} (hQ : Q = Cᵀ * C)
+    (hR : R.PosDef) (hdet : IsDetectable C A) {P₁ P₂ : Matrix σ σ ℝ} (hP₁ : P₁.PosSemidef)
+    (hP₂ : P₂.PosSemidef) (hfix₁ : riccatiMap A B Q R P₁ = P₁)
+    (hfix₂ : riccatiMap A B Q R P₂ = P₂) : P₁ = P₂ :=
+  eq_of_isConvergent hR hP₁ hP₂ hfix₁ hfix₂ (isConvergent_sub_gain hQ hR hP₁ hfix₁ hdet)
+    (isConvergent_sub_gain hQ hR hP₂ hfix₂ hdet)
+
+/-! ### Convergence from every positive semidefinite matrix -/
+
+-- The update is monotone in the quadratic-form order on positive semidefinite matrices.
+theorem quad_riccatiMap_le_of_le (hR : R.PosDef) {M₁ M₂ : Matrix σ σ ℝ} (h₁ : M₁.PosSemidef)
+    (h₂ : M₂.PosSemidef) (h : ∀ y, y ⬝ᵥ (M₁ *ᵥ y) ≤ y ⬝ᵥ (M₂ *ᵥ y)) (x : σ → ℝ) :
+    x ⬝ᵥ (riccatiMap A B Q R M₁ *ᵥ x) ≤ x ⬝ᵥ (riccatiMap A B Q R M₂ *ᵥ x) := by
+  have hRT := transpose_eq_of_posSemidef hR.posSemidef
+  calc x ⬝ᵥ (riccatiMap A B Q R M₁ *ᵥ x) ≤
+        bellmanCost A B Q R M₁ x (-(riccatiGain A B R M₂ *ᵥ x)) :=
+        bellmanCost_ge (transpose_eq_of_posSemidef h₁) hRT (posDef_add_of_posSemidef hR h₁) x _
+    _ ≤ bellmanCost A B Q R M₂ x (-(riccatiGain A B R M₂ *ᵥ x)) := by
+        unfold bellmanCost
+        linarith [h (A *ᵥ x + B *ᵥ -(riccatiGain A B R M₂ *ᵥ x))]
+    _ = _ := bellmanCost_neg_gain (transpose_eq_of_posSemidef h₂) hRT
+        (isUnit_det_of_posSemidef hR h₂) x
+
+-- The iterates from a positive semidefinite matrix dominate those from zero.
+theorem quad_riccatiCostToGo_zero_le (hQ : Q.PosSemidef) (hR : R.PosDef) {M₀ : Matrix σ σ ℝ}
+    (hM₀ : M₀.PosSemidef) (k : ℕ) (x : σ → ℝ) :
+    x ⬝ᵥ (riccatiCostToGo A B Q R 0 k *ᵥ x) ≤ x ⬝ᵥ (riccatiCostToGo A B Q R M₀ k *ᵥ x) := by
+  induction k generalizing x with
+  | zero => simpa [riccatiCostToGo] using quad_nonneg hM₀ x
+  | succ k ih =>
+    exact quad_riccatiMap_le_of_le hR (riccatiCostToGo_posSemidef hQ hR Matrix.PosSemidef.zero k)
+      (riccatiCostToGo_posSemidef hQ hR hM₀ k) ih x
+
+-- An upper bound by the fixed gain at a positive semidefinite matrix `P`.
+theorem quad_riccatiCostToGo_le [DecidableEq σ] (hQ : Q.PosSemidef) (hR : R.PosDef)
+    (P : Matrix σ σ ℝ) {M₀ : Matrix σ σ ℝ} (hM₀ : M₀.PosSemidef) (k : ℕ) (x : σ → ℝ) :
+    x ⬝ᵥ (riccatiCostToGo A B Q R M₀ k *ᵥ x) ≤
+      ((A - B * riccatiGain A B R P) ^ k *ᵥ x) ⬝ᵥ
+          (M₀ *ᵥ ((A - B * riccatiGain A B R P) ^ k *ᵥ x)) +
+        ∑ j ∈ Finset.range k, ((A - B * riccatiGain A B R P) ^ j *ᵥ x) ⬝ᵥ
+          ((Q + (riccatiGain A B R P)ᵀ * R * riccatiGain A B R P) *ᵥ
+            ((A - B * riccatiGain A B R P) ^ j *ᵥ x)) := by
+  set K := riccatiGain A B R P
+  set Φ := A - B * K with hΦ
+  set W := Q + Kᵀ * R * K with hW
+  have hRT := transpose_eq_of_posSemidef hR.posSemidef
+  have hstep : ∀ M : Matrix σ σ ℝ, M.PosSemidef → ∀ y, y ⬝ᵥ (riccatiMap A B Q R M *ᵥ y) ≤
+      y ⬝ᵥ (W *ᵥ y) + (Φ *ᵥ y) ⬝ᵥ (M *ᵥ (Φ *ᵥ y)) := by
+    intro M hM y
+    have h := bellmanCost_ge (A := A) (B := B) (Q := Q) (transpose_eq_of_posSemidef hM) hRT
+      (posDef_add_of_posSemidef (B := B) hR hM) y (-(K *ᵥ y))
+    have hAx : A *ᵥ y + B *ᵥ -(K *ᵥ y) = Φ *ᵥ y := by
+      rw [Matrix.mulVec_neg, ← sub_eq_add_neg, Matrix.mulVec_mulVec, ← Matrix.sub_mulVec]
+    unfold bellmanCost at h
+    rw [hAx] at h
+    have hWy : y ⬝ᵥ (W *ᵥ y) = y ⬝ᵥ (Q *ᵥ y) + (K *ᵥ y) ⬝ᵥ (R *ᵥ (K *ᵥ y)) := by
+      rw [hW, Matrix.add_mulVec, dotProduct_add, quad_transpose_mul]
+    have hneg : (-(K *ᵥ y)) ⬝ᵥ (R *ᵥ -(K *ᵥ y)) = (K *ᵥ y) ⬝ᵥ (R *ᵥ (K *ᵥ y)) := by
+      rw [Matrix.mulVec_neg, neg_dotProduct, dotProduct_neg, neg_neg]
+    linarith
+  induction k generalizing x with
+  | zero => simp [riccatiCostToGo]
+  | succ k ih =>
+    have h1 := hstep _ (riccatiCostToGo_posSemidef (A := A) (B := B) hQ hR hM₀ k) x
+    have h2 := ih (Φ *ᵥ x)
+    have hpow : ∀ j : ℕ, Φ ^ j *ᵥ (Φ *ᵥ x) = Φ ^ (j + 1) *ᵥ x := fun j => by
+      rw [Matrix.mulVec_mulVec, ← pow_succ]
+    simp only [hpow] at h2
+    rw [Finset.sum_range_succ']
+    simp only [pow_zero, Matrix.one_mulVec]
+    change x ⬝ᵥ (riccatiMap A B Q R (riccatiCostToGo A B Q R M₀ k) *ᵥ x) ≤ _
+    linarith
+
+-- At a positive semidefinite fixed point, the Lyapunov expansion of its quadratic form.
+theorem quad_eq_lyapunov_sum [DecidableEq σ] (hR : R.PosDef) {P : Matrix σ σ ℝ}
+    (hP : P.PosSemidef) (hfix : riccatiMap A B Q R P = P) (k : ℕ) (x : σ → ℝ) :
+    x ⬝ᵥ (P *ᵥ x) =
+      ((A - B * riccatiGain A B R P) ^ k *ᵥ x) ⬝ᵥ
+          (P *ᵥ ((A - B * riccatiGain A B R P) ^ k *ᵥ x)) +
+        ∑ j ∈ Finset.range k, ((A - B * riccatiGain A B R P) ^ j *ᵥ x) ⬝ᵥ
+          ((Q + (riccatiGain A B R P)ᵀ * R * riccatiGain A B R P) *ᵥ
+            ((A - B * riccatiGain A B R P) ^ j *ᵥ x)) := by
+  have hly := eq_lyapunov_of_fixed hR hP hfix
+  set K := riccatiGain A B R P
+  set Φ := A - B * K
+  set W := Q + Kᵀ * R * K with hW
+  have hstep : ∀ y, y ⬝ᵥ (P *ᵥ y) = (Φ *ᵥ y) ⬝ᵥ (P *ᵥ (Φ *ᵥ y)) + y ⬝ᵥ (W *ᵥ y) := by
+    intro y
+    conv_lhs => rw [hly]
+    rw [hW, Matrix.add_mulVec, Matrix.add_mulVec, Matrix.add_mulVec, dotProduct_add, dotProduct_add,
+      dotProduct_add, quad_transpose_mul]
+    ring
+  induction k generalizing x with
+  | zero => simp
+  | succ k ih =>
+    rw [hstep x, ih (Φ *ᵥ x), Finset.sum_range_succ']
+    simp only [Matrix.mulVec_mulVec, ← pow_succ, pow_zero, Matrix.one_mulVec]
+    ring
+
+-- Along the powers of a convergent matrix, quadratic forms tend to zero.
+theorem tendsto_quad_pow [DecidableEq σ] {X : Matrix σ σ ℝ} (hX : IsConvergent X)
+    (M : Matrix σ σ ℝ) (x : σ → ℝ) :
+    Tendsto (fun k : ℕ => (X ^ k *ᵥ x) ⬝ᵥ (M *ᵥ (X ^ k *ᵥ x))) atTop (𝓝 0) := by
+  have h : Tendsto (fun k : ℕ => X ^ k *ᵥ x) atTop (𝓝 0) := by
+    have hcont : Continuous fun N : Matrix σ σ ℝ => N *ᵥ x :=
+      continuous_id.matrix_mulVec continuous_const
+    have := (hcont.tendsto 0).comp hX.tendsto_pow
+    rw [Matrix.zero_mulVec] at this
+    exact this
+  have hc : Continuous fun y : σ → ℝ => y ⬝ᵥ (M *ᵥ y) :=
+    continuous_id.dotProduct (continuous_const.matrix_mulVec continuous_id)
+  have := (hc.tendsto 0).comp h
+  rw [Matrix.mulVec_zero, dotProduct_zero] at this
+  exact this
+
+omit [Fintype ι] [DecidableEq ι] in
+-- Symmetric matrices whose quadratic forms converge, converge.
+theorem tendsto_of_tendsto_quad {M : ℕ → Matrix σ σ ℝ} {P : Matrix σ σ ℝ}
+    (hM : ∀ k, (M k)ᵀ = M k) (hP : Pᵀ = P)
+    (h : ∀ x, Tendsto (fun k => x ⬝ᵥ (M k *ᵥ x)) atTop (𝓝 (x ⬝ᵥ (P *ᵥ x)))) :
+    Tendsto M atTop (𝓝 P) := by
+  classical
+  let e : σ → σ → ℝ := fun i => Pi.single i 1
+  have hpol : ∀ N : Matrix σ σ ℝ, Nᵀ = N → ∀ i j, N i j =
+      ((e i + e j) ⬝ᵥ (N *ᵥ (e i + e j)) - e i ⬝ᵥ (N *ᵥ e i) - e j ⬝ᵥ (N *ᵥ e j)) / 2 := by
+    intro N hN i j
+    simp only [e, Matrix.mulVec_add, add_dotProduct, dotProduct_add, mulVec_single_one,
+      single_one_dotProduct, col_apply]
+    rw [show N j i = N i j from congrFun (congrFun hN i) j]
+    ring
+  have key : Tendsto (fun k => (fun i j => M k i j : σ → σ → ℝ)) atTop
+      (𝓝 (fun i j => P i j)) := by
+    rw [tendsto_pi_nhds]
+    intro i
+    rw [tendsto_pi_nhds]
+    intro j
+    rw [hpol P hP i j]
+    simp only [hpol (M _) (hM _) i j]
+    exact (((h _).sub (h _)).sub (h _)).div_const 2
+  exact key
+
+-- Under detectability, the iterates from every positive semidefinite matrix converge to the
+-- limit `P` of the iterates from zero.
+theorem tendsto_riccatiCostToGo [DecidableEq σ] {κ : Type*} [Fintype κ] {C : Matrix κ σ ℝ}
+    (hQC : Q = Cᵀ * C) (hR : R.PosDef) (hdet : IsDetectable C A) {P : Matrix σ σ ℝ}
+    (hP : P.PosSemidef) (hfix : riccatiMap A B Q R P = P)
+    (hlim0 : Tendsto (riccatiCostToGo A B Q R 0) atTop (𝓝 P)) {M₀ : Matrix σ σ ℝ}
+    (hM₀ : M₀.PosSemidef) : Tendsto (riccatiCostToGo A B Q R M₀) atTop (𝓝 P) := by
+  have hQ : Q.PosSemidef := hQC ▸ posSemidef_transpose_mul_self' C
+  have hΦ := isConvergent_sub_gain hQC hR hP hfix hdet
+  refine tendsto_of_tendsto_quad
+    (fun k => transpose_eq_of_posSemidef (riccatiCostToGo_posSemidef hQ hR hM₀ k))
+    (transpose_eq_of_posSemidef hP) fun x => ?_
+  have hlow : Tendsto (fun k => x ⬝ᵥ (riccatiCostToGo A B Q R 0 k *ᵥ x)) atTop
+      (𝓝 (x ⬝ᵥ (P *ᵥ x))) :=
+    ((continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const)).tendsto P).comp
+      hlim0
+  have hup := (tendsto_const_nhds (x := x ⬝ᵥ (P *ᵥ x))).add
+    ((tendsto_quad_pow hΦ M₀ x).sub (tendsto_quad_pow hΦ P x))
+  rw [sub_zero, add_zero] at hup
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlow hup
+    (fun k => quad_riccatiCostToGo_zero_le hQ hR hM₀ k x) fun k => ?_
+  have h1 := quad_riccatiCostToGo_le (A := A) (B := B) hQ hR P hM₀ k x
+  have h2 := quad_eq_lyapunov_sum hR hP hfix k x
+  linarith
+
 end CSLibExt.MachineLearning.LinearQuadraticRegulator
