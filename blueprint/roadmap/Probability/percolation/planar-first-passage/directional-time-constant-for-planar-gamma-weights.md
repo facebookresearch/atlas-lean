@@ -1,4 +1,4 @@
-# A directional time-constant norm for planar Gamma weights
+# Directional time-constant norm for planar Gamma weights
 
 On a probability space, give each unoriented nearest-neighbor edge of $\mathbb Z^2$ an independent measurable passage time with Gamma law of shape $a>0$ and rate $b>0$. Index an edge by its lower endpoint and the positive coordinate direction along that edge. Let $T(x,y)$ be the infimum of the sums of the weights along all finite nearest-neighbor walks from $x$ to $y$, counting repeated traversals and allowing a walk of length zero.
 
@@ -18,9 +18,8 @@ Norm laws and nondegeneracy for the deterministic Gamma mean norm, almost-sure l
 
 ## Expansion
 
-Separate the summability of normalized deviations for each lattice direction from the approximation of a fixed real direction and the passage-time comparison at the rounded endpoints. Do not assume a shape theorem or a candidate norm as an input to the claimed existence result.
+Separate the summability of normalized deviations for each lattice direction from the approximation of a fixed real direction and the passage-time comparison at the rounded endpoints. Do not add a shape theorem or a candidate norm to the hypotheses.
 
 ## Sources
 
-- [Named Lean theorem `OAI.GammaFPP.gamma_differentiability`](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/GammaPassage/Differentiability.lean#L19-L27), [time-constant conjunct of its target](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/GammaPassage/Target.lean#L23-L33), and [directional-limit step in the proof](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/OAI/Probability/GammaPassage/ActualTimeConstant.lean#L13-L19).
-- [Comparator configuration](https://github.com/openai/math/blob/fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb/lean/ComparatorChallenges/GammaPassage.json) and [recorded comparator and kernel checks](https://github.com/carlostoledo1891/cert-machine/blob/250a6ce116bcb511254582ec10ee91667dfb8a8c/certs/openai-math-kernel.json), `GammaPassage` entry.
+- Antonio Auffinger, Michael Damron and Jack Hanson, *50 Years of First-Passage Percolation*, American Mathematical Society, University Lecture Series 68 (2017). In the [first author’s copy, dated 8 November 2015](https://sites.math.northwestern.edu/~auffing/FPPSurvey.pdf), see §1.1 (p. 4), (1.1), for the rounding convention, and §2.1 (begins on p. 8), Theorems 2.1, 2.5 and 2.6, for existence and positivity of the time constant. In the paragraph that introduces (2.4), the authors write: “One can extend Theorem 2.1 with a similar proof to arbitrary directions with rational coordinates.” For arbitrary real directions and real times, see the Cox–Durrett shape theorem in §2.3 (begins on p. 15), Theorem 2.16, (2.6)–(2.8): its ball inclusions apply along each ray. The Gamma law has finite second moment and no atom at zero, so it satisfies (2.6) and (2.7).
