@@ -91688,6 +91688,7 @@
 "MathlibExt.Analysis.BoundedAnalyticInfiniteRadialLengthWanted.conjecture": "1926a1e2a554113c",
 "MathlibExt.Analysis.BoundedAnalyticInfiniteRadialLengthWanted.conjecture_refuted": "6b3fdac3d98853f4",
 "MathlibExt.Analysis.BoundedAnalyticInfiniteRadialLengthWanted.radial": "fa077a64d5a13986",
+"MathlibExt.Analysis.BourgainSpaceWanted.bourgainSpace": "d4863bbf91edfe02",
 "MathlibExt.Analysis.BrannanCoefficientAMR22Problem5044Wanted.brannanCoeff": "1e3bc0b882901240",
 "MathlibExt.Analysis.BrannanCoefficientAMR22Problem5044Wanted.brannanOddCoefficientBound": "acb5834d54075286",
 "MathlibExt.Analysis.BrannanCoefficientAMR22Problem5044Wanted.brannanOddCoefficientBound_holds": "eb81bd53d7e638fa",
