@@ -15,18 +15,7 @@ of $k \le n$ hyperplane reflections along anisotropic vectors $u_1, \dots, u_k \
 Moreover:
 
 1. **Determinant parity:** $\det(\varphi) = (-1)^k$, so $\varphi \in \mathrm{SO}(V, Q)$ if and only if $\varphi$ is a product of an even number of hyperplane reflections (at most $2\lfloor n/2 \rfloor$).
-2. **Sharpness:** The bound $k \le n$ is sharp for every $n \ge 0$, attained by $-\mathrm{id}_V$ (which equals the product of the $n$ reflections along any orthogonal basis of $(V, Q)$ and cannot be expressed with fewer than $n$ reflections because $\dim\ker(\mathrm{id}_V - \tau_{u_1}\cdots\tau_{u_k}) \ge n - k$).
-
-## Expansion
-
-Statement prerequisites:
-
-- [Reflection attached to a vector and a linear form](../../../linear-maps-and-duality/linear-reflections/reflections/reflection.md)
-
-Proof prerequisites:
-
-- [Reflection attached to a vector and a linear form](../../../linear-maps-and-duality/linear-reflections/reflections/reflection.md)
-- [Diagonalization of quadratic forms](../../diagonalization-of-quadratic-forms.md)
+2. **Sharpness:** The bound $k \le n$ is sharp for every $n \ge 0$, attained by $-\mathrm{id}_V$ (which equals the product of the $n$ reflections along any orthogonal basis of $(V, Q)$ and cannot be expressed with fewer than $n$ reflections).
 
 ## Sources
 
