@@ -119,7 +119,7 @@ theorem filter_spectrumCandidates {ι : Type*} (widths : Finset ℕ) (d : ℕ) (
 `k` among the chosen word lengths, suppose the positive mass of the query spectrum minus the
 sum of all centroid spectra exceeds `k * d`. Then no label survives the spectrum filter.
 Source: Ghodsi, Liu and Pop (2011), Lemma 1 and “Word-based Filter”, for the group-pruning idea
-with summed spectra (where the paper fixes the centroid and pools unclustered sequences, whereas
+(where the paper fixes the centroid and pools unclustered sequences, whereas
 the blueprint's summed-centroid bound pools candidate centroids on the opposite side); emptiness
 of this multiple-width candidate set is derived here. -/
 theorem spectrumCandidates_eq_empty_of_pool_deficit {ι : Type*} {widths : Finset ℕ} {k d : ℕ}
