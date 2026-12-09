@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.LiabilityThresholdScore
+import Domains.Biology.StatisticalGenetics.LiabilityThresholdScore
 import MathlibExt.Probability.Statistics.GaussianSelection
 
 /-!
