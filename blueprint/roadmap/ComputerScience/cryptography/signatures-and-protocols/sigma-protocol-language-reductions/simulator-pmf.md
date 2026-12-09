@@ -1,5 +1,5 @@
 # Simulator PMF
 
-Run a word simulator with independent uniform bits, whose number is the length of
-`budget u`. Polynomial-time `budget` and `run` give a uniform strict PPT algorithm: the
-coin budget and the running time on every coin string are polynomially bounded.
+For a triple u of bitstrings, let n be the length of the bitstring returned by the budget
+function at u. The simulator distribution is the law of run(u, r), where run is the supplied
+evaluator and r is chosen uniformly from the bitstrings of length n.
