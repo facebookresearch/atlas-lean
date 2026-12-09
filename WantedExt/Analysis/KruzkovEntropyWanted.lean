@@ -51,17 +51,17 @@ exactly when, for every constant `k ∈ ℝ` and every nonnegative test function
 `∫₀ᵀ ∫ (|u - k| ∂ₜφ + sgn(u - k) (F(u) - F(k)) · ∇ₓφ) dx dt ≥ 0`, and the initial
 data is attained in `L¹_loc`: there is a null set `N ⊂ (0, T)` such that for every
 `R > 0`, `∫_{|x| ≤ R} |u(x, t) - u₀(x)| dx → 0` as `t → 0⁺` with `t ∉ N`.
-The null set is named `N` since `E` denotes Euclidean space. The page allows the flux
-`F` to be `C¹` or locally Lipschitz; following `IsIntegralWeakSolution`, only the
-locally Lipschitz case is stated. Space-time is `E (n + 1)` with time first
-(`spacetimePoint`); interior test functions are `IsTestFunctionOn {z | z 0 ∈ Ioo 0 T}`.
-Integrals are Lebesgue integrals, taken to be `0` when the integrand is not integrable.
+Kružkov's Definition 1 assumes continuously differentiable fluxes. Here its autonomous, source-free
+formula is used for every locally Lipschitz flux. Space-time is `E (n + 1)` with time first
+(`spacetimePoint`); interior test functions are `IsTestFunctionOn {z | z 0 ∈ Ioo 0 T}`. Integrals
+are Lebesgue integrals, taken to be `0` when the integrand is not integrable.
 
-Sources: S. N. Kružkov, First order quasilinear equations in several independent
-variables, _Math. USSR-Sb._ 10 (1970), 217–243, Section 2, Definition 1, pp. 222–223
-(https://doi.org/10.1070/SM1970v010n02ABEH002156); C. M. Dafermos, _Hyperbolic
-Conservation Laws in Continuum Physics_, 4th ed., Springer, 2016, Section 6.2,
-pp. 151–153 (https://doi.org/10.1007/978-3-662-49451-6). -/
+Source: S. N. Kružkov, First order quasilinear equations in several independent
+variables, _Math. USSR-Sb._ 10 (1970), 217–243, §2, Definition 1, (2.1)–(2.2), p. 220
+(https://doi.org/10.1070/SM1970v010n02ABEH002156).
+
+Source: C. M. Dafermos, _Hyperbolic Conservation Laws in Continuum Physics_, 4th ed.,
+Springer, 2016, §6.2 (https://doi.org/10.1007/978-3-662-49451-6). -/
 public def_wanted IsKruzkovEntropySolution {n : ℕ} (T : ℝ) (F : ℝ → E n) (u₀ : E n → ℝ)
     (u : E n → ℝ → ℝ) : { P : Prop //
       P ↔ (1 ≤ n ∧
