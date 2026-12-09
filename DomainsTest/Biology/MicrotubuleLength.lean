@@ -7,8 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.MicrotubuleLength
-
+import Domains.Biology.MicrotubuleLength
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
