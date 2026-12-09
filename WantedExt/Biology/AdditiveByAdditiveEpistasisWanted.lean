@@ -13,15 +13,3 @@ public import Domains.Biology.StatisticalGenetics.ExpectedAdditiveFraction
 public import Domains.Biology.AdditiveByAdditiveEpistasis
 
 /-! # Additive-by-additive epistasis and allele frequency -/
-
-@[expose] public section
-
-namespace WantedExt.Biology.AdditiveByAdditiveEpistasisWanted
-
-open Filter
-open scoped BigOperators Topology
-open MathlibExt.Biology.StatisticalGenetics.FisherDecomposition
-open WantedExt.Biology.ExpectedAdditiveFractionWanted
-  (uniformExpectation neutralExpectation neutralNormalizer)
-
-end WantedExt.Biology.AdditiveByAdditiveEpistasisWanted
