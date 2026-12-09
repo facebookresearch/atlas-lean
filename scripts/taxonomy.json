@@ -31990,6 +31990,7 @@
   "WantedExt/Economics/KrugmanCorePeripheryWanted": {"to": "Economics/inventory-transport-and-spatial-models", "title": "Core–periphery model"},
   "WantedExt/Economics/LeontiefInverseSmallerWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/LinearRationalExpectationsSystemWanted": {"to": "Economics/macroeconomic-models", "title": "Dynamic and stochastic macroeconomics"},
+  "WantedExt/Economics/LocalPolynomialRegressionDiscontinuityWanted": {"to": "Economics/econometric-theory", "title": "Program evaluation"},
   "WantedExt/Economics/LogWealthWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/LundbergStockInvestmentWanted": {"to": "Economics/actuarial-mathematics", "title": "Ruin and dividend theory"},
   "WantedExt/Economics/MarkovMultiplicativeProcessWithResetWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
