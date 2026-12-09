@@ -7,4 +7,6 @@ The mean-field description of a large population of leaky integrate-and-fire neu
 - [Population Flux](population-flux.md)
 - [Stationary Profile](stationary-profile.md)
 - [Fokker–Planck equation for a population of leaky integrate-and-fire neurons](fokker-planck-equation-for-a-population-of-leaky-integrate-and-fire-neurons.md)
+- [Ricciardi Transfer](ricciardi-transfer.md)
+- [Is Stationary Population](is-stationary-population.md)
 - [Ricciardi transfer function and self-consistent population rates](ricciardi-transfer-function-and-self-consistent-population-rates.md)
