@@ -193,8 +193,9 @@ theorem advantage_le_sum (H : ℕ → PMF Bool) :
     have := advantage_triangle (H 0) (H n) (H (n + 1))
     linarith
 
-/-- **Hybrid argument, uniform form**: if consecutive hybrids are `ε`-close, the end points are
-`n ε`-close. -/
+/-- **Hybrid argument, uniform form.** Let `H₀, H₁, …` be Boolean-output games and write `Adv(G,H)`
+for the absolute difference between their probabilities of returning true. If `Adv(Hᵢ,Hᵢ₊₁) ≤ ε` for
+every `i < n`, then `Adv(H₀,Hₙ) ≤ nε`. -/
 theorem advantage_le_mul (H : ℕ → PMF Bool) (n : ℕ) {ε : ℝ}
     (h : ∀ i < n, advantage (H i) (H (i + 1)) ≤ ε) : advantage (H 0) (H n) ≤ n * ε := by
   refine (advantage_le_sum H n).trans ?_

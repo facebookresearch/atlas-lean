@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DynamicProgramming/MatrixChain/Correctness.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7fbeb789170a8e19aea98652a8cfca245e77454885b79fbe6db5d71a2df8c39c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "489d7d703d34237ff4586f834c8cce49a924fe9b0b3bed5228c2d3cb75ee3496"}
+  ]
+}
