@@ -28499,7 +28499,7 @@
   "WantedExt/Dynamics/EllipticBilliardEvenSegmentProductsAMR50Problem0008Wanted": {"to": "Dynamics/smooth-dynamics", "title": "Elliptic billiards and Poncelet orbits"},
   "WantedExt/Dynamics/EllipticBilliardOddSegmentSumsAMR50Problem0009Wanted": {"to": "Dynamics/smooth-dynamics", "title": "Elliptic billiards and Poncelet orbits"},
   "WantedExt/Dynamics/EllipticBilliardPonceletShared": {"to": "Dynamics/smooth-dynamics", "title": "Elliptic billiards and Poncelet orbits"},
-  "WantedExt/Dynamics/EpsilonMachineWanted": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Self-organized criticality and multiscale emergence", "folder": "self-organized-criticality-and-emergence"},
+  "MathlibExt/Dynamics/ComputationalMechanics": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Self-organized criticality and multiscale emergence", "folder": "self-organized-criticality-and-emergence"},
   "WantedExt/Dynamics/EquivariantCenterPeriodFunctionAMR46Problem0016Wanted": {"to": "Dynamics/smooth-dynamics", "title": "Period functions and limit cycles of planar systems"},
   "WantedExt/Dynamics/FiniteKuramotoModelWanted": {"to": "Dynamics/smooth-dynamics", "title": "Synchronization and collective motion"},
   "WantedExt/Dynamics/FrantzikinakisProblem17Wanted": {"to": "Dynamics/ergodic-theory", "title": "Multiple ergodic averages and recurrence"},
