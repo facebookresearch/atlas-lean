@@ -20,11 +20,13 @@ where $u^+ = \max(u, 0)$.
 
 Reversing the sign gives the corresponding weak minimum principle for supersolutions $Lu \ge 0$, generalizing the harmonic weak maximum principle to variable-coefficient elliptic operators. In particular, for $c \ge 0$, the classical Dirichlet problem $Lu = f$ in $U$, $u = g$ on $\partial U$ has at most one solution in $C^2(U) \cap C(\overline{U})$. The proof perturbs $u$ by $\varepsilon e^{\lambda x_1}$ for sufficiently large $\lambda > 0$ so that $L(u + \varepsilon e^{\lambda x_1}) < 0$ prevents any strict interior positive maximum, then lets $\varepsilon \to 0^+$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Nondivergence-form second-order uniformly elliptic operator](nondivergence-uniformly-elliptic-operator.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Nondivergence-form second-order uniformly elliptic operator](nondivergence-uniformly-elliptic-operator.md)
 
