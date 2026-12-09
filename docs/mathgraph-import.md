@@ -93,7 +93,8 @@ What a run guarantees:
   are not checked, as its SHA-256 must equal the reviewed digest, which is what
   binds its content. Folder listings, used to place pages and check names, and
   any other file that `sync_wiki.py`, `generate_wiki.py` and Autoform read, such
-  as `mkdocs.yml` and `lake-manifest.json`, are read as those tools read them.
+  as `website/mkdocs.yml` and `lake-manifest.json`, are read as those tools read
+  them.
 - **The worktree is the importer's alone.** The importer assumes an exclusive
   worktree that nothing else changes while it runs. It detects some concurrent
   changes and then refuses or reports an incomplete rollback, but it does not
@@ -425,7 +426,7 @@ would put the page beside the card for an editor to place.
 A folder the importer makes gets a folder page as `generate_wiki` writes one:
 its title, the description of a field or subfield, and the list of its pages and
 folders, in `generate_wiki.subject_tree`'s order whatever the manifest's: a
-field's subfields first, in the taxonomy's order, then its other children, each
+field's or subfield's subfields first, in the taxonomy's order, then its other children, each
 after the siblings whose pages its pages use (`generate_wiki.dependency_order`),
 the rest by title, titles equal up to case by file name. Like `subject_tree`,
 the importer builds the new folders from their children up, so that this order
