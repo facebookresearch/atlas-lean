@@ -13,7 +13,9 @@ public import MathlibExt.CategoryTheory.Abelian.LeftDerived.AcyclicResolution
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.OpDuality
 public import Mathlib.CategoryTheory.Limits.Preserves.Opposites
 
-/- The proof passes to the opposite augmentation and the left-derived acyclic comparison; projective resolutions in the opposite category are constructed locally from injective resolutions. -/
+/- The proof passes to the opposite augmentation and the left-derived acyclic comparison;
+projective resolutions in the opposite category are constructed locally from injective resolutions.
+-/
 
 /-!
 # Right-derived cohomology computed by acyclic resolutions
@@ -40,9 +42,16 @@ variable {D : Type u₂} [Category.{v₂} D] [Abelian D]
 /-- Let `C,D` be abelian, with injective resolutions in `C`, and
 `F : C → D` additive and preserving finite limits. Let
 `ι : X[0] → I` be a quasi-isomorphism of nonnegative cochain complexes
-with `R^(j+1)F(I^q)=0` for every `q,j`. There is a comparison `R^nF(X) ≅ Hⁿ(F(I))` in every degree
-`n`, computing right derivation from the termwise acyclic coaugmented
-complex `I`. -/
+with `R^(j+1)F(I^q)=0` for every `q,j`. In degree `n`, the comparison is
+`(F.rightDerivedOpIso n).app X : R^nF(X) ≅ (L_n(F.op)(X.op)).unop`,
+followed by the unop of the inverse of `L_n(F.op)(X.op) ≅ Hⁿ(F(I)).op`.
+The latter is the left-derived acyclic comparison of `F.op` for the
+augmentation `I.op → X.op[0]` in `Cᵒᵖ`, followed by homology opposite duality.
+More explicitly, writing `K = F(I)`, `eL` for the left-derived comparison,
+and `eH` for the homology comparison with `K.op`, the composite is
+`(F.rightDerivedOpIso n).app X ≪≫ (eL ≪≫ eH ≪≫ K.homologyOp n).unop.symm`.
+This specifies the unnormalized comparison: on an injective resolution,
+its forward map is `σ_n=(-1)^(n(n+1)/2)` times the canonical comparison. -/
 noncomputable def rightDerivedObjIsoHomologyOfAcyclicResolution
     (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F]
     {X : C} (I : CochainComplex C ℕ)

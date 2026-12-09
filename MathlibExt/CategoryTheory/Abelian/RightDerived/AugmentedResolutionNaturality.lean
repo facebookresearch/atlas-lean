@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionComparison
+public import MathlibExt.CategoryTheory.Abelian.RightDerived.NatIso
 
 /-!
 # Naturality of cohomology-to-derived augmented comparisons
@@ -30,10 +31,9 @@ namespace CategoryTheory.Functor
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasInjectiveResolutions C]
 variable {D : Type u'} [Category.{v'} D] [Abelian D]
 
-/-- Let `C,D` be abelian, with injective resolutions in `C`,
-and `F : C → D` additive. For a quasi-isomorphism `ι : X[0] → I`, any map
-`a : I → J` to any injective resolution `J` of `X` with `ι ≫ a = ι_J`
-computes `Hⁿ(F(I)) → R^nF(X)` by `Hⁿ(F(a))` followed by the inverse
+/-- Let `C,D` be abelian, with injective resolutions in `C`, and `F : C → D` additive. For a
+quasi-isomorphism `ι : X[0] → I`, any map `a : I → J` to any injective resolution `J` of `X`
+with `ι ≫ a = ι_J` computes `Hⁿ(F(I)) → R^nF(X)` by `Hⁿ(F(a))` followed by the inverse
 comparison for `J`. -/
 theorem augmentedResolutionToRightDerivedHom_eq_of_injectiveTarget
     (F : C ⥤ D) [F.Additive] {X : C} (I : CochainComplex C ℕ)
@@ -66,10 +66,9 @@ theorem augmentedResolutionToRightDerivedHom_eq_of_injectiveTarget
     (H.map_comp a b)).trans
       ((Category.assoc _ _ _).trans (congrArg (fun q => H.map a ≫ q) h'))
 
-/-- Let `C,D` be abelian, with injective resolutions in `C`,
-and `F : C → D` additive. Let `ι : X[0] → I`, `κ : Y[0] → J` be quasi-isomorphisms.
-If `a : I → J` lies over `f : X → Y`, so `ι ≫ a = f[0] ≫ κ`,
-then `Hⁿ(F(a)) ≫ comparison_J = comparison_I ≫ R^nF(f)`. -/
+/-- Let `C,D` be abelian, with injective resolutions in `C`, and `F : C → D` additive. Let `ι : X[0]
+→ I`, `κ : Y[0] → J` be quasi-isomorphisms. If `a : I → J` lies over `f : X → Y`, so `ι ≫ a =
+f[0] ≫ κ`, then `Hⁿ(F(a)) ≫ comparison_J = comparison_I ≫ R^nF(f)`. -/
 theorem augmentedResolutionToRightDerivedHom_naturality
     (F : C ⥤ D) [F.Additive] {X Y : C} {I J : CochainComplex C ℕ}
     (ι : (CochainComplex.single₀ C).obj X ⟶ I)
@@ -115,6 +114,47 @@ theorem augmentedResolutionToRightDerivedHom_naturality
       Category.assoc _ _ _
     _ = H.map rX.val ≫ (((injectiveResolution X).isoRightDerivedObj F n).inv ≫
         (F.rightDerived n).map f) := congrArg (fun q => H.map rX.val ≫ q) hN.symm
+    _ = _ := (Category.assoc _ _ _).symm
+
+/-- Let `C,D` be abelian, with injective resolutions in `C`, and let `α : F → G` be a natural
+transformation between additive functors. For a coaugmentation quasi-isomorphism `ι : X[0] → K`,
+the induced map `Hⁿ(F(K)) → Hⁿ(G(K))` commutes with the augmented right-derived comparisons and
+the component `Rⁿα(X)`. -/
+theorem augmentedResolutionToRightDerivedHom_naturality_functor
+    {F G : C ⥤ D} [F.Additive] [G.Additive] (α : F ⟶ G)
+    {X : C} (K : CochainComplex C ℕ)
+    (ι : (CochainComplex.single₀ C).obj X ⟶ K) [QuasiIso ι] (n : ℕ) :
+    HomologicalComplex.homologyMap
+        ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)).app K) n ≫
+      G.augmentedResolutionToRightDerivedHom K ι n =
+    F.augmentedResolutionToRightDerivedHom K ι n ≫ (NatTrans.rightDerived α n).app X := by
+  let J := injectiveResolution X
+  let r := augmentedResolutionComparison K ι
+  let H := HomologicalComplex.homologyFunctor D (ComplexShape.up ℕ) n
+  let β := NatTrans.mapHomologicalComplex α (ComplexShape.up ℕ)
+  have hSquare : H.map (β.app K) ≫ H.map ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) =
+      H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫ H.map (β.app J.cocomplex) :=
+    (H.map_comp _ _).symm.trans
+      ((congrArg H.map (β.naturality r.val).symm).trans (H.map_comp _ _))
+  have hLast : H.map (β.app J.cocomplex) ≫ (J.isoRightDerivedObj G n).inv =
+      (J.isoRightDerivedObj F n).inv ≫ (NatTrans.rightDerived α n).app X := by
+    rw [InjectiveResolution.rightDerived_app_eq α J n, Iso.inv_hom_id_assoc]
+  change H.map (β.app K) ≫
+      (H.map ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫
+        (J.isoRightDerivedObj G n).inv) =
+    (H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫
+      (J.isoRightDerivedObj F n).inv) ≫ (NatTrans.rightDerived α n).app X
+  calc
+    _ = (H.map (β.app K) ≫ H.map ((G.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val)) ≫
+        (J.isoRightDerivedObj G n).inv := (Category.assoc _ _ _).symm
+    _ = (H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫
+        H.map (β.app J.cocomplex)) ≫ (J.isoRightDerivedObj G n).inv :=
+      congrArg (fun f => f ≫ (J.isoRightDerivedObj G n).inv) hSquare
+    _ = H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫
+        (H.map (β.app J.cocomplex) ≫ (J.isoRightDerivedObj G n).inv) := Category.assoc _ _ _
+    _ = H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫
+        ((J.isoRightDerivedObj F n).inv ≫ (NatTrans.rightDerived α n).app X) :=
+      congrArg (fun f => H.map ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map r.val) ≫ f) hLast
     _ = _ := (Category.assoc _ _ _).symm
 
 end CategoryTheory.Functor

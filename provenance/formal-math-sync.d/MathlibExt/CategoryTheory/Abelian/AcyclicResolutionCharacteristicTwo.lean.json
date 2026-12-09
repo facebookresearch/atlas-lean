@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "backport": "pending",
+      "disposition": "diverged",
+      "path": "MathlibExt/CategoryTheory/Abelian/AcyclicResolutionCharacteristicTwo.lean",
+      "published_sha256": "4d0cd75b01d4d0cbf370bbd3b55db9d7881332d7970ba43f2ef9829970459747",
+      "rationale": "Extract the nine original functor-facing objectwise torsion corollaries with their exact immutable9a types and proof tokens. The three original preadditive scalar laws and all six mixed-universe clients are retained in the actual public17700 TorsionNormalization module; import that module rather than duplicate its declarations. Preserve all twelve original contracts, arbitrary actual resolutions and maps, computed inverse and connecting boundaries, arbitrary-m homology torsion, independent source/target object and morphism universes, and only the specified objects killed by two. Preserve the full249-line original source in retained history and its authentic9a source record. Remove implementation notes and scoped elaborator options without changing theorem proof tokens.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "36cfda7bfee14656d3ef0a87188465a7874be2a5c8a7a473d2dd432aae01bd21"
+    }
+  ]
+}

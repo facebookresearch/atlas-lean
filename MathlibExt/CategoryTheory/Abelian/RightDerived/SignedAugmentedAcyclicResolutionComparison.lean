@@ -35,9 +35,10 @@ variable {D : Type u'} [Category.{v'} D] [Abelian D]
 /-- Let `C,D` be abelian, with injective resolutions in `C`, and
 `F : C → D` additive and preserving finite limits. Let
 `ι : X[0] → I` be a quasi-isomorphism of nonnegative cochain complexes
-with `R^(j+1)F(I^q)=0` for every `q,j`. Multiplying the source by `σ_n=(-1)^(n(n+1)/2)` corrects the
-acyclic comparison to an isomorphism `R^nF(X) ≅ Hⁿ(F(I))`
-normalized to agree with injective-resolution comparisons. -/
+with `R^(j+1)F(I^q)=0` for every `q,j`. In degree `n`, this is the
+normalization automorphism `σ_n • 𝟙` of `R^nF(X)`, with
+`σ_n=(-1)^(n(n+1)/2)`, followed by the opposite-derived acyclic
+comparison `R^nF(X) ≅ Hⁿ(F(I))`. -/
 def rightDerivedNormalizedAcyclicComparison (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F]
     {X : C} (I : CochainComplex C ℕ) (ι : (CochainComplex.single₀ C).obj X ⟶ I)
     [QuasiIso ι] (hI : ∀ q j : ℕ, IsZero ((F.rightDerived (j + 1)).obj (I.X q))) (n : ℕ) :

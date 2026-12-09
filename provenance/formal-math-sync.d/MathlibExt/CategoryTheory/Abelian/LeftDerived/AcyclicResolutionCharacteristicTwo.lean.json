@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "backport": "pending",
+      "disposition": "diverged",
+      "path": "MathlibExt/CategoryTheory/Abelian/LeftDerived/AcyclicResolutionCharacteristicTwo.lean",
+      "published_sha256": "9da3eb4377a5d21ae09dca41a82eb28c078362baf1c5eb9652911c9495d8d81b",
+      "rationale": "Retain both original left-derived characteristic-two declarations with exact immutable9a types and proof tokens, the same arbitrary projective resolution and augmentation, additive and finite-colimit hypotheses, and independent source/target object and morphism universes. Import the existing three common objectwise scalar laws through the right-facing module. Preserve the full70-line original source in retained history and its authentic9a record. Remove implementation notes and the scoped elaborator option without changing theorem proof tokens.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "801491182a04296f51e452a33163aed9445a2de4aae35516c004437b4c8b22b1"
+    }
+  ]
+}

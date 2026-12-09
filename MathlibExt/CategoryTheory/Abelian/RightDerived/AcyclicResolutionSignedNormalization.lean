@@ -56,7 +56,8 @@ theorem normalizationInjectiveTerms_acyclic {X : C} (J : InjectiveResolution X)
 set_option backward.isDefEq.respectTransparency false in
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive and preserving finite limits, and `J` an
-injective resolution of `X` with `R^(i+1)F(J^q)=0` for every `q,i`. In degree `n`, the forward acyclic comparison on `J` is
+injective resolution of `X` with `R^(i+1)F(J^q)=0` for every `q,i`. In degree `n`, the forward
+acyclic comparison on `J` is
 `σ_n` times the forward canonical injective-resolution comparison,
 where `σ_n` is the triangular normalization sign. -/
 theorem normalizationAcyclicInjective_hom {X : C} (J : InjectiveResolution X)
@@ -113,7 +114,8 @@ theorem normalizationAcyclicInjective_hom {X : C} (J : InjectiveResolution X)
 set_option backward.isDefEq.respectTransparency false in
 /-- Let `C,D` be abelian, with injective resolutions in `C`,
 `F : C → D` additive and preserving finite limits, and `J` an
-injective resolution of `X` with `R^(i+1)F(J^q)=0` for every `q,i`. The forward acyclic comparison equals
+injective resolution of `X` with `R^(i+1)F(J^q)=0` for every `q,i`. The forward acyclic comparison
+equals
 `(-1)^(n(n+1)/2)` times the canonical map
 `R^nF(X) → Hⁿ(F(J))`. -/
 theorem normalizationAcyclicInjective_hom_closed {X : C} (J : InjectiveResolution X)

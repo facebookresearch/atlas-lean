@@ -6,20 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-
 -- Author: @toskua
 module
 public import MathlibExt.CategoryTheory.Abelian.DerivedKilledBy
+public import MathlibExt.CategoryTheory.Preadditive.TorsionNormalization
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.ComputedAcyclicNormalization
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.SignedBoundaryCompatibility
-
-/- Proof implementation note.
-# The original acyclic comparisons on two-torsion coefficients
-
-Only the coefficient object is assumed killed by two. The original target category may contain
-arbitrary abelian groups. The retained acyclic, computed augmented-resolution and injective maps
-remain unchanged.
--/
 
 /-!
 # Acyclic comparisons on objects killed by two
@@ -37,53 +29,10 @@ set_option autoImplicit false
 universe u v u' v'
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Preadditive
 
-namespace CategoryTheory.Preadditive
-variable {C : Type u} [Category.{v} C] [Preadditive C]
-
-/- Proof implementation note.
-The proved triangular normalization acts trivially from an two-torsion object.
--/
-
-/-- In a preadditive category `C`, if `2 • 𝟙 A=0`, every
-map `f : A → B` is fixed by the integer normalization
-scalar `σ_n=(-1)^(n(n+1)/2)` in each degree `n`. -/
-theorem IsKilledBy.normalization_sign_hom_source {A B : C} (hA : IsKilledBy A 2)
-    (f : A ⟶ B) (n : ℕ) :
-    ProjectiveResolution.acyclicResolutionNormalizationSign n • f = f := by
-  rw [ProjectiveResolution.acyclicResolutionNormalizationSign_closed]
-  exact hA.neg_one_pow_zsmul_hom_source f _
-
-/- Proof implementation note.
-The proved triangular normalization acts trivially into an two-torsion object.
--/
-
-/-- In a preadditive category `C`, if `2 • 𝟙 B=0`, every
-map `f : A → B` is fixed by the normalization scalar
-`σ_n=(-1)^(n(n+1)/2)` in every degree `n`. -/
-theorem IsKilledBy.normalization_sign_hom_target {A B : C} (hB : IsKilledBy B 2)
-    (f : A ⟶ B) (n : ℕ) :
-    ProjectiveResolution.acyclicResolutionNormalizationSign n • f = f := by
-  rw [ProjectiveResolution.acyclicResolutionNormalizationSign_closed]
-  exact hB.neg_one_pow_zsmul_hom_target f _
-
-/-- In a preadditive category `C`, an object `A` with
-`2 • 𝟙 A=0` has identity normalization automorphism
-`σ_n • 𝟙 A` in every degree `n`. -/
-theorem IsKilledBy.normalization_iso_eq_refl {A : C} (hA : IsKilledBy A 2) (n : ℕ) :
-    ProjectiveResolution.acyclicResolutionNormalizationIso A n = Iso.refl A := by
-  apply Iso.ext
-  exact hA.normalization_sign_hom_source (𝟙 A) n
-
-end CategoryTheory.Preadditive
-
 namespace CategoryTheory.Functor
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasInjectiveResolutions C]
   {D : Type u'} [Category.{v'} D] [Abelian D]
 variable (F : C ⥤ D) [F.Additive]
-
-/- Proof implementation note.
-Every original right-derived normalization component is the identity in all degrees.
--/
 
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`, and
 let `F : C → D` be additive. If `2 • 𝟙 X=0`, the normalization
@@ -92,11 +41,6 @@ theorem rightDerived_normalizationIso_app_eq_refl {X : C} (hX : IsKilledBy X 2) 
     ((F.rightDerived n).acyclicResolutionNormalizationIso n).app X =
       Iso.refl ((F.rightDerived n).obj X) :=
   (F.rightDerived_obj_isKilledBy hX n).normalization_iso_eq_refl n
-
-set_option backward.isDefEq.respectTransparency false in
-/- Proof implementation note.
-For two-torsion coefficients the corrected and retained acyclic isos coincide.
--/
 
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`, and
 let `F : C → D` be additive and preserve finite limits. Let
@@ -117,11 +61,6 @@ theorem rightDerivedNormalizedAcyclicComparison_eq_retained [PreservesFiniteLimi
   rw [zsmul_comp, Category.id_comp]
   exact (F.rightDerived_obj_isKilledBy hX n).normalization_sign_hom_source _ n
 
-set_option backward.isDefEq.respectTransparency false in
-/- Proof implementation note.
-The SAME retained comparison has the unsigned square for every augmented map.
--/
-
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`, and
 let `F : C → D` be additive and preserve finite limits. Let
 `ι : X[0] → I` be a quasi-isomorphism of nonnegative cochain
@@ -141,11 +80,6 @@ theorem rightDerivedAcyclicComparison_toInjective_of_twoTorsion [PreservesFinite
   have hs := F.rightDerivedAcyclicComparison_toInjective_signed I ι hI J f a h n
   exact hs.trans ((F.rightDerived_obj_isKilledBy hX n).normalization_sign_hom_source _ n)
 
-set_option backward.isDefEq.respectTransparency false in
-/- Proof implementation note.
-On the SAME injective resolution the retained acyclic iso is exactly the iso.
--/
-
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`, and
 let `F : C → D` be additive and preserve finite limits. For an
 injective resolution `J` of `X` with acyclic terms and
@@ -158,11 +92,6 @@ theorem rightDerivedAcyclicComparison_injective_of_twoTorsion [PreservesFiniteLi
       J.isoRightDerivedObj F n := by
   rw [← F.rightDerivedNormalizedAcyclicComparison_eq_retained hX]
   exact F.rightDerivedNormalizedAcyclicComparison_injective J hJ n
-
-set_option backward.isDefEq.respectTransparency false in
-/- Proof implementation note.
-The SAME computed augmented-resolution map is the unsigned inverse of the retained iso.
--/
 
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`, and
 let `F : C → D` be additive and preserve finite limits. Let
@@ -177,11 +106,6 @@ theorem augmentedResolutionToRightDerivedHom_eq_retained_inv_of_twoTorsion
       (F.rightDerivedObjIsoHomologyOfAcyclicResolution I ι hI n).inv := by
   rw [F.augmentedResolutionToRightDerivedHom_eq_signed_retained_inv I ι hI n]
   exact (F.rightDerived_obj_isKilledBy hX n).normalization_sign_hom_target _ n
-
-set_option backward.isDefEq.respectTransparency false in
-/- Proof implementation note.
-The retained and computed maps compose to the identity on two-torsion derivation.
--/
 
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`, and
 let `F : C → D` be additive and preserve finite limits. Let
@@ -198,11 +122,6 @@ theorem augmentedResolutionToRightDerivedHom_retained_composition_of_twoTorsion
       𝟙 ((F.rightDerived n).obj X) := by
   rw [F.augmentedResolutionToRightDerivedHom_eq_retained_inv_of_twoTorsion hX I ι hI n]
   exact Iso.hom_inv_id _
-
-set_option backward.isDefEq.respectTransparency false in
-/- Proof implementation note.
-Retained resolution homology inherits the original coefficient's torsion.
--/
 
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`, and
 let `F : C → D` be additive and preserve finite limits. Let
@@ -226,11 +145,6 @@ theorem rightDerivedConnecting_sign_of_twoTorsion
     ((-1 : ℤ) ^ (n + 1)) • (F.rightDerivedConnecting n).app S =
       (F.rightDerivedConnecting n).app S :=
   (F.rightDerived_obj_isKilledBy hS n).neg_one_pow_zsmul_hom_source _ (n + 1)
-
-set_option backward.isDefEq.respectTransparency false in
-/- Proof implementation note.
-The SAME coefficient connector is unchanged by source and target normalization.
--/
 
 /-- Let `C`, `D` be abelian, with injective resolutions in `C`, and
 let `F : C → D` be additive. For a short exact sequence `S` with

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Preadditive/TorsionNormalization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1e1676a7f4fa06bb2f8f1bd54748a22c0ece5ae4724b6ccf6debae691479e4c9", "rationale": "Extract exactly the three general Preadditive IsKilledBy normalization sign/source, sign/target and identity-iso declarations from MathlibExt/CategoryTheory/Abelian/AcyclicResolutionCharacteristicTwo.lean at the authenticated source revision. Preserve their original theorem types, proof tokens, category/morphism universes, author and license notices. Reuse the canonical Main normalization scalar and KilledBy API; do not import the acyclic derived-resolution implementation. The original full source and all remaining derived-comparison roles are retained in history, with no retirement claim. Genuine mixed modulo-two/modulo-four coefficient clients retain the nonzero inclusion and projection values without imposing characteristic two on the ambient category.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "36cfda7bfee14656d3ef0a87188465a7874be2a5c8a7a473d2dd432aae01bd21"}
+  ]
+}

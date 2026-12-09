@@ -49,11 +49,10 @@ open CategoryTheory CategoryTheory.Limits
 namespace CategoryTheory.Functor.RightDerived
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- Let `C` be abelian, `S : X₁ → X₂ → X₃` short exact, and `H`
-an injective horseshoe for `S`. Suppose a short complex of nonnegative
-cochain complexes `P₁ → P₂ → P₃` has quasi-isomorphisms
-`ι_k : X_k[0] → P_k` whose degree-zero squares commute with `S.f,S.g`.
-There is a map of diagrams `P → H` preserving all three coaugmentations. -/
+/-- Let `C` be abelian, `S : X₁ → X₂ → X₃` short exact, and `H` an injective horseshoe for `S`.
+Suppose a short complex of nonnegative cochain complexes `P₁ → P₂ → P₃` has quasi-isomorphisms
+`ι_k : X_k[0] → P_k` whose degree-zero squares commute with `S.f,S.g`. There is a map of
+diagrams `P → H` preserving all three coaugmentations. -/
 theorem exists_strictAugmentedHorseshoeComparison
     (S : ShortComplex C) (hS : S.ShortExact) (H : HorseshoeData S hS)
     (P : ShortComplex (CochainComplex C ℕ))
@@ -74,7 +73,7 @@ theorem exists_strictAugmentedHorseshoeComparison
     ShortComplex.cochainFlipCoaugmentation_mono ι₁ ι₂ ι₃ hf hg
   have h₀ := ShortComplex.cochainFlipCoaugmentation_exact ι₁ ι₂ ι₃ hf hg
   have hP := ShortComplex.cochainFlip_exact_succ ι₁ ι₂ ι₃
-  have hQ : ∀ n : ℕ, Injective (H.diagram.cochainFlip.X n) := by
+  have hQ : ∀ n : ℕ, Injective (H.diagram.flip.X n) := by
     intro n
     exact @ShortComplex.Splitting.injective C _ _
       ((HomologicalComplex.eval C (ComplexShape.up ℕ) n).mapShortComplex.obj H.diagram)
@@ -87,24 +86,36 @@ theorem exists_strictAugmentedHorseshoeComparison
       (S := S) (P := H.diagram) H.res₁.ι H.res₂.ι H.res₃.ι H.lift_f H.lift_g :=
     ShortComplex.cochainFlipCoaugmentation_f_zero
       (S := S) (P := H.diagram) H.res₁.ι H.res₂.ι H.res₃.ι H.lift_f H.lift_g
-  let b := ShortComplex.cochainUnflipHom a
+  let b := ShortComplex.unflipHom a
   refine ⟨b, ?_, ?_, ?_⟩
-  · apply CochainComplex.coaugmentation_comp_eq_of_f_zero
-      ι₁ H.res₁.ι b.τ₁
+  · apply (CochainComplex.fromSingle₀Equiv H.res₁.cocomplex S.X₁).injective
+    apply Subtype.ext
+    change (ι₁ ≫ b.τ₁).f 0 = H.res₁.ι.f 0
+    rw [HomologicalComplex.comp_f]
+    change ι₁.f 0 ≫ (ShortComplex.unflipHom a).τ₁.f 0 = H.res₁.ι.f 0
+    rw [ShortComplex.unflipHom_τ₁_f]
     have h := congrArg (fun m => (m.f 0).τ₁) ha'
     change (α.f 0).τ₁ ≫ (a.f 0).τ₁ = (κ.f 0).τ₁ at h
     rw [hα₀, hκ₀] at h
     dsimp only [ShortComplex.cochainFlipCoaugmentationZero, ShortComplex.homMk] at h
     exact h
-  · apply CochainComplex.coaugmentation_comp_eq_of_f_zero
-      ι₂ H.res₂.ι b.τ₂
+  · apply (CochainComplex.fromSingle₀Equiv H.res₂.cocomplex S.X₂).injective
+    apply Subtype.ext
+    change (ι₂ ≫ b.τ₂).f 0 = H.res₂.ι.f 0
+    rw [HomologicalComplex.comp_f]
+    change ι₂.f 0 ≫ (ShortComplex.unflipHom a).τ₂.f 0 = H.res₂.ι.f 0
+    rw [ShortComplex.unflipHom_τ₂_f]
     have h := congrArg (fun m => (m.f 0).τ₂) ha'
     change (α.f 0).τ₂ ≫ (a.f 0).τ₂ = (κ.f 0).τ₂ at h
     rw [hα₀, hκ₀] at h
     dsimp only [ShortComplex.cochainFlipCoaugmentationZero, ShortComplex.homMk] at h
     exact h
-  · apply CochainComplex.coaugmentation_comp_eq_of_f_zero
-      ι₃ H.res₃.ι b.τ₃
+  · apply (CochainComplex.fromSingle₀Equiv H.res₃.cocomplex S.X₃).injective
+    apply Subtype.ext
+    change (ι₃ ≫ b.τ₃).f 0 = H.res₃.ι.f 0
+    rw [HomologicalComplex.comp_f]
+    change ι₃.f 0 ≫ (ShortComplex.unflipHom a).τ₃.f 0 = H.res₃.ι.f 0
+    rw [ShortComplex.unflipHom_τ₃_f]
     have h := congrArg (fun m => (m.f 0).τ₃) ha'
     change (α.f 0).τ₃ ≫ (a.f 0).τ₃ = (κ.f 0).τ₃ at h
     rw [hα₀, hκ₀] at h
@@ -135,12 +146,11 @@ variable {D : Type u'} [Category.{v'} D] [Abelian D]
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
-/-- Let `C,D` be abelian, with injective resolutions in `C`, and
-`F : C → D` additive. For short exact `S : X₁ → X₂ → X₃`, let
-`P₁ → P₂ → P₃` have coaugmentation quasi-isomorphisms `X_k[0] → P_k`
-commuting with the two sequence maps in degree zero. If `F(P)` is
-short exact, then its boundary `Hⁿ(F(P₃)) → H^(n+1)(F(P₁))`
-commutes with the comparisons to the right-derived boundary of `S`. -/
+/-- Let `C,D` be abelian, with injective resolutions in `C`, and `F : C → D` additive. For short
+exact `S : X₁ → X₂ → X₃`, let `P₁ → P₂ → P₃` have coaugmentation quasi-isomorphisms `X_k[0] →
+P_k` commuting with the two sequence maps in degree zero. If `F(P)` is short exact, then its
+boundary `Hⁿ(F(P₃)) → H^(n+1)(F(P₁))` commutes with the comparisons to the right-derived
+boundary of `S`. -/
 theorem augmentedResolutionToRightDerivedHom_connecting
     (F : C ⥤ D) [F.Additive]
     (S : ShortComplex C) (hS : S.ShortExact)
@@ -215,12 +225,11 @@ variable {D : Type u'} [Category.{v'} D] [Abelian D]
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
-/-- Let `C,D` be abelian, with injective resolutions in `C`, and
-`F : C → D` additive. Let `R : C → CochainComplex C ℕ` preserve
-zero morphisms and have natural coaugmentation quasi-isomorphisms
-`X[0] → R(X)`. If `S` is short exact and `F(R(S))` is short exact,
-its connecting map commutes with the degree-`n` and degree-`n+1`
-components of the augmented cohomology-to-derived natural transformation. -/
+/-- Let `C,D` be abelian, with injective resolutions in `C`, and `F : C → D` additive. Let `R : C →
+CochainComplex C ℕ` preserve zero morphisms and have natural coaugmentation quasi-isomorphisms
+`X[0] → R(X)`. If `S` is short exact and `F(R(S))` is short exact, its connecting map commutes
+with the degree-`n` and degree-`n+1` components of the augmented cohomology-to-derived natural
+transformation. -/
 theorem augmentedResolutionToRightDerivedNatTrans_connecting
     (F : C ⥤ D) [F.Additive] (R : C ⥤ CochainComplex C ℕ) [R.PreservesZeroMorphisms]
     (ι : ∀ X : C, (CochainComplex.single₀ C).obj X ⟶ R.obj X)
@@ -228,7 +237,8 @@ theorem augmentedResolutionToRightDerivedNatTrans_connecting
     (hmap : ∀ {X Y : C} (f : X ⟶ Y), ι X ≫ R.map f = (CochainComplex.single₀ C).map f ≫ ι Y)
     (S : ShortComplex C) (hS : S.ShortExact)
     (hR : ((S.map R).map (F.mapHomologicalComplex (ComplexShape.up ℕ))).ShortExact) (n : ℕ) :
-    hR.δ n (n + 1) rfl ≫ (F.augmentedResolutionToRightDerivedNatTrans R ι hι hmap (n + 1)).app S.X₁ =
+    hR.δ n (n + 1) rfl ≫
+        (F.augmentedResolutionToRightDerivedNatTrans R ι hι hmap (n + 1)).app S.X₁ =
       (F.augmentedResolutionToRightDerivedNatTrans R ι hι hmap n).app S.X₃ ≫
         (F.rightDerivedConnecting n).app ⟨S, hS⟩ := by
   let := hι S.X₁
