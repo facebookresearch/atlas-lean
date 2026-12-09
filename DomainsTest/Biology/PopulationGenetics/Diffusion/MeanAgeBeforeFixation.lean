@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.MeanAgeBeforeFixation
+import Domains.Biology.PopulationGenetics.Diffusion.MeanAgeBeforeFixation
 import Mathlib.Tactic.NormNum
 
 /-!
