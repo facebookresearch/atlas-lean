@@ -13,3 +13,5 @@ Contracts for an agent whose effort the principal cannot observe: when the first
 - [Under bilateral free disposal a single contract dominates a menu whose working types have a least element](bilateral-free-disposal-single-contract-dominance.md)
 - [Flexible moral hazard](flexible-moral-hazard/README.md)
 - [Robust incentives for teams](robust-team-incentives/README.md)
+- [Wage Contract](wage-contract.md)
+- [Contract Model Data](contract-model-data.md)

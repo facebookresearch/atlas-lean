@@ -21,11 +21,13 @@ for every $\mu' \in \mathcal{M}$. The derivative $c_\mu$ is determined up to an 
 
 Unlike the classical model, where effort moves output within a fixed parametric family, here the agent chooses the whole distribution, and the cost function encodes how hard each distribution is to produce.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the statement introduces every object it uses.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof.
 
