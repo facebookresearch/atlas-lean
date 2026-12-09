@@ -1351,15 +1351,15 @@ private theorem card_tri_ge {n : ℕ} (X Y Z : Finset (Fin n → ZMod 2))
     exact_mod_cast this
   exact false_of_degS_lt X Y Z hXY hXZ hYZ hX0 hY0 S' ht' hS'deg
 
-/-- **Polynomial triangle removal holds in $\mathbb{F}_2^n$.** There are real constants $c > 0$
-and $C > 0$ such that for every natural number $n$, every finite set $A \subseteq \mathbb{F}_2^n$
-and every real number $\varepsilon$ with $0 < \varepsilon \le 1$ the following holds: if every
-triangle-free $B \subseteq A$ misses at least $\varepsilon 2^n$ elements of $A$, then the
-triangle count of $A$ is at least $c \varepsilon^C 4^n$. Here a set $B \subseteq \mathbb{F}_2^n$
-is triangle-free when there are no $x, y \in B$ with $x + y \in B$ (the case $x = y$ is allowed),
-and the triangle count of $A$ is the number of ordered pairs $(x, y) \in A \times A$ with
-$x + y \in A$, so that it divided by $4^n$ is the probability that $x, y, x + y \in A$ for
-independent uniform $x, y \in \mathbb{F}_2^n$.
+/-- **Polynomial triangle removal in 𝔽₂ⁿ, as a statement.** There are real constants $c > 0$ and
+$C > 0$ such that for every natural number $n$, every finite set $A \subseteq \mathbb{F}_2^n$ and
+every real number $\varepsilon$ with $0 < \varepsilon \le 1$ the following holds: if every
+triangle-free $B \subseteq A$ misses at least $\varepsilon 2^n$ elements of $A$, then the triangle
+count of $A$ is at least $c \varepsilon^C 4^n$. Here a set $B \subseteq \mathbb{F}_2^n$ is
+triangle-free when there are no $x, y \in B$ with $x + y \in B$ (the case $x = y$ is allowed), and
+the triangle count of $A$ is the number of ordered pairs $(x, y) \in A \times A$ with $x + y \in A$,
+so that it divided by $4^n$ is the probability that $x, y, x + y \in A$ for independent uniform
+$x, y \in \mathbb{F}_2^n$.
 
 This answers O'Donnell's Problem 14 in the affirmative. Fox and Lovász proved it with the
 essentially tight exponent $C = 1 + 1/(5/3 - \log_2 3) \approx 13.239$.

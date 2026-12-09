@@ -11,11 +11,9 @@ An *aggregation function* is a map $A : V^N \to V$. It is
 - *weakly responsive* if $A(v_1, \dots, v_n)(\varphi) \ne A(v'_1, \dots, v'_n)(\varphi)$ for some profiles and some $\varphi \in Y$;
 - a *dictatorship* if there is $i \in N$ with $A(v_1, \dots, v_n)(\varphi) = v_i(\varphi)$ for all profiles and all $\varphi \in Y$.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None; this page states definitions, which have no proof.
 
