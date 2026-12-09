@@ -8,7 +8,7 @@ There is an infinite finitely presented group in which for every group element $
 
 ## Proof depends on
 
-- [The characteristic-two periodic Steinberg group](characteristic-two-periodic-steinberg-group.md).
+- [An infinite finitely presented periodic Steinberg group, as a statement](characteristic-two-periodic-steinberg-group.md).
 
 ## Proof outline
 
