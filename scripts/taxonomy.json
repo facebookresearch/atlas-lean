@@ -26352,6 +26352,7 @@
   "WantedExt/Biology/SignChangingDiffusionWanted": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
   "WantedExt/Biology/SignCompatibleInternalCycleWanted": {"to": "Biology/systems-biology", "title": "Stochastic mass action, metabolic control and flux balance"},
   "WantedExt/Biology/SignCriterionToricSteadyStatesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Disguised toric locus"},
+  "WantedExt/Biology/SignSplitPositivityWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/SimplicialContagionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/SingleBindingEquilibriumWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Quasi-steady-state binding in cell-free gene expression", "folder": "quasi-steady-state-binding-in-cell-free-gene-expression"},
   "WantedExt/Biology/SingleCausalProfileLikelihoodWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
