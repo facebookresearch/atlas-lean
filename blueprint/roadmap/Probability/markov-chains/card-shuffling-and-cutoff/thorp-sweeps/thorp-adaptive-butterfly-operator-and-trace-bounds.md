@@ -3,10 +3,11 @@
 There are absolute $c,c',C,c_0>0$ such that for all dimensions $d$, all relabelled Specht spaces on $2^d$ slots, and either butterfly orientation, with $L=L(N,k)$,
 
 $$
-\|TT^*\|\le e^{-cL},\qquad
-\operatorname{Tr}((TT^*)^4)\le e^{-c'\log D+CL},\qquad
+\|TT^{\ast}\|\le e^{-cL},\qquad
+\operatorname{Tr}((TT^{\ast})^4)\le e^{-c'\log D+CL},\qquad
 \|T\|\le e^{-c_0(\log D+L)}.
 $$
+
 The trace is unnormalized; the fourth power is of the positive square, not of the unsymmetrized sweep.
 
 ## Depends on
