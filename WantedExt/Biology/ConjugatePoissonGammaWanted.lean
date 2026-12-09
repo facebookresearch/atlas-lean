@@ -31,30 +31,35 @@ def subjectLikelihoodClosedForm {n : ℕ} (α b : ℝ) (c v : Fin n → ℝ)
     (∏ j, (c j * v j) ^ y j) *
     (b + ∑ j, c j * v j) ^ (-((∑ j, y j : ℕ) + α))
 
-/-- **Conjugate Poisson–gamma subject likelihood.** For finitely many cells, let
-`c j = π j * exp (∑ k, x j k * β k)`, with positive library sizes `π j`, and let the
-subject effect have gamma shape `α > 0` and rate `b > 0`. Conditional on the subject effect `ω`
-and the positive cell effects `v j`, the counts are independent Poisson with means `ω * c j * v j`.
-Writing `Y = ∑ j, y j`, integrating out `ω` gives
-`b^α Γ(Y + α) / (Γ(α) ∏ j, y j!) * ∏ j, (c j * v j)^(y j) *
-(b + ∑ j, c j * v j)^(-(Y + α))`. The normalized likelihood times prior density
-is the gamma density with shape `α + Y` and rate `b + ∑ j, c j * v j`.
+/-- **Conjugate Poisson–gamma subject likelihood.** In the [negative binomial gamma mixed
+model](overdispersion-decomposition-in-the-negative-binomial-gamma-mixed-model.md), write the
+negative binomial as a Poisson–gamma mixture:
+$y_{ij} \mid \omega_i, \upsilon_{ij} \sim \mathrm{Poisson}(\omega_i \upsilon_{ij} c_{ij})$ with
+$c_{ij} = \pi_{ij} e^{x_{ij}^T\beta}$ for library sizes $\pi_{ij} > 0$, cell-level
+$\upsilon_{ij} \sim \mathrm{Gamma}(\phi, \phi)$ and subject-level
+$\omega_i \sim \mathrm{Gamma}(\alpha, \lambda)$, all independent, where $\phi, \alpha, \lambda > 0$.
 
-Setting every cell effect to one gives the Poisson–gamma mixed model's negative
-multinomial likelihood. For independent cell effects with gamma shape and rate `ϕ > 0`,
-independent of the subject effect, the full negative binomial–gamma mixed model likelihood
-is the expectation of this closed form over their product gamma law. Its conditional
-negative binomial masses reuse `Domains.Biology.Omics.NBGammaOverdispersion.countKernel`.
-The Poisson products and subject marginal reuse `pooledLik` and `pooledMarginalLik`;
-the posterior is the instance of `pooledPosterior_eq_gammaPDFReal` at exposures `c j * v j`.
-Positive library sizes and conditioned effects are the model's support conditions.
-Empty cell vectors are allowed, giving likelihood one and the prior as posterior.
+**Proposition.** Conditionally on positive cell-level effects
+$\upsilon_i = (\upsilon_{i1}, \dots, \upsilon_{in_i})$, the likelihood of subject $i$'s counts after
+integrating out $\omega_i$ is
 
-Source: L. He, J. Davila-Velderrain, T. S. Sumida, D. A. Hafler, M. Kellis and
-A. M. Kulminski, "NEBULA is a fast negative binomial mixed model for differential or
-co-expression analysis of large-scale multi-subject single-cell data", Communications
-Biology 4, 629 (2021), Methods, "Approximation of marginal likelihood in NEBULA-LN",
-Eqs. (5)–(6), https://doi.org/10.1038/s42003-021-02146-6. -/
+$$\int_0^\infty \prod_{j=1}^{n_i} \frac{e^{-\omega c_{ij}\upsilon_{ij}} (\omega
+c_{ij}\upsilon_{ij})^{y_{ij}}}{y_{ij}!}\, \frac{\lambda^\alpha \omega^{\alpha - 1}
+e^{-\lambda\omega}}{\Gamma(\alpha)}\, d\omega = \frac{\lambda^\alpha\, \Gamma(Y_i +
+\alpha)}{\Gamma(\alpha) \prod_j y_{ij}!} \prod_{j} (c_{ij}\upsilon_{ij})^{y_{ij}}\, \Big(\lambda +
+\sum_j c_{ij}\upsilon_{ij}\Big)^{-(Y_i + \alpha)},$$
+
+where $Y_i = \sum_j y_{ij}$. Moreover, $\omega_i \mid y_i, \upsilon_i \sim$
+$\mathrm{Gamma}\big(\alpha + Y_i,\ \lambda + \sum_j c_{ij}\upsilon_{ij}\big)$. Setting all
+$\upsilon_{ij} = 1$ gives the closed-form (negative multinomial) likelihood of the Poisson gamma
+mixed model; the full NBGMM likelihood is the expectation of this expression over the
+$\upsilon_{ij}$.
+
+Source: L. He, J. Davila-Velderrain, T. S. Sumida, D. A. Hafler, M. Kellis and A. M. Kulminski,
+"NEBULA is a fast negative binomial mixed model for differential or co-expression analysis of
+large-scale multi-subject single-cell data", Communications Biology 4 (2021), Methods "Approximation
+of marginal likelihood in NEBULA-LN", Eqs. (5)–(6), <https://doi.org/10.1038/s42003-021-02146-6>,
+PMCID PMC8155058. -/
 theorem_wanted conjugate_poisson_gamma_subject_likelihood (n d : ℕ)
     (π : Fin n → ℝ) (x : Fin n → Fin d → ℝ) (β : Fin d → ℝ)
     (α : ℝ) (b : ℝ) (ϕ : ℝ) (hπ : ∀ j, 0 < π j) (hα : 0 < α) (hb : 0 < b) (hϕ : 0 < ϕ)
