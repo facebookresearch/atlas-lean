@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.KmerSpectrumEditDistanceBound
+public import CSLibExt.Bioinformatics.KmerSpectrumEditDistanceBound
 import CSLibExt.Algorithms.Lean.DynamicProgramming.AlignmentBridges
 
 /-!
@@ -25,10 +25,10 @@ of the negative mass in the original finite-alphabet statements.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.KmerSpectrumEditDistanceBound
+namespace CSLibExtTest.Bioinformatics.KmerSpectrumEditDistanceBound
 
 open Cslib.Algorithms.Lean Cslib.Bioinformatics.Filtering.KmerSpectrumFilter
-open Domains.Biology.Bioinformatics.KmerSpectrumEditDistanceBound
+open CSLibExt.Bioinformatics.KmerSpectrumEditDistanceBound
 
 private def ac : List (Fin 4) := [0, 1]
 private def centroid : Bool → List (Fin 4)
@@ -86,4 +86,4 @@ example : spectrumCandidates {1, 2} 1 [0, 0]
     (fun b : Bool => if b then [1] else [2]) Finset.univ = ∅ := by
   apply spectrumCandidates_eq_empty_of_pool_deficit (k := 1) <;> decide
 
-end DomainsTest.Biology.Bioinformatics.KmerSpectrumEditDistanceBound
+end CSLibExtTest.Bioinformatics.KmerSpectrumEditDistanceBound
