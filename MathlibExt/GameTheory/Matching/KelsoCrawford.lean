@@ -144,6 +144,24 @@ def IsStrictCore [Fintype W] [DecidableEq F] (μ : W → Option F) (s : W → �
       ((∃ w ∈ A, M.payoff μ s w < M.utility w f (r w)) ∨
         M.profit μ s f < M.product f A - ∑ w ∈ A, r w)
 
+/-- **Core of a Kelso–Crawford market.** An individually rational allocation `(μ, s)` of a
+Kelso–Crawford market with finitely many workers lies in the core if no firm `f`, finite set `A`
+of workers and feasible salaries `r w ∈ S(f, w)` for `w ∈ A` make every member of `{f} ∪ A`
+strictly better off: every `w ∈ A` with `u_w(f, r w)` above her utility under `(μ, s)`
+(`u_w(f', s w)` when assigned to `f'`, her utility of unemployment otherwise), and `f` with
+profit `y_f(A) - ∑_{w ∈ A} r w` above its profit under `(μ, s)`.
+
+Source: introduced here, for the discrete core of A. S. Kelso, Jr. and V. P. Crawford, "Job
+matching, coalition formation, and gross substitutes", Econometrica 50(6) (1982), 1483–1504 (read in
+the copy of the published article posted on Crawford's website), Section 2 (pp. 1486–1488),
+Definition D3, which is stated there for allocations assigning every worker to a firm, with integer
+salaries `r_ij`. -/
+def IsCore [Fintype W] [DecidableEq F] (μ : W → Option F) (s : W → ℝ) : Prop :=
+  M.IsIndividuallyRational μ s ∧
+    ¬ ∃ (f : F) (A : Finset W) (r : W → ℝ), (∀ w ∈ A, r w ∈ M.salaries f w) ∧
+      (∀ w ∈ A, M.payoff μ s w < M.utility w f (r w)) ∧
+      M.profit μ s f < M.product f A - ∑ w ∈ A, r w
+
 end KelsoCrawfordMarket
 
 end MathlibExt.GameTheory.Matching
