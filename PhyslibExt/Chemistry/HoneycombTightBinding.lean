@@ -19,16 +19,26 @@ import Mathlib.Tactic.Linarith
 /-!
 # The honeycomb nearest-neighbour tight-binding model
 
+The nearest-neighbour hopping operator on the planar honeycomb lattice.
+
+## i. Overview
+
 `WantedExt.Physics.honeycombBravais`, `WantedExt.Physics.honeycombBond`,
 `WantedExt.Physics.honeycombSites` and `WantedExt.Physics.honeycombGraph` describe the triangular
 Bravais lattice, its three bond vectors, the two sublattices and their symmetrised bonds.
 
-## Main results
+## ii. Key results
 
 `WantedExt.Physics.honeycomb_tightBinding` proves that, for nearest-neighbour distance `a > 0`
 and real hopping energy `t`, every site has three neighbours and the complex ℓ² hopping operator
 has norm at most `3 |t|`, is self-adjoint, and has Hückel matrices as its finite compressions.
 The operator is constructed from the three involutions exchanging the ends of each bond type.
+
+## iii. Table of contents
+
+A. Lattice sites and bonds; B. The hopping operator; C. The tight-binding theorem.
+
+## iv. References
 
 Source: A. H. Castro Neto, F. Guinea, N. M. R. Peres, K. S. Novoselov and A. K. Geim, *The
 electronic properties of graphene*, Reviews of Modern Physics 81 (2009), 109–162,
@@ -47,6 +57,8 @@ namespace WantedExt.Physics
 
 open PhyslibExt.Chemistry.VariationalPerturbationHuckel
 open scoped lp InnerProductSpace
+
+/-! ## A. Lattice sites and bonds -/
 
 /-- The triangular Bravais lattice `Λ = {m a₁ + n a₂ | m n : ℤ}` of the honeycomb lattice with
 nearest-neighbour distance `a`, spanned by `a₁ = (a / 2) (3, √3)` and `a₂ = (a / 2) (3, -√3)`. -/
@@ -137,6 +149,7 @@ private lemma minus_bond_mem {a : ℝ} {x : ℝ × ℝ}
   have hh := bravais_add hy (bravais_neg (bond_shift a j))
   simpa only [neg_sub, add_sub_assoc] using hh
 
+/-- Add the selected bond vector at a Bravais site and subtract it at any other site. -/
 private noncomputable def swapBond {a : ℝ} (j : Fin 3)
     (v : honeycombSites a) : honeycombSites a := by
   classical
@@ -207,6 +220,7 @@ private lemma neighbor_range {a : ℝ} (ha : 0 < a) (v : honeycombSites a) :
   ext u
   exact adjacency_swap ha v u
 
+/-- For positive bond length, identify the three bond labels with the neighbours of a given site. -/
 private noncomputable def neighborEquiv {a : ℝ} (ha : 0 < a) (v : honeycombSites a) :
     Fin 3 ≃ (honeycombGraph a).neighborSet v :=
   Equiv.ofBijective (fun j => ⟨swapBond j v, (adjacency_swap ha v _).2 ⟨j, rfl⟩⟩)
@@ -215,10 +229,16 @@ private noncomputable def neighborEquiv {a : ℝ} (ha : 0 < a) (v : honeycombSit
         obtain ⟨j, hj⟩ := (adjacency_swap ha v u).1 u.property
         exact ⟨j, Subtype.ext hj⟩⟩
 
+/-- For positive bond length, the permutation of sites that exchanges the ends of the selected
+bonds. -/
 private noncomputable def swapEquiv {a : ℝ} (ha : 0 < a) (j : Fin 3) :
     honeycombSites a ≃ honeycombSites a :=
   (swapBond_involutive ha j).toPerm
 
+/-! ## B. The hopping operator -/
+
+/-- The linear isometry equivalence on complex ℓ² given by precomposition with an index
+permutation. -/
 private noncomputable def permuteL2 {V : Type*} (e : V ≃ V) :
     ℓ²(V, ℂ) ≃ₗᵢ[ℂ] ℓ²(V, ℂ) where
   toFun ψ := ⟨fun v => ψ (e v), memℓp_gen
@@ -234,6 +254,8 @@ private noncomputable def permuteL2 {V : Type*} (e : V ≃ V) :
     congr 1
     exact e.tsum_eq (fun v => ‖ψ v‖ ^ (2 : ℝ))
 
+/-- The bounded linear operator that pulls a wave function back along the selected bond
+permutation. -/
 private noncomputable def bondOperator {a : ℝ} (ha : 0 < a) (j : Fin 3) :
     ℓ²(honeycombSites a, ℂ) →L[ℂ] ℓ²(honeycombSites a, ℂ) :=
   (permuteL2 (swapEquiv ha j)).toLinearIsometry.toContinuousLinearMap
@@ -256,6 +278,7 @@ private lemma bondOperator_selfAdjoint {a : ℝ} (ha : 0 < a) (j : Fin 3) :
     _ = ⟪ψ, bondOperator ha j φ⟫_ℂ :=
       (permuteL2 (swapEquiv ha j)).inner_map_map ψ (permuteL2 (swapEquiv ha j) φ)
 
+/-- The sum of the three bond operators multiplied by the negative of the real hopping energy. -/
 private noncomputable def hoppingOperator {a : ℝ} (ha : 0 < a) (t : ℝ) :
     ℓ²(honeycombSites a, ℂ) →L[ℂ] ℓ²(honeycombSites a, ℂ) :=
   -(t : ℂ) • ∑ j : Fin 3, bondOperator ha j
@@ -318,6 +341,8 @@ private lemma hoppingOperator_entry {a : ℝ} (ha : 0 < a) (t : ℝ)
   simp only [lp.inner_single_left, RCLike.inner_apply,
     hoppingOperator_apply, hsum]
   split_ifs <;> simp
+
+/-! ## C. The tight-binding theorem -/
 
 /-- **The honeycomb nearest-neighbour tight-binding model.** Let `a > 0`, let `Λ` be the
 triangular lattice spanned by `a₁ = (a / 2) (3, √3)` and `a₂ = (a / 2) (3, -√3)`
