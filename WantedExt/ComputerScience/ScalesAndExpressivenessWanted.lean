@@ -32,8 +32,16 @@ inductive ScaleType
   | interval
   | ratio
 
-/-- A specification of measurement recodings and exact graphical expressiveness.
-A scale on `Object` is a function `Object → ℝ`. -/
+/-- Bundled definitions of measurement scales and graphical expressiveness. A scale on a type
+`Object` of objects is a function $\mathrm{Object} \to \mathbb{R}$. For each scale type,
+`admissible` is a subgroup of the permutations of $\mathbb{R}$: all of them for nominal, the
+strictly increasing ones for ordinal, $x \mapsto ax + b$ with $0 < a$ for interval and
+$x \mapsto ax$ with $0 < a$ for ratio, nested from ratio up to nominal. A statement $P$ is
+`permissible` when $P(f \circ s) \leftrightarrow P(s)$, a statistic $T$ is `invariant` when
+$T(f \circ s) = T(s)$, and a real statistic $T$ is `equivariant` when $T(f \circ s) = f(T(s))$, each
+for every scale $s$ and admissible $f$. A set of facts is `expressible` in a language of sentences,
+under a semantics that assigns each sentence its set of encoded facts, when some sentence of the
+language encodes exactly that set. -/
 structure ScaleEncodingDefinitions (Object Value Sentence Fact : Type*) where
   admissible : ScaleType → Subgroup (Equiv.Perm ℝ)
   nominal_eq_top : admissible .nominal = ⊤
@@ -75,13 +83,11 @@ The ordinal definition explicitly requires bijectivity to express the nested-gro
 a strictly increasing real function need not be surjective. Permissibility preserves a statement's
 truth under the same admissible recoding of every value, for every assignment. Statistic invariance
 preserves its output; real-valued location equivariance instead requires the output to be recoded
-by that same transformation. These are separate conventions, not interchangeable conditions.
+by that same transformation.
 
 A language is a set of sentences and its semantics assigns a set of facts to each sentence.
 A target set is expressible exactly when some sentence in the language encodes every target fact
-and no additional fact. This is an abstract semantic definition; it specifies no renderer or
-perceptual effectiveness ranking. The temperature, horizontal-axis and nominal-bar examples
-illustrate the definitions rather than adding required results.
+and no additional fact.
 
 Sources: S. S. Stevens, "On the theory of scales of measurement", Science 103(2684):677–680
 (1946), Table 1 and pp. 678–679, https://doi.org/10.1126/science.103.2684.677;
