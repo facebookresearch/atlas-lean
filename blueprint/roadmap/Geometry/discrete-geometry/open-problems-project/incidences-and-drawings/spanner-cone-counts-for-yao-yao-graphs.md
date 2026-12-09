@@ -2,7 +2,7 @@
 
 **Question as posed (TOPP 70).** For which numbers of sectors $k$ is there a finite $t_k$ such that for every finite planar set $P$, the graph $YY_k(P)$ is a geometric $t_k$-spanner? Uniformity here means independence from $P$ for a fixed $k$, not that the same number must work for all $k$.
 
-The [degree bound](degree-bound-for-yao-yao-graphs.md) is not a stretch bound. The [odd-count counterexamples](odd-yao-yao-graphs-have-unbounded-stretch.md) exclude every fixed odd $k\ge3$ under their convention, and the [large-even theorem](large-even-yao-yao-graphs-are-spanners.md) gives a positive result for even $k\ge84$ under its convention. These two statements are not a classification of all cone counts. In particular, the lower cutoff in the positive theorem does not assert that every smaller even count fails or is unresolved.
+The [degree bound](degree-bound-for-yao-yao-graphs.md) is not a stretch bound. The [odd-count counterexamples](odd-yao-yao-graphs-have-unbounded-stretch.md) exclude every fixed odd $k\ge3$ under their convention, and the [large-even theorem](large-even-yao-yao-spanner-proof/large-even-yao-yao-spanner-theorem.md) gives a positive result for even $k\ge84$ under its convention. These two statements are not a classification of all cone counts. In particular, the lower cutoff in the positive theorem does not assert that every smaller even count fails or is unresolved.
 
 ## Depends on
 

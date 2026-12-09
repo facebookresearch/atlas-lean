@@ -1,14 +1,16 @@
 # A group of order pq with p not dividing q − 1 is cyclic
 
-Let $C_n$ denote a cyclic group of order $n$. Let $p < q$ be primes such that $p$ does not divide $q - 1$, and let $G$ be a group of order $pq$. Then $G$ is cyclic, isomorphic to $C_q \times C_p \cong C_{pq}$.
+Let $C_n$ denote a cyclic group of order $n$. Let $p < q$ be primes such that $p$ does not divide $q - 1$, and let $G$ be a group of order $pq$. Then $G$ is cyclic and is isomorphic both to $C_q \times C_p$ and to $C_{pq}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md), for cyclic groups
 - [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md), for $C_q \times C_p$
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the displayed isomorphisms
 
-## Proof depends on
+Proof prerequisites:
 
 - [The number of Sylow p-subgroups is congruent to 1 modulo p](../sylow-theorems/number-of-sylow-subgroups-is-congruent-to-one.md), for $n_q \equiv 1 \pmod q$ and $n_p \equiv 1 \pmod p$
 - [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](../sylow-theorems/number-of-sylow-subgroups-divides-the-index.md), for $n_q \mid p$ and $n_p \mid q$, which force $n_q = n_p = 1$ when $p \nmid q - 1$

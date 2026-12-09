@@ -6,15 +6,7 @@ $$
 f(r)\le c\,g(cr+b)+b\qquad\text{for all }r\ge0 .
 $$
 
-The functions are **quasi-equivalent**, written $f\sim g$, if $f\prec g$ and $g\prec f$. Quasi-equivalence is an equivalence relation, and $\prec$ induces a partial order, not a total one, on its classes. A growth function $\beta:\mathbb{N}\to\mathbb{N}$ is treated as the generalised growth function $r\mapsto\beta(\lceil r\rceil)$, as in Löh; using $\lfloor r\rfloor$ instead gives a quasi-equivalent function.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+The functions are **quasi-equivalent**, written $f\sim g$, if $f\prec g$ and $g\prec f$. Quasi-equivalence is an equivalence relation, and $\prec$ induces a partial order, not a total one, on its classes. A nondecreasing discrete growth function $\beta:\mathbb{N}\to\mathbb{N}$ is treated as the generalised growth function $r\mapsto\beta(\lceil r\rceil)$, as in Löh; using $\lfloor r\rfloor$ instead gives a quasi-equivalent function.
 
 ## Sources
 

@@ -23,5 +23,5 @@ Asymptotic and variational theory of geometric graph Laplacians on point clouds:
 
 - [Graph Laplacians and Cheeger's inequality](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/README.md): weighted graph Laplacians, positive semidefiniteness, algebraic connectivity, and Hall's spectral drawing theorem.
 - [Laplacian scores of weighted graph signals](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/README.md): normalized and random-walk graph Laplacians and Rayleigh quotients on weighted graphs.
-- [Laplace–Beltrami operator](../../../../Geometry/riemannian-geometry/laplace-beltrami-operator/README.md): smooth Riemannian Laplace–Beltrami operator and its Euclidean flat limit.
+- [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/README.md): smooth Riemannian Laplace–Beltrami operator and its Euclidean flat limit.
 - [Optimal transport](../../../../MeasureTheory/optimal-transport/README.md): Wasserstein distances used to define the $TL^2$ topology comparing discrete and continuum functions.
