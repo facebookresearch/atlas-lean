@@ -1538,6 +1538,7 @@
   "MathlibExt/Geometry/Euclidean/DiscretePompeiuParallelogram": {"to": "Geometry/discrete-geometry", "title": "Discrete Pompeiu Parallelogram"},
   "MathlibExt/Geometry/Euclidean/PolygonalTorus": {"to": "Geometry/discrete-geometry", "title": "Polygonal Torus"},
   "MathlibExt/Geometry/Euclidean/Sphere/ZoneCovering": {"to": "Geometry/packings-and-coverings", "title": "Zone Covering"},
+  "MathlibExt/Geometry/FaryMilnorShared": {"to": "Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves", "title": "Fáry–Milnor theorem"},
   "MathlibExt/Geometry/Manifold/Instances/SphereStereographic": {"to": "Geometry/differential-geometry/differentiable-manifolds", "title": "Sphere Stereographic"},
   "MathlibExt/Geometry/Rotations": {"to": "Geometry/euclidean-geometry", "title": "Rotations"},
   "MathlibExt/LinearAlgebra/FiniteBalance": {"to": "LinearAlgebra/linear-maps-and-duality", "title": "Linear functionals vanishing on the columns of a matrix"},
