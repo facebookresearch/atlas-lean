@@ -765,6 +765,21 @@ private theorem isBlockingChain_of_local {m : ℕ} {c : ℕ → X} (hm : 1 ≤ m
       rw [image_inter_contracts_buyer_last hc hm]
       exact singleton_subset_iff.2 hlast
 
+private theorem reverse_sub {k : ℕ}
+    (hsub : ∀ j < k, (N.iter A j).1 ⊆ (N.iter A (j + 1)).1 ∧
+      ofDual (N.iter A j).2 ⊆ ofDual (N.iter A (j + 1)).2) :
+    ∀ j < k, (N.reverse.iter A j).1 ⊆ (N.reverse.iter A (j + 1)).1 ∧
+      ofDual (N.reverse.iter A j).2 ⊆ ofDual (N.reverse.iter A (j + 1)).2 := by
+  intro j hj
+  rw [reverse_iter, reverse_iter]
+  exact ⟨(hsub j hj).2, (hsub j hj).1⟩
+
+private theorem reverse_net {k : ℕ} (hnet : ∀ j ≤ k, network (N.iter A j) ⊆ A) :
+    ∀ j ≤ k, network (N.reverse.iter A j) ⊆ A := by
+  intro j hj
+  rw [reverse_iter, network_swap]
+  exact hnet j hj
+
 -- A contract with an arrow from its seller and an arrow from its buyer in iterates up to `k + 1`
 -- is in `A`: otherwise the two grown chains together would block `A`.
 private theorem mem_of_arrows (hA : N.IsChainStable A) {k : ℕ}
@@ -774,20 +789,11 @@ private theorem mem_of_arrows (hA : N.IsChainStable A) {k : ℕ}
     {y : X} (hy1 : y ∈ (N.iter A j').1) (hy2 : y ∈ ofDual (N.iter A j).2) : y ∈ A := by
   by_contra hyA
   obtain ⟨t, d, hd0, hlink, hdA, hpair, hlast⟩ := grow hsub hnet j hj y hy2 hyA
-  have hsub' : ∀ j < k, (N.reverse.iter A j).1 ⊆ (N.reverse.iter A (j + 1)).1 ∧
-      ofDual (N.reverse.iter A j).2 ⊆ ofDual (N.reverse.iter A (j + 1)).2 := by
-    intro j hj
-    rw [reverse_iter, reverse_iter]
-    exact ⟨(hsub j hj).2, (hsub j hj).1⟩
-  have hnet' : ∀ j ≤ k, network (N.reverse.iter A j) ⊆ A := by
-    intro j hj
-    rw [reverse_iter, network_swap]
-    exact hnet j hj
   have hy1' : y ∈ ofDual (N.reverse.iter A j').2 := by
     rw [reverse_iter]
     exact hy1
   obtain ⟨u, e, he0, helink, heA, hepair, helast⟩ :=
-    grow (N := N.reverse) hsub' hnet' j' hj' y hy1' hyA
+    grow (N := N.reverse) (reverse_sub hsub) (reverse_net hnet) j' hj' y hy1' hyA
   simp only [reverse_seller, reverse_buyer, reverse_choice, reverse_contracts] at helink hepair
   simp only [reverse_buyer, reverse_choice, reverse_contracts] at helast
   refine hA.2 (u + t + 1) (fun i ↦ if i < u then e (u - i) else d (i - u))
@@ -848,6 +854,189 @@ private theorem mem_of_arrows (hA : N.IsChainStable A) {k : ℕ}
     simp only [(show ¬ u + t + 1 - 1 < u by omega), ↓reduceIte,
       show u + t + 1 - 1 - u = t by omega]
     exact hlast
+
+-- The arrows from buyers persist from the iterate `k` to the iterate `k + 1`.
+private theorem snd_sub (hA : N.IsChainStable A) {k : ℕ}
+    (hsub : ∀ j < k, (N.iter A j).1 ⊆ (N.iter A (j + 1)).1 ∧
+      ofDual (N.iter A j).2 ⊆ ofDual (N.iter A (j + 1)).2)
+    (hnet : ∀ j ≤ k, network (N.iter A j) ⊆ A) :
+    ofDual (N.iter A k).2 ⊆ ofDual (N.iter A (k + 1)).2 := by
+  have hmono : ∀ j ≤ k, A ⊆ (N.iter A j).1 ∧ A ⊆ ofDual (N.iter A j).2 := by
+    intro j hj
+    induction j with
+    | zero => exact ⟨subset_rfl, subset_rfl⟩
+    | succ j ih =>
+      obtain ⟨h1, h2⟩ := ih (by omega)
+      exact ⟨h1.trans (hsub j (by omega)).1, h2.trans (hsub j (by omega)).2⟩
+  intro x hx
+  rw [iter_succ, mem_step_snd]
+  set o := N.buyer x with ho
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · rw [iter_zero] at hx
+    rw [offersTo_iter_zero]
+    have hxo : x ∈ A ∩ N.contracts o := mem_inter.2 ⟨hx, mem_contracts.2 (Or.inr rfl)⟩
+    rw [union_eq_left.2 (singleton_subset_iff.2 hxo), hA.1 o]
+    exact hxo
+  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+  rw [iter_succ, mem_step_snd] at hx
+  by_contra hxc
+  set O := N.offersTo (N.iter A (k' + 1)) o
+  have hsub1 : N.choice o (O ∪ {x}) ⊆ O := by
+    intro w hw
+    rcases mem_union.1 (N.choice_subset o _ hw) with h | h
+    · exact h
+    · rw [mem_singleton] at h
+      exact absurd (h ▸ hw) hxc
+  have hS : N.choice o (O ∪ {x}) = N.choice o O := (N.choice_irc o hsub1 subset_union_left).symm
+  -- The choice from the offers lies in `A`: its contracts have both arrows.
+  have hSA : N.choice o O ⊆ A ∩ N.contracts o := by
+    intro w hw
+    have hwO : w ∈ O := N.choice_subset o O hw
+    have hwc : w ∈ N.choice o (O ∪ {w}) := by
+      rwa [union_eq_left.2 (singleton_subset_iff.2 hwO)]
+    refine mem_inter.2 ⟨?_, N.offersTo_subset_contracts _ o hwO⟩
+    rcases mem_offersTo.1 hwO with ⟨hw1, hwb⟩ | ⟨hw2, hws⟩
+    · have hw2' : w ∈ ofDual (N.iter A (k' + 1 + 1)).2 := by
+        rw [iter_succ, mem_step_snd, hwb]
+        exact hwc
+      exact mem_of_arrows hA hsub hnet le_rfl (by omega) hw1 hw2'
+    · have hw1' : w ∈ (N.iter A (k' + 1 + 1)).1 := by
+        rw [iter_succ, mem_step_fst, hws]
+        exact hwc
+      exact mem_of_arrows hA hsub hnet (by omega) le_rfl hw1' hw2
+  have hAO : A ∩ N.contracts o ⊆ O := by
+    intro w hw
+    obtain ⟨hwA, hwo⟩ := mem_inter.1 hw
+    rcases mem_contracts.1 hwo with hs | hb
+    · exact mem_offersTo.2 (Or.inr ⟨(hmono _ le_rfl).2 hwA, hs⟩)
+    · exact mem_offersTo.2 (Or.inl ⟨(hmono _ le_rfl).1 hwA, hb⟩)
+  have hSeq : N.choice o (O ∪ {x}) = A ∩ N.contracts o := by
+    rw [hS, ← N.choice_irc o hSA hAO, hA.1 o]
+  -- Same-side substitutes, then cross-side complements, back to the iterate `k'`.
+  set U' := (N.iter A k').1 ∩ N.buys o
+  set D' := ofDual (N.iter A k').2 ∩ N.sells o
+  set D := ofDual (N.iter A (k' + 1)).2 ∩ N.sells o
+  set Ab := A ∩ N.buys o
+  have hxB : x ∈ N.buys o := mem_buys.2 rfl
+  have hAo : A ∩ N.contracts o = Ab ∪ A ∩ N.sells o := by
+    rw [contracts_eq_buys_union_sells, inter_union_distrib_left]
+  have hAsD : A ∩ N.sells o ⊆ D := inter_subset_inter_right (hmono _ le_rfl).2
+  have hAbU' : Ab ⊆ U' := inter_subset_inter_right (hmono k' (by omega)).1
+  have hD'D : D' ⊆ D := inter_subset_inter_right (hsub k' (by omega)).2
+  have hsmall : N.choice o (Ab ∪ {x} ∪ D) = A ∩ N.contracts o := by
+    rw [← hSeq]
+    refine N.choice_irc o ?_ ?_
+    · rw [hSeq, hAo]
+      exact union_subset (subset_union_left.trans subset_union_left)
+        (hAsD.trans subset_union_right)
+    · have hO : O = (N.iter A (k' + 1)).1 ∩ N.buys o ∪ D := offersTo_eq _ _
+      rw [hO]
+      intro w
+      simp only [mem_union, mem_singleton]
+      rintro ((h | h) | h)
+      · exact Or.inl (Or.inl (inter_subset_inter_right (hmono _ le_rfl).1 h))
+      · exact Or.inr h
+      · exact Or.inl (Or.inr h)
+  have hfs1 := N.fullSubstitutability' o (Yb := Ab ∪ {x}) (Ybt := U' ∪ {x}) (Ys := D) (Yst := D)
+    (union_subset_union hAbU' subset_rfl)
+    (union_subset inter_subset_right (singleton_subset_iff.2 hxB)) subset_rfl inter_subset_right
+  have hfs4 := N.fullSubstitutability' o (Yb := U' ∪ {x}) (Ybt := U' ∪ {x}) (Ys := D') (Yst := D)
+    subset_rfl (union_subset inter_subset_right (singleton_subset_iff.2 hxB)) hD'D
+    inter_subset_right
+  have hmenu : N.offersTo (N.iter A k') o ∪ {x} = U' ∪ {x} ∪ D' := by
+    rw [offersTo_eq]
+    ext w
+    simp only [mem_union, mem_singleton, U', D']
+    tauto
+  rw [hmenu] at hx
+  have h4 := (mem_inter.1 (hfs4.2.2.2 (mem_inter.2 ⟨hx, hxB⟩))).1
+  have h1 := (mem_inter.1 (hfs1.1 (mem_inter.2 ⟨mem_inter.2 ⟨h4, hxB⟩, by simp⟩))).1
+  rw [hsmall, ← hSeq] at h1
+  exact hxc h1
+
+-- Ostrovsky's induction: the iterates increase and their networks lie within `A`.
+private theorem iter_spec (hA : N.IsChainStable A) (k : ℕ) :
+    (∀ j < k, (N.iter A j).1 ⊆ (N.iter A (j + 1)).1 ∧
+      ofDual (N.iter A j).2 ⊆ ofDual (N.iter A (j + 1)).2) ∧
+    (∀ j ≤ k, network (N.iter A j) ⊆ A) := by
+  induction k with
+  | zero =>
+    refine ⟨fun j hj ↦ absurd hj (Nat.not_lt_zero _), fun j hj ↦ ?_⟩
+    obtain rfl : j = 0 := by omega
+    intro x hx
+    rw [iter_zero] at hx
+    exact (mem_network.1 hx).1
+  | succ k ih =>
+    obtain ⟨hsub, hnet⟩ := ih
+    have hnet1 : network (N.iter A (k + 1)) ⊆ A := fun x hx ↦
+      mem_of_arrows hA hsub hnet le_rfl le_rfl (mem_network.1 hx).1 (mem_network.1 hx).2
+    have hk2 : ofDual (N.iter A k).2 ⊆ ofDual (N.iter A (k + 1)).2 := snd_sub hA hsub hnet
+    have hk1 : (N.iter A k).1 ⊆ (N.iter A (k + 1)).1 := by
+      have := snd_sub (N := N.reverse) (isChainStable_reverse.2 hA) (reverse_sub hsub)
+        (reverse_net hnet)
+      rwa [reverse_iter, reverse_iter] at this
+    refine ⟨fun j hj ↦ ?_, fun j hj ↦ ?_⟩
+    · rcases Nat.lt_or_ge j k with h | h
+      · exact hsub j h
+      · obtain rfl : j = k := by omega
+        exact ⟨hk1, hk2⟩
+    · rcases Nat.lt_or_ge j (k + 1) with h | h
+      · exact hnet j (by omega)
+      · obtain rfl : j = k + 1 := by omega
+        exact hnet1
+
+/- Ostrovsky's Lemma 1 (second part): every chain-stable network is the network of a fixed point
+of `T`. -/
+theorem exists_fixed_network_eq (hA : N.IsChainStable A) : ∃ p, N.step p = p ∧ network p = A := by
+  have hsubk : ∀ k, (N.iter A k).1 ⊆ (N.iter A (k + 1)).1 ∧
+      ofDual (N.iter A k).2 ⊆ ofDual (N.iter A (k + 1)).2 :=
+    fun k ↦ (iter_spec hA (k + 1)).1 k (Nat.lt_succ_self k)
+  have hnetk : ∀ k, network (N.iter A k) ⊆ A := fun k ↦ (iter_spec hA k).2 k le_rfl
+  have hA0 : ∀ k, A ⊆ network (N.iter A k) := by
+    intro k
+    induction k with
+    | zero =>
+      intro x hx
+      rw [iter_zero]
+      exact mem_network.2 ⟨hx, hx⟩
+    | succ k ih =>
+      intro x hx
+      obtain ⟨h1, h2⟩ := mem_network.1 (ih hx)
+      exact mem_network.2 ⟨(hsubk k).1 h1, (hsubk k).2 h2⟩
+  set sz : ℕ → ℕ := fun k ↦ (N.iter A k).1.card + (ofDual (N.iter A k).2).card
+  have hle : ∀ k, sz k ≤ 2 * Fintype.card X := fun k ↦ by
+    have h1 := card_le_univ (N.iter A k).1
+    have h2 := card_le_univ (ofDual (N.iter A k).2)
+    simp only [sz]
+    omega
+  obtain ⟨k, hk⟩ : ∃ k, N.iter A (k + 1) = N.iter A k := by
+    by_contra hne
+    push Not at hne
+    have hgrow : ∀ k, k ≤ sz k := by
+      intro k
+      induction k with
+      | zero => exact Nat.zero_le _
+      | succ k ih =>
+        have hlt : sz k < sz (k + 1) := by
+          obtain ⟨h1, h2⟩ := hsubk k
+          rcases eq_or_ssubset_of_subset h1 with e1 | s1
+          · rcases eq_or_ssubset_of_subset h2 with e2 | s2
+            · exact absurd (Prod.ext e1.symm (congrArg toDual e2).symm) (hne k)
+            · have := card_lt_card s2
+              simp only [sz]
+              rw [e1]
+              omega
+          · have := card_lt_card s1
+            have := card_le_card h2
+            simp only [sz]
+            omega
+        omega
+    have := hgrow (2 * Fintype.card X + 1)
+    have := hle (2 * Fintype.card X + 1)
+    omega
+  refine ⟨N.iter A k, ?_, subset_antisymm (hnetk k) (hA0 k)⟩
+  rw [← iter_succ]
+  exact hk
 
 end Converse
 
