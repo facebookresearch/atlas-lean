@@ -31,3 +31,9 @@ Here "distance at least $d$" is defined with the Pauli operators of [CSS codes](
 - [Distance at least one](has-distance-at-least-one.md)
 
 - [Exact distance via a Pauli witness](is-nkdquantum-code-iff.md)
+
+- [Located Pauli](located-pauli.md)
+
+- [Located Error Space](located-error-space.md)
+
+- [On Qubits](on-qubits.md)
