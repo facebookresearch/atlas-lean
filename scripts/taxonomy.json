@@ -29673,6 +29673,7 @@
   "WantedExt/Physics/CausalSusceptibilityWanted": {"to": "Physics/fields-electromagnetism", "title": "Causality, dispersion relations and electromagnetic scattering", "folder": "causality-and-dispersion-relations"},
   "WantedExt/Physics/CentralPressureLowerBoundWanted": {"to": "Physics/astrophysics", "title": "Stellar structure"},
   "WantedExt/Physics/CircularCouetteFlowWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
+  "WantedExt/Physics/CoherentSourcesIntensityWanted": {"to": "Physics/waves-and-acoustics", "title": "Interference and diffraction"},
   "WantedExt/Physics/CompactifiedClosedStringTDualityWanted": {"to": "Physics/quantum-field-theory", "title": "T-duality of the compactified closed string spectrum"},
   "WantedExt/Physics/ComptonScatteringWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation counting and detector response"},
   "WantedExt/Physics/ControlLyapunovFunctionWanted": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
