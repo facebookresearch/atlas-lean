@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 The rate formulas are adapted from `ComparatorChallenges/B_SphericalCodes.lean`,
 OpenAI, `openai/ten-proofs`, revision `94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`.
-Copyright (c) OpenAI. Licensed under the Apache License, Version 2.0
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
 -/
 
@@ -202,13 +203,11 @@ lemma rowObjectives_nonempty {t : ℝ} (ht : t < 1) : (rowObjectives t).Nonempty
     exact mul_nonneg (le_of_not_gt ht₀) (by positivity))
   nlinarith only [hmul, hbig]
 
-/-- **Single-row rate.** For real `t`, `rowRate t = sInf (rowObjectives t)`. For `t < 1`,
-this is the greatest lower bound of the entropy costs of strictly feasible rows. For `t ≥ 1`,
-no row is feasible: its doubled spectral value is strictly less than one. The value is then
-`0` by Lean's convention for the real infimum of the empty set.
+/-- **Single-row rate.** For real `t`, `rowRate t = sInf (rowObjectives t)`, the real infimum
+of the strictly feasible single-row costs. If no row is feasible, the value is `0` by Lean's
+convention for the real infimum of the empty set.
 
-Source: OpenAI, Ch. 2, §7.2, (90), with the strict cutoff of the cited challenge. The value
-on the empty feasible set is a convention of the formalization. -/
+Source: OpenAI, Ch. 2, §7.2, (90), with the strict cutoff of the cited challenge. -/
 def rowRate (t : ℝ) : ℝ := sInf (rowObjectives t)
 
 /-- **Greatest lower bound of the row costs.** For any real `t < 1`, `rowRate t` is the
@@ -226,11 +225,11 @@ Source: this indexing type is introduced here for the objectives in OpenAI, Ch. 
 inductive LocalizationObjective where
   /-- **Fixed level.** Selects the strict interlaced objective at level `r : ℕ` for localization.
 
-  Source: OpenAI, Ch. 2, §7.1, (89). -/
+  Source: OpenAI, Ch. 2, §7.1, (89), with the strict cutoff of the cited challenge. -/
   | level (r : ℕ)
   /-- **Hierarchy.** Selects the infimum over `r : ℕ` after each level has been localized.
 
-  Source: OpenAI, Ch. 2, §7.1, (89). -/
+  Source: OpenAI, Ch. 2, §7.1, (89), with the strict cutoff of the cited challenge. -/
   | hierarchy
   /-- **Single row.** Selects the two-coordinate row rate for localization.
 
