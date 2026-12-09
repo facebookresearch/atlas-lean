@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Domains.Biology.StationaryCumulants
+public import Domains.Biology.PopulationGenetics.Classical.StationaryCumulants
 
 /-!
 # Stationary cumulants under pure pleiotropy
@@ -17,6 +17,6 @@ public import Domains.Biology.StationaryCumulants
 Selection acts on additive negative log-fitness; the additive trait is neutral.
 
 This module re-exports the proved statement, and the definitions that moved with it, from
-`Domains.Biology.StationaryCumulants`, along with its other imports
+`Domains.Biology.PopulationGenetics.Classical.StationaryCumulants`, along with its other imports
 `Batteries.Util.ProofWanted` and `Mathlib.MeasureTheory.Integral.DominatedConvergence`.
 -/
