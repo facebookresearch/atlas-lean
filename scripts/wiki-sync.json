@@ -197474,6 +197474,7 @@
 "WantedExt.Economics.FenchelYoungWanted.fenchelYoung_inequality_eq_iff": "07397a27c6d1ef2c",
 "WantedExt.Economics.FlowUtilitySingleCrossingWanted.flowUtility_optimalAction_increasing_singleCrossing": "df97546375fcb793",
 "WantedExt.Economics.FrechetEfficienciesWanted.frechetEfficiencies_fixedPoint_iff": "95be9c102d076501",
+"WantedExt.Economics.GeneralBinomialCollateralEconomy.generalBinomialCollateralEconomy": "8f8c42d0785c4a91",
 "WantedExt.Economics.InstrumentValidityWanted.iv_validity": "dff319ad1630cc6a",
 "WantedExt.Economics.LogWealthWanted.gamma": "466251598825f350",
 "WantedExt.Economics.LogWealthWanted.stationary_density": "793829bb1b80a679",

@@ -77,14 +77,6 @@ The conventions at the root are $c_{0^*} = 0$, $J^k_{0^*} = \emptyset$ and $y_{0
 
 The economy is *binomial* if $S(s) = \{sU, sD\}$ for every $s \in S \setminus S_T$. With a single good, a single asset, two dates, no production ($F^h_s = 0$, $Z^h_s = \{0\}$) and noncontingent promises it reduces to the [two-period collateral economy with debt contracts](two-period-collateral-economy-with-debt-contracts.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Fostel and J. Geanakoplos, "Leverage and default in binomial economies: a complete characterization", *Econometrica* 83(6):2191–2229, 2015, <https://doi.org/10.3982/ECTA11618>: Section 4.1, the general binomial model (time and assets, investors and utility (7), production, collateral and contracts, leverage (8)–(10), delivery (11), the budget set and collateral equilibrium), pp. 2215–2218.

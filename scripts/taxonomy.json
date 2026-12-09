@@ -31856,6 +31856,7 @@
   "WantedExt/Economics/FirmWorkerGameWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/FlowUtilitySingleCrossingWanted": {"to": "Economics/information-economics-and-contracts", "title": "Dynamic contracts"},
   "WantedExt/Economics/FrechetEfficienciesWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
+  "WantedExt/Economics/GeneralBinomialCollateralEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Incomplete markets and collateral"},
   "WantedExt/Economics/InstrumentValidityWanted": {"to": "Economics/econometric-theory", "title": "Program evaluation"},
   "WantedExt/Economics/IntegralIdentityWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/LeontiefInverseSmallerWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
