@@ -11,4 +11,4 @@ with an `α`-majority; and (iii) `A''` differs from `A` only in entries that bec
 
 ## Sources
 
-- N. W. Hanson, K. M. Konwar, S. J. Hallam, "LCA*: an entropy-based measure for taxonomic assignment within assembled metagenomes", Bioinformatics 32 (2016) 3535–3542, Section 2.1, Proposition 1 and its proof.
+- after N. W. Hanson, K. M. Konwar, S. J. Hallam, "LCA*: an entropy-based measure for taxonomic assignment within assembled metagenomes", Bioinformatics 32 (2016) 3535–3542, Section 2.1, Proposition 1 and its proof, stated there for any n-tuple of annotations.

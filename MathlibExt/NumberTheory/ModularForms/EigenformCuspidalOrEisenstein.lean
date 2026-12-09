@@ -80,12 +80,13 @@ theorem qCoeff_sub_smul [NeZero N] {k : ℤ} {F G : Type*} [FunLike F ℍ ℂ] [
     ModularForm.qExpansion_smul one_pos h1 a g, map_sub, PowerSeries.coeff_smul, smul_eq_mul]
   rfl
 
-/-- **Eigenforms are cuspidal or Eisenstein.** Let `N ≥ 1`, `k ≥ 1`, `ε` a Dirichlet character mod
-`N`, and assume the decomposition of the forms of type `(k, ε)` into cusp forms and coefficient
-sequences of Eisenstein type (`EisensteinBasis k N ε`). Let `f` be a form of type `(k, ε)` on
-`Γ₀(N)` that is an eigenvector of the Hecke operators `T_p`, `p ∤ N`, with eigenvalues `a_p`. Then
-`f` is a cusp form, or there are Dirichlet characters `ψ`, `φ` with `ψ φ = ε` mod `N` such that
-`a_p = ψ(p) + φ(p) p^{k-1}` for every prime `p ∤ N`.
+/-- **Given an Eisenstein basis, an eigenform is cuspidal or has Eisenstein eigenvalues.** Let
+`N ≥ 1`, `k ≥ 1`, `ε` a Dirichlet character mod `N`, and assume the decomposition of the forms of
+type `(k, ε)` into cusp forms and coefficient sequences of Eisenstein type
+(`EisensteinBasis k N ε`). Let `f` be a form of type `(k, ε)` on `Γ₀(N)` that is an eigenvector of
+the Hecke operators `T_p`, `p ∤ N`, with eigenvalues `a_p`. Then `f` is a cusp form, or there are
+Dirichlet characters `ψ`, `φ` with `ψ φ = ε` mod `N` such that `a_p = ψ(p) + φ(p) p^{k-1}` for every
+prime `p ∤ N`.
 
 The cuspidal and Eisenstein parts of `f` both satisfy the eigen-equations with the eigenvalues
 `a_p`, the cusp forms of type `(k, ε)` being stable under the `T_p`
