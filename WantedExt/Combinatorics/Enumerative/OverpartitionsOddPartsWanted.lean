@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangul
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsDistinctPartsBipartitionEqSumPartitionTriangular
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumDistinctOddPartsTriangular
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumPartsNotTwoModFourTriangular
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumOverpartitionSquare
 
 /-!
 # Linear relations for overpartitions into odd parts (statements)
@@ -51,6 +52,8 @@ Corollary 5 is proved in
 `MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumDistinctOddPartsTriangular`.
 `overpartitionOdd_eq_sum_partsNotTwoModFour_triangular` is proved in
 `MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumPartsNotTwoModFourTriangular`.
+`overpartitionOdd_eq_sum_overpartition_square` is proved in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumOverpartitionSquare`.
 -/
 
 namespace MetaMathlibExt
@@ -85,22 +88,6 @@ public theorem_wanted distinctEvenParts_triangular_recurrence (n : ℕ) :
     ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (j + 1) / 2 ≤ n),
         (-1 : ℤ) ^ ((j + 1) / 2) * (distinctEvenPartsCount (n - j * (j + 1) / 2) : ℤ)
       = if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) then 1 else 0
-
-/-- **Overpartitions into odd parts from overpartitions and squares.** Let $\mathrm{po}(m)$
-be the number of overpartitions of $m$ into odd parts and $\overline{p}(m)$ the number of
-overpartitions of $m$. For every natural number $n$,
-$\mathrm{po}(n) = \sum_k (-1)^k \, \overline{p}(n - 2k^2)$, the sum running over the
-integers $k$ with $2k^2 \le n$.
-
-With the partition function $p$ in place of $\overline{p}$ the identity fails at $n = 1$:
-$\mathrm{po}(1) = 2$ but $p(1) = 1$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 8 (`integers-2026-A60-thm-8`). -/
-public theorem_wanted overpartitionOdd_eq_sum_overpartition_square (n : ℕ) :
-    (overpartitionOddPartsCount n : ℤ) =
-      ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => 2 * k ^ 2 ≤ (n : ℤ)),
-        (-1 : ℤ) ^ k.natAbs * (Nat.card (Nat.Overpartition (n - (2 * k ^ 2).toNat)) : ℤ)
 
 /-- **Overpartitions of odd numbers into odd parts.** Let $\mathrm{po}(m)$ be the number of
 overpartitions of $m$ into odd parts and $\overline{p}(m)$ the number of overpartitions of $m$.
