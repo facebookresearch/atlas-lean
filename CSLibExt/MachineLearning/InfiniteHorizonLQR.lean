@@ -128,6 +128,7 @@ theorem lqrCost_zero_eq_sum (A : Matrix σ σ ℝ) (B : Matrix σ ι ℝ) (Q : M
   simp [lqrCost, lqrStageCost]
 
 omit [DecidableEq ι] in
+-- The stage costs are nonnegative.
 theorem lqrStageCost_nonneg {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q : Matrix σ σ ℝ}
     {R : Matrix ι ι ℝ} (hQ : Q.PosSemidef) (hR : R.PosSemidef) (x₀ : σ → ℝ) (u : ℕ → ι → ℝ)
     (k : ℕ) : 0 ≤ lqrStageCost A B Q R x₀ u k :=
@@ -243,6 +244,7 @@ theorem quad_lqrState_le_tsum {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q :
 /-! ### Optimality on the finite-cost inputs -/
 
 omit [DecidableEq ι] in
+-- An input of finite cost has summable stage costs.
 theorem summable_of_lqrInfiniteCost_lt_top {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ}
     {Q : Matrix σ σ ℝ} {R : Matrix ι ι ℝ} (hQ : Q.PosSemidef) (hR : R.PosSemidef) {x₀ : σ → ℝ}
     {u : ℕ → ι → ℝ} (h : lqrInfiniteCost A B Q R x₀ u < ⊤) :
@@ -251,6 +253,7 @@ theorem summable_of_lqrInfiniteCost_lt_top {A : Matrix σ σ ℝ} {B : Matrix σ
     ENNReal.toReal_ofReal (lqrStageCost_nonneg hQ hR x₀ u k)
 
 omit [DecidableEq ι] in
+-- For summable stage costs, the cost is their real sum.
 theorem lqrInfiniteCost_eq_ofReal_tsum {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ}
     {Q : Matrix σ σ ℝ} {R : Matrix ι ι ℝ} (hQ : Q.PosSemidef) (hR : R.PosSemidef) {x₀ : σ → ℝ}
     {u : ℕ → ι → ℝ} (hs : Summable (lqrStageCost A B Q R x₀ u)) :
@@ -332,6 +335,7 @@ theorem lqrInfiniteCost_eq_iff {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q 
 /-! ### The Stein series -/
 
 omit [Fintype ι] [DecidableEq ι] in
+-- For convergent `Φ`, the Stein series converges.
 theorem summable_steinSeries [DecidableEq σ] {Φ : Matrix σ σ ℝ} (hΦ : IsConvergent Φ)
     (W : Matrix σ σ ℝ) : Summable fun k : ℕ => Φᵀ ^ k * W * Φ ^ k := by
   obtain ⟨C, r, hC, hr0, hr1, hb⟩ := hΦ.exists_abs_pow_le
@@ -419,6 +423,7 @@ theorem eq_steinSeries [DecidableEq σ] {Φ : Matrix σ σ ℝ} (hΦ : IsConverg
   exact sub_eq_zero.1 h0
 
 omit [Fintype ι] [DecidableEq ι] in
+-- For symmetric `W`, the Stein series is symmetric.
 theorem transpose_steinSeries [DecidableEq σ] {Φ W : Matrix σ σ ℝ} (hW : Wᵀ = W) :
     (steinSeries Φ W)ᵀ = steinSeries Φ W := by
   change (∑' k : ℕ, Φᵀ ^ k * W * Φ ^ k)ᵀ = ∑' k : ℕ, Φᵀ ^ k * W * Φ ^ k
