@@ -49,4 +49,4 @@ $\tilde z = \tilde c/(1-\gamma)$ because $0 < \tau < \gamma < 1$; translating $z
 
 - O. Galor and O. Moav, "Natural selection and the origin of economic growth", *Quarterly Journal of Economics* 117(4):1133–1191, 2002, <https://doi.org/10.1162/003355302320935007>:
     - Section II.E: Lemma 2 and the argument after it;
-    - Section III.B: equation (4) for potential income, equation (11), Lemmas 3 and 4 with their proofs, and the value of $\grave x(0, 0)$ after Assumption A4.
+    - Section II.B: equation (4) for potential income; Section II.D: equation (11); Section III.B: Lemmas 3 and 4 with their proofs, and the value of $\grave x(0, 0)$ after Assumption A4.

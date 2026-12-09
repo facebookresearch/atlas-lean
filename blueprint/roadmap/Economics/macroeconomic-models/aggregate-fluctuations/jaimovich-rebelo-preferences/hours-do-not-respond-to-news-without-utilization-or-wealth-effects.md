@@ -25,4 +25,4 @@ None.
 
 ## Sources
 
-- N. Jaimovich and S. Rebelo, "Can news about the future drive the business cycle?", *American Economic Review* 99(4):1097–1118, 2009, <https://doi.org/10.1257/aer.99.4.1097>, Section I, equations (3)–(6), and Section II.A, equations (13)–(15) and the paragraph after (15).
+- N. Jaimovich and S. Rebelo, "Can news about the future drive the business cycle?", *American Economic Review* 99(4):1097–1118, 2009, <https://doi.org/10.1257/aer.99.4.1097>, Section I, equations (3)–(6), and Section II, equations (13)–(14), and Section II.A, equation (15) and the paragraph after (15).

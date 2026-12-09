@@ -38,4 +38,4 @@ None.
 
 ## Sources
 
-- O. Galor and O. Moav, "Natural selection and the origin of economic growth", *Quarterly Journal of Economics* 117(4):1133–1191, 2002, <https://doi.org/10.1162/003355302320935007>, Section III.A–B, equations (12)–(22), and Appendix 1, Lemma 7 (printed pp.1156–1160, 1183).
+- O. Galor and O. Moav, "Natural selection and the origin of economic growth", *Quarterly Journal of Economics* 117(4):1133–1191, 2002, <https://doi.org/10.1162/003355302320935007>, Sections II.E–III.B, equations (12)–(22), and Appendix 1, Lemma 7 (printed pp.1156–1160, 1183).

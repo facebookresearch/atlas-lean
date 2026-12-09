@@ -26,4 +26,4 @@ None.
 
 - O. Blanchard and J. Galí, "Real wage rigidities and the New Keynesian model", *Journal of Money, Credit and Banking* 39(s1):35–65, 2007, <https://doi.org/10.1111/j.1538-4616.2007.00015.x>:
     - Section 1: equations (2)–(14), in particular (12) and (14);
-    - Section 2.1: equations (15)–(17).
+    - Section 2: equation (15); Section 2.1: equations (16)–(17).
