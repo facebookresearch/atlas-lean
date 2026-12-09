@@ -35,27 +35,25 @@ the edge inequalities below do not assume an affine gap-opening penalty.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.POAGapHeuristic
+namespace Cslib.Bioinformatics.Alignment.POAGapHeuristicAStar
 
 open Cslib.Bioinformatics.Alignment.POAGapHeuristic Relation
 
 variable {V α K : Type*} {m : ℕ} {G : POAGraph V α} {Q : Fin m → α}
 variable {s t z : V × ℕ} {op : Edit}
 
-/-- For a POA DAG with decidable vertex equality, query length `m` and state `(v,i)`, use
-`dMin G v - 1` and `dMax G v - 1` in Definition 1 when `v` is not the sink; at the sink return
-`m - i`. Subtraction is truncated at zero. In a finite DAG, if `v` reaches the sink, the two
-edge lengths are attained. At a non-sink `v`, subtracting one then omits the final sentinel edge.
-The resulting estimate bounds the indel count of every completion in a finite POA DAG. -/
+/-- For a POA DAG with decidable vertex equality, query length $m$ and state $(v,i)$, use
+one less than `dMin G v` and one less than `dMax G v` in Definition 1 when $v$ is not the
+sink; at the sink return $m-i$. Subtraction is truncated at zero. At a non-sink $v$,
+subtracting one omits the final sentinel edge. -/
 noncomputable def remainingIndels [DecidableEq V] (G : POAGraph V α) (m : ℕ) (s : V × ℕ) : ℕ :=
   minRemainingIndels G s.1 s.2 m (dMin G s.1 - 1) (dMax G s.1 - 1)
 
 variable [Semiring K] [PartialOrder K]
 
-/-- For a POA DAG with decidable vertex equality, query length `m`, state `s` and nonnegative
+/-- For a POA DAG with decidable vertex equality, query length $m$, state $s$ and nonnegative
 mismatch and linear gap penalties in a partially ordered semiring, multiply `remainingIndels`
-by the gap penalty (Definition 2). If the DAG is finite and the semiring is ordered, this product
-is a lower bound on the cost of every completion from `s`, with zero cost per match. -/
+by the gap penalty (Definition 2). -/
 noncomputable def remainingGapCost [DecidableEq V] (G : POAGraph V α) (m : ℕ) (c : CostParams K)
     (s : V × ℕ) : K := remainingIndels G m s * c.gapCost
 
@@ -436,4 +434,4 @@ theorem alignmentAStar_optimal [Finite V] [DecidableEq V] (c : CostParams ℕ)
 
 end Search
 
-end Domains.Biology.Bioinformatics.POAGapHeuristic
+end Cslib.Bioinformatics.Alignment.POAGapHeuristicAStar
