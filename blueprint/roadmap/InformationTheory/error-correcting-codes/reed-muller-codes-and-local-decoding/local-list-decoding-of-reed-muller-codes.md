@@ -6,16 +6,14 @@ $$1 + \frac{1}{Q}\Bigl(\frac{q\, a\, (Q - 1)}{(\mu - D)^2} + \frac{Q(Q - 1)(D - 
 
 points $x$. The selected candidate's value at the decoding point can be computed from the interpolant by Newton (Hensel) iteration without root finding whenever the root is simple.
 
-## Proof sketch
+## Expansion
 
-A line through $x$ and $z$ contains $q$ points of which a pairwise-independent number agree with $p$; Chebyshev's inequality bounds the lines with fewer than $D$ agreements by the first term. On good lines Sudan's interpolant $Q$ is divisible by $Y - p|_{\text{line}}$, and the cofactor vanishes at the advice point only for at most $D - d$ parameters, which gives the second term after averaging over $z$. When the root is simple, $\partial Q/\partial Y \ne 0$ there, so Newton iteration lifts the advice value to the whole line.
-
-## Depends on
+Statement prerequisites:
 
 - [Minimum distance of q-ary Reed-Muller codes](minimum-distance-of-q-ary-reed-muller-codes.md)
 - [Weighted degree bound](../list-decoding/weighted-deg-le.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Guruswami–Sudan list decoding](../list-decoding/exists-interpolant-dvd.md)
 - [Reed–Solomon codes are list decodable up to the Johnson radius](../list-decoding/card-le-of-agree-ge.md)

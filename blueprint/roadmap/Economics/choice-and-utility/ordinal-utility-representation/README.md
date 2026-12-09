@@ -15,3 +15,9 @@
 ## Sources
 
 - J. Levin and P. Milgrom, *Introduction to Choice Theory*, Stanford Econ 202 notes (2004): §4 (Definition 5, Proposition 3).
+
+- [Indiff iff eq](indiff-iff-eq.md)
+
+- [Strict Pref iff lt](strict-pref-iff-lt.md)
+
+- [Exists utility iff](exists-utility-iff.md)

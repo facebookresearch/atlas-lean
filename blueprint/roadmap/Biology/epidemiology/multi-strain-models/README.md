@@ -5,6 +5,8 @@ Transmission models with several competing pathogen strains or variants: co-colo
 - [Multi-strain co-colonization SIS model](multi-strain-co-colonization-sis-model/README.md)
 - [Multi-strain diffusive SIS model](multi-strain-diffusive-sis-model/README.md)
 - [Two-strain competition with delayed cross-immunity](two-strain-competition-with-delayed-cross-immunity/README.md)
+- [Derived Frequency](derived-frequency.md)
+- [Regression Log Likelihood](regression-log-likelihood.md)
 - [Two-variant logistic replacement and the selection coefficient](two-variant-logistic-replacement-and-the-selection-coefficient.md)
 - [Competitive exclusion of viral variants](competitive-exclusion-of-viral-variants/README.md)
 - [Infection-age-structured multi-strain virus dynamics](infection-age-structured-multi-strain-virus-dynamics/README.md)

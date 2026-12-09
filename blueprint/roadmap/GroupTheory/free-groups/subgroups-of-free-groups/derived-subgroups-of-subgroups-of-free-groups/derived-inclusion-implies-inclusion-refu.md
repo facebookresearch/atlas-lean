@@ -1,10 +1,8 @@
-# Inclusion of derived subgroups does not imply inclusion in free groups
+# Negation of Shaptala's derived-subgroup inclusion claim (Kourovka 13.62), as a statement
 
 There exist a free
 group $F$ and non-cyclic subgroups $U$ and $V$ of $F$ such that the commutator subgroup $[U, U]$
-is contained in the commutator subgroup $[V, V]$ but $U$ is not contained in $V$. That is, the
-conjecture of Kourovka Problem 13.62 is false; the Kourovka Archive credits this answer to
-M. J. Dunwoody.
+is contained in the commutator subgroup $[V, V]$ but $U$ is not contained in $V$.
 
 ## Sources
 

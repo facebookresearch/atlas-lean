@@ -8,6 +8,7 @@ Epidemics driven by random transmission, movement or immunity: stochastic differ
 - [Epidemic models with Black-Karasinski transmission](epidemic-models-with-black-karasinski-transmission/README.md)
 - [Extinction times in the stochastic SIS logistic epidemic](extinction-times-in-the-stochastic-sis-logistic/README.md)
 - [Final size of a stochastic epidemic in a large population](final-size-of-a-stochastic-epidemic-in-a-large-p/README.md)
+- [Fokker–Planck control of a stochastic SIR model](fokker-planck-control-of-a-stochastic-sir-model/README.md)
 - [Migration contagion processes](migration-contagion-processes/README.md)
 - [Multi-season epidemics with antigenic drift](multi-season-epidemics-with-antigenic-drift/README.md)
 - [SIR epidemics on configuration-model graphs](sir-epidemics-on-configuration-model-graphs/README.md)

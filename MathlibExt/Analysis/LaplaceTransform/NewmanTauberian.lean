@@ -1040,6 +1040,49 @@ private lemma newman_contour_identity (f : ℝ → ℂ) (B : ℝ)
   rw [hN10] at hN8
   linear_combination -hN8
 
+/-- Kernel bound on a vertical side: if `0 < R`, `|c| = R` and `y ∈ (-R, R]`, then
+`‖k_R(c + y I)‖ ≤ 3 / R`. -/
+private lemma newman_kernel_norm_vertical_side (R c y : ℝ) (hR : 0 < R) (hc : |c| = R)
+    (hy : y ∈ Set.uIoc (-R) R) :
+    ‖newman_kernel R ((c : ℂ) + (y : ℂ) * Complex.I)‖ ≤ 3 / R := by
+  rw [Set.uIoc_of_le (by linarith : -R ≤ R)] at hy
+  have hyR : |y| ≤ R := abs_le.mpr ⟨(Set.mem_Ioc.mp hy).1.le, (Set.mem_Ioc.mp hy).2⟩
+  set z : ℂ := (c : ℂ) + (y : ℂ) * Complex.I with hz
+  have hre : z.re = c := by simp [hz]
+  have hlo : R ≤ ‖z‖ := by
+    calc R = |z.re| := by rw [hre, hc]
+      _ ≤ ‖z‖ := Complex.abs_re_le_norm z
+  have hhi : ‖z‖ ≤ 2 * R := by
+    calc ‖z‖ ≤ ‖(c : ℂ)‖ + ‖(y : ℂ) * Complex.I‖ := norm_add_le _ _
+      _ = |c| + |y| := by
+          simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I,
+            mul_one]
+      _ ≤ R + R := by
+          rw [hc]
+          exact add_le_add le_rfl hyR
+      _ = 2 * R := by ring
+  exact newman_kernel_norm_vertical R hR z hlo hhi
+
+/-- Norm bound for a contour piece `a - b + ε • ∫ y in -R..R, φ y` with `‖ε‖ = 1` and
+`0 < R`: if `‖a‖ ≤ A`, `‖b‖ ≤ A` and `‖φ y‖ ≤ K` for `y ∈ (-R, R]`, then the norm is at
+most `2 * A + 2 * R * K`. -/
+private lemma newman_contour_piece_norm_le {a b : ℂ} {φ : ℝ → ℂ} {R A K : ℝ} (ε : ℂ)
+    (hε : ‖ε‖ = 1) (hR : 0 < R) (ha : ‖a‖ ≤ A) (hb : ‖b‖ ≤ A)
+    (hφ : ∀ y ∈ Set.uIoc (-R) R, ‖φ y‖ ≤ K) :
+    ‖a - b + ε • ∫ y : ℝ in (-R)..R, φ y‖ ≤ 2 * A + 2 * R * K := by
+  have hv := intervalIntegral.norm_integral_le_of_norm_le_const hφ
+  have hlen : |R - -R| = 2 * R := by
+    rw [show (R - -R : ℝ) = 2 * R from by ring]
+    exact abs_of_pos (by positivity)
+  rw [hlen] at hv
+  calc ‖a - b + ε • ∫ y : ℝ in (-R)..R, φ y‖
+      ≤ ‖a - b‖ + ‖ε • ∫ y : ℝ in (-R)..R, φ y‖ := norm_add_le _ _
+    _ ≤ (‖a‖ + ‖b‖) + ‖∫ y : ℝ in (-R)..R, φ y‖ := by
+        rw [norm_smul, hε, one_mul]
+        exact add_le_add (norm_sub_le a b) le_rfl
+    _ ≤ (A + A) + K * (2 * R) := add_le_add (add_le_add ha hb) hv
+    _ = 2 * A + 2 * R * K := by ring
+
 /-- Bound for the right part `J_R(F)`. -/
 private lemma newman_right_part_bound (f : ℝ → ℂ) (B : ℝ)
     (hB : 0 ≤ B) (hbound : ∀ t : ℝ, 0 ≤ t → ‖f t‖ ≤ B)
@@ -1079,27 +1122,11 @@ private lemma newman_right_part_bound (f : ℝ → ℂ) (B : ℝ)
       ‖newman_F f G T R (((R : ℝ) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)‖
         ≤ 3 * B / R ^ 2 := by
     intro y hy
-    rw [Set.uIoc_of_le (by linarith : -R ≤ R)] at hy
-    have hyR : |y| ≤ R := abs_le.mpr ⟨(Set.mem_Ioc.mp hy).1.le, (Set.mem_Ioc.mp hy).2⟩
+    have hN2 := newman_kernel_norm_vertical_side R R y hR (abs_of_pos hR) hy
     set z : ℂ := ((R : ℝ) : ℂ) + ((y : ℝ) : ℂ) * Complex.I with hz
     have hre : z.re = R := by simp [hz]
     have hN5 := newman_tail_bound f B hbound G hG T hT z (by rw [hre]; exact hR)
     rw [hre] at hN5
-    have hlo : R ≤ ‖z‖ := by
-      calc R = |R| := (abs_of_pos hR).symm
-        _ = |z.re| := by rw [hre]
-        _ ≤ ‖z‖ := Complex.abs_re_le_norm z
-    have hhi : ‖z‖ ≤ 2 * R := by
-      calc ‖z‖ ≤ ‖((R : ℝ) : ℂ)‖ + ‖((y : ℝ) : ℂ) * Complex.I‖ :=
-            norm_add_le _ _
-        _ = |R| + |y| := by
-            simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I,
-              mul_one]
-        _ ≤ R + R := by
-            rw [abs_of_pos hR]
-            exact add_le_add le_rfl hyR
-        _ = 2 * R := by ring
-    have hN2 := newman_kernel_norm_vertical R hR z hlo hhi
     have hprod : B / R * (3 / R) = 3 * B / R ^ 2 := by
       field_simp
     have hF : ‖newman_F f G T R z‖
@@ -1112,64 +1139,23 @@ private lemma newman_right_part_bound (f : ℝ → ℂ) (B : ℝ)
         ≤ (B / R) * (3 / R) :=
           mul_le_mul hN5 hN2 (norm_nonneg _) (div_nonneg hB hR.le)
       _ = 3 * B / R ^ 2 := hprod
-  -- The three integral bounds.
-  have hlo_int : ‖∫ x : ℝ in (0 : ℝ)..R,
-        newman_F f G T R ((x : ℂ) + (((-R : ℝ)) : ℂ) * Complex.I)‖ ≤ 2 * B / R := by
-    have h := intervalIntegral.norm_integral_le_of_norm_le_const
-      (hhor (-R) (Or.inr rfl))
+  -- The horizontal integral bounds.
+  have hhor_int : ∀ s : ℝ, s = R ∨ s = -R → ‖∫ x : ℝ in (0 : ℝ)..R,
+        newman_F f G T R ((x : ℂ) + ((s : ℝ) : ℂ) * Complex.I)‖ ≤ 2 * B / R := by
+    intro s hs
+    have h := intervalIntegral.norm_integral_le_of_norm_le_const (hhor s hs)
     rw [sub_zero, abs_of_pos hR] at h
     have hfin : 2 * B / R ^ 2 * R = 2 * B / R := by
       field_simp
-    rwa [hfin] at h
-  have hhi_int : ‖∫ x : ℝ in (0 : ℝ)..R,
-        newman_F f G T R ((x : ℂ) + (((R : ℝ)) : ℂ) * Complex.I)‖ ≤ 2 * B / R := by
-    have h := intervalIntegral.norm_integral_le_of_norm_le_const
-      (hhor R (Or.inl rfl))
-    rw [sub_zero, abs_of_pos hR] at h
-    have hfin : 2 * B / R ^ 2 * R = 2 * B / R := by
-      field_simp
-    rwa [hfin] at h
-  have hv_int : ‖∫ y : ℝ in (-R)..R,
-        newman_F f G T R ((((R : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)‖
-        ≤ 6 * B / R := by
-    have h := intervalIntegral.norm_integral_le_of_norm_le_const hver
-    have hlen : |R - -R| = 2 * R := by
-      rw [show (R - -R : ℝ) = 2 * R from by ring]
-      exact abs_of_pos (by positivity)
-    rw [hlen] at h
-    have hfin : 3 * B / R ^ 2 * (2 * R) = 6 * B / R := by
-      field_simp
-      ring
     rwa [hfin] at h
   -- Assembly.
-  have hJR : newman_JR (newman_F f G T R) R
-      = (∫ x : ℝ in (0 : ℝ)..R,
-          newman_F f G T R ((x : ℂ) + (((-R : ℝ)) : ℂ) * Complex.I))
-        - (∫ x : ℝ in (0 : ℝ)..R,
-          newman_F f G T R ((x : ℂ) + (((R : ℝ)) : ℂ) * Complex.I))
-        + Complex.I • (∫ y : ℝ in (-R)..R,
-          newman_F f G T R ((((R : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)) := rfl
-  have hsmul : ∀ X : ℂ, ‖Complex.I • X‖ = ‖X‖ := fun X => by
-    rw [norm_smul, Complex.norm_I, one_mul]
-  rw [hJR]
-  calc ‖(∫ x : ℝ in (0 : ℝ)..R,
-            newman_F f G T R ((x : ℂ) + (((-R : ℝ)) : ℂ) * Complex.I))
-          - (∫ x : ℝ in (0 : ℝ)..R,
-            newman_F f G T R ((x : ℂ) + (((R : ℝ)) : ℂ) * Complex.I))
-          + Complex.I • (∫ y : ℝ in (-R)..R,
-            newman_F f G T R ((((R : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I))‖
-        ≤ ‖(∫ x : ℝ in (0 : ℝ)..R,
-            newman_F f G T R ((x : ℂ) + (((-R : ℝ)) : ℂ) * Complex.I))
-          - (∫ x : ℝ in (0 : ℝ)..R,
-            newman_F f G T R ((x : ℂ) + (((R : ℝ)) : ℂ) * Complex.I))‖
-          + ‖Complex.I • (∫ y : ℝ in (-R)..R,
-            newman_F f G T R ((((R : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I))‖ :=
-          norm_add_le _ _
-      _ ≤ ((2 * B / R) + (2 * B / R)) + (6 * B / R) := by
-          rw [hsmul]
-          exact (add_le_add (norm_sub_le _ _) le_rfl).trans
-            (add_le_add (add_le_add hlo_int hhi_int) hv_int)
-      _ = 10 * B / R := by ring
+  have h := newman_contour_piece_norm_le Complex.I Complex.norm_I hR
+    (hhor_int (-R) (Or.inr rfl)) (hhor_int R (Or.inl rfl)) hver
+  calc ‖newman_JR (newman_F f G T R) R‖
+      ≤ 2 * (2 * B / R) + 2 * R * (3 * B / R ^ 2) := h
+    _ = 10 * B / R := by
+        field_simp
+        ring
 
 /-- Bound for the far-left part `J_F(F_T)`. -/
 private lemma newman_far_left_bound (f : ℝ → ℂ) (B : ℝ)
@@ -1222,30 +1208,14 @@ private lemma newman_far_left_bound (f : ℝ → ℂ) (B : ℝ)
       ‖newman_FT f T R ((((-R : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)‖
         ≤ 3 * B / R ^ 2 := by
     intro y hy
-    rw [Set.uIoc_of_le (by linarith : -R ≤ R)] at hy
-    have hyR : |y| ≤ R := abs_le.mpr ⟨(Set.mem_Ioc.mp hy).1.le, (Set.mem_Ioc.mp hy).2⟩
+    have hN2 := newman_kernel_norm_vertical_side R (-R) y hR
+      (by rw [abs_neg, abs_of_pos hR]) hy
     set z : ℂ := (((-R : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I with hz
     have hre : z.re = -R := by simp [hz]
     have hnegR : z.re < 0 := by rw [hre]; linarith
     have hN6 := newman_partial_bound_left f B hB hbound T hT z hnegR
     have hRneg : -z.re = R := by rw [hre]; ring
     rw [hRneg] at hN6
-    have hlo : R ≤ ‖z‖ := by
-      calc R = |R| := (abs_of_pos hR).symm
-        _ = |(-R : ℝ)| := by rw [abs_neg, abs_of_pos hR]
-        _ = |z.re| := by rw [hre]
-        _ ≤ ‖z‖ := Complex.abs_re_le_norm z
-    have hhi : ‖z‖ ≤ 2 * R := by
-      calc ‖z‖ ≤ ‖(((-R : ℝ)) : ℂ)‖ + ‖((y : ℝ) : ℂ) * Complex.I‖ :=
-            norm_add_le _ _
-        _ = |(-R : ℝ)| + |y| := by
-            simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_I,
-              mul_one]
-        _ ≤ R + R := by
-            rw [abs_neg, abs_of_pos hR]
-            exact add_le_add le_rfl hyR
-        _ = 2 * R := by ring
-    have hN2 := newman_kernel_norm_vertical R hR z hlo hhi
     have hprod : B / R * (3 / R) = 3 * B / R ^ 2 := by
       field_simp
     have hF : ‖newman_FT f T R z‖
@@ -1258,11 +1228,11 @@ private lemma newman_far_left_bound (f : ℝ → ℂ) (B : ℝ)
         ≤ (B / R) * (3 / R) :=
           mul_le_mul hN6 hN2 (norm_nonneg _) (div_nonneg hB hR.le)
       _ = 3 * B / R ^ 2 := hprod
-  -- The three integral bounds.
-  have hlo_int : ‖∫ x : ℝ in (-R)..(0 : ℝ),
-        newman_FT f T R ((x : ℂ) + (((-R : ℝ)) : ℂ) * Complex.I)‖ ≤ 2 * B / R := by
-    have h := intervalIntegral.norm_integral_le_of_norm_le_const
-      (hhor (-R) (Or.inr rfl))
+  -- The horizontal integral bounds.
+  have hhor_int : ∀ s : ℝ, s = R ∨ s = -R → ‖∫ x : ℝ in (-R)..(0 : ℝ),
+        newman_FT f T R ((x : ℂ) + ((s : ℝ) : ℂ) * Complex.I)‖ ≤ 2 * B / R := by
+    intro s hs
+    have h := intervalIntegral.norm_integral_le_of_norm_le_const (hhor s hs)
     have hlen : |(0 : ℝ) - -R| = R := by
       have hrr : ((0 : ℝ) - -R) = R := by ring
       rw [hrr]
@@ -1270,60 +1240,16 @@ private lemma newman_far_left_bound (f : ℝ → ℂ) (B : ℝ)
     rw [hlen] at h
     have hfin : 2 * B / R ^ 2 * R = 2 * B / R := by
       field_simp
-    rwa [hfin] at h
-  have hhi_int : ‖∫ x : ℝ in (-R)..(0 : ℝ),
-        newman_FT f T R ((x : ℂ) + (((R : ℝ)) : ℂ) * Complex.I)‖ ≤ 2 * B / R := by
-    have h := intervalIntegral.norm_integral_le_of_norm_le_const
-      (hhor R (Or.inl rfl))
-    have hlen : |(0 : ℝ) - -R| = R := by
-      have hrr : ((0 : ℝ) - -R) = R := by ring
-      rw [hrr]
-      exact abs_of_pos hR
-    rw [hlen] at h
-    have hfin : 2 * B / R ^ 2 * R = 2 * B / R := by
-      field_simp
-    rwa [hfin] at h
-  have hv_int : ‖∫ y : ℝ in (-R)..R,
-        newman_FT f T R ((((-R : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)‖
-        ≤ 6 * B / R := by
-    have h := intervalIntegral.norm_integral_le_of_norm_le_const hver
-    have hlen : |R - -R| = 2 * R := by
-      rw [show (R - -R : ℝ) = 2 * R from by ring]
-      exact abs_of_pos (by positivity)
-    rw [hlen] at h
-    have hfin : 3 * B / R ^ 2 * (2 * R) = 6 * B / R := by
-      field_simp
-      ring
     rwa [hfin] at h
   -- Assembly.
-  have hJF : newman_JF (newman_FT f T R) R
-      = (∫ x : ℝ in (-R)..(0 : ℝ),
-          newman_FT f T R ((x : ℂ) + (((-R : ℝ)) : ℂ) * Complex.I))
-        - (∫ x : ℝ in (-R)..(0 : ℝ),
-          newman_FT f T R ((x : ℂ) + (((R : ℝ)) : ℂ) * Complex.I))
-        - Complex.I • (∫ y : ℝ in (-R)..R,
-          newman_FT f T R ((((-R : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)) := rfl
-  have hsmul : ∀ X : ℂ, ‖Complex.I • X‖ = ‖X‖ := fun X => by
-    rw [norm_smul, Complex.norm_I, one_mul]
-  rw [hJF]
-  calc ‖(∫ x : ℝ in (-R)..(0 : ℝ),
-            newman_FT f T R ((x : ℂ) + (((-R : ℝ)) : ℂ) * Complex.I))
-          - (∫ x : ℝ in (-R)..(0 : ℝ),
-            newman_FT f T R ((x : ℂ) + (((R : ℝ)) : ℂ) * Complex.I))
-          - Complex.I • (∫ y : ℝ in (-R)..R,
-            newman_FT f T R ((((-R : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I))‖
-        ≤ ‖(∫ x : ℝ in (-R)..(0 : ℝ),
-            newman_FT f T R ((x : ℂ) + (((-R : ℝ)) : ℂ) * Complex.I))
-          - (∫ x : ℝ in (-R)..(0 : ℝ),
-            newman_FT f T R ((x : ℂ) + (((R : ℝ)) : ℂ) * Complex.I))‖
-          + ‖Complex.I • (∫ y : ℝ in (-R)..R,
-            newman_FT f T R ((((-R : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I))‖ :=
-          norm_sub_le _ _
-      _ ≤ ((2 * B / R) + (2 * B / R)) + (6 * B / R) := by
-          rw [hsmul]
-          exact (add_le_add (norm_sub_le _ _) le_rfl).trans
-            (add_le_add (add_le_add hlo_int hhi_int) hv_int)
-      _ = 10 * B / R := by ring
+  have h := newman_contour_piece_norm_le (-Complex.I) (by rw [norm_neg, Complex.norm_I]) hR
+    (hhor_int (-R) (Or.inr rfl)) (hhor_int R (Or.inl rfl)) hver
+  rw [neg_smul, ← sub_eq_add_neg] at h
+  calc ‖newman_JF (newman_FT f T R) R‖
+      ≤ 2 * (2 * B / R) + 2 * R * (3 * B / R ^ 2) := h
+    _ = 10 * B / R := by
+        field_simp
+        ring
 
 /-- Auxiliary: the `J_L(F_G)` estimate for fixed `T`, given a uniform
 bound `M` for `‖G * k_R‖` on the three short segments. -/
@@ -1397,64 +1323,27 @@ private lemma newman_JL_FG_bound_aux (G : ℂ → ℂ) (R δ M T : ℝ)
     have h := intervalIntegral.norm_integral_le_of_norm_le hnegδ hpt hg_int
     rw [hval, hTδ] at h
     exact le_trans h hfin
-  -- Estimate on the left side.
-  have hleft : ‖∫ y : ℝ in (-R)..R,
-        newman_FG G T R ((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)‖
-        ≤ 2 * R * M * Real.exp (-δ * T) := by
-    have hpt : ∀ y ∈ Set.uIoc (-R) R,
-        ‖newman_FG G T R ((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)‖
-          ≤ M * Real.exp (-δ * T) := by
-      intro y hy
-      rw [Set.uIoc_of_le hRle] at hy
-      have hyI : y ∈ Set.Icc (-R) R := Set.Ioc_subset_Icc_self hy
-      have hre : (((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)).re = -δ := by
-        simp
-      have h1 : ‖G ((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)
-          * newman_kernel R ((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)‖ ≤ M :=
-        hseg3 y hyI
-      rw [hFGnorm, hre]
-      exact mul_le_mul_of_nonneg_right h1 (Real.exp_nonneg _)
-    have h := intervalIntegral.norm_integral_le_of_norm_le_const hpt
-    have hlen : |R - -R| = 2 * R := by
-      rw [show (R - -R : ℝ) = 2 * R from by ring]
-      exact abs_of_pos (by positivity)
-    rw [hlen] at h
-    calc ‖∫ y : ℝ in (-R)..R,
-            newman_FG G T R ((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)‖
-          ≤ M * Real.exp (-δ * T) * (2 * R) := h
-        _ = 2 * R * M * Real.exp (-δ * T) := by ring
+  -- Pointwise estimate on the left side.
+  have hleft : ∀ y ∈ Set.uIoc (-R) R,
+      ‖newman_FG G T R ((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)‖
+        ≤ M * Real.exp (-δ * T) := by
+    intro y hy
+    rw [Set.uIoc_of_le hRle] at hy
+    have hyI : y ∈ Set.Icc (-R) R := Set.Ioc_subset_Icc_self hy
+    have hre : (((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)).re = -δ := by
+      simp
+    have h1 : ‖G ((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)
+        * newman_kernel R ((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)‖ ≤ M :=
+      hseg3 y hyI
+    rw [hFGnorm, hre]
+    exact mul_le_mul_of_nonneg_right h1 (Real.exp_nonneg _)
   -- Assembly.
-  have hJL : newman_JL (newman_FG G T R) δ R
-      = (∫ x : ℝ in (-δ)..(0 : ℝ),
-          newman_FG G T R (((x : ℝ) : ℂ) + (((-R : ℝ)) : ℂ) * Complex.I))
-        - (∫ x : ℝ in (-δ)..(0 : ℝ),
-          newman_FG G T R (((x : ℝ) : ℂ) + (((R : ℝ)) : ℂ) * Complex.I))
-        - Complex.I • (∫ y : ℝ in (-R)..R,
-          newman_FG G T R ((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I)) := rfl
-  have hsmul : ∀ X : ℂ, ‖Complex.I • X‖ = ‖X‖ := fun X => by
-    rw [norm_smul, Complex.norm_I, one_mul]
-  rw [hJL]
-  calc ‖(∫ x : ℝ in (-δ)..(0 : ℝ),
-            newman_FG G T R (((x : ℝ) : ℂ) + (((-R : ℝ)) : ℂ) * Complex.I))
-          - (∫ x : ℝ in (-δ)..(0 : ℝ),
-            newman_FG G T R (((x : ℝ) : ℂ) + (((R : ℝ)) : ℂ) * Complex.I))
-          - Complex.I • (∫ y : ℝ in (-R)..R,
-            newman_FG G T R ((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I))‖
-        ≤ ‖(∫ x : ℝ in (-δ)..(0 : ℝ),
-            newman_FG G T R (((x : ℝ) : ℂ) + (((-R : ℝ)) : ℂ) * Complex.I))
-          - (∫ x : ℝ in (-δ)..(0 : ℝ),
-            newman_FG G T R (((x : ℝ) : ℂ) + (((R : ℝ)) : ℂ) * Complex.I))‖
-          + ‖Complex.I • (∫ y : ℝ in (-R)..R,
-            newman_FG G T R ((((-δ : ℝ)) : ℂ) + ((y : ℝ) : ℂ) * Complex.I))‖ :=
-          norm_sub_le _ _
-      _ ≤ (M / T + M / T) + (2 * R * M * Real.exp (-δ * T)) := by
-          rw [hsmul]
-          exact (add_le_add (norm_sub_le _ _) le_rfl).trans
-            (add_le_add
-              (add_le_add (hside (-R) (Or.inr rfl) hseg1)
-                (hside R (Or.inl rfl) hseg2))
-              hleft)
-      _ = 2 * M / T + 2 * R * M * Real.exp (-δ * T) := by ring
+  have h := newman_contour_piece_norm_le (-Complex.I) (by rw [norm_neg, Complex.norm_I]) hR
+    (hside (-R) (Or.inr rfl) hseg1) (hside R (Or.inl rfl) hseg2) hleft
+  rw [neg_smul, ← sub_eq_add_neg] at h
+  calc ‖newman_JL (newman_FG G T R) δ R‖
+      ≤ 2 * (M / T) + 2 * R * (M * Real.exp (-δ * T)) := h
+    _ = 2 * M / T + 2 * R * M * Real.exp (-δ * T) := by ring
 
 /-- The uniform bound `M` for the left part, from compactness. -/
 private lemma newman_left_part_bound (G : ℂ → ℂ) (R δ : ℝ) (hδ : 0 < δ) (hδR : δ < R)

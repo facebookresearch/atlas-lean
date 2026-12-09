@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/IntegerGroupTopologyPowerSumKourovka15Problem79Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ff7c353478cb1e1d822eb51ca20598c74646332428d0ca6dac3c601fad8ecbf", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "74389a4d5bbb44d1863f74d3d25481fcd4056254cafbfcc136c6637ad64fa842"}
+  ]
+}

@@ -8,3 +8,4 @@ How wall conduction and outside convection determine heat loss from an insulated
 - [Radial conduction resistance of a cylindrical sleeve](sleeve-resistance.md)
 - [Heat rate from a cylindrical sleeve to an ambient fluid](sleeve-heat-rate.md)
 - [Critical radius of insulation on a cylinder](critical-insulation-radius.md)
+- [Radial Conduction Resistance](radial-conduction-resistance.md)

@@ -158,6 +158,20 @@ private lemma hXkn (p : ℕ → Polynomial ℝ) (α β : ℕ → ℝ)
   rw [e1, hX n hn]
   ring
 
+/-- A power series `H` satisfies `H - C c = X * J` as soon as its constant coefficient is `c`
+and its coefficient of `X ^ (K + 1)` equals the coefficient of `X ^ K` in `J` for every `K`. -/
+private lemma sub_C_eq_X_mul_of_coeff (H J : PowerSeries ℝ) (c : ℝ)
+    (h0 : PowerSeries.coeff 0 H = c)
+    (hs : ∀ K, PowerSeries.coeff (K + 1) H = PowerSeries.coeff K J) :
+    H - PowerSeries.C c = PowerSeries.X * J := by
+  have hJ : PowerSeries.mk (fun K => PowerSeries.coeff (K + 1) H) = J :=
+    PowerSeries.ext fun K => by rw [PowerSeries.coeff_mk, hs K]
+  have hc : PowerSeries.constantCoeff H = c := by
+    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, h0]
+  have hH := PowerSeries.eq_X_mul_shift_add_const H
+  rw [hJ, hc] at hH
+  exact sub_eq_iff_eq_add.mpr hH
+
 private lemma hFeq (L : Polynomial ℝ →ₗ[ℝ] ℝ) (p : ℕ → Polynomial ℝ) (α β : ℕ → ℝ)
     (F : ℕ → PowerSeries ℝ)
     (hF : ∀ n k, PowerSeries.coeff k (F n) = L (Polynomial.X ^ k * p n))
@@ -172,37 +186,13 @@ private lemma hFeq (L : Polynomial ℝ →ₗ[ℝ] ℝ) (p : ℕ → Polynomial 
     ∧ (∀ n, 1 ≤ n → F n - PowerSeries.C (L (p n))
       = PowerSeries.X * (F (n + 1) + PowerSeries.C (α n) * F n
         + PowerSeries.C (β n) * F (n - 1))) := by
-  refine ⟨?_, ?_⟩
-  · rw [PowerSeries.ext_iff]
-    intro K
-    cases K with
-    | zero =>
-      rw [map_sub, hF 0 0, PowerSeries.coeff_C, PowerSeries.coeff_zero_X_mul]
-      simp only [↓reduceIte]
-      have hL0 : L (Polynomial.X ^ 0 * p 0) = L (p 0) := by rw [pow_zero, one_mul]
-      rw [hL0, sub_self]
-    | succ K =>
-      rw [map_sub, hF 0 (K + 1), PowerSeries.coeff_C]
-      have hne : K + 1 ≠ 0 := by omega
-      simp only [hne, ↓reduceIte]
-      rw [sub_zero, PowerSeries.coeff_succ_X_mul, map_add, PowerSeries.coeff_C_mul,
-        hX0 K, map_add, hC, hF 1 K, hF 0 K]
-  · intro n hn
-    rw [PowerSeries.ext_iff]
-    intro K
-    cases K with
-    | zero =>
-      rw [map_sub, hF n 0, PowerSeries.coeff_C, PowerSeries.coeff_zero_X_mul]
-      simp only [↓reduceIte]
-      have hLn : L (Polynomial.X ^ 0 * p n) = L (p n) := by rw [pow_zero, one_mul]
-      rw [hLn, sub_self]
-    | succ K =>
-      rw [map_sub, hF n (K + 1), PowerSeries.coeff_C]
-      have hne : K + 1 ≠ 0 := by omega
-      simp only [hne, ↓reduceIte]
-      rw [sub_zero, PowerSeries.coeff_succ_X_mul, map_add, map_add,
-        PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-        hXn n K hn, map_add, map_add, hC, hC, hF (n + 1) K, hF n K, hF (n - 1) K]
+  have h0 : ∀ n, PowerSeries.coeff 0 (F n) = L (p n) := fun n => by
+    rw [hF n 0, pow_zero, one_mul]
+  refine ⟨sub_C_eq_X_mul_of_coeff _ _ _ (h0 0) fun K => ?_,
+    fun n hn => sub_C_eq_X_mul_of_coeff _ _ _ (h0 n) fun K => ?_⟩
+  · rw [hF 0 (K + 1), map_add, PowerSeries.coeff_C_mul, hX0 K, map_add, hC, hF 1 K, hF 0 K]
+  · rw [hF n (K + 1), map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
+      hXn n K hn, map_add, map_add, hC, hC, hF (n + 1) K, hF n K, hF (n - 1) K]
 
 private lemma coeff_step (H J : PowerSeries ℝ) (c : ℝ) (K : ℕ)
     (h : H - PowerSeries.C c = PowerSeries.X * J) :
@@ -212,6 +202,15 @@ private lemma coeff_step (H J : PowerSeries ℝ) (c : ℝ) (K : ℕ)
   have hne : K + 1 ≠ 0 := by omega
   simp only [hne, ↓reduceIte, sub_zero] at h2
   exact h2
+
+/-- If `H₁ - C c₁ = X * J₁` and `H₂ - C c₂ = X * J₂`, and `J₁`, `J₂` have the same coefficient
+of `X ^ K`, then `H₁`, `H₂` have the same coefficient of `X ^ (K + 1)`. -/
+private lemma coeff_succ_eq_of_sub_C (H₁ H₂ J₁ J₂ : PowerSeries ℝ) (c₁ c₂ : ℝ) (K : ℕ)
+    (h₁ : H₁ - PowerSeries.C c₁ = PowerSeries.X * J₁)
+    (h₂ : H₂ - PowerSeries.C c₂ = PowerSeries.X * J₂)
+    (hJ : PowerSeries.coeff K J₁ = PowerSeries.coeff K J₂) :
+    PowerSeries.coeff (K + 1) H₁ = PowerSeries.coeff (K + 1) H₂ := by
+  rw [coeff_step H₁ J₁ c₁ K h₁, coeff_step H₂ J₂ c₂ K h₂, hJ]
 
 private lemma hPeq (α β : ℕ → ℝ) (S P : ℕ → PowerSeries ℝ)
     (hPsucc : ∀ n, P (n + 1) = P n * S (n + 1))
@@ -391,10 +390,8 @@ theorem moment_generating_function_as_J_fraction_general
       intro n
       cases n with
       | zero =>
-        have sF := coeff_step (F 0) (F 1 + PowerSeries.C (α 0) * F 0) (L (p 0)) K hFeq0eq
-        have sG := coeff_step (G 0) (G 1 + PowerSeries.C (α 0) * G 0) (μ 0) K hGeq0eq
-        rw [sF, sG, map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
-          ihK 1, ihK 0]
+        refine coeff_succ_eq_of_sub_C (F 0) (G 0) _ _ (L (p 0)) (μ 0) K hFeq0eq hGeq0eq ?_
+        rw [map_add, map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul, ihK 1, ihK 0]
       | succ m =>
         have hFm := hFeq2 (m + 1) (by omega : 1 ≤ m + 1)
         have hGm0 : G (m + 1) - PowerSeries.C 0 = PowerSeries.X *
@@ -405,13 +402,8 @@ theorem moment_generating_function_as_J_fraction_general
           rw [map_zero, sub_zero]
           linear_combination hGm
         simp only [Nat.add_sub_cancel] at hFm
-        have sF := coeff_step (F (m + 1))
-          (F ((m + 1) + 1) + PowerSeries.C (α (m + 1)) * F (m + 1)
-            + PowerSeries.C (β (m + 1)) * F m) (L (p (m + 1))) K hFm
-        have sG := coeff_step (G (m + 1))
-          (G ((m + 1) + 1) + PowerSeries.C (α (m + 1)) * G (m + 1)
-            + PowerSeries.C (β (m + 1)) * G m) 0 K hGm0
-        rw [sF, sG, map_add, map_add, map_add, map_add, PowerSeries.coeff_C_mul,
+        refine coeff_succ_eq_of_sub_C (F (m + 1)) (G (m + 1)) _ _ (L (p (m + 1))) 0 K hFm hGm0 ?_
+        rw [map_add, map_add, map_add, map_add, PowerSeries.coeff_C_mul,
           PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul,
           ihK ((m + 1) + 1), ihK (m + 1), ihK m]
   have hF0eq : F 0 = PowerSeries.mk μ := by
