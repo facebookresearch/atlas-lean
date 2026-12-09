@@ -1,0 +1,16 @@
+# Tree-regularized log-determinant objectives
+
+- [Leaf Data](leaf-data.md)
+- [Leaf Field](leaf-field.md)
+- [Interior Field](interior-field.md)
+- [Off Diag L1](off-diag-l1.md)
+- [Score](score.md)
+- [Max score iff](max-score-iff.md)
+- [Sq Dist](sq-dist.md)
+- [Edge Cost](edge-cost.md)
+- [Edge Energy](edge-energy.md)
+- [Edge Energy single edge](edge-energy-single-edge.md)
+- [Assemble](assemble.md)
+- [Objective](objective.md)
+- [Fixed Leaves iff minimizes](fixed-leaves-iff-minimizes.md)
+- [Fixed Interior eq sum](fixed-interior-eq-sum.md)

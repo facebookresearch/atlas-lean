@@ -2,6 +2,8 @@
 
 - [Branching vectors and branching factors](branching-vectors-and-factors.md)
 - [Iterative compression](iterative-compression.md)
+- [Iterative compression as a fold](iterative-compression-val.md)
+- [Iterative compression for odd cycle transversal](iterative-compression-is-some-iff-odd-cy.md)
 - [Karp-Bax inclusion-exclusion formula for Hamiltonian paths](karp-bax-inclusion-exclusion-formula.md)
 - [Branching-vector bound for search-tree recurrences](branching-recurrence-bound.md)
 - [Odd cycle transversal compression via minimum vertex separators](oct-compression-step.md)
