@@ -12,7 +12,7 @@
 
 ## Depends on
 
-- [PBWT prefix and divergence arrays and long-match conditioning sets](../../genomic-prediction-from-summary-statistics/haplotype-phasing-and-imputation/positional-burrows-wheeler-transform/pbwt-prefix-and-divergence-arrays-and-long-match-conditioning-sets.md)
+- [PBWT prefix and divergence arrays and long-match conditioning sets](../../polygenic-scores/genomic-prediction-from-summary-statistics/haplotype-phasing-and-imputation/positional-burrows-wheeler-transform/pbwt-prefix-and-divergence-arrays-and-long-match-conditioning-sets.md)
 
 ## Expansion
 
