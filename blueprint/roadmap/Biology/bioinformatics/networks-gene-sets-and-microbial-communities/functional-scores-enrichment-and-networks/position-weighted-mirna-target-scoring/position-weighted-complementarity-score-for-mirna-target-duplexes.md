@@ -21,12 +21,10 @@ Candidate sites are retained as predicted targets only if they are conserved: th
 
 ## Remarks
 
-The scheme is ordinary local alignment with two biological modifications. The weight $w_p$ encodes the experimentally observed $5'$-$3'$ asymmetry of microRNA pairing: within the first eleven positions a Watson-Crick pair contributes $+10$ rather than $+5$, so a seed-proximal match is worth twice a distal one, and the threshold $S > 90$ cannot be reached by distal pairing alone. The intermediate reward $+2$ for a G:U wobble, below a Watson-Crick pair but above a mismatch, reflects that wobbles are tolerated yet penalized relative to standard thermodynamics, and they are rarer in the weighted $5'$ region.
+**The source's claims beyond the statement above.** John et al. (2004), Materials and Methods, "miRNA target prediction": "Importantly, complementarity scores at the first eleven positions, counting from the miRNA 5′ end, were multiplied by a scaling factor of 2.0, so as to approximately reflect the experimentally observed 5′–3′ asymmetry; for example, G:C and A:T base pairs contributed +10 to the match score in these positions." Introduction, "The Mechanism of miRNA Action": "(2) G:U wobbles: wobble base pairs are less common in the 5′ end of a miRNA:mRNA duplex, and recent work shows a disproportionate penalty of G:U pairing relative to standard thermodynamic considerations (Doench and Sharp 2004)."
 
-Score and free energy are complementary filters rather than redundant ones: $S$ measures weighted complementarity with positional structure, while $\Delta G$ measures the thermodynamic stability of the resulting duplex, including loop and stacking contributions that a position-additive score cannot express. Requiring both removes high-scoring alignments that would not form a stable duplex.
-
-The conservation requirement supplies the statistical control. The two thresholds alone produce many hits in any long untranslated region, since score grows with sequence length; demanding that the same site survives in an orthologous region at a matching position, within a tolerance of $\pm 10$ aligned residues, makes a chance hit implausible. The false positive level of the whole procedure is estimated by rerunning it on microRNA sequences randomized by repeated transposition of pairs of bases, keeping base composition fixed.
+John et al. (2004), Materials and Methods, "Randomized trials": "all miRNAs were shuffled by randomly swapping two bases of a miRNA 1,000 times".
 
 ## Sources
 
-- B. John, A. J. Enright, A. Aravin, T. Tuschl, C. Sander, D. S. Marks, "Human MicroRNA targets", PLoS Biology 2(11) (2004) e363, Materials and Methods, "miRNA target prediction", <https://doi.org/10.1371/journal.pbio.0020363> (PMC521178).
+- B. John, A. J. Enright, A. Aravin, T. Tuschl, C. Sander, D. S. Marks, "Human MicroRNA targets", PLoS Biology 2(11) (2004) e363, Introduction, "The Mechanism of miRNA Action"; Materials and Methods, "miRNA target prediction" and "Randomized trials", <https://doi.org/10.1371/journal.pbio.0020363> (PMC521178).
