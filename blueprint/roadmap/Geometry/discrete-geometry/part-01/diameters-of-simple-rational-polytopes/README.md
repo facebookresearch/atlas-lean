@@ -2,7 +2,9 @@
 
 - [Do simple rational polytopes have superpolynomial distances with subpolynomially large face moves?](superpolynomial-distance-with-face-moves.md)
 
-- [Do the ordinary diameters of simple rational polytopes exceed every polynomial?](ordinary-graph-diameter-beats-all-polynomials.md)
+- [Do the ordinary diameters of simple rational polytopes exceed every polynomial?](ordinary-polytope-diameters-grow-superpolynomially.md)
+
+- [Do vertex distances in simple rational polytopes exceed every bound $C(f+1)^k$?](no-uniform-polynomial-bound-for-simple-rational-polytope-diameters.md)
 
 - [The polynomial Hirsch conjecture](polynomial-hirsch-conjecture.md)
 
