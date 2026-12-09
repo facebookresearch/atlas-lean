@@ -17,7 +17,7 @@ support is $S(\mu) = \{ i : \mu(x_i > 0) = 1 \}$ and the **invasion rate** of sp
 
 $$r_i(\mu) = \int_S E[\log F_i(z, \xi(1))]\, \mu(dz).$$
 
-It exists, is finite, and $r_i(\mu) = 0$ for every $i \in S(\mu)$. Let $\mathcal M$ be the set of ergodic invariant probability measures
+Let $\mathcal M$ be the set of ergodic invariant probability measures
 supported on $S_0$, and let $\operatorname{Conv}(\mathcal M)$ be the set of convex combinations of measures in $\mathcal M$. Write $\Pr_z$ for probability when the process starts at $Z(0) = z$, and $\mathbf 1\{\cdot\}$ for the indicator of an event.
 
 **Theorem.** If for every invariant measure $\mu \in \operatorname{Conv}(\mathcal M)$

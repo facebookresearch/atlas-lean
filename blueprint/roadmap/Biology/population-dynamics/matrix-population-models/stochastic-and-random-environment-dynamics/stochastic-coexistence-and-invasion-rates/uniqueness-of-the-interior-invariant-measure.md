@@ -25,9 +25,6 @@ a neighbourhood $U$ of $z^*$, a nonzero measure $\iota$ on $S \setminus S_0$ and
 $\sum_{k \ge 1} \gamma(k) P^k(z, \cdot) \ge \iota(\cdot)$ for every $z \in U$. Then there is a unique invariant probability measure $\pi$ on $S \setminus S_0$, and for every $z \in S \setminus S_0$ the random occupation measures $t^{-1}\sum_{s=1}^t \delta_{Z(s)}$ converge weakly to $\pi$
 almost surely.
 
-Both requirements matter: a minorization near a point of one closed class of the interior says nothing about another class
-that cannot reach it, so without accessibility of $z^*$ from every interior state the interior may carry several invariant laws.
-
 ## Sources
 
 - A. Hening, D. H. Nguyen, and P. Chesson, "A general theory of coexistence and extinction for stochastic ecological communities", Journal of Mathematical Biology 82 (2021), article 56, <https://doi.org/10.1007/s00285-021-01606-1>. Theorem 2.2.
