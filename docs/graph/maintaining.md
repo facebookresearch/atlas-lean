@@ -100,7 +100,7 @@ stale entry: drop it, or relink the page, keeping the row's article id.
 A graph-sync batch is one pull request that brings the graph in step with all
 the Lean merged into `main` since the last batch. One batch is open at a time,
 made on a fresh `main` every one or two hours, so `main`'s graph trails its Lean
-by about one batch plus its review and queue time. The website builds from
+by about one batch plus its review and landing time. The website builds from
 `main` every six hours.
 
 ### Making a batch
@@ -186,7 +186,7 @@ article id, `PR` the open pull request that narrows the page and links it,
 and each `DECL` a withheld declaration that gets its page anyway. The split pull
 request targets `main` and is open and approved before the batch merges: `make`
 cannot see reviews, so confirm it. After the batch merges, refresh the split
-pull request with `main` merged in and approve it again before it is queued.
+pull request with `main` merged in and approve it again before it lands.
 `make` warns, and the description says, when that refresh would conflict.
 
 `make --held FILE` takes a hold list: one article id a line, with `#` comments.
@@ -248,9 +248,9 @@ anyone can edit:
   release corrected.
 
 A batch changes only by a refresh or trailing merges (below). When `verify` from
-an up-to-date `main` fails, or the merge queue removes the batch, close it and
-make the next one from a fresh `main`: nothing is lost. If a merged batch is
-reverted, make the next one with `--base` set to the reverted batch's base.
+an up-to-date `main` fails, close it and make the next one from a fresh `main`:
+nothing is lost. If a merged batch is reverted, make the next one with `--base`
+set to the reverted batch's base.
 
 ### Refreshing a batch
 
@@ -309,16 +309,17 @@ python3 scripts/graph_batch.py base "$commit"
 
 `git merge-tree` must exit 0 (else add a trailing merge or make a new batch),
 and `base` must print the batch. Re-run whenever `main` moves; a code owner then
-certifies the head. A batch lands with a merge commit, as the merge queue lands
-it, never squashed or rebased.
+certifies the head. A batch lands with a merge commit, never squashed or
+rebased.
 
 ### Merged-PR lists
 
-`make` and `verify` find the merged pull requests from the merge queue's
-`Merge pull request #N from …` merges on `main`'s first-parent history. When
-`main` merged some pull requests otherwise (as a squash, or within a merge of
-integrated trees), give both commands `--merged merged.json`, written from git
-by:
+`make` and `verify` find the merged pull requests from the
+`Merge pull request #N from …` merges on `main`'s first-parent history. The
+maintainers' batches merge pull requests within a merge of integrated trees
+([The push](../infra/merging.md#the-push)): for a range with a maintainers'
+batch, or with a squash, give both commands `--merged merged.json`, written
+from git by:
 
 ```sh
 python3 scripts/merged_list.py <base> <head>
@@ -328,8 +329,7 @@ Both refuse a list that is not exactly what git gives. `verify` takes the list
 `make` took, and both then need `--bodies`, with an entry and its rendered
 `html` for every pull request the range merged. An entry whose `author_route`
 marks its description withheld has an empty body, and its `Place:` and `Graph:`
-lines count for nothing. A batch's own pull request lands as a plain merge-queue
-merge.
+lines count for nothing.
 
 ## Mathlib-credited pages
 
