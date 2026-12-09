@@ -10,7 +10,7 @@ $$
 \bigl\| e^{t L_h} \bigr\|_\infty \le 1 \qquad \text{for all } t \ge 0,
 $$
 
-which is implied (Du–Ju–Li–Qiao 2021, Proposition 2.5) whenever $L_h$ has nonpositive diagonal entries, nonnegative off-diagonal entries, and nonpositive row sums $\sum_j (L_h)_{ij} \le 0$ (as holds for standard central finite-difference Laplacians and lumped-$P_1$ Laplacians on weakly acute meshes).
+(For example, the standard central finite-difference Laplacian has this property; Du–Ju–Li–Qiao 2021, Example 2.7 and Lemma 2.1.)
 
 **(2) Nonlinear sign and stabilization threshold.** The scalar nonlinearity obeys $f(\beta) \le 0 \le f(-\beta)$, and the stabilization parameter $\kappa > 0$ satisfies
 
@@ -18,7 +18,7 @@ $$
 \kappa \ge \max_{|u| \le \beta} \bigl|f'(u)\bigr|,
 $$
 
-ensuring that $N_\kappa(u) = f(u) + \kappa u$ is nondecreasing on $[-\beta, \beta]$ and maps $[-\beta, \beta]$ into $[-\kappa\beta, \kappa\beta]$ (for quartic Allen–Cahn $f(u) = u - u^3$ with $\beta = 1$, $\max_{|u|\le 1}|f'(u)| = 2$, so $\kappa \ge 2$; the same monotonicity proof also holds under the sharper one-sided bound $\kappa \ge \max(0, \max_{|u|\le \beta}(-f'(u)))$).
+ensuring that $N_\kappa(u) = f(u) + \kappa u$ is nondecreasing on $[-\beta, \beta]$ and maps $[-\beta, \beta]$ into $[-\kappa\beta, \kappa\beta]$ (for quartic Allen–Cahn $f(u) = u - u^3$ with $\beta = 1$, $\max_{|u|\le 1}|f'(u)| = 2$, so $\kappa \ge 2$).
 
 Then for every time step $\Delta t > 0$ and every initial vector $u^0 \in \mathbb{R}^M$ with $\|u^0\|_\infty \le \beta$, the iterates of **both stabilized ETD1 and stabilized ETD-RK2** satisfy
 
