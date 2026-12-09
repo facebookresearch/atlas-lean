@@ -12,14 +12,11 @@ For every $v$ with $\mu(v)=1$, there is a unique continuous linear $\ell$ satisf
 
 ## Proof depends on
 
-- [Differentiability of the planar Gamma first-passage norm](gamma-time-constant-differentiability.md)
-
-## Proof outline
-
-Identify the rate-one exponential law with Gamma shape and rate both one and apply the linked planar theorem. Obtain the unique normalized support from the derivative of the norm; identify its supporting line as a set. Use continuity of the derivative of a differentiable convex norm away from zero and its nonzero radial derivative on the unit level to give a local regular defining function. Use the linked boundary chart; do not infer strict convexity.
+- [Regular boundary charts for the planar Gamma time constant](regular-boundary-charts-for-the-planar-gamma-time-constant.md)
 
 ## Sources
 
+- Proved in the openai/math formal development (OAI.PlanarFPP.manuscriptMain, commit fd4aeeb2), checked with Comparator v4.34.0 against the challenge statement lean/ComparatorChallenges/PlanarFirstPassage.lean, permitting only the axioms propext, Quot.sound and Classical.choice; certificate record: <https://github.com/carlostoledo1891/cert-machine/blob/250a6ce116bcb511254582ec10ee91667dfb8a8c/certs/openai-math-kernel.json#L12273-L12309>.
 - [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PlanarFirstPassage.lean#L91-L99)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/212.md)
-- [Accompanying manuscript: Strict convexity and differentiability of the planar exponential first-passage limit shape](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strict-convexity-and-differentiability-of-the-planar-exponential-first-passage-limit-shape-September-24-2026/main.pdf)
+- [Accompanying manuscript: Strict convexity and differentiability of the planar exponential first-passage limit shape](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Strict-convexity-and-differentiability-of-the-planar-exponential-first-passage-limit-shape-September-24-2026/main.pdf). The source is a preprint; no published version is listed.
