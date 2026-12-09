@@ -10,7 +10,7 @@ $$de = \big[\mathcal F(x,s) + (C\otimes I_m)\,\mathcal G(x,s) + \mathcal H v\big
 
 where $\mathcal F, \mathcal G$ stack the differences $f(x_i) - f(s)$, $g(x_i) - g(s)$, $\mathcal H = \mathrm{diag}(h_i - h_s)$ and $\Sigma = \mathcal F_W + (C\otimes I_m)\mathcal G_W$ collects the block-diagonal diffusion differences, $w$ being a standard Wiener process.
 
-This stacked SDE is an assumption, not a consequence of the per-cell equations: there, row $i$ is driven by $dw_i$ alone, while $(C\otimes I_m)$ applied to block-diagonal coefficients mixes the drivers of different cells.
+This page takes the stacked SDE above as an assumption (page restriction).
 
 For a symmetric weighting matrix $R$ and a level $\rho > 0$, the error dynamics have **noise-filtering level $\rho$** if
 
