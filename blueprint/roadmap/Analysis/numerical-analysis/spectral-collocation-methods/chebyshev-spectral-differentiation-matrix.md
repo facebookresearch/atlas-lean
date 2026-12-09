@@ -1,18 +1,12 @@
 # Chebyshev spectral differentiation matrix
 
-Let $N \ge 1$ and let $x_j = \cos(j\pi/N)$, $j = 0, \dots, N$, be the Chebyshev (extreme) points. For a vector $v = (v_0, \dots, v_N)$ let $q$ be the unique polynomial of degree at most $N$ with $q(x_j) = v_j$ for all $j$. The *first-order Chebyshev spectral differentiation matrix* $D_N$ is the $(N+1) \times (N+1)$ matrix with
+Let $n \ge 0$ and let $x_j = \cos(j\pi/n)$, $j = 0, \dots, n$, be the Chebyshev (extreme) points, in order from $\cos 0$ to $\cos \pi$; at grid order zero the one node is $x_0 = 1$. The *Chebyshev spectral differentiation matrix* $D_n$ is the complex $(n+1) \times (n+1)$ matrix whose column $j$ is the derivative of the [Chebyshev interpolant](../../approximation-theory/chebyshev-series-and-interpolation/cheb-interp.md) $q_j$ of the $j$-th unit vector, the polynomial of degree at most $n$ with $q_j(x_k) = \delta_{jk}$, evaluated at each node:
 
-$$(D_N v)_j = q'(x_j), \qquad j = 0, \dots, N,$$
+$$(D_n)_{ij} = q_j'(x_i), \qquad i, j = 0, \dots, n.$$
 
-that is, $D_N$ maps the values of a function at the Chebyshev points to the derivatives of their polynomial interpolant at the same points. It is exact on polynomials of degree at most $N$, so $D_N^{N+1} = 0$. Higher-order matrices are defined in the same way with $q^{(m)}$, and boundary conditions are imposed by modifying rows and columns.
+At grid order zero the matrix is zero.
 
-For example, $D_1 = \begin{pmatrix} \frac12 & -\frac12 \\ \frac12 & -\frac12 \end{pmatrix}$ and $D_2 = \begin{pmatrix} \frac32 & -2 & \frac12 \\ \frac12 & 0 & -\frac12 \\ -\frac12 & 2 & -\frac32 \end{pmatrix}$.
-
-## Depends on
-
-- [Chebyshev interpolant](../../approximation-theory/chebyshev-series-and-interpolation/cheb-interp.md)
-
-## Proof depends on
+Its [action on sampled values](cheb-differentiation-mul-vec.md), its [exactness on polynomials](cheb-differentiation-mul-vec-polynomial.md) of degree at most $n$, [higher derivatives by its powers](cheb-differentiation-pow-mul-vec.md) and the [vanishing of its $(n+1)$-st power](cheb-differentiation-pow-succ-eq-zero.md) have pages of their own.
 
 ## Sources
 

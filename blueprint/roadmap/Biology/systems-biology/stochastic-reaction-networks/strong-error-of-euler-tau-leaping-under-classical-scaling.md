@@ -16,7 +16,7 @@ $$\sup_{t \le T} E\,|X^V(t) - Z^V(t)| \le C\, V^{-\beta} = C\, h_V$$
 
 ## Depends on
 
-- [Random time-change representation of density-dependent chains](../../../Probability/markov-chains/density-dependent-markov-chains/random-time-change-representation-of-density-dep.md)
+- [Jump rates of a Poisson time change](../../../Probability/markov-chains/density-dependent-markov-chains/jump-rates-of-a-poisson-time-change.md)
 
 ## Expansion
 
