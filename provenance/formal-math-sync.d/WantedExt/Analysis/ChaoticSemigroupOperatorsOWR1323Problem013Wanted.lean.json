@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/ChaoticSemigroupOperatorsOWR1323Problem013Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "75de81cc9cd0853ac0d0717d983bc22bc006a0f4305c55b0c2a2d05e737bba77", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d457b3a84b3e053f7980e0b6b2c6aff9390d7844c88cb784dd995b4f1c864b35"}
+  ]
+}
