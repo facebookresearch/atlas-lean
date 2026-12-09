@@ -1,16 +1,14 @@
 # Gap-Hamming Distance promise problem
 
-The Gap-Hamming Distance promise problem $\mathrm{GHD}_{n, g}$ asks Alice and Bob, given $x, y \in \{0,1\}^n$, to distinguish $\Delta(x, y) \ge n/2 + g$ from $\Delta(x, y) \le n/2 - g$, under promise-problem randomized communication error.
+The Gap-Hamming Distance promise problem $\mathrm{GHD}_{n, g}$ asks Alice and Bob, given $x, y \in \{0,1\}^n$, to distinguish $\Delta(x, y) \ge n/2 + g$ from $\Delta(x, y) \le n/2 - g$.
 
 ## Definition
 
-Let $n \ge 1$ be an integer and let $g \in (0, n/2]$ be a gap parameter. For $x, y \in \{0,1\}^n$, let $\Delta(x, y) = |\{i \in \{1, \dots, n\} : x_i \ne y_i\}|$ denote their Hamming distance. The *Gap-Hamming Distance promise problem* $\mathrm{GHD}_{n, g}$ is the partial Boolean function defined on the promise domain $\mathcal{D}_{n, g}$ of pairs $(x, y) \in \{0,1\}^n \times \{0,1\}^n$ satisfying $|\Delta(x, y) - n/2| \ge g$ by
+Let $n \ge 0$ be an integer and let $g > 0$ be a real gap parameter. For $x, y \in \{0,1\}^n$, let $\Delta(x, y) = |\{i \in \{1, \dots, n\} : x_i \ne y_i\}|$ denote their Hamming distance. The *Gap-Hamming Distance promise problem* $\mathrm{GHD}_{n, g}$ is the partial Boolean function defined on the promise domain $\mathcal{D}_{n, g}$ of pairs $(x, y) \in \{0,1\}^n \times \{0,1\}^n$ satisfying $|\Delta(x, y) - n/2| \ge g$ by
 
 $$
 \mathrm{GHD}_{n, g}(x, y) = \begin{cases} 1 & \text{if } \Delta(x, y) \ge n/2 + g, \\ 0 & \text{if } \Delta(x, y) \le n/2 - g. \end{cases}
 $$
-
-A two-party public-coin randomized protocol computes a promise problem $f : \mathcal{D} \to \{0,1\}$ with error at most $\varepsilon \in [0, 1/2)$ if its error probability is at most $\varepsilon$ on every $(x, y) \in \mathcal{D}$ (its behavior outside $\mathcal{D}$ is unconstrained); $R_\varepsilon(f)$ denotes the minimum worst-case cost of such a protocol.
 
 ## Expansion
 

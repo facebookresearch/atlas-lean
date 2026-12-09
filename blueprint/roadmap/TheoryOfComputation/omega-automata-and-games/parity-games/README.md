@@ -23,6 +23,8 @@ Parity games on finite graphs: players, winning conditions, attractors, position
 - [Winning strategies keep winning along allowed moves](of-move.md)
 - [Opponent moves stay in the winning region](move-mem-winning-region.md)
 - [A winning strategy's move stays in the winning region](next-mem-winning-region.md)
+- [Prefix Play](prefix-play.md)
+- [Winning Statistics](winning-statistics.md)
 - [Controllable predecessor](cpre.md)
 - [Attractor operator](attractor-step.md)
 - [Attractor](attractor.md)
