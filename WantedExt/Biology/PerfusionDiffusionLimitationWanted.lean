@@ -39,8 +39,7 @@ disequilibrium is `(PA - P 1) / (PA - Pv) = Real.exp (-Y)` and total uptake is
 `(1 - Real.exp (-Y)) / Y → 1` as `Y → 0⁺` (diffusion-limited, proportional to `DL`),
 with the uptake ratios `(Q * β * (P 1 - Pv)) / (β * Q * (PA - Pv)) = 1 - Real.exp (-Y)`
 and `(Q * β * (P 1 - Pv)) / (DL * (PA - Pv)) = (1 - Real.exp (-Y)) / Y`.
-We add the explicit domain hypothesis that the equilibration curve stays in `s`
-(holds for `s = Set.univ` or `Icc Pv PA ⊆ s`).
+We add the explicit domain hypothesis that the equilibration curve stays in `s`.
 
 Sources: J. Piiper and P. Scheid, "Model for capillary-alveolar equilibration with
 special reference to O₂ uptake in hypoxia", Respiration Physiology 46(3) (1981),
