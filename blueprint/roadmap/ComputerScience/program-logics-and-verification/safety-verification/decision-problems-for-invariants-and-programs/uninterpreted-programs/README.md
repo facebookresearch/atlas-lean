@@ -2,6 +2,9 @@
 
 While programs whose expressions are uninterpreted function symbols, verified against all data models at once: undecidable in general, decidable for coherent programs, and undecidable again when either half of coherence is dropped.
 
+- [Algebraic signature with initial-value constants](signature.md)
+- [Congruence closure of the equality assumes](congruent.md)
+- [Test of an equality postcondition](test-postcondition.md)
 - [Uninterpreted programs and their verification problem](uninterpreted-programs-and-their-verification.md)
 - [Verification of uninterpreted programs is undecidable](verification-of-uninterpreted-programs.md)
 - [Verification of memoizing uninterpreted programs is undecidable](verification-of-memoizing-programs.md)
