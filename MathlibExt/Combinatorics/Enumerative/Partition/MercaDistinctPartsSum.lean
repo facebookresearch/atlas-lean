@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Data.List.Sort
 import Mathlib.Data.Multiset.Sort
 import MathlibExt.Combinatorics.Enumerative.Partition.Counting
@@ -37,8 +38,9 @@ counts Garden of Eden partitions with multiplicity shifts $mj$ and weights $j$.
   modulo m in all the partitions of n*, Quaestiones Mathematicae 46(12) (2023), pp. 2637–2659,
   Corollaries 6.2 and 6.3, as cited by Ballantine.
 
-The private `MercaGardenOfEden.weighted_convolution` extracts the finite-sum interchange from
-this module's original proof of `sumDistinctPartsModEq_eq_gardenOfEden`.
+The positive-rank identity uses the adjacent-layer bijection of Bressoud and Zeilberger as in
+Ballantine's proof of Theorem 8 (ii). The private `weighted_convolution` shares the finite-sum
+interchange with the Garden of Eden identities.
 -/
 
 namespace MetaMathlibExt
@@ -809,25 +811,24 @@ private theorem gardenOfEden_card_eq_signed_sum (n : ℕ) :
       refine Finset.sum_congr rfl fun j _ => ?_
       simp [g, pow_succ]
 
--- Convolve the signed partition sum with an arbitrary weighted family of shifts.
-private theorem weighted_convolution (n : ℕ) (a : ℕ → ℕ) (w : ℕ → ℤ) (A : ℕ → ℤ)
+end MercaGardenOfEden
+
+-- Convolve a signed partition sum with an arbitrary weighted family of shifts.
+private theorem weighted_convolution (n : ℕ) (offset a : ℕ → ℕ) (w A : ℕ → ℤ)
+    {G : ℕ → ℤ} (hoff : ∀ i, i ≤ offset i)
+    (hG : ∀ k, G k = ∑ i ∈ (Finset.Icc 1 k).filter (fun i => offset i ≤ k),
+      (-1 : ℤ) ^ (i + 1) * (Fintype.card (Nat.Partition (k - offset i)) : ℤ))
     (ha : ∀ j, j ≤ a j)
     (hA : ∀ k, A k = ∑ j ∈ (Finset.range (k + 1)).filter (fun j => a j ≤ k),
       w j * (Fintype.card (Nat.Partition (k - a j)) : ℤ)) :
     ∑ i ∈ (Finset.Icc 1 n).filter (fun i => offset i ≤ n),
         (-1 : ℤ) ^ (i + 1) * A (n - offset i)
-      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => a j ≤ n),
-          w j * ((Finset.univ.filter fun μ : Nat.Partition (n - a j) =>
-            dysonRank μ ≤ -2).card : ℤ) := by
+      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => a j ≤ n), w j * G (n - a j) := by
   let S (k : ℕ) := (Finset.Icc 1 k).filter (fun i => offset i ≤ k)
   let T (k : ℕ) := (Finset.range (k + 1)).filter (fun j => a j ≤ k)
   let P (k : ℕ) : ℤ := (Fintype.card (Nat.Partition k) : ℤ)
-  let G (k : ℕ) : ℤ :=
-    ((Finset.univ.filter fun μ : Nat.Partition k => dysonRank μ ≤ -2).card : ℤ)
   let sgn (i : ℕ) : ℤ := (-1 : ℤ) ^ (i + 1)
   let F (i j : ℕ) : ℤ := sgn i * (w j * P (n - offset i - a j))
-  have hG (k : ℕ) : G k = ∑ i ∈ S k, sgn i * P (k - offset i) :=
-    gardenOfEden_card_eq_signed_sum k
   change (∑ i ∈ S n, sgn i * A (n - offset i)) =
     ∑ j ∈ T n, w j * G (n - a j)
   calc
@@ -837,7 +838,7 @@ private theorem weighted_convolution (n : ℕ) (a : ℕ → ℕ) (w : ℕ → �
       refine Finset.sum_comm' (s := S n) (t := fun i => T (n - offset i))
         (t' := T n) (s' := fun j => S (n - a j)) (f := F) ?_
       intro i j
-      have hi := le_offset i
+      have hi := hoff i
       have hj := ha j
       simp only [S, T, Finset.mem_filter, Finset.mem_Icc, Finset.mem_range_succ_iff]
       constructor <;> rintro ⟨⟨⟨hi₁, _⟩, hbi⟩, ⟨_, haj⟩⟩ <;>
@@ -852,7 +853,392 @@ private theorem weighted_convolution (n : ℕ) (a : ℕ → ℕ) (w : ℕ → �
       rw [hsub]
       exact mul_left_comm _ _ _
 
-end MercaGardenOfEden
+namespace MercaPositiveRank
+
+open Finset MercaGardenOfEden
+
+private def pentagonalOffset (j : ℕ) : ℕ := j * (3 * j + 1) / 2
+
+private lemma pentagonalOffset_succ (j : ℕ) :
+    pentagonalOffset (j + 1) = pentagonalOffset j + (3 * j + 2) := by
+  have h : (j + 1) * (3 * (j + 1) + 1) = j * (3 * j + 1) + 2 * (3 * j + 2) := by
+    simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one]
+    omega
+  unfold pentagonalOffset
+  rw [h]
+  omega
+
+private lemma le_pentagonalOffset (j : ℕ) : j ≤ pentagonalOffset j := by
+  induction j with
+  | zero => rfl
+  | succ j ih => rw [pentagonalOffset_succ]; omega
+
+private def large (j : ℕ) (xs : List ℕ) : Prop := xs.length + 3 * j < xs.headD 0
+
+-- Bressoud–Zeilberger, as used by Ballantine on p. 11: remove the first row,
+-- increment the remaining parts, then pad with ones to the prescribed length.
+private def raiseIndex (j : ℕ) (xs : List ℕ) : List ℕ :=
+  xs.tail.map Nat.succ ++ List.replicate (xs.headD 0 - (3 * j + 2) - xs.tail.length) 1
+
+-- This is the reverse move from layer j+1 to j: remove the first column
+-- (and drop its zero parts), then insert a new first row.
+private def lowerIndex (j : ℕ) (xs : List ℕ) : List ℕ :=
+  (xs.length + (3 * j + 2)) :: lowerParts xs
+
+private lemma raise_enough (j : ℕ) (xs : List ℕ) (h : large j xs) :
+    (3 * j + 2) + xs.tail.length ≤ xs.headD 0 := by
+  cases xs with
+  | nil => simp [large] at h
+  | cons a as =>
+    change as.length + 1 + 3 * j < a at h
+    change 3 * j + 2 + as.length ≤ a
+    omega
+
+private lemma raise_sum (j : ℕ) (xs : List ℕ) (h : large j xs) :
+    (raiseIndex j xs).sum + (3 * j + 2) = xs.sum := by
+  have hhead : xs.headD 0 + xs.tail.sum = xs.sum := by cases xs <;> rfl
+  have hlen := raise_enough j xs h
+  simp only [raiseIndex, List.sum_append, succ_sum, ones_sum]
+  omega
+
+private lemma raise_length (j : ℕ) (xs : List ℕ) (h : large j xs) :
+    (raiseIndex j xs).length + (3 * j + 2) = xs.headD 0 := by
+  have hlen := raise_enough j xs h
+  simp only [raiseIndex, List.length_append, List.length_map, List.length_replicate]
+  omega
+
+private lemma raise_pos (j : ℕ) (xs : List ℕ) : ∀ x ∈ raiseIndex j xs, 0 < x := by
+  intro x hx
+  simp only [raiseIndex, List.mem_append, List.mem_map, List.mem_replicate] at hx
+  rcases hx with ⟨a, _, rfl⟩ | ⟨_, rfl⟩ <;> omega
+
+private lemma raise_order (j : ℕ) (xs : List ℕ) (ord : xs.Pairwise fun a b => b ≤ a) :
+    (raiseIndex j xs).Pairwise fun a b => b ≤ a := by
+  simp only [raiseIndex, List.pairwise_append, List.pairwise_map, List.pairwise_replicate]
+  refine ⟨(tail_order ord).imp (fun h => Nat.succ_le_succ h), Or.inr (by decide), ?_⟩
+  intro a ha b hb
+  obtain ⟨_, _, rfl⟩ := List.mem_map.mp ha
+  obtain ⟨_, rfl⟩ := List.mem_replicate.mp hb
+  omega
+
+private lemma raise_not_large (j : ℕ) (xs : List ℕ) (h : large j xs)
+    (ord : xs.Pairwise fun a b => b ≤ a) : ¬large (j + 1) (raiseIndex j xs) := by
+  have hbound : (raiseIndex j xs).headD 0 ≤ xs.headD 0 + 1 := by
+    apply head_le_of_bound
+    intro x hx
+    simp only [raiseIndex, List.mem_append, List.mem_map, List.mem_replicate] at hx
+    rcases hx with ⟨a, ha, rfl⟩ | ⟨_, rfl⟩
+    · exact Nat.succ_le_succ (le_head_of_mem ord (tail_member ha))
+    · omega
+  have hlen := raise_length j xs h
+  unfold large
+  omega
+
+private lemma lower_pos (j : ℕ) (xs : List ℕ) : ∀ x ∈ lowerIndex j xs, 0 < x := by
+  intro x hx
+  rcases List.mem_cons.mp hx with e | h
+  · omega
+  · obtain ⟨a, _, ha, e⟩ := lower_origin xs x h
+    omega
+
+private lemma lower_order (j : ℕ) (xs : List ℕ) (h : ¬large (j + 1) xs)
+    (ord : xs.Pairwise fun a b => b ≤ a) : (lowerIndex j xs).Pairwise fun a b => b ≤ a := by
+  refine List.pairwise_cons.mpr ⟨fun x hx => ?_, MercaGardenOfEden.lower_order xs ord⟩
+  obtain ⟨a, ha, htwo, rfl⟩ := lower_origin xs x hx
+  have hbound := le_head_of_mem ord ha
+  unfold large at h
+  omega
+
+private lemma lower_large (j : ℕ) (xs : List ℕ) : large j (lowerIndex j xs) := by
+  have h := lower_length xs
+  simp only [large, lowerIndex, List.length_cons, List.headD_cons]
+  omega
+
+private lemma lower_sum (j : ℕ) (xs : List ℕ) (pos : ∀ x ∈ xs, 0 < x) :
+    (lowerIndex j xs).sum = xs.sum + (3 * j + 2) := by
+  have h := MercaGardenOfEden.lower_sum xs pos
+  simp only [lowerIndex, List.sum_cons]
+  omega
+
+private lemma lower_raise (j : ℕ) (xs : List ℕ) (h : large j xs) (pos : ∀ x ∈ xs, 0 < x) :
+    lowerIndex j (raiseIndex j xs) = xs := by
+  have hp : ∀ x ∈ xs.tail, 0 < x := fun x hx => pos x (tail_member hx)
+  unfold lowerIndex
+  rw [raise_length j xs h]
+  simp only [raiseIndex, lower_down_tail _ _ hp]
+  cases xs with
+  | nil => simp [large] at h
+  | cons a as => rfl
+
+private lemma raise_lower (j : ℕ) (xs : List ℕ) (pos : ∀ x ∈ xs, 0 < x)
+    (ord : xs.Pairwise fun a b => b ≤ a) : raiseIndex j (lowerIndex j xs) = xs := by
+  simpa only [raiseIndex, lowerIndex, List.headD_cons, List.tail_cons, Nat.add_sub_cancel] using
+    restore_lower xs pos ord
+
+private abbrev LargeRank (j : ℕ) {k : ℕ} (p : Nat.Partition k) : Prop :=
+  3 * (j : ℤ) < dysonRank p
+
+private lemma largeRank_iff (j : ℕ) {k : ℕ} (p : Nat.Partition k) :
+    LargeRank j p ↔ large j (sortedParts p) := by
+  have hcard : (sortedParts p).length = p.parts.card := Multiset.length_sort _
+  change 3 * (j : ℤ) < dysonRank p ↔ (sortedParts p).length + 3 * j < (sortedParts p).headD 0
+  rw [hcard, dysonRank, sup_eq_sorted_head p]
+  omega
+
+private abbrev SortedLayer (k : ℕ) (q : List ℕ → Prop) :=
+  {xs : List ℕ // xs.sum = k ∧ (∀ x ∈ xs, 0 < x) ∧ (xs.Pairwise fun a b => b ≤ a) ∧ q xs}
+
+private def sortedLayerEquiv {k : ℕ} {p : Nat.Partition k → Prop} {q : List ℕ → Prop}
+    (h : ∀ μ, p μ ↔ q (sortedParts μ)) : {μ // p μ} ≃ SortedLayer k q where
+  toFun μ := ⟨sortedParts μ.1, sortedParts_sum μ.1, sortedParts_pos μ.1, sortedParts_order μ.1,
+    (h μ.1).mp μ.2⟩
+  invFun xs := by
+    let μ := toPartition xs.1 k xs.2.1 xs.2.2.1
+    refine ⟨μ, (h μ).mpr ?_⟩
+    rw [sortedParts_toPartition _ _ _ _ xs.2.2.2.1]
+    exact xs.2.2.2.2
+  left_inv μ := by
+    apply Subtype.ext
+    apply sortedParts_inj
+    change sortedParts (toPartition (sortedParts μ.1) k (sortedParts_sum μ.1)
+      (sortedParts_pos μ.1)) = sortedParts μ.1
+    exact sortedParts_toPartition _ _ _ _ (sortedParts_order μ.1)
+  right_inv xs := by
+    apply Subtype.ext
+    exact sortedParts_toPartition xs.1 k xs.2.1 xs.2.2.1 xs.2.2.2.1
+
+private def listBridge (j k : ℕ) :
+    SortedLayer (k + (3 * j + 2)) (large j) ≃ SortedLayer k (fun xs => ¬large (j + 1) xs) where
+  toFun xs := by
+    obtain ⟨hs, _, ord, rank⟩ := xs.2
+    have hsum := raise_sum j xs.1 rank
+    rw [hs] at hsum
+    exact ⟨raiseIndex j xs.1, Nat.add_right_cancel hsum, raise_pos j xs.1, raise_order j xs.1 ord,
+      raise_not_large j xs.1 rank ord⟩
+  invFun xs := by
+    obtain ⟨hs, pos, ord, rank⟩ := xs.2
+    exact ⟨lowerIndex j xs.1, (lower_sum j xs.1 pos).trans (congrArg (· + (3 * j + 2)) hs),
+      lower_pos j xs.1, lower_order j xs.1 rank ord, lower_large j xs.1⟩
+  left_inv xs := Subtype.ext (lower_raise j xs.1 xs.2.2.2.2 xs.2.2.1)
+  right_inv xs := Subtype.ext (raise_lower j xs.1 xs.2.2.1 xs.2.2.2.1)
+
+private def adjacentEquiv (j k : ℕ) :
+    {p : Nat.Partition (k + (3 * j + 2)) // LargeRank j p} ≃
+    {p : Nat.Partition k // ¬LargeRank (j + 1) p} :=
+  (sortedLayerEquiv (largeRank_iff j)).trans
+    ((listBridge j k).trans (sortedLayerEquiv fun p => not_congr (largeRank_iff (j + 1) p)).symm)
+
+private def partitionCount (n j : ℕ) : ℤ :=
+  if pentagonalOffset j ≤ n then Fintype.card (Nat.Partition (n - pentagonalOffset j)) else 0
+
+private def largeCount (n j : ℕ) : ℤ :=
+  if pentagonalOffset j ≤ n then
+    Fintype.card {p : Nat.Partition (n - pentagonalOffset j) // LargeRank j p}
+  else 0
+
+-- In adjacent layers, partitions on the two sides of the rank cutoff are paired.
+-- Outside the cutoff both counts are zero: a partition in the raising branch supplies
+-- at least the required weight difference, including when the output partition is empty.
+private lemma largeCount_add_succ (n j : ℕ) :
+    largeCount n j + largeCount n (j + 1) = partitionCount n (j + 1) := by
+  by_cases hn : pentagonalOffset (j + 1) ≤ n
+  · have hj : pentagonalOffset j ≤ n := by rw [pentagonalOffset_succ] at hn; omega
+    have hs : n - pentagonalOffset j = (n - pentagonalOffset (j + 1)) + (3 * j + 2) := by
+      have h := pentagonalOffset_succ j
+      omega
+    simp only [largeCount, partitionCount, ite_eq_left hj, ite_eq_left hn]
+    rw [hs]
+    have he := Fintype.card_congr (adjacentEquiv j (n - pentagonalOffset (j + 1)))
+    rw [he, Fintype.card_subtype_compl]
+    have hb := Fintype.card_subtype_le
+      (p := LargeRank (j + 1) (k := n - pentagonalOffset (j + 1)))
+    omega
+  · have hzero : largeCount n j = 0 := by
+      unfold largeCount
+      split
+      next hj =>
+        let _ : IsEmpty {p : Nat.Partition (n - pentagonalOffset j) // LargeRank j p} :=
+          ⟨fun p => by
+            have h := raise_sum j (sortedParts p.1) ((largeRank_iff j p.1).mp p.2)
+            rw [sortedParts_sum] at h
+            rw [pentagonalOffset_succ] at hn
+            omega⟩
+        rw [Fintype.card_of_isEmpty, Nat.cast_zero]
+      next => rfl
+    rw [hzero]
+    simp only [largeCount, partitionCount, ite_eq_right hn, add_zero]
+
+private lemma alternating_prefix (n k : ℕ) :
+    ∑ j ∈ range k, (-1 : ℤ) ^ j * partitionCount n (j + 1) =
+      largeCount n 0 - (-1 : ℤ) ^ k * largeCount n k := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [sum_range_succ, ih, pow_succ, ← largeCount_add_succ n k, mul_add, mul_neg, mul_one, neg_mul]
+    omega
+
+private lemma posRank_card_eq_signed_sum (n : ℕ) :
+    ((univ.filter fun p : Nat.Partition n => 0 < dysonRank p).card : ℤ) =
+      ∑ j ∈ (Icc 1 n).filter (fun j => pentagonalOffset j ≤ n),
+        (-1 : ℤ) ^ (j + 1) * (Fintype.card (Nat.Partition (n - pentagonalOffset j)) : ℤ) := by
+  have hz : largeCount n (n + 1) = 0 := by
+    have hn : ¬pentagonalOffset (n + 1) ≤ n := by have h := le_pentagonalOffset (n + 1); omega
+    simp only [largeCount, ite_eq_right hn]
+  have h0 : largeCount n 0 =
+      ((univ.filter fun p : Nat.Partition n => 0 < dysonRank p).card : ℤ) := by
+    rw [largeCount, show pentagonalOffset 0 = 0 from rfl, ite_eq_left (Nat.zero_le n)]
+    change (Fintype.card {p : Nat.Partition n // 0 < dysonRank p} : ℤ) = _
+    rw [Fintype.card_subtype]
+  have h := alternating_prefix n (n + 1)
+  rw [hz, mul_zero, sub_zero, h0] at h
+  rw [← h]
+  simp only [partitionCount, mul_ite, mul_zero, ← sum_filter]
+  apply sum_bij (fun j _ => j + 1)
+  · intro j hj
+    have hn := (mem_filter.mp hj).2
+    exact mem_filter.mpr ⟨mem_Icc.mpr ⟨Nat.succ_pos _, (le_pentagonalOffset _).trans hn⟩, hn⟩
+  · intro i _ j _ he
+    exact Nat.add_right_cancel he
+  · intro j hj
+    obtain ⟨hb, hcut⟩ := mem_filter.mp hj
+    obtain ⟨hjpos, hjn⟩ := mem_Icc.mp hb
+    exact ⟨j - 1, mem_filter.mpr ⟨mem_range.mpr (by omega), by rwa [Nat.sub_add_cancel hjpos]⟩,
+      Nat.sub_add_cancel hjpos⟩
+  · intro j _
+    simp only [pow_succ, mul_neg, mul_one, neg_neg]
+
+end MercaPositiveRank
+
+open MercaPositiveRank in
+/-- **Different parts in a residue class and partitions of positive rank.** Let $m$, $r$ and $n$
+be natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all
+partitions of $k$, of the different parts congruent to $r$ modulo $m$, each counted once per
+partition whatever its multiplicity. Let $R(k)$ be the number of partitions of $k$ whose Dyson
+rank (largest part minus number of parts) is positive. Then
+$$\sum_{j \ge 1,\ j(3j+1)/2 \le n} (-1)^{j+1} a_{r,m}(n - j(3j+1)/2)
+= \sum_{j \ge 0,\ mj + r \le n} (mj + r)\, R(n - mj - r).$$
+
+Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
+Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
+Article A15, Theorem 8 (ii) (`integers-2024-A15-thm-8`). -/
+public theorem sumDistinctPartsModEq_pentagonal_eq_posRank (m r n : ℕ) (hrm : r < m) :
+    ∑ j ∈ (Finset.Icc 1 n).filter (fun j => j * (3 * j + 1) / 2 ≤ n),
+        (-1 : ℤ) ^ (j + 1) * (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)
+      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j + r ≤ n),
+          ((m * j + r : ℕ) : ℤ) *
+            ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
+              0 < dysonRank μ).card : ℤ) := by
+  refine weighted_convolution n pentagonalOffset (fun j => m * j + r) (fun j => (m * j + r : ℕ))
+    (fun k => (sumDistinctPartsModEq m r k : ℤ))
+    (G := fun k => ((Finset.univ.filter fun μ : Nat.Partition k => 0 < dysonRank μ).card : ℤ))
+    le_pentagonalOffset posRank_card_eq_signed_sum ?_ ?_
+  · intro j
+    have hj : j ≤ m * j := by
+      simpa only [Nat.one_mul] using Nat.mul_le_mul_right j (show 1 ≤ m by omega)
+    exact hj.trans (Nat.le_add_right _ _)
+  · intro k
+    rw [sumDistinctPartsModEq_eq_sum_partition m r k hrm]
+    simp only [Nat.cast_sum, Nat.cast_mul]
+
+private lemma dysonRank_eq_rowLen_sub_colLen {n : ℕ} (μ : n.Partition) :
+    dysonRank μ = ((YoungDiagram.ofPartition μ).rowLen 0 : ℤ) -
+      (YoungDiagram.ofPartition μ).colLen 0 := by
+  let d := YoungDiagram.ofPartition μ
+  change (μ.parts.sup : ℤ) - μ.parts.card = (d.rowLen 0 : ℤ) - d.colLen 0
+  have hrows : d.rowLens = μ.parts.sort (· ≥ ·) := YoungDiagram.rowLens_ofPartition_eq_sort_parts μ
+  have hcard : μ.parts.card = d.colLen 0 := by
+    rw [← YoungDiagram.length_rowLens, hrows, Multiset.length_sort]
+  have hfirst : μ.parts.sup = d.rowLen 0 := by
+    apply le_antisymm
+    · refine Multiset.sup_le.mpr fun a ha => ?_
+      have hm : a ∈ d.rowLens := by
+        rw [hrows]
+        exact (Multiset.mem_sort (· ≥ ·)).mpr ha
+      obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hm
+      rw [YoungDiagram.get_rowLens]
+      exact d.rowLen_anti 0 i (Nat.zero_le i)
+    · by_cases h : 0 < d.rowLens.length
+      · apply Multiset.le_sup
+        apply (Multiset.mem_sort (· ≥ ·)).mp
+        rw [← hrows, ← YoungDiagram.get_rowLens (h := h)]
+        exact List.getElem_mem h
+      · have hz : d.rowLen 0 = 0 := by
+          apply Nat.eq_zero_of_not_pos
+          intro hp
+          apply h
+          rw [YoungDiagram.length_rowLens]
+          exact YoungDiagram.mem_iff_lt_colLen.mp (YoungDiagram.mem_iff_lt_rowLen.mpr hp)
+        exact hz.le.trans (Nat.zero_le _)
+  rw [hfirst, hcard]
+
+private lemma dysonRank_conjugate {n : ℕ} (μ : n.Partition) :
+    dysonRank μ.conjugate = -dysonRank μ := by
+  rw [dysonRank_eq_rowLen_sub_colLen, dysonRank_eq_rowLen_sub_colLen,
+    Nat.Partition.conjugate, YoungDiagram.ofPartition_toPartition,
+    YoungDiagram.rowLen_transpose, YoungDiagram.colLen_transpose]
+  exact (neg_sub _ _).symm
+
+private lemma card_nonnegRank_add_card_posRank (n : ℕ) :
+    ((Finset.univ.filter fun μ : n.Partition => 0 ≤ dysonRank μ).card : ℤ) +
+      ((Finset.univ.filter fun μ : n.Partition => 0 < dysonRank μ).card : ℤ) =
+      (Fintype.card n.Partition : ℤ) := by
+  have hneg : (Finset.univ.filter fun μ : n.Partition => dysonRank μ < 0).card =
+      (Finset.univ.filter fun μ : n.Partition => 0 < dysonRank μ).card := by
+    rw [← Fintype.card_subtype, ← Fintype.card_subtype]
+    let e := (show Function.Involutive (Nat.Partition.conjugate (n := n)) from
+      Nat.Partition.conjugate_conjugate).toPerm
+    apply Fintype.card_congr (e.subtypeEquiv fun μ => ?_)
+    change dysonRank μ < 0 ↔ 0 < dysonRank μ.conjugate
+    rw [dysonRank_conjugate, neg_pos]
+  have hcompl := Fintype.card_subtype_compl (p := fun μ : n.Partition => 0 ≤ dysonRank μ)
+  have hle := Fintype.card_subtype_le (p := fun μ : n.Partition => 0 ≤ dysonRank μ)
+  simp only [Fintype.card_subtype, not_le, hneg] at hcompl
+  rw [Fintype.card_subtype] at hle
+  omega
+
+/-- **Different parts in a residue class and partitions of nonnegative rank.** Let $m$, $r$ and
+$n$ be natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all
+partitions of $k$, of the different parts congruent to $r$ modulo $m$, each counted once per
+partition whatever its multiplicity. Let $N(k)$ be the number of partitions of $k$ whose Dyson
+rank (largest part minus number of parts) is nonnegative. Then
+$$\sum_{j \ge 0,\ j(3j+1)/2 \le n} (-1)^j a_{r,m}(n - j(3j+1)/2)
+= \sum_{j \ge 0,\ mj + r \le n} (mj + r)\, N(n - mj - r).$$
+
+Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
+Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
+Article A15, Theorem 8 (i) (`integers-2024-A15-thm-8`). -/
+public theorem sumDistinctPartsModEq_pentagonal_eq_nonnegRank (m r n : ℕ)
+    (hrm : r < m) :
+    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (3 * j + 1) / 2 ≤ n),
+        (-1 : ℤ) ^ j * (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)
+      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j + r ≤ n),
+          ((m * j + r : ℕ) : ℤ) *
+            ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
+              0 ≤ dysonRank μ).card : ℤ) := by
+  let s := (Finset.range (n + 1)).filter (fun j => j * (3 * j + 1) / 2 ≤ n)
+  let t := (Finset.Icc 1 n).filter (fun j => j * (3 * j + 1) / 2 ≤ n)
+  let f (j : ℕ) : ℤ := (-1 : ℤ) ^ j * (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)
+  have h0 : 0 ∈ s := by simp [s]
+  have htail : s.erase 0 = t := by
+    ext j
+    simp only [s, t, Finset.mem_erase, Finset.mem_filter, Finset.mem_range_succ_iff, Finset.mem_Icc]
+    omega
+  have hsign : (∑ j ∈ t, f j) =
+      -(∑ j ∈ t, (-1 : ℤ) ^ (j + 1) *
+        (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)) := by
+    rw [← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun j _ => by simp [f, pow_succ]
+  have hf0 : f 0 = (sumDistinctPartsModEq m r n : ℤ) := by simp [f]
+  -- The zero term gives the unrestricted count; the tail subtracts the positive ranks.
+  change (∑ j ∈ s, f j) = _
+  rw [← Finset.add_sum_erase s f h0, htail, hsign, hf0,
+    sumDistinctPartsModEq_pentagonal_eq_posRank m r n hrm, ← sub_eq_add_neg,
+    sumDistinctPartsModEq_eq_sum_partition m r n hrm, Nat.cast_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Nat.cast_mul, ← mul_sub]
+  congr 1
+  have h := card_nonnegRank_add_card_posRank (n - (m * j + r))
+  omega
 
 open MercaGardenOfEden in
 /-- **Different parts in a residue class and Garden of Eden partitions.** Let $m$, $r$ and $n$ be
@@ -876,8 +1262,10 @@ public theorem sumDistinctPartsModEq_eq_gardenOfEden (m r n : ℕ) (hrm : r < m)
           ((m * j + r : ℕ) : ℤ) *
             ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
               dysonRank μ ≤ -2).card : ℤ) := by
-  refine weighted_convolution n (fun j => m * j + r) (fun j => (m * j + r : ℕ))
-    (fun k => (sumDistinctPartsModEq m r k : ℤ)) ?_ ?_
+  refine weighted_convolution n offset (fun j => m * j + r) (fun j => (m * j + r : ℕ))
+    (fun k => (sumDistinctPartsModEq m r k : ℤ))
+    (G := fun k => ((Finset.univ.filter fun μ : Nat.Partition k => dysonRank μ ≤ -2).card : ℤ))
+    le_offset gardenOfEden_card_eq_signed_sum ?_ ?_
   · intro j
     have hj : j ≤ m * j := by
       simpa only [Nat.one_mul] using Nat.mul_le_mul_right j (show 1 ≤ m by omega)
@@ -908,8 +1296,10 @@ public theorem sumDistinctPartsMultAtLeast_eq_gardenOfEden (m n : ℕ) (hm : 0 <
           (j : ℤ) *
             ((Finset.univ.filter fun μ : Nat.Partition (n - m * j) =>
               dysonRank μ ≤ -2).card : ℤ) := by
-  refine weighted_convolution n (fun j => m * j) (fun j => (j : ℤ))
-    (fun k => (sumDistinctPartsMultAtLeast m k : ℤ)) ?_ ?_
+  refine weighted_convolution n offset (fun j => m * j) (fun j => (j : ℤ))
+    (fun k => (sumDistinctPartsMultAtLeast m k : ℤ))
+    (G := fun k => ((Finset.univ.filter fun μ : Nat.Partition k => dysonRank μ ≤ -2).card : ℤ))
+    le_offset gardenOfEden_card_eq_signed_sum ?_ ?_
   · intro j
     simpa only [Nat.one_mul] using Nat.mul_le_mul_right j hm
   · intro k

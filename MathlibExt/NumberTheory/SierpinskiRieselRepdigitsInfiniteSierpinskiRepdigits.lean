@@ -181,28 +181,25 @@ private theorem S_modEq_one_of_order {b t p : ℕ} (hb : 2 ≤ b) (ht : 1 ≤ t)
   have hgcd : p.gcd (b - 1) = 1 := hcop
   exact Nat.ModEq.cancel_right_of_coprime hgcd hmod_one
 
-private theorem S_modEq_one {b t p : ℕ} (hb : 2 ≤ b) (ht : 1 ≤ t)
-    (hpmem : p ∈ primes) (htL : t ≡ 1 [MOD L b]) : S b t ≡ 1 [MOD p] := by
+/-- If `p` is prime, `b ≥ 2`, `t ≥ 1` and `t ≡ 1 [MOD lp b p]`, then `S b t ≡ 1 [MOD p]`. -/
+private theorem S_modEq_one_of_modEq_lp {b t p : ℕ} (hp : Nat.Prime p) (hb : 2 ≤ b)
+    (ht : 1 ≤ t) (htp : t ≡ 1 [MOD lp b p]) : S b t ≡ 1 [MOD p] := by
   by_cases hpb : p ∣ b
   · exact S_modEq_one_of_dvd hb ht hpb
   · by_cases hb1 : b ≡ 1 [MOD p]
     · have hlp : lp b p = p := by
         unfold lp
         simp [hpb, hb1]
-      have hpL : p ∣ L b := by
-        have h := lp_dvd_L b p hpmem
-        rwa [hlp] at h
-      have ht1 : t ≡ 1 [MOD p] := htL.of_dvd hpL
-      exact S_modEq_one_of_modEq_one hb hb1 ht1
+      exact S_modEq_one_of_modEq_one hb hb1 (hlp ▸ htp)
     · have hlp : lp b p = orderOf (b : ZMod p) := by
         unfold lp
         simp only [hpb, hb1]
         rfl
-      have hordL : orderOf (b : ZMod p) ∣ L b := by
-        have h := lp_dvd_L b p hpmem
-        rwa [hlp] at h
-      have htord : t ≡ 1 [MOD orderOf (b : ZMod p)] := htL.of_dvd hordL
-      exact S_modEq_one_of_order hb ht (primes_mem_prime p hpmem) hb1 htord
+      exact S_modEq_one_of_order hb ht hp hb1 (hlp ▸ htp)
+
+private theorem S_modEq_one {b t p : ℕ} (hb : 2 ≤ b) (ht : 1 ≤ t)
+    (hpmem : p ∈ primes) (htL : t ≡ 1 [MOD L b]) : S b t ≡ 1 [MOD p] :=
+  S_modEq_one_of_modEq_lp (primes_mem_prime p hpmem) hb ht (htL.of_dvd (lp_dvd_L b p hpmem))
 
 private theorem repstring_modEq {b t p : ℕ} (hb : 78557 < b) (ht : 1 ≤ t)
     (hpmem : p ∈ primes) (htL : t ≡ 1 [MOD L b]) :
@@ -225,13 +222,13 @@ private theorem primes_list_mem_iff (p : ℕ) :
 
 private theorem S_modEq_one_mod_two {b t : ℕ} (hb : 2 ≤ b) (ht : 1 ≤ t)
     (htL : t ≡ 1 [MOD L b]) : S b t ≡ 1 [MOD 2] := by
-  by_cases hb2 : 2 ∣ b
-  · exact S_modEq_one_of_dvd hb ht hb2
-  · have hb1 : b ≡ 1 [MOD 2] := by
-      unfold Nat.ModEq
-      omega
-    have ht1 : t ≡ 1 [MOD 2] := htL.of_dvd (two_dvd_L b)
-    exact S_modEq_one_of_modEq_one hb hb1 ht1
+  have hlp : lp b 2 ∣ 2 := by
+    unfold lp
+    split_ifs with hb2 hb1
+    · exact one_dvd 2
+    · exact dvd_rfl
+    · exact absurd (by unfold Nat.ModEq; omega) hb1
+  exact S_modEq_one_of_modEq_lp Nat.prime_two hb ht (htL.of_dvd (hlp.trans (two_dvd_L b)))
 
 private theorem repstring_odd {b t : ℕ} (hb : 78557 < b) (ht : 1 ≤ t)
     (htL : t ≡ 1 [MOD L b]) : Odd (repstring b 78557 0 t) := by

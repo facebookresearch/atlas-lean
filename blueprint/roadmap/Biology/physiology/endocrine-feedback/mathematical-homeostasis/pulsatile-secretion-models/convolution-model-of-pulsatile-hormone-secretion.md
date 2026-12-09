@@ -20,14 +20,6 @@ The term $C(0)E(t)$ accounts for the hormone present at the first sample. With o
 
 Gaussian events are an approximation chosen for 10-minute sampling, at which brief secretory bursts appear as single elevated points. The parameters are estimated by weighted nonlinear least squares against data $Y_i$ with measurement errors $\mathrm{SEM}_i$. The linked page states the [fit measure and insertion index for AutoDecon](fit-measure-and-insertion-index-for-autodecon.md), not the full burst-selection algorithm.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. The source describes the events as Gaussian-shaped with heights $H_k$ and a common standard deviation, and it fits the heights through their base-ten logarithms, $\log H_k$, to keep them positive; its display of the secretion rate writes each event as $e^{\log H_k-\frac12((t-PP_k)/\mathrm{SecretionSD})^2}$. This page writes each event with the height $H_k$ itself and does not adopt that display. The source writes the events as a sum over $k$ without stating its range.

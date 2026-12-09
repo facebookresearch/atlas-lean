@@ -12,11 +12,13 @@ Burkart, Panunzi and Shleifer state no sign for the revenues $v_F$ and $v_M$: be
 
 The source takes the monitoring intensity $m$ in $[0, 1]$ (p. 10) and states that $m = \min\{\bar\phi, \alpha v_M/k\}$ weakly increases with the block size (p. 15), and its footnote 7 (p. 43) reads $m \in [0, 1]$ as implying $k \ge v_M$; both presuppose $v_M \ge 0$; the statement makes that hypothesis explicit.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No page of this wiki. The definition uses only standard objects: fair pricing of shares, quadratic monitoring costs and maximizers of real functions.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and has no proof.
 

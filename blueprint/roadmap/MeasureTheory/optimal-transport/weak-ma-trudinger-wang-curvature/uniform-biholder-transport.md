@@ -8,7 +8,7 @@ Use the $n$-dimensional Hausdorff volume normalized to agree with Euclidean Lebe
 
 ## Depends on
 
-- [Riemannian volume](../../../Geometry/riemannian-geometry/riemannian-volume/riemannian-volume.md)
+- [Riemannian volume](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 - Weak MTW and exponential-domain comparison, intrinsic Riemannian volume normalization, Monge maps and source-measure uniqueness.
 
 ## Proof depends on

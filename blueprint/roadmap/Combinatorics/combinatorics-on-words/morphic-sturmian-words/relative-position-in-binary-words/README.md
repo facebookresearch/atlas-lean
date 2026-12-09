@@ -1,6 +1,7 @@
 # Relative position in binary words
 
 - [Binary words in which both letters occur infinitely often](both-letters-infinite.md)
+- [Characterizing words with infinitely many occurrences of both letters](both-letters-infinite-iff.md)
 - [Position function of a letter](letter-position.md)
 - [Relative position function](relative-position.md)
 - [Relative position from matching occurrence counts](relative-position-succ-eq-sub-of-count.md)
@@ -20,8 +21,11 @@
 - [Linear bounds for words with bounded runs](letter-position-le-of-run-le-2.md)
 - [Deleting the first occurrence of a letter](delete-first.md)
 - [The deletion operator](deletion.md)
+- [Deletion preserves infinite occurrence of both letters](both-letters-infinite-deletion.md)
+- [Relative position after deleting one of each letter](relative-position-deletion-eventually-eq.md)
 - [Deleting a leading letter](delete-first-of-head.md)
 - [Letter-counting function](letter-count.md)
+- [The two letter counts sum to the prefix length](letter-count-true-add-false.md)
 - [The letter-counting function at zero](letter-count-zero.md)
 - [Recursion for the letter-counting function](letter-count-succ.md)
 - [Reconstruction of a binary word from its relative position function](letter-position-reconstruction.md)

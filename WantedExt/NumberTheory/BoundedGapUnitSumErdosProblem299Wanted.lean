@@ -26,8 +26,9 @@ namespace MathlibExt.NumberTheory.BoundedGapUnitSumErdosProblem299Wanted
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #299, https://www.erdosproblems.com/299 (status
 DISPROVED (LEAN)); P. Erdős and R. L. Graham, Old and new problems and results in combinatorial
-number theory (1980), p. 36. UnsolvedMath record UM-30006814 (`EP-299`), dataset ulamai/UnsolvedMath
-v1.8.0.
+number theory (1980), p. 36. UnsolvedMath record UM-30006814 (`EP-299`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The terms are positive integers and the finite sums are over sets of distinct indices. Compared with
 the formal-conjectures statement `ErdosProblems/299.lean` (equivalent; no code imported).

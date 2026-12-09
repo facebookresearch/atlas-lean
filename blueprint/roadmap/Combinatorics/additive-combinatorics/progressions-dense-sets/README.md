@@ -14,6 +14,7 @@ Density versions: Szemerédi's and Roth's theorems and Roth-number bounds, Gower
 - [Squares in dense subsets of the grid](squares-in-dense-subsets-of-the-grid/README.md)
 - [Three-term progressions in unit-step walks](three-term-progressions-in-unit-step-walks/README.md)
 - [Unions of progression-free sets](unions-of-progression-free-sets/README.md)
+- [Bohr sets and Bourgain's quantitative Roth bound](bohr-sets-and-quantitative-roth/README.md)
 - [Szemerédi's theorem](szemeredi.md)
-- [Power saving for square-difference-free sets](power-saving-for-square-difference-free-sets.md)
+- [Is there a power saving for square-difference-free sets?](power-saving-for-square-difference-free-sets.md)
 - [Arithmetic progressions from divergent reciprocals](divergent-reciprocals-force-arithmetic-progressions.md)

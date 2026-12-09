@@ -22,7 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Finiteness
 public import Mathlib.LinearAlgebra.FreeModule.Basic
-public import WantedExt.GroupTheory.PureSubgroupShared
+public import MathlibExt.GroupTheory.PureSubgroupSharedDefs
 
 @[expose] public section
 
@@ -31,7 +31,8 @@ namespace MathlibExt.GroupTheory.PureFreeSubgroupDirectSummandKourovka3Problem22
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.22 (V. I.
-Kuz'minov). UnsolvedMath record UM-00700176 (`KOU-3.22`), dataset ulamai/UnsolvedMath v1.8.0.
+Kuz'minov). UnsolvedMath record UM-00700176 (`KOU-3.22`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The second (abelian group) form, which the problem gives as equivalent, is stated. `A` is required
 to be non-zero, matching the non-zero groups of the first form (the zero group satisfies the
