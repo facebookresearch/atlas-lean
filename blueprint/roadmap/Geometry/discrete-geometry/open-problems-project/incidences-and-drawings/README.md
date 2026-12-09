@@ -21,7 +21,7 @@
 - TOPP 70: [Directed Yao graphs on planar points](directed-yao-graph.md)
 - TOPP 70: [Incoming-edge pruning in a Yao–Yao graph](incoming-pruning-in-a-yao-yao-graph.md)
 - TOPP 70: [Yao–Yao graphs have degree at most twice the cone count](degree-bound-for-yao-yao-graphs.md)
-- TOPP 70: [Yao–Yao graphs with an even cone count of at least 84 are spanners](large-even-yao-yao-graphs-are-spanners.md)
+- TOPP 70: [Proof that large-even Yao–Yao graphs are spanners](large-even-yao-yao-spanner-proof/README.md)
 - TOPP 70: [Odd Yao–Yao graphs have no uniform stretch bound](odd-yao-yao-graphs-have-unbounded-stretch.md)
 - TOPP 70: [Which Yao–Yao cone counts admit a uniform stretch bound?](spanner-cone-counts-for-yao-yao-graphs.md)
 - TOPP 71: [The proposed half-pi dilation bound in convex position](the-proposed-half-pi-dilation-bound-in-convex-position.md)
