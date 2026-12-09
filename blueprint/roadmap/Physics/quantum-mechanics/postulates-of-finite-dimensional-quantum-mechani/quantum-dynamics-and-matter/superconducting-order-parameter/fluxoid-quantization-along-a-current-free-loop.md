@@ -14,25 +14,16 @@ $$
 \oint_\gamma A\cdot d\ell=\frac{2\pi\hbar}q\,w,
 $$
 
-where $w\in\mathbb Z$ is the winding number about $0$ of the closed curve $\psi\circ\gamma$ in $\mathbb C\setminus\{0\}$. If moreover $d=3$ and $A$ extends to a continuously differentiable field on an open set containing a compact oriented piecewise smooth surface $\Sigma$ whose boundary is a single closed curve that $\gamma$ traverses once, in the orientation induced by $\Sigma$ (where $\Sigma$ need not lie in $U$), then the flux of $B=\nabla\times A$ through $\Sigma$ is $\frac{2\pi\hbar}q\,w$.
-
-## Expansion
-
-Since $\psi\ne0$, $J=0$ on $\gamma$ means $A(\gamma(s))=\frac\hbar q\operatorname{Im}\big(\nabla\psi/\psi\big)(\gamma(s))$. Hence
-
-$$
-\oint_\gamma A\cdot d\ell=\frac\hbar q\operatorname{Im}\int_0^1\frac{(\psi\circ\gamma)'(s)}{(\psi\circ\gamma)(s)}\,ds=\frac\hbar q\cdot2\pi w,
-$$
-
-because for a piecewise continuously differentiable closed curve $c$ in $\mathbb C\setminus\{0\}$ the integral $\int_0^1c'/c\,ds$ equals $\log c(1)-\log c(0)$ along a continuous branch, whose real part vanishes and whose imaginary part is $2\pi$ times the winding number. The flux statement is Stokes's theorem for $\Sigma$.
-
-Statement prerequisites:
-
-- [Probability current and continuity equation in an electromagnetic field](../schrodinger-wave-mechanics/probability-current-in-an-electromagnetic-field.md)
-
-Proof prerequisites:
-
-- [Probability current and continuity equation in an electromagnetic field](../schrodinger-wave-mechanics/probability-current-in-an-electromagnetic-field.md)
+where $w\in\mathbb Z$ is the winding number about $0$ of the closed curve $\psi\circ\gamma$ in
+$\mathbb C\setminus\{0\}$. In dimension three, suppose $A$ agrees on $U$ with a $C^1$ field $A'$ on
+an open set $V\supseteq U$. Let $r_i:[0,1]^2\to V$ be finitely many $C^2$ patches, with the squares
+given their standard orientation. Pair the interior edges so that their parametrisations agree after
+$s\mapsto 1-s$. Assume $\gamma$ is injective on $[0,1)$ and that a finite subdivision of $[0,1]$
+identifies its successive arcs with all the unpaired edges, each once in its induced orientation:
+after affine rescaling of each subinterval, the arc is the edge composed with a strictly increasing
+$C^1$ map of $[0,1]$ fixing both endpoints. Then the flux, the sum over the patches of the integrals
+of $(\nabla\times A')(r_i)\cdot(\partial_1r_i\times\partial_2r_i)$ over $[0,1]^2$, equals
+$(2\pi\hbar/q)w$. The patches need not lie in $U$.
 
 ## Sources
 
