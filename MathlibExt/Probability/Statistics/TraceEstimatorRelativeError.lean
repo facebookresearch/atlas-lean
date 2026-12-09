@@ -11,6 +11,7 @@ public import MathlibExt.Probability.Statistics.RademacherTraceEstimator
 public import Mathlib.Probability.Distributions.Gaussian.Real
 import MathlibExt.Probability.Statistics.HutchinsonTraceEstimator
 import Mathlib.Probability.Independence.Integration
+import MathlibExt.Probability.MonteCarloRate
 
 /-!
 # Relative error of stochastic trace estimates
@@ -20,6 +21,12 @@ Acta Numerica 29 (2020), §§2.6, 4.2–4.3, Examples 4.1, 4.2 and 4.4.
 https://doi.org/10.1017/S0962492920000021
 The two independent-probe schemes have the same mean. Their variances differ by exactly
 the contribution of the squared diagonal entries, which is positive for nonzero PSD input.
+
+Primary sources: M. F. Hutchinson, *A stochastic estimator of the trace of the influence matrix
+for Laplacian smoothing splines*, Comm. Statist. Simulation Comput. 18 (1989), 1059–1076,
+https://doi.org/10.1080/03610918908812806; D. A. Girard, *A fast “Monte-Carlo cross-validation”
+procedure for large least squares problems with noisy data*, Numer. Math. 56 (1989), 1–23,
+https://doi.org/10.1007/BF01395775.
 -/
 
 @[expose] public section
@@ -28,16 +35,21 @@ noncomputable section
 
 namespace ProbabilityTheory.TraceSampling
 
-open MeasureTheory Matrix
-open Matrix.TraceSampling
+open MeasureTheory Matrix BooleanCube
 open scoped ProbabilityTheory
 
 variable {n k : ℕ}
 
-/-- Law of a vector with independent standard real Gaussian coordinates. -/
+/-- **Law of a standard Gaussian probe.** On `Fin n → ℝ`, `normalLaw n` is the product
+`⊗ᵢ N(0,1)` of the `n` standard real Gaussian coordinate laws.
+
+Source: Girard (1989), doi:10.1007/BF01395775. -/
 abbrev normalLaw (n : ℕ) : Measure (Fin n → ℝ) := Measure.pi fun _ => gaussianReal 0 1
 
-/-- The trace sample from a real probe vector. -/
+/-- **One real quadratic probe.** For a real `n × n` matrix `A` and a vector `x : Fin n → ℝ`,
+`normalSample A x = xᵀ A x`. The definition does not impose a law on `x`.
+
+Source: Girard (1989), doi:10.1007/BF01395775. -/
 def normalSample (A : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) : ℝ := x ⬝ᵥ A *ᵥ x
 
 private theorem mean_normalSample (A : Matrix (Fin n) (Fin n) ℝ) :
@@ -61,21 +73,6 @@ private theorem mean_normalSample (A : Matrix (Fin n) (Fin n) ℝ) :
       simpa [he, hij] using hz
   exact ((hutchinson_trace_estimator (κ := Fin n) A P).1 id hm he hsecond).1
 
-private theorem gaussian_moments {A : Matrix (Fin n) (Fin n) ℝ} (h : A.IsSymm)
-    (hpos : 0 < (A * A).trace) (hk : 0 < k) :
-    (∫ x, average k (normalSample A) x ∂Measure.pi (fun _ : Fin k => normalLaw n)) = A.trace ∧
-      Var[average k (normalSample A); Measure.pi (fun _ : Fin k => normalLaw n)] =
-        2 * (A * A).trace / k := by
-  have hv : Var[normalSample A; normalLaw n] = 2 * (A * A).trace :=
-    ((hutchinson_trace_estimator (κ := Fin n) A (normalLaw n)).2.1 h).1 id HasLaw.id
-  have hmeas : Measurable (normalSample A) := by
-    change Measurable (fun x : Fin n → ℝ => x ⬝ᵥ A *ᵥ x)
-    simp only [Matrix.mulVec, dotProduct]
-    fun_prop
-  have hm := memLp_two_of_variance_ne_zero hmeas.aestronglyMeasurable (hv.trans_ne (by positivity))
-  obtain ⟨he, hvk⟩ := average_moments _ hm hk
-  exact ⟨he.trans (mean_normalSample A), hvk.trans (by rw [hv])⟩
-
 private theorem relative_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : Ω → ℝ} (hm : MemLp X 2 P) {s N : ℝ} (hk : 0 < k)
     (hs : 0 < s) (hN : 0 < N) (he : (∫ x, X x ∂P) = s)
@@ -95,18 +92,22 @@ private theorem spectral_norm_pos {A : Matrix (Fin n) (Fin n) ℝ} (h : A ≠ 0)
   exact norm_pos_iff.mpr h
 
 open scoped Matrix.Norms.Frobenius in
-/-- **Variance and relative error of the Rademacher trace estimator.** For a nonzero real
-positive semidefinite matrix, both sign and Gaussian averages are unbiased. The sign variance
-is four times the sum of squared entries strictly above the diagonal divided by the number
-of probes, strictly less than the Gaussian variance. The latter is twice the squared Frobenius
-norm divided by the number of probes. Both relative-error probabilities satisfy the same
-Chebyshev bound in terms of the intrinsic dimension (trace divided by Euclidean operator norm).
+/-- **Variance and relative error of the sign and Gaussian trace estimates.** Let `A` be a
+nonzero real positive semidefinite `n × n` matrix. For `k > 0`, let `R` and `G` each average
+`zᵀ A z` over `k` independent probes: independent fair signs for `R`, independent standard
+normal coordinates for `G`. Both means equal `tr A`. Their variances satisfy
+`Var R = (4/k) ∑_{i<j} Aᵢⱼ² < Var G = (2/k) ‖A‖_F² = (2/k) tr(A²) ≤ (2/k) ‖A‖₂ tr A`,
+where `‖·‖_F` is the Frobenius norm and `‖·‖₂` the Euclidean operator norm. The intrinsic
+dimension `r = tr A / ‖A‖₂` satisfies `1 ≤ r ≤ rank A`. For each `t > 0` and either estimate
+`X` under its own product law, `P(|X − tr A| ≥ t tr A) ≤ 2/(k r t²)`.
 
-See Martinsson and Tropp, §§2.6 and 4.2–4.3, Examples 4.1, 4.2, 4.4. -/
+Source: Hutchinson (1989), doi:10.1080/03610918908812806 (sign probes); Girard (1989),
+doi:10.1007/BF01395775 (Gaussian probes); Martinsson and Tropp, §§2.6, 4.2–4.3, Examples
+4.1, 4.2 and 4.4 (dimension and error bounds). -/
 theorem trace_estimator_relative_error {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosSemidef)
     (hne : A ≠ 0) (hk : 0 < k) :
-    let R := average k (signSample A)
-    let G := average k (normalSample A)
+    let R := fun x : Fin k → BoolCube n => (∑ b, signSample A (x b)) / (k : ℝ)
+    let G := fun x : Fin k → Fin n → ℝ => (∑ b, normalSample A (x b)) / (k : ℝ)
     let P := Measure.pi fun _ : Fin k => signLaw n
     let Q := Measure.pi fun _ : Fin k => normalLaw n
     let N := ‖toEuclideanCLM (𝕜 := ℝ) A‖
@@ -118,27 +119,46 @@ theorem trace_estimator_relative_error {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.
     ∀ t : ℝ, 0 < t →
       P {x | t * A.trace ≤ |R x - A.trace|} ≤ ENNReal.ofReal (2 / (k * r * t ^ 2)) ∧
       Q {x | t * A.trace ≤ |G x - A.trace|} ≤ ENNReal.ofReal (2 / (k * r * t ^ 2)) := by
-  dsimp only
-  let N := ‖toEuclideanCLM (𝕜 := ℝ) A‖
+  intro R G P Q N r
+  let _ : Nonempty (Fin k) := ⟨⟨0, hk⟩⟩
   have hs := hA.isHermitian.isSymm
-  have hd := diag_sq_pos hA hne
-  have hf := frobenius_sq A
-  have htr := trace_mul_self hs
+  have hd := hA.sum_sq_diag_pos hne
+  have hf := frobenius_norm_sq_eq_sum_sq A
+  have htr := hs.trace_mul_self_eq_sum_sq
   have he := sum_split (fun i j => A i j ^ 2) (fun i j => by rw [hs.apply i j])
   have hns : 0 ≤ upperSum (fun i j => A i j ^ 2) := Finset.sum_nonneg fun _ _ => sq_nonneg _
   have hpos : 0 < (A * A).trace := by linarith
   have hN : 0 < N := spectral_norm_pos hne
-  obtain ⟨hNt, htN, hsq⟩ := spectral_bounds hA
-  change N ≤ A.trace at hNt
-  change A.trace ≤ A.rank * N at htN
-  change (A * A).trace ≤ N * A.trace at hsq
+  have hNt : N ≤ A.trace := hA.l2_opNorm_le_trace
+  have htN : A.trace ≤ A.rank * N := hA.trace_le_rank_mul_l2_opNorm
+  have hsq : (A * A).trace ≤ N * A.trace := hA.trace_mul_self_le_l2_opNorm_mul_trace
   have ht := hN.trans_le hNt
-  obtain ⟨er, vr⟩ := rademacher_moments hs hk
-  obtain ⟨eg, vg⟩ := gaussian_moments hs hpos hk
+  obtain ⟨er, vr⟩ : (∫ x, R x ∂P) = A.trace ∧
+      Var[R; P] = 4 / k * upperSum (fun i j => A i j ^ 2) := rademacher_moments hs hk
+  let Z (b : Fin k) (x : Fin k → Fin n → ℝ) := x b
+  have law (b : Fin k) : HasLaw (Z b) (normalLaw n) Q :=
+    (measurePreserving_eval (fun _ : Fin k => normalLaw n) b).hasLaw
+  have hmeas : Measurable (normalSample A) := by
+    unfold normalSample
+    simp only [Matrix.mulVec, dotProduct]
+    fun_prop
+  have hint : Integrable (normalSample A) (normalLaw n) := by
+    by_contra hbad
+    exact ht.ne ((integral_undef hbad).symm.trans (mean_normalSample A))
+  have eg : (∫ x, G x ∂Q) = A.trace := by
+    simpa only [Fintype.card_fin] using MathlibExt.Probability.integral_sample_mean
+      (X := fun b x => normalSample A (Z b x)) (fun b => (law b).integrable_fun_comp hint)
+      (fun b => ((law b).integral_comp hmeas.aestronglyMeasurable).trans (mean_normalSample A))
+  have hind : iIndepFun Z Q := iIndepFun_pi (X := fun _ => id) (fun _ => aemeasurable_id)
+  have vg := ((hutchinson_trace_estimator (κ := Fin n) A Q).2.1 hs).2 k hk Z hind law
   have hscale : 0 < 2 / (k : ℝ) := by positivity
-  have hvg : variance _ _ = 2 / (k : ℝ) * (A * A).trace := vg.trans (by ring)
-  have hvlt : Var[average k (signSample A); Measure.pi (fun _ : Fin k => signLaw n)] <
-      Var[average k (normalSample A); Measure.pi (fun _ : Fin k => normalLaw n)] := by
+  have hvg : Var[G; Q] = 2 / (k : ℝ) * (A * A).trace := by
+    have heq : G = fun x => (k : ℝ)⁻¹ * ∑ b, Z b x ⬝ᵥ A *ᵥ Z b x := by
+      funext x
+      rw [show G x = (∑ b, Z b x ⬝ᵥ A *ᵥ Z b x) / (k : ℝ) from rfl, div_eq_mul_inv, mul_comm]
+    rw [heq, vg]
+    ring
+  have hvlt : Var[R; P] < Var[G; Q] := by
     rw [vr, hvg]
     calc
       _ = 2 / (k : ℝ) * (2 * upperSum (fun i j => A i j ^ 2)) := by ring
@@ -148,11 +168,10 @@ theorem trace_estimator_relative_error {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.
   refine ⟨er, eg, vr, hvlt, hvg.trans (by rw [hf, htr]), by simpa [sq] using hvg,
     hvle, (one_le_div hN).2 hNt, (div_le_iff₀ hN).2 htN, ?_⟩
   intro t ht'
-  have hr : MemLp (average k (signSample A)) 2 (Measure.pi fun _ : Fin k => signLaw n) :=
+  have hr : MemLp R 2 P :=
     (memLp_two_iff_integrable_sq (measurable_of_finite _).aestronglyMeasurable).2 .of_finite
-  have hg : Measurable (average k (normalSample A)) := by
-    change Measurable (fun x : Fin k → Fin n → ℝ => (k : ℝ)⁻¹ * ∑ b, x b ⬝ᵥ A *ᵥ x b)
-    simp only [Matrix.mulVec, dotProduct]
+  have hg : Measurable G := by
+    dsimp only [G]
     fun_prop
   have hg' := memLp_two_of_variance_ne_zero hg.aestronglyMeasurable
     (hvg.trans_ne (ne_of_gt (mul_pos hscale hpos)))

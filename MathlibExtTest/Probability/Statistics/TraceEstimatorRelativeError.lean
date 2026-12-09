@@ -48,29 +48,29 @@ example : signLaw 2 {x | 2 < |signSample ones x - 2|} = 0 := by
   simp [h]
 
 -- For two independent draws the exact variance is 2, not the single-draw value 4.
-example : Var[average 2 (signSample ones); Measure.pi (fun _ : Fin 2 => signLaw 2)] = 2 := by
+example : Var[fun x : Fin 2 → BoolCube 2 => (∑ b, signSample ones (x b)) / ((2 : ℕ) : ℝ);
+    Measure.pi (fun _ : Fin 2 => signLaw 2)] = 2 := by
   have hs : ones.IsSymm := by ext; rfl
   rw [(rademacher_moments hs (by decide : 0 < 2)).2]
-  norm_num [Matrix.TraceSampling.upperSum, Finset.sum_filter, Fintype.sum_prod_type,
+  norm_num [upperSum, Finset.sum_filter, Fintype.sum_prod_type,
     Fin.sum_univ_two, ones]
   decide
 
 -- The zero matrix is PSD, but strict improvement over Gaussian probes fails there.
-example : ¬ Var[average 1 (signSample (0 : Matrix (Fin 2) (Fin 2) ℝ));
+example : ¬ Var[fun x : Fin 1 → BoolCube 2 => (∑ b, signSample 0 (x b)) / 1;
       Measure.pi (fun _ : Fin 1 => signLaw 2)] <
-    Var[average 1 (normalSample (0 : Matrix (Fin 2) (Fin 2) ℝ));
+    Var[fun x : Fin 1 → Fin 2 → ℝ => (∑ b, normalSample 0 (x b)) / 1;
       Measure.pi (fun _ : Fin 1 => normalLaw 2)] := by
-  have hr : average 1 (signSample (0 : Matrix (Fin 2) (Fin 2) ℝ)) = fun _ => (0 : ℝ) := by
-    funext x; simp [ProbabilityTheory.TraceSampling.average, signSample]
-  have hg : average 1 (normalSample (0 : Matrix (Fin 2) (Fin 2) ℝ)) = fun _ => (0 : ℝ) := by
-    funext x; simp [ProbabilityTheory.TraceSampling.average, normalSample]
-  rw [hr, hg, show (fun _ : Fin 1 → BoolCube 2 => (0 : ℝ)) = 0 from rfl,
-    show (fun _ : Fin 1 → Fin 2 → ℝ => (0 : ℝ)) = 0 from rfl,
-    ProbabilityTheory.variance_zero, ProbabilityTheory.variance_zero]
+  have hr : (fun x : Fin 1 → BoolCube 2 => (∑ b, signSample 0 (x b)) / 1) = 0 := by
+    funext x; simp [signSample]
+  have hg : (fun x : Fin 1 → Fin 2 → ℝ => (∑ b, normalSample 0 (x b)) / 1) = 0 := by
+    funext x; simp [normalSample]
+  rw [hr, hg, ProbabilityTheory.variance_zero, ProbabilityTheory.variance_zero]
   exact lt_irrefl _
 
 -- The very same non-diagonal PSD example has larger variance under Gaussian sampling.
-example : Var[average 2 (normalSample ones); Measure.pi (fun _ : Fin 2 => normalLaw 2)] = 4 := by
+example : Var[fun x : Fin 2 → Fin 2 → ℝ => (∑ b, normalSample ones (x b)) / ((2 : ℕ) : ℝ);
+    Measure.pi (fun _ : Fin 2 => normalLaw 2)] = 4 := by
   have hA : ones.PosSemidef := by
     convert Matrix.posSemidef_vecMulVec_self_star (fun _ : Fin 2 => (1 : ℝ)) using 1
     ext i j
@@ -97,6 +97,13 @@ example (x : BoolCube 2) : (Measure.pi fun _ : Fin 2 => signLaw 2).real {fun _ =
   rw [Measure.real, Measure.pi_singleton, ENNReal.toReal_prod]
   change (∏ _i : Fin 2, (signLaw 2).real {x}) = _
   norm_num [twoBit_mass]
+
+-- The reusable bounds apply directly to matrices indexed by Bool, with no reindexing to Fin.
+open scoped Matrix.Norms.L2Operator in
+example (A : Matrix Bool Bool ℝ) (hA : A.PosSemidef) :
+    ‖A‖ ≤ A.trace ∧ A.trace ≤ A.rank * ‖A‖ ∧ (A * A).trace ≤ ‖A‖ * A.trace :=
+  ⟨hA.l2_opNorm_le_trace, hA.trace_le_rank_mul_l2_opNorm,
+    hA.trace_mul_self_le_l2_opNorm_mul_trace⟩
 
 -- For the two-dimensional identity the intrinsic dimension attains the rank bound.
 example : (1 : Matrix (Fin 2) (Fin 2) ℝ).trace /
