@@ -5,39 +5,74 @@ an approved pull request reaches `main`, and the checks it must pass.
 
 ## How PRs merge
 
-`main` takes changes only through GitHub's merge queue; do not push to it
-directly. When a PR is ready to merge and its required checks have passed, add
-it to the queue. The queue adds it to `main` only if the required checks pass
-on it on top of `main` and the PRs queued ahead of it.
+Maintainers merge approved pull requests in batches, several times a day,
+about every one to two hours when there is enough to merge. Do not push to
+`main` yourself, and do not rely on GitHub's merge queue or auto-merge.
 
-Before you queue a PR, run `python3 -I scripts/queue/preflight.py <number>` from
-an up-to-date checkout of `main`, never from the PR's branch. It prints READY or
-NOT READY and what to do next. With `--enqueue` it queues a READY PR with
-`enqueuePullRequest`, pinned to the head it checked. The
-[atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md) skill gives the
-rules that no check enforces. Never push to a queued PR. Take a PR out of the
-middle of the queue only when it is known to be bad. After a bump, check PRs
-again before you queue them. [Merging in detail](merging.md)
-gives what preflight checks and the rest.
+A pull request joins a batch when:
 
-Codex review is retired: no pull request needs it.
-[Codex review retired](#codex-review-retired) says which approval each pull
-request needs instead.
+- it comes from an onboarded contributor and is not a draft;
+- it has a GitHub approval at its exact current head from someone other than
+  its author: a code owner, or the maintainers' review account
+  ([Codex review retired](#codex-review-retired) says who may approve). A new
+  commit needs a fresh review;
+- each file whose code owner must be a maintainer (workflows, files that the
+  required checks read, the card move ledger) has that code owner's approval;
+- no person's change request stands at its head.
 
-## How the queue merges
+Maintainers resolve mechanical conflicts in the batch; otherwise the pull
+request waits until its author merges `main` into it. When a review's findings
+are mechanical, maintainers may also add their own fix commits on top, and a
+comment on the pull request lists them. Results of the GitHub workflows help
+but are not the gate: the checks on the combined batch are.
 
-The queue tests a PR on top of the current `main` and the PRs queued ahead of
-it, and adds it to `main` as a merge commit only if the required checks pass on
-that combined tree (**Only merge non-failing pull requests**), so each commit
-the queue adds to `main`'s first-parent history has passed them on its own
-tree.
+### Checks on the batch
 
-## What preflight checks
+Before a batch is pushed, the maintainers' tools check the combined tree:
 
-`python3 -I scripts/queue/preflight.py <number>` checks Codex's approval of the
-exact head and the required checks. It checks that CI tested the head on a
-`main` that has the current pins, less than 6 hours ago. It checks conflicts
-with `main` and the queued PRs, and declarations that a queued PR also adds.
+- a full build of the libraries and their tests, from a clean checkout;
+- an axiom audit (only `propext`, `Classical.choice` and `Quot.sound`, and no
+  `sorry` or other escape hatch) and a scan for forbidden constructs;
+- an import check: no dangling imports, and the libraries' layering kept (for
+  example, `MathlibExt` imports neither CSLib nor Physlib);
+- the graph and page checks: pages match the generator, link rows name
+  existing declarations, the maths renders, placements and the taxonomy hold,
+  and no page is duplicated;
+- `scripts/test_scripts.sh` and the preflight checks;
+- that the merge history lists exactly the batch's pull requests, and that
+  nothing collides with an open graph-sync batch.
+
+A finding drops that pull request, and whatever depends on it, from the batch;
+it never blocks the rest. A dropped pull request is tried again in a later
+batch once fixed; if it needs its author, a review or a comment says what.
+
+### The push
+
+A batch is a branch made from the current `main`. Each pull request is merged
+at its approved head ("Merge pull request #N …"), followed by any fix commits.
+A last merge commit has the old `main` as its first parent and the batch as its
+second, so `main`'s first-parent history has one commit per batch, and `main`
+moves only if nobody pushed in between. GitHub then marks each pull request
+merged, since its head is in `main`. A pull request whose head moved after the
+batch was cut is closed, with a note naming the head that merged.
+
+While a pull request waits:
+
+- Don't push to it once it is approved, unless you want a new review: the
+  batch takes the approved head, not later commits.
+- Don't rewrite an approved head's history.
+- Don't edit its description after it merges: its `Graph:` and `Place:` lines
+  are read as they stood at the merge.
+
+Graph-sync batches land the same way, each in its own pull request.
+
+## Changes to `.github/`
+
+The batches cannot change workflow files. A pull request that touches
+`.github/` merges on GitHub instead: a code owner other than its author
+approves its exact head, the [required checks](checks.md#required-checks)
+pass, and a maintainer merges it. Tell the maintainers first, so that their
+next batch lands around it.
 
 ## Codex review retired
 
@@ -73,7 +108,36 @@ approving review from a maintainer on no side that authored or committed to it,
 or, on a pull request from that maintainer's own account, a comment the
 maintainer posts in person that approves the head by its full commit SHA.
 
-## Ways to queue a pull request
+## GitHub's merge queue (not used today)
+
+`main`'s rules still configure GitHub's merge queue, but nothing lands
+through it today. If it is used again, this is how.
+
+Before you queue a PR, run `python3 -I scripts/queue/preflight.py <number>` from
+an up-to-date checkout of `main`, never from the PR's branch. It prints READY or
+NOT READY and what to do next. With `--enqueue` it queues a READY PR with
+`enqueuePullRequest`, pinned to the head it checked. The
+[atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md) skill gives the
+rules that no check enforces. Never push to a queued PR. Take a PR out of the
+middle of the queue only when it is known to be bad. After a bump, check PRs
+again before you queue them.
+
+### How the queue merges
+
+The queue tests a PR on top of the current `main` and the PRs queued ahead of
+it, and adds it to `main` as a merge commit only if the required checks pass on
+that combined tree (**Only merge non-failing pull requests**), so each commit
+the queue adds to `main`'s first-parent history has passed them on its own
+tree.
+
+### What preflight checks
+
+`python3 -I scripts/queue/preflight.py <number>` checks Codex's approval of the
+exact head and the required checks. It checks that CI tested the head on a
+`main` that has the current pins, less than 6 hours ago. It checks conflicts
+with `main` and the queued PRs, and declarations that a queued PR also adds.
+
+### Ways to queue a pull request
 
 Once the repository's **Allow auto-merge** setting is on, the Auto-merge
 workflow (`.github/workflows/auto-merge.yml`) turns on auto-merge for every PR
@@ -99,7 +163,7 @@ To queue a standalone PR, use one of:
   `expectedHeadOid` to pin the head). It queues the PR only if it can be queued
   now, and otherwise returns an error that says why; it never merges directly.
 
-## Stacks, the API and the queue's limits
+### Stacks, the API and the queue's limits
 
 To queue a stack of pull requests (its branches must be in this repository), use
 the merge box of the highest PR you want to merge, or `PUT /repos/{owner}/{repo}/pulls/{number}/merge-async` with
@@ -128,7 +192,7 @@ out of the queue, use **Remove from queue** on the PR or on the queue's page, or
 the GraphQL mutation `dequeuePullRequest` (for example through `gh api
 graphql`); there is no `gh pr` command for it.
 
-## The Merge queue retry workflow
+### The Merge queue retry workflow
 
 The Merge queue retry workflow (`.github/workflows/merge-queue-retry.yml`)
 re-runs a merge group's failed jobs once when every failed required check of
@@ -140,7 +204,7 @@ failures its run summary only records whether it would have removed the PR
 early. It records what it would do, and re-runs nothing, unless the repository
 variable `MERGE_QUEUE_RETRY` is `active`.
 
-## Queueing a bump
+### Queueing a bump
 
 Queue a Lean or Mathlib bump like any other PR, preferably at a quiet time. With
 new pins, CI can fetch Mathlib's cache but must rebuild ATLAS when there is no

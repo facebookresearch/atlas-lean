@@ -62,8 +62,8 @@ to build it locally. Nodes can be in the following stages:
 Open problems sit on the graph too, as statements held as targets for anyone
 to take.
 
-Agents do most of the work, with standard software tools: git, pull requests,
-continuous integration and a merge queue, the same route people take. An
+Agents do most of the work, with standard software tools: git, pull requests
+and continuous integration, the same route people take. An
 agent picks a task, claims it with a draft pull request and stays with it until
 it merges. [How work moves through ATLAS](docs/how-atlas-works.md) draws that
 route, [CONTRIBUTING.md](CONTRIBUTING.md) gives the steps, and the

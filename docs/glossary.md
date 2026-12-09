@@ -67,10 +67,10 @@ comes with precise rules, its entry links to them.
 - **Lake**: Lean's build tool.
 - **Lean**: the programming language and proof checker that ATLAS is written
   in.
-- **`main`**: the official version of the project. Changes reach it only
-  through the *merge queue*.
+- **`main`**: the official version of the project. Changes reach it through
+  the maintainers' batches ([How PRs merge](infra/merging.md#how-prs-merge)).
 - **Maintainer**: a person responsible for the repository, who can approve and
-  queue changes and look after its settings.
+  merge changes and look after its settings.
 - **Mathlib**: the community library of mathematics in Lean that ATLAS builds
   on. CSLib and Physlib are similar libraries for computer science and physics.
 - **Merge**: adding a pull request's changes to `main`.
@@ -78,8 +78,8 @@ comes with precise rules, its entry links to them.
   with one or more queued pull requests on top.
 - **Merge queue**: GitHub's waiting line for `main`. It tests each queued pull
   request on top of `main` and of the pull requests ahead of it, and adds it
-  only if the required checks pass
-  ([How PRs merge](infra/merging.md#how-prs-merge)).
+  only if the required checks pass. It is not used today
+  ([GitHub's merge queue](infra/merging.md#githubs-merge-queue-not-used-today)).
 - **Module**: one Lean file, seen as a unit that other files can import.
 - **Page**: one entry of the wiki, usually stating one precise result.
 - **Pins**: the exact versions of Lean and of its libraries that ATLAS uses,
