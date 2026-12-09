@@ -8,7 +8,7 @@ $$\mathrm{fw}_r(\varphi(G)) \le T_q\big(\mathrm{fw}_{r'}(G) \cdot c\big),$$
 
 where $\varphi(G)$ is the [interpretation](first-order-transduction-of-graph-classes.md) of $G$ via $\varphi$, with the symmetrized edge formula $\varphi(u, v) \vee \varphi(v, u)$; moreover $T_0(k) = k$. In particular, if $\mathcal{C}$ has bounded [flip-width](flip-width.md), so does $\varphi(\mathcal{C})$.
 
-**Corollaries.** If a class of bounded flip-width transduces a class $\mathcal{D}$, then $\mathcal{D}$ has bounded flip-width, since flip-width is monotone under induced subgraphs. Since the class of all graphs has unbounded flip-width, a class of bounded flip-width does not transduce the class of all graphs; in the transduction phrasing of [monadic dependence](monadically-stable-and-monadically-dependent-classes.md), classes of bounded flip-width are monadically dependent.
+**Corollaries.** If a class of bounded flip-width transduces a class $\mathcal{D}$, then $\mathcal{D}$ has bounded flip-width, since flip-width is monotone under induced subgraphs. Since the class of all graphs has unbounded flip-width, a class of bounded flip-width does not transduce the class of all graphs; by the [transduction characterization of monadic dependence](transduction-obstructions-for-monadic-stability-and-dependence.md), classes of bounded flip-width are monadically dependent.
 
 **Background remarks (not part of the statement).** Consequences include bounded flip-width of every class of structurally bounded expansion, a class $\varphi(\mathcal{C})$ with $\mathcal{C}$ of bounded expansion. A graph class has *almost bounded flip-width* if for every $\varepsilon > 0$ and $r \in \mathbb{N}$, $\mathrm{fw}_r(G) \le O_{r, \varepsilon}(n^\varepsilon)$ for every $n$-vertex induced subgraph $G$ of a graph in the class; Toruńczyk conjectures that a graph class has almost bounded flip-width if and only if it is monadically dependent. The proof transfers flipper strategies using locality of first-order logic.
 
@@ -22,7 +22,7 @@ where $\varphi(G)$ is the [interpretation](first-order-transduction-of-graph-cla
 
 - [Flip-width](flip-width.md)
 - [First-order transductions of graph classes](first-order-transduction-of-graph-classes.md)
-- [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
+- [Transduction obstructions for monadic stability and dependence](transduction-obstructions-for-monadic-stability-and-dependence.md)
 
 ## Expansion
 
