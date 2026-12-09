@@ -1,37 +1,35 @@
 # McMillan circular compositional verification rule
 
-McMillan's circular compositional rule breaks mutual dependencies among an indexed family of component invariants by combining strict temporal precedence over earlier time steps with a well-founded ordering within each time step, justifying global invariance by lexicographic induction.
+McMillan's circular compositional rule proves that a synchronous machine $Q$ refines a specification machine $P$ by verifying each signal's specification component $P_\sigma$ against a mixed environment machine $E_\sigma$ combining components of $P$ and $Q$, provided the zero-delay combinational dependency graph is acyclic.
 
-Let $\Sigma$ be a state space, let $(I, \prec)$ be a well-founded strict partial order on an index set $I$ of component obligations, and for each $i \in I$ let $P_i \subseteq \Sigma^\omega \times \mathbb{N}$ be a time-indexed trace predicate (writing $\sigma, t \models P_i$ for $(\sigma, t) \in P_i$). Define McMillan's strict-precedence temporal operator $(p \triangleright q)$ at time $t \in \mathbb{N}$ along $\sigma \in \Sigma^\omega$ by
-
-$$
-\sigma, t \models (p \triangleright q) \iff \bigl((\forall t' < t,\; \sigma, t' \models p) \implies \sigma, t \models q\bigr),
-$$
-
-the pointwise temporal counterpart of the [strict assume–guarantee operator](safety-closure-and-assume-guarantee-composition.md). Write $P_{\mathrm{all}}$ for the conjunction $\bigwedge_{j \in I} P_j$ (so $\sigma, t \models P_{\mathrm{all}} \iff \forall j \in I,\; \sigma, t \models P_j$) and $P_{\prec i}$ for $\bigwedge_{j \prec i} P_j$.
-
-**Theorem (McMillan circular compositional rule).** Fix a trace $\sigma \in \Sigma^\omega$ (for instance any trace of a system under a global environment assumption $\forall t,\; \sigma, t \models E$). Suppose that for every $i \in I$ and every $t \in \mathbb{N}$,
+Let $S$ be a finite set of defined signals (possibly depending also on unconstrained external primary input signals) evolving over discrete time $t \in \mathbb{N}$. Let $Q$ (the implementation machine) and $P$ (the specification machine) each be formed as a conjunction of per-signal component definitions over $S$,
 
 $$
-\sigma, t \models \bigl(P_{\mathrm{all}} \mathbin{\triangleright} (P_{\prec i} \to P_i)\bigr).
+Q = \bigwedge_{\sigma \in S} Q_\sigma, \qquad P = \bigwedge_{\sigma \in S} P_\sigma,
 $$
 
-Then $\sigma, t \models P_i$ for every $i \in I$ and every $t \in \mathbb{N}$.
+where each component $Q_\sigma$ or $P_\sigma$ is either a zero-delay combinational gate defining $\sigma(t)$ from signal values at the same time $t$, or a unit-delay latch defining $\sigma(0)$ initially and $\sigma(t)$ ($t \ge 1$) from signal values at time $t - 1$. The *zero-delay combinational dependency graph* on $S$ has a directed edge $\tau \to \sigma$ whenever $P_\sigma$ or $Q_\sigma$ depends with zero delay on $\tau$.
 
-**Proof.** The lexicographic product order $(t', j) <_{\mathrm{lex}} (t, i) \iff t' < t \lor (t' = t \land j \prec i)$ on $\mathbb{N} \times I$ is well-founded because both $(\mathbb{N}, <)$ and $(I, \prec)$ are well-founded. For any $(t, i) \in \mathbb{N} \times I$, every premise pair $(t', j)$ with $t' < t$ and every pair $(t, j)$ with $j \prec i$ satisfies $(t', j) <_{\mathrm{lex}} (t, i)$; by well-founded induction, $\forall t' < t,\; \sigma, t' \models P_{\mathrm{all}}$ and $\sigma, t \models P_{\prec i}$, whence the hypothesis yields $\sigma, t \models P_i$.
+For each signal $\sigma \in S$, let $E_\sigma$ be a mixed environment machine of the form
 
-Setting $\prec = \emptyset$ recovers purely temporal step-by-step induction (parallel to the [Abadi–Lamport composition theorem](abadi-lamport-circular-assume-guarantee-theorem.md)), while a nontrivial well-founded $\prec$ permits zero-delay combinational dependencies within the same clock cycle without combinational cycles. Without well-foundedness of $\prec$, the rule is unsound (an infinite descending chain in $\prec$ makes the premise vacuous even when every $P_i$ is false).
+$$
+E_\sigma = Q_\sigma \land \bigwedge_{\tau \in S \setminus \{\sigma\}} R_{\sigma, \tau}, \qquad R_{\sigma, \tau} \in \{P_\tau, Q_\tau\},
+$$
+
+so $E_\sigma$ retains $Q$'s own component for $\sigma$ and may substitute specification components $P_\tau$ for other signals (even with circular mutual assumptions across distinct signals).
+
+**Theorem (McMillan, CAV 1997, Section 2, Theorem 1).** Assume that the zero-delay combinational dependency graph on $S$ is acyclic (there are no cycles of zero-delay gates). If for every signal $\sigma \in S$ every execution of $E_\sigma$ satisfies $P_\sigma$ (written $E_\sigma \Rightarrow P_\sigma$), then every execution of $Q$ satisfies $P$ (written $Q \Rightarrow P$).
+
+**Proof idea.** Fix a topological order $\prec$ of the acyclic combinational dependency graph on $S$, and argue by induction on the lexicographic order on $\mathbb{N} \times S$ (time step $t$ first, then $\sigma$ under $\prec$). Given an execution of $Q$ that satisfies $P_\tau$ at all $(t', \tau) <_{\mathrm{lex}} (t, \sigma)$, modify the execution after $(t, \sigma)$ according to the components of $E_\sigma$ (which is possible because zero-delay dependencies are acyclic) to obtain an execution of $E_\sigma$ agreeing with the original execution at $(t, \sigma)$; the premise $E_\sigma \Rightarrow P_\sigma$ then establishes $P_\sigma$ at $(t, \sigma)$.
 
 ## Depends on
 
-- [Safety closure and the strict assume–guarantee operator](safety-closure-and-assume-guarantee-composition.md)
-- [Abadi–Lamport circular assume–guarantee composition theorem](abadi-lamport-circular-assume-guarantee-theorem.md)
+- [Automata and trace inclusion](../forward-and-backward-simulations/automata-and-trace-inclusion.md)
 
 ## Proof depends on
 
-- [Safety closure and the strict assume–guarantee operator](safety-closure-and-assume-guarantee-composition.md)
+- [Automata and trace inclusion](../forward-and-backward-simulations/automata-and-trace-inclusion.md)
 
 ## Sources
 
-- K. L. McMillan, "A compositional rule for hardware design refinement", *CAV 1997*, LNCS 1254, Springer, 1997, pp. 24–35, Section 2, <https://doi.org/10.1007/3-540-63166-6_6>
-- K. L. McMillan, "Verification of infinite state systems by compositional model checking", *CHARME 1999*, LNCS 1703, Springer, 1999, pp. 219–234, Section 2, <https://doi.org/10.1007/3-540-48153-2_17>
+- K. L. McMillan, "A compositional rule for hardware design refinement", *CAV 1997*, LNCS 1254, Springer, 1997, pp. 24–35, Section 2 (Theorem 1), <https://doi.org/10.1007/3-540-63166-6_6>
