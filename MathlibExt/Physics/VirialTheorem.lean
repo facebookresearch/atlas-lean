@@ -65,13 +65,13 @@ not affect the integrals. Then `Eint = -Egr / (3 * (γ - 1))` and
 `4 / 3 < γ`, and is zero when `γ = 4 / 3`. For a monatomic ideal gas, `γ = 5 / 3`,
 `Eint = -Egr / 2` and `Eint + Egr = Egr / 2`.
 
-Sources: O. R. Pols, [*Stellar Structure and Evolution*][pols], lecture notes, Utrecht
-University (September 2011), Section 2.3, Eqs. (2.23)–(2.24), (2.30)–(2.34), and (2.25)–(2.27);
-Queen's University Belfast, PHY412 *Stellar Structure and Evolution*, [Lecture 3][qub],
-the virial theorem.
+Source: O. R. Pols, *Stellar Structure and Evolution*, Utrecht University (September 2011),
+[chapters 1–4](https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf),
+§2.3, Eqs. (2.23)–(2.24), (2.30)–(2.34), and (2.25)–(2.27).
 
-[pols]: https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf
-[qub]: https://star.pst.qub.ac.uk/~sjs/teaching/stellarevol/index.html -/
+Source: Queen's University Belfast, PHY412 *Stellar Structure and Evolution*,
+[lecture list](https://star.pst.qub.ac.uk/~sjs/teaching/stellarevol/index.html),
+Lecture 3 (the virial theorem). -/
 public theorem virial_theorem {R G : ℝ} (hR : 0 < R) (hG : 0 < G)
     (ρ P : ℝ → ℝ) (hρ : ContinuousOn ρ (Icc 0 R)) (hρ₀ : ∀ r ∈ Icc 0 R, 0 ≤ ρ r)
     (hM : 0 < ∫ s in (0 : ℝ)..R, 4 * π * s ^ 2 * ρ s)
