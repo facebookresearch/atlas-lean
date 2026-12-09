@@ -22,8 +22,7 @@ public import Domains.Biology.EntrainmentMap
 
 namespace WantedExt.Biology.EntrainmentMapWanted
 
-open scoped Topology ContDiff
-open Domains.Biology.Physiology.EntrainmentMap
+open scoped Topology
 
 /-- **Stable fixed point of a circle map.** Fixed-point stability is measured in a local real
 lift, including at the phase seam. -/
