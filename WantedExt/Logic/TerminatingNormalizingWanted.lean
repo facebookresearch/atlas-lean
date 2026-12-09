@@ -25,9 +25,13 @@ element reaches an element with no successor. The carrier `A` is nonempty, as fo
 reduction system. The converse fails: on `Bool` with `a = false` and `b = true`, the relation
 `fun x _ => x = false` (so `a → a` and `a → b`) is normalizing but not terminating.
 
-Source: U. Waldmann, *Automated Reasoning*, winter semester 2019/20, Section 1.2, Lemma 1.1
-and the note after it, p. 4, https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf; also
-`Relation.Terminating.to_normalizing` in CSLib (`Cslib/Foundations/Relation/Termination.lean`). -/
+Source: U. Waldmann, *Automated Reasoning I*, winter term 2019/20, §1.2, Lemma 1.1 and
+its following note, p. 4 (the implication and failure of its converse),
+<https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf>.
+
+Source: CSLib, revision 22b39634cb3dc80d829683ad1f65c5680b722309,
+`Relation.Terminating.to_normalizing` in `Cslib/Foundations/Relation/Termination.lean`
+(forward implication only). -/
 public theorem_wanted terminating_implies_normalizing
     (A : Type u) [Nonempty A] (r : A → A → Prop) :
     (Terminating r → Normalizing r) ∧
