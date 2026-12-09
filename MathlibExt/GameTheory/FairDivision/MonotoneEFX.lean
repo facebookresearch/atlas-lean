@@ -51,7 +51,7 @@ Public helpers: `key`, `keyCount`, `Improves`, `improves_irrefl`, `Improves.tran
 ## References
 
 * B. Plaut and T. Roughgarden, *Almost envy-freeness with general valuations*, SIAM Journal on
-  Discrete Mathematics 34 (2020), 1039–1068; arXiv:1707.04769.
+  Discrete Mathematics 34 (2020), 1039–1068; arXiv:1707.04769v3 (the version read).
 -/
 
 @[expose] public section
@@ -255,8 +255,9 @@ and call a map `w : Finset γ → ℝ`, valuing each bundle of goods, monotone i
    and `j` and every good `g ∈ bundle A j`.
 
 Source: B. Plaut and T. Roughgarden, "Almost envy-freeness with general valuations", *SIAM Journal
-on Discrete Mathematics* 34 (2020), 1039–1068, Section 4, Theorem 4.3 (statement 1) and
-Theorem 4.2 (statement 2), stated there for valuations `2^M → ℝ≥0` with value `0` at `∅`. -/
+on Discrete Mathematics* 34 (2020), 1039–1068 (the published version); numbering of
+arXiv:1707.04769v3, the version read: Section 4, Theorem 4.3 (statement 1) and Theorem 4.2
+(statement 2), stated there for valuations `2^M → ℝ≥0` with value `0` at `∅`. -/
 theorem exists_efx_of_monotone :
     (∀ v : Fin 2 → Finset γ → ℝ, (∀ i, Monotone (v i)) →
       ∃ A : γ → Fin 2, ∀ i j, ∀ g ∈ bundle A j, v i ((bundle A j).erase g) ≤ v i (bundle A i)) ∧
