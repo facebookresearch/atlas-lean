@@ -8,14 +8,6 @@ Let $K_1$ and $K_2$ be global function fields (finitely generated extensions of 
 
 $$\varphi(g) = \sigma^{-1} \circ g \circ \sigma \qquad \text{for all } g \in G_{K_1}.$$
 
-Together with the [Neukirch–Uchida theorem](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/neukirch-uchida.md) for number fields, this completes the birational anabelian theorem for all global fields: the absolute Galois group of a global field determines the field up to canonical isomorphism (with $\operatorname{Isom}(K_2, K_1) \xrightarrow{\sim} \operatorname{Isom}^{\mathrm{out}}(G_{K_1}, G_{K_2})$).
-
-## Expansion
-
-Proof prerequisites:
-
-- [Galois conjugacy of valuation subrings](../../../RingTheory/valuation-rings/valuation-subrings-of-field-extensions/exists-alg-equiv-comap-eq-of-is-galois.md)
-
 ## Sources
 
 - Kôji Uchida, *Isomorphisms of Galois groups of algebraic function fields*, Annals of Mathematics 106 (1977), no. 3, 589–598 ([doi:10.2307/1971069](https://doi.org/10.2307/1971069)), Main Theorem, pp. 589–598.
