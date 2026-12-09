@@ -1,7 +1,5 @@
 # Propositional calculi with modus ponens and substitution
 
-A propositional calculus in the sense of Tarski's decision problems is a finite set of axioms over a finite signature containing implication; its theorems are the formulas derivable from the axioms by modus ponens and substitution. Comparing such calculi by their sets of theorems gives the recognizing problems for extensions, completeness and axiomatizations.
-
 **Calculi.** Fix an infinite set of propositional variables and a finite signature $\Sigma$ of connectives containing the binary connective $\to$. A *$\Sigma$-calculus* $P$ is a finite set of $\Sigma$-formulas (its axioms) together with two rules of inference:
 
 $$
@@ -18,6 +16,10 @@ where $\sigma A$ is any substitution instance of $A$. $[P]$ is the set of formul
 - **Ext** (recognizing extensions): is $P_0 \leq P$?
 - **Axm** (recognizing axiomatizations): is $P \sim P_0$?
 - **Cmpl** (recognizing completeness): given $P$ with $P \leq P_0$, is $P_0 \leq P$?
+
+## Remarks
+
+The source's claims beyond the statement above. Bokov (2016), Introduction: "In 1946, Tarski [24] proposed to consider decision problems for a propositional calculus, which is defined as a finite set of propositional formulas over some signature with a finite set of rules of inference."
 
 ## Sources
 
