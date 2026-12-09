@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.BronchialMucusBalance
+import Domains.Biology.Physiology.BronchialMucusBalance
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 

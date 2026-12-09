@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.UnscreenedPerimeterLengthAcinusPecletNumber
+import Domains.Biology.Physiology.UnscreenedPerimeterLengthAcinusPecletNumber
 import Mathlib.Tactic.NormNum
 
 /-!
