@@ -4,7 +4,7 @@
 - [Formation of finite groups (Kourovka 10.72)](is-formation.md)
 - [Residual of a finite group with respect to a class (Kourovka 10.72)](residual.md)
 - [Indecomposability of the formation of finite $p$-groups (Kourovka 10.72)](p-group-formation-indecomposable.md)
-- [The formation of finite $p$-groups is indecomposable](p-group-formation-indecomposable-holds.md)
+- [Kourovka 10.72 on indecomposability of the formation of finite $p$-groups, as a statement](p-group-formation-indecomposable-holds.md)
 - [Isomorphism-closed classes of groups (Kourovka 12.97)](group-class-2.md)
 - [Formations of finite groups (Kourovka 12.97)](is-formation-2.md)
 - [Classes containing a nontrivial finite group](nontrivial-class.md)

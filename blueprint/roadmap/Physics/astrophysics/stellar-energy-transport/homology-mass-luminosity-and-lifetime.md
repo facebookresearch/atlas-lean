@@ -14,11 +14,11 @@ Two stars, $i = 1, 2$, have masses $M_i > 0$, radii $R_i > 0$, constant mean mol
     \frac{d(T_i^4)}{dx} = -\frac{3M_i\kappa_i\,l_i}{16\pi^2ac\,r_i^4}.
     $$
 
-The stars are homologous: $r_2(x)/r_1(x) = R_2/R_1$ for every $x \in (0, 1]$.
+The stars are homologous: $r_2(x)/r_1(x) = R_2/R_1$ for every $x \in (0, 1]$. The page assumes that the gravitational constant $G$, the gas constant $\mathcal R$, the radiation constant $a$ and the speed of light $c$ are positive for these equations.
 
 **Theorem.**
 
-1. For every $x \in (0, 1)$: $\rho_2/\rho_1 = (M_2/M_1)(R_2/R_1)^{-3}$, $P_2/P_1 = (M_2/M_1)^2(R_2/R_1)^{-4}$, $T_2/T_1 = (\mu_2/\mu_1)(M_2/M_1)(R_2/R_1)^{-1}$, and $l_2/l_1$ is constant on $(0, 1)$; by continuity at $x = 1$ it equals $L_2/L_1$, and
+1. For every $x \in (0, 1)$: $\rho_2/\rho_1 = (M_2/M_1)(R_2/R_1)^{-3}$, $P_2/P_1 = (M_2/M_1)^2(R_2/R_1)^{-4}$, $T_2/T_1 = (\mu_2/\mu_1)(M_2/M_1)(R_2/R_1)^{-1}$, and $l_2/l_1$ is constant on $(0, 1)$, equal to $L_2/L_1$, and
 
     $$
     \frac{L_2}{L_1} = \Big(\frac{\mu_2}{\mu_1}\Big)^4\Big(\frac{M_2}{M_1}\Big)^3\Big(\frac{\kappa_2}{\kappa_1}\Big)^{-1}.
@@ -30,19 +30,11 @@ The stars are homologous: $r_2(x)/r_1(x) = R_2/R_1$ for every $x \in (0, 1]$.
     \frac{\tau_2}{\tau_1} = \Big(\frac{\mu_1}{\mu_2}\Big)^4\Big(\frac{M_2}{M_1}\Big)^{-2}\frac{\kappa_2}{\kappa_1}.
     $$
 
-The ratios are stated on the open interval: at $x=0$ both radii vanish, and at $x=1$ both pressures vanish, so those ratios would be $0/0$ at the respective endpoints. Homology is a strong assumption that real stellar sequences only approximate; with a Kramers opacity the luminosity picks up a weak radius dependence, $L \propto \mu^{7.5}M^{5.5}R^{-0.5}$. Within these assumptions the lifetime falls as $M^{-2}$ at fixed composition and opacity.
+    The page assumes $f, q > 0$ for this ratio.
 
-## Depends on
+## Remarks
 
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Differentiating $r_2 = (R_2/R_1)r_1$ in mass conservation gives the density ratio. Hydrostatic equilibrium and homology give $dP_2/dx = (M_2/M_1)^2(R_2/R_1)^{-4}\,dP_1/dx$ on $(0, 1)$; integrating from $x$ to $1$ with $P_1(1) = P_2(1) = 0$ gives the pressure ratio (without the surface condition the two pressures could differ by a constant). The ideal-gas law then gives the temperature ratio, a constant $c_T$. Since $T_2^4 = c_T^4T_1^4$, the diffusion equations give $l_2/l_1 = c_T^4(M_1/M_2)(\kappa_1/\kappa_2)(R_2/R_1)^4$ on $(0, 1)$, which simplifies to the stated ratio; continuity of $l_i$ at $x = 1$ carries it to $L_2/L_1$. Part 2 divides $fqM_i$ by $L_i$.
+**The source's claims beyond the statement above.** Pols, Section 7.4.1, after Eq. (7.32), with the display numbered (7.33): "Note, however, that the simple mass-luminosity relation (7.32) depends on the assumption of constant opacity. If we assume a Kramers opacity law, the mass-luminosity also depends (weakly) on the radius. It is left as an exercise to show that, in this case $L \propto \mu^{7.5} M^{5.5} / R^{0.5}$." (display set inline)
 
 ## Sources
 

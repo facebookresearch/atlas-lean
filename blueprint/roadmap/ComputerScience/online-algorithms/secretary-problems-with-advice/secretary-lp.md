@@ -1,16 +1,14 @@
 # Linear-programming characterization of the classical secretary problem
 
-For the classical secretary problem with $n$ candidates and no advice, the optimal win probability equals the value of the linear program $\max \sum_{i=1}^n \frac{i}{n} x_i$ subject to $x_i \le \frac{1}{i}\big(1 - \sum_{j < i} x_j\big)$ and $x_i \ge 0$, where $x_i$ is the probability that the algorithm accepts the $i$-th candidate and that candidate is the best so far. The optimum is attained by a threshold rule and tends to $1/e$.
+Let $n\ge1$ distinct candidates arrive in uniformly random order, with no advice. Write $b_i(x)=(1-\sum_{j=1}^{i-1}x_j)/i$ for $1\le i\le n$, and let $V_n$ be the maximum of $\sum_{i=1}^n(i/n)x_i$ subject to $0\le x_i\le b_i(x)$. For any independent random seed with a fixed probability law, the optimal probability of hiring the best candidate using only the observed relative ranks and the seed equals $V_n$. Some maximising vector has a cutoff $1\le t\le n+1$ with $x_i=0$ for $i<t$ and $x_i=b_i(x)$ for $i\ge t$. There also exists a cutoff $1\le u\le n+1$ for which hiring the first record at or after $u$, or nobody if there is none, is admissible and attains $V_n$. As $n\to\infty$, $V_n\to 1/e$.
 
-## Proof sketch
+## Expansion
 
-Any policy induces such $x$: the $i$-th candidate is the best so far with probability $1/i$ independently of the earlier relative ranks, and the policy can accept it only if it has not stopped before, which gives the constraint; accepting a best-so-far candidate at position $i$ wins with probability $i/n$. Conversely, every feasible $x$ is realized by a randomized policy accepting a best-so-far candidate at position $i$ with probability $i x_i/(1 - \sum_{j < i} x_j)$. LP duality shows that an optimal solution is zero up to about $n/e$ and tight afterwards.
-
-## Depends on
+Statement prerequisites:
 
 - [Secretary problems with advice](secretary-with-advice-model.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
 

@@ -11,15 +11,7 @@ In an overdamped periodic potential at uniform temperature with zero external fo
 
 $$P_{\mathrm{eq}}(x) = \frac{e^{-U(x)/(k_B T)}}{Z}, \qquad Z = \int_0^L e^{-U(y)/(k_B T)}\, dy > 0.$$
 
-In particular, broken spatial inversion symmetry of $U$ alone cannot generate directed transport at thermal equilibrium; sustained nonzero current requires either an external force ($F \ne 0$) or a nonequilibrium driving mechanism that violates detailed balance.
-
-## Depends on
-
-- [Overdamped Smoluchowski equation in a periodic potential](overdamped-smoluchowski-equation-in-periodic-potential.md)
-
-## Proof depends on
-
-- [Overdamped Smoluchowski equation in a periodic potential](overdamped-smoluchowski-equation-in-periodic-potential.md)
+In particular, broken spatial inversion symmetry of $U$ alone cannot generate directed transport at thermal equilibrium.
 
 ## Sources
 

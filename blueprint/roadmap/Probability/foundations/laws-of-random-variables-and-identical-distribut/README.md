@@ -7,3 +7,4 @@
 - [Uniform EOS: geometric tail and certain termination](uniform-eos-geometric-tail-and-certain-terminati/README.md)
 - [EOS finite-string mass conservation](eos-finite-string-mass-conservation/README.md)
 - [Probability mass functions: uniform distributions and coin fixing](probability-mass-functions-uniform-distributions/README.md)
+- [Law of a Lévy process started at $x$](levy-process-law.md)
