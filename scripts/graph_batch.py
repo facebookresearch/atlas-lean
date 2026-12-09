@@ -861,7 +861,7 @@ def read_merged(path: Path, base: str, head: str) -> MergedList:
     - it lists every entry git's history gives (merged_list.merged_entries: the first-parent history's merges and
       squashes, and those on the line of trees each merge of integrated trees there merges), with its number and its
       kind, a `fix-squash` standing for a squash, as git cannot tell the two apart, and no other commit; a merge of
-      main back into a tree's line (its second parent on the outer merge's first parent's history) gives nothing, as
+      main back into a tree's line (its other parents all on the outer merge's first parent's history) gives nothing, as
       in merged_list, and any other merge of trees within another stops the check;
     - no commit it lists is an ancestor of one it lists before it."""
     try:
