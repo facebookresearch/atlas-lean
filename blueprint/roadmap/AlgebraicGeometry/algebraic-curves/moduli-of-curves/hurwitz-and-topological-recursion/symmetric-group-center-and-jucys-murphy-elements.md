@@ -13,12 +13,14 @@ $$J_k := \sum_{1 \le i < k} (i\ k) \qquad (J_1 = 0).$$
 
 $$f_2(\lambda) := \frac{|\mathcal{C}_{(2,1^{d-2})}| \, \chi^\lambda(2, 1^{d-2})}{\dim V_\lambda} = \sum_{(i, j) \in \lambda} (j - i) = \frac{1}{2} \sum_{i \ge 1} \lambda_i(\lambda_i - 2i + 1).$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Number of irreducible characters](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md)
 - [Hook length formula](../../../../Combinatorics/symmetric-functions-q-analogues/standard-young-tableaux-and-the-hook-length-form/syt-count-mul-prod-hook-length.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Number of irreducible characters](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md)
 - [Irreducible characters are linearly independent](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/linear-independent-irr-characters.md)
