@@ -34,7 +34,7 @@ $$
 \nabla_{\mathbb{S}}^2 F(\sigma) = P_\sigma \bigl(\nabla^2 F(\sigma)\bigr) P_\sigma - \frac{p}{N}\, F(\sigma)\, I_{T_\sigma S^{N-1}(\sqrt{N})}.
 $$
 
-In particular, conditioning on the intensive energy $F(\sigma) = N u$ shifts the projected ambient Hessian by the deterministic scalar multiple $-p u\, I_{N-1}$.
+In particular, if $r^2=N$ and $F(\sigma)=Nu$, the spherical Hessian equals the projected ambient Hessian minus $pu$ times the identity on the tangent space.
 
 ## Background
 
@@ -42,5 +42,5 @@ In particular, conditioning on the intensive energy $F(\sigma) = N u$ shifts the
 
 ## Sources
 
-- A. Auffinger, G. Ben Arous, and J. Černý, "Random Matrices and Complexity of Spin Glasses", *Communications on Pure and Applied Mathematics* 66 (2013), 165–201, §3.1, [doi:10.1002/cpa.21422](https://doi.org/10.1002/cpa.21422).
-- G. Ben Arous, S. Mei, A. Montanari, and M. Nica, "The Landscape of the Spiked Tensor Model", *Communications on Pure and Applied Mathematics* 72 (2019), 2282–2330, §5.1, [doi:10.1002/cpa.21861](https://doi.org/10.1002/cpa.21861).
+- A. Auffinger, G. Ben Arous, and J. Černý, “Random Matrices and Complexity of Spin Glasses,” *CPAM* 66 (2013), 165–201. [Author copy](https://arxiv.org/abs/1003.1129v2), (3.8)–(3.9): the conditional Hessian shift for the pure spherical spin model.
+- G. Ben Arous, S. Mei, A. Montanari, and M. Nica, “The Landscape of the Spiked Tensor Model,” *CPAM* 72 (2019), 2282–2330. [Author copy](https://arxiv.org/html/1711.05424v2), §4.3, (66)–(67): the projected gradient and Hessian of the spiked tensor objective on the unit sphere. These passages do not prove the full statement above for arbitrary radius and real homogeneity degree.
