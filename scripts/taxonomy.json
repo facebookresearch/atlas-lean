@@ -31696,6 +31696,7 @@
   "MathlibExt/QuantumInformation/QuditPauli": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "PhyslibExt/Mechanics/PoinsotPolhode": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Spacecraft attitude dynamics, topological obstructions, and momentum-exchange control", "folder": "spacecraft-attitude-dynamics-and-control"},
   "WantedExt/Analysis/ScalarModelReferenceAdaptiveTrackingWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
+  "WantedExt/Analysis/SobolevEmbeddingContinuousWanted": {"to": "Analysis/numerical-analysis", "title": "Higher-dimensional finite element methods"},
   "WantedExt/Biology/AccessibleScoreWanted": {"to": "Biology/bioinformatics/motifs-and-regulatory-genomics", "title": "Exact p-values of position weight matrix scores"},
   "WantedExt/Biology/AntibioticTimeMachineWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/BiochemicalEpistasisMobiusWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
