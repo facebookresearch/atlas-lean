@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.EpidemiologicalPseudoLikelihood
+public import Domains.Biology.Epidemiology.EpidemiologicalPseudoLikelihood
 import Mathlib.Tactic.NormNum
 
 /-!
