@@ -195952,6 +195952,7 @@
 "WantedExt.Biology.StatisticalGenetics.VarianceRatioAdjustedScoreWanted.dotWithCost": "b72e2a2ea9c0180a",
 "WantedExt.Biology.StatisticalGenetics.VarianceRatioAdjustedScoreWanted.evaluateAdjustedScore": "4908c7e731593f3a",
 "WantedExt.Biology.StatisticalGenetics.VarianceRatioAdjustedScoreWanted.sumWithCost": "2a0a66cda6a478a9",
+"WantedExt.Biology.StatisticalGenetics.WeightedMedianMRConsistencyWanted.tendstoInMeasure_weightedMedianMREstimator": "afbcc1e554906c7e",
 "WantedExt.Biology.StatisticalGenetics.WeightedMedianMendelianRandomizationWanted.cumulativeWeight": "b50d21c2ceb190d8",
 "WantedExt.Biology.StatisticalGenetics.WeightedMedianMendelianRandomizationWanted.midpointPercentile": "4fcf399b81f61b9e",
 "WantedExt.Biology.StatisticalGenetics.WeightedMedianMendelianRandomizationWanted.normalizedIVWWeight": "e67927bf04403ca1",
