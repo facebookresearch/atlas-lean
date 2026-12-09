@@ -17,12 +17,13 @@ import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
 import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.Analysis.Convex.Function
+import Mathlib.Analysis.Convex.StdSimplex
 import Mathlib.Topology.Sequences
 
 /-! # The mash mixture prior and its marginal likelihood
 
 This module proves
-`WantedExt.Biology.MashMixturePriorWanted.mash_mixture_prior_and_marginal_likelihood`:
+`Domains.Biology.StatisticalGenetics.MashMixturePrior.mash_mixture_prior_and_marginal_likelihood`:
 for the multivariate adaptive shrinkage (mash) model, the mixture prior is a probability measure,
 each observation covariance `V j = S j * C * S j` and every marginal covariance are positive
 definite, integrating the observation density against the prior gives the mixture of marginal
@@ -40,7 +41,7 @@ and "Estimate pi by maximum likelihood", https://doi.org/10.1038/s41588-018-0268
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Domains.Biology.MashMixturePrior
+namespace Domains.Biology.StatisticalGenetics.MashMixturePrior
 
 open MeasureTheory ProbabilityTheory MetaMathlibExt
 open scoped Matrix
@@ -493,34 +494,15 @@ private theorem density_pos {K L : ℕ} (w : Fin K × Fin L → ℝ) (hw0 : ∀ 
         Finset.single_le_sum (fun p _ => mul_nonneg (hw0 p) (le_of_lt (ha p)))
           (Finset.mem_univ p₀)
 
-/-- The weight simplex, as a set of functions, is convex. -/
+/-- The weight simplex, as a set of functions, is convex: it is the range of the affine map
+sending a point of the standard simplex to its weights. -/
 private theorem convex_simplex_weights {K L : ℕ} :
     Convex ℝ (Set.range fun w : Convexity.StdSimplex ℝ (Fin K × Fin L) =>
-      fun p => w.weights p) := by
-  have hrange : (Set.range fun w : Convexity.StdSimplex ℝ (Fin K × Fin L) =>
-      fun p => w.weights p)
-      = Set.range fun w : Convexity.StdSimplex ℝ (Fin K × Fin L) => ⇑w.weights := rfl
-  rw [hrange, Convexity.StdSimplex.range_toFun_comp_weights]
-  refine Convex.inter (convex_iInter fun p => ?_) ?_
-  · have hset : {s : Fin K × Fin L → ℝ | 0 ≤ s p}
-        = ⇑(LinearMap.proj p : (Fin K × Fin L → ℝ) →ₗ[ℝ] ℝ) ⁻¹' Set.Ici 0 := by
-      ext s
-      simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_Ici, LinearMap.proj_apply]
-    rw [hset]
-    exact (convex_Ici 0).linear_preimage
-      (LinearMap.proj p : (Fin K × Fin L → ℝ) →ₗ[ℝ] ℝ)
-  · set G : (Fin K × Fin L → ℝ) →ₗ[ℝ] ℝ :=
-        ∑ i : Fin K × Fin L, (LinearMap.proj i : (Fin K × Fin L → ℝ) →ₗ[ℝ] ℝ) with hGdef
-    have hG : ∀ s : Fin K × Fin L → ℝ, G s = ∑ i, s i := by
-      intro s
-      rw [hGdef, LinearMap.sum_apply]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [LinearMap.proj_apply]
-    have hset : {s : Fin K × Fin L → ℝ | ∑ i, s i = 1} = ⇑G ⁻¹' {1} := by
-      ext s
-      simp [hG s]
-    rw [hset]
-    exact (convex_singleton 1).linear_preimage G
+      fun p => w.weights p) :=
+  Convexity.ConvexSpace.AffineMap.convex_range
+    ⟨fun w : Convexity.StdSimplex ℝ (Fin K × Fin L) => fun p => w.weights p,
+      (Convexity.IsAffineMap.linearMap Finsupp.lcoeFun).comp
+        (Convexity.StdSimplex.isAffineMap_weights ℝ (Fin K × Fin L))⟩
 
 /-- The log of one row's marginal density is concave in the weights. -/
 private theorem concaveOn_log_density {K L : ℕ}
@@ -746,4 +728,4 @@ public theorem mash_mixture_prior_and_marginal_likelihood
     exact concaveOn_log_likelihood (fun j p => cov p + V j)
       (fun j p => posDef_cov_add_V hU hω_pos (hV j) p) x
 
-end Domains.Biology.MashMixturePrior
+end Domains.Biology.StatisticalGenetics.MashMixturePrior

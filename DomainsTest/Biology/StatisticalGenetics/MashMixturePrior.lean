@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.MashMixturePrior
+import Domains.Biology.StatisticalGenetics.MashMixturePrior
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Data.Finsupp.Defs
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
@@ -15,15 +15,16 @@ import Mathlib.Logic.Equiv.Fin.Basic
 
 /-! # Tests for the mash mixture prior and its marginal likelihood
 
-Instantiates `Domains.Biology.MashMixturePrior.mash_mixture_prior_and_marginal_likelihood`
+Instantiates
+`Domains.Biology.StatisticalGenetics.MashMixturePrior.mash_mixture_prior_and_marginal_likelihood`
 on a concrete two-row, two-condition model with two sharing patterns, two scales, and
 uniform mixture weights, and checks each of its conclusions there.
 -/
 
-namespace DomainsTest.Biology.MashMixturePrior
+namespace DomainsTest.Biology.StatisticalGenetics.MashMixturePrior
 
 open MeasureTheory ProbabilityTheory MetaMathlibExt
-open Domains.Biology.MashMixturePrior
+open Domains.Biology.StatisticalGenetics.MashMixturePrior
 
 /-- Positive standard errors, varying across rows and conditions. -/
 private def testS : Fin 2 → Fin 2 → ℝ := fun j r => 2 + j.val + r.val
@@ -187,4 +188,4 @@ example (x : Fin 2 → EuclideanSpace ℝ (Fin 2)) :
             Matrix.diagonal (testS j) * testC * Matrix.diagonal (testS j)) (x j))) :=
   (testThm.2.2.2.2.2 x).2
 
-end DomainsTest.Biology.MashMixturePrior
+end DomainsTest.Biology.StatisticalGenetics.MashMixturePrior
