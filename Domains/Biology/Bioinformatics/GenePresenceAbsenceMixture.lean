@@ -46,7 +46,11 @@ variable {N K F : ℕ}
 /-! ## Finite sums of pattern probabilities -/
 
 /-- For any binary centroid on `Fin N` and any real dispersions, the centroid–dispersion
-product weights sum to one over all binary patterns, without a sign assumption. -/
+product weights sum to one over all binary patterns, without a sign assumption.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (component product). Its algebraic normalization for arbitrary real
+dispersions is derived here. -/
 theorem sum_component (μ : Fin N → Bool) (ε : Fin N → ℝ) :
     ∑ x, centroidBernoulliWeight μ ε x = 1 := by
   classical
@@ -56,7 +60,11 @@ theorem sum_component (μ : Fin N → Bool) (ε : Fin N → ℝ) :
   cases μ j <;> simp
 
 /-- For any binary centroid and pattern on `Fin N`, the component product is nonnegative
-if all dispersions belong to `[0,1]`. -/
+if all dispersions belong to `[0,1]`.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (component product). The sign bound on the full unit interval is
+derived here. -/
 theorem component_nonneg (μ : Fin N → Bool) {ε : Fin N → ℝ}
     (hε : ∀ j, ε j ∈ Set.Icc 0 1) (x : Fin N → Bool) : 0 ≤ centroidBernoulliWeight μ ε x := by
   rw [centroidBernoulliWeight_eq_prod_ite]
@@ -66,21 +74,33 @@ theorem component_nonneg (μ : Fin N → Bool) {ε : Fin N → ℝ}
   · exact (hε j).1
 
 /-- For nonnegative mixing weights on `Fin K`, binary centroids on `Fin N`, and dispersions
-in `[0,1]`, the mixture weight of each binary pattern is nonnegative. -/
+in `[0,1]`, the mixture weight of each binary pattern is nonnegative.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (mixture formula). Nonnegativity without normalization of the mixing
+weights is derived here. -/
 theorem mixture_nonneg {π : Fin K → ℝ} (hπ : ∀ k, 0 ≤ π k) (μ : Fin K → Fin N → Bool)
     {ε : Fin K → Fin N → ℝ} (hε : ∀ k j, ε k j ∈ Set.Icc 0 1) (x : Fin N → Bool) :
     0 ≤ ∑ k, π k * centroidBernoulliWeight (μ k) (ε k) x :=
   Finset.sum_nonneg fun k _ => mul_nonneg (hπ k) (component_nonneg (μ k) (hε k) x)
 
 /-- For `K` binary centroids on `Fin N`, real dispersions, and real mixing weights summing
-to one, the mixture weights sum to one over all binary patterns. -/
+to one, the mixture weights sum to one over all binary patterns.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (mixture formula). The normalization identity for real weights and
+dispersions is derived here. -/
 theorem sum_mixture (π : Fin K → ℝ) (hπ : ∑ k, π k = 1) (μ : Fin K → Fin N → Bool)
     (ε : Fin K → Fin N → ℝ) : (∑ x, ∑ k, π k * centroidBernoulliWeight (μ k) (ε k) x) = 1 := by
   rw [Finset.sum_comm]
   simpa only [← Finset.mul_sum, sum_component, mul_one] using hπ
 
 /-- With dispersions in `[0,1/2]` on `Fin N`, a binary pattern has the same component weight
-as its centroid precisely when every coordinate where they differ has dispersion `1/2`. -/
+as its centroid precisely when every coordinate where they differ has dispersion `1/2`.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (centroid as a most probable pattern). The characterization of all ties
+is derived here. -/
 theorem component_eq_mode_iff (μ x : Fin N → Bool) {ε : Fin N → ℝ}
     (hε : ∀ j, ε j ∈ Set.Icc 0 (1 / 2)) :
     centroidBernoulliWeight μ ε x = centroidBernoulliWeight μ ε μ ↔
@@ -128,7 +148,11 @@ private theorem ceil_half (K : ℕ) : ⌈(K : ℝ) / 2⌉₊ = (K + 1) / 2 := by
     linarith [Nat.le_ceil ((K : ℝ) / 2)]
 
 /-- For any component `k : Fin K` (zero-based), the triangular start at that component
-has dispersion `min (k+1) (K-k) / ⌈K/2⌉`, with the quotient taken in the reals. -/
+has dispersion `min (k+1) (K-k) / ⌈K/2⌉`, with the quotient taken in the reals.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (piecewise triangular initialization). The minimum formula in
+zero-based indices is derived here. -/
 theorem initDispersion_eq_height (k : Fin K) :
     initDispersion K k = ((min (k.val + 1) (K - k.val) : ℕ) : ℝ) / (((K + 1) / 2 : ℕ) : ℝ) := by
   have hk := k.isLt
@@ -149,7 +173,11 @@ theorem initDispersion_eq_height (k : Fin K) :
     ring
 
 /-- For any component count `K` and real `r`, some triangular starting dispersion is `r`
-exactly when `r = m / ⌈K/2⌉` for an integer `m` from `1` through `⌈K/2⌉`. -/
+exactly when `r = m / ⌈K/2⌉` for an integer `m` from `1` through `⌈K/2⌉`.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (triangular initialization). The exact set of attained dispersions is
+derived here. -/
 theorem mem_range_initDispersion_iff (r : ℝ) :
     r ∈ Set.range (initDispersion K) ↔ ∃ m : ℕ, 1 ≤ m ∧ m ≤ (K + 1) / 2 ∧
       r = (m : ℝ) / (((K + 1) / 2 : ℕ) : ℝ) := by
@@ -165,7 +193,11 @@ theorem mem_range_initDispersion_iff (r : ℝ) :
 
 /-- For `k : Fin K`, the initial dispersion is one exactly at the middle component for
 odd `K`, or at either middle component for even `K`: in zero-based indices, `k = K/2`
-or `k+1 = (K+1)/2`, with natural number divisions. -/
+or `k+1 = (K+1)/2`, with natural number divisions.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (triangular initialization). The odd and even peak indices are derived
+here. -/
 theorem initDispersion_eq_one_iff (k : Fin K) :
     initDispersion K k = 1 ↔ k.val = K / 2 ∨ k.val + 1 = (K + 1) / 2 := by
   have hk := k.isLt
@@ -175,7 +207,11 @@ theorem initDispersion_eq_one_iff (k : Fin K) :
   omega
 
 /-- For `K ≥ 3` the triangular initial weights are positive and sum to one, and every
-initial dispersion lies in `(0,1]`. No upper bound of `1/2` is imposed on this start. -/
+initial dispersion lies in `(0,1]`. No upper bound of `1/2` is imposed on this start.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (uniform weights and triangular dispersions). The bounds for the stated
+starting values are derived here. -/
 theorem triangularStart (hK : 3 ≤ K) :
     (∀ k, 0 < initWeight K k) ∧ (∑ k, initWeight K k = 1) ∧
       ∀ k, initDispersion K k ∈ Set.Ioc 0 1 := by
@@ -184,12 +220,20 @@ theorem triangularStart (hK : 3 ≤ K) :
     fun k => ⟨initDispersion_pos h k, initDispersion_le_one h k⟩⟩
 
 /-- For a zero-based index `k : Fin K`, label the first component persistent, the last
-nonfirst component cloud, and all remaining components shell, independently of the centroid. -/
+nonfirst component cloud, and all remaining components shell, independently of the centroid.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (partition labels by position for `K ≥ 3`). First-position priority for
+`K = 1` is a convention of this definition. -/
 def positionClass (k : Fin K) : PartitionClass :=
   if k.val = 0 then .persistent else if k.val + 1 = K then .cloud else .shell
 
 /-- For `k : Fin K`, its position label is shell exactly when it is strictly between
-the first and last components. -/
+the first and last components.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (positional shell class). The zero-based equivalence for arbitrary `K`
+is derived here. -/
 theorem positionClass_eq_shell_iff (k : Fin K) :
     positionClass k = .shell ↔ 0 < k.val ∧ k.val + 1 < K := by
   have hk := k.isLt
@@ -198,18 +242,30 @@ theorem positionClass_eq_shell_iff (k : Fin K) :
   omega
 
 /-- For real membership scores `t` on `Fin K`, give the position label of the partition
-selected by `assign t`, or the shell label if no score exceeds one half. -/
+selected by `assign t`, or the shell label if no score exceeds one half.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Partitioning of the P/A matrix” (posterior
+threshold and shell fallback); “Modeling the P/A matrix via a multivariate Bernoulli Mixture
+Model” (position labels). For arbitrary scores with several entries above one half, `assign`
+chooses one of them. -/
 noncomputable def assignedPositionClass (t : Fin K → ℝ) : PartitionClass :=
   (assign t).elim .shell positionClass
 
 /-- For nonnegative membership scores on `Fin K` summing to one, if the score of `k`
-strictly exceeds one half then the family receives the position label of `k`. -/
+strictly exceeds one half then the family receives the position label of `k`.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Partitioning of the P/A matrix” (posterior
+assignment) and its positional partition labels. The implication for normalized scores is
+derived here. -/
 theorem assignedPositionClass_of_majority {t : Fin K → ℝ} (ht : ∀ k, 0 ≤ t k)
     (hs : ∑ k, t k = 1) {k : Fin K} (hk : 1 / 2 < t k) :
     assignedPositionClass t = positionClass k := by
   simp [assignedPositionClass, (assign_eq_some_iff ht hs k).2 hk]
 
-/-- If every membership score on `Fin K` is at most one half, the family is assigned to shell. -/
+/-- If every membership score on `Fin K` is at most one half, the family is assigned to shell.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Partitioning of the P/A matrix” (shell fallback).
+The formulation for arbitrary scores bounded above by one half is derived here. -/
 theorem assignedPositionClass_of_no_majority {t : Fin K → ℝ} (ht : ∀ k, t k ≤ 1 / 2) :
     assignedPositionClass t = .shell := by
   simp [assignedPositionClass, (assign_eq_none_iff t).2 ht]
@@ -217,29 +273,49 @@ theorem assignedPositionClass_of_no_majority {t : Fin K → ℝ} (ht : ∀ k, t 
 /-! ## The centroid–dispersion M-step -/
 
 /-- For real responsibilities `w` on `F` families, a binary genome column `x`, and a
-candidate centroid bit `b`, sum the weights of the families whose bits differ from `b`. -/
+candidate centroid bit `b`, sum the weights of the families whose bits differ from `b`.
+
+Source: Bishop, *Pattern Recognition and Machine Learning*, §9.3.3 (responsibility-weighted
+binary counts). The mismatch-count notation for either centroid bit is introduced here. -/
 noncomputable def mismatch (w : Fin F → ℝ) (x : Fin F → Bool) (b : Bool) : ℝ :=
   ∑ i, if x i = b then 0 else w i
 
 /-- For real responsibilities `w` and a binary column `x` on `F` families, choose the bit
-of smaller mismatch weight, breaking ties in favor of presence. -/
+of smaller mismatch weight, breaking ties in favor of presence.
+
+Sources: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (centroid convention); Bishop, *Pattern Recognition and Machine
+Learning*, §9.3.3 (Bernoulli update). The weighted comparison is derived here; presence on a tie
+is a convention. -/
 noncomputable def updatedCentroid (w : Fin F → ℝ) (x : Fin F → Bool) : Bool :=
   decide (mismatch w x true ≤ mismatch w x false)
 
 /-- For real responsibilities `w` and a binary column `x` on `F` families, divide the
-mismatch weight at the updated centroid by the total weight, with zero denominator read as zero. -/
+mismatch weight at the updated centroid by the total weight, with zero denominator read as zero.
+
+Sources: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (dispersion as a mismatch probability); Bishop, *Pattern Recognition
+and Machine Learning*, §9.3.3 (weighted Bernoulli update). Its centroid-coordinate form is
+derived here; zero on zero total is a convention. -/
 noncomputable def updatedDispersion (w : Fin F → ℝ) (x : Fin F → Bool) : ℝ :=
   mismatch w x (updatedCentroid w x) / ∑ i, w i
 
 /-- For real responsibilities `w` on `F` families and a binary column `x`, the mismatch
-weights of the two candidate bits add up to the total weight. -/
+weights of the two candidate bits add up to the total weight.
+
+Source: Bishop, *Pattern Recognition and Machine Learning*, §9.3.3 (weighted binary counts).
+Their decomposition of the total weight for arbitrary real weights is derived here. -/
 theorem mismatch_add (w : Fin F → ℝ) (x : Fin F → Bool) :
     mismatch w x true + mismatch w x false = ∑ i, w i := by
   rw [mismatch, mismatch, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by cases x i <;> simp
 
 /-- For real responsibilities `w` on `F` families and a binary column `x`, the updated
-centroid has no greater mismatch weight than either candidate bit `b`. -/
+centroid has no greater mismatch weight than either candidate bit `b`.
+
+Sources: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (binary centroid); Bishop, *Pattern Recognition and Machine Learning*,
+§9.3.3 (weighted binary counts). The minimum-mismatch inequality is derived here. -/
 theorem updatedCentroid_minimizes (w : Fin F → ℝ) (x : Fin F → Bool) (b : Bool) :
     mismatch w x (updatedCentroid w x) ≤ mismatch w x b := by
   by_cases h : mismatch w x true ≤ mismatch w x false
@@ -248,7 +324,12 @@ theorem updatedCentroid_minimizes (w : Fin F → ℝ) (x : Fin F → Bool) (b : 
 
 /-- For nonnegative responsibilities `w` on `F` families with positive total and a binary
 column `x`, the updated dispersion belongs to `[0,1/2]` and its implied presence probability
-is the responsibility-weighted fraction of present families. -/
+is the responsibility-weighted fraction of present families.
+
+Sources: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (centroid–dispersion coordinates); Bishop, *Pattern Recognition and
+Machine Learning*, §9.3.3 (weighted success frequency). The dispersion bound and recovery
+identity are derived here. -/
 theorem updatedDispersion_spec {w : Fin F → ℝ} (hw : ∀ i, 0 ≤ w i) (hs : 0 < ∑ i, w i)
     (x : Fin F → Bool) :
     updatedDispersion w x ∈ Set.Icc 0 (1 / 2) ∧
@@ -268,19 +349,31 @@ theorem updatedDispersion_spec {w : Fin F → ℝ} (hw : ∀ i, 0 ≤ w i) (hs :
 
 /-- For a binary `F`-by-`N` matrix and real responsibilities for one component, its shared
 updated dispersion pools mismatches to the columnwise weighted-majority centroid and divides
-by `N` times the total weight. A zero denominator gives zero. -/
+by `N` times the total weight. A zero denominator gives zero.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (shared dispersion within a partition). The pooled mismatch update is
+derived here; zero on a zero denominator is a convention. -/
 noncomputable def updatedSharedDispersion (w : Fin F → ℝ) (X : Fin F → Fin N → Bool) : ℝ :=
   (∑ j, let x := fun i => X i j; mismatch w x (updatedCentroid w x)) / (N * ∑ i, w i)
 
 /-- For a binary `F`-by-`N` matrix and real responsibilities for one component, the pooled
 shared dispersion equals the mean of the `N` columnwise updated dispersions, with division
-by zero interpreted as zero. -/
+by zero interpreted as zero.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (shared dispersion within a partition). The identity between the pooled
+update and the columnwise mean is derived here. -/
 theorem updatedSharedDispersion_eq_mean (w : Fin F → ℝ) (X : Fin F → Fin N → Bool) :
     updatedSharedDispersion w X = (∑ j, updatedDispersion w (fun i => X i j)) / N := by
   simp only [updatedSharedDispersion, updatedDispersion, ← Finset.sum_div, div_div, mul_comm]
 
 /-- For a binary matrix with `N > 0` columns and nonnegative responsibilities of positive
-total, the shared updated dispersion belongs to `[0,1/2]`. -/
+total, the shared updated dispersion belongs to `[0,1/2]`.
+
+Source: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (shared dispersion within a partition). The bound for the pooled update
+is derived here. -/
 theorem updatedSharedDispersion_mem {w : Fin F → ℝ} (hN : 0 < N) (hw : ∀ i, 0 ≤ w i)
     (hs : 0 < ∑ i, w i) (X : Fin F → Fin N → Bool) :
     updatedSharedDispersion w X ∈ Set.Icc 0 (1 / 2) := by
@@ -293,12 +386,18 @@ theorem updatedSharedDispersion_mem {w : Fin F → ℝ} (hN : 0 < N) (hw : ∀ i
        _ = _ := by simp [mul_comm]
 
 /-- For `F` families and `K` components, the updated weight of `k` is the mean of its
-real responsibilities `t i k`; if `F = 0` the quotient is read as zero. -/
+real responsibilities `t i k`; if `F = 0` the quotient is read as zero.
+
+Source: Bishop, *Pattern Recognition and Machine Learning*, §9.3.3 (the mixing-proportion update
+for a Bernoulli mixture). The zero-family value is a convention of this definition. -/
 noncomputable def updatedWeight (t : Fin F → Fin K → ℝ) (k : Fin K) : ℝ :=
   (∑ i, t i k) / F
 
 /-- With `F > 0` and nonnegative responsibilities whose `K` entries sum to one in every
-row, all updated weights are nonnegative and the sum of the updated weights is one. -/
+row, all updated weights are nonnegative and the sum of the updated weights is one.
+
+Source: Bishop, *Pattern Recognition and Machine Learning*, §9.3.3 (the mixing-proportion
+update). Nonnegativity and normalization for row-stochastic responsibilities are derived here. -/
 theorem updatedWeight_simplex {t : Fin F → Fin K → ℝ} (hF : 0 < F)
     (ht : ∀ i k, 0 ≤ t i k) (hs : ∀ i, ∑ k, t i k = 1) :
     (∀ k, 0 ≤ updatedWeight t k) ∧ ∑ k, updatedWeight t k = 1 := by
@@ -311,21 +410,28 @@ open Cslib.MachineLearning.LatentVariable.BernoulliMixture (ValidParams resp mSt
 
 /-- For a product Bernoulli mixture with positive mixing weights summing to one and success
 probabilities strictly between zero and one, let `t` be its E-step on an `F`-by-`N` binary
-matrix. For a component of positive total responsibility, the mean responsibility equals its
-usual M-step weight; in each genome the updated centroid and dispersion encode exactly its
-usual M-step success probability. -/
+matrix. For a component of positive total responsibility, its mean responsibility equals its
+usual M-step weight, even if `N = 0`. For every genome, the updated centroid and dispersion
+encode the usual M-step success probability.
+
+Sources: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (centroid–dispersion coordinates); Bishop, *Pattern Recognition and
+Machine Learning*, §9.3.3 (Bernoulli-mixture M-step). The agreement in these two
+parameterizations is derived here. -/
 theorem agrees_with_bernoulli_mStep (θ : ValidParams N K) (X : Fin F → Fin N → Bool) (k : Fin K)
-    (hk : 0 < mass X θ k) (j : Fin N) :
+    (hk : 0 < mass X θ k) :
     let t := fun i => resp θ (X i)
     let w := fun i => t i k
-    let x := fun i => X i j
     updatedWeight t k = (mStep X θ).weight k ∧
-      (if updatedCentroid w x then 1 - updatedDispersion w x else updatedDispersion w x) =
-        (mStep X θ).prob k j := by
+      ∀ j : Fin N,
+        let x := fun i => X i j
+        (if updatedCentroid w x then 1 - updatedDispersion w x else updatedDispersion w x) =
+          (mStep X θ).prob k j := by
   dsimp only
-  refine ⟨rfl, (updatedDispersion_spec
+  refine ⟨rfl, fun j => ?_⟩
+  refine (updatedDispersion_spec
     (fun i => (Cslib.MachineLearning.LatentVariable.BernoulliMixture.resp_pos θ (X i) k).le)
-    hk (fun i => X i j)).2.trans ?_⟩
+    hk (fun i => X i j)).2.trans ?_
   change mismatch _ _ false / _ = ones X θ k j / _
   congr 1
   exact Finset.sum_congr rfl fun i _ => by cases h : X i j <;> simp [h]
@@ -334,7 +440,12 @@ theorem agrees_with_bernoulli_mStep (θ : ValidParams N K) (X : Fin F → Fin N 
 coordinate dispersions in `[0,1/2]`, `F > 0` families with nonzero row probabilities give
 E-step posteriors whose M-step weights sum to one and are nonnegative. In every component
 of positive total responsibility, each updated dispersion lies in `[0,1/2]`, and the fitted
-presence probability is the weighted fraction of families present in that genome. -/
+presence probability is the weighted fraction of families present in that genome.
+
+Sources: Gautreau et al., “PPanGGOLiN” (2020), “Modeling the P/A matrix via a multivariate
+Bernoulli Mixture Model” (mixture parameters) and “Partitioning of the P/A matrix” (posterior
+memberships); Bishop, *Pattern Recognition and Machine Learning*, §9.3.3 (Bernoulli EM updates).
+The bounds and recovery identity for this posterior update are derived here. -/
 theorem posterior_mStep (θ : Params K (Fin N)) (X : Fin F → Fin N → Bool) (hF : 0 < F)
     (hX : ∀ i, marginal joint θ (X i) ≠ 0) :
     let t := fun i => posterior joint θ (X i)

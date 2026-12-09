@@ -139,4 +139,11 @@ example : iclCriterion pointFit (fun _ : Fin 2 => fun _ => true) =
   rw [iclCriterion_eq_bicCriterion_sub_postEntropy]
   norm_num [postEntropy, point_posterior, Fin.sum_univ_three, Fin.sum_univ_two]
 
+open Cslib.MachineLearning.LatentVariable.BernoulliMixture (ValidParams resp mStep mass_pos)
+
+-- Two families and no genomes: the weight projection needs no coordinate witness.
+example (θ : ValidParams 0 3) (X : Fin 2 → Fin 0 → Bool) :
+    updatedWeight (fun i => resp θ (X i)) 1 = (mStep X θ).weight 1 :=
+  (agrees_with_bernoulli_mStep θ X 1 (mass_pos (xs := X) ⟨by decide, fun j => j.elim0⟩ θ 1)).1
+
 end DomainsTest.Biology.Bioinformatics.GenePresenceAbsenceMixture
