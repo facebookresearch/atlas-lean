@@ -229,10 +229,10 @@ theorem norm_partialEuler_le_of_three_quarters_le
 dividing `d` other than the largest one and `P_U(d) = {p ∈ P(d) : p < U}`. Let
 `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2), `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, let
 `G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s}) / ((1 + α'_p p^{-s})(1 + β'_p p^{-s}))` be the Euler
-factors and `G(U, s) = ∏_{p<U} G_p(s)`. Suppose that every prime `p < U` is either in `P_U(d)`,
-with `α'_p = β'_p = 0`, so that `G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s})`, or satisfies
-`G_p = 1`, or is at least `V`, and that at most one prime `p < U` outside `P_U(d)` has
-`G_p ≠ 1`. Suppose `V > 1`. Then for every `s` with `Re s ≥ 3/4`
+factors and `G(U, s) = ∏_{p<U} G_p(s)`. Suppose that `α'_p = β'_p = 0` for every `p ∈ P_U(d)`, so
+that `G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s})` there, that every other prime `p < U` satisfies
+`G_p = 1` or is at least `V`, and that at most one prime `p < U` outside `P_U(d)` has `G_p ≠ 1`.
+Suppose `V > 1`. Then for every `s` with `Re s ≥ 3/4`
 `|G(U, s)| ≤ α₄ ∏_{p ∈ P_U(d)} (1 - p^{-1/4})^{-2} |G(U, 1)|` with
 `α₄ = (1 + V^{-1/2})² / (1 - V^{-1/4})⁴`; in particular, for `0 < η ≤ 1/4` and every nonempty set
 `Δ` of points with `Re s ≥ 1 - η`, such as the path `Δ` of the evaluation of `J(U)`,
