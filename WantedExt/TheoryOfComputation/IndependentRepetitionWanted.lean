@@ -34,8 +34,9 @@ proofs and every designated set of soundness-tested proofs. The query trace has 
 entries, counting repeated positions, and uniform seed Shannon information in bits is multiplied
 by `k`. The case `k = 0` uses the singleton empty tuple and accepts vacuously.
 
-Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge
-University Press, 2009. -/
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (2009), §18.1 (web
+edition p. 348), for the soundness bound $1/2 \to 2^{-k}$ under independent repetition; the exact
+fixed-proof probability equality and the entropy identity are as stated in the declaration. -/
 theorem_wanted independent_repetition_wanted :
     ∀ {P Γ R Q : Type*} [Fintype R] [Nonempty R] [Fintype Q]
       (T : LocalTest P Γ R Q) (k : ℕ),
