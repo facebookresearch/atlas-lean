@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Basic.Real.Basic
 import MathlibExt.Analysis.Convex.KKM
 import Mathlib.Algebra.Order.Floor.Semiring
@@ -19,7 +19,62 @@ import Mathlib.Tactic.Linarith
 /-!
 # Connected EF1 allocations on a path
 
-WORK IN PROGRESS
+Let the goods lie on a path and let the agents have monotone valuations of sets of goods. Then the
+path can be cut into intervals, one per agent, so that the allocation is EF1 for connected bundles:
+every agent's envy of another bundle disappears after the removal of a good at an end of that
+bundle (`exists_connected_ef1`). In particular there is such an allocation for at most four agents,
+and one that is EF2 for connected bundles for any number of agents
+(`exists_connected_ef1_of_card_le_four_and_ef2`).
+
+## Main results
+
+* `exists_connected_ef1`: connected EF1 allocations on a path exist, for any number of agents.
+* `exists_connected_ef1_of_card_le_four_and_ef2`: connected EF1 allocations for at most four agents
+  and connected EF2 allocations for any number of agents.
+
+## Implementation notes
+
+The proof follows Igarashi's, with a correction. With `n = k + 1` agents and `m ≥ 1` goods, a
+vertex is a vector of `k + 2` knife positions in half steps, from `0` to `2 * m`; item `g` sits at
+`2 * g + 1`, and a knife at an odd position hides a good.
+
+* **Kuhn chains from the KKM lemma** (`exists_chain`). For any labelling of the vertices by bundles
+  between distinct knives, some `k + 1` vertices, each one half step from the previous one in one
+  knife, carry all the labels. Instead of Sperner's lemma on Kuhn's triangulation, this uses
+  `MathlibExt.Analysis.Convex.KKM.kkm_lemma` for the sets where a label maximizes the sum of the
+  piecewise linear hat functions `max 0 (1 - osc (x - V))` of its vertices. At a common point all
+  labels have positive weight; the vertices of positive weight are comparable and differ by at most
+  one in each knife, so they form such a chain.
+* **The owner** of a vertex is the agent of the sum of its positions modulo `n`, distinct along a
+  chain; the owner labels a vertex with a bundle between distinct knives of largest virtual value.
+* **The rounding** (`cut`) gives the good hidden by knife `l` to the bundle on its left when the
+  knife's base position is odd, or when the good is also hidden by the previous knife, or when the
+  previous knife's good went left unless the previous knife moved first from the right of its good
+  to the left of this one. This is Igarashi's Algorithm 1.
+* **The rounding lemma** (`round_bundle`): at every vertex of the chain, every agent's virtual value
+  of a bundle lies between the values of its rounded bundle before and after the removal of the
+  worse end good. The cases reduce to inclusions of intervals and parities of positions.
+
+**The correction.** Igarashi's virtual values give an inner bundle with no visible good the value
+`0`, and her colours are the nonempty bundles of a vertex. Then her Lemma 1 fails when the two
+knives of an inner bundle hide two adjacent goods: Algorithm 1 may give both to the bundle, worth
+more than `0` after the removal of either. For example, take three agents with additive values
+`(5, 0, 8, 2)`, `(1, 1, 5, 1)` and `(1, 5, 3, 1)` for four goods, and in her coordinates the
+elementary simplex with vertices `(3/2, 3)`, `(2, 3)` and `(2, 7/2)`, owned by the second, third and
+first agent. It is fully coloured, and Algorithm 1 rounds it to the bundles `{1}`, `{2, 3}` and
+`{4}`, with `{4}` for the third agent, who values it at `1` but values `{2, 3}` at least `3` after
+the removal of either good. Here an inner bundle whose knives hide its two end goods is valued as
+those goods and the visible ones after the removal of the worse end good, and the colours are the
+bundles between distinct knives; then the rounding lemma holds.
+
+## References
+
+* A. Igarashi, *How to cut a discrete cake fairly*, AAAI 2023; numbering of arXiv:2209.01348v2
+  (the version read): §3, Theorem 2, Algorithm 1 and Lemma 1.
+* V. Bilò, I. Caragiannis, M. Flammini, A. Igarashi, G. Monaco, D. Peters, C. Vinci and
+  W. S. Zwicker, *Almost envy-free allocations with connected bundles*, Games and Economic
+  Behavior 131 (2022); numbering of arXiv:1808.09406v2 (the version read): Proposition 3.2 and
+  Theorems 4.3, 5.4 and 6.2.
 -/
 
 set_option autoImplicit false
@@ -445,13 +500,14 @@ private theorem vm_le_vm {w : ℕ → ℕ → ℝ} (hw : IMono w) {a b c d : ℕ
 -- The rounding lemma for an interior bundle, between the knives at `p + sa` and `q + sb` of a
 -- vertex whose base positions are `p` and `q`.
 private theorem round_interior {w : ℕ → ℕ → ℝ} (hw : IMono w) (p q sa sb : ℕ) (o gl gl' : Prop)
-    [Decidable o] [Decidable gl] [Decidable gl'] (hsa : sa ≤ 1) (hsb : sb ≤ 1)
+    [Decidable gl] [Decidable gl'] (hsa : sa ≤ 1) (hsb : sb ≤ 1)
     (h10 : sa = 1 → sb = 0 → o) (h01 : sa = 0 → sb = 1 → ¬ o) (hpq : p ≤ q)
     (ho : o → p + 1 ≤ q) (hgl : p % 2 = 1 → gl)
     (hgl2 : gl' ↔ p / 2 = q / 2 ∨ q % 2 = 1 ∨ (gl ∧ ¬(p % 2 = 1 ∧ q % 2 = 0 ∧ o))) :
     vm w (p / 2 + if gl then 1 else 0) (q / 2 + if gl' then 1 else 0)
       ≤ vhatI w (p + sa) (q + sb) ∧
     vhatI w (p + sa) (q + sb) ≤ w (p / 2 + if gl then 1 else 0) (q / 2 + if gl' then 1 else 0) := by
+  classical
   unfold vhatI
   have hsa2 : sa = 0 ∨ sa = 1 := by omega
   have hsb2 : sb = 0 ∨ sb = 1 := by omega
@@ -925,7 +981,7 @@ connected bundles: for all agents $i$ and $j$, the bundle $A_j$ is empty or has 
 that $A_j \setminus \{g\}$ is an interval and $v_i(A_j \setminus \{g\}) \le v_i(A_i)$.
 
 Here an interval is a set `{g | a ≤ g < b}` of consecutive goods, possibly empty, and the bundles
-partition the goods: every good lies in exactly one bundle.
+partition the goods: every good lies in exactly one bundle. Only the values of intervals matter.
 
 Source's version: Igarashi states this for valuations of the connected bundles with
 $v_i(\emptyset) = 0$, and proves it by rounding a fully coloured simplex of Kuhn's triangulation of
@@ -937,13 +993,14 @@ removal of the worse one, and the colours are the bundles between distinct knive
 Source: A. Igarashi, *How to cut a discrete cake fairly*, Proceedings of the AAAI Conference on
 Artificial Intelligence 37(5) (2023), 5681–5688; numbering of arXiv:2209.01348v2 (the version
 read), <https://arxiv.org/abs/2209.01348>: Theorem 2, Algorithm 1 and Lemma 1 (pp. 7–16). -/
-public theorem exists_connected_ef1 {ι : Type*} [Fintype ι] [Nonempty ι] (m : ℕ)
+public theorem exists_connected_ef1 {ι : Type*} [Finite ι] [Nonempty ι] (m : ℕ)
     (v : ι → Finset (Fin m) → ℝ) (hv : ∀ i, Monotone (v i)) :
     ∃ A : ι → Finset (Fin m), (∀ g, ∃! i, g ∈ A i) ∧
       (∀ i, ∃ a b : ℕ, ∀ g : Fin m, g ∈ A i ↔ a ≤ (g : ℕ) ∧ (g : ℕ) < b) ∧
       ∀ i j, A j = ∅ ∨ ∃ g ∈ A j,
         (∃ a b : ℕ, ∀ h : Fin m, h ∈ (A j).erase g ↔ a ≤ (h : ℕ) ∧ (h : ℕ) < b) ∧
           v i ((A j).erase g) ≤ v i (A i) := by
+  have := Fintype.ofFinite ι
   rcases Nat.eq_zero_or_pos m with rfl | hm
   · exact ⟨fun _ => ∅, fun g => g.elim0, fun _ => ⟨0, 0, fun g => g.elim0⟩,
       fun _ _ => Or.inl rfl⟩
@@ -999,7 +1056,7 @@ public theorem exists_connected_ef1 {ι : Type*} [Fintype ι] [Nonempty ι] (m :
     obtain ⟨b, hb1, hb2⟩ := hex
     obtain ⟨i, hi⟩ := hσ.2 b
     refine ⟨i, ?_, fun i' hi' => ?_⟩
-    · show g ∈ itv m (c (σ i)) (c ((σ i : ℕ) + 1))
+    · change g ∈ itv m (c (σ i)) (c ((σ i : ℕ) + 1))
       rw [hi]
       exact mem_itv.2 ⟨hb1, hb2⟩
     have hi'' : g ∈ itv m (c (σ i')) (c ((σ i' : ℕ) + 1)) := hi'
