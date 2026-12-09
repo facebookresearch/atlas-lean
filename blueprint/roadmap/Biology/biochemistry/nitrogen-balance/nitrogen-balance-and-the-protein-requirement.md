@@ -2,32 +2,22 @@
 
 Nitrogen balance is nitrogen intake minus nitrogen lost in urine, feces and other routes. Nitrogen balance studies take the intake at which balance is zero as the nitrogen requirement; multiplying by $6.25$, the factor for protein that is $16\%$ nitrogen, turns it into a protein requirement, so $105$ mg N/kg/day is about $0.66$ g protein/kg/day.
 
-**Setting.** Amounts are per kilogram of body weight per day. $I\ge0$ is nitrogen intake, $U$ and $F$ are nitrogen lost in urine and feces, and $M\ge0$ is the miscellaneous nitrogen loss (sweat, hair and other routes). The *nitrogen balance* is
+The object consists of a balance function and a protein mass conversion function, specified together by the defining conditions below.
+
+**Setting.** Amounts are per kilogram of body weight per day. All amounts are real numbers; no sign restriction is imposed on $U$ or $F$. $I\ge0$ is nitrogen intake, $U$ and $F$ are nitrogen lost in urine and feces, and $M\ge0$ is the miscellaneous nitrogen loss (sweat, hair and other routes). The _nitrogen balance_ is
 
 $$
 B=I-(U+F+M).
 $$
 
-The *nitrogen requirement* is the intake at which $B=0$, determined in a study from a regression equation derived from individual intake and excretion data. Protein is taken to be $16\%$ nitrogen by mass, so a protein mass is $6.25$ times its nitrogen mass.
+The _nitrogen requirement_ is the intake at which $B=0$. Protein is taken to be $16\%$ nitrogen by mass, so a protein mass is $6.25$ times its nitrogen mass. Nitrogen and protein masses use the same mass units. Decimal values are exact; “about” means absolute error strictly below $0.005$ grams.
 
 **Statement.**
 
 1. $B=0$ exactly when intake equals total loss, $I=U+F+M$; $B>0$ when intake is larger and $B<0$ when it is smaller.
-2. A nitrogen amount $N$ corresponds to the protein amount $6.25\,N$, since $1/0.16=6.25$. An average nitrogen requirement of $105$ mg N/kg/day corresponds to $656.25$ mg, about $0.66$ g, of protein per kg per day, and $104.2$ mg N/kg/day to $651.25$ mg, about $0.65$ g.
+2. A real nitrogen amount $N$ corresponds to the protein amount $6.25\,N$, since $1/0.16=6.25$; equivalently, for real masses $N$ and $P$, $0.16P=N$ exactly when $P=6.25N$. An average nitrogen requirement of $105$ mg N/kg/day corresponds to $656.25$ mg, exactly $0.65625$ g and about $0.66$ g, of protein per kg per day, and $104.2$ mg N/kg/day to $651.25$ mg, exactly $0.65125$ g and about $0.65$ g.
 
 The page states a bookkeeping definition and its arithmetic. It makes no claim about what intake a given person needs or about protein quality.
-
-## Context
-
-Protein nutrition. The source is a 2025 systematic review and meta-analysis of nitrogen balance studies in healthy adults. It describes the method used here: the nitrogen requirement is the intake at which nitrogen balance is zero, found from a regression of excretion on intake, with miscellaneous losses imputed as $4.8$ mg N/kg/day in temperate and $11$ mg N/kg/day in tropical regions when they were not measured. It reports an overall mean requirement of $104.2$ mg N/kg/day, cites the WHO/FAO/UNU average requirement of $105$ mg N/kg/day, and states that protein reference values are calculated by multiplying $105$ mg N/kg/day by $6.25$, assuming that protein is $16\%$ nitrogen. Item 2 is computed here; it is not quoted from the source.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

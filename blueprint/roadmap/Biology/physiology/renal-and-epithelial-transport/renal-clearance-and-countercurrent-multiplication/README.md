@@ -4,6 +4,8 @@ Glomerular capillary Starling filtration balance, whole-kidney solute clearance 
 
 - [Glomerular filtration Starling balance](glomerular-filtration-starling-balance.md)
 - [Renal clearance and fractional excretion](renal-clearance-and-fractional-excretion.md)
+- [Steady-state central-core countercurrent conditions](steady-state-central-core.md)
+- [Water-equilibrated regime of the central-core model](water-equilibrated.md)
 - [Loop of Henle steady-state countercurrent multiplier model](loop-of-henle-countercurrent-multiplier.md)
 - [Stephenson central-core medullary concentration ratio](stephenson-central-core-concentration-ratio.md)
 

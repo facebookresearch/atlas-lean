@@ -17,11 +17,13 @@ A *cutoff* for category $c$ is an element $f_c \in I \cup \{\varnothing\}$ with 
 
 The first condition is choice within the budget set, and the second, market clearing.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model uses only finite sets and linear orders.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof.
 

@@ -16,7 +16,7 @@ module
 
 -- BACKPORT: closely adapted from Mathlib PR #42435, head
 -- e09070f786c9fc0a688e6239d71230b618b045ff, StdSimplex.lean blob
--- 01377b85904978d402c830501e4615606021df8c. See BACKPORTS.md for the ledger entry.
+-- 01377b85904978d402c830501e4615606021df8c. See [BACKPORTS.md](../../BACKPORTS.md) for its row.
 -- The current pin is Mathlib v4.36.0 at fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
 -- Eight local declarations remain: the two objEquiv coface/codegeneracy coordinate laws,
 -- representable-isomorphism Yoneda evaluation, the constant-vertex degeneracy law,

@@ -30,12 +30,8 @@ so species $1$ can invade $2$, $2$ can invade $3$, $3$ can invade $1$, and none 
 
 **Theorem.** Let $\mathbf X$ be a rock–paper–scissors system of type (a).
 
-1. If $\lambda_1(\mu_2)\lambda_2(\mu_3)\lambda_3(\mu_1)+\lambda_1(\mu_3)\lambda_2(\mu_1)\lambda_3(\mu_2)>0$, then $\mathbf X$ is **strongly stochastically persistent**: there is a unique invariant probability measure $\pi^*$ supported on $(0,\infty)^3$, the occupation measures converge to it almost surely, and $\|\mathbb P_y(\mathbf X(t)\in\cdot)-\pi^*\|_{TV}\to0$ for every $y\in(0,\infty)^3$.
-2. If the inequality is reversed, then almost surely the limit points of the occupation measures lie in the convex hull of $\{\mu_1,\mu_2,\mu_3\}$ and $\limsup_{t\to\infty}\frac1t\log\min_iX_i(t)<0$. The trajectory cycles ever closer to the boundary and some species is always exponentially rare.
-
-## Expansion
-
-The key step is a linear-algebra lemma. When the product inequality holds, there are weights $p_1,p_2,p_3>0$ with $\sum_ip_i\lambda_i(\mu_j)>0$ for $j=1,2,3$. When it is reversed, there are weights making all three sums negative. In the first case, positivity at the origin ($\lambda_i(\boldsymbol\delta_0)>0$) extends the inequality to every invariant measure on the boundary. A general persistence theorem then applies: if every boundary invariant measure has a positive invasion rate, the system is strongly stochastically persistent. In the second case, the Lyapunov function $U(x)=(1+c^\top x)\,x_1^{p_1}x_2^{p_2}x_3^{p_3}/(x_1+x_2+x_3)^{p_0}$ contracts in expectation near the boundary away from the origin. This shows that trajectories approach the heteroclinic cycle, where some species is exponentially rare. The criterion is the stochastic form of the average-Lyapunov-function test for heteroclinic cycles, with invasion rates measured against the ergodic measures $\mu_i$ instead of equilibria.
+1. If $\lambda_1(\mu_2)\lambda_2(\mu_3)\lambda_3(\mu_1)+\lambda_1(\mu_3)\lambda_2(\mu_1)\lambda_3(\mu_2)>0$, then $\mathbf X$ is **strongly stochastically persistent**: there is a unique invariant probability measure $\pi^*$ supported on $(0,\infty)^3$ and, for every initial state $y\in(0,\infty)^3$, the occupation measures converge to $\pi^*$ almost surely and $\|\mathbb P_y(\mathbf X(t)\in\cdot)-\pi^*\|_{TV}\to0$.
+2. If the inequality is reversed, then for every initial state $y\in(0,\infty)^3$, almost surely the limit points of the occupation measures lie in the convex hull of $\{\mu_1,\mu_2,\mu_3\}$ and $\limsup_{t\to\infty}\frac1t\log\min_iX_i(t)<0$. The trajectory cycles ever closer to the boundary and some species is always exponentially rare.
 
 ## Sources
 
