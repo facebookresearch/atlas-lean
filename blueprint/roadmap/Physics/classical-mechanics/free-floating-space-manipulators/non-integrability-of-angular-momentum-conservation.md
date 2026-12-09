@@ -1,6 +1,6 @@
 # Non-integrability of angular momentum conservation for spatial free-floating manipulators
 
-In contrast to linear momentum conservation, the zero-angular-momentum Pfaffian constraint $\omega_0^{(0)} + A(\theta)\dot\theta = 0$ on $\mathrm{SO}(3) \times \mathcal{Q}_m$ is nonholonomic whenever the curvature 2-form $F = dA + [A, A]$ of the mechanical connection $A(\theta) = \tilde H_\omega(\theta)^{-1}\tilde H_{\omega m}(\theta)$ does not vanish identically.
+In contrast to linear momentum conservation, the zero-angular-momentum Pfaffian constraint $\omega_0^{(0)} + A(\theta)\dot\theta = 0$ on $\mathrm{SO}(3) \times \mathcal{Q}_m$ is nonholonomic whenever the curvature 2-form $F = dA - [A, A]$ (components $F_{jk}$ in the theorem below) of the mechanical connection $A(\theta) = \tilde H_\omega(\theta)^{-1}\tilde H_{\omega m}(\theta)$ does not vanish identically.
 
 Consider the reduced zero-momentum ($P_0 = 0$, $L_O = 0$) angular-momentum constraint of a free-floating space manipulator on $\mathrm{SO}(3) \times \mathcal{Q}_m$ ($n = \dim\mathcal{Q}_m \ge 2$):
 
@@ -22,14 +22,6 @@ $$
 $$
 
 2. **Necessary and sufficient nonholonomy criterion.** By the Frobenius integrability theorem, the zero-angular-momentum Pfaffian constraint $\omega_0^{(0)} + A(\theta)\dot\theta = 0$ is holonomic (integrable to a base-attitude function $R_0 = \Phi(\theta)$) if and only if $F_{jk}(\theta) \equiv 0$ identically on $\mathcal{Q}_m$ for all $j, k$. For $n = 1$, the distribution $\Delta$ is 1-dimensional and always integrable; for a planar manipulator with $n \ge 2$ links of generic nonzero inertias (where all joint axes are parallel so $a_j \times a_k \equiv 0$, yet $\partial_{\theta_j} a_k \neq \partial_{\theta_k} a_j$) and generically for spatial manipulators with $n \ge 2$ non-parallel joint axes, $F_{jk}(\theta) \not\equiv 0$ and the constraint is **nonholonomic**.
-
-**Proof.** Compute $[X_j, X_k]$ on $\mathrm{SO}(3) \times \mathcal{Q}_m$. Because the $\theta$-components of $X_j$ and $X_k$ are the constant coordinate basis fields $e_j$ and $e_k$, their $\theta$-component bracket vanishes identically. On the $\mathrm{SO}(3)$ factor, differentiating $R_0 \mapsto -R_0 [a_k(\theta)]_\times$ along $X_j = (-R_0[a_j]_\times, e_j)$ gives $R_0 [a_j]_\times [a_k]_\times - R_0 [\partial_{\theta_j} a_k]_\times$; subtracting the swapped term and applying the $\mathfrak{so}(3)$ commutator identity $[[a_j]_\times, [a_k]_\times] = [a_j \times a_k]_\times$ yields
-
-$$
-[X_j, X_k]_{\mathrm{SO}(3)} = -R_0\Bigl[\frac{\partial a_k}{\partial\theta_j} - \frac{\partial a_j}{\partial\theta_k} - a_j \times a_k\Bigr]_\times = -R_0[F_{jk}(\theta)]_\times.
-$$
-
-Because $X_1, \dots, X_n$ span $\Delta$ and any nonzero vertical vector $(-R_0[v]_\times, 0)$ lies strictly outside $\Delta$, the distribution $\Delta$ is involutive ($[\Delta, \Delta] \subseteq \Delta$) if and only if $F_{jk} \equiv 0$ for all $j, k$. By Frobenius's theorem, $\Delta$ is integrable if and only if $F \equiv 0$.
 
 ## Depends on
 

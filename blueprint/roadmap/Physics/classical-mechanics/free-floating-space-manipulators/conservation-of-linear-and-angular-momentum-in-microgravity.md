@@ -25,8 +25,6 @@ $$
 
 In particular, when the system starts at rest ($\mathcal{P}(0) = 0$), $\mathcal{P}(t) \equiv 0$ identically and $\dot x_b = -H_b^{-1} H_{bm}\,\dot\theta$ is linear and homogeneous in $\dot\theta$.
 
-**Proof.** Because all joint actuator forces and torques are internal action–reaction pairs between adjacent links, summing Newton's second law and Euler's angular-momentum law over links $i = 0, \dots, n$ cancels every internal joint wrench identically, giving $\dot P = 0$ and $\dot L_O = 0$ (equivalently, $\mathrm{SE}(3)$-invariance of the microgravity kinetic energy $T$ yields the six conserved Noether momentum components). Expanding $P = \sum_{i=0}^n m_i (v_0 + \omega_0 \times (r_i - r_0) + J_{v,i}\dot\theta)$ and $L_0 = \sum_{i=0}^n (I_i(\omega_0 + J_{\omega,i}\dot\theta) + m_i(r_i - r_0)\times(v_0 + \omega_0\times(r_i - r_0) + J_{v,i}\dot\theta))$ collects directly into $H_b \dot x_b + H_{bm}\dot\theta = (P^\top, L_0^\top)^\top = \mathcal{P}(t)$. Multiplying on the left by $H_b^{-1}$ yields the unique base-velocity expression.
-
 ## Depends on
 
 - [The angular momentum balance law is equivalent to Euler's equations](../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/deriv-com-angular-momentum-eq-iff-euler.md)
