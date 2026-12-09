@@ -22,14 +22,6 @@ $$
 
 The last condition is the Hotelling rule. The rates $\dot N/N$ and $\dot M/M$ are the rates of capital-augmenting and resource-augmenting technical progress. A *balanced growth equilibrium* is a competitive equilibrium in which all endogenous variables grow at finite constant rates. The source's production function allows any elasticity $\sigma$; this page restricts to $0 < \sigma < 1$, the case its results treat.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - C. Di Maria and S. Valente, "Hicks meets Hotelling: the direction of technical change in capital–resource economies", *Environment and Development Economics* 13(6):691–717, 2008, <https://doi.org/10.1017/S1355770X08004567>; published version (institutional repository, labelled published version): Section 3, equations (3)–(20), and the definition of a balanced growth equilibrium before Proposition 1, printed p. 701.
