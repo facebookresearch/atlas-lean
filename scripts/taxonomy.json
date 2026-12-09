@@ -1,7 +1,5 @@
 {
  "schema": "atlas-wiki-taxonomy/v1",
-  "Domains/Biology/Biophysics/SecantCriterion": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
-  "Domains/Biology/IBDHaplotypeScorePair": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
  "regions": {
   "Foundations & Logic": ["Logic", "SetTheory", "Order", "CategoryTheory"],
   "Algebra & Number Theory": ["Algebra", "GroupTheory", "RingTheory", "FieldTheory", "LinearAlgebra", "RepresentationTheory", "NumberTheory", "AlgebraicGeometry"],
@@ -1226,6 +1224,8 @@
   "CSLibExt/Languages/ProgramBehaviors": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "CSLibExt/Languages/RelyGuarantee": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "CSLibExt/Languages/SemanticPreservation": {"to": "ComputerScience/programming-language-semantics", "title": "Compiler correctness"},
+  "Domains/Biology/Biophysics/SecantCriterion": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "Domains/Biology/IBDHaplotypeScorePair": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
   "MathlibExt/Analysis/Analytic/BivariateRows": {"to": "Analysis/complex-analysis", "title": "Several complex variables"},
   "MathlibExt/Analysis/Analytic/SeparatedTorus": {"to": "Analysis/complex-analysis", "title": "Several complex variables"},
   "MathlibExt/Analysis/Approximation/ChebyshevAnalytic": {"to": "Analysis/approximation-theory", "title": "Chebyshev series and interpolation"},
