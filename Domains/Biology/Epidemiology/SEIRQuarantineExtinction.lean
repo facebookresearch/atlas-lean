@@ -65,9 +65,10 @@ For infected coordinates `(E, I)` at `S = N`, the new-infection and transfer mat
 `V = [[alpha1 + alpha2, 0], [-alpha1, beta1 + beta2]]`. The threshold hypothesis is that the
 spectral radius of F V⁻¹ is less than one.
 
-Source: H. Ben Fredj and F. Chérif, "Novel Corona virus disease infection in Tunisia:
-mathematical model and the impact of the quarantine strategy", arXiv:2004.10321 (2020),
-Section 2 and Sections 3.2–3.3, https://doi.org/10.48550/arXiv.2004.10321. -/
+Source: H. Ben Fredj and F. Chérif (2020), arXiv:2004.10321v1, §2, equation (2) (model), and §3.2,
+Theorem 3 (extinction below threshold). The extension from the strictly positive initial
+susceptible, exposed and infected populations in (4) to nonnegative initial populations is derived
+here. The source is a preprint; no published version is listed. -/
 public theorem tendsto_zero_of_R0_lt_one (N lambda1 lambda2 lambda3 alpha1 alpha2 beta1 beta2 : ℝ)
     (hN : 0 < N) (hlambda1 : 0 < lambda1) (hlambda2 : 0 < lambda2) (hlambda3 : 0 ≤ lambda3)
     (halpha1 : 0 < alpha1) (halpha2 : 0 < alpha2) (hbeta1 : 0 < beta1) (hbeta2 : 0 < beta2)

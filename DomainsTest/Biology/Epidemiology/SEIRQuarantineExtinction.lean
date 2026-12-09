@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Dynamics.PlanarStability
-import Domains.Biology.SEIRQuarantineExtinction
+import Domains.Biology.Epidemiology.SEIRQuarantineExtinction
 
 /-!
 # Tests for SEIR extinction below the reproduction threshold
