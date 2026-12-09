@@ -19,7 +19,9 @@ whose denominator is positive, and the **penalized weighted median estimator** i
 with the weights $w_j^{\mathrm{pen}}$. Variants with $q_j \ge 0.05$ keep their relative weight, while
 heterogeneous outliers are downweighted continuously toward zero.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Ratio estimate of a single SNP](ratio-estimate.md)
 - [Inverse-variance weight of a ratio estimate](ivw-weight.md)

@@ -3,19 +3,10 @@
 Let $\Lambda\subset\mathbb R^3$ be a Bravais lattice of covolume one. With $|p|$ the Euclidean norm and $|p|^{-s}=\exp(-s\log|p|)$ for $p\ne0$, the series
 
 $$
- Z_\Lambda(s)=\frac12\sum_{p\in\Lambda\setminus\{0\}} |p|^{-s}
+Z_\Lambda(s)=\frac12\sum_{p\in\Lambda\setminus\{0\}} |p|^{-s}
 $$
 
-converges absolutely for $\operatorname{Re}s>3$. It extends uniquely to a meromorphic function of $s$ on $\mathbb C$, holomorphic off a simple pole at $s=3$. In particular, $Z_\Lambda(1)$ is a value of the continuation, not a value of the original series.
-
-## Depends on
-
-- [Bravais lattice](../../part-02/bravais-lattices-and-lattice-relabeling/bravais-lattice.md)
-
-## Proof depends on
-
-- [Poisson summation](../../../../Analysis/harmonic-analysis/fourier-series/poisson-summation-formula.md), the one-dimensional summation step in the Gaussian theta transformation after writing $\Lambda=A\mathbb Z^3$.
-- The Mellin representation of the Gaussian sum and its split at $1$, which continues the integral after subtracting the constant terms.
+converges absolutely for $\operatorname{Re}s>3$. It extends to a meromorphic function of $s$ on $\mathbb C$, holomorphic off a simple pole at $s=3$ and unique on $\mathbb C\setminus\{3\}$. Here $Z_\Lambda(1)$ denotes the value at $s=1$ of the meromorphic continuation.
 
 ## Sources
 
