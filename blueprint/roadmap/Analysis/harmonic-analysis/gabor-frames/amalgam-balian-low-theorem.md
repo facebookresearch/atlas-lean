@@ -1,6 +1,6 @@
 # Amalgam and Feichtinger-algebra Balian–Low theorem
 
-No window in Feichtinger's algebra $S_0(\mathbb{R}^d)$ (nor in the Wiener amalgam space $W(C_0, \ell^1)$ in dimension one) can generate a Gabor Riesz basis or orthonormal basis for $L^2(\mathbb{R}^d)$ on any full-rank lattice; every Gabor frame with $g \in S_0(\mathbb{R}^d)$ must therefore be strictly oversampled with $|\Lambda| < 1$.
+No window in Feichtinger's algebra $S_0(\mathbb{R}^d)$ can generate a Gabor Riesz basis or orthonormal basis for $L^2(\mathbb{R}^d)$ on any full-rank lattice; every Gabor frame with $g \in S_0(\mathbb{R}^d)$ must therefore be strictly oversampled with $|\Lambda| < 1$.
 
 Let $d \ge 1$, let $\Lambda \subset \mathbb{R}^{2d}$ be a full-rank lattice, and let $g \in S_0(\mathbb{R}^d)$. Then:
 

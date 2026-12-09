@@ -12,7 +12,7 @@ Together with the sampling characterization, this establishes a strict density g
 
 ## Expansion
 
-Breaking this characterization down into checkable steps requires: (i) proving uniform separation from the coherent-state overlap bound $|\langle c_z, c_w \rangle| = e^{-\frac{\pi}{2}|z - w|^2}$ and boundedness of the interpolation operator; (ii) necessity of $D^+(\Gamma) < 1$ via Jensen's formula on zero sets of interpolating functions and stability of interpolation under small dilations; and (iii) sufficiency via weighted $\bar{\partial}$ / Hörmander $L^2$ estimates (or explicit Weierstrass-sigma / Lagrange-type interpolating series constructed on perturbed lattices of density $< 1$).
+Locate the separation and upper-density steps in the necessity proof, and the construction of the interpolant in the sufficiency proof. For an outline, see K. Seip, Density theorems for sampling and interpolation in the Bargmann–Fock space, §§2–3, arXiv:math/9204238. There, in §2, Lemma 2.3 (a set of interpolation remains one when a point is added) is what lets Beurling's technique for the corresponding $L^\infty$ problem carry over to necessity, with a slight modification of Beurling's notion $\rho(z; \Gamma)$; in §3 the interpolant is an explicit series built from the function (2) attached to a set uniformly close to a square lattice.
 
 ## Depends on
 
@@ -31,3 +31,4 @@ Breaking this characterization down into checkable steps requires: (i) proving u
 
 - K. Seip, *Density theorems for sampling and interpolation in the Bargmann–Fock space I*, J. Reine Angew. Math. 429 (1992), 91–106, Theorem 1.2, [doi:10.1515/crll.1992.429.91](https://doi.org/10.1515/crll.1992.429.91).
 - K. Seip and R. Wallstén, *Density theorems for sampling and interpolation in the Bargmann–Fock space II*, J. Reine Angew. Math. 429 (1992), 107–113, Theorem 1.2, [doi:10.1515/crll.1992.429.107](https://doi.org/10.1515/crll.1992.429.107).
+- K. Seip, *Density theorems for sampling and interpolation in the Bargmann–Fock space* (research announcement), 1992, §1, Theorem 1.2 (with $\alpha = \pi$), §2, Lemmas 2.1 and 2.3, and §3, [arXiv:math/9204238v1](https://arxiv.org/abs/math/9204238v1).
