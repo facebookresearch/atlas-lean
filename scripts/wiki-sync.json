@@ -118733,6 +118733,7 @@
 "MathlibExt.GroupTheory.ExponentNilpotentLengthKourovka3Problem26Wanted.NilpotentLengthLE": "4847e51d8c7bee90",
 "MathlibExt.GroupTheory.ExponentNilpotentLengthKourovka3Problem26Wanted.exponentBoundsNilpotentLength": "060643edcb1e1ea6",
 "MathlibExt.GroupTheory.ExponentNilpotentLengthKourovka3Problem26Wanted.exponentBoundsNilpotentLength_refuted": "cbbe6bca253af3a9",
+"MathlibExt.GroupTheory.ExponentialGrowthRateWanted.growthRate_tendsto_inf_and_exponential_iff": "8511c7d918802648",
 "MathlibExt.GroupTheory.FNVarietiesProductIntersectionKourovka2Problem43Wanted.IsFNGroup": "879d953c8c5a8bd4",
 "MathlibExt.GroupTheory.FNVarietiesProductIntersectionKourovka2Problem43Wanted.IsFNVariety": "c6474a41424995bf",
 "MathlibExt.GroupTheory.FNVarietiesProductIntersectionKourovka2Problem43Wanted.IsFreeAbelianGroup": "ad7faf3dde9f0fd4",

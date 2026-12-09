@@ -31404,6 +31404,7 @@
   "WantedExt/GroupTheory/EAutomorphismAlgebraicKourovka3Problem7Wanted": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Algebraic automorphisms of groups"},
   "WantedExt/GroupTheory/EventualSolvableSubgroupConjugateIntersectionWanted": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Intersections of conjugate soluble subgroups"},
   "WantedExt/GroupTheory/ExponentNilpotentLengthKourovka3Problem26Wanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Nilpotent length and exponent"},
+  "WantedExt/GroupTheory/ExponentialGrowthRateWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Growth types and exponential growth"},
   "WantedExt/GroupTheory/FStarGroupMinimalConditionKourovka7Problem42Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Minimal condition on subgroups"},
   "WantedExt/GroupTheory/FiniteGroupsQuasiIdentityBasisKourovka6Problem43Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Quasivarieties of groups"},
   "WantedExt/GroupTheory/FiniteLatticeSubgroupLatticeEmbeddingKourovka5Problem3Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Embedding lattices in subgroup lattices"},
