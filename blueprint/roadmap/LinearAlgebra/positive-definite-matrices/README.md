@@ -20,7 +20,9 @@ Positive definite and semidefinite matrices, criteria for definiteness, and ineq
 - [Araki–Lieb–Thirring inequality](araki-lieb-thirring-inequality/README.md)
 - [Diagonal reduction of Gaussian channel determinants](diagonal-reduction-of-gaussian-channel-determina/README.md)
 
-- [Strict convexity of a positive-definite quadratic form](strict-convexity-of-positive-definite-quadratic.md)
+- [Positive-definite quadratics are strictly convex](positive-definite-quadratics-are-strictly-convex.md)
+- [Singular PSD quadratics are convex, not strictly](singular-psd-quadratics-are-convex-not-strictly.md)
+- [Minimizers of singular PSD quadratic objectives](minimizers-of-singular-psd-quadratic-objectives.md)
 - [Weak diagonal dominance and positive semidefiniteness](pos-semidef-of-diagonally-dominant.md)
 - [Largest rank-one shift of a positive definite matrix](is-greatest-pos-semidef-sub-smul-vec-mul.md)
 
