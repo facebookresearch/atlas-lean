@@ -1,5 +1,5 @@
-# Jucys–Murphy elements
+# Jucys Murphy
 
-`jucysMurphy d k = ∑_{i < k} MonoidAlgebra.single (Equiv.swap i k) 1`,
-with zero-based indices. This is `J_{k+1} = ∑_{1 ≤ i < k+1} (i, k+1)` in one-based
-labels; index zero gives `J₁ = 0`.
+`jucysMurphy d k` is $\sum_{i < k} (i\ k)$, the sum of `MonoidAlgebra.single (Equiv.swap i k) 1`
+over the indices $i < k$, with zero-based indices. In one-based labels this is
+$J_{k+1} = \sum_{1 \le i < k+1} (i,\ k+1)$; index zero gives $J_1 = 0$.
