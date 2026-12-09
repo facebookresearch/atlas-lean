@@ -11,7 +11,7 @@ Following Li, Walsh, and Littman (2006) and Abel, Hershkowitz, and Littman (2016
 3. **$a^*$-irrelevance ($\phi_{a^*}$):** $s_1$ and $s_2$ share an optimal action $a^* \in A$ with $Q^*(s_1, a^*) = V^*(s_1)$ and $Q^*(s_2, a^*) = V^*(s_2)$, and $V^*(s_1) = V^*(s_2)$.
 4. **$\pi^*$-irrelevance ($\phi_{\pi^*}$):** $s_1$ and $s_2$ share an optimal action $a^* \in A$ (without requiring $V^*(s_1) = V^*(s_2)$).
 
-These four predicates define the canonical hierarchy of exact MDP state-abstraction classes.
+These four predicates are the Li-Walsh-Littman hierarchy of exact state abstractions.
 
 ## Depends on
 
