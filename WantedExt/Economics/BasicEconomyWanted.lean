@@ -75,10 +75,11 @@ def IsFinSup (m : ℕ) (X : Type*) [LE X] [AddCommMonoid X] [Module ℝ X]
     ∀ h : X →ₗ[ℝ] ℝ, (∀ i, ∀ x ∈ positiveCone X, F i x ≤ h x) →
       ∀ x ∈ positiveCone X, j x ≤ h x
 
-def HasGateauxDerivAt (X : Type*) [LE X] [AddCommMonoid X] [TopologicalSpace X]
+def HasPositiveConeRayDerivAt (X : Type*) [LE X] [AddCommMonoid X] [TopologicalSpace X]
     [Module ℝ X] (U : X → ℝ) (D : X →L[ℝ] ℝ) (x : X) : Prop :=
-  ∀ h : X, (∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), x + t • h ∈ positiveCone X) →
-    HasDerivWithinAt (fun t : ℝ => U (x + t • h)) (D h) (Set.Ioi 0) 0
+  x ∈ positiveCone X ∧
+    ∀ h : X, (∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), x + t • h ∈ positiveCone X) →
+      HasDerivWithinAt (fun t : ℝ => U (x + t • h)) (D h) (Set.Ioi 0) 0
 
 def totalEndowment (m : ℕ) (X : Type*) [AddCommMonoid X] (e : Fin m → X) : X :=
   ∑ i, e i
@@ -109,7 +110,7 @@ structure BasicEconomyPredicates (m : ℕ) (X : Type*) [Lattice X] [AddCommGroup
     [T2Space X] [IsTopologicalAddGroup X] [ContinuousSMul ℝ X]
     [LocallyConvexSpace ℝ X] (U : Fin m → X → ℝ) (e : Fin m → X) where
   IsBasic : Prop
-  IsEquilibrium : (Fin m → X) → (X →L[ℝ] ℝ) → Prop
+  HasWeightedPriceCertificate : (Fin m → X) → (X →L[ℝ] ℝ) → Prop
   basic_iff : IsBasic ↔
     (∀ p : X →L[ℝ] ℝ, IsOrderBounded X p.toLinearMap ∧
       (∃ q : X →L[ℝ] ℝ, IsPosPart X p.toLinearMap q.toLinearMap) ∧
@@ -121,14 +122,14 @@ structure BasicEconomyPredicates (m : ℕ) (X : Type*) [Lattice X] [AddCommGroup
       StrictMonoOn (U i) (positiveCone X) ∧
       StrictConcaveOn ℝ (positiveCone X) (U i)) ∧
     ∀ i, ∀ x ∈ paretoCoordPos m X U e i, ∃ D : X →L[ℝ] ℝ,
-      IsStrictlyPositiveMap X D ∧ HasGateauxDerivAt X (U i) D x
-  equilibrium_iff : ∀ x p, IsEquilibrium x p ↔
+      IsStrictlyPositiveMap X D ∧ HasPositiveConeRayDerivAt X (U i) D x
+  weightedPriceCertificate_iff : ∀ x p, HasWeightedPriceCertificate x p ↔
     x ∈ paretoSet m X U e ∧
     (∃ lam : Fin m → ℝ, (∀ i, 0 < lam i) ∧ (∑ i, lam i = 1) ∧
       (∀ y, IsFeasibleAllocation m X e y →
         ∑ i, lam i * U i (y i) ≤ ∑ i, lam i * U i (x i)) ∧
       (∃ D : Fin m → X →L[ℝ] ℝ,
-        (∀ i, HasGateauxDerivAt X (U i) (D i) (x i)) ∧
+        (∀ i, HasPositiveConeRayDerivAt X (U i) (D i) (x i)) ∧
         ∃ j : X →ₗ[ℝ] ℝ, IsFinSup m X j (fun i => lam i • (D i).toLinearMap) ∧
           ∃ c : ℝ, 0 < c ∧ p.toLinearMap = c • j)) ∧
     ∀ i, p (x i - e i) = 0
@@ -145,11 +146,10 @@ dense order ideal; each utility is continuous, strictly monotone, and strictly
 concave on the positive cone; and each utility is Gateaux differentiable with
 strictly positive derivative at every coordinate of a feasible Pareto-optimal
 allocation in which every consumer receives a nonzero bundle.
-`IsEquilibrium x p` means `x` is a feasible Pareto optimal allocation supported by
-the price `p`, a positive multiple of the join of the welfare-weighted Gateaux
-derivatives at `x` for strictly positive welfare weights summing to one under which
-`x` maximizes weighted welfare over feasible allocations, with `p` clearing every
-consumer's budget.
+An allocation $x$ and price $p$ satisfy the weighted-price certificate if $x$ is feasible and Pareto
+optimal, there are positive welfare weights summing to one for which $x$ maximises weighted utility
+over feasible allocations, $p$ is a positive multiple of the join of the weighted utility
+derivatives at the individual bundles, and $p(x_i-e_i)=0$ for each consumer $i$.
 
 Utilities are total functions examined only on the positive cone; weak compactness
 and density use the weak topology `σ(X, X⋆)`; Gateaux differentiability is stated
