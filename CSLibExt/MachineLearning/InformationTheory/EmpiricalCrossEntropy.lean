@@ -109,8 +109,10 @@ theorem empiricalCrossEntropy_eq_avg_surprisal {α : Type*} [Fintype α]
   rw [Finset.sum_congr rfl (fun a _ => hterm a), ← Finset.sum_mul, ← hbase,
     div_eq_mul_inv]
 
-/-- The empirical cross-entropy is infinite exactly when the model rules out a
-sampled token; both sides are `∞` in that case. -/
+/-- **When the empirical cross-entropy is infinite.** Let $\alpha$ be a finite set,
+$S_1, \dots, S_N$ a sample in $\alpha$ with $N \ge 1$, and $q$ a probability distribution on
+$\alpha$. The cross-entropy of $q$ relative to the empirical law of the sample is infinite if and
+only if $q(S_n) = 0$ for some sample index $n$. -/
 theorem empiricalCrossEntropy_eq_top_iff {α : Type*} [Fintype α]
     {N : ℕ} (S : Fin N → α) (hN : N ≠ 0) (q : PMF α) :
     crossEntropy (empiricalPMF S hN) q = ∞ ↔ ∃ n, q (S n) = 0 := by
@@ -150,8 +152,12 @@ theorem empiricalCrossEntropy_eq_top_iff {α : Type*} [Fintype α]
       Finset.card_ne_zero.mpr ⟨n, hmem⟩
     exact hneCard hcard
 
-/-- Hence the empirical cross-entropy equals entropy plus divergence: with no
-support hypothesis, both sides are `∞` when `p̂` charges an outcome `q` rules out. -/
+/-- **Empirical cross-entropy is entropy plus Kullback–Leibler divergence.** Let $\alpha$ be a
+finite set with the discrete measurable structure, $S_1, \dots, S_N$ a sample in $\alpha$ with
+$N \ge 1$, $\hat p$ its empirical law, and $q$ a probability distribution on $\alpha$. The
+cross-entropy of $q$ relative to $\hat p$, in bits, equals the Shannon entropy of $\hat p$ in bits
+plus the Kullback–Leibler divergence of $\hat p$ from $q$, taken with the natural logarithm, divided
+by $\ln 2$. The identity holds in $[0, \infty]$ with no support hypothesis. -/
 theorem empiricalCrossEntropy_eq_shannonEntropy_add_klDiv {α : Type*}
     [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
     {N : ℕ} (S : Fin N → α) (hN : N ≠ 0) (q : PMF α) :

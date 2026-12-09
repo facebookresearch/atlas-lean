@@ -18,7 +18,7 @@ Algebraic models of concurrent processes: labelled transition systems and their 
 - [Top-level cut elimination](top-level-cut-elimination/README.md)
 - [Partition refinement for strong bisimilarity](partition-refinement-for-strong-bisimilarity/README.md)
 - [Weak bisimilarity and observation congruence in CCS with restriction and relabelling](weak-bisimilarity-and-observation-congruence-in/README.md)
-- [Weak bisimilarity and observation congruence in finite CCS](weak-bisimilarity-and-observation-congruence-in-2/README.md)
+- [Weak bisimilarity and observation congruence in finite CCS](weak-bisimilarity-in-finite-ccs/README.md)
 - [Finite-state CCS agents](finite-state-ccs-agents/README.md)
 - [π-calculus](calculus/README.md)
 - [Late bisimulation in the π-calculus](late-bisimulation-in-the-pi-calculus/README.md)

@@ -16,7 +16,7 @@ Portions adapted from `anthropics/fermats-last-theorem` at commit
 * `MeasureTheory_exists_continuous_integral_subgroup_mul_eq_one`
 * `MeasureTheory_exists_nonneg_hasCompactSupport_forall_integral_subgroup_translate_eq_one_of_isCompact`
 Source: https://github.com/anthropics/fermats-last-theorem
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib:
