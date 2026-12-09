@@ -39,8 +39,7 @@ continuous function on `closure D`, and there is a constant `C = C(d, s, p, D) >
 `‖u‖_{L^∞(D)} = max_{x ∈ closure D} |u x| ≤ C * ‖u‖_{W^{s,p}(D)}` for all `u ∈ W^{s,p}(D)`
 (`eLpNorm` at `⊤` and `sobolevNorm`). The maximum is stated as the supremum over `closure D`;
 it is attained since `closure D` is compact and nonempty and the representative is continuous.
-The bound `p ≤ ∞` is automatic for `p : ℝ≥0∞`. On the interior of a nondegenerate reference
-simplex `T̂` with `d ∈ {1, 2, 3}`, the instance `p = 2`, `s = 2` gives `H²(T̂) ↪ C⁰(T̂)`.
+The bound `p ≤ ∞` is automatic for `p : ℝ≥0∞`.
 
 Source: S. C. Brenner and L. R. Scott, _The Mathematical Theory of Finite Element Methods_, 3rd
 ed., Springer, 2008 (https://doi.org/10.1007/978-0-387-75934-0), Chapter 1, Section 1.4
