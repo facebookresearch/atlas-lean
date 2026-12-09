@@ -43,7 +43,7 @@ sends the boundary product to $(1+X)^p$, whose degree-$p$ coefficient is one.
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 14.102 (V. Lin; V. Shpilrain); part (c) in
 the Archive of Solved Problems. UnsolvedMath record UM-00701086 (`KOU-14.102`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.GroupTheory.BraidGroupEndomorphismsKourovka14Problem102Wanted
@@ -1573,7 +1573,7 @@ theorem exists_torsionFree_nonabelian_proper_quotient (n : ℕ) (hn : 3 ≤ n) :
     exact braidRep_torsion (by omega) b hb
 
 /--
-**Braid groups on five or more strands have proper non-abelian torsion-free quotients.** For
+**Torsion-free non-abelian proper quotients of braid groups $B_n$, $n > 4$, as a statement.** For
 every $n > 4$, the braid group $B_n$ on $n$ strands has a nontrivial normal subgroup $N$ such that
 the quotient $B_n / N$ is non-abelian and torsion-free (no element other than the identity has
 finite order).

@@ -40,8 +40,8 @@ namespace Cslib.Algorithms.Lean.Geometry
 
 local notation "Plane" => EuclideanSpace ℝ (Fin 2)
 
-/-- **Voronoi diagram of a planar point set.** Let `sites` index `n ≥ 2` distinct sites in the
-Euclidean plane. The diagram consists of the closed cells `Vᵢ = {q | dist q (sites i) ≤
+/-- **Closed Voronoi cells of a planar point set.** Let `sites` index `n ≥ 2` distinct sites in
+the Euclidean plane. The diagram consists of the closed cells `Vᵢ = {q | dist q (sites i) ≤
 dist q (sites j) for every j}`, including ties in every nearest site's cell. This definition
 supplies only the cells: their half-plane form is `voronoiDiagram_eq_iInter`, and edges and
 vertices are `voronoiEdge`, `voronoiClosedEdge` and `voronoiVertices`. No general position
