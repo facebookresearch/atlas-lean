@@ -1,7 +1,7 @@
 # Walk Lambda
 
-The absolute spectral expansion is the infimum of the nonnegative `c` such that `𝔼 v, (W f v)² ≤
-c² · 𝔼 v, (f v)²` for every mean-zero `f`. In positive degree this is the least such `c`.
+The absolute spectral expansion is the infimum of the nonnegative `c` such that
+`𝔼 v, (W f v)² ≤ c² · 𝔼 v, (f v)²` for every mean-zero `f`.
 
 ## Sources
 

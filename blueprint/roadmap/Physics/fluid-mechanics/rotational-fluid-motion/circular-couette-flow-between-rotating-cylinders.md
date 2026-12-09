@@ -16,10 +16,6 @@ $$\tau = 2\pi\eta\, l\, r^3\omega'(r) = \frac{4\pi\eta\, l\, a^2 b^2}{b^2 - a^2}
 
 the same for every $r \in [a, b]$. Rigid rotation, $\omega_a = \omega_b$, transmits no torque.
 
-## Expansion
-
-The azimuthal velocity $v_\varphi = r\omega = Br - A/(2r)$ is a combination of $r$ and $1/r$, both annihilated by $v_\varphi'' + v_\varphi'/r - v_\varphi/r^2$, the azimuthal part of the vector Laplacian, so the viscous term vanishes. The convective acceleration is $-(v_\varphi^2/r)\,e_r$, balanced by the radial pressure gradient. The shear stress on a cylinder of radius $r$ is $\eta r\omega'(r)$, so the torque is $2\pi r^2 l\cdot\eta r\omega'(r)$; constancy of the torque in a steady state makes $r^3\omega'$ constant, whose solutions are $-A/(2r^2) + B$, with $A$, $B$ fixed by the boundary values.
-
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II, New Millennium Edition, Basic Books, 2010, Section 41-1, Eqs. (41.1)–(41.11), and Section 41-6; free online edition, California Institute of Technology, [Chapter 41](https://www.feynmanlectures.caltech.edu/II_41.html).
