@@ -198152,6 +198152,7 @@
 "WantedExt.Physics.kerrMetricIngoing": "d6dc823818de8d45",
 "WantedExt.Physics.kerrMetric_boyerLindquist": "fb1be3a8cbed6096",
 "WantedExt.Physics.kerrSigma": "6d5b189e653283a5",
+"WantedExt.Physics.kramers_kronig": "9ab88490f4d9eb75",
 "WantedExt.Physics.langevin_orientation_polarization": "ec78df998caf8b3a",
 "WantedExt.Physics.larmorRotation": "d3c0c5f316455564",
 "WantedExt.Physics.larmor_theorem": "77ca77b4e075406e",
