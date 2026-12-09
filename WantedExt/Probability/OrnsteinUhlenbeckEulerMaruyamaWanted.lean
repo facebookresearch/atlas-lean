@@ -19,19 +19,18 @@ open MeasureTheory
 
 namespace ProbabilityTheory
 
-/-- **Euler–Maruyama scheme for the Ornstein–Uhlenbeck process.** For the scalar equation
-`dX = -θ (X - μ) dt + σ dB`, let `θ > 0`, `h > 0`, and let the long-run mean `μ`,
-noise amplitude `σ`, and deterministic start `x₀` be arbitrary reals. Given independent
-innovations `ε k` with law `N(0, σ² h)` under the probability measure `P`, the scheme is
-a sequence on the grid `t_k = k h` satisfying, on every path, `X 0 = x₀` and
-`X (k + 1) = X k - θ (X k - μ) h + ε k`. This recursion is the Gaussian AR(1) scheme
-around `μ` with coefficient `1 - θ h`: equivalently,
-`X (k + 1) - μ = (1 - θ h) (X k - μ) + ε k`. Its innovation variance is `σ² h`,
-represented by `Real.toNNReal (σ ^ 2 * h)`.
+/-- **Euler-Maruyama scheme for the OU process.**
+On a probability space $(\Omega,\mathcal F,P)$, fix real parameters $\theta,h>0$ and
+$\mu,\sigma,x_0\in\mathbb R$. Let $(\varepsilon_k)_{k\ge0}$ be independent real innovations,
+each with law $\mathcal N(0,\sigma^2h)$ under $P$ (variance $\sigma^2h$, possibly zero).
+The scheme on the grid $t_k=kh$ is a sequence of functions $X_k:\Omega\to\mathbb R$ with
+$X_0(\omega)=x_0$ and
+$X_{k+1}(\omega)=X_k(\omega)-\theta(X_k(\omega)-\mu)h+\varepsilon_k(\omega)$
+for every $k\in\mathbb N$ and every $\omega\in\Omega$.
 
-Source: D. J. Higham, “An Algorithmic Introduction to Numerical Simulation of Stochastic
-Differential Equations”, SIAM Review 43 (2001), §4, equation (4.3), specialized to linear
-drift and constant noise, https://doi.org/10.1137/S0036144500378302. -/
+Source: D. J. Higham, [An Algorithmic Introduction to Numerical Simulation of Stochastic
+Differential Equations](https://doi.org/10.1137/S0036144500378302), SIAM Review 43 (2001),
+§2 and §4, equation (4.3), specialised to linear drift and constant noise. -/
 def_wanted ouEulerMaruyama {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (P : Measure Ω) [IsProbabilityMeasure P] (θ μ σ h x₀ : ℝ) (hθ : 0 < θ) (hh : 0 < h)
     (ε : ℕ → Ω → ℝ)
