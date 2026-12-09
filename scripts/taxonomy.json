@@ -2242,6 +2242,7 @@
   "WantedExt/ComputerScience/ConjunctiveQueryAnswersWanted": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
   "WantedExt/ComputerScience/ConjunctiveQueryHomomorphismsWanted": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
   "WantedExt/ComputerScience/ConnectedNetsWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Petri nets"},
+  "WantedExt/ComputerScience/ConstrainedDeadlineSporadicTasksWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Real-time scheduling"},
   "WantedExt/ComputerScience/ContinuousTimeMirrorDescentWanted": {"to": "ComputerScience/online-algorithms", "title": "Randomized k-Server by Mirror Descent"},
   "WantedExt/ComputerScience/CounterStatefulMACWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "CBC-MAC and MAC security"},
   "WantedExt/ComputerScience/CovariateShiftRiskWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Target prediction loss from source covariate weights"},
