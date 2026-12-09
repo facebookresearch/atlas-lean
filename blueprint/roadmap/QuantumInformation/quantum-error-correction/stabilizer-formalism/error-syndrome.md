@@ -8,18 +8,11 @@ $$f(E) = (f_1(E), \dots, f_r(E)) \in \mathbb{F}_2^r .$$
 
 If $E = c\, X^a Z^b$ and $M_j = c_j X^{a_j} Z^{b_j}$, then $f_j(E) = \omega((a, b), (a_j, b_j))$ is the
 [symplectic product](symplectic-product-of-pauli-operators.md). For a code state $|\psi\rangle$ (with
-$M_j |\psi\rangle = |\psi\rangle$ for all $j$) one has $M_j E |\psi\rangle = (-1)^{f_j(E)} E |\psi\rangle$, so measuring
-the generators on the corrupted state returns the outcomes $(-1)^{f_j(E)}$ with certainty; this is how the syndrome is
-read out in error correction.
+$M_j |\psi\rangle = |\psi\rangle$ for all $j$) one has $M_j E |\psi\rangle = (-1)^{f_j(E)} E |\psi\rangle$.
 
-## Expansion
+## Remarks
 
-Statement prerequisites:
-
-- [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
-- [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
-- [Symplectic product of Pauli operators](symplectic-product-of-pauli-operators.md)
-- [Pauli operators commute exactly when their symplectic product vanishes](pauli-operators-commute-iff-symplectic-product-vanishes.md)
+The source's claims beyond the statement above. “The eigenvalue of $M_i$ will be $(-1)^{f_{M_i}(E)}$, so this process will give us the error syndrome.” — D. Gottesman, *Stabilizer Codes and Quantum Error Correction*, arXiv:quant-ph/9705052v1, §3.2, p. 20, paragraph after (3.9).
 
 ## Sources
 
