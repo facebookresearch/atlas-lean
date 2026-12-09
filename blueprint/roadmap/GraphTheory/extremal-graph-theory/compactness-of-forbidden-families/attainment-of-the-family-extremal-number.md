@@ -8,10 +8,6 @@ $$
 
 Among the $\mathcal F$-free hosts on $[n]$, the ones attaining this value are exactly those with at least as many edges as every other admissible host. If there is no admissible host, the value $0$ is not attained.
 
-## Proof sketch
-
-Apply the finite-supremum attainment lemma to the nonempty set of admissible hosts, with weight $G\mapsto |E(G)|$. Its witness has edge count equal to the supremum. Thus comparing a host with every admissible host is equivalent to comparing it with one attaining the supremum.
-
 ## Depends on
 
 - [The family extremal number on labelled hosts](labelled-family-extremal-number.md)
