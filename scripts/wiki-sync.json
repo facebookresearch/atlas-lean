@@ -49205,6 +49205,7 @@
 "Cslib.LogicProgramming.SLD.computedAnswer": "a389654f6d05d015",
 "Cslib.LogicProgramming.SLD.encodeTerm": "bb04e5eeb2b52b1f",
 "Cslib.LogicProgramming.SLD.exists_successful_via_selectionRule": "0f12f778021cf75a",
+"Cslib.LogicProgramming.SLD.sld_soundness": "983d3eb11bec1108",
 "Cslib.LogicProgramming.SLD.substitutionVars": "bfa8e4883fa1b60c",
 "Cslib.LogicProgramming.SafeNormalProgram": "c978d3d2cf76e4ed",
 "Cslib.LogicProgramming.SafeNormalProgram.IsAnswerSet": "47dfcb8194a8166b",
