@@ -2407,6 +2407,7 @@
   "WantedExt/GraphTheory/OffDiagonalRamseyLowerBoundErdosProblem986Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Off-diagonal Ramsey numbers"},
   "WantedExt/GraphTheory/OnlineRamseyExponentialLowerBoundAIMCombinatoricsProblem54Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Online Ramsey numbers"},
   "WantedExt/GraphTheory/OpenGardenProblem46634Wanted": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Induced forest number"},
+  "WantedExt/GraphTheory/PairLayerWanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Turán numbers of bipartite graphs"},
   "WantedExt/GraphTheory/PathSizeRamseyLinearOWR1386Problem007Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Size Ramsey numbers"},
   "WantedExt/GraphTheory/PerfectGraphPurePairOpenGardenProblem826Wanted": {"to": "GraphTheory/graph-coloring", "title": "Perfect graphs"},
   "WantedExt/GraphTheory/PlanarBipartiteChoosabilityErdosProblem630Wanted": {"to": "GraphTheory/graph-coloring", "title": "Choosability"},
