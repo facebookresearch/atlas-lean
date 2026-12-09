@@ -1,16 +1,20 @@
 # The weighted recurrence over exceptional prime sets
 
-For $B\subseteq\mathcal P_N$, put $q_B=\prod_{p\in B}p$, $\eta_B=\prod_{p\in B}\eta_p$ and $n_B=\lceil N/(M_0q_B)^2\rceil$. Thus $\eta_\varnothing=q_\varnothing=1$ and $n_\varnothing=\lceil N/M_0^2\rceil$. With $u_N=(1+M_0^2N^{2\tau-1})^d-1$, the recurrence in Proposition 9.1 is
+The induction step assumes a power bound at every shorter length and sums the exceptional-prime terms before giving a bound at length $N$.
+
+Fix a finite family $S$ of small primes. Its modulus $M\ge2$ is their product with the factor $2$, if present, replaced by $8$. Let $\rho$ be the proportion of good assignments modulo $M$: each directed cycle increment is a nonzero square at every odd prime in $S$ and is $1\pmod 8$ if $2\in S$. Use the tuple size $d$ and exponents $\beta,\tau,\sigma_0$ of the signed functional.
+
+There are $E>0$ and $N_0$ depending only on this fixed setup. For $N\ge N_0$, take a finite family $J$ of primes such that the two families together have no repetitions and contain every prime up to $N$. Each $p\in J$ is coprime to $M$, is at least $64$, meets the mass, conditional-mixing and reflection thresholds of the tuple law, and has exceptional mass $\eta_p\le p^{-4}$. Write $Y_J(n,A)$ for the diagonal set functional on $\{0,\ldots,n-1\}$ with these prime coordinates and conductor cutoff $\lfloor n^\beta\rfloor$.
+
+Let $0\le a\le1/2$ and $K\ge0$. **Assume** that for every $1\le n<N$ and every square-difference-free $A'\subseteq\{0,\ldots,n-1\}$, one has $Y_J(n,A')\le K n^{-a}$, with the same $J$. Then every square-difference-free $A\subseteq\{0,\ldots,N-1\}$ satisfies
 
 $$
-\mathcal Y(N)\le K N^{-\sigma_0}+(1+u_N)\left((1-\rho)\mathcal Y(n_\varnothing)+\rho\!\!\sum_{\substack{\varnothing\ne B\subseteq\mathcal P_N\\q_B\le N^\tau}}\eta_B\mathcal Y(n_B)\right).
+Y_J(N,A)\le E N^{-\sigma_0}+(1+M^2N^{2\tau-1})^d K N^{-a}\,M^{2a}(1-3\rho/4).
 $$
 
-Here $K$ and the threshold $N_1\ge2$ are absolute; the inequality is for all $N\ge N_1$, before choosing any induction constant. Nongood assignments use the transfer at $B=\varnothing$. For good assignments, separate the nonexceptional product from the full product by inclusion–exclusion **on the measures**. The summand indexed by $B$ uses $\varepsilon_p$ on $B$ and the full $\mu_p$ off $B$; its mass is $\eta_B$. Take absolute values only after integrating the signed product.
+For $B\subseteq J$, put $q_B=\prod_{p\in B}p$ and $\eta_B=\prod_{p\in B}\eta_p$, both $1$ when $B$ is empty. For $q_B\le N^\tau$, transfer gives the shorter length $n_B=\lceil N/(M q_B)^2\rceil$. Its ceiling factor $((M q_B)^2 n_B/N)^d$ is at most $(1+M^2N^{2\tau-1})^d$. Applying the hypothesis there costs at most $M^{2a}q_B^{2a}$ relative to $N^{-a}$. On good assignments the weighted sum of $\eta_B q_B^{2a}$ over the nonempty small-product sets is at most $1/4$; the large-product tail contributes to the additive error. Nongood assignments use $B=\varnothing$. Averaging gives the coefficient $(1-\rho)+\rho/4=1-3\rho/4$.
 
-The choice of $P$ gives $\sum_{B\ne\varnothing}q_B\eta_B=\prod_{p\in\mathcal P_N}(1+p\eta_p)-1\le 1/4$. Thus the terms with $q_B>N^\tau$ are absorbed into $K N^{-\sigma_0}$ by the moment bound. For the remaining terms the weight $\eta_B$ multiplies both the child bound and its additive error. The common factor $1+u_N$ bounds $( (M_0q_B)^2 n_B/N )^d$ and tends to one; there is no unweighted error per subset.
-
-This step follows the argument of a 2026 unrefereed preprint.
+This step follows the argument of a 2026 unrefereed preprint. Proposition 9.1 of the manuscript gives a recurrence before any induction hypothesis is applied; the conditional, aggregated estimate above is the statement of `OAI.SquareDifference.source_inductive_step`.
 
 ## Depends on
 
@@ -25,8 +29,6 @@ This step follows the argument of a 2026 unrefereed preprint.
 
 ## Sources
 
-- OpenAI, [“A power saving for square-difference-free sets”](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-power-saving-for-square-difference-free-sets-September-24-2026/paper.pdf#page=44), September 24, 2026, Proposition 9.1, (9.2)–(9.8) (p. 44), (9.9)–(9.12) (p. 45), and averaging over assignments (p. 46).
-- [Full-law average and exceptional-submeasure split](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/FunctionalSplit.lean#L48-L89), in the accompanying public formalization.
-- [Mass-weighted transfer at the ceiling child](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/MixedTransfer.lean#L66-L86), in the accompanying public formalization.
-- [Weighted prime budget and large-product tail](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/ExceptionalBudget.lean#L51-L98), in the accompanying public formalization.
-- [Small- and large-product sums and the good-event average](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/InductiveBounds.lean#L64-L132), in the accompanying public formalization.
+- OpenAI, [“A power saving for square-difference-free sets”](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-power-saving-for-square-difference-free-sets-September-24-2026/paper.pdf#page=44), September 24, 2026, Proposition 9.1, (9.3)–(9.12) (pp. 44–45), and the induction in Theorem 9.2 (pp. 46–47).
+- [Conditional induction step, including its prime hypotheses and quantifiers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/InductiveBounds.lean#L27-L42); [weighted sums and good-event averaging](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/InductiveBounds.lean#L64-L132).
+- [Transfer factor and ceiling bound](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/TransferRates.lean#L74-L105); [exceptional-prime budgets](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/SquareDifference/ExceptionalBudget.lean#L51-L98).
