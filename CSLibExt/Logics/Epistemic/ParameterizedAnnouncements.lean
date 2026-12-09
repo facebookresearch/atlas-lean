@@ -47,9 +47,16 @@ satisfy the announced formula, with the valuation at the announcement, which is 
 announcements of `CSLibExt.Logics.Epistemic.Basic`.
 
 The source allows a structure with no states; an epistemic model has at least one world, so a
-parameterized Kripke structure here has a state.
+parameterized Kripke structure here has a state. A regular structure labels each letter of its
+alphabet with a set of propositions; the source takes the labels of agent `i` at `s` from the
+state `s_i` of length one, which presupposes that such words are states.
 
-Public helpers: `conv`, `iterAnnounce`, `Formula.freeVars`, `mem_conv_iff` and
+The satisfaction set values every index variable at `0`; for a closed formula, whose variables
+are all bound, this is the source's set of states, whose valuations of free variables are empty.
+
+Public helpers: `conv`, `iterAnnounce`, `Formula.freeVars`, the derived connectives
+(`Formula.bot`, `Formula.or`, `Formula.imp`, `Formula.all`, `Formula.bigAnd`, `Formula.bigOr`,
+`Formula.exList`), the `freeVars_subset_*` and `satIn_*` lemmas, `mem_conv_iff` and
 `isRegular_complete`.
 
 ## References
@@ -101,9 +108,10 @@ $\lambda(w(s)_i)$, and the language of the convolutions
 $w(s) \otimes V(i, |s|) \otimes w(t)$ over all $s \to_i t$, the words of the triples
 $(w(s)_k, [k = i], w(t)_k)$ for $k < |s|$, is regular.
 
-Source: D. Stan and A. W. Lin, *Regular model checking approach to knowledge reasoning over
-parameterized systems*, AAMAS 2021, 1254–1262, Definition 3.6 (numbering of arXiv:2102.04361v3,
-the version read). -/
+Source: introduced here, for the regular Kripke structures of D. Stan and A. W. Lin, *Regular
+model checking approach to knowledge reasoning over parameterized systems*, AAMAS 2021,
+1254–1262, Definition 3.6 (numbering of arXiv:2102.04361v3, the version read), which take there
+the labels of agent $i$ at $s$ from the state $s_i$ of length one, $L_i(s) = L_0(s_i)$. -/
 def ParamKripke.IsRegular {S : Type u} {AP : Type v} [Finite AP] (M : ParamKripke S AP) :
     Prop :=
   ∃ (Γ : Type) (_ : Fintype Γ) (word : S → List Γ) (label : Γ → AP → Prop),
@@ -186,6 +194,95 @@ parameterized systems*, AAMAS 2021, 1254–1262, Section 3.1 (numbering of arXiv
 the version read). -/
 def IsClosed (φ : Formula AP) : Prop := φ.freeVars = ∅
 
+-- Derived connectives: `⊥`, `φ ∨ ψ`, `φ → ψ` and `∀ i, φ`, through `¬`, `∧` and `∃`.
+def bot : Formula AP := .not .top
+
+-- `φ ∨ ψ`.
+def or (φ ψ : Formula AP) : Formula AP := .not (.and (.not φ) (.not ψ))
+
+-- `φ → ψ`.
+def imp (φ ψ : Formula AP) : Formula AP := .not (.and φ (.not ψ))
+
+-- `∀ i, φ`.
+def all (i : ℕ) (φ : Formula AP) : Formula AP := .not (.ex i (.not φ))
+
+-- The conjunction of a list of formulas.
+def bigAnd (l : List (Formula AP)) : Formula AP := l.foldr .and .top
+
+-- The disjunction of a list of formulas.
+def bigOr (l : List (Formula AP)) : Formula AP := l.foldr or bot
+
+-- The quantifiers `∃ v₁, …, ∃ vₙ, φ` over a list of variables.
+def exList (vs : List ℕ) (φ : Formula AP) : Formula AP := vs.foldr .ex φ
+
+-- Bounds on the free variables, one connective at a time.
+section FreeVars
+
+variable {S : Finset ℕ}
+
+@[simp] theorem freeVars_subset_top : (top : Formula AP).freeVars ⊆ S := Finset.empty_subset _
+
+@[simp] theorem freeVars_subset_and {φ ψ : Formula AP} :
+    (and φ ψ).freeVars ⊆ S ↔ φ.freeVars ⊆ S ∧ ψ.freeVars ⊆ S := Finset.union_subset_iff
+
+@[simp] theorem freeVars_subset_not {φ : Formula AP} :
+    (not φ).freeVars ⊆ S ↔ φ.freeVars ⊆ S := Iff.rfl
+
+@[simp] theorem freeVars_subset_ex {i : ℕ} {φ : Formula AP} :
+    (ex i φ).freeVars ⊆ S ↔ φ.freeVars ⊆ insert i S := Finset.subset_insert_iff.symm
+
+@[simp] theorem freeVars_subset_eqZero {i : ℕ} : (eqZero i : Formula AP).freeVars ⊆ S ↔ i ∈ S :=
+  Finset.singleton_subset_iff
+
+@[simp] theorem freeVars_subset_eqAdd {i j k : ℕ} :
+    (eqAdd i j k : Formula AP).freeVars ⊆ S ↔ i ∈ S ∧ j ∈ S := by
+  simp [freeVars, Finset.insert_subset_iff]
+
+@[simp] theorem freeVars_subset_atom {p : AP} {i : ℕ} : (atom p i).freeVars ⊆ S ↔ i ∈ S :=
+  Finset.singleton_subset_iff
+
+@[simp] theorem freeVars_subset_poss {i : ℕ} {φ : Formula AP} :
+    (poss i φ).freeVars ⊆ S ↔ i ∈ S ∧ φ.freeVars ⊆ S := Finset.insert_subset_iff
+
+@[simp] theorem freeVars_subset_announce {φ ψ : Formula AP} :
+    (announce φ ψ).freeVars ⊆ S ↔ φ.freeVars ⊆ S ∧ ψ.freeVars ⊆ S := Finset.union_subset_iff
+
+@[simp] theorem freeVars_subset_star {φ ψ : Formula AP} :
+    (star φ ψ).freeVars ⊆ S ↔ φ.freeVars ⊆ S ∧ ψ.freeVars ⊆ S := Finset.union_subset_iff
+
+@[simp] theorem freeVars_subset_bot : (bot : Formula AP).freeVars ⊆ S := Finset.empty_subset _
+
+@[simp] theorem freeVars_subset_or {φ ψ : Formula AP} :
+    (or φ ψ).freeVars ⊆ S ↔ φ.freeVars ⊆ S ∧ ψ.freeVars ⊆ S := Finset.union_subset_iff
+
+@[simp] theorem freeVars_subset_imp {φ ψ : Formula AP} :
+    (imp φ ψ).freeVars ⊆ S ↔ φ.freeVars ⊆ S ∧ ψ.freeVars ⊆ S := Finset.union_subset_iff
+
+@[simp] theorem freeVars_subset_all {i : ℕ} {φ : Formula AP} :
+    (all i φ).freeVars ⊆ S ↔ φ.freeVars ⊆ insert i S := Finset.subset_insert_iff.symm
+
+@[simp] theorem freeVars_subset_bigAnd {l : List (Formula AP)} :
+    (bigAnd l).freeVars ⊆ S ↔ ∀ φ ∈ l, φ.freeVars ⊆ S := by
+  induction l with
+  | nil => simp [bigAnd]
+  | cons φ l ih => simp_all [bigAnd]
+
+@[simp] theorem freeVars_subset_bigOr {l : List (Formula AP)} :
+    (bigOr l).freeVars ⊆ S ↔ ∀ φ ∈ l, φ.freeVars ⊆ S := by
+  induction l with
+  | nil => simp [bigOr]
+  | cons φ l ih => simp_all [bigOr]
+
+theorem freeVars_subset_exList {vs : List ℕ} {φ : Formula AP} :
+    (exList vs φ).freeVars ⊆ S ↔ φ.freeVars ⊆ S ∪ vs.toFinset := by
+  induction vs generalizing S with
+  | nil => simp [exList]
+  | cons v vs ih =>
+    change (ex v (exList vs φ)).freeVars ⊆ S ↔ _
+    rw [freeVars_subset_ex, ih, List.toFinset_cons, Finset.union_insert, Finset.insert_union]
+
+end FreeVars
+
 end Formula
 
 -- The iterated announcement `{φ!}^k ψ` at `s` in the substructure on `P`, from the satisfaction
@@ -235,16 +332,124 @@ def SatIn (M : ParamKripke S AP) : (S → Prop) → Formula AP → S → (ℕ �
   | P, .star φ ψ, s, μ =>
       ∃ k, iterAnnounce (fun Q t => SatIn M Q φ t μ) (fun Q => SatIn M Q ψ s μ) s k P
 
-/-- **Satisfaction set of a closed formula.** Let $M$ be a parameterized Kripke structure and
-$\varphi$ a PPAL* formula. The satisfaction set $[\![\varphi]\!](M)$ is the set of states of $M$
-at which $\varphi$ holds in $M$, with every index variable valued at $0$; for a closed formula the
-valuation plays no role. The model-checking problem asks whether it is nonempty.
+/-- **Satisfaction set.** Let $M$ be a parameterized Kripke structure and $\varphi$ a PPAL*
+formula. The satisfaction set $[\![\varphi]\!](M)$ is the set of states of $M$ at which $\varphi$
+holds in $M$ with every index variable valued at $0$. The model-checking problem asks whether it
+is nonempty.
 
-Source: D. Stan and A. W. Lin, *Regular model checking approach to knowledge reasoning over
-parameterized systems*, AAMAS 2021, 1254–1262, Section 3.2 (numbering of arXiv:2102.04361v3,
-the version read). -/
+Source: introduced here, for the satisfaction set of D. Stan and A. W. Lin, *Regular model
+checking approach to knowledge reasoning over parameterized systems*, AAMAS 2021, 1254–1262,
+Section 3.2 (numbering of arXiv:2102.04361v3, the version read), which consists there of the
+pairs of a state and a valuation of the formula's free index variables. -/
 def satSet (M : ParamKripke S AP) (φ : Formula AP) : Set S :=
   {s | M.SatIn (fun _ => True) φ s fun _ => 0}
+
+section SatInLemmas
+
+variable (M : ParamKripke S AP) (P : S → Prop) (s : S) (μ : ℕ → ℕ)
+
+-- Satisfaction of the connectives, constraints, atoms and modalities, one step at a time.
+@[simp] theorem satIn_top : M.SatIn P .top s μ := trivial
+
+@[simp] theorem satIn_and (φ ψ : Formula AP) :
+    M.SatIn P (.and φ ψ) s μ ↔ M.SatIn P φ s μ ∧ M.SatIn P ψ s μ := Iff.rfl
+
+@[simp] theorem satIn_not (φ : Formula AP) : M.SatIn P (.not φ) s μ ↔ ¬ M.SatIn P φ s μ :=
+  Iff.rfl
+
+@[simp] theorem satIn_ex (i : ℕ) (φ : Formula AP) :
+    M.SatIn P (.ex i φ) s μ ↔ ∃ n < M.size s, M.SatIn P φ s (Function.update μ i n) := Iff.rfl
+
+@[simp] theorem satIn_eqZero (i : ℕ) : M.SatIn P (.eqZero i : Formula AP) s μ ↔ μ i = 0 :=
+  Iff.rfl
+
+@[simp] theorem satIn_modZero (i k : ℕ) :
+    M.SatIn P (.modZero i k : Formula AP) s μ ↔ μ i % k = 0 := Iff.rfl
+
+@[simp] theorem satIn_eqAdd (i j k : ℕ) :
+    M.SatIn P (.eqAdd i j k : Formula AP) s μ ↔ μ i = μ j + k := Iff.rfl
+
+@[simp] theorem satIn_atom (p : AP) (i : ℕ) :
+    M.SatIn P (.atom p i) s μ ↔ M.valuation s (p, μ i) := Iff.rfl
+
+@[simp] theorem satIn_poss (i : ℕ) (φ : Formula AP) :
+    M.SatIn P (.poss i φ) s μ ↔ ∃ t, P t ∧ M.rel (μ i) s t ∧ M.SatIn P φ t μ := Iff.rfl
+
+@[simp] theorem satIn_announce (φ ψ : Formula AP) :
+    M.SatIn P (.announce φ ψ) s μ ↔
+      (M.SatIn P φ s μ → M.SatIn (fun t => P t ∧ M.SatIn P φ t μ) ψ s μ) := Iff.rfl
+
+@[simp] theorem satIn_star (φ ψ : Formula AP) :
+    M.SatIn P (.star φ ψ) s μ ↔
+      ∃ k, iterAnnounce (fun Q t => M.SatIn Q φ t μ) (fun Q => M.SatIn Q ψ s μ) s k P := Iff.rfl
+
+@[simp] theorem satIn_bot : ¬ M.SatIn P .bot s μ := fun h => h trivial
+
+@[simp] theorem satIn_or (φ ψ : Formula AP) :
+    M.SatIn P (.or φ ψ) s μ ↔ M.SatIn P φ s μ ∨ M.SatIn P ψ s μ := by
+  simp only [Formula.or, satIn_not, satIn_and]
+  tauto
+
+@[simp] theorem satIn_imp (φ ψ : Formula AP) :
+    M.SatIn P (.imp φ ψ) s μ ↔ (M.SatIn P φ s μ → M.SatIn P ψ s μ) := by
+  simp only [Formula.imp, satIn_not, satIn_and]
+  tauto
+
+@[simp] theorem satIn_all (i : ℕ) (φ : Formula AP) :
+    M.SatIn P (.all i φ) s μ ↔ ∀ n < M.size s, M.SatIn P φ s (Function.update μ i n) := by
+  simp [Formula.all]
+
+@[simp] theorem satIn_bigAnd (l : List (Formula AP)) :
+    M.SatIn P (.bigAnd l) s μ ↔ ∀ φ ∈ l, M.SatIn P φ s μ := by
+  induction l with
+  | nil => simp [Formula.bigAnd]
+  | cons φ l ih => simp_all [Formula.bigAnd]
+
+@[simp] theorem satIn_bigOr (l : List (Formula AP)) :
+    M.SatIn P (.bigOr l) s μ ↔ ∃ φ ∈ l, M.SatIn P φ s μ := by
+  induction l with
+  | nil => simp [Formula.bigOr]
+  | cons φ l ih => simp_all [Formula.bigOr]
+
+-- Nested quantifiers range over the valuations that agree with `μ` off the quantified variables
+-- and value those below the size of the state.
+theorem satIn_exList (vs : List ℕ) (φ : Formula AP) :
+    M.SatIn P (.exList vs φ) s μ ↔
+      ∃ ν : ℕ → ℕ, (∀ v, v ∉ vs → ν v = μ v) ∧ (∀ v ∈ vs, ν v < M.size s) ∧
+        M.SatIn P φ s ν := by
+  induction vs generalizing μ with
+  | nil =>
+    constructor
+    · intro h
+      exact ⟨μ, fun _ _ => rfl, by simp, h⟩
+    · rintro ⟨ν, h1, -, h3⟩
+      have : ν = μ := funext fun v => h1 v (by simp)
+      subst this
+      exact h3
+  | cons v vs ih =>
+    change M.SatIn P (.ex v (.exList vs φ)) s μ ↔ _
+    rw [satIn_ex]
+    constructor
+    · rintro ⟨n, hn, h⟩
+      obtain ⟨ν, h1, h2, h3⟩ := (ih _).1 h
+      refine ⟨ν, fun w hw => ?_, fun w hw => ?_, h3⟩
+      · rw [List.mem_cons, not_or] at hw
+        rw [h1 w hw.2, Function.update_of_ne hw.1]
+      · rcases List.mem_cons.1 hw with rfl | hw
+        · by_cases hv : w ∈ vs
+          · exact h2 w hv
+          · rw [h1 w hv, Function.update_self]
+            exact hn
+        · exact h2 w hw
+    · rintro ⟨ν, h1, h2, h3⟩
+      refine ⟨ν v, h2 v List.mem_cons_self, (ih _).2 ⟨ν, fun w hw => ?_,
+        fun w hw => h2 w (List.mem_cons_of_mem _ hw), h3⟩⟩
+      by_cases hwv : w = v
+      · subst hwv
+        rw [Function.update_self]
+      · rw [Function.update_of_ne hwv, h1 w (by simp [hwv, hw])]
+
+end SatInLemmas
 
 end ParamKripke
 
@@ -259,10 +464,10 @@ propositions. The complete structure has as states all words over the alphabet $
 $s$ of length $n$ having the $n$ agents $0, \dots, n - 1$, agent $i$ having the propositions of the
 letter $s_i$; every agent $i < |s|$ considers possible at $s$ every state of the same length.
 
-Source: D. Stan and A. W. Lin, *Regular model checking approach to knowledge reasoning over
-parameterized systems*, AAMAS 2021, 1254–1262, proof of Theorem 4.5 (numbering of
-arXiv:2102.04361v3, the version read), where the transducer of this structure is
-$\Sigma^* \otimes 0^* 1 0^* \otimes \Sigma^*$. -/
+Source: introduced here, for the structure of D. Stan and A. W. Lin, *Regular model checking
+approach to knowledge reasoning over parameterized systems*, AAMAS 2021, 1254–1262, proof of
+Theorem 4.5 (numbering of arXiv:2102.04361v3, the version read), which is stated there for the
+three propositions $p$, $c^{(1)}$ and $c^{(2)}$. -/
 def complete : ParamKripke (List (Finset AP)) AP where
   rel i s t := i < s.length ∧ t.length = s.length
   valuation s pi := ∃ a, s[pi.2]? = some a ∧ pi.1 ∈ a
