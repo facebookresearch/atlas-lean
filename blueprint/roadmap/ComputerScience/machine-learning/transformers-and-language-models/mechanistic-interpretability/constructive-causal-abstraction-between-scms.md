@@ -8,9 +8,9 @@ A **constructive alignment** from $\mathcal{L}$ to $\mathcal{H}$ consists of:
 
 1. a partition $\Pi = \{\Pi_Y : Y \in V_\mathcal{H}\} \cup \{\Pi_\perp\}$ of $V_\mathcal{L}$ assigning each high-level variable $Y \in V_\mathcal{H}$ a nonempty block $\Pi_Y \subseteq V_\mathcal{L}$ (with $\Pi_\perp$ collecting irrelevant low-level variables);
 2. for each $Y \in V_\mathcal{H}$, a surjective map $\tau_Y : \operatorname{Val}(\Pi_Y) \to \operatorname{Val}(Y)$, defining the product map $\tau = (\tau_Y)_{Y \in V_\mathcal{H}} : \operatorname{Val}(V_\mathcal{L}) \to \operatorname{Val}(V_\mathcal{H})$;
-3. a map $\tau_{\mathcal{U}} : \mathcal{U}_\mathcal{L} \to \mathcal{U}_\mathcal{H}$ on exogenous settings and an intervention map $\omega$ mapping each low-level intervention on aligned blocks $\bigcup_{Y \in S} \Pi_Y$ to the high-level intervention $Y \leftarrow \tau_Y(\mathbf{x}_{\Pi_Y})$ for $Y \in S$.
+3. a surjective map $\tau_{\mathcal{U}} : \mathcal{U}_\mathcal{L} \to \mathcal{U}_\mathcal{H}$ on exogenous settings, and the intervention map $\omega = \omega_\tau$ (Beckers and Halpern, Definition 3.12): $\omega(\mathbf{X} \leftarrow \mathbf{x}) = (\mathbf{Y} \leftarrow \mathbf{y})$ whenever $\tau(\{v \in \operatorname{Val}(V_\mathcal{L}) : v_{\mathbf{X}} = \mathbf{x}\}) = \{w \in \operatorname{Val}(V_\mathcal{H}) : w_{\mathbf{Y}} = \mathbf{y}\}$ (so an intervention on whole aligned blocks $\bigcup_{Y \in S} \Pi_Y$ goes to $Y \leftarrow \tau_Y(\mathbf{x}_{\Pi_Y})$ for $Y \in S$).
 
-The pair $(\tau, \omega)$ is an **exact constructive $\tau$-abstraction** if $\tau(\mathcal{L}_{\mathbf{x}}(u)) = \mathcal{H}_{\omega(\mathbf{x})}(\tau_{\mathcal{U}}(u))$ for every exogenous setting $u \in \mathcal{U}_\mathcal{L}$ and every aligned low-level intervention $\mathbf{x}$.
+The pair $(\tau, \omega)$ is an **exact constructive $\tau$-abstraction** if $\tau(\mathcal{L}_{\mathbf{x}}(u)) = \mathcal{H}_{\omega(\mathbf{x})}(\tau_{\mathcal{U}}(u))$ for every exogenous setting $u \in \mathcal{U}_\mathcal{L}$ and every low-level intervention $\mathbf{x}$ on which $\omega$ is defined.
 
 ## Depends on
 
@@ -26,5 +26,5 @@ The pair $(\tau, \omega)$ is an **exact constructive $\tau$-abstraction** if $\t
 
 ## Sources
 
-- S. Beckers and J. Y. Halpern, *Abstracting causal models*, Proceedings of the AAAI Conference on Artificial Intelligence 33(1) (2019), 2678–2685, Definition 3.13. <https://doi.org/10.1609/aaai.v33i01.33012678>
-- A. Geiger, D. Ibeling, A. Zur, M. Chaudhary, S. Chauhan, J. Huang, A. Arora, Z. Wu, N. Goodman, C. Potts, and T. Icard, *Causal abstraction: a theoretical foundation for mechanistic interpretability*, Journal of Machine Learning Research 26(83) (2025), 1–64, Definitions 34 and 36. <https://jmlr.org/papers/v26/23-0058.html>
+- S. Beckers and J. Y. Halpern, *Abstracting causal models*, Proceedings of the AAAI Conference on Artificial Intelligence 33(1) (2019), 2678–2685, Definitions 3.12–3.14 and 3.17. <https://doi.org/10.1609/aaai.v33i01.33012678>
+- A. Geiger, D. Ibeling, A. Zur, M. Chaudhary, S. Chauhan, J. Huang, A. Arora, Z. Wu, N. Goodman, C. Potts, and T. Icard, *Causal abstraction: a theoretical foundation for mechanistic interpretability*, Journal of Machine Learning Research 26(83) (2025), 1–64, Definitions 31 and 33. <https://jmlr.org/papers/v26/23-0058.html>

@@ -36,5 +36,5 @@ $$
 ## Sources
 
 - D. L. Donoho and M. Elad, *Optimally sparse representation in general (nonorthogonal) dictionaries via $\ell^1$ minimization*, Proceedings of the National Academy of Sciences 100(5) (2003), 2197–2202, Theorem 7. <https://doi.org/10.1073/pnas.0437847100>
-- R. Gribonval and M. Nielsen, *Sparse representations in unions of bases*, IEEE Transactions on Information Theory 49(12) (2003), 3320–3325, Theorem 5. <https://doi.org/10.1109/TIT.2003.820031>
+- R. Gribonval and M. Nielsen, *Sparse representations in unions of bases*, IEEE Transactions on Information Theory 49(12) (2003), 3320–3325, Theorem 1. <https://doi.org/10.1109/TIT.2003.820031>
 - S. Foucart and H. Rauhut, *A Mathematical Introduction to Compressive Sensing*, Birkhäuser, 2013, Chapter 5 (coherence recovery by basis pursuit). <https://doi.org/10.1007/978-0-8176-4948-7>
