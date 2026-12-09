@@ -85,26 +85,45 @@ lemma abcc_connEvent_singleton_symm (omega : ConfigSpace (Sym2 W)) (a b : W) :
     exact ⟨Set.mem_univ a, b, Set.mem_univ b, Set.mem_singleton b, hba.symm⟩
 
 omit [DecidableEq W] [DecidableRel H.Adj] in
+/-- In configuration `omega` on a graph with finite vertex type `W`, `u` is connected to `x`
+and to no vertex of `T` exactly when every vertex of `T` belongs to the blocked set of `{u}`
+and `x` lies outside it. -/
+private lemma abcc_restricted_set_iff_blocked (omega : ConfigSpace (Sym2 W)) (u x : W)
+    (T : Set W) :
+    omega ∈ connEvent H Set.univ u {x} ∩ (connEvent H Set.univ u T)ᶜ ↔
+      (∀ z ∈ T, z ∈ mpiBlockedSet H {u} omega) ∧ x ∉ mpiBlockedSet H {u} omega := by
+  constructor
+  · rintro ⟨hux, huT⟩
+    constructor
+    · intro z hzT
+      rw [mpi_mem_blockedSet_iff]
+      intro hzu
+      have huz : omega ∈ connEvent H Set.univ u {z} :=
+        (abcc_connEvent_singleton_symm H omega u z).mpr hzu
+      obtain ⟨huU, w, hwU, hwz, hconn⟩ := huz
+      simp only [Set.mem_singleton_iff] at hwz
+      subst w
+      exact huT ⟨huU, z, hwU, hzT, hconn⟩
+    · rw [mpi_not_mem_blockedSet_iff]
+      exact (abcc_connEvent_singleton_symm H omega u x).mp hux
+  · rintro ⟨hTS, hxS⟩
+    have hxu : omega ∈ connEvent H Set.univ x {u} :=
+      (mpi_not_mem_blockedSet_iff H {u} omega x).mp hxS
+    have hux : omega ∈ connEvent H Set.univ u {x} :=
+      (abcc_connEvent_singleton_symm H omega u x).mpr hxu
+    refine ⟨hux, ?_⟩
+    intro huT
+    obtain ⟨_, z, _, hzT, huz⟩ := huT
+    have hzu : omega ∈ connEvent H Set.univ z {u} :=
+      (abcc_connEvent_singleton_symm H omega u z).mp
+        ⟨Set.mem_univ u, z, Set.mem_univ z, Set.mem_singleton z, huz⟩
+    exact (mpi_mem_blockedSet_iff H {u} omega z).mp (hTS z hzT) hzu
+
+omit [DecidableEq W] [DecidableRel H.Adj] in
 lemma abcc_restricted_iff_blocked (omega : ConfigSpace (Sym2 W)) (u x g : W) :
     omega ∈ connEvent H Set.univ u {x} ∩ (connEvent H Set.univ u {g})ᶜ ↔
       g ∈ mpiBlockedSet H {u} omega ∧ x ∉ mpiBlockedSet H {u} omega := by
-  constructor
-  · rintro ⟨hux, hug⟩
-    have hxu : omega ∈ connEvent H Set.univ x {u} :=
-      (abcc_connEvent_singleton_symm H omega u x).mp hux
-    have hgu_not : omega ∉ connEvent H Set.univ g {u} := by
-      intro hgu
-      exact hug ((abcc_connEvent_singleton_symm H omega u g).mpr hgu)
-    exact ⟨(mpi_mem_blockedSet_iff H {u} omega g).mpr hgu_not,
-      (mpi_not_mem_blockedSet_iff H {u} omega x).mpr hxu⟩
-  · rintro ⟨hg, hx⟩
-    have hgu_not : omega ∉ connEvent H Set.univ g {u} :=
-      (mpi_mem_blockedSet_iff H {u} omega g).mp hg
-    have hxu : omega ∈ connEvent H Set.univ x {u} :=
-      (mpi_not_mem_blockedSet_iff H {u} omega x).mp hx
-    exact ⟨(abcc_connEvent_singleton_symm H omega u x).mpr hxu, by
-      intro hug
-      exact hgu_not ((abcc_connEvent_singleton_symm H omega u g).mp hug)⟩
+  simpa using abcc_restricted_set_iff_blocked H omega u x {g}
 
 omit [DecidableRel H.Adj] in
 lemma abcc_probV_surface_partition (p : Sym2 W → ℝ) (B : Set W)
@@ -194,21 +213,6 @@ lemma abcc_conn_inside_blocked (B : Set W) (S : Finset W)
   exact ⟨hsupp y hySupp, g, hsupp g hgSupp,
     Set.mem_singleton g, ⟨walk.induce (S : Set W) hsupp⟩⟩
 
-lemma abcc_conn_surface_factor (p : Sym2 W → ℝ)
-    (B : Set W) (S : Finset W) (y g : W) :
-    probV p (connEvent H (S : Set W) y {g} ∩ mpiSurfaceEvent H B S) =
-      probV p (connEvent H (S : Set W) y {g}) *
-        probV p (mpiSurfaceEvent H B S) := by
-  rw [abcc_probV_eq_wprob, abcc_probV_eq_wprob,
-    abcc_probV_eq_wprob]
-  exact wprob_inter_eq_mul_of_determined
-    (connEvent H (S : Set W) y {g}) (mpiSurfaceEvent H B S)
-    (K := mpiInternalEdges (S : Set W))
-    (L := (mpiInternalEdges (S : Set W))ᶜ)
-    disjoint_compl_right (abccLaw p) (abccLaw_sum_one p)
-    (mpi_connEvent_determined_internal H S y g)
-    (mpi_surfaceEvent_determined_exterior H B S)
-
 lemma abcc_conn_surface_factor_set (p : Sym2 W → ℝ)
     (B : Set W) (S : Finset W) (y : W) (T : Set W) :
     probV p (connEvent H (S : Set W) y T ∩ mpiSurfaceEvent H B S) =
@@ -223,20 +227,6 @@ lemma abcc_conn_surface_factor_set (p : Sym2 W → ℝ)
     disjoint_compl_right (abccLaw p) (abccLaw_sum_one p)
     (mpi_connEventSet_determined_internal H S y T)
     (mpi_surfaceEvent_determined_exterior H B S)
-
-omit [DecidableRel H.Adj] in
-lemma abcc_surface_inter_conn_eq_inside (B : Set W) (S : Finset W)
-    (g y : W) (hgS : g ∈ S) :
-    mpiSurfaceEvent H B S ∩ connEvent H Set.univ y {g} =
-      mpiSurfaceEvent H B S ∩ connEvent H (S : Set W) y {g} := by
-  ext omega
-  constructor
-  · rintro ⟨hS, hyg⟩
-    exact ⟨hS, abcc_conn_inside_blocked H B S omega hS y g hgS hyg⟩
-  · rintro ⟨hS, hyg⟩
-    obtain ⟨z, _, hz, walk, _⟩ := shk_walk_of_connToSet H omega (S : Set W) y {g} hyg
-    exact ⟨hS, ⟨Set.mem_univ y, z, Set.mem_univ z, hz,
-      ⟨walk.induce Set.univ (fun _ _ => Set.mem_univ _)⟩⟩⟩
 
 omit [DecidableRel H.Adj] in
 lemma abcc_surface_inter_conn_eq_inside_set (B : Set W) (S : Finset W)
@@ -264,14 +254,6 @@ lemma abcc_surface_inter_conn_eq_inside_set (B : Set W) (S : Finset W)
       ⟨walk.induce Set.univ (fun _ _ => Set.mem_univ _)⟩⟩
 
 omit [Fintype W] [DecidableEq W] [DecidableRel H.Adj] in
-lemma abcc_conn_inside_subset_global (S : Finset W) (y g : W) :
-    connEvent H (S : Set W) y {g} ⊆ connEvent H Set.univ y {g} := by
-  intro omega hyg
-  obtain ⟨z, _, hz, walk, _⟩ := shk_walk_of_connToSet H omega (S : Set W) y {g} hyg
-  exact ⟨Set.mem_univ y, z, Set.mem_univ z, hz,
-    ⟨walk.induce Set.univ (fun _ _ => Set.mem_univ _)⟩⟩
-
-omit [Fintype W] [DecidableEq W] [DecidableRel H.Adj] in
 lemma abcc_conn_inside_set_subset_global (S : Finset W) (y : W) (T : Set W) :
     connEvent H (S : Set W) y T ⊆ connEvent H Set.univ y T := by
   intro omega hyT
@@ -279,6 +261,26 @@ lemma abcc_conn_inside_set_subset_global (S : Finset W) (y : W) (T : Set W) :
     shk_walk_of_connToSet H omega (S : Set W) y T hyT
   exact ⟨Set.mem_univ y, z, Set.mem_univ z, hzT,
     ⟨walk.induce Set.univ (fun _ _ => Set.mem_univ _)⟩⟩
+
+lemma abcc_conn_surface_factor (p : Sym2 W → ℝ)
+    (B : Set W) (S : Finset W) (y g : W) :
+    probV p (connEvent H (S : Set W) y {g} ∩ mpiSurfaceEvent H B S) =
+      probV p (connEvent H (S : Set W) y {g}) *
+        probV p (mpiSurfaceEvent H B S) :=
+  abcc_conn_surface_factor_set H p B S y {g}
+
+omit [DecidableRel H.Adj] in
+lemma abcc_surface_inter_conn_eq_inside (B : Set W) (S : Finset W)
+    (g y : W) (hgS : g ∈ S) :
+    mpiSurfaceEvent H B S ∩ connEvent H Set.univ y {g} =
+      mpiSurfaceEvent H B S ∩ connEvent H (S : Set W) y {g} :=
+  abcc_surface_inter_conn_eq_inside_set H B S {g} y
+    (Set.singleton_subset_iff.mpr (Finset.mem_coe.mpr hgS))
+
+omit [Fintype W] [DecidableEq W] [DecidableRel H.Adj] in
+lemma abcc_conn_inside_subset_global (S : Finset W) (y g : W) :
+    connEvent H (S : Set W) y {g} ⊆ connEvent H Set.univ y {g} :=
+  abcc_conn_inside_set_subset_global H S y {g}
 
 /-! ## C. Cluster conditioning -/
 
@@ -297,32 +299,7 @@ lemma abcc_cluster_conditioning_set (p : Sym2 W → ℝ)
   let : DecidablePred P := Classical.decPred P
   have hRset : R = {omega | P (mpiBlockedSet H {u} omega)} := by
     ext omega
-    constructor
-    · rintro ⟨hux, huT⟩
-      constructor
-      · intro z hzT
-        rw [mpi_mem_blockedSet_iff]
-        intro hzu
-        have huz : omega ∈ connEvent H Set.univ u {z} :=
-          (abcc_connEvent_singleton_symm H omega u z).mpr hzu
-        obtain ⟨huU, w, hwU, hwz, hconn⟩ := huz
-        simp only [Set.mem_singleton_iff] at hwz
-        subst w
-        exact huT ⟨huU, z, hwU, hzT, hconn⟩
-      · rw [mpi_not_mem_blockedSet_iff]
-        exact (abcc_connEvent_singleton_symm H omega u x).mp hux
-    · rintro ⟨hTS, hxS⟩
-      have hxu : omega ∈ connEvent H Set.univ x {u} :=
-        (mpi_not_mem_blockedSet_iff H {u} omega x).mp hxS
-      have hux : omega ∈ connEvent H Set.univ u {x} :=
-        (abcc_connEvent_singleton_symm H omega u x).mpr hxu
-      refine ⟨hux, ?_⟩
-      intro huT
-      obtain ⟨_, z, _, hzT, huz⟩ := huT
-      have hzu : omega ∈ connEvent H Set.univ z {u} :=
-        (abcc_connEvent_singleton_symm H omega u z).mp
-          ⟨Set.mem_univ u, z, Set.mem_univ z, Set.mem_singleton z, huz⟩
-      exact (mpi_mem_blockedSet_iff H {u} omega z).mp (hTS z hzT) hzu
+    exact abcc_restricted_set_iff_blocked H omega u x T
   have hjoint : probV p (R ∩ Y) =
       ∑ S ∈ (Finset.univ.filter P), probV p (mpiSurfaceEvent H {u} S ∩ Y) := by
     rw [hRset]
@@ -359,78 +336,6 @@ lemma abcc_cluster_conditioning_set (p : Sym2 W → ℝ)
     _ = (∑ S ∈ Finset.univ.filter P, probV p (mpiSurfaceEvent H {u} S)) *
         probV p Y := by ring
 
-lemma abcc_cluster_conditioning (p : Sym2 W → ℝ)
-    (hp : ∀ e, 0 ≤ p e ∧ p e ≤ 1) (u x y g : W) :
-    probV p
-        ((connEvent H Set.univ u {x} ∩ (connEvent H Set.univ u {g})ᶜ) ∩
-          connEvent H Set.univ y {g}) ≤
-      probV p (connEvent H Set.univ u {x} ∩ (connEvent H Set.univ u {g})ᶜ) *
-        probV p (connEvent H Set.univ y {g}) := by
-  let R : Set (ConfigSpace (Sym2 W)) :=
-    connEvent H Set.univ u {x} ∩ (connEvent H Set.univ u {g})ᶜ
-  let Y : Set (ConfigSpace (Sym2 W)) := connEvent H Set.univ y {g}
-  let P : Finset W → Prop := fun S => g ∈ S ∧ x ∉ S
-  let : DecidablePred P := fun S => inferInstanceAs (Decidable (g ∈ S ∧ x ∉ S))
-  have hRset : R = {omega | P (mpiBlockedSet H {u} omega)} := by
-    ext omega
-    exact abcc_restricted_iff_blocked H omega u x g
-  have hjoint : probV p (R ∩ Y) =
-      ∑ S ∈ (Finset.univ.filter P), probV p (mpiSurfaceEvent H {u} S ∩ Y) := by
-    rw [hRset]
-    exact abcc_probV_surface_partition H p {u} P Y
-  have hRprob : probV p R =
-      ∑ S ∈ (Finset.univ.filter P), probV p (mpiSurfaceEvent H {u} S) := by
-    calc
-      probV p R = probV p ({omega | P (mpiBlockedSet H {u} omega)} ∩ Set.univ) := by
-        rw [hRset, Set.inter_univ]
-      _ = ∑ S ∈ (Finset.univ.filter P),
-          probV p (mpiSurfaceEvent H {u} S ∩ Set.univ) :=
-        abcc_probV_surface_partition H p {u} P Set.univ
-      _ = _ := by simp only [Set.inter_univ]
-  change probV p (R ∩ Y) ≤ probV p R * probV p Y
-  rw [hjoint, hRprob]
-  calc
-    (∑ S ∈ Finset.univ.filter P, probV p (mpiSurfaceEvent H {u} S ∩ Y)) ≤
-        ∑ S ∈ Finset.univ.filter P,
-          probV p Y * probV p (mpiSurfaceEvent H {u} S) := by
-      apply Finset.sum_le_sum
-      intro S hS
-      have hgS : g ∈ S := (Finset.mem_filter.mp hS).2.1
-      have heq : mpiSurfaceEvent H {u} S ∩ Y =
-          mpiSurfaceEvent H {u} S ∩ connEvent H (S : Set W) y {g} := by
-        exact abcc_surface_inter_conn_eq_inside H {u} S g y hgS
-      rw [heq, Set.inter_comm, abcc_conn_surface_factor H]
-      have hconn : probV p (connEvent H (S : Set W) y {g}) ≤ probV p Y :=
-        abgi_probV_mono p hp (abcc_conn_inside_subset_global H S y g)
-      exact mul_le_mul_of_nonneg_right hconn
-        (abgi_probV_nonneg p hp (mpiSurfaceEvent H {u} S))
-    _ = probV p Y *
-        (∑ S ∈ Finset.univ.filter P, probV p (mpiSurfaceEvent H {u} S)) := by
-      rw [Finset.mul_sum]
-    _ = (∑ S ∈ Finset.univ.filter P, probV p (mpiSurfaceEvent H {u} S)) *
-        probV p Y := by ring
-
-lemma abcc_closedPivotal_le_products (p : Sym2 W → ℝ)
-    (hp : ∀ e, 0 ≤ p e ∧ p e ≤ 1) (u x y g : W) :
-    probV p (abgiClosedPivotal s(x, y) (connEvent H Set.univ u {g})) ≤
-      probV p (connEvent H Set.univ u {x} ∩ (connEvent H Set.univ u {g})ᶜ) *
-          probV p (connEvent H Set.univ y {g}) +
-        probV p (connEvent H Set.univ u {y} ∩ (connEvent H Set.univ u {g})ᶜ) *
-          probV p (connEvent H Set.univ x {g}) := by
-  calc
-    probV p (abgiClosedPivotal s(x, y) (connEvent H Set.univ u {g})) ≤
-        probV p
-            ((connEvent H Set.univ u {x} ∩ (connEvent H Set.univ u {g})ᶜ) ∩
-              connEvent H Set.univ y {g}) +
-          probV p
-            ((connEvent H Set.univ u {y} ∩ (connEvent H Set.univ u {g})ᶜ) ∩
-              connEvent H Set.univ x {g}) :=
-      abgi_probV_closedPivotal_conn_le_oriented p hp H Set.univ u {g} x y
-        (Set.mem_univ _) (Set.mem_univ _) (Set.mem_univ _)
-    _ ≤ _ := add_le_add
-      (abcc_cluster_conditioning H p hp u x y g)
-      (abcc_cluster_conditioning H p hp u y x g)
-
 lemma abcc_closedPivotal_le_products_set (p : Sym2 W → ℝ)
     (hp : ∀ e, 0 ≤ p e ∧ p e ≤ 1) (u x y : W) (T : Set W) :
     probV p (abgiClosedPivotal s(x, y) (connEvent H Set.univ u T)) ≤
@@ -455,6 +360,24 @@ lemma abcc_closedPivotal_le_products_set (p : Sym2 W → ℝ)
     _ ≤ _ := add_le_add
       (abcc_cluster_conditioning_set H p hp u x y T)
       (abcc_cluster_conditioning_set H p hp u y x T)
+
+lemma abcc_cluster_conditioning (p : Sym2 W → ℝ)
+    (hp : ∀ e, 0 ≤ p e ∧ p e ≤ 1) (u x y g : W) :
+    probV p
+        ((connEvent H Set.univ u {x} ∩ (connEvent H Set.univ u {g})ᶜ) ∩
+          connEvent H Set.univ y {g}) ≤
+      probV p (connEvent H Set.univ u {x} ∩ (connEvent H Set.univ u {g})ᶜ) *
+        probV p (connEvent H Set.univ y {g}) :=
+  abcc_cluster_conditioning_set H p hp u x y {g}
+
+lemma abcc_closedPivotal_le_products (p : Sym2 W → ℝ)
+    (hp : ∀ e, 0 ≤ p e ∧ p e ≤ 1) (u x y g : W) :
+    probV p (abgiClosedPivotal s(x, y) (connEvent H Set.univ u {g})) ≤
+      probV p (connEvent H Set.univ u {x} ∩ (connEvent H Set.univ u {g})ᶜ) *
+          probV p (connEvent H Set.univ y {g}) +
+        probV p (connEvent H Set.univ u {y} ∩ (connEvent H Set.univ u {g})ᶜ) *
+          probV p (connEvent H Set.univ x {g}) :=
+  abcc_closedPivotal_le_products_set H p hp u x y {g}
 
 end Sharpness
 end StatMech
