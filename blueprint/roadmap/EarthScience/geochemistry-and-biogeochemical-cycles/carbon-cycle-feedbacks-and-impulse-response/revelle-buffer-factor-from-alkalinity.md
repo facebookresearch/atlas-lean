@@ -12,14 +12,16 @@ where the [three carbonate species](../../../Chemistry/solutions-and-aqueous-equ
 
 The **Revelle buffer factor** is the logarithmic sensitivity of $p\mathrm{CO}_2$ (equivalently $[\mathrm{CO}_2^*]$) to $\mathrm{DIC}$ at fixed alkalinity, $R := (\partial \ln p\mathrm{CO}_2 / \partial \ln \mathrm{DIC})_{\mathrm{Alk}}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The alkalinity equation has exactly one positive root](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-unique-root.md)
 - [Alkalinity is strictly decreasing in the hydrogen-ion concentration](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-strict-anti-on.md)
 - [The three carbonate species sum to the total dissolved carbon](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/carbonate-species-sum.md)
 - [Doubling the partial pressure doubles the dissolved concentration](../../../Chemistry/solutions-and-aqueous-equilibria/henry-s-law/henry-doubling.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The alkalinity equation has exactly one positive root](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-unique-root.md)
 - [Alkalinity is strictly decreasing in the hydrogen-ion concentration](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-strict-anti-on.md)
