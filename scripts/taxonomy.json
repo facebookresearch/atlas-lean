@@ -28631,6 +28631,7 @@
   "WantedExt/ComputerScience/StateConformanceWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
   "WantedExt/ComputerScience/StatePackagesWanted": {"to": "ComputerScience/cryptography/security-games", "title": "State-Separating Proofs"},
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
+  "WantedExt/ComputerScience/StaticPolynomialEvaluationWanted": {"to": "ComputerScience/data-structures", "title": "Cell Sampling and Super-Logarithmic Lower Bounds", "folder": "cell-sampling-and-range-counting-lower-bounds"},
   "WantedExt/ComputerScience/StochasticRoundingWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/StringAttractorsWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures", "folder": "string-attractors-and-repetitiveness-measures"},
   "WantedExt/ComputerScience/StrongMonadWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},

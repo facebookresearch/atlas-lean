@@ -1,8 +1,10 @@
 # Static polynomial evaluation problem
 
-For a finite field $\mathbb{F}$ and $n \ge 1$, the *polynomial evaluation problem* takes as input a polynomial $P \in \mathbb{F}[X]$ of degree at most $n$, given by its coefficients, and answers queries $x \in \mathbb{F}$ with $P(x)$. Any $n + 1$ evaluations at distinct points determine $P$ by Lagrange interpolation.
+For a finite field $\mathbb{F}$ with decidable equality and $n \ge 1$, the *polynomial evaluation problem* is the function $f : \mathbb{F}^{n+1} \times \mathbb{F} \to \mathbb{F}$ that takes as input a polynomial $P \in \mathbb{F}[X]$ of degree at most $n$, given by its coefficients $a_0,\ldots,a_n$ from the constant term upward, and answers queries $x \in \mathbb{F}$ with $f(a,x)=P(x)=\sum_{i=0}^{n}a_i x^i$. Leading zero coefficients and the zero polynomial are permitted.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Static cell-probe structure with space $S$ and query time $t$](static-cell-probe-structure.md)
 
