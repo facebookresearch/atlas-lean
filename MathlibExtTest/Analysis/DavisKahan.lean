@@ -30,7 +30,9 @@ constant `1` and alignment constant `2`. A rational rotation of the leading
 eigenvector gives a nonzero perturbation and tests both bounds with the population
 gap `2` on a proper one-column block. A three-dimensional population with
 eigenvalues `5`, `3`, and `1` and a rational rotation tests both bounds on columns
-`2`–`3`, with a nonzero perturbation and the left population gap `2`.
+`2`–`3`, with a nonzero perturbation and the left population gap `2`. The same perturbation
+tests both bounds on the middle column `2` alone, an interior block whose left and right
+population gaps, both `2`, are each a hypothesis of the theorem.
 -/
 
 namespace MathlibExtTest.Analysis.DavisKahan
@@ -431,5 +433,92 @@ example :
     ∃ O : Matrix (Fin 2) (Fin 2) ℝ, O ∈ orthogonalGroup (Fin 2) ℝ ∧
       ‖rotated_trailing_frame * O - trailing_frame‖ ≤
         (2 : ℝ) ^ (3 / 2 : ℝ) * (2 / 5) := left_block_bounds
+
+private def middle_frame : Matrix (Fin 3) (Fin 1) ℝ := !![0; 1; 0]
+private noncomputable def rotated_middle_frame : Matrix (Fin 3) (Fin 1) ℝ :=
+  !![-7 / 25; 24 / 25; 0]
+private theorem interior_block_bounds :
+    left_rotated_population ≠ left_population ∧
+    ‖diagonal (fun j : Fin 1 => Real.sin (Real.arccos
+      ((Matrix.toEuclideanLin (rotated_middle_frameᵀ * middle_frame)).singularValues j.val)))‖ ≤
+        (4 / 5 : ℝ) ∧
+    ∃ O : Matrix (Fin 1) (Fin 1) ℝ, O ∈ orthogonalGroup (Fin 1) ℝ ∧
+      ‖rotated_middle_frame * O - middle_frame‖ ≤
+        (2 : ℝ) ^ (3 / 2 : ℝ) * (2 / 5) := by
+  have hS : left_population.IsHermitian := isHermitian_diagonal _
+  have hShat : left_rotated_population.IsHermitian := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [left_rotated_population]
+  have hev := three_dimensional_eigenvalues left_population hS rfl
+  let Q : Matrix (Fin 3) (Fin 3) ℝ :=
+    !![24 / 25, -7 / 25, 0; 7 / 25, 24 / 25, 0; 0, 0, 1]
+  have hQ : Qᵀ * Q = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [Q, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply,
+        Fin.sum_univ_succ]
+  have hconj : left_rotated_population = Q * left_population * Qᵀ := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [Q, left_rotated_population, left_population, Matrix.mul_apply,
+        Matrix.transpose_apply, Matrix.diagonal_apply, Matrix.vecMul, dotProduct,
+        Fin.sum_univ_succ]
+  have hevhat := three_dimensional_eigenvalues left_rotated_population hShat (by
+    calc
+      left_rotated_population.charpoly = (Q * left_population * Qᵀ).charpoly :=
+        congrArg Matrix.charpoly hconj
+      _ = (Qᵀ * (Q * left_population)).charpoly := Matrix.charpoly_mul_comm _ _
+      _ = left_population.charpoly := by rw [← Matrix.mul_assoc, hQ, Matrix.one_mul])
+  have hV : middle_frameᵀ * middle_frame = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [middle_frame, Matrix.mul_apply, Matrix.transpose_apply,
+        Matrix.one_apply, Fin.sum_univ_succ]
+  have hVhat : rotated_middle_frameᵀ * rotated_middle_frame = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [rotated_middle_frame, Matrix.mul_apply, Matrix.transpose_apply,
+        Matrix.one_apply, Fin.sum_univ_succ]
+  -- The middle column `r = s = 2` of a three-dimensional population: both one-sided gaps
+  -- `ev 0 - ev 1 = 2` and `ev 1 - ev 2 = 2` are hypotheses of the theorem here.
+  have h :=
+    MathlibExt.Analysis.DavisKahan.davis_kahan_sin_theta_population_gap
+      left_population left_rotated_population hS hShat ![5, 3, 1] ![5, 3, 1]
+      hev.symm hevhat.symm 2 2 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      2 (by norm_num) (by intro h; norm_num) (by intro h; norm_num)
+      middle_frame rotated_middle_frame hV hVhat
+      (by intro j; fin_cases j; ext i; fin_cases i <;>
+        norm_num [left_population, middle_frame, Matrix.mulVec, dotProduct,
+          Fin.sum_univ_succ, Matrix.diagonal_apply])
+      (by intro j; fin_cases j; ext i; fin_cases i <;>
+        norm_num [left_rotated_population, rotated_middle_frame, Matrix.mulVec,
+          dotProduct, Fin.sum_univ_succ])
+  have herr : ‖left_rotated_population - left_population‖ ≤ (4 / 5 : ℝ) := by
+    rw [Matrix.frobenius_norm_def, ← Real.sqrt_eq_rpow]
+    apply (Real.sqrt_le_iff).mpr
+    norm_num [left_rotated_population, left_population, Fin.sum_univ_succ,
+      Real.norm_eq_abs, Real.rpow_two, sq_abs, Matrix.diagonal_apply]
+  have hmin : min (√((1 : ℕ) : ℝ) *
+      ‖(Matrix.toEuclideanLin (left_rotated_population - left_population)).toContinuousLinearMap‖)
+      ‖left_rotated_population - left_population‖ ≤ (4 / 5 : ℝ) :=
+    (min_le_right _ _).trans herr
+  obtain ⟨O, hOm, hO⟩ := h.2.1
+  refine ⟨?_, h.1.trans ?_, O, hOm, hO.trans ?_⟩
+  · intro heq
+    have hentry := congrArg (fun M : Matrix (Fin 3) (Fin 3) ℝ => M 0 1) heq
+    norm_num [left_rotated_population, left_population] at hentry
+  · nlinarith
+  · have hc : 0 ≤ (2 : ℝ) ^ (3 / 2 : ℝ) := Real.rpow_nonneg (by norm_num) _
+    have hm := mul_le_mul_of_nonneg_left hmin hc
+    linarith
+
+example :
+    left_rotated_population ≠ left_population ∧
+    ‖diagonal (fun j : Fin 1 => Real.sin (Real.arccos
+      ((Matrix.toEuclideanLin (rotated_middle_frameᵀ * middle_frame)).singularValues j.val)))‖ ≤
+        (4 / 5 : ℝ) ∧
+    ∃ O : Matrix (Fin 1) (Fin 1) ℝ, O ∈ orthogonalGroup (Fin 1) ℝ ∧
+      ‖rotated_middle_frame * O - middle_frame‖ ≤
+        (2 : ℝ) ^ (3 / 2 : ℝ) * (2 / 5) := interior_block_bounds
 
 end MathlibExtTest.Analysis.DavisKahan

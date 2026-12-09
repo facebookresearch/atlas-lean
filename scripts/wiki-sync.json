@@ -92499,6 +92499,7 @@
 "MathlibExt.Analysis.CrouzeixConstantWanted.crouzeixConstant": "6c5c4433fbcf1743",
 "MathlibExt.Analysis.CrouzeixConstantWanted.matrixNumericalRange": "85f53e30b7f70ef0",
 "MathlibExt.Analysis.CubicDecayWanted.Analysis.ODE.cubic_decay_asymptotic": "a8810f95107cf352",
+"MathlibExt.Analysis.DavisKahan.davis_kahan_sin_theta_population_gap": "66e456f6f95d3233",
 "MathlibExt.Analysis.DeficiencySumTwoNevanlinnaAMR22Problem1003Wanted.deficiency": "33351e2ef0e64861",
 "MathlibExt.Analysis.DeficiencySumTwoNevanlinnaAMR22Problem1003Wanted.deficiencySumTwoConjecture": "8f9c9311b910df1a",
 "MathlibExt.Analysis.DeficiencySumTwoNevanlinnaAMR22Problem1003Wanted.deficiencySumTwoConjecture_holds": "48fa3667b85fd7a3",
