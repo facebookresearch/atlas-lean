@@ -72,7 +72,11 @@ response synchrony is $0$. -/
 noncomputable def explainedFraction {N T : ℕ} (response model : Fin N → Fin T → ℂ) : ℝ :=
   attributableSynchrony response model / synchrony response
 
-/-- One ordered cross-driver contribution after shifting by the coefficient phases. -/
+/-- The time average
+`(T : ℝ)⁻¹ * ∑ t, (β k * meanField (w k) t * star (β l * meanField (w l) t)).re`
+of the real part of the `k`-th driver's mean field times the conjugate of the `l`-th, each weighted
+by its full complex coefficient. It is defined for every ordered pair, including `k = l`; its sum
+over the pairs with `k ≠ l` gives the interaction terms. -/
 noncomputable def interaction {N T K : ℕ} (w : Fin K → Fin N → Fin T → ℂ)
     (β : Fin K → ℂ) (k l : Fin K) : ℝ :=
   (T : ℝ)⁻¹ * ∑ t,
@@ -442,8 +446,8 @@ the normalized fitted model, an additional influence `extra`, and residual noise
 With unit response and model power, coherence equals `a`, and response synchrony is
 attributable synchrony plus additional synchrony plus `power noise / N`. Thus absence of
 additional influences gives the source's approximation with an explicit error at most `1/N`,
-and zero residual power gives exact equality. Strict excess requires positive additional
-synchrony. The explained fraction is stated for positive response synchrony, with a zero
+and zero residual power gives exact equality. Positive additional synchrony implies strict
+excess. The explained fraction is stated for positive response synchrony, with a zero
 case separately.
 
 `h_fit` maximizes squared spatial coherence over all positive, unit-power rescalings of

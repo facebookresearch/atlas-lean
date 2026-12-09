@@ -13,8 +13,8 @@ the normalized fitted model, an additional influence `extra`, and residual noise
 With unit response and model power, coherence equals `a`, and response synchrony is
 attributable synchrony plus additional synchrony plus `power noise / N`. Thus absence of
 additional influences gives the source's approximation with an explicit error at most `1/N`,
-and zero residual power gives exact equality. Strict excess requires positive additional
-synchrony. The explained fraction is stated for positive response synchrony, with a zero
+and zero residual power gives exact equality. Positive additional synchrony implies strict
+excess. The explained fraction is stated for positive response synchrony, with a zero
 case separately.
 
 `h_fit` maximizes squared spatial coherence over all positive, unit-power rescalings of
