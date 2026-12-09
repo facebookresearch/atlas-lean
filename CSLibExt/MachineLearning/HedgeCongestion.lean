@@ -36,7 +36,7 @@ extension argument, with each player's slack kept separate, gives the bound with
 `1 / (1 - 1/3) = 3/2`.
 
 The regret bound comes from the experts form of Hedge: the weights of the game dynamics are the
-Hedge weights of the player's expected-cost vectors (`gameDynamics_weights_eq`). Dividing the
+Hedge weights of the player's expected-cost vectors. Dividing the
 losses by `M` and multiplying the rate by `M` leaves the weights unchanged, so the bound
 `regret_le_two_sqrt` for losses in `[0, 1]` applies. A player with a single strategy has no
 regret.
