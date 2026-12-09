@@ -232,4 +232,146 @@ theorem isBranchChoice_iff {Y : Finset X} {b : B} {C : Finset X} :
   · rintro rfl
     exact ⟨_, isSlotChoice_slotAssignment Y b, fun x => mem_branchChoice⟩
 
+/-! ### Comparisons of slot assignments -/
+
+variable (agent branch q) in
+theorem slotCandidates_mono {Y Y' : Finset X} (hY : Y ⊆ Y') {b : B}
+    (taken : Fin (q b) → Option { x : X // branch x = b }) (ℓ : Fin (q b)) :
+    slotCandidates agent branch q Y b taken ℓ ⊆ slotCandidates agent branch q Y' b taken ℓ := by
+  intro m hm
+  cases m with
+  | none => exact none_mem_slotCandidates agent branch q Y' b taken ℓ
+  | some m =>
+    rw [mem_slotCandidates_some] at hm ⊢
+    exact ⟨hY hm.1, hm.2⟩
+
+-- Removing a rejected contract changes no slot's contract (Kominers–Sönmez, Claim 1).
+private theorem slotAssignment_erase {Z : Finset X} {b : B} {z : X}
+    (hz : z ∉ branchChoice agent branch q slotPrio Z b) :
+    slotAssignment agent branch q slotPrio (Z.erase z) b =
+      slotAssignment agent branch q slotPrio Z b := by
+  symm
+  apply eq_slotAssignment
+  intro ℓ
+  obtain ⟨hmem, hbest⟩ := isSlotChoice_slotAssignment (agent := agent) (slotPrio := slotPrio) Z b ℓ
+  refine ⟨?_, fun m' hm' hne => hbest m' (slotCandidates_mono agent branch q
+    (erase_subset z Z) _ ℓ hm') hne⟩
+  cases ht : slotAssignment agent branch q slotPrio Z b ℓ with
+  | none => exact none_mem_slotCandidates agent branch q _ b _ ℓ
+  | some m =>
+    rw [ht, mem_slotCandidates_some] at hmem
+    rw [mem_slotCandidates_some]
+    refine ⟨mem_erase.2 ⟨fun e => hz ?_, hmem.1⟩, hmem.2⟩
+    rw [mem_branchChoice]
+    exact ⟨ℓ, by rw [ht, ← e]; rfl⟩
+
+-- The agents of the real contracts of the first `n` slots of an assignment.
+variable (agent branch q) in
+private def UsedBefore {b : B} (taken : Fin (q b) → Option { x : X // branch x = b }) (n : ℕ)
+    (a : I) : Prop :=
+  ∃ ℓ' : Fin (q b), ℓ'.val < n ∧
+    Option.map (fun m : { x : X // branch x = b } => agent m.val) (taken ℓ') = some a
+
+-- Adding contracts of a new agent: the candidates of a slot grow, as long as the agents used by
+-- the earlier slots are the old ones together with the new agent.
+variable (agent branch q) in
+private theorem slotCandidates_subset_of_used {Y W : Finset X} {b : B} {i : I}
+    (hY : ∀ y ∈ Y, agent y ≠ i) {t t' : Fin (q b) → Option { x : X // branch x = b }}
+    {ℓ : Fin (q b)} (hused : ∀ a, UsedBefore agent branch q t' ℓ.val a →
+      UsedBefore agent branch q t ℓ.val a ∨ a = i) :
+    slotCandidates agent branch q Y b t ℓ ⊆ slotCandidates agent branch q (Y ∪ W) b t' ℓ := by
+  intro m hm
+  cases m with
+  | none => exact none_mem_slotCandidates agent branch q _ b t' ℓ
+  | some m =>
+    rw [mem_slotCandidates_some] at hm ⊢
+    refine ⟨mem_union_left _ hm.1, fun ℓ' hℓ' he => ?_⟩
+    rcases hused _ ⟨ℓ', hℓ', he⟩ with ⟨ℓ'', hℓ'', he''⟩ | hi
+    · exact hm.2 ℓ'' hℓ'' he''
+    · exact hY _ hm.1 hi
+
+-- The agents used by the first `n` slots with the new agent's contracts are the old ones
+-- together with the new agent (Kominers–Sönmez, Claim 2).
+private theorem usedBefore_union {Y W : Finset X} {b : B} {i : I}
+    (hY : ∀ y ∈ Y, agent y ≠ i) (hW : ∀ w ∈ W, agent w = i) (n : ℕ) :
+    ∀ a, UsedBefore agent branch q (slotAssignment agent branch q slotPrio (Y ∪ W) b) n a →
+      UsedBefore agent branch q (slotAssignment agent branch q slotPrio Y b) n a ∨ a = i := by
+  set t := slotAssignment agent branch q slotPrio Y b with htdef
+  set t' := slotAssignment agent branch q slotPrio (Y ∪ W) b with ht'def
+  induction n with
+  | zero =>
+    rintro a ⟨ℓ', hℓ', -⟩
+    omega
+  | succ n ih =>
+    rintro a ⟨ℓ', hℓ', he⟩
+    rcases Nat.lt_or_ge ℓ'.val n with hlt | hge
+    · rcases ih a ⟨ℓ', hlt, he⟩ with ⟨ℓ'', hℓ'', he''⟩ | hi
+      · exact Or.inl ⟨ℓ'', by omega, he''⟩
+      · exact Or.inr hi
+    obtain rfl : ℓ'.val = n := by omega
+    -- The slot `ℓ'` itself.
+    cases ht' : t' ℓ' with
+    | none => rw [ht'] at he; exact absurd he (by simp)
+    | some m =>
+      rw [ht'] at he
+      simp only [Option.map_some, Option.some_inj] at he
+      subst he
+      by_cases hmi : agent m.val = i
+      · exact Or.inr hmi
+      by_cases hold : UsedBefore agent branch q t ℓ'.val (agent m.val)
+      · obtain ⟨ℓ'', hℓ'', he''⟩ := hold
+        exact Or.inl ⟨ℓ'', by omega, he''⟩
+      · -- The contract was a candidate of the slot without the new agent's contracts.
+        have hsub := slotCandidates_subset_of_used agent branch q (W := W) hY
+          (t := t) (t' := t') (ℓ := ℓ') ih
+        have hmY : m.val ∈ Y := by
+          have hm : some m ∈ slotCandidates agent branch q (Y ∪ W) b t' ℓ' := by
+            rw [← ht']
+            exact (isSlotChoice_slotAssignment (Y ∪ W) b ℓ').1
+          rw [mem_slotCandidates_some] at hm
+          rcases mem_union.1 hm.1 with h | h
+          · exact h
+          · exact absurd (hW _ h) hmi
+        have hmc : some m ∈ slotCandidates agent branch q Y b t ℓ' := by
+          rw [mem_slotCandidates_some]
+          exact ⟨hmY, fun ℓ'' hℓ'' he'' => hold ⟨ℓ'', hℓ'', he''⟩⟩
+        have hb := slotAssignment_eq (agent := agent) (slotPrio := slotPrio) Y b ℓ'
+        have hb' := slotAssignment_eq (agent := agent) (slotPrio := slotPrio) (Y ∪ W) b ℓ'
+        rw [← htdef] at hb
+        rw [← ht'def] at hb'
+        have hweak := best_weakly_above_of_subset (slotPrio b ℓ')
+          (slotCandidates_nonempty agent branch q Y b t ℓ')
+          (slotCandidates_nonempty agent branch q (Y ∪ W) b t' ℓ') hsub
+        rw [← hb, ← hb', ht'] at hweak
+        have heq : t ℓ' = some m := by
+          by_contra hne
+          have hlt := best_lt (slotPrio b ℓ') _
+            (slotCandidates_nonempty agent branch q Y b t ℓ') (some m) hmc
+          rw [← hb] at hlt
+          rcases hweak with h | h
+          · exact hne h.symm
+          · exact (slotPrio b ℓ').irrefl _ ((slotPrio b ℓ').trans h (hlt hne))
+        exact Or.inl ⟨ℓ', by omega, by rw [heq]; rfl⟩
+
+/-- **Adding contracts of a new agent improves every slot.** WORK IN PROGRESS -/
+theorem slotAssignment_erase_and_union (b : B) :
+    (∀ (Z : Finset X) (z : X), z ∈ Z → z ∉ branchChoice agent branch q slotPrio Z b →
+      ∀ ℓ, slotAssignment agent branch q slotPrio (Z.erase z) b ℓ =
+        slotAssignment agent branch q slotPrio Z b ℓ) ∧
+    ∀ (i : I) (Y W : Finset X), (∀ y ∈ Y, branch y = b ∧ agent y ≠ i) →
+      (∀ w ∈ W, branch w = b ∧ agent w = i) → ∀ ℓ,
+        slotAssignment agent branch q slotPrio (Y ∪ W) b ℓ =
+            slotAssignment agent branch q slotPrio Y b ℓ ∨
+          (slotPrio b ℓ).lt (slotAssignment agent branch q slotPrio (Y ∪ W) b ℓ)
+            (slotAssignment agent branch q slotPrio Y b ℓ) := by
+  refine ⟨fun Z z _ hz ℓ => by rw [slotAssignment_erase hz], fun i Y W hY hW ℓ => ?_⟩
+  have hY' : ∀ y ∈ Y, agent y ≠ i := fun y hy => (hY y hy).2
+  have hW' : ∀ w ∈ W, agent w = i := fun w hw => (hW w hw).2
+  have hsub := slotCandidates_subset_of_used agent branch q (W := W) hY'
+    (t := slotAssignment agent branch q slotPrio Y b)
+    (t' := slotAssignment agent branch q slotPrio (Y ∪ W) b) (ℓ := ℓ)
+    (usedBefore_union hY' hW' ℓ.val)
+  rw [slotAssignment_eq (Y := Y ∪ W), slotAssignment_eq (Y := Y)]
+  exact best_weakly_above_of_subset _ _ _ hsub
+
 end MathlibExt.GameTheory.Matching.SlotSpecificPriorities
