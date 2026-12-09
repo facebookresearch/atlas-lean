@@ -10,13 +10,9 @@ The statement that, for every finite loopless multigraph $G$ and every rotation 
 
 ## Expansion
 
-Check the affine-pair construction on all cubic vertex flow configurations, then prove that projection onto spokes preserves even incidence and exactly-two coverage for every original edge. Decompose each projected even set into edge-disjoint minimal nonempty circuits without collapsing repeated list entries. The proof must survive the multigraph and cover bridges.
-
-## Remarks
-
-This reduction is stated in a formal development announced by OpenAI in 2026. This library does not prove it. Jaeger proved that every bridgeless graph has a nowhere-zero $(\mathbb{Z}/2\mathbb{Z})^3$-flow (1979); Oum states it as Theorem 9 of arXiv:2607.16356v3.
+Prove that a nowhere-zero $\Gamma$-flow on the cubic expansion of $(G, R)$ yields a cycle double cover of $G$: a finite list of circuits of $G$, possibly with repeated entries, in which every edge lies in exactly two entries. The hypotheses are exactly those of the statement; in particular $G$ is not assumed bridgeless, and parallel edges stay distinct edges. Along the way, prove that every even edge set of a finite loopless multigraph is a disjoint union of circuits.
 
 ## Sources
 
-- F. Jaeger, "Flows and generalized coloring theorems in graphs", J. Combin. Theory Ser. B 26 (1979), no. 2, 205–216.
-- S. Oum, "A proof of the cycle double cover conjecture by OpenAI: An exposition", arXiv:2607.16356v3 (2026), Theorem 9, <https://arxiv.org/abs/2607.16356>.
+- F. Jaeger, "Flows and generalized coloring theorems in graphs", J. Combin. Theory Ser. B 26 (1979), no. 2, 205–216: every bridgeless graph has a nowhere-zero $(\mathbb{Z}/2\mathbb{Z})^3$-flow.
+- S. Oum, "A proof of the cycle double cover conjecture by OpenAI: An exposition", arXiv:2607.16356v3 (2026), Theorem 9, <https://arxiv.org/abs/2607.16356>: Jaeger's theorem, stated as Theorem 9.
