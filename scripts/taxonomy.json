@@ -2303,6 +2303,7 @@
   "WantedExt/Economics/PositiveHomogeneousUnbiasedEstimatorWanted": {"to": "Economics/econometric-theory", "title": "Inference under moment inequalities"},
   "WantedExt/Economics/ProductionNetworkDegreeBoundsWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/ProfessionalManagerWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
+  "WantedExt/Economics/RamseyCassKoopmansWanted": {"to": "Economics/macroeconomic-models", "title": "Dynamic and stochastic macroeconomics"},
   "WantedExt/Economics/RelativeShiftDilationTruncationWanted": {"to": "Economics/inventory-transport-and-spatial-models", "title": "Agglomeration and firm selection in cities"},
   "WantedExt/Economics/StoleZwiebelWageWanted": {"to": "Economics/labor-and-distribution", "title": "Bargained wages with decreasing returns to labor"},
   "WantedExt/Economics/SuperFrechetCDFWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
