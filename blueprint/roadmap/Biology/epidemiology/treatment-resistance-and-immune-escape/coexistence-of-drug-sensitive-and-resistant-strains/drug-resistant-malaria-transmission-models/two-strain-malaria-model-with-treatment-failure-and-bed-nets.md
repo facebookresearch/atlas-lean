@@ -23,15 +23,6 @@ explicitly $\mathcal{R}_{0j} = (1-c)^2 \rho_j m \beta \alpha_j (\epsilon_j + \ga
 2. Let $\omega = 0$. Every equilibrium with $y^* > 0$ has $i_j^* = \rho_j \Lambda s^* y^* k_j/(\sigma_j l_j + \mu k_j) = \xi \mathcal{R}_{0j} s^* y^*/a_j$ and $\tau_j^* = \sigma_j i_j^*/k_j$, so for $0 < \rho < 1$ both strains are present: the only endemic equilibrium is the coexistence one, which exists iff $\mathcal{R}_0 > 1$ and has $s^* = \dfrac{\mathcal{R}_0 \mu + \Lambda}{\mathcal{R}_0(\mu + \Lambda)}$ and $y^* = \mu(1 - s^*)/(\Lambda s^*)$. Single-strain endemic equilibria occur only for $\rho \in \{0, 1\}$, where only one strain is transmitted and $\mathcal{R}_0$ equals that strain's $\mathcal{R}_{0j}$. (For $\omega > 0$ the $s$-equation gives instead $y^* = (\mu(1 - s^*) + \omega r^*)/(\Lambda s^*)$.)
 3. Bed nets act quadratically: $\mathcal{R}_0 \propto (1-c)^2$, since they reduce both mosquito-to-human and human-to-mosquito transmission.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Proof depends on
-
-- [Next-generation threshold for local stability of the disease-free equilibrium](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
-- [Next-generation threshold for instability of the disease-free equilibrium](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-jacobian-of-one-lt-r0.md)
-
 ## Sources
 
 - O. C. Collins, K. J. Duffy, "A mathematical model for the dynamics and control of malaria in Nigeria", Infectious Disease Modelling 7 (2022) 728–741, Section 2 (models (1)–(2)), Section 3.1 (equations (3)–(8), Theorem 1) and Appendix 1, <https://doi.org/10.1016/j.idm.2022.10.005>.

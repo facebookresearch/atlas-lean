@@ -1,6 +1,6 @@
 # The shallow lake model
 
-In the shallow lake model of Mäler, Xepapadeas and de Zeeuw, let $n\ge1$ be the number of communities. At each time $t\ge0$, community $i$ chooses a phosphorus loading $a_i(t)\ge0$, with total $a(t)=\sum_{i=1}^n a_i(t)$. For $b>0$, a dynamic path has nonnegative normalized phosphorus stock $x(t)$ in the lake's algae, and satisfies, for every $t\ge0$,
+In the shallow lake model of Mäler, Xepapadeas and de Zeeuw, let $n\ge1$ be the number of communities. At each time $t\ge0$, community $i$ chooses a phosphorus loading $a_i(t)\ge0$, with total $a(t)=\sum_{i=1}^n a_i(t)$. For $b>0$, [a dynamic path](../shallow-lake-model.md) has nonnegative normalized phosphorus stock $x(t)$ in the lake's algae, and satisfies, for every $t\ge0$,
 
 $$
 \dot x(t)=a(t)-b x(t)+\frac{x(t)^2}{x(t)^2+1},\qquad x(0)=x_0\ge0.
