@@ -132723,6 +132723,7 @@
 "MathlibExt.TheoryOfComputation.IntegerMultiplicationWanted.IntegerMultiplication.encodeNatBinary": "6ea8be789ecbfaea",
 "MathlibExt.TheoryOfComputation.IntegerMultiplicationWanted.IntegerMultiplication.encodeProd": "1deb61dfee12c6d1",
 "MathlibExt.TheoryOfComputation.IntegerMultiplicationWanted.IntegerMultiplication.theorem_1_1": "6529c081fde90094",
+"MathlibExt.TheoryOfComputation.LabelCoverWanted.labelCover": "af7593891246e7fb",
 "MathlibExt.TheoryOfComputation.PermuteToUnimodalWanted.ProgramVerification.Unimodal": "f5596a3cf2e820d3",
 "MathlibExt.TheoryOfComputation.PermuteToUnimodalWanted.ProgramVerification.differences": "bb065b8e7689931b",
 "MathlibExt.TheoryOfComputation.PermuteToUnimodalWanted.ProgramVerification.minRearrange": "f504940660bc41c0",

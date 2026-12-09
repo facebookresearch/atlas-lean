@@ -2596,6 +2596,7 @@
   "WantedExt/TheoryOfComputation/InherentAmbiguityWanted": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Ambiguity of context-free grammars"},
   "WantedExt/TheoryOfComputation/LL1ParsingWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Semantic LL(1) predictive parsing"},
   "WantedExt/TheoryOfComputation/LR1ParsingWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "LR(1) grammars"},
+  "WantedExt/TheoryOfComputation/LabelCoverWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Two-Prover Games and Parallel Repetition"},
   "WantedExt/TheoryOfComputation/LabellingMapInversionWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Learning versus pseudorandomness"},
   "WantedExt/TheoryOfComputation/LambdaCalculusEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Untyped lambda calculus"},
   "WantedExt/TheoryOfComputation/LocallySamplableDistributionsWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Worst-Case and Meta-Complexity Characterizations of One-Way Functions", "folder": "worst-case-characterizations-of-one-way-functions"},
