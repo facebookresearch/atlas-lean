@@ -23,3 +23,5 @@ open MetaMathlibExt
 /-- The bound for `h = 1`, `d = 3`, `M = 1`, `U = 3`, `σ = 1`. -/
 example := oesterle_jOne_le 1 (d := 3) (M := 1) (U := 3) (by norm_num) one_pos (by norm_num)
   (σ := 1) (by norm_num)
+
+#check @MetaMathlibExt.exists_oesterle_jOne_le_of_reducedForms
