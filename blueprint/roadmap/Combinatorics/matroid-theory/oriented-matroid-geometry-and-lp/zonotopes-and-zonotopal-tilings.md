@@ -22,6 +22,7 @@ $$
 
 ## Depends on
 
+- [Signed sets, composition, and signed orthogonality](../oriented-matroid-axioms-and-duality/signed-sets-composition-and-orthogonality.md)
 - [Realizable oriented matroids, hyperplane arrangements, and realization spaces](realizable-oriented-matroids-and-hyperplane-arrangements.md)
 - [Deletion and contraction minors of oriented matroids](../oriented-matroid-axioms-and-duality/deletion-and-contraction-minors.md)
 - [Faces of a convex polytope](../../polytopes-simplicial-complexes/faces-of-convex-polytopes/faces.md)

@@ -17,12 +17,12 @@ In particular, realization spaces of rank-3 oriented matroids realize the homoto
 
 ## Expansion
 
-A complete expansion breaks Mnëv's universality theorem into the modular constructions of Mnëv (1988), Björner–Las Vergnas–Sturmfels–White–Ziegler §8.6, and Richter-Gebert & Ziegler (1995):
+A complete expansion breaks Mnëv's universality theorem into modular sub-results from Mnëv (1988), Björner–Las Vergnas–Sturmfels–White–Ziegler §8.6, and Richter-Gebert & Ziegler (1995):
 
-- **Stable equivalence of semialgebraic sets** (BLSWZ §8.6): define stable projections and $\mathbb{Q}$-rational equivalences, and prove that stable equivalence preserves homotopy type, connected components, and defining-field obstructions.
-- **Arithmetic normal form for primary basic semialgebraic sets** (BLSWZ §8.6, Lemma 8.6.3): introduce auxiliary variables to prove that every primary basic semialgebraic set over $\mathbb{Z}$ is stably equivalent to a semialgebraic set defined by a strict linear order $1 < x_1 < \cdots < x_N$ together with elementary addition equations $x_i + x_j = x_k$, multiplication equations $x_i x_j = x_k$, and strict inequalities $x_i < x_j$.
-- **Von Staudt projective arithmetic gadgets** (BLSWZ §8.6): construct rank-3 point–line configurations encoding projective addition and multiplication on a fixed projective line relative to a projective frame $(0, 1, \infty)$, proving that the resulting incidence-plus-order system defines a simple rank-3 oriented matroid $M$ whose realization space is stably equivalent to the arithmetic normal-form set.
-- **Uniform perturbation for open semialgebraic sets** (BLSWZ Theorem 8.6.2): replace exact arithmetic equalities by pairs of strict inequalities bracketing each computation in an open semialgebraic set, perturbing collinear triples into general position to obtain a uniform rank-3 oriented matroid while preserving stable equivalence.
+- **Invariants of stable equivalence** (BLSWZ §8.6): establish that stable equivalence of primary basic semialgebraic sets preserves homotopy type, connected components, and defining-field obstructions.
+- **Arithmetic normal form for primary basic semialgebraic sets** (BLSWZ §8.6, Lemma 8.6.3): prove that every primary basic semialgebraic set defined over $\mathbb{Z}$ is stably equivalent to a semialgebraic set defined by a strict linear order $1 < x_1 < \cdots < x_N$ with elementary addition, multiplication, and strict inequality relations.
+- **Rank-3 oriented matroid encoding of arithmetic sets** (BLSWZ §8.6, Theorem 8.6.1): prove that every arithmetic normal-form semialgebraic set is stably equivalent to the realization space of a finite simple rank-3 oriented matroid.
+- **Uniform rank-3 universality for open sets** (BLSWZ §8.6, Theorem 8.6.2): prove that every open primary basic semialgebraic set defined over $\mathbb{Z}$ is stably equivalent to the realization space of a finite uniform rank-3 oriented matroid.
 
 ## Depends on
 

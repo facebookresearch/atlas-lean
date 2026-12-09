@@ -25,7 +25,7 @@ $$
 N_{H^\times} = \left\{\sum_{i=1}^k g_i \in \mathbb{N}[H^\times] : 0 \in g_1 \boxplus \cdots \boxplus g_k\right\},
 $$
 
-and every [Dress–Wenzel fuzzy ring](dress-wenzel-fuzzy-rings.md) $(K; +; \cdot; \varepsilon; K_0)$ defines a tract $(K^*, \pi^{-1}(K_0))$, where $\pi \colon \mathbb{N}[K^*] \to K$ is the canonical additive–multiplicative homomorphism extending the inclusion $K^* \hookrightarrow K$. In particular, the **sign tract** is the tract associated to the sign hyperfield $\mathbb{S}$, and $\operatorname{sign} \colon \mathbb{R} \to \mathbb{S}$ is a tract homomorphism (Anderson 2019, Example 1.8(3)).
+and every [Dress–Wenzel fuzzy ring](dress-wenzel-fuzzy-rings.md) $(K; +; \cdot; \varepsilon; K_0)$ defines a tract $(K^*, \pi^{-1}(K_0))$, where $\pi \colon \mathbb{N}[K^*] \to K$ evaluates a formal sum of units in $K$. In particular, the **sign tract** is the tract associated to the sign hyperfield $\mathbb{S}$, and $\operatorname{sign} \colon \mathbb{R} \to \mathbb{S}$ is a tract homomorphism (Anderson 2019, Example 1.8(3)).
 
 ## Depends on
 
@@ -39,4 +39,4 @@ None.
 
 - Matthew Baker and Nathan Bowler, "Matroids over partial hyperstructures", *Advances in Mathematics* 343 (2019), 821–863, <https://doi.org/10.1016/j.aim.2018.12.004>; read as arXiv:1709.09707v2, §§1.1, 2.1–2.4 (Examples 2.10, 2.11, and 2.13), 2.7, 3.13, and Appendix B, <https://arxiv.org/abs/1709.09707v2>.
 - Laura Anderson, "Vectors of matroids over tracts", *Journal of Combinatorial Theory, Series A* 161 (2019), 236–270, <https://doi.org/10.1016/j.jcta.2018.08.002>; read as arXiv:1607.04868v4, §1.1, <https://arxiv.org/abs/1607.04868v4>.
-- Nathan Bowler and Rudi A. Pendavingh, "Perfect matroids over skew hyperfields", *European Journal of Combinatorics* 134 (2026), 104327, §4.1 and Corollary 34, <https://doi.org/10.1016/j.ejc.2025.104327>.
+- Nathan Bowler and Rudi A. Pendavingh, "Perfect matroids over skew hyperfields", *European Journal of Combinatorics* 134 (2026), 104327, <https://doi.org/10.1016/j.ejc.2025.104327>; read as arXiv:1908.03420v3 ("Perfect matroids over hyperfields"), §4.1 and Corollary 34, <https://arxiv.org/abs/1908.03420v3>.
