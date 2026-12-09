@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.DescribingFunctionError
+public import Domains.Biology.Dynamics.DescribingFunctionError
 
 /-!
 # Tests for the describing-function error bound
@@ -25,7 +25,7 @@ Definition 1 and Theorem 1.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.DescribingFunctionError
+namespace DomainsTest.Biology.Dynamics.DescribingFunctionError
 
 open WantedExt.Biology.DescribingFunctionErrorWanted
 open scoped ENNReal NNReal
@@ -41,4 +41,4 @@ example (f : ℝ → ℝ) (V : ℝ≥0) (hper : Function.Periodic f Real.pi)
       add_le_add h.2 htwo
     _ = _ := by norm_num; field_simp; ring
 
-end DomainsTest.Biology.DescribingFunctionError
+end DomainsTest.Biology.Dynamics.DescribingFunctionError
