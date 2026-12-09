@@ -9,4 +9,4 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Distributions.Hypergeometric
-public import Domains.Biology.QuaternaryScore
+public import Domains.Biology.Omics.QuaternaryScore
