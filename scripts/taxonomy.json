@@ -2603,6 +2603,7 @@
   "WantedExt/QuantumInformation/StabilizerStateCountWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/QuantumInformation/ToricCodeChecksWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Topological codes"},
   "WantedExt/RepresentationTheory/ProfiniteGroupCohomologyWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
+  "WantedExt/RepresentationTheory/TateLocalFunctionalEquationWanted": {"to": "RepresentationTheory/automorphic-representations", "title": "Abelian Langlands (GL₁) and Tate's thesis", "folder": "abelian-langlands-and-tate-thesis"},
   "WantedExt/RepresentationTheory/TateRestrictionCorestrictionWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/RepresentationTheory/TateShapiroWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/StatisticalMechanics/LatticeGasIsingCorrespondenceWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
