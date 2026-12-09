@@ -1,6 +1,6 @@
 # The high type's optimal deviation plans can change with the discount factor
 
-In the model of [contracting for experimentation with hidden ability and hidden effort](contracting-for-experimentation.md), with $\alpha_\theta$ as in [the optimal penalty contracts when the high type's efficient experimentation is longer](optimal-experimentation-contracts-when-the-high-type-experiments-longer.md), suppose the parameters $\beta_0, c, \lambda_L, \lambda_H$ satisfy
+In the model of [contracting for experimentation with hidden ability and hidden effort](first-best-when-effort-or-ability-is-observable.md), with $\alpha_\theta$ as in [the optimal penalty contracts when the high type's efficient experimentation is longer](optimal-experimentation-contracts-when-the-high-type-experiments-longer.md), suppose the parameters $\beta_0, c, \lambda_L, \lambda_H$ satisfy
 
 1. $\bar\beta^L_3 \lambda_L > c > \bar\beta^L_4 \lambda_L$, so that $\bar t_L = 3$;
 2. $$\bar\beta^L_3 \lambda_L < \bar\beta^H_2 \lambda_H < \bar\beta^L_2 \lambda_L;$$
@@ -25,7 +25,8 @@ In particular, under these contracts, the non-consecutive plan $(1,0,1)$ is opti
 
 ## Depends on
 
-- [Contracting for experimentation with hidden ability and hidden effort](contracting-for-experimentation.md)
+- [First best when effort or ability is observable](first-best-when-effort-or-ability-is-observable.md)
+- [Second-best stopping times in experimentation](second-best-stopping-times-in-experimentation.md)
 - [Optimal experimentation contracts when the high type's efficient experimentation is longer](optimal-experimentation-contracts-when-the-high-type-experiments-longer.md)
 
 ## Proof depends on

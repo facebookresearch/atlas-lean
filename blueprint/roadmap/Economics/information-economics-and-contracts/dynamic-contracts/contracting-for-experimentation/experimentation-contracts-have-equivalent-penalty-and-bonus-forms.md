@@ -1,6 +1,6 @@
 # Every experimentation contract has equivalent penalty and bonus forms
 
-In the model of [contracting for experimentation with hidden ability and hidden effort](contracting-for-experimentation.md), an *action plan* under a contract $C = (T, W_0, \mathbf b, \mathbf l)$ is $\mathbf a = (a_1, \dots, a_T) \in \{0, 1\}^T$, where $a_t = 1$ means working in period $t$. The agent's and the principal's expected discounted payoffs at time zero, for type $\theta$, are
+In the model of [contracting for experimentation with hidden ability and hidden effort](first-best-when-effort-or-ability-is-observable.md), an *action plan* under a contract $C = (T, W_0, \mathbf b, \mathbf l)$ is $\mathbf a = (a_1, \dots, a_T) \in \{0, 1\}^T$, where $a_t = 1$ means working in period $t$. The agent's and the principal's expected discounted payoffs at time zero, for type $\theta$, are
 
 $$
 U^\theta_0(C, \mathbf a) = W_0 + (1 - \beta_0) \sum_{t=1}^T \delta^t (l_t - a_t c) + \beta_0 \sum_{t=1}^T \delta^t \Big[\prod_{s<t} (1 - a_s \lambda_\theta)\Big] \big[a_t(\lambda_\theta b_t - c) + (1 - a_t \lambda_\theta)\, l_t\big],
@@ -32,7 +32,8 @@ For a fixed type and action plan, both payoffs depend on the transfers only thro
 
 ## Depends on
 
-- [Contracting for experimentation with hidden ability and hidden effort](contracting-for-experimentation.md)
+- [First best when effort or ability is observable](first-best-when-effort-or-ability-is-observable.md)
+- [Second-best stopping times in experimentation](second-best-stopping-times-in-experimentation.md)
 
 ## Proof depends on
 

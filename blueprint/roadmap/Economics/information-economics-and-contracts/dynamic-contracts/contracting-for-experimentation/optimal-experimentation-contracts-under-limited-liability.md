@@ -1,6 +1,6 @@
 # Optimal experimentation contracts under limited liability
 
-In the model of [contracting for experimentation with hidden ability and hidden effort](contracting-for-experimentation.md), with action plans, payoffs and contract classes as in [the equivalence of penalty and bonus forms](experimentation-contracts-have-equivalent-penalty-and-bonus-forms.md) and $\alpha_\theta$ and $\mathbf 1$ as in [the optimal penalty contracts when the high type's efficient experimentation is longer](optimal-experimentation-contracts-when-the-high-type-experiments-longer.md), suppose $\bar t_H > \bar t_L$, $\delta = 1$, and that every transfer $W_0$, $b_t$ and $l_t$ of every contract must be nonnegative.
+In the model of [contracting for experimentation with hidden ability and hidden effort](first-best-when-effort-or-ability-is-observable.md), with action plans, payoffs and contract classes as in [the equivalence of penalty and bonus forms](experimentation-contracts-have-equivalent-penalty-and-bonus-forms.md) and $\alpha_\theta$ and $\mathbf 1$ as in [the optimal penalty contracts when the high type's efficient experimentation is longer](optimal-experimentation-contracts-when-the-high-type-experiments-longer.md), suppose $\bar t_H > \bar t_L$, $\delta = 1$, and that every transfer $W_0$, $b_t$ and $l_t$ of every contract must be nonnegative.
 
 Then in any optimal menu each type $\theta$ is induced to work, as long as success has not occurred, for some number of periods $t_\theta$, with $t_L \le t_H$, $t_H \le \bar t_H$ and $t_L \le \bar t_L$. The principal can implement the second best with a bonus contract $C^H = (t_H, W^H_0, \mathbf b^H)$ for the high type and a constant-bonus contract $C^L = (t_L, W^L_0, b^L)$ for the low type such that
 
@@ -10,7 +10,8 @@ Then in any optimal menu each type $\theta$ is induced to work, as long as succe
 
 ## Depends on
 
-- [Contracting for experimentation with hidden ability and hidden effort](contracting-for-experimentation.md)
+- [First best when effort or ability is observable](first-best-when-effort-or-ability-is-observable.md)
+- [Second-best stopping times in experimentation](second-best-stopping-times-in-experimentation.md)
 - [Every experimentation contract has equivalent penalty and bonus forms](experimentation-contracts-have-equivalent-penalty-and-bonus-forms.md)
 - [Optimal experimentation contracts when the high type's efficient experimentation is longer](optimal-experimentation-contracts-when-the-high-type-experiments-longer.md)
 
