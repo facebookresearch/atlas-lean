@@ -10,13 +10,13 @@ Let $f \in C^3(M)$. In Belkin–Niyogi (2008), for $t_n = \varepsilon_n^2 = n^{-
 
 $$(L_{n, \varepsilon_n} f)(x) \xrightarrow{\;\mathbb{P}\;} -\frac{1}{V}\, \Delta_M f(x)$$
 
-(equivalently $+\frac{1}{V}(-\Delta_M f)(x)$ for the positive semidefinite Laplacian $-\Delta_M$, where $\Delta_M = \operatorname{div}_g \circ \operatorname{grad}_g$ is the [Laplace–Beltrami operator](../../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)).
+(equivalently $+\frac{1}{V}(-\Delta_M f)(x)$ for the positive semidefinite Laplacian $-\Delta_M$, where $\Delta_M = \operatorname{div}_g \circ \operatorname{grad}_g$ is the [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)).
 
 ## Depends on
 
 - [Unnormalized, random-walk, and symmetric normalized geometric graph Laplacians](geometric-graph-laplacians.md)
 - [Second-order asymptotic expansion of localized kernel integrals on a submanifold](local-exponential-chart-kernel-expansion.md)
-- [Laplace–Beltrami operator](../../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
+- [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 
 ## Proof depends on
 
