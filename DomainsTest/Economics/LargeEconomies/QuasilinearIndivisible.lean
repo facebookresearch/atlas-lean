@@ -23,7 +23,7 @@ both goods or nothing with probability `1/2` each, Sonia one good or the other w
 is efficient, and `W*(q) = 5/8`.
 -/
 
-open MeasureTheory Convexity Domains.Economics.LargeEconomies
+open MeasureTheory Convexity Domains.Economics.LargeEconomies MathlibExt.GameTheory.MechanismDesign
 open scoped ENNReal
 
 namespace DomainsTest.Economics.LargeEconomies.QuasilinearIndivisible
@@ -119,15 +119,14 @@ private noncomputable def mixC : StdSimplex ℝ (Finset (Fin 2)) :=
 private noncomputable def mixS : StdSimplex ℝ (Finset (Fin 2)) :=
   StdSimplex.duple {0} {1} (s := 1 / 2) (t := 1 / 2) (by norm_num) (by norm_num) (by norm_num)
 
--- The bundle `S` is a best bundle for `u` at the prices `p`.
-private def IsBest (u : TypeSpace (Fin 2)) (S : Finset (Fin 2)) : Prop :=
-  ∀ T, bundleValue u T - ∑ g ∈ T, p g ≤ bundleValue u S - ∑ g ∈ S, p g
-
 open Classical in
--- A best bundle for `u` at the prices `p`, chosen in the order `∅`, `{0}`, `{1}`, `{0, 1}`.
+-- A best bundle for `u` at the prices `p` (`main`'s item-price demand), chosen in the order `∅`,
+-- `{0}`, `{1}`, `{0, 1}`.
 private noncomputable def sel (u : TypeSpace (Fin 2)) : StdSimplex ℝ (Finset (Fin 2)) :=
-  if IsBest u ∅ then .single ∅ else if IsBest u {0} then .single {0}
-  else if IsBest u {1} then .single {1} else .single Finset.univ
+  if ∅ ∈ CombinatorialAuction.demand (bundleValue u) p then .single ∅
+  else if {0} ∈ CombinatorialAuction.demand (bundleValue u) p then .single {0}
+  else if {1} ∈ CombinatorialAuction.demand (bundleValue u) p then .single {1}
+  else .single Finset.univ
 
 open Classical in
 private noncomputable def alloc (u : TypeSpace (Fin 2)) : StdSimplex ℝ (Finset (Fin 2)) :=
@@ -139,9 +138,7 @@ private theorem alloc_sonia : alloc sonia = mixS := by
   simp [alloc, charlie_ne_sonia.symm]
 
 private theorem sel_mem_demand (u : TypeSpace (Fin 2)) : sel u ∈ demand p u := by
-  obtain ⟨T₀, -, hT₀⟩ := Finset.exists_max_image Finset.univ
-    (fun T => bundleValue u T - ∑ g ∈ T, p g) Finset.univ_nonempty
-  have hbest : IsBest u T₀ := fun T => hT₀ T (Finset.mem_univ T)
+  obtain ⟨T₀, hbest⟩ := CombinatorialAuction.demand_nonempty (bundleValue u) p
   unfold sel
   split_ifs with h0 h1 h2
   · exact single_mem_demand_iff.2 h0
@@ -172,7 +169,7 @@ private theorem mixS_weights_univ : mixS.weights Finset.univ = 0 := by
   simp [mixS]
 
 private theorem mixC_mem_demand : mixC ∈ demand p charlie := by
-  rw [mem_demand_iff]
+  simp only [mem_demand_iff, CombinatorialAuction.demand, Set.mem_ofPred_eq]
   intro S hS T
   rcases bundles S with rfl | rfl | rfl | rfl
   · rcases bundles T with rfl | rfl | rfl | rfl <;>
@@ -185,7 +182,7 @@ private theorem mixC_mem_demand : mixC ∈ demand p charlie := by
         Finset.card_singleton] <;> norm_num
 
 private theorem mixS_mem_demand : mixS ∈ demand p sonia := by
-  rw [mem_demand_iff]
+  simp only [mem_demand_iff, CombinatorialAuction.demand, Set.mem_ofPred_eq]
   intro S hS T
   rcases bundles S with rfl | rfl | rfl | rfl
   · exact absurd mixS_weights_empty hS
@@ -204,9 +201,11 @@ private theorem alloc_mem_demand (u : TypeSpace (Fin 2)) : alloc u ∈ demand p 
   · exact hS ▸ mixS_mem_demand
   · exact sel_mem_demand u
 
-private theorem measurableSet_isBest (S : Finset (Fin 2)) :
-    MeasurableSet {u : TypeSpace (Fin 2) | IsBest u S} := by
-  simp only [IsBest, Set.ofPred_forall]
+private theorem measurableSet_demand (S : Finset (Fin 2)) :
+    MeasurableSet {u : TypeSpace (Fin 2) | S ∈ CombinatorialAuction.demand (bundleValue u) p} := by
+  change MeasurableSet
+    {u : TypeSpace (Fin 2) | ∀ T, bundleValue u T - ∑ g ∈ T, p g ≤ bundleValue u S - ∑ g ∈ S, p g}
+  simp only [Set.ofPred_forall]
   exact MeasurableSet.iInter fun T => measurableSet_le
     ((measurable_bundleValue T).sub_const _) ((measurable_bundleValue S).sub_const _)
 
@@ -215,9 +214,12 @@ private theorem measurable_alloc (S : Finset (Fin 2)) :
   classical
   have h : (fun u => (alloc u).weights S) = fun u =>
       if u = charlie then mixC.weights S else if u = sonia then mixS.weights S
-      else if IsBest u ∅ then (StdSimplex.single (R := ℝ) ∅).weights S
-      else if IsBest u {0} then (StdSimplex.single (R := ℝ) {0}).weights S
-      else if IsBest u {1} then (StdSimplex.single (R := ℝ) {1}).weights S
+      else if ∅ ∈ CombinatorialAuction.demand (bundleValue u) p then
+        (StdSimplex.single (R := ℝ) ∅).weights S
+      else if {0} ∈ CombinatorialAuction.demand (bundleValue u) p then
+        (StdSimplex.single (R := ℝ) {0}).weights S
+      else if {1} ∈ CombinatorialAuction.demand (bundleValue u) p then
+        (StdSimplex.single (R := ℝ) {1}).weights S
       else (StdSimplex.single (R := ℝ) Finset.univ).weights S := by
     funext u
     unfold alloc sel
@@ -225,9 +227,9 @@ private theorem measurable_alloc (S : Finset (Fin 2)) :
   rw [h]
   refine Measurable.ite (measurableSet_singleton charlie) measurable_const ?_
   refine Measurable.ite (measurableSet_singleton sonia) measurable_const ?_
-  refine Measurable.ite (measurableSet_isBest ∅) measurable_const ?_
-  refine Measurable.ite (measurableSet_isBest {0}) measurable_const ?_
-  exact Measurable.ite (measurableSet_isBest {1}) measurable_const measurable_const
+  refine Measurable.ite (measurableSet_demand ∅) measurable_const ?_
+  refine Measurable.ite (measurableSet_demand {0}) measurable_const ?_
+  exact Measurable.ite (measurableSet_demand {1}) measurable_const measurable_const
 
 private theorem marginal_mixC : marginal mixC = fun _ => 1 / 2 := by
   funext g
@@ -291,5 +293,50 @@ example : maxWelfare q η = 5 / 8 := by
   refine IsGreatest.csSup_eq ⟨⟨alloc, isFeasible_alloc, rfl⟩, ?_⟩
   rintro _ ⟨y, hy, rfl⟩
   exact isEfficient_alloc.2 y hy
+
+/-! ### Splitting a type is needed -/
+
+-- With supply `1/2` of each good and half of the agents of each type, an allocation that gives
+-- Charlie and Sonia one bundle each is feasible only if it gives both goods to Charlie or to
+-- Sonia, or one good to each. At no prices are both bundles demanded.
+example (p' : Fin 2 → ℝ) :
+    ¬ (StdSimplex.single Finset.univ ∈ demand p' charlie ∧
+      StdSimplex.single ∅ ∈ demand p' sonia) := by
+  rintro ⟨hC, hS⟩
+  have h1 := single_mem_demand_iff.1 hC ∅
+  have h2 := single_mem_demand_iff.1 hS {0}
+  have h3 := single_mem_demand_iff.1 hS {1}
+  simp only [bvC_empty, bvC_univ, bvS_empty, bvS_zero, bvS_one, Finset.sum_empty,
+    Finset.sum_singleton, Fin.sum_univ_two] at h1 h2 h3
+  linarith
+
+example (p' : Fin 2 → ℝ) :
+    ¬ (StdSimplex.single ∅ ∈ demand p' charlie ∧
+      StdSimplex.single Finset.univ ∈ demand p' sonia) := by
+  rintro ⟨hC, hS⟩
+  have h1 := single_mem_demand_iff.1 hC Finset.univ
+  have h2 := single_mem_demand_iff.1 hS {0}
+  have h3 := single_mem_demand_iff.1 hS {1}
+  simp only [bvC_empty, bvC_univ, bvS_univ, bvS_zero, bvS_one, Finset.sum_empty,
+    Finset.sum_singleton, Fin.sum_univ_two] at h1 h2 h3
+  linarith
+
+example (p' : Fin 2 → ℝ) :
+    ¬ (StdSimplex.single {0} ∈ demand p' charlie ∧ StdSimplex.single {1} ∈ demand p' sonia) := by
+  rintro ⟨hC, hS⟩
+  have h1 := single_mem_demand_iff.1 hC Finset.univ
+  have h2 := single_mem_demand_iff.1 hS ∅
+  simp only [bvC_zero, bvC_univ, bvS_empty, bvS_one, Finset.sum_empty,
+    Finset.sum_singleton, Fin.sum_univ_two] at h1 h2
+  linarith
+
+example (p' : Fin 2 → ℝ) :
+    ¬ (StdSimplex.single {1} ∈ demand p' charlie ∧ StdSimplex.single {0} ∈ demand p' sonia) := by
+  rintro ⟨hC, hS⟩
+  have h1 := single_mem_demand_iff.1 hC Finset.univ
+  have h2 := single_mem_demand_iff.1 hS ∅
+  simp only [bvC_one, bvC_univ, bvS_empty, bvS_zero, Finset.sum_empty,
+    Finset.sum_singleton, Fin.sum_univ_two] at h1 h2
+  linarith
 
 end DomainsTest.Economics.LargeEconomies.QuasilinearIndivisible

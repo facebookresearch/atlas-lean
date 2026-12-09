@@ -12,6 +12,7 @@ public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionDemand
 public import Mathlib.Topology.Algebra.Module.Basic
 
 /-!
@@ -65,7 +66,7 @@ Public helpers: `TypeSpace`, `bundleValue`, `value`, `marginal`, `IsFeasible`, `
 
 namespace Domains.Economics.LargeEconomies
 
-open MeasureTheory Convexity
+open MeasureTheory Convexity MathlibExt.GameTheory.MechanismDesign
 
 variable {G : Type*} [Fintype G] [DecidableEq G]
 
@@ -84,6 +85,11 @@ instance : MeasurableSpace (TypeSpace G) :=
 instance : MeasurableSingletonClass (TypeSpace G) :=
   inferInstanceAs
     (MeasurableSingletonClass (NullMeasurableSpace ({S : Finset G // S.Nonempty} → ℝ) volume))
+
+-- Open sets are measurable: Borel sets are Lebesgue measurable.
+instance : OpensMeasurableSpace (TypeSpace G) :=
+  ⟨(OpensMeasurableSpace.borel_le (α := {S : Finset G // S.Nonempty} → ℝ)).trans
+    le_eventuallyMeasurableSpace⟩
 
 -- The value `u(S)` of the bundle `S` for the type `u`, with `u(∅) = 0`.
 def bundleValue (u : TypeSpace G) (S : Finset G) : ℝ :=
@@ -127,15 +133,17 @@ numeraire and given by its values at the nonempty bundles, so that the type spac
 $\mathbb{R}^{2^{|G|} - 1}$, with the Lebesgue σ-algebra; it is extended linearly to $\Delta_X$ by
 $u(x) = \sum_S x(S)\, u(S)$. Given a supply vector $q \in \mathbb{R}^G$ and a measure $\eta$ on
 $U$, an allocation $x : U \to \Delta_X$ is feasible when it is measurable (each weight
-$u \mapsto x(u)(S)$ is) and $\int_U \widetilde{x(u)}\, d\eta(u) = q$, a Bochner integral. The
-demand of the type $u$ at the price vector $p \in \mathbb{R}^G$ is
+$u \mapsto x(u)(S)$ is) and $\int_U \widetilde{x(u)}\, d\eta(u) = q$, a Bochner integral,
+taken to be $0$ when $u \mapsto \widetilde{x(u)}$ is not $\eta$-integrable. The demand of the
+type $u$ at the price vector $p \in \mathbb{R}^G$ is
 $D(p, u) = \operatorname{arg\,max}_{x \in \Delta_X} \bigl(u(x) - p \cdot \tilde x\bigr)$. A price
 vector $p$ and an allocation $x$ form a competitive equilibrium of $(q, \eta)$ when $x$ is
 feasible and $x(u) \in D(p, u)$ for every type $u \in U$.
 
-Source: E. M. Azevedo, E. G. Weyl and A. White, "Walrasian equilibrium in large, quasilinear
-markets", *Theoretical Economics* 8 (2013), 281–290, Section 3, stated there for economies, with
-$q \in (0, 1)^G$ and $\eta$ a probability measure. -/
+Source: introduced here, for the competitive equilibrium of E. M. Azevedo, E. G. Weyl and
+A. White, "Walrasian equilibrium in large, quasilinear markets", *Theoretical Economics* 8 (2013),
+281–290 (the published version, the version read), Section 3, pp. 284–285, which is stated there
+for economies, with $q \in (0, 1)^G$ and $\eta$ a probability measure. -/
 def IsCompetitiveEquilibrium (q : G → ℝ) (η : Measure (TypeSpace G)) (p : G → ℝ)
     (x : TypeSpace G → StdSimplex ℝ (Finset G)) : Prop :=
   IsFeasible q η x ∧ ∀ u, x u ∈ demand p u
@@ -151,12 +159,15 @@ $\mathbb{R}^{2^{|G|} - 1}$, with the Lebesgue σ-algebra; it is extended linearl
 $u(x) = \sum_S x(S)\, u(S)$. Given a supply vector $q \in \mathbb{R}^G$ and a measure $\eta$ on
 $U$, an allocation $x : U \to \Delta_X$ is feasible when it is measurable (each weight
 $u \mapsto x(u)(S)$ is) and $\int_U \widetilde{x(u)}\, d\eta(u) = q$, and its welfare is
-$W(x) = \int_U u(x(u))\, d\eta(u)$, both Bochner integrals. A feasible allocation is efficient
-when no feasible allocation has higher welfare.
+$W(x) = \int_U u(x(u))\, d\eta(u)$; both are Bochner integrals, the first taken to be $0$ when
+$u \mapsto \widetilde{x(u)}$ is not $\eta$-integrable and the second taken to be $0$ when
+$u \mapsto u(x(u))$ is not $\eta$-integrable. A feasible allocation is efficient when no feasible
+allocation has higher welfare.
 
-Source: E. M. Azevedo, E. G. Weyl and A. White, "Walrasian equilibrium in large, quasilinear
-markets", *Theoretical Economics* 8 (2013), 281–290, Section 3, stated there for economies, with
-$q \in (0, 1)^G$ and $\eta$ a probability measure. -/
+Source: introduced here, for the efficient allocations of E. M. Azevedo, E. G. Weyl and
+A. White, "Walrasian equilibrium in large, quasilinear markets", *Theoretical Economics* 8 (2013),
+281–290 (the published version, the version read), Section 3, pp. 284–285, which is stated there
+for economies, with $q \in (0, 1)^G$ and $\eta$ a probability measure. -/
 def IsEfficient (q : G → ℝ) (η : Measure (TypeSpace G))
     (x : TypeSpace G → StdSimplex ℝ (Finset G)) : Prop :=
   IsFeasible q η x ∧ ∀ y, IsFeasible q η y → welfare η y ≤ welfare η x
@@ -172,12 +183,16 @@ $\mathbb{R}^{2^{|G|} - 1}$, with the Lebesgue σ-algebra; it is extended linearl
 $u(x) = \sum_S x(S)\, u(S)$. Given a supply vector $q \in \mathbb{R}^G$ and a measure $\eta$ on
 $U$, an allocation $x : U \to \Delta_X$ is feasible when it is measurable (each weight
 $u \mapsto x(u)(S)$ is) and $\int_U \widetilde{x(u)}\, d\eta(u) = q$, and its welfare is
-$W(x) = \int_U u(x(u))\, d\eta(u)$, both Bochner integrals. The maximal welfare $W^*(q)$ is the
-supremum (`sSup` in $\mathbb{R}$) of $W$ over the feasible allocations.
+$W(x) = \int_U u(x(u))\, d\eta(u)$; both are Bochner integrals, the first taken to be $0$ when
+$u \mapsto \widetilde{x(u)}$ is not $\eta$-integrable and the second taken to be $0$ when
+$u \mapsto u(x(u))$ is not $\eta$-integrable. The maximal welfare $W^*(q)$ is the supremum of $W$
+over the feasible allocations, taken to be $0$ when this set of values is empty or unbounded
+above.
 
-Source: E. M. Azevedo, E. G. Weyl and A. White, "Walrasian equilibrium in large, quasilinear
-markets", *Theoretical Economics* 8 (2013), 281–290, Section 3, stated there for economies, with
-$q \in (0, 1)^G$ and $\eta$ a probability measure. -/
+Source: introduced here, for the maximal welfare $W^*(q)$ of E. M. Azevedo, E. G. Weyl and
+A. White, "Walrasian equilibrium in large, quasilinear markets", *Theoretical Economics* 8 (2013),
+281–290 (the published version, the version read), Section 3, pp. 284–285, which is stated there
+for economies, with $q \in (0, 1)^G$ and $\eta$ a probability measure. -/
 noncomputable def maxWelfare (q : G → ℝ) (η : Measure (TypeSpace G)) : ℝ :=
   sSup (welfare η '' {x | IsFeasible q η x})
 
@@ -210,10 +225,10 @@ theorem value_sub_eq_sum (p : G → ℝ) (u : TypeSpace G) (x : StdSimplex ℝ (
   exact Finset.sum_congr rfl fun S _ => by ring
 
 -- A distribution is demanded exactly when it is supported on the best bundles at the prices `p`,
--- those maximizing `u(S) - ∑_{g ∈ S} p g`.
+-- those maximizing `u(S) - ∑_{g ∈ S} p g` (`main`'s item-price demand of a combinatorial auction).
 theorem mem_demand_iff {p : G → ℝ} {u : TypeSpace G} {x : StdSimplex ℝ (Finset G)} :
-    x ∈ demand p u ↔ ∀ S, x.weights S ≠ 0 →
-      ∀ T, bundleValue u T - ∑ g ∈ T, p g ≤ bundleValue u S - ∑ g ∈ S, p g := by
+    x ∈ demand p u ↔ ∀ S, x.weights S ≠ 0 → S ∈ CombinatorialAuction.demand (bundleValue u) p := by
+  simp only [CombinatorialAuction.demand, Set.mem_ofPred_eq]
   set n : Finset G → ℝ := fun S => bundleValue u S - ∑ g ∈ S, p g with hn
   obtain ⟨T₀, -, hT₀⟩ := Finset.exists_max_image Finset.univ n Finset.univ_nonempty
   have hsum : ∀ y : StdSimplex ℝ (Finset G), ∑ S, y.weights S = 1 := fun y => y.total_of_fintype
@@ -257,8 +272,7 @@ theorem mem_demand_iff {p : G → ℝ} {u : TypeSpace G} {x : StdSimplex ℝ (Fi
 
 -- The point mass at a bundle is demanded exactly when the bundle is a best bundle.
 theorem single_mem_demand_iff {p : G → ℝ} {u : TypeSpace G} {S : Finset G} :
-    StdSimplex.single S ∈ demand p u ↔
-      ∀ T, bundleValue u T - ∑ g ∈ T, p g ≤ bundleValue u S - ∑ g ∈ S, p g := by
+    StdSimplex.single S ∈ demand p u ↔ S ∈ CombinatorialAuction.demand (bundleValue u) p := by
   rw [mem_demand_iff]
   constructor
   · intro h
