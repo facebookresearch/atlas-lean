@@ -30,10 +30,9 @@ public import Mathlib.Order.Monotone.Basic
 /-!
 # Dispersion and bandwidth of the one-dimensional nearest-neighbour tight-binding chain
 
-The translation-invariant nearest-neighbour tight-binding Hamiltonian on `ℓ²(ℤ)` with
-lattice spacing `a > 0`, on-site energy `ε₀` and hopping `-t` is unitarily diagonalized by
-the discrete Fourier transform over the first Brillouin zone `[-π/a, π/a]`, with plane-wave
-dispersion `E(k) = ε₀ - 2t cos(ka)` and exact bandwidth `4t`.
+For lattice spacing `a > 0`, on-site energy `ε₀` and nearest-neighbour hopping `-t`, the dispersion
+`E(k) = ε₀ - 2t cos(ka)` on `[-π/a, π/a]` has bandwidth `4|t|`. For `t > 0`, the discrete Fourier
+transform diagonalizes the Hamiltonian on `ℓ²(ℤ)`.
 
 ## Main declarations
 
@@ -63,34 +62,30 @@ Mermin, *Solid State Physics*, Chapter 10; Feynman, Leighton and Sands, *The Fey
 on Physics*, Vol. III, Section 13-2; Simon, *The Oxford Solid State Basics*, Chapter 11,
 Section 11.2).
 
-For on-site energy `ε₀`, hopping amplitude `t` and lattice spacing `a`,
-`tightBindingDispersion ε₀ t a` is the plane-wave dispersion `E(k) = ε₀ - 2t cos(ka)` on the
-first Brillouin zone `[-π/a, π/a]`, the zero-impurity specialization (`F = 0`, `A = t`,
-`E₀ = ε₀`, `b = a`) of the free dispersion relation in
-`Domains.Physics.QuantumMechanics.TightBindingImpurityChain.tightBinding_impurityChain`. -/
+For real parameters $\varepsilon_0$, $t$, $a$ and wave number $k$, the dispersion is
+$E(k) = \varepsilon_0 - 2t\cos(ka)$. For lattice spacing $a > 0$, the first Brillouin zone is
+$[-\pi/a, \pi/a]$ and the hopping matrix element is $-t$. When also $t > 0$, this is the free
+dispersion in
+`Domains.Physics.QuantumMechanics.TightBindingImpurityChain.tightBinding_impurityChain`, with
+$F = 0$, $A = t$, $E_0 = \varepsilon_0$ and $b = a$. -/
 noncomputable def tightBindingDispersion (ε₀ t a k : ℝ) : ℝ :=
   ε₀ - 2 * t * Real.cos (k * a)
 
 /-- **Fourier measure on the first Brillouin zone of the one-dimensional chain** (Ashcroft and
 Mermin, *Solid State Physics*, Chapter 10).
 
-`brillouinZoneMeasure a` is `(ENNReal.ofReal (a / (2 * Real.pi)) • volume).restrict
-(Set.Icc (-Real.pi / a) (Real.pi / a))`. For `a > 0` this is the measure `(a/(2π)) dk`
-restricted to the first Brillouin zone `[-π/a, π/a]`, which has total mass `1` and with
-respect to which the discrete Fourier transform from `ℓ²(ℤ)` onto
-`L²([-π/a, π/a], (a/(2π)) dk)` is unitary. For `a ≤ 0` the definition gives the zero measure
-(`ENNReal.ofReal (a / (2 * Real.pi)) = 0`). The one-dimensional zone is stated directly as
-`Set.Icc (-π/a) (π/a)`, since the repository's
-`Crystallography.BravaisLattice.firstBrillouinZone` is the three-dimensional Wigner–Seitz
-cell of the reciprocal lattice. -/
+For real lattice parameter $a$, `brillouinZoneMeasure` $a$ is Lebesgue measure on $\mathbb R$,
+scaled by `ENNReal.ofReal` $(a/(2\pi))$ and restricted to $[-\pi/a, \pi/a]$. For $a > 0$ its density
+on that interval is $a/(2\pi)$; for $a \le 0$ it is the zero measure. -/
 noncomputable def brillouinZoneMeasure (a : ℝ) : MeasureTheory.Measure ℝ :=
   (ENNReal.ofReal (a / (2 * Real.pi)) • MeasureTheory.volume).restrict
     (Set.Icc (-Real.pi / a) (Real.pi / a))
 
 /-- **Dispersion and bandwidth of the one-dimensional nearest-neighbour tight-binding chain**
-(Ashcroft and Mermin, *Solid State Physics*, Chapter 10, pp. 176–182; Feynman, Leighton and
-Sands, *The Feynman Lectures on Physics*, Vol. III, Section 13-2; Simon, *The Oxford Solid
-State Basics*, Chapter 11, Section 11.2, pp. 103–106).
+(For the plane-wave dispersion and band edges, see Feynman, Leighton and Sands, *The Feynman
+Lectures on Physics*, Vol. III, §13-2, Eq. (13.13) and Fig. 13-3. For tight-binding background, see
+Ashcroft and Mermin, *Solid State Physics*, Chapter 10, pp. 176–182, and Simon, *The Oxford Solid
+State Basics*, Chapter 11, §11.2, pp. 103–106.)
 
 Let `a > 0`, `ε₀ ∈ ℝ` and `t ∈ ℝ`, and let `H = tightBindingHamiltonian ε₀ t 0` be the
 translation-invariant nearest-neighbour tight-binding Hamiltonian on `ℓ²(ℤ; ℂ)`.
