@@ -22,3 +22,4 @@ Permutations of a finite set as combinatorial objects: pattern containment and a
 - [Stable-sort expansion and Eulerian composition](stable-sort-expansion-and-eulerian-composition/README.md)
 - [The convolution norm identity at two](the-convolution-norm-identity-at-two/README.md)
 - [The rational convolution Eulerian family](the-rational-convolution-eulerian-family/README.md)
+- [Number of permutations of a finite type](card-perm.md)

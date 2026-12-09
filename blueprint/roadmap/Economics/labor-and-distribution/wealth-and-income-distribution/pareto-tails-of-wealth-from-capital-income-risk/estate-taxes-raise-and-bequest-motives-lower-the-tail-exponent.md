@@ -10,13 +10,7 @@ In the [intergenerational wealth recursion with random returns](intergenerationa
 
 ## Proof depends on
 
-- [The tail exponent equation has a unique positive root](the-tail-exponent-equation-has-a-unique-positive-root.md): the sign of $\mathbb E[\alpha'^s] - 1$ on either side of $\mu'$.
-
-In $\alpha(r) = e^{rT} / D$ with
-
-$$D = \chi^{-1/\sigma} (1 - b)^{-1/\sigma} \int_0^T e^{A(r) t}\, dt + (1 - b)^{-1},$$
-
-the integral is positive and does not depend on $b$ or $\chi$. Both $(1 - b)^{-1/\sigma}$ and $(1 - b)^{-1}$ are strictly increasing in $b \in [0, 1)$, and $\chi^{-1/\sigma}$ is strictly decreasing in $\chi > 0$. So $D$ strictly increases with $b$ and strictly decreases with $\chi$, and $\alpha(r)$ moves the other way. Since $\alpha'$ strictly dominates $\alpha$ pointwise when $b$ falls or $\chi$ rises, convexity of $s \mapsto \mathbb E[\alpha^s]$ gives $\mathbb E[\alpha'^{\mu}] < \mathbb E[\alpha^\mu] = 1$ (or reversed), moving the unique positive root $\mu$ in the stated direction.
+None: the effect of $b$ and $\chi$ on $\alpha$ and on the tail exponent follows the source's proofs of Propositions 2 and 3 (Appendix B).
 
 ## Sources
 - J. Benhabib, A. Bisin and S. Zhu, "The distribution of wealth and fiscal policy in economies with finitely lived agents", *Econometrica* 79(1):123–157, 2011, <https://doi.org/10.3982/ECTA8416> (version read: the typeset journal article): Section 4.2, Proposition 2, and Section 4.3, Proposition 3 (the estate tax), with their proofs in Appendix B. The source proves them for Markov returns through the dominant root of a matrix; this page states the i.i.d. case. The effect of the capital income tax in Proposition 3, which needs $\alpha$ to increase in $r$, is a planned statement of this card.
