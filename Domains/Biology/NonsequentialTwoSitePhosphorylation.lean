@@ -247,7 +247,9 @@ ATP, ADP and inorganic phosphate are maintained externally at constant levels.
 
 Source: Arjun Kumar Manrai and Jeremy Gunawardena, "The geometry of multisite
 phosphorylation", Biophysical Journal 95(12) (2008), 5533–5543, Fig. 1 legend and
-"The nonsequential model", https://doi.org/10.1529/biophysj.108.140632. -/
+"The nonsequential model", https://doi.org/10.1529/biophysj.108.140632. The paper gives the reaction
+scheme and conservation of the three totals along trajectories. Their vanishing on the full
+stoichiometric subspace is derived here from the reaction vectors. -/
 public theorem nonsequentialTwoSitePhosphorylation
     (processiveE processiveF : Bool)
     (k : ActiveReaction processiveE processiveF → ℝ) (hk : ∀ r, 0 < k r)
