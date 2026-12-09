@@ -39,7 +39,7 @@ example : M ∈ markovMatricesPos := by
   rw [M, det_markov]
   norm_num
 
-/-- The columns of `M` sum to `1`, and its entries are the model's probabilities. -/
+/-- The entries of `M`: `1 - a`, `a`, `b` and `1 - b` for `a = 1/4` and `b = 1/2`. -/
 example : M 0 0 = 3 / 4 ∧ M 1 0 = 1 / 4 ∧ M 0 1 = 1 / 2 ∧ M 1 1 = 1 / 2 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [M, markov] <;> norm_num
 
