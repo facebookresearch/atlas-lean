@@ -202,4 +202,36 @@ theorem isOutcome_projection {Yt : Finset (SlotContract branch q)}
       _ ≤ ∑ _ℓ : Fin (q b), 1 := sum_le_sum fun ℓ _ => (hslots b ℓ).1
       _ = q b := by simp
 
+variable {agent branch q}
+
+-- The slot-contract an agent holds is its only slot-contract, when it has exactly one.
+omit [DecidableEq X] [DecidableEq B] in
+theorem agentHolding_eq_some {Yt : Finset (SlotContract branch q)} {i : I}
+    {t : SlotContract branch q} (ht : t ∈ Yt) (hti : agent t.1 = i)
+    (hone : ∀ u ∈ Yt, agent u.1 = i → u = t) : agentHolding agent branch q Yt i = some t := by
+  have hex : ∃ t ∈ Yt, agent t.1 = i := ⟨t, ht, hti⟩
+  simp only [agentHolding, hex, ↓reduceDIte, Option.some_inj]
+  exact hone _ (Classical.choose_spec hex).1 (Classical.choose_spec hex).2
+
+omit [DecidableEq X] [DecidableEq B] in
+theorem agentHolding_eq_none {Yt : Finset (SlotContract branch q)} {i : I}
+    (h : ∀ u ∈ Yt, agent u.1 ≠ i) : agentHolding agent branch q Yt i = none := by
+  have hex : ¬ ∃ t ∈ Yt, agent t.1 = i := fun ⟨u, hu, hui⟩ => h u hu hui
+  simp only [agentHolding, hex, ↓reduceDIte]
+
+-- The slot-contract a slot holds is its only slot-contract, when it has exactly one.
+omit [DecidableEq X] in
+theorem slotHolding_eq_some {Yt : Finset (SlotContract branch q)} {b : B} {ℓ : Fin (q b)}
+    {t : SlotContract branch q} (ht : t ∈ Yt) (htl : AtSlot t b ℓ)
+    (hone : ∀ u ∈ Yt, AtSlot u b ℓ → u = t) : slotHolding Yt b ℓ = some t := by
+  have hex : ∃ t ∈ Yt, AtSlot t b ℓ := ⟨t, ht, htl⟩
+  simp only [slotHolding, hex, ↓reduceDIte, Option.some_inj]
+  exact hone _ (Classical.choose_spec hex).1 (Classical.choose_spec hex).2
+
+omit [DecidableEq X] in
+theorem slotHolding_eq_none {Yt : Finset (SlotContract branch q)} {b : B} {ℓ : Fin (q b)}
+    (h : ∀ u ∈ Yt, ¬ AtSlot u b ℓ) : slotHolding Yt b ℓ = none := by
+  have hex : ¬ ∃ t ∈ Yt, AtSlot t b ℓ := fun ⟨u, hu, hul⟩ => h u hu hul
+  simp only [slotHolding, hex, ↓reduceDIte]
+
 end MathlibExt.GameTheory.Matching.SlotSpecificPriorities
