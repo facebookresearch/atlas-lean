@@ -25,10 +25,6 @@ $$
 \qquad c_d(x)=x\left(1-\frac{1}{2\sqrt d}\right).
 $$
 
-## Proof sketch
-
-Choose a dyadic order large enough for the bounded depths and sparse cases. Keep that order fixed in a strong induction on $d$. The two smaller depths are $\lfloor d/2\rfloor$ and $\lceil d/2\rceil$. After truncating the signed partitions to bounded height, the two-block recurrence applies in the remaining range. The gain in the coefficients from the child depths to the parent absorbs the recurrence errors, leaving the displayed entropy and remainder budgets.
-
 ## Depends on
 
 - [Coordinate-fiber sweeps on the binary cube](../binary-sweep-step-law.md)
@@ -42,5 +38,5 @@ Choose a dyadic order large enough for the bounded depths and sparse cases. Keep
 ## Sources
 
 - [Comparator statement, sweep conventions and budgets](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SignedSweepMoment.lean#L119-L183); [documented scope and comparator link](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/238.md#L40-L61).
-- [`OAI.SignedSweeps.signed_occurrence_moment_bound_fixed` and `signed_occurrence_moment_bound`, proofs](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/UniformMoment.lean#L40-L146).
-- OpenAI, [*Signed tensor densities and diagram budgets for the Thorp shuffle*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Signed-tensor-densities-and-diagram-budgets-for-coordinate-sweeps-September-26-2026/paper.pdf), unrefereed preprint, Theorem 1.1 and its proof in §4.
+- [`OAI.SignedSweeps.signed_occurrence_moment_bound_fixed` and `signed_occurrence_moment_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/UniformMoment.lean#L40-L146); a proof has been claimed.
+- OpenAI, [*Signed tensor densities and diagram budgets for the Thorp shuffle*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Signed-tensor-densities-and-diagram-budgets-for-coordinate-sweeps-September-26-2026/paper.pdf), Theorem 1.1; a proof has been claimed in §4. The source is a preprint; no published version is listed.
