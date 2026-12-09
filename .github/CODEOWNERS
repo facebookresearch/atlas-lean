@@ -115,7 +115,6 @@
 /scripts/test_bump_cache_workflow.py              @akiezun @VivienCabannes @CharlesArnal
 /scripts/test_ci_build_trims.py                   @akiezun @VivienCabannes @CharlesArnal
 /scripts/test_ci_scope.py                         @akiezun @VivienCabannes @CharlesArnal
-/scripts/test_codex_workflow.py                   @akiezun @VivienCabannes @CharlesArnal
 /scripts/test_compiled_audit_native.py            @akiezun @VivienCabannes @CharlesArnal
 /scripts/test_declaration_collisions_native.py    @akiezun @VivienCabannes @CharlesArnal
 /scripts/test_formal_math_sync.py                 @akiezun @VivienCabannes @CharlesArnal

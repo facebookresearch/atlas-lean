@@ -934,7 +934,6 @@ grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
 # queue preflight, which follows this repository's own files), or have not been shown to read only
 # those.
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_diagnostics_scan.py -v
-python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_codex_workflow.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_merge_queue_checks.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v

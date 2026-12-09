@@ -45,8 +45,7 @@ change. Here is what the automation does along it:
    pull requests from forks, such as a first-time contributor's, wait for
    someone with write access to approve their workflow runs.
 2. **Someone else reviews it** against the
-   [review guide](../contributing/reviewing.md), as the figure shows. Someone
-   with write access can also ask the AI reviewer, Codex, for a review.
+   [review guide](../contributing/reviewing.md), as the figure shows.
 3. **It joins the merge queue.** Once it has the approvals it needs and its
    checks pass, someone with write access adds it to the queue
    ([How PRs merge](merging.md#how-prs-merge)). GitHub tests it once
@@ -77,7 +76,6 @@ change. Here is what the automation does along it:
 | Build cache | Saves the queue's build for the next pull requests | Every change to `main` | No |
 | Blueprint Pages | Builds and publishes the website | Every six hours on `main`, which can publish once its wiki build succeeds; on every pull request, where it builds the site only if the change can affect it, and never publishes | No |
 | Autoform index | Publishes the search index that AutoformBot reads | By hand | No |
-| Codex | Reviews a pull request with AI | When someone with write access comments `@codex` | Not as a check, but its change requests hold a pull request back |
 | Public references | Looks for private references that must not be published | Every pull request and merge group | Not yet: it is advisory |
 | Graph sync | Reports links and pages that a change leaves out of date | Every pull request and merge group | No: it only reports |
 | Check workflows | Checks the workflow files themselves | Pull requests that change `.github/` | No |
@@ -198,18 +196,9 @@ by hand. For one version of `main`, it builds the search index that
 it under a tag, a name pinned to a commit made on top of that version; `main`
 itself never changes.
 
-### The advisory checks and reviewers
+### The advisory checks
 
 None of these is a required check.
-
-**Codex** ([`codex.yml`](../../.github/workflows/codex.yml)) is an AI reviewer,
-which someone with write access calls by posting a comment that starts with
-`@codex`. On the pull requests it trusts, its review is a real GitHub approval
-or change request, and a change request also cancels the pull request's CI run
-in progress, since that version cannot merge as it is. On the others, such as
-pull requests from forks it does not trust, its review is only advice, since
-their text could try to steer an AI's verdict. Automatic reviews are switched
-off while its review budget is out.
 
 **Public references**
 ([`public-references.yml`](../../.github/workflows/public-references.yml)) reads

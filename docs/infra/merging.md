@@ -44,9 +44,8 @@ with `main` and the queued PRs, and declarations that a queued PR also adds.
 Codex's review job has reached no verdict on any pull request since 25 November
 2026, first because of a spending limit and then because of the size of its
 checkout, and Codex review is now retired: no pull request needs Codex's
-review. The Codex workflow (`.github/workflows/codex.yml`) is kept, so that it
-can be switched back on; until a maintainer changes this paragraph to do so,
-this paragraph applies. Each pull request needs an approval at its exact head, posted from an account attributable to a named
+review. The Codex workflow (`.github/workflows/codex.yml`) has been removed;
+until a maintainer changes this paragraph, this paragraph applies. Each pull request needs an approval at its exact head, posted from an account attributable to a named
 person (their own account, or an app or agent account whose approval names the
 maintainer who runs it; not a workflow's or other shared login), by a
 maintainer, someone with write access, an agent one of them runs, or a reviewer

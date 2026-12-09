@@ -56,10 +56,7 @@ skips the tool test suites of `scripts/test_scripts.sh`, whose tests read
 only scripts, workflows and the pins (`ATLAS_TOOL_TESTS`). Merge groups and
 pushes to `main` always run every required check, and all of its tests.
 
-The other checks are advisory. Codex does not run on merge groups, but a formal
-Codex change request can cancel the PR's CI run while it is still queued or
-running; if `build` is cancelled, CI must pass before the PR can be queued. A
-completed build is unaffected. `public-references` is configured to run on PRs
+The other checks are advisory. `public-references` is configured to run on PRs
 and merge groups, but stays advisory until the workflow governance described
 under [Public references](../contributing/public-references.md#before-the-check-is-required) is in place. `graph sync` is
 configured to run on every PR and merge group, without filters. It reports a
