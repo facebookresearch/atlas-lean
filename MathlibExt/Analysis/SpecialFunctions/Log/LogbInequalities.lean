@@ -13,43 +13,52 @@ Portions of this file are adapted from:
 Copyright (c) 2014 Tobias Nipkow. All rights reserved.
 Licensed under the BSD License.
 Authors: Tobias Nipkow
+
+`thys/Amortized_Complexity/Skew_Heap_Analysis.thy` (Archive of Formal Proofs, entry `Amortized Complexity`, https://isa-afp.org/entries/Amortized_Complexity.html):
+Copyright (c) 2014 Tobias Nipkow. All rights reserved.
+Licensed under the BSD License.
+Authors: Tobias Nipkow
 -/
 
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Tactic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
-# Logarithm lemmas
+# Logarithm inequalities for sums
 
-`Lemmas_log.thy` from the same AFP entry (used by the splay and
-pairing-heap analyses): `ld_sum_inequality`, `ld_ld_1_less`,
-`ld_le_2ld`, `ld_ld_less2`. Isabelle proves them via `powr`; here
-via `Real.logb_le_logb`.
+Inequalities comparing logarithms of positive reals with the
+logarithm of their sum:
+`ld_sum_inequality`, `ld_ld_1_less`, `ld_le_2ld`, `ld_ld_less2`,
+and the general-base inequality `plus_log_le_2log_plus`. Logarithms
+are Mathlib's `Real.logb`, and every statement gives the positivity
+or lower-bound hypotheses it needs.
 
-Source: the AFP entry `Amortized Complexity` (Tobias Nipkow,
-2014; BSD), `thys/Amortized_Complexity/Lemmas_log.thy`
-(https://isa-afp.org/entries/Amortized_Complexity.html), the
-base-2 logarithm lemmas of the entry's heap analyses. The lemmas
-are re-established in Lean with `Real.logb`; Isabelle-derived names
-are kept for traceability.
+References: T. Nipkow, "Amortized Complexity", Archive of Formal
+Proofs (2014, BSD), `thys/Amortized_Complexity/Lemmas_log.thy` and,
+for `plus_log_le_2log_plus`,
+`thys/Amortized_Complexity/Skew_Heap_Analysis.thy`
+(https://isa-afp.org/entries/Amortized_Complexity.html). Names follow
+the terminology of the cited formalization where that aids
+traceability.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-universe u
-
-namespace Cslib.Algorithms.Lean
-namespace Amortized
+namespace Real
 
 /- ## Log lemmas (`Lemmas_log.thy`, same AFP entry) -/
 
-/-- `ld_sum_inequality`: `log₂ x + log₂ y + 2 ≤ 2 log₂ (x + y)` for
-`x, y > 0`. Isabelle proves it via `4xy ≤ (x + y)²` and `powr`;
-here via `Real.logb_le_logb`. -/
+/-- For real numbers `x` and `y` with `0 < x` and `0 < y`,
+`Real.logb 2 x + Real.logb 2 y + 2 ≤ 2 * Real.logb 2 (x + y)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014, `Lemmas_log.thy`,
+`ld_sum_inequality`.) -/
 theorem ld_sum_inequality {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     Real.logb 2 x + Real.logb 2 y + 2 ≤ 2 * Real.logb 2 (x + y) := by
   have hxy : (0 : ℝ) < 4 * x * y := by positivity
@@ -68,14 +77,20 @@ theorem ld_sum_inequality {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
   rw [h1, h2] at hlog
   exact hlog
 
-/-- `ld_ld_1_less`: `1 + log₂ x + log₂ y < 2 log₂ (x + y)`. -/
+/-- For real numbers `x` and `y` with `0 < x` and `0 < y`,
+`1 + Real.logb 2 x + Real.logb 2 y < 2 * Real.logb 2 (x + y)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014, `Lemmas_log.thy`,
+`ld_ld_1_less`.) -/
 theorem ld_ld_1_less {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     1 + Real.logb 2 x + Real.logb 2 y < 2 * Real.logb 2 (x + y) := by
   have h := ld_sum_inequality hx hy
   linarith
 
-/-- `ld_le_2ld`: `log₂ (1 + x + y) ≤ 1 + log₂ (1 + x) + log₂ (1 + y)`
-for `x, y ≥ 0`. -/
+/-- For real numbers `x` and `y` with `0 ≤ x` and `0 ≤ y`,
+`Real.logb 2 (1 + x + y) ≤
+1 + Real.logb 2 (1 + x) + Real.logb 2 (1 + y)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014, `Lemmas_log.thy`,
+`ld_le_2ld`.) -/
 theorem ld_le_2ld {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     Real.logb 2 (1 + x + y) ≤ 1 + Real.logb 2 (1 + x) + Real.logb 2 (1 + y) := by
   have h1 : (1 : ℝ) + x + y ≤ (1 + x) * (1 + y) := by
@@ -90,8 +105,11 @@ theorem ld_le_2ld {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
   rw [hmul] at hlog
   linarith
 
-/-- `ld_ld_less2`: `1 + log₂ x + log₂ y ≤ 2 log₂ (x + y - 1)` for
-`x, y ≥ 2`. -/
+/-- For real numbers `x` and `y` with `2 ≤ x` and `2 ≤ y`,
+`1 + Real.logb 2 x + Real.logb 2 y ≤
+2 * Real.logb 2 (x + y - 1)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014, `Lemmas_log.thy`,
+`ld_ld_less2`.) -/
 theorem ld_ld_less2 {x y : ℝ} (hx : 2 ≤ x) (hy : 2 ≤ y) :
     1 + Real.logb 2 x + Real.logb 2 y ≤ 2 * Real.logb 2 (x + y - 1) := by
   have hx0 : (0 : ℝ) < x := by linarith
@@ -118,7 +136,17 @@ theorem ld_ld_less2 {x y : ℝ} (hx : 2 ≤ x) (hy : 2 ≤ y) :
   rw [h1, h2] at hlog
   exact hlog
 
+/-- For real numbers `b`, `x`, and `y` with `1 < b`, `0 < x`, and
+`0 < y`, `Real.logb b x + Real.logb b y ≤ 2 * Real.logb b (x + y)`.
+(T. Nipkow, "Amortized Complexity", AFP 2014,
+`Skew_Heap_Analysis.thy`, `plus_log_le_2log_plus`.) -/
+theorem plus_log_le_2log_plus {b x y : ℝ} (hb : 1 < b) (hx : 0 < x) (hy : 0 < y) :
+    Real.logb b x + Real.logb b y ≤ 2 * Real.logb b (x + y) := by
+  have h1 : Real.logb b x ≤ Real.logb b (x + y) := by
+    apply (Real.logb_le_logb hb hx (by linarith)).mpr; linarith
+  have h2 : Real.logb b y ≤ Real.logb b (x + y) := by
+    apply (Real.logb_le_logb hb hy (by linarith)).mpr; linarith
+  linarith
 
-end Amortized
 
-end Cslib.Algorithms.Lean
+end Real

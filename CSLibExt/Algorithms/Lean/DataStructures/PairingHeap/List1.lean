@@ -17,39 +17,54 @@ Authors: Tobias Nipkow
 
 module
 
-public import CSLibExt.Algorithms.Lean.DataStructures.PairingHeap.Basic
-public import CSLibExt.Algorithms.Lean.DataStructures.PairingHeap.PriorityQueue
+public import CSLibExt.Algorithms.Lean.DataStructures.PriorityQueueSpec
 public import Mathlib.Data.Multiset.AddSub
 public import Mathlib.Order.Bounds.Defs
-import Mathlib.Tactic
+import Mathlib.Data.List.Induction
+import Mathlib.Algebra.Order.Group.Multiset
+import Mathlib.Tactic.ByCases
+import Mathlib.Tactic.Cases
 
 /-!
-# Pairing heaps: Okasaki's list version (`Pairing_Heap_List1`)
+# Pairing heap with child lists and direct merge
 
-The second of the three pairing-heap variants in the AFP. Unlike the
-book version (`List2`), `merge` is direct (not via `link`), `pass2` is
-a left fold with `merge`, and `mergePairs` merges adjacent pairs
-directly. Correctness does not require the heap invariant for the
-operations themselves (`pheap` plays the role of `invar`).
+A heap is `Heap.empty` or `Heap.hp x hs`, where `x` is the label and
+`hs` is the list of child heaps. For linearly ordered labels, `merge`
+returns the other heap when either argument is `.empty`; for
+`.hp x hsx` and `.hp y hsy`, it returns `.hp x (.hp y hsy :: hsx)` if
+`x < y`, and `.hp y (.hp x hsx :: hsy)` otherwise. `insert x h` is
+`merge (.hp x []) h`.
 
-Includes the functional-correctness proof and the
-`Priority_Queue_Merge` specification in the locale's and the book's
-forms. The List1 amortized analyses (the direct `sum_ub` route, the
-tree-potential route, and the transfer from the Tree analysis) are
-not ported; `PairingHeap.Amortized` contains only the `List2` and
-`Tree` analyses.
+`pass1` merges adjacent pairs and leaves `[]` and a singleton list
+unchanged. `pass2` is the right fold with `merge` defined by
+`pass2 [] = .empty` and `pass2 (h :: hs) = merge h (pass2 hs)`.
+`mergePairs` maps `[]` to `.empty`, `[h]` to `h`, and
+`h1 :: h2 :: hs` to `merge (merge h1 h2) (mergePairs hs)`. Deletion
+is `delMin .empty = .empty` and
+`delMin (.hp x hs) = pass2 (pass1 hs)`, discarding `x`; `getMin` is
+`Option`-valued, with `none` on `.empty` and `some x` on `.hp x hs`.
 
-`getMin` is `Option`-valued: the book's `get_min` is partial on the
-empty heap.
+`pheap .empty` is `True`. `pheap (.hp x hs)` requires, for every
+child, that `x` be at most every element of that child's multiset
+and that the child satisfy `pheap`; it imposes no condition excluding
+empty children. Heap order is nevertheless assumed by the leastness
+results: `getMin_le` and `getMin_isLeast` both assume `pheap`.
 
-Source: the AFP entry `Pairing Heap` (Tobias Nipkow, 2016; BSD),
-`thys/Pairing_Heap/Pairing_Heap_List1.thy`
-(https://isa-afp.org/entries/Pairing_Heap.html), for the implementation
-and the correctness proof; the `List1` amortized analyses in
-`Pairing_Heap_List1_Analysis*.thy` are not adapted here (see above).
-Book: Ch. 23 §23.1 (pp. 257–264). The definitions and proofs are
-re-established in Lean; Isabelle-derived names are kept for traceability
-to those sources.
+This file proves `pass2 (pass1 hs) = mergePairs hs`; preservation of
+`pheap` by `merge`, `mergePairs`, `insert`, and `delMin` under the
+hypotheses stated for each theorem; multiset equations for `merge`,
+`insert`, `mergePairs`, and `delMin`; and membership, leastness, and
+definedness results for `getMin`. It also proves that the heap
+operations satisfy `PriorityQueueMergeSpec` and `PriorityQueueSpec`.
+No amortized complexity analysis is included.
+
+References: T. Nipkow, "Pairing Heap", Archive of Formal Proofs
+(2016, BSD), `thys/Pairing_Heap/Pairing_Heap_List1.thy`
+(https://isa-afp.org/entries/Pairing_Heap.html); T. Nipkow (ed.),
+*Functional Data Structures and Algorithms: A Proof Assistant
+Approach*, ACM Books, 2025, Chapter 23, §23.1 (pp. 257–264), for a
+textbook treatment of pairing heaps. Names follow the terminology of
+the cited formalization where that aids traceability.
 -/
 
 @[expose] public section
@@ -64,15 +79,17 @@ namespace List1
 
 variable {α : Type u}
 
-/-- The List1 heap type: `datatype 'a heap = Empty | Hp 'a ('a heap list)`.
-A nested inductive (like `List2.Hp`), so the size / multiset /
-heap-property functions recurse through `List.map` / `∀`, and induction
-uses the hand-rolled `Heap_ind` below. -/
+/-- A heap over `α : Type u`, with constructors `empty` and
+`hp x hs`, where `x : α` and `hs : List (Heap α)` is the list of child
+heaps. (T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `heap`.) -/
 inductive Heap (α : Type u) where
   | empty : Heap α
   | hp : α → List (Heap α) → Heap α
 
-/-- The size of a List1 heap (number of `hp` nodes). -/
+/-- The number of `hp` nodes in a heap, defined by
+`sizeHeap .empty = 0` and
+`sizeHeap (.hp x hs) = 1 + (hs.map sizeHeap).sum`. -/
 def sizeHeap : Heap α → ℕ
   | .empty => 0
   | .hp _ hs => 1 + (hs.map sizeHeap).sum
@@ -99,8 +116,9 @@ theorem sizeHeap_lt_of_mem {hs : List (Heap α)} {h : Heap α} (x : α)
   rw [sizeHeap_hp]
   omega
 
-/-- Strong induction on List1 heaps, by `sizeHeap` (same shape as
-`List2.Hp_ind`; Lean's `induction` does not support nested inductives). -/
+/-- Induction on heaps: for a predicate `P : Heap α → Prop`, if
+`P .empty` and, for every `x` and `hs`,
+`(∀ h' ∈ hs, P h') → P (.hp x hs)`, then `P h` for every heap `h`. -/
 theorem Heap_ind {P : Heap α → Prop}
     (empty : P .empty)
     (step : ∀ (x : α) (hs : List (Heap α)), (∀ h ∈ hs, P h) → P (.hp x hs))
@@ -128,7 +146,11 @@ theorem Heap_ind {P : Heap α → Prop}
         omega
   exact key (sizeHeap h) h le_rfl
 
-/-- AFP `mset_heap`. -/
+/-- The multiset of labels of a heap, defined by
+`msetHeap .empty = 0` and
+`msetHeap (.hp x hs) = {x} + (hs.map msetHeap).sum`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `mset_heap`.) -/
 def msetHeap : Heap α → Multiset α
   | .empty => 0
   | .hp x hs => {x} + (hs.map msetHeap).sum
@@ -138,7 +160,11 @@ theorem msetHeap_empty : msetHeap (Heap.empty : Heap α) = 0 := by simp [msetHea
 theorem msetHeap_hp (x : α) (hs : List (Heap α)) :
     msetHeap (.hp x hs) = {x} + (hs.map msetHeap).sum := by simp [msetHeap]
 
-/-- AFP `pheap` (on the heap type; `empty` maps to `True`). -/
+/-- Heap order for a linearly ordered `α`: `pheap .empty` is
+`True`, and `pheap (.hp x hs)` is
+`∀ h ∈ hs, (∀ y ∈ msetHeap h, x ≤ y) ∧ pheap h`. It imposes no
+condition excluding empty children. (T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `pheap`.) -/
 def pheap [LinearOrder α] : Heap α → Prop
   | .empty => True
   | .hp x hs => ∀ h ∈ hs, (∀ y ∈ msetHeap h, x ≤ y) ∧ pheap h
@@ -150,7 +176,8 @@ theorem pheap_hp [LinearOrder α] (x : α) (hs : List (Heap α)) :
     pheap (.hp x hs) ↔ ∀ h ∈ hs, (∀ y ∈ msetHeap h, x ≤ y) ∧ pheap h := by
   simp [pheap]
 
-/-- Membership in a summed list of multisets comes from one of the heaps. -/
+/-- For a list `hs` of heaps and a label `z`, if
+`z ∈ (hs.map msetHeap).sum`, then `∃ h ∈ hs, z ∈ msetHeap h`. -/
 theorem mem_msetHeap_map {hs : List (Heap α)} {z : α}
     (hz : z ∈ (hs.map msetHeap).sum) : ∃ h ∈ hs, z ∈ msetHeap h := by
   induction hs with
@@ -162,7 +189,11 @@ theorem mem_msetHeap_map {hs : List (Heap α)} {z : α}
     · obtain ⟨h', hh', hz'⟩ := ih hz
       exact ⟨h', List.mem_cons_of_mem _ hh', hz'⟩
 
-/-- `get_min` (List1 version): partial on `empty`, totalized to `Option`. -/
+/-- The `Option`-valued root label of a heap, defined by
+`getMin .empty = none` and `getMin (.hp x hs) = some x` for every
+`hs`. (T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `get_min`; the `none` case is the
+totalization here.) -/
 def getMin : Heap α → Option α
   | .empty => none
   | .hp x _ => some x
@@ -172,7 +203,11 @@ theorem getMin_empty : getMin (Heap.empty : Heap α) = none := rfl
 theorem getMin_hp (x : α) (hs : List (Heap α)) :
     getMin (.hp x hs) = some x := rfl
 
-/-- `merge` (List1 version): direct, not via `link`. -/
+/-- Direct merge for a linearly ordered `α`, defined by
+`merge .empty h = h`, `merge h .empty = h`, and
+`merge (.hp x hsx) (.hp y hsy) = if x < y then .hp x (.hp y hsy :: hsx)
+else .hp y (.hp x hsx :: hsy)`. (T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `merge`.) -/
 def merge [LinearOrder α] : Heap α → Heap α → Heap α
   | .empty, h => h
   | h, .empty => h
@@ -194,13 +229,19 @@ theorem merge_hp_hp_neg [LinearOrder α] {x y : α} {hsx hsy : List (Heap α)}
     merge (.hp x hsx) (.hp y hsy) = .hp y (.hp x hsx :: hsy) := by
   simp [merge, h]
 
-/-- `insert` (List1 version). -/
+/-- Insertion for a linearly ordered `α`, defined by
+`insert x h = merge (.hp x []) h`. (T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `insert`.) -/
 def insert [LinearOrder α] (x : α) (h : Heap α) : Heap α := merge (.hp x []) h
 
 theorem insert_eq [LinearOrder α] (x : α) (h : Heap α) :
     insert x h = merge (.hp x []) h := rfl
 
-/-- `pass1` (List1 version). -/
+/-- The adjacent-pair pass for a linearly ordered `α`, defined
+by `pass1 [] = []`, `pass1 [h] = [h]`, and
+`pass1 (h1 :: h2 :: hs) = merge h1 h2 :: pass1 hs`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `pass1`.) -/
 def pass1 [LinearOrder α] : List (Heap α) → List (Heap α)
   | h1 :: h2 :: hs => merge h1 h2 :: pass1 hs
   | hs => hs
@@ -212,7 +253,10 @@ theorem pass1_single [LinearOrder α] (h : Heap α) : pass1 [h] = [h] := rfl
 theorem pass1_cons2 [LinearOrder α] (h1 h2 : Heap α) (hs : List (Heap α)) :
     pass1 (h1 :: h2 :: hs) = merge h1 h2 :: pass1 hs := rfl
 
-/-- `pass2` (List1 version): a left fold with `merge`. -/
+/-- The right fold with `merge` for a linearly ordered `α`,
+defined by `pass2 [] = .empty` and
+`pass2 (h :: hs) = merge h (pass2 hs)`. (T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `pass2`.) -/
 def pass2 [LinearOrder α] : List (Heap α) → Heap α
   | [] => .empty
   | h :: hs => merge h (pass2 hs)
@@ -222,7 +266,11 @@ theorem pass2_nil [LinearOrder α] : pass2 ([] : List (Heap α)) = .empty := rfl
 theorem pass2_cons [LinearOrder α] (h : Heap α) (hs : List (Heap α)) :
     pass2 (h :: hs) = merge h (pass2 hs) := rfl
 
-/-- `merge_pairs` (List1 version). -/
+/-- Pair merging for a linearly ordered `α`, defined by
+`mergePairs [] = .empty`, `mergePairs [h] = h`, and
+`mergePairs (h1 :: h2 :: hs) = merge (merge h1 h2) (mergePairs hs)`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `merge_pairs`.) -/
 def mergePairs [LinearOrder α] : List (Heap α) → Heap α
   | [] => .empty
   | [h] => h
@@ -236,7 +284,10 @@ theorem mergePairs_single [LinearOrder α] (h : Heap α) : mergePairs [h] = h :=
 theorem mergePairs_cons2 [LinearOrder α] (h1 h2 : Heap α) (hs : List (Heap α)) :
     mergePairs (h1 :: h2 :: hs) = merge (merge h1 h2) (mergePairs hs) := rfl
 
-/-- `del_min` (List1 version). -/
+/-- Deletion of the root for a linearly ordered `α`, defined by
+`delMin .empty = .empty` and `delMin (.hp x hs) = pass2 (pass1 hs)`.
+The node label `x` is discarded. (T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `del_min`.) -/
 def delMin [LinearOrder α] : Heap α → Heap α
   | .empty => .empty
   | .hp _ hs => pass2 (pass1 hs)
@@ -246,18 +297,23 @@ theorem delMin_empty [LinearOrder α] : delMin (Heap.empty : Heap α) = .empty :
 theorem delMin_hp [LinearOrder α] (x : α) (hs : List (Heap α)) :
     delMin (.hp x hs) = pass2 (pass1 hs) := rfl
 
-/-- AFP `pass12_merge_pairs`: `pass2 (pass1 hs) = merge_pairs hs`. -/
+/-- For every list `hs` of heaps over a linearly ordered `α`,
+`pass2 (pass1 hs) = mergePairs hs`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `pass12_merge_pairs`.) -/
 theorem pass12_mergePairs [LinearOrder α] (hs : List (Heap α)) :
     pass2 (pass1 hs) = mergePairs hs := by
-  induction hs using List_pair_ind with
+  induction hs using List.twoStepInduction with
   | nil => rfl
-  | single h =>
+  | singleton h =>
     rw [pass1_single, pass2_cons, pass2_nil, merge_empty_right,
       mergePairs_single]
-  | cons2 h1 h2 hs ih =>
+  | cons_cons h1 h2 hs ih _ =>
     rw [pass1_cons2, pass2_cons, ih, mergePairs_cons2]
 
-/-- AFP `mset_heap_empty_iff`. -/
+/-- For every heap `h`, `msetHeap h = 0 ↔ h = .empty`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `mset_heap_empty_iff`.) -/
 theorem msetHeap_empty_iff (h : Heap α) : msetHeap h = 0 ↔ h = .empty := by
   cases h with
   | empty => simp [msetHeap_empty]
@@ -271,7 +327,10 @@ theorem msetHeap_empty_iff (h : Heap α) : msetHeap h = 0 ↔ h = .empty := by
     · intro hcontra
       simp at hcontra
 
-/-- AFP `pheap_merge`. -/
+/-- For heaps `h1` and `h2` over a linearly ordered `α`, if
+`pheap h1` and `pheap h2`, then `pheap (merge h1 h2)`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `pheap_merge`.) -/
 theorem pheap_merge [LinearOrder α] {h1 h2 : Heap α} (hp1 : pheap h1)
     (hp2 : pheap h2) : pheap (merge h1 h2) := by
   cases h1 with
@@ -316,15 +375,18 @@ theorem pheap_merge [LinearOrder α] {h1 h2 : Heap α} (hp1 : pheap h1)
             exact le_trans (le_of_not_gt hc) hxz
         · exact hp2' h hh
 
-/-- AFP `pheap_merge_pairs`. -/
+/-- For a list `hs` of heaps over a linearly ordered `α`, if
+`∀ h ∈ hs, pheap h`, then `pheap (mergePairs hs)`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `pheap_merge_pairs`.) -/
 theorem pheap_mergePairs [LinearOrder α] {hs : List (Heap α)}
     (hall : ∀ h ∈ hs, pheap h) : pheap (mergePairs hs) := by
-  induction hs using List_pair_ind with
+  induction hs using List.twoStepInduction with
   | nil => simp [mergePairs, pheap]
-  | single h =>
+  | singleton h =>
     rw [mergePairs_single]
     exact hall h List.mem_cons_self
-  | cons2 h1 h2 hs ih =>
+  | cons_cons h1 h2 hs ih _ =>
     rw [mergePairs_cons2]
     apply pheap_merge _ (ih (fun h hh =>
       hall h (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hh))))
@@ -332,15 +394,19 @@ theorem pheap_mergePairs [LinearOrder α] {hs : List (Heap α)}
     · exact hall h1 (by simp)
     · exact hall h2 (by simp)
 
-/-- AFP `pheap_insert`. -/
+/-- For a label `x` and a heap `h` over a linearly ordered `α`,
+if `pheap h`, then `pheap (insert x h)`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `pheap_insert`.) -/
 theorem pheap_insert [LinearOrder α] {x : α} {h : Heap α} (hp : pheap h) :
     pheap (insert x h) := by
   rw [insert_eq]
   apply pheap_merge _ hp
   simp [pheap]
 
-/-- AFP `pheap_del_min` (via `pass12_merge_pairs` and
-`pheap_merge_pairs`, as in the AFP). -/
+/-- For a heap `h` over a linearly ordered `α`, if `pheap h`,
+then `pheap (delMin h)`. (T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `pheap_del_min`.) -/
 theorem pheap_delMin [LinearOrder α] {h : Heap α} (hp : pheap h) :
     pheap (delMin h) := by
   cases h with
@@ -352,7 +418,10 @@ theorem pheap_delMin [LinearOrder α] {h : Heap α} (hp : pheap h) :
     have hp' := (pheap_hp x hs).mp hp
     exact (hp' h hh).2
 
-/-- AFP `mset_merge`. -/
+/-- For every two heaps `h1` and `h2` over a linearly ordered
+`α`, `msetHeap (merge h1 h2) = msetHeap h1 + msetHeap h2`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `mset_merge`.) -/
 theorem mset_merge [LinearOrder α] (h1 h2 : Heap α) :
     msetHeap (merge h1 h2) = msetHeap h1 + msetHeap h2 := by
   cases h1 with
@@ -369,25 +438,32 @@ theorem mset_merge [LinearOrder α] (h1 h2 : Heap α) :
         simp only [msetHeap_hp, List.map_cons, List.sum_cons]
         ac_rfl
 
-/-- AFP `mset_insert`. -/
+/-- For every label `a` and heap `h` over a linearly ordered
+`α`, `msetHeap (insert a h) = {a} + msetHeap h`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `mset_insert`.) -/
 theorem mset_insert [LinearOrder α] (a : α) (h : Heap α) :
     msetHeap (insert a h) = {a} + msetHeap h := by
   rw [insert_eq, mset_merge]
   simp [msetHeap]
 
-/-- AFP `mset_merge_pairs`: the multiset of `merge_pairs hs` is the sum
-of the multisets of the heaps in `hs`. -/
+/-- For every list `hs` of heaps over a linearly ordered `α`,
+`msetHeap (mergePairs hs) = (hs.map msetHeap).sum`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `mset_merge_pairs`.) -/
 theorem mset_mergePairs [LinearOrder α] (hs : List (Heap α)) :
     msetHeap (mergePairs hs) = (hs.map msetHeap).sum := by
-  induction hs using List_pair_ind with
+  induction hs using List.twoStepInduction with
   | nil => simp [mergePairs, msetHeap]
-  | single h => simp [mergePairs]
-  | cons2 h1 h2 hs ih =>
+  | singleton h => simp [mergePairs]
+  | cons_cons h1 h2 hs ih _ =>
     rw [mergePairs_cons2, mset_merge, mset_merge, ih]
     simp only [List.map_cons, List.sum_cons]
     ac_rfl
 
-/-- AFP `get_min_in`. -/
+/-- For a heap `h` and a label `x`, if `getMin h = some x`,
+then `x ∈ msetHeap h`. (T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `get_min_in`.) -/
 theorem getMin_mem (h : Heap α) (x : α) (hx : getMin h = some x) :
     x ∈ msetHeap h := by
   cases h with
@@ -397,7 +473,10 @@ theorem getMin_mem (h : Heap α) (x : α) (hx : getMin h = some x) :
     subst hx
     simp [msetHeap]
 
-/-- AFP `get_min_min`. -/
+/-- For a heap `h` and labels `x` and `y` over a linearly
+ordered `α`, if `getMin h = some x`, `pheap h`, and
+`y ∈ msetHeap h`, then `x ≤ y`. (T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `get_min_min`.) -/
 theorem getMin_le [LinearOrder α] (h : Heap α) (x y : α) (hx : getMin h = some x)
     (hp : pheap h) (hy : y ∈ msetHeap h) : x ≤ y := by
   cases h with
@@ -415,8 +494,10 @@ theorem getMin_le [LinearOrder α] (h : Heap α) (x y : α) (hx : getMin h = som
     · obtain ⟨h', hh', hzm⟩ := mem_msetHeap_map hy
       exact (hp' h' hh').1 y hzm
 
-/-- The `IsLeast` form of the AFP's `get_min` lemma
-(`get_min h = Min_mset (mset_heap h)`). -/
+/-- For a heap `h` and a label `x` over a linearly ordered `α`,
+if `getMin h = some x` and `pheap h`, then
+`IsLeast {y | y ∈ msetHeap h} x`. (T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`.) -/
 theorem getMin_isLeast [LinearOrder α] (h : Heap α) (x : α)
     (hx : getMin h = some x) (hp : pheap h) :
     IsLeast {y | y ∈ msetHeap h} x := by
@@ -424,15 +505,19 @@ theorem getMin_isLeast [LinearOrder α] (h : Heap α) (x : α)
   intro y hy
   exact getMin_le h x y hx hp hy
 
-/-- `getMin` is defined on every nonempty heap: the definedness clause
-of the `Priority_Queue_Merge` specifications. -/
+/-- For a heap `h`, if `msetHeap h ≠ 0`, then
+`∃ x, getMin h = some x`. No heap-order hypothesis is assumed. -/
 theorem getMin_defined (h : Heap α) (hne : msetHeap h ≠ 0) :
     ∃ x, getMin h = some x := by
   cases h with
   | empty => simp [msetHeap] at hne
   | hp x hs => exact ⟨x, rfl⟩
 
-/-- AFP `mset_del_min`. -/
+/-- For a heap `h` and a label `x` over a linearly ordered `α`,
+if `getMin h = some x`, then
+`msetHeap (delMin h) = msetHeap h - {x}`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `mset_del_min`.) -/
 theorem mset_delMin [LinearOrder α] {h : Heap α} {x : α}
     (hx : getMin h = some x) :
     msetHeap (delMin h) = msetHeap h - {x} := by
@@ -444,14 +529,20 @@ theorem mset_delMin [LinearOrder α] {h : Heap α} {x : α}
     rw [delMin_hp, pass12_mergePairs, mset_mergePairs, msetHeap_hp,
       Multiset.singleton_add, Multiset.sub_singleton, Multiset.erase_cons_head]
 
-/-- `is_empty` of the `Priority_Queue` locale for the List1 variant:
-`λh. h = empty` in the AFP interpretation. -/
+/-- The emptiness predicate: `isEmpty h` is `h = .empty`.
+(T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, `pairing: Priority_Queue_Merge`.) -/
 def isEmpty : Heap α → Prop := fun h => h = .empty
 
-/-- The `Priority_Queue_Merge` specification for the List1 variant, in the
-Isabelle locale's form (`pairing: Priority_Queue_Merge` in
-`Pairing_Heap_List1.thy`), with `invar = pheap` and `mset = mset_heap`,
-plus the definedness clause. -/
+/-- `PriorityQueueMergeSpec` holds for a linearly ordered `α`
+on the carrier `Heap α`, with empty heap `Heap.empty`, emptiness
+predicate `isEmpty`, operations `merge`, `insert`, `delMin`, and
+`getMin`, invariant `pheap`, and abstraction `msetHeap`. The
+specification includes the definedness clause
+`∀ q, pheap q → msetHeap q ≠ 0 → ∃ x, getMin q = some x`.
+(T. Nipkow, "Pairing Heap", AFP 2016, `Pairing_Heap_List1.thy`,
+`pairing: Priority_Queue_Merge`; the definedness clause is derived
+here.) -/
 theorem priority_queue_merge_locale [LinearOrder α] :
     PriorityQueueMergeSpec (Heap.empty : Heap α) isEmpty merge insert delMin getMin
       pheap msetHeap := by
@@ -478,9 +569,18 @@ theorem priority_queue_merge_locale [LinearOrder α] :
   · intro h1 h2 hp1 hp2
     exact pheap_merge hp1 hp2
 
-/-- The `Priority_Queue_Merge` specification for the List1 variant in the
-book's form (Chapter 14, Figures 14.1–14.2): the book's 9 properties,
-no `is_empty`, plus the definedness clause. -/
+/-- `PriorityQueueSpec` holds for a linearly ordered `α` on the
+carrier `Heap α`, with empty heap `Heap.empty`, operations `merge`,
+`insert`, `delMin`, and `getMin`, invariant `pheap`, abstraction
+`msetHeap`, and no emptiness-predicate argument. The specification
+includes the definedness clause
+`∀ q, pheap q → msetHeap q ≠ 0 → ∃ x, getMin q = some x`.
+(T. Nipkow (ed.), *Functional Data Structures and Algorithms: A
+Proof Assistant Approach*, ACM Books, 2025, Chapter 14,
+Figures 14.1–14.2, for the specification apart from the definedness
+clause; T. Nipkow, "Pairing Heap", AFP 2016,
+`Pairing_Heap_List1.thy`, for the operations and correctness facts.
+The definedness clause is derived here.) -/
 theorem priority_queue_merge_book [LinearOrder α] :
     PriorityQueueSpec (Heap.empty : Heap α) merge insert delMin getMin pheap
       msetHeap := by
