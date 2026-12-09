@@ -15,8 +15,10 @@
 /scripts/                                         @akiezun @VivienCabannes @CharlesArnal
 #
 # The ATLAS wiki, its tooling (the site and card scripts included) and the
-# graph data.
+# graph data. The wiki's folder is blueprint/ until it moves to graph/; both are
+# listed until the pull requests made before the move have drained.
 /blueprint/                                       @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/graph/                                           @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/graph/generate_wiki.py                   @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/graph/sync_wiki.py                       @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/graph/graph_batch.py                     @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
@@ -96,6 +98,7 @@
 /scripts/check_lake_surface.py                    @akiezun @VivienCabannes @CharlesArnal
 /scripts/checks/check_public_references.py        @akiezun @VivienCabannes @CharlesArnal
 /scripts/ci_scope.py                              @akiezun @VivienCabannes @CharlesArnal
+/scripts/graph/graph_folder.py                    @akiezun @VivienCabannes @CharlesArnal
 /scripts/checks/list_v2_modules.sh                @akiezun @VivienCabannes @CharlesArnal
 /scripts/graph/next_task.py                       @akiezun @VivienCabannes @CharlesArnal
 /scripts/metrics/pipeline_health.py               @akiezun @VivienCabannes @CharlesArnal
@@ -109,6 +112,7 @@
 /scripts/checks/test_compiled_audit_native.py     @akiezun @VivienCabannes @CharlesArnal
 /scripts/checks/test_declaration_collisions_native.py @akiezun @VivienCabannes @CharlesArnal
 /scripts/landing/test_merge_queue_checks.py       @akiezun @VivienCabannes @CharlesArnal
+/scripts/graph/test_graph_folder.py               @akiezun @VivienCabannes @CharlesArnal
 /scripts/graph/test_next_task.py                  @akiezun @VivienCabannes @CharlesArnal
 /scripts/metrics/test_pipeline_health.py          @akiezun @VivienCabannes @CharlesArnal
 /scripts/checks/test_public_reference_workflow.py @akiezun @VivienCabannes @CharlesArnal
