@@ -33,8 +33,7 @@ positive outcome standard errors `se` and a supplied tuning parameter `λ > 0`,
 is a triple `(θ̂, θ̂₀, θ̂IVW)` whose slope and variant-specific intercepts
 jointly globally minimize
 `(∑ j, (bY j - θ₀ j - θ * bX j)² / se j²) + λ * (∑ j, |θ₀ j|)`
-over all `θ : ℝ` and `θ₀ : ι → ℝ`. Each intercept models the variant's direct
-(pleiotropic) effect on the outcome. The reported estimate `θ̂IVW` is the
+over all `θ : ℝ` and `θ₀ : ι → ℝ`. The reported estimate `θ̂IVW` is the
 separate `ivw` refit using exactly the variants with `θ̂₀ j = 0`.
 A fitted zero intercept is the inclusion rule for this refit; it does not certify
 instrument validity or guarantee that most fitted intercepts are zero.
