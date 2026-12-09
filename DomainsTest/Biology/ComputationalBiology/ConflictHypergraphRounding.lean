@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.ConflictHypergraphRounding
+public import Domains.Biology.ComputationalBiology.ConflictHypergraphRounding
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -19,10 +19,10 @@ import Mathlib.Tactic.NormNum
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.ConflictHypergraphRounding
+namespace DomainsTest.Biology.ComputationalBiology.ConflictHypergraphRounding
 
 open Cslib.Algorithms.Lean.Approximation.HypergraphThresholdVertexCover
-open Domains.Biology.Bioinformatics.ConflictHypergraphRounding
+open Domains.Biology.ComputationalBiology.ConflictHypergraphRounding
 
 private abbrev Site := Fin 2 × Fin 3
 private def rows : Finset (Fin 2) := {0, 1}
@@ -85,4 +85,4 @@ example : ∃ (o d : Finset (Finset (Fin 3) × Finset (Fin 3))) (w : Fin 3 × Fi
   rw [hcost, hLP, hmin]
   norm_num
 
-end DomainsTest.Biology.Bioinformatics.ConflictHypergraphRounding
+end DomainsTest.Biology.ComputationalBiology.ConflictHypergraphRounding
