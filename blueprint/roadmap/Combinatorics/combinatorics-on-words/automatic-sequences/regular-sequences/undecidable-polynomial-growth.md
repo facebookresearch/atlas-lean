@@ -20,12 +20,6 @@ The question is whether there exists a positive exponent whose upper bound fails
 - [Testing matrix digit products entry by entry](entrywise-matrix-decisions.md)
 - [Passing from a power of the base to the base](power-base-descent.md)
 
-## Proof outline
-
-Start with a pair of rational matrices. Use a power $K=k^r\ge 3$ so that digit zero can carry the zero matrix and two nonzero digits can carry the pair, even when $k=2$. Repeat a generator for any remaining digits. By the joint spectral radius criterion, the radius is at most one exactly when the norm of the base-$K$ digit product is $O(n^\varepsilon)$ for every $\varepsilon>0$.
-
-The fixed entries of the product are regular scalar sequences. Test each entry and its negative, converting their rational representations from base $K$ to base $k$ without changing the index $n$. All tests must answer **no** to at least polynomial growth exactly when all entries in absolute value, hence the matrix norm, satisfy every positive-power upper bound. This would decide whether the original pair has joint spectral radius at most one.
-
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §3.3, Theorem F and its proof, Lemma 3.4 and Corollary G; for passage from a power base to the fixed base, see the proof of Theorem B. The opening of §3.3 cites Allouche and Shallit, Theorem 2.10, for the polynomial upper bound.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §3.3, Theorem F and its proof, Lemma 3.4 and Corollary G; for passage from a power base to the fixed base, see the proof of Theorem B. The opening of §3.3 cites Allouche and Shallit, Theorem 2.10, for the polynomial upper bound.
