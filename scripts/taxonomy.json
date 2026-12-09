@@ -25992,7 +25992,7 @@
   "WantedExt/Biology/GeometricIntergapLengthsWanted": {"to": "Biology/molecular-evolution", "title": "Neutral indel model"},
   "WantedExt/Biology/GerminalCenterAffinityExclusionWanted": {"to": "Biology/physiology/hematopoietic-and-cellular-homeostasis", "title": "Lymphocyte clonal selection and memory"},
   "WantedExt/Biology/GlobalDeterminantCriterionWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Multistationarity of extended and semi-open networks", "folder": "multistationarity-of-extended-and-semi-open-networks"},
-  "WantedExt/Biology/GlucocorticoidReceptorWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
+  "Domains/Biology/Physiology/GlucocorticoidReceptor": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
   "WantedExt/Biology/GluedReactionNetworksWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/GoldenshlugerLepskiPoissonWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/GoodwinOperonWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Operon dynamics with state-dependent delays"},
