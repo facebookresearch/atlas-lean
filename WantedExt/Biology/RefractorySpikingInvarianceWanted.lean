@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.NeuralComputabilityWanted
+public import Domains.Biology.Neuroscience.NeuralComputability
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Mathlib.Data.Fintype.Pi
