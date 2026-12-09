@@ -17,6 +17,10 @@ This is Zudilin's 2001 finite-set theorem; its conclusion is a disjunction, not 
 
 ## Proof depends on
 
+- [The zeta series at integers $k \ge 2$](zeta-series-at-integers.md)
+- [Zudilin's well-poised derivative linear forms in odd zeta values](hypergeometric-linear-forms/zudilin-well-poised-derivative-forms.md)
+- [Zudilin's saddle-point criterion for odd zeta values](hypergeometric-linear-forms/zudilin-saddle-point-criterion.md)
+
 ## Expansion
 
 The rational-function construction and denominator and asymptotic estimates below are the prerequisites to separate in an expansion.

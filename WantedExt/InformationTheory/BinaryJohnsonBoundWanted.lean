@@ -29,7 +29,7 @@ when `β < α ^ 2`, `s ≤ (1 - β) / (α ^ 2 - β)`.
 In particular, if a binary encoder has relative distance at least `1 / 2 - ε`, then every
 word has at most `1 / (2 * δ ^ 2)` distinct codewords within relative distance `1 / 2 - δ`,
 where `0 ≤ ε`, `0 < δ`, and `Real.sqrt ε ≤ δ`. Codewords are counted in the image of the
-encoder. The positive-`δ` condition makes the reciprocal bound meaningful.
+encoder.
 
 Sources: V. Guruswami, *Algorithmic Results in List Decoding* (2006), Section 3.1,
 Theorem 3.1 and Corollary 3.2, binary case; S. Arora and B. Barak, *Computational Complexity:

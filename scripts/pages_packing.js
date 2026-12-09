@@ -1,7 +1,7 @@
 // Opens the pages that the GitHub Pages copy of the site stores gzipped: the pages under mathlib/ and roadmap/
-// (scripts/pack_pages_site.py, docs/BLUEPRINT.md), and inflates the data of the map and the explorer that it stores
-// gzipped. GitHub Pages serves a stored .gz file as application/gzip, without Content-Encoding, so the browser does
-// not inflate it. The site serves this script as javascripts/pages-packing.js.
+// (scripts/pack_pages_site.py, docs/BLUEPRINT.md), and inflates the data of the map and the explorer, and the
+// explorer's catalog, that it stores gzipped. GitHub Pages serves a stored .gz file as application/gzip, without
+// Content-Encoding, so the browser does not inflate it. The site serves this script as javascripts/pages-packing.js.
 //
 // - At the address of each stored page, a small page loads this script with the page's place in data-packed:
 //   FILE,AT,SIZE,TRAILER, where FILE is a bundle of the page's folder (packed-N.bin), the folder's pages gzipped one
@@ -12,18 +12,24 @@
 //   page of the copy before bundles names its page's own stored file, PAGE.gz, in data-packed-page instead: the
 //   script fetches and opens that file whole.
 // - A small page may come from the browser's cache, from the copy before the bundle the script fetches, and name
-//   another place than the bundle now has. When the member does not check, or the fetch or the inflating fails, the
-//   script fetches the small page once more, past the cache, and opens the page from the place it names then; only
-//   if that fails too does it say why. It never opens another page than the one at the address.
+//   another place than the bundle now has, or the bundle may come from the cache, from the copy before the small
+//   page. When the member does not check, or the fetch or the inflating fails, the script fetches the small page once
+//   more, past the cache, and the member it names then, past the cache too; only if that fails too does it say why.
+//   It never opens another page than the one at the address. Pages load the script as pages-packing.js?v=3, a
+//   version that changes with the small page's format and with the files the script answers with, so that a new
+//   copy never runs an older cached script.
 // - The explorer and the project map fetch the pages they show, and their data: the map's under
 //   dependencies/map/data/, but its index.json, and the explorer's under dependencies/scopes/ and
-//   dependencies/chapters/, which is stored as FILE.gz with nothing at its address. Every page that runs either
-//   loads this script first, and the script answers a fetch of a stored file with the inflated file: for a page, it
-//   fetches the small page at the page's address and then the member it names, as above. The answer has no URL of
-//   its own, so the explorer reads the file as the one it asked for. A fetch of a stored data file at its stored
-//   address, FILE.gz, as the copy's dependencies/index.json names the explorer's data, is answered the same way. In a
-//   browser without DecompressionStream, a fetch of a stored data file fails and says why. Every other request goes to
-//   the browser's fetch as it came, unread.
+//   dependencies/chapters/, which is stored as FILE.gz with nothing at its address, and the explorer's catalog,
+//   dependencies/index.json, stored as dependencies/index.json.gz with only a note at its address. Every page that
+//   runs either loads this script first, and the script answers a fetch of a stored file with the inflated file: for
+//   a page, it fetches the small page at the page's address and then the member it names, as above. The answer has no
+//   URL of its own, so the explorer reads the file as the one it asked for, and hashes the catalog's inflated bytes,
+//   which dependencies/wiki-links.json names. A fetch of a stored data file at its stored address, FILE.gz, as the
+//   copy's catalog names the explorer's data, is answered the same way. Where the copy has no
+//   dependencies/index.json.gz, as a copy made before the catalog was stored gzipped, the catalog is read at its own
+//   address, as it is. In a browser without DecompressionStream, a fetch of a stored data file fails and says why.
+//   Every other request goes to the browser's fetch as it came, unread.
 (function () {
   "use strict";
   var script = document.currentScript;
@@ -127,13 +133,14 @@
     });
   }
 
-  // The same rules as pack_pages_site.py's is_packed and is_data, on a path below the site's root.
+  // The same rules as pack_pages_site.py's is_packed and is_fetched, on a path below the site's root: the stored
+  // pages, and the stored files the map and the explorer fetch, their data and the explorer's catalog.
   function isPacked(path) {
     return /^(?:mathlib|roadmap)\/.+\.html$/.test(path);
   }
-  function isData(path) {
+  function isFetched(path) {
     return /^dependencies\/(?:map\/data|scopes|chapters)\/.*\.json$/.test(path) &&
-      path !== "dependencies/map/data/index.json";
+      path !== "dependencies/map/data/index.json" || path === "dependencies/index.json";
   }
 
   if (typeof window.fetch === "function" && !window.fetch.pagesPacking) {
@@ -150,19 +157,19 @@
       }
       path = url.pathname.slice(root.pathname.length);
       if (/\/$/.test(path)) path += "index.html";
-      if (/\.json\.gz$/.test(path) && isData(path.slice(0, -3))) path = path.slice(0, -3);
+      if (/\.json\.gz$/.test(path) && isFetched(path.slice(0, -3))) path = path.slice(0, -3);
       if (method !== "GET" || url.origin !== root.origin || url.pathname.indexOf(root.pathname) !== 0 ||
-          !(isPacked(path) || isData(path))) {
+          !(isPacked(path) || isFetched(path))) {
         return fetch.apply(window, arguments);
       }
       if (!inflates) {
-        if (!isData(path)) return fetch.apply(window, arguments);
+        if (!isFetched(path)) return fetch.apply(window, arguments);
         return Promise.reject(new TypeError(
           "This file is stored compressed, and this browser cannot open it: it lacks DecompressionStream"));
       }
-      var type = isData(path) ? "application/json; charset=utf-8" : "text/html; charset=utf-8";
+      var type = isFetched(path) ? "application/json; charset=utf-8" : "text/html; charset=utf-8";
       var file = new URL(root.href);
-      file.pathname = root.pathname + path + (isData(path) ? ".gz" : "");
+      file.pathname = root.pathname + path + (isFetched(path) ? ".gz" : "");
       file.search = url.search;
       // A stored file is never redirected, and a redirect could lead outside the site.
       var asked, request;
@@ -172,8 +179,16 @@
       } catch (error) {
         return fetch.apply(window, arguments);
       }
-      if (isData(path)) {
+      if (isFetched(path)) {
         return fetch.call(window, request).then(function (response) {
+          // A copy from before the catalog was stored gzipped has it plain at its address: read it there, as it is,
+          // past the cache, so that a copy whose stored catalog is missing gives its note, never an older catalog.
+          if (response.status === 404 && path === "dependencies/index.json") {
+            var plain = new URL(file.href);
+            plain.pathname = root.pathname + path;
+            return fetch.call(window, new Request(new Request(plain.href, asked),
+                                                  {redirect: "error", cache: "no-cache"}));
+          }
           if (!response.ok) return response;
           return new Response(inflated(response), {headers: {"Content-Type": type}});
         });
@@ -192,7 +207,7 @@
               return new Response(text, {status: response.status, statusText: response.statusText,
                                          headers: response.headers});
             }
-            return open(found, file.href, asked).then(answer);
+            return open(found, file.href, fresh ? new Request(asked, {cache: "no-cache"}) : asked).then(answer);
           });
         });
       };
@@ -239,7 +254,7 @@
         return response.text();
       }).then(function (small) {
         var found = named(small);
-        return found ? open(found, address, init) : small;
+        return found ? open(found, address, {credentials: "same-origin", cache: "no-cache"}) : small;
       });
   }).then(function (text) {
     var anchor = "";
