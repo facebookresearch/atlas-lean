@@ -10,7 +10,7 @@ Four people enter a study. Two have a recorded event and two leave follow-up wit
 
 ### 1. Who is studied, and what will be observed?
 
-Two workplaces ask: *Among eligible workers who start a shift schedule, what proportion report a first headache that interrupts a usual activity within 28 days?* Start with the [population contract](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/populations-undergraduate.md#1-population-contract). An estimand is the quantity we want, not the number we happen to record. A person is the study unit; their 28 daily forms are not 28 people.
+Two workplaces ask: *Among eligible workers who start a shift schedule, what proportion report a first headache that interrupts a usual activity within 28 days?* Start with the [population contract](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/populations-undergraduate.md#1-population-contract). An estimand is the quantity we want, not the number we happen to record. A person is the study unit; their 28 daily forms are not 28 people.
 
 **Design exercise, before looking at counts.** Write down eligibility, day zero, the event rule, the window, the numerator and the denominator. How would you handle two reports from the same person, a report on day 29, and an unanswered form? How would the interpretation change if the schedules were randomly assigned rather than simply recorded?
 

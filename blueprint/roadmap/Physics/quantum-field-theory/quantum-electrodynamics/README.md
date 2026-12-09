@@ -43,7 +43,7 @@ This fixed-order cancellation is neither an all-orders Ward identity nor a nonpe
 
 ## Further reading
 
-For Feynman’s papers and their locators, use the [Feynman QED/QCD guide](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/physics-feynman-qed-qcd.md). The other fixed-order topics in this folder are:
+For Feynman’s papers and their locators, use the [Feynman QED/QCD guide](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/physics-feynman-qed-qcd.md). The other fixed-order topics in this folder are:
 
 - [Feynman's positive-frequency delta function](feynman-delta-plus-function.md)
 - [Feynman's pole prescription sends positive energies forward and negative energies backward in time](feynman-pole-prescription.md)
