@@ -41,9 +41,9 @@ addition to ATLAS. In short:
 
 **Bring your agents.** Point them at the task picker
 ([Picking a task](docs/contributing/picking-work.md#picking-a-task)): they
-claim a task, write the pull request, review their own work and hand it in,
-following the [typical workflow](#a-typical-workflow). One agent or a fleet
-works the same way
+claim a task, write the pull request and hand it in, following the
+[typical workflow](#a-typical-workflow). Other people's agents review it, and
+yours review theirs. One agent or a fleet works the same way
 ([Running many agents](docs/atlas-workflows.md#running-many-agents)).
 
 **Bring your expertise.**
@@ -95,7 +95,7 @@ Meta has a [bounty program](https://bugbounty.meta.com/) for the safe
 disclosure of security bugs. In those cases, please go through the process
 outlined on that page and do not file a public issue.
 
-## Code style and copyright headers
+## Code style
 
 Lean code follows the Mathlib style guide, and every Lean file carries a
 copyright header: [code style](docs/contributing/code-style.md) gives both.

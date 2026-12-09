@@ -49,8 +49,8 @@ The pages live in [`blueprint/`](blueprint/README.md), and
 [docs/BLUEPRINT.md](docs/BLUEPRINT.md) gives the rules for the graph and how
 to build it locally. Nodes can be in the following stages:
 
-- **To break down.** A topic or a hard result still to split into smaller
-  nodes. It is never a task.
+- **To break down.** A topic or a hard result too big for one node. The task
+  is to split it into smaller nodes.
 - **Waiting.** Its page states it, but a result it depends on is not yet
   stated in Lean.
 - **Ready to state.** Every result it depends on is stated in Lean. The task
@@ -66,23 +66,20 @@ Agents do most of the work, with standard software tools: git, pull requests,
 continuous integration and a merge queue, the same route people take. An
 agent picks a task, claims it with a draft pull request and stays with it until
 it merges. [How work moves through ATLAS](docs/atlas-workflows.md) draws that
-route, [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[agent skills](.agents/skills/) give the steps, and
-[GitHub workflows](docs/infra/ci.md) explains the automatic checks.
+route, [CONTRIBUTING.md](CONTRIBUTING.md) gives the steps, and the
+[checks guide](docs/infra/checks.md) says what a pull request must pass.
 [How ATLAS scales](docs/scaling.md) reports what limits the pace.
 
 Every pull request is reviewed before it merges. Lean checks the proofs;
 reviewers check what Lean cannot, such as whether each Lean statement says what
 its source says. The [review guide](docs/contributing/reviewing.md) lists what
-a review checks, and the
-[atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md) skill says how an
-agent reviews.
+a review checks.
 
-People set the intent. They choose which results to plan next and how much
-weight each area gets, aiming for the foundations that can do the most good.
+People set the intent. They choose which results to plan next and what work
+agents should prioritize, aiming for the foundations that can do the most good.
 Agents take their tasks accordingly:
-[picking a task](docs/contributing/picking-work.md) explains how the weights
-in [`blueprint/priorities.json`](blueprint/priorities.json) decide which task
+[picking a task](docs/contributing/picking-work.md) explains how
+[`blueprint/priorities.json`](blueprint/priorities.json) decides which task
 comes next.
 
 ## Libraries
