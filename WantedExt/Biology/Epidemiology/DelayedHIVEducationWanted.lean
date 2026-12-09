@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.DelayedHIVEducation
+public import Domains.Biology.Epidemiology.DelayedHIVEducationNonnegOfInPhaseSet
 
 /-!
 # Positivity, permanence and endemic stability of the delayed HIV/AIDS model
@@ -18,13 +19,11 @@ The delayed HIV/AIDS model with education campaigns of Denu, Ngoma and Salako (2
 equilibria, the endemic equilibrium function `G`, the characteristic function and linear
 stability, the phase set `𝒳_u`, the threshold results for the disease-free equilibrium and the
 eventual upper bound on the infected class are in
-`Domains.Biology.Epidemiology.DelayedHIVEducation`. The statements in this module are the results
-of arXiv:2101.05925v2 whose proofs use the well-posedness theory of delay equations, persistence
-theory for semiflows, or a bifurcation analysis. All three assume admissible parameters
-(`Params.Admissible`):
+`Domains.Biology.Epidemiology.DelayedHIVEducation`. `nonneg_of_inPhaseSet` is proved in
+`Domains.Biology.Epidemiology.DelayedHIVEducationNonnegOfInPhaseSet`. The statements in this
+module are the results of arXiv:2101.05925v2 whose proofs use persistence theory for semiflows
+or a bifurcation analysis. Both assume admissible parameters (`Params.Admissible`):
 
-* `nonneg_of_inPhaseSet`: solutions whose initial state with history `I` lies in `𝒳_u` stay
-  nonnegative (Section 2).
 * `permanence`: if `β₁, β₂ ≤ β₀` and `β₀ > 𝒟₀`, then for the solutions whose initial state with
   history `I` lies in `𝒳_u`, with `S₀(0) > 0` and `I > 0` on `[-u, 0]`, the infected class is
   uniformly permanent, with one lower bound for all of them, and
@@ -47,19 +46,6 @@ theory for semiflows, or a bifurcation analysis. All three assume admissible par
 namespace WantedExt.Biology.Epidemiology.DelayedHIVEducationWanted
 
 open Filter Set Domains.Biology.Epidemiology.DelayedHIVEducation
-
-/-- **Nonnegativity of solutions of the delayed HIV/AIDS model.** Let the parameters `p` be
-admissible (`Params.Admissible`) and let `(S₀, S₁, S₂, Z, I)` be a solution
-(`Params.IsSolution`) whose initial state `(S₀(0), S₁(0), S₂(0), Z(0))` with history `I` lies in
-the phase set `𝒳_u` (`Params.InPhaseSet`). Then `S₀(t), S₁(t), S₂(t), Z(t), I(t) ≥ 0` for every
-`t ≥ 0`.
-
-Source: D. Denu, S. Ngoma and R. B. Salako, "Analysis of a time-delayed HIV/AIDS epidemic model with
-education campaigns", arXiv:2101.05925v2 (2021), Section 2, "Positivity and uniform boundedness of
-solution". -/
-theorem_wanted nonneg_of_inPhaseSet (p : Params) (hp : p.Admissible) {S₀ S₁ S₂ Z I : ℝ → ℝ}
-    (hx : p.IsSolution S₀ S₁ S₂ Z I) (h0 : p.InPhaseSet (S₀ 0) (S₁ 0) (S₂ 0) (Z 0) I) :
-    ∀ t, 0 ≤ t → 0 ≤ S₀ t ∧ 0 ≤ S₁ t ∧ 0 ≤ S₂ t ∧ 0 ≤ Z t ∧ 0 ≤ I t
 
 /-- **Permanence of the infection in the delayed HIV/AIDS model.** Let the parameters `p` be
 admissible (`Params.Admissible`) with `β₁ ≤ β₀`, `β₂ ≤ β₀` and `β₀ > 𝒟₀` (`Params.D₀`). Then there
