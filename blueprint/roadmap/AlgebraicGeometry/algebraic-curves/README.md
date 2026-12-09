@@ -11,3 +11,4 @@ Algebraic curves and their invariants, including divisors, the genus, coherent c
 - [Javanpeykar's bound for Belyi curves](javanpeykar-s-bound-for-belyi-curves/README.md)
 - [Theta functions on the Drinfeld upper half plane](theta-functions-on-the-drinfeld-upper-half-plane/README.md)
 - [Elliptic curve in Weierstrass form over a field of characteristic not 2 or 3: the projective curve y^2 = x^3 + ax + b with 4a^3 + 27b^2 ≠ 0, with its point at infinity](elliptic-curve-weierstrass.md)
+- [Moduli spaces of curves, cohomological field theories, Hurwitz numbers, and integrable hierarchies](moduli-of-curves/README.md)

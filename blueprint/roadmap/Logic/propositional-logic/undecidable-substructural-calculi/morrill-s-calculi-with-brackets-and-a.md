@@ -35,7 +35,7 @@ A sequent is derivable in a calculus when it is obtained by finitely many applic
 
 ## Remarks
 
-The source's claims beyond the statement above. On the additive-free fragments (§3): "in the absence of cut we can easily formulate fragments of ${!}^{2015}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$ and ${!}^{2018}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$ without additive connectives: one just removes the corresponding rules ($\vee L$, $\vee R_{1,2}$, $\wedge L_{1,2}$, $\wedge R$)."
+The source's claims beyond the statement above. On cut (§4): "Unfortunately, Morrill's systems, as formulated above (Section 3), fail to enjoy cut elimination (cut admissibility)." On Morrill's full systems (§3): "Morrill's systems are quite involved, including up to 45 connectives." and "Since all Morrill's systems do not include cut as a rule, these fragments are conservative inside the bigger systems, and our undecidability results also work for the latter." On the additive-free fragments (§3): "in the absence of cut we can easily formulate fragments of ${!}^{2015}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$ and ${!}^{2018}_{\mathbf b}\mathbf{MALC}^{*}\mathbf{b}(\mathrm{st})$ without additive connectives: one just removes the corresponding rules ($\vee L$, $\vee R_{1,2}$, $\wedge L_{1,2}$, $\wedge R$)." On the contraction rule of the 2018 calculus (§3): "applying contraction to ${!}N$ (actually, to $N$ located in the stoup) instantiates a secondary (parasitic) copy of ${!}N$ into an island. In order to prevent reusage of islands for parasitic extraction, the island transforms from a strong (double-bracketed) to a weak (single-bracketed) one."
 
 ## Sources
 

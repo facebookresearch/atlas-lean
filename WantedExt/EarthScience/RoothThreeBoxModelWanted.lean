@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import PhyslibExt.EarthScience.Overturning
-public import WantedExt.EarthScience.StommelReducedDynamicsWanted
+public import PhyslibExt.EarthScience.StommelReducedDynamics
 
 @[expose] public section
 
