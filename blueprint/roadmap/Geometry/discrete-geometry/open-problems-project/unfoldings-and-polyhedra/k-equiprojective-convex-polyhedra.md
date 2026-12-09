@@ -6,12 +6,6 @@ Write $\pi_u(x)=x-(x\cdot u)u$ for orthogonal projection onto $u^\perp$. For an 
 
 This definition makes no assertion about the number of sides in an excluded direction.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Face of a convex polytope](../../part-01/platonic-solids-and-regular-polytopes/is-face.md), in dimensions two and three; the facets here are the two-dimensional faces of $P$.
-
 ## Sources
 
 - M. Hasan and A. Lubiw, [*Equiprojective polyhedra*](https://doi.org/10.1016/j.comgeo.2007.05.002), *Computational Geometry* 40 (2008), 148–155; also the authors' CCCG 2003 version, pp. 47–50, §1 (definition and convention on directions).
