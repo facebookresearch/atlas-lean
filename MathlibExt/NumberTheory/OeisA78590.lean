@@ -25,11 +25,11 @@ import Mathlib.Tactic.NormNum.Pow
 # OEIS A078590
 
 The Somos-like recurrence `a` does not always satisfy exact divisibility.
-The theorem `conjecture_holds` proves this using the first failure at `n = 7`.
+The theorem `conjecture_holds` proves this using the failure at `n = 7`.
 
 Source: OEIS A078590 (B. Cloitre, 2002), https://oeis.org/A078590; public Lean proof, theorems
 seventh_step_fails and current_formal_conjectures_target_false,
-https://github.com/KitaKen1/oeis-a078590-counterexample/blob/3bdf1cee8e7e4cbc4fe83354e4be8ca1eee46de3/lean/OeisA78590CounterexampleFC.lean#L55-L61;
+https://github.com/KitaKen1/oeis-a078590-counterexample/blob/3bdf1cee8e7e4cbc4fe83354e4be8ca1eee46de3/lean/OeisA78590CounterexampleFC.lean#L40-L53;
 formal-conjectures OEIS/78590.lean,
 https://github.com/google-deepmind/formal-conjectures/blob/1bb238f2be65a7d796fb29a15f1c89f764062515/FormalConjectures/OEIS/78590.lean.
 Moved from `OpenConjectures/NumberTheory/OeisA78590`.
@@ -67,11 +67,21 @@ private theorem step_fails (m n : ℕ) (hm : m = 171) (hn : n % 18 = 3) :
   rw [Nat.add_mod, pow_mod_period, hn] at hz
   norm_num at hz
 
-/-- **Conjecture holds.** For the recurrence `a` (truncating `ℕ` division, `a(0) = 0`),
-it is not true that `a(n-2)` divides `2^a(n-1) + 1` for every `n ≥ 3`; it fails at
-`n = 7`, where `a(5) = 171` and `2^a(6) + 1 ≡ 9 mod 171`. Sources:
-- OEIS A078590 (B. Cloitre, 2002), https://oeis.org/A078590; public Lean proof, theorems seventh_step_fails and current_formal_conjectures_target_false, https://github.com/KitaKen1/oeis-a078590-counterexample/blob/3bdf1cee8e7e4cbc4fe83354e4be8ca1eee46de3/lean/OeisA78590CounterexampleFC.lean#L55-L61; formal-conjectures OEIS/78590.lean, https://github.com/google-deepmind/formal-conjectures/blob/1bb238f2be65a7d796fb29a15f1c89f764062515/FormalConjectures/OEIS/78590.lean. Moved from `OpenConjectures/NumberTheory/OeisA78590`.
--/
+/-- **Exact divisibility fails in OEIS A078590.**
+Let $a(0)=0$, $a(1)=a(2)=1$, and, for $n\ge 3$, let $a(n)$ be the natural-number quotient of
+$2^{a(n-1)}+1$ by $a(n-2)$. It is not the case that $a(n-2)$ divides $2^{a(n-1)}+1$ for every
+$n\ge 3$.
+
+Source: Benoit Cloitre, OEIS A078590 (2002), Comments ("Are all terms integers?"):
+https://oeis.org/A078590.
+
+Source: KitaKen1, `seventh_step_fails` (divisibility fails at $n = 7$) and
+`current_formal_conjectures_target_false`:
+https://github.com/KitaKen1/oeis-a078590-counterexample/blob/3bdf1cee8e7e4cbc4fe83354e4be8ca1eee46de3/lean/OeisA78590CounterexampleFC.lean#L40-L53.
+
+Source: Formal Conjectures (1bb238f2), `OeisA78590.a` (the recurrence) and the statement, listed
+as open there:
+https://github.com/google-deepmind/formal-conjectures/blob/1bb238f2be65a7d796fb29a15f1c89f764062515/FormalConjectures/OEIS/78590.lean. -/
 public theorem conjecture_holds : conjecture
     := by
   intro h
