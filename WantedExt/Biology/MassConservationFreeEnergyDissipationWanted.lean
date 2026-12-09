@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.TwoDimensionalPatlakKellerSegelWanted
+public import Domains.Biology.TwoDimensionalPatlakKellerSegel
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
@@ -41,10 +41,11 @@ noncomputable def dissipation (χ : ℝ) (u v : Plane → ℝ → ℝ) (t : ℝ)
 /-- **Mass conservation and free-energy dissipation in Keller–Segel.**
 For a smooth, strictly positive solution of the whole-plane two-dimensional
 parabolic–elliptic Patlak–Keller–Segel system with `χ > 0`, positive initial mass,
-and rapidly decaying density, mass has derivative zero and equals its initial
-value. The equation has flux form `∂ₜu = ∇ · (u ∇(log u - χ v))`. At every time
-`0 < t < T` the free energy `∫ u log u + (χ / (4π)) ∫∫ u(x) log ‖x - y‖ u(y)`
-equals `∫ u log u - (χ / 2) ∫ u v` and has derivative `-∫ u |∇(log u - χ v)|² ≤ 0`.
+and rapidly decaying density, at every time `0 < t < T` mass has derivative zero
+and equals its initial value, the equation has flux form
+`∂ₜu = ∇ · (u ∇(log u - χ v))`, and the free energy
+`∫ u log u + (χ / (4π)) ∫∫ u(x) log ‖x - y‖ u(y)` equals `∫ u log u - (χ / 2) ∫ u v`
+and has derivative `-∫ u |∇(log u - χ v)|² ≤ 0`.
 It is nonincreasing on `[0, T)` and bounded above by the initial free energy.
 
 Rapid spatial decay is expressed by Schwartz density slices, including at zero;
