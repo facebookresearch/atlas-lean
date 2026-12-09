@@ -18,11 +18,13 @@ $$U(w_1, \dots, w_N) = \sum_{k=1}^{N} p(w_k)\, w_k \prod_{l > k} \bigl(1 - p(w_l
 
 and a firm posting $w$ earns $q(w)\, (1 - \psi(w))\, (1 - w)$, where $\psi(w)$ is the probability that its chosen applicant accepts another offer. The source's notion of equilibrium also requires queue lengths at wages that are not posted; it is not used on the pages of this card.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of real functions and probabilities; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
