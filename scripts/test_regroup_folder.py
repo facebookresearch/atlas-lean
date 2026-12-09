@@ -300,6 +300,31 @@ class Parts(unittest.TestCase):
         self.assertEqual(regroup.level("Algebra/groups/finite-groups", taxonomy), "subfield")
         self.assertEqual(regroup.level("Algebra/groups/big-topic", taxonomy), "topic")
 
+    def test_levels_follow_subfields_at_any_depth(self) -> None:
+        taxonomy = json.loads(taxonomy_text(TAXONOMY))
+        finite = taxonomy["subjects"]["Algebra"]["fields"][1]["subfields"][0]
+        finite["subfields"] = [{"slug": "sylow", "title": "Sylow", "description": "",
+                                "subfields": [{"slug": "p-groups", "title": "p-groups", "description": ""}]}]
+        self.assertEqual(regroup.level("Algebra/groups/finite-groups/sylow", taxonomy), "subfield")
+        self.assertEqual(regroup.level("Algebra/groups/finite-groups/sylow/p-groups", taxonomy), "subfield")
+        self.assertEqual(regroup.level("Algebra/groups/finite-groups/sylow/p-groups/topic", taxonomy), "topic")
+        self.assertEqual(regroup.level("Algebra/groups/finite-groups/far", taxonomy), "topic")
+        self.assertEqual(regroup.level("Algebra/groups/sylow", taxonomy), "topic")
+
+    def test_a_subfield_nest_makes_a_subfield_inside_it(self) -> None:
+        plan = regroup.plan("nest", "Algebra/groups/finite-groups",
+                            options(entries=["far.md"], title="Sylow theory", description="Sylow subgroups."))
+        taxonomy = json.loads(plan.taxonomy)
+        self.assertEqual(taxonomy["subjects"]["Algebra"]["fields"][1]["subfields"],
+                         [{"slug": "finite-groups", "title": "Finite groups", "description": "Finite groups.",
+                           "subfields": [{"slug": "sylow-theory", "title": "Sylow theory",
+                                          "description": "Sylow subgroups."}]}])
+        self.assertEqual(plan.groups[0].path, "Algebra/groups/finite-groups/sylow-theory")
+        before, after = taxonomy_text(TAXONOMY).split("\n"), plan.taxonomy.split("\n")
+        # Only the subfield's own line changes: it holds its subfields.
+        self.assertEqual(len(after), len(before))
+        self.assertEqual(sum(a != b for a, b in zip(before, after)), 1)
+
     def test_parts_follow_generate_wiki_chunk(self) -> None:
         plan = regroup.plan("parts", "Algebra/groups/big-topic", options())
         entries = [child.name for group in plan.groups for _, child in regroup.leaves(group)]
@@ -410,10 +435,9 @@ class Parts(unittest.TestCase):
     def test_refusals_write_nothing(self) -> None:
         cases = [
             (("nest", "Algebra/polynomials", options(entries=["topic-a"], title="Topic B")), "the folder of the topic"),
-            (("nest", "Algebra/groups", options(entries=["finite-groups"], title="X")), "cannot nest"),
+            (("nest", "Algebra/groups", options(entries=["finite-groups"], title="X")), "nest does not move"),
             (("nest", "Algebra/groups/big-topic", options(entries=["first-1.md"], title="X", name="a--b")), "not a folder name"),
             (("parts", "Algebra/polynomials/topic-a", options()), "leaves in one folder"),
-            (("nest", "Algebra/groups/finite-groups", options(entries=["far.md"], title="X")), "a subfield"),
             (("nest", "Algebra/groups/big-topic", options(entries=["missing.md"], title="X")), "no page"),
             (("nest", "Algebra/groups/big-topic", options(entries=["first-1.md"], title="Sub", name="sub")),
              "exists already"),
@@ -469,6 +493,17 @@ class Parts(unittest.TestCase):
                              for spec in entry["fields"] if spec["subfields"])
         edited = regroup.with_subfield(text, subject, spec["slug"], sub)
         self.assertEqual(len(edited.split("\n")), len(text.split("\n")) + 1)
+        # A subfield's subfields at depth 3, then 4: each time only the line of its depth-2 ancestor changes.
+        subject, spec, sub2 = next((subject, spec, sub2) for subject, entry in taxonomy["subjects"].items()
+                                   for spec in entry["fields"] for sub2 in spec["subfields"])
+        deeper = regroup.with_subfield(text, subject, f"{spec['slug']}/{sub2['slug']}", sub)
+        self.assertEqual(len(deeper.split("\n")), len(text.split("\n")))
+        self.assertEqual(sum(a != b for a, b in zip(text.split("\n"), deeper.split("\n"))), 1)
+        deepest = regroup.with_subfield(deeper, subject, f"{spec['slug']}/{sub2['slug']}/zz-new",
+                                        {"slug": "zz-newer", "title": "Newer", "description": ""})
+        self.assertEqual(sum(a != b for a, b in zip(text.split("\n"), deepest.split("\n"))), 1)
+        levels = dict(wiki.taxonomy_folders(json.loads(deepest)["subjects"][subject]["fields"]))
+        self.assertIn(f"{spec['slug']}/{sub2['slug']}/zz-new/zz-newer", levels)
         key = next(iter(taxonomy["placements"]))
         moved = regroup.with_places(text, {key: {**taxonomy["placements"][key], "to": "Elsewhere/x"}})
         self.assertEqual(sum(a != b for a, b in zip(text.split("\n"), moved.split("\n"))), 1)
@@ -567,6 +602,30 @@ class EndToEnd(unittest.TestCase):
             finally:
                 wiki.TAXONOMY = saved
         self.assertEqual(spot[1]["to"], "Algebra/polynomials/several-variables")
+
+    def test_nest_in_a_subfield_then_below_it(self) -> None:
+        # A subfield's nest makes a subfield at depth 3, and a nest in that one a subfield at depth 4.
+        fixture = self.apply("nest", "Algebra/groups/finite-groups", "far.md", "--title", "Sylow theory",
+                             "--description", "Sylow subgroups.")
+        self.assert_moved_rows(fixture)
+        self.assertTrue((fixture.root / "blueprint/roadmap/Algebra/groups/finite-groups/sylow-theory/far.md").is_file())
+        # The same pull request: its second run adds to its fragment.
+        (fragment,) = (fixture.root / "scripts" / "card-moves.d").glob("*.jsonl")
+        result = fixture.tool("nest", "Algebra/groups/finite-groups/sylow-theory", "far.md", "--title", "p-subgroups",
+                              "--fragment", fragment.name)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("card_moves.py check: exit 0", result.stdout)
+        self.assertIn("autoform check: exit 0", result.stdout)
+        cards = fixture.cards_check()
+        self.assertEqual(cards.returncode, 0, cards.stdout + cards.stderr)
+        far = "blueprint/roadmap/Algebra/groups/finite-groups/sylow-theory/p-subgroups/far.md"
+        self.assertIn("(../../../big-topic/second-3.md)", fixture.read(far))
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        levels = dict(wiki.taxonomy_folders(taxonomy["subjects"]["Algebra"]["fields"]))
+        self.assertEqual(levels["groups/finite-groups/sylow-theory/p-subgroups"],
+                         {"slug": "p-subgroups", "title": "p-subgroups", "description": ""})
+        self.assertEqual(fixture.read("blueprint/roadmap/Algebra/groups/finite-groups/sylow-theory/README.md"),
+                         "# Sylow theory\n\nSylow subgroups.\n\n- [p-subgroups](p-subgroups/README.md)\n")
 
     def test_dry_run_writes_nothing(self) -> None:
         fixture = Fixture(self)

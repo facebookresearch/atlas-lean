@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Topology/CoarserTopologiesCompleteCompactKourovka16Problem42Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1fdf4253fae9de63e8d069ea831796bc85d10255551085224327f0ebd1c69214", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2ac7e0b7439e6e02e879cda12b56a97461e7d7d8b51d6acbc5df97ce84a5f2ec"}
+  ]
+}
