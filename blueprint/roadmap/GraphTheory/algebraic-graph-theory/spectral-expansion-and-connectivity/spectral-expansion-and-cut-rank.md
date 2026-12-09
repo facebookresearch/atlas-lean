@@ -12,7 +12,7 @@ The sharp mixing lemma applied to $S$ and the complement of its neighbourhood gi
 
 ## Depends on
 
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](../../graph-families-and-operations/expander-graph-operations/spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](../../graph-families-and-operations/expander-graph-operations/spectral-expansion.md)
 
 ## Proof depends on
 

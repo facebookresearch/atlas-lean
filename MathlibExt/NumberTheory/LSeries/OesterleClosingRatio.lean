@@ -527,5 +527,67 @@ theorem exists_closingConstants_ratio_le {M : ℝ} (hM : 0 < M) {c₁ : ℂ} (hc
     refine le_trans ?_ hbound
     exact le_mul_of_one_le_right h50 hA1
 
+/-- **The ratio of the closing constants.** There is a constant `c₄` depending only on `M` with the
+following property. Let `M > 0`, and let `κ₁` real and `κ₂ ≥ 0` be the constants of the lower bound
+for `J(U)` (any such constants will do). For a fundamental discriminant `-d` with class number `h`,
+let `U = (√d/2)^{1/m}` be Oesterlé's parameter (`oesterleU`), `V = (d/4)^{1/h}`, `P(d)` the set of
+primes dividing `d` other than the largest one and `P ⊆ P(d)`, let `α_p, β_p, α'_p, β'_p` satisfy
+(C2), `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, and put `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})`,
+`α₅ = α₁ + (c₄/c₅)(h/√U)(|log(dM/U)| + 3)⁴ + (c₆/c₅)(h/√d)`, with `c₅ = (2π⁴/3) M^{3/2}` and
+`c₆ = 4π² e M^{3/2} max(2, log 4M)` the constants of the bound for `J(U*)`, and
+`α₆ = α₂ (1 + (∑_{p ∈ P} Re(G_p'(1)/G_p(1)) - α₃ - κ₁ - κ₂ α₄ ∏_{p ∈ P} (1 - p^{-1/4})^{-2}) / log
+d)`,
+`α₂`, `α₃` and `α₄` being Oesterlé's (`closingAlphaSix` with `c₁ = 1`, `c₂ = -κ₁` and `c₃ = κ₂`).
+There are a real number `λ₀` and a function `c₇`, depending only on `M`, `κ₁` and `κ₂`, with
+`c₇(λ) → 0` as `λ → ∞`, such that `V ≥ e²`, `α₆ > 0` and `α₅/α₆ ≤ 1 + c₇(λ)`, and moreover
+`α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p) ≤ (1 + c₇(λ)) α₆`, whenever `λ ≥ λ₀` and `d ≥ e^{λh}`.
+
+Oesterlé gives the value `c₄ = M/96`; `exists_closingConstants_ratio_le` proves this with
+`c₄ = M/72`, which is the constant taken here, at `c₁ = 1`. Of Oesterlé's conditions (C1)–(C4) the
+statement uses only (C2). The statement is existential and does not record Oesterlé's claim that
+`λ₀` and `c₇` are effectively computable.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, `λ₀` and `c₇(λ)` with `α₆ > 0` and `α₅/α₆ ≤ 1
++ c₇(λ)` (p. 319), with `α₆`
+taken over any `P ⊆ P(d)`; `V ≥ e²` and the bound for `α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p)` are
+derived.
+-/
+theorem exists_closingConstants_ratio_le_of_kappa :
+    ∃ c₄ : ℝ → ℝ, ∀ {M : ℝ}, 0 < M → ∀ κ₁ κ₂ : ℝ, 0 ≤ κ₂ →
+    ∃ lam₀ : ℝ, ∃ c₇ : ℝ → ℝ, Tendsto c₇ atTop (𝓝 0) ∧ ∀ lam : ℝ, lam₀ ≤ lam → ∀ d : ℕ,
+      ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-(d : ℤ)) →
+      ∀ α β α' β' : ℕ → ℂ,
+      (∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p) →
+      ∀ P ⊆ d.primeFactors.erase (d.primeFactors.sup id),
+      exp (lam * gaussClassNumber (-(d : ℤ))) ≤ d →
+      exp 2 ≤ ((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ)) ∧
+        0 < closingAlphaSix α β α' β' P (((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ)))
+            d 1 ((-κ₁ : ℝ) : ℂ) κ₂ ∧
+        ((1 + gaussClassNumber (-(d : ℤ)) / oesterleU d (gaussClassNumber (-(d : ℤ)))) *
+            (1 + (((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ)))⁻¹) /
+            (1 - (((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ)))⁻¹) +
+          c₄ M / (2 * π ^ 4 / 3 * M ^ (3 / 2 : ℝ)) *
+            (gaussClassNumber (-(d : ℤ)) / √(oesterleU d (gaussClassNumber (-(d : ℤ))))) *
+            (|log (d * M / oesterleU d (gaussClassNumber (-(d : ℤ))))| + 3) ^ 4 +
+          4 * π ^ 2 * exp 1 * M ^ (3 / 2 : ℝ) * max 2 (log (4 * M)) /
+            (2 * π ^ 4 / 3 * M ^ (3 / 2 : ℝ)) * (gaussClassNumber (-(d : ℤ)) / √(d : ℝ))) /
+          closingAlphaSix α β α' β' P (((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ)))
+            d 1 ((-κ₁ : ℝ) : ℂ) κ₂ ≤ 1 + c₇ lam ∧
+        ((1 + gaussClassNumber (-(d : ℤ)) / oesterleU d (gaussClassNumber (-(d : ℤ)))) *
+            (1 + (((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ)))⁻¹) /
+            (1 - (((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ)))⁻¹) +
+          c₄ M / (2 * π ^ 4 / 3 * M ^ (3 / 2 : ℝ)) *
+            (gaussClassNumber (-(d : ℤ)) / √(oesterleU d (gaussClassNumber (-(d : ℤ))))) *
+            (|log (d * M / oesterleU d (gaussClassNumber (-(d : ℤ))))| + 3) ^ 4 +
+          4 * π ^ 2 * exp 1 * M ^ (3 / 2 : ℝ) * max 2 (log (4 * M)) /
+            (2 * π ^ 4 / 3 * M ^ (3 / 2 : ℝ)) * (gaussClassNumber (-(d : ℤ)) / √(d : ℝ))) *
+          (∏ p ∈ (d.primeFactors.erase (d.primeFactors.sup id)).filter
+            (fun p : ℕ => oesterleU d (gaussClassNumber (-(d : ℤ))) ≤ p), (1 + 1 / (p : ℝ))) ≤
+          (1 + c₇ lam) * closingAlphaSix α β α' β' P
+            (((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ)))
+            d 1 ((-κ₁ : ℝ) : ℂ) κ₂ :=
+  ⟨fun M => M / 72, fun hM _ _ _ => exists_closingConstants_ratio_le hM one_ne_zero _ _⟩
+
 end OesterleFundamentalIdentity
 end MetaMathlibExt

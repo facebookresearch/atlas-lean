@@ -20,6 +20,10 @@ inverse, its monotonicity and the identical-agents case are `response`, `inverse
 `response_strictMonoOn`, `response_inverseConcentration`, `response_eq` and
 `loewe_additivity_consistency_condition`.
 
+The inverse-dose uniqueness on the stated domains, strict decrease on the effect set, positive-dose
+range equivalence, and extension of the Hill index identity to arbitrary real dose vectors are
+derived here.
+
 ## Sources
 
-- B. Yadav, K. Wennerberg, T. Aittokallio and J. Tang, "Searching for drug synergy in complex dose-response landscapes using an interaction potency model", Computational and Structural Biotechnology Journal 13 (2015), 504–513, Section 2.1, Equations (2)–(7), https://doi.org/10.1016/j.csbj.2015.09.001; S. Loewe, "The problem of synergism and antagonism of combined drugs", Arzneimittelforschung 3 (1953), 285–290.
+- B. Yadav, K. Wennerberg, T. Aittokallio and J. Tang, "Searching for drug synergy in complex dose-response landscapes using an interaction potency model", Computational and Structural Biotechnology Journal 13 (2015), 504–513, Section 2.1, Equations (2)–(8), https://doi.org/10.1016/j.csbj.2015.09.001; S. Loewe, "The problem of synergism and antagonism of combined drugs", Arzneimittelforschung 3 (1953), 285–290.
