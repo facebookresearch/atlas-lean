@@ -170,7 +170,8 @@ theorem abs_eq_two_mul_checkFunction_half (u : ℝ) : |u| = 2 * checkFunction ha
     push_cast
     ring
 
-/-- Without a first moment the loss is `0`, by the convention of the Bochner integral. -/
+/-- For `heavy` at level `1/2` and centre `0`, the loss integrand is not integrable,
+so the Bochner integral is `0`. -/
 theorem quantileRegressionLoss_heavy : quantileRegressionLoss half heavy 0 = 0 := by
   refine integral_undef fun h => not_integrable_abs_heavy ?_
   have : (fun z : ℝ => |z|) = fun z => 2 * checkFunction half (z - 0) := by
