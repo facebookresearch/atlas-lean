@@ -11,9 +11,7 @@ As in ALC, $\bot=\neg\top$, disjunction is the Boolean dual of conjunction, and 
 
 A displayed superscript on a logic lists the only temporal constructors of that fragment; in particular, it can list an operator that is an abbreviation in full $\mathrm{CTL}_{\mathcal{ALC}}$. In the fragments of $\mathrm{CTL}_{\mathcal{EL}}$, the non-temporal constructors are just names, $\top$, conjunction and existential role restriction. Each selected temporal operator is treated as a primitive of its fragment, with the meaning given by the source; no negation, disjunction or universal role restriction is available.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [ALC concepts](../../alc-description-logic/concept.md)
 - [CTL formulas](../../../temporal-logic/computation-tree-logic/formula.md)
