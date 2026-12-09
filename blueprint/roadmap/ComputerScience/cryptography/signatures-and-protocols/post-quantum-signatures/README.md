@@ -21,3 +21,4 @@ Signature schemes designed to resist quantum attacks: ML-DSA, SLH-DSA, unbalance
 - [Decompose from a polynomial representative](decompose-coeffs-mk-apply.md)
 - [Power2Round from vector representatives](power2-round-vector-mk-apply.md)
 - [Decompose from vector representatives](decompose-vector-mk-apply.md)
+- [Joint rounding with an admissible Decompose radix](power2-round-decompose-spec.md)

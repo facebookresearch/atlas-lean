@@ -1,22 +1,17 @@
 # Inverse instantaneous coalescence rate of a pairwise coalescence time
 
-Let $T_2$ be a nonnegative, almost surely finite coalescence time for a sample of two genes, with an absolutely continuous law, density $f$ and survival function $R(t)=\Pr(T_2>t)$. Let $t_*=\sup\{t\ge 0:R(t)>0\}$. On $0\le t<t_*$, the **inverse instantaneous coalescence rate** (IICR) is the reciprocal of the [hazard rate](../../../../Probability/nonparametric-survival/survival-regression-and-large-sample-theory/counting-processes-and-compensators/part-02/hazard-measure-with-density.md) $h(t)=f(t)/R(t)$:
+Let $T_2$ be a
+nonnegative, almost surely finite coalescence time for a sample of two genes whose law $F$ is
+absolutely continuous, with a measurable Lebesgue density $f$ taking values in $[0,\infty]$,
+survival function $R(t)=\Pr(T_2>t)$ and $t_*=\sup\{t\ge 0:R(t)>0\}$, possibly $+\infty$. Then
+$F([t,\infty))=R(t)$ for every $t$, the [hazard measure](../../../../Probability/nonparametric-survival/survival-regression-and-large-sample-theory/counting-processes-and-compensators/part-02/hazard-measure-with-density.md) of $F$ has Lebesgue density $h(t)=f(t)/R(t)$,
+and for $t\ge 0$, $t\lt t_*$ if and only if $R(t)>0$. For $0\le t\lt t_*$, the **inverse instantaneous
+coalescence rate** (IICR) equals the reciprocal of the hazard rate:
 
-$$\mathrm{IICR}(t)=\frac{R(t)}{f(t)}.$$
+$$\mathrm{IICR}(t)=\frac{R(t)}{f(t)}=h(t)^{-1}.$$
 
-The ratio is $+\infty$ when $f(t)=0$ and $R(t)>0$; it is not defined where $R(t)=0$. As a functional of the law it is defined up to almost-everywhere equality, since a density can be changed on a null set. For example, for $T_2=1+\mathrm{Exp}(1)$ the usual density gives an infinite IICR on $[0,1)$.
-
-## Expansion
-
-For reconstruction on intervals with positive survival, see the [survival function of a lifetime with a given hazard rate](../../../../Probability/nonparametric-survival/reliability-and-monitoring/measure-real-lt-eq-exp-of-hazard.md). For the population-size interpretation in a single panmictic population, see [the pairwise coalescence time under a variable population size](../../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md). The definition refers to the law of a waiting time, not to a directly observed population size.
-
-Statement prerequisites:
-
-- [Hazard rate of a measure with a density](../../../../Probability/nonparametric-survival/survival-regression-and-large-sample-theory/counting-processes-and-compensators/part-02/hazard-measure-with-density.md)
-
-Proof prerequisites:
-
-None; this page defines the reciprocal hazard. The survival theorem below is a related result, not a prerequisite for the definition.
+For $t\ge 0$, the IICR is $+\infty$ when $f(t)=0$ and $R(t)>0$, and it is undefined exactly when
+$R(t)=0$. Two measurable densities of $F$ give IICRs that agree Lebesgue-almost everywhere.
 
 ## Sources
 

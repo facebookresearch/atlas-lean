@@ -90,29 +90,17 @@ private theorem exists_finset_isSPerfect_of_two_primes (n : ℤ)
   obtain ⟨hpPrime, hpDvd, hN0⟩ := hpMem
   obtain ⟨hqPrime, hqDvd, _⟩ := hqMem
   have hp2 : 2 ≤ p := hpPrime.two_le
-  have hq2 : 2 ≤ q := hqPrime.two_le
   have hNpos : 0 < n.natAbs := Nat.pos_of_ne_zero hN0
   have hple : p ≤ n.natAbs := Nat.le_of_dvd hNpos hpDvd
-  have hqle : q ≤ n.natAbs := Nat.le_of_dvd hNpos hqDvd
   have h1N : 1 < n.natAbs := lt_of_lt_of_le (by omega : 1 < p) hple
-  have hpNe : p ≠ n.natAbs := by
-    intro hEq
-    have hqdvd : q ∣ p := by rw [← hEq] at hqDvd; exact hqDvd
-    have hqp : p = q := (hpPrime.dvd_iff_eq (by omega : q ≠ 1)).mp hqdvd
-    exact hpq hqp
-  have hqNe : q ≠ n.natAbs := by
-    intro hEq
-    have hpdvd : p ∣ q := by rw [← hEq] at hpDvd; exact hpDvd
-    have hpq' : q = p := (hqPrime.dvd_iff_eq (by omega : p ≠ 1)).mp hpdvd
-    exact hpq hpq'.symm
-  have hplt : p < n.natAbs := lt_of_le_of_ne hple hpNe
-  have hqlt : q < n.natAbs := lt_of_le_of_ne hqle hqNe
-  have hpMemD : p ∈ n.natAbs.properDivisors.erase 1 := by
-    rw [Finset.mem_erase]
-    exact ⟨hpPrime.ne_one, Nat.mem_properDivisors.mpr ⟨hpDvd, hplt⟩⟩
-  have hqMemD : q ∈ n.natAbs.properDivisors.erase 1 := by
-    rw [Finset.mem_erase]
-    exact ⟨hqPrime.ne_one, Nat.mem_properDivisors.mpr ⟨hqDvd, hqlt⟩⟩
+  have hprod_le : p * q ≤ n.natAbs :=
+    Nat.le_of_dvd hNpos (Nat.Prime.dvd_mul_of_dvd_ne hpq hpPrime hqPrime hpDvd hqDvd)
+  have hplt : p < n.natAbs := (lt_mul_of_one_lt_right hpPrime.pos hqPrime.one_lt).trans_le hprod_le
+  have hqlt : q < n.natAbs := (lt_mul_of_one_lt_left hqPrime.pos hpPrime.one_lt).trans_le hprod_le
+  have hpMemD : p ∈ n.natAbs.properDivisors.erase 1 :=
+    Finset.mem_erase.mpr ⟨hpPrime.ne_one, Nat.mem_properDivisors.mpr ⟨hpDvd, hplt⟩⟩
+  have hqMemD : q ∈ n.natAbs.properDivisors.erase 1 :=
+    Finset.mem_erase.mpr ⟨hqPrime.ne_one, Nat.mem_properDivisors.mpr ⟨hqDvd, hqlt⟩⟩
   have hcop : Nat.Coprime p q := (Nat.coprime_primes hpPrime hqPrime).mpr hpq
   obtain ⟨a, b, hab⟩ := hcop.isCoprime
   let A : ℤ := a * (n - 1)
