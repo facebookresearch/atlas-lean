@@ -69,7 +69,7 @@ through their off-diagonal entries (`Matrix.eq_of_offDiag_of_mulVec_one`).
 
 * M. Hendriksen and J. A. Shore, *Phylosymmetric algebras: mathematical properties of a new tool
   in phylogenetics*, Bulletin of Mathematical Biology 82 (2020), 151,
-  https://doi.org/10.1007/s11538-020-00832-w; not read for this pull request.
+  https://doi.org/10.1007/s11538-020-00832-w (not read).
 * M. Hendriksen and J. A. Shore, *Phylosymmetric algebras: mathematical properties of a new tool
   in phylogenetics*, arXiv:2009.11599v1 (2020), Sections 2–5: the version read, whose numbering
   the locators of this module follow.
