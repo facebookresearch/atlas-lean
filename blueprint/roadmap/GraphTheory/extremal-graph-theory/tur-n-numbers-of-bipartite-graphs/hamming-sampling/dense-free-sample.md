@@ -1,7 +1,5 @@
 # A dense sample avoiding one fixed pair-layer graph
 
-The following is a claim of the `openai/ten-proofs` development at revision `94bc0feb`. No public comparator or kernel check for this statement is cited here.
-
 There are integers $m\ge4$ and $d>0$ with $dW/2>1$ such that for every sufficiently large $j$ some retained set $S$ satisfies all three conditions at once:
 
 - $G_{j,r_j}(S)$ contains no copy of the pair-layer graph of initial order $m$ and depth $d$;
@@ -23,6 +21,7 @@ The set $S$ may depend on $j$; the forbidden graph does not.
 
 ## Sources
 
+- [ATLAS: A dense retained host avoiding one fixed graph](https://github.com/facebookresearch/atlas-lean/blob/27f7c26a18c2d1414c6a91d2c672ee0e391276ca/MathlibExt/Combinatorics/ErdosProblem146.lean#L8393-L8461)
 - [Choice of fixed parameters for the actual layers](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L15789-L15815)
 - [Union bound over sides and layers](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L15678-L15699)
 - [Failure bound and its limit](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L17790-L17830)
