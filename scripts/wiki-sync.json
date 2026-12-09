@@ -197883,6 +197883,7 @@
 "WantedExt.Probability.FunctionalANOVA.functionalANOVA": "11e880c0de89a074",
 "WantedExt.Probability.GeneralizedExtremeValue.generalizedExtremeValueDistribution": "135f19125c204016",
 "WantedExt.Probability.GeneralizedPareto.generalizedParetoDistributionFunction": "5e76dde0df15897a",
+"WantedExt.Probability.IsRandomizedPlayTheWinner": "78316e61e9eb89ea",
 "WantedExt.Probability.LogarithmicPotential.logarithmicPotential": "3efc6e03215ce508",
 "WantedExt.Probability.LogarithmicPotential.logarithmicPotential_locallyIntegrable": "72b7f53e11801c10",
 "WantedExt.Probability.MartingaleTransportPlans.martingaleTransportPlans": "ef404eb85f10b2b2",

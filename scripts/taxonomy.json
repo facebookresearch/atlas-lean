@@ -29934,6 +29934,7 @@
   "WantedExt/Probability/RandomWalkFavouriteSitesErdosProblem1166Wanted": {"to": "Probability/random-walks", "title": "Favourite sites of random walks"},
   "WantedExt/Probability/RandomWalkMaximumLimitWanted": {"to": "Probability/random-walks", "title": "Maximal segment score of a random sequence"},
   "WantedExt/Probability/RandomWalkOrderStatisticsWanted": {"to": "Probability/random-walks", "title": "First-passage universality, arcsine laws, records, and walk gaps", "folder": "first-passage-and-arcsine-universality"},
+  "WantedExt/Probability/RandomizedPlayTheWinnerWanted": {"to": "Probability/causal-inference", "title": "Sequential and adaptive clinical trials"},
   "WantedExt/Probability/RecursiveIndependenceWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Differential expression and abundance testing"},
   "WantedExt/Probability/ReducedSplittingTreeWanted": {"to": "Biology/coalescent-theory", "title": "Partition-valued Kingman coalescent"},
   "WantedExt/Probability/RegularlyVaryingTailsStableDomainWanted": {"to": "Probability/infinite-divisibility-regular-variation", "title": "Stable distributions and domains of attraction"},
