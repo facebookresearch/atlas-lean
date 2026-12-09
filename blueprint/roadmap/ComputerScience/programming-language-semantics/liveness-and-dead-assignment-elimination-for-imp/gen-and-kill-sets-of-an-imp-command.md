@@ -17,7 +17,6 @@ A *gen/kill analysis* is a function of the form $A(c, S) = \mathit{gen}(c) \cup 
 ## Depends on
 
 - [Commands of IMP](../operational-semantics-of-imp/cmd.md)
-- [Live variables of an IMP command](live-variables-of-an-imp-command.md)
 
 ## Sources
 
