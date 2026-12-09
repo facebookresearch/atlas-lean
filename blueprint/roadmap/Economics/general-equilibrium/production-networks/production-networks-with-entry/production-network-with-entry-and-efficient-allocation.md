@@ -14,14 +14,6 @@ An allocation is *efficient* if it solves the planner's problem: maximize $C$ ov
 
 Lemmas 1 and 2 of the source characterize the labor productivities and GDP of the efficient allocation for a fixed operating vector; this page states no such result.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Taschereau-Dumouchel, "Cascades and fluctuations in an economy with an endogenous production network", *Review of Economic Studies* 93(2):1354–1392, 2026 (advance access 22 May 2025), <https://doi.org/10.1093/restud/rdaf036>: Section 2 (preferences (1), fixed costs, the production function (2), potential and active connections, operating cycles) and Section 3 (the planner's problem (3)–(5) and Lemmas 1 and 2).

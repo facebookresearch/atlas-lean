@@ -26,18 +26,6 @@ $$
 
 and substituting $k = -z(F)$ and $k - d' = -z(H)$ gives $\ln \beta = \tfrac{1}{2}\bigl(z(F)^2 - z(H)^2\bigr)$.
 
-## Example
-
-With $H = 0.90$ and $F = 0.30$, $z(H) \approx 1.2816$ and $z(F) \approx -0.5244$, so $d' \approx 1.806$, $c \approx -0.379$ and $\ln \beta \approx -0.684$. The negative $c$ is a liberal criterion: the observer says "yes" more often than an observer with the same $d'$ and $c = 0$, who would have $H = \Phi(d'/2) \approx 0.817$ and $F \approx 0.183$.
-
-## Depends on
-
-- [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
-
-## Proof depends on
-
-- [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
-
 ## Sources
 
 - H. Stanislaw and N. Todorov, "Calculation of signal detection theory measures", *Behavior Research Methods, Instruments, & Computers* 31(1) (1999), 137–149: section "Formulae for calculating signal detection theory measures", Yes/No Tasks, Equation 1 ($d'$), Equations 5–6 ($\beta$ and $\ln\beta$) and the criterion formula, pp. 141–142; equal-variance Gaussian model and Figure 1, p. 138; slope of the $z$-space ROC as the ratio of the noise and signal standard deviations, p. 143.
