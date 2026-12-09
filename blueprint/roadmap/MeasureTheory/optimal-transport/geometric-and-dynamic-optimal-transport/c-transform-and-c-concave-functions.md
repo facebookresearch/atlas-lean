@@ -11,7 +11,7 @@ $$
 $$
 
 Symmetrically, for $\varphi : X \to \mathbb{R} \cup \{-\infty\}$ not identically $-\infty$, its **$c$-transform** (or $\bar{c}$-transform) $\varphi^{\bar{c}} : Y \to \mathbb{R} \cup \{-\infty\}$ is $\varphi^{\bar{c}}(y) := \inf_{x \in X} (c(x, y) - \varphi(x))$.
-2. A function $\varphi : X \to \mathbb{R} \cup \{-\infty\}$ is **$c$-concave** if $\varphi = \psi^c$ for some $\psi : Y \to \mathbb{R} \cup \{-\infty\}$ (equivalently, $\varphi = (\varphi^{\bar{c}})^c$).
+2. A function $\varphi : X \to \mathbb{R} \cup \{-\infty\}$ is **$c$-concave** if it is not identically $-\infty$ and $\varphi = \psi^c$ for some $\psi : Y \to \mathbb{R} \cup \{-\infty\}$ (equivalently, $\varphi = (\varphi^{\bar{c}})^c$).
 3. The **$c$-superdifferential** of a $c$-concave function $\varphi$ is the set
 
 $$
