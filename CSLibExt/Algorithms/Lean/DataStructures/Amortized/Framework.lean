@@ -19,7 +19,10 @@ module
 
 public import Mathlib.Data.List.Basic
 public import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Tactic.Cases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # The generic amortized framework
@@ -56,7 +59,7 @@ formalization where that aids traceability.
 
 set_option autoImplicit false
 
-universe u
+universe u v w
 
 namespace Cslib.Algorithms.Lean
 namespace Amortized
@@ -64,7 +67,7 @@ namespace Amortized
 /- ## The generic amortized framework (`Amortized_Framework.thy`) -/
 
 /-- An amortized structure with operation type `Op` and state type
-`State`, in a common universe. Its data are `arity : Op → ℕ`,
+`State`, in independent universes. Its data are `arity : Op → ℕ`,
 `exec : Op → List State → State`, `inv : State → Prop`,
 `cost : Op → List State → ℕ`, `Phi : State → ℝ`, and
 `U : Op → List State → ℝ`. Its proof fields say that, whenever every
@@ -74,7 +77,7 @@ preserves the invariant and
 they also say that `Phi` is nonnegative on invariant states.
 (T. Nipkow, "Amortized Complexity", AFP 2014,
 `Amortized_Framework.thy`, locale `Amortized`.) -/
-structure AmortizedData (Op State : Type u) where
+structure AmortizedData (Op : Type u) (State : Type v) where
   arity : Op → ℕ
   exec : Op → List State → State
   inv : State → Prop
@@ -94,7 +97,7 @@ In this framework such a tree represents an operation history.
 inductive RoseTree (Op : Type u) where
   | T : Op → List (RoseTree Op) → RoseTree Op
 
-variable {Op State : Type u} (A : AmortizedData Op State)
+variable {Op : Type u} {State : Type v} (A : AmortizedData Op State)
 
 /-- Well-formedness of a history for `A`, defined by
 `wf A (.T f ts) ↔ ts.length = A.arity f ∧ ∀ t ∈ ts, wf A t`.
@@ -294,7 +297,7 @@ theorem t_sum_le_U_sum {ot : RoseTree Op} (hw : wf A ot) :
 /- ## `Amortized2`: transfer of amortized analysis (`Amortized_Framework.thy`) -/
 
 /-- Data transferring an amortized structure `Base` on `S` to a state
-type `T`, with `Op`, `S`, and `T` in a common universe. It consists
+type `T`, with `Op`, `S`, and `T` in independent universes. It consists
 of `exec'`, `inv'`, natural-number `cost'`, real-valued `U'`, and
 `hom : T → S`. Whenever every argument satisfies `inv'` and the
 argument list has length `Base.arity f`, the proof fields say that
@@ -303,7 +306,8 @@ cost and bound equal those of `Base` on the mapped arguments; they
 also say that `hom` maps `inv'` states to `Base.inv` states.
 (T. Nipkow, "Amortized Complexity", AFP 2014,
 `Amortized_Framework.thy`, locale `Amortized2`.) -/
-structure AmortizedTransfer (Op S T : Type u) (Base : AmortizedData Op S) where
+structure AmortizedTransfer (Op : Type u) (S : Type v) (T : Type w)
+    (Base : AmortizedData Op S) where
   exec' : Op → List T → T
   inv' : T → Prop
   cost' : Op → List T → ℕ
@@ -326,7 +330,7 @@ execution, invariant, cost, and bound are `Tr.exec'`, `Tr.inv'`,
 `fun t => Base.Phi (Tr.hom t)`.
 (T. Nipkow, "Amortized Complexity", AFP 2014,
 `Amortized_Framework.thy`, the `Amortized2` sublocale.) -/
-def amortizedTransfer {Op S T : Type u} {Base : AmortizedData Op S}
+def amortizedTransfer {Op : Type u} {S : Type v} {T : Type w} {Base : AmortizedData Op S}
     (Tr : AmortizedTransfer Op S T Base) : AmortizedData Op T where
   arity := Base.arity
   exec := Tr.exec'
