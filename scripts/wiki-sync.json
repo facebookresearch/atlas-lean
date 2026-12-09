@@ -53944,6 +53944,7 @@
 "Cslib.Scheduling.RealTime.Semaphore.service_mono_of_protectedPath": "2963edfac1e9a630",
 "Cslib.Scheduling.RealTime.Semaphore.service_solo": "2785924cdb54db84",
 "Cslib.Scheduling.RealTime.Semaphore.solo_admissible": "5d209e9d26cf8a34",
+"Cslib.Scheduling.RealTime.SporadicTasks.constrainedDeadlineSporadicTasks": "70895585b8263d31",
 "Cslib.Scheduling.RealTime.deadlineRule": "1b01e6cde9bea38b",
 "Cslib.Scheduling.RealTime.feasible_produceSchedule_iff_of_unique": "b52bf16892d48aea",
 "Cslib.Scheduling.RealTime.firstOverflow": "396f90fe4b30525b",
