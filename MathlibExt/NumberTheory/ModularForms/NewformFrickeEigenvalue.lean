@@ -27,6 +27,13 @@ For `ω_f = 2πi f(z) dz` and `w_N(z) = -1/(Nz)`, the pointwise form is the coef
 
 ## References
 
+* A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970), 134–160,
+  doi:10.1007/BF01359701 (open copy:
+  https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0185/LOG_0035.pdf). Theorem 3
+  (iii), p. 147: `F | W_q = λ(q) F` with `λ(q) = ±1` for a newform `F = x + Σ a(n) xⁿ` on
+  `Γ₀(m)` and each prime `q ∣ m`; by Lemma 21, p. 146, their newforms are the forms
+  `CuspForm.IsGamma0Newform` here, at their `k = 1` (weight two, p. 135). The note after
+  Lemma 9, p. 139, and p. 149: `F | (0, -1; m, 0) = F | ∏_q W_q = γ F(τ)`, where `γ = ±1`.
 * C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
   curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, p. 112, `f ∣ W_Q = ±f` for the
   normalized weight-two newform `f` on `Γ₀(N)` of p. 110 and every `Q ∣ N` with
@@ -68,9 +75,18 @@ conductor `N` (p. 110).
 
 Source: J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., CUP,
 1997, online edition, §2.4, p. 18, for the weight-two slash
-`(f ∣ M)(z) = (ad - bc) (cz + d)⁻² f((az + b)/(cz + d))`, which gives the pointwise form. The
-statement for a form asked to be an eigenvector of the `T_ℓ`, `ℓ ∤ N`, only is derived here.
-No source cited here states this step. -/
+`(f ∣ M)(z) = (ad - bc) (cz + d)⁻² f((az + b)/(cz + d))`, which gives the pointwise form.
+
+Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
+134–160, doi:10.1007/BF01359701, Theorem 3 (iii), p. 147: a newform `F = x + Σ a(n) xⁿ` on
+`Γ₀(m)` satisfies `F | W_q = λ(q) F`, where `λ(q) = ±1`, for each prime `q ∣ m`, `W_q` being the
+operator of `q^α ∥ m` ((2.3), Lemma 9, p. 139). Their newforms (Lemma 18, p. 145, normalized by
+(4.1), p. 146) are asked to be eigenforms of the `T_p` with `(p, m) = 1` only, and by Lemma 21,
+p. 146, they are the forms `CuspForm.IsGamma0Newform` here. Their "weight `k`" is weight `2k`
+here (p. 135), and at their `k = 1` their stroke is the weight-two slash. The note after
+Lemma 9, p. 139: `∏_{j=1}^{i} W_{q_j}` "is equivalent to `(0, -1; m, 0)` modulo `Γ₀(m)`", the
+matrix of `W_N`. P. 149 composes them: "by Theorem 3 and the remark after Lemma 9 we have
+`F | (0, -1; m, 0) = F | ∏_q W_q = γ F(τ)`, where `γ = ±1`". -/
 theorem IsGamma0Newform.fricke_eigenvalue (hf : IsGamma0Newform f) :
     (∀ g ∈ newSubmoduleGamma0 N 2, fricke N 2 g ∈ newSubmoduleGamma0 N 2) ∧
     ∃ ε : ℂ, (ε = 1 ∨ ε = -1) ∧ fricke N 2 f = ε • f ∧
