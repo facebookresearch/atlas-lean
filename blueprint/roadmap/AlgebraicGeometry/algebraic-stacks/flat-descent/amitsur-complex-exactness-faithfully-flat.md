@@ -16,12 +16,14 @@ $$h^n(a_0 \otimes \dots \otimes a_{n+1} \otimes m) = \sigma(a_0) a_1 \otimes a_2
 
 For a general faithfully flat map $R \to A$, base change along $R \to A$ produces $A \to A \otimes_R A$ with multiplication section $a \otimes a' \mapsto a a'$, and faithful flatness reflects exactness.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cech exact](../../../RingTheory/modules/the-initial-tensor-ech-sequence-for-a-faithfully/cech-exact.md)
 - [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Cech exact](../../../RingTheory/modules/the-initial-tensor-ech-sequence-for-a-faithfully/cech-exact.md)
 - [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
