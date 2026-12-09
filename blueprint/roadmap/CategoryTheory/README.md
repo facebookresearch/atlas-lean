@@ -17,6 +17,8 @@ Curriculum guides listed on the field pages give prerequisites, a reading sequen
 - [Monoidal categories](monoidal-categories/README.md)
 - [Enriched categories](enriched-categories/README.md)
 - [Bicategories and higher categories](higher-categories/README.md)
+- [(∞,1)-categories](infinity-categories/README.md)
+- [(∞,n)-categories](infinity-n-categories/README.md)
 - [Fibered categories and descent](fibered-categories-and-descent/README.md)
 - [Sites and sheaves](sites-and-sheaves/README.md)
 - [Topos theory](topos-theory/README.md)

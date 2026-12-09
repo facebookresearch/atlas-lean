@@ -5,10 +5,10 @@ Develop simplicial categories with their simplicial mapping objects, composition
 ## Depends on
 
 - [Enriched categories and full functor mapping objects](../../../CategoryTheory/enriched-categories/development-route/enriched-functor-mapping.md)
-- [Simplicial set](../../homotopical-algebra/simplicial-methods/simplicial-set.md)
-- [Kan complex](../../homotopical-algebra/simplicial-methods/kan-complex.md)
-- [Quasicategory](../quasi-category.md)
-- [Quillen equivalence](../../homotopical-algebra/quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
+- [Simplicial set](../../../Topology/homotopical-algebra/simplicial-methods/simplicial-set.md)
+- [Kan complex](../../../Topology/homotopical-algebra/simplicial-methods/kan-complex.md)
+- [Quasicategory](../quasicategories/quasi-category.md)
+- [Quillen equivalence](../../../Topology/homotopical-algebra/quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
 ## Expansion
 

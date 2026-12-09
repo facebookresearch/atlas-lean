@@ -4,10 +4,10 @@ For a quasicategory C, define its maximal Kan core as the simplicial subset whos
 
 ## Depends on
 
-- [Simplicial categories and coherent nerve presentations](simplicial-category-presentations.md)
-- [Quasicategory](../quasi-category.md)
-- [Kan complex](../../homotopical-algebra/simplicial-methods/kan-complex.md)
-- [Simplicial set](../../homotopical-algebra/simplicial-methods/simplicial-set.md)
+- [Simplicial categories and coherent nerve presentations](../models/simplicial-category-presentations.md)
+- [Quasicategory](quasi-category.md)
+- [Kan complex](../../../Topology/homotopical-algebra/simplicial-methods/kan-complex.md)
+- [Simplicial set](../../../Topology/homotopical-algebra/simplicial-methods/simplicial-set.md)
 
 ## Expansion
 

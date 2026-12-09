@@ -12,6 +12,8 @@
     "Analysis/special-functions": 0.5,
     "Biology": 2,
     "CategoryTheory": 0.5,
+    "CategoryTheory/infinity-categories": 1,
+    "CategoryTheory/infinity-n-categories": 1,
     "Chemistry": 2,
     "Combinatorics": 2,
     "ComputerScience": 2,
