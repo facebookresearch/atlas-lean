@@ -175053,7 +175053,6 @@
 "SimpleGraph.EdgeLabeling.exists_isInducedBy_iff": "f1a7b7d18f0239d5",
 "SimpleGraph.HasCliqueWidthAtMost": "e925268fd44220c1",
 "SimpleGraph.HasCliqueWidthAtMost.hasRankWidthAtMost": "b8343e1e8d0c05f8",
-"SimpleGraph.HasCliqueWidthAtMost.ncard_image_union_ite": "de9ac50ee3303a0c",
 "SimpleGraph.HasCore": "3dca8416ff2b75dc",
 "SimpleGraph.HasPathEdgePartition": "11eb30ec8d992828",
 "SimpleGraph.HasPathEdgePartition.boxProd": "e6b89e2a0fe4b57f",
