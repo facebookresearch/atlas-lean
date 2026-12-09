@@ -17,6 +17,29 @@ Show when replacing one tensor input suffices. Treat commutative monoidal tensor
 classical Künneth statements as consequences with their required flatness and convergence
 conditions.
 
+### All-degree Tor computations and maps
+
+For a commutative ring, develop a reusable computation interface from an actual
+functorial K-flat replacement of integer complexes, together with its natural
+quasi-isomorphism to the identity. Construction of such replacement data is a
+separate prerequisite. Compare tensor homology in cohomological degree $-n$
+with the native derived tensor bifunctor in degree $n$, for every $n\geq 0$,
+using an actual projective resolution and its augmentation.
+
+Build the comparison first on objects and then on maps in both module
+variables. Compatible maps of resolutions must induce the same homology map;
+different resolutions must yield the same comparison. Compare two replacement
+models through the canonical derived-category comparison, with identity,
+composition and inverse coherence. These constructions should retain arbitrary
+coefficient modules. Flatness and support bounds enter their own computation
+and vanishing results.
+
+Use a scalar periodic resolution as a computation client only after proving
+its augmentation and exactness conditions. Include a nonflat coefficient
+example with a nonzero higher Tor group and actual induced maps. This client
+tests the all-degree and naturality interfaces; its periodicity hypotheses
+remain local to that computation.
+
 ## Depends on
 
 - [The derived category](../homotopy-and-derived-categories/derived-category.md)
