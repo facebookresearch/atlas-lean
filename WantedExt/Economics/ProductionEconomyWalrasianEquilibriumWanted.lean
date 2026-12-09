@@ -22,6 +22,7 @@ namespace WantedExt.Economics.ProductionEconomyWalrasianEquilibriumWanted
 open scoped BigOperators
 
 structure ProductionEconomy (I J K : ℕ) where
+  consumer_pos : 0 < I
   X : Fin I → Set (Fin K → ℝ)
   u : Fin I → (Fin K → ℝ) → WithBot ℝ
   e : Fin I → Fin K → ℝ
@@ -63,11 +64,11 @@ structure WalrasianEquilibriumSpecification {I J K : ℕ} (E : ProductionEconomy
   IsBounded : Prop
   bounded_iff : IsBounded ↔ Bornology.IsBounded (feasibleSet E)
 
-/-- **Production economy and Walrasian equilibrium.** With `I` consumers, `J` producers and
-`K` goods (indexed by `Fin I`, `Fin J`, `Fin K`), consumer `i` has a consumption set `X i`,
-a utility `u i` with values in `ℝ ∪ {-∞}` (`WithBot ℝ`), an endowment `e i`, and profit
-shares `θ i j ≥ 0` with `∑ i, θ i j = 1` for every `j`; producer `j` has a production set
-`Y j`. Excess demand is `z = ∑ i, x i - ∑ j, y j - ∑ i, e i`.
+/-- **Production economy and Walrasian equilibrium.** With `I > 0` consumers, `J` producers and `K`
+goods (indexed by `Fin I`, `Fin J`, `Fin K`), consumer `i` has a consumption set `X i`, a utility
+`u i` with values in `ℝ ∪ {-∞}` (`WithBot ℝ`), an endowment `e i`, and profit shares `θ i j ≥ 0`
+with `∑ i, θ i j = 1` for every `j`; producer `j` has a production set `Y j`. Excess demand is
+`z = ∑ i, x i - ∑ j, y j - ∑ i, e i`.
 
 `(p, x, y)` is a Walrasian equilibrium when `0 ≤ p` and `p ≠ 0`, each `x i ∈ X i` is
 budget-feasible (`p ⬝ᵥ x i ≤ p ⬝ᵥ (e i + ∑ j, θ i j • y j)`) and maximizes `u i` over the
