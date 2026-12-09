@@ -26293,7 +26293,6 @@
   "WantedExt/Biology/PotentialDiffusionFittingWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/PowerLawEnrichmentCalibrationWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/PreBotzingerThreeNeuronWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology", "folder": "mathematical-respiratory-physiology"},
-  "WantedExt/Biology/PreDetectionReproductionWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Branching-process approximation of early epidemics"},
   "WantedExt/Biology/PreSpeciationMutationsWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/PrediXcanWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Multi-trait and cross-population association"},
   "WantedExt/Biology/PredictedInformationGainWanted": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
