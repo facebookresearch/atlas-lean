@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.MachineLearning.RiccatiRecursionConvergence
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+import Mathlib.Algebra.Order.Star.Real
+import MathlibExt.ControlTheory.LQR.FiniteHorizon
 
 /-!
 # Infinite-horizon optimality of the stabilizing Riccati feedback
@@ -69,42 +71,11 @@ noncomputable def steinSeries [DecidableEq σ] (Φ W : Matrix σ σ ℝ) : Matri
 
 /-! ### Matrix helpers -/
 
-omit [Fintype ι] [DecidableEq ι] in
-private theorem quadForm_nonneg {κ : Type*} [Fintype κ] {P : Matrix κ κ ℝ} (hP : P.PosSemidef)
-    (x : κ → ℝ) : 0 ≤ x ⬝ᵥ (P *ᵥ x) := by
-  simpa using hP.dotProduct_mulVec_nonneg x
-
-omit [Fintype ι] [DecidableEq ι] in
-private theorem transpose_eq_of_psd {κ : Type*} {P : Matrix κ κ ℝ} (hP : P.PosSemidef) :
-    Pᵀ = P := by
-  rw [← conjTranspose_eq_transpose_of_trivial]; exact hP.isHermitian
-
-omit [Fintype ι] [DecidableEq ι] in
-private theorem dotProduct_transpose_mulVec'' {κ τ : Type*} [Fintype κ] [Fintype τ]
-    (C : Matrix κ τ ℝ) (v : τ → ℝ) (w : κ → ℝ) : v ⬝ᵥ (Cᵀ *ᵥ w) = (C *ᵥ v) ⬝ᵥ w := by
-  rw [mulVec_transpose, dotProduct_comm, ← dotProduct_mulVec, dotProduct_comm]
-
-omit [Fintype ι] [DecidableEq ι] in
-private theorem quadForm_transpose_mul {κ τ : Type*} [Fintype κ] [Fintype τ] (X : Matrix τ κ ℝ)
-    (Y : Matrix τ τ ℝ) (y : κ → ℝ) :
-    y ⬝ᵥ ((Xᵀ * Y * X) *ᵥ y) = (X *ᵥ y) ⬝ᵥ (Y *ᵥ (X *ᵥ y)) := by
-  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_transpose_mulVec'']
-
 omit [Fintype σ] [Fintype ι] [DecidableEq ι] in
 private theorem psd_transpose_mul_mul {κ : Type*} [Fintype κ] {R : Matrix κ κ ℝ}
     (hR : R.PosSemidef) (L : Matrix κ σ ℝ) : (Lᵀ * R * L).PosSemidef := by
   simpa [conjTranspose_eq_transpose_of_trivial, Matrix.mul_assoc] using
     hR.conjTranspose_mul_mul_same L
-
-omit [Fintype σ] [Fintype ι] [DecidableEq ι] in
-private theorem psd_transpose_mul_self {κ : Type*} [Fintype κ] [Finite σ] (C : Matrix κ σ ℝ) :
-    (Cᵀ * C).PosSemidef := by
-  have := Fintype.ofFinite σ
-  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun x => ?_
-  · simp [Matrix.IsHermitian, conjTranspose_eq_transpose_of_trivial, Matrix.transpose_mul]
-  · rw [star_trivial, ← Matrix.mulVec_mulVec, dotProduct_transpose_mulVec'']
-    simp only [dotProduct]
-    exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
 
 /-! ### Trajectories -/
 
@@ -132,7 +103,7 @@ omit [DecidableEq ι] in
 theorem lqrStageCost_nonneg {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q : Matrix σ σ ℝ}
     {R : Matrix ι ι ℝ} (hQ : Q.PosSemidef) (hR : R.PosSemidef) (x₀ : σ → ℝ) (u : ℕ → ι → ℝ)
     (k : ℕ) : 0 ≤ lqrStageCost A B Q R x₀ u k :=
-  add_nonneg (quadForm_nonneg hQ _) (quadForm_nonneg hR _)
+  add_nonneg (quad_nonneg hQ _) (quad_nonneg hR _)
 
 omit [DecidableEq ι] in
 -- Under the feedback `u_k = -L x_k`, the states are `(A - B L)^k x₀`.
@@ -173,8 +144,8 @@ theorem lqrStageCost_of_feedback [DecidableEq σ] {A : Matrix σ σ ℝ} {B : Ma
     (hu : ∀ k, u k = -(L *ᵥ lqrState A B x₀ u k)) (k : ℕ) :
     lqrStageCost A B Q R x₀ u k =
       x₀ ⬝ᵥ ((((A - B * L)ᵀ) ^ k * (Q + Lᵀ * R * L) * (A - B * L) ^ k) *ᵥ x₀) := by
-  rw [← transpose_pow, quadForm_transpose_mul, ← lqrState_of_feedback hu k, lqrStageCost, hu k,
-    Matrix.add_mulVec, dotProduct_add, quadForm_transpose_mul, Matrix.mulVec_neg, neg_dotProduct,
+  rw [← transpose_pow, quad_transpose_mul, ← lqrState_of_feedback hu k, lqrStageCost, hu k,
+    Matrix.add_mulVec, dotProduct_add, quad_transpose_mul, Matrix.mulVec_neg, neg_dotProduct,
     dotProduct_neg, neg_neg]
 
 /-! ### The completion of squares along a trajectory -/
@@ -189,8 +160,8 @@ theorem lqrStageCost_add_quad_succ {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ}
       lqrState A B x₀ u k ⬝ᵥ (P *ᵥ lqrState A B x₀ u k) +
         (u k + riccatiGain A B R P *ᵥ lqrState A B x₀ u k) ⬝ᵥ
           ((R + Bᵀ * P * B) *ᵥ (u k + riccatiGain A B R P *ᵥ lqrState A B x₀ u k)) := by
-  have hPT := transpose_eq_of_psd hP
-  have hRT := transpose_eq_of_psd hR.posSemidef
+  have hPT := hP.isHermitian.isSymm.eq
+  have hRT := hR.posSemidef.isHermitian.isSymm.eq
   have hS := isUnit_det_of_posSemidef (B := B) hR hP
   have h1 := bellmanCost_eq_add (A := A) (Q := Q) hPT hRT hS (lqrState A B x₀ u k) (u k)
   rw [bellmanCost_neg_gain hPT hRT hS, hfix] at h1
@@ -269,8 +240,9 @@ theorem hasSum_completion {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q : Mat
     HasSum (fun k => (u k + riccatiGain A B R P *ᵥ lqrState A B x₀ u k) ⬝ᵥ
         ((R + Bᵀ * P * B) *ᵥ (u k + riccatiGain A B R P *ᵥ lqrState A B x₀ u k)))
       (∑' k, lqrStageCost A B Q R x₀ u k - x₀ ⬝ᵥ (P *ᵥ x₀)) := by
-  have hS := posDef_add_of_posSemidef (B := B) hR hP
-  rw [hasSum_iff_tendsto_nat_of_nonneg fun k => quadForm_nonneg hS.posSemidef _]
+  have hS : (R + Bᵀ * P * B).PosDef := by
+    classical exact ControlTheory.posDef_R_add_transpose_mul_mul hP hR
+  rw [hasSum_iff_tendsto_nat_of_nonneg fun k => quad_nonneg hS.posSemidef _]
   have htel : ∀ N, ∑ k ∈ Finset.range N, (u k + riccatiGain A B R P *ᵥ lqrState A B x₀ u k) ⬝ᵥ
         ((R + Bᵀ * P * B) *ᵥ (u k + riccatiGain A B R P *ᵥ lqrState A B x₀ u k)) =
       ∑ k ∈ Finset.range N, lqrStageCost A B Q R x₀ u k - x₀ ⬝ᵥ (P *ᵥ x₀) +
@@ -281,7 +253,7 @@ theorem hasSum_completion {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q : Mat
   simp only [htel]
   have h1 := hs.hasSum.tendsto_sum_nat
   have h2 : Tendsto (fun N => lqrState A B x₀ u N ⬝ᵥ (P *ᵥ lqrState A B x₀ u N)) atTop (𝓝 0) :=
-    squeeze_zero (fun N => quadForm_nonneg hP _) (fun N => quad_lqrState_le_tsum hQ hR hlim hs N)
+    squeeze_zero (fun N => quad_nonneg hP _) (fun N => quad_lqrState_le_tsum hQ hR hlim hs N)
       (tendsto_sum_nat_add _)
   simpa using (h1.sub_const (x₀ ⬝ᵥ (P *ᵥ x₀))).add h2
 
@@ -295,12 +267,13 @@ theorem lqrInfiniteCost_eq_add {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q 
       ∑' k, ENNReal.ofReal ((u k + riccatiGain A B R P *ᵥ lqrState A B x₀ u k) ⬝ᵥ
         ((R + Bᵀ * P * B) *ᵥ (u k + riccatiGain A B R P *ᵥ lqrState A B x₀ u k))) := by
   have hs := summable_of_lqrInfiniteCost_lt_top hQ hR.posSemidef hJ
-  have hS := posDef_add_of_posSemidef (B := B) hR hP
+  have hS : (R + Bᵀ * P * B).PosDef := by
+    classical exact ControlTheory.posDef_R_add_transpose_mul_mul hP hR
   have hd := hasSum_completion hQ hR hP hfix hlim hs
   have hd0 : 0 ≤ ∑' k, lqrStageCost A B Q R x₀ u k - x₀ ⬝ᵥ (P *ᵥ x₀) :=
-    hd.nonneg fun k => quadForm_nonneg hS.posSemidef _
-  rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => quadForm_nonneg hS.posSemidef _) hd.summable,
-    hd.tsum_eq, ← ENNReal.ofReal_add (quadForm_nonneg hP x₀) hd0, add_sub_cancel,
+    hd.nonneg fun k => quad_nonneg hS.posSemidef _
+  rw [← ENNReal.ofReal_tsum_of_nonneg (fun k => quad_nonneg hS.posSemidef _) hd.summable,
+    hd.tsum_eq, ← ENNReal.ofReal_add (quad_nonneg hP x₀) hd0, add_sub_cancel,
     lqrInfiniteCost_eq_ofReal_tsum hQ hR.posSemidef hs]
 
 -- The equality case: the cost equals `x₀ᵀ P x₀` exactly for the feedback input.
@@ -311,7 +284,8 @@ theorem lqrInfiniteCost_eq_iff {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q 
     (hJ : lqrInfiniteCost A B Q R x₀ u < ⊤) :
     lqrInfiniteCost A B Q R x₀ u = ENNReal.ofReal (x₀ ⬝ᵥ (P *ᵥ x₀)) ↔
       ∀ k, u k = -(riccatiGain A B R P *ᵥ lqrState A B x₀ u k) := by
-  have hS := posDef_add_of_posSemidef (B := B) hR hP
+  have hS : (R + Bᵀ * P * B).PosDef := by
+    classical exact ControlTheory.posDef_R_add_transpose_mul_mul hP hR
   rw [lqrInfiniteCost_eq_add hQ hR hP hfix hlim hJ]
   have key : ∀ T : ℝ≥0∞, ENNReal.ofReal (x₀ ⬝ᵥ (P *ᵥ x₀)) + T = ENNReal.ofReal (x₀ ⬝ᵥ (P *ᵥ x₀)) ↔
       T = 0 := fun T => by
@@ -456,7 +430,7 @@ theorem lqrInfiniteCost_of_feedback_gain [DecidableEq σ] {κ : Type*} [Fintype 
     {u : ℕ → ι → ℝ} (hu : ∀ k, u k = -(riccatiGain A B R P *ᵥ lqrState A B x₀ u k)) :
     lqrInfiniteCost A B (Cᵀ * C) R x₀ u < ⊤ ∧
       lqrInfiniteCost A B (Cᵀ * C) R x₀ u = ENNReal.ofReal (x₀ ⬝ᵥ (P *ᵥ x₀)) := by
-  have hQ := psd_transpose_mul_self C
+  have hQ : (Cᵀ * C).PosSemidef := by simpa using Matrix.posSemidef_conjTranspose_mul_self C
   have hΦ := isConvergent_sub_gain rfl hR hP hfix hdet
   have hs : Summable (lqrStageCost A B (Cᵀ * C) R x₀ u) :=
     (hasSum_quad_steinSeries hΦ (Cᵀ * C + (riccatiGain A B R P)ᵀ * R * riccatiGain A B R P)
@@ -492,7 +466,7 @@ theorem posSemidef_steinSeries_sub_riccatiCostToGo [DecidableEq σ] {A : Matrix 
     {L : Matrix ι σ ℝ} (hL : IsConvergent (A - B * L)) (N : ℕ) :
     (steinSeries (A - B * L) (Q + Lᵀ * R * L) - riccatiCostToGo A B Q R 0 N).PosSemidef := by
   have hW : (Q + Lᵀ * R * L)ᵀ = Q + Lᵀ * R * L :=
-    transpose_eq_of_psd (hQ.add (psd_transpose_mul_mul hR.posSemidef L))
+    (hQ.add (psd_transpose_mul_mul hR.posSemidef L)).isHermitian.isSymm.eq
   have hM := riccatiCostToGo_posSemidef (A := A) (B := B) hQ hR Matrix.PosSemidef.zero N
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ((isHermitian_steinSeries hW).sub hM.1)
     fun x => ?_
@@ -517,7 +491,7 @@ theorem posSemidef_steinSeries_sub [DecidableEq σ] {A : Matrix σ σ ℝ} {B : 
     (hlim : Tendsto (riccatiCostToGo A B Q R 0) atTop (𝓝 P)) :
     (steinSeries (A - B * L) (Q + Lᵀ * R * L) - P).PosSemidef := by
   have hW : (Q + Lᵀ * R * L)ᵀ = Q + Lᵀ * R * L :=
-    transpose_eq_of_psd (hQ.add (psd_transpose_mul_mul hR.posSemidef L))
+    (hQ.add (psd_transpose_mul_mul hR.posSemidef L)).isHermitian.isSymm.eq
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ((isHermitian_steinSeries hW).sub hP.1)
     fun x => ?_
   rw [star_trivial, Matrix.sub_mulVec, dotProduct_sub, sub_nonneg]
@@ -586,7 +560,7 @@ theorem lqrInfiniteCost_stabilizing_feedback [DecidableEq σ] {κ : Type*} [Fint
       (∀ N, (steinSeries (A - B * L) (Cᵀ * C + Lᵀ * R * L) -
         riccatiCostToGo A B (Cᵀ * C) R 0 N).PosSemidef) ∧
       (steinSeries (A - B * L) (Cᵀ * C + Lᵀ * R * L) - P).PosSemidef := by
-  have hQ := psd_transpose_mul_self C
+  have hQ : (Cᵀ * C).PosSemidef := by simpa using Matrix.posSemidef_conjTranspose_mul_self C
   obtain ⟨P₀, hP₀, hfix₀, hlim₀⟩ :=
     exists_tendsto_riccatiCostToGo_zero (A := A) (B := B) hQ hR hstab
   have hlim : Tendsto (riccatiCostToGo A B (Cᵀ * C) R 0) atTop (𝓝 P) := by

@@ -207,7 +207,7 @@ theorem eq_of_isConvergent [DecidableEq σ] {P₁ P₂ : Matrix σ σ ℝ} (hR :
 
 omit [Fintype ι] [DecidableEq ι] in
 -- A positive semidefinite real matrix has a nonnegative quadratic form.
-private theorem quad_nonneg {κ : Type*} [Fintype κ] {P : Matrix κ κ ℝ} (hP : P.PosSemidef)
+theorem quad_nonneg {κ : Type*} [Fintype κ] {P : Matrix κ κ ℝ} (hP : P.PosSemidef)
     (x : κ → ℝ) : 0 ≤ x ⬝ᵥ (P *ᵥ x) := by
   simpa using hP.dotProduct_mulVec_nonneg x
 
@@ -466,7 +466,8 @@ private theorem im_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
   simp [Matrix.mulVec, dotProduct, Complex.im_sum]
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem quad_transpose_mul {κ τ : Type*} [Fintype κ] [Fintype τ] (X : Matrix τ κ ℝ)
+-- `yᵀ (Xᵀ Y X) y = (X y)ᵀ Y (X y)`.
+theorem quad_transpose_mul {κ τ : Type*} [Fintype κ] [Fintype τ] (X : Matrix τ κ ℝ)
     (Y : Matrix τ τ ℝ) (y : κ → ℝ) : y ⬝ᵥ ((Xᵀ * Y * X) *ᵥ y) = (X *ᵥ y) ⬝ᵥ (Y *ᵥ (X *ᵥ y)) := by
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, dotProduct_transpose_mulVec']
 
