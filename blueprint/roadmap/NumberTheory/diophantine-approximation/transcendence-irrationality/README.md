@@ -4,6 +4,7 @@ Hermite–Lindemann, Lindemann–Weierstrass, Gelfond–Schneider, Mahler functi
 
 - [Gelfond–Schneider theorem](gelfond-schneider-theorem/README.md)
 - [Irrationality of arithmetic series](irrationality-of-arithmetic-series/README.md)
+- [Irrationality criteria and denominator control](irrationality-criteria-and-denominators/README.md)
 - [Lindemann–Weierstrass theorem](lindemann-weierstrass-theorem/README.md)
 - [Reciprocal sums of doubly exponential sequences](reciprocal-sums-of-doubly-exponential-sequences/README.md)
 - [Transcendence of lacunary series](transcendence-of-lacunary-series/README.md)
