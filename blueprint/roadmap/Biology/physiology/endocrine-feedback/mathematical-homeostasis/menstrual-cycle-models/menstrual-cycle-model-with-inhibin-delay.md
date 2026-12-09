@@ -22,10 +22,6 @@ $$\frac{d}{dt}Lut_1=d_2Ov_2-k_1Lut_1,\qquad \frac{d}{dt}Lut_i=k_{i-1}Lut_{i-1}-k
 
 Each equation holds at every time $t$ with two-sided derivatives, and $LH^\alpha$, $LH^\beta$ and $LH^\gamma$ are real powers of the nonnegative concentration $LH$.
 
-## Expansion
-
-This page is a definition of the system's equations, not of an initial-value problem. Because of the delay, a solution needs the history of $Inh$, and so of $PrF$, $Lut_2$ and $Lut_3$, on $[-\tau,0]$; the source gives only initial values of the $13$ state variables at the start of its simulations, so no fully specified evolution problem is asserted. The non-negativity of the state variables is taken here; they are amounts, concentrations and tissue masses.
-
 ## Sources
 
 - A. Margolskee and J. F. Selgrade, "Dynamics and bifurcation of a model for hormonal control of the menstrual cycle with inhibin delay", *Mathematical Biosciences* 234(2) (2011) 95–107, <https://doi.org/10.1016/j.mbs.2011.09.001>; the publisher's typeset version, author's copy at <https://selgrade.math.ncsu.edu/MBS7180reprint.pdf>: Section 2, the auxiliary equations (A1)–(A3), System (S1)–(S13) and Table 1; Section 3, the inhibin delay and the simulation initial values.
