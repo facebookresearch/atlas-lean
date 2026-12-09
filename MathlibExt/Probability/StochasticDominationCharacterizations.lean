@@ -93,12 +93,6 @@ private theorem monotone_indicator_one {M : Type*} [Preorder M] [Zero M] [One M]
   · simp [ha, hU hab ha]
   · by_cases hb : b ∈ U <;> simp [ha, hb, h01]
 
--- `ENNReal.ofReal` only sees the positive part.
-private theorem ofReal_max_zero (r : ℝ) : ENNReal.ofReal (max r 0) = ENNReal.ofReal r := by
-  rcases le_total r 0 with h | h
-  · rw [max_eq_right h, ENNReal.ofReal_zero, ENNReal.ofReal_of_nonpos h]
-  · rw [max_eq_left h]
-
 -- Layer cake: the integral of the positive part of a measurable real function `f` is the integral
 -- of the masses of the superlevel sets of `max f 0`.
 omit [Preorder α] in
@@ -106,7 +100,7 @@ private theorem lintegral_ofReal_eq (ρ : Measure α) {f : α → ℝ} (hf : Mea
     ∫⁻ x, ENNReal.ofReal (f x) ∂ρ = ∫⁻ t in Ioi 0, ρ {x | t < max (f x) 0} := by
   have h := lintegral_eq_lintegral_meas_lt ρ (f := fun x => max (f x) 0)
     (Eventually.of_forall fun x => le_max_right (f x) 0) (hf.max measurable_const).aemeasurable
-  simpa only [ofReal_max_zero] using h
+  simpa using h
 
 -- For probability measures, stochastic domination reverses the comparison on measurable lower
 -- sets.
@@ -213,13 +207,6 @@ theorem isStochasticallyDominated_iff_integral_le {ν μ : Measure α} [IsProbab
 
 /-! ### Tails on `ℕ` and distribution functions on `ℝ` -/
 
--- Every nonempty upper set of `ℕ` is the ray `[n, ∞)` from its least element `n`.
-private theorem nat_isUpperSet_eq_Ici {U : Set ℕ} (hU : IsUpperSet U) (hne : U.Nonempty) :
-    ∃ n, U = Ici n := by
-  classical
-  exact ⟨Nat.find hne, Subset.antisymm (fun x hx => Nat.find_min' hne hx)
-    fun x hx => hU hx (Nat.find_spec hne)⟩
-
 /-- **Stochastic domination on the natural numbers.** Measures $\nu, \mu$ on $\mathbb N$ satisfy
 $\nu \preceq_{\mathrm{st}} \mu$ exactly when $\nu([n, \infty)) \le \mu([n, \infty))$ for every
 natural number $n$.
@@ -231,10 +218,9 @@ $\mathbb R$. -/
 theorem isStochasticallyDominated_iff_measure_Ici_le {ν μ : Measure ℕ} :
     ν.IsStochasticallyDominated μ ↔ ∀ n : ℕ, ν (Ici n) ≤ μ (Ici n) := by
   refine ⟨fun h n => h _ .of_discrete (IsUpperSet.Ici n), fun h U _ hU => ?_⟩
-  rcases U.eq_empty_or_nonempty with rfl | hne
+  rcases hU.eq_empty_or_Ici with rfl | ⟨n, rfl⟩
   · simp
-  · obtain ⟨n, rfl⟩ := nat_isUpperSet_eq_Ici hU hne
-    exact h n
+  · exact h n
 
 /-- **Mutual domination on the natural numbers.** If finite measures $\nu, \mu$ on $\mathbb N$
 dominate each other stochastically, then $\nu = \mu$.
