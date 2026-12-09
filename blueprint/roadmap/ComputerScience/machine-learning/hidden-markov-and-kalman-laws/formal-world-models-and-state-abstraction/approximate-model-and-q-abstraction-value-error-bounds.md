@@ -16,8 +16,6 @@ $$
 V^*_{\mathcal{M}}(s) - V^{\pi_\phi^*}_{\mathcal{M}}(s) \le \frac{2\varepsilon_R}{(1 - \gamma)^2} + \frac{2\gamma R_{\max} \varepsilon_T}{(1 - \gamma)^3}.
 $$
 
-(Under the per-cluster transition tolerance of Abel, Hershkowitz, and Littman, ICML 2016, Lemma 2, $|P(\phi^{-1}(\bar{s}') \mid s_1, a) - P(\phi^{-1}(\bar{s}') \mid s_2, a)| \le \varepsilon$ for each cluster $\bar{s}'$ with $r \in [0, 1]$, the $\ell_1$ sum satisfies $\varepsilon_T \le |\bar{S}|\varepsilon$ and Abel et al.'s Lemma 2 gives $(2\varepsilon + 2\gamma(|S| - 1)\varepsilon) / (1 - \gamma)^3$.)
-
 2. **Approximate $Q^*$-irrelevance bounds.** Suppose $|Q^*_{\mathcal{M}}(s_1, a) - Q^*_{\mathcal{M}}(s_2, a)| \le \varepsilon$ whenever $\phi(s_1) = \phi(s_2)$ for all $a \in A$. Acting greedily on the fiber-averaged $\bar{Q}(\phi(s), a) = \sum_{u \in \phi^{-1}(\phi(s))} w(u) Q^*_{\mathcal{M}}(u, a)$ satisfies $\|\bar{Q} \circ \phi - Q^*_{\mathcal{M}}\|_\infty \le \varepsilon$ and hence (Singh and Yee, 1994) $V^*_{\mathcal{M}}(s) - V^{\pi_{Q^*}}_{\mathcal{M}}(s) \le \frac{2\varepsilon}{1 - \gamma}$, whereas lifting an optimal policy $\pi^*_\phi$ of the induced abstract MDP $\mathcal{M}_\phi$ satisfies $V^*_{\mathcal{M}}(s) - V^{\pi^*_\phi}_{\mathcal{M}}(s) \le \frac{2\varepsilon}{(1 - \gamma)^2}$ (Abel, Hershkowitz, and Littman, ICML 2016, Theorem 1 and Lemma 1).
 
 ## Depends on
