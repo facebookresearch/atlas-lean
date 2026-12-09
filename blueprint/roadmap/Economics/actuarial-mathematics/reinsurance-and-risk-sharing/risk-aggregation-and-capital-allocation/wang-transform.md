@@ -4,13 +4,15 @@ Let $\Phi$ be the standard normal distribution function. For a random variable w
 
 $$F^*(x) = \Phi\bigl(\Phi^{-1}(F(x)) + \lambda\bigr),$$
 
-with the conventions $\Phi^{-1}(0) = -\infty$, $\Phi^{-1}(1) = +\infty$, $\Phi(-\infty) = 0$ and $\Phi(+\infty) = 1$, so that $F^*(x) = 0$ where $F(x) = 0$ and $F^*(x) = 1$ where $F(x) = 1$; and the risk-adjusted value of an asset with distribution $F$ at horizon $T$ is the mean under $F^*$, discounted at the risk-free rate. For a liability with loss variable $X$ and survival function $S(x) = 1 - F(x)$ the transform is applied in the form $S^*(x) = \Phi\bigl(\Phi^{-1}(S(x)) + \lambda\bigr)$.
+with the conventions $\Phi^{-1}(0) = -\infty$, $\Phi^{-1}(1) = +\infty$, $\Phi(-\infty) = 0$ and $\Phi(+\infty) = 1$, so that $F^*(x) = 0$ where $F(x) = 0$ and $F^*(x) = 1$ where $F(x) = 1$; and, for a discount factor $D$ (the time-zero price of a unit payable at horizon $T$), the risk-adjusted value of an asset with distribution $F$ at horizon $T$ is $D$ times the mean under $F^*$, when that mean is finite. For a liability with loss variable $X$ and survival function $S(x) = 1 - F(x)$ the transform is applied in the form $S^*(x) = \Phi\bigl(\Phi^{-1}(S(x)) + \lambda\bigr)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Standard normal CDF](../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md): the transform is defined through the standard normal distribution function and its inverse.
 
-## Proof depends on
+Proof prerequisites:
 
 This page gives a definition; there is no proof.
 

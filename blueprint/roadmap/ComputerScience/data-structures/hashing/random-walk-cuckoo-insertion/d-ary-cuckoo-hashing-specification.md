@@ -10,7 +10,8 @@ The hashing graph is bipartite on the tagged copies of `X` and `Y`, with an edge
 `x` to `y` exactly when some `h i x = y`. Valid assignments are precisely matchings
 saturating `X`; unused slots need not be matched. Query scans only candidate slots, and
 deletion clears the found slot. Under `IsAssignment` and `Represents` together, these
-operations find exactly the stored keys and remove exactly the queried key. Every query examines at most `d` slots.
+operations find exactly the stored keys and remove exactly the queried key. Every query
+examines at most `d` slots.
 
 In the unit-cost RAM model, hash evaluation, slot read, key comparison and slot write
 each have constant cost. The charged query cost is `d + 2 * examinations ≤ 3*d`;
