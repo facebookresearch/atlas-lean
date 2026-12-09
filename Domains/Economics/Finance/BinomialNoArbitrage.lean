@@ -57,6 +57,27 @@ def IsOneStepArbitrage (S₀ u d R : ℝ) (Δ B : ℝ) : Prop :=
 def NoOneStepArbitrage (S₀ u d R : ℝ) : Prop :=
   ¬ ∃ Δ B, IsOneStepArbitrage S₀ u d R Δ B
 
+/-- For `d < u`, the risk-neutral up probability lies in `(0, 1)` exactly when `d < R < u`. -/
+theorem rnProb_mem_Ioo_iff {u d R : ℝ} (hdu : d < u) :
+    0 < rnProb u d R ∧ rnProb u d R < 1 ↔ d < R ∧ R < u := by
+  have hud : 0 < u - d := sub_pos.mpr hdu
+  unfold rnProb
+  rw [div_pos_iff_of_pos_right hud, div_lt_one hud]
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
+/-- For `0 < S₀`, if `c * (u - R)` and `c * (d - R)` are both nonnegative and one of them is
+positive, then holding `c` shares of stock and `-c * S₀` units of the bond is a one-step
+arbitrage. -/
+private lemma isOneStepArbitrage_of_sign {S₀ u d R : ℝ} (hS₀ : 0 < S₀) (c : ℝ)
+    (hu : 0 ≤ c * (u - R)) (hd : 0 ≤ c * (d - R))
+    (hpos : 0 < c * (u - R) ∨ 0 < c * (d - R)) :
+    IsOneStepArbitrage S₀ u d R c (-c * S₀) := by
+  have hup : c * (u * S₀) + -c * S₀ * R = S₀ * (c * (u - R)) := by ring
+  have hdown : c * (d * S₀) + -c * S₀ * R = S₀ * (c * (d - R)) := by ring
+  rw [IsOneStepArbitrage, hup, hdown]
+  exact ⟨le_of_eq (by ring), mul_nonneg hS₀.le hu, mul_nonneg hS₀.le hd,
+    hpos.imp (mul_pos hS₀) (mul_pos hS₀)⟩
+
 /-- **One-step no-arbitrage condition** (Atlas roadmap FI12.T01). For `S₀ > 0` and `0 < d < u`,
 there is no one-step arbitrage iff `d < R < u`.
 
@@ -75,49 +96,13 @@ theorem noOneStepArbitrage_iff {S₀ u d R : ℝ} (hS₀ : 0 < S₀) (hd0 : 0 < 
     rcases lt_or_ge d R with hdr | hRd
     · rcases lt_or_ge R u with hRu | huR
       · exact ⟨hdr, hRu⟩
-      · have hdR : d < R := lt_of_lt_of_le hdu huR
-        exfalso
-        apply hNA
-        refine ⟨-1, S₀, ?_, ?_, ?_, ?_⟩
-        · have hcost : (-1 : ℝ) * S₀ + S₀ = 0 := by ring
-          linarith
-        · have hup : (-1 : ℝ) * (u * S₀) + S₀ * R = S₀ * (R - u) := by ring
-          have hnn : 0 ≤ S₀ * (R - u) :=
-            mul_nonneg (le_of_lt hS₀) (sub_nonneg.mpr huR)
-          linarith
-        · have hdown : (-1 : ℝ) * (d * S₀) + S₀ * R = S₀ * (R - d) := by ring
-          have hnn : 0 ≤ S₀ * (R - d) :=
-            mul_nonneg (le_of_lt hS₀) (sub_nonneg.mpr (le_of_lt hdR))
-          linarith
-        · right
-          have hdown : (-1 : ℝ) * (d * S₀) + S₀ * R = S₀ * (R - d) := by ring
-          have hpos : 0 < S₀ * (R - d) := mul_pos hS₀ (sub_pos.mpr hdR)
-          linarith
-    · have hRu : R < u := lt_of_le_of_lt hRd hdu
-      exfalso
-      apply hNA
-      refine ⟨1, -S₀, ?_, ?_, ?_, ?_⟩
-      · have hcost : (1 : ℝ) * S₀ + -S₀ = 0 := by ring
-        linarith
-      · have hup : (1 : ℝ) * (u * S₀) + -S₀ * R = S₀ * (u - R) := by ring
-        have hnn : 0 ≤ S₀ * (u - R) :=
-          mul_nonneg (le_of_lt hS₀) (sub_nonneg.mpr (le_of_lt hRu))
-        linarith
-      · have hdown : (1 : ℝ) * (d * S₀) + -S₀ * R = S₀ * (d - R) := by ring
-        have hnn : 0 ≤ S₀ * (d - R) :=
-          mul_nonneg (le_of_lt hS₀) (sub_nonneg.mpr hRd)
-        linarith
-      · left
-        have hup : (1 : ℝ) * (u * S₀) + -S₀ * R = S₀ * (u - R) := by ring
-        have hpos : 0 < S₀ * (u - R) := mul_pos hS₀ (sub_pos.mpr hRu)
-        linarith
+      · exact absurd ⟨-1, -(-1) * S₀, isOneStepArbitrage_of_sign hS₀ (-1) (by linarith)
+          (by linarith) (Or.inr (by linarith))⟩ hNA
+    · exact absurd ⟨1, -1 * S₀, isOneStepArbitrage_of_sign hS₀ 1 (by linarith) (by linarith)
+        (Or.inl (by linarith))⟩ hNA
   · rintro ⟨hdr, hRu⟩
     rintro ⟨Δ, B, hc, hu, hd, hpos⟩
-    have hmem : 0 < rnProb u d R ∧ rnProb u d R < 1 := by
-      have hud : 0 < u - d := sub_pos.mpr hdu
-      unfold rnProb
-      rw [div_pos_iff_of_pos_right hud, div_lt_one hud]
-      constructor <;> linarith
+    have hmem := (rnProb_mem_Ioo_iff hdu).mpr ⟨hdr, hRu⟩
     obtain ⟨hq, hq1⟩ := hmem
     have hq1' : 0 < 1 - rnProb u d R := sub_pos.mpr hq1
     have hR0 : 0 < R := lt_trans hd0 hdr
@@ -140,14 +125,6 @@ theorem noOneStepArbitrage_iff {S₀ u d R : ℝ} (hS₀ : 0 < S₀) (hd0 : 0 < 
       · exact add_pos_of_nonneg_of_pos (mul_nonneg (le_of_lt hq) hu) (mul_pos hq1' h)
     rw [hweighted] at hgt
     linarith
-
-/-- For `d < u`, the risk-neutral up probability lies in `(0, 1)` exactly when `d < R < u`. -/
-theorem rnProb_mem_Ioo_iff {u d R : ℝ} (hdu : d < u) :
-    0 < rnProb u d R ∧ rnProb u d R < 1 ↔ d < R ∧ R < u := by
-  have hud : 0 < u - d := sub_pos.mpr hdu
-  unfold rnProb
-  rw [div_pos_iff_of_pos_right hud, div_lt_one hud]
-  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
 /-- **No arbitrage iff the risk-neutral probability lies in `(0, 1)`.** The bridge to the
 landed one-step binomial model: for `S₀ > 0` and `0 < d < u`, no-arbitrage holds iff

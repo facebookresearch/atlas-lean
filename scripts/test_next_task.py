@@ -109,7 +109,8 @@ class Site:
     into main (all of *merged* but the *unindexed* ones, which the search does not show yet), and GraphQL. GraphQL
     gives each pull request of *merged* and nothing for any other number, and lists those of *merged* merged into
     main by their last update, newest first, a page after a cursor at a time; *moves* maps the number of a listing
-    request to a change of *merged* made right after it is answered, as when a pull request is updated meanwhile."""
+    request to a change of *merged* made right after it is answered, as when a pull request is updated meanwhile.
+    *headers* maps a URL to the headers of its answer, by their names in lower case."""
 
     def __init__(self, tasks: dict | None = None, open_pages=(OPEN_PULLS,), merged: dict | None = None, unindexed=(),
                  moves: dict | None = None) -> None:
@@ -130,6 +131,7 @@ class Site:
         self.asked: list[list[int]] = []
         self.listings: list[str | None] = []
         self.open_listings: list[str | None] = []
+        self.headers: dict[str, dict[str, str]] = {}
 
     @classmethod
     def pull_page(cls, rows: list[dict], more: bool, cursor: str | None) -> bytes:
@@ -147,8 +149,10 @@ class Site:
         return self.pull_page(self.open_pages[at], at + 1 < len(self.open_pages), str(at + 1))
 
     def __call__(self, url: str, token: str | None = None, media: str | None = None,
-                 data: bytes | None = None) -> bytes:
+                 data: bytes | None = None, received: dict | None = None) -> bytes:
         self.read.append((url, token))
+        if received is not None:
+            received.update(self.headers.get(url, {}))
         if url == next_task.GRAPHQL:
             sent = json.loads(data)
             if "pullRequests(states: [OPEN]" in sent["query"]:
@@ -287,6 +291,122 @@ class Picking(unittest.TestCase):
         _, out, _ = run(site, "--json", env=TOKEN)
         self.assertIn({"node_id": "Algebra/t1", "pull_requests": [7]}, json.loads(out)["taken_by"])
         self.assertEqual(site.open_listings, [None, "1"])
+
+    def test_more_than_thirty_pages_of_open_pull_requests_are_read(self) -> None:
+        # 3,501 open pull requests on 36 pages, more than the 30 once read: with a token GraphQL's cursor reads them
+        # all, and without one REST reads page after page until a short one.
+        pages = [[pull(100 * page + number) for number in range(100)] for page in range(1, 36)]
+        pages.append([pull(9000, body=ITEMS[0]["article_id"])])
+        every = sorted(row["number"] for rows in pages for row in rows)
+        site = Site(open_pages=pages)
+        with mock.patch.object(next_task, "request", site):
+            self.assertEqual(sorted(row["number"] for row in next_task.open_pulls(REPO, "secret")), every)
+        self.assertEqual(site.open_listings, [None] + [str(page) for page in range(1, 36)])
+        site = Site(open_pages=pages)
+        with mock.patch.object(next_task, "request", site):
+            self.assertEqual(sorted(row["number"] for row in next_task.open_pulls(REPO, None)), every)
+        self.assertEqual([url for url, _ in site.read], [f"{OPEN}{page}" for page in range(1, 37)])
+        # The claim on the last page holds its task.
+        code, out, err = run(Site(open_pages=pages), "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn({"node_id": "Algebra/t1", "pull_requests": [9000]}, json.loads(out)["taken_by"])
+
+    def test_a_partial_listing_of_open_pull_requests_stops_it(self) -> None:
+        # Past the 30 pages once read, a page that is malformed, empty while more follow, an API error, or a cursor
+        # that is missing or comes back stops the script rather than return the pull requests read so far.
+        pages = [[pull(100 * page + number) for number in range(100)] for page in range(1, 41)]
+        nodes = [Site.graphql(row) for row in pages[34]]
+        for answer in ({"pageInfo": {"endCursor": "35", "hasNextPage": True}, "nodes": None},
+                       {"pageInfo": {"endCursor": "35", "hasNextPage": True}},
+                       {"nodes": nodes},
+                       {"pageInfo": {"endCursor": "35", "hasNextPage": "yes"}, "nodes": nodes},
+                       {"pageInfo": {"endCursor": "35", "hasNextPage": True}, "nodes": []},
+                       {"pageInfo": {"endCursor": None, "hasNextPage": True}, "nodes": nodes},
+                       {"pageInfo": {"endCursor": "", "hasNextPage": True}, "nodes": nodes},
+                       {"pageInfo": {"endCursor": "5", "hasNextPage": True}, "nodes": nodes},
+                       None, "errors"):
+            site = Site(open_pages=pages)
+            listing = site.open_listing
+
+            def open_listing(sent, answer=answer, listing=listing):
+                if sent["variables"]["after"] != "34":
+                    return listing(sent)
+                if answer == "errors":
+                    return json.dumps({"errors": [{"type": "RATE_LIMITED"}]}).encode()
+                return json.dumps({"data": {"repository": {"pullRequests": answer}}}).encode()
+
+            with self.subTest(answer=answer), mock.patch.object(site, "open_listing", open_listing), \
+                    mock.patch.object(next_task, "request", site), self.assertRaises(next_task.Failure):
+                next_task.open_pulls(REPO, "secret")
+            self.assertEqual(site.open_listings, [None] + [str(page) for page in range(1, 34)])
+        # So does a malformed REST page past the 30th.
+        site = Site(open_pages=pages)
+        site.pages[f"{OPEN}35"] = b"{}"
+        with mock.patch.object(next_task, "request", site), \
+                self.assertRaisesRegex(next_task.Failure, "did not list what it should"):
+            next_task.open_pulls(REPO, None)
+
+        # A listing that never ends stops at the bound, on either path, rather than loop.
+        class Endless(Site):
+            def open_listing(self, sent):
+                at = int(sent["variables"]["after"] or 0)
+                self.open_listings.append(sent["variables"]["after"])
+                return self.pull_page([pull(at + 1)], True, str(at + 1))
+
+            def __call__(self, url, token=None, media=None, data=None, received=None):
+                if url.startswith(OPEN):
+                    self.read.append((url, token))
+                    return self.full
+                return super().__call__(url, token, media, data, received)
+
+            full = json.dumps(pages[0]).encode()
+
+        bound = f"on more than {next_task.OPEN_PAGES} pages of 100, more than this script reads"
+        for token in ("secret", None):
+            site = Endless()
+            with self.subTest(token=token), mock.patch.object(next_task, "request", site), \
+                    self.assertRaisesRegex(next_task.Failure, bound):
+                next_task.open_pulls(REPO, token)
+            self.assertEqual(len(site.read), next_task.OPEN_PAGES)
+
+    def test_without_a_token_the_other_pages_are_read_only_with_enough_of_the_limit_left(self) -> None:
+        # The answer to the first page names the last one (rel="last") and the requests left of the unauthenticated
+        # limit. 3,600 open pull requests fill 36 pages, and reading stops on a short page, so it takes
+        # floor(3600/100) + 1 = 37 requests, 36 after the first: with 36 left all are read; with 35 the script stops
+        # before reading any of them and says how to read with a token.
+        pages = [[pull(100 * page + number) for number in range(100)] for page in range(1, 37)]
+        link = f'<{OPEN}2>; rel="next", <{OPEN}36>; rel="last"'
+        site = Site(open_pages=pages)
+        site.headers[f"{OPEN}1"] = {"link": link, "x-ratelimit-remaining": "36"}
+        with mock.patch.object(next_task, "request", site):
+            self.assertEqual(len(next_task.open_pulls(REPO, None)), 3600)
+        self.assertEqual([url for url, _ in site.read], [f"{OPEN}{page}" for page in range(1, 38)])
+        site = Site(open_pages=pages)
+        site.headers[f"{OPEN}1"] = {"link": link, "x-ratelimit-remaining": "35"}
+        with mock.patch.object(next_task, "request", site), self.assertRaises(next_task.Failure) as stopped:
+            next_task.open_pulls(REPO, None)
+        self.assertEqual(str(stopped.exception),
+                         f"reading {REPO}'s 36 pages of open pull requests without a token takes up to 36 more "
+                         "requests, and GitHub's unauthenticated limit has 35 left: set GH_TOKEN or GITHUB_TOKEN to a "
+                         "GitHub token (or run `gh auth login` and pass GH_TOKEN=$(gh auth token))")
+        self.assertEqual([url for url, _ in site.read], [f"{OPEN}1"])
+
+    def test_without_the_limit_or_the_last_page_every_page_is_read(self) -> None:
+        # Without the requests left or the last page in the first answer, or with either not a number, the headroom
+        # is unknown, so the pages are read as before. GitHub sends no Link when one page holds every pull request, so
+        # a full first page without one may be all there is. A limit used up on the way still stops the script with
+        # GitHub's reset time (test_a_used_up_limit_says_how_to_go_on), never with a partial list.
+        pages = [[pull(100 * page + number) for number in range(100)] for page in range(1, 3)] + [[pull(9000)]]
+        link = f'<{OPEN}2>; rel="next", <{OPEN}3>; rel="last"'
+        for headers in ({}, {"link": link}, {"x-ratelimit-remaining": "0"},
+                        {"link": f'<{OPEN}2>; rel="next"', "x-ratelimit-remaining": "0"},
+                        {"link": link.replace("page=3", "page=three"), "x-ratelimit-remaining": "0"},
+                        {"link": link, "x-ratelimit-remaining": "none"}):
+            site = Site(open_pages=pages)
+            site.headers[f"{OPEN}1"] = headers
+            with self.subTest(headers=headers), mock.patch.object(next_task, "request", site):
+                self.assertEqual(len(next_task.open_pulls(REPO, None)), 201)
+            self.assertEqual([url for url, _ in site.read], [f"{OPEN}{page}" for page in range(1, 4)])
 
     def test_closing_an_earlier_pull_request_does_not_hide_a_later_claim(self) -> None:
         first = [pull(number) for number in range(1, 101)]
@@ -444,11 +564,15 @@ class Picking(unittest.TestCase):
         self.assertIn("updated while this script read them", err)
 
     def test_merged_pull_requests_need_a_token_and_a_search_it_cannot_trust_stops_it(self) -> None:
-        # A token is needed whenever the list records its commit date, to read what was merged since.
+        # A token is needed whenever the list records its commit date, to read what was merged since: without one the
+        # script stops before it reads anything from GitHub's API, the open pull requests included.
         for site in (Site(), Site(merged={})):
             code, out, err = run(site, "--json")
             self.assertEqual((code, out), (1, ""))
-            self.assertIn("needs a token, as they come from GitHub's GraphQL API: set GH_TOKEN", err)
+            self.assertEqual(err, "error: reading the pull requests merged into main since tasks.json was computed "
+                                  "needs a token, as they come from GitHub's GraphQL API: set GH_TOKEN or GITHUB_TOKEN "
+                                  "to a GitHub token (or run `gh auth login` and pass GH_TOKEN=$(gh auth token))\n")
+            self.assertEqual([url for url, _ in site.read], [next_task.TASKS, next_task.GRAPH_TASKS])
         for answer, message in (({"total_count": 1, "incomplete_results": True, "items": [{"number": 4}]},
                                  "GitHub's search timed out"),
                                 ({"total_count": 2, "incomplete_results": False, "items": [{"number": 4}]},
@@ -811,13 +935,41 @@ class Priorities(unittest.TestCase):
                     self.assertEqual((code, out), (1, ""), source)
                     self.assertIn(message, err, source)
 
-    def test_the_committed_weights_name_subjects_and_fields_of_the_taxonomy(self) -> None:
+    @staticmethod
+    def taxonomy_places(taxonomy: dict) -> set[str]:
+        """Every folder the taxonomy registers, as a weight names it: each subject, and below it each field and each
+        subfield at any depth (subfields may hold subfields of their own, as generate_wiki.taxonomy_folders walks them)."""
+        places = set(taxonomy["subjects"])
+
+        def walk(specs: list, prefix: str) -> None:
+            for spec in specs:
+                path = f"{prefix}/{spec['slug']}"
+                places.add(path)
+                walk(spec.get("subfields", []), path)
+
+        for subject, entry in taxonomy["subjects"].items():
+            walk(entry.get("fields", []), subject)
+        return places
+
+    def unregistered(self, weights: dict, taxonomy: dict) -> list[str]:
+        return sorted(set(weights) - self.taxonomy_places(taxonomy))
+
+    def test_the_committed_weights_name_folders_of_the_taxonomy(self) -> None:
         # A name the taxonomy does not have, such as one a rename left behind, would weigh nothing.
         taxonomy = json.loads((COMMITTED.parent.parent / "scripts" / "taxonomy.json").read_text())
-        places = set(taxonomy["subjects"]) | {f"{subject}/{field['slug']}"
-                                              for subject, entry in taxonomy["subjects"].items()
-                                              for field in entry.get("fields", [])}
-        self.assertEqual(sorted(set(next_task.load_priorities(COMMITTED)["weights"]) - places), [])
+        self.assertEqual(self.unregistered(next_task.load_priorities(COMMITTED)["weights"], taxonomy), [])
+
+    def test_a_weight_may_name_a_subfield_at_any_depth_but_no_unknown_folder(self) -> None:
+        taxonomy = {"subjects": {"Geometry": {"fields": [
+            {"slug": "differential-geometry", "subfields": [
+                {"slug": "differentiable-manifolds", "subfields": [{"slug": "riemannian-geometry"}]}]}]}}}
+        registered = {"Geometry": 1, "Geometry/differential-geometry/differentiable-manifolds": 0.5,
+                      "Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry": 2}
+        self.assertEqual(self.unregistered(registered, taxonomy), [])
+        stale = {"Geometry/differential-topology": 0.5,
+                 "Geometry/differential-geometry/differentiable-manifolds/differential-topology": 0.5}
+        self.assertEqual(self.unregistered(stale, taxonomy), sorted(stale))
+
 
 
 class Requests(unittest.TestCase):
@@ -890,11 +1042,11 @@ class Requests(unittest.TestCase):
         self.assertIn("p4: pullRequest(number: 4)", json.loads(query.data)["query"])
 
     def test_without_a_token_nothing_is_sent(self) -> None:
-        # Nor is anything read past the open pull requests, as those merged since the list's commit need one.
+        # Nor is anything read from the API, not even the open pull requests, as those merged since the list's commit
+        # need one: the run stops before it spends any of the unauthenticated limit.
         sent = self.requests({}, code=1)
         self.assertTrue(all(request.get_header("Authorization") is None for request in sent))
-        self.assertEqual([request.full_url for request in sent],
-                         [next_task.TASKS, next_task.GRAPH_TASKS, OPEN + "1"])
+        self.assertEqual([request.full_url for request in sent], [next_task.TASKS, next_task.GRAPH_TASKS])
 
     def test_a_used_up_limit_says_how_to_go_on(self) -> None:
         headers = Message()
@@ -911,6 +1063,31 @@ class Requests(unittest.TestCase):
                 mock.patch.dict(os.environ, {}, clear=True), redirect_stdout(io.StringIO()), redirect_stderr(err):
             self.assertEqual(next_task.main([]), 1)
         self.assertIn("GitHub's API limit is used up until 22:26 UTC; set GH_TOKEN", err.getvalue())
+
+    def test_without_a_token_too_little_of_the_limit_left_stops_before_the_other_pages(self) -> None:
+        # A list without a commit date needs no token; GitHub's own spelling of the headers is read whatever its case.
+        plain = {key: value for key, value in TASKS.items() if key not in ("commit", "commit_date", "autoform_ref")}
+        headers = Message()
+        headers["Link"] = f'<{OPEN}2>; rel="next", <{OPEN}55>; rel="last"'
+        headers["X-RateLimit-Remaining"] = "54"
+        sent = []
+
+        def urlopen(request, timeout):
+            sent.append(request.full_url)
+            response = mock.MagicMock()
+            body = plain if request.full_url == next_task.TASKS else [pull(number) for number in range(100)]
+            response.__enter__.return_value.read.return_value = json.dumps(body).encode()
+            response.__enter__.return_value.headers = headers if request.full_url.startswith(OPEN) else Message()
+            return response
+
+        err = io.StringIO()
+        with mock.patch.object(next_task.OPENER, "open", urlopen), \
+                mock.patch.dict(os.environ, {}, clear=True), redirect_stdout(io.StringIO()), redirect_stderr(err):
+            self.assertEqual(next_task.main(["--type", "formalization"]), 1)
+        self.assertEqual(sent, [next_task.TASKS, OPEN + "1"])
+        self.assertIn("takes up to 55 more requests, and GitHub's unauthenticated limit has 54 left: set GH_TOKEN or "
+                      "GITHUB_TOKEN to a GitHub token (or run `gh auth login` and pass GH_TOKEN=$(gh auth token))",
+                      err.getvalue())
 
     def test_a_redirect_away_from_the_api_drops_the_token(self) -> None:
         handler = next_task.SameOriginRedirects()
@@ -1757,7 +1934,8 @@ class Allocation(unittest.TestCase):
         self.assertEqual(picked["allocation"]["next_type"], "graph")
         row = picked["next"][0]
         self.assertEqual((row["phase"], row["claim_target"]), ("graph", "Algebra/part.v2"))
-        # Prepare the claim as CONTRIBUTING.md says: the claim_target on a `Nodes:` line of the draft's description.
+        # Prepare the claim as docs/contributing/picking-work.md says: the claim_target on a `Nodes:` line of the
+        # draft's description.
         pulls.append(pull(1700, title="Expand a node", branch="graph/part-v2",
                           body=f"Nodes: {row['claim_target']}\nRelated reading: the Algebra overview."))
         again = json.loads(run(self.site(pulls, items=items, nodes=nodes), "--json", env=TOKEN)[1])

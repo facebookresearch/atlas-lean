@@ -4,8 +4,8 @@
 
 ## Depends on
 
-- [Circumradius of a set in $\mathbb{R}^n$](../../../../Geometry/convex-geometry/brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/circumradius.md)
-- [Inradius of a set in $\mathbb{R}^n$](../../../../Geometry/convex-geometry/brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/inradius.md)
+- [Circumradius of a set in $\mathbb{R}^n$](../../../../Geometry/convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/circumradius.md)
+- [Inradius of a set in $\mathbb{R}^n$](../../../../Geometry/convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/inradius.md)
 
 ## Proof depends on
 

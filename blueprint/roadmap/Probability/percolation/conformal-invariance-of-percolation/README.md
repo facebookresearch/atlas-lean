@@ -2,6 +2,7 @@
 
 Critical Bernoulli($1/2$) site percolation on the triangular lattice, Cardy's formula in Carleson's equilateral-triangle coordinates, Smirnov's theorem on conformal invariance of crossing probabilities, and convergence of exploration interfaces to $\mathrm{SLE}_6$.
 
+- [Critical site percolation and exploration](critical-site-percolation-and-exploration/README.md)
 - [Critical site percolation on the triangular lattice and exploration interface](critical-site-percolation-triangular-lattice.md)
 - [Is Jordan Quad](is-jordan-quad.md)
 - [Triangle Vertex](triangle-vertex.md)

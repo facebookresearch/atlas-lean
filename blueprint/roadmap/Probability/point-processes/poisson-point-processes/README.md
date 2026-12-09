@@ -17,4 +17,5 @@
 - [Mecke equation](lintegral-lintegral-mecke.md)
 - [Mapping theorem](map-map.md)
 - [Restriction theorem](map-restrict-pi.md)
+- [Thinned Poisson Point Process](thinned-poisson-point-process.md)
 - [Thinning with a position-dependent retention probability](thinning-with-position-dependent-retention.md)

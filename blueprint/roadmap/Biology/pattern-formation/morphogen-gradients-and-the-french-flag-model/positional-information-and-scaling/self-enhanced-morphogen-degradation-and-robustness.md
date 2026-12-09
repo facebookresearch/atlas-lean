@@ -19,16 +19,6 @@ $$0 < x_\theta(j_0') - x_\theta(j_0) = x_0(j_0) - x_0(j_0') < x_0(j_0),$$
 
 and $\lim_{j_0' \to \infty} x_\theta(j_0') = (A / \theta)^{1/p} < \infty$. By contrast, in the linear degradation model ($n = 1$), scaling flux by $j_0' / j_0$ shifts the threshold by $\lambda \ln(j_0' / j_0) \to \infty$.
 
-## Depends on
-
-- [French-flag boundary position for a threshold](../threshold-position.md)
-- [Boundary shift](../threshold-position-mul.md)
-
-## Proof depends on
-
-- [French-flag boundary position for a threshold](../threshold-position.md)
-- [Boundary shift](../threshold-position-mul.md)
-
 ## Sources
 
 - A. Eldar, D. Rosin, B.-Z. Shilo, and N. Barkai, "Self-Enhanced Ligand Degradation Underlies Robustness of Morphogen Gradients", *Developmental Cell* 5(4) (2003), 635–646, Sec. "Theoretical Analysis" and Experimental Procedures. <https://doi.org/10.1016/S1534-5807(03)00292-2>

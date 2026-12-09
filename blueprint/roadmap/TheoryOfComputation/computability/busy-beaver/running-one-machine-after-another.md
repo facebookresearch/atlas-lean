@@ -9,16 +9,14 @@ started on the blank tape, passes through the same configurations as $M$ up to t
 $M'$ started in its initial state with head position $h$ and tape $\tau$, with the states of $M'$ renumbered. In particular $M ; M'$ halts on
 the blank tape if and only if that run of $M'$ halts, and it then halts with the same head position and tape as that run.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Busy Beaver machine](machine.md)
 - [Busy Beaver machine configuration](config.md)
 - [One step of a Busy Beaver machine](step.md)
 - [Halting on the blank tape](halts.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
