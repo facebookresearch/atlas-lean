@@ -1,6 +1,6 @@
 # One-way randomized lower bound for the Indexing problem
 
-For every integer $n \ge 1$ and error bound $0 \le \varepsilon < 1/2$, the Indexing function $\mathrm{INDEX}_n(x, i) = x_i$ has one-way randomized communication complexity $R_{\varepsilon}^{\to}(\mathrm{INDEX}_n) \ge (1 - H_2(\varepsilon)) n$.
+For every integer `$n \ge 1$` and real error bound `$0 \le \varepsilon < 1/2$`, the total Indexing function `$\mathrm{INDEX}_n(x, i) = x_i$`, with `$x \in \{0,1\}^n$` and indices `$i \in \{0,\dots,n-1\}$`, has worst-case public-coin one-way randomized communication complexity `$R_{\varepsilon}^{\to}(\mathrm{INDEX}_n) \ge (1 - H_2(\varepsilon)) n$`, measured in Alice's bits, where `$H_2(\varepsilon) = [-\varepsilon\ln\varepsilon-(1-\varepsilon)\ln(1-\varepsilon)]/\ln 2$` with the convention `$0\ln 0=0$`.
 
 ## Statement
 
@@ -34,11 +34,13 @@ $$
 
 whence $c \ge (1 - H_2(\varepsilon)) n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Randomized one-way complexity $R_\varepsilon^{\to}(f, D)$](one-way-rand-complexity.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Randomized one-way complexity $R_\varepsilon^{\to}(f, D)$](one-way-rand-complexity.md)
 - [Yao's minimax principle for communication complexity](../randomized-communication-protocols/rand-complexity-eq-i-sup-dist-complexity.md)
