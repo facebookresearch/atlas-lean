@@ -114810,6 +114810,7 @@
 "MathlibExt.GameTheory.PotentialGame.strictLowerCount_lt_of_improvingMove": "f1647f0762d16602",
 "MathlibExt.GameTheory.PotentialGame.strictLowerPotential": "f371c330d1be89f0",
 "MathlibExt.GameTheory.PotentialGame.strictLowerSet_subset_of_nonworseningMove": "10af9ddde28083ee",
+"MathlibExt.GameTheory.PotentialGameWanted.isPureNash_iff_forall_potential_le": "eeeac717553e673e",
 "MathlibExt.GameTheory.PriceOfAnarchy.IsPriceOfAnarchy": "c2c77dd346ba4e21",
 "MathlibExt.GameTheory.PriceOfAnarchy.IsPriceOfAnarchy.le_iff": "105a9733a36fa4c7",
 "MathlibExt.GameTheory.PriceOfAnarchy.IsPriceOfAnarchy.mono": "2b8fa0f05d2bc212",
