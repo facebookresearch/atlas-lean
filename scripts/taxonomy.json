@@ -2541,6 +2541,7 @@
   "WantedExt/QuantumInformation/RFilterIdealDecoderWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Fault tolerance and threshold"},
   "WantedExt/QuantumInformation/ResolventKernelWanted": {"to": "QuantumInformation/quantum-states-distances-and-entropy", "title": "Quantum Relative Entropy"},
   "WantedExt/QuantumInformation/StabilizerCodeStandardFormWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
+  "WantedExt/QuantumInformation/StabilizerNormalizerOrderWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/QuantumInformation/StabilizerNormalizerWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/QuantumInformation/StabilizerStateCountWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/QuantumInformation/SymplecticGramSchmidtWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},

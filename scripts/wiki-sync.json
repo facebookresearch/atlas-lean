@@ -198156,6 +198156,7 @@
 "WantedExt.QuantumInformation.QuantumChernoffLowerBoundWanted.quantumChernoffLowerBound": "f721c1ae4706f8c7",
 "WantedExt.QuantumInformation.RFilterIdealDecoderWanted.rFilterIdealDecoder": "16e8e394c24a6c49",
 "WantedExt.QuantumInformation.StabilizerCodeStandardFormWanted.stabilizerCode_standardForm": "52b58806c316aa40",
+"WantedExt.QuantumInformation.StabilizerNormalizerOrderWanted.stabilizerNormalizer_order": "de5a9271de24c04c",
 "WantedExt.QuantumInformation.StabilizerStateCountWanted.stabilizerStateCount": "9f1d9121d08e2ac7",
 "WantedExt.QuantumInformation.StabilizerStateCountWanted.stabilizerStateCount_eq": "f81aace2fb9b65e8",
 "WantedExt.QuantumInformation.pauliTwirl_eq_pauliChannel": "5a00a0b0fa477594",
