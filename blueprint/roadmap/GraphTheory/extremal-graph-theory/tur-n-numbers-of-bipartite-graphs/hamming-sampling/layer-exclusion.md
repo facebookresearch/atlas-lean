@@ -1,5 +1,7 @@
 # Excluding a pair-layer copy from the retained host
 
+The following is a claim of the `openai/ten-proofs` development at revision `94bc0feb`. No public comparator or kernel check for this statement is cited here.
+
 Let $H$ be the pair-layer graph of initial order $m\ge4$ and depth $d$, with $dW/2>1$. Fix a dimension $j>0$ and a set $S$ of retained vertices. For each layer $i<d$ let $k$ be its size, and suppose
 
 $$
@@ -16,16 +18,12 @@ Under these hypotheses $G_{j,r_j}(S)$ contains no subgraph isomorphic to $H$.
 - [The retained bipartite Hamming host](retained-host.md)
 - [Pair-layer graphs](../pair-layer-graphs.md)
 
-## Proof sketch
-
-In a copy, the child words of each layer are distinct and retained on one side, so its conditional entropy would exceed $\beta-s$. The distance bound and the empirical error estimate would then force the layer potential (the mean coordinate entropy of its words) to increase by more than $W/2$ at every step. The potential stays in $[0,1]$, whereas $d$ such steps would increase it by more than one.
-
 ## Sources
 
 - [Empirical error](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L11562-L11564)
-- [Parent bit classes and conditional entropy](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L12803-L12821)
+- [Parent bit classes](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L12803-L12821)
 - [Coordinate weighting and averaging](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L13148-L13166)
-- [Low-entropy arrays and the retained-child event](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L14529-L14536)
+- [Low-entropy child arrays](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L14529-L14536)
 - [Retention of injective child arrays](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L15406-L15441)
 - [Union over all parent tuples](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L15523-L15528)
 - [Entropy increments and their telescoping contradiction](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L11806-L11842)
