@@ -39326,6 +39326,7 @@
 "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.WeightSupported": "febb28ee41756639",
 "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.binarySecrets": "c3015fc02e4307e5",
 "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.centeredBinomialSecrets": "1bb3b216f1f7c374",
+"Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.distinguisherBasedSecretRecovery": "815dd54f11d7b6b3",
 "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.fixedWeightSecrets": "4b086d447c26eb80",
 "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.integerIID": "229bca95f20bf508",
 "Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret.integerWeight": "6424c523eacd134d",

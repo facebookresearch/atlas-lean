@@ -28498,6 +28498,7 @@
   "WantedExt/ComputerScience/DiscreteGaussianWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/DiscriminatorySigmoidalWanted": {"to": "ComputerScience/machine-learning/neural-networks", "title": "Universal approximation and Barron theory"},
   "WantedExt/ComputerScience/DisjunctiveStableModelsWanted": {"to": "ComputerScience/databases", "title": "Datalog"},
+  "WantedExt/ComputerScience/DistinguisherBasedSecretRecoveryWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/EllipticCurveDiscreteLogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},
   "WantedExt/ComputerScience/EluderDimensionWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Contextual Bandits and Bellman Complexity Measures", "folder": "contextual-bandits-and-bellman-complexity-measures"},
   "WantedExt/ComputerScience/EmbeddingDegreeWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Advanced encryption and pairings"},
