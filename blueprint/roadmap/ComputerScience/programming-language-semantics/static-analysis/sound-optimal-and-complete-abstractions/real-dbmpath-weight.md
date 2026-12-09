@@ -1,5 +1,6 @@
 # Real DBMPath Weight
 
-For `p = [p₀, …, pᵣ]`, the weight is `(p.zipWith m p.tail).sum`: the sum
-of the consecutive entries `m pₜ pₜ₊₁` for `t < r` in `WithTop ℝ`.
-It is `0` for empty and singleton lists, and `⊤` if any consecutive entry is `⊤`.
+For an $n \times n$ matrix $m$ with entries in $\mathbb{R} \cup \{+\infty\}$ (`WithTop ℝ`) and a
+list $p = [p_0, \dots, p_r]$ of indices, the weight is the sum $\sum_{t < r} m_{p_t p_{t+1}}$ of the
+consecutive entries, namely `(p.zipWith m p.tail).sum`. It is $0$ for empty and singleton lists, and
+$+\infty$ if any consecutive entry is $+\infty$.
