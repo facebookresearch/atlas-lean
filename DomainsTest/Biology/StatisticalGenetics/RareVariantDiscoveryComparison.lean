@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.RareVariantDiscovery
+public import Domains.Biology.StatisticalGenetics.RareVariantDiscoveryComparison
 import DomainsTest.Biology.StatisticalGenetics.RareVariantDiscovery
 import Mathlib.Tactic.NormNum
 
@@ -23,10 +23,10 @@ Exact probabilities on finite product spaces and boundary cases for the discover
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.RareVariantDiscovery
+namespace DomainsTest.Biology.StatisticalGenetics.RareVariantDiscoveryComparison
 
 open MeasureTheory ProbabilityTheory
-open Domains.Biology.Bioinformatics.RareVariantDiscovery
+open Domains.Biology.StatisticalGenetics.RareVariantDiscoveryComparison
 open DomainsTest.Biology.StatisticalGenetics.RareVariantDiscovery
 
 /-- At least two of three independent Bernoulli trials of rate `1/4` succeed with probability
@@ -88,4 +88,4 @@ example : binomTail 0 0 0 = 1 ∧ binomTail 0 1 1 = 0 :=
 example : binomTail 3 2 (1 / 20) ≤ binomTail 5 1 (19 / 100) := by
   apply discovery_tail_mono <;> norm_num
 
-end DomainsTest.Biology.Bioinformatics.RareVariantDiscovery
+end DomainsTest.Biology.StatisticalGenetics.RareVariantDiscoveryComparison
