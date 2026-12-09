@@ -36,8 +36,9 @@ for a restricted case (nested equality atoms) of the deterministic-collapse ques
   `RelAut (nestedEqStructure Atom₁ Atom₂)`-action.
 * `dclSystem_nestedEq Atom₁ Atom₂`: the `DclSystem` over `NestedImag Atom₁ Atom₂` with universal
   container bound `univBound N = N + N * N`.
-* `nestedUniversalBound Q r`: explicit upper bound on nonempty reachable configurations of a
-  universal `r`-register URA over nested equality atoms.
+* `nestedUniversalBound Q r`: for a universal unambiguous automaton over two infinite nested
+  equality sorts with finite state type `Q` and `r` registers, a bound on the number of reachable
+  configurations with nonempty continuation language after any fixed word.
 
 ## Main results
 
