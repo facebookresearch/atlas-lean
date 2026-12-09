@@ -26540,6 +26540,7 @@
   "WantedExt/Chemistry/FirstOrderConversionComparisonWanted": {"to": "Chemistry/chemical-kinetics", "title": "Plug-flow reactor"},
   "WantedExt/Chemistry/FunctionalUnitReferenceFlowWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Process material balances"},
   "WantedExt/Chemistry/IdealBoseGasCondensationWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Quantum statistics and fluctuations"},
+  "WantedExt/Chemistry/IdealLatticeGasOpenCircuitVoltageWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Lattice-gas models of intercalation electrodes"},
   "WantedExt/Chemistry/KremserWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Equilibrium-stage separations"},
   "WantedExt/Chemistry/MolarMassAveragesWanted": {"to": "Chemistry/amounts-and-stoichiometry", "title": "Polymer molar-mass averages"},
   "WantedExt/Chemistry/MolarReactionGibbsEnergyWanted": {"to": "Chemistry/chemical-thermodynamics", "title": "Reaction Gibbs energy and equilibrium constants"},
