@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PooledProportion
+import Domains.Biology.Omics.PooledProportion
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -20,16 +20,16 @@ Source: Penn State, STAT 200 §9.1.2.1, "Pooled Estimate of p",
 https://online.stat.psu.edu/stat200/lesson/9/9.1/9.1.2/9.1.2.1.
 -/
 
-namespace DomainsTest.Biology.PooledProportion
+namespace DomainsTest.Biology.Omics.PooledProportion
 
 example :
     WithLp.ofLp
         (MetaMathlibExt.weightedMean ![(2 : ℝ), (3 : ℝ)]
           (fun i => WithLp.toLp 2 (fun _ : Fin 1 => (![1 / 4, 3 / 4] : Fin 2 → ℝ) i))) 0 =
       (11 : ℝ) / 20 := by
-  have h := Domains.Biology.PooledProportion.pooledProportion_eq 2 3 (1 / 4) (3 / 4)
+  have h := Domains.Biology.Omics.PooledProportion.pooledProportion_eq 2 3 (1 / 4) (3 / 4)
     (by norm_num) (by norm_num) (by norm_num [Set.mem_Icc]) (by norm_num [Set.mem_Icc])
   norm_num at h
   exact h
 
-end DomainsTest.Biology.PooledProportion
+end DomainsTest.Biology.Omics.PooledProportion

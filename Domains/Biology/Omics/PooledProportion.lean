@@ -21,7 +21,7 @@ https://online.stat.psu.edu/stat200/lesson/9/9.1/9.1.2/9.1.2.1.
 
 @[expose] public section
 
-namespace Domains.Biology.PooledProportion
+namespace Domains.Biology.Omics.PooledProportion
 
 /-- For two groups with positive natural-number sizes `n₁`, `n₂` and observed proportions
 `p₁`, `p₂` in `[0, 1]` of the same feature, the pooled proportion is
@@ -48,4 +48,4 @@ public theorem pooledProportion_eq (n₁ n₂ : ℕ) (p₁ p₂ : ℝ)
       ((n₁ : ℝ) + (n₂ : ℝ)) = (n₁ : ℝ) * p₁ + (n₂ : ℝ) * p₂
   rw [mul_comm ((n₁ : ℝ) + (n₂ : ℝ))⁻¹, mul_assoc, inv_mul_cancel₀ hpos.ne', mul_one]
 
-end Domains.Biology.PooledProportion
+end Domains.Biology.Omics.PooledProportion
