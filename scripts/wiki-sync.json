@@ -193588,6 +193588,7 @@
 "WantedExt.Biology.MINQUESummaryStatisticsWanted.quadratic": "1acc5ce129cc4d14",
 "WantedExt.Biology.MINQUESummaryStatisticsWanted.sampleVariance": "cab8264673a4fc70",
 "WantedExt.Biology.MINQUESummaryStatisticsWanted.weightedForm": "a07fa74a4fea0d86",
+"WantedExt.Biology.MRLassoWanted.mr_lasso": "93da9a43f1fd8c9e",
 "WantedExt.Biology.MarkovBlanketUniquenessWanted.IsMarkovBlanket": "23806bbde26b0abe",
 "WantedExt.Biology.MarkovBlanketUniquenessWanted.markovBlanket_unique": "baaaebd2646210ed",
 "WantedExt.Biology.MarkovParametersWanted.impulseResponse": "8dd58faca50545ed",
