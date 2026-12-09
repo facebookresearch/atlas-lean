@@ -24,4 +24,4 @@ The formula is a polynomial in base-$K$ digit counts; passing from $K$ to $k$ ch
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), Remark 1.1 and the claim in the proof of Theorem B; $q_p$ is the digit-count factor in that proof and in the proof of Corollary C.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), Remark 1.1 and the claim in the proof of Theorem B; $q_p$ is the digit-count factor in that proof and in the proof of Corollary C.
