@@ -37,6 +37,6 @@ $$
 
 ## Sources
 
-- [Comparator statement, sweep conventions and budgets](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SignedSweepMoment.lean#L119-L183); [documented scope and comparator link](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/238.md#L40-L61).
+- [formal statement: sweep conventions and budgets](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SignedSweepMoment.lean#L119-L183); [scope of the formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/238.md#L40-L61).
 - [`OAI.SignedSweeps.signed_occurrence_moment_bound_fixed` and `signed_occurrence_moment_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/UniformMoment.lean#L40-L146); a proof has been claimed.
 - OpenAI, [*Signed tensor densities and diagram budgets for the Thorp shuffle*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Signed-tensor-densities-and-diagram-budgets-for-coordinate-sweeps-September-26-2026/paper.pdf), Theorem 1.1; a proof has been claimed in §4. The source is a preprint; no published version is listed.
