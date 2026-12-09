@@ -2642,6 +2642,7 @@
   "WantedExt/TheoryOfComputation/MultiTapeBridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Computable predicates are decidable by multi-tape machines"},
   "WantedExt/TheoryOfComputation/MultiTapeRecognizableBridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "R.e. predicates are recognizable by multi-tape machines"},
   "WantedExt/TheoryOfComputation/MyhillCreativeWanted": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
+  "WantedExt/TheoryOfComputation/NisanGeneratorWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Space-Bounded and Small-Bias Generators"},
   "WantedExt/TheoryOfComputation/NisanWigdersonDesignWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Derandomization"},
   "WantedExt/TheoryOfComputation/OmegaRealizabilityWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/OneWayCommunicationComplexityWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Streaming, Sketching, and Sublinear Complexity"},
