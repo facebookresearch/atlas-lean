@@ -18,9 +18,6 @@ public import Domains.Biology.Paintor
 
 namespace WantedExt.Biology.PaintorWanted
 
-open MeasureTheory ProbabilityTheory
-open scoped BigOperators
-
 /-- An exact EM update maximizes the posterior-weighted log-prior. -/
 def EMStep {J K : ℕ} {m : Fin J → ℕ}
     (a : ∀ j, Fin (m j) → Fin K → Bool)
