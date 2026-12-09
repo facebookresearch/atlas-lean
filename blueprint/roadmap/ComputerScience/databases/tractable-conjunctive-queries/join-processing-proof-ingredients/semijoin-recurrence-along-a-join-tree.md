@@ -9,16 +9,7 @@ the variables of $s$. Then
 - if $s$ is a leaf, $Q_s(D) = q_s(D)$; and
 - if $s$ has children $s_1, \dots, s_p$, then $Q_s(D) = q_s(D) \ltimes Q_{s_1}(D) \ltimes \dots \ltimes Q_{s_p}(D)$, iterating semijoins.
 
-Hence $q(D)$ is true if and only if $Q_r(D) \ne \emptyset$ for the root $r$, which a bottom-up pass of semijoins computes.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Answers of a conjunctive query](../../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Characterizations of acyclic database schemas](../../join-processing/characterizations-of-acyclic-database-schemas.md)
-- [One semijoin command](../../join-processing/semijoin-step.md)
-- [Join tree](../../join-processing/has-join-tree.md)
+Start each node $s$ at $q_s(D)$. In any postorder, semijoin each node by its children in any order. The final relation at every $s$ is $Q_s(D)$, so $q(D)$ is true if and only if $Q_r(D)$ is nonempty at the root $r$.
 
 ## Sources
 
