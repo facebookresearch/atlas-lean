@@ -10,4 +10,5 @@
 - [Bounded flip-width is preserved by first-order transductions](bounded-flip-width-is-closed-under-transductions.md)
 - [Merge-width](merge-width.md)
 - [Bounded merge-width: bounded expansion and twin-width classes, and bounded flip-width](bounded-merge-width-contains-bounded-expansion-and-twin-width.md)
+- [Bounded merge-width relations](bounded-merge-width-relations/README.md)
 - [First-order model checking is fixed-parameter tractable on bounded merge-width](first-order-model-checking-on-bounded-merge-width.md)
