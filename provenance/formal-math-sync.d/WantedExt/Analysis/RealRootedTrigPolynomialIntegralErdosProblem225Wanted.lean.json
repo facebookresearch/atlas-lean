@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Analysis/RealRootedTrigPolynomialIntegralErdosProblem225Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "75f4a4b026fdf5c8847df37b2132bb0346b7ea5a732e604505fb1fade631aeae", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c5c3f8e88aff84cf719e26ab6cf61a20a57d82e004a3a8dadacaf4dd2cf61320"}
+    {"path": "WantedExt/Analysis/RealRootedTrigPolynomialIntegralErdosProblem225Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e08676f9969c867c51b11c45eedda04c9774af9cc0f3d5a8d6981fd451128b18", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion) Also: the docstring of the stated proposition has a status-free bold lead, the statement as the declaration states it, the sources quoted verbatim under \"Source claims:\", and a plain Source line.", "upstream_sha256": "c5c3f8e88aff84cf719e26ab6cf61a20a57d82e004a3a8dadacaf4dd2cf61320"}
   ]
 }

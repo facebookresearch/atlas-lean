@@ -13,25 +13,21 @@ $$
 F\!\left(\frac{\log r_1}{\log R}, \dots, \frac{\log r_k}{\log R}\right)
 $$
 
-(supported on $\prod_{i=1}^k d_i < R$), and the corresponding nonnegative sieve weight at $n \equiv v_0 \pmod W$ by
+and the corresponding nonnegative sieve weight at $n \equiv v_0 \pmod W$ by
 
 $$
 w_n := \left(\sum_{\substack{d_1, \dots, d_k \\ d_i \mid (n + h_i) \; \forall i}} \lambda_{d_1, \dots, d_k}\right)^2 \ge 0.
 $$
 
-Allowing $F$ to depend separately on all $k$ normalized divisor scales $\frac{\log d_i}{\log R}$ rather than only on their sum breaks the GPY barrier $\theta = \tfrac{1}{2}$ and makes the variational ratio $M_k$ grow like $\log k$.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Maynard's simplex](../gpy-maynard-sieve/maynard-simplex.md)
 - [Admissible profiles for $M_k$](../gpy-maynard-sieve/is-maynard-profile.md)
 - [Admissible finite sets of integers](../../prime-patterns/hardy-littlewood-prime-tuples-conjecture/is-admissible-finset.md)
 - [Möbius function](../../../arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 - [Euler's totient function](../../../arithmetic-functions/divisor-totient-functions/euler-totient.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
