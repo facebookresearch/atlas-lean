@@ -23,6 +23,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSumman
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountTwoDissectionModFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountEightDissectionModFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountFourDissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixtyFourMulAddFiftySix
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountThirtyTwoMulAddTwentyEight
 
 /-!
@@ -73,6 +74,8 @@ Lemma 3 is `one_div_f1_f3_two_dissection`, and its second identity is
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountEightDissectionModFour`.
 `oddDesignatedSummandsCount_four_dissection` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountFourDissection`.
+`oddDesignatedSummandsCount_sixtyFour_mul_add_fiftySix` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixtyFourMulAddFiftySix`.
 `oddDesignatedSummandsCount_thirtyTwo_mul_add_twentyEight` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountThirtyTwoMulAddTwentyEight`.
 -/
@@ -105,16 +108,6 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 9
 (`integers-2024-A16-thm-9`). -/
 public theorem_wanted oddDesignatedSummandsCount_eight_mul_add_seven (n : ℕ) :
     oddDesignatedSummandsCount (8 * n + 7) ≡ 0 [ZMOD 8]
-
-/-- **$\mathrm{PD}_2(64n + 56)$ is divisible by 8.** Write $\mathrm{PD}_2(m)$ for the number of
-partitions of $m$ with designated summands in which every part is odd. For every natural number $n$,
-$\mathrm{PD}_2(64n + 56) \equiv 0 \pmod 8$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 12
-(`integers-2024-A16-thm-12`). -/
-public theorem_wanted oddDesignatedSummandsCount_sixtyFour_mul_add_fiftySix (n : ℕ) :
-    oddDesignatedSummandsCount (64 * n + 56) ≡ 0 [ZMOD 8]
 
 end
 

@@ -1,20 +1,12 @@
 # Logarithmic potential of a planar probability measure
 
-The logarithmic potential of a probability measure $\mu$ on $\mathbb{C}$ is $U_\mu(z) = -\int_{\mathbb{C}} \log |z - w|\, d\mu(w)$.
-
-For a probability measure $\mu$ on $\mathbb{C}$ satisfying $\int_{\mathbb{C}} \log(1 + |w|)\, d\mu(w) < \infty$, its **logarithmic potential** is the locally integrable function $U_\mu : \mathbb{C} \to (-\infty, \infty]$ given by
+For a measure $\mu$ on $\mathbb{C}$ and $z \in \mathbb{C}$, write $\ell(w) = \log|z - w|$, with $\log 0 = -\infty$. The **logarithmic potential** of $\mu$ at $z$ is the extended real number
 
 $$
-U_\mu(z) := -\int_{\mathbb{C}} \log |z - w|\, d\mu(w).
+U_\mu(z) := \int_{\mathbb{C}} \ell^-\, d\mu - \int_{\mathbb{C}} \ell^+\, d\mu,
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+the extended-valued form of $-\int_{\mathbb{C}} \log |z - w|\, d\mu(w)$. It is defined for every measure $\mu$: when both integrals are infinite, its value is $-\infty$, by the convention $\infty - \infty = -\infty$.
 
 ## Sources
 
