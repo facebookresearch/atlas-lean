@@ -1,6 +1,6 @@
 # The list edge coloring conjecture for loopless multigraphs
 
-**Open question.** Does every finite loopless multigraph $M$ satisfy
+**Question** (posed as Conjecture A(a) by Borodin, Kostochka and Woodall, 1997, who call it the list colouring conjecture). Does every finite loopless multigraph $M$ satisfy
 
 $$
 \chi'_\ell(M)=\chi'(M)?
