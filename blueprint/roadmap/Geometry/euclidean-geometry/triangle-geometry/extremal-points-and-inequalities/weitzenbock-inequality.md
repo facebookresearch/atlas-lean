@@ -8,13 +8,13 @@ $$
 
 with equality if and only if $a = b = c$.
 
-The inequality follows from the Hadwiger–Finsler inequality by dropping the nonnegative squared differences. By inequality (1) of the cited article, $a^2 + b^2 + c^2 - 4\sqrt3\,\Delta \ge (a-b)^2 + (b-c)^2 + (c-a)^2$, so equality forces $a = b = c$; conversely an equilateral triangle of side $a$ has $\Delta = \sqrt3\,a^2/4$, which gives equality.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 None among the graph's pages: the statement uses only the side lengths, which it defines, and the area, which it names.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Hadwiger–Finsler inequality](hadwiger-finsler-inequality.md)
 

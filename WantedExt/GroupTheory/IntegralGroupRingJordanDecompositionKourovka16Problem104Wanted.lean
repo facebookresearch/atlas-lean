@@ -31,8 +31,9 @@ namespace MathlibExt.GroupTheory.IntegralGroupRingJordanDecompositionKourovka16P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.104 (A. W.
-Hales, I. B. S. Passi). UnsolvedMath record UM-00701295 (`KOU-16.104`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Hales, I. B. S. Passi). UnsolvedMath record UM-00701295 (`KOU-16.104`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `ℤ[G]` is the set of elements of `ℚ[G]` with integer coefficients. Semisimple over `ℚ` means a
 squarefree minimal polynomial over `ℚ` (equivalently separable, `ℚ` being perfect), and unipotent

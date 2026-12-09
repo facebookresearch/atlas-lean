@@ -10,12 +10,12 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `ComparatorChallenges/B_BinaryCodes.lean` (OpenAI, `openai/ten-proofs` at `94bc0feb`):
-Copyright (c) OpenAI.
+The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0
 (https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/LICENSE).
 Authors: OpenAI (no individual authors are named in the source).
-Adapted portions: the formulas in `codeNumber`, `binaryRate`, `classicalRate`, and
-`classicalRate_eq_logb`.
+Adapted portions: the formulas in `codeNumber`, `binaryRate`, `classicalRate`,
+`classicalRate_eq_logb`, and `asymptotic_binary_code_rate_and_classical_rate`.
 -/
 
 module
@@ -129,5 +129,29 @@ theorem classicalRate_eq_logb (δ : ℝ) :
     classicalRate δ = -(u * Real.logb 2 u) - (1 - u) * Real.logb 2 (1 - u) := by
   simp only [classicalRate, Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub,
     Real.negMulLog_eq_neg, ← Real.log_div_log, add_div, neg_div, mul_div_assoc, sub_eq_add_neg]
+
+/-- **Asymptotic binary code rate and the classical first comparison rate.**
+`codeNumber n d` is the largest cardinality of a set of length-`n` Boolean words whose
+distinct pairs have Hamming distance at least `d`. For real `δ`, `binaryRate δ` is the
+limsup of `log₂ A(n, ⌈δ n⌉₊) / n`, using the natural ceiling. For `0 < δ < 1/2`,
+`classicalRate δ` is binary entropy in bits at `u = 1/2 - √(δ(1-δ))`, with
+`0 log₂ 0 = 0` as supplied by the total real logarithm. These specifications reuse the
+existing code number and rates.
+
+Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*,
+[`ComparatorChallenges/B_BinaryCodes.lean`, lines 11–53](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_BinaryCodes.lean#L11-L53). -/
+theorem asymptotic_binary_code_rate_and_classical_rate :
+    (∀ n d : ℕ,
+      IsGreatest {m | ∃ C : Finset (Fin n → Bool),
+        (C : Set (Fin n → Bool)).Pairwise (fun x y ↦ d ≤ hammingDist x y) ∧ C.card = m}
+        (codeNumber n d)) ∧
+    (∀ δ : ℝ,
+      binaryRate δ = Filter.limsup (fun n : ℕ ↦
+        Real.logb 2 (codeNumber n (Nat.ceil (δ * (n : ℝ))) : ℝ) / (n : ℝ))
+        Filter.atTop) ∧
+    (∀ δ : ℝ, 0 < δ → δ < 1 / 2 →
+      let u : ℝ := 1 / 2 - Real.sqrt (δ * (1 - δ))
+      classicalRate δ = -(u * Real.logb 2 u) - (1 - u) * Real.logb 2 (1 - u)) :=
+  ⟨isGreatest_codeNumber, fun _ => rfl, fun δ _ _ => classicalRate_eq_logb δ⟩
 
 end MathlibExt.Combinatorics.Coding.AsymptoticBinaryRate
