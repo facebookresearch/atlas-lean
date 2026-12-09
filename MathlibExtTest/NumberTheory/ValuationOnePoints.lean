@@ -94,4 +94,34 @@ example :
   rw [hm] at h
   simpa [f] using h
 
+private noncomputable def dependentLiftCounts (f : MvPolynomial (Fin 2) ℤ) (r s : ℕ) :
+    ℕ × ℕ × ℕ :=
+  let S := Finset.range 2 ×ˢ Finset.range 2
+  let F₁ (z : ℕ × ℕ) := eval ![(0 : ℤ) + z.1 * 2, (0 : ℤ) + z.2 * 2] f
+  let F₂ (z : ℕ × ℕ) := eval ![(r : ℤ) + z.1 * 2, (s : ℤ) + z.2 * 2] f
+  let one (v : ℤ) := (2 : ℤ) ∣ v ∧ ¬ (2 : ℤ) ^ 2 ∣ v
+  ( (S.filter fun z => one (F₁ z) ∧ one (F₂ z)).card,
+    (S.filter fun z => (2 : ℤ) ^ 2 ∣ F₁ z ∧ one (F₂ z)).card,
+    (S.filter fun z => (2 : ℤ) ^ 2 ∣ F₁ z ∧ (2 : ℤ) ^ 2 ∣ F₂ z).card )
+
+-- The two affine zero lines coincide for x at (0, 0) and (0, 1).
+example : dependentLiftCounts (X 0) 0 1 = (2, 0, 2) := by
+  let f : MvPolynomial (Fin 2) ℤ := X 0
+  have h := card_common_lift_padicVal_of_gradients_dependent Nat.prime_two f
+    (r₁ := 0) (s₁ := 0) (r₂ := 0) (s₂ := 1) (by decide) (by decide) (by decide) (by decide)
+    (by norm_num [f]) (by norm_num [f]) (by norm_num [f, pderiv_X])
+    (by norm_num [f, pderiv_X]) (by norm_num [f, pderiv_X])
+  have hc := h.1 (by norm_num [f, pderiv_X])
+  exact Prod.ext hc.1 (Prod.ext hc.2.1 hc.2.2)
+
+-- The zero lines for y + 2x at (0, 0) and (1, 0) are disjoint, covering the plane.
+example : dependentLiftCounts (X 1 + C 2 * X 0) 1 0 = (0, 2, 0) := by
+  let f : MvPolynomial (Fin 2) ℤ := X 1 + C 2 * X 0
+  have h := card_common_lift_padicVal_of_gradients_dependent Nat.prime_two f
+    (r₁ := 0) (s₁ := 0) (r₂ := 1) (s₂ := 0) (by decide) (by decide) (by decide) (by decide)
+    (by norm_num [f]) (by norm_num [f]) (by norm_num [f, pderiv_C_mul, pderiv_X])
+    (by norm_num [f, pderiv_C_mul, pderiv_X]) (by norm_num [f, pderiv_C_mul, pderiv_X])
+  have hc := h.2 (by norm_num [f, pderiv_C_mul, pderiv_X])
+  exact Prod.ext hc.1 (Prod.ext hc.2.1 hc.2.2)
+
 end MetaMathlibExt
