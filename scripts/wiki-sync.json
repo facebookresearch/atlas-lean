@@ -189240,6 +189240,7 @@
 "WantedExt.Analysis.Convex.FirstOrderLowerBoundWanted.exists_lower_bound_strongly_convex": "e5771acf939efaa1",
 "WantedExt.Analysis.Convex.SelfConcordantWanted.bounds_of_dikin_lt_one": "cc94f0071e3b4dda",
 "WantedExt.Analysis.Convex.SelfConcordantWanted.deriv_le_of_isSelfConcordantBarrier": "5e16cefb380e82a9",
+"WantedExt.Analysis.ExactSamplingWanted.isHurwitz_iff_isConvergent_exp": "7498fab758a4a8be",
 "WantedExt.Analysis.ExponentialPolynomialIntegrabilityWanted.exponential_polynomial_integrability_criteria": "cf67f1079d4a9e50",
 "WantedExt.Analysis.ExponentialStabilityLinearDifferenceEquationsWanted.exponential_stability_linear_difference_equations": "f8267d412dfbf71c",
 "WantedExt.Analysis.IsingChainTransferMatrixWanted.chainEnergy": "0a769a0dc2e40e73",
