@@ -23,7 +23,7 @@ The proof uses the two-window method of Carter, Hunter and O'Bryant
 
 Source: B. Green, 100 open problems, Problem 31 (manuscript, update of December 2025),
 https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf. UnsolvedMath record UM-00000162
-(`GREEN-074`), dataset ulamai/UnsolvedMath v1.8.0.
+(`GREEN-074`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `F(N)` is the largest size of a Sidon subset of `{1, …, N}` (MathlibExt `Set.IsSidon`: all pairwise
 sums distinct up to order). The target is the improvement of Lindström's upper bound recorded in
@@ -323,9 +323,9 @@ private lemma card_le_of_large_interval {N : ℕ} {A : Finset ℕ} {q : ℝ}
   exact hgapShort.not_ge (hV.trans hShort)
 
 /--
-**Lindström's upper bound for Sidon sets can be improved.** Let $F(N)$ be the largest size of a
-Sidon subset of $\{1, \dots, N\}$. There are a real constant $c < 1$ and a natural number $N_0$
-such that $F(N) \le \sqrt{N} + c N^{1/4}$ for all $N \ge N_0$.
+**Green's Problem 31 on improving Lindström's bound for Sidon sets, as a statement.** Let $F(N)$ be
+the largest size of a Sidon subset of $\{1, \dots, N\}$. There are a real constant $c < 1$ and a
+natural number $N_0$ such that $F(N) \le \sqrt{N} + c N^{1/4}$ for all $N \ge N_0$.
 
 Balogh, Füredi and Roy proved this with $c = 0.998$; Carter, Hunter and O'Bryant later lowered
 the constant to $0.98183$.

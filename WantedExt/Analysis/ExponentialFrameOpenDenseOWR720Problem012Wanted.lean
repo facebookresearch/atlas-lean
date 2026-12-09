@@ -28,8 +28,9 @@ namespace MathlibExt.Analysis.ExponentialFrameOpenDenseOWR720Problem012Wanted
 /-!
 Source: H. Führ, A reproducing kernel without (?) discretization, in Mini-Workshop: Wavelets and
 Frames, Oberwolfach Reports 1 (2004), no. 1 (Report 10/2004), p. 532, Question, DOI
-10.4171/OWR/2004/10. UnsolvedMath record UM-30000044 (`OWR-720-012`), dataset ulamai/UnsolvedMath
-v1.8.0.
+10.4171/OWR/2004/10. UnsolvedMath record UM-30000044 (`OWR-720-012`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The source asks whether, for `H = H_A`, some `Γ ⊂ ℝ` and `η ∈ H` give a frame of `Γ`-shifts (a tight
 frame even?), and notes that the problem 'can also be phrased as follows: Does there exist a frame

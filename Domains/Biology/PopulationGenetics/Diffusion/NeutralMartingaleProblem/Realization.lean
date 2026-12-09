@@ -77,8 +77,7 @@ theorem integral_neutralKernel_coe (t : NNReal) (x : I) :
 private theorem eq_dirac_zero_of_integral_eq_zero {ν : Measure I} [IsProbabilityMeasure ν]
     (h : ∫ y, (y : ℝ) ∂ν = 0) : ν = Measure.dirac 0 := by
   have hint : Integrable (fun y : I => (y : ℝ)) ν :=
-    (integrable_const (1 : ℝ)).mono' (by fun_prop) (Filter.Eventually.of_forall fun y => by
-      simpa [abs_of_nonneg y.2.1] using y.2.2)
+    continuous_subtype_val.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have hae : (fun y : I => (y : ℝ)) =ᵐ[ν] 0 :=
     (integral_eq_zero_iff_of_nonneg (fun y => y.2.1) hint).1 h
   have hid : (id : I → I) =ᵐ[ν] fun _ => 0 := by
@@ -99,11 +98,9 @@ theorem neutralKernel_apply_one_state (t : NNReal) :
   have hσ : ν.map unitInterval.symm = Measure.dirac 0 := by
     apply eq_dirac_zero_of_integral_eq_zero
     rw [integral_map (by fun_prop) (by fun_prop)]
-    simp only [unitInterval.coe_symm_eq]
-    rw [integral_sub (integrable_const _) ?_, h1]
-    · simp
-    · exact (integrable_const (1 : ℝ)).mono' (by fun_prop)
-        (Filter.Eventually.of_forall fun y => by simpa [abs_of_nonneg y.2.1] using y.2.2)
+    have hint : Integrable (fun y : I => (y : ℝ)) ν :=
+      continuous_subtype_val.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    simp [unitInterval.coe_symm_eq, integral_sub (integrable_const (1 : ℝ)) hint, h1]
   have hm : Measurable unitInterval.symm := unitInterval.continuous_symm.measurable
   have hνν : ν = (ν.map unitInterval.symm).map unitInterval.symm := by
     rw [Measure.map_map hm hm, unitInterval.symm_involutive.comp_self, Measure.map_id]
@@ -221,25 +218,25 @@ private theorem ae_forall_of_forall_ae (x : I) (c : ℝ)
     (fun s hs => hω ⟨s, hs⟩)
   exact congrFun this t
 
+/-- If `neutralKernel t a = dirac a` for every `t` (`a` is absorbing), then started
+at `a`, almost every path of the realization is identically `a`. -/
+private theorem ae_forall_modifiedProcess_of_absorbing (a : I)
+    (habs : ∀ t, neutralKernel t a = Measure.dirac a) :
+    ∀ᵐ ω ∂rawMeasure a, ∀ t, modifiedProcess a t ω = a := by
+  refine ae_forall_of_forall_ae a a fun t => ?_
+  apply HasLaw.ae_eq_of_dirac
+  refine ⟨(measurable_modifiedProcess a t).aemeasurable, ?_⟩
+  rw [map_modifiedProcess, habs t, Measure.map_dirac' measurable_subtype_coe]
+
 /-- Started at `0`, almost every path of the realization is identically `0`. -/
 theorem ae_forall_modifiedProcess_zero :
-    ∀ᵐ ω ∂rawMeasure 0, ∀ t, modifiedProcess 0 t ω = 0 := by
-  refine ae_forall_of_forall_ae 0 0 fun t => ?_
-  have h : ∀ᵐ y ∂(rawMeasure 0).map (modifiedState 0 t), y = (0 : I) := by
-    rw [map_modifiedState, neutralKernel_apply_zero_state]
-    exact (ae_dirac_iff (measurableSet_singleton 0)).2 rfl
-  filter_upwards [ae_of_ae_map (measurable_modifiedState 0 t).aemeasurable h] with ω hω
-  exact congrArg Subtype.val hω
+    ∀ᵐ ω ∂rawMeasure 0, ∀ t, modifiedProcess 0 t ω = 0 :=
+  ae_forall_modifiedProcess_of_absorbing 0 neutralKernel_apply_zero_state
 
 /-- Started at `1`, almost every path of the realization is identically `1`. -/
 theorem ae_forall_modifiedProcess_one :
-    ∀ᵐ ω ∂rawMeasure 1, ∀ t, modifiedProcess 1 t ω = 1 := by
-  refine ae_forall_of_forall_ae 1 1 fun t => ?_
-  have h : ∀ᵐ y ∂(rawMeasure 1).map (modifiedState 1 t), y = (1 : I) := by
-    rw [map_modifiedState, neutralKernel_apply_one_state]
-    exact (ae_dirac_iff (measurableSet_singleton 1)).2 rfl
-  filter_upwards [ae_of_ae_map (measurable_modifiedState 1 t).aemeasurable h] with ω hω
-  exact congrArg Subtype.val hω
+    ∀ᵐ ω ∂rawMeasure 1, ∀ t, modifiedProcess 1 t ω = 1 :=
+  ae_forall_modifiedProcess_of_absorbing 1 neutralKernel_apply_one_state
 
 end
 

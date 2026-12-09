@@ -24,7 +24,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.Kourovka21Problem86Wanted
 
-/-! Source record `KOU-21.86` (Kourovka Notebook Problem 21.86). -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `KOU-21.86`),
+CC BY 4.0 (Kourovka Notebook Problem 21.86). -/
 
 /-- **Hamming distance for sofic approximations.** For a natural number $n$ and permutations
 $\sigma$, $\tau$ of $\{0, \dots, n-1\}$, the normalized Hamming distance $d(\sigma, \tau)$ is the
