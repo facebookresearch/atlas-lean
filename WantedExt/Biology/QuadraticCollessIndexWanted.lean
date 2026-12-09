@@ -41,7 +41,7 @@ trees the same weight.
 
 * K. Bartoszek, T. M. Coronado, A. Mir and F. Rosselló, *Squaring within the Colless index yields
   a better balance index*, Mathematical Biosciences 331 (2021), 108503,
-  https://doi.org/10.1016/j.mbs.2020.108503; not read for this pull request.
+  https://doi.org/10.1016/j.mbs.2020.108503 (not read).
 * T. M. Coronado, A. Mir and F. Rosselló, *Squaring within the Colless index yields a better
   balance index*, arXiv:2007.14731v1 (2020), https://doi.org/10.48550/arXiv.2007.14731: the
   version read, whose numbering the locators of this module follow.
