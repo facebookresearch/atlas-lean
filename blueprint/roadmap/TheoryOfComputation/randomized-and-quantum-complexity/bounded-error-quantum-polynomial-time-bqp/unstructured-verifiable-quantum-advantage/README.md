@@ -3,6 +3,7 @@
 - [List-recoverable codes](list-recoverable-codes-for-oracle-hardness.md)
 - [Search problems relative to a random oracle](search-problems-relative-to-a-random-oracle.md)
 - [The Yamakawa-Zhandry codeword search problem](yamakawa-zhandry-codeword-search-problem.md)
+- [Trapdoor claw-free function family specifications](trapdoor-claw-free-function-family-specifications/README.md)
 - [Trapdoor claw-free function families](trapdoor-claw-free-function-families.md)
 - [Classical query lower bound from list recoverability](classical-hardness-from-list-recovery.md)
 - [Quantum algorithm for codeword search via dual decoding](regev-style-quantum-sampling-of-oracle-good-codewords.md)
