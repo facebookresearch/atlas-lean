@@ -9,11 +9,13 @@ Then:
 1. $(\mathcal{P}, \mathcal{L}, \in)$ is a synthetic projective plane.
 2. For any synthetic projective plane $(\mathcal{P}', \mathcal{L}', I)$ and any line $m \in \mathcal{L}'$, removing $m$ and all points incident with $m$ produces an affine plane whose projective completion is canonically isomorphic to $(\mathcal{P}', \mathcal{L}', I)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Synthetic projective plane](synthetic-projective-plane.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Synthetic projective plane](synthetic-projective-plane.md)
 
