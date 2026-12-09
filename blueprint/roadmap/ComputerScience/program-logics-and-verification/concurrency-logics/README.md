@@ -5,6 +5,7 @@
 - [Resource algebras](resource-algebras.md)
 - [Composition of a constructed resource algebra](mul-mk.md)
 - [Validity descends along extension](valid-of-dvd.md)
+- [Mul Frame](mul-frame.md)
 - [Frame-preserving updates](frame-preserving-updates.md)
 - [Adequacy of Iris weakest preconditions](adequacy-of-iris-weakest-preconditions.md)
 - [Proof outlines and interference freedom](proof-outlines-and-interference-freedom.md)
