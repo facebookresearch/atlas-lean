@@ -11,3 +11,6 @@
 - [Kumar: every homogeneous polynomial lies in the border of top-fan-in d+1 depth-three circuits](kumar-border-depth3.md)
 - [Dutta–Dwivedi–Saxena: debordering depth-three circuits of bounded top fan-in](dds-debordering-depth3.md)
 - [Depth-five homogeneous upper bound for iterated matrix multiplication](imm-depth-five-upper-bound.md)
+- [Depth Three Formal Degree le iff](depth-three-formal-degree-le-iff.md)
+- [Eval polynomial](eval-polynomial.md)
+- [Is Homogeneous polynomial](is-homogeneous-polynomial.md)
