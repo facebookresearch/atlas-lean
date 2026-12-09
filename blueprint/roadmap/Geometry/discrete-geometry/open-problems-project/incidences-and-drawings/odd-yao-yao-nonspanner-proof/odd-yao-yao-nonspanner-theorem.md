@@ -6,8 +6,8 @@ Jin, Li and Zhan (SoCG 2018, §1, p. 49:3) write that Conjecture 4 “is false f
 
 ## Depends on
 
-- [Incoming-edge pruning in a Yao–Yao graph](incoming-pruning-in-a-yao-yao-graph.md), using the right-closed convention of the source.
-- [Geometric spanner](../../../../ComputerScience/computational-geometry/well-separated-pair-decompositions/geometric-spanner.md).
+- [Incoming-edge pruning in a Yao–Yao graph](../incoming-pruning-in-a-yao-yao-graph.md), using the right-closed convention of the source.
+- [Geometric spanner](../../../../../ComputerScience/computational-geometry/well-separated-pair-decompositions/geometric-spanner.md).
 
 ## Proof depends on
 
@@ -15,10 +15,9 @@ A long path between two sites is insufficient by itself: the argument must rule 
 
 ## Expansion
 
-- Separate the recursive polygonal construction and its growing length estimate from the analysis of which arcs actually survive. The source treats the low odd counts separately from the higher-count construction.
-- Record the ordering of the groups of normal points and the auxiliary-point step that eliminates long-range connections, without assuming all edges follow the intended polygonal path.
-- Prove the lower bound for every path between the designated endpoints in the pruned graph. Compare it with their fixed Euclidean distance to obtain the quantifier over all $t$.
+Use the [proof roadmap](README.md) to separate the earlier three- and five-cone inputs from the recursive construction. For the recursive case, isolate the ordered hinge-set transitions, the exclusion of long-range connections, the separation estimate for one pair's extended hinge sets, and the recurrence for the total pair length. State each construction-specific lemma with its geometric and selection hypotheses before combining them.
 
 ## Sources
 
 - Y. Jin, J. Li and W. Zhan, [*Odd Yao-Yao Graphs are Not Spanners*](https://doi.org/10.4230/LIPIcs.SoCG.2018.49), SoCG 2018, LIPIcs 99, 49:1–49:15, Theorem 5 and the construction outline in §2.
+- Y. Jin, J. Li and W. Zhan, [extended author version, arXiv:1704.03132v4](https://arxiv.org/abs/1704.03132v4), Theorem 4 and §§2–6, for the proof roadmap.
