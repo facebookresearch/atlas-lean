@@ -1,6 +1,7 @@
 # Safety verification
 
-- [Bounded model checking for existential LTL](bounded-model-checking-for-existential-ltl.md)
+- [Bounded semantics captures existential LTL](bounded-semantics-captures-existential-ltl.md)
+- [Correctness of the BMC propositional encoding](correctness-of-the-bmc-propositional-encoding.md)
 - [Counterexample-guided abstraction refinement](counterexample-guided-abstraction-refinement.md)
 - [Completeness thresholds for bounded model checking](completeness-thresholds-for-bounded-model.md)
 - [Loop-free paths of a transition system](loop-free-paths-of-a-transition-system.md)

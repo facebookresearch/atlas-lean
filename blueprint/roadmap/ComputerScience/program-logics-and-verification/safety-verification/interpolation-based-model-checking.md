@@ -8,7 +8,8 @@ Let $M = (I, T, F)$ be a finite transition system with initial states $I$, total
 ## Proof depends on
 
 - [Interpolants from resolution refutations](../../../Logic/propositional-logic/proof-certificates/interpolants-from-resolution-refutations.md)
-- [Bounded model checking for existential LTL](bounded-model-checking-for-existential-ltl.md)
+- [Bounded semantics captures existential LTL](bounded-semantics-captures-existential-ltl.md)
+- [Correctness of the BMC propositional encoding](correctness-of-the-bmc-propositional-encoding.md)
 - [Interpolants of bounded model checking refutations over-approximate images](interpolants-of-bounded-model-checking.md)
 
 ## Sources

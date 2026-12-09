@@ -5,7 +5,8 @@ Let $(I, T)$ be a transition system with bad states $B$ and $k \ge 1$. Let $A = 
 ## Proof depends on
 
 - [Interpolants from resolution refutations](../../../Logic/propositional-logic/proof-certificates/interpolants-from-resolution-refutations.md)
-- [Bounded model checking for existential LTL](bounded-model-checking-for-existential-ltl.md)
+- [Bounded semantics captures existential LTL](bounded-semantics-captures-existential-ltl.md)
+- [Correctness of the BMC propositional encoding](correctness-of-the-bmc-propositional-encoding.md)
 
 ## Sources
 
