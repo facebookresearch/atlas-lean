@@ -20,26 +20,26 @@ open scoped FourierTransform SchwartzMap
 
 namespace InformationTheory
 
-/-- **Hilbert transform and Gabor analytic signal.** For a real finite-energy signal
-`x ∈ L²(ℝ, ℝ)`, the **Hilbert transform** `H[x] ∈ L²(ℝ, ℝ)` is defined in the frequency
-domain by the bounded Fourier multiplier
-`𝓕 (H[x]) ξ = -i * sgn ξ * 𝓕 x ξ` for a.e. `ξ ∈ ℝ`
-(with `sgn = Real.sign`: `1` for `ξ > 0`, `-1` for `ξ < 0`, `0` at `0`),
-shifting every positive frequency by `-π/2` and every negative frequency by `+π/2`.
-On Schwartz functions it agrees a.e. with the Cauchy principal value
-`H[x] t = (1/π) lim_{ε ↓ 0} ∫_{|t - τ| > ε} x τ / (t - τ) dτ`.
-The **Gabor analytic signal** is `xa = x + i * H[x] ∈ L²(ℝ, ℂ)`; its
-**instantaneous amplitude** (envelope) is `A t = ‖xa t‖ ≥ 0` and, at every point `t`
-with `xa t ≠ 0`, its **instantaneous phase** is `φ t = Complex.arg (xa t) ∈ (-π, π]`,
-satisfying `xa t = A t * Complex.exp (φ t * Complex.I)`.
-Mathlib's `𝓕` is the hertz form `∫ t, e^{-2πitξ} x t`, matching the stated convention.
+/-- **Hilbert transform and Gabor analytic signal.**
+For a real signal $x$ in $L^2(\mathbb R)$, its Hilbert transform $h$ is real and satisfies
+$\widehat h(\xi)=-i\,\operatorname{sgn}(\xi)\widehat x(\xi)$ for almost every frequency $\xi$.
+The multiplier is $-i$ at positive frequencies, $+i$ at negative frequencies, and $0$ at zero.
+The Fourier transform is the unitary extension to $L^2$ of the hertz convention on Schwartz inputs:
+$\widehat f(\xi)=\int_{\mathbb R} f(t)e^{-2\pi i t\xi}\,dt$.
+If a Schwartz function $f$ represents $x$, then for almost every $t$, $h(t)$ is the principal value
+$\pi^{-1}\lim_{\varepsilon\downarrow0}\int_{|t-s|>\varepsilon} f(s)/(t-s)\,ds$.
 
-Sources: D. Gabor, "Theory of communication", _Journal of the Institution of Electrical
-Engineers_ 93(26) (1946), 429–457, Part 1, Section 1.2,
-https://doi.org/10.1049/ji-3-2.1946.0074;
-S. Mallat, _A Wavelet Tour of Signal Processing: The Sparse Way_, 3rd ed., Academic Press,
-2009, Section 4.3.2, https://doi.org/10.1016/B978-0-12-374370-1.X0001-8;
-L. Cohen, _Time-Frequency Analysis_, Prentice Hall, 1995, Chapter 2. -/
+The analytic signal is $z=x+ih$ in complex $L^2$. For the chosen representative of $z$,
+its amplitude is $A(t)=|z(t)|$. Where $z(t)\ne0$, its phase is
+$\phi(t)=\arg z(t)\in(-\pi,\pi]$ and $z(t)=A(t)e^{i\phi(t)}$.
+
+Source: D. Gabor, “Theory of communication”, Part 1, §1.2, *Journal of the Institution of
+Electrical Engineers* 93(26) (1946), 429–457. https://doi.org/10.1049/ji-3-2.1946.0074
+
+Source: S. Mallat, *A Wavelet Tour of Signal Processing: The Sparse Way*, 3rd ed., Academic Press,
+2009, §4.3.2. https://doi.org/10.1016/B978-0-12-374370-1.X0001-8
+
+Source: L. Cohen, *Time-Frequency Analysis*, Prentice Hall, 1995, ch. 2. -/
 def_wanted hilbertTransform (x : Lp ℝ 2 volume) :
     { q : (Lp ℝ 2 volume) × (Lp ℂ 2 volume) × (ℝ → ℝ) × (ℝ → ℝ) //
       (∀ᵐ ξ ∂volume,
