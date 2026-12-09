@@ -1,4 +1,4 @@
-# Small doubling does not imply small tripling
+# Negation of Tao's small-doubling question (AIM Problem 3.5), as a statement
 
 There is no function
 $f : \mathbb{R} \to \mathbb{R}$ such that for every group $G$, every finite nonempty subset

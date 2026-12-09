@@ -83,27 +83,15 @@ tend to `0` as `M → ∞`. -/
 private theorem tendsto_measure_abs_ge (ν : ProbabilityMeasure ℝ) :
     Tendsto (fun M : ℕ => (ν : Measure ℝ) {x : ℝ | (M : ℝ) ≤ |x|}) atTop
       (𝓝 0) := by
-  have hant : Antitone (fun M : ℕ => {x : ℝ | (M : ℝ) ≤ |x|}) := by
-    intro a b hab x hx
-    simp only [Set.mem_ofPred_eq] at hx ⊢
-    exact le_trans (by exact_mod_cast hab) hx
-  have hinter : ⋂ M : ℕ, {x : ℝ | (M : ℝ) ≤ |x|} = (∅ : Set ℝ) := by
-    ext x
-    simp only [Set.mem_iInter, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-    push Not at *
-    exact ⟨⌈|x|⌉₊ + 1, by
-      have h1 : |x| ≤ (⌈|x|⌉₊ : ℝ) := Nat.le_ceil _
-      have h2 : (⌈|x|⌉₊ : ℝ) < (⌈|x|⌉₊ + 1 : ℕ) := by
-        exact_mod_cast Nat.lt_succ_self _
-      linarith⟩
-  have hmeas : ∀ M : ℕ, NullMeasurableSet {x : ℝ | (M : ℝ) ≤ |x|}
-      (ν : Measure ℝ) :=
-    fun M => (isClosed_Ici.preimage continuous_abs).measurableSet.nullMeasurableSet
-  have hfin : ∃ M : ℕ, (ν : Measure ℝ) {x : ℝ | (M : ℝ) ≤ |x|} ≠ ∞ :=
-    ⟨0, by simp⟩
-  have h := tendsto_measure_iInter_atTop hmeas hant hfin
-  rw [hinter, measure_empty] at h
-  exact h
+  -- `{x | M + 1 ≤ |x|}` lies outside `[-M, M]`, so squeeze the shifted sequence.
+  rw [← tendsto_add_atTop_iff_nat 1]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    (tendsto_measure_compl_Icc ν) (fun M => zero_le) (fun M => measure_mono ?_)
+  intro x hx hmem
+  have hle : |x| ≤ (M : ℝ) := abs_le.mpr hmem
+  have hge : ((M + 1 : ℕ) : ℝ) ≤ |x| := hx
+  push_cast at hge
+  linarith
 
 /-- If a sequence of extended reals is eventually strictly above `c`, then
 `c` is at most its limsup. -/
@@ -250,21 +238,14 @@ theorem prokhorov_sequential (μ : ℕ → ProbabilityMeasure ℝ) :
           hg.tendsto_atTop.eventually (eventually_ge_atTop M)
         filter_upwards [hgj] with j hj
         have h1 := hfp (g j)
+        have hab : (M : ℝ) ≤ (g j : ℝ) := by exact_mod_cast hj
         have hsub : (Set.Icc (-((g j : ℝ))) ((g j : ℝ)))ᶜ ⊆
             {x : ℝ | (M : ℝ) ≤ |x|} := by
+          have h := Set.compl_subset_compl.mpr (Metric.ball_subset_closedBall.trans
+            (Metric.closedBall_subset_closedBall hab) : Metric.ball (0 : ℝ) M ⊆ _)
+          rw [Real.closedBall_zero_eq_Icc] at h
           intro x hx
-          have habs : ((g j : ℝ)) < |x| := by
-            simp only [Set.mem_compl_iff, Set.mem_Icc, not_and, not_le] at hx
-            by_cases hxc : -((g j : ℝ)) ≤ x
-            · have h2 := hx hxc
-              have hx0 : 0 ≤ x := by linarith
-              rw [abs_of_nonneg hx0]
-              exact h2
-            · push Not at hxc
-              have habsx : |x| = -x := abs_of_neg (by linarith)
-              linarith
-          simp only [Set.mem_ofPred_eq]
-          exact le_trans (by exact_mod_cast hj) habs.le
+          simpa [Real.dist_0_eq_abs] using h hx
         exact lt_of_lt_of_le h1 (measure_mono hsub)
       exact le_trans (le_limsup_of_ev_lt hev) hlimsup
     have htend := tendsto_measure_abs_ge ν
