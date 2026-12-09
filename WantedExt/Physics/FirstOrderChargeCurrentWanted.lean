@@ -39,9 +39,10 @@ three-space. Electrons have charge `-e`, with `e > 0` in coulombs, and a resting
 has constant number density `n₀ > 0` in inverse cubic metres. The fixed uniform background
 has charge density `e * n₀` and zero current. Let the infinitely differentiable perturbations
 `n₁` and `u₁` have units of number density and velocity (metres per second), respectively.
-For dimensionless real amplitude `η`, put `n η p = n₀ + η * n₁ p` and `v η p = η • u₁ p`.
-These are polynomial extensions: the physical bulk velocity `u η p hn = v η p` requires
-`hn : 0 < n η p`, so no bulk velocity is assigned at zero or negative density.
+Write `p = (t, x)` for a time and position. For dimensionless real amplitude `η`, put
+`n η p = n₀ + η * n₁ p` and `v η p = η • u₁ p`. These are polynomial extensions: the physical bulk
+velocity `u η p hn = v η p` requires `hn : 0 < n η p`, so no bulk velocity is assigned at zero or
+negative density.
 
 The particle flux is `Γ η p = n η p • v η p`. With net charge density
 `ρ η p = e * n₀ - e * n η p` and current density `J η p = (-e) • Γ η p`, in coulombs per
@@ -53,9 +54,11 @@ The first-order coefficients are the amplitude derivatives at zero:
 The density-velocity perturbation product contributes only at second order; no vanishing
 condition is imposed on `n₁` by equilibrium neutrality.
 
-`plasmaTimeDerivative` differentiates time at fixed position, and `plasmaDivergence` is the
-sum of the three spatial diagonal derivatives at fixed time. If the amplitude derivative
-at zero of `plasmaNumberBalance (n η) (v η) t x` is zero at every point, then
+`plasmaTimeDerivative` differentiates time at fixed position, and `plasmaDivergence` is the sum of
+the three spatial diagonal derivatives at fixed time. For each `t` and `x`,
+`plasmaNumberBalance (n η) (v η) t x` is the time derivative of the number density plus the spatial
+divergence of the particle flux `n η • v η`, evaluated at `(t, x)`. If this residual has amplitude
+derivative zero at `η = 0` at every point, then
 `plasmaTimeDerivative n₁ t x + n₀ * plasmaDivergence u₁ t x = 0` and
 `plasmaTimeDerivative ρ₁ t x + plasmaDivergence J₁ t x = 0`.
 
@@ -69,6 +72,9 @@ https://farside.ph.utexas.edu/teaching/plasma/Plasma/node45.html;
 https://farside.ph.utexas.edu/teaching/plasma/Plasma/node47.html;
 "Plane Waves in Homogeneous Plasmas", opening paragraph,
 https://farside.ph.utexas.edu/teaching/plasma/Plasma/node63.html.
+The cited equations give the species source and continuity laws; the plane-wave passage describes
+linearization about a homogeneous resting equilibrium. The fixed-background identities here are
+obtained by substitution and taking the first-order coefficient.
 The source conventions agree with `MathlibExt.Physics.velocity_moments`. -/
 public theorem_wanted first_order_charge_current
     (e n₀ : ℝ) (he : 0 < e) (hn₀ : 0 < n₀)
