@@ -26045,7 +26045,7 @@
   "WantedExt/Biology/FastGammaInactivationMomentsWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic cell biology, transport and inference"},
   "WantedExt/Biology/FastSlowProtocellWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
   "WantedExt/Biology/FearFrustrationSEIRWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral responses and awareness"},
-  "WantedExt/Biology/FeedbackLinearizableUniversalityWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural network dynamics, mean-field limits and plasticity"},
+  "Domains/Biology/Neuroscience/FeedbackLinearizableUniversality": {"to": "Biology/mathematical-neuroscience", "title": "Neural network dynamics, mean-field limits and plasticity"},
   "WantedExt/Biology/FeinbergDecompositionWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Common species embedded networks"},
   "WantedExt/Biology/FellerCoalescentTreeWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/FickAlveolarCapillaryDiffusionWanted": {"to": "Biology/physiology/respiration", "title": "Ventilation–perfusion and diffusing capacity"},

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.FeedbackLinearizableUniversality
+public import Domains.Biology.Neuroscience.FeedbackLinearizableUniversality
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
