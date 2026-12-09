@@ -29,7 +29,7 @@ residual term by term.
 
 ## Main results
 
-* `Domains.Biology.SelectedMeans.integral_response_selected_eq`: selected response
+* `WantedExt.Biology.SelectedMeansWanted.integral_response_selected_eq`: selected response
   means follow the linear regression.
 
 ## References
@@ -41,7 +41,7 @@ residual term by term.
 
 @[expose] public section
 
-namespace Domains.Biology.SelectedMeans
+namespace WantedExt.Biology.SelectedMeansWanted
 
 open MeasureTheory ProbabilityTheory
 open WantedExt.Biology.StatisticalGenetics.PearsonAitkenLawleySelectionWanted
@@ -54,9 +54,10 @@ density `w(X)` of integral one, and regressor coordinates integrable under
 `selectedMeasure μ X w`, each selected response mean equals its intercept plus the regression
 coefficients times the selected regressor means.
 
-Source: A. C. Aitken, *Note on Selection from a Multivariate Normal Population*, Proceedings of
-the Edinburgh Mathematical Society, Series II, 4(2) (1935), 106–110, p. 109, equation (5).
-The paper was received and read in 1934. -/
+Gaussian case: A. C. Aitken, *Note on Selection from a Multivariate Normal Population*,
+Proceedings of the Edinburgh Mathematical Society, Series II, 4(2) (1935), 106–110, p. 109,
+equation (5). The independent-residual formula for a general normalized selection density is
+derived here without assuming joint normality. -/
 public theorem integral_response_selected_eq {Ω : Type*} [MeasurableSpace Ω]
     {p q : ℕ} (μ : Measure Ω) [IsProbabilityMeasure μ]
     (a : Fin q → ℝ) (B : Matrix (Fin q) (Fin p) ℝ)
@@ -121,4 +122,4 @@ public theorem integral_response_selected_eq {Ω : Type*} [MeasurableSpace Ω]
   rw [integral_add hleft hEν_int, integral_add hconst hsum, hconst_int, hsum_int, hEν_zero,
     add_zero]
 
-end Domains.Biology.SelectedMeans
+end WantedExt.Biology.SelectedMeansWanted
