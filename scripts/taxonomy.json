@@ -2257,6 +2257,7 @@
   "WantedExt/ComputerScience/DualHellyNumberWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Replicable, Private and Universal Learning"},
   "WantedExt/ComputerScience/DualRegevCorrectnessWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/DualRegevEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
+  "WantedExt/ComputerScience/DynamicCellProbeStructureWanted": {"to": "ComputerScience/data-structures", "title": "Information-Transfer Lower Bounds for Dynamic Problems", "folder": "dynamic-information-transfer-lower-bounds"},
   "WantedExt/ComputerScience/DynamicFingerBoundWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Distribution-Sensitive Bounds for Self-Adjusting BSTs"},
   "WantedExt/ComputerScience/DynamicInformationFlowWanted": {"to": "ComputerScience/computer-security", "title": "Dynamic information flow"},
   "WantedExt/ComputerScience/ECDSAWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},
