@@ -10,6 +10,7 @@ A linear $k$-step method $\sum_{j=0}^{k} \alpha_j y_{n+j} = h \sum_{j=0}^{k} \be
 - [Explicitness criterion](is-explicit-iff.md)
 - [First characteristic coefficients](coeff-rho.md)
 - [Second characteristic coefficients](coeff-sigma.md)
+- [Sigma eval one](sigma-eval-one.md)
 - [Trace with the newest terms separated](is-trace-iff.md)
 - [Explicit update](explicit-update.md)
 - [Truncation error and consistency of a linear multistep method](truncation-error-and-consistency.md)
@@ -41,6 +42,20 @@ A linear $k$-step method $\sum_{j=0}^{k} \alpha_j y_{n+j} = h \sum_{j=0}^{k} \be
 
 - [Absolute stability and A-stability](absolute-stability-and-a-stability/README.md)
 - [Nonlinear stability of multistep methods](nonlinear-stability/README.md)
+
+## Truncation error and consistency for linear multistep methods
+
+- [Stencil Weight Sum eq sigma eval one](stencil-weight-sum-eq-sigma-eval-one.md)
+- [Truncation Error eq coefficients](truncation-error-eq-coefficients.md)
+- [Truncation Error eq field](truncation-error-eq-field.md)
+- [Is Consistent Along zero](is-consistent-along-zero.md)
+- [Zero solution does not imply consistency](zero-solution-does-not-imply-consistency.md)
+
+## The one-leg twin of a linear multistep method
+
+- [Is One Leg Step iff coefficients](is-one-leg-step-iff-coefficients.md)
+- [Is One Leg Step iff normalized](is-one-leg-step-iff-normalized.md)
+- [Is One Leg Step scale iff](is-one-leg-step-scale-iff.md)
 
 ## Related topics
 

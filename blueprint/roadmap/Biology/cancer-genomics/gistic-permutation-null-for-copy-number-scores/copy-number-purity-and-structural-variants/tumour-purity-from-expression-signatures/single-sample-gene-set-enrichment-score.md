@@ -8,21 +8,15 @@ The **single-sample enrichment score** of $S$ in that sample is the integrated d
 
 $$\mathrm{ES}(S) = \sum_{k=1}^{N} \big( F_S(k) - F_{S^c}(k) \big).$$
 
-Both $F_S$ and $F_{S^c}$ are nondecreasing with $F_S(N) = F_{S^c}(N) = 1$, so $\mathrm{ES}(S)$ is a signed area between two curves that start at or above $0$ and end at $1$: it is positive when the genes of $S$ sit near the top of the rank list and negative when they sit near the bottom.
-
 ## Remarks
 
-Unlike the classical enrichment statistic, which compares two phenotype groups, this score is computed from the absolute expression ranks of one sample, so it is defined for a single profile. The variant used in practice weights the running sum by a power of the rank-ordered expression values; the unweighted form above is the one described for the stromal and immune signatures below.
+The source's claims beyond the statement above. "By performing single-sample gene set-enrichment analysis (ssGSEA), we calculate stromal and immune scores to predict the level of infiltrating stromal and immune cells and these form the basis for the ESTIMATE score to infer tumour purity in tumour tissue" (K. Yoshihara et al., Nature Communications 4 (2013) 2612, Introduction, reference numbers omitted).
 
-Two such scores, one for a stromal signature and one for an immune signature, are summed into a combined score,
+"For a given sample, gene expression values were rank-normalized and rank-ordered. The empirical cumulative distribution functions of the genes in the signature and the remaining genes were calculated. A statistic was calculated by an integration of the difference between the empirical cumulative distribution function, which is similar to the one used in gene set-enrichment analysis but based on absolute expression rather than differential expression" (Yoshihara et al., Methods, "ESTIMATE").
 
-$$\mathrm{ESTIMATE} = \mathrm{ES}(S_{\text{stromal}}) + \mathrm{ES}(S_{\text{immune}}),$$
+"We defined ssGSEA based on the signatures related to stromal tissue and immune cell infiltration as stromal and immune scores and combined the stromal and immune scores as the ‘ESTIMATE score’" (Yoshihara et al., Methods, "ESTIMATE").
 
-which is used as a surrogate for the non-malignant fraction of a tumour sample.
-
-## Expansion
-
-Writing $d_k = F_S(k) - F_{S^c}(k)$, the increment $d_k - d_{k-1}$ equals $1/n$ when the gene at rank $k$ lies in $S$ and $-1/(N-n)$ otherwise, which is exactly the running sum of the Kolmogorov–Smirnov style enrichment walk; $\mathrm{ES}(S)$ is the sum of that walk rather than its extreme value, so it aggregates the whole displacement instead of its maximum, which makes it less sensitive to a single extreme rank. Because the score depends on the expression values only through their ranks, it is invariant under any strictly increasing transformation of the sample's expression values, which is what allows scores from different platforms (arrays of different design, or sequencing) to be compared after each sample is rank-normalized separately.
+"This procedure is similar to GSEA but the list is ranked by absolute expression (in one sample)." "Note that the exponent of this quantity (α) is set to ¼, and adds a modest weight to the rank. In the regular GSEA a similar enrichment score is used, but the weight is typically set to 1" (D. A. Barbie et al., Nature 462 (2009) 108–112, Methods, "Signature Projection Method", read in the author manuscript PMC2783335).
 
 ## Sources
 

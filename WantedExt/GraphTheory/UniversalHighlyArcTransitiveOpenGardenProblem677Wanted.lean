@@ -29,7 +29,7 @@ namespace MathlibExt.GraphTheory.UniversalHighlyArcTransitiveOpenGardenProblem67
 Source: Open Problem Garden, Universal highly arc transitive digraphs (node 677; P. J. Cameron, C.
 E. Praeger and N. C. Wormald),
 http://www.openproblemgarden.org/op/universal_highly_arc_transitive_digraphs. UnsolvedMath record
-UM-00003302 (`OPG-677`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00003302 (`OPG-677`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Definitions follow the source page: digraphs are Mathlib `Digraph`s; an `s`-arc is a sequence `(x 0,
 …, x s)` with each `x i → x (i + 1)` an arc and `x (i - 1) ≠ x (i + 1)` for `1 ≤ i ≤ s - 1`; highly

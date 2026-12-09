@@ -10,17 +10,13 @@ An OFE is a pair $(T, (\overset{n}{=})_{n \in \mathbb{N}})$ of a set $T$ and rel
 
 The *discrete* OFE on a set $X$ takes $x \overset{n}{=} y$ iff $x = y$, for every $n$.
 
-## Depends on
-
-- [Equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The intuition in the source: $x \overset{n}{=} y$ means that no program running for at most $n$ steps can distinguish $x$ from $y$; the relations become finer as $n$ increases and agree with equality in the limit. The source attributes OFEs to Di Gianantonio and Miculan.
+
+Statement prerequisites:
+
+- [Equivalence relation](../../../../Order/ordered-sets/equivalence-relation.md)
 
 ## Sources
 

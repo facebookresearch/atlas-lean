@@ -32,3 +32,9 @@ strict period of `Γ₀(N)`. -/
 example {N : ℕ} {k : ℤ} {f g : CuspForm (CongruenceSubgroup.Gamma0 N) k}
     (h : ∀ n : ℕ, ModularFormClass.qCoeff f n = ModularFormClass.qCoeff g n) : f = g :=
   ModularFormClass.eq_of_forall_qCoeff_eq (CongruenceSubgroup.one_mem_strictPeriods_Gamma0 N) h
+
+/-- The coefficients of a scalar multiple of a cusp form on `Γ₀(N)` are the scaled
+coefficients. -/
+example {N : ℕ} {k : ℤ} (c : ℂ) (f : CuspForm (CongruenceSubgroup.Gamma0 N) k) (n : ℕ) :
+    ModularFormClass.qCoeff ⇑(c • f) n = c * ModularFormClass.qCoeff ⇑f n :=
+  CuspForm.qCoeff_smul c f n

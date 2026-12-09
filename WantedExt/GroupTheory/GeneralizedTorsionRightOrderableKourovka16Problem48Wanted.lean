@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.GeneralizedTorsionRightOrderableKourovka16Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.48 (V. M. Kopytov, N. Ya. Medvedev).
-UnsolvedMath record UM-00701240 (`KOU-16.48`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701240 (`KOU-16.48`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `n ≥ 1` is required (the empty product would make every element generalized torsion) and `h^x = x⁻¹
 h x`. Right-orderable means admitting a linear order (a reflexive, transitive, antisymmetric, total

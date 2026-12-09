@@ -83,30 +83,24 @@ theorem hoeffding_bernoulli_sum_abs_tail {n : ℕ} (X : Fin n → Ω → ℝ)
     · simp [hn]
     · field_simp
       ring
-  -- Upper tail.
-  have hup : μ.real {ω | ε * (n : ℝ) ≤ ∑ i ∈ Finset.univ, Y i ω} ≤
-      Real.exp (-2 * ε ^ 2 * (n : ℝ)) := by
-    have h : μ.real {ω | ε * (n : ℝ) ≤ ∑ i ∈ Finset.univ, Y i ω} ≤
-        Real.exp (-(ε * (n : ℝ)) ^ 2
-          / (2 * ↑(∑ _i ∈ (Finset.univ : Finset (Fin n)), (1 / 4 : NNReal)))) :=
-      HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun (X := Y)
-        (c := fun _ => (1 / 4 : NNReal)) (s := Finset.univ) hYindep
-        (fun i _ => hsub i) (ε := ε * (n : ℝ)) hεn
+  -- One-sided Hoeffding bound for any independent family with proxy `1 / 4`.
+  have upperTailBound : ∀ Z : Fin n → Ω → ℝ, iIndepFun Z μ →
+      (∀ i, HasSubgaussianMGF (Z i) (1 / 4 : NNReal) μ) →
+      μ.real {ω | ε * (n : ℝ) ≤ ∑ i ∈ Finset.univ, Z i ω} ≤
+        Real.exp (-2 * ε ^ 2 * (n : ℝ)) := by
+    intro Z hZindep hZsub
+    have h := HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun (X := Z)
+      (c := fun _ => (1 / 4 : NNReal)) (s := Finset.univ) hZindep
+      (fun i _ => hZsub i) (ε := ε * (n : ℝ)) hεn
     rwa [hexp_eq] at h
+  -- Upper tail.
+  have hup := upperTailBound Y hYindep hsub
   -- Lower tail, via the negated family.
   have hneg : ∀ i, HasSubgaussianMGF (-Y i) (1 / 4 : NNReal) μ :=
     fun i => (hsub i).neg
   have hZindep : iIndepFun (fun i => -Y i) μ :=
     hYindep.comp (fun _ => Neg.neg) (fun _ => measurable_neg)
-  have hlow : μ.real {ω | ε * (n : ℝ) ≤ ∑ i ∈ Finset.univ, (-Y i) ω} ≤
-      Real.exp (-2 * ε ^ 2 * (n : ℝ)) := by
-    have h : μ.real {ω | ε * (n : ℝ) ≤ ∑ i ∈ Finset.univ, (-Y i) ω} ≤
-        Real.exp (-(ε * (n : ℝ)) ^ 2
-          / (2 * ↑(∑ _i ∈ (Finset.univ : Finset (Fin n)), (1 / 4 : NNReal)))) :=
-      HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun
-        (X := fun i => -Y i) (c := fun _ => (1 / 4 : NNReal)) (s := Finset.univ)
-        hZindep (fun i _ => hneg i) (ε := ε * (n : ℝ)) hεn
-    rwa [hexp_eq] at h
+  have hlow := upperTailBound (fun i => -Y i) hZindep hneg
   -- The centered sum equals the expression in the goal.
   have hsum : ∀ ω, ∑ i ∈ Finset.univ, Y i ω
       = (∑ i, X i ω) - (n : ℝ) * p := by

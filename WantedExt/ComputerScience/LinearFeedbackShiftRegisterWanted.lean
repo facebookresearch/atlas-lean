@@ -1,0 +1,28 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Ring.BooleanRing
+public import Mathlib.Logic.Function.Iterate
+public import CSLibExt.Crypto.SymmetricKey.LinearFeedbackShiftRegister
+
+@[expose] public section
+
+namespace Cslib.Crypto.LFSR
+
+/-- The generator maps a seed to its first `ℓ` output bits. -/
+def generator (n : ℕ) (hn : 0 < n) (taps : Finset (Fin n)) (ℓ : ℕ)
+    (seed : Fin n → Bool) : Fin ℓ → Bool :=
+  fun i => output n hn taps seed i.val
+
+end Cslib.Crypto.LFSR
+
+end
