@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/SmallDoublingTripling.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "43d13c83aea5e467c5fcb0413a77e0cb2f621dd2301bf479516d313df639472c", "rationale": "Move the Formal-Math-derived AIM Problem 3.5 statements and docstrings from WantedExt/Combinatorics/SmallDoublingTriplingAIMCombinatoricsProblem242Wanted.lean into MathlibExt with an ATLAS proof. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+    {"path": "MathlibExt/Combinatorics/Additive/SmallDoublingTripling.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1b832de832a5d23e39122f0dd8cd651b4da65092ab7dba3e1074fd0d340d6c1d", "rationale": "Move the Formal-Math-derived AIM Problem 3.5 statements and docstrings from WantedExt/Combinatorics/SmallDoublingTriplingAIMCombinatoricsProblem242Wanted.lean into MathlibExt with an ATLAS proof. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: give the docstring of `smallDoublingImpliesSmallTripling_refuted` a neutral bold title naming the statement."}
   ]
 }

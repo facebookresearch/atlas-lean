@@ -9,7 +9,7 @@ $$\begin{aligned}
 \epsilon\dot T&=b-\kappa VT-dT,\qquad \epsilon\dot T^*=\kappa VT-qT^*,\qquad \epsilon\dot V=\eta(Z)+pT^*-cV,
 \end{aligned}$$
 
-with $0<\epsilon\ll1$ separating the fast within-host from the slow between-host time scale. Assume the transmission rates are positive, increase with viral load ($\partial_V\beta_W>0$), do not increase with prevalence ($\partial_W\beta_W\le0$ for $W=E,I$, $\beta_Z'\le0$), $\beta_E,\beta_I$ are concave, and the environmental intake satisfies $\eta(0)=0$, $\eta'\ge0$, $\eta''\le0$, $\eta'(Z)>0$ for $Z>0$.
+with $0<\epsilon\ll1$ separating the fast within-host from the slow between-host time scale, positive parameters $\Lambda,\mu,\alpha,\omega,\gamma,\delta,b,\kappa,d,q,p,c$ and $\xi_E,\xi_I\ge0$. Assume the transmission rates are positive, increase with viral load ($\partial_V\beta_W>0$), do not increase with prevalence ($\partial_W\beta_W\le0$ for $W=E,I$, $\beta_Z'\le0$), $\beta_E,\beta_I$ are concave, and the environmental intake $\eta$ is twice continuously differentiable and satisfies $\eta(0)=0$, $\eta'\ge0$, $\eta''\le0$, $\eta'(Z)>0$ for $Z>0$.
 
 **Result.** The disease-free equilibrium is $(S,E,I,R,Z,T,T^*,V)=(\Lambda/\mu,0,0,0,0,b/d,0,0)$, and the next-generation matrix gives
 
@@ -21,13 +21,13 @@ with $S_0=\Lambda/\mu$. The three between-host terms are the contributions of pr
 
 **Fast system.** For fixed $Z>0$ the within-host quasi-steady state is $T=b/(\kappa V+d)$, $T^*=b\kappa V/(q(\kappa V+d))$, where $V=f(Z)$ is the unique positive root of $c\kappa V^2+\big(cd-\kappa\eta(Z)-b\kappa p/q\big)V-d\eta(Z)=0$; $f$ is strictly increasing and strictly concave in $Z$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 With infected compartments $(E,I,Z,T^*,V)$, the new-infection matrix $F$ has first row $(\beta_E(0,0)S_0,\beta_I(0,0)S_0,\beta_Z(0)S_0,0,0)$ and the entry $\kappa T_0/\epsilon$ for virus infecting target cells, and the transition matrix $V$ is block lower-triangular, coupling the within-host block to $Z$ only through $\eta'(0)$. Hence $FV^{-1}$ is block triangular and its spectral radius is the larger of the between-host block, whose dominant eigenvalue is the sum of the three route-specific terms, and the within-host block $\kappa pT_0/(cq)$. Implicit differentiation of the quadratic along $V=f(Z)$ gives $f'(Z)=(\kappa V+d)\eta'(Z)/(2c\kappa V+a_1(Z))>0$, where $a_1(Z)=cd-\kappa\eta(Z)-b\kappa p/q$ is the linear coefficient of the quadratic (the denominator is the derivative of the quadratic at its positive root, hence positive), and, using $T^*<b/q$ and $\eta''\le0$, $f''<0$.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 

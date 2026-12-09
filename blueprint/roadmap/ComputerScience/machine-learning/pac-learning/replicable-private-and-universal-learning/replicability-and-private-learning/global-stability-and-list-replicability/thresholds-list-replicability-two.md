@@ -14,7 +14,7 @@ For the $t$ thresholds $\tau_1, \dots, \tau_t$, a deterministic proper rule outp
 ## Proof depends on
 
 - [The list replicability number of the d-dimensional cube is d and dominates the VC dimension](list-replicability-of-cube-and-vc-lower-bound.md)
-- [Thresholds: VC dimension one but Littlestone dimension $\lfloor \log_2(N+1) \rfloor$, infinite on infinite orders](../../../../online-learning-and-boosting/mistake-bounds-and-littlestone-dimension/thresholds-littlestone-dimension.md)
+- [Thresholds: VC dimension one but Littlestone dimension $d$ on $2^d$ points and infinite on $[0, 1]$](../../../../online-learning-and-boosting/mistake-bounds-and-littlestone-dimension/thresholds-littlestone-dimension.md)
 
 ## Sources
 

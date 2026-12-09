@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SignedInversionSequenceLength2FactorialSuccessor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d3db232fa1f2b5358ccbd9135f094a1ec0e95884c21d4816573aa33587d85e8a", "rationale": "Prove the existing Lemma 8 statement directly: count six classes by a cut in one fiber of the unsigned digits and count the other two by encoding barred zero as the extra choice at each position."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/SignedInversionSequenceLength2FactorialSuccessor.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3673fc55733820884e52b06413123e4599884a0725ce1bd111ff2c4ae1aa9a2e", "rationale": "Prove the existing Lemma 8 statement directly: count six classes by a cut in one fiber of the unsigned digits and count the other two by encoding barred zero as the extra choice at each position. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
   ]
 }

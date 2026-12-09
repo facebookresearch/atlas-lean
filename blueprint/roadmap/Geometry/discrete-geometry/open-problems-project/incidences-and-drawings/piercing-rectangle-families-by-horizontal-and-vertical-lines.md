@@ -8,7 +8,7 @@
 
 The two interval projections of each rectangle and the corresponding horizontal and vertical piercing lines.
 
-- [Axis-aligned rectangle](../../../curves-and-surfaces/inscribed-rectangle-problem/axis-aligned-rectangle-corners.md): the projected intervals have endpoints given by opposite corners.
+- [Axis-aligned rectangle](../../../differential-geometry/curves-and-surfaces/plane-and-space-curves/inscribed-rectangle-problem/axis-aligned-rectangle-corners.md): the projected intervals have endpoints given by opposite corners.
 
 ## Proof depends on
 

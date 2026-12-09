@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Combinatorics/ErdosProblem591Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d528747c39351a12bcee8a7f59f23cbe72778ef159a55957d9d37465ea3f47d3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978) Also: adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/591.lean` (commit 691a43d8bdeb9e653ed9f2b9e0f6afd480799d54) after the Meta header.", "upstream_sha256": "f734b8d66980beea52f0bdc1c099c3c7873dda7b07025e3c47093dac9ffb6d3e"}
+    {"path": "WantedExt/Combinatorics/ErdosProblem591Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5bd4a0331e3cbb73d3b4437fe60814330bce3c8a38c1ee954cbeec9f6f8c8488", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978) Also: adds the Formal Conjectures adapted-portions block for `FormalConjectures/ErdosProblems/591.lean` (commit 691a43d8bdeb9e653ed9f2b9e0f6afd480799d54) after the Meta header. Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "f734b8d66980beea52f0bdc1c099c3c7873dda7b07025e3c47093dac9ffb6d3e"}
   ]
 }

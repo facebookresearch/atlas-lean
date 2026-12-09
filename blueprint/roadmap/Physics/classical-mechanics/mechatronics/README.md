@@ -18,6 +18,10 @@ A positioning stage has a motor, a transmission, a moving load, a sensor and a d
 - [Two-inertia flexible-shaft model of the stage](two-inertia-flexible-shaft-model.md)
 - [Voltage-to-speed transfer of an armature-controlled motor](armature-voltage-to-speed-transfer-function.md)
 
+## Two-inertia flexible-shaft model of the stage
+
+- [State-space form of the two-inertia flexible-shaft model](two-inertia-flexible-shaft-state-space.md)
+
 ## Curriculum sources
 
 The undergraduate sequence follows the [University of Waterloo's Mechatronics Engineering curriculum](https://academic-calendar-archive.uwaterloo.ca/undergraduate-studies/2023-2024/page/ENG-Mechatronics-Engineering.html), particularly measurement, sensors, actuators, machine dynamics and digital control. The graduate path uses the [Chalmers MSc in Systems, Control and Mechatronics](https://www.chalmers.se/en/education/your-studies/find-course-and-programme-syllabi/programme-overview/MPSYS/?acYear=2024%2F2025&year=1) and the [University of Michigan graduate control courses](https://controls.engin.umich.edu/control-courses/). These are examples of curricula, not a claim that every listed elective is required. Individual result pages cite the sources for their mathematics.
