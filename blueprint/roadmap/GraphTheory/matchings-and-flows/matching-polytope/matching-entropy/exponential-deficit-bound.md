@@ -23,6 +23,6 @@ $$
 
 ## Sources
 
-- [Comparator target `OAI.MatchingEntropy.entropy_main` and its definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatchingEntropy.lean#L11-L63); [claimed proof of `entropy_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/PerfectMatching/Main.lean#L84-L130).
+- [Claimed statement: `OAI.MatchingEntropy.entropy_main` and its definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatchingEntropy.lean#L11-L63); [claimed proof of `entropy_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/PerfectMatching/Main.lean#L84-L130).
 - [Small-entropy and support bounds](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/PerfectMatching/Main.lean#L24-L82); [spectral rank bound and contradiction](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/PerfectMatching/Covariance.lean#L154-L210).
 - [Formalization scope and comparator index](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/113.md#L14-L27).
