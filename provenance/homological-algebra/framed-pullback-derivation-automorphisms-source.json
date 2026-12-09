@@ -57,9 +57,9 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackPushout.lean",
-      "sha256": "47b0b4b383521ba972208267fd9a08ecc51a38605bedda68ac2f180331cc9c81",
-      "bytes": 8799,
-      "lines": 188,
+      "sha256": "1428f47ef003146f9d6a02a0e063ba8195ec0fb312ed5a7b692e38c50bd1bc95",
+      "bytes": 9167,
+      "lines": 196,
       "role": "producer",
       "source_origin": "framed-square-zero-base-pullback-source-private-20261209/Source/MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackPushout.lean",
       "variant": "172-line actual comparison map",
