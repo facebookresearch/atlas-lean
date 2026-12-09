@@ -28595,6 +28595,7 @@
   "WantedExt/ComputerScience/LWEWithSecretDistributionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/LZ77FactorizationSizeWanted": {"to": "ComputerScience/string-algorithms", "title": "String Attractors and Repetitiveness Measures"},
   "WantedExt/ComputerScience/LaterProcessedNeighborsWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
+  "WantedExt/ComputerScience/LatticeFoldingWitnessNormWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
   "WantedExt/ComputerScience/LayerwiseSpectralNormWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Certified neural-network verification"},
   "WantedExt/ComputerScience/LearningParityWithNoiseWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/LeftoverHashLemmaWanted": {"to": "ComputerScience/cryptography", "title": "Randomness extraction"},
