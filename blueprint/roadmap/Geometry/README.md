@@ -48,5 +48,6 @@ is unknotted.
 - [Packings and coverings](packings-and-coverings/README.md)
 - [Discrete geometry](discrete-geometry/README.md)
 - [Metric geometry](metric-geometry/README.md)
+- [Geometric group theory](geometric-group-theory/README.md)
 - [Differential geometry](differential-geometry/README.md)
 - [Not yet classified](not-yet-classified/README.md)

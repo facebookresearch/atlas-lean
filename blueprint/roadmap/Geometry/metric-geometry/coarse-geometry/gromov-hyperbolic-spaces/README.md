@@ -20,4 +20,4 @@ Gromov's hyperbolicity via the four-point inequality on the Gromov product, its 
 
 ## Related topics
 
-- [Hyperbolic groups](../../../../GroupTheory/geometric-group-theory/hyperbolic-groups/README.md): finitely generated groups whose word metric is hyperbolic.
+- [Hyperbolic groups](../../../geometric-group-theory/hyperbolic-groups/README.md): finitely generated groups whose word metric is hyperbolic.
