@@ -1,12 +1,12 @@
 # Independent offspring in breadth-first forest exploration
 
-Let $k\ge1$ and let $\nu$ be a probability law on $\mathbb N=\{0,1,\ldots\}$. Realize $k$ independent [labelled Galton–Watson trees](ulam-harris-labelled-galton-watson-trees-and-pro.md) with law $\nu$ from independent offspring variables $\xi_u\sim\nu$, one for each potential vertex label. Give each root its own first letter $1,\ldots,k$. Initially put the roots in a queue in order. At each step remove the first vertex, reveal its offspring number, and append its children in order of their child labels. This visits the vertices in order of generation and then lexicographic order within a generation.
+Let $k\ge1$ and let $\nu$ be a probability law on $\mathbb N=\{0,1,\ldots\}$. Realize $k$ independent [labelled Galton–Watson trees](../ulam-harris-labelled-galton-watson-trees-and-pro.md) with law $\nu$ from independent offspring variables $\xi_u\sim\nu$, one for each potential vertex label. Give each root its own first letter $1,\ldots,k$. Initially put the roots in a queue in order. At each step remove the first vertex, reveal its offspring number, and append its children in order of their child labels. This visits the vertices in order of generation and then lexicographic order within a generation.
 
 Let $X_i$ be the offspring number revealed at step $i$ if the queue is nonempty before that step. Otherwise use $X_i=Y_i$, where $(Y_i)_{i\ge1}$ is a sequence of independent variables of law $\nu$, independent of the entire labelled offspring array. The queue stays empty once exhausted; using $Y_i$ does not add vertices. Then $(X_i)_{i\ge1}$ is an independent sequence with common law $\nu$. This description does not condition on the eventual size or on extinction.
 
 ## Depends on
 
-- [Labelled Galton–Watson trees and projection to generation counts](ulam-harris-labelled-galton-watson-trees-and-pro.md)
+- [Labelled Galton–Watson trees and projection to generation counts](../ulam-harris-labelled-galton-watson-trees-and-pro.md)
 
 ## Expansion
 
