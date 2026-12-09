@@ -20,8 +20,9 @@ request's base branch.
    to the merge,** as its one author agent. For an explicitly graph-only
    mission, pick with `python3 scripts/next_task.py --type graph --json`. Read
    the page and its annotation first.
-3. **Make the change** from current upstream `main`, after searching the wiki
-   and the pinned Mathlib for the result:
+3. **Make the change** from current upstream `main`, after
+   [searching the wiki](../../../docs/graph/rules.md#searching-the-wiki) and
+   the pinned Mathlib for the result:
    - expand a node as [Expanding a node](../../../docs/graph/rules.md#expanding-a-node)
      says, or complete an imported page in place as
      [Pages imported from mathgraph](../../../docs/graph/maintaining.md#pages-imported-from-mathgraph)
@@ -38,3 +39,13 @@ request's base branch.
    reading its warnings as well as its failures, and run the card checks or
    Lean tests that your change touches. Say in the pull request what it
    changes, from which sources, what you ran and what you could not run.
+
+## Bringing in a source
+
+- Work from the source's exact passages. Invent no statement, motivation,
+  proof, dependency, citation or attribution that the sources do not support;
+  the docstrings and comments of existing Lean locate code but never replace
+  the source.
+- Never delete or reverse a real dependency to break a cycle.
+- Split a large source by independent sections among agents, with one owner
+  for its coverage and the consistency of its dependencies.

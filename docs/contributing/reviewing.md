@@ -53,9 +53,22 @@ imports `WantedExt`.
   order and dependencies, domains, coercions, hypotheses (finiteness and
   nonemptiness included), endpoints, indexing, constants, conclusions, logical
   direction, and the definitions, comments and metadata involved.
+- Read the source passage itself: a docstring is no substitute, and a comment
+  that excuses a deviation does not make it acceptable.
 - Unfold new helper definitions. Reject vacuous, contradictory, tautological,
   stronger or weaker encodings, including structures that assume the desired
-  conclusion or carry unconstrained data.
+  conclusion or carry unconstrained data, a class with no real instance, an
+  abstract stand-in for a quantity the source names unless the PR proves them
+  equal, and a `def` of a proposition offered as its proof.
+- A hypothesis the proof never uses is a finding. Lean's `unusedVariables` and
+  `unusedSectionVars` warnings report it, and so does Batteries'
+  `#lint only unusedArguments in <Module>` after `import <Module>`, which
+  skips arguments named with a leading `_`. If the source derives it, restate
+  the theorem to conclude what the source concludes; if a section `variable`
+  brings it in, `omit` it; if the result holds without it, keep the source's
+  statement and prove it from the general one. Keep one the source states and
+  Lean does not need, such as `y n ≠ 0` where `x / 0 = 0`: name it with a
+  leading `_` and say why in the docstring.
 - Check names, docstrings, provenance and pages for overclaims or omitted
   cases: reading a formula as a probability or an expectation, for example,
   needs its nonnegativity or normalisation.
@@ -65,6 +78,17 @@ imports `WantedExt`.
 
 - A duplication finding must identify the existing declaration and show that
   its assumptions and result replace the proposed API.
+- A declaration states a result only when, read in the pinned source with its
+  section variables and instance arguments, its conclusion is the result's
+  under hypotheses the result gives or implies. It does not when it is the
+  additive form of a multiplicative result or the reverse, only part of the
+  claim (one direction of an equivalence, an inequality or divisibility for an
+  equality, a special case), or needs a hypothesis the result does not imply
+  (finiteness, nontriviality, primality, `[Finite α]`). This is the test for a
+  duplicate, for reuse and for a
+  [Mathlib-credited page](../graph/maintaining.md#mathlib-credited-pages).
+- A proof may use a strong Mathlib theorem instead of the source's route when
+  the instantiated theorem implies the statement.
 - Prefer standard definitions and a small reusable interface over parallel
   encodings or thin wrappers.
 - Check imports, namespaces, argument order, implicit parameters, simp

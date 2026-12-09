@@ -4,7 +4,10 @@
 
 Lean code follows the
 [Mathlib style guide](https://leanprover-community.github.io/contribute/style.html),
-which the linters set in `lakefile.toml` enforce. `PhyslibExt` also follows
+which the linters set in `lakefile.toml` enforce. Use the weakest typeclasses
+that suffice (`Semiring` before `Ring`, `Finite` before `Fintype` when nothing
+is enumerated), and name namespaces after the mathematics, never after a
+chapter, a task id or a theorem number. `PhyslibExt` also follows
 Physlib's conventions: files are organized by physics, every definition has a
 docstring, module documentation uses Physlib's numbered headings, and
 `theorem` is reserved for results well known in the physics literature

@@ -132,11 +132,8 @@ Details for CONTRIBUTING.md's
   label (from collaborators) or the
   [`tauceti-roadmap`](https://github.com/facebookresearch/atlas-lean/labels/tauceti-roadmap)
   label (to bring in from Tau Ceti).
-- **Orchestration: skills.** Agent-facing skills for ATLAS work go in
-  `.agents/skills/`. Human-facing skills, which people install with
-  AutoformBot and call by name, such as `/autoform:setup`, go in
-  [AutoformBot](https://github.com/facebookresearch/autoform-bot), with the
-  skills they call.
+- **Orchestration: skills.** Skills for ATLAS work, for agents and for
+  people, go in `.agents/skills/`.
 
 ## Published data
 
