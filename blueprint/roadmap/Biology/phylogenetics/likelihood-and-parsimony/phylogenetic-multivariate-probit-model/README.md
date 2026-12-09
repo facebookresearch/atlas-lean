@@ -1,3 +1,18 @@
 # Phylogenetic multivariate probit model
 
 - [Phylogenetic multivariate probit model and the conditional-precision form of its gradient](conditional-precision-form-of-the-tip-latent-gradient.md)
+- [Node Data](node-data.md)
+- [Well Formed](well-formed.md)
+- [Shared Path](shared-path.md)
+- [Message](message.md)
+- [Pass](pass.md)
+- [Combine](combine.md)
+- [Postorder](postorder.md)
+- [Descend](descend.md)
+- [Preorder](preorder.md)
+- [Evaluate](evaluate.md)
+- [Fill Rest](fill-rest.md)
+- [Message At](message-at.md)
+- [Truncated Log Kernel](truncated-log-kernel.md)
+- [Dense Pivot](dense-pivot.md)
+- [Dense Inverse](dense-inverse.md)

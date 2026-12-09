@@ -1,11 +1,5 @@
 {
   "rows": [
-    {
-      "path": "MathlibExt/NumberTheory/RisingProductSeries.lean",
-      "backport": "pending",
-      "disposition": "diverged",
-      "published_sha256": "27e6023f8705acb195eaf45851e411966eb4c28ce7336d204c349d6e9b02b603",
-      "rationale": "Move the original definitions without changing their terms and prove the refutation by choosing a rational target and taking finite subsums on disjoint dyadic progressions. Retain the original declaration documentation and source and encoding note."
-    }
+    {"path": "MathlibExt/NumberTheory/RisingProductSeries.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cb6b4faac92c56eb4b20ddccc0ec787e59f1a4fbfe60fb2609100c933ce57a8f", "rationale": "Move the original definitions without changing their terms and prove the refutation by choosing a rational target and taking finite subsums on disjoint dyadic progressions. Retain the original declaration documentation and source and encoding note. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
   ]
 }
