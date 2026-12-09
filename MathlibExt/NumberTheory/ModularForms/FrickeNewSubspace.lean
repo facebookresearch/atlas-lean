@@ -42,7 +42,10 @@ For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows
   p. 135) and the operator `W_q` of a prime power `q^α ∥ m` ((2.3), Lemma 9, p. 139). By p. 141
   the lemma holds for their `T_p`, which in weight `2k` is the `T_ℓ` here. The note after
   Lemma 9, p. 139: `∏_{j=1}^{i} W_{q_j}` "is equivalent to `(0, -1; m, 0)` modulo `Γ₀(m)`",
-  the matrix of `W_N`.
+  the matrix of `W_N`. Lemma 26, p. 148, with (5.1) and (5.2), p. 149: the action of each `W_q`
+  on the oldclasses, the classes `{g | B_d}` of p. 146 for a newform `g` on `Γ₀(m')`, `m'` a
+  proper divisor of `m`, and `d ∣ (m/m')`. Lemma 22, p. 146: "`C⁻(m)` is spanned by the
+  oldforms", where `C⁻(m)` (p. 145) is the old subspace here.
 * J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press,
   1997; online edition (https://johncremona.github.io/book/fulltext/chapter2.pdf), by the page
   numbers printed there: Chapter II, §2.4, pp. 18–19: on `S₂(Γ₀(N))`, the weight-two slash, the
@@ -59,12 +62,12 @@ For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows
   Definitions 11.1.2 and 11.1.6).
 * M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 2.6, p. 3 (for `Γ₁(N)`).
 
-None of these references states that `W_N` maps the old subspace into itself; this is derived
-here. Atkin–Lehner state the commutation with the `T_ℓ` for each `W_q` in the even weights
-`2k ≥ 2`, for their stroke, which carries `(ad - bc)^k` (p. 135). Its composition over the `W_q`
-into the commutation for `W_N`, the passage from their stroke to Mathlib's weight-`2k` slash,
-which carries `(ad - bc)^(2k-1)`, and the integral weights that are odd or at most zero are
-derived here. No source cited here states this step.
+Atkin–Lehner state the commutation with the `T_ℓ`, and the action on the oldclasses, for each
+`W_q` in the even weights `2k ≥ 2`, for their stroke, which carries `(ad - bc)^k` (p. 135), and
+that the oldclasses span the old subspace. The composition over the `W_q` into the
+commutation for `W_N` and into the stability of the old subspace under `W_N`, the passage from
+their stroke to Mathlib's weight-`2k` slash, which carries `(ad - bc)^(2k-1)`, and the integral
+weights that are odd or at most zero are derived here. No source cited here states this step.
 -/
 
 @[expose] public section
@@ -309,7 +312,21 @@ cusp form `f` of weight `k` on `Γ₀(N)` lies in the old subspace of `S_k(Γ₀
 (`CuspForm.oldSubmoduleGamma0`), then so does `W_N f = f ∣ₖ !![0, -1; N, 0]`
 (`CuspForm.fricke`).
 
-Source: derived here. No source cited here states this step. -/
+Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
+134–160, Lemma 26, p. 148, and (5.1) and (5.2), p. 149, for the action of each `W_q` on the
+oldclasses, for cusp forms of weight `2k ≥ 2` (their "weight `k`", p. 135) and `W_q` as in
+(2.3), Lemma 9, p. 139. Lemma 26: for `g` on `Γ₀(m')`, `m' ∣ m`, `d ∣ (m/m')` and a prime
+`q ∣ m` with `q^α ∥ m`, `q^(α-β) ∥ m'`, `q^γ ∥ d` and `γ ≤ β/2`,
+`(g | A_d) | W_q = (g | W'_q) | A_{d'}` with `d' = q^(β-2γ) d`. For a newform `g` on `Γ₀(m')`,
+pp. 148–149 give `(g | B_d) | W_q = λ'(q) q^(k(β-2γ)) g | B_{d'}` and
+`(g | B_{d'}) | W_q = λ'(q) q^(k(2γ-β)) g | B_d`, whence the eigenforms of `W_q` in (5.1) and
+(5.2). Lemma 22, p. 146: "`C⁻(m)` is spanned by the oldforms", the members of the oldclasses
+`{g | B_d}`, `g` a newform on `Γ₀(m')` for a proper divisor `m'` of `m` (p. 146); `C⁻(m)`, the
+span of the `g_j | B_d` for the proper divisors `m'` of `m`, the `d ∣ (m/m')` and a basis `g_j`
+of eigenforms of `⟨Γ₀(m'), k⟩₀` (p. 145), is the old subspace here. The composition over the
+`W_q` into `W_N`, the passage from their stroke, which carries `(ad - bc)^k`, to Mathlib's
+weight-`2k` slash, which carries `(ad - bc)^(2k-1)`, and the integral weights that are odd or at
+most zero are derived here. No source cited here states this step. -/
 theorem fricke_mem_oldSubmoduleGamma0 [NeZero N] {k : ℤ} {f : CuspForm (Gamma0 N) k}
     (hf : f ∈ oldSubmoduleGamma0 N k) : fricke N k f ∈ oldSubmoduleGamma0 N k := by
   have hle : oldSubmoduleGamma0 N k ≤ (oldSubmoduleGamma0 N k).comap (fricke N k) := by
@@ -351,7 +368,13 @@ and Euler Products* (2003), §11.1, after Definition 11.1.6, p. 96, at trivial c
 weight two.
 
 Source: M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 2.6, p. 3, for the `Γ₁(N)`
-version. -/
+version.
+
+Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
+134–160, p. 145, in the proof of Theorem 2: "every `T_p` must also map `C⁺(m)` into itself", for
+the `T_p` with `(p, m) = 1`, where `C⁺(m)` is the orthogonal complement in `⟨Γ₀(m), k⟩₀` of the
+space `C⁻(m)` spanned by the forms `g_j | B_d` (p. 145), the new subspace here; at their `k = 1`
+(weight two, p. 135) their `T_p` ((3.1), p. 141) is the `T_ℓ` here. -/
 theorem heckeTLin_mem_newSubmoduleGamma0 [NeZero N] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
     {f : CuspForm (Gamma0 N) 2} (hf : f ∈ newSubmoduleGamma0 N 2) :
     heckeTLin 2 hℓ hℓN f ∈ newSubmoduleGamma0 N 2 := fun h hh => by
