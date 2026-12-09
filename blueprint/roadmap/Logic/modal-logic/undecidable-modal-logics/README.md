@@ -7,7 +7,7 @@ Associative, many-valued and spatial modal logics, and properties of modal logic
 - [Associative modal logics valid on the union frame are undecidable](associative-modal-logics-below-the-union-frame.md)
 - [Completeness undecidability](completeness-undecidability/README.md)
 - [Modal many-valued logics](modal-many-valued-logics/README.md)
-- [Global modal Łukasiewicz and product logics are not recursively enumerable](global-modal-lukasiewicz-and-product-logics.md)
+- [Global modal Łukasiewicz and product logics](modal-lukasiewicz-and-product-logics/README.md)
 - [Hyperboolean modal logic is undecidable](hyperboolean-modal-logic-is-undecidable.md)
 - [The modal logic of semilattices is undecidable](modal-logic-of-semilattices-is-undecidable.md)
 - [Products of modal logics](products-of-modal-logics/README.md)
@@ -115,3 +115,4 @@ Associative, many-valued and spatial modal logics, and properties of modal logic
 - [Formula](formula-4.md)
 - [Holds](holds-2-2.md)
 - [Metric Satisfiable](metric-satisfiable.md)
+- [Realize modal empty](realize-modal-empty.md)

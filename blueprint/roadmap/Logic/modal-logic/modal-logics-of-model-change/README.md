@@ -77,3 +77,11 @@ six undecidability results.
 - R. A. Fervari, *Relation-Changing Modal Logics*, accepted PhD thesis, Universidad Nacional de Córdoba, 2014 ([thesis PDF](https://meals-project.eu/sites/default/files/thesis_0.pdf)): Theorem 1.2.9, p. 10; Chapter 5, pp. 53–63.
 - C. Areces, R. Fervari, G. Hoffmann and M. Martel, “Undecidability of Relation-Changing Modal Logics,” *Dynamic Logic: New Trends and Applications* (DALI 2017), LNCS 10669, 2018, pp. 1–16, <https://doi.org/10.1007/978-3-319-73579-5_1> ([proceedings PDF](https://www.informatik.uni-bremen.de/tdki/research/papers/2017/dali17.pdf)): §1, p. 2, and §4, Theorem 2, p. 6.
 - The GandALF survey’s additional historical references: C. Areces, R. Fervari and G. Hoffmann, “Swap Logic,” *Logic Journal of the IGPL* 22(2), 2014, pp. 309–332, <https://doi.org/10.1093/jigpal/jzt030> (ref. [7]); M. Martel, *On the Undecidability of Relation-Changing Logics*, Master’s thesis, Universidad Nacional de Río Cuarto, 2015 (ref. [22]).
+
+- [Apply Base Update eq apply Update](apply-base-update-eq-apply-update.md)
+
+- [Realize after](realize-after.md)
+
+- [Realize all Updates](realize-all-updates.md)
+
+- [Realize all Updates apply Update](realize-all-updates-apply-update.md)

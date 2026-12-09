@@ -25,7 +25,7 @@ where $V$ is invertible because it is lower triangular with positive diagonal en
 
 $$\mathcal R_0 = \frac{\beta}{\gamma + \rho\sigma_A}.$$
 
-Test sensitivity and testing rate lower $\mathcal R_0$ by shortening the infectious period outside quarantine; specificity and the antibody test do not enter $\mathcal R_0$, but they determine how many susceptible and recovered individuals sit in quarantine.
+$\mathcal R_0$ is nonincreasing in the testing rate $\rho$ and the sensitivity $\sigma_A$; the specificities $\tau_A, \tau_B$ and the antibody testing rate $\phi$ and sensitivity $\sigma_B$ do not enter $\mathcal R_0$.
 
 ## Expansion
 
