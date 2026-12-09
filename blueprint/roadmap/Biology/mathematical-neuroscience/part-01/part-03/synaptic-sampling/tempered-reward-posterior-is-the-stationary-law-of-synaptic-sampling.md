@@ -16,13 +16,13 @@ with learning rate $\beta > 0$ and independent Wiener processes $W_i$.
 
 **Theorem.** Synaptic sampling is the [Langevin synaptic sampling](langevin-synaptic-sampling-and-its-posterior-stationary-distribution.md) dynamics with constant sampling speed $b \equiv \beta$ and the reward likelihood $p_N(v_b = 1 \mid \theta)$ in place of the input likelihood. Hence, if $p_S(\theta)\, V(\theta)$ is a strictly positive, integrable function that is twice continuously differentiable in $\theta$ and $Z < \infty$ (automatic for $T = 1$), then $p_T^\ast$ is invariant under synaptic sampling and is its unique stationary distribution.
 
-## Depends on
-
-- [Langevin synaptic sampling and its posterior stationary distribution](langevin-synaptic-sampling-and-its-posterior-stationary-distribution.md)
-
 ## Expansion
 
 With $b \equiv \beta$ the correction term $T b'$ of the general dynamics vanishes, and $\log p_S + \log V$ differs from $\log p^\ast(\theta \mid v_b = 1)$ by the constant $\log Z_V$ plus the normalization, so the drift is $\beta\,\partial_i \log p^\ast$ and the general theorem applies. Consequently the connectome never settles: after burn-in, synapses keep forming and retracting while the time spent in each configuration is proportional to its tempered posterior probability; $T < 1$ concentrates on high-reward configurations and $T > 1$ flattens them. The reward-gradient term is estimated online by synaptic eligibility traces $\dot e_i = -e_i/\tau_e + w_i\, y_{\mathrm{pre}_i}(z_{\mathrm{post}_i} - f_{\mathrm{post}_i})$ gated by reward, a policy-gradient estimator whose eligibility time constant equals the discount time constant $\tau_e$.
+
+Statement prerequisites:
+
+- [Langevin synaptic sampling and its posterior stationary distribution](langevin-synaptic-sampling-and-its-posterior-stationary-distribution.md)
 
 ## Sources
 
