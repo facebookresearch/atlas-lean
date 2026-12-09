@@ -33,7 +33,7 @@ and “Binding event prediction with a positional prior”.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.GEMPositionalPriorMStep
+namespace Domains.Biology.Omics.GEMPositionalPriorMStep
 
 open Finset Real MathlibExt.Probability.FiniteDist
 open ProbabilityTheory.FiniteMixtureEM (responsibility responsibility_apply responsibility_nonneg
@@ -242,4 +242,4 @@ theorem untruncated_unbounded [Nontrivial E] (s : ℝ) (α N : E → ℝ) (m : E
     rw [hsum]
     linarith
 
-end Domains.Biology.Bioinformatics.GEMPositionalPriorMStep
+end Domains.Biology.Omics.GEMPositionalPriorMStep
