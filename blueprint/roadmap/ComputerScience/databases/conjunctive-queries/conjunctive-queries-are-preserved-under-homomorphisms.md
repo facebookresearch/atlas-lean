@@ -35,8 +35,6 @@ The source's claims beyond the statement above.
 
 — Arenas, Barceló, Libkin, Martens and Pieris, p. 103, before Example 13.4.
 
-**Derived, not stated in the source.** The databases of the statement above may name infinitely many relations, a wider class than the source's databases of a schema with finitely many relation names. The statement's relation $\to_C$ is the direct form of the source's: a homomorphism from $(V_C(D), V_C(\bar a))$ to $(D', \bar b)$ composed with $V_C$ is a map $h$ as in the statement, and conversely such an $h$ gives that homomorphism, since $V_C$ is injective.
-
 ## Sources
 
 - M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, [open-access PDF](https://raw.githubusercontent.com/pdm-book/community/de4fad0db7400df2d31cb0ea3bfa00fe77ece406/pdm-public.pdf) (<https://github.com/pdm-book/community>): Definitions 2.3 and 2.4 (pp. 11–12), the definition of $\to_C$ before Example 13.4 (p. 103), Definition 13.5 and Proposition 13.6 (p. 104).
