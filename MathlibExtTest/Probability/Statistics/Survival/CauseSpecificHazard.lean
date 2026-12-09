@@ -20,8 +20,10 @@ with rate `a + b` and, independently of it, the cause is the cause of interest `
 probability `a / (a + b)`. Then, for `t ≥ 0`, `S(t) = exp (-(a + b) t)`,
 `F_true(t) = a / (a + b) · (1 - exp (-(a + b) t))` and
 `F_false(t) = b / (a + b) · (1 - exp (-(a + b) t))`; the cause-specific hazard of `true` is the
-constant `a`, and its subdistribution hazard `a exp (-(a + b) t) / (1 - F_true(t))` is strictly
-smaller at every `t > 0`.
+constant `a` at every `t ≥ 0`, its subdistribution hazard `a exp (-(a + b) t) / (1 - F_true(t))`
+equals `a` at `t = 0` and is strictly smaller at every `t > 0`, and the bundled theorem
+`subdistHazard_eq_and_le_causeSpecificHazard` applies, as `T > 0` and `F_true` is differentiable on
+`[0, ∞)`.
 -/
 
 @[expose] public section
@@ -91,26 +93,42 @@ theorem survival_model (ha : 0 < a) (hb : 0 < b) {t : ℝ} (ht : 0 ≤ t) :
     expMeasure_real_Iic ha hb ht, probReal_univ]
   ring
 
-/-- `F_true` has derivative `a exp (-(a + b) t)` at every `t > 0`. -/
-theorem hasDerivAt_cif_model (ha : 0 < a) (hb : 0 < b) {t : ℝ} (ht : 0 < t) :
-    HasDerivAt (cif (model ha hb) Prod.fst Prod.snd true) (a * exp (-((a + b) * t))) t := by
+/-- The smooth function `a / (a + b) · (1 - exp (-(a + b) t))`, which is `F_true` on `[0, ∞)`, has
+derivative `a exp (-(a + b) t)`. -/
+theorem hasDerivAt_cifFormula (ha : 0 < a) (hb : 0 < b) (t : ℝ) :
+    HasDerivAt (fun s => a / (a + b) * (1 - exp (-((a + b) * s)))) (a * exp (-((a + b) * t)))
+      t := by
   have hab : a + b ≠ 0 := by linarith
   have h1 : HasDerivAt (fun s => -((a + b) * s)) (-((a + b) * 1)) t :=
     ((hasDerivAt_id t).const_mul (a + b)).neg
   have h2 := ((hasDerivAt_const t (1 : ℝ)).sub h1.exp).const_mul (a / (a + b))
-  have hg : HasDerivAt (fun s => a / (a + b) * (1 - exp (-((a + b) * s))))
-      (a * exp (-((a + b) * t))) t := by
-    convert h2 using 1
-    field_simp
-    ring
-  refine hg.congr_of_eventuallyEq ?_
-  filter_upwards [Ioi_mem_nhds ht] with s hs
-  exact cif_model_true ha hb (le_of_lt hs)
+  convert h2 using 1
+  field_simp
+  ring
 
-theorem continuousAt_cif_model (ha : 0 < a) (hb : 0 < b) {t : ℝ} (ht : 0 < t) :
-    ∀ᶠ s in 𝓝[≥] t, ContinuousAt (cif (model ha hb) Prod.fst Prod.snd true) s := by
-  filter_upwards [nhdsWithin_le_nhds (Ioi_mem_nhds ht)] with s hs
-  exact (hasDerivAt_cif_model ha hb hs).continuousAt
+/-- `F_true` has right derivative `a exp (-(a + b) t)` at every `t ≥ 0`. -/
+theorem hasDerivWithinAt_cif_model (ha : 0 < a) (hb : 0 < b) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (cif (model ha hb) Prod.fst Prod.snd true) (a * exp (-((a + b) * t))) (Ici t)
+      t :=
+  (hasDerivAt_cifFormula ha hb t).hasDerivWithinAt.congr
+    (fun _ hs => cif_model_true ha hb (ht.trans hs)) (cif_model_true ha hb ht)
+
+/-- `F_true` is differentiable on `[0, ∞)`, with a one-sided derivative at `0`. -/
+theorem differentiableOn_cif_model (ha : 0 < a) (hb : 0 < b) :
+    DifferentiableOn ℝ (cif (model ha hb) Prod.fst Prod.snd true) (Ici 0) := by
+  have hg : DifferentiableOn ℝ (fun s => a / (a + b) * (1 - exp (-((a + b) * s)))) (Ici 0) :=
+    fun s _ => (hasDerivAt_cifFormula ha hb s).differentiableAt.differentiableWithinAt
+  exact hg.congr fun _ hs => cif_model_true ha hb hs
+
+/-- The failure time is positive almost surely. -/
+theorem ae_pos_model (ha : 0 < a) (hb : 0 < b) : ∀ᵐ ω ∂model ha hb, 0 < ω.1 := by
+  have := isProbabilityMeasure_expMeasure (show 0 < a + b by linarith)
+  rw [ae_iff]
+  have hset : {ω : ℝ × Bool | ¬0 < ω.1} = Iic 0 ×ˢ univ := by
+    ext ω
+    simp
+  rw [hset, model, Measure.prod_prod, ← ofReal_cdf, cdf_expMeasure_eq (by linarith)]
+  simp
 
 /-- Survival and the two cumulative incidences add up to one. -/
 example (ha : 0 < a) (hb : 0 < b) (t : ℝ) :
@@ -122,47 +140,56 @@ example (ha : 0 < a) (hb : 0 < b) (t : ℝ) :
   rw [Fintype.sum_bool] at h
   linarith
 
-/-- The cause-specific hazard of the cause of interest is the constant `a`. -/
-theorem causeSpecificHazard_model (ha : 0 < a) (hb : 0 < b) {t : ℝ} (ht : 0 < t) :
+/-- The cause-specific hazard of the cause of interest is the constant `a` at every `t ≥ 0`. -/
+theorem causeSpecificHazard_model (ha : 0 < a) (hb : 0 < b) {t : ℝ} (ht : 0 ≤ t) :
     causeSpecificHazard (model ha hb) Prod.fst Prod.snd true t = a := by
   have := isProbabilityMeasure_model ha hb
   rw [(hasCauseSpecificHazardAt_of_hasDerivWithinAt measurable_fst (measurableSet_snd_eq true)
-    (hasDerivAt_cif_model ha hb ht).hasDerivWithinAt).causeSpecificHazard_eq,
-    survival_model ha hb ht.le]
+    (hasDerivWithinAt_cif_model ha hb ht)).causeSpecificHazard_eq, survival_model ha hb ht]
   field_simp
 
-/-- The subdistribution hazard of the cause of interest in closed form,
-`a exp (-(a + b) t) / (1 - F_true(t))`. -/
-theorem subdistHazard_model (ha : 0 < a) (hb : 0 < b) {t : ℝ} (ht : 0 < t) :
+/-- The bundled theorem applies to the model at every `t ≥ 0`: the subdistribution hazard of the
+cause of interest is `exp (-(a + b) t) / (1 - F_true(t)) · a`, it lies between `0` and the
+cause-specific hazard `a`, and it equals `a` exactly when `F_false(t) = 0`. -/
+theorem subdistHazard_model (ha : 0 < a) (hb : 0 < b) {t : ℝ} (ht : 0 ≤ t) :
     subdistHazard (model ha hb) Prod.fst Prod.snd true t =
-      exp (-((a + b) * t)) / (1 - a / (a + b) * (1 - exp (-((a + b) * t)))) * a := by
+        exp (-((a + b) * t)) / (1 - a / (a + b) * (1 - exp (-((a + b) * t)))) * a ∧
+      0 ≤ subdistHazard (model ha hb) Prod.fst Prod.snd true t ∧
+      subdistHazard (model ha hb) Prod.fst Prod.snd true t ≤ a ∧
+      (subdistHazard (model ha hb) Prod.fst Prod.snd true t = a ↔
+        cif (model ha hb) Prod.fst Prod.snd false t = 0) := by
   have := isProbabilityMeasure_model ha hb
-  rw [subdistHazard_eq_div_one_sub_cif_mul measurable_fst (measurableSet_snd_eq true)
-    (continuousAt_cif_model ha hb ht) (hasDerivAt_cif_model ha hb ht).hasDerivWithinAt
-    (by rw [survival_model ha hb ht.le]; positivity), causeSpecificHazard_model ha hb ht,
-    survival_model ha hb ht.le, cif_model_true ha hb ht.le]
+  have hS : 0 < survival (model ha hb) Prod.fst t := by
+    rw [survival_model ha hb ht]
+    positivity
+  have h := subdistHazard_eq_and_le_causeSpecificHazard (J := Prod.snd) (c := true) measurable_fst
+    measurableSet_snd_eq (ae_pos_model ha hb) (differentiableOn_cif_model ha hb) ht hS
+  have herase : (Finset.univ.erase true : Finset Bool) = {false} := by decide
+  rw [causeSpecificHazard_model ha hb ht, herase, Finset.sum_singleton] at h
+  refine ⟨?_, h.2.1, h.2.2.1, h.2.2.2 ha⟩
+  rw [h.1.1, survival_model ha hb ht, cif_model_true ha hb ht]
 
 /-- At every `t > 0` the competing cause has already occurred with positive probability, so the
 subdistribution hazard is strictly smaller than the cause-specific hazard. -/
 example (ha : 0 < a) (hb : 0 < b) {t : ℝ} (ht : 0 < t) :
     subdistHazard (model ha hb) Prod.fst Prod.snd true t <
       causeSpecificHazard (model ha hb) Prod.fst Prod.snd true t := by
-  have := isProbabilityMeasure_model ha hb
-  have hS : 0 < survival (model ha hb) Prod.fst t := by
-    rw [survival_model ha hb ht.le]
-    positivity
-  have hc := continuousAt_cif_model ha hb ht
-  have hd := (hasDerivAt_cif_model ha hb ht).hasDerivWithinAt (s := Ici t)
-  refine lt_of_le_of_ne (subdistHazard_le_causeSpecificHazard measurable_fst
-    (measurableSet_snd_eq true) hc hd hS) fun h => ?_
-  have hiff := subdistHazard_eq_causeSpecificHazard_iff measurable_fst measurableSet_snd_eq hc hd
-    hS (by rw [causeSpecificHazard_model ha hb ht]; exact ha)
+  obtain ⟨-, -, hle, hiff⟩ := subdistHazard_model ha hb ht.le
+  rw [causeSpecificHazard_model ha hb ht.le]
+  refine lt_of_le_of_ne hle fun h => ?_
   have hsum := hiff.1 h
-  have herase : (Finset.univ.erase true : Finset Bool) = {false} := by decide
-  rw [herase, Finset.sum_singleton, cif_model_false ha hb ht.le] at hsum
+  rw [cif_model_false ha hb ht.le] at hsum
   have hpos : 0 < b / (a + b) * (1 - exp (-((a + b) * t))) := by
     have : exp (-((a + b) * t)) < 1 := Real.exp_lt_one_iff.2 (by nlinarith)
     exact mul_pos (div_pos hb (by linarith)) (by linarith)
   exact hpos.ne' hsum
+
+/-- At `t = 0` no competing failure has occurred, and the two hazards are equal. -/
+example (ha : 0 < a) (hb : 0 < b) :
+    subdistHazard (model ha hb) Prod.fst Prod.snd true 0 =
+      causeSpecificHazard (model ha hb) Prod.fst Prod.snd true 0 := by
+  obtain ⟨-, -, -, hiff⟩ := subdistHazard_model ha hb le_rfl
+  rw [causeSpecificHazard_model ha hb le_rfl]
+  exact hiff.2 (by rw [cif_model_false ha hb le_rfl]; simp)
 
 end MathlibExtTest.Probability.Statistics.CauseSpecificHazard
