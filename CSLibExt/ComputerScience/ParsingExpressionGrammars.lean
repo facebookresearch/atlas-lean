@@ -139,20 +139,29 @@ private theorem evaluates_prefix {T N : Type*} {rules : N → Expr T N}
     cases hp
     exact ⟨_, rfl⟩
 
-/-- **Parsing expression grammars.** For any finite terminal alphabet and grammar
-`g = (g.NT, T, g.rules, g.start)`, the interpretation is the least relation closed
-under all thirteen rules, and successful outcomes consume prefixes. `Expr` gives
-exactly the seven expression forms, with disjoint terminal and nonterminal tags;
-`Grammar` supplies both finite alphabets, the rule function, and the start expression.
-Matching, failure, handling, completeness, and the recognized language have the
-characterizations below; acceptance does not require consuming the whole input.
-The and-predicate, optional expression, and positive repetition expand into core
-syntax, and any duplicate-free listing of all terminals gives an expression that matches
-exactly one leading terminal of any nonempty input and fails on the empty input.
-For an empty terminal alphabet, `terminalChoice [] = !ε` is the existing library's
-nullary-choice convention, which Ford does not specify.
-Source: Bryan Ford, *Parsing Expression Grammars: A Recognition-Based Syntactic
-Foundation*, POPL 2004, §§3.1–3.4, <https://bford.info/pub/lang/peg.pdf>. -/
+/-- **The thirteen parsing rules generate the evaluation relation of a parsing expression grammar.**
+For a finite terminal alphabet, let a grammar have a finite nonterminal alphabet, a rule
+expression for each nonterminal, and a start expression. The seven core expression forms are
+empty, terminal, nonterminal, sequence, prioritized choice, repetition, and the not-predicate;
+terminal and nonterminal occurrences have distinct tags. Evaluation is the least relation closed
+under the thirteen step-counted rules. Whenever evaluation succeeds, its output is a prefix of
+its input.
+
+An expression matches an input iff some evaluation succeeds, and fails on it iff some evaluation
+explicitly fails. It handles the input iff it matches or fails. The grammar is complete iff its
+start handles every input. A word belongs to its language iff some evaluation of the start on
+that word succeeds; the consumed prefix need not be the whole word. A language over the terminal
+alphabet is a parsing expression language iff there is a grammar over that alphabet for which a
+word belongs to the language exactly when some evaluation of its start on that word succeeds.
+
+For each expression $e$, the and-predicate is $!(!e)$, the optional expression is the prioritized
+choice of $e$ and the empty expression, and positive repetition is the sequence of $e$ and $e^*$.
+For any duplicate-free list containing every terminal, its ordered choice has an evaluation
+consuming just the first terminal of each nonempty input and a failing evaluation on empty input.
+The empty list denotes the negation of the empty expression, a convention Ford does not specify.
+
+Source: Bryan Ford, *Parsing Expression Grammars: A Recognition-Based Syntactic Foundation*,
+POPL 2004, §§3.1–3.4, <https://bford.info/pub/lang/peg.pdf>. -/
 public theorem parsingExpressionGrammars (T : Type*) [Finite T] (g : Grammar T) :
   IsLeast {r : Expr T g.NT → List T → Nat → Option (List T) → Prop |
     ClosedUnderRules g.rules r} (Evaluates g.rules) ∧
