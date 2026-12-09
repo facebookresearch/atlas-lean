@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.GaussianSignalDetection
+public import Domains.Biology.Neuroscience.GaussianSignalDetection
 
 /-!
 # Tests for Gaussian sensitivity and response bias
