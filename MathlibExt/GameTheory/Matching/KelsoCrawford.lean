@@ -26,16 +26,19 @@ individually rational (`KelsoCrawfordMarket.IsIndividuallyRational`) and lie in 
 ## Implementation notes
 
 A firm's profit-maximizing hiring sets at a salary vector are
-`MechanismDesign.CombinatorialAuction.demand` of its gross product at those salaries, the
-bundles being the sets of workers and the item prices the salaries. The gross-substitutes
-condition is stated for the chosen hiring sets, so it is a condition on the market's choice of a
-maximizer at each salary vector; Kelso and Crawford's condition (GS) asks instead, for each
-maximizer at the lower salary vector, for some maximizer at the higher one, as
-`MechanismDesign.CombinatorialAuction.IsGrossSubstitutes` does for nonnegative prices. An
-allocation is an assignment `μ : W → Option F`, `none` for an unemployed worker, with a salary
-vector `s : W → ℝ`, whose values at unemployed workers play no role. A firm alone, hiring no
-worker, gets its gross product of the empty set, so a firm's individual rationality compares its
-profit with that value.
+`MechanismDesign.CombinatorialAuction.demand` of its gross product at those salaries, the bundles
+being the sets of workers and the item prices the salaries. The gross-substitutes condition is
+stated for the chosen hiring sets, so it is a condition on the market's choice of a maximizer at
+each salary vector; Kelso and Crawford's condition (GS) asks instead, for each maximizer at the
+lower salary vector, for some maximizer at the higher one, as
+`MechanismDesign.CombinatorialAuction.IsGrossSubstitutes` does for nonnegative prices. With finitely
+many workers, the condition on the chosen sets at all real salary vectors implies (GS) at all real
+salary vectors, and so `IsGrossSubstitutes`: lowering the salaries of a maximizer slightly makes it
+the only one, so it is the chosen set there; Kelso and Crawford ask (GS) only at integer salaries.
+An allocation is an assignment `μ : W → Option F`, `none` for an unemployed worker, with a salary
+vector `s : W → ℝ`, whose values at unemployed workers play no role. A firm alone, hiring no worker,
+gets its gross product of the empty set, so a firm's individual rationality compares its profit with
+that value.
 
 ## References
 
@@ -59,12 +62,13 @@ chosen hiring set `C_f(s)` maximizing this profit over all finite sets of worker
 gross-substitutes condition: for salary vectors `s ≤ s'` (coordinatewise), every worker
 `w ∈ C_f(s)` with `s w = s' w` belongs to `C_f(s')`.
 
-Source: introduced here, for the discrete markets of Kelso and Crawford (Econometrica 50, 1982;
-read in the copy of the published article posted on Crawford's website), Section 2, which are
-stated there with integer salaries, a utility `u^i(j; s)` strictly increasing and continuous in
-the salary with the value `u^i(0; 0)` of unemployment, net profits
-`π^j(C; s) = y^j(C) - ∑_{i ∈ C} s_ij`, the conditions (MP) and (NFL) on gross products, and the
-gross-substitutes condition (GS) on the set `M^j(s)` of all profit-maximizing sets of workers:
+Source: introduced here, for the discrete markets of A. S. Kelso, Jr. and V. P. Crawford, "Job
+matching, coalition formation, and gross substitutes", Econometrica 50(6) (1982), 1483–1504 (read in
+the copy of the published article posted on Crawford's website), Section 2 (pp. 1486–1488), which
+are stated there with finitely many workers and firms, integer salaries, a utility `u^i(j; s)`
+strictly increasing and continuous in the salary with the value `u^i(0; 0)` of unemployment, net
+profits `π^j(C; s) = y^j(C) - ∑_{i ∈ C} s_ij`, the conditions (MP) and (NFL) on gross products, and
+the gross-substitutes condition (GS) on the set `M^j(s)` of all profit-maximizing sets of workers:
 if `C ∈ M^j(s)` and `s ≤ s'`, then some `C' ∈ M^j(s')` contains the workers of `C` whose salaries
 did not change. -/
 structure KelsoCrawfordMarket (F W : Type*) where
@@ -109,11 +113,12 @@ unemployed) at the salary `s w`. It is individually rational if every worker ass
 unemployment, and every firm's profit `y_f(A_f) - ∑_{w ∈ A_f} s w`, where `A_f` is the set of
 workers assigned to `f`, is at least its gross product `y_f(∅)` of hiring no worker.
 
-Source: introduced here, for the individually rational allocations of Kelso and Crawford
-(Econometrica 50, 1982; read in the copy of the published article posted on Crawford's website),
-Section 2, Definition D1, which assigns every worker to a firm, at a salary at least the salary
-`σ_ij` that makes her indifferent to unemployment, with every firm's net profit nonnegative,
-where (NFL) makes the gross product of no worker zero. -/
+Source: introduced here, for the individually rational allocations of A. S. Kelso, Jr. and V. P.
+Crawford, "Job matching, coalition formation, and gross substitutes", Econometrica 50(6) (1982),
+1483–1504 (read in the copy of the published article posted on Crawford's website), Section 2 (pp.
+1486–1488), Definition D1, which assigns every worker to a firm, at a salary at least the salary
+`σ_ij` that makes her indifferent to unemployment, with every firm's net profit nonnegative, where
+(NFL) makes the gross product of no worker zero. -/
 def IsIndividuallyRational [Fintype W] [DecidableEq F] (μ : W → Option F) (s : W → ℝ) : Prop :=
   (∀ w f, μ w = some f → s w ∈ M.salaries f w ∧ M.reservation w ≤ M.utility w f (s w)) ∧
     ∀ f, M.product f ∅ ≤ M.profit μ s f
@@ -126,10 +131,11 @@ set `A` of workers and feasible salaries `r w ∈ S(f, w)` for `w ∈ A` make ev
 utility of unemployment otherwise), and `f` with profit `y_f(A) - ∑_{w ∈ A} r w` at least its
 profit under `(μ, s)`, with a strict inequality for some worker of `A` or for `f`.
 
-Source: introduced here, for the discrete strict core of Kelso and Crawford (Econometrica 50,
-1982; read in the copy of the published article posted on Crawford's website), Section 2,
-Definition D2, which is stated there for allocations assigning every worker to a firm, with
-integer salaries `r_ij`. -/
+Source: introduced here, for the discrete strict core of A. S. Kelso, Jr. and V. P. Crawford, "Job
+matching, coalition formation, and gross substitutes", Econometrica 50(6) (1982), 1483–1504 (read in
+the copy of the published article posted on Crawford's website), Section 2 (pp. 1486–1488),
+Definition D2, which is stated there for allocations assigning every worker to a firm, with integer
+salaries `r_ij`. -/
 def IsStrictCore [Fintype W] [DecidableEq F] (μ : W → Option F) (s : W → ℝ) : Prop :=
   M.IsIndividuallyRational μ s ∧
     ¬ ∃ (f : F) (A : Finset W) (r : W → ℝ), (∀ w ∈ A, r w ∈ M.salaries f w) ∧
