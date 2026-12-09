@@ -4,15 +4,11 @@ When several genome assemblies are aligned to an optical map, let $a_{i,p}$ deno
 
 $$\min \sum_{v \in V} w_v x_v \quad \text{s.t.} \quad \sum_{v \in e} x_v \ge 1 \ \ \forall e \in E, \qquad x_v \in \{0,1\}.$$
 
-**Theorem (4-approximation by threshold rounding).** Let $x^*$ be an optimal solution of the linear relaxation ($0 \le x_v \le 1$). Let $S = \{v : x^*_v \ge 1/4\}$, and let $C \subseteq S$ be obtained by scanning $S$ in decreasing order of $x^*_v$ and keeping a vertex only if it covers a hyperedge not yet covered. Then $C$ is a vertex cover of $H$ and $w(C) \le 4\, w(C^{\mathrm{opt}})$, where $C^{\mathrm{opt}}$ is a minimum-weight vertex cover.
+**Theorem (4-approximation by threshold rounding).** Let $H = (V, E)$ be any finite hypergraph with $|e| \le 4$ for every $e \in E$ and vertex weights $w_v \ge 0$, such as the conflict hypergraph above, and let $x^*$ be an optimal solution of the linear relaxation ($0 \le x_v \le 1$). Let $S = \{v : x^*_v \ge 1/4\}$, and let $C \subseteq S$ be obtained by scanning $S$ in any order (the source scans in decreasing order of $x^*_v$) and keeping a vertex only if it covers a hyperedge not yet covered. Then $C$ is a vertex cover of $H$ and $w(C) \le 4\, w(C^{\mathrm{opt}})$, where $C^{\mathrm{opt}}$ is a minimum-weight vertex cover.
 
-## Expansion
+## Remarks
 
-Every hyperedge has at most four vertices whose LP values sum to at least $1$, so some vertex of the hyperedge has $x^*_v \ge 1/4$ and lies in $S$; the greedy scan keeps a vertex for each still-uncovered hyperedge, so $C$ covers $E$. The cost chain is
-
-$$w(C^{\mathrm{opt}}) \ \ge\ \sum_{v \in V} w_v x^*_v \ \ge\ \sum_{v \in S} w_v x^*_v \ \ge\ \tfrac14 \sum_{v \in S} w_v \ \ge\ \tfrac14\, w(C),$$
-
-using in turn that the LP is a relaxation, $S \subseteq V$ with nonnegative terms, $x^*_v \ge 1/4$ on $S$, and $C \subseteq S$. The same argument gives ratio $k$ for hypergraphs with edges of size at most $k$. In the reconciliation pipeline, small connected components of the conflict hypergraph (at most twenty vertices) are solved exactly by enumeration and the rounding is applied only to larger components.
+In the reconciliation pipeline, small connected components of the conflict hypergraph (at most twenty vertices) are solved exactly by enumeration and the rounding is applied only to larger components.
 
 ## Sources
 
