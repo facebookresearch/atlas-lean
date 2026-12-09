@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Combinatorics.Enumerative.CollessIndex
+public import Domains.Biology.Phylogenetics.CollessIndex
 public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Order.Interval.Finset.Nat

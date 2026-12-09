@@ -5,7 +5,7 @@ For natural numbers $N$, $n_A$ and $h$, the one-sided exact p-value for a hetero
 $$\sum_{j \le \min(h, n_A)} L(N, n_A, j),$$
 
 the sum of the
-[Levene probabilities](../../../../Probability/hypothesis-testing/exact-test-for-hardy-weinberg-equilibrium/levene-prob.md)
+[Levene probabilities](../../../population-genetics/exact-test-for-hardy-weinberg-equilibrium/levene-prob.md)
 $L(N, n_A, j)$ of the heterozygote counts $j \le n_A$ with $j \le h$: the
 [ordered p-value](ordered-pvalue.md) with key $g(j) = j$. When $n_A \le 2N$,
 [Levene's law](levene-measure.md) is a probability measure and the p-value is the probability under

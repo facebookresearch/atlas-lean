@@ -27,3 +27,4 @@ Mathematical models of allele frequencies in populations under random mating, se
 - [Bernstein's law for the ABO blood groups](bernstein-s-law-for-the-abo-blood-groups/README.md)
 - [Gene drive spread with demographic feedback](gene-drive-spread-with-demographic-feedback/README.md)
 - [Polyploid continuum](polyploid-continuum/README.md)
+- [Exact test for Hardy–Weinberg equilibrium](exact-test-for-hardy-weinberg-equilibrium/README.md)

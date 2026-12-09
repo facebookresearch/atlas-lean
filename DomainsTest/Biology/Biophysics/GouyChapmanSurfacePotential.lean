@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Analysis.SpecialFunctions.GouyChapmanSurfacePotential
+import Domains.Biology.Biophysics.GouyChapmanSurfacePotential
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity

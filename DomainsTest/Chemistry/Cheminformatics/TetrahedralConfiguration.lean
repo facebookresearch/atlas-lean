@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Chemistry.TetrahedralConfiguration
+import Domains.Chemistry.Cheminformatics.TetrahedralConfiguration
 
 /-! # Regression checks for configurations of a labeled tetrahedral center -/
 

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.LinearAlgebra.Matrix.MatrixProductNumbers
+import Domains.Biology.ComputationalBiology.MatrixProductNumbers
 
 /-!
 # Tests for the injective matrix-product numbers of reads

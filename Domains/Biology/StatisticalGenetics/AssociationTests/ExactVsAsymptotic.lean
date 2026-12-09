@@ -10,7 +10,7 @@ module
 
 public import Domains.Biology.StatisticalGenetics.AssociationTests.PearsonLimit
 public import Domains.Biology.StatisticalGenetics.RareVariantInference.GenomicControl
-public import MathlibExt.Probability.Statistics.ExactTests.HardyWeinbergExact
+public import Domains.Biology.PopulationGenetics.HardyWeinbergExact
 public import MathlibExt.Probability.Statistics.ExactTests.TailPValue
 public import MathlibExt.Probability.Statistics.MultipleTesting.Basic
 public import Mathlib.Probability.UniformOn

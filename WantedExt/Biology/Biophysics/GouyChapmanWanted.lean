@@ -46,7 +46,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Domains.Biology.Biophysics.GouyChapman
 public import Domains.Biology.Biophysics.GouyChapmanRescaling
-public import MathlibExt.Analysis.SpecialFunctions.GouyChapmanBridge
+public import Domains.Biology.Biophysics.GouyChapmanBridge
 
 @[expose] public section
 

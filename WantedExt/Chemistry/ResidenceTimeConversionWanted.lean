@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Chemistry.ExitAgeDistribution
+public import Domains.Chemistry.Kinetics.ExitAgeDistribution
 public import PhyslibExt.Chemistry.Kinetics.RateLaws
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 

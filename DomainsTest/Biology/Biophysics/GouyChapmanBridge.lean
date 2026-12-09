@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Analysis.SpecialFunctions.GouyChapmanBridge
+import Domains.Biology.Biophysics.GouyChapmanBridge
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
