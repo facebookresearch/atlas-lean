@@ -31361,6 +31361,7 @@
   "WantedExt/GroupTheory/OutFreeGroupAbelianizationAIMGeometricGroupTheoryProblem153Wanted": {"to": "GroupTheory/geometric-group-theory", "title": "Property (T) for automorphism groups of free groups"},
   "WantedExt/GroupTheory/OutFreeGroupPropertyTAIMGeometricGroupTheoryProblem152Wanted": {"to": "GroupTheory/geometric-group-theory", "title": "Property (T) for automorphism groups of free groups"},
   "WantedExt/GroupTheory/OutFreeGroupStableHomologyAMR109Problem0315Wanted": {"to": "GroupTheory/free-groups/automorphisms-of-free-groups", "title": "Homology of automorphism groups of free groups"},
+  "WantedExt/GroupTheory/OzawaPropertyTWanted": {"to": "GroupTheory/geometric-group-theory/lattices-and-rigidity", "title": "Kazhdan's property (T) and property (FH)", "folder": "kazhdan-property-t"},
   "WantedExt/GroupTheory/PerfectGroupNormalClosureSingleElementKourovka5Problem52Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Perfect groups"},
   "WantedExt/GroupTheory/PerfectRightOrderableGroupKourovka2Problem71Wanted": {"to": "GroupTheory/orderable-groups", "title": "Perfect right-orderable groups"},
   "WantedExt/GroupTheory/PeriodicGroupFiniteMaximalSubgroupKourovka3Problem9Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Finiteness conditions in periodic groups"},
