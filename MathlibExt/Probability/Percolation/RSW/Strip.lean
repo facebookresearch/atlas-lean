@@ -261,33 +261,27 @@ theorem rightHalfCrossingEvent_isIncreasing (m b c d : ℤ) (z : Site 2)
   obtain ⟨yR, hc⟩ := hω
   exact ⟨yR, StatMech.TwoDim.connectedWithin_mono hωω' hc⟩
 
+/-- For a countable index type `ι` and endpoints `x i`, `y i` in `S`, the event that `x i` and
+`y i` are connected inside `S` for some `i` is measurable. -/
+private theorem measurableSet_exists_connectedWithin {d : ℕ} {ι : Type*} [Countable ι]
+    (S : Set (Site d)) (x y : ι → S) :
+    MeasurableSet {ω : ConfigSpace (Sym2 (Site d)) | ∃ i, ConnectedWithin d ω S (x i) (y i)} := by
+  simpa only [Set.ofPred_exists] using
+    MeasurableSet.iUnion fun i => measurableSet_connectedWithin S (x i) (y i)
+
 /-- A left half-crossing event is measurable. -/
 theorem measurableSet_leftHalfCrossingEvent (a m c d : ℤ) (z : Site 2)
     (hz : z ∈ rect a m c d) :
-    MeasurableSet (leftHalfCrossingEvent a m c d z hz) := by
-  have heq : leftHalfCrossingEvent a m c d z hz =
-      ⋃ x : leftSide a m c d,
-        {ω | ConnectedWithin 2 ω (rect a m c d)
-          ⟨(x : Site 2), leftSide_subset x.2⟩ ⟨z, hz⟩} := by
-    ext ω
-    simp only [leftHalfCrossingEvent, LeftHalfCrossing, Set.mem_ofPred_eq, Set.mem_iUnion]
-  rw [heq]
-  exact MeasurableSet.iUnion fun x =>
-    measurableSet_connectedWithin _ ⟨(x : Site 2), leftSide_subset x.2⟩ ⟨z, hz⟩
+    MeasurableSet (leftHalfCrossingEvent a m c d z hz) :=
+  measurableSet_exists_connectedWithin (rect a m c d)
+    (fun x : leftSide a m c d => ⟨x, leftSide_subset x.2⟩) (fun _ => ⟨z, hz⟩)
 
 /-- A right half-crossing event is measurable. -/
 theorem measurableSet_rightHalfCrossingEvent (m b c d : ℤ) (z : Site 2)
     (hz : z ∈ rect m b c d) :
-    MeasurableSet (rightHalfCrossingEvent m b c d z hz) := by
-  have heq : rightHalfCrossingEvent m b c d z hz =
-      ⋃ y : rightSide m b c d,
-        {ω | ConnectedWithin 2 ω (rect m b c d)
-          ⟨z, hz⟩ ⟨(y : Site 2), rightSide_subset y.2⟩} := by
-    ext ω
-    simp only [rightHalfCrossingEvent, RightHalfCrossing, Set.mem_ofPred_eq, Set.mem_iUnion]
-  rw [heq]
-  exact MeasurableSet.iUnion fun y =>
-    measurableSet_connectedWithin _ ⟨z, hz⟩ ⟨(y : Site 2), rightSide_subset y.2⟩
+    MeasurableSet (rightHalfCrossingEvent m b c d z hz) :=
+  measurableSet_exists_connectedWithin (rect m b c d)
+    (fun _ => ⟨z, hz⟩) (fun y : rightSide m b c d => ⟨y, rightSide_subset y.2⟩)
 
 theorem halfCrossing_glue_subset {a m b c d : ℤ} (ham : a ≤ m) (hmb : m ≤ b)
     {z : Site 2} (hz0 : z 0 = m) (hzc : c ≤ z 1) (hzd : z 1 ≤ d) :

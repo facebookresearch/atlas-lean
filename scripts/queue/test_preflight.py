@@ -727,7 +727,8 @@ class CheckCodeTests(unittest.TestCase):
                      "scripts/requirements-inventory.txt", "requirements.txt", "pyproject.toml", "poetry.lock",
                      "scripts/bump/pinned_deps.json", "scripts/suite.json", "policies/a.json", "lean-toolchain",
                      "scripts/queue/fixtures/preflight/github_6650.json", "tools/lint", "v1/Atlas/targets.yaml",
-                     "blueprint/migrations/AlgebraNotes.json", "config/checks.list", "Makefile", "hooks/card_pages.py",
+                     "blueprint/migrations/AlgebraNotes.json", "config/checks.list", "Makefile",
+                     "website/hooks/card_pages.py",
                      "provenance/sync.py", "blueprint/roadmap/run.sh", "provenance/check.awk", "scripts/card-moves.d/0002",
                      "blueprint/links/rules.cfg", "provenance/limits.txt", "provenance/record.schema.json",
                      "blueprint/links/schema.json", "provenance/limits.json", "blueprint/links/_defaults.json",
@@ -747,7 +748,7 @@ class CheckCodeTests(unittest.TestCase):
         for path in ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl",
                      "provenance/formal-math-sync.json", "provenance/formal-math-sync.d/MathlibExt/Analysis.json",
                      "blueprint/links/Analysis.jsonl", "blueprint/roadmap/A/README.md",
-                     "README.md", "docs/BUMPS.md", "MathlibExt/X.lean", "docs/teaching/examples/X.lean",
+                     "README.md", "docs/version-bumps.md", "MathlibExt/X.lean", "docs/teaching/examples/X.lean",
                      "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE",
                      "provenance/x/source/MathlibExt/A.txt", "provenance/fa/cstar/files-01.jsonl",
                      "provenance/fa/cstar/environment.json",
@@ -3918,7 +3919,7 @@ class EvaluateTests(unittest.TestCase):
         result = preflight.evaluate(ready_facts(files=files, changed_files=80), NOW)
         self.assertTrue(result["ready"])
         text = "\n".join(result["warnings"])
-        for needle in ("about 1,900 modules", "minutes to build", "80 files", "docs/BUMPS.md", "quiet hour",
+        for needle in ("about 1,900 modules", "minutes to build", "80 files", "docs/version-bumps.md", "quiet hour",
                        "its own workflows"):
             self.assertIn(needle, text)
         self.assertIn("quiet hour", result["next"])

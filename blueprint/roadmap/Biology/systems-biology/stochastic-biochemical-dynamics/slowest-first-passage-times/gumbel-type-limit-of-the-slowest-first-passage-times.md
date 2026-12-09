@@ -18,20 +18,20 @@ $$\bigl(\lambda T_{N-k,N} - b_N, \dots, \lambda T_{N,N} - b_N\bigr) \xrightarrow
 
 For every $p \in \mathbb R$ the sequence $b_N = \ln(AN) - p \ln\ln(AN)$, defined once $AN > e$, is also admissible, because $W_0(z) = \ln z - \ln\ln z + o(1)$ as $z \to \infty$ and $W_{-1}(z) = \ln(-z) - \ln(-\ln(-z)) + o(1)$ as $z \to 0^-$; equivalently, $AN\,b_N^{-p}e^{-b_N} \to 1$.
 
-## Depends on
+## Expansion
+
+The count of searchers still unfinished at time $t_N(y) = (y + b_N)/\lambda$ is binomial with parameters $N$ and $S(t_N(y))$. The choice of $b_N$ makes $N S(t_N(y)) \to e^{-y}$, so the count converges to a Poisson variable with mean $e^{-y}$ (for fixed $i$, $\binom{N}{i}S^i \to \mu^i/i!$ is the elementary symmetric sum of $N$ equal small terms $S$, and $(1-S)^{N-i} \to e^{-\mu}$), and $\{T_{N-k,N} \le t_N(y)\}$ is the event that at most $k$ searchers remain, whose limit probability is $\sum_{i=0}^{k} e^{-\mu}\mu^i/i! = \Gamma(k+1, \mu)/k!$ with $\mu = e^{-y}$. The Lambert function solves $A(\lambda t)^{-p} e^{-\lambda t} = e^{-y}/N$ to leading order. The joint limit is the Poisson point process with intensity $e^{-y}\,dy$ formed by the rescaled slowest times; its points in decreasing order are $-\ln(E_1 + \dots + E_j)$, $j = 1, 2, \dots$
+
+Statement prerequisites:
 
 - [Principal-branch preimages of the Lambert map](../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/exists-unique-lambert-map-preimage.md)
 - [Lower-branch preimages of the Lambert map](../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/exists-unique-lambert-map-lower-preimage.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Principal-branch preimages of the Lambert map](../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/exists-unique-lambert-map-preimage.md)
 - [Lower-branch preimages of the Lambert map](../../../../Analysis/special-functions/elementary-transcendental-functions/lambert-w-function/exists-unique-lambert-map-lower-preimage.md)
 - [Poisson limit of elementary symmetric sums of uniformly small terms](../../../bioinformatics/sequence-alignment/two-sequence-karlin-altschul-statistics/tendsto-elem-symm.md)
-
-## Expansion
-
-The count of searchers still unfinished at time $t_N(y) = (y + b_N)/\lambda$ is binomial with parameters $N$ and $S(t_N(y))$. The choice of $b_N$ makes $N S(t_N(y)) \to e^{-y}$, so the count converges to a Poisson variable with mean $e^{-y}$ (for fixed $i$, $\binom{N}{i}S^i \to \mu^i/i!$ is the elementary symmetric sum of $N$ equal small terms $S$, and $(1-S)^{N-i} \to e^{-\mu}$), and $\{T_{N-k,N} \le t_N(y)\}$ is the event that at most $k$ searchers remain, whose limit probability is $\sum_{i=0}^{k} e^{-\mu}\mu^i/i! = \Gamma(k+1, \mu)/k!$ with $\mu = e^{-y}$. The Lambert function solves $A(\lambda t)^{-p} e^{-\lambda t} = e^{-y}/N$ to leading order. The joint limit is the Poisson point process with intensity $e^{-y}\,dy$ formed by the rescaled slowest times; its points in decreasing order are $-\ln(E_1 + \dots + E_j)$, $j = 1, 2, \dots$
 
 ## Sources
 

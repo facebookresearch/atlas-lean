@@ -42,6 +42,13 @@ namespace MathlibExt.Economics.IntertemporalChoice
 
 open MathlibExt.Economics.Finance
 
+/-- Clearing a common nonzero denominator `d`: `a + b / d = a' + b' / d` holds exactly when
+`d * a + b = d * a' + b'`. -/
+private lemma add_div_eq_add_div_iff {d a b a' b' : ℝ} (hd : d ≠ 0) :
+    a + b / d = a' + b' / d ↔ d * a + b = d * a' + b' := by
+  rw [add_div_eq_mul_add_div _ _ hd, add_div_eq_mul_add_div _ _ hd, div_left_inj₀ hd]
+  constructor <;> intro h <;> linear_combination h
+
 /-- Eliminating the asset holding: for `1 + r ≠ 0`, a two-date consumption plan `c` is financed by
 some asset holding `a` (date-0 budget `c 0 + a = y 0`, date-1 budget
 `c 1 = (1 + r) a + y 1`) exactly when the present value of consumption equals the
@@ -57,43 +64,20 @@ theorem exists_asset_iff_presentValue_eq {r : ℝ} {c y : ℕ → ℝ} (h1r : 1 
     unfold presentValue discountFactor
     simp only [Finset.sum_range_succ, Finset.sum_range_zero]
     simp
-  rw [hPV, hPV, pow_one]
+  rw [hPV, hPV, pow_one, inv_mul_eq_div, inv_mul_eq_div, add_div_eq_add_div_iff h1r]
   constructor
   · rintro ⟨a, h0, h1⟩
-    have hdiv : ∀ x : ℝ, (1 + r)⁻¹ * x = x / (1 + r) := fun x => by rw [div_eq_mul_inv, mul_comm]
-    rw [hdiv, hdiv]
-    -- Clear denominators with `mul_div_cancel₀`, then cancel the nonzero factor.
-    have hL : (1 + r) * (c 0 + c 1 / (1 + r)) = (1 + r) * c 0 + c 1 := by
-      rw [mul_add, mul_div_cancel₀ (c 1) h1r]
-    have hR : (1 + r) * (y 0 + y 1 / (1 + r)) = (1 + r) * y 0 + y 1 := by
-      rw [mul_add, mul_div_cancel₀ (y 1) h1r]
-    have hcore : (1 + r) * c 0 + c 1 = (1 + r) * y 0 + y 1 := by
-      linear_combination (1 + r) * h0 + h1
-    have hmulgoal : (1 + r) * (c 0 + c 1 / (1 + r)) = (1 + r) * (y 0 + y 1 / (1 + r)) := by
-      linear_combination hL - hR + hcore
-    exact mul_left_cancel₀ h1r hmulgoal
+    linear_combination (1 + r) * h0 + h1
   · intro h
-    refine ⟨y 0 - c 0, by ring, ?_⟩
-    have hdiv : ∀ x : ℝ, (1 + r)⁻¹ * x = x / (1 + r) := fun x => by rw [div_eq_mul_inv, mul_comm]
-    rw [hdiv, hdiv] at h
-    have hmul := congrArg (fun x => (1 + r) * x) h
-    rw [mul_add, mul_add, mul_div_cancel₀ (c 1) h1r, mul_div_cancel₀ (y 1) h1r] at hmul
-    linear_combination hmul
+    exact ⟨y 0 - c 0, by ring, by linear_combination h⟩
 
 /-- For `1 + r ≠ 0`, the two-period present-value budget `c₀ + c₁ / (1 + r) = y₀ + y₁ / (1 + r)`
 is the
 binding budget line `c₁ = secondPeriodConsumption r y₀ y₁ c₀` of MA04.T02. -/
 theorem presentValue_budget_iff {r y₀ y₁ c₀ c₁ : ℝ} (h1r : 1 + r ≠ 0) :
     c₀ + c₁ / (1 + r) = y₀ + y₁ / (1 + r) ↔ c₁ = secondPeriodConsumption r y₀ y₁ c₀ := by
+  rw [add_div_eq_add_div_iff h1r]
   unfold secondPeriodConsumption
-  constructor
-  · intro h
-    have hmul := congrArg (fun x => (1 + r) * x) h
-    rw [mul_add, mul_add, mul_div_cancel₀ c₁ h1r, mul_div_cancel₀ y₁ h1r] at hmul
-    linear_combination hmul
-  · intro h
-    have hdiv := congrArg (fun x => x / (1 + r)) h
-    rw [add_div, mul_div_assoc, mul_div_cancel₀ (y₀ - c₀) h1r] at hdiv
-    linear_combination hdiv
+  constructor <;> intro h <;> linear_combination h
 
 end MathlibExt.Economics.IntertemporalChoice

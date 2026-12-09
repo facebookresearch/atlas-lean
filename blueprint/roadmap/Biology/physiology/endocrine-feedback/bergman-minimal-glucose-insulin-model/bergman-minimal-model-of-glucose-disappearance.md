@@ -8,17 +8,9 @@ $$\frac{dG}{dt}(t) = -\bigl(p_1 + X(t)\bigr)\,G(t) + p_1 G_b, \qquad G(0) = G_0,
 
 $$\frac{dX}{dt}(t) = -p_2\,X(t) + p_3\,\bigl(I(t) - I_b\bigr), \qquad X(0) = 0.$$
 
-The two canonical physiological indices defined by the model are **glucose effectiveness** $S_G = p_1 > 0$ (fractional insulin-independent glucose uptake rate) and the **insulin sensitivity index**
+The two physiological indices defined by the model are **glucose effectiveness** $S_G = p_1 > 0$ (fractional insulin-independent glucose uptake rate) and the **insulin sensitivity index**
 
 $$S_I = \frac{p_3}{p_2} > 0.$$
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
