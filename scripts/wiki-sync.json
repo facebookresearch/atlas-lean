@@ -104208,6 +104208,7 @@
 "MathlibExt.Combinatorics.BinaryChvatalSankoffWanted.lcsLength_eq_findGreatest": "e4c35679a6ec8dae",
 "MathlibExt.Combinatorics.BinaryChvatalSankoffWanted.lcsLength_isGreatest": "a959566cc08ea4f1",
 "MathlibExt.Combinatorics.BinaryChvatalSankoffWanted.lcsLength_le": "3d87db2c6f787155",
+"MathlibExt.Combinatorics.BinaryChvatalSankoffWanted.linearVarianceUpperBound_wanted": "01964f3a13083b6e",
 "MathlibExt.Combinatorics.BinaryChvatalSankoffWanted.luekerLowerBound": "3fe5afbcedbb4b0b",
 "MathlibExt.Combinatorics.BinaryChvatalSankoffWanted.luekerLowerBound_wanted": "65e4b4677fce1922",
 "MathlibExt.Combinatorics.BinaryChvatalSankoffWanted.luekerUpperBound": "e8b0961d15e1a244",
