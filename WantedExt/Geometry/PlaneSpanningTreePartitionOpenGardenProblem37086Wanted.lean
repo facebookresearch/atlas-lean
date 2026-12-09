@@ -32,7 +32,7 @@ namespace MathlibExt.Geometry.PlaneSpanningTreePartitionOpenGardenProblem37086Wa
 Source: Open Problem Garden, Partition of Complete Geometric Graph into Plane Trees (node 37086;
 conjecture of Bose, Hurtado, Rivera-Campo and Wood, posted by D. R. Wood),
 http://www.openproblemgarden.org/op/partition_of_complete_geometric_graph_into_plane_trees.
-UnsolvedMath record UM-00003084 (`OPG-37086`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00003084 (`OPG-37086`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 As on the source page, the vertices are `2n` points in the plane with no three collinear and the
 edges are all straight-line segments between them; since a tree on `2n` vertices has `2n - 1` edges,

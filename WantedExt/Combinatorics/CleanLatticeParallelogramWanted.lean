@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.CleanLatticeParallelogram.PairedColumns
 public import MathlibExt.Combinatorics.CleanLatticeParallelogram.Reflection
 public import MathlibExt.Combinatorics.CleanLatticeParallelogram.ConvergentTriangle
 public import MathlibExt.Combinatorics.CleanLatticeParallelogramConvergentVecMemQuarters
+public import MathlibExt.Combinatorics.CleanLatticeParallelogramConvergentVecDistStrictAnti
 
 /-!
 # Clean lattice parallelograms
@@ -109,34 +110,6 @@ Lemma 7 (`integers-2026-A10-lem-7`). -/
 public theorem_wanted partialQuotient_last_ge_two {a n m : ℕ} (ha : 1 ≤ a) (han : a < n)
     (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m) :
     2 ≤ partialQuotient ((n : ℚ) / a) m
-
-/-- **Distances of the convergent vectors to the line $y = (n / a) x$.** Let $1 \le a < n$ be
-coprime integers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of
-$n / a$, where $m$ is the least index at which it terminates, and let $v_j = (B_j, A_j)$ be its
-convergent vectors. For $p = (x, y) \in \mathbb{R}^2$ let $d(p) = |n x - a y| / \sqrt{n^2 + a^2}$
-be the distance from $p$ to the line $y = (n / a) x$. Then: if $m \ge 1$, then
-$d(v_0) < n / (2 \sqrt{n^2 + a^2})$ and $d(v_{m-1}) > 0$; for every natural number $i$ with
-$i + 1 < m$ we have $d(v_{i+1}) < d(v_i)$, so the distances strictly decrease along
-$v_0, v_1, \dots, v_{m-1}$; and for every $i$ with $1 \le i \le m - 1$, every lattice point
-$(\beta, \alpha)$ with $0 < \beta < a$, $0 < \alpha < n$, $\beta \le B_i$ and
-$(\beta, \alpha) \ne v_{i-1}, v_i$ satisfies $d(\beta, \alpha) > d(v_{i-1})$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Theorem 5 (`integers-2026-A10-thm-5`). -/
-public theorem_wanted convergentVec_dist_strictAnti {a n m : ℕ} (ha : 1 ≤ a) (han : a < n)
-    (hcop : Nat.Coprime a n)
-    (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m) :
-    let d : ℝ × ℝ → ℝ := fun p => |(n : ℝ) * p.1 - a * p.2| / √((n : ℝ) ^ 2 + a ^ 2)
-    (0 < m → d (convergentVec ((n : ℚ) / a) 0) < n / (2 * √((n : ℝ) ^ 2 + a ^ 2)) ∧
-        0 < d (convergentVec ((n : ℚ) / a) ((m : ℤ) - 1))) ∧
-      (∀ i : ℕ, i + 1 < m →
-        d (convergentVec ((n : ℚ) / a) ((i : ℤ) + 1)) < d (convergentVec ((n : ℚ) / a) i)) ∧
-      ∀ i : ℕ, 1 ≤ i → i + 1 ≤ m → ∀ β α : ℤ, 0 < β → β < a → 0 < α → α < n →
-        (β : ℝ) ≤ (convergentVec ((n : ℚ) / a) i).1 →
-        ((β : ℝ), (α : ℝ)) ≠ convergentVec ((n : ℚ) / a) ((i : ℤ) - 1) →
-        ((β : ℝ), (α : ℝ)) ≠ convergentVec ((n : ℚ) / a) i →
-        d (convergentVec ((n : ℚ) / a) ((i : ℤ) - 1)) < d ((β : ℝ), (α : ℝ))
 
 
 /-- **Vertices of the interior hull of a standard clean parallelogram.** Let $1 \le a < n$ with

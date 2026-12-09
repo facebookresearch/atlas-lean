@@ -7,7 +7,7 @@ Every nonempty property of the dynamics of a one-dimensional cellular automaton,
 1. every nonempty property of limit set dynamics all of whose members are stable is undecidable (Theorem 3.4 of the source);
 2. every nonempty property of limit set dynamics all of whose members have $\Omega_F$ as their unique subshift attractor is undecidable (Theorem 3.5).
 
-Consequently there is no algorithm that decides, given $F$, whether $F$ restricted to $\Omega_F$ is transitive, closing, injective, the identity, expansive or positively expansive (Corollary 3.7). These results extend Kari's theorem that every nontrivial property of limit sets alone is undecidable, which does not apply to properties of the dynamics on the limit set; some properties of limit set dynamics, such as having a point $x$ with $F^n(x) = x$, are decidable.
+Consequently there is no algorithm that decides, given $F$, whether $F$ restricted to $\Omega_F$ is transitive, closing, injective, the identity, expansive or positively expansive (Corollary 3.7). These results extend Kari's theorem that every nontrivial property of limit sets alone is undecidable, which does not apply to properties of the dynamics on the limit set; some properties of limit set dynamics are decidable.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ Consequently there is no algorithm that decides, given $F$, whether $F$ restrict
 
 ## Expansion
 
-A good expansion links a page for the undecidability of nilpotency for one-dimensional cellular automata with a spreading state, which the proof uses: the source states it after Theorem 2.2 (Kari's theorem), and Guillon and Richard state it as Theorem 2.2 of arXiv:1001.0253v4. The general nilpotency theorem does not give it, since the automata with a spreading state are a subclass. Both parts reduce nilpotency of cellular automata with a spreading state $s$, a state such that the local rule outputs $s$ whenever $s$ occurs in its neighborhood. First, such an automaton can be modified, with a new spreading state, so that it is stable iff it is nilpotent (Lemma 3.3). Given a member $(A^{\mathbb Z}, F)$ of $P$ and an automaton $(B^{\mathbb Z}, G)$ with a spreading state, a product construction gives $(C^{\mathbb Z}, H)$ with $\Omega_H = \Omega_F$ and $H|_{\Omega_H} = F|_{\Omega_F}$ iff $G$ is nilpotent; if $G$ is not nilpotent, $H$ is unstable, respectively has two distinct subshift attractors, so it is not in $P$. Hence $H \in P$ iff $G$ is nilpotent.
+A good expansion links pages for what the proofs of Theorems 3.4 and 3.5 use: the undecidability of nilpotency "also under the additional condition of a spreading state", which the source states after Theorem 2.2 (Kari's theorem) and Guillon and Richard state as Theorem 2.2 of arXiv:1001.0253v4; and Lemma 3.3, which constructs from a cellular automaton $(A^{\mathbb Z}, F)$ with a spreading state a cellular automaton $(B^{\mathbb Z}, G)$ with a spreading state "such that $(B^{\mathbb Z}, G)$ is nilpotent if and only if $(A^{\mathbb Z}, F)$ is nilpotent and $(B^{\mathbb Z}, G)$ is unstable otherwise". For Theorem 3.5 the source notes that "The construction of Theorem 3.4 can be used also for the unique subshift attractor case."
 
 ## Sources
 
