@@ -17,13 +17,15 @@ $$
 
 The forward implications $(1) \Rightarrow (2) \Rightarrow (3) \Rightarrow (4)$ follow from the descent lemma, minimizing the auxiliary convex function $z \mapsto f(z) - \langle \nabla f(x), z \rangle$ at $z = y - \frac{1}{L}(\nabla f(y) - \nabla f(x))$, and adding $(3)$ with $x$ and $y$ swapped. Conversely, $(4) \Rightarrow (1)$ follows directly from the Cauchy–Schwarz inequality: $\frac{1}{L}\|\nabla f(x) - \nabla f(y)\|^2 \le \|\nabla f(x) - \nabla f(y)\|\|x - y\|$, dividing through when $\nabla f(x) \neq \nabla f(y)$. Without convexity of $f$, $L$-Lipschitz continuity of $\nabla f$ does not imply $\frac{1}{L}$-cocoercivity (for instance $f(x) = -\frac{L}{2}\|x\|^2$).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Co-coercivity of the gradient](../../gradient-descent/inner-gradient-sub-ge.md)
 - [Descent lemma](../../gradient-descent/gradient-descent-descent-lemma.md)
 - [First-order characterization of convexity](../../first-order-conditions-for-convexity/convex-on-iff-forall-add-fderiv-le.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Co-coercivity of the gradient](../../gradient-descent/inner-gradient-sub-ge.md)
 - [Descent lemma](../../gradient-descent/gradient-descent-descent-lemma.md)

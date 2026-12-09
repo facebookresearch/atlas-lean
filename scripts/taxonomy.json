@@ -25420,6 +25420,7 @@
   "WantedExt/Analysis/ArithmeticRootsCriticalGapsErdosProblem1114Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Critical points of polynomials with arithmetic roots"},
   "WantedExt/Analysis/AubinLionsSimonWanted": {"to": "Analysis/partial-differential-equations", "title": "Weak solutions of parabolic equations"},
   "WantedExt/Analysis/BabuskaBrezziWanted": {"to": "Analysis/numerical-analysis", "title": "Banach–Nečas–Babuška theorem"},
+  "WantedExt/Analysis/BaillonHaddadWanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Performance estimation and verifiable modeling"},
   "WantedExt/Analysis/BergerCoburnHeatFlowWanted": {"to": "Analysis/operator-theory/integral-and-multiplication", "title": "Toeplitz operators on the Fock space"},
   "WantedExt/Analysis/BlaschkeProductFiberAMR22Problem5066Wanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Fibers of infinite Blaschke products"},
   "WantedExt/Analysis/BoundedAnalyticInfiniteRadialLengthWanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Radial variation of bounded analytic functions"},
