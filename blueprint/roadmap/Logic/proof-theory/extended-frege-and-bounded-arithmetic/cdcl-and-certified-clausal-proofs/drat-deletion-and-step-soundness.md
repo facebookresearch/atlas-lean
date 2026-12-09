@@ -24,12 +24,12 @@ Note that clause deletion preserves satisfiability in the forward direction ($F_
 - [DRAT proofs](../../../propositional-logic/sat-solving/drat-proofs.md)
 - [DRAT, PR and related clausal proof systems](../clausal-redundancy-proof-systems/drat-and-pr-proof-systems.md)
 - [Soundness of Reverse Unit Propagation (RUP) clause addition](rup-soundness-via-unit-propagation.md)
-- [Literal-flip satisfaction restoration for RAT clauses](rat-flip-witness-for-satisfiability-preservation.md)
+- [Adding a RAT clause preserves satisfiability](../../../propositional-logic/sat-solving/adding-a-rat-clause-preserves-satisfiability.md)
 
 ## Proof depends on
 
 - [Soundness of Reverse Unit Propagation (RUP) clause addition](rup-soundness-via-unit-propagation.md)
-- [Literal-flip satisfaction restoration for RAT clauses](rat-flip-witness-for-satisfiability-preservation.md)
+- [Adding a RAT clause preserves satisfiability](../../../propositional-logic/sat-solving/adding-a-rat-clause-preserves-satisfiability.md)
 
 ## Sources
 
