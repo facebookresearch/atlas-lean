@@ -1,13 +1,8 @@
 # Boundedness of asynchronous stochastic-approximation iterates
 
-Consider the asynchronous stochastic-approximation iteration in $\mathbb{R}^n$ under Tsitsiklis's
-Assumptions 1–3 (eventually refreshed outdated information; step sizes measurable with respect to the
-history, with $\sum_t \alpha_i(t) = \infty$ and $\sum_t \alpha_i(t)^2 \le C$ for a deterministic $C$; noise
-with zero conditional mean and conditional second moment at most $A + B \max_j \max_{\tau \le t}
-\lvert x_j(\tau) \rvert^2$). Suppose further (Assumption 6) that there are a positive vector $v$,
-$0 \le \beta < 1$ and $D \ge 0$ with $\lVert F(x) \rVert_v \le \beta \lVert x \rVert_v + D$ for every $x$, where
-$\lVert x \rVert_v = \max_i \lvert x_i \rvert / v_i$. Then the iterates $x(t)$ are bounded with probability
-one.
+On a filtered probability space, let $x(t)\in\mathbb R^n$ satisfy the coordinate updates $x_i(t+1)=x_i(t)+\alpha_i(t)(F_i((x_j(\tau^i_j(t)))_j)-x_i(t)+w_i(t))$. At each time $t$, $x(t)$, the steps and the read times are measurable with respect to the history at $t$, and $w_i(t)$ is measurable with respect to the history at $t+1$. The read times satisfy $0\le\tau^i_j(t)\le t$ and tend to infinity almost surely for each $i,j$. Almost surely, each coordinate has steps in $[0,1]$, divergent step sum, and every partial sum of squared steps is at most a deterministic $C$.
+
+For each $i,t$, the positive and negative parts of $w_i(t)$ have equal conditional expectations given the history at $t$, and its conditional second moment is at most $A+B\max_{s\le t}\max_j|x_j(s)|^2$ almost surely, for deterministic $A,B\ge 0$. Suppose that $v_i>0$, $0\le\beta<1$ and $D\ge0$ satisfy $\|F(y)\|_v\le\beta\|y\|_v+D$ for every $y$, where $\|y\|_v=\max_i |y_i|/v_i$ (zero in dimension zero). Then, almost surely, there is a finite bound $K$, which may depend on the sample path, such that $|x_i(t)|\le K$ for every $t,i$.
 
 ## Sources
 

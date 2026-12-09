@@ -11,13 +11,13 @@ Higher is better. The **null forecast** assigns $1/B$ to every bin and scores $-
 1. *(Strict propriety.)* If the outcome is distributed according to $q$, the expected score $\sum_b q_b \log p_b$ is uniquely maximized over forecasts $p$ by $p = q$; the shortfall of any $p$ equals the Kullback–Leibler divergence $\mathrm{KL}(q \,\|\, p) \ge 0$.
 2. *(Ensemble advantage.)* For every outcome $o$, $\log \bar p_o \ge \frac{1}{J} \sum_j \log p^{(j)}_o$, so the ensemble's average score is at least the mean of its members' average scores; and $\bar p_o > 0$ whenever any member gives the outcome positive probability, so the ensemble never scores $-\infty$ unless all members do.
 
-## Proof depends on
-
-- [Gibbs' inequality](../../../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/sum-mul-log-div-nonneg.md)
-
 ## Expansion
 
 Part 1 is Gibbs' inequality: $\sum_b q_b \log q_b - \sum_b q_b \log p_b = \mathrm{KL}(q \| p)$, which is zero exactly when $p = q$. Part 2 is Jensen's inequality for the concave logarithm applied outcome by outcome and then averaged. In the open dengue forecasting challenge for San Juan and Iquitos (eight seasons, 16 teams), forecasts were scored with exactly this average log score; some forecasts assigned zero probability to the observed outcome, an ensemble formed by averaging the bin probabilities of all team forecasts and a seasonal ARIMA baseline outperformed most individual models and was the only forecast to beat the null model for every target, and calibration was strongly associated with skill.
+
+Proof prerequisites:
+
+- [Gibbs' inequality](../../../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/sum-mul-log-div-nonneg.md)
 
 ## Sources
 

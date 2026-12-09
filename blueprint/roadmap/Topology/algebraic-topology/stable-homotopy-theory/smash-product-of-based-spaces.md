@@ -10,12 +10,15 @@ $$
 
 Here $k(X\times Y)$ is the compactly generated product. The smash
 product has the quotient topology and the collapsed wedge $X\vee Y$
-as basepoint. Two based continuous maps induce a based continuous map
+as basepoint. The quotient is again compactly generated and weak
+Hausdorff. Two based continuous maps induce a based continuous map
 on the quotients by taking their product. For CW complexes based at
 vertices, the product in this formula is the product with its CW
 topology.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Pointed topological spaces](../../not-yet-classified/pointed-top-cat/pointed-top-cat.md)
 - [CW complex](../homotopy-theory/cw-complex.md)
