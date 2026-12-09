@@ -26050,6 +26050,7 @@
   "WantedExt/Biology/InhibitoryEntericModulationWanted": {"to": "Biology/physiology/gastrointestinal-physiology", "title": "Slow-wave propagation and entrainment"},
   "WantedExt/Biology/InnovationWhitenessWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Change points in switching gene regulatory networks", "folder": "change-points-in-switching-gene-regulatory-networks"},
   "WantedExt/Biology/InstitutionalIncentiveCostWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/IntegratedCompartmentalModelsWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Separable heterogeneity in Kermack–McKendrick models"},
   "WantedExt/Biology/InteractionRatesReplicatorWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/IntergeneIndelImbalanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "DCJ-indel distance of natural genomes"},
   "WantedExt/Biology/InternodeDistanceVarianceWanted": {"to": "Biology/phylogenetics/distance-methods", "title": "Average internode distance species trees"},
