@@ -1,6 +1,6 @@
 # Topological conjugacy of the Smale horseshoe to the two-shift
 
-Let `$F$` be an affine Smale horseshoe map on `$S = [0, 1]^2$` with horizontal strips `$H_0, H_1$`, contraction `$0 < \mu < 1/2$`, expansion `$\lambda > 2$`, and maximal invariant set `$\Lambda = \bigcap_{n \in \mathbb{Z}} F^n(S)$`. Then `$\Lambda$` is a uniformly hyperbolic Cantor set — compact, nonempty, perfect and totally disconnected — with `$F(\Lambda) = \Lambda$`, on which `$F|_\Lambda$` is topologically conjugate to the two-sided full shift on `$\{0, 1\}^{\mathbb{Z}}$` via a homeomorphism `$h$` with `$h(F(x)) = \sigma(h(x))$` for all `$x \in \Lambda$`.
+Let $F$ be an affine Smale horseshoe map on $S = [0, 1]^2$ with horizontal strips $H_0, H_1$, contraction $0 < \mu < 1/2$, expansion $\lambda > 2$, and maximal invariant set $\Lambda = \bigcap_{n \in \mathbb{Z}} F^n(S)$. Then $\Lambda$ is a uniformly hyperbolic Cantor set on which $F|_\Lambda$ is topologically conjugate to the two-sided full shift on $\{0, 1\}^{\mathbb{Z}}$.
 
 ## Statement
 
@@ -20,9 +20,7 @@ Then:
 
 For each symbol sequence $s \in \Sigma_2$ and $N \ge 0$, the finite cylinder intersection $\bigcap_{k=-N}^{N} F^{-k}(H_{s_k})$ is a nonempty closed rectangle of horizontal width $\mu^{N}$ and vertical height $\lambda^{-(N+1)}$ by induction on the affine stretching along horizontal and vertical strips. As $N \to \infty$, the diameters shrink geometrically to $0$ because $\mu < 1/2$ and $\lambda^{-1} < 1/2$, so Cantor's intersection theorem gives a unique point $h^{-1}(s) \in \Lambda$. Continuity of $h$ and $h^{-1}$ follows from disjointness of $H_0$ and $H_1$ and compactness of $\Lambda$ and $\Sigma_2$. Conjugacy transports dense periodic orbits, the fixed-point count $|\operatorname{Fix}(\sigma^n)| = 2^n$, and the topological entropy $\log 2$ directly from the full $2$-shift.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Smale horseshoe map and maximal invariant set](smale-horseshoe-map.md)
 - [Hyperbolic invariant set](../shadowing-lemma/is-hyperbolic.md)
@@ -30,7 +28,7 @@ Statement prerequisites:
 - [Unit shift](../../topological-symbolic-dynamics/full-shift-and-cellular-automata/unit-shift.md)
 - [Topological entropy of a self-map of a compact space](../../topological-symbolic-dynamics/topological-entropy/topological-entropy.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Smale horseshoe map and maximal invariant set](smale-horseshoe-map.md)
 - [Full shift space](../../topological-symbolic-dynamics/full-shift-and-cellular-automata/full-shift-space.md)
