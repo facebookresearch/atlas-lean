@@ -1,4 +1,4 @@
-# No uniform $C(f+1)^k$ bound for vertex distances in simple rational polytopes
+# Do vertex distances in simple rational polytopes exceed every bound $C(f+1)^k$?
 
 Use nonempty compact polytopes defined by finitely many linear inequalities with rational coefficients and right-hand sides in a basis of a finite-dimensional real vector space. A face is a convex extreme subset, a vertex is an extreme point, and a facet is a nonempty face of dimension one less than that of the polytope. A polytope is simple if each vertex belongs to as many facets as the polytope's dimension. Write $f(P)$ for its number of facets and $d_1(u,v)$ for the shortest walk length, measured in edges, between vertices in the ordinary vertex–edge graph.
 
@@ -13,12 +13,12 @@ The bound being ruled out is uniform in the dimension. The statement uses the si
 ## Depends on
 
 - [The half-space model of a polytope](../../../convex-geometry/linear-programming/simplex-algorithm.md).
-- [Faces of a convex polytope](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/faces.md), [dimension](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/dim.md), and [face numbers](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/face-number.md). Relate the finite rational half-space model here to the finite convex-hull model of the linked pages.
+- [Faces of a convex polytope](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/faces.md), [dimension](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/dim.md), and [face numbers](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/face-number.md).
 - [The graph of a polytope](../../../../Combinatorics/polytopes-simplicial-complexes/faces-of-convex-polytopes/graph.md) and [the ordinary case of the face-move graph](face-move-graph.md).
 
 ## Proof depends on
 
-- The distance lower bound from the [low-dimensional face-move construction](superpolynomial-distance-with-face-moves.md) with allowance $1$. In the formal source, the exponent $k+1$ is applied to the designated extreme vertices of the constructed family.
+- The distance lower bound from the [low-dimensional face-move construction](superpolynomial-distance-with-face-moves.md) with allowance $1$.
 
 ## Sources
 
