@@ -14,7 +14,7 @@ $$
 \mathcal{T}_a(D; \tau) := \left\{x \in D : \lim_{\varepsilon \downarrow 0} \frac{\mu_\tau\bigl(D(x, \varepsilon)\bigr)}{\varepsilon^2 (\log(1/\varepsilon))^2} = a\right\},
 $$
 
-where $D(x, \varepsilon) := \{y \in \mathbb{R}^2 : |y - x| < \varepsilon\}$ denotes the open Euclidean disk of radius $\varepsilon$ centered at $x$. The corresponding **$\limsup$-thick point set** replaces $\lim_{\varepsilon \downarrow 0}$ with $\limsup_{\varepsilon \downarrow 0} \ge a$. Because $\mathbb{E}[\mu_\tau(D(x, \varepsilon))] = \Theta(\varepsilon^2 \log(1/\varepsilon))$ for typical points, thick points experience an extra factor of $\log(1/\varepsilon)$ in local occupation time.
+where $D(x, \varepsilon) := \{y \in \mathbb{R}^2 : |y - x| < \varepsilon\}$ denotes the open Euclidean disk of radius $\varepsilon$ centered at $x$. The corresponding **$\limsup$-thick point set** replaces $\lim_{\varepsilon \downarrow 0}$ with $\limsup_{\varepsilon \downarrow 0} \ge a$.
 
 ## Depends on
 

@@ -2,7 +2,7 @@
 
 For the continuum zero-boundary planar Gaussian free field $h$ normalized with $\operatorname{Var}(h_\varepsilon(x)) = \log(1/\varepsilon) + O(1)$, the set of $\gamma$-thick points almost surely has Hausdorff dimension $2 - \gamma^2/2$ for every $\gamma \in [0, 2]$ and is empty for $\gamma > 2$.
 
-Let $D \subsetneq \mathbb{C}$ be a bounded simply connected planar domain with smooth boundary (more generally any bounded simply connected domain by conformal invariance), and let $h$ be the continuum zero-boundary Gaussian free field on $D$ with jointly continuous circle averages $h_\varepsilon(x)$ satisfying $\operatorname{Var}(h_\varepsilon(x)) = \log(1/\varepsilon) + \log\operatorname{CR}(x; D)$.
+Let $D \subsetneq \mathbb{C}$ be a bounded simply connected planar domain with smooth boundary, and let $h$ be the continuum zero-boundary Gaussian free field on $D$ with jointly continuous circle averages $h_\varepsilon(x)$ satisfying $\operatorname{Var}(h_\varepsilon(x)) = \log(1/\varepsilon) + \log\operatorname{CR}(x; D)$.
 
 1. **Exact Hausdorff dimension for $\gamma \in [0, 2]$:** For every $\gamma \in [0, 2]$, almost surely,
 

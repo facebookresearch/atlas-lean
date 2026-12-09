@@ -2,7 +2,7 @@
 
 The Laplace transform of a Markov loop soup's occupation field equals $\det(I + G\Lambda)^{-\alpha}$, yielding Le Jan's isomorphism $L(\mathcal{L}_{1/2}) \stackrel{d}{=} \frac{1}{2} h^2$, its cable-graph extension, and Lupu's exact conditional edge-connection probability $1 - \exp(-2c_{xy} h(x) h(y))$ given vertex values.
 
-Let $G = (V, E, c)$ be a finite connected weighted graph with nonempty boundary $\partial V \subsetneq V$, interior $V_0 = V \setminus \partial V$, Green's function $G_{V_0} = (-\Delta_G|_{V_0})^{-1}$, and cable graph $\widetilde{G}$.
+Let $G = (V, E, c)$ be a finite connected weighted graph with nonempty boundary $\partial V \subsetneq V$, interior $V_0 = V \setminus \partial V$, Green's function $G_{V_0} = (-\Delta_G|_{V_0})^{-1}$, and cable graph $\widetilde{G}$. Let $\mathcal{L}_\alpha$ be the Poisson point process of unrooted loops with intensity $\alpha\mu$, where $\mu = \sum_{x \in V_0} \int_0^\infty \frac{1}{t}\, p_t(x, x)\, \mathbb{P}^t_{x,x}\, dt$ (pushed forward to unrooted loops) is the loop measure of the killed chain of [Dynkin's isomorphism theorem on finite weighted graphs](dynkin-isomorphism-theorem-on-finite-graphs.md), with transition function $p_t$ and bridge laws $\mathbb{P}^t_{x,x}$, and let $L_x(\mathcal{L}_\alpha)$ be the total time its loops spend at $x$ (Le Jan 2010).
 
 1. **Exact Laplace transform and Le Jan's isomorphism:** For every intensity parameter $\alpha > 0$ and every vector $\lambda \in [0, \infty)^{V_0}$, the discrete occupation-time field $L(\mathcal{L}_\alpha) = (L_x(\mathcal{L}_\alpha))_{x \in V_0}$ of the Markov loop soup on $V_0$ satisfies
 

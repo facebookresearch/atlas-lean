@@ -10,7 +10,6 @@ Log-correlated Gaussian fields and circle-average regularizations, Kahane's subc
 - [Conformal coordinate change for $\gamma$-Liouville quantum gravity measures](liouville-quantum-gravity-coordinate-change.md)
 - [Duplantier–Sheffield KPZ scaling relation](kpz-scaling-relation.md)
 - [Kahane's convexity inequality for Gaussian multiplicative chaos](kahane-convexity-inequality.md)
-- [Exact $L^2$ threshold $\gamma < \sqrt{2}$ versus critical threshold $\gamma_c = 2$ for 2D GMC](gmc-l2-threshold-and-subcritical-phase-capstone.md)
 - [Critical Gaussian multiplicative chaos derivative martingale](critical-gmc-derivative-martingale.md)
 - [Convergence of the critical derivative martingale and Seneta–Heyde scaling at $\gamma_c = \sqrt{2d}$](critical-gmc-convergence-and-seneta-heyde-scaling.md)
 - [Liouville quantum gravity boundary length measure](lqg-boundary-length-measure.md)

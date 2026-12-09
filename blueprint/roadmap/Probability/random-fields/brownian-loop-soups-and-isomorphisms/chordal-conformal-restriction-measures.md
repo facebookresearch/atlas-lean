@@ -12,13 +12,7 @@ $$
 
 No such probability measure exists for $\alpha < 5/8$, and for each $\alpha \ge 5/8$ the law $\mathbb{P}_\alpha$ is unique.
 
-2. **Loop-soup realization:** At $\alpha = 5/8$, $\mathbb{P}_{5/8}$ is the law of chordal $\mathrm{SLE}_{8/3}$. More generally, for every $\alpha \ge 5/8$, set $\kappa := \frac{6}{2\alpha + 1} \in (0, 8/3]$ (whose $\mathrm{SLE}_\kappa$ central charge is $c(\kappa) = \frac{(3\kappa - 8)(6 - \kappa)}{2\kappa} \le 0$) and define the nonnegative loop-soup intensity parameter
-
-$$
-\lambda(\alpha) := -\frac{c(\kappa)}{2} = \frac{(8 - 3\kappa)(6 - \kappa)}{4\kappa} = \frac{\alpha(8\alpha - 5)}{2\alpha + 1} \ge 0.
-$$
-
-Then $\mathbb{P}_\alpha$ is realized as the filled union (complement of the unbounded connected components of $\mathbb{H}$ minus the union) of an independent chordal $\mathrm{SLE}_\kappa$ curve $\gamma$ and all individual loops intersecting $\gamma$ from an independent Brownian loop soup $\mathcal{L}_{\mathbb{H}}^{\lambda(\alpha)}$ of intensity $\lambda(\alpha)\,\mu_{\mathbb{H}}^{\mathrm{loop}}$. In particular, $\alpha = 1$ ($\kappa = 2$, $\lambda = 1$, corresponding to $-c(2) = 2$) gives the hull of a Brownian excursion from $0$ to $\infty$ in $\mathbb{H}$, and for any $\alpha_1, \alpha_2 \ge 5/8$ the filled union of independent samples from $\mathbb{P}_{\alpha_1}$ and $\mathbb{P}_{\alpha_2}$ has law $\mathbb{P}_{\alpha_1 + \alpha_2}$.
+2. **Examples and additivity:** At $\alpha = 5/8$, $\mathbb{P}_{5/8}$ is the law of chordal $\mathrm{SLE}_{8/3}$; $\alpha = 1$ gives the hull of a Brownian excursion from $0$ to $\infty$ in $\mathbb{H}$; and for any $\alpha_1, \alpha_2 \ge 5/8$ the filled union of independent samples from $\mathbb{P}_{\alpha_1}$ and $\mathbb{P}_{\alpha_2}$ has law $\mathbb{P}_{\alpha_1 + \alpha_2}$.
 
 ## Depends on
 

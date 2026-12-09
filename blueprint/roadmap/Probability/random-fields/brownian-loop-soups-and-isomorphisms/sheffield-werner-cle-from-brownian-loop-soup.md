@@ -14,7 +14,7 @@ $$
 c = \frac{(3\kappa - 8)(6 - \kappa)}{2\kappa}.
 $$
 
-In particular, $c = 1/2$ ($\alpha = 1/4$) corresponds to $\kappa = 3$, and the critical threshold $c = 1$ ($\alpha = 1/2$) corresponds to $\kappa = 4$.
+The critical threshold $c = 1$ ($\alpha = 1/2$) corresponds to $\kappa = 4$.
 
 3. **Uniqueness of simple CLEs:** Conversely, every simple conformal loop ensemble (satisfying non-triviality, conformal invariance, local finiteness, and conformal restriction) has the law of $\Gamma_c$ for a unique $c \in (0, 1]$, and each individual loop of $\mathrm{CLE}_\kappa$ is locally absolutely continuous with respect to $\mathrm{SLE}_\kappa$.
 
