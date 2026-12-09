@@ -26783,7 +26783,7 @@
   "WantedExt/Biology/WrightFisherSPDEWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Spatial Wright–Fisher SPDE"},
   "WantedExt/Biology/YieldOptimizationWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Yield optimization in constraint-based models"},
   "WantedExt/Biology/YuleSecondMomentWanted": {"to": "Biology/phylogenetics", "title": "Combinatorial phylogenetics"},
-  "WantedExt/Biology/ZINBWaVENuclearNormWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
+  "Domains/Biology/Omics/ZINBWaVENuclearNorm": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/ZINBWaVEWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/ZIPFAWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Compositional and microbiome data"},
   "WantedExt/Biology/ZeroRangeChemotaxisWanted": {"to": "Biology/pattern-formation", "title": "Nonlocal taxis and its local limit"},
