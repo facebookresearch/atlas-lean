@@ -4,4 +4,4 @@ A crossing-free drawing of a finite graph on the two-dimensional sphere $S^2$ pl
 
 ## Sources
 
-- S. Felsner, [*Geometric Graphs and Arrangements*](https://page.math.tu-berlin.de/~felsner/Buch/gga-book.pdf), Vieweg, 2004 (author's copy), §1.3 (pp. 3–4), the definitions of topological drawings and faces, Fig. 1.3 for the spherical setting, and the paragraph after Theorem 1.3 on loops and multiple edges.
+- S. Felsner, [*Geometric Graphs and Arrangements*](https://page.math.tu-berlin.de/~felsner/Buch/gga-book.pdf), Vieweg, 2004 (author's copy), §1.1 (p. 1), the definition of a topological graph (edges as Jordan curves); §1.3 (pp. 3–4), crossing-free drawings, faces, and the passage to the sphere in Fig. 1.3. The allowance for loops and multiple edges follows the remark after the proof of Theorem 1.3 (p. 4), rather than the at-most-one-meeting condition in §1.1.

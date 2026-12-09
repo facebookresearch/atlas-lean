@@ -12,7 +12,6 @@ Let $A$ and $B$ be finite disjoint sets of red and blue great circles on a unit 
 
 - [Intersections on blue circles are vertices of the blue arrangement](blue-circles-cross-only-at-blue-vertices.md)
 - [Good two-diagonal blue quadrangles have at least two good corners](good-two-quadrangles-have-two-good-vertices.md)
-- [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangles-at-most-one-bad-quadrangle.md), for the source's reduction to the one-neighbour case.
 - [Nonnegative charge on large blue faces after Step 3](nonnegative-charge-on-large-blue-faces.md)
 
 ## Expansion
