@@ -92838,6 +92838,7 @@
 "MathlibExt.Analysis.FraenkelAsymmetricCapacityAMR22Problem3018Wanted.capacity": "4d7a537e3146f46e",
 "MathlibExt.Analysis.FraenkelAsymmetricCapacityAMR22Problem3018Wanted.convexAsymmetricCapacityBound": "74238d859a81a7d8",
 "MathlibExt.Analysis.FraenkelAsymmetricCapacityAMR22Problem3018Wanted.convexAsymmetricCapacityBound_holds": "522f59743d5ca6ce",
+"MathlibExt.Analysis.FreeSchrodingerPropagatorWanted.free_schrodinger_propagator_unitary_dispersive": "6d105ce279113ddc",
 "MathlibExt.Analysis.FriedrichsMollifierWanted.friedrichsMollifier": "88c61cdcd4c1946d",
 "MathlibExt.Analysis.FriedrichsMollifierWanted.mollification": "3abdfb4da14cc14f",
 "MathlibExt.Analysis.FriedrichsMollifierWanted.mollifierDomain": "e3c990838228c52d",

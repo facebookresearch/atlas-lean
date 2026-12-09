@@ -25471,6 +25471,7 @@
   "WantedExt/Analysis/Fourier/TorusLogarithmicRemainderWanted": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Brezis–Gallouët inequality on the two-dimensional torus"},
   "WantedExt/Analysis/FractalUncertaintyWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Fractal uncertainty principle"},
   "WantedExt/Analysis/FraenkelAsymmetricCapacityAMR22Problem3018Wanted": {"to": "Analysis/potential-theory", "title": "Capacity and asymmetry"},
+  "WantedExt/Analysis/FreeSchrodingerPropagatorWanted": {"to": "Analysis/harmonic-analysis", "title": "Dispersive equations and Bourgain spaces"},
   "WantedExt/Analysis/FriedrichsMollifierWanted": {"to": "Analysis/function-spaces", "title": "Sobolev spaces and variational foundations"},
   "WantedExt/Analysis/FunctionalAnalysis/ScottishBook186Wanted": {"to": "Analysis/hilbert-spaces", "title": "Orthogonal systems and general orthogonal series"},
   "WantedExt/Analysis/FunctionalAnalysis/ScottishBook24Wanted": {"to": "Analysis/banach-spaces/duality-and-weak-topologies", "title": "Automatic continuity of additive functionals"},
