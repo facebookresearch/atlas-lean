@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Algebra.CubicDiscriminant
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.Algebra.Polynomial.Degree.Defs
 import Mathlib.Algebra.Polynomial.Degree.Operations
 import Mathlib.Algebra.Polynomial.Degree.Support
@@ -136,16 +137,6 @@ private theorem quad_nonreal {z : ℂ} {B C : ℝ}
   rw [hB] at h1
   linear_combination -h1
 
-/-- A real root `(-a₁ + s) / 2` for any `s` with `s ^ 2` equal to the discriminant, as an
-evaluation. -/
-private theorem quad_real_root_eval {a₁ a₂ r s : ℝ} (hs2 : s ^ 2 = a₁ ^ 2 - 4 * a₂)
-    (hr : r = (-a₁ + s) / 2) :
-    (Polynomial.X ^ 2 + Polynomial.C a₁ * Polynomial.X + Polynomial.C a₂).eval r = 0 := by
-  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X,
-    Polynomial.eval_C]
-  rw [hr]
-  linear_combination hs2 / 4
-
 /-- A zero root contradicts fractional stability when `0 ≤ α`. -/
 private theorem false_of_aeval_zero {P : Polynomial ℝ} {α : ℝ} (hα0 : 0 ≤ α)
     (hs : IsFractionallyStable α P) (hz : Polynomial.aeval (0 : ℂ) P = 0) : False := by
@@ -201,10 +192,22 @@ private theorem quad_pair_arg_abs {z : ℂ} {a₁ a₂ : ℝ} (ha₁ : a₁ < 0)
       field_simp
     rw [htan, hdiv]
 
-/-- The root `(-a₁ + s i) / 2` for any `s` with `s ^ 2 = 4a₂ - a₁²`, as an equation over `ℂ`. -/
+/-- The root `(-a₁ + s i) / 2` for any `s` with `s ^ 2 = 4a₂ - a₁²`,
+from `quadratic_eq_zero_iff`, as an equation over `ℂ`. -/
 private theorem quad_pair_root (a₁ a₂ s : ℝ) (hs2 : s ^ 2 = 4 * a₂ - a₁ ^ 2) :
     (⟨-a₁ / 2, s / 2⟩ : ℂ) ^ 2 + (a₁ : ℂ) * ⟨-a₁ / 2, s / 2⟩ + (a₂ : ℂ) = 0 := by
-  apply Complex.ext <;> simp [pow_two] <;> linarith [hs2]
+  have hdisc : discrim (1 : ℂ) (a₁ : ℂ) (a₂ : ℂ) =
+      ((s : ℂ) * Complex.I) * ((s : ℂ) * Complex.I) := by
+    rw [discrim, ← pow_two, mul_pow, Complex.I_sq]
+    have hs : (s : ℂ) ^ 2 = 4 * (a₂ : ℂ) - (a₁ : ℂ) ^ 2 := by
+      exact_mod_cast hs2
+    rw [hs]
+    ring
+  have hroot : (⟨-a₁ / 2, s / 2⟩ : ℂ) =
+      (-(a₁ : ℂ) + (s : ℂ) * Complex.I) / (2 * 1) := by
+    apply Complex.ext <;> simp
+  simpa only [one_mul, ← pow_two] using
+    (quadratic_eq_zero_iff one_ne_zero hdisc _).2 (Or.inl hroot)
 
 /-- Item 1: the linear case. -/
 private theorem item1 (a₁ α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1) :
@@ -232,7 +235,7 @@ private theorem item1 (a₁ α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1) :
     rw [one_mul] at h2
     linarith
 
-/-- Item 2: the quadratic case. -/
+/-- Item 2: the quadratic case, with real roots supplied by `quadratic_eq_zero_iff`. -/
 private theorem item2 (a₁ a₂ α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1) :
     IsFractionallyStable α (Polynomial.X ^ 2 + Polynomial.C a₁ * Polynomial.X + Polynomial.C a₂) ↔
       ((0 < a₁ ∧ 0 < a₂) ∨ (a₁ = 0 ∧ 0 < a₂) ∨
@@ -250,9 +253,14 @@ private theorem item2 (a₁ a₂ α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1) :
         have hr_pos : 0 < (-a₁ + Real.sqrt (a₁ ^ 2 - 4 * a₂)) / 2 := by
           have hnn := Real.sqrt_nonneg (a₁ ^ 2 - 4 * a₂)
           linarith
-        have heval := quad_real_root_eval (a₁ := a₁) (a₂ := a₂)
-          (r := (-a₁ + Real.sqrt (a₁ ^ 2 - 4 * a₂)) / 2)
-          (s := Real.sqrt (a₁ ^ 2 - 4 * a₂)) hs2 rfl
+        have hdisc : discrim 1 a₁ a₂ =
+            Real.sqrt (a₁ ^ 2 - 4 * a₂) * Real.sqrt (a₁ ^ 2 - 4 * a₂) := by
+          simpa only [discrim, mul_one, ← pow_two] using hs2.symm
+        have heval : (Polynomial.X ^ 2 + Polynomial.C a₁ * Polynomial.X +
+            Polynomial.C a₂).eval ((-a₁ + Real.sqrt (a₁ ^ 2 - 4 * a₂)) / 2) = 0 := by
+          simpa only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
+            Polynomial.eval_X, Polynomial.eval_C, one_mul, ← pow_two] using
+            (quadratic_eq_zero_iff one_ne_zero hdisc _).2 (Or.inl (by simp))
         have hae := aeval_ofReal_of_eval_eq_zero heval
         have hlt := re_neg_of_aeval hα0 hs hae
         linarith
@@ -305,9 +313,14 @@ private theorem item2 (a₁ a₂ α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1) :
             rw [Real.lt_sqrt hpos.le]
             linarith
           have hr_pos : 0 < (-a₁ + Real.sqrt (a₁ ^ 2 - 4 * a₂)) / 2 := by linarith
-          have heval := quad_real_root_eval (a₁ := a₁) (a₂ := a₂)
-            (r := (-a₁ + Real.sqrt (a₁ ^ 2 - 4 * a₂)) / 2)
-            (s := Real.sqrt (a₁ ^ 2 - 4 * a₂)) hs2 rfl
+          have hdisc : discrim 1 a₁ a₂ =
+              Real.sqrt (a₁ ^ 2 - 4 * a₂) * Real.sqrt (a₁ ^ 2 - 4 * a₂) := by
+            simpa only [discrim, mul_one, ← pow_two] using hs2.symm
+          have heval : (Polynomial.X ^ 2 + Polynomial.C a₁ * Polynomial.X +
+              Polynomial.C a₂).eval ((-a₁ + Real.sqrt (a₁ ^ 2 - 4 * a₂)) / 2) = 0 := by
+            simpa only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
+              Polynomial.eval_X, Polynomial.eval_C, one_mul, ← pow_two] using
+              (quadratic_eq_zero_iff one_ne_zero hdisc _).2 (Or.inl (by simp))
           have hae := aeval_ofReal_of_eval_eq_zero heval
           have hlt := re_neg_of_aeval hα0 hs hae
           linarith
@@ -470,7 +483,8 @@ private theorem cubic_discr_eq {a₁ a₂ a₃ r B C₀ : ℝ}
   rw [e1, e2, e3]
   ring
 
-/-- Item 3: the cubic case with positive discriminant. -/
+/-- Item 3: the cubic case with positive discriminant, using `quadratic_eq_zero_iff`
+to classify the roots of the quadratic cofactor. -/
 private theorem item3 (a₁ a₂ a₃ α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1)
     (hdisc : 0 < (⟨1, a₁, a₂, a₃⟩ : Cubic ℝ).discr) :
     IsFractionallyStable α (Polynomial.X ^ 3 + Polynomial.C a₁ * Polynomial.X ^ 2 +
@@ -492,50 +506,26 @@ private theorem item3 (a₁ a₂ a₃ α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1
     have hD0 : 0 ≤ B ^ 2 - 4 * C₀ := le_of_lt hquad
     set d := Real.sqrt (B ^ 2 - 4 * C₀) with hd_def
     have hds2 : d ^ 2 = B ^ 2 - 4 * C₀ := Real.sq_sqrt hD0
-    have hexp : (Polynomial.X - Polynomial.C ((-B + d) / 2)) *
-        (Polynomial.X - Polynomial.C ((-B - d) / 2)) =
-        Polynomial.X ^ 2 + Polynomial.C B * Polynomial.X + Polynomial.C C₀ := by
-      have h1 : (-B + d) / 2 + (-B - d) / 2 = -B := by ring
-      have h2 : ((-B + d) / 2) * ((-B - d) / 2) = C₀ := by linear_combination -hds2 / 4
-      have hexp0 : (Polynomial.X - Polynomial.C ((-B + d) / 2)) *
-          (Polynomial.X - Polynomial.C ((-B - d) / 2)) =
-          Polynomial.X ^ 2 +
-            Polynomial.C (-(((-B + d) / 2) + ((-B - d) / 2))) * Polynomial.X +
-            Polynomial.C (((-B + d) / 2) * ((-B - d) / 2)) := by
-        simp only [map_add, map_neg, map_mul]
-        ring
-      rw [hexp0, h1, h2]
-      simp
+    have hdiscQ : discrim (1 : ℂ) (B : ℂ) (C₀ : ℂ) = (d : ℂ) * (d : ℂ) := by
+      have hd : discrim 1 B C₀ = d * d := by
+        simpa only [discrim, mul_one, ← pow_two] using hds2.symm
+      rw [discrim] at hd ⊢
+      exact_mod_cast hd
+    have hroots (z : ℂ) : z ^ 2 + (B : ℂ) * z + (C₀ : ℂ) = 0 ↔
+        z = (((-B + d) / 2 : ℝ) : ℂ) ∨ z = (((-B - d) / 2 : ℝ) : ℂ) := by
+      simpa only [one_mul, mul_one, ← pow_two, Complex.ofReal_div, Complex.ofReal_add,
+        Complex.ofReal_sub, Complex.ofReal_neg, Complex.ofReal_ofNat] using
+        quadratic_eq_zero_iff one_ne_zero hdiscQ z
     have hmem : ∀ z : ℂ, Polynomial.aeval z
         (Polynomial.X ^ 3 + Polynomial.C a₁ * Polynomial.X ^ 2 +
           Polynomial.C a₂ * Polynomial.X + Polynomial.C a₃) = 0 →
         z = (r : ℂ) ∨ z = (((-B + d) / 2 : ℝ) : ℂ) ∨ z = (((-B - d) / 2 : ℝ) : ℂ) := by
       intro z hz
       have eXr : Polynomial.aeval z (Polynomial.X - Polynomial.C r) = z - (r : ℂ) := by simp
-      have eQ : Polynomial.aeval z (Polynomial.X ^ 2 + Polynomial.C B * Polynomial.X +
-          Polynomial.C C₀) = z ^ 2 + (B : ℂ) * z + (C₀ : ℂ) := aeval_quad_eq
-      rw [hPQ, map_mul, eXr, eQ] at hz
+      rw [hPQ, map_mul, eXr, aeval_quad_eq] at hz
       rcases mul_eq_zero.1 hz with hzr | hzQ
-      · left
-        have hz_eq : z = (r : ℂ) := by linear_combination hzr
-        exact hz_eq
-      · right
-        have eQ2 : Polynomial.aeval z ((Polynomial.X - Polynomial.C ((-B + d) / 2)) *
-            (Polynomial.X - Polynomial.C ((-B - d) / 2))) = 0 := by
-          rw [hexp, eQ]
-          exact hzQ
-        have eXs : Polynomial.aeval z (Polynomial.X - Polynomial.C ((-B + d) / 2)) =
-            z - (((-B + d) / 2 : ℝ) : ℂ) := by simp
-        have eXt : Polynomial.aeval z (Polynomial.X - Polynomial.C ((-B - d) / 2)) =
-            z - (((-B - d) / 2 : ℝ) : ℂ) := by simp
-        rw [map_mul, eXs, eXt] at eQ2
-        rcases mul_eq_zero.1 eQ2 with h1 | h1
-        · left
-          have hz_eq : z = (((-B + d) / 2 : ℝ) : ℂ) := by linear_combination h1
-          exact hz_eq
-        · right
-          have hz_eq : z = (((-B - d) / 2 : ℝ) : ℂ) := by linear_combination h1
-          exact hz_eq
+      · exact Or.inl (sub_eq_zero.1 hzr)
+      · exact Or.inr ((hroots z).1 hzQ)
     have hae_r : Polynomial.aeval (r : ℂ)
         (Polynomial.X ^ 3 + Polynomial.C a₁ * Polynomial.X ^ 2 +
           Polynomial.C a₂ * Polynomial.X + Polynomial.C a₃) = 0 := by
@@ -545,35 +535,13 @@ private theorem item3 (a₁ a₂ a₃ α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1
     have hae_s : Polynomial.aeval (((-B + d) / 2 : ℝ) : ℂ)
         (Polynomial.X ^ 3 + Polynomial.C a₁ * Polynomial.X ^ 2 +
           Polynomial.C a₂ * Polynomial.X + Polynomial.C a₃) = 0 := by
-      have eQ0 : Polynomial.aeval (((-B + d) / 2 : ℝ) : ℂ)
-          (Polynomial.X ^ 2 + Polynomial.C B * Polynomial.X + Polynomial.C C₀) = 0 := by
-        have h1 : Polynomial.aeval (((-B + d) / 2 : ℝ) : ℂ)
-            ((Polynomial.X - Polynomial.C ((-B + d) / 2)) *
-              (Polynomial.X - Polynomial.C ((-B - d) / 2))) =
-            Polynomial.aeval (((-B + d) / 2 : ℝ) : ℂ)
-            (Polynomial.X ^ 2 + Polynomial.C B * Polynomial.X + Polynomial.C C₀) := by
-          rw [hexp]
-        rw [← h1, map_mul]
-        have e : Polynomial.aeval (((-B + d) / 2 : ℝ) : ℂ)
-            (Polynomial.X - Polynomial.C ((-B + d) / 2)) = 0 := by simp
-        rw [e, zero_mul]
-      rw [hPQ, map_mul, eQ0, mul_zero]
+      have eQ0 := (hroots (((-B + d) / 2 : ℝ) : ℂ)).2 (Or.inl rfl)
+      rw [hPQ, map_mul, aeval_quad_eq, eQ0, mul_zero]
     have hae_t : Polynomial.aeval (((-B - d) / 2 : ℝ) : ℂ)
         (Polynomial.X ^ 3 + Polynomial.C a₁ * Polynomial.X ^ 2 +
           Polynomial.C a₂ * Polynomial.X + Polynomial.C a₃) = 0 := by
-      have eQ0 : Polynomial.aeval (((-B - d) / 2 : ℝ) : ℂ)
-          (Polynomial.X ^ 2 + Polynomial.C B * Polynomial.X + Polynomial.C C₀) = 0 := by
-        have h1 : Polynomial.aeval (((-B - d) / 2 : ℝ) : ℂ)
-            ((Polynomial.X - Polynomial.C ((-B + d) / 2)) *
-              (Polynomial.X - Polynomial.C ((-B - d) / 2))) =
-            Polynomial.aeval (((-B - d) / 2 : ℝ) : ℂ)
-            (Polynomial.X ^ 2 + Polynomial.C B * Polynomial.X + Polynomial.C C₀) := by
-          rw [hexp]
-        rw [← h1, map_mul]
-        have e : Polynomial.aeval (((-B - d) / 2 : ℝ) : ℂ)
-            (Polynomial.X - Polynomial.C ((-B - d) / 2)) = 0 := by simp
-        rw [e, mul_zero]
-      rw [hPQ, map_mul, eQ0, mul_zero]
+      have eQ0 := (hroots (((-B - d) / 2 : ℝ) : ℂ)).2 (Or.inr rfl)
+      rw [hPQ, map_mul, aeval_quad_eq, eQ0, mul_zero]
     have hr_neg : r < 0 := re_neg_of_aeval hα0 hs hae_r
     have hs_neg : (-B + d) / 2 < 0 := re_neg_of_aeval hα0 hs hae_s
     have ht_neg : (-B - d) / 2 < 0 := re_neg_of_aeval hα0 hs hae_t
