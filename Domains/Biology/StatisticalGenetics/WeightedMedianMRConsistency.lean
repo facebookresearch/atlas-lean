@@ -37,9 +37,12 @@ whatever the estimates of the invalid variants do.
   weight precedes it) and the last one has percentile at least `1/2`, so the estimator lies
   between two valid ratio estimates. The weights converge in probability, so this finite-sample
   margin holds outside events of vanishing probability, and a union bound finishes the proof.
-* A strict valid-weight majority is not enough for the interpolated estimator: two variants with
-  weights `3/5` (valid, estimate `0`) and `2/5` (estimate `1`) give the value `2/5`, as the tests
-  check.
+* The source's claim of consistency when at least half of the weight comes from valid variants
+  fails for the interpolated estimator, even when no single variant carries more than half of the
+  weight, as the source assumes: two valid variants with estimate `0` and weights `1/4` and `3/10`
+  and an invalid one with estimate `1` and weight `9/20` give the value `4/15` or `3/14`, as the
+  order of the tied valid estimates puts one or the other first, as the tests check. Two variants
+  with weights `3/5` (valid, estimate `0`) and `2/5` (estimate `1`) give the value `2/5`.
 * The proof uses neither the nonzero-exposure hypothesis nor the nonnegativity and normalization
   of the limiting weights; the statement keeps them.
 
