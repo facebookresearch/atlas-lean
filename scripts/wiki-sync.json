@@ -189365,6 +189365,7 @@
 "WantedExt.Analysis.SubspaceIterationWanted.spectralProjector": "b8f83738fb27794f",
 "WantedExt.Analysis.SubspaceIterationWanted.subspace_iteration_convergence": "cdc574098488e1f9",
 "WantedExt.Analysis.UniformlyParabolicMaximumPrincipleWanted.weak_maximum_principle": "47b3cde81c174b6f",
+"WantedExt.Biology.ACMGAMPCombiningRulesWanted.bayesian_consistency": "862bc30936bac885",
 "WantedExt.Biology.AIPWDoubleRobustnessWanted.doubleRobustness": "abd1b25bc982aeab",
 "WantedExt.Biology.AIPWDoubleRobustnessWanted.empiricalAIPW": "b501e29b0279bfb5",
 "WantedExt.Biology.AIPWDoubleRobustnessWanted.empiricalAIPWATE": "42be780edfb0060a",

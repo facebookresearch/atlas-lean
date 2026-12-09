@@ -25633,6 +25633,7 @@
   "MathlibExt/Analysis/Fourier/AddCircleMulti/Derivative": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Fourier coefficients of derivatives on the torus"},
   "WantedExt/Analysis/WignerSemicircleWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Analysis/WirsingConstantWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Gauss–Kuzmin–Wirsing operator"},
+  "WantedExt/Biology/ACMGAMPCombiningRulesWanted": {"to": "Biology/statistical-genetics", "title": "Genotyping and variant interpretation"},
   "WantedExt/Biology/AIPWDoubleRobustnessWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/AbsoluteRiskCompetingMortalityWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/AbsorbedDiffusionQuasiStationaryWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
