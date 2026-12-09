@@ -6,7 +6,7 @@ $$
 \dot x = r x(1-x) - y\sqrt{x},\qquad \dot y = -\alpha y + \beta y\sqrt{x},\qquad x,y\ge 0,
 $$
 
-with $r,\alpha,\beta>0$. The nonnegative equilibria are $P_0 = (0,0)$, $P_1 = (1,0)$ and, for $\alpha<\beta$, the interior point $P_2 = (x^*,y^*)$ with $x^* = (\alpha/\beta)^2$, $y^* = r\alpha(\beta^2-\alpha^2)/\beta^3$. The right-hand side is not differentiable at $x=0$, so the axis $\{x=0\}$ is not covered by standard linearization. $P_2$ is locally asymptotically stable iff $\alpha/\beta > 1/\sqrt3$.
+with $r,\alpha,\beta>0$. The nonnegative equilibria are $P_0 = (0,0)$, $P_1 = (1,0)$ and, for $\alpha<\beta$, the interior point $P_2 = (x^*,y^*)$ with $x^* = (\alpha/\beta)^2$, $y^* = r\alpha(\beta^2-\alpha^2)/\beta^3$. The right-hand side is not differentiable at $x=0$, so the axis $\{x=0\}$ is not covered by standard linearization.
 
 **Theorem (finite-time extinction of prey).** Let $x(0)\in(0,1]$ and $y(0)>0$ satisfy
 
