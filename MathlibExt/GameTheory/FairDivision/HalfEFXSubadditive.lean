@@ -242,10 +242,15 @@ private theorem exists_better (hmono : ∀ i, Monotone (u i)) (hnonneg : ∀ i S
       exact hkey.le
     · rw [hDk l hl]
 
+end Main
+
 -- From any one-half EFX partial allocation, a complete one is reached.
-private theorem exists_complete (hmono : ∀ i, Monotone (u i)) (hnonneg : ∀ i S, 0 ≤ u i S)
-    (hempty : ∀ i, u i ∅ = 0) (hsub : ∀ i S T, u i (S ∪ T) ≤ u i S + u i T) :
+private theorem exists_complete {ι γ : Type*} [Finite ι] [Nonempty ι] [Fintype γ] [DecidableEq ι]
+    [DecidableEq γ] {u : ι → Finset γ → ℝ} (hmono : ∀ i, Monotone (u i))
+    (hnonneg : ∀ i S, 0 ≤ u i S) (hempty : ∀ i, u i ∅ = 0)
+    (hsub : ∀ i S T, u i (S ∪ T) ≤ u i S + u i T) :
     ∀ A : γ → Option ι, IsHalfEFX u A → ∃ B, IsHalfEFX u B ∧ ∀ g, B g ≠ none := by
+  have : Fintype ι := Fintype.ofFinite ι
   intro A
   induction A using (better_wellFounded u).induction with
   | _ A ih =>
@@ -256,8 +261,6 @@ private theorem exists_complete (hmono : ∀ i, Monotone (u i)) (hnonneg : ∀ i
       obtain ⟨g, hg⟩ := hfull
       obtain ⟨A', hA', hbetter⟩ := exists_better hmono hnonneg hempty hsub hA hg
       exact ih A' hbetter hA'
-
-end Main
 
 /-! ### One-half EFX for subadditive valuations -/
 
@@ -276,9 +279,10 @@ Source: B. Plaut and T. Roughgarden, *Almost envy-freeness with general valuatio
 on Discrete Mathematics 34(2) (2020); numbering of arXiv:1707.04769v3 (the version read),
 <https://arxiv.org/abs/1707.04769>: §6, Lemma 6.1, Algorithm 3 and Theorem 6.1 (pp. 22–24). -/
 theorem exists_isComplete_isApproxEFX_half {ι γ : Type*} [Fintype ι] [Nonempty ι] [Fintype γ]
-    [DecidableEq ι] [DecidableEq γ] (v : ValuationProfile ι γ)
+    [DecidableEq γ] (v : ValuationProfile ι γ)
     (hsub : ∀ i S T, v.val i (S ∪ T) ≤ v.val i S + v.val i T) :
     ∃ X : PartialAllocation ι γ, IsComplete X ∧ IsApproxEFX v X (1 / 2) := by
+  classical
   set u : ι → Finset γ → ℝ := fun i S => (v.val i S : ℝ) with hu
   have hmono : ∀ i, Monotone (u i) := fun i S T h => NNReal.coe_le_coe.2 (v.property.1 i h)
   have hnonneg : ∀ i S, 0 ≤ u i S := fun i S => (v.val i S).coe_nonneg
