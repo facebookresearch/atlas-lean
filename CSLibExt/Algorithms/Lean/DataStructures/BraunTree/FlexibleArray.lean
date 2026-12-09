@@ -107,13 +107,6 @@ def del_lo : BinaryTree α → BinaryTree α
   | nil => Leaf
   | node _ l r => flexMerge l r
 
-/-- `(a :: l).dropLast = a :: l.dropLast` for `l ≠ []`. -/
-theorem dropLast_cons_of_ne {a : α} {l : List α} (h : l ≠ []) :
-    (a :: l).dropLast = a :: l.dropLast := by
-  cases l with
-  | nil => exact absurd rfl h
-  | cons b l' => rfl
-
 /-- To drop the last element of `List.interleave xs ys`, interleave
     `xs.dropLast` with `ys` if `ys.length < xs.length`; otherwise
     interleave `xs` with `ys.dropLast`. -/
@@ -147,7 +140,7 @@ theorem butlast_interleave (xs ys : List α) :
       have hLHS : (List.interleave (a :: xs) ys).dropLast
           = a :: (List.interleave ys xs).dropLast := by
         simp only [List.interleave]
-        exact dropLast_cons_of_ne hsp
+        exact List.dropLast_cons_of_ne_nil hsp
       rw [hLHS, ih]
       by_cases hcase : ys.length < (a :: xs).length
       · have hxs : xs ≠ [] := by
@@ -156,7 +149,7 @@ theorem butlast_interleave (xs ys : List α) :
           simp only [List.length_cons, List.length_nil] at hcase
           omega
         rw [ite_eq_right (by omega : ¬ xs.length < ys.length), ite_eq_left hcase,
-          dropLast_cons_of_ne hxs]
+          List.dropLast_cons_of_ne_nil hxs]
         simp only [List.interleave]
       · have hlt : xs.length < ys.length := by
           have hlen : (a :: xs).length = xs.length + 1 := rfl; omega
@@ -278,7 +271,7 @@ theorem del_hi_spec {t : BinaryTree α} (h : braun t) :
             rw [List.length_interleave, list_length, list_length] at hl
             simp only [List.length_nil] at hl
             have hs : numNodes (Node l a r) = numNodes l + numNodes r + 1 := rfl; omega
-          rw [dropLast_cons_of_ne hne, butlast_interleave,
+          rw [List.dropLast_cons_of_ne_nil hne, butlast_interleave,
             ite_eq_left (by rw [list_length, list_length]; omega)]
         · simp only [numNodes]; omega
       · have hsl : numNodes l = numNodes r := by
@@ -303,7 +296,7 @@ theorem del_hi_spec {t : BinaryTree α} (h : braun t) :
             have hn : numNodes (Node l a r) = 1 := by
               have hs : numNodes (Node l a r) = numNodes l + numNodes r + 1 := rfl; omega
             exact hn1 hn
-          rw [dropLast_cons_of_ne hne, butlast_interleave,
+          rw [List.dropLast_cons_of_ne_nil hne, butlast_interleave,
             ite_eq_right (by rw [list_length, list_length]; omega)]
         · simp only [numNodes]; omega
 

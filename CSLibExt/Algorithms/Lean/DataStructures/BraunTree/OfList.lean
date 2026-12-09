@@ -272,7 +272,7 @@ theorem take_nths_take_nths (i m j n : ℕ) (xs : List α) :
         rw [show (i' + 1) * 2 ^ n + (j' + 1) - 1 = (i' + 1) * 2 ^ n + j' from by omega]
         exact ih (i' + 1) j'
 
-/-- (11.13) `take_nths_01_interleave`: `take_nths` inverts `List.interleave`
+/-- (11.13) `take_nths_01_interleave'`: `take_nths` inverts `List.interleave`
 (for the length condition of Braun siblings). -/
 theorem take_nths_01_interleave' {xs ys : List α}
     (h : xs.length = ys.length ∨ xs.length = ys.length + 1) :
