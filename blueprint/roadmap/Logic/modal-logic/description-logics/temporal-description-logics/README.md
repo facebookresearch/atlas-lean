@@ -2,7 +2,7 @@
 
 Combinations of description logics with linear-time or branching-time temporal logics, with rigid or temporalized roles, and the undecidability of their reasoning problems.
 
-- [Temporal DL-Lite with temporalized roles and next-time is undecidable](temporal-dl-lite-with-temporalized-roles-and.md)
+- [Temporal DL-Lite](temporal-dl-lite/README.md)
 - [Concepts of branching-time ALC and EL](ctl-dl-concept.md)
 - [Temporal interpretations for branching-time ALC](ctl-dl-interpretation.md)
 - [Concept extensions in a branching-time interpretation](ctl-dl-concept-extension.md)
