@@ -6,9 +6,9 @@ Start with [group foundations](../group-foundations/README.md), then follow the 
 
 ## Følner sets and pattern counts
 
-- [Right Følner sequences](../../../../GroupTheory/geometric-group-theory/amenable-groups/right-folner-sequences.md)
-- [The countable Følner criterion](../../../../GroupTheory/geometric-group-theory/amenable-groups/countable-folner-criterion.md)
-- [Finite thickening is negligible along a right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/finite-thickening-is-negligible.md)
+- [Right Følner sequences](../../../../Geometry/geometric-group-theory/amenable-groups/right-folner-sequences.md)
+- [The countable Følner criterion](../../../../Geometry/geometric-group-theory/amenable-groups/countable-folner-criterion.md)
+- [Finite thickening is negligible along a right Følner sequence](../../../../Geometry/geometric-group-theory/amenable-groups/finite-thickening-is-negligible.md)
 - [Pattern entropy along a Følner sequence](pattern-entropy.md)
 - [Pattern entropy upper bound](folner-pattern-entropy-le-log-card.md)
 - [Restrictions of configurations to a finite window](pattern-set.md)
@@ -17,9 +17,9 @@ Start with [group foundations](../group-foundations/README.md), then follow the 
 
 ## Packing local losses
 
-- [$E$-tilings of groups](../../../../GroupTheory/geometric-group-theory/amenable-groups/separated-covering-sets.md)
-- [Existence of $E$-tilings](../../../../GroupTheory/geometric-group-theory/amenable-groups/existence-of-separated-coverings.md)
-- [Interior tiles have positive density along a right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/positive-density-of-tiles.md)
+- [$E$-tilings of groups](../../../../Geometry/geometric-group-theory/amenable-groups/separated-covering-sets.md)
+- [Existence of $E$-tilings](../../../../Geometry/geometric-group-theory/amenable-groups/existence-of-separated-coverings.md)
+- [Interior tiles have positive density along a right Følner sequence](../../../../Geometry/geometric-group-theory/amenable-groups/positive-density-of-tiles.md)
 - [A missing pattern on each tile forces an entropy gap](missing-pattern-entropy-gap.md)
 - [Proper nonempty subshifts have an entropy gap](proper-subshift-entropy-gap.md)
 
@@ -34,7 +34,7 @@ Start with [group foundations](../group-foundations/README.md), then follow the 
 ## Related topics
 
 - [The classical lattice Garden-of-Eden theorem](../garden-of-eden-theorem.md) is the quiescent-state formulation on $\mathbb Z^d$.
-- [Amenable groups](../../../../GroupTheory/geometric-group-theory/amenable-groups/README.md) supplies the group-theoretic context.
+- [Amenable groups](../../../../Geometry/geometric-group-theory/amenable-groups/README.md) supplies the group-theoretic context.
 - [Rule 110 universality](../rule-110-is-computationally-universal.md) and [Game of Life universality](../the-game-of-life-is-computationally-universal.md) concern computation, not invertibility or entropy preservation.
 
 ## Sources

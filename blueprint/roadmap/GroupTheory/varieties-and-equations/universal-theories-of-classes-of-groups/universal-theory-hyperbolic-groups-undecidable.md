@@ -11,7 +11,7 @@ By contrast, the universal theory of each single hyperbolic group is decidable (
 
 ## Depends on
 
-- [Word-hyperbolic groups](../../geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
+- [Word-hyperbolic groups](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
 - [Group](../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [The first-order language of groups](../../../Logic/model-theory/first-order-language-of-groups/group-language.md)

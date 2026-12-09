@@ -16,7 +16,7 @@ Then no algorithm takes as input a finite presentation relative to $\mathfrak{B}
 - [Groups finitely presented in a Burnside variety](../higman-embedding-in-burnside-varieties/burnside-presented.md)
 - [Group](../../group-basics/group.md)
 - [Abelian group](../../group-basics/abelian-group.md)
-- [Amenable group (Følner condition)](../../geometric-group-theory/amenable-groups/is-amenable.md)
+- [Amenable group (Følner condition)](../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md)
 - [Varieties of groups](../../varieties-and-equations/axiomatizable-classes-of-groups/is-variety.md)
 - [Free Burnside group](../free-burnside-groups/free-burnside-group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
