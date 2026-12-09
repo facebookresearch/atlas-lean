@@ -37,9 +37,11 @@ newborn production `W`, and death probability `d` contribute per-capita rates `�
 and `τ * d` to the deterministic mean-field count equation. The hypothesis `hcounts`
 is that equation for a focal game and an aggregated background class with rate `τB`,
 mean fertility `WB`, and mean death probability `dB`. Focal offspring `V` already
-include participant survival; all newborns have recruitment factor `1 - n / K`.
+include participant survival; all newborns have recruitment factor `1 - n / K`, with carrying
+capacity `K > 0`.
 
-Time is rescaled from the original count trajectory `N` by evaluating it at `t / τF`.
+Time is rescaled from the original count trajectory `N` by evaluating it at `t / τF`, where the
+focal rate is `τF > 0`.
 With `θ = τB / τF`, `Φ = θ * WB`, and `Ψ = θ * dB`, wherever total size is nonzero,
 frequencies lie in the simplex and satisfy the displayed frequency equation through
 the existing `replicatorField`; total size satisfies the density equation `G`.

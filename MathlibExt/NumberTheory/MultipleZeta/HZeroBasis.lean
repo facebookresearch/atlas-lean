@@ -243,64 +243,12 @@ private theorem hZeroLI :
     LinearIndependent ℚ (fun idx : HZeroIndex => zMonomial idx.val) := by
   have hzw : Function.Injective (fun idx : HZeroIndex => zWord idx.val) :=
     zWord_injective.comp Subtype.val_injective
-  have hF : LinearIndependent ℚ
-      (fun w : FreeMonoid Bool => Finsupp.single w (1 : ℚ)) :=
-    Finsupp.linearIndependent_single_one ℚ _
-  have hker2 : LinearMap.ker
-      (MonoidAlgebra.coeffLinearEquiv (R := ℚ) (S := ℚ) (M := FreeMonoid Bool)).symm.toLinearMap
-      = ⊥ :=
-    LinearMap.ker_eq_bot.mpr
-      (MonoidAlgebra.coeffLinearEquiv (R := ℚ) (S := ℚ) (M := FreeMonoid Bool)).symm.injective
-  have hmap : LinearIndependent ℚ
-      (⇑(MonoidAlgebra.coeffLinearEquiv (R := ℚ) (S := ℚ)
-        (M := FreeMonoid Bool)).symm.toLinearMap ∘
-        fun w : FreeMonoid Bool => Finsupp.single w (1 : ℚ)) :=
-    hF.map (f := (MonoidAlgebra.coeffLinearEquiv (R := ℚ) (S := ℚ)
-      (M := FreeMonoid Bool)).symm.toLinearMap)
-      (by rw [hker2]; exact disjoint_bot_right)
-  have hsingle : ∀ w : FreeMonoid Bool,
-      (MonoidAlgebra.coeffLinearEquiv (R := ℚ) (S := ℚ)
-        (M := FreeMonoid Bool)).symm.toLinearMap (Finsupp.single w (1 : ℚ))
-        = MonoidAlgebra.single w 1 := by
-    intro w
-    have e1 : (MonoidAlgebra.coeffLinearEquiv (R := ℚ) (S := ℚ)
-        (M := FreeMonoid Bool)).symm (Finsupp.single w (1 : ℚ))
-        = MonoidAlgebra.single w 1 := by
-      rw [MonoidAlgebra.coeffLinearEquiv_symm_apply, MonoidAlgebra.ofCoeff_single]
-    exact e1
   have hM : LinearIndependent ℚ
       (fun w : FreeMonoid Bool => MonoidAlgebra.single w (1 : ℚ)) := by
-    have e : (⇑(MonoidAlgebra.coeffLinearEquiv (R := ℚ) (S := ℚ)
-        (M := FreeMonoid Bool)).symm.toLinearMap ∘
-        fun w : FreeMonoid Bool => Finsupp.single w (1 : ℚ))
-        = (fun w : FreeMonoid Bool => MonoidAlgebra.single w (1 : ℚ)) :=
-      funext fun w => hsingle w
-    rwa [e] at hmap
-  have hcomp : LinearIndependent ℚ
-      ((fun w : FreeMonoid Bool => MonoidAlgebra.single w (1 : ℚ)) ∘
-        fun idx : HZeroIndex => zWord idx.val) :=
-    hM.comp _ hzw
-  have hkerE : LinearMap.ker
-      (FreeAlgebra.equivMonoidAlgebraFreeMonoid (R := ℚ) (X := Bool)).symm.toLinearEquiv.toLinearMap
-      = ⊥ :=
-    LinearMap.ker_eq_bot.mpr
-      (FreeAlgebra.equivMonoidAlgebraFreeMonoid (R := ℚ) (X := Bool)).symm.toLinearEquiv.injective
-  have hVmap : LinearIndependent ℚ
-      (⇑(FreeAlgebra.equivMonoidAlgebraFreeMonoid (R := ℚ)
-          (X := Bool)).symm.toLinearEquiv.toLinearMap ∘
-        ((fun w : FreeMonoid Bool => MonoidAlgebra.single w (1 : ℚ)) ∘
-          fun idx : HZeroIndex => zWord idx.val)) :=
-    hcomp.map (f := (FreeAlgebra.equivMonoidAlgebraFreeMonoid (R := ℚ)
-        (X := Bool)).symm.toLinearEquiv.toLinearMap)
-      (by rw [hkerE]; exact disjoint_bot_right)
-  have hconv : (⇑(FreeAlgebra.equivMonoidAlgebraFreeMonoid (R := ℚ)
-        (X := Bool)).symm.toLinearEquiv.toLinearMap ∘
-        ((fun w : FreeMonoid Bool => MonoidAlgebra.single w (1 : ℚ)) ∘
-          fun idx : HZeroIndex => zWord idx.val))
-      = (fun idx : HZeroIndex => zMonomial idx.val) := by
-    funext idx
-    rfl
-  rwa [hconv] at hVmap
+    simpa only [← MonoidAlgebra.basis_apply] using
+      (MonoidAlgebra.basis (FreeMonoid Bool) ℚ).linearIndependent
+  exact (hM.comp _ hzw).map' _
+    (FreeAlgebra.equivMonoidAlgebraFreeMonoid (R := ℚ) (X := Bool)).symm.toLinearEquiv.ker
 
 private theorem hZero_span_eq :
     Submodule.span ℚ (Set.range (fun idx : HZeroIndex => zMonomial idx.val))

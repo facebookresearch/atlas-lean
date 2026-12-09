@@ -84,24 +84,10 @@ private theorem summable_iterate_apply {E : Type*} [NormedAddCommGroup E]
 theorem neumannSeries_apply_eq_add {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] (T : E →L[ℝ] E) (c : ℝ) (hT : ‖T‖ ≤ c)
     (hc : c < 1) (x : E) : neumannSeries T x = x + T (neumannSeries T x) := by
-  have hs : Summable (fun k => (T ^ k) x) := summable_iterate_apply T c hT hc x
-  have hS : neumannSeries T x = ∑' k, (T ^ k) x :=
-    tsum_apply (summable_iterate T c hT hc) x
-  have hsplit : (∑' k, (T ^ k) x) = (T ^ 0) x + ∑' k, (T ^ (k + 1)) x :=
-    Summable.tsum_eq_zero_add hs
-  have hmap : T (∑' k, (T ^ k) x) = ∑' k, (T ^ (k + 1)) x := by
-    have h : T (∑' k, (T ^ k) x) = ∑' k, T ((T ^ k) x) :=
-      ContinuousLinearMap.map_tsum T hs
-    rw [h]
-    apply tsum_congr
-    intro k
-    rw [pow_succ', mul_apply_eq_comp]
-  have hLHS : neumannSeries T x = x + ∑' k, (T ^ (k + 1)) x := by
-    rw [hS, hsplit, pow_zero, one_apply_eq_self]
-  have hRHS : x + T (neumannSeries T x) = x + ∑' k, (T ^ (k + 1)) x := by
-    rw [hS, hmap]
-  calc neumannSeries T x = x + ∑' k, (T ^ (k + 1)) x := hLHS
-    _ = x + T (neumannSeries T x) := hRHS.symm
+  have h : ((1 - T) * neumannSeries T) x = (1 : E →L[ℝ] E) x :=
+    congrArg (fun S : E →L[ℝ] E => S x) (summable_iterate T c hT hc).one_sub_mul_tsum_pow
+  rw [mul_apply_eq_comp, sub_apply, one_apply_eq_self, one_apply_eq_self] at h
+  exact sub_eq_iff_eq_add.mp h
 
 /-- Uniqueness: any solution of `y = x + T y` equals the Neumann series at `x`. -/
 theorem eq_neumannSeries_apply {E : Type*} [NormedAddCommGroup E]
@@ -137,52 +123,17 @@ theorem norm_neumannSeries_apply_sub_sum_le {E : Type*} [NormedAddCommGroup E]
     (hc0 : 0 ≤ c) (hc : c < 1) (x : E) (K : ℕ) :
     ‖neumannSeries T x - ∑ k ∈ Finset.range (K + 1), (T ^ k) x‖ ≤
       c ^ (K + 1) * ‖x‖ / (1 - c) := by
-  have hs : Summable (fun k => (T ^ k) x) := summable_iterate_apply T c hT hc x
-  have hSx : neumannSeries T x = ∑' k, (T ^ k) x :=
+  have hS : neumannSeries T x = ∑' k, (T ^ k) x :=
     tsum_apply (summable_iterate T c hT hc) x
-  have h1c : (0 : ℝ) < 1 - c := by linarith
-  have hnormS : ‖∑' k, (T ^ k) x‖ ≤ ‖x‖ / (1 - c) := by
-    have hfix := neumannSeries_apply_eq_add T c hT hc x
-    have hle : ‖neumannSeries T x‖ ≤ ‖x‖ + c * ‖neumannSeries T x‖ := by
-      have h1 : ‖T (neumannSeries T x)‖ ≤ c * ‖neumannSeries T x‖ :=
-        le_trans (le_opNorm T _) (mul_le_mul_of_nonneg_right hT (norm_nonneg _))
-      calc ‖neumannSeries T x‖ = ‖x + T (neumannSeries T x)‖ := congr_arg _ hfix
-        _ ≤ ‖x‖ + ‖T (neumannSeries T x)‖ := norm_add_le _ _
-        _ ≤ ‖x‖ + c * ‖neumannSeries T x‖ := by
-            rw [add_le_add_iff_left]
-            exact h1
-    rw [← hSx]
-    rw [le_div_iff₀ h1c]
-    have hexp : ‖neumannSeries T x‖ * (1 - c)
-        = ‖neumannSeries T x‖ - c * ‖neumannSeries T x‖ := by ring
-    linarith
-  have hsum : (∑ k ∈ Finset.range (K + 1), (T ^ k) x)
-      + (∑' n, (T ^ (n + (K + 1))) x) = ∑' k, (T ^ k) x :=
-    Summable.sum_add_tsum_nat_add (K + 1) hs
-  have hshift : (∑' n, (T ^ (n + (K + 1))) x)
-      = (T ^ (K + 1)) (∑' k, (T ^ k) x) := by
-    have hmap := ContinuousLinearMap.map_tsum (T ^ (K + 1)) hs
-    have hmap' : (T ^ (K + 1)) (∑' k, (T ^ k) x)
-        = ∑' k, (T ^ (K + 1)) ((T ^ k) x) := hmap
-    rw [hmap']
-    apply tsum_congr
-    intro n
-    rw [add_comm n (K + 1), pow_add, mul_apply_eq_comp]
-  have hsum' : (∑ k ∈ Finset.range (K + 1), (T ^ k) x)
-      + (T ^ (K + 1)) (∑' k, (T ^ k) x) = ∑' k, (T ^ k) x := by
-    rw [← hshift]
-    exact hsum
-  have htail : (∑' k, (T ^ k) x) - ∑ k ∈ Finset.range (K + 1), (T ^ k) x
-      = (T ^ (K + 1)) (∑' k, (T ^ k) x) := by
-    rw [sub_eq_iff_eq_add, add_comm]
-    exact hsum'.symm
-  rw [hSx, htail]
-  calc ‖(T ^ (K + 1)) (∑' k, (T ^ k) x)‖
-      ≤ ‖T ^ (K + 1)‖ * ‖∑' k, (T ^ k) x‖ := le_opNorm _ _
-    _ ≤ c ^ (K + 1) * (‖x‖ / (1 - c)) :=
-        mul_le_mul (norm_iterate_le_pow T c hT (K + 1)) hnormS (norm_nonneg _)
-          (pow_nonneg hc0 _)
-    _ = c ^ (K + 1) * ‖x‖ / (1 - c) := by ring
+  have hsum : HasSum (fun k => (T ^ k) x) (neumannSeries T x) := by
+    rw [hS]
+    exact (summable_iterate_apply T c hT hc x).hasSum
+  have hbound : ∀ k, ‖(T ^ k) x‖ ≤ ‖x‖ * c ^ k := fun k => by
+    rw [mul_comm ‖x‖]
+    exact (le_opNorm _ _).trans
+      (mul_le_mul (norm_iterate_le_pow T c hT k) le_rfl (norm_nonneg x) (pow_nonneg hc0 k))
+  rw [norm_sub_rev, mul_comm (c ^ (K + 1))]
+  exact norm_sub_le_of_geometric_bound_of_hasSum hc hbound hsum (K + 1)
 
 /-- Coefficient bound for the diagonal counterexample: each entry lies in `[0, 1]`. -/
 private theorem lpDiagCoeff_mem (n : ℕ) :
@@ -195,6 +146,13 @@ private theorem lpDiagCoeff_mem (n : ℕ) :
   have hnn : (0 : ℝ) ≤ 1 / (n + 1 : ℝ) := one_div_nonneg.mpr (le_of_lt hpos)
   constructor <;> linarith
 
+/-- For `n : ℕ` and `a : ℝ`, multiplying `a` by the diagonal coefficient `1 - 1 / (n + 1)`
+does not increase its norm: `‖(1 - 1 / (n + 1)) * a‖ ≤ ‖a‖`. -/
+private theorem norm_lpDiagCoeff_mul_le (n : ℕ) (a : ℝ) :
+    ‖(1 - 1 / (n + 1 : ℝ)) * a‖ ≤ ‖a‖ := by
+  rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (lpDiagCoeff_mem n).1]
+  exact mul_le_of_le_one_left (norm_nonneg a) (lpDiagCoeff_mem n).2
+
 /-- Underlying function of the diagonal operator. -/
 noncomputable def lpDiagFun (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) :
     ↥(lp (fun _ : ℕ => ℝ) ⊤) :=
@@ -202,15 +160,7 @@ noncomputable def lpDiagFun (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) :
     apply memℓp_infty
     refine ⟨‖x‖, ?_⟩
     rintro y ⟨n, rfl⟩
-    change ‖(1 - 1 / (n + 1 : ℝ)) * x.1 n‖ ≤ ‖x‖
-    calc ‖(1 - 1 / (n + 1 : ℝ)) * x.1 n‖
-        = ‖(1 - 1 / (n + 1 : ℝ))‖ * ‖x.1 n‖ := norm_mul _ _
-      _ ≤ 1 * ‖x.1 n‖ := by
-          apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
-          rw [Real.norm_eq_abs, abs_of_nonneg (lpDiagCoeff_mem n).1]
-          exact (lpDiagCoeff_mem n).2
-      _ = ‖x.1 n‖ := one_mul _
-      _ ≤ ‖x‖ := lp.norm_apply_le_norm (by simp) x n⟩
+    exact (norm_lpDiagCoeff_mul_le n (x.1 n)).trans (lp.norm_apply_le_norm (by simp) x n)⟩
 
 /-- Pointwise action of the underlying function. -/
 private theorem lpDiagFun_coe (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) (m : ℕ) :
@@ -235,15 +185,7 @@ private theorem lpDiagLin_norm_le (x : ↥(lp (fun _ : ℕ => ℝ) ⊤)) :
     ‖lpDiagLin x‖ ≤ ‖x‖ := by
   apply lp.norm_mono (by simp)
   intro n
-  change ‖(1 - 1 / (n + 1 : ℝ)) * (↑x : (n : ℕ) → ℝ) n‖ ≤ ‖(↑x : (n : ℕ) → ℝ) n‖
-  rw [norm_mul]
-  have h1 : ‖(1 - 1 / (n + 1 : ℝ))‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (lpDiagCoeff_mem n).1]
-    exact (lpDiagCoeff_mem n).2
-  calc ‖(1 - 1 / (n + 1 : ℝ))‖ * ‖(↑x : (n : ℕ) → ℝ) n‖
-      ≤ 1 * ‖(↑x : (n : ℕ) → ℝ) n‖ :=
-        mul_le_mul_of_nonneg_right h1 (norm_nonneg _)
-    _ = ‖(↑x : (n : ℕ) → ℝ) n‖ := one_mul _
+  exact norm_lpDiagCoeff_mul_le n ((↑x : (n : ℕ) → ℝ) n)
 
 /-- Diagonal operator on `ℓ^∞(ℕ)` with entries `1 - 1 / (n + 1)`: every diagonal
 entry is `< 1`, yet the operator norm is `1`. This shows entrywise strict
