@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep
+import all Domains.Biology.PopulationGenetics.Diffusion.KimuraFixationProcess
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecificLimits.Basic
@@ -47,18 +48,14 @@ function `S(x) = ∫₀ˣ exp (-(2 h α y + α (1 - 2h) y²)) dy`.
   spent in any `[a, 1 - a]` is bounded uniformly, which forces almost sure hitting of
   `{0, 1}`. The nonnegative martingales `u (X t)` and `1 - u (X t)` cannot leave `0` once they
   hit it, so the boundary absorbs, and dominated convergence gives `P(fixation) = u x`.
-* The occupation polynomials and the facts about continuous martingales are private in
-  `KimuraFixationProcess`; this file repeats them privately.
+* The occupation polynomials and the facts about continuous martingales are the private ones
+  of `KimuraFixationProcess`, reached with `import all`.
 
 ## References
 
 * G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
   alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431,
   doi:10.1007/s00285-010-0382-4; arXiv:1005.5536v2, Section 6, equations (6.1) and (6.2).
-* M. Kimura, *On the probability of fixation of mutant genes in a population*, Genetics 47
-  (1962) 713–719.
-* S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley
-  (1986), ch. 4 and 10.
 -/
 
 @[expose] public section
@@ -70,6 +67,9 @@ open scoped NNReal ENNReal
 
 open Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep
 open MathlibExt.Biology.PopulationGenetics.Diffusion (diffusionGenerator fixationProb)
+open MathlibExt.Biology.PopulationGenetics.Diffusion.KimuraFixationProcess (occPoly occPoly' occQ
+  occRate contDiff_occPoly occPoly_mem_Icc hasDerivAt_occPoly hasDerivAt_occPoly' mul_occQ
+  occQ_nonneg ae_stay_zero_of_martingale ae_exists_hit_of_bound)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
@@ -147,100 +147,7 @@ private theorem diffusionGenerator_scaleRatio (α h x : ℝ) :
   simp only [sweepDrift]
   ring
 
-/-! ### Occupation polynomials -/
-
-/-- The polynomial `p_n(y) = -2 ∑_{k < n} (y ^ (k + 2) + (1 - y) ^ (k + 2)) / ((k + 1) (k + 2))`,
-with `p_n'' = -2 ∑_{k < n} (y ^ k + (1 - y) ^ k)`. -/
-private noncomputable def occPoly (n : ℕ) (y : ℝ) : ℝ :=
-  -2 * ∑ k ∈ Finset.range n, (y ^ (k + 2) + (1 - y) ^ (k + 2)) / ((k + 1) * (k + 2))
-
-/-- `1 - y ^ (n + 1) - (1 - y) ^ (n + 1)`, which tends to the indicator of `(0, 1)` on
-`[0, 1]`. -/
-private def occRate (n : ℕ) (y : ℝ) : ℝ := 1 - y ^ (n + 1) - (1 - y) ^ (n + 1)
-
-private theorem contDiff_occPoly (n : ℕ) : ContDiff ℝ 2 (occPoly n) := by
-  unfold occPoly
-  fun_prop
-
-private theorem sum_inv_mul_succ (n : ℕ) :
-    ∑ k ∈ Finset.range n, (1 : ℝ) / ((k + 1) * (k + 2)) = 1 - 1 / (n + 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih]
-    push_cast
-    field_simp
-    ring
-
-private theorem occPoly_mem_Icc (n : ℕ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
-    occPoly n y ∈ Icc (-4 : ℝ) 0 := by
-  have h1y : 0 ≤ 1 - y := sub_nonneg.2 hy.2
-  have hterm : ∀ k : ℕ, 0 ≤ (y ^ (k + 2) + (1 - y) ^ (k + 2)) / ((k + 1) * (k + 2)) ∧
-      (y ^ (k + 2) + (1 - y) ^ (k + 2)) / ((k + 1) * (k + 2)) ≤ 1 / ((k + 1) * (k + 2)) := by
-    intro k
-    have hpos : (0 : ℝ) < (k + 1) * (k + 2) := by positivity
-    refine ⟨div_nonneg (add_nonneg (pow_nonneg hy.1 _) (pow_nonneg h1y _)) hpos.le,
-      div_le_div_of_nonneg_right ?_ hpos.le⟩
-    have := pow_le_of_le_one hy.1 hy.2 (by omega : k + 2 ≠ 0)
-    have := pow_le_of_le_one h1y (by linarith [hy.1]) (by omega : k + 2 ≠ 0)
-    linarith
-  have hS0 := Finset.sum_nonneg fun k (_ : k ∈ Finset.range n) => (hterm k).1
-  have hS1 := Finset.sum_le_sum fun k (_ : k ∈ Finset.range n) => (hterm k).2
-  rw [sum_inv_mul_succ] at hS1
-  have : (0 : ℝ) ≤ 1 / (n + 1) := by positivity
-  unfold occPoly
-  constructor <;> nlinarith
-
-/-- `q_n(y) = ∑_{k < n} (y ^ k + (1 - y) ^ k)`, so that `p_n'' = -2 q_n`. -/
-private noncomputable def occQ (n : ℕ) (y : ℝ) : ℝ :=
-  ∑ k ∈ Finset.range n, (y ^ k + (1 - y) ^ k)
-
-/-- `p_n' = -2 ∑_{k < n} (y ^ (k + 1) - (1 - y) ^ (k + 1)) / (k + 1)`. -/
-private noncomputable def occPoly' (n : ℕ) (y : ℝ) : ℝ :=
-  -2 * ∑ k ∈ Finset.range n, (y ^ (k + 1) - (1 - y) ^ (k + 1)) / (k + 1)
-
-private theorem hasDerivAt_occPoly (n : ℕ) (y : ℝ) :
-    HasDerivAt (occPoly n) (occPoly' n y) y := by
-  unfold occPoly occPoly'
-  refine HasDerivAt.const_mul _ ?_
-  refine HasDerivAt.fun_sum fun k _ => ?_
-  have h1 : HasDerivAt (fun y : ℝ => 1 - y) (-1) y := by
-    simpa using (hasDerivAt_id y).const_sub 1
-  have := ((hasDerivAt_pow (k + 2) y).add (h1.pow (k + 2))).div_const
-    (((k : ℝ) + 1) * (k + 2))
-  convert this using 1
-  have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
-  have hk2 : (k : ℝ) + 2 ≠ 0 := by positivity
-  simp only [show k + 2 - 1 = k + 1 by omega]
-  field_simp
-  push_cast
-  ring
-
-private theorem hasDerivAt_occPoly' (n : ℕ) (y : ℝ) :
-    HasDerivAt (occPoly' n) (-2 * occQ n y) y := by
-  unfold occPoly' occQ
-  refine HasDerivAt.const_mul _ ?_
-  refine HasDerivAt.fun_sum fun k _ => ?_
-  have h1 : HasDerivAt (fun y : ℝ => 1 - y) (-1) y := by
-    simpa using (hasDerivAt_id y).const_sub 1
-  have := ((hasDerivAt_pow (k + 1) y).sub (h1.pow (k + 1))).div_const ((k : ℝ) + 1)
-  convert this using 1
-  have hk1 : (k : ℝ) + 1 ≠ 0 := by positivity
-  simp only [Nat.add_sub_cancel]
-  field_simp
-  push_cast
-  ring
-
-private theorem mul_occQ (n : ℕ) (y : ℝ) : y * (1 - y) * occQ n y = occRate n y := by
-  induction n with
-  | zero => simp [occQ, occRate]
-  | succ n ih =>
-    rw [occQ, Finset.sum_range_succ, mul_add, ← occQ, ih]
-    simp only [occRate]
-    ring
-
-private theorem occQ_nonneg (n : ℕ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) : 0 ≤ occQ n y :=
-  Finset.sum_nonneg fun _ _ => add_nonneg (pow_nonneg hy.1 _) (pow_nonneg (sub_nonneg.2 hy.2) _)
+/-! ### Occupation polynomials composed with the scale ratio -/
 
 private theorem contDiff_occPoly_comp (α h : ℝ) (n : ℕ) :
     ContDiff ℝ 2 (fun y => occPoly n (scaleRatio α h y)) :=
@@ -364,240 +271,6 @@ private theorem exists_le_neg_diffusionGenerator_occPoly_comp (α h : ℝ) :
     _ ≤ x * (1 - x) * (sweepScaleDensity α h x / sweepScale α h 1) ^ 2 *
           occQ n (scaleRatio α h x) :=
         mul_le_mul_of_nonneg_right (hkey x hx01) hq
-
-/-! ### Two facts about continuous processes -/
-
-/-- For a martingale and finitely many times `r ≤ t`, the integral of `Y t` over the event that
-`Y r ≤ δ` for one of them is at most that of the constant `δ`. -/
-private theorem finite_hit_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {Y : ℝ≥0 → Ω → ℝ} (hY : Martingale Y ℱ μ) (t : ℝ≥0) (δ : ℝ)
-    (S : Finset ℝ≥0) (ht : ∀ r ∈ S, r ≤ t) :
-    (∫ ω in {ω | ∃ r ∈ S, Y r ω ≤ δ}, Y t ω ∂μ) ≤
-      ∫ _ in {ω | ∃ r ∈ S, Y r ω ≤ δ}, δ ∂μ := by
-  classical
-  revert ht
-  induction S using Finset.induction_on_max with
-  | empty => simp
-  | @insert a S hmax ih =>
-    intro ht
-    let E : Set Ω := {ω | ∃ r ∈ S, Y r ω ≤ δ}
-    let A : Set Ω := {ω | Y a ω ≤ δ} \ E
-    have hE : MeasurableSet[ℱ a] E := by
-      have heq : E = ⋃ r ∈ S, {ω | Y r ω ≤ δ} := by ext; simp [E]
-      rw [heq]
-      exact Finset.measurableSet_biUnion S fun r hr =>
-        measurableSet_le ((hY.stronglyMeasurable r).mono
-          (ℱ.mono (hmax r hr).le)).measurable measurable_const
-    have hA : MeasurableSet[ℱ a] A :=
-      (measurableSet_le (hY.stronglyMeasurable a).measurable measurable_const).diff hE
-    have hA0 : MeasurableSet A := ℱ.le a A hA
-    have hdis : Disjoint E A := by
-      apply Set.disjoint_left.mpr
-      intro ω hω hAω
-      exact hAω.2 hω
-    have heq : {ω | ∃ r ∈ insert a S, Y r ω ≤ δ} = E ∪ A := by
-      ext ω
-      simp only [Finset.mem_insert, or_and_right, exists_or, exists_eq_left]
-      change (Y a ω ≤ δ ∨ ω ∈ E) ↔ ω ∈ E ∨ (Y a ω ≤ δ ∧ ω ∉ E)
-      tauto
-    rw [heq, setIntegral_union hdis hA0 (hY.integrable t).integrableOn
-      (hY.integrable t).integrableOn,
-      setIntegral_union hdis hA0 (integrable_const δ).integrableOn
-        (integrable_const δ).integrableOn]
-    refine add_le_add (ih (fun r hr => ht r (Finset.mem_insert_of_mem hr))) ?_
-    rw [← hY.setIntegral_eq (ht a (Finset.mem_insert_self a S)) hA]
-    exact setIntegral_mono_on (hY.integrable a).integrableOn
-      (integrable_const δ).integrableOn hA0 fun ω hω => hω.1
-
-/-- The countable version of `finite_hit_bound` along `min (u k) t`, for `0 ≤ δ`. -/
-private theorem countable_hit_bound {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {Y : ℝ≥0 → Ω → ℝ} (hY : Martingale Y ℱ μ)
-    (t : ℝ≥0) (δ : ℝ) (hδ : 0 ≤ δ) (u : ℕ → ℝ≥0) :
-    (∫ ω in {ω | ∃ k, Y (min (u k) t) ω ≤ δ}, Y t ω ∂μ) ≤ δ := by
-  classical
-  let S : ℕ → Finset ℝ≥0 := fun n => (Finset.range n).image (fun k => min (u k) t)
-  let E : ℕ → Set Ω := fun n => {ω | ∃ r ∈ S n, Y r ω ≤ δ}
-  have hE : ∀ n, MeasurableSet (E n) := by
-    intro n
-    have heq : E n = ⋃ r ∈ S n, {ω | Y r ω ≤ δ} := by ext; simp [E]
-    rw [heq]
-    exact Finset.measurableSet_biUnion (S n) fun r _ =>
-      measurableSet_le ((hY.stronglyMeasurable r).mono (ℱ.le r)).measurable
-        measurable_const
-  have hmono : Monotone E := by
-    intro n m hnm ω hω
-    rcases hω with ⟨r, hr, hYω⟩
-    refine ⟨r, ?_, hYω⟩
-    exact Finset.image_subset_image (Finset.range_mono hnm) hr
-  have heq : (⋃ n, E n) = {ω | ∃ k, Y (min (u k) t) ω ≤ δ} := by
-    ext ω
-    simp only [mem_iUnion, E, mem_ofPred_eq, S, Finset.mem_image, Finset.mem_range]
-    constructor
-    · rintro ⟨n, r, ⟨k, _, rfl⟩, hω⟩
-      exact ⟨k, hω⟩
-    · rintro ⟨k, hω⟩
-      exact ⟨k + 1, min (u k) t, ⟨k, Nat.lt_succ_self k, rfl⟩, hω⟩
-  rw [← heq]
-  apply le_of_tendsto (tendsto_setIntegral_of_monotone hE hmono
-    (hY.integrable t).integrableOn)
-  exact Eventually.of_forall fun n => (finite_hit_bound hY t δ (S n) (by
-    intro r hr
-    rcases Finset.mem_image.mp hr with ⟨k, _, rfl⟩
-    exact min_le_right _ _)).trans (by
-      calc (∫ _ in E n, δ ∂μ) ≤ ∫ _, δ ∂μ :=
-             setIntegral_le_integral (integrable_const δ) (Eventually.of_forall fun _ => hδ)
-           _ = δ := by simp)
-
-/-- For a fixed time `t`, a.s. a continuous nonnegative martingale that is `0` before `t` is `0`
-at `t`. -/
-private theorem fixed_time_zero {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {Y : ℝ≥0 → Ω → ℝ} (hY : Martingale Y ℱ μ) (hnn : ∀ t ω, 0 ≤ Y t ω)
-    (hc : ∀ ω, Continuous fun t => Y t ω) (u : ℕ → ℝ≥0) (hu : DenseRange u)
-    (t : ℝ≥0) :
-    ∀ᵐ ω ∂μ, ∀ s, s < t → Y s ω = 0 → Y t ω = 0 := by
-  let E : ℕ → Set Ω := fun m =>
-    {ω | ∃ k, Y (min (u k) t) ω ≤ 1 / ((m : ℝ) + 1)}
-  let D : Set Ω := ⋂ m, E m
-  have hE : ∀ m, MeasurableSet (E m) := by
-    intro m
-    have heq : E m = ⋃ k, {ω | Y (min (u k) t) ω ≤ 1 / ((m : ℝ) + 1)} := by
-      ext; simp [E]
-    rw [heq]
-    exact MeasurableSet.iUnion fun k =>
-      measurableSet_le ((hY.stronglyMeasurable (min (u k) t)).mono
-        (ℱ.le _)).measurable measurable_const
-  have hD : MeasurableSet D := MeasurableSet.iInter hE
-  have hbound : ∀ m : ℕ, (∫ ω in D, Y t ω ∂μ) ≤ 1 / ((m : ℝ) + 1) := by
-    intro m
-    refine (setIntegral_mono_set (hY.integrable t).integrableOn
-      (Eventually.of_forall fun ω => hnn t ω) ?_).trans
-        (countable_hit_bound hY t _ (by positivity) u)
-    exact Eventually.of_forall fun ω hω => mem_iInter.mp hω m
-  have hzero : (∫ ω in D, Y t ω ∂μ) = 0 := by
-    apply le_antisymm
-    · exact ge_of_tendsto tendsto_one_div_add_atTop_nhds_zero_nat
-        (Eventually.of_forall hbound)
-    · exact integral_nonneg (hnn t)
-  have hae : ∀ᵐ ω ∂μ, ω ∈ D → Y t ω = 0 := by
-    apply (ae_restrict_iff' hD).mp
-    exact (setIntegral_eq_zero_iff_of_nonneg_ae
-      (Eventually.of_forall fun ω => hnn t ω) (hY.integrable t).integrableOn).mp hzero
-  filter_upwards [hae] with ω hω
-  intro s hst hs
-  apply hω
-  apply mem_iInter.mpr
-  intro m
-  have hδ : 0 < 1 / ((m : ℝ) + 1) := by positivity
-  obtain ⟨k, hr⟩ := hu.exists_mem_open
-    ((isOpen_lt (hc ω) continuous_const).inter isOpen_Iio)
-    (show ({r | Y r ω < 1 / ((m : ℝ) + 1)} ∩ Iio t).Nonempty from
-      ⟨s, by simpa [hs] using hδ, hst⟩)
-  refine ⟨k, ?_⟩
-  rw [min_eq_left (show u k ≤ t from hr.2.le)]
-  exact hr.1.le
-
-/-- A nonnegative martingale with continuous paths stays at `0` once it hits `0`. -/
-private theorem ae_stay_zero_of_martingale {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {ℱ : Filtration ℝ≥0 mΩ} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {Y : ℝ≥0 → Ω → ℝ} (hY : Martingale Y ℱ μ)
-    (hnn : ∀ t ω, 0 ≤ Y t ω) (hc : ∀ ω, Continuous fun t => Y t ω) :
-    ∀ᵐ ω ∂μ, ∀ s t, s ≤ t → Y s ω = 0 → Y t ω = 0 := by
-  obtain ⟨u, hu⟩ := TopologicalSpace.exists_dense_seq ℝ≥0
-  have hall : ∀ᵐ ω ∂μ, ∀ k : ℕ, ∀ s, s < u k → Y s ω = 0 → Y (u k) ω = 0 :=
-    ae_all_iff.mpr fun k => fixed_time_zero hY hnn hc u hu (u k)
-  filter_upwards [hall] with ω hω
-  intro s t hst hs
-  rcases hst.eq_or_lt with rfl | hst
-  · exact hs
-  · by_contra ht
-    obtain ⟨k, hr⟩ := hu.exists_mem_open
-      ((isOpen_ne_fun (hc ω) continuous_const).inter isOpen_Ioi)
-      (show ({r | Y r ω ≠ 0} ∩ Ioi s).Nonempty from ⟨t, ht, hst⟩)
-    exact hr.1 (hω k s hr.2 hs)
-
-/-- A `[0, 1]`-valued process with continuous paths whose expected occupation time of every
-`[a, 1 - a]` is bounded uniformly in time hits `{0, 1}` almost surely. -/
-private theorem ae_exists_hit_of_bound {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {X : ℝ≥0 → Ω → ℝ} (hc : ∀ ω, Continuous fun t => X t ω)
-    (hmem : ∀ t ω, X t ω ∈ Icc (0 : ℝ) 1) (g : ℕ → ℝ → ℝ) (hgc : ∀ n, Continuous (g n))
-    (hg0 : ∀ n, ∀ y ∈ Icc (0 : ℝ) 1, 0 ≤ g n y) {ε : ℝ} (hε : 0 < ε)
-    (hg : ∀ a ∈ Ioo (0 : ℝ) (1 / 2), ∃ n, ∀ y ∈ Icc a (1 - a), ε ≤ g n y) {C : ℝ}
-    (hint : ∀ n (t : ℝ≥0),
-      Integrable (fun ω => ∫ s in (0 : ℝ)..(t : ℝ), g n (X (Real.toNNReal s) ω)) μ)
-    (hbound : ∀ n (t : ℝ≥0),
-      ∫ ω, (∫ s in (0 : ℝ)..(t : ℝ), g n (X (Real.toNNReal s) ω)) ∂μ ≤ C) :
-    ∀ᵐ ω ∂μ, ∃ t, X t ω = 0 ∨ X t ω = 1 := by
-  set Bad := {ω | ¬∃ t, X t ω = 0 ∨ X t ω = 1} with hBad
-  have hT : ∀ T : ℕ, μ Bad ≤ ENNReal.ofReal (C / (ε * (T + 1))) := by
-    intro T
-    set T' : ℝ≥0 := ((T + 1 : ℕ) : ℝ≥0) with hT'
-    have hT'r : (T' : ℝ) = T + 1 := by simp [hT']
-    have hT'pos : (0 : ℝ) < T' := by rw [hT'r]; positivity
-    set E : ℕ → Set Ω := fun m => {ω | ∀ s : ℝ≥0, s ≤ T' →
-      X s ω ∈ Icc (1 / ((m : ℝ) + 3)) (1 - 1 / ((m : ℝ) + 3))} with hEdef
-    have hEmono : Monotone E := by
-      intro m m' hmm' ω hω s hs
-      have h1 : 1 / ((m' : ℝ) + 3) ≤ 1 / ((m : ℝ) + 3) :=
-        one_div_le_one_div_of_le (by positivity) (by exact_mod_cast (by omega : m + 3 ≤ m' + 3))
-      exact ⟨h1.trans (hω s hs).1, (hω s hs).2.trans (by linarith)⟩
-    have hsub : Bad ⊆ ⋃ m, E m := by
-      intro ω hω
-      simp only [hBad, mem_ofPred_eq, not_exists, not_or] at hω
-      have hK : IsCompact (Icc (0 : ℝ≥0) T') := isCompact_Icc
-      have hne : (Icc (0 : ℝ≥0) T').Nonempty := ⟨0, le_rfl, zero_le⟩
-      obtain ⟨s₀, -, hs₀⟩ := hK.exists_isMinOn hne (hc ω).continuousOn
-      obtain ⟨s₁, -, hs₁⟩ := hK.exists_isMaxOn hne (hc ω).continuousOn
-      have hlo : 0 < X s₀ ω := lt_of_le_of_ne (hmem s₀ ω).1 (fun h => (hω s₀).1 h.symm)
-      have hhi : X s₁ ω < 1 := lt_of_le_of_ne (hmem s₁ ω).2 (hω s₁).2
-      obtain ⟨m, hm⟩ := exists_nat_one_div_lt (lt_min hlo (sub_pos.2 hhi))
-      have hm3 : 1 / ((m : ℝ) + 3) ≤ 1 / ((m : ℝ) + 1) :=
-        one_div_le_one_div_of_le (by positivity) (by linarith)
-      refine mem_iUnion.2 ⟨m, fun s hs => ⟨?_, ?_⟩⟩
-      · exact (hm3.trans (hm.le.trans (min_le_left _ _))).trans (hs₀ ⟨zero_le, hs⟩)
-      · have := hs₁ (show s ∈ Icc (0 : ℝ≥0) T' from ⟨zero_le, hs⟩)
-        have := hm3.trans (hm.le.trans (min_le_right _ _))
-        simp only [mem_ofPred_eq] at *
-        linarith
-    have hEm : ∀ m, μ (E m) ≤ ENNReal.ofReal (C / (ε * (T + 1))) := by
-      intro m
-      have ha : 1 / ((m : ℝ) + 3) ∈ Ioo (0 : ℝ) (1 / 2) :=
-        ⟨by positivity, one_div_lt_one_div_of_lt (by norm_num)
-          (by linarith [(m.cast_nonneg : (0 : ℝ) ≤ m)])⟩
-      obtain ⟨n, hn⟩ := hg _ ha
-      set F : Ω → ℝ := fun ω => ∫ s in (0 : ℝ)..(T' : ℝ), g n (X (Real.toNNReal s) ω)
-      have hFc : ∀ ω, Continuous fun s : ℝ => g n (X (Real.toNNReal s) ω) := fun ω =>
-        (hgc n).comp ((hc ω).comp continuous_real_toNNReal)
-      have hsubF : E m ⊆ {ω | ε * T' ≤ F ω} := by
-        intro ω hω
-        have := intervalIntegral.integral_mono_on (μ := volume) hT'pos.le intervalIntegrable_const
-          ((hFc ω).intervalIntegrable _ _) (fun s hs => hn _ (hω _ (by
-            rw [← NNReal.coe_le_coe, Real.coe_toNNReal _ hs.1]
-            exact hs.2)))
-        simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at this
-        simp only [mem_ofPred_eq, F]
-        linarith
-      have hF0 : 0 ≤ᵐ[μ] F := ae_of_all _ fun ω =>
-        intervalIntegral.integral_nonneg hT'pos.le fun s _ => hg0 n _ (hmem _ ω)
-      have hmk := mul_meas_ge_le_integral_of_nonneg hF0 (hint n T') (ε * T')
-      have hb := hbound n T'
-      have hreal : μ.real {ω | ε * T' ≤ F ω} ≤ C / (ε * (T + 1)) := by
-        rw [le_div_iff₀ (by positivity), mul_comm, ← hT'r]
-        exact hmk.trans hb
-      calc μ (E m) ≤ μ {ω | ε * T' ≤ F ω} := measure_mono hsubF
-        _ = ENNReal.ofReal (μ.real {ω | ε * T' ≤ F ω}) := (ofReal_measureReal).symm
-        _ ≤ _ := ENNReal.ofReal_le_ofReal hreal
-    calc μ Bad ≤ μ (⋃ m, E m) := measure_mono hsub
-      _ = ⨆ m, μ (E m) := hEmono.measure_iUnion
-      _ ≤ _ := iSup_le hEm
-  have hlim : Tendsto (fun T : ℕ => ENNReal.ofReal (C / (ε * (T + 1)))) atTop (𝓝 0) := by
-    rw [← ENNReal.ofReal_zero]
-    refine ENNReal.tendsto_ofReal (tendsto_const_nhds.div_atTop ?_)
-    exact (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds).const_mul_atTop hε
-  rw [ae_iff]
-  exact le_antisymm (ge_of_tendsto' hlim hT) bot_le
 
 /-! ### Consequences of the martingale problem -/
 

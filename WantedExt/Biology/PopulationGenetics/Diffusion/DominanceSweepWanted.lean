@@ -13,6 +13,7 @@ public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.Probability.Moments.Variance
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMeanExplosionTimeEq
+public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixation
 
 /-!
 # Sweep duration and hitchhiking genealogy under dominance: the limit theorems
