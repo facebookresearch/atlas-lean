@@ -7,6 +7,7 @@ $$
 k=1\ \Longrightarrow\ T=0,\qquad
 \|T\|^2\le C^k(1+d)^{Ck}(k/N)^{k/2}.
 $$
+
 The assertion $T=0$ is about the whole level-one operator. The two quantitative bounds are for the squared norm.
 
 ## Depends on
