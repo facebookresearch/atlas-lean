@@ -52,8 +52,6 @@ structure EconomyConditions {S H J : Type} {L K : ℕ} [Fintype H]
   date_step : ∀ s, s ≠ E.root → E.date s = E.date (E.predecessor s) + 1
   successors_exact : ∀ s r, r ∈ E.successors s ↔ r ≠ E.root ∧ E.predecessor r = s
   terminals_exact : ∀ s, s ∈ E.terminal ↔ E.successors s = ∅
-  binomial : ∀ s, s ∉ E.terminal →
-    ∃ up down, up ≠ down ∧ E.successors s = {up, down}
   dividend_nonnegative : ∀ s l k, 0 ≤ E.dividend s l k
   utility_differentiable : ∀ h, DifferentiableOn ℝ (E.utility h) (nonnegative L)
   utility_concave : ∀ h, ConcaveOn ℝ (nonnegative L) (E.utility h)
@@ -72,6 +70,10 @@ structure EconomyConditions {S H J : Type} {L K : ℕ} [Fintype H]
   issue_nonterminal : ∀ j, E.issue j ∉ E.terminal
   promise_nonnegative : ∀ j s, E.promise j s ∈ nonnegative L
   promise_support : ∀ j s, s ∉ E.successors (E.issue j) → E.promise j s = 0
+
+open Classical in
+def isBinomial {S H J : Type} {L K : ℕ} (E : Primitives S H J L K) : Prop :=
+  ∀ s, s ∉ E.terminal → ∃ up down : S, up ≠ down ∧ E.successors s = {up, down}
 
 structure Prices (S J : Type) (L K : ℕ) where
   goods : S → Goods L
@@ -234,6 +236,7 @@ def collateralEquilibria {S H J : Type} {L K : ℕ} [Fintype S] [Fintype H]
 
 structure Specification (S H J : Type) (L K : ℕ) where
   primitives : Primitives S H J L K
+  isBinomial : Prop
   prices : Set (Prices S J L K)
   expectedUtility : H → Plan S J L K → ℝ
   delivery : Prices S J L K → S → J → ℝ
@@ -257,7 +260,8 @@ and `Fin K`. The contract type `J` need not be finite.
 Write the root as $0$, the predecessor of $s$ as $s^*$, and the terminal set as $S_T$.
 The tree satisfies $t(0)=0$, $0^*=0$, $t(s)=t(s^*)+1$ for $s\ne0$,
 $r\in S(s)\iff r\ne0\ \text{and}\ r^*=s$, and $s\in S_T\iff S(s)=\emptyset$.
-Every nonterminal state has exactly two distinct successors. Dividends $d_s^k$, endowments
+The economy is binomial if and only if every nonterminal state has exactly two distinct
+successors. Dividends $d_s^k$, endowments
 $e_s^h$ and initial holdings $y_{0^*}^h$ are nonnegative, and
 $\sum_h(e_s^h+d_s y_{0^*}^h)\gg0$ at every state. Utilities are differentiable and concave
 on the nonnegative orthant, with $u_h(x)>u_h(x')$ whenever every coordinate of $x$ exceeds
@@ -312,7 +316,7 @@ $$q_s\cdot(c_s-e_s^h-F_s^h(c_{s^*})-z_{sc})
 At every nonterminal state and for every asset the collateral constraint is
 $\sum_{j\in J_s^k}\max\{0,\varphi_j\}\le y_{sk}$.
 At the root, predecessor consumption and production output are zero, predecessor holdings
-are $y_{0^*}^h$, and the repayment sum is zero (the predecessor contract menu is empty).
+are $y_{0^*}^h$, and repayment is zero because no earlier contract matures at the root.
 
 The collateral-equilibrium set consists of admissible prices and investor plans satisfying
 goods clearing at every state,
@@ -331,6 +335,7 @@ def_wanted generalBinomialCollateralEconomy (S H J : Type) (L K : ℕ)
     [Fintype S] [Fintype H] (E : Primitives S H J L K) (hE : EconomyConditions E) :
     {M : Specification S H J L K //
       M.primitives = E ∧
+      (M.isBinomial ↔ isBinomial E) ∧
       M.prices = {P | priceSystem E P} ∧
       M.expectedUtility = expectedUtility E ∧
       M.delivery = delivery E ∧
