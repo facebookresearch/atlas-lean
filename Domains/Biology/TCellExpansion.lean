@@ -283,9 +283,8 @@ domain (`Set.Ico 0 Ton` for expansion, `Set.Ici Ton` for contraction),
 giving the right derivative at `Ton` (and at `0`). Continuity at `Ton`
 (`hE_cont`, `hM_cont`) glues the phases. Zero memory loss (`δ_M = 0`) is
 encoded in the contraction-phase memory equation `hM_con`, which has no
-memory-loss term. The expected proof solves each linear phase by variation
-of constants
-(`MathlibExt.Analysis.ODE.DuhamelWanted.duhamel_variation_of_constants`)
+memory-loss term. The proof identifies each linear phase by uniqueness for
+linear ODEs with right derivatives (`ODE_solution_unique_of_mem_Icc_right`)
 and integrates the memory equation from `Ton`.
 
 Sources: R. J. De Boer, D. Homann, and A. S. Perelson, "Different dynamics
