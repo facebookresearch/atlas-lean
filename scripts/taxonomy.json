@@ -31923,6 +31923,7 @@
   "WantedExt/Biology/PairwiseRegionalMixtureWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Multi-trait and cross-population association"},
   "WantedExt/Biology/PhylogenyKmerInconsistencyWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "WantedExt/Biology/PoissonLogConcaveWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Log-concave Poisson count correction"},
+  "WantedExt/Biology/ReferencePanelLDWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/RidgeScreeningInteractionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},
   "WantedExt/Biology/SingleInputUpstreamControllabilityWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Structural controllability with nodal dynamics"},
   "WantedExt/Biology/Static3500KcalPerPoundRuleWanted": {"to": "Biology/biochemistry/metabolism-and-bioenergetics", "title": "Static energy-balance estimates"},
