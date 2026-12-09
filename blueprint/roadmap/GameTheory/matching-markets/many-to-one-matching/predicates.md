@@ -1,6 +1,9 @@
 # Predicates
 
-The refugee-matching predicates, with their defining conditions:
+The refugee-matching predicates for finite families `F`, localities `L` with null locality
+`nullLoc`, and dimensions `D`, where family `f` has size $\mathrm{size}\,f\,d$ and locality `ℓ` has
+capacity $\mathrm{cap}\,\ell\,d$ in dimension `d`, and $\mathrm{endow} : F \to L$ is the endowment;
+the locality priorities `prio` enter no predicate. Their defining conditions:
 - `CanAccommodate ℓ G` iff `∀ d, ((∑ g ∈ G, size g d : ℕ) : WithTop ℕ) ≤ cap ℓ d`:
   summed sizes are at most the capacities in every dimension.
 - `CanAccommodateAlongside ℓ f G` iff `CanAccommodate ℓ (insert f G)`.

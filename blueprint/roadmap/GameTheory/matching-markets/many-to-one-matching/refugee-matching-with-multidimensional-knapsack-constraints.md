@@ -14,16 +14,6 @@ Fix an *endowment*, a matching $\mu^E$. A matching $\mu$ is *individually ration
 
 A matching is *chain-efficient* if it has no Pareto-improving chain, and a mechanism is individually rational or chain-efficient if every matching it selects is.
 
-## Expansion
-
-Statement prerequisites:
-
-None: the model uses only finite sets, integer vectors and strict orders.
-
-Proof prerequisites:
-
-None: a definition has no proof.
-
 ## Sources
 
 - David Delacrétaz, Scott Duke Kominers and Alexander Teytelboym, "Matching mechanisms for refugee resettlement", American Economic Review 113 (2023), 2689–2717, Section II (the model) and Section III.B (endowments, individual rationality, Definitions 1–2); read in the published article. <https://doi.org/10.1257/aer.20210096>

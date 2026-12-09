@@ -41,7 +41,10 @@ def IsStrictOrder (α : Type*) (r : α → α → Prop) : Prop :=
 def IsWeakPref {L : Type*} (pref : L → L → Prop) (ℓ ℓ' : L) : Prop :=
   pref ℓ ℓ' ∨ ℓ = ℓ'
 
-/-- The refugee-matching predicates, with their defining conditions:
+/-- The refugee-matching predicates for finite families `F`, localities `L` with null locality
+`nullLoc`, and dimensions `D`, where family `f` has size $\mathrm{size}\,f\,d$ and locality `ℓ` has
+capacity $\mathrm{cap}\,\ell\,d$ in dimension `d`, and $\mathrm{endow} : F \to L$ is the endowment;
+the locality priorities `prio` enter no predicate. Their defining conditions:
 - `CanAccommodate ℓ G` iff `∀ d, ((∑ g ∈ G, size g d : ℕ) : WithTop ℕ) ≤ cap ℓ d`:
   summed sizes are at most the capacities in every dimension.
 - `CanAccommodateAlongside ℓ f G` iff `CanAccommodate ℓ (insert f G)`.
@@ -164,6 +167,8 @@ Sources: David Delacrétaz, Scott Duke Kominers and Alexander Teytelboym, "Match
 mechanisms for refugee resettlement", American Economic Review 113 (2023), 2689–2717,
 Section II (the model) and Section III.B (endowments, individual rationality,
 Definitions 1–2); read in the published article.
+The source takes every capacity of a locality other than the null locality to be a nonnegative
+integer; allowing `⊤` for such localities generalises it.
 https://doi.org/10.1257/aer.20210096 -/
 def_wanted refugeeMatchingPredicates (F L D : Type*) [Fintype F] [DecidableEq F]
     [Fintype L] [DecidableEq L] [Fintype D] [DecidableEq D]
