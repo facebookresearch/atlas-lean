@@ -8,9 +8,30 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import MathlibExt.Probability.Process.PoissonProcess
+
+/-!
+# Inhomogeneous Poisson processes
+
+## Main results
+
+* `ProbabilityTheory.IsPoissonProcess.timeChange`: deterministic time change of a rate-one
+  Poisson process by the cumulative integral of a nonnegative, locally integrable intensity
+  preserves zero initial counts, almost surely monotone paths, and independent increments,
+  with Poisson increment laws given by differences of cumulative intensities.
+
+## References
+
+* G. Last and M. Penrose, *Lectures on the Poisson Process*, Cambridge University Press
+  (2018),
+  [author version of 21 August 2017](https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf),
+  §7.1, Proposition 7.3, equations (7.5)–(7.6), and Theorem 5.1, applied to the locally finite
+  measure
+  `intensity(u) du`.
+* J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4, for
+  homogeneous Poisson counts.
+-/
 
 @[expose] public section
 
@@ -35,7 +56,7 @@ Source: G. Last and M. Penrose, *Lectures on the Poisson Process*, Cambridge Uni
 
 Source: J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), ch. 4, for
 homogeneous Poisson counts. -/
-theorem_wanted IsPoissonProcess.timeChange
+public theorem IsPoissonProcess.timeChange
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {N : ℝ≥0 → Ω → ℕ}
     (hN : IsPoissonProcess N 1 P) (intensity : ℝ → ℝ)
     (h_nonneg : ∀ u : ℝ, 0 ≤ u → 0 ≤ intensity u)
@@ -49,5 +70,29 @@ theorem_wanted IsPoissonProcess.timeChange
     HasIndepIncrements M P ∧
     ∀ s t : ℝ≥0, s ≤ t →
       HasLaw (fun ω ↦ M t ω - M s ω) (poissonMeasure (Λ t - Λ s)) P
+    := by
+  dsimp only
+  let Λ : ℝ≥0 → ℝ≥0 := fun t ↦
+    ⟨∫ u in (0 : ℝ)..(t : ℝ), intensity u,
+      intervalIntegral.integral_nonneg t.property (fun u hu ↦ h_nonneg u hu.1)⟩
+  have hΛ : Monotone Λ := by
+    intro s t hst
+    change (∫ u in (0 : ℝ)..(s : ℝ), intensity u) ≤
+      ∫ u in (0 : ℝ)..(t : ℝ), intensity u
+    exact intervalIntegral.integral_mono_interval le_rfl s.property hst
+      ((ae_restrict_iff' measurableSet_Ioc).2
+        (Filter.Eventually.of_forall fun u hu ↦ h_nonneg u (le_of_lt hu.1))) (h_int t)
+  have hΛ0 : Λ 0 = 0 := by
+    ext
+    change (∫ u in (0 : ℝ)..0, intensity u) = 0
+    exact intervalIntegral.integral_same
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · change ∀ᵐ ω ∂P, N (Λ 0) ω = 0
+    simpa only [hΛ0] using hN.ae_zero
+  · exact hN.ae_monotone.mono fun ω hω ↦ hω.comp hΛ
+  · intro n t ht
+    exact hN.hasIndepIncrements n (Λ ∘ t) (hΛ.comp ht)
+  · intro s t hst
+    simpa only [one_mul] using hN.hasLaw_sub (hΛ hst)
 
 end ProbabilityTheory
