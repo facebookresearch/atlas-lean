@@ -18,7 +18,7 @@ Nam, Sly and Zhang (2022, abstract and Section 1) recalled that this free Ising 
 
 ## Expansion
 
-Identify the broadcast representation of the free cylinders and verify automorphism invariance. Separate impossibility beyond the threshold from existence at and below it; establish the sharp critical variance and recovery estimates before combining the two directions.
+- Add pages, each with its source (the OpenAI preprint cited below unless noted), for: the failure to be a factor of IID when $\tanh\beta>(d-1)^{-1/2}$ (Nam, Sly and Zhang, abstract); posterior fields along the tree (Section 2); the control of the response row by critical information (Section 3); the infinite innovation equation (Section 4); the comparison of observations with the same innovations (Section 5); cancellation along a path (Section 6); attenuation with dependent path weights (Section 7); critical comparison and recovery (Section 8).
 
 ## Sources
 

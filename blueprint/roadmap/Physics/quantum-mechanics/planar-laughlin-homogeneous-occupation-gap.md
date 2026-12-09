@@ -12,7 +12,7 @@ Lemm, Nachtergaele, Warzel and Young (2026, Section 1) called the question "to p
 
 ## Expansion
 
-Identify the fixed-occupation block and control convergence of every matrix entry; then pass positivity to each finite block, let $\gamma$ increase, and sum the resulting inequalities in the extended nonnegative reals.
+- Add pages, each with its source (the OpenAI preprint cited below), for: the identification of the planar lowest Landau level used there and the convergence of the spherical matrix entries to the planar ones (Section 7); the planar spectral gap (Corollary 7.1).
 
 ## Sources
 

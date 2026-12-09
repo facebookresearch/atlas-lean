@@ -18,7 +18,7 @@ Lemm, Nachtergaele, Warzel and Young (2026, Section 1) called the question "to p
 
 - [Charge–neutral comparison](spherical-laughlin-charge-neutral-gap-comparison.md)
 - [Spherical Laughlin Fock-space operator gap, as a statement](spherical-laughlin-fock-operator-gap.md)
-- [Finite neutral-gap positivity](spherical-laughlin-neutral-gap-positive.md), to guarantee the orthogonal unit sector is nonempty.
+- [Finite neutral-gap positivity](spherical-laughlin-neutral-gap-positive.md)
 
 ## Sources
 

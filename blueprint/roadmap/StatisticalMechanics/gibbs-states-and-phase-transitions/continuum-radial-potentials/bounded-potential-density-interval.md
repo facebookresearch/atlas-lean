@@ -12,11 +12,11 @@ He, Jauslin, Lebowitz and Peled (2026, abstract) proved a phase transition, in d
 
 ## Expansion
 
-Prove existence and positivity of the packing limit and uniform-in-density estimates on an explicit neighborhood of $5p/3$. Separate the free-energy limit from the quantitative slope bounds on both sides of the same critical inverse temperature.
+- Add pages, each with its source (the OpenAI preprint cited below), for: the stable family and its thermodynamic functions (Section 2); occupation bounds and perturbation estimates (Section 3); ideal attraction and supporting slopes (Section 4); the uniform quantitative range estimate (Section 5); the initial triple of pressure slopes (Section 6); the multiscale potential and the canonical singularity (Section 7).
 
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.RadialTransition.densityInterval` in the challenge file [lean/ComparatorChallenges/RadialDensityInterval.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RadialDensityInterval.lean#L57-L67), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/RadialDensityInterval.json), which permits only the axioms propext, Quot.sound and Classical.choice.
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/228.md)
-- Q. He, I. Jauslin, J. Lebowitz and R. Peled, *Liquid–vapor transition in a model of a continuum particle system with finite-range modified Kac pair potential*, Communications in Mathematical Physics 407 (2026), no. 11, <https://doi.org/10.1007/s00220-026-05735-w>: abstract; read in the arXiv version, <https://arxiv.org/abs/2510.24825v1>.
+- Q. He, I. Jauslin, J. Lebowitz and R. Peled, *Liquid–vapor transition in a model of a continuum particle system with finite-range modified Kac pair potential*, Communications in Mathematical Physics 407 (2026), no. 11, 240, <https://doi.org/10.1007/s00220-026-05735-w>: abstract; read in the arXiv version, <https://arxiv.org/abs/2510.24825v1>.
 - OpenAI, *A radial continuum phase transition with algebraic decay* (24 September 2026, released in the openai/math repository), Theorem 1.1, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-radial-continuum-phase-transition-with-algebraic-decay-September-24-2026/paper.pdf). The source is a preprint; no published version is listed.

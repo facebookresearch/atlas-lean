@@ -6,7 +6,7 @@ Lemm, Nachtergaele, Warzel and Young (2026, Section 1) called the question "to p
 
 ## Expansion
 
-Expose the finite interaction matrix estimates and the threshold computation, and prove positivity uniformly over the entire occupation basis rather than just the filling-one-third sector. Do not assert that the strict spherical range includes the endpoint.
+- Add pages, each with its source (the OpenAI preprint cited below), for: the exterior-algebra form of the square of the interaction (Section 2); the spin coefficients and their limits (Section 3); the rotational averages of explicit squares and the three-body comparison (Section 4); the relative error bound for finite spheres (Section 5); the tail estimate (Section 6).
 
 ## Sources
 

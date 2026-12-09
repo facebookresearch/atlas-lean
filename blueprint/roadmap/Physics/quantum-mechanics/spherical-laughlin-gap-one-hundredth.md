@@ -12,7 +12,7 @@ Lemm, Nachtergaele, Warzel and Young (2026, Section 1) called the question "to p
 
 ## Proof depends on
 
-- [Spherical Laughlin gap bound with coefficient one twenty-fifth, as a statement](spherical-laughlin-gap-one-twenty-fifth.md), which implies the weaker bound by nonnegativity of squared distance.
+- [Spherical Laughlin gap bound with coefficient one twenty-fifth, as a statement](spherical-laughlin-gap-one-twenty-fifth.md).
 
 ## Sources
 

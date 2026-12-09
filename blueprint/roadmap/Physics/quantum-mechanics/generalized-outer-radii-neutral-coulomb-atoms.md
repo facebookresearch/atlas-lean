@@ -6,7 +6,7 @@ In Hartree–Fock theory, Solovej (2003, Theorem 1.5) proved that the upper and 
 
 ## Expansion
 
-Derive the normalization and monotonicity of the exterior mass function and characterize the radius infimum. Use both sides of the exterior mass comparison for each ground-state choice, preserving the order of the charge and exterior-mass limits.
+- Add pages, each with its source (the OpenAI preprint cited below), for: the conditional screening inputs (Section 2); the retained data on expanding annuli (Section 3); the unique neutral limiting profile (Section 4); the expected electron tails and the radius limits (Section 5).
 
 ## Sources
 
