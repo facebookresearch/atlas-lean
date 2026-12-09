@@ -92466,6 +92466,7 @@
 "MathlibExt.Analysis.DirichletSpacePolynomialDensityWanted.conjecture": "2cd0aa3a4e4d3684",
 "MathlibExt.Analysis.DirichletSpacePolynomialDensityWanted.conjecture_holds": "88587408ccce32a8",
 "MathlibExt.Analysis.DirichletSpacePolynomialDensityWanted.polyTimes": "03d9879ac1a71ea2",
+"MathlibExt.Analysis.DiscreteLyapunovEquationWanted.discrete_lyapunov_equation": "c5e834e28c26252e",
 "MathlibExt.Analysis.DiscreteQuadraticCarlesonAIMAnalysisProblem67Wanted.discreteQuadraticCarleson": "8d9b11bb104545d2",
 "MathlibExt.Analysis.DiscreteQuadraticCarlesonAIMAnalysisProblem67Wanted.discreteQuadraticCarleson_holds": "8eb7d9e64b73bc6d",
 "MathlibExt.Analysis.DiscreteQuadraticCarlesonAIMAnalysisProblem67Wanted.quadraticModulatedHilbert": "27e2f10f9f1ffe4a",
