@@ -19,19 +19,26 @@ import PhyslibExt.EarthScience.BernoulliStreamline
 
 The module `PhyslibExt.EarthScience.PitotStaticSpeed` proves
 `PhyslibExt.Physics.ideal_incompressible_pitot_static_speed`.
+
+## i. Overview
+
 It compares the conserved Bernoulli head at a reference point with its limit
 along a stagnating sequence on the same streamline. Positive constant density,
 nonnegative reference speed, the open preconnected streamline and Euler hypotheses,
 and the pressure, speed and equal-potential limits yield the pressure identity and
 speed formula.
 
-## Main results
+## ii. Key results
 
 - `PhyslibExt.Physics.ideal_incompressible_pitot_static_speed`:
   the pressure identity, square-root formula, nonnegative pressure difference,
   uniqueness among nonnegative speeds, and the equivalence of zero speed and equal pressures.
 
-## References
+## iii. Table of contents
+
+- A. Pitot-static speed
+
+## iv. References
 
 Source: MIT OpenCourseWare, *Unified Engineering*, Fluids Lab 1 lecture notes (2005),
 “Bernoulli Equation”, “Pitot-Static Tube”, and “Airspeed Measurement”:
@@ -41,6 +48,8 @@ https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spri
 public section
 
 namespace PhyslibExt.Physics
+
+/-! ## A. Pitot-static speed -/
 
 /-- Ideal incompressible Pitot-static speed. A steady inviscid flow of constant density
 `ρ > 0` satisfies the streamline hypotheses of `EarthScience.bernoulli_along_streamline`.
@@ -56,7 +65,8 @@ the stagnation state, which need not be attained inside the open parameter set.
 
 Source: MIT OpenCourseWare, *Unified Engineering*, Fluids Lab 1 lecture notes (2005),
 “Bernoulli Equation”, “Pitot-Static Tube”, and “Airspeed Measurement”:
-https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/122da0ffdc4a15d958685358dde118f3_sp7_notes.pdf -/
+https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/122da0ffdc4a15d958685358dde118f3_sp7_notes.pdf
+The pressure measurement follows MIT Fluids Lab 1; the sequential-limit form is derived. -/
 public theorem ideal_incompressible_pitot_static_speed
     (u : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (P Φ : EuclideanSpace ℝ (Fin 3) → ℝ) (ρ V p p₀ : ℝ)
