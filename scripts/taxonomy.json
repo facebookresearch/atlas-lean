@@ -25408,6 +25408,7 @@
   "WantedExt/AlgebraicGeometry/EllipticCurve/OneThirdFamilyWanted": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Supersingular elliptic curves"},
   "WantedExt/AlgebraicGeometry/EllipticCurve/WaterhouseTracesWanted": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Point counts and Frobenius traces"},
   "WantedExt/AlgebraicGeometry/EssentialDimensionSymmetricWanted": {"to": "FieldTheory/galois-theory", "title": "Essential dimension of symmetric groups"},
+  "WantedExt/AlgebraicGeometry/ExtendedAmitsurWanted": {"to": "AlgebraicGeometry/algebraic-stacks", "title": "Flat topologies and descent theory", "folder": "flat-descent"},
   "WantedExt/AlgebraicGeometry/FaltingsHeightWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Stable Faltings height"},
   "WantedExt/AlgebraicGeometry/FaltingsWanted": {"to": "AlgebraicGeometry/arithmetic-geometry", "title": "Faltings's theorem"},
   "WantedExt/AlgebraicGeometry/FiniteEtaleSepClosedWanted": {"to": "AlgebraicGeometry/grothendieck-topologies", "title": "The étale fundamental group and first étale cohomology"},
