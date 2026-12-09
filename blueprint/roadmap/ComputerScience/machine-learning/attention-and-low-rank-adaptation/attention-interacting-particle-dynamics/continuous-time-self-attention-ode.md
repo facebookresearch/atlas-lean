@@ -10,7 +10,7 @@ $$
 A_{ij}(x) = \frac{e^{\beta \langle Q x_i, K x_j \rangle}}{Z_{\beta, i}(x)}, \qquad Z_{\beta, i}(x) = \sum_{k=1}^{n} e^{\beta \langle Q x_i, K x_k \rangle}.
 $$
 
-Since each exponential term is strictly positive and $n \ge 2$, the denominator satisfies $Z_{\beta, i}(x) \ge n e^{-\beta \|Q\|_2 \|K\|_2} > 0$ on $(\mathbb{S}^{d-1})^n$.
+The partition function $Z_{\beta, i}(x)$ is positive.
 
 The **continuous-time self-attention (SA) ODE** on $(\mathbb{S}^{d-1})^n$ is
 
@@ -36,5 +36,5 @@ $$
 
 ## Sources
 
-- B. Geshkovski, C. Letrouit, Y. Polyanskiy, and P. Rigollet, *A mathematical perspective on transformers*, Bulletin of the American Mathematical Society 62(3) (2025), 427–479, Section 2.1 (SA and USA systems on the unit sphere). <https://doi.org/10.1090/bull/1863>
+- B. Geshkovski, C. Letrouit, Y. Polyanskiy, and P. Rigollet, *A mathematical perspective on transformers*, Bulletin of the American Mathematical Society 62(3) (2025), 427–479, Section 2.2 (SA) and Section 3.3 (USA). <https://doi.org/10.1090/bull/1863>
 - B. Geshkovski, C. Letrouit, Y. Polyanskiy, and P. Rigollet, *The emergence of clusters in self-attention dynamics*, Advances in Neural Information Processing Systems 36 (NeurIPS 2023), Section 2. <https://proceedings.neurips.cc/paper_files/paper/2023/hash/b2b3e1d9840eba17ad9bbf073e009afe-Abstract-Conference.html>

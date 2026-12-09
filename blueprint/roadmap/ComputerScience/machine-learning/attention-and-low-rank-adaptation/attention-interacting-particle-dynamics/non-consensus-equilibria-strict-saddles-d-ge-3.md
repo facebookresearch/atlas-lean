@@ -20,4 +20,4 @@ Let $d \ge 3$, $n \ge 2$, and $\beta \ge 0$. Consider the identity-value USA gra
 
 ## Sources
 
-- B. Geshkovski, C. Letrouit, Y. Polyanskiy, and P. Rigollet, *A mathematical perspective on transformers*, Bulletin of the American Mathematical Society 62(3) (2025), 427–479, Section 6, Theorem 6.1 and Proposition 6.2. <https://doi.org/10.1090/bull/1863>
+- B. Geshkovski, C. Letrouit, Y. Polyanskiy, and P. Rigollet, *A mathematical perspective on transformers*, Bulletin of the American Mathematical Society 62(3) (2025), 427–479, Section 6, Section 6, Theorem 6.1. <https://doi.org/10.1090/bull/1863>

@@ -28,5 +28,4 @@ When $G$ is the complete directed graph with self-loops ($N(i) = [n]$), this red
 
 ## Sources
 
-- B. Geshkovski, C. Letrouit, Y. Polyanskiy, and P. Rigollet, *A mathematical perspective on transformers*, Bulletin of the American Mathematical Society 62(3) (2025), 427–479, Section 7.3 (causal masking). <https://doi.org/10.1090/bull/1863>
-- N. Karagodin, B. Geshkovski, Y. Polyanskiy, and P. Rigollet, *Clustering in causal attention masking*, Advances in Neural Information Processing Systems 37 (NeurIPS 2024), Section 2. <https://doi.org/10.52202/079017-3673>
+- N. Karagodin, Y. Polyanskiy, and P. Rigollet, *Clustering in causal attention masking*, Advances in Neural Information Processing Systems 37 (NeurIPS 2024), Section 2 (causal self-attention ODE). <https://doi.org/10.52202/079017-3673>

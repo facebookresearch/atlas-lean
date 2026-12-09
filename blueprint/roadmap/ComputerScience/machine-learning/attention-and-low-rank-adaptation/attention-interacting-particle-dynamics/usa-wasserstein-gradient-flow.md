@@ -2,11 +2,11 @@
 
 For identity-value projections, the mean-field continuity equation of unnormalized self-attention is the spherical Wasserstein-2 gradient ascent flow of the interaction energy $\mathcal{E}_\beta$, along which $\mathcal{E}_\beta(\mu_t)$ increases monotonically.
 
-Let $d \ge 2$ and $\beta \ge 0$. Consider a weak solution $t \mapsto \mu_t \in \mathcal{P}(\mathbb{S}^{d-1})$ of the unnormalized self-attention continuity equation $\partial_t \mu_t + \operatorname{div}_{\mathbb{S}^{d-1}}(\mu_t \mathcal{X}_{\mathrm{USA}}[\mu_t]) = 0$ on $[0, T]$.
+Let $d \ge 2$ and $\beta > 0$. Consider a weak solution $t \mapsto \mu_t \in \mathcal{P}(\mathbb{S}^{d-1})$ of the unnormalized self-attention continuity equation $\partial_t \mu_t + \operatorname{div}_{\mathbb{S}^{d-1}}(\mu_t \mathcal{X}_{\mathrm{USA}}[\mu_t]) = 0$ on $[0, T]$.
 
 Then:
 
-1. **Gradient-flow representation.** For every $\mu \in \mathcal{P}(\mathbb{S}^{d-1})$ and $x \in \mathbb{S}^{d-1}$, the first variation of $\mathcal{E}_\beta$ at $\mu$ is $\frac{\delta \mathcal{E}_\beta}{\delta \mu}[\mu](x) = \frac{1}{\beta} \int_{\mathbb{S}^{d-1}} e^{\beta \langle x, y \rangle}\, d\mu(y)$ (for $\beta > 0$, and $\int_{\mathbb{S}^{d-1}} \langle x, y \rangle\, d\mu(y)$ for $\beta = 0$), whose Riemannian gradient on $\mathbb{S}^{d-1}$ equals the USA velocity field:
+1. **Gradient-flow representation.** For every $\mu \in \mathcal{P}(\mathbb{S}^{d-1})$ and $x \in \mathbb{S}^{d-1}$, the first variation of $\mathcal{E}_\beta$ at $\mu$ is $\frac{\delta \mathcal{E}_\beta}{\delta \mu}[\mu](x) = \frac{1}{\beta} \int_{\mathbb{S}^{d-1}} e^{\beta \langle x, y \rangle}\, d\mu(y)$, whose Riemannian gradient on $\mathbb{S}^{d-1}$ equals the USA velocity field:
 
 $$
 \nabla_{\mathbb{S}^{d-1}} \frac{\delta \mathcal{E}_\beta}{\delta \mu}[\mu](x) = \mathbf{P}_{x^\perp}\!\left(\int_{\mathbb{S}^{d-1}} e^{\beta \langle x, y \rangle}\, y\, d\mu(y)\right) = \mathcal{X}_{\mathrm{USA}}[\mu](x).
@@ -40,4 +40,4 @@ with equality if and only if $\mathcal{X}_{\mathrm{USA}}[\mu_t](x) = 0$ for $\mu
 
 ## Sources
 
-- B. Geshkovski, C. Letrouit, Y. Polyanskiy, and P. Rigollet, *A mathematical perspective on transformers*, Bulletin of the American Mathematical Society 62(3) (2025), 427–479, Section 3.1 (Wasserstein gradient-flow structure of USA). <https://doi.org/10.1090/bull/1863>
+- B. Geshkovski, C. Letrouit, Y. Polyanskiy, and P. Rigollet, *A mathematical perspective on transformers*, Bulletin of the American Mathematical Society 62(3) (2025), 427–479, Section 3.3, Lemmas 3.6–3.7 (Wasserstein gradient-flow structure of USA). <https://doi.org/10.1090/bull/1863>
