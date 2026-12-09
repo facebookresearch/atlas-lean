@@ -19,4 +19,4 @@ and $\sqrt{N+1}$ is the smallest constant for which this holds for all pairs. No
 
 ## Sources
 
-- A. Monod, B. Lin, R. Yoshida and Q. Kang, "Tropical Geometry of Phylogenetic Tree Space: A Statistical Perspective", arXiv:1805.12400 (2018), <https://doi.org/10.48550/arXiv.1805.12400>. Theorem 11 (stability), Definition 7 (tropical metric), Definition 9 (palm tree space), Theorem 19, Propositions 21–22. Published version: Vietnam Journal of Mathematics (2026), <https://doi.org/10.1007/s10013-026-00795-w>.
+- A. Monod, B. Lin, R. Yoshida and Q. Kang, "Tropical Geometry of Phylogenetic Tree Space: A Statistical Perspective", arXiv:1805.12400 (2018), <https://doi.org/10.48550/arXiv.1805.12400>. Theorem 11 (stability), Definition 7 (tropical metric), Definition 9 (palm tree space). Published version: Vietnam Journal of Mathematics (2026), <https://doi.org/10.1007/s10013-026-00795-w>.
