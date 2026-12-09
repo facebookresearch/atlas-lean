@@ -28690,6 +28690,7 @@
   "WantedExt/Dynamics/RationalKroneckerCharacteristicFactorsAMR47Problem0016Wanted": {"to": "Dynamics/ergodic-theory", "title": "Multiple ergodic averages and recurrence"},
   "WantedExt/Dynamics/RealQuadraticJuliaLocallyConnectedAMR52Problem0038Wanted": {"to": "Dynamics/complex-dynamics", "title": "Quadratic Julia sets"},
   "WantedExt/Dynamics/RepellingPeriodicPointsProjectiveSpaceAMR119Problem0065Wanted": {"to": "Dynamics/complex-dynamics", "title": "Holomorphic dynamics on projective space"},
+  "WantedExt/Dynamics/SharkovskyOrderWanted": {"to": "Dynamics/smooth-dynamics", "title": "Bifurcations and chaotic attractors"},
   "WantedExt/Dynamics/SiegelJuliaLocallyConnectedAMR52Problem0034Wanted": {"to": "Dynamics/complex-dynamics", "title": "Indifferent fixed points of quadratic polynomials"},
   "WantedExt/Dynamics/SimplicityConjectureWanted": {"to": "Dynamics/low-dimensional-dynamics", "title": "Simplicity conjecture"},
   "WantedExt/Dynamics/SimultaneouslyPCFPlaneCurvesAIMDynamicalSystemsProblem79Wanted": {"to": "Dynamics/complex-dynamics", "title": "Postcritically finite maps"},
