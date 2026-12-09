@@ -29,10 +29,10 @@ behaves as type `z` (`expectedPartner`).
 
 ## Main results
 
-* `signal_strictMonoOn`: for `n ≥ 2`, `f_(i,m)` is the density of the `i`-th lowest of `m` draws,
-  the expected order statistics are strictly increasing, `C(n - 1, i - 1) F(z)^(i - 1)
-  (1 - F(z))^(n - i)` is the probability that `i - 1` of `n - 1` draws are below `z`, `β` and `γ`
-  are strictly increasing, and `β(x) = x Q(x) - ∫_0^x Q` (and likewise for `γ`).
+* `signal_strictMonoOn_and_eq_sub`: for `n ≥ 2`, `f_(i,m)` is the density of the `i`-th lowest
+  of `m` draws, the expected order statistics are strictly increasing, `C(n - 1, i - 1)
+  F(z)^(i - 1) (1 - F(z))^(n - i)` is the probability that `i - 1` of `n - 1` draws are below `z`,
+  `β` and `γ` are strictly increasing, and `β(x) = x Q(x) - ∫_0^x Q` (and likewise for `γ`).
 
 ## Implementation notes
 
@@ -99,33 +99,6 @@ section OrderStatistics
 
 variable {m : ℕ}
 
--- The weak-count criterion for `orderStatistic` (main's is private).
-private theorem orderStatistic_le_iff' (x : Fin m → ℝ) (i : Fin m) (t : ℝ) :
-    orderStatistic x i ≤ t ↔ (i : ℕ) + 1 ≤ (univ.filter fun j => x j ≤ t).card := by
-  have hcard : (univ.filter fun j => x j ≤ t).card =
-      (univ.filter fun j => orderStatistic x j ≤ t).card :=
-    card_equiv (Tuple.sort x).symm fun _ => by
-      simp only [mem_filter, mem_univ, true_and]
-      simp only [orderStatistic, Equiv.apply_symm_apply]
-  rw [hcard, Nat.succ_le_iff]
-  exact (Tuple.lt_card_le_iff_apply_le_of_monotone (monotone_orderStatistic x)).symm
-
--- Order statistics are measurable (main's proof is private).
-private theorem measurable_orderStatistic' (i : Fin m) :
-    Measurable fun x : Fin m → ℝ => orderStatistic x i := by
-  refine measurable_of_Iic fun t => ?_
-  have hm : Measurable fun x : Fin m → ℝ => (univ.filter fun j => x j ≤ t).card := by
-    simp_rw [card_filter]
-    exact Finset.measurable_sum _ fun j _ =>
-      Measurable.ite (measurableSet_le (measurable_pi_apply j) measurable_const)
-        measurable_const measurable_const
-  have hset : (fun x : Fin m → ℝ => orderStatistic x i) ⁻¹' Set.Iic t =
-      (fun x : Fin m → ℝ => (univ.filter fun j => x j ≤ t).card) ⁻¹' Set.Ici ((i : ℕ) + 1) := by
-    ext x
-    simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_Ici, orderStatistic_le_iff']
-  rw [hset]
-  exact hm measurableSet_Ici
-
 private theorem abs_orderStatistic_le (x : Fin m → ℝ) (i : Fin m) :
     |orderStatistic x i| ≤ ∑ j, |x j| :=
   single_le_sum (f := fun j => |x j|) (fun _ _ => abs_nonneg _) (mem_univ (Tuple.sort x i))
@@ -149,7 +122,7 @@ private theorem integrable_orderStatistic (μ : Measure ℝ) [IsProbabilityMeasu
     fun j => ((measurePreserving_eval (fun _ : Fin m => μ) j).integrable_comp
       hμ.abs.aestronglyMeasurable).2 hμ.abs
   refine Integrable.mono' (integrable_finsetSum univ fun j _ => hcoord j)
-    (measurable_orderStatistic' i).aestronglyMeasurable (Eventually.of_forall fun x => ?_)
+    (measurable_orderStatistic i).aestronglyMeasurable (Eventually.of_forall fun x => ?_)
   rw [Real.norm_eq_abs]
   exact abs_orderStatistic_le x i
 
@@ -310,15 +283,11 @@ end Side
 
 /-! ### Rank probabilities and the expected partner -/
 
-private theorem binomTail_sub_succ {m k : ℕ} (hk : k ≤ m) (p : ℝ) :
-    binomTail m k p - binomTail m (k + 1) p = (m.choose k : ℝ) * p ^ k * (1 - p) ^ (m - k) := by
-  rw [binomTail, binomTail, ← insert_Icc_add_one_left_eq_Icc hk,
-    sum_insert (by simp), add_sub_cancel_right]
-
 private theorem rankProb_eq {n i : ℕ} (hi : 1 ≤ i) (hin : i ≤ n) (p : ℝ) :
     rankProb n i p = binomTail (n - 1) (i - 1) p - binomTail (n - 1) i p := by
   rw [show binomTail (n - 1) i p = binomTail (n - 1) (i - 1 + 1) p by rw [Nat.sub_add_cancel hi],
-    binomTail_sub_succ (by omega), rankProb, show n - 1 - (i - 1) = n - i by omega]
+    binomTail_eq_mass_add_of_le (show i - 1 ≤ n - 1 by omega) p, add_sub_cancel_right, rankProb,
+    show n - 1 - (i - 1) = n - i by omega]
 
 -- Summation by parts: with `a 0 = 0`,
 -- `∑_{i=1}^{M+1} (a (i - 1) - a i) e i + a (M + 1) e (M + 2)
@@ -570,7 +539,7 @@ item 1), Section 3.1 (the probabilities `F_i^n(s)` of the ranks, item 3), Propos
 equation (1) (item 4) and Appendix B, the proof of Proposition 1 (the strict increase of `β`
 and the integration by parts of item 5), for `k = n`; derived here: item 2, from the absence of
 ties, where the source orders the order statistics stochastically (Theorem A3). -/
-theorem signal_strictMonoOn (C : AdmissibleMatchingContest) (hn : 2 ≤ C.val.n) :
+theorem signal_strictMonoOn_and_eq_sub (C : AdmissibleMatchingContest) (hn : 2 ≤ C.val.n) :
     (∀ (m : ℕ) (i : Fin m), ∀ x ∈ interiorF C.val,
       HasDerivAt (fun t => (Measure.pi fun _ : Fin m => C.val.F.measure).real
         {y | orderStatistic y i ≤ t}) (orderStatDensity C.val.F C.val.f m ((i : ℕ) + 1) x) x) ∧
