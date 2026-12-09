@@ -16,7 +16,8 @@ import Mathlib.Tactic.NormNum
 # Tests for Laplacian dynamics and matrix-tree steady states
 
 An asymmetric two-state chain has a nonconstant mass-conserving trajectory. A directed
-three-cycle has no reverse edges. Two parallel reversible pairs give the same path weight.
+three-cycle has no reverse edges, and spanning in-trees witness its strong connectivity.
+Two parallel reversible pairs give the same path weight.
 A reducible chain has a transient vertex, a two-state terminal component, and a singleton
 terminal component; a signed stationary vector exercises both terminal restrictions.
 
@@ -124,6 +125,49 @@ example : (∀ j, ∃ t, IsInTree j t ∧ ∀ i, i ≠ j → 0 < rateMatrix cycl
 
 example : cycleRates 0 1 = 1 ∧ cycleRates 1 0 = 0 := by
   norm_num [cycleRates]
+
+example : IsIrreducible (rateMatrix cycleRates) := by
+  have h := (laplacian_dynamics_matrix_tree_steady_states.{0, 0}
+    0 cycleRates cycleDiag cycleNonneg).2.2.2.1
+  apply h.mpr
+  intro j
+  fin_cases j
+  · refine ⟨![0, 2, 0], ⟨?_, ?_⟩, ?_⟩
+    · simp
+    · intro i
+      fin_cases i
+      · exact ⟨0, rfl⟩
+      · exact ⟨2, by decide⟩
+      · exact ⟨1, by decide⟩
+    · intro i hi
+      fin_cases i
+      · exact (hi rfl).elim
+      · norm_num [rateMatrix, cycleRates]
+      · norm_num [rateMatrix, cycleRates]
+  · refine ⟨![1, 1, 0], ⟨?_, ?_⟩, ?_⟩
+    · simp
+    · intro i
+      fin_cases i
+      · exact ⟨1, by decide⟩
+      · exact ⟨0, rfl⟩
+      · exact ⟨2, by decide⟩
+    · intro i hi
+      fin_cases i
+      · norm_num [rateMatrix, cycleRates]
+      · exact (hi rfl).elim
+      · norm_num [rateMatrix, cycleRates]
+  · refine ⟨![1, 2, 2], ⟨?_, ?_⟩, ?_⟩
+    · simp
+    · intro i
+      fin_cases i
+      · exact ⟨2, by decide⟩
+      · exact ⟨1, by decide⟩
+      · exact ⟨0, rfl⟩
+    · intro i hi
+      fin_cases i
+      · norm_num [rateMatrix, cycleRates]
+      · norm_num [rateMatrix, cycleRates]
+      · exact (hi rfl).elim
 
 private def edgeSrc : Fin 4 → Fin 2 := ![0, 1, 0, 1]
 private def edgeTgt : Fin 4 → Fin 2 := ![1, 0, 1, 0]

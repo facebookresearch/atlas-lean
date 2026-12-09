@@ -33,16 +33,6 @@ open Matrix Finset
 open MathlibExt.Biology.Dynamics.SystemsBiology
 open scoped BigOperators
 
-/-- The Laplacian is the transpose of the rate matrix: `𝓛(G) = Qᵀ`, so `𝓛(G) u = 0` is
-`u Q = 0`. -/
-theorem laplacian_eq_transpose_rateMatrix {V : Type*} [Fintype V] [DecidableEq V]
-    (W : V → V → ℝ) : laplacian W = (rateMatrix W)ᵀ := by
-  ext j i
-  by_cases h : j = i
-  · subst h
-    simp [laplacian, rateMatrix]
-  · simp [laplacian, rateMatrix, h, Ne.symm h]
-
 /-- Every positive-rate edge has a positive-rate reverse edge. -/
 def Reversible {V : Type*} (W : V → V → ℝ) : Prop :=
   ∀ i j, 0 < W i j → 0 < W j i
