@@ -34,12 +34,7 @@ and $\mu^\varepsilon \to \mu^0$ uniformly on $\overline{\Omega} \times [0, T]$ (
 
 ## Expansion
 
-A complete breakdown of this frontier node should separate the following sub-results:
-
-1. Formal matched asymptotic expansion of $(u^\varepsilon, \mu^\varepsilon)$ in inner stretched coordinates $z = d_{\Gamma_t}(x)/\varepsilon$ and outer coordinates, deriving the Gibbs–Thomson factor $c_0/2$ and flux-jump factor $1/2$ (Pego 1989).
-2. Spectral lower bound for the linearized Cahn–Hilliard operator $-\Delta(-\varepsilon\Delta + \varepsilon^{-1}F''(u^A))$ around a high-order approximate solution $u^A$ (Chen 1994; Alikakos–Bates–Chen 1994).
-3. Nonlinear $H^{-1}$/$L^2$ energy and Gronwall stability closing the error estimate $\|u^\varepsilon - u^A\| = O(\varepsilon^k)$ on $[0, T]$.
-4. Global-in-time varifold weak convergence past interface singularities (Chen 1996).
+Add pages, each with its source (Pego 1989; Chen 1994; Alikakos–Bates–Chen 1994; Chen 1996), for: the matched asymptotic expansion giving the Mullins–Sekerka problem; the spectral lower bound for the linearized Cahn–Hilliard operator; the error estimate for the approximate solution on $[0, T]$; and the global-in-time varifold convergence.
 
 ## Sources
 
