@@ -11,11 +11,11 @@ Hence $\|f(v)\|^2$ lies within a factor $1 \pm \varepsilon$ of $\|v\|^2$, except
 **Proof.** By rotation invariance, assume $\|v\| = 1$. Then the distribution of $\|f(v)\|^2 \cdot k/d$ equals that of $L = Y_1^2 + \cdots + Y_k^2$ for a uniformly random unit vector $Y \in S^{d-1}$, whose mean is $\mu = k/d$. Represent $Y = X/\|X\|$ with $X$ a standard Gaussian vector. Then the moment-generating-function method gives
 $\Pr[L \le \beta k/d] \le \exp\bigl(\tfrac{k}{2}(1 - \beta + \ln\beta)\bigr)$ for $\beta < 1$, and the same bound for $\Pr[L \ge \beta k/d]$ when $\beta > 1$. Taking $\beta = 1 \mp \varepsilon$ and using $\ln(1 - x) \le -x - x^2/2$ and $\ln(1 + x) \le x - x^2/2 + x^3/3$ gives the two bounds.
 
-**Corollary.** Apply the theorem to the $\binom{N}{2}$ difference vectors of an $N$-point set and take a union bound. If $k \ge 4(\varepsilon^2/2 - \varepsilon^3/3)^{-1}\ln N$, then $f$ preserves all pairwise squared distances within $1 \pm \varepsilon$ with positive probability, indeed with probability at least $1/N$. This is the [Johnson–Lindenstrauss lemma](../../../Geometry/metric-geometry/johnson-lindenstrauss.md).
+**Corollary.** Apply the theorem to the $\binom{N}{2}$ difference vectors of an $N$-point set and take a union bound. If $k \ge 4(\varepsilon^2/2 - \varepsilon^3/3)^{-1}\ln N$, then $f$ preserves all pairwise squared distances within $1 \pm \varepsilon$ with positive probability, indeed with probability at least $1/N$. This is the [Johnson–Lindenstrauss lemma](../../../Geometry/metric-geometry/metric-embeddings/johnson-lindenstrauss.md).
 
 ## Background
 
-- [Johnson–Lindenstrauss lemma](../../../Geometry/metric-geometry/johnson-lindenstrauss.md)
+- [Johnson–Lindenstrauss lemma](../../../Geometry/metric-geometry/metric-embeddings/johnson-lindenstrauss.md)
 
 ## Sources
 

@@ -8,7 +8,7 @@ with $\partial_\alpha X \times \partial_\beta X \ne 0$ off a null set. Let $G = 
 
 $$\partial_t u + \nabla_{\Omega(t)} \cdot (Q u) = \delta_1 \nabla^2_{\Omega(t)} u + f(u, v), \qquad \partial_t v + \nabla_{\Omega(t)} \cdot (Q v) = \delta_2 \nabla^2_{\Omega(t)} v + g(u, v),$$
 
-where $\nabla^2_{\Omega(t)}$ is the [Laplace–Beltrami operator](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md) of $\Omega(t)$. Where $\Omega(t)$ has a boundary, both species satisfy zero conormal flux,
+where $\nabla^2_{\Omega(t)}$ is the [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md) of $\Omega(t)$. Where $\Omega(t)$ has a boundary, both species satisfy zero conormal flux,
 
 $$\mathbf n_\partial \cdot \nabla_{\Omega(t)} u = 0, \qquad \mathbf n_\partial \cdot \nabla_{\Omega(t)} v = 0 \qquad \text{on } \partial\Omega(t),$$
 
@@ -50,7 +50,7 @@ Reynolds' transport theorem for a material area element $\hat\Omega(t)$ of the s
 
 Statement prerequisites:
 
-- [Laplace–Beltrami operator](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
+- [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 
 Proof prerequisites:
 
