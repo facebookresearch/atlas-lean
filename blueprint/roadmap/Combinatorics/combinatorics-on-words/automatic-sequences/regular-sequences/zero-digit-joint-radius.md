@@ -15,10 +15,8 @@ Here the joint spectral radius is the limit of the $s$th roots of the maximum no
 
 ## Proof depends on
 
-## Proof outline
-
-A word of $s\ge 1$ nonzero digits represents an integer $n$ between $K^{s-1}$ and $K^s-1$. Every length-$s$ product of the nonzero-digit generators occurs this way, and any product using digit zero vanishes. Thus the length-$s$ maximum is also the maximum of $\|F(n)\|$ on this interval. A bound of order $n^{\log_K b+\varepsilon}$ there is equivalent, up to constants independent of $s$, to one of order $(bK^\varepsilon)^s$. Taking $s$th roots and letting $\varepsilon$ tend to zero gives the threshold. Conversely a spectral radius at most $b$ puts these roots eventually below $bK^\varepsilon$ for each $\varepsilon>0$.
+None.
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), Proposition 3.6 (upper-bound criterion) and Corollary G with their proofs.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), Proposition 3.6 (upper-bound criterion) and Corollary G with their proofs.

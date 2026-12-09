@@ -10,10 +10,6 @@ Fix $k\ge 2$ and a subring $S$ of the real algebraic numbers. Given finite linea
 
 - [Regular sequences have linear representations](has-klinear-representation-2.md)
 
-## Proof outline
-
-For the sum, take the direct sum of the two digit matrices at each digit, concatenate the initial rows, and stack the final columns. For the product, take the tensor product of the two representations: multiplying the digit matrices in order gives the tensor product of the two digit products. Contracting with the tensor-product row and column then gives $a(n)b(n)$. The constructions use only arithmetic in $S$.
-
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §§1.4–1.5, closure theorem, parts (a) and (b).
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §§1.4–1.5, closure theorem, parts (a) and (b).

@@ -24,4 +24,4 @@ Given $p$, multiply its digit-count sequence $q_p$ by $h+1$, where $h$ is the no
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), Corollary C and its proof, using Remark 3.1.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), Corollary C and its proof, using Remark 3.1.
