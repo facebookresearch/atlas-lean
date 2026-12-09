@@ -6,8 +6,6 @@ There exist universal constants $k \in \mathbb{N}$ and $\varepsilon > 0$ such th
 
 $$\kappa(G, S) \ge \varepsilon.$$
 
-Consequently, across all non-Suzuki non-abelian finite simple groups, these Cayley graphs have degree at most $k$ and uniform one-sided normalized spectral gap at least $\varepsilon^2 / (2k) > 0$.
-
 ## Depends on
 
 - [Kazhdan constant of a finite group with respect to a subset](kazhdan-constant-of-a-finite-group.md)

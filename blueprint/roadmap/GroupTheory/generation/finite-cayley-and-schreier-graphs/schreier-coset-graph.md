@@ -11,7 +11,7 @@ Unlike simple Cayley graphs, $\mathrm{Sch}(G, H, S)$ retains self-loops whenever
 
 ## Depends on
 
-None.
+- [Subgroup](../../group-basics/subgroup.md)
 
 ## Proof depends on
 

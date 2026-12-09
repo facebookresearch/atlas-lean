@@ -6,8 +6,6 @@ For every real $\delta \in (0, 1)$, there exists a constant $c(\delta) > 0$ (dep
 
 $$\mathbb{E}\bigl[\lambda(X(G, S))\bigr] \le 1 - \delta.$$
 
-In particular, for every $\delta' \in (0, \delta)$, Markov's inequality yields $\mathbb{P}[\lambda(X(G, S)) \le 1 - \delta'] \ge (\delta - \delta')/(1 - \delta') > 0$, uniformly over all finite groups.
-
 ## Depends on
 
 - [Spectral expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-spectral-expander.md)

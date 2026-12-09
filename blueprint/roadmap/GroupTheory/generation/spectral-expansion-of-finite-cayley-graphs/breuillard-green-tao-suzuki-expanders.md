@@ -6,8 +6,6 @@ There exist universal constants $k \in \mathbb{N}$ and $\varepsilon > 0$ such th
 
 $$\kappa\bigl(\mathrm{Sz}(2^{2m+1}), S\bigr) \ge \varepsilon.$$
 
-Equivalently, the Cayley graphs $\mathrm{Cay}(\mathrm{Sz}(2^{2m+1}), S_m)$ ($m \ge 1$) have degree at most $k$ and uniform one-sided normalized spectral gap at least $\varepsilon^2 / (2k) > 0$.
-
 ## Depends on
 
 - [Kazhdan constant of a finite group with respect to a subset](kazhdan-constant-of-a-finite-group.md)
