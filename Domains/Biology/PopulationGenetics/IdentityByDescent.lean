@@ -34,7 +34,7 @@ pp. 162–163, https://doi.org/10.1007/978-0-387-78168-6.
 
 @[expose] public section
 
-namespace Domains.Biology.IdentityByDescent
+namespace WantedExt.Biology.IdentityByDescentWanted
 
 private theorem root_properties (q : ℝ) (hq : 0 < q) :
     let s := Real.sqrt (8 * q + 4 * q ^ 2)
@@ -172,4 +172,4 @@ public theorem identityByDescent_eq (N : ℤ) (μ ν : ℝ) (φ : ℤ → ℝ)
   simp only [Nat.cast_zero, hφ0]
   ring
 
-end Domains.Biology.IdentityByDescent
+end WantedExt.Biology.IdentityByDescentWanted
