@@ -31784,6 +31784,7 @@
   "WantedExt/Economics/FlowUtilitySingleCrossingWanted": {"to": "Economics/information-economics-and-contracts", "title": "Dynamic contracts"},
   "WantedExt/Economics/InstrumentValidityWanted": {"to": "Economics/econometric-theory", "title": "Program evaluation"},
   "WantedExt/Economics/IntegralIdentityWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
+  "WantedExt/Economics/KrugmanCorePeripheryWanted": {"to": "Economics/inventory-transport-and-spatial-models", "title": "Core–periphery model"},
   "WantedExt/Economics/LeontiefInverseSmallerWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/LogWealthWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/LundbergStockInvestmentWanted": {"to": "Economics/actuarial-mathematics", "title": "Ruin and dividend theory"},
