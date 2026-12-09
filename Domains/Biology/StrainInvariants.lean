@@ -7,15 +7,35 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.LinearAlgebra.Matrix.Hadamard
 public import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Tactic.NormNum
+
+
+/-!
+# Strain invariants and isochoric normalization
+
+For a real three-dimensional deformation gradient with positive determinant, a unit reference
+fibre direction, and two reference fibre-family directions, this module constructs the strain
+tensors and invariants and proves their isochoric scaling identities using determinant and
+trace scaling.
+
+## Main results
+
+- The strain-invariant existence theorem proves the strain invariant definitions and their
+  isochoric counterparts.
+
+Source: G. A. Holzapfel and R. W. Ogden, "On the tension–compression switch in soft
+fibrous solids", European Journal of Mechanics A/Solids 49 (2015), 561–569,
+pp. 561–563, the unit vector M after (3), equations (9), (10), (21), and the text
+following (22),
+https://doi.org/10.1016/j.euromechsol.2014.09.005.
+-/
 
 @[expose] public section
 
-namespace WantedExt.Biology.StrainInvariantsWanted
+namespace Domains.Biology.StrainInvariants
 
 open Matrix
 
@@ -34,7 +54,7 @@ fibrous solids", European Journal of Mechanics A/Solids 49 (2015), 561–569,
 pp. 561–563, the unit vector M after (3), equations (9), (10), (21), and the text
 following (22),
 https://doi.org/10.1016/j.euromechsol.2014.09.005. -/
-public theorem_wanted strain_invariants
+public theorem strain_invariants
     (F : Matrix (Fin 3) (Fin 3) ℝ) (M : Fin 3 → ℝ)
     (a₀ : Fin 2 → Fin 3 → ℝ) (hJ : 0 < F.det) (hM : dotProduct M M = 1) :
     let J := F.det
@@ -56,5 +76,35 @@ public theorem_wanted strain_invariants
       (∀ i : Fin 2,
         Ibar₄family i = trace (Cbar * (vecMulVec (a₀ i) (a₀ i))ᵀ)) ∧
       (∀ i : Fin 2, Ibar₄family i = Real.rpow J (-(2 / 3 : ℝ)) * I₄family i)
+    := by
+  have _ := hM
+  have hs : Real.rpow F.det (-(1 / 3 : ℝ)) ^ 3 = F.det⁻¹ := by
+    change (F.det ^ (-(1 / 3 : ℝ))) ^ 3 = F.det⁻¹
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hJ.le]
+    norm_num [Real.rpow_neg_one]
+  have hd : (Real.rpow F.det (-(1 / 3 : ℝ)) • F).det = 1 := by
+    rw [Matrix.det_smul, Fintype.card_fin, hs, inv_mul_cancel₀ hJ.ne']
+  have ht : (Real.rpow F.det (-(1 / 3 : ℝ)) • F)ᵀ *
+      (Real.rpow F.det (-(1 / 3 : ℝ)) • F) =
+      Real.rpow F.det (-(2 / 3 : ℝ)) • (Fᵀ * F) := by
+    rw [Matrix.transpose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+    change (F.det ^ (-(1 / 3 : ℝ)) * F.det ^ (-(1 / 3 : ℝ))) • (Fᵀ * F) =
+      F.det ^ (-(2 / 3 : ℝ)) • (Fᵀ * F)
+    rw [← Real.rpow_add hJ]
+    congr 1
+    norm_num
+  refine ⟨Fᵀ * F, F * Fᵀ, Real.rpow F.det (-(1 / 3 : ℝ)) • F,
+    Real.rpow F.det (-(2 / 3 : ℝ)) • (Fᵀ * F), trace (Fᵀ * F),
+    (trace (Fᵀ * F) ^ 2 - trace ((Fᵀ * F) ^ 2)) / 2,
+    dotProduct M ((Fᵀ * F).mulVec M), dotProduct M (((Fᵀ * F) ^ 2).mulVec M),
+    trace (Real.rpow F.det (-(2 / 3 : ℝ)) • (Fᵀ * F)),
+    (fun i => trace ((Fᵀ * F) * (vecMulVec (a₀ i) (a₀ i))ᵀ)),
+    (fun i => trace ((Real.rpow F.det (-(2 / 3 : ℝ)) • (Fᵀ * F)) *
+      (vecMulVec (a₀ i) (a₀ i))ᵀ)),
+    rfl, rfl, rfl, rfl, rfl, rfl, (fun _ => rfl), rfl, hd, ht.symm, rfl, rfl,
+    ?_, (fun _ => rfl), ?_⟩
+  · simp only [Matrix.trace_smul, smul_eq_mul]
+  · intro i
+    simp only [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
 
-end WantedExt.Biology.StrainInvariantsWanted
+end Domains.Biology.StrainInvariants
