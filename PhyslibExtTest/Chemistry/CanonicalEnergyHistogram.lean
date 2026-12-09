@@ -26,7 +26,7 @@ Sources: David Tong, *Statistical Physics*,
 [§1.3.1, equations (1.21)–(1.22)]
 (https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS3.SSS1),
 [§1.3.2, Energy and Fluctuations]
-(https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS3.SSS2), and
+(https://www.damtp.cam.ac.uk/user/tong/statphys/statmechmatcheml/S1.html#SS3.SSS2), and
 [A Comment on the Microcanonical vs Canonical Ensembles, following equation (1.31)]
 (https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS3.SSSx3).
 -/
