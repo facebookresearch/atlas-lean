@@ -19,17 +19,19 @@ alleles. The SNP1 score of Pasaniuc et al. tests the allelic odds ratio `R = 1`,
 on both ancestries, by a likelihood ratio in which every chromosome contributes the
 reference-allele frequency of its own ancestry, with the control frequencies `p_A`, `p_E` as
 nuisance parameters and the case frequencies the control frequencies tilted by the odds ratio,
-`R p / (1 - p + R p)`. This module defines the likelihood `snp1Likelihood` and the statistic
-`snp1Stat`.
+`R p / (1 - p + R p)`. This module defines the statistic, `snp1Stat`, with its likelihood
+inline.
 
 ## Main definitions
 
-* `snp1Likelihood RR RV VV R pA pE`: the allele-count likelihood of the genotype counts.
-* `snp1Stat RR RV VV`: twice the logarithm of the ratio of the suprema of the likelihood over
-  all parameters and over the parameters with `R = 1`.
+* `snp1Stat RR RV VV`: for the genotype counts `RR`, `RV`, `VV`, twice the logarithm of the ratio
+  of the suprema of the allele-count likelihood over all parameters and over the parameters with
+  `R = 1`.
 
 ## Implementation notes
 
+* The likelihood is a local definition of `snp1Stat`, not a declaration of its own, so that the
+  module adds one definition for its one page.
 * Local ancestry is encoded by the number of chromosomes of ancestry `E` at the SNP: `0` for
   `AA`, `1` for `AE` and `2` for `EE`. The phenotype is `true` for cases and `false` for
   controls.
@@ -60,15 +62,15 @@ nuisance parameters and the case frequencies the control frequencies tilted by t
 
 namespace Domains.Biology.StatisticalGenetics.AdmixtureAssociation
 
-/-- **SNP1 likelihood.** For a case–control sample from a population admixed from ancestral
-populations `A` and `E`, typed at one biallelic SNP, let `RR X Y`, `RV X Y` and `VV X Y` be the
-numbers of individuals with local ancestry `X` and phenotype `Y` that carry two, one and no
-reference alleles, where `X` is the number of chromosomes of ancestry `E` at the SNP (`0` for
-`AA`, `1` for `AE`, `2` for `EE`) and `Y` is `true` for cases and `false` for controls. For an
-allelic odds ratio `R` and reference-allele frequencies `pA` and `pE` in controls on chromosomes
-of ancestry `A` and `E`, the frequency on ancestry `a` is `p_a` in controls and
-`R p_a / (1 - p_a + R p_a)` in cases. The likelihood is the product over both phenotypes of three
-factors, with real powers:
+/-- **SNP association conditioned on local ancestry.** For a case–control sample from a population
+admixed from ancestral populations `A` and `E`, typed at one biallelic SNP, let `RR X Y`, `RV X Y`
+and `VV X Y` be the numbers of individuals with local ancestry `X` and phenotype `Y` that carry
+two, one and no reference alleles, where `X` is the number of chromosomes of ancestry `E` at the
+SNP (`0` for `AA`, `1` for `AE`, `2` for `EE`) and `Y` is `true` for cases and `false` for
+controls. For an allelic odds ratio `R` and reference-allele frequencies `pA` and `pE` in controls
+on chromosomes of ancestry `A` and `E`, the frequency on ancestry `a` is `p_a` in controls and
+`R p_a / (1 - p_a + R p_a)` in cases, and the likelihood `L(R, pA, pE)` is the product over both
+phenotypes of three factors, with real powers:
 * for `AA`, the `A`-frequency to the power `2 RR + RV` times one minus it to the power
   `2 VV + RV`;
 * for `AE`, the `A`-frequency to the power `RR + RV / 2` times one minus it to the power
@@ -76,35 +78,26 @@ factors, with real powers:
 * for `EE`, the `E`-frequency to the power `2 RR + RV` times one minus it to the power
   `2 VV + RV`.
 
-Source: B. Pasaniuc, N. Zaitlen, G. Lettre et al., "Enhanced statistical tests for GWAS in
-admixed populations: assessment using African Americans from CARe and a Breast Cancer
-Consortium", PLoS Genetics 7(4) (2011), e1001371, Methods, "SNP1: SNP association conditioned on
-local ancestry" (the likelihood and the case frequencies). -/
-noncomputable def snp1Likelihood (RR RV VV : Fin 3 → Bool → ℕ) (R pA pE : ℝ) : ℝ :=
-  let freq (p : ℝ) (y : Bool) : ℝ := if y then R * p / (1 - p + R * p) else p
-  ∏ y : Bool,
-    (freq pA y ^ ((2 * RR 0 y + RV 0 y : ℕ) : ℝ) *
-        (1 - freq pA y) ^ ((2 * VV 0 y + RV 0 y : ℕ) : ℝ)) *
-      (freq pA y ^ ((RR 1 y : ℝ) + RV 1 y / 2) * (1 - freq pA y) ^ ((VV 1 y : ℝ) + RV 1 y / 2) *
-        (freq pE y ^ ((RR 1 y : ℝ) + RV 1 y / 2) *
-          (1 - freq pE y) ^ ((VV 1 y : ℝ) + RV 1 y / 2))) *
-      (freq pE y ^ ((2 * RR 2 y + RV 2 y : ℕ) : ℝ) *
-        (1 - freq pE y) ^ ((2 * VV 2 y + RV 2 y : ℕ) : ℝ))
-
-/-- **SNP association conditioned on local ancestry.** For the genotype counts `RR`, `RV` and
-`VV` of `snp1Likelihood`, twice the logarithm of the ratio of two suprema of the likelihood: over
-allelic odds ratios `R > 0` and control frequencies `pA` and `pE` in `[0, 1]`, and over `pA` and
-`pE` in `[0, 1]` with `R = 1`.
+The statistic is twice the logarithm of the ratio of the supremum of `L` over `R > 0` and `pA`,
+`pE` in `[0, 1]` to its supremum over `pA`, `pE` in `[0, 1]` with `R = 1`.
 
 Source: B. Pasaniuc, N. Zaitlen, G. Lettre et al., "Enhanced statistical tests for GWAS in
 admixed populations: assessment using African Americans from CARe and a Breast Cancer
 Consortium", PLoS Genetics 7(4) (2011), e1001371, Methods, "SNP1: SNP association conditioned on
-local ancestry" (the statistic). -/
+local ancestry" (the likelihood, the case frequencies and the statistic). -/
 noncomputable def snp1Stat (RR RV VV : Fin 3 → Bool → ℕ) : ℝ :=
+  let freq (R p : ℝ) (y : Bool) : ℝ := if y then R * p / (1 - p + R * p) else p
+  let L (R pA pE : ℝ) : ℝ := ∏ y : Bool,
+    (freq R pA y ^ ((2 * RR 0 y + RV 0 y : ℕ) : ℝ) *
+        (1 - freq R pA y) ^ ((2 * VV 0 y + RV 0 y : ℕ) : ℝ)) *
+      (freq R pA y ^ ((RR 1 y : ℝ) + RV 1 y / 2) *
+          (1 - freq R pA y) ^ ((VV 1 y : ℝ) + RV 1 y / 2) *
+        (freq R pE y ^ ((RR 1 y : ℝ) + RV 1 y / 2) *
+          (1 - freq R pE y) ^ ((VV 1 y : ℝ) + RV 1 y / 2))) *
+      (freq R pE y ^ ((2 * RR 2 y + RV 2 y : ℕ) : ℝ) *
+        (1 - freq R pE y) ^ ((2 * VV 2 y + RV 2 y : ℕ) : ℝ))
   2 * Real.log
-    (sSup {x | ∃ R pA pE : ℝ, 0 < R ∧ pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
-        snp1Likelihood RR RV VV R pA pE = x} /
-      sSup {x | ∃ pA pE : ℝ, pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
-        snp1Likelihood RR RV VV 1 pA pE = x})
+    (sSup {x | ∃ R pA pE : ℝ, 0 < R ∧ pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧ L R pA pE = x} /
+      sSup {x | ∃ pA pE : ℝ, pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧ L 1 pA pE = x})
 
 end Domains.Biology.StatisticalGenetics.AdmixtureAssociation
