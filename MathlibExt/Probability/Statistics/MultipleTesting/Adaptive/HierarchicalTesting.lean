@@ -311,12 +311,16 @@ theorem meinshausenLevel_mem_Icc {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α ≤
   rw [div_le_one hm']
   nlinarith
 
-/-- **Meinshausen's hierarchical procedure controls the FWER at `α |N| / m`.** If every
-true-null node is contained in the set `N` of null variables and its p-value is valid, the
-hierarchical procedure with levels `α |C| / m` (`α ∈ [0, 1]`) rejects some true-null node with
-probability at most `α |N| / m`, under arbitrary dependence.
+/-- **Meinshausen’s hierarchical procedure controls the familywise error at α|N|/m.** Let $T$ be a
+family of clusters (subsets of $\{1, \dots, m\}$) with levels $a_C$ and p-values $p_C$; the
+hierarchical procedure rejects a cluster $C \in T$ when $p_D \le a_D$ for every $D \in T$ containing
+$C$. Let $T$ be laminar, $\mu$ a measure, $H_0 \subseteq T$ the true-null clusters, all contained in
+a set $N$ and with valid p-values, and use the levels $\alpha|C|/m$ with $\alpha \in [0, 1]$. Then
+the $\mu$-measure of rejecting at least one true-null cluster is at most $\alpha|N|/m$; both
+quotients are $0$ when $m = 0$. No independence assumption is needed.
 
-Source: Meinshausen (2008), Theorem 1. -/
+Source: Meinshausen (2008), §2.3, Theorem 1, gives the bound $\alpha$; the $\alpha|N|/m$ refinement
+follows here by applying the disjoint-cluster argument in (10)–(11) inside $N$. -/
 theorem measure_meinshausen_familywiseError_le_card (μ : Measure Ω)
     {T : Finset (Finset (Fin m))} (hT : IsLaminar T) (p : Finset (Fin m) → Ω → ℝ)
     {H0 : Finset (Finset (Fin m))} (hH0 : H0 ⊆ T) (hnull : ∀ C ∈ H0, IsValidPValue μ (p C))
@@ -327,12 +331,16 @@ theorem measure_meinshausen_familywiseError_le_card (μ : Measure Ω)
     (fun C _ => meinshausenLevel_mem_Icc hα₀ hα₁ C)
     fun _ hS hdisj => sum_meinshausenLevel_le_of_subset hα₀ hdisj fun C hC => hN C (hS hC)
 
-/-- **Meinshausen's hierarchical procedure controls the FWER at `α`.** For any tree of clusters
-and any set `H0` of true-null nodes with valid p-values, the hierarchical procedure with levels
-`α |C| / m` (`α ∈ [0, 1]`) rejects some true-null node with probability at most `α`, under
-arbitrary dependence.
+/-- **Meinshausen’s hierarchical procedure controls the familywise error rate.** Let $T$ be a family
+of clusters (subsets of $\{1, \dots, m\}$) with levels $a_C$ and p-values $p_C$; the hierarchical
+procedure rejects a cluster $C \in T$ when $p_D \le a_D$ for every $D \in T$ containing $C$. Let $T$
+be laminar, $\mu$ a measure, $H_0 \subseteq T$ the true-null clusters with valid p-values, and use
+the levels $\alpha|C|/m$ with $\alpha \in [0, 1]$, read as $0$ when $m = 0$. Then the $\mu$-measure
+of rejecting some true-null cluster is at most $\alpha$, without an independence assumption.
 
-Source: Meinshausen (2008), Theorem 1. -/
+Source: Meinshausen (2008), §2.3, Theorem 1, gives the probability bound for the rooted variable
+hierarchy and the true-null clusters of (8); the measure formulation for any laminar family and
+designated valid nulls is a generalisation. -/
 theorem measure_meinshausen_familywiseError_le (μ : Measure Ω) {T : Finset (Finset (Fin m))}
     (hT : IsLaminar T) (p : Finset (Fin m) → Ω → ℝ) {H0 : Finset (Finset (Fin m))}
     (hH0 : H0 ⊆ T) (hnull : ∀ C ∈ H0, IsValidPValue μ (p C)) {α : ℝ} (hα₀ : 0 ≤ α)

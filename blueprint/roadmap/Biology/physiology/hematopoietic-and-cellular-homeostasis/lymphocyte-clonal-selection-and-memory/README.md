@@ -7,6 +7,14 @@ Mathematical models of antigen-driven effector and memory T-cell differentiation
 - [Nowak–Bangham CTL viral-control model](nowak-bangham-ctl-viral-control-model.md)
 - [CTL immune response threshold and equilibrium setpoint clamping](ctl-immune-response-threshold-and-equilibrium-setpoint.md)
 - [Germinal-center competitive affinity exclusion](germinal-center-clonal-selection-affinity-competition.md)
+- [Params](params.md)
+- [State](state.md)
+- [Uptake](uptake.md)
+- [Break Even](break-even.md)
+- [Field](field.md)
+- [Is Solution](is-solution.md)
+- [Single Clone](single-clone.md)
+- [Effector Memory Rates](effector-memory-rates.md)
 
 ## Related topics
 

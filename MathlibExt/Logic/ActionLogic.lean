@@ -212,6 +212,11 @@ left division (Kuznetsov, “Action Logic is Undecidable”, §1.1, Definition 1
 theorem context_le_iff (g x d c : A) : g * x * d ≤ c ↔ x ≤ Residuation.under g
     (Residuation.over c d) := (Residuation.over_iff ..).trans (Residuation.under_iff ..)
 
+/-- In a residuated lattice, if `x ≤ y` and `g · (y · d) ≤ c`, then `g · (x · d) ≤ c`. -/
+private theorem mul_mul_le_of_le_middle {g x y d c : A} (hxy : x ≤ y) (h : g * (y * d) ≤ c) :
+    g * (x * d) ≤ c :=
+  (prodMono le_rfl (prodMono hxy le_rfl)).trans h
+
 /-- Suppose `k a` is the least upper bound of `{aⁿ | n ∈ ℕ}` for every `a` in a residuated
 lattice with monoid product. Then for all `g, a, d`, `g · k a · d` is the least upper bound of
 `{g · aⁿ · d | n ∈ ℕ}`. The zeroth term is `g · d`; arbitrary suprema are not required.
@@ -281,21 +286,17 @@ theorem Derives.sound {Γ : List (Formula V s.hasStar)} {c} (d : Derives s Γ c)
     exact (context_append ..).le.trans (prodMono (ih k hk ρ) (ij k hk ρ))
   | @underL s Γ Δ P a b c _ _ ih ij =>
     intro k hk ρ
-    have he := (Residuation.under_iff (a.eval ρ k) _ (b.eval ρ k)).2 le_rfl
-    have h := (prodMono (ih k hk ρ) le_rfl).trans he
+    have h := (prodMono (ih k hk ρ) le_rfl).trans ((leftGC (a.eval ρ k)).l_u_le (b.eval ρ k))
+    simp only [context_append, context_cons] at ij
     simpa [context_append, context_cons, Formula.eval, mul_assoc] using
-      (prodMono le_rfl (prodMono h (le_refl (contextValue ρ k Δ)))).trans
-        (show contextValue ρ k Γ * (b.eval ρ k * contextValue ρ k Δ) ≤ c.eval ρ k from
-          by simpa [context_append, context_cons] using ij k hk ρ)
+      mul_mul_le_of_le_middle h (ij k hk ρ)
   | underR _ ih => intro k hk ρ; exact (Residuation.under_iff ..).1 (ih k hk ρ)
   | @overL s Γ Δ P a b c _ _ ih ij =>
     intro k hk ρ
-    have he := (Residuation.over_iff _ (a.eval ρ k) (b.eval ρ k)).2 le_rfl
-    have h := (prodMono le_rfl (ih k hk ρ)).trans he
+    have h := (prodMono le_rfl (ih k hk ρ)).trans ((rightGC (a.eval ρ k)).l_u_le (b.eval ρ k))
+    simp only [context_append, context_cons] at ij
     simpa [context_append, context_cons, context_nil, Formula.eval, mul_assoc] using
-      (prodMono le_rfl (prodMono h (le_refl (contextValue ρ k Δ)))).trans
-        (show contextValue ρ k Γ * (b.eval ρ k * contextValue ρ k Δ) ≤ c.eval ρ k from
-          by simpa [context_append, context_cons] using ij k hk ρ)
+      mul_mul_le_of_le_middle h (ij k hk ρ)
   | overR _ ih =>
     intro k hk ρ
     apply (Residuation.over_iff ..).1
@@ -303,11 +304,11 @@ theorem Derives.sound {Γ : List (Formula V s.hasStar)} {c} (d : Derives s Γ c)
   | meetL₁ _ ih =>
     intro k hk ρ
     simp only [context_append, context_cons, Formula.eval] at *
-    exact (prodMono le_rfl (prodMono inf_le_left le_rfl)).trans (ih k hk ρ)
+    exact mul_mul_le_of_le_middle inf_le_left (ih k hk ρ)
   | meetL₂ _ ih =>
     intro k hk ρ
     simp only [context_append, context_cons, Formula.eval] at *
-    exact (prodMono le_rfl (prodMono inf_le_right le_rfl)).trans (ih k hk ρ)
+    exact mul_mul_le_of_le_middle inf_le_right (ih k hk ρ)
   | meetR _ _ ih ij => intro k hk ρ; exact le_inf (ih k hk ρ) (ij k hk ρ)
   | joinL _ _ ih ij =>
     intro k hk ρ

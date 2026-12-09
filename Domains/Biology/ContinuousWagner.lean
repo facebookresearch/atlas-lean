@@ -531,7 +531,7 @@ The norm is the operator norm of `Matrix.toEuclideanCLM W`. The displayed variat
 has `τ + 1` summands divided by `τ`, while its mean uses the last `τ` vectors; these literal
 conventions are retained and complete windows are required. Positive `N`, window and tolerance
 exclude zero denominators and an impossible strict zero-tolerance test. Zero denotes the
-asymptotic final state; `finalExpression` need not equal zero at a finite stopping time.
+asymptotic final state; a trajectory need not reach zero at a finite time.
 
 Source: M. O. Carneiro, C. H. Taubes and D. L. Hartl, "Model transcriptional networks with
 continuously varying expression levels", BMC Evolutionary Biology 11 (2011), 363,

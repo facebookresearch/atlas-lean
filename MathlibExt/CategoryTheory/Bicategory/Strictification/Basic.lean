@@ -458,8 +458,10 @@ theorem concatEvaluationIso_app (a b c : B) (X : HomCategory a b × HomCategory 
   apply Iso.ext
   rfl
 
-/-- Naturality for arbitrary original two-cells in the two induced hom-categories,
-obtained from the actual constructed natural isomorphism, not an input square. -/
+/-- The comparison `pathEvalConcatIso` is natural in both two-cells: for `η : p ⟶ p'` and
+`θ : q ⟶ q'`, the evaluation of `(concatFunctor a b c).map (η ×ₘ θ)` followed by
+`(pathEvalConcatIso p' q').hom` equals
+`(pathEvalConcatIso p q).hom ≫ (η.hom ▷ pathEval q ≫ pathEval p' ◁ θ.hom)`. -/
 theorem concatEvaluationIso_naturality (a b c : B)
     {p p' : HomCategory a b} {q q' : HomCategory b c}
     (η : p ⟶ p') (θ : q ⟶ q') :
@@ -1347,7 +1349,11 @@ theorem concat_whiskerRight_id (a b : B)
         ((concatRightUnitorNatIso a b).app p').inv at h
   exact h
 
-/-- Composition of left whiskers, from the third-variable associator naturality. -/
+/-- Left whiskering by a concatenation `p.comp q` is conjugate, by the concatenation associator, to
+whiskering by `q` and then by `p`:
+`(concatWhiskerLeftFunctor a c d (p.comp q)).map η = α_{p,q,r}.hom ≫ p ◁ (q ◁ η) ≫ α_{p,q,r'}.inv`,
+where `α = concatAssociatorNatIso a b c d` and `p ◁ –` is `(concatWhiskerLeftFunctor _ _ _ p).map`.
+-/
 theorem concat_comp_whiskerLeft (a b c d : B)
     (p : HomCategory a b) (q : HomCategory b c)
     {r r' : HomCategory c d} (η : r ⟶ r') :
@@ -1520,9 +1526,9 @@ theorem concat_triangle (a b c : B)
       CategoryTheory.eqToHom_trans (C := HomCategory a c) h1 h2
     _ = eqToHom (C := HomCategory a c) hRight := rfl
 
-/-- The actual full native string bicategory value. Its outer category data are
-inherited from native Paths using the captured original bicategory quiver.
-No global instance, duplicate category, or given bicategory law is introduced. -/
+/-- The bicategory of strings of a bicategory `B`: its objects are those of `B`, its 1-cells `a ⟶ b`
+are finite strings (paths) of composable 1-cells of `B`, composed by concatenation, and its 2-cells
+`p ⟶ q` are the 2-cells of `B` between the evaluations of `p` and `q`. -/
 @[instance_reducible]
 def stringBicategory : Bicategory.{w, max u v} (Paths B) := by
   let homCats (a b : B) : Category.{w} (HomCategory (B := B) a b) :=

@@ -21,9 +21,6 @@ public import Domains.Biology.ContinuousWagner
 
 namespace WantedExt.Biology.ContinuousWagnerWanted
 
-open Filter
-open scoped Topology
-
 /-- The earliest time at which a viable trajectory passes the complete-window test. -/
 noncomputable def developmentalPathLength {N : ℕ} (S : ℕ → EuclideanSpace ℝ (Fin N))
     (τ : ℕ) (σ : ℝ) (Lmax : ℕ) (h : Viable S τ σ Lmax) : ℕ := by
