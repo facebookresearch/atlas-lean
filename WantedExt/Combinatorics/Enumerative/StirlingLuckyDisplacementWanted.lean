@@ -25,7 +25,6 @@ public import MathlibExt.Combinatorics.Enumerative.StirlingExtremelyUnlucky
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementCardExtremelyLuckyStirling
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyMidpoint
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementExtremelyLuckyUnluckyCar
-public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementExtremelyLuckyStirlingEquivDyckWord
 
 /-!
 # Lucky and displacement statistics of Stirling permutations

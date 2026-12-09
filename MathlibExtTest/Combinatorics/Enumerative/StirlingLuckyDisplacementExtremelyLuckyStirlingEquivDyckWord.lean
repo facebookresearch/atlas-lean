@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementExtremelyLuckyStirlingEquivDyckWord
+import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementCardExtremelyLuckyStirling
 
 /-!
 # Tests for extremely lucky Stirling permutations and Dyck words
