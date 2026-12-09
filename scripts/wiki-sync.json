@@ -127239,6 +127239,7 @@
 "MathlibExt.Probability.LegendreTransform.legendreTransform_zero_of_ne": "6d914a50de5e07f4",
 "MathlibExt.Probability.LevyCharacterizationWanted.Martingale.isBrownianReal_of_martingale_sq_sub": "7278bf48442ca6d8",
 "MathlibExt.Probability.LevyContinuityWanted.levy_continuity_of_charFun": "3389b2af428de89d",
+"MathlibExt.Probability.LevyKhintchinProcessWanted.levy_Khintchin_process": "5dea30e864aa0ebc",
 "MathlibExt.Probability.LinearBirthDeath.conditionedSize": "cdc73356b4d8519f",
 "MathlibExt.Probability.LinearBirthDeath.denom_ne_zero": "e01186b6bf3069b0",
 "MathlibExt.Probability.LinearBirthDeath.eq_extinctionProb_of_hasDerivWithinAt": "47d523dfb5cc06bf",
