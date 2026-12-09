@@ -28697,6 +28697,7 @@
   "WantedExt/Dynamics/TwoOscillatorKuramotoPhaseDiffWanted": {"to": "Dynamics/smooth-dynamics", "title": "Synchronization and collective motion"},
   "WantedExt/Dynamics/UnipotentFlowsWanted": {"to": "Dynamics/homogeneous-dynamics", "title": "Unipotent flows"},
   "WantedExt/Dynamics/WanderingFatouComponentProjectiveSpaceAMR119Problem0067Wanted": {"to": "Dynamics/complex-dynamics", "title": "Holomorphic dynamics on projective space"},
+  "WantedExt/EarthScience/CO2LogForcingWanted": {"to": "EarthScience/atmosphere-and-climate", "title": "Radiative–convective equilibrium and climate feedbacks", "folder": "radiative-convective-equilibrium"},
   "WantedExt/EarthScience/ContextPrecedenceGraphWanted": {"to": "EarthScience/geochronology-and-stratigraphy", "title": "Archaeological science and quantitative archaeology", "folder": "archaeological-science"},
   "WantedExt/EarthScience/DifferentialLevelingRunWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "WantedExt/EarthScience/FixedAreaTallyWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Forestry and forest inventory", "folder": "forest-inventory"},

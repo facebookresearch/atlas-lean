@@ -71489,6 +71489,8 @@
 "EarthScience.clapeyron_dp_dT": "8538ee94a13de4bb",
 "EarthScience.clapeyron_latentHeat_form": "31125b5d02635f62",
 "EarthScience.clausius_clapeyron_differential": "ba8af1b694e5d364",
+"EarthScience.co2StepFlux": "df0dc1baf4b1cadf",
+"EarthScience.co2_log_forcing": "2676eb766922da65",
 "EarthScience.concentration_eq_storedMass_div": "1c449ca49f6e2820",
 "EarthScience.concordiaPoint": "eef3f9052e1206a5",
 "EarthScience.concordia_first_strictMonoOn": "44c6ac52fadc54cb",
