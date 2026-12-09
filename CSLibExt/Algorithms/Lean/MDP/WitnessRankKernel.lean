@@ -74,10 +74,11 @@ noncomputable def accumulatedRewardLaw {X A : Type*} [MeasurableSpace X]
   | n + 1 => (accumulatedRewardLaw M π n).bind fun p =>
       (stepLaw M p.1 (π p.1)).map fun z => (z.2, p.2 + z.1)
 
-/-- **Measurable contextual decision process.** Levels `0, …, H` represent source levels
-`1, …, H + 1`, with level `H` terminal. Levels are measurable, initial mass sits on level zero,
-transitions from levels below `H` land on the next level, rewards lie in `[0, 1]` almost surely, and
-total reward through `H` is at most one almost surely under every measurable deterministic policy.
+/-- **Measurable contextual decision process.** For a horizon `H`, levels $0, \dots, H$ represent
+source levels $1, \dots, H + 1$, with level `H` terminal. Levels are measurable, initial mass sits
+on level zero, transitions from levels below `H` land on the next level, rewards lie in $[0, 1]$
+almost surely, and total reward through `H` is at most one almost surely under every measurable
+deterministic policy.
 -/
 def IsContextualDecisionProcess {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     {H : ℕ} (level : X → Fin (H + 1)) (M : Model X A) : Prop :=
@@ -89,9 +90,9 @@ def IsContextualDecisionProcess {X A : Type*} [MeasurableSpace X] [MeasurableSpa
   (∀ π : X → A, Measurable π → ∀ᵐ z ∂accumulatedRewardLaw M π H, z.2 ≤ 1)
 
 /-- **Optimal value after finitely many steps in a measurable-kernel model.** Finite-horizon dynamic
-programming within a model, with zero terminal value: `V_0 = 0` and
-`V_{n+1}(x) = max_a (E[r] + E[V_n(x′)])` over the finite nonempty action set, with `r ∼ R(x, a)` and
-`x′ ∼ P(x, a)`. -/
+programming within a model, with zero terminal value: $V_0 = 0$ and, for each $n$ and each context
+$x$, $V_{n+1}(x) = \max_a (E[r] + E[V_n(x')])$ over actions $a$ in the finite nonempty action set,
+with $r \sim R(x, a)$ and $x' \sim P(x, a)$. -/
 noncomputable def optimalValueSteps {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     [Fintype A] [Nonempty A] (M : Model X A) : ℕ → X → ℝ
   | 0, _ => 0
@@ -106,8 +107,9 @@ noncomputable def optimalValue {X A : Type*} [MeasurableSpace X] [MeasurableSpac
   optimalValueSteps M (H - (level x).val) x
 
 /-- **Optimal action value in a measurable-kernel model.** Optimal action value, with zero value at
-terminal contexts: `Q(x, a) = E[r] + E[V(x′)]` below level `H`, with `r ∼ R(x, a)` and
-`x′ ∼ P(x, a)`. -/
+terminal contexts: $Q(x, a) = E[r] + E[V_{H-h-1}(x')]$ for an action `a` at a context `x` of level
+$h$ below the horizon `H`, with $r \sim R(x, a)$, $x' \sim P(x, a)$ and $V_n$ the optimal value
+after $n$ steps. -/
 noncomputable def optimalActionValue {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     [Fintype A] [Nonempty A] {H : ℕ} (level : X → Fin (H + 1))
     (M : Model X A) (x : X) (a : A) : ℝ :=
@@ -140,9 +142,10 @@ noncomputable def witnessedLaw {X A : Type*} [MeasurableSpace X] [MeasurableSpac
     (stepLaw M x (π' x)).map fun z => (x, π' x, z.1, z.2)
 
 /-- **Witnessed misfit of a measurable-kernel model.** The extended-real supremum over one common
-test `f ∈ 𝓕` of its candidate joint integral minus its true joint integral, not of either
-expectation alone; an unbounded supremum is allowed, and the empty class gives `⊥`, so this signed
-supremum is not an integral probability metric for arbitrary classes. -/
+test $f$ in the test class $\mathcal{F}$ of its candidate joint integral minus its true joint
+integral, not of either expectation alone; an unbounded supremum is allowed, and the empty class
+gives $\bot$, so this signed supremum is not an integral probability metric for arbitrary classes.
+-/
 noncomputable def witnessedMisfit {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     (Mstar : Model X A) (π π' : X → A) (M' : Model X A) (h : ℕ)
     (𝓕 : Set (X × A × ℝ × X → ℝ)) : EReal :=
@@ -150,9 +153,10 @@ noncomputable def witnessedMisfit {X A : Type*} [MeasurableSpace X] [MeasurableS
     ((∫ z, f z ∂witnessedLaw Mstar π π' M' h) -
       ∫ z, f z ∂witnessedLaw Mstar π π' Mstar h : ℝ)
 
-/-- **Average Bellman error of a measurable-kernel model.** The expectation of
-`Q_M′(x, a) − r − Q_M′(y, π′(y))` in the true environment, rolling in with `π` and acting with the
-supplied `π'`. -/
+/-- **Average Bellman error of a measurable-kernel model.** For a candidate model $M'$ with optimal
+action value $Q_{M'}$, the expectation of $Q_{M'}(x, a) - r - Q_{M'}(y, \pi'(y))$ over the context
+$x$, action $a$, reward $r$ and next context $y$ of the true environment, rolling in with `π` and
+acting with the supplied `π'`. -/
 noncomputable def averageBellmanError {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     [Fintype A] [Nonempty A] {H : ℕ} (level : X → Fin (H + 1))
     (Mstar : Model X A) (π π' : X → A) (M' : Model X A) (h : ℕ) : ℝ :=
@@ -183,10 +187,10 @@ def witnessMatrices {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     κ * averageBellmanError level Mstar (pol M) (pol M') M' h ≤ B M M' ∧
       (B M M' : EReal) ≤ witnessedMisfit Mstar (pol M) (pol M') M' h 𝓕}
 
-/-- **Witness rank of a measurable-kernel model class.** Stagewise witness rank: the
-extended-natural infimum of the `β`-bounded factorization ranks over the admissible matrices
-(bounded, not ordinary, ranks: `[2]` has ordinary rank `1` but bounded factorization rank `∞` at
-`β = 1`). -/
+/-- **Witness rank of a measurable-kernel model class.** Stagewise witness rank: for a bound `β`,
+the extended-natural infimum of the `β`-bounded factorization ranks over the admissible matrices
+(bounded, not ordinary, ranks: $[2]$ has ordinary rank $1$ but bounded factorization rank $\infty$
+at $\beta = 1$). -/
 noncomputable def witnessRank {X A : Type*} [MeasurableSpace X] [MeasurableSpace A]
     [Fintype A] [Nonempty A] {H : ℕ} (level : X → Fin (H + 1))
     (Mstar : Model X A) (pol : Model X A → X → A) (𝓜 : Finset (Model X A))
