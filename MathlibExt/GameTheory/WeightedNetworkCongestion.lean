@@ -29,7 +29,9 @@ a pure Nash equilibrium (`exists_not_isPureNash`).
 
 The game is built from main's model of weighted congestion games
 (`CongestionGame.weightedCost`): the strategies of both players are the simple paths from the
-source to the sink of a network, each using the arcs on it.
+source to the sink of a network, each using the arcs on it. The weighted costs use only the
+resources of each strategy and the latencies at weighted loads, so the `delay` field of the
+underlying `CongestionGame`, a delay per number of users, is set to `0` and plays no part.
 
 The instance is Goemans, Mirrokni and Vetta's. Its network has four vertices `1, 2, 3, 4` and six
 arcs, `1 → 2`, `2 → 4`, `1 → 3`, `3 → 2`, `3 → 4` and `1 → 4`, with delays `x + 33`, `13 x`,
@@ -46,7 +48,9 @@ cycle of best responses.
 * M. Goemans, V. Mirrokni and A. Vetta, *Sink equilibria and convergence*, Proceedings of the
   46th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2005), §4.1 and Figure 1.
 * T. Harks and M. Klimm, *On the existence of pure Nash equilibria in weighted congestion games*,
-  Mathematics of Operations Research 37(3) (2012), Definition 2.1.
+  Mathematics of Operations Research 37(3) (2012); numbering of the preprint of 7 December 2010
+  (the version read), <https://depositonce.tu-berlin.de/items/5b754124-1da2-49f5-a3b8-e81b40c6eec3>:
+  Definition 2.1.
 -/
 
 @[expose] public section
@@ -248,9 +252,9 @@ the 46th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2005), �
 (pp. 5–6 of the copy read, the published version posted on Goemans' page),
 <https://math.mit.edu/~goemans/PAPERS/GoemansMirrokniVetta-2005-SinkEquilibriaAndConvergence.pdf>;
 T. Harks and M. Klimm, *On the existence of pure Nash equilibria in weighted congestion games*,
-Mathematics of Operations Research 37(3) (2012), Definition 2.1 and the account of Goemans,
-Mirrokni and Vetta's instance (pp. 2–3 of the preprint of 7 December 2010, the version read),
-<https://depositonce.tu-berlin.de/items/5b754124-1da2-49f5-a3b8-e81b40c6eec3>. -/
+Mathematics of Operations Research 37(3) (2012); numbering of the preprint of 7 December 2010 (the
+version read), <https://depositonce.tu-berlin.de/items/5b754124-1da2-49f5-a3b8-e81b40c6eec3>:
+Definition 2.1 (p. 5) and the account of Goemans, Mirrokni and Vetta's instance (p. 2). -/
 theorem exists_not_isPureNash :
     ∃ (V E : Type) (_ : Fintype V) (_ : Fintype E) (_ : DecidableEq E) (tail head : E → V)
       (src snk : V) (w : Fin 2 → ℝ≥0) (a b c : E → ℝ),
