@@ -20,6 +20,7 @@ Summing the class-count weights at a fixed total $k$ gives $\rho_i^k$ at the thr
 
 - [Multiclass traffic equations for BCMP routing](bcmp-multiclass-traffic-equations.md)
 - [Class-count stationary distribution in a BCMP network](bcmp-class-count-product-form.md)
+- [Stationary product form for open, closed, and mixed BCMP networks](bcmp-stationary-product-form.md)
 
 ## Proof depends on
 
