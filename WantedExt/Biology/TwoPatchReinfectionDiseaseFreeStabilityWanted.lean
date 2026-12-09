@@ -50,9 +50,7 @@ numbers `R0u = βu / (μu + γu)` and `R0r = βr / (μr + γr)`, if
 then the disease-free steady state `(Su*, 0, 0, Sr*, 0, 0)` is Lyapunov stable and
 attracts forward integral curves starting from nearby nonnegative states with the same
 total population `Su* + Sr*`. Moreover, `R0u < 1` and `R0r < 1` imply the three
-inequalities, so the subcritical case is stable; the inequalities can also hold when
-one local reproduction number exceeds `1`, so movement can eliminate a disease that
-would persist in an isolated patch.
+inequalities, so the subcritical case is stable.
 
 Positivity of the birth/death and recovery rates, nonnegativity of the transmission and
 reinfection rates, positive movement in both directions, positive steady-state
