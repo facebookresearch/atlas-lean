@@ -52814,6 +52814,7 @@
 "Cslib.Parallel.PRAM.writeWinners": "d1bf1314613e0e95",
 "Cslib.Parallel.PRAM.writeWinners_pairwise": "4bdd457e752d5f94",
 "Cslib.Parallel.PRAM.writers": "244774b113ebc143",
+"Cslib.ParallelRepetitionWanted.parallelRepetition": "7a7083104dad8050",
 "Cslib.ParikhWanted.parikh_image_isSemilinear": "43a5eef8a4172135",
 "Cslib.ParityGameComplexityWanted.parity_games_np_inter_coNP_wanted": "088b97e1e16b2c9a",
 "Cslib.PartialObservationStochasticGamesWanted.Game": "ce2fd5a81e44a121",
