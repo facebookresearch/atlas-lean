@@ -249,11 +249,13 @@ private theorem violation_test_feasible {V : Type v} (S : Signature.{u, v} V)
 
 /-- **Uninterpreted programs and their verification problem.** For finitely many variables,
 an algebraic signature supplies distinct initial-value constants. Assignments use positive-arity
-functions, with direct constant assignments eliminated. The definitions above give the while
-syntax, complete execution languages and their prefixes, symbolic terms and historical terms,
-pre-assume equality and disequality pairs, feasibility in nonempty data models, equality Boolean
-postconditions, and memoizing, early-assume and coherent executions and programs. Correctness
-quantifies all feasible complete executions, without a coherence restriction.
+functions, with direct constant assignments eliminated. The while syntax, complete execution
+languages and their prefixes, symbolic terms and historical terms, pre-assume equality and
+disequality pairs and equality Boolean postconditions come from
+`CSLibExt.Computability.UninterpretedPrograms`; this module defines feasibility in nonempty data
+models (`Feasible`), correctness (`Correct`) and the absence of feasible complete executions
+(`NoFeasibleExecution`). Correctness quantifies all feasible complete executions, without a
+coherence restriction.
 
 Verification reduces to the false postcondition: append a test for the negated postcondition;
 the original program is correct exactly when the resulting program has no complete execution
