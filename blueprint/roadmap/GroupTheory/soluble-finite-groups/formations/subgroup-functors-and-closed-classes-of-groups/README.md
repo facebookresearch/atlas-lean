@@ -7,6 +7,6 @@
 - [Order on subgroup functors](functor-le.md)
 - [Prime divisors of a class of finite groups](primes-of.md)
 - [Non-nilpotent classes with a narrow lattice of subgroup functors (Kourovka 16.82)](exists-nonnilpotent-class-of-small-width.md)
-- [Kourovka Problem 16.82 has a negative answer](exists-nonnilpotent-class-of-small-width-2.md)
+- [Negation of Kourovka Problem 16.82, as a statement](exists-nonnilpotent-class-of-small-width-2.md)
 - [Kourovka Problem 4.16 (Baer's product-closed classes)](product-closed-classes-are-pi-classes.md)
 - [Product-closed classes of finite groups that are not π-classes](product-closed-classes-are-pi-classes-re.md)

@@ -2,7 +2,7 @@
 
 - [Gibbs-factorized weights are nonnegative](nonneg.md)
 - [Gibbs factorization implies the pairwise Markov property](pairwise-markov-of-gibbs-factorization.md)
-- [Gibbs factorization is preserved by positive scaling](const-mul.md)
+- [Gibbs factorization is preserved by nonnegative scaling](const-mul.md)
 - [Global Markov property gives conditional independence of separated sets](cond-indep-of-disjoint.md)
 - [Graph separation](separated-by.md)
 - [Gibbs factorization](gibbs-factorization.md)

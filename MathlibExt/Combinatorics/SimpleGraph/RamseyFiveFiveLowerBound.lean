@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `SqueezeBench/Problems/Ramsey/README.md` (leansolving/SqueezeBench):
-Copyright the SqueezeBench contributors.
+The source file and the applicable license files name no copyright holder.
 Authors: P. Manrique, H. Xia, S. Szeider.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The theorem statement restates the bound `R(5,5) ≥ 43` from the “Known values” table at
