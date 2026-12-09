@@ -10,4 +10,4 @@ denote exact rational numbers.
 
 ## Sources
 
-- Christophe Doche, “On the spectrum of the Zhang-Zagier height,” Math. Comp. 70 (2001), no. 233, 419–430, whose bound is for algebraic integers as reported in V. Flammang, Int. J. Number Theory 14 (2018), 2663–2671, introduction (Doche's paper was not read first-hand); also recorded in teorth/optimizationproblems, `constants/82a.md`.
+- Christophe Doche, “On the spectrum of the Zhang-Zagier height,” Math. Comp. 70 (2001), no. 233, 419–430, whose bound is for algebraic integers as reported in V. Flammang, Int. J. Number Theory 14 (2018), 2663–2671, introduction; also recorded in teorth/optimizationproblems, `constants/82a.md`.
