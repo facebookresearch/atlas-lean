@@ -27,7 +27,7 @@ good instead.
 
 ## Implementation notes
 
-The process runs on main's partial allocations `γ → Option ι`
+The process runs on the library's partial allocations `γ → Option ι`
 (`MathlibExt.GameTheory.FairDivision.EnvyCycleElimination`), and the result is read off as a
 `PartialAllocation`. Before a good is given, bundles are rotated along envy cycles until some agent
 is unenvied (`exists_clears`). A rotation keeps `1/2`-EFX and lowers no agent's own value
@@ -273,7 +273,7 @@ Here there is at least one agent, and the valuations are nonnegative and monoton
 at the empty bundle (`ValuationProfile`).
 
 Source's version: Plaut and Roughgarden prove that their Algorithm 3 terminates with such an
-allocation, for valuations normalized at the empty bundle and monotone.
+allocation, for subadditive valuations, normalized at the empty bundle and monotone.
 
 Source: B. Plaut and T. Roughgarden, *Almost envy-freeness with general valuations*, SIAM Journal
 on Discrete Mathematics 34(2) (2020); numbering of arXiv:1707.04769v3 (the version read),

@@ -21,7 +21,7 @@ subadditive valuation that is not additive. With four goods:
 * giving every good to agent `0` is not `1/2`-EFX: agent `1` values its empty bundle at `0` and
   agent `0`'s bundle minus a good at `2`;
 * the theorem gives a complete `1/2`-EFX allocation;
-* the realized `partialEFXPredicate` is EFX.
+* the "not EFX" check goes through the realized `partialEFXPredicate`.
 -/
 
 namespace MathlibExtTest.GameTheory.FairDivision.HalfEFXSubadditive
