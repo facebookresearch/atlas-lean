@@ -23,8 +23,7 @@ open MathlibExt.Combinatorics.Coding.ListDecoding
 /-- **Generalized Singleton bound for list decoding.** A finite code over a nonempty alphabet
 of size `q`, list decodable from `e` errors with list size `L ≥ 1`, satisfies
 `|C| ≤ L * q^(n - a)` for `a = ⌊(L + 1)e/L⌋ ≤ n`. For a linear code over a field of size
-`q > L`, its dimension is at most `n - a`. The condition `q > L` is essential: the full binary
-length-one code with `L = 2` and `e = a = 1` has dimension one.
+`q > L`, its dimension is at most `n - a`, where `n` is the code length.
 
 For `e = ⌊ρn⌋`, `ρ ≥ 0`, positive length, nonempty code and `q ≥ 2`, the rate
 `R = log_q |C| / n` satisfies the explicit finite-length bound
