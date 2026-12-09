@@ -197674,6 +197674,7 @@
 "WantedExt.Economics.ParametricSubmodelsWanted.meanZeroL2": "b9b1bc856d301105",
 "WantedExt.Economics.ParametricSubmodelsWanted.semiparametricDifferentialStructure": "6f89e6aab5c891a4",
 "WantedExt.Economics.PerfectCompetitionWithAdverseSelection.equilibrium": "247b3a783184d067",
+"WantedExt.Economics.PersuasionMechanismsWanted.persuasionMechanism": "2ff4046155cd36a2",
 "WantedExt.Economics.PoissonTechniqueMaximumWanted.poissonTechniqueMaximum_cdf": "aa898559007194d0",
 "WantedExt.Economics.PositiveHomogeneousUnbiasedEstimator.homogeneousEstimand_eq_normalShiftMoment": "aea39e5ebd28db2f",
 "WantedExt.Economics.PriceDependentExchangeEconomyWanted.freeDisposalWalrasianEquilibrium": "ef4ed56d354718ad",

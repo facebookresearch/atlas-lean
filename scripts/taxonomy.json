@@ -31978,6 +31978,7 @@
   "WantedExt/Economics/OneSidedUnsustainabilityWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Sustainability measurement"},
   "WantedExt/Economics/ParametricSubmodelsWanted": {"to": "Economics/econometric-theory", "title": "Semiparametric efficiency bounds"},
   "WantedExt/Economics/PerfectCompetitionWithAdverseSelectionWanted": {"to": "Economics/information-economics-and-contracts", "title": "Screening"},
+  "WantedExt/Economics/PersuasionMechanismsWanted": {"to": "Economics/information-economics-and-contracts", "title": "Persuasion of a privately informed receiver"},
   "WantedExt/Economics/PhaseOneInflationWanted": {"to": "Economics/general-equilibrium", "title": "Computational market equilibrium"},
   "WantedExt/Economics/PoissonTechniqueMaximumWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/PriceDependentExchangeEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
