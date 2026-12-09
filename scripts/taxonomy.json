@@ -2765,7 +2765,7 @@
   "WantedExt/Physics/RollingInclinedPlaneWanted": {"to": "Physics/classical-mechanics/rigid-bodies-and-mechanisms", "title": "Moments of inertia and rolling"},
   "WantedExt/Physics/SchottkyShotNoiseWanted": {"to": "Physics/quantities-and-measurement", "title": "Noise and phase-sensitive detection"},
   "WantedExt/Physics/SchwarzschildCriterionWanted": {"to": "Physics/astrophysics", "title": "Stellar energy transport"},
-  "WantedExt/Physics/So3CrossProductWanted": {"to": "Physics/classical-mechanics", "title": "Robot kinematics"},
+  "PhyslibExt/ClassicalMechanics/So3CrossProduct": {"to": "Physics/classical-mechanics", "title": "Robot kinematics"},
   "WantedExt/Physics/SpatialInertiaWanted": {"to": "Physics/classical-mechanics", "title": "Robot dynamics and control"},
   "WantedExt/Physics/SpeedOfSoundIdealGasWanted": {"to": "Physics/waves-and-acoustics", "title": "Sound in gases"},
   "WantedExt/Physics/SphericalLaughlinSectorEnergiesWanted": {"to": "Physics/quantum-mechanics", "title": "Spherical Laughlin sector energies and gaps", "folder": "finite-fermionic-fock-space"},
