@@ -46,6 +46,13 @@ namespace MathlibExtTest.Algebra.Homology.Hochschild.Matrix.ConnesTraceTests
 local instance (priority := 2000) algebraIntModule (C : Type) [Ring C] [Algebra ℤ C] :
     Module ℤ C := Algebra.toModule
 
+local instance (priority := 2000) tensorPowerIntModule (C : Type) [Ring C] [Algebra ℤ C]
+    (n : ℕ) : Module ℤ (TensorPower ℤ n C) := PiTensorProduct.module'
+
+local instance (priority := 2000) tensorIntModule (X Y : Type)
+    [AddCommGroup X] [Module ℤ X] [AddCommGroup Y] [Module ℤ Y] :
+    Module ℤ (X ⊗[ℤ] Y) := TensorProduct.leftModule
+
 private abbrev A := Matrix (Fin 2) (Fin 2) ℤ
 private abbrev B := Matrix (Fin 2) (Fin 2) A
 private abbrev x : A := Matrix.single 0 1 1
@@ -65,20 +72,21 @@ private abbrev word1 (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
 
 private def zeroEval (C : Type) [Ring C] [Algebra ℤ C] :
     C ⊗[ℤ] TensorPower ℤ 0 C →ₗ[ℤ] C :=
-  (TensorProduct.AlgebraTensorModule.rid ℤ ℤ C).toLinearMap.comp
-    (TensorProduct.map LinearMap.id (TensorPower.zeroEquiv ℤ C).toLinearMap)
+  (TensorProduct.rid ℤ C).toLinearMap.comp
+    (TensorProduct.map (LinearMap.id : C →ₗ[ℤ] C) (TensorPower.zeroEquiv ℤ C).toLinearMap)
 
 @[simp]
 private lemma zeroEval_word0 (C : Type) [Ring C] [Algebra ℤ C] (a : C) :
     zeroEval C (word0 C a) = a := by
-  change TensorProduct.AlgebraTensorModule.rid ℤ ℤ C
-    (TensorProduct.map LinearMap.id (TensorPower.zeroEquiv ℤ C).toLinearMap (word0 C a)) = a
+  change TensorProduct.rid ℤ C
+    (TensorProduct.map (LinearMap.id : C →ₗ[ℤ] C)
+      (TensorPower.zeroEquiv ℤ C).toLinearMap (word0 C a)) = a
   rw [TensorProduct.map_tmul]
-  change TensorProduct.AlgebraTensorModule.rid ℤ ℤ C
+  change TensorProduct.rid ℤ C
     (a ⊗ₜ[ℤ] PiTensorProduct.isEmptyEquiv (Fin 0)
       (PiTensorProduct.tprod ℤ (fun i : Fin 0 => Fin.elim0 i))) = a
   rw [PiTensorProduct.isEmptyEquiv_apply_tprod,
-    TensorProduct.AlgebraTensorModule.rid_tmul, one_smul]
+    TensorProduct.rid_tmul, one_smul]
 
 private lemma word1_zero_right (C : Type) [Ring C] [Algebra ℤ C] (a : C) :
     word1 C a 0 = 0 := by
@@ -109,7 +117,9 @@ private lemma diagonal_ne_zero : diagonalDifference ≠ 0 := by
 
 private lemma projection_zero_injective (C : Type) [Ring C] [Algebra ℤ C] :
     Function.Injective (connesProjection ℤ C 0).hom := by
-  let f : NonUnital.chainLevel ℤ C C 0 ⟶ NonUnital.chainLevel ℤ C C 0 :=
+  let V : ModuleCat ℤ := NonUnital.chainLevel ℤ C C 0
+  letI : Module ℤ V := V.isModule
+  let f : V ⟶ V :=
     ((NonUnital.cyclicBicomplex ℤ C).d 1 0).f 0
   let E := NonUnital.connesComplexXIsoRangeQuotient ℤ C 0
   have hf : f.hom = 0 := by
@@ -120,6 +130,7 @@ private lemma projection_zero_injective (C : Type) [Ring C] [Algebra ℤ C] :
       ((congrArg (fun t : Module.End ℤ (C ⊗[ℤ] TensorPower ℤ 0 C) => 1 - t) ht).trans
         (sub_self (1 : Module.End ℤ (C ⊗[ℤ] TensorPower ℤ 0 C))))
   have hr : f.hom.range = ⊥ := by rw [hf, LinearMap.range_zero]
+  letI : Module ℤ (V ⧸ f.hom.range) := Submodule.Quotient.module f.hom.range
   have hk : LinearMap.ker f.hom.range.mkQ = ⊥ :=
     (Submodule.ker_mkQ f.hom.range).trans hr
   have hi : Function.Injective f.hom.range.mkQ := LinearMap.ker_eq_bot.mp hk
@@ -175,10 +186,15 @@ private lemma boundary_pair (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
   have h0 : (0 : Fin 2).val = 0 := rfl
   have h1 : (1 : Fin 2).val = 1 := rfl
   rw [h0, h1] at h
+  rw [pow_zero, pow_one, one_smul] at h
+  change ((NonUnital.bComplex ℤ C).d 1 0).hom (word1 C a b) =
+    (NonUnital.regularFace ℤ C 0 (0 : Fin 2)).hom (word1 C a b) +
+      (-1 : ℤ) • (NonUnital.regularFace ℤ C 0 (1 : Fin 2)).hom (word1 C a b) at h
   have hs : ((NonUnital.bComplex ℤ C).d 1 0).hom (word1 C a b) =
       word0 C (a * b) - word0 C (b * a) := by
-    simpa only [first_face_pair, last_face_pair, pow_zero, pow_one,
-      one_smul, neg_one_smul, sub_eq_add_neg] using h
+    rw [first_face_pair, last_face_pair] at h
+    rw [← Int.cast_smul_eq_zsmul ℤ] at h
+    simpa only [Int.cast_neg, Int.cast_one, neg_one_smul, sub_eq_add_neg] using h
   exact hs.trans (TensorProduct.sub_tmul (a * b) (b * a) _).symm
 
 private lemma projected_boundary_pair (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :

@@ -527,8 +527,8 @@ data is the Connes mixed bicomplex. -/
 theorem connesMixedGenericCyclicData_model_K :
     (connesMixedGenericCyclicData k A).model.K = connesMixedBicomplex k A :=
   MixedComplex.ofBoundaryHomotopy_connesBicomplex (bComplex k A)
-    (connesBoundaryHomotopy k A) (fun r => by simpa only [connesBoundaryHomotopy_hom] using
-      connesBoundary_square k A r)
+    (connesBoundaryHomotopy k A) (fun r => by
+      simpa only [connesBoundaryHomotopy_hom] using connesBoundary_square k A r)
 
 /-- Let `k` be a commutative ring and `A` a unital ring with
 compatible central `k`-module action. Write `C_*(A)` for its regular
@@ -2359,8 +2359,9 @@ def mixedLevelInclusionLift.{lift, ground, algebra}
     (HomologicalComplex₂.ιTotal
         ((((ModuleCat.uliftFunctor.{lift, max ground algebra} k).mapHomologicalComplex
       (ComplexShape.down ℕ)).mapHomologicalComplex (ComplexShape.down ℕ)).obj
-        (connesMixedBicomplex k A))) (ComplexShape.down ℕ) p (r + p) n (by change p + (r + p)
-          = n; omega)
+        (connesMixedBicomplex k A))) (ComplexShape.down ℕ) p (r + p) n (by
+      change p + (r + p) = n
+      omega)
 
 /-- Let `k` be a commutative ring in height `u`, `A` a unital
 ring in `v` with compatible central `k`-action, and `ℓ` an extra
@@ -2393,8 +2394,7 @@ theorem map_mixedLevelInclusion_lift.{lift, ground, algebra}
     (ComplexShape.down ℕ)).obj R
   have hι : U.map i ≫ (HomologicalComplex₂.functorTotalIsoComponent U R n).hom =
       P.ιTotal (ComplexShape.down ℕ) p (r + p) n (by change p + (r + p) = n; omega) :=
-    HomologicalComplex₂.map_ιTotal_functorTotalIsoComponent_hom U R p (r + p) n (by change p
-      + (r + p) = n; omega)
+    HomologicalComplex₂.map_ιTotal_functorTotalIsoComponent_hom U R p (r + p) n (by omega)
   change U.map (a ≫ i) ≫ (HomologicalComplex₂.functorTotalIsoComponent U R n).hom =
     U.map a ≫ P.ιTotal (ComplexShape.down ℕ) p (r + p) n (by change p + (r + p) = n; omega)
   exact (congrArg (fun f => f ≫ (HomologicalComplex₂.functorTotalIsoComponent U R n).hom)
