@@ -2705,6 +2705,42 @@ def normalized_lakefile(doc: dict, config: dict, tag: str) -> dict:
     return doc
 
 
+def _unlisted_copy_problems(rel: str, merge_base: Path, pr: Path) -> list[str]:
+    """Problems with a file the changed-file list does not name.
+
+    The list is the workflow's --no-renames diff from the merge base, so an
+    unlisted file must be in the PR tree exactly as in the merge base. Its
+    bytes are compared, never parsed: the copy can predate a change main made
+    since, in a form this code would reject. A difference, a merge-base copy
+    that is missing, or an unlisted deletion means an inconsistent list, and
+    the guard fails closed.
+    """
+    pr_path, mb_path = pr / rel, merge_base / rel
+    try:
+        pr_bytes = pr_path.read_bytes() if pr_path.is_file() else None
+        mb_bytes = mb_path.read_bytes() if mb_path.is_file() else None
+    except OSError as exc:
+        return [f"cannot read {rel}: {exc}"]
+    if pr_bytes is None and mb_bytes is None:
+        return [f"{rel} is absent from both the PR and its merge base"]
+    if mb_bytes is None:
+        return [
+            f"{rel} is absent from the merge base but present in the PR and not in the "
+            "changed-file list; failing closed (enumeration inconsistency)"
+        ]
+    if pr_bytes is None:
+        return [
+            f"{rel} is absent from the PR but present in the merge base and not in the "
+            "changed-file list; failing closed (enumeration inconsistency)"
+        ]
+    if pr_bytes != mb_bytes:
+        return [
+            f"{rel} differs from the merge base but is not in the changed-file list; "
+            "failing closed (enumeration inconsistency)"
+        ]
+    return []
+
+
 def cmd_guard(args: argparse.Namespace) -> int:
     base = Path(args.base)
     merge_base = Path(args.merge_base)
@@ -2733,10 +2769,12 @@ def cmd_guard(args: argparse.Namespace) -> int:
     # The config is validated even when no pin file changed: otherwise a
     # PR touching only pinned_deps.json would sail through the old
     # pin-files-only early return and could repoint/remove a dependency
-    # or weaken a replacement unexamined. A PR tree that predates the
-    # config file (and does not touch it) is treated as base-config.
+    # or weaken a replacement unexamined. A PR whose tree and merge base
+    # both predate the config file (and which does not touch it) is
+    # treated as base-config.
     problems: list[str] = []
     pr_config_path = pr / CONFIG_FILE
+    merge_base_config_path = merge_base / CONFIG_FILE
     if CONFIG_FILE in changed:
         if not pr_config_path.is_file():
             print(f"guard: FAIL - {CONFIG_FILE} was deleted")
@@ -2766,28 +2804,67 @@ def cmd_guard(args: argparse.Namespace) -> int:
             check_config_extension(base_config, pr_config, repairable)
         )
     elif pr_config_path.is_file():
+        # The PR does not touch the config (the changed-file list is the
+        # workflow's --no-renames diff from the merge base, so a deletion,
+        # rename or mode change of it lands in the branch above). Its copy
+        # is the merge base's, which can predate a change of main's config
+        # or of its schema (an unknown key there is not the PR's doing), so
+        # it is compared byte for byte with the merge-base copy, never with
+        # main's and never parsed. The merge keeps main's config, so main's
+        # config is the effective one for every check below. A copy that
+        # differs from the merge base's, or a merge-base copy that is
+        # missing, means an inconsistent changed-file list: fail closed.
         try:
-            pr_config = load_config_file(pr_config_path)
-        except (OSError, ValueError, json.JSONDecodeError) as exc:
-            print(f"guard: FAIL - cannot read PR {CONFIG_FILE}: {exc}")
-            return 1
-        if pr_config != base_config:
-            problems.append(
-                f"{CONFIG_FILE} differs from base but is not in the changed-file list; "
-                "failing closed (enumeration inconsistency)"
+            pr_bytes = pr_config_path.read_bytes()
+            mb_bytes = (
+                merge_base_config_path.read_bytes()
+                if merge_base_config_path.is_file() else None
             )
-    else:
+        except OSError as exc:
+            print(f"guard: FAIL - cannot read {CONFIG_FILE}: {exc}")
+            return 1
+        if mb_bytes is None:
+            problems.append(
+                f"{CONFIG_FILE} is absent from the merge base but present in the PR and "
+                "not in the changed-file list; failing closed (enumeration inconsistency)"
+            )
+        elif pr_bytes != mb_bytes:
+            problems.append(
+                f"{CONFIG_FILE} differs from the merge base but is not in the changed-file "
+                "list; failing closed (enumeration inconsistency)"
+            )
         pr_config = base_config
+    elif merge_base_config_path.is_file():
+        # Present at the merge base, absent from the PR, yet not in the
+        # changed-file list: an unlisted deletion. Fail closed.
+        problems.append(
+            f"{CONFIG_FILE} is absent from the PR but present in the merge base and "
+            "not in the changed-file list; failing closed (enumeration inconsistency)"
+        )
+        pr_config = base_config
+    else:
+        # Neither the PR tree nor its merge base has the config: both
+        # predate it, so the PR runs against main's config.
+        pr_config = base_config
+    # The lakefile likewise: a PR that does not touch it (the same changed
+    # list) carries its merge base's copy, which can predate a change main
+    # made since (a new dependency, a repointed require). That copy must be
+    # the merge base's byte for byte, never parsed; a PR that touches it
+    # keeps every check below unchanged.
+    if "lakefile.toml" not in changed:
+        problems.extend(_unlisted_copy_problems("lakefile.toml", merge_base, pr))
     if not (changed & set(PIN_FILES)):
         # Config-only (or unrelated) PR: still check the require-names
         # invariant, so a config-only dependency addition without the
         # lakefile half fails instead of silently drifting the config.
+        # No pin file changed, so the PR does not touch the lakefile: the
+        # merge keeps main's, which is therefore the PR side's lakefile.
         try:
             base_req_names = {e.get("name") for e in lakefile_requires(base)}
-            pr_req_names = {e.get("name") for e in lakefile_requires(pr)}
         except ValueError as exc:
             print(f"guard: FAIL - {exc}")
             return 1
+        pr_req_names = base_req_names
         if base_req_names != {d["name"] for d in base_config["deps"]}:
             problems.append("base lakefile requires do not match base pinned_deps.json")
         if pr_req_names != {d["name"] for d in pr_config["deps"]}:
@@ -2795,17 +2872,14 @@ def cmd_guard(args: argparse.Namespace) -> int:
                 "PR lakefile requires do not match PR pinned_deps.json; "
                 "extend the config in the same PR when adding a dependency"
             )
-        # Defense in depth: the lakefile is not in the changed list here,
-        # so base and PR lakefiles should agree; a source repoint hiding
-        # behind a wrong changed list must still fail.
+        # A source repoint hiding behind a wrong changed list fails above, as
+        # a lakefile that differs from the merge base's; main's lakefile is
+        # not compared with the PR's copy, which may predate it.
         try:
             base_tag_only = current_tag(base, base_config)
         except ValueError as exc:
             problems.append(str(exc))
         else:
-            problems.extend(
-                check_lakefile_sources(base, pr, base_config, pr_config, base_tag_only)
-            )
             # Added replacement rules must already work against the PR
             # tree; a broken rule bricks the next bump and the monotonic
             # policy then blocks repairing it. Simulating them resolves a
