@@ -18,13 +18,11 @@ A neural representation $Y$ is a *factorial code* if $R(Y) = 0$, which by nonneg
 
 **Boundary case.** For $N = 1$, $R(Y_1) = 0$ identically. For $N = 2$, $R(Y_1, Y_2)$ coincides with the mutual information $I(Y_1; Y_2)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Relative entropy of measures](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
