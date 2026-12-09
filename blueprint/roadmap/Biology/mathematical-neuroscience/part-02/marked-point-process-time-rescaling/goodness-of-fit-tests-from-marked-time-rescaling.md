@@ -1,6 +1,6 @@
 # Goodness-of-fit tests from marked time-rescaling
 
-Let the joint mark intensity $\lambda(t,m)$ be correctly specified and not depend on the process's own past. Then the [time-rescaling theorem for marked point processes](time-rescaling-theorem-for-marked-point-processes.md) makes the rescaled points $(\tau_j, m_j)$ i.i.d. uniform on the fixed region $R = \{(\tau,m) : 0 \le \tau \le b(m)\}$ given their number $n$, and model checking reduces to testing uniformity on $R$. For history-dependent intensities the tests below are approximate.
+Let the joint mark intensity $\lambda(t,m)$ be correctly specified and not depend on the process's own past. Then the [time-rescaling theorem for marked point processes](univariate-time-rescaling-theorem.md) makes the rescaled points $(\tau_j, m_j)$ i.i.d. uniform on the fixed region $R = \{(\tau,m) : 0 \le \tau \le b(m)\}$ given their number $n$, and model checking reduces to testing uniformity on $R$. For history-dependent intensities the tests below are approximate.
 
 **Theorem.** Under these hypotheses:
 
@@ -14,7 +14,9 @@ Let the joint mark intensity $\lambda(t,m)$ be correctly specified and not depen
 
 ## Depends on
 
-- [Time-rescaling theorem for marked point processes](time-rescaling-theorem-for-marked-point-processes.md)
+- [Univariate time-rescaling theorem](univariate-time-rescaling-theorem.md)
+- [Marked point process time-rescaling theorem](marked-point-process-time-rescaling-theorem.md)
+- [Rescaled spike times ignoring marks are Poisson](rescaled-spike-times-ignoring-marks-are-poisson.md)
 
 ## Expansion
 

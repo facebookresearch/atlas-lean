@@ -19,7 +19,7 @@ None.
 
 ## Proof depends on
 
-- [Time-rescaling theorem for marked point processes](../../../marked-point-process-time-rescaling/time-rescaling-theorem-for-marked-point-processes.md) (the density in the expansion, with one mark).
+- [Time-rescaling theorem for marked point processes](../../../marked-point-process-time-rescaling/univariate-time-rescaling-theorem.md) (the density in the expansion, with one mark).
 
 ## Sources
 
