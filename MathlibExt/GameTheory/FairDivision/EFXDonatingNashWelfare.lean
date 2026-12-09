@@ -500,7 +500,7 @@ private theorem exists_step (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v
       · by_cases hak : a = k
         · subst hak
           simp [hM', Function.update_apply, hai]
-        · simp [hM', Function.update_apply, hai, hak]
+        · simp [hM', hai, hak]
     refine ⟨Z, M', ⟨h.sub, fun a a' c ha ha' => ?_, fun a c ha => ?_, fun c hc => ?_, h.half,
       h.untouched⟩, ?_⟩
     · rcases (hM'eq a c).1 ha with ⟨ha1, hc1⟩ | ⟨-, hak, hMa⟩ <;>
@@ -535,7 +535,7 @@ private theorem exists_step (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v
           · by_cases hak : a = k
             · subst hak
               simp [hM', Function.update_apply, hai]
-            · simp [hM', Function.update_apply, hai, hak]
+            · simp [hM', hai, hak]
         rw [this, card_insert_of_notMem (by simp [hi]), card_erase_of_mem (by simp [hk])]
         have : 0 < (univ.filter fun a => M a ≠ none).card := card_pos.2 ⟨k, by simp [hk]⟩
         omega
@@ -558,8 +558,127 @@ private theorem exists_step (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v
       unfold Lt measure
       rw [hm]
       exact Prod.Lex.right _ (Prod.Lex.left _ _ (by omega))
-  · -- Trim the robust demand of `i`.
-    sorry
+  · -- Trim the robust demand of `i`: remove from a bundle `Z j` the good `c` that leaves `i` the
+    -- most value.
+    obtain ⟨k₀, g₀, hg₀, hviol⟩ : ∃ k₀, ∃ g₀ ∈ Z k₀,
+        bundleValue v i (Z i) < bundleValue v i ((Z k₀).erase g₀) := by
+      by_contra hno
+      push Not at hno
+      exact hB ⟨hno, fun h' => absurd rfl h'⟩
+    set P : Finset (ι × γ) := (univ ×ˢ univ).filter fun p => p.2 ∈ Z p.1 with hP
+    have hPne : P.Nonempty := ⟨(k₀, g₀), by simp [hP, hg₀]⟩
+    obtain ⟨⟨j, c⟩, hjcP, hmax⟩ :=
+      exists_max_image P (fun p => bundleValue v i ((Z p.1).erase p.2)) hPne
+    have hcj : c ∈ Z j := by simpa [hP] using hjcP
+    have hmax' : ∀ k, ∀ g ∈ Z k,
+        bundleValue v i ((Z k).erase g) ≤ bundleValue v i ((Z j).erase c) := fun k g hg =>
+      hmax (k, g) (by simp [hP, hg])
+    have hbest : bundleValue v i (Z i) < bundleValue v i ((Z j).erase c) :=
+      hviol.trans_le (hmax' k₀ g₀ hg₀)
+    have hji : j ≠ i := by
+      rintro rfl
+      have := bundleValue_mono hv j (erase_subset c (Z j))
+      linarith
+    have hedgeij : Edge v Z i j :=
+      ⟨fun k g hg => (hmax' k g hg).trans (bundleValue_mono hv i (erase_subset c (Z j))),
+        fun _ => hbest.trans_le (bundleValue_mono hv i (erase_subset c (Z j)))⟩
+    obtain ⟨k, hk⟩ : ∃ k, M k = some j := by
+      by_contra hno
+      push Not at hno
+      exact hA j hno hedgeij
+    have hki : k ≠ i := by
+      rintro rfl
+      rw [hi] at hk
+      simp at hk
+    set Z' := Function.update Z j ((Z j).erase c) with hZ'
+    have hZ'j : Z' j = (Z j).erase c := by simp [hZ']
+    have hZ'ne : ∀ b, b ≠ j → Z' b = Z b := fun b hb => by simp [hZ', hb]
+    have hZ'sub : ∀ b, Z' b ⊆ Z b := fun b => by
+      by_cases hb : b = j
+      · subst hb
+        rw [hZ'j]
+        exact erase_subset _ _
+      · rw [hZ'ne b hb]
+    set M' := Function.update (Function.update M k none) i (some j) with hM'
+    have hM'eq : ∀ a c', M' a = some c' ↔ (a = i ∧ c' = j) ∨ (a ≠ i ∧ a ≠ k ∧ M a = some c') := by
+      intro a c'
+      by_cases hai : a = i
+      · subst hai
+        simp [hM', eq_comm]
+      · by_cases hak : a = k
+        · subst hak
+          simp [hM', hai]
+        · simp [hM', hai, hak]
+    have hinj' : ∀ a a' b, M' a = some b → M' a' = some b → a = a' := by
+      intro a a' b ha ha'
+      rcases (hM'eq a b).1 ha with ⟨ha1, hb1⟩ | ⟨-, hak, hMa⟩ <;>
+        rcases (hM'eq a' b).1 ha' with ⟨ha2, hb2⟩ | ⟨-, hak', hMa'⟩
+      · exact ha1.trans ha2.symm
+      · subst hb1
+        exact absurd (h.inj _ _ _ hMa' hk) hak'
+      · subst hb2
+        exact absurd (h.inj _ _ _ hMa hk) hak
+      · exact h.inj a a' b hMa hMa'
+    have hedge' : ∀ a b, M' a = some b → Edge v Z' a b := by
+      intro a b ha
+      rcases (hM'eq a b).1 ha with ⟨hai, hbj⟩ | ⟨-, hak, hMa⟩
+      · rw [hai, hbj]
+        refine ⟨fun k' g hg => ?_, fun _ => ?_⟩
+        · by_cases hk' : k' = j
+          · rw [hk']
+            rw [hk'] at hg
+            exact bundleValue_mono hv i (erase_subset g _)
+          · rw [hZ'ne k' hk'] at hg ⊢
+            rw [hZ'j]
+            exact hmax' k' g hg
+        · rw [hZ'ne i (Ne.symm hji), hZ'j]
+          exact hbest
+      · have hbj : b ≠ j := by
+          rintro rfl
+          exact hak (h.inj _ _ _ hMa hk)
+        exact (h.edge a b hMa).mono hv hZ'sub (hZ'ne b hbj)
+    have hfree' : ∀ b, (∀ a, M' a ≠ some b) → Z' b = bundle X b := by
+      intro b hb
+      have hbj : b ≠ j := fun hbj => hb i ((hM'eq i b).2 (Or.inl ⟨rfl, hbj⟩))
+      rw [hZ'ne b hbj]
+      refine h.free b fun a ha => ?_
+      by_cases hai : a = i
+      · rw [hai, hi] at ha
+        simp at ha
+      by_cases hak : a = k
+      · rw [hak, hk] at ha
+        exact hbj (Option.some_injective _ ha).symm
+      · exact hb a ((hM'eq a b).2 (Or.inr ⟨hai, hak, ha⟩))
+    have hsub' : ∀ b, Z' b ⊆ bundle X b := fun b => (hZ'sub b).trans (h.sub b)
+    refine ⟨Z', M', ⟨hsub', hinj', hedge', hfree', fun b => ?_, ?_⟩, ?_⟩
+    · -- The half bound for the trimmed bundle comes from the maximality of `X`.
+      by_cases hbj : b = j
+      · subst hbj
+        exact half_le hv hX hpos Z' M' hsub' hinj' (fun a b' ha hb' => (hedge' a b' ha).2 hb')
+          hfree' hji.symm ((hM'eq i b).2 (Or.inl ⟨rfl, rfl⟩))
+      · rw [hZ'ne b hbj]
+        exact h.half b
+    · -- A bundle that nobody held stays untouched.
+      obtain ⟨u, hu⟩ : ∃ u, ∀ a, M a ≠ some u := by
+        by_contra hno
+        push Not at hno
+        exact all_matched h.inj hno i hi
+      have huj : u ≠ j := fun huj => hu k (huj ▸ hk)
+      exact ⟨u, by rw [hZ'ne u huj]; exact h.free u hu⟩
+    · -- One good fewer.
+      have hcard : ∀ b, (Z' b).card + (if b = j then 1 else 0) = (Z b).card := fun b => by
+        by_cases hb : b = j
+        · subst hb
+          rw [hZ'j, card_erase_of_mem hcj]
+          simp only [↓reduceIte]
+          have : 0 < (Z b).card := card_pos.2 ⟨c, hcj⟩
+          omega
+        · simp only [hZ'ne b hb, hb, ↓reduceIte, add_zero]
+      have hsum : ∑ b, (Z' b).card + 1 = ∑ b, (Z b).card := by
+        rw [← sum_congr rfl fun b _ => hcard b, sum_add_distrib, sum_ite_eq' univ j]
+        simp
+      unfold Lt measure
+      exact Prod.Lex.left _ _ (by omega)
 
 end Process
 
