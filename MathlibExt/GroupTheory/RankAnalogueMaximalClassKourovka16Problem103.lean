@@ -34,7 +34,8 @@ rank of `P/N` is bounded in terms of `p` only?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.103 (E. I.
-Khukhro). UnsolvedMath record UM-00701294 (`KOU-16.103`), dataset ulamai/UnsolvedMath v1.8.0.
+Khukhro). UnsolvedMath record UM-00701294 (`KOU-16.103`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The rank of a finite group is the largest minimal number of generators of a subgroup; with the
 minimal number of generators of `P/N` itself the question would be trivial, `P/N` being
@@ -396,44 +397,78 @@ private theorem bracket_coords {d : ℕ} (x y : Coordinates ℚ d) (k : Fin (3 *
   · simp [h, mul_assoc]
   · simp [h, Ne.symm h]
 
-private theorem bracket_tail {d m n : ℕ} {x y : Coordinates ℚ d}
-    (hx : Tail m x) (hy : Tail n y) : Tail (d + m + n) (bracket d x y) := by
+private abbrev Tensor (R : Type*) (d : ℕ) := Fin (3 * d) → Fin (3 * d) → Coordinates R d
+
+private def tensorLin {R : Type*} [CommRing R] {d : ℕ} (C : Tensor R d) :
+    Coordinates R d →ₗ[R] Coordinates R d →ₗ[R] Coordinates R d :=
+  (Pi.basisFun R (Fin (3 * d))).constr R fun i ↦ (Pi.basisFun R (Fin (3 * d))).constr R (C i)
+
+private theorem tensorLin_apply {R : Type*} [CommRing R] {d : ℕ}
+    (C : Tensor R d) (x y : Coordinates R d) (k : Fin (3 * d)) :
+    tensorLin C x y k = ∑ i, ∑ j, x i * y j * C i j k := by
+  simp [tensorLin, Module.Basis.constr_apply_fintype, Finset.mul_sum, mul_assoc]
+
+/-- The rational bracket `bracket d` is the bilinear map `tensorLin` of the tensor whose entry at
+`(i, j, k)` is `j - i` when `k = d + i + j` and `0` otherwise. -/
+private theorem bracket_eq_tensorLin {d : ℕ} (x y : Coordinates ℚ d) :
+    bracket d x y = tensorLin (fun i j k ↦
+      if d + i.val + j.val = k.val then (j.val : ℚ) - i.val else 0) x y := by
+  ext k
+  rw [bracket_coords, tensorLin_apply]
+  simp [mul_ite]
+
+private theorem tensor_supported {R : Type*} [CommRing R] {d m n : ℕ} {C : Tensor R d}
+    (hC : ∀ i j k, k.val < d + i.val + j.val → C i j k = 0)
+    {x y : Coordinates R d} (hx : Tail m x) (hy : Tail n y) :
+    Tail (d + m + n) (tensorLin C x y) := by
   intro k hk
-  rw [bracket_coords]
+  rw [tensorLin_apply]
   apply Finset.sum_eq_zero
   intro i _
   apply Finset.sum_eq_zero
   intro j _
-  by_cases h : d + i.val + j.val = k.val
-  · by_cases hi : i.val < m
-    · simp [hx i hi]
-    · have hj : j.val < n := by omega
-      simp [hy j hj]
-  · simp [h]
+  by_cases hi : i.val < m
+  · simp [hx i hi]
+  by_cases hj : j.val < n
+  · simp [hy j hj]
+  simp [hC i j k (by omega)]
+
+private theorem bracket_tail {d m n : ℕ} {x y : Coordinates ℚ d}
+    (hx : Tail m x) (hy : Tail n y) : Tail (d + m + n) (bracket d x y) := by
+  rw [bracket_eq_tensorLin]
+  exact tensor_supported (fun _ _ _ hk ↦ ite_eq_right (by omega)) hx hy
+
+/-- Over a commutative ring `R`, suppose `C a b c = 0` for all indices `a`, `b`, `c` with
+`c.val < d + a.val + b.val`. If `x l = 0` for `l.val < i.val`, `y l = 0` for `l.val < j.val`,
+and `k.val = d + i.val + j.val`, then `tensorLin C x y k = x i * y j * C i j k`. -/
+private theorem tensorLin_leading {R : Type*} [CommRing R] {d : ℕ} {C : Tensor R d}
+    (hC : ∀ i j k, k.val < d + i.val + j.val → C i j k = 0) {i j k : Fin (3 * d)}
+    {x y : Coordinates R d} (hx : Tail i.val x) (hy : Tail j.val y)
+    (hk : k.val = d + i.val + j.val) :
+    tensorLin C x y k = x i * y j * C i j k := by
+  rw [tensorLin_apply, Finset.sum_eq_single i, Finset.sum_eq_single j]
+  · intro l _ hlj
+    by_cases hl : l.val < j.val
+    · simp [hy l hl]
+    have hne : l.val ≠ j.val := fun he ↦ hlj (Fin.ext he)
+    simp [hC i l k (by omega)]
+  · simp
+  · intro l _ hli
+    apply Finset.sum_eq_zero
+    intro t _
+    by_cases hl : l.val < i.val
+    · simp [hx l hl]
+    by_cases ht : t.val < j.val
+    · simp [hy t ht]
+    have hne : l.val ≠ i.val := fun he ↦ hli (Fin.ext he)
+    simp [hC l t k (by omega)]
+  · simp
 
 private theorem bracket_leading {d : ℕ} {i j k : Fin (3 * d)} {x y : Coordinates ℚ d}
     (hx : Tail i.val x) (hy : Tail j.val y) (hk : d + i.val + j.val = k.val) :
     bracket d x y k = x i * y j * ((j.val : ℚ) - i.val) := by
-  classical
-  rw [bracket_coords, Finset.sum_eq_single i, Finset.sum_eq_single j, ite_eq_left hk]
-  · intro l _ hlj
-    by_cases h : l.val < j.val
-    · simp [hy l h]
-    · rw [ite_eq_right]
-      have hne : l.val ≠ j.val := fun hh ↦ hlj (Fin.ext hh)
-      omega
-  · simp
-  · intro l _ hli
-    apply Finset.sum_eq_zero
-    intro q _
-    by_cases hl : l.val < i.val
-    · simp [hx l hl]
-    by_cases hq : q.val < j.val
-    · simp [hy q hq]
-    · rw [ite_eq_right]
-      have hne : l.val ≠ i.val := fun hh ↦ hli (Fin.ext hh)
-      omega
-  · simp
+  rw [bracket_eq_tensorLin,
+    tensorLin_leading (fun _ _ _ hk' ↦ ite_eq_right (by omega)) hx hy hk.symm, ite_eq_left hk]
 
 private theorem repr_tail {d n : ℕ} (hd : 2 ≤ d) {x : Coordinates ℚ d} (hx : Tail n x) :
     Tail n (fun i ↦ (shiftedBasis hd).repr x i) := by
@@ -480,17 +515,6 @@ private theorem coeffs_lead_nonzero {d : ℕ} (hd : 2 ≤ d) {i j k : Fin (3 * d
   exact (mul_ne_zero hprod hn) h.symm
 
 /-! ## Integral structure constants and reduction -/
-
-private abbrev Tensor (R : Type*) (d : ℕ) := Fin (3 * d) → Fin (3 * d) → Coordinates R d
-
-private def tensorLin {R : Type*} [CommRing R] {d : ℕ} (C : Tensor R d) :
-    Coordinates R d →ₗ[R] Coordinates R d →ₗ[R] Coordinates R d :=
-  (Pi.basisFun R (Fin (3 * d))).constr R fun i ↦ (Pi.basisFun R (Fin (3 * d))).constr R (C i)
-
-private theorem tensorLin_apply {R : Type*} [CommRing R] {d : ℕ}
-    (C : Tensor R d) (x y : Coordinates R d) (k : Fin (3 * d)) :
-    tensorLin C x y k = ∑ i, ∑ j, x i * y j * C i j k := by
-  simp [tensorLin, Module.Basis.constr_apply_fintype, Finset.mul_sum, mul_assoc]
 
 private def step {R : Type*} [Zero R] {d : ℕ} (x : Coordinates R d) (k : Fin (3 * d)) : R :=
   if k.val = 0 then 0 else x ⟨k.val - 1, by omega⟩
@@ -732,22 +756,6 @@ private local instance instResidueLieRing (d q : ℕ) : LieRing (Coordinates (ZM
   lie_self := finiteBracket_self
   leibniz_lie := finiteBracket_jacobi
 
-private theorem tensor_supported {R : Type*} [CommRing R] {d m n : ℕ} {C : Tensor R d}
-    (hC : ∀ i j k, k.val < d + i.val + j.val → C i j k = 0)
-    {x y : Coordinates R d} (hx : Tail m x) (hy : Tail n y) :
-    Tail (d + m + n) (tensorLin C x y) := by
-  intro k hk
-  rw [tensorLin_apply]
-  apply Finset.sum_eq_zero
-  intro i _
-  apply Finset.sum_eq_zero
-  intro j _
-  by_cases hi : i.val < m
-  · simp [hx i hi]
-  by_cases hj : j.val < n
-  · simp [hy j hj]
-  simp [hC i j k (by omega)]
-
 private theorem finiteBracket_tail {d q m n : ℕ} {x y : Coordinates (ZMod q) d}
     (hx : Tail m x) (hy : Tail n y) : Tail (d + m + n) ⁅x, y⁆ := by
   change Tail (d + m + n) (finiteBracket d q x y)
@@ -760,24 +768,9 @@ private theorem finiteBracket_lead {d q : ℕ} {i j k : Fin (3 * d)}
     (hk : k.val = d + i.val + j.val) :
     ⁅x, y⁆ k = x i * y j * ((integralTable d).entries i j k : ZMod q) := by
   change tensorLin (tensorMap (Int.castRingHom (ZMod q)) (integralTable d).entries) x y k = _
-  rw [tensorLin_apply, Finset.sum_eq_single i, Finset.sum_eq_single j]
-  · rfl
-  · intro l _ hlj
-    by_cases hl : l.val < j.val
-    · simp [hy l hl]
-    have hne : l.val ≠ j.val := fun he ↦ hlj (Fin.ext he)
-    simp [tensorMap, (integralTable d).supported i l k (by omega)]
-  · simp
-  · intro l _ hli
-    apply Finset.sum_eq_zero
-    intro t _
-    by_cases hl : l.val < i.val
-    · simp [hx l hl]
-    by_cases ht : t.val < j.val
-    · simp [hy t ht]
-    have hne : l.val ≠ i.val := fun he ↦ hli (Fin.ext he)
-    simp [tensorMap, (integralTable d).supported l t k (by omega)]
-  · simp
+  exact tensorLin_leading (fun i j k hk ↦
+    show ((integralTable d).entries i j k : ZMod q) = 0 by
+      rw [(integralTable d).supported i j k hk, Int.cast_zero]) hx hy hk
 
 /-! ## A group law in nilpotency class at most three -/
 

@@ -1,0 +1,74 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcy
+public import Domains.Biology.CancerGenomics.TwoPhaseSharpInterface
+public import Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyAntitoneOnFreeEnergy
+public import Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyEqInterfaceProfile
+
+/-!
+# Energy identity of the multiphase Cahn–Hilliard–Darcy tumour model
+
+For a smooth solution of the multiphase Cahn–Hilliard–Darcy model of Garcke, Lam, Nürnberg and
+Sitka (`Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcy.IsSmoothSolution`) on an open
+time set and a bounded open domain $\Omega$, the free energy satisfies the energy identity of
+the source's Theorem 2.1, with its boundary integrals written as the volume integral of the
+divergence of the energy flux; without source terms and with vanishing boundary terms the free
+energy is non-increasing (proved in
+`Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyAntitoneOnFreeEnergy`). The theorem
+`eq_interfaceProfile` is proved in
+`Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyEqInterfaceProfile`.
+
+## Source
+
+H. Garcke, K. F. Lam, R. Nürnberg, E. Sitka, *A multiphase Cahn–Hilliard–Darcy model for tumour
+growth with necrosis*, Math. Models Methods Appl. Sci. 28 (2018) 525–577, arXiv:1701.06656.
+Equation, theorem and section numbers follow arXiv:1701.06656v1.
+-/
+
+@[expose] public section
+
+namespace WantedExt.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyWanted
+
+open MeasureTheory Filter Topology
+open Domains.Biology.CancerGenomics.MultiphaseCahnHilliardDarcy
+
+/-- **Energy identity of the multiphase Cahn–Hilliard–Darcy model.** Let $I \subseteq \mathbb R$
+be open, let $\Omega \subseteq \mathbb R^d$ be open and bounded, let $P$ be model data (`Model`:
+$K, A, B > 0$ and smooth $\Psi$, $a$, $N$, $C$, $D$), and let the fields
+$X = (v, p, \varphi, \mu, \sigma)$ be a smooth solution on $I \times \Omega$
+(`IsSmoothSolution`: every field is smooth on $\mathbb R \times \mathbb R^d$, and
+$\sum_i \varphi_i = 1$ and the five equations of the model hold at every
+$(t, x) \in I \times \Omega$). Then at every $t \in I$ the free energy
+$\mathcal E(t) = \int_\Omega A\,\Psi(\varphi) + B\,a(\varphi, \nabla\varphi)
++ N(\varphi, \sigma)\,dx$ has the derivative
+
+$$\frac{d\mathcal E}{dt} = \int_\Omega \Big( -C\nabla(\mathbb P\mu) : \nabla(\mathbb P\mu)
+- D\nabla N_{,\sigma} : \nabla N_{,\sigma} - \frac{|v|^2}{K}
++ S \cdot N_{,\sigma} + U \cdot \mathbb P\mu
+- (\mathbf 1 \cdot U)\big(\varphi \cdot \mathbb P\mu + \sigma \cdot N_{,\sigma} - N - p\big)
++ \operatorname{div} F \Big)\,dx,$$
+
+where $F$ is the energy flux `energyFlux`,
+$F = (C\nabla(\mathbb P\mu))^\top \mathbb P\mu + B (\mathbb P a_{,\nabla\varphi})^\top
+\partial_t\varphi + (D\nabla N_{,\sigma})^\top N_{,\sigma} - (N + p)\,v$; the term
+$\int_\Omega \operatorname{div} F\,dx$ takes the place of the source's boundary integrals.
+
+Source: H. Garcke, K. F. Lam, R. Nürnberg, E. Sitka, Math. Models Methods Appl. Sci. 28 (2018),
+arXiv:1701.06656v1, Theorem 2.1, with the source terms as in its proof, Eqs. (2.36)–(2.40). -/
+public theorem_wanted hasDerivAt_freeEnergy {L M d : ℕ} (P : Model L M d) (X : State L M d)
+    {I : Set ℝ} {Ω : Set (Fin d → ℝ)} (hI : IsOpen I) (hΩ : IsOpen Ω)
+    (hΩb : Bornology.IsBounded Ω) (hX : IsSmoothSolution P X I Ω) {t : ℝ} (ht : t ∈ I) :
+    HasDerivAt (freeEnergy P X Ω)
+      (∫ x in Ω, (-dissipation P X t x + sourcePower P X t x - volumeChangePower P X t x +
+        spatialDiv (energyFlux P X t) x)) t
+
+end WantedExt.Biology.CancerGenomics.MultiphaseCahnHilliardDarcyWanted

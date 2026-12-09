@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/BadlyApproximablePlanarCurvesOWR15169Problem008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b5630a7cc787e57bf4fb54f39d66f4932d8a1a7becc18d7fc3e5a8b9ac8e5fd0", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 302de2968 (Share distToNearestInt through a neutral MathlibExt module) Also: corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2cee41c00934b56f6bcfc1e11b4cfd613d9a2644fcf2ad1efc7e05b620e1f94c"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Algebra/ContinuousIntegerFunctionsFreeKourovka2Problem36Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "99bf2875452323a187ce62462f97a25bb0ccfaf601fdd04d94a26be173095275", "rationale": "Move the proposition and the proved theorem to MathlibExt/Topology/LocallyConstant.lean and publicly re-export them under their existing qualified names. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "5786fb2dd61e51891d53235f1e5bd87815b7e702aad93d0c135d49c0ea6e0a1c"}
+  ]
+}

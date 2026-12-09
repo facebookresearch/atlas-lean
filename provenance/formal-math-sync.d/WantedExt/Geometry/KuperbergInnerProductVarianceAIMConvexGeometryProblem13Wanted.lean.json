@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/KuperbergInnerProductVarianceAIMConvexGeometryProblem13Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "02e222af15618c4650f9d7c60203e482e4ac9f55f4cb153540127cfaf26c99dd", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ac5049cdf68c1d144d218b14b0a4d37e72b521be1458eb62bf67b71c768934bf"}
+  ]
+}

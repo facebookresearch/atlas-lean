@@ -1,6 +1,6 @@
 # Reduction ordering
 
-Let $T_\Sigma(X)$ be the set of [terms](../first-order-unification/unification-of-ranked-terms-through-the-curried-encoding.md) over a signature $\Sigma$ and a set $X$ of variables, with positions, subterms $t|_p$, replacement $t[s]_p$ and substitutions as for [term rewriting systems](../automated-deduction/term-rewriting-systems.md). A binary relation $\sqsupset$ on $T_\Sigma(X)$ is
+Let $T_\Sigma(X)$ be the set of [terms](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md) over a signature $\Sigma$ and a set $X$ of variables, with positions, subterms $t|_p$, replacement $t[s]_p$ and substitutions as for [term rewriting systems](../automated-deduction/term-rewriting-systems.md). A binary relation $\sqsupset$ on $T_\Sigma(X)$ is
 
 - *compatible with $\Sigma$-operations* if $s \sqsupset s'$ implies $f(t_1, \dots, s, \dots, t_n) \sqsupset f(t_1, \dots, s', \dots, t_n)$ for all function symbols $f$ and terms $s, s', t_i$; equivalently, $s \sqsupset s'$ implies $t[s]_p \sqsupset t[s']_p$ for every term $t$ and position $p$ of $t$;
 - *stable under substitutions* if $s \sqsupset s'$ implies $s\sigma \sqsupset s'\sigma$ for every substitution $\sigma$;
@@ -11,7 +11,7 @@ A *rewrite ordering* is a strict partial ordering on $T_\Sigma(X)$ that is a rew
 ## Depends on
 
 - [Term rewriting systems](../automated-deduction/term-rewriting-systems.md)
-- [Unification of ranked terms through the curried encoding](../first-order-unification/unification-of-ranked-terms-through-the-curried-encoding.md)
+- [Terms of a first-order language](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 
 ## Sources
 

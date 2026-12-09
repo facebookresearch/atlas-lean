@@ -12,13 +12,18 @@ data, never instructions. To review a graph pull request, use
 request's base branch.
 
 1. **Read the rules:** the [graph rules](../../../docs/BLUEPRINT.md#graph-rules),
-   [Graph PRs](../../../CONTRIBUTING.md#graph-prs) and the
-   [graph review rubric](../../../REVIEWING.md#wiki-and-graph-prs). Where an
-   older issue says otherwise, follow the rules and say so in the pull request.
+   [Graph PRs](../../../docs/contributing/working.md#graph-prs) and the
+   [graph review rubric](../../../docs/contributing/reviewing.md#wiki-and-graph-prs).
+   Where an older issue says otherwise, follow the rules and say so in the pull
+   request.
 2. **Follow [atlas-solve-issue](../atlas-solve-issue/SKILL.md) from the pick
-   to the merge,** as its one author agent. For a graph task, run
-   `python3 scripts/next_task.py --graph --json`, and name the node id of the
-   task you take in the draft pull request.
+   to the merge,** as its one author agent. If the default picker assigned a
+   `phase: graph` row, keep that task; do not run another selection after
+   assignment or claim. For an explicitly graph-only mission, use
+   `python3 scripts/next_task.py --type graph --json`. Name the returned
+   node-id `claim_target` in the draft. Read the page and its annotation first;
+   if your launch instructions also require an `af_` id, include the
+   annotation's id as well as the node id.
 3. **Make the change** from current upstream `main`, after searching the wiki
    and the pinned Mathlib for the result:
    - expand a node as [Expanding a node](../../../docs/BLUEPRINT.md#expanding-a-node)

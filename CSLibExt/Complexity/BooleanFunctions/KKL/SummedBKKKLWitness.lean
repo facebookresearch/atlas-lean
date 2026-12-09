@@ -32,28 +32,24 @@ open scoped BigOperators
 open Finset Real Set
 open intervalIntegral MeasureTheory
 
-set_option linter.style.longLine false
-
 namespace StatMech.Probability
 
 open StatMech StatMech.OSSS
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+/-- At `p = 9/10`, the identity `(c / σ)^2 = k` for the normalising constant
+`σ = ptn_sigma (9/10)` gives `c^2 = k · (9/10) · (1 - 9/10)`. -/
+private lemma sbk_sq_of_div_sigma_sq {c k : ℝ} (h : (c / ptn_sigma (9/10 : ℝ)) ^ 2 = k) :
+    c ^ 2 = k * ((9/10) * (1 - 9/10)) := by
+  have hσne : ptn_sigma (9/10 : ℝ) ≠ 0 := (ptn_sigma_pos (by norm_num) (by norm_num)).ne'
+  rw [← ptn_sigma_sq (by norm_num) (by norm_num), ← h, div_pow,
+    div_mul_cancel₀ _ (pow_ne_zero 2 hσne)]
+
 theorem sbk_coeff0_sq : (ptn_coeff (9/10 : ℝ) ctp_f {0}) ^ 2 = 9 / 10000 := by
-  have hp0 : (0:ℝ) < 9/10 := by norm_num
-  have hσ2 : ptn_sigma (9/10 : ℝ) ^ 2 = (9/10) * (1 - 9/10) := ptn_sigma_sq hp0 (by norm_num)
-  have hσne : ptn_sigma (9/10 : ℝ) ≠ 0 := (ptn_sigma_pos hp0 (by norm_num)).ne'
-  have h := ctp_coeff_zero_sq_div
-  rw [div_pow] at h
-  have heq : (ptn_coeff (9/10:ℝ) ctp_f {0})^2 = (1/100) * ptn_sigma (9/10)^2 := by
-    field_simp at h ⊢; linarith [h]
-  rw [heq, hσ2]; norm_num
+  rw [sbk_sq_of_div_sigma_sq ctp_coeff_zero_sq_div]; norm_num
 
 theorem sbk_coeff1_sq : (ptn_coeff (9/10 : ℝ) ctp_f {1}) ^ 2 = 9 / 10000 := by
-  have hp0 : (0:ℝ) < 9/10 := by norm_num
-  have hσ2 : ptn_sigma (9/10 : ℝ) ^ 2 = (9/10) * (1 - 9/10) := ptn_sigma_sq hp0 (by norm_num)
-  have hσne : ptn_sigma (9/10 : ℝ) ≠ 0 := (ptn_sigma_pos hp0 (by norm_num)).ne'
   have hc : ptn_coeff (9/10 : ℝ) ctp_f {1} = (9/1000 : ℝ) / ptn_sigma (9/10) := by
     unfold ptn_coeff; rw [ctp_expect_fin2]
     have hch : ∀ ω : ConfigSpace (Fin 2), ptn_pchar (9/10:ℝ) {1} ω = ptn_psi (9/10) (ω 1) := by
@@ -61,18 +57,11 @@ theorem sbk_coeff1_sq : (ptn_coeff (9/10 : ℝ) ctp_f {1}) ^ 2 = 9 / 10000 := by
     simp only [hch, ctp_cfg_one, ctp_f_ff, ctp_f_ft, ctp_f_tf, ctp_f_tt]
     rw [ctp_psi_eval, ctp_psi_eval]; simp only [Bool.false_eq_true, ite_false, ite_true]
     field_simp; ring
-  rw [hc, div_pow, hσ2]; norm_num
+  rw [hc, div_pow, ptn_sigma_sq (by norm_num) (by norm_num)]; norm_num
 
 theorem sbk_coeff01_sq :
     (ptn_coeff (9/10 : ℝ) ctp_f ({0,1}:Finset (Fin 2))) ^ 2 = 81 / 10000 := by
-  have hp0 : (0:ℝ) < 9/10 := by norm_num
-  have hσ2 : ptn_sigma (9/10 : ℝ) ^ 2 = (9/10) * (1 - 9/10) := ptn_sigma_sq hp0 (by norm_num)
-  have hσne : ptn_sigma (9/10 : ℝ) ≠ 0 := (ptn_sigma_pos hp0 (by norm_num)).ne'
-  have h := ctp_coeff_zeroone_sq_div
-  rw [div_pow] at h
-  have heq : (ptn_coeff (9/10:ℝ) ctp_f ({0,1}:Finset (Fin 2)))^2 = (9/100) * ptn_sigma (9/10)^2 := by
-    field_simp at h ⊢; linarith [h]
-  rw [heq, hσ2]; norm_num
+  rw [sbk_sq_of_div_sigma_sq ctp_coeff_zeroone_sq_div]; norm_num
 
 theorem sbk_OR_infl1 : OSSS.infl (OSSS.bernoulliWeight (9/10 : ℝ)) ctp_f 1 = 1 / 10 := by
   unfold OSSS.infl
@@ -112,14 +101,8 @@ theorem sbk_OR_summed_lhs :
   norm_num
 
 theorem sbk_numeric : (99:ℝ)/500 ≤ ((1:ℝ)/10) ^ ((1:ℝ)/3) := by
-  have hr : (0:ℝ) ≤ ((1:ℝ)/10) ^ ((1:ℝ)/3) := Real.rpow_nonneg (by norm_num) _
-  have hcube : ((99:ℝ)/500)^(3:ℕ) ≤ (((1:ℝ)/10)^((1:ℝ)/3))^(3:ℕ) := by
-    rw [← Real.rpow_natCast (((1:ℝ)/10)^((1:ℝ)/3)) 3, ← Real.rpow_mul (by norm_num)]
-    norm_num
-  by_contra hc
-  rw [not_le] at hc
-  have := pow_lt_pow_left₀ hc hr (by norm_num : (3:ℕ) ≠ 0)
-  linarith [hcube, this]
+  rw [one_div (3:ℝ), Real.le_rpow_inv_iff_of_pos (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
 
 /-- The summed BKKKL inequality holds for the two-bit OR function at `p = 9/10`. -/
 theorem sbk_summed_holds_at_OR :
@@ -134,18 +117,10 @@ theorem sbk_summed_holds_at_OR :
 
 theorem sbk_numeric_master_false :
     ((1 : ℝ) / 10) ^ ((1 : ℝ) / 3) * (9 / 125) < 99 / 2500 := by
-  set r : ℝ := ((1 : ℝ) / 10) ^ ((1 : ℝ) / 3) with hr
-  have hr0 : 0 ≤ r := Real.rpow_nonneg (by norm_num) _
-  have hr3 : r ^ (3 : ℕ) = (1 : ℝ) / 10 := by
-    rw [hr, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
+  have hrlt : ((1 : ℝ) / 10) ^ ((1 : ℝ) / 3) < 1 / 2 := by
+    rw [one_div (3:ℝ), Real.rpow_inv_lt_iff_of_pos (by norm_num) (by norm_num) (by norm_num)]
     norm_num
-  have hrlt : r < 1 / 2 := by
-    by_contra h
-    rw [not_lt] at h
-    have hpow := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1 / 2) h 3
-    rw [hr3] at hpow
-    norm_num at hpow
-  nlinarith
+  linarith
 
 /-- The p-biased master predicate fails for every window `q > 9/10`. -/
 theorem sbk_pBiasedMaster_false {q : ℝ} (hq : (9 : ℝ) / 10 < q) :

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NonlinearLocallyFiniteSimpleKourovka4Problem37Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f063bb5051cd004c182f9af96251e27226dc3062d0824e0373eb25f72c06c875", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change e1c5ef545 (Label the 6.8 and 8.18 entries as variants; state the 9.62 embedding question). Also: Import the shared group classes from MathlibExt. Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6dfe84b3753b71e9c877c2b0cf6fe1cca8a5240847d8b22fcf79da5089d4050a"}
+  ]
+}

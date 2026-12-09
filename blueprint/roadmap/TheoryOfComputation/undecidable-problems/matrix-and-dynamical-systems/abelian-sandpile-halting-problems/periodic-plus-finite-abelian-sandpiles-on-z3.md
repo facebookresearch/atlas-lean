@@ -20,6 +20,15 @@ None.
 
 None.
 
+## Related topics
+
+- [Periodic Plus Finite Sandpile](periodic-plus-finite-sandpile.md)
+- [Vertex Prediction](vertex-prediction.md)
+- [Global Halting Prediction](global-halting-prediction.md)
+- [Local Halting Prediction](local-halting-prediction.md)
+- [Sandpile Odometer](sandpile-odometer.md)
+- [Sandpile abelian property wanted](sandpile-abelian-property-wanted.md)
+
 ## Sources
 
 - H. Cairns, "Some Halting Problems for Abelian Sandpiles Are Undecidable in Dimension Three", *SIAM Journal on Discrete Mathematics* 32(4):2636–2666, 2018, doi:[10.1137/16M1091964](https://doi.org/10.1137/16M1091964); numbering of arXiv:1508.00161v2: Section 1 (the sandpile process, legal and complete toppling sequences and the abelian property, Lemmas 1–3), the subsections on periodic and on periodic+finite sandpiles in Section 1 with the definitions of the three problems, and the appendix (torus lemma and halting of finite sandpiles).

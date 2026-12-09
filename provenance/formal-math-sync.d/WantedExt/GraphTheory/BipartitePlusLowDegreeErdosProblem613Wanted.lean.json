@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/BipartitePlusLowDegreeErdosProblem613Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0932d7debb66220d0cd94b1b06d17f063b914d6a802b59aabdad9a38b58f775e", "rationale": "Re-export the moved definitions and proved `bipartitePlusLowDegreeDecomposition_refuted` from MathlibExt/GraphTheory/BipartitePlusLowDegreeErdosProblem613.lean. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f8cdad42febb09538539ef7c58d8e908edec7525c53f215df092ded61667045c"}
+  ]
+}

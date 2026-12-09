@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Asymptotics/CatalanOddTermsShift.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ee4c798e921170a8f6f6301a753c58e6addcd2f6efba022ab4b8d417d6291357", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "8d7fe24788b4832df7447eb4900d27886a236a731cbd4bb57bc7d5b833917300"}
+  ]
+}
