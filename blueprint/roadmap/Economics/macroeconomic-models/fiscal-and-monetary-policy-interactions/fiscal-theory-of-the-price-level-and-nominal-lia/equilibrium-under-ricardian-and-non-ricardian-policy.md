@@ -16,7 +16,7 @@ The page assumes in statement 2 that $w_s$ differs from that market value; the s
 
 ## Remarks
 
-The source's Lemma 2 reads: "In an REE, the state-contingent equilibrium sequences $\{i_t, c_t, M_t/p_t, \mu_tp_t, \lambda_t, m_t, r_t, v_t\}$ are unique" (Section III, Lemma 2), and its Propositions 1 and 2 repeat this list. The page states $v_s$ as fixed only when $W_s = 0$ or $p_s$ is determined.
+The source's Lemma 2 reads: "In an REE, the state-contingent equilibrium sequences $\{i_t, c_t, M_t/p_t, \mu_tp_t, \lambda_t, m_t, r_t, \omega_t\}$ are unique" (this page's $v_t$) (Section III, Lemma 2), and its Propositions 1 and 2 repeat this list. The page states $v_s$ as fixed only when $W_s = 0$ or $p_s$ is determined.
 
 The source adds in its footnote 17: "As mentioned earlier, an REE under a non-Ricardian policy rule might result in a negative price level."
 
