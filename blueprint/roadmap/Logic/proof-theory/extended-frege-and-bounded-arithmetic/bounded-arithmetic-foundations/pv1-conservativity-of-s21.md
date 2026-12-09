@@ -10,8 +10,6 @@ Let $\mathrm{PV}_1$ be the universal first-order theory in the language $\mathca
 2. Consequently, $S^1_2(\mathrm{PV})$ is $\forall \Sigma^b_1(\mathrm{PV})$-conservative (and in particular $\forall \Pi^b_1(\mathrm{PV})$-conservative) over $\mathrm{PV}_1$.
 3. Moreover, $S^1_2(\mathrm{PV})$ is a conservative extension of Buss's one-sorted theory $S^1_2$ in $L_2$.
 
-**Proof sketch.** By Buss's witnessing argument (free-cut elimination in the sequent calculus $\mathrm{LKB}$ for $S^1_2(\mathrm{PV})$), every sequent in a proof of $\longrightarrow \exists y\, \varphi(\bar{x}, y)$ with $\varphi \in \Sigma^b_1(\mathrm{PV})$ is witnessed by $\mathrm{PV}$ function symbols whose correctness is proved inside $\mathrm{PV}_1$ using open induction on notation (for $\mathrm{PIND}$ inferences, limited recursion on notation constructs the iterated witness and open induction verifies it). Hence $\mathrm{PV}_1 \vdash \forall \bar{x}\, \varphi(\bar{x}, f(\bar{x}))$, yielding $\forall \Sigma^b_1(\mathrm{PV})$-conservativity.
-
 ## Depends on
 
 - [Cook's theory PV of polynomial-time reasoning](../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/meta-complexity-barriers-and-unprovability/bounded-arithmetic-and-witnessing/cooks-theory-pv.md)
@@ -26,6 +24,6 @@ Let $\mathrm{PV}_1$ be the universal first-order theory in the language $\mathca
 
 ## Sources
 
-- S. R. Buss, *Bounded Arithmetic*, Bibliopolis, Naples, 1986, [https://mathweb.ucsd.edu/~sbuss/ResearchWeb/bussbook/](https://mathweb.ucsd.edu/~sbuss/ResearchWeb/bussbook/) (Chapter 6: $S^1_2$ and polynomial-time function symbols).
+- S. R. Buss, *Bounded Arithmetic*, Bibliopolis, Naples, 1986 (Chapter 6: $S^1_2$ and polynomial-time function symbols).
 - J. Krajíček, P. Pudlák, and G. Takeuti, "Bounded arithmetic and the polynomial hierarchy", *Annals of Pure and Applied Logic* 52(1–2):143–153, 1991, [doi:10.1016/0168-0072(91)90043-L](https://doi.org/10.1016/0168-0072(91)90043-L) (Section 2: $\mathrm{PV}_1$ and $\forall \Sigma^b_1$-conservativity of $S^1_2(\mathrm{PV})$ over $\mathrm{PV}_1$).
 - J. Krajíček, *Bounded Arithmetic, Propositional Logic, and Complexity Theory*, Cambridge University Press, 1995, [doi:10.1017/CBO9780511529948](https://doi.org/10.1017/CBO9780511529948) (Section 7.2, Theorem 7.2.3 and Corollary 7.2.4).

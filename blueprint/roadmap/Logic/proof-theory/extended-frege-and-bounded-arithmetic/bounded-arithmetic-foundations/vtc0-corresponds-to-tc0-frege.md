@@ -10,8 +10,6 @@ Let $\mathrm{PTK}$ denote Cook and Nguyen's propositional threshold sequent calc
 2. *Reflection:* For every fixed threshold depth $d \ge 1$, $VTC^0$ proves the soundness (reflection principle) of $d\text{-}\mathrm{PTK}$.
 3. *Optimality for $VTC^0$:* If $P$ is any propositional proof system whose reflection principle is provable in $VTC^0$, then bounded-depth $\mathrm{PTK}$ ($\mathrm{TC}^0$-Frege) p-simulates $P$.
 
-**Proof sketch.** For (1), eliminate free cuts in $\mathrm{LK}^2\text{-}VTC^0$ and translate $\mathrm{NUMONES}$ instances directly using threshold connectives $\mathsf{Th}_k$ to represent unary prefix counts, translating each inference of $V^0$ and $\mathrm{NUMONES}$ into constant threshold depth and polynomial size. For (2), $VTC^0$ evaluates depth-$d$ threshold formulas in $\mathrm{FTC}^0$ using $\mathrm{NUMONES}$ and proves soundness by induction on proof length. Part (3) follows by applying the translation (1) to the $VTC^0$-proof of $\mathrm{RFN}(P)$.
-
 ## Depends on
 
 - [Cook–Nguyen two-sorted theory VTC^0](two-sorted-theory-vtc0.md)
@@ -27,4 +25,3 @@ Let $\mathrm{PTK}$ denote Cook and Nguyen's propositional threshold sequent calc
 ## Sources
 
 - S. Cook and P. Nguyen, *Logical Foundations of Proof Complexity*, Cambridge University Press, 2010, [doi:10.1017/CBO9780511676277](https://doi.org/10.1017/CBO9780511676277) (Chapter X, Section X.4, pp. 428–442: $\mathrm{PTK}$, reflection principles for bounded-depth $\mathrm{PTK}$ in $VTC^0$, and propositional translation for $VTC^0$).
-- P. Nguyen and S. Cook, "Theories for $TC^0$ and other small complexity classes", *Logical Methods in Computer Science* 2(1:3):1–39, 2006, [doi:10.2168/LMCS-2(1:3)2006](https://doi.org/10.2168/LMCS-2(1:3)2006) (Section 3.3).
