@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Dynamics.CompetitiveInhibition
+import Domains.Biology.CompetitiveInhibition
 import Mathlib.Tactic.NormNum
 
 /-!

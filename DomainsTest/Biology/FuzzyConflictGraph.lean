@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ComputationalBiology.FuzzyConflictGraph
+public import Domains.Biology.FuzzyConflictGraph
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
 

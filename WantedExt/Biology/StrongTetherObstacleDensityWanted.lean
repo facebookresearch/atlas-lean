@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.PatternFormation.StrongTetherObstacleDensity
+public import Domains.Biology.StrongTetherObstacleDensity
 public import Mathlib.Analysis.Convolution
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic

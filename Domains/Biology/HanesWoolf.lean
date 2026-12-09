@@ -35,7 +35,7 @@ amylase of germinated barley", Biochemical Journal 26(5) (1932), 1406–1421
 
 @[expose] public section
 
-namespace Domains.Biology.Dynamics.HanesWoolf
+namespace Domains.Biology.HanesWoolf
 
 open MathlibExt.Biology.Dynamics.MichaelisMenten
 
@@ -130,4 +130,4 @@ public theorem hanesWoolf (V KM : ℝ) (hV : 0 < V) (hKM : 0 < KM) :
         ring
       exact h⟩
 
-end Domains.Biology.Dynamics.HanesWoolf
+end Domains.Biology.HanesWoolf

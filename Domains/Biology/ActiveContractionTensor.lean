@@ -35,7 +35,7 @@ and equations (4)–(9). Positivity of `lambdaA` is the page's condition.
 
 @[expose] public section
 
-namespace Domains.Biology.Physiology.ActiveContractionTensor
+namespace Domains.Biology.ActiveContractionTensor
 
 private theorem rank_one_sum (V : Type*) [AddCommGroup V] [Module ℝ V]
     (b : Module.Basis (Fin 3) ℝ V) (Fa : V →ₗ[ℝ] V) (stretch : Fin 3 → ℝ)
@@ -150,4 +150,4 @@ public theorem active_contraction_tensor
     rw [hFa, h_stretch₁, h_stretch₂, hstretch2]
   exact ⟨hdual, hFa, hdetFa, hstretch2, hFa'⟩
 
-end Domains.Biology.Physiology.ActiveContractionTensor
+end Domains.Biology.ActiveContractionTensor

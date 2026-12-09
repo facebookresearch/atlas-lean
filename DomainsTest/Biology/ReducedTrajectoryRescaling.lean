@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Dynamics.ReducedTrajectoryRescaling
+import Domains.Biology.ReducedTrajectoryRescaling
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -33,7 +33,7 @@ forward change of variables uses `HasDerivAt.comp`.
 namespace DomainsTest.Biology.ReducedTrajectoryRescaling
 
 open MathlibExt.Biology.Dynamics.MichaelisMenten
-open Domains.Biology.Dynamics.ReducedTrajectoryRescaling
+open Domains.Biology.ReducedTrajectoryRescaling
 
 private theorem rescaled_strictly_decreasing
     (k₁ kb k₂ s₀ : ℝ) (Sbar : ℝ → ℝ)

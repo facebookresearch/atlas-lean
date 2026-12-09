@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Neuroscience.MultisensoryCausalInference
+import Domains.Biology.MultisensoryCausalInference
 import Mathlib.Tactic.NormNum
 
 /-!

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.Omics.ConjugatePoissonGamma
+public import Domains.Biology.ConjugatePoissonGamma
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Dynamics.FeinbergDecomposition
+import Domains.Biology.FeinbergDecomposition
 import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Tactic.NormNum
 
