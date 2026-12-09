@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -107,8 +107,9 @@ end AdjoinRootPowSub
 
 namespace AdjoinRoot
 
-/-- Adjoining an `n`-th root of a unit `u` gives a finite étale algebra
-when `n` is invertible in the base ring. -/
+/-- **Adjoining an n-th root of a unit is finite étale when n is invertible.** Let `R` be a
+commutative ring, `n` a natural number whose image in `R` is a unit, and `u` a unit of `R`. Then
+`R[X] ⧸ (X ^ n - u)` is an étale `R`-algebra that is finitely generated as an `R`-module. -/
 public theorem etale_and_finite_X_pow_sub_C_of_isUnit
     {R : Type*} [CommRing R] (n : ℕ) (u : R) (hn : IsUnit (n : R))
     (hu : IsUnit u) :

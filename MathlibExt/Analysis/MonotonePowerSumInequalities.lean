@@ -102,6 +102,17 @@ variable {ι : Type*}
 
 /-! ### Finite-sum inequalities -/
 
+/-- For functions `P`, `Q`, `U`, and `V` into a commutative ring, the double sum
+over `s × s` of the symmetrised products
+`(P i * Q j + P j * Q i) - (U i * V j + U j * V i)` equals
+`2 * ((∑ P) * (∑ Q) - (∑ U) * (∑ V))`, all sums over `s`. -/
+private theorem Finset.sum_sum_symm_sub_symm {R : Type*} [CommRing R]
+    (s : Finset ι) (P Q U V : ι → R) :
+    ∑ i ∈ s, ∑ j ∈ s, (P i * Q j + P j * Q i - (U i * V j + U j * V i)) =
+      2 * ((∑ i ∈ s, P i) * (∑ i ∈ s, Q i) - (∑ i ∈ s, U i) * ∑ i ∈ s, V i) := by
+  simp only [sum_sub_distrib, sum_add_distrib, ← mul_sum, ← sum_mul]
+  ring
+
 /-- **Lagrange's identity**: the defect in the Cauchy–Schwarz inequality is
 half the sum of the squares `(f i * g j - f j * g i) ^ 2` over all ordered
 pairs `(i, j)`. -/
@@ -110,15 +121,9 @@ theorem Finset.sum_sum_mul_sub_mul_sq {R : Type*} [CommRing R] (s : Finset ι)
     ∑ i ∈ s, ∑ j ∈ s, (f i * g j - f j * g i) ^ 2 =
       2 * ((∑ i ∈ s, f i ^ 2) * (∑ i ∈ s, g i ^ 2) -
         (∑ i ∈ s, f i * g i) ^ 2) := by
-  have e : ∑ i ∈ s, ∑ j ∈ s, (f i * g j - f j * g i) ^ 2 =
-      ∑ i ∈ s, ∑ j ∈ s, f i ^ 2 * g j ^ 2 +
-        ∑ i ∈ s, ∑ j ∈ s, f j ^ 2 * g i ^ 2 -
-        2 * ∑ i ∈ s, ∑ j ∈ s, f i * g i * (f j * g j) := by
-    simp only [mul_sum, ← sum_add_distrib, ← sum_sub_distrib]
-    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
-  rw [e, sum_comm (s := s) (t := s) (f := fun i j => f j ^ 2 * g i ^ 2),
-    ← sum_mul_sum, sq (∑ i ∈ s, f i * g i), ← sum_mul_sum]
-  ring
+  rw [sq (∑ i ∈ s, f i * g i), ← Finset.sum_sum_symm_sub_symm s (fun i => f i ^ 2)
+    (fun i => g i ^ 2) (fun i => f i * g i) (fun i => f i * g i)]
+  exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
 
 /-- **Cauchy–Schwarz inequality, strict form**: if `f i * g j ≠ f j * g i`
 for some `i, j ∈ s` (so that `f` and `g` are not proportional on `s`), then
@@ -145,18 +150,9 @@ theorem MonovaryOn.sum_mul_mul_sum_mul_le_sum_mul_sum_mul_mul
   have e : ∑ i ∈ s, ∑ j ∈ s, w i * w j * ((f j - f i) * (g j - g i)) =
       2 * ((∑ i ∈ s, w i) * (∑ i ∈ s, w i * f i * g i) -
         (∑ i ∈ s, w i * f i) * ∑ i ∈ s, w i * g i) := by
-    have e1 : ∑ i ∈ s, ∑ j ∈ s, w i * w j * ((f j - f i) * (g j - g i)) =
-        ∑ i ∈ s, ∑ j ∈ s, w i * (w j * f j * g j) +
-          ∑ i ∈ s, ∑ j ∈ s, w j * (w i * f i * g i) -
-          ∑ i ∈ s, ∑ j ∈ s, w i * f i * (w j * g j) -
-          ∑ i ∈ s, ∑ j ∈ s, w j * f j * (w i * g i) := by
-      simp only [← sum_add_distrib, ← sum_sub_distrib]
-      exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
-    rw [e1, sum_comm (s := s) (t := s)
-        (f := fun i j => w j * (w i * f i * g i)),
-      sum_comm (s := s) (t := s) (f := fun i j => w j * f j * (w i * g i)),
-      ← sum_mul_sum, ← sum_mul_sum]
-    ring
+    rw [← Finset.sum_sum_symm_sub_symm s w (fun i => w i * f i * g i)
+      (fun i => w i * f i) (fun i => w i * g i)]
+    exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring
   have hnn : 0 ≤ ∑ i ∈ s, ∑ j ∈ s, w i * w j * ((f j - f i) * (g j - g i)) :=
     sum_nonneg fun i hi => sum_nonneg fun j hj =>
       mul_nonneg (mul_nonneg (hw i hi) (hw j hj)) (hfg.sub_mul_sub_nonneg hi hj)

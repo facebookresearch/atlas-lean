@@ -2,11 +2,13 @@
 
 Over the atom set $\{p\}$, the finite ground normal program with its only rule $p\leftarrow\mathit{not}\ p$ has no stable model. The empty candidate has reduct consisting of the fact $p\leftarrow$, whose least model is $\{p\}$. The candidate $\{p\}$ has empty reduct with empty least model. Neither candidate is the least model of its own reduct.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Stable model of a normal logic program](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Gelfond–Lifschitz reduct and least model test](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)
 
