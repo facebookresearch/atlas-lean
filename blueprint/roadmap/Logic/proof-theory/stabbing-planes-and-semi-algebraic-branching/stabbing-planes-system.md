@@ -1,8 +1,10 @@
 # The stabbing planes proof system
 
-Let $F$ be an unsatisfiable system of linear inequalities with integer coefficients, defining a polytope $P_F \subseteq [0,1]^n$ with no integer points (e.g. the standard translation of an unsatisfiable CNF). A **stabbing planes (SP) refutation** of $F$ is a binary tree whose nodes are labeled by polytopes, such that the root is $P_F$; each internal node $Q$ is labeled by a query $(a, b) \in \mathbb{Z}^n \times \mathbb{Z}$ and has the two children $Q \cap \{a \cdot x \ge b\}$ and $Q \cap \{a \cdot x \le b - 1\}$, discarding the integer-free slab $b - 1 < a \cdot x < b$; and every leaf polytope is empty, as certified by a nonnegative linear combination of its defining inequalities yielding $0 \ge 1$. The **size** is the number of nodes, the **depth** is the height of the tree, and the **coefficient size** is the maximum bit length of the queries.
+Let $F$ be a finite system of linear inequalities with integer coefficients, defining a polytope $P_F \subseteq [0,1]^n$ (e.g. the standard translation of an unsatisfiable CNF); the refutation predicate is defined for every such finite $F$, and a refutation can exist only when $P_F$ has no integer points. A **stabbing planes (SP) refutation** of $F$ is a binary tree whose nodes are labeled by polytopes, such that the root is $P_F$; each internal node $Q$ is labeled by a query $(a, b) \in \mathbb{Z}^n \times \mathbb{Z}$ and has the two children $Q \cap \{a \cdot x \ge b\}$ and $Q \cap \{a \cdot x \le b - 1\}$, discarding the integer-free slab $b - 1 < a \cdot x < b$; and every leaf polytope is empty, as certified by a nonnegative linear combination of its defining inequalities yielding $0 \ge 1$. Each node's defining inequalities are the box inequalities $0 \le x_i \le 1$ together with $F$ and the inequalities added along the path from the root, and the leaf certificate may use the box inequalities. The **size** is the number of nodes, the **depth** is the height of the tree, and the **coefficient size** is the maximum bit length of the queries. The bit length of an integer $z$ is the floor of $\log_2$ of $|z|$ plus $1$, which is $1$ for $z = 0$. A single-node (query-free) tree has depth $0$ and coefficient size $0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cook–Reckhow propositional proof systems](../../propositional-logic/propositional-proof-complexity/cookreckhow-propositional-proof-systems.md)
 - [Tree-like resolution derivation](../../propositional-logic/resolution-size-and-width/resolution-tree.md)
