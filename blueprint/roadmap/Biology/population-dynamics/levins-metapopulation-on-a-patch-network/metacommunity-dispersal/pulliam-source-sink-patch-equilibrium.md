@@ -18,16 +18,6 @@ $$N_1^* = K_1 \left(1 - \frac{d_{12}\, s_2}{r_1 (s_2 + d_{21})}\right) > 0, \qqu
 
 When $d_{21} > 0$, $(N_1^*, N_2^*)$ is globally asymptotically stable on $[0, \infty)^2 \setminus \{(0, 0)\}$; when $d_{21} = 0$, it attracts every trajectory with $N_1(0) > 0$ (while trajectories on the invariant axis $N_1 = 0$ decay exponentially to $(0, 0)$). Thus immigration maintains a permanent sink subpopulation $N_2^* > 0$ despite negative local growth $-s_2 < 0$, and total abundance $N_1^* + N_2^*$ can exceed $K_1$ when $d_{12} > 0$ and $s_2$ is small relative to $r_1$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Levins metapopulation model](../../levins-metapopulation-model/levins.md)
-
-Proof prerequisites:
-
-- [Levins metapopulation model](../../levins-metapopulation-model/levins.md)
-
 ## Sources
 
 - R. D. Holt, "Population dynamics in two-patch environments: Some anomalous consequences of an optimal habitat distribution", *Theoretical Population Biology* 28(2) (1985), 181–208, Sec. 2 (continuous-time two-patch source–sink model). <https://doi.org/10.1016/0040-5809(85)90027-9>
