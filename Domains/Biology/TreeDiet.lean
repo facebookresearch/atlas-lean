@@ -31,7 +31,7 @@ https://doi.org/10.1186/s13015-022-00213-z.
 
 @[expose] public section
 
-namespace Domains.Biology.TreeDiet
+namespace WantedExt.Biology.TreeDietWanted
 
 open Domains.Biology.ComputationalBiology.TreeDiet
 
@@ -93,17 +93,15 @@ private theorem exists_isTreeDietSolution {V : Type*} [DecidableEq V] [Fintype V
     simp [hb']
   exact hmin b' hb'mem
 
-/-- Tree-Diet reduces the width of a finite tree-decomposition from `tw` to `tw' < tw`
-by deleting bag occurrences while preserving their connectedness and minimizing lost edges.
+/-- Let `T` be a finite tree-decomposition of width `tw`. For a target `tw' < tw`, Tree-Diet
+minimizes lost edges among diets of width at most `tw'` that preserve connected occurrences.
 The reduced bags decompose the graph with exactly the lost edges removed. The valid
 three-colorings obey rules (R1)–(R4); their green occurrences are precisely the retained bags.
 Minimizing lost edges is equivalent to maximizing edges green together in some bag, with
 at most `tw' + 1` green vertices per bag. The dynamic program computes this optimum.
 
-Use the source's normalization with an empty root bag, and its convention allowing a vertex
-to have no retained occurrence. Vertices and bags are finite, and `T.width = tw` is an exact
-width, not merely an upper bound. There are `T.n + 1` bags; `Δ` is their maximum child count,
-assumed positive. An empty root can be added without changing the width or feasible diets.
+Assume that the root bag is empty. The vertex set is finite, and a vertex may have no retained
+occurrence. There are `T.n + 1` bags, and their maximum number of children `Δ` is positive.
 
 The complexity model is tabulation of the existing recurrence: `dpWork` counts enumerated
 cell/assignment/child/compatible-coloring combinations, and `dpCells` counts stored table
@@ -237,4 +235,4 @@ public theorem treeDiet_coloring_dynamicProgram
     fun h2 => T.dpWork_le_of_binary hbag h2
   exact ⟨c1, c2, c3, c4, c5, c6, c7, c8⟩
 
-end Domains.Biology.TreeDiet
+end WantedExt.Biology.TreeDietWanted
