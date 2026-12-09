@@ -25,7 +25,7 @@ In the density-constrained flux-fraction formulation of growth balance analysis,
 
 *Source.* The source states the content of part 2 in prose ("any solution to the growth function automatically respects internal mass conservation, protein density and the kinetic constraints", with the surface balance enforced separately) and derives part 1 in the course of its reformulation. The positivity hypotheses $c^a>0$ and $\mu(f)>0$ are the conditions under which the source's divisions are defined.
 
-*Related formulation.* The [growth equation of a balanced growth state](growth-equation-of-a-balanced-growth-state.md), item 4, gives investment and growth equations with a converse feasibility condition for a square invertible active stoichiometric matrix. The flux-fraction correspondence above retains all reaction columns and requires no matrix inverse.
+*Related formulation.* The [growth equation of a balanced growth state](unique-balanced-growth-state-on-a-flux-ray.md), item 4, gives investment and growth equations with a converse feasibility condition for a square invertible active stoichiometric matrix. The flux-fraction correspondence above retains all reaction columns and requires no matrix inverse.
 
 ## Sources
 
