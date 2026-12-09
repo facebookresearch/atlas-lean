@@ -73,6 +73,9 @@ class TitleLead(unittest.TestCase):
                      "**Hasse bound**\nThe bound holds.\n", "**hasse  bound:** The bound holds.\n"):
             self.assertEqual(sync.without_title_lead("Hasse bound", body), "The bound holds.\n", body)
         self.assertEqual(sync.without_title_lead("The map ℤ(∞)", "**The map ℤ[∞].** For a set.\n"), "For a set.\n")
+        # A docstring the generator escaped (generate_wiki.plain_prose) still restates its raw title.
+        body = wiki.escaped_markdown("**Sumset of {0, 1, 2}.** It equals {1, 2, 3}.\n")
+        self.assertEqual(sync.without_title_lead("Sumset of {0, 1, 2}", body), "It equals \\{1, 2, 3\\}.\n")
         for body in ("**Hasse bound**: the bound holds.\n", "**Hasse bound:** the bound holds.\n"):
             self.assertEqual(sync.without_title_lead("Hasse bound", body), "The bound holds.\n", body)
 
@@ -94,6 +97,7 @@ class Vault(unittest.TestCase):
             patch.object(wiki, "VAULT", vault),
             patch.object(wiki, "ROADMAP", vault / "roadmap"),
             patch.object(wiki, "PAGE_MAP", vault / "pages.json"),
+            patch.object(wiki, "TAXONOMY", self.tmp / "scripts" / "taxonomy.json"),
             patch.object(sync, "LINKS", vault / "links"),
             patch.object(sync, "STATE", self.tmp / "wiki-sync.json"),
             patch.object(sync, "checkout_problem", lambda: None),
@@ -1991,6 +1995,29 @@ class Declarations(Vault):
         self.assertEqual(sorted(report["added"]), ["Ext.gone -> Algebra/groups/gone-2.md",
                                                    "Ext.orders -> Algebra/groups/orders-2.md"])
 
+    def test_a_placement_names_only_a_folder_that_exists(self) -> None:
+        self.page("Algebra/groups/README.md", "# Groups\n\n- [Old](old.md)\n")
+        self.page("Algebra/groups/old.md", "# Old\n\nText.\n")
+        self.annotate([self.about("Algebra/groups/old.md", id="af_000000000000000000000001",
+                                  object=[{"location": {"declaration": "Ext.old"}}])])
+        taxonomy = self.tmp / "taxonomy.json"
+        taxonomy.write_text(json.dumps({"placements": {
+            "MathlibExt/Other": {"to": "Algebra/groups", "title": "Alpha", "folder": "alpha-entry"}}}))
+        targets = [declaration("Ext.old", "old", "Old", "Text.")]
+        index = SimpleNamespace(declarations={"Ext.old": None})
+        with patch.object(wiki, "TAXONOMY", taxonomy):
+            # No such folder yet: the run stops before it writes.
+            with self.assertRaises(SystemExit):
+                sync.apply_declarations(targets, index)
+            self.page("Algebra/groups/alpha-entry/README.md", "# Alpha\n")
+            sync.apply_declarations(targets, index)
+            # Nor one that is a card, which holds only the statements its editors place in it.
+            self.annotate([*sync.read_annotations()[sync.LINKS / "Algebra.jsonl"],
+                           self.about("Algebra/groups/alpha-entry/README.md", id="af_000000000000000000000002",
+                                      extensions={sync.OWN: {"card": {"main": "af_000000000000000000000001"}}})])
+            with self.assertRaises(SystemExit):
+                sync.apply_declarations(targets, index)
+
     def test_a_new_page_takes_no_address_a_retired_statement_had(self) -> None:
         # An expansion retired the statement page Algebra/groups/gone, whose address keeps leading to what replaced it
         # (docs/cards.md#move-ledger): a new declaration's page takes another name.
@@ -3501,6 +3528,153 @@ class UnindexedDeclarations(Vault):
         report = sync.apply_declarations(targets, index)
         self.assertEqual((report["added"], report["gone"], report["unindexed"]), ([], [], []))
 
+    def test_a_verdict_name_titles_its_page_by_what_it_states(self) -> None:
+        # A name ending in a verdict, `X_refuted` or `X_holds`, gives no verdict title ("Conjecture refuted"): the
+        # page states the negation of X, or X ("X (claim)" in a module that also declares X, or where X would repeat
+        # the module folder's title), and a generic X ("conjecture") gives way to its namespace, less `Wanted`. A bold
+        # title still wins, mirrored as written, unless it only spells out the name ("**Conjecture holds.**"), which
+        # the page then leaves out while the description keeps it; file names are unchanged.
+        source = self.tmp / "MathlibExt" / "Algebra" / "KotheConjecture.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace KotheConjectureWanted\n/-- There is a counterexample. -/\n"
+                          "theorem_wanted conjecture_refuted : True\n"
+                          "/-- Every group is sofic. -/\ntheorem_wanted nonsoficGroupExistence_holds : True\n"
+                          "/-- **Explicit bound.** The bound is attained. -/\ntheorem_wanted upper_bound_holds : True\n"
+                          "/-- A plain statement. -/\ntheorem_wanted plain_statement : True\n"
+                          "/-- **Conjecture holds.** Every nil ideal lies in a nil one-sided ideal. -/\n"
+                          "theorem_wanted conjecture_holds : True\n"
+                          "/-- **Negation of the lower bound, as a statement.** -/\n"
+                          "theorem_wanted lower_bound_refuted : True\n"
+                          "/-- **Plain fact.** It is plain. -/\ntheorem plain_fact : True := trivial\n"
+                          "end KotheConjectureWanted\nnamespace Sofic\n"
+                          "/-- Some group is not sofic. -/\ndef nonsoficGroupExistence : Prop := True\nend Sofic\n")
+        path = Path("MathlibExt/Algebra/KotheConjecture.lean")
+        lines = {"conjecture_refuted": 3, "nonsoficGroupExistence_holds": 5, "upper_bound_holds": 7,
+                 "plain_statement": 9, "conjecture_holds": 11, "lower_bound_refuted": 13, "plain_fact": 15}
+        index = SimpleNamespace(declarations={
+            f"KotheConjectureWanted.{name}": SimpleNamespace(path=path, line=line, keyword="theorem_wanted",
+                                                             name=f"KotheConjectureWanted.{name}")
+            for name, line in lines.items()})
+        # The proposition the claim asserts, in another namespace of the same module.
+        index.declarations["KotheConjectureWanted.plain_fact"].keyword = "theorem"
+        index.declarations["Sofic.nonsoficGroupExistence"] = SimpleNamespace(
+            path=path, line=19, keyword="def", name="Sofic.nonsoficGroupExistence")
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        self.assertEqual({t.lean.split(".")[-1]: (t.title, t.slug) for t in targets}, {
+            "conjecture_refuted": ("Negation of Kothe Conjecture", "conjecture-refuted"),
+            "nonsoficGroupExistence_holds": ("Nonsofic Group Existence (claim)", "nonsofic-group-existence-holds"),
+            "nonsoficGroupExistence": ("Nonsofic Group Existence", "nonsofic-group-existence"),
+            "upper_bound_holds": ("Explicit bound", "upper-bound-holds"),
+            "plain_statement": ("Plain statement", "plain-statement"),
+            "conjecture_holds": ("Kothe Conjecture (claim)", "conjecture-holds"),
+            # An authored bold title is mirrored as written.
+            "lower_bound_refuted": ("Negation of the lower bound, as a statement", "lower-bound-refuted"),
+            # A bold title that spells out the name of an ordinary declaration stays its own.
+            "plain_fact": ("Plain fact", "plain-fact"),
+        })
+        described = {t.lean.split(".")[-1]: t.description for t in targets}
+        self.assertEqual(described["conjecture_holds"],
+                         "**Conjecture holds.** Every nil ideal lies in a nil one-sided ideal.")
+        shown = {t.lean.split(".")[-1]: t.shown for t in targets}
+        self.assertEqual(shown, {name: None for name in shown} | {
+            "conjecture_holds": "Every nil ideal lies in a nil one-sided ideal."})
+        self.assertTrue(described["upper_bound_holds"].startswith("**Explicit bound.**"))
+        self.assertTrue(described["plain_fact"].startswith("**Plain fact.**"))
+
+    def test_a_verdict_title_meets_its_folder_and_a_lonely_module(self) -> None:
+        # The fallback compares with the module folder's own title (its placement's, or its name's), spaces and case
+        # aside; a module with one article still takes its own title, as any undocumented-title article does.
+        folder = self.tmp / "MathlibExt" / "Algebra"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "ErdosProblem920.lean").write_text(
+            "namespace ErdosProblem920Wanted\n/-- The problem. -/\ndef conjecture : Prop := True\n"
+            "/-- **Conjecture holds.** -/\ntheorem_wanted conjecture_holds : conjecture\nend ErdosProblem920Wanted\n")
+        (folder / "Lonely.lean").write_text(
+            "namespace LonelyWanted\n/-- **Conjecture holds.** -/\ntheorem_wanted conjecture_holds : True\nend LonelyWanted\n")
+        declarations = {}
+        for module, name, line, keyword in (("ErdosProblem920", "ErdosProblem920Wanted.conjecture", 3, "def"),
+                                            ("ErdosProblem920", "ErdosProblem920Wanted.conjecture_holds", 5,
+                                             "theorem_wanted"),
+                                            ("Lonely", "LonelyWanted.conjecture_holds", 3, "theorem_wanted")):
+            declarations[name] = SimpleNamespace(path=Path(f"MathlibExt/Algebra/{module}.lean"), line=line,
+                                                 keyword=keyword, name=name)
+        taxonomy = {"subjects": {"Algebra": {}}, "placements": {
+            "MathlibExt/Algebra/ErdosProblem920": {"to": "Algebra", "title": "Erdos problem 920"}}}
+        targets, _ = wiki.load_library("MathlibExt", SimpleNamespace(declarations=declarations), taxonomy)
+        # A docstring that is only the verdict label shows nothing on the page; its description keeps the label.
+        self.assertEqual({t.lean: (t.title, t.description, t.shown) for t in targets}, {
+            "ErdosProblem920Wanted.conjecture": ("Conjecture", "The problem.", None),
+            "ErdosProblem920Wanted.conjecture_holds": ("Erdos Problem 920 (claim)", "**Conjecture holds.**", ""),
+            "LonelyWanted.conjecture_holds": ("Lonely", "**Conjecture holds.**", ""),
+        })
+
+    def test_authored_bold_leads_are_mirrored_and_verdict_leads_are_fixed_in_docstrings(self) -> None:
+        # The generator does not judge prose: an authored bold lead is the page title as written, even one that gives
+        # a verdict. Such a lead is fixed in its docstring, not by the generator.
+        source = self.tmp / "MathlibExt" / "Algebra" / "LowerBound.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace LowerBoundWanted\n/-- **The lower bound is false.** -/\n"
+                          "theorem_wanted lower_bound_refuted : True\nend LowerBoundWanted\n")
+        name = "LowerBoundWanted.lower_bound_refuted"
+        index = SimpleNamespace(declarations={name: SimpleNamespace(
+            path=Path("MathlibExt/Algebra/LowerBound.lean"), line=3, keyword="theorem_wanted", name=name)})
+        (target,), _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+        self.assertEqual((target.title, target.slug, target.description, target.shown),
+                         ("The lower bound is false", "lower-bound-refuted", "**The lower bound is false.**", None))
+        self.assertIn("# The lower bound is false\n\n**The lower bound is false.**\n", wiki.render_target(target, None))
+
+    def test_a_verdict_spelling_that_a_sentence_goes_on_from_stays_in_it(self) -> None:
+        # A bold run that spells out the verdict name never titles the page, but the page leaves it out only when it
+        # is a label of its own: a sentence that goes on from it stays whole, and what follows a colon gets a capital.
+        source = self.tmp / "MathlibExt" / "Algebra" / "Bounds.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text("namespace BoundsWanted\n"
+                          "/-- **Upper bound holds** only when n is even. -/\ntheorem_wanted upper_bound_holds : True\n"
+                          "/-- **Lower bound refuted**: the bound fails for n = 3. -/\n"
+                          "theorem_wanted lower_bound_refuted : True\nend BoundsWanted\n")
+        index = SimpleNamespace(declarations={
+            f"BoundsWanted.{name}": SimpleNamespace(path=Path("MathlibExt/Algebra/Bounds.lean"), line=line,
+                                                    keyword="theorem_wanted", name=f"BoundsWanted.{name}")
+            for name, line in (("upper_bound_holds", 3), ("lower_bound_refuted", 5))})
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        pages = {}
+        for target in targets:
+            target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+            pages[target.lean.split(".")[-1]] = wiki.render_target(target, None)
+        self.assertEqual({t.lean.split(".")[-1]: (t.title, t.description, t.shown) for t in targets}, {
+            "upper_bound_holds": ("Upper bound", "**Upper bound holds** only when n is even.", None),
+            "lower_bound_refuted": ("Negation of Lower bound", "**Lower bound refuted**: the bound fails for n = 3.",
+                                    "The bound fails for n = 3."),
+        })
+        self.assertIn("# Upper bound\n\n**Upper bound holds** only when n is even.\n", pages["upper_bound_holds"])
+        self.assertIn("# Negation of Lower bound\n\nThe bound fails for n = 3.\n", pages["lower_bound_refuted"])
+
+    def test_an_unchanged_verdict_docstring_keeps_its_digest(self) -> None:
+        # The page leaves out a label that only spells out the verdict name, but the docstring digest still reads
+        # the whole statement, as earlier baselines have it: an unedited docstring is not reported as changed.
+        statement = "**Conjecture holds.** Every nil ideal lies in a nil one-sided ideal."
+        source = self.tmp / "MathlibExt" / "Algebra" / "KotheConjecture.lean"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(f"namespace KotheConjectureWanted\n/-- {statement} -/\n"
+                          "theorem_wanted conjecture_holds : True\nend KotheConjectureWanted\n")
+        name = "KotheConjectureWanted.conjecture_holds"
+        index = SimpleNamespace(declarations={name: SimpleNamespace(
+            path=Path("MathlibExt/Algebra/KotheConjecture.lean"), line=3, keyword="theorem_wanted", name=name)})
+        self.page("Algebra/README.md", "# Algebra\n\n- [Kothe conjecture](conjecture-holds.md)\n")
+        self.page("Algebra/conjecture-holds.md", "# Kothe conjecture\n\nWiki text.\n")
+        self.annotate([self.about("Algebra/conjecture-holds.md", object=[{"location": {"declaration": name}}])])
+        # The baseline an earlier sync wrote for this docstring, before verdict labels were left out of pages.
+        sync.STATE.write_text(json.dumps({"docstrings": {name: sync.digest(statement)}}))
+        targets, _ = wiki.load_library("MathlibExt", index, {"subjects": {"Algebra": {}}, "placements": {}})
+        for target in targets:
+            target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+        self.assertEqual([(t.description, t.shown) for t in targets],
+                         [(statement, "Every nil ideal lies in a nil one-sided ideal.")])
+        report = sync.apply_declarations(targets, index)
+        self.assertEqual((report["added"], report["changed"]), ([], []))
+        self.assertEqual(json.loads(sync.STATE.read_text())["docstrings"], {name: sync.digest(statement)})
+
     def test_a_legacy_page_without_a_compiled_row_claims_no_prerequisites(self) -> None:
         # A row an earlier sync wrote with a module and a name that the Lean index resolves stands for that
         # declaration as a Lean link does: an extraction without its row is refused (uncovered_owners) before the page
@@ -3540,6 +3714,7 @@ class UnindexedDeclarations(Vault):
             self.assertFalse(hasattr(wiki, helper) or hasattr(sync, helper), helper)
         self.assertEqual([line for line in lines if 'split(".")[-1]' in line], [
             'titles = [value if position == 0 else humanize(value.split(".")[-1]) if value else "" for value in values]',
+            'declared_in[path].add(declaration.name.split(".")[-1])',
             'short = written.split(".")[-1]',
             'and name.split(".")[-1] == own["name"].split(".")[-1]]',
             'short = target.names[0].split(".")[-1]',
@@ -3969,6 +4144,15 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "sync"), out + err)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["missing"], report["wiki_changes"]), (1, ["Ext.fresh"], "other"))
+        # A check that is not in step names the command that brings it there, withholding what it withholds.
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n"
+                         "/-- Another result. -/\ntheorem other : True := trivial\n\n"
+                         "/-- A third result. -/\ntheorem third : True := trivial\n\n")
+        status, out, err, report = self.run_sync("--check", "--withhold", "Ext.lagrange", "--withhold", "Ext.fresh")
+        fix = (f"python3 scripts/sync_wiki.py declarations --base {self.base} --withhold=Ext.fresh "
+               "--withhold=Ext.lagrange")
+        self.assertEqual((status, report["missing"], report["fix"]), (1, ["Ext.third"], fix), out + err)
+        self.assertIn(f"  {fix}\n", out)
 
     def test_a_docstring_edit_rewrites_its_digest_and_names_its_page(self) -> None:
         self.groups(lagrange="The order of a subgroup divides the order of a finite group.")
@@ -4000,11 +4184,22 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual((status, report["missing"], report["written"]), (0, [], ["scripts/wiki-sync.json"]))
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "other"))
-        # The sync never relinks a row: on the base's wiki it stops at the stale link instead.
-        self.assertEqual(report["differences"], [
-            "the sync stops on the base's wiki: blueprint/links/Algebra.jsonl:4 (Algebra/groups/group-basics/lagrange.md) "
-            "links Ext.lagrange, which the Lean no longer has: relink the row to the declaration's successor and keep its "
-            "article id, or remove the link and keep the page as a planned page"])
+        # The sync never relinks a row: on the base's wiki it stops at the stale link instead, and writes nothing, so
+        # the relinked row and the digests are not its either.
+        stop = ("the sync stops on the base's wiki: blueprint/links/Algebra.jsonl:4 (Algebra/groups/group-basics/"
+                "lagrange.md) links Ext.lagrange, which the Lean no longer has: relink the row to the declaration's "
+                "successor and keep its article id, or remove the link and keep the page as a planned page")
+        other = "the changes write it otherwise than the sync"
+        self.assertEqual(report["differences"], [stop, f"blueprint/links/Algebra.jsonl: {other}",
+                                                 f"scripts/wiki-sync.json: {other}"])
+        # A file the sync never writes is listed ahead of where it stops, and a page edited by hand with the rest.
+        taxonomy = json.loads(json.dumps(self.TAXONOMY))
+        taxonomy["subjects"]["Algebra"]["fields"][0]["description"] = "Groups and their subgroups."
+        self.write("scripts/taxonomy.json", json.dumps(taxonomy))
+        self.write("blueprint/roadmap/Algebra/README.md", self.PAGES["Algebra/README.md"] + "\nMore prose.\n")
+        self.assertEqual(self.run_sync("--check")[3]["differences"], [
+            "scripts/taxonomy.json: the sync never writes it", stop, f"blueprint/links/Algebra.jsonl: {other}",
+            f"blueprint/roadmap/Algebra/README.md: {other}", f"scripts/wiki-sync.json: {other}"])
 
     def test_a_held_marker_the_changes_leave_unusable_stops_the_run(self) -> None:
         links = self.root / "blueprint/links/Algebra.jsonl"
@@ -4326,13 +4521,91 @@ class ScopedRun(unittest.TestCase):
                 f"{path}: the sync writes nothing when no Lean changes"]), path)
             self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
             status, out, err, report = self.run_sync("--check")
+            # The files the sync may write are compared all the same: those it writes otherwise are listed too.
+            left = "the sync writes it, and the changes leave it as it was"
+            listed = [f"blueprint/links/Algebra.jsonl: {left}",
+                      f"blueprint/roadmap/Algebra/groups/group-basics/README.md: {left}",
+                      "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the sync writes it, and the changes do "
+                      "not", f"scripts/wiki-sync.json: {left}"]
+            if path.startswith("scripts/card-moves.d/"):
+                # Fragments without the frozen file are no ledger the writer can read (see retired_addresses): the
+                # replay stops there, as the writer would, and writes nothing to compare.
+                listed = ["the sync stops on the base's wiki: scripts/card-moves.jsonl is missing, and its fragments "
+                          "are no ledger without it"]
             self.assertEqual((report["wiki_changes"], report["differences"]), ("other", [
-                f"{path}: the sync never writes it"]), path)
+                f"{path}: the sync never writes it", *listed]), path)
             self.groups()
             if kept is None:
                 target.unlink()
             else:
                 target.write_text(kept)
+
+    def test_a_page_edited_by_hand_beside_the_taxonomy_is_listed_too(self) -> None:
+        # A Lean change that needs no page, a taxonomy edit and a page corrected by hand: the taxonomy, which the sync
+        # never writes, does not keep the page from being compared, and both are listed.
+        self.groups(more="theorem helper : True := trivial\n\n")
+        taxonomy = json.loads(json.dumps(self.TAXONOMY))
+        taxonomy["subjects"]["Algebra"]["fields"][0]["description"] = "Groups and their subgroups."
+        self.write("scripts/taxonomy.json", json.dumps(taxonomy))
+        self.write("blueprint/roadmap/Algebra/groups/group-basics/lagrange.md",
+                   "# Lagrange\n\nThe order of a subgroup divides the order of a finite group.\n")
+        listed = ["scripts/taxonomy.json: the sync never writes it",
+                  "blueprint/roadmap/Algebra/groups/group-basics/lagrange.md: the changes write it otherwise than "
+                  "the sync"]
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"], report["differences"]),
+                         (0, True, "other", listed), out + err)
+        self.assertIn("".join(f"  {row}\n" for row in listed), out)
+        # The pages the sync writes for a new declaration are not listed; the two files still are.
+        self.groups(more="theorem helper : True := trivial\n\n/-- A new result. -/\ntheorem fresh : True := "
+                         "trivial\n\n")
+        self.assertEqual(self.run_sync()[0], 0)
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"], report["differences"]),
+                         (0, True, "other", listed), out + err)
+
+    def test_a_taxonomy_change_alone_is_listed_alone(self) -> None:
+        # When the rest is what the sync writes, the taxonomy is the only file listed: beside a Lean change that needs
+        # nothing, and beside a new module the changed taxonomy places, whose pages the sync lays out where it says.
+        taxonomy = json.loads(json.dumps(self.TAXONOMY))
+        taxonomy["subjects"]["Algebra"]["fields"][0]["description"] = "Groups and their subgroups."
+        self.write("scripts/taxonomy.json", json.dumps(taxonomy))
+        self.groups(more="theorem helper : True := trivial\n\n")
+        listed = ["scripts/taxonomy.json: the sync never writes it"]
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"], report["differences"]),
+                         (0, True, "other", listed), out + err)
+        taxonomy["placements"]["MathlibExt/Algebra/Rings"] = {"to": "Algebra/groups", "title": "Ring basics"}
+        self.write("scripts/taxonomy.json", json.dumps(taxonomy))
+        self.write("MathlibExt/Algebra/Rings.lean", self.RINGS)
+        status, out, err, report = self.run_sync()
+        self.assertEqual(status, 0, err)
+        self.assertIn("blueprint/roadmap/Algebra/groups/ring-basics/units.md", report["written"])
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"], report["differences"]),
+                         (0, True, "other", listed), out + err)
+
+    def test_wiki_changes_equal_to_what_the_sync_writes_are_its(self) -> None:
+        # Files written by hand, byte for byte what the sync writes, are the sync's, and stay unlisted beside a
+        # taxonomy edit.
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        before = self.tree()
+        self.assertEqual(self.run_sync()[0], 0)
+        written = {path: data for path, data in self.tree().items() if before.get(path) != data}
+        self.git("checkout", "-q", "--", "blueprint", "scripts")
+        self.git("clean", "-fdq", "--", "blueprint")
+        self.assertEqual(self.tree(), before)
+        for path, data in written.items():
+            (self.root / path).write_bytes(data)
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"], report["differences"]),
+                         (0, True, "sync", []), out + err)
+        taxonomy = json.loads(json.dumps(self.TAXONOMY))
+        taxonomy["subjects"]["Algebra"]["fields"][0]["description"] = "Groups and their subgroups."
+        self.write("scripts/taxonomy.json", json.dumps(taxonomy))
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"], report["differences"]),
+                         (0, True, "other", ["scripts/taxonomy.json: the sync never writes it"]), out + err)
 
     def commit(self, message: str) -> str:
         self.git("add", "-A")
@@ -4609,6 +4882,15 @@ class ScopedRun(unittest.TestCase):
         field.write_text(field.read_text().replace(cosets, cosets + "- [Rings](part-01/rings/README.md)\n"))
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["parts"], report["wiki_changes"]), (0, True, [], "other"))
+        # Beside the failure, each file that is not what the failed write leaves: the copy made by hand, and a page
+        # edited by hand.
+        self.write("blueprint/roadmap/Algebra/groups/part-01/cosets/README.md", "# Cosets\n\nLeft cosets.\n")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["differences"], [
+            "the sync fails on the base's wiki: the copy of Algebra/groups/part-01's list on its parent's page could "
+            "not be refreshed: copy the entries the run added there by hand",
+            "blueprint/roadmap/Algebra/groups/README.md: the changes write it otherwise than the sync",
+            "blueprint/roadmap/Algebra/groups/part-01/cosets/README.md: the changes write it otherwise than the sync"])
 
     def test_a_page_written_again_is_listed_once(self) -> None:
         # The repair a missing page's error advises: remove its row, and the sync writes the page again, keeping the
@@ -5348,6 +5630,20 @@ class ScopedRun(unittest.TestCase):
         self.assertEqual(self.run_sync("--check")[3]["wiki_changes"], "sync")
 
 
+    def test_a_file_staged_otherwise_but_left_as_it_was_is_not_written_by_the_changes(self) -> None:
+        # The index holds an edit of a folder page the sync writes, whose working tree copy is the base's: the changes
+        # leave the page as it was, and the index disagrees with them.
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        self.assertEqual(self.run_sync()[0], 0)
+        readme = self.root / "blueprint/roadmap/Algebra/groups/group-basics/README.md"
+        readme.write_text(readme.read_text() + "\nMore prose.\n")
+        self.git("add", "--", str(readme))
+        readme.write_text(self.PAGES["Algebra/groups/group-basics/README.md"])
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(report["differences"], [
+            "blueprint/roadmap/Algebra/groups/group-basics/README.md: the sync writes it, and the changes leave it as "
+            "it was", "blueprint/roadmap/Algebra/groups/group-basics/README.md: " + INDEX_DIFFERS])
+
     def test_lean_staged_otherwise_than_the_working_tree_stops_the_run(self) -> None:
         # The index holds one declaration and the working tree another: the run reads the working tree's, which a
         # commit may not take, so it stops until the two agree.
@@ -5519,8 +5815,112 @@ class ScopedRun(unittest.TestCase):
             self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "other"), line)
             self.assertTrue(report["differences"][0].startswith("the sync stops on the base's wiki: "
                                                                  "blueprint/links/Algebra.jsonl:"), report["differences"])
+            # The files are compared all the same, with the base's, as the replay writes nothing.
+            self.write("blueprint/roadmap/Algebra/README.md", self.PAGES["Algebra/README.md"] + "\nMore prose.\n")
+            other = "the changes write it otherwise than the sync"
+            self.assertEqual(self.run_sync("--check")[3]["differences"][1:], [
+                f"blueprint/links/Algebra.jsonl: {other}", f"blueprint/roadmap/Algebra/README.md: {other}",
+                f"blueprint/roadmap/Algebra/groups/group-basics/README.md: {other}",
+                "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
+                f"scripts/wiki-sync.json: {other}"], line)
             self.git("checkout", "-q", "--", ".")
             self.git("clean", "-qfd")
+
+    def test_a_ledger_line_the_writer_cannot_read_stops_the_replay_not_the_check(self) -> None:
+        # The writer reads the card move ledger, which the changes break: the replay on the base's wiki stops before it
+        # writes, while the check still reports, its verdict the working tree's, and lists every file.
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        self.assertEqual(self.run_sync()[0], 0)
+        other = "the changes write it otherwise than the sync"
+        for line in ("not JSON", "[]"):
+            self.write("scripts/card-moves.jsonl", json.dumps({"page": "Algebra/old.md"}) + "\n" + line + "\n")
+            status, out, err, report = self.run_sync("--check")
+            self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "other"), line)
+            self.assertEqual(report["differences"], [
+                "scripts/card-moves.jsonl: the sync never writes it",
+                "the sync stops on the base's wiki: scripts/card-moves.jsonl:2 is a line that is no JSON object: "
+                + line,
+                f"blueprint/links/Algebra.jsonl: {other}",
+                f"blueprint/roadmap/Algebra/groups/group-basics/README.md: {other}",
+                "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
+                f"scripts/wiki-sync.json: {other}"], line)
+        # The writer reads the ledger only when it has something to write and no row stops it first. With nothing to
+        # write, the ledger is only a file the sync never writes; a stale link on the base's wiki stops the run first.
+        self.git("checkout", "-q", "--", ".")
+        self.git("clean", "-qfd")
+        self.write("scripts/card-moves.jsonl", "[]\n")
+        self.groups(more="theorem helper : True := trivial\n\n")
+        self.assertEqual(self.run_sync("--check")[3]["differences"],
+                         ["scripts/card-moves.jsonl: the sync never writes it"])
+        self.groups(name="lagrange_divides")
+        links = self.root / "blueprint/links/Algebra.jsonl"
+        links.write_text(links.read_text().replace('"Ext.lagrange"', '"Ext.lagrange_divides"'))
+        self.assertEqual(self.run_sync("--check")[3]["differences"], [
+            "scripts/card-moves.jsonl: the sync never writes it",
+            "the sync stops on the base's wiki: blueprint/links/Algebra.jsonl:4 (Algebra/groups/group-basics/"
+            "lagrange.md) links Ext.lagrange, which the Lean no longer has: relink the row to the declaration's "
+            "successor and keep its article id, or remove the link and keep the page as a planned page",
+            f"blueprint/links/Algebra.jsonl: {other}"])
+
+    def test_a_row_the_writer_refuses_first_keeps_the_ledger_unread(self) -> None:
+        # The base has an annotation file Autoform reads and the sync does not, which the changes remove: on the base's
+        # wiki the writer refuses it before it reads the card move ledger, so the replay fails there, writing nothing,
+        # and does not stop on the ledger the changes break.
+        self.write("blueprint/links/extra.json", "")
+        self.base = self.commit("an annotation file the sync does not read")
+        (self.root / "blueprint/links/extra.json").unlink()
+        self.groups(more="/-- A new result. -/\ntheorem fresh : True := trivial\n\n")
+        self.assertEqual(self.run_sync()[0], 0)
+        self.write("scripts/card-moves.jsonl", "not JSON\n")
+        other = "the changes write it otherwise than the sync"
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "other"))
+        # The writer's refusals of the file, which name the copy of the base's links folder the replay reads, and no
+        # stop on the ledger.
+        differences = report["differences"]
+        refusals = [row for row in differences if row.startswith("the sync fails on the base's wiki: Autoform")]
+        self.assertTrue(refusals, differences)
+        self.assertTrue(all("extra.json" in row and row.endswith("; fix it and run again (the run wrote nothing)")
+                            for row in refusals), refusals)
+        self.assertEqual(differences[2:2 + len(refusals)], refusals)
+        self.assertEqual([row for row in differences if row not in refusals], [
+            "blueprint/links/extra.json: the sync never writes it",
+            "scripts/card-moves.jsonl: the sync never writes it",
+            f"blueprint/links/Algebra.jsonl: {other}",
+            f"blueprint/roadmap/Algebra/groups/group-basics/README.md: {other}",
+            "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the changes add it, and the sync does not",
+            f"scripts/wiki-sync.json: {other}"])
+
+    def test_the_replay_writes_what_it_can_beside_its_plans_other_problems(self) -> None:
+        # The changes document a declaration whose page its folder page does not list, a problem the writer reports
+        # while it writes what it can, and add another. The problem is listed as a failure, and the files the writer
+        # would write are compared with what it writes, before the run as after it.
+        self.groups(more="theorem helper : True := trivial\n\n")
+        self.write("blueprint/roadmap/Algebra/groups/group-basics/helper.md", "# Helper\n\nA helper.\n")
+        links = self.root / "blueprint/links/Algebra.jsonl"
+        links.write_text(links.read_text() + json.dumps(
+            {"subject": [{"type": "generic", "uri": "../roadmap/Algebra/groups/group-basics/helper.md"}],
+             "id": "af_" + "d" * 24, "object": [{"location": {"declaration": "Ext.helper"}}]}) + "\n")
+        self.base = self.commit("a page its folder page does not list")
+        self.groups(more="/-- A helper. -/\ntheorem helper : True := trivial\n\n/-- A new result. -/\ntheorem fresh : "
+                         "True := trivial\n\n")
+        taxonomy = json.loads(json.dumps(self.TAXONOMY))
+        taxonomy["subjects"]["Algebra"]["fields"][0]["description"] = "Groups and their subgroups."
+        self.write("scripts/taxonomy.json", json.dumps(taxonomy))
+        problem = ("the sync fails on the base's wiki: Algebra/groups/group-basics/helper.md, the page of Ext.helper, "
+                   "is listed on no folder page: list it on Algebra/groups/group-basics/README.md")
+        left = "the sync writes it, and the changes leave it as it was"
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["differences"]), (1, False, [
+            "scripts/taxonomy.json: the sync never writes it", problem, f"blueprint/links/Algebra.jsonl: {left}",
+            f"blueprint/roadmap/Algebra/groups/group-basics/README.md: {left}",
+            "blueprint/roadmap/Algebra/groups/group-basics/fresh.md: the sync writes it, and the changes do not",
+            f"scripts/wiki-sync.json: {left}"]))
+        # The writer writes what it can and fails; what it writes is the sync's.
+        self.assertEqual(self.run_sync()[0], 1)
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["differences"]), (1, False, [
+            "scripts/taxonomy.json: the sync never writes it", problem]))
 
 
     def test_a_refresh_inside_nested_parts_leaves_the_outer_copy_as_it_was(self) -> None:

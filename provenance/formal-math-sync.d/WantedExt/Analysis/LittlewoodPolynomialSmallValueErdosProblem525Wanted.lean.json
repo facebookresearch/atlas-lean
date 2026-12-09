@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/LittlewoodPolynomialSmallValueErdosProblem525Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6c98157ca117a8da16c6c68fcd7b73cbab87533b87700e27c9a36fa6df8fb3e1", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "02493224fc927cd3f1b138a8d03c8fcca96d187eb10e215d252edfaf38c24454"}
+  ]
+}

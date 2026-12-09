@@ -16,4 +16,6 @@
 - [Well-formed instances of SCHEDULE NOT OUTPUT BY ANY SAFE LOCKING POLICY](well-formed.md)
 - [Feasible instances of SCHEDULE NOT OUTPUT BY ANY SAFE LOCKING POLICY](schedule-not-output-by-safe-locking-poli.md)
 - [SCHEDULE NOT OUTPUT BY ANY SAFE LOCKING POLICY as a decision problem](schedule-not-output-by-safe-locking-poli-2.md)
+- [SCHEDULE NOT OUTPUT BY ANY SAFE LOCKING POLICY belongs to NP](schedule-not-output-by-safe-locking-poli-3-2.md)
 - [SCHEDULE NOT OUTPUT BY ANY SAFE LOCKING POLICY is NP-complete](schedule-not-output-by-safe-locking-poli-3.md)
+- [SAT reduces to SCHEDULE NOT OUTPUT BY ANY SAFE LOCKING POLICY](sat-dec-poly-many-one-red-schedule-not-o.md)

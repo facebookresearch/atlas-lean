@@ -262,11 +262,11 @@ private theorem trace_zero_of_mk_eq (m j : SL(2, ℝ)) (hj : tr j = 0)
   rw [heq, trace_smul, show j.val.trace = 0 from hj, smul_zero]
 
 /--
-**Some nontrivial word map on $\mathrm{PSL}(2, \mathbb{R})$ is not surjective (Kourovka 16.68(a)).**
+**Negation of Mycielski's word-map question for $\mathrm{PSL}(2, \mathbb{R})$, as a statement.**
 There is a nontrivial element $w$ of the free group $F_2$ on two generators whose word map
 $\mathrm{PSL}(2, \mathbb{R}) \times \mathrm{PSL}(2, \mathbb{R}) \to \mathrm{PSL}(2, \mathbb{R})$,
-$(x, y) \mapsto w(x, y)$, is not surjective. That is, Mycielski's question has a negative answer
-for $\mathrm{PSL}(2, \mathbb{R})$.
+$(x, y) \mapsto w(x, y)$, is not surjective. That is, Mycielski's question has a negative answer for
+$\mathrm{PSL}(2, \mathbb{R})$.
 
 Nilradical (Theorem 2) gives an explicit nontrivial word $W$ (cyclically reduced length 44) with
 $\operatorname{tr} W(A, B) > 7/4$ for all $A, B \in \mathrm{SL}(2, \mathbb{R})$; a nonidentity
@@ -504,11 +504,11 @@ private theorem half_turn : ∃ a : SO, 0 < displacement a := by
   norm_num [d] at he₀
 
 /--
-**Some nontrivial word map on $\mathrm{SO}(3, \mathbb{R})$ is not surjective (Kourovka 16.68(c)).**
+**Negation of Mycielski's word-map question for $\mathrm{SO}(3, \mathbb{R})$, as a statement.**
 There is a nontrivial element $w$ of the free group $F_2$ on two generators whose word map
 $\mathrm{SO}(3, \mathbb{R}) \times \mathrm{SO}(3, \mathbb{R}) \to \mathrm{SO}(3, \mathbb{R})$,
-$(x, y) \mapsto w(x, y)$, is not surjective. That is, Mycielski's question has a negative answer
-for $\mathrm{SO}(3, \mathbb{R})$.
+$(x, y) \mapsto w(x, y)$, is not surjective. That is, Mycielski's question has a negative answer for
+$\mathrm{SO}(3, \mathbb{R})$.
 
 The Kourovka Notebook (21st issue) answers 16.68 negatively for $\mathrm{SO}(3, \mathbb{R})$,
 noting that this follows from Thom (2013), whose Corollary 1.2 gives, for every

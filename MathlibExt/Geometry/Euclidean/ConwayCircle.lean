@@ -94,128 +94,39 @@ theorem conway_circle_theorem (A B C : EuclideanSpace ℝ (Fin 2))
       real_inner_smul_right]
     simp only [real_inner_self_eq_norm_sq, h11, h22, ← hgdef, hcomm2]
     ring
-  -- Clearing the center's denominator, per multiplier.
-  have tOc : (p * c) * p⁻¹ = c := by field_simp
-  have tOa : (p * a) * p⁻¹ = a := by field_simp
-  have tOb : (p * b) * p⁻¹ = b := by field_simp
-  have eOc : (p * c) • O = c • (a • A + b • B + c • C) := by
-    rw [hO, smul_smul, tOc]
-  have eOa : (p * a) • O = a • (a • A + b • B + c • C) := by
-    rw [hO, smul_smul, tOa]
-  have eOb : (p * b) • O = b • (a • A + b • B + c • C) := by
-    rw [hO, smul_smul, tOb]
-  have hpc : p * c ≠ 0 := mul_ne_zero hp0' hc0'
-  have hpa : p * a ≠ 0 := mul_ne_zero hp0' ha0'
-  have hpb : p * b ≠ 0 := mul_ne_zero hp0' hb0'
-  -- First extension point beyond A along AB.
-  have tP_A1 : (p * c) * (a / c) = p * a := by field_simp
-  have sA_A1 : (p * c) * (-(a / c) - b * p⁻¹) = -(p * a) - b * c := by field_simp
-  have sB_A1 : (p * c) * (-(c * p⁻¹)) = -(c * c) := by field_simp
-  have eA1 : (A + (a / c) • (A - B)) - O
-      = (-(a / c) - b * p⁻¹) • (B - A) + (-(c * p⁻¹)) • (C - A) := by
-    have h1 : (p * c) • ((A + (a / c) • (A - B)) - O)
-        = (p * c) • ((-(a / c) - b * p⁻¹) • (B - A)
-          + (-(c * p⁻¹)) • (C - A)) := by
-      simp only [smul_sub, smul_add, smul_smul, eOc, tP_A1, sA_A1, sB_A1]
-      rw [hp]
+  -- The center relative to A, in the basis of edge vectors.
+  have eOA : O - A = (b / p) • (B - A) + (c / p) • (C - A) := by
+    rw [hO]
+    match_scalars <;> field_simp
+    linarith
+  -- A point with coordinates `(x, y)` relative to `A` lies on the circle through the first
+  -- point as soon as the squared norms of their displacements from `O` agree.
+  have mem_sphere_of_quadratic_eq : ∀ (X : EuclideanSpace ℝ (Fin 2)) (x y : ℝ),
+      X - A = x • (B - A) + y • (C - A) →
+      (x - b / p) ^ 2 * c ^ 2 + 2 * (x - b / p) * (y - c / p) * g + (y - c / p) ^ 2 * b ^ 2
+        = (-(a / c) - b / p) ^ 2 * c ^ 2 + 2 * (-(a / c) - b / p) * (0 - c / p) * g
+          + (0 - c / p) ^ 2 * b ^ 2 →
+      X ∈ Metric.sphere O (dist (A + (a / c) • (A - B)) O) := by
+    have hdist : ∀ (X : EuclideanSpace ℝ (Fin 2)) (x y : ℝ),
+        X - A = x • (B - A) + y • (C - A) →
+        dist X O ^ 2 = (x - b / p) ^ 2 * c ^ 2 + 2 * (x - b / p) * (y - c / p) * g
+          + (y - c / p) ^ 2 * b ^ 2 := by
+      intro X x y h
+      rw [dist_eq_norm, ← key, show X - O = (X - A) - (O - A) by abel, h, eOA]
+      congr 2
       module
-    exact smul_right_injective _ hpc h1
-  -- Second extension point: beyond B along BA.
-  have tP_B1 : (p * c) * (b / c) = p * b := by field_simp
-  have sA_B1 : (p * c) * (1 + (b / c) - b * p⁻¹)
-      = (p * c) + (p * b) - b * c := by field_simp
-  have eB1 : (B + (b / c) • (B - A)) - O
-      = (1 + (b / c) - b * p⁻¹) • (B - A) + (-(c * p⁻¹)) • (C - A) := by
-    have h1 : (p * c) • ((B + (b / c) • (B - A)) - O)
-        = (p * c) • ((1 + (b / c) - b * p⁻¹) • (B - A)
-          + (-(c * p⁻¹)) • (C - A)) := by
-      simp only [smul_sub, smul_add, smul_smul, eOc, tP_B1, sA_B1, sB_A1]
-      rw [hp]
-      module
-    exact smul_right_injective _ hpc h1
-  -- Third extension point: beyond B along BC.
-  have tP_B2 : (p * a) * (b / a) = p * b := by field_simp
-  have sA_B2 : (p * a) * (1 + (b / a) - b * p⁻¹)
-      = (p * a) + (p * b) - b * a := by field_simp
-  have sB_B2 : (p * a) * (-(b / a) - c * p⁻¹) = -(p * b) - c * a := by field_simp
-  have eB2 : (B + (b / a) • (B - C)) - O
-      = (1 + (b / a) - b * p⁻¹) • (B - A)
-        + (-(b / a) - c * p⁻¹) • (C - A) := by
-    have h1 : (p * a) • ((B + (b / a) • (B - C)) - O)
-        = (p * a) • ((1 + (b / a) - b * p⁻¹) • (B - A)
-          + (-(b / a) - c * p⁻¹) • (C - A)) := by
-      simp only [smul_sub, smul_add, smul_smul, eOa, tP_B2, sA_B2, sB_B2]
-      rw [hp]
-      module
-    exact smul_right_injective _ hpa h1
-  -- Fourth extension point: beyond C along CB.
-  have tP_C1 : (p * a) * (c / a) = p * c := by field_simp
-  have sA_C1 : (p * a) * (-(c / a) - b * p⁻¹) = -(p * c) - b * a := by field_simp
-  have sB_C1 : (p * a) * ((c / a) + 1 - c * p⁻¹)
-      = (p * c) + (p * a) - c * a := by field_simp
-  have eC1 : (C + (c / a) • (C - B)) - O
-      = (-(c / a) - b * p⁻¹) • (B - A)
-        + ((c / a) + 1 - c * p⁻¹) • (C - A) := by
-    have h1 : (p * a) • ((C + (c / a) • (C - B)) - O)
-        = (p * a) • ((-(c / a) - b * p⁻¹) • (B - A)
-          + ((c / a) + 1 - c * p⁻¹) • (C - A)) := by
-      simp only [smul_sub, smul_add, smul_smul, eOa, tP_C1, sA_C1, sB_C1]
-      rw [hp]
-      module
-    exact smul_right_injective _ hpa h1
-  -- Fifth extension point: beyond C along CA.
-  have tP_C2 : (p * b) * (c / b) = p * c := by field_simp
-  have sA_C2 : (p * b) * (-(b * p⁻¹)) = -(b * b) := by field_simp
-  have sB_C2 : (p * b) * ((c / b) + 1 - c * p⁻¹)
-      = (p * c) + (p * b) - c * b := by field_simp
-  have eC2 : (C + (c / b) • (C - A)) - O
-      = (-(b * p⁻¹)) • (B - A) + ((c / b) + 1 - c * p⁻¹) • (C - A) := by
-    have h1 : (p * b) • ((C + (c / b) • (C - A)) - O)
-        = (p * b) • ((-(b * p⁻¹)) • (B - A)
-          + ((c / b) + 1 - c * p⁻¹) • (C - A)) := by
-      simp only [smul_sub, smul_add, smul_smul, eOb, tP_C2, sA_C2, sB_C2]
-      rw [hp]
-      module
-    exact smul_right_injective _ hpb h1
-  -- Sixth extension point: beyond A along AC.
-  have tP_A2 : (p * b) * (a / b) = p * a := by field_simp
-  have sB_A2 : (p * b) * (-(a / b) - c * p⁻¹) = -(p * a) - c * b := by field_simp
-  have eA2 : (A + (a / b) • (A - C)) - O
-      = (-(b * p⁻¹)) • (B - A) + (-(a / b) - c * p⁻¹) • (C - A) := by
-    have h1 : (p * b) • ((A + (a / b) • (A - C)) - O)
-        = (p * b) • ((-(b * p⁻¹)) • (B - A)
-          + (-(a / b) - c * p⁻¹) • (C - A)) := by
-      simp only [smul_sub, smul_add, smul_smul, eOb, tP_A2, sA_C2, sB_A2]
-      rw [hp]
-      module
-    exact smul_right_injective _ hpb h1
-  -- All six points share the first point's distance from O.
-  refine ⟨O, dist (A + (a / c) • (A - B)) O, Metric.mem_sphere.mpr rfl, ?_, ?_, ?_,
-    ?_, ?_⟩
-  · rw [Metric.mem_sphere, dist_eq_norm, dist_eq_norm]
-    apply (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp
-    rw [eB1, eA1, key, key, hg, hp]
-    field_simp
-    ring
-  · rw [Metric.mem_sphere, dist_eq_norm, dist_eq_norm]
-    apply (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp
-    rw [eB2, eA1, key, key, hg, hp]
-    field_simp
-    ring
-  · rw [Metric.mem_sphere, dist_eq_norm, dist_eq_norm]
-    apply (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp
-    rw [eC1, eA1, key, key, hg, hp]
-    field_simp
-    ring
-  · rw [Metric.mem_sphere, dist_eq_norm, dist_eq_norm]
-    apply (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp
-    rw [eC2, eA1, key, key, hg, hp]
-    field_simp
-    ring
-  · rw [Metric.mem_sphere, dist_eq_norm, dist_eq_norm]
-    apply (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp
-    rw [eA2, eA1, key, key, hg, hp]
-    field_simp
-    ring
+    intro X x y h hq
+    rw [Metric.mem_sphere]
+    apply (pow_left_inj₀ dist_nonneg dist_nonneg two_ne_zero).mp
+    rw [hdist X x y h, hdist _ (-(a / c)) 0 (by module), hq]
+  -- All six points share the first point's distance from O; what remains for each is an
+  -- identity of rational functions in the side lengths.
+  refine ⟨O, dist (A + (a / c) • (A - B)) O, Metric.mem_sphere.mpr rfl,
+    mem_sphere_of_quadratic_eq _ (1 + b / c) 0 (by module) ?_,
+    mem_sphere_of_quadratic_eq _ (1 + b / a) (-(b / a)) (by module) ?_,
+    mem_sphere_of_quadratic_eq _ (-(c / a)) (1 + c / a) (by module) ?_,
+    mem_sphere_of_quadratic_eq _ 0 (1 + c / b) (by module) ?_,
+    mem_sphere_of_quadratic_eq _ 0 (-(a / b)) (by module) ?_⟩
+  all_goals rw [hg, hp]; field_simp; ring
 
 end MetaMathlibExt

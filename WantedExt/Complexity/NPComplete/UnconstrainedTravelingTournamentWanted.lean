@@ -16,11 +16,9 @@ Research Letters 44(5) (2016), 649-654, doi:10.1016/j.orl.2016.07.011, Theorem 1
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Group.Nat.Even
+public import CSLibExt.Complexity.NPComplete.UnconstrainedTravelingTournamentDefs
 
 @[expose] public section
 
@@ -54,80 +52,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the distance matrix row by row (`D_ab` is entry `b` of row `a`; one row per
-team), and the bound `K`. -/
-abbrev TravelingTournamentInstance := List (List ℕ) × ℕ
+/-- **UNCONSTRAINED TRAVELING TOURNAMENT PROBLEM belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unconstrainedTravelingTournament_mem_NP :
+    unconstrainedTravelingTournamentDec ∈ Cslib.Complexity.NP
 
-/-- The number of teams: one per row of the distance matrix. -/
-abbrev numTeams (i : TravelingTournamentInstance) : ℕ := i.1.length
+/-- **SAT reduces to UNCONSTRAINED TRAVELING TOURNAMENT PROBLEM.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- The distance `D_ab` between the home venues of teams `a` and `b`. -/
-def distance (i : TravelingTournamentInstance) (a b : ℕ) : ℕ := (i.1.getD a []).getD b 0
-
-/-- Well-formedness of an instance: an even number `n ≥ 2` of teams, an `n × n` distance matrix,
-zero diagonal, symmetry and the triangle inequality. -/
-def WellFormed (i : TravelingTournamentInstance) : Prop :=
-  2 ≤ numTeams i ∧ Even (numTeams i) ∧ (∀ row ∈ i.1, row.length = numTeams i) ∧
-    (∀ a < numTeams i, distance i a a = 0) ∧
-    (∀ a < numTeams i, ∀ b < numTeams i, distance i a b = distance i b a) ∧
-    ∀ a < numTeams i, ∀ b < numTeams i, ∀ c < numTeams i,
-      distance i a c ≤ distance i a b + distance i b c
-
-/-- The number of rounds of a double round robin schedule of `n` teams, `2(n - 1)`. -/
-abbrev numRounds (n : ℕ) : ℕ := 2 * (n - 1)
-
-/-- `opp` and `home` form a double round robin league schedule of `n` teams: in every round each
-team `t` plays a match against another team `opp t r`, who plays `t` in that round with the
-opposite home/away status, and for any two distinct teams `a` and `b` there is exactly one round
-in which `a` plays `b` at home. -/
-def IsDoubleRoundRobin (n : ℕ) (opp : ℕ → ℕ → ℕ) (home : ℕ → ℕ → Bool) : Prop :=
-  (∀ t < n, ∀ r < numRounds n, opp t r < n ∧ opp t r ≠ t ∧ opp (opp t r) r = t ∧
-    home (opp t r) r = !home t r) ∧
-  ∀ a < n, ∀ b < n, a ≠ b →
-    ((Finset.range (numRounds n)).filter fun r => opp a r = b ∧ home a r = true).card = 1
-
-/-- The venue of team `t`'s match in round `r`: its own home venue, or that of its opponent. -/
-def venue (opp : ℕ → ℕ → ℕ) (home : ℕ → ℕ → Bool) (t r : ℕ) : ℕ :=
-  if home t r then t else opp t r
-
-/-- The total distance traveled by the `n` teams under distances `d`: each team goes from home to
-its first venue, from each venue to the next, and from its last venue back home. -/
-def totalTravel (d : ℕ → ℕ → ℕ) (n : ℕ) (opp : ℕ → ℕ → ℕ) (home : ℕ → ℕ → Bool) : ℕ :=
-  ∑ t ∈ Finset.range n,
-    (d t (venue opp home t 0) +
-      (∑ r ∈ Finset.range (numRounds n - 1),
-        d (venue opp home t r) (venue opp home t (r + 1))) +
-      d (venue opp home t (numRounds n - 1)) t)
-
-/-- Some double round robin league schedule has total travel distance at most `K`. -/
-def UnconstrainedTravelingTournamentFeasible (i : TravelingTournamentInstance) : Prop :=
-  ∃ opp : ℕ → ℕ → ℕ, ∃ home : ℕ → ℕ → Bool, IsDoubleRoundRobin (numTeams i) opp home ∧
-    totalTravel (distance i) (numTeams i) opp home ≤ i.2
-
-open Classical in
-/-- UNCONSTRAINED TRAVELING TOURNAMENT PROBLEM as a decision problem over bitstrings. -/
-noncomputable def unconstrainedTravelingTournamentDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TravelingTournamentInstance) x with
-  | some i => decide (WellFormed i ∧ UnconstrainedTravelingTournamentFeasible i)
-  | none => false
-
-/-- **UNCONSTRAINED TRAVELING TOURNAMENT PROBLEM is NP-complete.** NP-hardness: Bhattacharyya
-(2016), Theorem 1.1. Membership in NP: a schedule (`2(n - 1)` rounds of `n` opponents and
-home/away flags) is a certificate of polynomial size whose conditions and total travel distance
-are checked in polynomial time. -/
-public theorem_wanted unconstrainedTravelingTournament_npComplete :
-    unconstrainedTravelingTournamentDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unconstrainedTravelingTournamentDec
+For the underlying NP-hardness result: Bhattacharyya (2016), Theorem 1.1. -/
+public theorem_wanted satDec_polyManyOneRed_unconstrainedTravelingTournament :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unconstrainedTravelingTournamentDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnconstrainedTravelingTournament

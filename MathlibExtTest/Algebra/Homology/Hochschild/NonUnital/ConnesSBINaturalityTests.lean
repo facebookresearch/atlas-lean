@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.ConnesComparisonWorkingHeightNaturality
+public import
+  MathlibExt.Algebra.Homology.Hochschild.NonUnital.ConnesComparisonWorkingHeightNaturality
 public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.SBI
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Mathlib.Algebra.Homology.SingleHomology
@@ -41,6 +42,8 @@ namespace MathlibExtTest.ConnesSBINaturality
 private abbrev k := ZMod 6
 private abbrev polynomial := Polynomial k
 
+private lemma k_zero_ne_one : (0 : k) ≠ 1 := by decide
+
 private def inclusion : k →ₙₐ[k] polynomial :=
   (Algebra.ofId k polynomial).toNonUnitalAlgHom
 
@@ -58,7 +61,7 @@ example : (Polynomial.X : polynomial) ∉ Set.range inclusion := by
   change (Polynomial.C a).coeff 1 = Polynomial.X.coeff 1 at h
   simp only [Polynomial.coeff_C, if_neg (by decide : (1 : ℕ) ≠ 0),
     Polynomial.coeff_X_one] at h
-  exact zero_ne_one h
+  exact k_zero_ne_one h
 
 section RawClass
 
@@ -68,10 +71,10 @@ private abbrev N := ModuleCat.of k A
 private abbrev K := cyclicTotal k A
 private abbrev S := (ChainComplex.single₀ (ModuleCat k)).obj (N A)
 
-private def emptyWord (a : A) : chainLevel k A A 0 :=
+private def emptyWord (a : A) : NonUnital.chainLevel k A A 0 :=
   a ⊗ₜ[k] PiTensorProduct.tprod k (fun i : Fin 0 => Fin.elim0 i)
 
-private def decode : chainLevel k A A 0 ≃ₗ[k] A :=
+private def decode : NonUnital.chainLevel k A A 0 ≃ₗ[k] A :=
   (TensorProduct.congr (LinearEquiv.refl k A)
     (PiTensorProduct.isEmptyEquiv (R := k) (s := fun _ : Fin 0 => A) (Fin 0))).trans
       (TensorProduct.rid k A)
@@ -82,27 +85,49 @@ private lemma decode_emptyWord (a : A) : decode A (emptyWord A a) = a := by
     TensorProduct.rid_tmul, one_smul]
 
 private lemma decode_symm (a : A) : (decode A).symm a = emptyWord A a := by
-  apply (decode A).injective
-  exact ((decode A).apply_symm_apply a).trans (decode_emptyWord A a).symm
+  exact (decode A).injective
+    (((decode A).apply_symm_apply a).trans (decode_emptyWord A a).symm)
 
 private lemma b_one_zero : (bComplex k A).d 1 0 = 0 := by
   apply ModuleCat.hom_ext
-  apply ModuleCat.Algebra.Hochschild.tensorPower_ext
-  intro m a
-  rw [complex_d_one_tprod, regularRight_apply]
-  change (m * a 0) ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 0 => a 0) -
-      (a 0 * m) ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 0 => a 0) = 0
-  rw [mul_comm m (a 0), sub_self]
+  apply TensorProduct.ext'
+  intro m t
+  let F : TensorPower k 1 A →ₗ[k] NonUnital.chainLevel k A A 0 :=
+    ((bComplex k A).d 1 0).hom.comp (TensorProduct.mk k A (TensorPower k 1 A) m)
+  have hf : F = 0 := by
+    apply PiTensorProduct.ext
+    apply MultilinearMap.ext
+    intro a
+    change ((bComplex k A).d 1 0).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) = 0
+    have hd := bComplex_d k A 0
+    simp only [Fin.sum_univ_two, pow_zero, pow_one, one_zsmul, neg_one_zsmul] at hd
+    have h := ConcreteCategory.congr_hom hd (m ⊗ₜ[k] PiTensorProduct.tprod k a)
+    change ((bComplex k A).d 1 0).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
+      (regularFace k A 0 0).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) -
+        (regularFace k A 0 (Fin.last 1)).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) at h
+    rw [regularFace_first_tprod, regularFace_last_tprod] at h
+    have ha : hochschildDropFirst a = hochschildDropLast a := by
+      funext i
+      exact Fin.elim0 i
+    simpa only [ha, mul_comm m (a 0), sub_self] using h
+  exact DFunLike.congr_fun hf t
 
 private lemma column_one_zero : ((cyclicBicomplex k A).X 0).d 1 0 = 0 := by
-  change (if Even (0 : ℕ) then (bComplex k A).d 1 0 else
-    (bPrimeComplex k A).d 1 0) = 0
+  let d : NonUnital.chainLevel k A A 1 ⟶ NonUnital.chainLevel k A A 0 :=
+    (bComplex k A).d 1 0
+  let d' : NonUnital.chainLevel k A A 1 ⟶ NonUnital.chainLevel k A A 0 :=
+    (bPrimeComplex k A).d 1 0
+  change (if Even (0 : ℕ) then d else d') = 0
   rw [if_pos (show Even (0 : ℕ) from ⟨0, rfl⟩)]
   exact b_one_zero A
 
 private lemma horizontal_zero : ((cyclicBicomplex k A).d 1 0).f 0 = 0 := by
+  let V := NonUnital.chainLevel k A A 0
   apply ModuleCat.hom_ext
-  rw [connesComplex_levelMap, TensorPower.consCyclicOperator_zero, sub_self]
+  exact (NonUnital.connesComplex_levelMap k A 0).trans
+    ((congrArg (fun t : Module.End k V => 1 - t)
+      (TensorPower.consCyclicOperator_zero k A)).trans
+        (sub_self (1 : Module.End k V)))
 
 private def columnAugmentation : (cyclicBicomplex k A).X 0 ⟶ S A :=
   (ChainComplex.toSingle₀Equiv _ (N A)).symm
@@ -130,40 +155,46 @@ private def rawEmbedding : N A ⟶ (K A).X 0 :=
 private def rawChain : S A ⟶ K A :=
   (ChainComplex.fromSingle₀Equiv (K A) (N A)).symm (rawEmbedding A)
 
+private def sourceHomologyIso : (S A).homology 0 ≅ N A :=
+  singleObjHomologySelfIso (ComplexShape.down ℕ) 0 (N A)
+
 private lemma raw_augmentation : rawChain A ≫ totalAugmentation A = 𝟙 (S A) := by
   apply (ChainComplex.fromSingle₀Equiv (S A) (N A)).injective
   change (rawChain A).f 0 ≫ (totalAugmentation A).f 0 = 𝟙 (N A)
-  rw [show (rawChain A).f 0 = rawEmbedding A from
-    ChainComplex.fromSingle₀Equiv_symm_apply_f_zero _]
+  have hRaw : (rawChain A).f 0 = rawEmbedding A :=
+    ChainComplex.fromSingle₀Equiv_symm_apply_f_zero (rawEmbedding A)
+  let f : NonUnital.chainLevel k A A 0 ⟶ N A := ModuleCat.ofHom (decode A).toLinearMap
+  have hf : ((cyclicBicomplex k A).X 0).d 1 0 ≫ f = 0 := by
+    rw [column_one_zero, Limits.zero_comp]
+  have hCol : (columnAugmentation A).f 0 = f :=
+    ChainComplex.toSingle₀Equiv_symm_apply_f_zero f hf
   have hπ : (cokernel.π ((cyclicBicomplex k A).d 1 0)).f 0 ≫
       (connesAugmentation A).f 0 = (columnAugmentation A).f 0 := by
     dsimp only [connesAugmentation]
     rw [← HomologicalComplex.comp_f, cokernel.π_desc]
-  dsimp only [rawEmbedding, totalAugmentation]
-  rw [HomologicalComplex.comp_f]
-  calc
-    _ = ModuleCat.ofHom (decode A).symm.toLinearMap ≫
-        (((cyclicBicomplex k A).ιTotal (ComplexShape.down ℕ) 0 0 0 rfl ≫
-          (cyclicToConnes k A).f 0) ≫ (connesAugmentation A).f 0) := by
-      simp only [Category.assoc]
-    _ = ModuleCat.ofHom (decode A).symm.toLinearMap ≫ (columnAugmentation A).f 0 := by
-      rw [cyclicToConnes_ι_zero, hπ]
-    _ = 𝟙 (N A) := by
-      rw [columnAugmentation, ChainComplex.toSingle₀Equiv_symm_apply_f_zero]
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro a
-      exact (decode A).apply_symm_apply a
+  rw [hRaw]
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro a
+  change ((connesAugmentation A).f 0).hom
+      (((cyclicToConnes k A).f 0).hom
+        (((cyclicBicomplex k A).ιTotal (ComplexShape.down ℕ) 0 0 0 rfl).hom
+          ((decode A).symm a))) = a
+  have hi := ConcreteCategory.congr_hom (cyclicToConnes_ι_zero k A 0) ((decode A).symm a)
+  have hp := ConcreteCategory.congr_hom hπ ((decode A).symm a)
+  rw [hi, hp, hCol]
+  change decode A ((decode A).symm a) = a
+  exact (decode A).apply_symm_apply a
 
 private def sourceUnit : (S A).homology 0 :=
-  (singleObjHomologySelfIso (ComplexShape.down ℕ) 0 (N A)).inv.hom (1 : A)
+  (sourceHomologyIso A).inv.hom (1 : A)
 
 private def rawClass : cyclicHomology k A 0 :=
   (HomologicalComplex.homologyMap (rawChain A) 0).hom (sourceUnit A)
 
 private def connesDetector : connesHomology k A 0 ⟶ N A :=
   HomologicalComplex.homologyMap (connesAugmentation A) 0 ≫
-    (singleObjHomologySelfIso (ComplexShape.down ℕ) 0 (N A)).hom
+    (sourceHomologyIso A).hom
 
 private def detector : cyclicHomology k A 0 ⟶ N A :=
   cyclicToConnesHomology k A 0 ≫ connesDetector A
@@ -174,11 +205,24 @@ private lemma rawClass_value : (detector A).hom (rawClass A) = (1 : A) := by
       𝟙 ((S A).homology 0) := by
     rw [← HomologicalComplex.homologyMap_comp, raw_augmentation,
       HomologicalComplex.homologyMap_id]
-  let e := singleObjHomologySelfIso (ComplexShape.down ℕ) 0 (N A)
+  let e : (S A).homology 0 ≅ N A := sourceHomologyIso A
   have hD : HomologicalComplex.homologyMap (rawChain A) 0 ≫ detector A = e.hom := by
-    have h' := congrArg (fun f => f ≫ e.hom) h
-    simpa only [detector, connesDetector, cyclicToConnesHomology, totalAugmentation,
-      HomologicalComplex.homologyMap_comp, Category.assoc, Category.id_comp] using h'
+    let f : (S A).homology 0 ⟶ (K A).homology 0 :=
+      HomologicalComplex.homologyMap (rawChain A) 0
+    let p : (K A).homology 0 ⟶ (connesComplex k A).homology 0 :=
+      HomologicalComplex.homologyMap (cyclicToConnes k A) 0
+    let q : (connesComplex k A).homology 0 ⟶ (S A).homology 0 :=
+      HomologicalComplex.homologyMap (connesAugmentation A) 0
+    let g : (K A).homology 0 ⟶ (S A).homology 0 :=
+      HomologicalComplex.homologyMap (totalAugmentation A) 0
+    have hg : g = p ≫ q :=
+      HomologicalComplex.homologyMap_comp (cyclicToConnes k A) (connesAugmentation A) 0
+    have hh : (f ≫ g) ≫ e.hom = e.hom :=
+      (congrArg (fun m => m ≫ e.hom) h).trans (Category.id_comp e.hom)
+    change f ≫ (p ≫ q ≫ e.hom) = e.hom
+    exact (congrArg (fun m => f ≫ m) (Category.assoc p q e.hom).symm).trans
+      (((Category.assoc f (p ≫ q) e.hom).symm).trans
+        ((congrArg (fun m => (f ≫ m) ≫ e.hom) hg.symm).trans hh))
   have hp := congrArg (fun f : (S A).homology 0 ⟶ N A => f.hom (sourceUnit A)) hD
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hp
   exact hp.trans (ModuleCat.hom_inv_apply e (1 : A))
@@ -189,7 +233,7 @@ private lemma raw_class_nonzero : rawClass k ≠ 0 := by
   intro h
   have hv := rawClass_value k
   rw [h, map_zero] at hv
-  exact zero_ne_one hv
+  exact k_zero_ne_one hv
 
 example : rawClass k ≠ 0 := raw_class_nonzero
 
@@ -211,7 +255,7 @@ example : (cyclicHomologyMap inclusion 0).hom (rawClass k) ≠ 0 := by
   intro h
   have hv := polynomial_class_value
   rw [h, map_zero, map_zero] at hv
-  exact zero_ne_one hv
+  exact k_zero_ne_one hv
 
 private abbrev U := ModuleCat.uliftFunctor.{1,0} k
 
@@ -271,7 +315,7 @@ private lemma height_detector_projection (A : Type) [CommRing A] [Algebra k A] :
   rw [hLift]
   calc
     _ = (χT.inv ≫ (ht ≫ hp ≫ hqInv ≫ χQ.hom)) ≫ U.map (connesDetector A) := by
-      simp only [Category.assoc]
+      rfl
     _ = (χT.inv ≫ (m ≫ χQ.hom)) ≫ U.map (connesDetector A) := by rw [hProjection]
     _ = U.map (HomologicalComplex.homologyMap p 0) ≫ U.map (connesDetector A) :=
       congrArg (fun f => f ≫ U.map (connesDetector A)) hχPoint
@@ -296,13 +340,13 @@ example : (cyclicToConnesHomologyAtHeight.{0,0,1} k k 0).hom
   have hv := height_value
   rw [h, map_zero] at hv
   have hz := congrArg ULift.down hv
-  exact zero_ne_one hz
+  exact k_zero_ne_one hz
 
 example :
     (cyclicToConnesHomologyAtHeight.{0,0,1} k polynomial 0).hom
         ((cyclicHomologyMapAtHeight.{0,0,0,1} inclusion 0).hom
           (ULift.up (rawClass k))) =
-      (connesHomologyMapAtHeight.{0,0,0,1} k inclusion 0).hom
+      (connesHomologyMapAtHeight.{0,0,0,1} k k inclusion 0).hom
         ((cyclicToConnesHomologyAtHeight.{0,0,1} k k 0).hom
           (ULift.up (rawClass k))) := by
   exact congrArg
@@ -313,19 +357,22 @@ example :
 private abbrev KH := cyclicBicomplexAtHeight.{0,0,1} k k
 
 example : ((cyclicToConnesAtHeight.{0,0,1} k k).f 1).hom
-    (((KH).ιTotal (ComplexShape.down ℕ) 1 0 1 rfl).hom
+    ((HomologicalComplex₂.ιTotal KH (ComplexShape.down ℕ) 1 0 1 rfl).hom
       (ULift.up (emptyWord k 1))) = 0 := by
-  have h : (KH).ιTotal (ComplexShape.down ℕ) 1 0 1 rfl ≫
+  have h : HomologicalComplex₂.ιTotal KH (ComplexShape.down ℕ) 1 0 1 rfl ≫
       (cyclicToConnesAtHeight.{0,0,1} k k).f 1 = 0 :=
     HomologicalComplex₂.ι_firstColumnCokernelProjectionX_succ KH 0 0 1 rfl
   exact congrArg (fun f : ((KH).X 1).X 0 ⟶
     (connesComplexAtHeight.{0,0,1} k k).X 1 =>
       f.hom (ULift.up (emptyWord k 1))) h
 
+private def retainedEmbedding : N k ⟶ (cyclicFirstTwoColumns k k).X 0 :=
+  ModuleCat.ofHom (decode k).symm.toLinearMap ≫
+    cyclicFirstTwoColumnCell k k (0 : Fin 2) 0 0 rfl
+
 private def retainedChain : S k ⟶ cyclicFirstTwoColumns k k :=
   (ChainComplex.fromSingle₀Equiv (cyclicFirstTwoColumns k k) (N k)).symm
-    (ModuleCat.ofHom (decode k).symm.toLinearMap ≫
-      cyclicFirstTwoColumnCell k k (0 : Fin 2) 0 0 rfl)
+    retainedEmbedding
 
 private def retainedClass : cyclicRawHochschildHomology k k 0 :=
   (HomologicalComplex.homologyMap retainedChain 0).hom (sourceUnit k)
@@ -334,18 +381,24 @@ private lemma retained_inclusion :
     retainedChain ≫ (cyclicTwoColumnSequence k k).f = rawChain k := by
   apply (ChainComplex.fromSingle₀Equiv (K k) (N k)).injective
   change retainedChain.f 0 ≫ (cyclicTwoColumnSequence k k).f.f 0 = (rawChain k).f 0
-  rw [show retainedChain.f 0 = ModuleCat.ofHom (decode k).symm.toLinearMap ≫
-      cyclicFirstTwoColumnCell k k (0 : Fin 2) 0 0 rfl from
-        ChainComplex.fromSingle₀Equiv_symm_apply_f_zero _, Category.assoc,
-    cyclicFirstTwoColumnCell_inclusion]
-  exact (ChainComplex.fromSingle₀Equiv_symm_apply_f_zero (rawEmbedding k)).symm
+  have hRetained : retainedChain.f 0 = retainedEmbedding :=
+    ChainComplex.fromSingle₀Equiv_symm_apply_f_zero retainedEmbedding
+  have hRaw : (rawChain k).f 0 = rawEmbedding k :=
+    ChainComplex.fromSingle₀Equiv_symm_apply_f_zero (rawEmbedding k)
+  rw [hRetained, hRaw]
+  dsimp only [retainedEmbedding, rawEmbedding]
+  rw [Category.assoc, cyclicFirstTwoColumnCell_inclusion]
 
 private lemma retained_class_inclusion :
     (cyclicSBIInclusion k k 0).hom retainedClass = rawClass k := by
   have h : HomologicalComplex.homologyMap retainedChain 0 ≫ cyclicSBIInclusion k k 0 =
       HomologicalComplex.homologyMap (rawChain k) 0 := by
-    rw [cyclicSBIInclusion_eq_homologyMap, ← HomologicalComplex.homologyMap_comp,
-      retained_inclusion]
+    have hi := cyclicSBIInclusion_eq_homologyMap k k 0
+    have hc := HomologicalComplex.homologyMap_comp retainedChain (cyclicTwoColumnSequence k k).f 0
+    have hr := congrArg
+      (fun f : S k ⟶ K k => HomologicalComplex.homologyMap f 0) retained_inclusion
+    exact (congrArg (fun f => HomologicalComplex.homologyMap retainedChain 0 ≫ f) hi).trans
+      (hc.symm.trans hr)
   exact congrArg (fun f : (S k).homology 0 ⟶ cyclicHomology k k 0 =>
     f.hom (sourceUnit k)) h
 
@@ -368,7 +421,7 @@ example : (detector k).hom ((cyclicHomologyMap evaluation 0).hom
 example : ((cyclicTwoColumnSequence k k).g.f 0).hom
     (((cyclicBicomplex k k).ιTotal (ComplexShape.down ℕ) 0 0 0 rfl).hom
       (emptyWord k 1)) = 0 := by
-  exact congrArg (fun f : chainLevel k k k 0 ⟶ (cyclicTwoColumnTail k k).X 0 =>
+  exact congrArg (fun f : NonUnital.chainLevel k k k 0 ⟶ (cyclicTwoColumnTail k k).X 0 =>
     f.hom (emptyWord k 1))
     (cyclicTwoColumnProjection_retained k k (0 : Fin 2) 0 0 rfl)
 

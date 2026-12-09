@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TwoGroupMinAbelianLocallyFiniteKourovka3Problem56Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2d598065fcd6dff2891b41f2d247f7475cad4411b9b7a50ddd5159587dec94a6", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ef1cd1f78efd1e80e8f7e1b53556ccfe0f137909d4ab078f40f7b0deeb8300d7"}
+  ]
+}

@@ -20,7 +20,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -44,6 +44,7 @@ public import MathlibExt.NumberTheory.ModularForms.CuspFormConj
 public import MathlibExt.NumberTheory.ModularForms.OldForms
 public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.Algebra.Module.Torsion.Basic
+import Mathlib.NumberTheory.ModularForms.NormTrace
 
 @[expose] public section
 
@@ -242,6 +243,81 @@ public def StableD (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (k : ℤ) : Pr
         (⇑f ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ (σ : SL(2, ℤ)) :
           GL (Fin 2) ℝ))) k
 
+open scoped Pointwise in
+/- For `σ ∈ SL(2, ℤ)` normalizing `Γ`, conjugating the image of `Γ` in `GL(2, ℝ)` by the image of
+`σ` gives it back. -/
+private theorem conjAct_inv_mapGL_smul_map_eq {Γ : Subgroup SL(2, ℤ)} {σ : SL(2, ℤ)}
+    (h : ∀ γ : SL(2, ℤ), γ ∈ Γ ↔ σ * γ * σ⁻¹ ∈ Γ) :
+    ConjAct.toConjAct (Matrix.SpecialLinearGroup.mapGL ℝ σ : GL (Fin 2) ℝ)⁻¹ •
+        Γ.map (Matrix.SpecialLinearGroup.mapGL ℝ) = Γ.map (Matrix.SpecialLinearGroup.mapGL ℝ) := by
+  refine Subgroup.conjAct_pointwise_smul_eq_self (Subgroup.mem_normalizer_iff.2 fun x => ?_)
+  constructor
+  · rintro ⟨γ, hγ, rfl⟩
+    refine ⟨σ⁻¹ * γ * σ, (h _).2 (by group; exact hγ), ?_⟩
+    simp only [map_mul, map_inv, inv_inv]
+  · rintro ⟨δ, hδ, hx⟩
+    refine ⟨σ * δ * σ⁻¹, (h δ).1 hδ, ?_⟩
+    have hx' : x = Matrix.SpecialLinearGroup.mapGL ℝ σ * Matrix.SpecialLinearGroup.mapGL ℝ δ *
+        (Matrix.SpecialLinearGroup.mapGL ℝ σ)⁻¹ := by
+      rw [hx]; group
+    rw [hx', map_mul, map_mul, map_inv]
+
+omit [NeZero M] in
+/-- **Slashing by `Γ₀(M)` preserves cusp forms on `Γ_H`.** For a subgroup `H` of `(ZMod M)ˣ`, a cusp
+form `f` of weight `k` for `GammaH M H` and `σ ∈ Γ₀(M)`, the function `f ∣[k] σ` is again a cusp
+form of weight `k` for `GammaH M H`. It is a cusp form for the conjugate group `σ⁻¹ Γ_H σ`
+(Mathlib's `CuspForm.translate`), which is `GammaH M H` again, as `GammaH M H` is normal in
+`Gamma0 M`.
+
+Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
+(1974), 507–530, §1.4, p. 508, and W. A. Stein, *Explicitly Computing Modular Forms* (2006 draft of
+*Modular Forms, a Computational Approach*), §9.1, Lemma 9.1 and the paragraph before it,
+pp. 157–158, for `Γ₁(N)` and modular forms. -/
+public theorem exists_gammaH_coe_eq_slash_of_mem_Gamma0 {H : Subgroup (ZMod M)ˣ} {k : ℤ}
+    (f : CuspForm (CongruenceSubgroup.GammaH M H) k) (σ : Gamma0 M) :
+    ∃ F : CuspForm (CongruenceSubgroup.GammaH M H) k,
+      ⇑F = ⇑f ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ (σ : SL(2, ℤ)) : GL (Fin 2) ℝ)) := by
+  have hconj := conjAct_inv_mapGL_smul_map_eq (Γ := CongruenceSubgroup.GammaH M H)
+    (σ := (σ : SL(2, ℤ))) fun γ => ⟨fun hγ => CongruenceSubgroup.conj_mem_gammaH M H σ ⟨γ, hγ⟩,
+      fun hγ => by
+        have h := CongruenceSubgroup.conj_mem_gammaH M H σ⁻¹ ⟨_, hγ⟩
+        simpa [mul_assoc] using h⟩
+  exact ⟨CuspForm.restrict hconj.ge (CuspForm.translate f _), by
+    rw [CuspForm.coe_restrict, CuspForm.coe_translate]⟩
+
+/-- **Slashing by `Γ₀(M)` keeps cusp forms on `Γ_H` vanishing at every cusp.** For `M ≥ 1` and a
+subgroup `H` of `(ZMod M)ˣ`, `StableD M H k` holds: slashing a cusp form of weight `k` for
+`GammaH M H` by an element of `Gamma0 M` gives a function that vanishes at every cusp of
+`GammaH M H`, as it is a cusp form for `GammaH M H` (`exists_gammaH_coe_eq_slash_of_mem_Gamma0`).
+So `diamondLinH` is slashing by a lift of the unit. -/
+public theorem stableD (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (k : ℤ) : StableD M H k := by
+  intro σ f c hc
+  obtain ⟨F, hF⟩ := exists_gammaH_coe_eq_slash_of_mem_Gamma0 f σ
+  rw [← hF]
+  exact CuspFormClass.zero_at_cusps F hc
+
+omit [NeZero M] in
+/-- **Slashing by `Γ₀(M)` preserves cusp forms on `Γ₁(M)`.** For a cusp form `f` of weight `k` on
+`Γ₁(M)` and `γ ∈ Γ₀(M)`, the function `f ∣[k] γ` is again a cusp form of weight `k` on
+`Γ₁(M)`. It is a cusp form for the conjugate group `γ⁻¹ Γ₁(M) γ` (Mathlib's `CuspForm.translate`),
+which is `Γ₁(M)` again, as `Γ₁(M)` is normal in `Γ₀(M)` (`conj_mem_Gamma1_of_mem_Gamma0`).
+
+Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
+(1974), 507–530, §1.4, p. 508 (the operators `R_d`), and W. A. Stein, *Explicitly Computing
+Modular Forms* (2006 draft of *Modular Forms, a Computational Approach*), §9.1, Lemma 9.1 and the
+paragraph before it, pp. 157–158, for modular forms. -/
+public theorem exists_coe_eq_slash_of_mem_Gamma0 {k : ℤ}
+    (f : CuspForm (CongruenceSubgroup.Gamma1 M) k) (γ : Gamma0 M) :
+    ∃ g : CuspForm (CongruenceSubgroup.Gamma1 M) k,
+      ⇑g = ⇑f ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ (γ : SL(2, ℤ)) : GL (Fin 2) ℝ)) := by
+  have hconj := conjAct_inv_mapGL_smul_map_eq (Γ := CongruenceSubgroup.Gamma1 M)
+    (σ := (γ : SL(2, ℤ))) fun δ => ⟨fun hδ => conj_mem_Gamma1_of_mem_Gamma0 γ hδ,
+      fun hδ => by
+        have h := conj_mem_Gamma1_of_mem_Gamma0 γ⁻¹ hδ
+        simpa [mul_assoc] using h⟩
+  exact ⟨CuspForm.restrict hconj.ge (CuspForm.translate f _), by
+    rw [CuspForm.coe_restrict, CuspForm.coe_translate]⟩
+
 /-- Stability of weight-`k` cusp forms for `GammaH M H` under the `U q`
 Hecke sum. -/
 public def StableU (M : ℕ) [NeZero M] (H : Subgroup (ZMod M)ˣ) (k : ℤ)
@@ -334,6 +410,16 @@ public theorem coe_diamondLinH_apply (k : ℤ) (hD : StableD M H k)
       ⇑f ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ (gammaLift M d : SL(2, ℤ)) :
         GL (Fin 2) ℝ)) := by
   rw [diamondLinH_eq k hD]; rfl
+
+/-- **The diamond operator on `Γ_H` is slashing by a lift of the unit.** For a unit `d` of
+`ZMod M`, `diamondLinH k d` sends a cusp form `f` for `GammaH M H` to `f ∣[k] γ`, where `γ` is the
+chosen lift of `d` to `Gamma0 M` (`gammaLift`); the stability hypothesis holds by `stableD`. -/
+public theorem coe_diamondLinH_apply_eq_slash (k : ℤ) (d : (ZMod M)ˣ)
+    (f : CuspForm (CongruenceSubgroup.GammaH M H) k) :
+    ⇑(diamondLinH k d f) =
+      ⇑f ∣[k] ((Matrix.SpecialLinearGroup.mapGL ℝ (gammaLift M d : SL(2, ℤ)) :
+        GL (Fin 2) ℝ)) :=
+  coe_diamondLinH_apply k (stableD M H k) d f
 
 /-- The `U q` operator on cusp forms for `GammaH M H`, defined from a
 stability witness. -/

@@ -1,0 +1,18 @@
+# Passivity-based stability of gene regulatory networks
+
+- [Gene Regulation](gene-regulation.md)
+- [Regulation Matrix](regulation-matrix.md)
+- [Repressor Offset](repressor-offset.md)
+- [Hill Activation](hill-activation.md)
+- [Is Sector Bound](is-sector-bound.md)
+- [Closed Loop A](closed-loop-a.md)
+- [Closed Loop B](closed-loop-b.md)
+- [Closed Loop C](closed-loop-c.md)
+- [Closed Loop Offset](closed-loop-offset.md)
+- [Gene Field](gene-field.md)
+- [Transfer Matrix](transfer-matrix.md)
+- [Frequency Gain](frequency-gain.md)
+- [Has Strict Frequency Gain Bound](has-strict-frequency-gain-bound.md)
+- [Is Small Gain Certificate](is-small-gain-certificate.md)
+- [Small-gain criterion for global stability of Hill-type gene networks](strictly-positive-real-criterion-for-global-stability-of-hill-type-gene-networks.md)
+- [Redundancy and monotonicity of signed networks](redundancy-and-monotonicity-of-signed-networks/README.md)

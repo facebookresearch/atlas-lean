@@ -40,6 +40,20 @@ private lemma icc_one_eq_range (n : ℕ) (h : ℕ → ℝ) :
   congr 1
   omega
 
+/-- For every real `a` and natural `m`,
+$$\sum_{k=1}^{m+1} \frac{1}{a+1+k} = \sum_{k=1}^{m} \frac{1}{a+k} - \frac{1}{a+1}
+  + \frac{1}{a+m+1} + \frac{1}{a+m+2}.$$ -/
+private lemma sum_Icc_one_div_add_one_add (a : ℝ) (m : ℕ) :
+    ∑ k ∈ Finset.Icc 1 (m + 1), (1 : ℝ) / (a + 1 + (k : ℝ)) =
+      ∑ k ∈ Finset.Icc 1 m, (1 : ℝ) / (a + (k : ℝ)) - 1 / (a + 1) + 1 / (a + m + 1) +
+        1 / (a + m + 2) := by
+  have h := Finset.sum_Icc_sub (show 1 ≤ m + 1 by omega) (fun k : ℕ => (1 : ℝ) / (a + (k : ℝ)))
+  rw [Finset.sum_sub_distrib,
+    Finset.sum_Icc_succ_top (show 1 ≤ m + 1 by omega) (fun k : ℕ => (1 : ℝ) / (a + (k : ℝ)))] at h
+  push_cast [add_assoc, one_add_one_eq_two] at h
+  simp only [add_assoc, add_comm (1 : ℝ)]
+  linarith
+
 /-- **Ramanujan's identity for $\sum_{k=1}^{n} 1/(n+k)$, including $n = 0$.** For every natural
 number $n$,
 $$\sum_{k=1}^{n} \frac{1}{n+k} = \frac{n}{2n+1} + \sum_{k=1}^{n} \frac{1}{(2k)^3 - 2k}.$$
@@ -62,65 +76,9 @@ theorem ramanujan_part1_ch2_entry1_general (n : ℕ) :
           (∑ k ∈ Finset.Icc 1 n, (1 : ℝ) / ((2 * (k : ℝ)) ^ 3 - 2 * (k : ℝ))) +
           (1 : ℝ) / ((2 * ((((n + 1 : ℕ)) : ℝ))) ^ 3 - 2 * ((((n + 1 : ℕ)) : ℝ))) :=
         Finset.sum_Icc_succ_top (by omega) _
-      have hA1 : ∑ k ∈ Finset.Icc 1 n, (1 : ℝ) / ((n : ℝ) + (k : ℝ)) =
-          ∑ k ∈ Finset.range n, (1 : ℝ) / ((n : ℝ) + 1 + ((k : ℕ) : ℝ)) := by
-        rw [icc_one_eq_range]
-        apply Finset.sum_congr rfl
-        intro k _
-        congr 1
-        push_cast
-        ring
-      have hA2 : ∑ k ∈ Finset.Icc 1 (n + 1), (1 : ℝ) / ((((n + 1 : ℕ)) : ℝ) + (k : ℝ)) =
-          ∑ k ∈ Finset.range (n + 1), (1 : ℝ) / ((n : ℝ) + 2 + ((k : ℕ) : ℝ)) := by
-        rw [icc_one_eq_range]
-        apply Finset.sum_congr rfl
-        intro k _
-        congr 1
-        push_cast
-        ring
-      have hD_top : ∑ k ∈ Finset.range (n + 1), (1 : ℝ) / ((n : ℝ) + 1 + ((k : ℕ) : ℝ)) =
-          (∑ k ∈ Finset.range n, (1 : ℝ) / ((n : ℝ) + 1 + ((k : ℕ) : ℝ))) +
-          (1 : ℝ) / ((n : ℝ) + 1 + ((n : ℕ) : ℝ)) :=
-        Finset.sum_range_succ _ _
-      have hD_bot : ∑ k ∈ Finset.range (n + 1), (1 : ℝ) / ((n : ℝ) + 1 + ((k : ℕ) : ℝ)) =
-          (∑ k ∈ Finset.range n, (1 : ℝ) / ((n : ℝ) + 2 + ((k : ℕ) : ℝ))) +
-          (1 : ℝ) / ((n : ℝ) + 1) := by
-        rw [Finset.sum_range_succ']
-        congr 1
-        · apply Finset.sum_congr rfl
-          intro k _
-          congr 1
-          push_cast
-          ring
-        · simp
-      have hA2_top : ∑ k ∈ Finset.range (n + 1), (1 : ℝ) / ((n : ℝ) + 2 + ((k : ℕ) : ℝ)) =
-          (∑ k ∈ Finset.range n, (1 : ℝ) / ((n : ℝ) + 2 + ((k : ℕ) : ℝ))) +
-          (1 : ℝ) / ((n : ℝ) + 2 + ((n : ℕ) : ℝ)) :=
-        Finset.sum_range_succ _ _
-      rw [hR, hA2]
-      rw [hA1] at ih
-      have hDeq : (∑ k ∈ Finset.range n, (1 : ℝ) / ((n : ℝ) + 1 + ((k : ℕ) : ℝ))) +
-          (1 : ℝ) / ((n : ℝ) + 1 + ((n : ℕ) : ℝ)) =
-          (∑ k ∈ Finset.range n, (1 : ℝ) / ((n : ℝ) + 2 + ((k : ℕ) : ℝ))) +
-          (1 : ℝ) / ((n : ℝ) + 1) := by
-        rw [← hD_top, hD_bot]
-      have hLHS : ∑ k ∈ Finset.range (n + 1), (1 : ℝ) / ((n : ℝ) + 2 + ((k : ℕ) : ℝ)) =
-          (∑ k ∈ Finset.range n, (1 : ℝ) / ((n : ℝ) + 1 + ((k : ℕ) : ℝ))) +
-          (1 : ℝ) / ((n : ℝ) + 1 + ((n : ℕ) : ℝ)) -
-          (1 : ℝ) / ((n : ℝ) + 1) +
-          (1 : ℝ) / ((n : ℝ) + 2 + ((n : ℕ) : ℝ)) := by
-        rw [hA2_top]
-        linarith [hDeq]
-      rw [hLHS, ih]
-      have hn1n : (1 : ℝ) / ((n : ℝ) + 1 + ((n : ℕ) : ℝ)) = (1 : ℝ) / (2 * (n : ℝ) + 1) := by
-        congr 1
-        ring
-      have hn2n : (1 : ℝ) / ((n : ℝ) + 2 + ((n : ℕ) : ℝ)) = (1 : ℝ) / (2 * (n : ℝ) + 2) := by
-        congr 1
-        ring
-      rw [hn1n, hn2n]
-      have hcast : ((((n + 1 : ℕ)) : ℝ)) = (n : ℝ) + 1 := by push_cast; ring
-      rw [hcast]
+      rw [hR]
+      push_cast
+      rw [sum_Icc_one_div_add_one_add, ih]
       have hterm : (1 : ℝ) / ((2 * (((n : ℝ) + 1))) ^ 3 - 2 * (((n : ℝ) + 1))) =
           (1 : ℝ) / ((2 * (n : ℝ) + 1) * (2 * (n : ℝ) + 2) * (2 * (n : ℝ) + 3)) := by
         congr 1
