@@ -15,26 +15,26 @@ import Mathlib.Tactic.Linarith
 /-!
 # Loewe additivity and the combination index
 
-`Domains.Biology.LoeweAdditivity.loeweAdditivity_characterization` proves inverse-dose
-uniqueness, the segment description of unit isoboles, strict decrease and the three comparisons
-with an additive effect, and the positive-dose range and explicit index for Hill responses.
+`Domains.Biology.Biophysics.LoeweAdditivity.loeweAdditivity_characterization` proves inverse-dose
+uniqueness, the segment description of unit isoboles, strict decrease and the three comparisons with
+an additive effect, and the positive-dose range and explicit index for Hill responses.
 
 ## Main results
 
-* `Domains.Biology.LoeweAdditivity.loeweAdditivity_characterization`
+* `Domains.Biology.Biophysics.LoeweAdditivity.loeweAdditivity_characterization`
 
 ## References
 
 B. Yadav, K. Wennerberg, T. Aittokallio and J. Tang, "Searching for drug synergy in complex
 dose-response landscapes using an interaction potency model", Computational and Structural
-Biotechnology Journal 13 (2015), 504–513, Section 2.1, Equations (2)–(7),
+Biotechnology Journal 13 (2015), 504–513, Section 2.1, Equations (2)–(8),
 https://doi.org/10.1016/j.csbj.2015.09.001; S. Loewe, "The problem of synergism and antagonism of
 combined drugs", Arzneimittelforschung 3 (1953), 285–290.
 -/
 
 @[expose] public section
 
-namespace Domains.Biology.LoeweAdditivity
+namespace Domains.Biology.Biophysics.LoeweAdditivity
 
 open MathlibExt.Biology.Biophysics.Pharmacodynamics
 open Domains.Biology.Biophysics.CombinationIndex
@@ -131,9 +131,13 @@ inverse, its monotonicity and the identical-agents case are `response`, `inverse
 
 Sources: B. Yadav, K. Wennerberg, T. Aittokallio and J. Tang, "Searching for drug synergy in complex
 dose-response landscapes using an interaction potency model", Computational and Structural
-Biotechnology Journal 13 (2015), 504–513, Section 2.1, Equations (2)–(7),
+Biotechnology Journal 13 (2015), 504–513, Section 2.1, Equations (2)–(8),
 https://doi.org/10.1016/j.csbj.2015.09.001; S. Loewe, "The problem of synergism and antagonism of
-combined drugs", Arzneimittelforschung 3 (1953), 285–290. -/
+combined drugs", Arzneimittelforschung 3 (1953), 285–290.
+
+The inverse-dose uniqueness on the stated domains, strict decrease on the effect set, positive-dose
+range equivalence, and extension of the Hill index identity to arbitrary real dose vectors are
+derived here. -/
 public theorem loeweAdditivity_characterization :
     (∀ (f X : Fin 2 → ℝ → ℝ) (D : Fin 2 → Set ℝ) (S : Set ℝ) (x : Fin 2 → ℝ)
       (hScale : S ⊆ Set.Icc 0 1)
@@ -193,4 +197,4 @@ public theorem loeweAdditivity_characterization :
       rw [hill_quotient (Emin 0) (Eupper 0) (m 0) (h 0) (x 0) y hy0,
         hill_quotient (Emin 1) (Eupper 1) (m 1) (h 1) (x 1) y hy1]
 
-end Domains.Biology.LoeweAdditivity
+end Domains.Biology.Biophysics.LoeweAdditivity
