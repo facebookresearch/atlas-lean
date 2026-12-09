@@ -8,11 +8,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import WantedExt.Complexity.KeyTheorems.AlgebrizationWanted
+public import CSLibExt.Complexity.KeyTheorems.MultilinearExtension
 public import CSLibExt.Complexity.Algebraic.ArithmeticCircuit
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Eval
+
+/-!
+# Decomposable lookup tables
+
+The field-valued multilinear extension of a table on `{0, 1} ^ m`, and `c`-decomposability of a
+family of lookup tables into `k` small subtables, as in the Lasso and Jolt lookup arguments.
+
+Sources: S. Setty, J. Thaler and R. Wahby, "Unlocking the Lookup Singularity with Lasso",
+EUROCRYPT (2024), IACR ePrint 2023/1216; A. Arun, S. Setty and J. Thaler, "Jolt: SNARKs for
+Virtual Machines via Lookups", EUROCRYPT (2024), IACR ePrint 2023/1217.
+-/
 
 @[expose] public section
 
@@ -46,7 +56,7 @@ Sources: S. Setty, J. Thaler and R. Wahby, "Unlocking the Lookup Singularity wit
 Lasso", EUROCRYPT (2024), IACR ePrint 2023/1216; A. Arun, S. Setty and J. Thaler,
 "Jolt: SNARKs for Virtual Machines via Lookups", EUROCRYPT (2024), IACR ePrint
 2023/1217. -/
-def_wanted cDecomposable (F : Type*) [Field F] (c k : ℕ) :
+def cDecomposable (F : Type*) [Field F] (c k : ℕ) :
     { P : (∀ m : ℕ, (Fin c → Fin m → Bool) → F) → Prop //
       ∀ T, P T ↔ 0 < c ∧
         ∃ (S : ∀ m : ℕ, Fin k → (Fin m → Bool) → F)
@@ -59,7 +69,8 @@ def_wanted cDecomposable (F : Type*) [Field F] (c k : ℕ) :
           (∀ (m : ℕ) (j : Fin k), (g m).degreeOf j ≤ 1) ∧
           (∀ m : ℕ, (g m).totalDegree ≤ k) ∧
           (∀ (m : ℕ) (r : Fin c → Fin m → Bool),
-            T m r = MvPolynomial.eval (fun j => S m j (r (chunk m j))) (g m)) }
+            T m r = MvPolynomial.eval (fun j => S m j (r (chunk m j))) (g m)) } :=
+  ⟨_, fun _ => Iff.rfl⟩
 
 end Cslib.Complexity.DecomposableLookupTables
 
