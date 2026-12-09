@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import PhyslibExt.ClassicalMechanics.TwoSlitFraunhofer
+import PhyslibExt.Optics.TwoSlitFraunhofer
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -27,7 +27,7 @@ public section
 open Filter MeasureTheory
 open scoped Topology
 
-namespace PhyslibExtTest.ClassicalMechanics.TwoSlitFraunhofer
+namespace PhyslibExtTest.Optics.TwoSlitFraunhofer
 
 private noncomputable def amplitude (θ : ℝ) : ℂ :=
   ∫ y in Set.Icc (-4 : ℝ) (-2) ∪ Set.Icc 2 4,
@@ -203,4 +203,4 @@ example :
   convert h.2.1 0 using 1 <;> norm_num [
     PhyslibExt.ClassicalMechanics.WaveEquation.WaveConventions.wavenumber]
 
-end PhyslibExtTest.ClassicalMechanics.TwoSlitFraunhofer
+end PhyslibExtTest.Optics.TwoSlitFraunhofer
