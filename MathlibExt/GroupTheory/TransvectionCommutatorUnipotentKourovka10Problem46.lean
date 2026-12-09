@@ -26,7 +26,7 @@ transvections; Muliarchyk's Theorem 1.1 addresses that question.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 10.46 (V. M. Petechuk). UnsolvedMath record
-UM-00700661 (`KOU-10.46`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700661 (`KOU-10.46`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Unipotent means that `g - 1` is nilpotent. The ring is assumed nontrivial since the zero ring has
 no elementary transvections. The commutator is `[x, y] = x y x⁻¹ y⁻¹`. The convention `x⁻¹ y⁻¹ x y`
@@ -264,8 +264,8 @@ private theorem commutator_inv_entry_ne_zero {i j : Fin 3} (hij : i ≠ j) {r : 
       (mul_ne_zero (mul_ne_zero (sigmaMat_ne_zero (l, i)) hr) (sigmaInvMat_ne_zero (j, k)))
 
 /--
-**An integer counterexample to Petechuk's question for elementary transvections (Kourovka 10.46).**
-For some nontrivial associative ring $R$ with identity and integer $n \ge 3$, there exists a matrix
+**Negation of Petechuk's question restricted to elementary transvections, as a statement.** For some
+nontrivial associative ring $R$ with identity and integer $n \ge 3$, there exists a matrix
 $\sigma \in \mathrm{GL}_n(R)$ such that for all elementary transvections
 $\tau_1, \tau_2 \in \mathrm{GL}_n(R)$ the matrix $[[\sigma, \tau_1], \tau_2] - 1$ is not nilpotent,
 that is, $[[\sigma, \tau_1], \tau_2]$ is not unipotent. Here $[x, y] = x y x^{-1} y^{-1}$, and an

@@ -27,3 +27,5 @@ Almost-sure behaviour of sums of independent variables: strong and weak laws of 
 - [Nonnegative covariance for observations monotone in the same direction](covariance-nonneg-of-same-monotonicity.md)
 
 - [Variance comparison for paired and independent sample means](variance-common-random-numbers-compariso.md)
+
+- [Exact law of large numbers on Fubini extensions](exact-law-of-large-numbers-on-fubini-extensions/README.md)

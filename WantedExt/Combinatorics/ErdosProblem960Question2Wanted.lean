@@ -19,7 +19,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Combinatorics.ErdosProblem960Question2Wanted
 
-/-! Source record `UM-00002410-Q002`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-960`),
+CC BY 4.0. -/
 /-- The points `p`, `q`, `r` are collinear: the cross product of `q - p` and `r - p`
 vanishes. -/
 def collinearTriple (p q r : ℝ × ℝ) : Prop :=

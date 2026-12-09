@@ -13,7 +13,7 @@ $$
 \end{aligned}
 $$
 
-Contact rates satisfy $\beta(\cdot), \beta_T(\cdot) > 0$ and are non-increasing in population size. The disease-free equilibrium has $S_k = A/\mu$ and $S_T = \phi N A/(p\mu)$; write $\beta = \beta(A/\mu)$, $\beta_T = \beta_T(\phi N A/(p\mu))$ for the contact rates there, and
+Contact rates satisfy $\beta(\cdot), \beta_T(\cdot) > 0$ and are non-increasing in population size. Both are continuously differentiable on positive populations. The disease-free equilibrium has $S_k = A/\mu$ and $S_T = \phi N A/(p\mu)$; write $\beta = \beta(A/\mu)$, $\beta_T = \beta_T(\phi N A/(p\mu))$ for the contact rates there, and
 
 $$R^{*} = \frac{\beta A}{\mu(\mu + \gamma)}$$
 
@@ -30,15 +30,15 @@ for the reproduction number of an isolated city.
 
     with strict inequality when $\alpha\phi\gamma_T > 0$ (if $\alpha\phi\gamma_T = 0$, in particular for $\alpha = 0$, the limit is $R^{*}$), so a transportation system with little internal transmission and some infected travellers lowers the reproduction number below its isolated-city value.
 
-## Depends on
+## Expansion
+
+The threshold statement is the van den Driessche–Watmough theorem. For identical cities the inverse next-generation structure is an arrow matrix: one eigenvalue $\mu(\mu + \gamma + \alpha\phi)/(\beta A)$ of multiplicity $N - 1$ (antisymmetric modes across cities) and two roots of a quadratic for the symmetric city–hub mode, which gives $R_0$ in closed form. The limit 4 has a random-walk reading: an infective in a city infects at rate $\beta A/\mu$ for an expected time $1/(\mu + \gamma + \alpha\phi)$ per visit, leaves for the hub with probability $\alpha\phi/(\mu+\gamma+\alpha\phi)$ and returns still infectious with probability $p/(\gamma_T + p)$; summing the geometric series of visits gives the formula, and recovery during transit is what makes it smaller than $R^{*}$. Limits 1 and 2 hold because transmission in transit vanishes when time in transit or the number of travellers goes to zero: the transit population at the disease-free equilibrium is $y = \phi N A/(p\mu) \to 0$, and the transit term of the next-generation matrix is of order $y\,\beta_T(y)$, which the hypothesis sends to zero (with standard incidence $\beta_T(y) = c/y$ it does not, and as $\phi \to 0$ the limit is $\max\{R^{*}, c/(\gamma_T + p)\}$). With non-identical cities only bounds on $R_0$ are available, and city sizes enter through travellers being distributed in proportion to $A_k$.
+
+Statement prerequisites:
 
 - [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 - [$R_0$ as a threshold for the linearized infected subsystem](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
 - [Unstable mode of the infected subsystem exactly when $R_0 > 1$](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-iff-one-lt-r0.md)
-
-## Expansion
-
-The threshold statement is the van den Driessche–Watmough theorem. For identical cities the inverse next-generation structure is an arrow matrix: one eigenvalue $\mu(\mu + \gamma + \alpha\phi)/(\beta A)$ of multiplicity $N - 1$ (antisymmetric modes across cities) and two roots of a quadratic for the symmetric city–hub mode, which gives $R_0$ in closed form. The limit 4 has a random-walk reading: an infective in a city infects at rate $\beta A/\mu$ for an expected time $1/(\mu + \gamma + \alpha\phi)$ per visit, leaves for the hub with probability $\alpha\phi/(\mu+\gamma+\alpha\phi)$ and returns still infectious with probability $p/(\gamma_T + p)$; summing the geometric series of visits gives the formula, and recovery during transit is what makes it smaller than $R^{*}$. Limits 1 and 2 hold because transmission in transit vanishes when time in transit or the number of travellers goes to zero: the transit population at the disease-free equilibrium is $y = \phi N A/(p\mu) \to 0$, and the transit term of the next-generation matrix is of order $y\,\beta_T(y)$, which the hypothesis sends to zero (with standard incidence $\beta_T(y) = c/y$ it does not, and as $\phi \to 0$ the limit is $\max\{R^{*}, c/(\gamma_T + p)\}$). With non-identical cities only bounds on $R_0$ are available, and city sizes enter through travellers being distributed in proportion to $A_k$.
 
 ## Sources
 

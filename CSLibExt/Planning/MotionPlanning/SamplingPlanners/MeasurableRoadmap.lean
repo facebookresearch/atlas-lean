@@ -78,44 +78,18 @@ private theorem measurable_isSprmEdge_prop {C : Type} [MeasurableSpace C]
     Measurable (fun p : C × C => IsSprmEdge O p.1 p.2) := by
   have hNe : Measurable (fun p : C × C => p.1 ≠ p.2) :=
     (Measurable.eq measurable_fst measurable_snd).not
-  have hLe1 : Measurable (fun p : C × C => O.cost p.1 p.2 ≤ O.radius) := by
-    apply measurable_to_prop
-    have hEq : (fun p : C × C => O.cost p.1 p.2 ≤ O.radius) ⁻¹' {True} =
-        (fun p : C × C => O.cost p.1 p.2) ⁻¹' {q : ℚ | q ≤ O.radius} := by
-      ext a
-      simp
-    rw [hEq]
-    exact MeasurableSet.preimage MeasurableSet.of_discrete hO.cost
-  have hCostSwap : Measurable (fun p : C × C => O.cost p.2 p.1) := by
-    have h := hO.cost.comp measurable_swap
-    simpa [Function.comp_def, Prod.swap] using h
-  have hLe2 : Measurable (fun p : C × C => O.cost p.2 p.1 ≤ O.radius) := by
-    apply measurable_to_prop
-    have hEq : (fun p : C × C => O.cost p.2 p.1 ≤ O.radius) ⁻¹' {True} =
-        (fun p : C × C => O.cost p.2 p.1) ⁻¹' {q : ℚ | q ≤ O.radius} := by
-      ext a
-      simp
-    rw [hEq]
-    exact MeasurableSet.preimage MeasurableSet.of_discrete hCostSwap
-  have hLink1 : Measurable (fun p : C × C => O.link p.1 p.2 = true) := by
-    apply measurable_to_prop
-    have hEq : (fun p : C × C => O.link p.1 p.2 = true) ⁻¹' {True} =
-        (fun p : C × C => O.link p.1 p.2) ⁻¹' {true} := by
-      ext a
-      simp
-    rw [hEq]
-    exact MeasurableSet.preimage (MeasurableSet.singleton true) hO.link
-  have hLinkSwap : Measurable (fun p : C × C => O.link p.2 p.1) := by
-    have h := hO.link.comp measurable_swap
-    simpa [Function.comp_def, Prod.swap] using h
-  have hLink2 : Measurable (fun p : C × C => O.link p.2 p.1 = true) := by
-    apply measurable_to_prop
-    have hEq : (fun p : C × C => O.link p.2 p.1 = true) ⁻¹' {True} =
-        (fun p : C × C => O.link p.2 p.1) ⁻¹' {true} := by
-      ext a
-      simp
-    rw [hEq]
-    exact MeasurableSet.preimage (MeasurableSet.singleton true) hLinkSwap
+  have hLe1 : Measurable (fun p : C × C => O.cost p.1 p.2 ≤ O.radius) :=
+    (Measurable.of_discrete (f := fun q : ℚ => q ≤ O.radius)).comp hO.cost
+  have hCostSwap : Measurable (fun p : C × C => O.cost p.2 p.1) :=
+    hO.cost.comp measurable_swap
+  have hLe2 : Measurable (fun p : C × C => O.cost p.2 p.1 ≤ O.radius) :=
+    (Measurable.of_discrete (f := fun q : ℚ => q ≤ O.radius)).comp hCostSwap
+  have hLink1 : Measurable (fun p : C × C => O.link p.1 p.2 = true) :=
+    (Measurable.of_discrete (f := fun b : Bool => b = true)).comp hO.link
+  have hLinkSwap : Measurable (fun p : C × C => O.link p.2 p.1) :=
+    hO.link.comp measurable_swap
+  have hLink2 : Measurable (fun p : C × C => O.link p.2 p.1 = true) :=
+    (Measurable.of_discrete (f := fun b : Bool => b = true)).comp hLinkSwap
   have h := hNe.and (hLe1.and (hLe2.and (hLink1.and hLink2)))
   exact h
 

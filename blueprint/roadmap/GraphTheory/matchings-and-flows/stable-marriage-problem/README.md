@@ -41,6 +41,7 @@
 - [Number of profiles with exactly $k$ soulmate pairs](soulmate-profiles-card.md)
 - [Profiles with $n - 1$ soulmate pairs](unique-stable-matching-of-soulmate-pair.md)
 - [Profiles with Latin-square men's preferences, counted by soulmate pairs](men-latin-soulmate-profiles-card.md)
+- [Counting mutual first choices when the men's lists are Latin](soulmate-pair-count-eq-card-of-latin-men.md)
 - [Mutually Latin profiles with $k$ soulmate pairs](mutually-latin-soulmate-profiles-card.md)
 - [At most one hell-couple in a stable matching](hell-couple-subsingleton.md)
 - [A hell-couple belongs to every stable matching](hell-couple-mem-all-stable.md)

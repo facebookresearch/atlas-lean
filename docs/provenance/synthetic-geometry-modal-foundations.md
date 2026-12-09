@@ -1,23 +1,22 @@
-# SyntheticGeometry adjoint and modal foundations
+# Cohesive adjoint strings, modal absorption and pushout/pullback adjunctions
 
-The modules below adapt ordinary categorical formalizations from SyntheticGeometry, licensed
-under Apache License 2.0. The table identifies the credited source modules and the extracted
-statements. Source notices are preserved in the Lean headers, including notices that do not
-name a copyright holder.
+The modules below state ordinary categorical results about adjacent adjunctions, modal
+absorption, pointed endofunctors, idempotent and left-exact modalities, cohesive adjoint strings
+and adjunctions built from chosen pushouts and pullbacks. The table gives the scope of each.
 
-| ATLAS production module | SyntheticGeometry source module or fragment | Scope |
-| --- | --- | --- |
-| `MathlibExt/CategoryTheory/Adjunction/AdjacentBeta.lean` | `CategoryTheory/Cohesive/AdjointTripleBeta.lean` | Composite transposition followed by the adjacent counit |
-| `MathlibExt/CategoryTheory/Adjunction/ModalAbsorption.lean` | `CategoryTheory/Cohesive/ModalAdjointTriple.lean` | Reflection/coreflection absorption and pointwise fixed-object criteria |
-| `MathlibExt/CategoryTheory/Adjunction/PushoutPullback.lean` | `DifferentialCohesive/RelativeAdjunction.lean` | Hom equivalence from chosen squares and compatible pairs of legs |
-| `MathlibExt/CategoryTheory/Adjunction/PushoutPullbackFunctor.lean` | `DifferentialCohesive/RelativeFunctorAdjunction.lean`, `DifferentialCohesive/RelativeFunctoriality.lean`, `DifferentialCohesive/RelativeShapeFunctoriality.lean` | Naturality, unit/counit legs and conjugate mates |
-| `MathlibExt/CategoryTheory/Cohesive/Basic.lean` | `Cohesive/Basic.lean` | Ordinary adjoint quadruple with product-preserving pieces and fully faithful discrete embedding |
-| `MathlibExt/CategoryTheory/Cohesive/WithLeftExactModality.lean` | The independent-modality bundle in `Cohesive/Infinitesimal.lean` | A cohesive adjoint string paired with a chosen left-exact modality |
-| `MathlibExt/CategoryTheory/Cohesive/Modal/Absolute.lean` | The idempotence/absorption fragment of `Cohesive/Modal/Absolute.lean` | Shape, flat and sharp idempotence; four absorption isomorphisms; sharp left exactness |
-| `MathlibExt/CategoryTheory/Limits/ReflectsPullbackIsomorphisms.lean` | The isomorphism-reflection lemma in `DifferentialCohesive/RelativeAdjunction.lean` | Conservative pullback base change and an arbitrary chosen square |
-| `MathlibExt/CategoryTheory/Monad/CoherentUnit.lean` | `CategoryTheory/Cohesive/CoherentUnitMonad.lean` | Idempotent monad with multiplication inverse to the image unit |
-| `MathlibExt/CategoryTheory/Monad/LeftExactModality.lean` | Pointed-modality data in `Cohesive/Infinitesimal.lean` and `Cohesive/Modal/LeftExactMonad.lean` | Left-exact pointed data, modal induction and both monad presentations |
-| `MathlibExt/CategoryTheory/PointedEndofunctor.lean` | `CategoryTheory/Cohesive/PointedFactorization.lean` | Factorization under an invertible target unit and source-local coherence |
+| ATLAS production module | Scope |
+| --- | --- |
+| `MathlibExt/CategoryTheory/Adjunction/AdjacentBeta.lean` | Composite transposition followed by the adjacent counit |
+| `MathlibExt/CategoryTheory/Adjunction/ModalAbsorption.lean` | Reflection/coreflection absorption and pointwise fixed-object criteria |
+| `MathlibExt/CategoryTheory/Adjunction/PushoutPullback.lean` | Hom equivalence from chosen squares and compatible pairs of legs |
+| `MathlibExt/CategoryTheory/Adjunction/PushoutPullbackFunctor.lean` | Naturality, unit/counit legs and conjugate mates |
+| `MathlibExt/CategoryTheory/Cohesive/Basic.lean` | Ordinary adjoint quadruple with product-preserving pieces and fully faithful discrete embedding |
+| `MathlibExt/CategoryTheory/Cohesive/WithLeftExactModality.lean` | A cohesive adjoint string paired with a chosen left-exact modality |
+| `MathlibExt/CategoryTheory/Cohesive/Modal/Absolute.lean` | Shape, flat and sharp idempotence; four absorption isomorphisms; sharp left exactness |
+| `MathlibExt/CategoryTheory/Limits/ReflectsPullbackIsomorphisms.lean` | Conservative pullback base change and an arbitrary chosen square |
+| `MathlibExt/CategoryTheory/Monad/CoherentUnit.lean` | Idempotent monad with multiplication inverse to the image unit |
+| `MathlibExt/CategoryTheory/Monad/LeftExactModality.lean` | Left-exact pointed data, factorization of maps into modal objects through the unit, and both monad presentations |
+| `MathlibExt/CategoryTheory/PointedEndofunctor.lean` | Factorization under an invertible target unit and source-local coherence |
 
 ## Mathematical scope
 

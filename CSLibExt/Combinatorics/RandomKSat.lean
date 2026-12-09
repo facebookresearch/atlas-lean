@@ -11,7 +11,7 @@ Portions of this file are adapted from:
 
 `lean/ComparatorChallenges/FixedClauseThreshold.lean`
 (OpenAI, `openai/math` at `3344da59991ed94f9ba711217b29c1d760badfa6`):
-Copyright (c) OpenAI.
+The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: OpenAI (no individual authors are named in the source).
 Adapted portion: `ProperClause`, `Formula`, `ClauseSat`, `Satisfiable`, and the counting-ratio

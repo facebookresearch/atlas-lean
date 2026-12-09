@@ -26,7 +26,7 @@ namespace MathlibExt.Complexity.HypergraphKCutFixedKAMR29Problem0056Wanted
 /-!
 Source: EGRES Open (Egerváry Research Group), list of open problems, Minimum k-way cut in a
 hypergraph, https://oldlemon.cs.elte.hu/egres/open/Minimum_k-way_cut_in_a_hypergraph. UnsolvedMath
-record UM-03000056 (`AMR-029-0056`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-03000056 (`AMR-029-0056`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Stated as membership in the repository's bitstring class `P` of the decision version, as in
 `WantedExt/Complexity/KeyTheorems/*InPWanted.lean`: given a hypergraph on `0, …, n - 1` with

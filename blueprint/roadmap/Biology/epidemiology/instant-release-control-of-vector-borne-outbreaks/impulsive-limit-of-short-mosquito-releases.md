@@ -4,7 +4,7 @@ Let a scalar state $p(t) \in [0, 1]$ (for instance, the frequency of *Wolbachia*
 
 $$p'(t) = f(p(t)) + u(t)\, g(p(t)),$$
 
-where $f, g \in C^1([0, 1])$, $g > 0$ on $[0, 1)$, $f(0) \ge 0$, $f(1) = g(1) = 0$ and $p(0) \in [0, 1)$ (so $[0, 1)$ is invariant for every release rate $u \ge 0$, and $G$ below maps $[0, 1)$ onto $[0, \infty)$ because $g(q) \le L(1-q)$ near $1$; the source's *Wolbachia* model below satisfies this), and the release rate is a sum of short pulses
+where $f, g \in C^1([0, 1])$, $g > 0$ on $[0, 1)$, $f(0) \ge 0$, $f(1) = g(1) = 0$ and $p(0) \in [0, 1)$ (then every $p_\varepsilon$ stays in $[0, 1)$, and $G$ below maps $[0, 1)$ bijectively onto $[0, \infty)$), and the release rate is a sum of short pulses
 
 $$u_\varepsilon(t) = \sum_{i=1}^{n} \frac{c_i}{\varepsilon}\, \mathbf{1}_{[t_i,\, t_i + \varepsilon]}(t), \qquad 0 \le t_1 \le \dots \le t_n,$$
 
@@ -14,21 +14,21 @@ delivering a total amount $c_i$ in the $i$-th release. Let $G(p) = \int_0^p \fra
 
 $$p'(t) = f(p(t)) \quad \text{for } t \ne t_i, \qquad p(t_i^+) = G^{-1}\big(G(p(t_i^-)) + c_i\big), \quad i = 1, \dots, n.$$
 
-For an additive control on a state space $[0, \infty)$ (the same argument with $g \equiv 1$, so $G(p) = p$), the jump is $p(t_i^+) = p(t_i^-) + c_i$; for example, the sterile-male density $M_S' = u - d_S M_S$ with $M_S(0) = 0$ becomes $M_S(t) = \sum_{j \le i} c_j e^{-d_S (t - t_j)}$ for $t \in [t_i, t_{i+1}]$.
+## Remarks
 
-In the high-birth-rate limit of the *Wolbachia* replacement model with wild and infected mosquito birth rates $b_M^0/\eta$, $b_W^0/\eta$ ($\eta \to 0$), death rates $d_M, d_W$, cytoplasmic-incompatibility level $s_h$ and carrying capacity $K$,
+**The source's claims beyond the statement above.** In arXiv:2307.11614v1, Sect. 1.2, the source writes: "In [5, Prop. 1], it is proven that in the high birth rate limit, i.e. considering $b_{M}=b_{M}^{0}/\varepsilon$, $b_{W}=b_{W}^{0}/\varepsilon$ and taking the limit $\varepsilon\to 0$, the proportion of mosquitoes $p=W/(M+W)$ converges uniformly to the solution of a simple equation on the proportion of Wolbachia-infected mosquitoes." It continues: "Hence, the asymptotic system (2) reads: $p^{\prime}=f(p)+ug(p).$ where $f(p)=p(1-p)\frac{d_{M}b_{W}^{0}-d_{W}b_{M}^{0}(1-s_{h}p)}{b_{M}^{0}(1-p)(1-s_{h}p)+b_{W}^{0}p}$ and $g(p)=\frac{1}{K}\frac{b_{M}^{0}(1-p)(1-s_{h}p)}{b_{M}^{0}(1-p)(1-s_{h}p)+b_{W}^{0}p}.$" (its displayed formulas set inline).
 
-$$f(p) = \frac{p(1-p)\big(d_M b_W^0 - d_W b_M^0 (1 - s_h p)\big)}{b_M^0 (1-p)(1 - s_h p) + b_W^0 p}, \qquad g(p) = \frac{1}{K}\, \frac{b_M^0 (1-p)(1 - s_h p)}{b_M^0 (1-p)(1 - s_h p) + b_W^0 p}.$$
+In arXiv:2307.11614v1, Sect. 2.2, the source writes: "The function $f(p)$ has only three zeros, $p^{*}=0$, $p^{*}=1$ and $p^{*}=\theta$, satisfying $0<\theta<1$. The last zero only exists if we further assume that $1-s_{h}<\frac{d_{M}b_{W}^{0}}{d_{W}b_{M}^{0}}<1$, which is satisfied in our case. The value of $\theta$ can be computed from the parameters of the problem, yielding $\theta=\frac{1}{s_{h}}\left(1-\frac{d_{M}b_{W}^{0}}{d_{W}b_{M}^{0}}\right)$."
 
-When $1 - s_h < \frac{d_M b_W^0}{d_W b_M^0} < 1$, $f$ is bistable with zeros $0$, $\theta$, $1$, where $\theta = \frac{1}{s_h}\left(1 - \frac{d_M b_W^0}{d_W b_M^0}\right)$.
-
-## Proof depends on
-
-- [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+In arXiv:2307.11614v1, Sect. 3.1, for the sterile insect technique, the source writes: "Taking the limit $\varepsilon\to 0$ we obtain that the equation converges to" its system (14), whose two lines read "$M^{\prime}_{S}(t)=-d_{S}M_{S}(t),\quad t\in[t_{i},t_{i+1}],\quad i=0,\dots,n$" and "$M_{S}(t_{i}^{+})=M_{S}(t_{i}^{-})+c_{i},\quad i=1,\dots,n$" (set inline, with the array's alignment marks removed). It continues: "We can solve this equation explicitly. Since the initial condition is $M_{S}(0)=0$ the solution reads $M_{S}(t)=\sum\limits_{j=1}^{i}c_{j}e^{-d_{S}(t-t_{j})},\quad t\in[t_{i},t_{i+1}],\quad i=1,\dots,n$" (15).
 
 ## Expansion
 
 Outside $[t_i, t_i + \varepsilon]$ the dynamics are $p' = f(p)$. Inside it, compare $p_\varepsilon$ with $z_\varepsilon$ solving $z' = (c_i/\varepsilon)\, g(z)$ from the same state. Both stay bounded by Grönwall's inequality, and $|z_\varepsilon - p_\varepsilon| \le \varepsilon M_f\, e^{c_i L_g} \to 0$, where $M_f = \max |f|$ and $L_g$ is a Lipschitz constant of $g$. Separating variables in the $z$ equation gives $G(z(t_i + \varepsilon)) - G(z(t_i)) = c_i$, which is the jump rule. Between jumps of a bistable $f$, a solution that avoids $\theta$ is monotone, so $F(p(t)) - F(p(t_i^+)) = t - t_i$ with $F' = 1/f$. Differentiating this identity and the jump map gives closed-form sensitivities of $p$ with respect to each release time $t_k$ and amount $c_k$, which the source uses for gradient-based optimization of release schedules.
+
+Proof prerequisites:
+
+- [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
 

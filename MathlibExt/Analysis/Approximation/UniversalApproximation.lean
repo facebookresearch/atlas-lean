@@ -61,19 +61,27 @@ private theorem sigmaApprox_single (σ : ℝ → ℝ) (a d : ℝ) :
   rw [sub_self]
   simp [abs_zero, hε]
 
-private theorem sigmaApprox_add (σ g h : ℝ → ℝ) (hg : sigmaApprox σ g)
-    (hh : sigmaApprox σ h) : sigmaApprox σ (g + h) := by
-  intro R ε hε
+private theorem netApproxOn_zero (σ : ℝ → ℝ) {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] (K : Set E) :
+    netApproxOn σ K 0 := by
+  intro ε hε
+  exact ⟨0, Fin.elim0, Fin.elim0, Fin.elim0, fun x _ => by simpa using hε⟩
+
+private theorem netApproxOn_add (σ : ℝ → ℝ) {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {K : Set E} {g h : E → ℝ} (hg : netApproxOn σ K g) (hh : netApproxOn σ K h) :
+    netApproxOn σ K (g + h) := by
+  intro ε hε
   have hε2 : (0:ℝ) < ε / 2 := by linarith
-  obtain ⟨m₁, c₁, w₁, b₁, h₁⟩ := hg R (ε/2) hε2
-  obtain ⟨m₂, c₂, w₂, b₂, h₂⟩ := hh R (ε/2) hε2
-  refine ⟨m₁ + m₂, Fin.append c₁ c₂, Fin.append w₁ w₂, Fin.append b₁ b₂, fun t ht => ?_⟩
-  have e1 := h₁ t ht
-  have e2 := h₂ t ht
+  obtain ⟨m₁, c₁, W₁, b₁, h₁⟩ := hg (ε/2) hε2
+  obtain ⟨m₂, c₂, W₂, b₂, h₂⟩ := hh (ε/2) hε2
+  refine ⟨m₁ + m₂, Fin.append c₁ c₂, Fin.append W₁ W₂, Fin.append b₁ b₂, fun x hx => ?_⟩
+  have e1 := h₁ x hx
+  have e2 := h₂ x hx
   have hsum : (∑ i : Fin (m₁ + m₂), (Fin.append c₁ c₂) i
-        * σ ((Fin.append w₁ w₂) i * t + (Fin.append b₁ b₂) i))
-      = (∑ i : Fin m₁, c₁ i * σ (w₁ i * t + b₁ i))
-        + (∑ i : Fin m₂, c₂ i * σ (w₂ i * t + b₂ i)) := by
+        * σ (inner ℝ ((Fin.append W₁ W₂) i) x + (Fin.append b₁ b₂) i))
+      = (∑ i : Fin m₁, c₁ i * σ (inner ℝ (W₁ i) x + b₁ i))
+        + (∑ i : Fin m₂, c₂ i * σ (inner ℝ (W₂ i) x + b₂ i)) := by
     rw [Fin.sum_univ_add]
     congr 1
     · apply Finset.sum_congr rfl; intro i _
@@ -82,38 +90,40 @@ private theorem sigmaApprox_add (σ g h : ℝ → ℝ) (hg : sigmaApprox σ g)
       simp only [Fin.append_right]
   simp only [Pi.add_apply] at *
   rw [hsum]
-  calc |(g t + h t) - ((∑ i : Fin m₁, c₁ i * σ (w₁ i * t + b₁ i))
-          + (∑ i : Fin m₂, c₂ i * σ (w₂ i * t + b₂ i)))|
-      = |(g t - (∑ i : Fin m₁, c₁ i * σ (w₁ i * t + b₁ i)))
-          + (h t - (∑ i : Fin m₂, c₂ i * σ (w₂ i * t + b₂ i)))| := by
+  calc |(g x + h x) - ((∑ i : Fin m₁, c₁ i * σ (inner ℝ (W₁ i) x + b₁ i))
+          + (∑ i : Fin m₂, c₂ i * σ (inner ℝ (W₂ i) x + b₂ i)))|
+      = |(g x - (∑ i : Fin m₁, c₁ i * σ (inner ℝ (W₁ i) x + b₁ i)))
+          + (h x - (∑ i : Fin m₂, c₂ i * σ (inner ℝ (W₂ i) x + b₂ i)))| := by
         congr 1
         ring
     _ ≤ _ + _ := abs_add_le _ _
     _ < ε/2 + ε/2 := add_lt_add e1 e2
     _ = ε := by ring
 
-private theorem sigmaApprox_const_mul (σ g : ℝ → ℝ) (a : ℝ) (hg : sigmaApprox σ g) :
-    sigmaApprox σ (fun t ↦ a * g t) := by
-  intro R ε hε
+private theorem netApproxOn_const_mul (σ : ℝ → ℝ) {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {K : Set E} {g : E → ℝ} (a : ℝ) (hg : netApproxOn σ K g) :
+    netApproxOn σ K (fun x ↦ a * g x) := by
+  intro ε hε
   by_cases ha : a = 0
   · subst ha
-    refine ⟨0, Fin.elim0, Fin.elim0, Fin.elim0, fun t _ => ?_⟩
+    refine ⟨0, Fin.elim0, Fin.elim0, Fin.elim0, fun x _ => ?_⟩
     simp only [Finset.univ_eq_empty, Finset.sum_empty, sub_zero]
     simp [abs_zero, hε]
   · have hpos : (0:ℝ) < |a| + 1 := by positivity
     have hε' : (0:ℝ) < ε / (|a| + 1) := by positivity
-    obtain ⟨m, c, w, b, h⟩ := hg R (ε / (|a| + 1)) hε'
-    refine ⟨m, fun i => a * c i, w, b, fun t ht => ?_⟩
-    have e := h t ht
-    have hsum : (∑ i : Fin m, (a * c i) * σ (w i * t + b i))
-        = a * (∑ i : Fin m, c i * σ (w i * t + b i)) := by
+    obtain ⟨m, c, W, b, h⟩ := hg (ε / (|a| + 1)) hε'
+    refine ⟨m, fun i => a * c i, W, b, fun x hx => ?_⟩
+    have e := h x hx
+    have hsum : (∑ i : Fin m, (a * c i) * σ (inner ℝ (W i) x + b i))
+        = a * (∑ i : Fin m, c i * σ (inner ℝ (W i) x + b i)) := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl; intro i _; ring
     rw [hsum]
-    have heq : a * g t - a * (∑ i, c i * σ (w i * t + b i))
-        = a * (g t - (∑ i, c i * σ (w i * t + b i))) := by ring
+    have heq : a * g x - a * (∑ i, c i * σ (inner ℝ (W i) x + b i))
+        = a * (g x - (∑ i, c i * σ (inner ℝ (W i) x + b i))) := by ring
     rw [heq, abs_mul]
-    have hlt : |a| * |g t - ∑ i, c i * σ (w i * t + b i)| < |a| * (ε / (|a| + 1)) :=
+    have hlt : |a| * |g x - ∑ i, c i * σ (inner ℝ (W i) x + b i)| < |a| * (ε / (|a| + 1)) :=
       mul_lt_mul_of_pos_left e (by rw [abs_pos]; exact ha)
     have hle : |a| * (ε / (|a| + 1)) < ε := by
       have hdiv : |a| / (|a| + 1) < 1 := by
@@ -123,25 +133,69 @@ private theorem sigmaApprox_const_mul (σ g : ℝ → ℝ) (a : ℝ) (hg : sigma
         _ = ε := by ring
     linarith
 
-private theorem sigmaApprox_sum {ι : Type*} (σ : ℝ → ℝ) (s : Finset ι) (g : ι → ℝ → ℝ)
-    (hg : ∀ i ∈ s, sigmaApprox σ (g i)) :
-    sigmaApprox σ (fun t ↦ ∑ i ∈ s, g i t) := by
+private theorem netApproxOn_of_near (σ : ℝ → ℝ) {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E} {f : E → ℝ}
+    (h : ∀ (ε : ℝ), 0 < ε → ∃ h : E → ℝ, netApproxOn σ K h ∧ ∀ x ∈ K, |f x - h x| < ε) :
+    netApproxOn σ K f := by
+  intro ε hε
+  have hε2 : (0:ℝ) < ε / 2 := by linarith
+  obtain ⟨hfun, hhapprox, hnear⟩ := h (ε/2) hε2
+  obtain ⟨m, c, W, b, happ⟩ := hhapprox (ε/2) hε2
+  refine ⟨m, c, W, b, fun x hx => ?_⟩
+  have e1 := hnear x hx
+  have e2 := happ x hx
+  calc |f x - ∑ i, c i * σ (inner ℝ (W i) x + b i)|
+      = |(f x - hfun x) + (hfun x - ∑ i, c i * σ (inner ℝ (W i) x + b i))| := by congr 1; ring
+    _ ≤ _ + _ := abs_add_le _ _
+    _ < ε/2 + ε/2 := add_lt_add e1 e2
+    _ = ε := by ring
+
+private theorem netApproxOn_sum {ι : Type*} (σ : ℝ → ℝ) {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] (K : Set E) (s : Finset ι)
+    (g : ι → E → ℝ) (hg : ∀ i ∈ s, netApproxOn σ K (g i)) :
+    netApproxOn σ K (fun x ↦ ∑ i ∈ s, g i x) := by
   classical
   induction s using Finset.induction_on with
   | empty =>
-    have : (fun t => ∑ i ∈ (∅ : Finset ι), g i t) = 0 := by funext t; simp
+    have : (fun x => ∑ i ∈ (∅ : Finset ι), g i x) = 0 := by funext x; simp
     rw [this]
-    exact sigmaApprox_zero σ
+    exact netApproxOn_zero σ K
   | insert a s ha ih =>
-    have ha' : ∀ i ∈ s, sigmaApprox σ (g i) := fun i hi => hg i (Finset.mem_insert_of_mem hi)
-    have hga : sigmaApprox σ (g a) := hg a (Finset.mem_insert_self a s)
+    have ha' : ∀ i ∈ s, netApproxOn σ K (g i) :=
+      fun i hi => hg i (Finset.mem_insert_of_mem hi)
+    have hga : netApproxOn σ K (g a) := hg a (Finset.mem_insert_self a s)
     have ih' := ih ha'
-    have hadd := sigmaApprox_add σ (g a) (fun t => ∑ i ∈ s, g i t) hga ih'
-    have heq : (fun t => ∑ i ∈ insert a s, g i t) = ((g a) + (fun t => ∑ i ∈ s, g i t)) := by
-      funext t
+    have hadd := netApproxOn_add σ hga ih'
+    have heq : (fun x => ∑ i ∈ insert a s, g i x)
+        = ((g a) + (fun x => ∑ i ∈ s, g i x)) := by
+      funext x
       simp [Finset.sum_insert ha, Pi.add_apply]
     rw [heq]
     exact hadd
+
+/-- The 1-D predicate is the n-D one on ℝ: `sigmaApprox σ g` holds iff `g` is approximable by
+σ-nets uniformly on `{t | |t| ≤ R}` for every real `R` (using `inner ℝ w t = w * t`). -/
+private theorem sigmaApprox_iff_netApproxOn (σ g : ℝ → ℝ) :
+    sigmaApprox σ g ↔ ∀ R : ℝ, netApproxOn σ {t : ℝ | |t| ≤ R} g := by
+  simp only [sigmaApprox, netApproxOn, Real.inner_apply]
+  rfl
+
+private theorem sigmaApprox_add (σ g h : ℝ → ℝ) (hg : sigmaApprox σ g)
+    (hh : sigmaApprox σ h) : sigmaApprox σ (g + h) :=
+  (sigmaApprox_iff_netApproxOn σ _).2 fun R =>
+    netApproxOn_add σ ((sigmaApprox_iff_netApproxOn σ g).1 hg R)
+      ((sigmaApprox_iff_netApproxOn σ h).1 hh R)
+
+private theorem sigmaApprox_const_mul (σ g : ℝ → ℝ) (a : ℝ) (hg : sigmaApprox σ g) :
+    sigmaApprox σ (fun t ↦ a * g t) :=
+  (sigmaApprox_iff_netApproxOn σ _).2 fun R =>
+    netApproxOn_const_mul σ a ((sigmaApprox_iff_netApproxOn σ g).1 hg R)
+
+private theorem sigmaApprox_sum {ι : Type*} (σ : ℝ → ℝ) (s : Finset ι) (g : ι → ℝ → ℝ)
+    (hg : ∀ i ∈ s, sigmaApprox σ (g i)) :
+    sigmaApprox σ (fun t ↦ ∑ i ∈ s, g i t) :=
+  (sigmaApprox_iff_netApproxOn σ _).2 fun R =>
+    netApproxOn_sum σ _ s g fun i hi => (sigmaApprox_iff_netApproxOn σ (g i)).1 (hg i hi) R
 
 private theorem sigmaApprox_affine_comp (σ g : ℝ → ℝ) (hg : sigmaApprox σ g) (a d : ℝ) :
     sigmaApprox σ (fun t ↦ g (a * t + d)) := by
@@ -167,18 +221,9 @@ private theorem sigmaApprox_of_near (σ g : ℝ → ℝ)
     (h : ∀ (R : ℝ) (ε : ℝ), 0 < ε → ∃ h : ℝ → ℝ,
       sigmaApprox σ h ∧ ∀ t : ℝ, |t| ≤ R → |g t - h t| < ε) :
     sigmaApprox σ g := by
-  intro R ε hε
-  have hε2 : (0:ℝ) < ε / 2 := by linarith
-  obtain ⟨hfun, hhapprox, hnear⟩ := h R (ε/2) hε2
-  obtain ⟨m, c, w, b, happ⟩ := hhapprox R (ε/2) hε2
-  refine ⟨m, c, w, b, fun t ht => ?_⟩
-  have e1 := hnear t ht
-  have e2 := happ t ht
-  calc |g t - ∑ i, c i * σ (w i * t + b i)|
-      = |(g t - hfun t) + (hfun t - ∑ i, c i * σ (w i * t + b i))| := by congr 1; ring
-    _ ≤ |g t - hfun t| + |hfun t - ∑ i, c i * σ (w i * t + b i)| := abs_add_le _ _
-    _ < ε/2 + ε/2 := add_lt_add e1 e2
-    _ = ε := by ring
+  refine (sigmaApprox_iff_netApproxOn σ g).2 fun R => netApproxOn_of_near σ fun ε hε => ?_
+  obtain ⟨hfun, hhapprox, hnear⟩ := h R ε hε
+  exact ⟨hfun, (sigmaApprox_iff_netApproxOn σ hfun).1 hhapprox R, hnear⟩
 
 private theorem riemann_sum_uniform
     (F : ℝ → ℝ → ℝ) (hF : Continuous (Function.uncurry F))
@@ -395,95 +440,6 @@ private theorem uniform_first_order_taylor
   have hseq : (y + s) - y = s := by ring
   rw [hHeq, hseq] at hmvt
   rwa [hc] at hmvt
-
-private theorem netApproxOn_zero (σ : ℝ → ℝ) {E : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] (K : Set E) :
-    netApproxOn σ K 0 := by
-  intro ε hε
-  exact ⟨0, Fin.elim0, Fin.elim0, Fin.elim0, fun x _ => by simpa using hε⟩
-
-private theorem netApproxOn_add (σ : ℝ → ℝ) {E : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {K : Set E} {g h : E → ℝ} (hg : netApproxOn σ K g) (hh : netApproxOn σ K h) :
-    netApproxOn σ K (g + h) := by
-  intro ε hε
-  have hε2 : (0:ℝ) < ε / 2 := by linarith
-  obtain ⟨m₁, c₁, W₁, b₁, h₁⟩ := hg (ε/2) hε2
-  obtain ⟨m₂, c₂, W₂, b₂, h₂⟩ := hh (ε/2) hε2
-  refine ⟨m₁ + m₂, Fin.append c₁ c₂, Fin.append W₁ W₂, Fin.append b₁ b₂, fun x hx => ?_⟩
-  have e1 := h₁ x hx
-  have e2 := h₂ x hx
-  have hsum : (∑ i : Fin (m₁ + m₂), (Fin.append c₁ c₂) i
-        * σ (inner ℝ ((Fin.append W₁ W₂) i) x + (Fin.append b₁ b₂) i))
-      = (∑ i : Fin m₁, c₁ i * σ (inner ℝ (W₁ i) x + b₁ i))
-        + (∑ i : Fin m₂, c₂ i * σ (inner ℝ (W₂ i) x + b₂ i)) := by
-    rw [Fin.sum_univ_add]
-    congr 1
-    · apply Finset.sum_congr rfl; intro i _
-      simp only [Fin.append_left]
-    · apply Finset.sum_congr rfl; intro i _
-      simp only [Fin.append_right]
-  simp only [Pi.add_apply] at *
-  rw [hsum]
-  calc |(g x + h x) - ((∑ i : Fin m₁, c₁ i * σ (inner ℝ (W₁ i) x + b₁ i))
-          + (∑ i : Fin m₂, c₂ i * σ (inner ℝ (W₂ i) x + b₂ i)))|
-      = |(g x - (∑ i : Fin m₁, c₁ i * σ (inner ℝ (W₁ i) x + b₁ i)))
-          + (h x - (∑ i : Fin m₂, c₂ i * σ (inner ℝ (W₂ i) x + b₂ i)))| := by
-        congr 1
-        ring
-    _ ≤ _ + _ := abs_add_le _ _
-    _ < ε/2 + ε/2 := add_lt_add e1 e2
-    _ = ε := by ring
-
-private theorem netApproxOn_const_mul (σ : ℝ → ℝ) {E : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    {K : Set E} {g : E → ℝ} (a : ℝ) (hg : netApproxOn σ K g) :
-    netApproxOn σ K (fun x ↦ a * g x) := by
-  intro ε hε
-  by_cases ha : a = 0
-  · subst ha
-    refine ⟨0, Fin.elim0, Fin.elim0, Fin.elim0, fun x _ => ?_⟩
-    simp only [Finset.univ_eq_empty, Finset.sum_empty, sub_zero]
-    simp [abs_zero, hε]
-  · have hpos : (0:ℝ) < |a| + 1 := by positivity
-    have hε' : (0:ℝ) < ε / (|a| + 1) := by positivity
-    obtain ⟨m, c, W, b, h⟩ := hg (ε / (|a| + 1)) hε'
-    refine ⟨m, fun i => a * c i, W, b, fun x hx => ?_⟩
-    have e := h x hx
-    have hsum : (∑ i : Fin m, (a * c i) * σ (inner ℝ (W i) x + b i))
-        = a * (∑ i : Fin m, c i * σ (inner ℝ (W i) x + b i)) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl; intro i _; ring
-    rw [hsum]
-    have heq : a * g x - a * (∑ i, c i * σ (inner ℝ (W i) x + b i))
-        = a * (g x - (∑ i, c i * σ (inner ℝ (W i) x + b i))) := by ring
-    rw [heq, abs_mul]
-    have hlt : |a| * |g x - ∑ i, c i * σ (inner ℝ (W i) x + b i)| < |a| * (ε / (|a| + 1)) :=
-      mul_lt_mul_of_pos_left e (by rw [abs_pos]; exact ha)
-    have hle : |a| * (ε / (|a| + 1)) < ε := by
-      have hdiv : |a| / (|a| + 1) < 1 := by
-        rw [div_lt_one hpos]; linarith [abs_nonneg a]
-      calc |a| * (ε / (|a| + 1)) = ε * (|a| / (|a| + 1)) := by ring
-        _ < ε * 1 := mul_lt_mul_of_pos_left hdiv hε
-        _ = ε := by ring
-    linarith
-
-private theorem netApproxOn_of_near (σ : ℝ → ℝ) {E : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E} {f : E → ℝ}
-    (h : ∀ (ε : ℝ), 0 < ε → ∃ h : E → ℝ, netApproxOn σ K h ∧ ∀ x ∈ K, |f x - h x| < ε) :
-    netApproxOn σ K f := by
-  intro ε hε
-  have hε2 : (0:ℝ) < ε / 2 := by linarith
-  obtain ⟨hfun, hhapprox, hnear⟩ := h (ε/2) hε2
-  obtain ⟨m, c, W, b, happ⟩ := hhapprox (ε/2) hε2
-  refine ⟨m, c, W, b, fun x hx => ?_⟩
-  have e1 := hnear x hx
-  have e2 := happ x hx
-  calc |f x - ∑ i, c i * σ (inner ℝ (W i) x + b i)|
-      = |(f x - hfun x) + (hfun x - ∑ i, c i * σ (inner ℝ (W i) x + b i))| := by congr 1; ring
-    _ ≤ _ + _ := abs_add_le _ _
-    _ < ε/2 + ε/2 := add_lt_add e1 e2
-    _ = ε := by ring
 
 private theorem netApproxOn_ridge (σ g : ℝ → ℝ) (hg : sigmaApprox σ g)
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -923,29 +879,6 @@ private theorem sigmaApprox_of_continuous (σ : ℝ → ℝ) (hσ : Continuous �
   have h := hp t hmem
   rw [abs_sub_comm]
   exact h
-
-private theorem netApproxOn_sum {ι : Type*} (σ : ℝ → ℝ) {E : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] (K : Set E) (s : Finset ι)
-    (g : ι → E → ℝ) (hg : ∀ i ∈ s, netApproxOn σ K (g i)) :
-    netApproxOn σ K (fun x ↦ ∑ i ∈ s, g i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    have : (fun x => ∑ i ∈ (∅ : Finset ι), g i x) = 0 := by funext x; simp
-    rw [this]
-    exact netApproxOn_zero σ K
-  | insert a s ha ih =>
-    have ha' : ∀ i ∈ s, netApproxOn σ K (g i) :=
-      fun i hi => hg i (Finset.mem_insert_of_mem hi)
-    have hga : netApproxOn σ K (g a) := hg a (Finset.mem_insert_self a s)
-    have ih' := ih ha'
-    have hadd := netApproxOn_add σ hga ih'
-    have heq : (fun x => ∑ i ∈ insert a s, g i x)
-        = ((g a) + (fun x => ∑ i ∈ s, g i x)) := by
-      funext x
-      simp [Finset.sum_insert ha, Pi.add_apply]
-    rw [heq]
-    exact hadd
 
 private theorem exists_expSum_near {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {K : Set E} (hK : IsCompact K) {f : E → ℝ}

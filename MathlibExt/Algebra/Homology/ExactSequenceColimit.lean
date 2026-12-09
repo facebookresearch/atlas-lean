@@ -251,6 +251,25 @@ private theorem exactSequenceFourShortComplexDiagram_exact
   change ((F.obj j).obj.sc (F.obj j).property.toIsComplex i hi).Exact
   exact (F.obj j).property.exact i hi
 
+/-- The pointwise sequence colimit is exact at term i + 1.
+
+If C is abelian, colimits of shape J exist and are exact, and i + 2 ≤ 4, then the arrows
+i → i + 1 and i + 1 → i + 2 of the pointwise colimit of F : J → ExactSequences C 4 compose to
+zero and form an exact short complex. -/
+private theorem exactSequenceFourColimit_shortComplex_exact
+    {J : Type uJ} [Category.{vJ} J]
+    {C : Type u} [Category.{v} C] [Abelian C]
+    [HasColimitsOfShape J C] [HasExactColimitsOfShape J C]
+    (F : J ⥤ ExactSequences C 4) (i : ℕ) (hi : i + 2 ≤ 4) :
+    ∃ hz : (exactSequenceFourColimit F).map' i (i + 1) ≫
+        (exactSequenceFourColimit F).map' (i + 1) (i + 2) = 0,
+      (ShortComplex.mk _ _ hz).Exact := by
+  let S := exactSequenceFourShortComplexDiagram F i hi
+  let T := S.map (colim : (J ⥤ C) ⥤ C)
+  have hT : T.Exact := (exactSequenceFourShortComplexDiagram_exact F i hi).map colim
+  obtain rfl | rfl | rfl : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+  all_goals exact ⟨T.zero, hT⟩
+
 /-- Exact colimits preserve an exact five-object sequence.
 
 If C is abelian and colimits of shape J are exact, the pointwise colimit of F : J →
@@ -260,65 +279,9 @@ theorem exactSequenceFourColimit_exact
     {C : Type u} [Category.{v} C] [Abelian C]
     [HasColimitsOfShape J C] [HasExactColimitsOfShape J C]
     (F : J ⥤ ExactSequences C 4) :
-    (exactSequenceFourColimit F).Exact := by
-  let S₀ := exactSequenceFourShortComplexDiagram F 0 (by omega)
-  let S₁ := exactSequenceFourShortComplexDiagram F 1 (by omega)
-  let S₂ := exactSequenceFourShortComplexDiagram F 2 (by omega)
-  have hS₀ : S₀.Exact :=
-    exactSequenceFourShortComplexDiagram_exact F 0 (by omega)
-  have hS₁ : S₁.Exact :=
-    exactSequenceFourShortComplexDiagram_exact F 1 (by omega)
-  have hS₂ : S₂.Exact :=
-    exactSequenceFourShortComplexDiagram_exact F 2 (by omega)
-  let T₀ := colim.mapShortComplex S₀ (colimit.isColimit S₀.X₁)
-    (colimit.cocone S₀.X₂) (colimit.cocone S₀.X₃)
-    (colim.map S₀.f) (colim.map S₀.g)
-    (fun j => colimit.ι_map S₀.f j) (fun j => colimit.ι_map S₀.g j)
-  let T₁ := colim.mapShortComplex S₁ (colimit.isColimit S₁.X₁)
-    (colimit.cocone S₁.X₂) (colimit.cocone S₁.X₃)
-    (colim.map S₁.f) (colim.map S₁.g)
-    (fun j => colimit.ι_map S₁.f j) (fun j => colimit.ι_map S₁.g j)
-  let T₂ := colim.mapShortComplex S₂ (colimit.isColimit S₂.X₁)
-    (colimit.cocone S₂.X₂) (colimit.cocone S₂.X₃)
-    (colim.map S₂.f) (colim.map S₂.g)
-    (fun j => colimit.ι_map S₂.f j) (fun j => colimit.ι_map S₂.g j)
-  have h₀ : T₀.Exact := colim.exact_mapShortComplex hS₀
-    (colimit.isColimit S₀.X₁) (colimit.isColimit S₀.X₂)
-    (colimit.isColimit S₀.X₃)
-    (colim.map S₀.f) (colim.map S₀.g)
-    (fun j => colimit.ι_map S₀.f j) (fun j => colimit.ι_map S₀.g j)
-  have h₁ : T₁.Exact := colim.exact_mapShortComplex hS₁
-    (colimit.isColimit S₁.X₁) (colimit.isColimit S₁.X₂)
-    (colimit.isColimit S₁.X₃)
-    (colim.map S₁.f) (colim.map S₁.g)
-    (fun j => colimit.ι_map S₁.f j) (fun j => colimit.ι_map S₁.g j)
-  have h₂ : T₂.Exact := colim.exact_mapShortComplex hS₂
-    (colimit.isColimit S₂.X₁) (colimit.isColimit S₂.X₂)
-    (colimit.isColimit S₂.X₃)
-    (colim.map S₂.f) (colim.map S₂.g)
-    (fun j => colimit.ι_map S₂.f j) (fun j => colimit.ι_map S₂.g j)
-  have hz₀ : (exactSequenceFourColimit F).map' 0 1 ≫
-      (exactSequenceFourColimit F).map' 1 2 = 0 := by
-    exact T₀.zero
-  have hz₁ : (exactSequenceFourColimit F).map' 1 2 ≫
-      (exactSequenceFourColimit F).map' 2 3 = 0 := by
-    exact T₁.zero
-  have hz₂ : (exactSequenceFourColimit F).map' 2 3 ≫
-      (exactSequenceFourColimit F).map' 3 4 = 0 := by
-    exact T₂.zero
-  let hcomplex : (exactSequenceFourColimit F).IsComplex :=
-    { zero := fun i hi => by
-        have hi' : i = 0 ∨ i = 1 ∨ i = 2 := by omega
-        rcases hi' with rfl | rfl | rfl
-        · exact hz₀
-        · exact hz₁
-        · exact hz₂ }
-  refine { toIsComplex := hcomplex, exact := fun i hi => ?_ }
-  have hi' : i = 0 ∨ i = 1 ∨ i = 2 := by omega
-  rcases hi' with rfl | rfl | rfl
-  · exact h₀
-  · exact h₁
-  · exact h₂
+    (exactSequenceFourColimit F).Exact :=
+  { zero := fun i hi => (exactSequenceFourColimit_shortComplex_exact F i hi).1
+    exact := fun i hi => (exactSequenceFourColimit_shortComplex_exact F i hi).2 }
 
 end CategoryTheory.ComposableArrows
 

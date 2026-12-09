@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.InvariantPrimeIndexSeriesSupersolubleKourovka4P
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.71 (L. A.
-Shemetkov). UnsolvedMath record UM-00700278 (`KOU-4.71`), dataset ulamai/UnsolvedMath v1.8.0.
+Shemetkov). UnsolvedMath record UM-00700278 (`KOU-4.71`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The subgroups `G_i` of the series need not be normal; each is invariant under every element of `A`,
 a subgroup of `MulAut G`, and `|G_i : G_(i+1)|` is `relIndex`. Supersoluble means having a series of

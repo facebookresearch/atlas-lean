@@ -25,6 +25,7 @@ bounded through a near-optimality dimension defined with packing numbers.
 - [Near-optimality dimension through packing numbers](near-optimality-dimension-through-packing-numbers.md)
 - [Cumulative pseudo-regret](cumulative-pseudo-regret.md)
 - [Hierarchical optimistic optimization](hierarchical-optimistic-optimization/README.md)
+- [Run of HOO with random tie-breaking](coin-run.md)
 - [Regions of small suboptimality](regions-of-small-suboptimality.md)
 - [Plays below a suboptimal node by HOO](plays-below-a-suboptimal-node-by-hoo.md)
 - [Regret of HOO](regret-of-hoo.md)
