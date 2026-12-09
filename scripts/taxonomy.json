@@ -2349,6 +2349,7 @@
   "WantedExt/Geometry/SchurDiameterSimplexOWR12330Problem006Wanted": {"to": "Geometry/discrete-geometry", "title": "Schur's conjecture on diameter simplices"},
   "WantedExt/Geometry/SegmentVisibilityHamiltonianCycleAMR131Problem0012Wanted": {"to": "Geometry/discrete-geometry", "title": "Hamiltonian cycles in segment visibility graphs"},
   "WantedExt/Geometry/SegmentVisibilityHamiltonianPolygonAMR131Problem0013Wanted": {"to": "Geometry/discrete-geometry", "title": "Hamiltonian polygons of disjoint segments"},
+  "WantedExt/Geometry/SilhouetteEdgesWanted": {"to": "Geometry/discrete-geometry", "title": "Discrete geometry in The Open Problems Project", "folder": "open-problems-project"},
   "MathlibExt/Geometry/SegmentVisibilityShared": {"to": "Geometry/discrete-geometry", "title": "Visibility among disjoint segments"},
   "WantedExt/Geometry/SpherePackingEightTwentyFourAIMGeometryProblem280Wanted": {"to": "Geometry/packings-and-coverings", "title": "Sphere packing in dimensions 8 and 24"},
   "WantedExt/Geometry/SphericalCapDiscrepancyErdosProblem988Wanted": {"to": "Geometry/discrete-geometry", "title": "Spherical cap discrepancy"},

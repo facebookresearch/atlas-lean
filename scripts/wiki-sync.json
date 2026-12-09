@@ -117049,6 +117049,7 @@
 "MathlibExt.Geometry.SegmentVisibilityShared.SegAdj": "93d2425a4c482428",
 "MathlibExt.Geometry.SegmentVisibilityShared.edge": "85dd52c3858ac081",
 "MathlibExt.Geometry.SegmentVisibilityShared.seg": "0d50918d974f72a4",
+"MathlibExt.Geometry.SilhouetteEdgesWanted.silhouette_edges": "fb054d8b0e7578dd",
 "MathlibExt.Geometry.SmallTrianglesUnitDiskWanted.InUnitDisk": "df2415c9a3cc5e85",
 "MathlibExt.Geometry.SmallTrianglesUnitDiskWanted.Point": "695ea2068d92d759",
 "MathlibExt.Geometry.SmallTrianglesUnitDiskWanted.conjecture": "ec204151ea2e0cec",
