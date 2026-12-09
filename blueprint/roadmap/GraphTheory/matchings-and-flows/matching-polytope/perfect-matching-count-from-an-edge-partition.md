@@ -16,7 +16,7 @@ The power is a natural power; the division and comparison take place in the real
 
 ## Proof depends on
 
-- [Exponential deficit bound for perfect-matching entropy](perfect-matching-entropy-exponential-deficit.md)
+- [Exponential deficit bound for perfect-matching entropy](matching-entropy/exponential-deficit-bound.md)
 
 ## Proof outline
 
