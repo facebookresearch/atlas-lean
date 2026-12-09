@@ -1,3 +1,5 @@
 # Weighted genome rearrangement distance
 
-- [Confluent rewriting systems compute weighted inversion distance](confluent-rewriting-systems-compute-weighted-inversion-distance.md)
+- [Weighted lexicographic order: a reduction order](weighted-lexicographic-order-a-reduction-order.md)
+- [Critical-pair lemma](critical-pair-lemma.md)
+- [Confluent rewriting computes weighted length](confluent-rewriting-computes-weighted-length.md)
