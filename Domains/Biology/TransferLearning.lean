@@ -7,16 +7,52 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.GenomicPrediction
-public import Mathlib.Analysis.Calculus.Deriv.Pow
-public import Mathlib.Data.Finset.Max
-public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.Deriv.Pow
+
+
+/-!
+# Transfer learning of polygenic scores
+
+The definitions `WantedExt.Biology.TransferLearningWanted.squaredLoss`,
+`WantedExt.Biology.TransferLearningWanted.update`,
+`WantedExt.Biology.TransferLearningWanted.iterate`,
+`WantedExt.Biology.TransferLearningWanted.blockGram`,
+`WantedExt.Biology.TransferLearningWanted.referenceGram`,
+`WantedExt.Biology.TransferLearningWanted.selectParameters`, and
+`WantedExt.Biology.TransferLearningWanted.selectedFit` describe simultaneous updates,
+LD blocks, reference cross products, and validation selection.
+
+## Main results
+
+* `WantedExt.Biology.TransferLearningWanted.transferLearningUpdate` proves the coordinate
+  gradient, iteration identities, validation selection, exact-statistics recovery, and
+  mixture scoring.
+
+## References
+
+Z. Zhao et al., "The construction of cross-population polygenic risk scores
+using transfer learning", American Journal of Human Genetics 109 (2022),
+DOI 10.1016/j.ajhg.2022.09.010 (PMC9674947), Material and methods: "Polygenic risk score
+construction using single-ancestry GWAS summary statistics" (the score), "Transfer
+learning (TL-PRS) using single-ancestry GWAS summary statistics" (the model, the squared
+loss, Equation 1 with initial value `βpre`, LD blocks, early stopping, the learning rate
+and number of iterations chosen by validation prediction accuracy over a small grid, and
+$G^{\top}Y$ from target summary statistics with $G^{\top}G$ from a target-ancestry reference panel),
+"Combining multiple GWAS summary statistics from different ancestries" (the mixture with
+weight in $[0, 1]$, also as initial value) and "Analysis of SAS and AFR samples in the UK
+Biobank" (R² adjusted for age, sex and the top four principal components). The agreement
+of the LD-block update with the full update when the cross-block entries vanish, and the
+exact-statistics recovery of the block update, are derived here; the source does not
+state them.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-
-/-! # Transfer learning of polygenic scores -/
 
 @[expose] public section
 
@@ -66,6 +102,40 @@ noncomputable def selectedFit {M : ℕ} (accuracy : (Fin M → ℝ) → ℝ)
     (hCandidates : candidates.Nonempty) : Fin M → ℝ :=
   fits (selectParameters accuracy fits candidates hCandidates)
 
+private theorem coordinatePrediction_deriv {N M : ℕ}
+    (G : Matrix (Fin N) (Fin M) ℝ) (β : Fin M → ℝ) (j : Fin M) (i : Fin N) :
+    HasDerivAt (fun t : ℝ => (G *ᵥ Function.update β j t) i) (G i j) (β j) := by
+  have hk (k : Fin M) :
+      HasDerivAt (fun t : ℝ => G i k * Function.update β j t k)
+        (if k = j then G i j else 0) (β j) := by
+    by_cases h : k = j
+    · subst k
+      simpa using (hasDerivAt_id (β j)).const_mul (G i j)
+    · simpa [Function.update_of_ne h, h] using
+        (hasDerivAt_const (β j) (G i k * β k))
+  simpa [mulVec, dotProduct] using HasDerivAt.fun_sum (u := Finset.univ) (fun k _ => hk k)
+
+private theorem coordinateLoss_deriv {N M P : ℕ}
+    (G : Matrix (Fin N) (Fin M) ℝ) (C : Matrix (Fin N) (Fin P) ℝ)
+    (Y : Fin N → ℝ) (γ : Fin P → ℝ) (β : Fin M → ℝ) (j : Fin M) :
+    HasDerivAt (fun t : ℝ => squaredLoss G C Y γ (Function.update β j t))
+      (-2 * (Gᵀ *ᵥ (Y - G *ᵥ β - C *ᵥ γ)) j) (β j) := by
+  have hi (i : Fin N) :
+      HasDerivAt (fun t : ℝ =>
+        (Y i - (G *ᵥ Function.update β j t) i - (C *ᵥ γ) i) ^ 2)
+        (2 * (Y i - (G *ᵥ β) i - (C *ᵥ γ) i) * (-G i j)) (β j) := by
+    simpa using! (((hasDerivAt_const (β j) (Y i)).sub
+      (coordinatePrediction_deriv G β j i)).sub
+      (hasDerivAt_const (β j) ((C *ᵥ γ) i))).fun_pow 2
+  have hsum := HasDerivAt.fun_sum (u := Finset.univ) (fun i _ => hi i)
+  have he : (∑ i, 2 * (Y i - (G *ᵥ β) i - (C *ᵥ γ) i) * (-G i j)) =
+      -2 * (Gᵀ *ᵥ (Y - G *ᵥ β - C *ᵥ γ)) j := by
+    simp only [mulVec, dotProduct, transpose_apply, Pi.sub_apply, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  simpa only [squaredLoss, he] using hsum
+
 /-- TL-PRS starts from source-population effects and follows the squared-residual
 coordinate gradient, with covariate effects fixed. Each iteration updates all markers
 simultaneously. LD-block updates retain only within-block Gram entries and agree with
@@ -102,7 +172,7 @@ Biobank" (R² adjusted for age, sex and the top four principal components). The 
 of the LD-block update with the full update when the cross-block entries vanish, and the
 exact-statistics recovery of the block update, are derived here; the source does not
 state them. -/
-public theorem_wanted transferLearningUpdate
+public theorem transferLearningUpdate
     (N M P V B Rn : ℕ) (hN : 0 < N) (hM : 0 < M) (hV : 0 < V) (hRn : 0 < Rn)
     (G : Matrix (Fin N) (Fin M) ℝ) (C : Matrix (Fin N) (Fin P) ℝ)
     (Y ε : Fin N → ℝ) (γ : Fin P → ℝ)
@@ -169,5 +239,57 @@ public theorem_wanted transferLearningUpdate
     ((∀ x : Fin M → ℝ,
       dotProduct x mixed = π * dotProduct x β₁ + (1 - π) * dotProduct x β₂) ∧
       ∀ α : ℝ, iterate α s Ablock q mixed 0 = mixed)
+    := by
+  have _ := hN
+  have _ := hM
+  have _ := hV
+  have _ := hRn
+  have _ := hIntercept
+  have _ := hTransfer
+  have _ := hPhenotype
+  have _ := hValIntercept
+  have _ := hπ
+  classical
+  dsimp only
+  refine ⟨?_, transpose_mulVec_eq_gramDiag_mulVec G Y, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro β j
+    simpa only [mulVec_sub, mulVec_mulVec] using coordinateLoss_deriv G C Y γ β j
+  · intro α
+    refine ⟨rfl, ?_⟩
+    intro r j
+    simp only [iterate, Function.iterate_succ_apply', update, Pi.add_apply,
+      Pi.smul_apply, smul_eq_mul, Pi.sub_apply, mulVec_sub, mulVec_mulVec]
+  · intro α
+    refine ⟨rfl, ?_⟩
+    intro r j
+    simp only [iterate, Function.iterate_succ_apply', update, Pi.add_apply,
+      Pi.smul_apply, smul_eq_mul, Pi.sub_apply, mulVec, dotProduct, blockGram,
+      ite_mul, zero_mul]
+  · intro hZero α r
+    have he : blockGram block (Gᵀ * G) = Gᵀ * G := by
+      ext j k
+      by_cases h : block j = block k
+      · simp [blockGram, h]
+      · simp [blockGram, h, hZero j k h]
+    rw [he]
+  · intro s' H' q' start
+    have hs := Classical.choose_spec
+      (Finset.exists_max_image candidates
+        (fun p => validationAccuracy Cval Yval
+          (Gval *ᵥ iterate p.1 s' H' q' start p.2)) hCandidates)
+    exact ⟨hs.1, hRates _ hs.1, hs.2, rfl, fun _ => rfl⟩
+  · intro α
+    refine ⟨rfl, ?_⟩
+    intro r j
+    simp only [iterate, Function.iterate_succ_apply', update, Pi.add_apply,
+      Pi.smul_apply, smul_eq_mul, Pi.sub_apply, mulVec, dotProduct, blockGram,
+      ite_mul, zero_mul]
+  · rintro ⟨hs, hA, hq⟩ α r
+    rw [hs, hA, hq]
+  · constructor
+    · intro x
+      simp only [dotProduct_add, dotProduct_smul, smul_eq_mul]
+    · intro α
+      rfl
 
 end WantedExt.Biology.TransferLearningWanted
