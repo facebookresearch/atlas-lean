@@ -7,3 +7,4 @@
 - [Gradient-flow identity for the neural tangent kernel](gradient-flow-identity.md)
 - [One gradient-descent step: NTK prediction with remainder](one-step-gd-remainder.md)
 - [Neural tangent kernel of a linear model](ntk-linear.md)
+- [NTK and mean-field scaling limits](ntk-and-mean-field-scaling-limits/README.md)
