@@ -75,6 +75,26 @@ private def Safe (own : Edge ι → Option ι) (i k : ι) : Prop :=
 private def P4 (own : Edge ι → Option ι) : Prop :=
   ∀ e : Edge ι, own e = none → (∀ x ∈ e.1, Env w own x) → ∃ k, ∀ x ∈ e.1, Safe w own x k
 
+-- The invariant of the process: violations of property (2) point at unenvied agents that do not
+-- want the edge.
+private def K2 (own : Edge ι → Option ι) : Prop :=
+  ∀ a, ∀ e ∈ U own a, w a (B own a) < w a {e} →
+    ∀ x ∈ e.1, x ≠ a → w x {e} ≤ w x (B own x) ∧ ¬ Env w own x
+
+-- An unenvied agent holds a single edge whose endpoints are unenvied.
+private def Special (own : Edge ι → Option ι) : Prop :=
+  ∃ k e, B own k = {e} ∧ ¬ Env w own k ∧ ∀ x ∈ e.1, ¬ Env w own x
+
+private def Phi (own : Edge ι → Option ι) : ℝ := ∑ a, w a (B own a)
+
+-- Agent `a` takes the unallocated edge `e` and gives up its bundle.
+private def inner (own : Edge ι → Option ι) (a : ι) (e : Edge ι) : Edge ι → Option ι :=
+  fun g => if g = e then some a else if own g = some a then none else own g
+
+-- Agent `i` takes its unallocated edges and gives up its bundle.
+private def outer (own : Edge ι → Option ι) (i : ι) : Edge ι → Option ι :=
+  fun g => if g ∈ U own i then some i else if own g = some i then none else own g
+
 variable {w}
 
 section Values
@@ -253,26 +273,6 @@ private theorem exists_complete {own : Edge ι → Option ι} (hor : IsOrient ow
 
 end Park
 
--- The invariant of the process: violations of property (2) point at unenvied agents that do not
--- want the edge.
-private def K2 (own : Edge ι → Option ι) : Prop :=
-  ∀ a, ∀ e ∈ U own a, w a (B own a) < w a {e} →
-    ∀ x ∈ e.1, x ≠ a → w x {e} ≤ w x (B own x) ∧ ¬ Env w own x
-
--- An unenvied agent holds a single edge whose endpoints are unenvied.
-private def Special (own : Edge ι → Option ι) : Prop :=
-  ∃ k e, B own k = {e} ∧ ¬ Env w own k ∧ ∀ x ∈ e.1, ¬ Env w own x
-
-private def Phi (own : Edge ι → Option ι) : ℝ := ∑ a, w a (B own a)
-
--- Agent `a` takes the unallocated edge `e` and gives up its bundle.
-private def inner (own : Edge ι → Option ι) (a : ι) (e : Edge ι) : Edge ι → Option ι :=
-  fun g => if g = e then some a else if own g = some a then none else own g
-
--- Agent `i` takes its unallocated edges and gives up its bundle.
-private def outer (own : Edge ι → Option ι) (i : ι) : Edge ι → Option ι :=
-  fun g => if g ∈ U own i then some i else if own g = some i then none else own g
-
 section Steps
 
 variable (hw : ∀ i, Monotone (w i)) (hirr : ∀ i (e : Edge ι) S, i ∉ e.1 → w i (insert e S) = w i S)
@@ -354,6 +354,159 @@ private theorem efx_of_single {own : Edge ι → Option ι}
   · have : ¬ w a (B own a) < w a (B own b) := fun hlt => henv ⟨a, hlt⟩
     push Not at this
     exact (hw a (erase_subset g _)).trans this
+
+omit hw hirr in
+private theorem B_inner_self (own : Edge ι → Option ι) (a : ι) (e : Edge ι) :
+    B (inner own a e) a = {e} := by
+  ext g
+  simp only [mem_B, inner, mem_singleton]
+  by_cases hg : g = e
+  · simp [hg]
+  · simp only [hg, ↓reduceIte]
+    split_ifs with h
+    · simp
+    · simpa using h
+
+omit hw hirr in
+private theorem B_inner_ne {own : Edge ι → Option ι} {a y : ι} {e : Edge ι} (hya : y ≠ a)
+    (he : own e = none) : B (inner own a e) y = B own y := by
+  ext g
+  simp only [mem_B, inner]
+  by_cases hg : g = e
+  · subst hg
+    simp [he, Ne.symm hya]
+  · simp only [hg, ↓reduceIte]
+    split_ifs with h
+    · simp only [reduceCtorEq, false_iff]
+      rw [h]
+      simpa using Ne.symm hya
+    · rfl
+
+omit hw hirr in
+private theorem inner_eq_none {own : Edge ι → Option ι} {a : ι} {e g : Edge ι} :
+    inner own a e g = none ↔ g ≠ e ∧ (own g = none ∨ own g = some a) := by
+  simp only [inner]
+  by_cases hg : g = e
+  · simp [hg]
+  · simp only [hg, ↓reduceIte, ne_eq, not_false_eq_true, true_and]
+    split_ifs with h <;> simp [h]
+
+omit hw hirr in
+private theorem B_outer_self (own : Edge ι → Option ι) (i : ι) :
+    B (outer own i) i = U own i := by
+  ext g
+  simp only [mem_B, outer]
+  by_cases hg : g ∈ U own i
+  · simp [hg]
+  · simp only [hg, ↓reduceIte, iff_false]
+    split_ifs with h
+    · simp
+    · exact h
+
+omit hw hirr in
+private theorem B_outer_ne {own : Edge ι → Option ι} {i y : ι} (hyi : y ≠ i) :
+    B (outer own i) y = B own y := by
+  ext g
+  simp only [mem_B, outer]
+  by_cases hg : g ∈ U own i
+  · simp only [hg, ↓reduceIte, Option.some.injEq]
+    have := (mem_U.1 hg).1
+    simp only [this, reduceCtorEq, iff_false]
+    exact Ne.symm hyi
+  · simp only [hg, ↓reduceIte]
+    split_ifs with h
+    · simp only [reduceCtorEq, false_iff]
+      rw [h]
+      simpa using Ne.symm hyi
+    · rfl
+
+omit hw hirr in
+private theorem outer_eq_none {own : Edge ι → Option ι} {i : ι} {g : Edge ι} :
+    outer own i g = none ↔ g ∉ U own i ∧ (own g = none ∨ own g = some i) := by
+  simp only [outer]
+  by_cases hg : g ∈ U own i
+  · simp [hg]
+  · simp only [hg, ↓reduceIte, not_false_eq_true, true_and]
+    split_ifs with h <;> simp [h]
+
+-- After an inner step, only agents envied before can be envied, and `a` is not.
+private theorem env_inner {own : Edge ι → Option ι} (hK2 : K2 w own) {a : ι} {e : Edge ι}
+    (he : e ∈ U own a) (hlt : w a (B own a) < w a {e}) {y : ι}
+    (hy : Env w (inner own a e) y) : y ≠ a ∧ Env w own y := by
+  have hnone := (mem_U.1 he).1
+  have hval : ∀ z, w z (B own z) ≤ w z (B (inner own a e) z) := fun z => by
+    by_cases hz : z = a
+    · subst hz
+      rw [B_inner_self]
+      exact hlt.le
+    · rw [B_inner_ne hz hnone]
+  obtain ⟨z, hz⟩ := hy
+  by_cases hya : y = a
+  · exfalso
+    subst hya
+    rw [B_inner_self] at hz
+    have hzy : z ≠ y := by
+      rintro rfl
+      rw [B_inner_self] at hz
+      exact lt_irrefl _ hz
+    rw [B_inner_ne hzy hnone] at hz
+    by_cases hze : z ∈ e.1
+    · exact absurd (hK2 y e he hlt z hze hzy).1 (not_le.2 hz)
+    · have : w z {e} = w z ∅ := by
+        rw [← insert_empty_eq e]
+        exact hirr z e ∅ hze
+      rw [this] at hz
+      exact absurd (hw z (empty_subset _)) (not_le.2 hz)
+  · refine ⟨hya, z, ?_⟩
+    rw [B_inner_ne hya hnone] at hz
+    exact (hval z).trans_lt hz
+
+-- After an outer step from a state with property (2), only agents envied before can be envied,
+-- and `i` is not.
+private theorem env_outer {own : Edge ι → Option ι} (h2 : P2 w own)
+    {i : ι} (hlt : w i (B own i) < w i (U own i)) {y : ι} (hy : Env w (outer own i) y) :
+    y ≠ i ∧ Env w own y := by
+  have hval : ∀ z, w z (B own z) ≤ w z (B (outer own i) z) := fun z => by
+    by_cases hz : z = i
+    · subst hz
+      rw [B_outer_self]
+      exact hlt.le
+    · rw [B_outer_ne hz]
+  obtain ⟨z, hz⟩ := hy
+  by_cases hyi : y = i
+  · exfalso
+    subst hyi
+    rw [B_outer_self] at hz
+    have hzy : z ≠ y := by
+      rintro rfl
+      rw [B_outer_self] at hz
+      exact lt_irrefl _ hz
+    rw [B_outer_ne hzy] at hz
+    set e0 := edgeOf z y hzy
+    have hat : ∀ g ∈ U own y, z ∈ g.1 → g = e0 := fun g hg hzg =>
+      eq_edgeOf hzy hzg (mem_U.1 hg).2
+    rw [w_eq_filter hirr hat] at hz
+    by_cases he0 : e0 ∈ U own y
+    · have hfil : (U own y).filter (· = e0) = {e0} := by
+        ext g
+        simp only [mem_filter, mem_singleton]
+        constructor
+        · exact fun h => h.2
+        · rintro rfl
+          exact ⟨he0, rfl⟩
+      rw [hfil] at hz
+      have := h2 z e0 (mem_U.2 ⟨(mem_U.1 he0).1, by simp [e0, edgeOf]⟩)
+      exact absurd this (not_le.2 hz)
+    · have hfil : (U own y).filter (· = e0) = ∅ := by
+        ext g
+        simp only [mem_filter, notMem_empty, iff_false, not_and]
+        rintro hg rfl
+        exact he0 hg
+      rw [hfil] at hz
+      exact absurd (hw z (empty_subset _)) (not_le.2 hz)
+  · refine ⟨hyi, z, ?_⟩
+    rw [B_outer_ne hyi] at hz
+    exact (hval z).trans_lt hz
 
 end Steps
 
