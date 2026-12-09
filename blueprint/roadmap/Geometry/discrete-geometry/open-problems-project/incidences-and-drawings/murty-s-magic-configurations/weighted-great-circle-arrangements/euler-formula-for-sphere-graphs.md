@@ -8,7 +8,7 @@ Let a finite connected graph with at least one vertex have a crossing-free drawi
 
 ## Remarks
 
-The [straight-line plane version of Euler's formula](../../../../GraphTheory/planar-graphs-and-minors/euler-s-formula-for-connected-plane-graphs.md) concerns a different class of drawings.
+The [straight-line plane version of Euler's formula](../../../../../../GraphTheory/planar-graphs-and-minors/euler-s-formula-for-connected-plane-graphs.md) concerns a different class of drawings.
 
 ## Expansion
 

@@ -4,7 +4,7 @@ Let $P$ be a finite set of $n$ points in the real affine plane, not all on one l
 
 ## Depends on
 
-- [Ordinary lines of a finite planar point set](../../part-04/growth-of-the-number-of-ordinary-lines/ordinary-lines.md)
+- [Ordinary lines of a finite planar point set](../../../../part-04/growth-of-the-number-of-ordinary-lines/ordinary-lines.md)
 
 ## Expansion
 

@@ -4,7 +4,7 @@ A family of great circles on a unit sphere $S$ is **sphere-dual to a failed Fano
 
 ## Depends on
 
-- [Failed Fano configuration](failed-fano-configuration.md)
+- [Failed Fano configuration](../failed-fano-configuration.md)
 - [Point–line duality on the sphere](point-line-duality-on-the-sphere.md)
 
 ## Sources
