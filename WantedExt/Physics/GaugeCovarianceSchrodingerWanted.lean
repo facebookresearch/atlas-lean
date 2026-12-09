@@ -24,9 +24,12 @@ potentials `φ, A` are continuous with continuous first spatial partials of `A`.
 `ψ : ℝ × ℝᵈ → ℂ` and `χ : ℝ × ℝᵈ → ℝ` have continuous first time, first spatial and
 second spatial partials on `I × U`; existence of these derivatives is required explicitly.
 All derivatives are at fixed time or fixed position, using ambient extensions of the fields.
-For `g = exp (i q χ / ℏ)`, `A' = A + ∇χ`, `φ' = φ - ∂ₜχ`, and `ψ' = g ψ`, kinetic
-momentum is covariant, the two Schrödinger equations are equivalent, and density and current
-are unchanged on `I × U`. The transformed potentials retain the stated regularity. When
+For `g = exp (i q χ / ℏ)`, `A' = A + ∇χ`, `φ' = φ - ∂ₜχ`, `ψ' = g ψ`, `D = -iℏ∇ - qA` and
+`D' = -iℏ∇ - qA'`, on `I × U`: the kinetic momentum is covariant, `D'ψ' = g Dψ`; `ψ` solves
+the Schrödinger equation `iℏ ∂ₜψ = (2m)⁻¹ D·Dψ + qφψ`, with
+`D·Dψ = -ℏ²Δψ + iℏq ∇·(Aψ) + iℏq A·∇ψ + q²|A|²ψ`, if and only if `ψ'` solves it with `A'`
+and `φ'`; and the density `|ψ|²` and the current `m⁻¹ Re(ψ̄ Dψ)` are unchanged. The
+transformed potentials retain the stated regularity. When
 `d = 3`, they have the same magnetic field `∇ × A`, with three-dimensional coordinate
 indices transported to `Fin d`. If `φ` also has continuous first spatial partials, `A` has
 a continuous time derivative, and `χ` is jointly `C²` on `I × U`, the electric field
@@ -34,9 +37,11 @@ a continuous time derivative, and `χ` is jointly `C²` on `I × U`, the electri
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
 Vol. III, New Millennium Edition, online edition, California Institute of Technology,
-Sections 21-1 and 21-3, https://www.feynmanlectures.caltech.edu/III_21.html#Ch21-S3.
-The derivative-existence and continuity hypotheses make the source's smooth-field
-conventions explicit. -/
+Sections 21-1 to 21-3, https://www.feynmanlectures.caltech.edu/III_21.html, for the
+Schrödinger equation of a charged particle in the potentials `φ, A` (Eq. (21.3)), the
+probability density and current (Eqs. (21.7), (21.12)) and the two kinds of momentum,
+`-iℏ∇` and `-iℏ∇ - qA` (Eqs. (21.13)–(21.15)). The source does not state the gauge
+transformation or the conclusions above. -/
 public theorem_wanted gauge_covariance_schrodinger {d : ℕ}
     (U : Set (Fin d → ℝ)) (hU : IsOpen U) (I : Set ℝ) (hI : IsOpen I)
     (hInterval : I.OrdConnected) (m ℏ q : ℝ) (hm : 0 < m) (hℏ : 0 < ℏ)
