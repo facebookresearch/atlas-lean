@@ -11,9 +11,13 @@ $G(U^*, s)$ and $J(U^*)$ be as there. Then for every $U \ge 1$ and every $\sigma
 
 $$|J(U^*)| \le c_4 \frac{h^2}{\sqrt U}\Bigl(\Bigl|\log \frac{dM}{U}\Bigr| + 3\Bigr)^4 + c_5 h \sum_{q \in Q_d^{\mathrm{réd}}} a(q)^{-1} + c_6 \frac{h^2}{\sqrt d},$$
 
-with a constant $c_4$ depending only on $M$ (Oesterlé's Proposition 1 gives the value $M/96$), $c_5 = \frac{2\pi^4}{3} M^{3/2}$ and $c_6 = 4\pi^2 e M^{3/2} \sup(2, \log(4M))$.
+with a constant $c_4$ depending only on $M$, $c_5 = \frac{2\pi^4}{3} M^{3/2}$ and $c_6 = 4\pi^2 e M^{3/2} \sup(2, \log(4M))$.
 
 Oesterlé's $J_1$ in (3.4.4) is not the $J_1(U)$ of [the evaluation of $J(U)$](residue-evaluation-of-j-proof/residue-evaluation-of-j.md).
+
+## Remarks
+
+The source's claims beyond the statement above. Oesterlé's Proposition 1 (§3.4, p. 317) gives the value $c_4 = M/96$.
 
 ## Sources
 

@@ -5,7 +5,9 @@ With $d$, $h$, $Q_d^{\mathrm{réd}}$, $a(q)$, $M$, $\gamma$, $U$ and the integra
 
 $$J_1 \le c_4 \frac{h^2}{\sqrt U} \Bigl(\Bigl|\log \frac{dM}{U}\Bigr| + 3\Bigr)^4.$$
 
-Oesterlé's Proposition 1 a) (p. 317) gives the value $c_4 = M/96$.
+## Remarks
+
+The source's claims beyond the statement above. Oesterlé's Proposition 1 a) (p. 317) gives the value $c_4 = M/96$.
 
 ## Sources
 
