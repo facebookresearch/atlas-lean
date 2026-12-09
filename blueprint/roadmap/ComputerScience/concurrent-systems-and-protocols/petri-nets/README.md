@@ -31,3 +31,4 @@ Place/transition Petri nets and vector addition systems: reachability, boundedne
 - [Fire? eq some iff](fire-eq-some-iff.md)
 - [Run? append](run-append.md)
 - [Run? eq some iff](run-eq-some-iff.md)
+- [Upward-closed sets of markings are determined by their minimal elements](upward-closed-eq-iff-minimal.md)
