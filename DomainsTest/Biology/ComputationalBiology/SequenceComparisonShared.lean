@@ -39,4 +39,17 @@ example (h : IIDLetters P Z) :
     iIndepFun (fun a => Z (Sum.map Nat.succ Nat.succ a)) P :=
   h.indep
 
+/- `IIDLetters` is satisfiable: under the Dirac measure on the one-point space `Unit`, the two
+letter sequences that are constantly `()` are measurable, independent and identically
+distributed. -/
+example : IIDLetters (Measure.dirac ()) (fun (_ : ℕ ⊕ ℕ) (_ : Unit) => ()) where
+  measurable _ := measurable_const
+  indep := by
+    classical
+    rw [iIndepFun_iff_measure_inter_preimage_eq_mul]
+    intro S sets _
+    simp only [Measure.dirac_apply, Set.indicator_apply, Set.mem_iInter, Set.mem_preimage,
+      Pi.one_apply, Finset.prod_boole]
+  identDistrib _ := IdentDistrib.refl aemeasurable_const
+
 end DomainsTest.Biology.ComputationalBiology.SequenceComparisonShared
