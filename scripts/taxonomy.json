@@ -25622,7 +25622,7 @@
   "WantedExt/Biology/AhoTreeCharacterizationWanted": {"to": "Biology/phylogenetics", "title": "Best match graphs and orthology"},
   "WantedExt/Biology/AirFingerPropagationWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/AlleeTwoPatchAttractorsWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
-  "WantedExt/Biology/AlleleCountMomentsWanted": {"to": "Biology/statistical-genetics", "title": "Gene constraint scores (pLI and LOEUF)"},
+  "Domains/Biology/StatisticalGenetics/AlleleCountMoments": {"to": "Biology/statistical-genetics", "title": "Gene constraint scores (pLI and LOEUF)"},
   "WantedExt/Biology/AlphaHelixWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Protein secondary structure"},
   "WantedExt/Biology/AncestralInitiationGraphWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection drives and polygenic adaptation"},
   "WantedExt/Biology/AncestralSelectionGraphWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Selection duality and general one-dimensional diffusions"},

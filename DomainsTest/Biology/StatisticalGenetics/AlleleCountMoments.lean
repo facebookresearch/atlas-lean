@@ -7,12 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.AlleleCountMoments
+import Domains.Biology.StatisticalGenetics.AlleleCountMoments
 
 /-!
 # A heterogeneous mutation-rate prior
 
-`DomainsTest.Biology.AlleleCountMoments.two_point_prior_moments` specializes
+`DomainsTest.Biology.StatisticalGenetics.AlleleCountMoments.two_point_prior_moments` specializes
 `WantedExt.Biology.AlleleCountMomentsWanted.allele_count_moments_mutation_rate_inflation`
 to two equally likely mutation rates, zero and two. With two sampled chromosomes,
 effective population size and selection coefficient one, and inflation factor
@@ -21,7 +21,7 @@ and variance are six and forty-five.
 
 ## Main results
 
-`DomainsTest.Biology.AlleleCountMoments.two_point_prior_moments` checks both
+`DomainsTest.Biology.StatisticalGenetics.AlleleCountMoments.two_point_prior_moments` checks both
 count laws and finite second moments with positive mutation-rate heterogeneity.
 
 ## References
@@ -31,7 +31,7 @@ expansions in spermatogonia", Nature (2025), Methods, equations (7)–(9),
 https://doi.org/10.1038/s41586-025-09579-7.
 -/
 
-namespace DomainsTest.Biology.AlleleCountMoments
+namespace DomainsTest.Biology.StatisticalGenetics.AlleleCountMoments
 
 open MeasureTheory ProbabilityTheory
 open WantedExt.Biology.AlleleCountMomentsWanted
@@ -82,4 +82,4 @@ private theorem two_point_prior_moments
   norm_num [mutation_prior_mean, mutation_prior_variance, balanceMean] at h
   exact h
 
-end DomainsTest.Biology.AlleleCountMoments
+end DomainsTest.Biology.StatisticalGenetics.AlleleCountMoments
