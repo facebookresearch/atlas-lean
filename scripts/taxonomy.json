@@ -31763,7 +31763,7 @@
   "WantedExt/Biology/LatentGrangerDevianceWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/LocalAncestryHeritabilityWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/LocalGeneticCorrelationWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Imputation of association summary statistics"},
-  "WantedExt/Biology/MarkovBlanketUniquenessWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
+  "Domains/Biology/StatisticalGenetics/AssociationTests/MarkovBlanketUniqueness": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/MeanRevertingTreatmentWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Stochastic optimal treatment in the SIR model"},
   "WantedExt/Biology/MinimalPhenotypePerturbationWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Minimal perturbation of asynchronous Boolean networks", "folder": "minimal-perturbation-of-asynchronous-boolean-networks"},
   "WantedExt/Biology/PairwiseRegionalMixtureWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Multi-trait and cross-population association"},
