@@ -16,15 +16,6 @@ Example. For the one-dimensional harmonic-oscillator model, take $\kappa,T,k_B>0
 
 The estimator assumes exact independent samples from $\mu$.
 
-## Expansion
-
-Proof prerequisites:
-
-- [Expectation of a sample mean with a common mean](../../../Probability/laws-of-large-numbers/variance-of-the-sample-mean/integral-sample-mean.md)
-- [Variance of the sample mean of i.i.d. samples](../../../Probability/laws-of-large-numbers/variance-of-the-sample-mean/variance-sample-mean-of-iid.md)
-- [Chebyshev's inequality](../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
-- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
-
 ## Sources
 
 - N. Metropolis and S. Ulam, "The Monte Carlo Method", *Journal of the American Statistical Association* 44 (1949), 335–341. [doi:10.1080/01621459.1949.10483310](https://doi.org/10.1080/01621459.1949.10483310)

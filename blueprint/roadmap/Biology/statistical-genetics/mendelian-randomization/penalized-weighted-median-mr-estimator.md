@@ -19,16 +19,6 @@ whose denominator is positive, and the **penalized weighted median estimator** i
 with the weights $w_j^{\mathrm{pen}}$. Variants with $q_j \ge 0.05$ keep their relative weight, while
 heterogeneous outliers are downweighted continuously toward zero.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Ratio estimate of a single SNP](ratio-estimate.md)
-- [Inverse-variance weight of a ratio estimate](ivw-weight.md)
-- [Inverse-variance-weighted estimator](ivw.md)
-- [Weighted median Mendelian randomization estimator](weighted-median-mr-estimator.md)
-- [Chi-square distribution](../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
-
 ## Sources
 
 - J. Bowden, G. Davey Smith, P. C. Haycock, and S. Burgess, "Consistent Estimation in Mendelian Randomization with Some Invalid Instruments Using a Weighted Median Estimator", Genetic Epidemiology 40 (2016), 304–314, <https://doi.org/10.1002/gepi.21965> (PMC4849733). (Section "Penalized Weighted Median Estimator".)

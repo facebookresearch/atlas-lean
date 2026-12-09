@@ -12,12 +12,6 @@ Here “no” means known to be event-free through $h$, not known never to have 
 
 An event exactly at $h$ is included. Censoring exactly at $h$ under the stated tie convention means $T>C=h$, so the endpoint is known. Earlier censoring only gives $T>C$; it does not decide whether $T\le h$. With $h=3$, censoring at 2 and censoring at 4 are therefore different observations even though both records have the same event flag. No independence assumption is needed to classify what was observed.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Observation map of right-censored times](../../../../Probability/nonparametric-survival/survival-regression-and-large-sample-theory/identifiability-under-censoring/censored-obs-map.md)
-
 ## Sources
 
 - Penn State, [STAT 509 §5.2, “Special Considerations for Event Times”](https://online.stat.psu.edu/stat509/lesson/5/5.2), on what is known up to censoring and the follow-up time and indicator that must be recorded.
