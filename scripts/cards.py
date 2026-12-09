@@ -12,7 +12,7 @@ paragraph) or a result card (a theorem worth naming or citing). It is a folder b
 folder page's annotation carries a card record, `extensions["org.atlas-wiki"]["card"]`; its statement pages are
 the pages of that folder, and one of them is its main statement. The folder page credits no declaration, so
 Autoform's counts, readiness and work list are unchanged: the statement pages stay the formal layer.
-docs/cards.md gives the format, the identity rules and the meaning of the derived data.
+docs/graph/cards.md gives the format, the identity rules and the meaning of the derived data.
 
 The derived data is a build output, never committed. `uses` joins two cards when a statement of one depends on a
 statement of the other and keeps every such dependency as a typed witness; it may contain cycles, which are
@@ -42,7 +42,7 @@ The wiki job runs rollup the same way before render, for the card data the site 
 rollup removes its output first and writes it, whole, only once the check passed, so an error leaves no card data.
 
 The move ledger is the frozen scripts/card-moves.jsonl, then the fragments of scripts/card-moves.d/, one per change,
-read as one logical ledger (scripts/card_moves.py, docs/cards.md#move-ledger). moves checks it on its own, with
+read as one logical ledger (scripts/card_moves.py, docs/graph/cards.md#move-ledger). moves checks it on its own, with
 check_moves: the rules among its rows that need no other file, card_moves.check's, which the required check of every
 change runs alone (`python scripts/card_moves.py check`), then each chain against the annotations and the roadmap as
 checked out, with no card or dependency check, so the site's redirects do not wait for the cards. Without --base it
@@ -59,7 +59,7 @@ statement, ends at, by id, with its kind and node, each at an address the site c
 checkout. The helpers that write the ledger's fragments are scripts/card_moves.py's (`new-moves`).
 
 A planned statement page may record its counterparts under `extensions["org.atlas-wiki"]["counterpart"]`
-(docs/cards.md#counterparts): check verifies their form and their place, a live statement page Autoform reads whose
+(docs/graph/cards.md#counterparts): check verifies their form and their place, a live statement page Autoform reads whose
 own row links no Lean declaration; they are data only, and nothing else here reads them.
 """
 
@@ -130,7 +130,7 @@ MOVES = "card-moves.jsonl"
 # The move ledger's two parts, by path in the repository: the frozen file and the folder of fragments, one per change,
 # read after it (scripts/card_moves.py).
 FROZEN, FRAGMENTS = card_moves.FROZEN, card_moves.FRAGMENTS
-# A planned page's counterparts (docs/cards.md#counterparts): each record names one declaration, of Mathlib or of
+# A planned page's counterparts (docs/graph/cards.md#counterparts): each record names one declaration, of Mathlib or of
 # the project, says how it compares with the page's statement, and may list the other declarations a combination
 # takes.
 LIBRARIES = ("mathlib", "atlas")
@@ -574,7 +574,7 @@ def counterpart_pages(annotations: dict[Path, dict]) -> list[Path]:
 
 
 def counterpart_problems(annotations: dict[Path, dict], committed: dict[Path, dict]) -> list[str]:
-    """What is wrong with the counterparts the rows record (docs/cards.md#counterparts): a counterpart belongs to a
+    """What is wrong with the counterparts the rows record (docs/graph/cards.md#counterparts): a counterpart belongs to a
     planned statement page, one whose row links no Lean declaration (lean_linked), as checked out and as committed,
     since lean-facts may drop a committed link; it has the form counterpart_shape gives; and the links folder's
     defaults give none, anywhere under their `org.atlas-wiki` extension, a card record included, as they would give
@@ -677,13 +677,13 @@ def check_record(card: Card, by_id: dict[str, Path], annotations: dict[Path, dic
     errors += [f"unknown card key `{key}`" for key in sorted(set(record) - RECORD_KEYS - {"counterpart"})]
     if "counterpart" in record:
         errors.append("a card records no counterpart; a counterpart belongs on a planned statement page's "
-                      "annotation (docs/cards.md#counterparts)")
+                      "annotation (docs/graph/cards.md#counterparts)")
     errors += [f"the card record has no `{key}`" for key in REQUIRED if key not in record]
     for key, allowed in (("kind", KINDS), ("importance", IMPORTANCE), ("level", LEVELS)):
         if key in record and record[key] not in allowed:
             errors.append(f"`{key}` is {record[key]!r}; expected one of {', '.join(allowed)}")
     if not (isinstance(card.id, str) and ARTICLE_ID.fullmatch(card.id)):
-        errors.append("the card's annotation needs an `id`, `af_` and 24 lowercase hex digits (docs/BLUEPRINT.md, "
+        errors.append("the card's annotation needs an `id`, `af_` and 24 lowercase hex digits (docs/graph/rules.md, "
                       "What the tools own)")
     for key in ("object", "kind", "status"):
         if key in card.annotation:

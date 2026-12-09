@@ -946,7 +946,7 @@ def missing_folders(folders: dict[tuple[str, str], str], has_folder_page, is_car
     """The folders the placements name (*folders*, topic_folders) that are no existing folder right in their field: a
     placement names only a folder an editor made, `<to>/<folder>/` with its folder page, never one within a part
     (*has_folder_page* telling whether a folder, by path from the roadmap, has its README.md, tracked), nor a card
-    (*is_card*), which holds only the statements its editors place in it (docs/cards.md)."""
+    (*is_card*), which holds only the statements its editors place in it (docs/graph/cards.md)."""
     problems = []
     for (to, title), folder in sorted(folders.items()):
         if not has_folder_page(f"{to}/{folder}"):

@@ -41,7 +41,7 @@ these files, each by its own rule, and refuses every other conflict:
   an item it appends to a page that is not simple or cannot list, a part list it cannot refresh, or a copied line it
   replaces.
 
-The last two need Autoform, installed as docs/BLUEPRINT.md says; without it such a conflict is refused. Each step is
+The last two need Autoform, installed as docs/infra/website.md says; without it such a conflict is refused. Each step is
 judged only by the files it writes: what the earlier steps wrote is committed to a scratch commit, never kept, before
 the next step runs.
 
@@ -1280,7 +1280,7 @@ def checks(sandbox: Sandbox, skip: bool) -> list[dict]:
           sandbox.command("run", "check_formal_math_sync", "--root", str(worktree), "--base", main),
           sandbox.missing("check_formal_math_sync"))
     autoform = autoform_command(sandbox.env()["PATH"])
-    no_autoform = "" if autoform else "Autoform is not installed here (docs/BLUEPRINT.md installs it)"
+    no_autoform = "" if autoform else "Autoform is not installed here (docs/infra/website.md installs it)"
     # CI checks the graph on a checkout without the archived v1/, whose declarations would otherwise read as second
     # definitions; it is moved aside for this check alone.
     aside = worktree.parent / "aside"
@@ -1422,7 +1422,7 @@ def resolve(repo: Repo, head_ref: str, main_ref: str, *, commit: bool, branch: s
                                                      if old.get(key) != ours.get(key)}
         if (jobs or WIKI_SYNC in writes) and not autoform_available():
             raise Refusal("regenerating scripts/wiki-sync.json or a folder page needs Autoform, installed as "
-                          "docs/BLUEPRINT.md says; it is not importable here")
+                          "docs/infra/website.md says; it is not importable here")
         if (jobs or WIKI_SYNC in writes) and "scripts/sync_wiki.py" not in pinned:
             raise Refusal("regenerating scripts/wiki-sync.json or a folder page needs main's scripts/sync_wiki.py")
         if (rerecord or "provenance" in by_kind) and "scripts/check_formal_math_sync.py" not in pinned:

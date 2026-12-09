@@ -7,7 +7,7 @@ and the Lean declarations its pages credit, in seconds rather than the hours of 
 It checks only what the change from REV to HEAD (or --head) touches, as `git diff -M --name-status` lists it, and,
 like graph_batch.math_issues, reports only what the change introduces: what the base already had is left out. It
 reads both commits from Git's objects alone, as data, and never checks one out or runs anything of it, so a trusted
-checkout of main can check a pull request's merge commit (docs/BLUEPRINT.md, Checking a pull request's pages). It
+checkout of main can check a pull request's merge commit (docs/infra/website.md, Checking a pull request's pages). It
 never fetches a missing object either: it refuses a partial clone (`--filter=blob:none`) before reading anything, and
 exits 2, as it needs a clone that has the blobs of both commits; it runs git with lazy fetching off besides.
 --files keeps only the changed paths it lists, by their path from the repository's root, and the findings about them;
@@ -48,7 +48,7 @@ Warnings: a page or folder the change adds that its folder page does not list; a
 longer than the 48 characters of a title's slug or holds a character that is not ASCII, or that is its title's slug
 but for generate_wiki.slugify's cut at 48 characters or the letters that are not ASCII, which slugify drops, so that
 the tools would name the topic otherwise (slugify is mirrored, not imported: nothing of folder layout is); a card the
-change touches whose folder breaks the card rules that need no build (docs/cards.md: 1 to 24 statement pages and no
+change touches whose folder breaks the card rules that need no build (docs/graph/cards.md: 1 to 24 statement pages and no
 subfolder, its main statement one of them and first under `## Statements`, which lists each once, and no dependency
 section); a `_defaults.json` that differs from this checkout's; a changed page over 250 KB, or with a paragraph longer
 than 20,000 characters or with more than 3,000 links, which it does not read, nor such a page that may link to what
@@ -122,7 +122,7 @@ ROADMAP = "blueprint/roadmap/"
 LINKS = "blueprint/links/"
 DEFAULTS = LINKS + "_defaults.json"
 SCHEMA = "atlas-check-pages/v1"
-# The libraries the explorer shows (docs/BLUEPRINT.md): the Lean files whose declarations pages credit.
+# The libraries the explorer shows (docs/graph/rules.md): the Lean files whose declarations pages credit.
 LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
 REGULAR = ("100644", "100755")
 SYMLINK = "120000"
@@ -145,7 +145,7 @@ ARTICLE_ID = re.compile(r"af_[0-9a-f]{24}")
 OWN = "org.atlas-wiki"
 # The kinds a page with no Lean link may record (sync_wiki.KINDS); such a page is boxed on its folder's page.
 KINDS = frozenset({"theorem", "lemma", "def", "abbrev", "instance", "structure", "class", "inductive", "opaque"})
-# generate_wiki.slugify's cut, and Autoform's `overfull-container` limit on a card's statements (docs/cards.md).
+# generate_wiki.slugify's cut, and Autoform's `overfull-container` limit on a card's statements (docs/graph/cards.md).
 SLUG_LIMIT = 48
 CARD_LIMIT = 24
 CARD_FORBIDDEN = ("depends on", "proof depends on", "informally uses")
@@ -1571,7 +1571,7 @@ class Check:
                         after_lines.update({path: wider_lines[path] for path in (wider[name][0], wider[name][4][0])})
         for name, (new_path, new_line, private, _keyword, _target) in sorted(after.items()):
             # The page the next graph-sync batch writes from a docstring the change adds or edits fails the site's
-            # check, or shows math as typed, as that batch's make warns or stops (docs/BLUEPRINT.md, Graph-sync
+            # check, or shows math as typed, as that batch's make warns or stops (docs/graph/maintaining.md, Graph-sync
             # batches): said here, at the Lean pull request that writes it.
             text = docstring(after_lines[new_path], new_line)
             if private or not text or "$" not in text:
@@ -1717,7 +1717,7 @@ class Check:
         self.check_cards()
 
     def check_cards(self) -> None:
-        """The card rules that need no build (docs/cards.md), on each card the change touches; a warning the base's
+        """The card rules that need no build (docs/graph/cards.md), on each card the change touches; a warning the base's
         version of the card already raised is left out, as every check leaves out what the base had."""
         folders = set()
         for path in [*self.changed_pages, *self.removed_pages]:
@@ -1952,7 +1952,7 @@ def without_proofs(text: str, data: bool = False) -> str:
 
 
 def card_warnings(side: Side, folder: str) -> list[str]:
-    """What the card rules that need no build (docs/cards.md) say of the card *folder* at *side*: nothing when it is
+    """What the card rules that need no build (docs/graph/cards.md) say of the card *folder* at *side*: nothing when it is
     no card there (its folder page's row carries no card record)."""
     readme = f"{folder}/README.md"
     row = side.row_of(readme) if side.is_file(readme) else None

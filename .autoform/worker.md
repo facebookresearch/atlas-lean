@@ -17,7 +17,8 @@ rules are ATLAS's own, as upstream `main` has them: [CONTRIBUTING.md](../CONTRIB
 [docs/contributing/working.md](../docs/contributing/working.md),
 [docs/contributing/graph-in-pull-requests.md](../docs/contributing/graph-in-pull-requests.md),
 [docs/contributing/reviewing.md](../docs/contributing/reviewing.md),
-[docs/BLUEPRINT.md](../docs/BLUEPRINT.md),
+[docs/graph/rules.md](../docs/graph/rules.md),
+[docs/graph/maintaining.md](../docs/graph/maintaining.md),
 [WantedExt/README.md](../WantedExt/README.md) and the skills in
 `.agents/skills/`. In a review, read the copies your prompt holds, never the
 pull request's. This file adds only what working under the worker changes.

@@ -1375,7 +1375,7 @@ class LeanFacts(Vault):
                                          extensions={"org.autoform": {"not_ready": True}}))
 
     def test_a_held_page_takes_the_kind_of_the_declaration_it_holds_back(self) -> None:
-        # A held page is a statement not yet in Lean (docs/BLUEPRINT.md, Writing pages): it takes the kind its
+        # A held page is a statement not yet in Lean (docs/graph/rules.md, Writing pages): it takes the kind its
         # declaration would give a linked page, and no status. It keeps the prerequisites it records and is no other
         # page's Lean target.
         (self.tmp / "Ext").mkdir()
@@ -1894,7 +1894,7 @@ class Declarations(Vault):
         self.assertEqual(len(set(added + ["af_000000000000000000000001"])), 3)
 
     def test_a_new_page_never_joins_a_card(self) -> None:
-        # A card holds only the statements its editors placed in it (docs/cards.md): a new declaration whose module's
+        # A card holds only the statements its editors placed in it (docs/graph/cards.md): a new declaration whose module's
         # pages sit in a card goes beside the card, and the run lists it for an editor.
         self.page("Algebra/README.md", "# Algebra\n\n- [Groups](groups/README.md)\n")
         self.page("Algebra/groups/README.md", "# Groups\n\nProse.\n\n- [Orders](orders/README.md)\n")
@@ -1919,7 +1919,7 @@ class Declarations(Vault):
         self.assertNotIn("New", (wiki.ROADMAP / "Algebra/groups/orders/README.md").read_text())
 
     def card_beside_a_folder(self) -> None:
-        """Algebra/groups holds a page of module Groups and the card orders (docs/cards.md)."""
+        """Algebra/groups holds a page of module Groups and the card orders (docs/graph/cards.md)."""
         self.page("Algebra/README.md", "# Algebra\n\n- [Groups](groups/README.md)\n")
         self.page("Algebra/groups/README.md", "# Groups\n\nProse.\n\n- [G](g.md)\n- [Orders](orders/README.md)\n")
         self.page("Algebra/groups/g.md", "# G\n\nText.\n")
@@ -2020,7 +2020,7 @@ class Declarations(Vault):
 
     def test_a_new_page_takes_no_address_a_retired_statement_had(self) -> None:
         # An expansion retired the statement page Algebra/groups/gone, whose address keeps leading to what replaced it
-        # (docs/cards.md#move-ledger): a new declaration's page takes another name.
+        # (docs/graph/cards.md#move-ledger): a new declaration's page takes another name.
         self.card_beside_a_folder()
         (wiki.ROOT / "scripts").mkdir(exist_ok=True)
         (wiki.ROOT / "scripts" / "card-moves.jsonl").write_text(json.dumps(
@@ -2035,7 +2035,7 @@ class Declarations(Vault):
         self.assertFalse((wiki.ROADMAP / "Algebra/groups/gone.md").exists())
 
     def test_a_fragment_s_addresses_are_retired_too(self) -> None:
-        # The logical ledger: the frozen file's rows, then each fragment's (docs/cards.md#move-ledger). A new
+        # The logical ledger: the frozen file's rows, then each fragment's (docs/graph/cards.md#move-ledger). A new
         # declaration's page takes no address a fragment records, and a ledger that cannot be read is no empty one.
         self.card_beside_a_folder()
         scripts = wiki.ROOT / "scripts"
@@ -3724,7 +3724,7 @@ class UnindexedDeclarations(Vault):
 
 class ArticleIds(Vault):
     """`ids` gives each annotation without an id a fresh one and changes no other byte (What the tools own, in
-    docs/BLUEPRINT.md)."""
+    docs/graph/rules.md)."""
 
     def links(self, name: str, text: str) -> Path:
         sync.LINKS.mkdir(parents=True, exist_ok=True)
@@ -6358,7 +6358,7 @@ class CleanCheckout(Vault):
 
 class CommittedAnnotations(unittest.TestCase):
     def test_every_annotation_has_an_id_of_its_own(self) -> None:
-        # What the tools own (docs/BLUEPRINT.md): declarations gives an id to each annotation it adds, and ids to
+        # What the tools own (docs/graph/rules.md): declarations gives an id to each annotation it adds, and ids to
         # any other row.
         without, problems = sync.apply_ids(write=False)
         self.assertEqual(problems, [])
@@ -6366,7 +6366,7 @@ class CommittedAnnotations(unittest.TestCase):
                                           "`python scripts/sync_wiki.py ids` gives them theirs")
 
     def test_every_kind_a_page_records_is_one_lean_facts_takes(self) -> None:
-        # Writing pages (docs/BLUEPRINT.md): a page with no Lean link records one of the kinds lean-facts gives, which
+        # Writing pages (docs/graph/rules.md): a page with no Lean link records one of the kinds lean-facts gives, which
         # lean-facts refuses otherwise (kind_problems); with the index, it also checks the kinds held pages record.
         self.assertEqual(sync.kind_problems(sync.read_annotations()), [])
 

@@ -15,7 +15,7 @@ and [why](graph-in-pull-requests.md#why-lean-and-graph-pull-requests-are-split))
 - **A graph pull request** changes the wiki: `blueprint/`,
   `scripts/taxonomy.json`, `scripts/wiki-sync.json`, the card move ledger and
   `scripts/mathgraph-map.jsonl`. It changes Lean only as the
-  [graph rules](../BLUEPRINT.md#graph-rules) allow, and runs the sync for its
+  [graph rules](../graph/rules.md) allow, and runs the sync for its
   own declarations. A pull request that changes both Lean and pages otherwise
   is a graph pull request in full; split it when you can.
 - **What stays coupled:** a Lean pull request updates, in the same pull
@@ -85,7 +85,7 @@ branch, and its limits.
 ## Graph PRs
 
 A graph PR changes the ATLAS wiki; its content follows the
-[graph rules](../BLUEPRINT.md#graph-rules). A Lean pull request's coupled
+[graph rules](../graph/rules.md). A Lean pull request's coupled
 edits and a graph-sync batch don't make a pull request one: neither needs an
 issue, but both need a code owner's approval. A graph PR:
 
@@ -93,7 +93,7 @@ issue, but both need a code owner's approval. A graph PR:
   `Part of #…`), unless its only wiki changes are the sync's.
 - **Changes no Lean outside `WantedExt`** when it is an expansion.
 - **Leaves what the tools own alone**
-  ([What the tools own](../BLUEPRINT.md#what-the-tools-own)).
+  ([What the tools own](../graph/rules.md#what-the-tools-own)).
 - **Has a code owner's approval after its last push.** Codex review is
   retired; [How PRs merge](../infra/merging.md#how-prs-merge) says which other
   approval it needs.

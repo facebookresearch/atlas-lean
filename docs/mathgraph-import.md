@@ -4,9 +4,9 @@
 Jack McCarthy's mathgraph, a graph of textbook results with statements, proof
 sketches, sources and prerequisites. This release imports two kinds of page:
 planned pages, which state a result and record their own prerequisites
-([Writing pages](BLUEPRINT.md#writing-pages)), and pages credited to one Mathlib
+([Writing pages](graph/rules.md#writing-pages)), and pages credited to one Mathlib
 declaration, in the format of
-[Mathlib-credited pages](BLUEPRINT.md#mathlib-credited-pages). Records that a
+[Mathlib-credited pages](graph/maintaining.md#mathlib-credited-pages). Records that a
 result is already an existing page are left to a later release.
 
 Besides the repository, the importer reads one file, a reviewed manifest, in
@@ -14,12 +14,12 @@ which each row authorises one page. It never reads mathgraph itself, matcher
 outputs, review candidates or any other private record: the manifest is built
 from them elsewhere, and reviewed, before it is applied. A PR made with the
 importer is a graph PR ([CONTRIBUTING.md](contributing/working.md#graph-prs)),
-reviewed against the [graph rules](BLUEPRINT.md#graph-rules).
+reviewed against the [graph rules](graph/rules.md).
 
 ## Running it
 
 Use the Python environment of
-[BLUEPRINT.md](BLUEPRINT.md#local-environment-and-tests), on a clean worktree of
+[Local environment and tests](infra/website.md#local-environment-and-tests), on a clean worktree of
 the PR's base. Run it on a case-sensitive filesystem, as on Linux: elsewhere a
 `page_dir` that differs from an existing folder only in case would name that
 folder, which the importer checks for the subject folder alone. The importer
@@ -149,7 +149,7 @@ mathgraph's, with the small edits a review asks for.
   sketch, no `depends`, no `pending` and no `prose_missing`, and `not_ready` is
   false: its page states what the declaration states and has no dependency
   section, as the build derives its edges
-  ([Mathlib-credited pages](BLUEPRINT.md#mathlib-credited-pages)). A planned row
+  ([Mathlib-credited pages](graph/maintaining.md#mathlib-credited-pages)). A planned row
   may depend on a `mathlib` row's page, as on any other row's.
 - `statement_sha256` and `sketch_sha256` are the SHA-256s of the page's own
   `statement` and `sketch` (of the empty string when `sketch` is null), which
@@ -305,7 +305,7 @@ Beyond the schema, the importer checks that:
   or an existing statement page whose statement and annotation row have the
   digests `target_statement_sha256` and `target_annotation_sha256`, which has
   one annotation row, and which is not held back, and so unlinked
-  ([Maintaining articles](BLUEPRINT.md#maintaining-articles)); a folder page,
+  ([Maintaining the graph](graph/maintaining.md)); a folder page,
   a page with no annotation or more than one, a target named twice and the row
   itself are refused;
 - a `pending` key is not the row's own and is listed once, which the map checks
@@ -335,7 +335,7 @@ Beyond the schema, the importer checks that:
   `lean-facts` and fails the job, until the row names the right one; a
   declaration the build does not find, or finds to be this project's, only
   unlinks the page, with a warning
-  ([Mathlib-credited pages](BLUEPRINT.md#mathlib-credited-pages));
+  ([Mathlib-credited pages](graph/maintaining.md#mathlib-credited-pages));
 - no string holds a reference the Public references check reports
   ([CONTRIBUTING.md](contributing/working.md#public-references)), read as file
   contents and, for keys, stems, folders and targets, also as file names; no
@@ -393,7 +393,7 @@ with a sketch, `## Expansion` only when a prerequisite is pending, and
 section claims a page has no prerequisite. A definition has no proof sections.
 `## Expansion` holds `prose_missing`, written to say what a good expansion of
 the node contains, as a page still to expand does ([Nodes still to
-expand](BLUEPRINT.md#nodes-still-to-expand)); being a section of its own, it
+expand](graph/rules.md#nodes-still-to-expand)); being a section of its own, it
 stays out of the statement, and so out of the theorem box. A link is titled as
 its target: its row's title, or the heading of its page, else its file name. No
 page gets `## Informally uses`.
@@ -420,7 +420,7 @@ against `scripts/taxonomy.json` as the worktree has it:
    defines.
 
 A page is never placed in a card or in a folder below one
-([Cards](BLUEPRINT.md#cards)): the importer refuses such a row, where the sync
+([Cards](graph/rules.md#cards)): the importer refuses such a row, where the sync
 would put the page beside the card for an editor to place.
 
 A folder the importer makes gets a folder page as `generate_wiki` writes one:
@@ -466,8 +466,7 @@ taken.
 `sync_wiki.add_to_listing` lists each new page and folder on the page of the
 existing folder it goes in: a folder after the folders the page lists, a page at
 the end of the page's own list. On a folder page that the sync only appends to,
-one that is not simple ([Maintaining
-articles](BLUEPRINT.md#maintaining-articles)), the item goes right after the
+one that is not simple ([Maintaining the graph](graph/maintaining.md)), the item goes right after the
 page's own list, when the page renders as meant there by the check the sync
 applies to its own edits, and the plan lists it as a "fallback insertion on a
 non-simple folder page". A folder page split into parts copies each part's list
@@ -499,11 +498,11 @@ folder's defaults (`_defaults.json`) applied. A page's row has:
 - `extensions.org.atlas-wiki.seed`: the row's seed, `{source, node, revision}`;
 - for a page with a pending prerequisite, `extensions.org.atlas-wiki.pending`,
   the row's `pending` list, and `extensions.org.autoform.not_ready: true`
-  ([Nodes still to expand](BLUEPRINT.md#nodes-still-to-expand)).
+  ([Nodes still to expand](graph/rules.md#nodes-still-to-expand)).
 - for a `mathlib` row, `object`: one Lean link to Mathlib's repository,
   `https://github.com/leanprover-community/mathlib4`, whose `location` is the
   row's `declaration` and `module`; and `extensions.org.autoform.mathlib: true`,
-  as [Mathlib-credited pages](BLUEPRINT.md#mathlib-credited-pages) specifies.
+  as [Mathlib-credited pages](graph/maintaining.md#mathlib-credited-pages) specifies.
 
 No row gets a `kind` or a `status`, which the tools own, and only a `mathlib`
 row's page gets an `object`. A folder page's row has its `id`, the same digest
@@ -656,11 +655,11 @@ Blueprint Pages runs `--check-map` right after the wiki tests: on a pull request
 that changes one of the paths that let its build run, the map among them, with
 the base commit as `--base`, and on its runs of `main` without. Blueprint Pages
 is not a required check
-([GitHub Actions and publication](BLUEPRINT.md#github-actions-and-publication)):
+([GitHub Actions and publication](infra/website.md#github-actions-and-publication)):
 it reports a map that fails these checks, but does not by itself stop a merge.
 
 Content PRs add lines to it, so it is a graph file: the
-[graph rules](BLUEPRINT.md#graph-rules) and `docs/contributing/reviewing.md`
+[graph rules](graph/rules.md) and `docs/contributing/reviewing.md`
 list it with the graph paths, a pull request that changes it runs Blueprint
 Pages, and
 `.github/CODEOWNERS` gives it the owners of the wiki tooling.
@@ -691,7 +690,7 @@ checks.
   states.
 - **Statuses are not exported.** mathgraph's kinds, tiers and verdicts never
   become annotation facts: a page the importer writes has no kind or status
-  ([What the tools own](BLUEPRINT.md#what-the-tools-own)).
+  ([What the tools own](graph/rules.md#what-the-tools-own)).
 - **Dependencies on exact identities only.** A planned page is imported with
   dependencies on another row's page, or on an existing page whose statement and
   annotation are the ones reviewed. A result an existing page covers only by
@@ -710,13 +709,13 @@ checks.
   editor who links a prerequisite under `## Depends on` or `## Proof depends on`
   removes its entry in the same change, and `## Expansion` and `not_ready` with
   the last entry; an expansion that replaces the page follows
-  [Nodes still to expand](BLUEPRINT.md#nodes-still-to-expand). No tool makes or
+  [Nodes still to expand](graph/rules.md#nodes-still-to-expand). No tool makes or
   checks either edit; each is reviewed like any page edit.
 - **Sources at book level unless verified.** A source names a work at book
   level: authors, title, edition, publisher and year. A chapter, section,
   theorem or page number appears only once it has been checked against that
   edition, as for any planned page
-  ([Writing pages](BLUEPRINT.md#writing-pages), "Be unambiguous").
+  ([Writing pages](graph/rules.md#writing-pages), "Be unambiguous").
 - **No `## Informally uses`.** mathgraph's proof routes are sketches, not the
   cited source's proof: they become `## Proof sketch` prose and the planned
   page's own dependency sections.
