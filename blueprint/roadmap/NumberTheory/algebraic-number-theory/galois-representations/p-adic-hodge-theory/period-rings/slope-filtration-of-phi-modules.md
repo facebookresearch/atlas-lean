@@ -9,16 +9,6 @@ Let $k$ be a perfect field of characteristic $p$, $W = W(k)$, $K_0 = W[1/p]$, an
 
 The filtration $(D^\mu)$ is the slope filtration of $D$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Weakly admissible filtered (φ, N)-modules](../weakly-admissible-filtered-phi-n-modules.md), for $\varphi$-modules over $K_0$ (the case $N = 0$)
-
-Proof prerequisites:
-
-- lattice arguments only: two $W$-lattices $M$, $M'$ satisfy $p^k M \subseteq M'$ for some $k$ (item 1), $\bigcap_{0 \le j < k} \varphi_{h,d}^j(M)$ is a lattice with the same $M_{kh,kd}$ as $M_{h,d}$ (item 1), a finitely generated $W$-submodule of $D$ extends to a lattice (item 2), and $p^{d_2} M \subseteq \varphi(M) \subseteq p^{d_1} M$ for some $d_1, d_2$ (item 3); item 4 follows from item 2
-
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §8.2.2, the definitions of $\varphi_{h,d}$, $M_{h,d}$ and $D^\mu$ before Proposition 8.27, and Proposition 8.27 with its proof, p. 201; Lemma 8.28 (1) ("follows easily from Proposition 8.27(2)"), p. 201.
+- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §8.2.2, the definitions of $\varphi_{h,d}$, $M_{h,d}$ and $D^\mu$ before Proposition 8.27, and Proposition 8.27 with its proof, p. 201; Lemma 8.28 (1), whose proof in §8.2.2 derives it from Proposition 8.27 (2), p. 201.
