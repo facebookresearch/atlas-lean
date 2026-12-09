@@ -1,26 +1,38 @@
 # Feller's branching diffusion as the scaling limit of critical binary branching
 
-Fix $\gamma>0$ and $x\ge0$, and let $M^N=Z^N/N$ be the rescaled [critical binary branching process](compact-containment-and-c-tightness-for-critical.md), with per-individual birth and death rates $\gamma N/2$ and $Z^N_0=\lfloor Nx\rfloor$. Then for every $T>0$, $M^N$ converges in distribution in $D([0,T],[0,\infty))$ to Feller's branching diffusion started at $x$: the unique law of a continuous process $X$ on $[0,\infty)$ with $X_0=x$ such that
+Fix $\gamma>0$ and $x\ge0$. For each integer $N\ge1$, start a continuous-time linear birth–death process $Z^N$ from $\lfloor Nx\rfloor$ individuals, with per-individual birth and death rates both equal to $\gamma N/2$. Put $M^N_t=Z^N_t/N$. For every $T>0$, $M^N$ converges in law in $D([0,T],[0,\infty))$ with the Skorokhod $J_1$ topology to Feller's branching diffusion started at $x$.
 
-$$f(X_t)-f(X_0)-\int_0^t\frac\gamma2\,X_s\,f''(X_s)\,ds$$
+Its law is the unique law of a continuous $[0,\infty)$-valued process $X$ with $X_0=x$ for which, for every $f\in C_c^2(\mathbb R)$,
 
-is a martingale for every $f\in C_c^2(\mathbb R)$. This law is that of the unique solution of $dX_t=\sqrt{\gamma X_t^+}\,dB_t$, $X_0=x$, which is absorbed at $0$.
+$$f(X_t)-f(X_0)-\int_0^t\frac{\gamma}{2}X_s f''(X_s)\,ds$$
 
-The argument has four steps. The sequence is C-tight by [compact containment and C-tightness](compact-containment-and-c-tightness-for-critical.md). Every limit point solves the martingale problem, by [martingale-problem limits on a locally compact state space](../../markov-chains/martingale-problems/martingale-problem-limits-on-a-locally-compact-s.md), because the generators $A_Nf(z)=\frac{\gamma N^2z}2\bigl[f(z+\frac1N)+f(z-\frac1N)-2f(z)\bigr]$ converge to $\frac\gamma2zf''(z)$ uniformly on the grid and are bounded uniformly in $N$ for $f\in C_c^2$. Every solution of the martingale problem is a weak solution of the SDE, by the [weak SDE representation](../../stochastic-calculus/stochastic-differential-equations/weak-sde-representation-of-one-dimensional-marti.md). The coefficient $\sqrt{\gamma x^+}$ satisfies $|\sqrt{\gamma x^+}-\sqrt{\gamma y^+}|\le\sqrt{\gamma|x-y|}$, so [Yamada–Watanabe pathwise uniqueness](../../stochastic-calculus/stochastic-differential-equations/yamada-watanabe-pathwise-uniqueness-holder-1-2-d.md) holds with $h(u)=\sqrt{\gamma u}$, and the [Yamada–Watanabe theorem](../../stochastic-calculus/stochastic-differential-equations/yamada-watanabe-theorem-weak-existence-pathwise.md) gives uniqueness in law. Hence the martingale-problem law is unique and the whole sequence converges. Discrete-generation Galton–Watson scaling limits are a separate statement.
+is a martingale in the natural filtration. Equivalently, this is the law of the solution of $dX_t=\sqrt{\gamma X_t^+}\,dB_t$, with $u^+=\max(u,0)$; zero is absorbing.
+
+## Proof
+
+Write $E=[0,\infty)$ and $Af(z)=\gamma zf''(z)/2$. Compact containment and C-tightness give continuous subsequential limits, and $M^N_0=\lfloor Nx\rfloor/N\to x$. On each population grid the compensated process for $f$ and $A_Nf$ is a martingale: stop the chain on a finite grid interval and then let its upper endpoint go to infinity. The bound $2\lVert f\rVert_\infty+T\lVert A_Nf\rVert_\infty$ allows removal of the stop on $[0,T]$.
+
+The generator estimate gives uniform convergence on the grid and a bound independent of $N$. For the locally compact martingale-problem limit theorem one may set $A_Nf=Af$ off the grid: this leaves the compensated process unchanged and gives the same estimates on $E$. The pairs $(f|_E,Af)$ form a subspace of the separable metric space $C_0(E)\times C_0(E)$ with the uniform norms. A countable dense subset of this graph therefore approximates each pair uniformly, hence boundedly and pointwise. The limit theorem now gives the martingale identity for every test function, including those with $f'(0)\ne0$.
+
+Apply the weak SDE representation on $E$ with zero drift and $a(z)=\gamma z$, using restrictions of tests on the whole real line, including at zero. This gives weak existence from a subsequential limit. Yamada–Watanabe pathwise uniqueness for $\sigma(u)=\sqrt{\gamma u^+}$ and the Yamada–Watanabe theorem give uniqueness in law. Thus every limit has the same law and the whole sequence converges. Absorption follows by stopping the solution at its first zero and applying pathwise uniqueness on the same Brownian path.
 
 ## Depends on
 
+- [Skorokhod space with the $J_1$ topology](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-e-for-a-metric-space-e-j1.md)
+- [Martingale problems](../../markov-chains/martingale-problems/martingale-problems-generic-definition.md)
+
+## Proof depends on
+
 - [Compact containment and C-tightness for rescaled critical binary branching](compact-containment-and-c-tightness-for-critical.md)
+- [Uniform convergence of the critical branching generators](uniform-convergence-of-critical-branching-generators.md)
 - [Martingale-problem limits on a locally compact state space](../../markov-chains/martingale-problems/martingale-problem-limits-on-a-locally-compact-s.md)
 - [Weak SDE representation of one-dimensional martingale-problem solutions](../../stochastic-calculus/stochastic-differential-equations/weak-sde-representation-of-one-dimensional-marti.md)
 - [Yamada–Watanabe pathwise uniqueness](../../stochastic-calculus/stochastic-differential-equations/yamada-watanabe-pathwise-uniqueness-holder-1-2-d.md)
 - [Yamada–Watanabe theorem](../../stochastic-calculus/stochastic-differential-equations/yamada-watanabe-theorem-weak-existence-pathwise.md)
-
-## Expansion
-
-A full proof checks each hypothesis of the limit theorem for this sequence, including a countable core of test functions in $C_c^2$. The state space $[0,\infty)$ is not compact, so the proof uses localization or the one-point compactification, and the weak SDE representation is applied on the open-ended interval with test functions in $C_c^2(\mathbb R)$. Absorption at $0$ follows from pathwise uniqueness, since $X\equiv0$ solves the SDE from $0$ and the solution can be restarted at the hitting time of $0$.
+- [Absorption at zero for Feller's branching diffusion](absorption-at-zero-for-feller-branching-diffusion.md)
 
 ## Sources
 
-- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley, 1986, <https://doi.org/10.1002/9780470316658>, branching process limits (topic).
-- W. Feller, *Diffusion processes in genetics* (1951), as described in E. Baake and A. Wakolbinger, *Feller's contributions to mathematical biology* (2015), <https://arxiv.org/abs/1501.05278>, Feller's branching diffusion as described in the review (background).
+- D. A. Dawson, [*Introductory Lectures on Stochastic Population Systems*](https://arxiv.org/pdf/1705.03781), §4.3 and §4.4.1, Theorem 4.8(a) (continuous-time birth–death chains). In the critical case $m=0$, equations (4.48) and (4.50) give the limiting and grid generators; running both clocks at $\gamma/2$ times their speed gives the normalization here.
+- V. Bansaye and S. Méléard, [*Some stochastic models for structured populations: scaling limits and long time behavior*](https://arxiv.org/pdf/1506.04165), equation (3.2) for the grid generator, and §3.2, proof of Theorem 3.2, pp. 18–19, for martingale identification and Brownian representation.
+- E. Baake and A. Wakolbinger, [*Feller's contributions to mathematical biology*](https://arxiv.org/pdf/1501.05278), §2, pp. 2–3, on the accelerated birth–death process, and §3.1.1, equation (5.1′). The discrete-generation Galton–Watson approximation in §3.1.4 is a different result.

@@ -79,4 +79,6 @@
 - [Survival from `x` individuals](has-sum-transition-prob-succ.md)
 
 - [Compact containment and C-tightness for rescaled critical binary branching](compact-containment-and-c-tightness-for-critical.md)
+- [Uniform convergence of the critical branching generators](uniform-convergence-of-critical-branching-generators.md)
+- [Absorption at zero for Feller's branching diffusion](absorption-at-zero-for-feller-branching-diffusion.md)
 - [Feller's branching diffusion as the scaling limit of critical binary branching](feller-branching-diffusion-as-the-scaling-limit.md)
