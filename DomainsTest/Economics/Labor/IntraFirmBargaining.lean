@@ -21,7 +21,8 @@ first worker gets more, and the firm gets less than its Shapley value, as the la
 marginal product `2` exceeds `w`.
 
 With `F(0) = 1`, `F(1) = 3`, `F(2) = 4` and `w = 4/3` the last worker's marginal product is below
-`w`, and the firm's Stole–Zwiebel payoff equals its Shapley value `4/3`.
+`w`, and every payoff is `4/3` in both solutions: the firm's Stole–Zwiebel payoff equals its
+Shapley value in the firm–worker game, and so does each worker's.
 -/
 
 namespace MathlibExtTest.Economics.Labor.IntraFirmBargaining
@@ -71,9 +72,36 @@ example : szFirmPayoff F₁ 1 2 < shapleyFormula (firmWorkerGame 2 (by norm_num)
 
 private noncomputable abbrev F₂ : ℕ → ℝ := fun j => if j = 0 then 1 else if j = 1 then 3 else 4
 
+private theorem F₂_pos : ∀ j ∈ Set.Icc 0 2, 0 < F₂ j := by
+  intro j hj
+  obtain ⟨-, h2⟩ := hj
+  interval_cases j <;> norm_num [F₂]
+
+private theorem F₂_mono : StrictMonoOn F₂ (Set.Icc 0 2) := by
+  intro a ha b hb hab
+  obtain ⟨-, ha2⟩ := ha
+  obtain ⟨-, hb2⟩ := hb
+  interval_cases a <;> interval_cases b <;> norm_num [F₂] at hab ⊢
+
+private theorem F₂_concave : StrictAntiOn (fun j : ℕ => F₂ (j + 1) - F₂ j) (Set.Ico 0 2) := by
+  intro a ha b hb hab
+  obtain ⟨-, hb2⟩ := hb
+  obtain rfl : a = 0 := by omega
+  obtain rfl : b = 1 := by omega
+  norm_num [F₂]
+
 -- When the last worker's marginal product `1` is below `w = 4/3`, the firm's Stole–Zwiebel payoff
--- and its Shapley value are both `4/3`.
-example : szFirmPayoff F₂ (4 / 3) 2 = 4 / 3 ∧ shapleyFirmPayoff F₂ (4 / 3) 2 = 4 / 3 := by
+-- equals its Shapley value in the firm–worker game, and both are `4/3`.
+example : szFirmPayoff F₂ (4 / 3) 2 = shapleyFormula (firmWorkerGame 2 (by norm_num) F₂ F₂_pos
+      F₂_mono F₂_concave (4 / 3) (by norm_num)).1 none ∧
+    szFirmPayoff F₂ (4 / 3) 2 = 4 / 3 := by
+  rw [(shapleyFormula_firmWorkerGame 2 _ F₂ F₂_pos F₂_mono F₂_concave (4 / 3) _).1]
   norm_num [szFirmPayoff, shapleyFirmPayoff, F₂]
+
+-- Each worker's Stole–Zwiebel payoff equals that worker's Shapley value too, as `G_2 = 0`.
+example (i : Fin 2) : szWorkerPayoff F₂ (4 / 3) 2 (i + 1) = shapleyFormula (firmWorkerGame 2
+    (by norm_num) F₂ F₂_pos F₂_mono F₂_concave (4 / 3) (by norm_num)).1 (some i) := by
+  rw [(shapleyFormula_firmWorkerGame 2 _ F₂ F₂_pos F₂_mono F₂_concave (4 / 3) _).2 i]
+  norm_num [szWorkerPayoff, szGains, szFirmPayoff, shapleyFirmPayoff, F₂]
 
 end MathlibExtTest.Economics.Labor.IntraFirmBargaining
