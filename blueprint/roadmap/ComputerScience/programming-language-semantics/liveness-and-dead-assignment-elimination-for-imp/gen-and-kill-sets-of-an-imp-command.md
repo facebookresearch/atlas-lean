@@ -14,7 +14,9 @@ $$
 
 A *gen/kill analysis* is a function of the form $A(c, S) = \mathit{gen}(c) \cup (S \setminus \mathit{kill}(c))$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Commands of IMP](../operational-semantics-of-imp/cmd.md)
 - [Variables of an IMP arithmetic expression](occurs.md)

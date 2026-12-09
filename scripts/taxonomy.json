@@ -2270,6 +2270,7 @@
   "WantedExt/ComputerScience/IC3FrameInvariantsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/ICESampleWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Program synthesis"},
   "WantedExt/ComputerScience/IaconoUnifiedBoundWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Distribution-Sensitive Bounds for Self-Adjusting BSTs", "folder": "distribution-sensitive-bst-bounds"},
+  "WantedExt/ComputerScience/ImpGenKillWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Liveness and dead-assignment elimination for IMP"},
   "WantedExt/ComputerScience/ImpredicativeInvariantsParadoxWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "WantedExt/ComputerScience/IncorrectnessLogicSoundnessWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Incorrectness logic"},
   "WantedExt/ComputerScience/IndexPairsWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Open Addressing Without Reordering"},
