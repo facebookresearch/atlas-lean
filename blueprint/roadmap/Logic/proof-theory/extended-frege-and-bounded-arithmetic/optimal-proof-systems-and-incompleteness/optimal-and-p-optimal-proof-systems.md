@@ -14,14 +14,6 @@ For each finite proof alphabet $\Gamma$, the object consists of the following th
 
 A sequence of encoded formulas $(\varphi_n)$ is _hard_ for $P$ if every $\varphi_n$ belongs to $\mathrm{TAUT}_e$, it is constructible in polynomial time from $1^n$, represented by $n$ copies of the Boolean symbol true, and there is no single polynomial $p$ with natural coefficients such that, for every $n$, some $P$-proof of $\varphi_n$ has size at most $p(|\varphi_n|)$.
 
-## Expansion
-
-A polynomially bounded system exists iff $\mathsf{NP}=\mathsf{coNP}$ ([Cook–Reckhow theorem](../../../propositional-logic/propositional-proof-complexity/cookreckhow-theorem.md)), so optimality is the weaker, "relative" version of the question that motivated proof complexity: if no optimal system exists, then no sequence of ever stronger systems can be capped by a single best one. Pudlák conjectures that no length-optimal system exists (Conjecture $\mathrm{CON}^N$) and that no p-optimal system exists (Conjecture $\mathrm{CON}$); these conjectures are equivalent to finite versions of Gödel's second incompleteness theorem about proofs of bounded consistency statements. Krajíček showed that the existence of a p-optimal system is equivalent to the existence of a time-optimal propositional proof search algorithm. A length-optimal system would make its canonical disjoint NP pair complete for disjoint NP pairs.
-
-Statement prerequisites:
-
-- [Cook–Reckhow propositional proof systems](../../../propositional-logic/propositional-proof-complexity/cookreckhow-propositional-proof-systems.md)
-
 ## Sources
 
 - Olaf Beyersdorff, "On the correspondence between arithmetic theories and propositional proof systems – a survey", *Mathematical Logic Quarterly* 55(2):116–137, 2009, doi:10.1002/malq.200710069 (Section 3: simulation $\le$, p-simulation $\le_p$, and optimal proof systems; Section 12: hard sequences of tautologies; numbering of the author's pre-review version deposited at White Rose Research Online, <https://eprints.whiterose.ac.uk/id/eprint/74440/>).
