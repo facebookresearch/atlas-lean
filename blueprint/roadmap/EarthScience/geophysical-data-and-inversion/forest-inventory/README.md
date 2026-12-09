@@ -33,3 +33,5 @@ For the final report give the species and size scope, inventory date if known, m
 ## What this route leaves out
 
 This is a fixed-area inventory course. Dendrology and hands-on instrument calibration need field instruction. Variable-radius cruising needs its own inclusion rule; growth and yield forecasts and locally calibrated taper or biomass equations require more than a stem tally. A standard error under the planned design does not repair nonresponse or an incorrect diameter protocol. The longleaf data support a species-specific exercise, not a management recommendation for the whole forest.
+
+- [Stem basal area spec](stem-basal-area-spec.md)

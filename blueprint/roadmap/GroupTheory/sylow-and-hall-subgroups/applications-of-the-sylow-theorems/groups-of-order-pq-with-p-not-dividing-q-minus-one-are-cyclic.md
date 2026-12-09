@@ -1,6 +1,6 @@
 # A group of order pq with p not dividing q − 1 is cyclic
 
-Let $C_n$ denote a cyclic group of order $n$. Let $p < q$ be primes such that $p$ does not divide $q - 1$, and let $G$ be a group of order $pq$. Then $G$ is cyclic, isomorphic to $C_q \times C_p \cong C_{pq}$.
+Let $C_n$ denote a cyclic group of order $n$. Let $p < q$ be primes such that $p$ does not divide $q - 1$, and let $G$ be a group of order $pq$. Then $G$ is cyclic and is isomorphic both to $C_q \times C_p$ and to $C_{pq}$.
 
 ## Expansion
 

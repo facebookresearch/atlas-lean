@@ -2,6 +2,8 @@
 
 Gelation, rubber elasticity and Flory–Rehner swelling of the polymer networks used as hydrogel sealants and depots.
 
+- [Flory–Stockmayer branching tree model of gelation](flory-stockmayer-branching-tree-model.md)
+- [Galton–Watson law for percolation on a regular tree](regular-tree-percolation-galton-watson-lemma.md)
 - [Gel point of a branching polymerization](gel-point-of-a-branching-polymerization.md)
 - [Flory–Huggins mixing free energy of a swollen network](flory-huggins-mixing-free-energy-of-a-swollen-network.md)
 - [Gaussian network stretching free energy](gaussian-network-stretching-free-energy.md)
