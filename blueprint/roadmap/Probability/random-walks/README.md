@@ -26,3 +26,4 @@ Sums of i.i.d. steps as processes: the drift/oscillation dichotomy, limsup and l
 - [The ladder Cramér identity for an i.i.d. integer score walk](the-ladder-cram-r-identity-for-an-i-i-d-integer/README.md)
 - [Variance of a random walk](variance-of-a-random-walk/README.md)
 - [Maximum of a Fair Simple Walk](simple-walk-maximum/README.md)
+- [First-passage universality, arcsine laws, records, and walk gaps](first-passage-and-arcsine-universality/README.md)
