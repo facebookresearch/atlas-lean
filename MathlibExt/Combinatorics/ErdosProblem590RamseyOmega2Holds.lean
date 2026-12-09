@@ -5,6 +5,17 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/590.lean` (google-deepmind/formal-conjectures, commit
+691a43d8bdeb9e653ed9f2b9e0f6afd480799d54):
+Copyright 2025 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
 module
 
 public import MathlibExt.SetTheory.Cardinal.SimpleGraph
@@ -225,7 +236,13 @@ private theorem triangle_clique {α : Type u} (G : SimpleGraph α) {x y z : α}
   rw [Cardinal.mk_coe_finset, ht.card_eq]
   rfl
 
-/-- **Ramsey Omega2 holds.** -/
+/--
+**Ramsey Omega2 holds.** The partition relation $\omega^2 \to (\omega^2, 3)^2$: for every colouring
+of the edges of the complete graph on the ordinals less than $\omega^2$ in red and blue, either
+some set of vertices of order type $\omega^2$ has all its edges red, or some set of exactly three
+vertices has all its edges blue. Due to E. Specker, Teilmengen von Mengen mit Relationen, Comment.
+Math. Helv. (1957), 302–314. Source: Erdős Problems #590, https://www.erdosproblems.com/590.
+-/
 public theorem ramseyOmega2_holds : ramseyOmega2 := by
   intro red blue hcompl
   by_cases hblue : ∃ s, blue.IsClique s ∧ #s = 3
