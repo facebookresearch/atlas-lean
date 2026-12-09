@@ -1,4 +1,4 @@
-# Erdős Problem 937 holds (Bajpai–Bennett–Chan)
+# Erdős Problem 937 (Bajpai–Bennett–Chan), as a statement
 
 There are infinitely many pairs of natural
 numbers $(a, d)$ with $d > 0$ such that the four numbers $a$, $a + d$, $a + 2d$, $a + 3d$ are

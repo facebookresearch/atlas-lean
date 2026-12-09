@@ -2,7 +2,7 @@
 
 The antilinear map $\psi \mapsto i\gamma^2 \overline{\psi}$ sends solutions of the Dirac equation for charge $q$ to solutions for charge $-q$ with the same mass and potential, preserves the probability density, and turns negative-energy plane waves into positive-energy ones: the mathematical model of the positron.
 
-**Theorem.** Use units with $\hbar = c = 1$, the metric $\eta = \operatorname{diag}(1, -1, -1, -1)$ on $\mathbb R^4$ with coordinates $x^0 = t$, $x^1, x^2, x^3$, and the Dirac-representation gamma matrices, in which $\gamma^0, \gamma^1, \gamma^3$ have real entries and $\gamma^2$ has purely imaginary entries. Let $m \ge 0$, $q \in \mathbb R$, let $A_0, \dots, A_3 : \mathbb R^4 \to \mathbb R$ be continuous, and for $\psi \in C^1(\mathbb R^4, \mathbb C^4)$ put
+**Theorem.** Use units with $\hbar = c = 1$, the metric $\eta = \operatorname{diag}(1, -1, -1, -1)$ on $\mathbb R^4$ with coordinates $x^0 = t$, $x^1, x^2, x^3$, and the Dirac-representation gamma matrices $\gamma^0 = \operatorname{diag}(1, 1, -1, -1)$ and $\gamma^j = \begin{pmatrix} 0 & \sigma_j \\ -\sigma_j & 0 \end{pmatrix}$ ($j = 1, 2, 3$, with the $2 \times 2$ blocks $\sigma_j$ written out there) of the [free Dirac Hamiltonian](energy-spectrum-of-the-free-dirac-hamiltonian.md). They are unitary, $\gamma^0, \gamma^1, \gamma^3$ have real entries and $\gamma^2$ has purely imaginary entries; parts 1 and 2 use only the anticommutation relations and these entry patterns, while part 3 also uses that $\gamma^2$ is unitary. Let $m \ge 0$, $q \in \mathbb R$, let $A_0, \dots, A_3 : \mathbb R^4 \to \mathbb R$ be continuous, and for $\psi \in C^1(\mathbb R^4, \mathbb C^4)$ put
 
 $$
 \mathcal D_{q, A}\, \psi = i \gamma^\mu (\partial_\mu + i q A_\mu)\, \psi - m \psi, \qquad \psi^c = i \gamma^2\, \overline{\psi},
@@ -23,13 +23,15 @@ So a negative-energy solution of charge $q$ is, after conjugation, a positive-en
 
 ## Proof depends on
 
-None.
+- [Energy spectrum of the free Dirac Hamiltonian](energy-spectrum-of-the-free-dirac-hamiltonian.md): its fixed matrices give the reality and unitarity identities in parts 1–3, and its eigenspaces identify the energy in part 4.
 
 ## Expansion
 
 For $\mu \ne 2$ the matrix $\gamma^\mu$ is real and anticommutes with $\gamma^2$; for $\mu = 2$, $\overline{\gamma^2} = -\gamma^2$. This is part 1. Conjugating $\mathcal D_{q,A}\psi$ uses that $m$, $q$ and $A_\mu$ are real: $\overline{\mathcal D_{q,A}\psi} = -i\,\overline{\gamma^\mu}(\partial_\mu - iqA_\mu)\overline\psi - m\overline\psi$, and multiplying on the left by $i\gamma^2$ and applying part 1 gives $\mathcal D_{-q,A}\,\psi^c$. For part 3, $(\psi^c)^c = i\gamma^2\, \overline{i\gamma^2}\, \psi = \gamma^2 \overline{\gamma^2}\,\psi = -(\gamma^2)^2 \psi = \psi$, and $\gamma^2$ is unitary. In part 4, multiplying $\mathcal D_{q,0}\psi = 0$ by $\gamma^0$ turns it into $H(p)u = Eu$ with $H(p) = \sum_j p_j \gamma^0\gamma^j + m\gamma^0$, and $\mathcal D_{-q,0}\psi^c = 0$ follows from part 2; the rest is the computation of the conjugate exponential. In Physlib at the linked revision, the explicit matrices are `γ0_eq_matrix`, …, `γ3_eq_matrix` in [`Physlib/Relativity/CliffordAlgebra.lean`](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Relativity/CliffordAlgebra.lean).
 
 ## Sources
+
+For the sign and phase convention, [*Relativistic Quantum Mechanics*, NPTEL, Lecture 13, opening charge-conjugation derivation](http://elearn.psgcas.ac.in/nptel/courses/video/115108074/lec13.pdf), gives $\psi^c=i\gamma^2\psi^*$ in the Dirac basis and the equation with the opposite charge. The star on the spinor in that formula means componentwise conjugation.
 
 Support (read for this page):
 

@@ -4,3 +4,10 @@ A Wright–Fisher model of somatic evolution in which an adenoma of growing size
 
 - [Driver-accumulation Wright–Fisher model](driver-accumulation-wright-fisher-model.md)
 - [Expected waiting time to the first k-fold mutant](waiting-time-to-the-first-k-fold-mutant.md)
+- [Histogram](histogram.md)
+- [Driver Count](driver-count.md)
+- [Error Class](error-class.md)
+- [Genotype Class Counts](genotype-class-counts.md)
+- [Genotype Offspring Law](genotype-offspring-law.md)
+- [Transition of the driver-accumulation Wright–Fisher path law at every generation](path-law-transition.md)
+- [Reduction of the binary-genotype model to error classes](genotype-class-counts-offspring.md)
