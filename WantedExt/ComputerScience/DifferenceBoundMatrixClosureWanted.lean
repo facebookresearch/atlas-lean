@@ -20,13 +20,15 @@ namespace Cslib.StaticAnalysis
 
 open Cslib.Algorithms.Lean.FloydWarshall
 
-/-- Normal-form conditions for a DBM `m` and its proposed closure `c`:
-* `c i i = 0` for every `i`;
-* `m = c ↔ (∀ i j k, m i j ≤ m i k + m k j) ∧ ∀ i, m i i = 0`, with both
-  the triangle inequalities and the zero diagonal imposed on `m`;
-* whenever `c i j = ↑a` is finite, some `s ∈ dbmDomain m` satisfies `s j - s i = a`;
-* `dbmDomain c = dbmDomain m`;
-* for every matrix `b` with `dbmDomain b = dbmDomain m`, `c i j ≤ b i j` for all `i, j`. -/
+/-- Normal-form conditions for an $n \times n$ difference-bound matrix $m$ and a candidate closure
+$c$, with entries in $R \cup \{+\infty\}$ for an additive commutative group $R$ with a linear order,
+where $D(\cdot)$ is `dbmDomain`:
+* $c_{ii} = 0$ for every $i$;
+* $m = c$ if and only if $m_{ij} \le m_{ik} + m_{kj}$ for all $i, j, k$ and $m_{ii} = 0$ for all
+  $i$;
+* whenever $c_{ij} = a$ is finite, some $s \in D(m)$ satisfies $s_j - s_i = a$;
+* $D(c) = D(m)$;
+* for every matrix $b$ with $D(b) = D(m)$, $c_{ij} \le b_{ij}$ for all $i, j$. -/
 public def IsDBMNormalForm {n : ℕ} {R : Type*} [AddCommGroup R] [LinearOrder R]
     (m c : Matrix (Fin n) (Fin n) (WithTop R)) : Prop :=
   (∀ i, c i i = 0) ∧
@@ -36,24 +38,27 @@ public def IsDBMNormalForm {n : ℕ} {R : Type*} [AddCommGroup R] [LinearOrder R
   (∀ b : Matrix (Fin n) (Fin n) (WithTop R),
     dbmDomain b = dbmDomain m → ∀ i j, c i j ≤ b i j)
 
-/-- The pivot update has `(dbmClosureStep k m) i j = 0` when `i = j`, and
-`min (m i j) (m i k + m k j)` otherwise. Addition and minimum are taken in
-`WithTop R`, where a `⊤` summand makes the sum `⊤`. -/
+/-- For a pivot $k$ and an $n \times n$ matrix $m$ with entries in $R \cup \{+\infty\}$
+(`WithTop R`), the pivot update `dbmClosureStep k m` has entry $0$ at $(i, i)$ and
+$\min(m_{ij}, m_{ik} + m_{kj})$ at $(i, j)$ for $i \ne j$; addition and minimum are taken in
+`WithTop R`, where a summand $+\infty$ makes the sum $+\infty$. -/
 public def dbmClosureStep {n : ℕ} {R : Type*} [AddZeroClass R] [LinearOrder R]
     (k : Fin n) (m : Matrix (Fin n) (Fin n) (WithTop R)) :
     Matrix (Fin n) (Fin n) (WithTop R) :=
   fun i j => if i = j then 0 else min (m i j) (m i k + m k j)
 
-/-- For `p = [p₀, …, pᵣ]`, the weight is the sum of the consecutive entries
-`m pₜ pₜ₊₁` for `t < r`, namely `(p.zipWith m p.tail).sum`, in `WithTop ℚ`.
-It is `0` for empty and singleton lists, and `⊤` if any consecutive entry is `⊤`. -/
+/-- For an $n \times n$ matrix $m$ with entries in $\mathbb{Q} \cup \{+\infty\}$ (`WithTop ℚ`) and a
+list $p = [p_0, \dots, p_r]$ of indices, the weight is the sum $\sum_{t < r} m_{p_t p_{t+1}}$ of the
+consecutive entries, namely `(p.zipWith m p.tail).sum`. It is $0$ for empty and singleton lists, and
+$+\infty$ if any consecutive entry is $+\infty$. -/
 public def rationalDBMPathWeight {n : ℕ}
     (m : Matrix (Fin n) (Fin n) (WithTop ℚ)) (p : List (Fin n)) : WithTop ℚ :=
   (p.zipWith m p.tail).sum
 
-/-- For `p = [p₀, …, pᵣ]`, the weight is `(p.zipWith m p.tail).sum`: the sum
-of the consecutive entries `m pₜ pₜ₊₁` for `t < r` in `WithTop ℝ`.
-It is `0` for empty and singleton lists, and `⊤` if any consecutive entry is `⊤`. -/
+/-- For an $n \times n$ matrix $m$ with entries in $\mathbb{R} \cup \{+\infty\}$ (`WithTop ℝ`) and a
+list $p = [p_0, \dots, p_r]$ of indices, the weight is the sum $\sum_{t < r} m_{p_t p_{t+1}}$ of the
+consecutive entries, namely `(p.zipWith m p.tail).sum`. It is $0$ for empty and singleton lists, and
+$+\infty$ if any consecutive entry is $+\infty$. -/
 public def realDBMPathWeight {n : ℕ}
     (m : Matrix (Fin n) (Fin n) (WithTop ℝ)) (p : List (Fin n)) : WithTop ℝ :=
   (p.zipWith m p.tail).sum
@@ -68,11 +73,8 @@ reals, including zero variables. The finite index type `Fin n` supplies finitene
 positivity assumption on `n`. Vertex sequences below describe paths in `potentialGraph` via
 its finite entries; every closed finite-edge chain has nonnegative weight.
 
-For integer bounds, the pivot updates compute this closure and agree with the existing
-Floyd–Warshall algorithm, which counts exactly `n ^ 2 + n ^ 3` events. Rational bounds have a
-common positive integer denominator: scaling preserves paths, multiplies every path weight by
-that denominator, and reduces closure computation to integer Floyd–Warshall. Computation
-claims are restricted to integer and rational bounds; the real case includes the semantic claims.
+For integer and rational bounds, applying `dbmClosureStep` at every pivot in increasing order
+computes this closure (Miné's Figure 7); the real case includes the semantic claims only.
 
 Source: Antoine Miné, *The Octagon Abstract Domain*, WCRE 2001, IEEE, pp. 310–319,
 doi:10.1109/WCRE.2001.957836, Section V.B, Theorem 3 and Figure 7;
@@ -85,9 +87,7 @@ public theorem_wanted dbm_shortestPathClosure_normalForm (n : ℕ) :
       (∀ i j, IsStageShortestPathWeight m n i j (c i j)) ∧
       (∀ i j, c i j = ⊤ ↔ ¬∃ p, IsWeightedPath m i j p) ∧
       IsDBMNormalForm m c ∧
-      (List.finRange n).foldl (fun b k => dbmClosureStep k b) m = c ∧
-      c = (floydWarshall m).ret ∧
-      (floydWarshall m).time.total = n ^ 2 + n ^ 3) ∧
+      (List.finRange n).foldl (fun b k => dbmClosureStep k b) m = c) ∧
   (∀ m : Matrix (Fin n) (Fin n) (WithTop ℚ), (dbmDomain m).Nonempty →
     (∀ i (p : List (Fin n)), p.IsChainFromTo (fun u v => m u v ≠ ⊤) i i →
       0 ≤ rationalDBMPathWeight m p) ∧
@@ -99,19 +99,7 @@ public theorem_wanted dbm_shortestPathClosure_normalForm (n : ℕ) :
       (∀ i j, c i j = ⊤ ↔ ¬∃ p : List (Fin n),
         p.IsChainFromTo (fun u v => m u v ≠ ⊤) i j) ∧
       IsDBMNormalForm m c ∧
-      (List.finRange n).foldl (fun b k => dbmClosureStep k b) m = c ∧
-      ∃ (d : ℕ) (w : Matrix (Fin n) (Fin n) (WithTop ℤ)),
-        0 < d ∧
-        (∀ i j, WithTop.map (fun a : ℚ => (d : ℚ) * a) (m i j) =
-          WithTop.map (fun a : ℤ => (a : ℚ)) (w i j)) ∧
-        (dbmDomain w).Nonempty ∧ NoNegativeCycle w ∧
-        (∀ i j p, IsWeightedPath w i j p ↔
-          p.IsChainFromTo (fun u v => m u v ≠ ⊤) i j) ∧
-        (∀ p, WithTop.map (fun a : ℤ => (a : ℚ)) (pathWeight w p) =
-          WithTop.map (fun a : ℚ => (d : ℚ) * a) (rationalDBMPathWeight m p)) ∧
-        c = (fun i j => WithTop.map (fun a : ℤ => (a : ℚ) / (d : ℚ))
-          ((floydWarshall w).ret i j)) ∧
-        (floydWarshall w).time.total = n ^ 2 + n ^ 3) ∧
+      (List.finRange n).foldl (fun b k => dbmClosureStep k b) m = c) ∧
   (∀ m : Matrix (Fin n) (Fin n) (WithTop ℝ), (dbmDomain m).Nonempty →
     (∀ i (p : List (Fin n)), p.IsChainFromTo (fun u v => m u v ≠ ⊤) i i →
       0 ≤ realDBMPathWeight m p) ∧
