@@ -38,14 +38,6 @@ The full model sums this expression over quark flavors and adds the case in whic
 
 Feynman, Field and Fox (1978) change three of these inputs: they include scale breaking, the transverse momentum of quarks in hadrons, and quark–gluon and gluon–gluon subprocesses (abstract, p. 3320).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The formula is a definition. A formalization fixes measurability of the inputs and states finiteness of the integral as a separate hypothesis or lemma; the source states no finiteness result.
