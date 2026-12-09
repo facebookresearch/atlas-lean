@@ -116,7 +116,7 @@ variable {q : C → ℕ} {sp : MPrefsSingle S C} {cp : WPrefsSingle S C}
 omit [Fintype S] [DecidableEq S] in
 -- A student outside a college's responsive choice, acceptable and offered, finds it full of
 -- students the college prefers to her.
-private theorem responsiveChoice_full {p : StrictTotalOrder (Option S)} {k : ℕ} {T : Finset S}
+theorem responsiveChoice_full {p : StrictTotalOrder (Option S)} {k : ℕ} {T : Finset S}
     {s : S} (hs : s ∈ T) (hacc : p.lt (some s) none) (hn : s ∉ responsiveChoice p k T) :
     (responsiveChoice p k T).card = k ∧ ∀ t ∈ responsiveChoice p k T, p.lt (some t) (some s) := by
   classical

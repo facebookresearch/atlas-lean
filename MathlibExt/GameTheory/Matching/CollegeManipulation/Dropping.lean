@@ -179,7 +179,7 @@ section Rosters
 variable [Fintype S] [DecidableEq S] [DecidableEq C]
 
 -- Seating an unmatched student at a college adds her to its roster only.
-private theorem roster_update_some {a : S → Option C} {s : S} (hs : a s = none) (c d : C) :
+theorem roster_update_some {a : S → Option C} {s : S} (hs : a s = none) (c d : C) :
     roster (Function.update a s (some c)) d =
       if d = c then insert s (roster a d) else roster a d := by
   ext x
@@ -190,7 +190,7 @@ private theorem roster_update_some {a : S → Option C} {s : S} (hs : a s = none
 
 omit [DecidableEq C] in
 -- Unmatching a student removes her from the rosters.
-private theorem roster_update_none (a : S → Option C) (t : S) (d : C) :
+theorem roster_update_none (a : S → Option C) (t : S) (d : C) :
     roster (Function.update a t none) d = (roster a d).erase t := by
   ext x
   by_cases hx : x = t
@@ -209,7 +209,7 @@ variable {q : C → ℕ} {sp : MPrefsSingle S C} {cp : WPrefsSingle S C} {c : C}
 
 -- An extreme element of a nonempty finite set under a transitive relation total on distinct
 -- elements.
-private theorem exists_extreme {β : Type*} (r : β → β → Prop)
+theorem exists_extreme {β : Type*} (r : β → β → Prop)
     (htrans : ∀ {a b d}, r a b → r b d → r a d) (htotal : ∀ {a b}, a ≠ b → r a b ∨ r b a) :
     ∀ F : Finset β, F.Nonempty → ∃ x ∈ F, ∀ y ∈ F, y ≠ x → r x y := by
   classical
@@ -236,7 +236,7 @@ private theorem exists_extreme {β : Type*} (r : β → β → Prop)
 
 omit [Fintype C] in
 -- Blocking, with the college's students read from its roster.
-private theorem blocks_iff_roster {ν : Assignment S C q} {x : S} {e : C} :
+theorem blocks_iff_roster {ν : Assignment S C q} {x : S} {e : C} :
     Blocks sp cp ν x e ↔ (sp x).lt (some e) (ν.assign x) ∧
       ((roster ν.assign e).card < q e ∧ (cp e).lt (some x) none ∨
         ∃ t ∈ roster ν.assign e, (cp e).lt (some x) (some t)) := by
