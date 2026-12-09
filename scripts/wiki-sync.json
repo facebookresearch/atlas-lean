@@ -80646,6 +80646,7 @@
 "LanglandsTunnell.TateLocal.mulMeasure": "e0050f49efbc52a2",
 "LanglandsTunnell.TateLocal.mulMeasure_singleton_zero": "9dcbab2f03ccc95f",
 "LanglandsTunnell.TateLocal.tateFourier": "932ec77ff183dd38",
+"LanglandsTunnell.TateLocal.tate_local_functional_equation": "961284ca600b1f4c",
 "LanglandsTunnell.TateLocal.testSpace": "7d6652b2ee7aa8c3",
 "LanglandsTunnell.exists_gt_and_hermiteSum_GammaR_mul_mellin_ne_zero_of_shift_ratio_real": "746e5990bf7af454",
 "LanglandsTunnell.exists_rpow_bound_near_zero_of_whittaker_ode_of_abs_re_lt_half": "3d81f8f7c859ddbb",

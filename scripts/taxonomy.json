@@ -2571,6 +2571,7 @@
   "WantedExt/RepresentationTheory/NoDivisibleSubgroupsModuloFGWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/RepresentationTheory/ProfiniteGroupCohomologyWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/RepresentationTheory/RestrictionThroughShapiroWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Cohomology of profinite groups"},
+  "WantedExt/RepresentationTheory/TateLocalFunctionalEquationWanted": {"to": "RepresentationTheory/automorphic-representations", "title": "Abelian Langlands (GL₁) and Tate's thesis", "folder": "abelian-langlands-and-tate-thesis"},
   "WantedExt/RepresentationTheory/TateRestrictionCorestrictionWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/RepresentationTheory/TateShapiroWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/StatisticalMechanics/LatticeGasIsingCorrespondenceWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
