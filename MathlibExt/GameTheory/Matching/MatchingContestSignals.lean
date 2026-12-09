@@ -15,17 +15,20 @@ public import MathlibExt.Probability.Distributions.BinomialEventCount
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.Order.LeftRightLim
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Topology.TietzeExtension
 
 /-!
-# The signalling functions of the matching contest
+# The separating equilibrium of the matching contest
 
 In a matching contest (`matchingContest`), write `f_(i,m)` for the density of the `i`-th lowest
 of `m` independent draws from the men's distribution `F` (`orderStatDensity`), `E Y_(i,n)` for
 the expected `i`-th lowest of `n` draws from the women's distribution `G`
 (`expectedOrderStat`), and `β` for the men's signalling function of Hoppe, Moldovanu and Sela
-(`signal`). This file proves that `β` and the women's function `γ` are strictly increasing, and
-that `β(x) = x Q(x) - ∫_0^x Q`, where `Q(z)` is the expected partner attribute of a man who
-behaves as type `z` (`expectedPartner`).
+(`signal`). This file proves that `β` and the women's function `γ` are strictly increasing, that
+`β(x) = x Q(x) - ∫_0^x Q`, where `Q(z)` is the expected partner attribute of a man who behaves as
+type `z` (`expectedPartner`), and that with as many women as men the profile `(β, γ)` is a
+symmetric strictly separating equilibrium.
 
 ## Main results
 
@@ -33,6 +36,8 @@ behaves as type `z` (`expectedPartner`).
   of `m` draws, the expected order statistics are strictly increasing, `C(n - 1, i - 1)
   F(z)^(i - 1) (1 - F(z))^(n - i)` is the probability that `i - 1` of `n - 1` draws are below `z`,
   `β` and `γ` are strictly increasing, and `β(x) = x Q(x) - ∫_0^x Q` (and likewise for `γ`).
+* `separatingEquilibrium`: for `n = k ≥ 2`, `β` and `γ` are strictly increasing and `(β, γ)` is
+  a symmetric strictly separating equilibrium of the matching contest.
 
 ## Implementation notes
 
@@ -44,6 +49,15 @@ the rank probabilities are main's binomial mass of a number of independent event
 (`iIndepSet.measureReal_ncard_eq`). The integrand of `β` is `s` times
 `∑_{i=1}^{n-1} f_(i,n-1)(s) (E Y_(i+1,n) - E Y_(i,n))`, positive inside the support, and it is
 `s Q'(s)`, so integrating by parts gives the identity.
+
+For the equilibrium, signals are almost surely distinct, and then the only assortative matching
+pairs the man and the woman of equal signal rank (`Tuple.unique_monotone`). A man of type `x`
+who signals `b` is therefore paired with the woman whose rank is the number of other men
+signalling below `b`, a binomial count, so his interim payoff is `x Q(z) - β(z)` when
+`b = β(z)`, and `x E Y_(n,n) - b` when `b` is above every equilibrium signal. The identity gives
+`x Q(x) - β(x) - (x Q(z) - β(z)) = ∫_x^z (Q(z) - Q(s)) ds ≥ 0`, and the second payoff is at most
+the limit of the first as `F(z)` tends to `1`. On the support, `β` is the primitive of a
+continuous extension of its integrand (Tietze), which gives its derivative there.
 
 ## References
 
@@ -577,5 +591,753 @@ theorem signal_strictMonoOn_and_eq_sub (C : AdmissibleMatchingContest) (hn : 2 �
     hM.signal_strictMonoOn hn fun i hi hin => hW.expectedOrderStat_lt hi hin,
     hW.signal_strictMonoOn hn fun i hi hin => hM.expectedOrderStat_lt hi hin,
     fun x hx => hM.signal_eq_sub _ hn hx, fun y hy => hW.signal_eq_sub _ hn hy⟩
+
+
+/-! ### The assortative matching of distinct signals -/
+
+section Assortative
+
+variable {n : ℕ}
+
+-- With distinct values, `f ∘ sort f` is strictly increasing.
+private theorem strictMono_comp_sort {f : Fin n → ℝ} (hf : Function.Injective f) :
+    StrictMono (f ∘ Tuple.sort f) :=
+  (Tuple.monotone_sort f).strictMono_of_injective (hf.comp (Tuple.sort f).injective)
+
+-- With distinct values, the sorted position of `i` is the number of smaller values.
+private theorem sort_symm_apply {f : Fin n → ℝ} (hf : Function.Injective f) (i : Fin n) :
+    (((Tuple.sort f).symm i : Fin n) : ℕ) = (univ.filter fun j => f j < f i).card := by
+  have hs := strictMono_comp_sort hf
+  have hset : (univ.filter fun j => f j < f i) =
+      (Iio ((Tuple.sort f).symm i)).map (Tuple.sort f).toEmbedding := by
+    ext j
+    simp only [mem_filter, mem_univ, true_and, Finset.mem_map, mem_Iio, Equiv.toEmbedding_apply]
+    constructor
+    · intro h
+      refine ⟨(Tuple.sort f).symm j, ?_, by simp⟩
+      have := hs.lt_iff_lt (a := (Tuple.sort f).symm j) (b := (Tuple.sort f).symm i)
+      simp only [Function.comp_apply, Equiv.apply_symm_apply] at this
+      exact this.1 h
+    · rintro ⟨r, hr, rfl⟩
+      have := hs hr
+      simpa using this
+  rw [hset, card_map, Fin.card_Iio]
+
+-- With distinct signals on two sides of equal size, the only assortative matching sends the
+-- woman of signal rank `r` to the man of signal rank `r`.
+private theorem eq_of_isAssortativeMatching {bm bw : Fin n → ℝ} (hm : Function.Injective bm)
+    (hw : Function.Injective bw) {m : Fin n → Fin n} (h : IsAssortativeMatching n n bm bw m) :
+    m = Tuple.sort bm ∘ (Tuple.sort bw).symm := by
+  obtain ⟨hinj, hle, -, -⟩ := h
+  set π : Equiv.Perm (Fin n) := Equiv.ofBijective m (Finite.injective_iff_bijective.1 hinj)
+  have hmono : Monotone (bm ∘ ((Tuple.sort bw).trans π)) := by
+    intro r r' hrr'
+    rcases hrr'.eq_or_lt with rfl | hlt
+    · exact le_rfl
+    · exact hle _ _ (strictMono_comp_sort hw hlt)
+  have heq := Tuple.unique_monotone hmono (Tuple.monotone_sort bm)
+  funext l
+  have := hm (congrFun heq ((Tuple.sort bw).symm l))
+  simpa [π] using this
+
+-- A matching lottery supported on assortative matchings of distinct signals is the point mass at
+-- the only one.
+private theorem sum_law_eq {law : PMF (Fin n → Fin n)} {bm bw : Fin n → ℝ}
+    (hm : Function.Injective bm) (hw : Function.Injective bw)
+    (hlaw : ∀ m, law m ≠ 0 → IsAssortativeMatching n n bm bw m) (g : (Fin n → Fin n) → ℝ) :
+    ∑ m, (law m).toReal * g m = g (Tuple.sort bm ∘ (Tuple.sort bw).symm) := by
+  have hzero : ∀ m, m ≠ Tuple.sort bm ∘ (Tuple.sort bw).symm → law m = 0 := fun m hne => by
+    by_contra h
+    exact hne (eq_of_isAssortativeMatching hm hw (hlaw m h))
+  have hone : law (Tuple.sort bm ∘ (Tuple.sort bw).symm) = 1 := by
+    have h1 := law.tsum_coe
+    rwa [tsum_fintype, Finset.sum_eq_single (Tuple.sort bm ∘ (Tuple.sort bw).symm)
+      (fun m _ hne => hzero m hne) (by simp)] at h1
+  rw [Finset.sum_eq_single (Tuple.sort bm ∘ (Tuple.sort bw).symm)
+    (fun m _ hne => by rw [hzero m hne]; simp) (by simp), hone]
+  simp
+
+-- If `γ` is strictly increasing on a set holding every `xw l`, sorting by `γ ∘ xw` sorts `xw`.
+private theorem apply_sort_comp {T : Set ℝ} {γ : ℝ → ℝ} (hγ : StrictMonoOn γ T) {xw : Fin n → ℝ}
+    (hxw : ∀ l, xw l ∈ T) (r : Fin n) :
+    xw (Tuple.sort (fun l => γ (xw l)) r) = orderStatistic xw r := by
+  have hmono : Monotone (xw ∘ Tuple.sort (fun l => γ (xw l))) := fun r r' hrr' =>
+    (hγ.le_iff_le (hxw _) (hxw _)).1 (Tuple.monotone_sort (fun l => γ (xw l)) hrr')
+  exact congrFun (Tuple.unique_monotone hmono (Tuple.monotone_sort xw)) r
+
+end Assortative
+
+/-! ### Counting the other agents in a set -/
+
+-- The other indices `j ≠ i` of `Fin (m + 1)` are the images of `Fin m` under `i.succAbove`.
+private theorem card_filter_succAbove {m : ℕ} (i : Fin (m + 1)) (p : Fin (m + 1) → Prop)
+    [DecidablePred p] :
+    (univ.filter fun t : Fin m => p (i.succAbove t)).card =
+      (univ.filter fun j => j ≠ i ∧ p j).card := by
+  refine card_bij (fun t _ => i.succAbove t) (fun t ht => ?_)
+    (fun t _ t' _ h => Fin.succAbove_right_injective h) (fun j hj => ?_)
+  · simp only [mem_filter, mem_univ, true_and] at ht ⊢
+    exact ⟨Fin.succAbove_ne i t, ht⟩
+  · simp only [mem_filter, mem_univ, true_and] at hj
+    obtain ⟨t, rfl⟩ := Fin.exists_succAbove_eq hj.1
+    exact ⟨t, by simpa using hj.2, rfl⟩
+
+open scoped Classical in
+-- The number of the other coordinates lying in `A` has the binomial law.
+private theorem measureReal_card_filter (μ : Measure ℝ) [IsProbabilityMeasure μ] {A : Set ℝ}
+    (hA : MeasurableSet A) {n : ℕ} (i : Fin n) (r : ℕ) :
+    (Measure.pi fun _ : Fin n => μ).real {y | (univ.filter fun j => j ≠ i ∧ y j ∈ A).card = r} =
+      ((n - 1).choose r : ℝ) * μ.real A ^ r * (1 - μ.real A) ^ (n - 1 - r) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by have := i.isLt; omega⟩
+  have hE : ∀ t : Fin m, MeasurableSet {y : Fin (m + 1) → ℝ | y (i.succAbove t) ∈ A} :=
+    fun t => measurable_pi_apply _ hA
+  have hind : iIndepFun (fun (t : Fin m) (y : Fin (m + 1) → ℝ) => y (i.succAbove t))
+      (Measure.pi fun _ => μ) :=
+    (iIndepFun_coord μ (m + 1)).precomp Fin.succAbove_right_injective
+  have hS : iIndepSet (fun t : Fin m => {y : Fin (m + 1) → ℝ | y (i.succAbove t) ∈ A})
+      (Measure.pi fun _ => μ) := by
+    rw [iIndepSet_iff_meas_biInter hE]
+    intro s
+    exact hind.measure_inter_preimage_eq_mul s (sets := fun _ => A) (fun _ _ => hA)
+  have hp : ∀ t : Fin m, (Measure.pi fun _ : Fin (m + 1) => μ).real
+      {y : Fin (m + 1) → ℝ | y (i.succAbove t) ∈ A} = μ.real A := fun t =>
+    measureReal_coord μ (i.succAbove t) hA
+  have key := hS.measureReal_ncard_eq hE hp r
+  rw [Nat.add_sub_cancel, ← key]
+  congr 1
+  ext y
+  simp only [Set.mem_ofPred_eq]
+  have hset : {t : Fin m | y (i.succAbove t) ∈ A} =
+      ↑(univ.filter fun t : Fin m => y (i.succAbove t) ∈ A) := by
+    ext t
+    simp
+  rw [hset, Set.ncard_coe_finset, card_filter_succAbove i (fun j => y j ∈ A)]
+
+open scoped Classical in
+-- The expectation of a function of the number of the other coordinates lying in `A`.
+private theorem integral_comp_card_filter (μ : Measure ℝ) [IsProbabilityMeasure μ] {A : Set ℝ}
+    (hA : MeasurableSet A) {n : ℕ} (i : Fin n) (c : ℕ → ℝ) :
+    ∫ y, c (univ.filter fun j => j ≠ i ∧ y j ∈ A).card ∂(Measure.pi fun _ : Fin n => μ) =
+      ∑ r ∈ range n,
+        ((n - 1).choose r : ℝ) * μ.real A ^ r * (1 - μ.real A) ^ (n - 1 - r) * c r := by
+  have hR : Measurable fun y : Fin n → ℝ => (univ.filter fun j => j ≠ i ∧ y j ∈ A).card := by
+    simp_rw [card_filter]
+    refine Finset.measurable_sum _ fun j _ => Measurable.ite ?_ measurable_const measurable_const
+    by_cases hj : j = i
+    · simp [hj]
+    · have hset : {y : Fin n → ℝ | j ≠ i ∧ y j ∈ A} = (fun y : Fin n → ℝ => y j) ⁻¹' A := by
+        ext y
+        simp [hj]
+      rw [hset]
+      exact measurable_pi_apply j hA
+  have hlt : ∀ y : Fin n → ℝ, (univ.filter fun j => j ≠ i ∧ y j ∈ A).card < n := fun y =>
+    calc (univ.filter fun j => j ≠ i ∧ y j ∈ A).card < (univ : Finset (Fin n)).card :=
+          card_lt_card ⟨subset_univ _, fun h => by simpa using h (mem_univ i)⟩
+      _ = n := by simp
+  have hsum : ∀ y : Fin n → ℝ, c (univ.filter fun j => j ≠ i ∧ y j ∈ A).card =
+      ∑ r ∈ range n, Set.indicator
+        {y : Fin n → ℝ | (univ.filter fun j => j ≠ i ∧ y j ∈ A).card = r} (fun _ => c r) y := by
+    intro y
+    simp only [Set.indicator_apply, Set.mem_ofPred_eq]
+    rw [Finset.sum_ite_eq (range n), ite_eq_left (mem_range.2 (hlt y))]
+  have hRr : ∀ r : ℕ, MeasurableSet
+      {y : Fin n → ℝ | (univ.filter fun j => j ≠ i ∧ y j ∈ A).card = r} :=
+    fun r => hR (measurableSet_singleton r)
+  simp_rw [hsum]
+  rw [integral_finsetSum _ fun r _ => (integrable_const (c r)).indicator (hRr r)]
+  refine sum_congr rfl fun r _ => ?_
+  rw [integral_indicator_const (c r) (hRr r), smul_eq_mul, measureReal_card_filter μ hA i r]
+
+-- `∑_{r < n} C(n - 1, r) p^r (1 - p)^(n - 1 - r) c (r + 1) = ∑_{i=1}^n rankProb n i p * c i`.
+private theorem sum_range_eq_sum_rankProb (n : ℕ) (p : ℝ) (c : ℕ → ℝ) :
+    ∑ r ∈ range n, ((n - 1).choose r : ℝ) * p ^ r * (1 - p) ^ (n - 1 - r) * c (r + 1) =
+      ∑ i ∈ Icc 1 n, rankProb n i p * c i := by
+  rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  refine sum_congr rfl fun r hr => ?_
+  rw [rankProb, add_comm 1 r, Nat.add_sub_cancel, show n - (r + 1) = n - 1 - r by omega]
+
+
+-- The binomial probabilities of `n - 1` trials sum to one.
+private theorem sum_binom_eq_one {n : ℕ} (hn : 1 ≤ n) (p : ℝ) :
+    ∑ r ∈ range n, ((n - 1).choose r : ℝ) * p ^ r * (1 - p) ^ (n - 1 - r) = 1 := by
+  have h := (add_pow p (1 - p) (n - 1)).symm
+  rw [add_sub_cancel, one_pow, Nat.sub_add_cancel hn] at h
+  refine Eq.trans ?_ h
+  exact sum_congr rfl fun r _ => by ring
+
+/-! ### The interim payoffs -/
+
+section Payoffs
+
+variable {n : ℕ}
+
+-- The signals of the other men and the deviating man's signal `b` are distinct.
+private theorem injective_update {S : Set ℝ} {β : ℝ → ℝ} (hβ : Set.InjOn β S) {b : ℝ}
+    {xm : Fin n → ℝ} (hS : ∀ j, xm j ∈ S) (hinj : Function.Injective xm)
+    (hb : ∀ j, β (xm j) ≠ b) (i : Fin n) :
+    Function.Injective (Function.update (fun j => β (xm j)) i b) := by
+  intro j j' h
+  by_cases hj : j = i <;> by_cases hj' : j' = i
+  · rw [hj, hj']
+  · subst hj
+    simp only [Function.update_self, Function.update_of_ne hj'] at h
+    exact absurd h.symm (hb j')
+  · subst hj'
+    simp only [Function.update_self, Function.update_of_ne hj] at h
+    exact absurd h (hb j)
+  · simp only [Function.update_of_ne hj, Function.update_of_ne hj'] at h
+    exact hinj (hβ (hS j) (hS j') h)
+
+-- Distinct attributes in a set where `γ` is strictly increasing give distinct signals.
+private theorem injective_comp {T : Set ℝ} {γ : ℝ → ℝ} (hγ : StrictMonoOn γ T)
+    {xw : Fin n → ℝ} (hT : ∀ l, xw l ∈ T) (hinj : Function.Injective xw) :
+    Function.Injective fun l => γ (xw l) :=
+  fun _ _ h => hinj (hγ.injOn (hT _) (hT _) h)
+
+-- Almost every attribute vector has coordinates in a set of full measure, distinct coordinates,
+-- and coordinates with an almost sure property.
+private theorem ae_good (μ : Measure ℝ) [IsProbabilityMeasure μ] (hμ : ∀ y, μ {y} = 0)
+    {S : Set ℝ} (hS : μ Sᶜ = 0) {P : ℝ → Prop} (hP : ∀ᵐ y ∂μ, P y) :
+    ∀ᵐ xm ∂(Measure.pi fun _ : Fin n => μ),
+      (∀ j, xm j ∈ S) ∧ Function.Injective xm ∧ ∀ j, P (xm j) := by
+  have hS' : ∀ᵐ y ∂μ, y ∈ S := by
+    rw [ae_iff]
+    exact hS
+  have hinj := ae_injective_of_nonatomic (iIndepFun_coord μ n) μ
+    (fun j => (measurePreserving_eval (fun _ : Fin n => μ) j).hasLaw) hμ
+  filter_upwards [ae_all_iff.2 fun j =>
+      (measurePreserving_eval (fun _ : Fin n => μ) j).quasiMeasurePreserving.ae hS', hinj,
+    ae_all_iff.2 fun j =>
+      (measurePreserving_eval (fun _ : Fin n => μ) j).quasiMeasurePreserving.ae hP]
+    with xm h1 h2 h3
+  exact ⟨h1, h2, h3⟩
+
+open scoped Classical in
+-- The rank of the deviating man's signal `b` is the number of the other men in `A`.
+private theorem rank_men {S : Set ℝ} {β : ℝ → ℝ} {b : ℝ} {A : Set ℝ}
+    (hbA : ∀ y ∈ S, β y < b ↔ y ∈ A) {xm : Fin n → ℝ} (hxS : ∀ j, xm j ∈ S) (i : Fin n)
+    (hbm : Function.Injective (Function.update (fun j => β (xm j)) i b)) :
+    (((Tuple.sort (Function.update (fun j => β (xm j)) i b)).symm i : Fin n) : ℕ) =
+      (univ.filter fun j => j ≠ i ∧ xm j ∈ A).card := by
+  rw [sort_symm_apply hbm]
+  congr 1
+  refine Finset.filter_congr fun j _ => ?_
+  by_cases hj : j = i
+  · rw [hj]
+    simp
+  · rw [Function.update_self, Function.update_of_ne hj]
+    simp [hj, hbA _ (hxS j)]
+
+-- Man `i`'s realized payoff for distinct signals: the attribute of the woman whose rank among
+-- the women is his signal's rank among the men, minus his signal.
+private theorem payoff_men_apply {S T : Set ℝ} {β γ : ℝ → ℝ} (hβ : Set.InjOn β S)
+    (hγ : StrictMonoOn γ T) {law : PMF (Fin n → Fin n)} {b : ℝ} {xm xw : Fin n → ℝ}
+    (hxS : ∀ j, xm j ∈ S) (hxinj : Function.Injective xm) (hxb : ∀ j, β (xm j) ≠ b)
+    (hyT : ∀ l, xw l ∈ T) (hyinj : Function.Injective xw) (i : Fin n)
+    (hlaw : ∀ m, law m ≠ 0 →
+      IsAssortativeMatching n n (Function.update (fun j => β (xm j)) i b) (fun l => γ (xw l)) m)
+    (x : ℝ) :
+    ∑ m, (law m).toReal * ((∑ j, if m j = i then x * xw j else 0) - b) =
+      x * orderStatistic xw ((Tuple.sort (Function.update (fun j => β (xm j)) i b)).symm i) -
+        b := by
+  have hbm := injective_update hβ hxS hxinj hxb i
+  have hbw := injective_comp hγ hyT hyinj
+  rw [sum_law_eq hbm hbw hlaw]
+  have hcond : ∀ j, (Tuple.sort (Function.update (fun j => β (xm j)) i b) ∘
+      (Tuple.sort fun l => γ (xw l)).symm) j = i ↔
+      j = Tuple.sort (fun l => γ (xw l))
+        ((Tuple.sort (Function.update (fun j => β (xm j)) i b)).symm i) := by
+    intro j
+    rw [Function.comp_apply, ← Equiv.eq_symm_apply, Equiv.symm_apply_eq]
+  simp_rw [hcond]
+  rw [Finset.sum_ite_eq' univ, ite_eq_left (mem_univ _), apply_sort_comp hγ hyT]
+
+-- `∫ orderStatistic xw r = E Y_(r+1,n)`, for `xw` distributed as `n` draws from `ν`.
+private theorem integral_orderStatistic (ν : Measure ℝ) (r : Fin n) :
+    ∫ xw, orderStatistic xw r ∂(Measure.pi fun _ : Fin n => ν) =
+      expectedOrderStat ν n ((r : ℕ) + 1) := by
+  rw [expectedOrderStat, dite_eq_left ⟨by omega, by have := r.isLt; omega⟩]
+  rfl
+
+open scoped Classical in
+-- The men's interim payoff, in the form of `interimPayoffM` for as many women as men.
+private theorem payoff_men_eq (μ ν : Measure ℝ) [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] (hμ : ∀ y, μ {y} = 0) (hν : ∀ y, ν {y} = 0)
+    (hνi : Integrable (fun y => y) ν) {S T : Set ℝ} (hS : μ Sᶜ = 0) (hT : ν Tᶜ = 0)
+    {β γ : ℝ → ℝ} (hβ : Set.InjOn β S) (hγ : StrictMonoOn γ T)
+    (law : (Fin n → ℝ) → (Fin n → ℝ) → PMF (Fin n → Fin n))
+    (hlaw : ∀ bm bw m, law bm bw m ≠ 0 → IsAssortativeMatching n n bm bw m)
+    {b : ℝ} {A : Set ℝ} (hA : MeasurableSet A) (hbA : ∀ y ∈ S, β y < b ↔ y ∈ A)
+    (hb : ∀ᵐ y ∂μ, β y ≠ b) (x : ℝ) (i : Fin n) :
+    ∫ xm, (∫ xw, ∑ m : Fin n → Fin n,
+        (law (Function.update (fun j => β (xm j)) i b) (fun j => γ (xw j)) m).toReal *
+          ((∑ j, if m j = i then x * xw j else 0) - b) ∂(Measure.pi fun _ => ν))
+      ∂(Measure.pi fun _ => μ) =
+      x * ∑ r ∈ Icc 1 n, rankProb n r (μ.real A) * expectedOrderStat ν n r - b := by
+  have hinner : ∀ᵐ xm ∂(Measure.pi fun _ : Fin n => μ),
+      (∫ xw, ∑ m : Fin n → Fin n,
+        (law (Function.update (fun j => β (xm j)) i b) (fun j => γ (xw j)) m).toReal *
+          ((∑ j, if m j = i then x * xw j else 0) - b) ∂(Measure.pi fun _ => ν)) =
+      x * expectedOrderStat ν n ((univ.filter fun j => j ≠ i ∧ xm j ∈ A).card + 1) - b := by
+    filter_upwards [ae_good μ hμ hS hb] with xm hxm
+    obtain ⟨hxS, hxinj, hxb⟩ := hxm
+    have hbm := injective_update hβ hxS hxinj hxb i
+    set σ := (Tuple.sort (Function.update (fun j => β (xm j)) i b)).symm i with hσ
+    calc _ = ∫ xw, x * orderStatistic xw σ - b ∂(Measure.pi fun _ : Fin n => ν) := by
+          refine integral_congr_ae ?_
+          filter_upwards [ae_good ν hν hT (P := fun _ => True) (Eventually.of_forall fun _ =>
+            trivial)] with xw hxw
+          exact payoff_men_apply hβ hγ hxS hxinj hxb hxw.1 hxw.2.1 i
+            (fun m hm => hlaw _ _ m hm) x
+      _ = x * ∫ xw, orderStatistic xw σ ∂(Measure.pi fun _ : Fin n => ν) - b := by
+          rw [integral_sub ((integrable_orderStatistic ν hνi σ).const_mul x)
+            (integrable_const b), integral_const_mul]
+          simp
+      _ = _ := by rw [integral_orderStatistic, hσ, rank_men hbA hxS i hbm]
+  rw [integral_congr_ae hinner,
+    integral_comp_card_filter μ hA i (fun r => x * expectedOrderStat ν n (r + 1) - b)]
+  have hn : 1 ≤ n := by have := i.isLt; omega
+  simp_rw [mul_sub, sum_sub_distrib]
+  rw [← sum_mul, sum_binom_eq_one hn, one_mul, ← sum_range_eq_sum_rankProb, mul_sum]
+  congr 1
+  exact sum_congr rfl fun r _ => by ring
+
+
+-- The `r`-th order statistic of `x`, counting from `0`, and `0` past the sample size.
+private noncomputable def osNat (x : Fin n → ℝ) (r : ℕ) : ℝ :=
+  if h : r < n then orderStatistic x ⟨r, h⟩ else 0
+
+-- Woman `j`'s realized payoff for distinct signals: the attribute of the man whose rank among
+-- the men is her signal's rank among the women, minus her signal.
+private theorem payoff_women_apply {S T : Set ℝ} {β γ : ℝ → ℝ} (hβ : StrictMonoOn β S)
+    (hγ : Set.InjOn γ T) {law : PMF (Fin n → Fin n)} {b : ℝ} {xm xw : Fin n → ℝ}
+    (hxS : ∀ i, xm i ∈ S) (hxinj : Function.Injective xm) (hyT : ∀ l, xw l ∈ T)
+    (hyinj : Function.Injective xw) (hyb : ∀ l, γ (xw l) ≠ b) (j : Fin n)
+    (hlaw : ∀ m, law m ≠ 0 →
+      IsAssortativeMatching n n (fun i => β (xm i)) (Function.update (fun l => γ (xw l)) j b) m)
+    (y : ℝ) :
+    ∑ m, (law m).toReal * (y * xm (m j) - b) =
+      y * osNat xm ((Tuple.sort (Function.update (fun l => γ (xw l)) j b)).symm j : ℕ) - b := by
+  have hbm := injective_comp hβ hxS hxinj
+  have hbw := injective_update hγ hyT hyinj hyb j
+  rw [sum_law_eq hbm hbw hlaw]
+  simp only [Function.comp_apply, osNat, Fin.is_lt, dite_true, Fin.eta]
+  rw [apply_sort_comp hβ hxS]
+
+open scoped Classical in
+-- The women's interim payoff, in the form of `interimPayoffW` for as many women as men.
+private theorem payoff_women_eq (μ ν : Measure ℝ) [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] (hμ : ∀ y, μ {y} = 0) (hν : ∀ y, ν {y} = 0)
+    (hμi : Integrable (fun y => y) μ) {S T : Set ℝ} (hS : μ Sᶜ = 0) (hT : ν Tᶜ = 0)
+    {β γ : ℝ → ℝ} (hβ : StrictMonoOn β S) (hγ : Set.InjOn γ T)
+    (law : (Fin n → ℝ) → (Fin n → ℝ) → PMF (Fin n → Fin n))
+    (hlaw : ∀ bm bw m, law bm bw m ≠ 0 → IsAssortativeMatching n n bm bw m)
+    {b : ℝ} {A : Set ℝ} (hA : MeasurableSet A) (hbA : ∀ y ∈ T, γ y < b ↔ y ∈ A)
+    (hb : ∀ᵐ y ∂ν, γ y ≠ b) (y : ℝ) (j : Fin n) :
+    ∫ xm, (∫ xw, ∑ m : Fin n → Fin n,
+        (law (fun i => β (xm i)) (Function.update (fun l => γ (xw l)) j b) m).toReal *
+          (y * xm (m j) - b) ∂(Measure.pi fun _ => ν)) ∂(Measure.pi fun _ => μ) =
+      y * ∑ r ∈ Icc 1 n, rankProb n r (ν.real A) * expectedOrderStat μ n r - b := by
+  have hn : 1 ≤ n := by have := j.isLt; omega
+  have hinner : ∀ᵐ xm ∂(Measure.pi fun _ : Fin n => μ),
+      (∫ xw, ∑ m : Fin n → Fin n,
+        (law (fun i => β (xm i)) (Function.update (fun l => γ (xw l)) j b) m).toReal *
+          (y * xm (m j) - b) ∂(Measure.pi fun _ => ν)) =
+      y * ∑ r ∈ range n, ((n - 1).choose r : ℝ) * ν.real A ^ r * (1 - ν.real A) ^ (n - 1 - r) *
+        osNat xm r - b := by
+    filter_upwards [ae_good μ hμ hS (P := fun _ => True) (Eventually.of_forall fun _ => trivial)]
+      with xm hxm
+    obtain ⟨hxS, hxinj, -⟩ := hxm
+    calc _ = ∫ xw, y * osNat xm (univ.filter fun l => l ≠ j ∧ xw l ∈ A).card - b
+          ∂(Measure.pi fun _ : Fin n => ν) := by
+          refine integral_congr_ae ?_
+          filter_upwards [ae_good ν hν hT hb] with xw hxw
+          obtain ⟨hyT, hyinj, hyb⟩ := hxw
+          rw [payoff_women_apply hβ hγ hxS hxinj hyT hyinj hyb j (fun m hm => hlaw _ _ m hm) y,
+            rank_men hbA hyT j (injective_update hγ hyT hyinj hyb j)]
+      _ = _ := by
+          rw [integral_comp_card_filter ν hA j (fun r => y * osNat xm r - b)]
+          simp_rw [mul_sub, sum_sub_distrib]
+          rw [← sum_mul, sum_binom_eq_one hn, one_mul, mul_sum]
+          congr 1
+          exact sum_congr rfl fun r _ => by ring
+  have hint : ∀ r ∈ range n, Integrable (fun xm : Fin n → ℝ => osNat xm r)
+      (Measure.pi fun _ => μ) := fun r hr => by
+    have hr' := mem_range.1 hr
+    simpa [osNat, hr'] using integrable_orderStatistic μ hμi ⟨r, hr'⟩
+  have hexp : ∀ r ∈ range n, ∫ xm, osNat xm r ∂(Measure.pi fun _ : Fin n => μ) =
+      expectedOrderStat μ n (r + 1) := fun r hr => by
+    have hr' := mem_range.1 hr
+    simpa [osNat, hr'] using integral_orderStatistic μ ⟨r, hr'⟩
+  rw [integral_congr_ae hinner, integral_sub ((integrable_finsetSum _ fun r hr =>
+      (hint r hr).const_mul _).const_mul y) (integrable_const b), integral_const_mul,
+    integral_finsetSum _ fun r hr => (hint r hr).const_mul _]
+  simp only [integral_const_mul, smul_eq_mul, integral_const, probReal_univ, one_mul]
+  rw [← sum_range_eq_sum_rankProb]
+  congr 2
+  exact sum_congr rfl fun r hr => by rw [hexp r hr]
+
+end Payoffs
+
+
+-- At a type whose distribution function is `1`, the expected partner is the best one.
+private theorem expectedPartner_of_eq_one {F : ℝ → ℝ} {e : ℕ → ℝ} {n : ℕ} (hn : 1 ≤ n) {z : ℝ}
+    (hz : F z = 1) : expectedPartner F e n z = e n := by
+  rw [expectedPartner, hz, Finset.sum_eq_single n (fun i hi hin => ?_) (by simp; omega)]
+  · simp [rankProb]
+  · obtain ⟨hi1, hi2⟩ := mem_Icc.1 hi
+    have : n - i ≠ 0 := by omega
+    simp [rankProb, zero_pow this]
+
+/-! ### Best responses of one side -/
+
+namespace Side
+
+variable {F : StieltjesFunction ℝ} {f : ℝ → ℝ} {τ : ℝ≥0∞}
+
+-- The support `[0, τ]` is closed.
+private theorem isClosed_support : IsClosed {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ} :=
+  (isClosed_le continuous_const continuous_id).inter
+    (isClosed_le ENNReal.continuous_ofReal continuous_const)
+
+-- The lowest type `0` is in the support.
+private theorem zero_mem_support : (0 : ℝ) ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ} :=
+  ⟨le_rfl, by simp⟩
+
+-- The lowest type signals `0`.
+private theorem signal_zero (F f : ℝ → ℝ) (e : ℕ → ℝ) (n : ℕ) : signal F f e n 0 = 0 := by
+  simp [signal]
+
+-- The signalling function has the derivative `x * bracket x` within the support: it agrees there
+-- with the primitive of a continuous extension of its integrand.
+private theorem hasDerivWithinAt_signal (h : Side F f τ) (e : ℕ → ℝ) (n : ℕ) {x : ℝ}
+    (hx : x ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ}) :
+    HasDerivWithinAt (signal F f e n) (x * bracket F f e n x)
+      {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ} x := by
+  obtain ⟨g, hg⟩ := ContinuousMap.exists_restrict_eq isClosed_support
+    ⟨_, (continuousOn_id.mul (h.continuousOn_bracket e n)).domRestrict⟩
+  have hgeq : ∀ s ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ}, g s = s * bracket F f e n s :=
+    fun s hs => congrFun (congrArg DFunLike.coe hg) ⟨s, hs⟩
+  have hG : HasDerivAt (fun u => ∫ s in (0 : ℝ)..u, g s) (g x) x :=
+    intervalIntegral.integral_hasDerivAt_right (g.continuous.intervalIntegrable 0 x)
+      (g.continuous.stronglyMeasurableAtFilter volume _) g.continuous.continuousAt
+  have heq : ∀ u ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ},
+      signal F f e n u = ∫ s in (0 : ℝ)..u, g s := fun u hu => by
+    rw [h.signal_eq_integral e n hu]
+    exact intervalIntegral.integral_congr fun s hs =>
+      (hgeq s (uIcc_subset_support zero_mem_support hu hs)).symm
+  rw [← hgeq x hx]
+  exact hG.hasDerivWithinAt.congr heq (heq x hx)
+
+-- The signalling function is continuous on the support.
+private theorem continuousOn_signal (h : Side F f τ) (e : ℕ → ℝ) (n : ℕ) :
+    ContinuousOn (signal F f e n) {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ} :=
+  fun _ hx => (h.hasDerivWithinAt_signal e n hx).continuousWithinAt
+
+-- The signalling function is differentiable on the support.
+private theorem differentiableOn_signal (h : Side F f τ) (e : ℕ → ℝ) (n : ℕ) :
+    DifferentiableOn ℝ (signal F f e n) {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ} :=
+  fun _ hx => (h.hasDerivWithinAt_signal e n hx).differentiableWithinAt
+
+-- Equilibrium signals are nonnegative.
+private theorem signal_nonneg (h : Side F f τ) {e : ℕ → ℝ} {n : ℕ} (hn : 2 ≤ n)
+    (he : ∀ i, 1 ≤ i → i < n → e i < e (i + 1)) {x : ℝ}
+    (hx : x ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ}) : 0 ≤ signal F f e n x := by
+  have := (h.signal_strictMonoOn hn he).monotoneOn zero_mem_support hx hx.1
+  rwa [signal_zero] at this
+
+-- The expected partner attribute is nondecreasing on the support.
+private theorem expectedPartner_le (h : Side F f τ) {e : ℕ → ℝ} {n : ℕ} (hn : 2 ≤ n)
+    (he : ∀ i, 1 ≤ i → i < n → e i < e (i + 1)) {a c : ℝ}
+    (ha : a ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ})
+    (hc : c ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ}) (hac : a ≤ c) :
+    expectedPartner F e n a ≤ expectedPartner F e n c := by
+  have hmono : MonotoneOn (expectedPartner F e n) (Set.Icc a c) :=
+    monotoneOn_of_deriv_nonneg (convex_Icc a c) (h.continuous_expectedPartner e n).continuousOn
+      (fun y hy => by
+        rw [interior_Icc] at hy
+        exact (h.hasDerivAt_expectedPartner e hn
+          (Ioo_subset_interior ha hc hy)).differentiableAt.differentiableWithinAt)
+      (fun y hy => by
+        rw [interior_Icc] at hy
+        have hy' := Ioo_subset_interior ha hc hy
+        rw [(h.hasDerivAt_expectedPartner e hn hy').deriv]
+        exact (h.bracket_pos hn he hy').le)
+  exact hmono ⟨le_rfl, hac⟩ ⟨hac, le_rfl⟩ hac
+
+-- No type does better by behaving as another type: `x Q(z) - β(z) ≤ x Q(x) - β(x)`.
+private theorem payoff_le (h : Side F f τ) {e : ℕ → ℝ} {n : ℕ} (hn : 2 ≤ n)
+    (he : ∀ i, 1 ≤ i → i < n → e i < e (i + 1)) {x z : ℝ}
+    (hx : x ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ})
+    (hz : z ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ}) :
+    x * expectedPartner F e n z - signal F f e n z ≤
+      x * expectedPartner F e n x - signal F f e n x := by
+  rw [h.signal_eq_sub e hn hx, h.signal_eq_sub e hn hz]
+  have hQ := h.continuous_expectedPartner e n
+  have hint : ∀ a c : ℝ, IntervalIntegrable (expectedPartner F e n) volume a c :=
+    fun a c => hQ.intervalIntegrable a c
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals (hint 0 x) (hint x z)
+  rcases le_total x z with hxz | hzx
+  · have hle : ∫ s in x..z, expectedPartner F e n s ≤ ∫ _s in x..z, expectedPartner F e n z :=
+      intervalIntegral.integral_mono_on hxz (hint x z) intervalIntegrable_const fun s hs =>
+        h.expectedPartner_le hn he (uIcc_subset_support hx hz (Set.Icc_subset_uIcc hs)) hz hs.2
+    rw [intervalIntegral.integral_const, smul_eq_mul] at hle
+    nlinarith
+  · have hle : ∫ _s in z..x, expectedPartner F e n z ≤ ∫ s in z..x, expectedPartner F e n s :=
+      intervalIntegral.integral_mono_on hzx intervalIntegrable_const (hint z x) fun s hs =>
+        h.expectedPartner_le hn he hz (uIcc_subset_support hz hx (Set.Icc_subset_uIcc hs)) hs.1
+    rw [intervalIntegral.integral_const, smul_eq_mul, intervalIntegral.integral_symm] at hle
+    nlinarith
+
+
+-- A signal above every equilibrium signal wins the best partner, at a cost above them all.
+private theorem payoff_top_le (h : Side F f τ) {e : ℕ → ℝ} {n : ℕ} (hn : 2 ≤ n)
+    (he : ∀ i, 1 ≤ i → i < n → e i < e (i + 1)) {x : ℝ}
+    (hx : x ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ}) {b : ℝ}
+    (hb : ∀ z ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ}, signal F f e n z < b) :
+    x * e n - b ≤ x * expectedPartner F e n x - signal F f e n x := by
+  have key : ∀ z ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ},
+      x * e n - b - (x * expectedPartner F e n x - signal F f e n x) ≤
+        x * (e n - expectedPartner F e n z) := fun z hz => by
+    have h1 := h.payoff_le hn he hx hz
+    have h2 := hb z hz
+    nlinarith
+  by_cases hτ : τ = ⊤
+  · have hF : Tendsto (fun z => expectedPartner F e n z) atTop (𝓝 (e n)) := by
+      have hP : Continuous fun p : ℝ => ∑ i ∈ Icc 1 n, rankProb n i p * e i := by
+        unfold rankProb
+        fun_prop
+      have := (hP.tendsto 1).comp h.dist.tendsto_atTop
+      have h1 : ∑ i ∈ Icc 1 n, rankProb n i 1 * e i = e n :=
+        expectedPartner_of_eq_one (F := fun _ => 1) (e := e) (by omega) (z := 0) rfl
+      rw [h1] at this
+      exact this
+    have hlim : Tendsto (fun z => x * (e n - expectedPartner F e n z)) atTop (𝓝 0) := by
+      have := ((tendsto_const_nhds (x := e n)).sub hF).const_mul x
+      rwa [sub_self, mul_zero] at this
+    have := ge_of_tendsto hlim (eventually_ge_atTop 0 |>.mono fun z hz =>
+      key z ⟨hz, by rw [hτ]; exact le_top⟩)
+    linarith
+  · set z := τ.toReal
+    have hz : z ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ} :=
+      ⟨ENNReal.toReal_nonneg, by rw [ENNReal.ofReal_toReal hτ]⟩
+    have hFz : F z = 1 := by
+      have hsub : Set.Ioi z ⊆ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ}ᶜ := fun y hy hys => by
+        have hlt : ENNReal.ofReal z < ENNReal.ofReal y :=
+          (ENNReal.ofReal_lt_ofReal_iff (hz.1.trans_lt hy)).2 hy
+        rw [ENNReal.ofReal_toReal hτ] at hlt
+        exact absurd hys.2 (not_le.2 hlt)
+      have hnull : F.measure (Set.Ioi z) = 0 := measure_mono_null hsub h.null
+      rw [F.measure_Ioi h.dist.tendsto_atTop, ENNReal.ofReal_eq_zero] at hnull
+      exact le_antisymm (h.dist.le_one z) (by linarith)
+    have := key z hz
+    rw [expectedPartner_of_eq_one (by omega) hFz, sub_self, mul_zero] at this
+    linarith
+
+end Side
+
+
+/-! ### The separating equilibrium -/
+
+-- The men's interim payoff `interimPayoffM` when there are as many women as men.
+private noncomputable def payoffM {n : ℕ} (μ ν : Measure ℝ)
+    (law : (Fin n → ℝ) → (Fin n → ℝ) → PMF (Fin n → Fin n)) (β γ : ℝ → ℝ) (x b : ℝ)
+    (i : Fin n) : ℝ :=
+  ∫ xm, (∫ xw, ∑ m : Fin n → Fin n,
+      (law (Function.update (fun j => β (xm j)) i b) (fun j => γ (xw j)) m).toReal *
+        ((∑ j, if m j = i then x * xw j else 0) - b) ∂(Measure.pi fun _ => ν))
+    ∂(Measure.pi fun _ => μ)
+
+-- The women's interim payoff `interimPayoffW` when there are as many women as men.
+private noncomputable def payoffW {n : ℕ} (μ ν : Measure ℝ)
+    (law : (Fin n → ℝ) → (Fin n → ℝ) → PMF (Fin n → Fin n)) (β γ : ℝ → ℝ) (y b : ℝ)
+    (j : Fin n) : ℝ :=
+  ∫ xm, (∫ xw, ∑ m : Fin n → Fin n,
+      (law (fun i => β (xm i)) (Function.update (fun l => γ (xw l)) j b) m).toReal *
+        (y * xm (m j) - b) ∂(Measure.pi fun _ => ν))
+    ∂(Measure.pi fun _ => μ)
+
+namespace Side
+
+variable {F : StieltjesFunction ℝ} {f : ℝ → ℝ} {τ : ℝ≥0∞}
+
+-- Almost every type is in the support.
+private theorem ae_mem (h : Side F f τ) :
+    ∀ᵐ y ∂F.measure, y ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ} := by
+  rw [ae_iff]
+  exact h.null
+
+-- Behaving as type `z` of the support: almost surely no tie, and rank given by `z`.
+private theorem ae_ne_signal (h : Side F f τ) {β : ℝ → ℝ}
+    (hβ : Set.InjOn β {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ}) {z : ℝ}
+    (hz : z ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τ}) : ∀ᵐ y ∂F.measure, β y ≠ β z := by
+  filter_upwards [h.ae_mem, measure_eq_zero_iff_ae_notMem.1 (h.measure_singleton z)] with y hy hyz
+  exact fun heq => hyz (hβ hy hz heq)
+
+end Side
+
+-- A type above all others is paired with the best partner.
+private theorem sum_rankProb_one {e : ℕ → ℝ} {n : ℕ} (hn : 1 ≤ n) :
+    ∑ r ∈ Icc 1 n, rankProb n r 1 * e r = e n :=
+  expectedPartner_of_eq_one (F := fun _ => 1) (e := e) hn (z := 0) rfl
+
+-- The men's best response, when there are as many women as men.
+private theorem men_best_response {n : ℕ} {τF τG : ℝ≥0∞} {F G : StieltjesFunction ℝ}
+    {f g : ℝ → ℝ} (hM : Side F f τF) (hW : Side G g τG) (hn : 2 ≤ n)
+    (law : (Fin n → ℝ) → (Fin n → ℝ) → PMF (Fin n → Fin n))
+    (hlaw : ∀ bm bw m, law bm bw m ≠ 0 → IsAssortativeMatching n n bm bw m) {γ : ℝ → ℝ}
+    (hγ : StrictMonoOn γ {y : ℝ | 0 ≤ y ∧ ENNReal.ofReal y ≤ τG}) {x : ℝ}
+    (hx : x ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τF}) {b : ℝ} (hb : 0 ≤ b) (i : Fin n) :
+    payoffM F.measure G.measure law (signal F f (expectedOrderStat G.measure n) n) γ x b i ≤
+      payoffM F.measure G.measure law (signal F f (expectedOrderStat G.measure n) n) γ x
+        (signal F f (expectedOrderStat G.measure n) n x) i := by
+  have := hM.isProbabilityMeasure
+  have := hW.isProbabilityMeasure
+  have heY : ∀ r, 1 ≤ r → r < n → expectedOrderStat G.measure n r <
+      expectedOrderStat G.measure n (r + 1) := fun r hr hrn => hW.expectedOrderStat_lt hr hrn
+  have hβ := hM.signal_strictMonoOn hn heY
+  have hval : ∀ z ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τF},
+      payoffM F.measure G.measure law (signal F f (expectedOrderStat G.measure n) n) γ x
+        (signal F f (expectedOrderStat G.measure n) n z) i =
+      x * expectedPartner F (expectedOrderStat G.measure n) n z -
+        signal F f (expectedOrderStat G.measure n) n z := fun z hz => by
+    rw [payoffM, payoff_men_eq F.measure G.measure hM.measure_singleton hW.measure_singleton
+      hW.integrable hM.null hW.null hβ.injOn hγ law hlaw measurableSet_Iio
+      (fun y hy => hβ.lt_iff_lt hy hz) (hM.ae_ne_signal hβ.injOn hz) x i,
+      hM.measureReal_Iio z]
+    rfl
+  rw [hval x hx]
+  by_cases hrange : ∃ z ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τF},
+      b ≤ signal F f (expectedOrderStat G.measure n) n z
+  · obtain ⟨z, hz, hbz⟩ := hrange
+    have hsub : Set.Icc 0 z ⊆ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τF} := fun y hy =>
+      uIcc_subset_support Side.zero_mem_support hz (Set.Icc_subset_uIcc hy)
+    obtain ⟨z', hz', hz'eq⟩ := intermediate_value_Icc hz.1 ((hM.continuousOn_signal _ _).mono hsub)
+      ⟨by rw [Side.signal_zero]; exact hb, hbz⟩
+    rw [← hz'eq, hval z' (hsub hz')]
+    exact hM.payoff_le hn heY hx (hsub hz')
+  · push Not at hrange
+    have hbA : ∀ y ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τF},
+        signal F f (expectedOrderStat G.measure n) n y < b ↔ y ∈ Set.univ :=
+      fun y hy => ⟨fun _ => trivial, fun _ => hrange y hy⟩
+    have hne : ∀ᵐ y ∂F.measure, signal F f (expectedOrderStat G.measure n) n y ≠ b := by
+      filter_upwards [hM.ae_mem] with y hy
+      exact (hrange y hy).ne
+    rw [payoffM, payoff_men_eq F.measure G.measure hM.measure_singleton hW.measure_singleton
+      hW.integrable hM.null hW.null hβ.injOn hγ law hlaw MeasurableSet.univ hbA hne x i,
+      probReal_univ, sum_rankProb_one (by omega)]
+    exact hM.payoff_top_le hn heY hx hrange
+
+-- The women's best response, when there are as many women as men.
+private theorem women_best_response {n : ℕ} {τF τG : ℝ≥0∞} {F G : StieltjesFunction ℝ}
+    {f g : ℝ → ℝ} (hM : Side F f τF) (hW : Side G g τG) (hn : 2 ≤ n)
+    (law : (Fin n → ℝ) → (Fin n → ℝ) → PMF (Fin n → Fin n))
+    (hlaw : ∀ bm bw m, law bm bw m ≠ 0 → IsAssortativeMatching n n bm bw m) {β : ℝ → ℝ}
+    (hβ : StrictMonoOn β {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τF}) {y : ℝ}
+    (hy : y ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τG}) {b : ℝ} (hb : 0 ≤ b) (j : Fin n) :
+    payoffW F.measure G.measure law β (signal G g (expectedOrderStat F.measure n) n) y b j ≤
+      payoffW F.measure G.measure law β (signal G g (expectedOrderStat F.measure n) n) y
+        (signal G g (expectedOrderStat F.measure n) n y) j := by
+  have := hM.isProbabilityMeasure
+  have := hW.isProbabilityMeasure
+  have heX : ∀ r, 1 ≤ r → r < n → expectedOrderStat F.measure n r <
+      expectedOrderStat F.measure n (r + 1) := fun r hr hrn => hM.expectedOrderStat_lt hr hrn
+  have hγ := hW.signal_strictMonoOn hn heX
+  have hval : ∀ z ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τG},
+      payoffW F.measure G.measure law β (signal G g (expectedOrderStat F.measure n) n) y
+        (signal G g (expectedOrderStat F.measure n) n z) j =
+      y * expectedPartner G (expectedOrderStat F.measure n) n z -
+        signal G g (expectedOrderStat F.measure n) n z := fun z hz => by
+    rw [payoffW, payoff_women_eq F.measure G.measure hM.measure_singleton hW.measure_singleton
+      hM.integrable hM.null hW.null hβ hγ.injOn law hlaw measurableSet_Iio
+      (fun w hw => hγ.lt_iff_lt hw hz) (hW.ae_ne_signal hγ.injOn hz) y j,
+      hW.measureReal_Iio z]
+    rfl
+  rw [hval y hy]
+  by_cases hrange : ∃ z ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τG},
+      b ≤ signal G g (expectedOrderStat F.measure n) n z
+  · obtain ⟨z, hz, hbz⟩ := hrange
+    have hsub : Set.Icc 0 z ⊆ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τG} := fun w hw =>
+      uIcc_subset_support Side.zero_mem_support hz (Set.Icc_subset_uIcc hw)
+    obtain ⟨z', hz', hz'eq⟩ := intermediate_value_Icc hz.1 ((hW.continuousOn_signal _ _).mono hsub)
+      ⟨by rw [Side.signal_zero]; exact hb, hbz⟩
+    rw [← hz'eq, hval z' (hsub hz')]
+    exact hW.payoff_le hn heX hy (hsub hz')
+  · push Not at hrange
+    have hbA : ∀ w ∈ {x : ℝ | 0 ≤ x ∧ ENNReal.ofReal x ≤ τG},
+        signal G g (expectedOrderStat F.measure n) n w < b ↔ w ∈ Set.univ :=
+      fun w hw => ⟨fun _ => trivial, fun _ => hrange w hw⟩
+    have hne : ∀ᵐ w ∂G.measure, signal G g (expectedOrderStat F.measure n) n w ≠ b := by
+      filter_upwards [hW.ae_mem] with w hw
+      exact (hrange w hw).ne
+    rw [payoffW, payoff_women_eq F.measure G.measure hM.measure_singleton hW.measure_singleton
+      hM.integrable hM.null hW.null hβ hγ.injOn law hlaw MeasurableSet.univ hbA hne y j,
+      probReal_univ, sum_rankProb_one (by omega)]
+    exact hW.payoff_top_le hn heX hy hrange
+
+
+/-- **Separating equilibrium of the matching contest.** Consider a matching contest with as many
+women as men, `n = k ≥ 2`. Write `f_(i,m)` for the density of the `i`-th lowest of `m`
+independent draws from the men's distribution `F`, `f_(i,m)(x) = m C(m - 1, i - 1) F(x)^(i - 1)
+(1 - F(x))^(m - i) f(x)` with `f_(0,m) = 0`, and `g_(i,m)` likewise for the women's distribution
+`G`, and write `E X_(i,n)` and `E Y_(i,n)` for the expected `i`-th lowest of `n` draws from `F`
+and from `G`. Let
+
+`β(x) = ∫_0^x s [∑_{i=1}^{n-1} (f_(i-1,n-1)(s) - f_(i,n-1)(s)) E Y_(i,n)] ds
+  + ∫_0^x s f_(n-1,n-1)(s) E Y_(n,n) ds`,
+
+and let `γ` be `β` with the roles of men and women exchanged (`G`, `g` and `E X_(i,n)` in place
+of `F`, `f` and `E Y_(i,n)`). Then `β` is strictly increasing on `[0, τ_F]` and `γ` on
+`[0, τ_G]`, and the profile in which every man signals `β(x)` and every woman signals `γ(y)` is a
+symmetric strictly separating equilibrium of the matching contest.
+
+Source's version: Proposition 1 is stated for `n ≥ k`, with the sum in `β` running from
+`i = n - k + 1` and the women's function derived analogously.
+
+Source: H. C. Hoppe, B. Moldovanu and A. Sela, "The theory of assortative matching based on
+costly signals", Review of Economic Studies 76 (2009), 253–281 (read in the copy of the
+published article posted on Moldovanu's website), Section 3.1, Proposition 1 with equation (1),
+and its proof in Appendix B, for `k = n`; derived here: that a signal above every equilibrium
+signal does not pay. -/
+theorem separatingEquilibrium (C : AdmissibleMatchingContest) (hk : C.val.k = C.val.n)
+    (hn : 2 ≤ C.val.n) :
+    StrictMonoOn (signal C.val.F C.val.f (expectedOrderStat C.val.G.measure C.val.n) C.val.n)
+        (supportF C.val) ∧
+      StrictMonoOn (signal C.val.G C.val.g (expectedOrderStat C.val.F.measure C.val.n) C.val.n)
+        (supportG C.val) ∧
+      matchingContest.1 C
+        (signal C.val.F C.val.f (expectedOrderStat C.val.G.measure C.val.n) C.val.n)
+        (signal C.val.G C.val.g (expectedOrderStat C.val.F.measure C.val.n) C.val.n) := by
+  have hM := side_men C
+  have hW := side_women C
+  have heY : ∀ r, 1 ≤ r → r < C.val.n → expectedOrderStat C.val.G.measure C.val.n r <
+      expectedOrderStat C.val.G.measure C.val.n (r + 1) :=
+    fun r hr hrn => hW.expectedOrderStat_lt hr hrn
+  have heX : ∀ r, 1 ≤ r → r < C.val.n → expectedOrderStat C.val.F.measure C.val.n r <
+      expectedOrderStat C.val.F.measure C.val.n (r + 1) :=
+    fun r hr hrn => hM.expectedOrderStat_lt hr hrn
+  have hβ := hM.signal_strictMonoOn hn heY
+  have hγ := hW.signal_strictMonoOn hn heX
+  refine ⟨hβ, hγ, (matchingContest.2 C _ _).2 ⟨⟨fun x hx => hM.signal_nonneg hn heY hx,
+    fun y hy => hW.signal_nonneg hn heX hy, ?_, ?_⟩, hβ, hγ, hM.differentiableOn_signal _ _,
+    hW.differentiableOn_signal _ _⟩⟩
+  · clear heX heY
+    revert hk hn hM hW hβ hγ
+    obtain ⟨⟨n, k, τF, τG, F, G, f, g, law⟩, hC⟩ := C
+    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hlaw, -⟩ := hC
+    intro hk hn hM hW hβ hγ
+    dsimp only at hk hn hM hW hβ hγ hlaw ⊢
+    subst hk
+    intro i x hx b hb
+    exact men_best_response hM hW hn law hlaw hγ hx hb i
+  · clear heX heY
+    revert hk hn hM hW hβ hγ
+    obtain ⟨⟨n, k, τF, τG, F, G, f, g, law⟩, hC⟩ := C
+    obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hlaw, -⟩ := hC
+    intro hk hn hM hW hβ hγ
+    dsimp only at hk hn hM hW hβ hγ hlaw ⊢
+    subst hk
+    intro j y hy b hb
+    exact women_best_response hM hW hn law hlaw hβ hy hb j
 
 end MathlibExt.GameTheory.Matching.MatchingContest
