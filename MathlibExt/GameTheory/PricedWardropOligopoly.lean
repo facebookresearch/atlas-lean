@@ -34,11 +34,14 @@ five sixths of that of every feasible flow, and the bound is attained for every 
 * A provider's profit is the payments on its links (`oligopolyProfit`). An oligopoly equilibrium
   is a priced Wardrop equilibrium `x` at prices `p` such that no provider earns more at any priced
   Wardrop equilibrium after changing the prices of its own links, the other prices staying fixed.
-* The proof is derived here, along the lines of the page's proof sketch; the source proves the
-  bound through its characterization of equilibrium prices and finite-dimensional relaxations.
-  Write `a i = ℓ i (x i)`, `b i = ℓ i' (x i)`, `L` for the common cost of the used links
+* Write `a i = ℓ i (x i)`, `b i = ℓ i' (x i)`, `L` for the common cost of the used links
   (`IsPricedWardrop.exists_level`) and `μ i = L - a i - x i b i` for the markup of link `i` over
-  its Pigovian price.
+  its Pigovian price. The facts about the markups below are the source's: that every link is used
+  is its Lemma 4.2, and the bounds on the markups are the halves of its Proposition 4.4, (16)–(18),
+  that the proof needs, which the source proves from the KKT conditions of each provider's problem
+  (its Appendix E). Here they are derived by explicit deviations. The source then bounds the
+  surplus through finite-dimensional relaxations; the per-link quadratic bound below, along the
+  lines of the page's proof sketch, is derived here.
   - Each property of the markups comes from a deviation whose priced Wardrop equilibrium is built
     explicitly (`isPricedWardrop_of_level`): moving a little flow onto a link from the outside
     option or from another provider's link of zero latency, away from it to the outside option or
@@ -59,13 +62,12 @@ five sixths of that of every feasible flow, and the bound is attained for every 
   `tightFlow`): every deviation of a provider is bounded through the conditions of a priced
   Wardrop equilibrium alone.
 
-Public helpers: `nonneg_of_monotoneOn`, `add_deriv_mul_le`, `deriv_nonneg_of_monotoneOn`,
-`le_mul_deriv`, `exists_abs_sub_le`, `mul_le_mul_of_convexOn`,
-`exists_sub_le_mul`, `exists_mul_le_sub`, `oligopolyProfit`, `IsOligopolyEquilibrium`,
-`IsPricedWardrop.exists_level`, `isPricedWardrop_of_level`, `exists_gain_up`, `exists_gain_down`,
+Public helpers: `nonneg_of_monotoneOn`, `mul_le_mul_of_convexOn`, `oligopolyProfit`,
+`IsOligopolyEquilibrium`, `IsPricedWardrop.exists_level`, `isPricedWardrop_of_level`,
 `sum_update_eq`, `exists_pos_forall_le`, `mul_sub_le_quadratic`, `five_mul_sq_le`,
 `five_mul_pricedSocialSurplus_le_six_mul`, `tightLatency`, `tightPrice`, `tightFlow`, their
-lemmas, and `tight_isOligopolyEquilibrium`.
+lemmas, and `tight_isOligopolyEquilibrium`. The tangent-line and derivative facts come from main's
+`ConvexOn.add_fderiv_sub_le` and Mathlib's `HasDerivWithinAt.nonneg_of_monotoneOn`.
 
 ## References
 
@@ -91,37 +93,17 @@ theorem nonneg_of_monotoneOn (hm : MonotoneOn f (Set.Ici 0)) (h0 : f 0 = 0) {t :
   rw [← h0]
   exact hm self_mem_Ici ht ht
 
--- The tangent line of a convex latency at a point of `[0, ∞)` lies below it on `[0, ∞)`.
-theorem add_deriv_mul_le (hconv : ConvexOn ℝ (Set.Ici 0) f) {x t : ℝ} (hx : 0 ≤ x) (ht : 0 ≤ t)
-    (hd : DifferentiableAt ℝ f x) : f x + deriv f x * (t - x) ≤ f t := by
-  rcases lt_trichotomy x t with hxt | rfl | htx
-  · have := hconv.deriv_le_slope hx ht hxt hd
-    rw [slope_def_field, le_div_iff₀ (sub_pos.2 hxt)] at this
-    linarith
-  · simp
-  · have := hconv.slope_le_deriv ht hx htx hd
-    rw [slope_def_field, div_le_iff₀ (sub_pos.2 htx)] at this
-    linarith
-
--- The derivative of a nondecreasing latency at a point of `[0, ∞)` is nonnegative.
-theorem deriv_nonneg_of_monotoneOn (hm : MonotoneOn f (Set.Ici 0)) {x : ℝ} (hx : 0 ≤ x)
-    (hd : DifferentiableAt ℝ f x) : 0 ≤ deriv f x := by
-  have h := (hasDerivWithinAt_iff_tendsto_slope (s := Set.Ioi x)).1 hd.hasDerivAt.hasDerivWithinAt
-  rw [show Set.Ioi x \ {x} = Set.Ioi x by ext t; simp] at h
-  refine ge_of_tendsto h ?_
-  filter_upwards [self_mem_nhdsWithin] with t (ht : x < t)
-  rw [slope_def_field]
-  exact div_nonneg (sub_nonneg.2 (hm hx (hx.trans ht.le) ht.le)) (sub_nonneg.2 ht.le)
-
--- A convex latency vanishing at zero flow is at most its flow times its derivative.
-theorem le_mul_deriv (hconv : ConvexOn ℝ (Set.Ici 0) f) (h0 : f 0 = 0) {x : ℝ} (hx : 0 ≤ x)
-    (hd : DifferentiableAt ℝ f x) : f x ≤ x * deriv f x := by
-  have := add_deriv_mul_le hconv hx le_rfl hd
-  rw [h0] at this
+-- A convex latency vanishing at zero flow is at most its flow times its derivative (the tangent
+-- line at `x`, main's `ConvexOn.add_fderiv_sub_le`, at zero flow).
+private theorem le_mul_deriv (hconv : ConvexOn ℝ (Set.Ici 0) f) (h0 : f 0 = 0) {x : ℝ}
+    (hx : 0 ≤ x) (hd : DifferentiableAt ℝ f x) : f x ≤ x * deriv f x := by
+  have h := hconv.add_fderiv_sub_le (Set.mem_Ici.2 hx) (Set.mem_Ici.2 le_rfl) hd
+  rw [hd.hasDerivAt.hasFDerivAt.fderiv, h0] at h
+  have h' : f x + deriv f x * (0 - x) ≤ 0 := by simpa [mul_comm] using h
   linarith
 
 -- Near a point, a differentiable latency is within `η |h|` of its tangent line.
-theorem exists_abs_sub_le {x : ℝ} (hd : DifferentiableAt ℝ f x) {η : ℝ} (hη : 0 < η) :
+private theorem exists_abs_sub_le {x : ℝ} (hd : DifferentiableAt ℝ f x) {η : ℝ} (hη : 0 < η) :
     ∃ δ > 0, ∀ h : ℝ, |h| < δ → |f (x + h) - f x - deriv f x * h| ≤ η * |h| := by
   have h2 := (hasDerivAt_iff_isLittleO.1 hd.hasDerivAt).def hη
   obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 h2
@@ -129,21 +111,20 @@ theorem exists_abs_sub_le {x : ℝ} (hd : DifferentiableAt ℝ f x) {η : ℝ} (
   have := hball (y := x + h) (by simpa [Real.dist_eq] using hh)
   simpa [Real.norm_eq_abs, smul_eq_mul, mul_comm] using this
 
--- Below a positive flow `x`, a convex latency vanishing at zero lies below its chord from zero.
+-- Below a positive flow `x`, a convex latency vanishing at zero lies below its chord from zero
+-- (Mathlib's `ConvexOn.secant_mono`).
 theorem mul_le_mul_of_convexOn (hconv : ConvexOn ℝ (Set.Ici 0) f) (h0 : f 0 = 0) {x t : ℝ}
     (hx : 0 < x) (ht : 0 ≤ t) (htx : t ≤ x) : f t * x ≤ t * f x := by
-  have h := hconv.2 (show (0 : ℝ) ∈ Set.Ici (0 : ℝ) from le_rfl)
-    (show x ∈ Set.Ici (0 : ℝ) from hx.le)
-    (show 0 ≤ 1 - t / x by rw [sub_nonneg, div_le_one hx]; exact htx) (div_nonneg ht hx.le)
-    (show 1 - t / x + t / x = 1 by ring)
-  simp only [smul_eq_mul, mul_zero, zero_add, h0] at h
-  rw [div_mul_cancel₀ t hx.ne'] at h
-  have := mul_le_mul_of_nonneg_right h hx.le
-  rw [show t / x * f x * x = t * f x by field_simp] at this
-  exact this
+  rcases ht.eq_or_lt with rfl | ht'
+  · simp [h0]
+  have h := hconv.secant_mono (a := 0) (x := t) (y := x) (Set.mem_Ici.2 le_rfl)
+    (Set.mem_Ici.2 ht'.le) (Set.mem_Ici.2 hx.le) ht'.ne' hx.ne' htx
+  simp only [h0, sub_zero] at h
+  rw [div_le_div_iff₀ ht' hx] at h
+  linarith
 
 -- Just above a point, a differentiable latency rises at most at its derivative plus `ε`.
-theorem exists_sub_le_mul {x : ℝ} (hd : DifferentiableAt ℝ f x) {ε : ℝ} (hε : 0 < ε) :
+private theorem exists_sub_le_mul {x : ℝ} (hd : DifferentiableAt ℝ f x) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ h, 0 < h → h ≤ δ → f (x + h) - f x ≤ (deriv f x + ε) * h := by
   obtain ⟨δ, hδ, hb⟩ := exists_abs_sub_le hd hε
   refine ⟨δ / 2, by positivity, fun h hh hhδ => ?_⟩
@@ -153,7 +134,7 @@ theorem exists_sub_le_mul {x : ℝ} (hd : DifferentiableAt ℝ f x) {ε : ℝ} (
   nlinarith
 
 -- Just below a point, a differentiable latency falls at least at its derivative minus `ε`.
-theorem exists_mul_le_sub {x : ℝ} (hd : DifferentiableAt ℝ f x) {ε : ℝ} (hε : 0 < ε) :
+private theorem exists_mul_le_sub {x : ℝ} (hd : DifferentiableAt ℝ f x) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ h, 0 < h → h ≤ δ → (deriv f x - ε) * h ≤ f x - f (x - h) := by
   obtain ⟨δ, hδ, hb⟩ := exists_abs_sub_le hd hε
   refine ⟨δ / 2, by positivity, fun h hh hhδ => ?_⟩
@@ -229,7 +210,7 @@ variable {f : ℝ → ℝ} {x L : ℝ}
 
 -- With a positive markup `L - f x - x f'(x)` over the Pigovian price, a little more flow `h`
 -- at the price `L - f (x + h)` earns more than `x` at the price `L - f x`.
-theorem exists_gain_up (hx : 0 ≤ x) (hd : DifferentiableAt ℝ f x) (hb : 0 ≤ deriv f x)
+private theorem exists_gain_up (hx : 0 ≤ x) (hd : DifferentiableAt ℝ f x) (hb : 0 ≤ deriv f x)
     (hμ : 0 < L - f x - x * deriv f x) {H : ℝ} (hH : 0 < H) :
     ∃ h, 0 < h ∧ h ≤ H ∧ f (x + h) ≤ L ∧ x * (L - f x) < (x + h) * (L - f (x + h)) := by
   set b := deriv f x
@@ -266,7 +247,7 @@ theorem exists_gain_up (hx : 0 ≤ x) (hd : DifferentiableAt ℝ f x) (hb : 0 �
 
 -- With a negative markup and positive flow, a little less flow `h` at the price
 -- `L - f (x - h)` earns more than `x` at the price `L - f x`, for every small `h`.
-theorem exists_gain_down (hx : 0 < x) (hd : DifferentiableAt ℝ f x) (hb : 0 ≤ deriv f x)
+private theorem exists_gain_down (hx : 0 < x) (hd : DifferentiableAt ℝ f x) (hb : 0 ≤ deriv f x)
     (hμ : L - f x - x * deriv f x < 0) :
     ∃ H > 0, H < x ∧ ∀ h, 0 < h → h ≤ H → x * (L - f x) < (x - h) * (L - f (x - h)) := by
   set b := deriv f x
@@ -368,8 +349,13 @@ private theorem mul_price (S : Setting owner ℓ d R p x L) (i : ι) :
   · rw [← S.used i h]
     ring
 
-private theorem deriv_nonneg (S : Setting owner ℓ d R p x L) (i : ι) : 0 ≤ deriv (ℓ i) (x i) :=
-  deriv_nonneg_of_monotoneOn (S.mono i) (S.flow i) (S.diff i _ (S.flow i))
+-- Mathlib's `HasDerivWithinAt.nonneg_of_monotoneOn`, at a point of `[0, ∞)`.
+private theorem deriv_nonneg (S : Setting owner ℓ d R p x L) (i : ι) :
+    0 ≤ deriv (ℓ i) (x i) := by
+  refine (S.diff i _ (S.flow i)).hasDerivAt.hasDerivWithinAt.nonneg_of_monotoneOn ?_ (S.mono i)
+  rw [accPt_principal_iff_nhdsWithin]
+  exact (nhdsGT_neBot (x i)).mono (nhdsWithin_mono (x i) fun s (hs : x i < s) =>
+    ⟨(S.flow i).trans hs.le, ne_of_gt hs⟩)
 
 private theorem le_mul_deriv (S : Setting owner ℓ d R p x L) (i : ι) :
     ℓ i (x i) ≤ x i * deriv (ℓ i) (x i) :=
@@ -615,7 +601,11 @@ private theorem exists_lower_flows (S : Setting owner ℓ d R p x L) (i : ι)
     have hk' : owner k ≠ owner i ∧ 0 < x k := by simpa using hk
     obtain ⟨hz0, -, hzeq⟩ := (hz k).1 hk'
     have hb := S.deriv_pos (hpos k hk'.1 hk'.2)
-    have ht := add_deriv_mul_le (S.conv k) (S.flow k) hz0 (S.diff k _ (S.flow k))
+    have ht : ℓ k (x k) + deriv (ℓ k) (x k) * (z k - x k) ≤ ℓ k (z k) := by
+      have h := (S.conv k).add_fderiv_sub_le (Set.mem_Ici.2 (S.flow k)) (Set.mem_Ici.2 hz0)
+        (S.diff k _ (S.flow k))
+      rw [(S.diff k _ (S.flow k)).hasDerivAt.hasFDerivAt.fderiv] at h
+      simpa [mul_comm] using h
     rw [hzeq] at ht
     rw [← div_eq_mul_inv, div_le_iff₀ hb]
     linarith
@@ -1175,7 +1165,10 @@ theorem mul_sub_le_quadratic {f : ℝ → ℝ} (hconv : ConvexOn ℝ (Set.Ici 0)
     (hx : 0 ≤ x) (hy : 0 ≤ y) (hd : DifferentiableAt ℝ f x) :
     y * (R - f y) - x * (R - f x) ≤
       (R - f x - x * deriv f x) * (y - x) - deriv f x * (y - x) ^ 2 := by
-  have ht := add_deriv_mul_le hconv hx hy hd
+  have ht : f x + deriv f x * (y - x) ≤ f y := by
+    have h := hconv.add_fderiv_sub_le (Set.mem_Ici.2 hx) (Set.mem_Ici.2 hy) hd
+    rw [hd.hasDerivAt.hasFDerivAt.fderiv] at h
+    simpa [mul_comm] using h
   have := mul_le_mul_of_nonneg_left ht hy
   nlinarith
 
@@ -1546,13 +1539,13 @@ end Tight
 
 /-- **Oligopoly pricing on parallel links achieves at least 5/6 of the optimal surplus.** Let
 finitely many parallel links carry a demand $d$ of users with reservation utility $R$, link $i$
-having a latency $\ell_i$ that is convex, nondecreasing, continuous and differentiable on
-$[0, \infty)$, with $\ell_i(0) = 0$. Each link $i$ is owned by a provider $\mathrm{owner}(i)$,
-which sets per-unit prices on its links. At a pure-strategy oligopoly equilibrium
-(`IsOligopolyEquilibrium`), that is, flows $x$ forming a priced Wardrop equilibrium at prices $p$
-(`IsPricedWardrop`) such that no provider earns more at any priced Wardrop equilibrium after
-changing the prices of its own links, suppose that each link carrying positive flow with zero
-latency is the only link its owner owns. Then the social surplus
+having a latency $\ell_i$ that is convex, nondecreasing and continuous on $[0, \infty)$ and
+differentiable at every point of $[0, \infty)$, with $\ell_i(0) = 0$. Each link $i$ is owned by a
+provider $\mathrm{owner}(i)$, which sets per-unit prices on its links. At a pure-strategy oligopoly
+equilibrium (`IsOligopolyEquilibrium`), that is, flows $x$ forming a priced Wardrop equilibrium at
+prices $p$ (`IsPricedWardrop`) such that no provider earns more at any priced Wardrop equilibrium
+after changing the prices of its own links, suppose that each link carrying positive flow with
+zero latency is the only link its owner owns. Then the social surplus
 $\sum_i x_i (R - \ell_i(x_i))$ (`pricedSocialSurplus`) is at least $5/6$ of that of every flow
 $y \ge 0$ with $\sum_i y_i \le d$ (`pricedFeasible`), hence at least $5/6$ of the optimal social
 surplus, for any number of links and any ownership.
@@ -1567,17 +1560,19 @@ The page's smooth latencies are taken here to be differentiable at every flow; t
 monotonicity on $[0, \infty)$ are conditions of `IsPricedWardrop`. The assumption on links of zero
 latency is the source's Assumption 4.1.
 
-The source's version: Acemoglu and Ozdaglar state the bound for latencies satisfying their
-Assumption 2.1 (closed, convex and nondecreasing, possibly infinite, with $\ell_i(0) = 0$),
-Assumption 4.1, and Assumption 4.2 (the latencies of some provider real-valued and continuously
-differentiable), at the pure-strategy equilibria of the games that have one, comparing with the
-social optimum. They prove it through their characterization of equilibrium prices
-(Proposition 4.4) and finite-dimensional relaxations; this proof is derived here (see the
-module notes). Their Example 5.2 is the tight instance.
+The source's version: Acemoglu and Ozdaglar state the bound for a reservation utility $R > 0$ and
+the demand normalized to $d = 1$, for latencies satisfying their Assumption 2.1 (closed, convex
+and nondecreasing, possibly infinite, with $\ell_i(0) = 0$), Assumption 4.1, and Assumption 4.2
+(the latencies of some provider real-valued and continuously differentiable), at the pure-strategy
+equilibria of the games that have one, comparing with the social optimum. They prove it through
+their characterization of equilibrium prices (Proposition 4.4) and finite-dimensional relaxations;
+this proof, which derives the needed half of that characterization by explicit deviations and
+replaces the relaxations by a per-link quadratic bound, is derived here (see the module notes).
+Their Example 5.2 is the tight instance.
 
 Source: D. Acemoglu and A. Ozdaglar, "Competition and Efficiency in Congested Markets",
 Mathematics of Operations Research 32(1) (2007), 1–31, read in the published version: Theorems 5.1
-and 5.2, Example 5.2, Definition 4.1 and Assumption 4.1. -/
+and 5.2, Example 5.2, Definition 4.1, Assumptions 2.1, 4.1 and 4.2, and Proposition 4.4. -/
 theorem oligopoly_pricedSocialSurplus_five_sixths {ι σ : Type*} [Fintype ι] [DecidableEq σ]
     {owner : ι → σ} {ℓ : ι → ℝ → ℝ} {d R : ℝ}
     (hconv : ∀ i, ConvexOn ℝ (Set.Ici 0) (ℓ i)) (hzero : ∀ i, ℓ i 0 = 0)
