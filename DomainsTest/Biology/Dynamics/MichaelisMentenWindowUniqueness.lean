@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.MichaelisMentenWindowUniqueness
+import Domains.Biology.Dynamics.MichaelisMentenWindowUniqueness
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
@@ -31,10 +31,10 @@ Nonlinear Analysis: Real World Applications 78 (2024), 104088,
 https://doi.org/10.1016/j.nonrwa.2024.104088; arXiv:2305.12602v2, Section 1, Eq. (1).
 -/
 
-namespace DomainsTest.Biology.MichaelisMentenWindowUniqueness
+namespace DomainsTest.Biology.Dynamics.MichaelisMentenWindowUniqueness
 
 open MathlibExt.Biology.Dynamics.MichaelisMenten
-open Domains.Biology.MichaelisMentenWindowUniqueness
+open WantedExt.Biology.MichaelisMentenWindowUniquenessWanted
 
 private lemma affine_solution (s₀ t₁ : ℝ) :
     IsSolutionOn (-1) (-2) 2 (-3) t₁ (fun t => s₀ + 6 * t) (fun _ => -3) where
@@ -74,4 +74,4 @@ example : ∃ s c s' c' : ℝ → ℝ,
     affine_solution (-4) 1, affine_solution (-5) 1, rfl, ?_⟩
   norm_num
 
-end DomainsTest.Biology.MichaelisMentenWindowUniqueness
+end DomainsTest.Biology.Dynamics.MichaelisMentenWindowUniqueness

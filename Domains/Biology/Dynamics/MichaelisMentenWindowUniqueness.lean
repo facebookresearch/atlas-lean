@@ -32,7 +32,7 @@ https://doi.org/10.1016/j.nonrwa.2024.104088; arXiv:2305.12602v2, Section 1, Eq.
 
 @[expose] public section
 
-namespace Domains.Biology.MichaelisMentenWindowUniqueness
+namespace WantedExt.Biology.MichaelisMentenWindowUniquenessWanted
 
 open MathlibExt.Biology.Dynamics.MichaelisMenten
 
@@ -95,4 +95,4 @@ public theorem eq_of_initial (k₁ kb k₂ e₀ t₁ : ℝ) (ht₁ : 0 ≤ t₁)
       (Prod.ext hs hc)
     exact fun t ht => Prod.ext_iff.1 (heq ht)
 
-end Domains.Biology.MichaelisMentenWindowUniqueness
+end WantedExt.Biology.MichaelisMentenWindowUniquenessWanted
