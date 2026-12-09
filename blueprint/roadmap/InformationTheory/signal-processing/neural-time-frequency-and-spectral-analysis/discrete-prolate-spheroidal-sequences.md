@@ -14,7 +14,7 @@ $$
 T(N, W)\,v^{(k)}(N, W) = \lambda_k(N, W)\,v^{(k)}(N, W), \qquad \lambda_0(N, W) \ge \lambda_1(N, W) \ge \dots \ge \lambda_{N-1}(N, W).
 $$
 
-The **discrete prolate spheroidal sequences (DPSS)** or **Slepian tapers** are these unit-norm orthonormal eigenvectors, fixed uniquely in sign (once simplicity of the eigenvalues is established) by Slepian's convention $\sum_{n=0}^{N-1} v_n^{(k)}(N, W) > 0$ for even $k$ and $\sum_{n=0}^{N-1} (N - 1 - 2n)\,v_n^{(k)}(N, W) > 0$ for odd $k$ (Slepian 1978, Equation (17)). Their centered phase-normalized Fourier transforms $U_k(f) = \epsilon_k \sum_{n=0}^{N-1} v_n^{(k)}(N, W)\,e^{-2\pi i f (n - (N - 1)/2)}$ (with $\epsilon_k = 1$ for even $k$ and $\epsilon_k = i$ for odd $k$; Slepian 1978, Equation (11)) are the **discrete prolate spheroidal wave functions (DPSWF)**, whose squared modulus $|U_k(f)|^2$ equals that of the plain discrete-time Fourier transform.
+The **discrete prolate spheroidal sequences (DPSS)** or **Slepian tapers** are these unit-norm orthonormal eigenvectors, fixed uniquely in sign (once simplicity of the eigenvalues is established) by Slepian's convention $\sum_{n=0}^{N-1} v_n^{(k)}(N, W) > 0$ for even $k$ and $\sum_{n=0}^{N-1} (N - 1 - 2n)\,v_n^{(k)}(N, W) > 0$ for odd $k$ (Slepian 1978, Equation (17)).
 
 ## Sources
 
