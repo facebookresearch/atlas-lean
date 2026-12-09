@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.GenePresenceAbsenceMixture
+public import Domains.Biology.Omics.GenePresenceAbsenceMixture
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Probability.ProbabilityMassFunction.Constructions
@@ -28,11 +28,11 @@ mode selection and in the two distinct decisions made from responsibilities.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.GenePresenceAbsenceMixture
+namespace DomainsTest.Biology.Omics.GenePresenceAbsenceMixture
 
 open ProbabilityTheory
 open Domains.Biology.Omics.PartitionedPangenome
-open Domains.Biology.Bioinformatics.GenePresenceAbsenceMixture
+open Domains.Biology.Omics.GenePresenceAbsenceMixture
 
 example : centroidBernoulliWeight (fun _ : Fin 2 => true) (fun _ => 1 / 4) ![true, false] =
     3 / 16 := by
@@ -146,4 +146,4 @@ example (θ : ValidParams 0 3) (X : Fin 2 → Fin 0 → Bool) :
     updatedWeight (fun i => resp θ (X i)) 1 = (mStep X θ).weight 1 :=
   (agrees_with_bernoulli_mStep θ X 1 (mass_pos (xs := X) ⟨by decide, fun j => j.elim0⟩ θ 1)).1
 
-end DomainsTest.Biology.Bioinformatics.GenePresenceAbsenceMixture
+end DomainsTest.Biology.Omics.GenePresenceAbsenceMixture

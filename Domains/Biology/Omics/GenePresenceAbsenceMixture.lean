@@ -35,7 +35,7 @@ C. M. Bishop, *Pattern Recognition and Machine Learning*, §9.3.3.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.GenePresenceAbsenceMixture
+namespace Domains.Biology.Omics.GenePresenceAbsenceMixture
 
 open ProbabilityTheory
 open Domains.Biology.Omics.PartitionedPangenome
@@ -460,4 +460,4 @@ theorem posterior_mStep (θ : Params K (Fin N)) (X : Fin F → Fin N → Bool) (
     (fun i => sum_posterior θ (X i) (hX i))
   exact ⟨hn, hs, fun k hk j => updatedDispersion_spec (fun i => posterior_nonneg θ (X i) k) hk _⟩
 
-end Domains.Biology.Bioinformatics.GenePresenceAbsenceMixture
+end Domains.Biology.Omics.GenePresenceAbsenceMixture
