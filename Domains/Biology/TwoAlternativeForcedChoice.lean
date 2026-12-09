@@ -35,7 +35,7 @@ strict monotonicity of the Gaussian cdf gives the range and the quantile inversi
 
 open MeasureTheory ProbabilityTheory
 
-namespace Domains.Biology.Neuroscience.TwoAlternativeForcedChoice
+namespace Domains.Biology.TwoAlternativeForcedChoice
 
 /-- The cdf of a real Gaussian law with positive variance takes values strictly inside `(0, 1)`.
 Strict monotonicity gives `cdf (x - 1) < cdf x < cdf (x + 1)`, and the global bounds
@@ -175,4 +175,4 @@ public theorem proportionCorrect_eq_normalCDF
   · exact ⟨hEq, hMem, hQuant, hTieNS⟩
   · exact ⟨hEq, hMem, hQuant, hTieSN⟩
 
-end Domains.Biology.Neuroscience.TwoAlternativeForcedChoice
+end Domains.Biology.TwoAlternativeForcedChoice

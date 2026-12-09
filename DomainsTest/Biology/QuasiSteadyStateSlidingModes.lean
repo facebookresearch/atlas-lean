@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Dynamics.QuasiSteadyStateSlidingModes
+import Domains.Biology.QuasiSteadyStateSlidingModes
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 

@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.StatisticalGenetics.EcaviarColocalization
+import Domains.Biology.EcaviarColocalization
 
 /-!
 # Tests for eCAVIAR colocalization posterior probability

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Dynamics.HanesWoolf
+import Domains.Biology.HanesWoolf
 
 /-!
 # Numerical instance of the Hanes–Woolf form
@@ -34,7 +34,7 @@ amylase of germinated barley", Biochemical Journal 26(5) (1932), 1406–1421
 namespace DomainsTest.Biology.HanesWoolf
 
 open MathlibExt.Biology.Dynamics.MichaelisMenten
-open Domains.Biology.Dynamics.HanesWoolf
+open Domains.Biology.HanesWoolf
 
 example :
     (0 < mmRate (2 : ℝ) 3 1 ∧ (1 : ℝ) / mmRate 2 3 1 = 3 / 2 + 1 / 2 * (1 : ℝ)) ∧

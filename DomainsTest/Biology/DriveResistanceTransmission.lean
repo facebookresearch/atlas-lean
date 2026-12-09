@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.PopulationGenetics.DriveResistanceTransmission
+import Domains.Biology.DriveResistanceTransmission
 
 namespace DomainsTest.Biology.DriveResistanceTransmission
 

@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Neuroscience.TwoAlternativeForcedChoice
+import Domains.Biology.TwoAlternativeForcedChoice
 
 open MeasureTheory ProbabilityTheory
-open Domains.Biology.Neuroscience.TwoAlternativeForcedChoice
+open Domains.Biology.TwoAlternativeForcedChoice
 
 namespace DomainsTest.Biology.TwoAlternativeForcedChoice
 

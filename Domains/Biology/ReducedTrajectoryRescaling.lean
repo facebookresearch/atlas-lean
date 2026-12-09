@@ -32,7 +32,7 @@ forward change of variables uses `HasDerivAt.comp`.
 
 @[expose] public section
 
-namespace Domains.Biology.Dynamics.ReducedTrajectoryRescaling
+namespace Domains.Biology.ReducedTrajectoryRescaling
 
 open MathlibExt.Biology.Dynamics.MichaelisMenten
 
@@ -109,4 +109,4 @@ public theorem rescaled_positive_trajectory_solves_reduced
       field_simp [hk₂.ne', he₀.ne']
     exact ⟨hc, by change Sbar (σ * θ / k₂) / s₀ = _; rw [hc]⟩
 
-end Domains.Biology.Dynamics.ReducedTrajectoryRescaling
+end Domains.Biology.ReducedTrajectoryRescaling
