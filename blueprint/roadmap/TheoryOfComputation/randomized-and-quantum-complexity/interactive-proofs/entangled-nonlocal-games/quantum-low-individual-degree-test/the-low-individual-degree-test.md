@@ -4,4 +4,4 @@ Let $q = 2^t$ with $t$ odd, let $\mathbb{F}_q$ be the field of $q$ elements, and
 
 ## Sources
 
-- Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, "MIP* = RE", accepted version, arXiv:2001.04383v4, 2026, Section 7.1.1 (the game, Definitions 7.1 to 7.6 and Figure 3).
+- Z. Ji, A. Natarajan, T. Vidick, J. Wright and H. Yuen, "MIP* = RE", arXiv:2001.04383v4, 2026, Section 7.1.1 (the game, Definitions 7.1 to 7.6 and Figure 3). The arXiv listing states the paper was accepted to Annals of Mathematics (arXiv:2001.04383v4, listing read 8 December 2026).
