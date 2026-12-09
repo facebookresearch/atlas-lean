@@ -44,9 +44,10 @@ be identified beyond the measurement scales.
 
 namespace WantedExt.Biology.ReporterScalingInvarianceWanted
 
-/-- The reporter mean model (Eq. 1): `M` and `P` are the mRNA and protein abundances,
-`τ` the non-negative transcription function, `α > 0` the translation rate and `δm, δp > 0`
-the degradation rates, with `M' = τ - δm * M` and `P' = α * M - δp * P` everywhere. -/
+/-- The reporter mean model (Eq. 1): $M$ and $P$ are the mRNA and protein abundances, $\tau$
+the non-negative transcription function, $\alpha > 0$ the translation rate and
+$\delta_m, \delta_p > 0$ the degradation rates, with $M' = \tau - \delta_m M$ and
+$P' = \alpha M - \delta_p P$ everywhere. -/
 def IsReporterSolution (τ M P : ℝ → ℝ) (α δm δp : ℝ) : Prop :=
   (∀ t, 0 ≤ τ t) ∧ 0 < α ∧ 0 < δm ∧ 0 < δp ∧
     ∀ t, HasDerivAt M (τ t - δm * M t) t ∧ HasDerivAt P (α * M t - δp * P t) t
