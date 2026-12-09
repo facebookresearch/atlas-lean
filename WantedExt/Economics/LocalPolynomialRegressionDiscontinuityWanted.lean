@@ -20,7 +20,7 @@ public import MathlibExt.Probability.Statistics.RegressionDiscontinuity
 open scoped BigOperators
 open MeasureTheory Filter Topology Set
 
-namespace MathlibExt.Economics.LocalPolynomialRegressionDiscontinuityWanted
+namespace WantedExt.Economics.LocalPolynomialRegressionDiscontinuityWanted
 
 noncomputable def kernel (κ : ℝ) (k : ℝ → ℝ) (u : ℝ) : ℝ :=
   if u < 0 then (Icc 0 κ).indicator k (-u) else (Icc 0 κ).indicator k u
@@ -143,39 +143,21 @@ noncomputable def sharpRDTarget {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Me
     hX hY₀ hY₁ h₀ h₁ hc₀ hc₁ (by simpa using hsuppR) (by simpa using hsuppL)
     hver hLr hLl⟩
 
-/--
-**Local polynomial estimators at a regression-discontinuity cutoff.** For real data
-`X, Y : Fin n → ℝ`, with `n > 0`, and `κ > 0`, let `k` be nonnegative and bounded on
-`[0, κ]`. Extend `k` by zero and reflect it to obtain `K(u) = k(-u)` for `u < 0`
-and `K(u) = k(u)` for `u ≥ 0`; set `K_h(u) = K(u / h) / h` for `h > 0`.
-The returned `FitFamily` supplies, for each side, order `p : ℕ`, and positive bandwidth,
-the unique minimizer `β̂` of `∑ i, 1{X_i on that side} (Y_i - r_p(X_i)'β)^2 K_h(X_i)`,
-whenever it exists uniquely. Here `r_p(x) = (1, x, …, x^p)'`; `true` is the right
-side `X_i ≥ 0` and `false` is the left side `X_i < 0`.
+/-- **One-sided local polynomial least-squares coefficients at a cutoff.**
 
-Its `derivativeEstimate` is `μ̂^(ν) = ν! e_ν'β̂` for `ν ≤ p`; `meanEstimate` is its
-`ν = 0` specialization. Its `rdEstimate` is `τ̂_(ν,p) = μ̂_+^(ν) - μ̂_-^(ν)`;
-`sharpRDEstimate` is `τ̂_(0,1)`, the difference of the local-linear intercepts.
-The population target is the jump `Lr - Ll = m₁(0) - m₀(0)` in `sharpRDTarget`,
-which uses the proved `sharpRD_identification` under its finite-measure, conditional-mean,
-continuity, two-sided support and one-sided-limit hypotheses.
-
-With `W` diagonal with the side weights, `X_p` having rows `r_p(X_i / h)'`, and
-`S_r(i) = (X_i / h)^r`, `gram` is `Γ = X_p' W X_p / n` and `moment` is
-`ϑ_r = X_p' W S_r / n`. For invertible `Γ`, `biasConstant` is
-`B_(±,ν,p,r) = ν! e_ν' Γ⁻¹ ϑ_r`. For `p < q` and a positive pilot bandwidth `b`,
-`biasCorrectedEstimate` is
-`τ̂_(0,p) - h^(p+1) [β̂_(+,q)(b)_(p+1) B_(+,0,p,p+1)
-                   - β̂_(-,q)(b)_(p+1) B_(-,0,p,p+1)]`.
-It requires unique main and pilot fits and invertible main Gram matrices.
-At `(p,q) = (1,2)`, `sharpRDBiasCorrectedEstimate` is
-`τ̂_SRD(h) - h² sharpRDBias(h,b)`, exactly the same specialization; the quadratic
-coefficient used in `sharpRDBias` is half the fitted second derivative.
-Bias correction here is defined only for `ν = 0`.
+For $n>0$ real data pairs $(X_i,Y_i)$, fix $\kappa>0$ and a function $k$ bounded and nonnegative
+on $[0,\kappa]$. Extend $k$ by zero and set $K(u)=k(|u|)$ and $K_h(u)=K(u/h)/h$ for $h>0$.
+For each nonnegative integer $p$, put $r_p(x)=(1,x,\ldots,x^p)^\top$. For either side of zero,
+let $I$ consist of the indices with $X_i\ge 0$ on the right or $X_i<0$ on the left.
+Whenever the following objective has a unique minimizer over $\beta\in\mathbb R^{p+1}$,
+the coefficient family selects that minimizer:
+$$
+\sum_{i\in I} K_h(X_i)\bigl(Y_i-r_p(X_i)^\top\beta\bigr)^2.
+$$
 
 Source: S. Calonico, M. D. Cattaneo and R. Titiunik,
 "Robust nonparametric confidence intervals for regression-discontinuity designs",
-Econometrica 82(6):2295–2326 (2014), Section 2 and Appendix A.1–A.2,
+Econometrica 82(6):2295–2326 (2014), Appendix A.1, pp. 2318–2319,
 https://doi.org/10.3982/ECTA11757.
 -/
 def_wanted localPolynomialEstimators (n : ℕ) (_hn : 0 < n) (X Y : Fin n → ℝ)
@@ -183,4 +165,4 @@ def_wanted localPolynomialEstimators (n : ℕ) (_hn : 0 < n) (X Y : Fin n → �
     (_hk_nonneg : ∀ u ∈ Icc 0 κ, 0 ≤ k u) (_hk_bounded : BddAbove (k '' Icc 0 κ)) :
     FitFamily n X Y (kernel κ k)
 
-end MathlibExt.Economics.LocalPolynomialRegressionDiscontinuityWanted
+end WantedExt.Economics.LocalPolynomialRegressionDiscontinuityWanted

@@ -108876,7 +108876,6 @@
 "MathlibExt.Economics.LinearMonopoly.profit": "d346f670d618bc41",
 "MathlibExt.Economics.LinearMonopoly.profit_gap_eq": "29e53e5487f3a5be",
 "MathlibExt.Economics.LinearMonopoly.profit_le_profit_monopolyQuantity": "51b5e805c4f62a82",
-"MathlibExt.Economics.LocalPolynomialRegressionDiscontinuityWanted.localPolynomialEstimators": "32e3fb9a76d27ca5",
 "MathlibExt.Economics.Macro.ChainedIndex.chainedComponentValue": "99c44c0c4a9262b8",
 "MathlibExt.Economics.Macro.ChainedIndex.chainedComponentValue_eq": "1d5db40f3bed7712",
 "MathlibExt.Economics.Macro.ChainedIndex.chainedIndexTwoLinks": "6d0af61de3ef1c1a",
