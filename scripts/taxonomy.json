@@ -29901,6 +29901,7 @@
   "WantedExt/Probability/KLSBoundsWanted": {"to": "Probability/high-dimensional-probability", "title": "Kannan–Lovász–Simonovits conjecture"},
   "WantedExt/Probability/KPZFixedPointWanted": {"to": "Probability/stochastic-processes", "title": "Stochastic heat equation and KPZ universality"},
   "WantedExt/Probability/LangevinMonteCarloWanted": {"to": "ComputerScience/machine-learning/bayesian-inference-and-sampling", "title": "Langevin Monte Carlo"},
+  "WantedExt/Probability/LeCamFirstLemmaWanted": {"to": "Probability/statistical-estimation", "title": "Asymptotic efficiency and adaptive estimation"},
   "WantedExt/Probability/LinearCoverTimeExponentiallyUnlikelyAMR99Problem0083Wanted": {"to": "Probability/random-walks", "title": "Cover times of random walks on graphs"},
   "WantedExt/Probability/LittlesLawWanted": {"to": "Probability/queueing-theory", "title": "Little's law"},
   "WantedExt/Probability/LogarithmicPotentialWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
