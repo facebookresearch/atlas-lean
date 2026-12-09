@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Algebra.Polynomial.Laurent
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaGenFun
+import MathlibExt.Combinatorics.Enumerative.CatalanCapacityRecurrence
+import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -50,221 +52,30 @@ public noncomputable def dilateInvertSeries (j : ℕ) (f : PowerSeries ℤ[X]) :
     PowerSeries (LaurentPolynomial ℤ) :=
   PowerSeries.mk fun n => T ((j * n : ℕ) : ℤ) * invert (toLaurent (PowerSeries.coeff n f))
 
+/-- **Dilating and inverting a power series preserves constant term one.** For every natural
+number $j$ and every power series $f(x; q)$ in $x$ over $\mathbb{Z}[q]$ with constant term $1$,
+the power series $f(q^j x; 1/q)$ in $x$ over $\mathbb{Z}[q, q^{-1}]$ also has constant term $1$.
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 4. -/
+public theorem constantCoeff_dilateInvertSeries (j : ℕ) (f : PowerSeries ℤ[X])
+    (h : PowerSeries.constantCoeff f = 1) :
+    PowerSeries.constantCoeff (dilateInvertSeries j f) = 1 := by
+  rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, dilateInvertSeries, PowerSeries.coeff_mk,
+    PowerSeries.coeff_zero_eq_constantCoeff_apply, h]
+  simp
+
 namespace catalanMaxEndCapacityDist_genFun
 
-open Finset
+open Finset catalanCapacityDist_recurrence
 
--- Capacity of words formed by appending blocks. These depth and capacity lemmas are the
--- ones used for the `catalanCapacityDist_recurrence` proof, which the recurrence below
--- adapts to words bounded by their last letter.
-
-private abbrev beforeHeight {n : ℕ} (w : Fin n → ℕ) (k : Fin n) : ℕ :=
-  (univ.filter (· < k)).sup w
-
-private abbrev afterHeight {n : ℕ} (w : Fin n → ℕ) (k : Fin n) : ℕ :=
-  (univ.filter (k < ·)).sup w
-
-private abbrev depth {n : ℕ} (w : Fin n → ℕ) (k : Fin n) : ℕ :=
-  min (beforeHeight w k) (afterHeight w k) - w k
-
-private theorem depth_last {n : ℕ} (w : Fin (n + 1) → ℕ) : depth w (Fin.last n) = 0 := by
-  have h : afterHeight w (Fin.last n) = 0 := by
-    apply Nat.eq_zero_of_le_zero
-    exact Finset.sup_le fun k hk => ((not_lt_of_ge (Fin.le_last k)) (mem_filter.mp hk).2).elim
-  simp [depth, h]
-
-/-- For `v : Fin p → ℕ`, `u : Fin m → ℕ`, and a decidable predicate `P` on `Fin (p + m)`, the
-filtered supremum of `Fin.append v u` is the join of the supremum of `v` over indices `a` with
-`P (a.castAdd m)` and the supremum of `u` over indices `b` with `P (b.natAdd p)`. -/
-private theorem sup_filter_append {p m : ℕ} (P : Fin (p + m) → Prop) [DecidablePred P]
-    (v : Fin p → ℕ) (u : Fin m → ℕ) :
-    (univ.filter P).sup (Fin.append v u) =
-      (univ.filter fun a => P (a.castAdd m)).sup v ⊔
-        (univ.filter fun b => P (b.natAdd p)).sup u := by
-  apply eq_of_forall_ge_iff
-  intro l
-  simp only [Finset.sup_le_iff, mem_filter, mem_univ, true_and, sup_le_iff,
-    Fin.forall_fin_add (m := p) (n := m), Fin.append_left, Fin.append_right]
-
-/-- In `Fin (p + m)`, each position of the left block precedes each one of the right block. -/
-private theorem castAdd_lt_natAdd {p m : ℕ} (a : Fin p) (b : Fin m) :
-    a.castAdd m < b.natAdd p := by
-  exact Fin.lt_def.mpr (Nat.lt_of_lt_of_le (Fin.castAdd_lt m a) (Fin.le_coe_natAdd p b))
-
--- The prefix depths are unchanged if the last prefix letter bounds either block from above.
-private theorem depth_append_left {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin m → ℕ)
-    (h : (∀ a, v a ≤ v (Fin.last p)) ∨ (∀ b, u b ≤ v (Fin.last p))) (a : Fin (p + 1)) :
-    depth (Fin.append v u) (a.castAdd m) = depth v a := by
-  let w := Fin.append v u
-  have hl : beforeHeight w (a.castAdd m) = beforeHeight v a := by
-    simp [w, sup_filter_append, (castAdd_lt_natAdd _ _).asymm]
-    rfl
-  have he : afterHeight w (a.castAdd m) = afterHeight v a ⊔ univ.sup u := by
-    simp [w, sup_filter_append, castAdd_lt_natAdd]
-    rfl
-  change min (beforeHeight w (a.castAdd m)) (afterHeight w (a.castAdd m)) - w (a.castAdd m) = _
-  have hw : w (a.castAdd m) = v a := Fin.append_left ..
-  rw [hl, hw, he]
-  rcases (Fin.le_last a).lt_or_eq with ha | rfl
-  · have hlast : v (Fin.last p) ≤ afterHeight v a :=
-      Finset.le_sup (mem_filter.mpr ⟨mem_univ _, ha⟩)
-    change _ = min (beforeHeight v a) (afterHeight v a) - v a
-    rcases h with hv | hu
-    · have hv' : beforeHeight v a ≤ v (Fin.last p) := Finset.sup_le fun b _ => hv b
-      rw [min_eq_left (hv'.trans (hlast.trans le_sup_left)), min_eq_left (hv'.trans hlast)]
-    · rw [sup_eq_left.mpr (Finset.sup_le fun b _ => (hu b).trans hlast)]
-  · rw [depth_last]
-    apply Nat.sub_eq_zero_of_le
-    rcases h with hv | hu
-    · exact (min_le_left _ _).trans (Finset.sup_le fun b _ => hv b)
-    · have h0 : afterHeight v (Fin.last p) = 0 := by simp [Fin.lt_iff_le_and_ne]
-      exact (min_le_right _ _).trans (sup_le (by omega) (Finset.sup_le fun b _ => hu b))
-
-private theorem capacity_snoc {p : ℕ} (v : Fin (p + 1) → ℕ) (i : ℕ)
-    (h : (∀ a, v a ≤ v (Fin.last p)) ∨ i ≤ v (Fin.last p)) :
-    wordCapacity (Fin.snoc (α := fun _ => ℕ) v i) = wordCapacity v := by
-  let u : Fin 1 → ℕ := fun _ => i
-  have e : Fin.append v u = Fin.snoc (α := fun _ => ℕ) v i := Fin.append_right_eq_snoc ..
-  rw [← e]
-  change (∑ a, depth (Fin.append v u) a) = ∑ a, depth v a
-  rw [Fin.sum_univ_castSucc, depth_last, add_zero]
-  exact sum_congr rfl fun a _ => depth_append_left v u (h.imp id fun hi _ => hi) a
-
--- Between a tall prefix endpoint and the terminal `i`, the water level is exactly `i`.
-private theorem capacity_append_snoc {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin m → ℕ)
-    {i : ℕ} (hv : i ≤ v (Fin.last p)) (hu : ∀ b, u b ≤ i) :
-    wordCapacity (Fin.snoc (α := fun _ => ℕ) (Fin.append v u) i) =
-      wordCapacity v + (m * i - wordArea u) := by
-  rw [← Fin.append_snoc]
-  let t := Fin.snoc (α := fun _ => ℕ) u i
-  let w := Fin.append v t
-  have ht (b : Fin (m + 1)) : t b ≤ i := by
-    refine Fin.lastCases ?_ ?_ b
-    · simp [t]
-    · intro b
-      simpa [t] using hu b
-  have htail (b : Fin m) : depth w (b.castSucc.natAdd (p + 1)) = i - u b := by
-    let k := b.castSucc.natAdd (p + 1)
-    have hL : i ≤ beforeHeight w k := hv.trans (by
-      simpa only [w, Fin.append_left] using (Finset.le_sup (f := w)
-        (mem_filter.mpr ⟨mem_univ ((Fin.last p).castAdd (m + 1)),
-          castAdd_lt_natAdd (Fin.last p) b.castSucc⟩)))
-    have hR : afterHeight w k = i := by
-      have e : afterHeight w k = afterHeight t b.castSucc := by
-        simp [w, k, sup_filter_append, (castAdd_lt_natAdd _ _).asymm]
-      rw [e]
-      refine le_antisymm (Finset.sup_le fun b' _ => ht b') ?_
-      simpa [t] using
-        (Finset.le_sup (f := t) (mem_filter.mpr ⟨mem_univ _, Fin.castSucc_lt_last b⟩))
-    change min (beforeHeight w k) (afterHeight w k) - w k = _
-    simp only [hR, min_eq_right hL, w, k, Fin.append_right, t, Fin.snoc_castSucc]
-  change (∑ a, depth w a) = (∑ a, depth v a) + (m * i - ∑ b, u b)
-  rw [Fin.sum_univ_add (a := p + 1) (b := m + 1)]
-  rw [Fin.sum_univ_castSucc (f := fun b => depth w (b.natAdd (p + 1))), Fin.natAdd_last]
-  have hlast : depth w (Fin.last (p + 1 + m)) = 0 := depth_last w
-  rw [hlast, add_zero]
-  congr 1
-  · exact sum_congr rfl fun a _ => depth_append_left v t (Or.inr fun b => (ht b).trans hv) a
-  · calc
-      _ = ∑ b : Fin m, (i - u b) := sum_congr rfl fun b _ => htail b
-      _ = _ := by rw [sum_tsub_distrib univ (f := fun _ : Fin m => i) (fun b _ => hu b)]; simp
-
-private theorem ending_succ {n i : ℕ} (S : Finset (Fin (n + 1) → ℕ)) :
-    wordsEndingIn S i = S.filter fun w => w (Fin.last n) = i := by
-  ext w
-  rw [mem_wordsEndingIn_iff, mem_filter]
-  exact and_congr_right fun _ => ⟨fun ⟨_, h⟩ => h, fun h => ⟨Nat.succ_pos n, h⟩⟩
-
-private theorem growth_mem {m i : ℕ} (u : Fin (m + 1) → ℕ) :
-    u ∈ catalanGrowthWords (m + 1) i ↔
-      (∀ b, 1 ≤ u b ∧ u b ≤ i) ∧
-      (∀ a b : Fin (m + 1), b.val = a.val + 1 → u b ≤ u a + 1) ∧ u (Fin.last m) = i := by
-  rw [catalanGrowthWords, ending_succ]
-  simp only [mem_filter, Fintype.mem_piFinset, mem_Icc, and_assoc]
-
--- Adjacent positions are in the same block, except at the single join.
-private theorem append_mem {p m : ℕ} (v : Fin (p + 1) → ℕ) (u : Fin (m + 1) → ℕ) :
-    Fin.append v u ∈ catalanWords (p + 1 + (m + 1)) ↔
-      v ∈ catalanWords (p + 1) ∧ (∀ b, 1 ≤ u b) ∧
-      (∀ a b : Fin (m + 1), b.val = a.val + 1 → u b ≤ u a + 1) ∧
-      u 0 ≤ v (Fin.last p) + 1 := by
-  rw [mem_catalanWords_iff, mem_catalanWords_iff]
-  constructor
-  · rintro ⟨hpos, hzero, hstep⟩
-    refine ⟨⟨fun a => ?_, fun a ha => ?_, fun a b hab => ?_⟩, fun b => ?_,
-      fun a b hab => ?_, ?_⟩
-    · simpa using hpos (a.castAdd (m + 1))
-    · simpa using hzero (a.castAdd (m + 1)) ha
-    · simpa using hstep (a.castAdd (m + 1)) (b.castAdd (m + 1)) hab
-    · simpa using hpos (b.natAdd (p + 1))
-    · simpa using hstep (a.natAdd (p + 1)) (b.natAdd (p + 1)) (by simp [hab, Nat.add_assoc])
-    · simpa using hstep ((Fin.last p).castAdd (m + 1)) ((0 : Fin (m + 1)).natAdd (p + 1)) rfl
-  · rintro ⟨⟨hp, hz, hs⟩, ht, hs', hc⟩
-    refine ⟨?_, ?_, ?_⟩
-    · rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)]
-      simpa only [Fin.append_left, Fin.append_right] using And.intro hp ht
-    · rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)]
-      simp only [Fin.val_castAdd, Fin.val_natAdd, Fin.append_left, Fin.append_right]
-      exact ⟨hz, fun _ h => by omega⟩
-    · rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)]
-      constructor <;> intro a <;> rw [Fin.forall_fin_add (m := p + 1) (n := m + 1)] <;>
-        simp only [Fin.val_castAdd, Fin.val_natAdd, Fin.append_left, Fin.append_right]
-      · refine ⟨hs a, ?_⟩
-        intro b hab
-        have ea : a = Fin.last p := Fin.ext (by have := a.isLt; simp; omega)
-        have eb : b = 0 := Fin.ext (by rw [Fin.val_zero]; have := a.isLt; omega)
-        rwa [ea, eb]
-      · refine ⟨fun b hab => ?_, fun b hab => hs' a b (by omega)⟩
-        have := b.isLt
-        omega
-
-private theorem height_le_index {n : ℕ} {w : Fin n → ℕ} (hw : w ∈ catalanWords n) (k : Fin n) :
-    w k ≤ k.val + 1 := by
-  obtain ⟨_, hzero, hstep⟩ := (mem_catalanWords_iff w).mp hw
-  induction h : k.val generalizing k with
-  | zero => rw [hzero k h]
-  | succ j ih =>
-    let a : Fin n := ⟨j, by have := k.isLt; omega⟩
-    exact (hstep a k h).trans (Nat.succ_le_succ (ih a rfl))
-
-private def IsGap {n : ℕ} (i m : ℕ) (w : Fin (n + 1) → ℕ) : Prop :=
-  ∃ k : Fin (n + 1), k.val + m = n ∧ i ≤ w k ∧ ∀ a, k < a → w a < i
-
--- The rightmost tall position singles out a unique gap length, including the empty gap.
-private theorem gap_unique {n i m m' : ℕ} {w : Fin (n + 1) → ℕ}
-    (hm : IsGap i m w) (hm' : IsGap i m' w) : m = m' := by
-  obtain ⟨k, hk, ht, hlow⟩ := hm
-  obtain ⟨k', hk', ht', hlow'⟩ := hm'
-  rcases lt_trichotomy k k' with h | rfl | h
-  · exact ((hlow k' h).not_ge ht').elim
-  · omega
-  · exact ((hlow' k h).not_ge ht).elim
-
-private theorem area_le_mul {m i : ℕ} (u : Fin m → ℕ) (hu : ∀ b, u b ≤ i) :
-    wordArea u ≤ m * i := by
-  calc
-    wordArea u ≤ ∑ _ : Fin m, i := sum_le_sum fun b _ => hu b
-    _ = _ := by simp
-
-private def precedingWords (n i : ℕ) : Finset (Fin (n + 1) → ℕ) :=
-  (catalanWords (n + 1)).filter fun w => i ≤ w (Fin.last n) + 1
-
-private theorem mem_snoc_ending {n i : ℕ} (hi : 1 ≤ i) (v : Fin (n + 1) → ℕ) :
-    Fin.snoc (α := fun _ => ℕ) v i ∈ wordsEndingIn (catalanWords (n + 2)) i ↔
-      v ∈ precedingWords n i := by
-  let u : Fin 1 → ℕ := fun _ => i
-  have e : Fin.append v u = Fin.snoc (α := fun _ => ℕ) v i := Fin.append_right_eq_snoc ..
-  rw [ending_succ, mem_filter, Fin.snoc_last, ← e, append_mem (m := 0)]
-  simp [u, hi, precedingWords]
+-- The depth, capacity and block lemmas come from the `catalanCapacityDist_recurrence` proof,
+-- which the recurrence below adapts to words bounded by their last letter.
 
 -- Prefixes of `b(n+2, i)` words: Catalan words bounded by `i` whose last letter can
 -- be followed by `i`.
 private def bPreceding (n i : ℕ) : Finset (Fin (n + 1) → ℕ) :=
   (precedingWords n i).filter fun w => ∀ k, w k ≤ i
-
-private noncomputable def snocWeight {n : ℕ} (i : ℕ) (w : Fin (n + 1) → ℕ) :
-    LaurentPolynomial ℤ :=
-  T (wordCapacity (Fin.snoc (α := fun _ => ℕ) w i) : ℤ)
 
 -- Appending `i` preserves the bound `i` on letters.
 private theorem snoc_bounded_iff {n : ℕ} (v : Fin (n + 1) → ℕ) (i : ℕ) :
@@ -630,38 +441,27 @@ private noncomputable abbrev factorInner (j : ℕ) : PowerSeries (LaurentPolynom
 private noncomputable abbrev factor (j : ℕ) : PowerSeries (LaurentPolynomial ℤ) :=
   PowerSeries.invOfUnit (1 - PowerSeries.X - factorInner j) 1
 
--- Dilating and inverting is a ring homomorphism on power series.
-private theorem dilateInvertSeries_zero (j : ℕ) : dilateInvertSeries j 0 = 0 := by
-  apply PowerSeries.ext
-  intro n
-  simp [dilateInvertSeries]
+-- Dilating and inverting is the ring homomorphism `rescale (T j) ∘ map (invert ∘ toLaurent)`.
+private noncomputable def dilateInvertHom (j : ℕ) :
+    PowerSeries ℤ[X] →+* PowerSeries (LaurentPolynomial ℤ) :=
+  (PowerSeries.rescale (T (j : ℤ))).comp (PowerSeries.map
+    ((invert : LaurentPolynomial ℤ ≃ₐ[ℤ] LaurentPolynomial ℤ).toRingEquiv.toRingHom.comp
+      Polynomial.toLaurent))
+
+private theorem dilateInvertHom_apply (j : ℕ) (f : PowerSeries ℤ[X]) :
+    dilateInvertHom j f = dilateInvertSeries j f := by
+  ext n
+  simp only [dilateInvertHom, RingHom.coe_comp, Function.comp_apply, PowerSeries.coeff_rescale,
+    PowerSeries.coeff_map, dilateInvertSeries, PowerSeries.coeff_mk, T_pow]
+  rw [show ((j * n : ℕ) : ℤ) = (n : ℤ) * (j : ℤ) by push_cast; ring]
+  rfl
 
 private theorem dilateInvertSeries_one (j : ℕ) : dilateInvertSeries j 1 = 1 := by
-  apply PowerSeries.ext
-  intro n
-  simp only [dilateInvertSeries, PowerSeries.coeff_mk, PowerSeries.coeff_one]
-  by_cases hn : n = 0 <;> simp [hn]
-
-private theorem dilateInvertSeries_add (j : ℕ) (f g : PowerSeries ℤ[X]) :
-    dilateInvertSeries j (f + g) = dilateInvertSeries j f + dilateInvertSeries j g := by
-  apply PowerSeries.ext
-  intro n
-  simp only [dilateInvertSeries, PowerSeries.coeff_mk, map_add, mul_add]
+  rw [← dilateInvertHom_apply, map_one]
 
 private theorem dilateInvertSeries_mul (j : ℕ) (f g : PowerSeries ℤ[X]) :
     dilateInvertSeries j (f * g) = dilateInvertSeries j f * dilateInvertSeries j g := by
-  apply PowerSeries.ext
-  intro n
-  simp only [dilateInvertSeries, PowerSeries.coeff_mk, PowerSeries.coeff_mul, map_sum, map_mul]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro p hp
-  rw [mem_antidiagonal] at hp
-  have hjn : j * n = j * p.1 + j * p.2 := by rw [← hp, Nat.mul_add]
-  have hcast : ((j * n : ℕ) : ℤ) = ((j * p.1 : ℕ) : ℤ) + ((j * p.2 : ℕ) : ℤ) := by
-    rw [hjn, Nat.cast_add]
-  rw [hcast, T_add]
-  ring
+  simp only [← dilateInvertHom_apply, map_mul]
 
 private theorem dilateInvertSeries_C (j : ℕ) (p : ℤ[X]) :
     dilateInvertSeries j (PowerSeries.C p) = PowerSeries.C (invert (toLaurent p)) := by
@@ -690,25 +490,14 @@ private theorem dilateInvertSeries_X_pow (j k : ℕ) :
 private theorem dilateInvertSeries_sum (j : ℕ) {ι : Type*} (s : Finset ι)
     (f : ι → PowerSeries ℤ[X]) :
     dilateInvertSeries j (∑ m ∈ s, f m) = ∑ m ∈ s, dilateInvertSeries j (f m) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp [dilateInvertSeries_zero]
-  | insert _ _ ha ih =>
-    rw [Finset.sum_insert ha, dilateInvertSeries_add, ih, Finset.sum_insert ha]
-
-private theorem constantCoeff_dilateInvert (j : ℕ) (f : PowerSeries ℤ[X])
-    (h : PowerSeries.constantCoeff f = 1) :
-    PowerSeries.constantCoeff (dilateInvertSeries j f) = 1 := by
-  rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, dilateInvertSeries, PowerSeries.coeff_mk,
-    PowerSeries.coeff_zero_eq_constantCoeff_apply, h]
-  simp
+  simp only [← dilateInvertHom_apply, map_sum]
 
 private theorem dilateInvertSeries_invOfUnit (j : ℕ) (f : PowerSeries ℤ[X])
     (h : PowerSeries.constantCoeff f = 1) :
     dilateInvertSeries j (PowerSeries.invOfUnit f 1) =
       PowerSeries.invOfUnit (dilateInvertSeries j f) 1 := by
   have hc : PowerSeries.constantCoeff (dilateInvertSeries j f) = 1 :=
-    constantCoeff_dilateInvert j f h
+    constantCoeff_dilateInvertSeries j f h
   have h2 : PowerSeries.constantCoeff f = ↑(1 : ℤ[X]ˣ) := by simpa using h
   have hmul : dilateInvertSeries j f * dilateInvertSeries j (PowerSeries.invOfUnit f 1) = 1 := by
     rw [← dilateInvertSeries_mul, PowerSeries.mul_invOfUnit f 1 h2, dilateInvertSeries_one]
@@ -769,11 +558,6 @@ private theorem factorInner_eq (j : ℕ) (hj : 2 ≤ j) :
     factorInner j = PowerSeries.X * cSeries j := by
   rw [cSeries_eq_G j hj]
   exact mul_assoc _ _ _
-
-private theorem coeff_X_mul_succ (f : PowerSeries (LaurentPolynomial ℤ)) (n : ℕ) :
-    PowerSeries.coeff (n + 1) (PowerSeries.X * f) = PowerSeries.coeff n f := by
-  rw [show PowerSeries.X = PowerSeries.X ^ 1 from (pow_one _).symm]
-  exact PowerSeries.coeff_X_pow_mul f 1 n
 
 -- The convolution against the twisted area series is the recurrence sum.
 private theorem coeff_cSeries_mul_bSeries (i n : ℕ) (hi : 2 ≤ i) (hin : i < n + 1) :
@@ -840,18 +624,18 @@ private theorem key_equation (i : ℕ) (hi : 2 ≤ i) :
         · have h0 : catalanMaxEndCapacityDist (n + 1) i = 0 := b_eq_zero_of_lt (by omega)
           simp [bSeries, PowerSeries.coeff_mk, h0, PowerSeries.coeff_X_pow, heq]
       have hR1 : PowerSeries.coeff (n + 1) (PowerSeries.X * bSeries i) = 0 := by
-        rw [coeff_X_mul_succ]
+        rw [PowerSeries.coeff_succ_X_mul]
         simp [bSeries, PowerSeries.coeff_mk, b_eq_zero_of_lt (show n < i by omega)]
       have hR2 : PowerSeries.coeff (n + 1)
           (PowerSeries.X * (bSeries (i - 1) - PowerSeries.X ^ (i - 1))) = 0 := by
-        rw [coeff_X_mul_succ, map_sub]
+        rw [PowerSeries.coeff_succ_X_mul, map_sub]
         by_cases heq : n = i - 1
         · subst heq
           simp [bSeries, PowerSeries.coeff_mk, b_diag_eq_one (by omega : 1 ≤ i - 1)]
         · have h0 : catalanMaxEndCapacityDist n (i - 1) = 0 := b_eq_zero_of_lt (by omega)
           simp [bSeries, PowerSeries.coeff_mk, h0, PowerSeries.coeff_X_pow, heq]
       have hR3 : PowerSeries.coeff (n + 1) (PowerSeries.X * cSeries i * bSeries i) = 0 := by
-        rw [mul_assoc, coeff_X_mul_succ, PowerSeries.coeff_mul]
+        rw [mul_assoc, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mul]
         apply sum_eq_zero
         intro p hp
         rw [mem_antidiagonal] at hp
@@ -867,17 +651,17 @@ private theorem key_equation (i : ℕ) (hi : 2 ≤ i) :
           show (n + 1 : ℕ) ≠ i by omega]
       have hR1 : PowerSeries.coeff (n + 1) (PowerSeries.X * bSeries i) =
           toLaurent (catalanMaxEndCapacityDist n i) := by
-        simp only [coeff_X_mul_succ, bSeries, PowerSeries.coeff_mk]
+        simp only [PowerSeries.coeff_succ_X_mul, bSeries, PowerSeries.coeff_mk]
       have hR2 : PowerSeries.coeff (n + 1)
           (PowerSeries.X * (bSeries (i - 1) - PowerSeries.X ^ (i - 1))) =
           toLaurent (catalanMaxEndCapacityDist n (i - 1)) := by
-        simp only [coeff_X_mul_succ, map_sub, bSeries, PowerSeries.coeff_mk,
+        simp only [PowerSeries.coeff_succ_X_mul, map_sub, bSeries, PowerSeries.coeff_mk,
           PowerSeries.coeff_X_pow, ite_eq_right (show (n : ℕ) ≠ i - 1 by omega), sub_zero]
       have hR3 : PowerSeries.coeff (n + 1) (PowerSeries.X * cSeries i * bSeries i) =
           ∑ m ∈ Finset.Icc 1 (n + 1 - i - 1),
             T ((m * i : ℕ) : ℤ) * toLaurent (catalanMaxEndCapacityDist (n + 1 - m - 1) i) *
               invert (toLaurent (areaDist (catalanGrowthWords m (i - 1)))) := by
-        rw [mul_assoc, coeff_X_mul_succ]
+        rw [mul_assoc, PowerSeries.coeff_succ_X_mul]
         exact coeff_cSeries_mul_bSeries i n hi hle
       have hrec := b_recurrence (n + 1) i (by omega) hle
       rw [Nat.add_sub_cancel] at hrec
@@ -940,38 +724,22 @@ private theorem base_series :
 private theorem base_mk :
     PowerSeries.mk (fun _ => (1 : LaurentPolynomial ℤ)) =
       PowerSeries.invOfUnit (1 - PowerSeries.X) 1 := by
-  have h1X : PowerSeries.constantCoeff (1 - PowerSeries.X : PowerSeries (LaurentPolynomial ℤ)) =
-      1 := by
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
-    simp [map_sub, PowerSeries.coeff_one, PowerSeries.coeff_X]
-  have h1X' : PowerSeries.constantCoeff (1 - PowerSeries.X : PowerSeries (LaurentPolynomial ℤ)) =
+  have hmk : PowerSeries.mk (fun _ => (1 : LaurentPolynomial ℤ)) =
+      PowerSeries.invUnitsSub 1 := by
+    ext n
+    simp
+  have hc : PowerSeries.constantCoeff (1 - PowerSeries.X : PowerSeries (LaurentPolynomial ℤ)) =
       ↑(1 : (LaurentPolynomial ℤ)ˣ) := by
-    rw [h1X]
-    exact Units.val_one.symm
-  have hmul : (1 - PowerSeries.X) * PowerSeries.mk (fun _ => (1 : LaurentPolynomial ℤ)) = 1 := by
-    have hsub : (1 - PowerSeries.X : PowerSeries (LaurentPolynomial ℤ)) *
-        PowerSeries.mk (fun _ => (1 : LaurentPolynomial ℤ)) =
-        PowerSeries.mk (fun _ => (1 : LaurentPolynomial ℤ)) -
-          PowerSeries.X * PowerSeries.mk (fun _ => (1 : LaurentPolynomial ℤ)) := by
-      rw [sub_mul, one_mul]
-    rw [hsub]
-    apply PowerSeries.ext
-    intro k
-    rw [map_sub]
-    cases k with
-    | zero =>
-      simp [PowerSeries.coeff_mk, PowerSeries.coeff_zero_X_mul, PowerSeries.coeff_one]
-    | succ k =>
-      simp [PowerSeries.coeff_mk, PowerSeries.coeff_one]
-  calc PowerSeries.mk (fun _ => (1 : LaurentPolynomial ℤ))
-      = 1 * PowerSeries.mk (fun _ => (1 : LaurentPolynomial ℤ)) := (one_mul _).symm
-    _ = (PowerSeries.invOfUnit (1 - PowerSeries.X) 1 * (1 - PowerSeries.X)) *
-        PowerSeries.mk (fun _ => (1 : LaurentPolynomial ℤ)) := by
-        rw [PowerSeries.invOfUnit_mul _ _ h1X']
-    _ = PowerSeries.invOfUnit (1 - PowerSeries.X) 1 *
-        ((1 - PowerSeries.X) * PowerSeries.mk (fun _ => (1 : LaurentPolynomial ℤ))) := by
-        rw [mul_assoc]
-    _ = PowerSeries.invOfUnit (1 - PowerSeries.X) 1 := by rw [hmul, mul_one]
+    simp
+  have hinv : PowerSeries.invUnitsSub (1 : (LaurentPolynomial ℤ)ˣ) * (1 - PowerSeries.X) = 1 := by
+    simpa using PowerSeries.invUnitsSub_mul_sub (1 : (LaurentPolynomial ℤ)ˣ)
+  have hright := PowerSeries.mul_invOfUnit
+    (1 - PowerSeries.X : PowerSeries (LaurentPolynomial ℤ)) 1 hc
+  rw [hmk]
+  calc (PowerSeries.invUnitsSub 1 : PowerSeries (LaurentPolynomial ℤ))
+      = PowerSeries.invUnitsSub 1 * ((1 - PowerSeries.X : PowerSeries (LaurentPolynomial ℤ)) *
+          PowerSeries.invOfUnit (1 - PowerSeries.X) 1) := by rw [hright, mul_one]
+    _ = PowerSeries.invOfUnit (1 - PowerSeries.X) 1 := by rw [← mul_assoc, hinv, one_mul]
 
 private theorem base_eq :
     bSeries 1 = PowerSeries.X ^ 1 * ∏ j ∈ Finset.Icc 1 1, factor j := by
