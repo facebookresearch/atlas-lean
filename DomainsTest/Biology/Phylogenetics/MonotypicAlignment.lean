@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.MonotypicAlignment
+import Domains.Biology.Phylogenetics.MonotypicAlignment
 
 /-! # Tests for monotypic alignment optimality
 
