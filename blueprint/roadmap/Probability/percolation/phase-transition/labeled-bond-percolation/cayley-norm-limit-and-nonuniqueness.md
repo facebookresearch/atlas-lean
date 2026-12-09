@@ -18,7 +18,7 @@ Also use the equivalence from nonamenability to positive vertex expansion for th
 
 ## Expansion
 
-Show the Cayley graph has the requisite connectivity, degree and expansion properties for every prescribed $S$. Separate the stronger from-below norm identity from the [separate Cayley corollary](cayley-operator-boundedness-and-gap.md) that asserts boundedness but not the from-below identity. Use the trichotomy to extend the fixed-parameter nonuniqueness claim to the whole open interval, without changing the separate coupled-interval claim.
+Show the Cayley graph has the requisite connectivity, degree and expansion properties for every prescribed $S$. Separate the stronger from-below norm identity from [critical two-point operator boundedness](cayley-critical-two-point-boundedness.md) and the [threshold gap and nonuniqueness conclusions](cayley-nonuniqueness-gap-for-prescribed-generators.md), which do not include that identity. Use the trichotomy to extend the fixed-parameter nonuniqueness claim to the whole open interval, without changing the separate coupled-interval claim.
 
 ## Sources
 
