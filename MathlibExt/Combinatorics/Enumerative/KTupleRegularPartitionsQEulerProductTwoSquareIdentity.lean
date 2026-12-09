@@ -35,6 +35,12 @@ sum is encoded by `positiveUnilateralSeries`.
 * Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
   and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Corollary 3,
   equation f22/f4.
+* The analytic part of the proof is adapted from `hasSum_signedTwiceSquare` and
+  `signedTwiceSquare_mul_euler_four` in
+  `MathlibExt.Combinatorics.Enumerative.Partition.MercaTwiceSquareSum`, `square_sum` in
+  `MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientThreeDissection`, and `euler_ne`,
+  `odd_minus_prod`, `represents_euler`, `Represents.mul` and `Represents.eq_of_eval` in
+  `MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence`.
 -/
 
 open PowerSeries
