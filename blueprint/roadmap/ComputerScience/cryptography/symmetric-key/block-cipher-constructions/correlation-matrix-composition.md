@@ -10,17 +10,6 @@ $$
 
 Matrices index input masks first and output masks second. The coefficients are rational, signed and normalized by the size of each map's _own domain_: $2^n$ for $S$ and $T\circ S$, $2^m$ for $T$. The sum includes the zero mask. It needs neither independence nor bijectivity.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Signed mask-correlation matrix of a binary map](signed-mask-correlation-matrix.md)
-
-Proof prerequisites:
-
-- [Signed mask-correlation matrix of a binary map](signed-mask-correlation-matrix.md)
-- [Fourier inversion on the Boolean cube](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-expansion.md)
-
 ## Sources
 
 - [Joan Daemen, René Govaerts and Joos Vandewalle, “Correlation Matrices”](https://doi.org/10.1007/3-540-60590-8_21), equations (15)–(16), transposed to input-mask-first indexing.
