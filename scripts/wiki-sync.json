@@ -34409,6 +34409,7 @@
 "Cslib.CodingTheory.UnivariateMultiplicity.le_relative_hammingDist_encode": "bc258a857a7b739d",
 "Cslib.CodingTheory.UnivariateMultiplicity.rate_encode": "2d7fbf365873e7e1",
 "Cslib.CodingTheory.bijOn_regularWord_of_positions": "1a231bac7c46e63c",
+"Cslib.CodingTheory.binaryGoppaCode": "fc4b705d2bd0b4e5",
 "Cslib.CodingTheory.dotForm": "f9d2fcf655d8564e",
 "Cslib.CodingTheory.expanderCode": "22a53c1931dfa9c2",
 "Cslib.CodingTheory.expanderCode_minDist_gt_of_expansion": "8121cf4c210bf6d9",
