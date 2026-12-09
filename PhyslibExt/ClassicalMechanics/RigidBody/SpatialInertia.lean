@@ -17,21 +17,32 @@ import Mathlib.Algebra.Order.Star.Real
 # Spatial inertia and rigid-body kinetic energy
 
 Positive mass and positive-definite inertia give a symmetric positive-definite spatial inertia.
-Its angular-first momentum and quadratic energy agree with the rotational and translational
-forms. For differentiable orientation and centre-of-mass trajectory with the body frame centered
-at the centre of mass, the energy equals the existing rigid-body kinetic energy.
 
-## Main results
+## i. Overview
+
+The spatial inertia's angular-first momentum and quadratic energy agree with the rotational and
+translational forms. For differentiable orientation and centre-of-mass trajectory with the body
+frame centered at the centre of mass, the energy equals the existing rigid-body kinetic energy. The
+proof derives strict positivity for both cases of a nonzero twist, computes the angular-first
+momentum and energy, and changes the translational velocity to body coordinates without changing
+its norm.
+
+## ii. Key results
 
 - `Domains.Physics.spatialInertia_kineticEnergy`: symmetry, positive definiteness, momentum,
   quadratic energy, and the kinetic energy of a differentiable rigid-body motion.
 
-## References
+## iii. Table of contents
 
-K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge
-University Press, 2017, Section 8.2.2, Eqs. (8.32)–(8.34), <https://doi.org/10.1017/9781316661239>;
-R. M. Murray, Z. Li and S. S. Sastry, *A Mathematical Introduction to Robotic Manipulation*, CRC
-Press, 1994, Chapter 4, Section 4.2.2, pp. 160–164, <https://doi.org/10.1201/9781315136370>.
+- A. Spatial inertia and kinetic energy
+
+## iv. References
+
+- K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*, Cambridge
+  University Press, 2017, Section 8.2.2, Eqs. (8.32)–(8.34),
+  <https://doi.org/10.1017/9781316661239>.
+- R. M. Murray, Z. Li and S. S. Sastry, *A Mathematical Introduction to Robotic Manipulation*, CRC
+  Press, 1994, Chapter 4, Section 4.2.2, pp. 160–164, <https://doi.org/10.1201/9781315136370>.
 -/
 
 public section
@@ -40,6 +51,8 @@ namespace WantedExt.Physics
 
 open scoped Matrix
 open Units.EngineeringFrames
+
+/-! ## A. Spatial inertia and kinetic energy -/
 
 /-- **Spatial inertia and rigid-body kinetic energy.** A rigid body of positive mass with symmetric
 positive-definite inertia in a body frame centered at its center of mass has symmetric
