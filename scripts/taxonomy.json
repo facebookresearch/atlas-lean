@@ -2561,6 +2561,7 @@
   "WantedExt/TheoryOfComputation/AckermannReductionWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
   "WantedExt/TheoryOfComputation/AlternatingProjectionsWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/TheoryOfComputation/AlternatingQuantumFiniteAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
+  "WantedExt/TheoryOfComputation/AntimirovPartialDerivativesWanted": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Derivatives of regular expressions"},
   "WantedExt/TheoryOfComputation/ApproximateRankWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized and DAG-like Lifting"},
   "WantedExt/TheoryOfComputation/ArrayInsertionPSystemEmptinessWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "P systems with array insertion"},
   "WantedExt/TheoryOfComputation/BellantoniCookWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "The classes P, NP and coNP"},

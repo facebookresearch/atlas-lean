@@ -10,7 +10,9 @@ where $R \odot s = \{t \cdot s : t \in R\}$ and $\mathrm{matchEpsilon}(r)$, as f
 [Brzozowski derivatives](brzozowski-derivatives.md). Starting from $\{r\}$ and applying $\mathrm{pder}_a$ elementwise reaches only finitely many sets, which gives a
 nondeterministic automaton whose states are regular expressions, or after the subset construction a deterministic one, recognizing $L(r)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Brzozowski derivatives of regular expressions](brzozowski-derivatives.md)
 

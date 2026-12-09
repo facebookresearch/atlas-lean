@@ -173107,6 +173107,7 @@
 "RectilinearSteiner.sum_choose_card_union_candidates": "7ac837f0d518c1c3",
 "RectilinearSteiner.sum_choose_card_union_le": "704da60795604a1e",
 "RegularExpression.ACIEquiv": "142d31e384a9d917",
+"RegularExpression.AntimirovPartialDerivativesWanted.pder_correct_and_finite_wanted": "a0c2a5d4f0b3cbaa",
 "RegularExpression.finite_derivatives_modulo_aci": "9d79633bf69f4c3f",
 "RegularExpression.finite_range_foldl_biUnion_pder": "e882b88ce445dc45",
 "RegularExpression.iSup_matches'_pder": "d60e497576cba1d4",
