@@ -20,12 +20,12 @@ are surjective.
 ## Depends on
 
 - [Reduced generalized cohomology theories](generalized-cohomology.md)
-- [CW complexes](../homotopy-theory/cw-complex.md)
+- [CW complexes](../cellular-methods/cw-complex.md)
 - [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
 
 ## Proof depends on
 
-- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md), for the comparison with the mapping telescope.
+- [A CW subcomplex is a cofibration](../cofibrations/cw-pair-cofibration.md), for the comparison with the mapping telescope.
 - [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md), for the kernel and cokernel of the difference map.
 - [Mittag–Leffler towers have vanishing first derived limit](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md), for the restriction isomorphism.
 

@@ -18,14 +18,14 @@ where $[X, K(G, n)]$ denotes unbased homotopy classes of continuous maps. For ev
 
 ## Depends on
 
-- [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
-- [CW complexes](../../homotopy-theory/cw-complex.md)
+- [Eilenberg–MacLane space](../../higher-homotopy/is-eilenberg-maclane-space.md)
+- [CW complexes](../../cellular-methods/cw-complex.md)
 - [Singular cohomology with coefficients in an abelian group](../../homology-cohomology/singular-cohomology-coefficients.md)
 
 ## Proof depends on
 
-- [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
-- [CW complexes](../../homotopy-theory/cw-complex.md)
+- [Eilenberg–MacLane space](../../higher-homotopy/is-eilenberg-maclane-space.md)
+- [CW complexes](../../cellular-methods/cw-complex.md)
 - [Singular cohomology with coefficients in an abelian group](../../homology-cohomology/singular-cohomology-coefficients.md)
 - [First homology is the abelianized fundamental group](../../homology-cohomology/hurewicz-theorem/hurewicz-h1-abelianization.md)
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](../../homology-cohomology/hurewicz-theorem/hurewicz-theorem.md)

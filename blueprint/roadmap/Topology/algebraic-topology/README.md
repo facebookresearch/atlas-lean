@@ -4,15 +4,26 @@
 
 Homotopy groups, singular homology and other algebraic invariants of spaces and spectra, with classical theorems such as Brouwer's fixed-point theorem, Borsuk–Ulam, Hurewicz and Hopf invariant one, and their use on data in topological data analysis: Čech and Vietoris–Rips complexes, persistence modules and barcodes, and Mapper.
 
-Start with [homotopies of maps and spaces](homotopy-theory/README.md), [fundamental groups](fundamental-group/README.md), and [covering spaces](covering-spaces-and-quotient-coverings/README.md). Then use [homology and cohomology](homology-cohomology/README.md) to study spaces and pairs, and [orientation and duality](orientation-duality/README.md) for manifolds. The separate [Homotopy Theory](../homotopical-algebra/README.md) route leads from model categories to stabilization.
+Start with [paths](path-homotopy/README.md), [homotopies](homotopy.md), and [CW complexes](cellular-methods/README.md). Then study [fundamental groups](fundamental-group/README.md), [covering spaces](covering-spaces-and-quotient-coverings/README.md), and [higher homotopy groups](higher-homotopy/README.md). [Homology and cohomology](homology-cohomology/README.md) and [orientation and duality](orientation-duality/README.md) give further invariants. For model categories and spectra, see the [Homotopy Theory](../homotopical-algebra/README.md) field under Topology.
 
 ### Sources
 
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT), Cambridge University Press, 2002; Chapters 0–4 (CW complexes, fundamental groups, (co)homology and homotopy groups).
+Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT), Cambridge University Press, 2002; Chapters 0–4 (CW complexes, fundamental groups, (co)homology and homotopy groups).
 
 ## Contents
 
-- [Homotopy theory](homotopy-theory/README.md)
+- [Paths and path homotopies](path-homotopy/README.md)
+- [Contractibility and local contractibility](contractible-spaces/README.md)
+- [CW Complexes](cellular-methods/README.md)
+- [Cofibrations](cofibrations/README.md)
+- [Higher homotopy groups](higher-homotopy/README.md)
+- [Homotopy Groups of Spheres](sphere-calculations/README.md)
+- [Homotopy Group Functoriality](homotopy-group-functoriality/README.md)
+- [Coverings of the Hawaiian earring](hawaiian-earring-coverings/README.md)
+- [Serre fibrations](serre-fibrations/README.md)
+- [Adapting families of maps to open covers](maps-subordinate-to-open-covers/README.md)
+- [Homotopy of continuous maps](homotopy.md)
+- [Classical Examples](homotopy-theory/README.md)
 - [Homology and cohomology](homology-cohomology/README.md)
 - [Orientation and duality of manifolds](orientation-duality/README.md)
 - [Spectral sequences in topology](spectral-sequences/README.md)
@@ -25,14 +36,3 @@ Start with [homotopies of maps and spaces](homotopy-theory/README.md), [fundamen
 - [Deck transformation groups](deck-transformation-groups/README.md)
 - [Fundamental group](fundamental-group/README.md)
 - [Simply connected spaces](simply-connected-spaces/README.md)
-- [Map Of Eq](map-of-eq.md)
-- [Map Of Eq](map-of-eq-2.md)
-- [Map Of Eq trans At](map-of-eq-trans-at.md)
-- [Map Of Eq](map-of-eq-3.md)
-- [Map Of Eq Monoid Hom](map-of-eq-monoid-hom.md)
-- [Homotopy Group Equiv](homotopy-group-equiv.md)
-- [Homotopy Group Mul Equiv](homotopy-group-mul-equiv.md)
-- [Subsingleton homotopy Group iff](subsingleton-homotopy-group-iff.md)
-- [Subsingleton homotopy Group](subsingleton-homotopy-group.md)
-- [Subsingleton homotopy Group](subsingleton-homotopy-group-2.md)
-- [Subsingleton homotopy Group of module](subsingleton-homotopy-group-of-module.md)

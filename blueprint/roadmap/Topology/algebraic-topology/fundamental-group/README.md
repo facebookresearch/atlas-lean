@@ -24,3 +24,5 @@
 
 - [Of Fundamental Group bijective](of-fundamental-group-bijective.md)
 - [Of Fundamental Group Equiv](of-fundamental-group-equiv.md)
+
+- [Fundamental groupoid](fundamental-groupoid.md)

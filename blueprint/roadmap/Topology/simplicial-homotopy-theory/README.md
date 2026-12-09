@@ -1,6 +1,6 @@
 # Simplicial homotopy theory
 
-The simplex category, simplicial and cosimplicial objects, simplicial sets with their standard simplices, horns, boundaries, skeleta and subcomplexes, Kan complexes and quasicategories, nerves and homotopy categories, anodyne extensions, homotopy limits, simplicial homology, geometric realization, the Dold–Kan correspondence and shuffle products; model categories are in Model categories and homotopical algebra.
+The simplex category, simplicial and cosimplicial objects, simplicial sets with their standard simplices, horns, boundaries, skeleta and subcomplexes, Kan complexes and quasicategories, nerves and homotopy categories, anodyne extensions, homotopy limits, simplicial homology, geometric realization, the Dold–Kan correspondence and shuffle products; model categories are in [Homotopy Theory](../homotopical-algebra/README.md).
 
 - [Quasi-categories and inner horn fillers](quasi-category.md)
 - [Simplicial set](simplicial-set.md)

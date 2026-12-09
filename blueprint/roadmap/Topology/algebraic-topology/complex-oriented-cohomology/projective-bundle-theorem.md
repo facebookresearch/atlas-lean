@@ -18,7 +18,7 @@ Prove the generalized Leray–Hirsch comparison for the projective bundle over t
 
 - [Classifying complex vector bundles](complex-vector-bundle-classification.md)
 - [Complex orientation](complex-orientation.md)
-- [CW complexes](../homotopy-theory/cw-complex.md)
+- [CW complexes](../cellular-methods/cw-complex.md)
 - [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
 
 ## Proof depends on

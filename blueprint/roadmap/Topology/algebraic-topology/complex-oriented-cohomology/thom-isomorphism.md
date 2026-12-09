@@ -21,7 +21,7 @@ Identify the unit sphere bundle of the universal rank $r$ bundle over $BU(r)$ wi
 
 - [Complex orientation](complex-orientation.md)
 - [Chern classes in a complex oriented theory](chern-classes.md)
-- [CW complexes](../homotopy-theory/cw-complex.md)
+- [CW complexes](../cellular-methods/cw-complex.md)
 - [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)
 - [Thom space of a complex vector bundle](thom-space.md)
 

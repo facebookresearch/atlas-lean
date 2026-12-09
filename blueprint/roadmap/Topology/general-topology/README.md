@@ -26,7 +26,7 @@ Polish spaces are separable spaces admitting a complete metric. See [Polish subs
 
 ### Sources
 
-- James R. Munkres, [*Topology*](https://www.pearson.com/en-us/subject-catalog/p/Munkres-Topology-Classic-Version-2nd-Edition/P200000006299), second edition, Part I, Chapters 2–8.
+James R. Munkres, [*Topology*](https://www.pearson.com/en-us/subject-catalog/p/Munkres-Topology-Classic-Version-2nd-Edition/P200000006299), second edition, Part I, Chapters 2–8.
 
 ## Contents
 

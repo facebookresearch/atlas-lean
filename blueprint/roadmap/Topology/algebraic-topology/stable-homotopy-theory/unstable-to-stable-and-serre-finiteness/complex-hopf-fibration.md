@@ -16,14 +16,14 @@ is a locally trivial principal $S^1$-bundle over $S^2 \cong \mathbb{CP}^1$ (triv
 
 ## Depends on
 
-- [Serre fibrations](../../homotopy-theory/serre-fibration.md)
+- [Serre fibrations](../../serre-fibrations/serre-fibration.md)
 - [Long exact sequence of homotopy groups of a Serre fibration](fibration-homotopy-long-exact-sequence.md)
 - [The fundamental group of the circle is infinite cyclic](../../homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](../../homology-cohomology/hurewicz-theorem/hurewicz-theorem.md)
 
 ## Proof depends on
 
-- [Serre fibrations](../../homotopy-theory/serre-fibration.md)
+- [Serre fibrations](../../serre-fibrations/serre-fibration.md)
 - [Long exact sequence of homotopy groups of a Serre fibration](fibration-homotopy-long-exact-sequence.md)
 - [The fundamental group of the circle is infinite cyclic](../../homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](../../homology-cohomology/hurewicz-theorem/hurewicz-theorem.md)
