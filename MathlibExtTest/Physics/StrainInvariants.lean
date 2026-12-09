@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.StrainInvariants
+public import MathlibExt.Physics.StrainInvariants
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -15,15 +15,15 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for strain invariants
 
-`DomainsTest.Biology.StrainInvariants.sheared_deformation` applies
-`Domains.Biology.StrainInvariants.strain_invariants` to a sheared deformation with
+`MathlibExtTest.Physics.StrainInvariants.sheared_deformation` applies
+`WantedExt.Biology.StrainInvariantsWanted.strain_invariants` to a sheared deformation with
 determinant eight, a unit reference direction, and two distinct fibre-family directions.
 It checks both tensor orders, all scalar invariants, determinant and tensor normalization,
 and the trace contractions and scaling of both fibre families.
 
 ## Main results
 
-- `DomainsTest.Biology.StrainInvariants.sheared_deformation` verifies the concrete invariant
+- `MathlibExtTest.Physics.StrainInvariants.sheared_deformation` verifies the concrete invariant
   values and isochoric identities.
 
 Source: G. A. Holzapfel and R. W. Ogden, "On the tension–compression switch in soft
@@ -35,7 +35,7 @@ https://doi.org/10.1016/j.euromechsol.2014.09.005.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.StrainInvariants
+namespace MathlibExtTest.Physics.StrainInvariants
 
 open Matrix
 
@@ -80,7 +80,7 @@ private theorem sheared_deformation :
   obtain ⟨C, B, Fbar, Cbar, I₁, I₂, I₄, I₅, Ibar₁, I₄family, Ibar₄family,
     hC, hB, hI₁, hI₂, hI₄, hI₅, hfamily, hFbar, hFdet, hCbar, hscale,
     hIbar, hIbarScale, hbarFamily, hfamilyScale⟩ :=
-    Domains.Biology.StrainInvariants.strain_invariants F M a₀ hJ hM
+    WantedExt.Biology.StrainInvariantsWanted.strain_invariants F M a₀ hJ hM
   have hCvalue : C = !![4, 2, 0; 2, 2, 0; 0, 0, 16] := by
     rw [hC]
     ext i j
@@ -120,4 +120,4 @@ private theorem sheared_deformation :
     norm_num
   · simpa only [hq] using hfamilyScale
 
-end DomainsTest.Biology.StrainInvariants
+end MathlibExtTest.Physics.StrainInvariants

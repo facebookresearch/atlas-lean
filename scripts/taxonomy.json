@@ -26451,7 +26451,7 @@
   "WantedExt/Biology/StochasticRockPaperScissorsWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/StochasticSIRBoundsWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/StoichiometricFourSubspaceWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Metabolic networks, molecular biophysics and model selection"},
-  "WantedExt/Biology/StrainInvariantsWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue"},
+  "MathlibExt/Physics/StrainInvariants": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue"},
   "WantedExt/Biology/StrandSymmetricIdentifiabilityWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Root identifiability under strand-symmetric models", "folder": "root-identifiability-under-strand-symmetric-models"},
   "WantedExt/Biology/StratifiedGenomicSEMWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "LD-score regression"},
   "WantedExt/Biology/StratifiedLDScoreStandardizedEffectWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Stratified LD-score regression"},
