@@ -189518,7 +189518,7 @@
 "WantedExt.Biology.AspirationIndependentSigmaRuleWanted.aspiration_independent_sigma_rule": "561f829516b5b1a5",
 "WantedExt.Biology.AspirationIndependentSigmaRuleWanted.stationaryAverageAbundance": "b1863ff1b5261c9c",
 "WantedExt.Biology.AsymptomaticContactProcessWanted.Configuration": "7d9db1f3b85f9942",
-"WantedExt.Biology.AsymptomaticContactProcessWanted.IsAsymptomaticContactProcess": "f447368f22f396c2",
+"WantedExt.Biology.AsymptomaticContactProcessWanted.IsAsymptomaticContactProcess": "66c8eeedd1b02989",
 "WantedExt.Biology.AsymptomaticContactProcessWanted.IsFiniteRateProcess": "5e37cdc0fa82dbe7",
 "WantedExt.Biology.AsymptomaticContactProcessWanted.exists_pos_forall_tendsto_infectedDensity": "91643b2e69c4e9aa",
 "WantedExt.Biology.AsymptomaticContactProcessWanted.generator": "3dbbc28d471d57ee",
