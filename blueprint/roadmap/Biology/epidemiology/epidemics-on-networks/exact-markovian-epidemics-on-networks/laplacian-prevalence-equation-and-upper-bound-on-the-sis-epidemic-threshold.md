@@ -34,7 +34,7 @@ $$
 \tau_c \le \frac{1}{d_{\min}(1 - \varepsilon_G)}.
 $$
 
-Together with the general lower bound $\tau_c \ge 1/\lambda_1$, where $\lambda_1$ is the spectral radius of $A$ and $1/\lambda_1$ is the first-order mean-field threshold, this brackets the exact threshold: $1/\lambda_1 \le \tau_c \le 1/(d_{\min}(1 - \varepsilon_G))$. The bracket need not be tight, even for regular graphs and large $N$: on the cycle $C_N$ ($d_{\min} = \lambda_1 = 2$) the SIS process is the one-dimensional contact process, whose threshold is not $1/2$, so $\varepsilon_G$ does not vanish there and the upper bound does not approach $1/d_{\min}$.
+Together with the general lower bound $\tau_c \ge 1/\lambda_1$, where $\lambda_1$ is the spectral radius of $A$ and $1/\lambda_1$ is the first-order mean-field threshold, this brackets the exact threshold: $1/\lambda_1 \le \tau_c \le 1/(d_{\min}(1 - \varepsilon_G))$.
 
 ## Depends on
 
@@ -47,4 +47,3 @@ Summing the node equations over $j$ and splitting $\Pr[Y_j = S, Y_k = I] = \Pr[Y
 ## Sources
 
 - Piet Van Mieghem, "Exact Markovian SIR and SIS epidemics on networks and an upper bound for the epidemic threshold", arXiv:1402.1731 (2014), Section 2 (governing equations), Section 4 (lower bound, Theorem 1 and Theorem 2), Appendix (proofs of Theorems 1–2), <https://doi.org/10.48550/arXiv.1402.1731>. Published version: Piet Van Mieghem, Faryad Darabi Sahneh, Caterina Scoglio, "An upper bound for the epidemic threshold in exact Markovian SIR and SIS epidemics on networks", 53rd IEEE Conference on Decision and Control (CDC 2014), 6228–6233, <https://doi.org/10.1109/CDC.2014.7040365>; locators above refer to the arXiv version.
-- Romualdo Pastor-Satorras, Claudio Castellano, Piet Van Mieghem, Alessandro Vespignani, "Epidemic processes in complex networks", Reviews of Modern Physics 87 (2015), 925–979, Section II.C (threshold of the one-dimensional contact process), <https://doi.org/10.1103/RevModPhys.87.925>.
