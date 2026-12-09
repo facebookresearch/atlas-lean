@@ -49,23 +49,27 @@ def ic3NewFrame {State Label : Type*} (lts : Cslib.LTS State Label)
   F' (k + 1) = safe ∧
   (∀ (j : ℕ), j ≤ k → F' j = F j)
 
-/-- **Frame invariants of IC3.** Let `lts` be a finite labelled transition system with initial
-states `initial` and safe states `safe` (transition images are over all labels). Either some
-`initial` state lies outside `safe` (counterexample of length `0`), or some one-step successor
-of `initial` lies outside `safe` (counterexample of length `1`), or both length-`0` and
+/-- **Frame invariants of IC3.** Let `lts` be a labelled transition system with finitely many
+states, initial states `initial` and safe states `safe` (transition images are over all labels).
+Either some `initial` state lies outside `safe` (counterexample of length `0`), or some one-step
+successor of `initial` lies outside `safe` (counterexample of length `1`), or both length-`0` and
 length-`1` checks succeed. When both succeed and frames `F 0, …, F k` satisfy the frame
 invariants (`ic3FramesInv`: `F 0 = initial`, `F i ⊆ F (i + 1)`, `F i ⊆ safe`, and successors of
 `F i` in `F (i + 1)`, all for `i < k`), each IC3 rule preserves them: strengthening
-(`ic3Strengthen`) adds to `F 1, …, F i` a clause containing `initial`, inductive relative to
-`F (i - 1)`, and blocking a predecessor of a state outside `safe`; propagation (`ic3Propagate`)
-adds to `F (i + 1)` a clause of `F i` containing all its successors; adding a frame
-(`ic3NewFrame`) sets `F (k + 1) = safe` once `F k` and its successors lie in `safe`. Moreover,
-if `F i = F (i + 1)` for some `i < k`, then `F i` is inductive from `initial`
-(`Cslib.LTS.InductiveFrom`), `F i ⊆ safe`, and every state reachable from `initial`
-(`Cslib.LTS.reachableFrom`) lies in `safe`.
+(`ic3Strengthen`) intersects `F 1, …, F i`, for some `1 ≤ i ≤ k`, with a set of states `c` that
+contains `initial`, contains every successor of a state of `F (i - 1) ∩ c`, and excludes some
+state of `F i` that has a successor outside `safe`; propagation (`ic3Propagate`) intersects
+`F (i + 1)`, for some `i < k`, with a set of states `c` that contains `F i` and every successor
+of a state of `F i`; adding a frame (`ic3NewFrame`) keeps `F 0, …, F k` and sets
+`F (k + 1) = safe` once `F k` and its successors lie in `safe`, after which the invariants hold
+for `F 0, …, F (k + 1)`. Moreover, if `F i = F (i + 1)` for some `i < k`, then `F i` is inductive
+from `initial` (`Cslib.LTS.InductiveFrom`), `F i ⊆ safe`, and every state reachable from
+`initial` (`Cslib.LTS.reachableFrom`) lies in `safe`.
 
 Source: A. R. Bradley, *SAT-based model checking without unrolling*, VMCAI 2011, LNCS 6538,
-Springer, 2011. -/
+Springer, 2011, §4 and §6 (Listing 1.1, assertion A), for finite propositional transition
+systems whose rules add clauses and which test clause-set equality of adjacent frames; the
+statement here allows any set of states `c` and equality of frames as sets. -/
 theorem_wanted ic3_frameInvariants_preservation_convergence
     {State Label : Type*} (lts : Cslib.LTS State Label) [Finite State]
     (initial safe : Set State) (k : ℕ) (F : ℕ → Set State) :
