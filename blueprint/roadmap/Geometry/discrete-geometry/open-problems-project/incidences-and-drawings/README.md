@@ -26,7 +26,7 @@
 - TOPP 70: [Which Yao–Yao cone counts admit a uniform stretch bound?](spanner-cone-counts-for-yao-yao-graphs.md)
 - TOPP 71: [The proposed half-pi dilation bound in convex position](the-proposed-half-pi-dilation-bound-in-convex-position.md)
 - TOPP 74: [Piercing rectangle families by horizontal and vertical lines](piercing-rectangle-families-by-horizontal-and-vertical-lines.md)
-- TOPP 75: [The proper-crossing conflict graph of a complete geometric graph](proper-crossing-conflict-graph.md)
+- [TOPP 75: The proper-crossing conflict graph of a complete geometric graph](proper-crossing-conflict-graph.md)
 - TOPP 75: [A crossing-family lower bound from convex point sets](convex-crossing-family-lower-bound.md)
 - TOPP 75: [A crossing family saves classes in a plane-tree partition](plane-tree-partition-from-crossing-family.md)
 - TOPP 75: [A sublinear saving in plane partitions of complete geometric graphs](sublinear-saving-for-plane-edge-partitions.md)

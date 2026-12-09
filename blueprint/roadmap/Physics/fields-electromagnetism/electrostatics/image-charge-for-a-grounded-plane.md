@@ -12,14 +12,6 @@ $$E_3(x_1, x_2, 0) = -\frac{q a}{2\pi\epsilon_0 (a^2 + \varrho^2)^{3/2}}, \qquad
 
 so the surface charge $\sigma = \epsilon_0 E_3 = -qa/(2\pi (a^2 + \varrho^2)^{3/2})$ has total $\int_{\mathbb R^2} \sigma = -q$. The force on $q$ from the induced charge equals the Coulomb force of the image: magnitude $q^2/(4\pi\epsilon_0 (2a)^2)$, directed toward the plane when $q\ne0$.
 
-## Expansion
-
-Harmonicity follows from that of $1/|x|$ and translation. On $x_3 = 0$ the two distances are equal. Differentiating gives each charge's normal field $-qa/(4\pi\epsilon_0 (a^2 + \varrho^2)^{3/2})$, which add. The total induced charge is $-qa \int_0^\infty \varrho (a^2 + \varrho^2)^{-3/2} d\varrho = -q$.
-
-Proof prerequisites:
-
-- [The function 1/|x| is harmonic on ℝ³ away from the origin](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/laplacian-inv-norm-eq-zero.md)
-
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II, New Millennium Edition, Basic Books, 2010, Section 6-7 and Section 6-8, Eqs. (6.28)–(6.30); free online edition, California Institute of Technology, [Chapter 6](https://www.feynmanlectures.caltech.edu/II_06.html).

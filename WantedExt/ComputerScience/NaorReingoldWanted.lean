@@ -24,7 +24,7 @@ namespace Cslib.Crypto.NaorReingold
 `PublicKey.gpow`. The result is `(output, multiplications, exponentiations)`. Each selected
 key entry costs one multiplication; indexing, branching and counter updates are not charged.
 The final group exponentiation is one operation in this arithmetic cost model. -/
-private def evalWithCost {G : Type*} [Group G] {q n : ℕ} (g : G)
+def evalWithCost {G : Type*} [Group G] {q n : ℕ} (g : G)
     (a : Fin (n + 1) → ZMod q) (x : Fin n → Bool) : G × ℕ × ℕ :=
   let s := Fin.foldl n (fun (s : ZMod q × ℕ) i =>
     if x i then (s.1 * a i.succ, s.2 + 1) else s) (a 0, 0)

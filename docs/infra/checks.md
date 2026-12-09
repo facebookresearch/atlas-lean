@@ -68,13 +68,14 @@ with its own Lean
 ([Maintaining articles](../BLUEPRINT.md#maintaining-articles)).
 Check workflows and Binary64 conformance are path-filtered on PRs. Blueprint
 Pages builds `main` every six hours. On a PR, its first job reads the whole diff and
-lets the build run only when the PR changes the wiki (`blueprint/`), the import
-map, the card move ledger, the tooling that builds and checks the site, the
-toolchain pins, a path where the build writes or fetches its outputs, Git
-attributes, or a file named like an Autoform output marker; PRs that change
-only Lean library files, `scripts/taxonomy.json` or `scripts/wiki-sync.json`
-run only its unit tests, in a few minutes, and PRs that change only Lean library
-files those tests do not read, provenance and documentation run neither
+lets the build run only when the PR changes the wiki (`blueprint/`, but
+modules' sidecars), the import map, the card move ledger, the tooling that
+builds and checks the site, the toolchain pins, a path where the build writes or
+fetches its outputs, Git attributes, or a file named like an Autoform output
+marker; PRs that change only Lean library files, `scripts/taxonomy.json`,
+`scripts/wiki-sync.json` or modules' sidecars run only its unit tests, in a few
+minutes, and PRs that change only Lean library files those tests do not read,
+provenance and documentation run neither
 ([GitHub Actions and publication](../BLUEPRINT.md#github-actions-and-publication)).
 With write access, `gh workflow run blueprint-pages.yml --ref <branch>` builds
 and checks a branch on demand; only `main` publishes.
