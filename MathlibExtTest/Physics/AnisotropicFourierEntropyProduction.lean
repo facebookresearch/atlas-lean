@@ -77,7 +77,7 @@ private theorem law (A : Mat) : ∀ x ∈ solid, ∀ t : ℝ,
       ((∀ g : Space, 0 ≤ inner ℝ g (Matrix.toEuclideanLin A g) / (temperature x t) ^ 2) ↔
         0 ≤ k)) := by
   simpa only [one_mul, entropy] using
-    MathlibExt.Physics.anisotropic_fourier_entropy_production solid
+    WantedExt.Physics.anisotropic_fourier_entropy_production solid
       (isOpen_lt continuous_const (continuous_const.inner continuous_id))
       (fun _ => 1) (fun _ => 1) temperature (fun _ t => 2 * t) (fun _ => A) (flux A)
       (by intros; norm_num) (by intros; norm_num)
@@ -180,7 +180,7 @@ example :
       LinearMap.trace ℝ Space (fderiv ℝ (fun y => varyingFlux y 1) e).toLinearMap = -2 := by
     rw [hd.deriv, hflux]
     norm_num
-  have h := MathlibExt.Physics.anisotropic_fourier_entropy_production solid
+  have h := WantedExt.Physics.anisotropic_fourier_entropy_production solid
     (isOpen_lt continuous_const (continuous_const.inner continuous_id))
     (fun _ => 1) (fun _ => 1) temperature (fun _ t => 2 * t - 4)
     varyingConductivity varyingFlux (by intros; norm_num) (by intros; norm_num)
