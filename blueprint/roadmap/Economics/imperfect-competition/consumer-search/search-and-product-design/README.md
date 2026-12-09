@@ -1,12 +1,6 @@
 # Search market with design choice
 
-A continuum of firms of measure $1$, with zero marginal cost and qualities distributed by a continuously
-differentiable distribution on $[\underline v, \bar v]$, sells to consumers of measure $m$ who search sequentially at a
-cost $c$ per firm. Each firm chooses a price and, at no cost, a design between most-broad and most-niche; under each
-design the match value has a log-concave density that is positive on a bounded interval, and designs rotate the
-match-value distribution about rotation points that decrease with the design. In the static game through which the
-source studies the market, a firm of quality $v$ with design $s$ and price $p$ facing consumers' reservation threshold
-$u$ earns $\frac{m}{\rho}\,p\,(1 - F_s(p + u - v))$.
+A continuum of firms of measure $1$, with zero marginal cost and qualities $v$ distributed by a continuously differentiable distribution $H$ with support $[\underline v, \bar v]$, sells to consumers of measure $m$ who search sequentially at a cost $c$ per firm visited; a consumer who buys product $i$ at price $p_i$ gets $v_i + \varepsilon_i - p_i$, with match values $\varepsilon_i$ independent across firms and consumers. Each firm chooses a price and, at no cost, a design $s$ between most-broad and most-niche; under design $s$ the match value has a distribution $F_s$ with a log-concave density that is positive on a bounded interval, and designs rotate $F_s$ about rotation points that decrease with the design. In the static game through which the source studies the market, consumers buy the current product when its utility is at least a reservation threshold $u$, and a firm of quality $v$ with design $s$ and price $p$ earns $\frac{m}{\rho}\,p\,(1 - F_s(p + u - v))$, where $\rho = \int \bigl(1 - F_{s_v}(p_v + u - v)\bigr)\,h(v)\,dv$ for the prices $p_v$ and designs $s_v$ of firms of quality $v$, and $h$ is the density of $H$.
 
 ## Idea
 

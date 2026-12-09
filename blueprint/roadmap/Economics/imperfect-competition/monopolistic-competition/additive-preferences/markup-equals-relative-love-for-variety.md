@@ -33,7 +33,7 @@ yields $-\bar x\,u''(\bar x)/u'(\bar x) = r_u(\bar x)$.
 
 The proof uses the profit function of the model, listed under Depends on, together with:
 
-- [Fermat's theorem](../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-rule.md)
+- [Fermat's theorem at a local maximum](../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-rule.md)
 
 ## Sources
 

@@ -34,7 +34,7 @@ from $3/4 \le 1 - x + x^2 \le 1$ on $[0, 1]$.
 The proof uses the definitions of the bundle and one-product entrant model, listed under Depends on, together with:
 
 - [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
-- [Fermat's theorem](../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-rule.md)
+- [Fermat's theorem at a local maximum](../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-rule.md)
 
 ## Sources
 
