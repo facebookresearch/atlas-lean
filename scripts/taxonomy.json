@@ -28449,6 +28449,7 @@
   "WantedExt/ComputerScience/BlindGuessKeyRecoveryWanted": {"to": "ComputerScience/cryptography/security-games", "title": "Games and advantages"},
   "WantedExt/ComputerScience/BlockCipherUniformFamilyWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Ciphers and Strong Pseudorandom Permutations", "folder": "block-ciphers-and-strong-prps"},
   "WantedExt/ComputerScience/DijkstraTokenRingThresholdWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Consensus and agreement"},
+  "WantedExt/ComputerScience/DiscreteGaussianMomentsWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/DiscreteGaussianWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/DiscriminatorySigmoidalWanted": {"to": "ComputerScience/machine-learning/neural-networks", "title": "Universal approximation and Barron theory"},
   "WantedExt/ComputerScience/DisjunctiveStableModelsWanted": {"to": "ComputerScience/databases", "title": "Datalog"},

@@ -37694,6 +37694,7 @@
 "Cslib.Crypto.CounterStatefulMAC.counterReduction": "ba103b3880cda4b3",
 "Cslib.Crypto.CounterStatefulMAC.counterStatefulMAC_secure": "22bcd0c74a42389a",
 "Cslib.Crypto.DiscreteGaussian.discreteGaussian_exists": "4570cbdb5078d7a8",
+"Cslib.Crypto.DiscreteGaussian.discreteGaussian_moment_bounds": "59e904c26d81acb7",
 "Cslib.Crypto.DiscreteGaussian.gaussianFunction": "3a3e3aebb1311996",
 "Cslib.Crypto.DiscreteGaussian.gaussianMass": "c8abfa241a08fb2d",
 "Cslib.Crypto.DiscreteGaussian.gaussianMass_zero": "33da12a48c2cee18",
