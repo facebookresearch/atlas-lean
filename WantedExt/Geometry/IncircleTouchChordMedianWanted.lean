@@ -10,7 +10,6 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Geometry.Euclidean.Incenter.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.Midpoint
-public import MathlibExt.Geometry.Euclidean.SimsonWallace
 
 /-!
 # The touch chord, the median and the inradius to a side concur
