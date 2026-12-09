@@ -22,12 +22,14 @@ Let $\lambda > 0$ and $\mu \ge 0$, and consider the [nondimensional reduced Stom
 
 **Hysteresis loop.** Raising $\mu$ past $\mu_c$ collapses thermally driven overturning irreversibly onto $y_3$; lowering $\mu$ retains the haline branch until the stagnation corner $\mu = 1$, where overturning recovers back to the thermal branch.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Nondimensional reduced dynamics of Stommel's two-box thermohaline model](stommel-thermohaline-reduced-dynamics.md)
 - [Sign of the Stommel overturning transport](../stommel-s-thermohaline-box-model/stommel-exchange-sign.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Nondimensional reduced dynamics of Stommel's two-box thermohaline model](stommel-thermohaline-reduced-dynamics.md)
 - [Sign of the Stommel overturning transport](../stommel-s-thermohaline-box-model/stommel-exchange-sign.md)
