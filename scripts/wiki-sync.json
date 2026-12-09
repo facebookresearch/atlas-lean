@@ -175840,6 +175840,7 @@
 "SimpleGraph.pairLayerGraph_zero": "2dc492bf812993f9",
 "SimpleGraph.pairRamsey_mono": "903ec505ca0083fb",
 "SimpleGraph.peisertTypeConnectionSet": "b6617ab26095c937",
+"SimpleGraph.perfectEliminationDefinitions": "8daa0ff9ad0968b8",
 "SimpleGraph.plantedCliqueModel": "bf48efd27d357cd9",
 "SimpleGraph.plantedCliqueModel_conditionalLaw_apply": "0e305ba484cd23fd",
 "SimpleGraph.plantedCliqueModel_nullLaw_apply": "9a5303b4b42c25a3",
