@@ -8,7 +8,7 @@ is elliptic at every point.
 
 - **Theorem.** If $D$ is elliptic, every distribution $u$ on $X$ with $Du$ real analytic, in particular every
   distributional solution of $Du = 0$, is a real analytic function.
-- **Invariant elliptic operators on Lie groups.** Let $G$ be a real [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md)
+- **Invariant elliptic operators on Lie groups.** Let $G$ be a real [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group.md)
   and $K$ a compact subgroup. The Laplace operator of a left-invariant Riemannian metric on $G$ that is also invariant
   under right translations by $K$ is elliptic, has real analytic coefficients and is given by an element of
   $U(\mathfrak{g})^K$. For a Cartan decomposition $\mathfrak{g} = \mathfrak{k} \oplus \mathfrak{p}$ of a semisimple Lie
@@ -37,7 +37,7 @@ An expansion along Casselman's route also writes out this step of its own proof:
 
 ## Depends on
 
-- [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md), for the invariant operators on Lie groups
+- [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group.md), for the invariant operators on Lie groups
 - [Vector-valued integrals and distributions on Lie groups](../../RepresentationTheory/lie-and-topological-representations/vector-valued-integrals-and-distributions-on-lie-groups.md), for $U(\mathfrak{g}_{\mathbb{C}})$ as the distributions supported at the identity, acting as left-invariant differential operators
 
 ## Proof depends on

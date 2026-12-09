@@ -15,13 +15,13 @@ $$
 - [Hamiltonian Lie group actions and equivariant moment maps](hamiltonian-group-action-and-moment-map.md)
 - [Morse–Bott property of Hamiltonian torus moment components](morse-bott-property-of-torus-moment-components.md)
 - [Duistermaat–Heckman cohomology variation and polynomiality theorem](duistermaat-heckman-measure-polynomiality.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Proof depends on
 
 - [Morse–Bott property of Hamiltonian torus moment components](morse-bott-property-of-torus-moment-components.md)
 - [Duistermaat–Heckman cohomology variation and polynomiality theorem](duistermaat-heckman-measure-polynomiality.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Sources
 

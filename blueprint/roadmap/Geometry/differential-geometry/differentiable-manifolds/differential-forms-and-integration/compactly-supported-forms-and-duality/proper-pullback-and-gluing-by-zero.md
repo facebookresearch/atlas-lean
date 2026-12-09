@@ -18,7 +18,7 @@ Compact support gives two ways to move a form: pull it back when inverse images 
 
 ## Proof depends on
 
-- [Smooth partitions of unity subordinate to open covers](../../partition-of-unity-existence.md)
+- [Smooth partitions of unity subordinate to open covers](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 
 ## Sources
 

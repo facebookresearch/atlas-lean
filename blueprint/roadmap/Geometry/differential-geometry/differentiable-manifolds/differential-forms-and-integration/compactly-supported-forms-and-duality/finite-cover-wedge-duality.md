@@ -20,7 +20,7 @@ On an oriented manifold, one compactly supported factor suffices to integrate a 
 
 - [Radial homotopy on a star-shaped open set](../../../../../Analysis/real-functions/multivariable-calculus/radial-homotopy-on-a-star-shaped-open.md), for ordinary cohomology on the whole Euclidean model.
 - [Exactness of dual maps over a field](../../../../../LinearAlgebra/not-yet-classified/exact-dual-map-of-exact.md)
-- [Existence of subordinate smooth partitions of unity](../../partition-of-unity-existence.md)
+- [Existence of subordinate smooth partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 - [The five lemma for exact rows of groups](../../../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md), applied to the underlying additive groups of the two cohomology sequences.
 
 ## Sources

@@ -13,15 +13,15 @@ Take a locally finite smooth partition of unity subordinate to connected chart i
 ## Depends on
 
 - [Real differential forms up to a smooth boundary](real-differential-forms-up-to-a-smooth-boundary.md)
-- [The signed real Lebesgue integral and its restriction to a set](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [The signed real Lebesgue integral and its restriction to a set](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
 ## Proof depends on
 
-- [Existence of smooth partitions of unity](../partition-of-unity-existence.md)
-- [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md)
-- [A measurable graph is a Lebesgue null set](../../../../MeasureTheory/lebesgue-measure/null-sets/graphs-of-measurable-functions/measurable-set-and-volume-eq-zero-graph.md): apply this to the zero function on $\mathbb R^{n-1}$ to discard the coordinate boundary.
-- [Additivity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): each chart coefficient in the finite sum is continuous and compactly supported, hence integrable.
-- [Homogeneity of the integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md): real scalars can be taken outside each chart integral.
+- [Existence of smooth partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
+- [Change of variables on an injective differentiable image](../../../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md)
+- [A measurable graph is a Lebesgue null set](../../../../../MeasureTheory/lebesgue-measure/null-sets/graphs-of-measurable-functions/measurable-set-and-volume-eq-zero-graph.md): apply this to the zero function on $\mathbb R^{n-1}$ to discard the coordinate boundary.
+- [Additivity of the integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): each chart coefficient in the finite sum is continuous and compactly supported, hence integrable.
+- [Homogeneity of the integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md): real scalars can be taken outside each chart integral.
 
 ## Sources
 

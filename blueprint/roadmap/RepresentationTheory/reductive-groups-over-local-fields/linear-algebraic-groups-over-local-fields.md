@@ -43,7 +43,7 @@ It also writes out these steps of its own proof:
 
 - [Topological group](../../Topology/topological-groups/topological-group.md), for the topology of rational points
 - [Geometrically reduced variety over a field](../../AlgebraicGeometry/schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over a field and their Zariski topology, for the definitions
-- [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md), for real Lie groups, for the real case
+- [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group.md), for real Lie groups, for the real case
 - [Lie groups: the exponential map, closed subgroups and maximal compact subgroups](../lie-and-topological-representations/lie-groups-exponential-map-and-maximal-compact-subgroups.md), for their Lie algebras and closed subgroups, for the real case
 
 ## Proof depends on

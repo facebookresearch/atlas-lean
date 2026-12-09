@@ -20,12 +20,12 @@ Let $G$ be a Lie group with Lie algebra $\mathfrak g$ and dual $\mathfrak g^*$, 
 
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md)
 - [Hamiltonian vector fields and the symplectic Poisson bracket](hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
-- [Lie Group](../../../lie-groups/lie-group.md)
+- [Lie Group](../../../lie-theory/lie-groups/lie-group.md)
 
 ## Proof depends on
 
 - [Hamiltonian vector fields and the symplectic Poisson bracket](hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
-- [Lie Group](../../../lie-groups/lie-group.md)
+- [Lie Group](../../../lie-theory/lie-groups/lie-group.md)
 
 ## Sources
 

@@ -27,7 +27,7 @@ In particular, the de Rham cohomology of $M$ depends only on the homotopy type o
 - [Poincaré lemma for de Rham cohomology of Euclidean space](poincare-lemma-euclidean.md)
 - [Singular cohomology with coefficients](../../../../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
 - [Cup product](../../../../../../Topology/algebraic-topology/homology-cohomology/cup-product.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Sources
 

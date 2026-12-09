@@ -22,7 +22,7 @@ The Euler characteristic $\chi(M)$ of a closed surface: the alternating count of
 
 ## Proof depends on
 
-- [The integral of a pulled-back top form is scaled by the degree](../../../differentiable-manifolds/differential-topology/mapping-degree-by-integration/top-degree-pullback-and-integration.md)
+- [The integral of a pulled-back top form is scaled by the degree](../../../differentiable-manifolds/differential-forms-and-integration/mapping-degree-by-integration/top-degree-pullback-and-integration.md)
 - [Unsigned change of variables on each diffeomorphic surface sheet](../smooth-embedded-surface-patches/unsigned-area.md)
 
 ## Sources

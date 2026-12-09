@@ -14,7 +14,7 @@ Then:
 ## Depends on
 
 - [De Rham complex and de Rham cohomology](de-rham-complex-and-cohomology.md)
-- [Integral of a compactly supported top form](../../../stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
+- [Integral of a compactly supported top form](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 - [Wedge duality from a finite smooth cover](../finite-cover-wedge-duality.md)
 
 ## Proof depends on
@@ -22,7 +22,7 @@ Then:
 - [Wedge duality from a finite smooth cover](../finite-cover-wedge-duality.md)
 - [Mayer–Vietoris sequences for de Rham cohomology](mayer-vietoris-for-de-rham-cohomology.md)
 - [Poincaré lemma for de Rham cohomology of Euclidean space](poincare-lemma-euclidean.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Sources
 

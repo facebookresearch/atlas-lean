@@ -42,7 +42,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Existence of subordinate smooth partitions of unity](../../../Geometry/differential-geometry/differentiable-manifolds/partition-of-unity-existence.md)
+- [Existence of subordinate smooth partitions of unity](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 
 ## Sources
 
