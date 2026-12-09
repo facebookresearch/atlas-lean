@@ -45,8 +45,6 @@ Distinct Elements Problem", PODS 2010.
 
 @[expose] public section
 
-open scoped Matrix
-
 namespace MathlibExt.Probability.Streaming
 
 /-- **Frequency vector of a turnstile stream.** The vector `x ∈ ℤⁿ`, initially zero, obtained
