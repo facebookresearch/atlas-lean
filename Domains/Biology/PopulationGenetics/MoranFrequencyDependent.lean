@@ -57,8 +57,8 @@ Moran process with mutant relative fitness `r`, and the formula gives its fixati
 
 * M. A. Nowak, A. Sasaki, C. Taylor and D. Fudenberg, *Emergence of cooperation and evolutionary
   stability in finite populations*, Nature 428 (2004), 646–650,
-  https://doi.org/10.1038/nature02414; the authors' manuscript in Harvard's DASH repository,
-  http://nrs.harvard.edu/urn-3:HUL.InstRepos:3196331 (the version read).
+  https://doi.org/10.1038/nature02414, which the page cites. It was not read for this
+  formalization, whose statements and proofs are derived here.
 -/
 
 open Filter Finset
@@ -282,19 +282,9 @@ theorem const_fixation {N : ℕ} (hN : 1 ≤ N) {r : ℝ} (hr : 0 < r) :
    probability $\varphi_1$ from one mutant, which is $(1 - 1/r)/(1 - r^{-N})$ for $r \ne 1$ and
    $1/N$ for $r = 1$.
 
-Source's version: Nowak, Sasaki, Taylor and Fudenberg state the formula of statement 3 for the
-fitnesses $f_i = 1 - w + w\,(a(i - 1) + b(N - i))/(N - 1)$ and
-$g_i = 1 - w + w\,(c\,i + d(N - i - 1))/(N - 1)$ of a game with payoff matrix
-$\begin{pmatrix} a & b \\ c & d \end{pmatrix}$ and $w \in [0, 1]$, and the value $1/N$ of
-statement 4 for a neutral mutant.
-
-Source: M. A. Nowak, A. Sasaki, C. Taylor and D. Fudenberg, *Emergence of cooperation and
-evolutionary stability in finite populations*, Nature 428 (2004) 646–650, page numbers of the
-authors' manuscript in Harvard's DASH repository,
-http://nrs.harvard.edu/urn-3:HUL.InstRepos:3196331 (the version read): the Moran process and
-the value $1/N$ for a neutral mutant, p. 2; the formula of statement 3, Methods, Eqs. (4) and
-(5), p. 4. Statements 1 and 2, the step probabilities in statements 3 and 4, and the value of
-statement 4 for $r \ne 1$ are derived here. -/
+Source: derived here. The page cites M. A. Nowak, A. Sasaki, C. Taylor and D. Fudenberg,
+*Emergence of cooperation and evolutionary stability in finite populations*, Nature 428 (2004)
+646–650, https://doi.org/10.1038/nature02414, which was not read for this formalization. -/
 theorem fixation_product_formula {N : ℕ} (hN : 1 ≤ N) :
     (∀ α β : ℕ → ℝ, (∀ i, 1 ≤ i → i < N → 0 < α i ∧ 0 < β i ∧ α i + β i ≤ 1) →
       α 0 = 0 → β 0 = 0 → α N = 0 → β N = 0 →
