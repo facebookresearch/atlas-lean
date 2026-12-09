@@ -28970,6 +28970,7 @@
   "WantedExt/GroupTheory/PGroupOrderDividesAutKourovka12Problem77Wanted": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Orders of automorphism groups"},
   "WantedExt/GroupTheory/PGroupRankAutomorphismDerivedLengthKourovka13Problem56Wanted": {"to": "GroupTheory/automorphisms/fixed-points-of-automorphisms", "title": "Derived length of p-groups with an automorphism"},
   "WantedExt/GroupTheory/PSLExtensionNewElementOrderKourovka14Problem60Wanted": {"to": "GroupTheory/orders-and-spectra", "title": "Element orders of extensions of projective linear groups"},
+  "WantedExt/GroupTheory/ParadoxicalGroupActionWanted": {"to": "GroupTheory/geometric-group-theory/lattices-and-rigidity", "title": "Paradoxical decompositions, Banach–Tarski, and Fuchsian and Kleinian groups", "folder": "paradoxicality-and-fuchsian-kleinian"},
   "WantedExt/GroupTheory/PerfectLocallyNilpotentPGroupKourovka14Problem86Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Perfect locally nilpotent p-groups"},
   "WantedExt/GroupTheory/PeriodicGroupSimpleEmbeddingKourovka11Problem106Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Embeddings into simple periodic groups"},
   "WantedExt/GroupTheory/PeriodicSelfCentralizingAbelianFrobeniusKourovka20Problem96Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Periodic Frobenius groups"},
