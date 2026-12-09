@@ -38,15 +38,16 @@ coalition of the firm and `k` workers is worth `F(k)` and a coalition of `k` wor
 * `shapleyFormula_firmWorkerGame`: the firm's Shapley value solves
   `π_j = π_{j-1} + (F(j) - π_{j-1} - j w) / (1 + j)` with `π_0 = F(0)`, and each worker's
   Shapley value is `w + (F(n) - π_{n-1} - n w) / (1 + n)`.
-* `stoleZwiebel_payoffs`: the Stole–Zwiebel payoffs are efficient, give the `i`-th worker the share
-  `2^{-i}` of the gains from trade, differ across workers, and give the firm less than its Shapley
-  value when the last worker's marginal product exceeds `w`.
+* `stoleZwiebel_payoffs`: the Stole–Zwiebel payoffs are efficient and give the `i`-th worker the
+  share `2^{-i}` of the gains from trade; with at least two workers they differ across workers
+  when the gains from trade are nonzero, and give the firm less than its Shapley value when the
+  last worker's marginal product exceeds `w`.
 
 ## Implementation notes
 
-The firm's Shapley value is computed with main's `shapleyFormula`: the coalitions containing the
-firm are the firm with a set of `k` workers, of Shapley weight `k! (n - k)! / (n + 1)!`, so the
-value is the average `(1 / (n + 1)) ∑_{k ≤ n} (F(k) - k w)`. The workers' values follow by
+The firm's Shapley value is computed with `shapleyFormula`: the coalitions containing the firm
+are the firm with a set of `k` workers, of Shapley weight `k! (n - k)! / (n + 1)!`, so the value is
+the average `(1 / (n + 1)) ∑_{k ≤ n} (F(k) - k w)`. The workers' values follow by
 symmetry and efficiency. The Stole–Zwiebel payoffs are defined by their difference equations; the
 characterization of the subgame perfect equilibria of the Stole–Zwiebel game is not stated. With
 `a_j = F(j) - j w` the two difference equations read `π_j = (j π_{j-1} + a_j) / (j + 1)` and
@@ -132,7 +133,7 @@ theorem szFirmPayoff_succ (F : ℕ → ℝ) (w : ℝ) (j : ℕ) :
       (F (j + 1) - szFirmPayoff F w j - (j + 1 : ℕ) * w) / 2 ^ (j + 1) :=
   rfl
 
-/-- The firm's Shapley payoff is the average of `F(k) - k w` over `k ≤ j`. -/
+-- The solution of (16) is the average of `F(k) - k w` over `k ≤ j`.
 theorem shapleyFirmPayoff_eq_average (F : ℕ → ℝ) (w : ℝ) (j : ℕ) :
     shapleyFirmPayoff F w j = (∑ k ∈ range (j + 1), (F k - k * w)) / (j + 1 : ℕ) := by
   induction j with
