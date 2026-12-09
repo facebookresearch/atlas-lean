@@ -2221,6 +2221,7 @@
   "WantedExt/ComputerScience/CoalitionRecurrenceWanted": {"to": "ComputerScience/dynamic-programming", "title": "Subset sum"},
   "WantedExt/ComputerScience/CompositeJacobiWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Goldwasser–Micali encryption"},
   "WantedExt/ComputerScience/ConfusionCountsWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Bayes classifier"},
+  "WantedExt/ComputerScience/ConjunctiveQueriesWithInequalitiesWanted": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
   "WantedExt/ComputerScience/ConjunctiveQueryAnswersWanted": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
   "WantedExt/ComputerScience/ConnectedNetsWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Petri nets"},
   "WantedExt/ComputerScience/ContinuousTimeMirrorDescentWanted": {"to": "ComputerScience/online-algorithms", "title": "Randomized k-Server by Mirror Descent"},

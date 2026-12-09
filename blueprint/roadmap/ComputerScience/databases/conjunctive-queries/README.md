@@ -166,3 +166,19 @@
 - [Mem answers](mem-answers.md)
 
 - [Database Active Domain](database-active-domain.md)
+
+- [Inequality Query](inequality-query.md)
+
+- [Admissible](admissible-2.md)
+
+- [Contained](contained-3.md)
+
+- [Answers](answers-3.md)
+
+- [Inequality Query Semantics](inequality-query-semantics.md)
+
+- [Inequality Union](inequality-union.md)
+
+- [Contained](contained-4.md)
+
+- [Answers](answers-4.md)
