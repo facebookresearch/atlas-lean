@@ -60,22 +60,37 @@ teorth/optimizationproblems, `constants/82a.md`.
 public theorem_wanted zhangZagierEssentialMinimum_le_grinsztajn2026 :
     zhangZagierEssentialMinimum ≤ 0.2536331090204145
 
-/-- Doche's 2001 lower bound from *On the spectrum of the Zhang-Zagier height*.
+/-- **Doche's lower bound for the Zhang–Zagier essential minimum.** For every real
+$H < 0.24824$, only finitely many algebraic integers $\alpha$ satisfy
+$h(\alpha) + h(1 - \alpha) \le H$, where $h$ is the absolute logarithmic Weil height.
+Equivalently, $0.24824$ is at most the essential minimum of the Zhang–Zagier height
+$h(\alpha) + h(1 - \alpha)$ on the algebraic integers: the supremum of the reals $H$ for which
+only finitely many algebraic integers $\alpha$ have $h(\alpha) + h(1 - \alpha) \le H$. Decimals
+denote exact rational numbers.
 
 Source: Christophe Doche, “On the spectrum of the Zhang-Zagier height,” Math. Comp. 70
-(2001), no. 233, 419–430; also recorded in teorth/optimizationproblems,
-`constants/82a.md`.
+(2001), no. 233, 419–430, whose bound is for algebraic integers as reported in
+V. Flammang, Int. J. Number Theory 14 (2018), 2663–2671, introduction (Doche's paper was
+not read first-hand); also recorded in teorth/optimizationproblems, `constants/82a.md`.
 -/
 public theorem_wanted doche2001_le_zhangZagierEssentialMinimum :
-    0.24824 ≤ zhangZagierEssentialMinimum
+    ∀ H : ℝ, H < 0.24824 →
+      (zhangZagierSublevelSet H ∩ {α : AlgebraicClosure ℚ | IsIntegral ℤ α}).Finite
 
-/-- Flammang's 2018 lower bound, the best lower row in the frozen source.
+/-- **Flammang's lower bound for the Zhang–Zagier essential minimum.** For every real
+$H < 0.24874$, only finitely many algebraic integers $\alpha$ satisfy
+$h(\alpha) + h(1 - \alpha) \le H$, where $h$ is the absolute logarithmic Weil height.
+Equivalently, $0.24874$ is at most the essential minimum of the Zhang–Zagier height
+$h(\alpha) + h(1 - \alpha)$ on the algebraic integers: the supremum of the reals $H$ for which
+only finitely many algebraic integers $\alpha$ have $h(\alpha) + h(1 - \alpha) \le H$. Decimals
+denote exact rational numbers.
 
-Source: Véronique Flammang, “On the Zhang-Zagier measure,” Int. J. Number Theory 14
-(2018), no. 10, 2663–2671; also recorded in teorth/optimizationproblems,
-`constants/82a.md`.
+Source: Valérie Flammang, “On the Zhang-Zagier measure,” Int. J. Number Theory 14
+(2018), no. 10, 2663–2671, Theorem 1, which is stated for algebraic integers only; also
+recorded in teorth/optimizationproblems, `constants/82a.md`.
 -/
 public theorem_wanted flammang2018_le_zhangZagierEssentialMinimum :
-    0.24874 ≤ zhangZagierEssentialMinimum
+    ∀ H : ℝ, H < 0.24874 →
+      (zhangZagierSublevelSet H ∩ {α : AlgebraicClosure ℚ | IsIntegral ℤ α}).Finite
 
 end MathlibExt.NumberTheory.Height
