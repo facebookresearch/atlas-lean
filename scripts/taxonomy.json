@@ -25530,6 +25530,7 @@
   "WantedExt/Analysis/Calculus/TaylorCoefficientCompositionWanted": {"to": "NumberTheory/zeta-l-functions/multiple-zeta-values", "title": "Multiple zeta values"},
   "WantedExt/Analysis/CentralPathCurvatureIntegralOWR783Problem004Wanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Curvature of the central path in linear programming"},
   "WantedExt/Analysis/ChaoticSemigroupOperatorsOWR1323Problem013Wanted": {"to": "Analysis/operator-theory/bounded-operators", "title": "Chaotic semigroups and operators"},
+  "WantedExt/Analysis/ChebyshevInterpolationErrorWanted": {"to": "Analysis/numerical-analysis", "title": "Polynomial and spline interpolation"},
   "WantedExt/Analysis/CohnElkiesMagicFunctionsOWR782Problem004Wanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Cohn–Elkies magic functions"},
   "WantedExt/Analysis/Complex/WatsonInverseFactorial": {"to": "Analysis/asymptotic-analysis", "title": "Watson's inverse factorial expansion"},
   "WantedExt/Analysis/ConformalPreimageFiniteLengthWanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Preimages of regular curves under conformal maps"},
