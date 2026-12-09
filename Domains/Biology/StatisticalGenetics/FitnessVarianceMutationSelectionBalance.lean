@@ -41,7 +41,7 @@ where `0 < ε < 1`.
 
 @[expose] public section
 
-namespace Domains.Biology.FitnessVarianceMutationSelectionBalance
+namespace Domains.Biology.StatisticalGenetics.FitnessVarianceMutationSelectionBalance
 
 open MeasureTheory ProbabilityTheory
 open scoped unitInterval
@@ -388,4 +388,4 @@ public theorem fitnessVariance_at_mutationSelectionBalance {ι : Type*} [Fintype
     totalUpper u s _ ε hu hrare (fun i => (hC i).2) _ _ hE.symm hD
   exact ⟨hA, hB, hC, hD, hE, hF, hG, hH⟩
 
-end Domains.Biology.FitnessVarianceMutationSelectionBalance
+end Domains.Biology.StatisticalGenetics.FitnessVarianceMutationSelectionBalance
