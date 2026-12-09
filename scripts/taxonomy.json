@@ -31388,6 +31388,7 @@
   "WantedExt/GroupTheory/DiffeomorphismCriticalRegularityAMR120Problem0012Wanted": {"to": "GroupTheory/orderable-groups", "title": "Group actions on one-manifolds"},
   "WantedExt/GroupTheory/DinilpotentDerivedLengthKourovka5Problem17Wanted": {"to": "GroupTheory/factorized-groups", "title": "Derived length of products of nilpotent groups"},
   "WantedExt/GroupTheory/DirectSquareGeneratorsKourovka6Problem46Wanted": {"to": "GroupTheory/generation", "title": "The minimum number of generators of a group"},
+  "WantedExt/GroupTheory/DominoProblemWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Domino problem on groups"},
   "WantedExt/GroupTheory/EAutomorphismAlgebraicKourovka3Problem7Wanted": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Algebraic automorphisms of groups"},
   "WantedExt/GroupTheory/EventualSolvableSubgroupConjugateIntersectionWanted": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Intersections of conjugate soluble subgroups"},
   "WantedExt/GroupTheory/ExponentNilpotentLengthKourovka3Problem26Wanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Nilpotent length and exponent"},
