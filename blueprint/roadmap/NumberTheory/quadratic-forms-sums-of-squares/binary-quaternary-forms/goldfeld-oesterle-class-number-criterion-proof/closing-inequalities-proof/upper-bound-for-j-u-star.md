@@ -2,9 +2,9 @@
 
 Let $-d$ be a fundamental discriminant with $d > 4$, $h = h(-d)$, $Q_d^{\mathrm{réd}}$ and $a(q)$ be as in
 [$\zeta_K(s)/\zeta(2s)$ as a sum over reduced forms](../zeta-over-zeta-double-reduced-forms.md), and let $U$ be
-[Oesterlé's parameter](../split-primes-below-parameter.md), $V = (d/4)^{1/h}$ and $P(d)$ the set of primes dividing $d$ other than the largest one. Let $c_4, c_5, c_6$ and $J(U^*)$ be as in [Oesterlé's bound for $J(U^*)$](../bound-for-j-u-star.md).
+[Oesterlé's parameter](../split-primes-below-parameter.md), $V = (d/4)^{1/h}$ and $P(d)$ the set of primes dividing $d$ other than the largest one. Let $c_5$, $c_6$ and $J(U^*)$ be as in [Oesterlé's bound for $J(U^*)$](../bound-for-j-u-star.md).
 
-**Lemma.** For every real $\alpha_1$ with $\sum_{q \in Q_d^{\mathrm{réd}}} a(q)^{-1} \le \alpha_1 \prod_{p \in P(d)} (1 + 1/p)$,
+**Lemma.** There is a constant $c_4$ depending only on $M$ such that, for every real $\alpha_1$ with $\sum_{q \in Q_d^{\mathrm{réd}}} a(q)^{-1} \le \alpha_1 \prod_{p \in P(d)} (1 + 1/p)$,
 
 $$|J(U^*)| \le c_5 \alpha_5 h \prod_{p \in P(d)} (1 + 1/p), \qquad \alpha_5 = \alpha_1 + \frac{c_4}{c_5} \frac{h}{\sqrt U}\Bigl(\Bigl|\log \frac{dM}{U}\Bigr| + 3\Bigr)^4 + \frac{c_6}{c_5} \frac{h}{\sqrt d}.$$
 
