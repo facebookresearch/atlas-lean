@@ -642,7 +642,7 @@ semilength $n$ (valid parenthesizations of $n$ pairs of parentheses).
 
 Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
 Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Theorem 2.12 (`jis-2024-24.6.7-thm-18`). -/
+Theorem 18 (`jis-2024-24.6.7-thm-18`). -/
 public theorem extremely_lucky_stirling_equiv_dyckWord (n : ℕ) :
     Nonempty ({w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧ (stirlingLuckySet w).card = n} ≃
       {p : DyckWord // p.semilength = n})
