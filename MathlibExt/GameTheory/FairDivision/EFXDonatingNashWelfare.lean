@@ -680,6 +680,91 @@ private theorem exists_step (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v
       unfold Lt measure
       exact Prod.Lex.left _ _ (by omega)
 
+-- From any state, the process reaches a state in which every agent is matched.
+private theorem exists_final (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v X)
+    (hpos : ∀ i, 0 < value v X i) :
+    ∀ p : ℕ × ℕ × ℕ, ∀ (Z : ι → Finset γ) (M : ι → Option ι), measure Z M = p →
+      Inv v X Z M → ∃ Z' M', Inv v X Z' M' ∧ ∀ a, M' a ≠ none := by
+  intro p
+  induction p using lt_wellFounded.induction with
+  | _ p ih =>
+    intro Z M hp h
+    by_cases hall : ∀ a, M a ≠ none
+    · exact ⟨Z, M, h, hall⟩
+    · push Not at hall
+      obtain ⟨i, hi⟩ := hall
+      obtain ⟨Z', M', h', hlt⟩ := exists_step hv hX hpos h hi
+      exact ih _ (hp ▸ hlt) Z' M' rfl h'
+
+-- When every agent is matched, every agent holds its own bundle: otherwise moving the trimmed
+-- bundles along the matching would be a Pareto improvement of `X`.
+private theorem eq_self_of_matched (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v X)
+    {Z : ι → Finset γ} {M : ι → Option ι} (h : Inv v X Z M) (hall : ∀ a, M a ≠ none)
+    (a : ι) : M a = some a := by
+  classical
+  let σ : ι → ι := fun a => (M a).get (Option.isSome_iff_ne_none.2 (hall a))
+  have hσ : ∀ a, M a = some (σ a) := fun a => by simp [σ]
+  have hσinj : Function.Injective σ := fun a a' e =>
+    h.inj a a' (σ a) (hσ a) (by rw [e]; exact hσ a')
+  let e := Equiv.ofBijective σ (Finite.injective_iff_bijective.1 hσinj)
+  have he : ∀ b, σ (e.symm b) = b := fun b => e.apply_symm_apply b
+  let Y : γ → ι := fun g => if g ∈ Z (X g) then e.symm (X g) else X g
+  have hbundle : ∀ a, bundle Y a = (bundle X a \ Z a) ∪ Z (σ a) := by
+    intro a
+    ext g
+    have hZX : ∀ b, g ∈ Z b → X g = b := fun b hgb => (mem_bundle' X b g).1 (h.sub b hgb)
+    simp only [mem_bundle', mem_union, mem_sdiff, Y]
+    by_cases hg : g ∈ Z (X g)
+    · simp only [hg, ↓reduceIte]
+      constructor
+      · intro hga
+        have : X g = σ a := by rw [← hga, he]
+        exact Or.inr (this ▸ hg)
+      · rintro (⟨hXa, hgZ⟩ | hgσ)
+        · exact absurd (hXa ▸ hg) hgZ
+        · rw [hZX _ hgσ]
+          exact e.symm_apply_apply a
+    · simp only [hg, ↓reduceIte]
+      constructor
+      · intro hXa
+        exact Or.inl ⟨hXa, fun hgZ => hg (hXa ▸ hgZ)⟩
+      · rintro (⟨hXa, -⟩ | hgσ)
+        · exact hXa
+        · exact absurd ((hZX _ hgσ) ▸ hgσ) hg
+  have hdisj : ∀ a, Disjoint (bundle X a \ Z a) (Z (σ a)) := by
+    intro a
+    rw [Finset.disjoint_left]
+    intro g hg hgσ
+    obtain ⟨hgX, hgZ⟩ := mem_sdiff.1 hg
+    have hXg : X g = σ a := (mem_bundle' X _ g).1 (h.sub _ hgσ)
+    have hXa : X g = a := (mem_bundle' X a g).1 hgX
+    exact hgZ (by rw [← hXa.symm.trans hXg] at hgσ; exact hgσ)
+  have hvalue : ∀ a, value v Y a = value v X a - bundleValue v a (Z a) +
+      bundleValue v a (Z (σ a)) := by
+    intro a
+    rw [value, hbundle, bundleValue_union a (hdisj a), bundleValue_sdiff a (h.sub a)]
+    rfl
+  by_contra hne
+  have hσa : σ a ≠ a := fun e' => hne (by rw [hσ a, e'])
+  apply isParetoOptimal_of_isMaxNashWelfare v hv hX
+  refine ⟨Y, fun b => ?_, a, ?_⟩
+  · rw [hvalue]
+    by_cases hb : σ b = b
+    · rw [hb]
+      linarith
+    · linarith [(h.edge b (σ b) (hσ b)).2 hb]
+  · rw [hvalue]
+    linarith [(h.edge a (σ a) (hσ a)).2 hσa]
+
 end Process
+
+/-! ### EFX with high Nash welfare -/
+
+-- The valuation profile of additive nonnegative valuations.
+def additiveProfile (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) :
+    PartialEFXAllocation.ValuationProfile ι γ :=
+  ⟨fun i S => ⟨bundleValue v i S, sum_nonneg fun g _ => hv i g⟩,
+    fun i _ _ h => sum_le_sum_of_subset_of_nonneg h fun g _ _ => hv i g,
+    fun i => NNReal.eq (by simp only [bundleValue, sum_empty]; rfl)⟩
 
 end MathlibExt.GameTheory.FairDivision.EFXDonatingNashWelfare
