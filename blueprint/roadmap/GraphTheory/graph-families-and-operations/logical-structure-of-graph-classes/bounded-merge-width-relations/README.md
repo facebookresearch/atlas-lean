@@ -11,7 +11,7 @@ Two different kinds of ordering give small merge-width: a contraction sequence c
 
 ## Related results
 
-Dreier and Toruńczyk prove the implication from bounded merge-width to bounded flip-width; they pose the reverse implication as a conjecture after Theorem 1.10. They compare it to the question of whether a winning strategy can always be replaced by one of a prescribed form. For nowhere dense classes they prove a different conclusion (Theorem 1.14): for each fixed finite radius $r$, the radius-$r$ merge-width of an $n$-vertex member is at most $n^{o(1)}$. This is *almost bounded* merge-width, not a constant bound.
+Dreier and Toruńczyk prove the implication from bounded merge-width to bounded flip-width; they pose the reverse implication as a conjecture after Corollary 1.10. They compare it to the question of whether a winning strategy can always be replaced by one of a prescribed form. For nowhere dense classes they prove a different conclusion (Theorem 1.14): for each fixed finite radius $r$, the radius-$r$ merge-width of an $n$-vertex member is at most $n^{o(1)}$. This is *almost bounded* merge-width, not a constant bound.
 
 ## Sources
 

@@ -10,7 +10,9 @@ Here $\mathrm{fw}_r$ is the least width with which the flipper can isolate the r
 
 ## Proof idea
 
-Read a merge sequence backwards. Its partitions get finer and its sets of resolved pairs shrink. For each pair of parts, the unresolved pairs are either all edges or all nonedges. In the former case flip that pair of parts; in the latter leave it alone. The resulting graph has edges only among resolved pairs. This gives a sequence of flips of the original graph ending in the edgeless graph.
+First set $R_1=\varnothing$ in the merge sequence. Since $\mathcal P_1$ consists of singletons, adjacency between any two parts is constant even with no pairs resolved. This leaves the width at every radius unchanged: it is measured using $(\mathcal P_{t-1},R_t)$ only for $t\ge 2$.
+
+Now read the sequence backwards. Its partitions get finer and its sets of resolved pairs shrink. For each pair of parts, the unresolved pairs are either all edges or all nonedges. In the former case flip that pair of parts; in the latter leave it alone. The resulting graph has edges only among resolved pairs, so the final graph has no edges because its resolved set is $R_1=\varnothing$.
 
 The full partition at a step can be large; it is not itself a legal bounded-width move. If the radius-$(2r-1)$ width is at most $s$, the local simulation in Lemma 7.12 replaces that flip by a $4^s$-flip. It works for **every** vertex the runner can next reach from the current position: the new radius-$r$ ball there lies inside the corresponding ball of the prescribed flip. Maintaining this inclusion round by round traps the runner when the prescribed graph becomes edgeless.
 
