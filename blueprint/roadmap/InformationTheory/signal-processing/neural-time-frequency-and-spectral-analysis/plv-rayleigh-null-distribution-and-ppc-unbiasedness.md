@@ -1,6 +1,6 @@
 # Finite-sample bias of PLV, unbiasedness of PPC, and Rayleigh null law
 
-For independent identically distributed trial phases, squared PLV carries a nonnegative sample-size bias $(1 - \rho^2)/N$ (strictly positive whenever $\rho < 1$) that PPC eliminates completely, while under the uniform circular null $N\,\operatorname{PLV}^2$ converges to an exponential (Rayleigh) law.
+For independent identically distributed trial phases, squared PLV carries a nonnegative sample-size bias $(1 - \rho^2)/N$ (strictly positive whenever $\rho < 1$) that PPC eliminates completely, while under the uniform circular null $N\,\operatorname{PLV}^2$ converges to an exponential law (the Rayleigh test limit).
 
 **Theorem.** Let $\Delta\phi_1, \dots, \Delta\phi_N$ ($N \ge 2$) be i.i.d. random angles on $(-\pi, \pi]$ with population mean resultant length $\rho = \bigl|\mathbb{E}[e^{i\Delta\phi_1}]\bigr| \in [0, 1]$. Then:
 
@@ -9,8 +9,6 @@ For independent identically distributed trial phases, squared PLV carries a nonn
 $$
 \mathbb{E}\bigl[\operatorname{PLV}^2\bigr] = \rho^2 + \frac{1 - \rho^2}{N}, \qquad \mathbb{E}[\operatorname{PPC}] = \rho^2.
 $$
-
-In particular, under the uniform null $\Delta\phi_n \stackrel{\text{i.i.d.}}{\sim} \operatorname{Uniform}(-\pi, \pi)$ ($\rho = 0$), $\mathbb{E}[\operatorname{PLV}^2] = 1/N > 0$ whereas $\mathbb{E}[\operatorname{PPC}] = 0$.
 
 2. **Asymptotic Rayleigh null distribution:** Under the uniform null $\Delta\phi_n \stackrel{\text{i.i.d.}}{\sim} \operatorname{Uniform}(-\pi, \pi)$, the Rayleigh statistic $Z_N = N\,\operatorname{PLV}^2$ satisfies
 

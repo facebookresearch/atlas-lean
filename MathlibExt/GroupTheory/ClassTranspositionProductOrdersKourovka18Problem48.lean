@@ -756,9 +756,9 @@ private theorem TranspositionPair.order_dvd_factorial (P : TranspositionPair)
   simpa only [IsPeriodicPt, IsFixedPt, f, Equiv.Perm.iterate_eq_pow] using h
 
 /--
-**Products of two class transpositions have only finitely many orders.** The claim of Kourovka
-Problem 18.48 holds: the set of positive integers $k$ such that $\sigma\tau$ has order $k$ for some
-class transpositions $\sigma$ and $\tau$ of $\mathbb{Z}$ is finite.
+**Finitely many orders of products of two class transpositions of $\mathbb{Z}$, as a statement.**
+The claim of Kourovka Problem 18.48 holds: the set of positive integers $k$ such that $\sigma\tau$
+has order $k$ for some class transpositions $\sigma$ and $\tau$ of $\mathbb{Z}$ is finite.
 
 Iskra (2026), accepted in the Kourovka Notebook (21st issue), proves that every finite order of a
 product of two class transpositions divides $840$.

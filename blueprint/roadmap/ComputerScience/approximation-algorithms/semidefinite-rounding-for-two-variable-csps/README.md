@@ -11,6 +11,8 @@
 - [Exists unit vectors of sdp Feasible](exists-unit-vectors-of-sdp-feasible.md)
 - [Sdp Objective sign eq cut Weight](sdp-objective-sign-eq-cut-weight.md)
 - [Is Least beta and lt](is-least-beta-and-lt.md)
+- [Arc Score sign eq one iff](arc-score-sign-eq-one-iff.md)
+- [Is Relaxation Solution](is-relaxation-solution.md)
 - [Literal Index](literal-index.md)
 - [Clause Score](clause-score-2.md)
 - [Satisfied Weight](satisfied-weight-2.md)

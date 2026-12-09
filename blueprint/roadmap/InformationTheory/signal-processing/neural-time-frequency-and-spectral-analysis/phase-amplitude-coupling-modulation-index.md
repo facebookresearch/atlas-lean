@@ -7,10 +7,8 @@ Cross-frequency phase-amplitude coupling (PAC) quantifies how the amplitude enve
 1. **Canolty mean vector length (MVL):**
 
 $$
-\operatorname{MVL} = \left|\frac{1}{T}\sum_{t=1}^T A_H(t)\,e^{i\,\phi_L(t)}\right|,
+\operatorname{MVL} = \left|\frac{1}{T}\sum_{t=1}^T A_H(t)\,e^{i\,\phi_L(t)}\right|.
 $$
-
-with scale-normalized form $\operatorname{MVL}_{\mathrm{norm}} = \operatorname{MVL} / \sqrt{\frac{1}{T}\sum_{t=1}^T A_H(t)^2}$ whenever $\sum_{t=1}^T A_H(t)^2 > 0$.
 
 2. **Tort Kullback–Leibler modulation index (MI):** Partition $(-\pi, \pi]$ into $B \ge 2$ equal-width phase bins $I_1, \dots, I_B$ of width $2\pi / B$, with bin counts $n_b = \#\{t : \phi_L(t) \in I_b\} \ge 1$ and mean high-frequency amplitudes $\bar{A}_b = \frac{1}{n_b}\sum_{t : \phi_L(t) \in I_b} A_H(t)$. Assuming $\sum_{j=1}^B \bar{A}_j > 0$, define the normalized amplitude-phase distribution $P_b = \bar{A}_b / \sum_{j=1}^B \bar{A}_j$ ($b = 1, \dots, B$) and the uniform distribution $U_B = (1/B, \dots, 1/B)$. The **modulation index** is
 

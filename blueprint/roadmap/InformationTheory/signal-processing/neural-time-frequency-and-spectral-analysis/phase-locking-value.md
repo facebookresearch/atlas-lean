@@ -2,7 +2,7 @@
 
 The phase-locking value measures consistency of the instantaneous phase difference between two bandlimited signals as the resultant length of unit phasors across trials, while pairwise phase consistency removes its finite-sample squared-bias term.
 
-**Definition.** Let $\Delta\phi_1, \dots, \Delta\phi_N \in (-\pi, \pi]$ ($N \ge 1$) be instantaneous phase differences $\Delta\phi_n = \phi_{1,n}(t) - \phi_{2,n}(t)$ between two analytic or wavelet-filtered signals at time $t$ across $N$ trials (or across $N$ time samples). The **phase-locking value (PLV)** (sample mean resultant length) is
+**Definition.** Let $\Delta\phi_1, \dots, \Delta\phi_N \in (-\pi, \pi]$ ($N \ge 1$) be instantaneous phase differences $\Delta\phi_n = \phi_{1,n}(t) - \phi_{2,n}(t)$ (reduced modulo $2\pi$) between two analytic or wavelet-filtered signals at time $t$ across $N$ trials (or across $N$ time samples). The **phase-locking value (PLV)** (sample mean resultant length) is
 
 $$
 \operatorname{PLV} = \left|\frac{1}{N}\sum_{n=1}^N e^{i\,\Delta\phi_n}\right| \in [0, 1].
@@ -14,7 +14,7 @@ $$
 \operatorname{PPC} = \frac{2}{N(N - 1)}\sum_{1 \le j < k \le N} \cos(\Delta\phi_j - \Delta\phi_k) = \frac{N\,\operatorname{PLV}^2 - 1}{N - 1} \in \left[-\frac{1}{N - 1},\, 1\right].
 $$
 
-Note that $\operatorname{PLV} = 1$ if and only if all $\Delta\phi_n$ agree modulo $2\pi$, and the algebraic identity $\operatorname{PPC} = (N\,\operatorname{PLV}^2 - 1)/(N - 1)$ holds identically because $|\sum_{n=1}^N e^{i\Delta\phi_n}|^2 = N + 2\sum_{j < k} \cos(\Delta\phi_j - \Delta\phi_k)$.
+The algebraic identity $\operatorname{PPC} = (N\,\operatorname{PLV}^2 - 1)/(N - 1)$ follows directly from $\bigl|\sum_{n=1}^N e^{i\Delta\phi_n}\bigr|^2 = N + 2\sum_{j < k} \cos(\Delta\phi_j - \Delta\phi_k)$.
 
 ## Depends on
 
