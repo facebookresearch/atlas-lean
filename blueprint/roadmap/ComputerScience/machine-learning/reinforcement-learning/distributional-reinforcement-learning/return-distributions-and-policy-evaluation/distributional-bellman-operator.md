@@ -21,6 +21,7 @@ $\mathcal{T}^\pi$ is defined on all return-distribution functions. If $1 \le q <
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 - [Law of a random element](../../../../../Probability/foundations/probability-measures/probability-measure-map.md)
 - [Convolution of probability measures](../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/conv.md)
+- [Has Finite Moment](../has-finite-moment.md)
 
 ## Proof depends on
 

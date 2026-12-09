@@ -2,7 +2,7 @@
 
 For a product kernel and laws with finite moments, the mean of a distributional Bellman update depends on the current return-distribution function only through its means. Then it is the mean reward plus $\gamma$ times the expected next mean.
 
-Let $\mathsf{p}$ be a product [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) $\mathsf{p}(\cdot \mid x,a) = R(x,a) \otimes P(\cdot \mid x,a)$ whose reward laws have finite moments of every order ($M_q < \infty$ for all $q \ge 1$), $\gamma \in [0,1)$, $\pi$ a stochastic policy, $\mathcal{T}^\pi$ the [distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md) and $m$ the mean vector of [return-distribution functions](../return-distributions-and-policy-evaluation/return-distribution-function.md). Write $\mathscr{P}_\infty(\mathbb{R})^{\mathcal{X} \times \mathcal{A}} = \bigcap_{q \ge 1} \mathscr{P}_q(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ for the return-distribution functions with finite moments of every order (Bellemare, Dabney and Munos's value distributions with bounded moments). Then for every $\eta \in \mathscr{P}_\infty(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, $\mathcal{T}^\pi \eta \in \mathscr{P}_\infty(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ and
+Let $\mathsf{p}$ be a product [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) $\mathsf{p}(\cdot \mid x,a) = R(x,a) \otimes P(\cdot \mid x,a)$ whose reward laws have finite moments of every order ($M_q < \infty$ for all $q \ge 1$), $\gamma \in [0,1)$, $\pi$ a stochastic policy, $\mathcal{T}^\pi$ the [distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md) and $m$ the [mean vector](../mean.md) of [return-distribution functions](../return-distributions-and-policy-evaluation/return-distribution-function.md). Write $\mathscr{P}_\infty(\mathbb{R})^{\mathcal{X} \times \mathcal{A}} = \bigcap_{q \ge 1} \mathscr{P}_q(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ for the return-distribution functions with finite moments of every order (Bellemare, Dabney and Munos's value distributions with bounded moments). Then for every $\eta \in \mathscr{P}_\infty(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, $\mathcal{T}^\pi \eta \in \mathscr{P}_\infty(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ and
 
 $$m(\mathcal{T}^\pi \eta)(x,a) = \bar r(x,a) + \gamma \sum_{x' \in \mathcal{X}} P(x' \mid x,a) \sum_{a' \in \mathcal{A}} \pi(a' \mid x') \, m(\eta)(x',a').$$
 
@@ -14,6 +14,8 @@ In particular the mean vector of the return distribution $\eta_\pi$ solves $q = 
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
 - [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
 - [Return distribution of a policy](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md)
+- [Has Finite Moment](../has-finite-moment.md)
+- [Mean](../mean.md)
 
 ## Proof depends on
 

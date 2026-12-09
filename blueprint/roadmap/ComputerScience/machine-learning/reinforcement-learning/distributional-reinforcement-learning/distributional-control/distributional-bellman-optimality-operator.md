@@ -13,6 +13,8 @@ with $\mathcal{T}^{\pi}$ the [distributional Bellman operator](../return-distrib
 - [Greedy policies for a return-distribution function](../distributional-control/greedy-policies-for-return-distributions.md)
 - [Distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md)
 - [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Has Finite Moment](../has-finite-moment.md)
+- [Mean](../mean.md)
 
 ## Proof depends on
 

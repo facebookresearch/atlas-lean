@@ -27791,7 +27791,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.MarkovArm.stoppedSum_eq": "272383442a012fdd",
 "Cslib.Algorithms.Lean.MarkovDecision.MarkovArm.stoppedSum_firstExit": "4debd6b6c795270c",
 "Cslib.Algorithms.Lean.MarkovDecision.MarkovArm.tsum_expect_reward_eq_tsum_expect_prevailingCharge": "cbf329d9ba111342",
-"Cslib.Algorithms.Lean.MarkovDecision.ReturnDistribution": "65eb0dfecd7cf6ab",
+"Cslib.Algorithms.Lean.MarkovDecision.ReturnDistribution": "157a33bab8452003",
 "Cslib.Algorithms.Lean.MarkovDecision.ReturnDistribution.HasFiniteMoment": "bdc7fd27956e0072",
 "Cslib.Algorithms.Lean.MarkovDecision.ReturnDistribution.HasFiniteMoment.mono": "9f8bdf2718eea906",
 "Cslib.Algorithms.Lean.MarkovDecision.ReturnDistribution.cdf": "20e80b74019da056",

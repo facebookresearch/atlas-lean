@@ -11,6 +11,7 @@ $$\mathcal{T}^\pi \eta \preceq \mathcal{T}^\pi \mu, \qquad \Pi_{\mathcal{C}} \et
 - [First-order stochastic domination](../../../../../Probability/correlation-inequalities/first-order-stochastic-domination/first-order-stochastic-domination.md)
 - [Distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md)
 - [Categorical projection onto a fixed grid](../categorical-distributional-reinforcement-learning/categorical-projection.md)
+- [Cdf](../cdf.md)
 
 ## Proof depends on
 
