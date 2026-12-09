@@ -1,12 +1,21 @@
 # Biochemistry
 
-Molecular biochemistry connects binding, folding and membrane equilibria to biomaterials, drug delivery and local immune modulation. Mathematical model results are distinguished from empirical findings and research questions, with source-qualified examples from Natalie Artzi and collaborators.
+Molecular biochemistry connects amino-acid chemistry, binding, folding and membrane equilibria with metabolism, cellular energy budgets, biomaterials, drug delivery and local immune modulation. Mathematical model results are distinguished from empirical findings and research questions, with source-qualified examples from Natalie Artzi and collaborators.
 
 ## Reading order
 
-- [Molecular foundations](molecular-foundations/README.md): undergraduate binding equilibria, membrane partitioning and optical measurements; then graduate allostery, statistical thermodynamics and nucleic-acid stability.
+- [Molecular foundations](molecular-foundations/README.md): amino-acid charge and titration, binding equilibria, membrane partitioning and laboratory measurements; then graduate allostery, statistical thermodynamics and nucleic-acid stability.
+- [Amino acid products](amino-acid-products/README.md): enzyme steps for making heme, the catecholamines, serotonin and creatine from amino acids.
+- [Metabolism and bioenergetics](metabolism-and-bioenergetics/README.md): central pathways, carbon and redox stoichiometry, ATP accounting, oxidative phosphorylation and cellular energy charge.
+- [Amino acid and sugar conversions](amino-acid-and-sugar-conversions/README.md): transamination of alanine and aspartate with 2-oxoglutarate, and the conversion of glucose to fructose through sorbitol.
+- [Food energy accounting](food-energy-accounting/README.md): the Atwater general factors for the energy of a food.
+- [Molecular biophysics](molecular-biophysics/README.md): reduced aggregation kinetics and irreversibility inferred from semi-Markov waiting-time statistics.
+- [Nitrogen balance](nitrogen-balance/README.md): nitrogen intake against losses, the intake that gives zero balance, and the nitrogen-to-protein factor.
+- [Spatial biochemistry](spatial-biochemistry/README.md): narrow escape and surface capture, diffusion across a semi-permeable barrier and reaction-controlled droplet exchange.
 - [Biomaterials and transport](biomaterials-and-transport/README.md): polymer networks and swelling, diffusion and release models, responsive materials, and tissue adhesion.
+- [Purine synthesis](purine-synthesis/README.md): enzyme steps of making IMP de novo and by salvage of hypoxanthine.
 - [Immune and nucleic-acid engineering](immune-and-nucleic-acid-engineering/README.md): non-procedural pathway concepts, model-qualified therapeutic findings and structural-nanomedicine research questions.
+- [Glycerolipid synthesis](glycerolipid-synthesis/README.md): net reactions and ATP-equivalent costs of making triacylglycerol and phosphatidylcholine.
 
 ## Routes from foundations to research
 
@@ -26,3 +35,12 @@ Molecular biochemistry connects binding, folding and membrane equilibria to biom
 ## Evidence and scope
 
 Each leaf distinguishes its mathematical assumptions or study model and names a public source with a locator. Abstract-only evidence remains labeled as such. Empirical observations and perspectives carry no mathematical kind; their expansions call for a precise model or measurement interface, not a proof of experimental or clinical efficacy. Mathematical nodes identify the remaining model and prerequisite decomposition. The reading routes above are pedagogical; the leaves' dependency sections record their specific prerequisites.
+
+## Further mathematical reading
+
+- [Biochemical signals: occupancy, event histories and information](biochemical-signaling-and-feedback-reading-guide.md)
+- [Enzyme kinetics: a nullcline is not a reduced trajectory](enzyme-kinetics-and-reaction-networks-reading-guide.md)
+- [Flux balance: the optimal value versus the set of optimizers](metabolic-network-mathematics-reading-guide.md)
+- [Free-energy differences from work and equilibrium samples](molecular-biophysics-reading-guide.md)
+- [First-passage times: the starting point and absorbing boundary](spatial-biochemistry-reading-guide.md)
+- [Stochastic kinetics: paths, transient laws and stationary laws](stochastic-biochemical-kinetics-reading-guide.md)

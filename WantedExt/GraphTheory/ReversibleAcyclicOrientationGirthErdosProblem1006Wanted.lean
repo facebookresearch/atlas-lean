@@ -25,7 +25,8 @@ namespace MathlibExt.GraphTheory.ReversibleAcyclicOrientationGirthErdosProblem10
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1006, https://www.erdosproblems.com/1006 (status
-DISPROVED). UnsolvedMath record UM-30007120 (`EP-1006`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007120 (`EP-1006`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Graphs are finite (restricting the claim to finite graphs makes its refutation stronger). An
 orientation is a relation directing each edge exactly one way; a directed cycle is a nonempty

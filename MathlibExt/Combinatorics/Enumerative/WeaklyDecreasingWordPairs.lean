@@ -203,40 +203,53 @@ private theorem card_toFinset_eq (k n : ℕ) (hn : 1 ≤ n) (S : Finset (Fin k))
     rw [hA, Sym.card_coe] at h
     omega
 
+/-- For an additive commutative monoid `M`, `k n : ℕ` with `n ≥ 1`, and `g : ℕ → M`, the sum
+over `S ⊆ Fin k` of `g #S`, weighted by the number of multisets of size `n` with support `S`, is
+`∑ j ∈ Icc 1 k, (k.choose j * (n - 1).choose (j - 1)) • g j`: no such multiset has empty
+support, and each `j`-element support with `j ≥ 1` carries `(n - 1).choose (j - 1)` of them. -/
+private theorem sum_powerset_card_toFinset_smul {M : Type*} [AddCommMonoid M] (k n : ℕ)
+    (hn : 1 ≤ n) (g : ℕ → M) :
+    ∑ S ∈ (univ : Finset (Fin k)).powerset,
+        ((univ : Finset (Sym (Fin k) n)).filter fun A : Sym (Fin k) n =>
+          (A : Multiset (Fin k)).toFinset = S).card • g S.card =
+      ∑ j ∈ Icc 1 k, (k.choose j * (n - 1).choose (j - 1)) • g j := by
+  let w : ℕ → ℕ := fun j => if j = 0 then 0 else (n - 1).choose (j - 1)
+  calc
+    _ = ∑ S ∈ (univ : Finset (Fin k)).powerset, w S.card • g S.card := by
+      refine sum_congr rfl fun S _ => ?_
+      rcases S.eq_empty_or_nonempty with rfl | hS
+      · rw [card_toFinset_eq_empty k n hn]
+        simp [w]
+      · simp [card_toFinset_eq k n hn S hS, w, hS.card_pos.ne']
+    _ = ∑ j ∈ range (k + 1), k.choose j • w j • g j := by
+      rw [sum_powerset_apply_card (fun j => w j • g j), card_univ, Fintype.card_fin]
+    _ = _ := by
+      rw [range_eq_Ico, sum_eq_sum_Ico_succ_bot k.succ_pos, zero_add, Nat.succ_eq_add_one,
+        Ico_add_one_right_eq_Icc]
+      simp only [w, ↓reduceIte, smul_zero, zero_smul, zero_add]
+      refine sum_congr rfl fun j hj => ?_
+      simp [Nat.one_le_iff_ne_zero.1 (mem_Icc.1 hj).1, mul_smul]
+
 /-- The number of pairs of weakly decreasing words of lengths `n ≥ 1` and `r ≥ 1` over `k`
 letters with no common letter. -/
 private theorem card_eq_sum (k n r : ℕ) (hn : 1 ≤ n) (hr : 1 ≤ r) :
     ((univ : Finset ((Fin n → Fin k) × (Fin r → Fin k))).filter fun p => Antitone p.1 ∧
         Antitone p.2 ∧ Disjoint (univ.image p.1) (univ.image p.2)).card =
       ∑ j ∈ Icc 1 (k - 1), k.choose j * (n - 1).choose (j - 1) * (r + k - j - 1).choose r := by
-  let f : ℕ → ℕ := fun j => (if j = 0 then 0 else (n - 1).choose (j - 1)) * (k - j).multichoose r
-  have hterm : ∀ S ∈ (univ : Finset (Fin k)).powerset,
-      ((univ : Finset (Sym (Fin k) n)).filter fun A : Sym (Fin k) n =>
-        (A : Multiset (Fin k)).toFinset = S).card * (Sᶜ.sym r).card = f S.card := by
-    intro S _
-    rcases S.eq_empty_or_nonempty with rfl | hS
-    · rw [card_toFinset_eq_empty k n hn]
-      simp [f]
-    · rw [card_toFinset_eq k n hn S hS, card_sym_finset, card_compl, Fintype.card_fin]
-      simp [f, hS.card_pos.ne']
-  have hrange : ∑ j ∈ Icc 1 (k - 1), k.choose j * (n - 1).choose (j - 1) *
-      (r + k - j - 1).choose r = ∑ j ∈ range (k + 1), k.choose j • f j := by
-    rw [← sum_subset (s₁ := Icc 1 (k - 1)) (s₂ := range (k + 1))]
+  rw [card_words_eq_card_sym, card_sym_eq_sum]
+  trans ∑ j ∈ Icc 1 k, (k.choose j * (n - 1).choose (j - 1)) • (k - j).multichoose r
+  · rw [← sum_powerset_card_toFinset_smul k n hn fun j => (k - j).multichoose r]
+    refine sum_congr rfl fun S _ => ?_
+    rw [card_sym_finset, card_compl, Fintype.card_fin, smul_eq_mul]
+  · rw [← sum_subset (Icc_subset_Icc_right (Nat.sub_le k 1))]
     · refine sum_congr rfl fun j hj => ?_
       simp only [mem_Icc] at hj
-      simp only [f, smul_eq_mul, ite_eq_right (show j ≠ 0 by omega), Nat.multichoose_eq,
-        show k - j + r - 1 = r + k - j - 1 by omega, mul_assoc]
-    · intro j hj
-      simp only [mem_Icc, mem_range] at hj ⊢
-      omega
+      rw [smul_eq_mul, Nat.multichoose_eq, show k - j + r - 1 = r + k - j - 1 by omega]
     · intro j hj hj'
-      simp only [mem_Icc, mem_range] at hj hj'
-      rcases (show j = 0 ∨ j = k by omega) with rfl | rfl
-      · simp [f]
-      · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' hr
-        simp [f, Nat.multichoose_zero_succ]
-  rw [card_words_eq_card_sym, card_sym_eq_sum, sum_congr rfl hterm, sum_powerset_apply_card,
-    card_univ, Fintype.card_fin, hrange]
+      simp only [mem_Icc] at hj hj'
+      obtain rfl : j = k := by omega
+      obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le' hr
+      simp [Nat.multichoose_zero_succ]
 
 end Counting
 
@@ -350,33 +363,14 @@ private theorem sum_words_eq_sum_sym (k n r : ℕ) (q : ℚ) :
 private theorem sum_by_support_size (k n : ℕ) (hn : 1 ≤ n) (f : ℕ → ℚ) :
     ∑ A : Sym (Fin k) n, f (A : Multiset (Fin k)).toFinset.card =
       ∑ j ∈ Icc 1 k, (k.choose j : ℚ) * coeff n (X ^ j * ((1 - X) ^ j)⁻¹ : ℚ⟦X⟧) * f j := by
-  let term (j : ℕ) := coeff n (X ^ j * ((1 - X) ^ j)⁻¹ : ℚ⟦X⟧) * f j
-  have hzero : coeff n (X ^ 0 * ((1 - X) ^ 0)⁻¹ : ℚ⟦X⟧) = 0 := by
-    simp [coeff_one, show n ≠ 0 by omega]
   have hmaps (A : Sym (Fin k) n) (_ : A ∈ univ) :
       (A : Multiset (Fin k)).toFinset ∈ (univ : Finset (Fin k)).powerset :=
     mem_powerset.2 (subset_univ _)
   rw [← sum_fiberwise_of_maps_to' hmaps (fun S => f S.card)]
-  calc
-    _ = ∑ S ∈ (univ : Finset (Fin k)).powerset, term S.card := by
-      refine sum_congr rfl fun S _ => ?_
-      rw [sum_const, nsmul_eq_mul]
-      rcases S.eq_empty_or_nonempty with rfl | hS
-      · rw [card_toFinset_eq_empty k n hn]
-        simp only [term, card_empty, hzero, Nat.cast_zero, zero_mul]
-      · rw [card_toFinset_eq k n hn S hS]
-        simp only [term, coeff_first_word hn hS.card_pos]
-    _ = ∑ j ∈ range (k + 1), (k.choose j : ℚ) * term j := by
-      simp only [sum_powerset_apply_card term, card_univ, Fintype.card_fin, nsmul_eq_mul]
-    _ = _ := by
-      rw [← sum_subset (s₁ := Icc 1 k) (s₂ := range (k + 1))]
-      · simp only [term, mul_assoc]
-      · intro j hj
-        exact mem_range.2 (Nat.lt_succ_of_le (mem_Icc.1 hj).2)
-      · intro j hj hj'
-        have : j = 0 := by simpa [mem_Icc, Nat.lt_succ_iff.mp (mem_range.1 hj)] using hj'
-        subst j
-        simp only [term, hzero, zero_mul, mul_zero]
+  simp only [sum_const]
+  rw [sum_powerset_card_toFinset_smul k n hn f]
+  refine sum_congr rfl fun j hj => ?_
+  rw [coeff_first_word hn (mem_Icc.1 hj).1, nsmul_eq_mul, Nat.cast_mul, mul_assoc]
 
 /-- The positive-degree part of the weighted series gives the expanded coefficient formula. -/
 private theorem weighted_tail (j : ℕ) (q : ℚ) :
@@ -404,6 +398,31 @@ public theorem weaklyDecreasingNonIntersectingPairs_sameLength_card (k n : ℕ) 
         Antitone p.2 ∧ Disjoint (Finset.univ.image p.1) (Finset.univ.image p.2)).card =
       ∑ j ∈ Finset.Icc 1 (k - 1), k.choose j * (n - 1).choose (j - 1) * (n + k - j - 1).choose n :=
   WeaklyDecreasingWordPairs.card_eq_sum k n n hn hn
+
+open WeaklyDecreasingWordPairs PowerSeries in
+/-- **Non-intersecting pairs of weakly decreasing words.** Fix natural numbers $k$, $n \ge 1$ and
+$r \ge 1$, and order an alphabet of $k$ letters. Write $[x^m] F$ for the coefficient of $x^m$ in a
+formal power series $F$ over $\mathbb{Q}$. The number of pairs $(u, v)$ of weakly decreasing words
+over this alphabet, $u$ of length $n$ and $v$ of length $r$, such that no letter occurs in both is
+$\sum_{j=1}^{k-1} \binom{k}{j} \, [x^n]\bigl(x^j (1-x)^{-j}\bigr) \,
+[x^r]\bigl((1-x)^{-(k-j)} - 1\bigr)$.
+
+Source: Aubrey Blecher and Arnold Knopfmacher, *Intersections in Pairs of Words*, INTEGERS 24 (2024),
+Article A107, Theorem 3 (`integers-2024-A107-thm-3`). -/
+public theorem weaklyDecreasingNonIntersectingPairs_card_eq_coeff (k n r : ℕ) (hn : 1 ≤ n)
+    (hr : 1 ≤ r) :
+    (((Finset.univ : Finset ((Fin n → Fin k) × (Fin r → Fin k))).filter fun p => Antitone p.1 ∧
+        Antitone p.2 ∧ Disjoint (Finset.univ.image p.1) (Finset.univ.image p.2)).card : ℚ) =
+      ∑ j ∈ Finset.Icc 1 (k - 1), (k.choose j : ℚ) * coeff n (X ^ j * ((1 - X) ^ j)⁻¹ : ℚ⟦X⟧) *
+        coeff r ((((1 - X) ^ (k - j))⁻¹ - 1 : ℚ⟦X⟧)) := by
+  rw [card_eq_sum k n r hn hr, Nat.cast_sum]
+  have hzero : coeff r (1 : ℚ⟦X⟧) = 0 := by
+    simp [coeff_one, show r ≠ 0 by omega]
+  refine Finset.sum_congr rfl fun j hj => ?_
+  obtain ⟨hj₁, hj₂⟩ := Finset.mem_Icc.mp hj
+  rw [Nat.cast_mul, Nat.cast_mul, coeff_first_word hn hj₁, map_sub, hzero, sub_zero,
+    coeff_inv_unweighted, Nat.multichoose_eq,
+    show k - j + r - 1 = r + k - j - 1 by omega]
 
 open WeaklyDecreasingWordPairs PowerSeries in
 /-- **Overlap statistic on pairs of weakly decreasing words.** Fix natural numbers $k$, $n \ge 1$,

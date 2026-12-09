@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Enumerative.RestrictedCombinations
 public import MathlibExt.Combinatorics.Enumerative.RestrictedCombinationsWellBased
 public import MathlibExt.Combinatorics.Enumerative.RestrictedPermutationsMultiples
 public import MathlibExt.Combinatorics.Enumerative.SubwordShiftSet
+public import MathlibExt.Combinatorics.Enumerative.WindowedAdjacentSwapPermutations
 public import MathlibExt.NumberTheory.Recurrences.HonsbergerFibonacciP
 
 /-!
@@ -67,90 +68,6 @@ Sequences 28 (2025), Article 25.3.7, Section 1 (`S^{1}_n = F_{n+2}`). -/
 public theorem restrictedCombinationTotal_singleton_one_four :
     restrictedCombinationTotal {1} 4 = 8 := by
   decide
-
-/-- **Forbidden differences 1 and q and windowed adjacent-swap permutations.** For all natural
-numbers $q$, $n$ and $k$, the number of $k$-subsets of $\{1, \dots, n\}$ in which no two
-distinct elements differ by $1$ or by $q$ equals the number of permutations $\pi$ of
-$\{0, 1, \dots, n\}$ such that $|\pi(i) - i| \le 1$ for every $i$; for every $i_0 \ge 0$ with
-$i_0 + q \le n + 1$, all $i, j$ with $i_0 \le i, j < i_0 + q$ satisfy
-$\pi(i) \le \pi(j) + q$ (every window of $q$ consecutive values has maximum minus minimum
-at most $q$); and $\pi$ has exactly $k$ excedances (points $i$ with $\pi(i) > i$).
-
-The paper takes $q \ge 2$; for $q \le 1$ the statement reduces to the case $Q = \{1\}$. The
-condition $|\pi(i) - i| \le 1$ cannot be dropped: for $q = n = 2$ all $6$ permutations of
-$\{0, 1, 2\}$ satisfy the window condition, while only $3$ subsets of $\{1, 2\}$ have no two
-elements differing by $1$ or $2$.
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Theorem 8. -/
-public theorem_wanted restrictedCombinationCount_one_q_eq_card_windowedAdjacentSwapPerms
-    (q n k : ℕ) :
-    restrictedCombinationCount {1, q} n k =
-      Nat.card {π : Equiv.Perm (Fin (n + 1)) //
-        (∀ i : Fin (n + 1), (π i : ℕ) ≤ i + 1 ∧ (i : ℕ) ≤ π i + 1) ∧
-        (∀ i₀ < n + 2 - q, ∀ i j : Fin (n + 1), i₀ ≤ (i : ℕ) → (i : ℕ) < i₀ + q →
-          i₀ ≤ (j : ℕ) → (j : ℕ) < i₀ + q → (π i : ℕ) ≤ π j + q) ∧
-        excedanceCount (n + 1) π = k}
-
-/-- **Generating function for subsets avoiding differences 1 and 6.** Let $S^{\{1,6\}}_n$ be the
-number of subsets of $\{1, \dots, n\}$ in which no two elements differ by $1$ or by $6$. Then,
-in the ring $\mathbb{Z}[[x]]$ of formal power series,
-$$\Bigl(\sum_{n \ge 0} S^{\{1,6\}}_n x^n\Bigr)
-(1 - x - x^4 - x^5 + 2x^6 - 4x^7 + 2x^8 - 2x^{10} + 2x^{11} - 4x^{12} + 3x^{13} - x^{14} +
-2x^{16} - x^{17} + x^{18}) =
-1 + x + x^2 + 2x^3 + 2x^4 + 2x^5 + 5x^6 + 3x^8 + 2x^9 - x^{10} + x^{11} - 4x^{12} - x^{13} -
-2x^{14} - 2x^{15} - x^{17}.$$
-
-This is the paper's formula for $\sum_{n \ge 0} S^{\{1,6\}}_n x^n$ as a quotient of a polynomial
-of degree $17$ by a polynomial of degree $18$, with the denominator cleared.
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Proposition 11. -/
-public theorem_wanted restrictedCombinationTotal_one_six_genFun :
-    PowerSeries.mk (fun n => (restrictedCombinationTotal {1, 6} n : ℤ)) *
-        (1 - PowerSeries.X - PowerSeries.X ^ 4 - PowerSeries.X ^ 5 + 2 * PowerSeries.X ^ 6 -
-          4 * PowerSeries.X ^ 7 + 2 * PowerSeries.X ^ 8 - 2 * PowerSeries.X ^ 10 +
-          2 * PowerSeries.X ^ 11 - 4 * PowerSeries.X ^ 12 + 3 * PowerSeries.X ^ 13 -
-          PowerSeries.X ^ 14 + 2 * PowerSeries.X ^ 16 - PowerSeries.X ^ 17 +
-          PowerSeries.X ^ 18) =
-      1 + PowerSeries.X + PowerSeries.X ^ 2 + 2 * PowerSeries.X ^ 3 + 2 * PowerSeries.X ^ 4 +
-        2 * PowerSeries.X ^ 5 + 5 * PowerSeries.X ^ 6 + 3 * PowerSeries.X ^ 8 +
-        2 * PowerSeries.X ^ 9 - PowerSeries.X ^ 10 + PowerSeries.X ^ 11 -
-        4 * PowerSeries.X ^ 12 - PowerSeries.X ^ 13 - 2 * PowerSeries.X ^ 14 -
-        2 * PowerSeries.X ^ 15 - PowerSeries.X ^ 17
-
-/-- **Forbidden differences m, 2m, …, jm and strongly restricted permutations.** For natural
-numbers $m \ge 1$, $j \ge 1$, $n$ and $k$, the number of $k$-subsets of $\{1, \dots, n\}$ in
-which no two elements differ by an element of $\{m, 2m, \dots, jm\}$ equals the number of
-permutations $\pi$ of $\{0, 1, \dots, n + jm - 1\}$ such that $\pi(i) - i \in \{-m, 0, jm\}$ for
-every $i$ and $\pi$ has exactly $k$ excedances (points $i$ with $\pi(i) > i$).
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Theorem 13. -/
-public theorem_wanted restrictedCombinationCount_multiples_eq_card_strongPerms
-    (m j n k : ℕ) (hm : 1 ≤ m) (hj : 1 ≤ j) :
-    restrictedCombinationCount ((Finset.Icc 1 j).image fun u => u * m) n k =
-      Nat.card {π : Equiv.Perm (Fin (n + j * m)) //
-        (∀ i, ((π i : ℕ) : ℤ) - (i : ℕ) ∈ ({-(m : ℤ), 0, ((j * m : ℕ) : ℤ)} : Finset ℤ)) ∧
-        excedanceCount (n + j * m) π = k}
-
-/-- **Combinations avoiding an interval of differences with one value removed.** Let $p$, $q$
-and $n$ be natural numbers with $p < q < 2p$, let $Q = \{1, \dots, q\} \setminus \{p\}$, and let
-$S^Q_n$ be the number of subsets of $\{1, \dots, n\}$ in which no two elements differ by an
-element of $Q$. Then $S^Q_n$ is the number of compositions of $n + q$ in which every part is
-either $1$ or of the form $q + 1 + jp$ for some integer $j \ge 0$.
-
-Source: Michael A. Allen, *Connections Between Combinations Without Specified Separations and
-Strongly Restricted Permutations, Compositions, and Bit Strings*, Journal of Integer
-Sequences 28 (2025), Article 25.3.7, Theorem 19. -/
-public theorem_wanted restrictedCombinationTotal_Icc_erase_eq_card_compositions
-    (p q n : ℕ) (hpq : p < q) (hqp : q < 2 * p) :
-    restrictedCombinationTotal ((Finset.Icc 1 q).erase p) n =
-      Nat.card {c : Composition (n + q) //
-        ∀ b ∈ c.blocks, b = 1 ∨ (q + 1 ≤ b ∧ p ∣ b - (q + 1))}
 
 /-- **Two dominoes on a 4-board.** For $Q = \{1\}$ the $Q$-comb is a domino, and the number
 $B^{\{1\}}_{4,2}$ of restricted-overlap tilings of a $4$-board with squares and two $Q$-combs is

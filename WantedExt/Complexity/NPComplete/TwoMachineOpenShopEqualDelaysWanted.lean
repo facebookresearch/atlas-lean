@@ -20,17 +20,13 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TwoMachineOpenShopTwoDelayValuesWanted
+public import CSLibExt.Complexity.NPComplete.TwoMachineOpenShopEqualDelaysDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoMachineOpenShopEqualDelays
-
-open TwoMachineFlowShopTwoDelayValues (TwoMachineFlowShopTwoDelayValuesInstance)
-open TwoMachineOpenShopTwoDelayValues (TwoMachineOpenShopTwoDelayValuesFeasible)
 
 /-!
 # TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS is NP-complete
@@ -61,33 +57,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 -/
 
-/-- Well-formedness: the two delay values coincide (`T₁ = T₂ = T`), and every job's delay is
-`T₁` or `T₂` (`TwoMachineFlowShopTwoDelayValues.WellFormed`), i.e. equals `T`. -/
-def WellFormed (i : TwoMachineFlowShopTwoDelayValuesInstance) : Prop :=
-  i.1 = i.2.1 ∧ TwoMachineFlowShopTwoDelayValues.WellFormed i
+/-- **TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoMachineOpenShopEqualDelays_mem_NP :
+    twoMachineOpenShopEqualDelaysDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS as a decision problem over bitstrings. -/
-noncomputable def twoMachineOpenShopEqualDelaysDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoMachineFlowShopTwoDelayValuesInstance) x with
-  | some i => decide (WellFormed i ∧ TwoMachineOpenShopTwoDelayValuesFeasible i)
-  | none => false
+/-- **PARTITION reduces to TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **TWO-MACHINE OPEN SHOP WITH EQUAL DELAYS is NP-complete.** Source: Yu (1996), Chapter 2,
-Appendix, Theorem 5; Brucker and Knust (classification tables). -/
-public theorem_wanted twoMachineOpenShopEqualDelays_npComplete :
-    twoMachineOpenShopEqualDelaysDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineOpenShopEqualDelaysDec
+For the underlying NP-hardness result: Yu (1996), Chapter 2, Appendix, Theorem 5; Brucker and
+Knust (classification tables). -/
+public theorem_wanted partitionDec_polyManyOneRed_twoMachineOpenShopEqualDelays :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec twoMachineOpenShopEqualDelaysDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineOpenShopEqualDelays

@@ -1,5 +1,17 @@
 /-
-Copyright (c) OpenAI.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+Portions of this file are adapted from:
+
+`CompactnessAndDegeneracy.lean` (openai/ten-proofs, commit
+94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6):
+The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: OpenAI
 
@@ -26,6 +38,7 @@ import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.InformationTheory.Hamming
 import Mathlib.Probability.Distributions.SetBernoulli
 import Mathlib.Probability.Moments.Variance
+import MathlibExt.Combinatorics.SimpleGraph.FreeMapNoIsolated
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.GCongr
@@ -58,7 +71,8 @@ compares powers along this sequence.
 
 namespace MathlibExt.Combinatorics.ErdosProblem146Wanted
 
-/-! Source record `EP-146`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-146`), CC BY 4.0. -/
 
 namespace EP146
 
@@ -98,41 +112,6 @@ namespace DegenerateExtremalClaim_refuted
 
 open Filter Finset SimpleGraph
 open scoped Topology
-
-lemma free_map_of_no_isolated
-    {U V W : Type*}
-    (forbidden : SimpleGraph U)
-    (hneighbors : ∀ u : U, ∃ v : U, forbidden.Adj u v)
-    {host : SimpleGraph V}
-    (embedding : V ↪ W)
-    (hfree : forbidden.Free host) :
-    forbidden.Free (host.map embedding) := by
-  classical
-  rintro ⟨copy⟩
-  have hpreimage (u : U) :
-      ∃ v : V, embedding v = copy u := by
-    obtain ⟨w, huw⟩ := hneighbors u
-    have hadj := copy.toHom.map_rel huw
-    change (host.map embedding).Adj (copy u) (copy w) at hadj
-    obtain ⟨v, _, _, hv, _⟩ :=
-      (SimpleGraph.map_adj embedding host _ _).mp hadj
-    exact ⟨v, hv⟩
-  let lift : U → V := fun u => Classical.choose (hpreimage u)
-  have hlift (u : U) : embedding (lift u) = copy u :=
-    Classical.choose_spec (hpreimage u)
-  apply hfree
-  refine ⟨⟨⟨lift, ?_⟩, ?_⟩⟩
-  · intro u v huv
-    have hadj := copy.toHom.map_rel huv
-    change (host.map embedding).Adj (copy u) (copy v) at hadj
-    rw [← hlift u, ← hlift v] at hadj
-    exact SimpleGraph.map_adj_apply.mp hadj
-  · intro u v huv
-    change lift u = lift v at huv
-    apply copy.injective
-    change copy u = copy v
-    rw [← hlift u, ← hlift v]
-    exact congrArg embedding huv
 
 /-! ### The entropy increment for one layer and the positive window for sampling. -/
 
@@ -8863,11 +8842,11 @@ theorem of_subsequence.{u} {q : ℕ} {H : SimpleGraph (Fin q)}
 end DegenerateExtremalClaim_refuted
 
 /--
-**Counterexample to the Erdős–Simonovits degeneracy conjecture.** It is not true that for
+**Negation of the Erdős–Simonovits degeneracy conjecture, as a statement.** It is not true that for
 every finite simple graph $H$ and every natural number $r \ge 1$ such that $H$ is bipartite and
-$r$-degenerate (every nonempty set of vertices contains a vertex with at most $r$ neighbours in
-that set), the extremal number $\mathrm{ex}(n; H)$ (the largest number of edges of a simple
-graph on $n$ vertices containing no copy of $H$) is $O(n^{2 - 1/r})$ as $n \to \infty$.
+$r$-degenerate (every nonempty set of vertices contains a vertex with at most $r$ neighbours in that
+set), the extremal number $\mathrm{ex}(n; H)$ (the largest number of edges of a simple graph on $n$
+vertices containing no copy of $H$) is $O(n^{2 - 1/r})$ as $n \to \infty$.
 
 An internal OpenAI model constructed a connected bipartite $2$-degenerate graph $H$ with
 $\mathrm{ex}(n; H) \ge c n^{3/2 + \varepsilon}$ for all large $n$, for some constants $c > 0$ and

@@ -40,8 +40,9 @@ structure FixedItems (Z ι : Type*) where
   prob_pos : ∀ z i, 0 < prob z i
   prob_lt_one : ∀ z i, prob z i < 1
 
-/-- Fixed two-parameter logistic items with discriminations `a` and difficulties `b` on the
-latent abilities `θ z`; discriminations `1` give the Rasch model. -/
+/-- **Two-parameter logistic items.** Fixed two-parameter logistic items with discriminations `a`
+and difficulties `b` on the latent abilities `θ z`: the success probability of item `i` at latent
+state `z` is `Real.sigmoid (a i * (θ z - b i))`; discriminations `1` give the Rasch model. -/
 noncomputable def FixedItems.twoPL {Z ι : Type*} (a b : ι → ℝ) (θ : Z → ℝ) : FixedItems Z ι where
   prob z i := Real.sigmoid (a i * (θ z - b i))
   prob_pos _ _ := Real.sigmoid_pos _
@@ -100,15 +101,22 @@ theorem itemLik_pos {Z ι : Type*} [Fintype Z] [Fintype ι] [DecidableEq ι]
   · exact (ENNReal.ofReal_pos.mpr (F.prob_pos z i)).ne'
   · exact (ENNReal.ofReal_pos.mpr (sub_pos.mpr (F.prob_lt_one z i))).ne'
 
-/-- **The weights-only EM step** with fixed item parameters: the posterior-average weights, on
-data with at least one point. -/
+/-- **The weights-only EM step.** Let $Z$ be a finite set of latent states and $\iota$ a finite set
+of items, with fixed item success probabilities $P_z(i) \in (0, 1)$ for each latent state $z$ and
+item $i$. Let $Z$ be nonempty and $x_1, \dots, x_N$ response patterns with $N \ge 1$. The
+weights-only EM step keeps the item parameters fixed and maps valid weights $w$ to the
+posterior-average weights $w'_z = \frac{1}{N} \sum_n p_w(z \mid x_n)$, where
+$p_w(z \mid x) = w_z P_z(x) / \sum_{z'} w_{z'} P_{z'}(x)$ and
+$P_z(x) = \prod_i P_z(i)^{x_i} (1 - P_z(i))^{1 - x_i}$. -/
 noncomputable def weightOnlyStep {Z ι : Type*} [Fintype Z] [Nonempty Z] [Fintype ι]
     [DecidableEq ι] {N : ℕ} (F : FixedItems Z ι) (xs : Fin N → ι → Bool) (hN : 0 < N)
     (w : ValidWeights Z) : ValidWeights Z :=
   weightStep (hlik := fun x z => itemLik_pos F x z) xs hN w
 
-/-- **The weights-only step maximizes `Q(· | w)`** over all valid latent weights, with the item
-parameters fixed. -/
+/-- **The weights-only EM step maximizes Q.** For a finite nonempty set of latent classes, a finite
+set of items with success probabilities in $(0,1)$ held fixed, and $N > 0$ binary response vectors,
+the weights-only EM step from latent weights $w$ maximizes the expected complete-data log-likelihood
+$Q(\cdot \mid w)$ over all valid latent weights. -/
 theorem emQ_le_weightOnlyStep {Z ι : Type*} [Fintype Z] [Nonempty Z] [Fintype ι]
     [DecidableEq ι] {N : ℕ} (F : FixedItems Z ι) (xs : Fin N → ι → Bool) (hN : 0 < N)
     (w' w : ValidWeights Z) :
@@ -122,7 +130,13 @@ theorem logLik_le_weightOnlyStep {Z ι : Type*} [Fintype Z] [Nonempty Z] [Fintyp
     logLik (itemJoint F) xs w ≤ logLik (itemJoint F) xs (weightOnlyStep F xs hN w) := by
   exact logLik_le_of_emQ_le (itemJoint_pos F) xs (emQ_le_weightOnlyStep F xs hN _ w)
 
-/-- **The log-likelihood is monotone along the iterates of the weights-only step.** -/
+/-- **The log-likelihood is nondecreasing along the weights-only EM iterates.**
+Let $Z$ be a finite nonempty latent
+grid and fix item success probabilities $0 < P_z(i) < 1$ on a finite set of items, with locally
+independent responses given $z$. For data $x_1, \dots, x_N$ with $N \ge 1$ and any valid initial
+latent weights $w_0$ ($w_{0,z} > 0$ for every $z$ and $\sum_z w_{0,z} = 1$), iterate the
+weights-only EM step, which replaces the weights by the average posterior over the data. Then the
+log-likelihood $\ell(w) = \sum_n \log \sum_z w_z P_z(x_n)$ is nondecreasing along the iterates. -/
 theorem logLik_iterate_weightOnlyStep_monotone {Z ι : Type*} [Fintype Z] [Nonempty Z]
     [Fintype ι] [DecidableEq ι] {N : ℕ} (F : FixedItems Z ι) (xs : Fin N → ι → Bool)
     (hN : 0 < N) (w₀ : ValidWeights Z) :

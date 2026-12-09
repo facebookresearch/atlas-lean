@@ -20,7 +20,7 @@ Thus $s_0 \ll K$ suffices for pseudo-first-order kinetics, independently of $e_0
 
 ## Depends on
 
-- [Rigorous QSSA](../../michaelis-menten-kinetics-and-the-quasi-steady-s/abs-sub-reduced-le.md)
+- [Rigorous QSSA](../../enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/abs-sub-reduced-le.md)
 
 ## Expansion
 

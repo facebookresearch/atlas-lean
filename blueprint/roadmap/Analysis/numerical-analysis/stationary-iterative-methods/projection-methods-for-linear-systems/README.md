@@ -9,6 +9,8 @@ A projection method for $Ax = b$ seeks an approximation in an affine search spac
 - [Steepest descent iteration](steepest-descent-iteration.md)
 - [Convergence of steepest descent](steepest-descent-converges.md)
 - [Convergence of the minimal residual iteration](minimal-residual-iteration-converges.md)
+- [Elman field-of-values convergence bound for nonsymmetric GMRES](elman-field-of-values-gmres-bound.md)
+- [Greenbaum–Pták–Strakoš theorem on arbitrary GMRES convergence curves](greenbaum-ptak-strakos-gmres-theorem.md)
 
 ## Related topics
 

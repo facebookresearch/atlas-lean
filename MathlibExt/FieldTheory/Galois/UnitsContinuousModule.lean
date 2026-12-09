@@ -13,6 +13,9 @@ public import Mathlib.FieldTheory.Galois.Profinite
 public import Mathlib.FieldTheory.IsSepClosed
 public import Mathlib.Algebra.Group.Action.Units
 public import Mathlib.Topology.Algebra.MulAction
+public import Mathlib.Topology.WithTopology
+public import Mathlib.Topology.Order
+public import Mathlib.Algebra.Group.TransferInstance
 
 /-!
 # Discrete Galois modules of field units
@@ -43,22 +46,43 @@ variable (K : Type u) (L : Type v) [Field L]
 
 /-- The lifted additive group of field units.
 
-For a field L, this carrier is ULift (Additive Lˣ) at the stated coefficient height. Addition
-represents multiplication of units, and integer scalar multiplication represents integer
-powers. The type parameter K determines a universe height but requires no field structure in
-this definition. -/
+For a field L, this is the native discrete-topology wrapper of ULift (Additive Lˣ) at the
+stated coefficient height. Its additive structure is transported through the wrapper's
+coordinate equivalence. Ordinary lifted unit types retain their native topologies.
+The parameter K determines a universe height without requiring a field structure. -/
 abbrev Carrier (_K : Type u) (L : Type v) [Field L] :=
-  ULift.{max u w} (Additive Lˣ)
+  WithDiscreteTopology (ULift.{max u w} (Additive Lˣ))
+
+/-- The discrete unit wrapper carries the additive unit-group structure transported through
+its native underlying-coordinate equivalence. -/
+instance carrierAddCommGroup :
+    AddCommGroup (WithDiscreteTopology (ULift.{a} (Additive Lˣ))) :=
+  (WithTopology.equiv (ULift.{a} (Additive Lˣ)) ⊥).addCommGroup
+
+/-- Removing the discrete-topology wrapper gives the original lifted additive unit
+coordinates. This additive equivalence makes no continuity claim for the ordinary topology. -/
+def carrierCoordinates : Carrier.{u, v, w} K L ≃+ ULift.{max u w} (Additive Lˣ) :=
+  { __ := WithTopology.equiv (ULift.{max u w} (Additive Lˣ)) ⊥
+    map_add' := fun _ _ => rfl }
 
 /-- A unit in the lifted additive carrier.
 
-Send a unit a ∈ Lˣ to ULift.up (Additive.ofMul a) in Carrier K L. -/
-def up (a : Lˣ) : Carrier.{u, v, w} K L := ULift.up (Additive.ofMul a)
+Send a unit a ∈ Lˣ through ULift.up and the native discrete-topology wrapper. -/
+def up (a : Lˣ) : Carrier.{u, v, w} K L :=
+  WithTopology.toTopology ⊥ (ULift.up (Additive.ofMul a))
 /-- The unit underlying a lifted additive element.
 
 For x ∈ Carrier K L, remove the universe lift and the additive notation to recover an element
 of Lˣ. -/
-def down (x : Carrier.{u, v, w} K L) : Lˣ := x.down.toMul
+def down (x : Carrier.{u, v, w} K L) : Lˣ := x.ofTopology.down.toMul
+
+/-- The discrete wrapper's coordinates retain the original lifted additive unit. -/
+@[simp] theorem carrierCoordinates_up (a : Lˣ) :
+    carrierCoordinates.{u, v, w} K L (up K L a) = ULift.up (Additive.ofMul a) := rfl
+
+/-- Reading a unit through the coordinate equivalence agrees with the public unit reader. -/
+@[simp] theorem carrierCoordinates_down (x : Carrier.{u, v, w} K L) :
+    (carrierCoordinates K L x).down.toMul = down K L x := rfl
 
 /-- Removing the lift of a unit.
 
@@ -69,14 +93,6 @@ For a ∈ Lˣ, down(up(a)) = a. -/
 For x ∈ Carrier K L, up(down(x)) = x. -/
 @[simp] theorem up_down (x : Carrier.{u, v, w} K L) : up K L (down K L x) = x := rfl
 
-/-- The discrete topology on the additive unit carrier.
-
-Carrier K L is given the bottom topology, so every subset is open. -/
-instance carrierTopology : TopologicalSpace (Carrier.{u, v, w} K L) := ⊥
-/-- Discreteness of the unit coefficient topology.
-
-The selected topology on Carrier K L is discrete. -/
-instance carrierDiscrete : DiscreteTopology (Carrier.{u, v, w} K L) := ⟨rfl⟩
 
 variable [Field K] [Algebra K L]
 
@@ -87,18 +103,22 @@ lifting it back to Carrier K L. This action preserves the additive group structu
 instance carrierAction : DistribMulAction Gal(L/K) (Carrier.{u, v, w} K L) where
   smul g x := up K L (Units.map g.toRingEquiv.toMonoidHom (down K L x))
   one_smul x := by
+    apply WithTopology.ext
     apply ULift.ext
     apply Units.ext
     rfl
   mul_smul g h x := by
+    apply WithTopology.ext
     apply ULift.ext
     apply Units.ext
     rfl
   smul_zero g := by
+    apply WithTopology.ext
     apply ULift.ext
     apply Units.ext
     exact map_one g
   smul_add g x y := by
+    apply WithTopology.ext
     apply ULift.ext
     apply Units.ext
     exact map_mul g (down K L x).val (down K L y).val
@@ -139,6 +159,7 @@ theorem fixing_le_stabilizer (a : Lˣ) :
       MulAction.stabilizer Gal(L/K) (up.{u, v, w} K L a) := by
   intro g hg
   change g • up K L a = up K L a
+  apply WithTopology.ext
   apply ULift.ext
   apply Units.ext
   exact (IntermediateField.mem_fixingSubgroup_iff _ g).mp hg a.val (unit_mem_field K L a)
@@ -156,6 +177,7 @@ theorem stabilizer_open (x : Carrier.{u, v, w} K L) :
   · intro h
     exact congrArg (fun y => (down K L y).val) h
   · intro h
+    apply WithTopology.ext
     apply ULift.ext
     apply Units.ext
     exact h
@@ -385,10 +407,12 @@ def coefficientAddHom (e : FieldMap K L K' L') :
     up.{a, b, max u (max v w)} K' L'
       (Units.map e.extension.toMonoidHom (down.{u, v, max a (max b w)} K L x))
   map_zero' := by
+    apply WithTopology.ext
     apply ULift.ext
     apply Units.ext
     exact map_one e.extension
   map_add' x y := by
+    apply WithTopology.ext
     apply ULift.ext
     apply Units.ext
     exact map_mul e.extension
@@ -455,7 +479,7 @@ This is the lifted additive unit module of L, regarded as a Gal(L′/K′)-modul
 continuous restriction induced by e. -/
 abbrev sourceModule (e : FieldMap K L K' L') :
     DiscreteAbelianAction.{b, max u (max v (max a (max b w)))} Gal(L'/K') :=
-  (restrictModules (restrictContinuous e)).obj
+  (DiscreteAbelianAction.res (restrictContinuous e)).obj
     (moduleObj.{u, v, max a (max b w)} K L)
 
 /-- The target unit module for an extension embedding.
@@ -471,12 +495,14 @@ abbrev targetModule (_e : FieldMap K L K' L') :
 The unit map induced by e.extension intertwines the restricted Gal(L′/K′)-action on source
 units with the Galois action on target units, by the automorphism restriction equation. -/
 def coefficientEquivariant (e : FieldMap K L K' L') :
-    DiscreteAbelianAction.EquivariantAddHom (sourceModule.{u, v, w, a, b} e)
-      (targetModule.{u, v, w, a, b} e) :=
-  ⟨coefficientAddHom.{u, v, w, a, b} e, fun h x => by
-    apply ULift.ext
-    apply Units.ext
-    exact restrictHom_comm e h (down.{u, v, max a (max b w)} K L x).val⟩
+    DiscreteAbelianAction.underlying (sourceModule.{u, v, w, a, b} e) →+[Gal(L'/K')]
+      DiscreteAbelianAction.underlying (targetModule.{u, v, w, a, b} e) :=
+  { __ := coefficientAddHom.{u, v, w, a, b} e
+    map_smul' := fun h x => by
+      apply WithTopology.ext
+      apply ULift.ext
+      apply Units.ext
+      exact restrictHom_comm e h (down.{u, v, max a (max b w)} K L x).val }
 
 /-- The continuous equivariant unit coefficient morphism.
 
@@ -591,23 +617,6 @@ end UniverseComparisons
 section ActualFieldModule
 variable (K : Type u) (L : Type v) [Field K] [Field L] [Algebra K L] [IsGalois K L]
 
-/-- The Krull-topological Galois group as a profinite group.
-
-For a Galois extension L/K, this is the profinite group of K-automorphisms of L with the Krull
-topology. -/
-def profiniteGroup := InfiniteGalois.profiniteGalGrp K L
-/-- The carrier of the profinite Galois group.
-
-The underlying group type of profiniteGroup K L is Gal(L/K). -/
-@[simp] theorem profiniteGroup_carrier : (profiniteGroup K L : Type v) = Gal(L/K) := rfl
-
-/-- The fixing subgroup of a unit field is open.
-
-For a unit x ∈ Lˣ, the fixing subgroup of its finite Galois intermediate field is open in
-Gal(L/K) with the Krull topology. -/
-theorem unitField_fixing_open (x : Lˣ) : IsOpen ((unitField K L x).fixingSubgroup : Set Gal(L/K)) :=
-  (unitField K L x).toIntermediateField.fixingSubgroup_isOpen
-
 /-- A unit of its finite Galois intermediate field.
 
 The unit x ∈ Lˣ defines a unit in unitField K L x, with the same nonzero field value. -/
@@ -707,9 +716,9 @@ identity field embedding with its target unit module. This isomorphism is the id
 elements. -/
 def coefficientIdentitySourceIso : sourceModule.{u, v, w, u, v} (id K L) ≅
     targetModule.{u, v, w, u, v} (id K L) :=
-  (restrictModulesCongr _ _ (restrictContinuous_id (K := K) (L := L))).app
+  (DiscreteAbelianAction.resCongr _ _ (restrictContinuous_id (K := K) (L := L))).app
       (moduleObj.{u, v, max u (max v w)} K L) ≪≫
-    restrictModulesId.app (moduleObj.{u, v, max u (max v w)} K L)
+    DiscreteAbelianAction.resId.app (moduleObj.{u, v, max u (max v w)} K L)
 
 /-- The bundled coefficient map for identity embeddings.
 
@@ -728,11 +737,11 @@ isomorphic to the source for e restricted along the Galois map for f. This compa
 preserves coefficient elements. -/
 def coefficientCompositionSourceIso (f : FieldMap K' L' K'' L'') (e : FieldMap K L K' L') :
     sourceModule.{u, v, max a (max b w), c, d} (comp f e) ≅
-      (restrictModules (restrictContinuous f)).obj
+      (DiscreteAbelianAction.res (restrictContinuous f)).obj
         (sourceModule.{u, v, max c (max d w), a, b} e) :=
-  (restrictModulesCongr _ _ (restrictContinuous_comp f e)).app
+  (DiscreteAbelianAction.resCongr _ _ (restrictContinuous_comp f e)).app
       (moduleObj.{u, v, max a (max b (max c (max d w)))} K L) ≪≫
-    (restrictModulesComp (restrictContinuous e) (restrictContinuous f)).app
+    (DiscreteAbelianAction.resComp (restrictContinuous e) (restrictContinuous f)).app
       (moduleObj.{u, v, max a (max b (max c (max d w)))} K L)
 
 /-- Composition of bundled unit coefficient morphisms.
@@ -741,7 +750,7 @@ After the canonical source comparison, the restriction of the coefficient morphi
 followed by the coefficient morphism for f equals the coefficient morphism for f ∘ e. -/
 theorem coefficientMap_comp (f : FieldMap K' L' K'' L'') (e : FieldMap K L K' L') :
     (coefficientCompositionSourceIso.{u, v, w, a, b, c, d} f e).hom ≫
-        (restrictModules (restrictContinuous f)).map
+        (DiscreteAbelianAction.res (restrictContinuous f)).map
           (coefficientMap.{u, v, max c (max d w), a, b} e) ≫
         coefficientMap.{a, b, max u (max v w), c, d} f =
       coefficientMap.{u, v, max a (max b w), c, d} (comp f e) := by
@@ -753,22 +762,6 @@ end GaloisUnits
 
 
 namespace GaloisUnits
-
-section ClosureSpecialization
-variable (k Ω : Type u) [Field k] [Field Ω] [Algebra k Ω] [IsSepClosure k Ω]
-/-- The unit module of a specified separable closure.
-
-For a separable closure Ω/k with both fields in universe u, this is the discrete
-Gal(Ω/k)-module of lifted units of Ω at coefficient height max(u,w). -/
-def separableClosureModule : DiscreteAbelianAction.{u, max u w} Gal(Ω/k) :=
-  moduleObj.{u, u, w} k Ω
-/-- Identification of the separable-closure unit module.
-
-The unit module assigned to a specified separable closure Ω/k is moduleObj k Ω at the stated
-coefficient height. -/
-@[simp] theorem separableClosureModule_eq :
-    separableClosureModule.{u, w} k Ω = moduleObj.{u, u, w} k Ω := rfl
-end ClosureSpecialization
 
 namespace FieldMap
 variable {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
@@ -903,19 +896,15 @@ end FieldMap
 
 For a Galois extension L/K, this collection states the lifted unit coordinates, Galois action
 and continuity, finite intermediate-field properties, functorial restriction and coefficient
-maps, and coefficient-height equivalences. It also includes the specialization to any
-specified separable closure. -/
+maps, and coefficient-height equivalences. -/
 structure OriginalGaloisUnitsContinuousModuleLaws (K : Type u) (L : Type v)
     [Field K] [Field L] [Algebra K L] [IsGalois K L] : Prop where
 /-- The underlying carrier in the unit module laws.
 
-The discrete module of units has carrier ULift (Additive Lˣ) at the specified height. -/
+The discrete module of units has the native discrete wrapper of lifted additive units
+at the specified height. -/
   original_carrier : DiscreteAbelianAction.underlying (moduleObj.{u, v, w} K L) =
     Carrier.{u, v, w} K L
-/-- The profinite group carrier in the unit module laws.
-
-The underlying type of the profinite Krull-topological group is Gal(L/K). -/
-  original_profinite_group : (profiniteGroup K L : Type v) = Gal(L/K)
 /-- The unit lifting inverse law.
 
 For x ∈ Lˣ, removing the lift of up(x) returns x. -/
@@ -1033,7 +1022,7 @@ composite. -/
     [Field K''] [Field L''] [Algebra K'' L''] [IsGalois K'' L'']
     (f : FieldMap K' L' K'' L'') (e : FieldMap K L K' L'),
     (FieldMap.coefficientCompositionSourceIso.{u, v, w, a, b, c, d} f e).hom ≫
-        (restrictModules (FieldMap.restrictContinuous f)).map
+        (DiscreteAbelianAction.res (FieldMap.restrictContinuous f)).map
           (FieldMap.coefficientMap.{u, v, max c (max d w), a, b} e) ≫
         FieldMap.coefficientMap.{a, b, max u (max v w), c, d} f =
       FieldMap.coefficientMap.{u, v, max a (max b w), c, d} (FieldMap.comp f e)
@@ -1068,13 +1057,6 @@ The ℤ-linear coefficient-height equivalence and its inverse are continuous on 
 carriers. -/
   universe_continuity_both : Continuous (universeContinuousEquiv.{u, v, w, r} K L) ∧
     Continuous (universeContinuousEquiv.{u, v, w, r} K L).symm
-/-- The specified separable closure in the unit module laws.
-
-For any specified separable closure Ω/k in the stated universe, its unit module is moduleObj k
-Ω at coefficient height max(u,w). -/
-  chosen_separable_closure : ∀ (k Ω : Type u)
-    [Field k] [Field Ω] [Algebra k Ω] [IsSepClosure k Ω],
-    separableClosureModule.{u, w} k Ω = moduleObj.{u, u, w} k Ω
 
 /-- The unit module laws for every Galois extension.
 
@@ -1086,7 +1068,6 @@ theorem original_galois_units_continuous_module
     (K : Type u) (L : Type v) [Field K] [Field L] [Algebra K L] [IsGalois K L] :
     OriginalGaloisUnitsContinuousModuleLaws.{u, v, w, a, b, c, d, r} K L where
   original_carrier := module_carrier K L
-  original_profinite_group := profiniteGroup_carrier K L
   inverse_down_up := down_up K L
   inverse_up_down := up_down K L
   original_one := up_one K L
@@ -1100,7 +1081,8 @@ theorem original_galois_units_continuous_module
   action_integer_linearity := module_action_int K L
   each_unit_own_field := unit_mem_field K L
   each_unit_own_field_value := unitInField_val K L
-  each_unit_open_fixing := unitField_fixing_open K L
+  each_unit_open_fixing := fun x =>
+    (unitField K L x).toIntermediateField.fixingSubgroup_isOpen
   each_unit_fixing_stabilizer := fixing_le_stabilizer K L
   each_stabilizer_open := stabilizer_open K L
   joint_action_continuity := continuous_smul
@@ -1116,6 +1098,5 @@ theorem original_galois_units_continuous_module
   universe_action_square := universeEquiv_action K L
   universe_continuity_both := ⟨(universeContinuousEquiv K L).continuous,
     (universeContinuousEquiv K L).symm.continuous⟩
-  chosen_separable_closure := separableClosureModule_eq
 
 end GaloisUnits

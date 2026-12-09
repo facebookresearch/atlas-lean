@@ -17,7 +17,7 @@ localizationAtPrime_of_krullDimLE_one.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -75,7 +75,6 @@ namespace L1BE1
 private theorem isStandardSmoothOfRelativeDimension_mvPolynomial (k : Type*) [CommRing k] (n : ℕ) :
     Algebra.IsStandardSmoothOfRelativeDimension n k (MvPolynomial (Fin n) k) := by
   classical
-
   let v : PEmpty.{1} → MvPolynomial (Fin n) k := fun e => nomatch e
   let a : PEmpty.{1} → Fin n := fun e => nomatch e
   have ha : Function.Injective a := fun e => nomatch e
@@ -91,7 +90,6 @@ private theorem isStandardSmoothOfRelativeDimension_mvPolynomial (k : Type*) [Co
   let P₁ : Algebra.SubmersivePresentation k (MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range v))
     (Fin n) PEmpty.{1} :=
     { toPreSubmersivePresentation := P₀, jacobian_isUnit := hjac }
-
   have hbot : Ideal.span (Set.range v) = (⊥ : Ideal (MvPolynomial (Fin n) k)) := by
     rw [Ideal.span_eq_bot]; rintro _ ⟨e, _⟩; exact nomatch e
   let e : (MvPolynomial (Fin n) k ⧸ Ideal.span (Set.range v)) ≃ₐ[k] MvPolynomial (Fin n) k :=
@@ -99,7 +97,6 @@ private theorem isStandardSmoothOfRelativeDimension_mvPolynomial (k : Type*) [Co
   let P : Algebra.SubmersivePresentation k (MvPolynomial (Fin n) k) (Fin n) PEmpty.{1} :=
     P₁.ofAlgEquiv e
   refine ⟨⟨Fin n, PEmpty.{1}, inferInstance, inferInstance, P, ?_⟩⟩
-
   simp [Algebra.Presentation.dimension]
 
 end L1BE1
@@ -311,9 +308,10 @@ private theorem relDim_eq_one {k R : Type*} [Field k] [CommRing R] [IsDomain R] 
 
 end L1BE1
 
-/-- Localizing a finitely presented formally smooth domain of Krull
-dimension at most one at a nonzero rational maximal ideal gives a discrete
-valuation ring. -/
+/-- **DVRs at nonzero rational maximal ideals of smooth domains of dimension ≤ 1 over a field.** Let
+$k$ be a field and $R$ a domain that is a finitely presented, formally smooth $k$-algebra of Krull
+dimension at most one. If $\mathfrak{n}$ is a nonzero maximal ideal of $R$ such that
+$k \to R/\mathfrak{n}$ is surjective, then $R_{\mathfrak{n}}$ is a discrete valuation ring. -/
 theorem Algebra.FormallySmooth.isDiscreteValuationRing_localizationAtPrime_of_krullDimLE_one
     {k : Type*} [Field k] {R : Type*} [CommRing R] [IsDomain R] [Algebra k R]
     [Algebra.FormallySmooth k R] [Algebra.FinitePresentation k R] (hdim : Ring.KrullDimLE 1 R)

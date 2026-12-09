@@ -1,3 +1,15 @@
 # Fowler's discriminant bound
 
+- [Every positive definite binary quadratic form is properly equivalent to a reduced form](exists-reduced.md)
+- [Properly equivalent reduced forms are equal](eq-of-equiv-of-reduced.md)
+- [Membership in the finite search set of reduced forms](mem-reduced-forms.md)
 - [Totient lower bounds for class numbers of imaginary quadratic orders](gauss-class-number-mul-totient-le.md)
+- [Table Bound](table-bound.md)
+- [Fowler's product bound for a finite set of primes](sixth-mul-half-pow-card-le-prod-floor-sq.md)
+- [The product bound for small sets of primes](three-quarters-mul-third-pow-card-le-pro.md)
+- [Table Bound pos](table-bound-pos.md)
+- [Oesterlé's table](table-bound-le-prod-factor.md)
+- [Théorème 1 and a bound on the 2-adic valuation of the class number](log-le-of-padic-val-nat-le.md)
+- [Oesterlé's 2-adic consequences, in general](log-le-of-mod-two-pow.md)
+- [Oesterlé's 2-adic consequences of Théorème 1](oesterle-log-le-of-class-number-mod.md)
+- [Fowler's square bound from Théorème 1](oesterle-log-le-six-mul-sq.md)

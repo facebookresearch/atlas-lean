@@ -1,11 +1,19 @@
-# Spinless modular bootstrap
+# Modular bootstrap
 
 Virasoro primary-gap bounds at zero angular potential. The setting is positive spectral data satisfying a temperature-crossing identity, together with odd radial Fourier eigenfunctions whose vacuum action is absolutely integrable. These pages follow the [version 1 paper](https://hexagonmath.org/2611.00174v1); they distinguish the best bound certified by this functional class from the actual gaps of individual conformal field theories.
 
 ## Definitions
 
+- [Spinless Reduced Partition](spinless-reduced-partition.md)
+- [Admissible Spinless Spectrum](admissible-spinless-spectrum.md)
 - [Admissible spectrum for spinless modular crossing](admissible-spectrum.md)
 - [Planar radial Fourier transform in the shifted-dimension variable](radial-j0-transform.md)
+- [Cardy Kernel](cardy-kernel.md)
+- [Cardy Weight](cardy-weight-2.md)
+- [Cardy Density](cardy-density.md)
+- [Cardy Mass](cardy-mass.md)
+- [Cardy Vacuum Action](cardy-vacuum-action.md)
+- [The Cardy weight and its transforms](cardy-weight-laplace-transforms.md)
 - [The Cardy weight and the vacuum action](cardy-weight.md)
 - [Odd radial functionals, vacuum feasibility, and last sign threshold](functional-class.md)
 - [Best gap certificate in the Virasoro functional class](best-gap-certificate.md)

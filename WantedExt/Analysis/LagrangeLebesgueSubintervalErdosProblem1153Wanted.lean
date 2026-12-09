@@ -26,7 +26,7 @@ namespace MathlibExt.Analysis.LagrangeLebesgueSubintervalErdosProblem1153Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1153, https://www.erdosproblems.com/1153 (status
-PROVED). UnsolvedMath record UM-30007194 (`EP-1153`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007194 (`EP-1153`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The nodes are distinct (the `lₖ` presuppose it). `λ` is MathlibExt's `Lagrange.lebesgueFunction`,
 built from Mathlib's `Lagrange.basis`; for distinct nodes `lₖ(t) = ∏_{i ≠ k} (t - xᵢ)/(xₖ - xᵢ)`.

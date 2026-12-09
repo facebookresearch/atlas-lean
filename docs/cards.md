@@ -249,8 +249,9 @@ python scripts/cards.py rollup build/cards.json --dependencies build/lean-depend
 
 ## Move ledger
 
-The move ledger records, one JSON object per line, never rewritten, every change that retires an address
-(paths are Autoform ids: below `roadmap/`, without `.md`):
+The move ledger records, one JSON object per line, never rewritten, every change that retires an address, but the
+removal of an emptied plain folder's page, which the check accepts with no row (below); paths are Autoform ids, below
+`roadmap/` and without `.md`:
 
 - a moved statement page: `{"page": "<old path>", "to": "<new path>", "article_id": "af_..."}`;
 - a moved or renamed folder that keeps its id: `{"folder": "<old path>", "to": "<new path>", "article_id": "af_..."}`;
@@ -293,7 +294,8 @@ or the fragment's name, or the frozen file it restores, is a link.
 
 A fragment may sort anywhere: its stamp orders it, and nothing forces it after the fragments of its base. A row
 comes after the rows it builds on: a move or retirement of an article builds on the move that put it at that
-address; a retirement in place builds on the retirement there that named it as the replacement; and a move into an
+address; a retirement in place builds on the retirement there that named it as the replacement; a move out of an
+address builds on the retirement there whose replacements lead to the article moving out; and a move into an
 address builds on the retirement there of an earlier occupant whose replacements lead to the article moving in,
 which freed the address for it, page or folder alike, since a page and a folder of one name share an address
 (retirements there of later occupants, which it handed the address to, are none of its prerequisites). A row before
@@ -343,9 +345,9 @@ second move of it there, from another old address, would give it two histories, 
 between. An address has one owner: it moves once, as a page or as a folder, or is the last address of retired cards or
 of retired statements, each replaced in place by the next in the ledger's
 order (two retirements there that are not are two owners, whatever their order), and no live page or folder of
-another article takes it (the final replacement may live at its address, and a declassified folder keeps its own); a
-page or folder page with no `id` is another article; a page `b.md` and a folder `b/` would share one address, so no
-change leaves both.
+another article takes it (the final replacement may live at its address, and move away from it once, by a row after
+the retirement, and a declassified folder keeps its own); a page or folder page with no `id` is another article; a
+page `b.md` and a folder `b/` would share one address, so no change leaves both.
 
 `python scripts/card_moves.py check [--base <commit>]` runs the part of these checks that needs no other file: each
 row's shape and the rules among the rows (an address moves once, as a page or as a folder, and is no retirement's
@@ -406,6 +408,18 @@ owns what, the base's rows being published history:
   moved with its folder but has no row of its own included); a statement a row retires is matched by Git's rename
   to nothing, since its replacements may take its prose; an address that changed hands is a retired card's or
   statement's, held by its final replacement; a new article takes an `id` no article ever had;
+- but the folder page of an emptied plain folder, one that holds no page at any depth once the change is made (no
+  file a page row can name, whatever folder pages are left below it; hidden files and directories, which render
+  leaves out, hold none), may go with no row of its own when the file itself is removed, not its annotation row
+  alone; no other article, page or folder, nor any file holds its address; a row of the ledger, the frozen file's
+  or a fragment's, published or new, leaves an address below it; and the site keeps a route for its old address,
+  which the check finds by replaying the ledger with the site hook's own resolution on render's index of the
+  checkout, built from Autoform's graph of it as render builds it (a folder whose folder page says
+  `published: false`, which render leaves out of the site, is left out with all it holds). A warning then says
+  where that route leads, as a row says it (a folder row, or the retirement of the card the folder was) or as the
+  hook infers it, in the ledger's order. Otherwise its folder page stays: another article holding its address is
+  said, and with no row below it the check says its old address would lead nowhere only when the site would keep
+  no route for it either;
 - every card of the base that is no card any more, gone or declassified, has its retirement (a
   declassified folder may keep its `id` as a plain folder).
 
@@ -425,7 +439,7 @@ build/card-moves.json` after removing any earlier receipt ([Move ledger](#move-l
 code: its tests (`scripts/test_card_pages.py`) run with the wiki job's other tests, so a regression in it fails
 that job, as a change to any other part of the site does.
 
-`hooks/card_pages.py` keeps the moved addresses only with the ledger check's receipt: an `atlas-card-moves/v3`
+`website/hooks/card_pages.py` keeps the moved addresses only with the ledger check's receipt: an `atlas-card-moves/v3`
 receipt of the commit being built whose digests are those of the ledger's files it reads (the frozen file must
 exist, and every entry of `scripts/card-moves.d/` be a fragment) and of `blueprint/links/` as it is now, which shows the receipt refers to the current inputs, and only when every address
 resolves to a page the site publishes, a retired card's folder or statement's page that is gone leading to the
@@ -461,7 +475,7 @@ A card's folder page shows, before its first section, a block with:
   to, a group of cards that each use every other one, directly or through cards of the group, with its members
   and one cycle among them whose steps list their dependencies (no single cycle need pass through them all).
 
-The block is plain HTML, styled by `theme/stylesheets/atlas-cards.css`: a reader without JavaScript reads it
+The block is plain HTML, styled by `website/theme/stylesheets/atlas-cards.css`: a reader without JavaScript reads it
 as it is, and the explorer shows it in the page's reading.
 
 Every address the move ledger retired keeps leading to its page. The hook resolves them all at once, by replaying
@@ -471,7 +485,16 @@ the folder alone, as the move ledger says, so no address is inferred from what a
 folder after it moved gets no old address. A retired card's folder that is gone leads to the live card its
 replacements end at, a retired statement's page that is gone to the live statement page or folder page its
 replacements end at, each where the receipt places it, and a folder that is gone with no row of its own to where its
-nearest enclosing folder led at that point, a fallback. The replay keeps apart what held each folder address at each
+nearest enclosing folder led at that point, a fallback. A folder whose folder page holds nothing below it any more,
+such as one left when everything below it moved away, is not gone: render indexes it as a node at its own page,
+plain or transparent alike, and its page keeps its address, with the old anchors of the statements that left it,
+while its old explorer page, which render no longer writes, leads to that page, which loads the explorer's rewrite
+table; what is bound to it leads to it, and
+a retirement may be replaced by it. Such a folder holds its own address but not those above it: a folder gone above
+it still gets its fallback. A folder page the site source has though render does not index it is kept as well, and
+what is bound to it leads to the nearest folder above it whose page render publishes, since the explorer cannot
+select it. No explorer link to an address render publishes, whatever holds it, is rewritten.
+The replay keeps apart what held each folder address at each
 point of the history and the route each old folder address keeps. What a folder row or a card's retirement says of a
 folder is its route, whatever their order in the ledger, and no fallback replaces it; a folder that no row speaks of
 keeps the fallback taken first in the history. A fallback stays bound to what held the address above it when it was
@@ -493,9 +516,10 @@ From the ledger, the hook writes:
   that follows that link; an old anchor that an element of the page has now, such as a section heading, stays
   that element's, and the build log reports it;
 - at the old address `<path>.html` of each statement that moved or was retired, a notice;
-- of a retired statement that a statement replaces at its own address, only the route that statement does not have:
-  the notice if it is boxed, the old anchor if it has a page of its own; no route redirects to itself, and an
-  explorer link to the address needs no rewrite;
+- of a retired statement that a statement replaces at its own address, only the route that statement does not have
+  while that statement lives there; once it moves away, the old address leads to where it went, as a moved
+  statement's does: the notice if it is boxed, the old anchor if it has a page of its own; no route redirects to
+  itself, and an explorer link to the address needs no rewrite;
 - at the page of a folder that is gone, a notice with a plain link to where the folder went (by its own rows,
   to the card that replaced it, or else to its nearest folder that exists) and an element for each old anchor
   of its statements, linking to where each went, and at its old explorer page
@@ -504,4 +528,4 @@ From the ledger, the hook writes:
   an old explorer link can reach loads first: a link `#node=<old address>` is rewritten to where the address
   leads before the explorer starts.
 
-Notices are bare redirect pages, as `hooks/trim_pages.py` publishes render's own.
+Notices are bare redirect pages, as `website/hooks/trim_pages.py` publishes render's own.

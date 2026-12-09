@@ -24,7 +24,7 @@ and the proof files
 `P2M/Sol/S_WeierstrassCurve_Affine_eq_zero_of_forall_transEquiv_eq.lean`
 in https://github.com/anthropics/fermats-last-theorem
 at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -2231,6 +2231,112 @@ theorem WeierstrassCurve.Affine.finrank_fieldRange_mulPull_le {F K : Type*} [Fie
         (W⁄K).FunctionField ≤ n.natAbs ^ 2 :=
   FunctionFieldPullback.Finrank.solution W hgood
 
+namespace WeierstrassCurve.Affine
+
+variable {F K : Type*} [Field F] [Field K] [Algebra F K] [DecidableEq K] [IsAlgClosed K]
+  (W : WeierstrassCurve F) [W.IsElliptic]
+
+/-- **Translations as automorphisms of the function field.** For an elliptic curve `W` over `F`
+and an algebraically closed field `K` over `F`, the homomorphism
+`Multiplicative W(K) →* Gal(F(W⁄K)/K)` sending a point `S` to the pullback of functions along
+translation by `S` (`WeierstrassCurve.Affine.transEquiv`). It is injective
+(`WeierstrassCurve.Affine.transEquivHom_injective`). -/
+noncomputable def transEquivHom :
+    Multiplicative (W⁄K).Point →* ((W⁄K).FunctionField ≃ₐ[K] (W⁄K).FunctionField) where
+  toFun S := transEquiv W K (Multiplicative.toAdd S)
+  map_one' := by
+    change transEquiv W K 0 = 1
+    rw [transEquiv_zero]; rfl
+  map_mul' S S' := by
+    change transEquiv W K (Multiplicative.toAdd S + Multiplicative.toAdd S') = _
+    rw [transEquiv_add]; rfl
+
+theorem transEquivHom_injective : Function.Injective (transEquivHom (K := K) W) :=
+  fun _ _ h => Multiplicative.toAdd.injective (transEquiv_injective W K h)
+
+/-- The translations by the `n`-torsion points of `W(K)`, a subgroup of `Gal(F(W⁄K)/K)`: the
+image under `WeierstrassCurve.Affine.transEquivHom` of the `n`-torsion of `W(K)`. -/
+noncomputable def torsionTranslations (n : ℤ) :
+    Subgroup ((W⁄K).FunctionField ≃ₐ[K] (W⁄K).FunctionField) :=
+  (AddSubgroup.toSubgroup
+    ((Submodule.torsionBy ℤ (W⁄K).Point n).toAddSubgroup : AddSubgroup (W⁄K).Point)).map
+    (transEquivHom W)
+
+theorem mem_torsionTranslations_iff (n : ℤ)
+    (σ : (W⁄K).FunctionField ≃ₐ[K] (W⁄K).FunctionField) :
+    σ ∈ torsionTranslations W n ↔ ∃ S : (W⁄K).Point, n • S = 0 ∧ transEquiv W K S = σ := by
+  constructor
+  · rintro ⟨S, hS, rfl⟩
+    exact ⟨Multiplicative.toAdd S, (Submodule.mem_torsionBy_iff _ _).mp hS, rfl⟩
+  · rintro ⟨S, hS, rfl⟩
+    exact ⟨Multiplicative.ofAdd S,
+      (Submodule.mem_torsionBy_iff (M := (W⁄K).Point) n S).mpr hS, rfl⟩
+
+/-- **The `n`-torsion translations number `n²`.** For an elliptic curve `W` over `F`, an
+algebraically closed field `K` over `F` and an integer `n` with `n ≠ 0` in `K`, the subgroup of
+`Gal(F(W⁄K)/K)` of translations by the `n`-torsion points has `n²` elements. -/
+theorem natCard_torsionTranslations {n : ℤ} (hnK : (n : K) ≠ 0) :
+    Nat.card (torsionTranslations (K := K) W n) = n.natAbs ^ 2 := by
+  have hnK' : ((n.natAbs : ℕ) : K) ≠ 0 := by
+    intro h
+    apply hnK
+    rcases Int.natAbs_eq n with e | e
+    · rw [e, Int.cast_natCast]; exact h
+    · rw [e, Int.cast_neg, neg_eq_zero, Int.cast_natCast]; exact h
+  have htors : Submodule.torsionBy ℤ (W⁄K).Point n =
+      Submodule.torsionBy ℤ (W⁄K).Point (n.natAbs : ℤ) := by
+    ext P
+    rw [Submodule.mem_torsionBy_iff, Submodule.mem_torsionBy_iff]
+    rcases Int.natAbs_eq n with e | e
+    · rw [← e]
+    · conv_lhs => rw [e]
+      rw [neg_smul, neg_eq_zero]
+  rw [torsionTranslations, Subgroup.card_map_of_injective (transEquivHom_injective W),
+    ← WeierstrassCurve.card_torsion_of_isAlgClosed W hnK', ← htors]
+  exact Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd fun _ => Iff.rfl)
+
+/-- The torsion translations form a finite subgroup, of order `n²`, and `F(W⁄K)` has degree `n²`
+over their fixed field (Artin's theorem). -/
+private theorem finrank_fixedField_torsionTranslations {n : ℤ} (hnK : (n : K) ≠ 0) :
+    Module.finrank (IntermediateField.fixedField (torsionTranslations (K := K) W n))
+      (W⁄K).FunctionField = n.natAbs ^ 2 := by
+  classical
+  set H := torsionTranslations (K := K) W n
+  have hcardH : Nat.card H = n.natAbs ^ 2 := natCard_torsionTranslations W hnK
+  have hn0 : n.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr (by rintro rfl; exact hnK (by simp))
+  have : Finite H := Nat.finite_of_card_ne_zero (by rw [hcardH]; exact pow_ne_zero _ hn0)
+  have : Fintype H := Fintype.ofFinite H
+  rw [show Module.finrank (IntermediateField.fixedField H) (W⁄K).FunctionField =
+      Module.finrank (FixedPoints.subfield H (W⁄K).FunctionField) (W⁄K).FunctionField from rfl,
+    FixedPoints.finrank_eq_card, Fintype.card_eq_nat_card, hcardH]
+
+/-- **The multiplication pullback is the fixed field of the torsion translations.** For an
+elliptic curve `W` over `F`, an algebraically closed field `K` over `F` and an integer `n` with
+`n ≠ 0` in `K`, the image of `[n]^* = WeierstrassCurve.Affine.mulPull` in `F(W⁄K)` is the field
+fixed by the translations by the `n`-torsion points of `W(K)`. -/
+theorem fieldRange_mulPull_eq_fixedField {n : ℤ} (hnK : (n : K) ≠ 0) (hgood : MulGood W K n) :
+    (mulPull W K n hgood).fieldRange =
+      IntermediateField.fixedField (torsionTranslations (K := K) W n) := by
+  obtain ⟨hfd, hdeg⟩ := finrank_fieldRange_mulPull_le (K := K) W hgood
+  have hM : (mulPull W K n hgood).fieldRange ≤
+      IntermediateField.fixedField (torsionTranslations (K := K) W n) := by
+    rintro x ⟨h, rfl⟩
+    rw [IntermediateField.mem_fixedField_iff]
+    intro σ hσ
+    obtain ⟨S, hS, rfl⟩ := (mem_torsionTranslations_iff W _ σ).mp hσ
+    exact transEquiv_mulPull' W K hgood hS h
+  exact IntermediateField.eq_of_le_of_finrank_le' hM
+    (by rw [finrank_fixedField_torsionTranslations W hnK]; exact hdeg)
+
+/-- **Degree of the multiplication pullback.** For an elliptic curve `W` over `F`, an
+algebraically closed field `K` over `F` and an integer `n` with `n ≠ 0` in `K`, the function field
+`F(W⁄K)` has degree `n²` over the image of `[n]^* = WeierstrassCurve.Affine.mulPull`. -/
+theorem finrank_fieldRange_mulPull {n : ℤ} (hnK : (n : K) ≠ 0) (hgood : MulGood W K n) :
+    Module.finrank (mulPull W K n hgood).fieldRange (W⁄K).FunctionField = n.natAbs ^ 2 := by
+  rw [fieldRange_mulPull_eq_fixedField W hnK hgood, finrank_fixedField_torsionTranslations W hnK]
+
+end WeierstrassCurve.Affine
+
 namespace FunctionFieldPullback.Main
 
 open WeierstrassCurve WeierstrassCurve.Affine WeierstrassCurve.Affine.Point
@@ -2272,51 +2378,10 @@ private theorem solution {F K : Type*} [Field F] [Field K] [Algebra F K] [Decida
   have := hfd
   have hsurj : ∀ P : (W⁄K).Point, ∃ Q : (W⁄K).Point, (n : ℤ) • Q = P := fun P =>
     WeierstrassCurve.Affine.Point.exists_zsmul_eq_of_isAlgClosed (W⁄K) hn0 P
-  let φ : Multiplicative (W⁄K).Point →* ((W⁄K).FunctionField ≃ₐ[K] (W⁄K).FunctionField) :=
-    { toFun := fun S => transEquiv W K (Multiplicative.toAdd S)
-      map_one' := by
-        change transEquiv W K 0 = 1
-        rw [transEquiv_zero]; rfl
-      map_mul' := fun S S' => by
-        change transEquiv W K (Multiplicative.toAdd S + Multiplicative.toAdd S') = _
-        rw [transEquiv_add]; rfl }
-  have hφ : Function.Injective φ := fun S S' h =>
-    Multiplicative.toAdd.injective (transEquiv_injective W K h)
-  let En : Subgroup (Multiplicative (W⁄K).Point) :=
-    AddSubgroup.toSubgroup (Submodule.torsionBy ℤ (W⁄K).Point (n : ℤ)).toAddSubgroup
-  have hmemEn : ∀ S, S ∈ En ↔ (n : ℤ) • Multiplicative.toAdd S = 0 := fun S => by
-    change Multiplicative.toAdd S ∈ (Submodule.torsionBy ℤ (W⁄K).Point (n : ℤ)).toAddSubgroup ↔ _
-    rw [Submodule.mem_toAddSubgroup, Submodule.mem_torsionBy_iff]
-  let H : Subgroup ((W⁄K).FunctionField ≃ₐ[K] (W⁄K).FunctionField) := En.map φ
-  have hmemH : ∀ σ, σ ∈ H ↔ ∃ S : (W⁄K).Point, (n : ℤ) • S = 0 ∧ transEquiv W K S = σ := by
-    intro σ
-    constructor
-    · rintro ⟨S, hS, rfl⟩
-      exact ⟨Multiplicative.toAdd S, (hmemEn S).mp hS, rfl⟩
-    · rintro ⟨S, hS, rfl⟩
-      exact ⟨Multiplicative.ofAdd S, (hmemEn _).mpr hS, rfl⟩
-  have hcardEn : Nat.card En = n ^ 2 := by
-    rw [← WeierstrassCurve.card_torsion_of_isAlgClosed W hnK]
-    exact Nat.card_congr (Equiv.subtypeEquiv Multiplicative.toAdd fun S =>
-      (hmemEn S).trans (Submodule.mem_torsionBy_iff (n : ℤ) (Multiplicative.toAdd S)).symm)
-  have hcardH : Nat.card H = n ^ 2 := by
-    rw [← hcardEn]
-    exact Subgroup.card_map_of_injective hφ
-  have : Finite H := Nat.finite_of_card_ne_zero
-      (by rw [hcardH]; exact pow_ne_zero _ (by exact_mod_cast hn0))
-  have : Fintype H := Fintype.ofFinite H
-  have hfix : Module.finrank (IntermediateField.fixedField H) (W⁄K).FunctionField = n ^ 2 := by
-    rw [show Module.finrank (IntermediateField.fixedField H) (W⁄K).FunctionField =
-        Module.finrank (FixedPoints.subfield H (W⁄K).FunctionField) (W⁄K).FunctionField from rfl,
-      FixedPoints.finrank_eq_card, Fintype.card_eq_nat_card, hcardH]
-  have hM : (mulPull W K (n : ℤ) hgood).fieldRange ≤ IntermediateField.fixedField H := by
-    rintro x ⟨h, rfl⟩
-    rw [IntermediateField.mem_fixedField_iff]
-    intro σ hσ
-    obtain ⟨S, hS, rfl⟩ := (hmemH σ).mp hσ
-    exact transEquiv_mulPull' W K hgood hS h
-  have hEq : (mulPull W K (n : ℤ) hgood).fieldRange = IntermediateField.fixedField H :=
-    IntermediateField.eq_of_le_of_finrank_le' hM (by rw [hfix]; exact hdeg)
+  have hmemH : ∀ σ, σ ∈ torsionTranslations (K := K) W (n : ℤ) ↔
+      ∃ S : (W⁄K).Point, (n : ℤ) • S = 0 ∧ transEquiv W K S = σ :=
+    mem_torsionTranslations_iff W _
+  have hEq := fieldRange_mulPull_eq_fixedField W hnK' hgood
   have hgM : g ∈ (mulPull W K (n : ℤ) hgood).fieldRange := by
     rw [hEq, IntermediateField.mem_fixedField_iff]
     intro σ hσ

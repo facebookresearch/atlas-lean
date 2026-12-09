@@ -106,6 +106,35 @@ private theorem wprep_changeOrigin_norm_le {𝕜 : Type*} [NontriviallyNormedFie
   rw [NNReal.coe_div, NNReal.coe_pow] at hleR
   exact hleR
 
+/-- Radius bookkeeping for arc integrals: if `H` has power series `p` on the ball of
+radius `r` about `(v₀, ζ₁)` with `s + s < r`, then `0 < p.radius` and `s + s < p.radius`;
+if moreover `‖circleMap c R θ - ζ₁‖ ≤ s` for all `θ ∈ uIcc θ₁ θ₂`, then
+`θ ↦ (0, circleMap c R θ - ζ₁)` maps `uIcc θ₁ θ₂` into `Metric.eball 0 p.radius`. -/
+private theorem wprep_arc_radius
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    {H : V × ℂ → ℂ} {p : FormalMultilinearSeries ℂ (V × ℂ) ℂ}
+    {v₀ : V} {ζ₁ : ℂ} {r : ℝ≥0∞}
+    (hH : HasFPowerSeriesOnBall H p (v₀, ζ₁) r)
+    {s : ℝ≥0} (hss : ((s + s : ℝ≥0) : ℝ≥0∞) < r)
+    {c : ℂ} {R : ℝ} {θ₁ θ₂ : ℝ}
+    (hcov : ∀ θ ∈ Set.uIcc θ₁ θ₂, ‖circleMap c R θ - ζ₁‖ ≤ (s : ℝ)) :
+    0 < p.radius ∧ (s : ℝ≥0∞) + (s : ℝ≥0∞) < p.radius ∧
+      Set.MapsTo (fun θ => ((0 : V), circleMap c R θ - ζ₁))
+        (Set.uIcc θ₁ θ₂) (Metric.eball (0 : V × ℂ) p.radius) := by
+  have hradius : (s : ℝ≥0∞) + (s : ℝ≥0∞) < p.radius := by
+    have h := lt_of_lt_of_le hss hH.r_le
+    rwa [ENNReal.coe_add] at h
+  refine ⟨hH.radius_pos, hradius, fun θ hθ => ?_⟩
+  have hyleR : ‖((0 : V), circleMap c R θ - ζ₁)‖ ≤ (s : ℝ) := by
+    simpa [Prod.norm_mk] using hcov θ hθ
+  have g2 : ‖((0 : V), circleMap c R θ - ζ₁)‖₊ ≤ s :=
+    NNReal.coe_le_coe.mpr hyleR
+  rw [mem_eball_zero_iff, eNorm_eq_nnNorm]
+  calc ((‖((0 : V), circleMap c R θ - ζ₁)‖₊ : ℝ≥0) : ℝ≥0∞)
+      ≤ ((s : ℝ≥0) : ℝ≥0∞) := ENNReal.coe_le_coe.mpr g2
+    _ ≤ (s : ℝ≥0∞) + (s : ℝ≥0∞) := le_add_of_nonneg_right zero_le
+    _ < p.radius := hradius
+
 /-- Term-by-term integration of a re-centered series along an arc. -/
 private theorem wprep_hasSum_arc_integral_changeOrigin
     {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
@@ -120,16 +149,7 @@ private theorem wprep_hasSum_arc_integral_changeOrigin
         deriv (circleMap c R) θ • ((p.changeOrigin ((0 : V), circleMap c R θ - ζ₁) k)
           fun _ => (h, (0 : ℂ))))
       (∫ θ in θ₁..θ₂, deriv (circleMap c R) θ • H (v₀ + h, circleMap c R θ)) := by
-  have hrad : (0:ℝ≥0∞) < p.radius :=
-    lt_of_le_of_lt zero_le (lt_of_lt_of_le hss hH.r_le)
-  have hs_lt_radius : ((s : ℝ≥0) : ℝ≥0∞) < p.radius := by
-    have h1 : ((s : ℝ≥0) : ℝ≥0∞) ≤ (((s + s : ℝ≥0))) := by
-      rw [ENNReal.coe_add]
-      exact le_add_of_nonneg_right zero_le
-    exact lt_of_le_of_lt h1 (lt_of_lt_of_le hss hH.r_le)
-  have hradius : (s : ℝ≥0∞) + (s : ℝ≥0∞) < p.radius := by
-    have h := lt_of_lt_of_le hss hH.r_le
-    rwa [ENNReal.coe_add] at h
+  obtain ⟨hrad, hradius, hmaps⟩ := wprep_arc_radius hH hss hcov
   obtain ⟨C, hC0, hC⟩ := wprep_changeOrigin_norm_le p hs0 hradius
   have hsR : (0:ℝ) < (s:ℝ) := by exact_mod_cast hs0
   have hqs : ‖h‖ / (s:ℝ) < 1 := by
@@ -138,15 +158,9 @@ private theorem wprep_hasSum_arc_integral_changeOrigin
   have hqs0 : 0 ≤ ‖h‖ / (s:ℝ) := div_nonneg (norm_nonneg _) hsR.le
   have hsumable : Summable fun n => |R| * C * (‖h‖ / (s:ℝ)) ^ n :=
     (summable_geometric_of_lt_one hqs0 hqs).mul_left _
-  have hderiv_cont : Continuous (fun θ => deriv (circleMap c R) θ) := by
-    have hfun : (fun θ => deriv (circleMap c R) θ)
-        = (fun θ => circleMap 0 R θ * Complex.I) :=
-      funext (fun θ => deriv_circleMap c R θ)
-    rw [hfun]
-    exact (continuous_circleMap 0 R).mul continuous_const
-  have hderiv : ∀ θ : ℝ, ‖deriv (circleMap c R) θ‖ = |R| := by
-    intro θ
-    rw [deriv_circleMap, norm_mul, norm_circleMap_zero, Complex.norm_I, mul_one]
+  have hderiv_cont : Continuous (fun θ => deriv (circleMap c R) θ) :=
+    (contDiff_circleMap c R).continuous_deriv le_rfl
+  have hderiv : ∀ θ : ℝ, ‖deriv (circleMap c R) θ‖ = |R| := fun θ => by simp
   refine intervalIntegral.hasSum_integral_of_dominated_convergence
     (fun k θ => |R| * C * (‖h‖ / (s:ℝ)) ^ k) ?_ ?_ ?_ ?_ ?_
   · -- measurability of each summand
@@ -158,17 +172,6 @@ private theorem wprep_hasSum_arc_integral_changeOrigin
         (Set.uIoc θ₁ θ₂) :=
       (continuous_const.prodMk
         ((continuous_circleMap c R).sub continuous_const)).continuousOn
-    have hmaps : Set.MapsTo (fun θ => ((0 : V), circleMap c R θ - ζ₁))
-        (Set.uIoc θ₁ θ₂) (Metric.eball (0 : V × ℂ) p.radius) := by
-      intro θ hθ
-      have hyleR : ‖((0 : V), circleMap c R θ - ζ₁)‖ ≤ (s : ℝ) := by
-        simpa [Prod.norm_mk] using hcov θ (Set.uIoc_subset_uIcc hθ)
-      have g2 : ‖((0 : V), circleMap c R θ - ζ₁)‖₊ ≤ s :=
-        NNReal.coe_le_coe.mpr hyleR
-      rw [mem_eball_zero_iff, enorm_eq_nnnorm]
-      calc ((‖((0 : V), circleMap c R θ - ζ₁)‖₊ : ℝ≥0) : ℝ≥0∞)
-          ≤ ((s : ℝ≥0) : ℝ≥0∞) := ENNReal.coe_le_coe.mpr g2
-        _ < p.radius := hs_lt_radius
     have hcoeff : ContinuousOn
         (fun θ => (p.changeOrigin ((0 : V), circleMap c R θ - ζ₁) n) fun _ => (h, (0 : ℂ)))
         (Set.uIoc θ₁ θ₂) := by
@@ -177,7 +180,7 @@ private theorem wprep_hasSum_arc_integral_changeOrigin
           (Metric.eball 0 p.radius) :=
         (ContinuousMultilinearMap.apply ℂ _ _ (fun _ => (h, (0 : ℂ)))).continuous.comp_continuousOn
           hseries
-      exact houter.comp hinner hmaps
+      exact houter.comp hinner (hmaps.mono_left Set.uIoc_subset_uIcc)
     have hcont : ContinuousOn
         (fun θ => deriv (circleMap c R) θ •
           ((p.changeOrigin ((0 : V), circleMap c R θ - ζ₁) n) fun _ => (h, (0 : ℂ))))
@@ -247,7 +250,7 @@ private theorem wprep_hasSum_arc_integral_changeOrigin
     have hmem : (h, (0 : ℂ)) ∈
         Metric.eball (0 : V × ℂ) (r - ‖((0 : V), circleMap c R θ - ζ₁)‖₊) := by
       have g1 : ‖(h, (0 : ℂ))‖₊ < s := by
-        rw [← NNReal.coe_lt_coe, coe_nnnorm, h10]
+        rw [← NNReal.coe_lt_coe, coe_nnNorm, h10]
         exact hh
       have g2 : ‖((0 : V), circleMap c R θ - ζ₁)‖₊ ≤ s :=
         NNReal.coe_le_coe.mpr hyle
@@ -260,7 +263,7 @@ private theorem wprep_hasSum_arc_integral_changeOrigin
       have g5 : ((‖(h, (0 : ℂ))‖₊ : ℝ≥0) : ℝ≥0∞) +
           ((‖((0 : V), circleMap c R θ - ζ₁)‖₊ : ℝ≥0) : ℝ≥0∞) < r :=
         lt_of_lt_of_le g4 (le_of_lt hss)
-      rw [mem_eball_zero_iff, enorm_eq_nnnorm, lt_tsub_iff_right]
+      rw [mem_eball_zero_iff, eNorm_eq_nnNorm, lt_tsub_iff_right]
       exact g5
     have hsum := hco.hasSum hmem
     have hcenter : (v₀, ζ₁) + ((0 : V), circleMap c R θ - ζ₁) + (h, 0)
@@ -280,42 +283,16 @@ private theorem wprep_analyticAt_arc_integral
     (hcov : ∀ θ ∈ Set.uIcc θ₁ θ₂, ‖circleMap c R θ - ζ₁‖ ≤ (s : ℝ)) :
     AnalyticAt ℂ (fun v => ∫ θ in θ₁..θ₂,
       deriv (circleMap c R) θ • H (v, circleMap c R θ)) v₀ := by
-  have hrad : (0:ℝ≥0∞) < p.radius :=
-    lt_of_le_of_lt zero_le (lt_of_lt_of_le hss hH.r_le)
-  have hradius : (s : ℝ≥0∞) + (s : ℝ≥0∞) < p.radius := by
-    have h := lt_of_lt_of_le hss hH.r_le
-    rwa [ENNReal.coe_add] at h
+  obtain ⟨hrad, hradius, hmaps⟩ := wprep_arc_radius hH hss hcov
   obtain ⟨C, hC0, hC⟩ := wprep_changeOrigin_norm_le p hs0 hradius
   have hsR : (0:ℝ) < (s:ℝ) := by exact_mod_cast hs0
-  have hderiv : ∀ θ : ℝ, ‖deriv (circleMap c R) θ‖ = |R| := by
-    intro θ
-    rw [deriv_circleMap, norm_mul, norm_circleMap_zero, Complex.norm_I, mul_one]
-  have hderiv_cont : Continuous (fun θ => deriv (circleMap c R) θ) := by
-    have hfun : (fun θ => deriv (circleMap c R) θ)
-        = (fun θ => circleMap 0 R θ * Complex.I) :=
-      funext (fun θ => deriv_circleMap c R θ)
-    rw [hfun]
-    exact (continuous_circleMap 0 R).mul continuous_const
+  have hderiv : ∀ θ : ℝ, ‖deriv (circleMap c R) θ‖ = |R| := fun θ => by simp
+  have hderiv_cont : Continuous (fun θ => deriv (circleMap c R) θ) :=
+    (contDiff_circleMap c R).continuous_deriv le_rfl
   have hinner : ContinuousOn (fun θ => ((0 : V), circleMap c R θ - ζ₁))
       (Set.uIcc θ₁ θ₂) :=
     (continuous_const.prodMk
       ((continuous_circleMap c R).sub continuous_const)).continuousOn
-  have hmaps : Set.MapsTo (fun θ => ((0 : V), circleMap c R θ - ζ₁))
-      (Set.uIcc θ₁ θ₂) (Metric.eball (0 : V × ℂ) p.radius) := by
-    intro θ hθ
-    have hyleR : ‖((0 : V), circleMap c R θ - ζ₁)‖ ≤ (s : ℝ) := by
-      simpa [Prod.norm_mk] using hcov θ hθ
-    have g2 : ‖((0 : V), circleMap c R θ - ζ₁)‖₊ ≤ s :=
-      NNReal.coe_le_coe.mpr hyleR
-    have hs_lt : ((s : ℝ≥0) : ℝ≥0∞) < p.radius := by
-      have h1 : ((s : ℝ≥0) : ℝ≥0∞) ≤ (((s + s : ℝ≥0))) := by
-        rw [ENNReal.coe_add]
-        exact le_add_of_nonneg_right zero_le
-      exact lt_of_le_of_lt h1 (lt_of_lt_of_le hss hH.r_le)
-    rw [mem_eball_zero_iff, enorm_eq_nnnorm]
-    calc ((‖((0 : V), circleMap c R θ - ζ₁)‖₊ : ℝ≥0) : ℝ≥0∞)
-        ≤ ((s : ℝ≥0) : ℝ≥0∞) := ENNReal.coe_le_coe.mpr g2
-      _ < p.radius := hs_lt
   set Q : FormalMultilinearSeries ℂ V ℂ := fun k =>
     ∫ θ in θ₁..θ₂, deriv (circleMap c R) θ •
       ((p.changeOrigin ((0 : V), circleMap c R θ - ζ₁) k).compContinuousLinearMap
@@ -415,7 +392,7 @@ private theorem wprep_analyticAt_arc_integral
   have hHB : HasFPowerSeriesOnBall (fun v => ∫ θ in θ₁..θ₂,
       deriv (circleMap c R) θ • H (v, circleMap c R θ)) Q v₀ ↑s := by
     refine ⟨hrad_Q, by exact_mod_cast hs0, fun {y} hy => ?_⟩
-    rw [mem_eball_zero_iff, enorm_eq_nnnorm] at hy
+    rw [mem_eball_zero_iff, eNorm_eq_nnNorm] at hy
     have hyR : ‖y‖ < (s:ℝ) := by
       have h2 : ‖y‖₊ < s := by exact_mod_cast hy
       exact_mod_cast h2
@@ -502,12 +479,8 @@ private theorem wprep_analyticAt_circleIntegral
     rw [div_lt_iff₀ hnR]
     have h2 := (div_lt_iff₀ hδ0).mp hn
     linarith
-  have hder : Continuous fun θ => deriv (circleMap c R) θ := by
-    have hfun : (fun θ => deriv (circleMap c R) θ)
-        = (fun θ => circleMap 0 R θ * Complex.I) :=
-      funext (fun θ => deriv_circleMap c R θ)
-    rw [hfun]
-    exact (continuous_circleMap 0 R).mul continuous_const
+  have hder : Continuous fun θ => deriv (circleMap c R) θ :=
+    (contDiff_circleMap c R).continuous_deriv le_rfl
   have hAk : ∀ k ∈ Finset.range n, AnalyticAt ℂ (fun v =>
       ∫ θ in t k..t (k + 1), deriv (circleMap c R) θ • H (v, circleMap c R θ)) v₀ := by
     intro k hk
@@ -592,10 +565,8 @@ private theorem wprep_circleIntegral_pow_ratio_eq_zero
   have hF : DifferentiableOn ℂ (fun ζ => g ζ * ζ ^ (k - n))
       (Metric.closedBall 0 ρ) :=
     hg.mul (differentiableOn_pow _)
-  have hne : ∀ ζ ∈ Metric.sphere (0 : ℂ) ρ, ζ ≠ 0 := by
-    intro ζ hζ hcon
-    rw [mem_sphere_zero_iff_norm, hcon, norm_zero] at hζ
-    linarith
+  have hne : ∀ ζ ∈ Metric.sphere (0 : ℂ) ρ, ζ ≠ 0 :=
+    fun ζ hζ => ne_zero_of_mem_sphere hρ.ne' ⟨ζ, hζ⟩
   have hEq : Set.EqOn (fun ζ => g ζ * ζ ^ k / ζ ^ n)
       (fun ζ => g ζ * ζ ^ (k - n)) (Metric.sphere (0 : ℂ) ρ) := by
     intro ζ hζ
@@ -613,10 +584,8 @@ private theorem wprep_circleIntegral_pow_ratio_eq_two_pi_I
     (∮ ζ in C((0 : ℂ), ρ), g ζ * ζ ^ k / ζ ^ n) = 2 * Real.pi * Complex.I * g 0 := by
   have hρ0 : (0 : ℝ) ≤ ρ := hρ.le
   have hw : (0 : ℂ) ∈ Metric.ball (0 : ℂ) ρ := Metric.mem_ball_self hρ
-  have hne : ∀ ζ ∈ Metric.sphere (0 : ℂ) ρ, ζ ≠ 0 := by
-    intro ζ hζ hcon
-    rw [mem_sphere_zero_iff_norm, hcon, norm_zero] at hζ
-    linarith
+  have hne : ∀ ζ ∈ Metric.sphere (0 : ℂ) ρ, ζ ≠ 0 :=
+    fun ζ hζ => ne_zero_of_mem_sphere hρ.ne' ⟨ζ, hζ⟩
   have hEq : Set.EqOn (fun ζ => g ζ * ζ ^ k / ζ ^ n)
       (fun ζ => (ζ - 0)⁻¹ • g ζ) (Metric.sphere (0 : ℂ) ρ) := by
     intro ζ hζ
@@ -1054,10 +1023,8 @@ private theorem wprep_monic_ne_zero_eventually
       · exact (continuous_apply j).comp continuous_fst
       · change Continuous ((Prod.snd : (Fin d → ℂ) × ℂ → ℂ) ^ (j : ℕ))
         exact continuous_snd.pow (j : ℕ)
-  have hne : ∀ ζ₀ ∈ Metric.sphere (0 : ℂ) ρ, ζ₀ ≠ 0 := by
-    intro ζ₀ hζ₀ hcon
-    rw [mem_sphere_zero_iff_norm, hcon, norm_zero] at hζ₀
-    linarith
+  have hne : ∀ ζ₀ ∈ Metric.sphere (0 : ℂ) ρ, ζ₀ ≠ 0 :=
+    fun ζ₀ hζ₀ => ne_zero_of_mem_sphere hρ.ne' ⟨ζ₀, hζ₀⟩
   have hpt : ∀ ζ₀ ∈ Metric.sphere (0 : ℂ) ρ,
       ∀ᶠ p in 𝓝 ((0 : Fin d → ℂ), ζ₀),
         p.2 ^ d + ∑ j : Fin d, p.1 j * p.2 ^ (j : ℕ) ≠ 0 := by
@@ -1084,16 +1051,11 @@ private theorem wprep_analyticAt_moment
       (p.2 ^ d + ∑ j : Fin d, p.1.2 j * p.2 ^ (j : ℕ)))
     (0, 0) 0 ρ hρ ?_
   intro ζ₀ hζ₀
-  have hζ0 : ζ₀ ≠ 0 := by
-    intro hcon
-    rw [mem_sphere_zero_iff_norm, hcon, norm_zero] at hζ₀
-    linarith
-  have hnorm : ‖ζ₀‖ = ρ := mem_sphere_zero_iff_norm.mp hζ₀
-  have hmem : ((0 : E), ζ₀) ∈ Metric.ball (0 : E × ℂ) r := by
-    rw [Metric.mem_ball, dist_zero_right, Prod.norm_mk, norm_zero,
-      max_eq_right (norm_nonneg _), hnorm]
-    exact hρr
-  have hf_at : AnalyticAt ℂ f ((0 : E), ζ₀) := hfball _ hmem
+  have hζ0 : ζ₀ ≠ 0 := ne_zero_of_mem_sphere hρ.ne' ⟨ζ₀, hζ₀⟩
+  have hf_at : AnalyticAt ℂ f ((0 : E), ζ₀) := by
+    apply hfball
+    change dist ((0 : E), ζ₀) ((0 : E), (0 : ℂ)) < r
+    simpa only [dist_prod_same_left] using Metric.mem_ball.mp (Metric.sphere_subset_ball hρr hζ₀)
   have hden : (ζ₀ ^ d + ∑ j : Fin d, ((0, 0) : E × (Fin d → ℂ)).2 j * ζ₀ ^ (j : ℕ))
       ≠ 0 := by
     simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
@@ -1124,16 +1086,11 @@ private theorem wprep_analyticAt_quotient
       ((p.2 ^ d + ∑ j : Fin d, p.1.1.2 j * p.2 ^ (j : ℕ)) * (p.2 - p.1.2)))
     ((0, 0), 0) 0 ρ hρ ?_
   intro ζ₀ hζ₀
-  have hζ0 : ζ₀ ≠ 0 := by
-    intro hcon
-    rw [mem_sphere_zero_iff_norm, hcon, norm_zero] at hζ₀
-    linarith
-  have hnorm : ‖ζ₀‖ = ρ := mem_sphere_zero_iff_norm.mp hζ₀
-  have hmem : ((0 : E), ζ₀) ∈ Metric.ball (0 : E × ℂ) r := by
-    rw [Metric.mem_ball, dist_zero_right, Prod.norm_mk, norm_zero,
-      max_eq_right (norm_nonneg _), hnorm]
-    exact hρr
-  have hf_at : AnalyticAt ℂ f ((0 : E), ζ₀) := hfball _ hmem
+  have hζ0 : ζ₀ ≠ 0 := ne_zero_of_mem_sphere hρ.ne' ⟨ζ₀, hζ₀⟩
+  have hf_at : AnalyticAt ℂ f ((0 : E), ζ₀) := by
+    apply hfball
+    change dist ((0 : E), ζ₀) ((0 : E), (0 : ℂ)) < r
+    simpa only [dist_prod_same_left] using Metric.mem_ball.mp (Metric.sphere_subset_ball hρr hζ₀)
   have hden : ((ζ₀ ^ d + ∑ j : Fin d, ((0, 0) : E × (Fin d → ℂ)).2 j * ζ₀ ^ (j : ℕ))
       * (ζ₀ - (((0, 0), 0) : (E × (Fin d → ℂ)) × ℂ).2)) ≠ 0 := by
     simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero, sub_zero]
@@ -1173,16 +1130,11 @@ private theorem wprep_analyticAt_moment_line
       (q.2 ^ d * (q.2 ^ d + ∑ j : Fin d, (q.1 • α) j * q.2 ^ (j : ℕ))))
     0 0 ρ hρ ?_
   intro ζ₀ hζ₀
-  have hζ0 : ζ₀ ≠ 0 := by
-    intro hcon
-    rw [mem_sphere_zero_iff_norm, hcon, norm_zero] at hζ₀
-    linarith
-  have hnorm : ‖ζ₀‖ = ρ := mem_sphere_zero_iff_norm.mp hζ₀
-  have hmem : ((0 : E), ζ₀) ∈ Metric.ball (0 : E × ℂ) r := by
-    rw [Metric.mem_ball, dist_zero_right, Prod.norm_mk, norm_zero,
-      max_eq_right (norm_nonneg _), hnorm]
-    exact hρr
-  have hf_at : AnalyticAt ℂ f ((0 : E), ζ₀) := hfball _ hmem
+  have hζ0 : ζ₀ ≠ 0 := ne_zero_of_mem_sphere hρ.ne' ⟨ζ₀, hζ₀⟩
+  have hf_at : AnalyticAt ℂ f ((0 : E), ζ₀) := by
+    apply hfball
+    change dist ((0 : E), ζ₀) ((0 : E), (0 : ℂ)) < r
+    simpa only [dist_prod_same_left] using Metric.mem_ball.mp (Metric.sphere_subset_ball hρr hζ₀)
   have hden : (ζ₀ ^ d * (ζ₀ ^ d + ∑ j : Fin d, ((0 : ℂ) • α) j * ζ₀ ^ (j : ℕ)))
       ≠ 0 := by
     simp only [Pi.smul_apply, smul_eq_mul, zero_mul, Finset.sum_const_zero, add_zero]
@@ -1242,10 +1194,7 @@ private theorem wprep_quotient_base
     intro ζ hζ
     have hmem : ζ ∈ Metric.closedBall (0 : ℂ) ρ :=
       Metric.sphere_subset_closedBall hζ
-    have hζ0 : ζ ≠ 0 := by
-      intro hcon
-      rw [mem_sphere_zero_iff_norm, hcon, norm_zero] at hζ
-      linarith
+    have hζ0 : ζ ≠ 0 := ne_zero_of_mem_sphere hρ.ne' ⟨ζ, hζ⟩
     have hpow : ζ ^ d ≠ 0 := pow_ne_zero _ hζ0
     change f (0, ζ) / (ζ ^ d * ζ) = g ζ * ζ ^ 0 / ζ ^ 1
     rw [hfg ζ hmem]
@@ -1323,10 +1272,7 @@ private theorem wprep_moment_line_value_zero
       ζ ^ d + ∑ j : Fin d, (0 : Fin d → ℂ) j * ζ ^ (j : ℕ) ≠ 0 := by
     intro ζ hζ
     simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
-    apply pow_ne_zero _ _
-    intro hcon
-    rw [mem_sphere_zero_iff_norm, hcon, norm_zero] at hζ
-    linarith
+    exact pow_ne_zero _ (ne_zero_of_mem_sphere hρ.ne' ⟨ζ, hζ⟩)
   have hint : ∀ j : Fin d, CircleIntegrable
       (fun ζ => α j * (g ζ * ζ ^ ((m : ℕ) + (j : ℕ)) / ζ ^ d)) 0 ρ := by
     intro j
@@ -1353,11 +1299,7 @@ private theorem wprep_moment_line_value_zero
     intro ζ hζ
     have hmem : ζ ∈ Metric.closedBall (0 : ℂ) ρ :=
       Metric.sphere_subset_closedBall hζ
-    have hζd : ζ ^ d ≠ 0 := by
-      apply pow_ne_zero _ _
-      intro hcon
-      rw [mem_sphere_zero_iff_norm, hcon, norm_zero] at hζ
-      linarith
+    have hζd : ζ ^ d ≠ 0 := pow_ne_zero _ (ne_zero_of_mem_sphere hρ.ne' ⟨ζ, hζ⟩)
     have hP0 : ζ ^ d + ∑ j : Fin d, ((0 : ℂ) • α) j * ζ ^ (j : ℕ) = ζ ^ d := by
       simp only [Pi.smul_apply, smul_eq_mul, zero_mul, Finset.sum_const_zero,
         add_zero]
@@ -1406,10 +1348,7 @@ private theorem wprep_moment_line_eventuallyEq
       ζ ^ d + ∑ j : Fin d, (0 : Fin d → ℂ) j * ζ ^ (j : ℕ) ≠ 0 := by
     intro ζ hζ
     simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero]
-    apply pow_ne_zero _ _
-    intro hcon
-    rw [mem_sphere_zero_iff_norm, hcon, norm_zero] at hζ
-    linarith
+    exact pow_ne_zero _ (ne_zero_of_mem_sphere hρ.ne' ⟨ζ, hζ⟩)
   have hA : CircleIntegrable
       (fun ζ => f ((0 : E), ζ) * ζ ^ (m : ℕ) /
         (ζ ^ d + ∑ j : Fin d, (t • α) j * ζ ^ (j : ℕ))) 0 ρ :=
@@ -1431,11 +1370,7 @@ private theorem wprep_moment_line_eventuallyEq
   rw [smul_eq_mul, ← circleIntegral.integral_const_mul, ← hsub]
   apply circleIntegral.integral_congr hρ.le
   intro ζ hζ
-  have hζd : ζ ^ d ≠ 0 := by
-    apply pow_ne_zero _ _
-    intro hcon
-    rw [mem_sphere_zero_iff_norm, hcon, norm_zero] at hζ
-    linarith
+  have hζd : ζ ^ d ≠ 0 := pow_ne_zero _ (ne_zero_of_mem_sphere hρ.ne' ⟨ζ, hζ⟩)
   exact wprep_moment_pointwise d α t ζ hζd (ht ζ hζ) _ _
 
 /-- Derivative of the moment map along a line through the base point. -/
@@ -1646,7 +1581,7 @@ private theorem wprep_implicit
         (fun x : E × (Fin d → ℂ) => fun m : Fin d =>
           ∮ ζ in C((0 : ℂ), ρ), f (x.1, ζ) * ζ ^ (m : ℕ) /
             (ζ ^ d + ∑ j : Fin d, x.2 j * ζ ^ (j : ℕ))) (z, ψ z) = 0 := by
-  have := FiniteDimensional.complete ℂ E
+  have := FiniteDimensional.completeSpace ℂ E
   have hG : AnalyticAt ℂ (fun x : E × (Fin d → ℂ) => fun m : Fin d =>
       ∮ ζ in C((0 : ℂ), ρ), f (x.1, ζ) * ζ ^ (m : ℕ) /
         (ζ ^ d + ∑ j : Fin d, x.2 j * ζ ^ (j : ℕ))) (0, 0) :=

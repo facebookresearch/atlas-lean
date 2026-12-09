@@ -22,3 +22,24 @@
 - [Value for `x ≥ 1`](mellin-inv-inv-sub-pow-of-one-le.md)
 - [Independence of the line](mellin-inv-inv-sub-pow-indep.md)
 - [Inverse Mellin transform of `(s − a)^{−m}`](mellin-inv-inv-sub-pow.md)
+
+## Mellin Inverse Power Of Linear Convex
+
+- [The inverse Mellin transform of `(s - a)^{-m}` is nonnegative, and for `a ≥ 0` decreasing and convex](mellin-inv-inv-sub-pow-nonneg-antitone-o.md)
+
+## Inverse Mellin transforms of products of transforms of positive measures
+
+- [Of Real prod cpow](of-real-prod-cpow.md)
+- [Inverse Mellin transforms of products of transforms of positive measures](mellin-inv-prod-transform-inv-sub-pow.md)
+
+## Comparison of inverse Mellin transforms for comparable measures
+
+- [Comparison of inverse Mellin transforms for comparable measures](mellin-inv-prod-transform-le-of-integrat.md)
+
+## Comparing the squares with a continuous measure
+
+- [Comparing the squares with a continuous measure](squares-measure-comparison.md)
+
+## Reduction of the product formula to one measure
+
+- [Reduction of the product formula to one measure](mellin-inv-prod-transform-eq-integral-on.md)

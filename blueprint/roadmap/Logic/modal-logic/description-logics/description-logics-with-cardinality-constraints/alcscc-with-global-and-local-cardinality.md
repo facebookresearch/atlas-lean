@@ -10,17 +10,14 @@ $\mathcal{ALCSCC}^{++}$ extends the description logic $\mathcal{ALC}$ with const
 
 **Queries.** A Boolean conjunctive query (CQ) is a finite set of atoms $r(x,y)$ and $C(z)$ over variables; $\mathcal{I} \models q$ if some map of the variables into $\Delta^{\mathcal{I}}$ satisfies every atom. A knowledge base *finitely entails* $q$ if every finite model of it satisfies $q$; since $\mathcal{ALCSCC}^{++}$ has only finite interpretations, its entailment is finite entailment.
 
-## Depends on
-
-- [ALC syntax, semantics and reasoning tasks](../../alc-syntax-semantics-and-reasoning-tasks.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Global cardinality constraints such as $|A| = |B|$ and local ones such as "an element has as many $r$-successors as $s$-successors" are both expressible, and $\mathcal{ALCSCC}^{++}$ concepts can express $\mathcal{ALC}$ ECBoxes and $\mathcal{ALCSCC}$ TBoxes (Proposition 4). Concept satisfiability in $\mathcal{ALCSCC}^{++}$ is NEXPTIME-complete, and conjunctive query entailment is decidable for the weaker logic $\mathcal{ALCSCC}$, whose constraints are local only.
+
+Statement prerequisites:
+
+- [Concept](../../alc-description-logic/concept.md)
+- [Interpretation](../../alc-description-logic/interpretation.md)
 
 ## Sources
 

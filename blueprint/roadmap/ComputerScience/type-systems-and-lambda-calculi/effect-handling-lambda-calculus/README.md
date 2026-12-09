@@ -42,3 +42,7 @@
 - [Instantiating the bound variable of a packaged term](inst-t.md)
 - [Weakening a packaged term](wk-t.md)
 - [The effect-handler calculus has the structural properties](structural-typing.md)
+
+Handlers of free models for exceptions, state and nondeterminism satisfy the corresponding run laws.
+
+- [Free-model handlers: exceptions, state run laws, explicit nondeterminism](free-model-handlers-exceptions-state-run-laws-ex/README.md)

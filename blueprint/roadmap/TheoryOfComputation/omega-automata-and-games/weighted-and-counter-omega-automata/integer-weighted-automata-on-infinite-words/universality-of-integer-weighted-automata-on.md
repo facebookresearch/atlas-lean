@@ -2,16 +2,18 @@
 
 No algorithm decides whether an integer weighted automaton accepts every infinite word, where a word is accepted when some run has a prefix of total weight zero ending in a final state; the same holds under reverse acceptance.
 
-**Theorem (Halava, Harju, Niskanen and Potapov).** For [integer weighted automata on infinite words](integer-weighted-automata-on-infinite-words.md):
-1. it is undecidable whether $L(\mathcal A)=A^\omega$;
+**Theorem (Halava, Harju, Niskanen and Potapov).** For [integer weighted automata on infinite words](integer-weighted-automata-on-infinite-words.md) that are finite and complete as in the source (finitely many states, a finite alphabet, and at least one transition from every state on every letter):
+1. it is undecidable whether $L(\mathcal A)=A^\omega$ ([universality](is-universal.md));
 2. equivalently, it is undecidable whether some infinite word has no run with a prefix of weight zero ending in a final state, that is, whether $L(\mathcal A)\neq A^\omega$;
-3. it is undecidable whether $L_R(\mathcal A)=A^\omega$ under reverse acceptance.
+3. it is undecidable whether $L_R(\mathcal A)=A^\omega$ under [reverse acceptance](reverse-language.md).
 
 Item 2 is the complement of item 1. The source's Corollary 3 states it without the final-state condition, which changes the problem: an automaton whose only state is not final, with weight-$0$ self-loops, accepts no word, yet every run has prefixes of weight zero.
 
 ## Depends on
 
 - [Integer weighted automata on infinite words](integer-weighted-automata-on-infinite-words.md)
+- [Universality](is-universal.md)
+- [Reverse acceptance](reverse-language.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

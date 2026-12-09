@@ -1,10 +1,10 @@
 # Testing and runtime verification
 
 - [Safety and co-safety properties are monitorable](safety-and-co-safety-properties-are-monitorable.md)
+- [Bounded-exhaustive checking](bounded-exhaustive-checking/README.md)
 
 - [Subsumption between control-flow coverage criteria](subsumption-between-control-flow-coverage.md)
 - [Characterization sets of finite-state machines](characterization-sets-of-minimal-finite-state.md)
-- [Sized enumerators and bounded exhaustive property testing](sized-enumerators-and-bounded-exhaustive.md)
 - [Substitution lemma for arithmetic expressions](substitution-lemma-for-arithmetic-expressions.md)
 - [Substitution lemma for Boolean expressions](substitution-lemma-for-boolean-expressions.md)
 - [Counted executions erase to big-step executions](counted-executions-erase-to-big-step-executions.md)
@@ -33,3 +33,16 @@
 - [Length run Out](length-run-out.md)
 - [Conforms of passes](conforms-of-passes.md)
 - [M Complete iff forall in Fault Domain](m-complete-iff-forall-in-fault-domain.md)
+- [Satisfiability of data-free nfer specifications is undecidable](satisfiability-of-data-free-nfer-undecidable.md)
+- [Supervisory control of discrete-event systems](supervisory-control-of-discrete-event-systems/README.md)
+- [Test Case](test-case.md)
+- [Step](step.md)
+- [Passes](passes.md)
+- [After Set](after-set.md)
+- [Generated](generated.md)
+- [Generated From](generated-from.md)
+- [Passes pass](passes-pass.md)
+- [Generated From pass](generated-from-pass.md)
+- [Generated step closure](generated-step-closure.md)
+- [Not generated fail](not-generated-fail.md)
+- [Ioco tests sound](ioco-tests-sound.md)
