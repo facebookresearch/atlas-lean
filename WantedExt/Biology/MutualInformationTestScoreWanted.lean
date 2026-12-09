@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.InformationTheory.ConditionalEntropy
 public import MathlibExt.Probability.Distributions.ChiSquare
+public import MathlibExt.Probability.Quantile
 public import Mathlib.Probability.Distributions.Uniform
 
 @[expose] public section
@@ -68,7 +69,9 @@ noncomputable def delayedMutualInformation {n m d : ℕ} {r : Fin n → ℕ} {N 
   Real.log 2 * (InformationTheory.measureMutualInformation
     ⟨(alignedLaw D parents i).toMeasure, inferInstance⟩).toReal
 
-/-- The finite-joint-law prerequisite computes the delayed information from actual marginals. -/
+/-- The delayed mutual information equals `log 2 * (H(X) + H(Pa) - H(X, Pa))`, where `H` is Shannon
+entropy in bits and `X`, `Pa` and `(X, Pa)` have the target marginal, the parent marginal and the
+aligned empirical joint law `alignedLaw D parents i`. -/
 theorem delayedMutualInformation_eq_entropy {n m d : ℕ} {r : Fin n → ℕ} {N : Fin m → ℕ}
     [Nonempty (AlignedSample N d)]
     (D : (l : Fin m) → Fin (N l) → (i : Fin n) → Fin (r i))
@@ -81,12 +84,9 @@ theorem delayedMutualInformation_eq_entropy {n m d : ℕ} {r : Fin n → ℕ} {N
     ENNReal.toReal_ofReal (sub_nonneg.mpr
       (InformationTheory.shannonEntropy_le_add (alignedLaw D parents i)))]
 
-/-- The lower `α`-quantile of the chi-square measure. At zero degrees the repository measure
-is zero, and the empty-set infimum convention supplies the value zero. -/
-noncomputable def chiSquareQuantile (α : ℝ) (degrees : ℕ) : ℝ :=
-  sInf {x : ℝ | α ≤ (ProbabilityTheory.chiSquareMeasure degrees).real (Set.Iic x)}
-
-/-- Degrees of freedom of the next parent in an enumeration of the parent set. -/
+/-- Degrees of freedom of the parent at position `j` (counting from `0`) of the enumeration `σ i` of
+the parent set of gene `i`: `(r i - 1) * (r g - 1) * ∏_{a < j} r g_a`, where `g` and `g_a` are the
+genes of the parents at positions `j` and `a`; at `j = 0` the product is empty. -/
 def parentDegrees {n d : ℕ} (r : Fin n → ℕ)
     (parents : Fin n → Finset (DelayedGene n d))
     (σ : (i : Fin n) → Fin (parents i).card ≃ parents i)
@@ -119,12 +119,14 @@ public def_wanted mitScore {n m d : ℕ} (r : Fin n → ℕ) (N : Fin m → ℕ)
     (hσ : ∀ i j a, j ≤ a → r (σ i a).1.1 ≤ r (σ i j).1.1) :
     {result : (Fin n → ℝ) × ℝ //
       Fintype.card (AlignedSample N d) = (∑ l, N l) - m * d ∧
-      (∀ i, result.1 i = ∑ j, chiSquareQuantile α (parentDegrees r parents σ i j)) ∧
+      (∀ i, result.1 i = ∑ j, ProbabilityTheory.cdfQuantile
+        (ProbabilityTheory.chiSquareMeasure (parentDegrees r parents σ i j)) α) ∧
       result.2 = ∑ i ∈ Finset.univ.filter (fun i => (parents i).Nonempty),
         (2 * (Fintype.card (AlignedSample N d) : ℝ) *
           delayedMutualInformation D parents i - result.1 i) ∧
       (∀ k : ℕ, (∀ i, r i = k) → ∀ i,
         result.1 i = ∑ j ∈ Finset.range (parents i).card,
-          chiSquareQuantile α ((k - 1) ^ 2 * k ^ j))}
+          ProbabilityTheory.cdfQuantile
+            (ProbabilityTheory.chiSquareMeasure ((k - 1) ^ 2 * k ^ j)) α)}
 
 end WantedExt.Biology.MutualInformationTestScoreWanted
