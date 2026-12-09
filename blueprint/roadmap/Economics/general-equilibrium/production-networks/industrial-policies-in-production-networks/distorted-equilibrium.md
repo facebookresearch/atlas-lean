@@ -23,14 +23,6 @@ A *distorted equilibrium* consists of prices $P_i$, a wage $W > 0$, and allocati
 
 The last clause of condition 4 follows from the others: unit cost equals price, so $P_iQ_i = \sum_j(1 + \chi_{ij})P_jM_{ij} + WL_i$. Summing over $i$ and using $\sum_jP_jQ_j = Y + \sum_{i,j}P_jM_{ij}$ gives it.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - E. Liu, "Industrial policies in production networks", *The Quarterly Journal of Economics* 134(4):1883–1948, 2019, <https://doi.org/10.1093/qje/qjz024>: Section II, equations (2)–(4) and Definition 1 (pp. 1889–1892); Section II.C (p. 1893) and Definition 2 (p. 1894); Section IV, the input-output demand matrix (p. 1908).
