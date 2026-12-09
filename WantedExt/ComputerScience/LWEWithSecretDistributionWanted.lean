@@ -18,10 +18,10 @@ public import CSLibExt.ComputerScience.LWEWithSecretDistribution
 /-!
 # LWE with a prescribed secret distribution
 
-The secret law is arbitrary; only the matrix, secret and error draws are independent.
-The integer examples are defined in `CSLibExt.ComputerScience.LWEWithSecretDistribution`.
-Search and decision use the experiments of the existing LWE framework.
-Specializing to a uniform secret gives its games underlying `DecisionLWE`.
+The model, its examples and the proved `lweWithSecretDistribution` live in
+`CSLibExt.ComputerScience.LWEWithSecretDistribution`, which this module re-exports. This module
+defines only the search success probability `secretSearchAdvantage` and the decision advantage
+`secretAdvantage` for a prescribed secret law.
 -/
 
 @[expose] public section
@@ -29,10 +29,6 @@ Specializing to a uniform secret gives its games underlying `DecisionLWE`.
 namespace Cslib.Crypto.PublicKey.Assumptions.RestrictedSecret
 
 open Cslib.Crypto.Framework
-open Cslib.Crypto.PublicKey.Lattice (centeredBinomial)
-open Cslib.Probability.PMF (uniformOfFintype uniformOfFinset)
-open MeasureTheory ProbabilityTheory
-open scoped Matrix NNReal ENNReal
 
 /-- Search success probability. -/
 noncomputable def secretSearchAdvantage {n m q : ℕ} [NeZero q]
