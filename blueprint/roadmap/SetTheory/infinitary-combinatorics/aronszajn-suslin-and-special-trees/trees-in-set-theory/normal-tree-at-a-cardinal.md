@@ -1,26 +1,8 @@
 # Normal tree at a cardinal
 
-Let κ be a cardinal and (α,≤) a well-founded partial order; for x∈α let rank(x) denote the rank
-of x in the well-founded relation <. α is a *normal tree at κ* if:
+Let $\kappa$ be a cardinal and $(T, \le)$ a partial order whose strict order $<$ is well-founded; write $\operatorname{rank}(x)$ for the rank of $x \in T$ in $<$ and $\operatorname{Lev}_a(T)$ for the [$a$-th level](level-of-a-well-founded-partial-order.md). Then $T$ is a *normal tree at $\kappa$* if:
 
-\begin{enumerate}
-  \item $\alpha$ is a tree at $\kappa$, i.e.
-  \begin{itemize}
-    \item $\forall x\in\alpha$, $\{y \mid y\lt x\}$ is a chain,
-    \item $\forall x\in\alpha,\ \exists a\lt \kappa.\mathrm{ord},\ x\in\mathrm{level}_\alpha(a)$,
-    \item $\forall a\lt \kappa.\mathrm{ord},\ \mathrm{level}_\alpha(a)\neq\emptyset$
-          and $|\mathrm{level}_\alpha(a)|\lt \kappa$;
-  \end{itemize}
-  \item $\alpha$ has a root: $\exists r\in\alpha\ \forall x\in\alpha,\ r\le x$;
-  \item every node can be extended to any higher level below $\kappa$:
-  \[
-    \forall x\in\alpha\ \forall b\lt \kappa.\mathrm{ord}\;
-    \bigl(\operatorname{rank}(x)\lt b \to
-    \exists y\in\alpha\ (x\lt y \land \operatorname{rank}(y)=b)\bigr);
-  \]
-  \item every node splits:
-  \[
-    \forall x\in\alpha\ \exists y,z\in\alpha\;
-    \bigl(x\lt y \land x\lt z \land y\not\le z \land z\not\le y\bigr).
-  \]
-\end{enumerate}
+1. $T$ is a [tree at $\kappa$](tree-at-a-cardinal.md): for every $x \in T$ the set $\{y \in T : y < x\}$ is a chain; every $x \in T$ lies in $\operatorname{Lev}_a(T)$ for some ordinal $a$ less than the initial ordinal of $\kappa$; and for every such ordinal $a$ the level $\operatorname{Lev}_a(T)$ is nonempty and has cardinality less than $\kappa$;
+2. $T$ has a root: there is $r \in T$ with $r \le x$ for every $x \in T$;
+3. every node has extensions on every higher level below $\kappa$: for every $x \in T$ and every ordinal $b$ with $\operatorname{rank}(x) < b$ and $b$ less than the initial ordinal of $\kappa$, there is $y \in T$ with $x < y$ and $\operatorname{rank}(y) = b$;
+4. every node splits: for every $x \in T$ there are $y, z \in T$ with $x < y$, $x < z$, $y \not\le z$ and $z \not\le y$.

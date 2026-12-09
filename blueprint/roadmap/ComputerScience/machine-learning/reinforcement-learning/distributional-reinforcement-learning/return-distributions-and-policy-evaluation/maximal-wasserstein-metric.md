@@ -2,13 +2,13 @@
 
 For $1 \le p < \infty$, the maximal $p$-Wasserstein metric between two return-distribution functions is the largest $p$-Wasserstein distance between their components over all state–action pairs.
 
-Let $1 \le p < \infty$ and let $W_p$ be the [Wasserstein distance of order $p$](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md) on Borel probability measures on $\mathbb{R}$ with the metric $|s - t|$. For [return-distribution functions](../return-distributions-and-policy-evaluation/return-distribution-function.md) $\eta, \mu \in \mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ define
+Let $\mathcal{X}$ and $\mathcal{A}$ be finite nonempty sets, let $1 \le p < \infty$, and let $W_p$ be the [Wasserstein distance of order $p$](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md) on Borel probability measures on $\mathbb{R}$ with the metric $|s - t|$. For [return-distribution functions](../return-distributions-and-policy-evaluation/return-distribution-function.md) $\eta, \mu \in \mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ define
 
 $$\bar d_p(\eta, \mu) = \max_{(x,a) \in \mathcal{X} \times \mathcal{A}} W_p\bigl(\eta^{(x,a)}, \mu^{(x,a)}\bigr) \in [0, \infty],$$
 
-a maximum because $\mathcal{X} \times \mathcal{A}$ is finite. On $\mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, $\bar d_p$ is a metric with finite values; on all of $\mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ it is an extended metric.
+a maximum because $\mathcal{X} \times \mathcal{A}$ is finite and nonempty. On $\mathscr{P}_p(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$, $\bar d_p$ is a metric with finite values; on all of $\mathscr{P}(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ it is an extended metric.
 
-Only finite exponents are covered. Bellemare, Dabney and Munos also allow $p = \infty$, with $d_\infty$ the essential supremum of $|U - V|$ minimized over couplings; that case is outside these pages, whose Wasserstein distance is defined for real exponents. Bellemare, Dabney and Munos also state, without proof, that $W_p$ on $\mathbb{R}$ is attained by the quantile coupling $(F^{-1}(U), G^{-1}(U))$ with $U$ uniform on $[0,1]$ (see the [quantile function](../../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)); no page of this topic uses that formula.
+Only finite exponents are covered. Bellemare, Dabney and Munos also allow $p = \infty$, with $d_\infty$ the essential supremum of $|U - V|$ minimized over couplings; that case is on the [maximal $\infty$-Wasserstein distance](maximal-infinity-wasserstein-distance.md) page. Bellemare, Dabney and Munos also state, without proof, that $W_p$ on $\mathbb{R}$ is attained by the quantile coupling $(F^{-1}(U), G^{-1}(U))$ with $U$ uniform on $[0,1]$ (see the [quantile function](../../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)).
 
 ## Depends on
 

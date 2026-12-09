@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import WantedExt.Analysis.UnivalentClassSShared
+public import MathlibExt.Analysis.UnivalentClassSSharedDefs
 
 @[expose] public section
 
@@ -27,9 +27,9 @@ namespace MathlibExt.Analysis.PolyaSchoenbergConvolutionAMR22Problem6009Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 6.9 (Schoenberg's conjecture). UnsolvedMath record
-UM-02306009 (`AMR-022-6009`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-02306009 (`AMR-022-6009`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
-The class `S` is `IsNormalizedUnivalent` (`WantedExt.Analysis.UnivalentClassSShared`, shared with
+Class `S` is `IsNormalizedUnivalent` (`MathlibExt.Analysis.UnivalentClassSSharedDefs`, shared with
 Problem 6.78): `f` holomorphic and injective on the open unit disc with `f 0 = 0` and `f' 0 = 1`. A
 function in `S` is convex when it maps the disc onto a convex domain. The Taylor coefficients at `0`
 are `iteratedDeriv n f 0 / n!`, and `f ∗ g` is the `tsum` of `aₙ bₙ zⁿ`; for convex `f`, `g ∈ S` one

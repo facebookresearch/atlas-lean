@@ -6,4 +6,5 @@ Without a restriction on the target dimension, every metric space has a closed i
 - [A doubling subset of real ℓ² with no finite-dimensional bi-Lipschitz embedding](hilbert-subset-no-finite-dimensional-embedding.md)
 
 - [Compact doubling subsets of infinite-dimensional real Banach spaces](compact-banach-subsets-no-finite-dimensional-embedding.md)
-- [L1 distortion of a metric space](c1.md): the least bi-Lipschitz distortion of an embedding into $L^1$.
+- [L1 distortion of a metric space](c1.md): the infimum of admissible distortions into L¹(ℝ), or ∞ if none exists.
+- [Bourgain's metric embedding into $\ell_2$](bourgain-metric-embedding/README.md)

@@ -107,22 +107,13 @@ lemma PeriodicPlaneEmbedding.exists_finite_infiniteBoundaryConnection_with_margi
       1 - epsilon < (mu.real (P.orbitBoxHitsInfinite N)) ^ 2 :=
     (tendsto_order.1 hsq).1 (1 - epsilon) (sub_lt_self 1 hepsilon)
   obtain ⟨N, hN⟩ := hev.exists
-  obtain ⟨z₀, z₁, hdeep, houtside⟩ :=
-    E.exists_opposite_translated_orbitBox_with_margin N r R
-  let S : Set V := P.shift z₀ '' (P.orbitBox N : Set V)
-  have hSr : S ⊆ E.rightHalfPlaneVertices r := by
-    intro x hx
-    exact hrR.trans (hdeep hx)
-  have hbound := E.infiniteBoundaryConnection_measureReal_ge_sq_of_translate
-    mu hFKG hTI hunique r S z₁ hSr houtside
-  have hmass : mu.real (P.setHitsInfinite S) =
-      mu.real (P.orbitBoxHitsInfinite N) := by
-    dsimp only [S]
-    rw [P.setHitsInfinite_translate_measureReal_eq mu hTI z₀]
-    rfl
-  rw [hmass] at hbound
-  exact ⟨S, (P.orbitBox N).finite_toSet.image _, hdeep,
-    hN.trans_le hbound⟩
+  obtain ⟨z₀, hz₀⟩ := E.exists_shift_orbitBox_subset_rightHalfPlane N R
+  have hdeep : P.shift z₀ '' (P.orbitBox N : Set V) ⊆ E.rightHalfPlaneVertices R :=
+    Set.image_subset_iff.2 hz₀
+  have hbound := E.infiniteBoundaryConnection_measureReal_ge_orbitBox_sq_of_shift
+    mu hFKG hTI hunique r N z₀ fun _ hx => hrR.trans (hdeep hx)
+  exact ⟨P.shift z₀ '' (P.orbitBox N : Set V), (P.orbitBox N).finite_toSet.image (P.shift z₀),
+    hdeep, hN.trans_le hbound⟩
 
 /-- For `r ≤ R` there are finite sources in `H_R` connected by infinite clusters within `H_r` to the
 lower ray `{y ≤ 0}` and to the upper ray `{y ≥ 1}` of `∂H_r`, each with probability above `1 - ε`.

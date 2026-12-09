@@ -1,9 +1,16 @@
 # Diameters of simple rational polytopes
 
-- [Superpolynomial distances with subpolynomially large face moves](superpolynomial-distance-with-face-moves.md)
+- [Do simple rational polytopes have superpolynomial distances with subpolynomially large face moves?](superpolynomial-distance-with-face-moves.md)
 
-- [Ordinary diameters of simple rational polytopes exceed every polynomial](ordinary-graph-diameter-beats-all-polynomials.md)
+- [Do the ordinary diameters of simple rational polytopes exceed every polynomial?](ordinary-graph-diameter-beats-all-polynomials.md)
 
-- [No uniform polynomial Hirsch bound for simple rational polytopes](polynomial-hirsch-bound-refuted.md)
+- [The polynomial Hirsch conjecture](polynomial-hirsch-conjecture.md)
 
-- [Large face-move distance at prescribed dimension and facet excess](prescribed-dimension-and-facet-excess.md)
+- [Combinatorial diameter of a polytope](combinatorial-diameter-of-a-polytope.md)
+
+- [Is there large face-move distance at prescribed dimension and excess?](large-face-move-distance-at-prescribed-dimension-and-excess.md)
+
+- [Facets and vertex graphs of polytope products](facets-and-vertex-graphs-of-polytope-products.md)
+
+- [Comparing face-move and ordinary graph distances](face-move-distance-comparison.md)
+- [Face Move Graph](face-move-graph.md)

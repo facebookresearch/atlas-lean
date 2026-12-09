@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceCharacteristicRoots
+
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.Recurrences.SubsequenceSecondOrderRecurrence
@@ -16,6 +18,7 @@ public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceDivisibilit
 public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceInitialZero
 public import MathlibExt.NumberTheory.Recurrences.RegularRecurrencePeriods
 public import MathlibExt.NumberTheory.Recurrences.UniformDistributionMod
+public import MathlibExt.NumberTheory.VelezUniformDistributionUniformlyDistributedModTwoPowIff
 
 namespace MetaMathlibExt
 
@@ -130,72 +133,6 @@ public theorem_wanted uniformlyDistributedMod_three_pow_iff
           E = orderOf ((a : ZMod 3) * (2 : ZMod 3)⁻¹) ∧
           recurrencePeriodMod w (3 ^ e) = 3 ^ e * E ∧ E ∣ 2)
 
-/-- **Theorem 2.3 (iv).** For `e ≥ 2` and `b` odd: `w(a, b)` is uniformly distributed modulo
-`2ᵉ` iff `2 ∣ D`, `a ≡ 2 (mod 4)`, `b ≡ 3 (mod 4)`, `w₀ ≢ w₁ (mod 2)`, and `w` is `2`-regular.
-In this case `h(2ᵉ) = 2ᵉ`, `E(2) = λ(2)/2 = 1`, and `λ(2ᵉ) = 2ᵉ`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Theorem 2.3 (iv) (`integers-2025-A1-thm-2-3`). -/
-public theorem_wanted uniformlyDistributedMod_two_pow_iff
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {e : ℕ} (he : 2 ≤ e)
-        (hb : ¬ (2 : ℤ) ∣ b) :
-    (IsUniformlyDistributedMod w (2 ^ e) ↔
-        (2 : ℤ) ∣ a ^ 2 + 4 * b ∧ a ≡ 2 [ZMOD 4] ∧ b ≡ 3 [ZMOD 4] ∧ ¬ w 0 ≡ w 1 [ZMOD 2] ∧
-          IsRegularMod w 2) ∧
-      (IsUniformlyDistributedMod w (2 ^ e) →
-        recurrenceRestrictedPeriodMod w (2 ^ e) = 2 ^ e ∧ recurrencePeriodMod w 2 / 2 = 1 ∧
-          recurrencePeriodMod w (2 ^ e) = 2 ^ e)
-
-/-- **Theorem 2.3 (v), second sentence.** For integers `a`, `b` and `w` with
-`w (n + 2) = a w (n + 1) + b w n` and discriminant `D = a² + 4b`: if `b` is odd and `2 ∣ D`, then
-`a` is even and `w` is `2`-regular iff `w₀ ≢ w₁ (mod 2)`. (The first sentence, for odd `p`, is false
-as printed and is not formalized; see the audit row.)
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Theorem 2.3 (v) (`integers-2025-A1-thm-2-3`). -/
-public theorem_wanted isRegularMod_two_iff_of_two_dvd_discr
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) (hb : ¬ (2 : ℤ) ∣ b)
-        (hD : (2 : ℤ) ∣ a ^ 2 + 4 * b) :
-    (2 : ℤ) ∣ a ∧ (IsRegularMod w 2 ↔ ¬ w 0 ≡ w 1 [ZMOD 2])
-
-
-/-- **Lemma 2.2 (iii).** Let `p` be an odd prime and `w` satisfy `w_{n+2} = a w_{n+1} + b w_n`, with
-`D = a² + 4b`. If `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `(D/p) = 1`, then the characteristic roots `α, β`
-(with `α + β = a`, `αβ = -b`) lie in `ℤ/pℤ`, `αβ ≠ 0`, `w` is `p`-irregular iff `w₁ ≡ α w₀` or
-`w₁ ≡ β w₀`, and `w₁ ≡ α w₀` implies `w_n ≡ αⁿ w₀` for all `n` (the `β` case is the same statement
-with the roots swapped).
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (iii) (`integers-2025-A1-lem-2-2`). -/
-public theorem_wanted not_isRegularMod_iff_of_legendreSym_eq_one
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
-        (hp2 : p ≠ 2) (hb : ¬ (p : ℤ) ∣ b)
-    (hw01 : ¬ ((p : ℤ) ∣ w 0 ∧ (p : ℤ) ∣ w 1)) (hD : legendreSym p (a ^ 2 + 4 * b) = 1) :
-    (∃ α β : ZMod p, α + β = a ∧ α * β = -b) ∧
-      ∀ α β : ZMod p, α + β = a → α * β = -b →
-        α * β ≠ 0 ∧
-          (¬ IsRegularMod w p ↔ (w 1 : ZMod p) = α * w 0 ∨ (w 1 : ZMod p) = β * w 0) ∧
-          ((w 1 : ZMod p) = α * w 0 → ∀ n : ℕ, (w n : ZMod p) = α ^ n * w 0)
-
-/-- **Lemma 2.2 (iv).** If `p` is an odd prime, `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `p ∣ D`, then
-`a ≢ 0 (mod p)`, `w` is `p`-irregular iff `w₁ ≡ (a/2) w₀ (mod p)`, and in that case
-`w_n ≡ (a/2)ⁿ w₀` for all `n`. (The congruence `α ≡ β ≡ a/2` for the characteristic roots is not
-formalized.) Here `w_{n+2} = a w_{n+1} + b w_n` and `D = a² + 4b`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (iv) (`integers-2025-A1-lem-2-2`). -/
-public theorem_wanted not_isRegularMod_iff_of_dvd_discr
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
-        (hp2 : p ≠ 2) (hb : ¬ (p : ℤ) ∣ b)
-    (hw01 : ¬ ((p : ℤ) ∣ w 0 ∧ (p : ℤ) ∣ w 1)) (hD : (p : ℤ) ∣ a ^ 2 + 4 * b) :
-    ¬ (p : ℤ) ∣ a ∧
-      (¬ IsRegularMod w p ↔ (w 1 : ZMod p) = (a : ZMod p) * (2 : ZMod p)⁻¹ * w 0) ∧
-      (¬ IsRegularMod w p →
-        ∀ n : ℕ, (w n : ZMod p) = ((a : ZMod p) * (2 : ZMod p)⁻¹) ^ n * w 0)
 
 /-- **Lemma 2.2 (v).** If `b` is odd and `w₀, w₁` are not both even, then `w` is `2`-irregular
 iff `a` is even, `b` is odd and `w₀, w₁` are odd; in that case `2 ∣ D` and every `w_n` is odd.

@@ -35,7 +35,7 @@ SKIPPED = [
     "scripts/card-moves.d/20261126T000000Z-moved-pages.jsonl",
     "scripts/mathgraph-map.jsonl",
     "README.md",
-    "REVIEWING.md",
+    "docs/contributing/reviewing.md",
     "CONTRIBUTING.md",
     "docs/BLUEPRINT.md",
     "docs/teaching/README.md",
@@ -85,8 +85,11 @@ TOOL_TESTS = [
     "scripts/import_optimizer test_*.py",
     "scripts test_quality_eval.py",
     "scripts test_quality_review.py",
+    "scripts test_llm_metrics_tau_ceti.py",
+    "scripts test_llm_metrics_statement_quality.py",
     "scripts test_audit_parallel.py",
     "scripts test_formal_math_sync.py",
+    "scripts test_remerge_bookkeeping.py",
     "scripts test_public_references.py",
     "scripts test_public_reference_workflow.py",
     "scripts test_bump_cache_workflow.py",
@@ -133,7 +136,7 @@ class NeedsBuildTests(unittest.TestCase):
                 self.assertTrue(ci_scope.needs_tool_tests(SKIPPED + LEAN + [path]))
         # Lean files outside the libraries: the lessons, v1, the scripts' own Lean.
         for path in ("docs/teaching/examples/BoundedCodec.lean", "v1/Atlas.lean", "scripts/check_axioms.lean",
-                     "Atlas/CDISProbability/A.lean", "MathlibExt.lean"):
+                     "MathlibExt.lean"):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests([path]))
 

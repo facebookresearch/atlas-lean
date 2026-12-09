@@ -1,6 +1,6 @@
 # Propositional logic and satisfiability
 
-Propositional logics: classical truth-table semantics, natural deduction and its completeness, functional completeness, normal forms and CNF transformations, resolution, interpolation, SAT-solving procedures (Davis–Putnam, DPLL, 2-SAT, Horn-SAT) and binary decision diagrams; intuitionistic, many-valued and substructural propositional logics and the decision problems of their calculi.
+Propositional logics: classical truth-table semantics, natural deduction and its completeness, functional completeness, normal forms and CNF transformations, resolution, interpolation, SAT-solving procedures (Davis–Putnam, DPLL, 2-SAT, Horn-SAT) and binary decision diagrams; intuitionistic, many-valued and substructural propositional logics and the decision problems of their calculi. The reading path in [Semantic tableaux](semantic-tableaux/README.md#reading-path-truth-and-propositional-identity) contrasts material equivalence with Suszko's sentential identity.
 
 - [Propositional natural deduction](propositional-natural-deduction/README.md)
 - [Binary decision diagrams](binary-decision-diagrams/README.md)
@@ -13,7 +13,6 @@ Propositional logics: classical truth-table semantics, natural deduction and its
 - [Nondeterministic logical matrices](nondeterministic-logical-matrices/README.md)
 - [Resolution](resolution/README.md)
 - [Resolution size and width](resolution-size-and-width/README.md)
-- [SAT solving](sat-solving-2/README.md)
 - [Semantic tableaux](semantic-tableaux/README.md)
 - [Tableau syntax and trees](tableau-syntax-and-trees/README.md)
 - [2-satisfiability](2-satisfiability/README.md)

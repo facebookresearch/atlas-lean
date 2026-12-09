@@ -71,7 +71,7 @@ MAP = wiki.ROOT / "scripts" / "mathgraph-map.jsonl"
 # Manifest paths are relative to the repository, under this folder.
 PREFIX = "blueprint/roadmap/"
 SKETCH = "Proof sketch"
-# CONTRIBUTING.md, Graph PRs: under 3,000 changed files, the most GitHub shows in one diff.
+# docs/contributing/working.md, Graph PRs: under 3,000 changed files, the most GitHub shows in one diff.
 MAX_CHANGED_FILES = 2999
 # Autoform's audit (overfull-container) reports an article above 24 direct children, and a `navigation: module` page
 # above wiki.MAX_MODULE_CHILDREN; generate_wiki splits a listing into parts of wiki.MAX_CHILDREN.
@@ -954,26 +954,24 @@ def check_planned(row: Row, problems: list[str]) -> None:
 
 
 def field_folders(taxonomy: dict) -> dict[str, dict]:
-    """Each field and subfield of the taxonomy, by its folder below blueprint/roadmap."""
-    folders = {}
-    for subject, entry in taxonomy["subjects"].items():
-        for spec in entry["fields"]:
-            folders[f"{subject}/{spec['slug']}"] = spec
-            for sub in spec["subfields"]:
-                folders[f"{subject}/{spec['slug']}/{sub['slug']}"] = sub
-    return folders
+    """Each field and subfield of the taxonomy, at any depth, by its folder below blueprint/roadmap."""
+    return {f"{subject}/{path}": spec for subject, entry in taxonomy["subjects"].items()
+            for path, spec in wiki.taxonomy_folders(entry["fields"])}
 
 
 def field_kind(folder: str) -> str:
-    return "subfield" if folder.count("/") == 2 else "field"
+    return "subfield" if folder.count("/") >= 2 else "field"
 
 
 def topic_folders(taxonomy: dict) -> dict[str, tuple[str, str, str]]:
-    """Each folder a placement defines, `<to>/<slugify(title)>` below blueprint/roadmap: its field, title and the
-    first placement that defines it."""
+    """Each folder a placement defines, `<to>/<folder>` below blueprint/roadmap, where *folder* is the one its topic's
+    placements name (generate_wiki.topic_folders), else `slugify(title)`: its field, title and the first placement
+    that defines it."""
     folders: dict[str, tuple[str, str, str]] = {}
+    named = wiki.topic_folders(taxonomy["placements"])
     for key, spot in sorted(taxonomy["placements"].items()):
-        folders.setdefault(f"{spot['to']}/{wiki.slugify(spot['title'])}", (spot["to"], spot["title"], key))
+        folder = named.get((spot["to"], spot["title"])) or wiki.slugify(spot["title"])
+        folders.setdefault(f"{spot['to']}/{folder}", (spot["to"], spot["title"], key))
     return folders
 
 
@@ -1009,20 +1007,20 @@ def home(row: Row, fields: dict, topics: dict, count: Counter, problems: list[st
             return to, f"the folder of the {field_kind(to)} {to}, as topic {title!r} ({key}) would hold this page alone"
         return folder, f"the new folder of topic {title!r} ({key})"
     problems.append(f"{row.where()}: page_dir {row.data['page_dir']} is no existing folder, no field or subfield of "
-                    "scripts/taxonomy.json and no topic folder a placement defines (<to>/<slugify(title)>); no "
+                    "scripts/taxonomy.json and no topic folder a placement defines (<to>/<folder>, its `folder` "
+                    "key, or else <to>/<slugify(title)>); no "
                     "topic folder is made that no placement defines")
     return None
 
 
 def generator_order(folder: str, title: str, kids: list, fields: dict) -> list:
     """The children of a folder the importer makes, in the order generate_wiki.subject_tree gives a folder's: a field's
-    subfields first, in the taxonomy's order; then its other children, as a subfield's and a topic's children, each
+    or subfield's subfields first, in the taxonomy's order; then its other children, as a topic's children, each
     after the siblings whose pages its pages use (generate_wiki.dependency_order), the rest by title, titles equal up
     to case by file name; and a child folder
     titled like the folder is flattened into it, its pages leading (generate_wiki.namesake_first). The child folders
     hold their own children already (see make_plan's build), as subject_tree's do, so that the order sees them."""
-    field = folder in fields and field_kind(folder) == "field"
-    order = [sub["slug"] for sub in fields[folder]["subfields"]] if field else []
+    order = [sub["slug"] for sub in fields[folder].get("subfields", [])] if folder in fields else []
     subfields = sorted((kid for kid in kids if isinstance(kid, wiki.Container) and kid.slug in order
                         and f"{folder}/{kid.slug}" in fields), key=lambda kid: order.index(kid.slug))
     rest = [kid for kid in kids if all(kid is not subfield for subfield in subfields)]

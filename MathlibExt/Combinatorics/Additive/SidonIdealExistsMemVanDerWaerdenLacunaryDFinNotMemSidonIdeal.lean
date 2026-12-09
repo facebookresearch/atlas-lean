@@ -167,21 +167,22 @@ private lemma sparse_infinite : sparseSet.Infinite := by
   rintro x ⟨n, rfl⟩
   exact ⟨n, 0, cube_zero _, by simp⟩
 
+/-- A block whose offset is at most `3 * (offset j + width j)` has index at most `j`. -/
+private lemma index_le_of_offset_le {i j : ℕ} (h : offset i ≤ 3 * (offset j + width j)) :
+    i ≤ j := by
+  by_contra! hji
+  have hs := separated hji
+  omega
+
 private lemma same_block {i j k a b c : ℕ}
     (ha : offset i ≤ a ∧ a ≤ offset i + width i)
     (hb : offset j ≤ b ∧ b ≤ offset j + width j)
     (hc : offset k ≤ c ∧ c ≤ offset k + width k)
     (heq : a + c = b + b) : i = j := by
-  have hij : i ≤ j := by
-    by_contra! h
-    have hs := separated h
-    omega
+  have hij : i ≤ j := index_le_of_offset_le (by omega)
   by_contra hne
   have hij' : i < j := by omega
-  have hkj : k ≤ j := by
-    by_contra! h
-    have hs := separated h
-    omega
+  have hkj : k ≤ j := index_le_of_offset_le (by omega)
   have hc' : c ≤ offset j + width j := by
     rcases hkj.eq_or_lt with h | h
     · simpa [h] using hc.2
@@ -218,14 +219,8 @@ private lemma sparse_gap {a b N : ℕ} (ha : a ∈ sparseSet) (hb : b ∈ sparse
   obtain ⟨j, y, hy, rfl⟩ := hb
   obtain ⟨ha1, ha2⟩ := block_bounds hx
   obtain ⟨hb1, hb2⟩ := block_bounds hy
-  have hNi : N ≤ i := by
-    by_contra! h
-    have hs := separated h
-    omega
-  have hij : i ≤ j := by
-    by_contra! h
-    have hs := separated h
-    omega
+  have hNi : N ≤ i := index_le_of_offset_le (by omega)
+  have hij : i ≤ j := index_le_of_offset_le (by omega)
   rcases hij.eq_or_lt with heq | hlt
   · subst j
     have hxy : x < y := by nlinarith

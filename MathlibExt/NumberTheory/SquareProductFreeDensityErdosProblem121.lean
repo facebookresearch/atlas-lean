@@ -37,12 +37,15 @@ distinct. Counting the admissible band indices before and after fixing one verte
 gives the total mass and the pointwise bound needed for the density deficit.
 
 The size-five refutation disproves the assertion that asymptotic fullness holds for
-all odd sizes `2k + 1` with `k ≥ 2`, by specializing to `k = 2`.
+all odd sizes `2k + 1` with `k ≥ 2`, by specializing to `k = 2`. The quantitative result below
+extends the five-factor deficit to all sufficiently large interval lengths and then to every
+odd subset size at least five. The step in subset size uses the disjoint-products argument
+of Csaba Sándor in Tao’s Remark 1.3.
 
 ## References
 
 * Terence Tao, *On product representations of squares*, Acta Mathematica
-  Hungarica 175 (2025), 142–157, Theorem 1.2 (p. 145, at size 5) and Proposition 2.1.
+  Hungarica 175 (2025), 142–157, Theorem 1.2, Remark 1.3, and Proposition 2.1.
   <https://doi.org/10.1007/s10474-025-01505-7>
 * T. F. Bloom, *Erdős Problems*, Problem 121, second question.
   <https://www.erdosproblems.com/121>
@@ -69,6 +72,12 @@ def fiveProductFreeAlmostFull : Prop :=
 def oddProductFreeAlmostFull : Prop :=
   ∀ k : ℕ, 2 ≤ k →
     (fun N : ℕ => (maxSquareProductFree (2 * k + 1) N : ℝ)) ~[atTop] fun N : ℕ => (N : ℝ)
+
+/-- Tao's answer for every odd size `2k + 1 ≥ 5`: some `c > 0` has `F_{2k+1}(N) ≤ (1 - c) N` for
+all large `N`. This is stronger than the negations of both questions above. -/
+def oddProductFreeBoundedAwayFromFull : Prop :=
+  ∀ k : ℕ, 2 ≤ k → ∃ c : ℝ, 0 < c ∧
+    ∀ᶠ N : ℕ in atTop, (maxSquareProductFree (2 * k + 1) N : ℝ) ≤ (1 - c) * N
 
 end
 
@@ -276,25 +285,32 @@ private theorem sum_smallAssignmentWeight_pi (P : Finset ℕ) (choices : P → F
   rw [Finset.prod_univ_sum]
   rfl
 
-/-- **Greatest attainable size for avoiding five-factor squares.** Among subsets of `{1, …, N}`
-with no square product of five distinct elements, the greatest cardinality is
-`maxSquareProductFree 5 N`. -/
-public theorem maxSquareProductFree_five_attained (N : ℕ) :
+private theorem maxSquareProductFree_attained (r N : ℕ) (hr : 0 < r) :
     IsGreatest {m : ℕ | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧
-      (∀ S ⊆ A, S.card = 5 → ¬ IsSquare (∏ n ∈ S, n)) ∧ A.card = m}
-      (maxSquareProductFree 5 N) := by
+      (∀ S ⊆ A, S.card = r → ¬ IsSquare (∏ n ∈ S, n)) ∧ A.card = m}
+      (maxSquareProductFree r N) := by
   let sizes : Set ℕ := {m | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧
-    (∀ S ⊆ A, S.card = 5 → ¬ IsSquare (∏ n ∈ S, n)) ∧ A.card = m}
+    (∀ S ⊆ A, S.card = r → ¬ IsSquare (∏ n ∈ S, n)) ∧ A.card = m}
   change IsGreatest sizes (sSup sizes)
   have h₀ : 0 ∈ sizes := by
     refine ⟨∅, Finset.empty_subset _, ?_, Finset.card_empty⟩
     intro S hS hc
     have he : S = ∅ := Finset.subset_empty.mp hS
     simp [he] at hc
+    omega
   have hfinite : sizes.Finite := (Set.finite_Iic N).subset <| by
     rintro _ ⟨A, hA, _, rfl⟩
     exact (Finset.card_le_card hA).trans (by simp [Nat.card_Icc])
   exact (show sizes.Nonempty from ⟨0, h₀⟩).isGreatest_csSup hfinite
+
+/-- **Greatest attainable size for avoiding five-factor squares.** Among subsets of `{1, …, N}`
+with no square product of five distinct elements, the greatest cardinality is
+`maxSquareProductFree 5 N`. -/
+public theorem maxSquareProductFree_five_attained (N : ℕ) :
+    IsGreatest {m : ℕ | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 N ∧
+      (∀ S ⊆ A, S.card = 5 → ¬ IsSquare (∏ n ∈ S, n)) ∧ A.card = m}
+      (maxSquareProductFree 5 N) :=
+  maxSquareProductFree_attained 5 N (by decide)
 
 -- A bound on each weighted point mass and a lower bound on the mass of the whole
 -- family give a deficit for the maximum, without rounding the deficit to an integer.
@@ -2024,5 +2040,162 @@ https://arxiv.org/abs/2405.11610. See also the formal proof in plby/lean-proofs,
 `src/latest/ErdosProblems/Erdos121.lean`. -/
 public theorem oddProductFreeAlmostFull_refuted : ¬ oddProductFreeAlmostFull :=
   fun h => fiveProductFreeAlmostFull_refuted h.five
+
+-- The number of omitted elements cannot decrease when the ambient interval grows.
+private theorem deficit_mono {r M N : ℕ} (hr : 0 < r) (hMN : M ≤ N) :
+    M + maxSquareProductFree r N ≤ N + maxSquareProductFree r M := by
+  obtain ⟨A, hA, hf, hsize⟩ := (maxSquareProductFree_attained r N hr).1
+  let I := Finset.Icc 1 M
+  have hi : (A ∩ I).card ≤ maxSquareProductFree r M :=
+    (maxSquareProductFree_attained r M hr).2 ⟨A ∩ I, Finset.inter_subset_right,
+      fun S hS => hf S (hS.trans Finset.inter_subset_left), rfl⟩
+  have ho : A \ I ⊆ Finset.Ioc M N := by
+    intro a ha
+    obtain ⟨ha, hnot⟩ := Finset.mem_sdiff.mp ha
+    obtain ⟨hlo, hhi⟩ := Finset.mem_Icc.mp (hA ha)
+    exact Finset.mem_Ioc.mpr ⟨lt_of_not_ge fun h => hnot (Finset.mem_Icc.mpr ⟨hlo, h⟩), hhi⟩
+  have he := Finset.card_le_card ho
+  rw [Nat.card_Ioc] at he
+  have hsplit := Finset.card_sdiff_add_card_inter A I
+  omega
+
+-- Consecutive five-factor scales have a fixed ratio. Use the smaller scale's
+-- omitted elements at every intermediate N, losing only that constant ratio.
+private theorem eventual_five_deficit : ∃ c : ℝ, 0 < c ∧ ∀ᶠ N : ℕ in atTop,
+    (maxSquareProductFree 5 N : ℝ) ≤ (1 - c) * N := by
+  let b : ℕ := 16 ^ 262144
+  have hb : 1 < b := one_lt_pow₀ (by decide : 1 < (16 : ℕ)) (by decide)
+  let a := (5 * sampleDensityConstant)⁻¹
+  have ha : 0 < a := by dsimp [a]; have := sampleDensityConstant_pos; positivity
+  have hbR : (0 : ℝ) < b := by exact_mod_cast (Nat.zero_lt_one.trans hb)
+  refine ⟨a / b, div_pos ha hbR, ?_⟩
+  filter_upwards [eventually_ge_atTop (b ^ 80)] with N hN
+  let T := Nat.log b N
+  have hT : 80 ≤ T := Nat.le_log_of_pow_le hb hN
+  have hpos : 0 < N := (pow_pos (Nat.zero_lt_one.trans hb) 80).trans_le hN
+  have hM : fiveScale T = b ^ T := by unfold fiveScale b; rw [pow_mul]
+  have hlo : fiveScale T ≤ N := hM ▸ Nat.pow_log_le_self b hpos.ne'
+  have hhi : N ≤ fiveScale T * b := by
+    rw [hM, ← pow_succ]; exact (Nat.lt_pow_succ_log_self hb N).le
+  have hbound := fiveScale_deficit hT
+  change (maxSquareProductFree 5 (fiveScale T) : ℝ) ≤ (1 - a) * fiveScale T at hbound
+  have hmon : (fiveScale T : ℝ) + maxSquareProductFree 5 N ≤
+      N + (maxSquareProductFree 5 (fiveScale T) : ℝ) := by
+    exact_mod_cast deficit_mono (r := 5) (by decide) hlo
+  have hratio : (N : ℝ) / b ≤ fiveScale T := (div_le_iff₀ hbR).2 (by exact_mod_cast hhi)
+  have hmul := mul_le_mul_of_nonneg_left hratio ha.le
+  calc
+    (maxSquareProductFree 5 N : ℝ) ≤ N - a * fiveScale T := by linarith [hmon, hbound]
+    _ ≤ N - a * (N / (b : ℝ)) := by linarith
+    _ = (1 - a / b) * N := by ring
+
+-- If no pair x, 4x survives, each starting point up to N/4 charges one of
+-- two copies of the complement. A surviving pair has square product (2x)².
+private theorem pair_or_deficit {N : ℕ} (A : Finset ℕ) (hA : A ⊆ Finset.Icc 1 N) :
+    (∃ x : ℕ, 0 < x ∧ x ∈ A ∧ 4 * x ∈ A) ∨ N / 4 ≤ 2 * (N - A.card) := by
+  classical
+  by_cases hp : ∃ x : ℕ, 0 < x ∧ x ∈ A ∧ 4 * x ∈ A
+  · exact Or.inl hp
+  right
+  let I := Finset.Icc 1 (N / 4)
+  let C := Finset.Icc 1 N \ A
+  have hC : C.card = N - A.card := by simp [C, Finset.card_sdiff_of_subset hA, Nat.card_Icc]
+  have hmiss : I \ A ⊆ C := by
+    intro x hx
+    obtain ⟨hi, ha⟩ := Finset.mem_sdiff.mp hx
+    obtain ⟨hx1, hxN⟩ := Finset.mem_Icc.mp hi
+    exact Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨hx1, by omega⟩, ha⟩
+  have hit : (I ∩ A).card ≤ C.card := by
+    apply Finset.card_le_card_of_injOn (fun x : ℕ => 4 * x)
+    · intro x hx
+      obtain ⟨hi, ha⟩ := Finset.mem_inter.mp hx
+      obtain ⟨hx1, hxN⟩ := Finset.mem_Icc.mp hi
+      change 4 * x ∈ C
+      exact Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩,
+        fun ha4 => hp ⟨x, hx1, ha, ha4⟩⟩
+    · intro x _ y _ h; change 4 * x = 4 * y at h; omega
+  have hsum := Finset.card_sdiff_add_card_inter I A
+  have hmissCard := Finset.card_le_card hmiss
+  have hI : I.card = N / 4 := by simp [I, Nat.card_Icc]
+  omega
+
+-- Remove one square-product pair. An r-element obstruction among the remaining
+-- elements would extend to an (r+2)-element obstruction in the original set.
+private theorem card_le_of_pair {r N x : ℕ} (hr : 0 < r) (hx : 0 < x)
+    {A : Finset ℕ} (hA : A ⊆ Finset.Icc 1 N) (hxA : x ∈ A) (hyA : 4 * x ∈ A)
+    (hf : ∀ S ⊆ A, S.card = r + 2 → ¬ IsSquare (∏ n ∈ S, n)) :
+    A.card ≤ maxSquareProductFree r N + 2 := by
+  let B := A \ {x, 4 * x}
+  have hsub : B ⊆ A := Finset.sdiff_subset
+  have hB : B.card ≤ maxSquareProductFree r N := by
+    apply (maxSquareProductFree_attained r N hr).2
+    refine ⟨B, hsub.trans hA, ?_, rfl⟩
+    intro S hS hc hs
+    have hxS : x ∉ S := fun h => (Finset.mem_sdiff.mp (hS h)).2 (by simp)
+    have hyS : 4 * x ∉ S := fun h => (Finset.mem_sdiff.mp (hS h)).2 (by simp)
+    have hxy : x ≠ 4 * x := by omega
+    have hxI : x ∉ insert (4 * x) S := by simp [hxy, hxS]
+    apply hf (insert x (insert (4 * x) S))
+    · exact Finset.insert_subset hxA (Finset.insert_subset hyA (hS.trans hsub))
+    · rw [Finset.card_insert_of_notMem hxI, Finset.card_insert_of_notMem hyS, hc]
+    · obtain ⟨z, hz⟩ := hs
+      refine ⟨2 * x * z, ?_⟩
+      rw [Finset.prod_insert hxI, Finset.prod_insert hyS, hz]; ring
+  have hpair : ({x, 4 * x} : Finset ℕ).card = 2 := by simp [show x ≠ 4 * x by omega]
+  have hcount : A.card ≤ B.card + ({x, 4 * x} : Finset ℕ).card :=
+    Finset.card_le_card_sdiff_add_card
+  omega
+
+private theorem eventual_deficit_add_two {r : ℕ} (hr : 0 < r)
+    (h : ∃ c : ℝ, 0 < c ∧ ∀ᶠ N : ℕ in atTop,
+      (maxSquareProductFree r N : ℝ) ≤ (1 - c) * N) :
+    ∃ c : ℝ, 0 < c ∧ ∀ᶠ N : ℕ in atTop,
+      (maxSquareProductFree (r + 2) N : ℝ) ≤ (1 - c) * N := by
+  obtain ⟨c, hc, hN⟩ := h
+  let e := min (c / 2) (1 / 16)
+  have he : 0 < e := lt_min (half_pos hc) (by norm_num)
+  obtain ⟨M, hM⟩ := exists_nat_ge (4 / c)
+  refine ⟨e, he, ?_⟩
+  filter_upwards [hN, eventually_ge_atTop M, eventually_ge_atTop 6] with N hN hMN h6
+  obtain ⟨A, hA, hf, hsize⟩ := (maxSquareProductFree_attained (r + 2) N (by omega)).1
+  rw [← hsize]
+  have hNR : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  rcases pair_or_deficit A hA with ⟨x, hx, hxA, hyA⟩ | hmiss
+  · have hcap : (A.card : ℝ) ≤ maxSquareProductFree r N + (2 : ℝ) := by
+      exact_mod_cast card_le_of_pair hr hx hA hxA hyA hf
+    have h4 : 4 ≤ (N : ℝ) * c := (div_le_iff₀ hc).mp (hM.trans (by exact_mod_cast hMN))
+    have hsmall := mul_le_mul_of_nonneg_right (min_le_left (c / 2) (1 / 16 : ℝ)) hNR
+    dsimp only [e]
+    linarith [hcap, hsmall, h4, hN]
+  · have hle : A.card ≤ N := (Finset.card_le_card hA).trans (by simp [Nat.card_Icc])
+    have hnat : 16 * A.card ≤ 15 * N := by omega
+    have hreal : 16 * (A.card : ℝ) ≤ 15 * (N : ℝ) := by exact_mod_cast hnat
+    have hsmall := mul_le_mul_of_nonneg_right (min_le_right (c / 2) (1 / 16 : ℝ)) hNR
+    dsimp only [e]
+    linarith
+
+/--
+Resolved true: for each odd size `r = 2k + 1 ≥ 5`, some `c > 0` satisfies
+`F_r(N) ≤ (1 - c) N` for all sufficiently large `N` on `{1, …, N}`. Thus asymptotic fullness
+fails for each such `r`; the case `r = 5` alone refutes both stated fullness claims.
+
+Source: Terence Tao, *On product representations of squares*, Theorem 1.2,
+<https://arxiv.org/abs/2405.11610> (Acta Math. Hungar. 175 (2025), 142–157,
+doi:10.1007/s10474-025-01505-7). The paper proves the bound for every size `r ≥ 4`, even or
+odd. For an odd size, take half the paper's positive constant to absorb the `o(1)` term.
+See also T. F. Bloom, *Erdős Problems*, <https://www.erdosproblems.com/121>.
+
+A separate Lean proof, `Erdos121.erdos_121` in `plby/lean-proofs`
+(`src/latest/ErdosProblems/Erdos121.lean`), covers every fixed size `r ≥ 4`.
+Here the odd-size result is derived from this module's five-factor construction.
+-/
+public theorem oddProductFreeBoundedAwayFromFull_holds : oddProductFreeBoundedAwayFromFull := by
+  intro k hk
+  obtain ⟨s, rfl⟩ : ∃ s, k = 2 + s := ⟨k - 2, by omega⟩
+  induction s with
+  | zero => exact eventual_five_deficit
+  | succ s ih =>
+    rw [show 2 * (2 + (s + 1)) + 1 = (2 * (2 + s) + 1) + 2 by omega]
+    exact eventual_deficit_add_two (by omega) (ih (by omega))
 
 end MathlibExt.NumberTheory.SquareProductFreeDensityErdosProblem121Wanted

@@ -32,6 +32,12 @@ public import MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCa
 public import MathlibExt.NumberTheory.MultipleZeta.StanleyPartitions
 public import MathlibExt.NumberTheory.MultipleZeta.TBZToSZ
 public import MathlibExt.NumberTheory.MultipleZeta.OkounkovSpan
+public import MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose
+public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanTbzQMZV
+public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDualIndex
+public import MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumSzShuffle
+public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb
+public import MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -45,6 +51,19 @@ description of `𝒵_q` by polynomial functions on partitions in Stanley coordin
 and the quasi-shuffle and shuffle products the evaluation maps respect. The
 theorem `card_conjClasses_perm_eq_card_partition` on the partition function is
 proved in `MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition`.
+The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
+The theorem `qMZVSpace_zero_eq_span_tbzQMZV` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanTbzQMZV`.
+The theorem `oozQMZV_eq_szStarQMZV_szDualIndex` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDualIndex`.
+The theorem `szQMZV_mul_eq_sum_szShuffle` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumSzShuffle`.
+The theorem `oozQMZV_mul_eq_of_oozT_eq_stuffleComb` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb`, and the
+definitions `oozT` and `stuffleComb` are defined there.
+The theorem `tbzQMZV_eq_sum_tbzQMZV_szToTBZ_szDual` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -305,28 +324,6 @@ public theorem quasiShuffle_singleton_singleton (a b : ℕ) :
     quasiShuffle (fun a b => [a + b]) [a] [b] = [[a, b], [b, a], [a + b]] := by
   simp [quasiShuffle]
 
-/-- **SZ-qshuffle product.** The SZ-qshuffle product $\text{ш}$ of two words in the letters $p$
-and $y$ is the formal sum of words, counted with multiplicity, defined recursively by
-$\mathbf{1} \mathbin{\text{ш}} w = w \mathbin{\text{ш}} \mathbf{1} = w$ for the empty word
-$\mathbf{1}$, and, for words $u, v$,
-$y u \mathbin{\text{ш}} v = y (u \mathbin{\text{ш}} v)$,
-$p u \mathbin{\text{ш}} y v = y (p u \mathbin{\text{ш}} v)$ and
-$p u \mathbin{\text{ш}} p v = p (u \mathbin{\text{ш}} p v) + p (p u \mathbin{\text{ш}} v) +
-p (u \mathbin{\text{ш}} v)$,
-where a letter in front of a formal sum is prepended to each of its words.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the SZ-qshuffle product. -/
-public def szShuffle : List Bool → List Bool → List (List Bool)
-  | [], v => [v]
-  | false :: u, v => (szShuffle u v).map (false :: ·)
-  | true :: u, [] => [true :: u]
-  | true :: u, false :: v => (szShuffle (true :: u) v).map (false :: ·)
-  | true :: u, true :: v =>
-      (szShuffle u (true :: v)).map (true :: ·) ++ (szShuffle (true :: u) v).map (true :: ·) ++
-        (szShuffle u v).map (true :: ·)
-termination_by u v => u.length + v.length
-
 /-- **SZ-qshuffle of $y$ with itself.** The SZ-qshuffle product of the one-letter word $y$ with
 itself is the single word $yy$: $y \mathbin{\text{ш}} y = yy$.
 
@@ -334,18 +331,6 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
 Article A6, Definition of the SZ-qshuffle product. -/
 public theorem szShuffle_y_y : szShuffle [false] [false] = [[false, false]] := by
   simp [szShuffle]
-
-/-- **Schlesinger–Zudilin qMZVs of words.** Write $\zeta_q^{SZ}$ for the Schlesinger–Zudilin qMZV
-of an index of natural numbers. For a word $w$ in the letters $p$ and $y$ with $r$ letters $y$,
-let $k_j$ be the number of letters $p$ between the $(j-1)$-st and the $j$-th letter $y$ of $w$
-(for $j = 1$, before the first $y$); letters $p$ after the last $y$ are ignored. The value of
-$\zeta_q^{SZ}$ on $w$ is $\zeta_q^{SZ}(k_1, \dots, k_r)$. In particular the word
-$p^{k_1} y \cdots p^{k_r} y$ is sent to $\zeta_q^{SZ}(k_1, \dots, k_r)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Definition of the SZ-qshuffle product (ii). -/
-public noncomputable def szQMZVWord (w : List Bool) : ℚ⟦X⟧ :=
-  szQMZV (szIndexOfWordAux 0 w)
 
 /-- **SZ-qMZV of the word of a one-entry index.** Write $\zeta_q^{SZ}$ for the Schlesinger–Zudilin
 qMZV, extended to words in the letters $p$ and $y$ by sending a word to $\zeta_q^{SZ}$ of the
@@ -376,23 +361,6 @@ public theorem_wanted szQMZV_mul_eq_sum_stuffle (v w : List ℕ)
     (hv : ∀ k₁ ∈ v.head?, 1 ≤ k₁) (hw : ∀ k₁ ∈ w.head?, 1 ≤ k₁) :
     szQMZV v * szQMZV w = ((quasiShuffle (fun a b => [a + b]) v w).map szQMZV).sum
 
-/-- **Shuffle product formula for Schlesinger–Zudilin qMZVs (Singer).** Write $\zeta_q^{SZ}$ for
-the Schlesinger–Zudilin qMZV. Let $u$ and $v$ be finite lists of natural numbers that are
-SZ-admissible, that is, each is empty or has first entry at least $1$, and let $w_u$ and $w_v$
-be their words in the letters $p$ and $y$ (the index $(k_1, \dots, k_r)$ has word
-$p^{k_1} y \cdots p^{k_r} y$). Then
-$$\zeta_q^{SZ}(u)\,\zeta_q^{SZ}(v) = \sum_{w} \zeta_q^{SZ}(w),$$
-where $w$ runs, counted with multiplicity, over the terms of the SZ-qshuffle product
-$w_u \mathbin{\text{ш}} w_v$, and $\zeta_q^{SZ}$ of a word is $\zeta_q^{SZ}$ of the index read
-off it: the number of letters $p$ before each letter $y$ since the previous $y$, with letters $p$
-after the last $y$ dropped.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 3 (Singer) (`integers-2024-A6-thm-3`). -/
-public theorem_wanted szQMZV_mul_eq_sum_szShuffle (u v : List ℕ)
-    (hu : ∀ k₁ ∈ u.head?, 1 ≤ k₁) (hv : ∀ k₁ ∈ v.head?, 1 ≤ k₁) :
-    szQMZV u * szQMZV v = ((szShuffle (szWord u) (szWord v)).map szQMZVWord).sum
-
 /-- **Analytic properties of general qMZVs.** Let $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of an
 integer $k_j \ge 1$ and a polynomial $Q_j \in \mathbb{Q}[X]$ with $\deg Q_j \le k_j$ for every
 $j$ and $Q_1(0) = 0$, and write the general qMZV as
@@ -420,18 +388,6 @@ public theorem_wanted qMZV_summable_differentiableOn_tendsto (kQ : List (ℕ × 
         (nhdsWithin 1 (Set.Iio 1))
         (nhds (multipleZetaValue (kQ.map Prod.fst) *
           ((kQ.map fun p => ((p.2.eval 1 : ℚ) : ℝ)).prod))))
-
-/-- **The Takeyama–Bradley–Zhao model spans $\mathcal{Z}_q$.** Let $\overline{\mathbb{N}}$
-consist of the positive integers and one further symbol $\bar 1$. The space
-$\mathcal{Z}_q = \mathcal{Z}_{q,0}$ equals the $\mathbb{Q}$-linear span of the TBZ-qMZVs
-$\zeta_q^{\mathrm{TBZ}}(k_1, \dots, k_r)$ over all $r \ge 0$ and all
-$k_1, \dots, k_r \in \overline{\mathbb{N}}$ with $k_1 \ne 1$ when $r \ge 1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Proposition 6 (`integers-2024-A6-prop-6`). -/
-public theorem_wanted qMZVSpace_zero_eq_span_tbzQMZV :
-    qMZVSpace 0 = Submodule.span ℚ {f | ∃ k : List (Option ℕ),
-        (∀ j ∈ k, ∀ kⱼ ∈ j, 1 ≤ kⱼ) ∧ k.head? ≠ some (some 1) ∧ f = tbzQMZV k}
 
 /-- **Eulerian q-series.** For natural numbers $k$ and $m \ge 1$, the Eulerian $q$-series is
 $$
@@ -665,33 +621,6 @@ public theorem_wanted biBracketGen_eq_szGen_subst (r : ℕ) :
                 MvPowerSeries (Fin r ⊕ Fin r) ℚ⟦X⟧) logOneAddSeries))
         (biBracketGen r)
 
-/-- **Generating series of OOZ-qMZVs, coefficientwise.** Let $r$ and $N$ be natural numbers and
-let $k_1, \dots, k_r \ge 1$ and $d_1, \dots, d_r \ge 0$ be integers. Writing $\{0\}^d$ for $d$
-consecutive zeros, the coefficient of $q^N$ in the Ohno–Okuda–Zudilin qMZV
-$\zeta_q^{\mathrm{OOZ}}(k_1, \{0\}^{d_1}, \dots, k_r, \{0\}^{d_r})$ equals the coefficient of
-$q^N$ in
-$$\sum q^{m_1} \prod_{j=1}^r \binom{m_j - m_{j+1} - 1}{d_j} \frac{1}{(1 - q^{m_j})^{k_j}},$$
-the sum running over integers $N \ge m_1 > m_2 > \dots > m_r > 0$, where $m_{r+1} := 0$ and the
-factor $q^{m_1}$ is read as $1$ when $r = 0$.
-
-In the untruncated sum, the summands with $m_1 > N$ have $q$-adic order greater than $N$. Let
-$\mathfrak{oz}(X; Y)$ be the paper's generating series of OOZ-qMZVs of depth $r$ in the variables
-$X_1, \dots, X_r$ and $Y_1, \dots, Y_r$ over $\mathbb{Q}[[q]]$. The statement compares the
-coefficients of $\prod_j X_j^{k_j}/k_j! \, Y_j^{d_j}$ on both sides of the paper's identity
-$\mathfrak{oz}(X; Y) = \sum q^{m_1} \prod_j (1 + Y_j)^{m_j - m_{j+1} - 1}
-(e^{X_j/(1 - q^{m_j})} - 1)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 11 (`integers-2024-A6-prop-11`). -/
-public theorem_wanted coeff_oozQMZV_szBlockIndex_eq_sum_choose (r : ℕ) (k d : Fin r → ℕ)
-    (hk : ∀ j, 1 ≤ k j) (N : ℕ) :
-    coeff N (oozQMZV (szBlockIndex (List.ofFn fun j => (k j, d j + 1)))) =
-      coeff N (∑ m ∈ (Fintype.piFinset fun _ : Fin r => Finset.range (N + 1)) with
-          StrictAnti m ∧ ∀ j, 0 < m j,
-        X ^ (if h : 0 < r then m ⟨0, h⟩ else 0) *
-          ∏ j : Fin r, ((((m j - (if h : j.val + 1 < r then m ⟨j.val + 1, h⟩ else 0) - 1).choose
-            (d j) : ℕ) : ℚ⟦X⟧) * ((1 - X ^ m j)⁻¹) ^ k j))
-
 /-- **Brackets, Okounkov qMZVs and Bradley–Zhao qMZVs span $\mathcal{Z}^\circ_{q,1}$.** For an
 index $k = (k_1, \dots, k_r)$ of natural numbers let $g(k) = g(k_1, \dots, k_r; 0, \dots, 0)$ be
 the bracket, that is, the bi-bracket with all $d_j = 0$, and let $\zeta_q^{\mathrm{Oko}}(k)$ and
@@ -790,21 +719,6 @@ public theorem_wanted biBracket_mul_eq_sum_weightedQuasiShuffle (u v : List (ℕ
     biBracket u * biBracket v =
       (weightedQuasiShuffle biBracketDiamond u v).sum fun w c => c • biBracket w
 
-/-- **The map $T$ of the OOZ quasi-shuffle product.** Words are finite sequences of letters
-$z_k$ with $k$ a natural number. The map $T$ sends each word to a finite formal
-$\mathbb{Q}$-linear combination of words: it sends the empty word $\mathbf{1}$ to $\mathbf{1}$,
-and a word $z_n v$ with first letter $z_n$ to $z_n v - z_{n-1} v$, where $n - 1$ is truncated
-at $0$ (so $T(z_0 v) = 0$).
-
-In the paper $T$ is defined only on a subspace of the combinations of words; here it is defined
-on all words.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Definition of the OOZ quasi-shuffle product. -/
-public noncomputable def oozT : List ℕ → (List ℕ →₀ ℚ)
-  | [] => Finsupp.single [] 1
-  | n :: v => Finsupp.single (n :: v) 1 - Finsupp.single ((n - 1) :: v) 1
-
 /-- **The OOZ map fixes the empty word.** Let $T$ be the map of the OOZ quasi-shuffle product,
 which sends words in letters $z_k$ ($k$ a natural number) to finite formal $\mathbb{Q}$-linear
 combinations of words. Then $T$ sends the empty word $\mathbf{1}$ to itself:
@@ -823,20 +737,6 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Definition of the OOZ quasi-shuffle product. -/
 public theorem oozT_singleton_two : oozT [2] = Finsupp.single [2] 1 - Finsupp.single [1] 1 := rfl
 
-/-- **Stuffle product of formal linear combinations of words.** On words in letters $z_k$
-($k$ a natural number), the stuffle product $\ast$ is the quasi-shuffle product with letter
-product $z_m \diamond z_n = z_{m+n}$: $\mathbf{1} \ast w = w \ast \mathbf{1} = w$ for the empty
-word $\mathbf{1}$, and $z_m u \ast z_n v = z_m (u \ast z_n v) + z_n (z_m u \ast v) +
-z_{m+n} (u \ast v)$, counted with multiplicity. It is extended $\mathbb{Q}$-bilinearly to finite
-formal $\mathbb{Q}$-linear combinations of words: $A \ast B = \sum_{a, b} A_a B_b \, (a \ast b)$,
-where $A_a$ is the coefficient of the word $a$ in $A$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Definition of the stuffle product `∗` on `𝔥¹`. -/
-public noncomputable def stuffleComb (A B : List ℕ →₀ ℚ) : List ℕ →₀ ℚ :=
-  A.sum fun a x => B.sum fun b y =>
-    (x * y) • ((quasiShuffle (fun m n => [m + n]) a b).map fun w => Finsupp.single w (1 : ℚ)).sum
-
 /-- **The empty word is a left unit for the stuffle product.** For every word $b$ in letters
 $z_k$ ($k$ a natural number), the stuffle product of the empty word $\mathbf{1}$ with $b$ is
 $b$: $\mathbf{1} \ast b = b$, as formal $\mathbb{Q}$-linear combinations of words.
@@ -846,33 +746,6 @@ Definition of the stuffle product `∗` on `𝔥¹`. -/
 public theorem stuffleComb_single_nil (b : List ℕ) :
     stuffleComb (Finsupp.single [] 1) (Finsupp.single b 1) = Finsupp.single b 1 := by
   simp [stuffleComb, quasiShuffle_nil_left]
-
-/-- **OOZ qMZVs respect the OOZ quasi-shuffle product.** Identify words in letters $z_k$ with
-lists $(k_1, \dots, k_r)$ of natural numbers, and call such a word admissible if every
-$k_i \ge 1$ and, when $r \ge 1$, $k_1 \ge 2$. Let $T$ send the empty word $\mathbf{1}$ to
-$\mathbf{1}$ and a word $z_n v$ with first letter $z_n$ to the formal $\mathbb{Q}$-linear
-combination $z_n v - z_{n-1} v$ (with $n - 1$ truncated at $0$). Extend $T$ and the
-Ohno–Okuda–Zudilin qMZV $\zeta_q^{\mathrm{OOZ}}$ $\mathbb{Q}$-linearly to finite formal
-$\mathbb{Q}$-linear combinations of words, and let $\ast$ be the stuffle product (the
-quasi-shuffle product with letter product $z_m \diamond z_n = z_{m+n}$) of such combinations.
-For all admissible words $u$ and $v$, there is exactly one finite formal $\mathbb{Q}$-linear
-combination $w$ of admissible words with $T(w) = T(u) \ast T(v)$, and every finite formal
-$\mathbb{Q}$-linear combination $w$ of admissible words with $T(w) = T(u) \ast T(v)$ satisfies
-$\zeta_q^{\mathrm{OOZ}}(w) = \zeta_q^{\mathrm{OOZ}}(u) \, \zeta_q^{\mathrm{OOZ}}(v)$.
-
-Thus the OOZ quasi-shuffle product, defined by $T(u \ast_{\mathrm{OOZ}} v) = T(u) \ast T(v)$,
-is well defined, and $\zeta_q^{\mathrm{OOZ}}$ is multiplicative for it.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 16 (after Castillo Medina, Ebrahimi-Fard and Manchon) (`integers-2024-A6-thm-16`). -/
-public theorem_wanted oozQMZV_mul_eq_of_oozT_eq_stuffleComb (u v : List ℕ)
-    (hu : ∀ k ∈ u, 1 ≤ k) (hu₁ : ∀ k₁ ∈ u.head?, 2 ≤ k₁)
-    (hv : ∀ k ∈ v, 1 ≤ k) (hv₁ : ∀ k₁ ∈ v.head?, 2 ≤ k₁) :
-    (∃! w : List ℕ →₀ ℚ, (∀ x ∈ w.support, (∀ k ∈ x, 1 ≤ k) ∧ ∀ k₁ ∈ x.head?, 2 ≤ k₁) ∧
-        (w.sum fun x c => c • oozT x) = stuffleComb (oozT u) (oozT v)) ∧
-      ∀ w : List ℕ →₀ ℚ, (∀ x ∈ w.support, (∀ k ∈ x, 1 ≤ k) ∧ ∀ k₁ ∈ x.head?, 2 ≤ k₁) →
-        (w.sum fun x c => c • oozT x) = stuffleComb (oozT u) (oozT v) →
-        (w.sum fun x c => c • oozQMZV x) = oozQMZV u * oozQMZV v
 
 /-- **Weighted chain sums.** Let $o_1, \dots, o_\ell$ be a word of markers, each either a natural
 number (a weighted position) or a blank (an unweighted position); let $W$ be the set of weighted
@@ -983,35 +856,6 @@ public theorem_wanted sum_oozQMZV_eq_of_oozToBZ_eq_bzDual (w : List ℕ) (hw : �
     (hUx : Finsupp.linearCombination ℚ oozToBZ x = (oozToBZ w).mapDomain bzDualIndex) :
     (x.sum fun v c => c • oozQMZV v) = oozQMZV w
 
-/-- **Partial sums of SZ-star qMZVs.** For an index $k = (k_1, \dots, k_r)$ of natural numbers and
-a bound $M \in \mathbb{N}$, the partial sum is the formal power series in $q$ over $\mathbb{Q}$
-$$
-\sum_{M \ge m_1 \ge \dots \ge m_r > 0} \prod_{j=1}^{r} \frac{q^{m_j k_j}}{(1 - q^{m_j})^{k_j}};
-$$
-for the empty index it is $1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 17 (iii) (SZ-star qMZVs, defining sum truncated at `m₁ ≤ M`). -/
-public noncomputable def szStarQMZVPartial : List ℕ → ℕ → ℚ⟦X⟧
-  | [], _ => 1
-  | k :: ks, M => ∑ m ∈ Finset.Icc 1 M, (X ^ m * (1 - X ^ m)⁻¹) ^ k * szStarQMZVPartial ks m
-
-/-- **SZ-star qMZVs.** For an index $k = (k_1, \dots, k_r)$ of natural numbers, the SZ-star qMZV
-$\zeta_q^{SZ,\star}(k)$ is the formal power series in $q$ over $\mathbb{Q}$
-$$
-\zeta_q^{SZ,\star}(k_1, \dots, k_r) =
-\sum_{m_1 \ge \dots \ge m_r > 0} \prod_{j=1}^{r} \frac{q^{m_j k_j}}{(1 - q^{m_j})^{k_j}},
-$$
-with $\zeta_q^{SZ,\star}(\varnothing) = 1$. Precisely, its coefficient of $q^N$ is defined as the
-coefficient of $q^N$ in the partial sum over $N \ge m_1 \ge \dots \ge m_r > 0$. For $k_1 \ge 1$ the
-summands with $m_1 > N$ have $q$-adic order $> N$, so this is the coefficient of $q^N$ in the full
-sum; for $k_1 = 0$ the full sum is not a formal power series and the value is a junk value.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 17 (iii) (the map `ζ_q^{SZ,⋆}` of SZ-star qMZVs). -/
-public noncomputable def szStarQMZV (k : List ℕ) : ℚ⟦X⟧ :=
-  PowerSeries.mk fun N => coeff N (szStarQMZVPartial k N)
-
 /-- **The empty SZ-star qMZV.** The SZ-star qMZV of the empty index is $1$:
 $\zeta_q^{SZ,\star}(\varnothing) = 1$.
 
@@ -1028,40 +872,6 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Theorem 17 (iii). -/
 public theorem coeff_one_szStarQMZV_singleton_one : coeff 1 (szStarQMZV [1]) = 1 := by
   simp [szStarQMZV, szStarQMZVPartial, coeff_succ_X_mul, constantCoeff_inv]
-
-/-- **OOZ-qMZVs are SZ-star qMZVs of the dual index.** For every index $k = (k_1, \dots, k_r)$ of
-natural numbers that is empty or has $k_1 \ge 1$, the Ohno–Okuda–Zudilin qMZV of $k$ equals the
-SZ-star qMZV of the SZ dual index $k^\dagger$: $\zeta_q^{OOZ}(k) = \zeta_q^{SZ,\star}(k^\dagger)$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 17 (iii) (after Ebrahimi-Fard, Manchon and Singer) (`integers-2024-A6-thm-17`). -/
-public theorem_wanted oozQMZV_eq_szStarQMZV_szDualIndex (k : List ℕ)
-    (hk₁ : ∀ a ∈ k.head?, 1 ≤ a) :
-    oozQMZV k = szStarQMZV (szDualIndex k)
-
-/-- **Duality for TBZ-qMZVs.** Let $w$ be a TBZ word: each letter is either $\bar 1$ or a natural
-number $k \ge 1$, and the first letter is not the number $1$. Let $U_{TBZ}(w) = \sum_v c_v\, v$ be
-the formal $\mathbb{Q}$-linear combination of SZ indices obtained by replacing each letter $\bar 1$
-by $1$ and each letter $k$ by $k$ or by $k - 1$, summed over all choices. For an SZ index
-$u = (u_1, \dots, u_s)$ of natural numbers, let $V_{TBZ}(u) = \sum_x d_{u,x}\, x$ be the formal
-$\mathbb{Q}$-linear combination of TBZ words obtained by replacing each letter $u_i = 0$ by
-$z_1 - z_{\bar 1}$ and each letter $u_i \ge 1$ by $\sum_{j=1}^{u_i} (-1)^{u_i - j} z_{j'}$, where
-$z_a$ is the one-letter word $a$, $j' = \bar 1$ for $j = 1$ and $j' = j$ otherwise, and
-multiplying out by concatenation of words. Then the Takeyama–Bradley–Zhao qMZVs satisfy
-$$
-\zeta_q^{TBZ}(w) = \sum_v c_v \sum_x d_{v^\dagger, x}\, \zeta_q^{TBZ}(x),
-$$
-where $v^\dagger$ is the SZ dual index of $v$; that is,
-$\zeta_q^{TBZ} = \zeta_q^{TBZ} \circ V_{TBZ} \circ \tilde\tau \circ U_{TBZ}$ on such words, where
-$\tilde\tau$ is the dual-index map and $V_{TBZ}$, $\tilde\tau$ and $\zeta_q^{TBZ}$ are extended
-$\mathbb{Q}$-linearly.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 8 (after Takeyama) (`integers-2024-A6-prop-8`). -/
-public theorem_wanted tbzQMZV_eq_sum_tbzQMZV_szToTBZ_szDual (w : List (Option ℕ))
-    (hw : ∀ j ∈ w, ∀ k ∈ j, 1 ≤ k) (hw₁ : w.head? ≠ some (some 1)) :
-    tbzQMZV w = ((tbzToSZ w).mapDomain szDualIndex).sum fun v c =>
-      c • (szToTBZ v).sum fun u d => d • tbzQMZV u
 
 end
 

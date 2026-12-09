@@ -353,6 +353,12 @@ theorem insertAfter_frame {α : Type u} {capacity : Nat}
     (insertAfter store y x hy hx).get z = store.get z := by
   rw [insertAfter_get, ite_eq_right hyz, ite_eq_right hxz]
 
+/-- A cell known to hold a node has, as its payload, the payload of that node. -/
+private lemma map_payload_eq_some_get {α : Type u} {ι : Type v}
+    (o : Option (Node α ι)) (h : o.isSome) :
+    o.map Node.payload = some (o.get h).payload :=
+  (congrArg (Option.map Node.payload) (Option.some_get h)).symm
+
 /-- **Singly-linked-list insertion preserves payloads.** Let $S$ be a store assigning to each
 identity below $n$ either nothing or a singly linked list node, and let $x$ and $y$ be identities
 whose store entries are nodes. For every identity $z$, cell $z$ of the store obtained by inserting
@@ -367,10 +373,7 @@ theorem insertAfter_payload {α : Type u} {capacity : Nat}
   rw [insertAfter_get]
   by_cases hxz : x = z
   · subst z
-    have hp : (store.get x).map Node.payload =
-        some ((store.get x).get hx).payload :=
-      (congrArg (Option.map Node.payload) (Option.some_get hx)).symm
-    by_cases hyx : y = x <;> simp [hyx, hp]
+    by_cases hyx : y = x <;> simp [hyx, map_payload_eq_some_get _ hx]
   · by_cases hyz : y = z <;> simp [hyz, hxz, Option.map_map, Function.comp_def]
 
 private lemma insertIdx_succ_head? {α : Type*} (l : List α) (a : α) (k : Nat) :
@@ -489,6 +492,15 @@ theorem insertAfter_represents {α : Type u} {capacity : Nat}
       exact insertAfter_inserted store x rep fresh k hk hy hx hi
     · exact insertAfter_suffix store x rep fresh k hk hy hx i (by omega) hi
 
+/-- If two stores agree at every identity on whether the cell is empty and, if not, on the payload
+of its node, then their contents agree at every list of identities. -/
+private lemma contents_congr_payload {α : Type u} {capacity : Nat}
+    {store store' : Vector (Option (Node α (Fin capacity))) capacity}
+    (h : ∀ i, (store'.get i).map Node.payload = (store.get i).map Node.payload)
+    (ids : List (Fin capacity)) :
+    contents store' ids = contents store ids :=
+  List.map_congr_left fun i _ => h i
+
 /-- **Contents after singly-linked-list insertion.** Let $S$ be a store assigning to each identity
 below $n$ either nothing or a singly linked list node, let $(i_0, \dots, i_{m-1})$ be a list of
 identities below $n$, let $k < m$, and let $x$ be an identity such that the store entries of $x$
@@ -504,20 +516,8 @@ theorem insertAfter_contents {α : Type u} {capacity : Nat}
     (hy : (store.get ids[k]).isSome) (hx : (store.get x).isSome) :
     contents (insertAfter store ids[k] x hy hx) (ids.insertIdx (k + 1) x) =
       (contents store ids).insertIdx (k + 1) (some ((store.get x).get hx).payload) := by
-  have hmap : contents (insertAfter store ids[k] x hy hx) (ids.insertIdx (k + 1) x) =
-      (ids.insertIdx (k + 1) x).map (fun i => (store.get i).map Node.payload) :=
-    List.map_congr_left fun i _ => insertAfter_payload store ids[k] x hy hx i
-  have hpayload : (store.get x).map Node.payload =
-      some ((store.get x).get hx).payload :=
-    (congrArg (Option.map Node.payload) (Option.some_get hx)).symm
-  show contents (insertAfter store ids[k] x hy hx) (ids.insertIdx (k + 1) x) = _
-  rw [hmap]
-  show (ids.insertIdx (k + 1) x).map (fun i => (store.get i).map Node.payload) =
-    (contents store ids).insertIdx (k + 1) (some ((store.get x).get hx).payload)
-  rw [List.map_insertIdx]
-  show (ids.map (fun i => (store.get i).map Node.payload)).insertIdx (k + 1)
-      ((store.get x).map Node.payload) = _
-  rw [hpayload]
+  rw [contents_congr_payload (insertAfter_payload store ids[k] x hy hx), contents,
+    List.map_insertIdx, map_payload_eq_some_get _ hx]
   rfl
 
 /-- **Deleting the head of a singly linked list.** Let a store assign to each identity below $n$
@@ -615,10 +615,7 @@ theorem deleteAfter_payload {α : Type u} {capacity : Nat}
   rw [deleteAfter_get]
   by_cases hyz : y = z
   · subst z
-    have hp : (store.get y).map Node.payload =
-        some ((store.get y).get hy).payload :=
-      (congrArg (Option.map Node.payload) (Option.some_get hy)).symm
-    simp [hp]
+    simp [map_payload_eq_some_get _ hy]
   · rw [ite_eq_right hyz]
 
 private lemma eraseIdx_succ_head? {α : Type*} (l : List α) (k : Nat) :
@@ -729,13 +726,8 @@ theorem deleteAfter_contents {α : Type u} {capacity : Nat}
     (hy : (store.get ids[k]).isSome) :
     contents (deleteAfter store ids[k] hy) (ids.eraseIdx (k + 1)) =
       (contents store ids).eraseIdx (k + 1) := by
-  have hmap : contents (deleteAfter store ids[k] hy) (ids.eraseIdx (k + 1)) =
-      (ids.eraseIdx (k + 1)).map (fun i => (store.get i).map Node.payload) :=
-    List.map_congr_left fun i _ => deleteAfter_payload store ids[k] hy i
-  rw [hmap]
-  show (ids.eraseIdx (k + 1)).map (fun i => (store.get i).map Node.payload) = _
-  rw [map_eraseIdx]
-  rfl
+  rw [contents_congr_payload (deleteAfter_payload store ids[k] hy)]
+  exact map_eraseIdx _ ids (k + 1)
 
 /-- **Fuel-bounded search in a singly-linked list.** Given a node pool with $n$ cells, a target
 payload $t$, a fuel $f \in \mathbb{N}$ and a start $h$ that is either an identity in

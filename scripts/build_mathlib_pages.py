@@ -338,8 +338,8 @@ def article_uses(graph: Graph, article: Article) -> tuple[list[int], list[int]]:
 
 
 def taxonomy_tree(taxonomy: dict) -> tuple[dict[str, str], dict[str, str], list[str], dict[str, set[str]]]:
-    """Titles and descriptions of subjects, fields and subfields by path, their order, and each field's subfield
-    folder names."""
+    """Titles and descriptions of subjects, fields and subfields (at any depth) by path, their order, and the folder
+    names of each subject's fields and each field's or subfield's subfields."""
     titles: dict[str, str] = {}
     descriptions: dict[str, str] = {}
     order: list[str] = []
@@ -347,16 +347,15 @@ def taxonomy_tree(taxonomy: dict) -> tuple[dict[str, str], dict[str, str], list[
     for subject, spec in taxonomy["subjects"].items():
         titles[subject], descriptions[subject] = spec["title"], spec.get("description", "")
         order.append(subject)
-        for item in spec.get("fields", []):
-            path = f"{subject}/{item['slug']}"
+        # Fields, then each one's subfields, which may hold subfields of their own at any depth.
+        stack = [(subject, item) for item in reversed(spec.get("fields", []))]
+        while stack:
+            parent, item = stack.pop()
+            path = f"{parent}/{item['slug']}"
             titles[path], descriptions[path] = item["title"], item.get("description", "")
             order.append(path)
-            subfields[subject].add(item["slug"])
-            for sub in item.get("subfields", []):
-                subpath = f"{path}/{sub['slug']}"
-                titles[subpath], descriptions[subpath] = sub["title"], sub.get("description", "")
-                order.append(subpath)
-                subfields[path].add(sub["slug"])
+            subfields[parent].add(item["slug"])
+            stack += [(path, sub) for sub in reversed(item.get("subfields", []))]
     return titles, descriptions, order, subfields
 
 
@@ -710,15 +709,15 @@ def render_chrome(plan: Plan, work: Path, mkdocs: list[str]) -> tuple[dict[str, 
     (docs / "SUMMARY.md").write_text(summary_markdown(plan), encoding="utf-8")
     config = work / "mkdocs.yml"
     config.write_text("\n".join([
-        f"INHERIT: {json.dumps(str(ROOT / 'mkdocs.yml'))}",
+        f"INHERIT: {json.dumps(str(ROOT / 'website' / 'mkdocs.yml'))}",
         f"docs_dir: {json.dumps(str(docs))}",
         f"site_dir: {json.dumps(str(built))}",
         "theme:",
         "  name: material",
-        f"  custom_dir: {json.dumps(str(ROOT / 'theme'))}",
+        f"  custom_dir: {json.dumps(str(ROOT / 'website' / 'theme'))}",
         "hooks:",
-        f"  - {json.dumps(str(ROOT / 'hooks' / 'title_only_search.py'))}",
-        f"  - {json.dumps(str(ROOT / 'hooks' / 'trim_pages.py'))}",
+        f"  - {json.dumps(str(ROOT / 'website' / 'hooks' / 'title_only_search.py'))}",
+        f"  - {json.dumps(str(ROOT / 'website' / 'hooks' / 'trim_pages.py'))}",
         "extra_css:",
         "  - stylesheets/blueprint.css",
         f"  - {STYLESHEET_PATH}",
@@ -914,16 +913,20 @@ def scan_credits(site: Path, info: Site, graph: Graph) -> dict[int, list[Article
     return dict(credits)
 
 
-def atlas_topic_pages(info: Site, plan: Plan) -> dict[tuple[str, str], tuple[str, str]]:
-    """The ATLAS folder of each topic, when the roadmap has one: the topic's folder name, maybe numbered, with the
-    topic's title."""
+def atlas_topic_pages(info: Site, plan: Plan, taxonomy: dict | None = None) -> dict[tuple[str, str], tuple[str, str]]:
+    """The ATLAS folder of each topic, when the roadmap has one: the folder a placement of the topic names with its
+    `folder` key in *taxonomy* (as scripts/generate_wiki.py's topic_folders reads it), else the topic's folder name,
+    maybe numbered, with the topic's title."""
+    named = {(spot["to"], spot["title"]): spot["folder"] for spot in ((taxonomy or {}).get("placements") or {}).values()
+             if isinstance(spot, dict) and isinstance(spot.get("folder"), str)}
     found = {}
     for page in plan.pages:
         if page.topic is None or page.topic in found:
             continue
         to, title = page.topic
         base = f"{to}/{slugify(title)}"
-        for candidate in [base, *(f"{base}-{n}" for n in range(2, 10))]:
+        candidates = [f"{to}/{named[page.topic]}"] if page.topic in named else [base, *(f"{base}-{n}" for n in range(2, 10))]
+        for candidate in candidates:
             scope = info.scopes.get(candidate)
             if scope and scope[1].casefold() == title.casefold():
                 found[page.topic] = scope
@@ -1176,15 +1179,15 @@ class MoveRow:
 
 
 def route_problem(route: object) -> str | None:
-    """Why ``route`` is no index route: "" or 1 to 4 components below mathlib/, the first a subject's name, each other
-    a folder name as slugify writes one, maybe numbered; so never `outside`, `.`, `..` or an empty component."""
+    """Why ``route`` is no index route: "" or one or more components below mathlib/, the first a subject's name, each
+    other a folder name as slugify writes one, maybe numbered, as many as the taxonomy's subfields nest and one for a
+    topic below them; so never `outside`, `.`, `..` or an empty component."""
     if not isinstance(route, str):
         return "not a string"
     parts = route.split("/")
-    if route and (len(parts) > 4 or not SUBJECT_PART.fullmatch(parts[0])
-                  or not all(FOLDER_PART.fullmatch(part) for part in parts[1:])):
-        return (f"{route!r} is no index route: \"\" or 1 to 4 components, the first [A-Z][A-Za-z0-9]*, the others "
-                "[a-z0-9]+(-[a-z0-9]+)*")
+    if route and (not SUBJECT_PART.fullmatch(parts[0]) or not all(FOLDER_PART.fullmatch(part) for part in parts[1:])):
+        return (f"{route!r} is no index route: \"\" or one or more components, the first [A-Z][A-Za-z0-9]*, the "
+                "others [a-z0-9]+(-[a-z0-9]+)*")
     return None
 
 
@@ -2171,19 +2174,20 @@ def propose(before: dict[str, Owner], after: dict[str, Owner], modules: Collecti
 
 
 def site_name() -> str:
-    """The site's name, mkdocs.yml's `site_name`, which ends every page's title."""
+    """The site's name, website/mkdocs.yml's `site_name`, which ends every page's title."""
     try:
-        found = re.search(r"^site_name:\s*(.+?)\s*$", (ROOT / "mkdocs.yml").read_text(encoding="utf-8"), re.M)
+        found = re.search(r"^site_name:\s*(.+?)\s*$", (ROOT / "website" / "mkdocs.yml").read_text(encoding="utf-8"),
+                          re.M)
     except OSError:
         found = None
     return found.group(1).strip("\"'") if found else "ATLAS"
 
 
 def notice_page(notice: Notice) -> str:
-    """The notice at ``notice``'s route, in the form of the card pages' notices (hooks/card_pages.py, which
-    hooks/trim_pages.py publishes as a bare document): a heading and a plain relative link to the live page; when
-    automatic, a script that follows the link with `location.replace`, keeping the address's fragment when the link has
-    none, a refresh for a reader without JavaScript and the link as canonical; never indexed by a search engine."""
+    """The notice at ``notice``'s route, in the form of the card pages' notices (website/hooks/card_pages.py, which
+    website/hooks/trim_pages.py publishes as a bare document): a heading and a plain relative link to the live page;
+    when automatic, a script that follows the link with `location.replace`, keeping the address's fragment when the link
+    has none, a refresh for a reader without JavaScript and the link as canonical; never indexed by a search engine."""
     href = relative(notice.target, route_path(notice.index))
     noun = "section" if notice.kind == "group" else "page"
     heading = f"This {noun} moved" if notice.automatic else f"This {noun} was reorganised"
@@ -2340,6 +2344,8 @@ def write_moves(checkout: Path, slug: str, rows: list[dict], base: str, now: dat
         return 2, f"{slug!r} is no slug: [a-z0-9][a-z0-9-]*"
     if not rows:
         return 1, "no row to write: a fragment holds at least one"
+    if bad := [f"row {number}: {problem}" for number, row in enumerate(rows, 1) if (problem := row_problem(row))]:
+        return 1, "rows the record would refuse, so nothing is written: " + "; ".join(bad)
     history = History(checkout, base)
     unreadable = (f"--base {base} is no commit Git can read here: a new name sorts after every fragment of the "
                   "checkout and of that commit, so it must be read")
@@ -2440,7 +2446,7 @@ def build(site: Path, graph_dir: Path, out: Path, mkdocs: list[str], keep: set[s
                        producer=graph.atlas_commit, pin=graph.rev)
     plan = plan_pages(graph, hosted, taxonomy, reserved=moves.reserved)
     ctx = Context(graph, info, plan, hosted, scan_credits(site, info, graph), {})
-    ctx.atlas_topics = atlas_topic_pages(info, plan)
+    ctx.atlas_topics = atlas_topic_pages(info, plan, taxonomy)
     with tempfile.TemporaryDirectory() as work:
         chrome, search = render_chrome(plan, Path(work), mkdocs)
     shutil.copytree(site, out)
