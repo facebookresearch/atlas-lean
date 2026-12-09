@@ -1,14 +1,12 @@
 # Linear variance at one fixed clipping level
 
+The following is claimed in the openai/math formal development (revision 3344da59).
+
 Fix an integer $k\ge3$ and write $U_k=\log 2/[-\log(1-2^{-k})]$. For $n\ge k$, let $T_{n,B}$ be the first unsatisfiable prefix length of independent uniform proper $k$-clauses on $n$ variables, stopped at $\lfloor Bn\rfloor$ even if all prefixes are satisfiable. There exist one real $B_0\ge U_k$, a constant $c_0>0$, and an integer $N$, depending only on $k$, such that
 
 $$
 \operatorname{Var}(T_{n,B_0})\ge c_0 n\qquad(n\ge N,\ n\ge k).
 $$
-
-## Proof idea
-
-A clause with a variable unused by all the other clauses cannot change which sublists are satisfiable. Its position can still change the first failure index: inserting it before the first failure delays that index by one. At a suitable fixed density the expected number of clauses with disjoint support from all the others is linear in $n$. Randomizing their positions gives a linear variance contribution. A sparse-prefix satisfiability estimate and the first-moment tail control failures outside the window used for this insertion argument.
 
 ## Depends on
 
