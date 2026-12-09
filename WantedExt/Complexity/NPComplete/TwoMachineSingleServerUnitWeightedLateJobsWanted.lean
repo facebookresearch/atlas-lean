@@ -25,16 +25,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedLateJobsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedLateJobs
-
-open TwoMachineSingleServerUnitWeightedTardiness
-  (TwoMachineSingleServerUnitInstance IsSingleServerSchedule)
 
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, weighted number of late jobs
@@ -76,25 +71,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Some schedule on two machines with a single server and unit processing times has total weight of
-late jobs at most `K`: the sum of `w_j` over the jobs with `C_j = t j + s_j + 1 > d_j` is at most
-`K`. -/
-def TwoMachineSingleServerUnitWeightedLateJobsFeasible
-    (i : TwoMachineSingleServerUnitInstance) : Prop :=
-  ∃ μ : Fin i.1.length → Fin 2, ∃ t : Fin i.1.length → ℕ,
-    IsSingleServerSchedule 2 (fun j => (i.1.get j).1) (fun _ => 1) μ t ∧
-      (∑ j ∈ Finset.univ.filter (fun j => (i.1.get j).2.2 < t j + (i.1.get j).1 + 1),
-        (i.1.get j).2.1) ≤ i.2
-
-open Classical in
-/-- `P2;S1|p_i=1|Σw_iU_i` as a decision problem over bitstrings. -/
-noncomputable def twoMachineSingleServerUnitWeightedLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoMachineSingleServerUnitInstance) x with
-  | some i => decide (TwoMachineSingleServerUnitWeightedLateJobsFeasible i)
-  | none => false
 
 /-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, weighted number of late
 jobs (`P2;S1|p_i=1|Σw_iU_i`) belongs to NP.** A yes-instance has a polynomially bounded

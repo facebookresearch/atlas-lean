@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/SolubleVarietyNotFinitelyGeneratedKourovka5Problem43Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "755336f53b25d448b9e48160264f54dbd09e23979cd7bfd899ff274f53e6f51f", "rationale": "ATLAS-side edit not in formal-math: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d02025add0263d361fb59c7f9c51b2824da7992abe01159971e89d32c3f315dd"}
+    {"path": "WantedExt/GroupTheory/SolubleVarietyNotFinitelyGeneratedKourovka5Problem43Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a89e952f1556523d021cc2aff2fa1104ea19aae7278b44441bd767dff8775945", "rationale": "ATLAS-side edit not in formal-math: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/GroupLawsShared.lean from MathlibExt/GroupTheory/GroupLawsSharedDefs.lean.", "upstream_sha256": "d02025add0263d361fb59c7f9c51b2824da7992abe01159971e89d32c3f315dd"}
   ]
 }

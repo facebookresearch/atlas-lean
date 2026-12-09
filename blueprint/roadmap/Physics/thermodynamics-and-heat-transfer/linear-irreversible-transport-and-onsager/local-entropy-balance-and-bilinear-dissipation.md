@@ -1,8 +1,8 @@
 # Local entropy balance and bilinear entropy production in multicomponent continua
 
-Under local thermodynamic equilibrium $T\,ds = du + P\,dv - \sum_\alpha \mu_\alpha\,dc_\alpha$ coupled to continuum mass, momentum and energy balances, total entropy flux $\rho s\mathbf{u} + \mathbf{J}_s$ satisfies the local balance with source $\sigma_s$ and bilinear entropy production $\sigma_s = \sum_i \mathbf{J}_i\cdot\mathbf{X}_i$.
+At an event in a nonreacting fluid with a nonempty finite species family, continuity, the species and internal-energy balances, and the Gibbs relation along trajectories imply the following local entropy balance.
 
-**Theorem.** Consider a smooth non-reacting $K$-component continuum fluid with total density $\rho > 0$, barycentric velocity $\mathbf{u}$, mass fractions $c_\alpha$ ($\sum_{\alpha=1}^K c_\alpha = 1$), diffusive mass fluxes $\mathbf{J}_\alpha$ ($\sum_{\alpha=1}^K \mathbf{J}_\alpha = \mathbf{0}$), heat flux $\mathbf{J}_q$, viscous stress tensor $\boldsymbol{\Pi}$, specific internal energy $u$, specific volume $v = 1/\rho$, positive temperature $T > 0$, pressure $P$, and specific chemical potentials $\mu_\alpha$. Assume the continuum balance laws (zero external body forces):
+**Theorem.** Fix an event of a nonreacting $K$-component fluid in three-dimensional Euclidean space, $K > 0$. Assume the following fields are differentiable and the stated positivity, sum constraints and balance laws hold at that event. The fields are total density $\rho > 0$, barycentric velocity $\mathbf{u}$, mass fractions $c_\alpha$ ($\sum_{\alpha=1}^K c_\alpha = 1$), diffusive mass fluxes $\mathbf{J}_\alpha$ ($\sum_{\alpha=1}^K \mathbf{J}_\alpha = \mathbf{0}$), heat flux $\mathbf{J}_q$, viscous stress tensor $\boldsymbol{\Pi}$, specific internal energy $u$, specific volume $v = 1/\rho$, positive temperature $T > 0$, pressure $P$, and specific chemical potentials $\mu_\alpha$. Assume the continuum balance laws (zero external body forces):
 
 $$
 \rho\frac{Dc_\alpha}{Dt} = -\nabla\cdot\mathbf{J}_\alpha, \qquad \rho\frac{Du}{Dt} = -\nabla\cdot\mathbf{J}_q - P(\nabla\cdot\mathbf{u}) + \boldsymbol{\Pi}:\nabla\mathbf{u},
@@ -32,25 +32,20 @@ $$
 \sigma_s = \mathbf{J}_q\cdot\nabla\!\left(\frac{1}{T}\right) - \sum_{\alpha=1}^K \mathbf{J}_\alpha\cdot\nabla\!\left(\frac{\mu_\alpha}{T}\right) + \frac{1}{T}\boldsymbol{\Pi}:\nabla\mathbf{u}.
 $$
 
-Thus every irreversible transport process contributes a conjugate flux–force product $\mathbf{J}_i\cdot\mathbf{X}_i$ to $\sigma_s$, identifying the canonical thermodynamic forces $\mathbf{X}_q = \nabla(1/T)$ and $\mathbf{X}_\alpha = -\nabla(\mu_\alpha/T)$.
+In this decomposition the heat force is $\nabla(1/T)$ and the species forces are $-\nabla(\mu_\alpha/T)$.
 
-## Context
-
-Central structural theorem of linear irreversible thermodynamics (de Groot–Mazur): identifies the exact conjugate force–flux pairs required to formulate Fick–Fourier coupling and Onsager reciprocity.
-
-## Depends on
+Statement prerequisites:
 
 - [First law along a differentiable curve of states](../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/first-law.md)
+
+Related reading:
+
 - [Fick's first law](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/fick-flux.md)
 - [Fick's second law from the continuity equation](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/fick-continuity-imply-diffusion.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [First law along a differentiable curve of states](../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/first-law.md)
-
-## Expansion
-
-Multiply the local Gibbs relation by $\rho/T$, substitute $\rho Du/Dt$, $\rho Dv/Dt = \nabla\cdot\mathbf{u}$ (canceling the reversible pressure-work term $P\nabla\cdot\mathbf{u}$ identically), and $\rho Dc_\alpha/Dt = -\nabla\cdot\mathbf{J}_\alpha$. Apply the divergence product rule to $-T^{-1}\nabla\cdot\mathbf{J}_q$ and $(\mu_\alpha/T)\nabla\cdot\mathbf{J}_\alpha$ to separate $\nabla\cdot\mathbf{J}_s$ from $\sigma_s$, and rewrite $\rho Ds/Dt = \partial_t(\rho s) + \nabla\cdot(\rho s\mathbf{u})$ via continuity.
 
 ## Sources
 
