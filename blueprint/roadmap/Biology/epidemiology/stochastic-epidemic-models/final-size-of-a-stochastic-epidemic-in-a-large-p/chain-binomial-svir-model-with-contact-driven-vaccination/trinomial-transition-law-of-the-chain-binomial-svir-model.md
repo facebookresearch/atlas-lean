@@ -14,7 +14,7 @@ so that the newly vaccinated and newly infected counts are each binomial with su
 
 ## Remarks
 
-In the source, (4.6) prints the simplification of the sum (4.5) as "$P_{V}^{i}(t)\equiv P_{V}^{t}=\phi\left(1-\frac{pI(t-1)}{n-1}\right)^{N_{i}(t)}$"; (6.8) prints "$E[I(t)|B(0)]=I_{0}(0)+\sum_{k=1}^{t-1}E\left[S(t-k-1)\left(1-\left(1-\frac{pI(t-k-1)}{n-1}\right)^{N}\right)|B(0)\right]$"; and, for the Poisson-contact variant, (4.18) prints "$P^{i}_{V}(t)=1-e^{-\mu_{v}}$", with $P^{i}_{V}(t)+P^{i}_{I}(t)+P^{i}_{S}(t)=1$. As printed, all three fail: see the Expansion.
+In the source, (4.6) prints the simplification of the sum (4.5) as "$P_{V}^{i}(t)\equiv P_{V}^{t}=\phi\left(1-\frac{pI(t-1)}{n-1}\right)^{N_{i}(t)}$"; (6.8) prints "$E[I(t)|B(0)]=I_{0}(0)+\sum_{k=1}^{t-1}E\left[S(t-k-1)\left(1-\left(1-\frac{pI(t-k-1)}{n-1}\right)^{N}\right)|B(0)\right]$"; and, for the Poisson-contact variant, (4.18) prints "$P^{i}_{V}(t)=1-P(T_{v}>t|T_{v}>t-1)=1-P(M(t)-M(t-1)=0)=1-e^{-\mu_{v}}$", with $P^{i}_{V}(t)+P^{i}_{I}(t)+P^{i}_{S}(t)=1$. As printed, all three fail: see the Expansion.
 
 ## Expansion
 

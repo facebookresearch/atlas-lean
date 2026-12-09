@@ -17,8 +17,6 @@ and $\sqrt{N+1}$ is the smallest constant for which this holds for all pairs. No
 - Prove (derived, not stated in the source) that for unrooted trees, with the root suppressed, the bound holds with the constant $\sqrt{N}$.
 - Prove the bound by bounding $d_{\mathrm{tr}}$, within one orthant, by the edge-length differences on the symmetric difference of two leaf-to-leaf paths, which has at most $N+1$ edges, and cutting the BHV geodesic into orthant pieces (derived, not stated in the source, whose proof counts the differences otherwise).
 
-The theorem means that a perturbation of a tree that is small in BHV distance stays small in palm tree space. Distance-threshold procedures such as single-linkage clustering therefore carry over from BHV space to the tropical setting. The same source shows that open tropical balls are open polytopes generating the Euclidean topology on $\mathbb{R}^{n-1}$ (Theorem 19), and that $\mathcal{P}_N$ is complete and separable (Propositions 21 and 22), so it supports Fréchet-type statistics.
-
 ## Sources
 
 - A. Monod, B. Lin, R. Yoshida and Q. Kang, "Tropical Geometry of Phylogenetic Tree Space: A Statistical Perspective", arXiv:1805.12400 (2018), <https://doi.org/10.48550/arXiv.1805.12400>. Theorem 11 (stability), Definition 7 (tropical metric), Definition 9 (palm tree space), Theorem 19, Propositions 21–22. Published version: Vietnam Journal of Mathematics (2026), <https://doi.org/10.1007/s10013-026-00795-w>.

@@ -10,8 +10,6 @@ In addition, on rooted trees the Fair Proportion index coincides with the Shaple
 
 - Prove (derived from Theorems 4 and 6, not stated in the source) that on non-semi-balanced trees Equal Splits is not a Shapley value.
 
-Since both indices are linear in edge lengths, equality for all lengths means equality of the coefficients edge by edge: for every leaf $i$ and every edge $e$ on its root path, $n(e)=\Pi(e,i)=2^{m(e,i)}$, where $m(e,i)$ is the number of edges between $e$ and $i$. Below every non-root edge this forces the subtree to have $2^{m}$ leaves for every leaf at distance $m$, which forces it to be fully balanced. The two edges at the root are not constrained relative to each other, since each is shared only within its own side, so the two root subtrees may have different heights. Conversely, in a fully balanced subtree each edge at height $j$ above the leaves has exactly $2^j$ descendants, which is the Equal Splits divisor.
-
 ## Depends on
 
 - [Extremal gaps between the Fair Proportion and Equal Splits indices](extremal-gaps-between-the-fair-proportion-and-equal-splits-indices.md)
