@@ -7,6 +7,7 @@ For pinned character-theory foundations in Mathlib, see [`Representation.charact
 ## Pages
 
 - [Simple and double Hurwitz numbers](simple-and-double-hurwitz-numbers.md)
+- [Jucys–Murphy elements and Specht modules](jucys-murphy-elements-and-specht-modules/README.md)
 - [Eigenvalue of the transposition class sum on Specht modules via Jucys–Murphy elements](symmetric-group-center-and-jucys-murphy-elements.md)
 - [Burnside–Frobenius character formula for simple and double Hurwitz numbers](burnside-frobenius-character-formula-for-hurwitz-numbers.md)
 - [Goulden–Jackson cut-and-join operator and PDE for Hurwitz numbers](goulden-jackson-cut-and-join-equation.md)
