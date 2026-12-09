@@ -30,9 +30,8 @@ def basePolyhedron {E : Type*} [Fintype E] (f : Finset E → ℝ) : Set (E → �
 /-- **Polymatroid of a normalized monotone submodular function.** For a finite ground type
 `E` and a real-valued set function `f` with `IsSubmodular f`, `f ∅ = 0`, and `Monotone f`,
 the polymatroid is the set `P₊(f) = {x ∈ P(f) | ∀ e, 0 ≤ x e}`. Membership is specified by
-these defining conditions. Here `x(S) = ∑ e ∈ S, x e`, the submodular polyhedron (extended
-polymatroid) is `P(f) = {x | ∀ S, x(S) ≤ f(S)}`, and the base polyhedron is
-`B(f) = {x ∈ P(f) | x(E) = f(E)}`, with the whole ground set represented by `Finset.univ`.
+these defining conditions. For a vector $x$ and a subset $S$ of $E$, write
+$x(S)=\sum_{e\in S}x_e$. Then $P(f)=\{x : x(S)\le f(S)\text{ for every }S\subseteq E\}$.
 
 Sources: J. Edmonds, "Submodular functions, matroids, and certain polyhedra" (1970),
 https://doi.org/10.1007/3-540-36478-1_2; S. Fujishige, *Submodular Functions and Optimization*,
