@@ -46,13 +46,11 @@ which subtracts the local-quadratic estimates of the second derivatives, weighte
 
 This page restricts the bias-corrected estimator to $\nu = 0$, the level of the regression function at the cutoff; the source also defines derivative estimands $\tau_\nu$, $\nu \ge 1$, and their bias corrections.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Identification in the sharp regression-discontinuity design](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/regression-discontinuity-designs/sharp-rd-identification.md)
 
-Proof prerequisites:
+## Proof depends on
 
 None: this page defines objects.
 
