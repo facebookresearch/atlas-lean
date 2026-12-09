@@ -6,6 +6,7 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+import MathlibExt.Analysis.AbsoluteValue.WeakApproximation
 import MathlibExt.NumberTheory.NumberField.RayClass.FiniteCongruence
 import Mathlib.Analysis.AbsoluteValue.Equivalence
 import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
@@ -37,32 +38,6 @@ namespace Modulus
 
 variable {F : Type*} [Field F] {ι : Type*} [Finite ι]
 
-/-- Weak approximation for finitely many inequivalent nontrivial absolute values. -/
-private theorem exists_forall_abv_sub_lt (v : ι → AbsoluteValue F ℝ)
-    (h : ∀ i, (v i).IsNontrivial)
-    (hv : Pairwise fun i j => ¬(v i).IsEquiv (v j)) (target : ι → F)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∃ x : F, ∀ i, v i (x - target i) < ε := by
-  classical
-  let _ := Fintype.ofFinite ι
-  have hdense := AbsoluteValue.denseRange_algebraMap_pi h hv
-  rw [Metric.denseRange_iff] at hdense
-  obtain ⟨y, hy⟩ :=
-    hdense (fun i => WithAbs.toAbs (v i) (target i)) ε hε
-  by_cases hempty : IsEmpty ι
-  · exact ⟨y, fun i => (hempty.false i).elim⟩
-  · let _ : Nonempty ι := not_isEmpty_iff.mp hempty
-    rw [dist_pi_lt_iff hε] at hy
-    refine ⟨y, fun i => ?_⟩
-    have e1 : (algebraMap F ((i : ι) → WithAbs (v i)) y) i
-        = WithAbs.toAbs (v i) y := rfl
-    have hdist : dist (WithAbs.toAbs (v i) (target i))
-        ((algebraMap F ((i : ι) → WithAbs (v i)) y) i) = v i (y - target i) := by
-      rw [dist_comm, e1, dist_eq_norm, ← WithAbs.toAbs_sub, WithAbs.norm_toAbs_eq]
-    have hi := hy i
-    rw [hdist] at hi
-    exact hi
-
 /-- Weak approximation with place-dependent positive tolerances.
 
 Reduces pointwise tolerances to a single uniform radius via the finite minimum,
@@ -84,7 +59,8 @@ private theorem exists_forall_abv_sub_lt_of_eps (v : ι → AbsoluteValue F ℝ)
     have hε₀_mem : ε₀ ∈ s := Finset.min'_mem s hs_ne
     obtain ⟨j, _, hj⟩ := Finset.mem_image.mp hε₀_mem
     have hε₀_pos : 0 < ε₀ := hj ▸ hε j
-    obtain ⟨x, hx⟩ := exists_forall_abv_sub_lt v h hv target hε₀_pos
+    obtain ⟨x, hx⟩ :=
+      AbsoluteValue.exists_forall_sub_lt_of_pairwise_not_isEquiv h hv target hε₀_pos
     refine ⟨x, fun i => ?_⟩
     exact lt_of_lt_of_le (hx i)
       (Finset.min'_le _ _ (Finset.mem_image_of_mem ε (Finset.mem_univ i)))
@@ -262,29 +238,11 @@ theorem exists_ne_zero_with_target_and_sign
       intro v hv
       rw [HeightOneSpectrum.adicAbv_def, haval v hv]
       simp
-    have hxne : x ≠ 0 := by
-      intro h0
-      rcases hsupp with h | h
-      · obtain ⟨v, hv⟩ := h
-        have hlt := hx (Sum.inl ⟨v, hv⟩)
-        simp only [absVals, target, εfun] at hlt
-        have hsup : finiteSupported m v := (mem_equiv v).mp hv
-        have ha_abv := ha_abv_of v hsup
-        rw [h0, zero_sub, AbsoluteValue.map_neg] at hlt
-        rw [ha_abv] at hlt
-        have hle : min (1 / 2 : ℝ)
-            ((((Ideal.absNorm v.asIdeal : NNReal) : ℝ) ^
-              (-(finiteExponent m v) : ℤ))) ≤
-            1 / 2 := min_le_left _ _
-        linarith [lt_of_lt_of_le hlt hle]
-      · obtain ⟨w, hw⟩ := h
-        have hlt := hx (Sum.inr ⟨w, hw⟩)
-        simp only [absVals, target, εfun] at hlt
-        rw [h0] at hlt
-        by_cases hpos : pos ⟨w, hw⟩ <;> simp only [hpos, ite_true, ite_false] at hlt <;>
-          simp at hlt <;> linarith
-    refine ⟨x, hxne, ?_, ?_⟩
-    · intro v hv
+    have hfin : ∀ v : IsDedekindDomain.HeightOneSpectrum (𝓞 K),
+        finiteSupported m v →
+          v.valuation K x = 1 ∧
+          v.valuation K (x - a) ≤ WithZero.exp (-(finiteExponent m v)) := by
+      intro v hv
       have hmem : v ∈ S_fin := (mem_equiv v).mpr hv
       have hlt := hx (Sum.inl (⟨v, hmem⟩ : ↥S_fin))
       simp only [absVals, target, εfun] at hlt
@@ -334,32 +292,32 @@ theorem exists_ne_zero_with_target_and_sign
         exact le_of_lt
           ((WithZeroMulInt.toNNReal_strictMono hlt1nn).lt_iff_lt.mp hnnr_lt)
       exact ⟨hval_one, hval_le⟩
-    · intro w hw
+    have hsign : ∀ (w : RealPlace K) (hw : w ∈ m.infinitePart),
+        (pos ⟨w, hw⟩ → 0 < InfinitePlace.embedding_of_isReal w.property x) ∧
+        (¬ pos ⟨w, hw⟩ → InfinitePlace.embedding_of_isReal w.property x < 0) := by
+      intro w hw
       have hlt := hx (Sum.inr (⟨w, hw⟩ : ↥m.infinitePart))
       simp only [absVals, target, εfun] at hlt
+      have habs : |InfinitePlace.embedding_of_isReal w.property x -
+          InfinitePlace.embedding_of_isReal w.property
+            (if pos ⟨w, hw⟩ then 1 else -1)| < 1 / 2 := by
+        rw [← Real.norm_eq_abs, ← map_sub,
+          InfinitePlace.norm_embedding_of_isReal (w := w.val) w.property]
+        exact hlt
+      rw [abs_lt] at habs
       by_cases hpos : pos ⟨w, hw⟩
-      · simp only [hpos, ite_true] at hlt
-        have hnorm : ‖InfinitePlace.embedding_of_isReal w.property x -
-            InfinitePlace.embedding_of_isReal w.property 1‖ < 1 / 2 := by
-          have htmp := hlt
-          change w.val (x - 1) < 1 / 2 at htmp
-          rw [← InfinitePlace.norm_embedding_of_isReal (w := w.val) w.property] at htmp
-          simpa [map_sub, Real.norm_eq_abs] using htmp
-        rw [map_one, Real.norm_eq_abs, abs_lt] at hnorm
+      · simp only [hpos, ite_true, map_one] at habs
         exact ⟨fun _ => by linarith, fun hcon => (hcon hpos).elim⟩
-      · simp only [hpos, ite_false] at hlt
-        have hnorm : ‖InfinitePlace.embedding_of_isReal w.property x -
-            InfinitePlace.embedding_of_isReal w.property (-1)‖ < 1 / 2 := by
-          have htmp := hlt
-          change w.val (x - (-1)) < 1 / 2 at htmp
-          rw [← InfinitePlace.norm_embedding_of_isReal (w := w.val) w.property] at htmp
-          simpa [map_sub, Real.norm_eq_abs] using htmp
-        rw [map_neg, map_one, Real.norm_eq_abs, abs_lt] at hnorm
-        constructor
-        · intro hcon
-          exact absurd hcon hpos
-        · intro _
-          linarith
+      · simp only [hpos, ite_false, map_neg, map_one] at habs
+        exact ⟨fun hcon => (hpos hcon).elim, fun _ => by linarith⟩
+    have hxne : x ≠ 0 := by
+      rintro rfl
+      rcases hsupp with ⟨v, hv⟩ | ⟨w, hw⟩
+      · simpa using (hfin v ((mem_equiv v).mp hv)).1
+      · by_cases hpos : pos ⟨w, hw⟩
+        · simpa using (hsign w hw).1 hpos
+        · simpa using (hsign w hw).2 hpos
+    exact ⟨x, hxne, hfin, hsign⟩
   · refine ⟨a, ha0, ?_, ?_⟩
     · intro v hv
       have hmem : v ∈ S_fin := (mem_equiv v).mpr hv

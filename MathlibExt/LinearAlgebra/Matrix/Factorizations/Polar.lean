@@ -309,4 +309,11 @@ private theorem polarFactor_eq_of_svd {m n : ℕ} {G : Matrix (Fin m) (Fin n) �
     _ = _ := by
       rw [← Matrix.mul_assoc V', ← Matrix.mul_assoc V', hV'V't, Matrix.one_mul]
 
+/-- The canonical polar factor of a zero rectangular matrix is zero in all dimensions. -/
+@[simp] lemma polarFactor_zero {m n : ℕ} : (0 : Matrix (Fin m) (Fin n) ℝ).polarFactor = 0 := by
+  rw [polarFactor_eq_of_svd (U := 1) (V := 1) (σ := 0) (by simp) (by simp)
+    (one_mem _) (one_mem _) (by ext i j; simp [polarRectangularDiagonal])]
+  ext i j
+  simp [polarRectangularDiagonal]
+
 end Matrix

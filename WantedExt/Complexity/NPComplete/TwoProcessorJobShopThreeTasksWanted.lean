@@ -19,10 +19,9 @@ Operations Research 26 (1978), 36-52, doi:10.1287/opre.26.1.36.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
+public import CSLibExt.Complexity.NPComplete.TwoProcessorJobShopThreeTasksDefs
 
 @[expose] public section
 
@@ -48,35 +47,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: the parent's (`0 < m`, `1 ≤ n_j`, processors in
-`{1, …, m}`, consecutive tasks of a job on different processors, `0 < D`), `m = 2`, and every
-job has at most three tasks. -/
-def WellFormed (i : JobShopScheduling.JobShopSchedulingInstance) : Prop :=
-  JobShopScheduling.WellFormed i ∧ i.1 = 2 ∧ ∀ job ∈ i.2.1, job.length ≤ 3
+/-- **JOB-SHOP SCHEDULING with two processors and at most three tasks per job belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorJobShopThreeTasks_mem_NP :
+    twoProcessorJobShopThreeTasksDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- JOB-SHOP SCHEDULING with two processors and at most three tasks per job, as a decision
-problem over bitstrings. -/
-noncomputable def twoProcessorJobShopThreeTasksDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := JobShopScheduling.JobShopSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ JobShopScheduling.JobShopSchedulingFeasible i)
-  | none => false
+/-- **SAT reduces to JOB-SHOP SCHEDULING with two processors and at most three tasks per job.**
+The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **JOB-SHOP SCHEDULING with two processors and at most three tasks per job is
-NP-complete.** Source: Garey and Johnson (1979), [SS18], comment; Gonzalez and Sahni (1978). -/
-public theorem_wanted twoProcessorJobShopThreeTasks_npComplete :
-    twoProcessorJobShopThreeTasksDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorJobShopThreeTasksDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS18], comment; Gonzalez and
+Sahni (1978). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorJobShopThreeTasks :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorJobShopThreeTasksDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorJobShopThreeTasks

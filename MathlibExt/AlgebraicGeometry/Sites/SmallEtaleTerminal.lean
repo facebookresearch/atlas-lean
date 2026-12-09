@@ -12,35 +12,24 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 
 /-!
-# The terminal object of the small étale category
+# Terminal objects on the small étale site
 
-For a scheme X, the object represented by its identity morphism id_X : X → X is terminal in
-X.Etale. Every étale object Y → X has its structure morphism as the unique arrow to this
-identity object.
+The identity étale object is terminal by the native
+`MorphismProperty.Over.mkIdTerminal` construction.
 -/
 
 @[expose] public section
 
-noncomputable section
-
-set_option autoImplicit false
-
-open CategoryTheory CategoryTheory.Limits Opposite
+open CategoryTheory
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.DerivedSections
+namespace AlgebraicGeometry.Scheme
 
-variable (X : Scheme.{u})
+/-- Étale identity morphisms provide the property witness required by the native terminal
+object construction in the small étale category. -/
+instance etaleContainsIdentities :
+    MorphismProperty.ContainsIdentities (@AlgebraicGeometry.Etale.{u}) where
+  id_mem Y := inferInstanceAs (AlgebraicGeometry.Etale (𝟙 Y))
 
-/-- For a scheme X of universe u, Scheme.Etale.mk(id_X) is a terminal object of X.Etale. The
-unique morphism from an étale object Y → X is its structure morphism to X, regarded as a
-morphism over X. -/
-def identityEtaleIsTerminal :
-    IsTerminal (Scheme.Etale.mk (𝟙 X)) :=
-  by
-    letI : MorphismProperty.ContainsIdentities (@AlgebraicGeometry.Etale.{u}) :=
-      ⟨fun Y => inferInstanceAs (Etale (𝟙 Y))⟩
-    exact MorphismProperty.Over.mkIdTerminal (@AlgebraicGeometry.Etale.{u}) X
-
-end AlgebraicGeometry.Scheme.DerivedSections
+end AlgebraicGeometry.Scheme

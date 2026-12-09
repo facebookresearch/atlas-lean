@@ -22,11 +22,9 @@ tasks", which lists `FMPT|n = 3|C_max` as minimal NP-hard (in the ordinary sense
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespanWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopThreeJobsDefs
 
 @[expose] public section
 
@@ -52,7 +50,7 @@ The MPT flow shop is Brucker's (*Scheduling Algorithms*, Chapter 11): each job h
 operations, the `j`-th operation of every job requires all machines of the same set `μ_j`, the
 machine sets are different, and the operations of a job are processed in the order of the stages.
 The instance, its base well-formedness and the processing times are those of the MPM flow shop
-with three jobs `FMPM|n = 3|C_max` (`MultipurposeFlowShopThreeJobsWanted`:
+with three jobs `FMPM|n = 3|C_max` (`MultipurposeFlowShopThreeJobsDefs`:
 `MultipurposeFlowShopThreeJobs.MultipurposeFlowShopThreeJobsInstance`, the number `m` of machines,
 the stage machine sets `[μ_1, …, μ_r]` as lists of machine indices, one list `[p_i1, …, p_ir]` of
 processing times per job, and `K`; `MultipurposeFlowShopThreeJobs.WellFormed`, at least one stage,
@@ -76,40 +74,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed `FMPM|n = 3|C_max` instance (at least one stage,
-machine indices below `m`, pairwise different sets, exactly three jobs, one processing time per
-stage) whose machine sets are all nonempty. -/
-def WellFormed (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  MultipurposeFlowShopThreeJobs.WellFormed i ∧ ∀ M ∈ i.2.1, M ≠ []
+/-- **MPT FLOW SHOP WITH THREE JOBS (`FMPT|n = 3|C_max`) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskFlowShopThreeJobs_mem_NP :
+    multiprocessorTaskFlowShopThreeJobsDec ∈ Cslib.Complexity.NP
 
-/-- Some MPT flow-shop schedule of the three jobs has makespan at most `K`. -/
-def MultiprocessorTaskFlowShopThreeJobsFeasible (i : MultipurposeFlowShopThreeJobsInstance) :
-    Prop :=
-  ∃ σ : Job i → Stage i → ℕ, IsMPTFlowShopSchedule i.2.1 (processingTime i) σ ∧
-    ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2
+/-- **SAT reduces to MPT FLOW SHOP WITH THREE JOBS (`FMPT|n = 3|C_max`).** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- `FMPT|n = 3|C_max` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskFlowShopThreeJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopThreeJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorTaskFlowShopThreeJobsFeasible i)
-  | none => false
-
-/-- **MPT FLOW SHOP WITH THREE JOBS (`FMPT|n = 3|C_max`) is NP-complete.** Source: Krämer (1995),
-as recorded in the Brucker-Knust classification; Brucker (2007), Chapter 11 (model). -/
-public theorem_wanted multiprocessorTaskFlowShopThreeJobs_npComplete :
-    multiprocessorTaskFlowShopThreeJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskFlowShopThreeJobsDec
+For the underlying NP-hardness result: Krämer (1995), as recorded in the Brucker-Knust
+classification; Brucker (2007), Chapter 11 (model). -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskFlowShopThreeJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskFlowShopThreeJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopThreeJobs

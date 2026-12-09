@@ -21,7 +21,8 @@ $0$ and $\log 2$, respectively. Translating by its period gives infinitely many 
 
 namespace MathlibExt.Analysis.EntireZerosOnesLinesWanted
 
-/-! Source record `AMR-022-2024` (Research Problems in Function Theory,
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-2024`), CC BY 4.0 (Research Problems in Function Theory,
 Problem 2.24). -/
 
 /-- **Straight lines in the complex plane.** A set $s \subseteq \mathbb{C}$ is a straight line if
@@ -81,11 +82,11 @@ private lemma infinite_exp_fiber (a : ℂ) : Set.Infinite {z : ℂ | exp z = exp
     exact exp_eq_exp_iff_exists_int.mpr ⟨k, rfl⟩
 
 /--
-**Entire functions with zeros and ones on two distinct lines exist.** There exist an entire
-function $f : \mathbb{C} \to \mathbb{C}$ and two distinct straight lines $l \ne m$ in
-$\mathbb{C}$ such that every zero of $f$ lies on $l$, every solution of $f(z) = 1$ lies on $m$,
-and $f$ has infinitely many zeros and infinitely many solutions of $f(z) = 1$. Here a straight
-line is a set $\{a + tv : t \in \mathbb{R}\}$ with $a, v \in \mathbb{C}$ and $v \ne 0$.
+**Zeros and ones of an entire function on two distinct lines, as a statement.** There exist an
+entire function $f : \mathbb{C} \to \mathbb{C}$ and two distinct straight lines $l \ne m$ in
+$\mathbb{C}$ such that every zero of $f$ lies on $l$, every solution of $f(z) = 1$ lies on $m$, and
+$f$ has infinitely many zeros and infinitely many solutions of $f(z) = 1$. Here a straight line is a
+set $\{a + tv : t \in \mathbb{R}\}$ with $a, v \in \mathbb{C}$ and $v \ne 0$.
 
 For example, $e^z - 1$ has the zeros $2\pi i k$, $k \in \mathbb{Z}$, on the imaginary axis and
 the solutions $\log 2 + 2\pi i k$ of $e^z - 1 = 1$ on a parallel line. Baker (Math. Z. 86

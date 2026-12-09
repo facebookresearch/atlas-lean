@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/MatroidCharacteristicPolynomialLogConcaveAMR156Problem0026Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1c41ebc28f618b59f99d44ac4cf9b104e856ff456aaebeedf6ab10d4d32ba5f6", "rationale": "ATLAS-side docstring edit not in formal-math, from the Lean behind the ATLAS wiki (#4302); no declaration changes; Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Import the characteristic polynomial definitions from the proved library. Also: The module documentation now cites strong_mason_conjecture in MathlibExt/Combinatorics/Matroid/StrongMason.lean for part (b), instead of the removed WantedExt/Combinatorics/StrongMasonWanted.lean (review of #9147). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e66e7c307dd67fb6dcd83e7596a29ff6d7e3d358ce2de23bd2c4608d7c13e903"}
+  ]
+}

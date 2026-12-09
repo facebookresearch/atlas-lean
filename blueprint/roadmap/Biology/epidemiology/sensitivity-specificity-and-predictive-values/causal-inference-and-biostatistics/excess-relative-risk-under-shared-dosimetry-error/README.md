@@ -1,0 +1,28 @@
+# Excess relative risk under shared dosimetry error
+
+Radiation risk estimation when doses come from a Monte Carlo dosimetry system whose errors are shared across person-years. A Poisson excess-relative-risk hazard is fitted to mean doses; Berkson errors with shared and unshared, multiplicative and additive components inflate the score variance, and the shared multiplicative component makes the dose-slope estimator a scale mixture rather than a normal variable.
+
+- [ERRDesign](errdesign.md)
+- [Background Rate](background-rate.md)
+- [Effect Modifier](effect-modifier.md)
+- [Hazard](hazard.md)
+- [Count Mean](count-mean.md)
+- [Count Law](count-law.md)
+- [Likelihood](likelihood.md)
+- [Survival Likelihood](survival-likelihood.md)
+- [Is SUMA](is-suma.md)
+- [Mixture Law](mixture-law.md)
+- [Log Rate Derivatives](log-rate-derivatives.md)
+- [Score](score.md)
+- [Directional Information](directional-information.md)
+- [Information](information.md)
+- [Dose Sensitivity](dose-sensitivity.md)
+- [Linearized Estimate](linearized-estimate.md)
+- [Product Work](product-work.md)
+- [Covariance Work](covariance-work.md)
+- [Efficient Work](efficient-work.md)
+- [Direct Work](direct-work.md)
+- [SUMA-corrected variance for the Poisson excess relative risk model](poisson-err-suma-corrected-variance.md)
+- [Efficient computation of the transformed dose covariance](suma-covariance-computation.md)
+- [Poisson excess relative risk model and the SUMA dose-error model](poisson-excess-relative-risk-model-and-suma-corrected-variance.md)
+- [Asymptotic law of the dose slope under shared multiplicative error](asymptotic-law-of-the-dose-slope-under-shared-multiplicative-error.md)

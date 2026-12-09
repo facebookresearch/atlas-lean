@@ -18,7 +18,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.ErdosProblem256Wanted
 
-/-! Source record `UM-00002011-Q001`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-256`),
+CC BY 4.0. -/
 /-- The product `∏_i (1 - z^{a_i})`. -/
 noncomputable def trigProd (n : ℕ) (a : Fin n → ℕ) (z : ℂ) : ℂ :=
   Finset.prod Finset.univ (fun i => 1 - z ^ (a i))
@@ -27,7 +28,9 @@ noncomputable def trigProd (n : ℕ) (a : Fin n → ℕ) (z : ℂ) : ℂ :=
 def admissible (n : ℕ) (a : Fin n → ℕ) : Prop :=
   (∀ i, 1 ≤ a i) ∧ Monotone a
 
-/-- `max_{|z| = 1} |∏_i (1 - z^{a_i})|`, as a supremum over the unit circle. -/
+/-- The supremum of `|∏_i (1 - z^{a_i})|` over the unit circle `|z| = 1`. Known, not proved here:
+it is attained (a continuous function on a compact set), so it is the `max_{|z| = 1}` of the
+problem. -/
 noncomputable def maxOnCircle (n : ℕ) (a : Fin n → ℕ) : ℝ :=
   sSup { x : ℝ | ∃ z : ℂ, ‖z‖ = 1 ∧ x = ‖trigProd n a z‖ }
 
@@ -50,11 +53,11 @@ def conjecture : Prop :=
 /--
 Resolved false: The formalized question, whether log f(n) ≫ n^c for some c > 0, has a negative
 answer: erdosproblems.com/256 (checked 2026-10-22) records that Belov and Konyagin (1996) proved
-log f(n) ≪ (log n)^4. The page's open-ended request to estimate f(n) is not a proposition and is
-not formalized. Source: A. S. Belov and S. V. Konyagin, An estimate of the constant term of a
-nonnegative trigonometric polynomial with integer coefficients, Mathematical Notes 59 (1996),
-no. 4, 451–453, https://doi.org/10.1007/BF02308695; T. F. Bloom, Erdős Problem #256,
-erdosproblems.com, https://www.erdosproblems.com/256. Moved from
+log f(n) ≪ (log n)^4, a stronger bound that is not proved here. The page's open-ended request to
+estimate f(n) is not a proposition and is not formalized. Source: A. S. Belov and S. V. Konyagin,
+An estimate of the constant term of a nonnegative trigonometric polynomial with integer
+coefficients, Mathematical Notes 59 (1996), no. 4, 451–453, https://doi.org/10.1007/BF02308695;
+T. F. Bloom, Erdős Problem #256, erdosproblems.com, https://www.erdosproblems.com/256. Moved from
 `OpenConjectures/NumberTheory/ErdosProblem256`.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture

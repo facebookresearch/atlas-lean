@@ -113,10 +113,12 @@ noncomputable def joint (p : Params C ι V) (c : C) (x : ∀ i, V i) : ℝ :=
 noncomputable def evidence (p : Params C ι V) (x : ∀ i, V i) : ℝ :=
   ∑ c, p.joint c x
 
-/-- The posterior probability of class `c` given the features: `joint c x / evidence x`. It is a
-probability distribution on the classes when the evidence is positive (`sum_posterior`); when
-every class gives the features probability zero, the evidence is `0` and Lean's division makes
-every score `0`. -/
+/-- **Posterior probability of a class.** Consider a naive Bayes model with a finite nonempty set of
+classes $C$, finitely many features $i \in \iota$ with value sets $V_i$, a prior on classes, and for
+each class and feature a distribution of the feature value. The posterior probability of class $c$
+given a feature vector $x$ is the joint probability of $(c, x)$ divided by the evidence of $x$, the
+total joint probability of $x$ over all classes. When the evidence is $0$, the division by zero
+makes every posterior value $0$. -/
 noncomputable def posterior (p : Params C ι V) (x : ∀ i, V i) (c : C) : ℝ :=
   p.joint c x / p.evidence x
 
@@ -130,7 +132,10 @@ omit [∀ i, Fintype (V i)] in
 theorem evidence_nonneg (p : Params C ι V) (x : ∀ i, V i) : 0 ≤ p.evidence x :=
   sum_nonneg fun c _ => joint_nonneg p c x
 
-/-- The joint is a probability distribution on classes and feature vectors. -/
+/-- **Joint probabilities sum to one.** Consider a naive Bayes model with a finite nonempty set of
+classes $C$, finitely many features $i \in \iota$ with finite value sets $V_i$, a prior on classes,
+and for each class and feature a distribution of the feature value. The joint probabilities of
+classes and feature vectors sum to $1$. -/
 theorem sum_joint [DecidableEq ι] (p : Params C ι V) : ∑ c, ∑ x, p.joint c x = 1 := by
   have h : ∀ c, ∑ x : ∀ i, V i, ∏ i, (p.cond c i).weights (x i) = 1 := fun c => by
     rw [← Fintype.prod_sum]
@@ -143,7 +148,10 @@ theorem posterior_nonneg (p : Params C ι V) (x : ∀ i, V i) (c : C) : 0 ≤ p.
   div_nonneg (joint_nonneg p c x) (evidence_nonneg p x)
 
 omit [∀ i, Fintype (V i)] in
-/-- The posterior is a probability distribution on the classes. -/
+/-- **Posterior probabilities sum to one.** Consider a naive Bayes model with a finite nonempty set
+of classes $C$, finitely many features $i \in \iota$ with value sets $V_i$, a prior on classes, and
+for each class and feature a distribution of the feature value. If the evidence of a feature vector
+$x$ is positive, then the posterior probabilities of the classes given $x$ sum to $1$. -/
 theorem sum_posterior {x : ∀ i, V i} (hx : 0 < p.evidence x) : ∑ c, p.posterior x c = 1 := by
   simp only [posterior, ← sum_div]
   exact div_self hx.ne'
@@ -165,7 +173,11 @@ theorem log_joint {c : C} {x : ∀ i, V i} (hprior : 0 < p.prior.weights c)
 
 /-! ### The classifier -/
 
-/-- The naive Bayes classifier: a class of maximal joint probability. -/
+/-- **Naive Bayes classifier.** Consider a naive Bayes model with a finite nonempty set of classes
+$C$, finitely many features $i \in \iota$ with value sets $V_i$ and finitely supported conditional
+distributions, a prior on classes, and for each class and feature a distribution of the feature
+value. The naive Bayes classifier assigns to a feature vector a class of maximal joint probability
+with it. -/
 noncomputable def classify [Nonempty C] (p : Params C ι V) (x : ∀ i, V i) : C :=
   (exists_max_image univ (p.joint · x) univ_nonempty).choose
 
@@ -181,7 +193,11 @@ theorem posterior_le_classify [Nonempty C] {x : ∀ i, V i} (hx : 0 < p.evidence
     p.posterior x c ≤ p.posterior x (p.classify x) :=
   (posterior_le_posterior_iff hx).2 (joint_le_classify p x c)
 
-/-- The probability under the model that the classifier `h` predicts the class. -/
+/-- **Classifier accuracy under a naive Bayes model.** Consider a naive Bayes model with a finite
+nonempty set of classes $C$, finitely many features $i \in \iota$ with finite value sets $V_i$, a
+prior on classes, and for each class and feature a distribution of the feature value. The accuracy
+of a classifier $h$ from feature vectors to classes is the probability under the model that $h$
+applied to the feature vector equals the class. -/
 noncomputable def accuracy [DecidableEq ι] (p : Params C ι V) (h : (∀ i, V i) → C) : ℝ :=
   ∑ x, p.joint (h x) x
 
@@ -219,7 +235,11 @@ section MLE
 variable [DecidableEq C] [∀ i, DecidableEq (V i)] {m : ℕ} (y : Fin m → C)
   (x : Fin m → ∀ i, V i)
 
-/-- The likelihood of labelled data `(y k, x k)`. -/
+/-- **Likelihood of labelled examples under naive Bayes.** Consider a naive Bayes model with a set
+of classes $C$, finitely many features $i \in \iota$ with value sets $V_i$, a prior on classes, and
+for each class and feature a distribution of the feature value. Let $(y_k, x_k)_{k < m}$ be labelled
+data. The likelihood of the data, with labels $y_k \in C$ and feature vectors $x_k$, is the product
+over examples of the joint probability of $(y_k, x_k)$ under the naive Bayes model. -/
 noncomputable def likelihood (p : Params C ι V) : ℝ :=
   ∏ k, p.joint (y k) (x k)
 
@@ -294,22 +314,39 @@ section Bernoulli
 
 variable (q : Params Bool ι fun _ => Bool)
 
-/-- The weight of feature `i` in the log posterior odds, when all prior and conditional
-probabilities are strictly positive (`log_joint_sub`). -/
+/-- **Feature weight in the Bernoulli naive Bayes log-odds.** For a naive Bayes model with two
+classes and Boolean features, the weight of feature $i$ is
+
+$$\log \frac{P(x_i = 1 \mid \text{true}) P(x_i = 0 \mid \text{false})}
+{P(x_i = 0 \mid \text{true}) P(x_i = 1 \mid \text{false})}.$$
+
+Division and logarithm are Lean's total ones ($a/0 = 0$, $\log 0 = 0$). For the identity the weight
+enters when all prior and conditional probabilities are strictly positive, see [Log joint odds of
+Bernoulli naive Bayes are affine](log-joint-sub.md). -/
 noncomputable def bernoulliWeight (i : ι) : ℝ :=
   Real.log ((q.cond true i).weights true * (q.cond false i).weights false /
     ((q.cond false i).weights true * (q.cond true i).weights false))
 
-/-- The bias of the log posterior odds, when all prior and conditional probabilities are strictly
-positive (`log_joint_sub`). -/
+/-- **Bias of the Bernoulli naive Bayes log-odds.** For a naive Bayes model with two classes and
+Boolean features, the Bernoulli bias is
+
+$$\log \frac{P(\text{true})}{P(\text{false})} +
+\sum_i \log \frac{P(x_i = 0 \mid \text{true})}{P(x_i = 0 \mid \text{false})}.$$
+
+Division and logarithm are Lean's total ones ($a/0 = 0$, $\log 0 = 0$). For the identity the bias
+enters when all prior and conditional probabilities are strictly positive, see [Log joint odds of
+Bernoulli naive Bayes are affine](log-joint-sub.md). -/
 noncomputable def bernoulliBias : ℝ :=
   Real.log (q.prior.weights true / q.prior.weights false) +
     ∑ i, Real.log ((q.cond true i).weights false / (q.cond false i).weights false)
 
 variable {q}
 
-/-- With two classes, binary features and positive probabilities, the log ratio of the joint
-probabilities, which equals the log posterior odds, is affine in the features. -/
+/-- **Log joint odds of Bernoulli naive Bayes are affine.** For a naive Bayes model with two classes
+and finitely many Boolean features, with strictly positive prior and conditional probabilities,
+$\log J(\text{true}, x) - \log J(\text{false}, x) = b + \sum_i w_i \mathbf{1}\{x_i = \text{true}\}$
+for every feature vector $x$, where $J$ is the joint probability, $b$ the [bias](bernoulli-bias.md)
+and $w_i$ the [weights](bernoulli-weight.md). -/
 theorem log_joint_sub (hprior : ∀ c, 0 < q.prior.weights c)
     (hcond : ∀ c i v, 0 < (q.cond c i).weights v) (x : ι → Bool) :
     Real.log (q.joint true x) - Real.log (q.joint false x) =
@@ -334,10 +371,12 @@ theorem log_joint_sub (hprior : ∀ c, 0 < q.prior.weights c)
   rw [sum_sub_distrib, sum_add_distrib] at this
   linarith
 
-/-- **Naive Bayes is logistic in its posterior**: with two classes, binary features and strictly
-positive prior and conditional probabilities, the posterior probability of the class `true` is
-the logistic function of an affine function of the features. Without positivity the posterior
-can be exactly `0` or `1`, which no finite logistic score gives. -/
+/-- **Logistic form of the naive Bayes posterior.** For a naive Bayes
+model with two classes and finitely many Boolean features, with strictly positive prior and
+conditional probabilities, the posterior probability of the class $\text{true}$ given a feature
+vector $x$ is $\sigma\bigl(b + \sum_i w_i \mathbf{1}\{x_i = \text{true}\}\bigr)$, where
+$\sigma(z) = 1/(1 + e^{-z})$ is the logistic function, $b$ the [bias](bernoulli-bias.md) and $w_i$
+the [weights](bernoulli-weight.md). -/
 theorem posterior_true_eq_sigmoid (hprior : ∀ c, 0 < q.prior.weights c)
     (hcond : ∀ c i v, 0 < (q.cond c i).weights v) (x : ι → Bool) :
     q.posterior x true =
@@ -365,16 +404,22 @@ namespace MultParams
 
 variable {C W : Type*} [Fintype C] [Fintype W]
 
-/-- The joint mass kernel of class `c` and a document with word counts `x`: the joint probability
-up to the multinomial coefficient of the document, which depends on neither the class nor the
-parameters. -/
+/-- **Joint mass kernel of a class and a document.** For a multinomial naive Bayes model with prior
+weights $\pi_c$ and word distributions $p_c$ on a finite vocabulary $W$, the joint mass kernel of
+class $c$ and a document with word counts $x : W \to \mathbb{N}$ is $\pi_c \prod_w p_c(w)^{x(w)}$;
+it omits the document's multinomial coefficient. -/
 noncomputable def joint (p : MultParams C W) (c : C) (x : W → ℕ) : ℝ :=
   p.prior.weights c * ∏ w, (p.word c).weights w ^ x w
 
 variable {p : MultParams C W}
 
 omit [Fintype C] in
-/-- For positive weights, the log joint is linear in the word counts. -/
+/-- **The log joint kernel is affine in the word counts.** For a multinomial naive Bayes model on a
+finite vocabulary $W$, with prior weights $\pi_c$ and word probabilities $\theta_{cw}$, if
+$\pi_c > 0$ and $\theta_{cw} > 0$ for all $w$, then
+$\log J(c, x) = \log \pi_c + \sum_w x_w \log \theta_{cw}$ for all word counts $x$, where
+$J(c, x) = \pi_c \prod_w \theta_{cw}^{x_w}$ is the joint mass kernel, which omits the document's
+multinomial coefficient. -/
 theorem log_joint {c : C} (hprior : 0 < p.prior.weights c) (hword : ∀ w, 0 < (p.word c).weights w)
     (x : W → ℕ) :
     Real.log (p.joint c x) =
@@ -422,8 +467,10 @@ theorem likelihood_le_mle [Nonempty C] [Nonempty W] (p : MultParams C W) :
     Categorical.likelihood_le_mle _ _
 
 omit [Fintype C] in
-/-- **Laplace smoothing** of the word counts of a class is the MAP estimate of its word
-distribution under the Dirichlet prior with concentrations `2`. -/
+/-- **Laplace smoothing.** Consider a multinomial naive Bayes model with a finite nonempty
+vocabulary $W$, and labelled documents given by word counts. For a class $c$, Laplace (add-one)
+smoothing of its total word counts maximizes the unnormalized posterior of its word distribution
+under the Dirichlet prior with all concentrations $2$, over all probability vectors on $W$. -/
 theorem isMaxOn_word_laplace [Nonempty W] (c : C) :
     IsMaxOn (fun θ => Categorical.likelihood θ (wordCount y x c) *
       dirichletKernel (fun _ => 2) θ) Set.univ (laplace (wordCount y x c)) :=

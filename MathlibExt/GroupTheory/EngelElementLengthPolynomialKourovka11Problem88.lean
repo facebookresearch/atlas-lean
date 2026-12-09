@@ -22,7 +22,8 @@ an Engel element `g` is the least `l` with `[h, g; l] = 1` for all `h`. Is there
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.88 (V. A.
-Roman'kov). UnsolvedMath record UM-00700780 (`KOU-11.88`), dataset ulamai/UnsolvedMath v1.8.0.
+Roman'kov). UnsolvedMath record UM-00700780 (`KOU-11.88`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Engel elements are bounded ones, as in the source and in Dolbak's Definition 1: `[h, g; l] = 1` for
 all `h` and some `l ≥ 1`, with `[h, g; 1] = [h, g] = h⁻¹ g⁻¹ h g` and
@@ -347,22 +348,25 @@ private theorem diffOp_sr_sq (t : ZMod (2 ^ n)) (a : ZMod (2 ^ n) → ZMod 2) :
   have h2 : ∀ u v : ZMod 2, (u - v) - (v - u) = 0 := by decide
   exact h2 _ _
 
-private theorem wreath_engelComm_sr (hn : 1 ≤ n) (t : ZMod (2 ^ n)) (x : Wreath n) :
-    engelComm x ⟨0, DihedralGroup.sr t⟩ (n + 2) = 1 := by
-  have hdi : (engelComm x ⟨0, DihedralGroup.sr t⟩ n).toDihedral = 1 := by
+/-- If `[g, d; j] = 1` for every dihedral element `g`, and the `k`-th iterate of the difference
+operator of `d` sends every function to `0`, then `[x, (0, d); j + k] = 1` for every element `x`
+of the wreath product. -/
+private theorem wreath_engelComm_add_eq_one {d : DihedralGroup (2 ^ n)} {j k : ℕ}
+    (hd : ∀ g : DihedralGroup (2 ^ n), engelComm g d j = 1)
+    (hk : ∀ a : ZMod (2 ^ n) → ZMod 2, (diffOp n d)^[k] a = 0) (x : Wreath n) :
+    engelComm x ⟨0, d⟩ (j + k) = 1 := by
+  have hdi : (engelComm x ⟨0, d⟩ j).toDihedral = 1 := by
     rw [engelComm_toDihedral]
-    exact dihedral_engelComm_sr_eq_one le_rfl hn
-  have hy : engelComm x ⟨0, DihedralGroup.sr t⟩ n =
-      ⟨(engelComm x ⟨0, DihedralGroup.sr t⟩ n).toFun, 1⟩ :=
+    exact hd x.toDihedral
+  have hy : engelComm x ⟨0, d⟩ j = ⟨(engelComm x ⟨0, d⟩ j).toFun, 1⟩ :=
     Wreath.ext rfl hdi
-  rw [engelComm_add, hy, engelComm_wreath_eq_diffOp_iterate]
-  have h2 : (diffOp n (DihedralGroup.sr t))^[2]
-      (engelComm x ⟨0, DihedralGroup.sr t⟩ n).toFun = 0 := by
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
-      Function.iterate_zero_apply]
-    exact diffOp_sr_sq t _
-  rw [h2]
+  rw [engelComm_add, hy, engelComm_wreath_eq_diffOp_iterate, hk]
   rfl
+
+private theorem wreath_engelComm_sr (hn : 1 ≤ n) (t : ZMod (2 ^ n)) (x : Wreath n) :
+    engelComm x ⟨0, DihedralGroup.sr t⟩ (n + 2) = 1 :=
+  wreath_engelComm_add_eq_one (j := n) (k := 2)
+    (fun _ => dihedral_engelComm_sr_eq_one le_rfl hn) (diffOp_sr_sq t) x
 
 /-- The shift operator on functions, given by precomposition with translation by `1`. -/
 private def shiftOp (n : ℕ) (a : ZMod (2 ^ n) → ZMod 2) : ZMod (2 ^ n) → ZMod 2 :=
@@ -429,14 +433,8 @@ private theorem diffOp_iterate_pow_eq_zero (a : ZMod (2 ^ n) → ZMod 2) :
   rw [diffOp_iterate_pow, shiftOp_iterate_pow, sub_self]
 
 private theorem wreath_engelComm_r (x : Wreath n) :
-    engelComm x ⟨0, DihedralGroup.r 1⟩ (2 + 2 ^ n) = 1 := by
-  have hdi : (engelComm x ⟨0, DihedralGroup.r 1⟩ 2).toDihedral = 1 := by
-    rw [engelComm_toDihedral, dihedral_engelComm_r_one]
-  have hy : engelComm x ⟨0, DihedralGroup.r 1⟩ 2 =
-      ⟨(engelComm x ⟨0, DihedralGroup.r 1⟩ 2).toFun, 1⟩ :=
-    Wreath.ext rfl hdi
-  rw [engelComm_add, hy, engelComm_wreath_eq_diffOp_iterate, diffOp_iterate_pow_eq_zero]
-  rfl
+    engelComm x ⟨0, DihedralGroup.r 1⟩ (2 + 2 ^ n) = 1 :=
+  wreath_engelComm_add_eq_one dihedral_engelComm_r_one diffOp_iterate_pow_eq_zero x
 
 /-! ### The binomial lower bound for the translation -/
 
@@ -567,39 +565,34 @@ private theorem prodU_mul_prodV (m : ℕ) : prodU m * prodV m = prodB m := by
   · rw [Pi.mul_apply, prodU_apply_of_ne h, prodV_apply_of_ne h, prodB_apply_of_ne h,
       mul_one]
 
-private theorem engelComm_prodU (m : ℕ) (hm : 1 ≤ m) (h : ∀ n : ℕ, Wreath n) :
-    engelComm h (prodU m) (m + 2) = 1 := by
+/-- Let `ι` have decidable equality, let `G` be a family of groups indexed by `ι`, and let
+`x : G m` and `1 ≤ k`. If `[y, x; k] = 1` for every `y ∈ G m`, then the element equal to `x`
+at coordinate `m` and to `1` at every other coordinate satisfies `[h, -; k] = 1` for every `h` in the product. -/
+private theorem engelComm_update_one_eq_one {ι : Type*} [DecidableEq ι] {G : ι → Type*}
+    [∀ i, Group (G i)] {m : ι} {x : G m} {k : ℕ} (hk : 1 ≤ k)
+    (hx : ∀ y : G m, engelComm y x k = 1) (h : ∀ i, G i) :
+    engelComm h (Function.update 1 m x) k = 1 := by
   funext n
-  simp only [Pi.one_apply]
+  rw [engelComm_pi_apply, Pi.one_apply]
   by_cases hnm : n = m
   · subst n
-    rw [engelComm_pi_apply, prodU_apply_self]
-    exact wreath_engelComm_sr hm 0 _
-  · rw [engelComm_pi_apply, prodU_apply_of_ne hnm]
-    exact engelComm_one_succ (h n) (m + 1)
+    rw [Function.update_self]
+    exact hx (h m)
+  · rw [Function.update_of_ne hnm]
+    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' hk
+    exact engelComm_one_succ (h n) j
+
+private theorem engelComm_prodU (m : ℕ) (hm : 1 ≤ m) (h : ∀ n : ℕ, Wreath n) :
+    engelComm h (prodU m) (m + 2) = 1 :=
+  engelComm_update_one_eq_one (by omega) (wreath_engelComm_sr hm 0) h
 
 private theorem engelComm_prodV (m : ℕ) (hm : 1 ≤ m) (h : ∀ n : ℕ, Wreath n) :
-    engelComm h (prodV m) (m + 2) = 1 := by
-  funext n
-  simp only [Pi.one_apply]
-  by_cases hnm : n = m
-  · subst n
-    rw [engelComm_pi_apply, prodV_apply_self]
-    exact wreath_engelComm_sr hm 1 _
-  · rw [engelComm_pi_apply, prodV_apply_of_ne hnm]
-    exact engelComm_one_succ (h n) (m + 1)
+    engelComm h (prodV m) (m + 2) = 1 :=
+  engelComm_update_one_eq_one (by omega) (wreath_engelComm_sr hm 1) h
 
 private theorem engelComm_prodB (m : ℕ) (h : ∀ n : ℕ, Wreath n) :
-    engelComm h (prodB m) (2 + 2 ^ m) = 1 := by
-  funext n
-  simp only [Pi.one_apply]
-  by_cases hnm : n = m
-  · subst n
-    rw [engelComm_pi_apply, prodB_apply_self]
-    exact wreath_engelComm_r _
-  · rw [engelComm_pi_apply, prodB_apply_of_ne hnm,
-      show (2 : ℕ) + 2 ^ m = 2 ^ m + 1 + 1 from by omega]
-    exact engelComm_one_succ (h n) (2 ^ m + 1)
+    engelComm h (prodB m) (2 + 2 ^ m) = 1 :=
+  engelComm_update_one_eq_one (Nat.le_add_right_of_le one_le_two) wreath_engelComm_r h
 
 private theorem isEngel_prodU (m : ℕ) (hm : 1 ≤ m) : IsEngel (prodU m) :=
   ⟨m + 2, by omega, engelComm_prodU m hm⟩
@@ -753,10 +746,10 @@ private theorem exists_eval_lt_pow (φ : MvPolynomial (Fin 2) ℕ) :
       omega
 
 /--
-**Engel lengths of products admit no polynomial bound (Kourovka 11.88).** There is a group $G$
-such that for every polynomial $\varphi(x, y)$ in two variables with natural-number coefficients
-there are $u, v \in G$ such that $u$, $v$ and $uv$ are Engel elements and
-$l(uv) > \varphi(l(u), l(v))$. Here $g \in G$ is an Engel element if there is a $k \ge 1$ with
+**Negation of polynomial bounds on Engel lengths of products (Kourovka 11.88), as a statement.**
+There is a group $G$ such that for every polynomial $\varphi(x, y)$ in two variables with
+natural-number coefficients there are $u, v \in G$ such that $u$, $v$ and $uv$ are Engel elements
+and $l(uv) > \varphi(l(u), l(v))$. Here $g \in G$ is an Engel element if there is a $k \ge 1$ with
 $[h, g; k] = 1$ for all $h \in G$, and its Engel length $l(g)$ is the least such $k$, where
 $[h, g; 0] = h$, $[h, g; i + 1] = [[h, g; i], g]$ and $[x, y] = x^{-1} y^{-1} x y$.
 

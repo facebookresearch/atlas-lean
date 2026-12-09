@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/StirlingLuckyPairs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d1416c15685c66a7a5d9c7fac8eae0eddcb6d53cdfad25801a307bf96e62dd62", "rationale": "Move and prove `isAdmissibleLuckySet_pair_iff` and `ncard_admissibleLuckySet_card_two` from WantedExt/Combinatorics/Enumerative/StirlingLuckyDisplacementWanted.lean, preserving their names, statements and docstrings. Also: Prove the three-position parity criterion with a certified parking assignment for every even order at least four."}
+  ]
+}

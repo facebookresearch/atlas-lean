@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/LucasWeightedPowerSumExistsRemaindersWeightedPowerSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "35b46d8c241d4c9730aaf7243a8d5eb1ebd06eab1f49b182bff7dec0ebaa486c", "rationale": "Move the statement and docstring of remainder_bound_of_neg (Lemma 4.2) unchanged from WantedExt/NumberTheory/Recurrences/LucasWeightedPowerSumWanted.lean and add the proof in the existing LucasWeightedPowerSumExistsRemaindersWeightedPowerSum.lean module. The moved docstring retains the ATLAS-side editorial changes whose backport is pending. Also: The existing public import in the wanted module re-exports the proved theorem. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

@@ -1,0 +1,214 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Basic.ENNReal.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
+public import MathlibExt.Combinatorics.SimpleGraph.Lattice.BoxSurfaceVolume
+public import MathlibExt.Combinatorics.SimpleGraph.Lattice.Clusters
+public import MathlibExt.Probability.Percolation.InfiniteClusterCount
+public import PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeaneUniqueness
+public import PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.TrifurcationCount
+
+/-!
+# Disjoint arm-end sets
+
+Each trifurcation has a nonempty set of boundary arm ends; if these sets are pairwise disjoint, the
+pigeonhole principle gives the trifurcation count.
+
+## i. Overview
+
+A family of nonempty, pairwise disjoint subsets of a finite set `T` has at most `|T|` members. Each
+trifurcation of the box of radius `n ≥ 1` has a nonempty arm-end set `bk2_armEndFinset ω n x`,
+because each infinite branch reaches the boundary, and its three branches meet the boundary in
+distinct sites. Under disjointness of arm-end sets (`bk2_DisjointArmEnds`) this gives distinct arm
+ends and the count bound. Disjointness fails whenever two trifurcations of the box lie in one
+cluster.
+
+The configuration-wide form of this condition, for every configuration and every box of radius
+`n ≥ 1`, is unsatisfiable when `d ≥ 1`: it implies `Tcount d ω n ≤ boxSV_boundaryCard d n` for every
+configuration, which `tfc_not_forall_Tcount_le_boundary` refutes (`bk2_not_forall_disjointArmEnds`).
+The Burton–Keane theorem that assumed it was removed as vacuous.
+
+## ii. Key results
+
+- `bk2_card_le_of_pairwiseDisjoint` : the pigeonhole bound for disjoint nonempty sets.
+- `bk2_Tcount_le_boundary_of_disjointArmEnds` : the count bound from disjoint arm ends.
+
+## iii. Table of contents
+
+- A. Pigeonhole
+- B. Arm-end sets
+- C. Three boundary arms
+- D. Unsatisfiability of the configuration-wide conditions
+
+## iv. References
+
+- R. M. Burton and M. Keane, *Density and uniqueness in percolation*, Comm. Math. Phys. 121 (1989),
+  501–505.
+-/
+
+@[expose] public section
+
+open Set SimpleGraph Finset MeasureTheory
+open scoped BigOperators ENNReal NNReal
+
+open StatMech.Lattice StatMech.ConfigSpace
+
+namespace StatMech
+
+namespace Percolation
+
+variable {d : ℕ}
+
+/-! ## A. Pigeonhole -/
+
+/-- For a nonempty type `β`, a family of nonempty finsets `A x : Finset β`, indexed by `x ∈ S` and
+pairwise disjoint on `S`, admits a selector `φ : α → β` with `φ x ∈ A x` for every `x ∈ S` that is
+injective on `S`. -/
+private lemma exists_mem_injOn_of_pairwiseDisjoint {α β : Type*} [Nonempty β]
+    (S : Set α) (A : α → Finset β)
+    (hne : ∀ x ∈ S, (A x).Nonempty)
+    (hdisj : S.PairwiseDisjoint A) :
+    ∃ φ : α → β, (∀ x ∈ S, φ x ∈ A x) ∧ Set.InjOn φ S := by
+  choose! φ hφ using hne
+  exact ⟨φ, hφ, fun x hx y hy hxy => hdisj.elim_finset hx hy (φ x) (hφ x hx) (hxy ▸ hφ y hy)⟩
+
+set_option linter.unusedDecidableInType false in
+lemma bk2_card_le_of_pairwiseDisjoint {α β : Type*} [DecidableEq β]
+    (S : Finset α) (T : Finset β) (A : α → Finset β)
+    (hne : ∀ x ∈ S, (A x).Nonempty)
+    (hsub : ∀ x ∈ S, A x ⊆ T)
+    (hdisj : ∀ x ∈ S, ∀ y ∈ S, x ≠ y → Disjoint (A x) (A y)) :
+    S.card ≤ T.card := by
+  rcases S.eq_empty_or_nonempty with hS | ⟨x₀, hx₀⟩
+  · simp [hS]
+  obtain ⟨b₀, _⟩ := hne x₀ hx₀
+  have : Nonempty β := ⟨b₀⟩
+  obtain ⟨φ, hφ, hinj⟩ := exists_mem_injOn_of_pairwiseDisjoint (S : Set α) A hne hdisj
+  exact Finset.card_le_card_of_injOn φ (fun x hx => hsub x hx (hφ x hx)) hinj
+
+/-! ## B. Arm-end sets -/
+
+open Classical in
+/-- The boundary sites of the box of radius `n` connected to `x`. -/
+noncomputable def bk2_armEndFinset (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (x : Site d) :
+    Finset (Site d) :=
+  (tfc_boundaryFinset d n).filter (fun z => Connected d ω x z)
+
+lemma bk2_mem_armEndFinset {ω : ConfigSpace (Sym2 (Site d))} {n : ℕ} {x z : Site d} :
+    z ∈ bk2_armEndFinset ω n x ↔ z ∈ vertexBoundary d n ∧ Connected d ω x z := by
+  classical
+  rw [bk2_armEndFinset, Finset.mem_filter, tfc_mem_boundaryFinset]
+
+lemma bk2_armEndFinset_subset (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (x : Site d) :
+    bk2_armEndFinset ω n x ⊆ tfc_boundaryFinset d n := by
+  classical
+  exact Finset.filter_subset _ _
+
+lemma bk2_armEndFinset_nonempty (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (hn : 1 ≤ n)
+    (x : Site d) (hxbox : x ∈ box d n) (htri : IsTrifurcation d ω x) :
+    (bk2_armEndFinset ω n x).Nonempty := by
+  obtain ⟨z, hzb, hzc⟩ := tfc_trif_reaches_boundary ω n hn x hxbox htri
+  exact ⟨z, bk2_mem_armEndFinset.mpr ⟨hzb, hzc⟩⟩
+
+/-- Distinct trifurcations of the box have disjoint arm-end sets. -/
+def bk2_DisjointArmEnds (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) : Prop :=
+  ∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ y, y ∈ box d n → IsTrifurcation d ω y →
+    x ≠ y → Disjoint (bk2_armEndFinset ω n x) (bk2_armEndFinset ω n y)
+
+lemma bk2_distinctArmEnds_of_disjoint (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (hn : 1 ≤ n)
+    (hdisj : bk2_DisjointArmEnds ω n) :
+    tfc_DistinctArmEnds ω n := by
+  obtain ⟨φ, hφ, hinj⟩ := exists_mem_injOn_of_pairwiseDisjoint
+    {x | x ∈ box d n ∧ IsTrifurcation d ω x} (bk2_armEndFinset ω n)
+    (fun x hx => bk2_armEndFinset_nonempty ω n hn x hx.1 hx.2)
+    (fun {x} hx {y} hy => hdisj x hx.1 hx.2 y hy.1 hy.2)
+  exact ⟨φ, fun x hxbox htri => bk2_mem_armEndFinset.mp (hφ x ⟨hxbox, htri⟩),
+    fun x hxbox htri y hybox htriy => hinj ⟨hxbox, htri⟩ ⟨hybox, htriy⟩⟩
+
+lemma bk2_Tcount_le_boundary_of_disjointArmEnds (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    (hn : 1 ≤ n) (hdisj : bk2_DisjointArmEnds ω n) :
+    Tcount d ω n ≤ boxSV_boundaryCard d n :=
+  tfc_Tcount_le_boundary_of_distinctArmEnds ω n
+    (bk2_distinctArmEnds_of_disjoint ω n hn hdisj)
+
+lemma bk2_disjointArmEnds_of_subsingleton (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    (hsub : ∀ x y, x ∈ box d n → IsTrifurcation d ω x → y ∈ box d n →
+      IsTrifurcation d ω y → x = y) :
+    bk2_DisjointArmEnds ω n := by
+  intro x hxbox htri y hybox htriy hxy
+  exact absurd (hsub x y hxbox htri hybox htriy) hxy
+
+/-! ## C. Three boundary arms -/
+
+lemma bk2_branch_reaches_boundary_rem (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (hn : 1 ≤ n)
+    (x a : Site d) (habox : a ∈ box d n) (hinf : (cluster d (removeSite x ω) a).Infinite) :
+    ∃ z ∈ vertexBoundary d n, Connected d (removeSite x ω) a z := by
+  classical
+  obtain ⟨y, hybox, hyconn⟩ := (cluster_infinite_iff (removeSite x ω) a).mp hinf n
+  obtain ⟨w⟩ := hyconn
+  obtain ⟨b, c, hbc, hb, hc, hr⟩ :=
+    tfc_walk_crossing (openSubgraph d (removeSite x ω)) (fun v => v ∈ box d n) w habox hybox
+  have hblat : (hypercubicLattice d).Adj b c := (openSubgraph_le (removeSite x ω)) hbc
+  exact ⟨b, tfc_boundary_cross_vertex n hn b c hb hc hblat, hr⟩
+
+lemma bk2_armEnds_disconnected (ω : ConfigSpace (Sym2 (Site d))) {x a₁ a₂ z₁ z₂ : Site d}
+    (hz1 : Connected d (removeSite x ω) a₁ z₁)
+    (hz2 : Connected d (removeSite x ω) a₂ z₂)
+    (hdis : ¬ Connected d (removeSite x ω) a₁ a₂) :
+    ¬ Connected d (removeSite x ω) z₁ z₂ :=
+  fun hc => hdis (hz1.trans (hc.trans hz2.symm))
+
+lemma bk2_armEnds_distinct_of_disconnected (ω : ConfigSpace (Sym2 (Site d)))
+    {x z₁ z₂ : Site d} (hdis : ¬ Connected d (removeSite x ω) z₁ z₂) : z₁ ≠ z₂ := by
+  rintro rfl; exact hdis connected_rfl
+
+lemma bk2_trif_three_disjoint_boundary (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (hn : 1 ≤ n)
+    {x a₁ a₂ a₃ : Site d}
+    (ha1box : a₁ ∈ box d n) (ha2box : a₂ ∈ box d n) (ha3box : a₃ ∈ box d n)
+    (hi1 : (cluster d (removeSite x ω) a₁).Infinite)
+    (hi2 : (cluster d (removeSite x ω) a₂).Infinite)
+    (hi3 : (cluster d (removeSite x ω) a₃).Infinite)
+    (hd12 : ¬ Connected d (removeSite x ω) a₁ a₂)
+    (hd13 : ¬ Connected d (removeSite x ω) a₁ a₃)
+    (hd23 : ¬ Connected d (removeSite x ω) a₂ a₃) :
+    ∃ z₁ z₂ z₃ : Site d,
+      (z₁ ∈ vertexBoundary d n ∧ z₂ ∈ vertexBoundary d n ∧ z₃ ∈ vertexBoundary d n) ∧
+      (Connected d (removeSite x ω) a₁ z₁ ∧ Connected d (removeSite x ω) a₂ z₂ ∧
+        Connected d (removeSite x ω) a₃ z₃) ∧
+      (¬ Connected d (removeSite x ω) z₁ z₂ ∧ ¬ Connected d (removeSite x ω) z₁ z₃ ∧
+        ¬ Connected d (removeSite x ω) z₂ z₃) ∧
+      (z₁ ≠ z₂ ∧ z₁ ≠ z₃ ∧ z₂ ≠ z₃) := by
+  obtain ⟨z₁, hz1b, hz1c⟩ := bk2_branch_reaches_boundary_rem ω n hn x a₁ ha1box hi1
+  obtain ⟨z₂, hz2b, hz2c⟩ := bk2_branch_reaches_boundary_rem ω n hn x a₂ ha2box hi2
+  obtain ⟨z₃, hz3b, hz3c⟩ := bk2_branch_reaches_boundary_rem ω n hn x a₃ ha3box hi3
+  have hzd12 := bk2_armEnds_disconnected ω hz1c hz2c hd12
+  have hzd13 := bk2_armEnds_disconnected ω hz1c hz3c hd13
+  have hzd23 := bk2_armEnds_disconnected ω hz2c hz3c hd23
+  exact ⟨z₁, z₂, z₃, ⟨hz1b, hz2b, hz3b⟩, ⟨hz1c, hz2c, hz3c⟩, ⟨hzd12, hzd13, hzd23⟩,
+    ⟨bk2_armEnds_distinct_of_disconnected ω hzd12,
+      bk2_armEnds_distinct_of_disconnected ω hzd13,
+      bk2_armEnds_distinct_of_disconnected ω hzd23⟩⟩
+
+/-! ## D. Unsatisfiability of the configuration-wide conditions -/
+
+/-- `bk2_DisjointArmEnds` for every configuration and every box of radius `n ≥ 1` is impossible when
+`d ≥ 1`: this implies the configuration-wide bound `Tcount ≤ |∂Λₙ|`, which
+`tfc_not_forall_Tcount_le_boundary` refutes. -/
+lemma bk2_not_forall_disjointArmEnds (hd : 1 ≤ d) :
+    ¬ ∀ (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ), 1 ≤ n →
+      bk2_DisjointArmEnds ω n :=
+  fun h => tfc_not_forall_Tcount_le_boundary hd fun ω n hn =>
+    bk2_Tcount_le_boundary_of_disjointArmEnds ω n hn (h ω n hn)
+
+end Percolation
+
+end StatMech

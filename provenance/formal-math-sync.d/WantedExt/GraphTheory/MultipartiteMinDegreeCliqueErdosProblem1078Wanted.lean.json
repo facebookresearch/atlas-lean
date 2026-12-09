@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/MultipartiteMinDegreeCliqueErdosProblem1078Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2db9149c2a7737de6219195913081e652fb99329d33a14016e7cae019a587b92", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 100566757 (Address Codex review: Erdős 801 boundary, 1078 slack, small prisms) Also: Re-export the no-slack multipartite clique theorem and predicate from MathlibExt; preserve the stronger deferred statement. Also: Move the proved `multipartiteMinDegreeCliqueWithSlack_holds` to MathlibExt/GraphTheory/MultipartiteMinDegreeCliqueErdosProblem1078MultipartiteMinDegreeCliqueWithSlackHolds.lean and re-export it here.", "upstream_sha256": "e2c6fc6e55e14ea7603b8c9e01414f28669829c8392e713e4af92fc8fb4f5fee"}
+  ]
+}

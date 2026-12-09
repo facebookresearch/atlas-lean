@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/UniversalHighlyArcTransitiveOpenGardenProblem677Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e0f53466d852a6d197afaaec2182f0c5ba1a49951176275371f8b4a92a0f3bb4", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7ae05eca71c9fdadc328055a4e41893bc32f27538aca8d8cd091e9a607d92be2"}
+  ]
+}
