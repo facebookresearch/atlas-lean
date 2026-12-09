@@ -120,7 +120,7 @@ public theorem mean_increment
   · intro s
     exact increment_of_identification μ _ (potential s) (Y s) _ _ (hresult.1 s)
   · intro r parameter family hp hf hmass hinjective hlaw s
-    exact increment_of_identification μ _ (potential s) (Y s) _ _ 
+    exact increment_of_identification μ _ (potential s) (Y s) _ _
       (hresult.2 r parameter family hp hf hmass hinjective hlaw s (hp s))
 
 end DomainsTest.Biology.GeneralizedPropensityScoreSpatialInterference

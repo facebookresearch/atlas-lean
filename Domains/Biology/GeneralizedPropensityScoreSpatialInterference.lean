@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.Probability.ConditionalExpectation
 import Mathlib.MeasureTheory.Function.FactorsThrough
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -239,33 +240,24 @@ private theorem additive_conditional_mean {Ω S : Type*} [MeasurableSpace Ω]
 `MeasureTheory.Measure.addHaar_affineSubspace`. -/
 private theorem affine_fiber_null (b₁ b₂ c : ℝ) (hb : b₁ ≠ 0 ∨ b₂ ≠ 0) :
     volume {a : ℝ × ℝ | b₁ * a.1 + b₂ * a.2 = c} = 0 := by
-  have hs : MeasurableSet {a : ℝ × ℝ | b₁ * a.1 + b₂ * a.2 = c} :=
-    measurableSet_eq_fun ((measurable_const.mul measurable_fst).add
-      (measurable_const.mul measurable_snd)) measurable_const
+  let f : (ℝ × ℝ) →ₗ[ℝ] ℝ :=
+    b₁ • LinearMap.fst ℝ ℝ ℝ + b₂ • LinearMap.snd ℝ ℝ ℝ
+  let s : AffineSubspace ℝ (ℝ × ℝ) :=
+    ({c} : AffineSubspace ℝ ℝ).comap f.toAffineMap
+  have hs : s ≠ ⊤ := by
+    intro htop
+    have hall : ∀ a : ℝ × ℝ, b₁ * a.1 + b₂ * a.2 = c := by
+      intro a
+      have ha : a ∈ s := htop ▸ AffineSubspace.mem_top ℝ (ℝ × ℝ) a
+      exact ha
+    have hzero := hall (0, 0)
+    have hfst := hall (1, 0)
+    have hsnd := hall (0, 1)
+    rcases hb with hb₁ | hb₂
+    · exact hb₁ (by simpa using hfst.trans hzero.symm)
+    · exact hb₂ (by simpa using hsnd.trans hzero.symm)
   rw [Measure.volume_eq_prod]
-  rcases hb with hb₁ | hb₂
-  · rw [Measure.prod_apply_symm hs]
-    have hz : ∀ y : ℝ, volume ((fun x : ℝ => (x, y)) ⁻¹'
-        {a : ℝ × ℝ | b₁ * a.1 + b₂ * a.2 = c}) = 0 := by
-      intro y
-      refine measure_mono_null ?_ (measure_singleton ((c - b₂ * y) / b₁))
-      intro x hx
-      change x = (c - b₂ * y) / b₁
-      apply (eq_div_iff hb₁).2
-      change b₁ * x + b₂ * y = c at hx
-      linarith
-    simp only [hz, lintegral_zero]
-  · rw [Measure.prod_apply hs]
-    have hz : ∀ x : ℝ, volume (Prod.mk x ⁻¹'
-        {a : ℝ × ℝ | b₁ * a.1 + b₂ * a.2 = c}) = 0 := by
-      intro x
-      refine measure_mono_null ?_ (measure_singleton ((c - b₁ * x) / b₂))
-      intro y hy
-      change y = (c - b₁ * x) / b₂
-      apply (eq_div_iff hb₂).2
-      change b₁ * x + b₂ * y = c at hy
-      linarith
-    simp only [hz, lintegral_zero]
+  exact Measure.addHaar_affineSubspace (volume.prod volume) s hs
 
 private theorem affine_coefficients_zero {Ω C : Type*} [MeasurableSpace Ω]
     [MeasurableSpace C] (μ : Measure Ω) [IsProbabilityMeasure μ]
