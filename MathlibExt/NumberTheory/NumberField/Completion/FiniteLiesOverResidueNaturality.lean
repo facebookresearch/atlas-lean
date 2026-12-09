@@ -94,6 +94,17 @@ noncomputable def adicCompletionResidueQuotientMap :
     (adicCompletionIntegersMap v w)
     (comap_maximalIdeal_adicCompletionIntegersMap v w).ge
 
+/-- Let $A$ be a Dedekind domain with fraction field $F$ and $\mathfrak{p}$ a height-one prime
+of $A$. For every $a \in A$, the residue field isomorphism `completionResidueFieldEquiv` sends
+the residue class `completionResidueMap a` of the image of $a$ to $a$ modulo $\mathfrak{p}$. -/
+private theorem completionResidueFieldEquiv_completionResidueMap {A : Type*} [CommRing A]
+    [IsDedekindDomain A] {F : Type*} [Field F] [Algebra A F] [IsFractionRing A F]
+    (𝔭 : HeightOneSpectrum A) (a : A) :
+    𝔭.completionResidueFieldEquiv (K := F) (𝔭.completionResidueMap (K := F) a) =
+      Ideal.Quotient.mk 𝔭.asIdeal a := by
+  simp only [completionResidueFieldEquiv, RingEquiv.trans_apply,
+    RingHom.quotientKerEquivOfSurjective_symm_apply, Ideal.quotEquivOfEq_mk]
+
 /-- **Naturality of the residue field identifications.** Let $L/K$ be an extension of number
 fields, let $v$ be a nonzero prime ideal of $\mathcal{O}_K$ and $w$ a nonzero prime ideal of
 $\mathcal{O}_L$ lying over $v$. Let $\mathcal{O}_{K_v}$ and $\mathcal{O}_{L_w}$ be the rings of
@@ -114,30 +125,14 @@ theorem completionResidueFieldEquiv_naturality :
     (Ideal.Quotient.mk _ q)
   simp only [RingHom.comp_apply]
   rw [← ha]
-  have hdown : completionResidueFieldEquiv (K := K) v (completionResidueMap (K := K) v a) =
-      Ideal.Quotient.mk v.asIdeal a := by
-    simp only [completionResidueFieldEquiv, RingEquiv.trans_apply,
-      RingHom.quotientKerEquivOfSurjective_symm_apply,
-      Ideal.quotEquivOfEq_mk]
-  have hup : completionResidueFieldEquiv (K := L) w
-      (completionResidueMap (K := L) w (algebraMap (𝓞 K) (𝓞 L) a)) =
-      Ideal.Quotient.mk w.asIdeal (algebraMap (𝓞 K) (𝓞 L) a) := by
-    simp only [completionResidueFieldEquiv, RingEquiv.trans_apply,
-      RingHom.quotientKerEquivOfSurjective_symm_apply,
-      Ideal.quotEquivOfEq_mk]
   have hmid : adicCompletionResidueQuotientMap v w
       (completionResidueMap (K := K) v a) =
       completionResidueMap (K := L) w (algebraMap (𝓞 K) (𝓞 L) a) := by
     unfold adicCompletionResidueQuotientMap completionResidueMap
     simp only [RingHom.comp_apply, Ideal.quotientMap_mk,
       adicCompletionIntegersMap_algebraMap v w a]
-  have hdown' : (completionResidueFieldEquiv (K := K) v).toRingHom
-      (completionResidueMap (K := K) v a) =
-      Ideal.Quotient.mk v.asIdeal a := hdown
-  have hup' : (completionResidueFieldEquiv (K := L) w).toRingHom
-      (completionResidueMap (K := L) w (algebraMap (𝓞 K) (𝓞 L) a)) =
-      Ideal.Quotient.mk w.asIdeal (algebraMap (𝓞 K) (𝓞 L) a) := hup
-  simp only [hdown', hmid, hup']
+  simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hmid,
+    completionResidueFieldEquiv_completionResidueMap]
   unfold ringOfIntegersResidueQuotientMap
   rw [Ideal.quotientMap_mk]
 
