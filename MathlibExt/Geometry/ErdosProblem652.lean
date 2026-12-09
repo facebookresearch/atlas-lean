@@ -667,6 +667,10 @@ that determines $\Omega(\sqrt{mn})$ distances with the points in $\mathcal{Q}$."
 arXiv:1912.01883v1), and erdosproblems.com/652 states: "This immediately implies
 $R(x_k)\gg (kn)^{1/2}$ for $2\leq k\leq n^{1/3}$."
 
+As of 7 December 2026, the Lean statement `conjecture_holds` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
 Source: S. Mathialagan, On bipartite distinct distances in the plane, Electron. J. Combin. 28(4)
 (2021), P4.33, https://doi.org/10.37236/9687, Theorem 3.6 (numbering of arXiv:1912.01883v1,
 https://arxiv.org/abs/1912.01883v1); T. F. Bloom, Erdős Problems, Problem #652,

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TriangleGroupTwoGroupQuotientsKourovka16Problem101Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ef641a2ec21a043fff73e6c339fbe73408f84493d9e6a4301422812afdd3b4da", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e7ffd2df5327c3987a36e2fa6ece579ea829ebaaffd1732e652bfecf9eb493e0"}
+  ]
+}

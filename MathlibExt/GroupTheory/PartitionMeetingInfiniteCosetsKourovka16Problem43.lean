@@ -811,7 +811,8 @@ end Coloring
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.43 (E. G.
-Zelenyuk). UnsolvedMath record UM-00701235 (`KOU-16.43`), dataset ulamai/UnsolvedMath v1.8.0.
+Zelenyuk). UnsolvedMath record UM-00701235 (`KOU-16.43`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `⊕_{ω₁} ℤ/3ℤ` is the group `ι →₀ ZMod 3` of finitely supported functions on an index set `ι` of
 cardinality `ℵ₁`. A partition into three subsets is a colouring `c : G → Fin 3`; the complement of a

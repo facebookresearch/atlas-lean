@@ -1,5 +1,9 @@
 # The étale site
 
+- [Roots Of Unity Algebra](roots-of-unity-algebra.md)
+- [Spec Roots Of Unity Algebra](spec-roots-of-unity-algebra.md)
+- [Roots Of Unity Scheme](roots-of-unity-scheme.md)
+- [Roots Of Unity Scheme Hom](roots-of-unity-scheme-hom.md)
 - [Field Finite Etale Spec](field-finite-etale-spec.md)
 - [Field Finite Etale Equivalence](field-finite-etale-equivalence.md)
 - [Field Finite Etale To Etale](field-finite-etale-to-etale.md)

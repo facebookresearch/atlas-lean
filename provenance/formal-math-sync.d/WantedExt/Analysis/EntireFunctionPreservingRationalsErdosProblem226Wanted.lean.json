@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/EntireFunctionPreservingRationalsErdosProblem226Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "146ebb27b63be40bc8b4a2bc03c7d6d9a5d975168e3fa8f6a6960e3c40636e18", "rationale": "ATLAS-side docstring edit not in formal-math: the resolution docstring restricts the Barth-Schneider condition f(x) in B exactly when x in A to real x. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0cc334f5a335d887952a3242af9f04db01a233ba2750606c74e2090db0a31eac"}
+  ]
+}

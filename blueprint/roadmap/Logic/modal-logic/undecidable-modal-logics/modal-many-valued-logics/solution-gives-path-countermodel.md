@@ -1,0 +1,29 @@
+# A PCP solution gives a finite path countermodel
+
+Let $P$ be a numerical Post correspondence instance, and let $(\Gamma_P,\varphi_P)$ be its three-variable modal encoding. Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no uniform contraction bound. If $i_1,\ldots,i_k$ solves $P$ with common concatenation of numerical code $r$, choose $A\in\mathsf A$ and $a\in A$ with $a^{r+1}<a^r$. On the $k$ worlds $v_1,\ldots,v_k$, take exactly the edges $v_jRv_{j-1}$ for $2\le j\le k$. Assign $z$ the value $a$ at each world and assign at $v_j$ the values
+
+$$
+e(v_j,x)=a^{x_{i_1}\mathbin{\smallfrown}\cdots\mathbin{\smallfrown}x_{i_j}},\qquad
+e(v_j,y)=a^{y_{i_1}\mathbin{\smallfrown}\cdots\mathbin{\smallfrown}y_{i_j}},
+$$
+
+where $\smallfrown$ denotes concatenation of numbers in base $s$. The resulting model is in $\mathcal L_{\mathsf A}$, satisfies $\Gamma_P$ globally, and has $e(v_k,\varphi_P)<1$.
+
+## Depends on
+
+- [Three-variable modal encoding of a Post correspondence instance](pcp-modal-encoding.md)
+- [Global consequence in many-valued Kripke models](global-consequence.md)
+- [Classes with no uniform contraction bound](unbounded-noncontractivity.md)
+- [Finite successor-path frames](successor-path-frames.md)
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+Record the evaluation of each premise on the path, using the monoid power laws and the base-$s$ concatenation rule for (3). At the root the two word values are equal; the strict power inequality makes the term $x\to xz$ less than top.
+
+## Sources
+
+- A. Vidal, [“Undecidability and non-axiomatizability of modal many-valued logics”](https://doi.org/10.1017/jsl.2022.32), *Journal of Symbolic Logic* 87(4):1576–1605 (2022), published edition, §3, proof of Theorem 3.2, implication (1) ⇒ (4) (pp. 1586–1587).

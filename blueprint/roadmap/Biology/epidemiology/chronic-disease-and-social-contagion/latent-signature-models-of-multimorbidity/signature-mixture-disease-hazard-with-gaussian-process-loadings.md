@@ -16,15 +16,11 @@ where $r_k$ is a signature baseline, $\mathbf{g}_i$ a vector of individual covar
 
 $$\Omega_\lambda(t,t') = \alpha_\lambda^2\exp\Bigl(-\frac{(t-t')^2}{2l_\lambda^2}\Bigr), \qquad \Omega_\phi(t,t') = \alpha_\phi^2\exp\Bigl(-\frac{(t-t')^2}{2l_\phi^2}\Bigr).$$
 
-**Structure.** Given $\theta$ and $\phi$, diseases are conditionally independent; every correlation between diseases arises from shared signatures. Because $\sum_k\theta_{ikt} = 1$ and $0 < \operatorname{sigmoid} < 1$, every $\pi_{idt}$ lies in $(0, \kappa)$, so $\kappa \le 1$ makes it a valid probability. The hazard is a mixture of probabilities, not the probability of a mixture as in factor models on the log-odds scale, which lets an individual carry several disease processes at once and lets the model predict future onsets. Placing the Gaussian processes around the mean structure separates smooth temporal fluctuation from systematic effects such as genetic predisposition ($\boldsymbol\Gamma_k$) and fixed signature–disease association ($\psi_{kd}$).
+**Structure.** Given $\theta$ and $\phi$, diseases are conditionally independent; every correlation between diseases arises from shared signatures. The hazard is a mixture of probabilities, not the probability of a mixture as in sparse factor analysis, which lets an individual carry several disease processes at once and lets the model predict future onsets. Placing the Gaussian processes around the mean structure separates smooth temporal fluctuation from systematic effects such as genetic predisposition ($\boldsymbol\Gamma_k$) and fixed signature–disease association ($\psi_{kd}$).
 
 ## Depends on
 
 - [Softmax](../../../../ComputerScience/machine-learning/attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
-
-## Remarks
-
-The softmax maps unconstrained latent trajectories to a point of the probability simplex at each time, so $\theta_{i\cdot t}$ is a time-varying membership profile of the individual over signatures. Each signature contributes its own age-dependent disease probability $\operatorname{sigmoid}(\phi_{kdt})$, and the individual's hazard is the membership-weighted average, scaled by $\kappa$. Genetic effects enter only through the prior mean of $\lambda$, so a polygenic score shifts an individual's propensity toward a signature, which then changes the hazards of all diseases loaded on it. Summaries of the fitted trajectories, such as the area under $\theta_{ikt}$, can serve as quantitative phenotypes for association studies.
 
 ## Sources
 

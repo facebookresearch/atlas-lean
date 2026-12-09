@@ -29,3 +29,5 @@ nonzero on $\operatorname{Re}(s) \ge k$.
 - [The generating function of the products h_r(α, β) h_r(γ, δ)](generating-function-of-products-of-complete-homogeneous-sums.md)
 - [Rankin's Euler product for the squared coefficients of a primitive form](rankin-euler-product-identity.md)
 - [Rankin's bound for the mean square of Hecke eigenvalues](rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md)
+- [`heckeMult` is the prime-power extension of `heckeSeq`](hecke-mult-eq-of-prime-power-values.md)
+- [Hecke eigenvalues make the coefficients multiplicative](exists-mul-eq-mul-hecke-mult.md)

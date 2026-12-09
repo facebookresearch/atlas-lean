@@ -2,7 +2,7 @@
 
 For a spherical star in hydrostatic equilibrium with zero surface pressure, three times the volume integral of the pressure equals minus the gravitational energy; for a gas with $P = (\gamma - 1)\rho u$ the star is bound exactly when $\gamma > 4/3$.
 
-Let $\rho$, $m$, $M > 0$, $R$ and $P$ be as in the [lower bound on the central pressure](central-pressure-lower-bound.md): continuous density, mass function $m$, $P(R) = 0$ and $dP/dr = -Gm\rho/r^2$. Define the gravitational energy and the pressure integral
+Let $R > 0$, let $G > 0$ be the gravitational constant, and let $\rho : [0, R] \to [0, \infty)$ be continuous, with mass function $m(r) = \int_0^r 4\pi s^2 \rho(s)\,ds$ and total mass $M = m(R) > 0$. Let the pressure $P : [0, R] \to \mathbb{R}$ be continuously differentiable (one-sided at the ends), with $P(R) = 0$ and hydrostatic equilibrium $dP/dr = -G\,m(r)\,\rho(r)/r^2$ for $0 < r \le R$, as in the [lower bound on the central pressure](central-pressure-lower-bound.md). Define the gravitational energy and the pressure integral
 
 $$
 E_{\mathrm{gr}} = -\int_0^R \frac{G\,m(r)}{r}\,4\pi r^2\rho(r)\,dr, \qquad \int_V P\,dV = \int_0^R 4\pi r^2 P(r)\,dr.
@@ -11,7 +11,7 @@ $$
 **Theorem.**
 
 1. $3\displaystyle\int_V P\,dV = -E_{\mathrm{gr}}$, and $E_{\mathrm{gr}} < 0$.
-2. If moreover the specific internal energy is $u = P/((\gamma - 1)\rho)$ with a constant $\gamma > 1$, so that $E_{\mathrm{int}} = \int_V \rho u\,dV$, then
+2. If moreover $P = (\gamma - 1)\rho u$ on $(0, R)$, where $u = P/((\gamma - 1)\rho)$ is the specific internal energy with a constant $\gamma > 1$ (so $P = 0$ wherever $\rho = 0$), and $E_{\mathrm{int}} = \int_V \rho u\,dV$, then
 
     $$
     E_{\mathrm{int}} = -\frac{E_{\mathrm{gr}}}{3(\gamma - 1)}, \qquad E_{\mathrm{int}} + E_{\mathrm{gr}} = \frac{3\gamma - 4}{3(\gamma - 1)}\,E_{\mathrm{gr}};
@@ -19,21 +19,15 @@ $$
 
     the total energy is negative if and only if $\gamma > 4/3$, and zero for $\gamma = 4/3$.
 
-3. For a monatomic ideal gas ($\gamma = 5/3$), $E_{\mathrm{int}} = -E_{\mathrm{gr}}/2$ and the total energy is $E_{\mathrm{gr}}/2$.
+3. Under the hypothesis of part 2 with $\gamma = 5/3$ (a monatomic ideal gas), $E_{\mathrm{int}} = -E_{\mathrm{gr}}/2$ and the total energy is $E_{\mathrm{gr}}/2$.
 
-For a monatomic ideal-gas star that contracts quasi-statically, part 3 means that half the gravitational energy released is radiated and half raises the internal energy, so the star heats up as it contracts. Part 2 is the reason $\gamma = 4/3$ (radiation-dominated or ultra-relativistic matter) marks marginal binding.
+## Remarks
 
-## Depends on
+**The source's claims beyond the statement above.** Of the ideal-gas form of part 3, the source writes (Pols, Section 2.3): "The virial theorem tells us that a more tightly bound star must have a higher internal energy, i.e. it must be hotter. In other words, a star that contracts quasi-statically must get hotter in the process." On the total energy it continues (Section 2.3.1):
 
-- [Lower bound on the central pressure of a star](central-pressure-lower-bound.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Multiply hydrostatic equilibrium by $4\pi r^3$ and integrate over $[0, R]$. Integration by parts gives $\int_0^R 4\pi r^3\,dP = [4\pi r^3 P]_0^R - 3\int_0^R 4\pi r^2 P\,dr = -3\int_V P\,dV$, since $P(R) = 0$; the right-hand side is $-\int_0^R G m\,4\pi r\rho\,dr = E_{\mathrm{gr}}$. Since $M>0$ and $\rho$ is continuous and nonnegative, $\rho>0$ on some interval $(a,b)\subset(0,R)$. For $a<r<b$, the mass between $a$ and $r$ is positive, so $m(r)>0$. Thus $4\pi Gm(r)r\rho(r)$ is nonnegative everywhere and strictly positive on $(a,b)$, giving $E_{\mathrm{gr}}<0$ even if the outer layers have zero density. Part 2 substitutes $P = (\gamma - 1)\rho u$.
+> Therefore a star can be said to have a negative heat capacity. Half the energy liberated by contraction is used for heating the star, the other half is radiated away.
+>
+> For the case of a star that is dominated by radiation pressure, we find that $E_{\rm int} = -E_{\rm gr}$, and therefore the total energy $E_{\rm tot} = 0$. Therefore a star dominated by radiation pressure (or more generally, by the pressure of relativistic particles) is only marginally bound.
 
 ## Sources
 

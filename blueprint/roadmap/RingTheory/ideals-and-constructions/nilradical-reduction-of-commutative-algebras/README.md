@@ -22,3 +22,14 @@
 ## Dual Number
 
 - [Alg Hom eq comp fst Hom](alg-hom-eq-comp-fst-hom.md)
+
+## Nilradical reduction of products of commutative algebras
+
+- [Reduction Pi Map](reduction-pi-map.md)
+- [Reduction Pi Map mk](reduction-pi-map-mk.md)
+- [Eval Alg Hom comp reduction Pi Map](eval-alg-hom-comp-reduction-pi-map.md)
+- [Mk mem ker reduction Pi Map iff](mk-mem-ker-reduction-pi-map-iff.md)
+- [Reduction Pi mk eq zero iff](reduction-pi-mk-eq-zero-iff.md)
+- [Reduction Pi Map injective iff](reduction-pi-map-injective-iff.md)
+- [Reduction Pi Map zmod two pow witness](reduction-pi-map-zmod-two-pow-witness.md)
+- [Reduction Pi Map zmod two pow not injective](reduction-pi-map-zmod-two-pow-not-inject.md)
