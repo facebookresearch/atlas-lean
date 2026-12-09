@@ -8,7 +8,7 @@ Place the real affine plane tangent to the unit sphere $S$. Under the point–li
 
 ## Remarks
 
-The [principle of projective duality](../../../affine-and-projective-geometry/projective-spaces-and-incidence/principle-of-projective-duality.md) concerns duality of abstract projective planes.
+The [principle of projective duality](../../../../../affine-and-projective-geometry/projective-spaces-and-incidence/principle-of-projective-duality.md) concerns duality of abstract projective planes.
 
 ## Expansion
 

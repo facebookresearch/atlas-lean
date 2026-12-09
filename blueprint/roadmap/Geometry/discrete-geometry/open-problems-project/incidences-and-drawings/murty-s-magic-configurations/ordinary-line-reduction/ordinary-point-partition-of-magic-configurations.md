@@ -4,13 +4,13 @@ Let $P\subseteq\mathbb{R}^2$ be a set of $n\ge 2$ points with a magic weighting 
 
 ## Depends on
 
-- [Magic configurations of weighted planar points](magic-configurations-of-weighted-planar-points.md)
-- [Ordinary lines of a finite planar point set](../../part-04/growth-of-the-number-of-ordinary-lines/ordinary-lines.md)
+- [Magic configurations of weighted planar points](../magic-configurations-of-weighted-planar-points.md)
+- [Ordinary lines of a finite planar point set](../../../../part-04/growth-of-the-number-of-ordinary-lines/ordinary-lines.md)
 
 ## Proof depends on
 
 - [Half-weights on ordinary lines of a magic configuration](half-weights-on-ordinary-lines.md)
-- [Sylvester–Gallai theorem](../../part-02/sylvester-gallai.md), invoked in §1 to obtain ordinary lines in the noncollinear case.
+- [Sylvester–Gallai theorem](../../../../part-02/sylvester-gallai.md), invoked in §1 to obtain ordinary lines in the noncollinear case.
 - [Three ordinary lines in a noncollinear point set](three-ordinary-lines.md), for the bound on $|A|$.
 
 ## Sources

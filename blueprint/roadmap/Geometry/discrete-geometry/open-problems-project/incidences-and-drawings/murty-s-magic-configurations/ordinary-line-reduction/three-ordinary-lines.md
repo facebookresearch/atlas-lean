@@ -4,7 +4,7 @@ Every finite noncollinear set of points in the real affine plane determines at l
 
 ## Depends on
 
-- [Ordinary lines of a finite planar point set](../../part-04/growth-of-the-number-of-ordinary-lines/ordinary-lines.md)
+- [Ordinary lines of a finite planar point set](../../../../part-04/growth-of-the-number-of-ordinary-lines/ordinary-lines.md)
 
 ## Expansion
 
