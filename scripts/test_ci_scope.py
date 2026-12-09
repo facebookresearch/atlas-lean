@@ -92,6 +92,7 @@ TOOL_TESTS = [
     "scripts/checks test_bump_cache_workflow.py",
     "scripts/metrics test_pipeline_health.py",
     "scripts/graph test_graph_folder.py",
+    "scripts/graph test_rename_blueprint_to_graph.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
 ]
