@@ -144,8 +144,6 @@ private theorem traitObjective_eq {K P M : ℕ} (d : Data K P M) (p : Sparsity)
     traitObjective d p lam1 k β =
       (∑ i, (d.response k i - d.intercept k - ∑ j, d.design k i j * β j) ^ 2) /
         (2 * (d.n k : ℝ)) + ∑ j, coefficientPenalty p lam1 (β j) := by
-  have hn : (2 * (d.n k : ℝ)) ≠ 0 := ne_of_gt
-    (mul_pos zero_lt_two (Nat.cast_pos.mpr (d.sampleSize_pos k)))
   cases p with
   | lasso =>
       simp only [traitObjective, lasso, rss_eq_sum, mulVec, dotProduct,
@@ -367,8 +365,8 @@ Sample sizes are positive and `primary` guarantees a nonempty trait collection;
 `M = 0` and `lam1 = 0` are allowed. MCP uses `γ > 0`; its zero-weight extension is
 identically zero. The limit is pointwise in effects, in the usual real topology.
 No condition `P > n_k`, minimizer existence, strict convexity, or uniqueness is
-asserted. The sampling model is `IsGaussianModel`; the conclusions are
-deterministic and therefore require no noise-law hypotheses after observation.
+asserted. The conclusions are deterministic and make no assumption on the noise
+law.
 
 Source: W. Chung et al., "Efficient cross-trait penalized regression increases
 prediction accuracy in large cohorts using secondary phenotypes", Nature

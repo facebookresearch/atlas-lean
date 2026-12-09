@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Biology.CrossTraitLaplacian
+import Domains.Biology.StatisticalGenetics.CrossTraitLaplacian
 
 /-!
 # Tests for cross-trait Laplacian-penalized regression
@@ -26,7 +26,7 @@ Communications 10 (2019), Methods, "Prediction model", "Sparsity penalty", and
 https://doi.org/10.1038/s41467-019-08535-0.
 -/
 
-namespace CSLibExtTest.Biology.CrossTraitLaplacian
+namespace DomainsTest.Biology.StatisticalGenetics.CrossTraitLaplacian
 
 open Matrix MeasureTheory Filter
 open WantedExt.Biology.CrossTraitLaplacianWanted
@@ -169,4 +169,4 @@ example : regressionData.response ∈ estimates regressionData .lasso 0 0 := by
   fin_cases k <;> dsimp [traitObjective, regressionData] at hd ⊢ <;>
     norm_num [lasso] at hd ⊢ <;> exact hd
 
-end CSLibExtTest.Biology.CrossTraitLaplacian
+end DomainsTest.Biology.StatisticalGenetics.CrossTraitLaplacian
