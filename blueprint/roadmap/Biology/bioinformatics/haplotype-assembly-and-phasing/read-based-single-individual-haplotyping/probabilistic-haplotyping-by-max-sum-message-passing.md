@@ -1,6 +1,6 @@
 # Probabilistic haplotyping by max-sum message passing
 
-**Data.** Let $m$ heterozygous sites and $n$ reads be given by a phasing matrix $M \in \{0, 1, -\}^{n \times m}$ ($M_{ij}$ is the allele read $i$ shows at site $j$, or $-$ if it does not cover $j$) and an error matrix $Q \in [0, 1)^{n \times m}$ of per-base error probabilities. Let $\mathrm{Po}(i) = \{j : M_{ij} \ne -\}$, and let $R_j = \{i : \min \mathrm{Po}(i) \le j \le \max \mathrm{Po}(i)\}$ be the reads spanning site $j$.
+**Data.** Let $m$ heterozygous sites and $n$ reads be given by a phasing matrix $M \in \{0, 1, -\}^{n \times m}$ ($M_{ij}$ is the allele read $i$ shows at site $j$, or $-$ if it does not cover $j$) and an error matrix $Q \in [0, 1)^{n \times m}$ of per-base error probabilities, every read covering at least one site. Let $\mathrm{Po}(i) = \{j : M_{ij} \ne -\}$, and let $R_j = \{i : \min \mathrm{Po}(i) \le j \le \max \mathrm{Po}(i)\}$ be the reads spanning site $j$.
 
 **Model.** The hidden variables are a haplotype $h \in \{0, 1\}^m$ (the other haplotype is its complement $\bar h$) and read origins $r \in \{0, 1\}^n$; write $h_j(r_i) = h_j$ if $r_i = 0$ and $\bar h_j$ if $r_i = 1$. The joint law is
 
@@ -14,21 +14,19 @@ with uniform priors except $P(h_1 = 0) = 1$, which removes the $h \leftrightarro
 
 $$M_j(r_{R_{j \cap j+1}}) = \max_{h_j}\, \max_{r_{R_{j \setminus j+1}}} \Bigl( \sum_{i \in R_j} \log P(o_{ij} \mid r_i, h_j) + M_{j-1}(r_{R_{j-1 \cap j}}) \Bigr),$$
 
-and the maximum of the likelihood is the same expression at $j = m$ maximized over all of $R_m$; storing argmaxes recovers $(h^\ast, r^\ast)$. With coverage $\kappa = \max_j |R_j|$ the algorithm is exact and runs in $O(m\, \kappa\, 2^{\kappa + 1})$ time: linear in the number of sites, exponential only in coverage.
+and the maximum of the likelihood $P(o = M \mid r, h)$ over $(h, r)$ is the same expression at $j = m$ maximized over all of $R_m$, written $M_m(\emptyset)$; argmax tables of the messages exist, and the haplotype and read origins backtracked from any of them attain this maximum. The likelihood is unchanged when $h$ and $r$ are both complemented, and with the priors above and $m \ge 1$, the maximum of $\log P(r, h, o = M)$ over $(h, r)$ is $M_m(\emptyset) + \log 2^{-(n + m - 1)}$.
+
+**Running time.** With coverage $\kappa = \max_j |R_j|$, the tabulated algorithm returns $M_m(\emptyset)$ and, if there is at least one read, takes at most $3 m \kappa 2^{\kappa + 1}$ units of time, counting one unit for each evaluation of a term $\log P(o_{ij} \mid r_i, h_j)$, for each candidate $(h_j, U)$ of a message value (reading the previous message, one addition and one comparison), for each stored message value and for each site, with constant-time table access; the span sets and the read positions used to index the preceding table are taken as given, and their construction is not included in this bound.
 
 **Minimum error correction as a special case.** If $Q_{ij} \equiv q \in (0, \tfrac12)$, then
 
-$$\log P(o = M \mid r, h) = \mathrm{const} - \log\frac{1 - q}{q} \cdot \#\{(i, j) : j \in \mathrm{Po}(i),\ M_{ij} \ne h_j(r_i)\},$$
+$$\log P(o = M \mid r, h) = N \log(1 - q) - \log\frac{1 - q}{q} \cdot \#\{(i, j) : j \in \mathrm{Po}(i),\ M_{ij} \ne h_j(r_i)\}, \qquad N = \sum_i |\mathrm{Po}(i)|,$$
 
 so the maximum likelihood $(h, r)$ is exactly a minimum error correction (MEC) solution: the bipartition of reads and haplotype pair that requires the fewest allele flips.
 
-## Proof depends on
+## Remarks
 
-- [Viterbi computes the MAP value](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/sup-viterbi-eq.md)
-
-## Expansion
-
-The message $M_j$ is the best log-likelihood of the data at sites $1, \dots, j$ given the origins of the reads that continue to site $j + 1$; reads that end at $j$ are maximized out, and reads starting at $j + 1$ enter the next cluster. This is the Viterbi algorithm on a chain whose state at site $j$ is the origin vector of the spanning reads. Replacing max by sum gives marginal posteriors, which yield per-site confidence scores; this matters because two reads joined by an error-prone site can support two haplotypes (for example $00000$ and $00111$) with equal likelihood, so a phase can be uncertain even where reads overlap. Other variable orderings in the same graphical model give other exact dynamic programs for MEC.
+The running time is linear in the number of sites and exponential only in the coverage.
 
 ## Sources
 
