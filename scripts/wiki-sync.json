@@ -39897,7 +39897,7 @@
 "Cslib.Crypto.SymmetricKey.IsBoundedPrefixFreeEncoding": "80dfb14a9fc527b2",
 "Cslib.Crypto.SymmetricKey.IsDifferentialCharacteristic": "f790fed91a3c78f1",
 "Cslib.Crypto.SymmetricKey.MaskCorrelation.correlationMatrix": "37e20d2fda0a3117",
-"Cslib.Crypto.SymmetricKey.MaskCorrelation.signedMaskCorrelationMatrix_comp": "34067a3b25969ab3",
+"Cslib.Crypto.SymmetricKey.MaskCorrelation.signedMaskCorrelationMatrix_comp": "4cf0bbdb5c45cee8",
 "Cslib.Crypto.SymmetricKey.MaskCorrelation.signedMaskCorrelationMatrix_spec": "f616a23073539462",
 "Cslib.Crypto.SymmetricKey.MaskCorrelation.walshMatrix": "3912b61f2cce768e",
 "Cslib.Crypto.SymmetricKey.MessageRecovery.MRAdversary": "2204d76a1d29d816",
