@@ -8,12 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+
+/-! # Biphasic tissue-homeostasis circuit -/
 
 @[expose] public section
 
-namespace WantedExt.Biology.BiphasicTissueHomeostasisWanted
+namespace Domains.Biology.Physiology.BiphasicTissueHomeostasis
 
 /-- **Net growth rate.** Net growth is proliferation minus removal. -/
 noncomputable def netGrowth (proliferation removal : ℝ → ℝ) (y : ℝ) : ℝ :=
@@ -50,23 +51,24 @@ Source: O. Karin and U. Alon, "Biphasic response as a mechanism against mutant t
 tissue homeostasis circuits", Molecular Systems Biology 13(6) (2017), Figure 1 and Materials
 and Methods, "Circuits with monophasic and biphasic control", Eqs. (5)–(12), and "Mutant
 invasion simulation", Eqs. (13)–(14). https://doi.org/10.15252/msb.20177599 -/
-def_wanted tissueHomeostasisCircuit (proliferation removal : ℝ → ℝ) (M μ : ℝ)
-    (hM : 0 < M) (hμ : 0 < μ) :
-    { model : (ℝ → (ℝ → ℝ) → (ℝ → ℝ) → Prop) ×
-        (ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → Prop) //
-      (∀ (T : ℝ) (Z y : ℝ → ℝ), model.1 T Z y ↔
-        0 < T ∧ 0 ≤ Z 0 ∧ 0 < y 0 ∧
-        ∀ t ∈ Set.Icc 0 T,
-          0 ≤ Z t ∧ 0 < y t ∧
-          HasDerivWithinAt Z (Z t * netGrowth proliferation removal (y t)) (Set.Icc 0 T) t ∧
-          HasDerivWithinAt y (μ * (M - Z t * y t)) (Set.Icc 0 T) t) ∧
-      (∀ (k T : ℝ) (Z Zmut y : ℝ → ℝ), model.2 k T Z Zmut y ↔
-        0 < k ∧ 0 < T ∧ 0 ≤ Z 0 ∧ 0 ≤ Zmut 0 ∧ 0 < y 0 ∧
-        ∀ t ∈ Set.Icc 0 T,
-          0 ≤ Z t ∧ 0 ≤ Zmut t ∧ 0 < y t ∧
-          HasDerivWithinAt Z (Z t * netGrowth proliferation removal (y t)) (Set.Icc 0 T) t ∧
-          HasDerivWithinAt Zmut (Zmut t * netGrowth proliferation removal (k * y t))
-            (Set.Icc 0 T) t ∧
-          HasDerivWithinAt y (μ * (M - (Z t + Zmut t) * y t)) (Set.Icc 0 T) t) }
+def tissueHomeostasisCircuit (proliferation removal : ℝ → ℝ) (M μ : ℝ) :
+    (ℝ → (ℝ → ℝ) → (ℝ → ℝ) → Prop) ×
+      (ℝ → ℝ → (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → Prop) :=
+  (fun T Z y =>
+      0 < M ∧ 0 < μ ∧
+      0 < T ∧ 0 ≤ Z 0 ∧ 0 < y 0 ∧
+      ∀ t ∈ Set.Icc 0 T,
+        0 ≤ Z t ∧ 0 < y t ∧
+        HasDerivWithinAt Z (Z t * netGrowth proliferation removal (y t)) (Set.Icc 0 T) t ∧
+        HasDerivWithinAt y (μ * (M - Z t * y t)) (Set.Icc 0 T) t,
+    fun k T Z Zmut y =>
+      0 < M ∧ 0 < μ ∧
+      0 < k ∧ 0 < T ∧ 0 ≤ Z 0 ∧ 0 ≤ Zmut 0 ∧ 0 < y 0 ∧
+      ∀ t ∈ Set.Icc 0 T,
+        0 ≤ Z t ∧ 0 ≤ Zmut t ∧ 0 < y t ∧
+        HasDerivWithinAt Z (Z t * netGrowth proliferation removal (y t)) (Set.Icc 0 T) t ∧
+        HasDerivWithinAt Zmut (Zmut t * netGrowth proliferation removal (k * y t))
+          (Set.Icc 0 T) t ∧
+        HasDerivWithinAt y (μ * (M - (Z t + Zmut t) * y t)) (Set.Icc 0 T) t)
 
-end WantedExt.Biology.BiphasicTissueHomeostasisWanted
+end Domains.Biology.Physiology.BiphasicTissueHomeostasis
