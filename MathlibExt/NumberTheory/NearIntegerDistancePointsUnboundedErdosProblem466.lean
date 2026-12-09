@@ -100,12 +100,19 @@ private lemma point_separated (i j : ℕ) (hij : i < j) :
   linarith
 
 /--
-Resolved true: Graham proved `N(X, 1/10) > (log X) / 10`, so `δ = 1/10` works; Sárközy later proved
-`N(X, δ) > X ^ (1/2 - δ ^ (1/7))` for all small `δ > 0`. Source: T. F. Bloom, Erdős Problems,
-Problem #466, https://www.erdosproblems.com/466 (status PROVED); resolution: R. L. Graham (as
-recorded on erdosproblems.com/466); A. Sárközy, On distances near integers. I, II, Studia Sci. Math.
-Hungar. (1976), 37-50, 105-111, erdosproblems.com/466: Graham proved N(X, 1/10) > (log X)/10;
-Sárközy proved N(X, δ) > X^{1/2 - δ^{1/7}} for small δ, https://www.erdosproblems.com/466.
+**Large point sets with all distances far from integers.**
+Erdős Problem 466 in the form `nearIntegerDistancePointsUnbounded`: there is $\delta > 0$ such that
+for every natural number $M$ and every sufficiently large $X$, some finite set of at least $M$
+points of the plane lies in a closed disc of radius $X$ and has all pairwise distances at distance
+at least $\delta$ from the nearest integer. Problem source: T. F. Bloom, Erdős Problems,
+Problem #466, https://www.erdosproblems.com/466.
+
+Recorded as proved in T. F. Bloom, Erdős Problems, Problem #466 (page last edited 16 September
+2025; read 9 December 2026 from a copy crawled 28 November 2026), which credits Graham with the
+answer and Sárközy with an improvement; see [Erdős Problem 466 (many points with distances far from
+integers)](near-integer-distance-points-unbounded.md).
+
+Source: T. F. Bloom, Erdős Problems, Problem #466, https://www.erdosproblems.com/466.
 -/
 public theorem nearIntegerDistancePointsUnbounded_holds : nearIntegerDistancePointsUnbounded := by
   classical
