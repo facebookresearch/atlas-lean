@@ -1,13 +1,10 @@
 # How work moves through ATLAS
 
-People and agents work on ATLAS side by side, through the same pull requests.
-A pull request's **head** is its latest commit: approvals and checks refer to
-one exact head. This guide draws the route that
-[CONTRIBUTING.md](../CONTRIBUTING.md) sets out; where they differ,
-CONTRIBUTING.md and the guides it links win.
-
-*Figure 1. From pick to merge: who acts at each step. The work is a Lean pull
-request or a graph pull request; graph-sync batches follow on `main`.*
+People and agents work through the same pull requests. A pull request's
+**head** is its latest commit: approvals and checks refer to one exact head.
+Where this figure and CONTRIBUTING.md's
+[typical workflow](../CONTRIBUTING.md#a-typical-workflow) differ,
+CONTRIBUTING.md and its guides win.
 
 ```mermaid
 flowchart TD
@@ -55,25 +52,5 @@ flowchart TD
   class batch,site cbatch
 ```
 
-1. **Pick** one task
-   ([Picking a task](contributing/picking-work.md#picking-a-task)).
-2. **Claim** it with a draft pull request
-   ([Claim the work you start](contributing/picking-work.md#claim-the-work-you-start)).
-3. **Work** from current upstream `main`, as a Lean pull request or a graph
-   pull request
-   ([Lean pull requests and graph pull requests](contributing/working.md#lean-pull-requests-and-graph-pull-requests)).
-4. **Hand in:** run the checks, write the description's `Graph:` and `Place:`
-   lines and mark the pull request ready
-   ([Say how a pull request touches the graph](contributing/working.md#say-how-a-pull-request-touches-the-graph)).
-5. **Review:** a free reviewer claims the ready pull request with a comment
-   and posts one verdict on each head; the author fixes each finding in a new
-   head ([review guide](contributing/reviewing.md)).
-6. **Land** the head once it has all its required approvals
-   ([How PRs merge](infra/merging.md#how-prs-merge)).
-7. **Batch:** a graph-sync batch then brings the graph up to date with the
-   merged Lean, and the website rebuilds from `main`.
-
 The author keeps the pull request from its claim until it merges or closes,
 and the reviewer who claimed it reviews each new head.
-[Running many agents](infra/scaling.md#running-many-agents) shows how a fleet
-of agents follows the same route.
