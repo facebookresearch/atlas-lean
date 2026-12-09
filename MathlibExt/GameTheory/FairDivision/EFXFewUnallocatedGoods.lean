@@ -11,13 +11,47 @@ module
 public import MathlibExt.GameTheory.FairDivision.PartialEFXAllocation
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Order.PiLex
-import Mathlib.Order.Prod.Lex.Hom
+import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Tactic.Linarith
 
 /-!
 # EFX with at most `n - 2` unallocated goods
 
-WORK IN PROGRESS
+For `n ≥ 2` agents with monotone valuations, some partial EFX allocation leaves at most `n - 2`
+goods unallocated, and no agent envies the unallocated goods
+(`exists_efx_card_unallocatedPool_le`).
+
+## Main results
+
+* `exists_efx_card_unallocatedPool_le`: EFX with at most `n - 2` unallocated goods.
+
+## Implementation notes
+
+The proof follows Mahara's proof of his Theorem 2, in a form driven by maximality. Ties are broken
+by the number of goods, which gives strictly monotone valuations, and an EFX partial allocation
+`X` maximizes the values of the agents lexicographically, for a fixed order of the agents.
+
+An agent `a` is a most envious agent of a set `S` (`Champ`) when it envies some `P ⊆ S` that no
+agent envies after the removal of any one good; if some agent envies `S`, a smallest such `P` gives
+one (`exists_champ`).
+* If some agent envies the unallocated goods, the most envious agent of them takes such a `P`: a
+  Pareto improvement (Mahara's Lemma 11).
+* If at least `n - 1` goods are unallocated, follow from the last agent `a 0` in the order the most
+  envious agents `a (t + 1)` of `X (a t) ∪ {u t}` for distinct unallocated goods `u t`. If an agent
+  repeats, moving the bundles along the cycle is a Pareto improvement (Mahara's Lemma 8,
+  `exists_chain_cycle`). Otherwise the chain passes through all the agents, and the last agent
+  takes the bundle it likes most among the sets `P t` and the bundles `X (a t)`, `t ≥ 1`: either
+  the chain shifts up to that bundle (Mahara's Case 1), or, when it is `P 0`, the agent `a 1` now
+  envies `a 0` and Mahara's Lemma 12(2) applies (Case 2). In both cases every agent but the last
+  one is weakly better off and some agent but the last one strictly, so the potential increases.
+
+## References
+
+* R. Mahara, *Extension of additive valuations to general valuations on the existence of EFX*,
+  Mathematics of Operations Research 49(2) (2024); numbering of arXiv:2107.09901v2 (the version
+  read): §3, Theorem 2.
+* B. Berger, A. Cohen, M. Feldman and A. Fiat, *Almost full EFX exists for four agents*, AAAI 2022;
+  numbering of arXiv:2102.10654v2 (the version read): Theorem 4.1.
 -/
 
 set_option autoImplicit false
@@ -26,7 +60,7 @@ namespace MathlibExt.GameTheory.FairDivision.EFXFewUnallocatedGoods
 
 open Finset
 
-variable {ι γ α : Type*} [Fintype ι] [DecidableEq ι] [Fintype γ] [DecidableEq γ] [LinearOrder α]
+variable {ι γ α : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ] [LinearOrder α]
 
 section Core
 
@@ -46,15 +80,16 @@ private def pool (X : ι → Finset γ) : Finset γ := univ \ univ.biUnion X
 
 variable {w}
 
-omit [DecidableEq ι] in
 private theorem mem_pool {X : ι → Finset γ} {g : γ} : g ∈ pool X ↔ ∀ i, g ∉ X i := by
   simp [pool]
 
-omit [DecidableEq ι] [Fintype γ] in
+omit [Fintype ι] [Fintype γ] in
 -- If some agent envies `S`, some agent is a most envious agent of `S`.
-private theorem exists_champ (X : ι → Finset γ) (S : Finset γ) (h : ∃ a, w a (X a) < w a S) :
+private theorem exists_champ [Finite ι] (X : ι → Finset γ) (S : Finset γ)
+    (h : ∃ a, w a (X a) < w a S) :
     ∃ a P, Champ w X a S P := by
   classical
+  have := Fintype.ofFinite ι
   set E := (univ ×ˢ S.powerset).filter fun p : ι × Finset γ => w p.1 (X p.1) < w p.1 p.2
   obtain ⟨a, ha⟩ := h
   obtain ⟨⟨b, P⟩, hP, hmin⟩ := exists_min_image E (fun p => p.2.card)
@@ -73,7 +108,7 @@ private theorem exists_champ (X : ι → Finset γ) (S : Finset γ) (h : ∃ a, 
 variable (hw : ∀ i, StrictMono (w i))
 include hw
 
-omit [Fintype ι] [DecidableEq ι] [Fintype γ] in
+omit [Fintype ι] [Fintype γ] in
 -- A reallocation in which every bundle is safe, and every agent is either weakly better off or
 -- envies no bundle, is EFX.
 private theorem isEFX_of {X Y : ι → Finset γ} (hsafe : ∀ d, Safe w X (Y d))
@@ -95,6 +130,7 @@ private def phi (w : ι → Finset γ → α) (ord : ι ≃ Fin (Fintype.card ι
     Fin (Fintype.card ι) → α :=
   fun k => w (ord.symm k) (X (ord.symm k))
 
+omit [Fintype γ] [DecidableEq γ] in
 -- If some agent `l` is strictly better off and every agent before `l` in the order is weakly
 -- better off, the potential increases.
 private theorem phi_lt {X Y : ι → Finset γ} {l : ι} (hl : w l (X l) < w l (Y l))
@@ -251,7 +287,6 @@ section Improve
 variable {w : ι → Finset γ → α} (hw : ∀ i, StrictMono (w i))
 include hw
 
-omit [DecidableEq ι] in
 -- Every agent has a most envious agent for its bundle and any unallocated good.
 private theorem exists_champs (X : ι → Finset γ) :
     ∃ (ch : ι → γ → ι) (CP : ι → γ → Finset γ),
@@ -268,7 +303,7 @@ private theorem exists_champs (X : ι → Finset γ) :
   choose ch CP h using this
   exact ⟨ch, CP, h⟩
 
-omit hw [DecidableEq ι] in
+omit hw in
 -- Distinct unallocated goods `u 0, u 1, …`.
 private theorem exists_enum (X : ι → Finset γ) (hne : (pool X).Nonempty) :
     ∃ u : ℕ → γ, (∀ t, u t ∈ pool X) ∧
@@ -347,7 +382,7 @@ private theorem exists_improve_of_envy (hn : 2 ≤ Fintype.card ι) {X : ι → 
     have := hinj s hst 0 (by omega) e
     omega
 
-omit hw [DecidableEq ι] in
+omit hw in
 -- A reallocation in which every bundle comes from one old bundle and some unallocated goods, with
 -- distinct old bundles and disjoint unallocated goods, is a partial allocation.
 private theorem disj_of_src {X Y : ι → Finset γ} (hX : Disj X) (src : ι → ι) (lab : ι → Finset γ)
@@ -633,6 +668,105 @@ private theorem exists_lex_gt (hn : 2 ≤ Fintype.card ι) (ord : ι ≃ Fin (Fi
       (hefx _)
 
 
+-- An agent envying the pool takes a smallest subset of it that some agent envies: a Pareto
+-- improvement.
+private theorem exists_improve_of_envies_pool {X : ι → Finset γ} (hX : Disj X)
+    (hefx : IsEFX w X) {i : ι} (hi : w i (X i) < w i (pool X)) :
+    ∃ Y, Disj Y ∧ IsEFX w Y ∧ (∀ c, w c (X c) ≤ w c (Y c)) ∧ ∃ l, w l (X l) < w l (Y l) := by
+  classical
+  obtain ⟨k, P, hPsub, hPenv, hPsafe⟩ := exists_champ X (pool X) ⟨i, hi⟩
+  let Y := Function.update X k P
+  have hYk : Y k = P := by simp [Y]
+  have hYo : ∀ c, c ≠ k → Y c = X c := fun c h => by simp [Y, h]
+  have hval : ∀ c, w c (X c) ≤ w c (Y c) := fun c => by
+    by_cases hc : c = k
+    · rw [hc, hYk]
+      exact hPenv.le
+    · rw [hYo c hc]
+  refine ⟨Y, ?_, ?_, hval, k, by rw [hYk]; exact hPenv⟩
+  · refine disj_of_src hX id (fun c => if c = k then P else ∅) (fun c => ?_) (fun c => ?_)
+      Function.injective_id (fun c c' hcc => ?_)
+    · by_cases hc : c = k
+      · rw [hc, hYk]
+        simp
+      · rw [hYo c hc]
+        simp [hc]
+    · split_ifs
+      · exact hPsub
+      · exact empty_subset _
+    · split_ifs with h1 h2 h2
+      · exact absurd (h1.trans h2.symm) hcc
+      · exact disjoint_empty_right _
+      · exact disjoint_empty_left _
+      · exact disjoint_empty_left _
+  · refine isEFX_of hw (X := X) (fun d => ?_) (fun c => Or.inl (hval c))
+    by_cases hd : d = k
+    · rw [hd, hYk]
+      exact hPsafe
+    · rw [hYo d hd]
+      exact hefx d
+
 end Improve
+
+/-! ### EFX with few unallocated goods -/
+
+open scoped NNReal in
+open PartialEFXAllocation in
+/-- **EFX with at most `n - 2` unallocated goods.** Let there be $n \ge 2$ agents with monotone
+valuations $v_i : 2^M \to \mathbb{R}_{\ge 0}$, $v_i(\emptyset) = 0$, on a finite set $M$ of goods.
+Then there is a partial EFX allocation $X$, one of some of the goods, such that
+* at most $n - 2$ goods are unallocated, and
+* no agent envies the set $P$ of unallocated goods: $v_i(X_i) \ge v_i(P)$ for every agent $i$.
+
+Here valuations are a `ValuationProfile`, allocations are `PartialAllocation`s, the unallocated
+goods are `unallocatedPool`, envying them is `EnviesPool` and EFX is `partialEFXPredicate`.
+
+Source's version: Mahara states this for general monotone valuations; Berger, Cohen, Feldman and
+Fiat earlier proved it for nice cancelable valuations, which include additive ones.
+
+Source: R. Mahara, *Extension of additive valuations to general valuations on the existence of
+EFX*, Mathematics of Operations Research 49(2) (2024), 1263–1277; numbering of arXiv:2107.09901v2
+(the version read), <https://arxiv.org/abs/2107.09901>: §2.2–§2.3 and §3, Lemmas 5, 8, 11 and 12
+and Theorem 2 (pp. 7–11). B. Berger, A. Cohen, M. Feldman and A. Fiat, *Almost full EFX exists for
+four agents*, Proceedings of the AAAI Conference on Artificial Intelligence 36(5) (2022),
+4826–4833; numbering of arXiv:2102.10654v2 (the version read): Lemma 2.4, Lemma 3.5 and
+Theorem 4.1 (pp. 6–13). -/
+public theorem exists_efx_card_unallocatedPool_le {ι γ : Type*} [Fintype ι] [Fintype γ]
+    [DecidableEq γ] (hn : 2 ≤ Fintype.card ι) (v : ValuationProfile ι γ) :
+    ∃ X : PartialAllocation ι γ, (partialEFXPredicate v X).val ∧
+      (unallocatedPool X).card ≤ Fintype.card ι - 2 ∧ ∀ i, ¬ EnviesPool v X i := by
+  classical
+  -- Break ties by the number of goods: a strictly monotone refinement of `v`.
+  let w : ι → Finset γ → ℝ≥0 ×ₗ ℕ := fun i S => toLex (v.val i S, S.card)
+  have hw : ∀ i, StrictMono (w i) := fun i S T h => by
+    refine Prod.Lex.toLex_lt_toLex.2 ?_
+    rcases (v.2.1 i h.le).lt_or_eq with hlt | heq
+    · exact Or.inl hlt
+    · exact Or.inr ⟨heq, card_lt_card h⟩
+  have hvw : ∀ i S T, v.val i T < v.val i S → w i T < w i S := fun i S T h =>
+    Prod.Lex.toLex_lt_toLex.2 (Or.inl h)
+  have hwv : ∀ i S T, w i S ≤ w i T → v.val i S ≤ v.val i T := fun i S T h => by
+    by_contra hlt
+    push Not at hlt
+    exact absurd h (not_le.2 (hvw i S T hlt))
+  let ord := Fintype.equivFin ι
+  set E := (univ : Finset (ι → Finset γ)).filter fun X => Disj X ∧ IsEFX w X
+  have hE0 : (fun _ : ι => (∅ : Finset γ)) ∈ E := by
+    simp only [E, mem_filter, mem_univ, true_and]
+    exact ⟨fun _ _ _ => disjoint_empty_left _, fun _ _ x hx => absurd hx (notMem_empty x)⟩
+  obtain ⟨X, hXE, hmax⟩ := exists_max_image E (fun X => toLex (phi w ord X)) ⟨_, hE0⟩
+  simp only [E, mem_filter, mem_univ, true_and] at hXE hmax
+  obtain ⟨hX, hefx⟩ := hXE
+  have hnoenvy : ∀ i, ¬ w i (X i) < w i (pool X) := by
+    intro i hi
+    obtain ⟨Y, hY, hefxY, hle, l, hl⟩ := exists_improve_of_envies_pool hw hX hefx hi
+    exact absurd (hmax Y ⟨hY, hefxY⟩) (not_le.2 (phi_lt ord hl fun c _ => hle c))
+  have hcard : (pool X).card ≤ Fintype.card ι - 2 := by
+    by_contra h
+    push Not at h
+    obtain ⟨Y, hY, hefxY, hlt⟩ := exists_lex_gt hw hn ord hX hefx (by omega)
+    exact absurd (hmax Y ⟨hY, hefxY⟩) (not_le.2 hlt)
+  refine ⟨⟨X, fun i j h => hX i j h⟩, ?_, hcard, fun i hi => hnoenvy i (hvw i _ _ hi)⟩
+  exact (partialEFXPredicate v _).property.2 fun a b x hx => hwv a _ _ (hefx b a x hx)
 
 end MathlibExt.GameTheory.FairDivision.EFXFewUnallocatedGoods
