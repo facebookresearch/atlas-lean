@@ -19,10 +19,6 @@ $$
 
 The same bound $(L - 1)/|\mathbb{F}|$ holds when batching $L$ vanishing-polynomial checks $C_k(X) \equiv 0 \pmod{Z_H(X)}$ into $\sum_{k=0}^{L-1} \alpha^k C_k(X) \equiv 0 \pmod{Z_H(X)}$ before invoking a single quotient or zero-check argument.
 
-## Proof sketch
-
-Fix $z \in \mathbb{F}^N$ and view $P(Y) = \sum_{k=0}^{L-1} C_k(z) Y^k$ as a univariate polynomial in $\mathbb{F}[Y]$ of degree at most $L - 1$. If some $C_{k^*}(z) \neq 0$, then $P(Y)$ is not the zero polynomial in $\mathbb{F}[Y]$. Because $\mathbb{F}$ is a field (hence an integral domain), a nonzero univariate polynomial of degree at most $L - 1$ has at most $L - 1$ roots in $\mathbb{F}$. Hence a uniform $\alpha \in \mathbb{F}$ satisfies $P(\alpha) = 0$ with probability at most $(L - 1)/|\mathbb{F}|$. In the polynomial-identity case, evaluate at any point $h \in H$ where some $C_{k^*}(h) \neq 0$ and apply the same root bound.
-
 ## Depends on
 
 - [Plonkish custom gates and permutation copy constraints](plonkish-custom-gate-and-copy-constraints.md)

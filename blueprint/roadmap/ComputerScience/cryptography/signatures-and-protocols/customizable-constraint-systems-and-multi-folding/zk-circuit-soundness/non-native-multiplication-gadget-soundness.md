@@ -22,12 +22,6 @@ $$
 \mathrm{val}_B(\mathbf{a}) \cdot \mathrm{val}_B(\mathbf{b}) \equiv \mathrm{val}_B(\mathbf{r}) \pmod q.
 $$
 
-Conversely, omitting either the range check on $\mathbf{k}$ or the bound $\max(U_a U_b, U_k q + U_r) \le p \cdot 2^L$ allows a malicious prover to add multiples of $p \cdot 2^L$ to $\Delta$ and forge arbitrary false remainders $\mathbf{r}$ modulo $q$.
-
-## Proof sketch
-
-Since $\mathrm{val}_B(\mathbf{a}) \mathrm{val}_B(\mathbf{b}) \in [0, U_a U_b - 1]$ and $\mathrm{val}_B(\mathbf{k}) q + \mathrm{val}_B(\mathbf{r}) \in [0, U_k q + U_r - 1]$, the integer difference $\Delta$ satisfies the strict inequality $|\Delta| < \max(U_a U_b, U_k q + U_r) \le p \cdot 2^L$. Because $p$ is an odd prime, $\gcd(p, 2^L) = 1$, so by the Chinese Remainder Theorem $\Delta \equiv 0 \pmod p$ and $\Delta \equiv 0 \pmod{2^L}$ together imply $p \cdot 2^L \mid \Delta$. The strict bound $|\Delta| < p \cdot 2^L$ forces $\Delta = 0$ in $\mathbb{Z}$, immediately implying $\mathrm{val}_B(\mathbf{a}) \mathrm{val}_B(\mathbf{b}) = \mathrm{val}_B(\mathbf{k}) q + \mathrm{val}_B(\mathbf{r}) \equiv \mathrm{val}_B(\mathbf{r}) \pmod q$.
-
 ## Depends on
 
 - [Multi-limb representation for non-native field arithmetic in ZK circuits](non-native-field-arithmetic-limb-encoding.md)
