@@ -16,8 +16,9 @@ public import Mathlib.Data.List.Chain
 
 We use the observed, edge-centric graph and the one-pass automaton of
 `Cslib.Bioinformatics.Assembly.FlankingVertexAutomaton`. In that model, `Fin 4` encodes
-A, C, G, T in order. A side has at most four distinct real edges (`card_sideEdges_le_four`);
-sequence boundaries add placeholder edges. A visited side remembers a single base or is
+A, C, G, T in order. At positive odd order, a side has at most four distinct real edges.
+This bound (`card_sideEdges_le_four`) excludes the placeholder edges added at sequence boundaries.
+A visited side remembers a single base or is
 `multi`; `card_sideState_dna`, `card_accept_dna` and `card_vertexState_dna` give 5, 25 and
 26 states, respectively. `evalFrom_perm` proves independence of the order of the inputs.
 
