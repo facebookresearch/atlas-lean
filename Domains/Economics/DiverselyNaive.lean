@@ -22,8 +22,10 @@ The principal expects period-2 tastes `v`, while an agent of type `θ`
 believes tastes stay `u` with probability `θ`. Contracts are transfer
 schedules with `⊤` for excluded actions
 (`MathlibExt.Economics.DiverselyNaiveWanted.Contract`); allowed actions
-(`MathlibExt.Economics.DiverselyNaiveWanted.allowed`) carry real transfers
-(`MathlibExt.Economics.DiverselyNaiveWanted.pay`). Selections are period-2
+(`MathlibExt.Economics.DiverselyNaiveWanted.allowed`) have transfers other
+than `⊤`. The function `MathlibExt.Economics.DiverselyNaiveWanted.pay`
+represents the transfer when it is finite. Feasible menus exclude `⊥` for
+types and actions in `[0, 1]`. Selections are period-2
 best responses
 (`MathlibExt.Economics.DiverselyNaiveWanted.IsBestResponse`); type-`θ`
 period-1 values
@@ -43,7 +45,7 @@ which none is
 
 * `MathlibExt.Economics.DiverselyNaiveWanted.Contract`: transfer schedules.
 * `MathlibExt.Economics.DiverselyNaiveWanted.allowed`: actions a contract allows.
-* `MathlibExt.Economics.DiverselyNaiveWanted.pay`: real transfers.
+* `MathlibExt.Economics.DiverselyNaiveWanted.pay`: real-valued transfer interpretation.
 * `MathlibExt.Economics.DiverselyNaiveWanted.IsBestResponse`: period-2 best responses.
 * `MathlibExt.Economics.DiverselyNaiveWanted.perceivedValue`: type-`θ` period-1 values.
 * `MathlibExt.Economics.DiverselyNaiveWanted.principalProfit`: profit per action taken.
