@@ -1,6 +1,6 @@
 # Euler-Maruyama scheme for the OU process
 
-The Euler-Maruyama scheme replaces the scalar Ornstein-Uhlenbeck SDE with a recursion on the grid $t_k = kh$. Each step applies the drift once and adds one Gaussian increment of variance $\sigma^2 h$. The result is a Gaussian AR(1) chain with coefficient $1 - \theta h$.
+The Euler-Maruyama scheme replaces the scalar Ornstein-Uhlenbeck SDE $dX_t = -\theta(X_t-\mu)\,dt+\sigma\,dB_t$ with a recursion on the grid $t_k = kh$, where $\theta>0$, $h>0$, and $\mu,\sigma,x_0\in\mathbb R$. On a measurable probability space $(\Omega,P)$, given independent innovations $\varepsilon_k\sim N(0,\sigma^2h)$ for every $k\in\mathbb N$, the scheme is a sequence $X:\mathbb N\to\Omega\to\mathbb R$ defined by $X_0(\omega)=x_0$ and $X_{k+1}(\omega)=X_k(\omega)-\theta(X_k(\omega)-\mu)h+\varepsilon_k(\omega)$ for every index and path. Each step applies the drift once and adds one Gaussian increment of variance $\sigma^2 h$. The result is a Gaussian AR(1) chain around $\mu$ with coefficient $1 - \theta h$.
 
 ## Setting
 
@@ -49,13 +49,11 @@ so $(Y_k)$ is a Gaussian AR(1) chain around $\mu$ with coefficient $a = 1 - \the
 - The chain is a time-homogeneous Markov chain on $\mathbb{R}$ with Gaussian transition kernel $N\big(\mu + a(x - \mu), \sigma^2 h\big)$ from state $x$.
 - The [finite-step moments](euler-ou-transient-mean-and-variance.md) compare this recursion to the continuous process.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Ornstein–Uhlenbeck process from a deterministic start](../../ornstein-uhlenbeck-process/ornstein-uhlenbeck-process-from-a-deterministic-start.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
