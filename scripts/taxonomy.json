@@ -31524,6 +31524,7 @@
   "WantedExt/Economics/FirmWorkerGameWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/IntegralIdentityWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/MarriageMarketWithNoisySignalsWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
+  "WantedExt/Economics/NondifferentiableFunctionalImpossibilityWanted": {"to": "Economics/econometric-theory", "title": "Inference under moment inequalities", "folder": "moment-inequality-inference"},
   "WantedExt/Economics/ParametricSubmodelsWanted": {"to": "Economics/econometric-theory", "title": "Semiparametric efficiency bounds"},
   "WantedExt/Economics/ShallowLakeWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Hysteresis in the shallow lake model"},
   "WantedExt/Economics/TailExponentWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
