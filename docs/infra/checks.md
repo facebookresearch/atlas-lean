@@ -70,8 +70,8 @@ The checks are GitHub Actions workflows in
 | Compile a bump ahead of time, by hand | `bump-cache.yml` |
 | Publish AutoformBot's search index, by hand | `autoform-index.yml` |
 
-`codex.yml`, `auto-merge.yml` and `merge-queue-retry.yml` serve Codex review,
-which is retired, and GitHub's merge queue, which is not used today.
+`auto-merge.yml` and `merge-queue-retry.yml` serve GitHub's merge queue, which
+is not used today.
 
 Required workflows run on every pull request and merge group, with no branch
 or path filters, on `pull_request`, never `pull_request_target`, and each
