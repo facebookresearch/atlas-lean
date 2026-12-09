@@ -8,7 +8,7 @@ where $\varphi$ is Euler’s totient function and the logarithm is expanded form
 
 ## Expansion
 
-Separate nonempty lists by their shortest repeating block, marking length as well as size. Use Möbius inversion to extract the lists whose shortest block is the entire list. At a fixed size $n$, work over the finite alphabet of objects of size at most $n$. Each primitive cycle of length $r$ has $r$ distinct rotations, so division by length yields the formal logarithm in its generating function. Power substitution then counts repetitions of the primitive cycles. In the totient-weighted divisor sum, take the function being summed to be $\mu$ and divide by $r$; this gives $\sum_{d\mid r}\mu(d)/d=\varphi(r)/r$. Finally set the length marker to one.
+A good expansion breaks this rule into the steps of the source's proof (Appendix A.4, pp. 729–730), each on its own page.
 
 ## Depends on
 

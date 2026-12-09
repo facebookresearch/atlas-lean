@@ -8,7 +8,7 @@ These are formal operations in $\mathbb Q[[t]]$, with the infinite product and s
 
 ## Expansion
 
-For a finite input class, assign a nonnegative multiplicity to each object, use the formal geometric series for that multiplicity, and regroup the factors by size. Extend coefficient by coefficient to general inputs, then apply the formal logarithm and exponential identities.
+A good expansion breaks this rule into the steps of the source's proof (Theorem I.1, proof, pp. 29–30), each on its own page.
 
 ## Depends on
 

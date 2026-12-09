@@ -4,7 +4,7 @@ Let $X$ be a combinatorial class without size-zero objects. Write $F(t)=\sum_{n\
 
 ## Expansion
 
-For each fixed length, apply the weighted-product counting identity to write the series as a power of $F$. Sum over lengths using the formal geometric identity for a series of zero constant term. At each degree only finitely many lengths contribute, because the components all have positive size.
+A good expansion breaks this rule into the steps of the source's proof (Theorem I.1, proof, p. 28), each on its own page.
 
 ## Depends on
 
