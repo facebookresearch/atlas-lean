@@ -9,14 +9,6 @@ $$e_i = \sum_{j : ji \in E} \Gamma_{ji}(f_{ji}) - \sum_{j : ij \in E} f_{ij} - b
 
 With linear gains $\Gamma_{ij}(\alpha) = \gamma_{ij}\alpha$, $\gamma_{ij} > 0$, this is the classical generalized flow problem. The source notes that the formulation with $e_i \ge 0$ gives a convex optimization problem, which is not the case for $e_i = 0$. Gains equal to $-\infty$ are allowed, as for $\Gamma_{ij}(\alpha) = c_{ij} \log \alpha$, which the market applications use, so feasibility forces flow onto such arcs.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - L. A. Végh, "Concave generalized flows with applications to market equilibria", *Mathematics of Operations Research* 39(2):573–596, 2014, <https://doi.org/10.1287/moor.2013.0623>: Section 2 (the linear and concave sink formulations, the symmetric formulation, the complexity model and Theorem 1) and Section 3 (the market applications). The source writes $\Gamma$ for the gain functions.
