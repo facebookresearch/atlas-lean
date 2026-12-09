@@ -5,9 +5,13 @@ This page defines the alpha model. The model is a one-parameter description of h
 Let a polygenic trait be $z = \sum_{l=1}^{L} \beta_l (g_{l,m} + g_{l,p}) + e$. Here $L$ is the number of independent loci, $\beta_l$ is the allelic effect at locus $l$, $g_{l,m}, g_{l,p} \in \{0, 1\}$ are the maternal and paternal genotypes, and $e$ is environmental noise, normally distributed and centered at zero. Let a causal variant have effect size $\beta$ and derived-allele frequency $x \in (0, 1)$. Write $\mathbb{E}[\,\cdot \mid x]$ for the mean over causal variants at frequency $x$. A biallelic variant at Hardy–Weinberg equilibrium contributes additive variance $2x(1 - x)\beta^2$.
 
 **Definition.** The **alpha model** posits
+
 $$\mathbb{E}[\beta^2 \mid x] \;\propto\; \big(x(1 - x)\big)^{\alpha}$$
+
 for a single parameter $\alpha \in \mathbb{R}$. Since a biallelic variant at Hardy–Weinberg equilibrium contributes additive variance $2x(1 - x)\beta^2$, the expected heritability contributed per variant is
+
 $$\mathbb{E}[2x(1 - x)\beta^2 \mid x] \;\propto\; \big(x(1 - x)\big)^{1 + \alpha}.$$
+
 Hence $\alpha = 0$ means effect sizes independent of frequency (common variants contribute more heritability), $\alpha = -1$ means every variant contributes the same expected heritability regardless of frequency, and $\alpha < 0$ means rare variants have larger effects, the signature expected under negative selection on trait-affecting alleles.
 
 ## Depends on
