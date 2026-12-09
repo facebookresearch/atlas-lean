@@ -232,9 +232,10 @@ theorem total_weights_le_hoeffding {η : ℝ} (hn : 0 < n) (hη : 0 ≤ η) :
               ((ls.length + 1 : ℕ) : ℝ) * (η ^ 2 / 8)) := by
           rw [mul_assoc, ← exp_add]; push_cast; ring_nf
 
-/-- **The Hoeffding regret bound for Hedge.** Starting from unit weights with losses in `[0, 1]` and
-learning rate `η > 0`, the algorithm's loss over `T` rounds satisfies
-`L ≤ L_i + log n / η + η T / 8` against every expert `i`.
+/-- **The Hoeffding regret bound for Hedge.** For $n$ experts started from unit weights, with losses
+in `[0, 1]` and learning rate `η > 0`, the algorithm's total loss `L` over `T` rounds (the sum over
+the rounds of the weighted-average loss) satisfies `L ≤ L_i + log n / η + η T / 8` for every expert
+`i`, where `L_i` is the total loss of expert `i`.
 
 Source: N. Cesa-Bianchi and G. Lugosi, Prediction, Learning, and Games, Cambridge University Press,
 2006, Section 2.2, Theorem 2.2. -/
