@@ -30,9 +30,9 @@ noncomputable def vectorField (n : ℕ) (rates : Fin (n + 1) → ℝ) (x : Fin n
       rates i.succ * x i *
         (if hi : i.val + 1 < n then 1 - x ⟨i.val + 1, hi⟩ else 1)
 
-/-- Protein production rate of a nonempty chain: for rates `λ₀, …, λₙ` (`λₙ` the exit rate)
-and site occupancies `x₁, …, xₙ` (coordinate `i` is site `i + 1`), the protein production rate
-is `R = λₙ xₙ`. -/
+/-- Protein production rate of a nonempty chain: for rates $\lambda_0, \dots, \lambda_n$
+($\lambda_n$ the exit rate) and site occupancies $x_1, \dots, x_n$ (coordinate `i` is site $i + 1$),
+the protein production rate is $R = \lambda_n x_n$. -/
 noncomputable def translationRate (n : ℕ) (hn : 0 < n) (rates : Fin (n + 1) → ℝ)
     (x : Fin n → ℝ) : ℝ :=
   rates (Fin.last n) * x ⟨n - 1, Nat.sub_lt hn (by decide)⟩
