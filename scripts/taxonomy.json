@@ -31714,7 +31714,7 @@
   "WantedExt/Biology/AntibioticTimeMachineWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/BiochemicalEpistasisMobiusWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "WantedExt/Biology/BulkSurfaceOligomerizationWanted": {"to": "Biology/pattern-formation", "title": "Wave-pinning and local perturbation analysis"},
-  "WantedExt/Biology/ConditionalGrangerWanted": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Conditional Granger causality network inference"},
+  "Domains/Biology/StatisticalGenetics/ConditionalGranger": {"to": "Biology/systems-biology/identifiability-and-inference", "title": "Conditional Granger causality network inference"},
   "WantedExt/Biology/ConservationFullJacobianWanted": {"to": "Biology/systems-biology", "title": "Stochastic mass action, metabolic control and flux balance"},
   "WantedExt/Biology/ConstantFieldWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Membrane equilibria and permeation"},
   "WantedExt/Biology/CopulaCensoringIdentifiabilityWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
