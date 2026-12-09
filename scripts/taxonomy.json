@@ -30007,6 +30007,7 @@
   "Domains/Biology/Biophysics/SiphonPrimeDecomposition": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "Domains/Biology/Biophysics/ThreeCompartmentEffectSite": {"to": "Biology/pharmacokinetics", "title": "Three-compartment pharmacokinetics"},
   "Domains/Biology/Biophysics/ThresholdBolusDosing": {"to": "Biology/pharmacokinetics", "title": "Threshold pharmacodynamics under periodic bolus dosing", "folder": "threshold-pharmacodynamics-under-periodic-bolus-dosing"},
+  "Domains/Biology/Biophysics/WholeBodyPotassium": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Body fluid and blood pressure regulation"},
   "Domains/Biology/BoltzmannFluxDistribution": {"to": "Biology/systems-biology/metabolic-networks", "title": "Boltzmann flux distributions"},
   "Domains/Biology/BronchialMucusBalance": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "Domains/Biology/Demography/Leslie": {"to": "Biology/population-dynamics", "title": "Leslie matrix model"},
