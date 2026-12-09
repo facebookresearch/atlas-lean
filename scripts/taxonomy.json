@@ -2459,6 +2459,7 @@
   "WantedExt/Logic/AffineBetweennessStructuresWanted": {"to": "Logic/model-theory", "title": "Undecidable theories of geometries"},
   "WantedExt/Logic/AssociativeNormalModalLogicWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
   "WantedExt/Logic/BDDRelationalProductWanted": {"to": "Logic/propositional-logic", "title": "Binary decision diagrams"},
+  "WantedExt/Logic/BranchingTimeConceptsWanted": {"to": "Logic/modal-logic", "title": "Description logics"},
   "WantedExt/Logic/CTLStarModelCheckingWanted": {"to": "Logic/temporal-logic", "title": "Model checking for linear temporal logic", "folder": "model-checking-for-linear-temporal-logic"},
   "WantedExt/Logic/CircumscribedKnowledgeBasesWanted": {"to": "Logic/modal-logic", "title": "Description logics"},
   "WantedExt/Logic/ClarkCompletionWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
