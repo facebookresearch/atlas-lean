@@ -218,8 +218,9 @@ theorem exists_split {σ : (u : V) → Option Route(I, u)} {F : Set V} (hd : d �
 
 -- In the split, a first part of length zero makes the route direct.
 omit [Finite V] in
-theorem eq_cons_of_length_eq_zero {u y z : V} (R : G.Walk u y) (h : G.Adj y z) (q : G.Walk z d)
-    (hR : R.length = 0) : ∃ h' : G.Adj u z, R.append (Walk.cons h q) = Walk.cons h' q := by
+private theorem eq_cons_of_length_eq_zero {u y z : V} (R : G.Walk u y) (h : G.Adj y z)
+    (q : G.Walk z d) (hR : R.length = 0) :
+    ∃ h' : G.Adj u z, R.append (Walk.cons h q) = Walk.cons h' q := by
   cases R with
   | nil => exact ⟨h, rfl⟩
   | cons _ _ => simp at hR
@@ -1155,8 +1156,8 @@ theorem disagree_disputeWheel : Nonempty (DisputeWheel disagree 2) := ⟨{
 
 /-! ### The theorem -/
 
-/-- **Without a dispute wheel, a stable paths problem has a unique stable assignment, and
-best-response dynamics converge to it.** Let `I` be a stable paths problem (`Instance`): a finite
+/-- **No dispute wheel: a unique stable assignment, reached by fair best-response dynamics.**
+Let `I` be a stable paths problem (`Instance`): a finite
 simple graph with a destination $d$; at each vertex $u$ a set of permitted simple paths from $u$ to
 $d$, the destination permitting its trivial path; and ranks in $\mathbb{N}$, positive away from
 $d$, with paths through different next hops ranked differently, a higher rank being preferred. An
@@ -1187,9 +1188,11 @@ is activated at arbitrarily late times. Then:
    assignments and has a dispute wheel, of size $2$.
 
 Source: T. G. Griffin, F. B. Shepherd and G. Wilfong, "The stable paths problem and interdomain
-routing", *IEEE/ACM Transactions on Networking* 10(2) (2002), 232–243: Section V.C, Theorem V.3,
-and Section V.D, Theorem V.4, for item 1's stable assignment and item 2, and Figures 2 (d) and 3,
-with Section III, for BAD GADGET and DISAGREE. The convergence of best-response dynamics with fair
+routing", *IEEE/ACM Transactions on Networking* 10(2) (2002), 232–243 (the published version);
+numbering of the authors' version on F. B. Shepherd's homepage, the version read: Section V.C,
+Theorem V.3, and Section V.D, Theorem V.4, for item 1's stable assignment and item 2; Figures 2 (d)
+and 3, with Section III, for BAD GADGET and DISAGREE and their stable assignments; and Section V.B
+for BAD GADGET's dispute wheel. The convergence of best-response dynamics with fair
 activation in item 1 is derived here: the source proves convergence (Section V.E, Theorem V.9) for
 its Simple Path Vector Protocol, in which vertices exchange paths through message queues. -/
 theorem existsUnique_isStable_of_noDisputeWheel (I : Instance G d) :
