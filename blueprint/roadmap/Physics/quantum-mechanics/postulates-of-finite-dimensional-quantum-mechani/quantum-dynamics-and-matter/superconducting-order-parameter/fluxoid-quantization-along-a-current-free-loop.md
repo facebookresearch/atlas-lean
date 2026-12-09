@@ -16,8 +16,6 @@ $$
 
 where $w\in\mathbb Z$ is the winding number about $0$ of the closed curve $\psi\circ\gamma$ in $\mathbb C\setminus\{0\}$. If moreover $d=3$ and $A$ extends to a continuously differentiable field on an open set containing a compact oriented piecewise smooth surface $\Sigma$ whose boundary is a single closed curve that $\gamma$ traverses once, in the orientation induced by $\Sigma$ (where $\Sigma$ need not lie in $U$), then the flux of $B=\nabla\times A$ through $\Sigma$ is $\frac{2\pi\hbar}q\,w$.
 
-In the macroscopic-wave-function description of a superconductor that Feynman uses, $\psi$ is the order parameter, $q$ the charge of the carriers it describes, and the current vanishes in the interior of a thick superconducting ring away from its surface; the theorem then says the magnetic flux through the ring is an integer multiple of $2\pi\hbar/|q|$. That the current vanishes inside, and the value of $q$, are physical inputs: the measured flux quantum corresponds to $|q|=2e$, which Feynman attributes to the pairing of electrons. For a loop that can be shrunk to a point inside $U$ the winding number is $0$, so a nonzero flux needs a hole in the region where $\psi\ne0$.
-
 ## Expansion
 
 Since $\psi\ne0$, $J=0$ on $\gamma$ means $A(\gamma(s))=\frac\hbar q\operatorname{Im}\big(\nabla\psi/\psi\big)(\gamma(s))$. Hence

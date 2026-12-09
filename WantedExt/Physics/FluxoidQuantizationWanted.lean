@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.Complex.WindingNumber
 public import MathlibExt.Physics.ProbabilityCurrentContinuity
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
@@ -22,11 +23,6 @@ open scoped BigOperators
 namespace WantedExt.Physics
 
 namespace FluxoidQuantization
-
-public def PiecewiseC1 {d : ℕ} (γ : ℝ → Fin d → ℝ) : Prop :=
-  ∃ n : ℕ, 0 < n ∧ ∃ t : Fin (n + 1) → ℝ,
-    StrictMono t ∧ t 0 = 0 ∧ t (Fin.last n) = 1 ∧
-      ∀ i : Fin n, ContDiffOn ℝ 1 γ (Icc (t i.castSucc) (t i.succ))
 
 public def square : Set (ℝ × ℝ) := Icc 0 1 ×ˢ Icc 0 1
 
@@ -96,7 +92,7 @@ public theorem_wanted fluxoid_quantization
     (A : (Fin d → ℝ) → Fin d → ℝ) (hA : ContinuousOn A U)
     (x₀ : Fin d → ℝ) (γ : Path x₀ x₀)
     (hγU : ∀ s : unitInterval, γ s ∈ U)
-    (hγ : FluxoidQuantization.PiecewiseC1 γ.extend)
+    (hγ : γ.IsPiecewiseC1)
     (hJ : ∀ s : unitInterval,
       ProbabilityCurrentContinuity.current m ℏ q (fun p => A p.2) (fun p => ψ p.2)
         (0, γ s) = 0) :
