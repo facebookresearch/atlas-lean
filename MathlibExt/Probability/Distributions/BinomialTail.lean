@@ -147,21 +147,24 @@ theorem binomTail_succ_trials (n k : ℕ) (p : ℝ) :
       Nat.choose_eq_zero_of_lt (by omega : n < k)]
     simp
 
+/-- For `0 < p < 1` and `k ≤ n`, the binomial mass `C(n, k) p^k (1 - p)^(n - k)` is positive. -/
+private theorem binomMass_pos {n k : ℕ} (hkn : k ≤ n) {p : ℝ} (hp : p ∈ Set.Ioo 0 1) :
+    0 < (n.choose k : ℝ) * p ^ k * (1 - p) ^ (n - k) :=
+  mul_pos (mul_pos (Nat.cast_pos.mpr (Nat.choose_pos hkn)) (pow_pos hp.1 k))
+    (pow_pos (sub_pos.mpr hp.2) (n - k))
+
 /-- **Strict decrease in the cutoff.** For `0 < p < 1` and `n` trials, the binomial upper
 tail strictly decreases as the cutoff increases from `0` through `n + 1`. -/
 theorem strictAntiOn_binomTail_cutoff (n : ℕ) {p : ℝ} (hp : p ∈ Set.Ioo 0 1) :
     StrictAntiOn (fun k : ℕ ↦ binomTail n k p) (Set.Iic (n + 1)) := by
   intro a _ b hb hab
   have han : a ≤ n := Nat.lt_succ_iff.mp (hab.trans_le hb)
-  have hc : (0 : ℝ) < n.choose a := Nat.cast_pos.mpr (Nat.choose_pos han)
-  have hq : 0 < 1 - p := sub_pos.mpr hp.2
-  have hpos := mul_pos (mul_pos hc (pow_pos hp.1 a)) (pow_pos hq (n - a))
   have hle : binomTail n b p ≤ binomTail n (a + 1) p :=
-    sum_le_sum_of_subset_of_nonneg (Icc_subset_Icc_left (Nat.succ_le_of_lt hab)) fun _ _ _ ↦
-      mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hp.1.le _)) (pow_nonneg hq.le _)
+    antitone_nat_of_succ_le (f := fun k ↦ binomTail n k p)
+      (fun k ↦ binomTail_succ_le n k hp.1.le hp.2.le) (Nat.succ_le_of_lt hab)
   change binomTail n b p < binomTail n a p
   rw [binomTail_eq_mass_add_of_le han p]
-  exact hle.trans_lt (lt_add_of_pos_left _ hpos)
+  exact hle.trans_lt (lt_add_of_pos_left _ (binomMass_pos han hp))
 
 private theorem sum_Icc_pred_sub {k n : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n)
     (f : ℕ → ℝ) :
@@ -266,11 +269,10 @@ theorem strictMonoOn_binomTail {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
   · intro p hp
     rw [interior_Icc] at hp
     rw [(hasDerivAt_binomTail hk hkn p).deriv]
-    have hn : 0 < n := by omega
-    have hc : 0 < (n - 1).choose (k - 1) := Nat.choose_pos (by omega)
-    have hp₀ : 0 < p := hp.1
-    have hp₁ : 0 < 1 - p := sub_pos.mpr hp.2
-    positivity
+    have hn : (0 : ℝ) < n := Nat.cast_pos.mpr (by omega)
+    have he : n - 1 - (k - 1) = n - k := by omega
+    simpa only [mul_assoc, he] using
+      mul_pos hn (binomMass_pos (show k - 1 ≤ n - 1 by omega) hp)
 
 /-- **Strict increase in the number of trials.** For `k ≥ 1` and `0 < p < 1`, the binomial
 upper tail at cutoff `k` strictly increases with the trial count from `k - 1` onward. -/
@@ -282,10 +284,7 @@ theorem strictMonoOn_binomTail_trials {k : ℕ} (hk : 1 ≤ k) {p : ℝ} (hp : p
     intro m
     simp only [Nat.succ_add]
     rw [binomTail_succ_trials]
-    have hc : (0 : ℝ) < (m + j).choose j := Nat.cast_pos.mpr (Nat.choose_pos (by omega))
-    have hq : 0 < 1 - p := sub_pos.mpr hp.2
-    have hm := mul_pos (mul_pos hc (pow_pos hp.1 j)) (pow_pos hq (m + j - j))
-    exact lt_add_of_pos_right _ (mul_pos hp.1 hm)
+    exact lt_add_of_pos_right _ (mul_pos hp.1 (binomMass_pos (Nat.le_add_left j m) hp))
   intro a ha b hb hab
   have ha' : j ≤ a := by simpa using ha
   have hb' : j ≤ b := by simpa using hb

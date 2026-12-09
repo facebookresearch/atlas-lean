@@ -4,4 +4,4 @@
 - [The $k$-th prime-factor density](kth-prime-factor-density.md)
 - [Unimodality on the primes](is-unimodal-on-primes.md)
 - [Erdős Problem 690](conjecture.md)
-- [Erdős Problem 690 is false](conjecture-refuted.md)
+- [Negation of Erdős Problem 690, as a statement](conjecture-refuted.md)

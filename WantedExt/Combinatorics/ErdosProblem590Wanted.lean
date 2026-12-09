@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/590.lean` (google-deepmind/formal-conjectures, commit
+691a43d8bdeb9e653ed9f2b9e0f6afd480799d54):
+Copyright 2025 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 590
 -/
 module
@@ -14,6 +24,7 @@ module
 public import MathlibExt.SetTheory.Cardinal.SimpleGraph
 public import Mathlib.SetTheory.Ordinal.Exponential
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.ErdosProblem590RamseyOmega2Holds
 
 @[expose] public section
 
@@ -33,10 +44,6 @@ FC's `FormalConjecturesForMathlib`). Status: resolved (Chang [Ch72], Specker
 /-- The `ω^ω` Ramsey statement (established). -/
 def ramseyOmegaOmega : Prop :=
   OrdinalCardinalRamsey (ω ^ ω : Ordinal.{u}) (ω ^ ω : Ordinal.{u}) (3 : Cardinal.{u})
-
-/-- The `ω^2` Ramsey statement (established). -/
-def ramseyOmega2 : Prop :=
-  OrdinalCardinalRamsey (ω ^ 2 : Ordinal.{u}) (ω ^ 2 : Ordinal.{u}) (3 : Cardinal.{u})
 
 /-- No `ω^n` Ramsey statement for `n ≥ 3` (established negative). -/
 def noRamseyOmegaN : Prop :=
@@ -59,18 +66,6 @@ Source: Erdős Problems #590, https://www.erdosproblems.com/590. Moved from
 `OpenConjectures/Combinatorics/ErdosProblem590`.
 -/
 public theorem_wanted ramseyOmegaOmega_holds : ramseyOmegaOmega
-
-/--
-Resolved true: Each target matches one recorded theorem: OrdinalCardinalRamsey is the 2-colour
-pair partition relation (red clique of order type beta or blue clique of cardinality c).
-ramseyFiniteCardinal for m = 0, 1, 2 is trivial and m >= 3 is Milner/Larson; noRamseyOmegaN is
-itself the negative statement Specker proved, so its polarity is holds. All four hold. This
-records external mathematics; no external Lean proof was replayed or imported by this migration.
-This target holds: Specker [Sp57]: omega^2 -> (omega^2, 3)^2, per erdosproblems.com/590. Source:
-Erdős Problems #590, https://www.erdosproblems.com/590. Moved from
-`OpenConjectures/Combinatorics/ErdosProblem590`.
--/
-public theorem_wanted ramseyOmega2_holds : ramseyOmega2
 
 /--
 Resolved true: Each target matches one recorded theorem: OrdinalCardinalRamsey is the 2-colour

@@ -15,7 +15,7 @@ Whether these consequence relations are $\Pi^0_2$-complete, like the tautologies
 
 ## Proof depends on
 
-- [Global modal many-valued logics are undecidable](global-modal-many-valued-logics.md)
+- [Global modal many-valued logics are undecidable](modal-many-valued-logics/global-consequence-undecidable.md)
 
 ## Expansion
 

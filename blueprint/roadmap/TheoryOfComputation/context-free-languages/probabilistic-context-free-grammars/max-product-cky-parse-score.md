@@ -12,14 +12,16 @@ $$
 
 where $(Y,Z)$ ranges over [binary rule bodies](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/bin-rules.md) with left side $X$ and $s$ over $i,\ldots,j-1$. An empty maximum is assigned $0$. Both child spans are strictly shorter. Tied products have the same score: no tie-breaking convention or backpointer is part of this definition.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Chomsky normal form](../grammars-and-pushdown-automata/chomsky-normal-form/is-chomsky-normal-form.md).
 - [Normalized PCFG](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/is-normalized.md).
 - [Leaf weight in the inside recurrence](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/leaf-weight.md).
 - [Binary rule bodies of a nonterminal](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/bin-rules.md).
 
-## Proof depends on
+Proof prerequisites:
 
 None (definition).
 

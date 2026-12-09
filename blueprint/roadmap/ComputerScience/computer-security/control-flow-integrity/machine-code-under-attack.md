@@ -6,7 +6,7 @@ $\mathbf{label}\ w$ (a no-op carrying an immediate value), $\mathbf{add}\ r_d, r
 $\mathbf{jd}\ w$ (direct jump), $\mathbf{jmp}\ r_s$ (computed jump), $\mathbf{ld}\ r_d, r_s(w)$, $\mathbf{st}\ r_d(w), r_s$ and $\mathbf{illegal}$. *Normal steps* $\to_n$ execute the
 instruction decoded from $M_c(pc)$ and are defined only when the **next** program counter is again in $\mathrm{dom}(M_c)$: $pc + 1$ for the straight-line instructions and a
 branch not taken, the target for a taken $\mathbf{bgt}$, for $\mathbf{jd}\ w$ and for $\mathbf{jmp}\ r_s$ (whose target is $R(r_s)$); a store $\mathbf{st}\ r_d(w), r_s$ is defined only when
-$R(r_d) + w \in \mathrm{dom}(M_d)$; and $\mathbf{illegal}$ has no step. So data is never executed and code is never written. *Attack steps* $\to_a$
+$R(r_d) + w \in \mathrm{dom}(M_d)$; and $\mathbf{illegal}$ has no step. So data is never executed. *Attack steps* $\to_a$
 replace the data memory and the registers $r_3, \dots, r_{31}$ by arbitrary values, leaving code memory, the distinguished registers $r_0, r_1, r_2$ and the program
 counter unchanged. The next-state relation is $\to\ =\ \to_n \cup \to_a$, so an attacker may corrupt data memory at any time.
 

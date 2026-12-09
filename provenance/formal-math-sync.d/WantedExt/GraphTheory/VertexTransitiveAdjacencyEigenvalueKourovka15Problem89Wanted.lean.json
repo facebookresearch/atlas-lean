@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/VertexTransitiveAdjacencyEigenvalueKourovka15Problem89Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df5911f6400ec5c4d895253da376c64a415747df05861e507b4d760721cbd3e6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b8c832e91f3940fe7506bad3c65e8bec0d1063e0fcfd7d92a319a778fbfcbcf7"}
+  ]
+}

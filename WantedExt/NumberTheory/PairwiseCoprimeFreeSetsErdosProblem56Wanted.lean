@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.PairwiseCoprimeFreeSetsErdosProblem56Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #56, https://www.erdosproblems.com/56 (status DISPROVED
-(LEAN)). UnsolvedMath record UM-30006702 (`EP-56`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006702 (`EP-56`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 'Relatively prime' means pairwise coprime: the example (multiples of the first `k` primes) contains
 `k + 1` integers with no common prime factor, such as `2, 3, 4` for `k = 2`, but no `k + 1` pairwise

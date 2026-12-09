@@ -77,18 +77,11 @@ probability measure, by non-negativity and the row-sum condition. -/
 instance finiteChainKernel.isMarkovKernel {M : ℕ} (P : StochasticMatrix M) :
     IsMarkovKernel (finiteChainKernel P) where
   isProbabilityMeasure x := by
-    refine ⟨?_⟩
-    show (∑ j, ENNReal.ofReal (P.prob x j) • Measure.dirac j) Set.univ = 1
-    have hsum : (∑ j, ENNReal.ofReal (P.prob x j) • Measure.dirac j) Set.univ
-        = ∑ j, ENNReal.ofReal (P.prob x j) := by
-      have h := congrFun
-        (Measure.coe_finsetSum Finset.univ
-          (fun j => ENNReal.ofReal (P.prob x j) • Measure.dirac j)) Set.univ
-      simp only [Finset.sum_apply, smul_apply, smul_eq_mul,
-        Measure.dirac_apply_of_mem (Set.mem_univ _), mul_one] at h
-      exact h
-    rw [hsum, ← ENNReal.ofReal_sum_of_nonneg (fun j _ => P.nonneg x j), P.row_sum x,
-      ENNReal.ofReal_one]
+    have hsum : HasSum (P.prob x) 1 := by
+      simpa only [P.row_sum x] using hasSum_fintype (P.prob x)
+    change IsProbabilityMeasure (∑ j, ENNReal.ofReal (P.prob x j) • Measure.dirac j)
+    simpa only [Measure.sum_fintype] using
+      HasSum.isProbabilityMeasure_sum_dirac (d := fun j => j) (P.nonneg x) hsum
 
 /-- The kernel of a stochastic matrix evaluated at a finite set is the sum of the
 transition probabilities into that set. -/

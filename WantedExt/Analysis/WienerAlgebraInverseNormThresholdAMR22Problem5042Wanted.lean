@@ -27,7 +27,7 @@ namespace MathlibExt.Analysis.WienerAlgebraInverseNormThresholdAMR22Problem5042W
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 5.42 (H. S. Shapiro). UnsolvedMath record UM-02305042
-(`AMR-022-5042`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-022-5042`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `InverseBounded δ` says that some `M` bounds `∑ |bₙ|` (all partial sums) for every `f = ∑ aₙ zⁿ`
 with `∑ |aₙ| ≤ 1` and `|f| ≥ δ` on the open disc; the coefficients `bₙ` of `1/f` are characterized

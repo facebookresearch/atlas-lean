@@ -29,7 +29,7 @@ namespace MathlibExt.GraphTheory.EvenHoleFreeBisimplicialAIMCombinatoricsProblem
 Source: AIM workshop The perfect graph conjecture, problem list,
 https://aimath.org/WWN/perfectgraph/perfectgraph.pdf, section G.4 Even-hole-free graphs, Conjecture
 4 (Hayward and Reed). UnsolvedMath record UM-20001152 (`AIM-COMBINATORICS-0277`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are finite, simple and nonempty (the null graph has no vertex). A hole is an induced cycle of
 length at least four; even-hole-free means no induced copy (graph embedding) of `cycleGraph (2k)`

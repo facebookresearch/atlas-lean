@@ -12,7 +12,9 @@ $$
 (1 - \varepsilon)\,\mathrm{SC}(L, T) \preceq L_H \preceq (1 + \varepsilon)\,\mathrm{SC}(L, T).
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Weighted Laplacian of a multigraph](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
 

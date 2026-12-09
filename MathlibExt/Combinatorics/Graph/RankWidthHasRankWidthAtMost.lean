@@ -51,10 +51,10 @@ private theorem cutRank_le_labels {V : Type*} [Fintype V] (G : SimpleGraph V)
   rw [hM]
   exact (Matrix.rank_submatrix_le B c id).trans (by simpa using Matrix.rank_le_card_height B)
 
-private def glue {A B : Type} (G : SimpleGraph A) (H : SimpleGraph B) (a : A) (b : B) :
+def glue {A B : Type} (G : SimpleGraph A) (H : SimpleGraph B) (a : A) (b : B) :
     SimpleGraph (A ⊕ B) := (G ⊕g H) ⊔ edge (.inl a) (.inr b)
 
-private theorem glue_isTree {A B : Type} [Finite A] [Finite B]
+theorem glue_isTree {A B : Type} [Finite A] [Finite B]
     {G : SimpleGraph A} {H : SimpleGraph B} (a : A) (b : B)
     (hG : G.IsTree) (hH : H.IsTree) : (glue G H a b).IsTree := by
   classical
@@ -82,7 +82,7 @@ private theorem glue_isTree {A B : Type} [Finite A] [Finite B]
   omega
 
 open scoped Classical in
-private theorem neighbor_glue_inl {A B : Type} (G : SimpleGraph A) (H : SimpleGraph B)
+theorem neighbor_glue_inl {A B : Type} (G : SimpleGraph A) (H : SimpleGraph B)
     (a x : A) (b : B) : (glue G H a b).neighborSet (.inl x) =
       Sum.inl '' G.neighborSet x ∪ if x = a then {Sum.inr b} else ∅ := by
   classical
@@ -90,7 +90,7 @@ private theorem neighbor_glue_inl {A B : Type} (G : SimpleGraph A) (H : SimpleGr
   cases y <;> simp [glue, neighborSet, edge_adj, eq_comm]
 
 open scoped Classical in
-private theorem neighbor_glue_inr {A B : Type} (G : SimpleGraph A) (H : SimpleGraph B)
+theorem neighbor_glue_inr {A B : Type} (G : SimpleGraph A) (H : SimpleGraph B)
     (a : A) (b y : B) : (glue G H a b).neighborSet (.inr y) =
       Sum.inr '' H.neighborSet y ∪ if y = b then {Sum.inl a} else ∅ := by
   classical
@@ -100,7 +100,7 @@ private theorem neighbor_glue_inr {A B : Type} (G : SimpleGraph A) (H : SimpleGr
 /-- For a finite type `α`, an injective `f : α → β`, a point `c` outside the range of `f` and a
 decidable proposition `p`, adding `c` to `f '' s` exactly when `p` holds gives `s.ncard + 1`
 elements if `p` holds and `s.ncard` elements otherwise. -/
-private theorem ncard_image_union_ite {α β : Type*} [Finite α] {f : α → β}
+theorem ncard_image_union_ite {α β : Type*} [Finite α] {f : α → β}
     (hf : Function.Injective f) (s : Set α) (c : β) (hc : c ∉ Set.range f) (p : Prop)
     [Decidable p] : (f '' s ∪ if p then {c} else ∅).ncard = s.ncard + if p then 1 else 0 := by
   by_cases h : p
@@ -111,7 +111,7 @@ private theorem ncard_image_union_ite {α β : Type*} [Finite α] {f : α → β
   · simp [h, Set.ncard_image_of_injective _ hf]
 
 open scoped Classical in
-private theorem ncard_neighbor_glue_inl {A B : Type} [Finite A] [Finite B]
+theorem ncard_neighbor_glue_inl {A B : Type} [Finite A] [Finite B]
     (G : SimpleGraph A) (H : SimpleGraph B) (a x : A) (b : B) :
     ((glue G H a b).neighborSet (.inl x)).ncard =
       (G.neighborSet x).ncard + if x = a then 1 else 0 := by
@@ -120,7 +120,7 @@ private theorem ncard_neighbor_glue_inl {A B : Type} [Finite A] [Finite B]
   exact ncard_image_union_ite Sum.inl_injective (G.neighborSet x) (Sum.inr b) (by simp) (x = a)
 
 open scoped Classical in
-private theorem ncard_neighbor_glue_inr {A B : Type} [Finite A] [Finite B]
+theorem ncard_neighbor_glue_inr {A B : Type} [Finite A] [Finite B]
     (G : SimpleGraph A) (H : SimpleGraph B) (a : A) (b y : B) :
     ((glue G H a b).neighborSet (.inr y)).ncard =
       (H.neighborSet y).ncard + if y = b then 1 else 0 := by
@@ -128,19 +128,19 @@ private theorem ncard_neighbor_glue_inr {A B : Type} [Finite A] [Finite B]
   rw [neighbor_glue_inr]
   exact ncard_image_union_ite Sum.inr_injective (H.neighborSet y) (Sum.inl a) (by simp) (y = b)
 
-private abbrev Shape := BinaryTree Unit
+abbrev Shape := BinaryTree Unit
 
-@[match_pattern] private abbrev Shape.tip : Shape := .nil
-@[match_pattern] private abbrev Shape.fork (a b : Shape) : Shape := .node () a b
-@[reducible] private def Nodes : Shape → Type
+@[match_pattern] abbrev Shape.tip : Shape := .nil
+@[match_pattern] abbrev Shape.fork (a b : Shape) : Shape := .node () a b
+@[reducible] def Nodes : Shape → Type
   | .tip => PUnit
   | .fork a b => (PUnit ⊕ Nodes a) ⊕ Nodes b
 
-@[reducible] private def Leaves : Shape → Type
+@[reducible] def Leaves : Shape → Type
   | .tip => PUnit
   | .fork a b => Leaves a ⊕ Leaves b
 
-@[instance_reducible] private noncomputable def nodesFintype (t : Shape) : Fintype (Nodes t) := by
+@[instance_reducible] noncomputable def nodesFintype (t : Shape) : Fintype (Nodes t) := by
   induction t using BinaryTree.unitRecOn with
   | base => exact inferInstanceAs (Fintype PUnit)
   | ind a b ia ib =>
@@ -150,27 +150,27 @@ private abbrev Shape := BinaryTree Unit
 
 attribute [local instance] nodesFintype
 
-private def root : (t : Shape) → Nodes t
+def root : (t : Shape) → Nodes t
   | .tip => PUnit.unit
   | .fork _ _ => .inl (.inl PUnit.unit)
 
-private def leaf : (t : Shape) → Leaves t → Nodes t
+def leaf : (t : Shape) → Leaves t → Nodes t
   | .tip, x => x
   | .fork a _, .inl x => .inl (.inr (leaf a x))
   | .fork _ b, .inr x => .inr (leaf b x)
 
-private def tree : (t : Shape) → SimpleGraph (Nodes t)
+def tree : (t : Shape) → SimpleGraph (Nodes t)
   | .tip => ⊥
   | .fork a b => glue (glue ⊥ (tree a) PUnit.unit (root a)) (tree b)
       (.inl PUnit.unit) (root b)
 
-private theorem tree_isTree (t : Shape) : (tree t).IsTree := by
+theorem tree_isTree (t : Shape) : (tree t).IsTree := by
   induction t using BinaryTree.unitRecOn with
   | base => exact (IsTree.of_subsingleton : (⊥ : SimpleGraph PUnit).IsTree)
   | ind a b ia ib =>
     exact glue_isTree _ _ (glue_isTree _ _ IsTree.of_subsingleton ia) ib
 
-private theorem leaf_injective (t : Shape) : Function.Injective (leaf t) := by
+theorem leaf_injective (t : Shape) : Function.Injective (leaf t) := by
   induction t using BinaryTree.unitRecOn with
   | base => exact fun _ _ h => h
   | ind a b ia ib =>
@@ -181,27 +181,27 @@ private theorem leaf_injective (t : Shape) : Function.Injective (leaf t) := by
     · exact congrArg Sum.inr (ib (Sum.inr.inj h))
 
 open scoped Classical in
-private noncomputable def degree (t : Shape) (x : Nodes t) : ℕ :=
+noncomputable def degree (t : Shape) (x : Nodes t) : ℕ :=
   ((tree t).neighborSet x).ncard + if x = root t then 1 else 0
 
-private theorem degree_tip (x : Nodes .tip) : degree .tip x = 1 := by
+theorem degree_tip (x : Nodes .tip) : degree .tip x = 1 := by
   cases x
   simp [degree, tree, root]
 
-private theorem degree_fork_root (a b : Shape) : degree (.fork a b) (root (.fork a b)) = 3 := by
+theorem degree_fork_root (a b : Shape) : degree (.fork a b) (root (.fork a b)) = 3 := by
   simp [degree, tree, root, ncard_neighbor_glue_inl]
 
-private theorem degree_fork_left (a b : Shape) (x : Nodes a) :
+theorem degree_fork_left (a b : Shape) (x : Nodes a) :
     degree (.fork a b) (.inl (.inr x)) = degree a x := by
   simp [degree, tree, root, ncard_neighbor_glue_inl, ncard_neighbor_glue_inr]
   rfl
 
-private theorem degree_fork_right (a b : Shape) (x : Nodes b) :
+theorem degree_fork_right (a b : Shape) (x : Nodes b) :
     degree (.fork a b) (.inr x) = degree b x := by
   simp [degree, tree, root, ncard_neighbor_glue_inr]
   rfl
 
-private theorem degree_one_or_three (t : Shape) (x : Nodes t) :
+theorem degree_one_or_three (t : Shape) (x : Nodes t) :
     degree t x = 1 ∨ degree t x = 3 := by
   induction t using BinaryTree.unitRecOn with
   | base => exact Or.inl (degree_tip x)
@@ -214,7 +214,7 @@ private theorem degree_one_or_three (t : Shape) (x : Nodes t) :
     · rw [degree_fork_right]
       exact ib x
 
-private theorem range_leaf (t : Shape) (x : Nodes t) :
+theorem range_leaf (t : Shape) (x : Nodes t) :
     x ∈ Set.range (leaf t) ↔ degree t x = 1 := by
   induction t using BinaryTree.unitRecOn with
   | base => exact ⟨fun _ => degree_tip x, fun _ => ⟨x, rfl⟩⟩
@@ -284,7 +284,7 @@ private theorem rows_relabel {V : Type*} {G : SimpleGraph V} {k : ℕ} {l : V �
   obtain ⟨hl, hr⟩ := hc x hx y hy hxy
   exact ⟨congrArg (fun a => if a = i then j else a) hl, hr⟩
 
-private def part : (t : Shape) → Nodes t → Set (Leaves t)
+def part : (t : Shape) → Nodes t → Set (Leaves t)
   | .tip, _ => Set.univ
   | .fork _ _, .inl (.inl _) => Set.univ
   | .fork a _, .inl (.inr x) => Sum.inl '' part a x
@@ -339,10 +339,10 @@ private theorem expression_shape {k : ℕ} {V : Type*} {G : SimpleGraph V} {l : 
     · funext x
       simp
 
-private def Boundary {A : Type*} (G : SimpleGraph A) (S : Set A) (i j : A) : Prop :=
+def Boundary {A : Type*} (G : SimpleGraph A) (S : Set A) (i j : A) : Prop :=
   i ∈ S ∧ j ∉ S ∧ ∀ u v, G.Adj u v → s(u, v) ≠ s(i, j) → (u ∈ S ↔ v ∈ S)
 
-private theorem boundary_mem_reachable {A : Type*} {G : SimpleGraph A} {S : Set A} {i j u v : A}
+theorem boundary_mem_reachable {A : Type*} {G : SimpleGraph A} {S : Set A} {i j u v : A}
     (h : Boundary G S i j) (hp : (G.deleteEdges {s(i, j)}).Reachable u v) :
     u ∈ S ↔ v ∈ S := by
   obtain ⟨p⟩ := hp
@@ -352,7 +352,7 @@ private theorem boundary_mem_reachable {A : Type*} {G : SimpleGraph A} {S : Set 
     obtain ⟨ha, he⟩ := deleteEdges_adj.mp huv
     exact (h.2.2 u v ha he).trans ih
 
-private theorem reachable_delete_cover {A : Type*} {G : SimpleGraph A} (i j x : A)
+theorem reachable_delete_cover {A : Type*} {G : SimpleGraph A} (i j x : A)
     (h : G.Reachable i x) : (G.deleteEdges {s(i, j)}).Reachable i x ∨
       (G.deleteEdges {s(i, j)}).Reachable j x := by
   have aux {u v : A} (p : G.Walk u v)
@@ -373,7 +373,7 @@ private theorem reachable_delete_cover {A : Type*} {G : SimpleGraph A} (i j x : 
   obtain ⟨p⟩ := h
   exact aux p (Or.inl Reachable.rfl)
 
-private theorem boundary_side {A : Type*} {G : SimpleGraph A} (hG : G.Connected)
+theorem boundary_side {A : Type*} {G : SimpleGraph A} (hG : G.Connected)
     {S : Set A} {i j : A} (h : Boundary G S i j) :
     {x | (G.deleteEdges {s(i, j)}).Reachable i x} = S := by
   ext x
@@ -385,7 +385,7 @@ private theorem boundary_side {A : Type*} {G : SimpleGraph A} (hG : G.Connected)
     · exact hi
     · exact False.elim (h.2.1 ((boundary_mem_reachable h hj).mpr hx))
 
-private theorem boundary_glue_left {A B : Type} {G : SimpleGraph A} (H : SimpleGraph B)
+theorem boundary_glue_left {A B : Type} {G : SimpleGraph A} (H : SimpleGraph B)
     {S : Set A} {u v : A} (h : Boundary G S u v) (a : A) (b : B) (ha : a ∉ S) :
     Boundary (glue G H a b) (Sum.inl '' S) (.inl u) (.inl v) := by
   refine ⟨⟨u, h.1, rfl⟩, by simpa using h.2.1, ?_⟩
@@ -399,7 +399,7 @@ private theorem boundary_glue_left {A B : Type} {G : SimpleGraph A} (H : SimpleG
     simp [ha]
   · simp
 
-private theorem boundary_glue_right {A B : Type} (G : SimpleGraph A) {H : SimpleGraph B}
+theorem boundary_glue_right {A B : Type} (G : SimpleGraph A) {H : SimpleGraph B}
     {S : Set B} {u v : B} (h : Boundary H S u v) (a : A) (b : B) (hb : b ∉ S) :
     Boundary (glue G H a b) (Sum.inr '' S) (.inr u) (.inr v) := by
   refine ⟨⟨u, h.1, rfl⟩, by simpa using h.2.1, ?_⟩
@@ -413,7 +413,7 @@ private theorem boundary_glue_right {A B : Type} (G : SimpleGraph A) {H : Simple
     have he : s(x, y) ≠ s(u, v) := fun he => hne (congrArg (Sym2.map Sum.inr) he)
     simpa using h.2.2 x y hadj he
 
-private theorem boundary_glue_root_left {A B : Type} (G : SimpleGraph A) (H : SimpleGraph B)
+theorem boundary_glue_root_left {A B : Type} (G : SimpleGraph A) (H : SimpleGraph B)
     (a : A) (b : B) : Boundary (glue G H a b) (Sum.inl '' Set.univ) (.inl a) (.inr b) := by
   refine ⟨by simp, by simp, ?_⟩
   rintro (x | x) (y | y) hxy hne
@@ -424,27 +424,27 @@ private theorem boundary_glue_root_left {A B : Type} (G : SimpleGraph A) (H : Si
     exact False.elim (hne (Sym2.eq_swap))
   · simp
 
-private theorem boundary_compl {A : Type*} {G : SimpleGraph A} {S : Set A} {i j : A}
+theorem boundary_compl {A : Type*} {G : SimpleGraph A} {S : Set A} {i j : A}
     (h : Boundary G S i j) : Boundary G Sᶜ j i := by
   refine ⟨h.2.1, by simpa using h.1, ?_⟩
   intro u v huv hne
   exact not_congr (h.2.2 u v huv (by simpa [Sym2.eq_swap] using hne))
 
-private theorem boundary_glue_root_right {A B : Type} (G : SimpleGraph A) (H : SimpleGraph B)
+theorem boundary_glue_root_right {A B : Type} (G : SimpleGraph A) (H : SimpleGraph B)
     (a : A) (b : B) : Boundary (glue G H a b) (Sum.inr '' Set.univ) (.inr b) (.inl a) := by
   convert boundary_compl (boundary_glue_root_left G H a b) using 1
   ext (x | x) <;> simp
 
-private def region : (t : Shape) → Nodes t → Set (Nodes t)
+def region : (t : Shape) → Nodes t → Set (Nodes t)
   | .tip, _ => Set.univ
   | .fork _ _, .inl (.inl _) => Set.univ
   | .fork a _, .inl (.inr x) => (fun y => Sum.inl (Sum.inr y)) '' region a x
   | .fork _ b, .inr x => Sum.inr '' region b x
 
-private theorem region_root (t : Shape) : region t (root t) = Set.univ := by
+theorem region_root (t : Shape) : region t (root t) = Set.univ := by
   cases t <;> rfl
 
-private theorem root_not_region (t : Shape) (x : Nodes t) (hx : x ≠ root t) :
+theorem root_not_region (t : Shape) (x : Nodes t) (hx : x ≠ root t) :
     root t ∉ region t x := by
   cases t with
   | nil => exact False.elim (hx (Subsingleton.elim _ _))
@@ -454,7 +454,7 @@ private theorem root_not_region (t : Shape) (x : Nodes t) (hx : x ≠ root t) :
     · simp [root, region]
     · simp [root, region]
 
-private theorem region_leaf (t : Shape) (x : Nodes t) (y : Leaves t) :
+theorem region_leaf (t : Shape) (x : Nodes t) (y : Leaves t) :
     leaf t y ∈ region t x ↔ y ∈ part t x := by
   induction t using BinaryTree.unitRecOn with
   | base => rfl
@@ -468,12 +468,12 @@ private theorem region_leaf (t : Shape) (x : Nodes t) (y : Leaves t) :
       | inl y => simp [leaf, region, part]
       | inr y => simpa [leaf, region, part] using ib x y
 
-private theorem boundary_root_ne {t : Shape} {i j : Nodes t}
+theorem boundary_root_ne {t : Shape} {i j : Nodes t}
     (h : Boundary (tree t) (region t i) i j) : i ≠ root t := by
   intro hi
   exact h.2.1 (by rw [hi, region_root]; trivial)
 
-private theorem tree_boundary (t : Shape) {u v : Nodes t} (h : (tree t).Adj u v) :
+theorem tree_boundary (t : Shape) {u v : Nodes t} (h : (tree t).Adj u v) :
     Boundary (tree t) (region t u) u v ∨ Boundary (tree t) (region t v) v u := by
   induction t using BinaryTree.unitRecOn with
   | base => exact False.elim h
@@ -537,25 +537,25 @@ private theorem tree_boundary (t : Shape) {u v : Nodes t} (h : (tree t).Adj u v)
           (Sum.inl PUnit.unit) (root b)
           (root_not_region b v (boundary_root_ne hv))
 
-private def finalTree (a b : Shape) : SimpleGraph (Nodes a ⊕ Nodes b) :=
+def finalTree (a b : Shape) : SimpleGraph (Nodes a ⊕ Nodes b) :=
   glue (tree a) (tree b) (root a) (root b)
 
-private def finalLeaf (a b : Shape) : Leaves (.fork a b) → Nodes a ⊕ Nodes b :=
+def finalLeaf (a b : Shape) : Leaves (.fork a b) → Nodes a ⊕ Nodes b :=
   Sum.map (leaf a) (leaf b)
 
-private def finalRegion (a b : Shape) : Nodes a ⊕ Nodes b → Set (Nodes a ⊕ Nodes b)
+def finalRegion (a b : Shape) : Nodes a ⊕ Nodes b → Set (Nodes a ⊕ Nodes b)
   | .inl x => Sum.inl '' region a x
   | .inr x => Sum.inr '' region b x
 
-private def finalPart (a b : Shape) : Nodes a ⊕ Nodes b → Set (Leaves (.fork a b))
+def finalPart (a b : Shape) : Nodes a ⊕ Nodes b → Set (Leaves (.fork a b))
   | .inl x => Sum.inl '' part a x
   | .inr x => Sum.inr '' part b x
 
-private theorem final_leaf_region (a b : Shape) (x : Nodes a ⊕ Nodes b)
+theorem final_leaf_region (a b : Shape) (x : Nodes a ⊕ Nodes b)
     (y : Leaves (.fork a b)) : finalLeaf a b y ∈ finalRegion a b x ↔ y ∈ finalPart a b x := by
   cases x <;> cases y <;> simp [finalLeaf, finalRegion, finalPart, region_leaf]
 
-private theorem final_boundary (a b : Shape) {u v : Nodes a ⊕ Nodes b}
+theorem final_boundary (a b : Shape) {u v : Nodes a ⊕ Nodes b}
     (h : (finalTree a b).Adj u v) :
     Boundary (finalTree a b) (finalRegion a b u) u v ∨
       Boundary (finalTree a b) (finalRegion a b v) v u := by
@@ -583,22 +583,22 @@ private theorem final_boundary (a b : Shape) {u v : Nodes a ⊕ Nodes b}
     · exact Or.inr (boundary_glue_right _ hv (root a) (root b)
         (root_not_region b v (boundary_root_ne hv)))
 
-private theorem final_degree_left (a b : Shape) (x : Nodes a) :
+theorem final_degree_left (a b : Shape) (x : Nodes a) :
     ((finalTree a b).neighborSet (.inl x)).ncard = degree a x :=
   ncard_neighbor_glue_inl (tree a) (tree b) (root a) x (root b)
 
-private theorem final_degree_right (a b : Shape) (x : Nodes b) :
+theorem final_degree_right (a b : Shape) (x : Nodes b) :
     ((finalTree a b).neighborSet (.inr x)).ncard = degree b x :=
   ncard_neighbor_glue_inr (tree a) (tree b) (root a) (root b) x
 
-private theorem final_leaf_injective (a b : Shape) : Function.Injective (finalLeaf a b) := by
+theorem final_leaf_injective (a b : Shape) : Function.Injective (finalLeaf a b) := by
   rintro (x | x) (y | y) h
   · exact congrArg Sum.inl (leaf_injective a (Sum.inl.inj h))
   · cases h
   · cases h
   · exact congrArg Sum.inr (leaf_injective b (Sum.inr.inj h))
 
-private theorem final_range_leaf (a b : Shape) (x : Nodes a ⊕ Nodes b) :
+theorem final_range_leaf (a b : Shape) (x : Nodes a ⊕ Nodes b) :
     x ∈ Set.range (finalLeaf a b) ↔ ((finalTree a b).neighborSet x).ncard = 1 := by
   cases x with
   | inl x =>
@@ -608,7 +608,7 @@ private theorem final_range_leaf (a b : Shape) (x : Nodes a ⊕ Nodes b) :
     rw [final_degree_right, ← range_leaf]
     simp [finalLeaf]
 
-private noncomputable def decomposition {V : Type*} (a b : Shape)
+noncomputable def decomposition {V : Type*} (a b : Shape)
     (e : Leaves (.fork a b) ≃ V) : RankDecomposition V where
   ι := Nodes a ⊕ Nodes b
   T := finalTree a b
@@ -641,7 +641,7 @@ private theorem rows_equiv {V W : Type*} (e : W ≃ V) {G : SimpleGraph V} {k : 
   have hzs : e.symm z ∉ S := fun hs => hz ⟨e.symm z, hs, e.apply_symm_apply z⟩
   simpa using hr (e.symm z) hzs
 
-private theorem decomposition_side {V : Type*} (a b : Shape) (e : Leaves (.fork a b) ≃ V)
+theorem decomposition_side {V : Type*} (a b : Shape) (e : Leaves (.fork a b) ≃ V)
     {i j : Nodes a ⊕ Nodes b} (h : Boundary (finalTree a b) (finalRegion a b i) i j) :
     (decomposition a b e).side i j = e '' finalPart a b i := by
   have hnodes := boundary_side (glue_isTree (root a) (root b) (tree_isTree a)
@@ -658,7 +658,7 @@ private theorem decomposition_side {V : Type*} (a b : Shape) (e : Leaves (.fork 
   · rintro ⟨y, hy, rfl⟩
     simpa using hy
 
-private theorem decomposition_side_compl {V : Type*} (a b : Shape)
+theorem decomposition_side_compl {V : Type*} (a b : Shape)
     (e : Leaves (.fork a b) ≃ V) {i j : Nodes a ⊕ Nodes b}
     (h : Boundary (finalTree a b) (finalRegion a b j) j i) :
     (decomposition a b e).side i j = ((decomposition a b e).side j i)ᶜ := by

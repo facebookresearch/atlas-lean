@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/TorsionFreeFPInfinityCohomologicalDimensionKourovka6Problem4Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "23423b327883c4272df13d3c6c6e6e55be70246e65c353e348685ff6d585d4c2", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "6a0ec6af951cfe5428aa822289024a5918eff3ef0bccd26de4db7c2787751fb4"}
+  ]
+}
