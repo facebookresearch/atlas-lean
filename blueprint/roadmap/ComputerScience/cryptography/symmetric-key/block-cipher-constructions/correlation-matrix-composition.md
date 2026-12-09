@@ -1,6 +1,6 @@
 # Composition of signed mask-correlation matrices
 
-The signed correlation matrix of a composite binary map is a matrix product. One intermediate mask contributes one summand; it does not in general give the endpoint correlation.
+The signed correlation matrix of a composite binary map is a matrix product.
 
 Let $n,m,\ell\ge1$, $V_j=\mathbb F_2^j$, $S:V_n\to V_m$, and $T:V_m\to V_\ell$ be any fixed maps. For every $u\in V_n$ and $w\in V_\ell$,
 
