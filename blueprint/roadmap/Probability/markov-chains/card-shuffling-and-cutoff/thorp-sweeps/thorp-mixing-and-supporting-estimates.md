@@ -26,7 +26,7 @@ $$
 
 Here $\ell_\alpha(x)$ and $\ell_\beta(x)$ are the lengths of the rows containing their respective cells. The sums over empty diagrams are zero.
 
-Morris (2013) showed "that if $n$ is a power of 2 then the mixing time of the Thorp shuffle is $O(\log^3 n)$. Previously, the best known bound was $O(\log^4 n)$." (Combin. Probab. Comput. 22 (2013), abstract). As of 9 December 2026, a proof of the statement here has been claimed in an OpenAI preprint, "Optimal-order mixing of the Thorp shuffle" (OpenAI Math Release preprint OAI:Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026, September 26, 2026, Theorem 1.1, for the optimal-order mixing; the formalization scope lists nine companion OpenAI preprints for the supporting estimates). The source is a preprint; no published version is listed.
+Morris (2013) showed "that if $n$ is a power of 2 then the mixing time of the Thorp shuffle is $O(\log^3 n)$. Previously, the best known bound was $O(\log^4 n)$." (Combin. Probab. Comput. 22 (2013), abstract). As of 9 December 2026, a proof of the statement here has been claimed in an OpenAI preprint, "Optimal-order mixing of the Thorp shuffle" (September 26, 2026, Theorem 1.1, for the optimal-order mixing; the formalization scope lists nine companion OpenAI preprints for the supporting estimates). The source is a preprint; no published version is listed.
 
 **Conventions.** Use the physical and rotating-frame permutation laws, the full and injective-list uniform laws, the regular trace and Specht moments, and the exact discrete mixing-time functional.
 
@@ -46,4 +46,4 @@ Decompose the eight claims and the three information subclauses. Keep all named 
 - [Model and normalization in the same challenge file](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThorpRemaining.lean#L11-L476)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/238.md)
 - B. Morris, "Improved mixing time bounds for the Thorp shuffle", *Combinatorics, Probability and Computing* 22 (2013), 118–132, <https://doi.org/10.1017/S0963548312000478>: abstract; read in [arXiv:0912.2759](https://arxiv.org/abs/0912.2759).
-- OpenAI, "Optimal-order mixing of the Thorp shuffle", OpenAI Math Release preprint OAI:Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026, September 26, 2026, Theorem 1.1, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026/paper.pdf>. The source is a preprint; no published version is listed.
+- OpenAI, "Optimal-order mixing of the Thorp shuffle", September 26, 2026, Theorem 1.1, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026/paper.pdf>. The source is a preprint; no published version is listed.
