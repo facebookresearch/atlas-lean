@@ -33,27 +33,6 @@ $$\boldsymbol\alpha_n(\rho, \theta; \vec R, \Phi) = \int_0^{2\pi}e^{-in\phi}\,\t
 
 Here $\vec F_1 = (\operatorname{Re}F_1, \operatorname{Im}F_1)^{\mathsf T}$.
 
-## Remarks
-
-Background from the source, not part of the definition.
-
-The source states that the Goldstone modes are eigenfunctions of $\mathcal L$ with critical eigenvalues $\lambda_n = in\omega$, $n = 0, \pm1$, with real part zero.
-
-The source motivates the absolute-convergence assumptions informally by the localization of the response functions near the spiral core, which it calls the crucial assumption underpinning the analysis and supports by numerical computations.
-
-The source uses these forces in a leading-order drift law
-for $\dot\Phi$ and for the centre $R = X + iY$, obtained from a formal solvability condition at first order in $\epsilon$
-with the terms of order $\epsilon^2$ dropped; that law is a formal asymptotic prediction and is not stated here. For the
-resonant perturbation $\mathbf h = \mathbf A\cos(\omega t)$ with constant $\mathbf A \in \mathbb{R}^\ell$, the source evaluates
-$\boldsymbol\alpha_0 = \mathbf 0$ and $\boldsymbol\alpha_1 = \tfrac12\mathbf A\, e^{i\Phi}$, so that $F_0 = 0$ and
-$F_1 = \tfrac12 e^{i\Phi}\langle\mathbf W^{(1)}, \mathbf A\rangle$. The
-source computes the response functions numerically for the FitzHugh–Nagumo and Barkley models. Its comparisons with
-direct simulations for resonant, electrophoretic and inhomogeneity-induced drift are numerical results.
-
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - I. V. Biktasheva, D. Barkley, V. N. Biktashev and A. J. Foulkes, "Computation of the drift velocity of spiral waves
