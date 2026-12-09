@@ -2,7 +2,7 @@
 
 There are $N$ countries and $S$ sectors. Each sector is an Eaton–Kortum economy: a continuum of goods with CES preferences of elasticity $\sigma_s$ within the sector, constant returns, productivities Fréchet with shape $\theta_s > \sigma_s - 1$ and level $T_{is} > 0$ in country $i$, and iceberg costs $\tau_{ijs} \ge 1$ from $i$ to $j$ with $\tau_{iis} = 1$; preferences across sectors are Cobb–Douglas with shares $\beta_{is}$, $\sum_s \beta_{is} = 1$. With $w_{is}$ the wage per efficiency unit in sector $s$ of country $i$, the sectoral trade shares and price indices are
 
-$$\lambda_{ijs} = \frac{T_{is} (\tau_{ijs} w_{is})^{-\theta_s}}{\sum_l T_{ls} (\tau_{ljs} w_{ls})^{-\theta_s}}, \qquad P_{js} = \zeta_s^{-1} \Bigl(\sum_i T_{is} (\tau_{ijs} w_{is})^{-\theta_s}\Bigr)^{-1/\theta_s},$$
+$$\lambda_{ijs} = \frac{T_{is} (\tau_{ijs} w_{is})^{-\theta_s}}{\sum_l T_{ls} (\tau_{ljs} w_{ls})^{-\theta_s}}, \qquad P_{js} = \zeta_s \Bigl(\sum_i T_{is} (\tau_{ijs} w_{is})^{-\theta_s}\Bigr)^{-1/\theta_s},$$
 
 with
 
@@ -15,6 +15,12 @@ Country $i$ has groups $g \in G_i$ of $L_{ig} > 0$ workers each. A worker of gro
 $$\frac{1}{w_{is}} \sum_j \lambda_{ijs} \beta_{js} X_j = \sum_{g \in G_i} Z_{igs}$$
 
 for all $i, s$. The welfare of group $ig$ is its ex ante real income $W_{ig} = Y_{ig}/(L_{ig} P_i)$.
+
+## Remarks
+
+The source's equation (2), Section 2, as printed in its working-paper versions (NBER Working Paper 23737, 2017, with $\gamma_s$ for $\zeta_s$; October 2020):
+
+$$P_{js} = \zeta_s^{-1} \Bigl(\sum_i T_{is} (\tau_{ijs} w_{is})^{-\theta_s}\Bigr)^{-1/\theta_s}, \qquad \zeta_s \equiv \Gamma\Bigl(1 - \frac{\sigma_s - 1}{\theta_s}\Bigr)^{1/(1-\sigma_s)}.$$
 
 ## Depends on
 

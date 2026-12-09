@@ -289,6 +289,7 @@
 - [Glioma flux](flux-c.md)
 - [Normal-tissue flux](flux-m.md)
 - [Global weak solution of the glioma–acidity system](is-weak-solution-2.md)
+- [Weak solution with a dual time derivative and an $L^2$ initial trace](is-dual-weak-solution.md)
 - [Phenotype-structured tumour–immune model](model-3.md)
 - [Standing hypotheses on the model](hypotheses.md)
 - [Tumour mass](mass.md)

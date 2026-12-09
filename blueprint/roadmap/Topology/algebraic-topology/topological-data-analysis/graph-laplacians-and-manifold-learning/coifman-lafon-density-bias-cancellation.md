@@ -6,7 +6,7 @@ Let $M \subset \mathbb{R}^D$ be a smooth, compact, connected $m$-dimensional Rie
 
 $$\lim_{\varepsilon \downarrow 0} \frac{f(x) - (P_{\varepsilon, \alpha} f)(x)}{\varepsilon^2} = C_\eta\left(-\Delta_M f(x) - \frac{2(1 - \alpha)}{p(x)}\, \langle \nabla_M p(x), \nabla_M f(x)\rangle_g\right),$$
 
-where $\Delta_M = \operatorname{div}_g \circ \operatorname{grad}_g$ is the [Laplace–Beltrami operator](../../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md). The three distinguished values of $\alpha$ separate sampling density from intrinsic geometry:
+where $\Delta_M = \operatorname{div}_g \circ \operatorname{grad}_g$ is the [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md). The three distinguished values of $\alpha$ separate sampling density from intrinsic geometry:
 
 - $\alpha = 0$: classical random-walk graph Laplacian limit $-C_\eta(\Delta_M f + 2\langle \nabla_M \log p, \nabla_M f\rangle_g)$;
 - $\alpha = 1/2$: Fokker–Planck (backward Kolmogorov) generator $-C_\eta(\Delta_M f + \langle \nabla_M \log p, \nabla_M f\rangle_g)$ of Langevin diffusion with invariant density $p$;
@@ -16,7 +16,7 @@ where $\Delta_M = \operatorname{div}_g \circ \operatorname{grad}_g$ is the [Lapl
 
 - [Coifman–Lafon anisotropic diffusion kernel and Markov operator](coifman-lafon-anisotropic-diffusion-kernel.md)
 - [Second-order asymptotic expansion of localized kernel integrals on a submanifold](local-exponential-chart-kernel-expansion.md)
-- [Laplace–Beltrami operator](../../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
+- [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 
 ## Proof depends on
 
