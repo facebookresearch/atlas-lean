@@ -30,7 +30,7 @@ recurrence brings the original state into that class.
 
 Sources: D. F. Anderson, G. A. Enciso, M. D. Johnston, "Stochastic analysis of biochemical
 reaction networks with absolute concentration robustness", J. R. Soc. Interface 11 (2014)
-20130943, Section 2 and Theorem 2 (arXiv:1310.3761).
+20130943 (arXiv:1310.3761v2: Section 3 (definitions), and Section 3.1, Theorem 2).
 -/
 
 @[expose] public section

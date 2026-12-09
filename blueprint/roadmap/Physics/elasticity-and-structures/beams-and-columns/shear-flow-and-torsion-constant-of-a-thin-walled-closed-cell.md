@@ -8,7 +8,7 @@ $$
 A = \frac12 \int_0^{2\pi} \det\big(\rho(p), \rho'(p)\big)\, dp
 $$
 
-be its [signed area](../../../Geometry/curves-and-surfaces/hopf-s-umlaufsatz/signed-area.md). Assume $\rho$ is injective on $[0,2\pi)$ and $A>0$. Then the midline is a simple closed curve traversed counterclockwise, and $A$ is its enclosed area. Let the wall thickness $t : \mathbb{R} \to (0, \infty)$ be continuous and $2\pi$-periodic, let $G > 0$ be the shear modulus, and put
+be its [signed area](../../../Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves/hopf-s-umlaufsatz/signed-area.md). Assume $\rho$ is injective on $[0,2\pi)$ and $A>0$. Then the midline is a simple closed curve traversed counterclockwise, and $A$ is its enclosed area. Let the wall thickness $t : \mathbb{R} \to (0, \infty)$ be continuous and $2\pi$-periodic, let $G > 0$ be the shear modulus, and put
 
 $$
 \Lambda = \int_0^{2\pi} \frac{\lVert \rho'(p) \rVert}{t(p)}\, dp ,
@@ -36,7 +36,7 @@ Then:
 
 Statement prerequisites:
 
-- [Signed area of a closed plane curve](../../../Geometry/curves-and-surfaces/hopf-s-umlaufsatz/signed-area.md): the cell area $A$
+- [Signed area of a closed plane curve](../../../Geometry/differential-geometry/curves-and-surfaces/plane-and-space-curves/hopf-s-umlaufsatz/signed-area.md): the cell area $A$
 
 Proof prerequisites:
 
