@@ -12,17 +12,42 @@ import Domains.Biology.StatisticalGenetics.AssociationTests.AdmixtureAssociation
 /-!
 # Tests for SNP association conditioned on local ancestry
 
-A small count table: one `AA` control with two reference alleles, one `AE` control with one, and
-one `EE` case with none. At `R = 1` and `p_A = p_E = 1 / 2` its likelihood is
-`(1 / 2) ^ 2 · ((1 / 2) ^ 4) ^ (1 / 2) · (1 / 2) ^ 2 = 1 / 64`, and at `R = 3` the case
-frequency is the tilted `3 / 4`, so the likelihood becomes `(1 / 4) · (1 / 4) · (1 / 4) ^ 2`.
-With no individuals the likelihood is `1` and the statistic is `0`, and in general the statistic
-is nonnegative.
+`L RR RV VV R pA pE` below writes out the likelihood of `snp1Stat`, which the first test checks.
+On a small count table, one `AA` control with two reference alleles, one `AE` control with one,
+and one `EE` case with none, the likelihood at `R = 1` and `p_A = p_E = 1 / 2` is
+`(1 / 2) ^ 2 · ((1 / 2) ^ 4) ^ (1 / 2) · (1 / 2) ^ 2 = 1 / 64`; at `R = 3` the case frequency is
+the tilted `3 / 4`, so the likelihood becomes `(1 / 4) · (1 / 4) · (1 / 4) ^ 2 = 1 / 256`. With no
+individuals the statistic is `0`, and for every table it is nonnegative.
 -/
 
 open Domains.Biology.StatisticalGenetics.AdmixtureAssociation
 
 namespace DomainsTest.Biology.StatisticalGenetics.AdmixtureAssociation
+
+section Likelihood
+
+variable (L : (Fin 3 → Bool → ℕ) → (Fin 3 → Bool → ℕ) → (Fin 3 → Bool → ℕ) → ℝ → ℝ → ℝ → ℝ)
+  (hL : L = fun RR RV VV R pA pE => ∏ y : Bool,
+    ((if y then R * pA / (1 - pA + R * pA) else pA) ^ ((2 * RR 0 y + RV 0 y : ℕ) : ℝ) *
+        (1 - if y then R * pA / (1 - pA + R * pA) else pA) ^ ((2 * VV 0 y + RV 0 y : ℕ) : ℝ)) *
+      ((if y then R * pA / (1 - pA + R * pA) else pA) ^ ((RR 1 y : ℝ) + RV 1 y / 2) *
+          (1 - if y then R * pA / (1 - pA + R * pA) else pA) ^ ((VV 1 y : ℝ) + RV 1 y / 2) *
+        ((if y then R * pE / (1 - pE + R * pE) else pE) ^ ((RR 1 y : ℝ) + RV 1 y / 2) *
+          (1 - if y then R * pE / (1 - pE + R * pE) else pE) ^ ((VV 1 y : ℝ) + RV 1 y / 2))) *
+      ((if y then R * pE / (1 - pE + R * pE) else pE) ^ ((2 * RR 2 y + RV 2 y : ℕ) : ℝ) *
+        (1 - if y then R * pE / (1 - pE + R * pE) else pE) ^ ((2 * VV 2 y + RV 2 y : ℕ) : ℝ)))
+
+include hL
+
+-- The statistic is twice the logarithm of the ratio of the two suprema of `L`.
+example (RR RV VV : Fin 3 → Bool → ℕ) :
+    snp1Stat RR RV VV = 2 * Real.log
+      (sSup {x | ∃ R pA pE : ℝ, 0 < R ∧ pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
+          L RR RV VV R pA pE = x} /
+        sSup {x | ∃ pA pE : ℝ, pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
+          L RR RV VV 1 pA pE = x}) := by
+  subst hL
+  rfl
 
 section Table
 
@@ -34,50 +59,33 @@ variable (RR RV VV : Fin 3 → Bool → ℕ)
 include hRR hRV hVV
 
 -- At `R = 1` the case frequencies are the control frequencies.
-example : snp1Likelihood RR RV VV 1 (1 / 2) (1 / 2) = 1 / 64 := by
-  subst hRR hRV hVV
-  simp only [snp1Likelihood, Fintype.prod_bool]
+example : L RR RV VV 1 (1 / 2) (1 / 2) = 1 / 64 := by
+  subst hL hRR hRV hVV
+  simp only [Fintype.prod_bool]
   norm_num
   rw [← Real.rpow_add (by norm_num), ← Real.rpow_add (by norm_num)]
   norm_num
 
 -- At `R = 3` the case frequency on `E` chromosomes is `3 · (1 / 2) / (1 / 2 + 3 / 2) = 3 / 4`.
-example : snp1Likelihood RR RV VV 3 (1 / 2) (1 / 2) = 1 / 256 := by
-  subst hRR hRV hVV
-  simp only [snp1Likelihood, Fintype.prod_bool]
+example : L RR RV VV 3 (1 / 2) (1 / 2) = 1 / 256 := by
+  subst hL hRR hRV hVV
+  simp only [Fintype.prod_bool]
   norm_num
   rw [← Real.rpow_add (by norm_num), ← Real.rpow_add (by norm_num)]
   norm_num
 
 end Table
 
--- With no individuals every factor has exponent `0`, so the likelihood is `1`.
-example (R pA pE : ℝ) :
-    snp1Likelihood (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) R pA pE = 1 := by
-  simp [snp1Likelihood]
-
--- With no individuals both suprema are `1`, so the statistic is `0`.
-example : snp1Stat (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) = 0 := by
-  have h1 : ∀ R pA pE : ℝ,
-      snp1Likelihood (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) R pA pE = 1 := by
-    intro R pA pE
-    simp [snp1Likelihood]
-  have hA : {x | ∃ R pA pE : ℝ, 0 < R ∧ pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
-      snp1Likelihood (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) R pA pE = x} = {1} := by
-    ext x
-    simp only [h1, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    exact ⟨fun ⟨_, _, _, _, _, _, hx⟩ => hx.symm,
-      fun hx => ⟨1, 0, 0, one_pos, by simp, by simp, hx.symm⟩⟩
-  have hN : {x | ∃ pA pE : ℝ, pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
-      snp1Likelihood (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) 1 pA pE = x} = {1} := by
-    ext x
-    simp only [h1, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-    exact ⟨fun ⟨_, _, _, _, hx⟩ => hx.symm, fun hx => ⟨0, 0, by simp, by simp, hx.symm⟩⟩
-  rw [snp1Stat, hA, hN, csSup_singleton, div_one, Real.log_one, mul_zero]
-
 -- For every count table the statistic is nonnegative: on the parameter ranges the likelihood
 -- lies in `[0, 1]`, the suprema are over nested sets, and the smaller one is positive.
 example (RR RV VV : Fin 3 → Bool → ℕ) : 0 ≤ snp1Stat RR RV VV := by
+  have hdef : snp1Stat RR RV VV = 2 * Real.log
+      (sSup {x | ∃ R pA pE : ℝ, 0 < R ∧ pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
+          L RR RV VV R pA pE = x} /
+        sSup {x | ∃ pA pE : ℝ, pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
+          L RR RV VV 1 pA pE = x}) := by
+    subst hL
+    rfl
   have htilt : ∀ {R p : ℝ}, 0 < R → p ∈ Set.Icc (0 : ℝ) 1 →
       R * p / (1 - p + R * p) ∈ Set.Icc (0 : ℝ) 1 := by
     intro R p hR hp
@@ -106,28 +114,49 @@ example (RR RV VV : Fin 3 → Bool → ℕ) : 0 ≤ snp1Stat RR RV VV := by
         (hmul (hpow hqE (by positivity)) (hpow (hcompl hqE) (by positivity)))))
       (hmul (hpow hqE (by positivity)) (hpow (hcompl hqE) (by positivity)))
   have hbound : ∀ {R pA pE : ℝ}, 0 < R → pA ∈ Set.Icc (0 : ℝ) 1 → pE ∈ Set.Icc (0 : ℝ) 1 →
-      snp1Likelihood RR RV VV R pA pE ∈ Set.Icc (0 : ℝ) 1 := by
+      L RR RV VV R pA pE ∈ Set.Icc (0 : ℝ) 1 := by
     intro R pA pE hR hA hE
-    simp only [snp1Likelihood, Fintype.prod_bool, ↓reduceIte, Bool.false_eq_true]
+    subst hL
+    simp only [Fintype.prod_bool, ↓reduceIte, Bool.false_eq_true]
     exact hmul (hfactor (htilt hR hA) (htilt hR hE) true) (hfactor hA hE false)
   have hhalf : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
-  have hmem : snp1Likelihood RR RV VV 1 (1 / 2) (1 / 2) ∈
-      {x | ∃ pA pE : ℝ, pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
-        snp1Likelihood RR RV VV 1 pA pE = x} := ⟨1 / 2, 1 / 2, hhalf, hhalf, rfl⟩
-  have hgt : 0 < snp1Likelihood RR RV VV 1 (1 / 2) (1 / 2) := by
-    simp only [snp1Likelihood, Fintype.prod_bool]
+  have hmem : L RR RV VV 1 (1 / 2) (1 / 2) ∈
+      {x | ∃ pA pE : ℝ, pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧ L RR RV VV 1 pA pE = x} :=
+    ⟨1 / 2, 1 / 2, hhalf, hhalf, rfl⟩
+  have hgt : 0 < L RR RV VV 1 (1 / 2) (1 / 2) := by
+    subst hL
+    simp only [Fintype.prod_bool]
     norm_num
     positivity
-  have hsub : {x | ∃ pA pE : ℝ, pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
-        snp1Likelihood RR RV VV 1 pA pE = x} ⊆
+  have hsub : {x | ∃ pA pE : ℝ, pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧ L RR RV VV 1 pA pE = x} ⊆
       {x | ∃ R pA pE : ℝ, 0 < R ∧ pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
-        snp1Likelihood RR RV VV R pA pE = x} :=
+        L RR RV VV R pA pE = x} :=
     fun x ⟨pA, pE, hA, hE, hx⟩ => ⟨1, pA, pE, one_pos, hA, hE, hx⟩
   have hbdd : BddAbove {x | ∃ R pA pE : ℝ, 0 < R ∧ pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧
-      snp1Likelihood RR RV VV R pA pE = x} :=
+      L RR RV VV R pA pE = x} :=
     ⟨1, fun x ⟨R, pA, pE, hR, hA, hE, hx⟩ => hx ▸ (hbound hR hA hE).2⟩
   have hpos := hgt.trans_le (le_csSup (hbdd.mono hsub) hmem)
   have hle := csSup_le_csSup hbdd ⟨_, hmem⟩ hsub
+  rw [hdef]
   exact mul_nonneg two_pos.le (Real.log_nonneg ((one_le_div hpos).mpr hle))
+
+end Likelihood
+
+-- With no individuals every factor has exponent `0`, so both suprema are `1` and the statistic
+-- is `0`.
+example : snp1Stat (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) = 0 := by
+  have hA : {x : ℝ | ∃ R pA pE : ℝ, 0 < R ∧ pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧ 1 = x} =
+      {1} := by
+    ext x
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    exact ⟨fun ⟨_, _, _, _, _, _, hx⟩ => hx.symm,
+      fun hx => ⟨1, 0, 0, one_pos, by simp, by simp, hx.symm⟩⟩
+  have hN : {x : ℝ | ∃ pA pE : ℝ, pA ∈ Set.Icc 0 1 ∧ pE ∈ Set.Icc 0 1 ∧ 1 = x} = {1} := by
+    ext x
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    exact ⟨fun ⟨_, _, _, _, hx⟩ => hx.symm, fun hx => ⟨0, 0, by simp, by simp, hx.symm⟩⟩
+  simp only [snp1Stat, Fintype.prod_bool, mul_zero, add_zero, Nat.cast_zero, zero_div,
+    Real.rpow_zero, mul_one]
+  rw [hA, hN, csSup_singleton, div_one, Real.log_one, mul_zero]
 
 end DomainsTest.Biology.StatisticalGenetics.AdmixtureAssociation
