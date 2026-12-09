@@ -27,10 +27,10 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.NumberTheory.MultiplicativeSignOmegaBoundWanted
 
-/-! UnsolvedMath record `AIM-ANALYTIC_NUMBER_THEORY-0025` (AIM Problem
-Lists, Sarnak's conjecture, Lower bounds, item 1.4,
-<http://aimpl.org/sarnakconjecture/1/>). The maintained list records R. McNamara's solution
-(remark by J. Teräväinen). -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-ANALYTIC_NUMBER_THEORY-0025`), CC BY 4.0. Source: AIM Problem Lists, Sarnak's conjecture,
+Lower bounds, item 1.4, <http://aimpl.org/sarnakconjecture/1/>. The maintained list records
+R. McNamara's solution (remark by J. Teräväinen). -/
 
 open scoped BigOperators
 

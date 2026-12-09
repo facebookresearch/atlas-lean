@@ -30,7 +30,11 @@ $$
 1. if $\tau=0$, the synchronized orbit is **unstable** in $(\mathbb{R}^+)^N$ for every $N\ge 2$;
 2. there is $\tau_0>0$ such that for every $\tau\in(0,\tau_0)$ and every $N\ge 2$, the synchronized orbit is **locally asymptotically stable**.
 
-So an arbitrarily small positive feedback delay converts unstable synchrony into stable synchrony, uniformly in the population size; the conclusion is unaffected by small additive noise in the reset values.
+So an arbitrarily small positive feedback delay converts unstable synchrony into stable synchrony, uniformly in the population size.
+
+## Remarks
+
+The source's claims beyond the statement above. Fernandez and Tanzi (2025), footnote 4: "In Mather et al. (2014), the repressor resets $R+\nu A(t-\tau)$ are perturbed by a (small) additive random noise. Our result shows that the stability of the synchronized periodic orbit is not affected by these random fluctuations."
 
 ## Proof sketch
 
