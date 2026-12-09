@@ -12,6 +12,7 @@ Product growth, quasirandomness, and subvariety non-concentration in finite simp
 - [Has Regular Map Complexity](has-regular-map-complexity.md)
 - [Has Algebraic Group Complexity](has-algebraic-group-complexity.md)
 - [Is Bounded Algebraic Subgroup](is-bounded-algebraic-subgroup.md)
+- [Quasirandom group](is-quasirandom.md)
 - [Escape from proper algebraic subvarieties in algebraic groups](escape-from-subvarieties-lemma.md)
 - [Helfgott's polylogarithmic diameter bound for $\mathrm{SL}_2(\mathbb{F}_p)$](helfgott-sl2-polylogarithmic-diameter.md)
 - [Helfgott's product theorem in $\mathrm{SL}_3(\mathbb{F}_p)$](helfgott-sl3-product-theorem.md)
