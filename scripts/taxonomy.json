@@ -30044,6 +30044,7 @@
   "WantedExt/Probability/InhomogeneousPoissonProcessWanted": {"to": "Probability/point-processes", "title": "Poisson processes"},
   "WantedExt/Probability/IntermediateGrowthPcBelowOneAIMGeometricGroupTheoryProblem107Wanted": {"to": "Probability/percolation/phase-transition", "title": "Phase transition for percolation on Cayley graphs"},
   "WantedExt/Probability/InvariantRandomPerfectMatchingAMR11Problem0027Wanted": {"to": "Probability/random-fields", "title": "Invariant random perfect matchings"},
+  "WantedExt/Probability/IrreducibilityPetiteSetsAperiodicityWanted": {"to": "Probability/markov-chains", "title": "Foster–Lyapunov criteria"},
   "WantedExt/Probability/IsotropicConstantBoundsWanted": {"to": "Probability/high-dimensional-probability", "title": "Isotropic constant of log-concave laws"},
   "WantedExt/Probability/KLSBoundsWanted": {"to": "Probability/high-dimensional-probability", "title": "Kannan–Lovász–Simonovits conjecture"},
   "WantedExt/Probability/KPZFixedPointWanted": {"to": "Probability/stochastic-processes", "title": "Stochastic heat equation and KPZ universality"},

@@ -81680,6 +81680,7 @@
 "Manifold.variationalEigenvalue_zero_eq_zero": "d3747a61ecfedf5a",
 "Manifold.variationalEigenvalue_zero_measure": "3c0d37a7b9559325",
 "Manifold.zero_mem_injectivityDomain": "e7f86eb7ad8b7b14",
+"MarkovChain.irreducibilityPetiteSetsAperiodicity": "44e3cfdeb7528e4a",
 "MarkovChainRecurrence.IsRecurrent": "4fc1af4ee1d6ac43",
 "MarkovChainRecurrence.foster_recurrent": "7aee0dec3e2ee89b",
 "MarkovChainRecurrence.isRecurrent_iff": "cab4c4a33606db2b",

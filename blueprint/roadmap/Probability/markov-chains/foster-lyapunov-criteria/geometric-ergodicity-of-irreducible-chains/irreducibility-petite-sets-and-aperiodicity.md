@@ -9,11 +9,13 @@ Let $\Phi = (\Phi_n)_{n \ge 0}$ be a time-homogeneous Markov chain on a measurab
 - **Aperiodic.** For a $\psi$-irreducible chain, a *$d$-cycle* is a collection of disjoint sets $D_1, \dots, D_d$ with $P(x, D_{i+1}) = 1$ for $x \in D_i$ (indices modulo $d$) and $\psi\bigl((\bigcup_i D_i)^c\bigr) = 0$. The *period* is the largest $d$ for which a $d$-cycle exists, and the chain is *aperiodic* if its period is $1$.
 - **Invariance and drift.** A probability measure $\pi$ is *invariant* if $\pi(A) = \int \pi(dx)\, P(x, A)$ for all $A$. A $\psi$-irreducible chain with an invariant probability measure is *positive recurrent*. For $V \colon \mathsf X \to [1, \infty]$, the *drift* is $\Delta V(x) = \int P(x, dy)\, V(y) - V(x)$. For $C \in \mathcal B(\mathsf X)$, $\tau_C = \inf\{n \ge 1 : \Phi_n \in C\}$ is the return time to $C$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definition is stated directly in terms of a Markov chain on a measurable space; it uses no other page of the graph.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page is a definition and states no result to prove.
 
