@@ -16,30 +16,31 @@ public import Mathlib.Computability.RE
 
 namespace Cslib.Automata.AutomatonSemigroupWanted
 
-/-- Defined outputs preserve length, and the domain is closed under taking prefixes. -/
+/-- `none` and the empty word are fixed, defined outputs preserve length, and the output on
+every prefix of a defined input is defined and is a prefix of the full output. -/
 def IsWordAction {A : Type*} (f : Function.End (Option (List A))) : Prop :=
   f none = none ∧ f (some []) = some [] ∧
     (∀ w v, f (some w) = some v → v.length = w.length) ∧
     (∀ w v u, f (some w) = some v → u <+: w →
       ∃ t, f (some u) = some t ∧ t <+: v)
 
-/-- A row-major encoding of a table with `n + 1` states and `m` letters. Missing entries and
-out-of-range successor or output indices are interpreted as missing transitions. -/
-def decodeTable (n m : ℕ) (entries : List (Option (ℕ × ℕ))) :
+/-- A row-major encoding of a complete (Mealy) table with `n + 1` states and `m` letters:
+every state has a transition on every letter. The entry at `q * m + a` gives the successor and
+the output; a missing entry reads as `(0, 0)`, and the successor and output indices are read
+modulo `n + 1` and `m`. -/
+def decodeTable (n m : ℕ) (entries : List (ℕ × ℕ)) :
     SynchronousAutomaton (Fin (n + 1)) (Fin m) where
-  step q a := (entries[q.val * m + a.val]?).join.bind fun s =>
-    if hq : s.1 < n + 1 then
-      if ha : s.2 < m then some (⟨s.1, hq⟩, ⟨s.2, ha⟩) else none
-    else none
+  step q a :=
+    let s := (entries[q.val * m + a.val]?).getD (0, 0)
+    some (Fin.ofNat (n + 1) s.1, ⟨s.2 % m, Nat.mod_lt _ a.pos⟩)
 
-/-- State and alphabet sizes, an encoded transition table, and two nonempty state words,
-each encoded as a head and a tail. State indices are read modulo the number of states. -/
+/-- A pair `(n, m)` for `n + 1` states and `m` letters, an encoded complete transition table,
+and two nonempty state words, each encoded as a head and a tail. The state words' indices are
+read modulo `n + 1`. -/
 abbrev WordProblemInput :=
-  ℕ × ℕ × List (Option (ℕ × ℕ)) × (ℕ × List ℕ) × (ℕ × List ℕ)
+  ℕ × ℕ × List (ℕ × ℕ) × (ℕ × List ℕ) × (ℕ × List ℕ)
 
-/-- Equality of the two nonempty products of partial state actions in the decoded table.
-Equality includes the domains of definition. Every finite table with a nonempty state set
-and every pair of nonempty state words has such an encoding. -/
+/-- Equality of the two nonempty products of state actions in the decoded complete table. -/
 def WordProblem (p : WordProblemInput) : Prop :=
   let T := decodeTable p.1 p.2.1 p.2.2.1
   let u := (p.2.2.2.1.1 :: p.2.2.2.1.2).map (Fin.ofNat (p.1 + 1))
@@ -57,9 +58,8 @@ Multiplication composes actions with the right factor acting first. Presentation
 semigroups and multiplicative equivalences, including for the monoid variants; when the source
 is a monoid, these equivalences also preserve its identity.
 
-There is a uniform algorithm deciding the word problem, given an encoded finite table and two
-nonempty state words: `ComputablePred WordProblem`. It handles partial automata, including
-equality of domains, and therefore also the complete Mealy case recalled by Gillibert.
+There is a uniform algorithm deciding the word problem of complete (Mealy) automata, given an
+encoded complete table and two nonempty state words: `ComputablePred WordProblem`.
 
 Source: D. D'Angeli, E. Rodaro and J. P. Wächter, "Automaton semigroups and groups: on the
 undecidability of problems related to freeness and finiteness", §2 and Remark 2.1,
