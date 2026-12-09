@@ -103,6 +103,7 @@ section Values
 variable (hw : ∀ i, Monotone (w i)) (hirr : ∀ i (e : Edge ι) S, i ∉ e.1 → w i (insert e S) = w i S)
 include hirr
 
+omit [Fintype ι] in
 private theorem w_union_irrel (i : ι) (R : Finset (Edge ι)) :
     ∀ T : Finset (Edge ι), (∀ e ∈ T, i ∉ e.1) → w i (R ∪ T) = w i R := by
   intro T
@@ -113,6 +114,7 @@ private theorem w_union_irrel (i : ι) (R : Finset (Edge ι)) :
     rw [union_insert, hirr i e _ (hT e (mem_insert_self e T))]
     exact ih fun x hx => hT x (mem_insert_of_mem hx)
 
+omit [Fintype ι] in
 -- An agent's value depends only on the edges at it.
 private theorem w_congr (i : ι) {S T : Finset (Edge ι)}
     (h : ∀ e, i ∈ e.1 → (e ∈ S ↔ e ∈ T)) : w i S = w i T := by
@@ -136,7 +138,7 @@ end Values
 -- The edge between two distinct agents.
 private def edgeOf (a b : ι) (h : a ≠ b) : Edge ι := ⟨s(a, b), by simpa using h⟩
 
-omit [Fintype ι] in
+omit [Fintype ι] [DecidableEq ι] in
 private theorem eq_edgeOf {a b : ι} (h : a ≠ b) {e : Edge ι} (ha : a ∈ e.1) (hb : b ∈ e.1) :
     e = edgeOf a b h := by
   apply Subtype.ext
@@ -279,7 +281,7 @@ section Steps
 variable (hw : ∀ i, Monotone (w i)) (hirr : ∀ i (e : Edge ι) S, i ∉ e.1 → w i (insert e S) = w i S)
 include hw hirr
 
-omit hw in
+omit hw [Fintype ι] in
 -- If every edge of `T` at `x` is `e0`, then `x` values `T` as `T ∩ {e0}`.
 private theorem w_eq_filter {x : ι} {T : Finset (Edge ι)} {e0 : Edge ι}
     (h : ∀ g ∈ T, x ∈ g.1 → g = e0) : w x T = w x (T.filter (· = e0)) :=
@@ -378,12 +380,12 @@ private theorem B_inner_ne {own : Edge ι → Option ι} {a y : ι} {e : Edge ι
     simp [he, Ne.symm hya]
   · simp only [hg, ↓reduceIte]
     split_ifs with h
-    · simp only [reduceCtorEq, false_iff]
+    · simp only [false_iff]
       rw [h]
       simpa using Ne.symm hya
     · rfl
 
-omit hw hirr in
+omit hw hirr [Fintype ι] in
 private theorem inner_eq_none {own : Edge ι → Option ι} {a : ι} {e g : Edge ι} :
     inner own a e g = none ↔ g ≠ e ∧ (own g = none ∨ own g = some a) := by
   simp only [inner]
@@ -416,7 +418,7 @@ private theorem B_outer_ne {own : Edge ι → Option ι} {i y : ι} (hyi : y ≠
     exact Ne.symm hyi
   · simp only [hg, ↓reduceIte]
     split_ifs with h
-    · simp only [reduceCtorEq, false_iff]
+    · simp only [false_iff]
       rw [h]
       simpa using Ne.symm hyi
     · rfl
@@ -722,7 +724,7 @@ private theorem ownOf_eq_none {E : ι → Edge ι} {g : Edge ι} :
     ownOf E g = none ↔ ∀ a, E a ≠ g := by
   simp only [ownOf]
   split_ifs with h
-  · simp only [reduceCtorEq, false_iff, not_forall, not_not]
+  · simp only [false_iff, not_forall, not_not]
     exact h
   · push Not at h
     simp [h]
@@ -789,7 +791,7 @@ private theorem env_ownOf {E : ι → Edge ι} (hE : Function.Injective E) (hmem
 
 -- A single-edge orientation exists when there are at least three agents: orient a Hamiltonian
 -- cycle.
-omit hw hirr in
+omit hw hirr [DecidableEq ι] in
 private theorem exists_single_orient (hcard : 3 ≤ Fintype.card ι) :
     ∃ E : ι → Edge ι, (∀ a, a ∈ (E a).1) ∧ Function.Injective E := by
   classical
@@ -937,7 +939,8 @@ private theorem exists_initial (hcard : 3 ≤ Fintype.card ι) :
       obtain ⟨d, hd, hfd⟩ := hsurj c0 (mem_filter.2 ⟨mem_univ _, 0, rfl⟩)
       exact ⟨d, hd, hfd⟩
     have hlt' : PhiE (w := w) E < PhiE (w := w) E' := by
-      refine Finset.sum_lt_sum (fun y _ => ?_) ⟨c0, mem_univ _, by rw [hE'p c0 hc0]; exact hgain c0 hc0⟩
+      refine Finset.sum_lt_sum (fun y _ => ?_)
+        ⟨c0, mem_univ _, by rw [hE'p c0 hc0]; exact hgain c0 hc0⟩
       by_cases h : ∃ c ∈ P, f c = y
       · rw [hE'p y h]
         exact (hgain y h).le
@@ -1028,12 +1031,12 @@ variable (hw : ∀ i, Monotone (w i)) (hirr : ∀ i (e : Edge ι) S, i ∉ e.1 �
 variable {E : ι → Edge ι} (hmem : ∀ a, a ∈ (E a).1) (hE : Function.Injective E) {f : ι → ι}
   (hf : ∀ a, f a ∈ (E a).1 ∧ f a ≠ a)
 
-omit [Fintype ι] in
+omit [Fintype ι] [DecidableEq ι] in
 include hmem hf in
 private theorem E_eq (a : ι) : E a = edgeOf a (f a) (hf a).2.symm :=
   eq_edgeOf _ (hmem a) (hf a).1
 
-omit [Fintype ι] in
+omit [Fintype ι] [DecidableEq ι] in
 include hmem hf in
 -- The endpoints of `E a` are `a` and `f a`.
 private theorem mem_E {a x : ι} (hx : x ∈ (E a).1) : x = a ∨ x = f a := by
@@ -1584,7 +1587,8 @@ private theorem lemma11_case2 (h2 : P2 w (ownOf E)) {i j : ι} (hij : i ≠ j)
     absurd (hinj (t + 1) (by omega) 0 (by omega) h) (by omega)
   have hne_j : ∀ u < p, f^[u + 1] j ≠ j := fun u hu h =>
     absurd (hinjj (u + 1) (by omega) 0 (by omega) h) (by omega)
-  have hi_offj : ∀ u < p, f^[u + 1] j ≠ i := fun u hu h => hdisj 0 (by omega) (u + 1) (by omega) h.symm
+  have hi_offj : ∀ u < p, f^[u + 1] j ≠ i := fun u hu h =>
+    hdisj 0 (by omega) (u + 1) (by omega) h.symm
   have hj_offi : ∀ t < q, f^[t + 1] i ≠ j := fun t ht h => hdisj (t + 1) (by omega) 0 (by omega) h
   have hci_cj : ∀ t < q, ∀ u < p, f^[t + 1] i ≠ f^[u + 1] j := fun t ht u hu =>
     hdisj (t + 1) (by omega) (u + 1) (by omega)
@@ -1989,7 +1993,7 @@ private theorem lemma11_case2 (h2 : P2 w (ownOf E)) {i j : ι} (hij : i ≠ j)
       · exact absurd h hzy
 
 
-omit hmem hE hf in
+omit hw hmem hE hf in
 -- The source's Claim 10 for a single-edge orientation with property (3): an unenvied agent is safe
 -- for every envied agent off its edge.
 private theorem safe_of (h3 : P3 w (ownOf E)) {k x : ι} (hk : ¬ Env w (ownOf E) k)
@@ -2054,7 +2058,7 @@ private theorem lemma11 (h2 : P2 w (ownOf E))
   have hsj : s ≠ j := fun h => hpj (h ▸ hj)
   have hsafe : ∀ {k x}, ¬ Env w (ownOf E) k → Env w (ownOf E) x → x ≠ k → x ≠ f k →
       Safe w (ownOf E) x k := fun hk hx hxk hxf =>
-    safe_of hw hirr h3 hk hx (fun h => (mem_E hmem hf h).elim hxk hxf) hE
+    safe_of hirr h3 hk hx (fun h => (mem_E hmem hf h).elim hxk hxf) hE
   -- The end of each chain holds the edge to `i` or to `j`.
   have hfr : f r = i ∨ f r = j := by
     by_contra h
@@ -2086,7 +2090,7 @@ section Complete
 variable (hw : ∀ i, Monotone (w i)) (hirr : ∀ i (e : Edge ι) S, i ∉ e.1 → w i (insert e S) = w i S)
 include hw hirr
 
-omit hw hirr in
+omit hw hirr [DecidableEq ι] in
 -- With at most two agents there is at most one edge.
 private theorem edge_eq_of_card_le (hcard : Fintype.card ι ≤ 2) (e e' : Edge ι) : e = e' := by
   classical
@@ -2178,8 +2182,8 @@ authors' version *EFX Allocations on Graphs* of 15 March 2025 (the version read)
 <http://www.cs.ox.ac.uk/people/elias.koutsoupias/Personal/Papers/fair-allocations-on-graphs.pdf>:
 §4, Theorem 3, Algorithms 1 and 2, Lemmas 4, 5, 9, 11, 12 and 13 and Claims 6–8 and 10
 (pp. 6–13). -/
-public theorem exists_isComplete_efx_of_graphical {ι γ : Type*} [Fintype ι] [DecidableEq ι]
-    [Fintype γ] [DecidableEq γ] (ends : γ → Sym2 ι) (hloop : ∀ e, ¬ (ends e).IsDiag)
+public theorem exists_isComplete_efx_of_graphical {ι γ : Type*} [Fintype ι] [Fintype γ]
+    [DecidableEq γ] (ends : γ → Sym2 ι) (hloop : ∀ e, ¬ (ends e).IsDiag)
     (hpar : Function.Injective ends) (v : ValuationProfile ι γ)
     (hirr : ∀ i e S, i ∉ ends e → v.val i (insert e S) = v.val i S) :
     ∃ X : PartialAllocation ι γ, IsComplete X ∧ (partialEFXPredicate v X).val := by
