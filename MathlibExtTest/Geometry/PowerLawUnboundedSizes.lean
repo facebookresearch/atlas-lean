@@ -14,7 +14,7 @@ import Mathlib.Tactic.NormNum
 # Tests for power-law bounds along unbounded sizes
 
 The examples apply
-`MathlibExt.Geometry.PowerLawUnboundedSizes.powerLawBoundsAlongUnboundedSizes`
+`WantedExt.Geometry.PowerLawUnboundedSizesWanted.powerLawBoundsAlongUnboundedSizes`
 on the unbounded set of natural numbers at least two. Both conclusions are checked
 for the square function with exponents one and two, and for the reciprocal function
 with exponents negative two and negative one. Each lower bound has coefficient one.
@@ -42,7 +42,7 @@ example :
     exact (Real.rpow_natCast ((n : ℕ) : ℝ) 2).le
   have h_one (x : ℝ) : Real.rpow x 1 = x := Real.rpow_one x
   simpa only [h_one] using
-    MathlibExt.Geometry.PowerLawUnboundedSizes.powerLawBoundsAlongUnboundedSizes
+    WantedExt.Geometry.PowerLawUnboundedSizesWanted.powerLawBoundsAlongUnboundedSizes
       {n : ℕ | 2 ≤ n} h_pos h_unbounded (fun n => ((n : ℕ) : ℝ) ^ (2 : ℕ))
       1 2 (by norm_num) h_lower
 
@@ -65,7 +65,7 @@ example :
     exact (Real.rpow_neg (Nat.cast_nonneg _) 2).trans
       (congrArg Inv.inv (Real.rpow_natCast ((n : ℕ) : ℝ) 2))
   have h_result :=
-    MathlibExt.Geometry.PowerLawUnboundedSizes.powerLawBoundsAlongUnboundedSizes
+    WantedExt.Geometry.PowerLawUnboundedSizesWanted.powerLawBoundsAlongUnboundedSizes
       {n : ℕ | 2 ≤ n} h_pos h_unbounded (fun n => (((n : ℕ) : ℝ))⁻¹)
       (-2) (-1) (by norm_num) h_lower
   simpa only [h_neg_two] using h_result

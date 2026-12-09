@@ -20,7 +20,7 @@ unboundedness of the set, and the quotient identity for real powers of a positiv
 
 ## Main results
 
-* `MathlibExt.Geometry.PowerLawUnboundedSizes.powerLawBoundsAlongUnboundedSizes`,
+* `WantedExt.Geometry.PowerLawUnboundedSizesWanted.powerLawBoundsAlongUnboundedSizes`,
   declared in this module, gives arbitrarily large strict witnesses and rules out an
   eventual upper bound.
 
@@ -31,7 +31,7 @@ and [`Real.rpow_sub`](https://github.com/leanprover-community/mathlib4/blob/fc4f
 
 @[expose] public section
 
-namespace MathlibExt.Geometry.PowerLawUnboundedSizes
+namespace WantedExt.Geometry.PowerLawUnboundedSizesWanted
 
 /-- On an unbounded set of positive natural numbers, a uniform positive lower bound of
 exponent `b` exceeds every positive multiple of exponent `a < b` at arbitrarily large
@@ -74,4 +74,4 @@ public theorem powerLawBoundsAlongUnboundedSizes
   obtain ⟨n, hn, h_strict⟩ := h_exceed C hC N
   exact (not_lt_of_ge (h_upper n hn)) h_strict
 
-end MathlibExt.Geometry.PowerLawUnboundedSizes
+end WantedExt.Geometry.PowerLawUnboundedSizesWanted
