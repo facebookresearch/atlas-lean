@@ -88,6 +88,23 @@ physics literature (`lemma` otherwise).
 - Credit primary mathematical sources and copied or closely adapted
   formalizations.
 
+## Unused-hypothesis PRs
+
+- On the exact head, match each deletion to the binder named in the PR
+  description. Check that the target is a public, nondeprecated `MathlibExt`
+  theorem or lemma. Compare the elaborated statements: the name, visibility,
+  remaining binders and conclusion stay the same. A weaker replacement
+  hypothesis is not a deletion.
+- Check why the theorem holds without the binder, including any newly admitted
+  cases, and whether the broader statement still fits the intended claim. A
+  lint hit or a model judgment is not enough. Check multiple deletions from
+  the same theorem together.
+- Check the proof repairs, named and positional callers, and any compatibility
+  impact. Look for evidence that affected modules and tests build; a build of
+  only the edited file does not check downstream callers. Apply the normal
+  docstring, linked-page and provenance rules; reject unrelated edits or lint
+  suppressions.
+
 ## Tests and repository integrity
 
 - Require focused coverage in the proved library's matching test library
