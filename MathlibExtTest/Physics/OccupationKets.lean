@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Physics.OccupationKets
+import MathlibExt.Physics.OccupationKets
 import Mathlib.Tactic.NormNum
 
 /-!
