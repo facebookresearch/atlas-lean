@@ -14,7 +14,9 @@ In part 3, $V(x) = x^\top P x$ is a quadratic Lyapunov function for $x^+ = A x$.
 
 For 1 $\Rightarrow$ 2, the geometric bound $\|A^k\| \le M r^k$ with $r < 1$ of [exponential stability of linear difference equations](asymptotic-stability-linear-difference-equations.md) makes $P = -\sum_{k \ge 0} (A^\top)^k Q A^k$ absolutely convergent, and this $P$ solves the equation; a solution of the homogeneous equation $A^\top P A = P$ satisfies $P = (A^\top)^k P A^k \to 0$, which gives uniqueness; and $Q < 0$ makes every term $-(A^\top)^k Q A^k$ positive semidefinite and the $k = 0$ term positive definite.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Exponential stability of linear difference equations](asymptotic-stability-linear-difference-equations.md): the geometric bound on $\|A^k\|$ for convergent $A$, and the converse used for 3 $\Rightarrow$ 1.
 
