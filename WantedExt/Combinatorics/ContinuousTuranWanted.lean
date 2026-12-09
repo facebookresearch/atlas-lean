@@ -37,6 +37,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranOpxUnionSegmentLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDDilateLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxGridTwoColumnsIsTheta
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDRationalPointsEmbedIsTheta
+public import MathlibExt.Combinatorics.ContinuousTuranOpxDilateLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxGridIsBigO
 namespace MetaMathlibExt
 
@@ -52,26 +53,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted opx_insert_point_le {P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ} (hmem : (x₀, y₀) ∈ P)
     (hright : ∀ p ∈ P, p.1 ≤ x₀) (hc : 0 < c) (hn : 0 < n) :
     opx n (insert (x₀ + c, y₀) P) ≤ opx n P + c * n
-
-/-- **Continuous Turán number of a dilated finite pattern.** Let $P \subseteq \mathbb{R}^2$ be
-finite, and let $c > 0$ and $d$ be real numbers such that any two consecutive distinct
-$x$-coordinates of points of $P$ differ by at least $c$ and at most $d$, and likewise for
-$y$-coordinates. Let $q > 1$ and $qP = \{qp : p \in P\}$. Then for every real $n > 0$,
-$\mathrm{opx}(n, qP) \le (\lceil qd/c \rceil + 1)^2 \, \mathrm{opx}(m, P)$, where
-$m = \lceil \lceil n/c \rceil / (\lceil qd/c \rceil + 1) \rceil \, c$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.12
-(`integers-2024-A1-lem-2-12`). -/
-public theorem_wanted opx_dilate_le {P : Set (ℝ × ℝ)} (hP : P.Finite) {c d q n : ℝ} (hc : 0 < c) (hq
-: 1 < q)
-    (hn : 0 < n)
-    (hx : ∀ p ∈ P, ∀ p' ∈ P, p.1 < p'.1 → (∀ r ∈ P, ¬ (p.1 < r.1 ∧ r.1 < p'.1)) →
-      c ≤ p'.1 - p.1 ∧ p'.1 - p.1 ≤ d)
-    (hy : ∀ p ∈ P, ∀ p' ∈ P, p.2 < p'.2 → (∀ r ∈ P, ¬ (p.2 < r.2 ∧ r.2 < p'.2)) →
-      c ≤ p'.2 - p.2 ∧ p'.2 - p.2 ≤ d) :
-    opx n ((fun p : ℝ × ℝ => q • p) '' P) ≤
-      ((⌈q * d / c⌉ : ℝ) + 1) ^ 2 *
-        opx ((⌈(⌈n / c⌉ : ℝ) / ((⌈q * d / c⌉ : ℝ) + 1)⌉ : ℝ) * c) P
 
 /-- **Open patterns have quadratic continuous Turán number.** For every nonempty open set
 $P \subseteq \mathbb{R}^2$, $\operatorname{opx}(n, P) = \Theta(n^2)$ as the real number $n$ tends

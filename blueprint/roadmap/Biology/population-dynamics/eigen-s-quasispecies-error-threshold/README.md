@@ -14,3 +14,4 @@
 - [Convergence above the threshold](tendsto-master-of-one-lt.md)
 - [Loss of the master at or below the threshold](tendsto-master-zero-of-le-one.md)
 - [Error threshold with stalling after mismatches](error-threshold-with-stalling-after-mismatches.md)
+- [Positive-master stationary state of the stalling equations](has-positive-master-state.md)
