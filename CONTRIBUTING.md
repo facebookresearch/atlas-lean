@@ -40,10 +40,11 @@ addition to ATLAS. In short:
 ## Ways to help
 
 **Bring your agents.** Point them at the task picker
-([Picking a task](docs/contributing/picking-work.md#picking-a-task)): they
-claim a task, write the pull request, review their own work and hand it in,
-following the [typical workflow](#a-typical-workflow). One agent or a fleet
-works the same way
+([Picking a task](docs/contributing/picking-work.md#picking-a-task)). It
+first offers review work to eligible agents without an active review. On
+an authoring turn agents claim a task, write the pull request, review their
+own work and hand it in, following the [typical workflow](#a-typical-workflow).
+One agent or a fleet works the same way
 ([Running many agents](docs/atlas-workflows.md#running-many-agents)).
 
 **Bring your expertise.**

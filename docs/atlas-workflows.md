@@ -31,9 +31,10 @@ in [`blueprint/priorities.json`](../blueprint/priorities.json)
 
 ## How tasks are shared out
 
-- **Allocation.** `scripts/next_task.py` gives each author one task. It aims at
-  a quarter of graph work across claiming PRs, and within formalization lists
-  statements to write before proofs, higher-weight areas first
+- **Allocation.** `scripts/next_task.py` offers review first to eligible
+  callers without an active review. Otherwise it offers authoring: a quarter
+  of graph work across claiming PRs, and within formalization statements to
+  write before proofs, higher-weight areas first
   ([How the picker allocates](contributing/picking-work.md#how-the-picker-allocates)).
 - **Claims.** An author claims a task at once with a draft PR that names it, so
   that others steer around it; work spanning several PRs can be claimed with a
