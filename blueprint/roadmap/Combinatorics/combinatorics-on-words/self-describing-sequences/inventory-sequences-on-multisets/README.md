@@ -2,4 +2,4 @@
 
 - [Inventory step](step.md)
 - [Inventory loop conjecture](conjecture.md)
-- [Inventory sequences end in short loops](conjecture-holds.md)
+- [The inventory loop conjecture, as a statement](conjecture-holds.md)

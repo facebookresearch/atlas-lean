@@ -1,39 +1,44 @@
-# Langmuir birth–death process of probe hybridization and the Langmuir-incomplete gamma law
+# Langmuir birth–death process
 
-**Deterministic and diffusion models.** In a probe region of an oligonucleotide microarray, let $u(t)\in(0,1)$ be the fraction of probe sites occupied by probe–target complexes. With target concentration $x$, adsorption constant $d_1$ and desorption constant $d_2$, the Langmuir equation is $\dot u=d_1x-(d_1x+d_2)u$, with steady state $u=d_1x/(d_1x+d_2)$. Its stochastic version $\dot u=d_1x-(d_1x+d_2)u+\sqrt{g(u)}\,Z_t$ with $g(u)=Cd_1xu$ has a gamma stationary density on $(0,\infty)$, which gives positive mass to the physically meaningless values $u>1$ and no mass to saturation $u=1$.
+A finite-state continuous-time birth–death process models probe–target hybridization on an oligonucleotide microarray with linear Langmuir adsorption–desorption kinetics plus a density-dependent non-specific-hybridization noise term that vanishes at the boundaries.
 
-**Definition (Langmuir BD process).** A *Langmuir birth–death (LBD) process* is a birth–death process on $\{0,\dots,N\}$ (number of occupied sites) with rates
-
-$$
-b(k)=c_1(N-k)+\mathcal C(k,N),\qquad d(k)=c_2k+\mathcal C(k,N),\qquad k=0,\dots,N,
-$$
-
-with constants $c_1,c_2>0$ and a non-specific-hybridization noise term $\mathcal C(k,N)=\frac{N^2}{2}g(k/N)$ for $0<k<N$, subject to $\mathcal C(0,N)=\mathcal C(N,N)=0$. Three choices, with $c_3>0$:
-
-- $M_1$: $\mathcal C_1(k,N)=c_3Nk$ for $0\le k<N$, $\mathcal C_1(N,N)=0$ (discrete analogue of the linear-noise Langmuir diffusion, with $c_1=d_1x$, $c_2=d_2$, $c_3=Cd_1x/2$);
-- $M_2$: $\mathcal C_2(k,N)=c_3N(N-k)$ for $0<k\le N$, $\mathcal C_2(0,N)=0$ (the reflection of $M_1$, modeling a threshold effect);
-- $M_3$: $\mathcal C_3(k,N)=c_3k(N-k)$ (smooth at both boundaries).
-
-**Definition (LIG distribution).** For $\beta>\alpha>0$, let $\Gamma(\alpha,\beta)=\int_0^\beta s^{\alpha-1}e^{-s}\,ds$ and let $IG(\alpha,\beta,1)$ have density $\Gamma(\alpha,\beta)^{-1}\beta^\alpha x^{\alpha-1}e^{-\beta x}$ on $(0,1)$, with distribution function $F_{\alpha,\beta}$. The *Langmuir-incomplete gamma* law $LIG(\alpha,\beta)$ is the mixture
+**Definition.** Fix positive real constants $c_1, c_2 > 0$. The page assumes an integer $N \ge 1$ (total number of probe sites) and a nonnegative function $g : (0, 1) \to [0, \infty)$. A **Langmuir birth–death (LBD) process** on the finite state space $\{0, \dots, N\}$ (counting occupied probe sites) is a continuous-time birth–death process with birth and death rates
 
 $$
-G=(1-\pi_{\alpha,\beta})F_{\alpha,\beta}+\pi_{\alpha,\beta}\,\delta_1,\qquad \pi_{\alpha,\beta}=\frac{\beta^\alpha}{\beta^\alpha+\Gamma(\alpha,\beta)(\beta-\alpha)e^{\beta}},
+b(k) = c_1 (N - k) + \mathcal{C}(k, N), \qquad d(k) = c_2 k + \mathcal{C}(k, N), \qquad k = 0, \dots, N,
 $$
 
-an incomplete gamma law on $(0,1)$ with an atom $\pi_{\alpha,\beta}$ at the saturated state $1$.
-
-**Lemma (moments).** If $Z\sim LIG(\alpha,\beta)$ then for every integer $m\ge0$,
+where the non-specific-hybridization noise term satisfies
 
 $$
-\mathbb E Z^{m+1}=\frac{m+\alpha}{\beta}\,\mathbb EZ^m-\frac m\beta\,\pi_{\alpha,\beta};
+\mathcal{C}(k, N) = \frac{N^2}{2}\,g(k/N) \quad (0 < k < N), \qquad \mathcal{C}(0, N) = \mathcal{C}(N, N) = 0.
 $$
 
-in particular $\mathbb EZ=\alpha/\beta$.
+**Three canonical models.** For a positive constant $c_3 > 0$, the source defines three LBD specifications $M_1$, $M_2$, and $M_3$ by:
+
+- $M_1$: $\mathcal{C}_1(k, N) = c_3 N k$ for $0 \le k < N$ and $\mathcal{C}_1(N, N) = 0$;
+- $M_2$: $\mathcal{C}_2(k, N) = c_3 N (N - k)$ for $0 < k \le N$ and $\mathcal{C}_2(0, N) = 0$ (the reflection $N - k$ of $M_1$);
+- $M_3$: $\mathcal{C}_3(k, N) = c_3 k (N - k)$ for $0 \le k \le N$ (smooth at both boundaries).
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Related topics
+
+- [Law](../../../../../Probability/distributions/continuous/truncated-gamma-mixtures/law.md) defines the saturated gamma mixture ($LIG$) law governing the limiting distributions of $M_1$ and the reflected occupancy of $M_2$.
+- [Limit theorem for stationary distributions of Langmuir birth–death processes](limit-theorem-for-stationary-langmuir-birth-death-processes.md) establishes the $N \to \infty$ stationary limits for $M_1$, $M_2$, and $M_3$.
+- [Stationary law of a finite birth–death chain](../../../../../Probability/markov-chains/birth-death-processes/stationary-law-of-a-finite-birth-death-chain.md) gives the unique stationary distribution by detailed balance.
+- [Noise](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/a-finite-occupancy-chain-with-symmetric-rate-per/noise.md) and [Generator](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/a-finite-occupancy-chain-with-symmetric-rate-per/generator.md) formalize the three symmetric rate-perturbation profiles and finite-chain generator.
 
 ## Expansion
 
-The linear terms $c_1(N-k)$ and $c_2k$ reproduce the deterministic Langmuir kinetics, while the higher-order term $\mathcal C$ models non-specific adsorption and desorption (for example competition between probes with similar sequences for the same targets). Keeping the state space finite fixes the defect of the diffusion model: the stationary law lives on $[0,1]$ and can charge the saturated state, matching microarray data where some probes saturate. The moment recursion follows from the incomplete gamma integration-by-parts identity together with the extra contribution of the atom at $1$.
+In the deterministic Langmuir equation $\dot u = d_1 x - (d_1 x + d_2) u$ for occupied probe fraction $u(t) \in (0, 1)$ at target concentration $x$, the steady state is $u = d_1 x / (d_1 x + d_2)$. Adding linear-noise stochastic forcing $\sqrt{C d_1 x u}\,Z_t$ yields a boundary-free diffusion whose stationary gamma density puts positive mass on $u > 1$ and zero mass at saturation $u = 1$. Setting $c_1 = d_1 x$, $c_2 = d_2$, and $c_3 = C d_1 x / 2$ makes $M_1$ a finite-state discrete analogue on $\{0, \dots, N\}$.
 
 ## Sources
 
-- Grzegorz A. Rempala, Iwona Pawlikowska. *Limit Theorems for Hybridization Reactions on Oligonucleotide Microarrays* (2008), Sections 2–3: Definitions 2.1 and 3.1, Theorem 1 and Lemmas 1–2. <https://doi.org/10.48550/arXiv.0802.1192>
+- Grzegorz A. Rempala and Iwona Pawlikowska, "Limit theorems for hybridization reactions on oligonucleotide microarrays", *Journal of Multivariate Analysis* 99(9) (2008), 2082–2095, <https://doi.org/10.1016/j.jmva.2008.02.014>; section and definition locators verified in the authors' manuscript arXiv:0802.1192v1 (2008), Section 2 (stochastic Langmuir equation, Definition 2.1, and models $M_1$–$M_3$), <https://doi.org/10.48550/arXiv.0802.1192>.

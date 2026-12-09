@@ -57,7 +57,7 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Stability of finite-difference schemes for evolution equations](stability-of-finite-difference-schemes/README.md)
 - [Multigrid methods](multigrid-methods/README.md)
 - [Spectral collocation methods](spectral-collocation-methods/README.md)
-- [Error estimates for Lagrange finite elements](error-estimates-for-lagrange-finite-elements.md)
+- [Higher-dimensional finite element methods](higher-dimensional-finite-element-methods/README.md)
 - [Deterministic simulation and differential equations: a curriculum guide](deterministic-simulation-curriculum.md)
 - [Scientific and engineering computing curriculum](scientific-computing-curriculum.md)
 - [Numerical foundations: a reading path through numerical methods and numerical linear algebra](numerical-foundations-curriculum.md)

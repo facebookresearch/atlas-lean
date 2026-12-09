@@ -46,13 +46,13 @@ are satisfiable for every real slow-time horizon `T`. The reduced trajectory sta
 `u 0 = 1` and stays positive at every nonnegative slow time. The full trajectory has the
 standard initial data and satisfies the physical bounds on the matching real-time window.
 If `T > 0`, that real-time window has positive length, and every `δ ∈ (0, T]` gives nonempty
-substrate and complex windows. At `δ = T`, the complex window is a singleton.
+substrate and complex windows.
 
 Here `K_M = (kb + k₂) / k₁`, `κ = K_M / s₀` is `qssaKappa`, and
 `t_S = (s₀ + K_M) / (k₂ * e₀)` is `slowTimeScale`. The reduced equation in
-`IsReducedSolutionOn` uses `reducedField`. Existence follows from linear state/time
-rescaling of `exists_reduced_solution`, and restriction of `exists_isSolution_nonneg`
-with initial state `(s₀, 0, e₀, 0)` via `IsSolution.isSolutionOn`.
+`IsReducedSolutionOn` uses `reducedField`. Existence applies `exists_reduced_solution` at
+`K := κ`, `k₂ := 1 + κ`, started at `1`, and restricts `exists_isSolution_nonneg` with
+initial state `(s₀, 0, e₀, 0)` via `IsSolution.isSolutionOn`.
 This states satisfiability of the trajectory premises; it asserts neither QSSA error bound.
 
 Sources: ATLAS, "The hypotheses of the QSSA contract are satisfiable",

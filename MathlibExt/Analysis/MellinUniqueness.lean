@@ -203,53 +203,6 @@ private theorem lvqData {C : Type*} [MeasurableSpace C] (μ : Measure C) [SFinit
   · rw [← H.2, integral_prod_symm _ H.1]
     simp only [e]
 
-/-- Mellin uniqueness over a compact group: two continuous functions
-with the same character-twisted Laplace transform are equal. -/
-theorem eq_of_forall_continuous_char_laplace_eq
-    (C : Type*) [Group C] [TopologicalSpace C] [CompactSpace C]
-    [MeasurableSpace C] [BorelSpace C] (μ : Measure C) [μ.IsHaarMeasure]
-    (hsep : ∀ x : C, x ≠ 1 → ∃ χ : C →* ℂˣ, Continuous χ ∧ χ x ≠ 1)
-    (f₁ f₂ : C × ℝ → ℂ) (hf₁ : Continuous f₁) (hf₂ : Continuous f₂) (c : ℝ)
-    (Λ : (C →* ℂˣ) → ℂ → ℂ)
-    (hΛ : ∀ χ : C →* ℂˣ, Continuous χ → Differentiable ℂ (Λ χ))
-    (hb : ∀ χ : C →* ℂˣ, Continuous χ → Complex.BoundedOnStrips (Λ χ))
-    (h₁ : ∀ χ : C →* ℂˣ, Continuous χ → ∀ s : ℂ, c < s.re →
-      Integrable (fun p : C × ℝ => f₁ p * ((χ p.1 : ℂˣ) : ℂ) * Complex.exp (s * (p.2 : ℂ))) (μ.prod
-        volume) ∧
-        ∫ p : C × ℝ, f₁ p * ((χ p.1 : ℂˣ) : ℂ) * Complex.exp (s * (p.2 : ℂ)) ∂(μ.prod volume) = Λ χ
-          s)
-    (h₂ : ∀ χ : C →* ℂˣ, Continuous χ → ∀ s : ℂ, s.re < -c →
-      Integrable (fun p : C × ℝ => f₂ p * ((χ p.1 : ℂˣ) : ℂ) * Complex.exp (s * (p.2 : ℂ))) (μ.prod
-        volume) ∧
-        ∫ p : C × ℝ, f₂ p * ((χ p.1 : ℂˣ) : ℂ) * Complex.exp (s * (p.2 : ℂ)) ∂(μ.prod volume) = Λ χ
-          s) :
-    f₁ = f₂ := by
-  have main : ∀ χ : C →* ℂˣ, Continuous χ →
-      (fun t : ℝ => ∫ x, f₁ (x, t) * (χ x : ℂ) ∂μ) = fun t : ℝ => ∫ x, f₂ (x, t) * (χ x : ℂ) ∂μ :=
-        by
-    intro χ hχ
-    have hχv : Continuous fun p : C × ℝ => ((χ p.1 : ℂˣ) : ℂ) :=
-      Units.continuous_val.comp (hχ.comp continuous_fst)
-    have hk₁ : Continuous fun p : C × ℝ => f₁ p * ((χ p.1 : ℂˣ) : ℂ) := hf₁.mul hχv
-    have hk₂ : Continuous fun p : C × ℝ => f₂ p * ((χ p.1 : ℂˣ) : ℂ) := hf₂.mul hχv
-    exact LanglandsTunnell.Converse.MellinUniqueness.eq_of_laplace_eq_of_boundedOnStrips _ _
-      (lvqCont μ _ hk₁) (lvqCont μ _ hk₂) c (Λ χ) (hΛ χ hχ) (hb χ hχ)
-      (fun s hs => lvqData μ _ s _ (h₁ χ hχ s hs)) (fun s hs => lvqData μ _ s _ (h₂ χ hχ s hs))
-  have key : ∀ t : ℝ, (fun x => f₁ (x, t) - f₂ (x, t)) = 0 := by
-    intro t
-    have hc₁ : Continuous fun x => f₁ (x, t) := hf₁.comp (Continuous.prodMk_left t)
-    have hc₂ : Continuous fun x => f₂ (x, t) := hf₂.comp (Continuous.prodMk_left t)
-    refine lvqZero μ hsep _ (hc₁.sub hc₂) fun χ hχ => ?_
-    have hχc : Continuous fun x => ((χ x : ℂˣ) : ℂ) := Units.continuous_val.comp hχ
-    have e := congr_fun (main χ hχ) t
-    have i₁ : Integrable (fun x => f₁ (x, t) * ((χ x : ℂˣ) : ℂ)) μ := lvqInt (hc₁.mul hχc)
-    have i₂ : Integrable (fun x => f₂ (x, t) * ((χ x : ℂˣ) : ℂ)) μ := lvqInt (hc₂.mul hχc)
-    simp_rw [sub_mul]
-    rw [integral_sub i₁ i₂, e, sub_self]
-  funext p
-  have := congr_fun (key p.2) p.1
-  simpa [sub_eq_zero] using this
-
 /-- Mellin uniqueness over a compact group, with a strip constant
 allowed to depend on the character. -/
 theorem eq_of_forall_continuous_char_exists_laplace_eq
@@ -298,5 +251,29 @@ theorem eq_of_forall_continuous_char_exists_laplace_eq
   funext p
   have := congr_fun (key p.2) p.1
   simpa [sub_eq_zero] using this
+
+/-- Mellin uniqueness over a compact group: two continuous functions
+with the same character-twisted Laplace transform are equal. -/
+theorem eq_of_forall_continuous_char_laplace_eq
+    (C : Type*) [Group C] [TopologicalSpace C] [CompactSpace C]
+    [MeasurableSpace C] [BorelSpace C] (μ : Measure C) [μ.IsHaarMeasure]
+    (hsep : ∀ x : C, x ≠ 1 → ∃ χ : C →* ℂˣ, Continuous χ ∧ χ x ≠ 1)
+    (f₁ f₂ : C × ℝ → ℂ) (hf₁ : Continuous f₁) (hf₂ : Continuous f₂) (c : ℝ)
+    (Λ : (C →* ℂˣ) → ℂ → ℂ)
+    (hΛ : ∀ χ : C →* ℂˣ, Continuous χ → Differentiable ℂ (Λ χ))
+    (hb : ∀ χ : C →* ℂˣ, Continuous χ → Complex.BoundedOnStrips (Λ χ))
+    (h₁ : ∀ χ : C →* ℂˣ, Continuous χ → ∀ s : ℂ, c < s.re →
+      Integrable (fun p : C × ℝ => f₁ p * ((χ p.1 : ℂˣ) : ℂ) * Complex.exp (s * (p.2 : ℂ))) (μ.prod
+        volume) ∧
+        ∫ p : C × ℝ, f₁ p * ((χ p.1 : ℂˣ) : ℂ) * Complex.exp (s * (p.2 : ℂ)) ∂(μ.prod volume) = Λ χ
+          s)
+    (h₂ : ∀ χ : C →* ℂˣ, Continuous χ → ∀ s : ℂ, s.re < -c →
+      Integrable (fun p : C × ℝ => f₂ p * ((χ p.1 : ℂˣ) : ℂ) * Complex.exp (s * (p.2 : ℂ))) (μ.prod
+        volume) ∧
+        ∫ p : C × ℝ, f₂ p * ((χ p.1 : ℂˣ) : ℂ) * Complex.exp (s * (p.2 : ℂ)) ∂(μ.prod volume) = Λ χ
+          s) :
+    f₁ = f₂ := by
+  exact eq_of_forall_continuous_char_exists_laplace_eq C μ hsep f₁ f₂ hf₁ hf₂ Λ hΛ hb
+    fun χ hχ => ⟨c, h₁ χ hχ, h₂ χ hχ⟩
 
 end LanglandsTunnell.Converse.MellinUniqueness

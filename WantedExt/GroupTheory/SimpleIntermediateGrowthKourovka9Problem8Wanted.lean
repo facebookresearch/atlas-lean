@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.SimpleIntermediateGrowthKourovka9Problem8Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.8 (R. I.
-Grigorchuk). UnsolvedMath record UM-00700543 (`KOU-9.8`), dataset ulamai/UnsolvedMath v1.8.0.
+Grigorchuk). UnsolvedMath record UM-00700543 (`KOU-9.8`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Growth is MathlibExt's `Group.Generators.growth` (size of the word ball of radius `n`) for a finite
 generating family. Intermediate growth: not bounded by a polynomial (`¬ HasPolynomialGrowth`) and
