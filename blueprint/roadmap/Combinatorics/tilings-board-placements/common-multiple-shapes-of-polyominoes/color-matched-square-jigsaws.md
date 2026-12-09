@@ -1,6 +1,6 @@
 # Color-matched square jigsaw tilings
 
-A jigsaw piece is a unit square with a color on each of its four edges. The palette is $C=\{0,1,\ldots,c,\bar 1,\ldots,\bar c\}$. A tiling of a finite polyomino region $R$ by a finite set $S$ of pieces uses as many copies of each type as needed. Each copy may be translated and rotated by any multiple of a quarter-turn, but it may not be reflected (flipped over). At every interior edge the two colors must be $i$ and $\bar i$ for some $1\le i\le c$. Every edge on the boundary of $R$ must have color $0$. In particular, two zeros do not match across an interior edge.
+A jigsaw piece is a unit square with a color on each of its four edges. The palette is $C=\{0,1,\ldots,c,\bar 1,\ldots,\bar c\}$. A tiling of a finite polyomino region $R$ by a finite set $S$ of pieces uses as many copies of each type as needed. Each copy may be translated and rotated by any multiple of a quarter-turn (the proof of Lemma 3 aligns the pieces by rotation); the source does not say whether a piece may be reflected. At every interior edge the two colors must be $i$ and $\bar i$ for some $1\le i\le c$. Every edge on the boundary of $R$ must have color $0$. In particular, two zeros do not match across an interior edge.
 
 The decision problem gives $S$, not $R$: it asks whether *some* nonempty region has such a tiling. The matching rule does not itself require the region to be rectangular.
 
