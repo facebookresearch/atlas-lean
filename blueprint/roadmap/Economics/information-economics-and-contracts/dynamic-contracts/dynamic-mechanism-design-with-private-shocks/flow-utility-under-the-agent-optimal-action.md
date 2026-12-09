@@ -19,27 +19,13 @@ Then $a^*$ is continuously differentiable, $v$ is twice continuously differentia
 - $v$ is strictly increasing in $\theta$: $v_\theta > 0$;
 - $v_{\theta x} \ge 0$ (single crossing in type and decision).
 
-## Proof sketch
+## Expansion
 
-Since $A$ is open, the maximizer satisfies the first-order condition $\tilde u_a(\theta, a^*(\theta, x), x) = 0$. Conversely, by assumption 2 any zero of $a \mapsto \tilde u_a(\theta, a, x)$ is the unique maximizer. The implicit function theorem applied to $\tilde u_a(\theta, a, x) = 0$, whose derivative in $a$ is $\tilde u_{aa} < 0$, gives near each point a continuously differentiable solution, which therefore equals $a^*$. Hence $a^*$ is continuously differentiable, with
-
-$$
-a^*_x = -\frac{\tilde u_{a x}}{\tilde u_{aa}} \ge 0 ,
-$$
-
-evaluated at $(\theta, a^*(\theta, x), x)$. By the chain rule and the first-order condition, $v_\theta = \tilde u_\theta(\theta, a^*, x) > 0$ and $v_x = \tilde u_x(\theta, a^*, x)$; both are continuously differentiable, so $v$ is twice continuously differentiable. Finally
-
-$$
-v_{\theta x} = \tilde u_{\theta x} + \tilde u_{\theta a}\, a^*_x \ge 0 ,
-$$
-
-since both terms are nonnegative by assumptions 3–5.
-
-## Depends on
+Statement prerequisites:
 
 None: the statement introduces every object it uses.
 
-## Proof depends on
+Proof prerequisites:
 
 None: the proof uses only the implicit function theorem and the chain rule.
 

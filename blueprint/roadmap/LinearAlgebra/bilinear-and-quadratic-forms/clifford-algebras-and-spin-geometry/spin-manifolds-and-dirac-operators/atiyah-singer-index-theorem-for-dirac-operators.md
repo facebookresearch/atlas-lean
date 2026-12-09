@@ -29,7 +29,7 @@ A proof via the heat-kernel method establishes the following staged components b
 - [Atiyah–Singer spin Dirac operator and twisted Dirac operators](atiyah-singer-dirac-operator.md)
 - [Essential self-adjointness, discrete spectrum, and Fredholmness of Dirac operators](dirac-operator-essential-self-adjointness-and-fredholm-theory.md)
 - [The A-hat polynomial and A-hat genus from Pontryagin classes](a-hat-genus-from-pontryagin-classes.md)
-- [Chern classes via Chern–Weil theory](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md)
+- [Chern classes via Chern–Weil theory](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md)
 
 ## Proof depends on
 
@@ -37,7 +37,7 @@ A proof via the heat-kernel method establishes the following staged components b
 - [Lichnerowicz vanishing theorem for harmonic spinors](lichnerowicz-harmonic-spinor-vanishing.md)
 - [Essential self-adjointness, discrete spectrum, and Fredholmness of Dirac operators](dirac-operator-essential-self-adjointness-and-fredholm-theory.md)
 - [The A-hat polynomial and A-hat genus from Pontryagin classes](a-hat-genus-from-pontryagin-classes.md)
-- [Chern classes via Chern–Weil theory](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md)
+- [Chern classes via Chern–Weil theory](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md)
 
 ## Sources
 
