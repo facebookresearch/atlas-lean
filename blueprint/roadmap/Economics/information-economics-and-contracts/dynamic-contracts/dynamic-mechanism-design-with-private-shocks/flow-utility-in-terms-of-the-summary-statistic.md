@@ -8,7 +8,7 @@ Let $\Theta$ and $A$ be open intervals and $X$ an open interval of decisions. Le
 4. $f_{aa}\, f_\theta \le f_a\, f_{a\theta}$;
 5. $\tilde u_{\theta x}\, f_a \ge \tilde u_{a x}\, f_\theta$.
 
-Let $D = \{(\theta, y) : y = f(\theta, a) \text{ for some } a \in A\}$. For $(\theta, y) \in D$ let $a(\theta, y)$ be the action with $f(\theta, a(\theta, y)) = y$, which is unique by assumption 1, and let
+Let $D = \{(\theta, y) : y = f(\theta, a) \text{ for some } a \in A\}$. For $(\theta, y) \in D$ let $a(\theta, y) \in A$ be a chosen action with $f(\theta, a(\theta, y)) = y$, and let
 
 $$
 w(\theta, y, x) = \tilde u\big(\theta, a(\theta, y), x\big) .
