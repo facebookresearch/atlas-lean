@@ -26,14 +26,16 @@ Let $d \ge 2$ be an integer and let $\sigma : \mathbb{R} \to \mathbb{R}$ be an a
 
 - [Rectified linear unit](../iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 - [Two-layer ReLU network with bias](../../supervised-learning/two-layer-neural-networks-and-barron-space/two-layer-re-lubias.md)
-- [Deep ReLU approximation of squaring and multiplication](../universal-approximation-and-barron-theory/relu-squaring-and-multiplication-approximation.md)
+- [Deep ReLU sawtooth approximation of squaring](../universal-approximation-and-barron-theory/deep-relu-sawtooth-approximation-of-squaring.md)
+- [Deep ReLU approximation of multiplication](../universal-approximation-and-barron-theory/deep-relu-approximation-of-multiplication.md)
 
 ## Proof depends on
 
 - [Rectified linear unit](../iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 - [Two-layer ReLU network with bias](../../supervised-learning/two-layer-neural-networks-and-barron-space/two-layer-re-lubias.md)
 - [Piece-count bound for univariate ReLU networks](../piece-count-bounds-for-univariate-relu-networks/net-pieces-le.md)
-- [Deep ReLU approximation of squaring and multiplication](../universal-approximation-and-barron-theory/relu-squaring-and-multiplication-approximation.md)
+- [Deep ReLU sawtooth approximation of squaring](../universal-approximation-and-barron-theory/deep-relu-sawtooth-approximation-of-squaring.md)
+- [Deep ReLU approximation of multiplication](../universal-approximation-and-barron-theory/deep-relu-approximation-of-multiplication.md)
 
 ## Expansion
 
