@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.GenealogicalDivergenceIndex
+import Domains.Biology.PopulationGenetics.Coalescent.GenealogicalDivergenceIndex
 
 /-!
 # Tests for genealogical divergence index bounds
@@ -22,7 +22,7 @@ open MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.PopulationGenetics.Coalescent
 open WantedExt.Biology.GenealogicalDivergenceIndexWanted
 
-namespace DomainsTest.Biology.GenealogicalDivergenceIndex
+namespace DomainsTest.Biology.PopulationGenetics.Coalescent.GenealogicalDivergenceIndex
 
 private theorem general_bounds_nontrivial :
     (expMeasure 1).real (Set.Iic (1 : ℝ)) ∈ Set.Icc (0 : ℝ) 1 ∧
@@ -103,4 +103,4 @@ private theorem nomigration_value_nontrivial :
     linarith
   exact ⟨h_surv, h_sing, h_P1, h_gdi, h_P1_gt, h_P1_lt⟩
 
-end DomainsTest.Biology.GenealogicalDivergenceIndex
+end DomainsTest.Biology.PopulationGenetics.Coalescent.GenealogicalDivergenceIndex
