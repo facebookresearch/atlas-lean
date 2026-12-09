@@ -197774,6 +197774,7 @@
 "WantedExt.Physics.closed_cell_shear_flow_and_torsion_constant": "6f8dbe843ad2e2ad",
 "WantedExt.Physics.compactifiedClosedString_tDuality": "f6cd05350ea1c6ae",
 "WantedExt.Physics.complex_velocity_potential": "a5e01f7b0c2c9e44",
+"WantedExt.Physics.compton_gauge_cancellation": "f2f86a4488e2688e",
 "WantedExt.Physics.compton_scattering_energy": "67848dd11e4de7ba",
 "WantedExt.Physics.conservationResidual": "e05368934bf89cd5",
 "WantedExt.Physics.controlLyapunovFunction_definitions": "ef56de3f84d2a11d",
