@@ -11,7 +11,7 @@ $$
 Define the row-sum norm $\alpha := \max_{1 \le i \le d} \sum_{j=1}^d C_{ij}$ and the column-sum norm $\alpha' := \max_{1 \le j \le d} \sum_{i=1}^d C_{ij}$.
 
 1. (Random-scan Gibbs) Let $P_{\mathrm{RS}} = \frac{1}{d} \sum_{i=1}^d P_i$ update a uniformly random coordinate from its full conditional. If $\alpha' < 1$, one step contracts the Hamming $W_1$ metric $d_H(x, y) = \sum_{i=1}^d \mathbf{1}_{x_i \ne y_i}$ by a factor at most $1 - (1 - \alpha') / d$, yielding $t_{\mathrm{mix}}(\varepsilon) \le \lceil \frac{d}{1 - \alpha'} \log(d / \varepsilon) \rceil$ for every $\varepsilon \in (0, 1)$.
-2. (Systematic-scan Gibbs) Let $P_{\mathrm{SS}} = P_1 P_2 \cdots P_d$ update coordinates in fixed order. If $\alpha < 1$, one full sweep contracts the coordinatewise disagreement vector $u \in [0, 1]^d$ in $\ell_\infty$ norm by at most $\alpha$; for $\alpha = 0$ one sweep mixes exactly ($t_{\mathrm{mix}}^{\mathrm{SS}}(\varepsilon) \le 1$), and for $\alpha \in (0, 1)$, $t_{\mathrm{mix}}^{\mathrm{SS}}(\varepsilon) \le \max\bigl(1, \lceil \frac{\log(d / \varepsilon)}{\log(1/\alpha)} \rceil\bigr)$ sweeps.
+2. (Systematic-scan Gibbs) Let $P_{\mathrm{SS}} = P_1 P_2 \cdots P_d$ update coordinates in fixed order. If $\alpha < 1$, one full sweep contracts the coordinatewise disagreement vector $u \in [0, 1]^d$ in $\ell_\infty$ norm by at most $\alpha$, and $t_{\mathrm{mix}}^{\mathrm{SS}}(\varepsilon) \le \lceil \frac{1}{1 - \alpha} \log(d / \varepsilon) \rceil$ sweeps for every $\varepsilon \in (0, 1)$.
 
 ## Proof sketch
 
@@ -24,6 +24,7 @@ Couple two chains at each single-site update $P_i$ using the maximal coupling of
 - [Dobrushin interdependence matrix and contraction constant](../../../../../StatisticalMechanics/ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/dobrushin-interdependence-matrix.md)
 - [Bubley-Dyer path coupling theorem](../../../mixing-time-bounds/coupling-and-total-variation-mixing/path-coupling-theorem.md)
 - [Maximal couplings realize statistical distance](../../../../foundations/statistical-distance-and-couplings/maximal-coupling-theorem.md)
+- [Wasserstein distance of order $p$](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 
 ## Proof depends on
 
