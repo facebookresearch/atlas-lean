@@ -5,7 +5,7 @@ Let $F$ be a holomorphic germ at $0$ with nonnegative real Taylor coefficients $
 
 ## Expansion
 
-For finite Taylor radius $r$, any representative reaching past $r$ agrees with the Taylor sum on the component of the overlap containing $[0,r)$. A small disc about $r$ meets that component on the interval to the left of $r$; its intersection with $|z|<r$ is connected, so the representative would give immediate continuation across $r$. This is excluded by Pringsheim's theorem. The entire case follows from the Taylor sum itself. The disc continuation theorem identifies its supremum $d$ with the same Taylor radius $r$, so $d_+=r=d$; use its root-limsup formula without repeating the coefficient argument. The overlap step needs the same proved planar identity principle as the circle-boundary theorem: attach a Mathlib-credited prerequisite for [`AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Uniqueness.lean#L224) before closing this expansion.
+Prerequisite still to attach: a Mathlib-credited page for the identity principle [`AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Uniqueness.lean#L224).
 
 ## Proof depends on
 
