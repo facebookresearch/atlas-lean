@@ -76,7 +76,8 @@ noncomputable def finalSusceptibles (S₀ : ℝ) (Jinf : ℝ≥0∞) : ℝ :=
 
 /-- The basic reproduction number without resistance,
 $\mathcal R_0 = S_0 \int_0^\infty P(a) \kappa(a)\,da$, as a value in $[0, \infty]$: negative values
-of $S_0$ and of $P(a) \kappa(a)$ count as $0$, and it is infinite when the integral diverges. -/
+of $S_0$ and of $P(a) \kappa(a)$ count as $0$, and it is infinite when $S_0 > 0$ and the integral
+diverges. -/
 noncomputable def basicReproductionNumber (S₀ : ℝ) (P κ : ℝ → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal S₀ * ∫⁻ a in Ici 0, ENNReal.ofReal (P a * κ a)
 
