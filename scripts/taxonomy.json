@@ -2268,6 +2268,7 @@
   "WantedExt/Economics/PositiveHomogeneousUnbiasedEstimatorWanted": {"to": "Economics/econometric-theory", "title": "Inference under moment inequalities"},
   "WantedExt/Economics/ProfessionalManagerWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
   "WantedExt/Economics/UtilityImprovingConsumptionWanted": {"to": "Economics/labor-and-distribution", "title": "Persistent inequality with missing credit markets"},
+  "WantedExt/Economics/VariableInputOutputMultiplierWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/GameTheory/AlphaMaximinShareWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},
   "WantedExt/GameTheory/ApprovalCommitteePriceableWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
   "WantedExt/GameTheory/BayesianSmoothnessWanted": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},

@@ -49,14 +49,6 @@ Let $J$ be an open interval of technologies containing $1$ on which the maximum 
 
     ∎
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. R. Baqaee and E. Farhi, "The macroeconomic impact of microeconomic shocks: beyond Hulten's theorem", *Econometrica* 87(4):1155–1203, 2019, <https://doi.org/10.3982/ECTA15202>: Section 3.2, the roundabout economy, equation (7) and Proposition 6 (variable IO multiplier). The source's economy is competitive. This page works with the efficient allocation, which the source identifies with the equilibrium because the economy is efficient. Here $\xi = y/c$, the ratio of sales to GDP, as in Definition 2. Locators are to NBER Working Paper 23145, revised September 2018, pp. 20–21.
