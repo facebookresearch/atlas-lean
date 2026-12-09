@@ -12,7 +12,7 @@ plane subgraphs. The saving guaranteed by this bound is $n/2^{C\sqrt{\log_2 n}}$
 
 ## Proof depends on
 
-Combine the existence of a crossing family of size at least $n/2^{C\sqrt{\log_2 n}}$ with [the plane-tree partition from a crossing family](plane-tree-partition-from-crossing-family.md). The latter bound is decreasing in the crossing family's size, so use the guaranteed lower bound for that size to obtain the stated upper bound.
+Combine the existence of a crossing family of size at least $n/2^{C\sqrt{\log_2 n}}$ with [the plane-tree partition from a crossing family](plane-tree-partitions-from-crossing-families/crossing-family-plane-tree-partition.md). The latter bound is decreasing in the crossing family's size, so use the guaranteed lower bound for that size to obtain the stated upper bound.
 
 ## Expansion
 
