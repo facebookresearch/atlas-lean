@@ -6,19 +6,7 @@ $$
 |DE| + |EF| + |FD| \le |XY| + |YZ| + |ZX|.
 $$
 
-So among all triangles inscribed in an acute triangle, with one vertex on each side, the orthic triangle has the least perimeter. The segments are closed, so degenerate inscribed triangles with a vertex at a corner are allowed; the inequality covers them too. For a right or obtuse angle at $A$, Johnson notes that the degenerate triangle with vertices $D$, $A$, $A$, the pedal triangle of $A$, has a smaller perimeter than any inscribed triangle with vertices inside the sides (§264). For a right angle at $A$ that triangle is the orthic triangle, since $E = F = A$; for an obtuse angle the feet from $B$ and $C$ leave the closed sides, so the orthic triangle is not inscribed.
-
-## Proof sketch
-
-A reflection proof reflects $X$ in the lines $AB$ and $AC$. The broken line from the reflection in $AC$ through $Y$ and $Z$ to the reflection in $AB$ has length $|XY| + |YZ| + |ZX|$. Its endpoints are $2|AX|\sin\angle BAC \ge 2|AD|\sin\angle BAC$ apart, since $D$ is the nearest point of the line $BC$ to $A$. For $X = D$, $Y = E$ and $Z = F$, the bisector property makes the unfolded path straight, so this lower bound is the perimeter of the orthic triangle.
-
-## Depends on
-
-None among the graph's pages: the statement uses only the feet of the altitudes and segments of the sides, defined in its opening.
-
-## Proof depends on
-
-- [The orthocenter of an acute triangle is the incenter of its orthic triangle](orthocenter-is-incenter-of-orthic-triangle.md)
+So among all triangles inscribed in an acute triangle, with one vertex on each side, the orthic triangle has the least perimeter. The segments are closed, so degenerate inscribed triangles with a vertex at a corner are allowed; the inequality covers them too. For a right or obtuse angle at $A$, Johnson notes that the degenerate triangle with vertices $D$, $A$, $A$, the pedal triangle of $A$, has a smaller perimeter than any inscribed triangle with vertices inside the sides (§264).
 
 ## Sources
 
