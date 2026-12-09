@@ -20,20 +20,19 @@ import Mathlib.Tactic.Ring
 /-!
 # Multi-register determinization (`NRA ∩ co-NRA = DRA`) for nested equality atoms
 
-Section 9 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021) conjectures that Theorem 1 (`NRA ∩ co-NRA =
-DRA` for multi-register nondeterministic automata without guessing) extends from equality atoms to
-oligomorphic `ω`-stable atoms, such as the nested equality atoms `(ℕ², =₁, =)` of Section 2.
+This module proves a restricted case (nested equality atoms `(Atom₁ × Atom₂, =₁, =)`) of the
+deterministic-collapse question `NRA ∩ co-NRA = DRA` for multi-register nondeterministic automata
+without guessing, related to Klin, Lasota and Toruńczyk (FoSSaCS 2021), as a partial result.
 
 Combining the two-sorted imaginary support system `dclSystem_nestedEq` (`NestedEqualitySplits`),
 the abstract `DclSystem` split bounds (`ImaginarySplits`), and homogeneous bounded-subsupport
-Myhill–Nerode synthesis (`HomogeneousSynthesis`, `NestedEqualitySynthesis`), this module confirms
-that conjecture for nested equality atoms, both qualitatively and with explicit elementary register
-and control-state bounds:
+Myhill–Nerode synthesis (`HomogeneousSynthesis`, `NestedEqualitySynthesis`), this module proves
+that case both qualitatively and with explicit elementary register and control-state bounds:
 
 * `hasAtMostOrbits_nerodeClass_of_complementary_nras_nestedEq`: explicit elementary orbit bound
   `nestedNerodeOrbitBound` and real pair-support bound on every Myhill–Nerode class of `L` when `L`
   and `Lᶜ` are recognized by arbitrary multi-register NRAs over `(Atom₁ × Atom₂, =₁, =)`.
-* `nra_and_coNra_imp_dra_nestedEq`, `nra_and_coNra_imp_dra_nestedEq_nat`: **Section 9 Conjecture
+* `nra_and_coNra_imp_dra_nestedEq`, `nra_and_coNra_imp_dra_nestedEq_nat`: **`NRA ∩ co-NRA ⊆ DRA`
   for nested equality atoms** — if a data language `L` and its complement `Lᶜ` are recognized by
   nondeterministic register automata (with arbitrary register counts, without guessing) over
   `(Atom₁ × Atom₂, =₁, =)` (with `Atom₁`, `Atom₂` infinite and `S` finite), then both `L` and `Lᶜ`
@@ -44,8 +43,7 @@ and control-state bounds:
 ## References
 
 * B. Klin, S. Lasota, and S. Toruńczyk, *Nondeterministic and co-Nondeterministic Implies
-  Deterministic, for Data Languages*, FoSSaCS 2021, Sections 2, 5, 6, and 9, Theorem 1 and
-  Section 9 Conjecture.
+  Deterministic, for Data Languages*, FoSSaCS 2021.
 -/
 
 @[expose] public section
@@ -284,11 +282,12 @@ theorem orbitFinite_nerodeClass_of_complementary_nras_nestedEq
   obtain ⟨hL, hOrb, -⟩ := hasAtMostOrbits_nerodeClass_of_complementary_nras_nestedEq A B hAL hBL
   refine ⟨hL, (orbitFinite_iff_exists_hasAtMostOrbits fun _ => Set.smul_set_univ).mpr ⟨_, hOrb⟩⟩
 
-/-! ### Section 9 Conjecture for nested equality atoms -/
+/-! ### `NRA ∩ co-NRA ⊆ DRA` for nested equality atoms -/
 
-/-- **Section 9 Conjecture for nested equality atoms `(Atom₁ × Atom₂, =₁, =)`** (confirming the
-conjecture of Klin, Lasota, and Toruńczyk, FoSSaCS 2021, Section 9, for nested equality atoms):
-when `Atom₁` and `Atom₂` are infinite and the label set `S` is finite, if a data language `L` and
+/-- **`NRA ∩ co-NRA ⊆ DRA` for nested equality atoms `(Atom₁ × Atom₂, =₁, =)`.** This partial
+result is a restricted case (nested equality atoms) of the deterministic-collapse question
+`NRA ∩ co-NRA = DRA` for register automata, related to Klin, Lasota and Toruńczyk (FoSSaCS 2021).
+When `Atom₁` and `Atom₂` are infinite and the label set `S` is finite, if a data language `L` and
 its complement `Lᶜ` are both recognized by nondeterministic register automata (with arbitrary
 numbers of registers, without guessing), then both `L` and `Lᶜ` are recognized by syntactic
 deterministic register automata. -/
@@ -306,8 +305,7 @@ theorem nra_and_coNra_imp_dra_nestedEq
     (draRecognizable_iff_orbitFinite_nerodeClass_nestedEq hEqv).mpr hOF
   exact ⟨hDRA, hDRA.compl⟩
 
-/-- **`DRA = NRA ∩ co-NRA` over nested equality atoms `(Atom₁ × Atom₂, =₁, =)`** (the Section 9
-Conjecture of Klin, Lasota, and Toruńczyk, FoSSaCS 2021, for nested equality atoms): when `Atom₁`
+/-- **`DRA = NRA ∩ co-NRA` over nested equality atoms `(Atom₁ × Atom₂, =₁, =)`:** when `Atom₁`
 and `Atom₂` are infinite and `S` is finite, a data language `L` is recognized by a syntactic
 deterministic register automaton if and only if both `L` and `Lᶜ` are recognized by
 nondeterministic register automata (with arbitrary numbers of registers, without guessing). -/
@@ -320,10 +318,10 @@ theorem draRecognizable_iff_nra_and_coNra_nestedEq
   ⟨fun h => ⟨h.toNRA, h.compl.toNRA⟩,
     fun ⟨hL, hLc⟩ => (nra_and_coNra_imp_dra_nestedEq hL hLc).1⟩
 
-/-- **Section 9 Conjecture for `(ℕ × ℕ, =₁, =)`** (Klin, Lasota, and Toruńczyk, FoSSaCS 2021,
-Sections 2 and 9): for a finite label set `S`, if `L` and `Lᶜ` are recognized by nondeterministic
-register automata over `(ℕ × ℕ, =₁, =)` (arbitrary register counts, without guessing), then both
-`L` and `Lᶜ` are recognized by syntactic deterministic register automata. -/
+/-- **`NRA ∩ co-NRA ⊆ DRA` for `(ℕ × ℕ, =₁, =)`:** for a finite label set `S`, if `L` and `Lᶜ` are
+recognized by nondeterministic register automata over `(ℕ × ℕ, =₁, =)` (arbitrary register counts,
+without guessing), then both `L` and `Lᶜ` are recognized by syntactic deterministic register
+automata. -/
 theorem nra_and_coNra_imp_dra_nestedEq_nat
     {S : Type*} [Finite S] {L : Language (S × (ℕ × ℕ))}
     (hL : IsNRARecognizable (nestedEqStructure ℕ ℕ) L)
