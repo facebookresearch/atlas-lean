@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.EarthScience.WaterEquivalentDepthWanted
+public import Domains.EarthScience.WaterEquivalentDepth
 
 /-! # Measuring surface balance at a stake -/
 

@@ -1,24 +1,14 @@
 # Measuring surface balance at a stake
 
-**Definition (point surface balance).** Over one stated interval, the surface balance at a point is `$b=c+a$` in metres water equivalent, where `$c\geq0$` is surface accumulation and `$a\leq0$` is signed surface ablation. All scalar quantities are real numbers. For a single material added or removed, the stake estimate is
+**Definition (point surface balance).** Over one stated interval, the surface balance at a point is $b=c+a$ in metres water equivalent, where $c\geq0$ is surface accumulation and $a\leq0$ is signed surface ablation. All scalar quantities are real numbers. For a single material added or removed, the stake estimate is
 
 $$
 \widehat b=\frac{\rho}{\rho_w}(d_0-d_1).
 $$
 
-This uses the water-equivalent conversion applied algebraically to the signed thickness change `$d_0-d_1$`, including negative changes for material removal.
+This uses the water-equivalent conversion applied algebraically to the signed thickness change $d_0-d_1$, including negative changes for material removal.
 
-Here `$d_0,d_1$` are corrected vertical distances in metres measured down from the same stable stake top to the initial and final surfaces; their difference must be corrected for any settling below the initial surface or slippage of the stake. Using upward vertical elevations `$z_{\mathrm{top}},z_0,z_1$` in metres in a common datum, the same stable stake top has elevation `$z_{\mathrm{top}}$`, and the corrected distances satisfy `$d_0=z_{\mathrm{top}}-z_0$` and `$d_1=z_{\mathrm{top}}-z_1$`. The equations take already corrected elevations and distances as inputs; they do not specify the correction procedure. The changed material has positive mean bulk density `$\rho>0$` in kg/m³, and `$\rho_w=1000$` kg/m³.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Snow, firn, ice and water equivalent](layer-water-equivalent.md)
-
-Proof prerequisites:
-
-- [Snow, firn, ice and water equivalent](layer-water-equivalent.md)
+Here $d_0,d_1$ are corrected vertical distances in metres measured down from the same stable stake top to the initial and final surfaces; their difference must be corrected for any settling below the initial surface or slippage of the stake. Using upward vertical elevations $z_{\mathrm{top}},z_0,z_1$ in metres in a common datum, the same stable stake top has elevation $z_{\mathrm{top}}$, and the corrected distances satisfy $d_0=z_{\mathrm{top}}-z_0$ and $d_1=z_{\mathrm{top}}-z_1$. The equations take already corrected elevations and distances as inputs; they do not specify the correction procedure. The changed material has positive mean bulk density $\rho>0$ in kg/m³, and $\rho_w=1000$ kg/m³.
 
 ## Sources
 
