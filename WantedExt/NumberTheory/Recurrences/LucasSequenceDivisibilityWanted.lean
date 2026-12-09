@@ -35,6 +35,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsStr
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasPseudoprimeNatAbsLucasUTwoMulDiv
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasRankOfAppearanceProperties
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUPseudoprimeCandidatesJacobiSym
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUTwoMulDivIsLucasPseudoprimeOfQEqOneOrNegOne
 
 /-! # Divisibility and parity lemmas for Lucas sequences
 
@@ -432,26 +433,6 @@ public theorem_wanted lucasU_strong_frobenius_of_q_eq_one_or_neg_one
         (Odd L.p ∨ (Even L.p ∧ L.q = -1)) →
           IsStrongLucasPseudoprime L (lucasU L m).natAbs ∧
             IsLucasFrobeniusPseudoprime L (lucasU L m).natAbs)
-
-/-- **$|U_{2m}/P|$ is a Lucas pseudoprime when $Q = \pm 1$.** Let $P$ and $Q$ be integers with
-$Q = 1$ or $Q = -1$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U_n$ be the Lucas
-sequence $U(P, Q)$, and let $D = P^2 - 4Q$. Let $m \ge 5$ be either an odd prime or a Lucas
-pseudoprime for $(P, Q)$, with $\gcd(m, PD) = 1$ and with $3 \nmid m$ if $P$ is odd, and put
-$N_2 = U_{2m}/P$. Then $D > 0$, $\gcd(N_2, PD) = 1$, and $3 \nmid N_2$ if $P$ is odd; and if $P$
-is odd, or $P$ is even and $Q = -1$, then $|N_2|$ is a Lucas pseudoprime for $(P, Q)$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 6.6 (`integers-2025-A107-thm-6-6`). -/
-public theorem_wanted lucasU_two_mul_div_isLucasPseudoprime_of_q_eq_one_or_neg_one
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1)
-    (m : ℕ)
-    (hm5 : 5 ≤ m) (hm : (m.Prime ∧ Odd m) ∨ IsLucasPseudoprime L m)
-    (hmD : Int.gcd m (L.p * (L.p ^ 2 - 4 * L.q)) = 1) (h3 : Odd L.p → ¬ 3 ∣ m) :
-    0 < L.p ^ 2 - 4 * L.q ∧
-      Int.gcd (lucasU L (2 * m) / L.p) (L.p * (L.p ^ 2 - 4 * L.q)) = 1 ∧
-      (Odd L.p → ¬ 3 ∣ lucasU L (2 * m) / L.p) ∧
-      (Odd L.p ∨ (Even L.p ∧ L.q = -1) →
-        IsLucasPseudoprime L (lucasU L (2 * m) / L.p).natAbs)
 
 /-- **Frobenius criterion for Lucas pseudoprimes that are not strong.** Let $U$ be the Lucas
 sequence with parameters $P$ and $Q$, where $Q = 1$ or $Q = -1$, and let $D = P^2 - 4Q$. Let $N$

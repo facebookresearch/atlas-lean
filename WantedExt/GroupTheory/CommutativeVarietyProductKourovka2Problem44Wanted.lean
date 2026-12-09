@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.FreeGroup.Basic
 public import Mathlib.GroupTheory.QuotientGroup.Defs
-public import WantedExt.Algebra.VarietyIdentitiesShared
+public import MathlibExt.Algebra.VarietyIdentitiesSharedDefs
 
 @[expose] public section
 
@@ -33,10 +33,10 @@ Mal'cev). UnsolvedMath record UM-00700117 (`KOU-2.44`), dataset ulamai/UnsolvedM
 CC BY 4.0.
 
 Varieties are given by sets of laws `L ⊆ FreeGroup ℕ` and compared as classes of groups in `Type`
-(`InVariety`, shared in `WantedExt.Algebra.VarietyIdentitiesShared`); the product `𝔄𝔅` is the class
-of groups with a normal subgroup in `𝔄` and quotient in `𝔅`. An infinite lattice of subvarieties
-means `n` pairwise distinct subvarieties for every `n`; commutativity means `(𝔄𝔅) ∩ 𝔐 = (𝔅𝔄) ∩ 𝔐`
-for all subvarieties `𝔄`, `𝔅`.
+(`InVariety`, shared in `MathlibExt.Algebra.VarietyIdentitiesSharedDefs`); the product `𝔄𝔅` is the
+class of groups with a normal subgroup in `𝔄` and quotient in `𝔅`. An infinite lattice of
+subvarieties means `n` pairwise distinct subvarieties for every `n`; commutativity means
+`(𝔄𝔅) ∩ 𝔐 = (𝔅𝔄) ∩ 𝔐` for all subvarieties `𝔄`, `𝔅`.
 -/
 
 open MathlibExt.Algebra.VarietyIdentitiesShared
