@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 ## Main results
 
-`Domains.Biology.PoissonLinearChain.meanField_iff_stageChain` relates Poisson
+`Domains.Biology.Epidemiology.PoissonLinearChainTrick.meanField_iff_stageChain` relates Poisson
 stage kernels, mean-field integral equations, stage trajectories and exponential downstream
 survival for nonnegative locally integrable rates and inflows.
 
@@ -36,7 +36,7 @@ Definition 1; Section 3.3, Corollary 1.
 
 @[expose] public section
 
-namespace Domains.Biology.PoissonLinearChain
+namespace Domains.Biology.Epidemiology.PoissonLinearChainTrick
 
 open MeasureTheory
 open scoped BigOperators
@@ -668,4 +668,4 @@ public theorem meanField_iff_stageChain
   · intro μ _ hμInt hSY z hz
     exact downstream_iff_ode r IX IY SY k x₀ y₀ y μ hk hrInt hIYInt hμInt hSY z hz
 
-end Domains.Biology.PoissonLinearChain
+end Domains.Biology.Epidemiology.PoissonLinearChainTrick
