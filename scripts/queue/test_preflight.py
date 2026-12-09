@@ -727,7 +727,8 @@ class CheckCodeTests(unittest.TestCase):
                      "scripts/requirements-inventory.txt", "requirements.txt", "pyproject.toml", "poetry.lock",
                      "scripts/bump/pinned_deps.json", "scripts/suite.json", "policies/a.json", "lean-toolchain",
                      "scripts/queue/fixtures/preflight/github_6650.json", "tools/lint", "v1/Atlas/targets.yaml",
-                     "blueprint/migrations/AlgebraNotes.json", "config/checks.list", "Makefile", "hooks/card_pages.py",
+                     "blueprint/migrations/AlgebraNotes.json", "config/checks.list", "Makefile",
+                     "website/hooks/card_pages.py",
                      "provenance/sync.py", "blueprint/roadmap/run.sh", "provenance/check.awk", "scripts/card-moves.d/0002",
                      "blueprint/links/rules.cfg", "provenance/limits.txt", "provenance/record.schema.json",
                      "blueprint/links/schema.json", "provenance/limits.json", "blueprint/links/_defaults.json",
@@ -747,7 +748,7 @@ class CheckCodeTests(unittest.TestCase):
         for path in ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl",
                      "provenance/formal-math-sync.json", "provenance/formal-math-sync.d/MathlibExt/Analysis.json",
                      "blueprint/links/Analysis.jsonl", "blueprint/roadmap/A/README.md",
-                     "README.md", "docs/BUMPS.md", "MathlibExt/X.lean", "docs/teaching/examples/X.lean",
+                     "README.md", "docs/version-bumps.md", "MathlibExt/X.lean", "docs/teaching/examples/X.lean",
                      "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE",
                      "provenance/x/source/MathlibExt/A.txt", "provenance/fa/cstar/files-01.jsonl",
                      "provenance/fa/cstar/environment.json",
@@ -3776,9 +3777,29 @@ class EvaluateTests(unittest.TestCase):
         facts = ready_facts()
         facts["reviews"]["codex"] = None
         facts["reviews"]["codex_latest"] = {"state": "APPROVED", "commit": "9" * 40}
-        self.assertIn("@codex", self.failed(facts)["codex"]["next"])
+        self.assertIn("codex-review-retired", self.failed(facts)["codex"]["next"])
         self.assertIn("ask a maintainer", self.failed(dict(facts, fork=True))["codex"]["next"])
+        # Codex review is retired: a missing verdict alone leaves a hand check, and --enqueue refuses it.
+        result = preflight.evaluate(facts, NOW)
+        self.assertEqual(result["verdict"], "NOT READY")
+        self.assertTrue(result["next"].startswith("only hand checks remain"))
+        self.assertIn("stands in for Codex's review", result["next"])
+        self.assertEqual(preflight.enqueue(enqueue_github(), result)["ok"], False)
+        # A Codex change request still blocks: on an earlier head until dismissed, and at the head.
+        facts["reviews"]["codex_latest"] = {"state": "CHANGES_REQUESTED", "commit": "9" * 40}
+        failed = self.failed(facts)["codex"]
+        self.assertIn("an earlier head", failed["detail"])
+        self.assertFalse(failed["hand_check"])
+        self.assertFalse(preflight.evaluate(facts, NOW)["next"].startswith("only hand checks remain"))
+        facts["reviews"]["codex_latest"] = {"state": "DISMISSED", "commit": "9" * 40}
+        self.assertTrue(self.failed(facts)["codex"]["hand_check"])  # dismissed: only the missing verdict is left
+        facts["reviews"]["codex"] = {"state": "DISMISSED", "commit": facts["head"], "submitted_at": "x"}
+        facts["reviews"]["codex_latest"] = facts["reviews"]["codex"]
+        failed = self.failed(facts)["codex"]
+        self.assertIn("was dismissed", failed["detail"])
+        self.assertFalse(failed["hand_check"])
         facts["reviews"]["codex"] = {"state": "CHANGES_REQUESTED", "commit": facts["head"], "submitted_at": "x"}
+        facts["reviews"]["codex_latest"] = facts["reviews"]["codex"]
         self.assertIn("Codex's findings", self.failed(facts)["codex"]["next"])
         facts = ready_facts()
         facts["reviews"]["codex"]["attested_by"] = None
@@ -3918,7 +3939,7 @@ class EvaluateTests(unittest.TestCase):
         result = preflight.evaluate(ready_facts(files=files, changed_files=80), NOW)
         self.assertTrue(result["ready"])
         text = "\n".join(result["warnings"])
-        for needle in ("about 1,900 modules", "minutes to build", "80 files", "docs/BUMPS.md", "quiet hour",
+        for needle in ("about 1,900 modules", "minutes to build", "80 files", "docs/version-bumps.md", "quiet hour",
                        "its own workflows"):
             self.assertIn(needle, text)
         self.assertIn("quiet hour", result["next"])

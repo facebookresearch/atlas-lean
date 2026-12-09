@@ -6,7 +6,7 @@
 - [Kourovka Problem 1.38 (N⁰-groups and Ñ-groups)](n-zero-group-is-ntilde-group.md)
 - [Normal systems from descending sequences](of-antitone.md)
 - [Maximal subgroups of an `Ñ`-group are normal](normal-of-is-coatom.md)
-- [N⁰-groups that are not Ñ-groups](n-zero-group-is-ntilde-group-refuted.md)
+- [Negation of Kourovka 1.38 on `N⁰`-groups being `Ñ`-groups, as a statement](n-zero-group-is-ntilde-group-refuted.md)
 - [RN-groups](is-rngroup.md)
 - [R̃N-groups](is-rntilde-group.md)
 - [Kourovka Problem 8.17 (normal subgroups of R̃N-groups)](rn-tilde-closed-under-normal-subgroups.md)

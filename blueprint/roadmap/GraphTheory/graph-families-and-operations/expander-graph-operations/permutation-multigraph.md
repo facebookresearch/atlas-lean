@@ -5,7 +5,7 @@ Given a finite set $V$ and a finite family of permutations $\sigma_k$ of $V$, $k
 ## Depends on
 
 - [Rotation map of a regular multigraph](../zig-zag-product-and-explicit-expanders/rotation-map.md)
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Crossing Darts](boundary-darts.md)
 
 ## Sources
 

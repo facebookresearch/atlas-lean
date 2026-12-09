@@ -1,7 +1,8 @@
 # Labeled bond percolation
 
 - [Critical norm limit and nonuniqueness for prescribed Cayley generators](cayley-norm-limit-and-nonuniqueness.md)
-- [Operator boundedness and a nonuniqueness gap for arbitrary Cayley generators](cayley-operator-boundedness-and-gap.md)
+- [Critical two-point operator boundedness for prescribed Cayley generators](cayley-critical-two-point-boundedness.md)
+- [The nonuniqueness gap for prescribed Cayley generators](cayley-nonuniqueness-gap-for-prescribed-generators.md)
 - [Mean-field tails and two-point decay on nonamenable bond graphs](critical-mean-field-laws.md)
 - [No infinite critical bond or site cluster on the cubic lattice](no-critical-clusters-cubic-lattice.md)
 - [Absence of infinite critical clusters on quasi-transitive bond graphs](no-critical-infinite-cluster.md)
@@ -9,3 +10,4 @@
 
 - [Cubic bond and site percolation and their origin thresholds](cubic-bond-and-site-laws.md)
 - [Independent bonds with separate edge labels](labelled-independent-bond-law.md)
+- [Independent bond percolation with separate edge labels](independent-bond-percolation-with-edge-labels/README.md)
