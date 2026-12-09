@@ -186,7 +186,9 @@ def basePullbackIdentityInv (e : FramedSquareZeroExtension S M) :
     Hom (e.reframe (basePullbackIdentityCoefficient M).symm.toLinearEquiv)
       (e.basePullback (𝟙 S)) where
   hom := e.basePullbackLift (𝟙 S) (𝟙 e.E) e.proj
-    (by rw [Category.id_comp, Category.comp_id])
+    (by
+      change @Eq (e.E ⟶ S) ((𝟙 e.E) ≫ e.proj) (e.proj ≫ (𝟙 S))
+      rw [Category.id_comp, Category.comp_id])
   comm := e.basePullbackLift_proj (𝟙 S) _ _ _
   frame x hx := by
     change e.kerIso ⟨x.val, _⟩ = e.kerIso x
