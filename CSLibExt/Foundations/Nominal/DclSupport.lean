@@ -324,8 +324,9 @@ theorem exists_closed_support (sys : DclSystem G Imag) (x : X) :
   exact ⟨(sys.closure S).card, sys.closure S, sys.isClosed_closure S, rfl,
     (sys.supports_closure_iff).mpr hS⟩
 
-/-- **Least `dcl`-closed support.** Every element `x` of a `DclNominalSet` has a unique minimum
-`dcl`-closed finite support in `Imag`. -/
+/-- A `dcl`-closed support of `x` of minimum cardinality: a `dcl`-closed finite subset of `Imag`
+supporting `x`, chosen with `Nat.find`; `dclSupp_subset_of_isClosed` shows it is contained in
+every `dcl`-closed finite support of `x`. -/
 noncomputable def dclSupp (sys : DclSystem G Imag) (x : X) : Finset Imag := by
   classical
   exact (Nat.find_spec (sys.exists_closed_support x)).choose
@@ -393,7 +394,8 @@ theorem smul_eq_of_eqOn_dclSupp (sys : DclSystem G Imag) {g₁ g₂ : G} {x : X}
 
 /-! ### Relative least supports over `dcl`-closed constants -/
 
-/-- Least relative imaginary support of `x` over `C`, defined as `sys.dclSupp x \ C`. -/
+/-- The relative imaginary support of `x` over `C`: `sys.dclSupp x \ C`. It supports `x` under
+`dclFixing G C` (`dclSuppOver_supports`). -/
 noncomputable def dclSuppOver (sys : DclSystem G Imag) (C : Finset Imag) (x : X) : Finset Imag :=
   sys.dclSupp x \ C
 
@@ -481,9 +483,10 @@ theorem dclSuppOver_interInvariant_subset (sys : DclSystem G Imag) {C : Finset I
 /-! ### Lemma 2: Adding constants to a `DclSystem` -/
 
 /-- **Lemma 2 over `DclSystem`** (generalizing Klin, Lasota, and Toruńczyk, FoSSaCS 2021, Lemma 2):
-for `dcl`-closed constant sets `C` and `C ∪ T`, any `dclFixing G C`-invariant set `K` with at most
-`l` orbits under `dclFixing G C` and relative dimension at most `d` over `C` has at most
-`l * (T.card + 1) ^ d` orbits under `dclFixing G (C ∪ T)`. -/
+for a `DclNominalSet` `X` over `(G, Imag)` with `[DecidableEq Imag]` and `dcl`-closed sets `C` and
+`C ∪ T`, any `dclFixing G C`-invariant set `K ⊆ X` with at most `l` orbits under `dclFixing G C`
+and `(sys.dclSuppOver C x).card ≤ d` for all `x ∈ K` has at most `l * (T.card + 1) ^ d` orbits
+under `dclFixing G (C ∪ T)`. -/
 theorem hasAtMostOrbits_add_constants (sys : DclSystem G Imag) {C : Finset Imag}
     (T : Finset Imag) (hC : sys.IsClosed C) (hCT : sys.IsClosed (C ∪ T))
     {K : Set X} {l d : ℕ}
