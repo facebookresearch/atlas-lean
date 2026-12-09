@@ -29,7 +29,7 @@ namespace MathlibExt.Topology.ClosedSubgroupSpaceNonDyadicKourovka9Problem49Want
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.49 (I. V.
 Protasov, Yu. V. Tsybenko). UnsolvedMath record UM-00700582 (`KOU-9.49`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reading. `G` is a Hausdorff compact group; its weight is the least cardinality of a base, so weight
 `> ω₂` means that every base has more than `ℵ₂` members. The `E`-topology is the 8.63 module's
@@ -40,7 +40,7 @@ covers the groups for which a source states the theorem: profinite (for compact 
 disconnected) or abelian groups (Protasov's survey, Theorem 1.5; Tsybenko's main theorem, for
 compact abelian groups, is that the space is dyadic iff the weight is less than `ℵ₂`, zbMATH Zbl
 0617.22006). The Archive's "Yes" for every compact group rests on the same paper, whose zbMATH
-reviewer notes that the main result extends to all compact groups; that general form is not stated
+review notes that the main result extends to all compact groups; that general form is not stated
 here.
 -/
 

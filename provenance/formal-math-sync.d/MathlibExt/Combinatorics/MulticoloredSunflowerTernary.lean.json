@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/MulticoloredSunflowerTernary.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c8f54380a7dc3d4fbd3246cccab4ef7f98fa893769d3c3846f3229d31dbbcd1c", "rationale": "Moved from WantedExt/Combinatorics/MulticoloredSunflowerTernaryOWR12177Problem010Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/MulticoloredSunflowerTernaryOWR12177Problem010Wanted.lean that Formal-Math does not have yet (its backport is still owed). ATLAS-side docstring edit not in formal-math: the theorem docstring quotes the posed statement and its sources, and labels our own readings. Also: derivations are kept out of the docstring. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: a dated status line records that the Lean statement is proved in this library."}
+  ]
+}
