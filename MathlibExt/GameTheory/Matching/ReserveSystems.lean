@@ -12,8 +12,9 @@ public import MathlibExt.Order.StrictTotalOrder
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Set.Defs
-import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Finset.Card
+import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Order.WellFounded
 
 /-!
 # Reserve systems and cutoff equilibria
@@ -50,42 +51,51 @@ abbrev PriorityOrder (α : Type*) := MathlibExt.Order.StrictTotalOrder α
 -- The relation of a priority order: `P.above x y` when `x` is above `y`.
 def PriorityOrder.above {α : Type*} (P : PriorityOrder α) : α → α → Prop := P.lt
 
+-- A reserve system: the number of units, the reserves and the categories' priority orders.
 structure ReserveSystem (I C : Type*) [Fintype I] [Fintype C] where
   numUnits : ℕ
   reserve : C → ℕ
   reserve_sum : ∑ c, reserve c = numUnits
   priority : C → PriorityOrder (Option I)
 
+-- The number of individuals the matching `μ` assigns to category `c`.
 def assignedCount {I C : Type*} [Fintype I] [DecidableEq C]
     (μ : I → Option C) (c : C) : ℕ :=
   Fintype.card {i : I // μ i = some c}
 
+-- `μ` respects the reserves: at most `r c` individuals per category.
 def IsMatching {I C : Type*} [Fintype I] [Fintype C] [DecidableEq C]
     (sys : ReserveSystem I C) (μ : I → Option C) : Prop :=
   ∀ c, assignedCount μ c ≤ sys.reserve c
 
+-- `μ` assigns individuals only to categories they are eligible for.
 def CompliesWithEligibility {I C : Type*} [Fintype I] [Fintype C]
     (sys : ReserveSystem I C) (μ : I → Option C) : Prop :=
   ∀ (i : I) (c : C), μ i = some c → (sys.priority c).above (some i) none
 
+-- An unassigned eligible individual faces a full category.
 def IsNonWasteful {I C : Type*} [Fintype I] [Fintype C] [DecidableEq C]
     (sys : ReserveSystem I C) (μ : I → Option C) : Prop :=
   ∀ (i : I) (c : C), (sys.priority c).above (some i) none → μ i = none →
     assignedCount μ c = sys.reserve c
 
+-- Every assignee of a category is above every unassigned individual in its priority order.
 def RespectsPriorities {I C : Type*} [Fintype I] [Fintype C]
     (sys : ReserveSystem I C) (μ : I → Option C) : Prop :=
   ∀ (i i' : I) (c : C), μ i = some c → μ i' = none →
     (sys.priority c).above (some i) (some i')
 
+-- Every cutoff is `none` or eligible.
 def IsCutoffVector {I C : Type*} [Fintype I] [Fintype C]
     (sys : ReserveSystem I C) (f : C → Option I) : Prop :=
   ∀ c, f c = none ∨ (sys.priority c).above (f c) none
 
+-- The categories whose cutoff individual `i` reaches.
 def budgetSet {I C : Type*} [Fintype I] [Fintype C]
     (sys : ReserveSystem I C) (f : C → Option I) (i : I) : Set C :=
   {c | some i = f c ∨ (sys.priority c).above (some i) (f c)}
 
+-- The four notions of a reserve system, bundled.
 structure CutoffEquilibriumBundle (I C : Type*) where
   compliesWithEligibility : (I → Option C) → Prop
   isNonWasteful : (I → Option C) → Prop
@@ -155,41 +165,28 @@ private theorem assignedCount_eq_card (μ : I → Option C) (c : C) :
 
 omit [Fintype I] [Fintype C] [DecidableEq C] in
 -- Every nonempty finite set of individuals has a lowest member in a priority order.
-private theorem exists_lowest (P : PriorityOrder (Option I)) (s : Finset I) (hs : s.Nonempty) :
+private theorem exists_lowest [Finite I] (P : PriorityOrder (Option I)) (s : Finset I)
+    (hs : s.Nonempty) :
     ∃ m ∈ s, ∀ x ∈ s, x = m ∨ P.above (some x) (some m) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact absurd hs (by simp)
-  | @insert a s ha ih =>
-    rcases s.eq_empty_or_nonempty with he | hne
-    · subst he
-      exact ⟨a, mem_insert_self a ∅, fun x hx => Or.inl (mem_singleton.1 hx)⟩
-    · obtain ⟨m, hm, hlow⟩ := ih hne
-      by_cases ham : a = m
-      · exact absurd (ham ▸ hm) ha
-      rcases P.total (a := some a) (b := some m) (by simpa using ham) with h | h
-      · refine ⟨m, mem_insert_of_mem hm, fun x hx => ?_⟩
-        rcases mem_insert.1 hx with rfl | hx
-        · exact Or.inr h
-        · exact hlow x hx
-      · refine ⟨a, mem_insert_self a s, fun x hx => ?_⟩
-        rcases mem_insert.1 hx with rfl | hx
-        · exact Or.inl rfl
-        · rcases hlow x hx with rfl | hxm
-          · exact Or.inr h
-          · exact Or.inr (P.trans hxm h)
+  let r : I → I → Prop := fun x y => P.above (some y) (some x)
+  have : IsTrans I r := ⟨fun _ _ _ hab hbc => P.trans hbc hab⟩
+  have : Std.Irrefl r := ⟨fun _ => P.irrefl _⟩
+  have hwf : WellFounded r := Finite.wellFounded_of_trans_of_irrefl r
+  obtain ⟨m, hm, hmin⟩ := hwf.has_min (s : Set I) (Finset.coe_nonempty.2 hs)
+  refine ⟨m, hm, fun x hx => ?_⟩
+  by_cases hxm : x = m
+  · exact Or.inl hxm
+  · rcases P.total (a := some x) (b := some m) (by simpa using hxm) with h | h
+    · exact Or.inr h
+    · exact absurd h (hmin x hx)
 
 /-- **Cutoff equilibria are the eligible, non-wasteful, priority-respecting matchings.** In a
 reserve system in which every category `c` has at least one reserved unit, `r c ≥ 1`, a matching
 `μ` complies with eligibility requirements, is non-wasteful and respects priorities if and only if
-there is a cutoff vector `f` such that `(f, μ)` is a cutoff equilibrium, with these notions as in
-`cutoffEquilibrium`.
+there is a cutoff vector `f` such that `(f, μ)` is a cutoff equilibrium.
 
 Source's version: Theorem 1 is stated there without the assumption `r c ≥ 1`, which its proof
-uses when it takes the lowest-priority individual assigned to a full category; without it the
-statement fails, as for a single category with no reserved unit and a single individual eligible
-for it, whose only matching leaves her unassigned and satisfies the three requirements, while
-every cutoff puts the category in her budget set.
+uses when it takes the lowest-priority individual assigned to a full category.
 
 Source: P. A. Pathak, T. Sönmez, M. U. Ünver and M. B. Yenmez, "Fair allocation of vaccines,
 ventilators and antiviral treatments: Leaving no ethical value behind in health care rationing",
