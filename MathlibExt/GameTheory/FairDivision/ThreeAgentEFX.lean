@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.FairDivision.Indivisible
 public import MathlibExt.GameTheory.FairDivision.PartialEFXAllocation
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -27,12 +28,14 @@ allocation: no agent values another agent's bundle without any one of its goods 
 ## Main results
 
 * `exists_isComplete_partialEFXPredicate`: the theorem.
+* `exists_isEFX_fin_three`: the same for real values, as `Indivisible.IsEFX` states EFX, the
+  three-agent counterpart of `Indivisible.exists_isEFX_fin_two`.
 
 ## Implementation notes
 
 * Valuations are `PartialEFXAllocation.ValuationProfile`s, with additivity a hypothesis
-  (`v i S = ∑ g ∈ S, v i {g}`). The proof works with the real values `u g` of single goods, the
-  additive values `worth u S = ∑ g ∈ S, u g`, and partitions `X : Fin n → Finset γ` of a set of
+  (`v i S = ∑ g ∈ S, v i {g}`). The proof works with the real values `u g` of single goods, their
+  sums `∑ g ∈ S, u g` over sets of goods, and partitions `X : Fin n → Finset γ` of a set of
   goods into labelled bundles (`IsPartitionOf`, with `tri` and `pair` for three and two bundles). A
   bundle `X k` is EFX-feasible for `u` if `u` values it at least as much as every other bundle
   without any one of its goods (`Feasible`).
@@ -44,27 +47,24 @@ allocation: no agent values another agent's bundle without any one of its goods 
 * **The invariant** (`IsInvariant`): agent `0` finds the bundles `0` and `1` EFX-feasible, and
   agent `1` or agent `2` finds the bundle `2` EFX-feasible. The potential is agent `0`'s smaller
   value of the bundles `0` and `1` (`potential`), and invariant partitions exist
-  (`exists_isInvariant_of_le`). For a non-degenerate instance, in which every good has positive
-  value and distinct sets of goods have distinct values, an invariant partition of maximal
-  potential gives an EFX allocation (`exists_isEFXAllocation_of_nondegenerate`, with
-  `exists_isEFXAllocation_of_assign` for assigning bundles to agents). Otherwise the source's
-  reallocation would give one of higher potential (`IsInvariant.exists_lt`). Its two cases are
-  `exists_isInvariant_caseA` and `exists_isInvariant_caseB`, after `exists_isInvariant_lt_of_le`
-  has ruled out the easy assignments. Each ends in `exists_isInvariant_ge`: the new partition is
-  invariant, or agent `0` values its bundle `2` above one of the others, so that one valuation
-  re-partitions it. `exists_isInvariant_compress` does this for a bundle that agent `0` strongly
-  envies, keeping a smallest subset of it that agent `0` values above its own bundle
-  (`exists_minimal_subset`).
+  (`exists_isInvariant_of_le`). A non-degenerate instance, in which every good has positive value
+  and distinct sets of goods have distinct values, has an EFX allocation
+  (`exists_isEFXAllocation_of_nondegenerate`), by contradiction: if it had none, the source's
+  reallocation would turn an invariant partition of maximal potential into one of higher
+  potential (`IsInvariant.exists_lt`). Its two cases are `exists_isInvariant_caseA` and
+  `exists_isInvariant_caseB`, after `exists_isInvariant_lt_of_le` has ruled out the easy
+  assignments, which would give an EFX allocation (`exists_isEFXAllocation_of_assign`). Each ends
+  in `exists_isInvariant_ge`: the new partition is invariant, or agent `0` values its bundle `2`
+  above one of the others, so that one valuation re-partitions it. `exists_isInvariant_compress`
+  does this for a bundle that agent `0` strongly envies, keeping a smallest subset of it that
+  agent `0` values above its own bundle (`exists_minimal_subset`).
 * **Non-degeneracy** (`exists_perturbation`): add `ε 2 ^ e(g)` to the values of the goods, for an
   enumeration `e` of them (`weight`) and `ε` small against the smallest gap between two distinct
   values of an agent (`exists_gap`). This makes the instance non-degenerate
   (`worth_weight_injective`) and keeps every strict inequality, so an EFX allocation of the new
   instance is EFX for the original one (`exists_isEFXAllocation`).
 
-Public helpers: `worth`, `IsPartitionOf`, `Feasible`, `tri`, `pair`, `IsInvariant`, `potential`,
-`IsEFXAllocation` and `weight`, the lemmas named above, and `feasible_of_le`,
-`IsPartitionOf.comp`, `isPartitionOf_tri`, `feasible_tri_zero`, `feasible_tri_one`,
-`feasible_tri_two` and `isPartitionOf_pair`.
+Public helper: `exists_isEFX_fin_three`. The other declarations are private.
 
 ## References
 
@@ -88,51 +88,46 @@ variable {γ : Type*}
 
 /-! ### Additive values -/
 
--- The value `∑ g ∈ S, u g` of the set `S` for the additive valuation with good values `u`.
-def worth (u : γ → ℝ) (S : Finset γ) : ℝ :=
-  ∑ g ∈ S, u g
+private theorem sumv_empty (u : γ → ℝ) : (∅ : Finset γ).sum u = 0 := sum_empty
 
-private theorem worth_empty (u : γ → ℝ) : worth u ∅ = 0 := sum_empty
-
-private theorem worth_nonneg {u : γ → ℝ} (hu : ∀ g, 0 ≤ u g) (S : Finset γ) : 0 ≤ worth u S :=
+private theorem sumv_nonneg {u : γ → ℝ} (hu : ∀ g, 0 ≤ u g) (S : Finset γ) : 0 ≤ S.sum u :=
   sum_nonneg fun g _ => hu g
 
-private theorem worth_mono {u : γ → ℝ} (hu : ∀ g, 0 ≤ u g) {S T : Finset γ} (h : S ⊆ T) :
-    worth u S ≤ worth u T :=
+private theorem sumv_mono {u : γ → ℝ} (hu : ∀ g, 0 ≤ u g) {S T : Finset γ} (h : S ⊆ T) :
+    S.sum u ≤ T.sum u :=
   sum_le_sum_of_subset_of_nonneg h fun g _ _ => hu g
 
-private theorem worth_pos {u : γ → ℝ} (hu : ∀ g, 0 < u g) {S : Finset γ} (h : S.Nonempty) :
-    0 < worth u S :=
+private theorem sumv_pos {u : γ → ℝ} (hu : ∀ g, 0 < u g) {S : Finset γ} (h : S.Nonempty) :
+    0 < S.sum u :=
   sum_pos (fun g _ => hu g) h
 
 private theorem eq_empty_of_val_nonpos {u : γ → ℝ} (hu : ∀ g, 0 < u g) {S : Finset γ}
-    (h : worth u S ≤ 0) : S = ∅ :=
-  not_nonempty_iff_eq_empty.1 fun hS => (worth_pos hu hS).not_ge h
+    (h : S.sum u ≤ 0) : S = ∅ :=
+  not_nonempty_iff_eq_empty.1 fun hS => (sumv_pos hu hS).not_ge h
 
 variable [DecidableEq γ]
 
-private theorem worth_insert (u : γ → ℝ) {g : γ} {S : Finset γ} (hg : g ∉ S) :
-    worth u (insert g S) = worth u S + u g := by
-  rw [worth, sum_insert hg, add_comm]
-  rfl
+private theorem sumv_insert (u : γ → ℝ) {g : γ} {S : Finset γ} (hg : g ∉ S) :
+    (insert g S).sum u = S.sum u + u g := by
+  rw [sum_insert hg, add_comm]
 
-private theorem worth_erase (u : γ → ℝ) {g : γ} {S : Finset γ} (hg : g ∈ S) :
-    worth u (S.erase g) = worth u S - u g :=
+private theorem sumv_erase (u : γ → ℝ) {g : γ} {S : Finset γ} (hg : g ∈ S) :
+    (S.erase g).sum u = S.sum u - u g :=
   sum_erase_eq_sub hg
 
-private theorem worth_union (u : γ → ℝ) {S T : Finset γ} (h : Disjoint S T) :
-    worth u (S ∪ T) = worth u S + worth u T :=
+private theorem sumv_union (u : γ → ℝ) {S T : Finset γ} (h : Disjoint S T) :
+    (S ∪ T).sum u = S.sum u + T.sum u :=
   sum_union h
 
-private theorem worth_erase_le {u : γ → ℝ} (hu : ∀ g, 0 ≤ u g) (S : Finset γ) (g : γ) :
-    worth u (S.erase g) ≤ worth u S :=
-  worth_mono hu (erase_subset g S)
+private theorem sumv_erase_le {u : γ → ℝ} (hu : ∀ g, 0 ≤ u g) (S : Finset γ) (g : γ) :
+    (S.erase g).sum u ≤ S.sum u :=
+  sumv_mono hu (erase_subset g S)
 
 -- A subset `Z` of `B` that `u` values above `t`, no proper subset of which `u` values above `t`.
-theorem exists_minimal_subset {u : γ → ℝ} {B : Finset γ} {t : ℝ} (hB : t < worth u B) :
-    ∃ Z ⊆ B, t < worth u Z ∧ ∀ h ∈ Z, worth u (Z.erase h) ≤ t := by
+private theorem exists_minimal_subset {u : γ → ℝ} {B : Finset γ} {t : ℝ} (hB : t < B.sum u) :
+    ∃ Z ⊆ B, t < Z.sum u ∧ ∀ h ∈ Z, (Z.erase h).sum u ≤ t := by
   classical
-  set C := B.powerset.filter fun Z => t < worth u Z
+  set C := B.powerset.filter fun Z => t < Z.sum u
   obtain ⟨Z, hZC, hmin⟩ :=
     exists_min_image C Finset.card ⟨B, mem_filter.2 ⟨mem_powerset_self B, hB⟩⟩
   obtain ⟨hZB, hZ⟩ := mem_filter.1 hZC
@@ -149,13 +144,13 @@ section Partitions
 variable {n : ℕ}
 
 -- The bundles `X b` split the set `S`: they are pairwise disjoint and cover `S`.
-def IsPartitionOf (X : Fin n → Finset γ) (S : Finset γ) : Prop :=
+private def IsPartitionOf (X : Fin n → Finset γ) (S : Finset γ) : Prop :=
   (∀ a b, a ≠ b → Disjoint (X a) (X b)) ∧ univ.biUnion X = S
 
 -- For the additive valuation `u`, the bundle `X k` is EFX-feasible: `u` values it at least as
 -- much as every other bundle without any one of its goods.
-def Feasible (u : γ → ℝ) (X : Fin n → Finset γ) (k : Fin n) : Prop :=
-  ∀ l, l ≠ k → ∀ h ∈ X l, worth u ((X l).erase h) ≤ worth u (X k)
+private def Feasible (u : γ → ℝ) (X : Fin n → Finset γ) (k : Fin n) : Prop :=
+  ∀ l, l ≠ k → ∀ h ∈ X l, ((X l).erase h).sum u ≤ (X k).sum u
 
 private theorem IsPartitionOf.eq_of_mem {X : Fin n → Finset γ} {S : Finset γ}
     (hX : IsPartitionOf X S) {x : γ} {a b : Fin n} (ha : x ∈ X a) (hb : x ∈ X b) : a = b := by
@@ -171,12 +166,12 @@ private theorem IsPartitionOf.subset {X : Fin n → Finset γ} {S : Finset γ} (
     (b : Fin n) : X b ⊆ S := fun _ hx => hX.mem_iff.2 ⟨b, hx⟩
 
 -- A bundle that `u` values at least as much as every bundle is EFX-feasible.
-theorem feasible_of_le {u : γ → ℝ} (hu : ∀ g, 0 ≤ u g) {X : Fin n → Finset γ} {k : Fin n}
-    (h : ∀ l, worth u (X l) ≤ worth u (X k)) : Feasible u X k :=
-  fun l _ g _ => (worth_erase_le hu _ g).trans (h l)
+private theorem feasible_of_le {u : γ → ℝ} (hu : ∀ g, 0 ≤ u g) {X : Fin n → Finset γ} {k : Fin n}
+    (h : ∀ l, (X l).sum u ≤ (X k).sum u) : Feasible u X k :=
+  fun l _ g _ => (sumv_erase_le hu _ g).trans (h l)
 
 -- Reindexing the bundles of a partition by an injective map gives a partition.
-theorem IsPartitionOf.comp {X : Fin n → Finset γ} {S : Finset γ} (hX : IsPartitionOf X S)
+private theorem IsPartitionOf.comp {X : Fin n → Finset γ} {S : Finset γ} (hX : IsPartitionOf X S)
     {τ : Fin n → Fin n} (hτ : Function.Injective τ) : IsPartitionOf (X ∘ τ) S := by
   refine ⟨fun a b hab => hX.1 _ _ (hτ.ne hab), ?_⟩
   ext x
@@ -203,7 +198,7 @@ end Partitions
 /-! ### Three bundles -/
 
 -- The three bundles `A`, `B` and `C`.
-def tri (A B C : Finset γ) : Fin 3 → Finset γ :=
+private def tri (A B C : Finset γ) : Fin 3 → Finset γ :=
   ![A, B, C]
 
 omit [DecidableEq γ] in
@@ -214,7 +209,7 @@ omit [DecidableEq γ] in
 @[simp] private theorem tri_two (A B C : Finset γ) : tri A B C 2 = C := rfl
 
 -- Three pairwise disjoint bundles with union `S` partition `S`.
-theorem isPartitionOf_tri {A B C S : Finset γ} (hAB : Disjoint A B) (hAC : Disjoint A C)
+private theorem isPartitionOf_tri {A B C S : Finset γ} (hAB : Disjoint A B) (hAC : Disjoint A C)
     (hBC : Disjoint B C) (hU : A ∪ B ∪ C = S) : IsPartitionOf (tri A B C) S := by
   refine ⟨fun a b hab => ?_, ?_⟩
   · fin_cases a <;> fin_cases b <;> simp_all [disjoint_comm]
@@ -229,9 +224,9 @@ theorem isPartitionOf_tri {A B C S : Finset γ} (hAB : Disjoint A B) (hAC : Disj
 
 -- The first of three bundles is EFX-feasible if the others, without any one of their goods, are
 -- worth at most as much.
-theorem feasible_tri_zero {u : γ → ℝ} {A B C : Finset γ}
-    (hB : ∀ h ∈ B, worth u (B.erase h) ≤ worth u A)
-    (hC : ∀ h ∈ C, worth u (C.erase h) ≤ worth u A) :
+private theorem feasible_tri_zero {u : γ → ℝ} {A B C : Finset γ}
+    (hB : ∀ h ∈ B, (B.erase h).sum u ≤ A.sum u)
+    (hC : ∀ h ∈ C, (C.erase h).sum u ≤ A.sum u) :
     Feasible u (tri A B C) 0 := by
   intro l hl g hg
   fin_cases l
@@ -240,9 +235,9 @@ theorem feasible_tri_zero {u : γ → ℝ} {A B C : Finset γ}
   · exact hC g hg
 
 -- The same for the second of three bundles.
-theorem feasible_tri_one {u : γ → ℝ} {A B C : Finset γ}
-    (hA : ∀ h ∈ A, worth u (A.erase h) ≤ worth u B)
-    (hC : ∀ h ∈ C, worth u (C.erase h) ≤ worth u B) :
+private theorem feasible_tri_one {u : γ → ℝ} {A B C : Finset γ}
+    (hA : ∀ h ∈ A, (A.erase h).sum u ≤ B.sum u)
+    (hC : ∀ h ∈ C, (C.erase h).sum u ≤ B.sum u) :
     Feasible u (tri A B C) 1 := by
   intro l hl g hg
   fin_cases l
@@ -251,9 +246,9 @@ theorem feasible_tri_one {u : γ → ℝ} {A B C : Finset γ}
   · exact hC g hg
 
 -- The same for the third of three bundles.
-theorem feasible_tri_two {u : γ → ℝ} {A B C : Finset γ}
-    (hA : ∀ h ∈ A, worth u (A.erase h) ≤ worth u C)
-    (hB : ∀ h ∈ B, worth u (B.erase h) ≤ worth u C) :
+private theorem feasible_tri_two {u : γ → ℝ} {A B C : Finset γ}
+    (hA : ∀ h ∈ A, (A.erase h).sum u ≤ C.sum u)
+    (hB : ∀ h ∈ B, (B.erase h).sum u ≤ C.sum u) :
     Feasible u (tri A B C) 2 := by
   intro l hl g hg
   fin_cases l
@@ -317,14 +312,14 @@ private theorem isPartitionOf_move {X : Fin n → Finset γ} {S : Finset γ}
 -- For an additive valuation `u` with positive values, every partition of `S` into `n` bundles that
 -- `u` values at least `c` each can be replaced by one whose bundles are all EFX-feasible for `u`,
 -- still valued at least `c` each: one minimizing the sum of the squared values.
-theorem exists_feasible_partition [Finite γ] {u : γ → ℝ} (hu : ∀ g, 0 < u g) {S : Finset γ}
-    {X : Fin n → Finset γ} (hX : IsPartitionOf X S) {c : ℝ} (hc : ∀ b, c ≤ worth u (X b)) :
-    ∃ Y : Fin n → Finset γ, IsPartitionOf Y S ∧ (∀ k, Feasible u Y k) ∧ ∀ b, c ≤ worth u (Y b) := by
+private theorem exists_feasible_partition [Finite γ] {u : γ → ℝ} (hu : ∀ g, 0 < u g) {S : Finset γ}
+    {X : Fin n → Finset γ} (hX : IsPartitionOf X S) {c : ℝ} (hc : ∀ b, c ≤ (X b).sum u) :
+    ∃ Y : Fin n → Finset γ, IsPartitionOf Y S ∧ (∀ k, Feasible u Y k) ∧ ∀ b, c ≤ (Y b).sum u := by
   classical
   have := Fintype.ofFinite γ
   set C := (univ : Finset (Fin n → Finset γ)).filter
-    (fun Y => IsPartitionOf Y S ∧ ∀ b, c ≤ worth u (Y b))
-  obtain ⟨Y, hYC, hmin⟩ := exists_min_image C (fun Y => ∑ b, worth u (Y b) ^ 2)
+    (fun Y => IsPartitionOf Y S ∧ ∀ b, c ≤ (Y b).sum u)
+  obtain ⟨Y, hYC, hmin⟩ := exists_min_image C (fun Y => ∑ b, (Y b).sum u ^ 2)
     ⟨X, mem_filter.2 ⟨mem_univ _, hX, hc⟩⟩
   obtain ⟨-, hY, hYc⟩ := mem_filter.1 hYC
   refine ⟨Y, hY, fun k l hl h hh => not_lt.1 fun hlt => ?_, hYc⟩
@@ -334,22 +329,22 @@ theorem exists_feasible_partition [Finite γ] {u : γ → ℝ} (hu : ∀ g, 0 < 
   have hkl : k ≠ l := fun e => hl e.symm
   have hY' : IsPartitionOf (move Y h k) S := isPartitionOf_move hY hhS k
   have hx : 0 < u h := hu h
-  have hlt' : worth u (Y k) + u h < worth u (Y l) := by
-    rw [worth_erase u hh] at hlt
+  have hlt' : (Y k).sum u + u h < (Y l).sum u := by
+    rw [sumv_erase u hh] at hlt
     linarith
-  have hval : ∀ b, worth u (move Y h k b) =
-      worth u (Y b) + (if b = k then u h else 0) - (if b = l then u h else 0) := by
+  have hval : ∀ b, (move Y h k b).sum u =
+      (Y b).sum u + (if b = k then u h else 0) - (if b = l then u h else 0) := by
     intro b
     by_cases hbk : b = k
-    · rw [hbk, move_self, worth_insert u hhk]
+    · rw [hbk, move_self, sumv_insert u hhk]
       simp [hkl]
     · by_cases hbl : b = l
-      · rw [hbl, move_of_ne Y h hl, worth_erase u hh]
+      · rw [hbl, move_of_ne Y h hl, sumv_erase u hh]
         simp [hl]
       · have : h ∉ Y b := fun hb => hbl (hY.eq_of_mem hb hh)
         rw [move_of_ne Y h hbk, erase_eq_of_notMem this]
         simp [hbk, hbl]
-  have hc' : ∀ b, c ≤ worth u (move Y h k b) := by
+  have hc' : ∀ b, c ≤ (move Y h k b).sum u := by
     intro b
     rw [hval b]
     split_ifs with h1 h2 h2
@@ -358,9 +353,9 @@ theorem exists_feasible_partition [Finite γ] {u : γ → ℝ} (hu : ∀ g, 0 < 
     · subst h2
       linarith [hYc k]
     · linarith [hYc b]
-  have hsq : ∀ b, worth u (move Y h k b) ^ 2 = worth u (Y b) ^ 2 +
-      (if b = k then 2 * worth u (Y k) * u h + u h ^ 2 else 0) +
-      (if b = l then -2 * worth u (Y l) * u h + u h ^ 2 else 0) := by
+  have hsq : ∀ b, (move Y h k b).sum u ^ 2 = (Y b).sum u ^ 2 +
+      (if b = k then 2 * (Y k).sum u * u h + u h ^ 2 else 0) +
+      (if b = l then -2 * (Y l).sum u * u h + u h ^ 2 else 0) := by
     intro b
     rw [hval b]
     split_ifs with h1 h2 h2
@@ -370,8 +365,8 @@ theorem exists_feasible_partition [Finite γ] {u : γ → ℝ} (hu : ∀ g, 0 < 
     · subst h2
       ring
     · ring
-  have hsum : ∑ b, worth u (move Y h k b) ^ 2 = ∑ b, worth u (Y b) ^ 2 +
-      (2 * worth u (Y k) * u h + u h ^ 2) + (-2 * worth u (Y l) * u h + u h ^ 2) := by
+  have hsum : ∑ b, (move Y h k b).sum u ^ 2 = ∑ b, (Y b).sum u ^ 2 +
+      (2 * (Y k).sum u * u h + u h ^ 2) + (-2 * (Y l).sum u * u h + u h ^ 2) := by
     simp only [hsq, sum_add_distrib, sum_ite_eq', mem_univ, ite_true]
   have := hmin (move Y h k) (mem_filter.2 ⟨mem_univ _, hY', hc'⟩)
   rw [hsum] at this
@@ -392,7 +387,7 @@ private theorem IsPartitionOf.tri_parts {A B C S : Finset γ} (h : IsPartitionOf
     fin_cases b <;> simp_all
 
 -- Two bundles `A` and `B`.
-def pair (A B : Finset γ) : Fin 2 → Finset γ :=
+private def pair (A B : Finset γ) : Fin 2 → Finset γ :=
   ![A, B]
 
 omit [DecidableEq γ] in
@@ -401,7 +396,7 @@ omit [DecidableEq γ] in
 @[simp] private theorem pair_one (A B : Finset γ) : pair A B 1 = B := rfl
 
 -- Two disjoint bundles with union `S` partition `S`.
-theorem isPartitionOf_pair {A B S : Finset γ} (hAB : Disjoint A B) (hU : A ∪ B = S) :
+private theorem isPartitionOf_pair {A B S : Finset γ} (hAB : Disjoint A B) (hU : A ∪ B = S) :
     IsPartitionOf (pair A B) S := by
   refine ⟨fun a b hab => ?_, ?_⟩
   · fin_cases a <;> fin_cases b <;> simp_all [disjoint_comm]
@@ -438,21 +433,21 @@ variable [Fintype γ] (v : Fin 3 → γ → ℝ)
 
 -- The partitions of the goods that the source's procedure keeps: agent `0` finds the bundles `0`
 -- and `1` EFX-feasible, and agent `1` or agent `2` finds the bundle `2` EFX-feasible.
-def IsInvariant (X : Fin 3 → Finset γ) : Prop :=
+private def IsInvariant (X : Fin 3 → Finset γ) : Prop :=
   IsPartitionOf X univ ∧ Feasible (v 0) X 0 ∧ Feasible (v 0) X 1 ∧
     (Feasible (v 1) X 2 ∨ Feasible (v 2) X 2)
 
 -- The potential `min (v 0 (X 0)) (v 0 (X 1))`.
-def potential (X : Fin 3 → Finset γ) : ℝ :=
-  min (worth (v 0) (X 0)) (worth (v 0) (X 1))
+private def potential (X : Fin 3 → Finset γ) : ℝ :=
+  min ((X 0).sum (v 0)) ((X 1).sum (v 0))
 
 -- An EFX allocation: agent `i` receives the bundle `A i`, and finds it EFX-feasible.
-def IsEFXAllocation (A : Fin 3 → Finset γ) : Prop :=
+private def IsEFXAllocation (A : Fin 3 → Finset γ) : Prop :=
   IsPartitionOf A univ ∧ ∀ i, Feasible (v i) A i
 
 -- If the agents `0`, `j` and `k` find the distinct bundles `b₀`, `b₁` and `b₂` EFX-feasible,
 -- giving them these bundles is an EFX allocation.
-theorem exists_isEFXAllocation_of_assign {X : Fin 3 → Finset γ} (hX : IsPartitionOf X univ)
+private theorem exists_isEFXAllocation_of_assign {X : Fin 3 → Finset γ} (hX : IsPartitionOf X univ)
     {j k b₀ b₁ b₂ : Fin 3} (hj : j ≠ 0) (hk : k ≠ 0) (hjk : j ≠ k) (h01 : b₀ ≠ b₁)
     (h02 : b₀ ≠ b₂) (h12 : b₁ ≠ b₂) (f₀ : Feasible (v 0) X b₀) (f₁ : Feasible (v j) X b₁)
     (f₂ : Feasible (v k) X b₂) : ∃ A, IsEFXAllocation v A := by
@@ -477,11 +472,11 @@ variable {v}
 -- A partition whose bundles agent `0` values at least `c` each gives an invariant partition of
 -- potential at least `c`: the bundles of an EFX partition for agent `0`'s valuation, with agent `1`
 -- taking the one it values most as the bundle `2`.
-theorem exists_isInvariant_of_le (hpos : ∀ i g, 0 < v i g) {Z : Fin 3 → Finset γ}
-    (hZ : IsPartitionOf Z univ) {c : ℝ} (hc : ∀ b, c ≤ worth (v 0) (Z b)) :
+private theorem exists_isInvariant_of_le (hpos : ∀ i g, 0 < v i g) {Z : Fin 3 → Finset γ}
+    (hZ : IsPartitionOf Z univ) {c : ℝ} (hc : ∀ b, c ≤ (Z b).sum (v 0)) :
     ∃ Y, IsInvariant v Y ∧ c ≤ potential v Y := by
   obtain ⟨Y, hY, hfeas, hYc⟩ := exists_feasible_partition (hpos 0) hZ hc
-  obtain ⟨b, -, hb⟩ := exists_max_image univ (fun b => worth (v 1) (Y b)) univ_nonempty
+  obtain ⟨b, -, hb⟩ := exists_max_image univ (fun b => (Y b).sum (v 1)) univ_nonempty
   set σ := Equiv.swap b 2
   refine ⟨Y ∘ σ, ⟨hY.comp σ.injective, ?_, ?_, Or.inl ?_⟩, le_min (hYc _) (hYc _)⟩
   · rw [feasible_comp_iff σ.injective]
@@ -495,25 +490,25 @@ theorem exists_isInvariant_of_le (hpos : ∀ i g, 0 < v i g) {Z : Fin 3 → Fins
 -- agent `0` finds EFX-feasible against each other, either is invariant or, as agent `0` then
 -- values the bundle `2` above one of the others, gives an invariant partition of potential at
 -- least its own.
-theorem exists_isInvariant_ge (hpos : ∀ i g, 0 < v i g) {Z : Fin 3 → Finset γ}
+private theorem exists_isInvariant_ge (hpos : ∀ i g, 0 < v i g) {Z : Fin 3 → Finset γ}
     (hZ : IsPartitionOf Z univ) (h2 : Feasible (v 1) Z 2 ∨ Feasible (v 2) Z 2)
-    (h01 : ∀ h ∈ Z 1, worth (v 0) ((Z 1).erase h) ≤ worth (v 0) (Z 0))
-    (h10 : ∀ h ∈ Z 0, worth (v 0) ((Z 0).erase h) ≤ worth (v 0) (Z 1)) :
+    (h01 : ∀ h ∈ Z 1, ((Z 1).erase h).sum (v 0) ≤ (Z 0).sum (v 0))
+    (h10 : ∀ h ∈ Z 0, ((Z 0).erase h).sum (v 0) ≤ (Z 1).sum (v 0)) :
     ∃ Y, IsInvariant v Y ∧ potential v Z ≤ potential v Y := by
   by_cases hf : Feasible (v 0) Z 0 ∧ Feasible (v 0) Z 1
   · exact ⟨Z, ⟨hZ, hf.1, hf.2, h2⟩, le_rfl⟩
   · refine exists_isInvariant_of_le hpos hZ fun b => ?_
     have hnn : ∀ g, 0 ≤ v 0 g := fun g => (hpos 0 g).le
-    have h2' : potential v Z ≤ worth (v 0) (Z 2) := by
+    have h2' : potential v Z ≤ (Z 2).sum (v 0) := by
       rw [not_and_or] at hf
       rcases hf with hf | hf <;> simp only [Feasible, not_forall, not_le] at hf <;>
         obtain ⟨l, hl, h, hh, hlt⟩ := hf <;> fin_cases l
       · exact absurd rfl hl
       · exact absurd (h01 h hh) (not_le.2 hlt)
-      · exact (min_le_left _ _).trans (hlt.le.trans (worth_erase_le hnn _ _))
+      · exact (min_le_left _ _).trans (hlt.le.trans (sumv_erase_le hnn _ _))
       · exact absurd (h10 h hh) (not_le.2 hlt)
       · exact absurd rfl hl
-      · exact (min_le_right _ _).trans (hlt.le.trans (worth_erase_le hnn _ _))
+      · exact (min_le_right _ _).trans (hlt.le.trans (sumv_erase_le hnn _ _))
     fin_cases b
     · exact min_le_left _ _
     · exact min_le_right _ _
@@ -523,15 +518,15 @@ theorem exists_isInvariant_ge (hpos : ∀ i g, 0 < v i g) {Z : Fin 3 → Finset 
 -- `(A₀, B, B')`, a smallest subset of `B` that it values above `A₀` gives, with the rest of `B`
 -- added to `B'`, a partition that is invariant or leads to one, of potential at least `v 0 A₀`, as
 -- long as agent `a` finds the enlarged bundle EFX-feasible.
-theorem exists_isInvariant_compress (hpos : ∀ i g, 0 < v i g) {A₀ B B' : Finset γ}
+private theorem exists_isInvariant_compress (hpos : ∀ i g, 0 < v i g) {A₀ B B' : Finset γ}
     (hpart : IsPartitionOf (tri A₀ B B') univ) {a : Fin 3} (ha : a = 1 ∨ a = 2) {h : γ}
-    (hlt : worth (v 0) A₀ < worth (v 0) (B.erase h))
+    (hlt : A₀.sum (v 0) < (B.erase h).sum (v 0))
     (hcert : ∀ B₀ ⊆ B, Feasible (v a) (tri A₀ B₀ (B' ∪ (B \ B₀))) 2) :
-    ∃ Y, IsInvariant v Y ∧ worth (v 0) A₀ ≤ potential v Y := by
+    ∃ Y, IsInvariant v Y ∧ A₀.sum (v 0) ≤ potential v Y := by
   have hnn : ∀ g, 0 ≤ v 0 g := fun g => (hpos 0 g).le
   obtain ⟨hAB, hAB', hBB', hU⟩ := hpart.tri_parts
   obtain ⟨B₀, hB₀B, hB₀gt, hB₀min⟩ :=
-    exists_minimal_subset (hlt.trans_le (worth_erase_le hnn B h))
+    exists_minimal_subset (hlt.trans_le (sumv_erase_le hnn B h))
   have hZ : IsPartitionOf (tri A₀ B₀ (B' ∪ (B \ B₀))) univ := by
     refine isPartitionOf_tri (hAB.mono_right hB₀B) ?_ ?_ ?_
     · exact disjoint_union_right.2 ⟨hAB', hAB.mono_right sdiff_subset⟩
@@ -554,7 +549,7 @@ theorem exists_isInvariant_compress (hpos : ∀ i g, 0 < v i g) {A₀ B B' : Fin
   obtain ⟨Y, hY, hYge⟩ := exists_isInvariant_ge hpos hZ
     (by rcases ha with rfl | rfl; exacts [Or.inl (hcert B₀ hB₀B), Or.inr (hcert B₀ hB₀B)])
     (fun g hg => hB₀min g hg)
-    (fun g hg => (worth_erase_le hnn A₀ g).trans hB₀gt.le)
+    (fun g hg => (sumv_erase_le hnn A₀ g).trans hB₀gt.le)
   refine ⟨Y, hY, le_trans ?_ hYge⟩
   exact le_min le_rfl hB₀gt.le
 
@@ -562,18 +557,18 @@ theorem exists_isInvariant_compress (hpos : ∀ i g, 0 < v i g) {A₀ B B' : Fin
 -- bundle `2` without its good `g` above the bundle `0` with `g` added. Agent `0` then takes a
 -- smallest subset of the bundle `0` with `g` added that it values above the bundle `0`, and the
 -- rest goes to the bundle `2`.
-theorem exists_isInvariant_caseA (hpos : ∀ i g, 0 < v i g) {X : Fin 3 → Finset γ}
+private theorem exists_isInvariant_caseA (hpos : ∀ i g, 0 < v i g) {X : Fin 3 → Finset γ}
     (hX : IsPartitionOf X univ) (hX0 : Feasible (v 0) X 0)
-    (hle : worth (v 0) (X 0) ≤ worth (v 0) (X 1)) (hstrict : worth (v 0) (X 0) < worth (v 0) (X 1))
+    (hle : (X 0).sum (v 0) ≤ (X 1).sum (v 0)) (hstrict : (X 0).sum (v 0) < (X 1).sum (v 0))
     {i : Fin 3} (hi : i = 1 ∨ i = 2) {g : γ} (hg : g ∈ X 2)
-    (hA : worth (v i) (insert g (X 0)) < worth (v i) ((X 2).erase g))
-    (h1 : worth (v i) (X 1) < worth (v i) ((X 2).erase g)) :
+    (hA : (insert g (X 0)).sum (v i) < ((X 2).erase g).sum (v i))
+    (h1 : (X 1).sum (v i) < ((X 2).erase g).sum (v i)) :
     ∃ Y, IsInvariant v Y ∧ potential v X < potential v Y := by
   have hnn : ∀ i g, 0 ≤ v i g := fun i g => (hpos i g).le
   have hd : ∀ {x : γ} {a b : Fin 3}, x ∈ X a → x ∈ X b → a = b := fun ha hb => hX.eq_of_mem ha hb
   have hg0 : g ∉ X 0 := fun h => absurd (hd h hg) (by decide)
-  have hgval : worth (v 0) (X 0) < worth (v 0) (insert g (X 0)) := by
-    rw [worth_insert _ hg0]
+  have hgval : (X 0).sum (v 0) < (insert g (X 0)).sum (v 0) := by
+    rw [sumv_insert _ hg0]
     linarith [hpos 0 g]
   obtain ⟨X₁, hX₁sub, hX₁gt, hX₁min⟩ := exists_minimal_subset hgval
   set R := (X 2).erase g ∪ (insert g (X 0) \ X₁)
@@ -607,19 +602,19 @@ theorem exists_isInvariant_caseA (hpos : ∀ i g, 0 < v i g) {X : Fin 3 → Fins
           · exact Or.inl (Or.inl hx)
           · exact Or.inr (Or.inr ⟨Or.inl hxg, hx⟩)
         · exact Or.inr (Or.inl ⟨hxg, hb⟩)
-  have hR : worth (v i) ((X 2).erase g) ≤ worth (v i) R := worth_mono (hnn i) subset_union_left
+  have hR : ((X 2).erase g).sum (v i) ≤ R.sum (v i) := sumv_mono (hnn i) subset_union_left
   have hfeas : Feasible (v i) (tri X₁ (X 1) R) 2 := by
     refine feasible_tri_two (fun h hh => ?_) (fun h hh => ?_)
-    · calc worth (v i) (X₁.erase h) ≤ worth (v i) (insert g (X 0)) :=
-            worth_mono (hnn i) ((erase_subset h X₁).trans hX₁sub)
-        _ ≤ worth (v i) R := hA.le.trans hR
-    · exact (worth_erase_le (hnn i) _ h).trans (h1.le.trans hR)
+    · calc (X₁.erase h).sum (v i) ≤ (insert g (X 0)).sum (v i) :=
+            sumv_mono (hnn i) ((erase_subset h X₁).trans hX₁sub)
+        _ ≤ R.sum (v i) := hA.le.trans hR
+    · exact (sumv_erase_le (hnn i) _ h).trans (h1.le.trans hR)
   obtain ⟨Y, hY, hYge⟩ := exists_isInvariant_ge hpos hZ
     (by rcases hi with rfl | rfl; exacts [Or.inl hfeas, Or.inr hfeas])
     (fun h hh => (hX0 1 (by decide) h hh).trans hX₁gt.le)
     (fun h hh => (hX₁min h hh).trans hle)
   refine ⟨Y, hY, lt_of_lt_of_le ?_ hYge⟩
-  change min (worth (v 0) (X 0)) (worth (v 0) (X 1)) < min (worth (v 0) X₁) (worth (v 0) (X 1))
+  change min ((X 0).sum (v 0)) ((X 1).sum (v 0)) < min (X₁.sum (v 0)) ((X 1).sum (v 0))
   rw [min_eq_left hle]
   exact lt_min hX₁gt hstrict
 
@@ -630,14 +625,15 @@ theorem exists_isInvariant_caseA (hpos : ∀ i g, 0 < v i g) {X : Fin 3 → Fins
 -- `1`. As agent `k`'s valuation is additive, its bundle is worth more to it than the bundle `1`.
 -- If agent `0` strongly envies one of the two new bundles, compressing it gives an invariant
 -- partition of higher potential.
-theorem exists_isInvariant_caseB (hpos : ∀ i g, 0 < v i g) (hno : ¬ ∃ A, IsEFXAllocation v A)
-    {j k : Fin 3} (hj : j ≠ 0) (hk : k ≠ 0) (hjk : j ≠ k) {X : Fin 3 → Finset γ}
-    (hX : IsPartitionOf X univ) (hstrict : worth (v 0) (X 0) < worth (v 0) (X 1))
-    (hle : worth (v 0) (X 0) ≤ worth (v 0) (X 1)) {gj gk : γ} (hgj : gj ∈ X 2) (hgk : gk ∈ X 2)
-    (hBj : worth (v j) ((X 2).erase gj) ≤ worth (v j) (insert gj (X 0)))
-    (hBk : worth (v k) ((X 2).erase gk) ≤ worth (v k) (insert gk (X 0)))
-    (hj1 : worth (v j) (X 1) < worth (v j) ((X 2).erase gj))
-    (hk1 : worth (v k) (X 1) < worth (v k) ((X 2).erase gk)) :
+private theorem exists_isInvariant_caseB (hpos : ∀ i g, 0 < v i g)
+    (hno : ¬ ∃ A, IsEFXAllocation v A) {j k : Fin 3} (hj : j ≠ 0) (hk : k ≠ 0) (hjk : j ≠ k)
+    {X : Fin 3 → Finset γ}
+    (hX : IsPartitionOf X univ) (hstrict : (X 0).sum (v 0) < (X 1).sum (v 0))
+    (hle : (X 0).sum (v 0) ≤ (X 1).sum (v 0)) {gj gk : γ} (hgj : gj ∈ X 2) (hgk : gk ∈ X 2)
+    (hBj : ((X 2).erase gj).sum (v j) ≤ (insert gj (X 0)).sum (v j))
+    (hBk : ((X 2).erase gk).sum (v k) ≤ (insert gk (X 0)).sum (v k))
+    (hj1 : (X 1).sum (v j) < ((X 2).erase gj).sum (v j))
+    (hk1 : (X 1).sum (v k) < ((X 2).erase gk).sum (v k)) :
     ∃ Y, IsInvariant v Y ∧ potential v X < potential v Y := by
   have hnn : ∀ i g, 0 ≤ v i g := fun i g => (hpos i g).le
   have hd : ∀ {x : γ} {a b : Fin 3}, x ∈ X a → x ∈ X b → a = b := fun ha hb => hX.eq_of_mem ha hb
@@ -664,10 +660,10 @@ theorem exists_isInvariant_caseB (hpos : ∀ i g, 0 < v i g) (hno : ¬ ∃ A, Is
           · exact Or.inr ⟨hxg, hx⟩
   -- agent `j` splits `S`
   obtain ⟨Y, hY, hYf, hYc⟩ := exists_feasible_partition (hpos j)
-    (isPartitionOf_pair (hsplit hgj).1 (hsplit hgj).2) (c := worth (v j) ((X 2).erase gj))
+    (isPartitionOf_pair (hsplit hgj).1 (hsplit hgj).2) (c := ((X 2).erase gj).sum (v j))
     (fun b => by fin_cases b; exacts [hBj, le_rfl])
   -- agent `k` takes the bundle `q` it prefers, agent `j` the other one, `p`
-  obtain ⟨q, -, hq⟩ := exists_max_image univ (fun b => worth (v k) (Y b)) univ_nonempty
+  obtain ⟨q, -, hq⟩ := exists_max_image univ (fun b => (Y b).sum (v k)) univ_nonempty
   obtain ⟨p, hpq⟩ : ∃ p : Fin 2, p ≠ q := ⟨q + 1, by fin_cases q <;> decide⟩
   set P := Y p
   set Q := Y q
@@ -684,14 +680,14 @@ theorem exists_isInvariant_caseB (hpos : ∀ i g, 0 < v i g) (hno : ¬ ∃ A, Is
       exacts [Or.inl hb, Or.inr hb]
   have hPS : P ⊆ S := hPQS ▸ subset_union_left
   have hQS : Q ⊆ S := hPQS ▸ subset_union_right
-  have hQP : ∀ h ∈ Q, worth (v j) (Q.erase h) ≤ worth (v j) P := hYf p q hpq.symm
-  have hcP : worth (v j) ((X 2).erase gj) ≤ worth (v j) P := hYc p
-  have hPk : worth (v k) P ≤ worth (v k) Q := hq p (mem_univ p)
+  have hQP : ∀ h ∈ Q, (Q.erase h).sum (v j) ≤ P.sum (v j) := hYf p q hpq.symm
+  have hcP : ((X 2).erase gj).sum (v j) ≤ P.sum (v j) := hYc p
+  have hPk : P.sum (v k) ≤ Q.sum (v k) := hq p (mem_univ p)
   -- agent `k`'s additive valuation: it values `Q` above the bundle `1`
-  have hk1Q : worth (v k) (X 1) < worth (v k) Q := by
-    have e1 : worth (v k) P + worth (v k) Q = worth (v k) S := by rw [← worth_union _ hPQ, hPQS]
-    have e2 : worth (v k) (insert gk (X 0)) + worth (v k) ((X 2).erase gk) = worth (v k) S := by
-      rw [← worth_union _ (hsplit hgk).1, (hsplit hgk).2]
+  have hk1Q : (X 1).sum (v k) < Q.sum (v k) := by
+    have e1 : P.sum (v k) + Q.sum (v k) = S.sum (v k) := by rw [← sumv_union _ hPQ, hPQS]
+    have e2 : (insert gk (X 0)).sum (v k) + ((X 2).erase gk).sum (v k) = S.sum (v k) := by
+      rw [← sumv_union _ (hsplit hgk).1, (hsplit hgk).2]
     linarith
   have hT : IsPartitionOf (tri (X 1) P Q) univ := by
     refine isPartitionOf_tri (hX1S.mono_right hPS) (hX1S.mono_right hQS) hPQ ?_
@@ -702,15 +698,15 @@ theorem exists_isInvariant_caseB (hpos : ∀ i g, 0 < v i g) (hno : ¬ ∃ A, Is
     fin_cases b
     exacts [Or.inr (Or.inl hb), Or.inl hb, Or.inr (Or.inr hb)]
   have hfj : Feasible (v j) (tri (X 1) P Q) 1 :=
-    feasible_tri_one (fun h _ => (worth_erase_le (hnn j) _ h).trans ((hj1.trans_le hcP).le))
+    feasible_tri_one (fun h _ => (sumv_erase_le (hnn j) _ h).trans ((hj1.trans_le hcP).le))
       hQP
   have hfk : Feasible (v k) (tri (X 1) P Q) 2 :=
-    feasible_tri_two (fun h _ => (worth_erase_le (hnn k) _ h).trans hk1Q.le)
-      (fun h _ => (worth_erase_le (hnn k) _ h).trans hPk)
+    feasible_tri_two (fun h _ => (sumv_erase_le (hnn k) _ h).trans hk1Q.le)
+      (fun h _ => (sumv_erase_le (hnn k) _ h).trans hPk)
   have hk12 : k = 1 ∨ k = 2 := by fin_cases k <;> simp_all
   have hj12 : j = 1 ∨ j = 2 := by fin_cases j <;> simp_all
   -- the potential of `X` is below agent `0`'s value of the bundle `1`
-  have hpot : potential v X < worth (v 0) (X 1) := by
+  have hpot : potential v X < (X 1).sum (v 0) := by
     change min _ _ < _
     rw [min_eq_left hle]
     exact hstrict
@@ -724,10 +720,10 @@ theorem exists_isInvariant_caseB (hpos : ∀ i g, 0 < v i g) (hno : ¬ ∃ A, Is
   · -- agent `0` strongly envies `P`: compress it, with agent `k` taking the rest
     obtain ⟨Z, hZ, hZge⟩ := exists_isInvariant_compress hpos hT hk12 hlt fun B₀ hB₀ =>
       feasible_tri_two
-        (fun h _ => (worth_erase_le (hnn k) _ h).trans
-          (hk1Q.le.trans (worth_mono (hnn k) subset_union_left)))
-        (fun h _ => (worth_erase_le (hnn k) _ h).trans ((worth_mono (hnn k) hB₀).trans
-          (hPk.trans (worth_mono (hnn k) subset_union_left))))
+        (fun h _ => (sumv_erase_le (hnn k) _ h).trans
+          (hk1Q.le.trans (sumv_mono (hnn k) subset_union_left)))
+        (fun h _ => (sumv_erase_le (hnn k) _ h).trans ((sumv_mono (hnn k) hB₀).trans
+          (hPk.trans (sumv_mono (hnn k) subset_union_left))))
     exact ⟨Z, hZ, hpot.trans_le hZge⟩
   · -- agent `0` strongly envies `Q`: compress it, with agent `j` taking the rest
     have hT' : IsPartitionOf (tri (X 1) Q P) univ := by
@@ -739,21 +735,21 @@ theorem exists_isInvariant_caseB (hpos : ∀ i g, 0 < v i g) (hno : ¬ ∃ A, Is
       tauto
     obtain ⟨Z, hZ, hZge⟩ := exists_isInvariant_compress hpos hT' hj12 hlt fun B₀ hB₀ =>
       feasible_tri_two
-        (fun h _ => (worth_erase_le (hnn j) _ h).trans ((hj1.trans_le hcP).le.trans
-          (worth_mono (hnn j) subset_union_left)))
-        (fun h hh => (worth_mono (hnn j) (erase_subset_erase h hB₀)).trans ((hQP h (hB₀ hh)).trans
-          (worth_mono (hnn j) subset_union_left)))
+        (fun h _ => (sumv_erase_le (hnn j) _ h).trans ((hj1.trans_le hcP).le.trans
+          (sumv_mono (hnn j) subset_union_left)))
+        (fun h hh => (sumv_mono (hnn j) (erase_subset_erase h hB₀)).trans ((hQP h (hB₀ hh)).trans
+          (sumv_mono (hnn j) subset_union_left)))
     exact ⟨Z, hZ, hpot.trans_le hZge⟩
 
 -- At an invariant partition from which no EFX allocation can be made, with agent `j` finding the
 -- bundle `2` EFX-feasible and agent `0` valuing the bundle `0` at most as much as the bundle `1`,
 -- the source's reallocation gives an invariant partition of higher potential.
-theorem exists_isInvariant_lt_of_le (hpos : ∀ i g, 0 < v i g)
-    (hnd : ∀ i (S T : Finset γ), S ≠ T → worth (v i) S ≠ worth (v i) T)
+private theorem exists_isInvariant_lt_of_le (hpos : ∀ i g, 0 < v i g)
+    (hnd : ∀ i (S T : Finset γ), S ≠ T → S.sum (v i) ≠ T.sum (v i))
     (hno : ¬ ∃ A, IsEFXAllocation v A) {j k : Fin 3} (hj : j ≠ 0) (hk : k ≠ 0) (hjk : j ≠ k)
     {X : Fin 3 → Finset γ} (hX : IsPartitionOf X univ) (hX0 : Feasible (v 0) X 0)
     (hX1 : Feasible (v 0) X 1) (hXj : Feasible (v j) X 2)
-    (hle : worth (v 0) (X 0) ≤ worth (v 0) (X 1)) :
+    (hle : (X 0).sum (v 0) ≤ (X 1).sum (v 0)) :
     ∃ Y, IsInvariant v Y ∧ potential v X < potential v Y := by
   have hnn : ∀ i g, 0 ≤ v i g := fun i g => (hpos i g).le
   have hj12 : j = 1 ∨ j = 2 := by fin_cases j <;> simp_all
@@ -770,7 +766,7 @@ theorem exists_isInvariant_lt_of_le (hpos : ∀ i g, 0 < v i g)
   -- nor does agent `j`, as agent `k` would then take the bundle it values most
   have hjb : ∀ b, b ≠ 2 → ¬ Feasible (v j) X b := by
     intro b hb h
-    obtain ⟨c, -, hc⟩ := exists_max_image univ (fun c => worth (v k) (X c)) univ_nonempty
+    obtain ⟨c, -, hc⟩ := exists_max_image univ (fun c => (X c).sum (v k)) univ_nonempty
     have hkc : Feasible (v k) X c := feasible_of_le (hnn k) fun l => hc l (mem_univ l)
     by_cases hc2 : c = 2
     · subst hc2
@@ -782,7 +778,7 @@ theorem exists_isInvariant_lt_of_le (hpos : ∀ i g, 0 < v i g)
       · exact hb rfl
     · exact hkb c hc2 hkc
   -- agent `0` values the bundle `0` strictly less than the bundle `1`
-  have hstrict : worth (v 0) (X 0) < worth (v 0) (X 1) := by
+  have hstrict : (X 0).sum (v 0) < (X 1).sum (v 0) := by
     refine lt_of_le_of_ne hle fun heq => ?_
     have h01 : X 0 = X 1 := by
       by_contra hne
@@ -799,9 +795,9 @@ theorem exists_isInvariant_lt_of_le (hpos : ∀ i g, 0 < v i g)
       rw [← h01, he] at hh
       simp at hh
     · have h2 := hX0 2 (by decide) h hh
-      change worth (v 0) ((X 2).erase h) ≤ worth (v 0) (X 0) at h2
-      rw [he, worth_empty] at h2
-      change worth (v k) ((X 2).erase h) ≤ worth (v k) (X 0)
+      change ((X 2).erase h).sum (v 0) ≤ (X 0).sum (v 0) at h2
+      rw [he, sumv_empty] at h2
+      change ((X 2).erase h).sum (v k) ≤ (X 0).sum (v k)
       rw [eq_empty_of_val_nonpos (hpos 0) h2, he]
   -- the bundle `2` is not empty
   have hne2 : (X 2).Nonempty := by
@@ -813,33 +809,33 @@ theorem exists_isInvariant_lt_of_le (hpos : ∀ i g, 0 < v i g)
     · rw [hl2, he] at hh
       simp at hh
     · have h' := hXj l hl2 h hh
-      rw [he, worth_empty] at h'
-      rw [eq_empty_of_val_nonpos (hpos j) h', worth_empty]
-      exact worth_nonneg (hnn j) _
+      rw [he, sumv_empty] at h'
+      rw [eq_empty_of_val_nonpos (hpos j) h', sumv_empty]
+      exact sumv_nonneg (hnn j) _
   -- agents `j` and `k` value the bundle `2` without a suitable good above the bundles `0` and `1`
   have obs : ∀ i, (∀ b, b ≠ 2 → ¬ Feasible (v i) X b) → ∃ g ∈ X 2,
-      worth (v i) (X 0) < worth (v i) ((X 2).erase g) ∧
-        worth (v i) (X 1) < worth (v i) ((X 2).erase g) := by
+      (X 0).sum (v i) < ((X 2).erase g).sum (v i) ∧
+        (X 1).sum (v i) < ((X 2).erase g).sum (v i) := by
     intro i hi
-    obtain ⟨g, hg, hgmax⟩ := exists_max_image (X 2) (fun h => worth (v i) ((X 2).erase h)) hne2
+    obtain ⟨g, hg, hgmax⟩ := exists_max_image (X 2) (fun h => ((X 2).erase h).sum (v i)) hne2
     refine ⟨g, hg, ?_⟩
     -- otherwise the bundle among `0` and `1` that `i` values more would be EFX-feasible for `i`
-    have key : ∀ c, c ≠ 2 → worth (v i) ((X 2).erase g) ≤ worth (v i) (X c) →
-        (∀ c', c' ≠ 2 → worth (v i) (X c') ≤ worth (v i) (X c)) → False := by
+    have key : ∀ c, c ≠ 2 → ((X 2).erase g).sum (v i) ≤ (X c).sum (v i) →
+        (∀ c', c' ≠ 2 → (X c').sum (v i) ≤ (X c).sum (v i)) → False := by
       intro c hc hgc hmax
       apply hi c hc
       intro l hl h hh
       by_cases hl2 : l = 2
       · subst hl2
         exact (hgmax h hh).trans hgc
-      · exact (worth_erase_le (hnn i) _ _).trans (hmax l hl2)
+      · exact (sumv_erase_le (hnn i) _ _).trans (hmax l hl2)
     by_contra hcon
     rw [not_and_or, not_lt, not_lt] at hcon
-    have hmax01 : ∀ c, c ≠ 2 → worth (v i) (X c) ≤ max (worth (v i) (X 0)) (worth (v i) (X 1)) := by
+    have hmax01 : ∀ c, c ≠ 2 → (X c).sum (v i) ≤ max ((X 0).sum (v i)) ((X 1).sum (v i)) := by
       intro c hc
       fin_cases c
       exacts [le_max_left _ _, le_max_right _ _, absurd rfl hc]
-    rcases le_total (worth (v i) (X 0)) (worth (v i) (X 1)) with h01 | h01
+    rcases le_total ((X 0).sum (v i)) ((X 1).sum (v i)) with h01 | h01
     · refine key 1 (by decide) ?_ fun c' hc' => (hmax01 c' hc').trans (max_le h01 le_rfl)
       rcases hcon with h | h
       exacts [h.trans h01, h]
@@ -848,25 +844,25 @@ theorem exists_isInvariant_lt_of_le (hpos : ∀ i g, 0 < v i g)
       exacts [h, h.trans h01]
   obtain ⟨gj, hgj, -, hj1⟩ := obs j hjb
   obtain ⟨gk, hgk, -, hk1⟩ := obs k hkb
-  by_cases hAj : worth (v j) (insert gj (X 0)) < worth (v j) ((X 2).erase gj)
+  by_cases hAj : (insert gj (X 0)).sum (v j) < ((X 2).erase gj).sum (v j)
   · exact exists_isInvariant_caseA hpos hX hX0 hle hstrict hj12 hgj hAj hj1
-  by_cases hAk : worth (v k) (insert gk (X 0)) < worth (v k) ((X 2).erase gk)
+  by_cases hAk : (insert gk (X 0)).sum (v k) < ((X 2).erase gk).sum (v k)
   · exact exists_isInvariant_caseA hpos hX hX0 hle hstrict hk12 hgk hAk hk1
   exact exists_isInvariant_caseB hpos hno hj hk hjk hX hstrict hle hgj hgk (not_lt.1 hAj)
     (not_lt.1 hAk) hj1 hk1
 
 -- At an invariant partition from which no EFX allocation can be made, there is an invariant
 -- partition of higher potential.
-theorem IsInvariant.exists_lt (hpos : ∀ i g, 0 < v i g)
-    (hnd : ∀ i (S T : Finset γ), S ≠ T → worth (v i) S ≠ worth (v i) T)
+private theorem IsInvariant.exists_lt (hpos : ∀ i g, 0 < v i g)
+    (hnd : ∀ i (S T : Finset γ), S ≠ T → S.sum (v i) ≠ T.sum (v i))
     (hno : ¬ ∃ A, IsEFXAllocation v A) {X : Fin 3 → Finset γ} (hX : IsInvariant v X) :
     ∃ Y, IsInvariant v Y ∧ potential v X < potential v Y := by
   obtain ⟨hXp, hX0, hX1, h2⟩ := hX
   suffices H : ∀ X : Fin 3 → Finset γ, IsPartitionOf X univ → Feasible (v 0) X 0 →
       Feasible (v 0) X 1 → (Feasible (v 1) X 2 ∨ Feasible (v 2) X 2) →
-      worth (v 0) (X 0) ≤ worth (v 0) (X 1) →
+      (X 0).sum (v 0) ≤ (X 1).sum (v 0) →
       ∃ Y, IsInvariant v Y ∧ potential v X < potential v Y by
-    rcases le_total (worth (v 0) (X 0)) (worth (v 0) (X 1)) with hle | hle
+    rcases le_total ((X 0).sum (v 0)) ((X 1).sum (v 0)) with hle | hle
     · exact H X hXp hX0 hX1 h2 hle
     · -- swap the bundles `0` and `1`
       set σ := Equiv.swap (0 : Fin 3) 1
@@ -888,10 +884,10 @@ theorem IsInvariant.exists_lt (hpos : ∀ i g, 0 < v i g)
       (by decide) hXp hX0 hX1 h2 hle
 
 -- For three agents with additive valuations that give every good a positive value and distinct
--- sets of goods distinct values, there is an EFX allocation: an invariant partition of maximal
--- potential gives one.
-theorem exists_isEFXAllocation_of_nondegenerate (hpos : ∀ i g, 0 < v i g)
-    (hnd : ∀ i (S T : Finset γ), S ≠ T → worth (v i) S ≠ worth (v i) T) :
+-- sets of goods distinct values, there is an EFX allocation: if there were none, an invariant
+-- partition of maximal potential would give one of larger potential.
+private theorem exists_isEFXAllocation_of_nondegenerate (hpos : ∀ i g, 0 < v i g)
+    (hnd : ∀ i (S T : Finset γ), S ≠ T → S.sum (v i) ≠ T.sum (v i)) :
     ∃ A, IsEFXAllocation v A := by
   classical
   by_contra hno
@@ -899,7 +895,7 @@ theorem exists_isEFXAllocation_of_nondegenerate (hpos : ∀ i g, 0 < v i g)
     isPartitionOf_tri (disjoint_empty_right _) (disjoint_empty_right _)
       (disjoint_empty_right _) (by simp)
   obtain ⟨Y₀, hY₀, -⟩ := exists_isInvariant_of_le hpos hZ (c := 0)
-    fun b => worth_nonneg (fun g => (hpos 0 g).le) _
+    fun b => sumv_nonneg (fun g => (hpos 0 g).le) _
   obtain ⟨X, hXC, hmax⟩ := exists_max_image
     ((univ : Finset (Fin 3 → Finset γ)).filter (IsInvariant v)) (potential v)
     ⟨Y₀, mem_filter.2 ⟨mem_univ _, hY₀⟩⟩
@@ -914,17 +910,17 @@ section Perturbation
 
 omit [DecidableEq γ] in
 -- Some `δ > 0` separates any two distinct values of the same agent.
-theorem exists_gap [Finite γ] (u : Fin 3 → γ → ℝ) : ∃ δ > 0, ∀ i (S T : Finset γ),
-    worth (u i) S < worth (u i) T → worth (u i) S + δ ≤ worth (u i) T := by
+private theorem exists_gap [Finite γ] (u : Fin 3 → γ → ℝ) : ∃ δ > 0, ∀ i (S T : Finset γ),
+    S.sum (u i) < T.sum (u i) → S.sum (u i) + δ ≤ T.sum (u i) := by
   classical
   have := Fintype.ofFinite γ
   set D := (univ : Finset (Fin 3 × Finset γ × Finset γ)).filter
-    fun p => worth (u p.1) p.2.1 < worth (u p.1) p.2.2
+    fun p => p.2.1.sum (u p.1) < p.2.2.sum (u p.1)
   by_cases hD : D.Nonempty
   · obtain ⟨p, hp, hmin⟩ :=
-      exists_min_image D (fun p => worth (u p.1) p.2.2 - worth (u p.1) p.2.1) hD
+      exists_min_image D (fun p => p.2.2.sum (u p.1) - p.2.1.sum (u p.1)) hD
     have hp' := (mem_filter.1 hp).2
-    refine ⟨worth (u p.1) p.2.2 - worth (u p.1) p.2.1, by linarith, fun i S T hST => ?_⟩
+    refine ⟨p.2.2.sum (u p.1) - p.2.1.sum (u p.1), by linarith, fun i S T hST => ?_⟩
     have := hmin (i, S, T) (mem_filter.2 ⟨mem_univ _, hST⟩)
     linarith
   · exact ⟨1, one_pos, fun i S T hST => absurd ⟨(i, S, T), mem_filter.2 ⟨mem_univ _, hST⟩⟩ hD⟩
@@ -932,7 +928,7 @@ theorem exists_gap [Finite γ] (u : Fin 3 → γ → ℝ) : ∃ δ > 0, ∀ i (S
 variable [Fintype γ]
 
 -- The weights `2 ^ e(g)` of the goods, for an enumeration `e` of them.
-noncomputable def weight (g : γ) : ℝ :=
+private noncomputable def weight (g : γ) : ℝ :=
   2 ^ ((Fintype.equivFin γ g : ℕ))
 
 omit [DecidableEq γ] in
@@ -943,10 +939,10 @@ private theorem weight_pos (g : γ) : 0 < weight g := by
 omit [DecidableEq γ] in
 -- Distinct sets of goods have distinct total weights, as their weights are sums of distinct powers
 -- of `2`.
-theorem worth_weight_injective : Function.Injective (fun S : Finset γ => worth weight S) := by
+private theorem sumv_weight_injective : Function.Injective (fun S : Finset γ => S.sum weight) := by
   classical
   set f : γ ↪ ℕ := (Fintype.equivFin γ).toEmbedding.trans Fin.valEmbedding
-  have hval : ∀ S : Finset γ, worth weight S = ((∑ k ∈ S.map f, 2 ^ k : ℕ) : ℝ) := by
+  have hval : ∀ S : Finset γ, S.sum weight = ((∑ k ∈ S.map f, 2 ^ k : ℕ) : ℝ) := by
     intro S
     rw [sum_map, Nat.cast_sum]
     simp only [Nat.cast_pow, Nat.cast_ofNat]
@@ -959,15 +955,15 @@ omit [Fintype γ] [DecidableEq γ] in
 -- Adding `ε` times the weights to the values, for `ε` small against the gap `δ`, makes the
 -- instance non-degenerate and keeps every strict inequality between two sets' values: CGM's
 -- perturbation.
-theorem exists_perturbation [Finite γ] (u : Fin 3 → γ → ℝ) (hu : ∀ i g, 0 ≤ u i g) :
+private theorem exists_perturbation [Finite γ] (u : Fin 3 → γ → ℝ) (hu : ∀ i g, 0 ≤ u i g) :
     ∃ w : Fin 3 → γ → ℝ, (∀ i g, 0 < w i g) ∧
-      (∀ i (S T : Finset γ), S ≠ T → worth (w i) S ≠ worth (w i) T) ∧
-      ∀ i (S T : Finset γ), worth (w i) S ≤ worth (w i) T → worth (u i) S ≤ worth (u i) T := by
+      (∀ i (S T : Finset γ), S ≠ T → S.sum (w i) ≠ T.sum (w i)) ∧
+      ∀ i (S T : Finset γ), S.sum (w i) ≤ T.sum (w i) → S.sum (u i) ≤ T.sum (u i) := by
   classical
   have := Fintype.ofFinite γ
   obtain ⟨δ, hδ, hgap⟩ := exists_gap u
-  set W := worth weight (univ : Finset γ)
-  have hW : 0 ≤ W := worth_nonneg (fun g => (weight_pos g).le) _
+  set W := (univ : Finset γ).sum weight
+  have hW : 0 ≤ W := sumv_nonneg (fun g => (weight_pos g).le) _
   set ε := δ / (2 * (W + 1))
   have hε : 0 < ε := by positivity
   have hεW : ε * W < δ / 2 := by
@@ -978,13 +974,13 @@ theorem exists_perturbation [Finite γ] (u : Fin 3 → γ → ℝ) (hu : ∀ i g
     have : W / (W + 1) < 1 := (div_lt_one (by linarith)).2 (by linarith)
     nlinarith
   set w : Fin 3 → γ → ℝ := fun i g => u i g + ε * weight g
-  have hw : ∀ i S, worth (w i) S = worth (u i) S + ε * worth weight S := by
+  have hw : ∀ i (S : Finset γ), S.sum (w i) = S.sum (u i) + ε * S.sum weight := by
     intro i S
-    simp only [worth, w, sum_add_distrib, mul_sum]
-  have hbound : ∀ S : Finset γ, 0 ≤ worth weight S ∧ worth weight S ≤ W := fun S =>
-    ⟨worth_nonneg (fun g => (weight_pos g).le) S,
-      worth_mono (fun g => (weight_pos g).le) (subset_univ S)⟩
-  have hsmall : ∀ S T : Finset γ, ε * worth weight S - ε * worth weight T < δ / 2 := by
+    simp only [w, sum_add_distrib, mul_sum]
+  have hbound : ∀ S : Finset γ, 0 ≤ S.sum weight ∧ S.sum weight ≤ W := fun S =>
+    ⟨sumv_nonneg (fun g => (weight_pos g).le) S,
+      sumv_mono (fun g => (weight_pos g).le) (subset_univ S)⟩
+  have hsmall : ∀ S T : Finset γ, ε * S.sum weight - ε * T.sum weight < δ / 2 := by
     intro S T
     have h1 := hbound S
     have h2 := hbound T
@@ -992,12 +988,12 @@ theorem exists_perturbation [Finite γ] (u : Fin 3 → γ → ℝ) (hu : ∀ i g
   refine ⟨w, fun i g => by have := hu i g; have := weight_pos g; simp only [w]; positivity,
     fun i S T hST heq => ?_, fun i S T hle => not_lt.1 fun hlt => ?_⟩
   · rw [hw, hw] at heq
-    rcases lt_trichotomy (worth (u i) S) (worth (u i) T) with h | h | h
+    rcases lt_trichotomy (S.sum (u i)) (T.sum (u i)) with h | h | h
     · have := hgap i S T h
       have := hsmall S T
       linarith
-    · have : ε * worth weight S = ε * worth weight T := by linarith
-      exact hST (worth_weight_injective (mul_left_cancel₀ hε.ne' this))
+    · have : ε * S.sum weight = ε * T.sum weight := by linarith
+      exact hST (sumv_weight_injective (mul_left_cancel₀ hε.ne' this))
     · have := hgap i T S h
       have := hsmall T S
       linarith
@@ -1011,11 +1007,30 @@ end Perturbation
 /-! ### The theorem -/
 
 -- For three agents with nonnegative additive valuations there is an EFX allocation.
-theorem exists_isEFXAllocation [Fintype γ] (u : Fin 3 → γ → ℝ) (hu : ∀ i g, 0 ≤ u i g) :
+private theorem exists_isEFXAllocation [Fintype γ] (u : Fin 3 → γ → ℝ) (hu : ∀ i g, 0 ≤ u i g) :
     ∃ A, IsEFXAllocation u A := by
   obtain ⟨w, hpos, hnd, hmono⟩ := exists_perturbation u hu
   obtain ⟨A, hA, hfeas⟩ := exists_isEFXAllocation_of_nondegenerate hpos hnd
   exact ⟨A, hA, fun i l hl g hg => hmono i _ _ (hfeas i l hl g hg)⟩
+
+-- For three agents with nonnegative additive valuations there is a complete EFX allocation: the
+-- three-agent counterpart of `Indivisible.exists_isEFX_fin_two`.
+theorem exists_isEFX_fin_three [Fintype γ] (v : Fin 3 → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) :
+    ∃ A : γ → Fin 3, Indivisible.IsEFX v A := by
+  classical
+  obtain ⟨X, hX, hfeas⟩ := exists_isEFXAllocation v hv
+  have hex : ∀ g, ∃ b, g ∈ X b := fun g => hX.mem_iff.1 (mem_univ g)
+  choose A hA using hex
+  have hbundle : ∀ i, Indivisible.bundle A i = X i := fun i => by
+    ext g
+    simp only [Indivisible.bundle, mem_filter, mem_univ, true_and]
+    exact ⟨fun h => h ▸ hA g, fun h => hX.eq_of_mem (hA g) h⟩
+  refine ⟨A, fun i j g hg => ?_⟩
+  simp only [Indivisible.value, hbundle] at hg ⊢
+  by_cases hij : j = i
+  · subst hij
+    exact sum_le_sum_of_subset_of_nonneg (erase_subset g _) fun x _ _ => hv j x
+  · exact hfeas i j hij g hg
 
 open PartialEFXAllocation in
 /-- **Complete EFX allocations exist for three additive agents.** For three agents `Fin 3` with
@@ -1029,37 +1044,35 @@ good has positive value and distinct sets of goods have distinct values. This ad
 to the values, for an enumeration `e` of the goods and a small `ε > 0`, and an EFX allocation of
 the new instance is EFX for the original one. Then take, among the partitions of the goods into
 three bundles in which agent `0` finds the first two EFX-feasible and agent `1` or agent `2` finds
-the third, one maximizing agent `0`'s smaller value of the first two. Some assignment of its
-bundles to the agents is EFX. Otherwise the second source's reallocation, which moves goods out of
-the third bundle and re-partitions with one agent's valuation, would give such a partition of
-larger potential.
+the third, one maximizing agent `0`'s smaller value of the first two. If no allocation were EFX,
+the second source's reallocation, which moves goods out of the third bundle and re-partitions with
+one agent's valuation, would give such a partition of larger potential.
 
 Source's version: the first source proves the theorem (its Theorem 20) by improving partial EFX
-allocations step by step (its Corollary 7 and Lemmas 15 and 19). The second source proves it (its
-Theorem 10, from which its Theorems 1 and 2 follow) as an algorithm, by the reallocation followed
-here; the proof here takes a maximizer of the potential instead of iterating. The second source's
-Lemma 4 states that Plaut and Roughgarden's algorithm turns a partition into one that is EFX for a
-single valuation, whose least bundle value is at least the input's, "with equality only if the
-input is already EFX". That equality clause fails for an input with two empty bundles, such as
+allocations step by step (its Corollary 7 and Lemmas 15 and 19). The second source proves it, as
+its Theorem 10 under weaker hypotheses, by iterating the reallocation followed here; the proof here
+takes a maximizer of the potential instead. The second source's Lemma 4 states that Plaut and
+Roughgarden's algorithm turns a partition into one that is EFX for a single valuation, whose least
+bundle value is at least the input's: "We have equality only if the input is already EFX with
+respect to v." That equality clause fails for an input with two empty bundles, such as
 `(∅, ∅, {g₁, g₂})`. The reallocation needs only the inequality, which the proof here takes from a
-partition minimizing the sum of the squared values (`exists_feasible_partition`). The reduction
-to non-degenerate instances is the first source's Lemma 1.
+partition minimizing the sum of the squared values. The reduction to non-degenerate instances is
+the first source's Lemma 1, which the second source's Lemma 5 extends to monotone valuations.
 
 Source: B. R. Chaudhury, J. Garg and K. Mehlhorn, "EFX exists for three agents", Journal of the
 ACM 71(1) (2024) (EC 2020); numbering of arXiv:2002.05119v3 (the version read): Lemma 1 and
 Theorem 20. H. Akrami, N. Alon, B. R. Chaudhury, J. Garg, K. Mehlhorn and R. Mehta, "EFX: a
 simpler approach and an (almost) optimal guarantee via rainbow cycle number", EC 2023; Operations
 Research 73(2) (2025), 738–751; numbering of arXiv:2205.07638v2 (the version read, titled "EFX
-allocations: simplifications and improvements"): Section 4, Lemma 4, Observations 7–9 and
+allocations: simplifications and improvements"): Section 4, Lemmas 4 and 5, Observations 7–9 and
 Theorem 10. -/
 theorem exists_isComplete_partialEFXPredicate [Fintype γ]
     (v : ValuationProfile (Fin 3) γ) (hadd : ∀ i S, v.val i S = ∑ g ∈ S, v.val i {g}) :
     ∃ X : PartialAllocation (Fin 3) γ, IsComplete X ∧ (partialEFXPredicate v X).val := by
   set u : Fin 3 → γ → ℝ := fun i g => (v.val i {g} : ℝ)
-  have hval : ∀ i S, worth (u i) S = (v.val i S : ℝ) := by
+  have hval : ∀ i (S : Finset γ), S.sum (u i) = (v.val i S : ℝ) := by
     intro i S
     rw [hadd i S, NNReal.coe_sum]
-    rfl
   obtain ⟨A, hA, hfeas⟩ := exists_isEFXAllocation u fun i g => (v.val i {g}).2
   refine ⟨⟨A, fun i j hij => hA.1 i j hij⟩, ?_, (partialEFXPredicate v _).2.2 fun i j g hg => ?_⟩
   · change univ \ univ.biUnion A = ∅
