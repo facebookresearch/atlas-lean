@@ -14,7 +14,9 @@ The diffusion is the frequency of a neutral allele in a population of effective 
 
 Maruyama (1974) obtains $\Phi$ as his $\phi_1$, (6), from the boundary conditions $\phi(0, y) = \phi(1, y) = 0$, and states the right side as (10): the age before fixation $A_1(1/2N, y) = B_1(1/2N, y)/\phi_1(1/2N, y)$ of an allele that arose at frequency $1/(2N)$, for $4Nu < 1$ and ignoring a term of order $1/(2N)$; here $B(x, y) = \int_0^\infty t\,p(t, x, y)\,dt$, which is $F_y(x)$ by the Chapman–Kolmogorov equation. Maruyama and Kimura (1975) write $F_x(p)$ as the conditional first moment $F_x^{(1)}(p)$ of their equation (8) with $f = 1$, equivalently as the solution (12) of $LY + \Phi(\cdot, x) = 0$ with $Y(0) = Y(1) = 0$, and state the limit $p \to 0$ as their (16), which they say agrees with Maruyama's (10) and with equation (13a) of Kimura and Ohta (1973). For $v = 0$, $\Phi$ is $2N_e$ times the neutral [sojourn density](selection-green-zero.md) $\Psi_0$, so $F_x(p)/\Phi(p, x)$ is $2N_e$ times the total of the [conditional sojourn density](age-density.md) $\Psi_0(p, x; \cdot)$, whose limit as $p \to 0$ is the [mean age](tendsto-integral-age-density.md) $a_0(x)$; the right side is then $-4N_ex\log x/(1 - x)$, Maruyama's (11) and the [mean age of a neutral allele](mean-age-zero.md) in generations. With $\Phi$ replaced by the Green's function with a finite derivative at $1$, the same limit is the [mean age including fixation](mean-age-including-fixation-under-mutation.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Dirichlet Green's function of a one-dimensional diffusion](../selection-duality-and-general-one-dimensional-di/green-function.md)
 
