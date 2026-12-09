@@ -37,6 +37,8 @@ public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanTbzQ
 public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDualIndex
 public import MathlibExt.NumberTheory.QMultipleZetaValuesSzQMZVMulEqSumSzShuffle
 public import MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb
+public import MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual
+public import MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanSzQMZV
 
 /-!
 # q-analogues of multiple zeta values: Schlesinger–Zudilin and OOZ models
@@ -54,6 +56,8 @@ The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is prove
 `MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
 The theorem `qMZVSpace_zero_eq_span_tbzQMZV` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanTbzQMZV`.
+The theorem `qMZVSpace_zero_eq_span_szQMZV` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceZeroEqSpanSzQMZV`.
 The theorem `oozQMZV_eq_szStarQMZV_szDualIndex` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVEqSzStarQMZVSzDualIndex`.
 The theorem `szQMZV_mul_eq_sum_szShuffle` is proved in
@@ -61,6 +65,8 @@ The theorem `szQMZV_mul_eq_sum_szShuffle` is proved in
 The theorem `oozQMZV_mul_eq_of_oozT_eq_stuffleComb` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesOozQMZVMulEqOfOozTEqStuffleComb`, and the
 definitions `oozT` and `stuffleComb` are defined there.
+The theorem `tbzQMZV_eq_sum_tbzQMZV_szToTBZ_szDual` is proved in
+`MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -163,21 +169,6 @@ Article A6, Theorem 7, index notation. -/
 public theorem bzBlockIndex_cons (a b : ℕ) (ab : List (ℕ × ℕ)) :
     bzBlockIndex ((a, b) :: ab) = (a + 1) :: (List.replicate (b - 1) 1 ++ bzBlockIndex ab) :=
   rfl
-
-/-- **Spanning set of Schlesinger–Zudilin qMZVs.** Let $\mathcal{Z}_q$ be the space
-$\mathcal{Z}_{q,d}$ of general qMZVs for $d = 0$. Then $\mathcal{Z}_q$ is the $\mathbb{Q}$-span of
-the Schlesinger–Zudilin qMZVs $\zeta_q^{\mathrm{SZ}}(k_1, \dots, k_r)$ over all indices of natural
-numbers with $k_1 \ge 1$ when $r \ge 1$ (including the empty index, with
-$\zeta_q^{\mathrm{SZ}}(\varnothing) = 1$). Moreover, $\mathcal{Z}_q$ is closed under the operator
-$q \frac{d}{dq}$: for every $f \in \mathcal{Z}_q$, the series $q f'$ lies in $\mathcal{Z}_q$, where
-$f'$ is the formal derivative of $f$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Proposition 3 (`integers-2024-A6-prop-3`). -/
-public theorem_wanted qMZVSpace_zero_eq_span_szQMZV :
-    qMZVSpace 0 = Submodule.span ℚ {f | ∃ k : List ℕ,
-        (∀ k₁ ∈ k.head?, 1 ≤ k₁) ∧ f = szQMZV k} ∧
-      ∀ f ∈ qMZVSpace 0, X * derivative f ∈ qMZVSpace 0
 
 /-- **Spanning set of Bradley–Zhao qMZVs.** Let $\mathcal{Z}_{q,1}$ be the space
 $\mathcal{Z}_{q,d}$ of general qMZVs for $d = 1$. Then $\mathcal{Z}_{q,1}$ is the
@@ -869,30 +860,6 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Theorem 17 (iii). -/
 public theorem coeff_one_szStarQMZV_singleton_one : coeff 1 (szStarQMZV [1]) = 1 := by
   simp [szStarQMZV, szStarQMZVPartial, coeff_succ_X_mul, constantCoeff_inv]
-
-/-- **Duality for TBZ-qMZVs.** Let $w$ be a TBZ word: each letter is either $\bar 1$ or a natural
-number $k \ge 1$, and the first letter is not the number $1$. Let $U_{TBZ}(w) = \sum_v c_v\, v$ be
-the formal $\mathbb{Q}$-linear combination of SZ indices obtained by replacing each letter $\bar 1$
-by $1$ and each letter $k$ by $k$ or by $k - 1$, summed over all choices. For an SZ index
-$u = (u_1, \dots, u_s)$ of natural numbers, let $V_{TBZ}(u) = \sum_x d_{u,x}\, x$ be the formal
-$\mathbb{Q}$-linear combination of TBZ words obtained by replacing each letter $u_i = 0$ by
-$z_1 - z_{\bar 1}$ and each letter $u_i \ge 1$ by $\sum_{j=1}^{u_i} (-1)^{u_i - j} z_{j'}$, where
-$z_a$ is the one-letter word $a$, $j' = \bar 1$ for $j = 1$ and $j' = j$ otherwise, and
-multiplying out by concatenation of words. Then the Takeyama–Bradley–Zhao qMZVs satisfy
-$$
-\zeta_q^{TBZ}(w) = \sum_v c_v \sum_x d_{v^\dagger, x}\, \zeta_q^{TBZ}(x),
-$$
-where $v^\dagger$ is the SZ dual index of $v$; that is,
-$\zeta_q^{TBZ} = \zeta_q^{TBZ} \circ V_{TBZ} \circ \tilde\tau \circ U_{TBZ}$ on such words, where
-$\tilde\tau$ is the dual-index map and $V_{TBZ}$, $\tilde\tau$ and $\zeta_q^{TBZ}$ are extended
-$\mathbb{Q}$-linearly.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 8 (after Takeyama) (`integers-2024-A6-prop-8`). -/
-public theorem_wanted tbzQMZV_eq_sum_tbzQMZV_szToTBZ_szDual (w : List (Option ℕ))
-    (hw : ∀ j ∈ w, ∀ k ∈ j, 1 ≤ k) (hw₁ : w.head? ≠ some (some 1)) :
-    tbzQMZV w = ((tbzToSZ w).mapDomain szDualIndex).sum fun v c =>
-      c • (szToTBZ v).sum fun u d => d • tbzQMZV u
 
 end
 

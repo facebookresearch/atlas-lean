@@ -22,7 +22,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
-public import WantedExt.Analysis.UnivalentClassSShared
+public import MathlibExt.Analysis.UnivalentClassSSharedDefs
 
 @[expose] public section
 
@@ -50,38 +50,46 @@ noncomputable def sphericalArea (E : Set ℂ) : ℝ :=
 abbrev IsNormalizedUnivalent (f : ℂ → ℂ) : Prop :=
   UnivalentClassSShared.IsNormalizedUnivalent f
 
-/-- Hayman–Lingham Problem 6.78 (Y. Avci): the proposition that the minimum over `f ∈ S` of the
-spherical area of `f(𝔻)` is `2π` (half the sphere), with equality exactly when `f(z) = z` for
-every `z ∈ 𝔻`. -/
+/--
+**Minimal spherical area of the image of a univalent function.**
+Hayman–Lingham Problem 6.78 (Y. Avci) asks for the minimum, over the class $S$ of normalized
+univalent functions on the unit disc $\mathbb{D}$, of the spherical area of $f(\mathbb{D})$ and for
+the extremal function. The proposition here is the candidate answer that this minimum is $2\pi$
+(half the sphere, of total area $4\pi$), attained only by $f(z) = z$: for every $f \in S$ the
+spherical area of $f(\mathbb{D})$ is at least $2\pi$, with equality exactly when $f(z) = z$ for
+every $z \in \mathbb{D}$.
+
+Source claims: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth
+Anniversary Edition (2019), arXiv:1809.07200v2, p. 145. Problem 6.78: "Suppose that $f$ in $S$.
+Consider the region $\mathbb{D}(f)$ on the Riemann sphere which is the stereographic projection of
+the image of the unit disc under $f$. We can associate with each $f$ in $S$ the spherical area of
+$\mathbb{D}(f)$. What is $\min_{f \in S}\{\text{area of } \mathbb{D}(f)\}$, and what is the extremal
+function? (Y. Avci)" Update 6.78: "No progress on this problem has been reported to us."
+
+Source: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth Anniversary
+Edition (2019), arXiv:1809.07200v2, Problem 6.78 and Update 6.78, p. 145.
+-/
 def minimalSphericalAreaOfUnivalentImage : Prop :=
   ∀ f : ℂ → ℂ, UnivalentClassSShared.IsNormalizedUnivalent f →
     2 * Real.pi ≤ sphericalArea (f '' Metric.ball 0 1) ∧
       (sphericalArea (f '' Metric.ball 0 1) = 2 * Real.pi ↔ Set.EqOn f id (Metric.ball 0 1))
 
 /--
-Resolved true: Dufresnoy's lemma, stated with its equality case as Yamashita's Lemma (2.1)-(2.2),
-gives `f^#(0)² ≤ β / (π - β)` (sphere of area `π`) for meromorphic `f` on `𝔻` with image of
-spherical area at most `β < π`, with equality only for Möbius maps onto a spherical cap. For
-`f ∈ S`, `f^#(0) = 1`, so the image covers at least half the sphere.
+**Hayman–Lingham 6.78: the answer $2\pi$, attained only by the identity, as a statement.**
+This is the statement that for every $f$ in the class $S$ of normalized univalent functions on the
+unit disc $\mathbb{D}$, the image $f(\mathbb{D})$ has spherical area at least $2\pi$, half the area
+$4\pi$ of the unit sphere under stereographic projection, with equality exactly when $f(z) = z$ for
+every $z \in \mathbb{D}$.
 
-Equality case: if the image covers exactly half the sphere, equality holds in the lemma, so `f(𝔻)`
-is a spherical cap of half the sphere, a hemisphere. It does not contain `∞`, as `f` is holomorphic,
-and it is not a half-plane, whose boundary line would have to pass through `0 = f(0)`. So `f(𝔻)` is
-a disc `|w - a| < R` bounded by a great circle, that is `R² = 1 + |a|²`. Then `g(z) = (f(z) - a)/R`
-maps `𝔻` onto `𝔻`, and Schwarz's lemma, applied to `g` followed by the disc automorphism that takes
-`g(0) = -a/R` to `0`, gives `1 = |f'(0)| = R |g'(0)| ≤ R (1 - |a|²/R²) = 1/R`. Hence `R ≤ 1`, and
-with `R² = 1 + |a|²` this forces `a = 0` and `R = 1`. So `f` maps `𝔻` onto `𝔻` with `f(0) = 0` and
-`f'(0) = 1`, and Schwarz's lemma gives `f(z) = z` for every `z ∈ 𝔻`.
+Source claims: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth
+Anniversary Edition (2019), arXiv:1809.07200v2, p. 145. Problem 6.78: "Suppose that $f$ in $S$.
+Consider the region $\mathbb{D}(f)$ on the Riemann sphere which is the stereographic projection of
+the image of the unit disc under $f$. We can associate with each $f$ in $S$ the spherical area of
+$\mathbb{D}(f)$. What is $\min_{f \in S}\{\text{area of } \mathbb{D}(f)\}$, and what is the extremal
+function? (Y. Avci)" Update 6.78: "No progress on this problem has been reported to us."
 
-Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
-Edition (2019), arXiv:1809.07200, Problem 6.78 (Y. Avci); resolution: J. Dufresnoy, Sur l'aire
-sphérique décrite par les valeurs d'une fonction méromorphe, Bull. Sci. Math. 65 (1941), 214-219; S.
-Yamashita, Spherical derivative of meromorphic function with image of finite spherical area, J.
-Inequal. Appl. 5 (2000), 191-199, Yamashita's Lemma (2.1)-(2.2) (Dufresnoy's lemma with its equality
-case): a meromorphic f on 𝔻 whose image has spherical area at most β < π (sphere of area π) has
-f#(0)^2 ≤ β/(π - β), with equality only for Möbius maps onto a cap,
-https://doi.org/10.1155/S1025583400000102. Schwarz's lemma in the equality case: L. V. Ahlfors,
-Complex Analysis, 3rd ed., McGraw-Hill, 1979, Chapter 4, Section 3.4 (Theorem 13).
+Source: W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*, Fiftieth Anniversary
+Edition (2019), arXiv:1809.07200v2, Problem 6.78 and Update 6.78, p. 145.
 -/
 public theorem_wanted minimalSphericalAreaOfUnivalentImage_holds :
     minimalSphericalAreaOfUnivalentImage

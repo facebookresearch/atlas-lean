@@ -1,8 +1,8 @@
 # Completeness of Sobolev spaces on open domains
 
-For any open set $U \subseteq \mathbb{R}^n$, any integer $k \ge 0$, and any exponent $1 \le p \le \infty$, the Sobolev space $W^{k,p}(U)$ equipped with its standard norm is a Banach space, and $H^k(U) = W^{k,2}(U)$ is a Hilbert space.
+For any open set $U \subseteq \mathbb{R}^n$, any integer $k \ge 0$, and any exponent $1 \le p \le \infty$, the Sobolev space $W^{k,p}(U)$ equipped with the norm displayed below is a Banach space, and $H^k(U) = W^{k,2}(U)$ is a Hilbert space.
 
-Specifically, equip $W^{k,p}(U)$ with the equivalent norm
+Functions equal almost everywhere on $U$ represent the same element. The norm is
 
 $$
 \|u\|_{W^{k,p}(U)} = \begin{cases} \Bigl(\sum_{|\alpha| \le k} \int_U |D^\alpha u|^p\,dx\Bigr)^{1/p}, & 1 \le p < \infty, \\ \max_{|\alpha| \le k} \|D^\alpha u\|_{L^\infty(U)}, & p = \infty. \end{cases}
@@ -14,15 +14,17 @@ $$
 (u, v)_{H^k(U)} = \sum_{|\alpha| \le k} \int_U D^\alpha u \, D^\alpha v\,dx
 $$
 
-induces the displayed $W^{k,2}(U)$ norm and makes $H^k(U)$ a complete inner-product space; for $1 < p < \infty$, $W^{k,p}(U)$ is reflexive and separable by isometric embedding into a finite product of $L^p(U)$ spaces.
+induces the displayed $W^{k,2}(U)$ norm and makes $H^k(U)$ a complete inner-product space; for $1 < p < \infty$, $W^{k,p}(U)$ has a countable dense subset in the displayed norm, and every bounded sequence has a weakly convergent subsequence.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
 - [Weak derivative of order `m` on a set](../sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)

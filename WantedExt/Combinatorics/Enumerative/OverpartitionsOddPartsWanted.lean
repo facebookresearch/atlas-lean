@@ -22,6 +22,8 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangul
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsDistinctPartsBipartitionEqSumPartitionTriangular
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumDistinctOddPartsTriangular
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumPartsNotTwoModFourTriangular
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumOverpartitionSquare
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddTriangularSumEqDistincts
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEvenEqSumOverpartition
 
 /-!
@@ -52,6 +54,10 @@ Corollary 5 is proved in
 `MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumDistinctOddPartsTriangular`.
 `overpartitionOdd_eq_sum_partsNotTwoModFour_triangular` is proved in
 `MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumPartsNotTwoModFourTriangular`.
+`overpartitionOdd_eq_sum_overpartition_square` is proved in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumOverpartitionSquare`.
+`overpartitionOdd_triangular_sum_eq_distincts` is proved in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddTriangularSumEqDistincts`.
 `overpartitionOdd_even_eq_sum_overpartition` is proved in
 `MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEvenEqSumOverpartition`.
 -/
@@ -89,22 +95,6 @@ public theorem_wanted distinctEvenParts_triangular_recurrence (n : ℕ) :
         (-1 : ℤ) ^ ((j + 1) / 2) * (distinctEvenPartsCount (n - j * (j + 1) / 2) : ℤ)
       = if n ∈ (Finset.range (n + 1)).image (fun k => k * (k + 1)) then 1 else 0
 
-/-- **Overpartitions into odd parts from overpartitions and squares.** Let $\mathrm{po}(m)$
-be the number of overpartitions of $m$ into odd parts and $\overline{p}(m)$ the number of
-overpartitions of $m$. For every natural number $n$,
-$\mathrm{po}(n) = \sum_k (-1)^k \, \overline{p}(n - 2k^2)$, the sum running over the
-integers $k$ with $2k^2 \le n$.
-
-With the partition function $p$ in place of $\overline{p}$ the identity fails at $n = 1$:
-$\mathrm{po}(1) = 2$ but $p(1) = 1$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 8 (`integers-2026-A60-thm-8`). -/
-public theorem_wanted overpartitionOdd_eq_sum_overpartition_square (n : ℕ) :
-    (overpartitionOddPartsCount n : ℤ) =
-      ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => 2 * k ^ 2 ≤ (n : ℤ)),
-        (-1 : ℤ) ^ k.natAbs * (Nat.card (Nat.Overpartition (n - (2 * k ^ 2).toNat)) : ℤ)
-
 /-- **Overpartitions of odd numbers into odd parts.** Let $\mathrm{po}(m)$ be the number of
 overpartitions of $m$ into odd parts and $\overline{p}(m)$ the number of overpartitions of $m$.
 For every natural number $n$,
@@ -120,24 +110,6 @@ public theorem_wanted overpartitionOdd_odd_eq_two_mul_sum_overpartition (n : ℕ
       2 * ∑ k ∈ (Finset.range (n + 1)).filter (fun k => 2 * k * (k + 1) ≤ n),
         Nat.card (Nat.Overpartition (n - 2 * k * (k + 1)))
 
-
-/-- **Overpartitions into odd parts and partitions into distinct parts.** Write $\mathrm{po}(m)$
-for the number of overpartitions of $m$ into odd parts and $\mathrm{pd}(m)$ for the number of
-partitions of $m$ into distinct parts. For every natural number $n$,
-$\sum_{k \ge 0,\ k(k+1)/2 \le n} (-1)^{\lceil k/2 \rceil} \, \mathrm{po}(n - k(k+1)/2) =
-\sum_{k \in \mathbb{Z},\ k(3k+1) \le n} (-1)^k \, \mathrm{pd}(n - k(3k+1))$.
-
-The sum on the left runs over $k \ge 0$ only. Taken over all integers $k$ it would double, since
-$k$ and $-1 - k$ give the same term, and the identity would fail at $n = 0$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 14 (`integers-2026-A60-thm-14`). -/
-public theorem_wanted overpartitionOdd_triangular_sum_eq_distincts (n : ℕ) :
-    ∑ k ∈ (Finset.range (n + 1)).filter (fun k => k * (k + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ ((k + 1) / 2) * (overpartitionOddPartsCount (n - k * (k + 1) / 2) : ℤ)
-      = ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) ≤ (n : ℤ)),
-          (-1 : ℤ) ^ k.natAbs
-            * ((Nat.Partition.distincts (n - (k * (3 * k + 1)).toNat)).card : ℤ)
 
 end
 

@@ -133,33 +133,6 @@ private theorem mono_gap {m K x : ℕ} {w : Fin K → Fin m}
       Fin.le_iff_val_le_val.mp hle_e
     omega
 
-private theorem mono_lower {m K x : ℕ} {w : Fin K → Fin m}
-    {e : Fin K → Fin x} (hmono : IsMono w e) (n : ℕ)
-    (hn : n < K) : desPrefix w n ≤ (e ⟨n, hn⟩).val := by
-  induction n with
-  | zero =>
-    rw [desPrefix_zero]
-    omega
-  | succ n ih =>
-    have hn' : n < K := by omega
-    have hih := ih hn'
-    have hgap := mono_gap hmono n hn
-    have heq : (e ⟨n, hn'⟩).val = (e ⟨n, by omega⟩).val := rfl
-    rw [desPrefix_succ]
-    omega
-
-private theorem desPrefix_last {m K : ℕ} (w : Fin K → Fin m)
-    (hK : 0 < K) : desPrefix w K = desPrefix w (K - 1) := by
-  have hK1 : K - 1 + 1 = K := by omega
-  have hKK : K = K - 1 + 1 := hK1.symm
-  have h1 : desPrefix w K = desPrefix w (K - 1 + 1) :=
-    congrArg (desPrefix w) hKK
-  rw [h1, desPrefix_succ]
-  have h0 : desInd w (K - 1) = 0 := by
-    apply desInd_eq_zero_of_ge
-    omega
-  rw [h0, Nat.add_zero]
-
 private theorem mono_leap {m K x : ℕ} {w : Fin K → Fin m}
     {e : Fin K → Fin x} (hmono : IsMono w e) (a b : ℕ)
     (hab : a ≤ b) (hb : b < K) (ha : a < K) :
@@ -189,6 +162,25 @@ private theorem mono_leap {m K x : ℕ} {w : Fin K → Fin m}
           (e ⟨b, by omega⟩).val := rfl
       omega
 
+private theorem mono_lower {m K x : ℕ} {w : Fin K → Fin m}
+    {e : Fin K → Fin x} (hmono : IsMono w e) (n : ℕ)
+    (hn : n < K) : desPrefix w n ≤ (e ⟨n, hn⟩).val := by
+  have hleap := mono_leap hmono 0 n (Nat.zero_le n) hn (by omega)
+  rw [desPrefix_zero] at hleap
+  omega
+
+private theorem desPrefix_last {m K : ℕ} (w : Fin K → Fin m)
+    (hK : 0 < K) : desPrefix w K = desPrefix w (K - 1) := by
+  have hK1 : K - 1 + 1 = K := by omega
+  have hKK : K = K - 1 + 1 := hK1.symm
+  have h1 : desPrefix w K = desPrefix w (K - 1 + 1) :=
+    congrArg (desPrefix w) hKK
+  rw [h1, desPrefix_succ]
+  have h0 : desInd w (K - 1) = 0 := by
+    apply desInd_eq_zero_of_ge
+    omega
+  rw [h0, Nat.add_zero]
+
 private theorem mono_upper {m K x : ℕ} {w : Fin K → Fin m}
     {e : Fin K → Fin x} (hmono : IsMono w e) (n : ℕ)
     (hn : n < K) :
@@ -216,6 +208,13 @@ private def shiftFwd {m K x : ℕ} (w : Fin K → Fin m)
       desPrefix_le_total w j.val (by omega)
     ⟨(e j).val - desPrefix w j.val, by omega⟩
 
+/-- Given `g : Fin K → Fin (x - desPrefix w K)` and a point `j : Fin K`, the value `g j`
+shows that `x - desPrefix w K` is positive, so `desPrefix w K ≤ x`. -/
+private theorem desPrefix_le_of_shifted {m K x : ℕ} (w : Fin K → Fin m)
+    (g : Fin K → Fin (x - desPrefix w K)) (j : Fin K) :
+    desPrefix w K ≤ x :=
+  (Nat.lt_of_sub_pos (g j).pos).le
+
 /-- Backward shift: add prefix descents to a monotone map. -/
 private def shiftBwd {m K x : ℕ} (w : Fin K → Fin m)
     (g : Fin K → Fin (x - desPrefix w K)) :
@@ -227,10 +226,7 @@ private def shiftBwd {m K x : ℕ} (w : Fin K → Fin m)
         desPrefix_le_total w j.val (by omega)
       ⟨(g j).val + desPrefix w j.val, by omega⟩
     else
-      have hx : x ≤ desPrefix w K := by omega
-      have h0 : x - desPrefix w K = 0 :=
-        Nat.sub_eq_zero_of_le hx
-      Fin.elim0 (h0 ▸ g j)
+      absurd (desPrefix_le_of_shifted w g j) hle
 
 private theorem shiftFwd_mono {m K x : ℕ} {w : Fin K → Fin m}
     {e : Fin K → Fin x} {hmono : IsMono w e} :
@@ -257,55 +253,45 @@ private theorem shiftBwd_monotone {m K x : ℕ} (w : Fin K → Fin m)
     (g : Fin K → Fin (x - desPrefix w K)) (hg : Monotone g) :
     Monotone (shiftBwd w g) := by
   intro a b hab
-  by_cases hle : desPrefix w K ≤ x
-  · have hab' : a.val ≤ b.val := Fin.le_iff_val_le_val.mp hab
-    have hg_le : g a ≤ g b := hg hab
-    have hg_val : (g a).val ≤ (g b).val :=
-      Fin.le_iff_val_le_val.mp hg_le
-    have hs_le : desPrefix w a.val ≤ desPrefix w b.val :=
-      (desPrefix_mono w) hab'
-    unfold shiftBwd
-    simp only [hle, dite_true]
-    rw [Fin.le_iff_val_le_val]
-    change (g a).val + desPrefix w a.val ≤
-      (g b).val + desPrefix w b.val
-    omega
-  · have hx : x ≤ desPrefix w K := by omega
-    have h0 : x - desPrefix w K = 0 :=
-      Nat.sub_eq_zero_of_le hx
-    have hfalse : False := Fin.elim0 (h0 ▸ g a)
-    exact False.elim hfalse
+  have hle := desPrefix_le_of_shifted w g a
+  have hab' : a.val ≤ b.val := Fin.le_iff_val_le_val.mp hab
+  have hg_le : g a ≤ g b := hg hab
+  have hg_val : (g a).val ≤ (g b).val :=
+    Fin.le_iff_val_le_val.mp hg_le
+  have hs_le : desPrefix w a.val ≤ desPrefix w b.val :=
+    (desPrefix_mono w) hab'
+  unfold shiftBwd
+  simp only [hle, dite_true]
+  rw [Fin.le_iff_val_le_val]
+  change (g a).val + desPrefix w a.val ≤
+    (g b).val + desPrefix w b.val
+  omega
 
 private theorem shiftBwd_strict {m K x : ℕ} (w : Fin K → Fin m)
     (g : Fin K → Fin (x - desPrefix w K)) (hg : Monotone g)
     (j : Fin K) (h : j.val + 1 < K)
     (hw : w j > w ⟨j.val + 1, h⟩) :
     shiftBwd w g j < shiftBwd w g ⟨j.val + 1, h⟩ := by
-  by_cases hle : desPrefix w K ≤ x
-  · have hj_le : j ≤ ⟨j.val + 1, h⟩ := by
-      change j.val ≤ j.val + 1
-      omega
-    have hg_le : g j ≤ g ⟨j.val + 1, h⟩ := hg hj_le
-    have hg_val : (g j).val ≤ (g ⟨j.val + 1, h⟩).val :=
-      Fin.le_iff_val_le_val.mp hg_le
-    have hw' : w ⟨j.val, by omega⟩ > w ⟨j.val + 1, h⟩ := hw
-    have hdes1 : desInd w j.val = 1 := by
-      unfold desInd
-      simp only [h, dite_true, hw', ite_true]
-    have hsucc : desPrefix w (j.val + 1) =
-        desPrefix w j.val + 1 := by
-      rw [desPrefix_succ, hdes1]
-    unfold shiftBwd
-    simp only [hle, dite_true]
-    rw [Fin.lt_def]
-    change (g j).val + desPrefix w j.val <
-      (g ⟨j.val + 1, h⟩).val + desPrefix w (j.val + 1)
+  have hle := desPrefix_le_of_shifted w g j
+  have hj_le : j ≤ ⟨j.val + 1, h⟩ := by
+    change j.val ≤ j.val + 1
     omega
-  · have hx : x ≤ desPrefix w K := by omega
-    have h0 : x - desPrefix w K = 0 :=
-      Nat.sub_eq_zero_of_le hx
-    have hfalse : False := Fin.elim0 (h0 ▸ g j)
-    exact False.elim hfalse
+  have hg_le : g j ≤ g ⟨j.val + 1, h⟩ := hg hj_le
+  have hg_val : (g j).val ≤ (g ⟨j.val + 1, h⟩).val :=
+    Fin.le_iff_val_le_val.mp hg_le
+  have hw' : w ⟨j.val, by omega⟩ > w ⟨j.val + 1, h⟩ := hw
+  have hdes1 : desInd w j.val = 1 := by
+    unfold desInd
+    simp only [h, dite_true, hw', ite_true]
+  have hsucc : desPrefix w (j.val + 1) =
+      desPrefix w j.val + 1 := by
+    rw [desPrefix_succ, hdes1]
+  unfold shiftBwd
+  simp only [hle, dite_true]
+  rw [Fin.lt_def]
+  change (g j).val + desPrefix w j.val <
+    (g ⟨j.val + 1, h⟩).val + desPrefix w (j.val + 1)
+  omega
 
 private theorem mono_des_le {m K x : ℕ} {w : Fin K → Fin m}
     {e : Fin K → Fin x} (hmono : IsMono w e) :
@@ -355,24 +341,18 @@ private theorem shiftBwdFwd {m K x : ℕ} (w : Fin K → Fin m)
     (g : Fin K → Fin (x - desPrefix w K)) (hg : Monotone g) :
     shiftFwd w (shiftBwd w g)
         (shiftBwd_isMono w g hg) = g := by
-  by_cases hle : desPrefix w K ≤ x
-  · funext j
-    have he_val : ((shiftBwd w g) j).val =
-        (g j).val + desPrefix w j.val := by
-      unfold shiftBwd
-      simp only [hle, dite_true]
-    have hg_val : ((shiftFwd w (shiftBwd w g)
-        (shiftBwd_isMono w g hg)) j).val =
-        ((shiftBwd w g) j).val - desPrefix w j.val := rfl
-    apply Fin.ext
-    simp only [hg_val, he_val]
-    exact Nat.add_sub_cancel _ _
-  · have hx : x ≤ desPrefix w K := by omega
-    have h0 : x - desPrefix w K = 0 :=
-      Nat.sub_eq_zero_of_le hx
-    funext j
-    have hfalse : False := Fin.elim0 (h0 ▸ g j)
-    exact False.elim hfalse
+  funext j
+  have hle := desPrefix_le_of_shifted w g j
+  have he_val : ((shiftBwd w g) j).val =
+      (g j).val + desPrefix w j.val := by
+    unfold shiftBwd
+    simp only [hle, dite_true]
+  have hg_val : ((shiftFwd w (shiftBwd w g)
+      (shiftBwd_isMono w g hg)) j).val =
+      ((shiftBwd w g) j).val - desPrefix w j.val := rfl
+  apply Fin.ext
+  simp only [hg_val, he_val]
+  exact Nat.add_sub_cancel _ _
 
 private noncomputable instance decMonotone {K y : ℕ} :
     DecidablePred (Monotone : (Fin K → Fin y) → Prop) :=
