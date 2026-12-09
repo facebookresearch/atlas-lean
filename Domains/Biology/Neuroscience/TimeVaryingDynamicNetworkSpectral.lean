@@ -29,11 +29,11 @@ propagators, their active-mode expansion and accumulated exponential, and the co
 scalar differential equations and logarithmic slopes of the active coordinates.
 
 The private helpers are
-`Domains.Biology.TimeVaryingDynamicNetwork.scalar_solution`,
-`Domains.Biology.TimeVaryingDynamicNetwork.diagonal_exp`,
-`Domains.Biology.TimeVaryingDynamicNetwork.modal_deriv`,
-`Domains.Biology.TimeVaryingDynamicNetwork.sum_before_succ`, and
-`Domains.Biology.TimeVaryingDynamicNetwork.sum_modes`.
+`Domains.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.scalar_solution`,
+`Domains.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.diagonal_exp`,
+`Domains.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.modal_deriv`,
+`Domains.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.sum_before_succ`, and
+`Domains.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.sum_modes`.
 
 ## Main results
 
@@ -50,7 +50,7 @@ https://doi.org/10.1016/j.neuroimage.2022.119131.
 
 @[expose] public section
 
-namespace Domains.Biology.TimeVaryingDynamicNetwork
+namespace Domains.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral
 
 open scoped Matrix Topology
 open Set
@@ -133,14 +133,14 @@ private theorem sum_modes {d r : ℕ} (f : Fin d → ℂ) :
     Fintype.sum_equiv (Equiv.subtypeEquivRight (fun j : Fin d => not_lt)) _ _ (fun _ => rfl)
   exact h.trans (congrArg (fun v => (∑ j : { j : Fin d // j.val < r }, f j.val) + v) he)
 
-end Domains.Biology.TimeVaryingDynamicNetwork
+end Domains.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral
 
 namespace WantedExt.Biology.TimeVaryingDynamicNetworkWanted
 
 open scoped Matrix Topology
 open Set
 open Domains.Biology.Neuroscience.TimeVaryingDynamicNetwork
-open Domains.Biology.TimeVaryingDynamicNetwork
+open Domains.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral
 
 /-- **Piecewise-constant spectral dynamics of the time-varying dynamic network**
 (Jiang et al. 2022, §§2.1–2.2 and 2.3.4, Eqs. (1)–(3) and (5), Proposition 1 and Eq. (7)).
