@@ -14,15 +14,13 @@ $$
 s\mu c_{\max} \le \tau < c_{\min} - (s - 1)\mu c_{\max}
 $$
 
-(which is a nonempty half-open interval because $(2s - 1)\mu c_{\max} < c_{\min}$). Define the one-step ReLU encoder $h(x) = \operatorname{ReLU}(D^\top x - \tau \mathbf{1})$.
+Define the one-step ReLU encoder $h(x) = \operatorname{ReLU}(D^\top x - \tau \mathbf{1})$.
 
 Then for every $z \in \mathbb{R}_{\ge 0}^m$ with support $S = \{j : z_j > 0\}$ of size $|S| \le s$ such that $z_j \in [c_{\min}, c_{\max}]$ for all $j \in S$, the encoder recovers the exact support of $z$ from $x = Dz$:
 
 $$
 \{j \in \{1, \dots, m\} : h_j(Dz) > 0\} = S.
 $$
-
-**Proof.** For $i \in S$, $(D^\top D z)_i = z_i + \sum_{j \in S \setminus \{i\}} z_j \langle d_i, d_j \rangle \ge c_{\min} - (|S| - 1)\mu c_{\max} \ge c_{\min} - (s - 1)\mu c_{\max} > \tau$, so $h_i(Dz) > 0$. For $i \notin S$, $(D^\top D z)_i = \sum_{j \in S} z_j \langle d_i, d_j \rangle \le |S|\mu c_{\max} \le s\mu c_{\max} \le \tau$, so $h_i(Dz) = 0$.
 
 ## Depends on
 
