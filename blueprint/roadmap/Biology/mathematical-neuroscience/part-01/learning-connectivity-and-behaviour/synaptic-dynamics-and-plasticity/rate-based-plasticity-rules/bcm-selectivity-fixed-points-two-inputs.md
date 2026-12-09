@@ -11,6 +11,7 @@ $$
 The quasi-steady threshold of the averaged weight model equals $\theta_M(v)$, and applying the response-coordinate map to its adiabatic weight field gives this response field $F$. For every $T>0$, a weight curve solving the adiabatic weight equation on $[0,T)$ maps to a response curve solving the displayed response equation on $[0,T)$, with derivatives taken within that interval.
 
 The response field is differentiable everywhere, with Jacobian
+
 $$
 J_{jk}(v)=
 \frac{\delta_{jk}p_j(2v_j-\theta_M(v))}{\tau_w}
@@ -21,23 +22,9 @@ All norms below are the maximum norm. A forward solution from $a$ is a curve $x:
 
 Within the nonnegative orthant $v_1, v_2 \ge 0$, the system has exactly four equilibria:
 
-1. the trivial equilibrium $(0,0)$, with zero Jacobian and zero linearization. Its quadratic directional drift is positive in every strictly positive direction: for every $a_1,a_2>0$ and $k=1,2$,
-   $$
-   \lim_{c\to0^+}\frac{F_k(ca)}{c^2}
-   =\frac{p_k a_k^2}{\tau_w}>0.
-   $$
+1. the trivial equilibrium $(0,0)$, with zero Jacobian and zero linearization. Its quadratic directional drift is positive in every strictly positive direction: for every $a_1,a_2>0$ and $k=1,2$, $\lim_{c\to0^+}\frac{F_k(ca)}{c^2}=\frac{p_k a_k^2}{\tau_w}>0$.
    It is also nonlinearly unstable to every sufficiently small strictly positive initial response: there exists $\varepsilon>0$ such that every $a$ with $a_1,a_2>0$ and $\|a\|_\infty<\varepsilon$ has a forward solution, and every such solution reaches $\|x(t)\|_\infty\ge\varepsilon$ at some $t\ge0$;
-2. the non-selective equilibrium $(v_0,v_0)$ with $\theta_M=v_0$, which is a saddle with one negative and one strictly positive eigenvalue. Its Jacobian is
-   $$
-   J=
-   \frac{v_0}{\tau_w}
-   \begin{pmatrix}
-   p_1(1-2p_1)&-2p_1p_2\\
-   -2p_1p_2&p_2(1-2p_2)
-   \end{pmatrix},
-   \qquad
-   \det J=-\frac{p_1p_2v_0^2}{\tau_w^2}<0.
-   $$
+2. the non-selective equilibrium $(v_0,v_0)$ with $\theta_M=v_0$, which is a saddle with one negative and one strictly positive eigenvalue. Its Jacobian is $J=\frac{v_0}{\tau_w}\begin{pmatrix}p_1(1-2p_1)&-2p_1p_2\\-2p_1p_2&p_2(1-2p_2)\end{pmatrix}$, $\det J=-\frac{p_1p_2v_0^2}{\tau_w^2}<0$.
    Its complex spectrum consists exactly of two real numbers $\lambda_-<0<\lambda_+$. It is dynamically unstable from nonnegative initial responses: there exists $\varepsilon>0$ such that for every $\delta>0$ there are a nonnegative initial response $a$ within distance $\delta$, a forward solution from $a$, and a time $t\ge0$ at which the distance from $(v_0,v_0)$ is at least $\varepsilon$;
 3. the two maximally selective equilibria $(v_0/p_1,0)$ and $(0,v_0/p_2)$, with thresholds $v_0/p_1$ and $v_0/p_2$, respectively. Each is locally asymptotically stable with strictly negative eigenvalues $(-v_0/\tau_w,-(p_2/p_1)v_0/\tau_w)$ and $(-(p_1/p_2)v_0/\tau_w,-v_0/\tau_w)$ respectively. Their Jacobians are diagonal in the displayed response-coordinate order, with these diagonal entries, and their complex spectra contain exactly the displayed values. Repeated eigenvalues are allowed.
 
