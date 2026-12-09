@@ -104,8 +104,9 @@ covariances are zero at distinct samples and equal to `Var(r_s₀)` on the diago
 fixed-design probability law. Then the variance of the observed CLR OLS coefficient at `k` is
 `(ρ / n) Var(r_s₀)`, where `n` is the sample count and `ρ` is entry `(k,k)` of the inverse of
 `(1/n) ZᵀZ`. The exposure coefficient uses the exposure column. No mean-zero assumption is needed.
-Source: Zhou et al., *LinDA* (2022), Methods, Eqs. (4)–(5), for the conditional-on-design variance
-formula. Its fixed-design moment version and normalized Gram factor are derived here. -/
+Source: Zhou et al., *LinDA* (2022), Methods, “OLS estimation”: the unnumbered conditional-variance
+display immediately after Eq. (5) and the normalized Gram factor in the following sentence.
+The fixed-design result under the stated moment assumptions is derived here. -/
 theorem variance_clrCoefficient (hZ : IsUnit (Zᵀ * Z))
     (h : ∀ᵐ ω ∂μ, ∀ s, FitsAbundances (X ω s) (Y ω s) (Z s) θ (δ ω s) (e ω s))
     (i : T) (k : K) (s₀ : S) :
