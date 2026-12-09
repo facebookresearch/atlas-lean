@@ -340,7 +340,7 @@
 "Affine.Triangle.exists_mem_cevians_of_weights": "c10dfc47ed05dd69",
 "Affine.Triangle.exists_orthic_incenter_eq_orthocenter": "a184bc33e763dc6f",
 "Affine.Triangle.fagnano_problem": "066b83df76ea41c3",
-"Affine.Triangle.gergonne_point_exists": "04bf1ab78d798bdd",
+"Affine.Triangle.gergonne_point_exists": "a02e52c1529d83c4",
 "Affine.Triangle.incenter_eq_midpoint_mixtilinear_touchpoints": "966efa18ccd2234a",
 "Affine.Triangle.incircle_tangent_lengths": "99e58ee00f2ec4bd",
 "Affine.Triangle.orthicTriangle": "c49a59bf6e43306d",
