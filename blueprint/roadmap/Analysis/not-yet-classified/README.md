@@ -117,7 +117,6 @@ Topics added since this subject's fields were last revised.
 - [Duffing Exact Multiplicity](duffing-exact-multiplicity/README.md)
 - [Dyadic Geometric Sequence Not Measure Universal](dyadic-geometric-sequence-not-measure-universal/README.md)
 - [Equivalence](equivalence/README.md)
-- [Erdos Problem1125](erdos-problem1125/README.md)
 - [Erdos Problem1150](erdos-problem1150/README.md)
 - [Erdos Problem119](erdos-problem119/README.md)
 - [Essential Nondegeneracy](essential-nondegeneracy/README.md)

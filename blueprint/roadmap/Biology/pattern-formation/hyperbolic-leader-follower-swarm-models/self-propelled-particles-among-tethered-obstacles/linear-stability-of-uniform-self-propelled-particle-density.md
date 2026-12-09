@@ -1,37 +1,19 @@
 # Linear stability of a uniform self-propelled particle density among obstacles
 
-Consider the one-dimensional SPP–obstacle macromodel on $\mathbb{R}$ (case a) or on $[0,1]$ with periodic boundary conditions (case b). Linearize around a constant SPP density $\rho_0 > 0$, with the obstacle density expanded to second order in $\gamma$. A mode $\rho_g = \rho\, e^{ikx + \alpha t}$ has growth rate
+Consider the one-dimensional SPP–obstacle macromodel on $\mathbb{R}$ (case a) or on $[0,1]$ with periodic boundary conditions (case b), with a real, even, integrable kernel $\phi$, $\hat\phi_k = \int e^{-ikx}\phi(x)\,dx$, and $\rho_0, \zeta, \eta, \gamma, \mu, \delta > 0$; the constant $c_1$, the coefficient of the drift term in the equation for the SPP density, is an arbitrary real number. Let $K = \mathbb{R}$ (case a) or $K = 2\pi\mathbb{Z}$ (case b), $W_\delta(k) = \delta^{-1}(1 - e^{-\delta k^2})\hat\phi_k^2$, $W_0(k) = (k\hat\phi_k)^2$, and $D(k) = \rho_0\gamma^2 k^4\hat\phi_k^2/(\zeta\eta)$ when the obstacle density is closed at second order in $\gamma$, $D \equiv 0$ at first order. Linearize the model around the constant SPP density $\rho_0$, closing the obstacle density by its noisy ($W = W_\delta$) or noiseless ($W = W_0$) approximation; $\rho_g$ denotes the perturbation of the SPP density and $\rho_f$ the resulting first variation of the obstacle density. Then $\hat\phi_k$ is real, $D \ge 0$, and:
 
-$$
-\alpha(k) = \frac{-ik c_1 + \tfrac{\rho_0}{\zeta} k^2\Big(\tfrac{\gamma}{\eta\delta}\big(1 - e^{-\delta k^2}\big)\hat\phi_k^2 - \mu\Big)}{1 + D(k)},
-\qquad \hat\phi_k = \int e^{-ikx}\phi(x)\,dx ,
-$$
+1. for $k \in \mathbb{R}$ and $\rho, \beta \in \mathbb{C}$, along the perturbation $\rho_g = \rho e^{ikx + \beta t}$ the first variation of the model is the linearized equation $\partial_t\rho_g + c_1\partial_x\rho_g = \tfrac{\rho_0}{\zeta}\partial_x^2(\mu\rho_g + \phi * \rho_f)$ with $\rho_f = \big(-\tfrac{\gamma}{\eta}c(k) + \tfrac{\gamma^2}{\eta}k^2\hat\phi_k\,\beta\,[\text{second order only}]\big)\rho_g$, where $c(k) = k^2\hat\phi_k$ (noiseless) or $\delta^{-1}(1 - e^{-\delta k^2})\hat\phi_k$ (noisy);
+2. for $\rho \ne 0$, $\rho e^{ikx+\beta t}$ solves it exactly when
 
-where $D(k) \ge 0$ comes from the order-$\gamma^2$ memory term $-\tfrac{\gamma^2}{\eta}\partial_t\partial_x^2\bar\rho_g$ of the obstacle density, and $D \equiv 0$ at first order in $\gamma$.
+    $$\beta = \alpha(k) = \frac{-ikc_1 + \tfrac{\rho_0}{\zeta}k^2\big(\tfrac{\gamma}{\eta}W(k) - \mu\big)}{1 + D(k)},$$
 
-**Proposition 1(ii).** The uniform state is linearly stable iff
+    and $\alpha(0) = 0$;
+3. $W_\delta$ attains a maximum $m_\delta$ on $K$, and the constant state is linearly stable (every solving mode with $k \in K$, $k \ne 0$, has $\operatorname{Re}\alpha < 0$) iff $m_\delta < \mu\eta/\gamma$; if $m_\delta = \mu\eta/\gamma$, some $k \in K$, $k \ne 0$, has a neutral mode; the same holds for $W_0$ whenever it attains a maximum $m_0$ on $K$; the criterion is the same at both orders;
+4. $\delta^{-1}(1 - e^{-\delta k^2}) \le k^2$, so $W_\delta \le W_0$, and stability without noise implies stability with noise; as $\delta \downarrow 0$, $W_\delta(k) \to W_0(k)$ and $\alpha(k)$ tends to its noiseless value; if $W_0$ is bounded above on $K$, with supremum $M = \sup_K W_0$, then $\sup_K W_\delta \to M$ and the critical self-repulsion value $\tfrac{\gamma}{\eta}\sup_K W_\delta$ (the threshold for $\mu$ in item 3) tends to $\tfrac{\gamma}{\eta}M$, and otherwise $\sup_K W_\delta \to \infty$ and $\tfrac{\gamma}{\eta}\sup_K W_\delta \to \infty$; at first order without noise, $\operatorname{Re}\alpha(k) = \tfrac{\rho_0 k^2}{\zeta}\big(\tfrac{\gamma}{\eta}(k\hat\phi_k)^2 - \mu\big)$.
 
-$$
-\max_{k \in K} \frac{1}{\delta}\big(1 - e^{-\delta k^2}\big)\hat\phi_k^2 < \frac{\mu\eta}{\gamma},
-$$
+## Remarks
 
-where $K = \mathbb{R}$ (case a) or $K = 2\pi\mathbb{Z}$ (case b). Because $\delta^{-1}(1 - e^{-\delta k^2}) \le k^2$, obstacle noise is stabilizing. In the noiseless limit (Corollary 2), $\operatorname{Re}\alpha(k) = \tfrac{\rho_0 k^2}{\zeta}\big(\tfrac{\gamma}{\eta}(k\hat\phi_k)^2 - \mu\big)$ at first order in $\gamma$. The condition becomes $\max_k (k\hat\phi_k)^2 < \mu\eta/\gamma$. Self-repulsion $\mu$, stiff springs (small $\gamma = \eta/\kappa$) and high obstacle friction all stabilize.
-
-**Example (compactly supported linear force).** For $\phi(x) = \tfrac{3C}{2r_I}(1 - |x|/r_I)^2$ on $|x| < r_I$, and $\phi = 0$ otherwise,
-
-$$
-\hat\phi_k = 6C\, \frac{r_I k - \sin(r_I k)}{(r_I k)^3},
-$$
-
-and $(k\hat\phi_k)^2$ is maximized at $k = \pi/r_I$. So the uniform state is linearly stable whenever $\big(6C/(\pi r_I)\big)^2 < \mu\eta/\gamma$. When it is unstable, the most unstable mode $k = 2\pi l_{\max}$ predicts a pattern size of about $1/l_{\max}$.
-
-## Depends on
-
-- [Quasi-static obstacle density under strong tethers](quasi-static-obstacle-density-under-strong-tethers.md)
-
-## Expansion
-
-Fourier transform the linearized equation $\partial_t\rho_g + c_1\partial_x\rho_g = \tfrac{\rho_0}{\zeta}\partial_x^2(\mu\rho_g + \phi * \rho_f)$, using $\widehat{M_{2\delta}} = e^{-\delta k^2}$. Substituting the second-order obstacle density, whose $\partial_t$ term moves to the left-hand side and produces the factor $1 + D(k)$, gives $\partial_t\hat\rho_g = \alpha(k)\hat\rho_g$. The denominator is positive, so stability is decided by the real part of the numerator. The order-$\gamma^2$ correction changes growth and decay rates but not the stability threshold. For purely local interactions, $\hat\phi_k$ is constant, and every parameter set is unstable at high frequencies. The non-locality of the SPP–obstacle interaction is therefore what selects a finite pattern wavelength. Direct simulations of both the macromodel and the individual-based model match the predicted number of peaks as $r_I$ varies.
+**The source's claims beyond the statement above.** Section "Linear Stability Analysis", Interpretation after Corollary 2: "We see that SPP self-repulsion, strong obstacle springs and high obstacle friction stabilise the system." "In case of purely local interactions, $\hat\phi_k$ is constant and we see that the we have destabilisation for all parameter values, since for large frequencies the real part of $\alpha$ will always become positive." Example 1, for $\phi(x) = C\frac{3}{2r_I}\big(1 - \frac{|x|}{r_I}\big)^2$ if $|x| < r_I$ and $0$ else: "we can calculate the Fourier coefficients explicitly and obtain $\hat\phi_k = 6C\frac{r_I k - \sin(r_I k)}{(r_I k)^3}$. The function $F(k) = (k\hat\phi_k)^2$ … attains its maximum at $k = \pi/r_I$ and we hence find that if $\big(\frac{6C}{\pi r_I}\big)^2 < \frac{\mu\eta}{\gamma}$ then the spatially constant steady state is linearly stable." (displays set inline)
 
 ## Sources
 

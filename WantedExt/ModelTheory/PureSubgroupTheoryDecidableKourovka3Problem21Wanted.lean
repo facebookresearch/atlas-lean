@@ -25,7 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Computability.RE
-public import WantedExt.GroupTheory.PureSubgroupShared
+public import MathlibExt.GroupTheory.PureSubgroupSharedDefs
 
 @[expose] public section
 

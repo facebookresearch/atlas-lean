@@ -31,6 +31,7 @@ Methods that read genealogies, population-size history, divergence times and ide
 - [Mix](mix.md)
 - [Spectrum Form](spectrum-form.md)
 - [Holding Form](holding-form.md)
+- [Time difference](time-difference.md)
 - [Daughter](daughter-2.md)
 - [Experiment](experiment.md)
 - [Regular](regular.md)
@@ -46,3 +47,4 @@ Methods that read genealogies, population-size history, divergence times and ide
 - [Score Mass](score-mass.md)
 - [Observed](observed.md)
 - [Observed PMF](observed-pmf.md)
+- [Observed contrast limit](observed-contrast-limit.md)
