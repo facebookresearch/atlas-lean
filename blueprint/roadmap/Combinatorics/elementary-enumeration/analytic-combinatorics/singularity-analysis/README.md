@@ -4,6 +4,8 @@ Transfer from local expansions near singularities to coefficient estimates, with
 
 - [Transfer theorems](transfer-theorems/README.md)
 
+- [Algebraic singularities](algebraic-singularities/README.md)
+
 ## Related topics
 
 - [Lagrange inversion](../../../../RingTheory/formal-power-series/lagrange-inversion-theorem/README.md)
