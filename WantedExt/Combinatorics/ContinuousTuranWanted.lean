@@ -37,6 +37,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranOpxUnionSegmentLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDDilateLe
 public import MathlibExt.Combinatorics.ContinuousTuranOpxGridTwoColumnsIsTheta
 public import MathlibExt.Combinatorics.ContinuousTuranOpxDRationalPointsEmbedIsTheta
+public import MathlibExt.Combinatorics.ContinuousTuranOpxRationalPointsIsTheta
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -83,21 +84,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 (`integers-2024-A1-thm-4-5`). -/
 public theorem_wanted opx_open_isTheta {P : Set (ℝ × ℝ)} (hP : IsOpen P) (hne : P.Nonempty) :
     (fun n : ℝ => opx n P) =Θ[Filter.atTop] (fun n : ℝ => n ^ 2)
-
-/-- **Rational points of open patterns have quadratic continuous Turán number.** Let
-$P \subseteq \mathbb{R}^2$ be a nonempty open set and let $Q_P$ be the set of points of $P$ both
-of whose coordinates are rational. Then $\operatorname{opx}(n, Q_P) = \Theta(n^2)$ as the real
-number $n$ tends to infinity.
-
-The paper does not assume that $P$ is nonempty. The assumption is needed, since
-$Q_\emptyset = \emptyset$ and $\operatorname{opx}(n, \emptyset) = 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 4.6
-(`integers-2024-A1-thm-4-6`). -/
-public theorem_wanted opx_rational_points_isTheta {P : Set (ℝ × ℝ)} (hP : IsOpen P) (hne :
-P.Nonempty) :
-    (fun n : ℝ => opx n {p ∈ P | ∃ x y : ℚ, p = ((x : ℝ), (y : ℝ))}) =Θ[Filter.atTop]
-      (fun n : ℝ => n ^ 2)
 
 /-- **Continuous Turán number of the equal-sign pattern.** Let $s > 0$ and $c > 0$ be real numbers
 and let $P_{s,2,c} = [0, s] \times \{c, 2c\}$ be the equal-sign pattern, two horizontal segments of
