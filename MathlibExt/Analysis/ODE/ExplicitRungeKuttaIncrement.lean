@@ -36,35 +36,61 @@ open Set Filter Topology
 
 variable {s : ℕ} (T : ButcherTableau s)
 
-/-- Maximum absolute row sum of the stage matrix. For an explicit tableau only columns
-strictly before the row contribute. -/
+/-- **Maximum absolute row sum.** For an $s$-stage tableau, $β=\sup_{i<s}∑_{j<s}|a_{ij}|$,
+with supremum in the nonnegative reals (zero for an empty set of rows).
+
+Source: derived here. -/
 noncomputable def maxRowMass : NNReal := Finset.univ.sup fun i ↦ ∑ j, ‖T.a i j‖₊
 
-/-- Sum of the absolute update weights. -/
+/-- **Absolute weight sum.** For an $s$-stage tableau with update weights $b_i$,
+$γ=∑_{i<s}|b_i|$.
+
+Source: derived here. -/
 noncomputable def weightMass : NNReal := ∑ i, ‖T.b i‖₊
 
-/-- Uniform increment Lipschitz constant for steps between zero and `h₀`. -/
+/-- **Runge–Kutta increment bound.** For $L,h₀≥0$, this number is
+$Lγ(1+h₀ Lβ)^{s-1}$, where $γ=∑_{i<s}|b_i|$ and $β=\sup_{i<s}∑_{j<s}|a_{ij}|$. The
+exponent is a natural number, hence is zero when $s=0$.
+
+Source: derived here. -/
 noncomputable def incrementBound (L h₀ : NNReal) : NNReal :=
   L * T.weightMass * (1 + h₀ * L * T.maxRowMass) ^ (s - 1)
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Derivative evaluated at a forward-substitution stage (not the stage state itself). -/
+/-- **Forward-substitution stage derivative.** At index $i<s$, time $t$, state $y$ and
+real step $h$, the stage derivative in a real normed space is $k_i=f(t+c_i h,Y_i)$, where the
+forward-substitution
+states satisfy $Y_i=y+h∑_{j<i} a_{ij}k_j$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §2.4, equation (29),
+p. 13 (row-sum nodes); the formula for independent nodes is derived here. -/
 noncomputable def stageField (f : ℝ → E → E) (t : ℝ) (y : E) (h : ℝ) (i : Fin s) : E :=
   f (t + T.c i * h) (T.explicitStages f t y h i)
 
-/-- With first node zero, the first derivative stage is the field at the starting point.
-No row-sum condition on any of the later nodes is needed. -/
+/-- **First stage at the initial node.** For any $f,t,y,h$, if the stage index $i$ has
+value zero and its node is $c_i=0$, then $k_i(t,y;h)=f(t,y)$.
+
+Source: derived here. -/
 theorem stageField_first (f : ℝ → E → E) (t : ℝ) (y : E) (h : ℝ) (i : Fin s)
     (hi : i.val = 0) (hc : T.c i = 0) : T.stageField f t y h i = f t y := by
   have hlt (j : Fin s) : ¬ j < i := by change ¬ j.val < i.val; omega
   simp [stageField, explicitStages, hi, explicitStageRow, hc, hlt]
 
-/-- Weighted derivative sum, including at step size zero. -/
+/-- **Runge–Kutta increment.** For any real step $h$, the increment is
+$Φ(t,y;h)=∑_{i<s} b_i k_i(t,y;h)$, where $k_i$ is the forward-substitution stage derivative.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §2.4, equation (29),
+p. 13 (row-sum nodes); the formula for independent nodes is derived here. -/
 noncomputable def increment (f : ℝ → E → E) (t : ℝ) (y : E) (h : ℝ) : E :=
   ∑ i, T.b i • T.stageField f t y h i
 
-/-- The forward-substitution step uses the weighted derivative sum as its increment. -/
+/-- **Step using forward-substitution stages.** For any $f,t,y$ and real $h$, the
+tableau update with its forward-substitution stage states is $y+hΦ(t,y;h)$, where
+$Φ(t,y;h)=∑_{i<s} b_i k_i(t,y;h)$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §2.4, equation (29),
+p. 13 (row-sum nodes); the formula for independent nodes is derived here. -/
 theorem step_explicitStages_eq (f : ℝ → E → E) (t : ℝ) (y : E) (h : ℝ) :
     T.step f t y h (T.explicitStages f t y h) = y + h • T.increment f t y h := rfl
 
@@ -101,9 +127,12 @@ private theorem stageField_diff_le (hA : T.IsExplicit) (hh : 0 ≤ h) (y z : E) 
   rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hh]
   exact mul_le_mul_of_nonneg_left (hs.trans (mul_le_mul_of_nonneg_right (T.rowMass_le i) hM)) hh
 
-/-- At stage `i` (indexed from zero), the derivative-stage map has state Lipschitz bound
-`L (1 + h L β)^i`, where `β` is the maximum absolute row sum. Only field estimates at
-this step's stage times are required. -/
+/-- **State dependence of a stage derivative.** Assume the tableau is explicit
+($a_{ij}=0$ for $i≤j$), $h≥0$, and $f(t+c_j h,·)$ is $L$-Lipschitz for every stage $j$.
+For all states $y,z$ and every zero-based stage $i<s$,
+$‖k_i(t,y;h)-k_i(t,z;h)‖≤L(1+hLβ)^i‖y-z‖$, where $β$ is the maximum absolute row sum.
+
+Source: derived here. -/
 theorem norm_stageField_sub_le (hA : T.IsExplicit) (hh : 0 ≤ h)
     (hf : ∀ i, LipschitzWith L (f (t + T.c i * h))) (y z : E) (i : Fin s) :
     ‖T.stageField f t y h i - T.stageField f t z h i‖ ≤
@@ -130,8 +159,12 @@ theorem norm_stageField_sub_le (hA : T.IsExplicit) (hh : 0 ≤ h)
       _ ≤ L * (q ^ n * ‖y - z‖ + h * (T.maxRowMass * (L * q ^ n * ‖y - z‖))) := by gcongr
       _ = _ := by rw [pow_succ]; dsimp [q]; ring
 
-/-- The state Lipschitz constant of the increment is uniform over `0 ≤ h ≤ h₀`.
-The field need be `L`-Lipschitz only at the nodes of the step under consideration. -/
+/-- **State Lipschitz bound for the increment.** Let the $s$-stage tableau be explicit
+($a_{ij}=0$ for $i≤j$), let $0≤h≤h₀$, and suppose $f(t+c_i h,·)$ is $L$-Lipschitz at
+every stage time. Then $y↦Φ(t,y;h)$ is $Lγ(1+h₀Lβ)^{s-1}$-Lipschitz, with
+$γ=∑_{i<s}|b_i|$, $β=\sup_{i<s}∑_{j<s}|a_{ij}|$ and natural-number subtraction in $s-1$.
+
+Source: derived here. -/
 theorem lipschitzWith_increment (hA : T.IsExplicit) {h₀ : NNReal} (hh : h ∈ Icc 0 (h₀ : ℝ))
     (hf : ∀ i, LipschitzWith L (f (t + T.c i * h))) :
     LipschitzWith (T.incrementBound L h₀) (fun y ↦ T.increment f t y h) := by
@@ -152,8 +185,11 @@ theorem lipschitzWith_increment (hA : T.IsExplicit) {h₀ : NNReal} (hh : h ∈ 
       gcongr
     _ = _ := by dsimp [q]; ring
 
-/-- At zero step every stage state equals its starting value. A consistent tableau
-therefore evaluates the field itself, regardless of the nodes. -/
+/-- **Increment at zero step.** If the tableau is explicit ($a_{ij}=0$ for $i≤j$)
+and consistent ($∑_{i<s} b_i=1$), then $Φ(t,y;0)=f(t,y)$ for all $f,t,y$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §2.3, equation (26),
+p. 12; the tableau identity is derived here. -/
 theorem increment_zero (hA : T.IsExplicit) (hb : T.IsConsistent) (f : ℝ → E → E) (t : ℝ) (y : E) :
     T.increment f t y 0 = f t y := by
   have hs (i : Fin s) : T.explicitStages f t y 0 i = y := by
@@ -161,12 +197,22 @@ theorem increment_zero (hA : T.IsExplicit) (hb : T.IsConsistent) (f : ℝ → E 
   simp only [increment, stageField, hs, mul_zero, add_zero, ← Finset.sum_smul,
     show ∑ i, T.b i = 1 from hb, one_smul]
 
-/-- Truncation error per unit step, evaluated on the reference solution (for positive `h`). -/
+/-- **Truncation per unit step.** For any function $y:ℝ→E$ into a real normed space and real $t,h$,
+define
+$τ(t,h)=h^{-1}(y(t+h)-y(t))-Φ(t,y(t);h)$. With real inversion at zero,
+$τ(t,0)=-Φ(t,y(t);0)$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §2.3, equation (23),
+p. 10 for positive steps; the value from totalized inversion is derived here. -/
 noncomputable def truncation (T : ButcherTableau s) (f : ℝ → E → E) (y : ℝ → E) (t h : ℝ) : E :=
   h⁻¹ • (y (t + h) - y t) - T.increment f t (y t) h
 
-/-- Numerical solution on the fixed-step grid, starting at `u`. Only the prefix ending
-in the interval under consideration is used in the error estimates. -/
+/-- **Fixed-step Runge–Kutta trajectory.** Given a field $f$, initial time $t₀$, step
+$h∈ℝ$ and initial state $u$ in a real normed space, the trajectory is the sequence $u_0=u$,
+$u_{n+1}=u_n+hΦ(t₀+nh,u_n;h)$ for every $n∈ℕ$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §2.3, equation (22),
+p. 9. -/
 noncomputable def trajectory (T : ButcherTableau s) (f : ℝ → E → E) (t₀ h : ℝ) (u : E) : ℕ → E
   | 0 => u
   | n + 1 => let v := T.trajectory f t₀ h u n
@@ -235,10 +281,16 @@ private theorem exactStart_error_le (hA : T.IsExplicit) {h₀ : NNReal} {t₀ : 
       _ = ((1 + h * B) * gronwallBound 0 B 1 (n * h) + h) * M := by ring
       _ ≤ _ := mul_le_mul_of_nonneg_right (gronwallUnit_succ B _ _) hM
 
-/-- From an exact start, a per-unit-step truncation bound `K h^p` gives the same order
-on the full horizon `D`. For `B = incrementBound L h₀ > 0` the coefficient is
-`K (exp (B D) - 1) / B`; for `B = 0` it is `K D`. The field Lipschitz hypotheses are
-used only on the stated interval, and the stage times of every actual step lie in it. -/
+/-- **Global error from an order bound.** Let $T$ be explicit ($a_{ij}=0$ for $i≤j$),
+and let the states lie in a real normed space. Let $p,n∈ℕ$, $K≥0$, $0<h≤h₀$ and $nh≤D$.
+Put $t_k=t₀+kh$ and $I=[t₀,t₀+D]$. Assume
+$f(t,·)$ is $L$-Lipschitz throughout $I$, and for every $k<n$ all stage times $t_k+c_i h$
+belong to $I$ and the truncation of $y$ satisfies $‖τ(t_k,h)‖≤Kh^p$. For the trajectory
+starting at $u_0=y(t₀)$, $‖y(t_n)-u_n‖≤G(B,D)Kh^p$, where $B$ is `incrementBound L h₀`,
+$G(B,D)=(\exp(BD)-1)/B$ if $B>0$, and $G(0,D)=D$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §§2.3–2.4, pp. 9–13
+(one-step errors); the stated bound for these stage times is derived here. -/
 theorem global_error_le_of_order (hA : T.IsExplicit) {h₀ : NNReal} {t₀ D K : ℝ} {y : ℝ → E}
     (p : ℕ) (hK : 0 ≤ K) (hh : h ∈ Ioc 0 (h₀ : ℝ)) (n : ℕ) (hn : n * h ≤ D)
     (hf : ∀ t ∈ Icc t₀ (t₀ + D), LipschitzWith L (f t))
@@ -352,22 +404,29 @@ private theorem uniform_slope {a b : ℝ} {y g : ℝ → E} (hg : ContinuousOn g
     _ ≤ h⁻¹ * (ε * h) := mul_le_mul_of_nonneg_left H (inv_nonneg.mpr hh.le)
     _ = ε := by field_simp
 
-/-- Uniform consistency along an exact solution. For every positive tolerance all sufficiently
-small admissible steps have per-unit-step truncation error below it, uniformly in the mesh point.
-Only continuity of the field on the time strip and the differential equation there are assumed. -/
-theorem truncation_small (hA : T.IsExplicit) (hb : T.IsConsistent) {a b : ℝ} (H : NNReal)
+/-- **Uniform decay of the truncation error.** Suppose $T$ is explicit ($a_{ij}=0$
+for $i≤j$) and consistent ($∑_{i<s} b_i=1$), $E$ is a real normed space, $f$ is continuous on
+$I×E$ for $I=[a,b]$,
+and $y$ has derivative $f(t,y(t))$ within $I$ at every $t∈I$. For every $ε>0$ there is
+a $δ>0$ such that $‖τ(t,h)‖<ε$ whenever $t∈I$, $0<h<δ$, $t+h≤b$ and $t+c_i h∈I$
+for every stage $i$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §2.3, Definition 2,
+p. 11 (consistency); this uniform estimate for independent stage nodes is derived here. -/
+theorem truncation_small (hA : T.IsExplicit) (hb : T.IsConsistent) {a b : ℝ}
     {y : ℝ → E} (hf : ContinuousOn (Function.uncurry f) (Icc a b ×ˢ univ))
     (hy : ∀ t ∈ Icc a b, HasDerivWithinAt y (f t (y t)) (Icc a b) t) {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ > 0, ∀ t ∈ Icc a b, ∀ h ∈ Ioc 0 (H : ℝ), t + h ≤ b → h < δ →
+    ∃ δ > 0, ∀ t ∈ Icc a b, ∀ h > 0, t + h ≤ b → h < δ →
       (∀ i, t + T.c i * h ∈ Icc a b) → ‖T.truncation f y t h‖ < ε := by
   have hyc : ContinuousOn y (Icc a b) := fun t ht ↦ (hy t ht).continuousWithinAt
   have hfc : ContinuousOn (fun t ↦ f t (y t)) (Icc a b) :=
     hf.comp (continuousOn_id.prodMk hyc) (fun t ht ↦ ⟨ht, trivial⟩)
   obtain ⟨δ₁, h₁, hsec⟩ := uniform_slope hfc hy (half_pos hε)
-  obtain ⟨δ₂, h₂, hinc⟩ := uniform_increment (H := H) hA hb hf hyc (half_pos hε)
-  refine ⟨min δ₁ δ₂, lt_min h₁ h₂, fun t ht h hh hth hlt hnode ↦ ?_⟩
-  have A := hsec t ht h hh.1 hth (lt_min_iff.mp hlt).1
-  have B := hinc t ht h ⟨hh.1.le, hh.2⟩ (lt_min_iff.mp hlt).2 hnode
+  obtain ⟨δ₂, h₂, hinc⟩ := uniform_increment (H := 1) hA hb hf hyc (half_pos hε)
+  refine ⟨min (min δ₁ δ₂) 1, lt_min (lt_min h₁ h₂) zero_lt_one, fun t ht h hh hth hlt hnode ↦ ?_⟩
+  obtain ⟨hδ, hone⟩ := lt_min_iff.mp hlt
+  have A := hsec t ht h hh hth (lt_min_iff.mp hδ).1
+  have B := hinc t ht h ⟨hh.le, hone.le⟩ (lt_min_iff.mp hδ).2 hnode
   rw [norm_sub_rev] at B
   exact (norm_sub_le_norm_sub_add_norm_sub _ (f t (y t)) _).trans_lt
     ((add_lt_add_of_le_of_lt A B).trans_eq (add_halves ε))
@@ -390,44 +449,52 @@ private theorem mesh_error_le {a D : ℝ} {y : ℝ → E} {H : NNReal} (hA : T.I
   · exact mul_le_mul_of_nonneg_right
       (gronwallBound_mono le_rfl zero_le_one (NNReal.coe_nonneg _) hn) hM
 
-/-- Convergence to the exact solution at a fixed physical point `x`. Along meshes with
-positive steps tending to zero, take any (possibly growing) indices whose grid times tend
-to `x` in the interval. Initial values need only tend to the correct initial value. Neither
-an order bound nor convergence of the truncation errors is assumed. Nodes of the steps used
-must be in the interval, but are not required to be row sums or to lie in their own step. -/
-theorem trajectory_tendsto (hA : T.IsExplicit) (hb : T.IsConsistent) {a D x : ℝ} (hD : 0 ≤ D)
-    (hx : x ∈ Icc a (a + D)) {H : NNReal} {y : ℝ → E}
+/-- **Convergence at a fixed physical point.** Let $E$ be a real normed space and $x∈I=[a,a+D]$.
+Assume the tableau
+is explicit ($a_{ij}=0$ for $i≤j$) and consistent ($∑_{i<s} b_i=1$), $f$ is continuous on
+$I×E$, $f(t,·)$ is $L$-Lipschitz for every $t∈I$, and $y$ has derivative $f(t,y(t))$ within
+$I$ at each $t∈I$. Let $h_m→0$, $u_m→y(a)$ and $a+n_m h_m→x$ as $m→∞$, with $n_m∈ℕ$.
+Suppose eventually $h_m>0$, $n_m h_m≤D$, and $a+kh_m+c_i h_m∈I$ for every $k<n_m$ and
+stage $i$. Then the trajectory starting from $u_m$ at $a$ with step $h_m$, evaluated after
+$n_m$ steps, tends to $y(x)$.
+
+Source: Endre Süli, *Numerical Solution of Ordinary Differential Equations*, §2.3, Theorem 5,
+p. 12; the version with varying starts and independent stage nodes is derived here. -/
+theorem trajectory_tendsto (hA : T.IsExplicit) (hb : T.IsConsistent) {a D x : ℝ}
+    (hx : x ∈ Icc a (a + D)) {y : ℝ → E}
     (hf : ContinuousOn (Function.uncurry f) (Icc a (a + D) ×ˢ univ))
     (hL : ∀ t ∈ Icc a (a + D), LipschitzWith L (f t))
     (hy : ∀ t ∈ Icc a (a + D), HasDerivWithinAt y (f t (y t)) (Icc a (a + D)) t)
     {step : ℕ → ℝ} {u : ℕ → E} {n : ℕ → ℕ} (hs : Tendsto step atTop (𝓝 0))
     (hu : Tendsto u atTop (𝓝 (y a))) (ht : Tendsto (fun m ↦ a + n m * step m) atTop (𝓝 x))
-    (hadm : ∀ᶠ m in atTop, step m ∈ Ioc 0 (H : ℝ) ∧ n m * step m ≤ D ∧
+    (hadm : ∀ᶠ m in atTop, 0 < step m ∧ n m * step m ≤ D ∧
       ∀ k < n m, ∀ i, a + k * step m + T.c i * step m ∈ Icc a (a + D)) :
     Tendsto (fun m ↦ T.trajectory f a (step m) (u m) (n m)) atTop (𝓝 (y x)) := by
+  have hD : 0 ≤ D := by linarith [hx.1, hx.2]
   have htI : ∀ᶠ m in atTop, a + n m * step m ∈ Icc a (a + D) := by
     filter_upwards [hadm] with m hm
-    exact ⟨le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg _) hm.1.1.le),
+    exact ⟨le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg _) hm.1.le),
       add_le_add le_rfl hm.2.1⟩
   have hyt := (hy x hx).continuousWithinAt.tendsto.comp (tendsto_nhdsWithin_iff.mpr ⟨ht, htI⟩)
   apply Metric.tendsto_nhds.mpr
   intro ε hε
-  let B := T.incrementBound L H
+  let B := T.incrementBound L 1
   let C := gronwallBound 0 B 1 D
   have hC : 0 ≤ C := gronwallUnit_nonneg B hD
   let η := (ε / 3) / (C + 1)
   have hη : 0 < η := div_pos (by positivity) (by positivity)
-  obtain ⟨δ, hδ, hcons⟩ := truncation_small hA hb H hf hy hη
+  obtain ⟨δ, hδ, hcons⟩ := truncation_small hA hb hf hy hη
   have hnear := Metric.tendsto_nhds.mp hyt (ε / 3) (by positivity)
   have hinit := Metric.tendsto_nhds.mp hu ((ε / 3) / Real.exp (B * D)) (by positivity)
-  filter_upwards [hadm, hs.eventually_lt_const hδ, hinit, hnear] with m hm hsmall he₀ hend
+  have hone := hs.eventually_lt_const (zero_lt_one : (0 : ℝ) < 1)
+  filter_upwards [hadm, hs.eventually_lt_const hδ, hone, hinit, hnear] with m hm hsmall h₁ he₀ hend
   obtain ⟨hm, hn, hc⟩ := hm
   have htr (k : ℕ) (hk : k < n m) : ‖T.truncation f y (a + k * step m) (step m)‖ ≤ η := by
     have hkn : (k + 1 : ℝ) * step m ≤ D := (mul_le_mul_of_nonneg_right
-      (by exact_mod_cast hk : (k + 1 : ℝ) ≤ n m) hm.1.le).trans hn
-    have hk0 : 0 ≤ (k : ℝ) * step m := mul_nonneg (Nat.cast_nonneg _) hm.1.le
-    apply (hcons _ ⟨by linarith, by linarith [hm.1]⟩ _ hm (by linarith [hkn]) hsmall (hc k hk)).le
-  have herr := mesh_error_le hA hL hη.le (u m) (n m) hm hn hc htr
+      (by exact_mod_cast hk : (k + 1 : ℝ) ≤ n m) hm.le).trans hn
+    have hk0 : 0 ≤ (k : ℝ) * step m := mul_nonneg (Nat.cast_nonneg _) hm.le
+    apply (hcons _ ⟨by linarith, by linarith [hm]⟩ _ hm (by linarith [hkn]) hsmall (hc k hk)).le
+  have herr := mesh_error_le (H := 1) hA hL hη.le (u m) (n m) ⟨hm, h₁.le⟩ hn hc htr
   change ‖_ - _‖ ≤ Real.exp (B * D) * ‖_ - _‖ + C * η at herr
   have hpart : C * η ≤ ε / 3 := by
     calc
