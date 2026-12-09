@@ -44,8 +44,18 @@ propagation probabilities from cherry proportions.
 Types are elements of `Fin 2`: the type `0` is the source's type 1 and the type `1` its type 2.
 The propagation probability `q i s` is the source's `q_i^{j₁j₂}` for the unordered pair
 `s = s(j₁, j₂)` of children types. Trees are Mathlib's `BinaryTree (Fin 2)`, with the type
-stored at every node; a leaf is a node with two empty subtrees. New leaves are placed with the
-smaller type on the left, which is immaterial for the counts.
+stored at every node; a leaf is a node `node j nil nil` with two empty subtrees. New leaves are
+placed with the smaller type on the left, which is immaterial for the counts. The count vector is
+indexed by `(Fin 2 × Sym2 (Fin 2)) ⊕ (Fin 2 × Fin 2)`: `Sum.inl (i, s)` is the cherry type
+`(i, s)` and `Sum.inr (i, j)` the pendant type `(i, j)`.
+
+For independent noise uniform on `[0, 1] × [0, 1]`, the leaf that `typedERMTree` chooses at each
+step is uniform among the current leaves, and the types of the two new leaves have the law `q i`
+of the chosen leaf's type `i`. In `countLimit`, `c₁` and `c₂` are the mean numbers of children of
+type `0` of a branch point of type `0` and of type `1`. As stated on all six cherry types,
+condition (∗) holds exactly when all six propagation probabilities are positive (an example below
+checks this); the source's Remark 2.7 relaxes it to the cherry types that can appear, which
+`CherriesCommunicate` does not do.
 
 ## References
 
@@ -63,8 +73,9 @@ namespace WantedExt.Biology.TypedCherryStrongLawWanted
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
 
-/-- **Leaf types of a typed binary tree.** The types of the leaves of `T`, from left to right,
-where a leaf is a node `node j nil nil` of type `j`.
+/-- **Leaf types of a typed binary tree.** The list of the types of the leaves of a binary tree
+whose nodes carry types, read from left to right. A leaf is a node with no children, and its type
+is the type stored at it.
 
 Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
 arXiv:1409.2957 (2014), Section 2, p. 4. -/
@@ -73,9 +84,10 @@ def leafTypes : BinaryTree (Fin 2) → List (Fin 2)
   | .node j .nil .nil => [j]
   | .node _ l r => leafTypes l ++ leafTypes r
 
-/-- **Branching at a leaf.** The tree obtained from `T` by turning its leaf number `k` (from
-left to right, starting at `0`) into a branch point of the same type carrying two new leaves of
-types `a` (left) and `b` (right). If `T` has no leaf number `k`, it is unchanged.
+/-- **Branching at a leaf.** The tree obtained from a typed binary tree by turning its leaf at
+position `k`, counting the leaves from left to right from `0`, into a branch point of the same
+type carrying two new leaves, of type `a` on the left and of type `b` on the right. A tree with at
+most `k` leaves is unchanged.
 
 Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
 arXiv:1409.2957 (2014), Section 2, p. 4. -/
@@ -88,16 +100,16 @@ def branchAt : BinaryTree (Fin 2) → ℕ → Fin 2 → Fin 2 → BinaryTree (Fi
       else .node i l (branchAt r (k - (leafTypes l).length) a b)
 
 /-- **Two-type ERM tree from noise.** The tree with `n` leaves of the two-type equal-rates-Markov
-model with propagation probabilities `q` (the probability `q i s` that a leaf of type `i`
-receives two new leaves whose types form the unordered pair `s`), started from a single leaf of
-type `i₀`, built from the noise `W` with values in `[0, 1] × [0, 1]`. For `n ≥ 1`, the tree with
-`n + 1` leaves is obtained from the tree with `n` leaves by choosing its leaf number
-`k = min ⌊u n⌋ (n - 1)` (left to right), where `u` is the first coordinate of `W n`, and, if
-that leaf has type `i`, turning it into a branch point with two new leaves of types `0, 0` when
-`v < q i s(0, 0)`, of types `0, 1` when `q i s(0, 0) ≤ v < q i s(0, 0) + q i s(0, 1)`, and of
-types `1, 1` otherwise, where `v` is the second coordinate of `W n`. For independent uniform
-noise the chosen leaf is uniform and the new types have the law `q i`. For `n = 0` the tree is
-the initial leaf.
+model with propagation probabilities `q`, started from a single leaf of type `i₀` and built from a
+sequence `W` of noise points in the square `[0, 1] × [0, 1]`; the propagation probability
+`q i s` is the probability that a leaf of type `i` receives two new leaves whose types form the
+unordered pair `s`. For `n ≥ 1`, write `(u, v)` for the noise point `W n`. The tree with `n + 1`
+leaves is obtained from the tree with `n` leaves by turning its leaf at position
+`min ⌊u n⌋ (n - 1)`, counting from the left from `0`, into a branch point of the leaf's type `i`
+with two new leaves: both of type `0` if `v` is less than the probability that a leaf of type `i`
+receives two leaves of type `0`; one of each type, the leaf of type `0` on the left, if `v` is at
+least that probability but less than its sum with the probability of one leaf of each type; and
+both of type `1` otherwise. For `n = 0` the tree is the initial leaf.
 
 Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
 arXiv:1409.2957 (2014), Section 2, p. 4. -/
@@ -140,9 +152,11 @@ def pendantCount : BinaryTree (Fin 2) → Fin 2 → Fin 2 → ℕ
   | .node _ l r, i, j => pendantCount l i j + pendantCount r i j
   | .nil, _, _ => 0
 
-/-- **Vector of typed cherry and pendant counts.** The vector `X` of the counts of the six cherry
-types `(i, s)` (coordinates `Sum.inl (i, s)`) and of the four pendant types `(i, j)`
-(coordinates `Sum.inr (i, j)`) of `T`, for the parent type `i`.
+/-- **Vector of typed cherry and pendant counts.** The vector `X` of the numbers of cherries of
+each of the six cherry types and of pendants of each of the four pendant types of a typed binary
+tree. Its coordinates are indexed by the cherry types, the pairs `(i, s)` of a branch-point type
+`i` and an unordered pair `s` of leaf types, and by the pendant types, the pairs `(i, j)` of a
+parent type `i` and a leaf type `j`.
 
 Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
 arXiv:1409.2957 (2014), Section 2.3, p. 11. -/
@@ -151,13 +165,14 @@ noncomputable def countVector (T : BinaryTree (Fin 2)) :
   WithLp.toLp 2 (Sum.elim (fun c => (cherryCount T c.1 c.2 : ℝ))
     (fun p => (pendantCount T p.1 p.2 : ℝ)))
 
-/-- **Limit of the typed counts per leaf.** With `c₁ = 2 q 0 s(0, 0) + q 0 s(0, 1)` and
-`c₂ = 2 q 1 s(0, 0) + q 1 s(0, 1)` (the mean numbers of children of type `0` of a branch point
-of type `0` and of type `1`) and `D = 2 - c₁ + c₂`, the vector `v₁` with cherry coordinates
-`q 0 s c₂ / (3 D)` for cherries of type `(0, s)` and `q 1 s (2 - c₁) / (3 D)` for cherries of
-type `(1, s)`, and pendant coordinates `c₁ c₂ / (6 D)` for type `(0, 0)`,
-`(2 - c₁) c₂ / (6 D)` for types `(0, 1)` and `(1, 0)`, and `(2 - c₁) (2 - c₂) / (6 D)` for
-type `(1, 1)`.
+/-- **Limit of the typed counts per leaf.** For propagation probabilities `q`, write `qᵢ(s)` for
+the probability that a leaf of type `i` receives two new leaves whose types form the unordered
+pair `s`, and `qᵢ(00)` and `qᵢ(01)` when `s` consists of two types `0`, respectively of the types
+`0` and `1`. With `c₁ = 2 q₀(00) + q₀(01)`, `c₂ = 2 q₁(00) + q₁(01)` and `D = 2 - c₁ + c₂`, this
+is the vector `v₁` whose coordinate for cherries of type `(0, s)` is `q₀(s) c₂ / (3 D)`, for
+cherries of type `(1, s)` is `q₁(s) (2 - c₁) / (3 D)`, for pendants of type `(0, 0)` is
+`c₁ c₂ / (6 D)`, for pendants of types `(0, 1)` and `(1, 0)` is `(2 - c₁) c₂ / (6 D)`, and for
+pendants of type `(1, 1)` is `(2 - c₁) (2 - c₂) / (6 D)`.
 
 Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
 arXiv:1409.2957 (2014), Theorem 2.6, p. 11, and the vector `v₁` in its proof, p. 12. -/
@@ -173,8 +188,11 @@ noncomputable def countLimit (q : Fin 2 → Sym2 (Fin 2) → ℝ) :
 /-- **Condition (∗): every cherry type leads to every cherry type.** A cherry type is a pair
 `(i, s)` of a branch-point type `i` and an unordered pair `s` of leaf types. A cherry of type
 `(i, s)` leads in one step to a cherry of type `(j, t)` when `j` is one of the leaf types in `s`
-and `q j t > 0`: branching at its leaf of type `j` can attach a cherry of type `(j, t)`. The
-condition holds when every cherry type leads to every cherry type in finitely many steps.
+and the propagation probability that a leaf of type `j` receives two new leaves whose types form
+`t` is positive: branching at its leaf of type `j` can then attach a cherry of type `(j, t)`. The
+condition holds when each of the six cherry types leads to each of them in finitely many steps.
+The source's Remark 2.7 relaxes the condition to the cherry types that can appear; this condition
+does not.
 
 Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
 arXiv:1409.2957 (2014), Theorem 2.6 and Remark 2.7, p. 11. -/
@@ -205,13 +223,14 @@ grown from a leaf of type `i₀` with independent uniform noise. Put
    `q i s`.
 
 Clause 1 uses the denominator `Γ(c₁ - c₂ + 1)`; the source prints `Γ(c₁ - c₂ + 2)`, with which
-the formula neither gives `ν₁(2)` at `n = 2` nor solves the recursion of its proof. With the
-conventions `Γ(0) = 0` and `x / 0 = 0`, the formula also covers `c₁ - c₂ = -1`. In clause 3 the
-source states the critical case with the scale `n log n`, under which the centred counts tend to
-`0` by the strong law, and gives the cherry block of the critical covariance in closed form,
-which is not restated here; its statement of the fluctuations lists only `q 0 s(0, 0) ≠ 1`,
-`q 1 s(1, 1) ≠ 1` and `c₁ ≠ c₂`, while its proof assumes the conditions of the strong law, as
-clause 3 does. The source states clause 4 as an approximation for large trees.
+the formula still satisfies the step of the recursion of its proof but does not give the
+recursion's initial value `ν₁(2)` at `n = 2`. With the conventions `Γ(0) = 0` and `x / 0 = 0`,
+the formula also covers `c₁ - c₂ = -1`. In clause 3 the source states the critical case with the
+scale `n log n`, under which the centred counts tend to `0` by the strong law, and gives the
+cherry block of the critical covariance in closed form, which is not restated here; its
+statement of the fluctuations lists only `q 0 s(0, 0) ≠ 1`, `q 1 s(1, 1) ≠ 1` and `c₁ ≠ c₂`,
+while its proof assumes the conditions of the strong law, as clause 3 does. The source states
+clause 4 as an approximation for large trees.
 
 Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
 arXiv:1409.2957 (2014), Section 2: Lemma 2.1 (p. 5), Theorem 2.6 and Remark 2.7 (p. 11),
@@ -285,6 +304,29 @@ example (q : Fin 2 → Sym2 (Fin 2) → ℝ) (h : q 0 s(0, 1) = 0) : ¬ Cherries
   rcases (hq (0, s(0, 0)) (0, s(0, 1))).cases_tail with h' | ⟨c, -, -, hpos⟩
   · simp at h'
   · simp [h] at hpos
+
+-- As stated on all six cherry types, condition (∗) holds exactly when all six propagation
+-- probabilities are positive: the last step into a cherry type `(j, t)` needs `q j t > 0`.
+example (q : Fin 2 → Sym2 (Fin 2) → ℝ) : CherriesCommunicate q ↔ ∀ i s, 0 < q i s := by
+  classical
+  refine ⟨fun hq i s => ?_, fun hq => ?_⟩
+  · let a : Fin 2 × Sym2 (Fin 2) := if (i, s) = (0, s(0, 0)) then (1, s(0, 0)) else (0, s(0, 0))
+    have ha : a ≠ (i, s) := by
+      by_cases hb : (i, s) = (0, s(0, 0))
+      · simp only [a, hb, ite_true]
+        decide
+      · simp only [a, hb, ite_false]
+        exact fun e => hb e.symm
+    rcases (hq a (i, s)).cases_tail with h' | ⟨c, -, -, hpos⟩
+    · exact absurd h'.symm ha
+    · exact hpos
+  · rintro ⟨i, s⟩ ⟨j, t⟩
+    induction s using Sym2.ind with
+    | h x y =>
+      refine Relation.ReflTransGen.tail
+        (Relation.ReflTransGen.single (b := (x, s(0, 1))) ⟨Sym2.mem_mk_left x y, hq _ _⟩)
+        ⟨?_, hq _ _⟩
+      fin_cases j <;> simp
 
 -- With all propagation probabilities `1 / 3`, so `c₁ = c₂ = 1`, the cherry density of each
 -- cherry type is `1 / 18` and the density of pendants of type `(0, 0)` is `1 / 12`.
