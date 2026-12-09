@@ -1,6 +1,6 @@
-# Partial balance of the open Jackson product weights
+# Partial balance of Jackson product weights without immediate feedback
 
-Consider an open Jackson network with single servers, with positive traffic solution $\Lambda$ and $\rho_i=\Lambda_i/\mu_i<1$ for every $i$. Let $q(n,m)$ be the queue-length transition rates for $n\ne m$ and $\pi$ the Jackson product weights. For each $n\in\mathbb Z_{\ge0}^N$ and station $i$ with $n_i>0$, departures from station $i$ out of $n$ balance arrivals at station $i$ into $n$:
+Consider an open Jackson network with single servers, restricted to $p_{ii}=0$ for every station $i$. Let $\Lambda$ be a positive traffic solution and assume $\rho_i=\Lambda_i/\mu_i<1$ for every $i$. Let $q(n,m)$ be the queue-length transition rates for $n\ne m$ and $\pi$ the Jackson product weights. For each $n\in\mathbb Z_{\ge0}^N$ and station $i$ with $n_i>0$, departures from station $i$ out of $n$ balance arrivals at station $i$ into $n$:
 
 $$
 \begin{aligned}
@@ -32,4 +32,4 @@ Link the total-flow identity obtained by summing the traffic equations and the l
 
 ## Sources
 
-- F. P. Kelly, *Reversibility and Stochastic Networks*, Wiley (1979), [author's copy, §2.4, pp. 48–50 and 54, equations (2.8)–(2.10) and the proof of Theorem 2.4](https://www.statslab.cam.ac.uk/~fpk1/BOOKS/book/ch2.pdf): the station and exterior partial balances for the product weights, here with a constant service rate whenever a single server is busy. The absent-transition convention is stated with equation (2.5), p. 42.
+- F. P. Kelly, *Reversibility and Stochastic Networks*, Wiley (1979), [author's copy, p. 40 and §2.4, pp. 48–50 and 54, equations (2.8)–(2.10) and the proof of Theorem 2.4](https://www.statslab.cam.ac.uk/~fpk1/BOOKS/book/ch2.pdf): the restriction to zero diagonal and the station and exterior partial balances, here with a constant service rate whenever a single server is busy. The absent-transition convention is stated with equation (2.5), p. 42.
