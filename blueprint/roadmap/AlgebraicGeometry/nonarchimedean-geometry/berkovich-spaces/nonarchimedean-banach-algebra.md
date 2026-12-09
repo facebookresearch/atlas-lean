@@ -9,11 +9,11 @@ A **non-Archimedean** $k$-**Banach algebra** is a commutative unital $k$-algebra
 1. $\|f\| = 0$ if and only if $f = 0$;
 2. $\|f + g\| \le \max(\|f\|, \|g\|)$;
 3. $\|fg\| \le \|f\| \|g\|$;
-4. $\|1\| = 1$ whenever $A \neq 0$ (and $\|1\| = 0$ when $A = 0$, which follows since then $1 = 0$ and $\|0\| = 0$);
+4. $\|1\| = 1$ whenever $A \neq 0$;
 5. $\|af\| = |a| \|f\|$;
 6. $A$ is complete with respect to the metric $d(f, g) = \|f - g\|$, i.e. every Cauchy sequence converges.
 
-A $k$-algebra homomorphism $\varphi : A \to B$ between $k$-Banach algebras is **bounded** if there exists $C > 0$ such that $\|\varphi(f)\|_B \le C \|f\|_A$ for all $f \in A$, **contractive** if one may take $C = 1$, and **admissible** (when surjective) if the norm on $B$ is equivalent to the quotient norm induced from $A$ via $\varphi$, i.e. with the quotient norm $\|g\|_{\mathrm{quot}} = \inf\{\|f\|_A : \varphi(f) = g\}$ there exist $C_1, C_2 > 0$ with $\|g\|_B \le C_1 \|g\|_{\mathrm{quot}}$ and $\|g\|_{\mathrm{quot}} \le C_2 \|g\|_B$ for all $g \in B$.
+A $k$-algebra homomorphism $\varphi : A \to B$ between $k$-Banach algebras is **bounded** if there exists $C > 0$ such that $\|\varphi(f)\|_B \le C \|f\|_A$ for all $f \in A$, **contractive** if one may take $C = 1$, and **an admissible surjection** if it is surjective and the norm on $B$ is equivalent to the quotient norm induced from $A$ via $\varphi$, i.e. with the quotient norm $\|g\|_{\mathrm{quot}} = \inf\{\|f\|_A : \varphi(f) = g\}$ there exist $C_1, C_2 > 0$ with $\|g\|_B \le C_1 \|g\|_{\mathrm{quot}}$ and $\|g\|_{\mathrm{quot}} \le C_2 \|g\|_B$ for all $g \in B$.
 
 ## Sources
 

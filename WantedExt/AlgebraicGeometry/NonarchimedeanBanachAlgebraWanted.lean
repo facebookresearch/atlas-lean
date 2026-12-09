@@ -17,8 +17,8 @@ public import Mathlib.Algebra.Algebra.Hom
 # Non-Archimedean Banach algebras
 
 The defining contract of commutative unital Banach algebras over a complete
-non-Archimedean valued field, bundled with the bounded, contractive and
-admissible `k`-algebra homomorphisms between algebras carrying such norms.
+non-Archimedean valued field, bundled with the bounded and contractive
+`k`-algebra homomorphisms and the admissible surjections between algebras carrying such norms.
 -/
 
 set_option autoImplicit false
@@ -53,7 +53,7 @@ public structure BanachDefData
     [CommRing B] [Algebra k B] (normA : A → ℝ) (normB : B → ℝ)
     (_ : BanachNormConds k A normA) (_ : BanachNormConds k B normB),
     (A →ₐ[k] B) → Prop
-  IsAdmissible : ∀ (A B : Type) [CommRing A] [Algebra k A]
+  IsAdmissibleSurjection : ∀ (A B : Type) [CommRing A] [Algebra k A]
     [CommRing B] [Algebra k B] (normA : A → ℝ) (normB : B → ℝ)
     (_ : BanachNormConds k A normA) (_ : BanachNormConds k B normB),
     (A →ₐ[k] B) → Prop
@@ -75,8 +75,7 @@ assert that any algebra admits such a norm.
 1. `norm f = 0 ↔ f = 0`;
 2. `norm (f + g) ≤ max (norm f) (norm g)`;
 3. `norm (f * g) ≤ norm f * norm g`;
-4. `norm 1 = 1` whenever `A ≠ 0` (i.e. `Nontrivial A`); when `A = 0` one has
-   `norm 1 = 0` since then `1 = 0` and `norm 0 = 0`;
+4. `norm 1 = 1` whenever `Nontrivial A`;
 5. `norm (a • f) = ‖a‖ * norm f`;
 6. `A` is complete for `d f g = norm (f - g)`: every Cauchy sequence converges.
 
@@ -92,8 +91,8 @@ nonnegative and the quotient-norm `sInf` below is over nonnegative values), a
   `∃ C : ℝ, 0 < C ∧ ∀ f, normB (φ f) ≤ C * normA f`;
 - **contractive** (`data.IsContractive`):
   `∀ f, normB (φ f) ≤ normA f`, i.e. bounded with constant `C = 1`;
-- **admissible** (`data.IsAdmissible`): `Function.Surjective φ` and, with the
-  quotient norm `q g = sInf {r | ∃ f, φ f = g ∧ normA f = r}`,
+- **an admissible surjection** (`data.IsAdmissibleSurjection`): `Function.Surjective φ`
+  and, with the quotient norm `q g = sInf {r | ∃ f, φ f = g ∧ normA f = r}`,
   `∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ g, normB g ≤ C₁ * q g ∧ q g ≤ C₂ * normB g`.
 
 Sources: Vladimir G. Berkovich, *Spectral Theory and Analytic Geometry over
@@ -124,7 +123,7 @@ public def_wanted nonarchimedean_banach_algebra
         (normA : A → ℝ) (normB : B → ℝ)
         (hA : BanachNormConds k A normA) (hB : BanachNormConds k B normB)
         (φ : A →ₐ[k] B),
-        data.IsAdmissible A B normA normB hA hB φ ↔
+        data.IsAdmissibleSurjection A B normA normB hA hB φ ↔
           Function.Surjective φ ∧ ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ g : B,
             normB g ≤ C₁ * sInf { r : ℝ | ∃ f : A, φ f = g ∧ normA f = r } ∧
             sInf { r : ℝ | ∃ f : A, φ f = g ∧ normA f = r } ≤ C₂ * normB g) }
