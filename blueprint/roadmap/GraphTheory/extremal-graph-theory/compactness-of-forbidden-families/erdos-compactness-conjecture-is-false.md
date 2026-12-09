@@ -4,7 +4,8 @@ It is not true that every nonempty finite family of cyclic finite simple graphs 
 
 ## Depends on
 
-- [Extremal number and compactness of a forbidden family](extremal-number-of-a-forbidden-family.md)
+- [Cyclic forbidden families](cyclic-forbidden-families.md)
+- [Compact forbidden families](compact-forbidden-families.md)
 
 ## Proof depends on
 
@@ -18,4 +19,5 @@ Extract the noncompact witness from the quantitative result; its members being c
 
 - [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 10](https://cdn.openai.com/pdf/ten-proofs-oai.pdf)
 - [Erdős Problem 180](https://www.erdosproblems.com/180)
-- [Pinned source: `not_erdos_180`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/J_CompactnessConjecture.lean#L46-L47)
+- [Pinned statement: `not_erdos_180`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/J_CompactnessConjecture.lean#L46-L47)
+- [Proof of `not_erdos_180`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L8967-L8970)

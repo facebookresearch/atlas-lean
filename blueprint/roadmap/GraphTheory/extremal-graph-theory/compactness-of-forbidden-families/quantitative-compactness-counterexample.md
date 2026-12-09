@@ -9,7 +9,15 @@ There exist a nonempty finite family $\mathcal F$ of connected bipartite simple 
 
 ## Depends on
 
-- [Extremal number and compactness of a forbidden family](extremal-number-of-a-forbidden-family.md)
+- [Freeness for a finite forbidden family](forbidden-family-freeness.md)
+- [Extremal number for one forbidden graph](../extremal-number-for-one-forbidden-graph.md)
+- [The family extremal number on labelled hosts](labelled-family-extremal-number.md)
+- [Cyclic forbidden families](cyclic-forbidden-families.md)
+- [Compact forbidden families](compact-forbidden-families.md)
+
+## Proof depends on
+
+- [Attainment of the family extremal number](attainment-of-the-family-extremal-number.md)
 
 ## Expansion
 
@@ -18,4 +26,6 @@ Specify the finite forbidden family and check connectedness, bipartiteness and c
 ## Sources
 
 - [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 10](https://cdn.openai.com/pdf/ten-proofs-oai.pdf)
-- [Pinned source: `quantitativeCompactnessCounterexample`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/J_CompactnessConjecture.lean#L52-L69)
+- [Pinned statement: `quantitativeCompactnessCounterexample`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/J_CompactnessConjecture.lean#L52-L69)
+- [Proof of the family bound from the host bound](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L9209-L9236)
+- [Proof of `quantitativeCompactnessCounterexample`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L9320-L9346)

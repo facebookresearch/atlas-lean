@@ -1,6 +1,14 @@
 # Compactness of forbidden families
 
-- [Extremal number and compactness of a forbidden family](extremal-number-of-a-forbidden-family.md)
+- [Freeness for a finite forbidden family](forbidden-family-freeness.md)
+- [The family extremal number on labelled hosts](labelled-family-extremal-number.md)
+- [Attainment of the family extremal number](attainment-of-the-family-extremal-number.md)
+- [Bounding the family extremal number host by host](host-bounds-for-the-family-extremal-number.md)
+- [Relabeling forbidden graphs and hosts](relabeling-forbidden-graphs-and-hosts.md)
+- [The extremal number of a singleton family](singleton-family-extremal-number.md)
+- [Comparison with a forbidden member](comparison-with-a-forbidden-member.md)
+- [Cyclic forbidden families](cyclic-forbidden-families.md)
+- [Compact forbidden families](compact-forbidden-families.md)
 - [Quantitative counterexample to extremal compactness](quantitative-compactness-counterexample.md)
 - [Big-O form of the counterexample to extremal compactness](family-counterexample-big-o.md)
 - [The extremal compactness conjecture is false](erdos-compactness-conjecture-is-false.md)
