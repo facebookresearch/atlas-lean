@@ -1,6 +1,6 @@
 # Perpendicular-axis theorem for a plane lamina
 
-For a mass distribution lying in the plane $z=0$, the moment of inertia about the $z$-axis is the sum of the moments about the $x$- and $y$-axes: $I_z = I_x + I_y$.
+For a finite mass distribution with finite second moment lying in the plane $z=0$, the moment of inertia about the $z$-axis is the sum of the moments about the $x$- and $y$-axes: $I_z = I_x + I_y$.
 
 Let $\mu$ be a finite positive Borel measure on $\mathbb R^3$ (the mass distribution) with $\int |\mathbf r|^2\,d\mu < \infty$, and define
 
@@ -10,7 +10,7 @@ In general $I_x + I_y - I_z = 2\int z^2\,d\mu \ge 0$. Hence $I_z = I_x + I_y$ if
 
 ## Remarks
 
-The source's claims beyond the statement above. Tong, §5.4.2, “A Disc”: “A uniform disc has radius $a$ and mass $M = \pi\rho a^2$.” “We start with an axis of rotation through the centre, perpendicular to the plane of the disc. […] The moment of inertia is then […] $= \frac{1}{2}Ma^2$”. “We can also look at an axis rotation that passes through the centre of the disc but, this time, lies within the plane of the disc. […] The moment of inertia is now […] $= \frac{1}{4}Ma^2$”.
+D. Tong, *Dynamics and Relativity*, §5.4.2 ("A Disc"), computes (paraphrased) the moments of inertia of a uniform disc of radius $a$ and mass $M = \pi\rho a^2$: $\tfrac12 Ma^2$ about the axis through its centre perpendicular to the disc, and $\tfrac14 Ma^2$ about an axis through its centre in the plane of the disc.
 
 ## Sources
 
