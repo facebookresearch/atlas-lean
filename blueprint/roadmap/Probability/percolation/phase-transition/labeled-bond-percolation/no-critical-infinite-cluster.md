@@ -21,4 +21,4 @@ Develop the labelled-bond product law and measurable component events, then deco
 - [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CriticalPercolation.lean#L50-L59)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/213.md)
 - [Accompanying manuscript: No percolation at criticality on quasi-transitive graphs](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/No-percolation-at-criticality-on-quasi-transitive-graphs-September-24-2026/paper.pdf)
-- [Background: Benjamini and Schramm, Percolation beyond Z^d, many questions and a few answers](https://doi.org/10.1214/ecp.v1-960)
+- [Background: Benjamini and Schramm, Percolation beyond Z^d, many questions and a few answers](https://doi.org/10.1214/ecp.v1-978)
