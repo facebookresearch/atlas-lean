@@ -13,6 +13,7 @@ $$
 ## Depends on
 
 - [Chebyshev's psi function in a residue class](../../primes-in-progressions/prime-number-theorem-for-arithmetic-progressions/psi-residue-class.md)
+- [Euler's totient function](../../../arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
 ## Proof depends on
 

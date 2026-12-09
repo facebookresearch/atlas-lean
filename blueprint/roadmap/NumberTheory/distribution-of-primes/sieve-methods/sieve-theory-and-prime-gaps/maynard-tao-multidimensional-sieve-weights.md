@@ -27,6 +27,7 @@ Allowing $F$ to depend separately on all $k$ normalized divisor scales $\frac{\l
 - [Admissible profiles for $M_k$](../gpy-maynard-sieve/is-maynard-profile.md)
 - [Admissible finite sets of integers](../../prime-patterns/hardy-littlewood-prime-tuples-conjecture/is-admissible-finset.md)
 - [Möbius function](../../../arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Euler's totient function](../../../arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
 ## Proof depends on
 
