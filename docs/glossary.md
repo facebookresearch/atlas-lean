@@ -30,7 +30,7 @@ comes with precise rules, its entry links to them.
 - **Check**: an automatic test that runs on a pull request and passes or fails.
   See *required check* and *advisory check*.
 - **CI**: short for *continuous integration*, the checks that run
-  automatically on every change ([CI guide](infra/ci.md)).
+  automatically on every change ([Checks](infra/checks.md)).
 - **Claim**: a public sign that you are working on something, so that others
   steer around it: a draft pull request that names its tasks, or a `[Claim]`
   issue ([Claim the work you start](contributing/picking-work.md#claim-the-work-you-start)).
@@ -114,4 +114,4 @@ comes with precise rules, its entry links to them.
   ([Lean pull requests and graph pull requests](contributing/working.md#lean-pull-requests-and-graph-pull-requests)).
   The website is built from it.
 - **Workflow**: an automatic job that GitHub runs when something happens
-  ([CI guide](infra/ci.md)).
+  ([Where the checks run](infra/checks.md#where-the-checks-run)).

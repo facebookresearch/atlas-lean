@@ -8,7 +8,7 @@ could help next. The numbers are dated and say how they were counted, so that
 anyone can check them. The ideas are suggestions, not rules:
 [CONTRIBUTING.md](../CONTRIBUTING.md) and the
 [review guide](contributing/reviewing.md) hold the rules, and
-[CI guide](infra/ci.md) and the [glossary](glossary.md)
+[checks](infra/checks.md) and the [glossary](glossary.md)
 explain the words.
 
 ## A change moves at the pace of its slowest step
@@ -18,8 +18,7 @@ is substantial work), writes the change and opens a pull request; the checks
 run; someone else reviews it; the author fixes what the review or the checks
 found; the merge queue tests it together with the changes ahead of it; and it
 lands on `main`. New pages then come with the next graph-sync batch, and reach
-the website at its next build
-([the journey of a change](infra/ci.md#the-journey-of-a-change)).
+the website at its next build.
 
 The whole goes as fast as its slowest step, and speeding up one step reveals
 the next. Since late November the slowest step has been, at different times,

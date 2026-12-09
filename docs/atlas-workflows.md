@@ -5,7 +5,7 @@ them at once**
 
 > This guide describes the route that [CONTRIBUTING.md](../CONTRIBUTING.md)
 > and the guides it links set out. It adds no rules: where it and those files
-> differ, the files win. [CI guide](infra/ci.md) explains the
+> differ, the files win. [Checks](infra/checks.md) explains the
 > automatic checks.
 
 People and agents work on ATLAS side by side, through the same pull requests
@@ -220,5 +220,5 @@ graph PRs](contributing/reviewing.md#wiki-and-graph-prs)).
   [graph-sync batches](BLUEPRINT.md#graph-sync-batches)
 - **Agents:** [AGENTS.md](../AGENTS.md) and the
   [skills](../.agents/skills/README.md)
-- **Automation, in plain words:** [CI guide](infra/ci.md) ·
+- **Automation:** [checks](infra/checks.md) ·
   [glossary](glossary.md)
