@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/PrimeGapBoundsHypotheses.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a8c1a9ab1de76a595f7c50f8358d6e38b4525f8a1493d26681d58d396f191237", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #986). Also: Move the definitions `SubpowerBound`, `DyadicSupport`, `DivisorLogBound`, `SiegelWalfisz`, `ElliottHalberstamAt`, `GeneralizedElliottHalberstamAt`, `ElliottHalberstam`, `GeneralizedElliottHalberstam` to MathlibExt/NumberTheory/PrimeGapBoundsHypothesesDefs.lean and import them here.", "upstream_sha256": "ddf6ffe7dde02bdd466a6de8310f938c513883f02182021e81e4a56be7df029c"}
+  ]
+}
