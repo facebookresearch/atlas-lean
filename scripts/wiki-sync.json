@@ -197386,6 +197386,7 @@
 "WantedExt.Biology.WrightFisherClassDependent.tendsto_classProportionLaw_critical_curve": "f2ddb498a517a178",
 "WantedExt.Biology.WrightFisherClassDependent.truncatedLimitMap": "140b628d575a9c1f",
 "WantedExt.Biology.WrightFisherClassDependent.truncatedSimplex": "7951d9b0fbd253a1",
+"WantedExt.Biology.WrightFisherGeneratorWanted.wrightFisherGenerator": "8cb26093a954e2b0",
 "WantedExt.Biology.WrightFisherSPDEWanted.IsAdmissible": "f8c1f0088c0579e2",
 "WantedExt.Biology.WrightFisherSPDEWanted.IsMildSolution": "489c24091c0c7357",
 "WantedExt.Biology.WrightFisherSPDEWanted.IsWalshIntegral": "cf95819c6c71670d",
