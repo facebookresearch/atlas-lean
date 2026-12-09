@@ -1237,6 +1237,296 @@ private theorem lemma11_case1 (h2 : P2 w (ownOf E)) {i j : ι} (hij : i ≠ j)
       rw [B_ownOf hE] at this
       exact this.trans (hval z hzi)
 
+omit hmem hE hf in
+-- An agent holding one edge is unenvied when the other endpoint does not prefer that edge.
+private theorem not_env_of_singleton {own : Edge ι → Option ι} {y : ι} {e : Edge ι}
+    (hB : B own y = {e}) (h : ∀ z ∈ e.1, z ≠ y → w z {e} ≤ w z (B own z)) :
+    ¬ Env w own y := by
+  rintro ⟨z, hz⟩
+  rw [hB] at hz
+  by_cases hzy : z = y
+  · subst hzy
+    rw [hB] at hz
+    exact lt_irrefl _ hz
+  by_cases hze : z ∈ e.1
+  · exact absurd (h z hze hzy) (not_le.2 hz)
+  · have : w z {e} = w z ∅ := by
+      rw [← insert_empty_eq e]
+      exact hirr z _ ∅ hze
+    rw [this] at hz
+    exact absurd (hw z (empty_subset _)) (not_le.2 hz)
+
+-- The source's Lemma 11, first scenario: the chain of `a` ends at an unenvied `r` holding the edge
+-- to `a`, and `r` is not safe for `a`. Rotate the edges around the cycle and give `a` its
+-- unallocated edges too.
+private theorem lemma11_cycle (h2 : P2 w (ownOf E)) {a : ι} (ha : Env w (ownOf E) a) {q : ℕ}
+    (henv : ∀ t < q, Env w (ownOf E) (f^[t] a)) (hq : ¬ Env w (ownOf E) (f^[q] a))
+    (hr : f (f^[q] a) = a) (hnsafe : ¬ Safe w (ownOf E) a (f^[q] a)) :
+    ∃ own', IsOrient own' ∧ IsEFX w own' ∧ K2 w own' ∧ Special w own' := by
+  classical
+  set own := ownOf E
+  have hq1 : 1 ≤ q := by
+    by_contra h
+    have : q = 0 := by omega
+    subst this
+    exact hq ha
+  have hinj := chain_inj henv hq
+  set r := f^[q] a with hr_def
+  have hra : r ≠ a := fun h => hq (h ▸ ha)
+  have hne_a : ∀ t < q, f^[t + 1] a ≠ a := fun t ht h =>
+    absurd (hinj (t + 1) (by omega) 0 (by omega) h) (by omega)
+  set E' := Function.update (shiftE E f a q) a (E r) with hE'_def
+  have hE'a : E' a = E r := by simp [hE'_def]
+  have hE'c : ∀ t < q, E' (f^[t + 1] a) = E (f^[t] a) := fun t ht => by
+    rw [hE'_def, Function.update_of_ne (hne_a t ht), shiftE_apply henv hq ht]
+  have hE'o : ∀ y, y ≠ a → (∀ t < q, f^[t + 1] a ≠ y) → E' y = E y := fun y hya hy => by
+    rw [hE'_def, Function.update_of_ne hya, shiftE_of_not hy]
+  have hr_chain : E' r = E (f^[q - 1] a) := by
+    have := hE'c (q - 1) (by omega)
+    rwa [show q - 1 + 1 = q by omega] at this
+  have hgain : ∀ t < q, w (f^[t + 1] a) {E (f^[t + 1] a)} < w (f^[t + 1] a) {E (f^[t] a)} :=
+    fun t ht => by
+      have := env_ownOf hw hirr hE hmem hf (henv t ht)
+      rwa [← Function.iterate_succ_apply' f t a] at this
+  have hmem' : ∀ y, y ∈ (E' y).1 := fun y => by
+    by_cases hya : y = a
+    · subst hya
+      rw [hE'a]
+      have := (hf r).1
+      rwa [hr] at this
+    by_cases hy : ∃ t < q, f^[t + 1] a = y
+    · obtain ⟨t, ht, rfl⟩ := hy
+      rw [hE'c t ht, Function.iterate_succ_apply']
+      exact (hf _).1
+    · push Not at hy
+      rw [hE'o y hya hy]
+      exact hmem y
+  have hcases : ∀ y, (y = a ∧ E' y = E r) ∨ (∃ t < q, f^[t + 1] a = y ∧ E' y = E (f^[t] a)) ∨
+      (y ≠ a ∧ (∀ t < q, f^[t + 1] a ≠ y) ∧ E' y = E y) := fun y => by
+    by_cases hya : y = a
+    · exact Or.inl ⟨hya, hya ▸ hE'a⟩
+    by_cases hy : ∃ t < q, f^[t + 1] a = y
+    · obtain ⟨t, ht, rfl⟩ := hy
+      exact Or.inr (Or.inl ⟨t, ht, rfl, hE'c t ht⟩)
+    · push Not at hy
+      exact Or.inr (Or.inr ⟨hya, hy, hE'o y hya hy⟩)
+  have hr_off : ∀ y, y ≠ a → (∀ t < q, f^[t + 1] a ≠ y) → y ≠ r := fun y _ hy h =>
+    hy (q - 1) (by omega) (by rw [show q - 1 + 1 = q by omega]; exact h.symm)
+  have hinj' : Function.Injective E' := by
+    intro y z hyz
+    rcases hcases y with ⟨rfl, hy⟩ | ⟨t, ht, rfl, hy⟩ | ⟨hya, hy1, hy⟩ <;>
+      rcases hcases z with ⟨rfl, hz⟩ | ⟨u, hu, rfl, hz⟩ | ⟨hza, hz1, hz⟩
+    · rfl
+    · rw [hy, hz] at hyz
+      exact absurd (hinj q le_rfl u (by omega) (hE hyz)) (by omega)
+    · rw [hy, hz] at hyz
+      exact absurd (hE hyz).symm (hr_off z hza hz1)
+    · rw [hy, hz] at hyz
+      exact absurd (hinj q le_rfl t (by omega) (hE hyz).symm) (by omega)
+    · rw [hy, hz] at hyz
+      rw [hinj t (by omega) u (by omega) (hE hyz)]
+    · rw [hy, hz] at hyz
+      have h1 := hE hyz
+      exfalso
+      rcases Nat.eq_zero_or_pos t with h0 | hpos
+      · subst h0
+        exact hza h1.symm
+      · exact hz1 (t - 1) (by omega) (by rw [show t - 1 + 1 = t by omega]; exact h1)
+    · rw [hy, hz] at hyz
+      exact absurd (hE hyz) (hr_off y hya hy1)
+    · rw [hy, hz] at hyz
+      have h1 := hE hyz
+      exfalso
+      rcases Nat.eq_zero_or_pos u with h0 | hpos
+      · subst h0
+        exact hya h1
+      · exact hy1 (u - 1) (by omega) (by rw [show u - 1 + 1 = u by omega]; exact h1.symm)
+    · rw [hy, hz] at hyz
+      exact hE hyz
+  -- Every value of `E'` is a value of `E`.
+  have hrange : ∀ y, ∃ x, E x = E' y := fun y => by
+    rcases hcases y with ⟨-, hy⟩ | ⟨t, -, -, hy⟩ | ⟨-, -, hy⟩
+    · exact ⟨r, hy.symm⟩
+    · exact ⟨_, hy.symm⟩
+    · exact ⟨y, hy.symm⟩
+  have hrange' : ∀ x, ∃ y, E' y = E x := fun x => by
+    by_cases hxr : x = r
+    · exact ⟨a, hxr ▸ hE'a⟩
+    by_cases hx : ∃ t < q, f^[t] a = x
+    · obtain ⟨t, ht, rfl⟩ := hx
+      exact ⟨_, hE'c t ht⟩
+    · push Not at hx
+      refine ⟨x, hE'o x (fun h => hx 0 (by omega) h.symm) fun t ht h => ?_⟩
+      rcases Nat.lt_or_ge (t + 1) q with h' | h'
+      · exact hx (t + 1) h' h
+      · exact hxr (by rw [← h, show t + 1 = q by omega])
+  have hnotU : ∀ y, E' y ∉ U own a := fun y h => by
+    obtain ⟨x, hx⟩ := hrange y
+    have := (mem_U.1 h).1
+    rw [← hx] at this
+    rw [show own = ownOf E from rfl, ownOf_E hE] at this
+    cases this
+  -- The new state: `a` takes its unallocated edges as well.
+  let own' : Edge ι → Option ι := fun g => if g ∈ U own a then some a else ownOf E' g
+  have hBa : B own' a = insert (E r) (U own a) := by
+    ext g
+    simp only [mem_B, own', mem_insert]
+    by_cases hg : g ∈ U own a
+    · simp [hg]
+    · simp only [hg, ↓reduceIte, or_false]
+      constructor
+      · intro h
+        by_cases hgE : ∃ y, E' y = g
+        · obtain ⟨y, rfl⟩ := hgE
+          rw [ownOf_E hinj'] at h
+          cases h
+          exact hE'a
+        · push Not at hgE
+          rw [ownOf_eq_none.2 hgE] at h
+          cases h
+      · rintro rfl
+        rw [← hE'a]
+        exact ownOf_E hinj' a
+  have hBy : ∀ y, y ≠ a → B own' y = {E' y} := fun y hya => by
+    ext g
+    simp only [mem_B, own', mem_singleton]
+    constructor
+    · intro h
+      by_cases hg : g ∈ U own a
+      · simp only [hg, ↓reduceIte, Option.some.injEq] at h
+        exact absurd h.symm hya
+      · simp only [hg, ↓reduceIte] at h
+        by_cases hgE : ∃ z, E' z = g
+        · obtain ⟨z, rfl⟩ := hgE
+          rw [ownOf_E hinj'] at h
+          cases h
+          rfl
+        · push Not at hgE
+          rw [ownOf_eq_none.2 hgE] at h
+          cases h
+    · rintro rfl
+      simp only [hnotU y, ↓reduceIte]
+      exact ownOf_E hinj' y
+  have hU' : ∀ x g, g ∈ U own' x → g ∈ U own x ∧ g ∉ U own a := fun x g hg => by
+    obtain ⟨hg1, hxg⟩ := mem_U.1 hg
+    simp only [own'] at hg1
+    by_cases hga : g ∈ U own a
+    · simp [hga] at hg1
+    · simp only [hga, ↓reduceIte] at hg1
+      refine ⟨mem_U.2 ⟨?_, hxg⟩, hga⟩
+      apply ownOf_eq_none.2
+      intro y hy
+      obtain ⟨z, hz⟩ := hrange' y
+      exact ownOf_eq_none.1 hg1 z (hz.trans hy)
+  have hBown : ∀ y, B own y = {E y} := B_ownOf hE
+  -- Every agent weakly gains, and `a` strictly.
+  have hgain_a : w a (B own a) < w a (B own' a) := by
+    rw [hBa, insert_eq]
+    have := hnsafe
+    simp only [Safe, hq, not_false_eq_true, true_and, not_le] at this
+    rwa [hBown r] at this
+  have hval : ∀ y, w y (B own y) ≤ w y (B own' y) := fun y => by
+    by_cases hya : y = a
+    · subst hya
+      exact hgain_a.le
+    rw [hBy y hya, hBown y]
+    by_cases hy : ∃ t < q, f^[t + 1] a = y
+    · obtain ⟨t, ht, rfl⟩ := hy
+      rw [hE'c t ht]
+      exact (hgain t ht).le
+    · push Not at hy
+      rw [hE'o y hya hy]
+  have hEr : E r = edgeOf r a hra := by
+    have := E_eq hmem hf r
+    simp only [hr] at this
+    exact this
+  -- `a` is not envied.
+  have hna : ¬ Env w own' a := by
+    rintro ⟨z, hz⟩
+    by_cases hza : z = a
+    · subst hza
+      exact lt_irrefl _ hz
+    set e0 := edgeOf z a hza
+    have hat : ∀ g ∈ B own' a, z ∈ g.1 → g = e0 := fun g hg hzg => by
+      rw [hBa, mem_insert] at hg
+      rcases hg with rfl | hg
+      · rw [hEr] at hzg ⊢
+        have hzr : z = r := by
+          simp only [edgeOf, Sym2.mem_iff] at hzg
+          exact hzg.resolve_right hza
+        subst hzr
+        rfl
+      · exact eq_edgeOf hza hzg (mem_U.1 hg).2
+    rw [w_eq_filter hirr hat] at hz
+    by_cases he0 : e0 ∈ B own' a
+    · have hfil : (B own' a).filter (· = e0) = {e0} := by
+        ext g
+        simp only [mem_filter, mem_singleton]
+        exact ⟨fun h => h.2, by rintro rfl; exact ⟨he0, rfl⟩⟩
+      rw [hfil] at hz
+      rw [hBa, mem_insert] at he0
+      rcases he0 with he0 | he0
+      · -- `z = r`, which prefers its new edge.
+        have hzr : z = r := by
+          have h1 : z ∈ (E r).1 := by rw [← he0]; simp [e0, edgeOf]
+          rw [hEr] at h1
+          simp only [edgeOf, Sym2.mem_iff] at h1
+          exact h1.resolve_right hza
+        subst hzr
+        rw [he0, hBy _ hra, hr_chain] at hz
+        have := hgain (q - 1) (by omega)
+        rw [show q - 1 + 1 = q by omega] at this
+        exact lt_asymm hz this
+      · have := h2 z e0 (mem_U.2 ⟨(mem_U.1 he0).1, by simp [e0, edgeOf]⟩)
+        exact absurd (this.trans (hval z)) (not_le.2 hz)
+    · have hfil : (B own' a).filter (· = e0) = ∅ := by
+        ext g
+        simp only [mem_filter, notMem_empty, iff_false, not_and]
+        rintro hg rfl
+        exact he0 hg
+      rw [hfil] at hz
+      exact absurd (hw z (empty_subset _)) (not_le.2 hz)
+  -- The agents of the chain are not envied.
+  have hnc : ∀ t < q, ¬ Env w own' (f^[t + 1] a) := fun t ht => by
+    refine not_env_of_singleton hw hirr (by rw [hBy _ (hne_a t ht), hE'c t ht]) fun z hz hzy => ?_
+    rcases mem_E hmem hf hz with rfl | h
+    · have := hval (f^[t] a)
+      rwa [hBown] at this
+    · rw [← Function.iterate_succ_apply' f t a] at h
+      exact absurd h hzy
+  have hor' : IsOrient own' := fun g c hg => by
+    simp only [own'] at hg
+    by_cases hga : g ∈ U own a
+    · simp only [hga, ↓reduceIte, Option.some.injEq] at hg
+      subst hg
+      exact (mem_U.1 hga).2
+    · simp only [hga, ↓reduceIte] at hg
+      exact orient_ownOf hinj' hmem' g c hg
+  have hefx' : IsEFX w own' := efx_of_single hw fun b hb g hg => by
+    have hba : b ≠ a := fun h => hna (h ▸ hb)
+    rw [hBy b hba] at hg ⊢
+    rw [mem_singleton.1 hg]
+    simp
+  have h2' : P2 w own' := fun x g hg => by
+    obtain ⟨hgx, hga⟩ := hU' x g hg
+    have hxa : x ≠ a := fun h => hga (h ▸ hgx)
+    have := h2 x g hgx
+    exact this.trans (hval x)
+  refine ⟨own', hor', hefx', fun b e he hlt => absurd hlt (not_lt.2 (h2' b e he)), r,
+    E (f^[q - 1] a), by rw [hBy r hra, hr_chain], ?_, fun x hx => ?_⟩
+  · have := hnc (q - 1) (by omega)
+    rwa [show q - 1 + 1 = q by omega] at this
+  · rcases mem_E hmem hf hx with rfl | rfl
+    · rcases Nat.eq_zero_or_pos (q - 1) with h0 | hpos
+      · rw [h0]
+        exact hna
+      · have := hnc (q - 1 - 1) (by omega)
+        rwa [show q - 1 - 1 + 1 = q - 1 by omega] at this
+    · rw [← Function.iterate_succ_apply' f, show (q - 1).succ = q by omega]
+      have := hnc (q - 1) (by omega)
+      rwa [show q - 1 + 1 = q by omega] at this
+
+
 end Lemma11
 
 end Core
