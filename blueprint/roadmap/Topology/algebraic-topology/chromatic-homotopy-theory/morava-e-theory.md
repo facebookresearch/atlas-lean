@@ -10,7 +10,7 @@ Form the even periodic residue theory by taking successive cofibres of multiplic
 
 ## Depends on
 
-- [Height of a formal group law](../complex-oriented-cohomology/formal-group-height.md)
+- [Height of a formal group law](../complex-oriented-cohomology/formal-group-law-height-and-strict-isomorphisms/formal-group-height.md)
 - [Morava K-theory](morava-k-theory.md)
 - [Ring spectra](../stable-homotopy-theory/ring-spectra.md)
 - [Chromatic localization](chromatic-localization.md)

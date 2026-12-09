@@ -29,7 +29,9 @@ offspring, $\sum_m Z_m = 1$, gives $\Delta E_t = 0$. The correspondence with the
 therefore a modelling analogy for the exposure step, not an identity of conditional means. Accordingly the contact rate is calibrated as
 $c = R_0 / D$, where $D = 1/r$ is the mean time from onset to isolation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The SEIR vector field on ℝ⁴](../../../sir-seir-and-sis-models/seir-epidemic-model/seir-field.md)
 - [For β ≥ 0 and σ, γ > 0, the SEIR R₀ = ρ(F V⁻¹) equals β / γ](../../../sir-seir-and-sis-models/seir-epidemic-model/r0-eq.md)

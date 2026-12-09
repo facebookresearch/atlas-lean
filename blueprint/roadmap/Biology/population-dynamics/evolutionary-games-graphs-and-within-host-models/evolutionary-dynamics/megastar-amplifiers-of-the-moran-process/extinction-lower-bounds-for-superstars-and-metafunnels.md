@@ -23,4 +23,4 @@ For superstars, two easy extinction events already give polynomial lower bounds:
 
 ## Sources
 
-- Andreas Galanis, Andreas Göbel, Leslie Ann Goldberg, John Lapinskas and David Richerby, "Amplifiers for the Moran Process", arXiv:1512.05632 (2015): Section 1.1 (metafunnel and superstar definitions), Theorems 8, 9 and 10; Section 4 (upper bound on the fixation probability of superstars): Theorem 29, Lemmas 30 and 31, Definition 32. <https://doi.org/10.48550/arXiv.1512.05632> Published version: Journal of the ACM 64 (2017) 1–90, <https://doi.org/10.1145/3019609>.
+- Andreas Galanis, Andreas Göbel, Leslie Ann Goldberg, John Lapinskas and David Richerby, "Amplifiers for the Moran Process", *Journal of the ACM* 64(1) (2017) 1–90, <https://doi.org/10.1145/3019609>. Read in arXiv:1512.05632v2 (2016), <https://doi.org/10.48550/arXiv.1512.05632>, whose numbering the locators follow: Section 1.1 (metafunnel and superstar definitions), Theorems 8, 9 and 10; Section 4 (upper bound on the fixation probability of superstars): Theorem 29, Lemmas 30 and 31, Definition 32.

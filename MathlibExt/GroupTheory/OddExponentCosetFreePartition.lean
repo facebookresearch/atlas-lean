@@ -35,7 +35,8 @@ We extend these colorings across cosets and combine them modulo two.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.46 (I. V.
-Protasov). UnsolvedMath record UM-00700964 (`KOU-13.46`), dataset ulamai/UnsolvedMath v1.8.0.
+Protasov). UnsolvedMath record UM-00700964 (`KOU-13.46`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Finite odd exponent is `Monoid.exponent G ≠ 0` and odd. "Contains cosets of infinite subgroups" is
 read as containing some coset `g H` of some infinite subgroup `H`, so the partition must avoid every
@@ -418,7 +419,7 @@ private lemma bounded_coloring (G : Type) [AddCommGroup G] (n : ℕ) (hn : n ≠
   simpa only [smul_add, smul_sub, hself] using hy
 
 /--
-**Uncountable abelian groups of odd exponent have coset-free partitions.** Every uncountable
+**Kourovka 13.46 on coset-free partitions, as a statement.** Every uncountable
 abelian group $G$ of finite odd exponent can be written as $G = A_1 \cup A_2$ with $A_1$ and $A_2$
 disjoint, so that for every infinite subgroup $H$ of $G$ and every $g \in G$, the coset $gH$ is
 contained neither in $A_1$ nor in $A_2$. This answers Kourovka Problem 13.46 in the affirmative.

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FinitePGroupQuasivarietiesSublatticeKourovka10Problem9Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6ed606a5dd7b06eb7fff1cc810408597812c2b4896962e1227c421666f7da645", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "93790f2ca69fb7550acf38fae8ce5d7c72fcd5a5247f76bf4a0c482494bb6514"}
+  ]
+}

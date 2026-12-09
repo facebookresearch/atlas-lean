@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/ErdosConstructionExcessErdosProblem441Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "539f64e2d2a28928e496678441c3ce6ca808ec5bc01e561d47eb786fe65ca7dc", "rationale": "Re-export the Erdős Problem 441 definitions and proven theorem from MathlibExt, leaving the original problem context and source notes in the wanted module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c9f1f87fa7ac1402189358051e049da4282b4dba36faf37064ab9e216705792b"}
+  ]
+}

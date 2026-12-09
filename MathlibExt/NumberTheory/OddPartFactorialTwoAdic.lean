@@ -896,16 +896,10 @@ private theorem cast_esymm (s : Multiset ℤ) (k : ℕ) (m : ℕ) :
 private theorem reverseESymm_one_four_smul {R : Type*} [CommRing R]
     (s : Multiset R) (hs : 1 ≤ s.card) :
     reverseESymm 1 (4 • s) = 4 * s.prod ^ 3 * reverseESymm 1 s := by
-  have hprod : ((4 • s).map fun r => Polynomial.X + Polynomial.C r).prod =
-      ((s.map fun r => Polynomial.X + Polynomial.C r).prod) ^ 4 := by
-    rw [Multiset.map_nsmul, Multiset.prod_nsmul]
-  have hcard4 : (4 • s).card = 4 * s.card := by simp
   have key : reverseESymm 1 (4 • s) =
       ((s.map fun r => Polynomial.X + Polynomial.C r).prod ^ 4).coeff 1 := by
-    have hcoeff := Multiset.prod_X_add_C_coeff (s := 4 • s) (k := 1) (by omega)
-    rw [hprod] at hcoeff
-    change (4 • s).esymm ((4 • s).card - 1) = _
-    exact hcoeff.symm
+    rw [← Multiset.prod_nsmul, ← Multiset.map_nsmul, reverseESymm_eq]
+    exact (Multiset.prod_X_add_C_coeff (4 • s) (by rw [Multiset.card_nsmul]; omega)).symm
   rw [key]
   have h1 : (((s.map fun r => Polynomial.X + Polynomial.C r).prod ^ 4).coeff 1) =
       (((s.map fun r => Polynomial.X + Polynomial.C r).prod ^ 4).derivative).coeff 0 := by
@@ -917,7 +911,7 @@ private theorem reverseESymm_one_four_smul {R : Type*} [CommRing R]
       reverseESymm 1 s := by
     rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_derivative]
     simp only [Nat.cast_zero, zero_add, mul_one]
-    rw [reverseESymm_eq, Multiset.prod_X_add_C_coeff _ hs]
+    exact Multiset.prod_X_add_C_coeff s hs
   simp only [Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C, hq0, hdq0]
   ring
 
@@ -1007,63 +1001,37 @@ private theorem card_oneModEight_pos (e : ℕ) (he : 3 ≤ e) :
     rw [mem_oneModEight]; omega
   exact Finset.one_le_card.mpr ⟨1, hmem⟩
 
+/-- Casting `reverseESymm i s` of an integer multiset `s` into `ZMod m` gives `reverseESymm i` of
+the cast multiset. -/
+private theorem cast_reverseESymm (i : ℕ) (s : Multiset ℤ) (m : ℕ) :
+    ((reverseESymm i s : ℤ) : ZMod m) = reverseESymm i (s.map (Int.castRingHom (ZMod m))) := by
+  rw [reverseESymm_eq, reverseESymm_eq, cast_esymm, Multiset.card_map]
+
 private theorem esymm_congr_step (e : ℕ) (he : 3 ≤ e) :
     Int.ModEq ((2 : ℤ) ^ e)
       (reverseESymm 1 (integerMultiset (oneModEightBelowTwoPow (e + 2))))
       (reverseESymm 1 (fourCopiesOneModEightBelowTwoPow e)) := by
-  have hpoly := poly_identity e he
-  have hL : (∏ n ∈ oneModEightBelowTwoPow (e + 2),
-        (Polynomial.X + Polynomial.C ((n : ZMod (2 ^ e)) : ZMod (2 ^ e)))).coeff 1 =
-      ((reverseESymm 1 (integerMultiset (oneModEightBelowTwoPow (e + 2))) : ℤ) :
-        ZMod (2 ^ e)) := by
-    rw [Finset.prod_X_add_C_coeff (oneModEightBelowTwoPow (e + 2))
-      (fun n : ℕ => (n : ZMod (2 ^ e))) (k := 1)
-      (by exact card_oneModEight_pos (e + 2) (by omega))]
-    rw [← Finset.esymm_map_val]
-    rw [reverseESymm_eq, cast_esymm]
-    congr 1
-    · simp [integerMultiset, Multiset.map_map]
-    · rw [integerMultiset_card]
-  have hR : (∏ n0 ∈ oneModEightBelowTwoPow e,
-        (Polynomial.X + Polynomial.C ((n0 : ZMod (2 ^ e)) : ZMod (2 ^ e))) ^ 4).coeff 1 =
-      ((reverseESymm 1 (fourCopiesOneModEightBelowTwoPow e) : ℤ) : ZMod (2 ^ e)) := by
-    rw [Finset.prod_pow]
-    set A : Multiset (ZMod (2 ^ e)) :=
-      (integerMultiset (oneModEightBelowTwoPow e)).map (Int.castRingHom (ZMod (2 ^ e)))
-      with hA
-    have hq : (∏ n0 ∈ oneModEightBelowTwoPow e,
-          (Polynomial.X + Polynomial.C ((n0 : ZMod (2 ^ e)) : ZMod (2 ^ e)))) =
-        (A.map fun r => Polynomial.X + Polynomial.C r).prod := by
-      rw [hA, Finset.prod_eq_multiset_prod]
-      simp only [integerMultiset, Multiset.map_map, Function.comp_apply]
-      refine congrArg Multiset.prod (Multiset.map_congr rfl fun x _ => ?_)
-      change (Polynomial.X + Polynomial.C ((x : ZMod (2 ^ e)) : ZMod (2 ^ e))) =
-        Polynomial.X + Polynomial.C (((x : ℤ) : ZMod (2 ^ e)))
-      rw [Int.cast_natCast]
-    rw [hq]
-    have hAcard0 : A.card = (oneModEightBelowTwoPow e).card := by
-      simp [hA, integerMultiset_card]
-    have hcoeff := Multiset.prod_X_add_C_coeff (s := 4 • A) (k := 1) (by
-      have hc := card_oneModEight_pos e he
-      have hcard4 : (4 • A).card = 4 * (oneModEightBelowTwoPow e).card := by
-        simp [Multiset.card_nsmul, hAcard0]
-      omega)
-    have hprod : ((4 • A).map fun r => Polynomial.X + Polynomial.C r).prod =
-        ((A.map fun r => Polynomial.X + Polynomial.C r).prod) ^ 4 := by
-      rw [Multiset.map_nsmul, Multiset.prod_nsmul]
-    rw [hprod] at hcoeff
-    have hcast : ((reverseESymm 1 (fourCopiesOneModEightBelowTwoPow e) : ℤ) :
-        ZMod (2 ^ e)) = (4 • A).esymm ((4 • A).card - 1) := by
-      rw [fourCopiesOneModEight_eq, reverseESymm_eq, cast_esymm,
-        Multiset.map_nsmul, ← hA]
-      congr 1
-      simp [hAcard0, Multiset.card_nsmul, integerMultiset_card]
-    rw [hcast]
-    exact hcoeff
+  -- Reduce both multisets modulo `2^e`, where `poly_identity` matches their `X + C r` products.
+  let toZMod (S : Finset ℕ) : Multiset (ZMod (2 ^ e)) :=
+    (integerMultiset S).map (Int.castRingHom (ZMod (2 ^ e)))
+  have hprod (S : Finset ℕ) :
+      ∏ n ∈ S, (Polynomial.X + Polynomial.C ((n : ZMod (2 ^ e)) : ZMod (2 ^ e))) =
+        ((toZMod S).map fun r => Polynomial.X + Polynomial.C r).prod := by
+    simp [toZMod, integerMultiset, Multiset.map_map]
+  have hcardL : 1 ≤ (toZMod (oneModEightBelowTwoPow (e + 2))).card := by
+    simpa [toZMod, integerMultiset_card] using card_oneModEight_pos (e + 2) (by omega)
+  have hcardR : 1 ≤ (4 • toZMod (oneModEightBelowTwoPow e)).card := by
+    have hc := card_oneModEight_pos e he
+    simp [toZMod, integerMultiset_card]
+    omega
   have hcast : ((reverseESymm 1 (integerMultiset (oneModEightBelowTwoPow (e + 2))) : ℤ) :
       ZMod (2 ^ e)) =
       ((reverseESymm 1 (fourCopiesOneModEightBelowTwoPow e) : ℤ) : ZMod (2 ^ e)) := by
-    rw [← hL, ← hR, hpoly]
+    rw [cast_reverseESymm, cast_reverseESymm, fourCopiesOneModEight_eq, Multiset.map_nsmul,
+      reverseESymm_eq, ← Multiset.prod_X_add_C_coeff _ hcardL,
+      reverseESymm_eq, ← Multiset.prod_X_add_C_coeff _ hcardR,
+      Multiset.map_nsmul, Multiset.prod_nsmul, ← hprod, ← hprod, ← Finset.prod_pow,
+      poly_identity e he]
   rw [ZMod.intCast_eq_intCast_iff] at hcast
   have hmod : ((2 ^ e : ℕ) : ℤ) = (2 : ℤ) ^ e := by push_cast; ring
   rwa [hmod] at hcast
@@ -1267,9 +1235,8 @@ public theorem reverseESymm_two_oddSet_congr (e : ℕ) (he : 2 ≤ e) :
     omega
   have hcoeff : (oddSetPoly (k + 2)).coeff 2 =
       reverseESymm 2 (integerMultiset (oddBelowTwoPow (k + 2))) := by
-    rw [oddSetPoly, Finset.prod_X_add_C_coeff _ _ hcard, ← Finset.esymm_map_val,
-      reverseESymm_eq, integerMultiset_card]
-    rfl
+    rw [reverseESymm_eq, ← Multiset.prod_X_add_C_coeff _ (by rwa [integerMultiset_card])]
+    simp [oddSetPoly, integerMultiset, Multiset.map_map]
   rw [← hcoeff]
   exact oddSetPoly_coeff_two_congr k
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/AlternatingSpectrumCompositionFactorsKourovka16Problem27Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "44b486cd24b09fc3ecbb0c000ebec7488c14da2a3d69b3112b42df9693fe21aa", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_commit": "80e4ccca5bd03ce75e59d100edb4e037a1fc0aec", "upstream_sha256": "29d14a135946f9d09dbdf41ec0fd02ebbacd863d223c0ad883bf61164c081c37"}
+  ]
+}

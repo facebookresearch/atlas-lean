@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/InvolutionCentralizerPSLTwoKourovka18Problem59.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "39e814d10ea545a840baf08f9fe928b6b6c4c671375432c7c70674c28f7987d0", "rationale": "Moved unchanged definitions and the statement from WantedExt/GroupTheory/InvolutionCentralizerPSLTwoKourovka18Problem59Wanted.lean when the wanted statement was proved, preserving their declaration names. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/InvolutionCentralizerPSLTwoKourovka18Problem59Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}
