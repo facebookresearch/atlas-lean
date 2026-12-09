@@ -2,7 +2,7 @@
 
 ## Mathematical overview
 
-Topology studies spaces, continuous maps, and the structures and invariants that arise from them. Start with one of these seven routes.
+Topology studies spaces, continuous maps, and the structures and invariants that arise from them. Start with one of these eight routes.
 
 [General Topology](general-topology/README.md). Start with [topological spaces](topological-spaces/topological-space.md), [continuous maps](topological-spaces/continuous-map.md), [connectedness](general-topology/connectedness/README.md), [separation](general-topology/hausdorff-separation/README.md), and [compactness](compactness/README.md). Metric spaces, uniform spaces, and dimension theory develop these ideas further.
 
@@ -17,6 +17,8 @@ Topology studies spaces, continuous maps, and the structures and invariants that
 [Sheaves on Spaces](sheaves-on-spaces/README.md). Study how local data glue over open covers, how stalks record germs at a point, and how sheaf cohomology measures global obstructions.
 
 [Topological Groups](topological-groups/README.md). Study groups with continuous multiplication and inversion, from metrizability to profinite completion.
+
+[Topological Rings](topological-rings-fields/README.md). Study rings with continuous operations, including completion and the topologies on modules and vector spaces over them.
 
 ### Other routes
 
@@ -34,6 +36,7 @@ infinite-dimensional topology.
 - [Computational Topology](computational-topology/README.md)
 - [Sheaves on Spaces](sheaves-on-spaces/README.md)
 - [Topological Groups](topological-groups/README.md)
+- [Topological Rings](topological-rings-fields/README.md)
 - [Topological spaces and continuous maps](topological-spaces/README.md)
 - [Descriptive set theory](descriptive-set-theory/README.md)
 - [Continuum theory and infinite-dimensional topology](continua-infinite-dimensional/README.md)
