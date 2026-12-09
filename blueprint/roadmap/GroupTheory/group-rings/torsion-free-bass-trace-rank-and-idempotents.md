@@ -6,7 +6,7 @@ Here the matrix presentation of $K_0$ has generators all finite idempotent matri
 
 For a torsion-free group $G$ and a field $K$, the assertion that $K[G]$ has no idempotents other than $0$ and $1$ is the idempotent conjecture; Gardam (2021) writes that it is one of "Three long-standing open problems on the group rings of torsion-free groups" that "are commonly attributed to Kaplansky". A proof of the statement here, including the idempotent conjecture for every commutative domain of characteristic zero, has been claimed in an OpenAI preprint, "The Bass trace conjecture and the characteristic-zero Kaplansky idempotent conjecture" (24 September 2026), as a consequence of the complex group-ring Bass trace conjecture claimed there.
 
-This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 ## Proof depends on
 

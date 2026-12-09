@@ -4,7 +4,7 @@ This is the statement that if a countable discrete group $G$ has no normalized p
 
 Monod and Ozawa (2010) write that "J. Dixmier asked in 1950 whether every non-amenable group admits uniformly bounded representations that cannot be unitarised", and provide such representations "upon passing to extensions by abelian groups". A proof of the statement here has been claimed in an OpenAI preprint, "Unitarizability implies amenability for discrete groups" (23 September 2026, Theorem 1.1). That theorem claims the full equivalence, that a discrete group is amenable if and only if it is unitarizable, together with the witness clause: for every nonamenable discrete group and every $\varepsilon>0$, a representation of uniform norm at most $1+\varepsilon$ that is not similar to a unitary one, on a separable Hilbert space when the group is countable. The source is a preprint; no published version is listed.
 
-This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 ## Sources
 
