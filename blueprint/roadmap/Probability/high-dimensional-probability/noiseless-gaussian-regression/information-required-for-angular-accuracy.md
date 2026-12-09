@@ -23,6 +23,8 @@ Here $\mathrm{kl}$ is binary relative entropy. The actual estimate need not be i
 - [Entropy is at most the logarithm of the alphabet size](../../../InformationTheory/entropy-and-mutual-information/finite-information-measures-agreement-with-mathl/shannon-entropy-le-logb-card.md)
 - [Local spherical mass of a terminal accuracy cap](terminal-accuracy-cap-mass.md)
 
+## Proof sketch
+
 Map both laws to the indicator of success. Expanding the binary divergence leaves the term $p\log(1/v)$, a nonnegative term from failure, and the negative of a binary entropy, whose magnitude is at most $\log 2$. For $v$ use the ambient ball estimate with exponent $d-1$ and the chord–angle comparison.
 
 ## Sources

@@ -20,6 +20,8 @@ The exponent $M/q$ in the state factor is a real quotient. In contrast, the numb
 - [Local spherical mass of a terminal accuracy cap](terminal-accuracy-cap-mass.md)
 - [Backward propagation of local mass through a finite-state stream](backward-block-mass-budget.md)
 
+## Proof sketch
+
 Fix a seed for which the transition state maps have measurable versions. In dimension at least three the true sphere-prior row–label law is absolutely continuous with respect to Gaussian row times Lebesgue label. The versions therefore agree on the visited pairs almost surely under that prior; this step does not assert agreement for every fixed signal. Bound the cap mass for each forced prefix, sum over its possible length, then integrate the bound over the original seed law.
 
 ## Sources
