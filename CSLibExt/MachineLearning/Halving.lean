@@ -46,14 +46,16 @@ def versionSpace (C : Finset (X → Bool)) (S : List (X × Bool)) :
     Finset (X → Bool) :=
   C.filter (fun c => S.all (fun e => c e.1 = e.2))
 
-/-- Number of concepts in the version space predicting `true`
-on `x`. -/
+/-- **Number of concepts predicting true.** For a finite concept class $C$, labeled examples $S$ and
+a point $x$, the number of concepts in the version space of $C$ on $S$ that predict `true` on $x$.
+-/
 def countTrue (C : Finset (X → Bool)) (S : List (X × Bool))
     (x : X) : ℕ :=
   ((versionSpace C S).filter (fun c => c x = true)).card
 
-/-- The halving algorithm's prediction on `x` given examples
-`S`: majority vote of the version space. -/
+/-- **Halving algorithm prediction.** Given a finite concept class $C$ and labeled examples $S$, the
+halving algorithm predicts true on $x$ exactly when more than half of the version space (the
+concepts in $C$ consistent with $S$) predicts true on $x$; ties give false. -/
 def halvingPredict (C : Finset (X → Bool)) (S : List (X × Bool))
     (x : X) : Bool :=
   !(2 * countTrue C S x ≤ (versionSpace C S).card)
@@ -88,9 +90,9 @@ private theorem card_versionSpace_append_le {X : Type*}
   rw [versionSpace_append_singleton]
   exact Finset.card_le_card (Finset.filter_subset _ _)
 
-/-- If the halving prediction on the next example is wrong,
-the version space at most halves: the concepts consistent
-with the new example are the minority side. -/
+/-- **A halving mistake at least halves the version space.** Let $V$ be the current version space
+and $V'$ its subset agreeing with the new example. If the halving prediction on that example is
+wrong, then $2|V'| \le |V|$: at most half of the previous version space survives. -/
 theorem versionSpace_card_le_of_mistake (C : Finset (X → Bool))
     (S : List (X × Bool)) (x : X) (b : Bool)
     (hmistake : halvingPredict C S x ≠ b) :
@@ -118,8 +120,10 @@ theorem versionSpace_card_le_of_mistake (C : Finset (X → Bool))
       exact hle
     · simp [hle] at hmistake
 
-/-- Mistakes made by halving along a sequence, processed in
-order: `seen` is the list of examples already processed. -/
+/-- **Mistakes of the halving algorithm.** For a finite concept class $C$, starting from the
+labelled history, process the remaining examples in order. Count one whenever the halving
+prediction, computed from the version space of $C$ on the history, disagrees with the next label,
+then append that example to the history. An empty remaining sequence contributes zero. -/
 def halvingMistakes (C : Finset (X → Bool)) :
     List (X × Bool) → List (X × Bool) → ℕ
   | _, [] => 0
@@ -166,10 +170,9 @@ private theorem halving_aux {X : Type*}
               Nat.mul_le_mul_left 2 ih'
           _ ≤ (versionSpace C seen).card := hhalve
 
-/-- Halving mistake bound: on any realizable sequence (some
-concept in `C` labels every example), the number `m` of
-halving mistakes satisfies `2 ^ m ≤ C.card`; in particular
-`m ≤ Nat.log 2 C.card`. -/
+/-- **Halving mistake bound.** Let $C$ be a finite class of Boolean concepts and $S$ a sequence of
+labeled examples such that some $c \in C$ labels every example of $S$ correctly. Then the number $m$
+of mistakes the halving algorithm, started from $C$, makes on $S$ satisfies $2^m \le |C|$. -/
 theorem halving_mistakes_bound (C : Finset (X → Bool))
     (S : List (X × Bool))
     (hreal : ∃ c ∈ C, ∀ e ∈ S, c e.1 = e.2) :

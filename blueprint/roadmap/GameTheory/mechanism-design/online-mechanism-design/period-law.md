@@ -1,3 +1,4 @@
 # Period Law
 
-The law of the actual state, report, and allocation after `n` further periods.
+From a length-`t` history and the actual current state, the law of the actual state, report
+profile and allocation `n` periods later under the policy `π`.
