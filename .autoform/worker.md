@@ -20,12 +20,11 @@ rules are ATLAS's own, as upstream `main` has them: [CONTRIBUTING.md](../CONTRIB
 [docs/graph/rules.md](../docs/graph/rules.md),
 [docs/graph/maintaining.md](../docs/graph/maintaining.md),
 [WantedExt/README.md](../WantedExt/README.md) and the skills in
-`.agents/skills/`. In a review, read the copies your prompt holds, never the
-pull request's. This file adds only what working under the worker changes.
+`.agents/skills/`.
 
 ## Sources
 
-When you write or review, read sources by these two rules:
+When you write or review:
 
 - Use only copies distributed by the author, the publisher or an official
   repository, and if none is accessible, say so.
@@ -52,8 +51,7 @@ Under the worker:
 - Keep each task declaration's full name and statement exactly: the worker
   checks them before it publishes.
 - Many worker pull requests merge without being built together: keep new
-  helpers inside the task declaration's namespace, prefer `private`, and name
-  instances explicitly.
+  helpers inside the task declaration's namespace, and prefer `private`.
 - If a new module needs a `Place:` line and you cannot determine its field,
   report the task `blocked`, saying so. Here that is a third reason to stop,
   besides the two the worker's prompt names.
@@ -65,7 +63,8 @@ Under the worker:
 ## Reviewing
 
 Review against `docs/contributing/reviewing.md` and the other rule files your
-prompt holds, as `main` has them; links to anything else are not in it. You can
-run nothing: where the guide asks for a build or a script run from `main`, say
-that you could not run it, review what you can read, and request changes rather
-than approve when the verdict depends on that run.
+prompt holds, as `main` has them, never the pull request's copies; links to
+anything else are not in it. You can run nothing: where the guide asks for a
+build or a script run from `main`, say that you could not run it, review what
+you can read, and request changes rather than approve when the verdict depends
+on that run.
