@@ -17,7 +17,9 @@ This places $\mathbb Q^{(2)}$ among the infinite algebraic extensions of $\mathb
 ## Proof depends on
 
 - [Robinson arithmetic Q is essentially undecidable](../essentially-undecidable-theories/robinson-arithmetic-q-is-essentially-undecidable.md)
-- [Theories interpreting an essentially undecidable theory are undecidable](../essentially-undecidable-theories/theories-interpreting-an-essentially.md)
+- [Essential undecidability characterized by interpretation](../essentially-undecidable-theories/essential-undecidability-characterized-by-interp.md)
+- [Theories interpreting an essentially undecidable theory are essentially undecidable](../essentially-undecidable-theories/theories-interpreting-an-essentially-undecidable.md)
+- [Disjunctions of essentially undecidable theories are essentially undecidable](../essentially-undecidable-theories/disjunctions-of-essentially-undecidable-theories.md)
 
 ## Expansion
 
