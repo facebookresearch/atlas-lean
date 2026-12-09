@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.OverdampedSmoluchowski
+import Domains.Biology.Biophysics.OverdampedSmoluchowski
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Algebra.Ring.Periodic
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -21,7 +21,7 @@ equation; and the Gibbs equilibrium for the cosine potential with zero force, wi
 nonconstant potential and density, zero current and zero mean drift.
 -/
 
-namespace DomainsTest.Biology.OverdampedSmoluchowski
+namespace DomainsTest.Biology.Biophysics.OverdampedSmoluchowski
 
 open MeasureTheory
 open WantedExt.Biology.OverdampedSmoluchowskiWanted
@@ -373,4 +373,4 @@ private theorem test_gibbs_weight_deriv_zero :
     · exact absurd h he
   · exact h
 
-end DomainsTest.Biology.OverdampedSmoluchowski
+end DomainsTest.Biology.Biophysics.OverdampedSmoluchowski
