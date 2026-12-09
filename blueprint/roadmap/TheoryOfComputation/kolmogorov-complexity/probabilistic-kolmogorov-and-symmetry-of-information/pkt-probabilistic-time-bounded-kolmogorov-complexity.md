@@ -8,7 +8,9 @@ $$
 
 and $\mathrm{pK}^t(x)=\mathrm{pK}^t(x\mid\varepsilon)$. Thus for a typical public random string $w$ shared by encoder and decoder, $x$ has a $t$-time description of length $k$ relative to $w$; the program may depend on $w$. For a function $t:\mathbb{N}\to\mathbb{N}$ one writes $\mathrm{pK}^{t}(x)$ for $\mathrm{pK}^{t(|x|)}(x)$. The related **randomized** complexity $\mathrm{rK}^t(x\mid y)$ is the length of a shortest randomized program that, on input $y$, prints $x$ within $t$ steps with probability at least $2/3$ over its internal coins.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kolmogorov complexity](../k.md)
 - [Optimality (the invariance theorem)](../exists-k-le-of-partrec.md)
