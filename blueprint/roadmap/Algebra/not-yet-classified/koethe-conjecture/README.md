@@ -1,4 +1,4 @@
 # Koethe Conjecture
 
 - [Conjecture](conjecture.md)
-- [Conjecture refuted](conjecture-refuted.md)
+- [Negation of Köthe's conjecture](conjecture-refuted.md)

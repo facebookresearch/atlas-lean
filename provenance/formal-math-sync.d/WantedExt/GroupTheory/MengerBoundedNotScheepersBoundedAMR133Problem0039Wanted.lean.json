@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/MengerBoundedNotScheepersBoundedAMR133Problem0039Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "52a3243555c2d384c1db66af8d1f4407416f4074350e292a45bf7f66250db219", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "edc21095b2487ae49e2f52c982470ebd289a1f6fa5e6eb229289f1de5bccdca5"}
+  ]
+}

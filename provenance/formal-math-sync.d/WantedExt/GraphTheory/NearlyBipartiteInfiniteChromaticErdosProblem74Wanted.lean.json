@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/NearlyBipartiteInfiniteChromaticErdosProblem74Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e9864ce489992a0ae4810d2fe14681fe2ebe4bb9333bbce7f7f3fcfd12024eca", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b0e4379757185b870707342e1606fa18ffe4f5287098fcc28ac683c39c3d259e"}
+  ]
+}

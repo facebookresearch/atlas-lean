@@ -14,7 +14,7 @@ the theorem files `Theorems/Thm_<Y>.lean` and solution files `P2M/Sol/S_<Y>.lean
 for `<Y>` in the list below, where `CF_` abbreviates `CerednikDrinfeld_FormalOmega_`:
 `CF_DeligneDatum_exists_latticeMap_scalarGL_eq_or_of_vertexNondegAt_of_edgeNondegAt`
 `CF_DeligneDatum_exists_latticeMap_scalarGL_eq_of_edgeNondegAt_of_edgeNondegAt`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -139,64 +139,70 @@ section Vertex
 variable {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K] [Algebra 𝒪 K] (π : 𝒪)
 variable {B : Type} [CommRing B] [Algebra 𝒪 B]
 
+/-- Base change along `f : B →ₐ[𝒪] B'` preserves non-membership of `1 ⊗ v`: if
+`1 ⊗ v ∉ d.line L ⊔ 𝔭 • ⊤` and `𝔮` is a prime of `B'` with `comap f 𝔮 ≤ 𝔭`, then
+`1 ⊗ v ∉ (d.map π f).line L ⊔ 𝔮 • ⊤`. -/
+private theorem one_tmul_not_mem_map_line_sup {B' : Type} [CommRing B'] [Algebra 𝒪 B']
+    (f : B →ₐ[𝒪] B') (d : DeligneDatum (K := K) π B) {𝔭 : Ideal B} (𝔮 : Ideal B') [𝔮.IsPrime]
+    (hle : Ideal.comap f 𝔮 ≤ 𝔭) (L : FullLattice 𝒪 K) (v : ↥L.1)
+    (h : (1 : B) ⊗ₜ[𝒪] v ∉ d.line L ⊔ (𝔭 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L))) :
+    (1 : B') ⊗ₜ[𝒪] v ∉
+      (d.map π f).line L ⊔ (𝔮 • ⊤ : Submodule B' (latticeBaseChange 𝒪 K B' L)) := by
+  have hsup : d.line L ⊔ (Ideal.comap f 𝔮 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L)) ≤
+      d.line L ⊔ (𝔭 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L)) :=
+    sup_le_sup_left (Submodule.smul_mono_left hle) _
+  rw [← rTensor_one_tmul f L v]
+  exact rTensor_not_mem_lineBaseChange_sup f L (d.line L) (d.invertible L) 𝔮 _
+    fun hmem => h (hsup hmem)
+
 private theorem vertexNondegAt_map {B' : Type} [CommRing B'] [Algebra 𝒪 B'] (f : B →ₐ[𝒪] B')
     (d : DeligneDatum (K := K) π B) {𝔭 : Ideal B} (M : FullLattice 𝒪 K)
     (hd : d.VertexNondegAt π 𝔭 M) (𝔮 : Ideal B') (h𝔮 : 𝔮.IsPrime)
-    (hle : Ideal.comap f 𝔮 ≤ 𝔭) : (d.map π f).VertexNondegAt π 𝔮 M := by
-  intro v hv
-  rw [← rTensor_one_tmul f M v]
-  refine rTensor_not_mem_lineBaseChange_sup f M (d.line M) (d.invertible M) 𝔮 _
-    fun hmem => hd v hv ?_
-  obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp hmem
-  exact Submodule.mem_sup.mpr ⟨y, hy, z, Submodule.smul_mono_left hle hz, hyz⟩
+    (hle : Ideal.comap f 𝔮 ≤ 𝔭) : (d.map π f).VertexNondegAt π 𝔮 M :=
+  fun v hv => one_tmul_not_mem_map_line_sup π f d 𝔮 hle M v (hd v hv)
+
+/-- The homothety `scalarGL c` transports membership in `d.line ⊔ 𝔭 • ⊤`: if `v ∈ c • A` and
+`w ∈ A` satisfy `c • w = v`, then `1 ⊗ v ∈ d.line (c • A) ⊔ 𝔭 • ⊤` if and only if
+`1 ⊗ w ∈ d.line A ⊔ 𝔭 • ⊤`. -/
+private theorem one_tmul_mem_line_act_sup_iff (d : DeligneDatum (K := K) π B) (𝔭 : Ideal B)
+    (c : Kˣ) (A : FullLattice 𝒪 K) {v : ↥(FullLattice.act (scalarGL c) A).1} {w : ↥A.1}
+    (hwv : (c : K) • (w : Fin 2 → K) = v) :
+    (1 : B) ⊗ₜ[𝒪] v ∈ d.line (FullLattice.act (scalarGL c) A) ⊔
+        (𝔭 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B (FullLattice.act (scalarGL c) A))) ↔
+      (1 : B) ⊗ₜ[𝒪] w ∈ d.line A ⊔ (𝔭 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B A)) := by
+  set e := actBaseChange B (scalarGL c) A
+  have hv : v = latticeMapEquiv (scalarGL c) A.1 w := by
+    apply Subtype.ext
+    rw [coe_latticeMapEquiv_apply, scalarGL_mulVec, hwv]
+  have hsup : d.line (FullLattice.act (scalarGL c) A) ⊔
+      (𝔭 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B (FullLattice.act (scalarGL c) A))) =
+      (d.line A ⊔ (𝔭 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B A))).map e.toLinearMap := by
+    rw [d.homothety c A, Submodule.map_sup, Submodule.map_smul'', Submodule.map_top,
+      LinearEquiv.range]
+  rw [hsup, hv]
+  change e ((1 : B) ⊗ₜ[𝒪] w) ∈ _ ↔ _
+  rw [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
 
 private theorem vertexNondegAt_act (d : DeligneDatum (K := K) π B) (𝔭 : Ideal B) (c : Kˣ)
     (L : FullLattice 𝒪 K) (h : d.VertexNondegAt π 𝔭 L) :
     d.VertexNondegAt π 𝔭 (FullLattice.act (scalarGL c) L) := by
   intro v hv hmem
   obtain ⟨w, hw, hwv⟩ := mem_latticeMap_scalarGL.mp v.2
-  have hv_eq : v = latticeMapEquiv (scalarGL c) L.1 ⟨w, hw⟩ := by
-    apply Subtype.ext
-    rw [coe_latticeMapEquiv_apply, ← hwv, scalarGL_mulVec]
   apply h ⟨w, hw⟩
   · rintro ⟨w', hw'⟩
     apply hv
     refine ⟨latticeMapEquiv (scalarGL c) L.1 w', ?_⟩
-    rw [hv_eq, coe_latticeMapEquiv_apply, coe_latticeMapEquiv_apply, hw', Matrix.mulVec_smul]
-  · rw [d.homothety c L] at hmem
-    have key : actBaseChange B (scalarGL c) L ((1 : B) ⊗ₜ[𝒪] (⟨w, hw⟩ : ↥L.1)) =
-        (1 : B) ⊗ₜ[𝒪] v := by
-      rw [hv_eq]; rfl
-    rw [← key] at hmem
-    obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp hmem
-    obtain ⟨y₀, hy₀, rfl⟩ := hy
-    refine Submodule.mem_sup.mpr ⟨y₀, hy₀, (actBaseChange B (scalarGL c) L).symm z, ?_, ?_⟩
-    · have : z ∈ (𝔭 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L)).map
-          (actBaseChange B (scalarGL c) L).toLinearMap := by
-        rw [Submodule.map_smul'', Submodule.map_top, LinearEquiv.range]; exact hz
-      obtain ⟨z₀, hz₀, rfl⟩ := this
-      rw [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]; exact hz₀
-    · apply (actBaseChange B (scalarGL c) L).injective
-      rw [map_add, LinearEquiv.apply_symm_apply, ← hyz, LinearEquiv.coe_coe]
+    rw [← hwv, coe_latticeMapEquiv_apply, scalarGL_mulVec, smul_comm (algebraMap 𝒪 K π) (c : K)]
+    exact congrArg ((c : K) • ·) hw'
+  · exact (one_tmul_mem_line_act_sup_iff π d 𝔭 c L hwv).mp hmem
 
 private theorem edgeNondegAt_map {B' : Type} [CommRing B'] [Algebra 𝒪 B'] (f : B →ₐ[𝒪] B')
     (d : DeligneDatum (K := K) π B) {𝔭 : Ideal B} (M' M : FullLattice 𝒪 K)
     (hd : d.EdgeNondegAt π 𝔭 M' M) (𝔮 : Ideal B') (h𝔮 : 𝔮.IsPrime)
     (hle : Ideal.comap f 𝔮 ≤ 𝔭) : (d.map π f).EdgeNondegAt π 𝔮 M' M := by
   obtain ⟨hMM, hπ, h1, h2⟩ := hd
-  have hmono : ∀ (L : FullLattice 𝒪 K) (x : latticeBaseChange 𝒪 K B L),
-      x ∈ d.line L ⊔ (Ideal.comap f 𝔮 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L)) →
-      x ∈ d.line L ⊔ (𝔭 • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L)) := by
-    intro L x hmem
-    obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp hmem
-    exact Submodule.mem_sup.mpr ⟨y, hy, z, Submodule.smul_mono_left hle hz, hyz⟩
-  refine ⟨hMM, hπ, fun v hv => ?_, fun v' hv' => ?_⟩
-  · rw [← rTensor_one_tmul f M v]
-    exact rTensor_not_mem_lineBaseChange_sup f M (d.line M) (d.invertible M) 𝔮 _
-      fun h => h1 v hv (hmono M _ h)
-  · rw [← rTensor_one_tmul f M' v']
-    exact rTensor_not_mem_lineBaseChange_sup f M' (d.line M') (d.invertible M') 𝔮 _
-      fun h => h2 v' hv' (hmono M' _ h)
+  exact ⟨hMM, hπ, fun v hv => one_tmul_not_mem_map_line_sup π f d 𝔮 hle M v (h1 v hv),
+    fun v' hv' => one_tmul_not_mem_map_line_sup π f d 𝔮 hle M' v' (h2 v' hv')⟩
 
 end Vertex
 
@@ -371,39 +377,15 @@ private theorem W_mono (d : DeligneDatum (K := K) π B) (𝔭 : Ideal B) (A A' :
 private theorem W_act_scalarGL (d : DeligneDatum (K := K) π B) (𝔭 : Ideal B) (c : Kˣ)
     (A : FullLattice 𝒪 K) :
     W d 𝔭 (FullLattice.act (scalarGL c) A) = latticeMap (scalarGL c) (W d 𝔭 A) := by
-  set e := actBaseChange B (scalarGL c) A with he
-  have htgt : tgt d 𝔭 (FullLattice.act (scalarGL c) A) = (tgt d 𝔭 A).map e.toLinearMap := by
-    change d.line (FullLattice.act (scalarGL c) A) ⊔ _ = _
-    rw [d.homothety c A, Submodule.map_sup, Submodule.map_smul'', Submodule.map_top,
-      LinearEquiv.range]
-  have hcoe : ∀ (w : ↥A.1),
-      ((latticeMapEquiv (scalarGL c) A.1 w : ↥(latticeMap (scalarGL c) A.1)) : Fin 2 → K) =
-        (c : K) • (w : Fin 2 → K) := fun w => by
-    rw [coe_latticeMapEquiv_apply, scalarGL_mulVec]
   ext v
   rw [mem_W, mem_latticeMap_scalarGL]
   constructor
   · rintro ⟨hv, hmem⟩
     obtain ⟨w, hw, hwv⟩ := mem_latticeMap_scalarGL.mp hv
-    refine ⟨w, ⟨hw, ?_⟩, hwv⟩
-    have hsub : (⟨v, hv⟩ : ↥(FullLattice.act (scalarGL c) A).1) =
-        latticeMapEquiv (scalarGL c) A.1 ⟨w, hw⟩ := by
-      apply Subtype.ext; rw [hcoe]; exact hwv.symm
-    rw [hsub] at hmem
-    change e ((1 : B) ⊗ₜ[𝒪] (⟨w, hw⟩ : ↥A.1)) ∈ tgt d 𝔭 (FullLattice.act (scalarGL c) A)
-      at hmem
-    rw [htgt, Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply] at hmem
-    exact hmem
+    exact ⟨w, ⟨hw, (one_tmul_mem_line_act_sup_iff π d 𝔭 c A hwv).mp hmem⟩, hwv⟩
   · rintro ⟨w, ⟨hw, hmem⟩, hwv⟩
     have hv : v ∈ (FullLattice.act (scalarGL c) A).1 := mem_latticeMap_scalarGL.mpr ⟨w, hw, hwv⟩
-    refine ⟨hv, ?_⟩
-    have hsub : (⟨v, hv⟩ : ↥(FullLattice.act (scalarGL c) A).1) =
-        latticeMapEquiv (scalarGL c) A.1 ⟨w, hw⟩ := by
-      apply Subtype.ext; rw [hcoe]; exact hwv.symm
-    rw [hsub]
-    change e ((1 : B) ⊗ₜ[𝒪] (⟨w, hw⟩ : ↥A.1)) ∈ tgt d 𝔭 (FullLattice.act (scalarGL c) A)
-    rw [htgt, Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply]
-    exact hmem
+    exact ⟨hv, (one_tmul_mem_line_act_sup_iff π d 𝔭 c A (v := ⟨v, hv⟩) hwv).mpr hmem⟩
 
 private theorem edge_read [IsDomain 𝒪] [IsFractionRing 𝒪 K] (hπ : Irreducible π)
     (d : DeligneDatum (K := K) π B) (𝔭 : Ideal B) (M' M : FullLattice 𝒪 K)

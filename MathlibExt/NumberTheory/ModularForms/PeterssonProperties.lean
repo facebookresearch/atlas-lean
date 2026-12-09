@@ -38,8 +38,8 @@ private lemma neg_one_mem_Gamma0 (N : ℕ) : (-1 : SL(2, ℤ)) ∈ CongruenceSub
   rw [CongruenceSubgroup.Gamma0_mem]
   simp
 
--- The fundamental set of `Γ₀(N)` has finite hyperbolic volume. Public: main has no counterpart,
--- and the Rankin–Epstein integral uses it.
+-- The fundamental set of `Γ₀(N)` has finite hyperbolic volume: the `Γ₀(N)` case of
+-- `GammaFundamentalSet.volume_gammaFundamentalSet_lt_top`.
 lemma volume_gammaFundamentalSet_ne_top [NeZero N] :
     volume (gammaFundamentalSet (CongruenceSubgroup.Gamma0 N)) ≠ ⊤ := by
   have := Fintype.ofFinite (SL(2, ℤ) ⧸ CongruenceSubgroup.Gamma0 N)
