@@ -6,6 +6,10 @@ $$\mathcal G^\alpha f(x)=\Big(\int_0^\infty\Big|\frac{\partial}{\partial t}\math
 
 The *square function conjecture* asserts that for $p>2$ the estimate $\|\mathcal G^\alpha f\|_p\le C\|f\|_p$ holds whenever $\alpha>\max\{1/2,\ d(1/2-1/p)\}$.
 
+## Expansion
+
+A good expansion gives pages for the Bochner–Riesz mean and Stein's square function $\mathcal G^\alpha$, and splits the statement into the necessity of $\alpha>\max\{1/2,d(1/2-1/p)\}$, which Lee calls known, and its sufficiency for $p>2$. It gives each case Lee records its own page: $1<p\le2$, where $\mathcal G^\alpha$ is bounded if and only if $\alpha>d(1/p-1/2)+1/2$; $d=2$ (Carbery); and, for $d\ge3$, $p>2(d+1)/(d-1)$ (Christ and Seeger) and $p\ge2(d+2)/d$ (Lee, Rogers and Seeger), following Lee, Section 1.
+
 ## Remarks
 
 Lee defines the square function, notes that for $1<p\leq 2$ "${\mathcal{G}}^{\alpha}$ is bounded on $L^{p}$ if and only if $\alpha>d(1/p-1/2)+1/2$", and states the conjecture with its known cases: "The condition $\alpha>\max\{1/2,d(1/2-1/p)\}$ is known to be necessary for (4) (see, for example [36]) and it is natural to conjecture that this is also sufficient for $p>2$. This conjecture in two dimensions was proven by Carbery [14], and in higher dimensions, $d\geq 3$, sharp estimates for $p>{2(d+1)}/{(d-1)}$ were obtained by Christ [20] and Seeger [44] and it was later improved to the range of $p\geq{2(d+2)}/{d}$ by the author, Rogers, and Seeger [34]." Here (4) is $\|\mathcal G^\alpha f\|_p\le C\|f\|_p$.

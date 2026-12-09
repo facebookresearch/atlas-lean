@@ -35,58 +35,26 @@ theorem kendallTau_eq_kendallTau_orderOfPerm {n : ℕ} (σ τ : Equiv.Perm (Fin 
     ext q
     simp
   rw [huniv]
-  have hswap : Finset.image Prod.swap
-        (Finset.univ.filter
-          (fun p : Fin n × Fin n => σ p.1 < σ p.2 ∧ τ p.2 < τ p.1)) =
-        Finset.univ.filter
-          (fun p : Fin n × Fin n => σ p.2 < σ p.1 ∧ τ p.1 < τ p.2) := by
-    ext q
-    simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨p, hdp, rfl⟩
-      exact hdp
-    · rintro hdp
-      exact ⟨Prod.swap q, hdp, rfl⟩
-  have hinj : Function.Injective (Prod.swap : Fin n × Fin n → Fin n × Fin n) := by
-    apply Function.Involutive.injective
-    intro p
-    rfl
   have hcard : (Finset.univ.filter
         (fun p : Fin n × Fin n => σ p.1 < σ p.2 ∧ τ p.2 < τ p.1)).card =
       (Finset.univ.filter
-        (fun p : Fin n × Fin n => σ p.2 < σ p.1 ∧ τ p.1 < τ p.2)).card := by
-    have h := Finset.card_image_of_injective
-      (Finset.univ.filter
-        (fun p : Fin n × Fin n => σ p.1 < σ p.2 ∧ τ p.2 < τ p.1)) hinj
-    rw [hswap] at h
-    exact h.symm
+        (fun p : Fin n × Fin n => σ p.2 < σ p.1 ∧ τ p.1 < τ p.2)).card :=
+    Finset.card_equiv (Equiv.prodComm (Fin n) (Fin n)) (by simp)
   have hunion : Finset.univ.filter
       (fun p : Fin n × Fin n => MetaMathlibExt.Discordant σ τ p.1 p.2) =
       Finset.univ.filter
         (fun p : Fin n × Fin n => σ p.1 < σ p.2 ∧ τ p.2 < τ p.1) ∪
       Finset.univ.filter
-        (fun p : Fin n × Fin n => σ p.2 < σ p.1 ∧ τ p.1 < τ p.2) := by
-    ext q
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    constructor
-    · intro hd
-      unfold MetaMathlibExt.Discordant at hd
-      exact hd
-    · rintro (hd | hd)
-      · unfold MetaMathlibExt.Discordant
-        exact Or.inl hd
-      · unfold MetaMathlibExt.Discordant
-        exact Or.inr hd
+        (fun p : Fin n × Fin n => σ p.2 < σ p.1 ∧ τ p.1 < τ p.2) :=
+    Finset.filter_or _ _ _
   have hdisj : Disjoint
       (Finset.univ.filter
         (fun p : Fin n × Fin n => σ p.1 < σ p.2 ∧ τ p.2 < τ p.1))
       (Finset.univ.filter
         (fun p : Fin n × Fin n => σ p.2 < σ p.1 ∧ τ p.1 < τ p.2)) := by
-    rw [Finset.disjoint_left]
-    intro q hq
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq ⊢
-    rintro ⟨hlt, -⟩
-    exact absurd (lt_trans hq.1 hlt) (lt_irrefl _)
+    rw [Finset.disjoint_filter]
+    rintro q - ⟨hlt, -⟩ ⟨hgt, -⟩
+    exact lt_asymm hlt hgt
   have h2 := MetaMathlibExt.card_filter_discordant_all σ τ
   rw [hunion, Finset.card_union_of_disjoint hdisj] at h2
   omega
