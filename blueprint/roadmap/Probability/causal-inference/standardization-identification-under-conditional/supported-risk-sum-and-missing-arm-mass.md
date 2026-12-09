@@ -10,6 +10,12 @@ $$
 
 These are functions of the observed law alone. In particular $K_t$ is *not* divided by $1-M_t$: the target population has not been restricted to the supported strata.
 
+## Expansion
+
+Statement prerequisites:
+
+- [Marginal of the first coordinate of a finite joint law](../../distributions/discrete/marginals-of-a-finite-joint-probability-mass-fun/to-real-map-fst-apply.md)
+
 ## Sources
 
 - S. Khan, M. Saveski and J. Ugander, [*Off-policy Evaluation Beyond Overlap*](https://proceedings.mlr.press/v235/khan24b.html), ICML 2024, §§3–4, equation (1) and the “Boundedness assumptions” paragraph containing equation (2). Specialize their action-specific overlap split to an intervention assigning a fixed arm to everyone, binary response, and finitely many covariate values. The weight of the unsupported part is then $M_t$.
