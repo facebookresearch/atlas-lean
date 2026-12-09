@@ -11,23 +11,23 @@
   "source_files": [
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackRing.lean",
-      "sha256": "66325281ec7c4f5876d9abfaa61ebb6cae49fb85788d875503d535f6d89c2659",
-      "bytes": 11882,
-      "lines": 259,
+      "sha256": "edfe39d60213e497db9a0ff10b2344f1d04780eed3d1e6a2d283a387de62ae2c",
+      "bytes": 12117,
+      "lines": 265,
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackKernel.lean",
-      "sha256": "5332ec8a89d86515cf99416c702a5d2e864b6477b5a2e06a71b3931c382adf33",
-      "bytes": 7173,
-      "lines": 144,
+      "sha256": "215c9c539de0fbfae2f2893a7c6cadc32d837348d090d96cb41b344fc3287d71",
+      "bytes": 7267,
+      "lines": 147,
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaseHom.lean",
-      "sha256": "6788c13cf94e35e00789f8260f59a2fc8b74264251f1d3690a093c101f21aa70",
-      "bytes": 10581,
-      "lines": 249,
+      "sha256": "aa893a7ef9e5836065ebea18c07cfc932172f83d73739aa2d9a759f583517379",
+      "bytes": 12114,
+      "lines": 281,
       "role": "producer"
     },
     {
@@ -67,16 +67,16 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/CoefficientAdditivity.lean",
-      "sha256": "e28489dc7d0bc5095bad5eda65ad906a4ddc2ae0552bc126a8ba41e04482e30b",
-      "bytes": 9680,
-      "lines": 201,
+      "sha256": "857da066ae934973e3d97a28e4330c6b95b11cca20b9a5de8d6c3e53d72e4dea",
+      "bytes": 9627,
+      "lines": 200,
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Scalar.lean",
-      "sha256": "e8d982588fafec7af33f8f828d342633dd732e2df4d6e69fff53f6da153ca127",
-      "bytes": 5300,
-      "lines": 134,
+      "sha256": "5beaa1822b46d431b7d6b949a8f97a5a27c96d94efd148bee67770fe98533c96",
+      "bytes": 6937,
+      "lines": 146,
       "role": "producer"
     },
     {
