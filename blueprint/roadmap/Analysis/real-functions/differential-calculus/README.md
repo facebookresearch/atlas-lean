@@ -21,3 +21,5 @@ Borel's lemma prescribes the derivatives at a single point. In contrast, [the ge
 - [Lebesgue's theorem: a non-decreasing function on the real line is differentiable almost everywhere](monotone-differentiable-almost-everywhere.md)
 - [Rolle's theorem](rolle-theorem.md)
 - [Taylor's theorem with the Lagrange remainder](taylor-theorem-with-lagrange-remainder.md)
+- [Envelope theorems for arbitrary choice sets](envelope-theorems-for-arbitrary-choice-sets/README.md)
+- [Kemperman's inequality and monotonicity](kemperman-s-inequality-and-monotonicity/README.md)
