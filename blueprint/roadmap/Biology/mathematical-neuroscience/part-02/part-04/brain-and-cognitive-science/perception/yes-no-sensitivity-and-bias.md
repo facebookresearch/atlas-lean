@@ -16,16 +16,6 @@ where $\varphi$ is the standard normal density. Then:
 
 In particular, changing the criterion $k$ with $d'$ fixed moves $(z(F), z(H))$ along the line $z(H) = z(F) + d'$ of slope one, so $d'$ does not depend on the criterion, while $c$ does.
 
-## Derivation
-
-Since $X - d' \sim N(0,1)$ on signal trials, $H = P(X > k) = 1 - \Phi(k - d') = \Phi(d' - k)$, and likewise $F = 1 - \Phi(k) = \Phi(-k)$. Hence $z(F) = -k$ and $z(H) = d' - k$. Subtracting gives $d' = z(H) - z(F)$; adding gives $z(H) + z(F) = d' - 2k = -2c$. Because $\Phi$ is a strictly increasing bijection from $\mathbb{R}$ onto $(0,1)$, these equations determine $(d', k)$ uniquely from $(H, F)$. Finally,
-
-$$
-\ln \beta = \frac{k^2 - (k - d')^2}{2} = d' \Bigl(k - \frac{d'}{2}\Bigr) = c\, d',
-$$
-
-and substituting $k = -z(F)$ and $k - d' = -z(H)$ gives $\ln \beta = \tfrac{1}{2}\bigl(z(F)^2 - z(H)^2\bigr)$.
-
 ## Sources
 
 - H. Stanislaw and N. Todorov, "Calculation of signal detection theory measures", *Behavior Research Methods, Instruments, & Computers* 31(1) (1999), 137–149: section "Formulae for calculating signal detection theory measures", Yes/No Tasks, Equation 1 ($d'$), Equations 5–6 ($\beta$ and $\ln\beta$) and the criterion formula, pp. 141–142; equal-variance Gaussian model and Figure 1, p. 138; slope of the $z$-space ROC as the ratio of the noise and signal standard deviations, p. 143.
