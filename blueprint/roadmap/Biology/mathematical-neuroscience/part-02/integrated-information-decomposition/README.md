@@ -16,5 +16,4 @@ Decomposition of the time-delayed mutual information between the past and future
 - [Is Single Target Redundancy](is-single-target-redundancy.md)
 - [Is Double Redundancy](is-double-redundancy.md)
 - [Is Atom Decomposition](is-atom-decomposition.md)
-- [Fifteen for free](exists-unique-fifteen-for-free.md)
 - [Double-redundancy lattice and the fifteen-for-free property](double-redundancy-lattice-and-the-fifteen-for-free-property.md)
