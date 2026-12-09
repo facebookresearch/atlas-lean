@@ -32,7 +32,7 @@ In the [worked example](level-pool-routing.md) the inflow volume is $3600\,(0.5+
 ## Proof depends on
 
 - [Level-pool routing](level-pool-routing.md)
-- [Storage-indication function](storage-indication-function.md)
+- [Storage-indication function of a level pool](storage-indication-function.md)
 - [Finite stock-flow identity](../../../../Economics/national-accounts-money-and-prices/stock-flow-identity/stock-eq-initial-add-flows.md)
 - [Reading the outflow from a storage-indication value](storage-indication-inversion.md)
 - [Sum over the empty range](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-zero.md)
