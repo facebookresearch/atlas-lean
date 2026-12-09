@@ -8,15 +8,19 @@ This page concerns a bet-hedging population with two phenotypes in two fluctuati
 
 **The chain $\theta$.** $\theta$ is the Markov chain on $S = \{(1,1_0),(2,1_1),\ldots,(2,1_s),(2,2_0),(1,2_1),\ldots,(1,2_s)\}$ with $\theta(0) = (\epsilon(0),\epsilon(0)_0)$. It jumps from $(1,1_0)$ to $(2,1_1)$ at rate $\pi_{12}$. From $(2,1_k)$ it jumps to $(1,1_0)$ at rate $\pi_{21}$, to $(2,1_{k+1})$ at rate $\alpha_k$ ($k < s$) and to $(2,2_0)$ at rate $\beta_k$. It jumps from $(2,2_0)$ to $(1,2_1)$ at rate $\pi_{21}$. From $(1,2_k)$ it jumps to $(2,2_0)$ at rate $\pi_{12}$, to $(1,2_{k+1})$ at rate $\gamma_k$ ($k < s$) and to $(1,1_0)$ at rate $\delta_k$. $\Xi$ is its $(2s+2)\times(2s+2)$ generator, with these rates off the diagonal and each diagonal entry equal to minus the sum of the other entries of its row. For $\theta = (i,j_k) \in S$, set $\epsilon(\theta) = i$ and $\sigma(\theta) = j$.
 
-**Notation.** $A_{(i,j)} = G_i + \Omega_j^\top$ for $i,j \in \{1,2\}$. $I_2$ is the $2\times2$ identity matrix and $\otimes$ is the Kronecker product. $\bigoplus_{\theta\in S} A_{(\epsilon(\theta),\sigma(\theta))}$ is the block-diagonal matrix whose diagonal blocks are the matrices $A_{(\epsilon(\theta),\sigma(\theta))}$ for $\theta$ running through $S$ in the order in which $S$ lists them. The largest real eigenvalue of a matrix with nonnegative off-diagonal entries exists by Perron–Frobenius theory.
+**Reachable states.** $R \subseteq S$ is the set of states that $\theta$ can reach, through a sequence of zero or more jumps of positive rate, from $(1,1_0)$ or from $(2,2_0)$, the two possible initial states. No jump of positive rate leaves $R$. $\Xi_R$ is the submatrix of $\Xi$ with rows and columns indexed by $R$; it is the generator of $\theta$ on $R$.
 
-**Theorem.** Let the response delays $T_{12}$ and $T_{21}$ have Coxian (phase-type) distributions with $s$ phases (Assumption 4.1), and let $\Xi$ be the generator of $\theta$. Then the growth rate of $\Sigma_2$ equals the largest real eigenvalue of
+**Notation.** $A_{(i,j)} = G_i + \Omega_j^\top$ for $i,j \in \{1,2\}$. $I_2$ is the $2\times2$ identity matrix and $\otimes$ is the Kronecker product. $\bigoplus_{\theta\in R} A_{(\epsilon(\theta),\sigma(\theta))}$ is the block-diagonal matrix whose diagonal blocks are the matrices $A_{(\epsilon(\theta),\sigma(\theta))}$ for $\theta$ running through $R$ in the order in which $S$ lists them. The largest real eigenvalue of a matrix with nonnegative off-diagonal entries exists by Perron–Frobenius theory.
 
-$$\Xi^\top \otimes I_2 + \bigoplus_{\theta\in S} A_{(\epsilon(\theta),\sigma(\theta))}, \qquad A_{(i,j)} = G_i + \Omega_j^\top.$$
+**Theorem.** Let the response delays $T_{12}$ and $T_{21}$ have Coxian (phase-type) distributions with $s$ phases (Assumption 4.1), let $\Xi$ be the generator of $\theta$, and let $\Xi_R$ be its restriction to the reachable states $R$. Then the growth rate of $\Sigma_2$ equals the largest real eigenvalue of
+
+$$\Xi_R^\top \otimes I_2 + \bigoplus_{\theta\in R} A_{(\epsilon(\theta),\sigma(\theta))}, \qquad A_{(i,j)} = G_i + \Omega_j^\top.$$
 
 ## Expansion
 
 For delayed adaptation, phase-type delays make the pair (environment, information) Markov on an enlarged state space, so the growth rate is again the largest real eigenvalue of a Metzler matrix (a matrix with nonnegative off-diagonal entries). The resulting formula lets one quantify how response delays change the long-run growth of a bet-hedging strategy in a fluctuating environment.
+
+The source states the formula with the full matrix over all of $S$. States outside $R$ are never visited, yet their blocks can carry a larger eigenvalue, so this page restricts the matrix to $R$. When $\pi_{12}$, $\pi_{21}$ and all $\alpha_k$ and $\gamma_k$ are positive, $R = S$, and the two matrices coincide.
 
 ## Sources
 
