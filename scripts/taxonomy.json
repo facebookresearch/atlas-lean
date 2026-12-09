@@ -31754,6 +31754,7 @@
   "WantedExt/Economics/PhaseOneInflationWanted": {"to": "Economics/general-equilibrium", "title": "Computational market equilibrium"},
   "WantedExt/Economics/PoissonTechniqueMaximumWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/PrincipalComponentsWanted": {"to": "Economics/econometric-theory", "title": "Time series identification"},
+  "WantedExt/Economics/SecondOrderNormalMomentsWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/ShallowLakeWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Hysteresis in the shallow lake model"},
   "WantedExt/Economics/StaticCompetitiveSearchWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
   "WantedExt/Economics/TailExponentWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
