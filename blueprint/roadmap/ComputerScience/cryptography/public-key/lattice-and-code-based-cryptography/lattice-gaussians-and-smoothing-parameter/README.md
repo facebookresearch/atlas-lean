@@ -19,6 +19,8 @@
 - [The q-ary kernel lattice and short integer solutions](q-ary-kernel-lattice.md)
 - [Banaszczyk's shifted Gaussian tail bound](banaszczyk-shifted-gaussian-tail.md)
 - [Mean and second-moment bounds for discrete Gaussians above twice the smoothing parameter](discrete-gaussian-moment-bounds.md)
+- [Gaussian Mod Lattice](gaussian-mod-lattice.md)
+- [Uniform Mod Lattice](uniform-mod-lattice.md)
 - [A Gaussian reduced modulo a lattice is close to uniform](gaussian-modulo-lattice-is-close-to-uniform.md)
 - [Smoothing parameter bound from the n-th successive minimum](smoothing-parameter-successive-minimum-bound.md)
 - [Norm tail of the discrete Gaussian above the smoothing parameter](discrete-gaussian-norm-tail.md)
