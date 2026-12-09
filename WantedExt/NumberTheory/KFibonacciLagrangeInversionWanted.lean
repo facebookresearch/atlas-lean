@@ -20,7 +20,9 @@ public import MathlibExt.NumberTheory.KFibonacciAlternatingBinomial
 public import MathlibExt.NumberTheory.KFibonacciBinomialTruncation
 public import MathlibExt.NumberTheory.KFibonacciTruncatedRecurrence
 public import MathlibExt.NumberTheory.GoldenRatioBinomialSeries
+public import MathlibExt.NumberTheory.KFibonacciLagrangeInversionLagrangeInversionFormulaAnalytic
 public import MathlibExt.NumberTheory.KFibonacciLagrangeInversionHasSumChooseDivTwoPowKFibonacciRoot
+public import MathlibExt.NumberTheory.KFibonacciLagrangeInversionKFibonacciRootPowEqBinomialSeries
 
 /-!
 # Lagrange inversion and the `k`-Fibonacci numbers
@@ -30,7 +32,7 @@ k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1
 (arXiv `2307.14763`).
 
 For `k ≥ 2` the `k`-Fibonacci sequence `F` has `F 0 = ⋯ = F (k - 2) = 0`, `F (k - 1) = 1`
-and `F (n + k) = F n + ⋯ + F (n + k - 1)`; it is characterized here by these hypotheses.
+and `F (n + k) = F n + ⋯ + F (n + k - 1)`.
 The dominant root `ρ_k` of `x ^ k = x ^ (k - 1) + ⋯ + 1` is the unique positive real root
 of that equation; it is characterized here by `0 < α` and `α ^ k = ∑ i < k, α ^ i`.
 
@@ -38,47 +40,14 @@ The paper's binomial coefficient `binom(a, b)` (`a, b ∈ ℤ`) is the falling-f
 quotient for `b ≥ 0`, which is `Ring.choose` over `ℤ`. Negative lower indices only occur as
 `binom(a, -1)` in the first term of a sum; in every statement below that term is `0` under
 the stated hypotheses, and it is written as `0` (an `if` on the summation index).
+
+The theorem `kFibonacci_root_pow_eq_binomial_series` is proved in
+`MathlibExt.NumberTheory.KFibonacciLagrangeInversionKFibonacciRootPowEqBinomialSeries`.
 -/
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Lagrange inversion formula.** Let $f, g : \mathbb{C} \to \mathbb{C}$ be analytic at $z_0$.
-There are $\varepsilon > 0$ and $\delta > 0$ such that for every $\alpha \in \mathbb{C}$ with
-$|\alpha| < \delta$ the equation $w = z_0 + \alpha f(w)$ has exactly one solution $w$ with
-$|w - z_0| < \varepsilon$, and for this solution the series
-$\sum_{n \ge 1} \frac{\alpha^n}{n!} \frac{d^{n-1}}{dz^{n-1}} \bigl(f(z)^n g'(z)\bigr)\big|_{z=z_0}$
-converges absolutely to $g(w) - g(z_0)$.
-
-Source: Bakir Farhi, *Some Applications of the Lagrange Inversion Formula for the
-k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1, Theorem 1
-(`jis-2024-24.1.1-thm-1`). -/
-public theorem_wanted lagrange_inversion_formula_analytic (z₀ : ℂ) (f g : ℂ → ℂ)
-    (hf : AnalyticAt ℂ f z₀) (hg : AnalyticAt ℂ g z₀) :
-    ∃ ε > 0, ∃ δ > 0, ∀ α : ℂ, ‖α‖ < δ →
-      (∃! w, w ∈ Metric.ball z₀ ε ∧ w = z₀ + α * f w) ∧
-      ∀ w ∈ Metric.ball z₀ ε, w = z₀ + α * f w →
-        HasSum (fun m : ℕ => α ^ (m + 1) / ((m + 1).factorial : ℂ) *
-            iteratedDeriv m (fun z => f z ^ (m + 1) * deriv g z) z₀)
-          (g w - g z₀)
-
-/-- **Binomial series for the powers of the dominant $k$-Fibonacci root.** Let $k \ge 2$ and let
-$\rho_k > 0$ be a real number with $\rho_k^k = 1 + \rho_k + \dots + \rho_k^{k-1}$. For integers $a$
-and $j \ge 0$ write $\binom{a}{j} = a(a-1)\cdots(a-j+1)/j!$. Then for every $n \ge 1$ the series
-$S = \sum_{\ell \ge 0} \frac{1}{\ell+1} \binom{k(\ell+1)+\ell-n}{\ell} 2^{-(k+1)\ell}$ converges
-absolutely and $\rho_k^n = 2^n - n\, 2^{n-k-1} S$.
-
-For $n = 1$ this is the paper's series for $\rho_k$ itself.
-
-Source: Bakir Farhi, *Some Applications of the Lagrange Inversion Formula for the
-k-Fibonacci Numbers*, Journal of Integer Sequences 27 (2024), Article 24.1.1, Theorem 3
-(`jis-2024-24.1.1-thm-3`). -/
-public theorem_wanted kFibonacci_root_pow_eq_binomial_series (k n : ℕ) (hk : 2 ≤ k)
-    (hn : 1 ≤ n) (α : ℝ) (hα : 0 < α) (hroot : α ^ k = ∑ i ∈ Finset.range k, α ^ i) :
-    ∃ S : ℝ, HasSum (fun ℓ : ℕ => 1 / ((ℓ : ℝ) + 1) *
-        ((Ring.choose ((k * (ℓ + 1) + ℓ : ℕ) - (n : ℤ)) ℓ : ℤ) : ℝ) / 2 ^ ((k + 1) * ℓ)) S ∧
-      α ^ n = 2 ^ n - n * (2 : ℝ) ^ ((n : ℤ) - k - 1) * S
 
 /-- **Difference binomial series at the $k$-Fibonacci root.** Let $k \ge 2$ be a natural number
 and $\rho > 0$ a real number with $\rho^k = 1 + \rho + \cdots + \rho^{k-1}$, and for an integer
