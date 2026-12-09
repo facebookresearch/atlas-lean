@@ -11,6 +11,8 @@ module
 public import MathlibExt.Probability.KolmogorovCycleNecessity
 public import Mathlib.Data.Matrix.Mul
 
+import MathlibExt.Probability.ErgodicMarkovChain
+import MathlibExt.Probability.FiniteMarkovChainConvergence
 import MathlibExt.Probability.MarkovChain.AbelResolvent
 
 /-!
@@ -33,9 +35,11 @@ The product `Λ P` is `Λ ᵥ* Matrix.of P.prob`. Existence and uniqueness come 
 of `MathlibExt.Probability.AbelResolvent`: every state is reached from every state, so
 `existsUnique_stationary_of_reachable` gives exactly one stationary distribution and
 `eq_of_vecMul_eq_self_of_reachable` identifies any two solutions of total mass `1`. Positivity
-holds because a stationary `π` satisfies `π = π Pⁿ`: a state `k` with `π k > 0` reaches every `j`,
-so `π j ≥ π k (Pⁿ)_{kj} > 0`. The matrix powers `StochasticMatrix.matPow` are the powers of
-`Matrix.of P.prob`. No aperiodicity is assumed.
+holds because a stationary `π` satisfies `π = π Pⁿ` (`sum_mul_pow_apply_eq_self` of
+`MathlibExt.Probability.FiniteMarkovChainConvergence`): a state `k` with `π k > 0` reaches every
+`j`, so `π j ≥ π k (Pⁿ)_{kj} > 0`. The matrix powers `StochasticMatrix.matPow` are the powers of
+`Matrix.of P.prob` by `StochasticMatrix.matPow_eq_pow` (in
+`MathlibExt.Probability.ErgodicMarkovChain`). No aperiodicity is assumed.
 
 ## References
 
@@ -55,19 +59,6 @@ namespace StochasticMatrix
 
 variable {M : ℕ}
 
--- The entries of `matPow` are those of the powers of the matrix `P`.
-private theorem matPow_eq_pow (P : StochasticMatrix M) (n : ℕ) (i j : Fin (M + 1)) :
-    P.matPow n i j = (Matrix.of P.prob ^ n) i j := by
-  induction n generalizing i j with
-  | zero => simp [matPow, Matrix.one_apply]
-  | succ n ih =>
-    rw [pow_succ', Matrix.mul_apply]
-    simp only [matPow, ih, Matrix.of_apply]
-
-private theorem of_prob_mem_rowStochastic (P : StochasticMatrix M) :
-    Matrix.of P.prob ∈ rowStochastic ℝ (Fin (M + 1)) :=
-  mem_rowStochastic_iff_sum.2 ⟨P.nonneg, P.row_sum⟩
-
 -- The closed traffic equations are `Λ P = Λ`.
 private theorem traffic_iff_vecMul (P : StochasticMatrix M) (Λ : Fin (M + 1) → ℝ) :
     (∀ i, Λ i = ∑ j, Λ j * P.prob j i) ↔ Λ ᵥ* Matrix.of P.prob = Λ := by
@@ -79,13 +70,6 @@ private theorem traffic_iff_vecMul (P : StochasticMatrix M) (Λ : Fin (M + 1) �
   · intro h i
     conv_lhs => rw [← h]
     rfl
-
--- A stationary vector is stationary for every power of `P`.
-private theorem vecMul_pow_eq_self {A : Matrix (Fin (M + 1)) (Fin (M + 1)) ℝ}
-    {π : Fin (M + 1) → ℝ} (h : π ᵥ* A = π) (n : ℕ) : π ᵥ* A ^ n = π := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, ← vecMul_vecMul, ih, h]
 
 /-- **Routing balance in a closed queueing network.** Let $P = (p_{ij})$ be a stochastic matrix on
 the states $\{0, 1, \dots, M\}$, the routing matrix of a closed network of $N = M + 1$ stations,
@@ -119,7 +103,8 @@ theorem closed_routing_balance (P : StochasticMatrix M) :
         (∀ i, 0 < Λ' i) → (∀ i, Λ' i = ∑ j, Λ' j * P.prob j i) →
           ∃ c : ℝ, 0 < c ∧ Λ' = c • Λ) := by
   set A := Matrix.of P.prob with hA
-  have hAP : A ∈ rowStochastic ℝ (Fin (M + 1)) := P.of_prob_mem_rowStochastic
+  have hAP : A ∈ rowStochastic ℝ (Fin (M + 1)) :=
+    mem_rowStochastic_iff_sum.2 ⟨P.nonneg, P.row_sum⟩
   have hsum_pos : ∀ Λ : Fin (M + 1) → ℝ, (∀ i, 0 < Λ i) → 0 < ∑ j, Λ j := fun Λ hΛ =>
     Finset.sum_pos (fun i _ => hΛ i) Finset.univ_nonempty
   refine ⟨P.traffic_iff_vecMul, fun Λ hΛ hsol => ?_, fun hirr => ?_⟩
@@ -134,7 +119,7 @@ theorem closed_routing_balance (P : StochasticMatrix M) :
   -- Every state reaches the state `0`.
   have hr : ∀ i, ∃ n, 0 < (A ^ n) i 0 := fun i => by
     obtain ⟨n, -, hn⟩ := hirr i 0
-    exact ⟨n, by rwa [← matPow_eq_pow]⟩
+    exact ⟨n, hn.trans_eq (P.matPow_eq_pow n i 0)⟩
   refine ⟨?_, fun Λ Λ' hΛ hsol hΛ' hsol' => ?_⟩
   · -- Existence of a strictly positive solution: the stationary distribution.
     obtain ⟨π, ⟨hπ0, hπ1, hπP⟩, -⟩ :=
@@ -147,14 +132,13 @@ theorem closed_routing_balance (P : StochasticMatrix M) :
       exact zero_ne_one hπ1
     refine ⟨π, fun j => ?_, (P.traffic_iff_vecMul π).2 hπP⟩
     obtain ⟨n, -, hn⟩ := hirr k j
-    rw [matPow_eq_pow] at hn
-    have hj : π j = ∑ i, π i * (A ^ n) i j := by
-      conv_lhs => rw [← vecMul_pow_eq_self hπP n]
-      rfl
+    have hn' : 0 < (A ^ n) k j := hn.trans_eq (P.matPow_eq_pow n k j)
+    have hj : π j = ∑ i, π i * (A ^ n) i j :=
+      (MathlibExt.Probability.FiniteMarkovChainConvergence.sum_mul_pow_apply_eq_self hπP n j).symm
     have hnn : ∀ i ∈ Finset.univ, 0 ≤ π i * (A ^ n) i j := fun i _ =>
-      mul_nonneg (hπ0 i) (by rw [← matPow_eq_pow]; exact P.matPow_nonneg n i j)
+      mul_nonneg (hπ0 i) ((P.matPow_nonneg n i j).trans_eq (P.matPow_eq_pow n i j))
     rw [hj]
-    exact lt_of_lt_of_le (mul_pos hk hn) (Finset.single_le_sum hnn (Finset.mem_univ k))
+    exact lt_of_lt_of_le (mul_pos hk hn') (Finset.single_le_sum hnn (Finset.mem_univ k))
   · -- Uniqueness up to a positive factor: normalize both solutions to total mass `1`.
     have hS := hsum_pos Λ hΛ
     have hS' := hsum_pos Λ' hΛ'
