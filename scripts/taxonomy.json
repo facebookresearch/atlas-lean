@@ -15980,6 +15980,7 @@
   "Domains/Economics/Labor/OaxacaBlinder": {"to": "Economics/labor-and-distribution", "title": "Oaxaca–Blinder decomposition"},
   "Domains/Economics/LinearFisherMarket": {"to": "Economics/general-equilibrium", "title": "Fisher markets"},
   "Domains/Economics/LinearFisherMarketEisenbergGale": {"to": "Economics/general-equilibrium", "title": "Fisher markets"},
+  "Domains/Economics/LocalAverageResponse": {"to": "Economics/econometric-theory", "title": "Nonseparable and quantile models"},
   "Domains/Economics/Macro/ChainedIndex": {"to": "Economics/national-accounts-money-and-prices", "title": "Non-additivity of chain-linked volume measures"},
   "Domains/Economics/Macro/EmploymentFlows": {"to": "Economics/labor-and-distribution", "title": "Steady-state unemployment"},
   "Domains/Economics/Macro/FisherIndex": {"to": "Economics/national-accounts-money-and-prices", "title": "Fisher price index"},
