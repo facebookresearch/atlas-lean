@@ -83,26 +83,6 @@ public theorem card_catalanWords_four_smoothWords_four :
       (restrictedSmoothWords 4).card = 7 := by
   decide
 
-/-- **Recurrence for the capacity of Catalan words ending in their largest letter.** For natural
-numbers $n$ and $i$, let $b(n, i; q)$ be the capacity distribution of the Catalan words of length
-$n$ that end in $i$ and have all letters at most $i$. For natural numbers $m$ and $k$, let
-$c(m, k; q) \in \mathbb{Z}[q]$ be the area distribution of the words of length $m$ with letters
-in $\{1, \dots, k\}$, each letter at most one more than the letter before it, and last letter
-$k$, and let $c(m, k; 1/q)$ be its image under $q \mapsto q^{-1}$. For all natural numbers $n$
-and $i$ with $1 < i < n$, in $\mathbb{Z}[q, q^{-1}]$,
-$$b(n, i; q) = b(n-1, i; q) + b(n-1, i-1; q) +
-\sum_{m=1}^{n-i-1} q^{mi}\, b(n-m-1, i; q)\, c(m, i-1; 1/q).$$
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 2 (`integers-2025-A5-lem-2`). -/
-public theorem_wanted catalanMaxEndCapacityDist_recurrence (n i : ℕ) (hi : 1 < i) (hin : i < n) :
-    toLaurent (catalanMaxEndCapacityDist n i) =
-      toLaurent (catalanMaxEndCapacityDist (n - 1) i) +
-        toLaurent (catalanMaxEndCapacityDist (n - 1) (i - 1)) +
-        ∑ m ∈ Finset.Icc 1 (n - i - 1),
-          T ((m * i : ℕ) : ℤ) * toLaurent (catalanMaxEndCapacityDist (n - m - 1) i) *
-            invert (toLaurent (areaDist (catalanGrowthWords m (i - 1))))
-
 /-- **Subleading coefficient of the capacity distribution of Catalan words.** For every $n \ge 4$,
 let $\mathcal{A}_n$ be the set of Catalan words of length $n$, let $\alpha$ be the degree of its
 capacity distribution $\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$, and let $d_n$ be the
