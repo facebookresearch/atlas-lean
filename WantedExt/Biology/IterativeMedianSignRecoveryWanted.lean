@@ -21,6 +21,10 @@ compositional data”, *Biometrika* 110 (2023), 169–185, doi:10.1093/biomet/as
 preprint arXiv:2101.08765v3 (2022), §3.1, Theorem 1, with proof in §6.8.
 The inputs are two known compositions, not sample estimates. The empirical test and its
 family-wise error bound are separate results.
+
+Under the hypotheses of `noiseless_median_sign_recovery`, every survivor set contains the
+nonempty reference set `I₀`. Both compositions are positive on `I₀`, so both renormalizing
+sums are positive along this trajectory (Wang, §6.8).
 -/
 
 @[expose] public section
@@ -35,9 +39,6 @@ variable {d : ℕ}
 
 /-- **Renormalized difference.** For two real vectors and a finite set `V`, the value at `i` is
 `Q₁ i / (∑ j ∈ V, Q₁ j) − Q₂ i / (∑ j ∈ V, Q₂ j)`, with division by zero giving zero.
-Under the hypotheses of `noiseless_median_sign_recovery`, each survivor set reached contains the
-nonempty reference set `I₀`, on which both compositions are positive, so both denominators are
-positive. Positivity is not assumed for arbitrary inputs to this definition.
 
 Source: S. Wang, arXiv:2101.08765v3 (2022), §3.1 and §6.8. -/
 def renormalizedDifference (Q₁ Q₂ : Fin d → ℝ) (V : Finset (Fin d)) (i : Fin d) : ℝ :=
