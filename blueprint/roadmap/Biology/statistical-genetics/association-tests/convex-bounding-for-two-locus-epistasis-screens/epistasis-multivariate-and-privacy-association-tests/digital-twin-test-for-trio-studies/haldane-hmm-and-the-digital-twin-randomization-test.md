@@ -18,18 +18,18 @@ $$v = \frac{1 + \#\{k : t^* \le t_k\}}{K + 1}.$$
 
 **Special case.** The transmission disequilibrium test is the digital twin test with $g$ the whole chromosome containing site $j$ and $T(X) = \sum_{i=1}^n \bar X_j^{(i)}\,\mathbf 1\{Y_i = 1\}$, evaluated exactly rather than asymptotically.
 
-## Depends on
+## Expansion
+
+Under $H_0^g$, $(X_g, Y)$ and $(\tilde X_g, Y)$ have the same joint law given $(X_{-g}, A)$, so $t^*, t_1, \dots, t_K$ are exchangeable and the rank of $t^*$ is (super-)uniform; this is the conditional randomization test. Validity needs only the known meiosis model, not a correct phenotype model, so $T$ may be the negative prediction loss of a penalized regression trained on an external GWAS, which raises power without affecting validity. The switch probability $\tfrac12(1 + e^{-2d})$ is one minus Haldane's recombination fraction. Twins conditioned also on the ancestral states at group boundaries make the Markov structure split across groups, giving jointly independent null $p$-values (Theorem 1) suitable for SeqStep or accumulation tests with FDR control.
+
+Statement prerequisites:
 
 - [Haldane's map function](../../../../../population-genetics/linkage-disequilibrium-and-haldane-s-map-functio/haldane.md)
 - [Valid p-value](../../../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
 
-## Proof depends on
+Proof prerequisites:
 
 Its proof consists of the steps listed under Expansion.
-
-## Expansion
-
-Under $H_0^g$, $(X_g, Y)$ and $(\tilde X_g, Y)$ have the same joint law given $(X_{-g}, A)$, so $t^*, t_1, \dots, t_K$ are exchangeable and the rank of $t^*$ is (super-)uniform; this is the conditional randomization test. Validity needs only the known meiosis model, not a correct phenotype model, so $T$ may be the negative prediction loss of a penalized regression trained on an external GWAS, which raises power without affecting validity. The switch probability $\tfrac12(1 + e^{-2d})$ is one minus Haldane's recombination fraction. Twins conditioned also on the ancestral states at group boundaries make the Markov structure split across groups, giving jointly independent null $p$-values (Theorem 1) suitable for SeqStep or accumulation tests with FDR control.
 
 ## Sources
 

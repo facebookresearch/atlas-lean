@@ -31680,6 +31680,7 @@
   "WantedExt/Biology/FixedPotentialFbaWanted": {"to": "Biology/systems-biology", "title": "Stochastic mass action, metabolic control and flux balance"},
   "WantedExt/Biology/GastricMotilityCouplingWanted": {"to": "Biology/physiology/gastrointestinal-physiology", "title": "Pacemaker cells and slow waves"},
   "WantedExt/Biology/GroupwiseEQTLFastInverseWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
+  "WantedExt/Biology/HaldaneDigitalTwinWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/HaplotypeDosageQTLWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/HeterogeneousSizeIICRWanted": {"to": "Biology/coalescent-theory", "title": "Inverse instantaneous coalescence rate"},
   "WantedExt/Biology/ImpulsiveGoodwinAffineFeedbackWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis", "folder": "mathematical-homeostasis"},
