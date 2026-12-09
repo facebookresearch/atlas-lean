@@ -16,7 +16,7 @@ These three relations, the arrival theorem, Little's law for the whole network a
 
 ## Proof depends on
 
-- [The arrival theorem for closed product-form networks](the-arrival-theorem-for-closed-product-form-networks.md): an arriving customer finds on average $EL_i(K-1)$ customers at station $i$.
+- [The arrival theorem for closed product-form networks](arrival-law-for-a-closed-product-form-network.md): an arriving customer finds on average $EL_i(K-1)$ customers at station $i$.
 - [Little's law](../littles-law/littles-law.md)
 
 ## Expansion
