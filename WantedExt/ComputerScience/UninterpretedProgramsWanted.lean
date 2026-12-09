@@ -10,37 +10,24 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.UninterpretedPrograms
+public import CSLibExt.ComputerScience.UninterpretedPrograms
 
 /-!
 # Uninterpreted programs, verification, and coherence
 
-Feasibility, correctness and coherence of executions and programs over the model of
-`CSLibExt.Computability.UninterpretedPrograms`, and the reduction of verification to the false
-postcondition. The definitions follow Mathur, Madhusudan and Viswanathan, arXiv:1811.00192v4,
-§§2–3.
+Coherence of executions and programs over the model of
+`CSLibExt.Computability.UninterpretedPrograms`. `UninterpretedPrograms.Feasible`,
+`UninterpretedPrograms.Correct` and `UninterpretedPrograms.NoFeasibleExecution` are defined in
+`CSLibExt.ComputerScience.UninterpretedPrograms`, and
+`UninterpretedPrograms.verificationProblem_falsePostcondition` is proved there. The definitions
+follow Mathur, Madhusudan and Viswanathan, arXiv:1811.00192v4, §§2–3.
 -/
 
 @[expose] public section
 
-universe u v w
+universe u v
 
 namespace UninterpretedPrograms
-
-def Feasible {V : Type v} (S : Signature.{u, v} V) (M : Type w)
-    [S.language.Structure M] (ρ : List (Letter S)) : Prop :=
-  (∀ p ∈ equalityAssumptions S ρ, evaluate S (M := M) p.1 = evaluate S (M := M) p.2) ∧
-    (∀ p ∈ disequalityAssumptions S ρ,
-      evaluate S (M := M) p.1 ≠ evaluate S (M := M) p.2)
-
-def Correct {V : Type v} (S : Signature.{u, v} V) (s : Program S)
-    (φ : Postcondition V) : Prop :=
-  ∀ (M : Type w) [Nonempty M] [S.language.Structure M],
-    ∀ ρ ∈ executions S s, Feasible S M ρ →
-      φ.Holds (fun x => evaluate S (M := M) (computed S ρ x))
-
-def NoFeasibleExecution {V : Type v} (S : Signature.{u, v} V) (s : Program S) : Prop :=
-  ∀ (M : Type w) [Nonempty M] [S.language.Structure M],
-    ∀ ρ ∈ executions S s, ¬ Feasible S M ρ
 
 /-- **Congruence closure of the equality assumes.** The least equivalence compatible with
 every function symbol and containing prior equalities. -/
@@ -88,26 +75,5 @@ def ProgramEarlyAssumes {V : Type v} (S : Signature.{u, v} V) (s : Program S) : 
 
 def ProgramCoherent {V : Type v} (S : Signature.{u, v} V) (s : Program S) : Prop :=
   ∀ ρ ∈ partialExecutions S s, Coherent S ρ
-
-/-- **Uninterpreted programs and their verification problem.** For finitely many variables,
-an algebraic signature supplies distinct initial-value constants. Assignments use positive-arity
-functions, with direct constant assignments eliminated. The definitions above give the while
-syntax, complete execution languages and their prefixes, symbolic terms and historical terms,
-pre-assume equality and disequality pairs, feasibility in nonempty data models, equality Boolean
-postconditions, and memoizing, early-assume and coherent executions and programs. Correctness
-quantifies all feasible complete executions, without a coherence restriction.
-
-Verification reduces to the false postcondition: append a test for the negated postcondition;
-the original program is correct exactly when the resulting program has no complete execution
-feasible in any data model. Nonempty universes are the standard first-order model convention;
-no nonemptiness assumption on the finite variable type is needed, since a postcondition itself
-contains a variable. All definitions and the statement are universe-polymorphic.
-
-Source: Umang Mathur, P. Madhusudan and Mahesh Viswanathan, *Decidable verification of
-uninterpreted programs*, Proc. ACM Program. Lang. 3 (POPL), 2019,
-https://doi.org/10.1145/3290359; arXiv:1811.00192v4, §§2–3. -/
-theorem_wanted verificationProblem_falsePostcondition {V : Type v} [Fintype V]
-    (S : Signature.{u, v} V) (s : Program S) (φ : Postcondition V) :
-    Correct.{u, v, w} S s φ ↔ NoFeasibleExecution.{u, v, w} S (violationProgram S s φ)
 
 end UninterpretedPrograms
