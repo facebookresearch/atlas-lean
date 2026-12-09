@@ -25576,6 +25576,7 @@
   "WantedExt/Analysis/WangZahlKakeyaWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Kakeya sets"},
   "WantedExt/Analysis/Wavelet/ScatteringWanted": {"to": "Analysis/harmonic-analysis/wavelets", "title": "Wavelet scattering transform"},
   "WantedExt/Analysis/WeierstrassAdditionTheoremWanted": {"to": "Analysis/special-functions", "title": "Elliptic functions"},
+  "WantedExt/Analysis/WeierstrassParametrizationGroupIsomorphismWanted": {"to": "Analysis/special-functions", "title": "Elliptic functions"},
   "WantedExt/Analysis/WienerAlgebraInverseNormThresholdAMR22Problem5042Wanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Inverses in the analytic Wiener algebra"},
   "WantedExt/Analysis/WienerLevyWanted": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Absolutely convergent Fourier series"},
   "MathlibExt/Analysis/Fourier/AddCircle/WienerOneOverF": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Absolutely convergent Fourier series"},
