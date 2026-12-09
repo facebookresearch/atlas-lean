@@ -14,8 +14,9 @@ public import MathlibExt.RingTheory.Frobenius.ConjugacyClass
 # Regression examples for the Frobenius conjugacy-class API
 
 These examples exercise the root-level declarations `arithFrobConjClass`,
-`arithFrobConjClass_mem_carrier`, and `arithFrobConjClass_eq_of_under_eq`
-through the public import surface, as a downstream user would see them.
+`arithFrobConjClass_mem_carrier`, and `arithFrobConjClass_eq_of_under_eq`, and the
+restriction lemma `IsArithFrobAt.restrict_mem_arithFrobConjClass`, through the public import
+surface, as a downstream user would see them.
 -/
 
 @[expose] public section
@@ -50,3 +51,13 @@ example (Q Q' : Ideal S) [Q.IsPrime] [Finite (S ⧸ Q)] [Algebra.IsUnramifiedAt 
     arithFrobAt R G Q ∈ (arithFrobConjClass (R := R) (G := G) Q').carrier := by
   rw [← arithFrobConjClass_eq_of_under_eq Q Q' h]
   exact arithFrobConjClass_mem_carrier Q
+
+-- A compatible unramified restriction of a Frobenius element lies in the Frobenius class.
+example {T : Type*} [CommRing T] [Algebra R T] [IsDomain T] [IsNoetherianRing T]
+    [Finite (T ≃ₐ[R] T)] [Algebra.IsInvariant R T (T ≃ₐ[R] T)]
+    (Q : Ideal S) [Q.IsPrime] (ι : T →ₐ[R] S)
+    [Finite (T ⧸ Q.comap ι)] [Algebra.IsUnramifiedAt R (Q.comap ι)]
+    (σ : G) (τ : T ≃ₐ[R] T) (hcompat : ∀ x : T, ι (τ x) = σ • ι x)
+    (hσ : IsArithFrobAt R σ Q) :
+    τ ∈ (arithFrobConjClass (R := R) (G := T ≃ₐ[R] T) (Q.comap ι)).carrier :=
+  IsArithFrobAt.restrict_mem_arithFrobConjClass Q ι σ τ hcompat hσ

@@ -14,10 +14,10 @@ public import MathlibExt.Probability.LearningTheory.Rademacher
 import Mathlib.Tactic.Linarith
 
 /-!
-# Empirical Rademacher complexity of a finite set of vectors (frozen convention)
+# Empirical Rademacher complexity of a finite set of vectors
 
-Coordinator freeze (L5-18 gate, discharged as this definitions file). For a finite set
-`A : Finset (Fin n → ℝ)` of vectors (a function class evaluated on a sample of size `n`),
+For a finite set `A : Finset (Fin n → ℝ)` of vectors (a function class evaluated on a sample
+of size `n`),
 
 `empiricalRademacher A = 2⁻ⁿ ∑_{σ : Fin n → Bool} max_{a ∈ A} (1/n) ∑ᵢ σᵢ aᵢ`,
 

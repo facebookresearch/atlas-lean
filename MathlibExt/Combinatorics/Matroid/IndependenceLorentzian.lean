@@ -98,6 +98,18 @@ private lemma support_form (M : _root_.Matroid (Fin n)) (d k : ℕ) :
     · intro B _ h
       exact ite_eq_right (fun he => h (exponent_injective d he))
 
+/-- For `j ∉ A`, inserting `j` gives the exponent obtained by subtracting one at
+coordinate `0` with truncation and adding one at `j.succ`. -/
+private lemma exponent_insert (d : ℕ) {A : Finset (Fin n)} {j : Fin n} (hj : j ∉ A) :
+    exponent d (insert j A) = exponent d A - single 0 1 + single j.succ 1 := by
+  ext t
+  cases t using Fin.cases with
+  | zero => simp [Finset.card_insert_of_notMem hj]; omega
+  | succ t =>
+    by_cases ht : j = t
+    · subst t; simp [hj]
+    · simp [Ne.symm ht]
+
 -- Exchange with coordinate zero adds or removes a matroid element. For an exchange
 -- between two matroid elements, augment the smaller independent set after erasing i.
 private lemma convex_form (M : _root_.Matroid (Fin n)) (d k : ℕ) :
@@ -116,43 +128,33 @@ private lemma convex_form (M : _root_.Matroid (Fin n)) (d k : ℕ) :
     obtain ⟨j, hjB, hjA, hJ⟩ := hAI.augment_finset hBI (by omega)
     refine ⟨j.succ, by simp [hjA, hjB], Finset.mem_image.mpr ⟨insert j A, ?_, ?_⟩⟩
     · exact mem_indepSets.mpr ⟨by simpa using hJ, by rw [Finset.card_insert_of_notMem hjA]; omega⟩
-    · ext t
-      cases t using Fin.cases with
-      | zero => simp [Finset.card_insert_of_notMem hjA]; omega
-      | succ t =>
-        by_cases ht : j = t
-        · subst t; simp [hjA]
-        · simp [Ne.symm ht]
+    · exact exponent_insert d hjA
   | succ i =>
     simp only [exponent_succ] at hi
     have ha : i ∈ A := by by_contra h; simp [h] at hi
     have hb : i ∉ B := by intro h; simp [h, ha] at hi
     have hI : M.Indep (A.erase i : Finset (Fin n)) := hAI.subset (Finset.erase_subset ..)
     have hc := Finset.card_erase_add_one ha
+    have hA := exponent_insert d (Finset.notMem_erase i A)
+    rw [Finset.insert_erase ha] at hA
     by_cases hlt : B.card < A.card
     · refine ⟨0, by simp; omega,
         Finset.mem_image.mpr ⟨A.erase i, mem_indepSets.mpr ⟨hI, by omega⟩, ?_⟩⟩
-      ext t
-      cases t using Fin.cases with
-      | zero => simp; omega
-      | succ t =>
-        by_cases ht : i = t
-        · subst t; simp [ha]
-        · simp [Ne.symm ht]
+      rw [hA, add_tsub_cancel_right, tsub_add_cancel_of_le (single_le_iff.mpr (by simp; omega))]
     · obtain ⟨j, hjB, hjA, hJ⟩ := hI.augment_finset hBI (by omega)
       have hij : i ≠ j := fun h => hb (h ▸ hjB)
       have hj : j ∉ A := by simpa [Finset.mem_erase, hij.symm] using hjA
       refine ⟨j.succ, by simp [hj, hjB], Finset.mem_image.mpr ⟨insert j (A.erase i), ?_, ?_⟩⟩
       · exact mem_indepSets.mpr ⟨by simpa using hJ, by rw [Finset.card_insert_of_notMem hjA]; omega⟩
-      · ext t
-        cases t using Fin.cases with
-        | zero => simp [Finset.card_insert_of_notMem hjA, hc]
-        | succ t =>
-          by_cases hi' : i = t
-          · subst t; simp [ha, hij]
-          · by_cases hj' : j = t
-            · subst t; simp [hj, hij]
-            · simp [Ne.symm hi', Ne.symm hj']
+      · rw [exponent_insert d hjA, hA, add_tsub_cancel_right]
+
+/-- Subtracting one at coordinate `0` with truncation from `exponent (d + 1) A` gives
+`exponent d A`. -/
+private lemma exponent_succ_sub_single_zero (d : ℕ) (A : Finset (Fin n)) :
+    exponent (d + 1) A - single 0 1 = exponent d A := by
+  ext i
+  cases i using Fin.cases <;> simp
+  omega
 
 private lemma pderiv_zero (M : _root_.Matroid (Fin n)) (d k : ℕ) :
     pderiv 0 (derivativeForm M (d + 1) k) = derivativeForm M d (k + 1) := by
@@ -165,9 +167,7 @@ private lemma pderiv_zero (M : _root_.Matroid (Fin n)) (d k : ℕ) :
     intro A hA
     have ha := (mem_indepSets.mp hA).2
     apply congrArg₂ (fun m r => monomial m r)
-    · ext i
-      cases i using Fin.cases <;> simp
-      omega
+    · exact exponent_succ_sub_single_zero d A
     · unfold derivativeWeight
       rw [Nat.descFactorial_succ]
       push_cast
@@ -215,13 +215,8 @@ private lemma pderiv_of_isNonloop (M : _root_.Matroid (Fin n)) (d k : ℕ) (i : 
       have he : d + 1 - A.card = d - (A.erase i).card := by omega
       simp only [ha, ite_true, Nat.cast_one, mul_one]
       apply congrArg₂ (fun m r => monomial m r)
-      · ext t
-        cases t using Fin.cases with
-        | zero => simp [he]
-        | succ t =>
-          by_cases h : i = t
-          · subst t; simp [ha]
-          · simp [Ne.symm h]
+      · conv_lhs => rw [← Finset.insert_erase ha, exponent_insert _ (Finset.notMem_erase i A)]
+        rw [add_tsub_cancel_right, exponent_succ_sub_single_zero]
       · simp [derivativeWeight, he]
   · intro A _ h
     contrapose h
