@@ -202,10 +202,13 @@ lemma rowObjectives_nonempty {t : ℝ} (ht : t < 1) : (rowObjectives t).Nonempty
     exact mul_nonneg (le_of_not_gt ht₀) (by positivity))
   nlinarith only [hmul, hbig]
 
-/-- **Single-row rate.** For real `t`, `rowRate t = sInf (rowObjectives t)`, the real
-infimum of the spherical entropy differences of the strictly feasible rows at `t`.
+/-- **Single-row rate.** For real `t`, `rowRate t = sInf (rowObjectives t)`. For `t < 1`,
+this is the greatest lower bound of the entropy costs of strictly feasible rows. For `t ≥ 1`,
+no row is feasible: its doubled spectral value is strictly less than one. The value is then
+`0` by Lean's convention for the real infimum of the empty set.
 
-Source: OpenAI, Ch. 2, §7.2, (90), with the strict cutoff convention of the cited challenge. -/
+Source: OpenAI, Ch. 2, §7.2, (90), with the strict cutoff of the cited challenge. The value
+on the empty feasible set is a convention of the formalization. -/
 def rowRate (t : ℝ) : ℝ := sInf (rowObjectives t)
 
 /-- **Greatest lower bound of the row costs.** For any real `t < 1`, `rowRate t` is the
@@ -221,16 +224,30 @@ lemma isGLB_rowRate {t : ℝ} (ht : t < 1) : IsGLB (rowObjectives t) (rowRate t)
 Source: this indexing type is introduced here for the objectives in OpenAI, Ch. 2, (10),
 (89) and (90). -/
 inductive LocalizationObjective where
+  /-- **Fixed level.** Selects the strict interlaced objective at level `r : ℕ` for localization.
+
+  Source: OpenAI, Ch. 2, §7.1, (89). -/
   | level (r : ℕ)
+  /-- **Hierarchy.** Selects the infimum over `r : ℕ` after each level has been localized.
+
+  Source: OpenAI, Ch. 2, §7.1, (89). -/
   | hierarchy
+  /-- **Single row.** Selects the two-coordinate row rate for localization.
+
+  Source: OpenAI, Ch. 2, (11) and (90), with the strict cutoff of the cited challenge. -/
   | row
+  /-- **Classical objective.** Selects spherical entropy at the classical threshold.
+
+  Source: OpenAI, Ch. 2, §1.2, (10), following Kabatianskii–Levenshtein, Theorem 4. -/
   | classical
 
 /-- **Localized spherical code rates.** For real `s`, write `T(L) = localize L s`. At
 `level r` (`r : ℕ`), the value is `T(interlacedRate r)`; at `hierarchy` it is the real infimum
 of these localized values over all `r : ℕ`. At `row` it is `T(rowRate)`. At `classical` it is
-`T(t ↦ sphericalEntropy ((1/√(1 - t²) - 1)/2))`. These are definitions of objectives, not
-bounds on code cardinalities.
+`T(t ↦ sphericalEntropy ((1/√(1 - t²) - 1)/2))`. The geometric range is `0 ≤ s < 1`.
+Outside it the same formulas use Lean's total real square root, division, and logarithm:
+for example, at `s = 1` the classical slice `t = 1` uses `1/√0 = 0`. These are definitions
+of objectives, not bounds on code cardinalities.
 
 Source: OpenAI, Ch. 2, §1.2, (9)–(11) and §7.1–7.2, (89)–(90), with strict feasibility as in
 the cited challenge; the classical objective comes from Kabatianskii–Levenshtein, Theorem 4. -/
