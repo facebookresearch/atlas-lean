@@ -35,12 +35,13 @@ Partitioning the markers into annotation bins replaces `G σ_u²` by `∑ₖ G�
 ## Implementation notes
 
 The covariate-adjusted kernels `G̃ = (I - H) G (I - H)` and `D̃ = (I - H) D (I - H)`, with
-`H = Q (Qᵀ Q)⁻¹ Qᵀ` the projection onto the column space of `Q`, are written with the residual-maker
-matrix `residualMatrix Q = I - H` of the linear-model library. Bins are given by a map sending
-each marker to its bin, so that they partition the markers. The variance components are written
-`varA`, `varD` and `varE` for `σ²`; the model asks that they be nonnegative. The marker-model form
-of the model and its Gaussian law are checked in the test file, through the mixed-model response
-law of `Domains.Biology.StatisticalGenetics.MixedModel`.
+`H = Q (Qᵀ Q)⁻¹ Qᵀ`, are written with the residual-maker matrix `residualMatrix Q = I - H` of
+the linear-model library. `H` is the projection onto the column space of `Q` when `Q` has full
+column rank; otherwise `Qᵀ Q` is singular, its inverse is taken to be `0`, and `H = 0`. Bins are
+given by a map sending each marker to its bin, so that they partition the markers. The variance
+components are written `varA`, `varD` and `varE` for `σ²`; the model asks that they be
+nonnegative. The marker-model form of the model and its Gaussian law are checked in the test
+file, through the mixed-model response law of `Domains.Biology.StatisticalGenetics.MixedModel`.
 
 ## References
 
@@ -48,9 +49,9 @@ law of `Domains.Biology.StatisticalGenetics.MixedModel`.
   improve prediction of agronomic traits in hybrid maize", Genetics 215(1) (2020), 215–230,
   https://doi.org/10.1534/genetics.120.303025, read in its PubMed Central copy, PMC7198274,
   https://pmc.ncbi.nlm.nih.gov/articles/PMC7198274/: Materials and Methods, "Genotypic data"
-  (the matrices `X` and `Z`, and the covariates `Q`), "Genomic models" (the GBLUP model, the
-  dominance GBLUP model (1) and the functional enrichment model (3)) and "Variance partition and
-  SNP enrichment" (the proportions of variance explained).
+  (the matrices `X` and `Z`, and the principal components `P`), "Genomic models" (the covariates
+  `Q = [1 P]`, the GBLUP model, the dominance GBLUP model (1) and the functional enrichment
+  model (3)) and "Variance partition and SNP enrichment" (the proportions of variance explained).
 -/
 
 @[expose] public section
@@ -76,7 +77,8 @@ matrix $Y_s Y_s^\top / |s|$, whose $(i, i')$ entry is $\sum_{j \in s} Y_{ij} Y_{
 $Y_s$ the columns of $Y$ at the markers in $s$. For all $m$ markers it is the additive kernel
 $G = X X^\top / m$ of the minor-allele counts $X$, or the dominance kernel $D = Z Z^\top / m$ of
 the heterozygosity indicators $Z$; for the markers of an annotation bin it is the bin's kernel
-$G_k = X_k X_k^\top / m_k$ or $D_l = Z_l Z_l^\top / m_l$.
+$G_k = X_k X_k^\top / m_k$ or $D_l = Z_l Z_l^\top / m_l$. For all markers it is also the genetic
+relationship matrix `GREML.grm` of $Y$.
 
 Source: G. P. Ramstein, S. J. Larsson, J. P. Cook et al., "Dominance effects and functional
 enrichments improve prediction of agronomic traits in hybrid maize", Genetics 215(1) (2020),
@@ -137,8 +139,9 @@ structure IsDGBLUPModel {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {κ �
   map_ε : P.map ε = multivariateGaussian 0 (varE • 1)
 
 /-- The **proportion of variance explained by the additive marker effects** in the dominance
-GBLUP model. With $H = Q(Q^\top Q)^{-1}Q^\top$ the projection onto the column space of the
-covariates $Q$, and the covariate-adjusted kernels $\tilde G = (I - H) G (I - H)$ and
+GBLUP model. With $H = Q(Q^\top Q)^{-1}Q^\top$, the projection onto the column space of the
+covariates $Q$ when $Q$ has full column rank ($H = 0$ otherwise, the inverse of a singular matrix
+being taken to be $0$), and the covariate-adjusted kernels $\tilde G = (I - H) G (I - H)$ and
 $\tilde D = (I - H) D (I - H)$ of $G = X X^\top / m$ and $D = Z Z^\top / m$, it is
 
 $$\frac1n\sum_{i=1}^n \frac{\tilde G_{ii}\sigma_u^2}
@@ -155,8 +158,9 @@ noncomputable def additiveProportion (Q : Matrix (Fin n) (Fin c) ℝ)
   (∑ i, G i i * varU / (G i i * varU + D i i * varW + varE)) / n
 
 /-- The **proportion of variance explained by the dominance marker effects** in the dominance
-GBLUP model. With $H = Q(Q^\top Q)^{-1}Q^\top$ the projection onto the column space of the
-covariates $Q$, and the covariate-adjusted kernels $\tilde G = (I - H) G (I - H)$ and
+GBLUP model. With $H = Q(Q^\top Q)^{-1}Q^\top$, the projection onto the column space of the
+covariates $Q$ when $Q$ has full column rank ($H = 0$ otherwise, the inverse of a singular matrix
+being taken to be $0$), and the covariate-adjusted kernels $\tilde G = (I - H) G (I - H)$ and
 $\tilde D = (I - H) D (I - H)$ of $G = X X^\top / m$ and $D = Z Z^\top / m$, it is
 
 $$\frac1n\sum_{i=1}^n \frac{\tilde D_{ii}\sigma_w^2}
