@@ -22,7 +22,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2002
 
-- [A Direct Approach to False Discovery Rates](<https://doi.org/10.1111/1467-9868.00346>). *Journal of the Royal Statistical Society Series B (Statistical Methodology)*. Cited on the roadmap: [Conjunction test for shared genetic association](../../association-tests/bayesian-rare-variant-detection/rare-variant-admixture-family-and-liability-tests/conjunction-test-for-shared-genetic-association.md).
+- [A Direct Approach to False Discovery Rates](<https://doi.org/10.1111/1467-9868.00346>). *Journal of the Royal Statistical Society Series B (Statistical Methodology)*. Cited on the roadmap: [Conjunction test for shared genetic association](../../association-tests/bayesian-rare-variant-detection/rare-variant-admixture-family-and-liability-tests/validity-of-the-max-p-conjunction-test.md).
 
 ### 2008
 
