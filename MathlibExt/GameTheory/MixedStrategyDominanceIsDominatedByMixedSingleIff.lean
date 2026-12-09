@@ -8,23 +8,32 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import MathlibExt.GameTheory.DominantStrategy
 public import MathlibExt.GameTheory.StrategicGame
 public import MathlibExt.GameTheory.MixedStrategyDominance
 
 /-!
-# Wanted: strict, weak and ε-strict dominance by mixed strategies
+# Pure domination is mixed domination by a point mass
 
-The game has finitely many players and finite strategy sets, nonempty by
-`StrategicGame.strategy_nonempty`. Cost is the negative of payoff. A mixed strategy is a
-`StdSimplex ℝ (S i)`, whose nonnegative weights sum to one.
+For `q = StdSimplex.single b`, strict, weak and ε-strict domination by a mixed strategy
+specialize to the corresponding comparisons with the pure strategy `b`. The expected cost of
+the point mass equals the pure cost of `b`, so each domination predicate unfolds to its pure
+counterpart, including weak domination's strict witness, relative to arbitrary opponent
+restrictions `R`.
 
-Only opponents' strategies are constrained by `R`; neither `a` nor the support of `q` is
-required to lie in `R i`. The default `R j = Set.univ` gives unrestricted domination.
-With no admissible opponent profile, strict and ε-strict domination hold vacuously, while
-weak domination fails. The margin `ε` is any real number; positive `ε` ensures strict improvement.
+## Main results
+
+* `isDominatedByMixed_single_iff`: the three equivalences for strict, weak and ε-strict
+  domination by `StdSimplex.single b`.
+
+## References
+
+* Eva Tardos and Vijay V. Vazirani, "Basic Solution Concepts and Computational Issues",
+  in Noam Nisan, Tim Roughgarden, Eva Tardos and Vijay V. Vazirani (eds.),
+  *Algorithmic Game Theory*, Cambridge University Press, 2007, §§1.3.1 and 1.3.4.
+  The uniform margin `ε` and the opponent restrictions `R` are refinements of the
+  source's definition, made by the predicates of `MathlibExt.GameTheory.MixedStrategyDominance`.
 -/
 
 @[expose] public section
@@ -33,6 +42,13 @@ namespace MathlibExt.GameTheory.MixedStrategyDominanceWanted
 
 open Convexity
 open scoped BigOperators
+
+/-- The expected value of `f` under the point mass at `b` is `f b`: weighting by
+`StdSimplex.single b` picks out the `b`-summand. -/
+private theorem single_weights_mul_sum {T : Type*} [Fintype T] (b : T) (f : T → ℝ) :
+    (∑ c, (StdSimplex.single (R := ℝ) b).weights c * f c) = f b := by
+  rw [← Finsupp.sum_fintype _ (fun c p ↦ p * f c) (fun _ ↦ zero_mul _)]
+  simp
 
 /-- **Pure domination is mixed domination by a point mass.** The predicates
 `StrategicGame.IsStrictlyDominatedByMixed`, `StrategicGame.IsWeaklyDominatedByMixed` and
@@ -46,7 +62,7 @@ Source: Eva Tardos and Vijay V. Vazirani, "Basic Solution Concepts and Computati
 in Noam Nisan, Tim Roughgarden, Eva Tardos and Vijay V. Vazirani (eds.), *Algorithmic Game
 Theory*, Cambridge University Press, 2007, §§1.3.1 and 1.3.4. The uniform margin and opponent
 restrictions are the refinements of the mixed-domination definition stated here. -/
-theorem_wanted isDominatedByMixed_single_iff {ι : Type*} {S : ι → Type*}
+public theorem isDominatedByMixed_single_iff {ι : Type*} {S : ι → Type*}
     [Fintype ι] [DecidableEq ι] [∀ j, Fintype (S j)]
     (G : StrategicGame ι S) (i : ι) (a b : S i) (ε : ℝ)
     (R : ∀ j, Set (S j) := fun _ ↦ Set.univ) :
@@ -61,5 +77,11 @@ theorem_wanted isDominatedByMixed_single_iff {ι : Type*} {S : ι → Type*}
     (G.IsEpsilonStrictlyDominatedByMixed i a (StdSimplex.single b) ε R ↔
       ∀ σ : ∀ j, S j, (∀ j ∈ Finset.univ.erase i, σ j ∈ R j) →
         -G.payoff i (Function.update σ i b) + ε ≤ -G.payoff i (Function.update σ i a))
+    := by
+  simp only [StrategicGame.IsStrictlyDominatedByMixed,
+    StrategicGame.IsWeaklyDominatedByMixed,
+    StrategicGame.IsEpsilonStrictlyDominatedByMixed,
+    single_weights_mul_sum]
+  trivial
 
 end MathlibExt.GameTheory.MixedStrategyDominanceWanted
