@@ -25,7 +25,8 @@ Two duopolies whose firms `0` and `1` choose quantities `q_i ∈ [0, 1]`, with a
   `Π_i(q_i, Q, t) = q_i (1 - Q) - t q_i`. At `t = 0` the quantities `q_0 = q_1 = 1/3` form an
   equilibrium, also a Nash equilibrium of the strategic game at `t = 0`, so `2/3` is an
   equilibrium aggregate. Each firm's backward reply to the aggregate `2/3` is `1/3`, and the
-  aggregate backward reply to `2/3` is `2/3`. The game has strategic substitutes.
+  aggregate backward reply to `2/3` is `2/3`; firm `0`'s backward reply to the aggregate `2` is
+  empty. The game has strategic substitutes.
 * the duopoly with `Π_i(q_i, Q, t) = q_i Q`, whose payoffs have increasing differences, so that it
   does not have strategic substitutes.
 -/
@@ -45,9 +46,7 @@ noncomputable def duopoly (P : Fin 2 → (Fin 1 → ℝ) → ℝ → (Fin 1 → 
   h _ x := x 0
   reducedPayoff := P
   strictMono_H := strictMono_id
-  strictMono_h _ x y hxy := by
-    obtain ⟨-, k, hk⟩ := Pi.lt_def.1 hxy
-    rwa [Subsingleton.elim k 0] at hk
+  monotone_h _ _ _ hxy := hxy 0
   isCompact_pi := isCompact_univ_pi fun _ => isCompact_Icc
   continuousOn_aggregator := by
     have hf : Continuous fun s : Fin 2 → Fin 1 → ℝ => ∑ j, s j 0 := by fun_prop
@@ -107,7 +106,7 @@ theorem cournot_backwardReply (i : Fin 2) :
   simp only [AggregativeGame.backwardReply, AggregativeGame.reducedBestReply, Set.mem_ofPred_eq,
     Set.mem_singleton_iff]
   constructor
-  · rintro ⟨hx, z, hz, -, hmax⟩
+  · rintro ⟨hx, z, hz, -, -, hmax⟩
     have hz' : z = 2 / 3 := hz
     subst hz'
     have hx0 : 0 ≤ x 0 := hx.1 0
@@ -123,9 +122,29 @@ theorem cournot_backwardReply (i : Fin 2) :
     funext k
     rw [Subsingleton.elim k 0, hx']
   · rintro rfl
-    refine ⟨third_mem i, 2 / 3, rfl, third_mem i, fun x' _ => ?_⟩
-    simp only [cournot, duopoly, zeroCost, id, Pi.zero_apply, zero_mul, sub_zero]
-    nlinarith [sq_nonneg (x' 0 - 1 / 3)]
+    refine ⟨third_mem i, 2 / 3, rfl, third_mem i, ⟨third, fun j _ => third_mem j, ?_⟩,
+      fun x' _ => ?_⟩
+    · rw [sum_erase_eq_sub (mem_univ i)]
+      simp [cournot, duopoly, third]
+      norm_num
+    · simp only [cournot, duopoly, zeroCost, id, Pi.zero_apply, zero_mul, sub_zero]
+      nlinarith [sq_nonneg (x' 0 - 1 / 3)]
+
+-- No firm's backward reply to the aggregate `2` is a best reply: `2` needs both firms at `1`, and
+-- a firm's best reply to the other's `1` is `0`.
+theorem cournot_backwardReply_two : cournot.backwardReply 0 2 zeroCost = ∅ := by
+  ext x
+  simp only [Set.mem_empty_iff_false, iff_false]
+  rintro ⟨hx, z, hz, -, ⟨s, hs, hsum⟩, hmax⟩
+  have hz' : z = 2 := hz
+  subst hz'
+  have hx1 : x 0 ≤ 1 := hx.2 0
+  have hs1 : s 1 0 ≤ 1 := (hs 1 (by decide)).2 0
+  have hsum' : s 1 0 = 2 - x 0 := by
+    simpa [cournot, duopoly, sum_erase_eq_sub, Fin.sum_univ_two] using hsum
+  have key := hmax 0 (show (0 : Fin 1 → ℝ) ∈ Set.Icc 0 1 from ⟨le_rfl, fun _ => zero_le_one⟩)
+  simp only [cournot, duopoly, zeroCost, id, Pi.zero_apply, zero_mul, sub_zero] at key
+  nlinarith
 
 theorem cournot_aggregateBackwardReply :
     cournot.aggregateBackwardReply (2 / 3) zeroCost = {2 / 3} := by

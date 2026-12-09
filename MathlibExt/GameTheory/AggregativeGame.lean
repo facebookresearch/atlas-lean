@@ -49,10 +49,11 @@ Strategies are points of `Fin N → ℝ` and parameters points of `Fin M → ℝ
 componentwise; a strategy profile is a function on the players, and player `i`'s deviation to `x`
 from the profile `s` is `Function.update s i x`. An aggregative game records its aggregator
 through `H` and the `h i`, and its reduced payoffs at every real aggregate. The reduced best reply
-to every real value `y` of the others' aggregate is therefore defined, as the strategies
-maximizing `Π_i(x, H(h_i(x) + y), t)`; the backward replies use it at `H⁻¹(Q) - h_i(x)`, which need
-not be a value of the others' aggregate. The backward replies to a real that is no value of `H`
-are empty. Parameters range over the subtype of the parameter set `T`. When the strategy sets are
+to a real `y` is empty unless `y` is a value `∑_{j ≠ i} h_j(s_j)` of the others' aggregate, with
+`s_j ∈ S_j`, so that a backward reply to `Q` is exactly a best reply to strategies of the others
+that give, with it, the aggregate `Q` (`AggregativeGame.mem_backwardReply_iff`); the backward
+replies thus depend on the reduced payoffs only at the aggregates of strategy profiles. Parameters
+range over the subtype of the parameter set `T`. When the strategy sets are
 nonempty, the equilibria at a parameter are the Nash equilibria of the strategic game the
 aggregative game defines there (`AggregativeGame.isNash_toStrategicGame_iff`).
 
@@ -70,17 +71,19 @@ open Finset
 
 /-- **Aggregative game.** An aggregative game has a finite set `I` of players, strategy sets
 `S_i ⊆ ℝ^N` whose product `S` is compact, a set `T ⊆ ℝ^M` of parameters, an aggregator
-`g(s) = H(∑_{i ∈ I} h_i(s_i))`, continuous on `S`, where `H : ℝ → ℝ` and the `h_i : ℝ^N → ℝ` are
-strictly increasing, `ℝ^N` being ordered componentwise, and reduced payoffs
-`Π_i : ℝ^N × ℝ × ℝ^M → ℝ`. Player `i`'s payoff `π_i(s, t) = Π_i(s_i, g(s), t)` is upper
+`g(s) = H(∑_{i ∈ I} h_i(s_i))`, continuous on `S`, where `H : ℝ → ℝ` is strictly increasing and
+the `h_i : ℝ^N → ℝ` are increasing, `x ≤ y` componentwise implying `h_i(x) ≤ h_i(y)`, and reduced
+payoffs `Π_i : ℝ^N × ℝ × ℝ^M → ℝ`. Player `i`'s payoff `π_i(s, t) = Π_i(s_i, g(s), t)` is upper
 semicontinuous on `S × T` and, for each `s_i ∈ S_i`, continuous in `(s_{-i}, t)` on `S_{-i} × T`.
 
 Source: introduced here, for the aggregative games of D. Acemoglu and M. K. Jensen, "Aggregate
 comparative statics", Games and Economic Behavior 81 (2013), 27–49 (read in the author's copy
 posted by the MIT Department of Economics), Section 2, Definition 1 and the standing assumptions
-before it, which call a game aggregative when its payoffs can be written so, with `h_i : ℝ → ℝ`
-and reduced payoffs on `S_i × X × T` for a set `X ⊆ ℝ` of aggregates, and which summarize an
-aggregative game by its reduced payoffs, strategy sets, aggregator and parameter, as here. -/
+before it (p. 29), which call a game aggregative when its payoffs can be written so, with strictly
+increasing `h_i : ℝ → ℝ` and reduced payoffs on `S_i × X × T` for a set `X ⊆ ℝ` of aggregates,
+and which summarize an aggregative game by its reduced payoffs, strategy sets, aggregator and
+parameter, as here; its Section 5.4 (pp. 43–44) takes `h_i(q_i, a_i) = q_i` on strategies
+`(q_i, a_i) ∈ ℝ^2`, which is increasing but not strictly. -/
 structure AggregativeGame (ι : Type*) [Fintype ι] [DecidableEq ι] (N M : ℕ) where
   /-- Player `i`'s strategy set `S_i ⊆ ℝ^N`. -/
   S : ι → Set (Fin N → ℝ)
@@ -95,8 +98,8 @@ structure AggregativeGame (ι : Type*) [Fintype ι] [DecidableEq ι] (N M : ℕ)
   reducedPayoff : ι → (Fin N → ℝ) → ℝ → (Fin M → ℝ) → ℝ
   /-- `H` is strictly increasing. -/
   strictMono_H : StrictMono H
-  /-- Each `h_i` is strictly increasing. -/
-  strictMono_h : ∀ i, StrictMono (h i)
+  /-- Each `h_i` is increasing in the componentwise order. -/
+  monotone_h : ∀ i, Monotone (h i)
   /-- The set `S` of strategy profiles is compact. -/
   isCompact_pi : IsCompact (Set.univ.pi S)
   /-- The aggregator is continuous on `S`. -/
@@ -151,7 +154,7 @@ parameter `t ∈ T` if `s*_i ∈ argmax_{s_i ∈ S_i} Π_i(s_i, g(s_i, s*_{-i}),
 
 Source: D. Acemoglu and M. K. Jensen, "Aggregate comparative statics", Games and Economic Behavior
 81 (2013), 27–49 (read in the author's copy posted by the MIT Department of Economics), Section 2,
-Definition 2. -/
+Definition 2 (p. 29). -/
 def IsEquilibrium (t : G.T) (s : ι → Fin N → ℝ) : Prop :=
   ∀ i, s i ∈ G.S i ∧ ∀ x ∈ G.S i,
     G.reducedPayoff i x (G.aggregator (Function.update s i x)) t ≤
@@ -164,49 +167,52 @@ and reduced payoffs `Π_i`, a real `Q` is an equilibrium aggregate given a param
 
 Source: D. Acemoglu and M. K. Jensen, "Aggregate comparative statics", Games and Economic Behavior
 81 (2013), 27–49 (read in the author's copy posted by the MIT Department of Economics), Section 2,
-after Definition 2. -/
+after Definition 2 (p. 29). -/
 def IsEquilibriumAggregate (t : G.T) (Q : ℝ) : Prop :=
   ∃ s, G.IsEquilibrium t s ∧ G.aggregator s = Q
 
 /-- **Reduced best reply.** In an aggregative game with strategy sets `S_i`, aggregator
-`g(s) = H(∑_j h_j(s_j))` and reduced payoffs `Π_i`, player `i`'s reduced best reply to a real `y`,
-standing for the others' aggregate `∑_{j ≠ i} h_j(s_j)`, given a parameter `t ∈ T`, is the set
-`R̃_i(y, t)` of the strategies `s_i ∈ S_i` that maximize `Π_i(s_i, H(h_i(s_i) + y), t)` over `S_i`.
+`g(s) = H(∑_j h_j(s_j))` and reduced payoffs `Π_i`, player `i`'s reduced best reply to a real `y`
+given a parameter `t ∈ T` is empty unless `y` is a value `∑_{j ≠ i} h_j(s_j)` of the others'
+aggregate, with `s_j ∈ S_j` for `j ≠ i`; it is then the set `R̃_i(y, t)` of the strategies
+`s_i ∈ S_i` that maximize `Π_i(s_i, H(h_i(s_i) + y), t)` over `S_i`.
 
-Source: introduced here, for the reduced best-reply correspondences of D. Acemoglu and M. K.
-Jensen, "Aggregate comparative statics", Games and Economic Behavior 81 (2013), 27–49 (read in
-the author's copy posted by the MIT Department of Economics), Section 2, (2), which define them by
-`R_i(s_{-i}, t) = R̃_i(∑_{j ≠ i} h_j(s_j), t)`, `R_i(s_{-i}, t)` being player `i`'s best replies,
-at the values of the others' aggregate. -/
+Source: D. Acemoglu and M. K. Jensen, "Aggregate comparative statics", Games and Economic Behavior
+81 (2013), 27–49 (read in the author's copy posted by the MIT Department of Economics), Section 2,
+(2) (p. 29), which defines the reduced best replies by
+`R_i(s_{-i}, t) = R̃_i(∑_{j ≠ i} h_j(s_j), t)`, `R_i(s_{-i}, t)` being player `i`'s best replies, at
+the values of the others' aggregate; here they are empty at other reals. -/
 def reducedBestReply (i : ι) (y : ℝ) (t : G.T) : Set (Fin N → ℝ) :=
-  {x ∈ G.S i | ∀ x' ∈ G.S i,
-    G.reducedPayoff i x' (G.H (G.h i x' + y)) t ≤ G.reducedPayoff i x (G.H (G.h i x + y)) t}
+  {x ∈ G.S i | (∃ s : ι → Fin N → ℝ, (∀ j, j ≠ i → s j ∈ G.S j) ∧
+      ∑ j ∈ univ.erase i, G.h j (s j) = y) ∧
+    ∀ x' ∈ G.S i,
+      G.reducedPayoff i x' (G.H (G.h i x' + y)) t ≤ G.reducedPayoff i x (G.H (G.h i x + y)) t}
 
 /-- **Backward reply correspondence.** In an aggregative game with strategy sets `S_i`, aggregator
 `g(s) = H(∑_j h_j(s_j))` and reduced payoffs `Π_i`, player `i`'s backward reply to a real `Q`
 given a parameter `t ∈ T` is the set `B_i(Q, t) = {s_i ∈ S_i : s_i ∈ R̃_i(H⁻¹(Q) - h_i(s_i), t)}`
 of her best replies consistent with the aggregate `Q`. Here `H⁻¹(Q)` is the real `z` with
-`H(z) = Q`, the set being empty if there is none, and `R̃_i(y, t)` is the set of the strategies
+`H(z) = Q`, the set being empty if there is none, and `R̃_i(y, t)` is empty unless
+`y = ∑_{j ≠ i} h_j(s_j)` for some `s_j ∈ S_j`, `j ≠ i`, and is then the set of the strategies
 `x ∈ S_i` that maximize `Π_i(x, H(h_i(x) + y), t)` over `S_i`.
 
-Source: introduced here, for the backward reply correspondences of D. Acemoglu and M. K. Jensen,
-"Aggregate comparative statics", Games and Economic Behavior 81 (2013), 27–49 (read in the
-author's copy posted by the MIT Department of Economics), Section 2, (3), which are defined there
-for the aggregates `Q ∈ X = g(S)`. -/
+Source: D. Acemoglu and M. K. Jensen, "Aggregate comparative statics", Games and Economic Behavior
+81 (2013), 27–49 (read in the author's copy posted by the MIT Department of Economics), Section 2,
+(3) (p. 30), for the aggregates `Q ∈ X = g(S)`; here at every real `Q`. -/
 def backwardReply (i : ι) (Q : ℝ) (t : G.T) : Set (Fin N → ℝ) :=
   {x ∈ G.S i | ∃ z, G.H z = Q ∧ x ∈ G.reducedBestReply i (z - G.h i x) t}
 
 /-- **Aggregate backward reply correspondence.** In an aggregative game with strategy sets `S_i`,
 aggregator `g(s) = H(∑_j h_j(s_j))` and reduced payoffs `Π_i`, the aggregate backward reply to a
 real `Q` given a parameter `t ∈ T` is the set `Z(Q, t) = {g(s) : s_i ∈ B_i(Q, t) for all i}`. Here
-`B_i(Q, t)` is the set of the strategies `s_i ∈ S_i` that maximize
-`Π_i(x, H(h_i(x) + H⁻¹(Q) - h_i(s_i)), t)` over `x ∈ S_i`, where `H⁻¹(Q)` is the real `z` with
-`H(z) = Q`, the set being empty if there is none.
+`B_i(Q, t) = {s_i ∈ S_i : s_i ∈ R̃_i(H⁻¹(Q) - h_i(s_i), t)}` is player `i`'s backward reply, where
+`H⁻¹(Q)` is the real `z` with `H(z) = Q`, the set being empty if there is none, and `R̃_i(y, t)` is
+empty unless `y = ∑_{j ≠ i} h_j(s_j)` for some `s_j ∈ S_j`, `j ≠ i`, and is then the set of the
+strategies `x ∈ S_i` that maximize `Π_i(x, H(h_i(x) + y), t)` over `S_i`.
 
-Source: introduced here, for the aggregate backward reply correspondences of D. Acemoglu and
-M. K. Jensen, "Aggregate comparative statics", Games and Economic Behavior 81 (2013), 27–49 (read
-in the author's copy posted by the MIT Department of Economics), Section 2, (4), which are defined
-there for the aggregates `Q ∈ X = g(S)`. -/
+Source: D. Acemoglu and M. K. Jensen, "Aggregate comparative statics", Games and Economic Behavior
+81 (2013), 27–49 (read in the author's copy posted by the MIT Department of Economics), Section 2,
+(4) (p. 30), for the aggregates `Q ∈ X = g(S)`; here at every real `Q`. -/
 def aggregateBackwardReply (Q : ℝ) (t : G.T) : Set ℝ :=
   {q | ∃ s : ι → Fin N → ℝ, (∀ i, s i ∈ G.backwardReply i Q t) ∧ G.aggregator s = q}
 
@@ -216,22 +222,44 @@ theorem isEquilibrium_iff_forall_mem_bestReply (t : G.T) (s : ι → Fin N → �
   simp only [IsEquilibrium, bestReply, payoff, Set.mem_ofPred_eq, Function.update_self,
     Function.update_eq_self]
 
--- Player `i`'s best replies depend on the others only through `∑_{j ≠ i} h_j(s_j)`.
-theorem bestReply_eq_reducedBestReply (i : ι) (s : ι → Fin N → ℝ) (t : G.T) :
+-- Player `i`'s best replies to strategies `s_j ∈ S_j` of the others depend on them only through
+-- `∑_{j ≠ i} h_j(s_j)`.
+theorem bestReply_eq_reducedBestReply (i : ι) {s : ι → Fin N → ℝ}
+    (hs : ∀ j, j ≠ i → s j ∈ G.S j) (t : G.T) :
     G.bestReply i s t = G.reducedBestReply i (∑ j ∈ univ.erase i, G.h j (s j)) t := by
   ext x
   simp only [bestReply, reducedBestReply, payoff_update, Set.mem_ofPred_eq]
+  exact ⟨fun h => ⟨h.1, ⟨s, hs, rfl⟩, h.2⟩, fun h => ⟨h.1, h.2.2⟩⟩
 
 -- As `H` is injective, the real `z` with `H(z) = g(s)` is `∑_j h_j(s_j)`.
 theorem eq_sum_of_H_eq_aggregator {z : ℝ} {s : ι → Fin N → ℝ} (hz : G.H z = G.aggregator s) :
     z = ∑ j, G.h j (s j) :=
   G.strictMono_H.injective hz
 
+-- Player `i`'s backward replies to `Q` are her best replies to strategies `s_j ∈ S_j` of the
+-- others that give, with them, the aggregate `Q`.
+theorem mem_backwardReply_iff (i : ι) (Q : ℝ) (t : G.T) (x : Fin N → ℝ) :
+    x ∈ G.backwardReply i Q t ↔ ∃ s : ι → Fin N → ℝ, (∀ j, j ≠ i → s j ∈ G.S j) ∧
+      G.aggregator (Function.update s i x) = Q ∧ x ∈ G.bestReply i s t := by
+  constructor
+  · rintro ⟨-, z, hz, hx⟩
+    obtain ⟨s, hs, hsum⟩ := hx.2.1
+    refine ⟨s, hs, ?_, ?_⟩
+    · rw [aggregator_update, hsum, add_sub_cancel, hz]
+    · rw [G.bestReply_eq_reducedBestReply i hs, hsum]
+      exact hx
+  · rintro ⟨s, hs, hQ, hx⟩
+    rw [G.bestReply_eq_reducedBestReply i hs] at hx
+    refine ⟨hx.1, G.h i x + ∑ j ∈ univ.erase i, G.h j (s j), ?_, ?_⟩
+    · rw [← aggregator_update, hQ]
+    · rwa [add_sub_cancel_left]
+
 -- Player `i`'s strategy in `s` is a backward reply to the aggregate `g(s)` exactly when it is a
--- best reply to `s`.
-theorem mem_backwardReply_aggregator_iff (i : ι) (s : ι → Fin N → ℝ) (t : G.T) :
+-- best reply to `s`, when the others' strategies are in their strategy sets.
+theorem mem_backwardReply_aggregator_iff (i : ι) {s : ι → Fin N → ℝ}
+    (hs : ∀ j, j ≠ i → s j ∈ G.S j) (t : G.T) :
     s i ∈ G.backwardReply i (G.aggregator s) t ↔ s i ∈ G.bestReply i s t := by
-  rw [bestReply_eq_reducedBestReply]
+  rw [G.bestReply_eq_reducedBestReply i hs]
   constructor
   · rintro ⟨-, z, hz, hmem⟩
     rwa [G.eq_sum_of_H_eq_aggregator hz, ← add_sum_erase _ _ (mem_univ i),
@@ -245,11 +273,13 @@ theorem isEquilibriumAggregate_iff_mem_aggregateBackwardReply (t : G.T) (Q : ℝ
     G.IsEquilibriumAggregate t Q ↔ Q ∈ G.aggregateBackwardReply Q t := by
   constructor
   · rintro ⟨s, hs, rfl⟩
+    have hS : ∀ j, s j ∈ G.S j := fun j => (hs j).1
     rw [isEquilibrium_iff_forall_mem_bestReply] at hs
-    exact ⟨s, fun i => (G.mem_backwardReply_aggregator_iff i s t).2 (hs i), rfl⟩
+    exact ⟨s, fun i => (G.mem_backwardReply_aggregator_iff i (fun j _ => hS j) t).2 (hs i), rfl⟩
   · rintro ⟨s, hs, rfl⟩
+    have hS : ∀ j, s j ∈ G.S j := fun j => (hs j).1
     refine ⟨s, (G.isEquilibrium_iff_forall_mem_bestReply t s).2 fun i => ?_, rfl⟩
-    exact (G.mem_backwardReply_aggregator_iff i s t).1 (hs i)
+    exact (G.mem_backwardReply_aggregator_iff i (fun j _ => hS j) t).1 (hs i)
 
 -- The strategic game of an aggregative game at a parameter `t`, when its strategy sets are
 -- nonempty: player `i`'s strategies are the points of `S_i`, and her payoff is `π_i(·, t)`.
@@ -289,7 +319,7 @@ ordered componentwise.
 Source: introduced here, for the games with strategic substitutes of D. Acemoglu and M. K.
 Jensen, "Aggregate comparative statics", Games and Economic Behavior 81 (2013), 27–49 (read in
 the author's copy posted by the MIT Department of Economics), Section 3, Definition 3 and the
-paragraph after it, which are stated there for finitely many players. -/
+paragraph after it (p. 30), which are stated there for finitely many players. -/
 def HasStrategicSubstitutes {ι : Type*} [DecidableEq ι] {N M : ℕ} (S : ι → Set (Fin N → ℝ))
     (T : Set (Fin M → ℝ)) (π : ι → (ι → Fin N → ℝ) → (Fin M → ℝ) → ℝ) : Prop :=
   (∀ i, IsSublattice (S i)) ∧
