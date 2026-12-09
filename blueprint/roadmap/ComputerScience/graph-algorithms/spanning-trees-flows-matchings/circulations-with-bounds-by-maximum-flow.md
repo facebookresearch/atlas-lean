@@ -17,7 +17,7 @@ A sound expansion specifies the following prerequisites and links their statemen
 
 ## Background
 
-- [Hoffman's circulation theorem](hoffman-circulation-theorem.md): the cut condition for the same feasibility problem.
+- [Hoffman's circulation theorem](hoffman-s-circulation-theorem.md): the cut condition for the same feasibility problem.
 
 ## Sources
 

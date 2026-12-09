@@ -14,7 +14,10 @@ Minimum spanning trees (Kruskal, Prim), maximum flow and minimum cut (Edmonds-Ka
 
 - [Component halving in Borůvka's algorithm](boruvka-halving.md)
 - [Fractional spanning-tree packing number](tree-packing-number.md)
-- [Hoffman's circulation theorem](hoffman-circulation-theorem.md)
+- [Hoffman's circulation theorem](hoffman-s-circulation-theorem.md)
+- [Integrality of bounded circulations](integrality-of-bounded-circulations.md)
+- [Feasible flows with prescribed net inflows](feasible-flows-with-prescribed-net-inflows.md)
+- [Integral flows with prescribed net inflows](integral-flows-with-prescribed-net-inflows.md)
 - [Gale's feasibility condition for transportation problems](gale-feasibility-for-transportation-problems.md)
 - [Reduced-cost optimality certificate for minimum-cost flow](potential-certificate-for-minimum-cost-flow.md)
 - [Correctness of the Hungarian algorithm](hungarian-algorithm.md)
