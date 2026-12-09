@@ -65,6 +65,13 @@ def IsBidomainSolution (Ω : Set Space) (T cm : ℝ)
   (∀ t ∈ Set.Ioo 0 T, ∀ x ∈ frontier Ω, ui (t, x) = 0 ∧ ue (t, x) = 0) ∧
   (∀ x ∈ Ω, v (0, x) = v₀ x) ∧
   MemLp ui 2 (volume.restrict Q) ∧ MemLp ue 2 (volume.restrict Q) ∧
+  (∃ (f₀ : Field) (F : SpaceTime → Space),
+    MemLp f₀ 2 (volume.restrict Q) ∧ MemLp F 2 (volume.restrict Q) ∧
+    ∀ (ψ : ℝ → ℝ) (φ : Space → ℝ),
+      ContDiff ℝ ∞ ψ → HasCompactSupport ψ → tsupport ψ ⊆ Set.Ioo 0 T →
+      IsTestFunctionOn Ω φ →
+      -(∫ z in Q, v z * deriv ψ z.1 * φ z.2) =
+        ∫ z in Q, ψ z.1 * (f₀ z * φ z.2 - inner ℝ (F z) (gradient φ z.2))) ∧
   ∃ g : Fin 2 → SpaceTime → Space,
     (∀ j, MemLp (g j) 2 (volume.restrict Q)) ∧
     (∀ᵐ t ∂volume.restrict (Set.Ioo 0 T),
@@ -119,7 +126,11 @@ Sobolev traces as well as the displayed zero boundary values of representatives.
 The weak equations are tested against `ψ(t) φ(x)`, with
 `ψ ∈ C_c∞((-∞,T))`, `φ ∈ C_c∞(Ω)`. Every paired term is required to be Lebesgue
 integrable. Both equations include the initial term `cm ψ(0) ∫Ω v₀ φ`.
-There are no separate initial values or time-derivative requirements on `ui,ue`.
+As in the source's Definition 4.1, the time derivative of `v` lies in
+`L²(0,T; (H¹₀(Ω))′)`: `∂_t v = f₀ + div F` in the sense of distributions on `Q_T`,
+tested against `ψ(t) φ(x)` with `ψ ∈ C_c∞((0,T))` and `φ ∈ C_c∞(Ω)`, for some
+`f₀ ∈ L²(Q_T)` and `F ∈ L²(Q_T; ℝ³)`. There are no separate initial values or
+time-derivative requirements on `ui,ue`.
 The `C²` boundary is specified by existing regular local defining functions,
 chosen negative on the domain side. This declaration defines the solution
 predicate; it states no existence or uniqueness result.
@@ -128,7 +139,10 @@ Source: M. Bendahmane and K. H. Karlsen, "Analysis of a class of degenerate
 reaction-diffusion systems and the bidomain model of cardiac tissue", Networks
 and Heterogeneous Media 1(1) (2006), 185–218,
 https://doi.org/10.3934/nhm.2006.1.185, Section 1, equations (1)–(3), Section 3.1
-(boundary regularity), Section 3.2, conditions (22)–(26) and Remark 3.2 (`p = 2`). -/
+(boundary regularity), Section 3.2, conditions (22)–(26) and Remark 3.2 (`p = 2`), and
+Section 4, Definition 4.1 (weak solution; the source tests against
+`φⱼ ∈ L²(0,T; H¹₀(Ω))` and states `v(0) = v₀`, where the equations here are tested
+against `ψ(t) φ(x)` and carry the initial term). -/
 public def_wanted bidomain_model
     (Ω : Set Space) (T cm CM K1 Ch K2 Ch' : ℝ)
     (M : Fin 2 → SpaceTime → Tensor) (Mcal : Fin 2 → SpaceTime → Space → ℝ)
