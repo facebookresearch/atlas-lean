@@ -11,13 +11,11 @@ $$
 
 The singleton concept $\{a\}$ is a *nominal*. The last constructor is a qualified at-most restriction, with $n$ written in binary. Write $\top = \neg\bot$, $C \sqcap D = \neg(\neg C \sqcup \neg D)$, and $\forall r.C = \neg\exists r.\neg C$. Lutz, Walther and Wolter instead take conjunction and the at-most restriction as primitives and express existential and universal restrictions via the at-most restriction. The fragment ALCQI drops nominals.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [ALC concepts](../../alc-description-logic/concept.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
