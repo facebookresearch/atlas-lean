@@ -28,14 +28,15 @@ records the density assertion for three equal multiples by distinct primes.
 [`MathlibExt.NumberTheory.PrimeMultipleTripleDenseSetErdosProblem537Wanted.denseSetHasPrimeMultipleTriple_refuted`](https://www.erdosproblems.com/537)
 refutes this assertion using dense intervals of integers with separated prime factors.
 The proof first excludes multiples of close prime pairs using a finite reciprocal-sum
-estimate and dyadic bounds obtained from binomial coefficients. This gives global density
-at least `1/100`. Strong induction extracts arbitrarily large dense half intervals.
+estimate and dyadic bounds obtained from binomial coefficients. For every positive integer $N$,
+at least $N/100$ integers in $\{1,\ldots,N\}$ have this separation property. Strong induction
+extracts arbitrarily large dense half intervals.
 Coprimality of distinct primes and cross-multiplication then exclude a triple in each
 such interval. Repeated prime factors are allowed in this larger construction.
 
-Source: T. F. Bloom, Erdős Problems, Problem #537, https://www.erdosproblems.com/537 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006922 (`EP-537`), dataset ulamai/UnsolvedMath v1.8.0,
-CC BY 4.0.
+Source: T. F. Bloom, Erdős Problems, Problem #537, https://www.erdosproblems.com/537; listed as
+disproved on Erdős Problems #537 (consulted 9 December 2026). UnsolvedMath record UM-30006922
+(`EP-537`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The `aᵢ` are automatically distinct (distinct primes). The claim quantifies over all `ε > 0`, so its
 refutation needs one `ε`. Compared with the formal-conjectures statement `ErdosProblems/537.lean`
@@ -495,14 +496,20 @@ private theorem separated_dense_intervals :
   intro a ha
   exact (Finset.mem_filter.mp (Finset.mem_filter.mp ha).1).2
 
-/--
-Resolved false: Ruzsa's set of squarefree `p₁ ⋯ p_r` with `pᵢ₊₁ > 2 pᵢ` has positive density, and
-its elements in `(N/2, N)` contain no such triple: if `a₂ > a₃` then `p₂ < p₃`, `p₂ p₃ ∣ a₁` forces
-`p₃ / p₂ > 2`, while `p₃ / p₂ = a₂ / a₃ < 2`. Source: T. F. Bloom, Erdős Problems, Problem #537,
-https://www.erdosproblems.com/537 (status DISPROVED (LEAN)); resolution: I. Z. Ruzsa's construction,
-described by Erdős (argument on erdosproblems.com/537), erdosproblems.com/537: squarefree p₁ ⋯ p_r
-with p_{i+1} > 2 p_i have positive density; their elements in (N/2, N) give a counterexample,
-https://www.erdosproblems.com/537.
+/-- **Dense sets need not contain three equal prime multiples.**
+It is not the case that for every real $\varepsilon > 0$ there is $N_0$ such that for every
+$N \ge N_0$, every set $A \subseteq \{1, \dots, N\}$ with $|A| \ge \varepsilon N$ contains
+$a_1, a_2, a_3$ with $a_1 p_1 = a_2 p_2 = a_3 p_3$ for some distinct primes $p_1, p_2, p_3$.
+
+The proof uses its own construction: the integers $a$ such that any two distinct primes $p < q$
+dividing $a$ satisfy $q > 2p$ (prime powers allowed). For every positive integer $N$, at least
+$N/100$ integers in $\{1, \ldots, N\}$ have this property, and there is $\varepsilon > 0$ such
+that, for arbitrarily large $N$, at least $\varepsilon N$ of them lie in $(N/2, N]$; such
+integers in $(N/2, N]$ contain no such triple.
+
+Source: T. F. Bloom, Erdős Problems, Problem #537, https://www.erdosproblems.com/537; listed as
+disproved on Erdős Problems #537 (consulted 9 December 2026). A different counterexample,
+I. Z. Ruzsa's construction, is credited as listed in Erdős Problems #537 (as described by Erdős).
 -/
 public theorem denseSetHasPrimeMultipleTriple_refuted : ¬ denseSetHasPrimeMultipleTriple := by
   intro h
