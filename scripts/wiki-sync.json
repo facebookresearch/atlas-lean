@@ -197069,6 +197069,7 @@
 "WantedExt.Economics.ParametricSubmodelsWanted.SemiparametricDifferentialStructure": "0b24fc74bbdc30f5",
 "WantedExt.Economics.ParametricSubmodelsWanted.meanZeroL2": "b9b1bc856d301105",
 "WantedExt.Economics.ParametricSubmodelsWanted.semiparametricDifferentialStructure": "6f89e6aab5c891a4",
+"WantedExt.Economics.PoissonTechniqueMaximumWanted.poissonTechniqueMaximum_cdf": "aa898559007194d0",
 "WantedExt.Economics.PositiveHomogeneousUnbiasedEstimator.homogeneousEstimand_eq_normalShiftMoment": "aea39e5ebd28db2f",
 "WantedExt.Economics.ProductionNetworkDegreeBoundsWanted.productionNetwork_indegreeOutdegreeBounds": "6b1c2c4a3cd92521",
 "WantedExt.Economics.ShallowLakeWanted.ShallowLakeModel": "721abe46f0bd475a",
