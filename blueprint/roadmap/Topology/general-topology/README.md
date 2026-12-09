@@ -14,7 +14,7 @@ Then consider the properties of these spaces: [connectedness](connectedness/READ
 
 ### Continuum Theory
 
-[Continuum Theory](../continua-infinite-dimensional/README.md) studies compact connected spaces. Start with the [Hahn–Mazurkiewicz theorem](../continua-infinite-dimensional/hahn-mazurkiewicz.md) for the continuous images of an interval, then see [absolute retracts](../continua-infinite-dimensional/absolute-retracts/README.md) for related extension questions.
+[Continuum Theory](../continua-infinite-dimensional/README.md) studies compact connected spaces. The [Hahn–Mazurkiewicz theorem](../continua-infinite-dimensional/hahn-mazurkiewicz.md) treats the locally connected metrizable case: every nonempty compact, connected, locally connected metrizable space is a continuous image of the closed unit interval. For related extension questions, see [absolute retracts](../continua-infinite-dimensional/absolute-retracts/README.md).
 
 ### Compactness
 
@@ -22,7 +22,7 @@ For [compactness](../compactness/README.md), start with compact subsets and prod
 
 ### Polish Spaces
 
-Polish spaces are separable spaces admitting a complete metric. See [Polish subspaces](../descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/README.md) for the role of $G_\delta$ sets. For Borel sets and questions about definability, continue to [Descriptive Set Theory](../descriptive-set-theory/README.md).
+Polish spaces are separable topological spaces whose topology is induced by a complete metric. See [Polish subspaces](../descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/README.md) for the role of $G_\delta$ sets. For Borel sets and questions about definability, continue to [Descriptive Set Theory](../descriptive-set-theory/README.md).
 
 ### Sources
 
