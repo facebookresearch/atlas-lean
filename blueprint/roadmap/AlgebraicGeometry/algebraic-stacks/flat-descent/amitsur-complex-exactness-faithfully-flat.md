@@ -10,26 +10,7 @@ where $d^{-1}(m) = 1 \otimes m$ and $d^n = \sum_{j=0}^{n+1} (-1)^j (\delta_j^n \
 
 **Lemma.** If $R \to A$ is faithfully flat, then for every $R$-module $M$ the extended Amitsur cochain complex above is exact in every degree $n \ge -1$.
 
-When $R \to A$ admits an $R$-algebra section $\sigma \colon A \to R$, the map $M \to (A/R)_\bullet \otimes_R M$ is a homotopy equivalence of cosimplicial $R$-modules with contracting homotopy
-
-$$h^n(a_0 \otimes \dots \otimes a_{n+1} \otimes m) = \sigma(a_0) a_1 \otimes a_2 \otimes \dots \otimes a_{n+1} \otimes m.$$
-
-For a general faithfully flat map $R \to A$, base change along $R \to A$ produces $A \to A \otimes_R A$ with multiplication section $a \otimes a' \mapsto a a'$, and faithful flatness reflects exactness.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Cech exact](../../../RingTheory/modules/the-initial-tensor-ech-sequence-for-a-faithfully/cech-exact.md)
-- [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
-
-Proof prerequisites:
-
-- [Cech exact](../../../RingTheory/modules/the-initial-tensor-ech-sequence-for-a-faithfully/cech-exact.md)
-- [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
-- [Faithfully flat descent for algebras](../../../RingTheory/modules/bijective-tensor-product-equalizer-of-fa.md)
-
 ## Sources
 
-- The Stacks Project (commit `a04446e57ec1`), Lemma ([Tag 023L](https://stacks.math.columbia.edu/tag/023L)) and Lemma ([Tag 023M](https://stacks.math.columbia.edu/tag/023M)).
-- A. Vistoli, *Grothendieck topologies, fibered categories and descent theory*, in *Fundamental Algebraic Geometry*, Math. Surveys Monogr. 123, AMS, 2005, Lemma 4.22, p. 81.
+- The Stacks Project (commit `a04446e57ec1`), [Lemma 35.3.6 (Tag 023M)](https://stacks.math.columbia.edu/tag/023M), for all degrees, and [Lemma 35.3.5 (Tag 023L)](https://stacks.math.columbia.edu/tag/023L), for the split-map case used in the proof.
+- A. Vistoli, *Grothendieck topologies, fibered categories and descent theory*, in *Fundamental Algebraic Geometry*, Math. Surveys Monogr. 123, AMS, 2005, Lemma 4.22, for the initial exact sequence only.

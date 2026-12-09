@@ -46,10 +46,15 @@ $\delta_j^n$ inserts $1$ in position $j$, numbered from zero.
 Exactness means $D_0$ is injective and
 $\operatorname{im}D_k=\ker D_{k+1}$ for every $k\ge0$.
 
-Sources: The Stacks Project, [Tag 023L](https://stacks.math.columbia.edu/tag/023L)
-and [Tag 023M](https://stacks.math.columbia.edu/tag/023M);
-A. Vistoli, *Grothendieck topologies, fibered categories and descent theory*,
-in *Fundamental Algebraic Geometry*, AMS, 2005, Lemma 4.22, p. 81. -/
+Source: The Stacks Project (commit `a04446e57ec1`),
+[Lemma 35.3.6, Tag 023M](https://stacks.math.columbia.edu/tag/023M), for exactness in all degrees.
+
+Source: The Stacks Project (same commit),
+[Lemma 35.3.5, Tag 023L](https://stacks.math.columbia.edu/tag/023L), for the split-map case
+used in the proof.
+
+Source: A. Vistoli, *Grothendieck topologies, fibered categories and descent theory*, in
+*Fundamental Algebraic Geometry*, AMS, 2005, Lemma 4.22, for the initial exact sequence only. -/
 theorem_wanted extendedAmitsur_exact
     (R : Type u) (A M : Type v) [CommRing R] [CommRing A] [Algebra R A]
     [Module.FaithfullyFlat R A] [AddCommGroup M] [Module R M] :
