@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SignSplitPositivity
+import Domains.Biology.Dynamics.SignSplitPositivity
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
