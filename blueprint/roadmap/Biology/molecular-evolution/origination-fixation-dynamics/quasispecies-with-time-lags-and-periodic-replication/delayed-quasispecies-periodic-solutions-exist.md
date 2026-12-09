@@ -11,6 +11,7 @@ $$\dot x_1 = f_0\,\mu\,x_0(t - r_0) + f_1(1 - \xi)\,x_1(t - r_1) - x_1(t)\,\Phi(
 The simplex is $\Sigma = \{x_0 + x_1 = 1,\ x_0, x_1 > 0\}$.
 
 **Theorem.** Assume $\mu, \xi \in (0,1)$ (both mutation directions present, neither certain). If $\xi \ne 1 - \mu$, the delayed system has at least one positive $T$-periodic solution in $\Sigma$, and it satisfies
+
 $$\min\{1-\mu, \xi\} \le x_0(t) \le \max\{1-\mu, \xi\}, \qquad \min\{1-\xi, \mu\} \le x_1(t) \le \max\{1-\xi, \mu\}.$$
 
 ## Expansion

@@ -13,7 +13,9 @@ $$\partial_t u + \sigma x(1-x)\,\partial_x u = \lambda_0 f_0\big[u(x + \gamma_0(
 Write $\bar u(x) = \lim_{t\to\infty}u(x,t)$ for the large-time limit of the expected frequency.
 
 **Proposition.** (*Fair mutation*, $m_0 = 0 < m_1$.) $\bar u = 0$, and
+
 $$\frac{x\,e^{-\sigma t}}{1 - x(1-e^{-\sigma t})} \ \ge\ u(x,t) \ \ge\ \frac{x\,e^{-(\sigma + m_1f_1)t}}{1 - \frac{\sigma x}{\sigma + m_1f_1}\big(1 - e^{-(\sigma + m_1f_1)t}\big)}$$
+
 for $x \in [0,1]$, $t \ge 0$.
 
 ## Expansion
