@@ -39,7 +39,8 @@ The field-generic `Lagrange.interpolate` supplies the interpolation polynomial;
 code and its `distance_bounds` prerequisite are imported without assuming a distance bound.
 
 Sources: S. Yekhanin, “Locally Decodable Codes”, Foundations and Trends in Theoretical
-Computer Science 6(3), 2012, §2.2.1, Proposition 2.4 and its proof, with `d + 1 = q - 1`;
+Computer Science 6(3), 2012, §2.2.1, Proposition 2.4 and its proof (stated for positive `n`
+and `d`; applied here with `n = m` and `d + 1 = q - 1` to `RM_q(m, d) ⊆ RM_q(m, q - 2)`);
 S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University
 Press, 2009; V. Guruswami, A. Rudra, and M. Sudan, *Essential Coding Theory*, draft book,
 2019. -/
