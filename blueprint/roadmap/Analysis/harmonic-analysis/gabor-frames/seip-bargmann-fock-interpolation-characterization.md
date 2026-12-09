@@ -8,7 +8,7 @@ $$
 D^+(\Gamma) < 1.
 $$
 
-Together with the sampling characterization, this establishes a strict density gap at $1$: no discrete set $\Gamma \subset \mathbb{C}$ can simultaneously be a set of sampling and a set of interpolation for $\mathcal{F}^2(\mathbb{C})$, recovering from complex analysis the impossibility of any Gaussian Gabor Riesz basis for $L^2(\mathbb{R})$ (even for irregular node sets).
+Together with the sampling characterization: no discrete set $\Gamma \subset \mathbb{C}$ is both a set of sampling and a set of interpolation for $\mathcal{F}^2(\mathbb{C})$ (Seip, Lemma 2.1).
 
 ## Expansion
 
