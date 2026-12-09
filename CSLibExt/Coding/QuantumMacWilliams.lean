@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Coding.QuantumCodeDistance
-public import MathlibExt.Quantum.PauliExpansion
+public import CSLibExt.QuantumInformation.PauliExpansion
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.BigOperators.Ring.Finset
 

@@ -9,7 +9,7 @@ module
 
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Data.Set.Finite.Basic
-public import MathlibExt.Robotics.Hybrid.DwellDivergence
+public import CSLibExt.Robotics.Hybrid.DwellDivergence
 public import PhyslibExt.Mechanics.PowerPorts
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination

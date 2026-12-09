@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Complexity/ShannonHardFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4aa20156e0fc9dc26c4e8520e370efb8447e73d7c1ae0a76a2ac148f8321d2f6", "rationale": "Update imports for modules moved from MathlibExt to CSLibExt (Part of #5426)"}
+  ]
+}

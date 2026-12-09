@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Geometry.AlgebraicDecisionTree
-public import MathlibExt.Algorithms.DominatedIntervalFilter
+public import CSLibExt.Bioinformatics.Filtering.DominatedIntervalFilter
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Logic.Equiv.Fin.Basic

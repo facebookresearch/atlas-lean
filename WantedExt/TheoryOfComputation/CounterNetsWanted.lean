@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.DFA
-public import MathlibExt.TheoryOfComputation.CounterNets
+public import CSLibExt.TheoryOfComputation.CounterNets
 
 /-!
 # Counter nets

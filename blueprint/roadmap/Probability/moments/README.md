@@ -25,6 +25,5 @@ Means, variances and covariances, among them the variance of a sum and Chebyshev
 - [Sensitivity and uncertainty propagation: covariance of a linear map](sensitivity-and-uncertainty-propagation-covarian/README.md)
 - [Variance and skewness of log(1 + X)](variance-and-skewness-of-log-1-x/README.md)
 - [Finite conditioning cells: tower property and total variance](finite-conditioning-cells-tower-property-and-tot/README.md)
-- [EXP3 loss estimator](exp3-loss-estimator/README.md)
 - [Functional ANOVA decomposition](functional-anova-decomposition.md)
 - [Pick-freeze identity for Sobol' indices](pick-freeze-identity-for-sobol-indices.md)

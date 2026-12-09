@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Nat.Log
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
-public import MathlibExt.ComputerScience.BoundedDifferencesMoment
+public import CSLibExt.ComputerScience.BoundedDifferencesMoment
 public import MathlibExt.Probability.Concentration.McDiarmidPi
 
 @[expose] public section

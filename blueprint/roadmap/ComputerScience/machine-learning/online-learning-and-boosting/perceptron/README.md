@@ -25,3 +25,4 @@
 ## Capacity of linear threshold functions
 
 - [Cover's function-counting theorem](covers-function-counting-theorem.md)
+- [Perceptron mistake bound](perceptron-mistake-bound.md)

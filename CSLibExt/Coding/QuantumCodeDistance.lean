@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Coding.CSSCode
-public import MathlibExt.QuantumInformation.Finite.KnillLaflamme
+public import CSLibExt.QuantumInformation.KnillLaflamme
 public import Mathlib.InformationTheory.Hamming
 
 /-!

@@ -12,7 +12,7 @@ public import Batteries.Util.ProofWanted
 public import WantedExt.NumberTheory.ReverseMinkowskiWanted
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-public import MathlibExt.ComputerScience.DiscreteGaussian
+public import CSLibExt.Crypto.PublicKey.DiscreteGaussian
 
 @[expose] public section
 

@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import CSLibExt.MachineLearning.Bandit.ObliviousAdversarialLossForm
 import CSLibExt.MachineLearning.Hedge
-import MathlibExt.Probability.EXP3
+import CSLibExt.MachineLearning.Bandit.EXP3
 
 /-!
 # Regret of Exp3 for adversarial bandits

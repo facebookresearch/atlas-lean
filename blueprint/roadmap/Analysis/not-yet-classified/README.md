@@ -296,7 +296,6 @@ Topics added since this subject's fields were last revised.
 - [Max Product Overlaps](is-greatest-norm-inner-sq-mul-norm-inner.md)
 - [Weighted Parallelogram](mul-norm-add-sq-add-mul-norm-sq-ge.md)
 - [Projection Product Lower Bound](neg-one-div-eight-le-re-inner-comp-proje.md)
-- [Perceptron mistake bound](perceptron-mistake-bound.md)
 - [Finite Max](has-deriv-at-zero-of-eq-max.md)
 - [Gram Equivalence](exists-apply-eq-of-inner-eq.md)
 - [Scaled Isometry Best Approx](best-approx-of-inner-map-map-eq-smul.md)

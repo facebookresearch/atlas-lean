@@ -12,7 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Idempotent
 public import Mathlib.Algebra.Group.WithOne.Defs
 public import Mathlib.Basic.Finite.Defs
-public import MathlibExt.TheoryOfComputation.GreensRelations
+public import CSLibExt.TheoryOfComputation.GreensRelations
 
 /-!
 # Green's relations and `𝒥`-trivial monoids

@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
-public import MathlibExt.Computability.CommunicationComplexity.RectangleDAG
+public import CSLibExt.Complexity.CommunicationComplexity.RectangleDAG
 
 @[expose] public section
 

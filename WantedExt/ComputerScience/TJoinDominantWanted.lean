@@ -14,4 +14,4 @@ public import MathlibExt.Combinatorics.Optimization.ConstrainedForest
 public import Mathlib.Data.Multiset.Fintype
 public import Mathlib.Algebra.BigOperators.Ring.Nat
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import MathlibExt.ComputerScience.TJoinDominant
+public import CSLibExt.ComputerScience.TJoinDominant

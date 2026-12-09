@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Quantum.Shor.OutcomeBound
-public import MathlibExt.QuantumInformation.Finite.QuantumFourierTransformDFT
+public import CSLibExt.Algorithms.Quantum.QuantumFourierTransformDFT
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic.NormNum
 

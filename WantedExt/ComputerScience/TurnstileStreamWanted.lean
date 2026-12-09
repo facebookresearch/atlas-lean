@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Probability.Streaming.Algorithm
-public import MathlibExt.Probability.Streaming.AMSSketch
+public import CSLibExt.Algorithms.Streaming.Algorithm
+public import CSLibExt.Algorithms.Streaming.AMSSketch
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Finset.Dedup
 public import Mathlib.Data.Matrix.Mul

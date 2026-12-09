@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import PhyslibExt.QuantumInfo.Channels
-public import MathlibExt.Quantum.PauliExpansion
+public import CSLibExt.QuantumInformation.PauliExpansion
 public import MathlibExt.Analysis.CStarAlgebra.CompletelyPositiveMap.Kraus
 
 /-!

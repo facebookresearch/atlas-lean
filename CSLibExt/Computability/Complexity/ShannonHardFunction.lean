@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.Computability.Complexity.Classes
 import CSLibExt.Computability.Complexity.ACGateBridge
-import MathlibExt.Complexity.ShannonCounting
+import CSLibExt.Complexity.ShannonCounting
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!

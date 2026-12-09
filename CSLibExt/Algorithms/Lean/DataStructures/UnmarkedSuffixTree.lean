@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.ComputerScience.SuffixTrie
+public import CSLibExt.ComputerScience.SuffixTrie
 public import Mathlib.Computability.NFA
 public import Mathlib.Data.List.Infix
 

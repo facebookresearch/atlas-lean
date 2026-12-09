@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.Databases.BagRelationalAlgebra
 public import Mathlib.Data.Finsupp.Weight
-public import MathlibExt.Probability.Streaming.AMSSketch
+public import CSLibExt.Algorithms.Streaming.AMSSketch
 
 /-!
 # Join sizes and shared-sign sketches

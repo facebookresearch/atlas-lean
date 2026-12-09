@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Coding.CSSCode
 public import CSLibExt.Coding.CliffordGroup
-public import MathlibExt.Quantum.PauliExpansion
+public import CSLibExt.QuantumInformation.PauliExpansion
 public import Mathlib.Analysis.Complex.Trigonometric
 
 @[expose] public section

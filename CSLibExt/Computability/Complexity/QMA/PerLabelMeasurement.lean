@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.Computability.Complexity.QuantumGates.PauliBasisChange
 public import CSLibExt.Computability.Complexity.QuantumGates.GateAction
-public import MathlibExt.Quantum.PauliExpansion
+public import CSLibExt.QuantumInformation.PauliExpansion
 import CSLibExt.Computability.Complexity.QMA.BlockEigenbasis
 import Mathlib.LinearAlgebra.Matrix.Defs
 import Mathlib.LinearAlgebra.Matrix.ConjTranspose
