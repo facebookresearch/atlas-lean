@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.MendelianRandomization
-public import Mathlib.MeasureTheory.Function.UniformIntegrable
 public import Mathlib.Probability.IdentDistrib
 public import MathlibExt.Probability.Statistics.CochranQ
 
@@ -47,42 +46,22 @@ noncomputable def slopeSample {Ω : Type*} (γ α εX εY : ℕ → Ω → ℝ) 
     (n : ℕ) (ω : Ω) : ℝ :=
   eggerSlope (fun _ => 1) (exposureSample γ εX n ω) (outcomeSample γ α εY β n ω)
 
-/-- The unweighted MR-Egger intercept (`eggerIntercept` with unit weights): the mean of the first
-`n + 4` SNP–outcome estimates minus `slopeSample` times the mean of the SNP–exposure estimates. -/
-noncomputable def interceptSample {Ω : Type*} (γ α εX εY : ℕ → Ω → ℝ) (β : ℝ)
-    (n : ℕ) (ω : Ω) : ℝ :=
-  eggerIntercept (fun _ => 1) (exposureSample γ εX n ω) (outcomeSample γ α εY β n ω)
+/-- **MR-Egger regression dilution.** A precise large-variant, homoskedastic instance of
+Bowden et al. (2016): instrument tuples are independent and identically distributed, oriented true
+strengths are positive with positive finite variance, pleiotropic effects are square integrable
+and satisfy InSIDE, and independent Gaussian exposure and outcome errors, with positive standard
+deviations `σX` and `σY`, come from non-overlapping samples. Conditional on the true associations,
+the estimates have laws `N(γ_j, σX²)` and `N(α_j + β γ_j, σY²)`. NOME corresponds to `σX = 0`;
+here `σX > 0`. Independent identically distributed variants and common standard errors specify
+the instance, and each sample has `n + 4` variants.
 
-/-- `i2GX` of the first `n + 4` SNP–exposure estimates `exposureSample`, all with the common
-standard error `σX`. -/
-noncomputable def i2Sample {Ω : Type*} (γ εX : ℕ → Ω → ℝ) (σX : ℝ≥0)
-    (n : ℕ) (ω : Ω) : ℝ :=
-  i2GX (exposureSample γ εX n ω) (fun _ => σX)
-
-/-- **MR-Egger regression dilution and the exposure `I²` diagnostic.** A precise large-variant,
-homoskedastic instance of Bowden et al. (2016): instrument tuples are independent and identically
-distributed, oriented true strengths are positive with positive finite variance, pleiotropic
-effects are square integrable and satisfy InSIDE, and independent Gaussian exposure and outcome
-errors come from non-overlapping samples. Conditional on the true associations, the estimates
-have laws `N(γ_j, σX²)` and `N(α_j + β γ_j, σY²)`. NOME corresponds to `σX = 0`; here `σX > 0`.
-
-Writing `D = Var(γ) / (Var(γ) + σX²)`, the unweighted slope tends to `β D`, and `I²_GX` tends to
-`D`. Uniform integrability is an additional analytic hypothesis for convergence of expectations;
-the page's approximate finite-sample expectation formula is represented by these limits.
-Independent identically distributed variants and common standard errors specify the instance,
-and `n + 4` avoids the smallest samples in which inverse heterogeneity can lack a first moment.
-The intercept tends to `E[α] + β (1 - D) E[γ]`; with balanced pleiotropy and `β > 0`, any
-intercept test with a positive critical threshold tending to zero rejects with probability
-tending to one. This states the bias mechanism behind inflated directional-pleiotropy type I
-error. For a fixed positive, nonconstant exposure design, homoskedastic outcome errors give
-negative slope–intercept covariance `-mean(exposure) * Var(slope)`; these explicit design
-conditions make the covariance assertion meaningful.
-
-`D = 0.9` gives 10% relative attenuation. The paper compares this diagnostic threshold with
-`F = 10` for conventional IV analysis. Individual first-order `F_j = γhat_j² / σXj²` can be
-arbitrarily large while the observed `I²_GX` is zero, even with strengths differing by at most
-2. The weighted MR-Egger variant uses the appendix's adapted diagnostic; the limits here concern
-the unweighted analysis.
+Writing `D = Var(γ) / (Var(γ) + σX²)`, the observed exposure has variance `Var(γ) + σX²`, so
+`0 < D < 1` and `|β D| ≤ |β|`, and the unweighted MR-Egger slope tends in measure to `β D`. For a
+fixed positive, nonconstant exposure design, homoskedastic outcome errors give negative
+slope–intercept covariance `-mean(exposure) * Var(slope)`. `D = 0.9` gives 10% relative
+attenuation. For every bound `B` there are three positive strengths, each with inverse-variance
+weight above `B` and pairwise within 2, whose Cochran's `Q` with unit standard errors is 2 and
+whose `I²_GX` is 0.
 
 Source: J. Bowden, F. Del Greco M, C. Minelli, G. Davey Smith, N. A. Sheehan and J. R. Thompson,
 “Assessing the suitability of summary data for two-sample Mendelian randomization analyses
@@ -103,28 +82,12 @@ public theorem_wanted tendsto_eggerSlope_i2GX {Ω : Type*} [MeasurableSpace Ω]
     (herrors : IndepFun (fun ω => (γ 0 ω, α 0 ω)) (fun ω => (εX 0 ω, εY 0 ω)) μ)
     (hnonoverlap : IndepFun (εX 0) (εY 0) μ)
     (hXlaw : HasLaw (εX 0) (gaussianReal 0 (σX ^ 2)) μ)
-    (hYlaw : HasLaw (εY 0) (gaussianReal 0 (σY ^ 2)) μ)
-    (hUI : UniformIntegrable (slopeSample γ α εX εY β) 1 μ)
-    (hUIi2 : UniformIntegrable (i2Sample γ εX σX) 1 μ) :
+    (hYlaw : HasLaw (εY 0) (gaussianReal 0 (σY ^ 2)) μ) :
     let D := Var[γ 0; μ] / (Var[γ 0; μ] + (σX : ℝ) ^ 2)
     Var[fun ω => γ 0 ω + εX 0 ω; μ] = Var[γ 0; μ] + (σX : ℝ) ^ 2 ∧
     D = Var[γ 0; μ] / Var[fun ω => γ 0 ω + εX 0 ω; μ] ∧
     0 < D ∧ D < 1 ∧ |β * D| ≤ |β| ∧
     TendstoInMeasure μ (slopeSample γ α εX εY β) atTop (fun _ => β * D) ∧
-    Tendsto (fun n => ∫ ω, slopeSample γ α εX εY β n ω ∂μ) atTop (𝓝 (β * D)) ∧
-    TendstoInMeasure μ (i2Sample γ εX σX) atTop (fun _ => D) ∧
-    Tendsto (fun n => ∫ ω, i2Sample γ εX σX n ω ∂μ) atTop (𝓝 D) ∧
-    TendstoInMeasure μ (fun n ω => slopeSample γ α εX εY β n ω -
-      β * i2Sample γ εX σX n ω) atTop (fun _ => 0) ∧
-    Tendsto (fun n => (∫ ω, slopeSample γ α εX εY β n ω ∂μ) -
-      β * ∫ ω, i2Sample γ εX σX n ω ∂μ) atTop (𝓝 0) ∧
-    TendstoInMeasure μ (interceptSample γ α εX εY β) atTop
-      (fun _ => (∫ ω, α 0 ω ∂μ) + β * (1 - D) * ∫ ω, γ 0 ω ∂μ) ∧
-    (0 < β → (∫ ω, α 0 ω ∂μ) = 0 →
-      0 < β * (1 - D) * (∫ ω, γ 0 ω ∂μ) ∧
-      ∀ c : ℕ → ℝ, (∀ n, 0 < c n) → Tendsto c atTop (𝓝 0) →
-        Tendsto (fun n => μ.real {ω | c n < |interceptSample γ α εX εY β n ω|})
-          atTop (𝓝 1)) ∧
     (∀ n (x : Fin (n + 4) → ℝ), (∀ j, 0 < x j) →
       0 < weightedCov (fun _ => 1) x x →
       let b := fun ω => eggerSlope (fun _ => 1) x (fun j => εY j ω)
