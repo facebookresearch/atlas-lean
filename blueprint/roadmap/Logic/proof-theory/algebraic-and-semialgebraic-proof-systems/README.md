@@ -6,6 +6,7 @@ Proof systems that reason with polynomial equations and inequalities, from the I
 - [Polynomial Calculus Lower Bounds](polynomial-calculus-lower-bounds/README.md)
 - [Semialgebraic Proof Systems](semialgebraic-proof-systems/README.md)
 - [Sum-of-Squares Average-Case Lower Bounds](sum-of-squares-average-case-lower-bounds/README.md)
+- [Sums-of-Squares and Lovász–Schrijver proof systems](sos-and-lovasz-schrijver-proof-systems/README.md)
 
 - [Nullstellensatz proof system](nullstellensatz-proof-system.md)
 - [Polynomial calculus](polynomial-calculus.md)
@@ -34,4 +35,10 @@ Proof systems that reason with polynomial equations and inequalities, from the I
 - [Nonempty nullstellensatz Refutation iff](nonempty-nullstellensatz-refutation-iff.md)
 - [Exists satisfies comp label iff](exists-satisfies-comp-label-iff.md)
 - [Nonempty nullstellensatz Refutation iff not cnf Sat](nonempty-nullstellensatz-refutation-iff-2.md)
+- [Is SOSBounded](is-sosbounded.md)
+- [Degree-`d` SoS derivation in multiplier-bound form](multiplier-bound-derivation.md)
+- [Degree-`d` SoS refutation in multiplier-bound form](multiplier-bound-refutation.md)
+- [Mixed derivation in multiplier-bound form](multiplier-bound-mixed-derivation.md)
+- [Sos Certificate Model](sos-certificate-model.md)
+- [Multiplier-bound and product-bound SoS certificates agree](sos-certificate-model-holds.md)
 - [Sum-of-squares certificate of nonnegativity](sum-of-squares-certificate-of-nonnegativity.md)

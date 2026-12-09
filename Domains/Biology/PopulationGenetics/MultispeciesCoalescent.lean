@@ -761,6 +761,13 @@ theorem drG_lt_drH (x : ℝ) {y : ℝ} (hy : 0 < y) : drG x y < drH x y := by
   rw [h1]
   nlinarith
 
+/-- If `f - g = (D - exp (-y) * N) / C` with `C, D, N > 0`, then `f < g` if and only if
+`y < log (N / D)`. -/
+private theorem lt_iff_lt_log_of_sub_eq {f g y C D N : ℝ} (hC : 0 < C) (hD : 0 < D) (hN : 0 < N)
+    (h : f - g = (D - Real.exp (-y) * N) / C) : f < g ↔ y < Real.log (N / D) := by
+  rw [← sub_neg, h, div_lt_iff₀ hC, zero_mul, sub_neg, Real.lt_log_iff_exp_lt (div_pos hN hD),
+    lt_div_iff₀ hD, Real.exp_neg, ← div_eq_inv_mul, lt_div_iff₀ (Real.exp_pos y), mul_comm D]
+
 /-- **The boundary `a(x)` of the anomaly zone** (Degnan & Rosenberg 2006): for a deeper
 internal branch `x > 0`, the symmetric gene tree `((A, B), (C, D))` is more probable than the
 matching gene tree, `f(x, y) < h(x, y)`, if and only if `y < a(x)`. -/
@@ -768,15 +775,8 @@ theorem drF_lt_drH_iff {x : ℝ} (hx : 0 < x) (y : ℝ) : drF x y < drH x y ↔ 
   have hx' : 0 ≤ x := hx.le
   have hE : 1 ≤ Real.exp x := by simpa using Real.exp_le_exp.mpr hx'
   set E := Real.exp x with hEdef
-  have e1 : Real.exp (-x) = E⁻¹ := Real.exp_neg x
-  have e2 : Real.exp (-(x + y)) = E⁻¹ * Real.exp (-y) := by rw [neg_add, Real.exp_add, e1]
   have e5 : Real.exp (3 * x) = E ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
   have e4 : Real.exp (2 * x) = E ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
-  have e3 : Real.exp (-(3 * x + y)) = (E ^ 3)⁻¹ * Real.exp (-y) := by
-    rw [neg_add, Real.exp_add, Real.exp_neg, e5]
-  have ey : Real.exp y = (Real.exp (-y))⁻¹ := by rw [Real.exp_neg, inv_inv]
-  have hS : 0 < Real.exp (-y) := Real.exp_pos _
-  set S := Real.exp (-y)
   have hE0 : 0 < E := by linarith
   have hE1 : 1 < E := by simpa [hEdef] using Real.exp_lt_exp.mpr hx
   have hEE : 0 < E ^ 3 - E ^ 2 := by
@@ -788,15 +788,13 @@ theorem drF_lt_drH_iff {x : ℝ} (hx : 0 < x) (y : ℝ) : drF x y < drH x y ↔ 
     field_simp
     ring
   have key : drF x y - drH x y =
-      (18 * (E ^ 3 - E ^ 2) - S * (12 * E ^ 3 - 9 * E ^ 2 - 2)) / (18 * E ^ 3) := by
-    unfold drF drH
-    rw [e1, e2, e3]
+      (18 * (E ^ 3 - E ^ 2) - Real.exp (-y) * (12 * E ^ 3 - 9 * E ^ 2 - 2)) / (18 * E ^ 3) := by
+    simp only [drF, drH, neg_add, Real.exp_add, Real.exp_neg x, Real.exp_neg (3 * x), e5, ← hEdef]
     field_simp
     ring
   unfold anomalyA
-  rw [e4, e5, hA, Real.lt_log_iff_exp_lt (by positivity), ey, ← sub_neg, key,
-    div_lt_iff₀ (by positivity), zero_mul, inv_eq_one_div, div_lt_div_iff₀ hS (by positivity)]
-  constructor <;> intro h <;> nlinarith
+  rw [e4, e5, hA]
+  exact lt_iff_lt_log_of_sub_eq (by positivity) (by positivity) hN key
 
 /-- Degnan & Rosenberg (2006): for `x ≥ 0`, the gene tree `((A, C), (B, D))` (equivalently
 `((A, D), (B, C))`) is more probable than the matching gene tree, `f(x, y) < g(x, y)`, if and
@@ -805,15 +803,8 @@ theorem drF_lt_drG_iff {x : ℝ} (hx : 0 ≤ x) (y : ℝ) : drF x y < drG x y �
   have hx' : 0 ≤ x := hx
   have hE : 1 ≤ Real.exp x := by simpa using Real.exp_le_exp.mpr hx'
   set E := Real.exp x with hEdef
-  have e1 : Real.exp (-x) = E⁻¹ := Real.exp_neg x
-  have e2 : Real.exp (-(x + y)) = E⁻¹ * Real.exp (-y) := by rw [neg_add, Real.exp_add, e1]
   have e5 : Real.exp (3 * x) = E ^ 3 := by rw [← Real.exp_nat_mul]; norm_num
   have e4 : Real.exp (2 * x) = E ^ 2 := by rw [← Real.exp_nat_mul]; norm_num
-  have e3 : Real.exp (-(3 * x + y)) = (E ^ 3)⁻¹ * Real.exp (-y) := by
-    rw [neg_add, Real.exp_add, Real.exp_neg, e5]
-  have ey : Real.exp y = (Real.exp (-y))⁻¹ := by rw [Real.exp_neg, inv_inv]
-  have hS : 0 < Real.exp (-y) := Real.exp_pos _
-  set S := Real.exp (-y)
   have hE0 : 0 < E := by linarith
   have hD : 0 < 18 * E ^ 3 - 12 * E ^ 2 := by nlinarith
   have hD' : 0 < 6 * (3 * E ^ 3 - 2 * E ^ 2) := by nlinarith
@@ -823,15 +814,13 @@ theorem drF_lt_drG_iff {x : ℝ} (hx : 0 ≤ x) (y : ℝ) : drF x y < drG x y �
     rw [div_add_div _ _ (by norm_num) hD'.ne', div_eq_div_iff (by positivity) hD.ne']
     ring
   have key : drF x y - drG x y =
-      (18 * E ^ 3 - 12 * E ^ 2 - S * (12 * E ^ 3 - 3 * E ^ 2 - 2)) / (18 * E ^ 3) := by
-    unfold drF drG
-    rw [e1, e2, e3]
+      (18 * E ^ 3 - 12 * E ^ 2 - Real.exp (-y) * (12 * E ^ 3 - 3 * E ^ 2 - 2)) / (18 * E ^ 3) := by
+    simp only [drF, drG, neg_add, Real.exp_add, Real.exp_neg x, Real.exp_neg (3 * x), e5, ← hEdef]
     field_simp
     ring
   unfold anomalyB
-  rw [e4, e5, hB, Real.lt_log_iff_exp_lt (by positivity), ey, ← sub_neg, key,
-    div_lt_iff₀ (by positivity), zero_mul, inv_eq_one_div, div_lt_div_iff₀ hS (by positivity)]
-  constructor <;> intro h <;> nlinarith
+  rw [e4, e5, hB]
+  exact lt_iff_lt_log_of_sub_eq (by positivity) hD hN key
 
 /-- `b(0) = log (7/6)` (Degnan & Rosenberg 2006): if `y ≥ log (7/6)`, then `y ≥ b(x)` for every
 `x ≥ 0` (`anomalyB_le_anomalyB_zero`). -/

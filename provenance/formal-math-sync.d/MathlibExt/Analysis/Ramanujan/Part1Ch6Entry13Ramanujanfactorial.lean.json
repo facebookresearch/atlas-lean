@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Ramanujan/Part1Ch6Entry13Ramanujanfactorial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ab20fe2a80a5e8597acbaa3bf96dd5699876433bc64ba083b7ea9b6473a0e20a", "rationale": "Record the ATLAS-side changes already merged in a795867a1b8c20598f67e3949f71177acbac4bfd (Restate Ramanujan docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: whitespace that linter.style.whitespace asks for. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "9eb8d95287d68ea211e88a42a4872bb626c9ccfa9e957d219f42b4862470be9e"}
+  ]
+}

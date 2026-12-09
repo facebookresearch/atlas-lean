@@ -495,11 +495,12 @@ private theorem Balanced.r_eq_one (s : Balanced) (i : ℕ) : s.r i = 1 := by
   constructor <;> linarith
 
 /--
-**No non-exponential solution of the Rényi–Vincze conditions.** There are no function
-$f : \mathbb{C} \to \mathbb{C}$ and real numbers $a_0, a_1, a_2, \dots$ such that $f$ is not the
-function $z \mapsto c\,e^z$ for any real $c > 0$; $a_n \ge 0$ for every $n$; $a_n \ne 0$ for
-infinitely many $n$; for every $z \in \mathbb{C}$ the series $\sum_{n \ge 0} a_n z^n$ has sum
-$f(z)$; $f$ is entire; and either $\int_0^\infty a_n x^n / f(x)\,dx = 1$ for every $n \ge 0$, or
+**Negation of a non-exponential Rényi–Vincze solution (Hayman Problem 2.32), as a statement.** There
+are no function $f : \mathbb{C} \to \mathbb{C}$ and real numbers $a_0, a_1, a_2, \dots$ such that
+$f$ is not the function $z \mapsto c\,e^z$ for any real $c > 0$; $a_n \ge 0$ for every $n$;
+$a_n \ne 0$ for infinitely many $n$; for every $z \in \mathbb{C}$ the series
+$\sum_{n \ge 0} a_n z^n$ has sum $f(z)$; $f$ is entire; and either
+$\int_0^\infty a_n x^n / f(x)\,dx = 1$ for every $n \ge 0$, or
 $\int_0^\infty f(\rho x) / f(x)\,dx = 1/(1-\rho)$ for every real $\rho$ with $0 < \rho < 1$.
 
 Miles and Williamson (J. London Math. Soc. (2) 33 (1986) 110-116) proved that a transcendental
