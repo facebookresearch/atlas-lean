@@ -4,7 +4,7 @@ The statement that some finite von Neumann algebra $(M, \tau)$ with faithful nor
 
 By Kirchberg's theorem, as Fritz (Appendix D) and Junge et al. (Section 3) state it, this statement is equivalent to $C^*(\mathbb{F}_2) \otimes_{\min} C^*(\mathbb{F}_2) \neq C^*(\mathbb{F}_2) \otimes_{\max} C^*(\mathbb{F}_2)$, the negation of [Kirchberg's conjecture](kirchbergs-qwep-conjecture.md). By Fritz (Theorem 4.1), it follows from $\overline{\mathcal{Q}_{\otimes}(\Gamma)} \neq \mathcal{Q}_c(\Gamma)$ for some bipartite Bell scenario $\Gamma$, a negative answer to [Tsirelson's problem](tsirelsons-problem-closure-version.md).
 
-As of 8 December 2026, the negation of the Connes embedding conjecture holds: it follows from MIP* = RE (Ji, Natarajan, Vidick, Wright and Yuen; see Sources), which states this consequence (p. 6), by Fritz (Theorem 4.1, p. 17) and the equivalence of the QWEP conjecture with the Connes embedding conjecture (Fritz, p. 8, crediting Kirchberg; Ozawa, Theorem 1.1).
+Ji, Natarajan, Vidick, Wright and Yuen (arXiv:2001.04383v4, 16 October 2026; see Sources) write that, by an implication of Fritz and Junge et al., their result shows that Connes' embedding problem is false (p. 6), which is this statement. The deduction runs through Fritz (Theorem 4.1, p. 17) and the equivalence of the QWEP conjecture with the Connes embedding conjecture (Fritz, p. 8, crediting Kirchberg; Ozawa, Theorem 1.1).
 
 ## Remarks
 
