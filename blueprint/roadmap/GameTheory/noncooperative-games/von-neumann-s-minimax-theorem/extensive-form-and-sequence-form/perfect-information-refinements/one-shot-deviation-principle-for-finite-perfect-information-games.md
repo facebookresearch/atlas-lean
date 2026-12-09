@@ -1,12 +1,10 @@
 # One-shot deviation principle for finite perfect-information games
 
-A pure profile of a finite perfect-information game without chance nodes is a subgame-perfect equilibrium if and only if at every decision node $u$ of every player $i$, the choice prescribed at $u$ maximizes player $i$'s payoff among all choices at $u$, assuming the profile is followed in every subtree below $u$.
+A pure profile of a finite perfect-information game tree without chance nodes is a subgame-perfect equilibrium if and only if at every decision node the prescribed action maximizes the mover's payoff among all actions there, assuming the profile is followed in every subtree below. Finiteness means finite depth with finitely many actions at each node; no hypothesis on the set of players is needed.
 
-## Proof sketch
+## Expansion
 
-Necessity is immediate. For sufficiency argue by induction on the height of subtrees: any profitable deviation in a subtree can be shortened to its topmost deviating node, because below it the profile is already optimal.
-
-## Depends on
+Related reading (finitely many players; chance nodes allowed):
 
 - [Subgame-perfect equilibrium of a perfect-information game](subgame-perfect-equilibrium-of-a-perfect-information-game.md)
 

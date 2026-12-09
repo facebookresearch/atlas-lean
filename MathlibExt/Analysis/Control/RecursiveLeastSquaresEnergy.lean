@@ -49,6 +49,11 @@ open Matrix MeasureTheory Filter
 open scoped Topology ProbabilityTheory
 namespace MathlibExt.Analysis.Control.RecursiveLeastSquares
 section
+/-- For a positive definite real matrix `R`, the quadratic form `φᵀ R⁻¹ φ` is nonnegative. -/
+private theorem dotProduct_inv_mulVec_nonneg {d : ℕ} {R : Matrix (Fin d) (Fin d) ℝ}
+    (hR : R.PosDef) (φ : Fin d → ℝ) : 0 ≤ φ ⬝ᵥ (R⁻¹ *ᵥ φ) := by
+  simpa only [star_trivial] using hR.inv.posSemidef.dotProduct_mulVec_nonneg φ
+
 private theorem energy_step {d : ℕ} {R P : Matrix (Fin d) (Fin d) ℝ}
     (hR : R.PosDef) (hRP : R * P = 1) (φ e : Fin d → ℝ) (w : ℝ) :
     let q := φ ⬝ᵥ (P *ᵥ φ)
@@ -65,9 +70,7 @@ private theorem energy_step {d : ℕ} {R P : Matrix (Fin d) (Fin d) ℝ}
     simpa only [star_trivial, hx, dotProduct_comm e φ, ← hu_def] using
       hR.isHermitian.star_dotProduct_mulVec_comm x e
   have hq : 0 ≤ q := by
-    have hP : P = R⁻¹ := (inv_eq_right_inv hRP).symm
-    simpa only [hq_def, hx_def, hP, star_trivial] using
-      hR.inv.posSemidef.dotProduct_mulVec_nonneg φ
+    simpa only [hq_def, hx_def, ← inv_eq_right_inv hRP] using dotProduct_inv_mulVec_nonneg hR φ
   have hden : 1 + q ≠ 0 := by positivity
   simp only [add_mulVec, mulVec_add, mulVec_smul, vecMulVec_mulVec, op_smul_eq_smul,
     dotProduct_add, add_dotProduct, dotProduct_smul, smul_dotProduct, smul_eq_mul, hx, he,
@@ -418,11 +421,15 @@ private theorem ae_tendsto_normalized_sum {Ω : Type*} {m₀ : MeasurableSpace �
     have hh := Real.rpow_lt_rpow (by norm_num : (0 : ℝ) ≤ 1) h (show 0 < p by linarith)
     rw [Real.one_rpow] at hh
     exact hh.not_ge ((hDp M k ω).trans (ha_ratio k ω))
-  have hDp_meas M k : Measurable[ℱ k] (fun ω => |D M k ω| ^ p) := by
-    let : MeasurableSpace Ω := ℱ k
-    have hd : Measurable (D M k) := hD M k
-    exact (Real.continuous_rpow_const (show 0 ≤ p by linarith)).measurable.comp
-      (by simpa only [Real.norm_eq_abs] using hd.norm)
+  have hDp_meas M k : Measurable[ℱ k] (fun ω => |D M k ω| ^ p) :=
+    (continuous_abs.measurable.comp (hD M k)).pow_const p
+  have hDp_mul M k {f : Ω → ℝ} (hf : Integrable f μ) :
+      Integrable (fun ω => |D M k ω| ^ p * f ω) μ := by
+    refine hf.bdd_mul (c := 1) ((hDp_meas M k).mono (ℱ.le k) le_rfl).aestronglyMeasurable ?_
+    exact ae_of_all _ fun ω => by
+      change ‖|D M k ω| ^ p‖ ≤ 1
+      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
+      exact (hDp M k ω).trans (ha_ratio k ω)
   let X (M : ℕ) k ω := D M k ω * U k ω
   have hX M k : Measurable[ℱ (k + 1)] (X M k) :=
     ((hD M k).mono (ℱ.mono (Nat.le_succ k)) le_rfl).mul (hU k)
@@ -433,19 +440,10 @@ private theorem ae_tendsto_normalized_sum {Ω : Type*} {m₀ : MeasurableSpace �
     simp only [X, H, abs_mul, Real.mul_rpow (abs_nonneg _) (abs_nonneg _)]
   have hXpi M k : Integrable (fun ω => |X M k ω| ^ p) μ := by
     rw [hpow_eq]
-    refine (hi k).bdd_mul (c := 1) ((hDp_meas M k).mono (ℱ.le k) le_rfl).aestronglyMeasurable ?_
-    exact ae_of_all _ fun ω => by
-      change ‖|D M k ω| ^ p‖ ≤ 1
-      rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
-      exact (hDp M k ω).trans (ha_ratio k ω)
+    exact hDp_mul M k (hi k)
   have hbudget M n : (∑ k ∈ Finset.range n, ∫ ω, |X M k ω| ^ p ∂μ) ≤ (M : ℝ) * (p-1)⁻¹ := by
-    have hint k : Integrable (fun ω => |D M k ω| ^ p * μ[H k | ℱ k] ω) μ := by
-      refine (integrable_condExp (f := H k) (m := ℱ k)).bdd_mul (c := 1)
-        ((hDp_meas M k).mono (ℱ.le k) le_rfl).aestronglyMeasurable ?_
-      exact ae_of_all _ fun ω => by
-        change ‖|D M k ω| ^ p‖ ≤ 1
-        rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
-        exact (hDp M k ω).trans (ha_ratio k ω)
+    have hint k : Integrable (fun ω => |D M k ω| ^ p * μ[H k | ℱ k] ω) μ :=
+      hDp_mul M k integrable_condExp
     have hpull k : (∫ ω, |X M k ω| ^ p ∂μ) = ∫ ω, |D M k ω| ^ p * μ[H k | ℱ k] ω ∂μ := by
       have hi' := hXpi M k
       rw [hpow_eq] at hi'
@@ -528,6 +526,22 @@ private theorem abs_rpow_le_one_add {s β : ℝ} (hs : 0 ≤ s) (hsβ : s ≤ β
   · exact (Real.rpow_le_rpow_of_exponent_le (not_le.mp h).le hsβ).trans
       (le_add_of_nonneg_left zero_le_one)
 
+/-- Abel summation against the clock of nonnegative increments `a`: if the sums of
+`x k / clock a (k + 1)` converge, then for every `ε > 0` there is a constant `K` such that
+eventually `|∑_{k ≤ t} x k| ≤ K + ε * (1 + ∑_{k ≤ t} a k)`. -/
+private theorem eventually_abs_sum_le_clock {a x : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k)
+    {L : ℝ} (h : Tendsto (fun n => ∑ k ∈ Finset.range n, x k / clock a (k + 1)) atTop (𝓝 L))
+    {ε : ℝ} (hε : 0 < ε) : ∃ K : ℝ, ∀ᶠ t in atTop,
+      |∑ k ∈ Finset.range (t + 1), x k| ≤ K + ε * (1 + ∑ k ∈ Finset.range (t + 1), a k) := by
+  obtain ⟨K, hK⟩ := eventually_abs_sum_le_of_tendsto (f := fun k => clock a (k + 1))
+    (fun i j hij => clock_mono ha (Nat.succ_le_succ hij))
+    (fun k => zero_le_one.trans (clock_one_le ha _)) h hε
+  refine ⟨K, hK.mono fun t ht => ?_⟩
+  have hcancel k : clock a (k + 1) * (x k / clock a (k + 1)) = x k :=
+    mul_div_cancel₀ (x k) (zero_lt_one.trans_le (clock_one_le ha _)).ne'
+  simp only [hcancel] at ht
+  simpa only [clock] using ht
+
 set_option maxHeartbeats 1200000 in
 -- The proof combines the stochastic estimates with the matrix energy identity.
 /-- **Joint stochastic energy and prediction-error bound for recursive least squares**
@@ -590,9 +604,7 @@ theorem rls_energy_add_half_sum_le_log {Ω : Type*} {m₀ : MeasurableSpace Ω}
   have hR k ω : (R k ω).PosDef := posDef_rlsInformation hP₀ _ _
   have hP k ω : (state k ω).2 = (R k ω)⁻¹ := rls_snd_eq_inv hP₀ _ _ _ _
   have hq₀ k ω : 0 ≤ q k ω := by
-    change 0 ≤ φ k ω ⬝ᵥ ((state k ω).2 *ᵥ φ k ω)
-    rw [hP]
-    simpa only [star_trivial] using (hR k ω).inv.posSemidef.dotProduct_mulVec_nonneg (φ k ω)
+    simpa only [q, hP] using dotProduct_inv_mulVec_nonneg (hR k ω) (φ k ω)
   have hden k ω : 0 < 1 + q k ω := by have := hq₀ k ω; positivity
   have ha₀ k ω : 0 ≤ a k ω := div_nonneg (sq_nonneg _) (hden k ω).le
   have hg₀ k ω : 0 ≤ g k ω := div_nonneg (hq₀ k ω) (hden k ω).le
@@ -634,9 +646,7 @@ theorem rls_energy_add_half_sum_le_log {Ω : Type*} {m₀ : MeasurableSpace Ω}
   have hw_dom k : Integrable (fun ω => 1 + |W k ω| ^ β) μ := (integrable_const _).add (hint k)
   have hlow_int {s : ℝ} (hs : 0 ≤ s) (hsβ : s ≤ β) k : Integrable (fun ω => |W k ω| ^ s) μ := by
     have hwk : Measurable (W k) := (hw (k+1)).mono (ℱ.le _) le_rfl
-    apply (hw_dom k).mono'
-      ((Real.continuous_rpow_const hs).measurable.comp
-        (by simpa only [Real.norm_eq_abs] using hwk.norm)).aestronglyMeasurable
+    apply (hw_dom k).mono' ((continuous_abs.measurable.comp hwk).pow_const s).aestronglyMeasurable
     exact ae_of_all _ fun ω => by
       change ‖|W k ω| ^ s‖ ≤ 1 + |W k ω| ^ β
       rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (abs_nonneg _) _)]
@@ -684,12 +694,8 @@ theorem rls_energy_add_half_sum_le_log {Ω : Type*} {m₀ : MeasurableSpace Ω}
   have hLc' : Tendsto (fun n => ∑ k ∈ Finset.range n,
       c k ω * W k ω / clock (a · ω) (k+1)) atTop (𝓝 Lc) := by
     simpa only [W, hzero, Pi.zero_apply, sub_zero] using hLc
-  obtain ⟨Kc, hKc⟩ := eventually_abs_sum_le_of_tendsto
-    (fun i j hij => clock_mono (ha₀ · ω) (Nat.succ_le_succ hij))
-    (fun k => zero_le_one.trans (clock_one_le (ha₀ · ω) _)) hLc' (by norm_num : 0 < (1/4 : ℝ))
-  obtain ⟨Kg, hKg⟩ := eventually_abs_sum_le_of_tendsto
-    (fun i j hij => clock_mono (hg₀ · ω) (Nat.succ_le_succ hij))
-    (fun k => zero_le_one.trans (clock_one_le (hg₀ · ω) _)) hLg (by norm_num : 0 < (1 : ℝ))
+  obtain ⟨Kc, hKc⟩ := eventually_abs_sum_le_clock (ha₀ · ω) hLc' (by norm_num : 0 < (1/4 : ℝ))
+  obtain ⟨Kg, hKg⟩ := eventually_abs_sum_le_clock (hg₀ · ω) hLg (by norm_num : 0 < (1 : ℝ))
   let L t := Real.log (1 + ∑ k ∈ Finset.range (t + 1), φ k ω ⬝ᵥ φ k ω)
   let G t := ∑ k ∈ Finset.range (t + 1), g k ω
   let M := max 0 (2 + C ω)
@@ -700,17 +706,6 @@ theorem rls_energy_add_half_sum_le_log {Ω : Type*} {m₀ : MeasurableSpace Ω}
   filter_upwards [hKc, hKg] with t hct hgt
   change V (t + 1) ω + (1 / 2) * (∑ k ∈ Finset.range (t + 1), a k ω) ≤
     max 0 (K + M * D') + M * d * L t
-  have to_cancel (x T : ℝ) (h : 0 < T) : T * (x / T) = x := by field_simp
-  have cancel_c k : clock (a · ω) (k+1) * (c k ω * W k ω / clock (a · ω) (k+1)) =
-      c k ω * W k ω := to_cancel _ _ (zero_lt_one.trans_le (clock_one_le (ha₀ · ω) _))
-  have cancel_g k : clock (g · ω) (k+1) *
-      (g k ω * (Z k ω - μ[Z k | ℱ k] ω) / clock (g · ω) (k+1)) =
-        g k ω * (Z k ω - μ[Z k | ℱ k] ω) :=
-    to_cancel _ _ (zero_lt_one.trans_le (clock_one_le (hg₀ · ω) _))
-  simp only [cancel_c] at hct
-  simp only [cancel_g] at hgt
-  simp only [clock] at hct
-  simp only [clock, one_mul] at hgt
   have hnoise' : (∑ k ∈ Finset.range (t+1), g k ω * Z k ω) ≤ Kg + 1 + M * G t := by
     have hd := (le_abs_self _).trans hgt
     simp only [mul_sub, Finset.sum_sub_distrib] at hd

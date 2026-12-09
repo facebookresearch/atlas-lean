@@ -22,6 +22,7 @@ Water at and below the land surface and the materials it moves through: catchmen
 - [Steady diffusive hillslope](part-01/steady-diffusive-hillslope/README.md)
 - [Agricultural water and nutrient budgets](part-01/agricultural-water-and-nutrient-budgets/README.md)
 - [Highway runoff monitoring](part-01/highway-runoff-monitoring/README.md)
+- [Limnology and freshwater monitoring](part-01/limnology-and-freshwater-monitoring/README.md)
 
 ## [Groundwater, solute transport and soil mechanics](part-02/README.md)
 

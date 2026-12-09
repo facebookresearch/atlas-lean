@@ -342,6 +342,13 @@ lemma wiredFinite_boxBdryConnEvent_le_bernoulli
     bernoulliProduct_boxRestrict_preimage]
   exact hfinite
 
+/-- For `p ∈ [0, 1]`, the Bernoulli probability on `ℤ^d` of an open path from the origin to the
+boundary of the radius-`n` box, using only edges of that box, tends to `θ_d(p)` as `n → ∞`. -/
+private lemma bernoulli_boxBdryConnEvent_tendsto_theta (p : ℝ≥0) (hp : p ≤ 1) :
+    Tendsto (fun n => (bernoulliProductMeasure (E := Sym2 (Site d)) p hp).real
+      (boxBdryConnEvent d n)) atTop (𝓝 (Percolation.theta d p hp)) :=
+  boxBdryConnEvent_real_tendsto_percolation (bernoulliProductMeasure (E := Sym2 (Site d)) p hp)
+
 /-- The wired `q = 2` percolation probability is at most the Bernoulli one: `θ¹(p, 2) ≤ θ(p)`. -/
 lemma fkTheta_two_le_bernoulliTheta
     (p : ℝ≥0) (hp0 : 0 < p) (hp1 : p < 1) :
@@ -350,12 +357,8 @@ lemma fkTheta_two_le_bernoulliTheta
       Percolation.theta d p hp1.le := by
   have hfk := boxBdryConnEvent_diag_tendsto (d := d)
     (by exact_mod_cast hp0) (by exact_mod_cast hp1)
-  have hbern := boxBdryConnEvent_real_tendsto_percolation (d := d)
-    (bernoulliProductMeasure (E := Sym2 (Site d)) p hp1.le)
-  apply le_of_tendsto_of_tendsto hfk
-    (by simpa only [Percolation.theta] using hbern)
-  exact Filter.Eventually.of_forall
-    (wiredFinite_boxBdryConnEvent_le_bernoulli p hp0 hp1)
+  exact le_of_tendsto_of_tendsto hfk (bernoulli_boxBdryConnEvent_tendsto_theta p hp1.le)
+    (Filter.Eventually.of_forall (wiredFinite_boxBdryConnEvent_le_bernoulli p hp0 hp1))
 
 end FK
 
@@ -470,13 +473,8 @@ lemma theta_two_le_theta_add (k : ℕ) (p : ℝ≥0) (hp : p ≤ 1) :
 /-- The Bernoulli percolation probability `θ_d(p)` is monotone in `p`. -/
 lemma theta_mono_parameter {p q : ℝ≥0} (hp : p ≤ 1) (hq : q ≤ 1)
     (hpq : p ≤ q) : theta d p hp ≤ theta d q hq := by
-  let mup := bernoulliProductMeasure (E := Sym2 (Site d)) p hp
-  let muq := bernoulliProductMeasure (E := Sym2 (Site d)) q hq
-  have hplim := boxBdryConnEvent_real_tendsto_percolation (d := d) mup
-  have hqlim := boxBdryConnEvent_real_tendsto_percolation (d := d) muq
-  apply le_of_tendsto_of_tendsto
-    (by simpa only [theta, mup] using hplim)
-    (by simpa only [theta, muq] using hqlim)
+  apply le_of_tendsto_of_tendsto (bernoulli_boxBdryConnEvent_tendsto_theta p hp)
+    (bernoulli_boxBdryConnEvent_tendsto_theta q hq)
   apply Filter.Eventually.of_forall
   intro n
   let A : Set (ConfigSpace (Sym2 (boxVerts d n))) :=
@@ -492,10 +490,6 @@ lemma theta_mono_parameter {p q : ℝ≥0} (hp : p ≤ 1) (hq : q ≤ 1)
     rfl
   have hmono := ibk_measure_mono_parameter hp hq hpq Finset.univ hAdep
     (isIncreasing_connToBdryEvent n)
-  change (bernoulliProductMeasure (E := Sym2 (Site d)) p hp).real
-      (boxBdryConnEvent d n) ≤
-    (bernoulliProductMeasure (E := Sym2 (Site d)) q hq).real
-      (boxBdryConnEvent d n)
   simpa only [show boxBdryConnEvent d n = boxRestrict d n ⁻¹' A from rfl,
     bernoulliProduct_boxRestrict_preimage] using hmono
 

@@ -2,6 +2,15 @@
 
 Expansions of Presburger arithmetic by scalar multiplications, rounded Hardy field functions or predicates for the powers of two bases, and when they become undecidable.
 
+- [Real Function](real-function.md)
+- [Real Relation](real-relation.md)
+- [Real Language](real-language.md)
+- [Real Structure](real-structure.md)
+- [Four Block Sentence](four-block-sentence.md)
+- [Matrix To Real](matrix-to-real.md)
+- [Prenex To Real](prenex-to-real.md)
+- [Sentence To Real](sentence-to-real.md)
+- [Scalar Presburger Presentation](scalar-presburger-presentation.md)
 - [Presburger arithmetic with scalar multiplications](presburger-arithmetic-with-scalar-multiplication.md)
 - [Presburger arithmetic over Q(α, β) is undecidable](presburger-arithmetic-over-two-independent.md)
 - [Presburger arithmetic with a real algebraic scalar of degree at least three is undecidable](presburger-arithmetic-with-a-non-quadratic.md)

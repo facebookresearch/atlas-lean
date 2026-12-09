@@ -20,7 +20,7 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 
 ## Hyperbolic chaos, SRB measures, and dimension
 
-- [Smale horseshoe map and maximal invariant set](smale-horseshoe-map.md)
+- [Affine Smale horseshoe map](smale-horseshoe-map.md)
 - [Topological conjugacy of the Smale horseshoe to the two-shift](smale-horseshoe-symbolic-conjugacy.md)
 - [Physical and Sinai–Ruelle–Bowen measures](physical-srb-measure.md)
 - [Sinai–Ruelle–Bowen theorem for Axiom A attractors](sinai-ruelle-bowen-theorem-for-axiom-a-attractors.md)
@@ -36,3 +36,24 @@ Local codimension-one bifurcations of equilibria and fixed points, interval-map 
 - [Entropy, dimension and Lyapunov exponents](../entropy-dimension-and-lyapunov-exponents/README.md) and [Measured matrix cocycles](../../ergodic-theory/measured-matrix-cocycles/README.md)
 - [Li–Yorke theorem: period three implies all periods](../../low-dimensional-dynamics/li-yorke-period-three-implies-periods.md) and [Poincaré–Bendixson theorem](../../low-dimensional-dynamics/poincar-bendixson-theorem/README.md)
 - [Full shift and cellular automata](../../topological-symbolic-dynamics/full-shift-and-cellular-automata/README.md) and [Topological entropy](../../topological-symbolic-dynamics/topological-entropy/README.md)
+
+
+- [Exponent of `2` in a positive integer](two-exp.md)
+
+- [The Sharkovsky order is a strict linear order on the positive integers](sharkovsky-gt-is-strict-linear-order.md)
+
+- [Is Subinterval](is-subinterval.md)
+
+- [Plane](plane.md)
+
+- [Diag Map](diag-map.md)
+
+- [Horizontal Strip](horizontal-strip.md)
+
+- [Maximal invariant set](maximal-invariant-set.md)
+
+- [Unit Square](unit-square.md)
+
+- [Vertical Strip](vertical-strip.md)
+
+- [The maximal invariant set of an affine Smale horseshoe is compact and invariant](maximal-invariant-compact-invariant.md)

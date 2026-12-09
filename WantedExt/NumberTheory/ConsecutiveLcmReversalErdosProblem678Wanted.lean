@@ -27,7 +27,7 @@ namespace MathlibExt.NumberTheory.ConsecutiveLcmReversalErdosProblem678Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #678, https://www.erdosproblems.com/678 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006979 (`EP-678`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006979 (`EP-678`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "Infinitely many `m, n` and `k`" is read as infinitely many triples `(m, n, k)`: for a fixed `k`
 only finitely many pairs exist (see the problem page), so the infinitude ranges over `k` as well. A

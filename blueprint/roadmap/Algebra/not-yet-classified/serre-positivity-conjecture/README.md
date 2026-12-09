@@ -3,4 +3,4 @@
 - [Tor Module](tor-module.md)
 - [Intersection Multiplicity](intersection-multiplicity.md)
 - [Conjecture](conjecture.md)
-- [Conjecture holds](conjecture-holds.md)
+- [Serre's positivity conjecture](conjecture-holds.md)

@@ -12,7 +12,9 @@ The eigenvalues of this triangular matrix, counted with algebraic multiplicity, 
 
 In the notation of Griffiths and Spanò, $x_1 = x$, $x_2 = 1 - x$, the rate $\alpha$ is $\theta_1$ and $\beta$ is $\theta_2$; this is the convention of their stationary density (1.2) and of (2.6), while their displayed generator (1.1) interchanges $\alpha$ and $\beta$ in the drift. Their (2.6) with $k = (n, 0)$ reads $Lg_{(n,0)} = \frac12(n + \theta - 1)\,n\,(g_{(n-1,0)} - g_{(n,0)})$ with $g_{(m,0)}(x) = \theta_{(m)}x^m/\alpha_{(m)}$, where $c_{(m)} = c(c + 1)\cdots(c + m - 1)$; dividing by $\theta_{(n)}/\alpha_{(n)}$ gives the display.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Wright–Fisher generator with two-way mutation](mutation-generator.md)
 
