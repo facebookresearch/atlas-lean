@@ -20,11 +20,11 @@ $$
 ## Depends on
 
 - [Closed manifold, not required to be connected](../../../../../Topology/manifolds-geometric-topology/closed-topological-manifold.md)
-- [Differential of a smooth map at a point, acting on derivations](../../derivatives/differential-smooth-map.md), used to pull an alternating form back on each tangent space.
+- [Differential of a smooth map at a point, acting on derivations](../../tangent-spaces-and-point-derivations/differential-smooth-map.md), used to pull an alternating form back on each tangent space.
 
 ## Proof depends on
 
-- [Existence of smooth partitions of unity](../../partition-of-unity-existence.md) for oriented chart integration. The other inputs are Stokes on a compact oriented manifold with smooth boundary, naturality of the exterior derivative, and the isomorphism given by top-degree integration on a connected closed oriented manifold.
+- [Existence of smooth partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md) for oriented chart integration. The other inputs are Stokes on a compact oriented manifold with smooth boundary, naturality of the exterior derivative, and the isomorphism given by top-degree integration on a connected closed oriented manifold.
 
 ## Sources
 

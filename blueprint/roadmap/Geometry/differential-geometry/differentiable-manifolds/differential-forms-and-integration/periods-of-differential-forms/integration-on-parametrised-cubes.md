@@ -22,7 +22,7 @@ For a square with parameters $(s,t)$ the signed sides are right minus left, minu
 
 ## Proof depends on
 
-- [The differential of a smooth map](../../derivatives/differential-smooth-map.md)
+- [The differential of a smooth map](../../tangent-spaces-and-point-derivations/differential-smooth-map.md)
 - [Interchanging the order of integration](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 
 ## Sources

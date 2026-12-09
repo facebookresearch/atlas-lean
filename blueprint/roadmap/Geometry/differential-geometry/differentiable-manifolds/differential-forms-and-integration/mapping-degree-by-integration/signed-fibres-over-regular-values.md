@@ -18,12 +18,12 @@ $$
 ## Depends on
 
 - [The multiplier of the top-form integral](top-degree-pullback-and-integration.md)
-- [Differential of a smooth map at a point, acting on derivations](../../derivatives/differential-smooth-map.md); for finite-dimensional real manifolds these derivations describe the tangent spaces used here.
+- [Differential of a smooth map at a point, acting on derivations](../../tangent-spaces-and-point-derivations/differential-smooth-map.md); for finite-dimensional real manifolds these derivations describe the tangent spaces used here.
 
 ## Proof depends on
 
 - [Inverse function theorem](../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md), applied in source and target coordinates.
-- [Sard's theorem on open subsets of finite-dimensional spaces](../sard-s-theorem/sard-euclidean-open.md) gives existence of a regular value in the smooth case by applying it in charts. The signed count at a specified regular value needs no Sard theorem; Paulin’s equal-dimensional existence argument needs only one continuous derivative.
+- [Sard's theorem on open subsets of finite-dimensional spaces](../../differential-topology/sard-s-theorem/sard-euclidean-open.md) gives existence of a regular value in the smooth case by applying it in charts. The signed count at a specified regular value needs no Sard theorem; Paulin’s equal-dimensional existence argument needs only one continuous derivative.
 - The signed substitution rule in oriented coordinates, the characterisation of exact top forms by zero integral on the target, and boundaryless Stokes on the source.
 
 ## Sources

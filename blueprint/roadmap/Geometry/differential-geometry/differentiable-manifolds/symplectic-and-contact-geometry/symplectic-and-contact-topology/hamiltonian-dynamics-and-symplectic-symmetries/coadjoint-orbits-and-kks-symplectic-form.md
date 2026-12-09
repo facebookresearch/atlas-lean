@@ -26,12 +26,12 @@ $$
 
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md)
 - [Hamiltonian Lie group actions and equivariant moment maps](hamiltonian-group-action-and-moment-map.md)
-- [Lie Group](../../../lie-groups/lie-group.md)
+- [Lie Group](../../../lie-theory/lie-groups/lie-group.md)
 
 ## Proof depends on
 
 - [Hamiltonian Lie group actions and equivariant moment maps](hamiltonian-group-action-and-moment-map.md)
-- [Lie Group](../../../lie-groups/lie-group.md)
+- [Lie Group](../../../lie-theory/lie-groups/lie-group.md)
 
 ## Sources
 

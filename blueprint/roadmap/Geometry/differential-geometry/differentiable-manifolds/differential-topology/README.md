@@ -13,10 +13,8 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 - [Immersions](immersions/README.md)
 - [Regular level sets](regular-level-sets/README.md)
 - [Sard's theorem](sard-s-theorem/README.md)
-- [Mapping degree by integration](mapping-degree-by-integration/README.md)
 - [Sets with smooth boundary in boundaryless manifolds](sets-with-smooth-boundary-in-boundaryless-manifo/README.md)
 - [Morse theory](morse-theory/README.md)
-- [Compactly supported forms and wedge duality](compactly-supported-forms-and-duality/README.md)
 - [Submersions](submersions/README.md)
 - [Thom transversality theorem](thom-transversality-theorem/README.md)
 - [A closed simply connected topological 4-manifold with no smooth structure](four-manifold-not-smooth.md)
@@ -24,7 +22,6 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 - [Hadamard–Caccioppoli global inverse theorem](hadamard-caccioppoli-global-inverse.md)
 - [Hairy ball theorem](hairy-ball-even-sphere-ambient.md)
 - [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](tubular-smooth-retraction.md)
-- [Periods of differential forms](periods-of-differential-forms/README.md)
 
 ## Sources
 

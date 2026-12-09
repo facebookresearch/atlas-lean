@@ -21,7 +21,7 @@ Exactness uses a smooth partition of unity subordinate to $\{U, V\}$.
 
 ## Proof depends on
 
-- [Existence of smooth partitions of unity](../../../partition-of-unity-existence.md)
+- [Existence of smooth partitions of unity](../../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 - [De Rham complex and de Rham cohomology](de-rham-complex-and-cohomology.md)
 - [Proper pullback and gluing by zero](../proper-pullback-and-gluing-by-zero.md)
 

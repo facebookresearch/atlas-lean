@@ -16,15 +16,15 @@ Here is why closedness and the last derivative equation can both be tested in th
 
 ## Depends on
 
-- [Smooth forms on an open set](../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/smooth-forms.md)
-- [Exterior differentiation on an open set](../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/exterior-derivative.md)
+- [Smooth forms on an open set](../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/smooth-forms.md)
+- [Exterior differentiation on an open set](../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/exterior-derivative.md)
 
 ## Proof depends on
 
-- [Coordinate representative of a tangent form](../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/chart-form.md)
-- [Smooth partition of unity on a closed set](partition-of-unity-existence.md): on Euclidean space use a closed ball around the point and cover it by one larger open ball inside the overlap. The single partition function is the required cutoff.
-- [Symmetry of mixed partial derivatives](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
-- [Radial homotopy on a star-shaped open set](../../../Analysis/real-functions/multivariable-calculus/radial-homotopy-on-a-star-shaped-open.md)
+- [Coordinate representative of a tangent form](../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/chart-form.md)
+- [Smooth partition of unity on a closed set](../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md): on Euclidean space use a closed ball around the point and cover it by one larger open ball inside the overlap. The single partition function is the required cutoff.
+- [Symmetry of mixed partial derivatives](../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
+- [Radial homotopy on a star-shaped open set](../../../../Analysis/real-functions/multivariable-calculus/radial-homotopy-on-a-star-shaped-open.md)
 
 ## Sources
 

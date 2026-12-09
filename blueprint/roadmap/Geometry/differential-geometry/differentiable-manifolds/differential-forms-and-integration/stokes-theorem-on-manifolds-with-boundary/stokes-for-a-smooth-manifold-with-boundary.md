@@ -23,7 +23,7 @@ For an increasing interval $[a,b]$, this gives $\int_a^b df=f(b)-f(a)$. By contr
 ## Proof depends on
 
 - [Stokes’ formula on a coordinate half-space](stokes-on-a-coordinate-half-space.md)
-- [Existence of smooth partitions of unity](../partition-of-unity-existence.md)
+- [Existence of smooth partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 
 ## Sources
 

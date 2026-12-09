@@ -14,12 +14,12 @@ $$H^k_{\mathrm{dR}}(U) \cong \begin{cases} \mathbb{R} & \text{if } k = 0, \\ 0 &
 
 - [De Rham complex and de Rham cohomology](de-rham-complex-and-cohomology.md)
 - [Integration along a line and the local compact class](../line-integration-and-local-classes.md)
-- [Integral of a compactly supported top form](../../../stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
+- [Integral of a compactly supported top form](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 
 ## Proof depends on
 
 - [Radial homotopy on a star-shaped open set](../../../../../../Analysis/real-functions/multivariable-calculus/radial-homotopy-on-a-star-shaped-open.md)
-- [Local primitives of closed forms](../../../local-primitives-of-closed-forms.md)
+- [Local primitives of closed forms](../../../differential-forms-and-integration/local-primitives-of-closed-forms.md)
 - [Integration along a line and the local compact class](../line-integration-and-local-classes.md)
 
 ## Sources

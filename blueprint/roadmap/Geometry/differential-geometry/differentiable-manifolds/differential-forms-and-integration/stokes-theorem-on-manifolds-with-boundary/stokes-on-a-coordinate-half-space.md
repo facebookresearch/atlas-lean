@@ -18,9 +18,9 @@ Write $\omega=\sum_{j=1}^n f_j\,dx_1\wedge\cdots\wedge\widehat{dx_j}\wedge\cdots
 
 ## Proof depends on
 
-- [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
-- [Interchanging the order of iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
-- [Integral of an integrable derivative](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Product integral as an iterated integral](../../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Interchanging the order of iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Integral of an integrable derivative](../../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Sources
 

@@ -35,8 +35,8 @@ Write $i$ for inclusion of smooth simplicial chains in continuous ones and $I$ f
 - [The integration comparison](../../../../../AlgebraicGeometry/not-yet-classified/manifold-chern-comparisons/native-smooth-singular-integration-quasi.md)
 - [Restriction to smooth cochains](../../../../../AlgebraicGeometry/not-yet-classified/smooth-manifold-singular-models/continuous-to-smooth-cochains.md)
 - [The smooth approximation comparison](../../../../../AlgebraicGeometry/not-yet-classified/manifold-chern-comparisons/native-continuous-smooth-cochains-quasi.md)
-- [Partitions of unity](../../partition-of-unity-existence.md)
-- [Smooth retraction near a closed embedded manifold](../tubular-smooth-retraction.md)
+- [Partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
+- [Smooth retraction near a closed embedded manifold](../../differential-topology/tubular-smooth-retraction.md)
 
 ## Sources
 
