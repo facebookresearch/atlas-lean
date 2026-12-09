@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.PrincipalMinorTuring
+public import MathlibExt.LinearAlgebra.Matrix.PrincipalMinorTuring
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Tactic.FinCases
 
@@ -45,7 +45,7 @@ https://doi.org/10.1007/s00285-023-01870-3, Section 2, Definition 1 and Theorem 
 @[expose] public section
 
 open Matrix
-open Domains.Biology.PrincipalMinorTuring
+open WantedExt.Biology.PrincipalMinorTuringWanted
 
 namespace DomainsTest.Biology.PrincipalMinorTuring
 
