@@ -2,6 +2,8 @@
 
 Two description logic knowledge bases are query inseparable for a signature when every conjunctive query in that signature has the same certain answers over both, and two TBoxes are query inseparable when the knowledge bases they form with every ABox in a given signature that is consistent with both are. Botoeva, Lutz, Ryzhikov, Wolter and Zakharyaschev show that query entailment and inseparability for conjunctive queries and for rooted conjunctive queries are undecidable, already between an EL knowledge base or TBox and an ALC one, and for knowledge bases also for the full signature.
 
+- [Is ELConcept](is-elconcept.md)
+- [ELTBox](eltbox.md)
 - [EL concepts and TBoxes](el-concepts-and-tboxes.md)
 - [Knowledge bases and their models](knowledge-bases-and-their-models.md)
 - [Conjunctive queries and certain answers over knowledge bases](conjunctive-queries-and-certain-answers.md)
