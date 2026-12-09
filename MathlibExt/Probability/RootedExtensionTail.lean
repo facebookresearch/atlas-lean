@@ -29,8 +29,9 @@ and score monotonicity.
 ## Main results
 
 * `ProbabilityTheory.RootedExtension.poissonBinomialTail_le_prefactor_mul_exp_neg_rate`:
-  the refined upper bound for a relative excess `t` strictly above the switch point,
-  at every integer cutoff `n ≥ (1 + t) * l`, where `l` is the mean.
+  the refined upper bound for success probabilities in `[0, 1]` with positive mean `l`
+  and a relative excess `t` strictly above `switchPoint l`, at every integer cutoff
+  `n ≥ (1 + t) * l`.
 
 E. Birmelé, *Detecting local network motifs*, Electron. J. Statist. 6 (2012), 908–933,
 Sections 2–3, https://doi.org/10.1214/12-EJS698.
@@ -61,7 +62,7 @@ private lemma remainderPoly_deriv (n : ℕ) (l : ℝ) :
   · rw [sum_range_succ']
     simp only [Nat.cast_zero, zero_mul, mul_zero, zero_div, add_zero]
     apply sum_congr rfl
-    intro k hk
+    intro k _
     simp only [Nat.cast_add, Nat.cast_one, Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul]
     field_simp
     ring
@@ -94,7 +95,7 @@ private lemma remainderPoly_second_difference (n : ℕ) (l : ℝ) :
       (∑ k ∈ range n, ((n : ℝ) - 1 - k) * l ^ k / (k.factorial : ℝ))) = 0 := by
     rw [mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
     apply sum_eq_zero
-    intro k hk
+    intro k _
     ring
   linear_combination hs
 
@@ -114,23 +115,23 @@ private lemma poissonStopLoss_convex (n : ℕ) :
   · have hd (l : ℝ) : HasDerivAt (fun x => poissonStopLoss x 0) 1 l := by
       simpa [poissonStopLoss, remainderPoly] using (hasDerivAt_id l).add_const 1
     exact convexOn_of_hasDerivWithinAt2_nonneg (convex_Ici 0)
-      (fun x hx => (hd x).continuousAt.continuousWithinAt)
-      (fun x hx => (hd x).hasDerivWithinAt)
-      (fun x hx => (hasDerivAt_const x (1 : ℝ)).hasDerivWithinAt)
-      (fun x hx => le_rfl)
+      (fun x _ => (hd x).continuousAt.continuousWithinAt)
+      (fun x _ => (hd x).hasDerivWithinAt)
+      (fun x _ => (hasDerivAt_const x (1 : ℝ)).hasDerivWithinAt)
+      (fun _ _ => le_rfl)
   · have hd (l : ℝ) : HasDerivAt (fun x => poissonStopLoss x 1) 1 l := by
       convert (hasDerivAt_id l).add_const (0 : ℝ) using 1
       ext x
       simp [poissonStopLoss, remainderPoly]
     exact convexOn_of_hasDerivWithinAt2_nonneg (convex_Ici 0)
-      (fun x hx => (hd x).continuousAt.continuousWithinAt)
-      (fun x hx => (hd x).hasDerivWithinAt)
-      (fun x hx => (hasDerivAt_const x (1 : ℝ)).hasDerivWithinAt)
-      (fun x hx => le_rfl)
+      (fun x _ => (hd x).continuousAt.continuousWithinAt)
+      (fun x _ => (hd x).hasDerivWithinAt)
+      (fun x _ => (hasDerivAt_const x (1 : ℝ)).hasDerivWithinAt)
+      (fun _ _ => le_rfl)
   · exact convexOn_of_hasDerivWithinAt2_nonneg (convex_Ici 0)
-      (fun x hx => (poissonStopLoss_deriv (n + 1) x).continuousAt.continuousWithinAt)
-      (fun x hx => (poissonStopLoss_deriv (n + 1) x).hasDerivWithinAt)
-      (fun x hx => (poissonStopLoss_second_deriv n x).hasDerivWithinAt)
+      (fun x _ => (poissonStopLoss_deriv (n + 1) x).continuousAt.continuousWithinAt)
+      (fun x _ => (poissonStopLoss_deriv (n + 1) x).hasDerivWithinAt)
+      (fun x _ => (poissonStopLoss_second_deriv n x).hasDerivWithinAt)
       (fun x hx => by
         have hx0 : 0 ≤ x := interior_subset hx
         positivity)
@@ -172,7 +173,7 @@ private lemma binomialStopLoss_cons {m : ℕ} (a : ℝ) (q : Fin m → ℝ) (n :
   rw [expectation_cons]
   congr 2
   apply sum_congr rfl
-  intro j hj
+  intro j _
   congr 2
   push_cast
   ring
@@ -204,7 +205,7 @@ private lemma binomialStopLoss_le_poisson {m : ℕ} (p : Fin m → ℝ)
   | succ m ih =>
     rw [← Fin.cons_self_tail p]
     have hq : ∀ j, Fin.tail p j ∈ Set.Icc (0 : ℝ) 1 := fun j => hp j.succ
-    have hq0 : 0 ≤ ∑ j, Fin.tail p j := sum_nonneg fun j hj => (hq j).1
+    have hq0 : 0 ≤ ∑ j, Fin.tail p j := sum_nonneg fun j _ => (hq j).1
     rw [Fin.sum_univ_succ]
     simp only [Fin.cons_zero, Fin.cons_succ]
     cases n with
@@ -261,7 +262,7 @@ private lemma poissonStopLoss_series (l : ℝ) (n : ℕ) :
     unfold remainderPoly
     rw [mul_sum]
     apply sum_congr rfl
-    intro k hk
+    intro k _
     ring
   rw [hlow] at hshift
   convert hshift using 1
@@ -286,7 +287,7 @@ private lemma poissonBinomialTail_le_stopLoss {m : ℕ} (p : Fin m → ℝ)
         (poissonBinomialPMF_nonneg hp j)
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg
       (fun j hj => mem_range.mpr (Nat.lt_succ_of_le (mem_Icc.mp hj).2))
-      (fun j hj hj' => mul_nonneg (le_max_right _ _) (poissonBinomialPMF_nonneg hp j))
+      (fun j _ _ => mul_nonneg (le_max_right _ _) (poissonBinomialPMF_nonneg hp j))
 
 private lemma poisson_series_le_factorial (l : ℝ) (hl : 0 < l) (n : ℕ)
     (hn : 2 * l < n) :
