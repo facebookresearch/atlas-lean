@@ -18,23 +18,20 @@ open MeasureTheory Filter Topology
 
 namespace WantedExt.Physics
 
-/-- **Feynman's pole prescription.** Let `E > 0` be real and set `Eδ = E - I * δ`.
-For every real `δ` with `0 < δ < E` and every real time `t`, the function
-`p ↦ exp (-I * p * t) / (p ^ 2 - Eδ ^ 2)` is Lebesgue integrable on the real line, and
-its integral divided by `2 * π` is `-I / (2 * Eδ) * exp (-I * Eδ * |t|)`.
-As `δ → 0⁺`, these normalized integrals tend to
-`-I / (2 * E) * exp (-I * E * |t|)` pointwise and uniformly on every bounded set of real
-times, but do not converge uniformly on the whole real line.
+/-- **Feynman's pole prescription for the scalar energy integral.**
+Let $E>0$ and $0<\delta<E$ be real, and put $E_\delta=E-i\delta$.
+For every real time $t$, the function $p\mapsto e^{-ipt}/(p^2-E_\delta^2)$ is Lebesgue integrable
+on the real line. Its integral divided by $2\pi$ is $K_\delta(t)=-i e^{-iE_\delta|t|}/(2E_\delta)$.
+As $\delta\to0^+$, these kernels converge to $K_0(t)=-i e^{-iE|t|}/(2E)$ pointwise and uniformly
+on every bounded set of times, but not uniformly on the whole real line.
 
-Pole selection is expressed by the unique denominator zero in each open half-plane:
-`Eδ`, with real part `E` and imaginary part `-δ`, lies below the real axis, and `-Eδ`,
-with real part `-E` and imaginary part `δ`, lies above it. For `t > 0` the integral has
-phase factor `exp (-I * Eδ * t)` and limiting phase `exp (-I * E * t)`; for `t < 0` it has
-phase factor `exp (I * Eδ * t)` and limiting phase `exp (I * E * t)`.
+The only denominator zero below the real axis is $E-i\delta$; the only one above is $-E+i\delta$.
+For $t>0$, the exponential factors of $K_\delta(t)$ and $K_0(t)$ are $e^{-iE_\delta t}$ and
+$e^{-iEt}$, respectively. For $t<0$, they are $e^{iE_\delta t}$ and $e^{iEt}$.
 
 Source: R. P. Feynman, *The Theory of Positrons*, Physical Review 76 (1949), 749–759,
-Section 6, Eqs. (31)–(33), p. 757; the kernel of Eq. (17), p. 752.
-https://doi.org/10.1103/PhysRev.76.749. -/
+Eq. (17), p. 752, and §6, Eqs. (31)–(33), p. 757, for the physical prescription motivating
+this scalar formulation. https://doi.org/10.1103/PhysRev.76.749. -/
 public theorem_wanted feynman_polePrescription {E : ℝ} (hE : 0 < E) :
     let energy : ℝ → ℂ := fun δ => (E : ℂ) - Complex.I * (δ : ℂ)
     let integrand : ℝ → ℝ → ℝ → ℂ := fun δ t p =>
