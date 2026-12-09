@@ -37,13 +37,16 @@ namespace MathlibExt.Analysis.Numerical.LinearMultistep
 
 variable {k : ℕ}
 
-/-- A scalar linear multistep method is **zero-stable** for `f` on `[x₀, X]` if two traces
-computed at the same step differ by at most `K` times the maximum difference of their `k`
-starting samples, up to and including the final mesh point in the interval. The same `K` and
-positive step ceiling `h₀` serve every pair of starts and every `0 < h ≤ h₀`. The field is
-jointly continuous on the time strip and `L`-Lipschitz in the state there. The strict bound
-$h₀ |β_k| L < |α_k|$ makes the implicit update contractive; the trace relation imposes no
-condition on computed samples beyond the cutoff. -/
+/-- **Zero-stability on a finite interval.** Let `k > 0` and let the real coefficients
+satisfy `α k ≠ 0` and `α 0 ≠ 0 ∨ β 0 ≠ 0`. The method is zero-stable for `f` on `[x₀, X]` if
+`x₀ ≤ X`, `f` is jointly continuous on `[x₀, X] × ℝ`, and there exist `L, K ≥ 0` and `h₀ > 0`
+such that `f x` is `L`-Lipschitz for every `x ∈ [x₀, X]`, `h₀ * |β k| * L < |α k|`, and
+for every `0 < h ≤ h₀` and every two traces `y, z` at step `h` with starts `a, b`,
+`|y n - z n| ≤ K * ‖a - b‖` for all `n : ℕ` with `x₀ + n*h ≤ X`. The norm on the `k`
+starting values is the maximum norm.
+
+Source: Süli, §3.2, Definition 4, (43); here the Lipschitz bound is global in the state on the
+time strip, and the positive step ceiling satisfies the strict implicit-step bound. -/
 def IsZeroStable (hk : 0 < k) (α β : Fin (k + 1) → ℝ) (hα : α (Fin.last k) ≠ 0)
     (hfirst : α 0 ≠ 0 ∨ β 0 ≠ 0) (f : ℝ → ℝ → ℝ) (x₀ X : ℝ) : Prop :=
   x₀ ≤ X ∧ ContinuousOn (Function.uncurry f) (Set.Icc x₀ X ×ˢ Set.univ) ∧
@@ -57,9 +60,13 @@ def IsZeroStable (hk : 0 < k) (α β : Fin (k + 1) → ℝ) (hα : α (Fin.last 
 variable {hk : 0 < k} {α β : Fin (k + 1) → ℝ} {hα : α (Fin.last k) ≠ 0}
   {hfirst : α 0 ≠ 0 ∨ β 0 ≠ 0} {f : ℝ → ℝ → ℝ} {x₀ X : ℝ}
 
-/-- For a zero-stable method, making all starting errors small enough makes all computed
-errors smaller than a prescribed tolerance. Neither the starting tolerance nor the step ceiling
-depends on the pair of traces or on the mesh index. -/
+/-- **Uniform perturbation of starting values.** Suppose the scalar `k`-step method is
+zero-stable for `f` on `[x₀, X]`. There is a ceiling `h₀ > 0` such that for every `ε > 0`
+there is a `δ > 0` that works for every step `0 < h ≤ h₀`: for any two traces `y, z` of that
+method and field with respective starts `a, b` at step `h`, if `‖a - b‖ < δ` in the maximum
+norm, then `|y n - z n| < ε` for every `n : ℕ` with `x₀ + n*h ≤ X`.
+
+Source: derived here from Süli, §3.2, Definition 4, (43). -/
 theorem IsZeroStable.uniform_perturbation (hs : IsZeroStable hk α β hα hfirst f x₀ X) :
     ∃ h₀ > 0, ∀ ε : ℝ, 0 < ε → ∃ δ > 0, ∀ h ∈ Set.Ioc 0 h₀,
     ∀ (a b : Fin k → ℝ) (y z : ℕ → ℝ),
@@ -84,9 +91,14 @@ private lemma euler_update {h : ℝ} {a : Fin 1 → ℝ} {y : ℕ → ℝ}
     (LinearMultistepData.isExplicit_iff.mpr (by norm_num [Fin.last])) j hj
   simpa [Fin.last, Fin.sum_univ_one, add_comm] using he
 
-/-- Two explicit Euler traces for the same uniformly state-Lipschitz field have discrepancy
-at most $\exp(L(X-x_0))$ times their initial discrepancy anywhere on the computed mesh.
-The bound does not require a step restriction or continuity in time. -/
+/-- **Amplification of starting errors by explicit Euler.** Suppose `L ≥ 0` and `f x` is
+`L`-Lipschitz on `ℝ` for every `x ∈ [x₀, X]`. For any two explicit Euler traces `y, z` for
+`f` on that interval with the same positive step `h` and respective starts `a, b`,
+`|y n - z n| ≤ exp (L * (X - x₀)) * ‖a - b‖` at every `n : ℕ` with `x₀ + n*h ≤ X`.
+There is no upper bound on `h` and no continuity assumption in time.
+
+Source: the explicit exponential bound is derived here for the method of Süli, §3.2,
+Example 4(a). -/
 theorem explicitEuler_abs_sub_le {L : NNReal} {h : ℝ}
     (hf : ∀ x ∈ Set.Icc x₀ X, LipschitzWith L (f x))
     {a b : Fin 1 → ℝ} {y z : ℕ → ℝ}
@@ -122,8 +134,12 @@ theorem explicitEuler_abs_sub_le {L : NNReal} {h : ℝ}
     _ ≤ Real.exp (L * (X - x₀)) * ‖a - b‖ := by
         gcongr
 
-/-- Explicit Euler is zero-stable on a finite interval for every jointly continuous scalar field
-that is uniformly Lipschitz in the state. -/
+/-- **Zero-stability of explicit Euler.** Let `x₀ ≤ X` and let the scalar field `f` be jointly
+continuous on `[x₀, X] × ℝ`. If `f x` is `L`-Lipschitz on `ℝ` for every `x ∈ [x₀, X]`
+with the same `L ≥ 0`, the one-step method with coefficients `α = (-1, 1)` and `β = (1, 0)`
+is zero-stable for `f` on `[x₀, X]`.
+
+Source: Süli, §3.2, Definition 4 and Example 4(a), explicit Euler case. -/
 theorem explicitEuler_isZeroStable (hx : x₀ ≤ X)
     (hc : ContinuousOn (Function.uncurry f) (Set.Icc x₀ X ×ˢ Set.univ)) {L : NNReal}
     (hf : ∀ x ∈ Set.Icc x₀ X, LipschitzWith L (f x)) :
