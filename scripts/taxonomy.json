@@ -25499,6 +25499,7 @@
   "WantedExt/Analysis/InnerProductSpace/MatchingPursuitWanted": {"to": "Analysis/approximation-theory", "title": "Matching pursuit"},
   "WantedExt/Analysis/IsingPhaseTransitionWanted": {"to": "StatisticalMechanics/exact-solutions", "title": "Onsager's solution of the two-dimensional Ising model"},
   "WantedExt/Analysis/KadisonSingerPureStateExtensionOWR4807Problem001Wanted": {"to": "Analysis/operator-algebras", "title": "Kadison–Singer problem"},
+  "WantedExt/Analysis/KatoTempleWanted": {"to": "Analysis/numerical-analysis", "title": "Eigenvalue error bounds"},
   "WantedExt/Analysis/KhinchinStrongUniformDistributionErdosProblem994Wanted": {"to": "Analysis/real-functions/continuity-and-functional-equations", "title": "Uniform distribution and dilates of sets"},
   "WantedExt/Analysis/KreissMatrixTheoremWanted": {"to": "Analysis/numerical-analysis", "title": "Stability of finite-difference schemes"},
   "WantedExt/Analysis/LagrangeLebesgueSubintervalErdosProblem1153Wanted": {"to": "Analysis/approximation-theory", "title": "Lagrange interpolation"},
