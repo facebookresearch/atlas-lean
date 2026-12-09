@@ -6,6 +6,8 @@ Here NP uses a polynomial bound in $|x|$ on a binary witness and a polynomial-ti
 
 Svensson (2013) showed, assuming the Unique Games Conjecture, that for any integer $k\ge2$ and every $\epsilon>0$ the Feedback Vertex Set problem on directed graphs is inapproximable within a factor $k-\epsilon$. A proof of the statement here has been claimed in an OpenAI preprint, "Constant-factor hardness of directed feedback vertex set" (23 September 2026).
 
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+
 ## Depends on
 
 - Finite loopless arc lists, the directed cyclic enumeration, and the finite-alphabet verifier and reduction model defined above.
