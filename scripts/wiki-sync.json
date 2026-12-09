@@ -4005,6 +4005,7 @@
 "CSLibExt.Coding.SerialCRCBurstDetection.finalRegister_ne_zero_of_isBitBurstLE": "d2bb44e456c60074",
 "CSLibExt.Coding.SerialCRCBurstDetection.isBurstLE_messagePoly_of_isBitBurstLE": "919f213599db8c54",
 "CSLibExt.Coding.SerialCRCBurstDetection.runRegister_ne_zero_of_isBitBurstLE": "5afd2c297ea7ff3b",
+"CSLibExt.Coding.SerialCRCBurstDetection.serialCRC_accepts_codeword_and_rejects_burst": "0a50440eaeba1a1b",
 "CSLibExt.Coding.SerialCRCBurstDetection.serialCRC_rejects_burst": "d4a3529bf16c8ce6",
 "CSLibExt.Coding.SerialCRCBurstDetection.serialCRC_rejects_burst_finalRegister": "eebe3c68e8750508",
 "CSLibExt.Coding.UnreflectedSerialCRC.bitPoly": "ac9765ab215240c2",
