@@ -14,6 +14,7 @@ Only finite exponents are covered. Bellemare, Dabney and Munos also allow $p = \
 
 - [Wasserstein distance of order p](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
+- [Has Finite Moment](../has-finite-moment.md)
 
 ## Proof depends on
 

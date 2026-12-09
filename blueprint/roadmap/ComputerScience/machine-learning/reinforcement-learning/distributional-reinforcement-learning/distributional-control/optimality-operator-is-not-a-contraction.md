@@ -24,6 +24,7 @@ Hence if $\varepsilon < \frac12$, then $\bar d_1(\mathcal{T}Z, \mathcal{T}Z^*) >
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
 - [Greedy policies for a return-distribution function](../distributional-control/greedy-policies-for-return-distributions.md)
 - [Maximal Wasserstein metric](../return-distributions-and-policy-evaluation/maximal-wasserstein-metric.md)
+- [Has Finite Moment](../has-finite-moment.md)
 
 ## Proof depends on
 
