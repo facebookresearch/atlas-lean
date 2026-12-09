@@ -2,7 +2,9 @@
 
 A finite description lets one compute any chosen term of a $k$-regular sequence. It need not tell whether the sequence ever takes the value zero. Krenn and Shallit use this distinction to study two kinds of sets: the image, which consists of the values taken, and the preimage of a value, which consists of the indices where it occurs.
 
-Throughout, $k\ge 2$ is a fixed integer, $\mathbb N_0=\{0,1,2,\ldots\}$, and an input sequence is given by a linear representation or, equivalently, by finite kernel identities and initial values. The set $S$ in the decision problems specifies the allowed values, not a coefficient ring. The reductions use integer linear representations. The hard instances for Theorems H, I and L and Corollary K have nonnegative values; those for Theorem J take both signs.
+Fix an integer $k\ge 2$ and write $\mathbb N_0=\{0,1,2,\ldots\}$. Krenn and Shallit state the decision problems for sequences “over $S$”: $S$ is the set of allowed **term values**, not the ring from which a machine reads its coefficients. They take $S\supseteq\mathbb N_0$ in Theorems H, I and L and Corollary K, and $S\supseteq\mathbb Z$ in Theorem J.
+
+The reductions already work with **integer linear representations**. The input consists of a row vector $v$, a column vector $w$ and $k$ square matrices $M_0,\ldots,M_{k-1}$ of matching size, all with exact integer entries. If $(n)_k=d_{s-1}\cdots d_0$ is the standard base-$k$ expansion, then $f(n)=vM_{d_0}\cdots M_{d_{s-1}}w$; the empty expansion gives $f(0)=vw$. Equivalently, one may give finite integer kernel identities and initial values, as in §1.4. In H, I, K and L the reductions yield only nonnegative terms, although representation entries may be negative. In J the constructed sequence takes both positive and negative integer values.
 
 ## Decision problems
 

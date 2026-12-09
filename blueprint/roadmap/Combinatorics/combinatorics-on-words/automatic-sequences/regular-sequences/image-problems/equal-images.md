@@ -1,12 +1,14 @@
 # Equality of the images of two $k$-regular sequences is undecidable
 
-Fix an integer $k\ge 2$ and a set $S\supseteq\mathbb N_0$. Given finite representations of two $k$-regular sequences $f,g$ with values in $S$, it is undecidable whether
+Fix an integer $k\ge 2$. Corollary K allows a set of term values $S\supseteq\mathbb N_0$. Even when the two input sequences $f,g$ have nonnegative terms and each is given by a base-$k$ linear representation with a row vector, a column vector and $k$ digit matrices over $\mathbb Z$, it is undecidable whether
 
 $$
 \{f(n):n\in\mathbb N_0\}=\{g(n):n\in\mathbb N_0\}.
 $$
 
-This is equality of sets of values, not termwise equality, which is decidable. In the reduction take $g(n)=n$. Its image is exactly $\mathbb N_0$, so an algorithm comparing the two images would decide Theorem I’s image problem for $f$.
+Termwise equality asks instead whether $f(n)=g(n)$ for every $n$. For linear representations with exact integer or rational entries in all matrices and vectors, this is decidable by testing whether the difference represents the zero sequence (Theorem A).
+
+For equality of images, take $g(n)=n$. Its image is exactly $\mathbb N_0$, so an algorithm comparing the two images would decide Theorem I’s image problem for $f$.
 
 ## Depends on
 

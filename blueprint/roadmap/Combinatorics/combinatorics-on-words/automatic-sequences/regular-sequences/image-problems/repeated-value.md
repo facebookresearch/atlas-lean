@@ -1,6 +1,6 @@
 # Occurrence of a repeated value is undecidable
 
-Fix an integer $k\ge 2$ and a set $S\supseteq\mathbb N_0$. Given a finitely represented $k$-regular sequence $f$ with values in $S$, it is undecidable whether there exist $i,j\in\mathbb N_0$ with $i<j$ and $f(i)=f(j)$. The two indices need not be consecutive.
+Fix an integer $k\ge 2$. Theorem L allows a set of term values $S\supseteq\mathbb N_0$. Even when the input is a linear representation of a $k$-regular sequence $f$ with nonnegative terms, given by a row vector, a column vector and $k$ digit matrices, all over $\mathbb Z$, it is undecidable whether there exist $i,j\in\mathbb N_0$ with $i<j$ and $f(i)=f(j)$. The two indices need not be consecutive.
 
 For $p\in\mathbb Z[X_1,\ldots,X_t]$, let $h(m)$ be its value on the counts of digits $1,\ldots,t$ in $(m)_K$, where $K=k^r>t$ with $r\ge 1$. The reduction takes the partial sums
 
