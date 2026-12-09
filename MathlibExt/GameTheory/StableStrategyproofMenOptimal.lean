@@ -35,8 +35,8 @@ The proof is supported by private helpers, which are not part of the public
 interface: a truncated preference list ranking a chosen partner first, remaining
 single second, and every other partner below single, together with three facts
 about it (the chosen partner outranks every other option, single outranks every
-other option, and nothing outranks the chosen partner), plus asymmetry of strict
-total orders from irreflexivity and transitivity.
+partner other than the chosen one, and nothing outranks the chosen partner), plus
+asymmetry of strict total orders from irreflexivity and transitivity.
 
 ## References
 
