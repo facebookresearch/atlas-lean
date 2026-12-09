@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.LocalFalseDiscoveryRate
+public import Domains.Biology.StatisticalGenetics.LocalFalseDiscoveryRate
 
 /-!
 # Local false sign rate corollaries
