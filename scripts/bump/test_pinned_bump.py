@@ -686,6 +686,15 @@ class GuardTests(unittest.TestCase):
                     changed_lines.append("scripts/bump/pinned_deps.json")
                 if changed_guard_test:
                     changed_lines.append("scripts/bump/test_pinned_bump.py")
+            # A PR tree written at the bump tag while the changed list names no
+            # lakefile (the config-only and guard-code-only fixtures) would hold
+            # an unlisted lakefile that differs from its merge base, which the
+            # guard rejects; such a PR keeps the merge base's lakefile.
+            if merge_base_mode is None and "lakefile.toml" not in changed_lines:
+                base_lakefile = (base / "lakefile.toml").read_text()
+                if (pr / "lakefile.toml").read_text() == base_lakefile.replace(
+                        'rev = "v4.35.0"', 'rev = "v4.36.0"'):
+                    (pr / "lakefile.toml").write_text(base_lakefile)
             # By default the merge base is the base tree. merge_base_mode gives
             # the PR its own merge base instead: a copy of the PR tree (so
             # only what the changed list names differs from it), then edits
@@ -717,6 +726,30 @@ class GuardTests(unittest.TestCase):
                 elif merge_base_mode == "predates":
                     pr_cfg.unlink()
                     mb_cfg.unlink()
+                elif merge_base_mode in ("stale_lakefile_source", "stale_lakefile_dep"):
+                    # Main changed its lakefile after the PR's merge base: a
+                    # require repointed, or a dependency added. The PR and
+                    # its merge base keep the older copy.
+                    for tree in (pr, merge_base):
+                        lakefile = tree / "lakefile.toml"
+                        text = lakefile.read_text()
+                        if merge_base_mode == "stale_lakefile_source":
+                            text = text.replace(
+                                'name = "mathlib"\n',
+                                'name = "mathlib"\nscope = "leanprover-community"\n', 1)
+                        else:
+                            last = real_config["deps"][-1]["name"]
+                            text = text.replace(
+                                '[[require]]\nname = "%s"\nrev = "v4.35.0"' % last, "")
+                        self.assertNotEqual(text, lakefile.read_text())
+                        lakefile.write_text(text)
+                elif merge_base_mode == "lakefile_differs":
+                    lakefile = merge_base / "lakefile.toml"
+                    lakefile.write_text(lakefile.read_text() + "\n")
+                elif merge_base_mode == "lakefile_missing":
+                    (merge_base / "lakefile.toml").unlink()
+                elif merge_base_mode == "lakefile_deleted":
+                    (pr / "lakefile.toml").unlink()
                 else:
                     self.assertEqual(merge_base_mode, "copy")
             changed.write_text("\n".join(changed_lines) + "\n")
@@ -1606,6 +1639,41 @@ class GuardTests(unittest.TestCase):
         # A valid touched extension still passes as before.
         self.assertEqual(
             self._run_guard(unrelated="config", config_add_doc=True, merge_base_mode="copy"), 0)
+
+    # The lakefile likewise: a PR that does not touch it is compared with
+    # its merge base's copy, and main's lakefile is the effective one; a PR
+    # that touches it is checked exactly as before.
+    def test_guard_passes_stale_lakefile_the_pr_does_not_touch(self):
+        # Main repointed a require, or added a dependency, after the PR's
+        # merge base; the PR's untouched copy is the merge base's.
+        for mode in ("stale_lakefile_source", "stale_lakefile_dep"):
+            with self.subTest(mode=mode):
+                self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode=mode), 0)
+
+    def test_guard_fails_unlisted_lakefile_that_differs_from_its_merge_base(self):
+        self.assertEqual(
+            self._run_guard(unrelated="clean", merge_base_mode="lakefile_differs"), 1)
+
+    def test_guard_fails_unlisted_lakefile_missing_from_its_merge_base(self):
+        self.assertEqual(
+            self._run_guard(unrelated="clean", merge_base_mode="lakefile_missing"), 1)
+
+    def test_guard_fails_unlisted_lakefile_deletion(self):
+        self.assertEqual(
+            self._run_guard(unrelated="clean", merge_base_mode="lakefile_deleted"), 1)
+
+    def test_guard_touched_lakefile_cannot_hide_behind_its_merge_base(self):
+        # Listed as changed: today's checks against main, whatever the merge
+        # base holds (here the same changed copy).
+        self.assertEqual(
+            self._run_guard(same_pin=True, scope_repoint=True, merge_base_mode="copy"), 1)
+        self.assertEqual(
+            self._run_guard(same_pin=True, add_dep=True, merge_base_mode="copy"), 0)
+        # A config-only dependency addition still needs the lakefile half:
+        # main's lakefile, the effective one, lacks it.
+        self.assertEqual(
+            self._run_guard(changed_only_config=True, config_add_dep_only=True,
+                            merge_base_mode="copy"), 1)
 
     def test_guard_fails_config_only_dep_without_lakefile(self):
         # A config-only dependency addition without the lakefile half
