@@ -29892,6 +29892,7 @@
   "WantedExt/Probability/GaussianUnitVarianceCylinderAIMConvexGeometryProblem23Wanted": {"to": "Probability/high-dimensional-probability", "title": "Gaussian measures restricted to convex sets"},
   "WantedExt/Probability/GeneralizedExtremeValueWanted": {"to": "Probability/distributions/distribution-functions", "title": "Extreme-value distributions"},
   "WantedExt/Probability/GeneralizedParetoWanted": {"to": "Probability/distributions/distribution-functions", "title": "Extreme-value distributions"},
+  "WantedExt/Probability/GirkoHermitizationWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "WantedExt/Probability/HalfMassHittingTimeMixingAIMConvexGeometryProblem28Wanted": {"to": "Probability/markov-chains", "title": "Mixing times and hitting times of large sets"},
   "WantedExt/Probability/HypercubeInterchangeMixingAIMProbabilityProblem47Wanted": {"to": "Probability/markov-chains", "title": "Interchange process on the hypercube"},
   "WantedExt/Probability/InhomogeneousPoissonProcessWanted": {"to": "Probability/point-processes", "title": "Poisson processes"},

@@ -2,18 +2,22 @@
 
 The logarithmic potential of the empirical eigenvalue measure of a square complex matrix $A$ is determined by the empirical singular-value measures of the shifted matrices $A - zI$.
 
-For any $N \times N$ complex matrix $A$ with empirical eigenvalue measure $\mu_A = N^{-1} \sum_{j=1}^N \delta_{\lambda_j(A)}$ and empirical singular-value measure $\nu_{A - zI} = N^{-1} \sum_{j=1}^N \delta_{s_j(A - zI)}$, for every $z \in \mathbb{C}$ not in the spectrum of $A$,
+For any $N \times N$ complex matrix $A$ with $N \ge 1$, with empirical eigenvalue measure $\mu_A = N^{-1} \sum_{j=1}^N \delta_{\lambda_j(A)}$, the eigenvalues taken with algebraic multiplicity, and empirical singular-value measure $\nu_{A - zI} = N^{-1} \sum_{j=1}^N \delta_{s_j(A - zI)}$, for every $z \in \mathbb{C}$ with $\det(A - zI) \ne 0$ (that is, $z$ not in the spectrum of $A$),
 
 $$
 U_{\mu_A}(z) = -\frac{1}{N} \log |\det(A - zI)| = -\int_0^\infty \log x\, d\nu_{A - zI}(x).
 $$
 
-## Depends on
+Here the integral is taken over the whole line, which equals the integral over $[0,\infty)$ since $\nu_{A - zI}$ is supported there.
+
+## Expansion
+
+Statement prerequisites:
 
 - [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
 - [Logarithmic potential of a planar probability measure](logarithmic-potential-and-girko-hermitization.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
 - [Logarithmic potential of a planar probability measure](logarithmic-potential-and-girko-hermitization.md)
