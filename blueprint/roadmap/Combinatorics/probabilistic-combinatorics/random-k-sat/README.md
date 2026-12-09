@@ -1,7 +1,6 @@
 # Random k-SAT
 
 - [Computability of the limiting random 3-SAT threshold](computable-three-sat-threshold.md)
-- [Variance of the first unsatisfiable random k-SAT prefix](first-failure-variance.md)
 - [Sharpness of k-SAT lifetime and clause-replacement estimates](lifetime-and-clause-replacement-sharpness.md)
 - [A limiting density threshold for proper random k-SAT](limiting-clause-density.md)
 
@@ -29,3 +28,13 @@
 - [Survival sum formula for lifetime](lifetime-eq-tsum.md)
 - [Formula Probability](formula-probability.md)
 - [Support-then-signs law of a random proper-clause formula](formula-probability-eq-support-sign-prod.md)
+
+## Variance of the first unsatisfiable prefix
+
+- [Lifetime bound from shorter clauses](lifetime-bound-from-shorter-clauses.md)
+- [Second moment of the delay from omitting one clause](clause-omission-second-moment.md)
+- [Upper variance bound for a clipped first failure](clipped-variance-upper-bound.md)
+- [First-moment tail for the first unsatisfiable prefix](first-moment-survival-tail.md)
+- [Comparing first failure with a cap at the first-moment density](first-moment-cap-comparison.md)
+- [Linear variance at one fixed clipping level](fixed-cap-linear-variance.md)
+- [Variance bounds for the first unsatisfiable random k-SAT prefix](first-failure-variance-bounds.md)
