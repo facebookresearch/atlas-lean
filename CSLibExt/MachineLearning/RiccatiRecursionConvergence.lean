@@ -99,11 +99,6 @@ theorem IsConvergent.tendsto_pow {κ : Type*} [Fintype κ] [DecidableEq κ] {X :
 
 /-! ### Algebra of the Riccati update -/
 
-omit [DecidableEq ι] in
-private theorem transpose_eq_of_posSemidef' {κ : Type*} {P : Matrix κ κ ℝ}
-    (hP : P.PosSemidef) : Pᵀ = P := by
-  rw [← conjTranspose_eq_transpose_of_trivial]; exact hP.isHermitian
-
 variable {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q : Matrix σ σ ℝ} {R : Matrix ι ι ℝ}
   {M M₁ M₂ : Matrix σ σ ℝ}
 
@@ -165,7 +160,8 @@ theorem riccatiMap_sub_riccatiMap (hM₁ : M₁ᵀ = M₁) (hR : Rᵀ = R)
 
 omit [DecidableEq ι] in
 -- A positive semidefinite matrix is symmetric.
-theorem transpose_eq_of_posSemidef {κ : Type*} {P : Matrix κ κ ℝ} (hP : P.PosSemidef) : Pᵀ = P := by
+private theorem transpose_eq_of_posSemidef {κ : Type*} {P : Matrix κ κ ℝ} (hP : P.PosSemidef) :
+    Pᵀ = P := by
   rw [← conjTranspose_eq_transpose_of_trivial]; exact hP.isHermitian
 
 omit [Fintype ι] [DecidableEq ι] in
@@ -222,8 +218,8 @@ theorem eq_of_isConvergent [DecidableEq σ] {P₁ P₂ : Matrix σ σ ℝ} (hR :
 
 omit [Fintype ι] [DecidableEq ι] in
 -- A positive semidefinite real matrix has a nonnegative quadratic form.
-theorem quad_nonneg {κ : Type*} [Fintype κ] {P : Matrix κ κ ℝ} (hP : P.PosSemidef) (x : κ → ℝ) :
-    0 ≤ x ⬝ᵥ (P *ᵥ x) := by
+private theorem quad_nonneg {κ : Type*} [Fintype κ] {P : Matrix κ κ ℝ} (hP : P.PosSemidef)
+    (x : κ → ℝ) : 0 ≤ x ⬝ᵥ (P *ᵥ x) := by
   simpa using hP.dotProduct_mulVec_nonneg x
 
 -- The iterates from a positive semidefinite terminal matrix are positive semidefinite.
@@ -361,7 +357,7 @@ theorem tendsto_quad_riccatiCostToGo_zero [DecidableEq σ] (hQ : Q.PosSemidef) (
 
 omit [Fintype ι] [DecidableEq ι] in
 -- Products of matrix-valued functions continuous at a point are continuous there.
-theorem ContinuousAt.matrix_mul' {α κ τ ρ : Type*} [TopologicalSpace α] [Fintype τ]
+private theorem ContinuousAt.matrix_mul' {α κ τ ρ : Type*} [TopologicalSpace α] [Fintype τ]
     {f : α → Matrix κ τ ℝ} {g : α → Matrix τ ρ ℝ} {a : α} (hf : ContinuousAt f a)
     (hg : ContinuousAt g a) : ContinuousAt (fun x => f x * g x) a := by
   have h : ContinuousAt (fun p : Matrix κ τ ℝ × Matrix τ ρ ℝ => p.1 * p.2) (f a, g a) :=
@@ -462,12 +458,12 @@ theorem eq_lyapunov_of_fixed (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.PosS
 
 omit [Fintype ι] [DecidableEq ι] in
 -- Real and imaginary parts of a real matrix applied to a complex vector.
-theorem re_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
+private theorem re_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
     ((X.map (RCLike.map ℝ ℂ) *ᵥ v) i).re = (X *ᵥ fun j => (v j).re) i := by
   simp [Matrix.mulVec, dotProduct, Complex.re_sum]
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem im_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
+private theorem im_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
     ((X.map (RCLike.map ℝ ℂ) *ᵥ v) i).im = (X *ᵥ fun j => (v j).im) i := by
   simp [Matrix.mulVec, dotProduct, Complex.im_sum]
 
@@ -568,8 +564,8 @@ theorem isConvergent_sub_gain [DecidableEq σ] {κ : Type*} [Fintype κ] {C : Ma
   exact absurd (hL μ hev) (not_lt.2 hge)
 
 -- `Cᵀ C` is positive semidefinite.
-theorem posSemidef_transpose_mul_self' {κ τ : Type*} [Fintype κ] [Finite τ] (C : Matrix κ τ ℝ) :
-    (Cᵀ * C).PosSemidef := by
+private theorem posSemidef_transpose_mul_self' {κ τ : Type*} [Fintype κ] [Finite τ]
+    (C : Matrix κ τ ℝ) : (Cᵀ * C).PosSemidef := by
   have := Fintype.ofFinite τ
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun x => ?_
   · simp [Matrix.IsHermitian, conjTranspose_eq_transpose_of_trivial, Matrix.transpose_mul]
@@ -698,7 +694,7 @@ theorem tendsto_quad_pow [DecidableEq σ] {X : Matrix σ σ ℝ} (hX : IsConverg
 
 omit [Fintype ι] [DecidableEq ι] in
 -- Symmetric matrices whose quadratic forms converge, converge.
-theorem tendsto_of_tendsto_quad {M : ℕ → Matrix σ σ ℝ} {P : Matrix σ σ ℝ}
+private theorem tendsto_of_tendsto_quad {M : ℕ → Matrix σ σ ℝ} {P : Matrix σ σ ℝ}
     (hM : ∀ k, (M k)ᵀ = M k) (hP : Pᵀ = P)
     (h : ∀ x, Tendsto (fun k => x ⬝ᵥ (M k *ᵥ x)) atTop (𝓝 (x ⬝ᵥ (P *ᵥ x)))) :
     Tendsto M atTop (𝓝 P) := by
@@ -751,12 +747,12 @@ theorem tendsto_riccatiCostToGo [DecidableEq σ] {κ : Type*} [Fintype κ] {C : 
 
 omit [Fintype ι] [DecidableEq ι] in
 -- The entrywise `ℓ¹` norm of a square matrix.
-theorem entrySum_nonneg (X : Matrix σ σ ℝ) : 0 ≤ ∑ i, ∑ j, |X i j| :=
+private theorem entrySum_nonneg (X : Matrix σ σ ℝ) : 0 ≤ ∑ i, ∑ j, |X i j| :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _
 
 omit [Fintype ι] [DecidableEq ι] in
 -- The entrywise `ℓ¹` norm is submultiplicative.
-theorem entrySum_mul_le (X Y : Matrix σ σ ℝ) :
+private theorem entrySum_mul_le (X Y : Matrix σ σ ℝ) :
     ∑ i, ∑ j, |(X * Y) i j| ≤ (∑ i, ∑ j, |X i j|) * ∑ i, ∑ j, |Y i j| := by
   calc ∑ i, ∑ j, |(X * Y) i j| ≤ ∑ i, ∑ j, ∑ k, |X i k| * |Y k j| := by
         refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
@@ -778,18 +774,19 @@ theorem entrySum_mul_le (X Y : Matrix σ σ ℝ) :
         exact Finset.sum_congr rfl fun i _ => (Finset.sum_mul _ _ _).symm
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem entrySum_transpose (X : Matrix σ σ ℝ) : ∑ i, ∑ j, |Xᵀ i j| = ∑ i, ∑ j, |X i j| := by
+private theorem entrySum_transpose (X : Matrix σ σ ℝ) : ∑ i, ∑ j, |Xᵀ i j| = ∑ i, ∑ j, |X i j| := by
   rw [Finset.sum_comm]
   rfl
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem continuous_entrySum : Continuous fun X : Matrix σ σ ℝ => ∑ i, ∑ j, |X i j| :=
+private theorem continuous_entrySum : Continuous fun X : Matrix σ σ ℝ => ∑ i, ∑ j, |X i j| :=
   continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ =>
     (continuous_id.matrix_elem i j).abs
 
 omit [Fintype ι] [DecidableEq ι] in
 -- A seminorm is bounded by a multiple of the entrywise `ℓ¹` norm.
-theorem seminorm_le_entrySum [DecidableEq σ] (p : Seminorm ℝ (Matrix σ σ ℝ)) (E : Matrix σ σ ℝ) :
+private theorem seminorm_le_entrySum [DecidableEq σ] (p : Seminorm ℝ (Matrix σ σ ℝ))
+    (E : Matrix σ σ ℝ) :
     p E ≤ (∑ i, ∑ j, p (Matrix.single i j 1)) * ∑ i, ∑ j, |E i j| := by
   have hsub : ∀ x y : Matrix σ σ ℝ, p (x + y) ≤ p x + p y := map_add_le_add p
   have hsum : ∀ (s : Finset σ) (g : σ → Matrix σ σ ℝ), p (∑ i ∈ s, g i) ≤ ∑ i ∈ s, p (g i) :=
@@ -815,13 +812,13 @@ theorem seminorm_le_entrySum [DecidableEq σ] (p : Seminorm ℝ (Matrix σ σ �
         exact Finset.sum_congr rfl fun i _ => (Finset.sum_mul _ _ _).symm
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- Ordered products `Ψ a * Ψ (a + 1) * ⋯ * Ψ (a + n - 1)`. -/
-def prodFrom [DecidableEq σ] (Ψ : ℕ → Matrix σ σ ℝ) (a : ℕ) : ℕ → Matrix σ σ ℝ
+-- Ordered products `Ψ a * Ψ (a + 1) * ⋯ * Ψ (a + n - 1)`.
+private def prodFrom [DecidableEq σ] (Ψ : ℕ → Matrix σ σ ℝ) (a : ℕ) : ℕ → Matrix σ σ ℝ
   | 0 => 1
   | n + 1 => prodFrom Ψ a n * Ψ (a + n)
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem prodFrom_add [DecidableEq σ] (Ψ : ℕ → Matrix σ σ ℝ) (a n k : ℕ) :
+private theorem prodFrom_add [DecidableEq σ] (Ψ : ℕ → Matrix σ σ ℝ) (a n k : ℕ) :
     prodFrom Ψ a (n + k) = prodFrom Ψ a n * prodFrom Ψ (a + n) k := by
   induction k with
   | zero => simp [prodFrom]
@@ -829,7 +826,7 @@ theorem prodFrom_add [DecidableEq σ] (Ψ : ℕ → Matrix σ σ ℝ) (a n k : �
 
 omit [Fintype ι] [DecidableEq ι] in
 -- Ordered products of a sequence converging to a convergent matrix are bounded.
-theorem exists_entrySum_prodFrom_le [DecidableEq σ] {Φ : Matrix σ σ ℝ} (hΦ : IsConvergent Φ)
+private theorem exists_entrySum_prodFrom_le [DecidableEq σ] {Φ : Matrix σ σ ℝ} (hΦ : IsConvergent Φ)
     {Ψ : ℕ → Matrix σ σ ℝ} (hΨ : Tendsto Ψ atTop (𝓝 Φ)) :
     ∃ c, ∀ n, ∑ i, ∑ j, |prodFrom Ψ 0 n i j| ≤ c := by
   set N : Matrix σ σ ℝ → ℝ := fun X => ∑ i, ∑ j, |X i j| with hN
@@ -924,7 +921,7 @@ theorem continuousAt_riccatiGain (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.
   exact ContinuousAt.matrix_mul' hinv (c3.continuousAt (x := P))
 
 -- The error after `j` steps: `M_j - P = (Ψ_0 ⋯ Ψ_{j-1})ᵀ (M_0 - P) (A - B K)^j`.
-theorem riccatiCostToGo_sub_eq [DecidableEq σ] (hQ : Q.PosSemidef) (hR : R.PosDef)
+private theorem riccatiCostToGo_sub_eq [DecidableEq σ] (hQ : Q.PosSemidef) (hR : R.PosDef)
     {P : Matrix σ σ ℝ} (hP : P.PosSemidef) (hfix : riccatiMap A B Q R P = P)
     {M₀ : Matrix σ σ ℝ} (hM₀ : M₀.PosSemidef) (j : ℕ) :
     riccatiCostToGo A B Q R M₀ j - P =
