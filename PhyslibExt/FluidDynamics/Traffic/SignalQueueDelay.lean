@@ -146,11 +146,7 @@ lemma queueArea_div_arrivalVolume
     (∫ t in (0)..(R + G), queueLen lam mu R t) / (lam * (R + G))
       = R ^ 2 * mu / (2 * (mu - lam) * (R + G)) := by
   have hvol : 0 < lam * (R + G) := arrivalVolume_pos hlam hmu hR hG hcap
-  have hRG : 0 < R + G := by
-    by_contra h
-    have hle0 : R + G ≤ 0 := le_of_not_gt h
-    have hle : lam * (R + G) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hlam.le hle0
-    linarith
+  have hRG : 0 < R + G := pos_of_mul_pos_right hvol hlam.le
   rw [queueLen_integral_cycle hlam hmu hR hG hcap.le]
   have h1 : lam * (R + G) ≠ 0 := ne_of_gt hvol
   have h2 : mu - lam ≠ 0 := ne_of_gt (sub_pos.mpr hmu)
@@ -335,6 +331,13 @@ private lemma delayExpr_mu_mul {lam mu R s : ℝ} (hlam : 0 < lam) (hmu : lam < 
   field_simp
   ring
 
+/-- For `0 < lam < mu`, the delay expression `R + lam * s / mu - s` is nonnegative exactly when
+`s` is at most the threshold `mu * R / (mu - lam)`. -/
+private lemma delayExpr_nonneg_iff {lam mu R s : ℝ} (hlam : 0 < lam) (hmu : lam < mu) :
+    0 ≤ R + lam * s / mu - s ↔ s ≤ mu * R / (mu - lam) := by
+  rw [← mul_nonneg_iff_of_pos_left (lt_trans hlam hmu), delayExpr_mu_mul hlam hmu,
+    le_div_iff₀ (sub_pos.mpr hmu), sub_nonneg, mul_comm s (mu - lam)]
+
 private lemma delay_le_of_mem {R R' : ℝ≥0 → ℝ≥0} {t τ : ℝ≥0}
     (h : R t ≤ R' (t + τ)) : delay R R' t ≤ (τ : ℝ≥0∞) := by
   have h1 : (⨅ u : {τ' : ℝ≥0 // R t ≤ R' (t + τ')}, ((u.val : ℝ≥0) : ℝ≥0∞))
@@ -359,17 +362,7 @@ private lemma delay_eval_mem {lam mu R : ℝ} (hlam : 0 < lam) (hmu : lam < mu)
   have hmu_pos : 0 < mu := lt_trans hlam hmu
   have htcoe : ((s.toNNReal : ℝ≥0) : ℝ) = s := Real.coe_toNNReal s hs0.le
   by_cases hs_tc : s ≤ mu * R / (mu - lam)
-  · have h1 : s * (mu - lam) ≤ mu * R := (le_div_iff₀ hdm_pos).mp hs_tc
-    have hc : 0 ≤ R + lam * s / mu - s := by
-      have hmc := delayExpr_mu_mul hlam hmu (R := R) (s := s)
-      have hnn : 0 ≤ mu * (R + lam * s / mu - s) := by
-        rw [hmc]
-        linarith [h1]
-      by_contra hneg
-      have hneg' : R + lam * s / mu - s < 0 := lt_of_not_ge hneg
-      have hneg'' : mu * (R + lam * s / mu - s) < 0 :=
-        mul_neg_of_pos_of_neg hmu_pos hneg'
-      linarith
+  · have hc : 0 ≤ R + lam * s / mu - s := (delayExpr_nonneg_iff hlam hmu).mpr hs_tc
     rw [max_eq_right hc]
     apply le_antisymm
     · have hcoe : ((s.toNNReal + Real.toNNReal (R + lam * s / mu - s) : ℝ≥0) : ℝ)
@@ -449,16 +442,8 @@ private lemma delay_eval_mem {lam mu R : ℝ} (hlam : 0 < lam) (hmu : lam < mu)
         exact ENNReal.ofReal_le_ofReal hcU
   · have hs_tc' : mu * R / (mu - lam) < s := not_le.mp hs_tc
     have h1 : mu * R < s * (mu - lam) := (div_lt_iff₀ hdm_pos).mp hs_tc'
-    have hc : R + lam * s / mu - s < 0 := by
-      have hmc := delayExpr_mu_mul hlam hmu (R := R) (s := s)
-      have hneg : mu * (R + lam * s / mu - s) < 0 := by
-        rw [hmc]
-        linarith [h1]
-      by_contra hcon
-      have hnn : 0 ≤ R + lam * s / mu - s := le_of_not_gt hcon
-      have hnn' : 0 ≤ mu * (R + lam * s / mu - s) :=
-        mul_nonneg hmu_pos.le hnn
-      linarith
+    have hc : R + lam * s / mu - s < 0 :=
+      not_le.mp ((delayExpr_nonneg_iff hlam hmu).not.mpr hs_tc)
     rw [max_eq_left (le_of_lt hc), ENNReal.ofReal_zero]
     apply le_antisymm
     · have hRlt : R < s := lt_of_le_of_lt (tc_ge_R hlam hmu hR) hs_tc'
@@ -598,18 +583,7 @@ theorem arrivalWeighted_delay_eq_queueArea
     intro x hx
     rw [Set.uIoc_of_le htc0] at hx
     obtain ⟨_, hx1⟩ := Set.mem_Ioc.mp hx
-    have h1x : x * (mu - lam) ≤ mu * R := (le_div_iff₀ hdm_pos).mp hx1
-    have hnn : 0 ≤ R + lam * x / mu - x := by
-      have hmc := delayExpr_mu_mul hlam hmu (R := R) (s := x)
-      have hnn' : 0 ≤ mu * (R + lam * x / mu - x) := by
-        rw [hmc]
-        linarith [h1x]
-      by_contra hneg
-      have hneg' : R + lam * x / mu - x < 0 := lt_of_not_ge hneg
-      have hneg'' : mu * (R + lam * x / mu - x) < 0 :=
-        mul_neg_of_pos_of_neg hmu_pos hneg'
-      linarith
-    exact max_eq_right hnn
+    exact max_eq_right ((delayExpr_nonneg_iff hlam hmu).mpr hx1)
   have hpiece2 : (∫ t in (mu * R / (mu - lam))..(R + G),
         max 0 (R + lam * t / mu - t) ∂volume) = 0 := by
     have hcongr : (∫ t in (mu * R / (mu - lam))..(R + G),
@@ -620,17 +594,9 @@ theorem arrivalWeighted_delay_eq_queueArea
       intro x hx
       rw [Set.uIoc_of_le htc1.le] at hx
       obtain ⟨hx0, _⟩ := Set.mem_Ioc.mp hx
-      have hneg : R + lam * x / mu - x ≤ 0 := by
-        have h1x : mu * R ≤ x * (mu - lam) := (div_le_iff₀ hdm_pos).mp hx0.le
-        have hmc := delayExpr_mu_mul hlam hmu (R := R) (s := x)
-        have hle : mu * (R + lam * x / mu - x) ≤ 0 := by
-          rw [hmc]
-          linarith [h1x]
-        by_contra hcon
-        have hpos : 0 < R + lam * x / mu - x := lt_of_not_ge hcon
-        have hpos' : 0 < mu * (R + lam * x / mu - x) := mul_pos hmu_pos hpos
-        linarith
-      exact max_eq_left hneg
+      have hneg : R + lam * x / mu - x < 0 :=
+        not_le.mp ((delayExpr_nonneg_iff hlam hmu).not.mpr (not_le.mpr hx0))
+      exact max_eq_left hneg.le
     rw [hcongr]
     exact intervalIntegral.integral_zero
   have hlin : (∫ t in (0:ℝ)..(mu * R / (mu - lam)), (R + lam * t / mu - t) ∂volume)
@@ -655,20 +621,9 @@ theorem arrivalAverage_delay
         ∂(ENNReal.ofReal lam • volume)) / ENNReal.ofReal (lam * (R + G))
       = ENNReal.ofReal (R ^ 2 * mu / (2 * (mu - lam) * (R + G))) := by
   rw [arrivalWeighted_delay_eq_queueArea hlam hmu hR hG hcap]
-  rw [queueLen_integral_cycle hlam hmu hR hG hcap.le]
   have hvol : 0 < lam * (R + G) := arrivalVolume_pos hlam hmu hR hG hcap
   rw [← ENNReal.ofReal_div_of_pos hvol]
   congr 1
-  have hRG : 0 < R + G := by
-    by_contra h
-    have hle0 : R + G ≤ 0 := le_of_not_gt h
-    have hle : lam * (R + G) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hlam.le hle0
-    linarith
-  have h1 : lam * (R + G) ≠ 0 := ne_of_gt hvol
-  have h2 : mu - lam ≠ 0 := ne_of_gt (sub_pos.mpr hmu)
-  have h3 : R + G ≠ 0 := ne_of_gt hRG
-  have h2' : (2 : ℝ) * (mu - lam) ≠ 0 := mul_ne_zero (by norm_num) h2
-  have h3' : (2 : ℝ) * (mu - lam) * (R + G) ≠ 0 := mul_ne_zero h2' h3
-  field_simp
+  exact queueArea_div_arrivalVolume hlam hmu hR hG hcap
 
 end FluidDynamics.Traffic.SignalQueue

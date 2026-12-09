@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruences
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2DivF1SqDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2DivF1F4Dissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesOneDivF1F2Dissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF3CubeDivF1Sub
 
 /-!
 # Congruences for POND and PEND partitions
@@ -88,21 +89,6 @@ public theorem_wanted f4_div_f1_dissection :
       𝔣 1 * 𝔣 3 * 𝔣 12 * 𝔣 18 ^ 6
       + X * 𝔣 1 * 𝔣 6 ^ 2 * 𝔣 9 ^ 3 * 𝔣 36 ^ 3
       + 2 * X ^ 2 * 𝔣 1 * 𝔣 3 * 𝔣 6 * 𝔣 18 ^ 3 * 𝔣 36 ^ 3
-
-/-- **2-dissection of $f_3^3 / f_1$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
-Euler products in $\mathbb{Z}[[q]]$. Then
-$f_2^2 f_3^3 f_4 f_{12} - q f_1 f_2^2 f_{12}^4 = f_1 f_4^4 f_6^2$.
-
-Since each $f_k$ with $k \ge 1$ has constant term $1$, dividing both sides by
-$f_1 f_2^2 f_4 f_{12}$ shows that this is equivalent to
-$f_3^3 / f_1 - q f_{12}^3 / f_4 = f_4^3 f_6^2 / (f_2^2 f_{12})$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Lemma 15 (`jis-2024-24.4.7-lem-15`). -/
-public theorem_wanted f3_cube_div_f1_sub :
-    𝔣 2 ^ 2 * 𝔣 3 ^ 3 * 𝔣 4 * 𝔣 12
-      - X * 𝔣 1 * 𝔣 2 ^ 2 * 𝔣 12 ^ 4 =
-      𝔣 1 * 𝔣 4 ^ 4 * 𝔣 6 ^ 2
 
 /-- **Generating function for POND partitions.** Let $\mathrm{pond}(n)$ be the number of POND
 partitions of $n$, and let $f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series
