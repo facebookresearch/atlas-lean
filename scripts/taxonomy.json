@@ -26051,7 +26051,7 @@
   "WantedExt/Biology/KolmogorovSmirnovBettiWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/KosambiMapFunctionWanted": {"to": "Biology/population-genetics", "title": "Linkage disequilibrium and Haldane's map function"},
   "WantedExt/Biology/KronReductionWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Common species embedded networks"},
-  "WantedExt/Biology/LDResidualGRMWanted": {"to": "Biology/quantitative-genetics", "title": "Genomic relationship matrices"},
+  "Domains/Biology/StatisticalGenetics/LDResidualGRM": {"to": "Biology/quantitative-genetics", "title": "Genomic relationship matrices"},
   "WantedExt/Biology/LaminarPatternsWanted": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
   "WantedExt/Biology/LangmuirGammaSumWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Ligand-binding equilibria"},
   "WantedExt/Biology/LaplacianDynamicsMatrixTreeWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
