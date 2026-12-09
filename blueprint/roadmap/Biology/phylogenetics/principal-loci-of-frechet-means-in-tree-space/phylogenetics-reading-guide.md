@@ -74,7 +74,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [Phylogenetic Inference via Sequential Monte Carlo](<https://doi.org/10.1093/sysbio/syr131>). *Systematic Biology*.
 - [Is the General Time-Reversible Model Bad for Molecular Phylogenetics?](<https://doi.org/10.1093/sysbio/sys042>). *Systematic Biology*.
 - [Phylogenetic invariants for group-based models](<https://doi.org/10.18409/jas.v3i1.15>). *Journal of Algebraic Statistics*.
-- [Reconciling taxonomy and phylogenetic inference: formalism and algorithms for describing discord and inferring taxonomic roots](<https://doi.org/10.1186/1748-7188-7-8>). *Algorithms for Molecular Biology*. Cited on the roadmap: [Taxonomic roots via induced arrow trees](../taxonomy-phylogeny-discord-and-taxonomic-rooting/taxonomic-roots-via-induced-arrow-trees.md).
+- [Reconciling taxonomy and phylogenetic inference: formalism and algorithms for describing discord and inferring taxonomic roots](<https://doi.org/10.1186/1748-7188-7-8>). *Algorithms for Molecular Biology*. Cited on the roadmap: [Taxonomic roots via induced arrow trees](../taxonomy-phylogeny-discord-and-taxonomic-rooting/arrows-along-paths-in-an-induced-arrow-tree.md).
 - [Assessing Parameter Identifiability in Phylogenetic Models Using Data Cloning](<https://doi.org/10.1093/sysbio/sys055>). *Systematic Biology*.
 - [Inferring duplications, losses, transfers and incomplete lineage sorting with nonbinary species trees](<https://doi.org/10.1093/bioinformatics/bts386>). *Bioinformatics*.
 - [Pruning Rogue Taxa Improves Phylogenetic Accuracy: An Efficient Algorithm and Webservice](<https://doi.org/10.1093/sysbio/sys078>). *Systematic Biology*.
