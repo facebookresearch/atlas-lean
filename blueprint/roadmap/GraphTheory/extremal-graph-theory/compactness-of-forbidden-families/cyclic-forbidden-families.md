@@ -5,6 +5,7 @@ A finite family $\mathcal F$ of finite simple graphs is **cyclic** if every memb
 ## Depends on
 
 - [Simple Finite Graph](simple-finite-graph.md)
+- [Cycles in a graph](../../paths-cycles-connectivity/cycle-covers/cycle.md)
 
 ## Sources
 
