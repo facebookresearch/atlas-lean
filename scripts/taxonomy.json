@@ -31558,6 +31558,7 @@
   "WantedExt/StatisticalMechanics/CanonicalEnergyHistogramWanted": {"to": "StatisticalMechanics/spin-models", "title": "Canonical probabilities from an energy histogram"},
   "WantedExt/StatisticalMechanics/CanonicalRadialGibbsWeightWanted": {"to": "StatisticalMechanics/gibbs-states-and-phase-transitions", "title": "Continuum radial potentials"},
   "WantedExt/StatisticalMechanics/CurieWeissWanted": {"to": "StatisticalMechanics/renormalization-group-and-mean-field", "title": "Curie–Weiss mean-field ferromagnet (worked capstone)", "folder": "curie-weiss-worked-capstone"},
+  "WantedExt/StatisticalMechanics/DisorderedElasticManifoldHamiltonianWanted": {"to": "StatisticalMechanics/disordered-elastic-systems-and-rfim", "title": "Disordered elastic interfaces and the Imry–Ma argument", "folder": "elastic-interfaces-and-imry-ma"},
   "WantedExt/StatisticalMechanics/FeynmanKacChordCurrentsWanted": {"to": "StatisticalMechanics/nonequilibrium-fluctuation-relations", "title": "Current fluctuation theorems"},
   "WantedExt/StatisticalMechanics/FreeIsingCylinderLawWanted": {"to": "StatisticalMechanics/gibbs-states-and-phase-transitions", "title": "The free Ising cylinder law on a regular tree"},
   "WantedExt/Statistics/OptimalCircleEmbeddingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
