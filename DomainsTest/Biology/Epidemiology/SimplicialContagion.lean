@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SimplicialContagion
+import Domains.Biology.Epidemiology.SimplicialContagion
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Order.Interval.Finset.Basic

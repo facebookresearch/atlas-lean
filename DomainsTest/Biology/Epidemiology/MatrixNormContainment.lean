@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.MatrixNormContainment
+import Domains.Biology.Epidemiology.MatrixNormContainment
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!

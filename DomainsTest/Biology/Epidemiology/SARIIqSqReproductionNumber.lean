@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.SARIIqSqReproductionNumber
+import Domains.Biology.Epidemiology.SARIIqSqReproductionNumber
 import Mathlib.Tactic.NormNum
 
 /-!

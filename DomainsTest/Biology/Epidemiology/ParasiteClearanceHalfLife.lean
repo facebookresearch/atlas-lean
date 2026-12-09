@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.ParasiteClearanceHalfLife
+import Domains.Biology.Epidemiology.ParasiteClearanceHalfLife
 import Mathlib.Tactic.Linarith
 
 /-!

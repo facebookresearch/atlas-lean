@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SEIRDropletFomite
+import Domains.Biology.Epidemiology.SEIRDropletFomite
 import Mathlib.Tactic.NormNum
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.Deriv.Prod

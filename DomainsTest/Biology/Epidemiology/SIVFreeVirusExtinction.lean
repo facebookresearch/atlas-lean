@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.SIVFreeVirusExtinction
+import Domains.Biology.Epidemiology.SIVFreeVirusExtinction
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
