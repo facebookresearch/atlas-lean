@@ -30068,6 +30068,7 @@
   "WantedExt/LinearAlgebra/SpectralRadiusMGFConvexWanted": {"to": "LinearAlgebra/special-matrices", "title": "Perron–Frobenius theorem"},
   "WantedExt/LinearAlgebra/TotallyPositiveInitialMinorsWanted": {"to": "LinearAlgebra/special-matrices", "title": "Total positivity"},
   "WantedExt/Logic/SelfComplementaryGraphsNotBorelAMR150Problem0049Wanted": {"to": "Topology/descriptive-set-theory", "title": "Self-complementary graphs on ω"},
+  "WantedExt/Logic/SkolemizationWanted": {"to": "Logic/first-order-logic", "title": "Automated deduction"},
   "WantedExt/Logic/SplittingSetWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/Logic/StabbingPlanesProofSystemWanted": {"to": "Logic/proof-theory", "title": "Stabbing Planes and Semi-Algebraic Branching"},
   "WantedExt/Logic/StableModelsIncomparableWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
