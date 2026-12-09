@@ -47,10 +47,11 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Splitting.lean",
-      "sha256": "630dbaf5837181225d2af38f3bd504e34c8a8f0e53ac3bae6346cc670dba212d",
-      "bytes": 8193,
-      "lines": 185,
-      "role": "producer"
+      "sha256": "825df4a282d0d2176868ef4456b30f9fa8365ca58b4e859826efdde4bad7058b",
+      "bytes": 8373,
+      "lines": 189,
+      "role": "producer",
+      "published_sha": "addafd8c3dbe79505182602c3dc2817e1587c379"
     },
     {
       "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroZModFourBaerGroup.lean",
@@ -70,5 +71,24 @@
   "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "Graph": "new",
   "Native": "UNPERFORMED",
-  "compiled_acceptance": false
+  "compiled_acceptance": false,
+  "source_repair": {
+    "public_owner_parent": "2c06243c039035303ba18ebefe8f29433de92f9a",
+    "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Splitting.lean",
+    "previous_published_sha": "2bab936301e3d298f5f8c6eab29623dd24d43ab6",
+    "published_sha": "addafd8c3dbe79505182602c3dc2817e1587c379",
+    "private_module_compilation": {
+      "source_sha256": "825df4a282d0d2176868ef4456b30f9fa8365ca58b4e859826efdde4bad7058b",
+      "passed": true,
+      "exit_code": 0,
+      "Lean": "4.36.0",
+      "Mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "default_heartbeats": 200000,
+      "validation_receipt_sha256": "bbc1c2ccb436ef2fa90d1d7a07562e10bb1cef8b21069deb488e36c0fb9018a3",
+      "validation_baseline": "ac6d5c1574ca3c01457d1bcf2fe6f89d062859a4"
+    },
+    "complete_closure_and_clients": "Not accepted; the recorded replay remains blocked by Constructor and PushoutIdeal compiler errors.",
+    "CI_or_landing_evidence": false,
+    "integrity_axioms_checked": false
+  }
 }
