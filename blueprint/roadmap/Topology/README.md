@@ -8,7 +8,7 @@ Topology studies spaces, continuous maps, and the structures and invariants that
 
 [Algebraic Topology](algebraic-topology/README.md). Study spaces through [coverings](algebraic-topology/covering-spaces-and-quotient-coverings/README.md), [fundamental groups](algebraic-topology/fundamental-group/README.md), [homology and cohomology](algebraic-topology/homology-cohomology/README.md), and [CW complexes](algebraic-topology/cellular-methods/README.md). The scope includes calculations such as [the Hurewicz theorem in degree one](algebraic-topology/homology-cohomology/hurewicz-theorem/README.md) and [homotopy groups of spheres](algebraic-topology/sphere-calculations/README.md).
 
-[Knots](knot-theory/README.md). Begin with [ambient isotopy](knot-theory/knots-links-and-ambient-isotopy/README.md) and [diagrams](knot-theory/knot-diagrams/README.md). Continue through [slice knots](knot-theory/slice-knots/README.md) or geometric questions such as [ropelength](knot-theory/ropelength-and-crossing-number/README.md), [distortion](knot-theory/distortion-of-knots/README.md), and [quadrisecants](knot-theory/quadrisecant-theorem/README.md).
+[Knot Theory](knot-theory/README.md). Begin with [ambient isotopy](knot-theory/knots-links-and-ambient-isotopy/README.md) and [diagrams](knot-theory/knot-diagrams/README.md). Continue through [slice knots](knot-theory/slice-knots/README.md) or geometric questions such as [ropelength](knot-theory/ropelength-and-crossing-number/README.md), [distortion](knot-theory/distortion-of-knots/README.md), and [quadrisecants](knot-theory/quadrisecant-theorem/README.md).
 
 [Homotopy Theory](homotopical-algebra/README.md). Compare models and constructions up to weak equivalence. This route starts with model categories and leads to [simplicial methods](simplicial-homotopy-theory/README.md), [spectra](algebraic-topology/stable-homotopy-theory/README.md), and [chromatic homotopy](algebraic-topology/chromatic-homotopy-theory/README.md). For abstract localization or specific higher-category presentations as such, see [Category Theory](../CategoryTheory/README.md).
 
@@ -32,7 +32,7 @@ and draws data sets with [Mapper](algebraic-topology/topological-data-analysis/m
 
 - [General Topology](general-topology/README.md)
 - [Algebraic Topology](algebraic-topology/README.md)
-- [Knots](knot-theory/README.md)
+- [Knot Theory](knot-theory/README.md)
 - [Homotopy Theory](homotopical-algebra/README.md)
 - [Topological spaces and continuous maps](topological-spaces/README.md)
 - [Descriptive set theory](descriptive-set-theory/README.md)
