@@ -12,7 +12,8 @@ Poisson processes on the line and Poisson point processes on general spaces (arr
 - [Renewal processes](renewal-processes/README.md)
 - [Stationary random functions](stationary-random-functions/README.md)
 
-- [Cluster spacing in Hegselmann–Krause dynamics](cluster-spacing-in-hegselmann-krause-dynamics.md)
+- [From finite Hegselmann–Krause clusters to a stationary renewal model](finite-clusters-and-the-stationary-renewal-hk-model.md)
+- [The strong 2R conjecture for Hegselmann–Krause cluster locations and sizes](strong-2r-conjecture-for-hk-cluster-locations-and-sizes.md)
 
 - [Determinantal and strongly Rayleigh laws](determinantal-and-rayleigh-laws/README.md)
 - [Renewal limits: nonlattice constants versus lattice oscillation](renewal-limits-nonlattice-constants-versus-latti/README.md)
