@@ -32,7 +32,7 @@ def IsChore {ι γ : Type*} (v : ι → γ → ℝ) (i : ι) (o : γ) : Prop :=
 real utilities given by `bundleValue`. Goods and chores are classified separately for each agent.
 
 The first predicate eliminates envy by erasing one item from both bundles, whenever their union
-is nonempty. It extends the goods-only notion `IsEF1` to mixed utilities. The second predicate
+is nonempty. The second predicate
 requires each agent to reach its proportional share already, by adding one good it does not
 own, or by removing one chore it owns. The share is the quotient corresponding to
 `IsProportional`; nonempty agents are assumed so that the agent cardinality is positive.
