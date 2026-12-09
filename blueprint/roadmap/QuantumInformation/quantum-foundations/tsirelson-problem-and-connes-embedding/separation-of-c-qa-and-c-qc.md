@@ -2,7 +2,7 @@
 
 The statement that there exist finite sets $\mathcal{X}, \mathcal{A}$ with $C_{qa}(\mathcal{X}, \mathcal{A}) \subsetneq C_{qc}(\mathcal{X}, \mathcal{A})$, a negative answer to [Tsirelson's problem](tsirelsons-problem-closure-version.md), together with the statement that there is an explicit synchronous game $G$ with $\omega^*(G) < \omega^{co}(G)$.
 
-As of 8 December 2026, the first of these statements, $C_{qa}(\mathcal{X}, \mathcal{A}) \subsetneq C_{qc}(\mathcal{X}, \mathcal{A})$ for some finite sets $\mathcal{X}, \mathcal{A}$, holds: it is proved in MIP* = RE (Ji, Natarajan, Vidick, Wright and Yuen, p. 6 and Section 1.3, p. 13). This library does not prove it.
+As of 8 December 2026, the first of these statements, $C_{qa}(\mathcal{X}, \mathcal{A}) \subsetneq C_{qc}(\mathcal{X}, \mathcal{A})$ for some finite sets $\mathcal{X}, \mathcal{A}$, holds: it is proved in MIP* = RE (Ji, Natarajan, Vidick, Wright and Yuen, p. 6 and Section 1.3, p. 13).
 
 ## Remarks
 
