@@ -12,12 +12,6 @@ $$
 
 It is the unique (up to indistinguishability) continuous adapted process of finite variation on compact intervals starting at zero for which $MN-\langle M,N\rangle$ is a local martingale.
 
-## Proof
-
-Stop $M$ at its first exit times $\tau_n=\inf\{t\ge0:|M_t|\ge n\}$. The dyadic squared-increment sums for each bounded stop give its bracket. These brackets agree up to the earlier exit time, so they paste to $\langle M\rangle$. Two candidates differ by a continuous local martingale of finite variation starting at zero, which must vanish.
-
-Under the stated moment hypothesis the stopped values $M_{t\wedge\tau_n}$ converge in $L^1$ on each fixed time slice by domination, so $M$ is a true martingale bounded in $L^2$ on each finite horizon. The bracket integrability criterion then gives the compensated martingale and its expectation identity. For covariation, apply the square result to $M+N$ and $M-N$ and subtract, using $(M+N)^2-(M-N)^2=4MN$. The same finite-variation argument gives uniqueness.
-
 ## Depends on
 
 - [Local martingales and localization](local-martingales-and-localization.md)
