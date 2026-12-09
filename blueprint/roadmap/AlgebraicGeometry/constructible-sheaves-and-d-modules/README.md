@@ -4,3 +4,5 @@ Sheaves and D-modules on complex algebraic varieties and complex manifolds: cycl
 
 - [Constructible complexes and rational perverse sheaves](constructible-complexes-and-rational-perverse-sh/README.md)
 - [Perverse sheaves with coefficients in a real subfield](perverse-sheaves-with-coefficients-in-a-real-sub/README.md)
+- [Kashiwara–Schapira microsupport and microlocal sheaf theory](kashiwara-schapira-microsupport/README.md)
+- [D-modules, characteristic varieties, and the Riemann–Hilbert correspondence](d-modules-and-riemann-hilbert/README.md)

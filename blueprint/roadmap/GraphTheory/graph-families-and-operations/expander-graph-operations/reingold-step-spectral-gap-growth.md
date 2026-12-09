@@ -14,7 +14,7 @@ The zig-zag theorem in gap form gives $1 - \lambda(G \circledcirc H) \ge (1 - \l
 
 - [Zig-zag product of rotation maps](../zig-zag-product-and-explicit-expanders/zigzag.md)
 - [Square of a rotation map](../zig-zag-product-and-explicit-expanders/square.md)
-- [Spectral expansion, second eigenvalue and edge expansion of a regular multigraph](spectral-expansion-second-eigenvalue-and-edge-expansion.md)
+- [Walk Lambda](spectral-expansion.md)
 
 ## Proof depends on
 

@@ -17,6 +17,14 @@ Here the span is a subspace of $\mathbb R$, and $\log$ denotes the natural logar
 
 ## Proof depends on
 
+- [The zeta series at integers $k \ge 2$](zeta-series-at-integers.md)
+- [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
+- [Partial-fraction linear form in odd zeta values for the Ball–Rivoal series](hypergeometric-linear-forms/ball-rivoal-odd-zeta-linear-form.md)
+- [Denominator and coefficient bounds for Ball–Rivoal linear forms](hypergeometric-linear-forms/ball-rivoal-denominator-and-coefficient-bounds.md)
+- [Asymptotic decay of the Ball–Rivoal hypergeometric series](hypergeometric-linear-forms/ball-rivoal-saddle-point-asymptotics.md)
+- [Nesterenko's linear-independence criterion](../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/nesterenko-linear-independence-criterion.md)
+- [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md)
+
 ## Expansion
 
 The linear-independence criterion and the arithmetic and analytic estimates below are the prerequisites to separate in an expansion.
