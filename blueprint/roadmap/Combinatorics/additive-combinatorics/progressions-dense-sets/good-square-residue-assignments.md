@@ -1,6 +1,6 @@
 # Positive proportion of good cycle residues
 
-Use the distinguished 24-cycle $v_0,\ldots,v_{23},v_{24}=v_0$ in $V$: at $v_j$ all 161 blocks are the $j$th power of the same 24-cycle in $S_{24}$. Put $M_0=8\prod_{3\le p<P,\ p\text{ prime}}p$. Choose $s_v\in\mathbb Z/M_0\mathbb Z$ independently and uniformly for each $v\in V$. Call the assignment **good** when each directed increment $s_{v_{j+1}}-s_{v_j}$ is $1\pmod8$ and is a nonzero square modulo every odd prime dividing $M_0$. The probability $\rho$ of a good assignment is positive and depends only on the fixed modulus and cycle, not on $N$ or $A$.
+Use the distinguished 24-cycle $v_0,\ldots,v_{23},v_{24}=v_0$ in $V$ as defined in the claimed preprint, Section 3.1 (p. 8), and used in its (8.1) (p. 39): at $v_j$ all 161 blocks are the $j$th power of the same 24-cycle in $S_{24}$. Put $M_0=8\prod_{3\le p<P,\ p\text{ prime}}p$. Choose $s_v\in\mathbb Z/M_0\mathbb Z$ independently and uniformly for each $v\in V$. Call the assignment **good** when each directed increment $s_{v_{j+1}}-s_{v_j}$ is $1\pmod8$ and is a nonzero square modulo every odd prime dividing $M_0$. The probability $\rho$ of a good assignment is positive and depends only on the fixed modulus and cycle, not on $N$ or $A$.
 
 This step follows the argument of a 2026 unrefereed preprint.
 
