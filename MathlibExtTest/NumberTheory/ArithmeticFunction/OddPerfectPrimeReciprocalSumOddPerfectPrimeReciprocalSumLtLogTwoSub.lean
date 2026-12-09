@@ -19,9 +19,8 @@ import Mathlib.Tactic.Positivity
 /-!
 # Tests for Zelinsky's upper bound on the prime reciprocal sum of an odd perfect number
 
-Since no odd perfect number is known, the bound is exercised through corollaries:
-dropping the positive correction term gives a strict `log 2` bound, and combining
-with the numeric estimate `log 2 < 0.6931471808` gives a concrete constant bound.
+Under the hypotheses of Corollary 1, the tests check that the prime reciprocal sum is less than
+`log 2` and less than `0.6931471808`.
 -/
 
 namespace MathlibExtTest.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumOddPerfectPrimeReciprocalSumLtLogTwoSub
