@@ -22,7 +22,7 @@ Trace preservation normalizes the resulting nonnegative squared-norm weights.
 
 ## Main results
 
-- `WantedExt.QuantumInformation.pauliTwirl_eq_pauliChannel`: the Pauli twirl of a channel
+- `PhyslibExt.QuantumInformation.pauliTwirl_eq_pauliChannel`: the Pauli twirl of a channel
   with the given finite Kraus representation is the corresponding Pauli mixture on every matrix,
   and its weights are nonnegative and sum to one.
 
