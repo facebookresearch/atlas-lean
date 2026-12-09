@@ -17,6 +17,8 @@ import MathlibExt.GameTheory.FairDivision.EFXGraphicalValuations
   and its EFX condition unfolds to the inequalities `v i (X j \ {g}) ≤ v i (X i)` through
   `partialEFXPredicate`.
 * `triangle`: the triangle on three agents, whose three edges are the goods.
+* Together, the two theorems give a graphical instance in which every complete EFX allocation gives
+  some edge to an agent for which it is irrelevant, not an endpoint.
 -/
 
 namespace MathlibExtTest.GameTheory.FairDivision.EFXGraphicalValuations
@@ -64,5 +66,18 @@ example (wt : Fin 3 → Fin 3 → ℝ≥0) :
       (partialEFXPredicate (additive triangle wt) X).val :=
   exists_isComplete_efx_of_graphical triangle triangle_loopless triangle_injective _
     (additive_irrelevant triangle wt)
+
+-- Some graphical instance has a complete EFX allocation, and each of its complete EFX allocations
+-- gives some edge to an agent that is not an endpoint.
+example : ∃ (ends : Fin 6 → Sym2 (Fin 4)) (v : ValuationProfile (Fin 4) (Fin 6)),
+    (∃ X : PartialAllocation (Fin 4) (Fin 6), IsComplete X ∧ (partialEFXPredicate v X).val) ∧
+    ∀ X : PartialAllocation (Fin 4) (Fin 6), IsComplete X → (partialEFXPredicate v X).val →
+      ∃ i, ∃ e ∈ X.val i, i ∉ ends e := by
+  obtain ⟨ends, v, -, hloop, hinj, -, hirr, hno⟩ := exists_graphical_not_efx_orientation
+  refine ⟨ends, v, exists_isComplete_efx_of_graphical ends hloop hinj v hirr,
+    fun X hX hefx => ?_⟩
+  by_contra h
+  push Not at h
+  exact hno ⟨X, hX, h, hefx⟩
 
 end MathlibExtTest.GameTheory.FairDivision.EFXGraphicalValuations

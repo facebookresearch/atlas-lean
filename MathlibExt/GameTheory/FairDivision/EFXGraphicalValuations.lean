@@ -12,6 +12,7 @@ public import MathlibExt.GameTheory.FairDivision.PartialEFXAllocation
 public import Mathlib.Data.Sym.Card
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -19,11 +20,13 @@ import Mathlib.Tactic.Linarith
 
 When the goods are the edges of a graph whose vertices are the agents, and each agent's monotone
 valuation ignores the edges not incident to it, a complete EFX allocation exists
-(`exists_isComplete_efx_of_graphical`).
+(`exists_isComplete_efx_of_graphical`), but there need not be one that gives every edge to one of
+its endpoints (`exists_graphical_not_efx_orientation`).
 
 ## Main results
 
 * `exists_isComplete_efx_of_graphical`: EFX allocations exist for graphical valuations.
+* `exists_graphical_not_efx_orientation`: EFX orientations need not exist.
 
 ## Implementation notes
 
@@ -49,11 +52,16 @@ edge, and any allocation is EFX. Otherwise:
 * Each remaining edge goes to an unenvied endpoint, or else to an agent safe for both endpoints
   (the source's Lemma 13).
 
+For orientations, the instance is the source's Example 1 with heavy weight `3`; the argument needs
+only that the heavy weight exceed `2`. In an EFX orientation, the holder of a heavy edge holds
+nothing else, since the other endpoint holds at most its two light edges; but the light edge
+between the two holders of the heavy edges must go to one of them.
+
 ## References
 
 * G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Fair allocation in graphs*,
   EC 2023; numbering of the authors' version *EFX Allocations on Graphs* of 15 March 2025 (the
-  version read): §4, Theorem 3.
+  version read): §3, Example 1; §4, Theorem 3.
 -/
 
 set_option autoImplicit false
@@ -2277,5 +2285,129 @@ public theorem exists_isComplete_efx_of_graphical {ι γ : Type*} [Fintype ι] [
     simp only [w] at h
     rw [herase, ← hX] at h
     exact NNReal.coe_le_coe.1 h
+
+/-! ### EFX orientations need not exist -/
+
+section Orientation
+
+open scoped NNReal
+
+-- The source's Example 1 on the complete graph on four agents: the edges `{0, 1}` and `{2, 3}`
+-- are heavy, of weight `3` for both endpoints, and the other four edges are light, of weight `1`.
+private def k4Ends : Fin 6 → Sym2 (Fin 4) :=
+  ![s(0, 1), s(2, 3), s(0, 2), s(0, 3), s(1, 2), s(1, 3)]
+
+private def k4Weight : Fin 6 → ℝ≥0 := ![3, 3, 1, 1, 1, 1]
+
+private noncomputable def k4Val (i : Fin 4) (S : Finset (Fin 6)) : ℝ≥0 :=
+  ∑ e ∈ S.filter (fun e => i ∈ k4Ends e), k4Weight e
+
+private noncomputable def k4Profile : PartialEFXAllocation.ValuationProfile (Fin 4) (Fin 6) :=
+  ⟨k4Val, fun _ _ _ h => sum_le_sum_of_subset (filter_subset_filter _ h),
+    fun i => by simp [k4Val]⟩
+
+-- The heavy edge at an agent, and the light edges at it.
+private def k4Heavy (i : Fin 4) : Fin 6 := if (i : ℕ) < 2 then 0 else 1
+
+private def k4Light : Fin 4 → Finset (Fin 6) := ![{2, 3}, {4, 5}, {2, 4}, {3, 5}]
+
+private theorem k4_incident : ∀ i e, i ∈ k4Ends e → e = k4Heavy i ∨ e ∈ k4Light i := by
+  decide +kernel
+
+private theorem k4_light_sum (i : Fin 4) : ∑ e ∈ k4Light i, k4Weight e = 2 := by
+  fin_cases i <;> simp [k4Light, k4Weight] <;> norm_num
+
+-- A set without the heavy edge at `i` is worth at most `2` to `i`.
+private theorem k4Val_le (i : Fin 4) {S : Finset (Fin 6)} (h : k4Heavy i ∉ S) :
+    k4Val i S ≤ 2 := by
+  rw [← k4_light_sum i, k4Val]
+  refine sum_le_sum_of_subset fun e he => ?_
+  obtain ⟨heS, hie⟩ := mem_filter.1 he
+  rcases k4_incident i e hie with rfl | hl
+  · exact absurd heS h
+  · exact hl
+
+-- A set with a heavy edge at `i` is worth at least `3` to `i`.
+private theorem k4Val_heavy {i : Fin 4} {h : Fin 6} (hi : i ∈ k4Ends h) (hw : k4Weight h = 3)
+    {S : Finset (Fin 6)} (hS : h ∈ S) : 3 ≤ k4Val i S := by
+  rw [k4Val, ← hw]
+  exact single_le_sum (f := k4Weight) (fun _ _ => zero_le) (mem_filter.2 ⟨hS, hi⟩)
+
+-- In an EFX orientation, an agent holding a heavy edge holds nothing else: the other endpoint
+-- holds at most its two light edges, worth `2 < 3` to it.
+private theorem k4_only_heavy (X : PartialEFXAllocation.PartialAllocation (Fin 4) (Fin 6))
+    (hefx : ∀ a b, ∀ g ∈ X.val b, k4Val a ((X.val b).erase g) ≤ k4Val a (X.val a))
+    {h : Fin 6} {a a' : Fin 4} (ha : h ∈ X.val a) (haa : a ≠ a') (ha' : a' ∈ k4Ends h)
+    (hheavy : k4Heavy a' = h) (hw : k4Weight h = 3) : ∀ g ∈ X.val a, g = h := by
+  intro g hg
+  by_contra hgh
+  have h1 := hefx a' a g hg
+  have h2 : 3 ≤ k4Val a' ((X.val a).erase g) :=
+    k4Val_heavy ha' hw (mem_erase.2 ⟨Ne.symm hgh, ha⟩)
+  have h3 : k4Val a' (X.val a') ≤ 2 := k4Val_le a' fun h' => by
+    rw [hheavy] at h'
+    exact Finset.disjoint_left.1 (X.property haa) ha h'
+  have : (3 : ℝ≥0) ≤ 2 := h2.trans (h1.trans h3)
+  norm_num at this
+
+open PartialEFXAllocation in
+/-- **EFX orientations need not exist.** There are a graph without loops or parallel edges whose
+vertices are four agents and whose six edges are the goods, and symmetric additive valuations
+$v_i(S) = \sum_{e \in S,\ i \in e} w(e)$, for which every edge not incident to an agent is
+irrelevant to it, such that no EFX orientation exists: no complete EFX allocation gives every edge
+to one of its endpoints.
+
+Here valuations are a `ValuationProfile`, allocations are `PartialAllocation`s, completeness is
+`IsComplete` and EFX is `partialEFXPredicate`.
+
+Source's version: Christodoulou, Fiat, Koutsoupias and Sgouritsa give such an instance on the
+complete graph on four agents, with two disjoint edges of weight $v \gg 1$ and four edges of
+weight $1$.
+
+Source: G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Fair allocation in graphs*,
+Proceedings of the 24th ACM Conference on Economics and Computation (EC 2023); numbering of the
+authors' version *EFX Allocations on Graphs* of 15 March 2025 (the version read),
+<http://www.cs.ox.ac.uk/people/elias.koutsoupias/Personal/Papers/fair-allocations-on-graphs.pdf>:
+§3, Example 1 (p. 4). -/
+public theorem exists_graphical_not_efx_orientation :
+    ∃ (ends : Fin 6 → Sym2 (Fin 4)) (v : ValuationProfile (Fin 4) (Fin 6)) (w : Fin 6 → ℝ≥0),
+      (∀ e, ¬ (ends e).IsDiag) ∧ Function.Injective ends ∧
+      (∀ i S, v.val i S = ∑ e ∈ S.filter (fun e => i ∈ ends e), w e) ∧
+      (∀ i e S, i ∉ ends e → v.val i (insert e S) = v.val i S) ∧
+      ¬ ∃ X : PartialAllocation (Fin 4) (Fin 6), IsComplete X ∧
+        (∀ i, ∀ e ∈ X.val i, i ∈ ends e) ∧ (partialEFXPredicate v X).val := by
+  refine ⟨k4Ends, k4Profile, k4Weight, by decide +kernel, by decide +kernel, fun i S => rfl,
+    fun i e S hie => ?_, ?_⟩
+  · change k4Val i (insert e S) = k4Val i S
+    simp only [k4Val, filter_insert, hie, ↓reduceIte]
+  rintro ⟨X, hc, hor, hefx⟩
+  have hefx' : ∀ a b, ∀ g ∈ X.val b, k4Val a ((X.val b).erase g) ≤ k4Val a (X.val a) :=
+    fun a b g hg => (partialEFXPredicate k4Profile X).property.1 hefx a b g hg
+  have hhold : ∀ e, ∃ i, e ∈ X.val i := fun e => by
+    have h1 : e ∉ unallocatedPool X := by rw [hc]; exact notMem_empty e
+    have h2 : e ∈ univ.biUnion X.val := by
+      by_contra h
+      exact h1 (by unfold unallocatedPool; exact mem_sdiff.2 ⟨mem_univ e, h⟩)
+    obtain ⟨i, -, hi⟩ := mem_biUnion.1 h2
+    exact ⟨i, hi⟩
+  -- The holders `a` and `b` of the heavy edges, and the light edge between them.
+  obtain ⟨a, ha⟩ := hhold 0
+  obtain ⟨b, hb⟩ := hhold 1
+  have hcases : ∀ a b : Fin 4, a ∈ k4Ends 0 → b ∈ k4Ends 1 →
+      ∃ a' b' e, a' ∈ k4Ends 0 ∧ a ≠ a' ∧ k4Heavy a' = 0 ∧ b' ∈ k4Ends 1 ∧ b ≠ b' ∧
+        k4Heavy b' = 1 ∧ k4Ends e = s(a, b) ∧ e ≠ 0 ∧ e ≠ 1 := by
+    decide +kernel
+  obtain ⟨a', b', e, ha'0, haa, hha, hb'1, hbb, hhb, he, he0, he1⟩ :=
+    hcases a b (hor a 0 ha) (hor b 1 hb)
+  have honlya := k4_only_heavy X hefx' ha haa ha'0 hha (by simp [k4Weight])
+  have honlyb := k4_only_heavy X hefx' hb hbb hb'1 hhb (by simp [k4Weight])
+  obtain ⟨c, hce⟩ := hhold e
+  have hc' : c ∈ k4Ends e := hor c e hce
+  rw [he, Sym2.mem_iff] at hc'
+  rcases hc' with rfl | rfl
+  · exact he0 (honlya e hce)
+  · exact he1 (honlyb e hce)
+
+end Orientation
 
 end MathlibExt.GameTheory.FairDivision.EFXGraphicalValuations
