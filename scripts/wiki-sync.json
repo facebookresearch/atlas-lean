@@ -132944,6 +132944,7 @@
 "MathlibExt.SetTheory.DiagonalIntersectionWanted.diagonalInter_mem_of_isNormal": "6f2d30b4f2a73901",
 "MathlibExt.SetTheory.InfinitaryCombinatoricsWanted.not_partitionRelation_two_power_of_aleph0_le": "1dbde0a3204c5236",
 "MathlibExt.SetTheory.InfinitaryCombinatoricsWanted.partitionRelation_erdosRado": "377dc47d8ded72e9",
+"MathlibExt.SetTheory.MeasurableNormalMeasureWanted.isMeasurable_iff_exists_normal_measure": "0f86fec08f41a892",
 "MathlibExt.SeveralComplexVariables.HasCauchyBound": "7716b992e6ef6d7d",
 "MathlibExt.SeveralComplexVariables.HasCauchyBound.add": "6e405f547bf1d65e",
 "MathlibExt.SeveralComplexVariables.HasCauchyBound.mul": "a9779dc559d93717",
