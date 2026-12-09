@@ -79,7 +79,9 @@ stays formalization-only, since Atlas's graph must not be matched against anothe
 
 Reading the open pull requests uses GitHub GraphQL when GH_TOKEN (or GITHUB_TOKEN) is set, so a pull request
 closing on an earlier page does not shift the remaining pages. Without a token the open list still uses REST
-pagination, and only a task list without a commit date can be used. Every request to the API sends the token when
+pagination, and only a task list without a commit date can be used: with one, the script stops before it reads
+anything from the API. The open list's other pages are then read only when GitHub's answer to the first does not
+say that its unauthenticated limit has too few requests left for them. Every request to the API sends the token when
 set, and a redirect away from it drops the token. Only the Python standard library is used.
 """
 
@@ -116,17 +118,21 @@ SCHEMA = "autoform-work/v2"
 PRIORITIES = Path(__file__).resolve().parent.parent / "blueprint" / "priorities.json"
 PRIORITIES_SCHEMA = "atlas-task-priorities/v1"
 PER_PAGE = 100
-# Open pull requests are read a page at a time, at most this many pages. GitHub's search lists at most this many
+# Open pull requests are read a page at a time up to the last page, every one of them; a listing longer than this
+# many pages stops the script, a bound only against a listing that never ends. GitHub's search lists at most this many
 # pages of results, so a span of merge times with more is searched in two halves. As the search may not show the
 # latest merges yet, the pull requests merged into main and updated in the last LAG are listed too, through GitHub's
 # GraphQL API, at most this many pages: the search is assumed to show a merged pull request within LAG. The pull
 # requests merged are read this many at a time through GitHub's GraphQL API.
-OPEN_PAGES = 30
+OPEN_PAGES = 1000
 SEARCH_PAGES = 10
 TAIL_PAGES = 30
 LAG = timedelta(minutes=10)
 BATCH = 100
 GRAPHQL = f"{API}/graphql"
+# How to give this script a token, which it says whenever it stops for want of one.
+TOKEN_HELP = ("set GH_TOKEN or GITHUB_TOKEN to a GitHub token (or run `gh auth login` and pass "
+              "GH_TOKEN=$(gh auth token))")
 # A component of a declaration shared by at most this many tasks' declarations is specific enough to say which
 # task a short name means (see taken).
 RARE = 5
@@ -168,9 +174,10 @@ OPENER = urllib.request.build_opener(SameOriginRedirects)
 
 
 def request(url: str, token: str | None = None, media: str = "application/vnd.github+json",
-            data: bytes | None = None) -> bytes:
+            data: bytes | None = None, received: dict | None = None) -> bytes:
     """The body *url* answers with, compressed on the way when the server can, to a POST of the JSON *data* when
-    there is some; only a request to the GitHub API sends *token*, and asks for *media*."""
+    there is some; only a request to the GitHub API sends *token*, and asks for *media*. *received*, when given, gets
+    the answer's headers, by their names in lower case."""
     headers = {"User-Agent": "atlas-next-task", "Accept-Encoding": "gzip"}
     if data is not None:
         headers["Content-Type"] = "application/json"
@@ -181,6 +188,8 @@ def request(url: str, token: str | None = None, media: str = "application/vnd.gi
     try:
         with OPENER.open(urllib.request.Request(url, data=data, headers=headers), timeout=60) as response:
             body = response.read()
+            if received is not None:
+                received.update((name.lower(), value) for name, value in response.headers.items())
             return gzip.decompress(body) if response.headers.get("Content-Encoding") == "gzip" else body
     except urllib.error.HTTPError as error:
         if error.code in (403, 429) and error.headers.get("X-RateLimit-Remaining") == "0":
@@ -323,10 +332,11 @@ def moment(text: str) -> datetime:
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def listed(url: str, token: str | None, media: str = "application/vnd.github+json") -> list[dict]:
-    """The rows *url* lists, a JSON array."""
+def listed(url: str, token: str | None, media: str = "application/vnd.github+json",
+           received: dict | None = None) -> list[dict]:
+    """The rows *url* lists, a JSON array; *received*, when given, gets the answer's headers (see request)."""
     try:
-        rows = json.loads(request(url, token, media=media))
+        rows = json.loads(request(url, token, media=media, received=received))
     except ValueError:
         rows = None
     if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
@@ -339,11 +349,15 @@ def open_pulls(repository: str, token: str | None) -> list[dict]:
     into a shrinking list: closing an earlier PR must not make us skip a still-open claim."""
     if not token:
         found: list[dict] = []
+        received: dict[str, str] = {}
         for number in range(1, OPEN_PAGES + 1):
-            rows = listed(f"{API}/repos/{repository}/pulls?state=open&per_page={PER_PAGE}&page={number}", None, RENDERED)
+            url = f"{API}/repos/{repository}/pulls?state=open&per_page={PER_PAGE}&page={number}"
+            rows = listed(url, None, RENDERED, received if number == 1 else None)
             found += rows
             if len(rows) < PER_PAGE:
                 return found
+            if number == 1:
+                headroom(repository, received)
     else:
         owner, _, name = repository.partition("/")
         query = ("query($owner: String!, $name: String!, $after: String) { repository(owner: $owner, name: $name) { "
@@ -371,7 +385,24 @@ def open_pulls(repository: str, token: str | None) -> list[dict]:
             if not more:
                 return list(found_by_number.values())
             seen.add(cursor)
-    raise Failure(f"{repository} has more than {OPEN_PAGES * PER_PAGE} open pull requests, more than this script reads")
+    raise Failure(f"GitHub lists {repository}'s open pull requests on more than {OPEN_PAGES} pages of {PER_PAGE}, more "
+                  "than this script reads")
+
+
+def headroom(repository: str, received: dict[str, str]) -> None:
+    """Stop before the other pages of the open pull requests, read without a token, when GitHub's answer to the first
+    page, *received*, says that its unauthenticated limit has fewer requests left than they may take. Its Link
+    header's rel="last" page is the last one, L, and X-RateLimit-Remaining the requests left. As the reading stops on
+    a short page, it takes floor(open/100) + 1 requests in all: after the first, the pages up to L and, when L is
+    full, one more, empty, so at most L. Without either header, or with one that is not a number, the headroom is
+    unknown and the pages are read: a limit used up on the way still stops the script, with GitHub's reset time (see
+    request), rather than give a partial list."""
+    last = re.search(r'<([^>]*)>\s*;\s*rel="last"', received.get("link", ""))
+    pages = urllib.parse.parse_qs(urllib.parse.urlsplit(last.group(1)).query).get("page", [""])[-1] if last else ""
+    remaining = received.get("x-ratelimit-remaining", "")
+    if all(text.isascii() and text.isdigit() for text in (pages, remaining)) and int(remaining) < int(pages):
+        raise Failure(f"reading {repository}'s {pages} pages of open pull requests without a token takes up to {pages} "
+                      f"more requests, and GitHub's unauthenticated limit has {remaining} left: {TOKEN_HELP}")
 
 
 def pull_row(node: dict) -> dict:
@@ -383,12 +414,12 @@ def pull_row(node: dict) -> dict:
 
 def pull_requests(repository: str, since: str | None, token: str | None) -> list[dict]:
     """The repository's open pull requests, whatever their base, and, when *since* is a time, those merged into MAIN
-    after it."""
+    after it. Those need a token, so without one the script stops before it reads anything from the API."""
+    if since and not token:
+        raise Failure("reading the pull requests merged into main since tasks.json was computed needs a token, as "
+                      f"they come from GitHub's GraphQL API: {TOKEN_HELP}")
     found = open_pulls(repository, token)
     if since:
-        if not token:
-            raise Failure("reading the pull requests merged into main since tasks.json was computed needs a token, as "
-                          "they come from GitHub's GraphQL API: set GH_TOKEN to a GitHub token")
         cutoff = moment(since)
         now = datetime.now(timezone.utc).replace(microsecond=0)
         # Those merged and updated in the last LAG, then all those merged since the cutoff that the search shows, up
@@ -1028,8 +1059,8 @@ def main(argv: list[str] | None = None) -> int:
                   f"  page         {shown(item.get('page'))}\n  article      {shown(item['article_path'])}\n"
                   f"  priority     {shown(priority(item, priorities))}")
         if graph_chosen:
-            print("\nTo take one, open a draft pull request that names its node id (CONTRIBUTING.md, Picking a "
-                  "task). Read its page's `## Expansion` section first: it may only ask for a missing link.")
+            print("\nTo take one, open a draft pull request that names its node id (docs/contributing/picking-work.md, "
+                  "Picking a task). Read its page's `## Expansion` section first: it may only ask for a missing link.")
     return 0
 
 
