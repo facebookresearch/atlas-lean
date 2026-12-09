@@ -25,11 +25,12 @@ namespace MathlibExt.Analysis.DvirKakeyaWanted
 namespace Analysis.DvirKakeya
 
 open MathlibExt.Combinatorics.FraserKakeyaWanted.Combinatorics.FraserKakeyaProblem in
-/-- **Dvir's polynomial-method bound for finite-field Kakeya sets.** Let $d \ge 1$ and let $F_q$
-be a finite field with $q$ elements. Every Kakeya set $K \subseteq F_q^d$, that is, a set
-containing a full affine line $\{a + t v : t \in F_q\}$ in every nonzero direction $v$, satisfies
-$|K| \ge C_d q^d$ for a constant $C_d > 0$ depending only on $d$. Moreover, Dvir's proof gives
-the explicit bound $|K| \ge \binom{q+d-2}{d}$.
+/-- **Dvir's polynomial-method bound for finite-field Kakeya sets.** Let $d \ge 1$ and let $F_q$ be
+a finite field with $q$ elements. Every Kakeya set $K \subseteq F_q^d$, that is, a set containing a
+full affine line $\{a + t v : t \in F_q\}$ in every nonzero direction $v$, satisfies
+$|K| \ge C_d q^d$ for a constant $C_d > 0$ depending only on $d$. Moreover, the proof of Theorem 3,
+an argument of N. Alon and T. Tao written out in Dvir's Section 1.1, gives the explicit bound
+$|K| \ge \binom{q+d-2}{d}$.
 
 The hypothesis is stated with `IsKakeya`, which quantifies over all directions including zero;
 for $d \ge 1$ this is equivalent to the nonzero-direction condition above, since a set
