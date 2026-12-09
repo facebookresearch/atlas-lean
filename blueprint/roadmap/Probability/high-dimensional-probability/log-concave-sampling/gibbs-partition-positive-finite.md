@@ -1,12 +1,12 @@
-# Positivity and finiteness of the Gibbs partition function
+# Statement on positivity and finiteness of the Gibbs partition function
+
+The cited OpenAI development gives the following partition-function statement.
 
 Let $V:\mathbb R^d\to\mathbb R$ be twice continuously differentiable, with $V(0)=0$, $\nabla V(0)=0$, and $I\preceq\nabla^2 V(x)\preceq 2I$ for every $x$. Its partition function with respect to Euclidean volume satisfies
 
 $$
 0 < Z_V := \int_{\mathbb R^d} e^{-V(x)}\,dx < \infty.
 $$
-
-To see the role of the Hessian, restrict $V$ to the segment $t\mapsto tx$. The value and first derivative at $t=0$ vanish, and the second derivative lies between $\|x\|^2$ and $2\|x\|^2$. Integrating twice gives $\|x\|^2/2\le V(x)\le\|x\|^2$. Thus $e^{-V(x)}$ lies between two Gaussian weights: the lower one has positive integral and the upper one is integrable.
 
 ## Depends on
 
