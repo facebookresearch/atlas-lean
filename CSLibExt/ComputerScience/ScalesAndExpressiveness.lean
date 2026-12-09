@@ -78,18 +78,19 @@ structure ScaleEncodingDefinitions (Object Value Sentence Fact : Type*) where
 private def ordinalRecodings : Subgroup (Equiv.Perm ℝ) where
   carrier := {f | StrictMono f}
   one_mem' := by
-    show StrictMono ⇑(1 : Equiv.Perm ℝ)
+    change StrictMono ⇑(1 : Equiv.Perm ℝ)
     rw [Equiv.Perm.coe_one]
     exact strictMono_id
   mul_mem' {f g} hf hg := by
-    show StrictMono ⇑(f * g)
+    change StrictMono ⇑(f * g)
     rw [Equiv.Perm.coe_mul]
     exact StrictMono.comp hf hg
   inv_mem' {f} hf := by
-    show StrictMono ⇑f⁻¹
+    change StrictMono ⇑f⁻¹
     intro a b hab
     have hf' : StrictMono ⇑f := hf
-    rw [← hf'.lt_iff_lt, Equiv.Perm.apply_inv_self, Equiv.Perm.apply_inv_self]
+    have hfx : ∀ y, f (f⁻¹ y) = y := fun y ↦ Equiv.apply_symm_apply f y
+    rw [← hf'.lt_iff_lt, hfx, hfx]
     exact hab
 
 -- The positive affine permutations of the reals.
@@ -105,7 +106,9 @@ private def intervalRecodings : Subgroup (Equiv.Perm ℝ) where
   inv_mem' {f} hf := by
     obtain ⟨a, b, ha, hfa⟩ := hf
     refine ⟨a⁻¹, -(a⁻¹ * b), inv_pos.mpr ha, fun x ↦ ?_⟩
-    have h : a * f⁻¹ x + b = x := by rw [← hfa, Equiv.Perm.apply_inv_self]
+    have h : a * f⁻¹ x + b = x := by
+      rw [← hfa]
+      exact Equiv.apply_symm_apply f x
     calc f⁻¹ x = a⁻¹ * (a * f⁻¹ x) := by rw [← mul_assoc, inv_mul_cancel₀ ha.ne', one_mul]
       _ = a⁻¹ * (x - b) := by rw [eq_sub_of_add_eq h]
       _ = a⁻¹ * x + -(a⁻¹ * b) := by ring
@@ -121,7 +124,9 @@ private def ratioRecodings : Subgroup (Equiv.Perm ℝ) where
   inv_mem' {f} hf := by
     obtain ⟨a, ha, hfa⟩ := hf
     refine ⟨a⁻¹, inv_pos.mpr ha, fun x ↦ ?_⟩
-    have h : a * f⁻¹ x = x := by rw [← hfa, Equiv.Perm.apply_inv_self]
+    have h : a * f⁻¹ x = x := by
+      rw [← hfa]
+      exact Equiv.apply_symm_apply f x
     calc f⁻¹ x = a⁻¹ * (a * f⁻¹ x) := by rw [← mul_assoc, inv_mul_cancel₀ ha.ne', one_mul]
       _ = a⁻¹ * x := by rw [h]
 
@@ -166,7 +171,7 @@ def scalesInvarianceExpressiveness (Object Value Sentence Fact : Type*) :
       exact (⟨a, 0, ha, fun x ↦ by rw [hfa, add_zero]⟩ :
         ∃ (a b : ℝ), 0 < a ∧ ∀ (x : ℝ), f x = a * x + b)
     · obtain ⟨a, b, ha, hfa⟩ := (hf : ∃ (a b : ℝ), 0 < a ∧ ∀ (x : ℝ), f x = a * x + b)
-      show StrictMono ⇑f
+      change StrictMono ⇑f
       intro x y hxy
       rw [hfa x, hfa y]
       linarith [mul_lt_mul_of_pos_left hxy ha]
