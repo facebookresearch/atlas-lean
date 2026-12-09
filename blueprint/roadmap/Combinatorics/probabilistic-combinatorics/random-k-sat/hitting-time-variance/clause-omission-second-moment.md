@@ -17,7 +17,7 @@ The delay counts prefix lengths below $L$ at which restoring clause $i$ destroys
 
 ## Depends on
 
-- [Proper-clause streams, survival and first failure](proper-clause-stream-and-survival.md)
+- [Proper-clause streams, survival and first failure](../proper-clause-stream-and-survival.md)
 
 ## Proof depends on
 

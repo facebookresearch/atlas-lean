@@ -17,7 +17,7 @@ The cap comparison transfers the upper bound at $U_k$ to $H_n$. In the other dir
 
 ## Depends on
 
-- [Proper-clause streams, survival and first failure](proper-clause-stream-and-survival.md)
+- [Proper-clause streams, survival and first failure](../proper-clause-stream-and-survival.md)
 
 ## Proof depends on
 

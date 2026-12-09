@@ -12,7 +12,7 @@ A clause with a variable unused by all the other clauses cannot change which sub
 
 ## Depends on
 
-- [Proper-clause streams, survival and first failure](proper-clause-stream-and-survival.md)
+- [Proper-clause streams, survival and first failure](../proper-clause-stream-and-survival.md)
 
 ## Proof depends on
 

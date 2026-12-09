@@ -17,7 +17,7 @@ Summing the geometric bound beyond the cap gives a squared-error estimate propor
 
 ## Depends on
 
-- [Proper-clause streams, survival and first failure](proper-clause-stream-and-survival.md)
+- [Proper-clause streams, survival and first failure](../proper-clause-stream-and-survival.md)
 
 ## Proof depends on
 
