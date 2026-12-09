@@ -25474,6 +25474,7 @@
   "WantedExt/Analysis/NonDiagonalizablePureStateAIMFunctionalAnalysisProblem33Wanted": {"to": "Analysis/operator-algebras", "title": "Kadison–Singer problem"},
   "WantedExt/Analysis/NonQuadraticEntireU11U22AIMPDEsProblem33Wanted": {"to": "Analysis/partial-differential-equations", "title": "Hessian estimates for the σ₂ equation"},
   "WantedExt/Analysis/NonRungeFatouBieberbachAMR119Problem0060Wanted": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Long ℂ² and Fatou–Bieberbach domains"},
+  "WantedExt/Analysis/NonperiodicUpwindDiffusionWanted": {"to": "Analysis/numerical-analysis", "title": "Upwind scheme"},
   "WantedExt/Analysis/NorlundSeriesWanted": {"to": "Analysis/sequences-and-series/trigonometric-and-harmonic-series", "title": "Series from Nörlund's digamma identity"},
   "WantedExt/Analysis/OperatorTheory/UnilateralShiftCharacterizationWanted": {"to": "Analysis/operator-theory/shift-toeplitz-hankel", "title": "Unilateral shift"},
   "WantedExt/Analysis/Optimization/FletcherReevesWanted": {"to": "Analysis/numerical-analysis", "title": "Nonlinear conjugate gradient methods"},

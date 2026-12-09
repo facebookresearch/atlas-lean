@@ -10,6 +10,8 @@ scheme on a periodic grid, with a bound on its maximum error. For $D = 0$ the up
 scheme is the periodic upwind update of the enclosing topic, upwind scheme.
 
 - [Inventory of a nonperiodic finite-volume scheme](inventory-of-a-nonperiodic-finite-volume-scheme.md)
+- [Nonperiodic Upwind Diffusion Flux](nonperiodic-upwind-diffusion-flux.md)
+- [Nonperiodic Upwind Diffusion Step](nonperiodic-upwind-diffusion-step.md)
 - [Positivity of an upwind pipe scheme](positivity-of-an-upwind-pipe-scheme.md)
 - [Error of upwind transport in a finite pipe](error-of-upwind-transport-in-a-finite-pipe.md)
 - [Periodic upwind–diffusion scheme](periodic-upwind-diffusion-scheme.md)

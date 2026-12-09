@@ -9,9 +9,9 @@ nonnegative coefficients when $\nu + 2\mu \le 1$, so nonnegative data stay nonne
 nonperiodic scheme holds with these boundary fluxes. The scheme is not periodic, and implicit schemes, convergence and reaction
 steps are outside this result.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Inventory of a nonperiodic finite-volume scheme](inventory-of-a-nonperiodic-finite-volume-scheme.md), for the inventory identity
 
