@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/DedekindZetaSixSquaresMomentsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ebe3a02b86a4319ccd347dd583309eba508f2d42beb7a9a62d1ff3d231adca79", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #983) Also: Restate the proof of `dedekindSixSquaresA0_A3_small` with `simp only` and `decide` in place of `decide +kernel`, so that no public constant names a private auxiliary.", "upstream_commit": "17fa79c7ede2fb72e34b8abfa2ef62d0733b3948", "upstream_sha256": "228e5a95bd744d32f92a55c474dc6b8cea927b6768b510291823d908247f38a4"}
+  ]
+}
