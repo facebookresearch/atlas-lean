@@ -7,7 +7,7 @@ Consider upright nearest-neighbor lattice paths $\pi$ in $\mathbb{Z}_{\ge 0}^2$ 
 - (*Boundary-free log-gamma polymer.*) Assign i.i.d. bulk weights $\omega_{i, j}$ with $\omega_{i, j}^{-1} \sim \operatorname{Gamma}(\gamma, 1)$ for $(i, j) \in \mathbb{Z}_{\ge 1}^2$, defining $Z_{m, n} := \sum_{\pi : (1, 1) \to (m, n)} \prod_{(i, j) \in \pi} \omega_{i, j}$ and quenched path measure $\mu_{m, n}^{\omega}(\pi) := Z_{m, n}^{-1} \prod_{(i, j) \in \pi} \omega_{i, j}$.
 - (*Stationary log-gamma polymer.*) Assign independent weights with $\omega_{0, 0} := 1$, horizontal boundary weights $U_i := \omega_{i, 0}$ with $U_i^{-1} \sim \operatorname{Gamma}(\theta, 1)$ ($i \ge 1$), vertical boundary weights $V_j := \omega_{0, j}$ with $V_j^{-1} \sim \operatorname{Gamma}(\gamma - \theta, 1)$ ($j \ge 1$), and bulk weights $\omega_{i, j}^{-1} \sim \operatorname{Gamma}(\gamma, 1)$ ($i, j \ge 1$), defining the *stationary partition function* $Z_{m, n}^{\mathrm{stat}} := \sum_{\pi : (0, 0) \to (m, n)} \prod_{(i, j) \in \pi} \omega_{i, j}$ and quenched measure $\mu_{m, n}^{\mathrm{stat}}(\pi) := (Z_{m, n}^{\mathrm{stat}})^{-1} \prod_{(i, j) \in \pi} \omega_{i, j}$.
 
-**Theorem (Seppäläinen, 2012, Theorems 2.1, 2.2, 2.4, and 2.5).** For every $\gamma > 0$ and $\theta \in (0, \gamma)$, there exist finite positive constants $0 < c_1 \le C_1 < \infty$ (depending on $\gamma$ and $\theta$) such that for all sufficiently large $n$:
+**Theorem (Seppäläinen, 2012, Theorems 2.1, 2.3, 2.4, and 2.5).** For every $\gamma > 0$ and $\theta \in (0, \gamma)$, there exist finite positive constants $0 < c_1 \le C_1 < \infty$ (depending on $\gamma$ and $\theta$) such that for all sufficiently large $n$:
 
 1. (Free-energy fluctuation exponent $\chi = 1/3$.) For the stationary log-gamma polymer $Z_{m_n, n}^{\mathrm{stat}}$, the variance obeys two-sided $n^{2/3}$ bounds:
 
@@ -15,11 +15,11 @@ $$
 c_1\, n^{2/3} \le \operatorname{Var}\bigl(\log Z_{m_n, n}^{\mathrm{stat}}\bigr) \le C_1\, n^{2/3},
 $$
 
-while for the boundary-free partition function $Z_{m_n, n}$, the matching upper variance bound $\operatorname{Var}(\log Z_{m_n, n}) \le C_1 n^{2/3}$ holds.
+while for the boundary-free partition function $Z_{m_n, n}$ there are deterministic numbers $a_n$ with $\mathbb{P}\bigl(|\log Z_{m_n, n} - a_n| \ge b\, n^{1/3}\bigr) \le C_1 b^{-3/2}$ for all $b \ge 1$.
 
-2. (Transversal wandering / roughness exponent $\xi = 2/3$.) Along the characteristic diagonal under the stationary quenched measure $\mu_{m_n, n}^{\mathrm{stat}}$, the polymer path $\pi$ deviates from the straight line connecting $(0, 0)$ to $(m_n, n)$ on exact order $n^{2/3}$: for every $\delta > 0$ there exists $b > 0$ such that the averaged stationary quenched probability of exiting the strip of half-width $b n^{2/3}$ is at most $\delta$, and conversely for sufficiently small $c > 0$ the averaged stationary quenched probability of staying within $c n^{2/3}$ is bounded away from $1$. For the boundary-free measure $\mu_{m_n, n}^{\omega}$, the matching $O(n^{2/3})$ upper transversal fluctuation bound holds.
+2. (Transversal wandering / roughness exponent $\xi = 2/3$.) Along the characteristic diagonal under the stationary quenched measure $\mu_{m_n, n}^{\mathrm{stat}}$, the polymer path $\pi$ deviates from the straight line connecting $(0, 0)$ to $(m_n, n)$ on exact order $n^{2/3}$: for every $\tau \in [0, 1)$ and $\delta > 0$ there exists $b > 0$ such that the averaged stationary quenched probability that some point of the path at height $\lfloor \tau n \rfloor$ lies farther than $b n^{2/3}$ horizontally from $\tau m_n$ is at most $\delta$, and conversely for sufficiently small $c > 0$ the averaged stationary quenched probability of staying within $c n^{2/3}$ is bounded away from $1$. For the boundary-free measure $\mu_{m_n, n}^{\omega}$, the matching $O(n^{2/3})$ upper transversal fluctuation bound holds.
 
-These exponents rigorously confirm the $1+1$D KPZ scaling relation $\chi = 2\xi - 1$ ($\frac{1}{3} = 2 \cdot \frac{2}{3} - 1$) and the superdiffusive roughness $\xi = 2/3 > 1/2$ of a $1$-dimensional directed elastic line in random-bond disorder.
+For the log-gamma polymer, these exponents satisfy the $1+1$D KPZ scaling relation $\chi = 2\xi - 1$ ($\frac{1}{3} = 2 \cdot \frac{2}{3} - 1$).
 
 ## Depends on
 
@@ -41,5 +41,5 @@ Break into: (1) Burke property of the log-gamma recursion $Z_{i,j} = \omega_{i,j
 
 ## Sources
 
-- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, Theorems 2.1, 2.2, 2.4, and 2.5, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, Theorems 2.1, 2.3, 2.4, and 2.5, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
 - F. Comets, *Directed Polymers in Random Environments*, LNM 2175, Springer, 2017, Chapter 10, §10.2–10.3, [doi:10.1007/978-3-319-50487-2](https://doi.org/10.1007/978-3-319-50487-2).
