@@ -30,6 +30,7 @@ https://doi.org/10.1016/S0022-2836(66)80022-0.
 @[expose] public section
 
 namespace WantedExt.Biology.WobblePairingWanted
+open MathlibExt.Biology.Phylogenetics.CodonModel
 
 /-- The codon third bases that each anticodon first (5′) base can pair with, as in
 Table 1 of Crick (1966): `U` pairs with `A` or `G`, `C` with `G`, `A` with `U`, `G` with
@@ -45,6 +46,13 @@ def wobbleThirdBases : Option (Fin 4) → Finset (Fin 4)
   | some ⟨1, _⟩ => {2}
   | some ⟨2, _⟩ => {3, 1}
   | some _ => {0, 2}
+
+/-- Codon and anticodon are both indexed from 5′ to 3′ and pair antiparallel.
+The anticodon third and second bases pair strictly with the codon first and second
+bases, respectively: Watson–Crick partners have indices summing to three.
+The anticodon first base pairs with the codon third base under Crick's table. -/
+def ReadsCodon (first : Option (Fin 4)) (second third : Fin 4) (c : Codon) : Prop :=
+  (c 0).val + third.val = 3 ∧ (c 1).val + second.val = 3 ∧ c 2 ∈ wobbleThirdBases first
 
 /-- Under Crick's wobble rules, an anticodon starting with C or A reads one codon
 third base, one starting with G or U reads two, and one starting with inosine reads
