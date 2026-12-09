@@ -56,8 +56,12 @@ public theorem_wanted hasPositiveMinors_iff_initial_minors_pos {n : ℕ}
     (A : Matrix (Fin n) (Fin n) ℝ) :
     Matrix.HasPositiveMinors A ↔
       ∀ (k i₀ j₀ : ℕ) (hi : i₀ + k ≤ n) (hj : j₀ + k ≤ n), (i₀ = 0 ∨ j₀ = 0) →
-        0 < (A.submatrix (fun r : Fin k => (⟨i₀ + r, by omega⟩ : Fin n))
-          (fun c : Fin k => (⟨j₀ + c, by omega⟩ : Fin n))).det
+        0 < (A.submatrix
+          (fun r : Fin k =>
+            (⟨i₀ + r, (Nat.add_lt_add_of_le_of_lt (Nat.le_refl i₀) r.isLt).trans_le hi⟩ : Fin n))
+          (fun c : Fin k =>
+            (⟨j₀ + c, (Nat.add_lt_add_of_le_of_lt (Nat.le_refl j₀) c.isLt).trans_le hj⟩ :
+              Fin n))).det
 
 /-- **Eventual positivity of lower-order hyper-Fibonacci Toeplitz determinants.** Let $p, a, b$ be
 integers with $p \ge 1$, $a \ge 0$ and $b > 0$, and let $W^{(r)}_{p,n}$ denote the generalized
