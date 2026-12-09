@@ -8,15 +8,15 @@ A section picks a vector in each fibre, much as a vector field picks a tangent v
 
 A local frame on $U$ is a family of sections whose values form a basis of every fibre over $U$. Over $U$, any section can then be written as a combination of the frame with scalar coefficient functions.
 
-On a $C^n$ real vector bundle over a Hausdorff σ-compact manifold with a finite-dimensional model there are many global sections: every vector of every fibre is the value of a global $C^n$ section, which can be supported in any given neighbourhood of its point, and a section that is $C^n$ near a closed set agrees on it with a global $C^n$ section.
+On a $C^n$ real vector bundle over a Hausdorff σ-compact smooth manifold with a finite-dimensional model there are many global sections: every vector of every fibre is the value of a global $C^n$ section, which can be supported in any given neighbourhood of its point, and a section that agrees along a closed set, near each of its points, with a local $C^n$ section agrees on that set with a global $C^n$ section.
 
 ## Statements
 
 - [Cⁿ section of a fibre bundle](cn-section-of-a-fibre-bundle.md)
 - [Cⁿ local frame on a set](local-frame-on-a-set.md) — families of sections that give a basis of each fibre.
-- [Every vector of a fibre is the value of a global section](exists-cont-mdiff-section-apply-eq.md) — on a real bundle over a Hausdorff σ-compact manifold with a finite-dimensional model.
+- [Every vector of a fibre is the value of a global section](exists-cont-mdiff-section-apply-eq.md) — on a $C^n$ real bundle over a Hausdorff σ-compact smooth manifold with a finite-dimensional model.
 - [Such a section can be supported near the point](exists-cont-mdiff-section-apply-eq-of-me.md) — the same, with support in a given neighbourhood.
-- [Extending a section from a closed set](exists-cont-mdiff-section-eq-on-of-is-cl.md) — a section that is $C^n$ near each point of a closed set agrees there with a global $C^n$ section.
+- [Extending a section from a closed set](exists-cont-mdiff-section-eq-on-of-is-cl.md) — a section that agrees along a closed set, near each of its points, with a local $C^n$ section agrees on that set with a global $C^n$ section.
 
 ## Sources
 
