@@ -6,8 +6,8 @@
 
 ## Depends on
 
-- [Convex fair partitions](../../fair-partitions-of-convex-polygons/is-convex-fair-partition.md)
-- [Every convex polygon has convex fair partitions](../../fair-partitions-of-convex-polygons/convex-fair-partition-exists-holds.md)
+- [Convex fair partitions](../../../convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/is-convex-fair-partition.md)
+- [Every convex polygon has convex fair partitions](../../../convex-geometry/combinatorial-convexity/fair-partitions-of-convex-polygons/convex-fair-partition-exists-holds.md)
 
 ## Proof depends on
 

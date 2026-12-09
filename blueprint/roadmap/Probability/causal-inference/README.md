@@ -11,6 +11,7 @@ Identification and estimation of causal effects and of means with missing outcom
 - [Finite-covariate Neyman orthogonality and sample-split AIPW identities](finite-covariate-neyman-orthogonality-and-sample/README.md)
 - [Gaussian sample selection: the inverse Mills ratio correction](gaussian-sample-selection-the-inverse-mills-rati/README.md)
 - [Hahn variance](hahn-variance/README.md)
+- [Heavy-tailed and max-linear causal discovery](heavy-tailed-and-max-linear-causal-discovery/README.md)
 - [Identification of a mean with a missing outcome](identification-of-a-mean-with-a-missing-outcome/README.md)
 - [Ignorability of the missingness mechanism for likelihood inference](ignorability-of-the-missingness-mechanism-for-li/README.md)
 - [Instrumental variables: identification of the local average treatment effect](instrumental-variables-identification-of-the-loc/README.md)
