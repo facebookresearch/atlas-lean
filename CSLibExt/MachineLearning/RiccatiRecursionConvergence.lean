@@ -51,11 +51,12 @@ private theorem entrySeminorm_definite {κ : Type*} [Fintype κ] (B : Matrix κ 
   simp only [entrySeminorm, Seminorm.comp_apply, coe_normSeminorm, norm_eq_zero] at h
   exact ((Matrix.ofLinearEquiv ℝ).symm.map_eq_zero_iff).1 h
 
+open MathlibExt.Analysis.ExponentialStabilityLinearDifferenceEquations in
 -- The powers of a convergent matrix tend to zero.
 theorem IsConvergent.tendsto_pow {κ : Type*} [Fintype κ] [DecidableEq κ] {X : Matrix κ κ ℝ}
     (hX : IsConvergent X) : Tendsto (fun k : ℕ => X ^ k) atTop (𝓝 0) := by
-  have h := MathlibExt.Analysis.ExponentialStabilityLinearDifferenceEquations.exponential_stability_linear_difference_equations
-    (𝕜 := ℝ) X (entrySeminorm κ) entrySeminorm_definite
+  have h := exponential_stability_linear_difference_equations (𝕜 := ℝ) X (entrySeminorm κ)
+    entrySeminorm_definite
   have htraj : ∀ x : κ → ℝ, Tendsto (fun k : ℕ => (X ^ k).mulVec x) atTop (𝓝 0) :=
     h.2.1.1 (h.1.1 hX)
   have key : Tendsto (fun k : ℕ => (fun i j => (X ^ k) i j : κ → κ → ℝ)) atTop
