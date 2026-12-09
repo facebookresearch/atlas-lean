@@ -16,6 +16,8 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 * With Dirac masses, `centredQSO δ₀ δ₁ δ₁` has the characteristic function of `δ₁`.
 * The standard Gaussian law `N(0, 1)` is the weak limit of iterates of the operator with
   `G = N(0, 1/2)`, through `exists_tendsto_centredQSOIter_iff`.
+* The standard Gaussian law satisfies `|1 - φ(t)| ≤ |t| ^ 2 / 2`, so the products
+  `∏_{j < n} φ(s / 2^j) ^ 2^j` of its characteristic function converge.
 * Negative witness: at `s = 0` both sides of the heavy-tail bound are `0`, so the strict
   inequality `‖1 - φ_G(0)‖ < C' |0| ^ (1 + ε)` fails for every `G`, `C'` and `ε > 0`.
 -/
@@ -51,6 +53,23 @@ example : ∃ F G : ProbabilityMeasure ℝ,
   congr 1
   push_cast
   ring
+
+-- The power bound at the origin holds for the standard Gaussian law, with `A = 1/2` and `p = 2`.
+example (s : ℝ) : ∃ L : ℂ, Tendsto (fun n ↦ ∏ j ∈ Finset.range n,
+    charFun (gaussianReal 0 1) (((2 : ℝ) ^ j)⁻¹ • s) ^ 2 ^ j) atTop (𝓝 L) := by
+  refine exists_tendsto_prod_charFun_of_norm_le (G := ⟨gaussianReal 0 1, inferInstance⟩)
+    (A := 1 / 2) (p := 2) (t₀ := 1) one_lt_two one_pos (fun t _ _ ↦ ?_) s
+  change ‖1 - charFun (gaussianReal 0 1) t‖ ≤ 1 / 2 * ‖t‖ ^ (2 : ℝ)
+  have he : charFun (gaussianReal 0 1) t = ((Real.exp (-(t ^ 2 / 2)) : ℝ) : ℂ) := by
+    rw [charFun_gaussianReal, Complex.ofReal_exp]
+    congr 1
+    push_cast
+    ring
+  have h1 : Real.exp (-(t ^ 2 / 2)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith [sq_nonneg t])
+  have h2 : -(t ^ 2 / 2) + 1 ≤ Real.exp (-(t ^ 2 / 2)) := Real.add_one_le_exp _
+  rw [he, ← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_nonneg (by linarith), Real.rpow_two, Real.norm_eq_abs, sq_abs]
+  linarith
 
 -- Negative witness: the strict heavy-tail bound fails at `s = 0`.
 example (G : ProbabilityMeasure ℝ) (C' ε : ℝ) (hε : 0 < ε) :
