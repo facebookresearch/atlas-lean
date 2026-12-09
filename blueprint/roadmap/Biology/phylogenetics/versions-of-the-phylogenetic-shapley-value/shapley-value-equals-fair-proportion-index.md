@@ -1,6 +1,6 @@
 # The phylogenetic Shapley value equals the Fair Proportion index
 
-Let $T^r$ be a rooted phylogenetic tree with leaf set $X$, $|X|=n$, and edge lengths $\lambda_e$. The **Fair Proportion index** of a taxon $a$ is
+Let $T^r$ be a rooted phylogenetic tree with leaf set $X$, $|X|=n$, and nonnegative edge lengths $\lambda_e\ge 0$. The **Fair Proportion index** of a taxon $a$ is
 
 $$FP_{T^r}(a)=\sum_{e}\frac{\lambda_e}{D_e},$$
 
