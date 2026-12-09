@@ -15,6 +15,7 @@ public import MathlibExt.Probability.CharFunTaylorBounds
 public import MathlibExt.Probability.ClassicalLimitTheorems
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.MeasureTheory.Integral.Layercake
 
 /-!
@@ -48,12 +49,20 @@ on all finite signed measures. Weak convergence is the topology of `ProbabilityM
 first factor `φ_F(s / 2^n) ^ 2^n` tends to `exp (i ⟪m, s⟫)` by the first-order expansion of `φ_F`
 at `0`. When `G` has mean `0`, `‖φ_G(t) - 1‖ ≤ ‖t‖ ^ 2 ∫ ‖x‖ ^ 2 dG`, so the factors of the
 product differ from `1` by a summable `O(2^{-j})`, and the partial products, of norm at most `1`,
-converge; the same bound makes the limit continuous at `0`, and Lévy's continuity theorem in the
-form `CDIS.exists_tendsto_of_tendsto_charFun` supplies the limit measure. The heavy-tail estimate
-bounds `∫ (1 - cos (s x)) dG` by `s ^ 2 / 2 ∫ min (x ^ 2, s ^ (-2)) dG` plus twice `G` of
-`{|x| ≥ 1 / |s|}`, and the first integral by the layer-cake formula. The source's remark that
-Cauchy-type tails put `G` in the domain of attraction of a Cauchy law (its Corollary 5.3) is not
-stated here.
+converge (Mathlib's `multipliable_one_add_of_summable`); the same bound makes the limit
+continuous at `0`, and Lévy's continuity theorem in the form
+`CDIS.exists_tendsto_of_tendsto_charFun`, for any finite-dimensional real inner product space,
+supplies the limit measure (main's
+`MathlibExt.Probability.LevyContinuityWanted.levy_continuity_of_charFun` states it on
+`EuclideanSpace ℝ (Fin d)`). The heavy-tail estimate bounds `∫ (1 - cos (s x)) dG` by
+`s ^ 2 / 2 ∫ min (x ^ 2, s ^ (-2)) dG` plus twice `G` of `{|x| ≥ 1 / |s|}`, and the first
+integral by the layer-cake formula.
+
+Two results of the source are not stated here. Its Theorem 4.3 (iii) gives the convergence of the
+product, and the weak convergence of the laws whose characteristic functions are its partial
+products, under any bound `|1 - φ_G(s)| ≤ A |s| ^ p` near `0` with `p > 1`; only the convergence
+of the product under the bound of Proposition 5.1 is stated. Its Corollary 5.3 says that
+Cauchy-type tails put `G` in the domain of attraction of a Cauchy law.
 
 ## References
 
@@ -83,21 +92,18 @@ private theorem norm_pow_sub_one_le {a : ℂ} (ha : ‖a‖ ≤ 1) (N : ℕ) :
       _ ≤ 1 * (N * ‖a - 1‖) + ‖a - 1‖ := by gcongr
       _ = ((N + 1 : ℕ) : ℝ) * ‖a - 1‖ := by push_cast; ring
 
--- Products of complex numbers of norm at most `1` whose distances to `1` are summable converge,
--- and the limit is within that sum of `1`.
+-- Products of complex numbers of norm at most `1` whose distances to `1` are summable converge
+-- (Mathlib's `multipliable_one_add_of_summable`), and the limit is within that sum of `1`.
 private theorem exists_tendsto_prod_of_summable {c : ℕ → ℂ} (hc : ∀ j, ‖c j‖ ≤ 1)
     (hs : Summable fun j ↦ ‖c j - 1‖) :
     ∃ L : ℂ, Tendsto (fun n ↦ ∏ j ∈ range n, c j) atTop (𝓝 L) ∧
       ‖L - 1‖ ≤ ∑' j, ‖c j - 1‖ := by
+  have hm : Multipliable c := by
+    simpa only [add_sub_cancel] using multipliable_one_add_of_summable (f := fun j ↦ c j - 1) hs
+  have hL := hm.tendsto_prod_tprod_nat
+  refine ⟨_, hL, ?_⟩
   have hP : ∀ n, ‖∏ j ∈ range n, c j‖ ≤ 1 := fun n ↦ by
     rw [norm_prod]; exact prod_le_one₀ (fun _ _ ↦ norm_nonneg _) fun j _ ↦ hc j
-  have hd : ∀ n, dist (∏ j ∈ range n, c j) (∏ j ∈ range n.succ, c j) ≤ ‖c n - 1‖ := fun n ↦ by
-    rw [prod_range_succ, dist_eq_norm,
-      show (∏ j ∈ range n, c j) - (∏ j ∈ range n, c j) * c n =
-        (∏ j ∈ range n, c j) * (1 - c n) by ring, norm_mul, norm_sub_rev]
-    exact mul_le_of_le_one_left (norm_nonneg _) (hP n)
-  obtain ⟨L, hL⟩ := cauchySeq_tendsto_of_complete (cauchySeq_of_dist_le_of_summable _ hd hs)
-  refine ⟨L, hL, ?_⟩
   have hb : ∀ n, ‖∏ j ∈ range n, c j - 1‖ ≤ ∑ j ∈ range n, ‖c j - 1‖ := by
     intro n
     induction n with
@@ -120,30 +126,28 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E]
 
 /-- **Centred quadratic stochastic operator.** For probability measures `G`, `F₁` and `F₂` on a
-finite-dimensional real inner product space `E`,
+finite-dimensional real inner product space `E`, the probability measure
 
-  `centredQSO G F₁ F₂ = Ḟ₁ ∗ Ḟ₂ ∗ G`,
+  `Q_G(F₁, F₂) = Ḟ₁ ∗ Ḟ₂ ∗ G`,
 
 where `Ḟ` is the image of `F` under `x ↦ x / 2` and `∗` is the convolution of measures.
 
-Source: introduced here, for the centred quadratic stochastic operator
-`Q_G(F₁, F₂) = Ḟ₁ ∗ Ḟ₂ ∗ G`, with `Ḟ(A) = F(2 A)`, of K. Bartoszek, J. Domsta and M. Pułka,
-*Weak stability of centred quadratic stochastic operators*, Bull. Malays. Math. Sci. Soc. 42
-(2019), 1813–1830, read in the preprint *Centred quadratic stochastic operators*,
-arXiv:1511.07506v1, Definition 3.1 (p. 6), which is stated there on all finite signed measures
-on `ℝ^d`. -/
+Source: introduced here, for the centred quadratic stochastic operator of K. Bartoszek, J. Domsta
+and M. Pułka, *Weak stability of centred quadratic stochastic operators*, Bull. Malays. Math. Sci.
+Soc. 42 (2019), 1813–1830, read in the preprint *Centred quadratic stochastic operators*,
+arXiv:1511.07506v1, Definition 3.1 (p. 6), where `Ḟ(A) = F(2 A)` and the operator is defined on all
+finite signed measures on `ℝ^d`. -/
 noncomputable def centredQSO (G F₁ F₂ : ProbabilityMeasure E) : ProbabilityMeasure E :=
   ⟨(F₁ : Measure E).map ((2 : ℝ)⁻¹ • ·) ∗ (F₂ : Measure E).map ((2 : ℝ)⁻¹ • ·) ∗ (G : Measure E),
     inferInstance⟩
 
 /-- **Iterates of a centred quadratic stochastic operator.** For probability measures `G` and
-`F` on a finite-dimensional real inner product space, `centredQSOIter G F 0 = F` and
-`centredQSOIter G F (n + 1) = centredQSO G H H` with `H = centredQSOIter G F n`.
+`F` on a finite-dimensional real inner product space, the iterates `H^n = Q_G^n(F)` of the map
+`F ↦ Q_G(F, F)`: `H^0 = F` and `H^{n+1} = Q_G(H^n, H^n)`.
 
-Source: introduced here, for the iterates `H^n = (Q_G)^n(F)` of the diagonal map
-`F ↦ Q_G(F, F)` of K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42
-(2019), 1813–1830, read in the preprint arXiv:1511.07506v1, Equations (2) and (3) (p. 7), which
-are stated there on finite signed measures on `ℝ^d`. -/
+Source: introduced here, for the iterates of K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays.
+Math. Sci. Soc. 42 (2019), 1813–1830, read in the preprint arXiv:1511.07506v1, Equations (2) and (3)
+(p. 7), which are stated there on finite signed measures on `ℝ^d`. -/
 noncomputable def centredQSOIter (G F : ProbabilityMeasure E) : ℕ → ProbabilityMeasure E
   | 0 => F
   | n + 1 => centredQSO G (centredQSOIter G F n) (centredQSOIter G F n)
@@ -151,14 +155,15 @@ noncomputable def centredQSOIter (G F : ProbabilityMeasure E) : ℕ → Probabil
 /-- **Characteristic function of a centred quadratic stochastic operator.** For probability
 measures `G`, `F₁` and `F₂` on a finite-dimensional real inner product space and every `s`,
 
-  `φ_{centredQSO G F₁ F₂}(s) = φ_{F₁}(s / 2) * φ_{F₂}(s / 2) * φ_G(s)`,
+  `φ_{Q_G(F₁, F₂)}(s) = φ_{F₁}(s / 2) φ_{F₂}(s / 2) φ_G(s)`,
 
-where `φ_μ = charFun μ`.
+where `φ_μ` is the characteristic function of `μ`.
 
-Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019),
-1813–1830, read in the preprint arXiv:1511.07506v1, the computation of `φ_{Q_G(F)}` on p. 7,
-which is stated there for `F₁ = F₂` on `ℝ^d`; the proof is derived here, from `charFun_conv` and
-`charFun_map_smul`. -/
+Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
+read in the preprint arXiv:1511.07506v1, the computation of the characteristic function of `Q_G(F,
+F)` on p. 7, which is stated there on `ℝ^d` with `F₁ = F₂`; the proof follows the source's, by the
+characteristic functions of a convolution and of an image under `x ↦ x / 2`, and the case `F₁ ≠ F₂`
+is derived here. -/
 theorem charFun_centredQSO (G F₁ F₂ : ProbabilityMeasure E) (s : E) :
     charFun (centredQSO G F₁ F₂ : Measure E) s =
       charFun (F₁ : Measure E) ((2 : ℝ)⁻¹ • s) * charFun (F₂ : Measure E) ((2 : ℝ)⁻¹ • s) *
@@ -168,15 +173,16 @@ theorem charFun_centredQSO (G F₁ F₂ : ProbabilityMeasure E) (s : E) :
   rw [charFun_conv, charFun_conv, charFun_map_smul, charFun_map_smul, mul_assoc]
 
 /-- **Characteristic function of the iterates.** For probability measures `G` and `F` on a
-finite-dimensional real inner product space, every `n` and every `s`,
+finite-dimensional real inner product space, every `n` and every `s`, the iterate `H^n = Q_G^n(F)`
+satisfies
 
-  `φ_{H^n}(s) = φ_F(s / 2^n) ^ 2^n * ∏_{j < n} φ_G(s / 2^j) ^ 2^j`,
+  `φ_{H^n}(s) = φ_F(s / 2^n) ^ 2^n ∏_{j < n} φ_G(s / 2^j) ^ 2^j`,
 
-where `H^n = centredQSOIter G F n` and `φ_μ = charFun μ`.
+where `φ_μ` is the characteristic function of `μ`.
 
-Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019),
-1813–1830, read in the preprint arXiv:1511.07506v1, Equation (4) (pp. 7–8), which is stated
-there on `ℝ^d`; the proof is derived here, by induction from `charFun_centredQSO`. -/
+Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
+read in the preprint arXiv:1511.07506v1, Equation (4) (pp. 7–8), which is stated there on `ℝ^d`; the
+proof follows the source's induction on `n` from the one-step formula. -/
 theorem charFun_centredQSOIter (G F : ProbabilityMeasure E) (n : ℕ) (s : E) :
     charFun (centredQSOIter G F n : Measure E) s =
       charFun (F : Measure E) (((2 : ℝ) ^ n)⁻¹ • s) ^ 2 ^ n *
@@ -278,17 +284,17 @@ private theorem tendsto_charFun_pow_two_pow {F : ProbabilityMeasure E}
 /-- **Weak limit of the iterates of a centred quadratic stochastic operator.** Let `F` and `G` be
 probability measures on a finite-dimensional real inner product space `E`, where `F` has a
 finite mean `m = ∫ x dF` and `G` has a finite second moment and mean `0`. Then the iterates
-`H^n = centredQSOIter G F n` converge weakly to a probability measure `H` with
+`H^n = Q_G^n(F)` converge weakly to a probability measure `H` with
 
-  `φ_H(s) = lim_{n → ∞} exp (i ⟪m, s⟫) * ∏_{j < n} φ_G(s / 2^j) ^ 2^j`
+  `φ_H(s) = lim_{n → ∞} exp (i ⟪m, s⟫) ∏_{j < n} φ_G(s / 2^j) ^ 2^j`
 
-for every `s`, where `φ_μ = charFun μ`.
+for every `s`, where `φ_μ` is the characteristic function of `μ`.
 
-Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019),
-1813–1830, read in the preprint arXiv:1511.07506v1, Theorem 4.1 (pp. 8–9), which is stated there
-on `ℝ^d`; the proof is derived here, from `charFun_centredQSOIter`, the first-order expansion of
-`φ_F` at `0`, the bound `‖φ_G(t) - 1‖ ≤ ‖t‖ ^ 2 ∫ ‖x‖ ^ 2 dG` and Lévy's continuity theorem in
-the form `CDIS.exists_tendsto_of_tendsto_charFun`. -/
+Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
+read in the preprint arXiv:1511.07506v1, Theorem 4.1 (pp. 8–9), which is stated there on `ℝ^d`; the
+proof is derived here, by the first-order expansion of `φ_F` at `0`, the bound `|φ_G(t) - 1| ≤ ‖t‖ ^
+2 ∫ ‖x‖ ^ 2 dG` and Lévy's continuity theorem, in place of the source's strong law of large numbers
+and almost sure convergence of a series of independent vectors. -/
 theorem exists_tendsto_centredQSOIter (F G : ProbabilityMeasure E)
     (hF : Integrable id (F : Measure E)) (hG : MemLp id 2 (G : Measure E))
     (hG0 : ∫ x, x ∂(G : Measure E) = 0) :
@@ -367,17 +373,17 @@ theorem exists_tendsto_centredQSOIter (F G : ProbabilityMeasure E)
   exact tendsto_const_nhds.mul (hL s)
 
 /-- **Fixed-point equation of a weak limit.** Let `F`, `G` and `H` be probability measures on a
-finite-dimensional real inner product space such that the iterates `centredQSOIter G F n`
-converge weakly to `H`. Then for every `s`,
+finite-dimensional real inner product space such that the iterates `H^n = Q_G^n(F)` converge
+weakly to `H`. Then for every `s`,
 
-  `φ_H(s) = φ_H(s / 2) ^ 2 * φ_G(s)`,
+  `φ_H(s) = φ_H(s / 2) ^ 2 φ_G(s)`,
 
-where `φ_μ = charFun μ`.
+where `φ_μ` is the characteristic function of `μ`.
 
-Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019),
-1813–1830, read in the preprint arXiv:1511.07506v1, Theorem 4.5 (i) and Equation (8) (p. 12),
-which are stated there on `ℝ`; the proof is derived here, from `charFun_centredQSO` and Lévy's
-convergence theorem `ProbabilityMeasure.tendsto_iff_tendsto_charFun`. -/
+Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
+read in the preprint arXiv:1511.07506v1, Theorem 4.5 (i) and Equation (8) (p. 12), which are stated
+there on `ℝ`; the proof follows the source's, passing to the limit in `φ_{H^{n+1}}(s) = φ_{H^n}(s /
+2) ^ 2 φ_G(s)`, and the statement in every finite dimension is derived here. -/
 theorem charFun_eq_of_tendsto_centredQSOIter {F G H : ProbabilityMeasure E}
     (h : Tendsto (centredQSOIter G F) atTop (𝓝 H)) (s : E) :
     charFun (H : Measure E) s =
@@ -390,19 +396,20 @@ theorem charFun_eq_of_tendsto_centredQSOIter {F G H : ProbabilityMeasure E}
     exact ((hc _).pow 2).mul tendsto_const_nhds
   exact tendsto_nhds_unique h1 h2
 
-/-- **Weak limits of the iterates solve the fixed-point equation, and only they do.** For a
-probability measure `H` on a finite-dimensional real inner product space, `H` is the weak limit of
-the iterates `centredQSOIter G F n` for some probability measures `F` and `G` if and only if
-there is a probability measure `G` with
+/-- **Weak limits of the iterates solve the fixed-point equation, and only they do.** A
+probability measure `H` on a finite-dimensional real inner product space is the weak limit of the
+iterates `Q_G^n(F)` for some probability measures `F` and `G` if and only if there is a
+probability measure `G` with
 
-  `φ_H(s) = φ_H(s / 2) ^ 2 * φ_G(s)` for every `s`,
+  `φ_H(s) = φ_H(s / 2) ^ 2 φ_G(s)` for every `s`,
 
-where `φ_μ = charFun μ`.
+where `φ_μ` is the characteristic function of `μ`.
 
-Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019),
-1813–1830, read in the preprint arXiv:1511.07506v1, Theorem 4.5 (ii) (p. 12), which is stated
-there on `ℝ`; the proof is derived here, from `charFun_eq_of_tendsto_centredQSOIter` and, for the
-converse, from `centredQSO G H H = H`, which `Measure.ext_of_charFun` gives. -/
+Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
+read in the preprint arXiv:1511.07506v1, Theorem 4.5 (ii) (p. 12), which is stated there on `ℝ`; the
+proof follows the source's: a weak limit satisfies the equation by part (i), and a solution `H` is a
+fixed point of `Q_G`, so the iterates starting from `H` are constant. The statement in every finite
+dimension is derived here. -/
 theorem exists_tendsto_centredQSOIter_iff (H : ProbabilityMeasure E) :
     (∃ F G : ProbabilityMeasure E, Tendsto (centredQSOIter G F) atTop (𝓝 H)) ↔
       ∃ G : ProbabilityMeasure E, ∀ s : E, charFun (H : Measure E) s =
@@ -575,15 +582,16 @@ private theorem norm_one_sub_charFun_le_of_tail_le {G : ProbabilityMeasure ℝ}
 probability measure on `ℝ`, so that `G (-∞, -x] = G [x, ∞)`, with `G [x, ∞) ≤ C x ^ (-(1 + ε))`
 for every `x > 0`, for some real `C` and some `ε ∈ (0, 1)`. Then there is `C' > 0` with
 
-  `‖1 - φ_G(s)‖ < C' |s| ^ (1 + ε)` for every `s ≠ 0`,
+  `|1 - φ_G(s)| < C' |s| ^ (1 + ε)` for every `s ≠ 0`,
 
-where `φ_G = charFun G`.
+where `φ_G` is the characteristic function of `G`.
 
-Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019),
-1813–1830, read in the preprint arXiv:1511.07506v1, Proposition 5.1 (pp. 13–14), which states the
-strict bound for every real `s`, with `C > 0`; since both of its sides are `0` at `s = 0`, the
-bound is stated here for `s ≠ 0`, and the proof is derived here, by the layer-cake formula for
-`∫ min (x ^ 2, s ^ (-2)) dG` in place of the source's integration by parts. -/
+Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
+read in the preprint arXiv:1511.07506v1, Proposition 5.1 (pp. 13–14), which assumes `C > 0` and
+states the strict bound for every real `s`; the restriction to `s ≠ 0`, since both sides vanish at
+`s = 0`, and the extension to every real `C` are derived here. The proof follows the source's split
+of `∫ (1 - cos (s x)) dG` at a multiple of `1 / |s|`, and the bound on the inner part is derived
+here, by the layer-cake formula in place of the source's integration by parts. -/
 theorem exists_norm_one_sub_charFun_lt_of_tail_le {G : ProbabilityMeasure ℝ}
     (hsymm : (G : Measure ℝ).map Neg.neg = G) {C ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1)
     (htail : ∀ x : ℝ, 0 < x → (G : Measure ℝ).real (Set.Ici x) ≤ C * x ^ (-(1 + ε))) :
@@ -605,13 +613,14 @@ theorem exists_norm_one_sub_charFun_lt_of_tail_le {G : ProbabilityMeasure ℝ}
 /-- **Convergence of the infinite product under symmetric heavy tails.** Let `G` be a symmetric
 probability measure on `ℝ` with `G [x, ∞) ≤ C x ^ (-(1 + ε))` for every `x > 0`, for some real
 `C` and some `ε ∈ (0, 1)`. Then for every `s` the partial products
-`∏_{j < n} φ_G(s / 2^j) ^ 2^j` converge as `n → ∞`, where `φ_G = charFun G`.
+`∏_{j < n} φ_G(s / 2^j) ^ 2^j` converge as `n → ∞`, where `φ_G` is the characteristic function of
+`G`.
 
-Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019),
-1813–1830, read in the preprint arXiv:1511.07506v1, Proposition 5.1 (pp. 13–14) with
-Theorem 4.3 (iii) and Remark 4.4 (pp. 11–12), which give the convergence of the product from a
-bound `|1 - φ_G(s)| ≤ A |s| ^ p` near `0` with `p > 1`; the proof is derived here, from the
-bound of `exists_norm_one_sub_charFun_lt_of_tail_le`. -/
+Source: K. Bartoszek, J. Domsta and M. Pułka, Bull. Malays. Math. Sci. Soc. 42 (2019), 1813–1830,
+read in the preprint arXiv:1511.07506v1, which derives the convergence of this product from the
+bound of Proposition 5.1 (pp. 13–14), with `C > 0`, through Theorem 4.3 (iii) and Remark 4.4 (pp.
+11–12); the proof follows the source's, the factors `φ_G(s / 2^j) ^ 2^j` differing from `1` by
+amounts summable in `j`, and the statement for every real `C` is derived here. -/
 theorem exists_tendsto_prod_charFun_of_tail_le {G : ProbabilityMeasure ℝ}
     (hsymm : (G : Measure ℝ).map Neg.neg = G) {C ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1)
     (htail : ∀ x : ℝ, 0 < x → (G : Measure ℝ).real (Set.Ici x) ≤ C * x ^ (-(1 + ε)))
