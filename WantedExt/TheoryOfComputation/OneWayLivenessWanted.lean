@@ -119,8 +119,10 @@ length-zero runs are allowed (`positive = false`) and when they are forbidden
 recognizer satisfies `2 ^ ((h - 2) / 31) ≤ 4 * (s + b) ^ 2`, with `b = 1` when zero
 steps are allowed and `b = 2` when a positive run is required.
 
-Source: comparator statement `OAI.OneWayLiveness.main_theorem` and the accompanying
-formalization scope note. -/
+Source: comparator statement `OAI.OneWayLiveness.main_theorem` in
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OneWayLiveness.lean
+and the accompanying formalization scope note
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/129.md. -/
 public theorem_wanted one_way_liveness_state_cost (h : ℕ) (hh : 2 ≤ h) :
     (∃ N : NMachine (Alphabet h) (h + 3), N.NoLeft ∧
       ∀ positive : Bool, N.Recognizes positive (OWL h)) ∧
