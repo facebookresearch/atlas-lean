@@ -30073,6 +30073,7 @@
   "WantedExt/Probability/SKBrownianControlValueWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Zero-temperature SK Brownian control value"},
   "WantedExt/Probability/ScottishBook161Wanted": {"to": "Probability/central-limit-theorems", "title": "Lacunary central limit theorem"},
   "WantedExt/Probability/SeriesParallelDistanceExponentAMR99Problem0069Wanted": {"to": "Probability/branching-processes", "title": "Random series-parallel graphs"},
+  "WantedExt/Probability/ShiftedGaussianTotalVariationWanted": {"to": "Probability/statistical-estimation", "title": "Minimax lower bounds"},
   "WantedExt/Probability/SignMatrixSingularityOWR17469Problem006Wanted": {"to": "Probability/high-dimensional-probability", "title": "Singularity of random sign matrices"},
   "WantedExt/Probability/SimpleRandomWalkMaximumWanted": {"to": "Probability/random-walks", "title": "Maximum of a Fair Simple Walk", "folder": "simple-walk-maximum"},
   "WantedExt/Probability/Statistics/CovarianceBandingWanted": {"to": "Probability/linear-models-multivariate", "title": "Regularized covariance estimation by banding"},

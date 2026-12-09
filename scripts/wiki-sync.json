@@ -198236,6 +198236,7 @@
 "WantedExt.Probability.ReducedSplitting.reducedSplittingTree_isCPP": "24c39a5379e83efd",
 "WantedExt.Probability.RegularlyVaryingTailsStableDomain.stableDomainOfAttraction_of_regularlyVaryingTails": "047f4ed8b185f0c7",
 "WantedExt.Probability.RewindingBoundedAtoms.sq_sub_mul_le_winProb_rewind": "6c3903527f0b7014",
+"WantedExt.Probability.ShiftedGaussianTotalVariationWanted.totalVariationDist_gaussianReal_shift": "931164af82f6b6c6",
 "WantedExt.Probability.Statistics.BalkePearlBoundsWanted.width_le_noncompliance": "fe11976fddf930c6",
 "WantedExt.Probability.Statistics.DecisionCurveNetBenefitWanted.netBenefit": "e5e2ed9627407247",
 "WantedExt.Probability.Statistics.DerSimonianLairdWanted.RandomEffectsModel": "2cdf3ffdce279610",
