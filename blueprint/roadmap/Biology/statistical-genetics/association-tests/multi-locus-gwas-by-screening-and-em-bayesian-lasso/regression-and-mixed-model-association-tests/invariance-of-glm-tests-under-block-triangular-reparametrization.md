@@ -14,10 +14,6 @@ with $X_2 = X_1 T$, i.e. $X_{21} = X_{11}T_{11}$ and $X_{22} = X_{11}T_{12} + X_
 
 The primary columns need not be linear transformations of each other: $X_{22}$ may differ from $X_{12}T_{22}$ by any combination of the secondary columns.
 
-## Expansion
-
-Because $T$ is invertible, $X_1$ and $X_2$ span the same column space, so the two parametrizations describe the same family of mean vectors, $\beta^{(2)} = T^{-1}\beta^{(1)}$, and the maximized full likelihoods agree. Block upper-triangularity gives $\beta^{(2)}_{22} = T_{22}^{-1}\beta^{(1)}_{12}$, so the two null hypotheses define the same submodel, spanned by $X_{11}$ and $X_{21} = X_{11}T_{11}$; the maximized null likelihoods also agree and the LRT is identical. The Wald statistic is invariant because $\hat\beta_{22} = T_{22}^{-1}\hat\beta_{12}$ and its estimated covariance transforms by the same congruence, and the score statistic is invariant because the score and information at the common null fit transform by $T^\top$ and $T^\top(\cdot)T$. The familiar case in which the primary columns are affine images of each other (e.g. switching the coded allele of an autosomal SNP, $X_{22} = \mathbf{1} - X_{12}$) is the special case with $T_{12}$ nonzero only in its intercept row.
-
 ## Sources
 
 - B. Chen, R. V. Craiu, L. J. Strug and L. Sun, "The X factor: A robust and powerful approach to X-chromosome-inclusive whole-genome association studies", Genetic Epidemiology 45 (2021), 694, <https://doi.org/10.1002/gepi.22422> (PMC9292551). Section 2, Theorem 1 (proof in Supporting Information Appendix A).
