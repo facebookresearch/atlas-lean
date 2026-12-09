@@ -84,12 +84,11 @@ namespace Cslib.MachineLearning.PACLearning.ReplicableRounding
 /-- **Threshold bit.** For a threshold `θ` and a real `x`, the bit `[x ≥ θ]`: true exactly when
 `θ ≤ x`.
 
-Source: introduced here, for the rounding of an estimate `x` against a threshold `θ` drawn
-uniformly from an interval of R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell,
-"Reproducibility in learning", Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of
-Computing (STOC 2022) (read at arXiv, 2201.08430v2), Algorithm 2 and the proof of Lemma 3.3
-(p. 8), which is stated there for an estimated probability kept when it is at least the
-threshold. -/
+Source: introduced here, for the threshold test in R. Impagliazzo, R. Lei, T. Pitassi and
+J. Sorrell, "Reproducibility in learning", Proceedings of the 54th Annual ACM SIGACT Symposium on
+Theory of Computing (STOC 2022) (read at arXiv, 2201.08430v2), Algorithm 2 and the proof of
+Lemma 3.3 (p. 8), which is stated there for an estimated probability `p̂_x`, kept when
+`p̂_x ≥ v'`, for a threshold `v'` uniform in `[v - ε, v + ε]`. -/
 noncomputable def thresholdBit (θ x : ℝ) : Bool :=
   decide (θ ≤ x)
 
@@ -117,8 +116,8 @@ theorem thresholdBit_ne_iff (θ x₁ x₂ : ℝ) :
 threshold `θ` uniform in `[a, b)` gives `x₁` and `x₂` different bits `[x₁ ≥ θ]` and
 `[x₂ ≥ θ]` with probability at most `|x₁ - x₂| / (b - a)`.
 
-Source's version: the threshold is uniform in a closed interval `[v - ε, v + ε]`, and the
-probability that it lands in a given subinterval of width `t` is `t / (2ε)`.
+Source's version: the threshold `v'` is uniform in the closed interval `[v - ε, v + ε]`, and
+"lands in any given subinterval of width `ρε/(3Q₁)` with probability `ρ/(6Q₁)`".
 
 Source: R. Impagliazzo, R. Lei, T. Pitassi and J. Sorrell, "Reproducibility in learning",
 Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2022) (read at
