@@ -29931,6 +29931,7 @@
   "WantedExt/Physics/FloquetMonodromyWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
   "WantedExt/Physics/ForcedHarmonicOscillatorVacuumWanted": {"to": "Physics/quantum-mechanics", "title": "Harmonic oscillator eigenstates"},
   "WantedExt/Physics/FreeMolecularFlatPlateWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Ballistic atmospheric entry: velocity, heating and peak deceleration"},
+  "WantedExt/Physics/GaugeCovarianceSchrodingerWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/GravitationalLensMagnificationWanted": {"to": "Physics/astrophysics", "title": "Gravitational lensing"},
   "WantedExt/Physics/GrayAtmosphereEddingtonWanted": {"to": "Physics/astrophysics", "title": "Radiation and observation"},
   "WantedExt/Physics/GriffithEnergyBalanceWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
