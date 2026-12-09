@@ -22,13 +22,17 @@ binary treatment probabilities and treatment-group response means.
 ## Main results
 
 * `WantedExt.Biology.PropensityScoreWanted.propensity_score_balancing_strong_ignorability`
-  proves that both `e(X)` and `X` are balancing scores and characterizes measurable
-  balancing scores by factorization through the score. Under joint strong ignorability
-  given `X` and pointwise overlap, every measurable balancing score `b` preserves joint
-  conditional independence and overlap almost everywhere for the law of `b(X)`. The
-  treatment-mean difference given `b(X)` is integrable, identifies the conditional mean
-  of `r₁ - r₀` almost everywhere, and averages to `E(r₁ - r₀)`. The proof uses conditional
-  distributions, the tower property, and factorization of conditional joint laws.
+  assumes a standard Borel probability space, standard Borel covariate and score spaces,
+  and measurable `X`, `Z`, `r₁`, and `r₀`. For a measurable version `e` of
+  `P(Z = true | X = x)` almost everywhere for the law of `X`, it proves that both `e(X)`
+  and `X` are balancing scores, and that a measurable `b` is balancing exactly when
+  `e(X) = f(b(X))` almost everywhere for some measurable `f`. Under joint strong
+  ignorability given `X`, overlap `0 < e x < 1` at every `x`, and integrability of `r₁`
+  and `r₀`, every measurable balancing score `b` preserves joint conditional independence
+  and overlap almost everywhere for the law of `b(X)`. The treatment-mean difference
+  given `b(X)` is integrable for that law, identifies the conditional mean of `r₁ - r₀`
+  almost everywhere, and averages to `E(r₁ - r₀)`. The proof uses conditional distributions,
+  the tower property, and factorization of conditional joint laws.
 
 Source: P. R. Rosenbaum and D. B. Rubin, "The Central Role of the Propensity Score in
 Observational Studies for Causal Effects", Biometrika 70 (1983), 41–55,
