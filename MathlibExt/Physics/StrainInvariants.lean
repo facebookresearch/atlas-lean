@@ -35,7 +35,7 @@ https://doi.org/10.1016/j.euromechsol.2014.09.005.
 
 @[expose] public section
 
-namespace Domains.Biology.StrainInvariants
+namespace WantedExt.Biology.StrainInvariantsWanted
 
 open Matrix
 
@@ -107,4 +107,4 @@ public theorem strain_invariants
   · intro i
     simp only [Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
 
-end Domains.Biology.StrainInvariants
+end WantedExt.Biology.StrainInvariantsWanted
