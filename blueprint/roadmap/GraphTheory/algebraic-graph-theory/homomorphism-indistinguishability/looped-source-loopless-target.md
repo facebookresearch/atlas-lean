@@ -2,10 +2,6 @@
 
 Let $K$ be a finite undirected graph without parallel edges. If $K$ has a loop and $G$ is a finite simple graph, then $\hom(K,G)=0$.
 
-## Proof sketch
-
-A loop at $v$ means $v\sim_K v$. A homomorphism $f:K\to G$ would therefore require $f(v)\sim_G f(v)$, but no vertex of $G$ is adjacent to itself.
-
 ## Depends on
 
 - [Graph homomorphism count](graph-homomorphism-count.md)
