@@ -72202,6 +72202,7 @@
 "Economics.Consumer.roy_identity": "82d471206e49f3cc",
 "Economics.Consumer.roys_identity": "12177ebdee6a76c4",
 "Economics.Consumer.slutsky_equation": "91d54845bb1bd831",
+"Economics.delegationSetsBackwardBiasAndForwardBias": "b4130d6dcd5430f6",
 "Economics.hasFDerivAt_eq_of_eventually_le_of_eq": "3952de08b128bcec",
 "EgyptianFraction.IsNondecreasingEgyptian": "1f7ff50f24406c5f",
 "EgyptianFraction.IsNondecreasingUnderapproximation": "e3bf47f538314347",
