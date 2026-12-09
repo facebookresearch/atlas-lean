@@ -8,11 +8,12 @@ $$f(y; x_1,\dots,x_n) = -d(y) + \sum_{k=1}^r \eta_k(y)\,\bar R_k(\mathbf x).$$
 
 $$d(x_i) = \sum_{k=1}^r \frac{\eta_k(x_i)\,g_k}{1 + \eta_k(x_1)\bar u_1 + \eta_k(x_2)\bar u_2}, \qquad i = 1,2.$$
 
-**Proposition (adding a mutant).** The map $\bar u$ is $C^2$ and bounded on $\mathcal D_n$, and $\mathcal D_n$ is open. If $\mathbf x \in \mathcal D_n$ and $y$ is such that replacing $x_i$ by $y$ still gives a coexisting $n$-tuple (true for $y$ close to $x_i$), then $(\mathbf x, y) \in \mathcal D_{n+1}$ if and only if
+**Proposition (adding a mutant).** The map $\bar u$ is $C^2$ and bounded on $\mathcal D_n$, and $\mathcal D_n$ is open. Let $\mathbf x \in \mathcal D_n$, let $y \in \mathcal X$ differ from $x_1,\dots,x_n$, and let $i$ be such that $\mathbf x' = (x_1,\dots,x_{i-1},y,x_{i+1},\dots,x_n) \in \mathcal D_n$ (true for $y$ close to $x_i$). Write $\bar u(\mathbf x, y) \in \mathbb R_+^{n+1}$ for the saturated equilibrium densities of $\mathrm{CH}(n+1;\mathbf x,y)$, the mutant last.
 
-$$f(y;\mathbf x) > 0 \quad\text{and}\quad f(x_i; x_1,\dots,x_{i-1},y,x_{i+1},\dots,x_n) > 0.$$
+1. If $(\mathbf x, y) \in \mathcal D_{n+1}$, then $f(y;\mathbf x) > 0$ and $f(x_i;\mathbf x') > 0$.
+2. If $f(y;\mathbf x) > 0$ and $f(x_i;\mathbf x') > 0$, then $\bar u_i(\mathbf x, y) > 0$ and $\bar u_{n+1}(\mathbf x, y) > 0$: the mutant and $x_i$ both persist.
 
-So, as in Lotka–Volterra adaptive dynamics, coexistence after a small mutation is decided by mutual invasibility, here computed through the resource equilibria rather than a competition kernel.
+For $n = 1$ the two parts together are the dimorphic criterion above. For $n \ge 2$, mutual invasibility of $y$ and $x_i$ does not by itself give $(\mathbf x, y) \in \mathcal D_{n+1}$: another resident may be driven out.
 
 ## Depends on
 
@@ -21,7 +22,11 @@ So, as in Lotka–Volterra adaptive dynamics, coexistence after a small mutation
 
 ## Expansion
 
-The saturated equilibrium of $\mathrm{CH}(n+1;\mathbf x,y)$ equals $(\bar u(\mathbf x),0)$ exactly when the mutant cannot grow, $f(y;\mathbf x) \le 0$; when $f(y;\mathbf x) > 0$ that boundary point is unstable with eigenvalue $f(y;\mathbf x)$, so the mutant invades and the system moves to a new saturated equilibrium. Uniqueness of the saturated equilibrium (assumption (A4)) leaves only two candidates near $(\mathbf x, y)$: coexistence of all $n+1$ types, or replacement of $x_i$ by $y$; the second is ruled out exactly when $x_i$ can reinvade the community in which $y$ replaced it. Smoothness of $\bar u$ on $\mathcal D_n$ follows from the implicit function theorem applied to the equilibrium equations.
+The saturated equilibrium of $\mathrm{CH}(n+1;\mathbf x,y)$ equals $(\bar u(\mathbf x),0)$ exactly when the mutant cannot grow, $f(y;\mathbf x) \le 0$, by uniqueness of the saturated equilibrium; in the same way it equals $\bar u(\mathbf x')$ with $0$ in place $i$ exactly when $f(x_i;\mathbf x') \le 0$. This gives part 1. For part 2, the saturated equilibrium is the unique global minimizer of the functional of the source's proof of global convergence. Its minimizers on the faces $\{u_{n+1} = 0\}$ and $\{u_i = 0\}$ are these two points, where its derivatives in the $u_{n+1}$ and $u_i$ directions are $-f(y;\mathbf x) < 0$ and $-f(x_i;\mathbf x') < 0$, so the global minimizer lies on neither face. It may lie on another face $\{u_j = 0\}$, $j \ne i$. Smoothness of $\bar u$ on $\mathcal D_n$ follows from the implicit function theorem applied to the equilibrium equations.
+
+## Remarks
+
+The source's claims beyond the statement above. Proposition 3.7 (arXiv:1302.0552): "For any $\mathbf x \in \mathcal D_n$ and $y \in \mathcal X$ such that for some $i \in \{1,\ldots,n\}$, $(x_1,\ldots,x_{i-1},y,x_{i+1},\ldots,x_n) \in \mathcal D_n$ (this holds for example if $y$ is close enough to $x_i$). Then $(\mathbf x,y) = (x_1,\ldots,x_n,y) \in \mathcal D_{n+1}$ if and only if $f(y;\mathbf x) > 0$ and $f(x_i;x_1,\ldots,x_{i-1},y,x_{i+1},\ldots,x_n) > 0$." Its "if" direction fails for $n \ge 2$ (see part 2 above).
 
 ## Sources
 
