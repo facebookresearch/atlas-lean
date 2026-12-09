@@ -70,9 +70,9 @@
     },
     {
       "path": "MathlibExtTest/Algebra/Category/CommAlgCat/SquareZeroCoefficientPushoutValues.lean",
-      "bytes": 9813,
-      "lines": 211,
-      "sha256": "304daf2df9ef5004c6520178ab99fd80e0ae7e7387c9c8e1498d4636cd87f801",
+      "bytes": 10354,
+      "lines": 223,
+      "sha256": "e95327158eb94c1b0693f5e377cfe89d2a02ae3d7208cb3d0cb3b8ba29e72021",
       "role": "client"
     }
   ],
@@ -84,6 +84,22 @@
   },
   "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "Graph": "new",
-  "Native": "UNPERFORMED",
-  "compiled_acceptance": false
+  "Native": "PASSED: source-bound private compilation of 23 producers and 5 clients",
+  "compiled_acceptance": true,
+  "native_validation": {
+    "scope": "23 production modules and 5 clients; exact source bindings",
+    "source_fingerprint_sha256": "3281090b9258cbaaddd96b8990eaf9aad07d517aab7b96e0afa4c8b125a19167",
+    "owned_source_fingerprint_sha256": "e842f5eb094f518769c7d1363cf30bfd0598babf524c2f9659320fcef844de18",
+    "validation_receipt_sha256": "d283c109ad17a89439760fea8fba07b3ac8ab181c9aeccddbe66f2db03f27d52",
+    "producers_passed": 23,
+    "clients_passed": 5,
+    "principal_axioms_checked": 44,
+    "standard_only": true,
+    "standard_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "GitHub_CI": "pending"
+  }
 }
