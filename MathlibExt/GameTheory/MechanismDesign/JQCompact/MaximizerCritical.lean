@@ -16,7 +16,7 @@ public import MathlibExt.GameTheory.MechanismDesign.AnonymousPriceHighPriceLimit
 
 @[expose] public section
 
-/-! # The special buyer's endpoint revenue at the capped lexicographic maximizer exceeds `1/√3`
+/-! # Conditions for the special buyer's endpoint revenue at a capped maximizer to exceed `1/√3`
 
 The family of `JQCompact.Chop` with base curves of the shape of Lemma 2 and a special buyer of
 endpoint revenue `r₀ ≥ 0`; `x` is a capped lexicographic maximizer (`IsLexMax`, with (C0) at every
@@ -102,16 +102,17 @@ private lemma raw_facts :
     obtain ⟨u, hu, hlt⟩ := exists_lt_chord_of_lt hr hc h0 ha hmono hlin hr₀ hmax hdc
     exact ⟨u, hu, by rwa [hrc i hu]⟩
 
-/-- **Case I.2 of Lemma 7 at the capped lexicographic maximizer.** Let base curves `r i` be
-concave and continuous on `[0, 1]` with `r i 0 ≥ 0`, `a i ∈ (0, 1)`, monotone on `[0, a i]`, and
-linear `r i (a i) * (1 - q) / (1 - a i)` on `[a i, 1]`. Given `r₀ ≥ 0`, `IsLexMax r a r₀ x`,
-strict endpoint sum `(r₀ + ∑ i, (x i).2) + ∑ i, g_i(0) < 1` (where `g_i = hullChop (r i) (a i)
-(x i).1 (x i).2`), and some buyer `k` strictly below its cap (`(x k).1 < r k (a k)`), we have `1
-/ √3 < r₀ + ∑ i, (x i).2`.
+/-- **Special-buyer endpoint bound under strict endpoint slack and an unsaturated buyer.** Let
+base curves `r i` be concave and continuous on `[0, 1]` with `r i 0 ≥ 0`, `a i ∈ (0, 1)`,
+monotone on `[0, a i]`, and linear `r i (a i) * (1 - q) / (1 - a i)` on `[a i, 1]`. Given `r₀ ≥
+0`, `IsLexMax r a r₀ x`, strict endpoint sum `(r₀ + ∑ i, (x i).2) + ∑ i, g_i(0) < 1` (where `g_i
+= hullChop (r i) (a i) (x i).1 (x i).2`), and some buyer `k` strictly below its cap (`(x k).1 <
+r k (a k)`), we have `1 / √3 < r₀ + ∑ i, (x i).2`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, proof of Lemma 7 (Case
-I.2), and Lemma 11. -/
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, Lemma 11
+(critical-price bound, used in Case I.2 of Lemma 7); this capped-maximizer implication is
+derived here. -/
 theorem inv_sqrt_three_lt_of_isLexMax
     (htail : (r₀ + ∑ i, (x i).2) + ∑ i, hullChop (r i) (a i) (x i).1 (x i).2 0 < 1) {k : Fin n}
     (hcap : (x k).1 < r k (a k)) : 1 / √3 < r₀ + ∑ i, (x i).2 := by
@@ -130,15 +131,16 @@ theorem inv_sqrt_three_lt_of_isLexMax
     hsell
   exact ⟨m, hm1, _, (hsh i).2.2.2.1, fun p hp => by rw [chopLaws_succ]; exact ht p hp⟩
 
-/-- **Case II of Lemma 7 at the capped lexicographic maximizer.** Let base curves `r i` be
+/-- **Special-buyer endpoint bound when endpoint revenues sum to one.** Let base curves `r i` be
 concave and continuous on `[0, 1]` with `r i 0 ≥ 0`, `a i ∈ (0, 1)`, monotone on `[0, a i]`, and
 linear `r i (a i) * (1 - q) / (1 - a i)` on `[a i, 1]`. Given `r₀ ≥ 0`, `IsLexMax r a r₀ x`, and
 tight endpoint sum `(r₀ + ∑ i, (x i).2) + ∑ i, g_i(0) = 1` (where `g_i = hullChop (r i) (a i) (x
 i).1 (x i).2`), we have `1 / √3 < r₀ + ∑ i, (x i).2`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, proof of Lemma 7 (Case
-II), and Lemma 12. -/
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, Lemma 12
+(tight-endpoint bound, used in Case II of Lemma 7); this capped-maximizer implication is derived
+here. -/
 theorem inv_sqrt_three_lt_of_isLexMax_of_sum_eq_one
     (hsum : (r₀ + ∑ i, (x i).2) + ∑ i, hullChop (r i) (a i) (x i).1 (x i).2 0 = 1) :
     1 / √3 < r₀ + ∑ i, (x i).2 := by
@@ -205,15 +207,14 @@ theorem endpoint_sum_le_one_of_mem_chopCapped
   have := hx.1.2 p hp
   rwa [hlaw] at this
 
-/-- **Lemma 7 at a capped lexicographic maximizer with a buyer below cap.** Let base curves `r
-i` be concave and continuous on `[0, 1]` with `r i 0 ≥ 0`, `a i ∈ (0, 1)`, monotone on `[0, a
-i]`, and linear `r i (a i) * (1 - q) / (1 - a i)` on `[a i, 1]`. Given `r₀ ≥ 0`, `IsLexMax r a
-r₀ x`, and some buyer `k` strictly below its cap (`(x k).1 < r k (a k)`), we have `1 / √3 < r₀ +
-∑ i, (x i).2`.
+/-- **Special-buyer endpoint bound given any buyer below cap.** Let base curves `r i` be concave
+and continuous on `[0, 1]` with `r i 0 ≥ 0`, `a i ∈ (0, 1)`, monotone on `[0, a i]`, and linear
+`r i (a i) * (1 - q) / (1 - a i)` on `[a i, 1]`. Given `r₀ ≥ 0`, `IsLexMax r a r₀ x`, and some
+buyer `k` strictly below its cap (`(x k).1 < r k (a k)`), we have `1 / √3 < r₀ + ∑ i, (x i).2`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, proof of Lemma 7 (Cases
-I.2 and II), Lemmas 11 and 12. -/
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, Lemmas 11 and 12 (used
+in Cases I.2 and II of Lemma 7); this capped-maximizer implication is derived here. -/
 theorem inv_sqrt_three_lt_of_isLexMax_of_exists_lt_cap
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (r i)) (hc : ∀ i, ContinuousOn (r i) (Icc 0 1))
     (h0 : ∀ i, 0 ≤ r i 0) (ha : ∀ i, a i ∈ Ioo (0 : ℝ) 1)
@@ -226,13 +227,14 @@ theorem inv_sqrt_three_lt_of_isLexMax_of_exists_lt_cap
   · exact inv_sqrt_three_lt_of_isLexMax hr hc h0 ha hmono hlin hr₀ hmax hlt hcap
   · exact inv_sqrt_three_lt_of_isLexMax_of_sum_eq_one hr hc h0 ha hmono hlin hr₀ hmax heq
 
-/-- **Lemma 7 at every capped lexicographic maximizer when caps sum above one.** Let base curves
-`r i` be concave and continuous on `[0, 1]` with `r i 0 ≥ 0`, `a i ∈ (0, 1)`, monotone on `[0, a
-i]`, and linear `r i (a i) * (1 - q) / (1 - a i)` on `[a i, 1]`. Given `r₀ ≥ 0`, `1 < r₀ + ∑ i,
-r i (a i)`, and `IsLexMax r a r₀ x`, we have `1 / √3 < r₀ + ∑ i, (x i).2`.
+/-- **Special-buyer endpoint bound when initial special revenue plus ordinary caps exceed one.**
+Let base curves `r i` be concave and continuous on `[0, 1]` with `r i 0 ≥ 0`, `a i ∈ (0, 1)`,
+monotone on `[0, a i]`, and linear `r i (a i) * (1 - q) / (1 - a i)` on `[a i, 1]`. Given `r₀ ≥
+0`, `1 < r₀ + ∑ i, r i (a i)`, and `IsLexMax r a r₀ x`, we have `1 / √3 < r₀ + ∑ i, (x i).2`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, proof of Lemma 7. -/
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, Lemmas 11 and 12 (steps
+toward Lemma 7); this capped-maximizer implication for a fixed family is derived here. -/
 theorem inv_sqrt_three_lt_of_isLexMax_of_one_lt
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (r i)) (hc : ∀ i, ContinuousOn (r i) (Icc 0 1))
     (h0 : ∀ i, 0 ≤ r i 0) (ha : ∀ i, a i ∈ Ioo (0 : ℝ) 1)
