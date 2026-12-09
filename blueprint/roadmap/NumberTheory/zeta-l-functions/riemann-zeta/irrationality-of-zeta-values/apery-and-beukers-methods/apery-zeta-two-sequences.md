@@ -16,14 +16,6 @@ where empty sums vanish. The initial values are $b_0^{(2)} = 1$, $b_1^{(2)} = 3$
 
 Every denominator term $m^2 \binom{n}{m} \binom{n+m}{m}$ in the inner sum is a positive integer because $1 \le m \le k \le n$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. Apéry, [*Irrationalité de $\zeta(2)$ et $\zeta(3)$*](https://www.numdam.org/item/AST_1979__61__11_0/), *Astérisque* 61 (1979), pp. 11–13, p. 11.
