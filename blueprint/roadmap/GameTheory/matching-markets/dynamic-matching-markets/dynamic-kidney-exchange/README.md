@@ -12,3 +12,21 @@ Barter exchange in which agent–object pairs, such as patients with incompatibl
 ## Sources
 
 - M. Utku Ünver, "Dynamic kidney exchange", Review of Economic Studies 77 (2010), 372–414, Section 2; read in the copy of the published article posted on the author's publications page. <https://doi.org/10.1111/j.1467-937X.2009.00575.x>
+
+- [Arrival Flow](arrival-flow.md)
+
+- [Is Admissible](is-admissible.md)
+
+- [Is Exchange](is-exchange.md)
+
+- [Mechanism](mechanism.md)
+
+- [Nearly Total](nearly-total.md)
+
+- [Pair Type](pair-type.md)
+
+- [Same Past](same-past.md)
+
+- [Exchange Surplus](exchange-surplus.md)
+
+- [Observation](observation.md)
