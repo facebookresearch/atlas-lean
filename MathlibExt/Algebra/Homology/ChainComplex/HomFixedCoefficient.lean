@@ -2067,6 +2067,69 @@ lemma homFixedCoefficientUniversalCoefficientSequence_left_representative
   exact hPoint.symm.trans
     ((ConcreteCategory.congr_hom hMap x).trans (AddCommGrpCat.comp_apply i e₂.hom x))
 
+/-- Let C be an abelian category, P an integer chain complex with projective terms and
+differential images, M a coefficient object, and n an integer. A cycle y in fixed-coefficient
+Hom of the outgoing-image zero complex determines a positive Yoneda class through the inverse
+full-to-fixed comparison. The fixed-coefficient UCT injection sends this class to the native
+cohomology class obtained by precomposing y with the outgoing-image projection. This formula
+uses ordinary fixed-coefficient cycles and has no remaining endpoint sign or product coordinate. -/
+lemma homFixedCoefficientUniversalCoefficientSequence_left_fixed_cycle
+    (P : ChainComplex C ℤ) (M : C) (n : ℤ) (hP : ∀ p : ℤ, Projective (P.X p))
+    (hI : ∀ p : ℤ, Projective (Abelian.image (P.d p (p - 1))))
+    (y : (homFixedCoefficient (outgoingImageZeroComplex P) M).cycles n) :
+    (homFixedCoefficientUniversalCoefficientSequence.{u, v, w} P M n hP hI).f
+        (ULift.up (homFixedCoefficientPositiveExtClass P M n
+          ((HomologicalComplex.cyclesMap
+            (homFixedCoefficientIso (outgoingImageZeroComplex P) M).inv n).hom y))) =
+      ULift.up (((homFixedCoefficient P M).homologyπ n).hom
+        ((HomologicalComplex.cyclesMap
+          (homFixedCoefficientMap
+            ((cyclesComplexProjection (C := C) (c := ComplexShape.down ℤ)).app P)
+            (𝟙 M)) n).hom y)) := by
+  let I := outgoingImageZeroComplex P
+  let Q := (HomologicalComplex.single C (ComplexShape.up ℤ) 0).obj M
+  let H := homCochainComplex I Q
+  let K := homFixedCoefficient P M
+  let a : P ⟶ I := (cyclesComplexProjection (C := C) (c := ComplexShape.down ℤ)).app P
+  let e := homFixedCoefficientIso I M
+  let b : H ⟶ K := (homCyclesSequence P Q).f ≫ (homFixedCoefficientIso P M).hom
+  let t : homFixedCoefficient I M ⟶ K := homFixedCoefficientMap a (𝟙 M)
+  let z : H.cycles n := (HomologicalComplex.cyclesMap e.inv n).hom y
+  have hb : b = e.hom ≫ t := by
+    simpa only [b, e, t, homCyclesSequence, Functor.map_id] using
+      homFixedCoefficientIso_naturality a (𝟙 M)
+  have hbt : e.inv ≫ b = t := by
+    rw [hb]
+    exact e.inv_hom_id_assoc t
+  have hc : (HomologicalComplex.cyclesMap b n).hom z =
+      (HomologicalComplex.cyclesMap t n).hom y := by
+    have hmap : HomologicalComplex.cyclesMap e.inv n ≫
+        HomologicalComplex.cyclesMap b n = HomologicalComplex.cyclesMap t n :=
+      (HomologicalComplex.cyclesMap_comp e.inv b n).symm.trans
+        (congrArg (fun f => HomologicalComplex.cyclesMap f n) hbt)
+    exact (AddCommGrpCat.comp_apply _ _ y).symm.trans
+      (ConcreteCategory.congr_hom hmap y)
+  have hπ := ConcreteCategory.congr_hom
+    (HomologicalComplex.homologyπ_naturality b n) z
+  have hclass : (HomologicalComplex.homologyMap (homFixedCoefficientIso P M).hom n).hom
+      ((HomologicalComplex.homologyMap (homCyclesSequence P Q).f n).hom
+        ((H.homologyπ n).hom z)) = (K.homologyπ n).hom
+          ((HomologicalComplex.cyclesMap t n).hom y) := by
+    have hπ' : (HomologicalComplex.homologyMap (homFixedCoefficientIso P M).hom n).hom
+        ((HomologicalComplex.homologyMap (homCyclesSequence P Q).f n).hom
+          ((H.homologyπ n).hom z)) = (K.homologyπ n).hom
+            ((HomologicalComplex.cyclesMap b n).hom z) := by
+      simpa only [b, HomologicalComplex.homologyMap_comp, AddCommGrpCat.comp_apply] using hπ
+    exact hπ'.trans (congrArg (K.homologyπ n).hom hc)
+  have h := homFixedCoefficientUniversalCoefficientSequence_left_representative
+    P M n hP hI z
+  change (homFixedCoefficientUniversalCoefficientSequence.{u, v, w} P M n hP hI).f
+      (ULift.up (homFixedCoefficientPositiveExtClass P M n z)) =
+    ULift.up ((HomologicalComplex.homologyMap (homFixedCoefficientIso P M).hom n).hom
+      ((HomologicalComplex.homologyMap (homCyclesSequence P Q).f n).hom
+        ((H.homologyπ n).hom z))) at h
+  exact h.trans (congrArg ULift.up hclass)
+
 end Ext
 
 end Abelian

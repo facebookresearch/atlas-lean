@@ -1,0 +1,47 @@
+{
+  "producer": {
+    "path": "MathlibExt/Algebra/Homology/ChainComplex/HomFixedCoefficient.lean",
+    "module": "MathlibExt.Algebra.Homology.ChainComplex.HomFixedCoefficient",
+    "bytes": 127298,
+    "lines": 2137,
+    "sha256": "f41bd33a29d531ecc5a9f1eeb066692957795727daf4ff2694e463c6844dd6ab",
+    "blob_oid": "7a711c786005ade4361587944e6b1c45e14ad07a",
+    "prior_public_commit": "86bb8d757d48bccb59c4949c0e3389f79ebb0a20",
+    "prior_public_blob": "7771806fd18ac4ae30768fc53d23f7e18d6a2d44",
+    "prior_public_sha256": "2708a05a7e04e1db01b8abc3ac130ef8d71c06e30bc670c0f18c14a28d9f4ff9",
+    "new_API": "homFixedCoefficientUniversalCoefficientSequence_left_fixed_cycle",
+    "all_original_source_preserved_by_insertion": true,
+    "original_upstream_fields_preserved": true
+  },
+  "client": {
+    "path": "MathlibExtTest/Algebra/Homology/HomFixedCoefficientIntegralExtTests.lean",
+    "module": "MathlibExtTest.Algebra.Homology.HomFixedCoefficientIntegralExtTests",
+    "bytes": 25823,
+    "lines": 583,
+    "sha256": "28dbef6e9a24f3884b56ea57557cdc57e58ba68eaca6ac5d8295be30c5faffce",
+    "blob_oid": "bca91b3691cfd0ef2cfc714c471973bc69d8176a",
+    "authored_in_Atlas": true,
+    "imported_source_row": false,
+    "cases": 15,
+    "cochain_degree": 1,
+    "source_differential": "positive multiplication by three",
+    "source_homology_zero": "ZMod 3",
+    "coefficient": "integers",
+    "positive_coordinate": 1,
+    "negative_coordinate": 2,
+    "Yoneda_class_built_before_public_injection": true,
+    "decoder_independent_of_UCT_coordinate_isomorphisms": true
+  },
+  "retained_rational_client": {
+    "path": "MathlibExtTest/Algebra/Homology/HomFixedCoefficientRationalTests.lean",
+    "module": "MathlibExtTest.Algebra.Homology.HomFixedCoefficientRationalTests",
+    "bytes": 8541,
+    "lines": 202,
+    "sha256": "71e1845e60a9e022a565712a32a1242e10a879759a6bfccc3a2c6a95edca3ab0",
+    "blob_oid": "b8a42e55fd9438bdecb06327867c385c4979d544",
+    "prior_public_commit": "86bb8d757d48bccb59c4949c0e3389f79ebb0a20",
+    "byte_exact": true,
+    "cases": 9
+  },
+  "Native": "UNPERFORMED"
+}
