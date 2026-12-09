@@ -25715,6 +25715,7 @@
   "WantedExt/Biology/BirthHybridizationPriorWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Multispecies network coalescent with branch lengths", "folder": "multispecies-network-coalescent-with-branch-lengths"},
   "WantedExt/Biology/BlackSigatokaBackwardBifurcationWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Backward bifurcation from mate-limited spore production", "folder": "backward-bifurcation-from-mate-limited-spore-production"},
   "WantedExt/Biology/BlahutArimotoContinuousOutputsWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "First passage under signal inactivation"},
+  "WantedExt/Biology/BloodFlowWanted": {"to": "Biology/physiology/circulation", "title": "Mathematical hemodynamics"},
   "WantedExt/Biology/BloodOxygenContentWanted": {"to": "Biology/physiology/respiration", "title": "Oxygen content of blood"},
   "WantedExt/Biology/BohrDeadSpaceFractionWanted": {"to": "Biology/physiology/respiration", "title": "Ventilation–perfusion and diffusing capacity"},
   "WantedExt/Biology/BoltzmannFluxDistributionWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Boltzmann flux distributions"},
