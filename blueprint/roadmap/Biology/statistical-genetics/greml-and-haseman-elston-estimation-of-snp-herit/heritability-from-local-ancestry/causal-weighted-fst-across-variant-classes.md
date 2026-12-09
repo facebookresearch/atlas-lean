@@ -14,7 +14,7 @@ $$h_\gamma^2 = 2\theta(1-\theta)\, h^2 \sum_L \frac{h_L^2}{h^2} F_{ST}^{L};$$
 
 when global ancestry varies this is the plug-in approximation of that page.
 
-If within each class the effect sizes are independent of the ancestral allele frequencies, $F_{ST}^{L}$ equals the class average $\mathbb{E}_{s \in L}\big[(p_{s,1}-p_{s,0})^2/\sigma_{g,s}^2\big]$; with a single class (the infinitesimal model) this is the average-of-ratios $F_{ST} = \mathbb{E}_s\big[(p_{s,1}-p_{s,0})^2/\sigma_{g,s}^2\big]$.
+If within each class the effect sizes are independent of the ancestral allele frequencies, then, approximating $h_L^2 = \sum_{s \in L} \beta_s^2$ by $N_L\,\mathbb{E}[\beta^2]$ and $\sum_{s \in L} \beta_s^2 (p_{s,1}-p_{s,0})^2/\sigma_{g,s}^2$ by $N_L\,\mathbb{E}[\beta^2]\,\mathbb{E}_{s \in L}\big[(p_{s,1}-p_{s,0})^2/\sigma_{g,s}^2\big]$, where $N_L$ is the number of SNPs in $L$ and $\mathbb{E}[\beta^2]$ the mean squared effect size in $L$, the class-specific differentiation is approximately the class average, $F_{ST}^{L} \approx \mathbb{E}_{s \in L}\big[(p_{s,1}-p_{s,0})^2/\sigma_{g,s}^2\big]$; with a single class (the infinitesimal model) this approximates $F_{STC}$ by the average-of-ratios $F_{ST} = \mathbb{E}_s\big[(p_{s,1}-p_{s,0})^2/\sigma_{g,s}^2\big]$.
 
 ## Depends on
 
