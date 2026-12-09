@@ -1,6 +1,6 @@
 # Bennett–Gill random oracle separation ($\mathrm{P}^A \ne \mathrm{NP}^A$ with probability $1$)
 
-Relative to a uniformly random oracle $A \subseteq \{0,1\}^*$ (independent fair Boolean membership bits indexed by all finite bitstrings), $\mathrm{P}^A \ne \mathrm{NP}^A$ holds with probability $1$ (almost everywhere for this product measure), established by a linear-query witness language against a countable union bound over polynomial-time oracle machines.
+Relative to a uniformly random oracle $A \subseteq \{0,1\}^*$ (independent fair Boolean membership bits indexed by all finite bitstrings), $\mathrm{P}^A \ne \mathrm{NP}^A$ holds with probability $1$ (almost everywhere for this product measure).
 
 ## Statement
 
