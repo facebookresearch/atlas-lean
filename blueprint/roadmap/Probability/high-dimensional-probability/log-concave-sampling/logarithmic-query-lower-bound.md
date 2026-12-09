@@ -18,7 +18,7 @@ The preprint claims this lower bound even for quadratics $V(x)=x^{\mathsf T}Ax/2
 
 ## Proof depends on
 
-- [Positivity and finiteness of the Gibbs partition function](gibbs-partition-positive-finite.md)
+- [Statement on positivity and finiteness of the Gibbs partition function](gibbs-partition-positive-finite.md)
 
 ## Sources
 
