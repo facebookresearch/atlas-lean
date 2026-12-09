@@ -4,12 +4,14 @@ Let $\mu$ be a probability measure on $\Omega$, let $X : \Omega \to \mathbb{R}^p
 
 $$\operatorname{Cov}_\nu(X_i, Y_j) = \sum_k \operatorname{Cov}_\nu(X_i, X_k) B_{jk}, \qquad \operatorname{Cov}_\nu(Y_i, Y_j) = \sum_{k,l} B_{ik} \operatorname{Cov}_\nu(X_k, X_l) B_{jl} + \operatorname{Cov}_\mu(E_i, E_j).$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Selected Measure](selected-measure.md)
 - [Response](response.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Selection on X preserves the residual](indep-fun-and-map-residual-selected.md)
 

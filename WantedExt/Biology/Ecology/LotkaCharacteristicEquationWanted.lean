@@ -21,6 +21,8 @@ Jones's notes, which state the shape of `f` and the dominance of the real root.
 
 `Domains.Biology.Ecology.LotkaCharacteristicRoot` defines the real characteristic function
 and the net-maternity hypotheses, proves uniqueness of the real root, and gives its sign rule.
+`Domains.Biology.Ecology.LotkaCharacteristicEquationCharFunShape` proves the shape of `f`
+(`charFun_shape`).
 
 Sources: F. R. Sharpe and A. J. Lotka, "A problem in age-distribution", Philos. Mag. (6) 21
 (1911) 435–438; R. A. Fisher, *The Genetical Theory of Natural Selection*, Clarendon Press
@@ -35,6 +37,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Domains.Biology.Ecology.LotkaCharacteristicRoot
+public import Domains.Biology.Ecology.LotkaCharacteristicEquationCharFunShape
 
 @[expose] public section
 
@@ -48,17 +51,6 @@ open Domains.Biology.Ecology.LotkaCharacteristicRoot (IsNetMaternity charFun)
 noncomputable def charFunComplex (φ : ℝ → ℝ) (z : ℂ) : ℂ :=
   ∫ a : ℝ, Complex.exp (-(z * a)) * φ a
 
-
-/-- **Shape of the characteristic function** (Jones 2008). Assuming `IsNetMaternity φ`
-(measurable, nonnegative, vanishing on negative ages and beyond some age `β`, not almost
-everywhere zero, with `a ↦ e^{-sa} φ(a)` integrable for every `s : ℝ`), `charFun φ` is
-continuous and strictly decreasing on `ℝ`, with `charFun φ s → ∞` as `s → -∞` and
-`charFun φ s → 0` as `s → ∞`.
-
-Source: Jones, "Population growth in continuous time" (2008), slides 12–14, eqs. (8)–(9). -/
-public theorem_wanted charFun_shape {φ : ℝ → ℝ} (hφ : IsNetMaternity φ) :
-    Continuous (charFun φ) ∧ StrictAnti (charFun φ) ∧
-      Tendsto (charFun φ) atBot atTop ∧ Tendsto (charFun φ) atTop (𝓝 0)
 
 
 /-- **Dominance of the real root** (Lotka; Jones 2008). Assuming `IsNetMaternity φ` (so `φ`

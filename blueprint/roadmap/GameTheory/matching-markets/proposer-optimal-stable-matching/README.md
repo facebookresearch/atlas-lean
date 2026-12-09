@@ -19,3 +19,7 @@
 - [The proposal matching is the men-optimal stable matching](is-man-optimal-stable-single-proposal-ma.md)
 - [Uniqueness of the men-optimal stable matching](eq.md)
 - [Every finite market with singles has a men-optimal stable matching](exists-is-man-optimal-stable-single.md)
+
+## Proposal Iterations
+
+- [Proposer-optimal stable matching](iterate-proposal-step-eq-proposals.md)

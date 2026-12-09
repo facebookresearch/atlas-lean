@@ -1,30 +1,39 @@
 # Surface-erosion release from a slab, cylinder or sphere
 
-If a uniformly loaded device releases drug only as its surface recedes at constant speed, the released fraction is $1 - (1 - k_0t/(C_0a))^n$ with $n = 1, 2, 3$ for a slab, an infinite cylinder and a sphere.
+Under the constant-rate surface-erosion model, the cumulative fraction of drug released from a uniformly loaded slab ($n = 1$), infinite cylinder ($n = 2$), or sphere ($n = 3$) equals $1 - (1 - t/t_f)^n$ for $0 \le t \le t_f = a/v$ (equivalently $1 - (1 - k_0 t/(C_0 a))^n$ in Hopfenberg's parameterization $v = k_0/C_0$) and $1$ for $t \ge t_f$.
 
-Let drug be uniform at concentration $C_0 > 0$ in a slab of half-thickness $a$ (per unit area), an infinitely long cylinder of radius $a$ (per unit length) or a sphere of radius $a$, with $a > 0$. Suppose the body erodes only at its surface, which recedes at constant normal speed $v = k_0/C_0$ ($k_0 > 0$ the drug mass released per unit area per unit time), and that drug is released exactly as material is removed. Then
+**Setting.** Work in the [surface-erosion drug release model](surface-erosion-drug-release-model.md) with characteristic dimension $a > 0$, uniform initial concentration $C_0 > 0$, constant normal recession speed $v > 0$, exhaustion time $t_f = a/v$, geometry exponent $n \in \{1, 2, 3\}$, and remaining dimension $r(t) = \max(a - v t, 0)$.
 
-$$\frac{M_t}{M_\infty} = 1 - \left(1 - \frac{k_0 t}{C_0 a}\right)^{n}, \qquad 0 \le t \le t_f = \frac{C_0 a}{k_0}, \qquad n = 1, 2, 3,$$
+**Theorem.**
 
-and $M_t/M_\infty = 1$ for $t \ge t_f$. For the slab this is $t/t_f$ (zero order).
+1. *Surface-erosion release law.* For every $n \in \{1, 2, 3\}$,
 
-## Context
+    $$
+    \frac{M_t}{M_\infty} = 1 - \left(1 - \frac{t}{t_f}\right)^n \qquad (0 \le t \le t_f),
+    $$
 
-Undergraduate. Li and Mooney explain when erosion is surface-limited (bond cleavage faster than transport of water or enzyme into the bulk) and say mass loss can be fairly linear for surface-eroding gels, giving near zero-order release; by differentiation of the formula, exact linearity holds for the slab, whose area is constant, while for the cylinder and the sphere the release rate decreases as they shrink. For a finite cylinder of radius $r_0$ and height $2h_0$ eroding on all faces, the remaining volume fraction is $(1 - vt/r_0)^2(1 - vt/h_0)$ until either factor first vanishes, at $t = \min(r_0, h_0)/v$, and zero thereafter; the open copy's Eq. (47) prints a square on both factors, which is not adopted here. Mircioiu et al. note that Hopfenberg's formula generalizes the Hixson–Crowell cube-root law.
+    and $M_t / M_\infty = 1$ for every $t \ge t_f$. In Hopfenberg's parameterization with zero-order surface erosion constant $k_0 = C_0 v > 0$ (so $t_f = C_0 a / k_0$), this reads
+
+    $$
+    \frac{M_t}{M_\infty} = 1 - \left(1 - \frac{k_0 t}{C_0 a}\right)^n \qquad \left(0 \le t \le \frac{C_0 a}{k_0}\right).
+    $$
+
+2. *Zero-order planar case.* For a planar sheet ($n = 1$), the released fraction grows linearly with time on $[0, t_f]$:
+
+    $$
+    \frac{M_t}{M_\infty} = \frac{t}{t_f} \qquad (0 \le t \le t_f).
+    $$
 
 ## Depends on
 
-None.
+- [Surface-erosion drug release model](surface-erosion-drug-release-model.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The remaining volume fraction is $(r(t)/a)^n$ with $r(t) = a - vt$, $n$ the number of eroding dimensions; differentiate for the release rate. A page for the finite cylinder (with the correct exponent and the time of first exhaustion) and a page coupling erosion with interior diffusion are still needed.
+- [Surface-erosion drug release model](surface-erosion-drug-release-model.md)
 
 ## Sources
 
-- C. Mircioiu, V. Voicu, V. Anuta, A. Tudose, C. Celia, D. Paolino, M. Fresta, R. Sandulovici and I. Mircioiu, "Mathematical Modeling of Release Kinetics from Supramolecular Drug Delivery Systems", Pharmaceutics 11(3), 140 (2019), <https://doi.org/10.3390/pharmaceutics11030140>; open-access copy read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC6471682/>: Section 3.3: constant erosion rate assumption and Eqs. (42)–(46) for sheet and sphere; Section 3.3.3, Eq. (47), whose printed exponent is corrected here; Section 3.3.4, Eq. (48) (Hopfenberg model with $n = 3, 2, 1$) and the remark on Hixson–Crowell
-- J. Li and D. J. Mooney, "Designing hydrogels for controlled drug delivery", Nature Reviews Materials 1, 16071 (2016), <https://doi.org/10.1038/natrevmats.2016.71>; author manuscript read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC5898614/>: section on degradation-controlled release: bulk versus surface erosion and "fairly linear" mass loss for surface-eroding gels
+- C. Mircioiu, V. Voicu, V. Anuta, A. Tudose, C. Celia, D. Paolino, M. Fresta, R. Sandulovici and I. Mircioiu, "Mathematical Modeling of Release Kinetics from Supramolecular Drug Delivery Systems", *Pharmaceutics* 11(3) (2019), 140, <https://doi.org/10.3390/pharmaceutics11030140> (PMC6471682): sections "3.3.1. Kinetics of Release from a Sheet of Thickness 2l" (Eqs. (42)–(44)), "3.3.2. Kinetics of Release from a Sphere of Initial Radius r0" (Eqs. (45)–(46)), and "3.3.4. Empirical Surface Erosion Models" (Eq. (48), Hopfenberg model for $n = 1, 2, 3$).
+- S. Dash, P. N. Murthy, L. Nath and P. Chowdhury, "Kinetic modeling on drug release from controlled drug delivery systems", *Acta Poloniae Pharmaceutica – Drug Research* 67(3) (2010), 217–223, <https://ptfarm.pl/pub/File/Acta_Poloniae/2010/3/217.pdf>: section "Hopfenberg model" (p. 221), Eq. (17) ($M_t / M_\infty = 1 - [1 - k_0 t / (C_L a)]^n$ for $n = 1, 2, 3$).
+- J. Li and D. J. Mooney, "Designing hydrogels for controlled drug delivery", *Nature Reviews Materials* 1 (2016), 16071, <https://doi.org/10.1038/natrevmats.2016.71> (PMC5898614): section "Controlled release through network degradation" (surface erosion produces fairly linear mass loss and near zero-order release).

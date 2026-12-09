@@ -11,6 +11,7 @@ module
 import MathlibExt.LinearAlgebra.Matrix.Irreducible
 import Mathlib.Basic.Complex.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -82,3 +83,30 @@ example : IsSupportIrreducible (0 : Matrix (Fin 1) (Fin 1) ℝ) := by
 -- The pairwise-reachability predicate is vacuous on an empty index type.
 example (A : Matrix (Fin 0) (Fin 0) ℝ) : IsSupportIrreducible A :=
   fun i ↦ i.elim0
+
+-- Nonzero off-diagonal entries, of any sign, give support irreducibility, and so does the
+-- transpose.
+example : IsSupportIrreducible (!![1, -2; 3, 0] : Matrix (Fin 2) (Fin 2) ℝ).transpose :=
+  isSupportIrreducible_transpose_iff.2 (.of_forall_ne_zero fun i j h => by
+    fin_cases i <;> fin_cases j <;> simp_all)
+
+-- `oneWay` is not support-irreducible, so neither is its transpose.
+example : ¬ IsSupportIrreducible oneWay.transpose := by
+  intro h
+  let e : Fin 1 ⊕ Fin 1 ≃ Fin 2 := finSumFinEquiv.trans (Equiv.swap 0 1)
+  apply (isSupportIrreducible_iff_no_zero_lower_block oneWay).mp
+    (isSupportIrreducible_transpose_iff.1 h)
+  refine ⟨Fin 1, Fin 1, inferInstance, inferInstance, e, Matrix.ext fun i j ↦ ?_⟩
+  fin_cases i
+  fin_cases j
+  change oneWay 0 1 = 0
+  rfl
+
+-- The positive matrix `!![1, 2; 3, 4]` is irreducible in Mathlib's sense (every entry is a path
+-- of length one), so it is support-irreducible.
+example : IsSupportIrreducible (!![1, 2; 3, 4] : Matrix (Fin 2) (Fin 2) ℝ) := by
+  refine Matrix.IsIrreducible.isSupportIrreducible ⟨fun i j => by
+    fin_cases i <;> fin_cases j <;> norm_num, fun i j => ?_⟩
+  let : Quiver (Fin 2) := Matrix.toQuiver (!![1, 2; 3, 4] : Matrix (Fin 2) (Fin 2) ℝ)
+  have he : ∀ a b : Fin 2, (a ⟶ b) := fun a b => ⟨by fin_cases a <;> fin_cases b <;> norm_num⟩
+  exact ⟨(Quiver.Path.nil.cons (he i j)), by simp⟩

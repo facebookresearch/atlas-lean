@@ -34,10 +34,6 @@ This is the identity of formal power series that the proof of
 [Rankin's Euler product](rankin-euler-product-identity.md) applies with $\alpha, \beta = \lambda_p, \mu_p$ and
 $\gamma, \delta = \overline{\lambda}_p, \overline{\mu}_p$.
 
-## Depends on
-
-This node has no prerequisites.
-
 ## Sources
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,

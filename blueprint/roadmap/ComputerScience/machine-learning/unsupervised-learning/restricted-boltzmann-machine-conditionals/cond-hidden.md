@@ -1,4 +1,5 @@
 # Conditional law of the hidden units
 
-The conditional Gibbs mass of hidden vector `h` given visible vector `v`,
-as a real ratio of exponentiated scores.
+For a binary RBM with score $s(v,h)$ (`score`), the
+conditional Gibbs mass of the hidden vector $h \in \{0,1\}^k$ given the visible vector
+$v \in \{0,1\}^m$ is $\exp s(v,h) \big/ \sum_{h' \in \{0,1\}^k} \exp s(v,h')$.

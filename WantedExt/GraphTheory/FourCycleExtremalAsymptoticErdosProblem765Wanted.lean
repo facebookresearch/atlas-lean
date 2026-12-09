@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.FourCycleExtremalAsymptoticErdosProblem765Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #765, https://www.erdosproblems.com/765 (status SOLVED
-(LEAN)). UnsolvedMath record UM-30007023 (`EP-765`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30007023 (`EP-765`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `ex(n; C₄)` is Mathlib's `SimpleGraph.extremalNumber n (cycleGraph 4)`, the largest number of edges
 of a graph on `n` vertices with no copy of `C₄`. The asymptotic formula is the one

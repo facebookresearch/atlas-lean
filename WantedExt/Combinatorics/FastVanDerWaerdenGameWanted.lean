@@ -34,7 +34,6 @@ Mathlib's `Combinatorics.Line.exists_mono_in_high_dimension`.
 -/
 module
 
-import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.HalesJewett
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Algebra.Order.Ring.Rat
@@ -44,6 +43,7 @@ public import MathlibExt.Combinatorics.FastVanDerWaerdenGameMakerWinsWithinOfTre
 public import MathlibExt.GameTheory.FastVanDerWaerdenGameFourMoves
 public import MathlibExt.GameTheory.FastVanDerWaerdenGameFiveMoves
 public import MathlibExt.Combinatorics.FastVanDerWaerdenGameSmallSets
+public import MathlibExt.Combinatorics.FastVanDerWaerdenGameLargeSets
 
 set_option autoImplicit false
 
@@ -98,19 +98,6 @@ Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40,
 Definition 3. -/
 theorem zeroGeometricSet_add_two (n : ℕ) (k : ℚ) :
     zeroGeometricSet (n + 2) k = insert 0 ((range (n + 1)).image fun i => k ^ i) := rfl
-
-/-- **Maker cannot win the $S$-game in $|S|$ moves when $|S| \ge 5$.** If $S$ is a finite
-set of natural numbers with $|S| \ge 5$, then, starting from the position where no number has
-been claimed, Maker does not win the $S$-game within $|S|$ moves.
-
-Source: Alpert, Barham, Freidin, Tan, and Weiner, *Fast Winning Strategies in a
-Generalized van der Waerden Game*, INTEGERS 26 (2026), Article A40, Theorem 5
-(`integers-2026-A40-thm-5`). -/
-public theorem_wanted not_makerWinsWithin_card_of_five_le (S : Finset ℕ)
-    (hS : 5 ≤ S.card) :
-    ¬ MakerWinsWithin S S.card ∅ ∅
-
-
 
 end
 

@@ -29,7 +29,7 @@ a protected pair, which gives too few extensions for high degree. Deleting a low
 increases the excess over the claimed bound by Pascal's identity.
 
 Source: T. F. Bloom, Erdős Problems, Problem #702, https://www.erdosproblems.com/702 (status
-PROVED). UnsolvedMath record UM-30006985 (`EP-702`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006985 (`EP-702`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Frankl's theorem is for `n` sufficiently large in terms of `k`, and the target keeps that
 hypothesis: for all `n` the statement is false (for `k = 4`, `n = 5` the five `4`-subsets of a

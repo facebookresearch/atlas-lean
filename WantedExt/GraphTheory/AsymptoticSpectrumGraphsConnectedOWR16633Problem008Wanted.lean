@@ -28,8 +28,9 @@ namespace MathlibExt.GraphTheory.AsymptoticSpectrumGraphsConnectedOWR16633Proble
 /-!
 Source: A. Schrijver (with S. Polak), abstract on the asymptotic spectrum of graphs and the Shannon
 capacity, in Combinatorial Optimization, Oberwolfach Reports 15 (2018), no. 50, p. 3005, DOI
-10.4171/OWR/2018/50. UnsolvedMath record UM-30003991 (`OWR-16633-008`), dataset ulamai/UnsolvedMath
-v1.8.0.
+10.4171/OWR/2018/50. UnsolvedMath record UM-30003991 (`OWR-16633-008`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `Δ` is Zuiddam's asymptotic spectrum of graphs: the graph parameters `f` with `f(G ⊔ H) = f(G) +
 f(H)`, `f(G ⊠ H) = f(G) f(H)`, `f(G) ≤ f(H)` whenever `G ≤ H` (a map sending distinct non-adjacent

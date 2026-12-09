@@ -284,6 +284,27 @@ theorem memLp_itoIntegral (H : ElementaryIntegrand F) {P : Measure Ω} {B : ℝ�
     (Filter.Eventually.of_forall fun ω ↦ by rw [Real.norm_eq_abs]; exact H.abs_coeff_le i ω)
   exact hc.mul hB.isGaussianProcess.hasGaussianLaw_fun_sub.memLp_two
 
+/-- For elementary integrands `H` and `K` for the same filtration, a finite measure `P`,
+and `t : ℝ≥0`, `integrandDist P H.toProcess K.toProcess t` equals `ENNReal.ofReal`
+of the real double integral over `P` and the time interval `0..t` of the squared
+difference of their process values, with real time `u` read as `u.toNNReal`. -/
+private theorem integrandDist_eq_ofReal_integral (H K : ElementaryIntegrand F) {P : Measure Ω}
+    [IsFiniteMeasure P] (t : ℝ≥0) :
+    integrandDist P H.toProcess K.toProcess t = ENNReal.ofReal (∫ ω,
+      (∫ u in (0 : ℝ)..t, (H.toProcess (Real.toNNReal u) ω -
+        K.toProcess (Real.toNNReal u) ω) ^ 2) ∂P) := by
+  have hfm : Measurable fun p : ℝ × Ω ↦
+      (H.toProcess p.1.toNNReal p.2 - K.toProcess p.1.toNNReal p.2) ^ 2 :=
+    (H.measurable_toProcess.sub K.measurable_toProcess).pow_const 2
+  have hfb : ∀ u ω, |(H.toProcess (Real.toNNReal u) ω - K.toProcess (Real.toNNReal u) ω) ^ 2|
+      ≤ (H.n * H.bound + K.n * K.bound) ^ 2 := fun u ω ↦ by
+    rw [abs_pow]
+    refine pow_le_pow_left₀ (abs_nonneg _) ((abs_sub _ _).trans ?_) 2
+    exact add_le_add (H.abs_toProcess_le _ ω) (K.abs_toProcess_le _ ω)
+  rw [integrandDist, ← lintegral_lintegral_ofReal hfm hfb (fun _ _ ↦ sq_nonneg _)]
+  refine lintegral_congr fun ω ↦ setLIntegral_congr_fun measurableSet_Ioc fun u _ ↦ ?_
+  rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+
 private theorem norm_toL2_sub_sq (H K : ElementaryIntegrand F) {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
     (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
     (hInd : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
@@ -296,8 +317,6 @@ private theorem norm_toL2_sub_sq (H K : ElementaryIntegrand F) {P : Measure Ω} 
   simp only [toL2, hH, hK, ↓reduceDIte]
   rw [← MemLp.toLp_sub hH hK, norm_toLp_sq (hH.sub hK)]
   -- the integrand side
-  have hXm := H.measurable_toProcess
-  have hYm := K.measurable_toProcess
   have hprodm : ∀ (L M : ElementaryIntegrand F), Measurable fun p : ℝ × Ω ↦
       L.toProcess p.1.toNNReal p.2 * M.toProcess p.1.toNNReal p.2 := fun L M ↦
     L.measurable_toProcess.mul M.measurable_toProcess
@@ -307,21 +326,7 @@ private theorem norm_toL2_sub_sq (H K : ElementaryIntegrand F) {P : Measure Ω} 
     rw [abs_mul]
     exact mul_le_mul (L.abs_toProcess_le _ ω) (M.abs_toProcess_le _ ω) (abs_nonneg _)
       ((abs_nonneg _).trans (L.abs_toProcess_le (Real.toNNReal u) ω))
-  have hfm : Measurable fun p : ℝ × Ω ↦
-      (H.toProcess p.1.toNNReal p.2 - K.toProcess p.1.toNNReal p.2) ^ 2 :=
-    (hXm.sub hYm).pow_const 2
-  have hfb : ∀ u ω, |(H.toProcess (Real.toNNReal u) ω - K.toProcess (Real.toNNReal u) ω) ^ 2|
-      ≤ (H.n * H.bound + K.n * K.bound) ^ 2 := fun u ω ↦ by
-    rw [abs_pow]
-    refine pow_le_pow_left₀ (abs_nonneg _) ((abs_sub _ _).trans ?_) 2
-    exact add_le_add (H.abs_toProcess_le _ ω) (K.abs_toProcess_le _ ω)
-  have hdist : integrandDist P H.toProcess K.toProcess t = ENNReal.ofReal (∫ ω,
-      (∫ u in (0 : ℝ)..t, (H.toProcess (Real.toNNReal u) ω -
-        K.toProcess (Real.toNNReal u) ω) ^ 2) ∂P) := by
-    rw [integrandDist, ← lintegral_lintegral_ofReal hfm hfb (fun _ _ ↦ sq_nonneg _)]
-    refine lintegral_congr fun ω ↦ setLIntegral_congr_fun measurableSet_Ioc fun u _ ↦ ?_
-    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
-  rw [hdist, ENNReal.toReal_ofReal (integral_nonneg fun ω ↦
+  rw [integrandDist_eq_ofReal_integral H K t, ENNReal.toReal_ofReal (integral_nonneg fun ω ↦
     intervalIntegral.integral_nonneg (NNReal.coe_nonneg t) fun u _ ↦ sq_nonneg _)]
   -- pathwise expansion
   have hpath : ∀ ω, (∫ u in (0 : ℝ)..t, (H.toProcess (Real.toNNReal u) ω -
@@ -371,21 +376,7 @@ private theorem norm_toL2_sub_sq (H K : ElementaryIntegrand F) {P : Measure Ω} 
 /-- The `L²(P ⊗ du)` distance between two elementary integrands is finite. -/
 theorem integrandDist_ne_top (H K : ElementaryIntegrand F) {P : Measure Ω} [IsFiniteMeasure P]
     (t : ℝ≥0) : integrandDist P H.toProcess K.toProcess t ≠ ⊤ := by
-  have hfm : Measurable fun p : ℝ × Ω ↦
-      (H.toProcess p.1.toNNReal p.2 - K.toProcess p.1.toNNReal p.2) ^ 2 :=
-    (H.measurable_toProcess.sub K.measurable_toProcess).pow_const 2
-  have hfb : ∀ u ω, |(H.toProcess (Real.toNNReal u) ω - K.toProcess (Real.toNNReal u) ω) ^ 2|
-      ≤ (H.n * H.bound + K.n * K.bound) ^ 2 := fun u ω ↦ by
-    rw [abs_pow]
-    refine pow_le_pow_left₀ (abs_nonneg _) ((abs_sub _ _).trans ?_) 2
-    exact add_le_add (H.abs_toProcess_le _ ω) (K.abs_toProcess_le _ ω)
-  have : integrandDist P H.toProcess K.toProcess t = ENNReal.ofReal (∫ ω,
-      (∫ u in (0 : ℝ)..t, (H.toProcess (Real.toNNReal u) ω -
-        K.toProcess (Real.toNNReal u) ω) ^ 2) ∂P) := by
-    rw [integrandDist, ← lintegral_lintegral_ofReal hfm hfb (fun _ _ ↦ sq_nonneg _)]
-    refine lintegral_congr fun ω ↦ setLIntegral_congr_fun measurableSet_Ioc fun u _ ↦ ?_
-    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
-  rw [this]
+  rw [integrandDist_eq_ofReal_integral H K t]
   exact ENNReal.ofReal_ne_top
 
 /-- `integrandDist` of two elementary integrands is the squared `L²(P)` distance of their Itô

@@ -69,32 +69,35 @@ variable {d : ℕ}
 
 /-! ## A. The differential inequality -/
 
+/-- For `p < 1` and `f` differentiable at `p`, the profile `q ↦ (1 - f q) * (q / (1 - q))` has
+derivative `-f'(p) * (p / (1 - p)) + (1 - f p) * (1 / (1 - p) ^ 2)` at `p`. -/
+private lemma hasDerivAt_profile (f : ℝ → ℝ) {p : ℝ} (hp : p < 1)
+    (hd : DifferentiableAt ℝ f p) :
+    HasDerivAt (fun q => (1 - f q) * (q / (1 - q)))
+      ((- deriv f p) * (p / (1 - p)) + (1 - f p) * (1 / (1 - p) ^ 2)) p := by
+  have h1mp : (1 - p) ≠ 0 := sub_ne_zero.2 hp.ne'
+  have ha : HasDerivAt (fun p : ℝ => 1 - f p) (- deriv f p) p := hd.hasDerivAt.const_sub 1
+  have hb : HasDerivAt (fun p : ℝ => p / (1 - p)) (1 / (1 - p) ^ 2) p := by
+    have hnum : HasDerivAt (fun p : ℝ => p) 1 p := hasDerivAt_id p
+    have hden : HasDerivAt (fun p : ℝ => 1 - p) (-1) p := (hasDerivAt_id p).const_sub 1
+    have := hnum.div hden h1mp
+    convert this using 1
+    field_simp
+    ring
+  exact ha.mul hb
+
 lemma perco_ode_antitone (p₀ : ℝ) (hp₀ : 0 < p₀) (f : ℝ → ℝ)
     (hdiff : ∀ p ∈ Ico p₀ 1, DifferentiableAt ℝ f p)
     (hineq : ∀ p ∈ Ioo p₀ 1, (1 / (p * (1 - p))) * (1 - f p) ≤ deriv f p) :
     AntitoneOn (fun p => (1 - f p) * (p / (1 - p))) (Ico p₀ 1) := by
   set g : ℝ → ℝ := fun p => (1 - f p) * (p / (1 - p)) with hg
   have hsub : interior (Ico p₀ 1) = Ioo p₀ 1 := interior_Ico
+  have hH : ∀ p ∈ Ico p₀ 1, HasDerivAt g
+      ((- deriv f p) * (p / (1 - p)) + (1 - f p) * (1 / (1 - p) ^ 2)) p :=
+    fun p hp => hasDerivAt_profile f hp.2 (hdiff p hp)
   have hgderiv : ∀ p ∈ Ioo p₀ 1, deriv g p
-      = (- deriv f p) * (p / (1 - p)) + (1 - f p) * (1 / (1 - p) ^ 2) := by
-    intro p hp
-    have hp0 : p ∈ Ico p₀ 1 := ⟨le_of_lt hp.1, hp.2⟩
-    have hd := hdiff p hp0
-    have h1mp : (1 - p) ≠ 0 := by have := hp.2; intro h; rw [sub_eq_zero] at h; linarith
-    have hH : HasDerivAt g
-        ((- deriv f p) * (p / (1 - p)) + (1 - f p) * (1 / (1 - p) ^ 2)) p := by
-      have ha : HasDerivAt (fun p : ℝ => 1 - f p) (- deriv f p) p := by
-        exact ((hasDerivAt_const p (1 : ℝ)).sub hd.hasDerivAt).congr_deriv (by simp)
-      have hb : HasDerivAt (fun p : ℝ => p / (1 - p)) (1 / (1 - p) ^ 2) p := by
-        have hnum : HasDerivAt (fun p : ℝ => p) 1 p := hasDerivAt_id p
-        have hden : HasDerivAt (fun p : ℝ => 1 - p) (-1) p := by
-          exact ((hasDerivAt_const p (1 : ℝ)).sub (hasDerivAt_id p)).congr_deriv (by simp)
-        have := hnum.div hden h1mp
-        convert this using 1
-        field_simp
-        ring
-      exact ha.mul hb
-    exact hH.deriv
+      = (- deriv f p) * (p / (1 - p)) + (1 - f p) * (1 / (1 - p) ^ 2) :=
+    fun p hp => (hH p (Ioo_subset_Ico_self hp)).deriv
   have hgnonpos : ∀ p ∈ Ioo p₀ 1, deriv g p ≤ 0 := by
     intro p hp
     have hppos : 0 < p := lt_trans hp₀ hp.1
@@ -112,24 +115,11 @@ lemma perco_ode_antitone (p₀ : ℝ) (hp₀ : 0 < p₀) (f : ℝ → ℝ)
       field_simp
     rw [hsimp] at step1
     nlinarith [step1]
-  have hcont : ContinuousOn g (Ico p₀ 1) := by
-    apply ContinuousOn.mul
-    · exact continuousOn_const.sub (fun p hp => (hdiff p hp).continuousAt.continuousWithinAt)
-    · apply ContinuousOn.div continuousOn_id (continuousOn_const.sub continuousOn_id)
-      intro p hp
-      have hp2 := hp.2
-      simp only [Pi.sub_apply, id_eq]
-      intro h; rw [sub_eq_zero] at h; rw [← h] at hp2; exact lt_irrefl 1 hp2
+  have hcont : ContinuousOn g (Ico p₀ 1) :=
+    fun p hp => (hH p hp).continuousAt.continuousWithinAt
   have hdon : DifferentiableOn ℝ g (interior (Ico p₀ 1)) := by
     rw [hsub]
-    intro p hp
-    have hp0 : p ∈ Ico p₀ 1 := ⟨le_of_lt hp.1, hp.2⟩
-    have h1mp : (1 - p) ≠ 0 := by have := hp.2; intro h; rw [sub_eq_zero] at h; linarith
-    refine DifferentiableAt.differentiableWithinAt ?_
-    apply DifferentiableAt.mul
-    · exact (differentiableAt_const 1).sub (hdiff p hp0)
-    · exact DifferentiableAt.div differentiableAt_id
-        ((differentiableAt_const 1).sub differentiableAt_id) h1mp
+    exact fun p hp => (hH p (Ioo_subset_Ico_self hp)).differentiableAt.differentiableWithinAt
   apply antitoneOn_of_deriv_nonpos (convex_Ico p₀ 1) hcont hdon
   rw [hsub]
   exact hgnonpos

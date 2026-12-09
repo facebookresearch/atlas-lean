@@ -23,17 +23,13 @@ The constants are operational: they are defined by how the inhibitor changes the
 
 Undergraduate to graduate enzymology. For the restricted two-site mechanism, the [steady-state rate law of mixed inhibition](../michaelis-menten-kinetics-and-the-quasi-steady-s/enzyme-inhibition-mechanisms/steady-state-rate-law-of-mixed-inhibition.md) derives this law with $K_{ic}=K_{EI}$ and $K_{iu}=K_{ES.I}$. Other mechanisms give the same law with other meanings of the constants, and depletion of inhibitor by tight binding makes a law in total inhibitor look mixed even for a competitive mechanism, so the case names classify rate laws, not mechanisms.
 
-## Depends on
-
-- [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. Dividing numerator and denominator by $1+i/K_{iu}$ gives the apparent constants; $V^{\mathrm{app}}/K_m^{\mathrm{app}}$ follows by division. A formal counterpart takes $K_{ic},K_{iu}$ in the extended positive reals, or equivalently the reciprocals $1/K_{ic},1/K_{iu}\in[0,\infty)$, which removes the convention.
+
+Statement prerequisites:
+
+- [Michaelis–Menten rate law](../michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md)
 
 ## Sources
 

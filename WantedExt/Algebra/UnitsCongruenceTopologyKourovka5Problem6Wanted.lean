@@ -27,7 +27,8 @@ namespace MathlibExt.Algebra.UnitsCongruenceTopologyKourovka5Problem6Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.6 (B. A. F.
-Wehrfritz). UnsolvedMath record UM-00700290 (`KOU-5.6`), dataset ulamai/UnsolvedMath v1.8.0.
+Wehrfritz). UnsolvedMath record UM-00700290 (`KOU-5.6`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Finitely generated means finitely generated as a ring (`Algebra.FiniteType ℤ R`), and positive
 characteristic is `ringChar R ≠ 0`. The ideal topology of `R` has the ideals of finite index as a

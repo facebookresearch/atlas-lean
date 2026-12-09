@@ -180,6 +180,26 @@ private theorem exists_lift_of_le [PathConnectedSpace E] [LocallyPathConnectedSp
       exact (hp.mem_range_mapOfEq_iff_monodromy_eq e₂ _).2 (hle _ (hp.monodromy_map α.asHom)))
   exact ⟨F, hF.1, hF.2⟩
 
+omit hp in
+/-- For a covering map `p` with preconnected total space, let `F` and `G` be continuous maps with
+`p ∘ F = p`, `p ∘ G = p`, `F e₁ = e₂` and `G e₂ = e₁`. Then some deck transformation sends `e₁`
+to `e₂` (namely `F`, with inverse `G`). -/
+private theorem exists_deck_smul_eq_of_lifts [PreconnectedSpace E] (hp : IsCoveringMap p)
+    {e₁ e₂ : E} (F G : C(E, E)) (hF : p ∘ F = p) (hG : p ∘ G = p) (hF₁ : F e₁ = e₂)
+    (hG₂ : G e₂ = e₁) : ∃ g : deck p, g • e₁ = e₂ := by
+  have hGF : G ∘ F = id := hp.eq_of_comp_eq (G.continuous.comp F.continuous) continuous_id
+    (by rw [← Function.comp_assoc, hG, hF, Function.comp_id]) e₁ (by simp [hF₁, hG₂])
+  have hFG : F ∘ G = id := hp.eq_of_comp_eq (F.continuous.comp G.continuous) continuous_id
+    (by rw [← Function.comp_assoc, hF, hG, Function.comp_id]) e₂ (by simp [hF₁, hG₂])
+  let φ : E ≃ₜ E :=
+    { toFun := F
+      invFun := G
+      left_inv := congrFun hGF
+      right_inv := congrFun hFG
+      continuous_toFun := F.continuous
+      continuous_invFun := G.continuous }
+  exact ⟨⟨φ, hF⟩, hF₁⟩
+
 /-- Let `p` be a covering map with path-connected, locally path-connected total space, and let
 `e₁` and `e₂` be points of the fiber over `x`. There is a deck transformation sending `e₁` to `e₂`
 if and only if `p_* π₁(E, e₁) = p_* π₁(E, e₂)` as subgroups of `π₁(X, x)`. -/
@@ -203,18 +223,7 @@ theorem exists_deck_smul_eq_iff [PathConnectedSpace E] [LocallyPathConnectedSpac
   · intro h
     obtain ⟨F, hF₁, hF⟩ := exists_lift_of_le hp e₁ e₂ fun γ ↦ (h γ).1
     obtain ⟨G, hG₂, hG⟩ := exists_lift_of_le hp e₂ e₁ fun γ ↦ (h γ).2
-    have hGF : G ∘ F = id := hp.eq_of_comp_eq (G.continuous.comp F.continuous) continuous_id
-      (by rw [← Function.comp_assoc, hG, hF, Function.comp_id]) e₁ (by simp [hF₁, hG₂])
-    have hFG : F ∘ G = id := hp.eq_of_comp_eq (F.continuous.comp G.continuous) continuous_id
-      (by rw [← Function.comp_assoc, hF, hG, Function.comp_id]) e₂ (by simp [hF₁, hG₂])
-    let φ : E ≃ₜ E :=
-      { toFun := F
-        invFun := G
-        left_inv := congrFun hGF
-        right_inv := congrFun hFG
-        continuous_toFun := F.continuous
-        continuous_invFun := G.continuous }
-    exact ⟨⟨φ, hF⟩, hF₁⟩
+    exact exists_deck_smul_eq_of_lifts hp F G hF hG hF₁ hG₂
 
 /-- If `E` is path-connected and `deck p` acts transitively on the fiber over `x`, then it acts
 transitively on every fiber. -/
@@ -291,18 +300,7 @@ theorem exists_deck_smul_eq [SimplyConnectedSpace E] [LocallyPathConnectedSpace 
     (hp : IsCoveringMap p) {e₁ e₂ : E} (h : p e₁ = p e₂) : ∃ g : deck p, g • e₁ = e₂ := by
   obtain ⟨F, hF, -⟩ := hp.existsUnique_continuousMap_lifts ⟨p, hp.continuous⟩ e₁ e₂ h.symm
   obtain ⟨G, hG, -⟩ := hp.existsUnique_continuousMap_lifts ⟨p, hp.continuous⟩ e₂ e₁ h
-  have hGF : G ∘ F = id := hp.eq_of_comp_eq (G.continuous.comp F.continuous) continuous_id
-    (by ext a; exact (congrFun hG.2 (F a)).trans (congrFun hF.2 a)) e₁ (by simp [hF.1, hG.1])
-  have hFG : F ∘ G = id := hp.eq_of_comp_eq (F.continuous.comp G.continuous) continuous_id
-    (by ext a; exact (congrFun hF.2 (G a)).trans (congrFun hG.2 a)) e₂ (by simp [hF.1, hG.1])
-  let φ : E ≃ₜ E :=
-    { toFun := F
-      invFun := G
-      left_inv := congrFun hGF
-      right_inv := congrFun hFG
-      continuous_toFun := F.continuous
-      continuous_invFun := G.continuous }
-  exact ⟨⟨φ, hF.2⟩, hF.1⟩
+  exact exists_deck_smul_eq_of_lifts hp F G hF.2 hG.2 hF.1 hG.1
 
 /-! ### Fundamental groups and deck groups -/
 

@@ -28,18 +28,7 @@ Rozenberg), and the source leaves the cases of three and four pairs open.
 
 ## Expansion
 
-The proof reduces the halting problem for a restricted family of binary tag systems: deletion number $\beta$, alphabet
-$\{b, c\}$, rules $b \to b$ and $c \to u_0 u_1 \cdots u_l b$, started on the word $u_{\beta - 1} \cdots u_l b$. This
-restricted halting problem is undecidable by Lemma 9 of the source, a modification of the construction behind the binary tag system theorem that restricts the inputs; the linked theorem on binary tag systems does not state this restricted form, and a good expansion links a page for Lemma 9. The symbols are encoded
-as $\langle b \rangle = 1 0^\beta 1$ and $\langle c \rangle = 1$, and the instance has five pairs over $\{0, 1\}$: the pair
-$(1,\ 1 \langle u_0 \rangle \cdots \langle u_l \rangle 1 0)$, which starts the match and simulates the rule for $c$, a pair
-with top word $1 0^\beta 1$ that simulates the rule $b \to b$, two pairs that match an encoded $b$ or $c$ while extending a
-trailing block of zeros, and the pair $(1 0^\beta 1 1 1 1,\ 1 1 1 1)$ that closes the match.
-
-A partial match $(r, v)$ with $r$ a prefix of $v$ stores the current dataword of the tag system in the unmatched suffix of
-$v$; each tag step is simulated by matching the encoded first symbol, appending the encoded rule, and matching $\beta - 1$
-further symbols. A choice that leaves the simulation produces a block of zeros that cannot be matched, and the last pair
-closes a match exactly when the tag system reaches the halting dataword $b$.
+A good expansion links a page for Lemma 9 of the source, the undecidability of the halting problem for binary tag systems "with deletion number $\beta$, alphabet $\{b, c\}$ and rules of the form $b \to b$ and $c \to u_0u_1 \dots u_lb$ ($u_i \in \{b, c\}$)" started on the input $u_{\beta-1}u_\beta \dots u_lb$, which the proof of Theorem 11 reduces to the Post correspondence problem for five pairs; the source derives its theorem on binary tag systems in general from it ("Our first main Theorem (Theorem 6) follows from Lemma 9.").
 
 ## Sources
 
