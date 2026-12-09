@@ -124448,6 +124448,7 @@
 "MathlibExt.GroupTheory.DerivedSubgroupAsFrattiniKourovka16Problem11Wanted.derivedSubgroupIsFrattini_refuted": "bd9fc18ab2f428f7",
 "MathlibExt.GroupTheory.DerivedSubgroupInclusionFreeGroupKourovka13Problem62Wanted.derivedInclusionImpliesInclusion": "afe5418de7b7450e",
 "MathlibExt.GroupTheory.DerivedSubgroupInclusionFreeGroupKourovka13Problem62Wanted.derivedInclusionImpliesInclusion_refuted": "37990c221899b7d1",
+"MathlibExt.GroupTheory.DiaconisSaloffCosteComparisonWanted.diaconisSaloffCosteSpectralComparison": "2d0b4dd9629a14a1",
 "MathlibExt.GroupTheory.DiffeomorphismCriticalRegularityAMR120Problem0012Wanted.IsCircleDiffOneAlpha": "c94a1eb801408878",
 "MathlibExt.GroupTheory.DiffeomorphismCriticalRegularityAMR120Problem0012Wanted.IsIntervalDiffOneAlpha": "bcb82f3a058c3869",
 "MathlibExt.GroupTheory.DiffeomorphismCriticalRegularityAMR120Problem0012Wanted.circleNotSmoothable": "848f861fb26d16d1",

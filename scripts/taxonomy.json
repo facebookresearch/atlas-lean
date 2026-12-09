@@ -32415,6 +32415,7 @@
   "WantedExt/GroupTheory/CyclicCentreTwoGroupAbelianRankKourovka3Problem28Wanted": {"to": "GroupTheory/finite-p-groups", "title": "Abelian subgroups of p-groups"},
   "WantedExt/GroupTheory/DPiGroupExtensionKourovka3Problem62Wanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Hall π-subgroups"},
   "WantedExt/GroupTheory/DenseTorsionFreeGroupsKourovka1Problem63Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Isolated subgroups of torsion-free groups"},
+  "WantedExt/GroupTheory/DiaconisSaloffCosteComparisonWanted": {"to": "GroupTheory/generation", "title": "Spectral expansion of finite Cayley graphs"},
   "WantedExt/GroupTheory/DiffeomorphismCriticalRegularityAMR120Problem0012Wanted": {"to": "GroupTheory/orderable-groups", "title": "Group actions on one-manifolds"},
   "WantedExt/GroupTheory/DinilpotentDerivedLengthKourovka5Problem17Wanted": {"to": "GroupTheory/factorized-groups", "title": "Derived length of products of nilpotent groups"},
   "WantedExt/GroupTheory/DirectSquareGeneratorsKourovka6Problem46Wanted": {"to": "GroupTheory/generation", "title": "The minimum number of generators of a group"},

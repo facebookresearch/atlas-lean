@@ -12,20 +12,18 @@ $$\mathcal{E}_{S_2}(f, f) \le A\, \mathcal{E}_{S_1}(f, f), \qquad \gamma(S_2) \l
 
 Combining this comparison inequality with the spectral relaxation-time mixing bound transfers rapid mixing from a well-understood generating set (such as all transpositions) to more constrained generating sets (such as adjacent transpositions or cycle-plus-transposition generators).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 - [Spectral gap of a finite Markov kernel, in Dirichlet-form terms](../../../Probability/markov-chains/dirichlet-forms/spectral-gap.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
 - [Spectral gap of a finite Markov kernel, in Dirichlet-form terms](../../../Probability/markov-chains/dirichlet-forms/spectral-gap.md)
 - [Sinclair's Poincaré hypothesis is a lower bound on the spectral gap](../../../Probability/markov-chains/dirichlet-forms/inv-le-spectral-gap-iff-poincare.md)
-
-## Remarks
-
-Together with [Relaxation time controls mixing: upper and lower bounds](../../../Probability/markov-chains/mixing-time-bounds/spectral-bounds-on-mixing-times/relaxation-time-mixing-bounds.md), this connects spectral expansion on finite Cayley graphs to explicit card-shuffling cutoff phenomena: random transpositions ([Random transpositions: $\tfrac12 n \log n + cn$ steps suffice (Diaconis–Shahshahani)](../../../Probability/random-walks/random-walks-on-finite-groups/diaconis-shahshahani-upper.md), [Random transpositions: fewer than $\tfrac12 n \log n$ steps do not suffice (Diaconis–Shahshahani)](../../../Probability/random-walks/random-walks-on-finite-groups/diaconis-shahshahani-lower.md), [Limit profile of the random transposition shuffle](../../../Probability/markov-chains/card-shuffling-and-cutoff/random-transposition-limit-profile.md)), riffle shuffles ([Bayer–Diaconis cutoff theorem for Gilbert–Shannon–Reeds riffle shuffles](../../../Probability/markov-chains/mixing-times-of-markov-chains/cutoff-phenomenon/bayer-diaconis-riffle-shuffle-cutoff.md)), and uniform expansion in $\mathrm{SL}_2(\mathbb{F}_p)$ ([Bourgain–Gamburd uniform spectral expansion in $\mathrm{SL}_2(\mathbb{F}_p)$](../../../GraphTheory/algebraic-graph-theory/bourgain-gamburd-spectral-expansion/bourgain-gamburd-sl2-spectral-expansion.md)).
 
 ## Sources
 
