@@ -26654,7 +26654,6 @@
   "WantedExt/Biology/WaldErrorRateThresholdBoundsWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
   "WantedExt/Biology/WaughBirthDeathInterchangeWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Birth–death parameter symmetries"},
   "WantedExt/Biology/WaveInstabilityWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
-  "WantedExt/Biology/WaveletMoranWanted": {"to": "Biology/population-dynamics", "title": "Levins metapopulation on a patch network"},
   "WantedExt/Biology/WeakChimerasWanted": {"to": "Biology/mathematical-neuroscience", "title": "Weak chimeras in phase oscillator networks"},
   "WantedExt/Biology/WeakEntropyTumorWanted": {"to": "Biology/population-dynamics", "title": "Phase-field models of tumor growth"},
   "WantedExt/Biology/WeaklyPenalizedElasticityWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue", "folder": "mathematical-biomechanics"},
