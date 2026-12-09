@@ -197564,6 +197564,7 @@
 "WantedExt.EarthScience.lambert_cylindrical_equal_area": "8ff8b681c3dc1c27",
 "WantedExt.EarthScience.multispecies_transport_conserved_combinations": "68d0567ae592a814",
 "WantedExt.EarthScience.planck_radiative_feedback_parameter": "ff9d3a1649252e0e",
+"WantedExt.EarthScience.pointSurfaceBalance": "b1fb25dd968e645c",
 "WantedExt.EarthScience.revelle_buffer_factor": "cedbd1c2409a83a1",
 "WantedExt.EarthScience.standard_crop_evapotranspiration": "219a6f06804b9783",
 "WantedExt.EarthScience.stem_basal_area": "0324d473897c92c2",
