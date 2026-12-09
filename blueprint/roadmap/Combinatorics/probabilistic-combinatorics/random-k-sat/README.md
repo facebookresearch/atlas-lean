@@ -27,3 +27,5 @@
 - [Finite mean for a clause step](clause-step-eq-sum.md)
 - [One more survival step](survival-value-succ.md)
 - [Survival sum formula for lifetime](lifetime-eq-tsum.md)
+- [Formula Probability](formula-probability.md)
+- [Support-then-signs law of a random proper-clause formula](formula-probability-eq-support-sign-prod.md)

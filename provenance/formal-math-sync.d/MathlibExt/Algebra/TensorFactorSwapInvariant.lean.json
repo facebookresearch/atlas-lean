@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/TensorFactorSwapInvariant.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ec7afbba8250d400c55461bd71b1e2b64f533cf6eefc3b2dd50c1fd2b515afe4", "rationale": "Promotes the coordinate action and existence statement from the corresponding wanted module, with an explicit factor-swap determinant proof. Also: distinguishes the earlier existence theorem from the explicit determinant construction. Also: Restores the original theorem citation and interpretation, exposes the numbered determinant formula, and documents its invariance and nonconstancy."}
+    {"path": "MathlibExt/Algebra/TensorFactorSwapInvariant.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "19ea98db53d2845e95d0baa1d26b0688734b10de6ff422998f7e739ea55cd363", "rationale": "Promotes the coordinate action and existence statement from the corresponding wanted module, with an explicit factor-swap determinant proof. Also: distinguishes the earlier existence theorem from the explicit determinant construction. Also: Restores the original theorem citation and interpretation, exposes the numbered determinant formula, and documents its invariance and nonconstancy. Also: complete the UnsolvedMath dataset credit with its licence (Atlas credit completion)"}
   ]
 }

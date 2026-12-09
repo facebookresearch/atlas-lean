@@ -23,10 +23,10 @@ namespace Cslib.VASSMarkovWanted
 
 open Cslib.Games.VASSMarkov
 
-/-- **VASS Markov decision processes and qualitative reachability.** For every finite
-positive-dimensional weighted VASS-MDP, sure winning implies almost-sure winning,
-which implies limit-sure winning. Both inclusions are strict, for reachability and
-for repeated reachability, over the class of finite VASS-MDP tables.
+/-- **Sure, almost-sure and limit-sure winning in VASS-MDPs form a strict hierarchy.** For every
+finite positive-dimensional weighted VASS-MDP, sure winning implies almost-sure winning, which
+implies limit-sure winning. Both inclusions are strict, for reachability and for repeated
+reachability, over the class of finite VASS-MDP tables.
 
 The imported `Model` supplies natural counter configurations, signed updates enabled
 exactly when their sums are nonnegative, the control-state ownership partition,

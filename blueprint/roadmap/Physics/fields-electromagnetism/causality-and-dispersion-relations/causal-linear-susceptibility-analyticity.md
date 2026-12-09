@@ -22,18 +22,6 @@ $$
 
 In particular, for real $\omega$, $\operatorname{Re}\hat\chi(\omega)$ is even and $\operatorname{Im}\hat\chi(\omega)$ is odd.
 
-## Context
-
-Analytical foundation connecting physical causality (no polarization before an applied field) to complex function theory, preparing the Kramers–Kronig dispersion relations.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For $\operatorname{Im}\omega > 0$, $|e^{i\omega t}| = e^{-(\operatorname{Im}\omega)t}$ decays exponentially on $t \ge 0$, so differentiation under the integral sign (or Morera's theorem with Fubini) shows $\hat\chi$ is holomorphic on $\mathbb{C}_+$. Dominated convergence gives continuity up to $\operatorname{Im}\omega = 0$ and Plancherel gives the $H^2$ norm. Conjugating $\int_0^\infty \chi(t)e^{i\omega t}\,dt$ with real $\chi(t)$ gives $\int_0^\infty \chi(t)e^{-i\bar\omega t}\,dt = \hat\chi(-\bar\omega)$.

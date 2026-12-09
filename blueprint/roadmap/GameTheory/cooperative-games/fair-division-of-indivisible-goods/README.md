@@ -32,6 +32,7 @@ Allocations that are envy-free up to one good also come from envy-cycle eliminat
 - [Fair division of indivisible goods: EF1 via envy-cycle elimination](fair-division-of-indivisible-goods-ef1-via-envy/README.md)
 - [Maximum Nash welfare and Pareto optimality](maximum-nash-welfare-and-pareto-optimality/README.md)
 - [Maximum Nash welfare and EF1](maximum-nash-welfare-and-ef1/README.md)
+- [Maximum Nash welfare with fixed positive support](maximum-nash-welfare-with-fixed-positive-support/README.md)
 - [Envy-free prices by compensation](envy-free-compensation-procedure/README.md)
 - [Divisor methods as optimization](divisor-methods-as-optimization/README.md)
 - [Stationary divisor methods](stationary-divisor-methods/README.md)
