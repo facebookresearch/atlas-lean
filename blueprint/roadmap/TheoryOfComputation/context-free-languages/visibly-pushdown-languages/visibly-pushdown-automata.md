@@ -11,7 +11,9 @@ partition; with calls $\{a\}$ and returns $\{b\}$, $\{a^n b^n\}$ is a VPL while 
 context-free language that is a VPL for no partition. VPAs are a restricted kind of [pushdown automaton](../grammars-and-pushdown-automata/pushdown-automata/pda.md), so
 VPLs are context-free.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Pushdown automaton](../grammars-and-pushdown-automata/pushdown-automata/pda.md)
 

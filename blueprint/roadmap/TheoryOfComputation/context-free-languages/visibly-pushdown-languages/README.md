@@ -25,3 +25,8 @@ inclusion problems, and are the languages definable in monadic second-order logi
 - [Matched Block VPA language](matched-block-vpa-language.md)
 - [Matched blocks are visibly pushdown](is-visibly-pushdown-eq-pow-lang-false-tr.md)
 - [Equal Letter Counts is Context Free](equal-letter-counts-is-context-free.md)
+- [Input Kind](input-kind.md)
+- [Pushdown Alphabet](pushdown-alphabet.md)
+- [VPA](vpa-2.md)
+- [Step](step-2.md)
+- [Accepts](accepts.md)
