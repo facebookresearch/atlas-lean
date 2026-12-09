@@ -1,3 +1,15 @@
 # SNP-based divergence-time estimation under the multispecies coalescent
 
+- [Site Pattern](site-pattern.md)
+- [Constant Patterns](constant-patterns.md)
+- [Variable Patterns](variable-patterns.md)
+- [Tree Node](tree-node.md)
+- [Distinct Taxa](distinct-taxa.md)
+- [Is Branch](is-branch.md)
+- [SNPParameters](snpparameters.md)
+- [Retention Probability](retention-probability.md)
+- [Absolute Age](absolute-age.md)
+- [Per Generation Rate](per-generation-rate.md)
+- [Effective Population Size](effective-population-size.md)
+- [Clock Prior](clock-prior.md)
 - [Ascertainment-conditioned SNP likelihood and strict-clock calibration](ascertainment-conditioned-snp-likelihood-and-clock-calibration.md)

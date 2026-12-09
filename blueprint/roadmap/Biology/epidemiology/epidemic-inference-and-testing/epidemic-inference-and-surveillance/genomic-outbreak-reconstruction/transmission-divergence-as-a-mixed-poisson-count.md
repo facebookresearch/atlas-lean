@@ -10,17 +10,17 @@ $$\mathbb{E} K = L M\, \mathbb{E} G, \qquad \operatorname{Var} K = L M\, \mathbb
 
 If $G$ is gamma with mean $m$ and standard deviation $s$, then $\Pr\{K = 0\} = \bigl(1 + L M s^2 / m\bigr)^{-m^2/s^2}$. Models with within-host diversity add the within-host coalescent times to the mixing distribution, which increases and lengthens the tail of $K$.
 
-## Depends on
-
-- [Genetic pseudo-likelihood of a transmission ancestry](genetic-pseudo-likelihood-of-a-transmission-ancestry.md)
-
-## Proof depends on
-
-- [Moment generating function of the gamma distribution](../../../../../Probability/distributions/continuous/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md)
-
 ## Expansion
 
 Conditioning on $G$ and using $\mathbb{E}[K \mid G] = \operatorname{Var}[K \mid G] = LMG$ gives the mean and the law of total variance, and $\Pr\{K = 0 \mid G\} = e^{-LMG}$ gives the zero term as the Laplace transform of $G$ at $LM$; the gamma case is the gamma Laplace transform. The quantity $L M\, \mathbb{E} G$ is the expected number of mutations per generation of infection, and when it is well below one most transmission pairs carry identical genomes, so sequences alone cannot order cases. Using literature values for ten pathogens, the mean transmission divergence simulated under the no-diversity model was below one for eight of them, while pathogens such as *K. pneumoniae* and SARS-CoV accumulated enough mutations per generation to discriminate ancestries well. Simulations under a model with within-host diversity gave consistently larger divergences (about 1.6 to 1.8 times on average).
+
+Statement prerequisites:
+
+- [Genetic pseudo-likelihood of a transmission ancestry](genetic-pseudo-likelihood-of-a-transmission-ancestry.md)
+
+Proof prerequisites:
+
+- [Moment generating function of the gamma distribution](../../../../../Probability/distributions/continuous/gamma-distribution/gamma-mgf/mgf-gamma-measure-of-lt.md)
 
 ## Sources
 

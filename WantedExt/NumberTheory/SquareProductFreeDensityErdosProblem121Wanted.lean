@@ -26,7 +26,8 @@ namespace MathlibExt.NumberTheory.SquareProductFreeDensityErdosProblem121Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #121, https://www.erdosproblems.com/121 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006731 (`EP-121`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006731 (`EP-121`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `(1 - o(1)) N` is asymptotic equivalence with `N`. The general question is read for every odd size
 `2k + 1 ≥ 5`, as a universal statement over `k ≥ 2` (`F_3(N) = (1 - o(1)) N` is a theorem of Erdős,
