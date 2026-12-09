@@ -15,6 +15,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.Probability.Moments.SubGaussian
+import MathlibExt.Analysis.Matrix.Measurable
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Probability.Martingale.Basic
@@ -32,10 +33,6 @@ predictable vectors `X_t`, with probability at least `1 - δ`, for all `t` at on
 
 * `self_normalized_bound`: the bound, for a filtration, with the conditional sub-Gaussian condition
   stated through conditional expectations.
-* `measureReal_exists_le_quadratic_le`: the case `R = 1`, with the noise condition stated through
-  integrals over the events of the filtration, and the event bounded in the non-strict form
-  `S_tᵀ V̄_t⁻¹ S_t ≥ 2 log(1/δ) + log(det V̄_t / det V)` of Theorem 20.4 of Lattimore and
-  Szepesvári, where `V = λ I`.
 
 ## Implementation notes
 
@@ -74,9 +71,10 @@ read. The Gram matrix `V̄_t` is `ellipticalGram V (fun k ↦ X (k + 1) ω) t`, 
   Bandits*, Advances in Neural Information Processing Systems 24 (NIPS 2011), Section 3,
   Theorem 1 (p. 4).
   <https://proceedings.neurips.cc/paper_files/paper/2011/file/e1d5be1c7f2f456670de3d53c7b54f4a-Paper.pdf>
-* T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020 (author
-  copy), Section 20.1: Eq. (20.4) (p. 256), Lemma 20.3 (p. 259), and Theorem 20.4 and its proof
-  (pp. 260–261). <https://tor-lattimore.com/downloads/book/book.pdf>
+* T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020,
+  Section 20.1: Eq. (20.4) (p. 256), Lemma 20.3 (p. 259), and Theorem 20.4 and its proof
+  (pp. 260–261), with the page numbers of the authors' copy (the version read).
+  <https://tor-lattimore.com/downloads/book/book.pdf>
 -/
 
 @[expose] public section
@@ -390,12 +388,6 @@ section Measurability
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
-private theorem measurable_matrix_inv : Measurable fun A : Matrix ι ι ℝ ↦ A⁻¹ := by
-  refine Matrix.measurable_iff.2 fun i j ↦ ?_
-  simp only [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv']
-  exact (measurable_inv.comp (continuous_id.matrix_det).measurable).mul
-    (continuous_id.matrix_adjugate).measurable.eval_matrix
-
 private theorem measurable_det : Measurable fun A : Matrix ι ι ℝ ↦ A.det :=
   (continuous_id.matrix_det).measurable
 
@@ -418,7 +410,8 @@ private theorem measurable_noiseSum [Finite ι] {η : ℕ → Ω → ℝ} {X : �
 private theorem measurable_dotProduct_inv_mulVec {A : Ω → Matrix ι ι ℝ} {x v : Ω → ι → ℝ}
     (hA : Measurable A) (hx : Measurable x) (hv : Measurable v) :
     Measurable fun ω ↦ x ω ⬝ᵥ ((A ω)⁻¹ *ᵥ v ω) := by
-  have hB : Measurable fun ω ↦ (A ω)⁻¹ := measurable_matrix_inv.comp hA
+  have hB : Measurable fun ω ↦ (A ω)⁻¹ :=
+    MathlibExt.Analysis.Matrix.Measurable.measurable_matrix_inv.comp hA
   simp only [dotProduct, Matrix.mulVec]
   refine Finset.measurable_sum _ fun i _ ↦ ((measurable_pi_apply i).comp hx).mul ?_
   exact Finset.measurable_sum _ fun j _ ↦ hB.eval_matrix.mul ((measurable_pi_apply j).comp hv)
@@ -664,7 +657,7 @@ private theorem le_snMart_of_le (hV : V.PosDef) {δ : ℝ} (hδ : 0 < δ) {t : �
 written through integrals over the events of `𝓕_{t-1}`, and `𝓕_{t-1}`-measurable vectors `X_t`:
 the probability that `S_tᵀ V̄_t⁻¹ S_t ≥ 2 log(1/δ) + log(det V̄_t / det V)` for some `t` is at most
 `δ`. -/
-theorem measureReal_exists_le_quadratic_le (hV : V.PosDef)
+private theorem measureReal_exists_le_quadratic_le (hV : V.PosDef)
     (hη : ∀ t, Measurable[𝓕 (t + 1)] (η (t + 1))) (hX : ∀ t, Measurable[𝓕 t] (X (t + 1)))
     (hint : ∀ t, ∀ α : ℝ, Integrable (fun ω ↦ Real.exp (α * η (t + 1) ω)) μ)
     (hsub : ∀ t, ∀ α : ℝ, ∀ B, MeasurableSet[𝓕 t] B →
