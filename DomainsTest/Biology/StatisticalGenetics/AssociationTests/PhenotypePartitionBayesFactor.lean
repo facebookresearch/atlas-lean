@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PhenotypePartitionBayesFactor
+import Domains.Biology.StatisticalGenetics.AssociationTests.PhenotypePartitionBayesFactor
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
