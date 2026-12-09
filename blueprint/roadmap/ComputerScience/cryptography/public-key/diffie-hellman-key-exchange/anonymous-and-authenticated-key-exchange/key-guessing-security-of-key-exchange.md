@@ -4,12 +4,6 @@ An _anonymous key exchange_ protocol is a pair of interacting probabilistic algo
 
 It is _secure against eavesdroppers_ in the key-guessing sense if and only if every efficient adversary given the transcript of an honest execution outputs the shared key with negligible probability. The adversary's random output is sampled after the honest execution using only its transcript. Negligibility means that, for each admissible family, its success probability is bounded for every n by a rational-valued function e such that, for every c ∈ ℕ, eventually e(n) ≤ 1/nᶜ.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Key-exchange eavesdropping experiment](../../security-of-diffie-hellman-key-exchange/ke-game.md)
-
 ## Sources
 
-- J. Katz and Y. Lindell, "Introduction to Modern Cryptography", 3rd ed., CRC Press, 2020, Section 11.3.
+- D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", version 0.5, 2020, Section 10.1 (p. 399), Attack Game 10.1 and Definition 10.1, <https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_5.pdf>.

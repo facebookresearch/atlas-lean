@@ -28,8 +28,9 @@ The adversary's random output is sampled from `A n transcript` after the honest 
 Key equality is decidable. Computational efficiency is represented by the supplied
 `Admissible` predicate on whole families; it is not inferred from their PMF types.
 
-Source: J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd ed.,
-CRC Press, 2020, Section 11.3. -/
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.5,
+2020, Section 10.1 (p. 399), Attack Game 10.1 and Definition 10.1,
+https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_5.pdf. -/
 def_wanted keyGuessingSecure {T K : ℕ → Type*} [∀ n, DecidableEq (K n)]
     (honest : (n : ℕ) → PMF (T n × K n))
     (Admissible : ((n : ℕ) → T n → PMF (K n)) → Prop) :
