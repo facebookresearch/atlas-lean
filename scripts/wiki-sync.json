@@ -3405,6 +3405,7 @@
 "BooleanCube.powersetEquivBoolCube": "b3cbf668c65ac623",
 "BooleanCube.powersetEquivBoolCube_apply": "b001a8d51f20a444",
 "BooleanCube.powersetEquivIndicator": "3c3ff8dd6baffeb5",
+"BooleanCube.probability_condorcet_winner_eq_noiseStab": "14779982fe924eda",
 "BooleanCube.reindexFinset": "c7ea357e0374a51d",
 "BooleanCube.signed_singleton_sum_unbounded_sqrt_degree": "8a04f8450bcf4433",
 "BooleanCube.sq_sqrt_integral_extendOff_indicator": "b88d5f6765d19e5c",
