@@ -14,7 +14,8 @@ public import MathlibExt.Probability.OrnsteinUhlenbeck
 /-!
 # Tests for the exact moments of the quadratic variation of Brownian motion
 
-* The Gaussian moments at `v = 1`: `∫ x² dN(0, 1) = 1` and `Var_{N(0, 1)}[x²] = 2`.
+* The variance of the square of a standard Gaussian, `Var_{N(0, 1)}[x²] = 2`, and the second moment
+  `T` of the one-cell increment `B T - B 0`.
 * With `T = 1` and `n = 2`: each increment has law `N(0, 1/2)`, and the quadratic sum has mean `1`,
   variance `1`, mean square deviation `1` from `1` and `L²` distance `1` to `1`.
 * With `n = 1` the quadratic sum is `(B T - B 0)²`, of variance `2 T²`.
@@ -29,9 +30,10 @@ namespace MathlibExtTest.Probability.BrownianQuadraticVariationMoments
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
 
-/-- The second moment of the standard Gaussian is `1`. -/
-example : ∫ x : ℝ, x ^ 2 ∂gaussianReal 0 1 = 1 := by
-  simpa using integral_sq_gaussianReal 1
+/-- With one cell, the increment `B T - B 0` has second moment `T`. -/
+example (hB : IsPreBrownianReal B P) (T : ℝ≥0) :
+    ∫ ω, (B (T * (0 + 1) / 1) ω - B (T * 0 / 1) ω) ^ 2 ∂P = T := by
+  simpa using hB.integral_sq_increment_uniformMesh T 1 0
 
 /-- The square of a standard Gaussian has variance `2`. -/
 example : Var[fun x : ℝ ↦ x ^ 2; gaussianReal 0 1] = 2 := by
