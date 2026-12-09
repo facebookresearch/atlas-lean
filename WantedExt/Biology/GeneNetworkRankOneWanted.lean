@@ -9,4 +9,4 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.FiniteMarkovChainConvergence
-public import Domains.Biology.GeneNetworkRankOne
+public import Domains.Biology.Dynamics.GeneNetworkRankOne
