@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.HeterogeneousSizeIICR
+import Domains.Biology.PopulationGenetics.Coalescent.HeterogeneousSizeIICR
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
