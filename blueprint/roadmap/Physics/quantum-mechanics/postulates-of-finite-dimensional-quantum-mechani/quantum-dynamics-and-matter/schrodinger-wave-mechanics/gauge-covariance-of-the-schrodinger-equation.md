@@ -16,17 +16,17 @@ Then:
 
 The potentials $A'$ and $\varphi'$ satisfy the hypotheses again. For $d=3$ they give the same field $B=\nabla\times A$. When moreover $\varphi$ has continuous first spatial partial derivatives, $A$ has a continuous time derivative and $\chi$ is twice continuously differentiable in all variables, they also give the same field $E=-\nabla\varphi-\partial_tA$. The canonical momentum $-i\hbar\nabla$ does not commute with the change of gauge, while the kinetic momentum $-i\hbar\nabla-qA$ is covariant by item 1; this is why the current, and not $\operatorname{Im}(\overline\psi\nabla\psi)$ alone, is the physical quantity.
 
-## Depends on
-
-- [Probability current and continuity equation in an electromagnetic field](probability-current-in-an-electromagnetic-field.md)
-
-## Proof depends on
-
-- [Probability current and continuity equation in an electromagnetic field](probability-current-in-an-electromagnetic-field.md)
-
 ## Expansion
 
 Item 1 is the product rule: $-i\hbar\nabla(e^{iq\chi/\hbar}\psi)=e^{iq\chi/\hbar}(q\nabla\chi\,\psi-i\hbar\nabla\psi)$. Applying item 1 twice, to $\psi$ and to each component of $(-i\hbar\nabla-qA)\psi$, gives the same covariance for the second-order operator, $D'\cdot D'\psi'=e^{iq\chi/\hbar}D\cdot D\psi$. For the time derivative, $i\hbar\,\partial_t\psi'=e^{iq\chi/\hbar}(i\hbar\,\partial_t\psi-q\,\partial_t\chi\,\psi)$, and $q\varphi'\psi'=e^{iq\chi/\hbar}(q\varphi-q\,\partial_t\chi)\psi$; the two extra terms cancel, which gives item 2 since the phase never vanishes. Item 3 follows from item 1 and $|e^{iq\chi/\hbar}|=1$.
+
+Statement prerequisites:
+
+- [Probability current and continuity equation in an electromagnetic field](probability-current-in-an-electromagnetic-field.md)
+
+Proof prerequisites:
+
+- [Probability current and continuity equation in an electromagnetic field](probability-current-in-an-electromagnetic-field.md)
 
 ## Sources
 
