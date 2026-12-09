@@ -66,8 +66,7 @@ def strictSublevelSet (f : ℂ[X]) (c : ℝ) : Set ℂ := {z : ℂ | ‖f.eval z
 def componentsIn (s : Set ℂ) : Set (Set ℂ) :=
   {t : Set ℂ | ∃ z ∈ s, t = connectedComponentIn s z}
 
-/-- The historical claim that maximal-component sublevel sets are convex
-(disproved). -/
+/-- The historical claim that maximal-component sublevel sets are convex. -/
 def conjecture : Prop :=
   ∀ (f : ℂ[X]) (m : ℕ) (c : ℝ), f.Monic → (f.rootSet ℂ).ncard = m →
     0 < c → (componentsIn (sublevelSet f c)).ncard = m →
@@ -88,7 +87,16 @@ def pommerenke : Prop :=
         ¬ Convex ℝ
           (connectedComponentIn (sublevelSet (X ^ k * (X - C (a : ℂ))) 1) 0)
 
-/-- The statement about the components of Goodman's explicit sublevel set. -/
+/-- **Goodman's non-convex sublevel set.**
+The statement that the strict sublevel set
+
+$$\Big\{ z \in \mathbb{C} : \big|(z^2 + 1)(z - 2)^2\big| < \frac{5^{3/2}}{4} \Big\}$$
+
+has exactly $3$ connected components, and at least one of them is not convex.
+
+Source: Per Erdős Problems #1047 (erdosproblems.com/1047, https://www.erdosproblems.com/1047,
+read 28 November 2026), A. W. Goodman [Go66] proved that one of the three components of
+$\{ z : |(z^2 + 1)(z - 2)^2| < 5^{3/2}/4 \}$ is not convex. -/
 def goodman : Prop :=
   (componentsIn (strictSublevelSet ((X ^ 2 + 1) * (X - C 2) ^ 2)
       ((5 : ℝ) ^ ((3 : ℝ) / 2) / 4))).ncard = 3 ∧
@@ -113,78 +121,52 @@ def referee : Prop :=
       (5 * (6 : ℝ) ^ (-(6 : ℝ) / 5))), ¬ Convex ℝ t
 
 /--
-Resolved false: Answered negatively per erdosproblems.com/1047 (DISPROVED (LEAN)): Pommerenke
-[Po61] showed that for large k and a sufficiently close to (1 + 1/k) k^(1/(k+1)), {z : |z^k (z -
-a)| ≤ 1} has two components and the one containing 0 is not convex; Goodman [Go66] and the
-referee of [Go66] gave further non-convex examples. The registered conjecture is refuted; the
-companion targets pommerenke, goodman, goodmanSimpleRoots and referee hold. This target is
-refuted: Pommerenke's family ([Po61], recorded on erdosproblems.com/1047): z^k(z-a) is monic
-with two distinct roots, and for c = 1 its sublevel set has two components, the one containing 0
-not convex; formal-conjectures erdos_1047 states this negation (category research solved),
-proved in Lean in plby/lean-proofs (ErdosProblems/Erdos1047.lean). Source: Pommerenke [Po61],
-per erdosproblems.com/1047, https://www.erdosproblems.com/1047; Goodman [Go66], per
+**Negative form of Erdős problem #1047.** This is the statement that for some natural number `m`
+some monic polynomial `f` with `m` distinct roots and some `c > 0` give a closed sublevel set
+`{z : ‖f z‖ ≤ c}` with exactly `m` connected components, at least one of them not convex. Erdős
+Problems, Problem #1047, records the problem as disproved. Source: Pommerenke [Po61], per
+erdosproblems.com/1047, https://www.erdosproblems.com/1047; Goodman [Go66], per
 erdosproblems.com/1047, https://www.erdosproblems.com/1047. Moved from
 `OpenConjectures/Analysis/ErdosProblem1047`.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
 /--
-Resolved false: Answered negatively per erdosproblems.com/1047 (DISPROVED (LEAN)): Pommerenke
-[Po61] showed that for large k and a sufficiently close to (1 + 1/k) k^(1/(k+1)), {z : |z^k (z -
-a)| ≤ 1} has two components and the one containing 0 is not convex; Goodman [Go66] and the
-referee of [Go66] gave further non-convex examples. The registered conjecture is refuted; the
-companion targets pommerenke, goodman, goodmanSimpleRoots and referee hold. This target holds:
-Pommerenke's theorem as recorded on erdosproblems.com/1047; the two-component case is a slightly
-above (1+1/k)k^{1/(k+1)}, the value of a at which the critical value of z^k(z-a) has modulus 1,
-which is how formal-conjectures erdos_1047.variants.pommerenke (category research solved) states
-it. Source: Pommerenke [Po61], per erdosproblems.com/1047, https://www.erdosproblems.com/1047;
-Goodman [Go66], per erdosproblems.com/1047, https://www.erdosproblems.com/1047. Moved from
+**Pommerenke's non-convex family.** This is the statement that for all sufficiently large `k` there
+is `δ > 0` such that, for every real `a` strictly between `(1 + 1 / k) * k ^ (1 / (k + 1))` and that
+value plus `δ`, the closed unit sublevel set of `X ^ k * (X - a)` has exactly `2` connected
+components and the one containing `0` is not convex. Source: Pommerenke [Po61], per
+erdosproblems.com/1047, https://www.erdosproblems.com/1047; Goodman [Go66], per
+erdosproblems.com/1047, https://www.erdosproblems.com/1047. Moved from
 `OpenConjectures/Analysis/ErdosProblem1047`.
 -/
 public theorem_wanted pommerenke_holds : pommerenke
 
-/--
-Resolved false: Answered negatively per erdosproblems.com/1047 (DISPROVED (LEAN)): Pommerenke
-[Po61] showed that for large k and a sufficiently close to (1 + 1/k) k^(1/(k+1)), {z : |z^k (z -
-a)| ≤ 1} has two components and the one containing 0 is not convex; Goodman [Go66] and the
-referee of [Go66] gave further non-convex examples. The registered conjecture is refuted; the
-companion targets pommerenke, goodman, goodmanSimpleRoots and referee hold. This target holds:
-Goodman's example ([Go66], recorded on erdosproblems.com/1047): one of the three components of
-{z : |(z^2+1)(z-2)^2| < 5^{3/2}/4} is not convex; formal-conjectures erdos_1047.variants.goodman
-(category research solved). Source: Pommerenke [Po61], per erdosproblems.com/1047,
-https://www.erdosproblems.com/1047; Goodman [Go66], per erdosproblems.com/1047,
-https://www.erdosproblems.com/1047. Moved from `OpenConjectures/Analysis/ErdosProblem1047`.
--/
+/-- **Goodman's sublevel set has a non-convex component.**
+The strict sublevel set $\{ z \in \mathbb{C} : |(z^2 + 1)(z - 2)^2| < 5^{3/2}/4 \}$ has exactly $3$
+connected components, and at least one of them is not convex.
+
+Source: Per Erdős Problems #1047 (erdosproblems.com/1047, https://www.erdosproblems.com/1047,
+read 28 November 2026), A. W. Goodman [Go66] proved that one of the three components of
+$\{ z : |(z^2 + 1)(z - 2)^2| < 5^{3/2}/4 \}$ is not convex. -/
 public theorem_wanted goodman_holds : goodman
 
 /--
-Resolved false: Answered negatively per erdosproblems.com/1047 (DISPROVED (LEAN)): Pommerenke
-[Po61] showed that for large k and a sufficiently close to (1 + 1/k) k^(1/(k+1)), {z : |z^k (z -
-a)| ≤ 1} has two components and the one containing 0 is not convex; Goodman [Go66] and the
-referee of [Go66] gave further non-convex examples. The registered conjecture is refuted; the
-companion targets pommerenke, goodman, goodmanSimpleRoots and referee hold. This target holds:
-Goodman ([Go66], recorded on erdosproblems.com/1047) constructed a non-convex example with
-simple roots, of degree 4, in the setting of the problem (one component per root);
-formal-conjectures erdos_1047.variants.goodman_simple_roots (category research solved). Source:
-Pommerenke [Po61], per erdosproblems.com/1047, https://www.erdosproblems.com/1047; Goodman
-[Go66], per erdosproblems.com/1047, https://www.erdosproblems.com/1047. Moved from
+**Goodman's non-convex example with simple roots.** This is the statement that some monic polynomial
+`f` of degree `4` with `4` distinct roots and some `c > 0` give a closed sublevel set
+`{z : ‖f z‖ ≤ c}` with exactly `4` connected components, at least one of them not convex. Source:
+Pommerenke [Po61], per erdosproblems.com/1047, https://www.erdosproblems.com/1047; Goodman [Go66],
+per erdosproblems.com/1047, https://www.erdosproblems.com/1047. Moved from
 `OpenConjectures/Analysis/ErdosProblem1047`.
 -/
 public theorem_wanted goodmanSimpleRoots_holds : goodmanSimpleRoots
 
 /--
-Resolved false: Answered negatively per erdosproblems.com/1047 (DISPROVED (LEAN)): Pommerenke
-[Po61] showed that for large k and a sufficiently close to (1 + 1/k) k^(1/(k+1)), {z : |z^k (z -
-a)| ≤ 1} has two components and the one containing 0 is not convex; Goodman [Go66] and the
-referee of [Go66] gave further non-convex examples. The registered conjecture is refuted; the
-companion targets pommerenke, goodman, goodmanSimpleRoots and referee hold. This target holds:
-The referee's example in [Go66] (recorded on erdosproblems.com/1047): {z : |z(z^5-1)| <
-5·6^{-6/5}} has a non-convex component; 5·6^{-6/5} is the common critical value of z^6 - z, so
-the set has one component for each of the six roots; formal-conjectures
-erdos_1047.variants.referee (category research solved). Source: Pommerenke [Po61], per
-erdosproblems.com/1047, https://www.erdosproblems.com/1047; Goodman [Go66], per
-erdosproblems.com/1047, https://www.erdosproblems.com/1047. Moved from
-`OpenConjectures/Analysis/ErdosProblem1047`.
+**The referee's non-convex example.** This is the statement that the strict sublevel set of
+`X * (X ^ 5 - 1)` at level `5 * 6 ^ (-6 / 5)` has exactly `6` connected components, at least one of
+them not convex. Source: Pommerenke [Po61], per erdosproblems.com/1047,
+https://www.erdosproblems.com/1047; Goodman [Go66], per erdosproblems.com/1047,
+https://www.erdosproblems.com/1047. Moved from `OpenConjectures/Analysis/ErdosProblem1047`.
 -/
 public theorem_wanted referee_holds : referee
 
