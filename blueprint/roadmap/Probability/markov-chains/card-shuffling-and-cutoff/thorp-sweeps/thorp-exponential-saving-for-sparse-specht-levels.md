@@ -6,6 +6,7 @@ $$
 \|T\|^2\le e^{Ck}(k/N)^{k/4},\qquad
  d\ge d_0\ \Longrightarrow\ \|T\|^2\le(k/N)^{k/4}.
 $$
+
 The exponential factor is a uniform correction for the finite range of dimensions below $d_0$; it is not part of the large-dimension conclusion.
 
 ## Depends on

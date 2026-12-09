@@ -10,6 +10,7 @@ $$
 C_d(x)+\log_2((N)_j/N^j)>
  j\left[H_*(\varrho)+\frac{-\varrho-(1-\varrho)\log(1-\varrho)}{\varrho\log 2}+\epsilon\right]
 $$
+
 is at most $e^{-cj}$. Use $0\log0=0$ when $\varrho=1$. The constant may depend on $\varrho$ and $\epsilon$, not on the placement of the marked list.
 
 ## Depends on
