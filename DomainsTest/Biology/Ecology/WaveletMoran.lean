@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.WaveletMoran
+import Domains.Biology.Ecology.WaveletMoran
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -26,7 +26,7 @@ Appendix S17 theorem 2, and Results Figs. 1 and 3,
 https://doi.org/10.1371/journal.pcbi.1006744.
 -/
 
-namespace DomainsTest.Biology.WaveletMoran
+namespace DomainsTest.Biology.Ecology.WaveletMoran
 
 open WantedExt.Biology.WaveletMoranWanted
 open scoped BigOperators
@@ -348,4 +348,4 @@ example :
   refine ⟨hs.trans ?_, hi⟩
   norm_num [reinforcing, hm, Fin.sum_univ_succ]
 
-end DomainsTest.Biology.WaveletMoran
+end DomainsTest.Biology.Ecology.WaveletMoran
