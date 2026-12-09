@@ -1,0 +1,147 @@
+{
+  "source_scope": "All-degree projective Tor computation, naturality and K-flat model coherence",
+  "source_credit": "General MathlibExt APIs by toskua and collaborators, using native Mathlib APIs",
+  "actual_public_parent": {
+    "repository": "facebookresearch/atlas-lean",
+    "PR": 24998,
+    "commit": "a94a95293d29aae9b79db0f485f1e75a252d1221",
+    "branch": "codex/derived-tensor-kflat-computation-main-20261207",
+    "tree": "e5dde235430d9c5f8c1368e9274ed8e6f31b9738"
+  },
+  "source_files": [
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ChainTensorHomology.lean",
+      "sha256": "c8add0567d5f91b622ffae087ec2eb2085992d48f707dbf391eddc2d6e7fa371",
+      "git_blob": "0c941671efb5055de18b2bf343bf81588f070921",
+      "lines": 147,
+      "bytes": 7714,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ExtendCoefficients.lean",
+      "sha256": "93b47c2984e647ee81e297696a71312844974a48534e8d585239bc899cc055a2",
+      "git_blob": "2bc89f28a5de7224c3a75fcf6d45a2742c0c4278",
+      "lines": 185,
+      "bytes": 9976,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ProjectiveTor.lean",
+      "sha256": "9efa93e7f809aab541c136e80493e62842ed241e475394bd46ef427e12c07716",
+      "git_blob": "9b53a4350fdbe65dbd090d88617420ff5695ee01",
+      "lines": 175,
+      "bytes": 8793,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ProjectiveTorNaturality.lean",
+      "sha256": "634adfac072f0c3ebbe7f66251b389c55235bae177bce06db803417cd6d4a6b1",
+      "git_blob": "504005c278fa7073b84441a7b33cc2f7f589eee5",
+      "lines": 213,
+      "bytes": 11317,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/ScalarPeriodicResolution.lean",
+      "sha256": "9d776a5b08aeec34c9d17abe0df25020592e886b974363120699fa72e8f0888c",
+      "git_blob": "51715c1e99c28090ef86312d1468ef29926bfc58",
+      "lines": 240,
+      "bytes": 11674,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/TorAmplitude.lean",
+      "sha256": "ea0711d94589071337a160eeaa49999391e0d481aea2e3ff4bf59629fa6edd41",
+      "git_blob": "7cc154cb1d1c11cba5b8a4ad674b844c0a0fc3eb",
+      "lines": 109,
+      "bytes": 5259,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/DerivedTensor/TorModelCoherence.lean",
+      "sha256": "96cf7754f108ad81c8eaae18c6a98f32b00276665eb4b70e68f841b10c5d25a3",
+      "git_blob": "2a1d2d7221abc254b90fbab84a308563ece12376",
+      "lines": 163,
+      "bytes": 8115,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/Embedding/MapExtendCoefficients.lean",
+      "sha256": "0dfa7f71453cfecd4b89fe0e70319d939bcfe4d6e4c5bbba6d6c5f542eaa5154",
+      "git_blob": "e00d67d1c0fcb304039345085f1e4e196919687a",
+      "lines": 140,
+      "bytes": 6828,
+      "role": "producer"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/DerivedTensor/PeriodicTorTwoNaturalityTests.lean",
+      "sha256": "6bce8eee802b6357f41043d657c0807ac6240067e8e5a6e38b19984690548339",
+      "git_blob": "a72b9659080ea9ffafaab17a96b52c99080ae534",
+      "lines": 323,
+      "bytes": 13671,
+      "role": "client"
+    }
+  ],
+  "native_API_sources": [
+    "Mathlib/CategoryTheory/Abelian/LeftDerived.lean",
+    "Mathlib/CategoryTheory/Abelian/Projective/Resolution.lean",
+    "Mathlib/Algebra/Homology/Embedding/ExtendHomology.lean",
+    "Mathlib/RingTheory/Flat/EquationalCriterion.lean"
+  ],
+  "native_source_credit": "Mathlib APIs retain upstream copyright, Apache 2.0 license and authors",
+  "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "Lean_toolchain": "leanprover/lean4:v4.36.0",
+  "Graph": "af_2675db2aaf49dd9c087ddb9b new",
+  "placements": [
+    {
+      "module": "MathlibExt/Algebra/Homology/DerivedTensor/ChainTensorHomology",
+      "field": "CategoryTheory/homological-algebra/complexes-and-homology",
+      "topic": "Coefficient tensor homology under degree embeddings"
+    },
+    {
+      "module": "MathlibExt/Algebra/Homology/DerivedTensor/ExtendCoefficients",
+      "field": "CategoryTheory/homological-algebra/complexes-and-homology",
+      "topic": "Coefficient tensor homology under degree embeddings"
+    },
+    {
+      "module": "MathlibExt/Algebra/Homology/DerivedTensor/ProjectiveTor",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "All-degree Tor computations and replacement models"
+    },
+    {
+      "module": "MathlibExt/Algebra/Homology/DerivedTensor/ProjectiveTorNaturality",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "All-degree Tor computations and replacement models"
+    },
+    {
+      "module": "MathlibExt/Algebra/Homology/DerivedTensor/ScalarPeriodicResolution",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "All-degree Tor computations and replacement models"
+    },
+    {
+      "module": "MathlibExt/Algebra/Homology/DerivedTensor/TorAmplitude",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "All-degree Tor computations and replacement models"
+    },
+    {
+      "module": "MathlibExt/Algebra/Homology/DerivedTensor/TorModelCoherence",
+      "field": "CategoryTheory/homological-algebra/resolutions-and-derived-functors",
+      "topic": "All-degree Tor computations and replacement models"
+    },
+    {
+      "module": "MathlibExt/Algebra/Homology/Embedding/MapExtendCoefficients",
+      "field": "CategoryTheory/homological-algebra/complexes-and-homology",
+      "topic": "Coefficient tensor homology under degree embeddings"
+    }
+  ],
+  "public_history_note": "The complete existing K-flat contribution and its original source history remain unchanged in the actual public dependency branch",
+  "remaining_foundation": "Existence of actual global functorial KFlatReplacement data is not newly asserted",
+  "native_validation": {
+    "status": "pending",
+    "producers": 8,
+    "clients": 1,
+    "Lean_lines": 1695,
+    "written_examples": 15,
+    "compiled_acceptance": false
+  }
+}
