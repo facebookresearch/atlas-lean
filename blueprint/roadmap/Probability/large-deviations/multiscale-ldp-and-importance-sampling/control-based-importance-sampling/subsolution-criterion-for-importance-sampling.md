@@ -32,5 +32,6 @@ Whenever $\bar{U}_1, \dots, \bar{U}_k$ are subsolutions (for example, correspond
 
 ## Sources
 
-- P. Dupuis and H. Wang, *Subsolutions of an Isaacs equation and efficient schemes for importance sampling*, Math. Oper. Res. 32 (2007), 723–757, Section 3, Definition 3.1, [INFORMS](https://doi.org/10.1287/moor.1070.0266).
+- P. Dupuis and H. Wang, *Subsolutions of an Isaacs equation and efficient schemes for importance sampling*, Math. Oper. Res. 32 (2007), 723–757, Section 3.3, [INFORMS](https://doi.org/10.1287/moor.1070.0266).
 - A. Budhiraja and P. Dupuis, *Analysis and Approximation of Rare Events: Representations and Weak Convergence Methods*, Probability Theory and Stochastic Modelling 94, Springer (2019), Chapter 14, Section 14.3, [Springer](https://doi.org/10.1007/978-1-4939-9579-0).
+- P. Dupuis, K. Spiliopoulos, and H. Wang, *Importance sampling for multiscale diffusions*, Multiscale Model. Simul. 10 (2012), 1–27, Section 2.3 (Definition 2.3, Condition 2.4, Equations (7)–(9)), [SIAM](https://doi.org/10.1137/110842545), [arXiv:1107.5448v1](https://arxiv.org/abs/1107.5448v1).

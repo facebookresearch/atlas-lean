@@ -28,5 +28,5 @@ The asymptotic ratio $\lim_{\varepsilon \downarrow 0} \varepsilon / \delta(\vare
 
 ## Sources
 
-- P. Dupuis and K. Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, Stochastic Process. Appl. 122 (2012), 1947–1987, Section 1 and Section 2, [Elsevier](https://doi.org/10.1016/j.spa.2011.12.006).
+- P. Dupuis and K. Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, Stochastic Process. Appl. 122 (2012), 1947–1987, Section 1 and Section 2, [Elsevier](https://doi.org/10.1016/j.spa.2011.12.006), [arXiv:1011.5933v1](https://arxiv.org/abs/1011.5933v1).
 - M. I. Freidlin and R. Sowers, *A comparison of homogenization and large deviations, with applications to wavefront propagation*, Stochastic Process. Appl. 82 (1999), 23–52, Section 1, [Elsevier](https://doi.org/10.1016/S0304-4149(99)00003-4).

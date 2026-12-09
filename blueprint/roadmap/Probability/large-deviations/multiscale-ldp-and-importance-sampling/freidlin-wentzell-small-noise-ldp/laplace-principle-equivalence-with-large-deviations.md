@@ -26,3 +26,4 @@ $$
 
 - A. Budhiraja and P. Dupuis, *Analysis and Approximation of Rare Events: Representations and Weak Convergence Methods*, Probability Theory and Stochastic Modelling 94, Springer (2019), Chapter 1, Theorem 1.8, [Springer](https://doi.org/10.1007/978-1-4939-9579-0).
 - A. Dembo and O. Zeitouni, *Large Deviations Techniques and Applications*, 2nd ed., Springer (2010; 2nd ed., orig. 1998), Chapter 4, Section 4.4, Theorem 4.4.2, [Springer](https://doi.org/10.1007/978-3-642-03311-7).
+- M. Boué and P. Dupuis, *A variational representation for certain functionals of Brownian motion*, Ann. Probab. 26 (1998), 1641–1659, Section 4.2, Definition 4.2, [Project Euclid](https://doi.org/10.1214/aop/1022855876).

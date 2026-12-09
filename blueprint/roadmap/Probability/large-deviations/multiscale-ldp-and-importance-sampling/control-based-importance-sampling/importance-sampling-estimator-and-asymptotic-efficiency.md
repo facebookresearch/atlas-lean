@@ -42,3 +42,5 @@ which ensures the relative error $\sqrt{\operatorname{Var}(\hat{\theta}^\varepsi
 
 - P. Dupuis and H. Wang, *Importance sampling, large deviations, and differential games*, Stoch. Stoch. Rep. 76 (2004), 481–508, Section 2, [Taylor & Francis](https://doi.org/10.1080/10451120410001733845).
 - A. Budhiraja and P. Dupuis, *Analysis and Approximation of Rare Events: Representations and Weak Convergence Methods*, Probability Theory and Stochastic Modelling 94, Springer (2019), Chapter 14, Sections 14.1–14.2, [Springer](https://doi.org/10.1007/978-1-4939-9579-0).
+- P. Dupuis, K. Spiliopoulos, and H. Wang, *Importance sampling for multiscale diffusions*, Multiscale Model. Simul. 10 (2012), 1–27, Section 2.1, [SIAM](https://doi.org/10.1137/110842545), [arXiv:1107.5448v1](https://arxiv.org/abs/1107.5448v1).
+- P. Glasserman and Y. Wang, *Counterexamples in importance sampling for large deviations probabilities*, Ann. Appl. Probab. 7 (1997), 731–746, Section 2, Equations (4)–(5), [Project Euclid](https://doi.org/10.1214/aoap/1034801251).
