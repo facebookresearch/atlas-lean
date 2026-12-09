@@ -3,5 +3,5 @@
 The reduction is
 polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Gordon, Orlovich, Potts
-and Strusevich (2011).
+For the underlying NP-hardness result: Gordon, Orlovich, Potts and Strusevich (2011), Theorem 8
+(NP-complete already for maximum degree at most 7).

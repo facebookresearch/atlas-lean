@@ -38,16 +38,21 @@ namespace MeasureTheory.Measure
 
 variable {α : Type*} [MeasurableSpace α] [Preorder α]
 
-/-- **First-order stochastic domination.** `ν.IsStochasticallyDominated μ` means `ν U ≤ μ U`
-for every measurable upper set `U` of the preordered measurable space `α`. An upper set
-contains `y` whenever it contains `x` and `x ≤ y`. The comparison is in `ENNReal`, including
-infinite masses; neither measure has to be finite or normalized. For discrete probability mass
-functions, apply the relation to their associated measures with the discrete σ-algebra, so
-all upper sets are tested.
+/-- **First-order stochastic domination.** Let $\alpha$ be a preordered set with a
+$\sigma$-algebra. A measure $\mu$ on $\alpha$ *stochastically dominates* a measure $\nu$ on
+$\alpha$, written $\nu \preceq_{\mathrm{st}} \mu$, if $\nu(U) \le \mu(U)$ for every measurable upper
+set $U$ (a set with $x \in U$, $x \le y \Rightarrow y \in U$); the masses are compared in
+$[0, \infty]$, and neither measure has to be finite or normalized.
 
-This uses the increasing-event form of the comparison in David A. Levin and Yuval Peres,
-*Markov Chains and Mixing Times*, 2nd ed., §22.2.2, p. 307, without assuming a partial order or
-probability normalization. -/
+In Lean, $\nu \preceq_{\mathrm{st}} \mu$ is `ν.IsStochasticallyDominated μ`, with the masses in
+`ENNReal`. For discrete probability mass functions, apply the relation to their associated
+measures with the discrete σ-algebra, so that all upper sets are tested
+(`isStochasticallyDominated_toMeasure_iff`).
+
+David A. Levin and Yuval Peres, *Markov Chains and Mixing Times*, 2nd ed., §22.2.2, p. 307, define
+the stochastic domination of probability measures on a partially ordered set by the expectations of
+increasing functions. This definition compares the masses of measurable upper sets instead, on a
+preordered set and for arbitrary measures. -/
 def IsStochasticallyDominated (ν μ : Measure α) : Prop :=
   ∀ U : Set α, MeasurableSet U → IsUpperSet U → ν U ≤ μ U
 

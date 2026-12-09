@@ -148,6 +148,24 @@ def toFactored [Fintype J] [DecidableEq J] [DecidableEq A]
   f _ w z θ := if z w = θ then 1 else 0
   c _ _ := 0
 
+/-- For a finite linearly ordered vertex type `J`, if `labeling` belongs to
+`edgeLabelings J labels default`, then the labels incident to any vertex `v` form a half-edge
+state at `v`. Every off-diagonal entry lies in `labels`, and the diagonal entry is `default`. -/
+private theorem incidentLabels_mem_piFinsetOn [Fintype J] [LinearOrder J]
+    {labels : Finset A} {default : A} {labeling : J × J → A}
+    (hlabeling : labeling ∈ edgeLabelings J labels default) (v : J) :
+    incidentLabels labeling v ∈
+      Fintype.piFinsetOn (fun w => w ≠ v) (fun _ => labels) default := by
+  rw [Fintype.mem_piFinsetOn]
+  intro w
+  have hvw := (mem_edgeLabelings labels default labeling).mp hlabeling (pairIndex v w)
+  constructor
+  · intro hwv
+    exact hvw.1 (by simpa [pairIndex] using min_lt_max.mpr hwv.symm)
+  · intro hwv
+    obtain rfl : w = v := not_ne_iff.mp hwv
+    exact hvw.2 (by simp [pairIndex])
+
 /-- The half-edge presentation of an instance has the same value. -/
 theorem value_toFactored [Fintype J] [LinearOrder J] [DecidableEq A]
     (R : Instance J A) (labels : Finset A) (default : A) :
@@ -160,51 +178,28 @@ theorem value_toFactored [Fintype J] [LinearOrder J] [DecidableEq A]
   refine Finset.prod_congr rfl fun v _ => ?_
   unfold Factored.toInstance toFactored
   symm
+  have hmem := incidentLabels_mem_piFinsetOn hlabeling v
+  have hinc := (Fintype.mem_piFinsetOn
+    (fun w : J => w ≠ v) (fun _ => labels) default (incidentLabels labeling v)).mp hmem
   rw [Finset.sum_eq_single (incidentLabels labeling v)]
   · rw [Finset.prod_eq_one, mul_one]
     intro b hb
     have hbv : b ≠ v := by simpa using hb
-    have hpair : (pairIndex v b).1 < (pairIndex v b).2 := by
-      simpa [pairIndex] using (min_lt_max.mpr hbv.symm)
-    have hallowed : incidentLabels labeling v b ∈ labels :=
-      ((mem_edgeLabelings labels default labeling).mp hlabeling
-        (pairIndex v b)).1 hpair
-    simp [hallowed]
+    simp [(hinc b).1 hbv]
   · intro z hz hne
     have hz' := (Fintype.mem_piFinsetOn
       (fun w : J => w ≠ v) (fun _ => labels) default z).mp hz
-    have hdiag : incidentLabels labeling v v = default := by
-      exact ((mem_edgeLabelings labels default labeling).mp hlabeling
-        (pairIndex v v)).2 (by simp [pairIndex])
+    have hdiag : incidentLabels labeling v v = default := (hinc v).2 (by simp)
     obtain ⟨b, hb⟩ : ∃ b, z b ≠ incidentLabels labeling v b := by
       by_contra hcon
       exact hne (funext fun b => by_contra fun hb => hcon ⟨b, hb⟩)
     have hbv : b ≠ v := by
       rintro rfl
       exact hb (by simpa [hdiag] using (hz' b).2 (by simp))
-    have hpair : (pairIndex v b).1 < (pairIndex v b).2 := by
-      simpa [pairIndex] using (min_lt_max.mpr hbv.symm)
-    have hallowed : incidentLabels labeling v b ∈ labels :=
-      ((mem_edgeLabelings labels default labeling).mp hlabeling
-        (pairIndex v b)).1 hpair
     rw [Finset.prod_eq_zero (i := b) (by simp [hbv]), mul_zero]
-    simp [hallowed, hb]
+    simp [(hinc b).1 hbv, hb]
   · intro hn
-    exfalso
-    apply hn
-    rw [Fintype.mem_piFinsetOn]
-    intro w
-    constructor
-    · intro hwv
-      have hpair : (pairIndex v w).1 < (pairIndex v w).2 := by
-        simpa [pairIndex] using (min_lt_max.mpr hwv.symm)
-      exact ((mem_edgeLabelings labels default labeling).mp hlabeling
-        (pairIndex v w)).1 hpair
-    · intro hwv
-      have hw : w = v := not_ne_iff.mp hwv
-      subst w
-      exact ((mem_edgeLabelings labels default labeling).mp hlabeling
-        (pairIndex v v)).2 (by simp [pairIndex])
+    exact absurd hmem hn
 
 /-- Expand an instance value as a sum over directed half-edge vectors with equality factors. -/
 theorem value_eq_halfEdges [Fintype J] [LinearOrder J] [DecidableEq A]

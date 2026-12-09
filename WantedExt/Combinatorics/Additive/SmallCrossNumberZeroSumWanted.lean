@@ -21,6 +21,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Logic.Relation
+public import MathlibExt.Combinatorics.Additive.SmallCrossNumberZeroSumHalfGoodThresholdPiZmodPrimePowLe
 
 namespace MetaMathlibExt
 
@@ -56,17 +57,6 @@ theorem goodSequenceProb_zero (Γ : Type*) [AddCommGroup Γ] [Finite Γ] :
     rintro ⟨s, ⟨i, -⟩, -⟩
     exact i.elim0
   simp [goodSequenceProb, h]
-
-/-- **Half-good threshold.** For a finite abelian group $\Gamma$, $P_{1/2}(\Gamma)$ is the least
-$t \ge 0$ such that a uniformly random sequence of $t$ elements of $\Gamma$ is good (has a
-nonempty zero-sum subsequence with cross number at most one) with probability at least $1/2$,
-that is, such that at least half of the $|\Gamma|^t$ sequences of length $t$ are good. If no
-such $t$ exists, $P_{1/2}(\Gamma)$ is defined to be $0$.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
-Abelian Groups*, INTEGERS 24 (2024), Article A93, Section 1.1 (definition of `P_{1/2}(Γ)`). -/
-noncomputable def halfGoodThreshold (Γ : Type*) [AddCommGroup Γ] [Finite Γ] : ℕ :=
-  sInf {t : ℕ | (1 : ℝ) / 2 ≤ goodSequenceProb Γ t}
 
 /-- **Half-good threshold of a group of order at most two.** If $\Gamma$ is a finite abelian
 group with at most two elements, then its half-good threshold $P_{1/2}(\Gamma)$ equals $1$.
@@ -229,30 +219,6 @@ theorem gridCost_eq_of_eq_off {d k : ℕ} (w : Fin d → ℕ) {x y : Fin d → F
   change (∑ j, if x j = y j then 0 else w j) = w i
   rw [Finset.sum_eq_single i (fun j _ hji => by simp [hj j hji]) (by simp)]
   simp [hi]
-
-/-- **Threshold version of Geroldinger's theorem.** Let $d \ge 0$, let $p_1, \dots, p_d$ be
-primes, not necessarily distinct, and for each $k$ let
-$\Gamma_k = \prod_{i=1}^d \mathbb{Z}/p_i^k\mathbb{Z}$, and let $P_{1/2}(\Gamma_k)$ be its
-half-good threshold. Write $\lg = \log_2$. Then there is a real constant $C$ such that for all
-sufficiently large $k$,
-
-$$
-P_{1/2}(\Gamma_k) \le k^d \exp\left(\left(\frac{(d+1)! \prod_{i=1}^d \lg p_i}{2}
-\lg k\right)^{1/(d+1)} - \frac{d}{d+1} \lg \lg k + C\right).
-$$
-
-This is an upper bound only, as in the journal record (the source's final comments say the bound
-need not be an equality). The case $d = 0$, where $\Gamma_k$ is trivial, is included.
-
-Source: Neal Bushaw and Glenn Hurlbert, *Thresholds for Zero-Sums with Small Cross Numbers in
-Abelian Groups*, INTEGERS 24 (2024), Article A93, Theorem 4 (`integers-2024-A93-thm-4`). -/
-public theorem_wanted halfGoodThreshold_pi_zmod_prime_pow_le (d : ℕ) (p : Fin d → ℕ)
-    [∀ i, Fact (p i).Prime] :
-    ∃ C : ℝ, ∀ᶠ k : ℕ in Filter.atTop,
-      (halfGoodThreshold ((i : Fin d) → ZMod (p i ^ k)) : ℝ) ≤
-        (k : ℝ) ^ d * Real.exp ((((d + 1).factorial : ℝ) * (∏ i, Real.logb 2 (p i)) / 2 *
-            Real.logb 2 k) ^ ((1 : ℝ) / (d + 1)) -
-          (d : ℝ) / (d + 1) * Real.logb 2 (Real.logb 2 k) + C)
 
 /-- **Bushaw–Kettle pebbling threshold for grids.** Let $d \ge 1$ and let $w_0, \dots, w_{d-1}$
 be natural numbers with $w_i \ge 2$ for every $i$. For each $k$ give the grid $P_k^d$ on

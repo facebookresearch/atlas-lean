@@ -8,13 +8,15 @@ $$
 C_{T\circ S}(u,w)=\sum_{v\in V_m}C_S(u,v)C_T(v,w).
 $$
 
-The coefficients are signed and normalized by the size of each map's *own domain*: $2^n$ for $S$ and $T\circ S$, $2^m$ for $T$. The sum includes the zero mask. It needs neither independence nor bijectivity. It is not a multiplication rule for differential transition probabilities.
+Matrices index input masks first and output masks second. The coefficients are rational, signed and normalized by the size of each map's _own domain_: $2^n$ for $S$ and $T\circ S$, $2^m$ for $T$. The sum includes the zero mask. It needs neither independence nor bijectivity.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Signed mask-correlation matrix of a binary map](signed-mask-correlation-matrix.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Signed mask-correlation matrix of a binary map](signed-mask-correlation-matrix.md)
 - [Fourier inversion on the Boolean cube](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-expansion.md)

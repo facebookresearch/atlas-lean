@@ -97,35 +97,33 @@ theorem threePopF2_eq_f2 {α s a b c : ℝ}
 private noncomputable def coordProj (i : Fin 5) : (Fin 5 → ℝ) →L[ℝ] ℝ :=
   ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 5 => ℝ) i
 
+/-- Derivative of `q ↦ g q ^ 2 * (q 2 + q 3) + q 4` at `p`, for any real function `g` on
+`Fin 5 → ℝ` with derivative `g'` at `p`. -/
+private theorem sq_mul_add_hasFDerivAt {g : (Fin 5 → ℝ) → ℝ} {g' : (Fin 5 → ℝ) →L[ℝ] ℝ}
+    {p : Fin 5 → ℝ} (hg : HasFDerivAt g g' p) :
+    HasFDerivAt (fun q : Fin 5 → ℝ => g q ^ 2 * (q 2 + q 3) + q 4)
+      ((g p ^ 2) • (coordProj 2 + coordProj 3) + (2 * g p * (p 2 + p 3)) • g'
+        + coordProj 4) p := by
+  have hS : HasFDerivAt (fun p : Fin 5 → ℝ => p 2 + p 3) (coordProj 2 + coordProj 3) p :=
+    (coordProj 2).hasFDerivAt.add (coordProj 3).hasFDerivAt
+  have hsum := ((hg.pow 2).mul hS).add (coordProj 4).hasFDerivAt
+  convert hsum using 1
+  all_goals first | module | (funext q; simp [coordProj])
+
 private theorem threePopF2_comp1_hasFDerivAt (p : Fin 5 → ℝ) :
     HasFDerivAt (fun p : Fin 5 → ℝ => (1 - p 0) ^ 2 * (p 2 + p 3) + p 4)
       (((1 - p 0) ^ 2) • (coordProj 2 + coordProj 3)
         + (-2 * (1 - p 0) * (p 2 + p 3)) • coordProj 0 + coordProj 4) p := by
-  have h0 : HasFDerivAt (fun p : Fin 5 → ℝ => p 0) (coordProj 0) p :=
-    (coordProj 0).hasFDerivAt
   have h1 : HasFDerivAt (fun p : Fin 5 → ℝ => 1 - p 0) (-coordProj 0) p :=
-    h0.const_sub 1
-  have hsq := h1.pow 2
-  have hS : HasFDerivAt (fun p : Fin 5 → ℝ => p 2 + p 3) (coordProj 2 + coordProj 3) p :=
-    (coordProj 2).hasFDerivAt.add (coordProj 3).hasFDerivAt
-  have hprod := hsq.mul hS
-  have hsum := hprod.add (coordProj 4).hasFDerivAt
-  convert hsum using 1
-  all_goals first | module | (funext q; simp [coordProj])
+    (coordProj 0).hasFDerivAt.const_sub 1
+  convert sq_mul_add_hasFDerivAt h1 using 1
+  module
 
 private theorem threePopF2_comp2_hasFDerivAt (p : Fin 5 → ℝ) :
     HasFDerivAt (fun p : Fin 5 → ℝ => (p 0) ^ 2 * (p 2 + p 3) + p 4)
       (((p 0) ^ 2) • (coordProj 2 + coordProj 3)
-        + (2 * p 0 * (p 2 + p 3)) • coordProj 0 + coordProj 4) p := by
-  have h0 : HasFDerivAt (fun p : Fin 5 → ℝ => p 0) (coordProj 0) p :=
-    (coordProj 0).hasFDerivAt
-  have hsq := h0.pow 2
-  have hS : HasFDerivAt (fun p : Fin 5 → ℝ => p 2 + p 3) (coordProj 2 + coordProj 3) p :=
-    (coordProj 2).hasFDerivAt.add (coordProj 3).hasFDerivAt
-  have hprod := hsq.mul hS
-  have hsum := hprod.add (coordProj 4).hasFDerivAt
-  convert hsum using 1
-  all_goals first | module | (funext q; simp [coordProj])
+        + (2 * p 0 * (p 2 + p 3)) • coordProj 0 + coordProj 4) p :=
+  sq_mul_add_hasFDerivAt (coordProj 0).hasFDerivAt
 
 private noncomputable def threePopJacCLM (p : Fin 5 → ℝ) : (Fin 5 → ℝ) →L[ℝ] (Fin 3 → ℝ) :=
   ContinuousLinearMap.pi ![
@@ -206,15 +204,12 @@ theorem threePopF2_eq_shift {α s s' a b c t : ℝ} :
   funext i
   fin_cases i <;> simp [threePopF2]
 
-/-- **Local non-identifiability everywhere.** At every parameter point,
-`threePopF2` fails to be injective on every neighbourhood: shifting the stem
-length by an arbitrarily small amount gives a distinct, arbitrarily close
-parameter with the same `f2` values (by `threePopF2_eq_shift`). -/
-theorem threePopF2_not_injOn_nhds (p : Fin 5 → ℝ) :
-    ¬ ∃ s ∈ 𝓝 p, Set.InjOn threePopF2 s := by
-  rintro ⟨s, hs, hinj⟩
-  rw [Metric.mem_nhds_iff] at hs
-  obtain ⟨ε, hε, hball⟩ := hs
+/-- For every `ε > 0`, increasing the stem coordinate `p 1` of a parameter point `p`
+gives a point `p' ≠ p` at distance `< ε` from `p`, agreeing with `p` in every other
+coordinate, with `p 1 ≤ p' 1`, and with the same `f2` values. -/
+private theorem threePopF2_exists_stem_shift (p : Fin 5 → ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ p' : Fin 5 → ℝ, dist p' p < ε ∧ p' ≠ p ∧ (∀ i, i ≠ 1 → p' i = p i) ∧ p 1 ≤ p' 1 ∧
+      threePopF2 p' = threePopF2 p := by
   set p' : Fin 5 → ℝ := ![p 0, p 1 + ε / 2, p 2, p 3, p 4] with hp'
   have hp_eq : p = ![p 0, p 1, p 2, p 3, p 4] := by
     funext i
@@ -233,6 +228,20 @@ theorem threePopF2_not_injOn_nhds (p : Fin 5 → ℝ) :
     have h := threePopF2_eq_shift (α := p 0) (s := p 1) (s' := p 1 + ε / 2)
       (a := p 2) (b := p 3) (c := p 4) (t := 0)
     simpa using h
+  refine ⟨p', hdist, hne, ?_, by simp [hp']; linarith [hε], heq⟩
+  intro i hi
+  fin_cases i <;> simp [hp'] at hi ⊢
+
+/-- **Local non-identifiability everywhere.** At every parameter point,
+`threePopF2` fails to be injective on every neighbourhood: shifting the stem
+length by an arbitrarily small amount gives a distinct, arbitrarily close
+parameter with the same `f2` values (by `threePopF2_eq_shift`). -/
+theorem threePopF2_not_injOn_nhds (p : Fin 5 → ℝ) :
+    ¬ ∃ s ∈ 𝓝 p, Set.InjOn threePopF2 s := by
+  rintro ⟨s, hs, hinj⟩
+  rw [Metric.mem_nhds_iff] at hs
+  obtain ⟨ε, hε, hball⟩ := hs
+  obtain ⟨p', hdist, hne, -, -, heq⟩ := threePopF2_exists_stem_shift p hε
   exact hne (hinj (hball hdist) (hball (by simp [hε])) heq)
 
 /-- The admissible parameter set of the three-population graph: admixture
@@ -253,28 +262,11 @@ theorem threePopF2_not_injOn_nhdsWithin_isAdmissible {p : Fin 5 → ℝ}
   rintro ⟨s, hs, hinj⟩
   rw [Metric.mem_nhdsWithin_iff] at hs
   obtain ⟨ε, hε, hball⟩ := hs
-  set p' : Fin 5 → ℝ := ![p 0, p 1 + ε / 2, p 2, p 3, p 4] with hp'
-  have hp_eq : p = ![p 0, p 1, p 2, p 3, p 4] := by
-    funext i
-    fin_cases i <;> simp
-  have hdist : dist p' p < ε := by
-    rw [dist_pi_lt_iff hε]
-    intro i
-    fin_cases i <;> simp [hp', abs_of_pos hε] <;> linarith [hε]
-  have hne : p' ≠ p := by
-    intro h
-    have h1 := congrFun h 1
-    simp [hp'] at h1
-    linarith [hε]
+  obtain ⟨p', hdist, hne, hfix, hstem, heq⟩ := threePopF2_exists_stem_shift p hε
   have hadm' : IsAdmissible p' :=
-    ⟨by simpa [hp'] using hp.1, by simp [hp']; linarith [hp.2.1, hε],
-      by simpa [hp'] using hp.2.2.1, by simpa [hp'] using hp.2.2.2.1,
-      by simpa [hp'] using hp.2.2.2.2⟩
-  have heq : threePopF2 p' = threePopF2 p := by
-    rw [hp', hp_eq]
-    have h := threePopF2_eq_shift (α := p 0) (s := p 1) (s' := p 1 + ε / 2)
-      (a := p 2) (b := p 3) (c := p 4) (t := 0)
-    simpa using h
+    ⟨by rw [hfix 0 (by decide)]; exact hp.1, hp.2.1.trans hstem,
+      by rw [hfix 2 (by decide)]; exact hp.2.2.1, by rw [hfix 3 (by decide)]; exact hp.2.2.2.1,
+      by rw [hfix 4 (by decide)]; exact hp.2.2.2.2⟩
   exact hne (hinj (hball ⟨hdist, hadm'⟩) (hball ⟨by simp [hε], hp⟩) heq)
 
 /-- The length-to-`f2` map of the three-leaf star tree,

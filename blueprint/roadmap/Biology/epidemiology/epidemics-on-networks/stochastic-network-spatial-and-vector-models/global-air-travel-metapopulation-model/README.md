@@ -7,4 +7,6 @@ A metapopulation model of pandemic spread treats each city as a well-mixed compa
 - [Multinomial Law](multinomial-law.md)
 - [Transport Operator](transport-operator.md)
 - [Multinomial air-travel transport operator](multinomial-air-travel-transport-operator.md)
+- [Infection Matrix](infection-matrix.md)
+- [Transition Matrix](transition-matrix.md)
 - [Basic reproduction number with asymptomatic and travel-restricted infection](basic-reproduction-number-with-asymptomatic-and-travel-restricted-infection.md)

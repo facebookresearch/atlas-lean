@@ -1,8 +1,6 @@
 # Unnormalized Dirichlet kernel
 
-The unnormalized Dirichlet kernel `∏ θ a ^ (conc a - 1)`. For strictly positive
-concentrations it is the Dirichlet density in the interior of the simplex up to its normalizing
-constant (which does not depend on `θ` and so does not affect maximizers). For concentrations at
-least `1`, the case of the MAP estimate, it also has the intended boundary values; concentrations in
-`(0, 1)` have boundary singularities that `Real.rpow` does not represent, and no density
-interpretation is claimed for nonpositive concentrations.
+For a finite set $\alpha$, real concentrations $c_a$ and a
+probability vector $\theta$ on $\alpha$, the unnormalized Dirichlet kernel is
+$\prod_a \theta_a^{c_a - 1}$, with real powers in Lean's convention (`Real.rpow`: $t^0 = 1$, and
+$0^s = 0$ for $s \ne 0$).
