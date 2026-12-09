@@ -21,14 +21,14 @@ which acts continuously on the Lubin–Tate universal deformation ring $W(\mathb
 
 ## Depends on
 
-- [Height of a formal group law](../../complex-oriented-cohomology/formal-group-height.md)
+- [Height of a formal group law](../../complex-oriented-cohomology/formal-group-law-height-and-strict-isomorphisms/formal-group-height.md)
 - [Strict isomorphisms of formal group laws](../../complex-oriented-cohomology/formal-group-isomorphisms.md)
 - [p-typical formal group laws](../../complex-oriented-cohomology/p-typical-formal-groups.md)
 - [Morava E-theory](../morava-e-theory.md)
 
 ## Proof depends on
 
-- [Height of a formal group law](../../complex-oriented-cohomology/formal-group-height.md)
+- [Height of a formal group law](../../complex-oriented-cohomology/formal-group-law-height-and-strict-isomorphisms/formal-group-height.md)
 - [Strict isomorphisms of formal group laws](../../complex-oriented-cohomology/formal-group-isomorphisms.md)
 - [p-typical formal group laws](../../complex-oriented-cohomology/p-typical-formal-groups.md)
 
