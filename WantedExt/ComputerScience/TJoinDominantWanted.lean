@@ -21,7 +21,6 @@ public import MathlibExt.ComputerScience.TJoinDominant
 namespace MathlibExt.Combinatorics.Optimization.TJoin
 
 open SimpleGraph (EdgeIndexedMultigraph)
-open MathlibExt.Combinatorics.Optimization.ConstrainedForest (cutEdges)
 
 /-- The odd-degree vertices form an even set, by the multigraph handshake lemma. -/
 theorem even_card_oddDegreeVertices {V E : Type*} [Fintype V] [Finite E]
