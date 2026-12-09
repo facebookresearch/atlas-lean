@@ -12,7 +12,7 @@ import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Tactic.FinCases
 import MathlibExt.GraphTheory.PressingPaths
 
-/-! # Tests of legal presses, winning lists and adjacency on a two-vertex path -/
+/-! # Tests of legal presses, neighborhood complementation and winning lists on small paths -/
 
 open PressingGame
 
@@ -23,6 +23,16 @@ private def path (color : Bool) : Position (Fin 2) where
 -- A black pivot can be pressed, whereas the same vertex in white cannot.
 example : ((path true).press? 0).isSome = true := rfl
 example : (path false).press? 0 = none := rfl
+
+-- Pressing the middle of 0—1—2 creates the missing edge 0—2 and isolates the pivot.
+example :
+    let s : Position (Fin 3) :=
+      { graph := SimpleGraph.pathGraph 3, black := fun v => decide (v = 1) }
+    ¬(SimpleGraph.pathGraph 3).Adj 0 2 ∧
+      (s.press? 1).any (fun t =>
+        let adj (v w : Fin 3) := @decide (t.graph.Adj v w) (t.decAdj v w)
+        adj 0 2 && [0, 1, 2].all (fun v => !(adj 1 v))) = true := by
+  decide
 
 -- With a white edge the empty list leaves that edge intact; every nonempty list starts illegally.
 example (xs : List (Fin 2)) : ¬ (path false).Successful xs := by
