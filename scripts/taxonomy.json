@@ -16010,6 +16010,7 @@
   "Domains/Economics/Market/SupplyDemand": {"to": "Economics/partial-equilibrium-and-public-economics", "title": "Supply, demand and partial equilibrium"},
   "Domains/Economics/Market/TaxIncidence": {"to": "Economics/partial-equilibrium-and-public-economics", "title": "Tax incidence"},
   "Domains/Economics/Market/TaxWedge": {"to": "Economics/partial-equilibrium-and-public-economics", "title": "Equivalence of buyer and seller taxes"},
+  "Domains/Economics/Matching/BranchChoiceConditions": {"to": "GameTheory/matching-markets", "title": "School choice and priority design"},
   "Domains/Economics/MechanismDesign/TwoBidderReserve": {"to": "GameTheory/mechanism-design", "title": "Vickrey–Clarke–Groves mechanisms"},
   "Domains/Economics/MechanismDesign/TwoValueBuyer": {"to": "GameTheory/mechanism-design", "title": "Screening with two types"},
   "Domains/Economics/MechanismDesign/TwoValueBuyerCertificate": {"to": "GameTheory/mechanism-design", "title": "Screening with two types"},
