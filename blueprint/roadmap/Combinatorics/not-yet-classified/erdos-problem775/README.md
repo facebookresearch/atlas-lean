@@ -12,4 +12,4 @@
 ## Erdos Problem775 Wanted
 
 - [Conjecture](conjecture.md)
-- [Conjecture holds](conjecture-holds.md)
+- [The registered form of Erdős Problem 775, as a statement](conjecture-holds.md)

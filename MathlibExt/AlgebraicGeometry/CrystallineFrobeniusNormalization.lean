@@ -55,6 +55,25 @@ private theorem multiply_zero (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
   apply (cancel_mono e.hom).mp
   exact CartesianMonoidalCategory.toUnit_unique _ _
 
+/-- For $R$ a commutative ring, the forgetful functor from finite locally free commutative
+affine group schemes over $\operatorname{Spec} R$ to schemes over $\operatorname{Spec} R$ is
+faithful. -/
+local instance finiteForget_faithful (R : Type) [CommRing R] : (finiteForget R).Faithful := by
+  unfold finiteForget
+  infer_instance
+
+/-- For $p$ prime, $R$ a commutative ring and $H$ $p$-divisible over $\operatorname{Spec} R$,
+multiplying by $p$ on level $1 + n$ of $H$ is division by $p$ onto level $n$ followed by
+inclusion back. -/
+private theorem finiteGroupHom_multiply_succ (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
+    (H : PDivisibleGroup (Spec (.of R)) p) (n : ℕ) :
+    finiteGroupHom (multiply (Spec (.of R)) (H.levels.obj (1 + n)) p) =
+      finiteDivision (G := H) 1 n ≫ finiteInclusion (G := H) n (1 + n) (Nat.le_add_left n 1) := by
+  apply (finiteForget R).map_injective
+  change multiply (Spec (.of R)) (H.levels.obj (1 + n)) p =
+    H.divide 1 n ≫ H.levels.map (homOfLE (Nat.le_add_left n 1))
+  simpa only [pow_one] using (H.factor 1 n).symm
+
 private theorem dual_multiply (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
     (G : PDivisibleGroup (Spec (.of R)) p) (D : CartierDualTower p R G) (n : ℕ) :
     (D.finiteIso n).hom ≫ (cartierDualFunctor R).map
@@ -66,40 +85,18 @@ private theorem dual_multiply (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
     have hz (H : PDivisibleGroup (Spec (.of R)) p) :
         finiteGroupHom (multiply (Spec (.of R)) (H.levels.obj 0) p) =
           𝟙 (finiteLevel p R H 0) := by
-      apply ObjectProperty.hom_ext
-      apply ObjectProperty.hom_ext
-      apply Grp.hom_ext
+      apply (finiteForget R).map_injective
       change multiply (Spec (.of R)) (H.levels.obj 0) p = 𝟙 _
       exact multiply_zero p R H
     rw [hz G, hz D.group]
     simp
   | succ n =>
     rw [Nat.add_comm n 1]
-    have hG : finiteGroupHom (multiply (Spec (.of R)) (G.levels.obj (1 + n)) p) =
-        finiteDivision (G := G) 1 n ≫ finiteInclusion (G := G) n (1 + n)
-          (Nat.le_add_left n 1) := by
-      apply ObjectProperty.hom_ext
-      apply ObjectProperty.hom_ext
-      apply Grp.hom_ext
-      change multiply (Spec (.of R)) (G.levels.obj (1 + n)) p =
-        G.divide 1 n ≫ G.levels.map (homOfLE (Nat.le_add_left n 1))
-      simpa only [pow_one] using (G.factor 1 n).symm
-    have hD : finiteGroupHom (multiply (Spec (.of R)) (D.group.levels.obj (1 + n)) p) =
-        finiteDivision (G := D.group) 1 n ≫ finiteInclusion (G := D.group) n (1 + n)
-          (Nat.le_add_left n 1) := by
-      apply ObjectProperty.hom_ext
-      apply ObjectProperty.hom_ext
-      apply Grp.hom_ext
-      change multiply (Spec (.of R)) (D.group.levels.obj (1 + n)) p =
-        D.group.divide 1 n ≫ D.group.levels.map (homOfLE (Nat.le_add_left n 1))
-      simpa only [pow_one] using (D.group.factor 1 n).symm
     have hi := D.inclusions n (1 + n) (Nat.le_add_left n 1)
     have hd := D.divisions 1 n
     have hb : finiteDivisionBetween (G := G) n (1 + n) (Nat.le_add_left n 1) =
         finiteDivision (G := G) 1 n := by
-      apply ObjectProperty.hom_ext
-      apply ObjectProperty.hom_ext
-      apply Grp.hom_ext
+      apply (finiteForget R).map_injective
       change divisionBetween (G := G) n (1 + n) (Nat.le_add_left n 1) = G.divide 1 n
       have aux (k : ℕ) (hk : k = 1) (he : 1 + n = k + n) :
           G.levels.map (homOfLE he.le) ≫ G.divide k n = G.divide 1 n := by
@@ -110,7 +107,8 @@ private theorem dual_multiply (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
     dsimp only [dualTransition] at hi
     rw [hb] at hi
     dsimp only [dualDivision] at hd
-    rw [hG, hD, op_comp, Functor.map_comp]
+    rw [finiteGroupHom_multiply_succ p R G n, finiteGroupHom_multiply_succ p R D.group n, op_comp,
+      Functor.map_comp]
     rw [← Category.assoc, ← hd, Category.assoc, ← hi, ← Category.assoc]
 
 private theorem dual_product (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
@@ -124,9 +122,7 @@ private theorem dual_product (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
       multiply (Spec (.of R)) (DG.group.levels.obj n) p := by
   have hb : finiteMap p R f n ≫ finiteMap p R g n =
       finiteGroupHom (multiply (Spec (.of R)) (G.levels.obj n) p) := by
-    apply ObjectProperty.hom_ext
-    apply ObjectProperty.hom_ext
-    apply Grp.hom_ext
+    apply (finiteForget R).map_injective
     change f.levels.app n ≫ g.levels.app n = _
     exact h n
   have hc : finiteMap p R dg.hom n ≫ finiteMap p R df.hom n =
