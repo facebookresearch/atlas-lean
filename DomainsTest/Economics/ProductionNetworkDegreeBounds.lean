@@ -13,11 +13,10 @@ import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.NormNum
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Order.Interval.Finset.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.Basic
-public import Mathlib.Topology.Order.LiminfLimsup
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Order.Interval.Finset.Basic
+import Mathlib.Topology.Algebra.InfiniteSum.Basic
+import Mathlib.Topology.Order.LiminfLimsup
 
 /-!
 # Tests for geometric production-network degree bounds
@@ -93,7 +92,8 @@ private theorem geoSummable : ∀ i : ℕ, 1 ≤ i →
     norm_num
   refine ⟨?_, ?_⟩
   · simpa [geoAlpha] using hS
-  · simpa [geoAlpha] using hT.le
+  · show (∑' j : ℕ, (1 / 2 : ℝ) ^ (j + 1)) ≤ 1
+    exact le_of_eq hT
 
 /-- The average exogenous outdegrees of the geometric instance tend to `geoBar`. -/
 private theorem geoAvg : ∀ j : ℕ, 1 ≤ j →
