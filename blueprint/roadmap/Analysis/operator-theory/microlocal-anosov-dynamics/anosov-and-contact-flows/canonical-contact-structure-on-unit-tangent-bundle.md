@@ -2,11 +2,7 @@
 
 On the unit tangent bundle $SM$ of a smooth $n$-dimensional Riemannian manifold $(M, g)$ ($n \ge 2$), the Levi-Civita connection defines the Sasaki metric $G$ and the canonical Liouville one-form $\alpha_{(x,v)}(\xi) = g_x(v, d\pi_{(x,v)}(\xi))$.
 
-Let $(M, g)$ be a smooth Riemannian manifold without boundary of dimension $n \ge 2$, with projection $\pi : SM \to M$ from the unit tangent bundle $SM = \{(x, v) \in TM : |v|_g = 1\}$ and Levi-Civita connection $\nabla$. For each $(x, v) \in SM$, write $d\pi_{(x,v)} : T_{(x,v)} SM \to T_x M$ for the differential of $\pi$ and $\mathcal{K}_{(x,v)} : T_{(x,v)} SM \to \{w \in T_x M : g_x(w, v) = 0\}$ for the Levi-Civita connection map (mapping the velocity at $0$ of a curve $t \mapsto (c(t), V(t))$ in $SM$ to its covariant derivative $D_t V(0)$). This defines the orthogonal horizontal–vertical splitting
-
-$$
-T_{(x,v)} SM = \mathcal{H}(x, v) \oplus \mathcal{V}(x, v), \qquad \mathcal{H}(x, v) = \ker \mathcal{K}_{(x,v)}, \qquad \mathcal{V}(x, v) = \ker d\pi_{(x,v)}.
-$$
+Let $(M, g)$ be a smooth Riemannian manifold without boundary of dimension $n \ge 2$, with projection $\pi : SM \to M$ from the unit tangent bundle $SM = \{(x, v) \in TM : |v|_g = 1\}$ and Levi-Civita connection $\nabla$. For each $(x, v) \in SM$, write $d\pi_{(x,v)} : T_{(x,v)} SM \to T_x M$ for the differential of $\pi$ and $\mathcal{K}_{(x,v)} : T_{(x,v)} SM \to \{w \in T_x M : g_x(w, v) = 0\}$ for the Levi-Civita connection map (mapping the velocity at $0$ of a curve $t \mapsto (c(t), V(t))$ in $SM$ to its covariant derivative $D_t V(0)$).
 
 The **Sasaki metric** $G$ on $SM$ is defined by
 
