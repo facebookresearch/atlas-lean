@@ -2,7 +2,9 @@
 
 Let $R$ be a transition relation and $\mathit{Reach}$ the set of states reachable from the initial states. A *transition invariant* is a relation $T$ with $R^+ \cap (\mathit{Reach} \times \mathit{Reach}) \subseteq T$. A relation is *disjunctively well-founded* if it is a finite union of well-founded relations. The program terminates from every initial state (there is no infinite $R$-path from a reachable state) if and only if it has a disjunctively well-founded transition invariant. The proof that a disjunctively well-founded transition invariant implies termination uses the infinite Ramsey theorem.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [No infinite transitive chains in a finite union of well-founded relations](no-infinite-transitive-chains-in-a-finite-union-of-well-founded-relations.md)
 

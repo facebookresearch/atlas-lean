@@ -203931,6 +203931,7 @@
 "WantedExt.ComputerScience.SizeChangeTermination.Word.map": "6cb65138ecbd60ff",
 "WantedExt.ComputerScience.SizeChangeTermination.size_change_termination_definitions": "0ccd69b468f52a0b",
 "WantedExt.ComputerScience.StringAttractors.card_le_card_of_isStringAttractor": "c7b23b9898b07a54",
+"WantedExt.ComputerScience.TerminationByDisjunctivelyWellFounded.termination_by_disjunctively_well_founded_transition_invariant": "ef19c6286e823145",
 "WantedExt.ComputerScience.ae_bounded_asynchronous_stochasticApproximation": "44366cde7ef5ed31",
 "WantedExt.Dynamics.BilliardTablesAndFlows.BilliardFlow": "0449bd5e6611fa7e",
 "WantedExt.Dynamics.BilliardTablesAndFlows.Evolves": "9f2b145f80bcbf82",
