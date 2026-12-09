@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/OneRelatorInfiniteIndexFreeKourovka20Problem41Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5034c2fd96eeb80ca21647ed1b363fa6feb8a6eca90e14a4884e0c0adb859b16", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b7b69c9b1558cc94ef25a045f62fd287ef30b0a576fb8a9e2c8861e8be9c6519"}
+    {"path": "WantedExt/GroupTheory/OneRelatorInfiniteIndexFreeKourovka20Problem41Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "73fe06ff8b1290d75fad2de79d7b6c59f534e4463bd73f15f78167b1eb4b0fcb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "b7b69c9b1558cc94ef25a045f62fd287ef30b0a576fb8a9e2c8861e8be9c6519"}
   ]
 }

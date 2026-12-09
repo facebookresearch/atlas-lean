@@ -1,28 +1,18 @@
 # Geometric intergap lengths under the neutral indel model
 
-**Model.** Align two genomes and walk along the alignment. Under the **neutral indel model**, distinct insertion–deletion events are independent and occur uniformly along the sequence, so, conditional on the survival of its left neighbour as a homologous aligned nucleotide, each site survives with the same probability $p = 1 - \rho$; $\rho$ is the indel probability per site (the indel rate).
+Let $X_0, X_1, \dots$ be independent indicators on a probability space, where $X_n = 1$ means an indel at aligned site $n$, each with the same indel probability $\Pr(X_n = 1) = \rho$, where $0 < \rho \le 1$, and let $C > 0$. For a starting site $s$ let $L_s$ be the [intergap length](intergap-length.md): the number of homologous sites before the first indel at or after $s$. Then:
 
-**Proposition.** The number $L$ of homologous nucleotides between successive indels (the length of an intergap segment, IGS) is geometric:
+1. almost surely there is an indel at or after every starting site $s$;
+2. $L_s$ is geometric for every $s$: $\Pr(L_s = \ell) = \rho\,(1 - \rho)^{\ell}$ for $\ell = 0, 1, 2, \dots$, and $L_{n+1}$ has the same law conditional on an indel at site $n$;
+3. $L_s$ and $L_s + 1$ are integrable, with $\mathbb E\,L_s = (1 - \rho)/\rho$ and $\mathbb E(L_s + 1) = 1/\rho$;
+4. the [neutral histogram](neutral-histogram.md) $C (1 - \rho)^{\ell}$ equals $(C/\rho)\Pr(L_s = \ell)$, and for $\rho < 1$ it is positive with $\log\bigl(C(1 - \rho)^{\ell}\bigr) = \log C + \ell \log(1 - \rho)$;
+5. for every histogram $H \ge 0$ with $\sum_{\ell} \ell H_\ell$ summable and positive, and every cutoff $\ell_{\min}$, the [length-weighted excess](weighted-excess.md) is summable and the [ungapped mass](ungapped-mass.md) equals $\sum_{\ell} \ell H_\ell > 0$;
+6. for $\rho < 1$ the neutral histogram has positive ungapped mass and [excess](intergap-excess.md) $\sigma = 0$ at every cutoff;
+7. every finite mixture $f(\ell) = \sum_i w_i r_i (1 - r_i)^{\ell}$ with weights $w_i \ge 0$, not all zero, and rates $0 < r_i < 1$ is log-convex: $f(\ell + 1)^2 \le f(\ell)\, f(\ell + 2)$.
 
-$$\Pr(L = \ell) = \rho\,(1 - \rho)^{\ell}, \qquad \ell = 0, 1, 2, \dots,$$
+## Remarks
 
-irrespective of the distribution of indel lengths and of the relative frequency of insertions and deletions. Consequently the IGS-length histogram $H_\ell$ is a straight line in log-linear coordinates, $\log H_\ell = \log C + \ell \log(1 - \rho)$, and the expected distance between indels is $K = 1/\rho$ (up to an $O(1)$ convention-dependent offset).
-
-**Excess statistic.** Fitting $C(1 - \rho)^{\ell}$ to the histogram over a length range where the neutral model holds, the fraction of nucleotides in ungapped segments that is over-represented relative to the neutral prediction is
-
-$$\sigma = \frac{\sum_{\ell \ge \ell_{\min}} \ell\,\big(H_\ell - C(1 - \rho)^{\ell}\big)}{\sum_{\ell \ge 1} \ell\, H_\ell}.$$
-
-Short segments ($\ell < \ell_{\min}$, with $\ell_{\min} = 20$ bp for human–mouse alignments) are excluded from the excess in the numerator only, because nearby indels are merged into single alignment gaps (gap attraction); the denominator counts all nucleotides in ungapped segments of every length $\ell \ge 1$, as in the source's formula $\sigma = \sum_{L=20}^{\infty} L(H_L - Cp^L)/\sum_{L=1}^{\infty} LH_L$.
-
-**Properties.**
-
-1. Indel-purifying selection, which removes indels from functional segments, lengthens some IGS and makes $\sigma > 0$.
-2. Neutral variation of the indel rate (for example with G+C content or between the X chromosome and autosomes) turns the IGS distribution into a mixture of geometrics, which is convex in log-linear coordinates and also gives $\sigma > 0$; stratifying by such covariates and averaging $\sigma$ removes this contribution.
-3. $\sigma$ is not itself the fraction of sites under selection; the source treats it as a rough upper bound on that fraction.
-
-## Expansion
-
-Conditional independence of survival given the left neighbour makes the survival of a run of $\ell$ sites $p^{\ell}$, and the run ends at the first non-surviving site, which gives the geometric law; indel length only affects what happens inside the gap, not the spacing of gaps. A mixture $\sum_k w_k \rho_k (1 - \rho_k)^{\ell}$ has $\log$-mass that is a log-sum-exp of linear functions of $\ell$, hence convex, so fitting a single line over a central range leaves excess mass in the right tail. In human–mouse alignments the IGS histogram is geometric to within 0.004% of the variance over 20–50 bp, ancestral repeats (expected to evolve neutrally) give $\sigma \approx 0.007$, and the whole genome gives $\sigma \approx 0.11$.
+The source's claims beyond the statement above. The Neutral Indel Model: "Note that this conclusion holds irrespective of the distribution of indel lengths themselves, and of the relative incidence of insertions and deletions." Accounting for Indel Rate Variation: "Neutral indel rate variation would cause the IGS-length distributions under neutrality to be a mixture of geometrics." and "Note that σ is not an estimate of the proportion of nucleotides under selection, although it does provide a rough upper bound."
 
 ## Sources
 

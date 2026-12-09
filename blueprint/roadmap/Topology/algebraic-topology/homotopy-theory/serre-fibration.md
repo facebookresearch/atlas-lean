@@ -1,18 +1,10 @@
 # Serre fibrations
 
-A map $p:E\to B$ is a Serre fibration if it has the homotopy lifting
-property for each closed disk $D^n$, $n\geq 0$. Explicitly, given maps
-$g:D^n\to E$ and $h:D^n\times I\to B$ with $p g=h(-,0)$, there is
-$\widetilde h:D^n\times I\to E$ with $\widetilde h(-,0)=g$ and
-$p\widetilde h=h$. The case $n=0$ gives path lifting.
-
-This formulation tests disks; it does not require that $p$ be a locally
-trivial bundle or that it lift homotopies from every space.
-
-## Depends on
-
-- [Continuous maps](../../topological-spaces/continuous-map.md): the maps to be lifted and their lifts are continuous.
-- [The product topology](../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): it gives the topology on the disk cylinder.
+A continuous map `p : E → B` is a Serre fibration if, for every `n ≥ 0`, a continuous
+`g : Dⁿ → E` and a continuous `H : I × Dⁿ → B` satisfying `H (0, x) = p (g x)` for every `x`
+have a continuous lift `L : I × Dⁿ → E` with `L (0, x) = g x` for every `x` and `p ∘ L = H`.
+Here `Dⁿ` is the closed unit ball in Euclidean `n`-space (a point when `n = 0`); time is
+the first coordinate.
 
 ## Sources
 

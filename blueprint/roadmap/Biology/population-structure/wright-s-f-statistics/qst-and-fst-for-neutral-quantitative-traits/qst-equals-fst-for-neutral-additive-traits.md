@@ -10,22 +10,13 @@ $$A = \sum_\ell 4a_\ell^2\, \bar p_\ell(1 - \bar p_\ell).$$
 
 Then
 
-$$V_B = F_{ST}\, A, \qquad 2V_W = (1 - F_{ST})\, A.$$
+$$V_B = F_{ST}\, A, \qquad 2V_W = (1 - F_{ST})\, A, \qquad V_B + 2V_W = A.$$
 
-If moreover $A > 0$ (some locus with $a_\ell \ne 0$ segregates in the ancestral population), then $V_B + 2V_W = A > 0$ and
+Moreover $A > 0$ exactly when some locus with $a_\ell \ne 0$ segregates in the ancestral population ($0 < \bar p_\ell < 1$). If $A > 0$, then
 
 $$Q_{ST} := \frac{V_B}{V_B + 2V_W} = F_{ST}.$$
 
 If $A = 0$, then $V_B = V_W = 0$ and $Q_{ST}$ is undefined.
-
-## Proof sketch
-
-The mean trait value of a population is $\sum_\ell 2a_\ell p_\ell$ up to a constant, so by independence across loci $V_B = \sum_\ell 4a_\ell^2 F_{ST}\, \bar p_\ell(1-\bar p_\ell)$. The additive variance within a population is $\sum_\ell 2a_\ell^2 p_\ell(1-p_\ell)$, and $\mathbb{E}[p_\ell(1-p_\ell)] = \bar p_\ell - \bar p_\ell^2 - \operatorname{Var}(p_\ell) = (1 - F_{ST})\bar p_\ell(1-\bar p_\ell)$, so $V_W = \sum_\ell 2a_\ell^2 (1-F_{ST})\, \bar p_\ell(1-\bar p_\ell)$. Hence $V_B = F_{ST} A$ and $2V_W = (1 - F_{ST})A$, and when $A > 0$ dividing gives $Q_{ST} = F_{ST}$, independently of the number of loci and of their effect sizes. Because drift moves every locus by the same random process regardless of the size and sign of its trait contribution, phenotypic differences among populations are expected under neutrality to be of the same order as typical single-locus differences. A trait with $Q_{ST}$ well above $F_{ST}$ suggests divergent selection, and one well below suggests uniform stabilizing selection; for polygenic scores the corresponding null is the neutral drift model of population genetic values.
-
-## Depends on
-
-- [Hardy–Weinberg proportions](../../../population-genetics/hardy-weinberg-law/offspring-apply.md)
-- [Multilocus additive genetic variance](../../../quantitative-genetics/genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/multi-add-var.md)
 
 ## Sources
 

@@ -1,25 +1,23 @@
 # Sampling variance of single-SNP genetic relationships
 
-Let $x \in \{0, 1, 2\}$ and $x'$ be the allele counts of two individuals at a biallelic SNP with allele frequency $p \in (0, 1)$, independent and each $\mathrm{Binomial}(2, p)$ (Hardy–Weinberg, unrelated, non-inbred). Write $q = 1 - p$ and $w = (x - 2p)/\sqrt{2pq}$, $w' = (x' - 2p)/\sqrt{2pq}$. Then
+Let $D_s$ ($s = 1, \dots, M$) be identity-by-descent models of $M$ SNPs for the same individuals on one probability
+space, SNP $s$ having allele frequency $p_s \in (0, 1)$, allele counts $x_{is} \in \{0, 1, 2\}$ and inbreeding
+coefficients $F_{is}$, and let $W$ be the standardized genotype matrix, $W_{is} = (x_{is} - 2p_s)/\sqrt{2p_s(1 - p_s)}$.
+Let $j$, $k$ be individuals that are not inbred at any SNP ($F_{js} = F_{ks} = 0$, so that $x_{js}$ and $x_{ks}$ are
+$\mathrm{Binomial}(2, p_s)$) and whose allele counts $x_{js}$ and $x_{ks}$ are independent at every SNP $s$. Then
 
-1. the off-diagonal single-SNP relationship $A_{jk} = w w'$ has mean $0$ and variance exactly $1$, for every $p$;
-2. the naive diagonal $w^2$ has mean $1$ and variance $\dfrac{1 - 2pq}{2pq}$, which grows without bound as $p \to 0$ or $p \to 1$;
-3. the GCTA diagonal estimator
+1. at every SNP $s$, the off-diagonal single-SNP relationship $W_{js} W_{ks}$ has mean $0$ and variance $1$;
+2. at every SNP $s$, the naive diagonal single-SNP relationship $W_{js}^2$ has mean $1$ and variance
+   $\dfrac{1 - 2p_s(1 - p_s)}{2p_s(1 - p_s)}$, and $\dfrac{1 - 2p(1 - p)}{2p(1 - p)}$ tends to $+\infty$ as $p$ tends to $0$
+   from above and as $p$ tends to $1$ from below;
+3. at every SNP $s$, the GCTA diagonal estimator of $j$,
 
-$$\tilde A_{jj} = 1 + \frac{x^2 - (1 + 2p)x + 2p^2}{2pq}$$
+    $$\tilde A_{js} = 1 + \frac{x_{js}^2 - (1 + 2p_s)x_{js} + 2p_s^2}{2p_s(1 - p_s)},$$
 
-has mean $1$ and variance exactly $1$, for every $p$.
-
-Averaging over $N$ independent SNPs therefore gives relationship estimates whose sampling variance is $1/N$ both off and on the diagonal.
-
-## Expansion
-
-(1) $E[w^2] = 1$ and independence give $\mathrm{Var}(w w') = E[w^2]E[w'^2] = 1$. (2) The fourth central moment of $\mathrm{Binomial}(2, p)$ is $2pq$, so $E[w^4] = 2pq/(2pq)^2 = 1/(2pq)$ and $\mathrm{Var}(w^2) = 1/(2pq) - 1$. (3) The numerator $x^2 - (1 + 2p)x + 2p^2$ takes the values $2p^2$, $-2pq$, $2q^2$ at $x = 0, 1, 2$, so $\tilde A_{jj} - 1$ takes the values $p/q$, $-1$, $q/p$ with probabilities $q^2$, $2pq$, $p^2$. Its mean is $pq - 2pq + pq = 0$ and its second moment is $p^2 + 2pq + q^2 = 1$.
-
-## Depends on
-
-- [GCTA diagonal relationship estimator](../../quantitative-genetics/kinship-pedigrees-and-resemblance/genomic-relationship-matrices/grm-diag.md)
-- [Genetic relationship matrix](grm.md)
+   has mean $1$ and variance $1$;
+4. if the pairs $(x_{js}, x_{ks})$ of different SNPs are pairwise independent, the genetic relationship
+   $\frac{1}{M}\sum_s W_{js} W_{ks}$ and the average $\frac{1}{M}\sum_s \tilde A_{js}$ both have variance $1/M$ (for $M = 0$
+   both sides are $0$, by the convention $x / 0 = 0$).
 
 ## Sources
 

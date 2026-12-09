@@ -16,7 +16,7 @@
 - [Erdős Problem 605 (repeated distances on the sphere)](sphere-repeated-distance-superlinear.md)
 - [Erdős Problem 605, as a statement](sphere-repeated-distance-superlinear-hol.md)
 - [Unit distance count of a planar point set](unit-dist.md)
-- [Erdős's unit distance conjecture is false](erdos-unit-distance-conjecture-false.md)
+- [Planar point sets with many unit distances, as a statement to prove](erdos-unit-distance-conjecture-false.md)
 - [Number of unit-distance pairs in a planar point set](unit-dist-2.md)
 - [Spencer–Szemerédi–Trotter unit distance bound](unit-distance-upper-bound.md)
 - [Euclidean plane for Erdős Problem 652](plane.md)
@@ -37,4 +37,4 @@
 
 - [Counting ordered pairs in large pinned-distance fibers](large-pinned-fibers-weighted-count.md)
 
-- [Is there a power saving over the four-thirds planar unit-distance bound?](power-saving-unit-distance-bound.md)
+- [A proof roadmap for a planar unit-distance power saving](planar-unit-distance-power-saving/README.md)

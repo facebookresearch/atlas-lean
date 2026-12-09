@@ -6,25 +6,13 @@ $$
 |AB| + |BE_A| = |AC| + |CE_A| = s, \qquad \text{that is,} \qquad |BE_A| = s - c, \quad |CE_A| = s - b.
 $$
 
-Consequently the excircle touches the lines $AB$ and $AC$ at the points $X$ beyond $B$ on the ray from $A$ through $B$ and $Y$ beyond $C$ on the ray from $A$ through $C$ with
+The excircle touches the lines $AB$ and $AC$ at the points $X$ beyond $B$ on the ray from $A$ through $B$ and $Y$ beyond $C$ on the ray from $A$ through $C$ with
 
 $$
-|AX| = |AY| = s,
+|AX| = |AY| = s.
 $$
 
-since $|BX| = |BE_A|$ and $|CY| = |CE_A|$ (equal tangent segments). The same holds for the excircles opposite $B$ and $C$ with the letters permuted. Comparing with the incircle, $|BE_A| = |CT_A|$ for the incircle's touch point $T_A$ on $BC$: the two touch points on $BC$ are symmetric about its midpoint.
-
-## Proof sketch
-
-The two tangent segments from a point to the excircle are equal (Mathlib, listed in the [triangle geometry reading guide](../reading-guide.md)). The tangent segments from $A$ therefore have total length $|AB| + |BE_A| + |E_A C| + |CA| = 2s$ and are equal, so each is $s$, which gives $|BE_A| = s - c$ and $|CE_A| = s - b$. The incircle's tangent lengths give $|CT_A| = s - c$, hence $|BE_A| = |CT_A|$.
-
-## Depends on
-
-None among the graph's pages: the statement uses the excircle opposite $A$ and its touch points, defined in its opening, and the touch point $T_A$ of the incircle with $BC$, which needs only the incircle, a Mathlib notion.
-
-## Proof depends on
-
-- [Tangent lengths of the incircle](incircle-tangent-lengths.md)
+The same holds for the excircles opposite $B$ and $C$ with the letters permuted. Comparing with the incircle, $|BE_A| = |CT_A|$ for the incircle's touch point $T_A$ on $BC$: the two touch points on $BC$ are symmetric about its midpoint.
 
 ## Sources
 

@@ -34,14 +34,6 @@ As $x \to 0$ (weak field), this recovers linear hyperfine Zeeman splitting; as $
 
 Exact analytical benchmark for alkali ground states ($n^2 S_{1/2}$: hydrogen, rubidium, cesium) and atomic-clock Zeeman calibration across arbitrary magnetic field strengths.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Write $H$ in the uncoupled basis $|m_I, m_J = \pm\frac{1}{2}\rangle$ for fixed $m_F = m_I + m_J$ using $\mathbf{I}\cdot\mathbf{J} = I_z J_z + \frac{1}{2}(I_+ J_- + I_- J_+)$. The $2\times 2$ block for $|m_F| \le I - \frac{1}{2}$ has diagonal entries $m_I m_J A_{\mathrm{hf}} + \mu_B B(g_J m_J - g_I m_I)$ (with $m_J = \pm\frac{1}{2}$, $m_I = m_F - m_J$) and off-diagonal entry $\frac{1}{2}A_{\mathrm{hf}}\sqrt{(I + \frac{1}{2})^2 - m_F^2}$. Computing trace and determinant of this $2\times 2$ real symmetric matrix and substituting $A_{\mathrm{hf}} = \Delta E_{\mathrm{hf}}/(I + \frac{1}{2})$ yields the Breit–Rabi formula directly.

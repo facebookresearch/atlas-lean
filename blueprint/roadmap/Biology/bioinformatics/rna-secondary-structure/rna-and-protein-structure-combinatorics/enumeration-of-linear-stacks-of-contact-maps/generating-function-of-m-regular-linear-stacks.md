@@ -22,10 +22,6 @@ with $c_0=(x-1)(x^m-1)^3$, $c_1=(x^m-1)^2(x^{2m+1}-2x^{m+2}-x^{m+1}+x^m-3x^3+8x^
 
 Stacks and queues are the building blocks into which protein contact maps decompose. RNA secondary structures are $2$-regular stacks of maximum degree $1$; *extended* RNA secondary structures, in which a base may pair twice, are exactly the $2$-regular linear stacks, so $r_2(n)$ counts them.
 
-## Expansion
-
-The Chen–Deng–Du reduction shortens every arc by $m-1$ in a way that is bijective onto $m$-reduced zigzag stacks, explaining the shift $z_m(n)=r_m(n+m-1)$. Zigzag stacks are enumerated by the primary component decomposition: the connected component containing vertex $1$ splits $[n]$ into intervals carrying smaller structures, which turns into an algebraic equation for the generating function; the $m$-reduced condition forbids certain substructures, adding the $x^m$ terms. Algebraicity of $R_m$ gives a linear recurrence with polynomial coefficients, and the square-root singularity found by Newton–Puiseux expansion gives the universal $n^{-3/2}$ factor.
-
 ## Sources
 
 - William Y. C. Chen, Qiang-Hui Guo, Lisa H. Sun and Jian Wang, "Zigzag Stacks and m-Regular Linear Stacks", Journal of Computational Biology 21(12) (2014) 915–935, <https://doi.org/10.1089/cmb.2014.0133>; arXiv:1406.0947 (2014), whose numbering is used here: Theorems 1.5, 2.1 and 2.2, the definition of $m$-reduced zigzag stacks and the relation (1.5) in Section 1, Section 3 (the reduction $\theta_m$ and Theorem 3.1), and Section 4, <https://doi.org/10.48550/arXiv.1406.0947>.

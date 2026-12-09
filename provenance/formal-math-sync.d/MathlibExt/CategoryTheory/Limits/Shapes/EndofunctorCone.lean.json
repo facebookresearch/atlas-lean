@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Limits/Shapes/EndofunctorCone.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6a3686d90c3f50f0befc6ab3e023daa04fb127be1ed59eae59d9d3a0344121b8", "rationale": "Reflow only the lines rejected by the pinned Lean 4.36 strict style checks. Declaration and proof tokens, documentation wording and attribution are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "5c9cd8aa7b25e1a0f850d8a16da0a927116a1871cd076dd3a9f85c02789b57d3"}
+  ]
+}
