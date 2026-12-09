@@ -10,7 +10,7 @@ module
 public import Domains.Biology.PopulationGenetics.Diffusion.GeneralDiffusion
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-public import Domains.Biology.MeanAgeIncludingFixation
+public import Domains.Biology.PopulationGenetics.Diffusion.MeanAgeIncludingFixation
 import Mathlib.Tactic.NormNum
 
 /-!
