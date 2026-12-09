@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PhylogeneticShapley
+import Domains.Biology.Phylogenetics.PhylogeneticShapley
 import Mathlib.Tactic.FinCases
 
 /-! # Tests for the phylogenetic Shapley value

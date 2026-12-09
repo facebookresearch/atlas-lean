@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.JacobianFactorizationThreshold
+import Domains.Biology.Epidemiology.JacobianFactorizationThreshold
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 
 /-! Tests for the Jacobian factorization threshold: a two-compartment model with one
