@@ -1,0 +1,15 @@
+{
+  "path": "MathlibExtTest/Algebra/Homology/CartanEilenberg/ComparisonHomotopyValueTests.lean",
+  "module": "MathlibExtTest.Algebra.Homology.CartanEilenberg.ComparisonHomotopyValueTests",
+  "bytes": 18329,
+  "lines": 439,
+  "sha256": "e143e959d4a8acdb9ee4bf2708e6e2020210dc5ff7c1d1176c8e00317e8a3583",
+  "blob_oid": "72540fd6580695ce941c47fc2f826bb1c9d7c5ff",
+  "examples": 30,
+  "origin": "existing_unpublished_Atlas_authored_client",
+  "public_commit_claimed": false,
+  "all30_assertions_preserved": true,
+  "original_authored_sha256": "b9a48ca25a7d53a1664752b96d02a3f4a3609c10ca0753ef8e92fee9ad3b140d",
+  "bytes_preserved_except_one_obsolete_named_argument_line": true,
+  "adaptation": "The canonical HorseshoeData.nonempty_hom gets H.spec and H′.spec internally; do not pass removed sH/sH′ parameters."
+}
