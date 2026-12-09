@@ -20,3 +20,7 @@ Dynamic optimization of growth with greenhouse-gas emissions, warming and damage
 - [Shadow prices and the social cost of carbon from the HJB first-order conditions](shadow-prices-and-social-cost-of-carbon-from-hjb-first-order-conditions.md)
 - [Carbon taxes with innovation externalities](innovation-externalities-and-carbon-taxes/README.md)
 - [Carbon damages proportional to output](carbon-damages-proportional-to-output/README.md)
+- [Output per effective worker](output-per-worker.md)
+- [Effective discount rate](effective-discount.md)
+- [Current-value Hamiltonian](current-value-hamiltonian.md)
+- [First-order conditions](satisfies-first-order-conditions.md)

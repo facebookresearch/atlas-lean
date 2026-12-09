@@ -60,7 +60,8 @@ check_structure() {
     fi
   done
   for path in \
-    lakefile.toml lake-manifest.json lean-toolchain README.md REVIEWING.md \
+    lakefile.toml lake-manifest.json lean-toolchain README.md \
+    docs/contributing/reviewing.md \
     scripts/check_axioms.sh scripts/check_axioms.lean scripts/audit_compiled_modules.py \
     scripts/check_diagnostics.sh scripts/check_health.sh \
     scripts/check_declaration_collisions.sh scripts/check_declaration_collisions.lean \

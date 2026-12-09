@@ -17,10 +17,10 @@ Autissier (arXiv:1104.5644v1, proof of Lemme 3.2, p. 6) states these equalities 
 The hermitian form $(z, w) \mapsto {}^t \bar z\, Y^{-1} w$ on $\mathbb{C}^g$ is
 [the Riemann form $H_\Omega$ with its arguments swapped](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/appell-humbert-form-eq-riemann-form.md),
 where $H_\Omega(z, w) = {}^t z\, Y^{-1} \bar w$ is
-[the Riemann form](../../../../Geometry/complex-and-symplectic-geometry/riemann-forms-of-complex-tori/riemann-form.md)
-of $\Omega$. It is [positive definite](../../../../Geometry/complex-and-symplectic-geometry/riemann-forms-of-complex-tori/riemann-form-pos.md),
+[the Riemann form](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/riemann-forms-of-complex-tori/riemann-form.md)
+of $\Omega$. It is [positive definite](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/riemann-forms-of-complex-tori/riemann-form-pos.md),
 and its imaginary part takes
-[integer values](../../../../Geometry/complex-and-symplectic-geometry/riemann-forms-of-complex-tori/im-riemann-form-lattice.md)
+[integer values](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/riemann-forms-of-complex-tori/im-riemann-form-lattice.md)
 on $\mathbb{Z}^g + \Omega \mathbb{Z}^g$, the
 [period lattice](../../../../Analysis/complex-analysis/several-complex-variables/period-lattices-in-complex-vector-spaces/period-lattice.md)
 of the matrices $1$ and $\Omega$, whose elements are
@@ -37,11 +37,11 @@ with $m, n \in \mathbb{Z}^g$ and which is
 
 ## Proof depends on
 
-- [The Riemann form](../../../../Geometry/complex-and-symplectic-geometry/riemann-forms-of-complex-tori/riemann-form.md),
+- [The Riemann form](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/riemann-forms-of-complex-tori/riemann-form.md),
   for $H_\Omega$
 - [The Appell–Humbert form is the Riemann form with its arguments swapped](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/appell-humbert-form-eq-riemann-form.md)
-- [$H_\tau$ is positive definite](../../../../Geometry/complex-and-symplectic-geometry/riemann-forms-of-complex-tori/riemann-form-pos.md)
-- [$E_\tau$ on the lattice $\Lambda_\tau = \mathbb{Z}^g + \tau \mathbb{Z}^g$](../../../../Geometry/complex-and-symplectic-geometry/riemann-forms-of-complex-tori/im-riemann-form-lattice.md)
+- [$H_\tau$ is positive definite](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/riemann-forms-of-complex-tori/riemann-form-pos.md)
+- [$E_\tau$ on the lattice $\Lambda_\tau = \mathbb{Z}^g + \tau \mathbb{Z}^g$](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/riemann-forms-of-complex-tori/im-riemann-form-lattice.md)
 - [Period Lattice](../../../../Analysis/complex-analysis/several-complex-variables/period-lattices-in-complex-vector-spaces/period-lattice.md)
 - [Mem period Lattice iff](../../../../Analysis/complex-analysis/several-complex-variables/period-lattices-in-complex-vector-spaces/mem-period-lattice-iff.md)
 - [The period lattice is a full lattice](../../../../Analysis/complex-analysis/several-complex-variables/period-lattices-in-complex-vector-spaces/is-zlattice-period-lattice.md)
