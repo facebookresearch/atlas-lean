@@ -14,9 +14,13 @@ Huang also writes that Erdős "conjectured the upper bound $n^{1+o(1)}$" and tha
 
 ## Proof depends on
 
+A plan for a statement that no refereed source proves.
+
 - Establish a strict power saving, not merely a better constant in the classical bound.
 
 ## Expansion
+
+A plan for a statement that no refereed source proves.
 
 Count unordered pairs, each pair at distance $1$ once. Isolate the estimate that supplies an exponent strictly below $4/3$. This is neither the existing classical upper bound nor the negation of a subpower conjecture.
 
