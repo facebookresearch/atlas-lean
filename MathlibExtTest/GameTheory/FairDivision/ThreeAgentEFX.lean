@@ -9,18 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.FairDivision.ThreeAgentEFX
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 
 /-!
 # Tests for complete EFX allocations for three additive agents
 
 * The theorem applies to every additive instance, here three agents valuing four goods at
   `i + g + 1`.
-* For one positive additive valuation, every partition can be replaced by one whose bundles are
-  all EFX-feasible: here two goods of values `1` and `3`, first placed in one bundle of two.
-* Giving each of three agents one of three goods is EFX, while giving agent `0` nothing and
-  agent `1` two goods of positive value is not.
+* Its form for real values, `exists_isEFX_fin_three`, gives an `Indivisible.IsEFX` allocation,
+  as `Indivisible.exists_isEFX_fin_two` does for two agents: here for the same values, and for two
+  goods that only agent `0` values.
 -/
 
 open Finset MathlibExt.GameTheory.FairDivision
@@ -42,23 +41,14 @@ example : ∃ X : PartialAllocation (Fin 3) (Fin 4), IsComplete X ∧ (partialEF
     change ∑ g ∈ S, w i g = ∑ g ∈ S, ∑ x ∈ ({g} : Finset (Fin 4)), w i x
     simp
 
--- Two goods of values `1` and `3`, first in one bundle, are split into EFX-feasible bundles.
-example : ∃ Y : Fin 2 → Finset (Fin 2), IsPartitionOf Y univ ∧
-    (∀ k, Feasible (![1, 3] : Fin 2 → ℝ) Y k) ∧ ∀ b, (0 : ℝ) ≤ worth ![1, 3] (Y b) :=
-  exists_feasible_partition (fun g => by fin_cases g <;> norm_num)
-    (isPartitionOf_pair (disjoint_empty_right _) (union_empty _))
-    (fun _ => sum_nonneg fun g _ => by fin_cases g <;> norm_num)
+-- The same values as real numbers: an EFX allocation in the sense of `Indivisible.IsEFX`.
+example : ∃ A : Fin 4 → Fin 3,
+    Indivisible.IsEFX (fun (i : Fin 3) (g : Fin 4) => ((i : ℕ) + (g : ℕ) + 1 : ℝ)) A :=
+  exists_isEFX_fin_three _ fun _ _ => by positivity
 
--- Giving each of three agents one of three goods is EFX.
-example : IsEFXAllocation (fun _ _ => (1 : ℝ)) (fun i : Fin 3 => ({i} : Finset (Fin 3))) := by
-  refine ⟨⟨fun a b hab => disjoint_singleton.2 hab, by ext x; simp⟩, fun i l _ h hh => ?_⟩
-  rw [mem_singleton] at hh
-  subst hh
-  simp [worth]
-
--- Agent `0`, holding nothing, strongly envies agent `1`, holding two goods of positive value.
-example : ¬ Feasible (fun _ : Fin 3 => (1 : ℝ)) (tri ∅ {0, 1} {2}) 0 := fun h => by
-  have := h 1 (by decide) 0 (by simp [tri])
-  norm_num [worth, tri] at this
+-- Two goods that only agent `0` values.
+example : ∃ A : Fin 2 → Fin 3,
+    Indivisible.IsEFX (fun (i : Fin 3) (_ : Fin 2) => if i = 0 then (1 : ℝ) else 0) A :=
+  exists_isEFX_fin_three _ fun i _ => by split_ifs <;> norm_num
 
 end MathlibExtTest.GameTheory.FairDivision.ThreeAgentEFX
