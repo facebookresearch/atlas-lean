@@ -10,10 +10,6 @@ $$
 
 and its probability distribution on $(0, \infty)$ is called the **Airy distribution** (named after its Laplace transform and density, which are governed by the zeros of the Airy function $\operatorname{Ai}$).
 
-## Remarks
-
-By Vervaat's transformation, $\mathcal{A}$ has the same distribution as $\int_0^1 b(t)\,dt - \min_{0 \le t \le 1} b(t)$ for a standard Brownian bridge $b$ on $[0, 1]$. Under the alternative diffusivity convention $\operatorname{Var}(B_t) = 2t$, the corresponding excursion area is $\sqrt{2}\,\mathcal{A}$. The Airy law arises as the scaling limit of internal path lengths in random trees, parking functions, and the maximal relative height of $1{+}1$-dimensional Edwards–Wilkinson interfaces.
-
 ## Depends on
 
 - [Standard normalized Brownian excursion](normalized-brownian-excursion.md)
