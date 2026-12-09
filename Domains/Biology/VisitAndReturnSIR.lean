@@ -365,8 +365,13 @@ transmission `β i = β₀` for every region `i`, it equals `β₀ / (γ + μ + 
 frequency-dependent SIR equations, with natural and disease-induced mortality in both the infected
 and removed classes.
 
-Source: A. Isdory, E. W. Mureithi and D. J. T. Sumpter, "The impact of human mobility on HIV
-transmission in Kenya", PLoS ONE 10 (2015), e0142805, Eqs. (1)–(8) and Theorem 1,
+The full infection matrix is entrywise nonnegative. The rank dichotomy and the no-travel formula
+with the finite region index retained are derived here. The three home-compartment identities are
+algebraic: they hold for arbitrary real compartment values, with division by zero defined as zero.
+
+Source: For the model equations, next-generation construction and M-matrix criterion, see A. Isdory,
+E. W. Mureithi and D. J. T. Sumpter, "The impact of human mobility on HIV transmission in Kenya",
+PLoS ONE 10 (2015), e0142805, Eqs. (1)–(8) and Theorem 1,
 https://doi.org/10.1371/journal.pone.0142805. -/
 public theorem visitAndReturn_reproductionNumber
     (ι : Type*) [Fintype ι] [DecidableEq ι] [Nonempty ι]
