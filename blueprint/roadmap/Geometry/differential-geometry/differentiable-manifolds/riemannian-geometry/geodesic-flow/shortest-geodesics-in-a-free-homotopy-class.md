@@ -42,7 +42,7 @@ By Cartan–Hadamard the exponential at each point of the unwrapped plane is a d
 - [Unit tangent bundle](unit-tangent-bundle.md), [geodesic velocity curves](is-geodesic-velocity-curve.md) and [flow on the unit tangent bundle](is-unit-geodesic-flow.md).
 - [Closed geodesic in the intrinsic metric](../../../../metric-geometry/geodesics-in-metric-spaces/is-closed-geodesic.md).
 - [Injectivity radius for the Riemannian exponential](../riemannian-exponential-map-injectivity-radius-an/injectivity-radius.md) and [sectional curvature](../curvature-of-riemannian-manifolds/sectional-curvature.md).
-- [Paths between two points](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md) supply the loops downstairs and their lifts upstairs. The free-class marking is explained in **Reading the length on the cover**.
+- [Paths between two points](../../../../../Topology/algebraic-topology/path-homotopy/path-topological-space.md) supply the loops downstairs and their lifts upstairs. The free-class marking is explained in **Reading the length on the cover**.
 
 ## Proof depends on
 

@@ -9,7 +9,7 @@ A good expansion of this node links each notion it is built from: the homology o
 ## Depends on
 
 - [Relative singular homology of a pair of spaces](../singular-homology/relative-homology.md)
-- [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
+- [Relative homotopy groups of a pair of spaces](../../higher-homotopy/relative-homotopy-group.md)
 
 ## Sources
 

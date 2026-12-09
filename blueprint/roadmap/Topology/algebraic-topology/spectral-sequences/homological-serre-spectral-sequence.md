@@ -16,12 +16,12 @@ In total degree $n$, the limiting entry at $(s,n-s)$ is the quotient of the imag
 
 - [Relative singular homology](../homology-cohomology/singular-homology/relative-homology.md)
 - [Homology with local coefficients](../homology-cohomology/homology-with-local-coefficients.md)
-- [Serre fibrations](../homotopy-theory/serre-fibration.md)
+- [Serre fibrations](../serre-fibrations/serre-fibration.md)
 - [Spectral sequence pages and indexing](../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md): the homological bidegrees determine which base and fibre groups can interact.
 - [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md): the limiting page gives the graded pieces of the homology of the total space.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md): the coefficient of each cellular summand and its action along the boundary come from the fibration.
 - [Singular homology with coefficients](../homology-cohomology/singular-homology-functor.md): the abutment and the fibre homology use ordinary singular homology with coefficients in $R$.
-- [CW complexes](../homotopy-theory/cw-complex.md): the base skeleta and their characteristic cells give the stages and their successive pairs.
+- [CW complexes](../cellular-methods/cw-complex.md): the base skeleta and their characteristic cells give the stages and their successive pairs.
 - [Cellular chain complex](../homology-cohomology/cellular-chain-complex.md)
 
 ## Proof depends on

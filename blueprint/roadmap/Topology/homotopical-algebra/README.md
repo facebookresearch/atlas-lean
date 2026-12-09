@@ -8,7 +8,7 @@ Start with [the development of model categories](model-category-development/READ
 
 ### Sources
 
-- Paul G. Goerss and John F. Jardine, [*Simplicial Homotopy Theory*](https://link.springer.com/book/10.1007/978-3-0346-0189-4), Birkhäuser, 1999; Chapter II (homotopy theory of model categories).
+Paul G. Goerss and John F. Jardine, [*Simplicial Homotopy Theory*](https://link.springer.com/book/10.1007/978-3-0346-0189-4), Birkhäuser, 1999; Chapter II (homotopy theory of model categories).
 
 ## Contents
 

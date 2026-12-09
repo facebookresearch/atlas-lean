@@ -31,13 +31,13 @@ For $\operatorname{cat}(X) \le \mathrm{TC}(X)$, fixing $x_0 \in X$ and slicing e
 ## Depends on
 
 - [Farber's topological complexity of a configuration space](farber-topological-complexity.md)
-- [CW complexes](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
+- [CW complexes](../../../../Topology/algebraic-topology/cellular-methods/cw-complex.md)
 - [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md)
 
 ## Proof depends on
 
 - [Farber's topological complexity of a configuration space](farber-topological-complexity.md)
-- [CW complexes](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
+- [CW complexes](../../../../Topology/algebraic-topology/cellular-methods/cw-complex.md)
 
 ## Sources
 

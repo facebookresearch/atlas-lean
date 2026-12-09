@@ -21,15 +21,15 @@ where exactness at the pointed sets $\pi_0$ means the image of each arrow equals
 
 ## Depends on
 
-- [Serre fibrations](../../homotopy-theory/serre-fibration.md)
-- [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
-- [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
+- [Serre fibrations](../../serre-fibrations/serre-fibration.md)
+- [Relative homotopy groups of a pair of spaces](../../higher-homotopy/relative-homotopy-group.md)
+- [Long exact sequence of homotopy groups of a pair](../../higher-homotopy/homotopy-les-pair.md)
 
 ## Proof depends on
 
-- [Serre fibrations](../../homotopy-theory/serre-fibration.md)
-- [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
-- [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
+- [Serre fibrations](../../serre-fibrations/serre-fibration.md)
+- [Relative homotopy groups of a pair of spaces](../../higher-homotopy/relative-homotopy-group.md)
+- [Long exact sequence of homotopy groups of a pair](../../higher-homotopy/homotopy-les-pair.md)
 
 ## Sources
 

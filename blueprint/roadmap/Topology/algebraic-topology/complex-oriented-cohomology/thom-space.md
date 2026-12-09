@@ -17,7 +17,7 @@ bundle of $V$ both collapse in the smash product with $D^2/S^1$.
 
 ## Depends on
 
-- [CW complexes](../homotopy-theory/cw-complex.md)
+- [CW complexes](../cellular-methods/cw-complex.md)
 - [Smash product of based spaces](../stable-homotopy-theory/smash-product-of-based-spaces.md)
 
 ## Sources
