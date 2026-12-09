@@ -17,9 +17,7 @@ None: the statement is about a boundary value problem for real functions; it use
 
 ## Proof depends on
 
-The proof uses the general solution of the homogeneous equation in Moscarini's Appendix (p. 508).
-
-The constant $1/\delta$ solves the equation, so every solution is $1/\delta + A g_{a_-} + B g_{a_+}$, with $a_- = a$. Boundedness near $1$ forces $B = 0$, because $g_{a_+} \to \infty$ at $1$, and $\tau(\underline p) = 0$ forces $A = -1/(\delta\, g_{a}(\underline p))$. This is the displayed formula. Since $g_a$ is positive, strictly decreasing and strictly convex with $g_a \to 0$ at $1$, the function $\tau = (1 - g_a/g_a(\underline p))/\delta$ is strictly increasing and strictly concave, and tends to $1/\delta$.
+None: the closed form and its shape follow from the general solution of the equation (the source's proof of Lemma 1, Appendix, "Solving for Expected Match Duration (6.4)", p. 510).
 
 ## Sources
-- G. Moscarini, "Job matching and the wage distribution", *Econometrica* 73(2):481–516, 2005, <https://doi.org/10.1111/j.1468-0262.2005.00586.x> (version read: the typeset journal article): Section 4, the equation for expected residual tenure and Lemma 1. The source states that the expected residual duration $\tau(p)$ of a match at belief $p$, until the belief hits $\underline p$ or the match is destroyed, solves this equation; that identification, a Feynman–Kac argument for the stopped and killed belief process, is a planned statement of this card. This page proves the closed form and its shape for the boundary value problem.
+- G. Moscarini, "Job matching and the wage distribution", *Econometrica* 73(2):481–516, 2005, <https://doi.org/10.1111/j.1468-0262.2005.00586.x> (version read: the typeset journal article): Section 4, the equation for expected residual tenure and Lemma 1. The source states that the expected residual duration $\tau(p)$ of a match at belief $p$, until the belief hits $\underline p$ or the match is destroyed, solves this equation; that identification, a Feynman–Kac argument for the stopped and killed belief process, is a planned statement of this card. This page states the closed form and its shape for the boundary value problem.

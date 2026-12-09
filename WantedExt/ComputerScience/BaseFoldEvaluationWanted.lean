@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Coding.FoldableLinearCode
-public import WantedExt.Complexity.KeyTheorems.AlgebrizationWanted
+public import CSLibExt.Complexity.KeyTheorems.MultilinearExtension
 public import Mathlib.Algebra.MvPolynomial.Eval
 
 /-!

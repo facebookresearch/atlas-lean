@@ -1,6 +1,6 @@
 # Poisson-binomial test for frequently mutated regulatory elements
 
-Let a cohort of $S$ tumour samples have $n_k$ noncoding single-nucleotide variants called in sample $k$, over regions of interest covering $n_{\mathrm{cov}}$ base pairs, and let $E$ regulatory elements be tested, element $i$ having length $n_i$ base pairs and $s_i$ samples carrying at least one mutation in it. Write $p_k = n_k / n_{\mathrm{cov}}$ and $\pi_{i,k} = 1 - (1 - p_k)^{n_i}$, and let
+Let a cohort of $S$ tumour samples have $n_k$ noncoding single-nucleotide variants called in sample $k$, over regions of interest covering $n_{\mathrm{cov}}$ base pairs, and let $E$ regulatory elements be tested, element $i$ having length $n_i$ base pairs and $s_i$ samples carrying at least one mutation in it. Write $p_k = n_k / n_{\mathrm{cov}}$, with $p_k = 0$ when $n_{\mathrm{cov}} = 0$, and $\pi_{i,k} = 1 - (1 - p_k)^{n_i}$, and let
 
 $$P_i = \sum_{j = s_i}^{S} \;\sum_{\substack{A \subseteq \{1, \dots, S\} \\ |A| = j}} \;\prod_{k \in A} \pi_{i,k} \prod_{k \notin A} \bigl(1 - \pi_{i,k}\bigr)$$
 

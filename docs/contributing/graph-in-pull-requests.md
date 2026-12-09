@@ -184,7 +184,7 @@ whose links `check the graph` checks and whose markers and entries
 `scripts/graph_batch.py verify` shows to be exactly what the tools write for
 what `main` merged ([Graph-sync batches](../BLUEPRINT.md#graph-sync-batches)).
 Neither needs an issue, but both need a code owner's approval, as every change
-to a code-owned path does; Codex still reviews them, and a batch's reviewer
+to a code-owned path does, and a batch's reviewer
 runs `verify` on its exact head from an up-to-date checkout of `main`, never
 from the batch's own branch.
 Unlinking a page's own declaration with no successor is not one of them, nor is
@@ -192,7 +192,7 @@ unlinking a page whose main result a restated declaration no longer states.
 When a graph PR's only wiki changes are what `scripts/sync_wiki.py
 declarations` writes for its own declarations, as the `graph sync` check
 reports, it needs no issue for them, but they need a code owner's approval, as
-every change to a code-owned path does; Codex still reviews them. Any other
+every change to a code-owned path does. Any other
 code-owned file the pull request changes, the sync's own code included, still
 needs a code owner's approval. Any other wiki change, a new place in
 `scripts/taxonomy.json` included, makes it a graph PR in full.
@@ -205,12 +205,9 @@ needs a code owner's approval. Any other wiki change, a new place in
 - **Leave what the tools own alone** ([What the tools
   own](../BLUEPRINT.md#what-the-tools-own)).
 - **A code owner approves it** (`.github/CODEOWNERS`) after its last push (a
-  new push dismisses earlier approvals), **and Codex reviews it:**
-  a maintainer comments `@codex` in the PR conversation to request it
-  (automatic reviews are disabled while the review budget is out); on a fork
-  PR outside `codex.yml`'s trusted list the review stays advisory. While
-  Codex's review is not required,
-  [How PRs merge](../infra/merging.md#how-prs-merge) says what stands in.
+  new push dismisses earlier approvals). Codex review is retired;
+  [How PRs merge](../infra/merging.md#how-prs-merge) says which other approval
+  it needs.
   Agents produce graph changes faster than people can check them, and a poor
   expansion spreads into every task below it.
 
