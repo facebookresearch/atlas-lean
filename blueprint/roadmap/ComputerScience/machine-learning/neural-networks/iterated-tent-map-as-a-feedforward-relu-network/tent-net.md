@@ -1,5 +1,5 @@
 # ReLU network for iterated tent maps
 
-ReLU network for iterated tent maps. Even layers map `R^1` to `R^2`
-by the two shifted ReLUs; odd layers map `R^2` to `R^1` by the outer
-ReLU readout `relu (2 * y0 - 4 * y1)`.
+At even layer indices the network maps $x$ to
+$(\mathrm{relu}(x), \mathrm{relu}(x - 1/2))$; at odd layer indices it maps $(y_0, y_1)$ to
+$\mathrm{relu}(2y_0 - 4y_1)$.

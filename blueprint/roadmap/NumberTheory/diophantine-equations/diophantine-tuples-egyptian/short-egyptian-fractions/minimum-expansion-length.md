@@ -6,11 +6,13 @@ in $\mathbb Q$. The tuple condition is the existing one: strictly increasing, wi
 at least two. Then such a tuple exists at length $L(a,b)$ and every such tuple of length $k$
 satisfies $L(a,b)\le k$. The input fraction need not be reduced.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Strictly increasing Egyptian denominator tuples](../egyptian-fraction-underapproximations/is-strict-egyptian.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Existence of an Egyptian expansion of a proper rational](../exists-expansion-of-proper-rational.md)
 

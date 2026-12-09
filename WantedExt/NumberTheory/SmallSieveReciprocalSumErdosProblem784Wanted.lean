@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.SmallSieveReciprocalSumErdosProblem784Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #784, https://www.erdosproblems.com/784 (status
-SOLVED). UnsolvedMath record UM-30007032 (`EP-784`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30007032 (`EP-784`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 As erdosproblems.com/784 notes, `A = {1}` makes the answer trivially no for `C ≥ 1`, and `1 ∉ A` is
 intended: `A ⊆ {2, …, x}`. The implied constant `κ` may depend on `C` and `c`; `x` is a natural

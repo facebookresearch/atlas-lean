@@ -52,16 +52,20 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
     Y₁ ◁ (𝟙 X) ≫ p₁.evaluation' at h
   simpa only [whiskerLeft_id, Category.id_comp] using h
 
+/-- For an exact pairing `p` of `X` and `Y`, two maps `f g : Y ⟶ Z` are equal as soon as
+`p.coevaluation' ≫ X ◁ f = p.coevaluation' ≫ X ◁ g`. -/
+private theorem ExactPairing.cancel_coevaluation_whiskerLeft {X Y Z : C} (p : ExactPairing X Y)
+    {f g : Y ⟶ Z} (h : p.coevaluation' ≫ X ◁ f = p.coevaluation' ≫ X ◁ g) : f = g := by
+  let _ := p
+  change η_ X Y ≫ X ◁ f = η_ X Y ≫ X ◁ g at h
+  have hm := congrArg (tensorLeftHomEquiv (𝟙_ C) X Y Z).symm h
+  simpa only [tensorLeftHomEquiv_symm_coevaluation_comp_whiskerLeft, cancel_epi] using hm
+
 /-- A map of right duals preserving coevaluation is the canonical comparison. -/
 theorem rightDualIso_hom_unique {X Y₁ Y₂ : C} (p₁ : ExactPairing X Y₁)
     (p₂ : ExactPairing X Y₂) (f : Y₁ ⟶ Y₂)
-    (h : p₁.coevaluation' ≫ X ◁ f = p₂.coevaluation') : f = (rightDualIso p₁ p₂).hom := by
-  let _ := p₁
-  have he := h.trans (coevaluation_comp_rightDualIso p₁ p₂).symm
-  change η_ X Y₁ ≫ X ◁ f = η_ X Y₁ ≫ X ◁ (rightDualIso p₁ p₂).hom at he
-  have hm := congrArg (tensorLeftHomEquiv (𝟙_ C) X Y₁ Y₂).symm he
-  simpa only [tensorLeftHomEquiv_symm_coevaluation_comp_whiskerLeft,
-    cancel_epi] using hm
+    (h : p₁.coevaluation' ≫ X ◁ f = p₂.coevaluation') : f = (rightDualIso p₁ p₂).hom :=
+  p₁.cancel_coevaluation_whiskerLeft (h.trans (coevaluation_comp_rightDualIso p₁ p₂).symm)
 
 namespace Functor
 variable (F : C ⥤ D) [F.Monoidal]
@@ -118,26 +122,18 @@ images also have chosen right duals,
     [HasRightDual (F.obj X)] [HasRightDual (F.obj Y)] (f : X ⟶ Y) :
     F.map (fᘁ) ≫ (F.mapRightDualIso X).hom =
       (F.mapRightDualIso Y).hom ≫ (F.map f)ᘁ := by
-  let _ := ExactPairing.map F Y (Yᘁ)
   have hx : (ExactPairing.map F X (Xᘁ)).coevaluation' ≫
       F.obj X ◁ (F.mapRightDualIso X).hom = η_ (F.obj X) ((F.obj X)ᘁ) :=
     F.mapRightDualIso_coevaluation X
   have hy : (ExactPairing.map F Y (Yᘁ)).coevaluation' ≫
       F.obj Y ◁ (F.mapRightDualIso Y).hom = η_ (F.obj Y) ((F.obj Y)ᘁ) :=
     F.mapRightDualIso_coevaluation Y
-  have he : η_ (F.obj Y) (F.obj (Yᘁ)) ≫
-      F.obj Y ◁ (F.map (fᘁ) ≫ (F.mapRightDualIso X).hom) =
-    η_ (F.obj Y) (F.obj (Yᘁ)) ≫
-      F.obj Y ◁ ((F.mapRightDualIso Y).hom ≫ (F.map f)ᘁ) := by
-    change (ExactPairing.map F Y (Yᘁ)).coevaluation' ≫ _ =
-      (ExactPairing.map F Y (Yᘁ)).coevaluation' ≫ _
-    rw [MonoidalCategory.whiskerLeft_comp, ← Category.assoc, map_coevaluation_mate,
-      Category.assoc, ← MonoidalCategory.whisker_exchange]
-    rw [← Category.assoc, hx]
-    rw [MonoidalCategory.whiskerLeft_comp, ← Category.assoc, hy,
-      coevaluation_comp_rightAdjointMate]
-  have hm := congrArg (tensorLeftHomEquiv (𝟙_ D) (F.obj Y) (F.obj (Yᘁ)) ((F.obj X)ᘁ)).symm he
-  simpa only [tensorLeftHomEquiv_symm_coevaluation_comp_whiskerLeft, cancel_epi] using hm
+  apply (ExactPairing.map F Y (Yᘁ)).cancel_coevaluation_whiskerLeft
+  rw [MonoidalCategory.whiskerLeft_comp, ← Category.assoc, map_coevaluation_mate,
+    Category.assoc, ← MonoidalCategory.whisker_exchange]
+  rw [← Category.assoc, hx]
+  rw [MonoidalCategory.whiskerLeft_comp, ← Category.assoc, hy,
+    coevaluation_comp_rightAdjointMate]
 
 local instance (X : C) [HasRightDual X] : HasRightDual ((𝟭 C).obj X) :=
   inferInstanceAs (HasRightDual X)

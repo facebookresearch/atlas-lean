@@ -330,19 +330,26 @@ theorem levins_sub_persistenceEq (hc : 0 < c) (hec : e < c) {p₀ t : ℝ}
   field_simp
   ring
 
+/-- Distance to `p*` from a lower bound on the denominator: for `c > 0`, `e < c` and real `p₀`,
+`t`, `B` with `0 < B ≤ p* + p₀ (e^{(c - e) t} - 1)`, the explicit solution satisfies
+`|p(t) - p*| ≤ p* |p₀ - p*| / B`. -/
+private theorem abs_levins_sub_le_div (hc : 0 < c) (hec : e < c) {p₀ t B : ℝ} (hB : 0 < B)
+    (hBD : B ≤ persistenceEq c e + p₀ * (exp ((c - e) * t) - 1)) :
+    |levins c e p₀ t - persistenceEq c e| ≤
+      persistenceEq c e * |p₀ - persistenceEq c e| / B := by
+  have hK := (persistenceEq_pos_iff hc).2 hec
+  have hDpos := hB.trans_le hBD
+  rw [levins_sub_persistenceEq hc hec hDpos.ne', abs_div, abs_mul, abs_of_pos hK,
+    abs_of_pos hDpos]
+  exact div_le_div_of_nonneg_left (by positivity) hB hBD
+
 /-- **The distance to `p*` never exceeds its initial value.** For `0 < c`, `e < c`, `p₀ > 0` and
 `t ≥ 0`, the explicit solution satisfies `|p(t) - p*| ≤ |p₀ - p*|`. -/
 theorem abs_levins_sub_le (hc : 0 < c) (hec : e < c) {p₀ t : ℝ} (hp₀ : 0 < p₀) (ht : 0 ≤ t) :
     |levins c e p₀ t - persistenceEq c e| ≤ |p₀ - persistenceEq c e| := by
   have hK := (persistenceEq_pos_iff hc).2 hec
-  have hE : 0 ≤ exp ((c - e) * t) - 1 := by
-    rw [sub_nonneg, one_le_exp_iff]; exact mul_nonneg (sub_pos.2 hec).le ht
-  have hD : persistenceEq c e ≤ persistenceEq c e + p₀ * (exp ((c - e) * t) - 1) := by
-    nlinarith
-  have hDpos : 0 < persistenceEq c e + p₀ * (exp ((c - e) * t) - 1) := by linarith
-  rw [levins_sub_persistenceEq hc hec hDpos.ne', abs_div, abs_mul, abs_of_pos hK,
-    abs_of_pos hDpos, div_le_iff₀ hDpos, mul_comm]
-  exact mul_le_mul_of_nonneg_left hD (abs_nonneg _)
+  have hE1 : 1 ≤ exp ((c - e) * t) := one_le_exp_iff.2 (mul_nonneg (sub_pos.2 hec).le ht)
+  exact (abs_levins_sub_le_div hc hec hK (by nlinarith)).trans_eq (mul_div_cancel_left₀ _ hK.ne')
 
 /-- **Exponential convergence to `p*`.** For `0 < c`, `e < c`, `p₀ > 0` and `t ≥ 0`, the explicit
 solution satisfies `|p(t) - p*| ≤ (p* / min p₀ p*) |p₀ - p*| e^{-(c - e) t}`. -/
@@ -362,19 +369,9 @@ theorem abs_levins_sub_le_exp (hc : 0 < c) (hec : e < c) {p₀ t : ℝ} (hp₀ :
     rcases le_total p₀ K with h | h
     · rw [show m = p₀ from min_eq_left h]; nlinarith
     · rw [show m = K from min_eq_right h]; nlinarith
-  have hDpos : 0 < K + p₀ * (E - 1) := lt_of_lt_of_le (by positivity) hD
-  rw [levins_sub_persistenceEq hc hec hDpos.ne', abs_div, abs_mul, abs_of_pos hK,
-    abs_of_pos hDpos, Real.exp_neg]
-  rw [div_le_iff₀ hDpos]
-  have hEpos : 0 < E := by positivity
-  have key : K / m * |p₀ - K| * E⁻¹ * (K + p₀ * (E - 1)) =
-      K * |p₀ - K| * ((K + p₀ * (E - 1)) / (m * E)) := by
-    field_simp
-  rw [key]
-  have hratio : 1 ≤ (K + p₀ * (E - 1)) / (m * E) := by
-    rw [le_div_iff₀ (by positivity), one_mul]; exact hD
-  have : 0 ≤ K * |p₀ - K| := by positivity
-  nlinarith
+  refine (abs_levins_sub_le_div hc hec (by positivity) hD).trans_eq ?_
+  rw [Real.exp_neg]
+  ring
 
 namespace IsSolution
 

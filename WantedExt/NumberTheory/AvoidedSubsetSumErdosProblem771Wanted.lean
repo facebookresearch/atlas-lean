@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.AvoidedSubsetSumErdosProblem771Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #771, https://www.erdosproblems.com/771 (status
-PROVED). UnsolvedMath record UM-30007025 (`EP-771`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007025 (`EP-771`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 As on erdosproblems.com/771, `S` may depend on `m` (Erdős and Graham take `S` the multiples of the
 least prime not dividing `m`). The property is downward closed in the size, so `f(n) = (1/2 + o(1))
