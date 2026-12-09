@@ -60,6 +60,9 @@ class BlueprintWorkflowTests(unittest.TestCase):
     def step(self, name):
         return next(step for step in self.steps if step.get("name") == name)
 
+    def dependency_step(self, name):
+        return next(step for step in self.workflow["jobs"]["dependencies"]["steps"] if step.get("name") == name)
+
     def test_a_pull_request_builds_only_when_it_changes_what_only_its_build_checks(self):
         events = self.workflow["on"]
         # Not a required check, so a merge-group run could not stop a merge; CI's
@@ -76,14 +79,16 @@ class BlueprintWorkflowTests(unittest.TestCase):
                 self.assertNotIn("paths-ignore", event)
         self.assertFalse(events["pull_request"])
         jobs = self.workflow["jobs"]
+        self.assertEqual(jobs["dependencies"]["needs"], "changes")
+        self.assertEqual(jobs["dependencies"]["if"], "needs.changes.outputs.build == 'true'")
+        self.assertEqual(jobs["wiki"]["needs"], ["changes", "dependencies"])
+        self.assertEqual(jobs["mathlib"]["needs"], "dependencies")
         for name in ("wiki", "mathlib"):
-            self.assertEqual(jobs[name]["needs"], "changes")
-            self.assertEqual(jobs[name]["if"], "needs.changes.outputs.build == 'true'")
-        # Every downstream build job waits for one of those two, directly or through another job, and none overrides a
-        # skip: the card and Mathlib pages jobs have no condition, and the two deployment jobs only the publication one.
+            self.assertNotIn("if", jobs[name])
+        # Consumers of the shared extraction do not override a skip or failure of their prerequisites.
         later = {"mathlib-pages": ["changes", "wiki", "mathlib"], "cards": "wiki",
                  "deploy": ["changes", "wiki"], "promote": ["changes", "deploy", "mathlib-pages"]}
-        self.assertEqual(set(jobs), {"changes", "scope", "tests", "wiki", "mathlib", *later})
+        self.assertEqual(set(jobs), {"changes", "scope", "tests", "dependencies", "wiki", "mathlib", *later})
         for name, needs in later.items():
             self.assertEqual(jobs[name]["needs"], needs)
         for name in ("mathlib-pages", "cards"):
@@ -151,7 +156,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
         # The reader of the list the job writes: changing it runs the tests that hold the two to one format.
         self.assertIn("scripts/next_task.py", paths)
         # Every test module the job runs is in the list, so changing a test runs it.
-        tests = self.step("Test the wiki scripts")["run"]
+        tests = self.dependency_step("Test the wiki scripts")["run"]
         for module in re.findall(r"scripts\.(test_\w+)", tests):
             self.assertIn(f"scripts/{module}.py", paths)
         # So is every module of scripts/ the importer imports, whose tests run in this job (and, on a PR that skips the
@@ -391,8 +396,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
                          ["Check out project", "Annotate the merge commit tested", "Read the reviewed Autoform pin",
                           "Install uv"])
         # Then every unit test step of the build's jobs, as written there.
-        unit = [step for name in ("wiki", "mathlib", "mathlib-pages", "cards") for step in jobs[name]["steps"]
-                if "python -m unittest" in step.get("run", "")]
+        unit = [step for name in ("dependencies", "wiki", "mathlib", "mathlib-pages", "cards")
+                for step in jobs[name]["steps"] if "python -m unittest" in step.get("run", "")]
         self.assertEqual(tests["steps"][4:], unit)
         self.assertEqual([step["name"] for step in unit], ["Test the wiki scripts", "Test the Mathlib pages script",
                                                            "Test the Pages packing script", "Test the card scripts"])
@@ -411,7 +416,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
                       step["run"])
         jobs = self.workflow["jobs"]
         named = [job for job, body in jobs.items() if any(s.get("name") == name for s in body["steps"])]
-        self.assertEqual(named, ["scope", "tests", "wiki", "cards"])
+        self.assertEqual(named, ["scope", "tests", "dependencies", "wiki", "cards"])
         for job in named:
             first, second = jobs[job]["steps"][:2]
             self.assertIn("actions/checkout@", first["uses"], job)
@@ -460,23 +465,23 @@ class BlueprintWorkflowTests(unittest.TestCase):
         self.assertNotIn("secrets.", self.text)
 
     def test_current_build_and_dump_fail_closed(self):
-        build = self.step("Build the current v2 libraries")
+        build = self.dependency_step("Build the current v2 libraries")
         self.assertEqual(build["run"],
                          "lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt")
-        dump = self.step("Dump declaration dependencies")
+        dump = self.dependency_step("Dump declaration dependencies")
         self.assertNotIn("continue-on-error", build)
         self.assertNotIn("continue-on-error", dump)
         self.assertNotIn("if", dump)
         self.assertIn("set -euo pipefail", dump["run"])
         self.assertNotIn("set +e", self.text)
         self.assertNotIn("collisions", dump["run"])
-        positions = {s.get("name"): i for i, s in enumerate(self.steps)}
+        positions = {s.get("name"): i for i, s in enumerate(self.workflow["jobs"]["dependencies"]["steps"])}
         self.assertLess(positions[build["name"]], positions[dump["name"]])
         self.assertLess(positions[dump["name"]], positions[
             "Collapse dependencies onto the wiki articles"])
 
     def test_memory_heavy_production_targets_are_serialized(self):
-        script = self.step("Build memory-heavy modules one at a time")["run"]
+        script = self.dependency_step("Build memory-heavy modules one at a time")["run"]
         commands = [row for row in script.splitlines() if row.startswith("lake build ")]
         self.assertEqual(commands, [
             "lake build MathlibExt.Combinatorics.Enumerative.Nontrivial1234_3412Classes",
@@ -499,7 +504,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             (root / "MathlibExt/Example.lean").write_text("-- fixture\n")
             subprocess.run(["git", "-C", str(root), "add", "."], check=True)
             result = subprocess.run(
-                ["bash", "-c", self.step("Dump declaration dependencies")["run"]],
+                ["bash", "-c", self.dependency_step("Dump declaration dependencies")["run"]],
                 cwd=root, text=True, capture_output=True, check=False,
             )
             self.assertNotEqual(result.returncode, 0)
@@ -521,7 +526,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             (root / "MathlibExt/Étale.lean").write_text("-- fixture\n")
             subprocess.run(["git", "-C", str(root), "add", "."], check=True)
             result = subprocess.run(
-                ["bash", "-c", self.step("Dump declaration dependencies")["run"]],
+                ["bash", "-c", self.dependency_step("Dump declaration dependencies")["run"]],
                 cwd=root, text=True, capture_output=True, check=False,
                 env={**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}"},
             )
@@ -543,7 +548,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             for name in ("git", "lake"):
                 (root / "bin" / name).chmod(0o755)
             result = subprocess.run(
-                ["bash", "-c", self.step("Dump declaration dependencies")["run"]],
+                ["bash", "-c", self.dependency_step("Dump declaration dependencies")["run"]],
                 cwd=root, text=True, capture_output=True, check=False,
                 env={**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}"},
             )
@@ -556,9 +561,10 @@ class BlueprintWorkflowTests(unittest.TestCase):
         # commit's map, which the checkout of the merge commit lacks until it is fetched, must be its start, each line
         # appended since recording a page the PR adds.
         name = "Check that the import map only grows"
-        names = [step.get("name") for step in self.steps]
+        names = [step.get("name") for step in self.workflow["jobs"]["dependencies"]["steps"]]
         self.assertEqual(names.index(name), names.index("Test the wiki scripts") + 1)
-        step = self.step(name)
+        self.assertLess(names.index(name), names.index("Build the current v2 libraries"))
+        step = self.dependency_step(name)
         self.assertNotIn("continue-on-error", step)
         # The base commit arrives through the environment, never interpolated into the script.
         self.assertEqual(step["env"], {"BASE_SHA": "${{ github.event.pull_request.base.sha || '' }}"})
@@ -568,7 +574,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
         def packages(script):
             return re.findall(r"--with (\S+)", script)
 
-        self.assertEqual(packages(step["run"]), packages(self.step("Test the wiki scripts")["run"]))
+        self.assertEqual(packages(step["run"]), packages(self.dependency_step("Test the wiki scripts")["run"]))
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "bin").mkdir()
@@ -598,14 +604,14 @@ class BlueprintWorkflowTests(unittest.TestCase):
         # CI's keys and paths, so that both workflows read the entries CI saves from main (ci.yml): the build of the
         # commit a pull request is tested against, else main's newest, and the package builds, which only change with
         # the pins. They are restored after `lake exe cache get` clones the packages.
-        names = [step.get("name") for step in self.steps]
+        names = [step.get("name") for step in self.workflow["jobs"]["dependencies"]["steps"]]
         pins = "${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}"
-        restore = self.step("Restore local build")
+        restore = self.dependency_step("Restore local build")
         self.assertIn("actions/cache/restore@", restore["uses"])
         self.assertEqual(restore["with"]["path"], ".lake/build")
         self.assertEqual(restore["with"]["key"], f"lake-build-{pins}-${{{{ steps.base.outputs.sha }}}}")
         self.assertEqual(restore["with"]["restore-keys"].strip(), f"lake-build-{pins}-")
-        packages = self.step("Restore the package builds")
+        packages = self.dependency_step("Restore the package builds")
         self.assertIn("actions/cache/restore@", packages["uses"])
         self.assertEqual(packages["with"]["path"].splitlines(),
                          [".lake/packages/cslib/.lake/build", ".lake/packages/Physlib/.lake/build"])
@@ -614,7 +620,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
         self.assertLess(names.index("Fetch Mathlib cache"), names.index("Restore the package builds"))
         self.assertLess(names.index("Find the base build"), names.index("Restore local build"))
         # A restore that fails part-way keeps what it extracted and reports no key: Lake must not trust it.
-        removal = self.step("Remove a failed restore")
+        removal = self.dependency_step("Remove a failed restore")
         self.assertEqual(removal["env"], {
             "PACKAGE_BUILDS": "${{ steps.package-builds.outputs.cache-matched-key }}",
             "LOCAL_BUILD": "${{ steps.build-cache.outputs.cache-matched-key }}",
@@ -653,7 +659,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
             subprocess.run(["git", "clone", "-q", "--depth", "1", f"file://{directory}", str(clone)], check=True)
             for event, expected in (("pull_request", base), ("schedule", merge), ("workflow_dispatch", merge)):
                 output = Path(directory) / f"{event}.out"
-                subprocess.run(["bash", "-c", self.step("Find the base build")["run"]], cwd=clone, check=True,
+                subprocess.run(["bash", "-c", self.dependency_step("Find the base build")["run"]], cwd=clone, check=True,
                                env={**os.environ, "GITHUB_EVENT_NAME": event, "GITHUB_SHA": merge,
                                     "GITHUB_OUTPUT": str(output)})
                 self.assertEqual(output.read_text(), f"sha={expected}\n", event)
@@ -796,11 +802,10 @@ elif "/compare/" in path:
         self.assertEqual(len(receipts.splitlines()), 2)
 
     def test_the_mathlib_layer_cannot_hold_back_the_site(self):
-        # The layer has its own job and check beside the wiki job, and deployment waits for the wiki job alone. Both
-        # jobs wait only for the decision whether to build.
+        # The layer runs alongside the wiki after their shared extraction. Wiki deploy never needs the layer.
         jobs = self.workflow["jobs"]
         mathlib = jobs["mathlib"]
-        self.assertEqual((mathlib["needs"], self.job["needs"]), ("changes", "changes"))
+        self.assertEqual((mathlib["needs"], self.job["needs"]), ("dependencies", ["changes", "dependencies"]))
         self.assertEqual(mathlib["timeout-minutes"], self.job["timeout-minutes"])
         self.assertDeploysWhateverTheMathlibJobsDo()
         self.assertNotIn("permissions", mathlib)
@@ -809,31 +814,35 @@ elif "/compare/" in path:
         self.assertEqual(checkout["with"]["persist-credentials"], "false")
         self.assertIn("!/v1/", checkout["with"]["sparse-checkout"])
         self.assertIn("!/Atlas/", checkout["with"]["sparse-checkout"])
-        # The layer's job sets up Lean, restores CI's builds, builds what they lack and makes the v2 extraction with
-        # the wiki job's own steps, so that `bridge` checks the layer against the extraction the site uses. It
-        # downloads nothing from the wiki job, which no longer runs the layer's dump.
         steps = {step.get("name"): step for step in mathlib["steps"]}
         order = list(steps)
         names = [step.get("name") for step in self.steps]
-        shared = names[names.index("Free disk space for Lean caches"):names.index("Add the Lean-owned facts to the articles")]
-        self.assertEqual(shared[-1], "Collapse dependencies onto the wiki articles")
-        self.assertEqual(order[order.index(shared[0]):order.index(shared[0]) + len(shared)], shared)
+        dependencies = [step.get("name") for step in jobs["dependencies"]["steps"]]
+        first, last = "Free disk space for Lean caches", "Build the current v2 libraries"
+        shared = dependencies[dependencies.index(first):dependencies.index(last) + 1]
+        self.assertEqual(order[order.index(first):order.index(last) + 1], shared)
         for name in shared:
-            self.assertEqual(steps[name], self.step(name), name)
-        self.assertFalse([step for step in mathlib["steps"] if "download-artifact" in step.get("uses", "")])
+            self.assertEqual(steps[name], self.dependency_step(name))
+        self.assertNotIn(last, names)
+        for name in ("List the Mathlib declarations the wiki credits", "Dump declaration dependencies",
+                     "Collapse dependencies onto the wiki articles"):
+            self.assertIn(name, dependencies)
+            self.assertNotIn(name, names + order)
+        for name in ("Fetch the shared dependency extraction", "Verify the shared dependency extraction"):
+            self.assertEqual(steps[name], self.step(name))
         self.assertFalse([step["name"] for step in self.steps if "extract_mathlib_graph.py" in step.get("run", "")])
         # Its dump of the v2 declarations with their Mathlib uses follows the extraction, runs one Lean process and
         # has a timeout, so a hang cannot hold the job until its own; a failure fails the layer's check. The upload
         # keeps it as before and cannot fail the job.
         dump, upload = "Dump the v2 declarations with their Mathlib uses", "Keep the v2 declarations with their Mathlib uses"
-        self.assertEqual(order.index(dump), order.index(shared[-1]) + 1)
+        self.assertEqual(order.index(dump), order.index("Verify the shared dependency extraction") + 1)
         self.assertEqual(order.index(upload), order.index(dump) + 1)
         self.assertLessEqual(int(steps[dump]["timeout-minutes"]), 60)
         self.assertIn("--jobs 1 --shards 1", steps[dump]["run"])
         self.assertIn("--modules v2-modules.txt", steps[dump]["run"])
         self.assertEqual(steps[upload]["continue-on-error"], "true")
         self.assertEqual(steps[upload]["with"]["name"], "v2-mathlib-dump")
-        self.assertNotIn("mathlib-graph", self.step("Keep dependency diagnostics")["with"]["path"])
+        self.assertNotIn("mathlib-graph", self.dependency_step("Keep the shared dependency extraction")["with"]["path"])
         extract = steps["Extract the Mathlib layer"]["run"]
         self.assertIn("set -euo pipefail", extract)
         self.assertIn("test -s mathlib-graph/v2-mathlib-dump.jsonl.gz", extract)
@@ -847,6 +856,93 @@ elif "/compare/" in path:
                          [upload, "Keep the Mathlib layer"])
         self.assertEqual(steps["Keep the Mathlib layer"]["with"]["name"], "mathlib-graph")
         self.assertEqual(steps["Keep the Mathlib layer"]["if"], "always()")
+
+    def test_shared_extraction_is_complete_and_bound_to_the_consumers_checkout(self):
+        jobs = self.workflow["jobs"]
+        producer = jobs["dependencies"]
+        self.assertNotIn("permissions", producer)
+        self.assertEqual(self.dependency_step("Check out project"), self.step("Check out project"))
+        upload = self.dependency_step("Keep the shared dependency extraction")
+        bind = self.dependency_step("Bind the dependency extraction to this checkout")
+        self.assertNotIn("continue-on-error", upload)
+        self.assertNotIn("if", upload)
+        self.assertEqual(upload["with"]["if-no-files-found"], "error")
+        self.assertEqual(upload["with"]["name"], "blueprint-dependencies")
+        inputs = ("build/lean-dependencies.json", "build/mathlib-registry.json", "build/mathlib-names.txt",
+                  "v2-dependencies.jsonl.gz", "v2-modules.txt", "build/blueprint-ileans.sha256")
+        self.assertCountEqual(upload["with"]["path"].splitlines(),
+                              (*inputs, "build/blueprint-dependencies.commit", "build/blueprint-dependencies.sha256"))
+        diagnostics = self.dependency_step("Keep failed extraction diagnostics")
+        self.assertEqual((diagnostics["if"], diagnostics["continue-on-error"]), ("failure()", "true"))
+        self.assertNotEqual(diagnostics["with"]["name"], upload["with"]["name"])
+        verify = self.step("Verify the shared dependency extraction")
+        for job in ("wiki", "mathlib", "cards"):
+            steps = {step.get("name"): step for step in jobs[job]["steps"]}
+            readback = next(step for step in steps.values() if step.get("with", {}).get("name") == "blueprint-dependencies")
+            self.assertTrue(readback["uses"].startswith("actions/download-artifact@"))
+            self.assertEqual(readback["with"], {"name": "blueprint-dependencies"})
+            self.assertEqual(steps[verify["name"]], verify)
+            self.assertEqual(list(steps).index(verify["name"]), list(steps).index(readback["name"]) + 1)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def git(*args):
+                subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                                *args], cwd=root, check=True, capture_output=True)
+
+            def run(step):
+                return subprocess.run(["bash", "-c", step["run"]], cwd=root, capture_output=True, text=True)
+
+            git("init", "-q")
+            git("commit", "-q", "--allow-empty", "-m", "producer")
+            (root / "build").mkdir()
+            self.assertNotEqual(run(bind).returncode, 0)
+            for name in inputs:
+                (root / name).write_text("" if name.endswith("mathlib-names.txt") else "fixture\n")
+            self.assertEqual(run(bind).returncode, 0)
+            self.assertEqual(run(verify).returncode, 0)
+            (root / inputs[0]).write_text("different\n")
+            self.assertNotEqual(run(verify).returncode, 0)
+            (root / inputs[0]).write_text("fixture\n")
+            (root / inputs[2]).unlink()
+            self.assertNotEqual(run(verify).returncode, 0)
+            (root / inputs[2]).touch()
+            git("commit", "-q", "--allow-empty", "-m", "another commit")
+            self.assertNotEqual(run(verify).returncode, 0)
+
+    def test_renderer_gets_lean_source_locations_without_a_second_build(self):
+        archive = self.dependency_step("Keep the Lean source locations")
+        download = self.step("Fetch the Lean source locations")
+        self.assertEqual(archive["with"]["name"], download["with"]["name"])
+        names = [step.get("name") for step in self.steps]
+        ordered = ["Verify the shared dependency extraction", "Fetch the Lean source locations",
+                   "Restore the Lean source locations", "Render the blueprint"]
+        self.assertEqual(sorted(ordered, key=names.index), ordered)
+        pack = self.dependency_step("Pack the Lean source locations")
+        restore = self.step("Restore the Lean source locations")
+        self.assertIn("--ileans .lake/build/lib/lean", self.step("Render the blueprint")["run"])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            producer, consumer = root / "producer", root / "consumer"
+            locations = ".lake/build/lib/lean/MathlibExt/Example.ilean"
+            compiled = ".lake/build/lib/lean/MathlibExt/Example.olean"
+            (producer / locations).parent.mkdir(parents=True)
+            (producer / locations).write_bytes(b"source positions")
+            (producer / compiled).write_bytes(b"compiled declarations")
+            consumer.mkdir()
+            (producer / "build").mkdir()
+            (consumer / "build").mkdir()
+            env = {**os.environ, "RUNNER_TEMP": str(root), "GITHUB_WORKSPACE": str(producer)}
+            subprocess.run(["bash", "-c", pack["run"]], cwd=producer, env=env, check=True)
+            shutil.copy2(producer / "build/blueprint-ileans.sha256", consumer / "build")
+            env["GITHUB_WORKSPACE"] = str(consumer)
+            subprocess.run(["bash", "-c", restore["run"]], cwd=consumer, env=env, check=True)
+            self.assertEqual((consumer / locations).read_bytes(), b"source positions")
+            self.assertFalse((consumer / compiled).exists())
+            (root / "blueprint-ileans.tar.gz").write_bytes(b"wrong archive")
+            result = subprocess.run(["bash", "-c", restore["run"]], cwd=consumer, env=env, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"FAILED", result.stdout)
 
     def test_the_ready_tasks_are_published_with_the_site_and_kept_on_every_build(self):
         # What the tools own (docs/BLUEPRINT.md): Autoform's task list on the checkout after lean-facts, published
@@ -1203,17 +1299,17 @@ elif "/compare/" in path:
     def test_mathlib_credited_pages_get_their_edges_from_the_same_dump(self):
         # The credited Mathlib names are listed before the dump, which records their uses; the extraction writes the
         # registry beside the unchanged v2 extraction, and lean-facts reads it in both jobs that run it.
-        names = [step.get("name") for step in self.steps]
+        names = [step.get("name") for step in self.workflow["jobs"]["dependencies"]["steps"]]
         listing = "List the Mathlib declarations the wiki credits"
-        self.assertIn("scripts/sync_wiki.py mathlib-names build/mathlib-names.txt", self.step(listing)["run"])
+        self.assertIn("scripts/sync_wiki.py mathlib-names build/mathlib-names.txt", self.dependency_step(listing)["run"])
         self.assertLess(names.index(listing), names.index("Dump declaration dependencies"))
-        dump = " ".join(self.step("Dump declaration dependencies")["run"].replace("\\\n", " ").split())
+        dump = " ".join(self.dependency_step("Dump declaration dependencies")["run"].replace("\\\n", " ").split())
         self.assertIn("dump_v2_dependencies.lean v2-modules.txt build/mathlib-names.txt > v2-dependencies.jsonl", dump)
         self.assertIn("--registry build/mathlib-registry.json --names build/mathlib-names.txt",
-                      self.step("Collapse dependencies onto the wiki articles")["run"])
+                      self.dependency_step("Collapse dependencies onto the wiki articles")["run"])
         facts = "lean-facts build/lean-dependencies.json --registry build/mathlib-registry.json"
         self.assertIn(facts, self.step("Add the Lean-owned facts to the articles")["run"])
-        self.assertIn("build/mathlib-registry.json", self.step("Keep dependency diagnostics")["with"]["path"])
+        self.assertIn("build/mathlib-registry.json", self.dependency_step("Keep the shared dependency extraction")["with"]["path"])
         cards = {step.get("name"): step for step in self.workflow["jobs"]["cards"]["steps"]}
         self.assertIn(facts, cards["Add the Lean-owned facts to the articles"]["run"])
         self.assertIn("--registry build/mathlib-registry.json", cards["Check the cards and derive their edges"]["run"])
@@ -1221,7 +1317,7 @@ elif "/compare/" in path:
         names = [step.get("name") for step in self.steps]
         derive = "Derive the card data the site shows"
         self.assertIn("--registry build/mathlib-registry.json", self.step(derive)["run"])
-        self.assertLess(names.index("Collapse dependencies onto the wiki articles"), names.index(derive))
+        self.assertLess(names.index("Verify the shared dependency extraction"), names.index(derive))
 
     def test_every_build_keeps_its_site_and_only_main_keeps_the_full_site(self):
         # The built site is a one-day artifact of every successful build, which the Mathlib pages job reads; only
@@ -1239,19 +1335,17 @@ elif "/compare/" in path:
     def test_a_site_that_does_not_keep_the_moved_addresses_is_neither_kept_nor_published(self):
         # The card pages hook keeps the move ledger's old addresses or only says why it cannot, and MkDocs builds the
         # site without them. The step after the site's checks fails the job instead, on every build, a pull request's
-        # too, before the site is kept, packed or uploaded: no later step but the diagnostics runs, and neither do the
-        # Mathlib pages or the deployment, which need the job.
+        # too, before the site is kept, packed or uploaded; neither the Mathlib pages nor the deployment runs.
         name = "Check that the site keeps the moved addresses"
         step = self.step(name)
         names = [s.get("name") for s in self.steps]
         self.assertEqual(names.index(name), names.index("Check routes, anchors, and article cards") + 1)
-        self.assertEqual(names.index("Keep dependency diagnostics"), names.index(name) + 1)
         for later in ("Keep the built site", "Pack the site for GitHub Pages", "Check the packed site",
                       "Upload Pages artifact"):
             self.assertLess(names.index(name), names.index(later))
         for key in ("if", "continue-on-error"):
             self.assertNotIn(key, step)
-        for later in self.steps[names.index(name) + 2:]:
+        for later in self.steps[names.index(name) + 1:]:
             for function in ("always()", "failure()", "cancelled()"):
                 self.assertNotIn(function, later.get("if", ""), later["name"])
         for job in ("mathlib-pages", "deploy"):
