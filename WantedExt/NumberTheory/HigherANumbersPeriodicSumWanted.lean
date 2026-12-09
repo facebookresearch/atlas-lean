@@ -25,6 +25,7 @@ public import MathlibExt.NumberTheory.HigherANumbersLatticeCountSums
 public import MathlibExt.NumberTheory.HigherANumbersBasePDigitPeriod
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaEq
 
 /-!
 # Higher `a`-numbers in `ℤ_p`-towers via lattice points
@@ -40,9 +41,11 @@ periods (`basePDigit`, `basePPeriod`, `basePDelay`), the rounding indicator `δ`
 `δ₀`, sums of floors and of `δ`, and the expansion of the higher `a`-numbers. Statements about
 `a^r(X_n)` use the lattice-point expression of Theorem 1 (`higherANumberLatticeCount`). The
 theorem `higherANumberLatticeCount_period_small_d` is proved in
-`MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD`, and
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD`,
 `sum_higherANumberDelta_by_exponent` in
-`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent`.
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent`, and
+`sum_higherANumberDelta_eq` in
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaEq`.
 Statements follow the arXiv text (arXiv:2407.13969v3); Theorem 4 follows the journal version.
 -/
 
@@ -121,25 +124,6 @@ theorem floorSumCorrection_one (p n : ℕ) : floorSumCorrection p 1 n = 0 := by
   have hm : ⌊(p : ℚ) ^ n⌋₊ % 1 = 0 := Nat.mod_one _
   simp [hf, hm]
 
-/-- **The correction term $F_y$ for sums of $\delta_0$.** For natural numbers $p$, $d$ and $e$
-and a rational number $y$, let $\delta_0$ be the variant of the rounding indicator for $p$ and
-$d$, let $\tau_D$ be the denominator in lowest terms of $\tau = (p + 1)/d$ (with $\tau = 0$ when
-$d = 0$), and let $m = \lfloor y p^e \rfloor \bmod \tau_D p$, where $\lfloor y p^e \rfloor$ is
-read as $0$ when $y p^e < 0$. Define
-$$F_y(e) = \sum_{k=1}^{m} \left(\delta_0(k) - \frac12 \left(1 - \frac1p\right)
-\left(1 - \frac1{\tau_D}\right)\right),$$
-with the conventions that $1/0 = 0$ and that reduction modulo $0$ is the identity (both matter
-only when $p = 0$).
-
-In Lemma 9 this is used with $y = x^{-1}$, written $F_{x^{-1}}$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Lemma 9 (`F_{x^{-1}}`). -/
-noncomputable def deltaZeroSumCorrection (p d : ℕ) (y : ℚ) (e : ℕ) : ℚ :=
-  ∑ k ∈ Icc 1 (⌊y * (p : ℚ) ^ e⌋₊ % (tauDen p d * p)),
-    ((higherANumberDeltaZero p d k : ℚ) - 1 / 2 * (1 - 1 / (p : ℚ)) * (1 - 1 / (tauDen p d : ℚ)))
-
 /-- **The correction $F_y$ vanishes at $y = 0$.** For all natural numbers $p$, $d$ and $e$, the
 correction $F_y(e)$ of Lemma 9, taken at $y = 0$, is $0$.
 
@@ -191,29 +175,6 @@ public theorem_wanted sum_floor_difference (p d : ℕ) [Fact p.Prime] (hd : d �
         1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) * (1 - 1 / (tauDen p d : ℚ)) *
           (p : ℚ) ^ n +
         (floorSumCorrection p (towerTau p d) n - floorSumCorrection p (towerGamma p d r) n)
-
-/-- **Sum of $\delta$ up to $\lfloor p^n/x \rfloor$.** Let $p$ be a prime and $d$ a divisor of
-$p - 1$; let $\delta$ be the rounding indicator, $\tau_D$ the denominator of $\tau = (p + 1)/d$
-in lowest terms, and $F_y(e)$ the $\delta_0$ correction sum of Lemma 9. For every rational
-$x \ge 1$ and every natural number $n$,
-$$\sum_{i=1}^{\lfloor p^n/x \rfloor} \delta(i) =
-\frac{1}{2} \left(1 - \frac{1}{\tau_D}\right) \left(p^n - \frac{1}{p}\right) x^{-1} -
-\frac{1}{2} \left(1 - \frac{1}{p}\right) \left(1 - \frac{1}{\tau_D}\right)
-\sum_{e=0}^{n} \left(x^{-1} p^e - \lfloor x^{-1} p^e \rfloor\right) +
-\sum_{e=0}^{n} F_{x^{-1}}(e).$$
-
-The paper's positivity of $n$ is dropped (the identity holds at $n = 0$).
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Corollary 4 (`integers-2026-A78-cor-4`). -/
-public theorem_wanted sum_higherANumberDelta_eq (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
-    {x : ℚ} (hx : 1 ≤ x) (n : ℕ) :
-    ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / x⌋₊, (higherANumberDelta p d i : ℚ) =
-      1 / 2 * (1 - 1 / (tauDen p d : ℚ)) * ((p : ℚ) ^ n - 1 / p) * x⁻¹ -
-        1 / 2 * (1 - 1 / (p : ℚ)) * (1 - 1 / (tauDen p d : ℚ)) *
-          ∑ e ∈ range (n + 1), Int.fract (x⁻¹ * (p : ℚ) ^ e) +
-        ∑ e ∈ range (n + 1), deltaZeroSumCorrection p d x⁻¹ e
 
 /-- **Eventual periodicity of the $\delta$ sums.** Let $p$ be a prime and $d$ a divisor of
 $p - 1$; let $\delta$ be the rounding indicator, $\tau_D$ the denominator of $\tau = (p + 1)/d$

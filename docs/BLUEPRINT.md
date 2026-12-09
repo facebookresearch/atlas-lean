@@ -67,6 +67,26 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   unsatisfiable, mis-specified or private, the page states the source's
   mathematics and holds the declaration back, as
   [Maintaining articles](#maintaining-articles) describes.
+- **Keep a linked page to its declaration.** A linked page's statement states
+  exactly what its declaration states, and a page links a declaration only when
+  the declaration states the page's main result: never move a main result into
+  the Remarks to fit a link; leave the page planned, or unlink it
+  ([Maintaining articles](#maintaining-articles)). What the page's sources claim
+  beyond it stays on the page, in a paragraph under `## Remarks` that opens
+  "The source's claims beyond the statement above." The paragraph only quotes:
+  each claim verbatim and credited to its source with a locator, and, when no
+  source that makes it settles it (Rest on settled sources, below), followed by
+  a note saying so, such as "The source is an unrefereed preprint."; it states
+  nothing of the page's own and is no `## Expansion`. Where another page states
+  a claim through its own declaration, link that page rather than quoting the
+  claim. Any other clause, one that the declaration does not state and no source
+  claims, such as a derivation or a counterexample, goes in the issue or pull
+  request description, not on the page. This holds for a statement a pull
+  request writes or changes; it does not sweep pages already on `main`. A page
+  the sync writes takes its declaration's docstring as its statement, so such a
+  docstring makes no mathematical claim beyond its declaration either. A Lean
+  pull request that restates a linked declaration fixes its page so
+  ([Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)).
 - **Be unambiguous.** A planned page, one with no Lean link (a held page
   included), states its result precisely enough that a reader knows exactly
   which statement is meant, and cites the source it follows. It is reviewed
@@ -80,16 +100,38 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   as established; a survey or lecture notes, published or not, settles what it
   presents as established; neither settles a statement whose only proof or
   definition is in other unrefereed work. A specification cited at a fixed
-  version settles what it specifies. Other unrefereed work (a preprint,
-  report, draft, manuscript, submission under review, online answer, blog post
-  or talk), an open wiki such as Wikipedia or nLab, and a problem list such as
-  the Kourovka Notebook settle nothing, at any version, though a page may cite
-  them beside a settling source; no other source settles a statement either.
+  version settles what it specifies. A complete, checked Lean proof settles
+  what it proves, refereed or not: it has no `sorry` and uses no axioms beyond
+  the standard `propext`, `Classical.choice` and `Quot.sound`. For a proof in
+  this repository, that check is the axiom check of the required build; a proof
+  elsewhere counts only when it is in a public library cited at a fixed
+  version, with a documented check, a comparator or kernel check, that the
+  proof proves a named Lean statement, such as Mathlib's `RiemannHypothesis`.
+  Either way, such a proof settles exactly the statement it proves: when its
+  Lean form is narrower than the page's statement, such as a special case or a
+  restricted class, the page says that the statement is solved in that form
+  only, and a refutation likewise settles only the form it refutes; when that
+  form is a special case of the page's statement, the statement's refutation is
+  a consequence (below). When the Lean statement proved differs in form from
+  the page's statement or from the library's Lean statement of it, such as a
+  `WantedExt` target against Mathlib's `RiemannHypothesis`, the page says which
+  statement was proved, unless the two are shown equivalent in Lean or by a
+  settling source. Other unrefereed work (a preprint, report, draft,
+  manuscript, submission under review, online answer, blog post or talk), an
+  open wiki such as Wikipedia or nLab, and a problem list such as the Kourovka
+  Notebook settle nothing, at any version, though a page may cite them beside a
+  settling source; no other source settles a statement either. A consequence of
+  a settled statement is settled only by a source that settles the implication,
+  as above, or by a complete, checked Lean proof of its own.
   One exception: a page that states a conjecture or open question as such is
   settled by the source that poses it, a problem list included; a page that
-  states its resolution needs a source that settles the resolution. Leave a
-  new planned page whose statement is not settled out of the pull request
-  until it is; the pull request that later adds it cites the settling sources.
+  states its resolution needs a source that settles the resolution. A status
+  line on a page is dated, says how the result is known and cites its sources
+  at fixed versions, so it stays true as the library changes (Prose is
+  timeless); a quote that calls a question open may stay as dated history, and
+  so may a neutral title. Leave a new planned page whose statement is not
+  settled out of the pull request until it is; the pull request that later adds
+  it cites the settling sources.
   Any clause whose mathematics a pull request adds or changes on a planned
   page rests on a settling source; leave out any that none supports. This rule
   does not sweep pages already on `main`: a clause whose mathematics a pull
@@ -100,6 +142,8 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   articles](#maintaining-articles)). Any other clause that the pull request
   adds or changes on a page already on `main` rests on a settling source. A
   reviewer may open a page-problem issue for an unsettled clause in either.
+  A pull request already approved is not reopened for a status update: the
+  update to its pages comes in a follow-up pull request.
   The rule covers statement pages with no Lean link, held pages included;
   folder pages are outside it, and a card's folder page follows
   [cards.md](cards.md).
@@ -148,7 +192,8 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   the page ([Maintaining articles](#maintaining-articles)).
 - **Prose is timeless.** Don't describe the library's state ("the Lean proof",
   "not formalized yet"): it goes stale as the Lean changes, and the site shows
-  status already.
+  status already. A dated status line that says how a result is known, with its
+  sources at fixed versions (Rest on settled sources), is not such prose.
 - **`## Informally uses` records the source's proof, not readiness.** It lists
   only results the cited proof uses but the Lean need not; what the statement
   needs goes in the prose, and one the Lean also uses is redundant, not a
@@ -386,7 +431,8 @@ python -m unittest \
   scripts.test_blueprint_workflow \
   scripts.test_blueprint_taxonomy \
   scripts.test_card_pages \
-  scripts.test_cards
+  scripts.test_cards \
+  scripts.test_check_pages
 ```
 
 Render from a dedicated checkout that excludes `v1/` and `Atlas/`, as the
@@ -443,6 +489,112 @@ publishing a partial graph. The ordinary repository CI remains the authority
 for the libraries' build and trust-policy checks; it also imports the same modules
 together (`scripts/check_declaration_collisions.sh`), so a pull request that adds a
 colliding declaration fails there.
+
+### Checking a pull request's pages
+
+`scripts/check_pages.py` checks, in seconds to a few minutes, what a change does
+to the pages, annotation rows, move-ledger fragments and linked Lean declarations
+it touches, without the Lean build or the site that the wiki job needs. It reads
+both commits from Git's objects only and runs nothing of them, and it reports
+only what the change introduces: a problem the base already had is left out. On
+your branch, once your work is committed (it reads commits, not the working
+tree), with the Python environment above:
+
+```sh
+python3 scripts/check_pages.py --base "$(git merge-base origin/main HEAD)"
+```
+
+A reviewer checks a pull request from an up-to-date checkout of `main`, whose
+scripts run, over the pull request's merge commit, whose first parent is the
+base it merges into:
+
+```sh
+git fetch https://github.com/facebookresearch/atlas-lean.git "pull/<number>/merge"
+python3 scripts/check_pages.py --base FETCH_HEAD^1 --head FETCH_HEAD
+```
+
+`--files PATH...` (or `--files -`, one path a line on standard input) keeps only
+the changed paths listed and the findings about them, for a branch that changes
+many pages in one go. `--report FILE` writes the findings as JSON. It prints the
+first 100 findings, errors first, then how many pages, rows, ledger rows and Lean
+modules it checked and how long it took, and exits 1 on an error and 2 when it
+cannot run.
+
+Errors are what the site's build fails on or publishes broken, or what stops the
+next graph-sync batch, on the pages and rows the change touches:
+
+- a page Autoform's check of what the site may publish refuses, so the site
+  shows it as typed; a page that is a symbolic link, or in a folder that is one;
+- a math delimiter that does not pair;
+- a link on a changed page, as the site renders it, to a file the head lacks,
+  through a symbolic link, or to an anchor its target does not have;
+- a page left as it was that links to a page the change deletes or moves, or to
+  a heading it removes, as a folder page that still lists a deleted page does;
+- a `blueprint/links/_defaults.json` that Autoform cannot use, or that sets
+  `kind` or `status`;
+- a links line that is no JSON object, or no strict JSON (a key given twice,
+  `NaN`); a row with `kind` or `status`; an id that is missing, malformed or on
+  two rows; a page with no row or with two, or whose id changes; a row of a
+  removed page left behind, or about no one page; two rows crediting one
+  declaration, or a row holding back a declaration another row credits;
+- an article id that disappears without a row of a new move-ledger fragment
+  retiring it, as when a plain folder is emptied and its folder page goes with
+  no ledger row leaving an address below it;
+- the move ledger as `check the graph` checks it, each chain of moves against
+  the head's tree, and every change of address or id since the base reconciled
+  with the new fragments' rows, as the card check does (`an article keeps its
+  id`);
+- a Lean declaration the change removes or renames that a row still credits,
+  holds back (`held`) or lists among its `duplicates`: no required check
+  catches the last two, and they stop every graph-sync batch;
+- a changed path with a `..`, `.` or empty part, which no checkout writes.
+
+Warnings:
+
+- a page or folder the change adds that its folder page does not list;
+- a new folder whose name is longer than 48 characters or not ASCII, or is its
+  title's slug but for `generate_wiki.slugify`'s cut at 48 characters or the
+  letters it drops that are not ASCII;
+- a card the change touches whose folder breaks the
+  [card rules](cards.md#a-card-is-a-folder) that need no build;
+- an emptied folder whose folder page goes while a ledger row leaves an address
+  below it: the card check then needs the site to keep a route for it;
+- a `_defaults.json` that differs from the checkout's;
+- a math span on a changed page that opens or closes on a space;
+- a docstring the change adds or edits whose page the next graph-sync batch
+  would write with such a span or delimiter;
+- "linked page not updated": a page whose declaration's statement or docstring
+  the change edits while it leaves the page as it was. Check that the page
+  still states what the declaration states; if not, fix it as
+  [Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
+  says. A definition's, a structure's, a class's or an inductive type's
+  statement is its value, fields or constructors too, but for the proofs in
+  them (a definition's value that a tactic block builds is no proof), and names
+  are compared up to their namespaces;
+- a page over 250 KB, or with a paragraph longer than 20,000 characters or with
+  more than 3,000 links, which it does not read, and such a page left as it was
+  that may link to what the change removes.
+
+Run it in a clone that has the blobs of both commits. It never fetches a
+missing object: it refuses a partial clone (`git clone --filter=blob:none`)
+before reading anything, whatever git's version, and exits 2, saying it needs
+such a clone.
+
+It does not replace the site's build: what needs the compiled Lean (dependencies,
+`lean-facts`, the strict card check against the extraction, `autoform check`) and
+the rendered site as a whole stay that build's and `check the graph`'s. It reads
+rows with the checkout's annotation reader and renders with the checkout's
+`mkdocs.yml`, so run it from `main`.
+
+The advisory `graph sync` job runs it on every pull request and merge group, in
+a step after its sync check, against the commit that check compares with: a
+pull request's merge commit against its first parent, a merge group against the
+queue's base. The step only reports, and cannot fail the job: its findings go to
+the job's summary, and its report to the `graph-sync` artifact, as
+`check-pages.json` and `check-pages.txt`. It runs the change's own copy of the
+check, so on a pull request that edits `scripts/check_pages.py` or a script it
+imports, a reviewer runs `main`'s copy over the merge commit, as above, rather
+than reading the job's result.
 
 ## The Mathlib layer
 
@@ -516,11 +668,12 @@ A Lean pull request runs no sync: the next
 [graph-sync batch](#graph-sync-batches) runs it over all the Lean merged since
 the last batch, and so writes what each Lean pull request's own run would
 ([Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
-It makes only the edits the errors below ask for. A graph pull request that
-changes the Lean, such as an expansion that adds wanted statements, runs the
-sync scoped to its own changes, from the commit its branch starts at on the
-branch it targets (here `main`, with `origin` this repository), and commits
-what it writes:
+It makes only the edits the errors below ask for, and fixes by hand each linked
+page whose declaration it restates ([Writing pages](#writing-pages)). A graph
+pull request that changes the Lean, such as an expansion that adds wanted
+statements, runs the sync scoped to its own changes, from the commit its branch
+starts at on the branch it targets (here `main`, with `origin` this repository),
+and commits what it writes:
 
 ```sh
 python scripts/sync_wiki.py declarations --base "$(git merge-base origin/main HEAD)"
@@ -572,11 +725,11 @@ first, since a commit may take either. `--report FILE` also writes the findings
 as JSON. The `graph
 sync` check runs it on every pull request and merge group, and only reports for
 now ([GitHub Actions and publication](#github-actions-and-publication)). Of a
-Lean pull request, whose wiki changes are at most edits to links files, and of
-a merge group, it asks only for what the errors above name: their missing
-pages, digests and part lists are the next batch's. It still lists the pages
-whose declaration's docstring changed, for the pull request's reviewer to
-check.
+Lean pull request, whose wiki changes are at most edits to links files and to
+existing pages, and of a merge group, it asks only for what the errors above
+name: their missing pages, digests and part lists are the next batch's. It still
+lists the pages whose declaration's docstring changed, for the pull request's
+reviewer to check.
 
 After an upstream merge, a maintainer runs the sync over the whole project:
 
@@ -890,11 +1043,26 @@ batch left read the hold list from these trailers alone, and `verify` refuses a
 batch whose trailers are not exactly the pages its link plan then holds. An id
 on the list that no such line names, or that names no planned page, changes
 nothing: with none held, the commit, its message and the description are as
-without `--held`. Every batch trailer, base, through, release or held, is read
-from the commit's trailer block, its last paragraph, as git reads it: a line
-that looks like a trailer anywhere else in the message is prose, and a block
-with a `Graph-sync-` key in any other spelling than `make`'s, which git reads
-in any case, holds no trailer.
+without `--held`. Every batch trailer, base, through, release, held or
+withheld, is read from the commit's trailer block, its last paragraph, as git
+reads it: a line that looks like a trailer anywhere else in the message is
+prose, and a block with a `Graph-sync-` key in any other spelling than
+`make`'s, which git reads in any case, holds no trailer.
+
+**Withheld declarations.** `make --withhold FILE` gives some declarations no
+page by request, when their page cannot be written well yet: one Lean
+declaration name a line, maybe followed by a `#` comment, with blank lines and
+`#` comments between. The scoped sync withholds each, as it withholds the
+candidates of a page left for an editor. `make` refuses a name that is no
+declaration on the commit the batch is made on, that the batch withholds for a
+planned page already, that the file names twice, that a `--release` gives a
+page, or that the batch would give no new page anyway: one a page stands for, or
+that is not documented. The commit records each in a `Graph-sync-withheld:`
+trailer, sorted by name, and the description names them; `verify`, of the
+batch or of a refresh of it, reads them from these trailers alone and takes no
+file, and a trailing merge copies them with the batch's other trailers. A batch
+made later with `--base` set to this one's base gives them their pages once
+nothing withholds them, as for the candidates of a page left for an editor.
 
 The held file lists the planned pages on the project's hold lists: every page
 id named in the hold sections of the descriptions of pull requests #10721,
@@ -1044,13 +1212,15 @@ declaration may be credited twice once the split merges. A release that does not
 match is a finding: close the batch, and make it again with the release
 corrected.
 
-A batch is never updated but by a refresh. When `verify`, run from an
-up-to-date `main`, fails, or when the merge queue removes the batch, close it
-and make the next one from a fresh `main`: the next batch starts where the last
-merged one ended, so a closed batch loses nothing. Never merge `main` into a
-batch any other way: `verify` refuses anything but one commit on the commit it
-names, or a refresh of it. If a merged batch is reverted, make the next one with
-`--base` set to the reverted batch's base.
+A batch is never updated but by a refresh, or by trailing merges of `main` as
+below. When `verify`, run from an up-to-date `main`, fails, or when the merge
+queue removes the batch, close it and make the next one from a fresh `main`:
+the next batch starts where the last merged one ended, so a closed batch loses
+nothing. Never merge `main` into a batch any other way: `verify` refuses
+anything but one commit on the commit it names, or a refresh of it, and a
+trailing merge is checked before it lands as its paragraph below says. If a
+merged batch is reverted, make the next one with `--base` set to the reverted
+batch's base.
 
 **Refreshing a batch.** A batch writes thousands of lines of
 `scripts/wiki-sync.json`, one a declaration, and of placements in
@@ -1113,6 +1283,87 @@ author and committer are whoever runs `refresh`, as for `make`. The comment that
 `--keys-file` writes goes with the push. The push dismisses the approvals: the
 code owner approves the new head once its reviewer has run `verify` on it and
 read the digests and placements taken from `main`.
+
+**Trailing merges.** A batch's pull request may also trail `main`, brought up
+to date by hand: each trailing merge merges a commit of `main`'s first-parent
+history, later than the one before, into the pull request's head, the batch or
+the trailing merge before, never a refresh. The first line of its message is
+`Merge main at <12 hex> into the graph-sync batch <12 hex>`, the first digits
+of that commit of `main` and of the batch, and its message ends with the batch
+commit's `Graph-sync-` trailers, copied byte for byte, so that the batch still
+ends at its own `Graph-sync-through:` commit. Every file git merges cleanly
+stays exactly as git merges it, mode included. Only folder pages, links files,
+`scripts/taxonomy.json` and `scripts/wiki-sync.json` may be resolved by hand,
+each with its parents' mode, as the exact three-way merge of the two sides from
+their merge base: the two JSON files byte for byte as `refresh` writes them,
+the digests key by key and the placements placement by placement; the links
+rows by article id, every raw line exactly as many times as the merge gives it,
+in any order; and a folder page's entries, its non-blank lines, likewise
+counted, as the merge base's, with what either side added and without what
+either removed, in the order each side gives them. An article id, a key or an
+entry that the two sides changed differently, or that one removed while the
+other changed it, is a real conflict, which no trailing merge resolves. A
+folder page whose entries one side reorders cannot keep both sides' orders, so
+no trailing merge resolves it either: make a new batch then. A batch merged
+through such a chain counts as merged: `base`, `make` and `verify` re-check each
+trailing merge from git alone, and stop, naming its merge, on a merged head
+whose first line is a trailing merge's subject but that fails that check, and
+on one whose message carries `Graph-sync-` trailers but that is no batch,
+refresh or trailing merge, until `scripts/graph-batch-resolved.txt` lists that
+merge, as for a refresh. A batch's pull request lands with a merge commit, as
+the merge queue lands it, never squashed or rebased: the tools read a pull
+request's head as the second parent of the merge that landed it.
+
+Before a trailing head lands, as batch 6's did, it gets the check `base` runs on
+a landed chain, on its landing simulated: `git merge-tree --write-tree
+origin/main <head>`, then `git commit-tree <tree> -p origin/main -p <head> -m
+'Merge pull request #N from …'`, then `python3 scripts/graph_batch.py base <that
+commit>`, which re-checks each trailing merge exactly three-way against its two
+parents and must print the batch, not the one before it. `git merge-tree` must
+merge cleanly (exit 0): if it does not, add a trailing merge of that `main` or
+make a new batch. Re-run the check whenever `main` moves before the head lands.
+A code owner then certifies the head before it lands. `verify` refuses a
+trailing head, as it is no refresh, so an unchecked trailing head cannot pass as
+one.
+
+**Merged-PR lists.** `make` and `verify` find the pull requests a batch's range
+merged, whose descriptions give `Place:` lines and `Graph:` claims, from the
+merge queue's merges on `main`'s first-parent history, `Merge pull request #N
+from …`. A `main` that merges some pull requests otherwise, as a squash of one
+parent or within a merge of integrated trees, needs `--merged merged.json`
+with both commands: a list of every pull request the range merged, each with
+its number, its commit, whose change from its first parent is the pull
+request's own, and its kind, oldest first, for the commit the batch is made
+on. A `merge` is a merge queue's merge; a `fix-merge` is one whose second
+parent is a review fix, a commit of one parent, the pull request's head, whose
+message starts `review fixes applied by atlas reviewers:`, so that the merge
+brings the pull request with the fix; a `squash` or a `fix-squash` is a commit
+of one parent whose first line is `Squashes #N at <commit>`, or `Merge pull
+request #N from …`, for its number. A pull request merged twice is listed
+twice.
+`python3 scripts/merged_list.py <base> <head>` writes the list from git's
+history alone, so that a reviewer can regenerate it and compare: the merges and
+squashes on the first-parent history, a `Merge branch …` merge giving nothing,
+and for any other merge there, a merge of integrated trees, those on its second
+parent's own first-parent line after its first parent, by the same rules; a
+merge of trees on such a line, which `main`'s history since batch 1's base
+(42d1c776) does not hold, stops it.
+Both commands take the same entries from git and refuse a list that is not
+exactly them, by number, commit and kind, a `fix-squash` standing for a squash
+as git cannot tell the two apart; they also refuse one that names a commit
+outside the range or twice, a `merge` or `fix-merge` that is not that pull
+request's merge, a `fix-merge` whose second parent is no review fix, a squash
+that is not that pull request's, or that lists a commit after one of its
+descendants. `verify`
+must be given the list `make` took, and both then read every description from
+`--bodies`: it must give an entry for every pull request the range merged, and
+the rendering (`html`) of every description it does not withhold. An entry
+whose `author_route` marks its description withheld has an empty body, and
+that pull request's `Place:` and `Graph:` lines count for nothing, which the
+batch's notes say. A batch's own pull request lands as a plain merge queue's
+merge whose second parent is its head, never as a fix-merge, a squash or within
+a merge of trees: the tools take the second parents of those merges for the
+heads that may be batches, and one landed otherwise is not seen.
 
 ### Mathlib-credited pages
 
@@ -1354,11 +1605,11 @@ sources only, with no Lean build, and takes a few minutes. It only reports for
 now: the check's step cannot fail the job, which is not a required check. The
 verdict, the command that fixes it and whether the PR's wiki changes are only
 the sync's go to the job summary and the `graph-sync` artifact. A PR that
-changes Lean and no graph file but links files, and a merge group, are held only to the
-check's errors: the links and markers their Lean leaves behind, which the
-summary lists alone. With none, the job says that the next graph-sync batch
-writes their pages, asks for no sync, and lists the pages whose declaration's
-docstring changed, to check.
+changes Lean and, of the graph files, only links files and existing pages, and a
+merge group, are held only to the check's errors: the links and markers their
+Lean leaves behind, which the summary lists alone. With none, the job says that
+the next graph-sync batch writes their pages, asks for no sync, and lists the
+pages whose declaration's docstring changed, to check.
 
 Publication is disabled until a repository maintainer:
 
@@ -1403,10 +1654,14 @@ copy's `dependencies/index.json`, each `data_url` that names such a file names
 its stored copy, `FILE.gz`, which the script answers the same way, and
 `dependencies/wiki-links.json` gives that index's SHA-256 as `index_sha256`,
 as the explorer requires; the `blueprint-site` artifact keeps both as built.
-The map's `index.json` and every other file are published as built: the pages
-that run the explorer preload the map's `index.json`; pages link to
-`dependencies/index.json` for download; and tools outside the site read
-`tasks.json` and `publication.json`.
+Autoform's manifest of the render, `publication.json`, which nothing in the
+site reads, is stored the same way, as `publication.json.gz` with nothing at
+its address: on GitHub Pages it is published at `publication.json.gz`, not at
+`publication.json`, while the `blueprint-site` and `blueprint-site-full`
+artifacts keep it plain. The map's `index.json` and every other file are
+published as built: the pages that run the explorer preload the map's
+`index.json`; pages link to `dependencies/index.json` for download; and tools
+outside the site read `tasks.json`.
 
 ```sh
 python scripts/pack_pages_site.py pack site-full site-pages
@@ -1417,18 +1672,18 @@ python scripts/pack_pages_site.py check site-full site-pages
 come back from it byte for byte, as its copy, by inflating its stored
 copy, by removing the script tag `pack` added or by undoing the changes
 to `data_url` and `index_sha256` above, each small page to be the one
-`pack` writes, each stored data file to have no plain copy and no page to
-link to, preload or load it, each `data_url` that names one to name its
-stored copy, and the copy to have no other file. The wiki job packs and
-checks its site before uploading it; the Mathlib pages job does the same with
-the full site, on pull requests too. On the full site of 27 November 2026
-(39,342 files, 3,044,837,982 bytes), the 20,215 pages under `mathlib/` and
-`roadmap/` go from 2,449,502,501 bytes to 297,650,911 bytes with their small
-pages, and the map's 258 data files from 356,448,636 bytes to 30,076,853 bytes:
-a copy of 566,619,937 bytes in 59,558 files, whose Pages archive has 635,176,960
-bytes, against 961,556,480 bytes with the pages alone stored gzipped. The wiki
-job's site of that day (28,954 files, 1,705,855,924 bytes) packs into
-423,294,011 bytes, a Pages archive of 472,862,720 bytes.
+`pack` writes, each stored data file and `publication.json` to have no plain
+copy and no page to link to, preload or load it, each `data_url` that names a
+stored data file to name its stored copy, and the copy to have no other file.
+The wiki job packs and checks its site before uploading it; the Mathlib pages
+job does the same with the full site, on pull requests too. On the full site of
+27 November 2026 (39,342 files, 3,044,837,982 bytes), the 20,215 pages under
+`mathlib/` and `roadmap/` go from 2,449,502,501 bytes to 297,650,911 bytes with
+their small pages, and the map's 258 data files from 356,448,636 bytes to
+30,076,853 bytes: a copy of 566,619,937 bytes in 59,558 files, whose Pages
+archive has 635,176,960 bytes, against 961,556,480 bytes with the pages alone
+stored gzipped. The wiki job's site of that day (28,954 files, 1,705,855,924
+bytes) packs into 423,294,011 bytes, a Pages archive of 472,862,720 bytes.
 
 On GitHub Pages, these pages and the map need JavaScript and a browser with
 `DecompressionStream`, which every major browser has had since 2023, to open.

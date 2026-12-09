@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NonLocalFormationsLocalProductKourovka9Problem58Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "605d83387788a5fe4f99a7220941cea7ad8be3ca0d05f77aa1a9a1e5e5720110", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d8e484dbfe10c19b61013e5fcb9e04adf17003855f1e34af014a236e98186c5e"}
+  ]
+}

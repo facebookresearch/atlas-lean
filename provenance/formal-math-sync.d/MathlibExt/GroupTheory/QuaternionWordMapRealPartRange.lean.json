@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/QuaternionWordMapRealPartRange.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "98d379efd8519de33696811b5b8fb67f10105eff6b4f65d073c32d271ae52a62", "rationale": "Moved from WantedExt/GroupTheory/WordMapTraceRangeKourovka16Problem69Wanted.lean when the quaternion real-part statement was proved, with the same declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

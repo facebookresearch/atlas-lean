@@ -26,8 +26,9 @@ namespace MathlibExt.GroupTheory.DPiNormalSubgroupKourovka13Problem33Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.33 (F.
-Gross; V. D. Mazurov). UnsolvedMath record UM-00700951 (`KOU-13.33`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Gross; V. D. Mazurov). UnsolvedMath record UM-00700951 (`KOU-13.33`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 A Hall `π`-subgroup has order a `π`-number and index a `π'`-number. `D_π` (Archive 3.62): Hall
 `π`-subgroups exist, any two are conjugate, and every `π`-subgroup lies in one. `π` is an arbitrary

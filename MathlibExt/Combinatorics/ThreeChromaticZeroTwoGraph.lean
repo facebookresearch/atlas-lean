@@ -22,7 +22,8 @@ open scoped BigOperators
 
 namespace MathlibExt.Combinatorics.ThreeChromaticZeroTwoGraphWanted
 
-/-! UnsolvedMath record `OPG-562`.
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-562`), CC BY 4.0.
 
 The problem-page discussion notes that infinite three-chromatic `(0,2)`-graphs
 are easy to construct; the open question concerns finite graphs, represented

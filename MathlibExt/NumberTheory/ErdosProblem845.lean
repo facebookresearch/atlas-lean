@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `FormalConjectures/ErdosProblems/845.lean` (Formal Conjectures), for the conjecture statement.
-Copyright The Formal Conjectures Authors.
+Copyright 2025 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors
 -/

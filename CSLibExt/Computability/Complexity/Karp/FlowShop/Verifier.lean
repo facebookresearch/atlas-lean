@@ -383,43 +383,38 @@ private theorem comparison_run (q : Fin 3) (a b c ar br cr : List Bool) (v : Boo
 termination_by a.length + b.length + c.length
 decreasing_by exact tail_measure a b c h
 
+/-- If `prog self = moveB src dst some id self next` with `src ≠ dst`, `S src = xs.reverse` and
+`S dst = []`, then from state `v` the run takes exactly `xs.length + 1` steps from `self` with
+stacks `S` to `next` with stacks `T`, for some final state `v'`, whenever `T` is pointwise `S` with
+`src` emptied and `dst` set to `xs`. -/
+private theorem restore_one {self next : Lab} {src dst : K}
+    (hM : prog self = moveB src dst some id self next) (hne : src ≠ dst)
+    (xs : List Bool) (v : Bool) (S T : K → List Bool) (hs : S src = xs.reverse) (hd : S dst = [])
+    (hT : ∀ k, T k = update (update S src []) dst xs k) :
+    ∃ v', Run prog (xs.length + 1) ⟨some self, v, S⟩ ⟨some next, v', T⟩ := by
+  obtain ⟨v', S', h, hs₁, hs₂, hs₃⟩ := moveB_run (M := prog) (d := some) (g := id) hM hne
+    xs.reverse xs.reverse [] v S (by simp [hs]) (by simp [IsBitBlock]) (by simp [EndsBitBlock])
+  have he : S' = T := by
+    rw [funext hT, Function.eq_update_iff]
+    refine ⟨by simpa [hd] using hs₂, fun k hkd => ?_⟩
+    rcases eq_or_ne k src with rfl | hks
+    · simpa using hs₁
+    · simpa [hks] using hs₃ k hks hkd
+  exact ⟨v', by simpa only [he, List.length_reverse] using h⟩
+
 private theorem restore_run (a b c : List Bool) (v : Bool) (res : Bool) :
     ∃ v', Run prog (a.length + b.length + c.length + 3)
       ⟨some (.restoreA res), v, st [] [] [] a.reverse b.reverse c.reverse⟩
       ⟨some (.done res), v', st a b c [] [] []⟩ := by
-  obtain ⟨v₁, u₁, h₁, ha₁, ha₂, ha₃⟩ := moveB_run (M := prog)
-    (self := .restoreA res) (next := .restoreB res) (a := .ar) (b := .a) (d := some) (g := id)
-    rfl (by decide) a.reverse a.reverse [] v (st [] [] [] a.reverse b.reverse c.reverse)
-    (by simp [st]) (by simp [IsBitBlock]) (by simp [EndsBitBlock])
-  have he₁ : u₁ = st a [] [] [] b.reverse c.reverse := by
-    funext k
-    cases k
-    case a => simpa [st] using ha₂
-    case ar => exact ha₁
-    all_goals exact ha₃ _ (by decide) (by decide)
-  rw [he₁, List.length_reverse] at h₁
-  obtain ⟨v₂, u₂, h₂, hb₁, hb₂, hb₃⟩ := moveB_run (M := prog)
-    (self := .restoreB res) (next := .restoreC res) (a := .br) (b := .b) (d := some) (g := id)
-    rfl (by decide) b.reverse b.reverse [] v₁ (st a [] [] [] b.reverse c.reverse)
-    (by simp [st]) (by simp [IsBitBlock]) (by simp [EndsBitBlock])
-  have he₂ : u₂ = st a b [] [] [] c.reverse := by
-    funext k
-    cases k
-    case b => simpa [st] using hb₂
-    case br => exact hb₁
-    all_goals exact hb₃ _ (by decide) (by decide)
-  rw [he₂, List.length_reverse] at h₂
-  obtain ⟨v₃, u₃, h₃, hc₁, hc₂, hc₃⟩ := moveB_run (M := prog)
-    (self := .restoreC res) (next := .done res) (a := .cr) (b := .c) (d := some) (g := id)
-    rfl (by decide) c.reverse c.reverse [] v₂ (st a b [] [] [] c.reverse)
-    (by simp [st]) (by simp [IsBitBlock]) (by simp [EndsBitBlock])
-  have he₃ : u₃ = st a b c [] [] [] := by
-    funext k
-    cases k
-    case c => simpa [st] using hc₂
-    case cr => exact hc₁
-    all_goals exact hc₃ _ (by decide) (by decide)
-  rw [he₃, List.length_reverse] at h₃
+  obtain ⟨v₁, h₁⟩ := restore_one (self := .restoreA res) (next := .restoreB res) (src := .ar)
+    (dst := .a) rfl (by decide) a v (st [] [] [] a.reverse b.reverse c.reverse)
+    (st a [] [] [] b.reverse c.reverse) rfl rfl (fun k => by cases k <;> rfl)
+  obtain ⟨v₂, h₂⟩ := restore_one (self := .restoreB res) (next := .restoreC res) (src := .br)
+    (dst := .b) rfl (by decide) b v₁ (st a [] [] [] b.reverse c.reverse)
+    (st a b [] [] [] c.reverse) rfl rfl (fun k => by cases k <;> rfl)
+  obtain ⟨v₃, h₃⟩ := restore_one (self := .restoreC res) (next := .done res) (src := .cr)
+    (dst := .c) rfl (by decide) c v₂ (st a b [] [] [] c.reverse)
+    (st a b c [] [] []) rfl rfl (fun k => by cases k <;> rfl)
   exact ⟨v₃, ((h₁.trans h₂).trans h₃).of_eq (by omega)⟩
 
 private theorem run (a b c : ℕ) (v : Bool) :

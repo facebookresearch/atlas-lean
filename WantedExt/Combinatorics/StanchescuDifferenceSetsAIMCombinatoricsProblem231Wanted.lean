@@ -35,7 +35,7 @@ open scoped Pointwise
 Source: Problems presented at the workshop on recent trends in additive combinatorics, collected by
 E. Croot and V. F. Lev, AIM workshop problem list, Problem 2.6 (Y. Stanchescu),
 https://aimath.org/WWN/additivecomb/additivecomb.pdf. UnsolvedMath record UM-20001106
-(`AIM-COMBINATORICS-0231`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-COMBINATORICS-0231`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "Not contained in a hyperplane" is read as affinely spanning: no nonzero real linear functional is
 constant on `A`. The target is Stanchescu's conjectured bound for sufficiently large `A`, in the

@@ -31,7 +31,8 @@ The theorem `groupNotOuterAutOfMetabelian_refuted` gives a realization for every
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.26 (R.
-Göbel). UnsolvedMath record UM-00700719 (`KOU-11.26`), dataset ulamai/UnsolvedMath v1.8.0.
+Göbel). UnsolvedMath record UM-00700719 (`KOU-11.26`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `Out(M) ≅ G` is stated without forming the quotient: some surjective homomorphism `Aut(M) → G` has
 kernel the inner automorphism group (the range of `MulAut.conj`). Metabelian is `derivedSeries M 2 =

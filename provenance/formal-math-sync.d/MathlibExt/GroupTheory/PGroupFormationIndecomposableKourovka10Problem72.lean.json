@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PGroupFormationIndecomposableKourovka10Problem72.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "45dfeef826d51ab684abd1b3e1242e9c0f4cdbbfcd250061ee6f936cb5c77929", "rationale": "Move the definitions and theorem from WantedExt/GroupTheory/PGroupFormationIndecomposableKourovka10Problem72Wanted.lean upon proving the wanted statement, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PGroupFormationIndecomposableKourovka10Problem72Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

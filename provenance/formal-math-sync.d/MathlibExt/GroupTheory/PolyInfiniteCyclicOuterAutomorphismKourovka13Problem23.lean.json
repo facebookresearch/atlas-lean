@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/PolyInfiniteCyclicOuterAutomorphismKourovka13Problem23.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "45df5a6ee4504346593551a5668c99ae2dd67490143a1fb0272937e028e2fd94", "rationale": "Moved from WantedExt/GroupTheory/PolyInfiniteCyclicOuterAutomorphismKourovka13Problem23Wanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/PolyInfiniteCyclicOuterAutomorphismKourovka13Problem23Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Restored the theorem docstring verbatim from the wanted declaration on main. Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

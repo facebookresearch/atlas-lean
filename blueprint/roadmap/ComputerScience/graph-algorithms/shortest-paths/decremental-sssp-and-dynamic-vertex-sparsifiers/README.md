@@ -11,3 +11,5 @@
 - [Decremental (1+eps)-SSSP in weighted digraphs: adaptive distance queries and near-optimal dense bounds](decremental-digraph-sssp-bounds.md)
 - [Deterministic (1+eps)-approximate decremental SSSP in almost-linear total update time](deterministic-decremental-sssp.md)
 - [Henzinger-Krinninger-Nanongkai: decremental SSSP in m^{1+o(1)} total update time via hopsets](hkn-near-linear-decremental-sssp.md)
+- [Schur Complement Onto](schur-complement-onto.md)
+- [Is Spectral Vertex Sparsifier](is-spectral-vertex-sparsifier.md)

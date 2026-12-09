@@ -1,21 +1,19 @@
 # Stein's Bochner–Riesz radius square function in the strict range
 
-Let $B_r^\alpha$ be the Euclidean angular-frequency multiplier $(\max(1-(|\xi|/r)^2,0))^\alpha$, with Fourier phase $-ix\cdot\xi$ and inverse phase $+ix\cdot\xi$ and factor $(2\pi)^{-n}$. For a complex Schwartz function $f$ put $S_\alpha f(x)=(\int_0^\infty |r\,\partial_r B_r^\alpha f(x)|^2\,dr/r)^{1/2}$ using a nonnegative integral. For every integer $n\geq2$, finite real $p\geq2$, and real $\alpha>\max(1/2,n(1/2-1/p))$, there is $C>0$ depending only on $n,p,\alpha$ such that $S_\alpha f\in L^p(\mathbb R^n)$ and $\|S_\alpha f\|_p\leq C\|f\|_p$. The source uses the actual real-radius derivative (Lean's totalized derivative), not a formal symbol in its place.
+For $d\ge2$, $t>0$ and $\alpha>0$, let $\mathcal R^\alpha_t$ be the Bochner–Riesz mean on $\mathbb R^d$, $\widehat{\mathcal R^\alpha_t f}(\xi)=(1-|\xi|^2/t^2)_+^\alpha\widehat f(\xi)$. *Stein's square function* is
 
-## Depends on
+$$\mathcal G^\alpha f(x)=\Big(\int_0^\infty\Big|\frac{\partial}{\partial t}\mathcal R^\alpha_tf(x)\Big|^2\,t\,dt\Big)^{1/2}.$$
 
-The Bochner–Riesz operator, the pointwise radius derivative and the $dr/r$ square function.
+The *square function conjecture* asserts that for $p>2$ the estimate $\|\mathcal G^\alpha f\|_p\le C\|f\|_p$ holds whenever $\alpha>\max\{1/2,\ d(1/2-1/p)\}$.
 
-- [Angular-frequency wave multipliers](endpoint-wave-estimates/angular-frequency-wave-multipliers.md)
+## Remarks
 
-## Proof depends on
+Lee defines the square function, notes that for $1<p\leq 2$ "${\mathcal{G}}^{\alpha}$ is bounded on $L^{p}$ if and only if $\alpha>d(1/p-1/2)+1/2$", and states the conjecture with its known cases: "The condition $\alpha>\max\{1/2,d(1/2-1/p)\}$ is known to be necessary for (4) (see, for example [36]) and it is natural to conjecture that this is also sufficient for $p>2$. This conjecture in two dimensions was proven by Carbery [14], and in higher dimensions, $d\geq 3$, sharp estimates for $p>{2(d+1)}/{(d-1)}$ were obtained by Christ [20] and Seeger [44] and it was later improved to the range of $p\geq{2(d+2)}/{d}$ by the author, Rogers, and Seeger [34]." Here (4) is $\|\mathcal G^\alpha f\|_p\le C\|f\|_p$.
 
-Differentiation of the multiplier integral at positive radius and a square-function estimate for the resulting localized singular symbols.
-
-## Expansion
-
-Prove differentiation with the support boundary and exponent loss accounted for, and identify the derivative in the integral. Separate the square integration in radius from the spatial $L^p$ estimate; a bound on each individual radius alone does not control the square integral.
+A 2026 preprint claims a proof of the conjecture: OpenAI, "Local smoothing for the Euclidean wave equation" (25 October 2026), whose abstract claims "sharp bounds for Stein’s square function". The source is an unrefereed preprint.
 
 ## Sources
 
-- OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/LocalSmoothing.lean#L133-L142) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/079.md).
+- Sanghyuk Lee, "Square function estimates for the Bochner–Riesz means", Analysis & PDE 11 (2018), no. 6, 1535–1586, <https://doi.org/10.2140/apde.2018.11.1535>. The refereed version of the preprint cited next. Locators and quotations are those of arXiv:1708.01084v3.
+- Sanghyuk Lee, "Square function estimates for the Bochner-Riesz means", arXiv:1708.01084v3 (2018): Section 1, equations (1), (2) and (4) and Theorem 1.1, <https://arxiv.org/abs/1708.01084v3>.
+- OpenAI, "Local smoothing for the Euclidean wave equation", manuscript dated 25 October 2026, Abstract, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf>. The source is an unrefereed preprint.

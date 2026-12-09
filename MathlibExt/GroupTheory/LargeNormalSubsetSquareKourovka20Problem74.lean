@@ -770,28 +770,23 @@ private theorem good_density_reindex {ι κ : Type} [Fintype ι] [DecidableEq ι
   exact reindex_good e A hA
 
 /--
-**Pyber's conjecture for finite simple groups is false.** There is no natural number $N$ such that
-every nonabelian finite simple group $G$ that has a subset $S$ with $g s g^{-1} \in S$ and
-$s^{-1} \in S$ for all $g \in G$ and $s \in S$, with $|S| > |G| / \log_2 |G|$ and with $S^2 \ne G$,
-where $S^2 = \{st : s, t \in S\}$, has order $|G| \le N$.
+**Negation of Pyber's conjecture for finite simple groups, as a statement.** There is no natural
+number $N$ such that every nonabelian finite simple group $G$ that has a subset $S$ with
+$g s g^{-1} \in S$ and $s^{-1} \in S$ for all $g \in G$ and $s \in S$, with $|S| > |G| / \log_2 |G|$
+and with $S^2 \ne G$, where $S^2 = \{st : s, t \in S\}$, has order $|G| \le N$.
 
-Sheinfeld (Theorem 1.6) gives, for every odd $n \ge 5$, an inverse-closed normal subset $S$ of the
-simple group $G = \mathrm{PSL}_n(5) = \mathrm{SL}_n(5)$ with $|S| \ge |G| / 960$ and $S^2 \ne G$, so
-infinitely many nonabelian finite simple groups have such a subset; the paper states that this
-disproves Pyber's conjecture, and the 21st issue of the Kourovka Notebook records 20.74(a) as "No,
-there are infinitely many such groups".
+O. Sheinfeld's unrefereed preprint (arXiv:2609.22004v1, submitted 18 September 2026) introduces its
+Theorem 1.6 with "Our next result disproves Pyber's conjecture and answers on the negative Shalev's
+question." and states it as: "For every odd $n\geq 5$, there exists an inverse-closed normal subset
+$S\subseteq\operatorname{SL}_{n}(5)=\operatorname{PSL}_{n}(5)$ such that
+$|S|\geq|\operatorname{SL}_{n}|/960$, but $\operatorname{diag}(1,-I_{n-1})\notin S^{2}$." (see also
+its Theorem 8.2). The Kourovka Notebook answers Problem 20.74(a): "No, there are infinitely many
+such groups (O. Sheinfeld, Preprint, 2026, https://arxiv.org/abs/2609.22004)." (arXiv:1401.0300v48).
 
-Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved
-Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem
-20.74 (L. Pyber); resolution: O. Sheinfeld, On Shalev's quantitative version of Thompson's
-conjecture, preprint, arXiv:2609.22004 (2026) (part (a)); S. V. Skresanov, Bull. London Math. Soc.
-57 (2025), no. 11, 3429-3440 (part (b)), (a) Sheinfeld, Theorem 1.6: for every odd n ≥ 5 there is an
-inverse-closed normal subset S ⊆ SL_n(5) = PSL_n(5) with |S| ≥ |SL_n(5)|/960 and diag(1, -I_{n-1}) ∉
-S², which the paper states disproves Pyber's conjecture; (b) Skresanov, Corollary 3
-(arXiv:2406.12506): in a finite simple group of Lie type of bounded rank every inverse-closed normal
-subset A with |A| > |G|/log₂|G| has A² = G once |G| is large in terms of the rank, and part (b) for
-PSL(2, p) follows; Kourovka Notebook (21st issue), Problem 20.74: a) No, there are infinitely many
-such groups; b) The conjecture is proved for the groups PSL(2, p), https://arxiv.org/abs/2609.22004.
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, arXiv:1401.0300v48, Problem 20.74(a) (L. Pyber), https://arxiv.org/abs/1401.0300v48; O.
+Sheinfeld, On Shalev's Quantitative Version of Thompson's Conjecture, unrefereed preprint,
+arXiv:2609.22004v1 (2026), Theorems 1.6 and 8.2, https://arxiv.org/abs/2609.22004v1.
 -/
 public theorem finitelyManySimpleGroupsWithLargeNormalSubset_refuted :
     ¬ finitelyManySimpleGroupsWithLargeNormalSubset := by
@@ -1144,24 +1139,27 @@ def finitelyManyPSL2WithLargeNormalSubset : Prop :=
 end
 
 /--
-**Pyber's conjecture for $\mathrm{PSL}(2, p)$ holds.** There is a natural number $N$ such that for
-every prime $p$ the following holds. Let $G = \mathrm{PSL}(2, p)$ be the quotient of
-$\mathrm{SL}(2, \mathbb{Z}/p\mathbb{Z})$ by its center. If $G$ has a subset $S$ with
+**The PSL(2, p) case of Pyber's conjecture (Kourovka 20.74(b)), as a statement.** There is a natural
+number $N$ such that for every prime $p$ the following holds. Let $G = \mathrm{PSL}(2, p)$ be the
+quotient of $\mathrm{SL}(2, \mathbb{Z}/p\mathbb{Z})$ by its center. If $G$ has a subset $S$ with
 $g s g^{-1} \in S$ and $s^{-1} \in S$ for all $g \in G$ and $s \in S$, with more than
 $|G| / \log_2 |G|$ elements, and with $S^2 = \{st : s, t \in S\}$ different from $G$, then
-$p \le N$. In other words, only finitely many groups $\mathrm{PSL}(2, p)$ with $p$ prime have such
-a subset.
+$p \le N$. In other words, only finitely many groups $\mathrm{PSL}(2, p)$ with $p$ prime have such a
+subset.
 
-Skresanov (Bull. London Math. Soc. 57 (2025), Corollary 3) proves that in a finite simple group $G$
-of Lie type of bounded rank every inverse-closed normal subset $A$ with $|A| > |G| / \log_2 |G|$
-satisfies $A^2 = G$ once $|G|$ is large, and notes that this settles the groups
-$\mathrm{PSL}(2, p)$; the 21st issue of the Kourovka Notebook records 20.74(b) as proved for the
-groups $\mathrm{PSL}(2, p)$.
+The Kourovka Notebook answers Problem 20.74(b): "The conjecture is proved for the groups $PSL(2,p)$
+(S. V. Skresanov, Bull. London Math. Soc., 57, no. 11 (2025), 3429–3440)." (arXiv:1401.0300v48).
+Skresanov's Corollary 3 reads: "Let $G$ be a finite simple group of Lie type of bounded rank, and
+let $A \subseteq G$ be a normal subset satisfying $|A| > |G|/\log_2|G|$ and $A^{-1} = A$. If $|G|$
+is large enough in terms of the rank, then $A^2 = G$." The paper adds: "Note that part (b) of
+Pyber's question about $G = \mathrm{PSL}_2(p)$ follows from the above corollary." (read in
+arXiv:2406.12506v1).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.74(b) (L. Pyber); resolution:
-Saveliy V. Skresanov, Expanders and growth of normal subsets in finite simple groups of Lie type,
-Bull. London Math. Soc. 57 (2025), no. 11, 3429–3440, Corollary 3.
+Notebook, arXiv:1401.0300v48, Problem 20.74(b) (L. Pyber), https://arxiv.org/abs/1401.0300v48; S. V.
+Skresanov, Expanders and growth of normal subsets in finite simple groups of Lie type, Bull. London
+Math. Soc. 57(11) (2025), 3429–3440, https://doi.org/10.1112/blms.70161, Corollary 3 (numbering of
+arXiv:2406.12506v1).
 -/
 public theorem finitelyManyPSL2WithLargeNormalSubset_holds :
     finitelyManyPSL2WithLargeNormalSubset := by

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f913aca53b65f46425adbe1fb0da2a0c8d52df1fb39d5ba48f4582bcdd17d2fd", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9eb2f3949d56ac324cfd2e6ba5e7b55746be0964d6ffb3c10157fd5446d07022"}
+  ]
+}

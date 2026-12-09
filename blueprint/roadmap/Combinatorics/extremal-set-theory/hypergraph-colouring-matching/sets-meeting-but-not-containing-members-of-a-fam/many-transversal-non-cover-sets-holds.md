@@ -1,4 +1,4 @@
-# Erdős Problem 1027 holds
+# Erdős Problem 1027, as a statement
 
 For every real $c > 0$ there is a real $\delta > 0$ such that, for
 all sufficiently large $n$, every finite family $F$ of finite sets of natural numbers, each of

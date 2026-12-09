@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/OrbitBlockingWordKourovka20Problem88.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7dee31148319710c0edeb2384df95a78d084c7cddfca32a987cc3f6e833001c7", "rationale": "Moved from WantedExt/GroupTheory/OrbitBlockingWordKourovka20Problem88Wanted.lean when the orbit-blocking theorem was proved. The declaration names and statements are preserved. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/KleinianLatticeSurfaceSubgroupAMR109Problem0244Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4c40a3d1a976996d8da99c72229126e75c446d353100799179d8ecc8f4af6246", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3f4062687aec08db8fedbcdbc64dfe09d9665f387bd50e2126b9dd616d744b49"}
+  ]
+}

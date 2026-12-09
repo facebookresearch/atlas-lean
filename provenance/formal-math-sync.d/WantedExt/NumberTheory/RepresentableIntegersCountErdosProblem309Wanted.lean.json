@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/RepresentableIntegersCountErdosProblem309Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e4781482caa7b1c6ced8027d670f60f39fbd9f4d083d10f91f5ac206326149fb", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ab47cb7de9fa444d8664bc0aeeb1471b01155763b6c8d4db01a3b79e34489353"}
+  ]
+}

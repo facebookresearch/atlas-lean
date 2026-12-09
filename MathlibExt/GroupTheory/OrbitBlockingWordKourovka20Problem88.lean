@@ -23,7 +23,7 @@ be a subword of any cyclically reduced word `φ(u)`, where `φ` is an automorphi
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.88 (V. Shpilrain). UnsolvedMath record
-UM-00701746 (`KOU-20.88`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701746 (`KOU-20.88`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Elements are compared through their reduced words `FreeGroup.toWord`; subword means contiguous
 factor (`List.IsInfix`), and cyclically reduced is Mathlib's `FreeGroup.IsCyclicallyReduced`. The

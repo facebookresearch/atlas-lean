@@ -44,7 +44,8 @@ namespace MathlibExt.GroupTheory.QuasiIdentitiesGeometricEquivalenceKourovka14Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 14.71 (B. I.
-Plotkin). UnsolvedMath record UM-00701056 (`KOU-14.71`), dataset ulamai/UnsolvedMath v1.8.0.
+Plotkin). UnsolvedMath record UM-00701056 (`KOU-14.71`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Homomorphisms `F_n → G` are given by the images of the basis; `T` ranges over all subsets (possibly
 infinite), which is where the two notions can differ. Quasi-identities are `∀ x (w₁ = 1 ∧ ⋯ ∧ wₖ = 1

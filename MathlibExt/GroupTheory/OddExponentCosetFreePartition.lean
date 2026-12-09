@@ -35,7 +35,8 @@ We extend these colorings across cosets and combine them modulo two.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.46 (I. V.
-Protasov). UnsolvedMath record UM-00700964 (`KOU-13.46`), dataset ulamai/UnsolvedMath v1.8.0.
+Protasov). UnsolvedMath record UM-00700964 (`KOU-13.46`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Finite odd exponent is `Monoid.exponent G ≠ 0` and odd. "Contains cosets of infinite subgroups" is
 read as containing some coset `g H` of some infinite subgroup `H`, so the partition must avoid every

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/NonSquarefreeBaseTwoPseudoprime.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8abb3c158ca108da64034d77eec16bbc60ec6780f070c78c036367df2cf887c9", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #985) Also: Moved from WantedExt/NumberTheory/NonSquarefreeBaseTwoPseudoprimeWanted.lean when the wanted theorem was proved, preserving declaration names and statements. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
+  ]
+}

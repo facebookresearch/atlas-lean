@@ -6,7 +6,9 @@ On a connected finite graph with distinct edge weights, the fragment-level model
 
 By the cut property the minimum outgoing edge of a fragment belongs to the MST. Merging two fragments of equal level raises the level by one and at least doubles the size; absorption of a lower-level fragment preserves the level bound.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Asynchronous message-passing systems](../asynchronous-message-passing-systems.md)
 - [Prim's algorithm returns a minimum spanning tree](../../../graph-algorithms/spanning-trees-flows-matchings/prim-s-algorithm/prim-minimum-spanning-tree.md)

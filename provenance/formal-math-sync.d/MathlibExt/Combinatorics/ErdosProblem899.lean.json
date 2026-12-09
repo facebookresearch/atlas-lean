@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ErdosProblem899.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aa48e4a1c19c0046d7d23d1e9b8678a0c305bac66075f3c38457c0f639b8f928", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: Moved from WantedExt/Combinatorics/ErdosProblem899Wanted.lean when the wanted theorem was proved, retaining the declaration names and statements. Also: the attribution block's copyright line now reproduces the upstream notice verbatim, including its year."}
+  ]
+}

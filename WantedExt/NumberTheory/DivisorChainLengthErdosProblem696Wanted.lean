@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.DivisorChainLengthErdosProblem696Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #696, https://www.erdosproblems.com/696 (status SOLVED
-(LEAN)). UnsolvedMath record UM-00002265 (`EP-696`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-00002265 (`EP-696`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 "Almost all" means natural density `1` (`Set.HasDensity`, MathlibExt). Chains are lists with
 `List.IsChain` for `a < b ∧ b ≡ 1 [MOD a]`; `h` and `H` are `sSup`s of lengths, bounded for `n ≥ 1`.

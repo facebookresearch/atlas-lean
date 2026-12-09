@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosDivisibilityFamilyGrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3c9c8a18851e4a14f9498c4cea9955596470643421e178639614fd3717957413", "rationale": "Moved from WantedExt/NumberTheory/ErdosDivisibilityFamilyGrowthWanted.lean when the wanted statement was proved; same names and statements. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
+  ]
+}

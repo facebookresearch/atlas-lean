@@ -21,7 +21,9 @@ in the square of the differential. No commutativity or flatness of R is required
 construction. Flatness or acyclicity conditions belong to the separate assertion that an
 ordinary tensor complex computes a derived tensor product.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Modules over a semiring](../../../Algebra/modules/module.md)
 - [Cochain complexes](cochain-complex.md)

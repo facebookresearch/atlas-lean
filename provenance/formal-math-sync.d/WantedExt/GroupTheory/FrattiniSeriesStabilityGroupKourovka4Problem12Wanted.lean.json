@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FrattiniSeriesStabilityGroupKourovka4Problem12Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "acf4cff93220971b4e2fe279ccc154817769a330466d0e827e23f8633c03ef5a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "184056797012da35891bc4fbd1ebd1a02f055856e8da23bcbffdb014d8b19ba3"}
+  ]
+}

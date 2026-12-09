@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.CATZeroPowerAlternativeAMR10Problem0207Wanted
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 2.7 (D. Wise),
 https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record UM-01100207
-(`AMR-010-0207`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-010-0207`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The CAT(0) case: `G` acts by isometries (`IsIsometricSMul`), properly discontinuously
 (`ProperlyDiscontinuousSMul`) and cocompactly on a proper CAT(0) space (`IsCATZero`,
