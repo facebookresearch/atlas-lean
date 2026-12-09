@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.BiochemicalEpistasisMobius
+public import Domains.Biology.PopulationGenetics.BiochemicalEpistasisMobius
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.NormNum
 
@@ -32,7 +32,7 @@ analysis", Eqs. (8)–(9), https://doi.org/10.1038/s41467-022-34506-z.
 open WantedExt.Biology.BiochemicalEpistasisMobiusWanted
 open Domains.Biology.PopulationGenetics.TruncatedOrderEpistasis
 
-namespace DomainsTest.Biology.BiochemicalEpistasisMobius
+namespace DomainsTest.Biology.PopulationGenetics.BiochemicalEpistasisMobius
 
 /-- A concrete two-mutation phenotype, `y₂ s = |s|^2 + 1`. -/
 def y₂ : Variant 2 → ℝ := fun s => (s.card : ℝ) ^ 2 + 1
@@ -120,4 +120,4 @@ example : ∃ β : Variant 2 → ℝ, ∀ s, y₁ s = interactionValue 2 1 β s 
   obtain ⟨x, y, hxy, rfl⟩ := hcard
   exact y₁_mobius_pair x y hxy
 
-end DomainsTest.Biology.BiochemicalEpistasisMobius
+end DomainsTest.Biology.PopulationGenetics.BiochemicalEpistasisMobius
