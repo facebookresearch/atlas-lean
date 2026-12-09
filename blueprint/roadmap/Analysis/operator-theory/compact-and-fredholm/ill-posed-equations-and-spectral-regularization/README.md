@@ -29,8 +29,7 @@ Linear ill-posed operator equations in Hilbert and Banach spaces: Hadamard ill-p
 ## Worked capstone and hypothesis-removal check
 
 - [Singular system of the 1D Dirichlet second-integration operator](second-integration-compact-operator-svd.md)
-- [Sharp Tikhonov filter bound for 1D second integration under a source condition](worked-tikhonov-second-integration-error-bound.md)
-- [Minimax-optimal parameter choice for 1D second integration](worked-tikhonov-minimax-optimal-parameter.md)
+- [Tikhonov error bound for 1D second integration under a source condition](worked-tikhonov-second-integration-error-bound.md)
 - [Arbitrarily slow convergence for 1D second integration without a source condition](worked-second-integration-no-source-slow-convergence.md)
 
 ## Related topics
