@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/TotientPreimageRatioErdosProblem694Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "122dfd3d4f9920ff7dfb05bbbe49763ddb99cff40b63dbb53b9797e9bdd92ec3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "752c0f5b0340566b4067a17fe1f3f821d7680935823e31f0db641ed17dd64f71"}
+  ]
+}
