@@ -216,7 +216,8 @@ private theorem exists_int_linear_forms : ∃ p q : ℕ → ℤ,
 
 end Apery
 
-/-- Apéry's theorem: the value of the Riemann zeta function at `3` is irrational. -/
+/-- Apéry's theorem: the real part of $\zeta(3)$, the value of the Riemann zeta function at $3$
+(`(riemannZeta 3).re`), is irrational. -/
 theorem irrational_zeta_three : Irrational ((riemannZeta (3 : ℂ)).re) := by
   obtain ⟨p, q, hlim, hne⟩ := Apery.exists_int_linear_forms
   exact irrational_of_tendsto_int_linear_forms hlim hne

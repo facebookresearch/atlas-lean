@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.NearlyBipartiteInfiniteChromaticErdosProblem74W
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #74, https://www.erdosproblems.com/74 (status DISPROVED
-(LEAN)). UnsolvedMath record UM-00001912 (`EP-74`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-00001912 (`EP-74`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `f : ℕ → ℕ` (edge counts are integers; real `f` could be negative at small `n`, which would make the
 question trivially false). It suffices to consider induced subgraphs on finite vertex sets `S`; "can

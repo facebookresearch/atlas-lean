@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/OutFreeGroupStableHomologyAMR109Problem0315Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "74c3dafd53dd31794acbd7e387c3f87c7f8b9e90a9b3c2122db1b37386e1e9a1", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/OutFreeGroupShared.lean from MathlibExt/GroupTheory/OutFreeGroupSharedDefs.lean.", "upstream_sha256": "bc6c840e518b1a9486308fd7a2bae93340d3e46738c2559f7cc36a9a26d92129"}
+  ]
+}

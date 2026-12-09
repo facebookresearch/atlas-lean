@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/SegmentVisibilityHamiltonianCycleAMR131Problem0012Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "af7577a4e70e547be842b9fa9a2ee97ebb4dc2b965715a7a62c95584163b2201", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the shared segment-visibility definitions from their new module MathlibExt.Geometry.SegmentVisibilityShared.", "upstream_sha256": "30439a510da3b42b579296288d116e52e8298a7f347ee9e31c4d089f6179db1e"}
+  ]
+}
