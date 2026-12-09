@@ -45,11 +45,9 @@ using $w_j - 1 \le 0$ with $\lambda_j \ge \lambda_r$ for $j \le r$, and $w_j \ge
 
 The source states this reduction in Section 2 ("concentrating out $\Lambda$ … the problem is identical to maximizing $\operatorname{tr}(F'(XX')F)$") and the eigenvector solution without proof; the argument above, a case of Ky Fan's maximum principle, is written out here.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Eigenvector basis equation with real eigenvalues](../../../../Analysis/inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/apply-eigenvector-basis-real.md): the orthonormal eigenvector basis of the symmetric matrix $XX'$, with real eigenvalues.
 
