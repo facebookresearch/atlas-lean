@@ -17,7 +17,7 @@ The [radical axis theorem](radical-axes-and-coaxal-circles/radical-axis-theorem.
 
 ## 3. Homothety and spiral similarity
 
-[Centers of similitude](similarity-and-homothety/centers-of-similitude.md) and the [center of a spiral similarity](similarity-and-homothety/spiral-similarity-center.md), then [Miquel's theorem](miquel-theorem.md) and the [Miquel point of four lines](../polygons/complete-quadrilaterals/miquel-point-four-lines.md).
+[Centers of similitude](similarity-and-homothety/centers-of-similitude.md) and the [center of a spiral similarity](similarity-and-homothety/spiral-similarity-center.md), then [Miquel's theorem](miquel-theorem.md) and the [Miquel point of four lines](../../polygon-geometry/polygons/complete-quadrilaterals/miquel-point-four-lines.md).
 
 ## 4. Inversion
 
@@ -31,4 +31,4 @@ The [butterfly theorem](butterfly-theorem.md), [Pascal's theorem](pascal-s-and-p
 
 The [focus–directrix property](conics/ellipse-focus-directrix.md) and the [reflection property](conics/ellipse-reflection-property.md) of the ellipse, [Dandelin spheres](conics/dandelin-spheres.md), and [elliptic billiards](mathematical-billiards/README.md).
 
-The quadrilateral side of the same material, cyclic, tangential and complete quadrilaterals, is in the [polygons reading guide](../polygons/reading-guide.md).
+The quadrilateral side of the same material, cyclic, tangential and complete quadrilaterals, is in the [polygons reading guide](../../polygon-geometry/polygons/reading-guide.md).
