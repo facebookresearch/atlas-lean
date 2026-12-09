@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Physics.OccupationKets
+public import MathlibExt.Physics.OccupationKets
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -23,6 +23,8 @@ creation at occupation 17, both annihilation branches, and number-map compositio
 `MathlibExtTest.Physics.OccupationKets.Operators` and
 `MathlibExtTest.Physics.OccupationKets.specification` express the alternative-triple uniqueness
 test using the complete ladder specification.
+`MathlibExtTest.Physics.OccupationKets.coordinateInnerProduct` derives the existence of the
+conjugate-first coordinate inner product on finite superpositions with two oscillator labels.
 -/
 
 public section
@@ -30,6 +32,15 @@ public section
 open scoped ComplexConjugate lp
 
 namespace MathlibExtTest.Physics.OccupationKets
+
+/-- `MathlibExtTest.Physics.OccupationKets.coordinateInnerProduct` realizes the conjugate-first
+coordinate inner product on finite superpositions with two oscillator labels. -/
+public theorem coordinateInnerProduct :
+    ∃ core : InnerProductSpace.Core ℂ ((Fin 2 → ℕ) →₀ ℂ),
+      ∀ v w : (Fin 2 → ℕ) →₀ ℂ,
+        core.inner v w = v.sum (fun n c => conj c * w n) := by
+  obtain ⟨core, hinner, _⟩ := MathlibExt.Physics.occupationKets_ladderMaps (Fin 2)
+  exact ⟨core, hinner⟩
 
 private abbrev S := Fin 2 → ℕ
 private abbrev D := S →₀ ℂ
