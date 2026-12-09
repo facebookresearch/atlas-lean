@@ -20,9 +20,7 @@ No queue-size interpretation is asserted for the walk after its first zero. With
 
 ## Expansion
 
-- While the queue is nonempty, one vertex leaves and its $X_i$ children enter; hence after processing $i$ vertices the queue length has changed by $X_i-1$. Induct through and including the first empty queue, if it exists.
-- Prove that an empty queue means there are no remaining vertices. For any unprocessed vertex take the first unprocessed vertex on the path from its root to it; that vertex is either an unprocessed root or a child of a processed vertex, so it is in the queue. Conversely, a nonempty queue supplies an unprocessed vertex. Every generation is finite, so exploring generation by generation leaves out no vertex of an infinite forest. These facts identify the first empty time with the total progeny in both the finite and infinite cases.
-- Appending fresh variables after exhaustion cannot change the first zero. Use the step counts $0$ and $1$ directly for the two deterministic examples.
+- Identify a source for the pathwise first-zero identity when all roots enter the same queue. Cover both finite and infinite total progeny, and specify where the queue interpretation stops.
 
 ## Sources
 
