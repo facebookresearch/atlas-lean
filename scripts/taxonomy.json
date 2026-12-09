@@ -2497,7 +2497,7 @@
   "WantedExt/TheoryOfComputation/HilbertTenthOverRingWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Diophantine sets and Hilbert's tenth problem"},
   "WantedExt/TheoryOfComputation/HopcroftCostWanted": {"to": "TheoryOfComputation/regular-languages/minimization", "title": "Hopcroft's algorithm"},
   "WantedExt/TheoryOfComputation/HopcroftPaulValiantWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space and tree evaluation"},
-  "WantedExt/TheoryOfComputation/ISequencesAndRecordsWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
+  "WantedExt/TheoryOfComputation/ISequencesAndRecordsWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity games"},
   "WantedExt/TheoryOfComputation/ImmuneSetExistence": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Existence of immune sets"},
   "WantedExt/TheoryOfComputation/InfinitaryRationalWanted": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Rational relations and transductions"},
   "WantedExt/TheoryOfComputation/InherentAmbiguityWanted": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Ambiguity of context-free grammars"},
