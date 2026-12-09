@@ -8,4 +8,4 @@
 
 ## Related topics
 
-- [Regularity of sets of reals from determinacy](../../../SetTheory/determinacy/regularity-of-sets-of-reals-from-determinacy/README.md): determinacy of Banach–Mazur games for a class of sets gives every set in the class the property of Baire.
+- [Regularity of sets of reals from determinacy](../../determinacy/regularity-of-sets-of-reals-from-determinacy/README.md): determinacy of Banach–Mazur games for a class of sets gives every set in the class the property of Baire.

@@ -9,4 +9,4 @@ Let $X=\mathbb N^{\mathbb N}$ have its usual product topology. Let $\Gamma$ be a
 
 ## Related topics
 
-- [Banach–Mazur game theorem](../../../Topology/descriptive-set-theory/banach-mazur-game/banach-mazur-winning-strategy-characteri.md): the characterisation of the winners of the Banach–Mazur game, recorded there for intervals of the reals.
+- [Banach–Mazur game theorem](../../descriptive-set-theory/banach-mazur-game/banach-mazur-winning-strategy-characteri.md): the characterisation of the winners of the Banach–Mazur game, recorded there for intervals of the reals.

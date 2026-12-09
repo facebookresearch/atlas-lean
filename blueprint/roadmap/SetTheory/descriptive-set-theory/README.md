@@ -13,4 +13,4 @@ The topology of Polish spaces and their definable subsets: classical characteriz
 
 ## Related topics
 
-- [Infinite games and determinacy](../../SetTheory/determinacy/README.md): games of perfect information on sequences, the Gale–Stewart and Borel determinacy theorems, and the regularity of determined sets of reals.
+- [Infinite games and determinacy](../determinacy/README.md): games of perfect information on sequences, the Gale–Stewart and Borel determinacy theorems, and the regularity of determined sets of reals.

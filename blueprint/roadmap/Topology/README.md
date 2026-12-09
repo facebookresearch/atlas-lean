@@ -26,7 +26,7 @@ Every topological space has a [locale](categorical-topology/README.md#locales) g
 
 ### Other routes
 
-[Descriptive set theory](descriptive-set-theory/README.md) includes characterizations of Cantor and Baire spaces and the [Banach–Mazur game](descriptive-set-theory/banach-mazur-game/README.md). The
+[Descriptive set theory](../SetTheory/descriptive-set-theory/README.md) includes characterizations of Cantor and Baire spaces and the [Banach–Mazur game](../SetTheory/descriptive-set-theory/banach-mazur-game/README.md). The
 [Hilbert cube](general-topology/continuum-theory/hilbert-cube/README.md) and
 [absolute retracts](general-topology/continuum-theory/absolute-retracts/README.md) belong to continuum theory and
 infinite-dimensional topology.
@@ -42,7 +42,6 @@ infinite-dimensional topology.
 - [Topological Groups](topological-groups/README.md)
 - [Topological Rings](topological-rings-fields/README.md)
 - [Topological spaces and continuous maps](topological-spaces/README.md)
-- [Descriptive set theory](descriptive-set-theory/README.md)
 - [Continuum theory and infinite-dimensional topology](continua-infinite-dimensional/README.md)
 - [Infinite sums and products](infinite-sums/README.md)
 - [Categories of spaces and locales](categorical-topology/README.md)
