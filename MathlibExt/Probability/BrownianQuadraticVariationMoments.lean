@@ -179,10 +179,12 @@ $$\mathbb E\big[\big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2\big] = \frac{T}{n},$$
 
 where $T/0 = 0$.
 
-Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
-revised 15 February 2023, Section 2.8, p. 63, which states $\mathbb E[Y_j] = 1$ for
-$Y_j = n\big(B_{j/n} - B_{(j - 1)/n}\big)^2$, the case $T = 1$; derived here: the statement for
-every $T \ge 0$. -/
+Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of
+Kansas, Section 3.1, p. 12, which states $\mathbb E\big(|B_t - B_s|^2\big) = t - s$ for a Brownian
+motion and all $s \le t$, here for $s = Tk/n$ and $t = T(k + 1)/n$; G. F. Lawler, *Stochastic
+Calculus: An Introduction with Applications*, author's draft, last revised 15 February 2023, Section
+2.8, p. 63, which states $\mathbb E[Y_j] = 1$ for $Y_j = n\big(B_{j/n} - B_{(j - 1)/n}\big)^2$, the
+case $T = 1$; derived here: the statement for pre-Brownian motions. -/
 theorem IsPreBrownianReal.integral_sq_increment_uniformMesh (hB : IsPreBrownianReal B P)
     (T : ℝ≥0) (n k : ℕ) :
     ∫ ω, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2 ∂P = (T : ℝ) / n := by
@@ -202,10 +204,15 @@ $$\operatorname{Var}\big[\big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2\big] = 2\Big(\fra
 
 where $T/0 = 0$.
 
-Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
-revised 15 February 2023, Section 2.8, p. 63, which states $\operatorname{Var}[Y_j] = 2$ for
+Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of
+Kansas, Section 3.1, proof of Proposition 3.2, p. 12, which shows for a Brownian motion and every
+subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$ that
+$\xi_j = (B_{t_{j+1}} - B_{t_j})^2 - (t_{j+1} - t_j)$ is centered with
+$\mathbb E[\xi_j^2] = 2(t_{j+1} - t_j)^2$, here for $t_j = jT/n$; G. F. Lawler, *Stochastic
+Calculus: An Introduction with Applications*, author's draft, last revised 15 February 2023, Section
+2.8, p. 63, which states $\operatorname{Var}[Y_j] = 2$ for
 $Y_j = n\big(B_{j/n} - B_{(j - 1)/n}\big)^2$, the case $T = 1$; derived here: the statement for
-every $T \ge 0$. -/
+pre-Brownian motions and for a degenerate mesh ($T = 0$ or $n = 0$). -/
 theorem IsPreBrownianReal.variance_sq_increment_uniformMesh (hB : IsPreBrownianReal B P)
     (T : ℝ≥0) (n k : ℕ) :
     Var[fun ω ↦ (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2; P] = 2 * ((T : ℝ) / n) ^ 2 := by
@@ -225,9 +232,13 @@ natural number. Then
 
 $$\mathbb E\Big[\sum_{k < n} \big(B_{T(k + 1)/n} - B_{Tk/n}\big)^2\Big] = T.$$
 
-Source: G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last
-revised 15 February 2023, Section 2.8, p. 63, which states it for $T = 1$; derived here: the
-statement for every $T \ge 0$. -/
+Source: D. Nualart, *Malliavin Calculus and Normal Approximations*, lecture notes, University of
+Kansas, Section 3.1, proof of Proposition 3.2, p. 12, which shows for a Brownian motion and every
+subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$ that the variables
+$\xi_j = (B_{t_{j+1}} - B_{t_j})^2 - (t_{j+1} - t_j)$ are centered, so that the quadratic sum has
+mean $t$, here for $t_j = jT/n$; G. F. Lawler, *Stochastic Calculus: An Introduction with
+Applications*, author's draft, last revised 15 February 2023, Section 2.8, p. 63, which states it
+for $T = 1$; derived here: the statement for pre-Brownian motions and for $T = 0$. -/
 theorem IsPreBrownianReal.integral_sum_sq_increment_uniformMesh (hB : IsPreBrownianReal B P)
     (T : ℝ≥0) {n : ℕ} (hn : n ≠ 0) :
     ∫ ω, ∑ k ∈ range n, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2 ∂P = T := by
@@ -254,7 +265,7 @@ $\xi_j = (B_{t_{j+1}} - B_{t_j})^2 - (t_{j+1} - t_j)$ are independent and center
 $\mathbb E\big[\big(\sum_j \xi_j\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$, here for $t_j = jT/n$; G.
 F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's draft, last revised 15
 February 2023, Section 2.8, p. 63, which states $\operatorname{Var}[Q_n] = 2/n$ for $T = 1$; derived
-here: the statement for pre-Brownian motions. -/
+here: the statement for pre-Brownian motions and for a degenerate mesh ($T = 0$ or $n = 0$). -/
 theorem IsPreBrownianReal.variance_sum_sq_increment_uniformMesh (hB : IsPreBrownianReal B P)
     (T : ℝ≥0) (n : ℕ) :
     Var[fun ω ↦ ∑ k ∈ range n, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2; P] =
@@ -288,8 +299,8 @@ $\mathbb E\big[\big(\sum_j (B_{t_{j+1}} - B_{t_j})^2 - t\big)^2\big] = 2\sum_j (
 for a Brownian motion and every subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$, here for
 $t_j = jT/n$; G. F. Lawler, *Stochastic Calculus: An Introduction with Applications*, author's
 draft, last revised 15 February 2023, Section 2.8, p. 63, which states $\mathbb E[Q_n] = 1$ and
-$\operatorname{Var}[Q_n] = 2/n$ for $T = 1$; derived here: the statement for pre-Brownian
-motions. -/
+$\operatorname{Var}[Q_n] = 2/n$ for $T = 1$; derived here: the statement for pre-Brownian motions
+and for $T = 0$. -/
 theorem IsPreBrownianReal.integral_sum_sq_increment_uniformMesh_sub_sq
     (hB : IsPreBrownianReal B P) (T : ℝ≥0) {n : ℕ} (hn : n ≠ 0) :
     ∫ ω, (∑ k ∈ range n, (B (T * (k + 1) / n) ω - B (T * k / n) ω) ^ 2 - T) ^ 2 ∂P =
@@ -353,7 +364,7 @@ Approximations*, lecture notes, University of Kansas, Section 3.1, proof of Prop
 which computes
 $\mathbb E\big[\big(\sum_j (B_{t_{j+1}} - B_{t_j})^2 - t\big)^2\big] = 2\sum_j (t_{j+1} - t_j)^2$
 for a Brownian motion and every subdivision $0 = t_0 < \dots < t_n = t$ of $[0, t]$; derived here:
-the statement for pre-Brownian motions, and the $L^2$ distance. -/
+the statement for pre-Brownian motions and for $T = 0$, and the $L^2$ distance. -/
 theorem IsPreBrownianReal.moments_sum_sq_increment_uniformMesh (hB : IsPreBrownianReal B P)
     (T : ℝ≥0) {n : ℕ} (hn : n ≠ 0) :
     iIndepFun (fun (k : ℕ) ω ↦ B (T * (k + 1) / n) ω - B (T * k / n) ω) P ∧
