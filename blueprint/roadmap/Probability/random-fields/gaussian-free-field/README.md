@@ -2,6 +2,7 @@
 
 Discrete Gaussian free field on finite graphs with Dirichlet boundary, Green-function covariance and domain Markov property, the conformally invariant continuum Dirichlet space $H_0^1(D)$, the continuum zero-boundary Gaussian free field, and its lattice scaling limit.
 
+- [Interior](interior.md)
 - [Discrete Gaussian free field on a finite graph with Dirichlet boundary](discrete-gaussian-free-field.md)
 - [Green-function covariance of the discrete GFF](dgff-green-function-covariance.md)
 - [Domain Markov property of the discrete GFF](dgff-domain-markov-property.md)
