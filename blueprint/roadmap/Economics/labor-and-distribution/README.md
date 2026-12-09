@@ -28,3 +28,5 @@ Labor supply and human capital, wage decompositions, flows between employment an
 - [Bounded Below Interval](bounded-below-interval.md)
 - [Twice Differentiable On Orthant](twice-differentiable-on-orthant.md)
 - [Has Single Index Representation](has-single-index-representation.md)
+- [Firm Output](firm-output.md)
+- [Satisfies Wage Bill Boundary](satisfies-wage-bill-boundary.md)
