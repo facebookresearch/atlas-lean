@@ -50,6 +50,31 @@ noncomputable def posteriorResidual (μ z : ℝ) : ℝ :=
   z * gaussianPDFReal 0 1 μ / cdf (gaussianReal 0 1) μ -
     (1 - z) * gaussianPDFReal 0 1 μ / (1 - cdf (gaussianReal 0 1) μ)
 
+/-- For a measurable residual `e` with the standard normal law under a probability measure `P`,
+covariate effects `c`, population means `tbar`, covariate values `t` and an affine term `m`, put
+`μ = ∑ j, c j * (t j - tbar j) + m` and let `z = caseInd (μ + e) 0` be the case indicator. At every
+outcome `ω`, `posteriorResidual μ (z ω)` is the mean of `e` under `P` conditioned on `{z = z ω}`. -/
+theorem posteriorResidual_eq_conditional {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] (e : Ω → ℝ) (hem : Measurable e)
+    (he : HasLaw e (gaussianReal 0 1) P) {ι : Type*} [Fintype ι]
+    (c tbar t : ι → ℝ) (m : ℝ) :
+    let μ := ∑ j, c j * (t j - tbar j) + m
+    let z := caseInd (fun ω => μ + e ω) 0
+    ∀ ω, posteriorResidual μ (z ω) = ∫ x, e x ∂P[|{x | z x = z ω}] := by
+  classical
+  dsimp only
+  obtain ⟨_, _, _, hcase, hcontrol, _, _⟩ :=
+    posterior_mean_residual_liability hem he c tbar t m
+  intro ω
+  by_cases hz : caseInd (fun x => (∑ j, c j * (t j - tbar j) + m) + e x) 0 ω = 1
+  · rw [hz]
+    simpa [posteriorResidual] using hcase.symm
+  · have hz0 : caseInd (fun x => (∑ j, c j * (t j - tbar j) + m) + e x) 0 ω = 0 := by
+      simp only [caseInd, Set.indicator_apply] at hz ⊢
+      split_ifs at hz ⊢ <;> simp_all
+    rw [hz0]
+    simpa [posteriorResidual, neg_div] using hcontrol.symm
+
 /-- Prospective Bernoulli log-likelihood, holding covariate effects and the affine term fixed. -/
 noncomputable def logLikelihood {α : Type*} [Fintype α]
     (μ g z : α → ℝ) (γ : ℝ) : ℝ :=
