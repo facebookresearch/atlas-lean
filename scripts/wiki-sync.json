@@ -199717,7 +199717,7 @@
 "WantedExt.Biology.KermackMcKendrickDoseThresholdWanted.BecomesInfectiveAt": "ac0226b43755b805",
 "WantedExt.Biology.KermackMcKendrickDoseThresholdWanted.IsDistributedResistance": "870c6b355da7114e",
 "WantedExt.Biology.KermackMcKendrickDoseThresholdWanted.IsFixedResistance": "6f7d497613c47857",
-"WantedExt.Biology.KermackMcKendrickDoseThresholdWanted.basicReproductionNumber": "71d87bda0790ef93",
+"WantedExt.Biology.KermackMcKendrickDoseThresholdWanted.basicReproductionNumber": "9a24817c30705480",
 "WantedExt.Biology.KermackMcKendrickDoseThresholdWanted.cumulativeLimit": "948fa4b751e6ab07",
 "WantedExt.Biology.KermackMcKendrickDoseThresholdWanted.doseResponse": "79874812ad82239c",
 "WantedExt.Biology.KermackMcKendrickDoseThresholdWanted.dose_threshold_epidemic": "164ffc0527ca25f0",
