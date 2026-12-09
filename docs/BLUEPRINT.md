@@ -218,8 +218,10 @@ and by its reviewers
   not a folder page, whose annotation carries
   `"extensions": {"org.autoform": {"not_ready": true}}`. Its page says what
   the node covers, which sources it follows, and what a good expansion
-  contains. Autoform never lists it as a task and counts it in its scope's
-  status, so a folder still to expand does not look finished.
+  contains. Autoform never lists it as a task to state or prove, and counts
+  it in its scope's status, so a folder still to expand does not look
+  finished. Breaking it down is a graph task
+  ([Graph tasks](contributing/picking-work.md#graph-tasks)).
 - **An expansion replaces the node** with pages beside it that together cover
   its mathematics at a sensible granularity, deletes the node's page and
   annotation (its `id` is never reused) and records its retirement in the move
