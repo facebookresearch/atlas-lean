@@ -31,8 +31,10 @@ best-approximation error plus the nonconforming consistency error:
 wh‖ / ‖Jh wh‖`.
 
 See S. C. Brenner and L. R. Scott, *The Mathematical Theory of Finite Element
-Methods*, 3rd ed., Lemma 10.1.7, and P. G. Ciarlet, *The Finite Element Method
-for Elliptic Problems*, Theorem 4.2.2. -/
+Methods*, 3rd ed., (10.1.1) Lemma, p. 272, which states this estimate when `H`
+is a Hilbert space containing `V` and `Vh`; the statement here generalises it to
+a normed space `H`. See also P. G. Ciarlet, *The Finite Element Method for
+Elliptic Problems*, Theorem 4.2.2. -/
 theorem_wanted strang_second_lemma
     {V Vh H : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [CompleteSpace V]
     [NormedAddCommGroup Vh] [NormedSpace ℝ Vh] [FiniteDimensional ℝ Vh]
