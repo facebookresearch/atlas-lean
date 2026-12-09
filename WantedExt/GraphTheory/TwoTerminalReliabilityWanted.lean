@@ -5,97 +5,116 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import CSLibExt.Algorithms.Lean.Greedy.GraphicMatroid
-public import Mathlib.Probability.Distributions.SetBernoulli
-public import Mathlib.MeasureTheory.Measure.Prod
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Algorithms.Lean.Greedy.GraphicMatroid
+public import MathlibExt.Probability.Percolation.LabelledBondPercolation
 
 /-!
 # Two-terminal reliability under independent edge retention
 
-Source: E. D. Kim, A. Sabharwal, A. R. Vetta and M. Blanchette (2010),
-[Theorems 1–2 and Appendix, Facts 1–2](https://doi.org/10.1186/1748-7188-5-34).
+`BondGraph.twoPoint` gives the connection probability for the finite bond graphs here. Series
+and parallel composition use disjoint sums of labels, even when two labels have the same ends.
+For simple graphs, each edge carries one label. The remaining statements characterize bridges
+and compare connection probabilities at vertices of degree two.
+
+Source: E. D. Kim, A. Sabharwal, A. R. Vetta and M. Blanchette (2010), Theorems 1–2 and
+Appendix, Facts 1–2, doi:10.1186/1748-7188-5-34.
 -/
 
 @[expose] public section
 
 namespace MathlibExt.GraphTheory.TwoTerminalReliability
 
-open SimpleGraph ProbabilityTheory
+open SimpleGraph MathlibExt.Probability.LabelledBondPercolation
 
-/-- The probability that `s` and `t` are connected after retaining each edge of `G`
-independently with probability `p`. Reachability includes the length-zero path. -/
-noncomputable def reliability {V : Type*} (G : SimpleGraph V) (p : unitInterval) (s t : V) : ℝ :=
-  (setBernoulli G.edgeSet p).real {S | (fromEdgeSet S).Reachable s t}
-
-/-- Two graphs on a common vertex set are sampled independently and their surviving edges
-are then joined. In particular, an edge present in both graphs gets two independent trials;
-the union is taken only after sampling, when only reachability matters. -/
-noncomputable def joinedReliability {V : Type*} (G₁ G₂ : SimpleGraph V) (p : unitInterval)
-    (s t : V) : ℝ :=
-  ((setBernoulli G₁.edgeSet p).prod (setBernoulli G₂.edgeSet p)).real
-    {S | (fromEdgeSet (S.1 ∪ S.2)).Reachable s t}
-
-/-- Series composition (Fact 1). The pieces live on vertex sets meeting only at `c`;
-vertices added to either piece to put both on a common type are isolated in that piece. -/
-theorem_wanted reliability_series {V : Type*} [Finite V] (G₁ G₂ : SimpleGraph V)
-    (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1) (V₁ V₂ : Set V) (s c t : V)
-    (h₁ : G₁.support ⊆ V₁)
-    (h₂ : G₂.support ⊆ V₂) (hcut : V₁ ∩ V₂ = {c})
+/-- **Series composition at one vertex.** For two finite bond graphs on the same finite vertex
+type, all endpoints of piece `i` lie in `Vᵢ`, and `V₁ ∩ V₂ = {c}`. For `s ∈ V₁`, `t ∈ V₂`,
+both different from `c`, and independent label retention with `0 < p < 1`, the probability of
+connecting `s` to `t` in their label-disjoint union is `B₁.twoPoint p s c * B₂.twoPoint p c t`.
+Source: Kim–Sabharwal–Vetta–Blanchette (2010), Appendix, Fact 1,
+doi:10.1186/1748-7188-5-34. Here independent edge trials are indexed by finite label sets. -/
+theorem_wanted reliability_series {V E₁ E₂ : Type*} [Finite V] [Finite E₁] [Finite E₂]
+    (B₁ : BondGraph V E₁) (B₂ : BondGraph V E₂) (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1)
+    (V₁ V₂ : Set V) (s c t : V)
+    (h₁ : ∀ x, (B₁.incidentLabels x).Nonempty → x ∈ V₁)
+    (h₂ : ∀ x, (B₂.incidentLabels x).Nonempty → x ∈ V₂) (hcut : V₁ ∩ V₂ = {c})
     (hs : s ∈ V₁) (hsc : s ≠ c) (ht : t ∈ V₂) (htc : t ≠ c) :
-    reliability (G₁ ⊔ G₂) p s t = reliability G₁ p s c * reliability G₂ p c t
+    (⟨Sum.elim B₁.ends B₂.ends⟩ : BondGraph V (E₁ ⊕ E₂)).twoPoint p s t =
+      B₁.twoPoint p s c * B₂.twoPoint p c t
 
-/-- Parallel composition (Fact 2). Outside the two identified terminals no vertex is
-incident to edges in both pieces. The two copies of a possible common terminal edge survive
-independently. -/
-theorem_wanted reliability_parallel {V : Type*} [Finite V] (G₁ G₂ : SimpleGraph V)
-    (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1) (s t : V) (hst : s ≠ t)
-    (hcut : G₁.support ∩ G₂.support ⊆ {s, t}) :
-    joinedReliability G₁ G₂ p s t =
-      reliability G₁ p s t + reliability G₂ p s t - reliability G₁ p s t * reliability G₂ p s t
+/-- **Parallel composition at two terminals.** For finite bond graphs `B₁, B₂` on a common
+finite vertex type, let `s ≠ t` and suppose every vertex incident to labels of both pieces
+belongs to `{s, t}`. With independent retention `0 < p < 1`, put `qᵢ = Bᵢ.twoPoint p s t`.
+The two-point probability of their label-disjoint union is `q₁ + q₂ - q₁ * q₂`. Labels with
+identical ends remain distinct trials, including parallel labels between `s` and `t`.
+Source: Kim–Sabharwal–Vetta–Blanchette (2010), Appendix, Fact 2,
+doi:10.1186/1748-7188-5-34. The condition on shared vertices is imposed on incident labels. -/
+theorem_wanted reliability_parallel {V E₁ E₂ : Type*} [Finite V] [Finite E₁] [Finite E₂]
+    (B₁ : BondGraph V E₁) (B₂ : BondGraph V E₂) (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1)
+    (s t : V) (hst : s ≠ t)
+    (hcut : ∀ x, (B₁.incidentLabels x).Nonempty → (B₂.incidentLabels x).Nonempty →
+      x ∈ ({s, t} : Set V)) :
+    (⟨Sum.elim B₁.ends B₂.ends⟩ : BondGraph V (E₁ ⊕ E₂)).twoPoint p s t =
+      B₁.twoPoint p s t + B₂.twoPoint p s t - B₁.twoPoint p s t * B₂.twoPoint p s t
 
-/-- Theorem 1. A pair in a connected graph forms a cut edge exactly when its reliability is
-`p` and all cross-part reliabilities factor through the pair. Equalities in the comparison
-put a vertex on the `u` side. Adjacency is recognized, not assumed. -/
+/-- **Recognizing a cut edge.** In a connected finite simple graph with decidable equality and
+adjacency, write `R(x,y)` for the two-point probability of its edge labels at `0 < p < 1`.
+Then `u,v` are adjacent and their edge is a bridge iff `R(u,v) = p` and, for every `s,t` with
+`R(s,v) ≤ R(s,u)` and `R(t,u) < R(t,v)`, `R(s,t) = R(s,u) * p * R(v,t)`.
+Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 1, doi:10.1186/1748-7188-5-34. -/
 theorem_wanted cutEdge_iff_reliability {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1)
     (hG : G.Connected) (u v : V) :
+    let B : BondGraph V G.edgeSet := ⟨Subtype.val⟩
     (G.Adj u v ∧ Cslib.Algorithms.Lean.GraphicMatroid.bridgeIn G.edgeFinset s(u, v) = true) ↔
-      reliability G p u v = (p : ℝ) ∧
-      ∀ s t : V, reliability G p s v ≤ reliability G p s u →
-        reliability G p t u < reliability G p t v →
-        reliability G p s t = reliability G p s u * (p : ℝ) * reliability G p v t
+      B.twoPoint p u v = (p : ℝ) ∧
+      ∀ s t : V, B.twoPoint p s v ≤ B.twoPoint p s u → B.twoPoint p t u < B.twoPoint p t v →
+        B.twoPoint p s t = B.twoPoint p s u * (p : ℝ) * B.twoPoint p v t
 
-/-- Theorem 2(i). From a degree-two vertex the reliability to any *other* vertex is
-strictly smaller than the probability that at least one incident edge survives. -/
+/-- **Degree-two upper bound.** In a finite simple graph, assume `s` has exactly the two
+distinct neighbors `u,v` and `0 < p < 1`. For any `t ≠ s`, the two-point probability from
+`s` to `t` is strictly less than `2*p - p^2`.
+Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 2(i), doi:10.1186/1748-7188-5-34;
+the statement excludes `t = s`, whose connection probability is one. -/
 theorem_wanted reliability_lt_two_mul_sub_sq {V : Type*} [Finite V] (G : SimpleGraph V)
     (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1) (s u v : V)
     (huv : u ≠ v) (hN : G.neighborSet s = {u, v}) (t : V) (ht : t ≠ s) :
-    reliability G p s t < 2 * (p : ℝ) - (p : ℝ) ^ 2
+    (⟨Subtype.val⟩ : BondGraph V G.edgeSet).twoPoint p s t < 2 * (p : ℝ) - (p : ℝ) ^ 2
 
-/-- Theorem 2(ii), equality: the two neighbors have equal reliability from `s`, even if
-there is no fourth vertex. -/
+/-- **Equal reliability to the two neighbors.** In a finite simple graph with independent edge
+retention `0 < p < 1`, if `s` has exactly the two distinct neighbors `u,v`, then its two-point
+probabilities to `u` and `v` are equal; no fourth vertex is assumed.
+Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 2(ii), doi:10.1186/1748-7188-5-34. -/
 theorem_wanted reliability_neighbors_eq {V : Type*} [Finite V] (G : SimpleGraph V)
     (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1) (s u v : V)
     (huv : u ≠ v) (hN : G.neighborSet s = {u, v}) :
-    reliability G p s u = reliability G p s v
+    let B : BondGraph V G.edgeSet := ⟨Subtype.val⟩
+    B.twoPoint p s u = B.twoPoint p s v
 
-/-- Theorem 2(ii), strict comparison: any vertex other than `s` and its two neighbors
-has strictly smaller reliability from `s` than either neighbor. -/
+/-- **Strict comparison with a neighbor.** In a finite simple graph, suppose `0 < p < 1`, `u,v`
+are distinct, and the neighbor set of `s` is `{u,v}`. For `t` distinct from `s,u,v`, the
+two-point probability from `s` to `t` is strictly smaller than that from `s` to `u`.
+Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 2(ii), doi:10.1186/1748-7188-5-34. -/
 theorem_wanted reliability_lt_neighbor {V : Type*} [Finite V] (G : SimpleGraph V)
     (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1) (s u v : V)
     (huv : u ≠ v) (hN : G.neighborSet s = {u, v}) (t : V) (hts : t ≠ s)
     (htu : t ≠ u) (htv : t ≠ v) :
-    reliability G p s t < reliability G p s u
+    let B : BondGraph V G.edgeSet := ⟨Subtype.val⟩
+    B.twoPoint p s t < B.twoPoint p s u
 
-/-- Theorem 2(iii). For a non-neighbor in the same component as `s`, at least one neighbor
-has strictly greater reliability to that target than `s` does. -/
+/-- **Strict maximum for a reachable target.** In a finite simple graph, suppose `0 < p < 1`,
+`s` has exactly the two distinct neighbors `u,v`, and `t` is distinct from `s,u,v` and reachable
+from `s`. Then `R(s,t) < max (R(u,t)) (R(v,t))` for the graph's two-point probability `R`.
+Source: Kim–Sabharwal–Vetta–Blanchette (2010), Theorem 2(iii), doi:10.1186/1748-7188-5-34;
+the strict inequality requires the same-component hypothesis. -/
 theorem_wanted reliability_lt_max_neighbors {V : Type*} [Finite V] (G : SimpleGraph V)
     (p : unitInterval) (hp₀ : 0 < p) (hp₁ : p < 1) (s u v : V)
     (huv : u ≠ v) (hN : G.neighborSet s = {u, v}) (t : V) (hts : t ≠ s)
     (htu : t ≠ u) (htv : t ≠ v) (hreach : G.Reachable s t) :
-    reliability G p s t < max (reliability G p u t) (reliability G p v t)
+    let B : BondGraph V G.edgeSet := ⟨Subtype.val⟩
+    B.twoPoint p s t < max (B.twoPoint p u t) (B.twoPoint p v t)
 
 end MathlibExt.GraphTheory.TwoTerminalReliability
