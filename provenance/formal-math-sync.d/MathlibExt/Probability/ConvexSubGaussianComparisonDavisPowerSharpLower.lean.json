@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Probability/ConvexSubGaussianComparisonDavisPowerSharpLower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7fc62a9caa154680020a0c477bfa02aafa58f7984c37d0b2358933735a93170c", "rationale": "Moved `davisPowerC0Values`, `davisPowerC0` from WantedExt/Probability/ConvexSubGaussianComparisonWanted.lean when `davisPowerSharpLower` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/Probability/ConvexSubGaussianComparisonDavisPowerSharpLower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4aaee426c7f31951bd6693f4bf5df952ccdb477b1aefc79527b6c6dcbf97f755", "rationale": "Moved `davisPowerC0Values`, `davisPowerC0` from WantedExt/Probability/ConvexSubGaussianComparisonWanted.lean when `davisPowerSharpLower` was proved, preserving their names, definitions and statements. Also: Move and prove davisPowerExtremalAttainment with its name, type and docstring unchanged, sharing the hinge argument with the variance lower bound."}
   ]
 }
