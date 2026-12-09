@@ -28675,6 +28675,7 @@
   "WantedExt/ComputerScience/TreeSwapWanted": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Fast Swap Regret and Correlated Equilibria"},
   "WantedExt/ComputerScience/UnclonableEncryptionWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
   "WantedExt/ComputerScience/UndirectedMinimumRatioCycleWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},
+  "WantedExt/ComputerScience/UniformPerplexityWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Cross-entropy loss"},
   "WantedExt/ComputerScience/UniformProbeFailureWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Open Addressing Without Reordering"},
   "WantedExt/ComputerScience/UninterpretedProgramsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/UniversalLearningRatesWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Replicable, Private and Universal Learning"},
