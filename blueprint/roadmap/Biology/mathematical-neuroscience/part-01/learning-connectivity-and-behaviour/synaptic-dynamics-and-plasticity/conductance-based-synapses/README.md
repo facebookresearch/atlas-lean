@@ -2,6 +2,14 @@
 
 Synaptic conductance currents, receptor gating kinetics, impulse-response kernels, and shunting inhibition.
 
+- [Synaptic Current](synaptic-current.md)
+- [Excitatory](excitatory.md)
+- [Hyperpolarizing Inhibitory](hyperpolarizing-inhibitory.md)
+- [Shunting Inhibitory](shunting-inhibitory.md)
+- [Total Conductance](total-conductance.md)
+- [Effective Time Constant](effective-time-constant.md)
+- [Membrane Field](membrane-field.md)
+- [Reversal Interval](reversal-interval.md)
 - [Conductance-based synaptic current and effective membrane time constant](synaptic-conductance-current.md)
 - [Two-state kinetic synaptic gating model](kinetic-synaptic-gating-model.md)
 - [Syn Input](syn-input.md)

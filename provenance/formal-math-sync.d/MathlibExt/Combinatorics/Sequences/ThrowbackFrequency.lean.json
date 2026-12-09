@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Sequences/ThrowbackFrequency.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "43d5e049e5c5005c2d5a81721b87000bfb627ab1c4a77ef667e10d9531d44174", "rationale": "Moved the nonzero limiting frequency theorem from WantedExt/Combinatorics/ThrowbackSequencesWanted.lean when it was proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/ThrowbackSequencesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove and move `throwbackSequence_limiting_frequency` from WantedExt/Combinatorics/ThrowbackSequencesWanted.lean, preserving its name, statement, and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

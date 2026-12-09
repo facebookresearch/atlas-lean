@@ -19,6 +19,8 @@ Functional and effective multivariate connectivity for multichannel EEG/MEG time
 - [Imaginary part of coherency](imaginary-part-of-coherency.md)
 - [Zero-lag volume-conduction rejection by imaginary coherency](imaginary-coherency-zero-lag-volume-conduction-invariance.md)
 - [Partial coherence from the inverse spectral density matrix](mvar-partial-coherence-and-inverse-spectral-matrix.md)
+- [Cross-spectral density matrix](cross-spectral-density-matrix.md)
+- [Complex coherency](complex-coherency.md)
 
 ## Related topics
 
