@@ -10,6 +10,9 @@ module
 
 import MathlibExt.GameTheory.FairDivision.ConnectedEF1Path
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 
 /-! # Tests for connected EF1 allocations on a path
 
@@ -17,6 +20,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
   have a connected EF1 allocation.
 * Four agents have a connected EF1 allocation, and five agents a connected EF2 allocation, by the
   page theorem.
+* The three agents of the module notes' example have a connected EF1 allocation.
 -/
 
 namespace MathlibExtTest.GameTheory.FairDivision.ConnectedEF1Path
@@ -57,5 +61,16 @@ example (v : Fin 5 → Finset (Fin m) → ℝ) (hv : ∀ i, Monotone (v i)) :
         (∃ s t : ℕ, ∀ h : Fin m, h ∈ A j \ {g, g'} ↔ s ≤ (h : ℕ) ∧ (h : ℕ) < t) ∧
           v i (A j \ {g, g'}) ≤ v i (A i) :=
   (exists_connected_ef1_of_card_le_four_and_ef2 m v hv).2
+
+-- The three agents of the module notes, with additive values for four goods on a path.
+private def w : Fin 3 → Fin 4 → ℝ := ![![6, 8, 9, 6], ![2, 5, 6, 4], ![6, 0, 7, 6]]
+
+example : ∃ A : Fin 3 → Finset (Fin 4), (∀ g, ∃! i, g ∈ A i) ∧
+      (∀ i, ∃ s t : ℕ, ∀ g : Fin 4, g ∈ A i ↔ s ≤ (g : ℕ) ∧ (g : ℕ) < t) ∧
+      ∀ i j, A j = ∅ ∨ ∃ g ∈ A j,
+        (∃ s t : ℕ, ∀ h : Fin 4, h ∈ (A j).erase g ↔ s ≤ (h : ℕ) ∧ (h : ℕ) < t) ∧
+          ∑ x ∈ (A j).erase g, w i x ≤ ∑ x ∈ A i, w i x :=
+  exists_connected_ef1 4 (fun i S => ∑ g ∈ S, w i g) fun i =>
+    monotone_sum (w i) fun g => by fin_cases i <;> fin_cases g <;> norm_num [w]
 
 end MathlibExtTest.GameTheory.FairDivision.ConnectedEF1Path
