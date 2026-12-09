@@ -12,16 +12,6 @@ $$f(v) + f^*(w) - v \cdot w \ge 0,$$
 
 with equality if and only if $w \in \partial f(v)$.
 
-**Proof.** Taking $u = v$ in the supremum gives $f^*(w) \ge w \cdot v - f(v)$, which is the inequality. Since $f(v)$ is finite, $w \in \partial f(v)$ says that $w \cdot u - f(u) \le w \cdot v - f(v)$ for every $u$, that is, $f^*(w) \le w \cdot v - f(v)$. Together with the inequality, this holds exactly when $f^*(w) = w \cdot v - f(v)$. ∎
-
-## Depends on
-
-- [Fenchel conjugate](../../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
-- A. Jofré, R. T. Rockafellar and R. J-B. Wets, "Variational inequalities and economic equilibrium", *Mathematics of Operations Research* 32(1):32–50, 2007, <https://doi.org/10.1287/moor.1060.0233>: Section 3, (3.4), (3.10) and (3.11), where the fact is quoted from Rockafellar and Wets, *Variational Analysis*, 11.5. Locators are to the published article, read from the copy on the second author's university page, pages 37–39.
+- A. Jofré, R. T. Rockafellar and R. J-B. Wets, "Variational inequalities and economic equilibrium", *Mathematics of Operations Research* 32(1):32–50, 2007, <https://doi.org/10.1287/moor.1060.0233>: Section 3, (3.4), (3.10) and (3.11), where the fact is cited to Rockafellar and Wets, *Variational Analysis*, 11.5; in that book it is Proposition 11.3, p. 476. Locators are to the published article, read from the copy on the second author's university page, pages 37–39.
