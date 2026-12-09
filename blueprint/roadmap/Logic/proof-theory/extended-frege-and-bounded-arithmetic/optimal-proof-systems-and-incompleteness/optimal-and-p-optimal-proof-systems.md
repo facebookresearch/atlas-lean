@@ -1,26 +1,18 @@
 # Optimal and p-optimal propositional proof systems
 
-A propositional proof system is optimal if it simulates every propositional proof system, up to a polynomial increase in proof length, and p-optimal if it p-simulates every propositional proof system. Whether such systems exist is a central open problem.
+A propositional proof system is optimal if it simulates every propositional proof system, up to a polynomial increase in proof length, and p-optimal if it p-simulates every propositional proof system.
 
-Let $P$ and $Q$ be propositional proof systems, that is, polynomial-time functions onto the set $\mathrm{TAUT}$ of tautologies. Write $Q\le P$ ($P$ *simulates* $Q$) if there is a polynomial $p$ such that every tautology with a $Q$-proof $\pi$ has a $P$-proof of size at most $p(|\pi|)$, and $Q\le_p P$ ($P$ *p-simulates* $Q$) if moreover such $P$-proofs are computable from $\pi$ in polynomial time.
+Fix a formula encoding $e$ over a finite alphabet $\Delta$. Formulas have natural-number variables and a distinguished bottom atom interpreted as false. The language $\mathrm{TAUT}_e$ consists only of words assigned by $e$ to formulas true under every such Boolean valuation. No efficiency condition is imposed on $e$ itself. Proof and formula alphabets have canonical bitstring encodings. Lengths count alphabet symbols, while polynomial time uses the induced canonical bitstring encodings.
 
-- $P$ is *optimal* (Pudlák: *length-optimal*) if $Q\le P$ for every propositional proof system $Q$.
-- $P$ is *p-optimal* if $Q\le_p P$ for every propositional proof system $Q$.
-- $P$ is *polynomially bounded* if there is a polynomial $p$ such that every tautology $\varphi$ has a $P$-proof of size at most $p(|\varphi|)$.
+Let $P$ and $Q$ be propositional proof systems for this same encoding, that is, total polynomial-time functions from words over finite proof alphabets $\Gamma$ and $\Gamma'$ onto $\mathrm{TAUT}_e$. Their proof alphabets may differ. Write $Q\le P$ ($P$ _simulates_ $Q$) if there is a polynomial $p$ with natural coefficients such that every $Q$-proof $\pi$ has a $P$-proof $\rho$ of the same conclusion with $|\rho|\le p(|\pi|)$, and $Q\le_p P$ ($P$ _p-simulates_ $Q$) if such $P$-proofs are computable from $\pi$ by a polynomial-time translator preserving conclusions.
 
-Every p-optimal system is optimal, and a polynomially bounded system is optimal. A sequence of tautologies $(\varphi_n)$ is *hard* for $P$ if it is constructible in polynomial time from $1^n$ and has no $P$-proofs of size polynomial in $|\varphi_n|$.
+For each finite proof alphabet $\Gamma$, the object consists of the following three classes of systems for $e$, together with the hard-sequence predicate below:
 
-## Expansion
+- $P$ is _optimal_ (Pudlák: _length-optimal_) if $Q\le P$ for every propositional proof system $Q$, over every finite proof alphabet and every canonical bitstring encoding of its symbols.
+- $P$ is _p-optimal_ if $Q\le_p P$ for every such propositional proof system $Q$.
+- $P$ is _polynomially bounded_ if there is one polynomial $p$ with natural coefficients such that every encoded tautology $\varphi$ has a $P$-proof of size at most $p(|\varphi|)$.
 
-A polynomially bounded system exists iff $\mathsf{NP}=\mathsf{coNP}$ ([Cook–Reckhow theorem](../../../propositional-logic/propositional-proof-complexity/cookreckhow-theorem.md)), so optimality is the weaker, "relative" version of the question that motivated proof complexity: if no optimal system exists, then no sequence of ever stronger systems can be capped by a single best one. Pudlák conjectures that no length-optimal system exists (Conjecture $\mathrm{CON}^N$) and that no p-optimal system exists (Conjecture $\mathrm{CON}$); these conjectures are equivalent to finite versions of Gödel's second incompleteness theorem about proofs of bounded consistency statements. Krajíček showed that the existence of a p-optimal system is equivalent to the existence of a time-optimal propositional proof search algorithm. A length-optimal system would make its canonical disjoint NP pair complete for disjoint NP pairs.
-
-## Depends on
-
-- [Cook–Reckhow propositional proof systems](../../../propositional-logic/propositional-proof-complexity/cookreckhow-propositional-proof-systems.md)
-
-## Proof depends on
-
-None.
+A sequence of encoded formulas $(\varphi_n)$ is _hard_ for $P$ if every $\varphi_n$ belongs to $\mathrm{TAUT}_e$, it is constructible in polynomial time from $1^n$, represented by $n$ copies of the Boolean symbol true, and there is no single polynomial $p$ with natural coefficients such that, for every $n$, some $P$-proof of $\varphi_n$ has size at most $p(|\varphi_n|)$.
 
 ## Sources
 
