@@ -4,13 +4,15 @@ A discrete group $G$ admits a left-invariant mean if and only if every continuou
 
 **Theorem (Day, 1961).** Let $G$ be a discrete group. Then $G$ admits a left-invariant mean if and only if for every locally convex Hausdorff real topological vector space $E$, every nonempty compact convex subset $K \subseteq E$, and every action of $G$ on $K$ by continuous affine transformations, there exists a point $x \in K$ with $g \cdot x = x$ for all $g \in G$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Left-invariant mean on a group](../left-invariant-mean.md)
 - [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
 - [Compact space](../../../../Topology/topological-spaces/compact-space.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Left-invariant mean on a group](../left-invariant-mean.md)
 - [Banach–Alaoglu–Bourbaki theorem](../../../../Analysis/banach-spaces/duality-and-weak-topologies/banach-alaoglu-theorem/banach-alaoglu-bourbaki.md)
