@@ -26128,7 +26128,7 @@
   "WantedExt/Biology/ModularityPrincipleWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/MoietyVectorsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Conserved moieties from atom transitions"},
   "WantedExt/Biology/MomentRatioGammaWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "SKAT variance-component test"},
-  "WantedExt/Biology/MonomolecularNetworksWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
+  "Domains/Biology/Dynamics/MonomolecularNetworks": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/MonomorphicInvasionFrontsWanted": {"to": "Biology/population-dynamics", "title": "Phenotype-structured population models"},
   "WantedExt/Biology/MonotoneDwellTimeWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Slowest first passage times"},
   "WantedExt/Biology/MonotypicAlignmentWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Consistency of maximum-likelihood tree inference on gapped alignments", "folder": "consistency-of-maximum-likelihood-tree-inference-on-gapped-alignments"},
