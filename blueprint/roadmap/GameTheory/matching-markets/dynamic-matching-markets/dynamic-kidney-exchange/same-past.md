@@ -1,4 +1,4 @@
 # Same Past
 
-At the outcome `ω`, the choices agree at every `s < t`:
-`∀ s < t, φ.choice s ω = ψ.choice s ω`. Time `t` and all future decisions remain free.
+Two mechanisms have the same past at a time `t` on an outcome when, on that outcome, they
+make the same choice at every time before `t`. Their choices at `t` and later may differ.

@@ -1,9 +1,11 @@
 # Arrival Flow
 
-Pair identifiers are natural-number arrival indices, each carrying a separate agent and
-her object. Arrival times are strictly increasing on every path; `arrived t ω` is finite and
-contains exactly the indices whose arrival time is at most `t`, giving local finiteness.
-Arrival times and pair types are measurable. Pair types are independent, their entire vector
-is independent of the arrival-time vector, and `P {ω | pairType i ω = q} = p q` for every `i`
-and `q`. The total arrival count is a Poisson process of rate `rate`, and the count of each
-pair type `q` is a Poisson process of rate `p q * rate`.
+An arrival flow, for a measure `P` on the outcomes, pair-type probabilities `p` and an arrival
+rate `rate`, indexes pairs by natural numbers in order of arrival, each pair carrying a separate
+agent and her object. On every outcome the arrival times are strictly increasing, and for each time
+the finite set `arrived` holds exactly the indices whose arrival time is at most that time. Arrival
+times and pair types are measurable. Pair types are independent, the whole sequence of pair types is
+independent of the whole sequence of arrival times, and for every index `i` and pair type `q` the
+outcomes where pair `i` has type `q` have measure $p(q)$. Under `P` the number of arrivals by each
+time is a Poisson process of rate `rate`, and for each pair type `q` the number of arrivals of type
+`q` is a Poisson process of rate $p(q) \cdot \mathrm{rate}$.
