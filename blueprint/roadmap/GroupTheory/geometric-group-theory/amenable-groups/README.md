@@ -21,6 +21,7 @@
 - [Near-isometric nonunitarizable representations of nonamenable groups](near-isometric-nonamenable-witness.md)
 - [Kourovka Problem 8.7 (finitely presented non-amenable groups without free subgroups)](finitely-presented-nonamenable-no-free-s.md)
 - [Finitely presented non-amenable groups without free subgroups](finitely-presented-nonamenable-no-free-s-2.md)
+- [Paradoxical decompositions and the von Neumann-Day problem](von-neumann-day-and-paradoxicality/README.md)
 
 ## Følner sequences and tilings
 

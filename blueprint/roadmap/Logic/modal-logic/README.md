@@ -20,11 +20,11 @@ Logics of necessity and possibility interpreted on Kripke models, their axiomati
 - [Katsuno–Mendelzon update](katsuno-mendelzon-update/README.md)
 - [Standard translation of modal logic](standard-translation-of-modal-logic/README.md)
 
-- [Intuitionistic modal logics CK and IK](intuitionistic-modal-logics-ck-and-ik.md)
+- [Intuitionistic modal logics CK and IK](intuitionistic-modal-logic/README.md)
 - [ALC as multimodal K_m](alc-as-multimodal-k-m.md)
 - [Description logics](description-logics/README.md)
 
-- [Action model logic](action-model-logic.md)
+- [Finite action models](finite-action-models/README.md)
 - [Modal logics of model change](modal-logics-of-model-change/README.md)
 - [Quantified modal logics](quantified-modal-logics/README.md)
 - [Unification and admissibility in modal logics](unification-and-admissibility/README.md)

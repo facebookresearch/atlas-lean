@@ -46,7 +46,7 @@ h_{\overline{\mathcal{F}}}(Q) - [K : \mathbb{Q}]^{-1} \widehat{\deg}(\pi_*
 defines a principal polarization, so the
 [Arakelov slope](../moret-bailly-models/arakelov-slope-of-moret-bailly-models.md) gives $h_2(Q) =
 h_{\overline{\mathcal{F}}}(Q) + \frac{1}{2} h_F^{\mathrm{Del}}(A) + \frac{g}{4} \log(2\pi)$, his
-(16). The [height formula with base points](heights-of-integral-points-and-base-points.md), applied
+(16). The [height formula with base points](height-formula-with-base-points.md), applied
 to $(\mathcal{A}, \overline{\mathcal{L}}^{\otimes r^2}, \overline{\mathcal{F}})$, and the equality
 of the morphism $i_K \colon \mathcal{A}_K \to \mathbb{P}(\mathcal{F}_K)$ with $\Theta$ give the
 formula.
@@ -64,7 +64,7 @@ formula.
 
 ## Proof depends on
 
-- [Heights of integral points and base points](heights-of-integral-points-and-base-points.md), for
+- [Heights of integral points with base points](height-formula-with-base-points.md), for
   the comparison of $h_{\overline{\mathcal{L}}^{\otimes r^2}}$ and $h_{\overline{\mathcal{F}}}$
 - [Arakelov slope of a Moret-Bailly model](../moret-bailly-models/arakelov-slope-of-moret-bailly-models.md),
   for $\widehat{\deg}(\pi_* \overline{\mathcal{L}})$
