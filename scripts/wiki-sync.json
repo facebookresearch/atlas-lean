@@ -3401,6 +3401,7 @@
 "BooleanCube.multilinearExtension_allTrue": "d34433029099b261",
 "BooleanCube.multilinearExtension_const": "b39dfe32a7693062",
 "BooleanCube.multilinearExtension_projection": "56b5860531016df4",
+"BooleanCube.odd_fourier_weight_and_noise_stability": "7a394e0a38b1137b",
 "BooleanCube.parityFunction": "d073741a9c76073d",
 "BooleanCube.powersetEquivBoolCube": "b3cbf668c65ac623",
 "BooleanCube.powersetEquivBoolCube_apply": "b001a8d51f20a444",
