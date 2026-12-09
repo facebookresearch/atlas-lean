@@ -26377,7 +26377,7 @@
   "WantedExt/Biology/PredictedInformationGainWanted": {"to": "Biology/mathematical-neuroscience", "title": "Predicted information gain in embodied exploration"},
   "WantedExt/Biology/PressureLimitedGrowthTravellingWaveWanted": {"to": "Biology/population-dynamics", "title": "Phase-field models of tumor growth"},
   "WantedExt/Biology/PrincipalComponentTreeLinesWanted": {"to": "Biology/phylogenetics/distance-methods", "title": "Principal geodesic analysis in BHV tree space"},
-  "WantedExt/Biology/PrincipalMinorTuringWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
+  "MathlibExt/LinearAlgebra/Matrix/PrincipalMinorTuring": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "WantedExt/Biology/ProportionExpressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/ProportionalPriorsWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Bayesian species delimitation under the multispecies coalescent", "folder": "bayesian-species-delimitation"},
   "WantedExt/Biology/ProteinFamilyPottsWanted": {"to": "Biology/molecular-evolution", "title": "Coevolutionary Potts landscapes of protein families"},
