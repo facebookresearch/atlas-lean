@@ -40,7 +40,7 @@ share of gross output: `ξ = 1 / (1 - s)` with `ξ = 1 / ω` at `A = 1`;
 `∂ log ξ / ∂ log A = (ξ - 1) * (θ - 1)`; and
 `∂² log Y / ∂ (log A)² = ∂ ξ / ∂ log A = ξ * (ξ - 1) * (θ - 1)`.
 
-Log-derivatives `∂ f / ∂ log A` are rendered as `A * deriv f A / f A` (and
+Log-derivatives `∂ log f / ∂ log A` are rendered as `A * deriv f A / f A` (and
 `∂ ξ / ∂ log A` as `A * deriv ξ A`); the second log-derivative of `Y` is the
 second derivative of `t ↦ Real.log (Y (Real.exp t))` at `Real.log A`. Positivity
 of `ybar`, of technologies in `J`, of `Y` on `J`, and the maximizer are supplied
