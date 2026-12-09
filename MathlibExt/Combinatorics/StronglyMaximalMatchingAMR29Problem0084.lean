@@ -33,7 +33,7 @@ namespace MathlibExt.Combinatorics.StronglyMaximalMatchingAMR29Problem0084Wanted
 /-!
 Source: EGRES Open (Egerváry Research Group), list of open problems, Strongly maximal matchings,
 https://oldlemon.cs.elte.hu/egres/open/Strongly_maximal_matchings. UnsolvedMath record UM-03000084
-(`AMR-029-0084`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-029-0084`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A hypergraph on a vertex type `V` is a set `E` of finite edges (`Finset V`); `V` and `E` may be
 infinite. A matching is a set of pairwise disjoint edges, and it is strongly maximal if `|M' \ M| ≤
@@ -1711,8 +1711,8 @@ private theorem gadget_no_strongly_maximal : ¬ ∃ M, IsStronglyMaximal gadgetE
   omega
 
 /--
-**Bounded edge size does not guarantee a strongly maximal matching.** There are a vertex set
-$V$, a set $E$ of finite subsets of $V$ and a natural number $k$ such that every edge in $E$ has
+**Negation of the bounded-edge strongly maximal matching claim, as a statement.** There are a vertex
+set $V$, a set $E$ of finite subsets of $V$ and a natural number $k$ such that every edge in $E$ has
 at most $k$ elements, but the hypergraph with edge set $E$ has no strongly maximal matching.
 
 Hollom and Randall Shaw (Theorem 1.2) construct a $3$-uniform (infinite) hypergraph with no

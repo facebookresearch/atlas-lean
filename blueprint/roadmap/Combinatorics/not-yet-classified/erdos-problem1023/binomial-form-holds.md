@@ -1,11 +1,13 @@
-# Binomial Form holds
+# Asymptotic of the largest union-free family by the middle binomial coefficient
 
-Resolved true: binomialForm follows from Kleitman's 447 bound plus the middle-layer lower bound
-(SubfamilyUnionFree forbids A = union of a nonempty subfamily of other members, so an antichain
-qualifies); exactAsymptotic (c = sqrt(2/pi)) and thetaBound follow from Stirling. All three
-targets hold. This records external mathematics; no external Lean proof was replayed or imported
-by this migration. This target holds: F(n) ~ binom(n, floor(n/2)): upper bound from Kleitman's
-solution of Erdős Problem 447 (a family with no member a union of others has no A ∪ B = C),
-lower bound from the middle layer; recorded at erdosproblems.com/1023 and /447. Source: Erdős
-Problems #1023, https://www.erdosproblems.com/1023; Erdős Problems #447 (Kleitman [Kl71]),
-https://www.erdosproblems.com/447. Moved from `OpenConjectures/Combinatorics/ErdosProblem1023`.
+For
+$n \ge 1$, let $F(n)$ be the maximal size of a family of subsets of $\{1,\dots,n\}$ such that no set
+in the family is the union of other members of the family. Then
+$F(n) \sim \binom{n}{\lfloor n/2 \rfloor}$ as $n \to \infty$. Erdős Problem #1023 (T. F. Bloom,
+erdosproblems.com) attributes to Hunter the observation that this follows from the solution to Erdős
+Problem #447, which Erdős Problem #447 attributes to Kleitman [Kl71].
+
+## Sources
+
+- T. F. Bloom, Erdős Problem #1023, <https://www.erdosproblems.com/1023>, accessed 2026-12-08: the definition of $F(n)$ and the attribution of the observation to Hunter.
+- T. F. Bloom, Erdős Problem #447, <https://www.erdosproblems.com/447>, accessed 2026-12-08: the attribution of its solution to Kleitman [Kl71].

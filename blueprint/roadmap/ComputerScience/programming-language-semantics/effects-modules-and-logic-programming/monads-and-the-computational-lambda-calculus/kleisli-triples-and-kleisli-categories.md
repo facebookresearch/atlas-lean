@@ -8,11 +8,11 @@ $f^* : TA \to TB$, such that (writing $;$ for diagrammatic composition)
 - $f^* ; g^* = (f ; g^*)^*$ for $f : A \to TB$ and $g : B \to TC$.
 
 It satisfies the *mono requirement* if every $\eta_A$ is a monomorphism. Its *Kleisli category* $\mathcal{C}_T$ has the objects of $\mathcal{C}$, morphisms
-$\mathcal{C}_T(A, B) = \mathcal{C}(A, TB)$, identities $\eta_A$, and composite $f ; g^*$ of $f : A \to TB$ and $g : B \to TC$. Read $TA$ as computations of type $A$, $\eta_A$ as the
-inclusion of values and $f^*$ as "evaluate, then apply $f$"; examples in sets are partiality $TA = A + \{\bot\}$, nondeterminism $TA = \mathcal{P}_{\mathrm{fin}}(A)$, side effects
-$TA = (A \times S)^S$, exceptions $TA = A + E$ and continuations $TA = R^{(R^A)}$.
+$\mathcal{C}_T(A, B) = \mathcal{C}(A, TB)$, identities $\eta_A$, and composite $f ; g^*$ of $f : A \to TB$ and $g : B \to TC$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Category](../../../../CategoryTheory/categories-and-functors/category.md)
 
