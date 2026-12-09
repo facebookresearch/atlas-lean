@@ -7,18 +7,7 @@ Let $M$ be a finite Kripke structure with a total transition relation and $\varp
 
 At the end, $\varphi$ has become a propositional formula over the original and fresh propositions, and $\mathrm{Sat}(\varphi)$ can be read off the labels.
 
-**Theorem.** The procedure terminates and computes $\mathrm{Sat}(\varphi)$. Its running time is polynomial in $|M|$ and exponential in $|\varphi|$, dominated by the LTL checks.
-
-**Proof.** There are at most $|\varphi|$ state subformulas, and each step is one call of a terminating LTL model-checking procedure on a finite structure. Correctness of each replacement step is the [abstraction lemma](replacing-a-ctl-state-subformula-by-a-fresh-atom.md), applied once per step, and induction over the steps gives the result.
-
-## Depends on
-
-- [State formulas of CTL$^*$](../ctl/ctl-state-and-path-formulas/state-formula.md)
-
-## Proof depends on
-
-- [Replacing a CTL$^*$ state subformula by a fresh atom](replacing-a-ctl-state-subformula-by-a-fresh-atom.md)
-- [Correctness of the LTL model-checking procedure](../model-checking-for-linear-temporal-logic/check-b-iff.md)
+**Theorem.** The procedure terminates and computes $\mathrm{Sat}(\varphi)$. Counted in steps of a finite stack machine reading binary encodings, with $|M|$ the length of the encoded transition and labelling tables and $|\varphi|$ the number of nodes of the syntax tree of $\varphi$, its running time is polynomial in $|M|$ and exponential in $|\varphi|$, dominated by the LTL checks.
 
 ## Sources
 

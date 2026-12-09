@@ -27,6 +27,8 @@ Linear and lexicographic-linear ranking functions for loops given by linear cons
 - [Weak LLRFs yield LLRFs over the rationals](weak-llrfs-yield-llrfs-over-the-rationals.md)
 - [Lexicographic-linear ranking functions over the rationals are decidable in polynomial time](lexicographic-linear-ranking-functions-over-the-rationals-are-decidable-in-polynomial-time.md)
 - [Existence of integer lexicographic-linear ranking functions is coNP-complete](existence-of-integer-lexicographic-linear-ranking-functions-is-conp-complete.md)
+- [Runs Forever](runs-forever.md)
+- [Nonterminating](nonterminating.md)
 - [Eigenvector witness for nonterminating linear loops](eigenvector-witness-for-nonterminating-linear-loops.md)
 - [Change of variables preserves termination of linear loops](change-of-variables-preserves-termination-of-linear-loops.md)
 - [Restriction to positive-eigenvalue blocks](restriction-to-positive-eigenvalue-blocks.md)
