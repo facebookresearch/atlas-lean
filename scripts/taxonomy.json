@@ -29670,6 +29670,7 @@
   "WantedExt/NumberTheory/ShafarevichRelationRankWanted": {"to": "NumberTheory/algebraic-number-theory/discriminants-ramification", "title": "Class field towers"},
   "WantedExt/NumberTheory/ShakovTwoRegularWanted": {"to": "NumberTheory/digits-numeration/numeration-automatic", "title": "Shakov's 2-regular sequence"},
   "WantedExt/NumberTheory/ShiftedBehrendSequenceErdosProblem26Wanted": {"to": "NumberTheory/arithmetic-functions/special-integer-classes", "title": "Behrend sequences"},
+  "WantedExt/NumberTheory/ShiftedLegendreOrthogonalityWanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Irrationality criteria and denominator control", "folder": "irrationality-criteria-and-denominators"},
   "WantedExt/NumberTheory/ShiftedReciprocalSumIrrationalErdosProblem266Wanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Irrationality of arithmetic series"},
   "WantedExt/NumberTheory/ShiftedZetaMomentsAMR117Problem0006Wanted": {"to": "NumberTheory/zeta-l-functions/riemann-zeta", "title": "Moments and subconvexity of the zeta function"},
   "WantedExt/NumberTheory/SierpinskiMersenneWanted": {"to": "NumberTheory/primes-primality/special-primes", "title": "Sierpiński and Riesel numbers"},
