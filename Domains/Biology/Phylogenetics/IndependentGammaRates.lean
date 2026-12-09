@@ -19,15 +19,15 @@ import Mathlib.Probability.Moments.Basic
 
 Under the independent gamma rates (IGR) relaxed clock, each branch `e` has a positive duration
 `Δ e`, the base rate `c` is positive, expected substitution lengths are `ℓ e = c * Δ e`, and the
-variance-increase parameter `v > 0` (the source's σ²) sets the gamma law of each branch's
-effective length `B e`: shape `ℓ e / v` at scale `v` (rate `1 / v`). This module proves
-`independent_gamma_rates_laws` in `Domains.Biology.IndependentGammaRates`: each branch has
-mean `ℓ e` and variance `v * ℓ e`, its average rate `c * B e ω / ℓ e` equals effective length
-divided by duration, and, when the effective lengths are mutually independent, the total
-effective length over any finite nonempty set of branches has the gamma law whose shape is the
-total expected length divided by `v` at the same scale. The per-branch moments are transported
-from the gamma law through `HasLaw`; the path law is identified through its moment generating
-function, from the MGF of a sum of independent variables and uniqueness of the gamma MGF.
+variance-increase parameter `v > 0` (the source's σ²) sets the gamma law of each branch's effective
+length `B e`: shape `ℓ e / v` at scale `v` (rate `1 / v`). This module proves
+`independent_gamma_rates_laws` in `Domains.Biology.Phylogenetics.IndependentGammaRates`: each branch
+has mean `ℓ e` and variance `v * ℓ e`, its average rate `c * B e ω / ℓ e` equals effective length
+divided by duration, and, when the effective lengths are mutually independent, the total effective
+length over any finite nonempty set of branches has the gamma law whose shape is the total expected
+length divided by `v` at the same scale. The per-branch moments are transported from the gamma law
+through `HasLaw`; the path law is identified through its moment generating function, from the MGF of
+a sum of independent variables and uniqueness of the gamma MGF.
 
 ## References
 
@@ -37,7 +37,7 @@ function, from the MGF of a sum of independent variables and uniqueness of the g
   https://doi.org/10.1093/sysbio/sys058.
 -/
 
-namespace Domains.Biology.IndependentGammaRates
+namespace Domains.Biology.Phylogenetics.IndependentGammaRates
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
@@ -145,4 +145,4 @@ public theorem independent_gamma_rates_laws {E Ω : Type*} [MeasurableSpace Ω]
     rw [hfun]
     exact { aemeasurable := hS, map_eq := hmap }
 
-end Domains.Biology.IndependentGammaRates
+end Domains.Biology.Phylogenetics.IndependentGammaRates

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.IndependentGammaRates
+import Domains.Biology.Phylogenetics.IndependentGammaRates
 import MathlibExt.Probability.Distributions.GammaMoments
 
 /-! # Tests of the independent gamma rates relaxed clock
@@ -21,11 +21,11 @@ singleton path law, the two-piece path law of total expected length `6`, and the
 total effective length derived from that law.
 -/
 
-namespace DomainsTest.Biology.IndependentGammaRates
+namespace DomainsTest.Biology.Phylogenetics.IndependentGammaRates
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
-open Domains.Biology.IndependentGammaRates
+open Domains.Biology.Phylogenetics.IndependentGammaRates
 
 -- Two branches with durations 1 and 2, base rate 2, variance-increase parameter 1/2.
 private noncomputable def Δ : Fin 2 → ℝ := ![1, 2]
@@ -124,4 +124,4 @@ private theorem total_mean : (∫ ω, (B 0 ω + B 1 ω) ∂P) = 6 := by
     show (12 : ℝ) / 2 = 6 by norm_num] at h
   exact h
 
-end DomainsTest.Biology.IndependentGammaRates
+end DomainsTest.Biology.Phylogenetics.IndependentGammaRates
