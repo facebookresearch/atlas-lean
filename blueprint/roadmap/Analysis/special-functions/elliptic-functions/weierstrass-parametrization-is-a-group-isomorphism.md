@@ -14,11 +14,9 @@ by shifting through a `t` outside a countable set, as `Φ(-t) = -Φ(t)`; the cas
 from periodicity. The kernel of `Φ` is `Λ`, and `Φ` is onto because every point `(x, y)` of `E_L` has `x = ℘(z)` and
 `2y = ℘'(z)` for some `z ∉ Λ`.
 
-## Depends on
+## Expansion
 
-This node has no prerequisites.
-
-## Proof depends on
+Proof prerequisites:
 
 - [The addition theorem for the Weierstrass function](addition-theorem-for-the-weierstrass-function.md)
 
