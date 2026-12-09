@@ -2,7 +2,7 @@
 
 On any finite cable graph $\widetilde{G}$ at critical intensity parameter $\alpha = 1/2$ (central charge $c = 2\alpha = 1$), the connected clusters of the cable-graph Brownian loop soup coincide identically with the sign clusters of the cable-graph Gaussian free field, with independent uniform $\pm 1$ signs on distinct clusters.
 
-Let $\widetilde{G}$ be the cable graph of a finite connected weighted graph $G = (V, E, c)$ with nonempty boundary $\partial V \subsetneq V$. Let $\widetilde{\mathcal{L}}_{1/2}$ be the cable-graph Brownian loop soup on $\widetilde{G} \setminus \partial V$ at the critical intensity parameter $\alpha = 1/2$ (corresponding to central charge $c = 2\alpha = 1$ in the Sheffield–Werner normalization), with continuous occupation-time field $\tilde{L}(\widetilde{\mathcal{L}}_{1/2}) = (\tilde{L}_u(\widetilde{\mathcal{L}}_{1/2}))_{u \in \widetilde{G}}$.
+Let $\widetilde{G}$ be the cable graph of a finite connected weighted graph $G = (V, E, c)$ with nonempty boundary $\partial V \subsetneq V$. Let $\widetilde{\mathcal{L}}_{1/2}$ be the cable-graph Brownian loop soup on $\widetilde{G} \setminus \partial V$ at the critical intensity parameter $\alpha = 1/2$ (corresponding to central charge $c = 2\alpha = 1$), with continuous occupation-time field $\tilde{L}(\widetilde{\mathcal{L}}_{1/2}) = (\tilde{L}_u(\widetilde{\mathcal{L}}_{1/2}))_{u \in \widetilde{G}}$.
 
 Let $\mathcal{C}(\widetilde{\mathcal{L}}_{1/2})$ denote the collection of connected components (clusters) of the union of all loops in $\widetilde{\mathcal{L}}_{1/2}$ inside $\widetilde{G} \setminus \partial V$. Assign to each cluster $C \in \mathcal{C}(\widetilde{\mathcal{L}}_{1/2})$ an independent symmetric Rademacher sign $\sigma_C \in \{-1, +1\}$ ($\mathbb{P}(\sigma_C = +1) = \mathbb{P}(\sigma_C = -1) = 1/2$), independent of $\widetilde{\mathcal{L}}_{1/2}$, and define the continuous signed field on $\widetilde{G}$ by
 
@@ -13,7 +13,7 @@ $$
 Then:
 
 1. **Exact GFF law:** The resulting continuous field $(\tilde{\varphi}(u))_{u \in \widetilde{G}}$ has the exact law of the zero-boundary cable-graph Gaussian free field on $\widetilde{G}$.
-2. **Cluster identity:** Almost surely, the loop-soup clusters $\mathcal{C}(\widetilde{\mathcal{L}}_{1/2})$ are identical to the sign clusters (connected components of $\{u \in \widetilde{G} \setminus \partial V : \tilde{\varphi}(u) \ne 0\}$) of $\tilde{\varphi}$, and on every discrete edge $\{x, y\} \in E$ the event that $x$ and $y$ lie in the same loop-soup cluster equals the event that $\tilde{\varphi}$ does not vanish on the cable $I_{\{x, y\}}$.
+2. **Cluster identity:** Almost surely, the loop-soup clusters $\mathcal{C}(\widetilde{\mathcal{L}}_{1/2})$ are identical to the sign clusters (connected components of $\{u \in \widetilde{G} \setminus \partial V : \tilde{\varphi}(u) \ne 0\}$) of $\tilde{\varphi}$, and on every discrete edge $\{x, y\} \in E$ the event that the cable $I_{\{x, y\}}$ lies in a single loop-soup cluster equals the event that $\tilde{\varphi}$ does not vanish on $I_{\{x, y\}}$.
 
 ## Depends on
 
