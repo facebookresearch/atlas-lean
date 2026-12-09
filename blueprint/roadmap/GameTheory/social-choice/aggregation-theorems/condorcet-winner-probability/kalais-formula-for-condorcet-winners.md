@@ -1,20 +1,18 @@
 # Kalai's formula for the probability of a Condorcet winner
 
-Consider a three-candidate Condorcet election on candidates $a, b, c$ with $n$ voters, decided by a rule $f : \{-1, 1\}^n \to \{-1, 1\}$: each voter ranks the three candidates, and for each of the pairs $a$ vs. $b$, $b$ vs. $c$ and $c$ vs. $a$ the rule $f$ is applied to the vector whose $i$-th entry is $+1$ if voter $i$ prefers the first candidate of the pair and $-1$ otherwise. A *Condorcet winner* is a candidate who wins both of its pairwise elections. Under the impartial culture assumption (the voters choose their rankings independently and uniformly among the six strict rankings), the probability that there is a Condorcet winner is exactly
+Consider a three-candidate Condorcet election on candidates `$a, b, c$` with `$n$` voters, decided by a rule `$f : \{-1, 1\}^n \to \{-1, 1\}$`: each voter ranks the three candidates, and for each of the pairs `$a$` vs. `$b$`, `$b$` vs. `$c$` and `$c$` vs. `$a$` the rule `$f$` is applied to the vector whose `$i$`-th entry is `$+1$` if voter `$i$` prefers the first candidate of the pair and `$-1$` otherwise. In the Lean statement, `$n \in \mathbb{N}$`, candidates `$a,b,c$` are represented by `$0,1,2 \in \mathrm{Fin}\,3$`, and a strict ranking is a permutation assigning each candidate its position, with smaller positions preferred. Boolean values represent signs, with `true` meaning `$+1$` and `false` meaning `$-1$`. In each fixed oriented pair, a positive output means the first candidate wins and a negative output means the second; reverse-pair outcomes are the opposites of these outcomes. A _Condorcet winner_ is a candidate who wins both of its pairwise elections. Under the impartial culture assumption (the voters choose their rankings independently and uniformly among the six strict rankings), the probability that there is a Condorcet winner is exactly
 
 $$\frac34 - \frac34\,\mathrm{Stab}_{-1/3}[f],$$
 
-where $\mathrm{Stab}_\rho$ is the noise stability on the Boolean cube.
+where `$\mathrm{Stab}_\rho$` is the noise stability on the Boolean cube.
 
-## Remarks
+## Expansion
 
-Having a Condorcet winner is the same as the three pairwise outcomes not forming a cycle.
-
-## Depends on
+Statement prerequisites:
 
 - [Noise stability on the Boolean cube](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/influences-and-the-noise-operator-on-the-boolean/bool-noise-stab.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the statement prerequisites; the proof of Theorem 2.56 in O'Donnell's book expands the not-all-equal predicate in the Fourier basis and evaluates the pairwise correlations of the vote vectors, using only the definition of noise stability.
 
