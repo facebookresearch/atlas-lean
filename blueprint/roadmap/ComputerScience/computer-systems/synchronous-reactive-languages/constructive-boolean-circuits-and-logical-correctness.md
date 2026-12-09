@@ -29,7 +29,7 @@ None.
 
 ## Expansion
 
-Derived here; no cited source states it. The parallel $\mathtt{or}$ is the greatest monotone extension of the Boolean $\mathtt{or}$, not the least one, which is the strict or with $1 \mathbin{\mathtt{or}} \bot = \bot$. For example, $X = I \mathbin{\mathtt{or}} X$ with $I = 1$ is constructive under all three formulations: the rule for $\mathtt{or}$ derives $X = 1$ from $I = 1$; the term $1 \mathbin{\mathtt{or}} X$ folds to $1$; and the least fixed point is $X = 1 \mathbin{\mathtt{or}} \bot = 1$. With the strict or the least fixed point would be $X = \bot$, which is why the parallel or is the right reading.
+- Check (derived, not stated in the cited sources) that the parallel $\mathtt{or}$ is the greatest monotone extension of the Boolean $\mathtt{or}$ to $\{\bot, 0, 1\}$ and the strict or the least one, and that $X = I \mathbin{\mathtt{or}} X$ with $I = 1$ is constructive under all three formulations, while with the strict or the least fixed point would be $X = \bot$.
 
 ## Sources
 

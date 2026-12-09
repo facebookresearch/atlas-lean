@@ -22,7 +22,7 @@ In particular, for a qubit ($n = 2$), $\bar{X}\bar{Z} = -\bar{Z}\bar{X}$; choosi
 
 ## Expansion
 
-Derived here; no cited source states it. Under $\hat{q} \to \hat{p}$, $\hat{p} \to -\hat{q}$ the operators above map as $\bar{X} = e^{-i\sqrt{\pi}\hat{p}} \mapsto e^{i\sqrt{\pi}\hat{q}} = \bar{Z}$, $\bar{Z} \mapsto e^{i\sqrt{\pi}\hat{p}} = \bar{X}^{-1}$, $S_p \mapsto S_q$ and $S_q \mapsto e^{2i\sqrt{\pi}\hat{p}} = S_p^{-1}$, so on $L^2(\mathbb{R})$ the transformation interchanges neither $\bar{X}$ and $\bar{Z}$ nor $S_q$ and $S_p$. On the code space, where $S_p = \bar{X}^2$ acts as the identity, $\bar{X}^{-1}$ and $\bar{X}$ agree, so there the Hadamard gate interchanges the logical operators $\bar{X}$ and $\bar{Z}$.
+- Check (derived, not stated in the source) that under $\hat{q} \to \hat{p}$, $\hat{p} \to -\hat{q}$ the operators map as $\bar{X} \mapsto \bar{Z}$, $\bar{Z} \mapsto \bar{X}^{-1}$, $S_p \mapsto S_q$ and $S_q \mapsto S_p^{-1}$, and that on the code space, where $S_p = \bar{X}^2$ acts as the identity, the Hadamard gate interchanges $\bar{X}$ and $\bar{Z}$.
 
 ## Depends on
 
