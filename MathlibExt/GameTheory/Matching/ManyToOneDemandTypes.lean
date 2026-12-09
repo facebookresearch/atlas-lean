@@ -42,6 +42,11 @@ there (`Market.isSubstitutable_iff_substitutes`). Demand types are sets of integ
 by the workers, and the matrix with the vectors of a set as columns is `columnMatrix`, whose total
 unimodularity is Mathlib's `Matrix.IsTotallyUnimodular`.
 
+The choice from a strict order on sets (`exists_greatest`, `Market.choice`) is a stopgap: pull
+request #28513 (many-to-many matching) defines the same choice, `choice`, with the same lemmas,
+and once it is merged this module is to use it, keeping only the public helpers its definitions
+need here.
+
 ## References
 
 * C. Huang, *Stable matching: an integer programming approach*, Theoretical Economics 18 (2023),
@@ -62,9 +67,10 @@ and workers `W`, and the null firm `∅` means remaining unmatched; write `F̃ =
 `w` has a strict, transitive and complete preference `≻_w` over `F̃`, and each firm `f` has one,
 `≻_f`, over the finite sets of workers.
 
-Source: introduced here, for the markets of C. Huang, "Stable matching: an integer programming
-approach", Theoretical Economics 18 (2023), 37–63 (read in the published article on the
-Econometric Society's website), Section 2.1, which have finitely many firms and workers. -/
+Source: C. Huang, "Stable matching: an integer programming approach", Theoretical Economics 18
+(2023), 37–63 (read in the published article on the Econometric Society's website), Section 2.1,
+the market `Γ = (W, F, ≻_W, ≻_F)`, with finitely many firms and workers; introduced here for any
+types of firms and workers, the firms ranking the finite sets of workers. -/
 structure Market (W F : Type*) where
   /-- Each worker's strict preference over the firms and remaining unmatched (`none`). -/
   workerPrefs : W → StrictTotalOrder (Option F)
@@ -111,7 +117,7 @@ theorem choice_subset (f : F) (S : Finset W) : M.choice f S ⊆ S :=
   mem_powerset.1 (exists_greatest (M.firmPrefs f) (powerset_nonempty (s := S))).choose_spec.1
 
 -- The firm prefers its choice to every other subset of the available set.
-theorem choice_lt {f : F} {S T : Finset W} (hT : T ⊆ S) (hne : T ≠ M.choice f S) :
+private theorem choice_lt {f : F} {S T : Finset W} (hT : T ⊆ S) (hne : T ≠ M.choice f S) :
     (M.firmPrefs f).lt (M.choice f S) T :=
   (exists_greatest (M.firmPrefs f) (powerset_nonempty (s := S))).choose_spec.2 T
     (mem_powerset.2 hT) hne
@@ -124,13 +130,9 @@ theorem choice_eq_of {f : F} {S X : Finset W} (hX : X ⊆ S)
     (hbest _ (M.choice_subset f S) hne))
 
 -- Removing workers the firm does not choose does not change its choice.
-theorem choice_eq_choice {f : F} {S T : Finset W} (hTS : M.choice f T ⊆ S) (hST : S ⊆ T) :
+private theorem choice_eq_choice {f : F} {S T : Finset W} (hTS : M.choice f T ⊆ S) (hST : S ⊆ T) :
     M.choice f S = M.choice f T :=
   M.choice_eq_of hTS fun _ hU hne => M.choice_lt (hU.trans hST) hne
-
--- A firm chooses all of its choice.
-theorem choice_choice (f : F) (S : Finset W) : M.choice f (M.choice f S) = M.choice f S :=
-  M.choice_eq_choice subset_rfl (M.choice_subset f S)
 
 variable [DecidableEq W]
 
@@ -157,17 +159,19 @@ def IsIndividuallyRational (μ : W → Option F) : Prop :=
 def Blocks (μ : W → Option F) (f : F) (S : Finset W) : Prop :=
   (∀ w ∈ S, ¬ (M.workerPrefs w).lt (μ w) (some f)) ∧ (M.firmPrefs f).lt S (roster μ f)
 
-/-- **Stable many-to-one matching.** In a many-to-one matching market, the choice `Ch_f(S)` of
-firm `f` from a set `S` of workers is its most preferred subset of `S`. A matching `μ` assigns each
-worker `w` a firm `μ(w) ∈ F̃`, and each firm `f ∈ F̃` the set `μ(f)` of the workers assigned to it.
-It is individually rational if `μ(w) ⪰_w ∅` for every worker `w`, where `f ⪰_w f'` means
-`f ≻_w f'` or `f = f'`, and `μ(f) = Ch_f(μ(f))` for every firm `f ∈ F`. A firm `f` and a set `S` of
-workers block `μ` if `f ⪰_w μ(w)` for every `w ∈ S` and `S ≻_f μ(f)`. A matching is stable if it
-is individually rational and no firm and set of workers block it.
+/-- **Stable many-to-one matching.** In a many-to-one matching market with finitely many
+workers, the choice `Ch_f(S)` of firm `f` from a set `S` of workers is its most preferred subset of
+`S`. A matching `μ` assigns each worker `w` a firm `μ(w) ∈ F̃`, and each firm `f ∈ F̃` the set
+`μ(f)` of the workers assigned to it. It is individually rational if `μ(w) ⪰_w ∅` for every worker
+`w`, where `f ⪰_w f'` means `f ≻_w f'` or `f = f'`, and `μ(f) = Ch_f(μ(f))` for every firm
+`f ∈ F`. A firm `f` and a set `S` of workers block `μ` if `f ⪰_w μ(w)` for every `w ∈ S` and
+`S ≻_f μ(f)`. A matching is stable if it is individually rational and no firm and set of workers
+block it.
 
-Source: C. Huang, "Stable matching: an integer programming approach", Theoretical Economics 18
-(2023), 37–63 (read in the published article on the Econometric Society's website), Section 2.1,
-Definitions 1 and 2. -/
+Source: introduced here, for the stable matchings of C. Huang, "Stable matching: an integer
+programming approach", Theoretical Economics 18 (2023), 37–63 (read in the published article on
+the Econometric Society's website), Section 2.1, Definitions 1 and 2, which are stated there for
+finitely many firms and workers. -/
 def IsStable (μ : W → Option F) : Prop :=
   M.IsIndividuallyRational μ ∧ ∀ f S, ¬ M.Blocks μ f S
 
@@ -179,9 +183,10 @@ preference if for every set `S` of workers and distinct workers `w, w' ∈ S`, `
 `w ∈ Ch_f(S \ {w'})`, where the choice `Ch_f(S)` of `f` from `S` is its most preferred subset of
 `S`.
 
-Source: C. Huang, "Stable matching: an integer programming approach", Theoretical Economics 18
-(2023), 37–63 (read in the published article on the Econometric Society's website), Section 2.1,
-Definition 3. -/
+Source: introduced here, for the substitutable preferences of C. Huang, "Stable matching: an
+integer programming approach", Theoretical Economics 18 (2023), 37–63 (read in the published
+article on the Econometric Society's website), Section 2.1, Definition 3, which are stated there
+for finitely many firms and workers. -/
 def IsSubstitutable (f : F) : Prop :=
   ∀ (S : Finset W) (w w' : W), w ∈ S → w' ∈ S → w ≠ w' → w ∈ M.choice f S →
     w ∈ M.choice f (S.erase w')
@@ -226,13 +231,13 @@ omit [Fintype W] in
 /-- **Demand type.** In a many-to-one matching market, let `ind(S) ∈ {0, 1}^W` be the indicator
 vector of a set `S` of workers, and `Ch_f(S)` the choice of firm `f` from `S`, its most preferred
 subset of `S`. The demand type of firm `f` is the set `D_f ⊆ {-1, 0, 1}^W` of nonzero vectors
-`ind(Ch_f(S)) - ind(Ch_f(S'))` with `S' ⊊ S ⊆ W`; the firms' demand type is the union `D` of the
-`D_f` over the firms.
+`ind(Ch_f(S)) - ind(Ch_f(S'))` with `S' ⊊ S ⊆ W`.
 
-Source: C. Huang, "Stable matching: an integer programming approach", Theoretical Economics 18
-(2023), 37–63 (read in the published article on the Econometric Society's website), Section 2.2,
-Definition 4, which writes `D_f ⊆ {0, 1}^W`, although these differences can have entries `-1`, as
-in the source's own examples. -/
+Source: introduced here, for the demand types of C. Huang, "Stable matching: an integer
+programming approach", Theoretical Economics 18 (2023), 37–63 (read in the published article on
+the Econometric Society's website), Section 2.2, Definition 4, which are stated there for finitely
+many firms and workers; the source writes `D_f ⊆ {0, 1}^W`, although these differences can have
+entries `-1`, as in the source's own examples. -/
 def demandType (f : F) : Set (W → ℤ) :=
   {d | d ≠ 0 ∧ ∃ S S' : Finset W, S' ⊂ S ∧ d = ind (M.choice f S) - ind (M.choice f S')}
 
