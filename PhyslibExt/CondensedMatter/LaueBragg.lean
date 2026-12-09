@@ -24,11 +24,12 @@ public section
 For elastic scattering by a Bravais lattice, the change of wavevector is a
 reciprocal-lattice vector exactly when it is normal to a family of lattice planes and the
 glancing angle satisfies Bragg's law for that family's spacing and a positive integer order.
-The normal bisects the incident and scattered directions and reflects one to the other.
+The normal bisects the angle between the reversed incident direction `-k` and the scattered
+direction `k'`, and reflection across its orthogonal plane sends `k` to `k'`.
 
 ## Main results
 
-- `WantedExt.Physics.laue_iff_bragg` : the Laue condition is equivalent to Bragg's law for a
+- `PhyslibExt.Physics.laue_iff_bragg` : the Laue condition is equivalent to Bragg's law for a
   primitive Miller index and a positive reflection order, with the bisection, reflection and
   spacing consequences.
 
