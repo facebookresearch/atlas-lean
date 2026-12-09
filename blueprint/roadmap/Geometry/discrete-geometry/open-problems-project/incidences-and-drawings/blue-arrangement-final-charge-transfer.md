@@ -6,8 +6,7 @@ Let $A$ and $B$ be finite disjoint sets of red and blue great circles on a unit 
 
 - [Spherical great-circle arrangements](great-circle-arrangements.md)
 - [Charges in the blue arrangement through Step 3](blue-arrangement-charge-transfers.md)
-- [Point–line duality on the sphere](point-line-duality-on-the-sphere.md)
-- [Failed Fano configuration](failed-fano-configuration.md)
+- [Sphere-dual of a failed Fano configuration](sphere-dual-failed-fano-configuration.md)
 
 ## Proof depends on
 

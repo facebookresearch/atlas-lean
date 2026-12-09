@@ -5,21 +5,20 @@ Let $A$ and $B$ be finite disjoint nonempty sets of great circles of a unit sphe
 ## Depends on
 
 - [Spherical great-circle arrangements](great-circle-arrangements.md)
-- [Point–line duality on the sphere](point-line-duality-on-the-sphere.md)
-- [Failed Fano configuration](failed-fano-configuration.md)
+- [Sphere-dual of a failed Fano configuration](sphere-dual-failed-fano-configuration.md)
 
 ## Proof depends on
 
 - [Intersections on blue circles are vertices of the blue arrangement](blue-circles-cross-only-at-blue-vertices.md)
 - [Euler charge of a spherical great-circle arrangement](euler-charge-in-great-circle-arrangements.md)
 - [Quadrangle criterion for the dual of the failed Fano configuration](failed-fano-quadrangle-criterion.md)
-- [Four blue circles give the dual of the failed Fano configuration](failed-fano-four-blue-circles.md)
+- [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangles-at-most-one-bad-quadrangle.md), for the case outside the failed Fano configuration.
 - [Local discharging of the blue arrangement, Steps 1–3](blue-arrangement-discharge-through-step-three.md)
 - [Final charge transfer in the blue arrangement](blue-arrangement-final-charge-transfer.md)
 
 ## Expansion
 
-Link the preliminary exclusions and weight bounds at the start of §2: the blue arrangement has no digon faces, red weights are $1/2$, and blue weights are strictly below $1/2$. With these in place, use the charge identity and Steps 1–4 to record the contradiction from conservation of total charge when the arrangement is outside the failed Fano case.
+Record the exclusion of $|B|=1$ before applying the charge argument. Link the other preliminary exclusions and weight bounds at the start of §2: the blue arrangement has no digon faces, red weights are $1/2$, and blue weights are strictly below $1/2$. Outside the failed Fano case, use the one-neighbour lemma to justify the hypotheses of the charge transfers, and then use the charge identity and Steps 1–4 to record the contradiction from conservation of total charge.
 
 ## Sources
 
