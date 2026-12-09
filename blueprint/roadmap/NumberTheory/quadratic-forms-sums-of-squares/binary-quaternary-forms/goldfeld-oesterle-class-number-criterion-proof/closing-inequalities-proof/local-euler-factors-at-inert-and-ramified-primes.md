@@ -6,24 +6,6 @@ Let $-d$ be a fundamental discriminant, $K = \mathbb{Q}(\sqrt{-d})$, $\chi = \le
 $K$, then $G_p(s) = (1 + a p^{-s})(1 + b p^{-s})$ for some $a$, $b$ each equal to one of $\alpha_p$, $\beta_p$ or $0$, so that
 $|a|, |b| \le \sqrt p$.
 
-*Remark.* At a ramified prime the parameters $\alpha'_p$, $\beta'_p$ themselves need not vanish: a factor of the numerator may
-cancel a factor of the denominator, as for $\alpha_p = \alpha'_p$; only the reduced form of $G_p$ is determined. The equalities
-are stated on $\operatorname{Re} s > 1/2$, where the denominators of $G_p$ do not vanish by (C2).
-
-## Proof
-
-Compare the Dirichlet coefficients at the powers of $p$ on both sides of the Euler product. At an inert prime $\nu(p^i) = 0$ for $i \ge 1$, and at a ramified one for $i \ge 2$; so $\sum_{mn = p^k} c_m c_n = c_1^2 \sum_{i + j = k} \nu(p^i)\nu(p^j)$ vanishes for $k \ge 1$, respectively $k \ge 3$, and by (C1) so do the coefficients of $G$ at $p^k$. With $|\alpha'_p|, |\beta'_p| \le \sqrt p$ from (C2), the expansion of $G_p$ in powers of $p^{-s}$ is then a polynomial of degree $0$, respectively at most $2$, and comparing roots of the numerator and denominator gives the stated shapes after cancellation.
-
-## Depends on
-
-- [Oesterlé's bound for $J(U^*)$](../bound-for-j-u-star.md), for (C1)
-- [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), for (C2) and $G_p$
-
-## Proof depends on
-
-- [Oesterlé's Euler factors with vanishing high coefficients](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/euler-factor-eq-of-euler-factor-coeff-eq.md), for the shape of $G_p$ once its coefficients vanish from degree $1$, respectively $3$, on
-- [Euler product of $\zeta_K(s)/\zeta(2s)$ for a quadratic field](../dedekind-zeta-over-zeta-double-euler-product.md), for $\nu(p^i)$ at inert and ramified primes
-
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84,
