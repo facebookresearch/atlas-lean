@@ -2,7 +2,7 @@
 
 This node is still to be broken down. It covers the analysis on Lie groups that the pages on smooth and
 $K$-finite vectors, on the Dixmier–Malliavin lemma and on the Hecke algebra of a real reductive group use.
-Let $G$ be a real [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group.md) with a left [Haar measure](../../MeasureTheory/haar-measure/is-haar-measure.md) $dg$ and Lie algebra
+Let $G$ be a real [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md) with a left [Haar measure](../../MeasureTheory/haar-measure/is-haar-measure.md) $dg$ and Lie algebra
 $\mathfrak{g}$.
 
 - **Vector-valued integrals.** For a quasi-complete Hausdorff locally convex space $V$ (for instance a Fréchet or
@@ -46,7 +46,7 @@ on $G \times C$.
 
 ## Depends on
 
-- [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group.md), for the setting
+- [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md), for the setting
 - [Haar measure](../../MeasureTheory/haar-measure/is-haar-measure.md), for the integrals
 - [Universal enveloping algebra of a Lie algebra](../../Algebra/nonassociative-algebras/universal-enveloping-algebra.md), for the distributions at the identity
 - [Lie groups: the exponential map, closed subgroups and maximal compact subgroups](lie-groups-exponential-map-and-maximal-compact-subgroups.md), for the

@@ -14,11 +14,11 @@ Key examples are the elementary symmetric coefficients $\sigma_k$ of $\det(I + X
 
 ## Depends on
 
-- [Lie group](../../../lie-theory/lie-groups/lie-group.md)
+- [Lie group](../../../lie-theory/lie-groups/lie-group/lie-group.md)
 
 ## Proof depends on
 
-- [Lie group](../../../lie-theory/lie-groups/lie-group.md)
+- [Lie group](../../../lie-theory/lie-groups/lie-group/lie-group.md)
 
 ## Sources
 

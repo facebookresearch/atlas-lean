@@ -2,7 +2,7 @@
 
 This node is still to be broken down. It covers the structure of real Lie groups that the pages on
 representations of Lie groups and of real reductive groups use. Let $G$ be a real
-[Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group.md), finite-dimensional and smooth, with Lie algebra $\mathfrak{g} = T_1 G$.
+[Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md), finite-dimensional and smooth, with Lie algebra $\mathfrak{g} = T_1 G$.
 
 - **Exponential map.** For $X \in \mathfrak{g}$ there is a unique homomorphism $t \mapsto \exp(tX)$ from
   $\mathbb{R}$ to $G$ with derivative $X$ at $0$. The map $\exp \colon \mathfrak{g} \to G$ is smooth, restricts
@@ -39,7 +39,7 @@ sends the $i$-th coordinate vector to $X_i$, since $\exp(t_i X_i)$ has derivativ
 
 ## Depends on
 
-- [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group.md), for the setting
+- [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md), for the setting
 - [Topological group](../../Topology/topological-groups/topological-group.md), for compact subgroups and their conjugacy
 
 ## Proof depends on

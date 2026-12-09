@@ -2,6 +2,7 @@
 
 ## General
 
+- [Point derivation](point-derivation/README.md)
 - [Apply mul](apply-mul.md)
 - [Apply const](apply-const.md)
 - [Apply zero](apply-zero.md)

@@ -2,6 +2,7 @@
 
 Manifolds with complex or almost complex structures and Riemann surfaces, with sheaves of holomorphic functions and forms on complex manifolds, and currents and Kähler classes on compact complex manifolds. Currents of integration and the Poincaré–Lelong formula used by L² methods are under birational geometry.
 
+- [Maximum modulus principle on complex manifolds](maximum-modulus-principle-on-complex-manifolds/README.md)
 - [Almost complex structures on vector spaces](almost-complex-structures-on-vector-spaces/README.md)
 - [Ample rank-two bundles without Griffiths-positive metrics](ample-quadric-bundles-without-positive-curvature.md)
 - [Automorphisms of Riemann surfaces](automorphisms-of-riemann-surfaces/README.md)

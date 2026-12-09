@@ -2,6 +2,7 @@
 
 ## The maximal domain and the maximal integral curve
 
+- [Integral curve of a vector field](integral-curve-of-a-vector-field/README.md)
 - [Maximal MIntegral Curve Domain](maximal-mintegral-curve-domain.md)
 - [Maximal MIntegral Curve](maximal-mintegral-curve.md)
 - [Mem maximal MIntegral Curve Domain](mem-maximal-mintegral-curve-domain.md)

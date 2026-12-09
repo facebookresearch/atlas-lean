@@ -1,5 +1,6 @@
 # Smooth sections and local frames
 
+- [Smooth section of a vector bundle](smooth-section-of-a-vector-bundle/README.md)
 - [Exists is Local Frame On apply eq](exists-is-local-frame-on-apply-eq.md)
 - [Exists is Local Frame On extend](exists-is-local-frame-on-extend.md)
 - [Of le](of-le.md)

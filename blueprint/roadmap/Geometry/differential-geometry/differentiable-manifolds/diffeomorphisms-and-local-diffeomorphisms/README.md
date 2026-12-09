@@ -1,5 +1,7 @@
 # Diffeomorphisms and local diffeomorphisms
 
+- [Diffeomorphism](diffeomorphism/README.md)
+- [Local diffeomorphism](local-diffeomorphism/README.md)
 - [An analytic function with nonzero derivative is a local biholomorphism](is-local-diffeomorph-at.md)
 - [Local diffeomorphisms only depend on germs](congr-of-eventually-eq.md)
 - [Inverse function theorem as a statement about local diffeomorphisms of normed spaces](is-local-diffeomorph-at-2.md)
