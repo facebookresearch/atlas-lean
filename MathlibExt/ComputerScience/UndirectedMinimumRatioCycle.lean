@@ -78,12 +78,11 @@ private theorem orbit_step {V : Type*} (f : V → V) (x : V)
   simp only [Fin.val_add, Fin.val_one']
   rw [Nat.add_mod_mod, iterate_mod_minimalPeriod_eq, iterate_succ_apply']
 
-private theorem orbit_circuit {V E : Type*} [Fintype V] [Fintype E]
-    [DecidableEq V] (a b : E → V) (pick : V → E) (hpick : ∀ v, a (pick v) = v)
+private theorem orbit_circuit {V E : Type*} (a b : E → V) (pick : V → E)
+    (hpick : ∀ v, a (pick v) = v)
     (x : V) (hx : 0 < minimalPeriod (b ∘ pick) x) :
     ∃ F : Finset E, IsCircuit a b F := by
   classical
-  let : DecidableEq V := Classical.decEq V
   let f := b ∘ pick
   let n := minimalPeriod f x
   let w : Fin n → V := fun i => f^[i.val] x
@@ -144,8 +143,10 @@ private theorem orbit_circuit {V E : Type*} [Fintype V] [Fintype E]
       simpa only [ht] using hcount w hw v ⟨i, hi⟩
     have h₂ : (F.filter (fun e => b e = v)).card = 1 := by
       rw [Finset.filter_image, Finset.card_image_of_injective _ he]
-      simpa only [hh, Function.comp_apply] using hcount (w ∘ finRotate n) (hw.comp (finRotate n).injective)
-        v ⟨(finRotate n).symm i, by simpa only [Function.comp_apply, Equiv.apply_symm_apply] using hi⟩
+      simpa only [hh, Function.comp_apply] using
+        hcount (w ∘ finRotate n) (hw.comp (finRotate n).injective) v
+          ⟨(finRotate n).symm i, by
+            simpa only [Function.comp_apply, Equiv.apply_symm_apply] using hi⟩
     rw [degreeWithin, h₁, h₂]
 
 private theorem outgoing {V E : Type*} [Fintype E] [DecidableEq V]
@@ -174,11 +175,12 @@ private theorem outgoing {V E : Type*} [Fintype E] [DecidableEq V]
   by_cases hs : 0 ≤ Δ e
   · simp only [ite_eq_left hs] at ha
     have hb : end₂ e = v := hv.resolve_left ha
-    simp [w, orientedIncidence_apply, ha, hb] at hwzero
+    simp only [orientedIncidence_apply, ha, ↓reduceIte, hb, zero_sub, neg_mul, one_mul, neg_eq_zero,
+      w] at hwzero
     exact he hwzero
   · simp only [ite_eq_right hs] at ha
     have hb : end₁ e = v := hv.resolve_right ha
-    simp [w, orientedIncidence_apply, ha, hb] at hwzero
+    simp only [orientedIncidence_apply, hb, ↓reduceIte, ha, sub_zero, one_mul, w] at hwzero
     exact he hwzero
 
 private theorem periodic_exists {V : Type*} [Finite V] [Nonempty V] (f : V → V) :
@@ -255,9 +257,10 @@ private theorem circuit_lift {V V' E E' : Type*} [DecidableEq E]
     rw [hd]
     exact hJ.2.2 u hu
 
-private theorem circulation_circuit {V E : Type*} [Fintype V] [Fintype E]
+private theorem circulation_circuit {V E : Type*} [Finite V] [Fintype E]
     [DecidableEq V] (end₁ end₂ : E → V) (Δ : E → ℝ)
     (hΔ : IsNonzeroCirculation end₁ end₂ Δ) : ∃ F : Finset E, IsCircuit end₁ end₂ F := by
+  let : Fintype V := Fintype.ofFinite V
   classical
   let F := Finset.univ.filter (fun e => Δ e ≠ 0)
   let S := (support end₁ end₂ F).toFinset
@@ -294,9 +297,29 @@ private theorem circulation_circuit {V E : Type*} [Fintype V] [Fintype E]
   · exact Or.inl ⟨by simp [a, he], by simp [b, he]⟩
   · exact Or.inr ⟨by simp [b, he], by simp [a, he]⟩
 
-private theorem circuit_circulation {V E : Type*} [Fintype V] [Fintype E]
+private theorem sum_degreeWithin {V E : Type*} [Fintype V] (end₁ end₂ : E → V)
+    (F : Finset E) : ∑ v : V, degreeWithin end₁ end₂ F v = 2 * F.card := by
+  classical
+  have hi (a : V) : (∑ v : V, if a = v then (1 : ℕ) else 0) = 1 := by
+    rw [Finset.sum_eq_single a]
+    · simp
+    · intro v _ hv
+      simp [Ne.symm hv]
+    · simp
+  simp only [degreeWithin, Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_add_distrib]
+  conv_lhs =>
+    lhs
+    rw [Finset.sum_comm]
+  conv_lhs =>
+    rhs
+    rw [Finset.sum_comm]
+  simp only [hi]
+  omega
+
+private theorem circuit_circulation {V E : Type*} [Finite V] [Fintype E]
     [DecidableEq V] (end₁ end₂ : E → V) (F : Finset E) (hF : IsCircuit end₁ end₂ F) :
     ∃ Δ : E → ℝ, IsNonzeroCirculation end₁ end₂ Δ := by
+  let : Fintype V := Fintype.ofFinite V
   classical
   let S := (support end₁ end₂ F).toFinset
   have hs (v : V) : v ∈ S ↔ v ∈ support end₁ end₂ F := Set.mem_toFinset
@@ -307,23 +330,7 @@ private theorem circuit_circulation {V E : Type*} [Fintype V] [Fintype E]
       simp only [mem_support, not_exists, not_and, not_or] at hv'
       simp only [degreeWithin, Nat.add_eq_zero_iff, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
       exact ⟨fun e he => (hv' e he).1, fun e he => (hv' e he).2⟩
-  have hsum : ∑ v : V, degreeWithin end₁ end₂ F v = 2 * F.card := by
-    let : DecidableEq V := Classical.decEq V
-    have hi (a : V) : (∑ v : V, if a = v then (1 : ℕ) else 0) = 1 := by
-      rw [Finset.sum_eq_single a]
-      · simp
-      · intro v _ hv
-        simp [Ne.symm hv]
-      · simp
-    simp only [degreeWithin, Finset.card_eq_sum_ones, Finset.sum_filter, Finset.sum_add_distrib]
-    conv_lhs =>
-      lhs
-      rw [Finset.sum_comm]
-    conv_lhs =>
-      rhs
-      rw [Finset.sum_comm]
-    simp only [hi]
-    omega
+  have hsum : ∑ v : V, degreeWithin end₁ end₂ F v = 2 * F.card := sum_degreeWithin end₁ end₂ F
   have hcard : S.card = F.card := by
     have hsum' : ∑ v : V, degreeWithin end₁ end₂ F v = 2 * S.card := by
       simp only [hdegree]
@@ -416,10 +423,11 @@ private theorem smul_circulation {V E : Type*} [Fintype E] [DecidableEq V]
       mul_left_comm (g _) c, ← Finset.mul_sum]
     exact mul_div_mul_left _ _ hc.ne'
 
-private theorem normalized_compact {V E : Type*} [Fintype V] [Fintype E]
+private theorem normalized_compact {V E : Type*} [Finite V] [Fintype E]
     [DecidableEq V] (end₁ end₂ : E → V) (ℓ : E → ℝ) (hℓ : ∀ e, 0 < ℓ e) :
     IsCompact {Δ : E → ℝ | orientedIncidence end₁ end₂ *ᵥ Δ = 0 ∧
       circulationLength ℓ Δ = 1} := by
+  let : Fintype V := Fintype.ofFinite V
   classical
   have hclosed : IsClosed {Δ : E → ℝ | orientedIncidence end₁ end₂ *ᵥ Δ = 0 ∧
       circulationLength ℓ Δ = 1} := by
@@ -449,7 +457,7 @@ private theorem normalize {V E : Type*} [Fintype E] [DecidableEq V]
   refine ⟨hf, ?_, hr⟩
   rw [length_smul ℓ Δ _ (inv_pos.mpr hpos), inv_mul_cancel₀ hpos.ne']
 
-private theorem attained {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
+private theorem attained {V E : Type*} [Finite V] [Fintype E] [DecidableEq V]
     (end₁ end₂ : E → V) (g ℓ : E → ℝ) (hℓ : ∀ e, 0 < ℓ e)
     (hne : ∃ Δ : E → ℝ, IsNonzeroCirculation end₁ end₂ Δ) :
     ∃ Δstar : E → ℝ, IsMinimumRatioCycle end₁ end₂ g ℓ Δstar ∧
@@ -458,6 +466,7 @@ private theorem attained {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
         (IsApproximateMinimumRatioCycle end₁ end₂ g ℓ κ Δ ↔
           IsNonzeroCirculation end₁ end₂ Δ ∧
             circulationRatio g ℓ Δ ≤ κ * circulationRatio g ℓ Δstar) := by
+  let : Fintype V := Fintype.ofFinite V
   classical
   let S := {Δ : E → ℝ | orientedIncidence end₁ end₂ *ᵥ Δ = 0 ∧ circulationLength ℓ Δ = 1}
   have hnonempty : S.Nonempty := by
@@ -483,7 +492,8 @@ private theorem attained {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
     obtain ⟨hn, hl, hr⟩ := normalize end₁ end₂ g ℓ Δ hℓ hΔ
     have hnorm : (circulationLength ℓ Δ)⁻¹ • Δ ∈ S := ⟨hn.1, hl⟩
     have hbound := hmin hnorm
-    change circulationRatio g ℓ Δstar ≤ circulationRatio g ℓ ((circulationLength ℓ Δ)⁻¹ • Δ) at hbound
+    change circulationRatio g ℓ Δstar ≤
+      circulationRatio g ℓ ((circulationLength ℓ Δ)⁻¹ • Δ) at hbound
     simpa only [hr] using hbound
   have hnonpos : circulationRatio g ℓ Δstar ≤ 0 := by
     obtain ⟨hn, hr⟩ := neg_circulation end₁ end₂ g ℓ Δstar hf
@@ -501,6 +511,7 @@ private theorem attained {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
   · rintro ⟨hΔ, hbound⟩
     exact ⟨hκ, hκ₁, hΔ, Δstar, hm, hbound⟩
 
+set_option linter.unusedFintypeInType false in
 /-- **The undirected minimum-ratio cycle problem.** For a finite multigraph with chosen edge
 orientations, arbitrary real gradients, and strictly positive edge lengths, a nonzero signed
 circulation exists exactly when an undirected circuit exists. Circuits include loops and pairs
