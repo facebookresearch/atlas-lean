@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/NumberTheory/BoundedGapEqualIntervalSumsErdosProblem1213.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4547947004c493b9c3040a83cc71f7a89c022ba8fa3e148fab59b7cbc9c08a6a", "rationale": "Moved `HasEqualIntervalSums`, `boundedGapEqualIntervalSums` from WantedExt/NumberTheory/BoundedGapEqualIntervalSumsErdosProblem1213Wanted.lean when `boundedGapEqualIntervalSums_holds` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/NumberTheory/BoundedGapEqualIntervalSumsErdosProblem1213.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ca1cfacdfa228d0a6f0a95c1da667c5fce20283fa60c9b7a1770fe458569fb5e", "rationale": "Moved `HasEqualIntervalSums`, `boundedGapEqualIntervalSums` from WantedExt/NumberTheory/BoundedGapEqualIntervalSumsErdosProblem1213Wanted.lean when `boundedGapEqualIntervalSums_holds` was proved, preserving their names, definitions and statements."}
   ]
 }
