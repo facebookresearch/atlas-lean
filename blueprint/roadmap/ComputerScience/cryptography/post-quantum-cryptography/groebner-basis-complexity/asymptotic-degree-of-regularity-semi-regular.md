@@ -18,8 +18,6 @@ $$
 d_{\mathrm{reg}} = \left(-\alpha + \frac{1}{2} + \frac{1}{2}\sqrt{2\alpha^2 - 10\alpha - 1 + 2(\alpha + 2)\sqrt{\alpha(\alpha + 2)}}\right) n + O(n^{1/3}) \qquad (n \to \infty).
 $$
 
-In particular, at the square Boolean boundary $\alpha = 1$ ($m = n$), the leading coefficient evaluates to $-\tfrac{1}{2} + \tfrac{1}{2}\sqrt{6\sqrt{3} - 9} \approx 0.08998$.
-
 ## Expansion
 
 Decompose into (i) Cauchy integral representation of $[t^d](1-t^2)^m/(1-t)^n$ and $[t^d](1+t)^n/(1+t^2)^m$, (ii) location and uniqueness of the positive real saddle point for each $\alpha > 1$ (field case) and $\alpha \ge 1$ (Boolean case), (iii) Airy-function coalescence at the sign change giving the $O(n^{1/3})$ subleading term, and (iv) exact comparison of the large-field and $\mathbb{F}_2$ asymptotic constants.
