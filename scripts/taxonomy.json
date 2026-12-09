@@ -28588,6 +28588,7 @@
   "WantedExt/ComputerScience/RandomizedSmoothingMonteCarloWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Certified neural-network verification"},
   "WantedExt/ComputerScience/RangedHashFunctionsWanted": {"to": "ComputerScience/computer-systems", "title": "Consistent hashing"},
   "WantedExt/ComputerScience/RationalPrefixRecoveryWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
+  "WantedExt/ComputerScience/ReadyReadSampleWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Shared-memory objects"},
   "WantedExt/ComputerScience/RecursionRuleSoundnessWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Hoare logic"},
   "WantedExt/ComputerScience/ReedSolomonCosetFoldingWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Zero knowledge and arguments"},
   "WantedExt/ComputerScience/ReedSolomonProximityGapWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Zero knowledge and arguments"},

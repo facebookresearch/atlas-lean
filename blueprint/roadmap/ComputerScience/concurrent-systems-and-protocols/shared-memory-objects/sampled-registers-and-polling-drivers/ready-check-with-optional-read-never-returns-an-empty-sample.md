@@ -10,7 +10,9 @@ as a sample, and every sample $(n, v)$ it delivers is the $n$-th publication, wi
 A $\mathsf{Ready}$ that reports nonempty does not ensure that the following read succeeds, since another reader may empty the slot
 in between; the driver then delivers nothing rather than a stale value. Correctness here rests on the atomic optional read, which returns the slot and empties it in one step.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Reads of an overwrite-newest register return increasing publications](overwrite-register-reads-return-increasing-publications.md)
 
