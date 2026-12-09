@@ -25,13 +25,13 @@ By uncrossing (Lovász's 1976 proof and Frank's submodular-flow specialization),
 ## Depends on
 
 - [Directed cuts and dijoins](directed-cut-and-dijoin.md)
-- [Totally dual integral system](../../../Geometry/convex-geometry/total-dual-integrality/is-tdi.md)
+- [Totally dual integral system](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/is-tdi.md)
 
 ## Proof depends on
 
 - [Directed cuts and dijoins](directed-cut-and-dijoin.md)
 - [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
-- [Edmonds–Giles theorem](../../../Geometry/convex-geometry/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
+- [Edmonds–Giles theorem](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/extreme-points-integral-of-is-tdi.md)
 
 ## Sources
 

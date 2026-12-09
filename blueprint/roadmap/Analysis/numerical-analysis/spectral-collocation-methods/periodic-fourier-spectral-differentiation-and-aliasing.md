@@ -8,7 +8,7 @@ $$
 \tilde{u}_k = \frac{1}{N} \sum_{j=0}^{N-1} u(x_j) e^{-i k x_j}, \qquad (P_N u)(x) = \sum_{k = -N/2}^{N/2 - 1} \hat{u}_k e^{i k x}, \qquad (I_N u)(x) = \sum_{k = -N/2}^{N/2 - 1} \tilde{u}_k e^{i k x}.
 $$
 
-Then by discrete orthogonality $\frac{1}{N} \sum_{j=0}^{N-1} e^{i (m - k) x_j} = \mathbf{1}_{N \mid (m - k)}$:
+Then:
 
 1. (**Exact aliasing identity**) for every $-N/2 \le k \le N/2 - 1$,
 
@@ -23,14 +23,6 @@ $$
 $$
 
 3. (**Spectral differentiation**) the derivative $(I_N u)'$ has Fourier coefficients $i k \tilde{u}_k$ for $-N/2 \le k \le N/2 - 1$, and the real-preserving symmetric spectral derivative operator $D_N u$ sets the unpaired Nyquist coefficient $k = -N/2$ to $0$ (corresponding to differentiating the symmetric split $\frac{1}{2}\tilde{u}_{-N/2}(e^{-i(N/2)x} + e^{i(N/2)x})$ at the grid nodes).
-
-## Depends on
-
-- [Normalized discrete Fourier transform](../../harmonic-analysis/discrete-fourier-analysis/normalization-of-the-discrete-fourier-transform/normalized-dft.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

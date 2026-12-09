@@ -100,11 +100,11 @@ theorem_wanted card_avoid_321_3412_pos_zero_le (n : ℕ)
     (hn : 2 ≤ n) :
     Nat.card {σ : Equiv.Perm (Fin n) //
       ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412 ∧
-        σ ⟨0, by omega⟩ = ⟨0, by omega⟩} =
+        σ ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩ = ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩} =
       Nat.fib (2 * n - 3) ∧
     Nat.card {σ : Equiv.Perm (Fin n) //
       ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412 ∧
-        σ ⟨1, hn⟩ = ⟨0, by omega⟩} =
+        σ ⟨1, hn⟩ = ⟨0, Nat.lt_of_lt_of_le Nat.zero_lt_two hn⟩} =
       Nat.fib (2 * n - 3)
 
 /-! ### Revisit with the journal text: vincular `2143`,
