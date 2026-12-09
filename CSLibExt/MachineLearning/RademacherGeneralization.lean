@@ -34,9 +34,9 @@ hypothesis; the covering corollary assumes `|F i z| ≤ B` and a uniform
 `empiricalCoveringNumber α … ≤ N` bound. The empirical ERM bound instead
 upper-bounds by `δ` the real-valued outer measure `.real` of the bad sample set,
 which need not be measurable. The two concentration results for the uniform gaps themselves,
-`supOneSidedGap_le_integral_add_highProb` and `supOneSidedGap_two_sided_highProb`, take values in
-`Set.Icc 0 L` with `0 < L`, assume the measurability of the gaps they bound instead of pointwise
-separability, and take `δ ∈ Set.Ioc 0 1`.
+`supOneSidedGap_le_integral_add_highProb` and `supOneSidedGap_two_sided_highProb`, take losses
+with values in `Set.Icc 0 L`, with `0 < L`, assume the measurability of the gaps they bound instead
+of pointwise separability, and take `δ ∈ Set.Ioc 0 1`.
 
 Main results:
 
@@ -47,8 +47,8 @@ Main results:
 * `integral_supOneSidedGap_le_two_mul_populationRademacher`: expected `supOneSidedGap ≤2R_n`.
 * `integral_erm_excessRisk_le_two_mul_populationRademacher`: expected ERM excess over `i₀`, `≤2R_n`.
 * `supOneSidedGap_le_integral_add_highProb`: ≥1-δ, gap at most its mean `+L√(log(1/δ)/(2*n))`.
-* `supOneSidedGap_two_sided_highProb`: ≥1-δ, both one-sided gaps within `L√(log(2/δ)/(2*n))` of
-  their means.
+* `supOneSidedGap_two_sided_highProb`: ≥1-δ, each one-sided gap is at most its mean
+  `+L√(log(2/δ)/(2*n))`.
 * `populationRademacher_le_empirical_add_highProb`: ≥1-δ,`R_n≤R_S+(b-a)√(log(1/δ)/(2*n))`.
 * `rademacher_generalization_population_highProb`: ≥1-δ,`∀i,E≤emp+2R_n+(b-a)√(log(1/δ)/(2*n))`.
 * `rademacher_generalization_empirical_highProb`: ≥1-δ,`∀i,E≤emp+2R_S+3(b-a)√(log(2/δ)/(2*n))`.
