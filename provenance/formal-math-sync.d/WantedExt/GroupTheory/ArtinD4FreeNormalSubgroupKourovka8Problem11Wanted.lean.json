@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ArtinD4FreeNormalSubgroupKourovka8Problem11Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "c8e8fbbefd2363cc16e06516a6927e52b3cc7d6cd724d2b7cfc6f671c26d111d", "rationale": "Re-exports the proved refutation and its moved definitions from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "577b4788cac3d0f0eecee86d48906dd7aeda0c6993e50c471c0de6cd511a9256"}
+  ]
+}

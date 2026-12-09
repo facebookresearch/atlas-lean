@@ -1,0 +1,23 @@
+# MINIMUM AREA POLYGONALIZATION is NP-complete
+
+The decision problem MINIMUM AREA POLYGONALIZATION belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
+
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [MINIMUM AREA POLYGONALIZATION belongs to NP](minimum-area-polygonalization-mem-np.md), and [SAT reduces to MINIMUM AREA POLYGONALIZATION](sat-dec-poly-many-one-red-minimum-area-p.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [Minimum Area Polygonalization Dec](minimum-area-polygonalization-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [MINIMUM AREA POLYGONALIZATION belongs to NP](minimum-area-polygonalization-mem-np.md)
+- [SAT reduces to MINIMUM AREA POLYGONALIZATION](sat-dec-poly-many-one-red-minimum-area-p.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
+## Sources
+
+- S. P. Fekete, "On simple polygonalizations with optimal area", Discrete and Computational Geometry 23(1) (2000), 73-110, doi:10.1007/PL00009492.

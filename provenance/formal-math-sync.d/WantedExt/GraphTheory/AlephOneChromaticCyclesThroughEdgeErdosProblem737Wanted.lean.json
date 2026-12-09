@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/AlephOneChromaticCyclesThroughEdgeErdosProblem737Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b5762119f9bca2c8b9619bf72647adbdbe4340b148528cc3e93fc6f06c32cfc1", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bf9af6efde9c9bd2a6f6960e9fe5b84ab0ad6944916985dc0d2e78635a0fb806"}
+  ]
+}

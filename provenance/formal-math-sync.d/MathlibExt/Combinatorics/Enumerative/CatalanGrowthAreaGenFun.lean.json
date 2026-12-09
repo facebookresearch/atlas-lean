@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/CatalanGrowthAreaGenFun.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f0e6c734b725e72629326f525fdf7e858a02f7238dd43c4b62195f97e22e468b", "rationale": "Move catalanGrowthDen and the first-letter area generating function from the wanted module, preserving their names and docstrings, and prove the formula. Also: Move the existing constant-term lemma verbatim beside the denominator, reuse it in the proof, and preserve its public re-export. Also: Move and prove the total area generating function, preserving the wanted name, statement and docstring. Also: Prove catalanWordsEndingIn_genFun by decomposing at the last occurrence of one and passing the counts to formal power series. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

@@ -127,7 +127,8 @@ class BumpCacheWorkflowTest(unittest.TestCase):
         # runner; the warm-up's 64-core runner has the memory to build them with the rest.
         build, warm = job(self.ci, "build"), job(self.warm, "warm")
         self.assertEqual(len(heavy_modules(build)), 1, "ci.yml's build job moved its memory-heavy list; update this test")
-        self.assertIn("    runs-on: ubuntu-24.04\n", build, "ci.yml's build job left the standard runner")
+        self.assertIn("    runs-on: ubuntu-24.04\n",
+                      build, "ci.yml's build job runs merge groups, pull requests and pushes on the standard runner")
         self.assertIn("    runs-on: 64-core-ubuntu\n", warm)
         self.assertEqual(heavy_modules(self.warm), [], "a serial heavy step leaves the 64-core runner idle")
         self.assertNotIn("swapon", self.warm)
@@ -183,9 +184,10 @@ class BumpCacheWorkflowTest(unittest.TestCase):
         guard_workflow = (WORKFLOWS / "bump-guard.yml").read_text(encoding="utf-8")
         self.assertIn("for file in lean-toolchain lakefile.toml lake-manifest.json; do", guard_workflow)
         self.assertIn("for file in lean-toolchain lakefile.toml lake-manifest.json; do", guard)
-        for kind in ("policy", "doc", "ledger"):
+        for kind in ("policy", "doc"):
             self.assertIn(f"config_paths {kind})", guard_workflow)
-        self.assertIn("for kind in policy doc ledger; do", guard)
+        self.assertNotIn("config_paths ledger", guard_workflow)
+        self.assertIn("for kind in policy doc; do", guard)
 
 
 class BuildStepTest(unittest.TestCase):

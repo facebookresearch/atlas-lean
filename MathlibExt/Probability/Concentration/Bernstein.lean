@@ -188,11 +188,8 @@ private lemma mgf_le_of_bounded {Ω : Type*} [MeasurableSpace Ω]
     filter_upwards [hbdd] with ω hω
     rw [Real.norm_eq_abs]
     exact hω
-  have hX2 : Integrable (fun ω => (X ω) ^ 2) P := by
-    refine Integrable.of_bound (hXm.pow_const 2).aestronglyMeasurable (M ^ 2) ?_
-    filter_upwards [hbdd] with ω hω
-    rw [Real.norm_eq_abs, abs_pow]
-    exact pow_le_pow_left₀ (abs_nonneg _) hω 2
+  have hX2 : Integrable (fun ω => (X ω) ^ 2) P :=
+    (MemLp.of_bound hXm.aestronglyMeasurable M hbdd).integrable_sq
   have hIntg : Integrable (fun ω => 1 + lam * X ω + K * (X ω) ^ 2) P :=
     ((integrable_const 1).add (hX1.const_mul lam)).add (hX2.const_mul K)
   have hmono : ∫ ω, Real.exp (lam * X ω) ∂P
@@ -275,7 +272,11 @@ private lemma chernoff_exponent_eq {t M V D lam : ℝ} (hV : 0 < V) (hD0 : 0 < D
   field_simp
   ring
 
-private lemma bernstein_one_sided {Ω : Type*} [MeasurableSpace Ω]
+/-- One-sided Bernstein bound for a finite family of independent, measurable, centered
+real random variables `Xᵢ` under a probability law `P`. Suppose `M, V, t > 0`,
+`|Xᵢ| ≤ M` almost surely for each `i`, and `∑ᵢ E[Xᵢ²] ≤ V`. Then
+`P(t ≤ ∑ᵢ Xᵢ) ≤ exp(-t² / (2 * (V + M * t / 3)))`. -/
+lemma bernstein_one_sided {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P]
     {n : ℕ} {M V t : ℝ} (hM : 0 < M) (hV : 0 < V) (ht : 0 < t)
     {X : Fin n → Ω → ℝ} (hX : iIndepFun X P) (hXm : ∀ i, Measurable (X i))
@@ -357,6 +358,19 @@ private lemma bernstein_one_sided {Ω : Type*} [MeasurableSpace Ω]
   congr 1
   exact chernoff_exponent_eq hV hD0 rfl rfl
 
+/-- If every `Xᵢ` (for `i : Fin n`) vanishes `P`-almost everywhere and `0 < t`, then the
+event `t ≤ |∑ᵢ Xᵢ|` has `P`-measure zero. -/
+private lemma measure_abs_sum_ge_eq_zero_of_ae_eq_zero {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {n : ℕ} {t : ℝ} (ht : 0 < t) {X : Fin n → Ω → ℝ}
+    (h : ∀ i, ∀ᵐ ω ∂P, X i ω = 0) :
+    P {ω | t ≤ |∑ i, X i ω|} = 0 := by
+  have hS : ∀ᵐ ω ∂P, ∑ i, X i ω = 0 := by
+    filter_upwards [ae_all_iff.mpr h] with ω hω
+    exact Finset.sum_eq_zero (fun i _ => hω i)
+  apply measure_eq_zero_iff_ae_notMem.mpr
+  filter_upwards [hS] with ω hω
+  simpa only [Set.mem_ofPred_eq, hω, abs_zero] using not_le_of_gt ht
+
 /-- Bernstein's inequality: for independent centered random variables
 bounded almost surely by `M`, with total variance at most `V`, the sum has
 sub-exponential tails. -/
@@ -383,14 +397,7 @@ theorem bernstein_inequality {Ω : Type*} [MeasurableSpace Ω]
         apply abs_eq_zero.mp
         rw [hM0] at hω
         exact le_antisymm hω (abs_nonneg _)
-      have hS : ∀ᵐ ω ∂P, ∑ i, X i ω = 0 := by
-        filter_upwards [ae_all_iff.mpr h0] with ω hω
-        exact Finset.sum_eq_zero (fun i _ => hω i)
-      have hnull : P {ω | t ≤ |∑ i, X i ω|} = 0 := by
-        apply measure_eq_zero_iff_ae_notMem.mpr
-        filter_upwards [hS] with ω hω
-        simpa only [Set.mem_ofPred_eq, hω, abs_zero] using not_le_of_gt htpos
-      rw [hnull]
+      rw [measure_abs_sum_ge_eq_zero_of_ae_eq_zero htpos h0]
       exact zero_le
     · by_cases hV0 : V ≤ 0
       · have hσ0 : ∀ i ∈ (Finset.univ : Finset (Fin n)),
@@ -401,13 +408,8 @@ theorem bernstein_inequality {Ω : Type*} [MeasurableSpace Ω]
         have heach : ∀ i ∈ (Finset.univ : Finset (Fin n)),
             ∫ ω, (X i ω) ^ 2 ∂P = 0 :=
           (Finset.sum_eq_zero_iff_of_nonneg hσ0).mp hsum0
-        have hX2i : ∀ i, Integrable (fun ω => (X i ω) ^ 2) P := by
-          intro i
-          refine Integrable.of_bound ((hXm i).pow_const 2).aestronglyMeasurable
-            (M ^ 2) ?_
-          filter_upwards [hbdd i] with ω hω
-          rw [Real.norm_eq_abs, abs_pow]
-          exact pow_le_pow_left₀ (abs_nonneg _) hω 2
+        have hX2i : ∀ i, Integrable (fun ω => (X i ω) ^ 2) P := fun i =>
+          (MemLp.of_bound (hXm i).aestronglyMeasurable M (hbdd i)).integrable_sq
         have hae : ∀ i, (fun ω => (X i ω) ^ 2) =ᵐ[P] 0 := fun i =>
           (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ fun ω => sq_nonneg _)
             (hX2i i)).mp (heach i (Finset.mem_univ i))
@@ -416,23 +418,7 @@ theorem bernstein_inequality {Ω : Type*} [MeasurableSpace Ω]
           filter_upwards [hae i] with ω hω
           simp only [Pi.zero_apply] at hω
           exact (pow_eq_zero_iff two_ne_zero).mp hω
-        have hSae : ∀ᵐ ω ∂P, ∑ i, X i ω = 0 := by
-          have hall : ∀ᵐ ω ∂P, ∀ i, X i ω = 0 := ae_all_iff.mpr hXae
-          filter_upwards [hall] with ω hω
-          exact Finset.sum_eq_zero (fun i _ => hω i)
-        have hnull : P {ω | t ≤ |∑ i, X i ω|} = 0 := by
-          have hmem : {ω | ∑ i, X i ω = 0} ∈ ae P := hSae
-          have hnull0 : P {ω | ∑ i, X i ω = 0}ᶜ = 0 := mem_ae_iff.mp hmem
-          have hsub : {ω | t ≤ |∑ i, X i ω|} ⊆ {ω | ∑ i, X i ω = 0}ᶜ := by
-            intro ω hω
-            show ω ∉ {ω | ∑ i, X i ω = 0}
-            show ¬ ∑ i, X i ω = 0
-            intro hcon
-            have hω' : t ≤ |∑ i, X i ω| := hω
-            rw [hcon, abs_zero] at hω'
-            exact not_le_of_gt htpos hω'
-          exact measure_mono_null hsub hnull0
-        rw [hnull]
+        rw [measure_abs_sum_ge_eq_zero_of_ae_eq_zero htpos hXae]
         exact zero_le
       · have hMpos : 0 < M := lt_of_le_of_ne hM (Ne.symm hM0)
         have hVpos : 0 < V := not_le.mp hV0

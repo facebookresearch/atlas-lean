@@ -17,3 +17,8 @@ Foundations of point-set topology: open and closed sets, closure and interior, n
 - [The composite of two quotient maps is a quotient map](composition-quotient-maps-quotient.md)
 - [A set closed in a closed subspace is closed in the whole space](closed-in-closed-subspace-closed.md)
 - [In a pseudometrizable space, compact sets are exactly the sequentially compact sets](compact-iff-sequentially-compact.md)
+- [Compact space](compact-space.md)
+- [Topology of projective spaces](topology-of-projective-spaces/README.md)
+- [A constructible set contains a dense open subset of its closure](exists-is-open-inter-closure-subset-and.md)
+- [Closed subsets descend along a surjection locally](is-closed-i-union-and-preimage-i-union-e.md)
+- [Partial homeomorphisms](tendsto-nhds-ne.md)

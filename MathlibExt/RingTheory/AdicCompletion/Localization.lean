@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -42,11 +42,23 @@ namespace AdicCompletion
 
 variable {R S : Type*} [CommRing R] [CommRing S] (I : Ideal R) (J : Ideal S)
 
-private theorem factorPow_evalₐ {m n : ℕ} (hle : m ≤ n) (x : AdicCompletion I R) :
+theorem factorPow_evalₐ {m n : ℕ} (hle : m ≤ n) (x : AdicCompletion I R) :
     Ideal.Quotient.factorPow I hle (evalₐ I n x) = evalₐ I m x := by
   obtain ⟨a, rfl⟩ := mk_surjective I R x
   rw [evalₐ_mk, evalₐ_mk, Ideal.Quotient.factor_mk]
   exact Ideal.mk_eq_mk I hle a
+
+/-- A family of ring homomorphisms `g n : R ⧸ I ^ n →+* S ⧸ J ^ n`, `n : ℕ`, commuting with
+the transition maps `Ideal.Quotient.factorPow` induces a ring homomorphism
+`F : AdicCompletion I R →+* AdicCompletion J S` with `evalₐ J n (F x) = g n (evalₐ I n x)`. -/
+private theorem exists_ringHom_of_compatible (g : ∀ n : ℕ, R ⧸ I ^ n →+* S ⧸ J ^ n)
+    (hg : ∀ {m n : ℕ} (hle : m ≤ n) (x : R ⧸ I ^ n),
+      g m (Ideal.Quotient.factorPow I hle x) = Ideal.Quotient.factorPow J hle (g n x)) :
+    ∃ F : AdicCompletion I R →+* AdicCompletion J S,
+      ∀ (n : ℕ) (x : AdicCompletion I R), evalₐ J n (F x) = g n (evalₐ I n x) :=
+  ⟨liftRingHom J (fun n => (g n).comp (evalₐ I n).toRingHom) (fun hle => by
+    ext x
+    simp [← hg, factorPow_evalₐ]), evalₐ_liftRingHom J _ _⟩
 
 private theorem exists_ringEquiv (e : ∀ n : ℕ, R ⧸ I ^ n ≃+* S ⧸ J ^ n)
     (he : ∀ {m n : ℕ} (hle : m ≤ n) (x : R ⧸ I ^ n),
@@ -61,32 +73,16 @@ private theorem exists_ringEquiv (e : ∀ n : ℕ, R ⧸ I ^ n ≃+* S ⧸ J ^ n
     intro m n hle y
     apply (e m).injective
     rw [RingEquiv.apply_symm_apply, he, RingEquiv.apply_symm_apply]
-  let F : AdicCompletion I R →+* AdicCompletion J S :=
-    liftRingHom J (fun n => (e n).toRingHom.comp (evalₐ I n).toRingHom) (by
-      intro m n hle
-      ext x
-      show Ideal.Quotient.factorPow J hle (e n (evalₐ I n x)) =
-        e m (evalₐ I m x)
-      rw [← he, factorPow_evalₐ])
-  let G : AdicCompletion J S →+* AdicCompletion I R :=
-    liftRingHom I (fun n => (e n).symm.toRingHom.comp (evalₐ J n).toRingHom) (by
-      intro m n hle
-      ext y
-      show Ideal.Quotient.factorPow I hle ((e n).symm (evalₐ J n y)) =
-        (e m).symm (evalₐ J m y)
-      rw [← he', factorPow_evalₐ])
-  have hF : ∀ n x, evalₐ J n (F x) = e n (evalₐ I n x) :=
-    fun n x => evalₐ_liftRingHom J _ _ n x
-  have hG : ∀ n y, evalₐ I n (G y) = (e n).symm (evalₐ J n y) :=
-    fun n y => evalₐ_liftRingHom I _ _ n y
+  obtain ⟨F, hF⟩ := exists_ringHom_of_compatible I J (fun n => e n) he
+  obtain ⟨G, hG⟩ := exists_ringHom_of_compatible J I (fun n => (e n).symm) he'
   refine ⟨RingEquiv.ofRingHom F G (RingHom.ext fun y => ?_)
     (RingHom.ext fun x => ?_), hF⟩
   · apply ext_evalₐ
     intro n
-    rw [RingHom.comp_apply, hF, hG, RingEquiv.apply_symm_apply, RingHom.id_apply]
+    simp [hF, hG]
   · apply ext_evalₐ
     intro n
-    rw [RingHom.comp_apply, hG, hF, RingEquiv.symm_apply_apply, RingHom.id_apply]
+    simp [hF, hG]
 
 private theorem apply_of_eq_of (e : ∀ n : ℕ, R ⧸ I ^ n ≃+* S ⧸ J ^ n)
     (E : AdicCompletion I R ≃+* AdicCompletion J S)

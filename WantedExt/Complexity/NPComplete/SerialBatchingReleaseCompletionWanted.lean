@@ -21,10 +21,9 @@ doi:10.1051/ro:2001105.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.SerialBatchingReleaseCompletionDefs
 
 @[expose] public section
 
@@ -57,73 +56,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`; numbers are in binary encoding.
 Undecodable bitstrings, and bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the setup time `s`, the jobs as pairs `(p_j, r_j)` of
-processing time and release date, and the bound `K`. -/
-abbrev SerialBatchingReleaseCompletionInstance := ℕ × List (ℕ × ℕ) × ℕ
+/-- **SERIAL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted serialBatchingReleaseCompletion_mem_NP :
+    serialBatchingReleaseCompletionDec ∈ Cslib.Complexity.NP
 
-/-- The number of jobs. -/
-abbrev numJobs (i : SerialBatchingReleaseCompletionInstance) : ℕ := i.2.1.length
+/-- **SAT reduces to SERIAL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- The processing time of job `j`. -/
-def proc (i : SerialBatchingReleaseCompletionInstance) (j : Fin (numJobs i)) : ℕ :=
-  (i.2.1.get j).1
-
-/-- The completion time of batch `k` when job `j` is in batch `b j` and batch `k` starts its setup
-at `S k`: setup, then the jobs of the batch one after another. -/
-def batchCompletion (i : SerialBatchingReleaseCompletionInstance)
-    (b : Fin (numJobs i) → ℕ) (S : ℕ → ℕ) (k : ℕ) : ℕ :=
-  S k + i.1 + ∑ j ∈ Finset.univ.filter (fun j => b j = k), proc i j
-
-/-- The batches are processed one after another in the order of their indices: a batch starts
-its setup only after every nonempty batch with a smaller index has completed. -/
-def IsBatchSchedule (i : SerialBatchingReleaseCompletionInstance)
-    (b : Fin (numJobs i) → ℕ) (S : ℕ → ℕ) : Prop :=
-  ∀ j j', b j < b j' → batchCompletion i b S (b j) ≤ S (b j')
-
-/-- The completion time of job `j`: the completion time of its batch. -/
-def completion (i : SerialBatchingReleaseCompletionInstance)
-    (b : Fin (numJobs i) → ℕ) (S : ℕ → ℕ) (j : Fin (numJobs i)) : ℕ :=
-  batchCompletion i b S (b j)
-
-/-- The release date of job `j`. -/
-def release (i : SerialBatchingReleaseCompletionInstance) (j : Fin (numJobs i)) : ℕ :=
-  (i.2.1.get j).2
-
-/-- Well-formedness of an instance: the setup time `s`, every processing time and the bound `K` are
-positive. -/
-def WellFormed (i : SerialBatchingReleaseCompletionInstance) : Prop :=
-  0 < i.1 ∧ (∀ job ∈ i.2.1, 0 < job.1) ∧ 0 < i.2.2
-
-/-- Some serial-batching schedule starts every job (at the start `S (b j) + s` of its batch's
-processing) no earlier than its release date and has total completion time at most `K`. -/
-def SerialBatchingReleaseCompletionFeasible
-    (i : SerialBatchingReleaseCompletionInstance) : Prop :=
-  ∃ (b : Fin (numJobs i) → ℕ) (S : ℕ → ℕ), IsBatchSchedule i b S ∧
-    (∀ j, release i j ≤ S (b j) + i.1) ∧ ∑ j, completion i b S j ≤ i.2.2
-
-open Classical in
-/-- SERIAL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES as a decision problem over
-bitstrings. -/
-noncomputable def serialBatchingReleaseCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SerialBatchingReleaseCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ SerialBatchingReleaseCompletionFeasible i)
-  | none => false
-
-/-- **SERIAL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES is NP-complete.**
-Source: Brucker and Knust, class s-batch; Lenstra, Rinnooy Kan and Brucker (1977). -/
-public theorem_wanted serialBatchingReleaseCompletion_npComplete :
-    serialBatchingReleaseCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L serialBatchingReleaseCompletionDec
+For the underlying NP-hardness result: Brucker and Knust, class s-batch; Lenstra, Rinnooy Kan and
+Brucker (1977). -/
+public theorem_wanted satDec_polyManyOneRed_serialBatchingReleaseCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec serialBatchingReleaseCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.SerialBatchingReleaseCompletion

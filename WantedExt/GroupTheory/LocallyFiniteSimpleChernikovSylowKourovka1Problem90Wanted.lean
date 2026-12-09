@@ -22,7 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
-public import WantedExt.GroupTheory.GroupClassesShared
+public import MathlibExt.GroupTheory.GroupClassesShared
 
 @[expose] public section
 
@@ -31,7 +31,8 @@ namespace MathlibExt.GroupTheory.LocallyFiniteSimpleChernikovSylowKourovka1Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.90 (V. P.
-Shunkov). UnsolvedMath record UM-00700079 (`KOU-1.90`), dataset ulamai/UnsolvedMath v1.8.0.
+Shunkov). UnsolvedMath record UM-00700079 (`KOU-1.90`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Sylow `2`-subgroups of an infinite group are its maximal `2`-subgroups; locally finite means that
 every finitely generated subgroup is finite. A Chernikov group is `IsChernikov` of

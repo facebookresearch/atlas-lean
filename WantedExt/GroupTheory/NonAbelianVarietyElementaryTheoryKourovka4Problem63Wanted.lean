@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.RE
-public import WantedExt.GroupTheory.FormationVarietyPGroupsKourovka11Problem21Wanted
+public import MathlibExt.GroupTheory.FormationVarietyPGroupsKourovka11Problem21
 public import WantedExt.GroupTheory.PrenexSentenceShared
 
 @[expose] public section
@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.NonAbelianVarietyElementaryTheoryKourovka4Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.63 (A.
-Tarski). UnsolvedMath record UM-00700270 (`KOU-4.63`), dataset ulamai/UnsolvedMath v1.8.0.
+Tarski). UnsolvedMath record UM-00700270 (`KOU-4.63`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Laws and varieties are `SatisfiesLaws` of the Kourovka 11.21 entry, reused here: a law is a word of
 `FreeGroup ℕ`, the variety defined by a set `W` of laws consists of the groups in which every law of

@@ -32,7 +32,8 @@ namespace MathlibExt.GroupTheory.EulerianPolynomialFactorizationKourovka11Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.104 (G. E.
-Wall). UnsolvedMath record UM-00700796 (`KOU-11.104`), dataset ulamai/UnsolvedMath v1.8.0.
+Wall). UnsolvedMath record UM-00700796 (`KOU-11.104`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The variable `x_p` is the `MvPolynomial` variable indexed by the prime `p`, with integer
 coefficients. The relation `∑_{K ≤ H} φ(K) = f(H)` determines `φ` uniquely (induction on `H`), so

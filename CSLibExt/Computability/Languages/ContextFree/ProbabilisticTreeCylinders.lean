@@ -547,7 +547,7 @@ theorem cylinder_mass_active {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (t : CGTr
       have hmass : BinaryTreeAddressLaw.cylinder_mass p (CGTree.leaf.activeAddresses u)
           (CGTree.leaf.branchAssignment u) = ENNReal.ofReal (1 - p) := by
         simp only [CGTree.activeAddresses_leaf, BinaryTreeAddressLaw.cylinder_mass,
-          Finset.prod_singleton, if_neg hnt]
+          Finset.prod_singleton, ite_eq_right hnt]
       rw [hmass, hw]
   | node l r ihl ihr =>
       intro u
@@ -577,7 +577,8 @@ theorem cylinder_mass_active {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (t : CGTr
       simp only [BinaryTreeAddressLaw.cylinder_mass] at ihL ihR
       simp only [CGTree.activeAddresses_node, BinaryTreeAddressLaw.cylinder_mass,
         Finset.prod_insert hun, Finset.prod_union hdisj]
-      rw [Finset.prod_congr rfl hpointL, Finset.prod_congr rfl hpointR, if_pos hu_true, ihL, ihR]
+      rw [Finset.prod_congr rfl hpointL, Finset.prod_congr rfl hpointR, ite_eq_left hu_true, ihL,
+        ihR]
       have hw : (CGTree.node l r).weight p (1 - p) =
           p * l.weight p (1 - p) * r.weight p (1 - p) := rfl
       rw [hw, ENNReal.ofReal_mul
@@ -619,6 +620,28 @@ theorem CGTree.branchAssignment_mem_treeCylinder (t : CGTree) :
   intro a _
   rfl
 
+/-- The root of a node is a branch address: its assignment at `[]` is `true`. -/
+private theorem branchAssignment_node_root (l r : CGTree) :
+    (CGTree.node l r).branchAssignment [] [] = true := by
+  simp [CGTree.branchAssignment, CGTree.branchAddresses_node]
+
+/-- An active address `b` of the child in direction `d` (`l` for `false`, `r` for
+`true`) lifts to the active address `[d] ++ b` of the node, where the node assignment
+agrees with the child's assignment at `b`. -/
+private theorem child_address_in_node (l r : CGTree) (d : Bool) (b : List Bool)
+    (hb : b ∈ (bif d then r else l).activeAddresses []) :
+    [d] ++ b ∈ (CGTree.node l r).activeAddresses [] ∧
+      (CGTree.node l r).branchAssignment [] ([d] ++ b) =
+        (bif d then r else l).branchAssignment [] b := by
+  have hmem : [d] ++ b ∈ (bif d then r else l).activeAddresses ([] ++ [d]) :=
+    (mem_activeAddresses_iff _ ([] ++ [d]) ([d] ++ b)).mpr ⟨b, hb, rfl⟩
+  have htrans := branchAssignment_append (bif d then r else l) ([] ++ [d]) b
+  cases d
+  · exact ⟨(CGTree.mem_activeAddresses_node_iff l r [] _).mpr (Or.inr (Or.inl ⟨b, rfl, hb⟩)),
+      (branchAssignment_node_left l r [] _ hmem).trans htrans⟩
+  · exact ⟨(CGTree.mem_activeAddresses_node_iff l r [] _).mpr (Or.inr (Or.inr ⟨b, rfl, hb⟩)),
+      (branchAssignment_node_right l r [] _ hmem).trans htrans⟩
+
 /-- a node cylinder is the root-branch event together with the
 two subtree cylinders pulled back along the exact prefix shifts of the binary address law. This is the decomposition the measure proof
 recurses on. -/
@@ -628,7 +651,7 @@ theorem treeCylinder_node (l r : CGTree) :
         (BinaryTreeAddressLaw.shiftLeft ⁻¹' treeCylinder l) ∩
           (BinaryTreeAddressLaw.shiftRight ⁻¹' treeCylinder r) := by
   ext ω
-  simp only [Set.mem_inter_iff, BinaryTreeAddressLaw.branchAt, Set.mem_setOf_eq,
+  simp only [Set.mem_inter_iff, BinaryTreeAddressLaw.branchAt, Set.mem_ofPred_eq,
     Set.mem_preimage, mem_treeCylinder]
   constructor
   · intro h
@@ -636,91 +659,34 @@ theorem treeCylinder_node (l r : CGTree) :
       have hmem : [] ∈ (CGTree.node l r).activeAddresses [] := by
         simp [CGTree.activeAddresses_node]
       have e := h [] hmem
-      have ht : (CGTree.node l r).branchAssignment [] [] = true := by
-        rw [CGTree.branchAssignment_eq_true_iff, CGTree.branchAddresses_node]
-        simp
-      rw [ht] at e
-      exact e
+      rwa [branchAssignment_node_root] at e
     refine ⟨⟨hroot, ?_⟩, ?_⟩
     · intro b hb
-      have hmem : [false] ++ b ∈ l.activeAddresses ([] ++ [false]) :=
-        (mem_activeAddresses_iff l ([] ++ [false]) ([false] ++ b)).mpr ⟨b, hb, by simp⟩
-      have hmemN : [false] ++ b ∈ (CGTree.node l r).activeAddresses [] := by
-        simp only [CGTree.activeAddresses_node, Finset.mem_insert, Finset.mem_union]
-        exact Or.inr (Or.inl hmem)
-      have e := h ([false] ++ b) hmemN
-      have hagree : (CGTree.node l r).branchAssignment [] ([false] ++ b) =
-          l.branchAssignment ([] ++ [false]) ([false] ++ b) :=
-        branchAssignment_node_left l r [] ([false] ++ b) hmem
-      have htrans : l.branchAssignment ([] ++ [false]) ([false] ++ b) =
-          l.branchAssignment [] b := by
-        have h2 := branchAssignment_append l ([] ++ [false]) b
-        simpa using h2
-      show ω ([false] ++ b) = l.branchAssignment [] b
-      rw [e, hagree, htrans]
+      have lift := child_address_in_node l r false b hb
+      have e := h ([false] ++ b) lift.1
+      rwa [lift.2] at e
     · intro b hb
-      have hmem : [true] ++ b ∈ r.activeAddresses ([] ++ [true]) :=
-        (mem_activeAddresses_iff r ([] ++ [true]) ([true] ++ b)).mpr ⟨b, hb, by simp⟩
-      have hmemN : [true] ++ b ∈ (CGTree.node l r).activeAddresses [] := by
-        simp only [CGTree.activeAddresses_node, Finset.mem_insert, Finset.mem_union]
-        exact Or.inr (Or.inr hmem)
-      have e := h ([true] ++ b) hmemN
-      have hagree : (CGTree.node l r).branchAssignment [] ([true] ++ b) =
-          r.branchAssignment ([] ++ [true]) ([true] ++ b) :=
-        branchAssignment_node_right l r [] ([true] ++ b) hmem
-      have htrans : r.branchAssignment ([] ++ [true]) ([true] ++ b) =
-          r.branchAssignment [] b := by
-        have h2 := branchAssignment_append r ([] ++ [true]) b
-        simpa using h2
-      show ω ([true] ++ b) = r.branchAssignment [] b
-      rw [e, hagree, htrans]
+      have lift := child_address_in_node l r true b hb
+      have e := h ([true] ++ b) lift.1
+      rwa [lift.2] at e
   · rintro ⟨⟨hroot, hL⟩, hR⟩
     intro a ha
-    simp only [CGTree.activeAddresses_node, Finset.mem_insert, Finset.mem_union] at ha
-    rcases ha with (rfl | ha | ha)
-    · have ht : (CGTree.node l r).branchAssignment [] [] = true := by
-        rw [CGTree.branchAssignment_eq_true_iff, CGTree.branchAddresses_node]
-        simp
-      rw [ht]
+    rcases (CGTree.mem_activeAddresses_node_iff l r [] a).mp ha with
+      (rfl | ⟨c, rfl, hc⟩ | ⟨c, rfl, hc⟩)
+    · rw [branchAssignment_node_root]
       exact hroot
-    · obtain ⟨c, hc, hac⟩ := (mem_activeAddresses_iff l ([] ++ [false]) a).mp ha
-      have eL := hL c hc
-      have hagree : (CGTree.node l r).branchAssignment [] a =
-          l.branchAssignment ([] ++ [false]) a :=
-        branchAssignment_node_left l r [] a ha
-      have htrans : l.branchAssignment ([] ++ [false]) a = l.branchAssignment [] c := by
-        rw [hac]
-        exact branchAssignment_append l ([] ++ [false]) c
-      have haddr : [false] ++ c = a := by simp [hac, List.append_assoc]
-      have eL' : ω ([false] ++ c) = l.branchAssignment [] c := eL
-      rw [haddr] at eL'
-      rw [eL', ← htrans, ← hagree]
-    · obtain ⟨c, hc, hac⟩ := (mem_activeAddresses_iff r ([] ++ [true]) a).mp ha
-      have eR := hR c hc
-      have hagree : (CGTree.node l r).branchAssignment [] a =
-          r.branchAssignment ([] ++ [true]) a :=
-        branchAssignment_node_right l r [] a ha
-      have htrans : r.branchAssignment ([] ++ [true]) a = r.branchAssignment [] c := by
-        rw [hac]
-        exact branchAssignment_append r ([] ++ [true]) c
-      have haddr : [true] ++ c = a := by simp [hac, List.append_assoc]
-      have eR' : ω ([true] ++ c) = r.branchAssignment [] c := eR
-      rw [haddr] at eR'
-      rw [eR', ← htrans, ← hagree]
+    · rw [List.nil_append, (child_address_in_node l r false c hc).2]
+      exact hL c hc
+    · rw [List.nil_append, (child_address_in_node l r true c hc).2]
+      exact hR c hc
 
 /-- a leaf cylinder is exactly the root-leaf event; the values
 below the root are unrestricted. -/
 theorem treeCylinder_leaf :
     treeCylinder CGTree.leaf = BinaryTreeAddressLaw.leafAt [] := by
-  have hf : CGTree.leaf.branchAssignment [] [] = false := by
-    have hnt : ¬ CGTree.leaf.branchAssignment [] [] = true := by
-      rw [CGTree.branchAssignment_eq_true_iff, CGTree.branchAddresses_leaf]
-      exact Finset.notMem_empty []
-    cases hval : CGTree.leaf.branchAssignment [] []
-    · exact hval
-    · exact (hnt hval).elim
+  have hf : CGTree.leaf.branchAssignment [] [] = false := rfl
   ext ω
-  simp only [mem_treeCylinder, BinaryTreeAddressLaw.leafAt, Set.mem_setOf_eq,
+  simp only [mem_treeCylinder, BinaryTreeAddressLaw.leafAt, Set.mem_ofPred_eq,
     CGTree.activeAddresses_leaf, Finset.mem_singleton]
   constructor
   · intro h
@@ -770,37 +736,19 @@ theorem CGTree.exists_disagreement_of_ne {t₁ t₂ : CGTree} (h : t₁ ≠ t₂
       cases t₂ with
       | leaf => exact absurd rfl h
       | node l r =>
-          have hf : CGTree.leaf.branchAssignment [] [] = false := by
-            have hnt : ¬ CGTree.leaf.branchAssignment [] [] = true := by
-              rw [CGTree.branchAssignment_eq_true_iff, CGTree.branchAddresses_leaf]
-              exact Finset.notMem_empty []
-            cases hval : CGTree.leaf.branchAssignment [] []
-            · exact hval
-            · exact (hnt hval).elim
-          have ht : (CGTree.node l r).branchAssignment [] [] = true := by
-            rw [CGTree.branchAssignment_eq_true_iff, CGTree.branchAddresses_node]
-            simp
+          have hf : CGTree.leaf.branchAssignment [] [] = false := rfl
           refine ⟨[], by simp [CGTree.activeAddresses_leaf],
             by simp [CGTree.activeAddresses_node], ?_⟩
-          rw [hf, ht]
+          rw [hf, branchAssignment_node_root]
           decide
   | node l₁ r₁ ihl ihr =>
       intro t₂ h
       cases t₂ with
       | leaf =>
-          have ht : (CGTree.node l₁ r₁).branchAssignment [] [] = true := by
-            rw [CGTree.branchAssignment_eq_true_iff, CGTree.branchAddresses_node]
-            simp
-          have hf : CGTree.leaf.branchAssignment [] [] = false := by
-            have hnt : ¬ CGTree.leaf.branchAssignment [] [] = true := by
-              rw [CGTree.branchAssignment_eq_true_iff, CGTree.branchAddresses_leaf]
-              exact Finset.notMem_empty []
-            cases hval : CGTree.leaf.branchAssignment [] []
-            · exact hval
-            · exact (hnt hval).elim
+          have hf : CGTree.leaf.branchAssignment [] [] = false := rfl
           refine ⟨[], by simp [CGTree.activeAddresses_node],
             by simp [CGTree.activeAddresses_leaf], ?_⟩
-          rw [ht, hf]
+          rw [branchAssignment_node_root, hf]
           decide
       | node l₂ r₂ =>
           have hdisj : l₁ ≠ l₂ ∨ r₁ ≠ r₂ := by
@@ -812,57 +760,17 @@ theorem CGTree.exists_disagreement_of_ne {t₁ t₂ : CGTree} (h : t₁ ≠ t₂
             · exact Or.inl hl
           rcases hdisj with hne | hne
           · obtain ⟨a, ha1, ha2, hdiff⟩ := ihl hne
-            refine ⟨([] ++ [false]) ++ a, ?_, ?_, ?_⟩
-            · simp only [CGTree.activeAddresses_node, Finset.mem_insert, Finset.mem_union]
-              exact Or.inr (Or.inl
-                ((mem_activeAddresses_iff l₁ ([] ++ [false]) (([] ++ [false]) ++ a)).mpr
-                  ⟨a, ha1, rfl⟩))
-            · simp only [CGTree.activeAddresses_node, Finset.mem_insert, Finset.mem_union]
-              exact Or.inr (Or.inl
-                ((mem_activeAddresses_iff l₂ ([] ++ [false]) (([] ++ [false]) ++ a)).mpr
-                  ⟨a, ha2, rfl⟩))
-            · have ag1 : (CGTree.node l₁ r₁).branchAssignment [] (([] ++ [false]) ++ a) =
-                  l₁.branchAssignment ([] ++ [false]) (([] ++ [false]) ++ a) :=
-                branchAssignment_node_left l₁ r₁ [] _ ((mem_activeAddresses_iff l₁
-                  ([] ++ [false]) (([] ++ [false]) ++ a)).mpr ⟨a, ha1, rfl⟩)
-              have ag2 : (CGTree.node l₂ r₂).branchAssignment [] (([] ++ [false]) ++ a) =
-                  l₂.branchAssignment ([] ++ [false]) (([] ++ [false]) ++ a) :=
-                branchAssignment_node_left l₂ r₂ [] _ ((mem_activeAddresses_iff l₂
-                  ([] ++ [false]) (([] ++ [false]) ++ a)).mpr ⟨a, ha2, rfl⟩)
-              have tr1 : l₁.branchAssignment ([] ++ [false]) (([] ++ [false]) ++ a) =
-                  l₁.branchAssignment [] a :=
-                branchAssignment_append l₁ ([] ++ [false]) a
-              have tr2 : l₂.branchAssignment ([] ++ [false]) (([] ++ [false]) ++ a) =
-                  l₂.branchAssignment [] a :=
-                branchAssignment_append l₂ ([] ++ [false]) a
-              rw [ag1, ag2, tr1, tr2]
-              exact hdiff
+            have lift1 := child_address_in_node l₁ r₁ false a ha1
+            have lift2 := child_address_in_node l₂ r₂ false a ha2
+            refine ⟨[false] ++ a, lift1.1, lift2.1, ?_⟩
+            rw [lift1.2, lift2.2]
+            exact hdiff
           · obtain ⟨a, ha1, ha2, hdiff⟩ := ihr hne
-            refine ⟨([] ++ [true]) ++ a, ?_, ?_, ?_⟩
-            · simp only [CGTree.activeAddresses_node, Finset.mem_insert, Finset.mem_union]
-              exact Or.inr (Or.inr
-                ((mem_activeAddresses_iff r₁ ([] ++ [true]) (([] ++ [true]) ++ a)).mpr
-                  ⟨a, ha1, rfl⟩))
-            · simp only [CGTree.activeAddresses_node, Finset.mem_insert, Finset.mem_union]
-              exact Or.inr (Or.inr
-                ((mem_activeAddresses_iff r₂ ([] ++ [true]) (([] ++ [true]) ++ a)).mpr
-                  ⟨a, ha2, rfl⟩))
-            · have ag1 : (CGTree.node l₁ r₁).branchAssignment [] (([] ++ [true]) ++ a) =
-                  r₁.branchAssignment ([] ++ [true]) (([] ++ [true]) ++ a) :=
-                branchAssignment_node_right l₁ r₁ [] _ ((mem_activeAddresses_iff r₁
-                  ([] ++ [true]) (([] ++ [true]) ++ a)).mpr ⟨a, ha1, rfl⟩)
-              have ag2 : (CGTree.node l₂ r₂).branchAssignment [] (([] ++ [true]) ++ a) =
-                  r₂.branchAssignment ([] ++ [true]) (([] ++ [true]) ++ a) :=
-                branchAssignment_node_right l₂ r₂ [] _ ((mem_activeAddresses_iff r₂
-                  ([] ++ [true]) (([] ++ [true]) ++ a)).mpr ⟨a, ha2, rfl⟩)
-              have tr1 : r₁.branchAssignment ([] ++ [true]) (([] ++ [true]) ++ a) =
-                  r₁.branchAssignment [] a :=
-                branchAssignment_append r₁ ([] ++ [true]) a
-              have tr2 : r₂.branchAssignment ([] ++ [true]) (([] ++ [true]) ++ a) =
-                  r₂.branchAssignment [] a :=
-                branchAssignment_append r₂ ([] ++ [true]) a
-              rw [ag1, ag2, tr1, tr2]
-              exact hdiff
+            have lift1 := child_address_in_node l₁ r₁ true a ha1
+            have lift2 := child_address_in_node l₂ r₂ true a ha2
+            refine ⟨[true] ++ a, lift1.1, lift2.1, ?_⟩
+            rw [lift1.2, lift2.2]
+            exact hdiff
 
 /-- distinct finite trees have disjoint cylinders, via
 `BinaryTreeAddressLaw.cylinder_disjoint_of_ne` at the disagreement

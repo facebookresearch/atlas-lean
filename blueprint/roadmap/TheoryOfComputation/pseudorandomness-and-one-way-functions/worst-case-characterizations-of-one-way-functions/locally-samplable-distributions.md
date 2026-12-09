@@ -1,0 +1,7 @@
+# Locally samplable distributions on truth tables
+
+For functions $m$ (seed length) and $t$ (time), a **$t$-local sampler** is a family of maps $S_N : \{0,1\}^{m(N)} \to \{0,1\}^N$ for which one finite random-access machine computes, for every $N$, every seed $r$ and every $i < N$, the bit $S_N(r)_i$ from the binary encoding of the pair $(N, i)$ within $t(N)$ primitive steps, with random access to $r$. A distribution family $D_N$ on $\{0,1\}^N$ is **$t$-locally samplable** if $D_N$ is the image of the uniform distribution on seeds under $S_N$ for some $t$-local sampler. On each execution at most $t(N)$ addresses are read; any seed of the same length agreeing at those addresses gives the same bit and the same address transcript. For some constant $C > 0$, the identity sampler ($T_i = r_i$) is a $t$-local sampler with $t(N) = C\,(\ell(N) + 1)$, where $\ell(N)$ is the binary length of $N$, so the uniform distribution is $O(\log N)$-locally samplable. A keyed family $F_N(k, i)$ computed by one machine within $t(N)$ steps from the encoded pair $(N, i)$ with random access to the key $k$ is a $t$-local sampler, and the distribution of $(F_N(k, i))_{i < N}$ for a uniformly random key $k$ is $t$-locally samplable; pseudorandom function families are a special case. Typical uses take $N=2^n$ (truth tables of $n$-variable functions) and $t=N^{\delta}$ or smaller.
+
+## Sources
+
+- Rahul Ilango, Hanlin Ren and Rahul Santhanam, "Robustness of Average-Case Meta-Complexity via Pseudorandomness", STOC (2022).

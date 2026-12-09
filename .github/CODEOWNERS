@@ -1,39 +1,120 @@
-# The ATLAS wiki and its tooling. A change here needs one approval from the
-# code owners below (CONTRIBUTING.md, Graph PRs), except the wiki files that
-# scripts/sync_wiki.py declarations writes for a pull request's own
-# declarations, when those are its only wiki changes. Any other file here,
-# the tooling included, still needs that approval. GitHub enforces approvals
-# only once a maintainer turns on "Require review from Code Owners" for main,
-# and then for every change here.
-/blueprint/                                       @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/generate_wiki.py                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/sync_wiki.py                             @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/import_mathgraph.py                      @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/extract_v2_lean_dependencies.py          @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/dump_v2_dependencies.lean                @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/extract_mathlib_graph.py                 @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/dump_mathlib_dependencies.lean           @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/test_extract_mathlib_graph.py            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/check_blueprint_site.py                  @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/taxonomy.json                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/wiki-sync.json                           @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/mathgraph-map.jsonl                      @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/requirements-blueprint.txt               @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/test_generate_wiki_navigation.py         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/test_generate_wiki_docstrings.py         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/test_sync_wiki.py                        @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/test_import_mathgraph.py                 @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/test_extract_v2_lean_dependencies.py     @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/test_check_blueprint_site_navigation.py  @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/test_site_chrome.py                      @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/test_blueprint_workflow.py               @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/scripts/test_blueprint_taxonomy.py               @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/mkdocs.yml                                       @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/theme/                                           @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/hooks/                                           @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/docs/BLUEPRINT.md                                @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/docs/mathgraph-import.md                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/.github/workflows/blueprint-pages.yml            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/.github/workflows/graph-sync.yml                 @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/.github/autoform-ref                             @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
-/.github/CODEOWNERS                               @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua
+# Code owners. main's rules require an approving review from a code owner for
+# every pull request that changes a path listed here, given after the pull
+# request's last push: a new push dismisses earlier approvals. That includes
+# the wiki files that scripts/sync_wiki.py declarations writes, a Lean pull
+# request's edits for the declarations it renames, moves, removes or restates,
+# and its fixes of their linked pages and folder-page items, and graph-sync
+# batches (CONTRIBUTING.md, Graph PRs).
+#
+# GitHub applies the last line that matches a path, so a directory comes
+# before the paths inside it, and the lines of a section share one list of
+# owners.
+#
+# Every other file under scripts/: a new script there, which a required check
+# may run or import, needs the CI owners. The lines below override this one.
+/scripts/                                         @akiezun @VivienCabannes @CharlesArnal
+#
+# The ATLAS wiki, its tooling (the site and card scripts included) and the
+# graph data.
+/blueprint/                                       @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/generate_wiki.py                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/sync_wiki.py                             @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/graph_batch.py                           @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/import_mathgraph.py                      @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/extract_v2_lean_dependencies.py          @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/dump_v2_dependencies.lean                @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/extract_mathlib_graph.py                 @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/dump_mathlib_dependencies.lean           @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_extract_mathlib_graph.py            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/check_blueprint_site.py                  @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/taxonomy.json                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/wiki-sync.json                           @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/mathgraph-map.jsonl                      @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/requirements-blueprint.txt               @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_generate_wiki_navigation.py         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_generate_wiki_docstrings.py         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_sync_wiki.py                        @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_graph_batch.py                      @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_import_mathgraph.py                 @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_extract_v2_lean_dependencies.py     @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_check_blueprint_site_navigation.py  @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_site_chrome.py                      @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_blueprint_workflow.py               @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_blueprint_taxonomy.py               @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/website/                                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/docs/BLUEPRINT.md                                @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/docs/mathgraph-import.md                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/card-moves.d/                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/card-moves.jsonl                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/cards.py                                 @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_cards.py                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_card_pages.py                       @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/build_mathlib_pages.py                   @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_build_mathlib_pages.py              @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/mathlib_link.py                          @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/mathlib_pages.css                        @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/pack_pages_site.py                       @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/pages_packing.js                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/test_pack_pages_site.py                  @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/scripts/pages_size.sh                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+#
+# CI: .github/, the toolchain pins at the root (lake-manifest.json,
+# lakefile.toml and lean-toolchain, and lakefile.lean, which Lake would read
+# instead of lakefile.toml), every script that main's required checks run, and
+# the guidance that steers agents and reviews, the worker's in .autoform/
+# included. This section comes last, so that its owners apply to any of its
+# paths that a line above also matches.
+/.github/                                         @akiezun @VivienCabannes @CharlesArnal
+/lake-manifest.json                               @akiezun @VivienCabannes @CharlesArnal
+/lakefile.lean                                    @akiezun @VivienCabannes @CharlesArnal
+/lakefile.toml                                    @akiezun @VivienCabannes @CharlesArnal
+/lean-toolchain                                   @akiezun @VivienCabannes @CharlesArnal
+/AGENTS.md                                        @akiezun @VivienCabannes @CharlesArnal
+/CLAUDE.md                                        @akiezun @VivienCabannes @CharlesArnal
+/CONTRIBUTING.md                                  @akiezun @VivienCabannes @CharlesArnal
+/REVIEWING.md                                     @akiezun @VivienCabannes @CharlesArnal
+/.agents/                                         @akiezun @VivienCabannes @CharlesArnal
+/.claude/                                         @akiezun @VivienCabannes @CharlesArnal
+/.codex/                                          @akiezun @VivienCabannes @CharlesArnal
+/.autoform/                                       @akiezun @VivienCabannes @CharlesArnal
+/scripts/audit_compiled_modules.py                @akiezun @VivienCabannes @CharlesArnal
+/scripts/audit_rebuilt_modules.py                 @akiezun @VivienCabannes @CharlesArnal
+/scripts/bump/                                    @akiezun @VivienCabannes @CharlesArnal
+/scripts/card_moves.py                            @akiezun @VivienCabannes @CharlesArnal
+/scripts/check.sh                                 @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_axioms.lean                        @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_axioms.sh                          @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_copyright.py                       @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_declaration_collisions.lean        @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_declaration_collisions.sh          @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_diagnostics.sh                     @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_duplicate_defs.py                  @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_formal_math_sync.py                @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_health.sh                          @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_hypothesis_debt.py                 @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_lake_surface.py                    @akiezun @VivienCabannes @CharlesArnal
+/scripts/check_public_references.py               @akiezun @VivienCabannes @CharlesArnal
+/scripts/ci_scope.py                              @akiezun @VivienCabannes @CharlesArnal
+/scripts/list_v2_modules.sh                       @akiezun @VivienCabannes @CharlesArnal
+/scripts/next_task.py                             @akiezun @VivienCabannes @CharlesArnal
+/scripts/pipeline_health.py                       @akiezun @VivienCabannes @CharlesArnal
+/scripts/pipeline_health_html.py                  @akiezun @VivienCabannes @CharlesArnal
+/scripts/queue/                                   @akiezun @VivienCabannes @CharlesArnal
+/scripts/source_diagnostics.py                    @akiezun @VivienCabannes @CharlesArnal
+/scripts/sync_formal_math.py                      @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_audit_parallel.py                   @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_bump_cache_workflow.py              @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_ci_build_trims.py                   @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_ci_scope.py                         @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_codex_workflow.py                   @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_compiled_audit_native.py            @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_declaration_collisions_native.py    @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_formal_math_sync.py                 @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_merge_queue_checks.py               @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_next_task.py                        @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_pipeline_health.py                  @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_public_reference_workflow.py        @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_public_references.py                @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_scripts.sh                          @akiezun @VivienCabannes @CharlesArnal
+/scripts/test_week2_ci.py                         @akiezun @VivienCabannes @CharlesArnal
+/scripts/worker                                   @akiezun @VivienCabannes @CharlesArnal

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/AscendingNaplesPath.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8c2b73f27cbc743a2f19db03ac839afee9c68065fce797db11b7da166cf030af", "rationale": "Move the preference path and its example unchanged from WantedExt and prove the ascending Naples lattice-path criterion with its original statement and public name. Also: Reuse the core concatenation and Mathlib cardinality lemmas, pass the backward allowance explicitly, and correct the published source locators."}
+  ]
+}

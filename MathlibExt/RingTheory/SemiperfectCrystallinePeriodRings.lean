@@ -11,6 +11,7 @@ public import MathlibExt.RingTheory.SemiperfectWittPDEnvelopes
 public import MathlibExt.RingTheory.AdicCompletionMaps
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.WittVector.Frobenius
+import MathlibExt.RingTheory.WittVector.Frobenius
 
 /-!
 # Literal A_cris and B_cris⁺ of a semiperfect ring
@@ -22,6 +23,10 @@ also inverts a period. A finite PD test obtains
 its coefficient map through the displayed p-power quotient projection.
 Thus evaluation retains the original hull map and every nilpotent test.
 No independent period-ring carrier or evaluation homomorphism is supplied.
+
+Proposition 4.1.3 states functoriality for the completed thickening; its proof identifies the
+uncompleted hull used here. Twisting the Witt scalar map leaves the hull's divided powers
+unchanged, so initiality gives its Frobenius before completion.
 
 Source: Scholze--Weinstein, arXiv:1211.6357v2, Proposition 4.1.3 and
 the paragraph preceding Theorem 4.1.4, p. 30.
@@ -113,3 +118,81 @@ abbrev CompletedFrobenius (F : HullFrobenius (A := A)) :=
     F.hom F.completion_preserved
 
 end MathlibExt.RingTheory.SemiperfectCrystallinePeriodRings
+
+end
+
+namespace WantedExt.RingTheory.SemiperfectCrystallinePeriodRings
+
+open MathlibExt.RingTheory
+open SemiperfectWittPDEnvelopes SemiperfectCrystallinePeriodRings
+
+private theorem frobenius_padicScalar (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R]
+    [CharP R p] (z : PadicInt p) :
+    WittVector.frobenius (padicScalars p R z) = padicScalars p R z := by
+  unfold padicScalars
+  rw [RingHom.comp_apply, ← WittVector.map_frobenius, WittVector.frobenius_zmodp]
+
+/-- For a prime `p` and a semiperfect ring `R` of characteristic `p`, let `A` be a universal
+divided-power envelope of the surjection `W(R♭) → R`, with structure map `ι : W(R♭) → A`. The
+Frobenius of the hull is the divided-power endomorphism `φ` of `A` with `φ ∘ ι = ι ∘ F`, where `F`
+is the Witt vector Frobenius: it is the morphism that initiality of `A` gives to `A` viewed as an
+envelope through `ι ∘ F`.
+
+Source: P. Scholze and J. Weinstein, *Moduli of p-divisible groups*, Camb. J. Math. 1 (2013),
+Proposition 4.1.3. -/
+public noncomputable def universalWittPDFrobenius
+    (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p]
+    (hR : IsSemiperfect p R) (A : UniversalEnvelope p R) : HullFrobenius (A := A) := by
+  -- Semiperfectness is part of the original problem; the universal hull is already supplied.
+  let _ := hR
+  let twist : PDAlgebra p R := { A.algebra with
+    scalars := A.algebra.scalars.comp WittVector.frobenius
+    kernel_mem := by
+      rw [Ideal.map_le_iff_le_comap]
+      intro x hx
+      apply A.algebra.kernel_mem (Ideal.mem_map_of_mem _ _)
+      change (Perfection.coeff R p 0) ((WittVector.frobenius x).coeff 0) = 0
+      change (Perfection.coeff R p 0) (x.coeff 0) = 0 at hx
+      rw [WittVector.coeff_frobenius_charP, map_pow, hx, zero_pow (Fact.out : p.Prime).ne_zero]
+    padicCompatible := by
+      convert A.algebra.padicCompatible using 1
+      apply RingHom.ext
+      intro z
+      exact congrArg A.algebra.scalars (frobenius_padicScalar p R z) }
+  let f : PDHom A.algebra twist := A.to twist
+  exact ⟨f.hom, f.dividedPowers, f.scalars⟩
+
+/-- The induced Frobenius of A_cris uses the original quotient projections. -/
+public noncomputable def completedWittPDFrobenius
+    (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p]
+    (hR : IsSemiperfect p R) (A : UniversalEnvelope p R)
+    (F : HullFrobenius (A := A)) : CompletedFrobenius F := by
+  -- Semiperfectness pertains to the construction of the hull; here the hull is supplied.
+  let _ := hR
+  let I := completionIdeal p R A
+  let q (n : ℕ) : Acris p R A →+* A.algebra.ring ⧸ I ^ n :=
+    (AdicCompletionMaps.quotientMap I I F.hom F.completion_preserved n).comp
+      (finiteProjection p R A n)
+  have hproj {m n : ℕ} (hmn : m ≤ n) :
+      (Ideal.Quotient.factorPow I hmn).comp (finiteProjection p R A n) =
+        finiteProjection p R A m := by
+    apply RingHom.ext
+    intro x
+    obtain ⟨v, rfl⟩ := AdicCompletion.mk_surjective I A.algebra.ring x
+    change Ideal.Quotient.factorPow I hmn (AdicCompletion.evalₐ I n (AdicCompletion.mk I _ v)) =
+      AdicCompletion.evalₐ I m (AdicCompletion.mk I _ v)
+    rw [AdicCompletion.evalₐ_mk, AdicCompletion.evalₐ_mk]
+    change Ideal.Quotient.mk (I ^ m) (v.val n) = Ideal.Quotient.mk (I ^ m) (v.val m)
+    apply Ideal.Quotient.eq.mpr
+    have hv := SModEq.sub_mem.mp (v.property hmn).symm
+    change v.val n - v.val m ∈ (I ^ m) * ⊤ at hv
+    simpa only [Ideal.mul_top] using hv
+  have hq {m n : ℕ} (hmn : m ≤ n) :
+      (Ideal.Quotient.factorPow I hmn).comp (q n) = q m := by
+    dsimp only [q]
+    rw [← RingHom.comp_assoc, AdicCompletionMaps.quotientMap_factor I I _ _ hmn,
+      RingHom.comp_assoc, hproj hmn]
+  exact ⟨AdicCompletion.liftRingHom I q hq,
+    fun n => AdicCompletion.evalₐ_comp_liftRingHom I q hq n⟩
+
+end WantedExt.RingTheory.SemiperfectCrystallinePeriodRings

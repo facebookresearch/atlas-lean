@@ -81,6 +81,33 @@ private lemma primeNth_le_mul_log {m : ℕ} (hm : 1 ≤ m) :
   nlinarith [mul_le_mul_of_nonneg_left (show Real.log p ≤ 2 * Real.log (16 * m) by linarith)
     (show 0 ≤ 8 * (m : ℝ) by positivity)]
 
+/-- For $m \ge 1$ and a real $L$ with $m \le L$ and $\log L \ge 32$, the $m$-th prime satisfies
+$\log p_m \le \log m + 2 \log \log L$. -/
+private lemma log_primeNth_le {m : ℕ} {L : ℝ} (hm : 1 ≤ m) (hmL : (m : ℝ) ≤ L)
+    (hL : 32 ≤ Real.log L) :
+    Real.log (primeNth m) ≤ Real.log m + 2 * Real.log (Real.log L) := by
+  have hm_pos : 0 < (m : ℝ) := by exact_mod_cast hm
+  have hle : Real.log m ≤ Real.log L := Real.log_le_log hm_pos hmL
+  -- Chebyshev's bound gives p_m ≤ m (log L)^2 once log L is large enough.
+  have hlogs : 16 * Real.log (16 * m) ≤ Real.log L ^ 2 := by
+    rw [Real.log_mul (by norm_num) hm_pos.ne']
+    nlinarith [Real.log_le_self (show 0 ≤ (16 : ℝ) by norm_num),
+      mul_nonneg (sub_nonneg.mpr hL) (show 0 ≤ Real.log L by linarith)]
+  have hprime : (primeNth m : ℝ) ≤ m * Real.log L ^ 2 := by
+    calc
+      _ ≤ 16 * m * Real.log (16 * m) := primeNth_le_mul_log hm
+      _ = m * (16 * Real.log (16 * m)) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hlogs hm_pos.le
+  have := Real.log_le_log (by exact_mod_cast primeNth_pos m) hprime
+  rwa [Real.log_mul hm_pos.ne' (pow_ne_zero 2 (by linarith)), Real.log_pow,
+    Nat.cast_ofNat] at this
+
+/-- Every natural number $m$ is at most the $m$-th prime $p_m$. -/
+private lemma le_primeNth (m : ℕ) : m ≤ primeNth m := by
+  have := Nat.add_two_le_nth_prime (m - 1)
+  unfold primeNth
+  omega
+
 /-- **A sufficient condition for a non-Bonse sequence.** Let $a_0 < a_1 < a_2 < \cdots$ be a
 strictly increasing sequence of positive integers and write $A_n = a_0 a_1 \cdots a_{n-1}$ for the
 product of its first $n$ terms. Suppose that $(n + 1) \log \log a_n / \log a_{n+1} \to 0$ as
@@ -120,21 +147,9 @@ theorem not_isBonseSeq_of_liminf_lt (a : ℕ → ℕ)
   have han : 1 < a (n + 1) := (hpos n).trans_lt (hmono n.lt_succ_self)
   have hden : 0 < Real.log (a (n + 1)) := Real.log_pos (by exact_mod_cast han)
   have hfactor (k : ℕ) (hk : k ∈ Finset.range (n + 1)) :
-      Real.log (primeNth (a k)) ≤ Real.log (a k) + 2 * Real.log (Real.log (a n)) := by
-    have hle : Real.log (a k) ≤ Real.log (a n) :=
-      Real.log_le_log (hm k) (by exact_mod_cast hmono.monotone (Finset.mem_range_succ_iff.mp hk))
-    have hlogs : 16 * Real.log (16 * a k) ≤ Real.log (a n) ^ 2 := by
-      rw [Real.log_mul (by norm_num) (hm k).ne']
-      nlinarith [Real.log_le_self (show 0 ≤ (16 : ℝ) by norm_num),
-        mul_nonneg (sub_nonneg.mpr hlarge) (show 0 ≤ Real.log (a n) by linarith)]
-    have hle' : (primeNth (a k) : ℝ) ≤ a k * Real.log (a n) ^ 2 := by
-      calc
-        _ ≤ _ := primeNth_le_mul_log (hpos k)
-        _ = a k * (16 * Real.log (16 * a k)) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left hlogs (hm k).le
-    have := Real.log_le_log (hp k) hle'
-    rwa [Real.log_mul (hm k).ne' (pow_ne_zero 2 (by linarith)), Real.log_pow,
-      Nat.cast_ofNat] at this
+      Real.log (primeNth (a k)) ≤ Real.log (a k) + 2 * Real.log (Real.log (a n)) :=
+    log_primeNth_le (hpos k)
+      (by exact_mod_cast hmono.monotone (Finset.mem_range_succ_iff.mp hk)) hlarge
   have hsum := Finset.sum_le_sum hfactor
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hsum
   rw [Real.log_prod (fun k _ => (hm k).ne'), div_lt_iff₀ hden] at hratio
@@ -142,12 +157,51 @@ theorem not_isBonseSeq_of_liminf_lt (a : ℕ → ℕ)
   rw [div_lt_iff₀ hden] at hsmall
   have hlogB := Real.log_lt_log (pow_pos (hp (n + 1)) 2) hbonse
   rw [Real.log_pow, Real.log_prod (fun k _ => (hp k).ne')] at hlogB
-  have hindex : a (n + 1) ≤ primeNth (a (n + 1)) := by
-    have := Nat.add_two_le_nth_prime (a (n + 1) - 1)
-    unfold primeNth
-    omega
-  have hlog_index := Real.log_le_log (hm (n + 1)) (Nat.cast_le (α := ℝ).mpr hindex)
+  have hlog_index :=
+    Real.log_le_log (hm (n + 1)) (Nat.cast_le (α := ℝ).mpr (le_primeNth (a (n + 1))))
   push_cast at hsum hlogB
   linarith
+
+/-- **A sufficient condition for a Bonse sequence.** Let $a_0 < a_1 < a_2 < \cdots$ be a strictly
+increasing sequence of positive integers and write $A_n = a_0 a_1 \cdots a_{n-1}$ for the product
+of its first $n$ terms. If there is a real number $c > 2$ such that $\log A_n / \log a_n > c$ for
+all sufficiently large $n$, then $a$ is a Bonse sequence.
+
+The hypothesis is equivalent to $\liminf_n \log A_n / \log a_n > 2$, an infinite limit inferior
+included. In the paper's 1-based indexing it reads $\liminf \log A_n / \log a_{n+1} > 2$ with
+$A_n = a_1 \cdots a_n$.
+
+Source: Diego Marques, "Bonse's Inequality along
+Subsequences of Primes", Theorem 1. -/
+theorem isBonseSeq_of_liminf_gt (a : ℕ → ℕ)
+    (hmono : StrictMono a) (hpos : ∀ n, 1 ≤ a n)
+    (hlim : ∃ c : ℝ, 2 < c ∧ ∀ᶠ n in atTop,
+      c < Real.log (∏ k ∈ Finset.range n, (a k : ℝ)) /
+        Real.log (a n)) :
+    IsBonseSeq a := by
+  obtain ⟨c, hc, hratio⟩ := hlim
+  have ha : Tendsto (fun n => Real.log (a n)) atTop atTop :=
+    Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop.comp hmono.tendsto_atTop)
+  have hsmall := ha.eventually (Real.isLittleO_log_id_atTop.bound
+    (show 0 < (c - 2) / 4 by linarith))
+  filter_upwards [hratio, ha.eventually_ge_atTop 32, hsmall] with n hratio hlarge hsmall
+  have ha_pos (k : ℕ) : 0 < (a k : ℝ) := by exact_mod_cast (Nat.zero_lt_of_lt (hpos k))
+  have hp_pos (k : ℕ) : 0 < (primeNth (a k) : ℝ) := by exact_mod_cast primeNth_pos _
+  have hlog : 0 < Real.log (a n) := by linarith
+  have hratio' := (lt_div_iff₀ hlog).mp hratio
+  have hlog_prime := log_primeNth_le (hpos n) le_rfl hlarge
+  -- The log-log correction fits inside the strict margin c - 2.
+  change ‖Real.log (Real.log (a n))‖ ≤ (c - 2) / 4 * ‖Real.log (a n)‖ at hsmall
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hlog] at hsmall
+  have herr := (le_abs_self _).trans hsmall
+  have hprod : (∏ k ∈ Finset.range n, (a k : ℝ)) ≤
+      ∏ k ∈ Finset.range n, (primeNth (a k) : ℝ) := by
+    refine Finset.prod_le_prod₀ (fun k _ => (ha_pos k).le) fun k _ => ?_
+    exact_mod_cast le_primeNth (a k)
+  have hlog_prod := Real.log_le_log (Finset.prod_pos fun k _ => ha_pos k) hprod
+  apply (Real.log_lt_log_iff (pow_pos (hp_pos n) 2)
+    (Finset.prod_pos fun k _ => hp_pos k)).mp
+  rw [Real.log_pow, Nat.cast_ofNat]
+  nlinarith only [hlog_prime, herr, hratio', hlog_prod]
 
 end MathlibExt.NumberTheory.BonseWanted

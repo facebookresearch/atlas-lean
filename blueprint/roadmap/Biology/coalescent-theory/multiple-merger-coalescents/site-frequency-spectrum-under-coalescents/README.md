@@ -14,6 +14,7 @@
 - [Branch length subtending i copies accumulated in one state](holding-count.md)
 - [Expected length of branches subtending i sample copies](expected-length.md)
 - [Expected site frequency spectrum under a Λ-coalescent](expected-sfs.md)
+- [Level decomposition of the expected site-frequency spectrum under Λ-coalescents](level-decomposition-of-the-expected-spectrum.md)
 
 ## Rates
 
@@ -47,3 +48,23 @@
 
 - [Expected length of singleton branches for three copies](expected-length-three-one.md)
 - [Expected length of doubleton branches for three copies](expected-length-three-two.md)
+- [Expected SFS of time-inhomogeneous Xi-coalescents](expected-sfs-of-time-inhomogeneous-xi-coalescents/README.md)
+- [Nonparametric inference of Lambda-coalescents](nonparametric-inference-of-lambda-coalescents/README.md)
+
+## Λ-Fleming–Viot processes with finite-alleles mutation, and Bayesian inference of `Λ`
+
+- [Freq Simplex](freq-simplex.md)
+- [Lebesgue measure on the simplex of type frequencies](simplex-volume.md)
+- [Generator](generator.md)
+- [Is Transition Semigroup](is-transition-semigroup.md)
+- [Sample Counts](sample-counts.md)
+- [Sampling individuals from a population at one time](is-type-sample.md)
+- [Sample Likelihood](sample-likelihood.md)
+- [Sample Posterior](sample-posterior.md)
+
+## The site frequency spectrum of the partition-valued Λ-coalescent
+
+- [Family Length](family-length.md)
+- [Extend Counts](extend-counts.md)
+- [Family SFSKernel](family-sfskernel.md)
+- [Sfs Measure](sfs-measure.md)

@@ -110,25 +110,30 @@ private theorem entry17Left_eq (r : ℂ) :
   rw [HurwitzZeta.hurwitzZetaEven_neg, HurwitzZeta.hurwitzZetaOdd_neg]
   ring
 
-/-- Key lemma: the sine zeta at `1 / 4` is the Dirichlet beta function. -/
-private theorem sinZeta_quarter_eq_beta :
+/-- For `1 < s.re`, the `L`-series terms of the beta character sum to `chapter7DirichletBeta s`. -/
+private theorem hasSum_betaTerm {s : ℂ} (hs : 1 < s.re) :
+    HasSum (LSeries.term (fun x => chapter7BetaCharacter (↑x : ZMod 4)) s)
+      (chapter7DirichletBeta s) := by
+  have hbeta : chapter7DirichletBeta s =
+      LSeries (fun x => chapter7BetaCharacter (↑x : ZMod 4)) s :=
+    ZMod.LFunction_eq_LSeries _ hs
+  have hsumm : LSeriesSummable (fun x => chapter7BetaCharacter (↑x : ZMod 4)) s :=
+    ZMod.LSeriesSummable_of_one_lt_re _ hs
+  rw [hbeta]
+  exact hsumm.LSeriesHasSum
+
+/-- **Sine zeta at one quarter is the Dirichlet beta function.** For every complex number $s$, the
+sine Hurwitz zeta function `HurwitzZeta.sinZeta` at $a = 1/4$, which for $\operatorname{Re} s > 1$
+is the series $\sum_{n \ge 1} \sin(\pi n / 2) \, n^{-s}$, equals the Dirichlet beta function
+$\beta(s)$. -/
+theorem sinZeta_quarter_eq_beta :
     ∀ s : ℂ, HurwitzZeta.sinZeta ((1 / 4 : ℝ) : UnitAddCircle) s =
       chapter7DirichletBeta s := by
-  have hNe : NeZero 4 := ⟨by decide⟩
   have key : ∀ s : ℂ, 1 < s.re →
       HurwitzZeta.sinZeta ((1 / 4 : ℝ) : UnitAddCircle) s =
         chapter7DirichletBeta s := by
     intro s hs
-    have hbeta : chapter7DirichletBeta s =
-        LSeries (fun x => chapter7BetaCharacter (↑x : ZMod 4)) s :=
-      ZMod.LFunction_eq_LSeries _ hs
-    have hsumm : LSeriesSummable (fun x => chapter7BetaCharacter (↑x : ZMod 4)) s :=
-      ZMod.LSeriesSummable_of_one_lt_re _ hs
-    have hHasBeta : HasSum
-        (LSeries.term (fun x => chapter7BetaCharacter (↑x : ZMod 4)) s)
-        (chapter7DirichletBeta s) := by
-      rw [hbeta]
-      exact hsumm.LSeriesHasSum
+    have hHasBeta := hasSum_betaTerm hs
     have hHasSin : HasSum
         (fun n : ℕ => ((Real.sin (2 * Real.pi * (1 / 4 : ℝ) * (n : ℝ)) : ℝ) : ℂ) /
           ((n : ℂ) ^ s))
@@ -552,28 +557,32 @@ private theorem betaPartialSum_eq (s : ℂ) (N : ℕ) :
         (((((2 * (N + 1) : ℕ)):ℝ):ℂ)^(-s)) * betaCoeff (2 * (N + 1)))
     rw [hodd, heven, add_zero]
 
+/-- If the `Icc 0 M` partial sums `∑ n ∈ Icc 0 M, n^(-s) * betaCoeff n` tend to `L`,
+then so do the Dirichlet beta partial sums `chapter7DirichletBetaPartialSum s`. -/
+private theorem betaPartialSum_tendsto_of_Icc {s L : ℂ}
+    (h : Tendsto (fun M : ℕ => ∑ n ∈ Finset.Icc 0 M, ((((n : ℝ)) : ℂ) ^ (-s)) * betaCoeff n)
+      atTop (𝓝 L)) :
+    Tendsto (chapter7DirichletBetaPartialSum s) atTop (𝓝 L) := by
+  have hcomp : Tendsto (fun N : ℕ => 2 * N) atTop atTop :=
+    Filter.Tendsto.const_mul_atTop' (by norm_num) tendsto_id
+  have hfun : ((fun M : ℕ => ∑ n ∈ Finset.Icc 0 M, ((((n : ℝ)) : ℂ) ^ (-s)) * betaCoeff n) ∘
+      (fun N : ℕ => 2 * N)) =
+      chapter7DirichletBetaPartialSum s :=
+    funext (fun N => (betaPartialSum_eq s N).symm)
+  rw [← hfun]
+  exact h.comp hcomp
+
 /-- Convergence of the Dirichlet beta partial sums for `1 < s.re`.
 This is the `Re s > 1` case of the second conjunct, proved via the
 `L`-series `HasSum`. -/
 private theorem beta_tendsto_of_one_lt_re (s : ℂ) (hs : 1 < s.re) :
     Tendsto (chapter7DirichletBetaPartialSum s) atTop
       (𝓝 (chapter7DirichletBeta s)) := by
-  have hNe : NeZero 4 := ⟨by decide⟩
-  have hbeta : chapter7DirichletBeta s =
-      LSeries (fun x => chapter7BetaCharacter (↑x : ZMod 4)) s :=
-    ZMod.LFunction_eq_LSeries _ hs
-  have hsumm : LSeriesSummable (fun x => chapter7BetaCharacter (↑x : ZMod 4)) s :=
-    ZMod.LSeriesSummable_of_one_lt_re _ hs
-  have hHas : HasSum
-      (LSeries.term (fun x => chapter7BetaCharacter (↑x : ZMod 4)) s)
-      (chapter7DirichletBeta s) := by
-    rw [hbeta]
-    exact hsumm.LSeriesHasSum
   have hrange : Tendsto
       (fun N => ∑ i ∈ Finset.range N,
         LSeries.term (fun x => chapter7BetaCharacter (↑x : ZMod 4)) s i)
       atTop (𝓝 (chapter7DirichletBeta s)) :=
-    hHas.tendsto_sum_nat
+    (hasSum_betaTerm hs).tendsto_sum_nat
   have hterm : ∀ n : ℕ, ((((n : ℝ)) : ℂ) ^ (-s)) * betaCoeff n =
       LSeries.term (fun x => chapter7BetaCharacter (↑x : ZMod 4)) s n := by
     intro n
@@ -608,15 +617,7 @@ private theorem beta_tendsto_of_one_lt_re (s : ℂ) (hs : 1 < s.re) :
     intro b
     rw [Filter.eventually_atTop]
     exact ⟨b, fun M hM => by omega⟩
-  have hcomp : Tendsto (fun N : ℕ => 2 * N) atTop atTop :=
-    Filter.Tendsto.const_mul_atTop' (by norm_num) tendsto_id
-  have hlim := hIcc.comp hcomp
-  have hfun : ((fun M : ℕ =>
-        ∑ n ∈ Finset.Icc 0 M, ((((n : ℝ)) : ℂ) ^ (-s)) * betaCoeff n) ∘
-      (fun N : ℕ => 2 * N)) =
-      chapter7DirichletBetaPartialSum s :=
-    funext (fun N => (betaPartialSum_eq s N).symm)
-  rwa [hfun] at hlim
+  exact betaPartialSum_tendsto_of_Icc hIcc
 
 /-- Step function of beta-coefficient partial sums, for the Mellin argument. -/
 private def betaStepFunc : ℝ → ℂ :=
@@ -768,140 +769,14 @@ private theorem betaAbel_eq_mellin (s : ℂ) (hs : 0 < s.re) :
   rw [hDeq, hMell]
   ring
 
-/-- Abel summation for the beta coefficients: the `Icc` partial sums converge
-to an integral limit for `0 < s.re`. -/
-private theorem betaIcc_abel_limit (s : ℂ) (hs : 0 < s.re) :
-    Tendsto (fun M : ℕ => ∑ n ∈ Finset.Icc 0 M, ((((n : ℝ)) : ℂ) ^ (-s)) * betaCoeff n)
-      atTop (𝓝 (0 - ∫ t : ℝ in Set.Ioi 1,
-        deriv (fun y : ℝ => ((((y : ℝ)) : ℂ) ^ (-s))) t *
-          ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, betaCoeff k)) := by
-  refine tendsto_sum_mul_atTop_nhds_one_sub_integral₀ (c := betaCoeff)
-    (f := fun y : ℝ => ((((y : ℝ)) : ℂ) ^ (-s)))
-    (g := fun t : ℝ => ‖s‖ * t ^ (-s.re - 1)) betaCoeff_zero ?_ ?_ ?_ ?_ ?_
-  · intro t ht
-    have ht0 : (t : ℝ) ≠ 0 := by
-      rw [Set.mem_Ici] at ht
-      linarith
-    have hs0 : -s ≠ 0 := by
-      intro h
-      have hss : s = 0 := by simpa using h
-      rw [hss] at hs
-      simp at hs
-    exact (hasDerivAt_ofReal_cpow_const ht0 hs0).differentiableAt
-  · have hs0B : -s ≠ 0 := by
-      intro h
-      have hss : s = 0 := by simpa using h
-      rw [hss] at hs
-      simp at hs
-    have hderiv_eq : ∀ t ∈ Set.Ici (1 : ℝ),
-        deriv (fun y : ℝ => ((((y : ℝ)) : ℂ) ^ (-s))) t =
-          -s * ((((t : ℝ)) : ℂ) ^ (-s - 1)) := by
-      intro t ht
-      have ht0 : (t : ℝ) ≠ 0 := by
-        rw [Set.mem_Ici] at ht
-        linarith
-      exact (hasDerivAt_ofReal_cpow_const ht0 hs0B).deriv
-    have hdiff2 : ∀ t ∈ Set.Ici (1 : ℝ),
-        DifferentiableAt ℝ (fun y : ℝ => ((((y : ℝ)) : ℂ) ^ (-s - 1))) t := by
-      intro t ht
-      have ht0 : (t : ℝ) ≠ 0 := by
-        rw [Set.mem_Ici] at ht
-        linarith
-      have hs1 : -s - 1 ≠ 0 := by
-        intro h
-        have h2 := congrArg Complex.re h
-        simp only [Complex.sub_re, Complex.neg_re, Complex.one_re,
-          Complex.zero_re] at h2
-        linarith
-      exact (hasDerivAt_ofReal_cpow_const ht0 hs1).differentiableAt
-    have hdiffOn : DifferentiableOn ℝ
-        (fun y : ℝ => ((((y : ℝ)) : ℂ) ^ (-s - 1))) (Set.Ici 1) :=
-      fun t ht => (hdiff2 t ht).differentiableWithinAt
-    have hcont : ContinuousOn
-        (fun t : ℝ => -s * ((((t : ℝ)) : ℂ) ^ (-s - 1))) (Set.Ici 1) :=
-      continuousOn_const.mul hdiffOn.continuousOn
-    have hloc : MeasureTheory.LocallyIntegrableOn
-        (fun t : ℝ => -s * ((((t : ℝ)) : ℂ) ^ (-s - 1)))
-        (Set.Ici 1) MeasureTheory.volume :=
-      hcont.locallyIntegrableOn measurableSet_Ici
-    have hae : (fun t : ℝ => -s * ((((t : ℝ)) : ℂ) ^ (-s - 1))) =ᵐ[
-        MeasureTheory.volume.restrict (Set.Ici 1)]
-        (fun t => deriv (fun y : ℝ => ((((y : ℝ)) : ℂ) ^ (-s))) t) := by
-      filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ici] with t ht
-      exact (hderiv_eq t ht).symm
-    exact MeasureTheory.LocallyIntegrableOn.congr hae hloc
-  · have hbound : ∀ n : ℕ,
-        ‖((((n : ℝ)) : ℂ) ^ (-s)) * ∑ k ∈ Finset.Icc 0 n, betaCoeff k‖ ≤
-          (n : ℝ) ^ (-s.re) := by
-      intro n
-      rcases eq_or_ne n 0 with rfl | hn
-      · have hsum : ∑ k ∈ Finset.Icc 0 0, betaCoeff k = 0 := by
-          simp [betaCoeff_zero]
-        rw [hsum, mul_zero, norm_zero]
-        exact Real.rpow_nonneg (Nat.cast_nonneg _) _
-      · have hpos : 0 < n := Nat.pos_of_ne_zero hn
-        calc ‖((((n : ℝ)) : ℂ) ^ (-s)) * ∑ k ∈ Finset.Icc 0 n, betaCoeff k‖
-              = ‖((((n : ℝ)) : ℂ) ^ (-s))‖ * ‖∑ k ∈ Finset.Icc 0 n, betaCoeff k‖ :=
-            norm_mul _ _
-          _ ≤ ‖((((n : ℝ)) : ℂ) ^ (-s))‖ * 1 :=
-            mul_le_mul_of_nonneg_left (betaCoeff_sum_bound n) (norm_nonneg _)
-          _ = (n : ℝ) ^ (-s.re) := by
-            rw [mul_one, Complex.ofReal_natCast]
-            have h := Complex.norm_natCast_cpow_of_pos hpos (-s)
-            simpa using h
-    have hlim0 : Tendsto (fun n : ℕ => (n : ℝ) ^ (-s.re)) atTop (𝓝 0) :=
-      (tendsto_rpow_neg_atTop hs).comp tendsto_natCast_atTop_atTop
-    exact squeeze_zero_norm hbound hlim0
-  · apply Asymptotics.IsBigO.of_bound 1
-    have hs0 : -s ≠ 0 := by
-      intro h
-      have hss : s = 0 := by simpa using h
-      rw [hss] at hs
-      simp at hs
-    have key : ∀ t : ℝ, 1 ≤ t →
-        ‖deriv (fun y : ℝ => ((((y : ℝ)) : ℂ) ^ (-s))) t *
-            ∑ k ∈ Finset.Icc 0 ⌊t⌋₊, betaCoeff k‖ ≤
-          1 * ‖‖s‖ * t ^ (-s.re - 1)‖ := by
-      intro t ht
-      have ht0 : (0 : ℝ) < t := by linarith
-      have hderiv : deriv (fun y : ℝ => ((((y : ℝ)) : ℂ) ^ (-s))) t =
-          -s * ((((t : ℝ)) : ℂ) ^ (-s - 1)) := by
-        have ht0' : (t : ℝ) ≠ 0 := ne_of_gt ht0
-        exact (hasDerivAt_ofReal_cpow_const ht0' hs0).deriv
-      have hnorm_g : ‖‖s‖ * t ^ (-s.re - 1)‖ = ‖s‖ * t ^ (-s.re - 1) := by
-        rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-      rw [hnorm_g, one_mul, hderiv, norm_mul, norm_mul, norm_neg,
-        Complex.norm_cpow_eq_rpow_re_of_pos ht0]
-      have hre : (-s - 1).re = -s.re - 1 := by simp
-      rw [hre]
-      have hA := betaCoeff_sum_bound ⌊t⌋₊
-      calc ‖s‖ * t ^ (-s.re - 1) * ‖∑ k ∈ Finset.Icc 0 ⌊t⌋₊, betaCoeff k‖
-          ≤ ‖s‖ * t ^ (-s.re - 1) * 1 :=
-            mul_le_mul_of_nonneg_left hA (by positivity)
-        _ = ‖s‖ * t ^ (-s.re - 1) := mul_one _
-    rw [Filter.eventually_atTop]
-    exact ⟨1, fun b hb => key b hb⟩
-  · have he : -s.re - 1 < -1 := by linarith
-    obtain ⟨u, hu, huint⟩ := integrableAtFilter_rpow_atTop_iff.mpr he
-    refine ⟨u, hu, ?_⟩
-    exact MeasureTheory.Integrable.const_mul huint ‖s‖
-
 /-- The Mellin-side function agrees with `β` for `1 < s.re`. -/
 private theorem betaMellin_eq_beta_of_one_lt_re (s : ℂ) (hs : 1 < s.re) :
     betaMellinFunc s = chapter7DirichletBeta s := by
   have hs0 : 0 < s.re := by linarith
-  have habel := betaIcc_abel_limit s hs0
+  have habel := betaIcc_tendsto_raw s hs0
   rw [betaAbel_eq_mellin s hs0] at habel
-  have hbeta := beta_tendsto_of_one_lt_re s hs
-  have hcomp : Tendsto (fun N : ℕ => 2 * N) atTop atTop :=
-    Filter.Tendsto.const_mul_atTop' (by norm_num) tendsto_id
-  have hsub := habel.comp hcomp
-  have hfun : ((fun M : ℕ => ∑ n ∈ Finset.Icc 0 M, ((((n : ℝ)) : ℂ) ^ (-s)) * betaCoeff n) ∘
-      (fun N : ℕ => 2 * N)) =
-      chapter7DirichletBetaPartialSum s :=
-    funext (fun N => (betaPartialSum_eq s N).symm)
-  rw [hfun] at hsub
-  exact tendsto_nhds_unique hsub hbeta
+  exact tendsto_nhds_unique (betaPartialSum_tendsto_of_Icc habel)
+    (beta_tendsto_of_one_lt_re s hs)
 
 /-- The Mellin-side function equals `β` on all of `Re s > 0`. -/
 private theorem betaMellin_eq_beta (s : ℂ) (hs : 0 < s.re) :
@@ -949,17 +824,10 @@ theorem ramanujan_part1_ch7_entry17_bernoullipolysymmetry :
   refine ⟨betaDirichletEntire, ?_, eulerStar_mero, entry17Left_mero, entry17Right_mero,
     entry17_eventual⟩
   intro s hs
-  have habel := betaIcc_abel_limit s hs
+  have habel := betaIcc_tendsto_raw s hs
   rw [betaAbel_eq_mellin s hs] at habel
   rw [betaMellin_eq_beta s hs] at habel
-  have hcomp : Tendsto (fun N : ℕ => 2 * N) atTop atTop :=
-    Filter.Tendsto.const_mul_atTop' (by norm_num) tendsto_id
-  have hlim := habel.comp hcomp
-  have hfun : ((fun M : ℕ => ∑ n ∈ Finset.Icc 0 M, ((((n : ℝ)) : ℂ) ^ (-s)) * betaCoeff n) ∘
-      (fun N : ℕ => 2 * N)) =
-      chapter7DirichletBetaPartialSum s :=
-    funext (fun N => (betaPartialSum_eq s N).symm)
-  rwa [hfun] at hlim
+  exact betaPartialSum_tendsto_of_Icc habel
 
 end
 end Entry17Bernoullipolysymmetry

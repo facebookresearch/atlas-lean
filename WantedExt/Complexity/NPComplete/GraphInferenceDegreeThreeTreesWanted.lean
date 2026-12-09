@@ -20,11 +20,9 @@ MINIMUM GRAPH INFERENCE.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Data.Set.Card
+public import CSLibExt.Complexity.NPComplete.GraphInferenceDegreeThreeTreesDefs
 
 @[expose] public section
 
@@ -59,44 +57,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the string `x` of colors and the bound `K` on the number of edges. -/
-abbrev GraphInferenceInstance := List ℕ × ℕ
+/-- **GRAPH INFERENCE FROM A WALK FOR TREES OF DEGREE AT MOST 3 belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted graphInferenceDegreeThreeTrees_mem_NP :
+    graphInferenceDegreeThreeTreesDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: `K` is positive. -/
-def WellFormed (i : GraphInferenceInstance) : Prop :=
-  0 < i.2
+/-- **SAT reduces to GRAPH INFERENCE FROM A WALK FOR TREES OF DEGREE AT MOST 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- Some tree of bounded degree 3 with at most `K` edges, with an edge-coloring, has a walk that
-traverses every edge and whose trace is `x`. -/
-def GraphInferenceFeasible (i : GraphInferenceInstance) : Prop :=
-  ∃ m : ℕ, ∃ G : SimpleGraph (Fin m), ∃ c : Sym2 (Fin m) → ℕ,
-    G.IsTree ∧ (∀ v, G.degree v ≤ 3) ∧ G.edgeSet.ncard ≤ i.2 ∧
-      ∃ u v : Fin m, ∃ w : G.Walk u v, (∀ e ∈ G.edgeSet, e ∈ w.edges) ∧ w.edges.map c = i.1
-
-open Classical in
-/-- GRAPH INFERENCE FROM A WALK FOR TREES OF DEGREE AT MOST 3 as a decision problem over
-bitstrings. -/
-noncomputable def graphInferenceDegreeThreeTreesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GraphInferenceInstance) x with
-  | some i => decide (WellFormed i ∧ GraphInferenceFeasible i)
-  | none => false
-
-/-- **GRAPH INFERENCE FROM A WALK FOR TREES OF DEGREE AT MOST 3 is NP-complete.** Source:
-Maruyama and Miyano (1995), Theorem 1; Crescenzi and Kann, MINIMUM GRAPH INFERENCE. -/
-public theorem_wanted graphInferenceDegreeThreeTrees_npComplete :
-    graphInferenceDegreeThreeTreesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L graphInferenceDegreeThreeTreesDec
+For the underlying NP-hardness result: Maruyama and Miyano (1995), Theorem 1; Crescenzi and Kann,
+MINIMUM GRAPH INFERENCE. -/
+public theorem_wanted satDec_polyManyOneRed_graphInferenceDegreeThreeTrees :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec graphInferenceDegreeThreeTreesDec
 
 end MetaMathlibExt.Complexity.NPComplete.GraphInferenceDegreeThreeTrees

@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.PlanarGraphQueueNumberAMR54Problem0052Wanted
 /-!
 Source: E. D. Demaine, J. S. B. Mitchell and J. O'Rourke (eds.), The Open Problems Project, Problem
 52, https://topp.openproblem.net/p52. UnsolvedMath record UM-05500052 (`AMR-054-0052`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Planarity is MathlibExt's `SimpleGraph.IsPlanar`: an injective placement of the vertices in `ℝ²`
 such that the straight segments of two distinct edges meet only in common ends; by Fáry's theorem
@@ -36,9 +36,10 @@ in the problem and in Dujmović et al., §1.
 -/
 
 /-- `G` has a `k`-queue layout: a linear order of the vertices (`ord` injective) and an assignment
-`q` of the edges (only the edges, so an edgeless graph has a `0`-queue layout) to `k` queues such
-that no two edges in the same queue are nested, where `x y` is nested inside `v w` if
-`v < x < y < w`. -/
+`q` of the edges to `k` queues such that no two edges in the same queue are nested, where `x y` is
+nested inside `v w` if `v < x < y < w`. Only the edges get queues, so an edgeless graph has a
+`0`-queue layout when its vertices inject into `ℕ` (an injective `ord : V → ℕ` needs `V`
+countable). -/
 def HasQueueLayout {V : Type} (G : SimpleGraph V) (k : ℕ) : Prop :=
   ∃ (ord : V → ℕ) (q : G.edgeSet → Fin k), Function.Injective ord ∧
     ∀ v w x y (hvw : G.Adj v w) (hxy : G.Adj x y), ord v < ord x → ord x < ord y →

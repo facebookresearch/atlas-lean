@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/LongCTwoNotBiholomorphicAMR119Problem0014Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4728a455f8df9124e79f8485d905fb7879be038a5e73d57ffa96912b8e7ac0fa", "rationale": "ATLAS-side docstring edit not in formal-math: the docstrings cite the problem by the list's own number, Problem 4.3.3 of the Several Complex Variables Problem List, instead of Problem 14, and the module heading defines a long C^2 as the union of an increasing sequence of proper open subsets, each biholomorphic to C^2, as IsLongCTwo does. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a4dd7b90aace642a60cbe31b85724f9725ab60b3680cdf6740e17202150c71fb"}
+  ]
+}

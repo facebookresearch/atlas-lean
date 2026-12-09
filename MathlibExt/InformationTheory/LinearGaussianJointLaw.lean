@@ -47,7 +47,8 @@ theorem PowerConstraint.memLp_two {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ 
   rw [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall fun _ => by positivity)]
   exact h.2.trans_lt ENNReal.ofReal_lt_top
 
-/-- A power-constrained input has integrable instantaneous power `‖X‖²`. -/
+/-- An a.e. strongly measurable power-constrained input has integrable instantaneous power
+`‖X‖²`. -/
 theorem PowerConstraint.integrable_norm_sq {Ω E : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} [NormedAddCommGroup E] {X : Ω → E} {P : ℝ} (h : PowerConstraint μ X P)
     (hX : AEStronglyMeasurable X μ) : Integrable (fun ω => ‖X ω‖ ^ 2) μ := by
@@ -66,14 +67,17 @@ theorem PowerConstraint.integral_norm_sq_le {Ω E : Type*} {mΩ : MeasurableSpac
         ENNReal.toReal_mono ENNReal.ofReal_ne_top h.2
     _ = P := ENNReal.toReal_ofReal h.1
 
-/-- On a finite measure, a power-constrained input is integrable, so its mean exists. -/
+/-- On a finite measure, an a.e. strongly measurable power-constrained input is integrable.
+No mean in `E` is claimed: `E` is only a normed additive group, and the Bochner integral needs a
+real normed space (a fair coin with values `0` and `1` in `ℤ` has no mean in `ℤ`). -/
 theorem PowerConstraint.integrable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsFiniteMeasure μ] [NormedAddCommGroup E] {X : Ω → E} {P : ℝ}
     (h : PowerConstraint μ X P) (hX : AEStronglyMeasurable X μ) : Integrable X μ := by
   exact (PowerConstraint.memLp_two h hX).integrable one_le_two
 
-/-- The power model is a property of the input law: `X` satisfies it under `μ` iff the identity
-satisfies it under the law `μ.map X` (the form used by law-level consumers). -/
+/-- The power model is a property of the input law: for `X` a.e. measurable, with values in a
+space whose measurable sets contain the open sets, `X` satisfies it under `μ` iff the identity
+satisfies it under the law `μ.map X`. -/
 theorem powerConstraint_map_iff {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [NormedAddCommGroup E] [MeasurableSpace E] [OpensMeasurableSpace E] {X : Ω → E} {P : ℝ}
     (hX : AEMeasurable X μ) : PowerConstraint (μ.map X) id P ↔ PowerConstraint μ X P := by
@@ -85,9 +89,10 @@ theorem powerConstraint_map_iff {Ω E : Type*} {mΩ : MeasurableSpace Ω} {μ : 
 
 /-! ### Canonical joint law of `(X, H X + Z)` -/
 
-/-- **Conditional law of the channel output.** For `Z` independent of `X`, the conditional
-distribution of `Y = H X + Z` given `X = x` is `noiseKernel` at `x`, i.e. the law of
-`H x + Z`. -/
+/-- **Conditional law of the channel output.** On a probability space, for measurable `X` and
+`Z` with `Z` independent of `X` and of law `N(0, R)`, the conditional distribution of
+`Y = H X + Z` given `X = x` is, for `μ.map X`-almost every `x`, `noiseKernel` at `x`, i.e. the
+law of `H x + Z`. -/
 theorem condDistrib_eq_noiseKernel {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ} {X : Ω → EuclideanSpace ℝ κ}
@@ -100,7 +105,8 @@ theorem condDistrib_eq_noiseKernel {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ :
     (MetaMathlibExt.continuous_toEuclideanLin H).measurable
   rwa [hZlaw] at h
 
-/-- **Canonical joint law of `(X, H X + Z)`**: the input law composed with the additive-noise
+/-- **Canonical joint law of `(X, H X + Z)`**: on a probability space, for measurable `X` and `Z`
+with `Z` independent of `X` and of law `N(0, R)`, the input law composed with the additive-noise
 kernel of `N(0, R)`. -/
 theorem map_prod_eq_compProd_noiseKernel {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ι κ : Type*} [Fintype ι] [DecidableEq ι]
@@ -159,7 +165,8 @@ private lemma covariance_of_gaussian {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ
 
 /-! ### First and second moments for an arbitrary finite-second-moment input -/
 
-/-- The channel output of a finite-second-moment input has a finite second moment. -/
+/-- On a probability space, for `R` positive semidefinite and `Z` measurable with law `N(0, R)`,
+the channel output `H X + Z` of a finite-second-moment input `X` has a finite second moment. -/
 theorem memLp_two_output {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ} (hR : R.PosSemidef)
@@ -168,7 +175,8 @@ theorem memLp_two_output {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure �
     MemLp (fun ω => toEuclideanLin H (X ω) + Z ω) 2 μ := by
   exact (memLp_toEuclideanLin H hX2).add (memLp_two_of_gaussian hZ hZlaw)
 
-/-- **Output mean**: `E[H X + Z] = H m`. -/
+/-- **Output mean**: on a probability space, for `R` positive semidefinite, `Z` measurable with
+law `N(0, R)` and a finite-second-moment input `X` with mean `m`, `E[H X + Z] = H m`. -/
 theorem integral_output {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ} (hR : R.PosSemidef)
@@ -183,8 +191,9 @@ theorem integral_output {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω
   have := (LinearMap.toContinuousLinearMap (toEuclideanLin H)).integral_comp_comm hint
   simpa using this
 
-/-- **Output covariance**: `Cov(H X + Z) = H K Hᵀ + R`, entrywise, for `Z ~ N(0, R)` independent
-of an arbitrary finite-second-moment input with covariance `K`. -/
+/-- **Output covariance**: `Cov(H X + Z) = H K Hᵀ + R`, entrywise, on a probability space, for
+`R` positive semidefinite and measurable `X` and `Z`, with `Z ~ N(0, R)` independent of an
+arbitrary finite-second-moment input `X` with covariance `K`. -/
 theorem covariance_output {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ} (hR : R.PosSemidef)
@@ -222,7 +231,8 @@ theorem covariance_output {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure 
   refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun a _ => ?_
   ring
 
-/-- **Total second moment**: `trace K + ‖m‖² = E‖X‖²`. -/
+/-- **Total second moment**: on a probability space, a finite-second-moment random vector `X`
+with mean `m` and covariance matrix `K` has `trace K + ‖m‖² = E‖X‖²`. -/
 theorem trace_add_norm_sq_eq_integral_norm_sq {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {κ : Type*} [Fintype κ]
     {X : Ω → EuclideanSpace ℝ κ} (hX2 : MemLp X 2 μ) {m : EuclideanSpace ℝ κ}
@@ -247,7 +257,8 @@ theorem trace_add_norm_sq_eq_integral_norm_sq {Ω : Type*} {mΩ : MeasurableSpac
   simp only [Matrix.diag_apply, hKa, Finset.sum_sub_distrib]
   ring
 
-/-- Under the power constraint, the second-moment budget reads `trace K + ‖m‖² ≤ P`. -/
+/-- On a probability space, for a measurable input `X` under the power constraint with budget `P`,
+with mean `m` and covariance matrix `K`, the second-moment budget reads `trace K + ‖m‖² ≤ P`. -/
 theorem trace_add_norm_sq_le_of_powerConstraint {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {κ : Type*} [Fintype κ]
     {X : Ω → EuclideanSpace ℝ κ} (hX : Measurable X) {P : ℝ} (hpow : PowerConstraint μ X P)
@@ -260,8 +271,8 @@ theorem trace_add_norm_sq_le_of_powerConstraint {Ω : Type*} {mΩ : MeasurableSp
 
 /-! ### Validation statements -/
 
-/-- The covariance matrix of a finite-second-moment vector is positive semidefinite (it may be
-singular). -/
+/-- On a probability space, the covariance matrix `K` of a finite-second-moment random vector is
+positive semidefinite (it may be singular). -/
 theorem posSemidef_of_covariance {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {κ : Type*} [Fintype κ] {X : Ω → EuclideanSpace ℝ κ}
     (hX2 : MemLp X 2 μ) {K : Matrix κ κ ℝ}
@@ -282,8 +293,9 @@ theorem posSemidef_of_covariance {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : M
     rw [hq, covariance]
     exact integral_nonneg fun ω => mul_self_nonneg _
 
-/-- Positive-definite noise keeps the output covariance positive definite for every channel
-matrix, including rank-deficient `H` and singular `K`. -/
+/-- Positive-definite noise keeps the output covariance positive definite: for `K` positive
+semidefinite and `R` positive definite, `H K Hᵀ + R` is positive definite for every channel
+matrix `H`, including rank-deficient `H` and singular `K`. -/
 theorem posDef_output_covariance {ι κ : Type*} [Fintype ι] [Fintype κ] (H : Matrix ι κ ℝ)
     {K : Matrix κ κ ℝ} (hK : K.PosSemidef) {R : Matrix ι ι ℝ} (hR : R.PosDef) :
     (H * K * Hᵀ + R).PosDef := by
@@ -291,8 +303,9 @@ theorem posDef_output_covariance {ι κ : Type*} [Fintype ι] [Fintype κ] (H : 
     simpa [conjTranspose_eq_transpose_of_trivial] using hK.mul_mul_conjTranspose_same H
   exact hR.posSemidef_add h1
 
-/-- Nonzero-mean, singular-covariance fixture: a deterministic input `X ≡ c` has mean `c` and
-covariance `0`, so the output has mean `H c` and covariance `R`. -/
+/-- Nonzero-mean, singular-covariance example: on a probability space, with `R` positive
+semidefinite and `Z` measurable with law `N(0, R)`, a deterministic input `X ≡ c` has covariance
+`0`, and the output `H c + Z` has mean `H c` and covariance `R`. -/
 theorem output_moments_of_const_input {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] (H : Matrix ι κ ℝ) {R : Matrix ι ι ℝ} (hR : R.PosSemidef)
@@ -312,9 +325,9 @@ theorem output_moments_of_const_input {Ω : Type*} {mΩ : MeasurableSpace Ω} {�
 
 /-! ### The leaf bundle -/
 
-/-- **Linear Gaussian channel: joint law and moments** (the leaf's `l2_correct` bundle), under
-exactly the leaf hypotheses: finite dimensions `≥ 1`, real `H`, SPD `R`, `Z ~ N(0, R)` independent
-of an arbitrary finite-second-moment input `X` with mean `m` and covariance `K`. Conclusions: the
+/-- **Linear Gaussian channel: joint law and moments**: on a probability space, for finite
+dimensions `≥ 1`, real `H`, SPD `R`, measurable `X` and `Z`, and `Z ~ N(0, R)` independent of an
+arbitrary finite-second-moment input `X` with mean `m` and covariance `K`, the
 joint law of `(X, H X + Z)` is `law X ⊗ noiseKernel`; the output has finite second moment, mean
 `H m` and covariance `H K Hᵀ + R`; and `trace K + ‖m‖² = E‖X‖²`. -/
 theorem linearGaussianChannel_law_and_moments {Ω : Type*} {mΩ : MeasurableSpace Ω}

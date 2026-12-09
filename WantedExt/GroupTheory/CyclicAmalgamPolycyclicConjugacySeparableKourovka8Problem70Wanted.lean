@@ -18,7 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.PushoutI
 public import WantedExt.GroupTheory.KourovkaNotebookShared
-public import WantedExt.GroupTheory.GroupClassesShared
+public import MathlibExt.GroupTheory.GroupClassesShared
 
 @[expose] public section
 
@@ -27,11 +27,11 @@ namespace MathlibExt.GroupTheory.CyclicAmalgamPolycyclicConjugacySeparableKourov
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.70 (C. Y.
-Tang). UnsolvedMath record UM-00700518 (`KOU-8.70`), dataset ulamai/UnsolvedMath v1.8.0.
+Tang). UnsolvedMath record UM-00700518 (`KOU-8.70`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The amalgamated free product of `A = G 0` and `B = G 1` over `H`, embedded in both by injective `φ
 i`, is Mathlib's `Monoid.PushoutI φ`. Polycyclic-by-finite is `IsAlmostPolycyclic` of
-`WantedExt/GroupTheory/GroupClassesShared.lean`; conjugacy separable is `IsConjugacySeparable`
+`MathlibExt/GroupTheory/GroupClassesShared.lean`; conjugacy separable is `IsConjugacySeparable`
 (`WantedExt/GroupTheory/KourovkaNotebookShared.lean`).
 -/
 

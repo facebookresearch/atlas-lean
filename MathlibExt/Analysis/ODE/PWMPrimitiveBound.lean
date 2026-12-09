@@ -241,16 +241,22 @@ private theorem abs_pwmPrimitive_partialCycle_le_aux (T ε : ℝ) (d : ℝ → �
   rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr ha), one_mul] at h
   exact h.trans (by linarith)
 
+/-- The primitive at `N ε` is the sum, over `k < N`, of the oriented discrepancy integrals from
+`k ε` to `(k+1) ε`, provided the discrepancy is interval integrable between `k ε` and `(k+1) ε`
+for each `k < N`. -/
+private theorem pwmPrimitive_natCast_mul_eq_sum (ε : ℝ) (d : ℝ → ℝ) (N : ℕ)
+    (hint : ∀ k < N, IntervalIntegrable (fun u => pwmSignal ε d u - d u) volume
+      ((k : ℝ) * ε) (((k + 1 : ℕ) : ℝ) * ε)) :
+    pwmPrimitive ε d (N * ε) = ∑ k ∈ Finset.range N,
+      ∫ u in (k : ℝ) * ε..((k + 1 : ℕ) : ℝ) * ε, (pwmSignal ε d u - d u) := by
+  rw [intervalIntegral.sum_integral_adjacent_intervals (a := fun k : ℕ => (k : ℝ) * ε) hint,
+    Nat.cast_zero, zero_mul, pwmPrimitive]
+
 private theorem pwmPrimitive_const_natCast_mul_aux (ε c : ℝ) (n : ℕ) (hε : 0 < ε)
     (hc : c ∈ Icc 0 1) :
     pwmPrimitive ε (fun _ => c) (n * ε) = 0 := by
-  have hsum := intervalIntegral.sum_integral_adjacent_intervals
-    (f := fun u => pwmSignal ε (fun _ => c) u - c) (μ := volume)
-    (a := fun k : ℕ => (k : ℝ) * ε) (n := n)
-    (fun k _ => (intervalIntegrable_pwmSignal ε _ _ _).sub intervalIntegrable_const)
-  simp only [Nat.cast_zero, zero_mul] at hsum
-  simp only [pwmPrimitive]
-  rw [← hsum]
+  rw [pwmPrimitive_natCast_mul_eq_sum ε _ n
+    (fun k _ => (intervalIntegrable_pwmSignal ε _ _ _).sub intervalIntegrable_const)]
   refine Finset.sum_eq_zero fun k _ => ?_
   rw [intervalIntegral.integral_sub (intervalIntegrable_pwmSignal ε _ _ _)
     intervalIntegrable_const]
@@ -278,38 +284,25 @@ theorem abs_pwmPrimitive_le (T ε : ℝ) (Ld : ℝ≥0) (d : ℝ → ℝ) (hT : 
     (t : ℝ) (ht : t ∈ Icc 0 T) :
     |pwmPrimitive ε d t| ≤ ε * (1 + (Ld : ℝ) * T / 2) := by
   have hε0 := hε.le
-  obtain ⟨N, hN⟩ : ∃ N : ℕ, (N : ℤ) = ⌊t / ε⌋ :=
-    ⟨(⌊t / ε⌋).toNat, Int.toNat_of_nonneg (Int.floor_nonneg.mpr (div_nonneg ht.1 hε0))⟩
-  have hNR : (N : ℝ) = (⌊t / ε⌋ : ℝ) := by rw [← hN]; push_cast; rfl
+  obtain ⟨N, hNR⟩ : ∃ N : ℕ, (N : ℝ) = (⌊t / ε⌋ : ℝ) :=
+    ⟨⌊t / ε⌋₊, natCast_floor_eq_intCast_floor (div_nonneg ht.1 hε0)⟩
   have hNt : (N : ℝ) * ε ≤ t := by rw [hNR]; exact floor_mul_le_of_pos t ε hε
   have hN0 : 0 ≤ (N : ℝ) * ε := mul_nonneg (Nat.cast_nonneg N) hε0
   have hint := intervalIntegrable_sub_of_lipschitzOnWith T ε Ld d hLip
-  have hsplit : pwmPrimitive ε d t =
-      (∫ u in (0 : ℝ)..(N : ℝ) * ε, (pwmSignal ε d u - d u)) +
-        ∫ u in (N : ℝ) * ε..t, (pwmSignal ε d u - d u) := by
-    unfold pwmPrimitive
-    rw [intervalIntegral.integral_add_adjacent_intervals
-      (hint 0 _ le_rfl hN0 (hNt.trans ht.2)) (hint _ t hN0 hNt ht.2)]
-  have hsum := intervalIntegral.sum_integral_adjacent_intervals
-    (f := fun u => pwmSignal ε d u - d u) (μ := volume)
-    (a := fun k : ℕ => (k : ℝ) * ε) (n := N) (fun k hk => by
-      have hk1 : ((k + 1 : ℕ) : ℝ) ≤ N := by exact_mod_cast hk
-      exact hint _ _ (mul_nonneg (Nat.cast_nonneg k) hε0)
-        (mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.le_succ k) hε0)
-        ((mul_le_mul_of_nonneg_right hk1 hε0).trans (hNt.trans ht.2)))
-  simp only [Nat.cast_zero, zero_mul] at hsum
+  have hkT : ∀ k < N, ((k + 1 : ℕ) : ℝ) * ε ≤ T := fun k hk =>
+    (mul_le_mul_of_nonneg_right (by exact_mod_cast hk) hε0).trans (hNt.trans ht.2)
   have hterm : ∀ k ∈ Finset.range N,
       |∫ u in (k : ℝ) * ε..((k + 1 : ℕ) : ℝ) * ε, (pwmSignal ε d u - d u)| ≤
         (Ld : ℝ) * ε ^ 2 / 2 := by
     intro k hk
-    have hk1 : ((k + 1 : ℕ) : ℝ) ≤ N := by exact_mod_cast Finset.mem_range.mp hk
     have h := abs_pwmPrimitive_cycle_le_aux T ε Ld d k hε hd hLip
-      (by push_cast at hk1; exact (mul_le_mul_of_nonneg_right hk1 hε0).trans (hNt.trans ht.2))
+      (by exact_mod_cast hkT k (Finset.mem_range.mp hk))
     push_cast
     exact h
-  have hA : |∫ u in (0 : ℝ)..(N : ℝ) * ε, (pwmSignal ε d u - d u)| ≤
-      (N : ℝ) * ((Ld : ℝ) * ε ^ 2 / 2) := by
-    rw [← hsum]
+  have hA : |pwmPrimitive ε d (N * ε)| ≤ (N : ℝ) * ((Ld : ℝ) * ε ^ 2 / 2) := by
+    rw [pwmPrimitive_natCast_mul_eq_sum ε d N (fun k hk =>
+      hint _ _ (mul_nonneg (Nat.cast_nonneg k) hε0)
+        (mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.le_succ k) hε0) (hkT k hk))]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum hterm).trans ?_)
     simp
   have hB : |∫ u in (N : ℝ) * ε..t, (pwmSignal ε d u - d u)| ≤ ε := by
@@ -317,7 +310,9 @@ theorem abs_pwmPrimitive_le (T ε : ℝ) (Ld : ℝ≥0) (d : ℝ → ℝ) (hT : 
     exact abs_pwmPrimitive_partialCycle_le_aux T ε d hε hd t ht
   have hLd : 0 ≤ (Ld : ℝ) * ε / 2 := by positivity
   have hNT := mul_le_mul_of_nonneg_right (hNt.trans ht.2) hLd
-  rw [hsplit]
+  unfold pwmPrimitive at hA ⊢
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hint 0 _ le_rfl hN0 (hNt.trans ht.2))
+    (hint _ t hN0 hNt ht.2)]
   refine (abs_add_le _ _).trans ?_
   nlinarith [hA, hB, hNT]
 
@@ -347,7 +342,8 @@ theorem abs_pwmPrimitive_partialCycle_le (T ε : ℝ) (d : ℝ → ℝ) (hε : 0
 
 /-! ### Constant duty (`Ld = 0`) -/
 
-/-- The headline at `Ld = 0`: a constant duty `c ∈ [0, 1]` gives `|q(t)| ≤ ε` on `[0, T]`. -/
+/-- The headline at `Ld = 0`: for `ε > 0`, a constant duty `c ∈ [0, 1]` gives `|q(t)| ≤ ε` on
+`[0, T]`. -/
 theorem abs_pwmPrimitive_le_of_const (T ε c : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (hc : c ∈ Icc 0 1)
     (t : ℝ) (ht : t ∈ Icc 0 T) :
     |pwmPrimitive ε (fun _ => c) t| ≤ ε * (1 + ((0 : ℝ≥0) : ℝ) * T / 2) := by
@@ -358,25 +354,20 @@ theorem abs_pwmPrimitive_le_of_const (T ε c : ℝ) (hT : 0 ≤ T) (hε : 0 < ε
 theorem pwmPrimitive_const_mem_Icc (ε c t : ℝ) (hε : 0 < ε) (hc : c ∈ Icc 0 1) (ht : 0 ≤ t) :
     pwmPrimitive ε (fun _ => c) t ∈ Icc 0 (c * (1 - c) * ε) := by
   have hε0 := hε.le
-  obtain ⟨N, hN⟩ : ∃ N : ℕ, (N : ℤ) = ⌊t / ε⌋ :=
-    ⟨(⌊t / ε⌋).toNat, Int.toNat_of_nonneg (Int.floor_nonneg.mpr (div_nonneg ht hε0))⟩
-  have hNR : (N : ℝ) = (⌊t / ε⌋ : ℝ) := by rw [← hN]; push_cast; rfl
   have ha := floor_mul_le_of_pos t ε hε
   have hb := lt_floor_add_one_mul_of_pos t ε hε
   have hb' : ((⌊t / ε⌋ : ℝ) + 1) * ε = (⌊t / ε⌋ : ℝ) * ε + ε := by ring
   have hq0 : pwmPrimitive ε (fun _ => c) ((⌊t / ε⌋ : ℝ) * ε) = 0 := by
-    rw [← hNR]
-    exact pwmPrimitive_const_natCast_mul_aux ε c N hε hc
+    rw [← natCast_floor_eq_intCast_floor (div_nonneg ht hε0)]
+    exact pwmPrimitive_const_natCast_mul_aux ε c ⌊t / ε⌋₊ hε hc
   have hint : ∀ a b : ℝ, IntervalIntegrable (fun u => pwmSignal ε (fun _ => c) u - c)
       volume a b := fun a b => (intervalIntegrable_pwmSignal ε _ a b).sub intervalIntegrable_const
-  have hsplit : pwmPrimitive ε (fun _ => c) t =
-      pwmPrimitive ε (fun _ => c) ((⌊t / ε⌋ : ℝ) * ε) +
-        ∫ u in ((⌊t / ε⌋ : ℝ) * ε)..t, (pwmSignal ε (fun _ => c) u - c) := by
-    simp only [pwmPrimitive]
-    rw [intervalIntegral.integral_add_adjacent_intervals (hint _ _) (hint _ _)]
   have hpart := integral_pwmSignal_partial ε (fun _ => c) ⌊t / ε⌋ hε hc t ⟨ha, hb.le⟩
-  rw [hsplit, hq0, zero_add, intervalIntegral.integral_sub (intervalIntegrable_pwmSignal ε _ _ _)
-    intervalIntegrable_const, hpart, intervalIntegral.integral_const, smul_eq_mul]
+  unfold pwmPrimitive at hq0 ⊢
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hint 0 ((⌊t / ε⌋ : ℝ) * ε))
+    (hint ((⌊t / ε⌋ : ℝ) * ε) t), hq0, zero_add,
+    intervalIntegral.integral_sub (intervalIntegrable_pwmSignal ε _ _ _) intervalIntegrable_const,
+    hpart, intervalIntegral.integral_const, smul_eq_mul]
   have hr0 : 0 ≤ t - (⌊t / ε⌋ : ℝ) * ε := sub_nonneg.mpr ha
   have hrε : t - (⌊t / ε⌋ : ℝ) * ε < ε := by linarith
   have hc0 := hc.1
@@ -454,7 +445,7 @@ theorem pwmPrimitive_ramp : pwmPrimitive 1 (fun u => u / 2) 2 = -1 / 2 := by
 
 /-- Rapidly discontinuous duty: the indicator of the rationals (values in `[0,1]`, Lipschitz on
 no nontrivial interval). For rational `ε > 0` every sample `k ε` is rational, so the switch is
-always on while `d = 0` almost everywhere, and `q(t) = t`. -/
+always on while `d = 0` almost everywhere, and `q(t) = t` for `t ≥ 0`. -/
 theorem pwmPrimitive_ratIndicator (q : ℚ) (hq : 0 < q) (t : ℝ) (ht : 0 ≤ t) :
     pwmPrimitive (q : ℝ) ((range ((↑) : ℚ → ℝ)).indicator 1) t = t := by
   have hnull : ∀ᵐ x ∂(volume : Measure ℝ), x ∉ range ((↑) : ℚ → ℝ) :=

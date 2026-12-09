@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ErdosDivisibilityFamilyGrowth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "da763c74ed34a5d9d444ae4503b1a7467a143adcd5a7a542760c199f2cb44f9f", "rationale": "Moved from WantedExt/NumberTheory/ErdosDivisibilityFamilyGrowthWanted.lean when the wanted statement was proved; same names and statements. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion). Also: the docstring of `conjecture_holds` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
+  ]
+}
