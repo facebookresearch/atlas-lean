@@ -32050,6 +32050,7 @@
   "WantedExt/Economics/TailExponentWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/TaskBasedEconomyWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/TwoLocationPlanningWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
+  "WantedExt/Economics/TwoPeriodCollateralEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Incomplete markets and collateral"},
   "WantedExt/Economics/TwoRiskBernoulliIndividualModelWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/Economics/VariableInputOutputMultiplierWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/WangTransformWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
