@@ -17,14 +17,12 @@ $$
 
 These are the matrices denoted $\Gamma^{\mathrm{trans}}_i$ and $\Gamma^{\mathrm{grid}}_i$, respectively, for both $i=1$ and $i=2$. In the frame sentences that use these matrices, the free variables, including the witness variables, are universally quantified.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [First-order language of Kripke frames](../../standard-translation-of-modal-logic/frame-language.md)
 - [A frame as a first-order structure](../../standard-translation-of-modal-logic/frame-structure.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

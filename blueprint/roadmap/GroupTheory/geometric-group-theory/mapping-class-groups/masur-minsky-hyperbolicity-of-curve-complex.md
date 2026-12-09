@@ -29,7 +29,7 @@ Decompose the modern unicorn-arc proof (Hensel–Przytycki–Webb, 2015) and the
 
 - [Harvey's curve complex of a surface](curve-complex-of-a-surface.md)
 - [Nielsen–Thurston classification of surface homeomorphisms](nielsen-thurston-classification.md)
-- [Gromov $\delta$-hyperbolic space](../../../Geometry/metric-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic.md)
+- [Gromov $\delta$-hyperbolic space](../../../Geometry/metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/is-delta-hyperbolic.md)
 
 ## Proof depends on
 
