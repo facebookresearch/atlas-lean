@@ -11,7 +11,7 @@ Let $m\ge1$, let $N$ be a compact neighbourhood of $0$ in $\mathbb R^m$ and let 
 
 - [Expansion for the standard quadratic phase](quadratic-gaussian-asymptotic-expansion.md)
 - [Holomorphic Morse normal form](holomorphic-morse-normal-form.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-topology/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Sources
 

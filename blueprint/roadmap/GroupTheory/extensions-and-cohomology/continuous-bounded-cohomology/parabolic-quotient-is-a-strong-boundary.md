@@ -6,7 +6,7 @@ For any connected semisimple Lie group $G$ and minimal parabolic subgroup $P < G
 
 ## Depends on
 
-- [Lie group](../../../Geometry/differential-topology/lie-group.md)
+- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md)
 - [Subgroup](../../group-basics/subgroup.md)
 - [Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries](double-ergodicity-and-strong-boundaries.md)
 
@@ -14,7 +14,7 @@ For any connected semisimple Lie group $G$ and minimal parabolic subgroup $P < G
 
 - [Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries](double-ergodicity-and-strong-boundaries.md)
 - [Zimmer-amenable G-space](zimmer-amenable-g-space.md)
-- [Lie group](../../../Geometry/differential-topology/lie-group.md)
+- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md)
 
 ## Expansion
 

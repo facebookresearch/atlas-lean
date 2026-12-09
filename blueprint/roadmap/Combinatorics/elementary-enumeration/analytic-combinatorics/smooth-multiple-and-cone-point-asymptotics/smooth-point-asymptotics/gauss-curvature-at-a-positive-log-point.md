@@ -9,8 +9,8 @@ Let $Q$ be a real polynomial in $d\ge2$ variables and let $w\in(0,\infty)^d$ be 
 
 ## Proof depends on
 
-- [Second fundamental form of a level set](../../../../../Geometry/curves-and-surfaces/curvature-of-hypersurfaces/level-set-second-fundamental-form.md)
-- [How a changing tangent space determines the shape operator](../../../../../Geometry/curves-and-surfaces/curvature-of-hypersurfaces/normal-derivative.md)
+- [Second fundamental form of a level set](../../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/level-set-second-fundamental-form.md)
+- [How a changing tangent space determines the shape operator](../../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/normal-derivative.md)
 
 ## Sources
 

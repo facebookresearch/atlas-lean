@@ -4,7 +4,7 @@ A finite family of distinct great circles on a sphere determines a subdivision. 
 
 ## Depends on
 
-- [Great circle set](../../../riemannian-geometry/geodesics-of-the-round-sphere/great-circle-set.md)
+- [Great circle set](../../../differential-geometry/differentiable-manifolds/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-set.md)
 
 ## Sources
 
