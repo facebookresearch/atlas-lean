@@ -79176,6 +79176,8 @@
 "InformationTheory.FiniteStateChannel.rate": "725898ec25b1c956",
 "InformationTheory.FiniteStateChannel.stateFrom": "b6e8312ee6ea043c",
 "InformationTheory.HasUniformOuterConstant": "7db38bde79dae797",
+"InformationTheory.InterleavedCodesWanted.interleavedCode": "ec83048532ab91e4",
+"InformationTheory.InterleavedCodesWanted.interleaved_linear_codes": "e4fbaa836c1c97c9",
 "InformationTheory.IsGeneralRepresentation": "0d0d08984779a62e",
 "InformationTheory.IsGeneralRepresentation.exists_recovery": "a4aa1980073c4c2b",
 "InformationTheory.IsGeneralRepresentation.marginal_eq": "6e95411718b7bd6c",
