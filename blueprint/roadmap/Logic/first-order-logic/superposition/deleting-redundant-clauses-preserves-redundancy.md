@@ -2,10 +2,6 @@
 
 Let $N$ and $D$ be clause sets. If every member of $D$ is redundant with respect to $N$, then every clause redundant with respect to $N$ is redundant with respect to $N\setminus D$. The hypothesis concerns the removed clauses themselves.
 
-## Proof sketch
-
-Induct on a ground instance $B$ in $G_\Sigma(N)$. It follows from surviving instances no larger than $B$: if it is already an instance of a surviving clause, use $B$ itself. Otherwise it comes from a removed clause, so it follows from instances strictly smaller than $B$. Apply induction to each of these smaller instances and use transitivity of semantic consequence. Now take a ground instance of any clause redundant with respect to $N$. Its original justification uses only strictly smaller instances; replacing those justifications as above still uses only survivors strictly below the original instance. This holds for every ground instance, as required.
-
 ## Depends on
 
 - [Redundancy via strictly smaller ground instances](redundancy-of-a-superposition-clause.md)
