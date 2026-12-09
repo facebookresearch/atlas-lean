@@ -121,140 +121,6 @@ noncomputable def tripleInconsistencyCost {X ι : Type*} [Fintype ι]
     (G : ι → GeneTree X) (S : SpeciesTree X) : ℤ :=
   ∑ i, ((Finset.univ.filter (IsTripleInconsistent (G i) S)).card : ℤ)
 
-private theorem ancestor_zero {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) :
-    T.ancestor 0 v = some v := rfl
-
-private theorem ancestor_succ {V : Type*} [Fintype V] (T : RootedBinTree V) (k : ℕ) (v : V) :
-    T.ancestor (k + 1) v = (T.ancestor k v).bind T.parent := by
-  exact Function.iterate_succ_apply' _ _ _
-
-private theorem ancestor_add {V : Type*} [Fintype V] (T : RootedBinTree V)
-    (k l : ℕ) (v : V) :
-    T.ancestor (k + l) v =
-      Nat.iterate (fun o => Option.bind o T.parent) l (T.ancestor k v) := by
-  rw [RootedBinTree.ancestor, Nat.add_comm, Function.iterate_add_apply]
-  rfl
-
-private theorem ancestor_root_succ {V : Type*} [Fintype V] (T : RootedBinTree V) (k : ℕ) :
-    T.ancestor (k + 1) T.root = none := by
-  rw [Nat.add_comm, ancestor_add]
-  change Nat.iterate (fun o => Option.bind o T.parent) k (T.parent T.root) = none
-  rw [T.parent_root]
-  exact Function.iterate_fixed rfl k
-
-private theorem root_time_unique {V : Type*} [Fintype V] (T : RootedBinTree V)
-    (v : V) (k l : ℕ) (hk : T.ancestor k v = some T.root)
-    (hl : T.ancestor l v = some T.root) : k = l := by
-  by_contra h
-  have bad : ∀ a b, T.ancestor a v = some T.root →
-      T.ancestor b v = some T.root → a < b → False := by
-    intro a b ha hb hab
-    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hab
-    have hb' : T.ancestor (a + (d + 1)) v = some T.root := by
-      simpa only [Nat.add_assoc] using hd ▸ hb
-    rw [ancestor_add, ha] at hb'
-    change T.ancestor (d + 1) T.root = some T.root at hb'
-    rw [ancestor_root_succ] at hb'
-    cases hb'
-  rcases lt_or_gt_of_ne h with h | h
-  · exact bad k l hk hl h
-  · exact bad l k hl hk h
-
-open Classical in
-private noncomputable def depth {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) : ℕ :=
-  Nat.find (T.reach_root v)
-
-private theorem ancestor_depth {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) :
-    T.ancestor (depth T v) v = some T.root := by
-  classical
-  exact Nat.find_spec (T.reach_root v)
-
-private theorem depth_of_ancestor {V : Type*} [Fintype V] (T : RootedBinTree V)
-    (v u : V) (k : ℕ) (h : T.ancestor k v = some u) :
-    depth T v = k + depth T u := by
-  apply root_time_unique T v
-  · exact ancestor_depth T v
-  · rw [ancestor_add, h]
-    exact ancestor_depth T u
-
-private theorem le_refl {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) : T.Le v v :=
-  ⟨0, rfl⟩
-
-private theorem le_trans {V : Type*} [Fintype V] (T : RootedBinTree V)
-    {v u w : V} (hvu : T.Le v u) (huw : T.Le u w) : T.Le v w := by
-  obtain ⟨k, hk⟩ := hvu
-  obtain ⟨l, hl⟩ := huw
-  exact ⟨k + l, by rw [ancestor_add, hk]; exact hl⟩
-
-private theorem le_depth {V : Type*} [Fintype V] (T : RootedBinTree V)
-    {v u : V} (h : T.Le v u) : depth T u ≤ depth T v := by
-  obtain ⟨k, hk⟩ := h
-  rw [depth_of_ancestor T v u k hk]
-  omega
-
-private theorem eq_of_le_depth {V : Type*} [Fintype V] (T : RootedBinTree V)
-    {v u : V} (h : T.Le v u) (hd : depth T v = depth T u) : v = u := by
-  obtain ⟨k, hk⟩ := h
-  have hdepth := depth_of_ancestor T v u k hk
-  have : k = 0 := by omega
-  simpa only [this, ancestor_zero, Option.some.injEq] using hk
-
-private theorem le_antisymm {V : Type*} [Fintype V] (T : RootedBinTree V)
-    {v u : V} (hvu : T.Le v u) (huv : T.Le u v) : v = u := by
-  exact eq_of_le_depth T hvu (Nat.le_antisymm (le_depth T huv) (le_depth T hvu))
-
-private theorem ancestors_comparable {V : Type*} [Fintype V] (T : RootedBinTree V)
-    {v u w : V} (hvu : T.Le v u) (hvw : T.Le v w) : T.Le u w ∨ T.Le w u := by
-  obtain ⟨k, hk⟩ := hvu
-  obtain ⟨l, hl⟩ := hvw
-  rcases le_total k l with h | h
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
-    left
-    refine ⟨d, ?_⟩
-    rw [ancestor_add, hk] at hl
-    exact hl
-  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
-    right
-    refine ⟨d, ?_⟩
-    rw [ancestor_add, hl] at hk
-    exact hk
-
-private theorem child_le {V : Type*} [Fintype V] (T : RootedBinTree V)
-    {v u : V} (h : v ∈ T.children u) : T.Le v u := by
-  classical
-  exact ⟨1, (Finset.mem_filter.mp h).2⟩
-
-private theorem depth_child {V : Type*} [Fintype V] (T : RootedBinTree V)
-    {v u : V} (h : v ∈ T.children u) : depth T v = depth T u + 1 := by
-  classical
-  simpa only [Nat.add_comm] using depth_of_ancestor T v u 1 (Finset.mem_filter.mp h).2
-
-private theorem child_internal {V : Type*} [Fintype V] (T : RootedBinTree V)
-    {v u : V} (h : v ∈ T.children u) : ¬ T.IsLeaf u := by
-  intro hl
-  rw [RootedBinTree.IsLeaf] at hl
-  rw [hl] at h
-  exact Finset.notMem_empty v h
-
-private noncomputable def rank {V : Type*} [Fintype V] (T : RootedBinTree V) (v : V) : ℕ :=
-  (∑ u, depth T u) - depth T v
-
-private theorem rank_child {V : Type*} [Fintype V] (T : RootedBinTree V)
-    {v u : V} (h : v ∈ T.children u) : rank T v < rank T u := by
-  have hd : depth T v ≤ ∑ u, depth T u :=
-    Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ v)
-  have hc := depth_child T h
-  unfold rank
-  omega
-
-private theorem descendants_induction {V : Type*} [Fintype V] (T : RootedBinTree V)
-    (P : V → Prop) (step : ∀ u, (∀ c ∈ T.children u, P c) → P u) (u : V) : P u := by
-  induction h : rank T u using Nat.strong_induction_on generalizing u with
-  | ind n ih =>
-    apply step u
-    intro c hc
-    exact ih (rank T c) (h ▸ rank_child T hc) c rfl
-
 open Classical in
 private theorem children_pair {V : Type*} [Fintype V] (T : RootedBinTree V)
     {u : V} (hu : ¬ T.IsLeaf u) :
@@ -315,7 +181,7 @@ private theorem lca_child_eq_iff {X : Type*} (G : GeneTree X) (S : SpeciesTree X
         c = a ∨ c = b) with rfl | rfl
       · exact hea.1
       · exact heb.1)
-    exact False.elim (hea.2.2 (le_antisymm S.tree hea.2.1 htop))
+    exact False.elim (hea.2.2 (LCAReconciliationWanted.le_antisymm S.tree hea.2.1 htop))
 
 private theorem exists_common_lca {V : Type*} [Fintype V] (T : RootedBinTree V)
     (A : Finset V) (hA : A.Nonempty) :
@@ -335,7 +201,7 @@ private theorem exists_common_lca {V : Type*} [Fintype V] (T : RootedBinTree V)
       (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ht⟩)
     have he := eq_of_le_depth T h (Nat.le_antisymm hdt (le_depth T h))
     rw [he]
-    exact le_refl T s
+    exact LCAReconciliationWanted.le_refl T s
 
 open Classical in
 private noncomputable def lca_choice {V : Type*} [Fintype V] (T : RootedBinTree V)
@@ -430,20 +296,20 @@ private theorem above_siblings {V : Type*} [Fintype V] (T : RootedBinTree V)
   · apply parent_ancestor T ha h
     intro he
     exact children_disjoint T ha hb hab (he ▸ hyv) hyb
-  · exact False.elim (children_disjoint T ha hb hab (le_trans T hyv h) hyb)
+  · exact False.elim (children_disjoint T ha hb hab (LCAReconciliationWanted.le_trans T hyv h) hyb)
 
 private theorem leaf_below {V : Type*} [Fintype V] (T : RootedBinTree V) (u : V) :
     ∃ x, T.IsLeaf x ∧ T.Le x u := by
   refine descendants_induction T (fun v => ∃ x, T.IsLeaf x ∧ T.Le x v) ?_ u
   intro v ih
   by_cases hv : T.IsLeaf v
-  · exact ⟨v, hv, le_refl T v⟩
+  · exact ⟨v, hv, LCAReconciliationWanted.le_refl T v⟩
   · obtain ⟨a, b, _, hab⟩ := children_pair T hv
     have ha : a ∈ T.children v := by
       classical
       simp [hab]
     obtain ⟨x, hx, hxa⟩ := ih a ha
-    exact ⟨x, hx, le_trans T hxa (child_le T ha)⟩
+    exact ⟨x, hx, LCAReconciliationWanted.le_trans T hxa (child_le T ha)⟩
 
 private theorem map_monotone {X : Type*} (G : GeneTree X) (S : SpeciesTree X)
     (M : G.V → S.V) (hM : IsLCAReconciliation G.tree S.tree (leafMap G S) M)
@@ -453,7 +319,7 @@ private theorem map_monotone {X : Type*} (G : GeneTree X) (S : SpeciesTree X)
   | zero =>
     have he : x = u := Option.some.inj hk
     subst u
-    exact le_refl S.tree (M x)
+    exact LCAReconciliationWanted.le_refl S.tree (M x)
   | succ k ih =>
     rw [ancestor_succ] at hk
     cases hc : G.tree.ancestor k x with
@@ -463,21 +329,23 @@ private theorem map_monotone {X : Type*} (G : GeneTree X) (S : SpeciesTree X)
         classical
         apply Finset.mem_filter.mpr
         exact ⟨Finset.mem_univ _, by simpa only [hc, Option.bind_some] using hk⟩
-      exact le_trans S.tree (ih hc) ((hM.2 u (child_internal G.tree hcu)).1 c hcu)
+      exact LCAReconciliationWanted.le_trans S.tree (ih hc)
+        ((hM.2 u (child_internal G.tree hcu)).1 c hcu)
 
 private theorem subtree_lca {X : Type*} (G : GeneTree X) (S : SpeciesTree X)
     (M : G.V → S.V) (hM : IsLCAReconciliation G.tree S.tree (leafMap G S) M)
     (u : G.V) (s : S.V) :
     S.tree.Le (M u) s ↔ ∀ x, G.tree.IsLeaf x → G.tree.Le x u → S.tree.Le (M x) s := by
-  refine ⟨fun h x _ hx => le_trans S.tree (map_monotone G S M hM hx) h, ?_⟩
+  refine ⟨fun h x _ hx => LCAReconciliationWanted.le_trans S.tree (map_monotone G S M hM hx) h, ?_⟩
   refine descendants_induction G.tree (fun v =>
     (∀ x, G.tree.IsLeaf x → G.tree.Le x v → S.tree.Le (M x) s) → S.tree.Le (M v) s) ?_ u
   intro v ih hv
   by_cases hl : G.tree.IsLeaf v
-  · exact hv v hl (le_refl G.tree v)
+  · exact hv v hl (LCAReconciliationWanted.le_refl G.tree v)
   · apply (hM.2 v hl).2
     intro c hc
-    exact ih c hc (fun x hx hxc => hv x hx (le_trans G.tree hxc (child_le G.tree hc)))
+    exact ih c hc (fun x hx hxc =>
+      hv x hx (LCAReconciliationWanted.le_trans G.tree hxc (child_le G.tree hc)))
 
 private theorem map_leaf {X : Type*} (G : GeneTree X) (S : SpeciesTree X)
     (M : G.V → S.V) (hM : IsLCAReconciliation G.tree S.tree (leafMap G S) M)
@@ -517,16 +385,17 @@ private theorem triple_partition {V : Type*} [Fintype V] (T : RootedBinTree V)
   classical
   obtain ⟨hx, hy, hz, hxy, hxz, hyz, hd, hxu, hyu, hzu, hlca⟩ := ht
   obtain ⟨v, _, hxv, _, hyv, hzv⟩ := (displays_iff T t).mp hd
-  have hnv : ¬ T.Le u v := fun h => hzv ⟨hz, le_trans T hzu h⟩
+  have hnv : ¬ T.Le u v := fun h => hzv ⟨hz, LCAReconciliationWanted.le_trans T hzu h⟩
   have hvu : T.Le v u := (ancestors_comparable T hxv hxu).resolve_right hnv
-  obtain ⟨a, ha, hva⟩ := descend_child T hvu (fun he => hnv (he ▸ le_refl T u))
-  have hxa := le_trans T hxv hva
-  have hya := le_trans T hyv hva
+  obtain ⟨a, ha, hva⟩ :=
+    descend_child T hvu (fun he => hnv (he ▸ LCAReconciliationWanted.le_refl T u))
+  have hxa := LCAReconciliationWanted.le_trans T hxv hva
+  have hya := LCAReconciliationWanted.le_trans T hyv hva
   obtain ⟨b, hb, hzb⟩ := descend_child T hzu (fun he => hu (he ▸ hz))
   refine ⟨a, ha, b, hb, ?_, hxa, hya, hzb⟩
   intro he
   have hua := hlca a hxa hya (he ▸ hzb)
-  have he' := le_antisymm T (child_le T ha) hua
+  have he' := LCAReconciliationWanted.le_antisymm T (child_le T ha) hua
   have hd := depth_child T ha
   rw [he'] at hd
   omega
@@ -553,8 +422,8 @@ private theorem separated_images {X : Type*} (G : GeneTree X) (S : SpeciesTree X
     rcases (by simpa only [hpair, Finset.mem_insert, Finset.mem_singleton] using hc :
       c = a ∨ c = b) with rfl | rfl
     · exact h
-    · exact le_refl S.tree _)
-  exact hne ⟨b, hb, le_antisymm S.tree humb ((hM.2 u hu).1 b hb)⟩
+    · exact LCAReconciliationWanted.le_refl S.tree _)
+  exact hne ⟨b, hb, LCAReconciliationWanted.le_antisymm S.tree humb ((hM.2 u hu).1 b hb)⟩
 
 private theorem inconsistency_implies_child_eq {X : Type*} (G : GeneTree X)
     (S : SpeciesTree X) (M : G.V → S.V)
@@ -598,7 +467,7 @@ private theorem leaf_in_species_child {X : Type*} (G : GeneTree X) (S : SpeciesT
     · exact False.elim (hn ⟨x, hx, hxc, hxr⟩)
     · exact hxr
   have hmcq := (subtree_lca G S M hM c q).mpr hall
-  have he := le_antisymm S.tree (child_le S.tree hq) hmcq
+  have he := LCAReconciliationWanted.le_antisymm S.tree (child_le S.tree hq) hmcq
   have hd := depth_child S.tree hq
   rw [he] at hd
   omega
@@ -623,7 +492,7 @@ private theorem child_eq_implies_inconsistency {X : Type*} (G : GeneTree X)
   have hwmc := map_monotone G S M hM hwc
   have hzmc : S.tree.Le (M z) (M c) := by
     rw [← huc]
-    exact map_monotone G S M hM (le_trans G.tree hzd (child_le G.tree hd))
+    exact map_monotone G S M hM (LCAReconciliationWanted.le_trans G.tree hzd (child_le G.tree hd))
   have hmc : ¬ S.tree.IsLeaf (M c) := by
     intro hl
     have he := (leaf_descendant S.tree hl hwmc).trans (leaf_descendant S.tree hl hzmc).symm
@@ -638,8 +507,10 @@ private theorem child_eq_implies_inconsistency {X : Type*} (G : GeneTree X)
   have hxz : x ≠ z := fun he => children_disjoint G.tree hc hd hcd (he ▸ hxc) hzd
   have hyz : y ≠ z := fun he => children_disjoint G.tree hc hd hcd (he ▸ hyc) hzd
   refine ⟨⟨x, y, z⟩, ?_, ?_⟩
-  · refine ⟨hx, hy, hz, hxy, hxz, hyz, ?_, le_trans G.tree hxc (child_le G.tree hc),
-      le_trans G.tree hyc (child_le G.tree hc), le_trans G.tree hzd (child_le G.tree hd), ?_⟩
+  · refine ⟨hx, hy, hz, hxy, hxz, hyz, ?_,
+      LCAReconciliationWanted.le_trans G.tree hxc (child_le G.tree hc),
+      LCAReconciliationWanted.le_trans G.tree hyc (child_le G.tree hc),
+      LCAReconciliationWanted.le_trans G.tree hzd (child_le G.tree hd), ?_⟩
     · exact (displays_iff G.tree _).mpr ⟨c, hx, hxc, hy, hyc,
         fun h => children_disjoint G.tree hc hd hcd h.2 hzd⟩
     · intro v hxv _ hzv
@@ -647,7 +518,7 @@ private theorem child_eq_implies_inconsistency {X : Type*} (G : GeneTree X)
   · rw [← hM.1 x hx, ← hM.1 y hy, ← hM.1 z hz]
     intro hs
     obtain ⟨v, _, hxv, _, hyv, hzv⟩ := (displays_iff S.tree _).mp hs
-    exact hzv ⟨map_leaf G S M hM hz, le_trans S.tree hzmc
+    exact hzv ⟨map_leaf G S M hM hz, LCAReconciliationWanted.le_trans S.tree hzmc
       (above_siblings S.tree hp hq hpq hxp hyq hxv hyv)⟩
 
 private theorem internal_equivalences {X : Type*} (G : GeneTree X) (S : SpeciesTree X)
