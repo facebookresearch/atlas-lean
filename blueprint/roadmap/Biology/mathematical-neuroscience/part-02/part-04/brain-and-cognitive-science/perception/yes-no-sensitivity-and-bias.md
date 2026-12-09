@@ -1,7 +1,5 @@
 # Sensitivity and response bias in the equal-variance Gaussian yes/no model
 
-Two observers can have the same sensory sensitivity yet make different numbers of false alarms. In the equal-variance Gaussian model, the hit and false-alarm rates separate sensitivity from the response criterion.
-
 **Theorem.** Let $\Phi$ be the standard normal distribution function and $z = \Phi^{-1}$ its inverse. In a yes/no detection task, suppose that on each trial the observer receives a decision variable $X$ with $X \sim N(0, 1)$ on noise trials and $X \sim N(d', 1)$ on signal trials, for some $d' \in \mathbb{R}$, and responds "yes" exactly when $X > k$ for a fixed criterion $k \in \mathbb{R}$. Write $H$ for the hit rate $P(\text{yes} \mid \text{signal})$ and $F$ for the false-alarm rate $P(\text{yes} \mid \text{noise})$, and define the criterion location $c = k - d'/2$ and the likelihood ratio at the criterion
 
 $$

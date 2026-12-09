@@ -6,7 +6,7 @@
 - **No** if $U>h$, or if $U=h$ and $\delta=0$.
 - **Unknown** if $U<h$ and $\delta=0$.
 
-Here “no” means known to be event-free through $h$, not known never to have the event. The estimand $P(T\le h)$ concerns the underlying binary endpoint; the third label records what is missing about it, not a third possible biological outcome.
+Yes entails $T\le h$ and No entails $h<T$; for Unknown, the same observation and censoring time are compatible with nonnegative first-event times both by and beyond $h$. Here “no” means known to be event-free through $h$, not known never to have the event. The estimand $P(T\le h)$ concerns the underlying binary endpoint; the third label records what is missing about it, not a third possible biological outcome.
 
 ## Sources
 
