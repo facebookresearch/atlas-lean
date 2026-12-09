@@ -13,3 +13,5 @@ Spin and bond configuration spaces, Bernoulli product measures and cylinder even
 - [Weak and monotone limits on configuration space](weak-and-monotone-limits-on-configuration-space/README.md)
 - [Discrete and continuum Gaussian free field](gaussian-free-field/README.md)
 - [Gaussian multiplicative chaos and Liouville quantum gravity](gaussian-multiplicative-chaos/README.md)
+- [Brownian loop soups, CLE, and cable-graph isomorphisms](brownian-loop-soups-and-isomorphisms/README.md)
+- [Thick points and Brownian multiplicative chaos](thick-points-and-brownian-chaos/README.md)
