@@ -6,15 +6,15 @@ the field trace and $\omega = e^{2\pi i / p}$. On $\mathbb{C}^q$ with basis $|x\
 $$X(a) |x\rangle = |x + a\rangle, \qquad Z(b) |x\rangle = \omega^{\operatorname{tr}(b x)} |x\rangle \qquad (a, b \in \mathbb{F}_q),$$
 
 and on $(\mathbb{C}^q)^{\otimes n}$ let $X(\mathbf a) Z(\mathbf b) = X(a_1) Z(b_1) \otimes \cdots \otimes X(a_n) Z(b_n)$ for
-$\mathbf a, \mathbf b \in \mathbb{F}_q^n$. These $q^{2n}$ operators form a *nice error basis*: they contain $I$, a product
-of two of them is a scalar multiple of a third, and $\operatorname{Tr}(A^{*} B) = 0$ for distinct $A, B$, so they are a
-basis of the $q^n \times q^n$ matrices. The error group $G_n$ consists of the $\omega^c X(\mathbf a) Z(\mathbf b)$, and
-two of its elements commute exactly when the trace-symplectic form
-$\operatorname{tr}(\mathbf b \cdot \mathbf a' - \mathbf b' \cdot \mathbf a)$ vanishes. For $q = 2$ these are the qubit
+$\mathbf a, \mathbf b \in \mathbb{F}_q^n$. The error group $G_n$ consists of the $\omega^c X(\mathbf a) Z(\mathbf b)$. For $q = 2$ these are the qubit
 Pauli operators $X^a Z^b$ up to phase. When $p = 2$ the phases $\omega^c = \pm 1$ do not suffice to build stabilizers: for
 $n = 1$ and $q = 2$ the vector $(1, 1)$ lifts only to $\pm XZ$, which square to $-I$. Stabilizer codes in characteristic
 $2$ therefore use the extension $\tilde G_n$ of $G_n$ by the phases $i^c$, which contains $iXZ = Y$; this extension is a
 convention of this page, not part of Ketkar et al.'s definition of $G_n$.
+
+## Remarks
+
+The source's claims beyond the statement above. Ketkar, Klappenecker, Kumar and Sarvepalli write that the set $E = \{X(a)Z(b) \mid a, b \in \mathbb{F}_q\}$ "has some interesting properties, namely (a) it contains the identity matrix, (b) the product of two matrices in $E$ is a scalar multiple of another element in $E$, and (c) the trace $\operatorname{Tr}(A^\dagger B) = 0$ for distinct elements $A, B$ of $E$. A finite set of $q^2$ unitary matrices that satisfy the properties (a), (b), and (c) is called a nice error basis", that "The set $E$ of error operators forms a basis of the set of complex $q \times q$ matrices thanks to property (c)" (Section II, "Error Bases"), that "The set $E_n = \{X(\mathbf a)Z(\mathbf b) \mid \mathbf a, \mathbf b \in \mathbb{F}_q^n\}$ is a nice error basis on the complex vector space $\mathbb{C}^{q^n}$" (Corollary 4), and that "the elements $E$ and $E'$ commute if and only if the trace symplectic form $\operatorname{tr}(\mathbf b \cdot \mathbf a' - \mathbf b' \cdot \mathbf a)$ vanishes" (Lemma 5). These are [Qudit Pauli operators form a nice error basis](qudit-pauli-nice-error-basis.md) and [Commutation in the qudit error group](qudit-pauli-commute-iff.md).
 
 ## Depends on
 
