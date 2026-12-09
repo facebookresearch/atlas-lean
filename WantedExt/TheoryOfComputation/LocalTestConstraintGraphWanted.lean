@@ -56,9 +56,10 @@ Consequently, `unsat T ≥ (1 - maxAcceptance T) / |Q|`. Here `unsat T` is the i
 violation fractions and `maxAcceptance T` the supremum of the proof acceptance probabilities;
 finiteness and the nonempty alphabet make these an attained minimum and maximum.
 
-Sources: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge
-University Press, 2009; I. Dinur, "The PCP Theorem by Gap Amplification", *Journal of the ACM*
-54(3), 2007. -/
+Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge
+University Press, 2009.
+
+Source: I. Dinur, “The PCP Theorem by Gap Amplification”, *Journal of the ACM* 54(3), 2007. -/
 theorem_wanted local_test_constraint_graph_wanted
     {P Γ R Q : Type*} [Fintype P] [Fintype Γ] [Nonempty Γ]
     [Fintype R] [Nonempty R] [Fintype Q] [Nonempty Q] (T : LocalTest P Γ R Q) :
