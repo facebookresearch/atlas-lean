@@ -28,16 +28,6 @@ This page calls $\kappa$ *differentiable at $\theta_0$* when the directional der
 2. there is no regular estimator sequence for $\kappa$;
 3. for every $\alpha \in (0, 1)$, there is no locally asymptotically $\alpha$-quantile unbiased estimator sequence $T_n$ for $\kappa$ such that $\sqrt n\, (T_n - \kappa(\theta_0))$ converges weakly under $\theta_0$ to a law $L_0$ whose distribution function has a positive derivative at $0$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [An unbiased estimator of a positively homogeneous estimand in the normal shift model forces linearity](unbiased-estimation-in-the-normal-shift-model-forces-linearity.md)
-
-Proof prerequisites:
-
-No page prerequisites beyond those under Depends on.
-
 ## Sources
 
 - K. Hirano and J. R. Porter, "Impossibility results for nondifferentiable functionals", *Econometrica* 80(4):1769–1790, 2012, <https://doi.org/10.3982/ECTA8681>: Section 3.1 (model (1), Assumptions 1–2 and the estimator properties), Section 3.2 (the limit experiment and Proposition 1) and Theorem 2.
