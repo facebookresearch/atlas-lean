@@ -13,6 +13,7 @@
 - [Characterization of extremely unlucky Stirling permutations](stirling-lucky-set-eq-singleton-iff.md)
 - [Counting extremely unlucky Stirling permutations](card-extremely-unlucky-stirling.md)
 - [Characterization of extremely lucky Stirling permutations](stirling-lucky-set-card-eq-iff.md)
+- [Stirling lucky position add pref le](stirling-lucky-position-add-pref-le.md)
 - [Extremely lucky Stirling permutations and Dyck words](extremely-lucky-stirling-equiv-dyck-word.md)
 - [Extremely lucky Stirling permutations are counted by the Catalan numbers](card-extremely-lucky-stirling.md)
 - [Extending admissible lucky sets](succ.md)
