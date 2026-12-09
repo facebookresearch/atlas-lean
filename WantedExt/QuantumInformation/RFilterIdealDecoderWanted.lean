@@ -28,17 +28,17 @@ namespace WantedExt.QuantumInformation.RFilterIdealDecoderWanted
 
 /-- **The $r$-filter and the ideal decoder.** Fix an $[[n,1,2t+1]]$ code $Q$, not necessarily a
 stabilizer code, given by `IsNKDQuantumCode n 1 (2*t+1) Q`. For $r \ge 0$ (modelled by $r : ℕ$)
-the $r$-filter is the orthogonal projector $P_r$ onto the span of all $Q|\psi\rangle$ with
-$|\psi\rangle \in Q$ a codeword and $Q = X^a Z^b$ (`pauli a b`) a Pauli error of weight
+the $r$-filter is the orthogonal projector $P_r$ onto the span of all $U|\psi\rangle$ with
+$|\psi\rangle \in Q$ a codeword and $U = X^a Z^b$ (`pauli a b`) a Pauli error of weight
 `pauliWeight a b ≤ r`: $P_r^H = P_r$, $P_r P_r = P_r$ and
-$\mathrm{range}(P_r) = \mathrm{span}\,\{Q|\psi\rangle\}$. The ideal decoder is the fixed
+$\mathrm{range}(P_r) = \mathrm{span}\,\{U|\psi\rangle\}$. The ideal decoder is the fixed
 error-correcting decoding circuit with no faulty locations, modelled here as a quantum channel
 from the $n$-qubit block to one qubit: an isometric encoding $E$ with $E^H E = I$ and
 $\mathrm{range}(E) = Q$, together with a finite Kraus family
 $R : \mathrm{Fin}\,K \to M_{2 \times 2^n}$ satisfying the trace-preservation condition
 $\sum_k R_k^H R_k = I$, whose channel $\rho \mapsto \sum_k R_k \rho R_k^H$
 (`CompletelyPositiveMap.krausLinearMap R`, hence completely positive) sends every
-Pauli-corrupted encoded operator $Q E \rho E^H Q^H$ with `pauliWeight a b ≤ t` back to $\rho$,
+Pauli-corrupted encoded operator $U E \rho E^H U^H$ with `pauliWeight a b ≤ t` back to $\rho$,
 for every logical operator $\rho$ and hence every density matrix, so a global phase added by a
 degenerate error does not matter. The syndrome measurement and discarded ancillas of the decoding
 circuit are absorbed into the Kraus operators. Such a channel exists because distance $2t+1$
