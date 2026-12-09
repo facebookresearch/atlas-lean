@@ -16,7 +16,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Complexity.KeyTheorems.AlgebrizationWanted
-public import WantedExt.ComputerScience.DecomposableLookupTablesWanted
+public import CSLibExt.Complexity.Algebraic.DecomposableLookupTables
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.RingTheory.AdjoinRoot
