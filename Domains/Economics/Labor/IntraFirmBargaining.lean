@@ -54,6 +54,12 @@ characterization of the subgame perfect equilibria of the Stole–Zwiebel game i
 `π̃_j = (1 - 2^{-j}) π̃_{j-1} + 2^{-j} a_j`; when `a` increases, `π_{j-1}`, the average of
 `a_0, …, a_{j-1}`, lies below `a_j` and `2^{-j} ≤ 1 / (j + 1)`, so `π̃_j ≤ π_j` by induction.
 
+The source states that the Stole–Zwiebel payoffs differ from the Shapley values for every
+`n ≥ 2`, the workers' for every ordering and the firm's. Both claims need a condition. For
+`F(0) = 1`, `F(1) = 3`, `F(2) = 4` and `w = 4/3`, which meet the source's assumptions, `G_2 = 0`,
+and the firm and both workers get `4/3` in both solutions (see the tests). `stoleZwiebel_payoffs`
+compares the workers' payoffs when `G_n ≠ 0`, and the firm's when `F(n) - F(n - 1) > w`.
+
 ## References
 
 * B. Brügemann, P. Gautier and G. Menzio, "Intra firm bargaining and Shapley values", *Review of
@@ -81,7 +87,6 @@ the empty coalition has worth zero. Values of `F` outside `{0, …, n}` are unus
 Source: B. Brügemann, P. Gautier and G. Menzio, "Intra firm bargaining and Shapley values",
 Review of Economic Studies 86(2):564–592 (2019), https://doi.org/10.1093/restud/rdy015,
 §2.1 (production and workers’ outside payoffs, p. 568).
-
 Brügemann, Gautier and Menzio (§2.1, p. 568) impose the production assumptions at every
 nonnegative employment level; this game uses only levels from zero through `n`. -/
 noncomputable def firmWorkerGame (n : ℕ) (_hn : 1 ≤ n) (F : ℕ → ℝ)
@@ -273,7 +278,8 @@ where `π_0 = F(0)` and `π_j = π_{j-1} + (F(j) - π_{j-1} - j w) / (1 + j)` fo
 `1 / (1 + n)` of the gains from trade `F(n) - π_{n-1} - n w`.
 
 Source: B. Brügemann, P. Gautier and G. Menzio, *Intra firm bargaining and Shapley values*,
-Review of Economic Studies 86(2) (2019), §2.3, (16) and (17). -/
+Review of Economic Studies 86(2) (2019), §2.3, (16) and (17) (p. 575), which its footnote 4
+attributes to Stole and Zwiebel (1996a, Theorem 4). -/
 theorem shapleyFormula_firmWorkerGame (n : ℕ) (hn : 1 ≤ n) (F : ℕ → ℝ)
     (hFpos : ∀ j ∈ Set.Icc 0 n, 0 < F j) (hFmono : StrictMonoOn F (Set.Icc 0 n))
     (hFconcave : StrictAntiOn (fun j : ℕ => F (j + 1) - F j) (Set.Ico 0 n)) (w : ℝ)
@@ -413,17 +419,19 @@ positive, strictly increasing and strictly concave on `{0, …, n}`, and let `w 
 * the `i`-th worker captures the share `2^{-i}` of the gains from trade `G_n`, that is,
   `w̃_{n,i} = w + G_n / 2^i`, and the firm captures the share `2^{-n}`, that is,
   `π̃_n = π̃_{n-1} + G_n / 2^n`;
-* if `n ≥ 2` and `G_n ≠ 0`, the payoffs `w̃_{n,1}, …, w̃_{n,n}` are pairwise distinct, so in the
-  firm–worker game, whose Shapley value gives every worker the same payoff, some worker's
-  payoff `w̃_{n,i+1}` differs from the Shapley value of worker `i`;
+* if `n ≥ 2` and `G_n ≠ 0`, the payoffs `w̃_{n,1}, …, w̃_{n,n}` are pairwise distinct, and some
+  worker's payoff `w̃_{n,i+1}` differs from the Shapley value of worker `i` in the firm–worker
+  game;
 * if `n ≥ 2` and the last worker's marginal product exceeds the outside wage,
   `F(n) - F(n - 1) > w`, then the firm's payoff `π̃_n` is less than its Shapley value in the
   firm–worker game.
 
 Source's version: Brügemann, Gautier and Menzio obtain these payoffs as the subgame perfect
 equilibrium payoffs of the Stole–Zwiebel game as the breakdown probability vanishes (their
-Theorem 1), which is not stated here, and state that the firm's payoff differs from its Shapley
-value for every `n ≥ 2`; for `F(0) = 1`, `F(1) = 3`, `F(2) = 4` and `w = 4/3` both are `4/3`.
+Theorem 1), which is not stated here. They state that the workers' payoffs differ from their
+Shapley values for every ordering of `n ≥ 2` workers, with no condition on `G_n`, and that the
+firm's payoff differs from its Shapley value for every `n ≥ 2`, with no condition on the last
+worker's marginal product.
 
 Source: B. Brügemann, P. Gautier and G. Menzio, *Intra firm bargaining and Shapley values*,
 Review of Economic Studies 86(2) (2019), §2.2, Theorem 1, (14) and (15) (p. 574), and §2.3
