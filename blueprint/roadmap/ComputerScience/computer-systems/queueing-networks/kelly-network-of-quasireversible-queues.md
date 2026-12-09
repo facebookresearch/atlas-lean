@@ -20,7 +20,7 @@ Consider the time-reversed network in which each type-$i$ customer traverses its
 
 ## Remarks
 
-The [Jackson network](../../../Probability/queueing-theory/product-form-networks/stationary-product-form-for-an-open-jackson-network.md) is the case of exponential single-class stations, and [Burke's output theorem](../../../Probability/queueing-theory/markovian-queues/burke-s-output-theorem.md) gives the Poisson departures of a single $M/M/1$ station; the [BCMP networks](../../../Probability/queueing-theory/product-form-networks/bcmp-networks.md) node collects the further product-form extensions.
+The [Jackson network](../../../Probability/queueing-theory/product-form-networks/stationary-product-form-for-an-open-jackson-network.md) is the case of exponential single-class stations, and [Burke's output theorem](../../../Probability/queueing-theory/markovian-queues/burke-s-output-theorem.md) gives the Poisson departures of a single $M/M/1$ station; the [BCMP stationary product form](../../../Probability/queueing-theory/product-form-networks/bcmp-stationary-product-form.md) treats Markov routing and permits closed chains with fixed populations as well as open ones.
 
 ## Depends on
 
