@@ -1,6 +1,9 @@
 # Combinatorial Auctions
 
 - [Combinatorial auction LP relaxation and Walrasian equilibrium](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
+- [Request](request.md)
+- [Bidder Type](bidder-type.md)
+- [Auction Definitions](auction-definitions.md)
 - [Single-minded bidders and combinatorial auction mechanisms](single-minded-bidders-and-combinatorial-auction-mechanisms.md)
 - [First welfare theorem for combinatorial auctions](first-welfare-theorem-for-combinatorial-auctions.md)
 - [Second welfare theorem for combinatorial auctions](second-welfare-theorem-for-combinatorial-auctions.md)
