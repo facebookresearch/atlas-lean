@@ -30,9 +30,9 @@ def IsIrreducibleBinaryGoppaCode {K : Type*} [Field K] [Algebra (ZMod 2) K] {n :
     (L : Fin n → K) (g : K[X]) (code : LinearCode (ZMod 2) (Fin n)) : Prop :=
   Irreducible g ∧ IsBinaryGoppaCode L g code
 
-/-- **Binary Goppa code.** Let `m ≥ 1`, `t ≥ 1`, and `1 ≤ n ≤ 2^m`. Let `K` be a finite
-field with `2^m` elements, equipped with its `𝔽₂`-algebra structure, let `L : Fin n → K` be
-injective, and let `g : K[X]` be monic of degree `t` with `g.eval (L i) ≠ 0` for every `i`.
+/-- **Binary Goppa codes as parity-check kernels.** Let `m ≥ 1`, `t ≥ 1`, and `1 ≤ n ≤ 2^m`. Let `K`
+be a finite field with `2^m` elements, equipped with its `𝔽₂`-algebra structure, let `L : Fin n → K`
+be injective, and let `g : K[X]` be monic of degree `t` with `g.eval (L i) ≠ 0` for every `i`.
 The binary Goppa code `Γ(L, g)` is the `𝔽₂`-linear subspace
 `{c : Fin n → 𝔽₂ | ∑ i, c i / (X - L i) = 0 mod g}`.
 Here `𝔽₂ = ZMod 2`, coefficients are mapped by the canonical algebra map, reduction modulo
@@ -46,10 +46,11 @@ subtraction is truncated at zero, giving the lower bound `max(0, n - mt)`.
 When `g` is irreducible, this is called an irreducible binary Goppa code,
 as recorded by `IsIrreducibleBinaryGoppaCode`.
 
-Sources: F. J. MacWilliams and N. J. A. Sloane, *The Theory of Error-Correcting Codes*,
-North-Holland, 1977, Chapter 12, Section 3; R. Overbeck and N. Sendrier,
-"Code-based cryptography", in *Post-Quantum Cryptography*, Springer, 2009,
-Chapter 4, Section 2, DOI [10.1007/978-3-540-88702-7_4](https://doi.org/10.1007/978-3-540-88702-7_4). -/
+Source: F. J. MacWilliams and N. J. A. Sloane, *The Theory of Error-Correcting Codes*,
+North-Holland, 1977, Chapter 12, Section 3.
+
+Source: R. Overbeck and N. Sendrier, "Code-based cryptography", in *Post-Quantum Cryptography*,
+Springer, 2009, Chapter 4, Section 2, DOI [10.1007/978-3-540-88702-7_4](https://doi.org/10.1007/978-3-540-88702-7_4). -/
 def_wanted binaryGoppaCode (m t n : ℕ) (K : Type*) [Field K] [Fintype K]
     [Algebra (ZMod 2) K] (hm : 1 ≤ m) (ht : 1 ≤ t) (hn : 1 ≤ n)
     (hnm : n ≤ 2 ^ m) (hcard : Fintype.card K = 2 ^ m)

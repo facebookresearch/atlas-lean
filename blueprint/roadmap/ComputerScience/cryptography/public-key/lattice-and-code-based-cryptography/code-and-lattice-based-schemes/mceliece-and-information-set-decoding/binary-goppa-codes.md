@@ -2,11 +2,7 @@
 
 A binary Goppa code $\Gamma(L, g) \subseteq \mathbb{F}_2^n$ is the linear code of binary words whose rational syndrome over a finite extension field $\mathbb{F}_{2^m}$ vanishes modulo a fixed Goppa polynomial $g$ evaluated outside a support $L$ of $n$ distinct field elements.
 
-Let $m \ge 1$, $t \ge 1$, and $1 \le n \le 2^m$ be integers. Let $L = (\alpha_1, \dots, \alpha_n)$ be an $n$-tuple of pairwise distinct elements of $\mathbb{F}_{2^m}$, and let $g \in \mathbb{F}_{2^m}[X]$ be a monic polynomial of degree $t$ such that $g(\alpha_i) \ne 0$ for every $1 \le i \le n$. Because $g(\alpha_i) \ne 0$, the linear polynomial $X - \alpha_i$ is invertible in the quotient ring $\mathbb{F}_{2^m}[X]/(g(X))$, with inverse
-
-$$
-(X - \alpha_i)^{-1} \equiv -g(\alpha_i)^{-1} \frac{g(X) - g(\alpha_i)}{X - \alpha_i} \pmod{g(X)}.
-$$
+Let $m \ge 1$, $t \ge 1$, and $1 \le n \le 2^m$ be integers. Let $L = (\alpha_1, \dots, \alpha_n)$ be an $n$-tuple of pairwise distinct elements of $\mathbb{F}_{2^m}$, and let $g \in \mathbb{F}_{2^m}[X]$ be a monic polynomial of degree $t$ such that $g(\alpha_i) \ne 0$ for every $1 \le i \le n$.
 
 The *binary Goppa code* $\Gamma(L, g)$ is the $\mathbb{F}_2$-linear subspace
 
