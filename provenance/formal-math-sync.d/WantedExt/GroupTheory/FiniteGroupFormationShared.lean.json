@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FiniteGroupFormationShared.lean", "disposition": "retired", "line_fingerprint": ["005d2bf3ba6b", "0a6496c4a154", "0a925823e3fe", "0ee730899f9b", "0efa188b7260", "10ae5c4e9c49", "16c64545bf58", "21f29224bb65", "3166946cd72d", "38231c160ffb", "38ef1f9abecf", "3dff840b8298", "4e3f526a44ba", "500ba1841818", "5aac45e8c4bc", "6db1e68a575f", "7066a555a1c3", "8954dcea50cd", "8f0496f23215", "9b5082f680e9", "9ef6c3a8f80f", "a9e9f876d2cc", "adf888871380", "d43205f6eea5", "da269a287cbb", "e0ee9d8cc4f4", "e140fdca4533", "e3fc419a0be2", "e7056d84979f", "eb2f3a61ab83", "f28184b95557", "f3465229bb70"], "published_sha256": "0ee862097e0a9c578690d079661699d2ab4ba61a64f7b73bf31c85885f7216c0", "upstream_sha256": "bfcd56f466404b46d90cfafc1d3e9356fac01de1257926928256a7b68d3633b9"}
+  ]
+}
