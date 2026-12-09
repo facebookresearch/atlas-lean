@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.StrongTetherObstacleDensity
+import Domains.Biology.PatternFormation.StrongTetherObstacleDensity
 
 /-! # Tests for the strong-tether obstacle density model -/
 

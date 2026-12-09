@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.GaussianDataFission
+import Domains.Biology.StatisticalGenetics.GaussianDataFission
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 

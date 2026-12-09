@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.TransmissionDivergenceMixedPoisson
+import Domains.Biology.Epidemiology.TransmissionDivergenceMixedPoisson
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Probability.Kernel.Composition.MeasureCompProd
