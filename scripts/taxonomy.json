@@ -26815,6 +26815,7 @@
   "WantedExt/Combinatorics/GreenProblem1LargeSumFreeWanted": {"to": "Combinatorics/additive-combinatorics/sum-free-sets", "title": "Large sum-free subsets"},
   "WantedExt/Combinatorics/GreenProblem69Wanted": {"to": "Combinatorics/additive-combinatorics/additive-bases", "title": "Sums of cubes in ternary vector spaces"},
   "WantedExt/Combinatorics/GridLRamseyWanted": {"to": "Combinatorics/ramsey-theory/structural-ramsey", "title": "Monochromatic L-shapes in grid colourings"},
+  "WantedExt/Combinatorics/HPolyhedronRecessionConeWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Polyhedral combinatorics and linear programming"},
   "WantedExt/Combinatorics/HamiltonicityGameCriticalBiasOWR1782Problem013Wanted": {"to": "GameTheory/combinatorial-games", "title": "Hamiltonicity Maker–Breaker game"},
   "WantedExt/Combinatorics/HibiSymmetricHStarUnimodalOWR741Problem003Wanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Unimodality of h*-vectors"},
   "WantedExt/Combinatorics/HighGirthSteinerTripleSystemErdosProblem207Wanted": {"to": "Combinatorics/designs-latin-squares", "title": "High-girth Steiner triple systems"},
