@@ -5695,6 +5695,7 @@
   "CSLibExt/Logics/Propositional/CNF/WeakRankPrinciple": {"to": "Logic/proof-theory", "title": "The weak rank principle"},
   "CSLibExt/Logics/Propositional/CookReckhow": {"to": "Logic/propositional-logic", "title": "Propositional proof complexity"},
   "CSLibExt/Logics/Propositional/CookReckhowProperties": {"to": "Logic/propositional-logic", "title": "Propositional proof complexity"},
+  "CSLibExt/Logics/Propositional/HeytingSemantics": {"to": "Logic/propositional-logic", "title": "Intuitionistic propositional logic"},
   "CSLibExt/Logics/Propositional/Legacy/Defs": {"to": "Logic/propositional-logic", "title": "Propositional natural deduction"},
   "CSLibExt/Logics/Propositional/Legacy/NaturalDeduction/Basic": {"to": "Logic/propositional-logic", "title": "Propositional natural deduction"},
   "CSLibExt/Logics/Propositional/Legacy/NaturalDeduction/Theory": {"to": "Logic/propositional-logic", "title": "Propositional natural deduction"},
