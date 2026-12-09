@@ -29,10 +29,10 @@ For a single class, Boxma §7.7 states without proof that replacing some exponen
 - [Processor-sharing station state and weight in a BCMP network](bcmp-processor-sharing-station.md)
 - [Infinite-server station state and weight in a BCMP network](bcmp-infinite-server-station.md)
 - [Preemptive-resume LCFS station state and weight in a BCMP network](bcmp-preemptive-resume-station.md)
+- [Stationary product form for open, closed, and mixed BCMP networks](bcmp-stationary-product-form.md)
 
 ## Proof depends on
 
-- [Stationary product form for open, closed, and mixed BCMP networks](bcmp-stationary-product-form.md)
 - [Words of given content are counted by the multinomial coefficient](../../../Combinatorics/combinatorics-on-words/finite-words/lyndon-and-primitive-words/card-words-of-content-eq-multinomial.md)
 
 ## Sources
