@@ -1,6 +1,6 @@
 # Optimal detection boundary for signal-level colocalization
 
-Let $(X_i,Y_i)$, $i = 1,\dots,n$, be i.i.d. pixel intensity pairs from a joint distribution $F$ with marginals $F_X, F_Y$. **No colocalization** is $H_0: F(x,y) = F_X(x)F_Y(y)$ for all $x,y$. **Colocalization** is $H_1$: there exist signal thresholds $\eta_X,\eta_Y$ such that the conditional law $F_{\eta_X,\eta_Y}$ of $(X,Y)$ given $X>\eta_X$, $Y>\eta_Y$ is positively quadrant dependent, i.e. $F_{\eta_X,\eta_Y}(x,y)\ge F_{\eta_X}(x)F_{\eta_Y}(y)$ for all $x,y$, with strict inequality somewhere.
+Let $(X_i,Y_i)$, $i = 1,\dots,n$, be i.i.d. pixel intensity pairs from a joint distribution $F$ with marginals $F_X, F_Y$. The page assumes continuous marginal distributions and a fixed test level $0<\alpha<1$. In defining $T$ and taking suprema involving it, consider only thresholds with $V>0$. **No colocalization** is $H_0: F(x,y) = F_X(x)F_Y(y)$ for all $x,y$. **Colocalization** is $H_1$: there exist signal thresholds $\eta_X,\eta_Y$ such that the conditional law $F_{\eta_X,\eta_Y}$ of $(X,Y)$ given $X>\eta_X$, $Y>\eta_Y$ is positively quadrant dependent, i.e. $F_{\eta_X,\eta_Y}(x,y)\ge F_{\eta_X}(x)F_{\eta_Y}(y)$ for all $x,y$, with strict inequality somewhere.
 
 For independent copies $(X,Y), (\tilde X,\tilde Y)\sim F$ define the conditional Kendall concordance
 
@@ -10,10 +10,10 @@ conditioning on $X,\tilde X>\eta_X$ and $Y,\tilde Y>\eta_Y$, and the signal mass
 
 **Theorem.** Let $\Delta$ reject $H_0$ when the [maximal thresholded Kendall tau statistic](maximal-thresholded-kendall-tau-colocalization-statistic.md) $\tau^*$ exceeds its null $(1-\alpha)$-quantile.
 
-1. *(Consistency.)* If $\displaystyle\sup_{\eta_X,\eta_Y} V(\eta_X,\eta_Y)\,T^2(\eta_X,\eta_Y) \gg \frac{\log\log n}{n}$, then $\Delta$ rejects $H_0$ with probability tending to one.
-2. *(Optimality.)* There is a constant $c>0$ such that every level-$\alpha$ test has an alternative $F$ with $\sup V\,T^2\ge c\,\frac{\log\log n}{n}$ under which it accepts $H_0$ with probability tending to $1-\alpha$.
+1. *(Consistency.)* Fix $\delta\in(0,1/2)$ and let $S_\delta$ be the set of thresholds $(\eta_X,\eta_Y)$ with $T(\eta_X,\eta_Y)>0$, $F_X(\eta_X)\ge 1/2+\delta$ and $F_Y(\eta_Y)\ge 1/2+\delta$. The positive-concordance restriction and fixed margin are additional hypotheses of this page, not conditions printed in Theorem 1(3). If $\displaystyle\sup_{(\eta_X,\eta_Y)\in S_\delta} V(\eta_X,\eta_Y)\,T^2(\eta_X,\eta_Y) \gg \frac{\log\log n}{n}$, then $\Delta$ rejects $H_0$ with probability tending to one.
+2. *(Optimality.)* There is a constant $c>0$ such that every level-$\alpha$ test has an alternative $F$ with $\sup V\,T^2\ge c\,\frac{\log\log n}{n}$ under which it accepts $H_0$ with probability at least $1-\alpha-o(1)$.
 
-So the detection boundary for signal-level colocalization is of order $\log\log n/n$ in the product of signal mass and squared concordance, and the full statistic $\tau^*$ attains it.
+Both bounds involve the scale $\log\log n/n$. The consistency condition uses $\sup_{S_\delta}VT^2$; the lower bound in item 2 uses the supremum over all thresholds with positive signal mass.
 
 ## Depends on
 
@@ -24,6 +24,10 @@ So the detection boundary for signal-level colocalization is of order $\log\log 
 At the right thresholds roughly $nV$ pixels are in the signal region, and the standardized Kendall tau there is about $\sqrt{nV}\,T$ up to a constant, so detection needs $nVT^2$ to dominate the null maximum of the scanned statistic. Under $H_0$ that maximum is $O_P(\sqrt{\log\log n})$. The proof splits the threshold pairs by expected signal count $n(1-t)(1-s)$: pairs with at most order $\log\log n$ expected points cannot produce a large standardized value; for pairs with more than $\log^2 n$ expected points a nearly geometric grid of thresholds captures the maximum; and the intermediate range is handled with weighted empirical-process bounds of law-of-the-iterated-logarithm type for the marginal and joint tail counts. This gives the consistency half. A matching construction of weak positive dependence at an unknown signal threshold shows that no level-$\alpha$ test detects below $c\log\log n/n$.
 
 Section III-B, after Eq. (6), remarks that the grid-restricted test retains the asymptotic property under condition (3). Theorem 1 is stated for the full scan; equality of finite-sample power is not asserted.
+
+## Remarks
+
+Wang et al., Theorem 1, condition (3): “$\sup_{\eta_X,\eta_Y}V(\eta_X,\eta_Y)\cdot T^2(\eta_X,\eta_Y)\gg {\log\log n\over n}$.” After condition (4): “we accept $H_0$ with probability tending to $1-\alpha$ as if $H_0$ holds.”
 
 ## Sources
 

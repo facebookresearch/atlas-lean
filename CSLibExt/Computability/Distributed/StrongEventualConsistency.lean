@@ -114,14 +114,16 @@ def StrongEventualConsistency : Prop :=
 
 variable {H stateEq}
 
-/-- Under strong convergence, for two correct replicas, a tail of equal delivered sets is already a
-tail of equivalent states: apply strong convergence at the same tick on both sides. -/
+/-- **Strong convergence implies eventual convergence.** Under strong convergence, for two correct
+replicas, a tail of equal delivered sets is already a tail of equivalent states: apply strong
+convergence at the same tick on both sides. -/
 theorem StrongConvergence.eventualConvergence (h : StrongConvergence H stateEq) :
     EventualConvergence H stateEq := by
   intro i j hi hj t hTail
   exact ⟨t, le_rfl, fun k hk => h i j hi hj k k (hTail k hk)⟩
 
-/-- Strong eventual consistency implies eventual consistency on the same history. -/
+/-- **Strong eventual consistency implies eventual consistency.** Strong eventual consistency
+implies eventual consistency on the same history. -/
 theorem StrongEventualConsistency.eventualConsistency (h : StrongEventualConsistency H stateEq) :
     EventualConsistency H stateEq :=
   ⟨h.1, h.2.1.eventualConvergence, h.2.2⟩
