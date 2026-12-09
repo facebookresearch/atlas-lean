@@ -10,8 +10,6 @@ Let $V^1 = V^0 + \Sigma^B_1\text{-}\mathrm{COMP}$ and let $EF$ denote an extende
 2. *Reflection:* $V^1$ proves the two-sorted reflection principle $\mathrm{RFN}(EF)$ asserting that every $EF$-provable propositional formula is a tautology.
 3. *Universality:* For every Cook–Reckhow propositional proof system $P$, if $V^1 \vdash \mathrm{RFN}(P)$, then $EF$ p-simulates $P$.
 
-**Proof sketch.** By free-cut elimination in $\mathrm{LK}^2\text{-}V^1$, a proof of a $\Sigma^B_0$-theorem translates directly into a polynomial-size proof in the tree-like quantified propositional calculus $G^*_1$, which is p-equivalent to extended Frege via Skolemizing $\Sigma^q_1$ witnesses as extension variables. Conversely, $V^1$ defines truth evaluation for circuits and extended Frege proofs by $\Sigma^B_1$-induction over the lines of an $EF$-proof, proving $\mathrm{RFN}(EF)$. Translating a $V^1$-proof of $\mathrm{RFN}(P)$ yields a polynomial-time $EF$-simulation of $P$.
-
 ## Depends on
 
 - [Cook–Nguyen two-sorted theory V^1](two-sorted-theory-v1.md)
