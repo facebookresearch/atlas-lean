@@ -121,6 +121,86 @@ theorem decode_top_bit_example :
   have htop : (-3 : BitVec 4).getLsbD (4 - 1) = true := by decide
   simpa [htop] using h
 
+theorem decode_top_bit_clear_example :
+    (5 : BitVec 4).toInt =
+      0 + ∑ i : Fin (4 - 1),
+        if (5 : BitVec 4).getLsbD i.val then (2 : ℤ) ^ i.val else 0 := by
+  have hmain := twoComplementWordsImplementFIR 4 0 (by decide) (by decide)
+  obtain ⟨hdecode, _, _, _, _, _, _⟩ := hmain
+  have h := hdecode (5 : BitVec 4)
+  have htop : (5 : BitVec 4).getLsbD (4 - 1) = false := by decide
+  simpa [htop] using h
+
+theorem range_lower_endpoint_example :
+    ∃ u : BitVec 4, u.toInt = -8 := by
+  have hmain := twoComplementWordsImplementFIR 4 0 (by decide) (by decide)
+  obtain ⟨_, hrange, _, _, _, _, _⟩ := hmain
+  have hfits : signedFits 4 (-8) := by unfold signedFits; decide
+  exact (hrange.2 (-8)).1.mpr hfits
+
+theorem range_upper_endpoint_example :
+    ¬ ∃ u : BitVec 4, u.toInt = 8 := by
+  have hmain := twoComplementWordsImplementFIR 4 0 (by decide) (by decide)
+  obtain ⟨_, hrange, _, _, _, _, _⟩ := hmain
+  have hnotfits : ¬ signedFits 4 8 := by unfold signedFits; decide
+  intro h
+  exact hnotfits ((hrange.2 8).1.mp h)
+
+theorem arithmetic_wrapped_example :
+    (7 : BitVec 4) + 1 = BitVec.ofInt 4 8 ∧
+      (4 : BitVec 4) * 4 = BitVec.ofInt 4 16 := by
+  have hmain := twoComplementWordsImplementFIR 4 0 (by decide) (by decide)
+  obtain ⟨_, _, harith, _, _, _, _⟩ := hmain
+  have ha7 : (7 : BitVec 4).toInt = 7 := by decide
+  have ha1 : (1 : BitVec 4).toInt = 1 := by decide
+  have ha4 : (4 : BitVec 4).toInt = 4 := by decide
+  constructor
+  · have h := (harith (7 : BitVec 4) (1 : BitVec 4)).1
+    rw [ha7, ha1] at h
+    exact h
+  · have h := (harith (4 : BitVec 4) (4 : BitVec 4)).2.1
+    rw [ha4] at h
+    exact h
+
+theorem addition_fits_example :
+    ((3 : BitVec 4) + 2).toInt = 5 := by
+  have hmain := twoComplementWordsImplementFIR 4 0 (by decide) (by decide)
+  obtain ⟨_, _, harith, _, _, _, _⟩ := hmain
+  obtain ⟨_, _, hadd, _, _, _⟩ := harith (3 : BitVec 4) (2 : BitVec 4)
+  have hfits : signedFits 4 ((3 : BitVec 4).toInt + (2 : BitVec 4).toInt) := by
+    rw [toInt_3_4, toInt_2_4]
+    unfold signedFits
+    decide
+  rw [hadd hfits, toInt_3_4, toInt_2_4]
+  norm_num
+
+theorem addition_overflow_example :
+    (7 : BitVec 4).saddOverflow 1 = true := by
+  have hmain := twoComplementWordsImplementFIR 4 0 (by decide) (by decide)
+  obtain ⟨_, _, harith, _, _, _, _⟩ := hmain
+  obtain ⟨_, _, _, _, hadd, _⟩ := harith (7 : BitVec 4) (1 : BitVec 4)
+  have ha7 : (7 : BitVec 4).toInt = 7 := by decide
+  have ha1 : (1 : BitVec 4).toInt = 1 := by decide
+  have hnotfits : ¬ signedFits 4
+      ((7 : BitVec 4).toInt + (1 : BitVec 4).toInt) := by
+    rw [ha7, ha1]
+    unfold signedFits
+    decide
+  exact hadd.mpr hnotfits
+
+theorem multiplication_overflow_example :
+    (4 : BitVec 4).smulOverflow 4 = true := by
+  have hmain := twoComplementWordsImplementFIR 4 0 (by decide) (by decide)
+  obtain ⟨_, _, harith, _, _, _, _⟩ := hmain
+  obtain ⟨_, _, _, _, _, hmul⟩ := harith (4 : BitVec 4) (4 : BitVec 4)
+  have ha4 : (4 : BitVec 4).toInt = 4 := by decide
+  have hnotfits : ¬ signedFits 4
+      ((4 : BitVec 4).toInt * (4 : BitVec 4).toInt) := by
+    rw [ha4]
+    unfold signedFits
+    decide
+  exact hmul.mpr hnotfits
+
 theorem step_product_overflow_example :
     stepOverflow 0 (0 : BitVec 4) (7 : BitVec 4) (7 : BitVec 4) = true := by
   have hmain := twoComplementWordsImplementFIR 4 0 (by decide) (by decide)
