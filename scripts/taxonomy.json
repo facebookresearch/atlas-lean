@@ -32024,6 +32024,7 @@
   "WantedExt/InformationTheory/ReedMullerLocalListDecodingWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Reed-Muller codes and local decoding"},
   "WantedExt/Logic/CountingCTLWanted": {"to": "Logic/temporal-logic", "title": "Counting temporal logics"},
   "WantedExt/Logic/FischerLadnerClosureWanted": {"to": "Logic/modal-logic", "title": "Propositional dynamic logic"},
+  "WantedExt/Logic/HMuWanted": {"to": "Logic/temporal-logic", "title": "Temporal specification"},
   "WantedExt/Logic/PropositionalCalculusWanted": {"to": "Logic/propositional-logic", "title": "Recognizing problems for propositional calculi"},
   "WantedExt/Logic/SupercriticalTradeoffsWanted": {"to": "Logic/proof-theory", "title": "Resolution Separations and Supercritical Trade-offs", "folder": "resolution-separations-and-supercritical-tradeoffs"},
   "WantedExt/Logic/SupportingAndAttainingCommonKnowledgeWanted": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
