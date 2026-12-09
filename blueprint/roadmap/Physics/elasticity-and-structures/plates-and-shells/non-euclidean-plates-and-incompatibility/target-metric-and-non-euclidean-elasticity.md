@@ -10,7 +10,7 @@ $$
 \mathcal{E}_{\bar g}[y] = \int_\Omega W\bigl(\nabla y(x)\, \bar g(x)^{-1/2}\bigr)\, \sqrt{\det \bar g(x)}\, dx.
 $$
 
-Because $A(x) = \bar g(x)^{1/2}$ is positive definite everywhere on $\overline{\Omega}$, both $\bar g(x)^{-1/2}$ and $\sqrt{\det \bar g(x)} > 0$ are well-defined and bounded. A configuration $y$ is called **stress-free** when $\nabla y(x)^{\mathsf{T}} \nabla y(x) = \bar g(x)$ almost everywhere on $\Omega$, so that $\mathcal{E}_{\bar g}[y] = 0$.
+A configuration $y$ is called **stress-free** when $\nabla y(x)^{\mathsf{T}} \nabla y(x) = \bar g(x)$ almost everywhere on $\Omega$, so that $\mathcal{E}_{\bar g}[y] = 0$.
 
 ## Depends on
 

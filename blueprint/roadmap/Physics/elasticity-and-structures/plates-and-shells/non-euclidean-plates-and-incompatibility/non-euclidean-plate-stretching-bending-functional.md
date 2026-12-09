@@ -14,8 +14,6 @@ $$
 E_h^{\mathrm{NE}}[y] = \frac{h}{8} \int_\omega Q_2(a - \bar a; \bar a)\, \sqrt{\det \bar a}\, dx + \frac{h^3}{24} \int_\omega Q_2(b - \bar b; \bar a)\, \sqrt{\det \bar a}\, dx.
 $$
 
-Because $Y > 0$ and $|\nu| < 1$, the denominator $1 - \nu^2 > 0$ never vanishes, and the stretching and bending integrands define nonnegative quadratic forms in $a - \bar a$ and $b - \bar b$.
-
 ## Depends on
 
 - [Target metric and non-Euclidean elastic energy](target-metric-and-non-euclidean-elasticity.md)
