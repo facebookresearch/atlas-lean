@@ -4,11 +4,13 @@ Let $G$ be an $n \times n$ complex matrix. If its spectral radius satisfies $\rh
 
 In particular a [splitting iteration](splitting-iteration.md) for $Ax = b$ converges from every starting vector, for every $b$, exactly when its iteration matrix $M^{-1}N$ has spectral radius less than $1$. Since $\rho(G) \le \|G\|$ for every operator norm, $\|G\| < 1$ in some operator norm suffices.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Splitting iteration](splitting-iteration.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Powers of a matrix tend to zero exactly when its spectral radius is less than one](matrix-powers-tend-to-zero.md)
 
