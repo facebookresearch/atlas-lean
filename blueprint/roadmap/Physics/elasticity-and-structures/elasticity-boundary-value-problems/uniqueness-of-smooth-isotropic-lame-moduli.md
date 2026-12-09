@@ -16,7 +16,7 @@ Imanuvilov, Uhlmann and Yamamoto (2012, introduction) recalled that, for the thr
 
 ## Expansion
 
-Show that the test jets define a closed linear subspace and prove the Korn and coercivity estimates needed for the Dirichlet solution. Establish representative-independence of the pairing via the weak equation. Derive the two-coefficient integral identity from equality of all pairings, and separate the solution-construction and injectivity arguments of the formal development that turn that identity into pointwise recovery.
+- Add pages, each with its source (the OpenAI preprint cited below), for: the boundary reduction and physical transfer (Section 2); the augmented system and its analytic estimates (Section 3); physical solutions realizing local transport frames (Section 4); the matching of the leading transports (Section 5); the recovery of the coefficients and its finite-type uniqueness lemma (Section 6).
 
 ## Sources
 

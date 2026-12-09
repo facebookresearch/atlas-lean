@@ -6,11 +6,11 @@ Lemm, Nachtergaele, Warzel and Young (2026, Section 1) called the question "to p
 
 ## Proof depends on
 
-- [Spherical Laughlin Fock-space operator gap, as a statement](spherical-laughlin-fock-operator-gap.md), since $1/25$ is strictly below the Fock constant after matching sectors.
+- [Spherical Laughlin Fock-space operator gap, as a statement](spherical-laughlin-fock-operator-gap.md).
 
 ## Expansion
 
-Prove the norm and energy transport separately from the polynomial kernel identification. For the latter, use the equivalence between zero pair energy and divisibility by the pair brackets cubed, together with the exact degree constraint and nonzero Laughlin vector. Apply the linked Fock inequality and spectral restriction to get the squared distance from that identified line.
+- Add pages, each with its source (the OpenAI preprint cited below), for: the kernel at Laughlin flux, the line spanned by the Laughlin vector (Lemma 6.2); the deduction of Corollary 1.2 from Theorem 1.1 (Section 6).
 
 ## Sources
 

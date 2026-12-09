@@ -14,11 +14,11 @@ He, Jauslin, Lebowitz and Peled (2026, abstract) proved a phase transition, in d
 
 ## Expansion
 
-Separate admissibility of the interaction from the partition limit. Derive the strict inequality for the one-sided derivatives of $f$, rather than for an unconverted log-partition quantity. The bounded continuous potential with algebraic tail is a different construction.
+- Add pages, each with its source (the OpenAI preprint cited below), for: the stable class with four-particle clusters (Section 2); uniform estimates and the Kac approximation (Section 3); the initial triple of supporting slopes (Section 4); persistence under a small attractive perturbation (Section 5); the single potential and its common temperature singularity (Section 6).
 
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.ContinuumTemperature.main_theorem` in the challenge file [lean/ComparatorChallenges/ContinuumTransition.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContinuumTransition.lean#L47-L60), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContinuumTransition.json), which permits only the axioms propext, Quot.sound and Classical.choice.
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/228.md)
-- Q. He, I. Jauslin, J. Lebowitz and R. Peled, *Liquid–vapor transition in a model of a continuum particle system with finite-range modified Kac pair potential*, Communications in Mathematical Physics 407 (2026), no. 11, <https://doi.org/10.1007/s00220-026-05735-w>: abstract; read in the arXiv version, <https://arxiv.org/abs/2510.24825v1>.
+- Q. He, I. Jauslin, J. Lebowitz and R. Peled, *Liquid–vapor transition in a model of a continuum particle system with finite-range modified Kac pair potential*, Communications in Mathematical Physics 407 (2026), no. 11, 240, <https://doi.org/10.1007/s00220-026-05735-w>: abstract; read in the arXiv version, <https://arxiv.org/abs/2510.24825v1>.
 - OpenAI, *A continuum temperature singularity for a radial pair potential* (24 September 2026, released in the openai/math repository), Theorem 1.1, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-continuum-temperature-singularity-for-a-radial-pair-potential-September-24-2026/paper.pdf). The source is a preprint; no published version is listed.
