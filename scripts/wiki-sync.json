@@ -94538,7 +94538,7 @@
 "MathlibExt.Analysis.KhinchinStrongUniformDistributionErdosProblem994Wanted.khinchinStrongUniformDistribution": "46ef06df335719f6",
 "MathlibExt.Analysis.KhinchinStrongUniformDistributionErdosProblem994Wanted.khinchinStrongUniformDistribution_refuted": "5bffa0f573ed168e",
 "MathlibExt.Analysis.KolmogorovArnoldWanted.Analysis.kolmogorov_arnold": "113d38d1fc8a2357",
-"MathlibExt.Analysis.KruzkovEntropyWanted.IsKruzkovEntropySolution": "9e739f4fc37a8c67",
+"MathlibExt.Analysis.KruzkovEntropyWanted.IsKruzkovEntropySolution": "c9bf400e25146be1",
 "MathlibExt.Analysis.LPBarrier.IsCentralPathPoint": "563a435663ded550",
 "MathlibExt.Analysis.LPBarrier.StandingAssumptions": "e15e3b5a8cc83ef7",
 "MathlibExt.Analysis.LPBarrier.existsUnique_centralPath": "2ee8e363e1e791af",
