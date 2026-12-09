@@ -99,4 +99,8 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 
 - [Trace](trace.md)
 
-- [Calculus of real differential forms up to a smooth boundary](boundary-form-calculus-2.md)
+- [Forms on a manifold with smooth boundary: coordinate expansion and boundary tangent space](boundary-form-calculus-2.md)
+
+- [Boundary Form C1 Calculus](boundary-form-c1-calculus.md)
+
+- [Calculus of real differential forms up to a smooth boundary](boundary-form-c1-calculus-2.md)
