@@ -467,7 +467,7 @@ private theorem logLik_le_of_emStep {n m K : ℕ} (A : Fin n × Fin m → ℕ)
 private theorem offset_of_regressionEM {n m K : ℕ} (A : Fin n × Fin m → ℕ)
     (S : Finset (Fin n × Fin m)) (fixScores : Bool) (P Q : Parameters n m K)
     (h : regressionEM A S fixScores P Q) : Q.offset = P.offset := by
-  obtain ⟨T, path, hTpos, h0, hT, hstep⟩ := h
+  obtain ⟨T, path, _, h0, hT, hstep⟩ := h
   have hpres : ∀ s ≤ T, (path s).offset = (path 0).offset := by
     intro s
     induction s with
@@ -491,7 +491,7 @@ private theorem logLik_le_of_regressionEM {n m K : ℕ} (A : Fin n × Fin m → 
         P ≤
       Cslib.MachineLearning.LatentVariable.ExpectationMaximization.logLik latentMass
         (emData A S) Q := by
-  obtain ⟨T, path, hTpos, h0, hT, hstep⟩ := h
+  obtain ⟨T, path, _, h0, hT, hstep⟩ := h
   have hmono : ∀ s ≤ T,
       Cslib.MachineLearning.LatentVariable.ExpectationMaximization.logLik latentMass (emData A S)
           (path 0) ≤
