@@ -292,7 +292,7 @@ class GuardTests(unittest.TestCase):
                    config_add_nonmatching_doc=False, config_bad_doc_regex=False,
                    config_unresolved_sha=False, config_bad_group_ref=False,
                    config_missing_doc_file=False, config_bad_pin_regex=False,
-                   unrelated=None, counting=False):
+                   unrelated=None, counting=False, merge_base_mode=None):
         repo_root = Path(__file__).resolve().parent.parent.parent
         real_config = load_config(repo_root)
         # Physlib is already pinned here; REPL must really be new in these fixtures.
@@ -686,13 +686,46 @@ class GuardTests(unittest.TestCase):
                     changed_lines.append("scripts/bump/pinned_deps.json")
                 if changed_guard_test:
                     changed_lines.append("scripts/bump/test_pinned_bump.py")
+            # By default the merge base is the base tree. merge_base_mode gives
+            # the PR its own merge base instead: a copy of the PR tree (so
+            # only what the changed list names differs from it), then edits
+            # its config and the PR's to model a PR opened before main
+            # changed the config schema, or a changed-file list that is
+            # inconsistent with the trees.
+            merge_base = base
+            if merge_base_mode is not None:
+                merge_base = Path(tmp) / "merge-base"
+                shutil.copytree(pr, merge_base)
+                pr_cfg = pr / "scripts" / "bump" / "pinned_deps.json"
+                mb_cfg = merge_base / "scripts" / "bump" / "pinned_deps.json"
+                if merge_base_mode in ("old_schema", "old_schema_touched"):
+                    # The config as main held it before 618041f2: it still
+                    # names migration ledgers, a key this guard rejects.
+                    old = json.loads(base_config_text)
+                    old["migration_ledgers"] = ["blueprint/migrations/AlgebraNotes.json"]
+                    old_text = json.dumps(old, indent=2, sort_keys=True)
+                    pr_cfg.write_text(old_text)
+                    mb_cfg.write_text(old_text)
+                    if merge_base_mode == "old_schema_touched":
+                        changed_lines.append("scripts/bump/pinned_deps.json")
+                elif merge_base_mode == "differs":
+                    mb_cfg.write_text(mb_cfg.read_text() + "\n")
+                elif merge_base_mode == "missing":
+                    mb_cfg.unlink()
+                elif merge_base_mode == "deleted":
+                    pr_cfg.unlink()
+                elif merge_base_mode == "predates":
+                    pr_cfg.unlink()
+                    mb_cfg.unlink()
+                else:
+                    self.assertEqual(merge_base_mode, "copy")
             changed.write_text("\n".join(changed_lines) + "\n")
             import pinned_bump as module
             real_github = module.GitHub
             module.GitHub = lambda: client
             try:
                 args = type("A", (), {
-                    "base": str(base), "merge_base": str(base),
+                    "base": str(base), "merge_base": str(merge_base),
                     "pr": str(pr), "changed_files": str(changed),
                 })()
                 return module.cmd_guard(args)
@@ -1530,6 +1563,49 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(
             self._run_guard(same_pin=True, add_dep=True,
                             changed_guard_test=True), 0)
+
+    # A PR that does not touch pinned_deps.json is compared with its merge
+    # base's copy, not main's: PRs opened before main changed the config
+    # (or its schema) must not fail for main's change. A PR that touches it
+    # is checked exactly as before, whatever its merge base holds.
+    def test_guard_passes_old_schema_config_the_pr_does_not_touch(self):
+        self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode="old_schema"), 0)
+
+    def test_guard_fails_old_schema_config_the_pr_touches(self):
+        # Listed as changed: parsed and checked against main as before, so
+        # the unknown key fails, even though the merge base holds the same
+        # copy.
+        self.assertEqual(
+            self._run_guard(unrelated="clean", merge_base_mode="old_schema_touched"), 1)
+
+    def test_guard_fails_unlisted_config_that_differs_from_its_merge_base(self):
+        self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode="differs"), 1)
+
+    def test_guard_fails_unlisted_config_missing_from_its_merge_base(self):
+        # Only a PR tree and merge base that both lack the config predate it.
+        self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode="missing"), 1)
+
+    def test_guard_fails_unlisted_config_deletion(self):
+        self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode="deleted"), 1)
+
+    def test_guard_passes_when_tree_and_merge_base_predate_the_config(self):
+        self.assertEqual(self._run_guard(unrelated="clean", merge_base_mode="predates"), 0)
+
+    def test_guard_touched_config_cannot_hide_behind_its_merge_base(self):
+        # A PR that changes the config and chooses (or builds) a merge base
+        # holding the same changed copy still gets the full extension check
+        # against main: the merge base is consulted only for an untouched
+        # config, and then only for byte equality.
+        self.assertEqual(
+            self._run_guard(changed_only_config=True, config_tamper="repoint_dep",
+                            merge_base_mode="copy"), 1)
+        self.assertEqual(
+            self._run_guard(changed_only_config=True,
+                            config_tamper="remove_replacement",
+                            merge_base_mode="copy"), 1)
+        # A valid touched extension still passes as before.
+        self.assertEqual(
+            self._run_guard(unrelated="config", config_add_doc=True, merge_base_mode="copy"), 0)
 
     def test_guard_fails_config_only_dep_without_lakefile(self):
         # A config-only dependency addition without the lakefile half
