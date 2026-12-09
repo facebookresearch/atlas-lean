@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SelectedMeans
+import Domains.Biology.StatisticalGenetics.SelectedMeans
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -19,10 +19,10 @@ import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
-namespace DomainsTest.Biology.SelectedMeans
+namespace DomainsTest.Biology.StatisticalGenetics.SelectedMeans
 
 open MeasureTheory ProbabilityTheory
-open Domains.Biology.SelectedMeans
+open WantedExt.Biology.SelectedMeansWanted
 open WantedExt.Biology.StatisticalGenetics.PearsonAitkenLawleySelectionWanted
 open scoped ENNReal BigOperators
 
@@ -223,4 +223,4 @@ example : (∫ ω, response a B X E ω 0 ∂selectedMeasure μ X w) = 42 := by
   norm_num at h0
   exact h0
 
-end DomainsTest.Biology.SelectedMeans
+end DomainsTest.Biology.StatisticalGenetics.SelectedMeans

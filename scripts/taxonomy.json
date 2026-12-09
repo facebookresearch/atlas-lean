@@ -26446,7 +26446,7 @@
   "WantedExt/Biology/SchistosomiasisThresholdWanted": {"to": "Biology/epidemiology", "title": "Schistosomiasis transmission models"},
   "WantedExt/Biology/SeedLossWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/SegregatedTravellingWaveWanted": {"to": "Biology/pattern-formation", "title": "Fisher–KPP travelling waves"},
-  "WantedExt/Biology/SelectedMeansWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
+  "Domains/Biology/StatisticalGenetics/SelectedMeans": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/SelfEnhancedDegradationWanted": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
   "WantedExt/Biology/SelfReplicatorWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Dynamic resource allocation"},
   "WantedExt/Biology/SelkovUnboundedOscillationsWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Selkov glycolytic oscillator"},
