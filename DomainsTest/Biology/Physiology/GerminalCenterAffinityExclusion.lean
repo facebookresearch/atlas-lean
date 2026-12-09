@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.GerminalCenterAffinityExclusion
+import Domains.Biology.Physiology.GerminalCenterAffinityExclusion
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
