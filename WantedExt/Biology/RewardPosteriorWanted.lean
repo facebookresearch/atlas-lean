@@ -35,33 +35,42 @@ noncomputable def rewardPosterior {K : ℕ} (prior V : Parameters K → ℝ) :
   posterior (fun (_ : Unit) θ => prior θ * V θ) ()
 
 /-- **Tempered reward posterior is the stationary law of synaptic sampling.**
-For parameters in `ℝ^K`, a normalized structural prior `prior` and positive finite
-expected discounted reward `V`, the binary goal likelihood is `V θ / ZV`, with
-`ZV > 0` and `V θ ≤ ZV`. The posterior is
-`q θ = prior θ * V θ / ∫ η, prior η * V η`; the likelihood scale cancels.
-If `prior * V` is strictly positive, integrable and `C²`, `β > 0`, and `T > 0`,
-then any conservative continuous-path Markov realization of the diffusion with
-drift `β ∂ᵢ log q` and diagonal covariance `2 β T` has the normalized tempered
-posterior as its unique stationary probability law, provided `q^(1/T)` is
-integrable. This integrability is automatic at `T = 1`, when the density is `q`.
+For parameters $\theta \in \mathbb{R}^K$, let $\rho_\theta$ be a probability law on reward
+trajectories $\omega$, with reward $r_\omega(\tau)$ at time $\tau$, and let $\tau_e > 0$ be the
+discount time constant. Assume that for each $\theta$ and $\rho_\theta$-almost every $\omega$ the
+function $\tau \mapsto e^{-\tau/\tau_e}\, r_\omega(\tau)$ is integrable on $(0, \infty)$, that the
+discounted return $R(\omega) = \int_0^\infty e^{-\tau/\tau_e}\, r_\omega(\tau)\, d\tau$ is
+$\rho_\theta$-integrable, and that the expected discounted reward
+$V(\theta) = \int R\, d\rho_\theta$ is positive. Let the structural prior $p_S$ be integrable with
+$\int p_S = 1$, and let $Z_V > 0$ with $V(\theta) \le Z_V$ for all $\theta$. Then the binary goal
+likelihood $p_N(1 \mid \theta) = V(\theta)/Z_V$ lies in $(0, 1]$ and
+$p_N(0 \mid \theta) = 1 - V(\theta)/Z_V$ lies in $[0, 1]$, with sum $1$.
 
-The dynamics is specified by the existing martingale problem `IsSamplingDynamics`,
-using `q` as the prior, unit likelihood and constant speed `b ≡ β`. It is also
-that martingale problem for the positive goal joint density. When `prior` and
-`V` are differentiable, it is the same dynamics with structural prior and binary
-reward likelihood, with drift `β (∂ᵢ log prior + ∂ᵢ log V)`.
-Only the product is required to be `C²`; factor differentiability is a conditional
-refinement. Reward trajectories are measurable-space outcomes with probability
-laws; their discounted returns and expectations are integrable. Parameter and
-time integrals use Lebesgue measure, and the time integral is over `(0, ∞)`.
+Assume further that $p_S V$ is strictly positive, integrable and $C^2$, and that the learning rate
+$\beta$ and the temperature $T$ are positive. Then $\int p_S V > 0$, and the posterior
+$q(\theta) = p_S(\theta) V(\theta) / \int p_S(\eta) V(\eta)\, d\eta$ is the posterior of the joint
+density $p_S(\theta)\, p_N(1 \mid \theta)$ at the goal $1$ (the scale $Z_V$ cancels) and is
+integrable with integral $1$. Provided $q^{1/T}$ is integrable, which is automatic at $T = 1$, the
+normalizer $Z = \int q^{1/T}$ is positive, and any conservative continuous-path Markov realization
+of the diffusion with drift $\beta\, \partial_i \log q$ and diagonal covariance $2 \beta T$ has the
+tempered posterior law, with density $q^{1/T} / Z$, as an invariant probability law of every
+transition kernel and as its only invariant probability law. At $T = 1$, $Z = 1$ and the tempered
+density is $q$.
 
-Sources: D. Kappel, R. Legenstein, S. Habenschuss, M. Hsieh and W. Maass,
-"A dynamic connectome supports the emergence of stable computational function of
-neural circuits through reward-based learning", eNeuro 5 (2018),
-ENEURO.0301-17.2018, Materials and Methods, equations (6)–(11), Theorem 1 and
-Eq. (15), https://doi.org/10.1523/ENEURO.0301-17.2018, PMCID: PMC5913731;
-C. W. Gardiner, Handbook of Stochastic Methods, third edition, Springer (2004),
-Section 3.7. -/
+The dynamics is the martingale problem `IsSamplingDynamics` with prior $q$, unit likelihood and
+constant speed $b \equiv \beta$; its drift is $\beta\, \partial_i \log (p_S V)$, and it is also that
+martingale problem for the joint density $p_S V / Z_V$ with unit likelihood. When $p_S$ and $V$ are
+differentiable, it is that martingale problem for the prior $p_S$ and the likelihood $p_N$ at the
+goal $1$, with drift $\beta (\partial_i \log p_S + \partial_i \log V)$. Parameter and time integrals
+use Lebesgue measure, and the time integral is over $(0, \infty)$.
+
+Source: D. Kappel, R. Legenstein, S. Habenschuss, M. Hsieh and W. Maass, "A dynamic connectome
+supports the emergence of stable computational function of neural circuits through reward-based
+learning", eNeuro 5 (2018), ENEURO.0301-17.2018, Materials and Methods, equations (6)–(11),
+Theorem 1 and Eq. (15), https://doi.org/10.1523/ENEURO.0301-17.2018, PMCID: PMC5913731.
+
+Source: C. W. Gardiner, Handbook of Stochastic Methods, third edition, Springer (2004), Section 3.7.
+-/
 public theorem_wanted reward_unique_stationary {K : ℕ} {Ω ΩR : Type*}
     [mΩ : MeasurableSpace Ω] [MeasurableSpace ΩR]
     (ρ : Parameters K → Measure ΩR) (r : ΩR → ℝ → ℝ)
