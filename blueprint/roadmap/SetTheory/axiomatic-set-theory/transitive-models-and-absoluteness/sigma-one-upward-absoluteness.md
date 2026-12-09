@@ -18,7 +18,8 @@ and $\Pi_1$, are absolute for transitive models of ZF.
 ## Depends on
 
 - [Δ₀ formulas are absolute for transitive classes](delta-zero-absoluteness.md)
-- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](transitive-model-of-a-theory.md)
 
 ## Proof depends on
 

@@ -10,7 +10,8 @@ ZF + $V = L$ inside ZF.
 ## Depends on
 
 - [Axiom of constructibility V = L](axiom-of-constructibility.md)
-- [Relativization and transitive models of set theory](../transitive-models-and-absoluteness/relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](../transitive-models-and-absoluteness/relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](../transitive-models-and-absoluteness/transitive-model-of-a-theory.md)
 
 ## Proof depends on
 

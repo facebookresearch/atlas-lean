@@ -10,7 +10,7 @@ The theorem is proved in ZFC, as a scheme: for each axiom $\varphi$ of ZFC, ZFC 
 
 - [The cumulative hierarchy](../axiomatic-set-theory/rank-and-the-von-neumann-hierarchy/cumulative-hierarchy.md).
 - [ZFC as a first-order theory](../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md).
-- [Relativizing a formula to the rank segment](../axiomatic-set-theory/transitive-models-and-absoluteness/relativization-and-transitive-models.md).
+- [Relativizing a formula to the rank segment](../axiomatic-set-theory/transitive-models-and-absoluteness/relativization-of-a-formula-to-a-class-or-set.md).
 
 ## Proof depends on
 

@@ -12,7 +12,8 @@ existence of a standard model of ZFC is a stronger assumption than the consisten
 
 ## Depends on
 
-- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](transitive-model-of-a-theory.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../zermelo-fraenkel-axioms/zfc-axioms.md)
 
 ## Proof depends on

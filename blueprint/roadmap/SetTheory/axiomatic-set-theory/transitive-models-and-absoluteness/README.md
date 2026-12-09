@@ -5,7 +5,8 @@ and the countable transitive models used as ground models for forcing. The consi
 and the existence of a transitive model of it are different assumptions; the pages here state which
 one they use.
 
-- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](transitive-model-of-a-theory.md)
 - [Codes of formulas and internal satisfaction](codes-of-formulas-and-satisfaction.md)
 - [Internal satisfaction agrees with relativization](internal-satisfaction-agrees-with-relativization.md)
 - [Relativizing derivations to a nonempty class](relativizing-derivations.md)

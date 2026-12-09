@@ -15,11 +15,13 @@ expressed by $\Delta_0$ formulas and so have the same meaning in every transitiv
 
 ## Depends on
 
-- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](transitive-model-of-a-theory.md)
 
 ## Proof depends on
 
-- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](transitive-model-of-a-theory.md)
 
 The proof is by induction on the formula or derivation, using these definitions.
 

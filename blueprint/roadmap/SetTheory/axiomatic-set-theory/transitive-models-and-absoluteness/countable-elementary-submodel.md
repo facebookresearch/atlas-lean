@@ -10,7 +10,8 @@ yields the displayed equivalence of relativizations. With $X = \emptyset$, $N$ i
 
 ## Depends on
 
-- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](transitive-model-of-a-theory.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../zermelo-fraenkel-axioms/zfc-axioms.md)
 - [Codes of formulas and internal satisfaction](codes-of-formulas-and-satisfaction.md)
 

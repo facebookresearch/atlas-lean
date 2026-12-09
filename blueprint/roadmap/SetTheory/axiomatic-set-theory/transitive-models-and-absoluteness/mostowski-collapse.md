@@ -9,7 +9,8 @@ $\pi(y) = \{\pi(x) : x \in y \cap N\}$. The pair $(\bar N, \pi)$ is the *Mostows
 
 ## Depends on
 
-- [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
+- [Relativization of a formula to a class or set](relativization-of-a-formula-to-a-class-or-set.md)
+- [Transitive model of a theory](transitive-model-of-a-theory.md)
 - [Transitive set](../transitive-sets-and-von-neumann-ordinals/transitive-set.md)
 
 ## Proof depends on
