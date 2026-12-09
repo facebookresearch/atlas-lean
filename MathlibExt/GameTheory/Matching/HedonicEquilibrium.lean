@@ -45,12 +45,12 @@ agent chooses optimally.
 * **Completions.** The completion of `X × Z` is taken as the product of the completions of `X` and
   `Z`, its canonical form.
 * **Hypothesis (6).** The source assumes its integrability hypothesis (6) when `u` or `-v` is
-  unbounded. It is a field here without that condition. Read literally the condition always holds,
-  since `u = -∞` at the dummy buyer; read as "`u` is not bounded above or `v` not bounded below",
-  (6) holds whenever `u ≤ C` and `v ≥ -C`, with `q = r = C` and the extensions `min ū C` and
-  `max v̄ (-C)`. Either way the class of models is the same. The extensions in (6) are any
-  semicontinuous extensions of `u` and `v`, chosen with `q` and `r`; the same field states the
-  existence of such extensions.
+  unbounded. It is a field here without that condition. Read literally the condition holds unless
+  `Z = {nullZ}`, since `u nullX z = -∞` for `z ≠ nullZ`, and when `Z = {nullZ}` (6) holds with zero
+  functions; read as "`u` is not bounded above or `v` not bounded below", (6) holds whenever
+  `u ≤ C` and `v ≥ -C`, with `q = r = C` and the extensions `min ū C` and `max v̄ (-C)`. Either
+  way the class of models is the same. The extensions in (6) are any semicontinuous extensions of
+  `u` and `v`, chosen with `q` and `r`; the same field states the existence of such extensions.
 
 ## References
 
