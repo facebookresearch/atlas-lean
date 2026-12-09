@@ -14,10 +14,9 @@ import Mathlib.Tactic.NormNum
 
 /-! # Tests for Lemma 8 normalization, virtual-objective monotonicity, and small-raise feasibility
 
-Checks concrete identities on `prod_sub_prod_le_sum`, `one_sub_prod_le_sum`, `apCurve`, and
-`lemma8` on the empty ordinary-buyer family (`n = 0, r₀ = 1`), and guards with `#guard_msgs` that
-the main theorems across `Lemma8`, `Lemma8Select`, `Monotonicity`, and `OneStep` use only standard
-Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Tests the two-buyer product bound at probabilities one half and Lemma 8 with no ordinary buyers
+and unit equal-revenue mass. Four axiom guards check the expected dependencies of the named
+results.
 -/
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.SharpAnonymousPricing.Lemma8Select
