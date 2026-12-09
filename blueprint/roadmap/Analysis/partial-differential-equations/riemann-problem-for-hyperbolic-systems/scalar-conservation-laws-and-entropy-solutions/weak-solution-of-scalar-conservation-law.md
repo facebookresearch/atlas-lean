@@ -1,26 +1,25 @@
 # Integral weak solution of a scalar conservation law
 
-Because nonlinear characteristics can cross in finite time and form shocks, solutions of scalar conservation laws are formulated distributionally by integrating against compactly supported smooth test functions.
+Let `T > 0`, let
+`F : ℝ → ℝⁿ` be a locally Lipschitz flux function and let `u₀ : ℝⁿ → ℝ` be initial data
+with `u₀ ∈ L^∞(ℝⁿ)`. A function `u : ℝⁿ → ℝ → ℝ` with `u ∈ L^∞(ℝⁿ × (0, T))` is
+an integral weak solution of the Cauchy problem `∂ₜu + divₓ F(u) = 0` in
+`ℝⁿ × (0, T)` with `u(·, 0) = u₀` when, for every test function
+`φ ∈ C_c^∞(ℝⁿ × [0, T))`,
+`∫₀ᵀ ∫ (u ∂ₜφ + F(u) · ∇ₓφ) dx dt + ∫ u₀ φ(·, 0) dx = 0`.
+Space-time is `E (n + 1)` with time first (`spacetimePoint`); test functions are
+`IsTestFunctionOn (spacetimeTestDomain T)`, hence possibly nonzero at `t = 0`.
+The `LocallyLipschitz F` and `u₀ ∈ L^∞` conditions are standing assumptions on the flux
+and the data. Integrals are Lebesgue integrals, taken to be `0`
+when the integrand is not integrable.
 
-Let $n \ge 1$, let $T > 0$, let $F : \mathbb{R} \to \mathbb{R}^n$ be a locally Lipschitz (or $C^1$) flux function, and let $u_0 \in L^\infty(\mathbb{R}^n)$. A function $u \in L^\infty(\mathbb{R}^n \times (0, T))$ is an integral weak solution of the Cauchy problem
+## Expansion
 
-$$
-\partial_t u + \operatorname{div}_x F(u) = 0 \quad \text{in } \mathbb{R}^n \times (0, T), \qquad u(\cdot, 0) = u_0 \quad \text{on } \mathbb{R}^n
-$$
-
-if for every test function $\varphi \in C_c^\infty(\mathbb{R}^n \times [0, T))$,
-
-$$
-\int_0^T \int_{\mathbb{R}^n} \bigl( u(x, t) \partial_t \varphi(x, t) + F(u(x, t)) \cdot \nabla_x \varphi(x, t) \bigr)\,dx\,dt + \int_{\mathbb{R}^n} u_0(x) \varphi(x, 0)\,dx = 0.
-$$
-
-Every classical $C^1$ solution is an integral weak solution by integration by parts, while discontinuous shock profiles are admitted as well.
-
-## Depends on
+Statement prerequisites:
 
 - [Test function on an open set](../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Test function on an open set](../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
 

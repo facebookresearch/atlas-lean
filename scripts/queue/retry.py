@@ -92,7 +92,7 @@ PAGES = 5  # pages of check runs read at most
 ANNOTATION_PAGES = 4  # pages of a check run's annotations read at most
 RULE_PAGES = 3  # pages of main's branch rules read at most
 # The checks this repository declares required (scripts/test_merge_queue_checks.py
-# and CONTRIBUTING.md); a test keeps the two lists equal. Main's rules must
+# and docs/infra/checks.md); a test keeps the two lists equal. Main's rules must
 # require each of them, or nothing is decided: a requirement this job cannot
 # read (classic branch protection needs administration access) could hide one.
 DECLARED = ("repository integrity", "build", "check the graph", "source-diagnostics", "guard")

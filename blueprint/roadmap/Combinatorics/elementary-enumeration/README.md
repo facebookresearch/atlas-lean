@@ -2,6 +2,7 @@
 
 Counting basic objects under simple constraints: subsets, multisets and functions with prescribed values, Schreier-type and weighted Schreier sets, combinations avoiding given differences, necklaces and counting up to rotation, fibre and double counting, introductory catalogues of special counting sequences, and small extremal puzzles such as the bridge and torch problem.
 
+- [Analytic combinatorics](analytic-combinatorics/README.md)
 - [Counting binary phylogenetic trees](counting-binary-phylogenetic-trees/README.md)
 - [Counting partial bijections](counting-partial-bijections/README.md)
 - [Counting stable matchings](counting-stable-matchings/README.md)

@@ -127,6 +127,19 @@ private theorem one_lt_natAbs_norm {x : ℤ√(-2 : ℤ)} (h0 : x ≠ 0)
     exact h0 ((Zsqrtd.norm_eq_zero_iff (show (-2 : ℤ) < 0 by norm_num) x).mp hz)
   omega
 
+/-- If `p = a * b` in `ℤ[√-2]` for a prime number `p`, then `a` has `natAbs`-norm `1` or `p`,
+or `b` has `natAbs`-norm `1`. -/
+private theorem natAbs_norm_cases {a b : ℤ√(-2 : ℤ)} {p : ℕ} (hp : p.Prime)
+    (hab : (p : ℤ√(-2 : ℤ)) = a * b) :
+    (Zsqrtd.norm a).natAbs = 1 ∨ (Zsqrtd.norm a).natAbs = p ∨
+      (Zsqrtd.norm b).natAbs = 1 := by
+  by_cases ha : (Zsqrtd.norm a).natAbs = 1
+  · exact Or.inl ha
+  by_cases hb : (Zsqrtd.norm b).natAbs = 1
+  · exact Or.inr (Or.inr hb)
+  have hnorms := (hp.mul_eq_prime_sq_iff ha hb).mp (natAbs_norm_mul hab)
+  exact Or.inr (Or.inl hnorms.1)
+
 /-- **Primes congruent to 5 or 7 mod 8 are inert in ℤ[√−2].** If $p$ is a prime number with
 $p \equiv 5 \pmod 8$ or $p \equiv 7 \pmod 8$, then $p$ is a prime element of
 $\mathbb{Z}[\sqrt{-2}]$. -/
@@ -135,13 +148,9 @@ public theorem zsqrtd_neg_two_inert {p : ℕ} [Fact p.Prime]
   apply UniqueFactorizationMonoid.irreducible_iff_prime.mp
   have hp : p.Prime := Fact.out
   refine ⟨not_isUnit_natCast, fun a b hab => ?_⟩
-  have hnorm := natAbs_norm_mul hab
-  have hdvd : (Zsqrtd.norm a).natAbs ∣ p ^ 2 := ⟨_, hnorm.symm⟩
-  obtain ⟨k, hk2, hk⟩ := (Nat.dvd_prime_pow hp).mp hdvd
-  interval_cases k
-  · exact Or.inl (Zsqrtd.norm_eq_one_iff.mp (by simpa using hk))
+  rcases natAbs_norm_cases hp hab with h1 | hA | h1
+  · exact Or.inl (Zsqrtd.norm_eq_one_iff.mp h1)
   · exfalso
-    have hA : (Zsqrtd.norm a).natAbs = p := by simpa using hk
     have hna := norm_eq_natCast_of_natAbs hA
     obtain ⟨x, y⟩ := a
     have h2 : x * x - -2 * y * y = (p : ℤ) := hna
@@ -165,13 +174,7 @@ public theorem zsqrtd_neg_two_inert {p : ℕ} [Fact p.Prime]
         exact_mod_cast h7
       rw [hp7] at hcast
       exact (zsqrtd_neg_two_mod8_obstruction _ _).2 hcast
-  · have hA0 : (Zsqrtd.norm a).natAbs ≠ 0 := by
-      rw [hk]
-      exact pow_ne_zero 2 hp.ne_zero
-    have hcancel : (Zsqrtd.norm a).natAbs * (Zsqrtd.norm b).natAbs
-        = (Zsqrtd.norm a).natAbs * 1 := by
-      rw [mul_one, hnorm, hk]
-    exact Or.inr (Zsqrtd.norm_eq_one_iff.mp (mul_left_cancel₀ hA0 hcancel))
+  · exact Or.inr (Zsqrtd.norm_eq_one_iff.mp h1)
 
 /-- **Primes $p \equiv 1, 3 \pmod 8$ are norms of primes of $\mathbb{Z}[\sqrt{-2}]$.**
 Let $p$ be a prime number with $p \equiv 1 \pmod 8$ or $p \equiv 3 \pmod 8$. Then there is a
@@ -253,27 +256,13 @@ public theorem zsqrtd_neg_two_split {p : ℕ} [Fact p.Prime]
     exact hne hab
   have hα1 := one_lt_natAbs_norm hα0 hα
   have hβ1 := one_lt_natAbs_norm hβ0 hβ
-  have hnorm := natAbs_norm_mul hab
-  have hdvd2 : (Zsqrtd.norm α).natAbs ∣ p ^ 2 := ⟨_, hnorm.symm⟩
-  obtain ⟨k, hk2, hk⟩ := (Nat.dvd_prime_pow hp).mp hdvd2
-  interval_cases k
-  · exfalso
-    have hA : (Zsqrtd.norm α).natAbs = 1 := by simpa using hk
-    omega
-  · have hA : (Zsqrtd.norm α).natAbs = p := by simpa using hk
-    refine ⟨α, norm_eq_natCast_of_natAbs hA,
+  rcases natAbs_norm_cases hp hab with hA | hA | hB
+  · omega
+  · refine ⟨α, norm_eq_natCast_of_natAbs hA,
       zsqrtd_neg_two_prime_of_natAbs_norm_prime ?_⟩
     rw [hA]
     exact hp
-  · exfalso
-    have hA0 : (Zsqrtd.norm α).natAbs ≠ 0 := by
-      rw [hk]
-      exact pow_ne_zero 2 hp.ne_zero
-    have hcancel : (Zsqrtd.norm α).natAbs * (Zsqrtd.norm β).natAbs
-        = (Zsqrtd.norm α).natAbs * 1 := by
-      rw [mul_one, hnorm, hk]
-    have hB : (Zsqrtd.norm β).natAbs = 1 := mul_left_cancel₀ hA0 hcancel
-    omega
+  · omega
 
 /-- **Conjugate factorization of an odd prime in $\mathbb{Z}[\sqrt{-2}]$.** Let $p$ be an odd
 prime number and let $\pi = a + b\sqrt{-2}$ be an element of $\mathbb{Z}[\sqrt{-2}]$ whose norm
