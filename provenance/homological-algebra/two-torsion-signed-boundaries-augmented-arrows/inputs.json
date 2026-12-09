@@ -1,0 +1,320 @@
+{
+  "CE_provider_source_snapshot": "63932edc54602248367eff777e409d2d4f387bb8",
+  "Native": "UNPERFORMED",
+  "actual_Main_anchor": "fa4d5f056bd2b77bc77c17525b987f51a42d1cdb",
+  "canonical_imports": [
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "eb5d0b3781dc3696c91c2093c43e127fcf11c30f"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/AcyclicResolutionCharacteristicTwo.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.DerivedKilledBy",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "eb5d0b3781dc3696c91c2093c43e127fcf11c30f"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "PRIVATE_PARENT_SOURCE",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/AcyclicResolutionCharacteristicTwo.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.ComputedAcyclicNormalization",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "23d808fc30d8d7aaffe75a414a655d65e81f1f1c"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/AcyclicResolutionCharacteristicTwo.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.SignedBoundaryCompatibility",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/LeftDerived/AcyclicResolutionCharacteristicTwo.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.AcyclicResolutionCharacteristicTwo",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "PRIVATE_PARENT_SOURCE",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/LeftDerived/AcyclicResolutionCharacteristicTwo.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.LeftDerived.AcyclicResolutionSignedCorrection",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "a99f7661a2a9a5ce98f07ef79ae8ebea50febf53"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionComparisonArrows.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionComplexPrecomposition",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionComparisonArrows.lean",
+      "module": "MathlibExt.CategoryTheory.ComparisonArrows",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionComplexPrecomposition.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionPrecomposition",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionComplexPrecomposition.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionIso",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "de3d46a405eea2bf06cbc61496b2aacc4bfcd495"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionComplexPrecomposition.lean",
+      "module": "MathlibExt.AlgebraicTopology.SimplicialObject.CofacePrecomposition",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "de3d46a405eea2bf06cbc61496b2aacc4bfcd495"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionComputedValues.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionComparisonArrows",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionIso.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionNaturality",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "PRIVATE_PARENT_SOURCE",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionNaturality.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionComparison",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "9b24b2ee55dd6a4634c24a150a0963bb97970662"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionPrecomposition.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionNaturality",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionPrecomposition.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.Precomposition",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionPrecompositionArrows.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.AugmentedResolutionPrecomposition",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/DeltaFunctor.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.LongExact",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "PRIVATE_PARENT_SOURCE",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/DeltaFunctor.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Injective.HorseshoeComparison",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "e9007e69821faabe59cf9823830d4789231e0920"
+      ]
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "b583d267edc7e963aaaa1f1b545eba4c524fb48c"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/DeltaFunctor.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.DeltaFunctor.Effaceable",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "b583d267edc7e963aaaa1f1b545eba4c524fb48c"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/LongExact.lean",
+      "module": "MathlibExt.CategoryTheory.Iso",
+      "parent_entry": null
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "ffc8b75850b4a4391c7538e02f7c3aaee2274b10"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/LongExact.lean",
+      "module": "MathlibExt.Algebra.Homology.ShortComplex.Exact",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "ffc8b75850b4a4391c7538e02f7c3aaee2274b10"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "PRIVATE_PARENT_SOURCE",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/LongExact.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Injective.Horseshoe",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "0fe1abee9a18d599e9bcd8100f7f60fcf1799f1c"
+      ]
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "766a1b226ae703221b0dfc3f2f689d310e877a6b"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/LongExact.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.Additive",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "766a1b226ae703221b0dfc3f2f689d310e877a6b"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "PRIVATE_PARENT_SOURCE",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/LongExact.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoeData",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "19fa4daa3dc142532f3b7b97c40086ad3d6bcd6e"
+      ]
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "ad103b45c980ae4f1315f8711e9e6af30a07cd8c"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/LongExact.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.ResolutionComparison",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "ad103b45c980ae4f1315f8711e9e6af30a07cd8c"
+      ]
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "da0ca92d93ba9f181780659dac555f37ef2db471"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/Precomposition.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.Injective.MapResolution",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "da0ca92d93ba9f181780659dac555f37ef2db471"
+      ]
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "ad103b45c980ae4f1315f8711e9e6af30a07cd8c"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/Precomposition.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.ResolutionComparison",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "ad103b45c980ae4f1315f8711e9e6af30a07cd8c"
+      ]
+    },
+    {
+      "actual_Main_entry": [
+        "100644",
+        "blob",
+        "67a171a99c1c6c3a2805960e2f0d84ebee78fa31"
+      ],
+      "classification": "ACTUAL_MAIN",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/Precomposition.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.NatIso",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "67a171a99c1c6c3a2805960e2f0d84ebee78fa31"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "PRIVATE_PARENT_SOURCE",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/SignedBoundaryCompatibility.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.SignedAugmentedAcyclicResolutionComparison",
+      "parent_entry": [
+        "100644",
+        "blob",
+        "4b9e7cc4144a8db40b9c0f688d15d142d97a2353"
+      ]
+    },
+    {
+      "actual_Main_entry": null,
+      "classification": "NEW_UNIT",
+      "consumer": "MathlibExt/CategoryTheory/Abelian/RightDerived/SignedBoundaryCompatibility.lean",
+      "module": "MathlibExt.CategoryTheory.Abelian.RightDerived.DeltaFunctor",
+      "parent_entry": null
+    }
+  ],
+  "normalization_provider_source_snapshot": "8562f1a37f11087d1aa4c5ba3433d48556254009",
+  "original_public_mother": "4184a69dc20234841bd64c2680a17cc0cbe050cf",
+  "receiving_parent_source_snapshot": "25b3d6438e7c30fd4c5477103a605bd23c95c5f9"
+}
