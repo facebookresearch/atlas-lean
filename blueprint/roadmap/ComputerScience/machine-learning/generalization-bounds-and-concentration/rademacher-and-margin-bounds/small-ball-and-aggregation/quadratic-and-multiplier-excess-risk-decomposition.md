@@ -20,18 +20,6 @@ Q_n(f) = \frac{1}{n} \sum_{i=1}^n \bigl(f(X_i) - f^*(X_i)\bigr)^2, \qquad M_n(f)
 
 Realize the sample as measurable maps $(X_i,Y_i):\Omega\to\mathcal{X}\times\mathbb{R}$ on a probability space $(\Omega,\mu)$, independent with respect to $\mu$ and each having pushforward law $P$. The identity and $Q_n(f)\ge 0$ hold for every sample outcome $\omega\in\Omega$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Expected risk](../../risk.md)
-- [Empirical risk](../../empirical-risk.md)
-
-Proof prerequisites:
-
-- [Expected risk](../../risk.md)
-- [Empirical risk](../../empirical-risk.md)
-
 ## Sources
 
 - S. Mendelson, *Learning without concentration*, Journal of the ACM 62(3) (2015), Article 21, 1–25, Section 3, Equation (3.1). <https://doi.org/10.1145/2699439>

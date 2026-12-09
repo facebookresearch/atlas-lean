@@ -145,15 +145,13 @@ private theorem count_square_le (a : ℕ → ℕ) (ha : StrictMono a)
   · have h' : (s.card : ℝ) = 2 * (k : ℝ) + 1 := by exact_mod_cast h
     nlinarith
 
-/--
-Resolved true: Erdős and Szemerédi proved `A(x) ≤ (c + o(1)) x^{1/2}` with `c = ∑_{n ≥ 1} n^{-1/2}
-(n + 1)^{-1} ≈ 1.86` (rediscovered by van Doorn), and Tao gave a short proof of `A(x) ≪ x^{1/2}`
-(erdosproblems.com/440). Source: T. F. Bloom, Erdős Problems, Problem #440,
-https://www.erdosproblems.com/440 (status SOLVED); resolution: P. Erdős and E. Szemerédi, Remarks on
-a problem of the American Mathematical Monthly, Mat. Lapok (1980), 121-124, A(x) ≤ (c + o(1))
-x^{1/2} with c = ∑_{n ≥ 1} n^{-1/2}(n + 1)^{-1} ≈ 1.86; liminf A(x)/x^{1/2} ≤ 1, attained by A = ℕ
-(erdosproblems.com/440).
--/
+/-- **Consecutive terms with small least common multiple are at most of order the square root.**
+For every strictly increasing sequence `a` of positive integers there is a constant `C` with
+`A(x) ≤ C √x` for every natural number `x`, where `A(x) = lcmCount a x`; this proof takes `C = 2`.
+
+Source: T. F. Bloom, Erdős Problems, Problem #440, https://www.erdosproblems.com/440.
+P. Erdős and E. Szemerédi, Remarks on a problem of the American Mathematical Monthly,
+Mat. Lapok (1980), 121–124. -/
 public theorem lcmCountSqrtBound_holds : lcmCountSqrtBound := by
   intro a ha hp
   refine ⟨2, fun x => ?_⟩
