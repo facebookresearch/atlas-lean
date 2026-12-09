@@ -1,35 +1,37 @@
 # Driver-accumulation Wright–Fisher model
 
-Fix integers $d \ge k \ge 1$ (susceptible driver genes and the number of driver mutations defining cancer), a per-gene mutation probability per cell division $u \in (0,1)$ and a selective advantage $s \ge 0$ per driver mutation. Each cell is a binary string of length $d$; since all drivers are exchangeable, it suffices to track the **error classes** $j = 0, 1, \dots, k$, where class $j < k$ consists of cells with exactly $j$ mutated drivers and class $k$ of cells with at least $k$ mutated drivers. Let $N(t)$ be the population size in generation $t$, $N_j(t)$ the number of cells in class $j$ and $x_j(t) = N_j(t)/N(t)$.
+Fix integers $d \ge k \ge 1$ (the number of susceptible driver genes and the number of driver mutations that defines cancer), a per-gene mutation probability per cell division $u$ with $0 < u < 1$, and a selective advantage $s \ge 0$ per driver mutation. Cells are tracked by their **error class** $j \in \{0, 1, \dots, k\}$: class $j < k$ holds the cells with exactly $j$ mutated drivers, and class $k$ the cells with at least $k$. A generation is a vector $m = (m_0, \dots, m_k)$ of class counts in $\mathbb N^{k+1}$, with class frequencies $x_j = m_j / \sum_{i=0}^{k} m_i$; the empty generation, with $\sum_i m_i = 0$, has every frequency $0$.
 
 The relative fitness of class $j$ is
 
-$$w_j = \frac{(1+s)^j}{\sum_{\ell=0}^{k} (1+s)^\ell x_\ell},$$
+$$w_j = \frac{(1+s)^j}{\sum_{\ell=0}^{k} (1+s)^\ell x_\ell}.$$
 
-so each additional driver multiplies fitness by $1+s$ (no epistasis). Ignoring back mutation, a cell sampled for generation $t+1$ belongs to class $j < k$ with probability
+A child of a parent in class $i$ lies in class $j$ with probability
 
-$$\theta_j = \sum_{i=0}^{j} \binom{d-i}{j-i}\, u^{\,j-i} (1-u)^{\,d-j}\, w_i\, x_i(t),$$
+$$c_{ij} = \begin{cases} \binom{d-i}{j-i}\, u^{\,j-i} (1-u)^{\,d-j} & \text{if } i \le j < k, \\ 0 & \text{if } j < i \text{ and } j < k, \\ \Pr\big[\mathrm{Bin}(d-i, u) \ge k-i\big] & \text{if } j = k, \end{cases}$$
 
-i.e. a parent of class $i$ is chosen proportionally to fitness and then acquires exactly $j-i$ new mutations among its $d-i$ unmutated drivers, and to class $k$ with probability
+and a cell of the next generation lies in class $j$ with probability
 
-$$\theta_k = \sum_{i=0}^{k} w_i\, x_i(t)\, \Pr\big[\mathrm{Bin}(d-i, u) \ge k-i\big],$$
+$$\theta_j = \sum_{i=0}^{k} w_i\, x_i\, c_{ij}, \qquad j = 0, \dots, k.$$
 
-the chance that the parent's mutated drivers reach at least $k$ (for $i = k$ this probability is $1$). Since $\sum_i w_i x_i = 1$ and, for each parent class $i$, the events "exactly $j - i$ new mutations" ($i \le j < k$) and "at least $k - i$" partition the outcomes, $\sum_{j=0}^{k} \theta_j = 1$. The next generation is multinomial,
+Given population sizes $N : \mathbb N \to \mathbb N$, an arbitrary sequence, and a generation-$0$ state $\bar m \in \mathbb N^{k+1}$, the **path law** is the law of the sequence of generations $(G_t)_{t \ge 0}$, $G_t \in \mathbb N^{k+1}$, built by the Ionescu-Tulcea theorem from the following transitions, started at generation $0$ from $G_0 = \bar m$. Given $G_0, \dots, G_t$, the next generation is
 
-$$\big(N_0(t+1), \dots, N_k(t+1)\big) \sim \mathrm{Multinomial}\big(N(t+1);\ \theta_0, \dots, \theta_k\big),$$
+$$G_{t+1} \sim \mathrm{Multinomial}\big(N(t+1);\ \theta_0, \dots, \theta_k\big),$$
 
-and the population grows approximately exponentially from $N(0) = N_{\mathrm{init}}$ to a final size $N_{\mathrm{fin}}$ (Beerenwinkel et al. take $N_{\mathrm{init}} = 10^6$ and $N_{\mathrm{fin}} = 10^9$ cells over about 11 years, one generation per day). The **waiting time to cancer** $t_k$ is the first generation in which $N_k(t) > 0$.
-
-Because only the first appearance of a cell with at least $k$ mutated drivers matters, the $2^d$ genotypes collapse to $k+1$ classes, which makes simulation feasible even for $N \approx 10^9$.
-
-## Depends on
-
-- [Neutral Wright–Fisher transition matrix](../../../../population-genetics/wright-fisher-markov-chain/wright-fisher.md)
+with $\theta$ computed at the frequencies of $G_t$, if $G_t$ has at least one cell; if $G_t$ is the empty generation, then $G_{t+1}$ is the empty generation. The size $N(0)$ is not used, since generation $0$ is the given state $\bar m$.
 
 ## Expansion
 
-The binomial factor counts the ways to choose which $j-i$ of the remaining $d-i$ genes mutate, each independently with probability $u$, while the other $d-j$ stay unmutated. Beerenwinkel et al. print the formula for $\theta_j$ for every $j \le k$ with class $k$ meaning exactly $k$ drivers; for $k < d$ those weights sum to less than $1$, so the top class here absorbs all cells with at least $k$ drivers, which leaves $t_k$ unchanged. With $s > 0$ the simulated class distribution quickly settles into a travelling wave of approximately constant variance that moves to higher classes at constant speed, so $t_k$ grows linearly in $k$; with $s = 0$ waiting times for realistic $u$ and $N$ are far longer than the clinical adenoma–carcinoma interval. The Wright–Fisher rather than Moran dynamics is chosen for computational efficiency; both behave similarly for large populations.
+The binomial factor counts the ways to choose which $j-i$ of the remaining $d-i$ genes mutate, each independently with probability $u$, while the other $d-j$ stay unmutated. See [The waiting time to cancer](../../waiting-time.md) for the waiting time to cancer of a sequence of generations, and [Class probabilities sum to one](../../sum-class-prob.md) for $\sum_{j=0}^{k} \theta_j = 1$.
+
+## Remarks
+
+**The source's claims beyond the statement above.** "Each cell is represented by its genotype, which is a binary string of length $d = 100$ corresponding to the 100 potential driver genes. The population is initially homogeneous and composed of wild-type cells which are represented by the all-zeros string. In each generation, $N(t)$ genotypes are sampled with replacement from the previous generation. For large population sizes of … cells, it is not feasible to track the fate of each of the possible … mutants in computer simulations. However, we are interested in the first appearance of any $k$-fold mutant in the system ($k = 20$). Thus, it suffices to trace the $k + 1$ mutant error classes, i.e., the number of $j$-fold mutants $N_j(t)$ for each $j = 0, \dots, k$, in each generation." (Beerenwinkel et al. 2007, Methods, "Wright-Fisher process")
+
+"The average growth rate determined in [45] implies that it takes ∼11 years for an adenoma to grow from … to … cells." (Beerenwinkel et al. 2007, Methods, "Wright-Fisher process")
+
+"We assume a cell turnover of one per day [27]" (Beerenwinkel et al. 2007, Introduction)
 
 ## Sources
 
-- N. Beerenwinkel, T. Antal, D. Dingli, A. Traulsen, K. W. Kinzler, V. E. Velculescu, B. Vogelstein and M. A. Nowak, "Genetic progression and the waiting time to cancer", PLoS Computational Biology 3(11) (2007), e225, Methods ("Wright-Fisher process"), <https://doi.org/10.1371/journal.pcbi.0030225>, PMCID: PMC2065895.
+- N. Beerenwinkel, T. Antal, D. Dingli, A. Traulsen, K. W. Kinzler, V. E. Velculescu, B. Vogelstein and M. A. Nowak, "Genetic progression and the waiting time to cancer", PLoS Computational Biology 3(11) (2007), e225, Introduction and Methods ("Wright-Fisher process"), <https://doi.org/10.1371/journal.pcbi.0030225>, PMCID: PMC2065895.

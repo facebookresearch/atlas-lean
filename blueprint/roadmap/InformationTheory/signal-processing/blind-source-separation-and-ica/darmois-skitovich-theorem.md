@@ -28,3 +28,4 @@ Break the classical characteristic-function proof into four sub-lemmas: (1) symm
 - G. Darmois, "Analyse générale des liaisons stochastiques: Étude particulière de l'analyse factorielle linéaire", *Revue de l'Institut International de Statistique* 21(1/2) (1953), 2–8, [doi:10.2307/1401511](https://doi.org/10.2307/1401511).
 - V. P. Skitovich, "On a property of the normal distribution", *Doklady Akademii Nauk SSSR* 89 (1953), 217–219.
 - A. M. Kagan, Yu. V. Linnik and C. R. Rao, *Characterization Problems in Mathematical Statistics*, Wiley, 1973, Theorem 3.1.1.
+- P. Comon, "Independent component analysis, A new concept?", *Signal Processing* 36(3) (1994), 287–314, Appendix A.7, Theorem 19, [doi:10.1016/0165-1684(94)90029-9](https://doi.org/10.1016/0165-1684(94)90029-9).

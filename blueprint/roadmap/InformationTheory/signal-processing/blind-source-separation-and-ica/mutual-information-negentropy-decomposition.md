@@ -36,9 +36,8 @@ Nonnegativity and the zero-characterization $D_{\mathrm{KL}}(P_Y \| \bigotimes_{
 - [Nonnegativity and invertible affine invariance of negentropy](negentropy-nonnegativity-and-affine-invariance.md)
 - [Whitening and orthogonal reduction of linear ICA](whitening-and-orthogonal-reduction.md)
 - [Mutual information of a joint probability measure](../../entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
-- [Mutual information vanishes exactly under independence](../../entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information-to-measure-eq.md)
 
 ## Sources
 
-- P. Comon, "Independent component analysis, A new concept?", *Signal Processing* 36(3) (1994), 287–314, Section 3.1, Equations (3.4)–(3.5), [doi:10.1016/0165-1684(94)90029-9](https://doi.org/10.1016/0165-1684(94)90029-9).
+- P. Comon, "Independent component analysis, A new concept?", *Signal Processing* 36(3) (1994), 287–314, Section 2.3, Equation (2.14), Appendix A.3, and Section 3.1, Equation (3.5), [doi:10.1016/0165-1684(94)90029-9](https://doi.org/10.1016/0165-1684(94)90029-9).
 - A. Hyvärinen, J. Karhunen and E. Oja, *Independent Component Analysis*, Wiley, 2001, Section 10.2, Equation (10.12), [doi:10.1002/0471221317](https://doi.org/10.1002/0471221317).
