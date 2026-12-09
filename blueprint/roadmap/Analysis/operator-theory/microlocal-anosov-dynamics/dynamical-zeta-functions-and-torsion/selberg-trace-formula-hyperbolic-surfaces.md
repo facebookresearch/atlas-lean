@@ -19,14 +19,14 @@ $$
 ## Depends on
 
 - [Selberg trace formula for compact quotients](../../../../RepresentationTheory/automorphic-representations/trace-formula-shimura-and-global-langlands/selberg-trace-formula-compact-quotient.md)
-- [Laplace–Beltrami operator](../../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
-- [Generalized Gauss–Bonnet–Chern theorem](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/gauss-bonnet-chern-theorem.md)
+- [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
+- [Generalized Gauss–Bonnet–Chern theorem](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/gauss-bonnet-chern-theorem.md)
 
 ## Proof depends on
 
 - [Selberg trace formula for compact quotients](../../../../RepresentationTheory/automorphic-representations/trace-formula-shimura-and-global-langlands/selberg-trace-formula-compact-quotient.md)
-- [Laplace–Beltrami operator](../../../../Geometry/riemannian-geometry/laplace-beltrami-operator/laplacian.md)
-- [Generalized Gauss–Bonnet–Chern theorem](../../../../Geometry/differential-topology/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/gauss-bonnet-chern-theorem.md)
+- [Laplace–Beltrami operator](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
+- [Generalized Gauss–Bonnet–Chern theorem](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/gauss-bonnet-chern-theorem.md)
 
 ## Sources
 
