@@ -7,17 +7,10 @@ face uses transport $\tau_{01}a$ along the first edge of $\sigma$.
 Every other face keeps the coefficient $a$ at the unchanged first
 vertex. The boundary is the alternating sum of these face maps.
 
-Path transport around a triangle agrees with composition along two
-edges since the two routes are homotopic relative endpoints. This gives
-the face identities and makes the boundary square to zero. The homology
-of this complex is $H_n(X;\mathcal L)$; for a constant local system the
-formula reduces to the ordinary singular complex with coefficients.
-
-## Depends on
-
-- [Local coefficient systems](local-coefficients.md)
-- [The singular chain complex with coefficients](singular-chain-complex-functor.md): a constant system gives the same chain groups and face maps.
+The degree-$n$ homology of this complex is $H_n(X;\mathcal L)$. When
+$\mathcal L$ is the constant system with fibre $A$, the complex is
+isomorphic to the ordinary singular chain complex with coefficients in $A$.
 
 ## Sources
 
-- [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §3.H, “Local Coefficients,” singular chains with local coefficients.
+- [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §3.H, pp. 330–331, for chains with coefficients in a bundle of abelian groups.
