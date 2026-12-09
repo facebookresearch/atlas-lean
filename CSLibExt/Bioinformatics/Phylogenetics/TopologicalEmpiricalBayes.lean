@@ -37,9 +37,9 @@ reconstructed state is then a state of largest posterior probability
 
 * `tebPosterior_unique`: with a single topology, the posterior is the marginal posterior of
   Eq. (1).
-* `tebPosterior_column`: when the topologies are weighted by the column itself, the posterior is
-  the ratio of Eq. (3) of the source, the form used by Huelsenbeck and Bollback (2001) and by Pagel
-  et al. (2004).
+* `tebPosterior_column`: when the topologies are weighted by the column itself, the posterior is the
+  ratio of Eq. (3) of the source, the form used by Huelsenbeck and Bollback (2001) and by
+  Pagel et al. (2004) (not read).
 
 ## Implementation notes
 
@@ -129,8 +129,8 @@ divided by the same sum over the topologies and all states.
 
 Source: V. Hanson-Smith, B. Kolaczkowski and J. W. Thornton, *Robustness of ancestral sequence
 reconstruction to phylogenetic uncertainty*, Mol. Biol. Evol. 27(9) (2010), 1988–1999,
-Eqs. (2) and (3), which the source attributes to Huelsenbeck and Bollback (2001) and Pagel et al.
-(2004).
+Eqs. (2) and (3); the source gives Eq. (3) as the form used by Huelsenbeck and Bollback (2001) and
+Pagel et al. (2004) (not read).
 
 Source's version: the source states that its Eq. (2) is equivalent to Eq. (3), with a proof in its
 supplementary note 1 (not read). -/
