@@ -47,15 +47,15 @@ voters: asymptotically complete aggregation of information and complete social i
 
 ## Implementation notes
 
-Kalai takes strong simple games on finite sets of voters. The definitions here take any
-cooperative game, on any type of voters except in `winProb` and
-`HasAsymptoticallyCompleteAggregation`, which take finitely many voters, as on the page: then every
-set of coalitions is measurable, so `winProb` is a probability. `isTournament_socialPreference`
-assumes the game simple and strong, as it needs both. Monotonicity is
-assumed nowhere, as in Kalai's Definitions 1.2 and 1.4. `P_p` is the measure of the winning
-coalitions under `setBernoulli Set.univ p`, the law of a random set that contains each voter
-independently with probability `p`, so `p` ranges over `unitInterval`; `winProb_eq_sum` gives
-the finite sum.
+Kalai takes strong simple games on a set of `n` voters. The definitions here take any cooperative
+game, on any type of voters except in `winProb` and `HasAsymptoticallyCompleteAggregation`, which
+take finitely many voters, as on the page: then every set of coalitions is measurable, so `winProb`
+is a probability. `isTournament_socialPreference` assumes the game simple and strong, as it needs
+both. Monotonicity is assumed nowhere, as in Kalai's Definitions 1.2 and 1.4, although Kalai
+introduces the games under a standing assumption of monotonicity and defines `P_p` for a monotone
+strong simple game. `P_p` is the measure of the winning coalitions under `setBernoulli Set.univ p`,
+the law of a random set that contains each voter independently with probability `p`, so `p` ranges
+over `unitInterval`; `winProb_eq_sum` gives the finite sum.
 
 Kalai indexes sequences of games from `1` and complete social indeterminacy gives, for each
 number `m` of alternatives, an index `k(m)` from which every asymmetric relation on `m`
@@ -74,8 +74,11 @@ voter `i` prefers `a` to `b`. The existing `IsTournament` of
 
 ## References
 
-* G. Kalai, *Social indeterminacy*, Econometrica 72(5) (2004) 1565–1581, read in the published
-  version on the author's homepage.
+* G. Kalai, *Social Indeterminacy*, Econometrica 72(5) (2004) 1565–1581; read in the
+  discussion-paper version, Center for the Study of Rationality, Hebrew University, Discussion
+  Paper 362 (June 2004), Section 1: p. 3 (asymmetric relations), p. 5 (simple and strong games,
+  and the standing assumption of monotonicity), p. 6 (`P_p` and Definition 1.2) and p. 7 (the
+  social welfare function of a strong simple game, its image, and Definition 1.4).
 -/
 
 @[expose] public section
@@ -94,10 +97,11 @@ variable {N : Type*}
 real number $v(S)$ to each coalition $S \subseteq N$, with $v(\emptyset) = 0$. The game is strong
 if $v(S) + v(N \setminus S) = 1$ for every coalition $S \subseteq N$.
 
-Source: introduced here, for the strong simple games of G. Kalai, *Social indeterminacy*,
-Econometrica 72(5) (2004) 1565–1581, read in the published version on the author's homepage
-(p. 1566), which are stated there for simple games on a finite set $N$ of voters, which assign to
-every coalition the value $0$ or $1$, with $v(\emptyset) = 0$ and $v(N) = 1$ (p. 1566). -/
+Source: introduced here, for the strong simple games of G. Kalai, *Social Indeterminacy*,
+Econometrica 72(5) (2004) 1565–1581; read in the discussion-paper version, Center for the Study of
+Rationality, Hebrew University, Discussion Paper 362 (June 2004), p. 5, where they are stated for
+simple games on a set $N$ of players (voters), which assign to every coalition the value $1$ or $0$,
+with $v(\emptyset) = 0$ and $v(N) = 1$. -/
 def IsStrong (v : CoopGame N) : Prop :=
   ∀ S : Set N, v.charFun S + v.charFun Sᶜ = 1
 
@@ -108,21 +112,23 @@ the random coalition $S \subseteq N$ contains each voter independently with prob
 measure of the set of coalitions $S$ with $v(S) = 1$ under the product of the Bernoulli
 distributions with parameter $p$ on $N$ (Mathlib's `setBernoulli`).
 
-Source: introduced here, for $P_p(G)$ of G. Kalai, *Social indeterminacy*, Econometrica 72(5) (2004)
-1565–1581, read in the published version on the author's homepage (Definition 1.2 and the paragraph
-before it, p. 1567), which is stated there for a monotone strong simple game $G$ on a finite set of
-voters, as the probability that a candidate is elected when each voter votes for the candidate
-independently with probability $p$ (p. 1567). -/
+Source: introduced here, for $P_p(G)$ of G. Kalai, *Social Indeterminacy*, Econometrica 72(5) (2004)
+1565–1581; read in the discussion-paper version, Center for the Study of Rationality, Hebrew
+University, Discussion Paper 362 (June 2004), p. 6 (Definition 1.2 and the paragraph before it),
+where it is stated for a monotone strong simple game $G$ describing an election between two
+candidates, as the probability that the first candidate is elected when each voter votes for that
+candidate with probability $p$ and for the other with probability $1 - p$, independently. -/
 noncomputable def winProb [Finite N] (v : CoopGame N) (p : I) : ℝ :=
   setBer((Set.univ : Set N), p).real {S | IsWinning v S}
 
 /-- **Tournament.** A relation $T$ on a type $A$ is a tournament if $T(a, a)$ holds for no
 $a \in A$ and, for any two distinct $a, b \in A$, exactly one of $T(a, b)$ and $T(b, a)$ holds.
 
-Source: introduced here, for the asymmetric relations of G. Kalai, *Social indeterminacy*,
-Econometrica 72(5) (2004) 1565–1581, read in the published version on the author's homepage
-(p. 1565), which are stated there on a finite set $X$, as the binary relations $R$ such that every
-pair of elements $x, y$ of $X$ is ascribed one and only one of $x R y$ and $y R x$ (p. 1565). -/
+Source: introduced here, for the asymmetric relations of G. Kalai, *Social Indeterminacy*,
+Econometrica 72(5) (2004) 1565–1581; read in the discussion-paper version, Center for the Study of
+Rationality, Hebrew University, Discussion Paper 362 (June 2004), p. 3, where they are stated on a
+finite set $X$, as the binary relations $R$ such that every pair of elements $x, y$ of $X$ is
+ascribed one and only one of $x R y$ and $y R x$. -/
 def IsTournament {A : Type*} (T : A → A → Prop) : Prop :=
   (∀ a, ¬ T a a) ∧ ∀ a b, a ≠ b → (T a b ↔ ¬ T b a)
 
@@ -134,10 +140,11 @@ $F_v(R)$ is the relation on $A$ in which $a$ is preferred to $b$ exactly when th
 the voters who prefer $a$ to $b$ is winning, that is, has worth $1$.
 
 Source: introduced here, for the social preference relation of the neutral social welfare function
-described by a strong simple game of G. Kalai, *Social indeterminacy*, Econometrica 72(5) (2004)
-1565–1581, read in the published version on the author's homepage (p. 1567), which is stated there
-for a strong simple game on a finite set of individuals and the profiles of their preference order
-relations (p. 1567). -/
+described by a strong simple game of G. Kalai, *Social Indeterminacy*, Econometrica 72(5) (2004)
+1565–1581; read in the discussion-paper version, Center for the Study of Rationality, Hebrew
+University, Discussion Paper 362 (June 2004), p. 7, where it is stated for a strong simple game
+defined on the set of individuals and the order relations $R_1, \dots, R_n$ that represent their
+preferences. -/
 def socialPreference {A : Type*} (v : CoopGame N) (R : Profile A N) (a b : A) : Prop :=
   IsWinning v {i | (R i).lt a b}
 
@@ -149,9 +156,11 @@ where $F_v(R)$ prefers $a$ to $b$ exactly when the coalition of the voters who p
 has worth $1$.
 
 Source: introduced here, for the image of a social welfare function of G. Kalai, *Social
-indeterminacy*, Econometrica 72(5) (2004) 1565–1581, read in the published version on the author's
-homepage (p. 1567), which is stated there as a set of asymmetric relations, for the neutral social
-welfare function described by a strong simple game on a finite set of individuals (p. 1567). -/
+Indeterminacy*, Econometrica 72(5) (2004) 1565–1581; read in the discussion-paper version, Center
+for the Study of Rationality, Hebrew University, Discussion Paper 362 (June 2004), p. 7, where it is
+stated as the set of asymmetric relations that derive from a social welfare function for some
+profile of individual preferences, and taken for the neutral social welfare function described by a
+strong simple game (Definition 1.4). -/
 def socialWelfareImage (v : CoopGame N) (A : Type*) : Set (A → A → Prop) :=
   Set.range (socialPreference (A := A) v)
 
@@ -163,10 +172,10 @@ every $p \in (1/2, 1]$, where $P_p(v_k)$ is the probability that $v_k(S) = 1$ wh
 coalition $S \subseteq N_k$ contains each voter independently with probability $p$.
 
 Source: introduced here, for the sequences with asymptotically complete aggregation of information
-of G. Kalai, *Social indeterminacy*, Econometrica 72(5) (2004) 1565–1581, read in the published
-version on the author's homepage (Definition 1.2, p. 1567), which are stated there for sequences
-$(G_k)_{k = 1, 2, \dots}$ of strong simple games on finite sets of voters, for every $p > 1/2$
-(p. 1567). -/
+of G. Kalai, *Social Indeterminacy*, Econometrica 72(5) (2004) 1565–1581; read in the
+discussion-paper version, Center for the Study of Rationality, Hebrew University, Discussion
+Paper 362 (June 2004), Definition 1.2, p. 6, where they are stated for sequences
+$(G_k)_{k = 1, 2, \dots}$ of strong simple games, for every $p > 1/2$. -/
 def HasAsymptoticallyCompleteAggregation {N : ℕ → Type*} [∀ k, Finite (N k)]
     (v : ∀ k, CoopGame (N k)) : Prop :=
   ∀ p : I, (1 / 2 : ℝ) < p → Tendsto (fun k => winProb (v k) p) atTop (𝓝 1)
@@ -182,10 +191,11 @@ has worth $1$. A tournament on $A$ is a relation $T$ such that $T(a, a)$ holds f
 for any two distinct $a, b \in A$, exactly one of $T(a, b)$ and $T(b, a)$ holds.
 
 Source: introduced here, for the sequences that lead to complete social indeterminacy of G. Kalai,
-*Social indeterminacy*, Econometrica 72(5) (2004) 1565–1581, read in the published version on the
-author's homepage (Definition 1.4, pp. 1567–1568), which are stated there for sequences of strong
-simple games on finite sets of voters, with an index $k(m)$ for each number $m$ of alternatives and
-each asymmetric relation on a set of $m$ alternatives (pp. 1567–1568). -/
+*Social Indeterminacy*, Econometrica 72(5) (2004) 1565–1581; read in the discussion-paper version,
+Center for the Study of Rationality, Hebrew University, Discussion Paper 362 (June 2004),
+Definition 1.4, p. 7, where they are stated for sequences of strong simple games, with an index
+$k(m)$ for each number $m$ of alternatives and each asymmetric relation on a set of $m$
+alternatives. -/
 def LeadsToCompleteSocialIndeterminacy {N : ℕ → Type*} (v : ∀ k, CoopGame (N k)) : Prop :=
   ∀ (A : Type) [Finite A] (T : A → A → Prop), IsTournament T →
     ∃ k₀, ∀ k ≥ k₀, T ∈ socialWelfareImage (v k) A
@@ -199,10 +209,10 @@ $F_v(R)$, in which $a$ is preferred to $b$ exactly when the coalition of the vot
 $a$ to $b$ is winning, is a tournament on $A$: no alternative is preferred to itself and, for
 any two distinct alternatives, exactly one is preferred to the other.
 
-Source: derived here. In G. Kalai, *Social indeterminacy*, Econometrica 72(5) (2004) 1565–1581, read
-in the published version on the author's homepage, a social welfare function associates an
-asymmetric relation with every profile, and this rule describes such a function by a strong simple
-game (p. 1567). -/
+Source: derived here. A social welfare function associates an asymmetric relation with every
+profile, and this rule describes such a function by a strong simple game, in G. Kalai, *Social
+Indeterminacy*, Econometrica 72(5) (2004) 1565–1581; read in the discussion-paper version, Center
+for the Study of Rationality, Hebrew University, Discussion Paper 362 (June 2004), p. 7. -/
 theorem isTournament_socialPreference {A : Type*} {v : CoopGame N} (hv : IsSimple v)
     (hs : IsStrong v) (R : Profile A N) : IsTournament (socialPreference v R) := by
   refine ⟨fun a => ?_, fun a b hab => ?_⟩
@@ -231,8 +241,9 @@ $$P_p(v) = \sum_{S \subseteq N} p^{\lvert S\rvert} (1 - p)^{\lvert N\rvert - \lv
 where $P_p(v)$ is the probability that $v(S) = 1$ when the random coalition $S \subseteq N$
 contains each voter independently with probability $p$.
 
-Source: derived here, for $P_p(G)$ of G. Kalai, *Social indeterminacy*, Econometrica 72(5) (2004)
-1565–1581, read in the published version on the author's homepage (p. 1567). -/
+Source: derived here, for $P_p(G)$ of G. Kalai, *Social Indeterminacy*, Econometrica 72(5) (2004)
+1565–1581; read in the discussion-paper version, Center for the Study of Rationality, Hebrew
+University, Discussion Paper 362 (June 2004), p. 6. -/
 theorem winProb_eq_sum [Fintype N] (v : CoopGame N) (hv : IsZeroOne v) (p : I) :
     winProb v p = ∑ S : Finset N, (p : ℝ) ^ S.card * (1 - p : ℝ) ^ (Fintype.card N - S.card) *
       v.charFun S := by
