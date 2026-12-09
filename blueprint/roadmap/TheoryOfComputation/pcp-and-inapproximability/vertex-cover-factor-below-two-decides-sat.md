@@ -4,6 +4,8 @@ Fix a real $1\le\alpha<2$. This is the statement that if one deterministic polyn
 
 Khot and Regev (2008) showed, based on Khot's Unique Games Conjecture, that vertex cover is hard to approximate within any constant factor better than $2$; Khot, Minzer and Safra (2023) state, as an implication of their 2-to-2 Games Theorem, that Vertex Cover is NP-hard to approximate within a factor strictly less than $\sqrt2$. A proof of the statement here has been claimed in an OpenAI preprint, "The Factor-Two Hardness Threshold for Vertex Cover" (23 September 2026).
 
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+
 ## Depends on
 
 - The finite-alphabet transducer for an explicit cover and the raw three-slot SAT language above.

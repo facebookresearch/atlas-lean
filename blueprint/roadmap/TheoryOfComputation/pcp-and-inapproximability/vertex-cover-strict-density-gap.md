@@ -2,9 +2,11 @@
 
 This is the statement that for every integer $m\ge4$ there is one deterministic polynomial-time finite-stack machine with finite stack alphabets that maps every raw binary word $x$ to an explicit finite simple unweighted graph $G_x$. Edges are a list of distinct increasing endpoint pairs. The bit output is the framed binary vertex count, all vertex names, the edge count and all edge endpoints. Let $\tau(G)$ be the minimum cardinality of a vertex set meeting every edge, and let $n=|V(G_x)|$. On a satisfiable canonically encoded three-slot CNF the graph satisfies $\tau(G_x)<(1/2+1/m)n$; on every other word, including malformed encodings, $\tau(G_x)>(1-1/m)n$. Both inequalities are strict and are between real numbers after casting the natural cardinalities.
 
-The input uses signed literals with self-delimiting canonical binary natural names and a continuation bit per three-literal clause. The time bound is polynomial in the original input bit length for fixed $m$.
+Input clauses have three signed literals with canonically framed little-endian binary natural variable names (a leading $1$ per digit and a closing $0$); each signed literal consists of the sign bit, $1$ for a positive literal, followed by its framed name; a leading $1$ introduces each clause and $0$ ends the clause list. Decoding requires exhaustion of the input. The time bound is polynomial in the original input bit length for fixed $m$.
 
 Khot and Regev (2008) showed, based on Khot's Unique Games Conjecture, that vertex cover is hard to approximate within any constant factor better than $2$; Khot, Minzer and Safra (2023) state, as an implication of their 2-to-2 Games Theorem, that Vertex Cover is NP-hard to approximate within a factor strictly less than $\sqrt2$. A proof of the statement here has been claimed in an OpenAI preprint, "The Factor-Two Hardness Threshold for Vertex Cover" (23 September 2026).
+
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
 
 ## Depends on
 
