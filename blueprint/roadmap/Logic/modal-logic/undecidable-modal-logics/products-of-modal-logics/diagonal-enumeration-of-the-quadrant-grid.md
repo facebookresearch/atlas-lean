@@ -10,18 +10,6 @@ $$
 \end{aligned}
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Remarks
-
-The source notes that $\mathrm{pair}$ is a bijection and writes $\# : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ for its inverse. It calls the points with first coordinate zero the *wall* and writes $\mathrm{left}_n$ for the index of the left neighbor of $\mathrm{pair}(n)$ when that point is not on the wall. For each $n \in \mathbb{N}$ it writes $\mathrm{plane}_n=\{(i,j)\mid \#(i,j) \le n\}$ for the corresponding initial region of the quadrant.
-
 ## Sources
 
 - D. Gabelaia, A. Kurucz, F. Wolter and M. Zakharyaschev, “Products of ‘transitive’ modal logics”, *Journal of Symbolic Logic* 70(3):993–1021, 2005, doi:10.2178/jsl/1122038925. Read in the [authors' copy](https://kuag19.github.io/homepage/prod.pdf): §5.1, pp. 14–15 (recursion, inverse, wall and left-neighbor indices; Fig. 2), and §5.3, pp. 21–22 (the regions $\mathrm{plane}_n$).
