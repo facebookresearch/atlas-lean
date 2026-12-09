@@ -15,8 +15,8 @@ import Mathlib.Tactic.NormNum.RealSqrt
 /-!
 # Tests for gene-module concordance
 
-In the three-gene dataset below, genes zero and one have opposite centered profiles despite
-unequal means. Gene two is orthogonal to gene zero after centering. Changing just the second
+In the three-gene dataset below, genes zero and one both have mean 4; after centering,
+gene 1 is −3 times gene 0. Gene two is orthogonal to gene zero after centering. Changing just the second
 gene's sample ordering destroys perfect concordance without changing its marginal observations.
 -/
 
