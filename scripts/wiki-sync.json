@@ -96581,6 +96581,7 @@
 "MathlibExt.Analysis.ScottishBook74Wanted.scottishBook74_holds": "f85796eb79b7dac3",
 "MathlibExt.Analysis.ScottishBook8Wanted.ScottishBookProblem8Claim": "79dfc87208ce67fe",
 "MathlibExt.Analysis.ScottishBook8Wanted.mazur8CauchyProduct_refuted": "6855ae80cc57949b",
+"MathlibExt.Analysis.SegmentCoordinateSpace.exists_segmentCoordinateSpace": "621ba16788765acc",
 "MathlibExt.Analysis.SendovRadiusConstantWanted.IsAdmissibleRadius": "0e7c3f0b8d0df0f4",
 "MathlibExt.Analysis.SendovRadiusConstantWanted.IsAdmissibleRadius.mono": "89c59eef41b60f43",
 "MathlibExt.Analysis.SendovRadiusConstantWanted.bddBelow_admissibleRadii": "6017198d5cf83c45",
