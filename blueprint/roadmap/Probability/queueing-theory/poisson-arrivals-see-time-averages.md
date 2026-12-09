@@ -19,20 +19,6 @@ in the sense that if either limit exists then so does the other and they are equ
 - [Elementary renewal theorem](../point-processes/renewal-processes/elementary-renewal-theorem.md)
 - [Functional law of large numbers for the unit Poisson process](../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)
 
-## Proof sketch
-
-Use the joint past of $N$ and $X$ as the filtration. Lack of anticipation makes $N$ a Poisson process relative to this filtration. The pre-arrival integrand is $H_s=f(X(s-))$: the left-limit process is adapted and left-continuous, hence predictable, and a measurable function of it is still predictable. This does not require $f(X)$ to have left limits. Since a càdlàg path has at most countably many jumps, $H_s=f(X(s))$ for Lebesgue-almost every $s$ on each path.
-
-Write $B_t=t^{-1}\int_0^t f(X(s))\,ds$. The compensated integral is $M_t=\sum_{k=1}^{N(t)}f(X(t_k-))-\lambda tB_t$, and the strong law gives $M_t/t\to0$ almost surely. The renewal count law gives $N(t)/t\to\lambda$ (equivalently, rescale the unit-rate Poisson law). Once $N(t)>0$,
-
-$$
-\frac{1}{N(t)}\sum_{k=1}^{N(t)}f(X(t_k-))-B_t
-=\frac{M_t/t}{N(t)/t}+\left(\frac{\lambda}{N(t)/t}-1\right)B_t\longrightarrow 0
-\qquad\text{almost surely},
-$$
-
-because $|B_t|\le\|f\|_\infty$. No limit for $B_t$ was assumed. If the arrival averages converge, use $N(t)\to\infty$; if the time averages converge, evaluate at $t=t_n$, where $N(t_n)=n$.
-
 ## Sources
 
 - K. Sigman, [*Continuous-time Markov chains*](https://www.columbia.edu/~ks20/stochastic-I/stochastic-I-CTMC.pdf), Columbia University, 2009, §1.15, Theorem 1.3, pp. 22–24 (lack of anticipation and the bounded-observable PASTA statement; proof omitted there).
