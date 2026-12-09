@@ -115,22 +115,15 @@ structure MicroReversible (bar : σ → σ) (β : ℝ) (ρF ρR : σ → ℝ) (M
   micro_rev : ∀ x,
     condPathProb M x = Real.exp (-β * QF x) * condPathProb MR (reversePath bar x)
 
-/-- **Crooks fluctuation theorem.** Assume the setting `MicroReversible` (`bar` an involution;
-positive initial probability vectors `ρ_F`, `ρ_R`; stochastic matrices `M`, `MR`; forward and
-reverse heats with `QR[x̄(-t)] = -QF[x]`; microscopic reversibility with `QF`). Then for every
-real `ω`, the probabilities `P_F(ω) = ∑_{x : ω_F[x] = ω} P_F[x]` and
-`P_R(-ω) = ∑_{y : ω_R[y] = -ω} P_R[y]` satisfy `P_F(+ω) = e^{ω} P_R(-ω)` (Crooks 1999, Eq. (2)),
-where `ω_F[x] = ln ρ_F(x_0) - ln ρ_R(x̄_n) - β QF[x]` and
-`ω_R[y] = ln ρ_R(y_0) - ln ρ_F(ȳ_n) - β QR[y]` are the path functionals of the forward and
-reverse processes (`entropyProduction`), for arbitrary positive initial laws `ρ_F`, `ρ_R`. Each
-agrees with the log-ratio of the probabilities of a path and of its time reversal on their common
-positive support, and extends it to the paths where both probabilities vanish. They are Crooks's
-entropy productions when `ρ_R` is the time reversal of the final density of the forward process
-(and `ρ_F` that of the reverse process), as in the source.
+/-- **Crooks fluctuation theorem.** Let $S$ be a finite set of states with an involution $s \mapsto \bar s$, let $\rho_F$ and $\rho_R$ be probability vectors on $S$ with positive entries, and let $M_0, \dots, M_{n-1}$ and $M^R_0, \dots, M^R_{n-1}$ be stochastic matrices on $S$, for the forward and the time-reversed protocol. For a path $x = (x_0, \dots, x_n)$ write $\bar x(-t) = (\bar x_n, \dots, \bar x_0)$ for its time reversal, $P_F[x] = \rho_F(x_0) \prod_i M_i(x_i, x_{i+1})$ and $P_R[x] = \rho_R(x_0) \prod_i M^R_i(x_i, x_{i+1})$. Let $\beta \in \mathbb R$, and let $Q_F$ and $Q_R$ be real functions of paths, the heats of the two protocols, with $Q_R[\bar x(-t)] = -Q_F[x]$ and $\prod_i M_i(x_i, x_{i+1}) = e^{-\beta Q_F[x]} \prod_i M^R_i(\bar x_{n-i}, \bar x_{n-i-1})$ for every path $x$ (microscopic reversibility). Write $\omega_F[x] = \ln \rho_F(x_0) - \ln \rho_R(\bar x_n) - \beta Q_F[x]$ and $\omega_R[x] = \ln \rho_R(x_0) - \ln \rho_F(\bar x_n) - \beta Q_R[x]$. Then for every real $\omega$,
 
-Source: G. E. Crooks, "Entropy production fluctuation theorem and the nonequilibrium work
-relation for free energy differences", Phys. Rev. E 60 (1999) 2721–2726, Eq. (2)
-(arXiv:cond-mat/9901352). -/
+$$\sum_{x : \omega_F[x] = \omega} P_F[x] = e^{\omega} \sum_{y : \omega_R[y] = -\omega} P_R[y],$$
+
+that is, $P_F(+\omega) = e^{\omega} P_R(-\omega)$.
+
+Source claims: G. E. Crooks (1999), Section I: "In this paper we will derive the following, somewhat generalized, version of this theorem for stochastic microscopically reversible dynamics: $P_F(+\omega)/P_R(-\omega) = e^{+\omega}$." Section II: "To allow this comparison of forward and reverse processes we will require that the entropy production is odd under a time reversal, i.e., $\omega_F = -\omega_R$, for the process under consideration. This condition is equivalent to requiring that the final distribution of the forward process, $\rho_F(x_{+\tau})$, is the same (after a time reversal) as the initial phase-space distribution of the reverse process, $\rho_R(\bar x_{+\tau})$, and vice versa".
+
+Source: G. E. Crooks, "Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences", Phys. Rev. E 60 (1999) 2721–2726, arXiv:cond-mat/9901352v4: the identity generalises Eq. (2), derived in Section II from Eqs. (5)–(7), which states it for the entropy production of Eq. (6) when the reverse process starts in the time reversal of the forward process's final distribution, and vice versa; the source does not state it for arbitrary positive $\rho_F$, $\rho_R$. -/
 theorem_wanted fluctuation_theorem (bar : σ → σ) (β : ℝ) (ρF ρR : σ → ℝ)
     (M MR : Fin n → σ → σ → ℝ) (QF QR : Path σ n → ℝ)
     (h : MicroReversible bar β ρF ρR M MR QF QR) (ω : ℝ) :
