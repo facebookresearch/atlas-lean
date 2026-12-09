@@ -197412,6 +197412,7 @@
 "WantedExt.Dynamics.HegselmannKrause.confidenceNeighbors": "2f41725ae38bde0b",
 "WantedExt.Dynamics.HegselmannKrause.confidenceWeights": "f828cf5504ecad59",
 "WantedExt.Dynamics.HegselmannKrause.hegselmann_krause_opinion": "2d06ff727423cf57",
+"WantedExt.Dynamics.SharkovskyForcingWanted.sharkovsky_forcing": "3d94ebb4ed09d5ff",
 "WantedExt.Dynamics.SharkovskyOrder.sharkovskyGT": "225d22e550118e32",
 "WantedExt.Dynamics.SharkovskyOrder.sharkovskyGT_isStrictLinearOrder": "85dc397314194c04",
 "WantedExt.Dynamics.SharkovskyOrder.twoExp": "993836914beb3e80",
