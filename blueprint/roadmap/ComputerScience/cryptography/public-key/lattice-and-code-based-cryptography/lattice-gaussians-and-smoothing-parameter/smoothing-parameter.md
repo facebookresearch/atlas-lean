@@ -1,10 +1,13 @@
 # Smoothing parameter of a lattice
 
-For a full-rank lattice $L$ with dual lattice $L^* = \{y : \langle x, y\rangle \in \mathbb{Z} \text{ for all } x \in L\}$ and $\varepsilon > 0$, the *smoothing parameter* $\eta_\varepsilon(L)$ is the infimum of the widths $s > 0$ such that $\rho_{1/s}(L^* \setminus \{0\}) \le \varepsilon$. For $s \ge \eta_\varepsilon(L)$, a continuous Gaussian of width $s$ reduced modulo $L$ is within statistical distance $\varepsilon/2$ of uniform.
-
-## Depends on
-
-- [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](discrete-gaussian-on-a-lattice.md)
+For a full-rank lattice `L` in a
+finite-dimensional real inner-product space and `ε : ℝ`, the smoothing parameter `η_ε(L)`
+is the infimum of the widths `s > 0` with
+`gaussianMass (1 / s) 0 (↑(dualLattice L) \ {0}) ≤ ENNReal.ofReal ε`, where
+`dualLattice L` is the dual lattice. Here the mass is `gaussianMass (1 / s) 0` evaluated
+on the nonzero points of the dual. The right side is `ENNReal.ofReal ε`, which is `0` for
+`ε ≤ 0`; for `ε > 0` this is the usual `ρ_{1/s}(L^* ∖ {0}) ≤ ε`. Discreteness and full
+rank are expressed by `DiscreteTopology L` and `IsZLattice ℝ L`.
 
 ## Sources
 

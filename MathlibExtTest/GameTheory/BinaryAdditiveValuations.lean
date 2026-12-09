@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.BinaryAdditiveValuations
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -17,9 +18,13 @@ import Mathlib.Tactic.FinCases
 On two agents and three goods with a checkerboard 0/1 valuation, `T1` checks the binary
 hypothesis and derives nonnegativity, bundle values on a mixed bundle and the bundle of all
 desired goods, an allocation value on a mixed bundle, and present and absent incidence-graph
-edges from `binaryAdditiveValuations_iff`. `T2` exercises the converse direction: the
-constant-two profile fails the incidence-graph conjunct, so it is not binary, and any two
-graphs meeting the incidence specification coincide.
+edges from `binaryAdditiveValuations_iff`. `T2` applies the converse direction to a
+right-hand side built directly for the checkerboard profile: its nonnegativity and counting
+conjuncts are proved from the definitions, and its incidence graph is built with
+`SimpleGraph.fromRel` and shown to be the only one meeting the specification. `T2` also
+checks, through the forward direction, that the constant-two profile, which violates the
+incidence-graph conjunct, is not binary, and that any two graphs meeting the incidence
+specification coincide.
 -/
 
 @[expose] public section
@@ -128,10 +133,113 @@ theorem test_graph_edges :
   intro hc
   exact test_not_mem_1 ((hspec 0 1).1.mp hc)
 
-/-- `T2`: the converse direction recovers binarity from the right-hand side. -/
+/-- `T2`: the checkerboard values are nonnegative, checked from the definition. -/
+private theorem test_nonneg_direct : ∀ i g, 0 ≤ testVal i g := by
+  intro i g
+  unfold testVal
+  split_ifs <;> norm_num
+
+/-- `T2`: each checkerboard value is the indicator of being one. -/
+private theorem testVal_eq_ite (i : Fin 2) (g : Fin 3) :
+    testVal i g = if testVal i g = 1 then 1 else 0 := by
+  unfold testVal
+  split_ifs <;> simp_all
+
+/-- `T2`: checkerboard bundle values count desired goods, from the definitions. -/
+private theorem test_bundleValue_count (i : Fin 2) (S : Finset (Fin 3)) :
+    bundleValue testVal i S = ((S ∩ desiredGoods testVal i).card : ℝ) := by
+  classical
+  unfold bundleValue
+  rw [Finset.sum_congr rfl fun g _ => testVal_eq_ite i g, Finset.sum_boole]
+  congr 2
+  ext g
+  simp [desiredGoods]
+
+/-- `T2`: the checkerboard incidence graph, built directly from its value-one pairs. -/
+private def testGraph : SimpleGraph (Fin 2 ⊕ Fin 3) :=
+  SimpleGraph.fromRel fun x y =>
+    match x, y with
+    | .inl i, .inr g => testVal i g = 1
+    | _, _ => False
+
+/-- `T2`: an agent and a good are adjacent in `testGraph` exactly at value one. -/
+private theorem testGraph_adj (i : Fin 2) (g : Fin 3) :
+    testGraph.Adj (.inl i) (.inr g) ↔ testVal i g = 1 := by
+  simp [testGraph, SimpleGraph.fromRel_adj]
+
+/-- `T2`: `testGraph` has no agent-agent edges. -/
+private theorem testGraph_not_adj_inl (i j : Fin 2) :
+    ¬ testGraph.Adj (.inl i) (.inl j) := by
+  simp [testGraph, SimpleGraph.fromRel_adj]
+
+/-- `T2`: `testGraph` has no good-good edges. -/
+private theorem testGraph_not_adj_inr (g h : Fin 3) :
+    ¬ testGraph.Adj (.inr g) (.inr h) := by
+  simp [testGraph, SimpleGraph.fromRel_adj]
+
+/-- `T2`: `testGraph` lies in the complete bipartite graph. -/
+private theorem testGraph_le : testGraph ≤ completeBipartiteGraph (Fin 2) (Fin 3) := by
+  rw [SimpleGraph.le_iff_adj]
+  intro x y h
+  cases x with
+  | inl i =>
+    cases y with
+    | inl j => exact (testGraph_not_adj_inl i j h).elim
+    | inr g => simp [completeBipartiteGraph_adj]
+  | inr g =>
+    cases y with
+    | inl i => simp [completeBipartiteGraph_adj]
+    | inr h' => exact (testGraph_not_adj_inr g h' h).elim
+
+open Classical in
+/-- `T2`: `testGraph` meets the incidence specification of the checkerboard profile. -/
+private theorem testGraph_spec (i : Fin 2) (g : Fin 3) :
+    (testGraph.Adj (.inl i) (.inr g) ↔ g ∈ desiredGoods testVal i) ∧
+      testVal i g = if testGraph.Adj (.inl i) (.inr g) then 1 else 0 := by
+  refine ⟨(testGraph_adj i g).trans (by simp [desiredGoods]), ?_⟩
+  by_cases h : testVal i g = 1
+  · have ha := (testGraph_adj i g).mpr h
+    simp [ha, h]
+  · have ha : ¬ testGraph.Adj (.inl i) (.inr g) := mt (testGraph_adj i g).mp h
+    simp only [ha, ↓reduceIte]
+    rw [testVal_eq_ite]
+    simp [h]
+
+open Classical in
+/-- `T2`: every graph meeting the incidence specification is `testGraph`. -/
+private theorem testGraph_unique (G : SimpleGraph (Fin 2 ⊕ Fin 3))
+    (hG : G ≤ completeBipartiteGraph (Fin 2) (Fin 3) ∧ ∀ (i : Fin 2) (g : Fin 3),
+      (G.Adj (.inl i) (.inr g) ↔ g ∈ desiredGoods testVal i) ∧
+      testVal i g = if G.Adj (.inl i) (.inr g) then 1 else 0) :
+    G = testGraph := by
+  obtain ⟨hle, hspec⟩ := hG
+  have hle' := SimpleGraph.le_iff_adj.mp hle
+  ext x y
+  cases x with
+  | inl i =>
+    cases y with
+    | inl j =>
+      have hn : ¬ G.Adj (.inl i) (.inl j) := fun h => by
+        simpa [completeBipartiteGraph_adj] using hle' _ _ h
+      exact iff_of_false hn (testGraph_not_adj_inl i j)
+    | inr g => exact (hspec i g).1.trans (testGraph_spec i g).1.symm
+  | inr g =>
+    cases y with
+    | inl i =>
+      rw [G.adj_comm, testGraph.adj_comm]
+      exact (hspec i g).1.trans (testGraph_spec i g).1.symm
+    | inr h' =>
+      have hn : ¬ G.Adj (.inr g) (.inr h') := fun h => by
+        simpa [completeBipartiteGraph_adj] using hle' _ _ h
+      exact iff_of_false hn (testGraph_not_adj_inr g h')
+
+/-- `T2`: the converse direction, applied to the right-hand side built directly for the
+checkerboard profile, recovers that it is binary. -/
 theorem test_isBinary_of_rhs : IsBinary testVal :=
   (binaryAdditiveValuations_iff testVal).mpr
-    ((binaryAdditiveValuations_iff testVal).mp test_isBinary)
+    ⟨test_nonneg_direct, test_bundleValue_count,
+      fun A i => test_bundleValue_count i (bundle A i),
+      testGraph, ⟨testGraph_le, testGraph_spec⟩, testGraph_unique⟩
 
 /-- Constant-two test profile: every singleton value is two. -/
 def testValTwo : Fin 2 → Fin 3 → ℝ := fun _ _ => 2
