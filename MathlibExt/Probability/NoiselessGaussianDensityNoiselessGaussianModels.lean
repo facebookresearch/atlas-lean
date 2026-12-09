@@ -6,6 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+The model definitions restated below are imported from
+`MathlibExt.Probability.NoiselessGaussianDensity`. That module adapts definitions from
+`openai/math`, revision `3344da59991ed94f9ba711217b29c1d760badfa6`, in:
+* `lean/ComparatorChallenges/GaussianReplacement.lean`, lines 32–41, 105–107, 114–117, 220–222;
+* `lean/ComparatorChallenges/MemoryPrecision.lean`, lines 163–219, 255–278;
+* `lean/ComparatorChallenges/PosteriorReplicas.lean`, lines 14–33;
+* `lean/ComparatorChallenges/ProjectionMoments.lean`, lines 324–343.
+Project authors: OpenAI. The source files have no separate copyright notice.
+Source license: Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+-/
+
 module
 
 public import MathlibExt.Probability.NoiselessGaussianDensity
