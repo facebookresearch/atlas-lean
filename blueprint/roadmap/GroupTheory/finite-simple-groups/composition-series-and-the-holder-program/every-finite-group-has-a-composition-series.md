@@ -1,6 +1,6 @@
 # Every finite group has a composition series
 
-Every finite group $G$ has a composition series: a chain $1 = s_0 \trianglelefteq s_1 \trianglelefteq \cdots \trianglelefteq s_m = G$ of subgroups in which each $s_i$ is normal in $s_{i+1}$ and each quotient $s_{i+1}/s_i$ is a simple group. The trivial group has the composition series of length $m = 0$.
+Every finite group $G$ has a composition series: a chain $1 = s_0 \trianglelefteq s_1 \trianglelefteq \cdots \trianglelefteq s_m = G$ of subgroups in which each $s_i$ is normal in $s_{i+1}$ and each quotient $s_{i+1}/s_i$ is a simple group. Here $m$ is a nonnegative integer.
 
 ## Sources
 
