@@ -32047,6 +32047,7 @@
   "WantedExt/Economics/PrincipalComponentsWanted": {"to": "Economics/econometric-theory", "title": "Time series identification"},
   "WantedExt/Economics/ProductionEconomyWalrasianEquilibriumWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
   "WantedExt/Economics/ProductionNetworkWithEntryWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
+  "WantedExt/Economics/RandomTechniquesAndSupplyChainsWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/RelationalContractWanted": {"to": "Economics/information-economics-and-contracts", "title": "Relational contracts"},
   "WantedExt/Economics/RobustMoralHazardTeamsWanted": {"to": "Economics/information-economics-and-contracts", "title": "Moral hazard"},
   "WantedExt/Economics/SecondOrderNormalMomentsWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
