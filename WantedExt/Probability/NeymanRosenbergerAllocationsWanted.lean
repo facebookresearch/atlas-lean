@@ -29,10 +29,11 @@ sample size `n = V ρ / v₀` is positive, satisfies `V ρ / n = v₀`, and has 
 failures `n * (ρ * qA + (1 - ρ) * qB) = F ρ / v₀`.
 Fixed power is interpreted through this Wald variance surrogate.
 
-Sources: W. F. Rosenberger, N. Stallard, A. Ivanova, C. N. Harper, and M. L. Ricks,
+Source: W. F. Rosenberger, N. Stallard, A. Ivanova, C. N. Harper, and M. L. Ricks,
 "Optimal adaptive designs for binary response trials", Biometrics 57(3) (2001),
-909–913, Section 2, https://doi.org/10.1111/j.0006-341X.2001.00909.x;
-F. Hu and W. F. Rosenberger, The Theory of Response-Adaptive Randomization in
+909–913, Section 2, https://doi.org/10.1111/j.0006-341X.2001.00909.x.
+
+Source: F. Hu and W. F. Rosenberger, The Theory of Response-Adaptive Randomization in
 Clinical Trials, Wiley (2006), Chapter 2, https://doi.org/10.1002/047005588X. -/
 public theorem_wanted neyman_rosenberger_optimal_allocations
     (pA pB : ℝ) (hpA : pA ∈ Set.Ioo 0 1) (hpB : pB ∈ Set.Ioo 0 1) :
