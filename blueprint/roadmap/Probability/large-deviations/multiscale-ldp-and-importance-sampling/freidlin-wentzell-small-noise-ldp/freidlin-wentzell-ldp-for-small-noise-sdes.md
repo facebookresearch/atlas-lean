@@ -18,9 +18,9 @@ Moreover, the large deviation bounds hold uniformly over initial points $x_0$ in
 
 ## Depends on
 
-- [Schilder's theorem for small-noise Brownian motion](schilder-theorem-for-small-noise-brownian-motion.md)
-- [Contraction principle](../../contraction-principle/satisfies-ldp-map.md)
-- [Superexponential tightness, metric form](../../superexponential-tightness-and-product-ldps/exists-is-compact-measure-compl-le-of-me.md)
+- [Cameron–Martin space and Freidlin–Wentzell action functional](cameron-martin-space-and-freidlin-wentzell-action-functional.md)
+- [Large deviation principle at speed $a_N$](../../large-deviation-principle/satisfies-ldpat-speed.md)
+- [Good rate function](../../large-deviation-principle/is-good-rate-function.md)
 
 ## Proof depends on
 
@@ -33,3 +33,4 @@ Moreover, the large deviation bounds hold uniformly over initial points $x_0$ in
 
 - A. Dembo and O. Zeitouni, *Large Deviations Techniques and Applications*, 2nd ed., Springer (2010; 2nd ed., orig. 1998), Chapter 5, Section 5.6, Theorem 5.6.7, [Springer](https://doi.org/10.1007/978-3-642-03311-7).
 - M. I. Freidlin and A. D. Wentzell, *Random Perturbations of Dynamical Systems*, 3rd ed., Springer (2012), Chapter 5, Theorem 5.3.1, [Springer](https://doi.org/10.1007/978-3-642-25847-3).
+- M. Boué and P. Dupuis, *A variational representation for certain functionals of Brownian motion*, Ann. Probab. 26 (1998), 1641–1659, Section 4.2, Theorem 4.3, [Project Euclid](https://doi.org/10.1214/aop/1022855876).

@@ -42,5 +42,5 @@ Decompose the Bezemek–Spiliopoulos interacting-particle LDP into four sub-prob
 
 ## Sources
 
-- Z. W. Bezemek and K. Spiliopoulos, *Large deviations for interacting multiscale particle systems*, Stochastic Process. Appl. 155 (2023), 27–108, Theorem 3.7, Theorem 3.8, and Section 5.2, [Elsevier](https://doi.org/10.1016/j.spa.2022.09.010).
+- Z. W. Bezemek and K. Spiliopoulos, *Large deviations for interacting multiscale particle systems*, Stochastic Process. Appl. 155 (2023), 27–108, Theorem 3.7, Theorem 3.8, and Section 5.2, [Elsevier](https://doi.org/10.1016/j.spa.2022.09.010), [NSF PAR](https://par.nsf.gov/servlets/purl/10404915).
 - D. A. Dawson and J. Gärtner, *Large deviations from the McKean–Vlasov limit for weakly interacting diffusions*, Stochastics 20 (1987), 247–308, Theorem 5.1, [Taylor & Francis](https://doi.org/10.1080/17442508708833446).

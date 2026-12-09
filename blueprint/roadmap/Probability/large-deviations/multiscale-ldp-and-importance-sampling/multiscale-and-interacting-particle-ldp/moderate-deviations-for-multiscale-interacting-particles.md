@@ -22,7 +22,7 @@ $$
 I_{\mathrm{MDP}}(Z) = \inf_{Q \in \mathcal{P}^*(Z)} \frac{1}{2} \int_{\mathbb{R} \times \mathbb{R} \times \mathbb{R}^2 \times [0, T]} (z_1^2 + z_2^2)\, Q(dx\,dy\,dz\,dt),
 $$
 
-where $\mathcal{P}^*(Z)$ collects control measures $Q$ with $(x, t)$-marginal $\bar{\mu}_t(dx)\,dt$ and fast conditional marginal $\pi(dy; x, \bar{\mu}_t)$ under which $Z$ solves the controlled linearized McKean–Vlasov equation (including the linear functional derivatives $\frac{\delta \bar{\gamma}}{\delta m}$ and $\frac{\delta \bar{D}}{\delta m}$). Equivalently, $I_{\mathrm{MDP}}(Z)$ admits the negative-Sobolev quadratic form (Proposition 4.3).
+where $\mathcal{P}^*(Z)$ collects control measures $Q$ with $(x, t)$-marginal $\bar{\mu}_t(dx)\,dt$ and fast conditional marginal $\pi(dy; x, \bar{\mu}_t)$ under which $Z$ solves the controlled linearized McKean–Vlasov equation (including the linear functional derivatives $\frac{\delta \bar{\gamma}}{\delta m}$ and $\frac{\delta \bar{D}}{\delta m}$). If in addition $\bar{D}(x, \mu) > 0$ for all $x \in \mathbb{R}$ and $\mu \in \mathcal{P}_2(\mathbb{R})$, then $I_{\mathrm{MDP}}(Z)$ equivalently admits the negative-Sobolev quadratic form (Proposition 4.3).
 
 ## Depends on
 
@@ -44,4 +44,4 @@ Decompose the Bezemek–Spiliopoulos multiscale MDP into four concrete modules:
 
 ## Sources
 
-- Z. W. Bezemek and K. Spiliopoulos, *Moderate deviations for fully coupled multiscale weakly interacting particle systems*, Stoch. Partial Differ. Equ. Anal. Comput. 12 (2024), 1265–1373, Section 1, Theorem 3.1, Theorem 3.2, and Section 4 (Proposition 4.3), [Springer](https://doi.org/10.1007/s40072-023-00301-0).
+- Z. W. Bezemek and K. Spiliopoulos, *Moderate deviations for fully coupled multiscale weakly interacting particle systems*, Stoch. Partial Differ. Equ. Anal. Comput. 12 (2024), 1265–1373, Section 1, Theorem 3.1, Theorem 3.2, and Section 4 (Proposition 4.3), [Springer](https://doi.org/10.1007/s40072-023-00301-0), [NSF PAR](https://par.nsf.gov/servlets/purl/10621349).

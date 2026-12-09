@@ -38,4 +38,4 @@ $$
 
 ## Sources
 
-- P. Dupuis and K. Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, Stochastic Process. Appl. 122 (2012), 1947–1987, Section 2, Definitions 2.4–2.6 and Section 4, [Elsevier](https://doi.org/10.1016/j.spa.2011.12.006).
+- P. Dupuis and K. Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, Stochastic Process. Appl. 122 (2012), 1947–1987, Section 2, Definitions 2.4–2.6 and Section 4, [Elsevier](https://doi.org/10.1016/j.spa.2011.12.006), [arXiv:1011.5933v1](https://arxiv.org/abs/1011.5933v1).
