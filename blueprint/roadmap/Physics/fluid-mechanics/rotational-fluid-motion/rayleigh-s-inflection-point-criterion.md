@@ -10,14 +10,6 @@ Suppose that $\operatorname{Im} c \neq 0$ and that $w \in C^2([-h, h]; \mathbb C
 
 A disturbance with $\operatorname{Im} c > 0$ grows like $e^{k\operatorname{Im}(c)\,t}$, so a profile with $U''$ of one sign, such as plane Poiseuille flow, has no growing inviscid mode. The condition is necessary, not sufficient.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Since $\operatorname{Im} c \neq 0$ and $U$ is real, $U - c$ never vanishes and the equation reads $w'' - k^2w - U''w/(U - c) = 0$ with continuous coefficients. Multiply by $\bar w$, integrate over $[-h, h]$ and integrate by parts using the boundary conditions:
