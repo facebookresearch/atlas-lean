@@ -13,7 +13,7 @@ public import Domains.Biology.StatisticalGenetics.StratifiedLDScore
 public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Probability.Moments.Variance
-public import Domains.Biology.StatisticalGenetics.StratifiedLDScoreStandardizedEffect
+public import Domains.Biology.StratifiedLDScoreStandardizedEffect
 
 @[expose] public section
 

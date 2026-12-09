@@ -20,14 +20,14 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 public import Mathlib.Topology.MetricSpace.Basic
-public import Domains.Biology.Dynamics.ChemicalMasterMomentBoundsRationalMomentVecMemSpectrahedron
+public import Domains.Biology.ChemicalMasterMomentBoundsRationalMomentVecMemSpectrahedron
 
 /-!
 # Semidefinite-programming bounds on stationary moments of the chemical master equation
 
 The outer SDP approximations of the rational moments of stationary CME solutions
 with rational propensities are now in
-`Domains.Biology.Dynamics.ChemicalMasterMomentBoundsRationalMomentVecMemSpectrahedron`.
+`Domains.Biology.ChemicalMasterMomentBoundsRationalMomentVecMemSpectrahedron`.
 This module holds the resulting monotone moment bounds.
 -/
 

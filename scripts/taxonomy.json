@@ -1,5 +1,7 @@
 {
  "schema": "atlas-wiki-taxonomy/v1",
+  "Domains/Biology/Biophysics/SecantCriterion": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "Domains/Biology/IBDHaplotypeScorePair": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
  "regions": {
   "Foundations & Logic": ["Logic", "SetTheory", "Order", "CategoryTheory"],
   "Algebra & Number Theory": ["Algebra", "GroupTheory", "RingTheory", "FieldTheory", "LinearAlgebra", "RepresentationTheory", "NumberTheory", "AlgebraicGeometry"],
@@ -31841,7 +31843,6 @@
   "CSLibExt/MachineLearning/LatentVariable/ItemResponseWeightStep": {"to": "ComputerScience/machine-learning/bayesian-inference-and-sampling", "title": "Expectation maximization for latent weights with fixed items"},
   "Domains/Biology/Dynamics/LaminarPatterns": {"to": "Biology/pattern-formation", "title": "Morphogen gradients and the French flag model"},
   "Domains/Biology/Dynamics/MonotoneDwellTime": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Slowest first passage times"},
-  "Domains/Biology/Dynamics/SecantCriterion": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "Domains/Biology/Dynamics/SignSplitPositivity": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "Domains/Biology/Ecology/StochasticLotkaVolterraFoodChain": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "Domains/Biology/Epidemiology/FractionalRouthHurwitz": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Stability methods for epidemic models"},
@@ -31899,7 +31900,6 @@
   "WantedExt/Biology/LocalAncestryHeritabilityWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/LocalGeneticCorrelationWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Imputation of association summary statistics"},
   "Domains/Biology/StatisticalGenetics/AssociationTests/MarkovBlanketUniqueness": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
-  "Domains/Biology/StatisticalGenetics/IBDHaplotypeScorePair": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
   "PhyslibExt/Particles/StandardModel/SingletOctetColorComponents": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},
   "WantedExt/AlgebraicGeometry/EynardOrantinSpectralCurveWanted": {"to": "AlgebraicGeometry/algebraic-curves", "title": "Moduli spaces of curves, CohFTs, Hurwitz theory, and integrable hierarchies", "folder": "moduli-of-curves"},
   "WantedExt/Biology/GeneralizedGrowthModelWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
