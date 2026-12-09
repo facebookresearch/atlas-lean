@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.MendelianRandomization
 public import Mathlib.MeasureTheory.Function.UniformIntegrable
 public import Mathlib.Probability.IdentDistrib
+public import MathlibExt.Probability.Statistics.CochranQ
 
 @[expose] public section
 
@@ -20,17 +21,15 @@ namespace WantedExt.Biology.StatisticalGenetics.EggerRegressionDilutionWanted
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology NNReal
 open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization
-  (eggerSlope eggerIntercept ivw ivwWeight weightedMean weightedCov)
+  (eggerSlope eggerIntercept ivwWeight weightedMean weightedCov)
+open MathlibExt.Probability.Statistics.MetaAnalysis (cochranQ)
 
-/-- Exposure heterogeneity about its inverse-variance-weighted mean. Here `ivw` with unit
-exposures gives the mean with weights `1 / seX j ^ 2`. -/
-noncomputable def qGX {ι : Type*} [Fintype ι] (g seX : ι → ℝ) : ℝ :=
-  ∑ j, (g j - ivw (fun _ => 1) g seX) ^ 2 / seX j ^ 2
-
-/-- Bowden et al.'s untruncated exposure `I²`: it may be negative. Its statistical use
-requires positive exposure standard errors and nonzero `qGX`. -/
-noncomputable def i2GX {ι : Type*} [Fintype ι] (g seX : ι → ℝ) : ℝ :=
-  (qGX g seX - ((Fintype.card ι : ℝ) - 1)) / qGX g seX
+/-- The exposure statistic `I²_GX = (Q_GX - (L - 1)) / Q_GX` of Bowden et al. (2016), where `L`
+is the number of variants and `Q_GX` is Cochran's `Q` of the SNP–exposure estimates with
+standard errors `seX`. It is not truncated at zero, so it may be negative. It is meaningful
+for positive standard errors and nonzero `Q_GX`. -/
+noncomputable def i2GX {L : ℕ} (g seX : Fin L → ℝ) : ℝ :=
+  (cochranQ (fun j => seX j ^ 2) g - ((L : ℝ) - 1)) / cochranQ (fun j => seX j ^ 2) g
 
 /-- The first `n + 4` SNP–exposure estimates `γ_j + εX_j`. -/
 def exposureSample {Ω : Type*} (γ εX : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) : Fin (n + 4) → ℝ :=
@@ -41,17 +40,21 @@ def outcomeSample {Ω : Type*} (γ α εY : ℕ → Ω → ℝ) (β : ℝ) (n : 
     Fin (n + 4) → ℝ :=
   fun j => α j ω + β * γ j ω + εY j ω
 
-/-- Unweighted MR-Egger slope, using the established summary-data estimator. -/
+/-- The unweighted MR-Egger slope (`eggerSlope` with unit weights): the least-squares slope,
+with an intercept, of the first `n + 4` SNP–outcome estimates `outcomeSample` on the SNP–exposure
+estimates `exposureSample`. -/
 noncomputable def slopeSample {Ω : Type*} (γ α εX εY : ℕ → Ω → ℝ) (β : ℝ)
     (n : ℕ) (ω : Ω) : ℝ :=
   eggerSlope (fun _ => 1) (exposureSample γ εX n ω) (outcomeSample γ α εY β n ω)
 
-/-- Unweighted MR-Egger intercept. -/
+/-- The unweighted MR-Egger intercept (`eggerIntercept` with unit weights): the mean of the first
+`n + 4` SNP–outcome estimates minus `slopeSample` times the mean of the SNP–exposure estimates. -/
 noncomputable def interceptSample {Ω : Type*} (γ α εX εY : ℕ → Ω → ℝ) (β : ℝ)
     (n : ℕ) (ω : Ω) : ℝ :=
   eggerIntercept (fun _ => 1) (exposureSample γ εX n ω) (outcomeSample γ α εY β n ω)
 
-/-- Exposure `I²` for the homoskedastic two-sample model. -/
+/-- `i2GX` of the first `n + 4` SNP–exposure estimates `exposureSample`, all with the common
+standard error `σX`. -/
 noncomputable def i2Sample {Ω : Type*} (γ εX : ℕ → Ω → ℝ) (σX : ℝ≥0)
     (n : ℕ) (ω : Ω) : ℝ :=
   i2GX (exposureSample γ εX n ω) (fun _ => σX)
@@ -130,6 +133,6 @@ public theorem_wanted tendsto_eggerSlope_i2GX {Ω : Type*} [MeasurableSpace Ω]
     (D = 9 / 10 → |β * D - β| = |β| / 10) ∧
     (∀ B : ℝ, ∃ g : Fin 3 → ℝ,
       (∀ j, 0 < g j ∧ B < ivwWeight g (fun _ => 1) j) ∧
-      (∀ i j, |g i - g j| ≤ 2) ∧ qGX g (fun _ => 1) = 2 ∧ i2GX g (fun _ => 1) = 0)
+      (∀ i j, |g i - g j| ≤ 2) ∧ cochranQ (fun _ => 1) g = 2 ∧ i2GX g (fun _ => 1) = 0)
 
 end WantedExt.Biology.StatisticalGenetics.EggerRegressionDilutionWanted
