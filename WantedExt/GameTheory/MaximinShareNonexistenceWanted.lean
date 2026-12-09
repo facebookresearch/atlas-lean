@@ -45,7 +45,9 @@ agent $i$ at least her maximin share $\mu_i$: the maximum, over all allocations,
 value $v_i(S)$ of a bundle $S$ of the allocation.
 
 Source: U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*,
-WINE 2021, Section 1.1, Theorem 2, proved in Section 4 (arXiv:2104.04977v2, the version read). -/
+Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer, 2022,
+355–372, Section 1.1, Theorem 2, proved in Section 4 (numbering of arXiv:2104.04977v2, the version
+read). -/
 theorem_wanted exists_maximinShare_allocation_of_card_le_add_five {ι γ : Type*} [Fintype ι]
     [Nonempty ι] [DecidableEq ι] [Fintype γ] [DecidableEq γ] (v : ι → γ → ℝ)
     (hv : ∀ i g, 0 ≤ v i g) (hm : Fintype.card γ ≤ Fintype.card ι + 5) :
@@ -62,8 +64,9 @@ instances every agent's maximin share is positive (Section 3, Theorem 14 and its
 statement includes, as valuations that are all zero would otherwise meet it.
 
 Source: U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*,
-WINE 2021, Section 1.1, Theorem 4, and Section 3, Theorem 14 and its proof (arXiv:2104.04977v2,
-the version read). -/
+Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer, 2022,
+355–372, Section 1.1, Theorem 4, and Section 3, Theorem 14 and its proof (numbering of
+arXiv:2104.04977v2, the version read). -/
 theorem_wanted exists_maximinShare_gap_inv_pow_four (n : ℕ) [NeZero n] (hn : 4 ≤ n) :
     ∃ m ≤ 3 * n + 3, ∃ v : Fin n → Fin m → ℝ, (∀ i g, 0 ≤ v i g) ∧
       (∀ i, 0 < maximinShare v i) ∧

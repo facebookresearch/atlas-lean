@@ -48,7 +48,8 @@ the statement.
 ## References
 
 * U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*,
-  WINE 2021; arXiv:2104.04977v2.
+  Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer, 2022,
+  355–372; numbering of arXiv:2104.04977v2 (the version read).
 * S. Bouveret and M. Lemaître, *Characterizing conflicts in fair division of indivisible goods
   using a scale of criteria*, Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290.
 * D. Kurokawa, A. D. Procaccia and J. Wang, *Fair enough: Guaranteeing approximate maximin
@@ -199,8 +200,9 @@ column agent, at $(1, 16, 22)$, $(26, 4, 9)$ and $(13, 20, 9)$; and agent $2$, t
 at $(1, 15, 23)$, $(25, 4, 10)$ and $(13, 20, 9)$.
 
 Source: U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*,
-WINE 2021, Section 2, the instance of the proof of Theorem 1 (arXiv:2104.04977v2, the version
-read). -/
+Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer, 2022,
+355–372, Section 2, the instance of the proof of Theorem 1 (numbering of arXiv:2104.04977v2, the
+version read). -/
 noncomputable def nineGoodsValuation (i : Fin 3) (g : Fin 9) : ℝ := nineGoodsValues i g
 
 -- Runs through the allocations of the goods `0, …, n - 1` to three agents, good by good, after the
@@ -309,11 +311,12 @@ Proposition 13, and 2 by cut and choose as their Proposition 16. Derived here: 1
 values of any sign.
 
 Source: U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*,
-WINE 2021, Section 1.3, Proposition 7 (arXiv:2104.04977v2, the version read); S. Bouveret and
-M. Lemaître, *Characterizing conflicts in fair division of indivisible goods using a scale of
-criteria*, Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290, Section 6.1.2,
-Proposition 13, and Section 6.2.1, Proposition 16 (numbering of the authors' manuscript, the
-version read). -/
+Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer, 2022,
+355–372, Section 1.3, Proposition 7 (numbering of arXiv:2104.04977v2, the version read);
+S. Bouveret and M. Lemaître, *Characterizing conflicts in fair division of indivisible goods using
+a scale of criteria*, Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290,
+Section 6.1.2, Proposition 13, and Section 6.2.1, Proposition 16 (numbering of the authors'
+manuscript, the version read). -/
 theorem exists_maximinShare_allocation_of_shared_valuation {ι : Type u} {γ : Type v} [Fintype ι]
     [Nonempty ι] [DecidableEq ι] [Fintype γ] [DecidableEq γ] (w : ι → γ → ℝ) :
     ((∃ i₀, ∀ i j, i ≠ i₀ → j ≠ i₀ → w i = w j) →
@@ -336,8 +339,9 @@ Source's version: Feige, Sapir and Tauber give the instance, in which the maximi
 agent is $40$, in the proof of their Theorem 1, which states the fraction $\frac{39}{40}$.
 
 Source: U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair allocations*,
-WINE 2021, Section 1.1, Theorem 1, and Section 2, its proof (arXiv:2104.04977v2, the version
-read). -/
+Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer, 2022,
+355–372, Section 1.1, Theorem 1, and Section 2, its proof (numbering of arXiv:2104.04977v2, the
+version read). -/
 theorem maximinShare_allocation_not_exists_nineGoods :
     (∀ i g, 0 ≤ nineGoodsValuation i g) ∧
       (∀ i, maximinShare nineGoodsValuation i = 40) ∧
