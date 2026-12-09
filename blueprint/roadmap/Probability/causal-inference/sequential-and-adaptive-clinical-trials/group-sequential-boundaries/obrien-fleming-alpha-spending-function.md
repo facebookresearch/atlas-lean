@@ -8,13 +8,11 @@ $$\alpha_{\mathrm{OF}}^*(t) = \begin{cases} 0, & t = 0, \\[1ex] 2 - 2\,\Phi\Bigl
 
 For one-sided testing at level $\alpha \in (0, 1/2)$, the corresponding one-sided spending function is $1 - \Phi(z_\alpha / \sqrt{t})$ for $t \in (0, 1]$ and $0$ at $t = 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Alpha-spending function](../../../hypothesis-testing/sequential-tests-and-quickest-change-detection/group-sequential-designs-and-alpha-spending/is-alpha-spending-function.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
