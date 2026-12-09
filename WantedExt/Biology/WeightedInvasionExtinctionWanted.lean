@@ -36,7 +36,9 @@ noncomputable def stateNorm {n k : ℕ} (z : State n k) : ℝ :=
 noncomputable def minDensity {n k : ℕ} (z : State n k) : ℝ≥0 :=
   sInf (Set.range z.1)
 
-/-- One step of the ecological dynamics. -/
+/-- One step of the ecological dynamics at state `z` and environment `ξ`, with fitnesses `F` and
+auxiliary map `G`: species `i` moves from density $z.1\ i$ to $z.1\ i \cdot F\ z\ \xi\ i$, and the
+auxiliary coordinates become $G\ z\ \xi$. -/
 def update {n k : ℕ} {Ξ : Type*}
     (F : State n k → Ξ → Fin n → ℝ≥0) (G : State n k → Ξ → Fin k → ℝ)
     (z : State n k) (ξ : Ξ) : State n k :=
@@ -47,7 +49,9 @@ noncomputable def noiseLaw {Ξ : Type*} [MeasurableSpace Ξ] (ν : Measure Ξ) :
     Measure (ℕ → Ξ) :=
   Measure.infinitePi (fun _ : ℕ => ν)
 
-/-- The process started at `z`, driven by an environmental sequence. -/
+/-- The process started at `z`, driven by an environmental sequence `ξ`, with fitnesses `F` and
+auxiliary map `G`: its state is `z` at time $0$, and, for every time `t`, its state at time $t + 1$
+is $\mathrm{update}\ F\ G$ applied to its state at time `t` and to $\xi\ t$. -/
 def trajectory {n k : ℕ} {Ξ : Type*}
     (F : State n k → Ξ → Fin n → ℝ≥0) (G : State n k → Ξ → Fin k → ℝ)
     (z : State n k) (ξ : ℕ → Ξ) : ℕ → State n k
@@ -78,25 +82,30 @@ noncomputable def meanLogFitness {n k : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
     (z : State n k) (i : Fin n) : ℝ :=
   ∫ ξ, Real.log (F z ξ i : ℝ) ∂ν
 
-/-- The invasion rate, with finiteness expressed by the theorem's integrability binders. -/
+/-- The invasion rate of species `i` at `μ`, for the environment law `ν` and fitnesses `F`: the
+`μ`-integral of $\mathrm{meanLogFitness}\ \nu\ F\ z\ i$ over states `z`, with finiteness expressed
+by the theorem's integrability binders. -/
 noncomputable def invasionRate {n k : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
     (ν : Measure Ξ) (F : State n k → Ξ → Fin n → ℝ≥0)
     (μ : Measure (State n k)) (i : Fin n) : ℝ :=
   ∫ z, meanLogFitness ν F z i ∂μ
 
-/-- The fitness and inverse-fitness factor in the Lyapunov estimate. -/
+/-- The factor in the Lyapunov estimate at state `z` and environment `ξ`, for fitnesses `F`: the
+largest of the fitnesses $F\ z\ \xi\ i$ and their inverses $(F\ z\ \xi\ i)^{-1}$ over all species
+`i`, raised to the power `γ₃`. -/
 noncomputable def fitnessControl {n k : ℕ} {Ξ : Type*}
     (F : State n k → Ξ → Fin n → ℝ≥0) (γ₃ : ℝ) (z : State n k) (ξ : Ξ) : ℝ :=
   ((sSup (Set.range (fun i => max (F z ξ i) (F z ξ i)⁻¹)) : ℝ≥0) : ℝ) ^ γ₃
 
-/-- Accessibility with a time that may depend on the neighbourhood. -/
+/-- `w` is accessible from `z`: for every neighbourhood `U` of `w` there is a time `t`, which may
+depend on `U`, at which the process started at `z` lies in `U` with positive probability. -/
 def Accessible {n k : ℕ} {Ξ : Type*} [MeasurableSpace Ξ]
     (ν : Measure Ξ) (F : State n k → Ξ → Fin n → ℝ≥0)
     (G : State n k → Ξ → Fin k → ℝ) (z w : State n k) : Prop :=
   ∀ U ∈ 𝓝 w, ∃ t : ℕ, 0 < pathLaw ν F G z {q | q t ∈ U}
 
-/-- Extended logarithmic growth of the minimum density. Time zero is assigned zero;
-at every positive time, a zero density gives negative infinity. -/
+/-- The logarithm of the minimum density at time `t`, divided by `t`, as an extended real. Time zero
+is assigned zero; at every positive time, a zero density gives negative infinity. -/
 noncomputable def minLogGrowth {n k : ℕ} (q : ℕ → State n k) (t : ℕ) : EReal :=
   if t = 0 then 0 else
     (((t : ℝ)⁻¹ : ℝ) : EReal) * ENNReal.log (minDensity (q t) : ℝ≥0∞)
