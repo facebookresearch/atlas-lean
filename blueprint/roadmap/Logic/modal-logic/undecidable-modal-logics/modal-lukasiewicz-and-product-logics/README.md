@@ -10,7 +10,7 @@ Global consequence in Kripke models with a two-valued accessibility relation who
 - [Global non-consequence over finite models is recursively enumerable when propositional consequence is decidable](finite-model-nonconsequence-re.md)
 - [Global consequence over finite standard Łukasiewicz or product Kripke models is not recursively enumerable](finite-model-consequence-not-re.md)
 - [Countermodels to global standard Łukasiewicz modal consequence can be taken witnessed](witnessed-countermodels.md)
-- [Global consequence over finite standard Łukasiewicz Kripke models of finite height reduces to global consequence over all of them](finite-height-reduction.md)
+- [Global consequence of the finite-height translation gives consequence over finite standard Łukasiewicz Kripke models of finite height](finite-height-reduction.md)
 - [Global standard Łukasiewicz modal consequence is not recursively enumerable](global-lukasiewicz-not-re.md)
 - [Global standard product modal consequence is not recursively enumerable](global-product-not-re.md)
 
