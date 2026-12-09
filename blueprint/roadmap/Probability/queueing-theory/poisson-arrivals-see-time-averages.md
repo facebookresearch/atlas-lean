@@ -12,12 +12,28 @@ in the sense that if either limit exists then so does the other and they are equ
 
 - [Poisson process](../point-processes/poisson-processes/is-poisson-process.md): Poisson processes.
 
-## Expansion
+## Proof depends on
 
-A sound expansion specifies the following prerequisites and links their statements.
+- [Predictable integrals against a compensated Poisson process](compensated-poisson-integral.md)
+- [Strong law for a compensated Poisson integral](compensated-poisson-integral-strong-law.md)
+- [Elementary renewal theorem](../point-processes/renewal-processes/elementary-renewal-theorem.md)
+- [Functional law of large numbers for the unit Poisson process](../point-processes/poisson-processes/functional-lln-and-clt-for-the-unit-poisson-proc.md)
 
-- Integrals of bounded predictable processes against the compensated Poisson process are martingales, with the strong law along the arrival times needed here.
+## Proof sketch
+
+Use the joint past of $N$ and $X$ as the filtration. Lack of anticipation makes $N$ a Poisson process relative to this filtration. The pre-arrival integrand is $H_s=f(X(s-))$: the left-limit process is adapted and left-continuous, hence predictable, and a measurable function of it is still predictable. This does not require $f(X)$ to have left limits. Since a càdlàg path has at most countably many jumps, $H_s=f(X(s))$ for Lebesgue-almost every $s$ on each path.
+
+Write $B_t=t^{-1}\int_0^t f(X(s))\,ds$. The compensated integral is $M_t=\sum_{k=1}^{N(t)}f(X(t_k-))-\lambda tB_t$, and the strong law gives $M_t/t\to0$ almost surely. The renewal count law gives $N(t)/t\to\lambda$ (equivalently, rescale the unit-rate Poisson law). Once $N(t)>0$,
+
+$$
+\frac{1}{N(t)}\sum_{k=1}^{N(t)}f(X(t_k-))-B_t
+=\frac{M_t/t}{N(t)/t}+\left(\frac{\lambda}{N(t)/t}-1\right)B_t\longrightarrow 0
+\qquad\text{almost surely},
+$$
+
+because $|B_t|\le\|f\|_\infty$. No limit for $B_t$ was assumed. If the arrival averages converge, use $N(t)\to\infty$; if the time averages converge, evaluate at $t=t_n$, where $N(t_n)=n$.
 
 ## Sources
 
-- K. Sigman, *Continuous-time Markov chains*, lecture notes, Columbia University, 2009, <http://www.columbia.edu/~ks20/stochastic-I/stochastic-I-CTMC.pdf>, §1.15, the lack-of-anticipation condition and Theorem 1.3 (proof omitted there)
+- K. Sigman, [*Continuous-time Markov chains*](https://www.columbia.edu/~ks20/stochastic-I/stochastic-I-CTMC.pdf), Columbia University, 2009, §1.15, Theorem 1.3, pp. 22–24 (lack of anticipation and the bounded-observable PASTA statement; proof omitted there).
+- O. Kella and O. Boxma, [*Useful martingales for stochastic storage processes with Lévy-type input*](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/FEA409971092AE26F7D4EC674888E3F8/S0021900200119631a.pdf/useful-martingales-for-stochastic-storage-processes-with-levy-type-input.pdf), *Journal of Applied Probability* 50 (2013), §4, Lemma 4, (5), and Remark 2, pp. 447–448 (the change of normalization for bounded càdlàg observables).
