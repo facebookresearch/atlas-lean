@@ -93919,6 +93919,7 @@
 "MathlibExt.Analysis.InnerProductSpace.Stampacchia.stampacchia_eq_of_univ": "e495e89229ecab38",
 "MathlibExt.Analysis.InnerProductSpace.StrangLemma.strang_first_lemma": "98049837ea93d842",
 "MathlibExt.Analysis.InnerProductSpace.StrangLemma.strang_first_lemma_iInf": "85e7795472f33b73",
+"MathlibExt.Analysis.InnerProductSpace.StrangLemma.strang_second_lemma": "b6d96e3485a28dec",
 "MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorffWanted.inner_mem_numericalRange": "24340c798ef75bf0",
 "MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorffWanted.mem_numericalRange_iff": "7037e9a867847d3d",
 "MathlibExt.Analysis.InnerProductSpace.ToeplitzHausdorffWanted.numericalRange": "0351b6fd7efa6d39",
