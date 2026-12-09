@@ -33,9 +33,9 @@ noncomputable def multivariateLaplacePrior (T : ℕ) (S : Matrix (Fin T) (Fin T)
 
 /-- **Multivariate Laplace prior as a normal scale mixture.** Let `T ≥ 1` and `S` be a `T × T`
 positive definite scale matrix with zero-mean multivariate Laplace density
-`T·Γ(T/2)/(|S|^{1/2}·π^{T/2}·Γ(1+T)·2^{1+T})·exp(-√(βᵀS⁻¹β)/2)`. If `v ~ Gamma((T+1)/2, 1/8)`
-and `β ∣ v ~ N_T(0, v·S)`, then `β` has that density; moreover `E[β] = 0`,
-`Var(β) = 4(T+1)·S`, and for `T = 1` the density is the double-exponential
+`T·Γ(T/2)/(|S|^{1/2}·π^{T/2}·Γ(1+T)·2^{1+T})·exp(-√(βᵀS⁻¹β)/2)`. If
+`v ~ Gamma(shape (T+1)/2, rate 1/8)` and `β ∣ v ~ N_T(0, v·S)`, then `β` has that density;
+moreover `E[β] = 0`, `Var(β) = 4(T+1)·S`, and for `T = 1` the density is the double-exponential
 `(2√(4S))⁻¹·exp(-|β|/√(4S))` with variance `8S`, the single-trait Bayesian LASSO prior.
 Gianola–Fernando, Genetics 214 (2020), Equations (7)–(13),
 https://doi.org/10.1534/genetics.119.302934. -/
