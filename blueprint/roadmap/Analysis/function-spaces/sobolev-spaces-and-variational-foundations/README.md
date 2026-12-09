@@ -21,6 +21,9 @@ Domain theory of Sobolev spaces $W^{k,p}(U)$: boundary regularity, $W^{k,p}_0(U)
 - [Poincaré–Wirtinger inequality on bounded connected C¹ domains](poincare-wirtinger-inequality-on-domains.md)
 - [Dual Sobolev space H^{-1}(U)](dual-sobolev-space-h-minus-one.md)
 - [Characterization of functionals in H^{-1}(U)](representation-of-h-minus-one-functionals.md)
+- [Mollifier Rescaled](mollifier-rescaled.md)
+- [Mollifier Domain](mollifier-domain.md)
+- [Mollification](mollification.md)
 
 ## Sources
 

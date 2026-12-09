@@ -1,8 +1,8 @@
 # Building and maintaining the dependency explorer
 
 The explorer is a view of the maintained v2 libraries: `MathlibExt`,
-`CSLibExt`, `PhyslibExt`, `Domains`, and `WantedExt`. The archived `v1/` package and the
-standalone `Atlas/` developments are outside its scope.
+`CSLibExt`, `PhyslibExt`, `Domains`, and `WantedExt`. The archived `v1/` package is outside
+its scope.
 
 What a PR may change in the graph, and how to expand a node, is in
 [Graph rules](#graph-rules).
@@ -449,7 +449,7 @@ python -m unittest \
   scripts.test_check_pages
 ```
 
-Render from a dedicated checkout that excludes `v1/` and `Atlas/`, as the
+Render from a dedicated checkout that excludes `v1/`, as the
 workflow does. Do not change an existing checkout's sparse settings while it
 has uncommitted work. For a fresh clone:
 
@@ -457,7 +457,7 @@ has uncommitted work. For a fresh clone:
 git clone --filter=blob:none --sparse \
   https://github.com/facebookresearch/atlas-lean.git atlas-blueprint
 cd atlas-blueprint
-git sparse-checkout set --no-cone '/*' '!/v1/' '!/Atlas/'
+git sparse-checkout set --no-cone '/*' '!/v1/'
 ```
 
 Install the Python environment above in that checkout, then:

@@ -8,18 +8,6 @@ $$
 
 Each touch point lies strictly between the two vertices on its side, and the three tangent lengths $s - a$, $s - b$, $s - c$ are positive by the strict triangle inequality.
 
-## Proof sketch
-
-The two tangent segments from a vertex to the incircle are equal (Mathlib, listed in the [triangle geometry reading guide](../reading-guide.md)). Writing $x$, $y$, $z$ for the tangent lengths from $A$, $B$, $C$, the sides give $y + z = a$, $z + x = b$, $x + y = c$.
-
-## Depends on
-
-None among the graph's pages: the statement uses only the incircle and its touch points, defined in its opening.
-
-## Proof depends on
-
-None among the graph's pages; the proof sketch above names the classical facts and the Mathlib results the proof uses.
-
 ## Sources
 
 - Paul Yiu, *Introduction to the Geometry of the Triangle*, lecture notes, Florida Atlantic University, version 13.0411, April 2013, §1.2.2, p. 5, https://web.archive.org/web/20230418101349/http://math.fau.edu/Yiu/YIUIntroductionToTriangleGeometry130411.pdf.

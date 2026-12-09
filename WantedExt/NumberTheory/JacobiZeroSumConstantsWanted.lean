@@ -26,6 +26,7 @@ public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiEqLegendreDave
 public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiWeightedZeroSumOfFewUnits
 public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiConsecutiveConstant
 public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiWeightedZeroSumOfThreeCoprime
+public import MathlibExt.NumberTheory.JacobiZeroSumConstantsJacobiEqLegendreConsecutiveConstantTwoPrimes
 
 /-!
 # Zero-sum constants related to the Jacobi symbol: wishlist
@@ -218,22 +219,6 @@ the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theo
 public theorem_wanted jacobi_eq_legendre_consecutive_constant (n p' : ℕ) (hsf : Squarefree n)
     (h7 : ∀ p ∈ n.primeFactors, 7 ≤ p) (hΩ : Ω n ≠ 2) (hp' : p' ∈ n.primeFactors) :
     IsLeast (consecutiveSet n (jacobiEqSet n p')) (2 ^ Ω n)
-
-/-- **Consecutive constant of the Jacobi–Legendre weights modulo a product of two primes.** For a
-natural number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $C_A(n)$ denote the least positive
-integer $k$ such that every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}/n\mathbb{Z}$ has a block of
-consecutive terms $x_s, \dots, x_t$ with $s \le t$ and weights $a_s, \dots, a_t \in A$ such that
-$a_s x_s + \dots + a_t x_t = 0$. Let $p'$ and $q$ be distinct primes with $p' \ge 7$ and
-$q \ge 7$, let $n = p'q$, and let $L(n;p')$ be the set of units $x$ of $\mathbb{Z}/n\mathbb{Z}$
-whose Jacobi symbol $\left(\frac{x}{n}\right)$ equals the Legendre symbol
-$\left(\frac{x}{p'}\right)$. Then $C_{L(n;p')}(n) = 6$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theorem 36
-(`jis-2024-24.1.7-thm-36`). -/
-public theorem_wanted jacobi_eq_legendre_consecutive_constant_two_primes (p' q : ℕ)
-    (hp' : p'.Prime) (hq : q.Prime) (hne : p' ≠ q) (h7p : 7 ≤ p') (h7q : 7 ≤ q) :
-    IsLeast (consecutiveSet (p' * q) (jacobiEqSet (p' * q) p')) 6
 
 end
 
