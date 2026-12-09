@@ -4,15 +4,13 @@ Let $A$, $B$, $C$ be affinely independent points of a two-dimensional real Eucli
 
 When $P$ is a vertex, say $P = A$, the line is the altitude from $A$, which contains $H$, and the midpoint of $AH$ is the Euler point of $A$, one of the nine-point circle's points on that altitude. That the midpoint lies on the nine-point circle holds for every point of $\Gamma$: the homothety with center $H$ and ratio $1/2$ maps $\Gamma$ to the nine-point circle.
 
-## Proof sketch
+## Expansion
 
-The Simson–Wallace theorem makes $X$, $Y$, $Z$ collinear; they are never all equal, so they span a unique line. That the line passes through the midpoint of $PH$ uses that the reflections of the orthocenter in the side lines lie on the circumcircle; the nine-point circle part uses its center and radius. Both are Mathlib results listed in the [triangle geometry reading guide](../reading-guide.md).
-
-## Depends on
+Statement prerequisites:
 
 None among the graph's pages: the statement uses only the circumcircle and the nine-point circle, which it names, and the orthocenter and the orthogonal projections to the side lines, which it defines.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Simson–Wallace theorem](simson-line.md)
 
