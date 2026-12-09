@@ -31,11 +31,13 @@ $$f(x_{t+1}) \le f(u) + \gamma\bigl(V_{x_t}(u) - V_{x_{t+1}}(u)\bigr) \qquad \te
 
 Taking $u = x_t$ gives part 1, because $V_{x_{t+1}}(x_t) \ge 0$ by the first-order inequality for the convex $\omega$. Taking $u = x^\star$ and summing over $t = 0, \dots, N-1$ telescopes to the sum bound, since $V_{x_N}(x^\star) \ge 0$; by part 1 the last iterate is the best, which gives the rate.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Bregman divergence (prox-function) of a distance-generating function](bregman.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Three-point identity for Bregman divergences](bregman-three-point.md)
 - [Optimality criterion for convex problems](../first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)

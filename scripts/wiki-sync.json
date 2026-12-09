@@ -195812,6 +195812,7 @@
 "WantedExt.Analysis.AubinLionsSimonWanted.IsContinuousRepresentative": "72198cd5b19edb28",
 "WantedExt.Analysis.AubinLionsSimonWanted.aubin_lions_simon": "1813f147778adfe2",
 "WantedExt.Analysis.BaillonHaddadWanted.baillon_haddad": "e44327a397592b66",
+"WantedExt.Analysis.BregmanGradientRateWanted.bregman_gradient_rate": "84f4874dc62c9845",
 "WantedExt.Analysis.ChebyshevInterpolationErrorWanted.abs_sub_evalInterpolant_chebyshev_le": "da6c2d7e3c3bc5a8",
 "WantedExt.Analysis.Convex.ADMMConvergenceWanted.admm_residual_and_objective_convergence": "a9eadb9c2fb66f48",
 "WantedExt.Analysis.Convex.FirstOrderLowerBoundWanted.exists_lower_bound_strongly_convex": "e5771acf939efaa1",
