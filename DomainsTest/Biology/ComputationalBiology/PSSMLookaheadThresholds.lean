@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.PSSMLookaheadThresholds
+public import Domains.Biology.ComputationalBiology.PSSMLookaheadThresholds
 
 /-!
 # Tests for word-level lookahead certificates
@@ -22,10 +22,10 @@ The four word scores are `-5`, `-2`, `0` and `3`.
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.PSSMLookaheadThresholds
+namespace DomainsTest.Biology.ComputationalBiology.PSSMLookaheadThresholds
 
 open Finset Cslib.Bioinformatics.Motifs.PWM Cslib.Bioinformatics.Motifs.PWM.Lookahead
-  Domains.Biology.Bioinformatics.PSSMLookaheadThresholds
+  Domains.Biology.ComputationalBiology.PSSMLookaheadThresholds
 
 private noncomputable def M : Fin 2 → Bool → ℝ :=
   ![fun b => if b then 2 else -3, fun b => if b then 1 else -2]
@@ -101,4 +101,4 @@ example : let π := Equiv.swap (0 : Fin 2) 1
   rw [hs, hw]
   norm_num [score, bgLik, Fin.sum_univ_two, Fin.prod_univ_two, M, q]
 
-end DomainsTest.Biology.Bioinformatics.PSSMLookaheadThresholds
+end DomainsTest.Biology.ComputationalBiology.PSSMLookaheadThresholds

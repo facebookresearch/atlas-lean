@@ -32,7 +32,7 @@ and software for matching position specific scoring matrices”, BMC Bioinformat
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.PSSMLookaheadThresholds
+namespace Domains.Biology.ComputationalBiology.PSSMLookaheadThresholds
 
 open Finset Cslib.Bioinformatics.Motifs.PWM Cslib.Bioinformatics.Motifs.PWM.Lookahead
 
@@ -42,8 +42,11 @@ section Lookahead
 
 variable [Fintype α] [Nonempty α] (M : Fin m → α → ℝ) (th : ℝ) (w : Fin m → α)
 
-/-- A word reaches `th` iff all depths pass their intermediate thresholds and, at width zero,
-`th ≤ 0`. This extends Lemma 1 of Beckstette et al. (2006) to the empty word. -/
+/-- For a PSSM $M$ of width $m$ over a finite nonempty alphabet, a real threshold $\mathrm{th}$
+and a word $w$, the score $\mathrm{sc}(w,M)$ is at least $\mathrm{th}$ iff the prefix score
+$\mathrm{pfxsc}_d(w,M)$ is at least the intermediate threshold $\mathrm{th}_d$ at every depth
+$d\in[0,m-1]$ and, when $m=0$, $\mathrm{th}\le0$. This extends Lemma 1 of Beckstette et al.
+(2006) to the empty word. -/
 theorem lookahead_iff :
     ((m = 0 → th ≤ 0) ∧ ∀ d, intermediateThreshold M th d ≤ prefixScore M w d) ↔
       th ≤ score M w := by
@@ -83,15 +86,22 @@ private theorem scanFrom_eq_depth_iff (d : Fin m) (k : ℕ) :
     · intro h; omega
     · rintro ⟨h, -, -⟩; omega
 
-/-- The left-to-right scan returns a column `d` iff it fails there and all earlier columns
-pass (Beckstette et al., 2006, LAsearch). Returning `m` is not a failing column. -/
+/-- For a PSSM $M$ of width $m$ over a finite nonempty alphabet, a real threshold $\mathrm{th}$,
+a word $w$ and a depth $d\in[0,m-1]$: the left-to-right scan, which checks the depths
+$0,1,\dots$ in order, goes on while $\mathrm{th}_e\le\mathrm{pfxsc}_e(w,M)$ and returns the first
+depth where this fails (or $m$ if it never fails), returns $d$ iff
+$\mathrm{pfxsc}_d(w,M)<\mathrm{th}_d$ and $\mathrm{th}_e\le\mathrm{pfxsc}_e(w,M)$ for every $e<d$
+(Beckstette et al., 2006, LAsearch). Returning $m$ is not a failing column. -/
 theorem first_failure_iff (d : Fin m) :
     passDepth M th w = d.val ↔ prefixScore M w d < intermediateThreshold M th d ∧
       ∀ e < d, intermediateThreshold M th e ≤ prefixScore M w e := by
   simpa [passDepth] using scanFrom_eq_depth_iff M th w d 0
 
-/-- A word scores below `th` iff the left-to-right scan returns a failing column, or the word
-is empty and `0 < th` (Beckstette et al., 2006, Lemma 1 and LAsearch, with the empty case). -/
+/-- For a PSSM $M$ of width $m$ over a finite nonempty alphabet, a real threshold $\mathrm{th}$
+and a word $w$, $\mathrm{sc}(w,M)<\mathrm{th}$ iff the left-to-right scan (it checks the depths
+$0,1,\dots$ in order and returns the first depth $d$ with $\mathrm{pfxsc}_d(w,M)<\mathrm{th}_d$,
+or $m$ if there is none) returns a depth $d<m$, or $m=0$ and $0<\mathrm{th}$ (Beckstette et al.,
+2006, Lemma 1 and LAsearch; the empty case is derived here). -/
 theorem rejects_iff :
     ((m = 0 ∧ 0 < th) ∨ ∃ d : Fin m, passDepth M th w = d.val) ↔ score M w < th := by
   classical
@@ -136,8 +146,11 @@ variable [Fintype α] [DecidableEq β] (M : Fin m → α → ℝ) {Φ : α → �
 theorem score_le_reduced (w : Fin m → α) : score M w ≤ score (reducedPSSM M Φ hΦ) (Φ ∘ w) :=
   sum_le_sum fun i _ => le_sup' (M i) (by simp)
 
-/-- Every original match passes the compressed filter on the recoded word
-(Beckstette et al., 2006, Lemma 2). -/
+/-- For a PSSM $M$ over a finite alphabet $\alpha$, a surjective map $\Phi:\alpha\to\beta$ and a
+real threshold $\mathrm{th}$, every word $w$ with $\mathrm{th}\le\mathrm{sc}(w,M)$ has
+$\mathrm{th}\le\mathrm{sc}(\Phi\circ w,\underline{M})$, where $\underline{M}$ is the
+alphabet-reduced PSSM of $M$ for $\Phi$ and $\Phi\circ w$ is $w$ recoded letterwise (Beckstette
+et al., 2006, Lemma 2). -/
 theorem matches_subset_reduced (th : ℝ) :
     {w | th ≤ score M w} ⊆ {w | th ≤ score (reducedPSSM M Φ hΦ) (Φ ∘ w)} :=
   fun w hw => le_trans hw (score_le_reduced M hΦ w)
@@ -162,16 +175,20 @@ theorem reduced_matches_eq_image (th : ℝ) :
 
 end Compression
 
-/-- Reindexing both the word and matrix by the same column permutation preserves the score
-and the product of the common letter weights (Beckstette et al., 2006, permuted matrix). -/
+/-- Reindexing both the word and the matrix by the same column permutation preserves the score
+and the product of the common letter weights (derived here; Beckstette et al., 2006, section
+"Lazy evaluation of the permuted matrix", use the invariance of the score distribution under
+permuting the rows of the matrix). -/
 theorem permute_score_weight (M : Fin m → α → ℝ) (q : α → ℝ) (π : Equiv.Perm (Fin m))
     (w : Fin m → α) :
     score (M ∘ π) (w ∘ π) = score M w ∧ bgLik q (w ∘ π) = bgLik q w :=
   ⟨Equiv.sum_comp π (fun i => M i (w i)), Equiv.prod_comp π (fun i => q (w i))⟩
 
-/-- A permutation of the columns preserves the multiset of (score, product weight) pairs over
-all words, with multiplicities, for any common letter weights (Beckstette et al., 2006,
-permuted matrix). -/
+/-- For a finite alphabet, a permutation of the columns preserves the multiset of (score, product
+weight) pairs over all words, with multiplicities, for any common letter weights. This is derived
+here; it implies the invariance, under permuting the rows of the matrix, of the score
+distribution that Beckstette et al. (2006, section "Lazy evaluation of the permuted matrix")
+state. -/
 theorem score_weight_multiset_perm [Fintype α] (M : Fin m → α → ℝ) (q : α → ℝ)
     (π : Equiv.Perm (Fin m)) :
     univ.val.map (fun w => (score (M ∘ π) w, bgLik q w)) =
@@ -188,4 +205,4 @@ theorem score_weight_multiset_perm [Fintype α] (M : Fin m → α → ℝ) (q : 
   funext w
   exact Prod.ext (permute_score_weight M q π w).1 (permute_score_weight M q π w).2
 
-end Domains.Biology.Bioinformatics.PSSMLookaheadThresholds
+end Domains.Biology.ComputationalBiology.PSSMLookaheadThresholds
