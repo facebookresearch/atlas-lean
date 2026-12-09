@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeCost
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankedProbabilityRoot
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeBoundaryMassPosIff
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -38,13 +39,6 @@ open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent
 open Finset
 
 variable {n : ℕ}
-
-/-- For $n\ge2$ leaves and $0\le r\le n-2$ finite epochs,
-$B_r(\ell)>0$ if and only if $g_r\le\ell\le n$. Here $B_r$ is the ordered-prefix boundary
-mass and $g_r$ the LCA cutoff for that history on the dated tree with strictly ordered ages. -/
-theorem_wanted boundaryMass_pos_iff (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n)
-    {r ℓ : ℕ} (hr : r ≤ n - 2) :
-    0 < boundaryMass S G r ℓ ↔ ℓ ∈ Icc (minimumLineages S G r) n
 
 /-- For a finite epoch $0\le e<n-2$ with populations $P$ and
 duration $t$, suppose $g_{e+1}\le\ell\le n$. Theorem 2 gives the conditioning identity
@@ -74,7 +68,7 @@ identifies the ordered waiting-time integral, including final survival, with the
 
 $$I_P(q,m,t)=\sum_{j=0}^m \frac{\exp(-r_jt)}{\prod_{0\le k\le m,\ k\ne j}(r_k-r_j)}.$$
 
-The feasible rates are distinct; $m=0$ gives ordinary survival, with denominator one. -/
+$m=0$ gives ordinary survival, with denominator one. -/
 theorem_wanted intervalMass_eq_spectral (S : DatedTree n) (G : RankedHistory n)
     (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
     intervalMass (epoch S e).1 G q m (epoch S e).2 = spectral (epoch S e).1 G q m (epoch S e).2
@@ -120,10 +114,10 @@ theorem_wanted balanced_rankings_superpolynomial (A d : ℕ) : ∃ k₀, ∀ k �
       ((topology G).filter fun B => a ∈ B ∧ 1 < B.card).card = k) →
     A * (2 ^ k) ^ d < (rankings (2 ^ k) (topology G)).card
 
-/-- Output-sensitive version of the polynomial-rankings consequence. Given one ordering as
-a presentation of the unranked topology, a single program computes its unranked probability
-in `O(R n^5)` operations, including enumeration, where `R` is the actual number of rankings.
-No bound polynomial in `n` alone is asserted for unrestricted unranked trees. -/
+/-- Output-sensitive version of the polynomial-rankings consequence. For a dated tree on $n \ge 2$
+leaves, given one ordering as a presentation of the unranked topology, a single program computes
+its unranked probability in $O(R n^5)$ operations, including enumeration, where $R$ is the actual
+number of rankings. No bound polynomial in $n$ alone is asserted for unrestricted unranked trees. -/
 theorem_wanted unranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C : ℕ),
     ∀ (n : ℕ) (hn : 2 ≤ n) (S : DatedTree n) (G : RankedHistory n), ∃ mem,
       RealExpRAM.run code (C * (rankings n (topology G)).card * n ^ 5) 0 (Cost.input S G) =
