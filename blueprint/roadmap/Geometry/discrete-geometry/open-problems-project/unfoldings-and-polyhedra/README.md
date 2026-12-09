@@ -16,10 +16,11 @@
 - TOPP 76: [Equiprojective convex polyhedra with a given number of sides](k-equiprojective-convex-polyhedra.md)
 - TOPP 76: [Compensating edge–face pairs of a convex polyhedron](compensating-edge-face-pairs.md)
 - TOPP 76: [Silhouette edges in an admissible view of a convex polyhedron](silhouette-edges-of-convex-polyhedra.md)
-- TOPP 76: [Characterizing equiprojectivity by compensating pairs](equiprojectivity-criterion-proof/README.md)
+- TOPP 76: [Equiprojectivity and compensating edge–face pairs](equiprojectivity-criterion-proof/README.md)
 - TOPP 76: [A cube has six sides in every admissible projection](six-sided-generic-projections-of-a-cube.md)
 - TOPP 76: [Classifying equiprojective polyhedra with a fixed number of sides](classifying-fixed-k-equiprojective-polyhedra.md)
 - TOPP 77: [Single-path unfoldings of convex polyhedra](single-path-unfoldings-of-convex-polyhedra.md)
 
 - [Compensating edge–face pairs of a convex polyhedron](compensating-edge-face-pairs.md)
 - [Equiprojective convex polyhedra with a given number of sides](k-equiprojective-convex-polyhedra.md)
+- [Equiprojectivity and compensating edge–face pairs](equiprojectivity-criterion-proof/README.md)
