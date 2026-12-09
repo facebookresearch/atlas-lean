@@ -64,6 +64,18 @@ private theorem digitSqSum_carry_high (q r j : ℕ) (h1 : 10 ≤ r + j) (h2 : r 
   rw [heq]
   exact digitSqSum_ten_mul_add (q + 1) (r + j - 10) (by omega)
 
+/-- Splitting off the last decimal digit `x % 10` of `x`: `digitSqSum x` equals
+`digitSqSum (x / 10) + (x % 10) ^ 2`, and the last-digit term `(x % 10) ^ 2` is at most `81`. -/
+private theorem digitSqSum_div_add_mod (x : ℕ) :
+    digitSqSum x = digitSqSum (x / 10) + (x % 10) ^ 2 ∧ (x % 10) ^ 2 ≤ 81 := by
+  have hmod : x % 10 < 10 := Nat.mod_lt x (by norm_num)
+  refine ⟨?_, ?_⟩
+  · conv_lhs => rw [← Nat.div_add_mod x 10]
+    exact digitSqSum_ten_mul_add _ _ hmod
+  · have hle : x % 10 ≤ 9 := by omega
+    have := Nat.pow_le_pow_left hle 2
+    simpa using this
+
 private theorem digitSqSum_add_pow_mul (k : ℕ) : ∀ (x y : ℕ), x < 10 ^ k →
     digitSqSum (x + 10 ^ k * y) = digitSqSum x + digitSqSum y := by
   induction k with
@@ -74,26 +86,16 @@ private theorem digitSqSum_add_pow_mul (k : ℕ) : ∀ (x y : ℕ), x < 10 ^ k �
     simp [digitSqSum_zero]
   | succ k ih =>
     intro x y hx
-    have hmod : x % 10 < 10 := Nat.mod_lt x (by norm_num)
-    have hx10 : x < 10 * 10 ^ k := by
-      have hps : 10 ^ (k + 1) = 10 * 10 ^ k := by rw [Nat.pow_succ']
-      omega
-    have hdiv : x / 10 < 10 ^ k := Nat.div_lt_of_lt_mul hx10
-    have hdecomp : x = 10 * (x / 10) + x % 10 := by
-      have := Nat.div_add_mod x 10
-      omega
+    have hdiv : x / 10 < 10 ^ k := Nat.div_lt_of_lt_mul (by rwa [← pow_succ'])
     have hps : 10 ^ (k + 1) = 10 ^ k * 10 := by rw [Nat.pow_succ]
     have hbig : x + 10 ^ (k + 1) * y = 10 * (x / 10 + 10 ^ k * y) + x % 10 := by
-      conv_lhs => rw [hdecomp, hps]
+      conv_lhs => rw [← Nat.div_add_mod x 10, hps]
       ring
     have lhs : digitSqSum (x + 10 ^ (k + 1) * y)
         = digitSqSum (x / 10 + 10 ^ k * y) + (x % 10) ^ 2 := by
       rw [hbig]
-      exact digitSqSum_ten_mul_add _ _ hmod
-    have rhs : digitSqSum x = digitSqSum (x / 10) + (x % 10) ^ 2 := by
-      conv_lhs => rw [hdecomp]
-      exact digitSqSum_ten_mul_add _ _ hmod
-    rw [lhs, rhs, ih _ _ hdiv]
+      exact digitSqSum_ten_mul_add _ _ (Nat.mod_lt x (by norm_num))
+    rw [lhs, (digitSqSum_div_add_mod x).1, ih _ _ hdiv]
     ring
 
 private theorem digitSqSum_pow_mul (k y : ℕ) :
@@ -124,22 +126,9 @@ private theorem digitSqSum_le_of_lt_pow (n : ℕ) : ∀ (x : ℕ), x < 10 ^ n �
     simp [Nat.digits_zero]
   | succ n ih =>
     intro x hx
-    have hmod : x % 10 < 10 := Nat.mod_lt x (by norm_num)
-    have hx10 : x < 10 * 10 ^ n := by
-      have hps : 10 ^ (n + 1) = 10 * 10 ^ n := by rw [Nat.pow_succ']
-      omega
-    have hdiv : x / 10 < 10 ^ n := Nat.div_lt_of_lt_mul hx10
-    have hdecomp : x = 10 * (x / 10) + x % 10 := by
-      have := Nat.div_add_mod x 10
-      omega
-    have hSq : digitSqSum x = digitSqSum (x / 10) + (x % 10) ^ 2 := by
-      conv_lhs => rw [hdecomp]
-      exact digitSqSum_ten_mul_add _ _ hmod
+    have hdiv : x / 10 < 10 ^ n := Nat.div_lt_of_lt_mul (by rwa [← pow_succ'])
+    obtain ⟨hSq, h2⟩ := digitSqSum_div_add_mod x
     have h1 := ih _ hdiv
-    have h2 : (x % 10) ^ 2 ≤ 81 := by
-      have hle : x % 10 ≤ 9 := by omega
-      have := Nat.pow_le_pow_left hle 2
-      simpa using this
     omega
 
 private theorem digit_deficit_cases (d : ℕ) (hd : d < 10) (hle : 81 - d ^ 2 ≤ 64) :
@@ -174,22 +163,10 @@ private theorem digitSqSum_deficit_mem (n : ℕ) : ∀ (x : ℕ), x < 10 ^ n →
   | succ n ih =>
     intro x hx hle
     have hmod : x % 10 < 10 := Nat.mod_lt x (by norm_num)
-    have hx10 : x < 10 * 10 ^ n := by
-      have hps : 10 ^ (n + 1) = 10 * 10 ^ n := by rw [Nat.pow_succ']
-      omega
-    have hdiv : x / 10 < 10 ^ n := Nat.div_lt_of_lt_mul hx10
-    have hdecomp : x = 10 * (x / 10) + x % 10 := by
-      have := Nat.div_add_mod x 10
-      omega
-    have hSq : digitSqSum x = digitSqSum (x / 10) + (x % 10) ^ 2 := by
-      conv_lhs => rw [hdecomp]
-      exact digitSqSum_ten_mul_add _ _ hmod
+    have hdiv : x / 10 < 10 ^ n := Nat.div_lt_of_lt_mul (by rwa [← pow_succ'])
+    obtain ⟨hSq, hdig⟩ := digitSqSum_div_add_mod x
     have hle1 : digitSqSum (x / 10) ≤ 81 * n :=
       digitSqSum_le_of_lt_pow n _ hdiv
-    have hdig : (x % 10) ^ 2 ≤ 81 := by
-      have hle' : x % 10 ≤ 9 := by omega
-      have := Nat.pow_le_pow_left hle' 2
-      simpa using this
     have hD1 : 81 * n - digitSqSum (x / 10) ≤ 64 := by omega
     have hD2 : 81 - (x % 10) ^ 2 ≤ 64 := by omega
     have hmem1 := ih _ hdiv hD1
@@ -214,22 +191,10 @@ private theorem eq_pow_sub_one_of_digitSqSum_eq (n : ℕ) : ∀ (x : ℕ), x < 1
   | succ n ih =>
     intro x hx hS
     have hmod : x % 10 < 10 := Nat.mod_lt x (by norm_num)
-    have hx10 : x < 10 * 10 ^ n := by
-      have hps : 10 ^ (n + 1) = 10 * 10 ^ n := by rw [Nat.pow_succ']
-      omega
-    have hdiv : x / 10 < 10 ^ n := Nat.div_lt_of_lt_mul hx10
-    have hdecomp : x = 10 * (x / 10) + x % 10 := by
-      have := Nat.div_add_mod x 10
-      omega
-    have hSq : digitSqSum x = digitSqSum (x / 10) + (x % 10) ^ 2 := by
-      conv_lhs => rw [hdecomp]
-      exact digitSqSum_ten_mul_add _ _ hmod
+    have hdiv : x / 10 < 10 ^ n := Nat.div_lt_of_lt_mul (by rwa [← pow_succ'])
+    obtain ⟨hSq, hdig⟩ := digitSqSum_div_add_mod x
     have hle1 : digitSqSum (x / 10) ≤ 81 * n :=
       digitSqSum_le_of_lt_pow n _ hdiv
-    have hdig : (x % 10) ^ 2 ≤ 81 := by
-      have hle' : x % 10 ≤ 9 := by omega
-      have := Nat.pow_le_pow_left hle' 2
-      simpa using this
     have hq : digitSqSum (x / 10) = 81 * n := by omega
     have hd9 : (x % 10) ^ 2 = 81 := by omega
     have hd : x % 10 = 9 := sq_eq_81 _ hmod hd9
@@ -397,7 +362,6 @@ private theorem exists_trailing_nines_decomp (q : ℕ) :
       simp at h9
     have hlt : q / 10 < q := Nat.div_lt_self (by omega) (by norm_num)
     obtain ⟨t', w, e, he8, hmain, hS, hS1, hsucc, hbound⟩ := ih _ hlt
-    have hq : q = 10 * (q / 10) + 9 := by omega
     have hps : 10 ^ (t' + 1) = 10 * 10 ^ t' := by rw [Nat.pow_succ']
     have hge : 1 ≤ 10 ^ t' := Nat.one_le_pow t' 10 (by norm_num)
     have e1 : 10 ^ (t' + 1) - 1 = 10 * (10 ^ t' - 1) + 9 := by omega
@@ -406,11 +370,9 @@ private theorem exists_trailing_nines_decomp (q : ℕ) :
     have hmain' : q = 10 ^ (t' + 1) * (10 * w + e) + (10 ^ (t' + 1) - 1) := by
       rw [e1, e2]
       omega
-    have hSq9 : digitSqSum q = digitSqSum (q / 10) + 9 ^ 2 := by
-      conv_lhs => rw [hq]
-      exact digitSqSum_ten_mul_add _ _ (by norm_num)
-    have h81 : (9 : ℕ) ^ 2 = 81 := by norm_num
-    rw [h81] at hSq9
+    have hSq9 : digitSqSum q = digitSqSum (q / 10) + 81 := by
+      rw [(digitSqSum_div_add_mod q).1, h9]
+      norm_num
     have hS' : digitSqSum q = digitSqSum w + e ^ 2 + 81 * (t' + 1) := by
       omega
     have hq1 : q + 1 = 10 * (q / 10 + 1) := by omega
@@ -447,9 +409,7 @@ private theorem exists_trailing_nines_decomp (q : ℕ) :
       have h0 : (10 : ℕ) ^ 0 = 1 := by norm_num
       rw [h0]
       omega
-    have hSqA : digitSqSum q = digitSqSum (q / 10) + (q % 10) ^ 2 := by
-      conv_lhs => rw [hqA]
-      exact digitSqSum_ten_mul_add _ _ hmod
+    have hSqA := (digitSqSum_div_add_mod q).1
     have hS : digitSqSum q = digitSqSum (q / 10) + (q % 10) ^ 2 + 81 * 0 := by
       omega
     have hq1 : q + 1 = 10 * (q / 10) + (q % 10 + 1) := by omega
@@ -650,102 +610,70 @@ private theorem table_T5 : ∀ a < 2026, a ≠ 568 → a ≠ 574 → a ≠ 1839 
     ∃ d ∈ ([7, 8, 9] : List ℕ), unhCert 20 (a + d ^ 2) = true := by
   decide +kernel
 
+/-- If `digitSqSum (10 * q + r + j)` is happy for every `j < 6`, then no `j < 6` has
+`digitSqSum (10 * q + r + j) = s` for an `s` with `unhCert 20 s = true`. -/
+private theorem false_of_unhCert_of_happy_run {q r j s : ℕ}
+    (hall : ∀ j : ℕ, j < 6 → IsHap (digitSqSum (10 * q + r + j))) (hj : j < 6)
+    (hs : digitSqSum (10 * q + r + j) = s) (hc : unhCert 20 s = true) : False := by
+  have h := hall j hj
+  rw [hs] at h
+  exact not_isHap_of_unhCert 20 s hc h
+
 private theorem no_happy_run_of_residue (q r : ℕ) (hr : r < 10) (hr6 : r ≠ 6)
     (hr7 : r ≠ 7) (hSq : digitSqSum q ≤ 2025)
     (hSq1 : digitSqSum (q + 1) ≤ 2025)
     (hall : ∀ j : ℕ, j < 6 → IsHap (digitSqSum (10 * q + r + j))) : False := by
   interval_cases r
   · obtain ⟨j, hj6, hjcert⟩ := table_T1_0 (digitSqSum q) (by omega)
-    have heq := digitSqSum_carry_low q 0 j (by omega)
-    have h1 := hall j hj6
-    rw [heq] at h1
-    exact not_isHap_of_unhCert 20 _ hjcert h1
+    exact false_of_unhCert_of_happy_run hall hj6 (digitSqSum_carry_low q 0 j (by omega)) hjcert
   · obtain ⟨j, hj6, hjcert⟩ := table_T1_1 (digitSqSum q) (by omega)
-    have heq := digitSqSum_carry_low q 1 j (by omega)
-    have h1 := hall j hj6
-    rw [heq] at h1
-    exact not_isHap_of_unhCert 20 _ hjcert h1
+    exact false_of_unhCert_of_happy_run hall hj6 (digitSqSum_carry_low q 1 j (by omega)) hjcert
   · obtain ⟨j, hj6, hjcert⟩ := table_T1_2 (digitSqSum q) (by omega)
-    have heq := digitSqSum_carry_low q 2 j (by omega)
-    have h1 := hall j hj6
-    rw [heq] at h1
-    exact not_isHap_of_unhCert 20 _ hjcert h1
+    exact false_of_unhCert_of_happy_run hall hj6 (digitSqSum_carry_low q 2 j (by omega)) hjcert
   · obtain ⟨j, hj6, hjcert⟩ := table_T1_3 (digitSqSum q) (by omega)
-    have heq := digitSqSum_carry_low q 3 j (by omega)
-    have h1 := hall j hj6
-    rw [heq] at h1
-    exact not_isHap_of_unhCert 20 _ hjcert h1
+    exact false_of_unhCert_of_happy_run hall hj6 (digitSqSum_carry_low q 3 j (by omega)) hjcert
   · obtain ⟨j, hj6, hjcert⟩ := table_T1_4 (digitSqSum q) (by omega)
-    have heq := digitSqSum_carry_low q 4 j (by omega)
-    have h1 := hall j hj6
-    rw [heq] at h1
-    exact not_isHap_of_unhCert 20 _ hjcert h1
+    exact false_of_unhCert_of_happy_run hall hj6 (digitSqSum_carry_low q 4 j (by omega)) hjcert
   · -- r = 5
     obtain ⟨d, hdm, hdcert⟩ := table_T2 (digitSqSum q) (by omega)
     have hdd : d = 5 ∨ d = 6 ∨ d = 7 ∨ d = 8 ∨ d = 9 := by simpa using hdm
     rcases hdd with rfl | rfl | rfl | rfl | rfl
-    · have heq := digitSqSum_carry_low q 5 0 (by norm_num)
-      have h1 := hall 0 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
-    · have heq := digitSqSum_carry_low q 5 1 (by norm_num)
-      have h1 := hall 1 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
-    · have heq := digitSqSum_carry_low q 5 2 (by norm_num)
-      have h1 := hall 2 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
-    · have heq := digitSqSum_carry_low q 5 3 (by norm_num)
-      have h1 := hall 3 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
-    · have heq := digitSqSum_carry_low q 5 4 (by norm_num)
-      have h1 := hall 4 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 5 0 (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 5 1 (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 5 2 (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 5 3 (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 5 4 (by norm_num)) hdcert
   · exact hr6 rfl
   · exact hr7 rfl
   · -- r = 8
     obtain ⟨d, hdm, hdcert⟩ := table_T3 (digitSqSum (q + 1)) (by omega)
     have hdd : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 := by simpa using hdm
     rcases hdd with rfl | rfl | rfl | rfl
-    · have heq := digitSqSum_carry_high q 8 2 (by norm_num) (by norm_num)
-      have h1 := hall 2 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
-    · have heq := digitSqSum_carry_high q 8 3 (by norm_num) (by norm_num)
-      have h1 := hall 3 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
-    · have heq := digitSqSum_carry_high q 8 4 (by norm_num) (by norm_num)
-      have h1 := hall 4 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
-    · have heq := digitSqSum_carry_high q 8 5 (by norm_num) (by norm_num)
-      have h1 := hall 5 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 8 2 (by norm_num) (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 8 3 (by norm_num) (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 8 4 (by norm_num) (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 8 5 (by norm_num) (by norm_num)) hdcert
   · -- r = 9
     obtain ⟨d, hdm, hdcert⟩ := table_T3 (digitSqSum (q + 1)) (by omega)
     have hdd : d = 0 ∨ d = 1 ∨ d = 2 ∨ d = 3 := by simpa using hdm
     rcases hdd with rfl | rfl | rfl | rfl
-    · have heq := digitSqSum_carry_high q 9 1 (by norm_num) (by norm_num)
-      have h1 := hall 1 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
-    · have heq := digitSqSum_carry_high q 9 2 (by norm_num) (by norm_num)
-      have h1 := hall 2 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
-    · have heq := digitSqSum_carry_high q 9 3 (by norm_num) (by norm_num)
-      have h1 := hall 3 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
-    · have heq := digitSqSum_carry_high q 9 4 (by norm_num) (by norm_num)
-      have h1 := hall 4 (by norm_num)
-      rw [heq] at h1
-      exact not_isHap_of_unhCert 20 _ hdcert h1
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 9 1 (by norm_num) (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 9 2 (by norm_num) (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 9 3 (by norm_num) (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 9 4 (by norm_num) (by norm_num)) hdcert
 private theorem table_T6_0 : ∀ t < 23, 0 ^ 2 + 81 * t ≤ 1839 → t ≠ 19 →
     ∃ d ∈ ([0, 1] : List ℕ),
       unhCert 20 (1839 - 0 ^ 2 - 81 * t + (0 + 1) ^ 2 + d ^ 2) = true := by
@@ -814,34 +742,33 @@ private theorem le_of_happy_run_six (q : ℕ) (hSq : digitSqSum q ≤ 2025)
     by_contra hne
     obtain ⟨d, hdm, hdcert⟩ := table_T4 (digitSqSum q) (by omega) hne
     have hdd : d = 6 ∨ d = 7 ∨ d = 8 ∨ d = 9 := by simpa using hdm
-    have e0 := digitSqSum_carry_low q 6 0 (by norm_num)
-    have e1 := digitSqSum_carry_low q 6 1 (by norm_num)
-    have e2 := digitSqSum_carry_low q 6 2 (by norm_num)
-    have e3 := digitSqSum_carry_low q 6 3 (by norm_num)
-    have g0 := hall 0 (by norm_num)
-    have g1 := hall 1 (by norm_num)
-    have g2 := hall 2 (by norm_num)
-    have g3 := hall 3 (by norm_num)
-    rw [e0] at g0
-    rw [e1] at g1
-    rw [e2] at g2
-    rw [e3] at g3
     rcases hdd with rfl | rfl | rfl | rfl
-    · exact (not_isHap_of_unhCert 20 _ hdcert g0).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g1).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g2).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g3).elim
-  have e4 := digitSqSum_carry_high q 6 4 (by norm_num) (by norm_num)
-  have e5 := digitSqSum_carry_high q 6 5 (by norm_num) (by norm_num)
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 6 0 (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 6 1 (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 6 2 (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 6 3 (by norm_num)) hdcert
   obtain ⟨t, w, e, he8, hmain, hS, hS1, hsucc, hbound⟩ :=
     exists_trailing_nines_decomp q
   have hSw : digitSqSum w = 1839 - e ^ 2 - 81 * t := by omega
   have hguard : e ^ 2 + 81 * t ≤ 1839 := by omega
   have ht23 : t < 23 := by omega
+  have hclose : ∀ d ∈ ([0, 1] : List ℕ),
+      unhCert 20 (1839 - e ^ 2 - 81 * t + (e + 1) ^ 2 + d ^ 2) = true → False := by
+    intro d hdm hdcert
+    have hB : digitSqSum (q + 1) = 1839 - e ^ 2 - 81 * t + (e + 1) ^ 2 := by omega
+    rw [← hB] at hdcert
+    have hdd : d = 0 ∨ d = 1 := by simpa using hdm
+    rcases hdd with rfl | rfl
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 6 4 (by norm_num) (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 6 5 (by norm_num) (by norm_num)) hdcert
   interval_cases e
   · -- e = 0
-    have hB : digitSqSum (q + 1) = 1839 - 0 ^ 2 - 81 * t + (0 + 1) ^ 2 := by
-      omega
     by_cases ht : t = 19
     · rw [ht] at hSw hbound
       have hSw300 : digitSqSum w = 300 := by omega
@@ -853,65 +780,20 @@ private theorem le_of_happy_run_six (q : ℕ) (hSq : digitSqSum q ≤ 2025)
       have hN0 : 7899999999999959999999996 ≤ 10 ^ 25 := by norm_num
       omega
     · obtain ⟨d, hdm, hdcert⟩ := table_T6_0 t ht23 hguard ht
-      have hdd : d = 0 ∨ d = 1 := by simpa using hdm
-      have g4 := hall 4 (by norm_num)
-      have g5 := hall 5 (by norm_num)
-      rw [e4, hB] at g4
-      rw [e5, hB] at g5
-      rcases hdd with rfl | rfl
-      · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-      · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+      exact (hclose d hdm hdcert).elim
   · -- e = 1
-    have hB : digitSqSum (q + 1) = 1839 - 1 ^ 2 - 81 * t + (1 + 1) ^ 2 := by
-      omega
     obtain ⟨d, hdm, hdcert⟩ := table_T6_1 t ht23 hguard
-    have hdd : d = 0 ∨ d = 1 := by simpa using hdm
-    have g4 := hall 4 (by norm_num)
-    have g5 := hall 5 (by norm_num)
-    rw [e4, hB] at g4
-    rw [e5, hB] at g5
-    rcases hdd with rfl | rfl
-    · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+    exact (hclose d hdm hdcert).elim
   · -- e = 2
-    have hB : digitSqSum (q + 1) = 1839 - 2 ^ 2 - 81 * t + (2 + 1) ^ 2 := by
-      omega
     obtain ⟨d, hdm, hdcert⟩ := table_T6_2 t ht23 hguard
-    have hdd : d = 0 ∨ d = 1 := by simpa using hdm
-    have g4 := hall 4 (by norm_num)
-    have g5 := hall 5 (by norm_num)
-    rw [e4, hB] at g4
-    rw [e5, hB] at g5
-    rcases hdd with rfl | rfl
-    · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+    exact (hclose d hdm hdcert).elim
   · -- e = 3
-    have hB : digitSqSum (q + 1) = 1839 - 3 ^ 2 - 81 * t + (3 + 1) ^ 2 := by
-      omega
     obtain ⟨d, hdm, hdcert⟩ := table_T6_3 t ht23 hguard
-    have hdd : d = 0 ∨ d = 1 := by simpa using hdm
-    have g4 := hall 4 (by norm_num)
-    have g5 := hall 5 (by norm_num)
-    rw [e4, hB] at g4
-    rw [e5, hB] at g5
-    rcases hdd with rfl | rfl
-    · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+    exact (hclose d hdm hdcert).elim
   · -- e = 4
-    have hB : digitSqSum (q + 1) = 1839 - 4 ^ 2 - 81 * t + (4 + 1) ^ 2 := by
-      omega
     obtain ⟨d, hdm, hdcert⟩ := table_T6_4 t ht23 hguard
-    have hdd : d = 0 ∨ d = 1 := by simpa using hdm
-    have g4 := hall 4 (by norm_num)
-    have g5 := hall 5 (by norm_num)
-    rw [e4, hB] at g4
-    rw [e5, hB] at g5
-    rcases hdd with rfl | rfl
-    · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+    exact (hclose d hdm hdcert).elim
   · -- e = 5
-    have hB : digitSqSum (q + 1) = 1839 - 5 ^ 2 - 81 * t + (5 + 1) ^ 2 := by
-      omega
     by_cases ht : t = 9
     · rw [ht] at hSw hmain
       have hSw1085 : digitSqSum w = 1085 := by omega
@@ -920,17 +802,8 @@ private theorem le_of_happy_run_six (q : ℕ) (hSq : digitSqSum q ≤ 2025)
       rw [h9] at hmain
       omega
     · obtain ⟨d, hdm, hdcert⟩ := table_T6_5 t ht23 hguard ht
-      have hdd : d = 0 ∨ d = 1 := by simpa using hdm
-      have g4 := hall 4 (by norm_num)
-      have g5 := hall 5 (by norm_num)
-      rw [e4, hB] at g4
-      rw [e5, hB] at g5
-      rcases hdd with rfl | rfl
-      · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-      · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+      exact (hclose d hdm hdcert).elim
   · -- e = 6
-    have hB : digitSqSum (q + 1) = 1839 - 6 ^ 2 - 81 * t + (6 + 1) ^ 2 := by
-      omega
     by_cases ht : t = 1 ∨ t = 5 ∨ t = 15
     · rcases ht with rfl | rfl | rfl
       · -- t = 1, s = 1722
@@ -961,38 +834,13 @@ private theorem le_of_happy_run_six (q : ℕ) (hSq : digitSqSum q ≤ 2025)
         have hN0 : 7899999999999959999999996 ≤ 10 ^ 25 := by norm_num
         omega
     · obtain ⟨d, hdm, hdcert⟩ := table_T6_6 t ht23 hguard ht
-      have hdd : d = 0 ∨ d = 1 := by simpa using hdm
-      have g4 := hall 4 (by norm_num)
-      have g5 := hall 5 (by norm_num)
-      rw [e4, hB] at g4
-      rw [e5, hB] at g5
-      rcases hdd with rfl | rfl
-      · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-      · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+      exact (hclose d hdm hdcert).elim
   · -- e = 7
-    have hB : digitSqSum (q + 1) = 1839 - 7 ^ 2 - 81 * t + (7 + 1) ^ 2 := by
-      omega
     obtain ⟨d, hdm, hdcert⟩ := table_T6_7 t ht23 hguard
-    have hdd : d = 0 ∨ d = 1 := by simpa using hdm
-    have g4 := hall 4 (by norm_num)
-    have g5 := hall 5 (by norm_num)
-    rw [e4, hB] at g4
-    rw [e5, hB] at g5
-    rcases hdd with rfl | rfl
-    · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+    exact (hclose d hdm hdcert).elim
   · -- e = 8
-    have hB : digitSqSum (q + 1) = 1839 - 8 ^ 2 - 81 * t + (8 + 1) ^ 2 := by
-      omega
     obtain ⟨d, hdm, hdcert⟩ := table_T6_8 t ht23 hguard
-    have hdd : d = 0 ∨ d = 1 := by simpa using hdm
-    have g4 := hall 4 (by norm_num)
-    have g5 := hall 5 (by norm_num)
-    rw [e4, hB] at g4
-    rw [e5, hB] at g5
-    rcases hdd with rfl | rfl
-    · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+    exact (hclose d hdm hdcert).elim
 private theorem le_of_happy_run_seven (q : ℕ) (hSq : digitSqSum q ≤ 2025)
     (hall : ∀ j : ℕ, j < 6 → IsHap (digitSqSum (10 * q + 7 + j))) :
     7899999999999959999999996 ≤ 10 * q + 7 := by
@@ -1003,28 +851,27 @@ private theorem le_of_happy_run_seven (q : ℕ) (hSq : digitSqSum q ≤ 2025)
     have h3 : digitSqSum q ≠ 1839 := by omega
     obtain ⟨d, hdm, hdcert⟩ := table_T5 (digitSqSum q) (by omega) h1 h2 h3
     have hdd : d = 7 ∨ d = 8 ∨ d = 9 := by simpa using hdm
-    have e0 := digitSqSum_carry_low q 7 0 (by norm_num)
-    have e1 := digitSqSum_carry_low q 7 1 (by norm_num)
-    have e2 := digitSqSum_carry_low q 7 2 (by norm_num)
-    have g0 := hall 0 (by norm_num)
-    have g1 := hall 1 (by norm_num)
-    have g2 := hall 2 (by norm_num)
-    rw [e0] at g0
-    rw [e1] at g1
-    rw [e2] at g2
     rcases hdd with rfl | rfl | rfl
-    · exact (not_isHap_of_unhCert 20 _ hdcert g0).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g1).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g2).elim
-  have e3 := digitSqSum_carry_high q 7 3 (by norm_num) (by norm_num)
-  have e4 := digitSqSum_carry_high q 7 4 (by norm_num) (by norm_num)
-  have e5 := digitSqSum_carry_high q 7 5 (by norm_num) (by norm_num)
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 7 0 (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 7 1 (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_low q 7 2 (by norm_num)) hdcert
   obtain ⟨t, w, e, he8, hmain, hS, hS1, hsucc, hbound⟩ :=
     exists_trailing_nines_decomp q
   have he9 : e < 9 := by omega
-  have g3 := hall 3 (by norm_num)
-  have g4 := hall 4 (by norm_num)
-  have g5 := hall 5 (by norm_num)
+  have hclose : ∀ d ∈ ([0, 1, 2] : List ℕ),
+      unhCert 20 (digitSqSum (q + 1) + d ^ 2) = true → False := by
+    intro d hdm hdcert
+    have hdd : d = 0 ∨ d = 1 ∨ d = 2 := by simpa using hdm
+    rcases hdd with rfl | rfl | rfl
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 7 3 (by norm_num) (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 7 4 (by norm_num) (by norm_num)) hdcert
+    · exact false_of_unhCert_of_happy_run hall (by norm_num)
+        (digitSqSum_carry_high q 7 5 (by norm_num) (by norm_num)) hdcert
   rcases hSqA with h568 | h574 | h1839
   · -- a = 568
     have hguard : e ^ 2 + 81 * t ≤ 568 := by omega
@@ -1032,28 +879,16 @@ private theorem le_of_happy_run_seven (q : ℕ) (hSq : digitSqSum q ≤ 2025)
     have hB : digitSqSum (q + 1) = 568 - e ^ 2 - 81 * t + (e + 1) ^ 2 := by
       omega
     obtain ⟨d, hdm, hdcert⟩ := table_T7_568 e he9 t ht23 hguard
-    have hdd : d = 0 ∨ d = 1 ∨ d = 2 := by simpa using hdm
-    rw [e3, hB] at g3
-    rw [e4, hB] at g4
-    rw [e5, hB] at g5
-    rcases hdd with rfl | rfl | rfl
-    · exact (not_isHap_of_unhCert 20 _ hdcert g3).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+    rw [← hB] at hdcert
+    exact (hclose d hdm hdcert).elim
   · -- a = 574
     have hguard : e ^ 2 + 81 * t ≤ 574 := by omega
     have ht23 : t < 23 := by omega
     have hB : digitSqSum (q + 1) = 574 - e ^ 2 - 81 * t + (e + 1) ^ 2 := by
       omega
     obtain ⟨d, hdm, hdcert⟩ := table_T7_574 e he9 t ht23 hguard
-    have hdd : d = 0 ∨ d = 1 ∨ d = 2 := by simpa using hdm
-    rw [e3, hB] at g3
-    rw [e4, hB] at g4
-    rw [e5, hB] at g5
-    rcases hdd with rfl | rfl | rfl
-    · exact (not_isHap_of_unhCert 20 _ hdcert g3).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-    · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+    rw [← hB] at hdcert
+    exact (hclose d hdm hdcert).elim
   · -- a = 1839
     have hguard : e ^ 2 + 81 * t ≤ 1839 := by omega
     have ht23 : t < 23 := by omega
@@ -1068,14 +903,8 @@ private theorem le_of_happy_run_seven (q : ℕ) (hSq : digitSqSum q ≤ 2025)
       rw [h9] at hmain
       omega
     · obtain ⟨d, hdm, hdcert⟩ := table_T7_1839 e he9 t ht23 hguard h59
-      have hdd : d = 0 ∨ d = 1 ∨ d = 2 := by simpa using hdm
-      rw [e3, hB] at g3
-      rw [e4, hB] at g4
-      rw [e5, hB] at g5
-      rcases hdd with rfl | rfl | rfl
-      · exact (not_isHap_of_unhCert 20 _ hdcert g3).elim
-      · exact (not_isHap_of_unhCert 20 _ hdcert g4).elim
-      · exact (not_isHap_of_unhCert 20 _ hdcert g5).elim
+      rw [← hB] at hdcert
+      exact (hclose d hdm hdcert).elim
 
 private theorem le_of_happy_run_residue_six_seven (q r : ℕ) (hr67 : r = 6 ∨ r = 7)
     (hSq : digitSqSum q ≤ 2025)

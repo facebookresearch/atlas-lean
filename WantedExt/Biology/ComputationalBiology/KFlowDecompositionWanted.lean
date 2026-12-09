@@ -14,6 +14,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import Domains.Biology.ComputationalBiology.FlowDecomposition
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Computability.Partrec
+public import Domains.Biology.ComputationalBiology.KFlowDecompositionCardRoutingsLeSqrtMulPow
 
 @[expose] public section
 
@@ -28,9 +29,6 @@ polynomial kernel unless NP ⊆ coNP/poly, and that assigning weights to prescri
 NP-complete. This module states, for the decision problems of
 `Domains.Biology.ComputationalBiology.FlowDecomposition` on canonically encoded bitstrings:
 
-* for `k ≥ 2` and an arc network on a finite arc type with a vertex numbering `ord`, at most
-  `√k · (0.649 k) ^ k` routings of `k` paths over any top-cut
-  (`card_routings_le_sqrt_mul_pow`);
 * fixed-parameter tractability of k-Flow Decomposition, in the padded-input form of
   `MetaMathlibExt.Complexity.KeyTheorems.Parameterized.FPT` (`fpt_kfdParam`);
 * no polynomial kernel for k-Flow Decomposition, U-k-Flow Decomposition or U-k-Flow Routing unless
@@ -38,6 +36,9 @@ NP-complete. This module states, for the decision problems of
 * NP-completeness of k-Flow Weight Assignment, split as in `WantedExt/README.md` into membership
   in NP (`kfwaDec_mem_NP`) and a polynomial-time many-one reduction from SAT
   (`satDec_polyManyOneRed_kfwaDec`).
+
+`card_routings_le_sqrt_mul_pow` is proved in
+`Domains.Biology.ComputationalBiology.KFlowDecompositionCardRoutingsLeSqrtMulPow`.
 
 Polynomial kernels and the class coNP/poly are defined here.
 
@@ -88,18 +89,6 @@ def HasPolyKernel (P : List Bool → ℕ → Bool) : Prop :=
       (K (x, List.replicate k true)).1.length ≤ q.eval k ∧
       (K (x, List.replicate k true)).2 ≤ q.eval k ∧
       P x k = P (K (x, List.replicate k true)).1 (K (x, List.replicate k true)).2
-
-open Classical in
-/-- **At most √k (0.649 k) ^ k routings over a top-cut.** Let `tail head : E → V` be an arc network
-on a finite arc type, `ord : V → ℕ` a vertex numbering, `i ∈ ℕ`, and `k ≥ 2`. Then there are at
-most `√k · (0.649 k) ^ k` routings `g : Fin k → E` of `k` paths out of `{v | ord v < i}`.
-
-Source: K. Kloster et al., *A practical fpt algorithm for Flow Decomposition and transcript
-assembly*, arXiv:1706.07851 (2017), Lemma 4. -/
-public theorem_wanted card_routings_le_sqrt_mul_pow {V E : Type*} [Fintype E]
-    (tail head : E → V) (ord : V → ℕ) (i k : ℕ) (hk : 2 ≤ k) :
-    ((Finset.univ.filter fun g : Fin k → E => IsRouting tail head ord i g).card : ℝ) ≤
-      Real.sqrt k * (0.649 * k) ^ k
 
 /-- **k-Flow Decomposition is fixed-parameter tractable.** For the k-Flow Decomposition problem
 `kfdParam`, parameterized by the number `k` of paths, there are a computable function
