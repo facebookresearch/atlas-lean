@@ -1,22 +1,12 @@
 # The toric code check operators commute
 
-For the [toric code](toric-code.md) on the $L \times L$ torus with $L \ge 2$, every vertex operator $A_s$ commutes with every face
-operator $B_p$, because $\mathrm{star}(s)$ and $\partial p$ share either $0$ or $2$ edges; vertex operators commute among
-themselves, and so do face operators. Moreover
+For the [toric code](toric-code.md) on the $L \times L$ torus with $L \ge 2$, every vertex operator $A_s$ commutes with every face operator $B_p$; vertex operators commute among themselves, and so do face operators. Moreover
 
 $$\prod_{s} A_s = I, \qquad \prod_{p} B_p = I .$$
 
-## Expansion
+## Remarks
 
-Statement prerequisites:
-
-- [Toric code](toric-code.md)
-
-Proof prerequisites:
-
-- [Pauli operators commute exactly when their symplectic product vanishes](../stabilizer-formalism/pauli-operators-commute-iff-symplectic-product-vanishes.md)
-
-Proof step (derived, not stated in the source or the declaration): every edge lies in exactly two stars and in exactly two face boundaries, so, with $X^2 = Z^2 = I$, each product is the identity.
+The source's claims beyond the statement above. Dennis, Kitaev, Landahl and Preskill write that "Site operators commute with plaquette operators because a site operator and a plaquette operator act either on disjoint sets of links, or on sets whose intersection contains two links" (Section III.A, p. 4 of arXiv:quant-ph/0110143), and that "the product of all $L^2$ site operators or all $L^2$ plaquette operators is the identity, since each link operator occurs twice in the product, and $X^2 = Z^2 = I$" (Section III.A, p. 5).
 
 ## Sources
 
