@@ -14,6 +14,7 @@ For a locally compact second countable group $G$, a Banach $G$-module is a Banac
 - [Topological group](../../../Topology/topological-groups/topological-group.md)
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
 - [Normed vector space](../../../Analysis/banach-spaces/normed-spaces/normed-space.md)
+- [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
 
 ## Proof depends on
 

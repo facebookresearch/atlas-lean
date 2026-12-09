@@ -1,6 +1,6 @@
 # Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries
 
-A Lebesgue $G$-space is isometrically ergodic if every measurable $G$-map to a separable isometric $G$-metric space is essentially constant; a Bader-Furman boundary pair consists of amenable spaces with relatively isometrically ergodic product projections, while a Burger-Monod strong boundary is amenable with $B \times B$ doubly ergodic with unitary coefficients.
+A Lebesgue $G$-space is isometrically ergodic if every measurable $G$-map to a separable isometric $G$-metric space is essentially constant; a Bader-Furman boundary pair consists of amenable spaces with relatively isometrically ergodic product projections, while a Burger-Monod strong boundary is Zimmer-amenable and doubly ergodic with unitary coefficients, that is, the diagonal action on $B \times B$ is ergodic with unitary coefficients.
 
 **Definition (Burger–Monod, 2002; Bader–Furman, 2014).** Let $G$ be a locally compact second countable group.
 
@@ -12,6 +12,7 @@ A Lebesgue $G$-space is isometrically ergodic if every measurable $G$-map to a s
 ## Depends on
 
 - [Zimmer-amenable G-space](zimmer-amenable-g-space.md)
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 
 ## Proof depends on
 
