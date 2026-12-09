@@ -23,8 +23,8 @@ Conditionally on the variance components, $(\gamma_k, Y)$ is jointly Gaussian wi
 Proof prerequisites:
 
 - [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
-- [BLUP as a conditional law](../../../quantitative-genetics/linear-mixed-models-and-blup/cond-distrib-mixed-model.md)
-- [Marginal law of the mixed-model response](../../../quantitative-genetics/linear-mixed-models-and-blup/map-mixed-model-response.md)
+- [BLUP as a conditional law](../../../quantitative-genetics/variance-components-blup-and-genomic-prediction/linear-mixed-models-and-blup/cond-distrib-mixed-model.md)
+- [Marginal law of the mixed-model response](../../../quantitative-genetics/variance-components-blup-and-genomic-prediction/linear-mixed-models-and-blup/map-mixed-model-response.md)
 
 ## Sources
 

@@ -18,7 +18,7 @@ and, if $\lambda_{\min}(C_{11})>\hat\sigma^2$, the covariate effects are $\hat B
 
 ## Depends on
 
-- [Covariance of the mixed-model response](../../../quantitative-genetics/linear-mixed-models-and-blup/covariance-mixed-model-response.md)
+- [Covariance of the mixed-model response](../../../quantitative-genetics/variance-components-blup-and-genomic-prediction/linear-mixed-models-and-blup/covariance-mixed-model-response.md)
 
 ## Expansion
 

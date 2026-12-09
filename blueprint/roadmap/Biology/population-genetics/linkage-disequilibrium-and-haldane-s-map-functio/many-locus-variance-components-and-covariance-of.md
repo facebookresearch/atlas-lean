@@ -10,23 +10,23 @@ one has
 
 $$G=\mu+\sum_{c\ne0}G_c,\qquad\operatorname{Var}G=\sum_{i+j\ge1}V_{ij},$$
 
-with $V_{ij}=0$ whenever $i+j>L$. In particular $(L,V)$ are [Cockerham–Kempthorne components](../../quantitative-genetics/covariance-between-relatives/cockerham-components.md).
+with $V_{ij}=0$ whenever $i+j>L$. In particular $(L,V)$ are [Cockerham–Kempthorne components](../../quantitative-genetics/kinship-pedigrees-and-resemblance/covariance-between-relatives/cockerham-components.md).
 
 Now let $X$ and $Y$ be two non-inbred relatives in this population: each genotype has the law above; at every locus the number of alleles of $X$ identical by descent with alleles of $Y$ is $0$, $1$ or $2$ with probabilities $k_0,k_1,k_2$, the same at every locus; the identity states at distinct loci are independent (unlinked loci); and, given the identity states, alleles that are not identical by descent are independent draws from $p_k$. Put $2\varphi=k_1/2+k_2$ (twice the kinship coefficient) and $\Delta=k_2$. Then
 
 $$\operatorname{Cov}(G_X,G_Y)=\sum_{i+j\ge1}(2\varphi)^i\,\Delta^j\,V_{ij},$$
 
-that is, the covariance is the [Cockerham form](../../quantitative-genetics/covariance-between-relatives/cov.md) $\mathrm{Cov}(2\varphi,\Delta)$ of these components. For $L=1$ this is the [single-locus covariance between relatives in Cockerham form](../../quantitative-genetics/covariance-between-relatives/rel-cov-eq-cov.md); for parent and offspring ($k_1=1$) it gives $\sum_{i\ge1}2^{-i}V_{i0}$, whose one-locus case is the [parent–offspring covariance](../../quantitative-genetics/fisher-s-decomposition-of-genetic-variance/cov-parent-offspring-eq.md) $V_A/2$.
+that is, the covariance is the [Cockerham form](../../quantitative-genetics/kinship-pedigrees-and-resemblance/covariance-between-relatives/cov.md) $\mathrm{Cov}(2\varphi,\Delta)$ of these components. For $L=1$ this is the [single-locus covariance between relatives in Cockerham form](../../quantitative-genetics/kinship-pedigrees-and-resemblance/covariance-between-relatives/rel-cov-eq-cov.md); for parent and offspring ($k_1=1$) it gives $\sum_{i\ge1}2^{-i}V_{i0}$, whose one-locus case is the [parent–offspring covariance](../../quantitative-genetics/genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/cov-parent-offspring-eq.md) $V_A/2$.
 
 ## Depends on
 
-- [Cockerham–Kempthorne variance components](../../quantitative-genetics/covariance-between-relatives/cockerham-components.md)
-- [Genetic covariance of relatives in Cockerham form](../../quantitative-genetics/covariance-between-relatives/cov.md)
+- [Cockerham–Kempthorne variance components](../../quantitative-genetics/kinship-pedigrees-and-resemblance/covariance-between-relatives/cockerham-components.md)
+- [Genetic covariance of relatives in Cockerham form](../../quantitative-genetics/kinship-pedigrees-and-resemblance/covariance-between-relatives/cov.md)
 
 ## Proof depends on
 
-- [Parent–offspring covariance is half the additive variance](../../quantitative-genetics/fisher-s-decomposition-of-genetic-variance/cov-parent-offspring-eq.md)
-- [Single-locus covariance between relatives in Cockerham form](../../quantitative-genetics/covariance-between-relatives/rel-cov-eq-cov.md)
+- [Parent–offspring covariance is half the additive variance](../../quantitative-genetics/genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/cov-parent-offspring-eq.md)
+- [Single-locus covariance between relatives in Cockerham form](../../quantitative-genetics/kinship-pedigrees-and-resemblance/covariance-between-relatives/rel-cov-eq-cov.md)
 - [Multi-allelic linkage disequilibria after $t$ generations](linkage-diseq-iterate-2.md)
 
 ## Expansion

@@ -117,4 +117,4 @@
 
 ## Related topics
 
-- [Linear mixed models and BLUP](../../../Biology/quantitative-genetics/linear-mixed-models-and-blup/README.md): the Gaussian mixed model, the marginal and conditional laws of its response, and BLUP as a conditional expectation.
+- [Linear mixed models and BLUP](../../../Biology/quantitative-genetics/variance-components-blup-and-genomic-prediction/linear-mixed-models-and-blup/README.md): the Gaussian mixed model, the marginal and conditional laws of its response, and BLUP as a conditional expectation.

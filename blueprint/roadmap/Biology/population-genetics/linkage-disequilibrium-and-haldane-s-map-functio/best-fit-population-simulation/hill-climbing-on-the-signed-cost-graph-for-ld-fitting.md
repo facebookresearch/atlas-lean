@@ -12,7 +12,7 @@
 
 ## Depends on
 
-- [Gametic linkage disequilibrium](../../../quantitative-genetics/dominance-linkage-disequilibrium/ld-d.md)
+- [Gametic linkage disequilibrium](../../../quantitative-genetics/genetic-values-and-variance-decomposition/dominance-linkage-disequilibrium/ld-d.md)
 
 ## Expansion
 

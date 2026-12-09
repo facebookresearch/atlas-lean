@@ -11,12 +11,12 @@ $$\frac{u_\sigma(p) - p}{s\, p(1 - p)} \longrightarrow 2N \qquad (s \to 0,\ s \n
 
 Under weak selection the total advance by the selection limit is $2N$ times the response in the first generation, for the
 allele frequency and therefore for the mean of an additive trait, whose change is proportional to it. For $p \in \{0, 1\}$,
-$u_\sigma(p) = p$ for every $\sigma$. With drift the [additive variance](../../../quantitative-genetics/fisher-s-decomposition-of-genetic-variance/add-var-biallelic.md) $2p(1 - p)a^2$ is eventually lost, so the limit is reached.
+$u_\sigma(p) = p$ for every $\sigma$. With drift the [additive variance](../../../quantitative-genetics/genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/add-var-biallelic.md) $2p(1 - p)a^2$ is eventually lost, so the limit is reached.
 
 ## Depends on
 
 - [Kimura's fixation probability](kimura-fixation.md)
-- [Additive variance at a biallelic locus](../../../quantitative-genetics/fisher-s-decomposition-of-genetic-variance/add-var-biallelic.md)
+- [Additive variance at a biallelic locus](../../../quantitative-genetics/genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/add-var-biallelic.md)
 
 ## Sources
 

@@ -32,7 +32,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 - [A variational Bayes algorithm for fast and accurate multiple locus genome-wide association analysis](<https://doi.org/10.1186/1471-2105-11-58>). *BMC Bioinformatics*.
 - [A Bayesian Framework to Account for Complex Non-Genetic Factors in Gene Expression Levels Greatly Increases Power in eQTL Studies](<https://doi.org/10.1371/journal.pcbi.1000770>). *PLoS Computational Biology*. Cited on the roadmap: [VBQTL joint model of genetic, known and hidden factors](../../mixed-models-and-correction-for-confounding/hidden-factor-models-for-expression/vbqtl-joint-expression-model.md).
-- [Robust relationship inference in genome-wide association studies](<https://doi.org/10.1093/bioinformatics/btq559>). *Bioinformatics*. Cited on the roadmap: [KING-robust kinship estimator](../../../quantitative-genetics/genomic-relationship-matrices/king-robust-kinship-estimator.md).
+- [Robust relationship inference in genome-wide association studies](<https://doi.org/10.1093/bioinformatics/btq559>). *Bioinformatics*. Cited on the roadmap: [KING-robust kinship estimator](../../../quantitative-genetics/kinship-pedigrees-and-resemblance/genomic-relationship-matrices/king-robust-kinship-estimator.md).
 - [A Novel Adaptive Method for the Analysis of Next-Generation Sequencing Data to Detect Complex Trait Associations with Rare Variants Due to Gene Main Effects and Interactions](<https://doi.org/10.1371/journal.pgen.1001156>). *PLoS Genetics*.
 
 ### 2011

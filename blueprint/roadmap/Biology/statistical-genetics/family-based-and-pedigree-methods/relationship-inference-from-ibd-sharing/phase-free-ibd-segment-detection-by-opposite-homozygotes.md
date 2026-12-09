@@ -26,7 +26,7 @@ and a pair is assigned degree $d \ge 1$ when $\hat\varphi \in [2^{-d-3/2}, 2^{-d
 
 ## Depends on
 
-- [Kinship in the gene-dropping model](../../../quantitative-genetics/gene-dropping-and-identity-by-descent/ibd-model-kinship.md)
+- [Kinship in the gene-dropping model](../../../quantitative-genetics/kinship-pedigrees-and-resemblance/gene-dropping-and-identity-by-descent/ibd-model-kinship.md)
 
 ## Expansion
 

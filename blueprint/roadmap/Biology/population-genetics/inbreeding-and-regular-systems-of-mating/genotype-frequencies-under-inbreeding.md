@@ -3,7 +3,7 @@
 Let a base population be in Hardy–Weinberg proportions at a locus with alleles $A_1, \dots, A_k$ of
 frequencies $p_1, \dots, p_k$ ($p_i \ge 0$, $\sum_i p_i = 1$). Consider an individual whose inbreeding
 coefficient relative to this base population is $F \in [0, 1]$ (in a pedigree, the
-[inbreeding coefficient](../../quantitative-genetics/pedigree-kinship-and-inbreeding/inbreeding.md) of an
+[inbreeding coefficient](../../quantitative-genetics/kinship-pedigrees-and-resemblance/pedigree-kinship-and-inbreeding/inbreeding.md) of an
 individual): with probability $F$ its two gene
 copies are identical by descent, that is, copies of one gene of the base population, and with
 probability $1 - F$ they are copies of two distinct genes of the base population, which then carry

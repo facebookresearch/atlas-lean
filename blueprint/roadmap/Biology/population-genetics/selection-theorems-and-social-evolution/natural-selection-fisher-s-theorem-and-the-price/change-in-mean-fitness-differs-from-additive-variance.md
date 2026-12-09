@@ -9,9 +9,9 @@ $w_{AA} = w_{Aa} = 1$ and $w_{aa} = 0$, and let the frequency of $A$ be $p = 1/2
 $$\bar w(p') - \bar w(p) = \frac{5}{36} .$$
 
 With fitness as the genotypic value, the
-[average effects](../../../quantitative-genetics/fisher-s-decomposition-of-genetic-variance/avg-effect.md) are
+[average effects](../../../quantitative-genetics/genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/avg-effect.md) are
 $\alpha_A = 1/4$ and $\alpha_a = -1/4$, the
-[additive genetic variance](../../../quantitative-genetics/fisher-s-decomposition-of-genetic-variance/add-var.md)
+[additive genetic variance](../../../quantitative-genetics/genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/add-var.md)
 in fitness is $V_A = 2(p\,\alpha_A^2 + (1 - p)\,\alpha_a^2) = 1/8$, and
 
 $$\frac{V_A}{\bar w(p)} = \frac{1}{6} = \frac{6}{36} \ne \frac{5}{36} .$$
@@ -23,8 +23,8 @@ $V_A / \bar w$ in general; here the difference $-1/36$ comes from dominance in f
 
 - [Diploid mean fitness under Hardy–Weinberg proportions](diploid-mean-fitness.md)
 - [One generation of diploid viability selection](diploid-select.md)
-- [Average effect of an allele](../../../quantitative-genetics/fisher-s-decomposition-of-genetic-variance/avg-effect.md)
-- [Additive genetic variance](../../../quantitative-genetics/fisher-s-decomposition-of-genetic-variance/add-var.md)
+- [Average effect of an allele](../../../quantitative-genetics/genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/avg-effect.md)
+- [Additive genetic variance](../../../quantitative-genetics/genetic-values-and-variance-decomposition/fisher-s-decomposition-of-genetic-variance/add-var.md)
 
 ## Sources
 

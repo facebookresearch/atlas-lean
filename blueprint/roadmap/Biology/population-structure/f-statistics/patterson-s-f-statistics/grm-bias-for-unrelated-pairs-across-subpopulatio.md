@@ -4,7 +4,7 @@ Take **distinct, independent** individuals with allele counts $X_i,X_j$
 and means $2p_1,2p_2$, where $p_1,p_2\in[0,1]$.
 Use the fixed, equal-mixture reference frequency
 $\bar p=(p_1+p_2)/2\in(0,1)$, not a frequency estimated from this same
-pair. For the single-locus [GRM formula](../../../quantitative-genetics/genomic-relationship-matrices/grm.md),
+pair. For the single-locus [GRM formula](../../../quantitative-genetics/kinship-pedigrees-and-resemblance/genomic-relationship-matrices/grm.md),
 
 $$\mathbb E\frac{(X_i-2\bar p)(X_j-2\bar p)}{2\bar p(1-\bar p)}
 =-\frac{(p_1-p_2)^2}{2\bar p(1-\bar p)}.$$
@@ -19,12 +19,12 @@ the point-mass-locus specialization of [f2](f2.md).
 
 ## Depends on
 
-- [Single-locus GRM expression](../../../quantitative-genetics/genomic-relationship-matrices/grm.md)
+- [Single-locus GRM expression](../../../quantitative-genetics/kinship-pedigrees-and-resemblance/genomic-relationship-matrices/grm.md)
 - [f2](f2.md)
 
 ## Background
 
-- [Unbiasedness under a common-frequency IBD model](../../../quantitative-genetics/genomic-relationship-matrices/integral-grm.md)
+- [Unbiasedness under a common-frequency IBD model](../../../quantitative-genetics/kinship-pedigrees-and-resemblance/genomic-relationship-matrices/integral-grm.md)
 
 ## Expansion
 
