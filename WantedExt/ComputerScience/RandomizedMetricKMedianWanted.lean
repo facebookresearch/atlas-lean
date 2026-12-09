@@ -5,6 +5,16 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+The instance model, bit encoders, output decoder and performance definitions are adapted from
+OpenAI's `lean/ComparatorChallenges/KMedianRecovery.lean` in `openai/math`, revision 3344da59.
+The comparator supplies the specification, not a proof of the wanted theorem.
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (project attribution in `lean/formalization.yaml`).
+-/
+
 module
 
 public import Batteries.Util.ProofWanted
@@ -106,10 +116,9 @@ unsuccessful seeds, success probability is at least
 `1 - (|clients| + |candidates| + 2)^(-a)` and expected cost is at most `(2 - σ) * optimum`;
 success means cost at most that same bound. Distinct points may have distance zero.
 
-Sources: [comparator statement and exact computational model]
-(https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianRecovery.lean#L7-L104)
-and [formalization scope]
-(https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/125.md). -/
+Source: [Comparator statement and exact computational model](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KMedianRecovery.lean#L7-L104).
+
+Source: [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/125.md). -/
 public theorem_wanted exists_randomized_approximation_below_two :
     ∃ σ : ℝ, 0 < σ ∧ ∀ a : ℝ, 0 < a →
       ∃ (P : Polynomial ℕ) (run : List Bool × List Bool → List Bool),
