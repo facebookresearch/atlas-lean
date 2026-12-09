@@ -29454,6 +29454,7 @@
   "WantedExt/NumberTheory/HyperharmonicPrimeSumsWanted": {"to": "NumberTheory/special-numbers/harmonic-numbers", "title": "Hyperharmonic numbers and sums over primes"},
   "WantedExt/NumberTheory/IncompleteExponentialSumWanted": {"to": "NumberTheory/exponential-sums", "title": "Incomplete exponential sums"},
   "WantedExt/NumberTheory/IrrationalTernaryFormSmallValueErdosProblem496Wanted": {"to": "NumberTheory/quadratic-forms-sums-of-squares", "title": "Oppenheim conjecture"},
+  "WantedExt/NumberTheory/IrrationalityMeasureExponentialIntLinearFormsWanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Irrationality criteria and denominator control", "folder": "irrationality-criteria-and-denominators"},
   "WantedExt/NumberTheory/JacobiZeroSumConstantsWanted": {"to": "Combinatorics/additive-combinatorics/zero-sum-subset-sums", "title": "Weighted Davenport constant"},
   "WantedExt/NumberTheory/JakobczykFermatWanted": {"to": "NumberTheory/primes-primality/special-primes", "title": "Square prime factors of Fermat numbers"},
   "WantedExt/NumberTheory/JosephusBaseThreeHalvesWanted": {"to": "NumberTheory/integer-sequences/iterated-self-referential", "title": "Josephus problem"},

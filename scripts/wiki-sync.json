@@ -123621,6 +123621,7 @@
 "MathlibExt.NumberTheory.IntegerComplexityWanted.three_logb_three_le_complexity_le_lengthL": "3c7027d683cdc41e",
 "MathlibExt.NumberTheory.IrrationalTernaryFormSmallValueErdosProblem496Wanted.ternaryFormSmallPositiveValue": "fb24766bf0fc1df1",
 "MathlibExt.NumberTheory.IrrationalTernaryFormSmallValueErdosProblem496Wanted.ternaryFormSmallPositiveValue_holds": "cd045161e82c4b09",
+"MathlibExt.NumberTheory.IrrationalityMeasureExponentialIntLinearFormsWanted.irrationalityMeasure_exponential_int_linear_forms": "9ffd08daa9754559",
 "MathlibExt.NumberTheory.IsEvenPseudoprime": "2591ffcd7dda289a",
 "MathlibExt.NumberTheory.IsEvenPseudoprime.even": "7c9f5e5dbc81e41f",
 "MathlibExt.NumberTheory.IsEvenPseudoprime.modeq": "c44b3c52428c9a37",
