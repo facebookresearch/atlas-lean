@@ -57,15 +57,16 @@ vertex is a vector of `k + 2` knife positions in half steps, from `0` to `2 * m`
 
 **The correction.** Igarashi's virtual values give an inner bundle with no visible good the value
 `0`, and her colours are the nonempty bundles of a vertex. Then her Lemma 1 fails when the two
-knives of an inner bundle hide two adjacent goods: Algorithm 1 may give both to the bundle, worth
-more than `0` after the removal of either. For example, take three agents with additive values
-`(5, 0, 8, 2)`, `(1, 1, 5, 1)` and `(1, 5, 3, 1)` for four goods, and in her coordinates the
-elementary simplex with vertices `(3/2, 3)`, `(2, 3)` and `(2, 7/2)`, owned by the second, third and
-first agent. It is fully coloured, and Algorithm 1 rounds it to the bundles `{1}`, `{2, 3}` and
-`{4}`, with `{4}` for the third agent, who values it at `1` but values `{2, 3}` at least `3` after
-the removal of either good. Here an inner bundle whose knives hide its two end goods is valued as
-those goods and the visible ones after the removal of the worse end good, and the colours are the
-bundles between distinct knives; then the rounding lemma holds.
+knives of an inner bundle hide two adjacent goods (her case 6(c)): Algorithm 1 may give both to the
+bundle, worth more than `0` after the removal of either. For example, take three agents with
+additive values `(6, 8, 9, 6)`, `(2, 5, 6, 4)` and `(6, 0, 7, 6)` for four goods, and in her
+coordinates the elementary simplex with vertices `(3/2, 3)`, `(2, 3)` and `(2, 7/2)`, owned by the
+third, first and second agent. With her colours it is fully coloured, and Algorithm 1 rounds it to
+the bundles `{1}`, `{2, 3}` and `{4}`. No assignment of these bundles is EF1: the first and the
+second agent each value `{2, 3}` after the removal of either good (at least `8` and `5`) more than
+either other bundle (`6` and `6`, and `2` and `4`). Here an inner bundle whose knives hide its two
+end goods is valued as those goods and the visible ones after the removal of the worse end good,
+and the colours are the bundles between distinct knives; then the rounding lemma holds.
 
 ## References
 
@@ -987,8 +988,8 @@ Source's version: Igarashi states this for valuations of the connected bundles w
 $v_i(\emptyset) = 0$, and proves it by rounding a fully coloured simplex of Kuhn's triangulation of
 the knife positions; her virtual values give an empty interior bundle the value $0$, and her
 colours are the nonempty bundles. With these, her rounding lemma fails, so a corrected version
-is derived here: an interior bundle between two hidden goods is valued as those goods after the
-removal of the worse one, and the colours are the bundles between distinct knives.
+is derived here: an empty interior bundle between two hidden goods is valued as those goods after
+the removal of the worse one, and the colours are the bundles between distinct knives.
 
 Source: A. Igarashi, *How to cut a discrete cake fairly*, Proceedings of the AAAI Conference on
 Artificial Intelligence 37(5) (2023), 5681–5688; numbering of arXiv:2209.01348v2 (the version
@@ -1145,14 +1146,18 @@ partition the goods: every good lies in exactly one bundle.
 Source's version: Bilò, Caragiannis, Flammini, Igarashi, Monaco, Peters, Vinci and Zwicker state
 these for valuations of the connected bundles; they prove the case of two agents by a discrete
 cut-and-choose, of three agents by a discrete moving knife, and of four agents and EF2 by Sperner's
-lemma on Kuhn's triangulation of the knife positions. Here both parts follow from
-`exists_connected_ef1`.
+lemma on Kuhn's triangulation of the knife positions. Here both parts follow from the existence of
+connected EF1 allocations for any number of agents (Igarashi, AAAI 2023, with a correction derived
+here), EF2 by the removal of one more end good.
 
 Source: V. Bilò, I. Caragiannis, M. Flammini, A. Igarashi, G. Monaco, D. Peters, C. Vinci and
 W. S. Zwicker, *Almost envy-free allocations with connected bundles*, Games and Economic Behavior
 131 (2022), 197–221; numbering of arXiv:1808.09406v2 (the version read),
 <https://arxiv.org/abs/1808.09406>: Definitions 2.1 and 5.1, Proposition 3.2 and Theorems 4.3,
-5.4 and 6.2 (pp. 4–19). -/
+5.4 and 6.2 (pp. 4–19). A. Igarashi, *How to cut a discrete cake fairly*, Proceedings of the AAAI
+Conference on Artificial Intelligence 37(5) (2023), 5681–5688; numbering of arXiv:2209.01348v2
+(the version read), <https://arxiv.org/abs/2209.01348>: Theorem 2, Algorithm 1 and Lemma 1
+(pp. 7–16). -/
 public theorem exists_connected_ef1_of_card_le_four_and_ef2 {ι : Type*} [Fintype ι] [Nonempty ι]
     (m : ℕ) (v : ι → Finset (Fin m) → ℝ) (hv : ∀ i, Monotone (v i)) :
     (Fintype.card ι ≤ 4 → ∃ A : ι → Finset (Fin m), (∀ g, ∃! i, g ∈ A i) ∧
