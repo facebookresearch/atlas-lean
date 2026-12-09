@@ -90,8 +90,9 @@ public theorem_wanted lucasU_pseudoprime_candidates_jacobiSym
 
 /-! ### Super pseudoprimes and examples from Section 3
 
-The definition below is Definition 3.13 of the source. The rank of appearance and the
-other pseudoprime notions are imported from `MathlibExt`. -/
+The super pseudoprime predicate (Definition 3.13 of the source), the rank of appearance and the
+other pseudoprime notions are imported from `MathlibExt`; this section keeps only the examples and
+the remaining wanted statements. -/
 
 
 /-- **$9$ is a Lucas pseudoprime for $(P, Q) = (1, 5)$.** The number $9$ is a Lucas pseudoprime
