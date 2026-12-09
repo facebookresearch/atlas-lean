@@ -17,4 +17,5 @@
 - [Flip-width containments](flip-width-containments/README.md)
 - [Flip-width under first-order interpretations and transductions](flip-width-transductions/README.md)
 - [Bounded merge-width: bounded expansion and twin-width classes, and bounded flip-width](bounded-merge-width-contains-bounded-expansion-and-twin-width.md)
+- [Bounded merge-width relations](bounded-merge-width-relations/README.md)
 - [First-order model checking on bounded merge-width](merge-width-model-checking/README.md)
