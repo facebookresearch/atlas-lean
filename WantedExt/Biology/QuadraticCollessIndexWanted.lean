@@ -57,9 +57,9 @@ private theorem balanceValues_swap {α : Type*} {s t : PlaneTree α} (h : PlaneT
   | left r h ih => simp only [PlaneTree.balanceValues, swap_leaves h, ih]
   | right l h ih => simp only [PlaneTree.balanceValues, swap_leaves h, ih]
 
-/-- The **quadratic Colless index** of a rooted binary tree: the sum, over its internal vertices,
-of the squares of their balance values, the balance value of an internal vertex being the
-absolute difference between the numbers of leaves below its two children.
+/-- **Quadratic Colless index.** The quadratic Colless index of a rooted binary tree is the sum,
+over its internal vertices, of the squares of their balance values, the balance value of an
+internal vertex being the absolute difference between the numbers of leaves below its two children.
 
 Source: Coronado, Mir and Rosselló, "Squaring within the Colless index yields a better balance
 index", arXiv:2007.14731 (2020), Section 3 (p. 5), https://doi.org/10.48550/arXiv.2007.14731. -/
@@ -67,8 +67,8 @@ def quadraticCollessIndex {α : Type*} {X : Finset α} : RootedBinaryTree X → 
   RootedBinaryTree.lift (fun t => (t.balanceValues.map (· ^ 2)).sum)
     (fun h => by rw [balanceValues_swap h])
 
-/-- A planar rooted binary tree is a **caterpillar** when it is a single leaf, or when one of the
-two subtrees of its root is a single leaf and the other is a caterpillar. -/
+/-- **Caterpillar.** A planar rooted binary tree is a caterpillar when it is a single leaf, or when
+one of the two subtrees of its root is a single leaf and the other is a caterpillar. -/
 def IsCaterpillar {α : Type*} : PlaneTree α → Prop
   | .leaf _ => True
   | .node (.leaf _) r => IsCaterpillar r
