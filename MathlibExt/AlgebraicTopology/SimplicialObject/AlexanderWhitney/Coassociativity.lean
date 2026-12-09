@@ -14,9 +14,10 @@ public import MathlibExt.AlgebraicTopology.SimplicialObject.AlexanderWhitney.Coh
 /-!
 # Alexander–Whitney associativity on alternating-face complexes
 
-Let C be preadditive and monoidal with a zero object and finite coproducts. Suppose both tensor
-variables are additive and preserve finite coproducts. The alternating-face functor A sends X to
-the chain complex with term X_n and boundary ∑_i(-1)^i d_i. The Alexander–Whitney map
+Let C be preadditive and monoidal with finite coproducts. Suppose both tensor variables are
+additive and preserve finite coproducts. Preadditivity supplies the zero morphisms used by the
+alternating-face functor A, whose term at X in degree n is X_n with boundary ∑_i(-1)^i d_i.
+The Alexander–Whitney map
 AW_{X,Y}:A(X⊗Y)→A(X)⊗A(Y) splits degree n over p+q=n by the front-p and back-q face maps.
 
 For simplicial X,Y,Z, applying AW twice along the two parenthesizations gives equal maps after
@@ -47,6 +48,10 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
 noncomputable local instance : MonoidalCategory (ChainComplex C ℕ) :=
   HomologicalComplex.monoidalCategory C (ComplexShape.down ℕ)
 
+omit [HasZeroObject C] [HasFiniteCoproducts C]
+  [∀ T : C, ((curriedTensor C).obj T).Additive]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma sum_tensor_id {A B D : C} {J : Type*} [Fintype J]
     (f : J → (A ⟶ B)) :
     ((∑ j, f j) ⊗ₘ 𝟙 D) = ∑ j, f j ⊗ₘ 𝟙 D := by
@@ -55,12 +60,19 @@ private lemma sum_tensor_id {A B D : C} {J : Type*} [Fintype J]
   have h' := congrArg (fun a => a.app D) h
   simpa only [curriedTensor_map_app, NatTrans.app_sum] using h'
 
+omit [HasZeroObject C] [HasFiniteCoproducts C] [(curriedTensor C).Additive]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma id_tensor_sum {A B D : C} {J : Type*} [Fintype J]
     (g : J → (B ⟶ D)) :
     (𝟙 A ⊗ₘ (∑ j, g j)) = ∑ j, 𝟙 A ⊗ₘ g j := by
   simp_rw [id_tensorHom]
   exact Functor.map_sum ((curriedTensor C).obj A) g Finset.univ
 
+omit [HasZeroObject C] [HasFiniteCoproducts C]
+  [∀ T : C, ((curriedTensor C).obj T).Additive]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma sum_tensor_morphism {A B D E : C} {J : Type*} [Fintype J]
     (g : J → (A ⟶ B)) (f : D ⟶ E) :
     ((∑ j, g j) ⊗ₘ f) = ∑ j, g j ⊗ₘ f := by
@@ -74,6 +86,9 @@ private lemma sum_tensor_morphism {A B D E : C} {J : Type*} [Fintype J]
   intro j _
   rw [MonoidalCategory.tensorHom_def]
 
+omit [HasZeroObject C] [HasFiniteCoproducts C] [(curriedTensor C).Additive]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma tensor_morphism_sum {A B D E : C} {J : Type*} [Fintype J]
     (f : A ⟶ B) (g : J → (D ⟶ E)) :
     (f ⊗ₘ (∑ j, g j)) = ∑ j, f ⊗ₘ g j := by
@@ -85,10 +100,18 @@ private lemma tensor_morphism_sum {A B D E : C} {J : Type*} [Fintype J]
   intro j _
   rw [MonoidalCategory.tensorHom_def]
 
+omit [Preadditive C] [HasZeroObject C] [HasFiniteCoproducts C]
+  [(curriedTensor C).Additive] [∀ T : C, ((curriedTensor C).obj T).Additive]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma frontFace_tensor (X Y : SimplicialObject C) {p q n : ℕ}
     (h : p + q = n) :
     frontFace (X ⊗ Y) h = frontFace X h ⊗ₘ frontFace Y h := rfl
 
+omit [Preadditive C] [HasZeroObject C] [HasFiniteCoproducts C]
+  [(curriedTensor C).Additive] [∀ T : C, ((curriedTensor C).obj T).Additive]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma backFace_tensor (X Y : SimplicialObject C) {p q n : ℕ}
     (h : p + q = n) :
     backFace (X ⊗ Y) h = backFace X h ⊗ₘ backFace Y h := rfl
@@ -210,6 +233,10 @@ private noncomputable def rightAssocTerm (X Y Z : SimplicialObject C) (n : ℕ)
         ((AlgebraicTopology.alternatingFaceMapComplex C).obj Z))
       p s n hps)
 
+omit [HasZeroObject C] [HasFiniteCoproducts C]
+  [(curriedTensor C).Additive] [∀ T : C, ((curriedTensor C).obj T).Additive]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 @[reassoc]
 private lemma triple_faces_assoc (X Y Z : SimplicialObject C)
     (p q r m s n : ℕ) (hpq : p + q = m) (hmr : m + r = n)
@@ -231,6 +258,7 @@ private lemma triple_faces_assoc (X Y Z : SimplicialObject C)
   rw [← backFace_assoc Z p q r n hmr]
   exact MonoidalCategory.associator_naturality _ _ _
 
+omit [HasZeroObject C] in
 private lemma triple_inclusion_assoc
     (KX KY KZ : ChainComplex C ℕ) (p q r m s n : ℕ)
     (hpq : p + q = m) (hmr : m + r = n)
@@ -266,6 +294,9 @@ private lemma triple_inclusion_assoc
     HomologicalComplex.Hom.isoOfComponents_hom_f,
     tensorHom_id, id_tensorHom, Category.assoc] using h'
 
+omit [HasZeroObject C]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma right_face_inclusion_congr (X Y Z : SimplicialObject C)
     (p q r r' s n : ℕ) (hqr : q + r = s) (hqr' : q + r' = s)
     (hps : p + s = n) (hr : r = r') :
@@ -300,6 +331,9 @@ private lemma right_face_inclusion_congr (X Y Z : SimplicialObject C)
   subst r'
   rfl
 
+omit [HasZeroObject C] [HasFiniteCoproducts C]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma alternatingComponent_tensor_id (X Y : SimplicialObject C)
     [HomologicalComplex.HasTensor
       ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
@@ -315,6 +349,9 @@ private lemma alternatingComponent_tensor_id (X Y : SimplicialObject C)
               p.val (n - p.val) n (by omega)) ⊗ₘ 𝟙 D) := by
   rw [alternatingComponent, sum_tensor_id]
 
+omit [HasZeroObject C] [HasFiniteCoproducts C]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma id_tensor_alternatingComponent (X Y : SimplicialObject C)
     [HomologicalComplex.HasTensor
       ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
@@ -331,6 +368,7 @@ private lemma id_tensor_alternatingComponent (X Y : SimplicialObject C)
               p.val (n - p.val) n (by omega))) := by
   rw [alternatingComponent, id_tensor_sum]
 
+omit [HasZeroObject C] in
 private lemma left_tail (X Y Z : SimplicialObject C)
     (k r n : ℕ) (h : k + r = n) :
     HomologicalComplex.ιTensorObj
@@ -360,6 +398,9 @@ private lemma left_tail (X Y Z : SimplicialObject C)
   rw [← MonoidalCategory.tensorHom_def]
   rw [alternatingMap_f]
 
+omit [HasZeroObject C]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma right_tail (X Y Z : SimplicialObject C)
     (p s n : ℕ) (h : p + s = n) :
     HomologicalComplex.ιTensorObj
@@ -380,6 +421,7 @@ private lemma right_tail (X Y Z : SimplicialObject C)
   change (𝟙 _ ▷ _ ≫ _ ◁ (alternatingMap Y Z).f s) ≫ _ = _
   rw [← MonoidalCategory.tensorHom_def, alternatingMap_f]
 
+omit [HasZeroObject C] in
 private lemma left_outer_expand (X Y Z : SimplicialObject C)
     (k r n : ℕ) (h : k + r = n) :
     (frontFace (X ⊗ Y) h ⊗ₘ backFace Z h) ≫
@@ -420,6 +462,9 @@ private lemma left_outer_expand (X Y Z : SimplicialObject C)
   rw [sum_tensor_morphism]
   simp only [Preadditive.sum_comp]
 
+omit [HasZeroObject C]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).obj T)]
+  [∀ T : C, PreservesFiniteCoproducts ((curriedTensor C).flip.obj T)] in
 private lemma right_outer_expand (X Y Z : SimplicialObject C)
     (p s n : ℕ) (h : p + s = n) :
     ((AlgebraicTopology.alternatingFaceMapComplex C).map (α_ X Y Z).hom).f n ≫
@@ -458,6 +503,7 @@ private lemma right_outer_expand (X Y Z : SimplicialObject C)
   intro q _
   simp only [Category.assoc]
 
+omit [HasZeroObject C] in
 private theorem assocTerm_eq (X Y Z : SimplicialObject C) (n : ℕ)
     (a : Σ k : Fin (n + 1), Fin (k.val + 1)) :
     leftAssocTerm X Y Z n a =
@@ -490,8 +536,9 @@ private theorem assocTerm_eq (X Y Z : SimplicialObject C) (n : ℕ)
     (n - k.val) (n - p.val - (k.val - p.val)) (n - p.val) n
     (by omega) (by omega) (by omega) hr.symm
 
-/-- Let C be a preadditive monoidal category with independent object and morphism universes, a zero
-object and finite coproducts. Assume tensoring in each variable is additive and preserves finite
+omit [HasZeroObject C] in
+/-- Let C be a preadditive monoidal category with independent object and morphism universes and
+finite coproducts. Assume tensoring in each variable is additive and preserves finite
 coproducts. Write A for the alternating-face functor from simplicial objects to nonnegative
 chain complexes. For simplicial objects X,Y,Z, the equality is
 AW_{X⊗Y,Z}≫(AW_{X,Y}⊗id_{A(Z)})≫α_{A(X),A(Y),A(Z)}=A(α_{X,Y,Z})≫AW_{X,Y⊗Z}≫(id_{A(X)}⊗AW_{Y,Z}).
