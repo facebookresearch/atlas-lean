@@ -24,15 +24,42 @@ namespace Cslib.ThreeCounterSimulationWanted
 
 open Decidability Turing MetaMathlibExt.TM2Recursive
 
+/-- **Counter state at a simulation boundary.** `atBoundary pc q b L R s` holds when the counter
+state `s` has program counter `pc q b`, register 0 holds `L`, register 1 holds `R`, and every
+register from 2 on holds 0. -/
 def atBoundary {Q : Type*} (pc : Q → Bool → ℕ) (q : Q) (b : Bool) (L R : ℕ)
     (s : CounterState) : Prop :=
   s.pc = pc q b ∧ s.regs 0 = L ∧ s.regs 1 = R ∧ ∀ r, 2 ≤ r → s.regs r = 0
 
+/-- **Counter state representing a single-tape configuration.** `represents pc c s` holds when
+there are bit lists `l` and `r` whose blank-padded tapes are the left and right halves of the tape
+of `c`, and `atBoundary pc q b (bitsVal l) (bitsVal r) s` holds for the state `q` and the scanned
+bit `b` of `c`; `bitsVal` reads a bit list least significant bit first. -/
 def represents {Q : Type*} (pc : Q → Bool → ℕ) (c : TM0.Cfg Bool Q)
     (s : CounterState) : Prop :=
   ∃ l r : List Bool, c.Tape.left = ListBlank.mk l ∧ c.Tape.right = ListBlank.mk r ∧
     atBoundary pc c.q c.Tape.head (bitsVal l) (bitsVal r) s
 
+/-- **Binary simulation of a single-tape machine by a counter machine.** For a single-tape machine
+`M` over bits, a counter step function `step`, a halting predicate `halted` and a map `pc` from
+states and scanned bits to program counters, `binarySimulation M step halted pc` holds when:
+1. `pc` is injective on pairs `(q, b)`;
+2. a counter state at the boundary for `(q, b)` (`atBoundary`) is halted exactly when `M q b` has
+   no action;
+3. whenever `M` steps from `c` to `c'` and `s` represents `c` (`represents`), some positive number
+   `t` of counter steps takes `s` to a state representing `c'`, and none of `step^[i] s` for
+   `i < t` is halted;
+4. whenever `s` represents `c`, the run of `M` from `c` halts exactly when some iterate of `step`
+   from `s` is halted;
+5. `M` halts on an input `l` exactly when some counter state at the boundary for the default
+   state, the first bit of `l` (false if `l` is empty), left value 0 and right value
+   `bitsVal l.tail` has a halted iterate;
+6. if `M q b` writes `b'` and goes to `q₁`, and `M q₁ b'` moves in direction `d` and goes to `q'`,
+   then from every state at the boundary for `(q, b)` with values `L` and `R`, some positive
+   number of steps reaches the boundary for `q'` with, for a left move, the scanned bit
+   `L % 2 = 1`, the values `L / 2` and `2 R + b'`, and, for a right move, the scanned bit
+   `R % 2 = 1`, the values `2 L + b'` and `R / 2`, where `b'` counts as 1 when true and 0
+   otherwise. -/
 def binarySimulation {Q : Type*} [Inhabited Q] (M : TM0.Machine Bool Q)
     (step : CounterState → CounterState) (halted : CounterState → Prop)
     (pc : Q → Bool → ℕ) : Prop :=
