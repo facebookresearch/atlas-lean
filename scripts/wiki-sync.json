@@ -66594,6 +66594,7 @@
 "Domains.Biology.Neuroscience.ThresholdLinear.signedWeights": "3c7addb82946fc90",
 "Domains.Biology.Neuroscience.ThresholdLinear.signedWeights_ne_zero_iff": "f1a1d08c12ca70da",
 "Domains.Biology.Neuroscience.ThresholdLinear.signed_acyclic_network": "cb263df90f2c8d5a",
+"Domains.Biology.Neuroscience.ThresholdLinear.unique_globally_stable_fixed_point": "4bd82c837fd31175",
 "Domains.Biology.Neuroscience.TimeVaryingDynamicNetwork.growthRate": "7ceb7e51f4524558",
 "Domains.Biology.Neuroscience.TimeVaryingDynamicNetwork.growthRate_add_oscFreq": "ade9b01da0c0e7d2",
 "Domains.Biology.Neuroscience.TimeVaryingDynamicNetwork.modeCoords": "037f317d4e84bb3a",
