@@ -827,13 +827,18 @@ class Priorities(unittest.TestCase):
             walk(entry.get("fields", []), subject)
         return places
 
-    def unregistered(self, weights: dict, taxonomy: dict) -> list[str]:
-        return sorted(set(weights) - self.taxonomy_places(taxonomy))
+    def unregistered(self, weights: dict, taxonomy: dict, roadmap: Path | None = None) -> list[str]:
+        """The weights naming neither a folder the taxonomy registers nor a folder under *roadmap*."""
+        places = self.taxonomy_places(taxonomy)
+        return sorted(key for key in weights
+                      if key not in places and not (roadmap is not None and (roadmap / key).is_dir()))
 
-    def test_the_committed_weights_name_folders_of_the_taxonomy(self) -> None:
-        # A name the taxonomy does not have, such as one a rename left behind, would weigh nothing.
-        taxonomy = json.loads((COMMITTED.parent.parent / "scripts" / "taxonomy.json").read_text())
-        self.assertEqual(self.unregistered(next_task.load_priorities(COMMITTED)["weights"], taxonomy), [])
+    def test_the_committed_weights_name_folders_of_the_taxonomy_or_the_roadmap(self) -> None:
+        # A name that exists nowhere, such as one a rename left behind, would weigh nothing.
+        root = COMMITTED.parent.parent
+        taxonomy = json.loads((root / "scripts" / "taxonomy.json").read_text())
+        self.assertEqual(self.unregistered(next_task.load_priorities(COMMITTED)["weights"], taxonomy,
+                                           root / "blueprint" / "roadmap"), [])
 
     def test_a_weight_may_name_a_subfield_at_any_depth_but_no_unknown_folder(self) -> None:
         taxonomy = {"subjects": {"Geometry": {"fields": [
@@ -845,6 +850,16 @@ class Priorities(unittest.TestCase):
         stale = {"Geometry/differential-topology": 0.5,
                  "Geometry/differential-geometry/differentiable-manifolds/differential-topology": 0.5}
         self.assertEqual(self.unregistered(stale, taxonomy), sorted(stale))
+
+    def test_a_weight_may_name_a_topic_folder_of_the_roadmap(self) -> None:
+        taxonomy = {"subjects": {"Geometry": {"fields": [{"slug": "metric-geometry"}]}}}
+        with tempfile.TemporaryDirectory() as temporary:
+            roadmap = Path(temporary)
+            (roadmap / "Geometry" / "metric-geometry" / "mostow-rigidity-theorem").mkdir(parents=True)
+            topic = {"Geometry/metric-geometry/mostow-rigidity-theorem": 0.5}
+            self.assertEqual(self.unregistered(topic, taxonomy, roadmap), [])
+            gone = {"Geometry/metric-geometry/no-such-topic": 0.5}
+            self.assertEqual(self.unregistered(gone, taxonomy, roadmap), sorted(gone))
 
 
 class Requests(unittest.TestCase):
