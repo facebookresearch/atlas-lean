@@ -28,8 +28,9 @@ require zero to be the respective mode of the biases.
 
 `WantedExt.Biology.StatisticalGenetics.ZeroModalPleiotropyWanted.isMode_ratioEstimate_of_zempa`
 identifies the causal effect as the unweighted or weighted mode of the ratio
-estimands, assuming finitely many nonempty variants, nonzero exposure associations,
-and outcome associations equal to the causal effect times exposure plus pleiotropy.
+estimands under ZEMPA (respectively weighted ZEMPA), assuming a finite, nonempty
+set of variants, nonzero exposure associations, and outcome associations equal to
+the causal effect times exposure plus pleiotropy.
 Weights may be any real numbers. The proof translates each bias group by the causal effect.
 
 Sources: F. P. Hartwig, G. Davey Smith, J. Bowden, "Robust inference in summary
