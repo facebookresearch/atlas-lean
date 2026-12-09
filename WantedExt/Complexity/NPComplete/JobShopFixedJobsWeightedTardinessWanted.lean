@@ -97,8 +97,7 @@ string.
 For the underlying NP-hardness result: per Brucker and Knust, *Complexity results for scheduling
 problems*, class "Job-shop problems without preemption", $J3|n = 3|C_{\max}$ is NP-hard, citing
 Sotskov and Shakhlevich (1995) (the special case with $m = 3$ machines and $k = 3$ jobs, common due
-dates, unit weights and bound $K = 0$); Middendorf and Timkovsky (1999) (pseudo-polynomial algorithm
-for each fixed number $k$ of jobs). -/
+dates, unit weights and bound $K = 0$). -/
 public theorem_wanted satDec_polyManyOneRed_jobShopFixedJobsWeightedTardiness (k : ℕ)
     (_hk : 3 ≤ k) :
     Cslib.Complexity.PolyManyOneRed
