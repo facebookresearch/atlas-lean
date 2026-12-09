@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/BoundedGapEqualIntervalSumsErdosProblem1213Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4659d95bb4c0f3b21a050b74a68630390d6ed58419d549ba355ed93be2d7f350", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Move the proved `boundedGapEqualIntervalSums_holds` to MathlibExt/NumberTheory/BoundedGapEqualIntervalSumsErdosProblem1213.lean and re-export it here.", "upstream_sha256": "b87a4cb5556a149bb9c17d0a9d1f658b0e880f42e7b8de13da140bba44e552b0"}
+  ]
+}

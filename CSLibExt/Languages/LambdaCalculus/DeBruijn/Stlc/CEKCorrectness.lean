@@ -152,6 +152,23 @@ theorem EnvRepresents.lookup {e : List CEK.Clos} {Γ : List (Ty Base)} {σ : Sub
       obtain ⟨c, hx, hcx⟩ := ih he
       exact ⟨c, by simpa [Var.toNat] using hx, hcx⟩
 
+/-- For variables in two nonempty contexts and a proposition depending on the variables and a proof
+that their indices agree, it suffices to prove the proposition for two zero variables and for the
+successors of every pair of tail variables with equal indices. Under these two hypotheses, the
+proposition holds for any pair of variables in the two contexts with equal indices. -/
+private theorem Var.toNat_eq_cases {A A' : Ty Base} {Γ Γ' : List (Ty Base)}
+    {motive : ∀ {B B' : Ty Base} (x : Var (A :: Γ) B) (x' : Var (A' :: Γ') B'),
+      x.toNat = x'.toNat → Prop}
+    (zero : motive .zero .zero rfl)
+    (succ : ∀ {B B' : Ty Base} (y : Var Γ B) (y' : Var Γ' B') (hy : y.toNat = y'.toNat),
+      motive (.succ y) (.succ y') (by simp [Var.toNat, hy]))
+    {B B' : Ty Base} (x : Var (A :: Γ) B) (x' : Var (A' :: Γ') B') (hx : x.toNat = x'.toNat) :
+    motive x x' hx := by
+  cases x <;> cases x'
+  case zero.zero => exact zero
+  case succ.succ y y' => exact succ y y' (Nat.succ_injective hx)
+  all_goals simp [Var.toNat] at hx
+
 /-- Renamings that agree on indices act alike on erasures: if two terms have the same erasure
 and two renamings send variables with equal indices to variables with equal indices, the renamed
 terms have the same erasure. -/
@@ -189,17 +206,9 @@ private theorem rename_toCEK_congr {Γ : List (Ty Base)} {A : Ty Base} (t : Tm �
       simp only [Tm.rename, Tm.toCEK_lam, CEK.Tm.lam.injEq]
       refine ih b' (Var.lift ρ) (Var.lift ρ') ?_ ht
       intro B B' x x' hx
-      cases x with
-      | zero =>
-        cases x' with
-        | zero => rfl
-        | succ _ => simp [Var.toNat] at hx
-      | succ y =>
-        cases x' with
-        | zero => simp [Var.toNat] at hx
-        | succ y' =>
-          simp only [Var.toNat, Nat.add_right_cancel_iff] at hx
-          simp only [Var.lift_succ, Var.toNat, hρ y y' hx]
+      induction x, x', hx using Var.toNat_eq_cases with
+      | zero => rfl
+      | succ y y' hy => simp only [Var.lift_succ, Var.toNat, hρ y y' hy]
 
 /-- Substitutions that agree on erasures act alike on erasures: if two terms have the same
 erasure and two substitutions send variables with equal indices to terms with equal erasures, the
@@ -237,20 +246,13 @@ private theorem subst_toCEK_congr {Γ : List (Ty Base)} {A : Ty Base} (t : Tm Γ
       simp only [Tm.subst_lam, Tm.toCEK_lam, CEK.Tm.lam.injEq]
       refine ih b' (Sub.lift σ) (Sub.lift σ') ?_ ht
       intro B B' x x' hx
-      cases x with
-      | zero =>
-        cases x' with
-        | zero => rfl
-        | succ _ => simp [Var.toNat] at hx
-      | succ y =>
-        cases x' with
-        | zero => simp [Var.toNat] at hx
-        | succ y' =>
-          simp only [Var.toNat, Nat.add_right_cancel_iff] at hx
-          simp only [Sub.lift_succ, Tm.weaken]
-          refine rename_toCEK_congr (σ y) (σ' y') _ _ ?_ (hσ y y' hx)
-          intro C C' z z' hz
-          simp only [Var.toNat, hz]
+      induction x, x', hx using Var.toNat_eq_cases with
+      | zero => rfl
+      | succ y y' hy =>
+        simp only [Sub.lift_succ, Tm.weaken]
+        refine rename_toCEK_congr (σ y) (σ' y') _ _ ?_ (hσ y y' hy)
+        intro C C' z z' hz
+        simp only [Var.toNat, hz]
 
 mutual
 
@@ -277,17 +279,9 @@ private theorem envRepresents_toCEK_eq_aux : ∀ {e : List CEK.Clos} {Γ Γ' : L
   | _, _, _, _, _, .cons hc he, h', _, _, x, x', hx => by
     cases h' with
     | cons hc' he' =>
-      cases x with
-      | zero =>
-        cases x' with
-        | zero => exact toCEK_eq_aux hc hc'
-        | succ _ => simp [Var.toNat] at hx
-      | succ y =>
-        cases x' with
-        | zero => simp [Var.toNat] at hx
-        | succ y' =>
-          simp only [Var.toNat, Nat.add_right_cancel_iff] at hx
-          exact envRepresents_toCEK_eq_aux he he' y y' hx
+      induction x, x', hx using Var.toNat_eq_cases with
+      | zero => exact toCEK_eq_aux hc hc'
+      | succ y y' hy => exact envRepresents_toCEK_eq_aux he he' y y' hy
 
 end
 

@@ -20,3 +20,4 @@ Grammar basics and derivation forests, Chomsky and Greibach normal forms, ε- an
 - [Regular languages over a finite alphabet are context-free](is-context-free.md)
 - [Context-free languages](context-free-languages.md)
 - [Marking shortest paths on a pushdown graph can make its monadic theory undecidable](marking-shortest-paths-on-a-pushdown-graph-can-m.md)
+- [Tree equivalence of higher-order recursion schemes](equivalence-of-higher-order-recursion-schemes.md)

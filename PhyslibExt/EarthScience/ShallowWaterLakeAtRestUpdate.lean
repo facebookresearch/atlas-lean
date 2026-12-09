@@ -332,6 +332,47 @@ lemma cellUpdate_fst_eq_discreteBalance {n : ℕ} (g Δt : ℝ)
   rw [hCell, hDisc]
   exact hAlg _ _ _ _
 
+/-- **Interface flux of a uniform flow under one free surface.** For two
+cells of depths `η - zL` and `η - zR`, beds `zL` and `zR`, one common
+velocity `u` and a free surface `η` with `max zL zR < η`, every numerical
+flux consistent on wet states gives the physical flux of the reconstructed
+state of depth `η - max zL zR` and velocity `u`. -/
+private lemma interfaceFlux_eq_of_uniform_flow {g η u zL zR : ℝ}
+    (numFlux : ℝ × ℝ → ℝ × ℝ → ℝ × ℝ)
+    (hcons : ∀ h u : ℝ, 0 < h →
+      numFlux (h, h * u) (h, h * u) = (h * u, h * u ^ 2 + g * h ^ 2 / 2))
+    (hwet : max zL zR < η) :
+    interfaceFlux numFlux (η - zL) u (η - zR) u zL zR =
+      ((η - max zL zR) * u,
+        (η - max zL zR) * u ^ 2 + g * (η - max zL zR) ^ 2 / 2) := by
+  have hHpos : 0 < η - max zL zR := sub_pos.mpr hwet
+  have hDepth : ∀ z, faceDepth (η - z) z (max zL zR) = η - max zL zR := by
+    intro z
+    unfold faceDepth
+    rw [sub_add_cancel]
+    exact max_eq_right (le_of_lt hHpos)
+  unfold interfaceFlux faceState
+  rw [hDepth zL, hDepth zR, hcons _ _ hHpos]
+
+/-- **A nonzero mass-flux difference moves the depth.** On a chain with
+positive cell widths `Δx` and a nonzero time step `Δt`, if the mass
+components of the right-face and left-face fluxes of cell `i` have nonzero
+difference, the update changes the depth of cell `i`. -/
+private lemma cellUpdate_fst_ne_of_mass_flux_ne {n : ℕ} {g Δt : ℝ}
+    (Δx : Fin (n + 1) → {x : ℝ // 0 < x})
+    (numFlux : ℝ × ℝ → ℝ × ℝ → ℝ × ℝ) (h u z : Fin (n + 1) → ℝ)
+    (i : Fin (n + 1)) (hΔt : Δt ≠ 0)
+    (hflux : (rightFaceFlux g numFlux h u z i).1 -
+      (leftFaceFlux g numFlux h u z i).1 ≠ 0) :
+    (cellUpdate g Δt Δx numFlux h u z i).1 ≠ h i := by
+  have hCell : (cellUpdate g Δt Δx numFlux h u z i).1 =
+      h i - (Δt / (Δx i : ℝ)) *
+        ((rightFaceFlux g numFlux h u z i).1 -
+          (leftFaceFlux g numFlux h u z i).1) := by
+    simp [cellUpdate]
+  rw [hCell, ne_eq, sub_eq_self]
+  exact mul_ne_zero (div_ne_zero hΔt (Δx i).2.ne') hflux
+
 /-- **Nonzero discharge is outside the invariant.** Three cells on a
 strictly rising bed under one free surface `η` above every bed, all
 moving with one velocity `u ≠ 0`: for every numerical flux consistent
@@ -348,60 +389,16 @@ lemma cellUpdate_fst_ne_of_uniform_flow {g η Δt u : ℝ}
   have hMax01 : max (z 0) (z 1) = z 1 := max_eq_right (le_of_lt h01)
   have hMax12 : max (z 1) (z 2) = z 2 := max_eq_right (le_of_lt h12)
   have h1lt : z 1 < η := lt_trans h12 hwet
-  have hH1pos : 0 < η - z 1 := sub_pos.mpr h1lt
-  have hH2pos : 0 < η - z 2 := sub_pos.mpr hwet
-  have hArg0 : (η - z 0) + z 0 - z 1 = η - z 1 := by
-    rw [sub_add_cancel]
-  have hArg1a : (η - z 1) + z 1 - z 1 = η - z 1 := by
-    rw [sub_add_cancel]
-  have hArg1b : (η - z 1) + z 1 - z 2 = η - z 2 := by
-    rw [sub_add_cancel]
-  have hArg2 : (η - z 2) + z 2 - z 2 = η - z 2 := by
-    rw [sub_add_cancel]
-  have hDepth01L : faceDepth (η - z 0) (z 0) (max (z 0) (z 1)) = η - z 1 := by
-    rw [hMax01]
-    unfold faceDepth
-    rw [hArg0]
-    exact max_eq_right (le_of_lt hH1pos)
-  have hDepth01R : faceDepth (η - z 1) (z 1) (max (z 0) (z 1)) = η - z 1 := by
-    rw [hMax01]
-    unfold faceDepth
-    rw [hArg1a]
-    exact max_eq_right (le_of_lt hH1pos)
-  have hDepth12L : faceDepth (η - z 1) (z 1) (max (z 1) (z 2)) = η - z 2 := by
-    rw [hMax12]
-    unfold faceDepth
-    rw [hArg1b]
-    exact max_eq_right (le_of_lt hH2pos)
-  have hDepth12R : faceDepth (η - z 2) (z 2) (max (z 1) (z 2)) = η - z 2 := by
-    rw [hMax12]
-    unfold faceDepth
-    rw [hArg2]
-    exact max_eq_right (le_of_lt hH2pos)
   have hIF01 : interfaceFlux numFlux (η - z 0) u (η - z 1) u (z 0) (z 1) =
       ((η - z 1) * u, (η - z 1) * u ^ 2 + g * (η - z 1) ^ 2 / 2) := by
-    unfold interfaceFlux
-    have hsL : faceState (η - z 0) u (z 0) (max (z 0) (z 1)) =
-        (η - z 1, (η - z 1) * u) := by
-      unfold faceState
-      rw [hDepth01L]
-    have hsR : faceState (η - z 1) u (z 1) (max (z 0) (z 1)) =
-        (η - z 1, (η - z 1) * u) := by
-      unfold faceState
-      rw [hDepth01R]
-    rw [hsL, hsR, hcons _ _ hH1pos]
+    have hIF := interfaceFlux_eq_of_uniform_flow (g := g) (u := u) numFlux hcons
+      (max_lt (lt_trans h01 h1lt) h1lt)
+    rwa [hMax01] at hIF
   have hIF12 : interfaceFlux numFlux (η - z 1) u (η - z 2) u (z 1) (z 2) =
       ((η - z 2) * u, (η - z 2) * u ^ 2 + g * (η - z 2) ^ 2 / 2) := by
-    unfold interfaceFlux
-    have hsL : faceState (η - z 1) u (z 1) (max (z 1) (z 2)) =
-        (η - z 2, (η - z 2) * u) := by
-      unfold faceState
-      rw [hDepth12L]
-    have hsR : faceState (η - z 2) u (z 2) (max (z 1) (z 2)) =
-        (η - z 2, (η - z 2) * u) := by
-      unfold faceState
-      rw [hDepth12R]
-    rw [hsL, hsR, hcons _ _ hH2pos]
+    have hIF := interfaceFlux_eq_of_uniform_flow (g := g) (u := u) numFlux hcons
+      (max_lt h1lt hwet)
+    rwa [hMax12] at hIF
   have hMass01R : (rightFlux g numFlux (η - z 0) u (η - z 1) u (z 0) (z 1)).1 =
       (η - z 1) * u := by
     unfold rightFlux
@@ -430,11 +427,6 @@ lemma cellUpdate_fst_ne_of_uniform_flow {g η Δt u : ℝ}
     unfold rightFaceFlux
     rw [Fin.lastCases_castSucc]
     simp only [h1c, h1s]
-  have hCell : (cellUpdate g Δt Δx numFlux (fun i => η - z i) (fun _ => u) z 1).1 =
-      (η - z 1) - (Δt / (Δx 1 : ℝ)) * ((η - z 2) * u - (η - z 1) * u) := by
-    simp [cellUpdate, hLeftEq, hRightEq, hMass01R, hMass12L]
-  have hdne : (Δx 1 : ℝ) ≠ 0 := ne_of_gt (Δx 1).2
-  have hDiv : Δt / (Δx 1 : ℝ) ≠ 0 := div_ne_zero hΔt hdne
   have hHlt : η - z 2 < η - z 1 := sub_lt_sub_left h12 η
   have hHne : η - z 2 ≠ η - z 1 := ne_of_lt hHlt
   have hSub : (η - z 2) - (η - z 1) ≠ 0 := sub_ne_zero.mpr hHne
@@ -444,19 +436,12 @@ lemma cellUpdate_fst_ne_of_uniform_flow {g η Δt u : ℝ}
   have hDiff : (η - z 2) * u - (η - z 1) * u ≠ 0 := by
     rw [hEq]
     exact hMul
-  have hX : (Δt / (Δx 1 : ℝ)) * ((η - z 2) * u - (η - z 1) * u) ≠ 0 :=
-    mul_ne_zero hDiv hDiff
-  rw [hCell]
-  intro hCon
-  have h1 : (η - z 1) + (-((Δt / (Δx 1 : ℝ)) *
-      ((η - z 2) * u - (η - z 1) * u))) = (η - z 1) + 0 := by
-    rw [add_zero]
-    rwa [sub_eq_add_neg] at hCon
-  have h3 : -((Δt / (Δx 1 : ℝ)) * ((η - z 2) * u - (η - z 1) * u)) = 0 :=
-    add_left_cancel h1
-  have h4 : (Δt / (Δx 1 : ℝ)) * ((η - z 2) * u - (η - z 1) * u) = 0 :=
-    neg_eq_zero.mp h3
-  exact hX h4
+  have hFlux : (rightFaceFlux g numFlux (fun i => η - z i) (fun _ => u) z 1).1 -
+      (leftFaceFlux g numFlux (fun i => η - z i) (fun _ => u) z 1).1 ≠ 0 := by
+    rw [hRightEq, hLeftEq, hMass12L, hMass01R]
+    exact hDiff
+  exact cellUpdate_fst_ne_of_mass_flux_ne Δx numFlux (fun i => η - z i) (fun _ => u)
+    z 1 hΔt hFlux
 
 /-- **Dry cell excluded.** Strict wetness cannot be relaxed to a free
 surface equal to the highest bed. For two cells with beds `z 0 < z 1`
@@ -510,32 +495,6 @@ lemma exists_cellUpdate_ne_of_dry (g Δt : ℝ) (hΔt : Δt ≠ 0)
     unfold faceDepth
     rw [hArg1]
     exact max_self 0
-  have hArgW : (z 1 - z 0) + z 0 - z 0 = z 1 - z 0 := by
-    rw [sub_add_cancel]
-  have hDepthW : faceDepth (z 1 - z 0) (z 0) (z 0) = z 1 - z 0 := by
-    unfold faceDepth
-    rw [hArgW]
-    exact max_eq_right (le_of_lt hH0pos)
-  have hMaxWW : max (z 0) (z 0) = z 0 := max_self (z 0)
-  have hsW0 : faceState (z 1 - z 0) (-0) (z 0) (max (z 0) (z 0)) =
-      (z 1 - z 0, (z 1 - z 0) * 0) := by
-    rw [hMaxWW]
-    unfold faceState
-    rw [hDepthW, neg_zero]
-  have hsW1 : faceState (z 1 - z 0) 0 (z 0) (max (z 0) (z 0)) =
-      (z 1 - z 0, (z 1 - z 0) * 0) := by
-    rw [hMaxWW]
-    unfold faceState
-    rw [hDepthW]
-  have hIFW : interfaceFlux numFlux (z 1 - z 0) (-0) (z 1 - z 0) 0 (z 0) (z 0) =
-      ((z 1 - z 0) * 0, (z 1 - z 0) * 0 ^ 2 + g * (z 1 - z 0) ^ 2 / 2) := by
-    unfold interfaceFlux
-    rw [hsW0, hsW1, hcons' _ _ hH0pos]
-  have hMassW : (rightFlux g numFlux (z 1 - z 0) (-0) (z 1 - z 0) 0
-      (z 0) (z 0)).1 = 0 := by
-    unfold rightFlux
-    rw [hIFW]
-    simp
   have hsD0 : faceState (z 1 - z 0) 0 (z 0) (max (z 0) (z 1)) = (0, 0) := by
     simp [faceState, hDepth0]
   have hsD1 : faceState (z 1 - z 1) 0 (z 1) (max (z 0) (z 1)) = (0, 0) := by
@@ -562,12 +521,11 @@ lemma exists_cellUpdate_ne_of_dry (g Δt : ℝ) (hΔt : Δt ≠ 0)
   have hLW : leftFaceFlux g numFlux (fun i => z 1 - z i) (fun _ => 0) z 0 =
       leftWallFlux g numFlux (z 1 - z 0) 0 (z 0) := by
     simp [leftFaceFlux]
-  have hWallUnfold : leftWallFlux g numFlux (z 1 - z 0) 0 (z 0) =
-      rightFlux g numFlux (z 1 - z 0) (-0) (z 1 - z 0) 0 (z 0) (z 0) := rfl
   have hLeftMass0 : (leftFaceFlux g numFlux (fun i => z 1 - z i)
       (fun _ => 0) z 0).1 = 0 := by
-    rw [hLW, hWallUnfold]
-    exact hMassW
+    rw [hLW]
+    exact congrArg Prod.fst
+      (wall_fluxes_eq_of_rest (z := z 0) numFlux hcons' hH0pos (mul_zero _)).1
   have h0eq : (0 : Fin 2) = (0 : Fin 1).castSucc := rfl
   have h0c : ((0 : Fin 1).castSucc : Fin 2) = 0 := rfl
   have h0s : ((0 : Fin 1).succ : Fin 2) = 1 := rfl
@@ -577,36 +535,13 @@ lemma exists_cellUpdate_ne_of_dry (g Δt : ℝ) (hΔt : Δt ≠ 0)
     unfold rightFaceFlux
     rw [Fin.lastCases_castSucc]
     simp only [h0c, h0s]
-  have hCell : (cellUpdate g Δt Δx numFlux (fun i => z 1 - z i)
-      (fun _ => 0) z 0).1 =
-      (z 1 - z 0) - (Δt / (Δx 0 : ℝ)) * (1 - 0) := by
-    have hC0 : (cellUpdate g Δt Δx numFlux (fun i => z 1 - z i)
-        (fun _ => 0) z 0).1 = (z 1 - z 0) - (Δt / (Δx 0 : ℝ)) *
-        ((rightFaceFlux g numFlux (fun i => z 1 - z i) (fun _ => 0) z 0).1 -
-          (leftFaceFlux g numFlux (fun i => z 1 - z i) (fun _ => 0) z 0).1) := by
-      simp [cellUpdate]
-    rw [hC0, hRightEq, hLeftMass0, hMassD]
-  have hdne : (Δx 0 : ℝ) ≠ 0 := ne_of_gt (Δx 0).2
-  have hDiv : Δt / (Δx 0 : ℝ) ≠ 0 := div_ne_zero hΔt hdne
-  have h10 : (1 : ℝ) - 0 = 1 := sub_zero 1
-  have hMul1 : (Δt / (Δx 0 : ℝ)) * 1 = Δt / (Δx 0 : ℝ) := mul_one _
-  have hX : (Δt / (Δx 0 : ℝ)) * (1 - 0) ≠ 0 := by
-    rw [h10, hMul1]
-    exact hDiv
-  have hFstNe : (cellUpdate g Δt Δx numFlux (fun i => z 1 - z i)
-      (fun _ => 0) z 0).1 ≠ z 1 - z 0 := by
-    rw [hCell]
-    intro hCon
-    have h1 : (z 1 - z 0) + (-((Δt / (Δx 0 : ℝ)) * (1 - 0))) =
-        (z 1 - z 0) + 0 := by
-      rw [add_zero]
-      rwa [sub_eq_add_neg] at hCon
-    have h3 : -((Δt / (Δx 0 : ℝ)) * (1 - 0)) = 0 := add_left_cancel h1
-    have h4 : (Δt / (Δx 0 : ℝ)) * (1 - 0) = 0 := neg_eq_zero.mp h3
-    exact hX h4
+  have hFlux : (rightFaceFlux g numFlux (fun i => z 1 - z i) (fun _ => 0) z 0).1 -
+      (leftFaceFlux g numFlux (fun i => z 1 - z i) (fun _ => 0) z 0).1 ≠ 0 := by
+    rw [hRightEq, hLeftMass0, hMassD, sub_zero]
+    exact one_ne_zero
   intro hCon
-  have hF := congrArg Prod.fst hCon
-  exact hFstNe hF
+  exact cellUpdate_fst_ne_of_mass_flux_ne Δx numFlux (fun i => z 1 - z i) (fun _ => 0)
+    z 0 hΔt hFlux (congrArg Prod.fst hCon)
 
 
 end EarthScience.HydrostaticReconstruction

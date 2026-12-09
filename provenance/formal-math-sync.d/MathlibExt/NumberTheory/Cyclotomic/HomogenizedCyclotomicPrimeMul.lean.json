@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Cyclotomic/HomogenizedCyclotomicPrimeMul.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1c0c5d66136a6d2bf6a611efe6048a985b5b3c9550fb50df8b02581e59eb220d", "rationale": "Moved from WantedExt/NumberTheory/LargeZsigmondyPrimesWanted.lean when the homogenized cyclotomic prime-multiple identity was proved, preserving its name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/LargeZsigmondyPrimesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move and prove `padicValInt_two_homogenizedCyclotomic` using cyclotomic expansion and reduction modulo two. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
