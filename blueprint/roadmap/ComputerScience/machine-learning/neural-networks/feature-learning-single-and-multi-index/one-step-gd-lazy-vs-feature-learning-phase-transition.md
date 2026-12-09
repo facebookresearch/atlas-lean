@@ -10,7 +10,7 @@ $$
 R_0(\lambda) - R_1(\lambda) \xrightarrow{\mathbb{P}} \delta(\eta, \lambda, \psi_1, \psi_2) \ge 0,
 $$
 
-where $\delta(\eta, \lambda, \psi_1, \psi_2) > 0$ strictly whenever $\mu_1$, the teacher's first Hermite coefficient $\mu_1^*$, and $\eta$ are all nonzero (Theorem 5).
+where $\delta(\eta, \lambda, \psi_1, \psi_2)$ vanishes if and only if at least one of $\mu_1$, the teacher's first Hermite coefficient $\mu_1^*$, and $\eta$ is zero (Theorem 5).
 2. **Large-step feature learning at $\eta = \Theta(\sqrt{N})$ (Theorem 7 and Corollary 8).** Under the hypotheses of Lemma 6 (Assumption 1 and a bounded activation $\sigma$, with $\tau^*$ defined in Equation (5.1)), there exist constants $C, \psi_1^* > 0$ such that for any $n/d > \psi_1^*$ and ridge penalty $n^{\varepsilon - 1} < N^{-1} \lambda < n^{-\varepsilon}$ (for small $\varepsilon > 0$), with probability $1$ as $n, d, N \to \infty$,
 
 $$
@@ -34,7 +34,7 @@ and, for $n/d$ above a constant $\psi_1^*$, the matched pairs $\sigma = \sigma^*
 A complete expansion develops Theorems 3, 5, 7 and Corollary 8 of Ba, Erdogdu, Suzuki, Wang, Wu, and Yang (2022):
 
 1. **Conditional Gaussian equivalence for $\eta = \Theta(1)$ (Theorem 3).** Show that after one step with $\eta = \Theta(1)$ and odd $\sigma$, the neurons of $W_1$ remain nearly orthogonal so the Gaussian equivalence property transfers from $W_0$ to $W_1$.
-2. **Risk improvement under $\eta = \Theta(1)$ (Theorem 5).** Compute the asymptotic risk difference $\delta(\eta, \lambda, \psi_1, \psi_2)$ via Appendix C.3 Equation (C.19) and prove positivity whenever $\mu_1 \mu_1^* \eta \ne 0$.
+2. **Risk improvement under $\eta = \Theta(1)$ (Theorem 5).** Compute the asymptotic risk difference $\delta(\eta, \lambda, \psi_1, \psi_2)$ via Appendix C.3 Equation (C.19) and prove that it vanishes if and only if $\mu_1 \mu_1^* \eta = 0$.
 3. **Nonlinear feature alignment at $\eta = \Theta(\sqrt{N})$ (Lemma 6, Theorem 7, and Corollary 8).** Exploit the rank-one spike $\eta \sqrt{N} A$ inside $\sigma(W_1^\top x)$ to construct a low-norm second-layer witness achieving risk $O(\tau^* + \sqrt{\tau^* d/n} + d/n)$ and verify the separation from the kernel lower bound for $\sigma = \sigma^* = \operatorname{erf}$ and $\sigma = \sigma^* = \tanh$.
 
 ## Sources
