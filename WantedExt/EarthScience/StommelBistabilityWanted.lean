@@ -23,8 +23,7 @@ open Filter
 equation `y' = μ - y * (1 + λ * |1 - y|)` on `y ≥ 0`, with `λ > 0` and `μ ≥ 0`.
 The equation and transport convention `qStar y = 1 - y` are those of
 `stommel_nondimensional_reduced_dynamics` and `stommel_exchange_sign`.
-All equilibrium counts, root formulas, stability classifications and fold derivatives
-are included. A forward solution is continuous on `[0, ∞)` and satisfies the equation
+A forward solution is continuous on `[0, ∞)` and satisfies the equation
 there using `HasDerivWithinAt`; existence and nonnegative forward invariance are conclusions.
 Stability is Lyapunov stability relative to nonnegative initial states. Local asymptotic
 stability adds convergence of all sufficiently close forward solutions; global asymptotic
