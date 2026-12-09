@@ -31794,6 +31794,7 @@
   "WantedExt/ComputerScience/DeterministicOnlineBinPackingAlgorithmsWanted": {"to": "ComputerScience/online-algorithms", "title": "Bin Packing Heuristics and Online Lower Bounds"},
   "WantedExt/ComputerScience/DoublePushoutGraphRewritingWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Abstract rewriting systems"},
   "WantedExt/ComputerScience/FiniteUnionNoTransitiveChainWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
+  "WantedExt/ComputerScience/FractionalSpanningTreePackingsWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},
   "WantedExt/ComputerScience/IntegralMinCostFlowWanted": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Almost-Linear Flows, Cuts and Dynamic Matching"},
   "WantedExt/ComputerScience/JarvisMarchWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/KleisliTripleMonadWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
