@@ -7,8 +7,39 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+
+import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+
+/-!
+# Scaling the glucocorticoid receptor model
+
+`WantedExt.Biology.GlucocorticoidReceptorWanted.Parameters` and
+`WantedExt.Biology.GlucocorticoidReceptorWanted.ScaledParameters` describe the
+dimensional and dimensionless constants, positive apart from nonnegative stress.
+`WantedExt.Biology.GlucocorticoidReceptorWanted.IsDimensionalSolution` and
+`WantedExt.Biology.GlucocorticoidReceptorWanted.IsScaledSolution` specify the
+four equations and nonnegative concentrations on forward time, including zero.
+
+`WantedExt.Biology.GlucocorticoidReceptorWanted.scaled_deriv` transfers derivatives
+under a nonzero time dilation and a constant concentration scaling.
+
+## Main results
+
+`WantedExt.Biology.GlucocorticoidReceptorWanted.exists_scaledParameters` constructs
+one parameter set for all scaled solutions, using the chain rule and algebra.
+
+## References
+
+S. Gupta, E. Aslakson, B. M. Gurbaxani and S. D. Vernon,
+"Inclusion of the glucocorticoid receptor in a hypothalamic pituitary adrenal axis
+model reveals bistability", Theoretical Biology and Medical Modelling 4 (2007),
+8, Model, Eqs. (5)–(8), quasi-equilibrium assumptions, scaled variables and
+Eqs. (9)–(12), https://doi.org/10.1186/1742-4682-4-8.
+-/
 
 @[expose] public section
 
@@ -99,6 +130,17 @@ structure IsScaledSolution (q : ScaledParameters) (c a o r : ℝ → ℝ) : Prop
       ((o t * r t) ^ 2 / (q.k + (o t * r t) ^ 2) + q.k_cr - q.k_rd * r t) t
   cortisol : ∀ t : ℝ, 0 ≤ t → HasDerivAt o (a t - o t) t
 
+private theorem scaled_deriv (F f : ℝ → ℝ) (s b d t v : ℝ) (hd : d ≠ 0)
+    (hF : HasDerivAt F v (t / d))
+    (hf : ∀ T : ℝ, f (d * T) = s * F T / b) :
+    HasDerivAt f (s * v / b / d) t := by
+  have heq : f = fun x => s * F (x / d) / b := by
+    funext x
+    simpa only [mul_div_cancel₀ _ hd] using hf (x / d)
+  rw [heq]
+  simpa only [Function.comp_def, div_eq_mul_inv, mul_one, one_mul, id_eq, mul_assoc] using
+    ((hF.const_mul s).div_const b).comp t ((hasDerivAt_id t).div_const d)
+
 /-- The four-variable hypothalamic–pituitary–adrenal receptor model admits the
 source's dimensionless form under `t = K_od * T` and the displayed concentration
 scalings. For every admissible dimensional parameter set, one dimensionless
@@ -117,7 +159,7 @@ Source: S. Gupta, E. Aslakson, B. M. Gurbaxani and S. D. Vernon,
 model reveals bistability", Theoretical Biology and Medical Modelling 4 (2007),
 8, Model, Eqs. (5)–(8), quasi-equilibrium assumptions, scaled variables and
 Eqs. (9)–(12), https://doi.org/10.1186/1742-4682-4-8. -/
-theorem_wanted exists_scaledParameters (p : Parameters) :
+public theorem exists_scaledParameters (p : Parameters) :
     ∃ q : ScaledParameters,
       q.k_cd = p.K_cd / p.K_od ∧
       q.k_ad = p.K_ad / p.K_od ∧
@@ -130,5 +172,82 @@ theorem_wanted exists_scaledParameters (p : Parameters) :
           o (p.K_od * T) = p.K_od ^ 3 * O T / (p.K_c * p.K_a * p.K_o) ∧
           r (p.K_od * T) = p.K_od * R T / p.K_r) →
         IsScaledSolution q c a o r
+    := by
+  rcases p.production_pos with ⟨hc, ha, ho, hr, hcr⟩
+  rcases p.degradation_pos with ⟨hcd, had, hd, hrd⟩
+  rcases p.inhibition_pos with ⟨hi1, hi2⟩
+  let q : ScaledParameters := {
+    f := p.F / p.K_c
+    k_i1 := p.K_od ^ 3 * p.K_i1 / (p.K_c * p.K_a * p.K_o)
+    k_i2 := p.K_od ^ 4 * p.K_i2 / (p.K_c * p.K_a * p.K_o * p.K_r)
+    k := p.K_od ^ 8 * p.K / (p.K_c * p.K_a * p.K_o * p.K_r) ^ 2
+    k_cr := p.K_cr / p.K_r
+    k_cd := p.K_cd / p.K_od
+    k_ad := p.K_ad / p.K_od
+    k_rd := p.K_rd / p.K_od
+    stress_nonneg := div_nonneg p.stress_nonneg hc.le
+    inhibition_pos := ⟨by positivity, by positivity⟩
+    affinity_pos := by have := p.affinity_pos; positivity
+    basal_pos := div_pos hcr hr
+    degradation_pos := ⟨div_pos hcd hd, div_pos had hd, div_pos hrd hd⟩ }
+  refine ⟨q, rfl, rfl, rfl, ?_⟩
+  intro C A O R c a o r hsolution hscale
+  have hscaled : ∀ t : ℝ,
+      c t = p.K_od * C (t / p.K_od) / p.K_c ∧
+      a t = p.K_od ^ 2 * A (t / p.K_od) / (p.K_c * p.K_a) ∧
+      o t = p.K_od ^ 3 * O (t / p.K_od) / (p.K_c * p.K_a * p.K_o) ∧
+      r t = p.K_od * R (t / p.K_od) / p.K_r := by
+    intro t
+    simpa only [mul_div_cancel₀ _ hd.ne'] using hscale (t / p.K_od)
+  have hinhib : ∀ t : ℝ,
+      o t / q.k_i1 = O (t / p.K_od) / p.K_i1 ∧
+      o t * r t / q.k_i2 = O (t / p.K_od) * R (t / p.K_od) / p.K_i2 := by
+    intro t
+    rw [(hscaled t).2.2.1, (hscaled t).2.2.2]
+    dsimp [q]
+    constructor <;> field_simp
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro t ht
+    have hT := div_nonneg ht hd.le
+    rcases hsolution.nonneg (t / p.K_od) hT with ⟨hC, hA, hO, hR⟩
+    rw [(hscaled t).1, (hscaled t).2.1, (hscaled t).2.2.1, (hscaled t).2.2.2]
+    exact ⟨by positivity, by positivity, by positivity, by positivity⟩
+  · intro t ht
+    have hT := div_nonneg ht hd.le
+    have hden : 0 < 1 + O (t / p.K_od) / p.K_i1 := by
+      have := (hsolution.nonneg (t / p.K_od) hT).2.2.1
+      positivity
+    apply (scaled_deriv C c p.K_od p.K_c p.K_od t _ hd.ne'
+      (hsolution.crh _ hT) (fun T => (hscale T).1)).congr_deriv
+    rw [(hinhib t).1, (hscaled t).1]
+    dsimp [q]
+    field_simp [hc.ne', hd.ne', hi1.ne', hden.ne']
+  · intro t ht
+    have hT := div_nonneg ht hd.le
+    have hden : 0 < 1 + O (t / p.K_od) * R (t / p.K_od) / p.K_i2 := by
+      have := (hsolution.nonneg (t / p.K_od) hT).2.2.1
+      have := (hsolution.nonneg (t / p.K_od) hT).2.2.2
+      positivity
+    apply (scaled_deriv A a (p.K_od ^ 2) (p.K_c * p.K_a) p.K_od t _ hd.ne'
+      (hsolution.acth _ hT) (fun T => (hscale T).2.1)).congr_deriv
+    rw [(hinhib t).2, (hscaled t).1, (hscaled t).2.1]
+    dsimp [q]
+    field_simp [hc.ne', ha.ne', hd.ne', hi2.ne', hden.ne']
+  · intro t ht
+    have hT := div_nonneg ht hd.le
+    have hden : 0 < p.K + (O (t / p.K_od) * R (t / p.K_od)) ^ 2 := by
+      have := p.affinity_pos
+      positivity
+    apply (scaled_deriv R r p.K_od p.K_r p.K_od t _ hd.ne'
+      (hsolution.receptor _ hT) (fun T => (hscale T).2.2.2)).congr_deriv
+    rw [(hscaled t).2.2.1, (hscaled t).2.2.2]
+    dsimp [q]
+    field_simp [hc.ne', ha.ne', ho.ne', hr.ne', hd.ne', hden.ne']
+  · intro t ht
+    have hT := div_nonneg ht hd.le
+    apply (scaled_deriv O o (p.K_od ^ 3) (p.K_c * p.K_a * p.K_o) p.K_od t _ hd.ne'
+      (hsolution.cortisol _ hT) (fun T => (hscale T).2.2.1)).congr_deriv
+    rw [(hscaled t).2.1, (hscaled t).2.2.1]
+    field_simp [hc.ne', ha.ne', ho.ne', hd.ne']
 
 end WantedExt.Biology.GlucocorticoidReceptorWanted
