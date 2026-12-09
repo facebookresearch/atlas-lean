@@ -28750,6 +28750,7 @@
   "WantedExt/Geometry/CrystallographicShared": {"to": "Geometry/euclidean-geometry/isometries-and-symmetry", "title": "Crystallographic groups"},
   "WantedExt/Geometry/DarbouxWanted": {"to": "Geometry/complex-and-symplectic-geometry", "title": "Darboux's theorem"},
   "WantedExt/Geometry/EquichordalWanted": {"to": "Geometry/convex-geometry", "title": "Equichordal point problem"},
+  "WantedExt/Geometry/EquiprojectivePolyhedraWanted": {"to": "Geometry/discrete-geometry", "title": "Discrete geometry in The Open Problems Project", "folder": "open-problems-project"},
   "WantedExt/Geometry/ErdosProblem755Wanted": {"to": "Geometry/discrete-geometry", "title": "Equilateral triangles in planar point sets"},
   "WantedExt/Geometry/EuclideanCongruenceQuadraticEquationsWanted": {"to": "Geometry/euclidean-geometry/isometries-and-symmetry", "title": "Euclidean congruence of quadratic equations"},
   "WantedExt/Geometry/ExpanderEuclideanDistortionLowerBoundWanted": {"to": "Geometry/metric-geometry", "title": "Doubling and bi-Lipschitz embeddings"},
