@@ -27423,6 +27423,7 @@
   "WantedExt/Biology/TractorRegressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/TraitInvasionSpeedWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "Domains/Biology/Neuroscience/TransferEntropyDelay": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding"},
+  "Domains/Biology/Neuroscience/TsodyksMarkramMeanField": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
   "WantedExt/Biology/TransferLearningWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/TransientBirthDeathOccupationWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/TreatmentEffectVariableImportanceWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},

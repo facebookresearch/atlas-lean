@@ -11,8 +11,9 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Topology.Order.Basic
+public import Domains.Biology.Neuroscience.TsodyksMarkramMeanField
 
-/-
+/-!
 # Band-pass frequency tuning of a facilitating–depressing synapse
 
 In the continuous mean-field steady-state approximation of a Tsodyks–Markram synapse
@@ -27,19 +28,7 @@ derivative at every positive rate, i.e. the synapse is a low-pass filter.
 
 namespace WantedExt.Biology.TsodyksMarkramBandpassWanted
 
-open Real
-
-noncomputable def uMf (U τF f : ℝ) : ℝ :=
-  U * (1 + f * τF) / (1 + U * f * τF)
-
-noncomputable def xMf (U τF τD f : ℝ) : ℝ :=
-  1 / (1 + uMf U τF f * f * τD)
-
-noncomputable def efficacyMf (A U τF τD f : ℝ) : ℝ :=
-  A * uMf U τF f * xMf U τF τD f
-
-noncomputable def fPeak (U τF τD : ℝ) : ℝ :=
-  (1 / τF) * (√(τF * (1 - U) / (U * τD)) - 1)
+open Real Domains.Biology.Neuroscience.TsodyksMarkramMeanField
 
 /-- **Band-pass frequency tuning of a facilitating–depressing synapse.** In the
 continuous mean-field steady-state approximation of a Tsodyks–Markram synapse with
@@ -52,7 +41,7 @@ form `A * U * (1 + f * τF) / (1 + U * f * (τF + τD) + U * f ^ 2 * τF * τD)`
 `τF * (1 - U) > U * τD` (facilitation dominates depression at low rates) the efficacy
 is strictly unimodal on `(0, ∞)`: strictly increasing on `(0, fPeak U τF τD)` and
 strictly decreasing on `(fPeak U τF τD, ∞)`, attaining its unique maximum at the
-positive root `fPeak U τF τD = (1 / τF) * (√(τF * (1 - U) / (U * τD)) - 1)`. If
+positive rate `fPeak U τF τD = (1 / τF) * (√(τF * (1 - U) / (U * τD)) - 1)`. If
 `τF * (1 - U) ≤ U * τD` the derivative of the efficacy is negative at every `f > 0`,
 so the synapse acts as a low-pass filter on `(0, ∞)`. Hence a unique interior
 band-pass peak exists if and only if `τF * (1 - U) > U * τD`.
