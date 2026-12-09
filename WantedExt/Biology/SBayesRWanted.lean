@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.StatisticalGenetics.BayesABPriors
 public import Domains.Biology.StatisticalGenetics.GenomicPrediction
 public import Domains.Biology.StatisticalGenetics.PolygenicRiskScore
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
@@ -23,6 +24,7 @@ open MeasureTheory ProbabilityTheory Matrix WithLp
 open scoped ENNReal
 open MathlibExt.Biology.StatisticalGenetics
 open MathlibExt.Probability.FiniteProbability
+open Domains.Biology.StatisticalGenetics.BayesABPriors (scaledInverseChiSquare)
 
 /-- Marker effects, effect variance, and residual variance. -/
 abbrev State (p : ℕ) := (Fin p → ℝ) × ℝ × ℝ
@@ -33,11 +35,6 @@ abbrev State (p : ℕ) := (Fin p → ℝ) × ℝ × ℝ
 (`ENNReal.ofReal`) and negative variances as `0` (`Real.toNNReal`). -/
 noncomputable def markerPrior {C : ℕ} (π γ : Fin C → ℝ) (v : ℝ) : Measure ℝ :=
   ∑ c, ENNReal.ofReal (π c) • gaussianReal 0 (Real.toNNReal (γ c * v))
-
-/-- Scaled inverse-chi-square law with positive real degrees of freedom `ν` and scale `s`:
-its reciprocal has Gamma shape `ν/2` and rate `νs/2`. -/
-noncomputable def scaledInvChiSquare (ν s : ℝ) : Measure ℝ :=
-  (gammaMeasure (ν / 2) (ν * s / 2)).map (fun x => x⁻¹)
 
 /-- The diagonal square root of a positive Gram diagonal. -/
 noncomputable def halfDiag {p : ℕ} (d : Fin p → ℝ) : Matrix (Fin p) (Fin p) ℝ :=
@@ -106,7 +103,8 @@ noncomputable def inferenceSpec {p : ℕ} (μ : Measure (State p)) [IsProbabilit
       ∀ᵐ θ ∂(κ†μ) b,
         (gibbsUpdate ((κ†μ) b) j θ).map (retain j) = Measure.dirac (retain j θ))
 
-/-- Iteration-level SNP heritability, using the sample variance with divisor `n - 1`. -/
+/-- SNP heritability at a state `θ = (β, σ²β, σ²ε)`: the share `σ²g / (σ²g + σ²ε)` of the genetic
+variance `σ²g`, the sample variance of `Xβ` with divisor `n - 1`. -/
 noncomputable def snpHeritability {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ)
     (θ : State p) : ℝ :=
   sampleVarUnbiased (X *ᵥ θ.1) / (sampleVarUnbiased (X *ᵥ θ.1) + θ.2.2)
@@ -156,8 +154,8 @@ public theorem_wanted summary_likelihood_bayesr
     (νβ sβ νε sε : ℝ) (hνβ : 0 < νβ) (hsβ : 0 < sβ)
     (hνε : 0 < νε) (hsε : 0 < sε)
     (μ : Measure (State p)) [IsProbabilityMeasure μ]
-    (hβscale : μ.map (fun θ => θ.2.1) = scaledInvChiSquare νβ sβ)
-    (hεscale : μ.map (fun θ => θ.2.2) = scaledInvChiSquare νε sε)
+    (hβscale : μ.map (fun θ => θ.2.1) = scaledInverseChiSquare νβ sβ)
+    (hεscale : μ.map (fun θ => θ.2.2) = scaledInverseChiSquare νε sε)
     (hprior : ∀ᵐ v ∂μ.map (fun θ => θ.2.1),
       (μ.map (fun θ => (θ.2.1, θ.1))).condKernel v =
         Measure.pi (fun _ : Fin p => markerPrior π γ v))
@@ -208,9 +206,7 @@ public theorem_wanted summary_likelihood_bayesr
         ENNReal.ofReal (w 2) • gaussianReal 0 (Real.toNNReal (v / 10)) +
         ENNReal.ofReal (w 3) • gaussianReal 0 (Real.toNNReal v)) ∧
     (∀ q ∈ [(νβ, sβ), (νε, sε)],
-      IsProbabilityMeasure (scaledInvChiSquare q.1 q.2) ∧
-      (gammaMeasure (q.1 / 2) (1 / 2)).map (fun x => q.1 * q.2 / x) =
-        scaledInvChiSquare q.1 q.2) ∧
+      IsProbabilityMeasure (scaledInverseChiSquare q.1 q.2)) ∧
     inferenceSpec μ κ ∧ inferenceSpec μ (referenceLikelihood dhat Bhat) ∧
     inferenceSpec μ (referenceLikelihood (fun j => (ns j : ℝ)) Bhat) ∧
     (∀ θ : State p, 0 < θ.2.2 →
