@@ -2,17 +2,6 @@
 
 Let $A$, $B$, $C$ be affinely independent points of a two-dimensional real Euclidean affine space, so that $ABC$ is a nondegenerate triangle. Write $|XY|$ for the distance between points $X$ and $Y$, $\angle XYZ \in [0, \pi]$ for the unoriented angle at $Y$ between distinct points $X \ne Y \ne Z$, and $a = |BC|$, $b = |CA|$, $c = |AB|$ for the side lengths. The incircle is the circle tangent to the three side lines whose center $I$, the incenter, lies in the interior of the triangle; let it touch the lines $BC$, $CA$, $AB$ at $T_A$, $T_B$, $T_C$ respectively. Then the three lines $AT_A$, $BT_B$ and $CT_C$ pass through one common point $G_e$, the Gergonne point, and $G_e$ lies in the interior of the triangle.
 
-## Expansion
-
-Statement prerequisites:
-
-None among the graph's pages: the statement uses only the incircle and its touch points, defined in its opening.
-
-Proof prerequisites:
-
-- [Tangent lengths of the incircle](incircle-tangent-lengths.md)
-- [Converse of Ceva's theorem](../cevians-and-isogonal-conjugates/ceva-converse.md)
-
 ## Sources
 
 - Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, Fact 7.4.1, p. 60, https://kskedlaya.org/geometryunbound/gu-060118.pdf.
