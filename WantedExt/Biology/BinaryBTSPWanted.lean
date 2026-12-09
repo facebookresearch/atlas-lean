@@ -15,7 +15,8 @@ public import Domains.Biology.Neuroscience.BinaryBTSPProbabilities
 
 namespace WantedExt.Biology.BinaryBTSPWanted
 
-/-- The memory trace is the neurons whose input count strictly exceeds the threshold. -/
+/-- **Memory trace of an input pattern.** The memory trace is the neurons whose input count
+strictly exceeds the threshold. -/
 noncomputable def memoryTrace {m n : ℕ} (weights : Fin n → Fin m → Bool)
     (x : Fin m → Bool) (v_th : ℝ) : Set (Fin n) :=
   {j | v_th < (inputCount x (weights j) : ℝ)}

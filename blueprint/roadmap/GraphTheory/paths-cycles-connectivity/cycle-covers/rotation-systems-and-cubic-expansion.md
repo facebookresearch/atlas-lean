@@ -15,7 +15,7 @@ In particular, a two-element fiber gives two different parallel ring edges, inde
 
 ## Expansion
 
-State, with a settling source, that every finite loopless bridgeless multigraph has a rotation system, and that for every rotation system the cubic expansion is loopless, has every vertex of degree three, and is bridgeless whenever the multigraph is.
+Prove that every finite bridgeless loopless multigraph has a rotation system, and that for every rotation system the cubic expansion is loopless, has every vertex of degree three, and is bridgeless whenever the multigraph is.
 
 ## Sources
 

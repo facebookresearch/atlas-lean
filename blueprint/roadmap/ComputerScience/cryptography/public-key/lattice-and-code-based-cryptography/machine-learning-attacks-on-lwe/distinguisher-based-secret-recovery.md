@@ -1,32 +1,24 @@
 # Distinguisher-based secret recovery for sparse LWE secrets
 
-If $s_i=0$ then $(a+Ke_i)\cdot s=a\cdot s$, so a model that has learned the secret predicts nearly the same value on $a$ and $a+Ke_i$. Summing $|M(a)-M(a+Ke_i)|$ over test vectors scores coordinate $i$; the $h$ largest scores give a candidate support.
+Summing $|M(a)-M(a+Ke_i)|$ over test vectors scores coordinate $i$; the $h$ largest scores give a candidate support.
 
-Let $s$ be a sparse secret and $M$ a model trained to predict $b$ from $a$ on (possibly reduced) pairs with secret $s$, whose outputs are read as integers in $[0,q)$. Let $a_1,\dots,a_T$ be test vectors. For each coordinate $i$,
+Let $s$ be a sparse secret and $M$ a model trained to predict $b$ from $a$ on (possibly reduced) pairs with secret $s$, whose outputs are read as integers in $[0,q)$. Take an integer dimension $n\ge1$ and an integer modulus $q\ge2$, with $M:(\mathbb Z/q\mathbb Z)^n\to\{0,\dots,q-1\}$ supplied as input. Let $a_1,\dots,a_T$ be test vectors in $(\mathbb Z/q\mathbb Z)^n$. For each coordinate $i$,
 
 $$
 \mathrm{sc}_i=\sum_{t=1}^{T}\bigl|M(a_t)-M(a_t+K_te_i \bmod q)\bigr|,
 $$
 
-with $K_t$ drawn at random and the absolute difference taken between the integer outputs. Given $h$, the candidate support is the set of the $h$ coordinates with the largest scores (ties broken by a user-fixed rule).
+with $K_t$ drawn at random and the absolute difference taken between the integer outputs. The randomized procedure draws the test-vector batch and the offset batch independently from supplied probability mass functions. Given $h\in\{0,\dots,n\}$, the candidate support is the set of the $h$ coordinates with the largest scores, with equal scores favoring the smaller value of a user-fixed priority permutation.
 
-**SALSA VERDE's choices.** $T=128$ held-out reduced vectors (same distribution as the training data) and $K_t$ uniform in $(0.3q,0.7q)$. For a binary secret the candidate sets the support to $1$. Since $h$ is unknown, it is tried over a range of values.
+**SALSA VERDE's choices.** $T=128$ held-out reduced vectors, each with the same distribution as the training vectors, and independent $K_t$ uniform on the integer representatives in $(0.3q,0.7q)$; this finite sampling set is required to be nonempty. The supplied held-out batch law need not be uniform. For a binary secret the candidate sets the support to $1$ and every other coordinate to $0$, reduced modulo $q$. Since $h$ is unknown, it is tried over a supplied finite range $H\subseteq\{0,\dots,n\}$, returning the family of candidates using the same draws.
 
-**SALSA PICANTE's choice.** Random test vectors $a_t$ with coordinates uniform in $[0,q)$; it compares $M(a+Ke_i)$ with $M(a)$ rather than with the true label as in SALSA's Algorithm 2.
+**SALSA PICANTE's choice.** Random test vectors $a_t$ with all coordinates independent and uniform in $[0,q)$, and a supplied offset-batch law; it compares $M(a+Ke_i)$ with $M(a)$ rather than with the true label as in SALSA's Algorithm 2.
 
-The candidate is then checked by the residual test, which is not part of this procedure.
+## Expansion
 
-## Remarks
-
-The identity $(a+Ke_i)\cdot s=a\cdot s+Ks_i$ is exact; that small scores indicate $s_i=0$ is a heuristic that depends on the trained model. For ternary secrets SALSA VERDE adds a separate two-bit procedure on the candidate support: if $s_i=s_j$, swapping $a_i$ and $a_j$, or replacing $(a_i,a_j)$ by $(a_i+c,a_j-c)$ with $c\ne0$, leaves $a\cdot s$ unchanged, and model predictions are compared to group the support into two classes, giving two sign assignments to verify; the source gives no explicit decision threshold for this grouping.
-
-## Depends on
+Statement prerequisites:
 
 - [LWE with a prescribed secret distribution](../small-and-sparse-secret-lwe/lwe-with-a-secret-distribution.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
