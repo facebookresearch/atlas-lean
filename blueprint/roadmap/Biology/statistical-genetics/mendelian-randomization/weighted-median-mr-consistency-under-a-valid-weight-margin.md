@@ -23,10 +23,6 @@ derived on this page; it is not necessary for every configuration. With true eff
 variants are valid and carry weight $0.55$, yet the mid-point percentiles of the first two are $0.225$ and
 $0.55$, so $\hat\beta_{\mathrm{WM}} = -2/13$ for every $N$.
 
-## Depends on
-
-- [Weighted median Mendelian randomization estimator](weighted-median-mr-estimator.md)
-
 ## Expansion
 
 Fix $\varepsilon > 0$ and put $m = \max_j w_j$. With probability tending to $1$, every $j \in V$ has
@@ -38,6 +34,10 @@ $1/2 - m/2$. If $f$ and $l$ are the first and last positions of $W$, then
 $p_f = w(A) + w_f/2 < 1/2$ and $p_l = 1 - w(C) - w_l/2 > 1/2$. Hence $1/2 \in (p_f, p_l)$, where $F_w$
 interpolates only estimates of $W$, all in $(\beta - \varepsilon, \beta + \varepsilon)$, so
 $|\hat\beta_{\mathrm{WM}} - \beta| < \varepsilon$.
+
+Statement prerequisites:
+
+- [Weighted median Mendelian randomization estimator](weighted-median-mr-estimator.md)
 
 ## Sources
 
