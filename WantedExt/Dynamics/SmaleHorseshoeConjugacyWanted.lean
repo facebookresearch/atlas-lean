@@ -26,15 +26,16 @@ open WantedExt.Dynamics.SmaleHorseshoeMapWanted
 open SymbolicDynamics.FullShift
 open MathlibExt.Dynamics.HyperbolicShadowingWanted.Dynamics.HyperbolicShadowingProblem
 
-/-- **Topological conjugacy of the Smale horseshoe to the two-shift.** Let `F` be an affine
-Smale horseshoe map on `S = [0, 1]²` with expansion `lam > 2`, contraction `0 < mu < 1/2`,
+/-- **Topological conjugacy of the Smale horseshoe to the two-shift.** Let `F` be an affine Smale
+horseshoe map on $S = [0, 1]^2$ with expansion $\lambda > 2$, contraction $0 < \mu < 1/2$,
 horizontal intervals `I` and vertical intervals `J`, and maximal invariant set
-`Λ = ⋂_{n ∈ ℤ} Fⁿ(S)`. Then there is a homeomorphism `T` of the plane with `⇑T = ⇑F` under
-which `Λ` is uniformly hyperbolic; `Λ` is a Cantor set, that is, it is compact, nonempty,
-perfect and totally disconnected; `Λ` is `F`-invariant (`F(Λ) = Λ`); and `F|_Λ` is
-topologically conjugate to the two-sided full shift on two symbols: there is a homeomorphism
-`e : Λ ≃ₜ FullShiftSpace 2` with `e (F x) = σ (e x)` whenever `x ∈ Λ` and `F x ∈ Λ` (hence
-for every `x ∈ Λ` by invariance), where `σ` is the unit shift.
+$\Lambda = \bigcap_{n \in \mathbb{Z}} F^n(S)$. Then there is a homeomorphism `T` of the plane whose
+underlying map is `F` and under which $\Lambda$ is uniformly hyperbolic; $\Lambda$ is a Cantor set,
+that is, it is compact, nonempty, perfect and totally disconnected; $\Lambda$ is `F`-invariant
+($F(\Lambda) = \Lambda$); and $F|_\Lambda$ is topologically conjugate to the two-sided full shift on
+two symbols: there is a homeomorphism $e\colon \Lambda \to \{0, 1\}^{\mathbb{Z}}$ with
+$e(F(x)) = \sigma(e(x))$ whenever $x \in \Lambda$ and $F(x) \in \Lambda$ (hence for every
+$x \in \Lambda$ by invariance), where $\sigma$ is the unit shift.
 
 Sources: S. Smale, "Differentiable dynamical systems", Bulletin of the American Mathematical
 Society 73 (1967), no. 6, 747–817, Section I.5,
