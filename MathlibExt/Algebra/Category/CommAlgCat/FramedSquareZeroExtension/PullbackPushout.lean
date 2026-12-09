@@ -148,6 +148,7 @@ theorem basePullbackPushoutHom_mk_val
     rw [basePullback_kerIso_symm_val]
     change (((e.pushout φ).kerIso.symm n).val, (0 : S')) = (e.pushoutInr φ n, 0)
     rw [pushout_kerIso_symm_val]
+    rfl
   rw [basePullbackPushoutInl_val, hframe]
   apply Prod.ext
   · change (e.pushoutInl φ).hom a.val.1 + e.pushoutInr φ n =

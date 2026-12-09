@@ -53,9 +53,9 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackNaturality.lean",
-      "sha256": "3a741459cee5e0d52bdba8528c40866b9057fb94c6d4b6dcc93a269337cc3d6e",
-      "bytes": 13780,
-      "lines": 320,
+      "sha256": "5eb1498b1be90aabc41d9032188cb28ff08d600cc880236a37cc9c229129b5ec",
+      "bytes": 14572,
+      "lines": 333,
       "role": "producer"
     },
     {
@@ -88,9 +88,9 @@
     },
     {
       "path": "MathlibExtTest/Algebra/Category/CommAlgCat/ScalarValues.lean",
-      "sha256": "e0ce7be00c5a6e55db22e539c5d005651b1ab0474d48f9bf89c8aa57a9fd8263",
-      "bytes": 4048,
-      "lines": 91,
+      "sha256": "032d870b1dc817c177b22f3c955f6d35b8994b0792647673e8685423bfb95398",
+      "bytes": 4106,
+      "lines": 92,
       "role": "client"
     }
   ],
