@@ -8,13 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.NestedSubclassAccuracy
+import Domains.Biology.Neuroscience.NestedSubclassAccuracy
 import Mathlib.Tactic.NormNum
 
 /-!
 # Nested-subclass accuracy examples
 
-`DomainsTest.Biology.NestedSubclassAccuracy` tests two subclasses per class on
+`DomainsTest.Biology.Neuroscience.NestedSubclassAccuracy` tests two subclasses per class on
 Gaussian product measures, with zero subclass variance or equal positive within-
 and between-subclass variances. The positive model also exercises strict ICC
 monotonicity, the half-accuracy characterization, decrease in subclass count,
@@ -26,7 +26,7 @@ accuracy and implications for hypothesis testing", PLoS Computational Biology (2
 https://doi.org/10.1371/journal.pcbi.1006486.
 -/
 
-namespace DomainsTest.Biology.NestedSubclassAccuracy
+namespace DomainsTest.Biology.Neuroscience.NestedSubclassAccuracy
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
 open WantedExt.Biology.NestedSubclassAccuracyWanted
@@ -125,4 +125,4 @@ example :
     have hz := (h.2.2.1 (1 / 2) (by norm_num)).1 he
     norm_num at hz
 
-end DomainsTest.Biology.NestedSubclassAccuracy
+end DomainsTest.Biology.Neuroscience.NestedSubclassAccuracy
