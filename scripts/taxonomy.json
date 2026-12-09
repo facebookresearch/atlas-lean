@@ -28575,6 +28575,7 @@
   "WantedExt/ComputerScience/RobustDeclassificationWanted": {"to": "ComputerScience/computer-security", "title": "Declassification"},
   "WantedExt/ComputerScience/RsjEveryDocumentWanted": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
   "WantedExt/ComputerScience/SLDResolutionWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
+  "WantedExt/ComputerScience/SLDSoundnessWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
   "WantedExt/ComputerScience/ScoreBinMixtureWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Event probability within a score bin as a mixture over sites"},
   "WantedExt/ComputerScience/ScottDInfinityWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Domain theoretic models"},
   "WantedExt/ComputerScience/SearchTreesOnTreesWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Tango Trees and O(log log n)-Competitive BSTs", "folder": "tango-trees-and-loglog-competitive-bsts"},
