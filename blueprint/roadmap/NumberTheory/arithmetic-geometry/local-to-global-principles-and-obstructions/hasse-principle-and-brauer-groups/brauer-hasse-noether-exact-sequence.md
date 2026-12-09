@@ -29,4 +29,4 @@ is exact. In particular, every $\alpha \in \operatorname{Br}(K)$ satisfies the g
 ## Sources
 
 - Jürgen Neukirch, Alexander Schmidt, and Kay Wingberg, *Cohomology of Number Fields*, 2nd ed., Grundlehren der mathematischen Wissenschaften 323, Springer, 2008, Chapter VIII, §1, Theorem 8.1.17, <https://doi.org/10.1007/978-3-540-37889-1>.
-- Bjorn Poonen, *Rational Points on Varieties*, Graduate Studies in Mathematics 186, American Mathematical Society, 2017, §1.5.5, <https://doi.org/10.1090/gsm/186>.
+- Bjorn Poonen, *Rational Points on Varieties*, Graduate Studies in Mathematics 186, American Mathematical Society, 2017, Theorem 1.5.36(i), <https://doi.org/10.1090/gsm/186>.

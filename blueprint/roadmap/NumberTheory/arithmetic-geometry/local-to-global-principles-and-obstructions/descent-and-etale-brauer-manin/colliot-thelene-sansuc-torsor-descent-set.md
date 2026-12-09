@@ -16,7 +16,7 @@ $$
 X(\mathbb{A}_K)^f := \bigcup_{\sigma \in H^1(K, G)} f^\sigma\bigl(Y^\sigma(\mathbb{A}_K)\bigr) \subseteq X(\mathbb{A}_K).
 $$
 
-Because $X(K) \subseteq X(\mathbb{A}_K)^f$, emptiness of $X(\mathbb{A}_K)^f$ (i.e. for every $\sigma \in H^1(K, G)$, $Y^\sigma(\mathbb{A}_K) = \emptyset$) constitutes a **descent obstruction** to the Hasse principle on $X$. Moreover, when $X$ is proper and $G$ is a finite $K$-group scheme, only finitely many $\sigma \in H^1(K, G)$ have $Y^\sigma(\mathbb{A}_K) \ne \emptyset$ (by Hermite–Minkowski), so $X(\mathbb{A}_K)^f$ is closed in $X(\mathbb{A}_K)$.
+Because $X(K) \subseteq X(\mathbb{A}_K)^f$, emptiness of $X(\mathbb{A}_K)^f$ (i.e. for every $\sigma \in H^1(K, G)$, $Y^\sigma(\mathbb{A}_K) = \emptyset$) constitutes a **descent obstruction** to the Hasse principle on $X$. Moreover, when $X$ is proper and $G$ is a finite $K$-group scheme, only finitely many $\sigma \in H^1(K, G)$ have $Y^\sigma(\mathbb{A}_K) \ne \emptyset$.
 
 ## Depends on
 

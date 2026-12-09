@@ -16,10 +16,6 @@ is a smooth projective **bielliptic surface** over $\mathbb{Q}$ equipped with:
 
 Concretely, taking $E \subset \mathbb{P}^3$ as the smooth intersection $y_1^2 = x^2 + z_0^2$, $y_2^2 = x^2 + 2 z_0^2$ with $\tau(x : y_1 : y_2 : z_0) = (x : -y_1 : -y_2 : z_0)$ and $C \colon w^2 = p(t)$ gives an affine model $y^2 = p(t)(x^2 + 1)$, $z^2 = p(t)(x^2 + 2)$ (with invariants $y = w y_1$, $z = w y_2$; Skorobogatov 1999 selects an explicit quartic $p(t)$ over $\mathbb{Q}$ with $X(\mathbb{A}_{\mathbb{Q}}) \ne \emptyset$ and every twisted $2$-cover $C^d \times E^d$ failing to have rational points).
 
-## Remarks
-
-Although Skorobogatov's surface has no $\mathbb{Q}$-rational points, Colliot-Thélène asked whether it admits a zero-cycle of degree $1$, which is recorded on [Colliot-Thélène's question on odd-degree points of Skorobogatov's surface](../../zero-cycles-on-bielliptic-surfaces/skorobogatov-surface-odd-degree-point.md).
-
 ## Depends on
 
 - [Torsors and first cohomology](../../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md)

@@ -11,7 +11,7 @@ $$
 Moreover, when $K$ is a number field:
 
 1. $H^3(K, \overline{K}^\times) = 0$ by Tate's global cohomology theorem, so the map $\operatorname{Br}_1(X)/\operatorname{Br}_0(X) \to H^1(K, \operatorname{Pic}(\overline{X}))$ is always an isomorphism;
-2. if $X(\mathbb{A}_K) \ne \emptyset$, then $\operatorname{Br}(K) \to \operatorname{Br}_1(X)$ is injective (by the Brauer–Hasse–Noether theorem, since evaluation at any adelic point splits $\operatorname{Br}(K) \to \bigoplus_v \operatorname{Br}(K_v)$), so $\operatorname{Br}_0(X) \cong \operatorname{Br}(K)$ and $\operatorname{Pic}(X) = \operatorname{Pic}(\overline{X})^{G_K}$.
+2. if $X(\mathbb{A}_K) \ne \emptyset$, then $\operatorname{Br}(K) \to \operatorname{Br}_1(X)$ is injective, so $\operatorname{Br}_0(X) \cong \operatorname{Br}(K)$ and $\operatorname{Pic}(X) = \operatorname{Pic}(\overline{X})^{G_K}$.
 
 ## Depends on
 
