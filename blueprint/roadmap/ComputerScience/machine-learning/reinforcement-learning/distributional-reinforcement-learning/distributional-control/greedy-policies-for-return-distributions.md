@@ -2,7 +2,7 @@
 
 A stochastic policy is greedy for a return-distribution function when, in every state, it puts all its probability on actions whose mean return is largest.
 
-Let $\mathcal{X}$ and $\mathcal{A}$ be finite nonempty sets of states and actions, and let $\eta \in \mathscr{P}_1(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ be a [return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md) with mean vector $m(\eta)$. The set of greedy policies for $\eta$ is the set of [stochastic policies](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+Let $\mathcal{X}$ and $\mathcal{A}$ be finite nonempty sets of states and actions, and let $\eta \in \mathscr{P}_1(\mathbb{R})^{\mathcal{X} \times \mathcal{A}}$ be a [return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md) with [mean vector](../mean.md) $m(\eta)$. The set of greedy policies for $\eta$ is the set of [stochastic policies](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 
 $$\mathcal{G}_\eta = \Bigl\{ \pi : \sum_{a \in \mathcal{A}} \pi(a \mid x) \, m(\eta)(x,a) = \max_{a' \in \mathcal{A}} m(\eta)(x,a') \text{ for every } x \in \mathcal{X} \Bigr\}.$$
 
@@ -12,6 +12,8 @@ Equivalently, $\pi \in \mathcal{G}_\eta$ when each $\pi(\cdot \mid x)$ is suppor
 
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Has Finite Moment](../has-finite-moment.md)
+- [Mean](../mean.md)
 
 ## Proof depends on
 
