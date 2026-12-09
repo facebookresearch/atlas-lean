@@ -1,4 +1,4 @@
-# A signed square kernel on ordered supports
+# An estimate for the square kernel on ordered supports
 
 With $[N]=\{1,\ldots,N\}$, let $N\ge1$, $\beta=10^{-5}$, $H=N^{\beta/2}$, and $D=8d_0\le N^\beta$ with $d_0$ odd and squarefree. Let $F,J:[N]\to\mathbb C$ be bounded in modulus by one and supported in residue classes $a,b\pmod D$, respectively. Assume $b-a\equiv1\pmod 8$ and $b-a$ is a nonzero square modulo every prime dividing $d_0$. For **every** $x\in\operatorname{supp}F$ and $y\in\operatorname{supp}J$, require $x<y$ and $y-x\ne m^2$ for all integers $m\ge1$.
 

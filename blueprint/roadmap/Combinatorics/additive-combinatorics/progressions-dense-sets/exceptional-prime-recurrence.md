@@ -1,4 +1,4 @@
-# The weighted recurrence over exceptional prime sets
+# A conditional induction-step estimate over exceptional prime sets
 
 The induction step assumes a power bound at every shorter length and gives a bound at length $N$.
 

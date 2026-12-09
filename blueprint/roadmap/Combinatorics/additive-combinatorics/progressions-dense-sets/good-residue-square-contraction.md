@@ -18,7 +18,7 @@ This step follows the argument of a 2026 unrefereed preprint.
 
 ## Proof depends on
 
-- [A signed square kernel on ordered supports](ordered-square-kernel-estimate.md)
+- [An estimate for the square kernel on ordered supports](ordered-square-kernel-estimate.md)
 - The strict-square pair marginal (Lemma 3.6), conductor decay (Lemma 4.3), and uniform lift moments (Lemma 5.2).
 
 ## Sources
