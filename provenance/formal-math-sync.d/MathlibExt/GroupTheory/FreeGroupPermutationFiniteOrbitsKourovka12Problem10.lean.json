@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/FreeGroupPermutationFiniteOrbitsKourovka12Problem10.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "68da96d39a136242938344ae07ae93d722e2a67307382f7265e2547a07ce0385", "rationale": "Moved `freeGroupEmbedsFiniteOrbits` from WantedExt/GroupTheory/FreeGroupPermutationFiniteOrbitsKourovka12Problem10Wanted.lean when `freeGroupEmbedsFiniteOrbits_holds` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/GroupTheory/FreeGroupPermutationFiniteOrbitsKourovka12Problem10.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "860ca7b99be7e69773ce5a18d5cd1c1741b3fff5251904ff15350fb611c07e4b", "rationale": "Moved `freeGroupEmbedsFiniteOrbits` from WantedExt/GroupTheory/FreeGroupPermutationFiniteOrbitsKourovka12Problem10Wanted.lean when `freeGroupEmbedsFiniteOrbits_holds` was proved, preserving their names, definitions and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
   ]
 }
