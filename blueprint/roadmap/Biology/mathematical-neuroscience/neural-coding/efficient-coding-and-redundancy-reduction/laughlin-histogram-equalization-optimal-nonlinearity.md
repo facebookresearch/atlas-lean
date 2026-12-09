@@ -16,14 +16,6 @@ $$
 
 If $g = g^*$ on $I$, then $p_Y(y) = 1/R_{\max}$ for every $y \in (0, R_{\max})$ and $Y = g^*(S)$ is uniformly distributed on $(0, R_{\max})$.
 
-**Derivation.** Let $u(y) = 1 / R_{\max}$ be the uniform density on $(0, R_{\max})$. Then
-
-$$
-\ln R_{\max} - h(Y) = \int_0^{R_{\max}} p_Y(y) \ln\frac{p_Y(y)}{u(y)}\, dy = D_{\mathrm{KL}}(p_Y \,\|\, u) \ge 0,
-$$
-
-with equality if and only if $p_Y = u$ almost everywhere. Since $p_Y(g(s)) = p_S(s)/g'(s)$ is continuous on $I$, equality holds if and only if $g'(s) = R_{\max} p_S(s)$ for all $s \in I$; integrating from $\inf I$ with boundary condition $\lim_{s \to \inf I} g(s) = 0$ yields $g^*(s) = R_{\max} F_S(s)$.
-
 ## Sources
 
 - S. Laughlin, "A simple coding procedure enhances a neuron's information capacity," *Zeitschrift für Naturforschung C* 36(9–10) (1981), 910–912. <https://doi.org/10.1515/znc-1981-9-1040>
