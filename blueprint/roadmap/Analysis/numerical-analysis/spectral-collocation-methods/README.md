@@ -4,9 +4,15 @@ Spectral collocation differentiates a function by differentiating a global inter
 
 - [Chebyshev spectral differentiation matrix](chebyshev-spectral-differentiation-matrix.md)
 - [Entries of the Chebyshev differentiation matrix](entries-of-the-chebyshev-differentiation-matrix.md)
+- [Periodic Fourier spectral interpolation, differentiation and aliasing identity](periodic-fourier-spectral-differentiation-and-aliasing.md)
+- [Fourier spectral projection and interpolation estimates in periodic Sobolev spaces](fourier-spectral-approximation-in-periodic-sobolev-spaces.md)
+- [Chebyshev spectral projection and interpolation estimates in weighted Sobolev spaces](chebyshev-projection-sobolev-and-analytic-convergence.md)
+- [Spectral convergence of Fourier and Chebyshev Galerkin methods for elliptic PDEs](spectral-galerkin-elliptic-convergence.md)
+- [Boundary clustering and explicit CFL time-step scaling of Chebyshev collocation](chebyshev-collocation-cfl-scaling.md)
 
 ## Related topics
 
+- [Chebyshev interpolation error on a Bernstein ellipse](../../approximation-theory/chebyshev-series-and-interpolation/norm-sub-cheb-interp-le-of-analytic.md)
 - [Chebyshev series and interpolation](../../approximation-theory/chebyshev-series-and-interpolation/README.md): the convergence of Chebyshev interpolants of analytic functions.
 - [Barycentric interpolation](../polynomial-and-spline-interpolation/barycentric-interpolation/README.md)
 - [Numerical differentiation](../numerical-differentiation/README.md): local finite-difference formulas.

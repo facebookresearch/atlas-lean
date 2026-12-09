@@ -15,6 +15,7 @@ Equivalently $T^{\pi_{k+1}}Q_{k+1} \ge T^{\pi_k}Q_{k+1}$ for any discount $\gamm
 ## Proof depends on
 
 - [Q-function Bellman operator of a stochastic policy](../q-function-bellman-operator.md)
+- [Two forms of the state–action transition operator of a stochastic policy](../../state-action-kernel-mul-vec-apply.md)
 
 ## Expansion
 
