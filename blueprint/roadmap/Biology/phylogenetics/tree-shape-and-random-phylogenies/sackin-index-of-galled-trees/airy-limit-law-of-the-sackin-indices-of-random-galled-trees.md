@@ -22,10 +22,6 @@ where $S$ is the Airy distribution, determined by $\mathbb{E}S^m = \frac{2\sqrt{
 | simplex galled trees | $\sqrt{(2+\sqrt2)/2} \approx 1.30656$ | $\sqrt{(2+\sqrt2)/2} \approx 1.30656$ | $\approx 1.25148$ | $\approx 1.25148$ |
 | normal galled trees | $\approx 0.64342$ | $\approx 0.60628$ | $\approx 1.12554$ | $\approx 1.06326$ |
 
-## Proof sketch
-
-As for phylogenetic trees, where the Sackin index of uniform trees also has an Airy limit, the counting generating functions of these galled-tree classes have a square-root singularity, and the Sackin index is an additive parameter whose bivariate generating function has a singular expansion that iterates to all moments; the Airy moments arise by singularity analysis. The constants decrease from general to simplex to normal galled trees because the number of galls decreases in that order, and replacing a gall by a tree shortens root-to-leaf paths. In simplex galled trees a root-to-leaf path passes through at most one gall, which explains why the longest-path and shortest-path constants coincide there.
-
 ## Sources
 
 - Michael Fuchs and Bernhard Gittenberger, "Sackin indices for labeled and unlabeled classes of galled trees", *Journal of Mathematical Biology* 90 (2025), 42, <https://doi.org/10.1007/s00285-025-02205-0>. Preprint version: arXiv:2407.13892 (2024), Definitions 1–5 (networks, galled trees, simplex and normal galled trees, $h^\pm$ and $S^\pm$), Theorems 1 and 2 with Tables 1 and 2 (Section 1), <https://doi.org/10.48550/arXiv.2407.13892>.
