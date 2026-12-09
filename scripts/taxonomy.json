@@ -29880,6 +29880,7 @@
   "WantedExt/Probability/EllipsoidGaussianSurfaceAreaAIMConvexGeometryProblem30Wanted": {"to": "Probability/high-dimensional-probability", "title": "Gaussian surface area of ellipsoids"},
   "WantedExt/Probability/EnsembleKalmanWanted": {"to": "Probability/bayesian-statistics", "title": "Ensemble Kalman inversion"},
   "WantedExt/Probability/EntropyPowerSupermodularityAIMConvexGeometryProblem25Wanted": {"to": "Probability/high-dimensional-probability", "title": "Supermodularity of entropy power"},
+  "WantedExt/Probability/EstimableLinearFunctionWanted": {"to": "Probability/statistical-estimation", "title": "Identifiability and gauge freedom"},
   "WantedExt/Probability/EwensPitmanWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
   "WantedExt/Probability/ExactTwoSidedSignTestWanted": {"to": "Probability/nonparametric-survival", "title": "Distribution-freeness of ranks"},
   "WantedExt/Probability/ExpanderLimitPercolationThresholdAMR99Problem0027Wanted": {"to": "Probability/percolation/phase-transition", "title": "Locality of the critical probability"},

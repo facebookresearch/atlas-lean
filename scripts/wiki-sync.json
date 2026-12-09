@@ -197871,6 +197871,7 @@
 "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.tendsto_linearLimit": "9cb0728645299f39",
 "WantedExt.Probability.DiscreteGaussianFreeField.Interior": "d392f14a073595c5",
 "WantedExt.Probability.DiscreteGaussianFreeField.discreteGaussianFreeField": "2db44b0a8d9d72f9",
+"WantedExt.Probability.EstimableLinearFunction.estimableLinearFunction": "e19b606b274e5a00",
 "WantedExt.Probability.EwensPitmanWanted.blockCounts_fluctuations_iteratedLog": "d969b29828372df7",
 "WantedExt.Probability.ExactTwoSidedSignTestWanted.hasLaw_positiveCount_and_twoSidedPValue": "6b833a59d95136e2",
 "WantedExt.Probability.ExactTwoSidedSignTestWanted.positiveCount": "ea8079845931e785",
