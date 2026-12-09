@@ -26,9 +26,10 @@ the eight volume observations in Eq. (A13) (`identifiable`).
 
 Two consequences are useful without choosing a particular solution. First, every increase in
 the resistant fraction accounts for at least the spontaneous conversion accumulated on that
-interval. Second, when resistant cells grow more slowly than sensitive cells and treatment is
-cytotoxic, the constant-dose part of the experiment already identifies all four parameters:
-the ramp dose and the two third derivatives need not be observed.
+interval. Second, suppose treatment starts with `R(0) = 0` and `0 < S(0) < 1`. If resistant cells
+grow more slowly than sensitive cells and treatment is cytotoxic, six constant-dose observations
+identify the initial sensitive fraction and all four parameters without either third derivative
+or the ramp dose.
 
 Reference: J. M. Greene, J. L. Gevertz and E. D. Sontag, “Mathematical approach to differentiate
 spontaneous and induced evolution to drug resistance during cancer treatment”, JCO Clinical
@@ -124,8 +125,8 @@ theorem resistant_monotoneOn {p : Params} (hp : p.Admissible) {M s₀ r₀ : ℝ
 /-- For `ε > 0`, `α, d ≥ 0`, `p_r > 0`, a measurable dose in `[0, M]` on nonnegative time,
 initial fractions in the physical triangle, and any solution, the improper integral of `S`
 from zero to infinity converges to a real number at most `(1 - R₀) / ε`.
-Source: finiteness is used in Greene, Gevertz and Sontag (2019), Appendix, Theorem 2; the bound
-retaining the initial resistant fraction is derived here from the resistant-cell equation. -/
+Source: both convergence and the bound are derived here from the resistant-cell equation,
+Eq. (A2) of Greene, Gevertz and Sontag (2019), and the invariant triangle of Appendix Theorem 1. -/
 theorem exists_limit_sensitiveExposure {p : Params} (hp : p.Admissible)
     {M s₀ r₀ : ℝ} {u S R : ℝ → ℝ} (hu : IsDose M u) (h₀ : (s₀, r₀) ∈ triangle)
     (hx : IsSolution p u s₀ r₀ S R) :
@@ -156,7 +157,7 @@ theorem exists_limit_sensitiveExposure {p : Params} (hp : p.Admissible)
 doses and derivatives are taken from the right. Defined for arbitrary real parameter values
 and `s`, using `observations` with its chosen-solution convention.
 Source: restriction of the designed observation vector of Greene, Gevertz and Sontag (2019),
-Eq. (A13), to the entries involving only constant doses. -/
+Eq. (A13), to the six constant-dose observations through derivative order two. -/
 noncomputable def constantDoseObservations (p : Params) (s : ℝ) (i : Fin 6) : ℝ :=
   observations p s (i.castLE (by decide))
 
