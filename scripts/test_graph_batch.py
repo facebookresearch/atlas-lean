@@ -508,6 +508,13 @@ class Fields(unittest.TestCase):
                                                         {"slug": "rings", "subfields": []}]}}}
         self.assertEqual(batch.fields_of(taxonomy), {"Algebra/groups", "Algebra/groups/finite", "Algebra/rings"})
 
+    def test_subfields_at_any_depth(self) -> None:
+        taxonomy = {"subjects": {"Algebra": {"fields": [{"slug": "groups", "subfields": [
+            {"slug": "finite", "subfields": [{"slug": "sylow", "subfields": [{"slug": "p-groups"}]}]}]}]}}}
+        self.assertEqual(batch.fields_of(taxonomy), {
+            "Algebra/groups", "Algebra/groups/finite", "Algebra/groups/finite/sylow",
+            "Algebra/groups/finite/sylow/p-groups"})
+
 
 class Describe(unittest.TestCase):
     def describe(self, plan=None, links=None, report=None, full=False, folders=()) -> str:
@@ -1618,7 +1625,7 @@ class Batches(unittest.TestCase):
         for name in ("graph_batch.py", "sync_wiki.py", "card_moves.py", "generate_wiki.py",
                      "extract_v2_lean_dependencies.py", "check_blueprint_site.py", "merged_list.py"):
             self.write(f"scripts/{name}", (SCRIPTS / name).read_text())
-        self.write("mkdocs.yml", (ROOT / "mkdocs.yml").read_text())
+        self.write("website/mkdocs.yml", (ROOT / "website" / "mkdocs.yml").read_text())
         self.write(".gitignore", "__pycache__/\n")
         self.write("scripts/taxonomy.json", self.taxonomy_text(TAXONOMY))
         for path, text in LEAN.items():
@@ -6139,6 +6146,91 @@ class Batches(unittest.TestCase):
         result = self.tool("make", "--base", self.base, "--merged", path)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(f"error: --merged {path} cannot be checked: {problem}", result.stderr)
+
+    def test_main_merged_back_into_a_tree_line_gives_nothing(self) -> None:
+        # Push 22's tree 40 merged main (push 21) back into its line under a subject that is no `Merge branch`: a merge
+        # of trees on the line of trees the next push merges. Everything it brings is already on main's own first-parent
+        # line, so it gives nothing, and the list reads the tree's own pull requests around it; a merge on the line whose
+        # second parent is not on main still stops the list (test_a_merge_of_trees_within_a_merge_of_trees_stops_the_list).
+        self.lean_only_merges()
+        self.git("switch", "-q", "-c", "trees")
+        self.git("switch", "-q", "-c", "topic-11")
+        self.write("eleven.txt", "Eleven.\n")
+        self.commit("Pull request 11")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #11 from someone/topic-11", "topic-11")
+        self.git("switch", "-q", "main")
+        self.git("switch", "-q", "-c", "earlier-trees")
+        self.git("switch", "-q", "-c", "topic-12")
+        self.write("twelve.txt", "Twelve.\n")
+        self.commit("Pull request 12")
+        self.git("switch", "-q", "earlier-trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #12 from someone/topic-12", "topic-12")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge tree 39 into main (internal-main push 21)", "earlier-trees")
+        pushed = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge main (internal-main push 21) into tree-40", "main")
+        back = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "-c", "topic-13")
+        self.write("thirteen.txt", "Thirteen.\n")
+        self.commit("Pull request 13")
+        self.git("switch", "-q", "trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #13 from someone/topic-13", "topic-13")
+        self.git("switch", "-q", "main")
+        # Main moves on after the merge-back: the tree's merge of main is an ancestor of the push's first parent, not
+        # that first parent itself.
+        self.merge(14, lambda: self.write("fourteen.txt", "Fourteen.\n"))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge tree 40 into main (internal-main push 22)", "trees")
+        listed = self.merged_list(self.base)["merged"]
+        self.assertEqual([entry["number"] for entry in listed], [1, 2, 3, 4, 12, 14, 11, 13])
+        self.assertNotIn(back, [entry["commit"] for entry in listed])
+        self.assertEqual(self.merged_list(self.base, pushed)["merged"], listed[:5])
+        # read_merged, which make --merged and verify --merged run, accepts exactly the list the script prints.
+        head = self.git("rev-parse", "HEAD")
+        path = self.merged_file(self.merged_list(self.base))
+        check = subprocess.run([sys.executable, "-c", "import sys; from pathlib import Path; sys.path.insert(0, 'scripts'); "
+                                "import graph_batch as batch; "
+                                f"print(len(batch.read_merged(Path({path!r}), {self.base!r}, {head!r}).merged))"],
+                               cwd=self.root, capture_output=True, text=True)
+        self.assertEqual((check.returncode, check.stdout), (0, "8\n"), check.stderr)
+        # An octopus on a tree's line that merges main back together with another line of trees brings a pull request
+        # main's line does not list: it is still a merge of trees within another, and stops the list.
+        self.git("switch", "-q", "-c", "other-trees", "main")
+        self.git("switch", "-q", "-c", "topic-21")
+        self.write("twenty-one.txt", "Twenty-one.\n")
+        self.commit("Pull request 21")
+        self.git("switch", "-q", "other-trees")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #21 from someone/topic-21", "topic-21")
+        self.git("switch", "-q", "main")
+        self.merge(23, lambda: self.write("twenty-three.txt", "Twenty-three.\n"))
+        pushed_23 = self.git("rev-parse", "main")
+        for order, extra in (("main first", ["main", "other-trees"]), ("main last", ["other-trees", "main"])):
+            with self.subTest(octopus=order):
+                self.git("switch", "-q", "-C", "main", pushed_23)
+                self.git("switch", "-q", "-C", "octopus-trees", "main")
+                self.git("switch", "-q", "-C", "topic-22")
+                self.write("twenty-two.txt", f"Twenty-two, {order}.\n")
+                self.commit("Pull request 22")
+                self.git("switch", "-q", "octopus-trees")
+                self.git("merge", "-q", "--no-ff", "-m", "Merge pull request #22 from someone/topic-22", "topic-22")
+                # Main moves on after the tree branched, so the octopus keeps main as a parent of its own.
+                self.git("switch", "-q", "main")
+                self.merge(24 if order == "main first" else 25,
+                           lambda: self.write("twenty-four.txt", f"Twenty-four, {order}.\n"))
+                self.git("switch", "-q", "octopus-trees")
+                self.git("merge", "-q", "--no-ff", "-m", "Merge main and tree 41b into tree-41", *extra)
+                octopus = self.git("rev-parse", "HEAD")
+                self.assertEqual(self.git("rev-list", "--parents", "-n", "1", octopus).split()[2:],
+                                 [self.git("rev-parse", name) for name in extra])
+                self.git("switch", "-q", "main")
+                self.git("merge", "-q", "--no-ff", "-m", "Merge tree 41 into main (internal-main push 23)",
+                         "octopus-trees")
+                refused = subprocess.run([sys.executable, str(SCRIPTS / "merged_list.py"), self.base, "HEAD"],
+                                         cwd=self.root, capture_output=True, text=True)
+                self.assertEqual(refused.returncode, 1, refused.stdout)
+                self.assertIn(f"{octopus} (`Merge main and tree 41b into tree-41`) merges trees on the line of trees",
+                              refused.stderr)
 
     def test_a_merged_pr_list_that_drops_or_bends_a_merge_is_refused(self) -> None:
         # The list is git's own entries: make and verify refuse one that leaves out, renumbers or moves a merge queue's

@@ -1,11 +1,6 @@
 # Authenticated encryption
 
-A symmetric cipher provides *authenticated encryption* if it is CPA secure and has ciphertext integrity: no efficient adversary with an encryption oracle outputs, with non-negligible probability, a ciphertext not returned by the oracle that decrypts to a message (rather than to a rejection). *One-time* authenticated encryption allows a single encryption query in both games.
-
-## Depends on
-
-- [CPA indistinguishability experiment](../../security-games/generic-security-games/cpa-game.md)
-- [Ciphertext integrity](../../security-games/generic-security-games/ctxt-game.md)
+A symmetric cipher provides *authenticated encryption* if it is CPA secure and has ciphertext integrity: no efficient adversary with an encryption oracle outputs, with non-negligible probability, a ciphertext not returned by the oracle that decrypts to a message (rather than to a rejection). *One-time* authenticated encryption restricts both games: in the CPA game the challenge ciphertext is the only encryption the adversary obtains (it makes no encryption-oracle queries in either stage), and in the ciphertext-integrity game the adversary makes at most one encryption query.
 
 ## Sources
 
