@@ -23,11 +23,13 @@ import Mathlib.Tactic.Positivity
 
 With additive valuations, a maximum Nash welfare allocation can be trimmed into a partial
 allocation that is EFX and Pareto optimal among the allocations of the goods it keeps, losing at
-most a factor `2 ^ (1 - 1 / n)` of Nash welfare (`exists_isEFX_subset_nashWelfare`).
+most a factor `2 ^ (1 - 1 / n)` of Nash welfare (`exists_isEFX_subset_nashWelfare`), and this
+factor cannot be improved (`exists_isEFX_nashWelfare_le`).
 
 ## Main results
 
 * `exists_isEFX_subset_nashWelfare`: EFX with high Nash welfare by donating items.
+* `exists_isEFX_nashWelfare_le`: the factor `2 ^ (1 - 1/n)` cannot be improved.
 
 ## Implementation notes
 
@@ -61,11 +63,19 @@ Pareto improvement of `X` unless every agent holds its own bundle
 bundle. When some agent has value `0` at `X`, every allocation has Nash welfare `0`, and the empty
 partial allocation works.
 
+The lower bound uses the source's instance: `n - 1` large goods worth `1` to everyone, one good
+worth `1 - ε` to each agent, and small goods. In an EFX partial allocation some agent gets no large
+good, and its value is below `1`; so an agent with a large good holds nothing else, and every agent
+has value at most `1`. The allocation of the source's proof has Nash welfare at least
+`2 ^ (1 - 1/n) (1 - ε)`, since `(2 - ε) ^ (n - 1) (1 - ε) ≥ 2 ^ (n - 1) (1 - ε) ^ n`; the source's
+step at this point uses a reversed Bernoulli inequality.
+
 ## References
 
 * I. Caragiannis, N. Gravin and X. Huang, *Envy-freeness up to any item with high Nash welfare:
   the virtue of donating items*, EC 2019; numbering of arXiv:1902.04319v1 (the version read),
-  <https://arxiv.org/abs/1902.04319>: §4, Algorithm 1, Lemmas 1 and 2, Claim 6 and Theorem 2.
+  <https://arxiv.org/abs/1902.04319>: §3, Theorem 1; §4, Algorithm 1, Lemmas 1 and 2, Claim 6
+  and Theorem 2.
 -/
 
 @[expose] public section
@@ -1012,5 +1022,255 @@ theorem exists_isEFX_subset_nashWelfare [Nonempty ι] (v : ι → γ → ℝ) (h
     · rw [nashWelfare_eq_zero hv hX hpos B, Real.zero_rpow (inv_ne_zero (by exact_mod_cast hn.ne'))]
       exact mul_nonneg (by positivity) (Real.rpow_nonneg (prod_nonneg fun a _ =>
         bundleValue_nonneg hv a _) _)
+
+/-! ### The lower bound -/
+
+section LowerBound
+
+-- The instance of the source's Theorem 1, with the goods numbered from `0`: every agent values
+-- each of the `n - 1` large goods `g < n - 1` at `1`, agent `i` values the good `2n - 2 - i` at
+-- `1 - ε`, and every other good at `ε / (2n)`.
+private noncomputable def lb (n : ℕ) (ε : ℝ) (i : Fin n) (g : Fin (2 * n - 1)) : ℝ :=
+  if (g : ℕ) < n - 1 then 1 else if (g : ℕ) = 2 * n - 2 - i then 1 - ε else ε / (2 * n)
+
+private theorem lb_nonneg {n : ℕ} {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) (i : Fin n)
+    (g : Fin (2 * n - 1)) : 0 ≤ lb n ε i g := by
+  unfold lb
+  split_ifs
+  · norm_num
+  · linarith
+  · positivity
+
+-- The allocation of the source's proof: agent `i < n - 1` gets the goods `i` and `2n - 2 - i`, and
+-- agent `n - 1` gets the good `n - 1`.
+private def lbAlloc (n : ℕ) : Fin (2 * n - 1) → Fin n := fun g =>
+  if h : (g : ℕ) < n - 1 then ⟨g, by omega⟩ else ⟨2 * n - 2 - g, by omega⟩
+
+-- The value of the goods that are not large, for any agent, is less than `1`.
+private theorem lb_small {n : ℕ} (hn : 0 < n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) (a : Fin n)
+    {T : Finset (Fin (2 * n - 1))} (hT : ∀ g ∈ T, ¬ (g : ℕ) < n - 1) :
+    bundleValue (lb n ε) a T < 1 := by
+  classical
+  set S0 : Finset (Fin (2 * n - 1)) := univ.filter fun g => ¬ (g : ℕ) < n - 1
+  have hTS : T ⊆ S0 := fun g hg => mem_filter.2 ⟨mem_univ _, hT g hg⟩
+  have hcard : S0.card = n := by
+    have h1 := Fin.card_filter_val_lt (n := 2 * n - 1) (m := n - 1)
+    have h2 := card_filter_add_card_filter_not (s := (univ : Finset (Fin (2 * n - 1))))
+      (fun g : Fin (2 * n - 1) => (g : ℕ) < n - 1)
+    rw [card_univ, Fintype.card_fin] at h2
+    change ({i : Fin (2 * n - 1) | (i : ℕ) < n - 1} : Finset _).card + S0.card = 2 * n - 1 at h2
+    rw [h1] at h2
+    have : min (2 * n - 1) (n - 1) = n - 1 := by omega
+    omega
+  set sp : Fin (2 * n - 1) := ⟨2 * n - 2 - a, by omega⟩
+  have hsp : sp ∈ S0 := mem_filter.2 ⟨mem_univ _, by simp only [sp]; omega⟩
+  have hterm : ∀ g ∈ S0, lb n ε a g = ε / (2 * n) + if sp = g then 1 - ε - ε / (2 * n) else 0 := by
+    intro g hg
+    have hg' := (mem_filter.1 hg).2
+    simp only [lb, hg', ↓reduceIte]
+    by_cases hgs : sp = g
+    · subst hgs
+      simp only [sp, ↓reduceIte]
+      ring
+    · have : (g : ℕ) ≠ 2 * n - 2 - a := fun h => hgs (Fin.ext (by simp [sp, h]))
+      simp only [this, hgs, ↓reduceIte, add_zero]
+  have hsum : bundleValue (lb n ε) a S0 = 1 - ε / 2 - ε / (2 * n) := by
+    rw [bundleValue, sum_congr rfl hterm, sum_add_distrib, sum_const, hcard, nsmul_eq_mul]
+    simp only [sum_ite_eq, hsp, ↓reduceIte]
+    have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+    field_simp
+    ring
+  have hpos : 0 < ε / (2 * n) := by positivity
+  calc bundleValue (lb n ε) a T ≤ bundleValue (lb n ε) a S0 :=
+        monotone_bundleValue a (fun g => lb_nonneg hε hε1 a g) hTS
+    _ = 1 - ε / 2 - ε / (2 * n) := hsum
+    _ < 1 := by linarith
+
+-- In the instance, every agent has value at most `1` in every EFX partial allocation.
+private theorem lb_le_one {n : ℕ} (hn : 0 < n) {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1)
+    (Z : PartialEFXAllocation.PartialAllocation (Fin n) (Fin (2 * n - 1)))
+    (hZ : (PartialEFXAllocation.partialEFXPredicate
+      (additiveProfile (lb n ε) (lb_nonneg hε hε1)) Z).val) (i : Fin n) :
+    bundleValue (lb n ε) i (Z.val i) ≤ 1 := by
+  classical
+  have hefx : ∀ a b, ∀ g ∈ Z.val b,
+      bundleValue (lb n ε) a ((Z.val b).erase g) ≤ bundleValue (lb n ε) a (Z.val a) :=
+    fun a b g hg => Subtype.mk_le_mk.1
+      ((PartialEFXAllocation.partialEFXPredicate _ _).property.1 hZ a b g hg)
+  -- Some agent gets no large good.
+  obtain ⟨j, hj⟩ : ∃ j, ∀ g ∈ Z.val j, ¬ (g : ℕ) < n - 1 := by
+    by_contra h
+    push Not at h
+    choose c hc using h
+    let c' : Fin n → Fin (n - 1) := fun j => ⟨c j, (hc j).2⟩
+    have hinj : Function.Injective c' := fun j j' h => by
+      have hcc : c j = c j' := Fin.ext (by simpa [c'] using congrArg Fin.val h)
+      by_contra hne
+      exact Finset.disjoint_left.1 (Z.property hne) (hc j).1 (hcc ▸ (hc j').1)
+    have := Fintype.card_le_of_injective c' hinj
+    simp only [Fintype.card_fin] at this
+    omega
+  have hjval := lb_small hn hε hε1 j hj
+  by_cases hlarge : ∃ g ∈ Z.val i, (g : ℕ) < n - 1
+  · obtain ⟨g, hg, hgl⟩ := hlarge
+    -- An agent with a large good holds nothing else.
+    have hsingle : Z.val i = {g} := by
+      refine eq_singleton_iff_unique_mem.2 ⟨hg, fun g' hg' => ?_⟩
+      by_contra hne
+      have h1 := hefx j i g' hg'
+      have h2 : lb n ε j g ≤ bundleValue (lb n ε) j ((Z.val i).erase g') :=
+        single_le_sum (fun x _ => lb_nonneg hε hε1 j x)
+          (mem_erase.2 ⟨fun h => hne h.symm, hg⟩)
+      have h3 : lb n ε j g = 1 := by simp [lb, hgl]
+      linarith
+    rw [hsingle, bundleValue, sum_singleton]
+    simp [lb, hgl]
+  · push Not at hlarge
+    exact (lb_small hn hε hε1 i fun g hg => not_lt.2 (hlarge g hg)).le
+
+-- In the instance, the allocation of the source's proof has value at least `2 (1 - ε)` for every
+-- agent but `n - 1`, and `1 - ε` for agent `n - 1`.
+private theorem lb_value {n : ℕ} {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) (i : Fin n) :
+    (if (i : ℕ) < n - 1 then (2 : ℝ) else 1) * (1 - ε) ≤ value (lb n ε) (lbAlloc n) i := by
+  classical
+  have hv := lb_nonneg hε hε1 i
+  rw [value]
+  by_cases hi : (i : ℕ) < n - 1
+  · set a : Fin (2 * n - 1) := ⟨i, by omega⟩
+    set b : Fin (2 * n - 1) := ⟨2 * n - 2 - i, by omega⟩
+    have hab : a ≠ b := fun h => by
+      have := congrArg Fin.val h
+      simp only [a, b] at this
+      omega
+    have ha : a ∈ bundle (lbAlloc n) i := by
+      refine mem_filter.2 ⟨mem_univ _, ?_⟩
+      have : ((a : Fin (2 * n - 1)) : ℕ) < n - 1 := hi
+      simp only [lbAlloc, this, ↓reduceDIte]
+      rfl
+    have hb : b ∈ bundle (lbAlloc n) i := by
+      refine mem_filter.2 ⟨mem_univ _, ?_⟩
+      have : ¬ ((b : Fin (2 * n - 1)) : ℕ) < n - 1 := by simp only [b]; omega
+      simp only [lbAlloc, this, ↓reduceDIte]
+      exact Fin.ext (by simp only [b]; omega)
+    have hsub : {a, b} ⊆ bundle (lbAlloc n) i := by
+      intro x hx
+      rcases mem_insert.1 hx with rfl | hx
+      · exact ha
+      · rw [mem_singleton.1 hx]
+        exact hb
+    have hle := sum_le_sum_of_subset_of_nonneg hsub fun x _ _ => hv x
+    rw [sum_pair hab] at hle
+    have hva : lb n ε i a = 1 := by simp [lb, a, hi]
+    have hvb : lb n ε i b = 1 - ε := by
+      have h1 : ¬ (2 * n - 2 - (i : ℕ)) < n - 1 := by omega
+      simp [lb, b, h1]
+    simp only [hi, ↓reduceIte]
+    change _ ≤ bundleValue (lb n ε) i (bundle (lbAlloc n) i)
+    rw [bundleValue]
+    linarith
+  · set c : Fin (2 * n - 1) := ⟨n - 1, by omega⟩
+    have hin : i.val = n - 1 := by omega
+    have hc : c ∈ bundle (lbAlloc n) i := by
+      refine mem_filter.2 ⟨mem_univ _, ?_⟩
+      have : ¬ ((c : Fin (2 * n - 1)) : ℕ) < n - 1 := by simp only [c]; omega
+      simp only [lbAlloc, this, ↓reduceDIte]
+      exact Fin.ext (by simp only [c]; omega)
+    have hle := single_le_sum (fun x _ => hv x) hc
+    have hvc : lb n ε i c = 1 - ε := by
+      have h2 : n - 1 = 2 * n - 2 - (i : ℕ) := by omega
+      simp [lb, c, h2]
+    simp only [hi, ↓reduceIte, one_mul]
+    change _ ≤ bundleValue (lb n ε) i (bundle (lbAlloc n) i)
+    rw [bundleValue]
+    linarith
+
+/-- **The factor `2 ^ (1 - 1/n)` cannot be improved.** For every number $n \ge 1$ of agents and
+every $\varepsilon > 0$ there are additive valuations $v_i(S) = \sum_{g \in S} v_i(g)$ of $2n - 1$
+goods with $v_i(g) \ge 0$ and an allocation $B$ of all the goods such that every partial EFX
+allocation $Z$, one of some of the goods, satisfies
+$(2^{1 - 1/n} - 2\varepsilon) \cdot \mathrm{NW}(Z) \le \mathrm{NW}(B)$, where
+$\mathrm{NW}(Z) = \bigl(\prod_i v_i(Z_i)\bigr)^{1/n}$. In particular
+$(2^{1 - 1/n} - 2\varepsilon) \cdot \mathrm{NW}(Z) \le \mathrm{opt}(M)$, the maximum Nash welfare.
+
+Here EFX is `partialEFXPredicate` for the valuation profile of the additive valuations.
+
+Source's version: Caragiannis, Gravin and Huang state this for positive valuations, with the
+instance and the allocation used here.
+
+Source: I. Caragiannis, N. Gravin and X. Huang, *Envy-freeness up to any item with high Nash
+welfare: the virtue of donating items*, Proceedings of the 2019 ACM Conference on Economics and
+Computation (EC 2019); numbering of arXiv:1902.04319v1 (the version read),
+<https://arxiv.org/abs/1902.04319>: §3, Theorem 1 (p. 6). -/
+theorem exists_isEFX_nashWelfare_le (n : ℕ) (hn : 0 < n) (ε : ℝ) (hε : 0 < ε) :
+    ∃ (v : Fin n → Fin (2 * n - 1) → ℝ) (hv : ∀ i g, 0 ≤ v i g) (B : Fin (2 * n - 1) → Fin n),
+      ∀ Z : PartialEFXAllocation.PartialAllocation (Fin n) (Fin (2 * n - 1)),
+        (PartialEFXAllocation.partialEFXPredicate (additiveProfile v hv) Z).val →
+        (2 ^ (1 - (n : ℝ)⁻¹) - 2 * ε) * (∏ i, bundleValue v i (Z.val i)) ^ ((n : ℝ)⁻¹) ≤
+          nashWelfare v B ^ ((n : ℝ)⁻¹) := by
+  classical
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hinv : (0 : ℝ) ≤ (n : ℝ)⁻¹ := inv_nonneg.2 hn'.le
+  have htwo : (2 : ℝ) ^ (1 - (n : ℝ)⁻¹) ≤ 2 := by
+    calc (2 : ℝ) ^ (1 - (n : ℝ)⁻¹) ≤ 2 ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
+      _ = 2 := Real.rpow_one 2
+  by_cases hε1 : ε < 1
+  · refine ⟨lb n ε, lb_nonneg hε hε1, lbAlloc n, fun Z hZ => ?_⟩
+    have hprod : ∏ i, bundleValue (lb n ε) i (Z.val i) ≤ 1 :=
+      prod_le_one₀ (fun i _ => sum_nonneg fun g _ => lb_nonneg hε hε1 i g)
+        fun i _ => lb_le_one hn hε hε1 Z hZ i
+    have hprod0 : 0 ≤ ∏ i, bundleValue (lb n ε) i (Z.val i) :=
+      prod_nonneg fun i _ => sum_nonneg fun g _ => lb_nonneg hε hε1 i g
+    have hNWZ : (∏ i, bundleValue (lb n ε) i (Z.val i)) ^ ((n : ℝ)⁻¹) ≤ 1 :=
+      Real.rpow_le_one hprod0 hprod hinv
+    have hNWZ0 : 0 ≤ (∏ i, bundleValue (lb n ε) i (Z.val i)) ^ ((n : ℝ)⁻¹) :=
+      Real.rpow_nonneg hprod0 _
+    -- The allocation `B` has Nash welfare at least `2 ^ (1 - 1/n) (1 - ε)`.
+    have hB : (2 : ℝ) ^ (n - 1) * (1 - ε) ^ n ≤ nashWelfare (lb n ε) (lbAlloc n) := by
+      have h1 : ∏ i : Fin n, (if (i : ℕ) < n - 1 then (2 : ℝ) else 1) * (1 - ε) =
+          (2 : ℝ) ^ (n - 1) * (1 - ε) ^ n := by
+        rw [prod_mul_distrib, prod_const, card_univ, Fintype.card_fin, prod_ite, prod_const,
+          prod_const_one, mul_one]
+        congr 2
+        rw [Fin.card_filter_val_lt]
+        omega
+      rw [← h1, nashWelfare]
+      exact prod_le_prod₀ (fun i _ => by split_ifs <;> nlinarith) fun i _ => lb_value hε hε1 i
+    have hB' : (2 : ℝ) ^ (1 - (n : ℝ)⁻¹) * (1 - ε) ≤
+        nashWelfare (lb n ε) (lbAlloc n) ^ ((n : ℝ)⁻¹) := by
+      have h0 : 0 ≤ (2 : ℝ) ^ (n - 1) * (1 - ε) ^ n := by
+        have : 0 ≤ 1 - ε := by linarith
+        positivity
+      calc (2 : ℝ) ^ (1 - (n : ℝ)⁻¹) * (1 - ε)
+          = ((2 : ℝ) ^ (n - 1) * (1 - ε) ^ n) ^ ((n : ℝ)⁻¹) := by
+            rw [Real.mul_rpow (by positivity) (pow_nonneg (by linarith) n),
+              Real.pow_rpow_inv_natCast (by linarith) (by omega), ← Real.rpow_natCast,
+              ← Real.rpow_mul (by norm_num), Nat.cast_sub (by omega), Nat.cast_one]
+            congr 2
+            field_simp
+        _ ≤ nashWelfare (lb n ε) (lbAlloc n) ^ ((n : ℝ)⁻¹) := Real.rpow_le_rpow h0 hB hinv
+    by_cases hcoef : 0 ≤ 2 ^ (1 - (n : ℝ)⁻¹) - 2 * ε
+    · calc (2 ^ (1 - (n : ℝ)⁻¹) - 2 * ε) * (∏ i, bundleValue (lb n ε) i (Z.val i)) ^ ((n : ℝ)⁻¹)
+          ≤ (2 ^ (1 - (n : ℝ)⁻¹) - 2 * ε) * 1 := mul_le_mul_of_nonneg_left hNWZ hcoef
+        _ ≤ (2 : ℝ) ^ (1 - (n : ℝ)⁻¹) * (1 - ε) := by nlinarith
+        _ ≤ _ := hB'
+    · push Not at hcoef
+      have : 0 ≤ nashWelfare (lb n ε) (lbAlloc n) ^ ((n : ℝ)⁻¹) :=
+        (mul_nonneg (by positivity) (by linarith)).trans hB'
+      nlinarith
+  · -- For `ε ≥ 1` the factor is not positive, and any instance works.
+    push Not at hε1
+    refine ⟨lb n (1 / 2), lb_nonneg (by norm_num) (by norm_num), lbAlloc n, fun Z _ => ?_⟩
+    have hv : ∀ i g, 0 ≤ lb n (1 / 2) i g := lb_nonneg (by norm_num) (by norm_num)
+    have h0 : 0 ≤ (∏ i, bundleValue (lb n (1 / 2)) i (Z.val i)) ^ ((n : ℝ)⁻¹) :=
+      Real.rpow_nonneg (prod_nonneg fun i _ => sum_nonneg fun g _ => hv i g) _
+    have hval0 : ∀ i, 0 ≤ value (lb n (1 / 2)) (lbAlloc n) i := fun i => by
+      unfold value bundleValue
+      exact sum_nonneg fun g _ => hv i g
+    have h1 : 0 ≤ nashWelfare (lb n (1 / 2)) (lbAlloc n) ^ ((n : ℝ)⁻¹) :=
+      Real.rpow_nonneg (prod_nonneg fun i _ => hval0 i) _
+    nlinarith
+
+end LowerBound
 
 end MathlibExt.GameTheory.FairDivision.EFXDonatingNashWelfare
