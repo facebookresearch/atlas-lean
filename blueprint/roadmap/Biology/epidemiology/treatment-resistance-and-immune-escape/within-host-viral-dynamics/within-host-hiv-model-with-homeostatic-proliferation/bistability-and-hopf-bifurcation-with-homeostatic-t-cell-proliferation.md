@@ -46,7 +46,7 @@ At equilibrium $I=V$ and $TV=I$, so $T=1$ whenever $V\neq0$, and substituting in
 
 ## Proof depends on
 
-- [Hurwitz criterion for $2 \times 2$ real matrices](../../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/hurwitz-criterion-for-two-by-two-matrices.md)
+- [Hurwitz criterion for $2 \times 2$ real matrices](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md)
 - [Routh–Hurwitz criterion for cubic polynomials](../../../../../Analysis/control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
 
 ## Sources
