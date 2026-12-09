@@ -24,7 +24,7 @@ where the twisting curvature endomorphism is given in any local orthonormal fram
 
 - [Atiyah–Singer spin Dirac operator and twisted Dirac operators](atiyah-singer-dirac-operator.md)
 - [Generalized Bochner–Weitzenböck identity for Dirac bundles](generalized-bochner-weitzenbock-for-dirac-bundles.md)
-- [Scalar curvature](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/scalar-curvature.md)
+- [Scalar curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/scalar-curvature.md)
 
 ## Proof depends on
 

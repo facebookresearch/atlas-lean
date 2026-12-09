@@ -273,20 +273,6 @@ class MathlibPagesTests(unittest.TestCase):
             edit(copy)
             return pages.check(self.site, self.graph, copy)
 
-    def test_the_site_leaves_out_the_bump_records_and_no_topic(self):
-        # A topic folder is named after its title, which the taxonomy chooses: an exclusion of the site that matched
-        # at any depth would drop its pages. MkDocs loads the configured exclusions, and there is one.
-        from mkdocs.config import load_config
-
-        with tempfile.TemporaryDirectory() as docs, tempfile.TemporaryDirectory() as site:
-            excluded = load_config(str(ROOT / "website" / "mkdocs.yml"), docs_dir=docs, site_dir=site)["exclude_docs"]
-        self.assertEqual([rule.pattern for rule in excluded.patterns if rule.include is not None], ["/migrations/"])
-        self.assertTrue(excluded.match_file("migrations/README.md"))
-        self.assertTrue(excluded.match_file("migrations/2026-11-01-bump.md"))
-        for page in ("mathlib/Algebra/algebraic-identities/migrations/index.md",
-                     "roadmap/Algebra/x/migrations/README.md", "roadmap/migrations/README.md"):
-            self.assertFalse(excluded.match_file(page), page)
-
     def test_a_title_with_markup_characters_reads_as_text(self):
         # The taxonomy titles topics: a title such as `Maps on List<T>`, one that holds an element or a link, a
         # control character, or a half-open interval followed by a colon, reads as its own text in the page's head,

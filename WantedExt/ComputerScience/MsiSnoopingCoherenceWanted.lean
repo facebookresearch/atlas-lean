@@ -244,12 +244,11 @@ holders supply their resulting cached data. Global scan correctness is a
 conclusion, not a condition on local execution. All caches initially are Invalid
 and empty, with memory containing `initial`.
 
-Source: D. J. Sorin, M. D. Hill and D. A. Wood, *A Primer on Memory Consistency
-and Cache Coherence*, Synthesis Lectures on Computer Architecture, Morgan &
-Claypool, 2011: §7.1 (snooping relies on a total order of coherence requests)
-and §7.2 (the baseline MSI snooping protocol, Figure 7.2 with its transitions,
-and the simple system model with atomic requests and atomic transactions of
-§7.2.2). The assertion concerns logical boundaries and hits; physical-time
+Source: V. Nagarajan, D. J. Sorin, M. D. Hill and D. A. Wood, *A Primer on Memory
+Consistency and Cache Coherence*, 2nd ed., Morgan & Claypool, 2020,
+https://doi.org/10.2200/S00962ED2V01Y201910CAC049: §2.4 (pp. 12–15), §7.1
+(pp. 108–110, Tables 7.3–7.4), §7.2.1 (Figures 7.1–7.2, p. 112) and §7.2.2
+(Tables 7.5–7.6, pp. 113–117). The assertion concerns logical boundaries and hits; physical-time
 transient copies are outside this stable-state model. -/
 public theorem_wanted msi_snooping_maintains_coherence
     {n : ℕ} {Value : Type*} (t : MsiTrace n Value) (initial : Value)

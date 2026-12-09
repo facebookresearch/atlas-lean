@@ -2,6 +2,8 @@
 
 Coefficient estimates from contour integrals near saddles, with admissibility conditions specifying when the local approximation controls the integral.
 
+- [Univariate coefficient estimates](univariate-coefficient-estimates/README.md)
+
 ## Related topics
 
 - [Hayman admissibility](../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/README.md)

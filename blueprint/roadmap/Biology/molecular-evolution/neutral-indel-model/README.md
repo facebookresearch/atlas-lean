@@ -9,3 +9,7 @@ Detecting functional DNA by its depletion of insertions and deletions relative t
 - [Ungapped Mass](ungapped-mass.md)
 - [Weighted Excess](weighted-excess.md)
 - [Intergap Excess](intergap-excess.md)
+- [Neutral Distance](neutral-distance.md)
+- [Allocated Overhang](allocated-overhang.md)
+- [Excess Count](excess-count.md)
+- [Purified Mass](purified-mass.md)

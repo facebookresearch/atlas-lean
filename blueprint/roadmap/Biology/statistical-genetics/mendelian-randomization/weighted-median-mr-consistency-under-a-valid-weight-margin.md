@@ -19,12 +19,6 @@ estimator. Bowden et al. (2016), Web Appendix 1, already distinguish the empiric
 mid-point interpolated one, give a counterexample to consistency under a valid-weight majority alone for the
 latter, and give a guarantee when no variant carries more than 10% of the weight and at least 55% of it is valid.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Weighted median Mendelian randomization estimator](weighted-median-mr-estimator.md)
-
 ## Sources
 
 - J. Bowden, G. Davey Smith, P. C. Haycock, and S. Burgess, "Consistent Estimation in Mendelian Randomization with Some Invalid Instruments Using a Weighted Median Estimator", Genetic Epidemiology 40 (2016), 304–314, <https://doi.org/10.1002/gepi.21965> (PMC4849733). Web Appendix 1 (empirical versus mid-point interpolated median, a counterexample to majority-only consistency for the latter, and the guarantee under a 10% maximum weight with 55% valid weight); the source does not state the margin above in this general form.

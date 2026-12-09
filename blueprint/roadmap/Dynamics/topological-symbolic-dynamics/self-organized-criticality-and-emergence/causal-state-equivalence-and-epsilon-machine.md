@@ -1,6 +1,6 @@
 # Causal-state equivalence and epsilon-machine representation
 
-For a stationary finite-alphabet process $(S_t)_{t \in \mathbb{Z}}$, two past histories are **causally equivalent** if they induce the same conditional distribution over future trajectories. Their equivalence classes form the **causal states** $\mathcal{S}$, whose symbol-labeled transitions define the unifilar **$\varepsilon$-machine**.
+For an alphabet $S$, a measurable space, and a kernel $\kappa$ sending each past $p : \{i < 0\} \to S$ to a measure $\kappa_p$ on futures $\{i \ge 0\} \to S$, two pasts $p, p'$ are **causally equivalent** when $\kappa_p = \kappa_{p'}$, and the equivalence classes are the **causal states**. The $\varepsilon$-**machine** of $\kappa$ on the causal states gives the symbol $a$ at the state $[p]$ the emission probability $\kappa_p\{f : f_0 = a\}$. When that probability is nonzero, the machine moves on $a$ to the state of a chosen representative past of $[p]$ extended by $a$; when it is zero, it has no $a$-transition. For a finite kernel compatible with past extension, that state is $[p \cdot a]$ ([transitions on symbols of positive probability](epsilon-machine-step-of-prob-ne-zero.md)).
 
 ## Definition
 
@@ -27,14 +27,6 @@ Let $(S_t)_{t \in \mathbb{Z}}$ be a stationary stochastic process with values in
     $$
 
 Compare [strong lumpability](../../../Probability/markov-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md) for finite-state Markov coarse-grainings.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 
