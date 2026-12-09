@@ -22,7 +22,9 @@ all realizations, every comparison in the prefix must also be an ascent. Reversa
 ascents and descents.
 
 Source: Cruz et al., *On Some Discrete Statistics of Parking Functions*, Journal of Integer
-Sequences 27 (2024), Article 24.8.6, Theorem 52.
+Sequences 27 (2024), Article 24.8.6, Theorem 52, for parking functions of length $n \ge 1$.
+The case $n = 0$ is derived here: the empty comparison word is realized by the unique empty
+parking function.
 https://cs.uwaterloo.ca/journals/JIS/VOL27/Harris/harris13.pdf
 -/
 
@@ -305,7 +307,8 @@ $A$'s followed by $T$'s or of $T$'s followed by $D$'s (either block may be empty
 Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
 Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
 Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 52
-(`jis-2024-24.8.6-thm-52`). -/
+(`jis-2024-24.8.6-thm-52`), for $n \ge 1$. The case $n = 0$, in which the empty comparison
+word encodes the unique empty parking function, is derived here. -/
 public theorem unique_parkingFunction_statEnc_iff (n : ℕ)
     (w : Fin (n - 1) → Ordering) :
     (∃! f : Fin n → Fin n, IsParkingFunction n f ∧ statEnc n f = w) ↔

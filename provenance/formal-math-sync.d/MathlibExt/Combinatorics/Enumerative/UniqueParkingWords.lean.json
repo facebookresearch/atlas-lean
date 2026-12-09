@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/UniqueParkingWords.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "db24f7af461d72f54ce3ab038f477054ebf8779af52c5afe675e1d2b9c824e99", "rationale": "Characterize the comparison words that determine exactly one parking function. Use the named parking-function extensions for unchanged and shifted preferences."}
+    {"path": "MathlibExt/Combinatorics/Enumerative/UniqueParkingWords.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6523708478e902cfe660445df56ac5f1a0a1ce7edd00e89411ab0d125bcaa531", "rationale": "Characterize the comparison words that determine exactly one parking function. Use the named parking-function extensions for unchanged and shifted preferences. Credit Theorem 52 for positive lengths and distinguish the length-zero case derived here."}
   ]
 }
