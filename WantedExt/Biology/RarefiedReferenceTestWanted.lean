@@ -62,14 +62,16 @@ rows of probability law `μ` with measurable cell masses, original depth and tra
 row, sample its multinomial counts independently. Assume `IsReference` (Definition 2.1), and
 `JointNull`: the full augmented composition is independent of the tuple of trait, depth and
 augmented mass. Let `0 ≤ α ≤ 1` and suppose the rule is measurable in the traits at each
-response and `OrbitCalibrated` at `α` on every permutation orbit at fixed traits. For any
-total vector `t` with positive minimum and measurable trait event `B`, the joint probability
-of rejection, totals `t` and traits in `B` is at most `α` times the probability of totals `t`
-and traits in `B`.
+response and `OrbitCalibrated` at `α` on every permutation orbit at fixed traits. Fix a total
+vector `t` with positive minimum and a measurable trait event `B`. On the stratum with totals
+`t`, independently subsample each row's target-plus-reference reads uniformly without replacement
+to the smallest total in `t`, as in `testProbability`. Let `z` be the resulting target counts and
+`labels` the trait vector. The joint probability that the totals equal `t`, `labels ∈ B`, and
+`reject z labels = true` is at most `α` times the probability of totals `t` and traits in `B`.
 
-Source: Proposition 1 of Brill, Amir and Heller (arXiv v5), with the joint-independence
-hypothesis used in Appendix A in place of (2.2). The display makes the strata and the class
-of calibrated rules explicit; the source does not state this stratum-wise inequality verbatim. -/
+Source: Proposition 1 of Brill, Amir and Heller (arXiv:1904.08937v5, §3.1), stated there under
+(2.2) alone. The source does not prove this stratum-wise inequality, which (2.2) alone does not
+imply. -/
 theorem_wanted rarefiedReferenceTest_level {I C Ω T : Type*} [Fintype I] [DecidableEq I]
     [Nonempty I] [Fintype C] [DecidableEq C] [MeasurableSpace Ω] [MeasurableSpace T]
     (c : Contrast C) (μ : Measure Ω) [IsProbabilityMeasure μ]

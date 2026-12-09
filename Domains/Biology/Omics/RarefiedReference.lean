@@ -87,7 +87,9 @@ def Contrast.AugmentedNull [MeasurableSpace Ω] [MeasurableSpace T] (c : Contras
 
 /-- **Joint null for conditioning.** The augmented composition is independent under `μ`
 of the tuple `(trait, original depth, augmented mass)`, not merely of each coordinate.
-Source: joint independence used in Brill, Amir and Heller, Appendix A (arXiv v5). -/
+Source: not in the source; this is the stronger joint-independence hypothesis that the proof of
+Proposition 1 (Brill, Amir and Heller, arXiv:1904.08937v5, Appendix A), which conditions on the
+totals, needs beyond (2.2). -/
 def Contrast.JointNull [MeasurableSpace Ω] [MeasurableSpace T] (c : Contrast C)
     (μ : Measure Ω) (p : Ω → PMF C) (y : Ω → T) (depth : Ω → ℕ) : Prop :=
   IndepFun (fun w ↦ composition c.augmented (p w))
@@ -215,7 +217,8 @@ def Contrast.permutationTest [Nonempty I] (c : Contrast C) (x : I → C → ℕ)
 
 /-- **Orbit calibration.** At every response vector and fixed trait vector, at most
 `α * |Perm(I)|` permutations yield rejection, counting permutations with multiplicity.
-Source: the discrete calibration condition used here, derived for the permutation rule below. -/
+Source: orbit calibration is defined here. Brill, Amir and Heller (arXiv:1904.08937v5, §3.1,
+step 3) ask only for “an appropriate α level test”. -/
 def OrbitCalibrated (reject : (I → ℕ) → (I → T) → Bool) (α : ℝ) : Prop :=
   ∀ (z : I → ℕ) (y : I → T),
     (((univ : Finset (Equiv.Perm I)).filter (fun e : Equiv.Perm I ↦ reject (z ∘ e) y)).card : ℝ) ≤
