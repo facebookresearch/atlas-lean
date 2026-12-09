@@ -164,7 +164,8 @@ S. Bouveret and M. Lemaître, *Characterizing conflicts in fair division of indi
 a scale of criteria*, Autonomous Agents and Multi-Agent Systems 30(2) (2016), 259–290 (numbering
 of the authors' manuscript, the version read), and the choosing sequence of the proof of
 Proposition 8 of U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS fair
-allocations*, WINE 2021 (arXiv:2104.04977v2, the version read), which are stated there for
+allocations*, Web and Internet Economics (WINE 2021), Lecture Notes in Computer Science, Springer,
+2022, 355–372 (numbering of arXiv:2104.04977v2, the version read), which are stated there for
 nonnegative weights, with ties broken arbitrarily, and with no cost. -/
 noncomputable def choosingSequence (v : ι → γ → ℝ) (A' : Fin (Fintype.card γ) → ι) :
     TimeM ℕ (γ → ι) :=
