@@ -21,6 +21,9 @@ Zenkov's counterexample to Kourovka Notebook Problem 12.25 has a `p`-regular orb
 for every prime and no regular orbit. We realize the action on five copies of the
 four-element field over the two-element field. The units act by independent coordinate
 multiplications, and a cyclic group of order five rotates the coordinates.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `KOU-12.25`), CC BY 4.0.
 -/
 
 noncomputable section
@@ -191,11 +194,11 @@ private theorem no_regular_orbit (v : V) : MulAction.stabilizer G v ≠ ⊥ := b
   exact (by decide : ¬ 3 ^ 5 * 5 ≤ 4 ^ 5) hle
 
 /--
-**$p$-regular orbits for every prime do not force a regular orbit.** There exist a finite field $F$,
-a nonzero finite-dimensional vector space $V$ over $F$ and a finite group $G$ acting faithfully on
-$V$ by $F$-linear maps such that the only $G$-invariant subspaces of $V$ are $0$ and $V$ and, for
-every prime $p$, some vector of $V$ has a stabilizer in $G$ of order prime to $p$, but no vector of
-$V$ has trivial stabilizer in $G$.
+**Negation of Kourovka 12.25 on regular orbits from $p$-regular orbits, as a statement.** There
+exist a finite field $F$, a nonzero finite-dimensional vector space $V$ over $F$ and a finite group
+$G$ acting faithfully on $V$ by $F$-linear maps such that the only $G$-invariant subspaces of $V$
+are $0$ and $V$ and, for every prime $p$, some vector of $V$ has a stabilizer in $G$ of order prime
+to $p$, but no vector of $V$ has trivial stabilizer in $G$.
 
 Resolved false: the Kourovka Archive answers 12.25 "No, not always" (V. I. Zenkov). Write
 $\mathbb{Z}_n$ for the cyclic group of order $n$, $A_4$ for the alternating group of degree $4$ and

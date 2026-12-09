@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/PeakGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7f2e86781d522efa8cd751f28eb9f6be54cbd15a75c58b685a8009435b6b2664", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "25a278d395e013b53294aa52d8bc5d16ec60d975a1b0a0d3f8d18e0209e9c745"}
+  ]
+}

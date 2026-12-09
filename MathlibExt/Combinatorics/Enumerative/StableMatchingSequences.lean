@@ -121,13 +121,9 @@ Integer Sequences 27 (2024), Article 24.2.2, Section 2. -/
 def manPrefs (P : PreferenceProfile n) :
     MathlibExt.Combinatorics.Matching.GaleShapley.MPrefs (Fin n) (Fin n) := fun i =>
   { lt := fun a b => manRank P i a < manRank P i b
-    irrefl := fun a => lt_irrefl _
+    irrefl := fun _ => lt_irrefl _
     trans := fun h1 h2 => lt_trans h1 h2
-    total := fun {a b} hab => by
-      rcases lt_trichotomy (manRank P i a) (manRank P i b) with h | h | h
-      · exact Or.inl h
-      · exact absurd ((P.1 i).symm.injective (Fin.ext h)) hab
-      · exact Or.inr h }
+    total := fun hab => lt_or_gt_of_ne (fun h => hab ((P.1 i).symm.injective (Fin.ext h))) }
 
 /-- **Women's preference orders of a profile.** For a preference profile $P$ for $n$ men and $n$
 women, each woman $j$ gets the strict total order on the men in which man $a$ comes before
@@ -138,13 +134,9 @@ Integer Sequences 27 (2024), Article 24.2.2, Section 2. -/
 def womanPrefs (P : PreferenceProfile n) :
     MathlibExt.Combinatorics.Matching.GaleShapley.WPrefs (Fin n) (Fin n) := fun j =>
   { lt := fun a b => womanRank P j a < womanRank P j b
-    irrefl := fun a => lt_irrefl _
+    irrefl := fun _ => lt_irrefl _
     trans := fun h1 h2 => lt_trans h1 h2
-    total := fun {a b} hab => by
-      rcases lt_trichotomy (womanRank P j a) (womanRank P j b) with h | h | h
-      · exact Or.inl h
-      · exact absurd ((P.2 j).symm.injective (Fin.ext h)) hab
-      · exact Or.inr h }
+    total := fun hab => lt_or_gt_of_ne (fun h => hab ((P.2 j).symm.injective (Fin.ext h))) }
 
 /-- **Stable matching.** For a preference profile of $n$ men and $n$ women, a matching $\mu$, in
 which man $i$ marries woman $\mu(i)$, is stable when no man and woman both strictly prefer each

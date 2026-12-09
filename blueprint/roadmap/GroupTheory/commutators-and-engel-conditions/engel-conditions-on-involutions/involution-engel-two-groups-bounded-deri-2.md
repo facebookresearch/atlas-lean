@@ -1,4 +1,4 @@
-# Negative answer to Kourovka Problem 18.57
+# Negation of Kourovka Problem 18.57, as a statement
 
 There is no natural number $d$ such that
 $G^{(d)} = 1$ for every finite group $G$ in which every element has order a power of $2$, which is

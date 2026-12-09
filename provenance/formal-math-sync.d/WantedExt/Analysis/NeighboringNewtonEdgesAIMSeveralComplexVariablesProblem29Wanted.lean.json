@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/NeighboringNewtonEdgesAIMSeveralComplexVariablesProblem29Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e1f9d1d310843a9c349145f1d2a80999bd519160fe89c8730e857ae1122b322d", "rationale": "ATLAS-side docstring edit not in formal-math: the newtonDiagram docstring says that p_{alpha beta gamma delta} is the coefficient of z^alpha zbar^beta w^gamma wbar^delta of a polynomial with complex coefficients (#12038). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "881e73ac5a9c594a2ef3fe01db88269ac4f443d4da124fe840d4723c9829c8ae"}
+  ]
+}

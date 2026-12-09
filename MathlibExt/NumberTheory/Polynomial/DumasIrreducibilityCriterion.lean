@@ -128,6 +128,26 @@ private lemma dumas_minimizer (S : Finset ℕ) (hne : S.Nonempty) (φ : ℕ → 
   · intro j hj hjeq
     exact Finset.min'_le _ _ (Finset.mem_filter.mpr ⟨hj, by omega⟩)
 
+/-- For a polynomial `Q` over `ℚ` with `Q.coeff 0 ≠ 0` and any `φ : ℕ → ℤ`, there is
+an index `j0 ≤ Q.natDegree` with `Q.coeff j0 ≠ 0` such that `φ j0 ≤ φ j` for every
+`j ≤ Q.natDegree` with `Q.coeff j ≠ 0`, and `φ j0 < φ j` for every such `j` with `j < j0`. -/
+private lemma dumas_coeff_minimizer (Q : Polynomial ℚ) (hQ0 : Q.coeff 0 ≠ 0) (φ : ℕ → ℤ) :
+    ∃ j0 ≤ Q.natDegree, Q.coeff j0 ≠ 0 ∧
+      (∀ j : ℕ, Q.coeff j ≠ 0 → j ≤ Q.natDegree → φ j0 ≤ φ j) ∧
+      (∀ j : ℕ, Q.coeff j ≠ 0 → j ≤ Q.natDegree → j < j0 → φ j0 < φ j) := by
+  obtain ⟨j0, hj0mem, hj0min, hj0small⟩ := dumas_minimizer
+    ((Finset.range (Q.natDegree + 1)).filter (fun j => Q.coeff j ≠ 0))
+    ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.succ_pos _), hQ0⟩⟩ φ
+  have hmem : ∀ j : ℕ, Q.coeff j ≠ 0 → j ≤ Q.natDegree →
+      j ∈ (Finset.range (Q.natDegree + 1)).filter (fun j => Q.coeff j ≠ 0) :=
+    fun j hjne hjle => Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hjne⟩
+  rw [Finset.mem_filter, Finset.mem_range] at hj0mem
+  refine ⟨j0, by omega, hj0mem.2, fun j hjne hjle => hj0min j (hmem j hjne hjle), ?_⟩
+  intro j hjne hjle hlt
+  refine lt_of_le_of_ne (hj0min j (hmem j hjne hjle)) (fun heq => ?_)
+  have hle := hj0small j (hmem j hjne hjle) heq.symm
+  omega
+
 /-- **Dumas irreducibility criterion.** Let $p$ be a prime, write $v_p$ for the $p$-adic
 valuation on $\mathbb{Q}$, and let $f = a_0 + a_1 x + \dots + a_n x^n \in \mathbb{Z}[x]$ have
 degree $n \ge 1$, with $a_0 \ne 0$ and $a_n \ne 0$. Suppose that no integer $k > 1$ dividing $n$
@@ -266,90 +286,25 @@ theorem irreducible_of_dumas_padic_criterion
             exact hlm
           rw [hvn_def, ← hcoeff n, hGH, hlc]
           exact padicValRat.mul hGrne hHsne
-        obtain ⟨j0, hj0mem, hj0min, hj0small⟩ := dumas_minimizer
-          ((Finset.range (G.natDegree + 1)).filter (fun j => G.coeff j ≠ 0))
-          ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.succ_pos _), hG0ne⟩⟩
+        obtain ⟨j0, hj0le, hj0ne, hg_le, hg_strict⟩ := dumas_coeff_minimizer G hG0ne
           (fun j => (n : ℤ) * padicValRat p (G.coeff j) - (j : ℤ) * D)
-        obtain ⟨k0, hk0mem, hk0min, hk0small⟩ := dumas_minimizer
-          ((Finset.range (H.natDegree + 1)).filter (fun k => H.coeff k ≠ 0))
-          ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.succ_pos _), hH0ne⟩⟩
+        obtain ⟨k0, hk0le, hk0ne, hh_le, hh_strict⟩ := dumas_coeff_minimizer H hH0ne
           (fun k => (n : ℤ) * padicValRat p (H.coeff k) - (k : ℤ) * D)
-        have hj0le : j0 ≤ G.natDegree := by
-          have hmem := hj0mem
-          rw [Finset.mem_filter, Finset.mem_range] at hmem
-          omega
-        have hj0ne : G.coeff j0 ≠ 0 := by
-          have hmem := hj0mem
-          rw [Finset.mem_filter] at hmem
-          exact hmem.2
-        have hk0le : k0 ≤ H.natDegree := by
-          have hmem := hk0mem
-          rw [Finset.mem_filter, Finset.mem_range] at hmem
-          omega
-        have hk0ne : H.coeff k0 ≠ 0 := by
-          have hmem := hk0mem
-          rw [Finset.mem_filter] at hmem
-          exact hmem.2
         set Vg : ℤ := (n : ℤ) * padicValRat p (G.coeff j0) - (j0 : ℤ) * D with hVg
         set Vh : ℤ := (n : ℤ) * padicValRat p (H.coeff k0) - (k0 : ℤ) * D with hVh
-        have hg_le : ∀ j : ℕ, G.coeff j ≠ 0 → j ≤ G.natDegree →
-            Vg ≤ (n : ℤ) * padicValRat p (G.coeff j) - (j : ℤ) * D := by
-          intro j hjne hjle
-          have hmem : j ∈ (Finset.range (G.natDegree + 1)).filter
-              (fun j => G.coeff j ≠ 0) :=
-            Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hjne⟩
-          exact hj0min j hmem
-        have hh_le : ∀ k : ℕ, H.coeff k ≠ 0 → k ≤ H.natDegree →
-            Vh ≤ (n : ℤ) * padicValRat p (H.coeff k) - (k : ℤ) * D := by
-          intro k hkne hkle
-          have hmem : k ∈ (Finset.range (H.natDegree + 1)).filter
-              (fun k => H.coeff k ≠ 0) :=
-            Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hkne⟩
-          exact hk0min k hmem
-        have hg_small : ∀ j : ℕ, G.coeff j ≠ 0 → j ≤ G.natDegree →
-            (n : ℤ) * padicValRat p (G.coeff j) - (j : ℤ) * D = Vg → j0 ≤ j := by
-          intro j hjne hjle hjeq
-          have hmem : j ∈ (Finset.range (G.natDegree + 1)).filter
-              (fun j => G.coeff j ≠ 0) :=
-            Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hjne⟩
-          apply hj0small j hmem
-          have hjeq2 : (n : ℤ) * padicValRat p (G.coeff j) - (j : ℤ) * D =
-              (n : ℤ) * padicValRat p (G.coeff j0) - (j0 : ℤ) * D := by
-            rw [hVg] at hjeq
-            exact hjeq
-          exact hjeq2
-        have hh_small : ∀ k : ℕ, H.coeff k ≠ 0 → k ≤ H.natDegree →
-            (n : ℤ) * padicValRat p (H.coeff k) - (k : ℤ) * D = Vh → k0 ≤ k := by
-          intro k hkne hkle hkeq
-          have hmem : k ∈ (Finset.range (H.natDegree + 1)).filter
-              (fun k => H.coeff k ≠ 0) :=
-            Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hkne⟩
-          apply hk0small k hmem
-          have hkeq2 : (n : ℤ) * padicValRat p (H.coeff k) - (k : ℤ) * D =
-              (n : ℤ) * padicValRat p (H.coeff k0) - (k0 : ℤ) * D := by
-            rw [hVh] at hkeq
-            exact hkeq
-          exact hkeq2
-        have hg_strict : ∀ j : ℕ, G.coeff j ≠ 0 → j ≤ G.natDegree → j < j0 →
-            Vg < (n : ℤ) * padicValRat p (G.coeff j) - (j : ℤ) * D := by
-          intro j hjne hjle hlt
-          have hle := hg_le j hjne hjle
-          by_contra hc
-          push_neg at hc
-          have heq : (n : ℤ) * padicValRat p (G.coeff j) - (j : ℤ) * D = Vg := by
-            omega
-          have hle2 := hg_small j hjne hjle heq
-          omega
-        have hh_strict : ∀ k : ℕ, H.coeff k ≠ 0 → k ≤ H.natDegree → k < k0 →
-            Vh < (n : ℤ) * padicValRat p (H.coeff k) - (k : ℤ) * D := by
-          intro k hkne hkle hlt
-          have hle := hh_le k hkne hkle
-          by_contra hc
-          push_neg at hc
-          have heq : (n : ℤ) * padicValRat p (H.coeff k) - (k : ℤ) * D = Vh := by
-            omega
-          have hle2 := hh_small k hkne hkle heq
-          omega
+        have hterm : ∀ a b : ℕ, G.coeff a * H.coeff b ≠ 0 →
+            a ≤ G.natDegree ∧ b ≤ H.natDegree ∧ G.coeff a ≠ 0 ∧ H.coeff b ≠ 0 ∧
+              (n : ℤ) * padicValRat p (G.coeff a * H.coeff b) =
+                ((n : ℤ) * padicValRat p (G.coeff a) - (a : ℤ) * D) +
+                  ((n : ℤ) * padicValRat p (H.coeff b) - (b : ℤ) * D) +
+                  ((a + b : ℕ) : ℤ) * D := by
+          intro a b hab
+          obtain ⟨hg, hh⟩ := mul_ne_zero_iff.mp hab
+          refine ⟨Polynomial.le_natDegree_of_ne_zero hg, Polynomial.le_natDegree_of_ne_zero hh,
+            hg, hh, ?_⟩
+          rw [padicValRat.mul hg hh]
+          push_cast
+          ring
         have hlower : ∀ i : ℕ, fq.coeff i ≠ 0 →
             Vg + Vh + (i : ℤ) * D ≤ (n : ℤ) * padicValRat p (fq.coeff i) := by
           intro i hi
@@ -369,32 +324,21 @@ theorem irreducible_of_dumas_padic_criterion
             intro x hx hxne
             show Vg + Vh + (i : ℤ) * D ≤
               (n : ℤ) * padicValRat p (G.coeff x.1 * H.coeff x.2)
-            have hadd : x.1 + x.2 = i :=
-              Finset.HasAntidiagonal.mem_antidiagonal.mp hx
-            have htermne : G.coeff x.1 * H.coeff x.2 ≠ 0 := hxne
-            obtain ⟨hg, hh⟩ := mul_ne_zero_iff.mp htermne
-            have h1 : x.1 ≤ G.natDegree := by
-              by_contra hc
-              push_neg at hc
-              exact hg (Polynomial.coeff_eq_zero_of_natDegree_lt hc)
-            have h2 : x.2 ≤ H.natDegree := by
-              by_contra hc
-              push_neg at hc
-              exact hh (Polynomial.coeff_eq_zero_of_natDegree_lt hc)
+            obtain ⟨h1, h2, hg, hh, hvalx⟩ := hterm x.1 x.2 hxne
+            rw [Finset.HasAntidiagonal.mem_antidiagonal.mp hx] at hvalx
             have g1 := hg_le x.1 hg h1
             have g2 := hh_le x.2 hh h2
-            have haddz : (x.1 : ℤ) + (x.2 : ℤ) = (i : ℤ) := by exact_mod_cast hadd
-            have haddD : (x.1 : ℤ) * D + (x.2 : ℤ) * D = (i : ℤ) * D := by
-              rw [← add_mul, haddz]
-            have hmul : padicValRat p (G.coeff x.1 * H.coeff x.2) =
-                padicValRat p (G.coeff x.1) + padicValRat p (H.coeff x.2) :=
-              padicValRat.mul hg hh
-            rw [hmul, mul_add]
             omega
           have hbound := dumas_aux_scaled p (ℕ × ℕ) n hdeg _ _ _ hSi hper
           rw [hsum_i, ← hGH] at hbound
           exact hbound
         have histar_le : j0 + k0 ≤ n := by omega
+        have hterm0 : (fun x : ℕ × ℕ => G.coeff x.1 * H.coeff x.2) (j0, k0) ≠ 0 :=
+          mul_ne_zero_iff.mpr ⟨hj0ne, hk0ne⟩
+        have hval0 : (n : ℤ) * padicValRat p (G.coeff j0 * H.coeff k0) =
+            Vg + Vh + ((j0 + k0 : ℕ) : ℤ) * D := by
+          obtain ⟨-, -, -, -, h⟩ := hterm j0 k0 hterm0
+          omega
         have hmin : ∀ x ∈ Finset.HasAntidiagonal.antidiagonal (j0 + k0),
             x ≠ (j0, k0) →
             (fun x : ℕ × ℕ => G.coeff x.1 * H.coeff x.2) x ≠ 0 →
@@ -403,37 +347,17 @@ theorem irreducible_of_dumas_padic_criterion
             (n : ℤ) * padicValRat p
               ((fun x : ℕ × ℕ => G.coeff x.1 * H.coeff x.2) x) := by
           intro x hx hxne htermne
-          show (n : ℤ) * padicValRat p (G.coeff (j0, k0).1 * H.coeff (j0, k0).2) <
+          show (n : ℤ) * padicValRat p (G.coeff j0 * H.coeff k0) <
             (n : ℤ) * padicValRat p (G.coeff x.1 * H.coeff x.2)
           have hadd : x.1 + x.2 = j0 + k0 :=
             Finset.HasAntidiagonal.mem_antidiagonal.mp hx
-          have htermne' : G.coeff x.1 * H.coeff x.2 ≠ 0 := htermne
-          obtain ⟨hg, hh⟩ := mul_ne_zero_iff.mp htermne'
-          have h1 : x.1 ≤ G.natDegree := by
-            by_contra hc
-            push_neg at hc
-            exact hg (Polynomial.coeff_eq_zero_of_natDegree_lt hc)
-          have h2 : x.2 ≤ H.natDegree := by
-            by_contra hc
-            push_neg at hc
-            exact hh (Polynomial.coeff_eq_zero_of_natDegree_lt hc)
+          obtain ⟨h1, h2, hg, hh, hvalx⟩ := hterm x.1 x.2 htermne
+          rw [hadd] at hvalx
           have hne : x.1 ≠ j0 ∨ x.2 ≠ k0 := by
             by_contra hc
             push_neg at hc
             apply hxne
             exact Prod.ext_iff.mpr hc
-          have hmul0 : padicValRat p (G.coeff (j0, k0).1 * H.coeff (j0, k0).2) =
-              padicValRat p (G.coeff j0) + padicValRat p (H.coeff k0) :=
-            padicValRat.mul hj0ne hk0ne
-          have hmulx : padicValRat p (G.coeff x.1 * H.coeff x.2) =
-              padicValRat p (G.coeff x.1) + padicValRat p (H.coeff x.2) :=
-            padicValRat.mul hg hh
-          rw [hmul0, hmulx, mul_add, mul_add]
-          have haddz : (x.1 : ℤ) + (x.2 : ℤ) = (j0 : ℤ) + (k0 : ℤ) := by
-            exact_mod_cast hadd
-          have haddD : (x.1 : ℤ) * D + (x.2 : ℤ) * D =
-              (j0 : ℤ) * D + (k0 : ℤ) * D := by
-            rw [← add_mul, ← add_mul, haddz]
           rcases hne with hne1 | hne2
           · by_cases hcase : x.1 < j0
             · have g1 := hg_strict x.1 hg h1 hcase
@@ -451,8 +375,6 @@ theorem irreducible_of_dumas_padic_criterion
               have g1 := hg_strict x.1 hg h1 hlt1
               have g2 := hh_le x.2 hh h2
               omega
-        have hterm0 : (fun x : ℕ × ℕ => G.coeff x.1 * H.coeff x.2) (j0, k0) ≠ 0 :=
-          mul_ne_zero_iff.mpr ⟨hj0ne, hk0ne⟩
         have hstar := dumas_aux_eq_scaled p (ℕ × ℕ) n hdeg
           (fun x : ℕ × ℕ => G.coeff x.1 * H.coeff x.2)
           (Finset.HasAntidiagonal.antidiagonal (j0 + k0)) (j0, k0)
@@ -474,16 +396,7 @@ theorem irreducible_of_dumas_padic_criterion
         have hval : (n : ℤ) * padicValRat p (fq.coeff (j0 + k0)) =
             Vg + Vh + ((j0 + k0 : ℕ) : ℤ) * D := by
           rw [← hsum_eq, hstar_eq]
-          show (n : ℤ) * padicValRat p (G.coeff (j0, k0).1 * H.coeff (j0, k0).2) =
-            Vg + Vh + ((j0 + k0 : ℕ) : ℤ) * D
-          have hmul0 : padicValRat p (G.coeff (j0, k0).1 * H.coeff (j0, k0).2) =
-              padicValRat p (G.coeff j0) + padicValRat p (H.coeff k0) :=
-            padicValRat.mul hj0ne hk0ne
-          rw [hmul0, mul_add]
-          have ecast : ((j0 + k0 : ℕ) : ℤ) = (j0 : ℤ) + (k0 : ℤ) :=
-            Nat.cast_add _ _
-          rw [ecast, add_mul, hVg, hVh]
-          ring
+          exact hval0
         have hline_inst := hline (j0 + k0) histar_le ha_ne
         rw [← hcoeff (j0 + k0)] at hline_inst
         have hsub : ((n - (j0 + k0) : ℕ) : ℤ) = (n : ℤ) - ((j0 + k0 : ℕ) : ℤ) :=

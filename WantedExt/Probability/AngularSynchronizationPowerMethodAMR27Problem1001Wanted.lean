@@ -28,7 +28,7 @@ namespace MathlibExt.Probability.AngularSynchronizationPowerMethodAMR27Problem10
 Source: A. S. Bandeira, Ten Lectures and Forty-Two Open Problems in the Mathematics of Data Science
 (2015-2016), Section 10.2, Open Problem 10.1,
 https://afonsobandeira.wordpress.com/2015/12/09/42l10psynchronization/. UnsolvedMath record
-UM-02801001 (`AMR-027-1001`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-02801001 (`AMR-027-1001`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The noise model, problem (P) and uniqueness up to a global phase are those of
 `WantedExt/Probability/AngularSynchronizationShared.lean` (Zhong-Boumal, Section 1). The method is

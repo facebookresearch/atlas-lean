@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SimpleGraph/OrderRobustOrderedRamsey.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b91422f4b541f701e6283d79c6cda0c5c848d04c992c79c1410ffd5dd74473b3", "rationale": "Moved from WantedExt/Combinatorics/OrderRobustOrderedRamseyWanted.lean when the ordered Ramsey statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/OrderRobustOrderedRamseyWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the theorem's docstring adds a dated status line. Also: the theorem's bold title names the statement without a verdict."}
+  ]
+}

@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.MaximalHallCompositionFactorsKourovka17Problem9
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.92 (V. S.
-Monakhov). UnsolvedMath record UM-00701394 (`KOU-17.92`), dataset ulamai/UnsolvedMath v1.8.0.
+Monakhov). UnsolvedMath record UM-00701394 (`KOU-17.92`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The answer is a set of groups, stated by two targets: every non-abelian composition factor of such a
 group is one of `L₂(7)`, `L₂(11)`, `L₅(2)`, and each of the three occurs. A Hall subgroup has order

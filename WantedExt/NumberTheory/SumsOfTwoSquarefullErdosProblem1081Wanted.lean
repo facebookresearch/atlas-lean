@@ -25,7 +25,8 @@ namespace MathlibExt.NumberTheory.SumsOfTwoSquarefullErdosProblem1081Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1081, https://www.erdosproblems.com/1081 (status
-DISPROVED). UnsolvedMath record UM-30007158 (`EP-1081`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007158 (`EP-1081`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Squarefull is `MathlibExt`'s `Nat.IsKFull 2` (`m ≠ 0` and `p ∣ m → p² ∣ m` for every prime `p`;
 `1` is squarefull); allowing `0` would add only the squarefull numbers themselves, `O(x^{1/2})` of

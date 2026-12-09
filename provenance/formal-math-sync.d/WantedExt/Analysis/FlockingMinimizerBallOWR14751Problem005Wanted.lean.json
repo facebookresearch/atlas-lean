@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/FlockingMinimizerBallOWR14751Problem005Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "971c474221c97616c689d9879f9844a623446f22efff266732ad7c8367b0c243", "rationale": "ATLAS-side docstring edit not in formal-math: the module note and the resolution docstring cite Oberwolfach Reports 13 (2016) by issue and report number, no. 3 (Report 43/2016), instead of no. 43, and the resolution docstring cites Theorem 1.1 of the published paper beside Theorem 1 of the arXiv version; the energy docstring says that for a signed density the definition integrates the positive part of the integrand, and the IsAdmissible and IsMinimizer docstrings say that for m < 0 the admissible densities, and so the minimizers, vanish almost everywhere. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f22d45227643580fb488375f575956f8098decb42e216c50048d77b45c295691"}
+  ]
+}

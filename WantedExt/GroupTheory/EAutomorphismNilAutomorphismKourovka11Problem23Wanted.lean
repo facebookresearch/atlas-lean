@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.EAutomorphismNilAutomorphismKourovka11Problem23
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 11.23 (V. G. Vilyatser). UnsolvedMath
-record UM-00700716 (`KOU-11.23`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00700716 (`KOU-11.23`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `[a, φ] = a⁻¹ φ(a)` and `[a, ₙ φ]` is its `n`-th iterate, as in the source and the resolving
 preprint. `φ`-invariant means `φ(A) = A`, written `φ x ∈ A ↔ x ∈ A` for every `x` (for an

@@ -10,22 +10,18 @@ with $\sin\beta/\beta := 1$ at $\beta = 0$, so $F(0) = 1$. Consequently:
 
 1. **Zeros.** $F(\theta) = 0$ exactly when $a\sin\theta = n\lambda$ for an integer $n\ne0$ (envelope zeros) or $d\sin\theta = (m+\tfrac12)\lambda$ for an integer $m$ (fringe zeros).
 2. **Fringe maxima.** The fringe factor equals $1$ exactly at $d\sin\theta = m\lambda$, where $F = (\sin\beta_m/\beta_m)^2$ with $\beta_m = \pi ma/d$; an order exists only if $|m|\lambda\le d$, so that $|\sin\theta|\le1$. The order $m\ne0$ is missing exactly when $ma/d$ is a nonzero integer. The orders inside the central envelope lobe $|a\sin\theta|<\lambda$ are the integers with $|m|<d/a$ and $|m|\lambda\le d$; when $a\ge\lambda$ the second condition follows from the first, and there are $2\lceil d/a\rceil-1$ of them.
-3. **Maxima of $F$.** Inside the central envelope lobe, only the central maximum of $F$ lies exactly at a fringe maximum: at $d\sin\theta = m\lambda$ with $m\ne0$ in that lobe, the derivative of $F$ has the sign of the envelope's derivative, which is nonzero there, so the true maximum is displaced toward $\theta = 0$. Outside the central lobe a fringe maximum can coincide with an extremum of the envelope, and then it is also a critical point of $F$.
+3. **Maxima of $F$.** For $-\pi/2<\theta<\pi/2$, inside the central envelope lobe, only the central maximum of $F$ lies exactly at a fringe maximum: at $d\sin\theta = m\lambda$ with $m\ne0$ in that lobe, the derivative of $F$ has the sign of the envelope's derivative, which is nonzero there, so the true maximum is displaced toward $\theta = 0$. Outside the central lobe a fringe maximum can coincide with an extremum of the envelope, and then it is also a critical point of $F$.
 4. **Screen coordinates.** On a screen at distance $L$ with $|y|\ll L$, $\sin\theta\approx y/L$ and the fringe spacing is $\lambda L/d$.
 
 **Limitations.** The formula is a scalar diffraction approximation, not a consequence of Maxwell's equations without further assumptions: it ignores polarization and the field's behaviour at the slit edges (good for $a\gg\lambda$), omits the obliquity factor (good at small angles), and needs the far-field condition $L\gg(d+a)^2/\lambda$. An ideal coherent point source gives full contrast; a source of finite extent radiating incoherently, or limited temporal coherence, can reduce it (see [fringe visibility](fringe-visibility-of-two-partially-coherent-beams.md)).
 
-## Depends on
-
-- [Wavenumber k = 2π/λ](../frequency-wavenumber-and-wavelength/wavenumber.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Each slit contributes $\int_{c-a/2}^{c+a/2}e^{-iky\sin\theta}dy = a\,e^{-ikc\sin\theta}\sin\beta/\beta$ with $c = \pm d/2$, and $e^{i\delta/2}+e^{-i\delta/2} = 2\cos(\delta/2)$. Items 1 to 3 read off the factors; at a fringe maximum the fringe factor has zero derivative and value $1$, so $F'$ equals the envelope's derivative. The fringe factor is the $N = 2$ case of the intensity of $N$ equally phased coherent sources, and the envelope is the single-slit Fraunhofer pattern.
+
+Statement prerequisites:
+
+- [Wavenumber k = 2π/λ](../frequency-wavenumber-and-wavelength/wavenumber.md)
 
 ## Sources
 

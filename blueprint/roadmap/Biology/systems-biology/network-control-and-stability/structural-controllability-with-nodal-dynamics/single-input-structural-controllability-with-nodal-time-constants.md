@@ -8,11 +8,13 @@ where $a_{ik}$ are the weights of the (directed) adjacency matrix $A$, possibly 
 
 $$\dot{\mathbf x}(t) = \hat A \mathbf x(t) + B\mathbf u(t), \qquad \hat A = A - \operatorname{diag}(p_1,\dots,p_N).$$
 
-**Controllability.** The system is controllable iff the Kalman matrix $[\,B,\ \hat A B,\ \dots,\ \hat A^{N-1}B\,]$ has rank $N$. It is *structurally controllable* if the entries of $\hat A$ and $B$ that are not a priori zero can be chosen so that this rank is $N$; by Lin's structural controllability theorem it is then controllable for all such parameter values outside a set of measure zero. The minimum number of driver inputs $N_D$ is the least $P$ for which some input pattern makes the system structurally controllable (one input may feed several nodes).
+**Controllability.** The system is controllable iff the Kalman matrix $[\,B,\ \hat A B,\ \dots,\ \hat A^{N-1}B\,]$ has rank $N$. For a fixed input matrix $B$, a controllable realization is a choice of $A'$ and $p'$ preserving every zero of $A$ and $p$, with all other entries free to take any real value, such that the Kalman matrix for $A'-\operatorname{diag}(p')$ and this same $B$ has rank $N$. The minimum number of driver inputs $N_D$ is the least $P$ for which some $N\times P$ matrix $B$ admits such a realization; one input may drive several nodes.
 
-**Proposition (one input suffices).** For any directed network with the dynamics above in which every node has nonzero intrinsic dynamics or a self-link, i.e. $p_i \ne 0$ or $a_{ii} \ne 0$ for every $i = 1,\dots,N$, the network is structurally controllable with a single input: $N_D = 1$. The input can be taken to drive every node, $B = (1,\dots,1)^{\mathsf T}$.
+**Proposition (one input suffices).** For any finite nonempty directed network ($N \ge 1$) with the dynamics above in which every node has nonzero intrinsic dynamics or a self-link, i.e. $p_i \ne 0$ or $a_{ii} \ne 0$ for every $i = 1,\dots,N$, the network is structurally controllable with the single input $B = (1,\dots,1)^{\mathsf T}$ driving every node, and one is the least number of inputs for which some input matrix makes it structurally controllable: $N_D = 1$.
 
-**Remark (pure integrators cannot be stable).** If instead $p_i = 0$ for all $i$ and the network has no self-links, then $\operatorname{tr}\hat A = 0$, so the eigenvalues of $\hat A$ sum to zero. Such a network of pure integrators can never be asymptotically stable: either some eigenvalue has positive real part or every eigenvalue has zero real part.
+## Remarks
+
+The source's claims beyond the statement above. Cowan et al., proof of Proposition 1 (citing Lin): "if the system is controllable for one choice of the nonzero system parameters, then it will be controllable for all parameters except a set of measure zero." Cowan et al., trace paragraph following Proposition 1, on pure integrators without self-links: "such a network of integrators must be purely oscillatory or unstable, and cannot be asymptotically stable."
 
 ## Expansion
 
