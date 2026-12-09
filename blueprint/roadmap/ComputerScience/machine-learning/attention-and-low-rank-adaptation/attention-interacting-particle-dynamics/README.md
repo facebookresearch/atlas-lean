@@ -16,13 +16,13 @@ Continuous-time interacting-particle dynamics of self-attention on the unit sphe
 - [Open-hemisphere invariance and exponential clustering for spherical self-attention](open-hemisphere-exponential-clustering.md)
 - [Non-consensus equilibria of spherical self-attention are strict saddles for d >= 3](non-consensus-equilibria-strict-saddles-d-ge-3.md)
 - [Small-beta synchronization and the spherical Kuramoto limit](small-beta-kuramoto-phase-synchronization.md)
-- [Metastable multi-cluster phases in large-beta self-attention](metastable-multi-cluster-phase-large-beta.md)
-- [Hardmax attention equilibria, Voronoi partitions, and polytope vertices](hardmax-voronoi-fixed-points-and-polytopes.md)
+- [Do large-beta self-attention dynamics have metastable multi-cluster phases?](metastable-multi-cluster-phase-large-beta.md)
+- [Zero-temperature hardmax freezes every spherical configuration](hardmax-voronoi-fixed-points-and-polytopes.md)
 - [Consensus and multi-cluster equilibria in causal and graph-masked self-attention](causal-and-graph-attention-consensus-criterion.md)
-- [Value-matrix spectral regimes and non-collapsing attention dynamics](value-matrix-spectral-regimes-noncollapse.md)
+- [Value-matrix spectral regimes of attention dynamics](value-matrix-spectral-regimes-noncollapse.md)
 
 ## Related topics
 
-- [Attention Lipschitz bounds and rank collapse](../attention-lipschitz-and-rank-collapse/README.md): discrete-depth rank collapse, softmax Jacobian, and high-level clustering overview
+- [Attention Lipschitz bounds and rank collapse](../attention-lipschitz-and-rank-collapse/README.md): discrete-depth rank collapse and softmax Jacobian
 - [Wasserstein gradient flows and the JKO scheme](../../../../MeasureTheory/optimal-transport/wasserstein-gradient-flows-and-the-jko-scheme/README.md): variational Wasserstein-2 gradient flows and minimizing movements
 - [Voronoi diagrams](../../../computational-geometry/voronoi-diagrams/README.md): convexity and nearest-site geometry of Voronoi cells

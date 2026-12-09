@@ -11,7 +11,7 @@ $$
 Then:
 
 1. **Positive invariance of the spherical cap.** For every $t \ge 0$, $\min_{1 \le i \le n} \langle x_i(t), w \rangle$ is nondecreasing in $t$, so all tokens remain inside the closed spherical cap $\{z \in \mathbb{S}^{d-1} : \langle z, w \rangle \ge \delta_0\}$.
-2. **Exponential consensus.** There exist a limit point $x^* \in \mathbb{S}^{d-1}$ (with $\langle x^*, w \rangle \ge \delta_0$) and constants $C, \lambda > 0$ depending on $n$, $\beta$, and $\delta_0$ such that
+2. **Exponential consensus.** There exist a limit point $x^* \in \mathbb{S}^{d-1}$ (with $\langle x^*, w \rangle \ge \delta_0$) and constants $C, \lambda > 0$ such that
 
 $$
 \max_{1 \le i \le n} \|x_i(t) - x^*\|_2 \le C e^{-\lambda t}, \qquad t \ge 0.
@@ -22,7 +22,6 @@ In particular, the minimum pairwise inner product $\min_{i, j} \langle x_i(t), x
 ## Depends on
 
 - [Global well-posedness and spherical invariance of self-attention ODEs](spherical-self-attention-well-posedness.md)
-- [Exponential collapse and antipodal instability for two-token self-attention](two-token-exponential-collapse-and-antipodal-instability.md)
 
 ## Proof depends on
 
@@ -31,7 +30,7 @@ In particular, the minimum pairwise inner product $\min_{i, j} \langle x_i(t), x
 
 ## Background
 
-- [Token clustering in continuous-time spherical self-attention](../attention-lipschitz-and-rank-collapse/attention-token-clustering-and-ergodicity.md): high-level summary of spherical self-attention clustering regimes
+- [Rank-one residual of token representations](../attention-lipschitz-and-rank-collapse/attention-rank-one-residual-measure.md): discrete-depth rank-one residual measure for self-attention
 
 ## Sources
 
