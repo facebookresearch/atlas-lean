@@ -17,15 +17,15 @@ Thus a non-flat target metric imposes an intrinsic geometric obstruction to a st
 ## Depends on
 
 - [Target metric and non-Euclidean elastic energy](target-metric-and-non-euclidean-elasticity.md)
-- [Riemann curvature endomorphism](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature.md)
-- [Euclidean space is flat](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature-vector-space.md)
+- [Riemann curvature endomorphism](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature.md)
+- [Euclidean space is flat](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature-vector-space.md)
 
 ## Proof depends on
 
 - [Target metric and non-Euclidean elastic energy](target-metric-and-non-euclidean-elasticity.md)
-- [Riemann curvature endomorphism](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature.md)
-- [Euclidean space is flat](../../../../Geometry/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature-vector-space.md)
-- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
+- [Riemann curvature endomorphism](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature.md)
+- [Euclidean space is flat](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/riemann-curvature-vector-space.md)
+- [Fundamental theorem of Riemannian geometry (Levi-Civita)](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
 
 ## Sources
 
