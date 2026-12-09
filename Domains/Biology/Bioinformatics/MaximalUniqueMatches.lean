@@ -17,8 +17,8 @@ public import Mathlib.Data.PNat.Basic
 We specialize `IsMaximalMatch` to the three MUMmer reporting modes, at a positive length
 threshold. Positions are zero-based. For strict MUMs one can exchange reference and query,
 so their number is bounded by the length of the shorter text. In contrast, for any positive
-threshold, repeating a shared word between different flanking letters produces a MEM for
-every pair of copies.
+threshold `L`, repeating a shared word of length at least `L` between different flanking letters
+produces a MEM for every pair of copies.
 
 Sources: A. L. Delcher et al., *Alignment of whole genomes* (1999); G. Marçais et al.,
 *MUMmer4: A fast and versatile genome alignment system* (2018), Design and implementation.
@@ -40,11 +40,13 @@ starting at `i` and `j` (Marçais et al., 2018; zero-based positions). -/
 def IsExactMatch (R Q : List α) (i j k : ℕ) : Prop :=
   0 < k ∧ i + k ≤ R.length ∧ j + k ≤ Q.length ∧ (R.drop i).take k = (Q.drop j).take k
 
-/-- The left end is at a text boundary or the preceding letters differ (Marçais et al., 2018). -/
+/-- For an in-bounds exact match, the left end is at a text boundary or the preceding letters
+differ (Marçais et al., 2018). -/
 def LeftMaximal (R Q : List α) (i j : ℕ) : Prop :=
   i = 0 ∨ j = 0 ∨ R[i - 1]? ≠ Q[j - 1]?
 
-/-- The right end is at a text boundary or the following letters differ (Marçais et al., 2018). -/
+/-- For an in-bounds exact match, the right end is at a text boundary or the following letters
+differ (Marçais et al., 2018). -/
 def RightMaximal (R Q : List α) (i j k : ℕ) : Prop :=
   i + k = R.length ∨ j + k = Q.length ∨ R[i + k]? ≠ Q[j + k]?
 

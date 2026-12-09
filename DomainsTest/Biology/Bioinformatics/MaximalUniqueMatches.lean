@@ -33,7 +33,8 @@ example : IsMUM [0, 0] [0, 0, 0] 2 0 0 2 ∧ IsMUM [0, 0] [0, 0, 0] 2 0 1 2 ∧
 -- Swapping the texts makes the repeated word a MEM but not a reference-unique MUM.
 example : IsMEM [0, 0, 0] [0, 0] 2 0 0 2 ∧ ¬ IsMUM [0, 0, 0] [0, 0] 2 0 0 2 := by decide
 
--- Only the whole middle word is maximal; the two proper windows extend on opposite sides.
+-- The two aligned proper windows of `(1, 1, 2)` are extendible: `(1, 1, 1)` to the right
+-- and `(2, 2, 1)` to the left.
 example : IsStrictMUM [1, 0, 0, 1] [2, 0, 0, 2] 2 1 1 2 ∧
     ¬ IsMEM [1, 0, 0, 1] [2, 0, 0, 2] 1 1 1 1 ∧
     ¬ IsMEM [1, 0, 0, 1] [2, 0, 0, 2] 1 2 2 1 ∧
