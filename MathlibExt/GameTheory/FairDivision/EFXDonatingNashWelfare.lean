@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.FairDivision.MaxNashWelfare
 public import MathlibExt.GameTheory.FairDivision.PartialEFXAllocation
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Logic.Relation
@@ -389,9 +390,8 @@ private theorem lt_wellFounded : WellFounded Lt :=
 
 omit [Fintype γ] [DecidableEq ι] [DecidableEq γ] in
 -- If every bundle is held, every agent is matched.
-private theorem all_matched {M : ι → Option ι}
-    (hinj : ∀ a a' b, M a = some b → M a' = some b → a = a')
-    (hall : ∀ b, ∃ a, M a = some b) (a : ι) : M a ≠ none := by
+private theorem all_matched {M : ι → Option ι} (hall : ∀ b, ∃ a, M a = some b) (a : ι) :
+    M a ≠ none := by
   choose h hh using hall
   have hinjh : Function.Injective h := fun b b' e => by
     have h1 := hh b
@@ -403,6 +403,7 @@ private theorem all_matched {M : ι → Option ι}
 
 variable {v X}
 
+omit [Fintype ι] [Fintype γ] [DecidableEq ι] in
 -- An edge stays an edge when bundles other than its target are trimmed.
 private theorem Edge.mono (hv : ∀ i g, 0 ≤ v i g) {Z Z' : ι → Finset γ} {a b : ι}
     (h : Edge v Z a b) (hZ : ∀ k, Z' k ⊆ Z k) (hb : Z' b = Z b) : Edge v Z' a b := by
@@ -434,7 +435,7 @@ private theorem exists_step (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v
       by_cases hai : a = i
       · subst hai
         simp [hM', eq_comm]
-      · simp [hM', Function.update_apply, hai]
+      · simp [hM', hai]
     refine ⟨Z, M', ⟨h.sub, fun a a' c ha ha' => ?_, fun a c ha => ?_, fun c hc => ?_, h.half,
       h.untouched⟩, ?_⟩
     · rcases (hM'eq a c).1 ha with ⟨ha1, hc1⟩ | ⟨-, hMa⟩ <;>
@@ -462,7 +463,7 @@ private theorem exists_step (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v
           by_cases hai : a = i
           · subst hai
             simp [hM']
-          · simp [hM', Function.update_apply, hai]
+          · simp [hM', hai]
         rw [this, card_insert_of_notMem (by simp [hi])]
       have hid : (univ.filter fun a => M a = some a).card ≤
           (univ.filter fun a => M' a = some a).card := by
@@ -499,7 +500,7 @@ private theorem exists_step (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v
         simp [hM', eq_comm]
       · by_cases hak : a = k
         · subst hak
-          simp [hM', Function.update_apply, hai]
+          simp [hM', hai]
         · simp [hM', hai, hak]
     refine ⟨Z, M', ⟨h.sub, fun a a' c ha ha' => ?_, fun a c ha => ?_, fun c hc => ?_, h.half,
       h.untouched⟩, ?_⟩
@@ -662,7 +663,7 @@ private theorem exists_step (hv : ∀ i g, 0 ≤ v i g) (hX : IsMaxNashWelfare v
       obtain ⟨u, hu⟩ : ∃ u, ∀ a, M a ≠ some u := by
         by_contra hno
         push Not at hno
-        exact all_matched h.inj hno i hi
+        exact all_matched hno i hi
       have huj : u ≠ j := fun huj => hu k (huj ▸ hk)
       exact ⟨u, by rw [hZ'ne u huj]; exact h.free u hu⟩
     · -- One good fewer.
@@ -766,5 +767,209 @@ def additiveProfile (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g) :
   ⟨fun i S => ⟨bundleValue v i S, sum_nonneg fun g _ => hv i g⟩,
     fun i _ _ h => sum_le_sum_of_subset_of_nonneg h fun g _ _ => hv i g,
     fun i => NNReal.eq (by simp only [bundleValue, sum_empty]; rfl)⟩
+
+section Welfare
+
+variable {v : ι → γ → ℝ}
+
+omit [DecidableEq γ] in
+-- The Nash welfare of every allocation is at most that of a maximum Nash welfare allocation in
+-- which every agent has positive value.
+private theorem nashWelfare_le (hv : ∀ i g, 0 ≤ v i g) {X : γ → ι} (hX : IsMaxNashWelfare v X)
+    (hpos : ∀ i, 0 < value v X i) (B : γ → ι) : nashWelfare v B ≤ nashWelfare v X := by
+  have hall : ∀ C : γ → ι, (∀ a, 0 < value v C a) → positiveAgents v C = univ := fun C hC => by
+    ext a
+    simp [mem_positiveAgents, hC a]
+  by_cases hB : ∀ a, 0 < value v B a
+  · have hle := (hX B).2 (by rw [hall B hB, hall X hpos])
+    rwa [positiveWelfare_eq_nashWelfare v B hB, positiveWelfare_eq_nashWelfare v X hpos] at hle
+  · push Not at hB
+    obtain ⟨a, ha⟩ := hB
+    have ha0 : value v B a = 0 := le_antisymm ha (bundleValue_nonneg hv a _)
+    rw [nashWelfare, prod_eq_zero (mem_univ a) ha0]
+    exact prod_nonneg fun i _ => (hpos i).le
+
+omit [DecidableEq γ] in
+-- If some agent has value `0` at the maximum Nash welfare allocation `X`, then every allocation
+-- gives some agent value `0`.
+private theorem nashWelfare_eq_zero (hv : ∀ i g, 0 ≤ v i g) {X : γ → ι}
+    (hX : IsMaxNashWelfare v X) (hpos : ¬ ∀ i, 0 < value v X i) (B : γ → ι) :
+    nashWelfare v B = 0 := by
+  by_cases hB : ∀ a, 0 < value v B a
+  · exfalso
+    apply hpos
+    have hcard := (hX B).1
+    have hB' : positiveAgents v B = univ := by
+      ext a
+      simp [mem_positiveAgents, hB a]
+    rw [hB', card_univ] at hcard
+    have hX' : positiveAgents v X = univ :=
+      eq_univ_of_card _ (le_antisymm (card_le_univ _) hcard)
+    intro i
+    exact (mem_positiveAgents v X i).1 (hX' ▸ mem_univ i)
+  · push Not at hB
+    obtain ⟨a, ha⟩ := hB
+    exact prod_eq_zero (mem_univ a) (le_antisymm ha (bundleValue_nonneg hv a _))
+
+-- The `n`-th root form of `P ≤ 2 ^ (n - 1) * Q`.
+private theorem rpow_le_of_le_two_pow {n : ℕ} (hn : 0 < n) {P Q : ℝ} (hP : 0 ≤ P) (hQ : 0 ≤ Q)
+    (h : P ≤ 2 ^ (n - 1) * Q) :
+    P ^ ((n : ℝ)⁻¹) ≤ 2 ^ (1 - (n : ℝ)⁻¹) * Q ^ ((n : ℝ)⁻¹) := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  calc P ^ ((n : ℝ)⁻¹) ≤ (2 ^ (n - 1) * Q) ^ ((n : ℝ)⁻¹) :=
+        Real.rpow_le_rpow hP h (inv_nonneg.2 hn'.le)
+    _ = ((2 : ℝ) ^ (n - 1)) ^ ((n : ℝ)⁻¹) * Q ^ ((n : ℝ)⁻¹) :=
+        Real.mul_rpow (by positivity) hQ
+    _ = 2 ^ (1 - (n : ℝ)⁻¹) * Q ^ ((n : ℝ)⁻¹) := by
+        congr 1
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num)]
+        congr 1
+        rw [Nat.cast_sub (by omega), Nat.cast_one]
+        field_simp
+
+end Welfare
+
+/-- **EFX with high Nash welfare by donating items.** Let agents have additive valuations
+$v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$, and let there be at least one agent. For
+every maximum Nash welfare allocation $X$ of the goods there is a partial allocation $Y$, one that
+may leave goods unallocated, such that:
+* $Y_i \subseteq X_i$ for every agent $i$;
+* $Y$ is EFX: $v_i(Y_i) \ge v_i(Y_j \setminus \{g\})$ for all agents $i, j$ and goods $g \in Y_j$;
+* $Y$ is Pareto optimal among the partial allocations of the goods it keeps: no partial allocation
+  of goods of $\bigcup_i Y_i$ gives every agent at least its value under $Y$ and some agent more;
+* $2^{1 - 1/n} \cdot \mathrm{NW}(Y) \ge \mathrm{NW}(B)$ for every allocation $B$ of all the goods,
+  where $n$ is the number of agents and $\mathrm{NW}(Y) = \bigl(\prod_i v_i(Y_i)\bigr)^{1/n}$; so
+  $2^{1 - 1/n} \cdot \mathrm{NW}(Y) \ge \mathrm{opt}(M)$, the maximum Nash welfare.
+
+Here a maximum Nash welfare allocation is one that maximizes the number of agents with positive
+value and, among those, the product of their values (`IsMaxNashWelfare`), and EFX is
+`partialEFXPredicate` for the valuation profile of the additive valuations.
+
+Source's version: Caragiannis, Gravin and Huang show that their Algorithm 1, started from a Nash
+welfare maximizing allocation $X$, computes such a $Y$ in polynomial time; their maximum is that of
+the product of all the agents' values.
+
+Source: I. Caragiannis, N. Gravin and X. Huang, *Envy-freeness up to any item with high Nash
+welfare: the virtue of donating items*, Proceedings of the 2019 ACM Conference on Economics and
+Computation (EC 2019); numbering of arXiv:1902.04319v1 (the version read),
+<https://arxiv.org/abs/1902.04319>: §4, Algorithm 1, Lemmas 1 and 2, Claim 6 and Theorem 2
+(pp. 6–11). -/
+theorem exists_isEFX_subset_nashWelfare [Nonempty ι] (v : ι → γ → ℝ) (hv : ∀ i g, 0 ≤ v i g)
+    (X : γ → ι) (hX : IsMaxNashWelfare v X) :
+    ∃ Y : PartialEFXAllocation.PartialAllocation ι γ,
+      (∀ i, Y.val i ⊆ bundle X i) ∧
+      (PartialEFXAllocation.partialEFXPredicate (additiveProfile v hv) Y).val ∧
+      (∀ W : PartialEFXAllocation.PartialAllocation ι γ,
+        univ.biUnion W.val ⊆ univ.biUnion Y.val →
+        (∀ i, bundleValue v i (Y.val i) ≤ bundleValue v i (W.val i)) →
+        ∀ i, bundleValue v i (W.val i) ≤ bundleValue v i (Y.val i)) ∧
+      ∀ B : γ → ι, nashWelfare v B ^ ((Fintype.card ι : ℝ)⁻¹) ≤
+        2 ^ (1 - (Fintype.card ι : ℝ)⁻¹) *
+          (∏ i, bundleValue v i (Y.val i)) ^ ((Fintype.card ι : ℝ)⁻¹) := by
+  classical
+  have hn : 0 < Fintype.card ι := Fintype.card_pos
+  by_cases hpos : ∀ i, 0 < value v X i
+  · -- Run the trimming process from `X`.
+    have h0 : Inv v X (fun b => bundle X b) (fun _ => none) :=
+      { sub := fun b => subset_rfl
+        inj := fun a a' b ha => by simp at ha
+        edge := fun a b ha => by simp at ha
+        free := fun b _ => rfl
+        half := fun b => by
+          have := bundleValue_nonneg hv b (bundle X b)
+          change bundleValue v b (bundle X b) ≤ 2 * bundleValue v b (bundle X b)
+          linarith
+        untouched := ⟨Classical.arbitrary ι, rfl⟩ }
+    obtain ⟨Z, M, h, hall⟩ := exists_final hv hX hpos _ _ _ rfl h0
+    have hself := eq_self_of_matched hv hX h hall
+    have hdisj : Pairwise fun a b => Disjoint (Z a) (Z b) := fun a b hab =>
+      Finset.disjoint_left.2 fun g ha hb =>
+        hab (((mem_bundle' X a g).1 (h.sub a ha)).symm.trans ((mem_bundle' X b g).1 (h.sub b hb)))
+    refine ⟨⟨Z, hdisj⟩, h.sub, ?_, ?_, fun B => ?_⟩
+    · -- EFX: every agent holds its own bundle by an edge.
+      refine (PartialEFXAllocation.partialEFXPredicate _ _).property.2 fun i j g hg => ?_
+      exact Subtype.mk_le_mk.2 ((h.edge i i (hself i)).1 j g hg)
+    · -- Pareto optimality among the kept goods: a dominating partial allocation, with the
+      -- removed goods given back, would dominate `X`.
+      intro W hW hle i
+      by_contra hlt
+      push Not at hlt
+      let owner : γ → ι := fun g => if hg : ∃ a, g ∈ W.val a then Classical.choose hg else X g
+      have howner : ∀ a, ∀ g ∈ W.val a, owner g = a := fun a g hg => by
+        have hex : ∃ a, g ∈ W.val a := ⟨a, hg⟩
+        simp only [owner, hex, ↓reduceDIte]
+        by_contra hne
+        exact Finset.disjoint_left.1 (W.property hne) (Classical.choose_spec hex) hg
+      have hrest : ∀ a, ∀ g ∈ bundle X a \ Z a, owner g = a := fun a g hg => by
+        obtain ⟨hgX, hgZ⟩ := mem_sdiff.1 hg
+        have hnot : ¬ ∃ b, g ∈ W.val b := by
+          rintro ⟨b, hb⟩
+          obtain ⟨c, -, hc⟩ := mem_biUnion.1 (hW (mem_biUnion.2 ⟨b, mem_univ b, hb⟩))
+          have hXc : X g = c := (mem_bundle' X c g).1 (h.sub c hc)
+          have hXa : X g = a := (mem_bundle' X a g).1 hgX
+          exact hgZ (hXa ▸ hXc ▸ hc)
+        simp only [owner, hnot, ↓reduceDIte]
+        exact (mem_bundle' X a g).1 hgX
+      have hsub : ∀ a, W.val a ∪ (bundle X a \ Z a) ⊆ bundle owner a := fun a g hg => by
+        rw [mem_bundle']
+        rcases mem_union.1 hg with hg | hg
+        · exact howner a g hg
+        · exact hrest a g hg
+      have hdisjWa : ∀ a, Disjoint (W.val a) (bundle X a \ Z a) := fun a =>
+        Finset.disjoint_left.2 fun g hgW hg => by
+          have := hrest a g hg
+          obtain ⟨c, -, hc⟩ := mem_biUnion.1 (hW (mem_biUnion.2 ⟨a, mem_univ a, hgW⟩))
+          obtain ⟨hgX, hgZ⟩ := mem_sdiff.1 hg
+          have hXc : X g = c := (mem_bundle' X c g).1 (h.sub c hc)
+          have hXa : X g = a := (mem_bundle' X a g).1 hgX
+          exact hgZ (hXa ▸ hXc ▸ hc)
+      have hvalue : ∀ a, bundleValue v a (W.val a) + (value v X a - bundleValue v a (Z a)) ≤
+          value v owner a := fun a => by
+        calc bundleValue v a (W.val a) + (value v X a - bundleValue v a (Z a))
+            = bundleValue v a (W.val a ∪ (bundle X a \ Z a)) := by
+              rw [bundleValue_union a (hdisjWa a), bundleValue_sdiff a (h.sub a)]
+              rfl
+          _ ≤ value v owner a := bundleValue_mono hv a (hsub a)
+      apply isParetoOptimal_of_isMaxNashWelfare v hv hX
+      refine ⟨owner, fun a => ?_, i, ?_⟩
+      · linarith [hvalue a, hle a]
+      · linarith [hvalue i]
+    · -- The Nash welfare bound.
+      obtain ⟨u, hu⟩ := h.untouched
+      have hXY : nashWelfare v X ≤ 2 ^ (Fintype.card ι - 1) * ∏ i, bundleValue v i (Z i) := by
+        rw [nashWelfare, ← mul_prod_erase univ _ (mem_univ u),
+          ← mul_prod_erase univ (fun i => bundleValue v i (Z i)) (mem_univ u)]
+        have hu' : value v X u = bundleValue v u (Z u) := by rw [hu]; rfl
+        have hrest : ∏ a ∈ univ.erase u, value v X a ≤
+            2 ^ (Fintype.card ι - 1) * ∏ a ∈ univ.erase u, bundleValue v a (Z a) := by
+          calc ∏ a ∈ univ.erase u, value v X a
+              ≤ ∏ a ∈ univ.erase u, (2 * bundleValue v a (Z a)) :=
+                prod_le_prod₀ (fun a _ => (hpos a).le) fun a _ => h.half a
+            _ = 2 ^ (Fintype.card ι - 1) * ∏ a ∈ univ.erase u, bundleValue v a (Z a) := by
+                rw [prod_mul_distrib, prod_const, card_erase_of_mem (mem_univ u), card_univ]
+        rw [hu']
+        have h1 := bundleValue_nonneg hv u (Z u)
+        calc bundleValue v u (Z u) * ∏ a ∈ univ.erase u, value v X a
+            ≤ bundleValue v u (Z u) *
+                (2 ^ (Fintype.card ι - 1) * ∏ a ∈ univ.erase u, bundleValue v a (Z a)) :=
+              mul_le_mul_of_nonneg_left hrest h1
+          _ = _ := by ring
+      exact rpow_le_of_le_two_pow hn (prod_nonneg fun a _ => bundleValue_nonneg hv a _)
+        (prod_nonneg fun a _ => bundleValue_nonneg hv a _)
+        ((nashWelfare_le hv hX hpos B).trans hXY)
+  · -- Some agent has value `0` at `X`: the maximum Nash welfare is `0`, and nothing kept works.
+    refine ⟨⟨fun _ => ∅, fun _ _ _ => disjoint_empty_left _⟩, fun i => empty_subset _, ?_, ?_,
+      fun B => ?_⟩
+    · exact (PartialEFXAllocation.partialEFXPredicate _ _).property.2 fun i j g hg => by simp at hg
+    · intro W hW _ i
+      have hWi : W.val i = ∅ := by
+        rw [eq_empty_iff_forall_notMem]
+        intro g hg
+        have := hW (mem_biUnion.2 ⟨i, mem_univ i, hg⟩)
+        simp at this
+      simp [hWi]
+    · rw [nashWelfare_eq_zero hv hX hpos B, Real.zero_rpow (inv_ne_zero (by exact_mod_cast hn.ne'))]
+      exact mul_nonneg (by positivity) (Real.rpow_nonneg (prod_nonneg fun a _ =>
+        bundleValue_nonneg hv a _) _)
 
 end MathlibExt.GameTheory.FairDivision.EFXDonatingNashWelfare
