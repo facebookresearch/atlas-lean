@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.SymmetricGame
 import MathlibExt.Analysis.Convex.KakutaniFixedPoint
+import MathlibExt.Analysis.Convex.StdSimplexWeights
 import Mathlib.Topology.MetricSpace.ProperSpace
 import Mathlib.Analysis.Normed.Group.Basic
 
@@ -54,7 +55,8 @@ open LemkeHowsonWanted (bilinPayoff IsSymmetricBimatrixNash isSymmetricBimatrixN
 
 variable {X : Type*} [Fintype X]
 
--- The probability vectors on `X`.
+-- The probability vectors on `X`. Mathlib's set `stdSimplex` and its lemmas are deprecated in
+-- favour of the type `Convexity.StdSimplex`, so the set and its three properties are proved here.
 private def simplex (X : Type*) [Fintype X] : Set (X → ℝ) := {w | (∀ k, 0 ≤ w k) ∧ ∑ k, w k = 1}
 
 private theorem convex_simplex : Convex ℝ (simplex X) := by
@@ -127,16 +129,6 @@ private theorem exists_mem_isMax [Nonempty X] (F : (X → ℝ) → (X → ℝ) �
   obtain ⟨w, hwK, hw⟩ := MathlibExt.Analysis.Convex.KakutaniFixedPoint.exists_mem_self hK hKcv
     hKne hne hcv hsub hgraph
   exact ⟨w, hwK, hw.2⟩
-
--- The strategy with the given weights.
-private noncomputable def ofWeights (w : X → ℝ) (hw : w ∈ simplex X) : StdSimplex ℝ X where
-  weights := Finsupp.equivFunOnFinite.symm w
-  nonneg k := by simpa using hw.1 k
-  total := by simpa [Finsupp.sum_fintype] using hw.2
-
-private theorem ofWeights_weights (w : X → ℝ) (hw : w ∈ simplex X) (k : X) :
-    (ofWeights w hw).weights k = w k := by
-  simp [ofWeights]
 
 private theorem weights_mem (x : StdSimplex ℝ X) : (fun k => x.weights k) ∈ simplex X :=
   ⟨fun k => x.weights_nonneg k, x.total_of_fintype⟩
@@ -216,7 +208,7 @@ set of invariant profiles into itself. The relabellings of the players of a play
 are such symmetries, and the deduction of the two statements here is derived here.
 
 Source: J. F. Nash, *Non-cooperative games*, PhD thesis, Princeton University (1950) (the version
-read), <https://library.princeton.edu/special-collections/sites/default/files/Non-Cooperative_Games_Nash.pdf>:
+read), <https://library.princeton.edu/sites/g/files/toruqf6021/files/documents/Non-Cooperative_Games_Nash.pdf>:
 §4, Theorem 4 (pp. 7–8). The journal version, J. Nash, *Non-cooperative games*, Annals of
 Mathematics 54(2) (1951), 286–295, was not read. -/
 public theorem exists_isSymmetricMixedNash {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -230,8 +222,9 @@ public theorem exists_isSymmetricMixedNash {ι : Type*} [Fintype ι] [DecidableE
     · exact ⟨isEmptyElim, fun i => isEmptyElim i, fun i => isEmptyElim i⟩
     obtain ⟨w, hw, hmax⟩ := exists_mem_isMax (dev G k) (continuous_dev G k)
       fun w u v a b _ _ _ => dev_affine G k w u v a b
-    set x := ofWeights w hw
-    have hxw : (fun l => x.weights l) = w := funext fun l => ofWeights_weights w hw l
+    set x := StdSimplex.ofWeights w hw.1 hw.2
+    have hxw : (fun l => x.weights l) = w := funext fun l =>
+      StdSimplex.ofWeights_weights w hw.1 hw.2 l
     refine ⟨fun _ ↦ x, (hG.isSymmetricMixedNash_const_iff k x).2 fun y => ?_⟩
     rw [expectedPayoff_update_eq_dev, expectedPayoff_const_eq_dev, hxw]
     exact hmax _ (weights_mem y)
@@ -247,8 +240,9 @@ public theorem exists_isSymmetricMixedNash {ι : Type*} [Fintype ι] [DecidableE
       rw [mul_sum, mul_sum, ← sum_add_distrib]
       exact sum_congr rfl fun i _ => by ring
     obtain ⟨w, hw, hmax⟩ := exists_mem_isMax F hF hlin
-    set x := ofWeights w hw
-    have hxw : (fun l => x.weights l) = w := funext fun l => ofWeights_weights w hw l
+    set x := StdSimplex.ofWeights w hw.1 hw.2
+    have hxw : (fun l => x.weights l) = w := funext fun l =>
+      StdSimplex.ofWeights_weights w hw.1 hw.2 l
     refine ⟨x, (isSymmetricBimatrixNash_iff A x).2 fun y => ?_⟩
     rw [bilinPayoff_eq_left, bilinPayoff_eq_left]
     have h := hmax _ (weights_mem y)
