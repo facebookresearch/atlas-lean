@@ -54,8 +54,8 @@ Public helpers: `DisputeWheel.suppressIndex`, `DisputeWheel.suppressRim`,
 ## References
 
 * Timothy G. Griffin, F. Bruce Shepherd and Gordon Wilfong, "The Stable Paths Problem and
-  Interdomain Routing", IEEE/ACM Transactions on Networking 10(2) (2002), 232–243, §V.C,
-  Lemma V.2.
+  Interdomain Routing", IEEE/ACM Transactions on Networking 10(2) (2002), 232–243; numbering of
+  the authors' version on F. B. Shepherd's homepage (the version read): §V.C, Lemma V.2.
 -/
 
 @[expose] public section
@@ -181,8 +181,9 @@ rims, except that $R_i$ and $R_{i+1}$ are replaced by the rim $R_i R_{i+1}$ from
 
 Source: introduced here, for the suppression of T. G. Griffin, F. B. Shepherd and G. Wilfong,
 "The Stable Paths Problem and Interdomain Routing", IEEE/ACM Transactions on Networking 10(2)
-(2002), 232–243, §V.C, which is defined there for every index of a dispute wheel, with the
-remaining pivots in their order from $u_0$. -/
+(2002), 232–243; numbering of the authors' version on F. B. Shepherd's homepage (the version
+read): §V.C, which is defined there for every index of a dispute wheel, with the remaining pivots
+in their order from $u_0$. -/
 def suppress {k : ℕ} (W : DisputeWheel I (k + 2)) (i : Fin (k + 2))
     (hmem : ((W.rim i).append (W.rim (i + 1))).append (W.spoke (i + 1 + 1)).val ∈
       I.permitted (W.pivot i))
@@ -224,7 +225,8 @@ minimal if for each $i$ either the path $R_i R_{i+1} Q_{i+2}$ is not permitted a
 $\lambda^{u_i}(R_i R_{i+1} Q_{i+2}) \le \lambda^{u_i}(R_i Q_{i+1})$.
 
 Source: T. G. Griffin, F. B. Shepherd and G. Wilfong, "The Stable Paths Problem and Interdomain
-Routing", IEEE/ACM Transactions on Networking 10(2) (2002), 232–243, §V.C. -/
+Routing", IEEE/ACM Transactions on Networking 10(2) (2002), 232–243; numbering of the authors'
+version on F. B. Shepherd's homepage (the version read): §V.C. -/
 def IsMinimal {k : ℕ} [NeZero k] (W : DisputeWheel I k) : Prop :=
   ∀ (i : Fin k) (h : ((W.rim i).append (W.rim (i + 1))).append (W.spoke (i + 1 + 1)).val ∈
       I.permitted (W.pivot i)),
@@ -232,10 +234,14 @@ def IsMinimal {k : ℕ} [NeZero k] (W : DisputeWheel I k) : Prop :=
 
 /-- **Sub-wheel.** The sub-wheels of a dispute wheel $W$ of a stable paths problem are the
 dispute wheels obtained from $W$ by finitely many suppressions: $W$ itself, and the dispute
-wheel obtained from a sub-wheel by suppressing one of its indices.
+wheel obtained from a sub-wheel by suppressing one of its indices, the remaining pivots numbered
+cyclically from the one after the suppressed index.
 
-Source: T. G. Griffin, F. B. Shepherd and G. Wilfong, "The Stable Paths Problem and Interdomain
-Routing", IEEE/ACM Transactions on Networking 10(2) (2002), 232–243, §V.C. -/
+Source: introduced here, for the sub-wheels of T. G. Griffin, F. B. Shepherd and G. Wilfong,
+"The Stable Paths Problem and Interdomain Routing", IEEE/ACM Transactions on Networking 10(2)
+(2002), 232–243; numbering of the authors' version on F. B. Shepherd's homepage (the version
+read): §V.C, which are obtained there by suppressions that keep the remaining pivots in their
+order from $u_0$. -/
 inductive IsSubWheel {k : ℕ} [NeZero k] (W : DisputeWheel I k) :
     ∀ {k' : ℕ} [NeZero k'], DisputeWheel I k' → Prop
   | refl : IsSubWheel W W
@@ -278,7 +284,8 @@ problem, in the weak form in which each spoke $Q_i$ is ranked at most as high as
 its pivot, has a sub-wheel that is minimal.
 
 Source: T. G. Griffin, F. B. Shepherd and G. Wilfong, "The Stable Paths Problem and Interdomain
-Routing", IEEE/ACM Transactions on Networking 10(2) (2002), 232–243, §V.C, Lemma V.2. -/
+Routing", IEEE/ACM Transactions on Networking 10(2) (2002), 232–243; numbering of the authors'
+version on F. B. Shepherd's homepage (the version read): §V.C, Lemma V.2. -/
 theorem exists_isSubWheel_isMinimal {k : ℕ} [NeZero k] (W : DisputeWheel I k) :
     ∃ (k' : ℕ) (_ : NeZero k') (W' : DisputeWheel I k'), W.IsSubWheel W' ∧ W'.IsMinimal := by
   suffices h : ∀ (n k : ℕ) [NeZero k] (W : DisputeWheel I k), k ≤ n →
