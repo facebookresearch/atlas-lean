@@ -252,10 +252,13 @@ fetched.
 ## The published data
 
 The site publishes
-[`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json) and
+[`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json),
+[`graph-tasks.json`](https://facebookresearch.github.io/atlas-lean/graph-tasks.json)
+and
 [`dependencies/index.json.gz`](https://facebookresearch.github.io/atlas-lean/dependencies/index.json.gz):
-the ready tasks, and every node of the dependency explorer with its status
-and its relations, gzipped. Both are public; their formats can still change.
+the ready tasks, the nodes to break down, and every node of the dependency
+explorer with its status and its relations, gzipped. All three are public;
+their formats can still change.
 The explorer's scope and chapter files, which the index's `data_url` values
 name, are gzipped (`.json.gz`) too, and so is Autoform's manifest of the
 render, published as `publication.json.gz`.

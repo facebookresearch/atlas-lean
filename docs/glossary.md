@@ -98,8 +98,10 @@ comes with precise rules, its entry links to them.
   built from `main` every six hours.
 - **Skill**: a written guide that tells an agent how to do one kind of work
   here, kept in `.agents/skills/` ([AGENTS.md](../AGENTS.md)).
-- **Task**: a statement to write in Lean, or a statement to prove, listed in
-  [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json)
+- **Task**: a statement to write in Lean or to prove, listed in
+  [`tasks.json`](https://facebookresearch.github.io/atlas-lean/tasks.json),
+  or a node to break down, listed in
+  [`graph-tasks.json`](https://facebookresearch.github.io/atlas-lean/graph-tasks.json)
   ([Picking a task](contributing/picking-work.md#picking-a-task)).
 - **Taxonomy**: the subjects, fields and topics under which pages are filed,
   in `scripts/taxonomy.json`.
