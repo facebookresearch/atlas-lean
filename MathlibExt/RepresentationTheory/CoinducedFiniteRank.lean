@@ -44,10 +44,9 @@ open CategoryTheory
 
 universe u v w
 
-/-- A coinduced representation from a finite-index subgroup is finite
-dimensional, and its dimension is the index times the dimension of the
-original representation: choosing right-coset representatives identifies
-the coinduced representation with functions from the coset quotient. -/
+/-- If `N` is a finite-dimensional representation over a field `k` of a finite-index subgroup `S` of
+`G`, its coinduction to `G` is finite-dimensional over `k`, with dimension `[G : S]` times the
+dimension of `N`. -/
 public theorem finiteDimensional_coind_and_finrank_coind_eq_index_mul
     {k : Type u} {G : Type v} [Field k] [Group G] (S : Subgroup G)
     [S.FiniteIndex] (N : Rep.{w} k S) [FiniteDimensional k N] :

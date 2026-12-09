@@ -4,5 +4,6 @@ Burden and Griffiths (2023, numbered as in arXiv:2107.13197v3) also obtain the l
 
 - [Quasi-stationary allele distribution of a subcritical neutral multitype branching diffusion](quasi-stationary-allele-distribution-of-a-subcritical-neutral-multitype-branching-diffusion.md)
 - [Diffusion limit of a neutral multitype Bienaymé–Galton–Watson process](diffusion-limit-of-a-neutral-multitype-bienayme-galton-watson-process.md)
+- [Zeroth Order Mixture](zeroth-order-mixture.md)
 - [Zeroth-order subcritical quasi-stationary law as an exponential mixture](zeroth-order-subcritical-quasi-stationary-law-as-an-exponential-mixture.md)
 - [Reduction of the subcritical quasi-stationary law to α = −½](reduction-of-the-subcritical-quasi-stationary-law-to-alpha-minus-one-half.md)
