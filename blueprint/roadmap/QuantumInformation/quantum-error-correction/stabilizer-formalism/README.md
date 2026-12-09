@@ -91,3 +91,5 @@ definition of the Clifford group are on the pages linked under related topics.
 - [Semantics of a tableau](state-space.md)
 
 - [The state of `ofBitString x`](state-space-of-bit-string.md)
+
+- [The number of `n`-qubit stabilizer states up to global phase](stabilizer-state-count.md)
