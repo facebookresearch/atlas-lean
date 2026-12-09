@@ -20,6 +20,8 @@ Proof prerequisites:
 
 The source's claims beyond the statement above. Zhang, Zou and Tse (2019), Theorem 1: "Moreover, AMT controls FDR at level $\pi_0\alpha+\delta$, where $\pi_0$ is the null proportion."
 
+M. J. Zhang, J. Zou and D. Tse, arXiv:1902.00197v3, Section 4.1, Remark 1: "For the FDR control argument, $\delta$ is negligible as compared to $\alpha$; $\delta$ is set to be a $o(1)$ term, e.g., $\delta=\frac{1}{m}$. Hence, $\pi_{0}\alpha+\delta\leq\alpha$ in most cases."
+
 ## Sources
 
 - Martin J. Zhang, James Zou, David Tse. *Adaptive Monte Carlo Multiple Testing via Multi-Armed Bandits*, Proceedings of the 36th International Conference on Machine Learning, PMLR 97 (2019), 7512–7522, <https://proceedings.mlr.press/v97/zhang19t.html>; preprint arXiv:1902.00197, <https://doi.org/10.48550/arXiv.1902.00197>: Section 2 (problem formulation), Algorithm 1, Section 3.1, Theorem 1 and Remark 1.

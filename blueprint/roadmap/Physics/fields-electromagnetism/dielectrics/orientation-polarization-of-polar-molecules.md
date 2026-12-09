@@ -16,12 +16,6 @@ and $P/(\epsilon_0 E) \to N p_0^2/(3\epsilon_0 kT)$ as $E \to 0^+$, the first-or
 
 **The source's claims beyond the statement above.** Feynman, Leighton and Sands write in Volume II, Section 35-4: "Proceeding exactly as we did in Section 11-3, we find that for small magnetic fields $\mathbf M$ is directed parallel to $\mathbf B$ and has the magnitude $M=\frac{N\mu^2B}{3kT}$." (Eq. (35.9)) and "This approximate formula is correct only for $\mu B/kT$ much less than one."
 
-## Expansion
-
-Derived here, not stated in the source: substitute $u = \cos\theta$, as the source does for the linearized integrand (Section 11-3, between Eqs. (11.19) and (11.20)): the denominator is $2\sinh x/x$ and the ratio is $\frac{d}{dx}\log(2\sinh x/x) = \coth x - 1/x$. Expand $\coth x = 1/x + x/3 - x^3/45 + \dots$.
-
-The source linearizes the Boltzmann factor before averaging, Eq. (11.17), which yields the weak-field formula directly. Derived here, not stated in the source: the closed form $L$ is the exact average under the same model.
-
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II, New Millennium Edition, Basic Books, 2010, Section 11-3, Eqs. (11.14)–(11.21); free online edition, California Institute of Technology, [Chapter 11](https://www.feynmanlectures.caltech.edu/II_11.html).
