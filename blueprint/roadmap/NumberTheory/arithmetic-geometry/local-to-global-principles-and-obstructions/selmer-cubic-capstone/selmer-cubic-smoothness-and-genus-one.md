@@ -25,10 +25,6 @@ $$
 
 which satisfies $v^2 = u^3 - 1555200$ identically on $C$.
 
-## Proof sketch
-
-Vanishing of $(9x^2, 12y^2, 15z^2)$ forces $x = y = z = 0$ whenever $\operatorname{char}(k) \notin \{2, 3, 5\}$. For $X^3 + Y^3 = -60 Z^3$, the algebraic identity $(X + Y)((X + Y)^2 + 3(X - Y)^2) = 4(X^3 + Y^3) = -240 Z^3$ transforms under $u = -720 Z/(X+Y)$ and $v = 2160(X-Y)/(X+Y)$ into $v^2 = u^3 - 432 \cdot 60^2$; dividing $1555200 = 2^6 \cdot 24300$ by $2^6$ gives $y^2 = x^3 - 24300$. On $C$, $A + B + C' = 0$ and $q = ABC' = 60(xyz)^3$, so $t = A^2 B + B^2 C' + C'^2 A$ and $s = A B^2 + B C'^2 + C' A^2$ satisfy $t + s = -3q$ and $t s = p^3 + 9q^2$, whence $(t - s)^2 = (t+s)^2 - 4ts = -4p^3 - 27q^2$; multiplying by $16/(xyz)^6$ yields $v^2 = u^3 - 432 \cdot 60^2$.
-
 ## Depends on
 
 - [Singular points of Weierstrass cubics](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-curves/singular-points-of-weierstrass-cubic.md)
@@ -41,4 +37,4 @@ Vanishing of $(9x^2, 12y^2, 15z^2)$ forces $x = y = z = 0$ whenever $\operatorna
 
 - Ernst S. Selmer, *The Diophantine equation $ax^3 + by^3 + cz^3 = 0$*, Acta Mathematica 85 (1951), 203–362, §1 and §9, <https://doi.org/10.1007/BF02395746>.
 - J. W. S. Cassels, *Lectures on Elliptic Curves*, London Mathematical Society Student Texts 24, Cambridge University Press, 1991, Chapter 18, <https://doi.org/10.1017/CBO9781139172530>.
-- Bjorn Poonen, *Rational Points on Varieties*, Graduate Studies in Mathematics 186, American Mathematical Society, 2017, §8.3, <https://doi.org/10.1090/gsm/186>.
+- Barry Mazur, *On the passage from local to global in number theory*, Bulletin of the American Mathematical Society 29 (1993), no. 1, 14–50, Theorem 1 with its Commentary, and §9, <https://doi.org/10.1090/S0273-0979-1993-00414-2>.

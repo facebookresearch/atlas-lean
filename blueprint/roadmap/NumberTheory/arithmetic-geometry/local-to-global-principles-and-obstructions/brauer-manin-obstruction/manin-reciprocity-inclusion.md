@@ -13,10 +13,6 @@ where $\overline{X(K)}$ denotes the closure of $X(K)$ in $X(\mathbb{A}_K)$. Cons
 1. (**Brauer–Manin obstruction to the Hasse principle**) If $X(\mathbb{A}_K) \ne \emptyset$ and $X(\mathbb{A}_K)^{\operatorname{Br}} = \emptyset$, then $X(K) = \emptyset$;
 2. (**Brauer–Manin obstruction to weak approximation**) If $X(\mathbb{A}_K)^{\operatorname{Br}} \subsetneq X(\mathbb{A}_K)$, then $X(K)$ is not dense in $X(\mathbb{A}_K)$ (weak approximation fails for $X$).
 
-## Proof sketch
-
-Let $P \in X(K)$ be a global rational point and $\mathcal{A} \in \operatorname{Br}(X)$. Pulling back $\mathcal{A}$ along $P \colon \operatorname{Spec} K \to X$ gives a global class $\alpha = P^*(\mathcal{A}) \in \operatorname{Br}(K)$ whose localization at every place $v$ is $\alpha_v = \mathcal{A}(P_v)$. By the Brauer–Hasse–Noether global reciprocity law, $\sum_v \operatorname{inv}_v(\mathcal{A}(P_v)) = \sum_v \operatorname{inv}_v(\alpha_v) = 0$ in $\mathbb{Q}/\mathbb{Z}$, so $P \in X(\mathbb{A}_K)^{\operatorname{Br}}$. Because each evaluation map $(P_v) \mapsto \langle (P_v), \mathcal{A} \rangle_{\mathrm{BM}}$ is continuous into the discrete group $\mathbb{Q}/\mathbb{Z}$, $X(\mathbb{A}_K)^{\operatorname{Br}}$ is closed in $X(\mathbb{A}_K)$ and therefore contains $\overline{X(K)}$.
-
 ## Depends on
 
 - [Manin's Brauer–Manin pairing and Brauer–Manin set](brauer-manin-pairing.md)
