@@ -29884,6 +29884,7 @@
   "WantedExt/Probability/ExactTwoSidedSignTestWanted": {"to": "Probability/nonparametric-survival", "title": "Distribution-freeness of ranks"},
   "WantedExt/Probability/ExpanderLimitPercolationThresholdAMR99Problem0027Wanted": {"to": "Probability/percolation/phase-transition", "title": "Locality of the critical probability"},
   "WantedExt/Probability/FellerGenealogyWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
+  "WantedExt/Probability/FiniteExponentialTiltWanted": {"to": "Probability/point-processes", "title": "Determinantal and Rayleigh laws"},
   "WantedExt/Probability/FiniteMarkovChainHarmonicWanted": {"to": "Probability/markov-chains", "title": "Convergence theorem for finite Markov chains"},
   "WantedExt/Probability/FiniteStatePathIntegralWanted": {"to": "Probability/markov-chains", "title": "Finite continuous-time Markov chains"},
   "WantedExt/Probability/FosterRecurrenceWanted": {"to": "Probability/markov-chains", "title": "Foster–Lyapunov criteria"},

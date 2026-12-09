@@ -197880,6 +197880,7 @@
 "WantedExt.Probability.FellerGenealogy.pureBirth_cut_law": "87cafeaff848fc41",
 "WantedExt.Probability.FellerGenealogy.pureBirth_genealogy_law": "447cdb16060d7689",
 "WantedExt.Probability.FellerGenealogy.reconstructed_cut_law": "c51f84254ffe1657",
+"WantedExt.Probability.FiniteExponentialTiltWanted.finiteExponentialTilt_hasDerivAt_mean": "b36fc8d98f722da2",
 "WantedExt.Probability.FunctionalANOVA.functionalANOVA": "11e880c0de89a074",
 "WantedExt.Probability.GeneralizedExtremeValue.generalizedExtremeValueDistribution": "135f19125c204016",
 "WantedExt.Probability.GeneralizedPareto.generalizedParetoDistributionFunction": "5e76dde0df15897a",
