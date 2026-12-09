@@ -15,17 +15,6 @@ For $n \ge 2$ inputs with correlation matrix $Q = a I_n + b \mathbf{1}\mathbf{1}
 
 **Derivation.** For multiplicative normalization, $Q$ has simple top eigenvalue $a + n b > a$ with unit eigenvector $n^{-1/2}\mathbf{1}$, so Oja convergence forces $w(t) \to n^{-1/2}\mathbf{1}$. For subtractive normalization, projecting $Q w$ onto $\mathbf{1}^\perp$ annihilates the $b\mathbf{1}\mathbf{1}^\top w$ component completely, leaving $\tau_w \dot{w}_\perp = a w_\perp$ with $a > 0$; thus any initial asymmetry amplifies exponentially.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Oja Field](../../../../convergence-of-oja-s-principal-component-rule/oja-field.md)
-
-Proof prerequisites:
-
-- [Oja Field](../../../../convergence-of-oja-s-principal-component-rule/oja-field.md)
-- [Convergence of the averaged Oja rule](../../../../convergence-of-oja-s-principal-component-rule/tendsto-oja.md)
-
 ## Sources
 
 - K. D. Miller and D. J. C. MacKay, "The role of constraints in Hebbian learning," *Neural Computation* 6(1) (1994), 100–126. <https://doi.org/10.1162/neco.1994.6.1.100>
