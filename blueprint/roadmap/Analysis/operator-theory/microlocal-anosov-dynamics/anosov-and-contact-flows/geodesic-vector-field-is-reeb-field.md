@@ -17,6 +17,7 @@ $$
 ## Depends on
 
 - [Canonical contact structure on the unit tangent bundle](canonical-contact-structure-on-unit-tangent-bundle.md)
+- [Horizontal–vertical splitting of the unit tangent bundle](horizontal-vertical-is-compl.md)
 - [Contact Anosov flow](contact-anosov-flow.md)
 - [Geodesic flow on the unit tangent bundle](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesic-flow/is-unit-geodesic-flow.md)
 
