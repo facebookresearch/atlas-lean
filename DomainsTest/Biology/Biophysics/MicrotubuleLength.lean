@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.MicrotubuleLength
+import Domains.Biology.Biophysics.MicrotubuleLength
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -19,7 +19,7 @@ uniqueness, invariance from a boundary state over a positive time interval, and 
 stationary state distinct from the boundary state.
 -/
 
-namespace DomainsTest.Biology.MicrotubuleLength
+namespace DomainsTest.Biology.Biophysics.MicrotubuleLength
 
 open Set Filter
 open scoped Topology
@@ -132,4 +132,4 @@ example : (field parameters shape activation (1 / 4, ![1 / 2, 1 / 2])).2 1 = -1 
 example : (field parameters shape activation (1, ![1, 1])).1 = 2 := by
   norm_num [field, parameters]
 
-end DomainsTest.Biology.MicrotubuleLength
+end DomainsTest.Biology.Biophysics.MicrotubuleLength
