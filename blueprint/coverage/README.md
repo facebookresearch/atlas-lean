@@ -28,12 +28,14 @@ counts cover only the decomposed rows below; they are not repository-wide covera
 These code-library entry points link to the same canonical articles as the
 subject-organized roadmap. They do not create another graph, change a result's
 credit, or give a library's progress totals. A result stays in its mathematical
-subject even when its source module belongs to a different code library.
+subject even when its source module belongs to a different code library. Links
+under **Related mathematical topics** do not assign library membership, and a
+shared prerequisite keeps its own canonical page without joining the dependent
+result's library.
 
 ### Domains
 
-Application-specific models. **Implemented examples** below name their current
-source modules; planned destinations are listed separately when added.
+Application-specific models. **Implemented examples:**
 
 - [The copy ratio is affine in the copy number](../roadmap/Biology/cancer-genomics/tumour-purity-ploidy-and-copy-ratio-algebra/copy-ratio-eq-slope-mul-add-intercept.md),
   in `Domains/Biology/CancerGenomics/Absolute.lean`.
@@ -45,7 +47,7 @@ source modules; planned destinations are listed separately when added.
 - [Residence-time distributions](../roadmap/Chemistry/chemical-kinetics/residence-time-distributions/README.md)
 - [Chemostat dynamics](../roadmap/Biology/population-dynamics/chemostat/README.md)
 
-**Related mathematical topics**, whose links do not assign library membership:
+**Related mathematical topics:**
 
 - [Mathematical chemistry route](../roadmap/Chemistry/README.md), from equilibrium electrochemistry and adsorption to electronic structure and molecular design
 - [Queueing theory](../roadmap/Probability/queueing-theory/README.md)
@@ -62,9 +64,8 @@ Computer-science developments, including algorithms applied to other domains.
 
 - [Gotoh with equal gap scores is Needleman–Wunsch](../roadmap/Biology/bioinformatics/sequence-alignment/gotoh-affine-gap-alignment/gotoh-score-eq-nw-score.md),
   in `CSLibExt/Algorithms/Lean/DynamicProgramming/AffineAlignment.lean`.
-  Its mathematical home is bioinformatics, not a second copy under computer science.
 
-**Related mathematical topics**, whose links do not assign library membership:
+**Related mathematical topics:**
 
 - [Intuitionistic propositional logic](../roadmap/Logic/propositional-logic/intuitionistic-propositional-logic/README.md)
 - [Proof theory](../roadmap/Logic/proof-theory/README.md)
@@ -86,7 +87,7 @@ Physics developments. **Implemented examples:**
 
 - [Astrophysics](../roadmap/Physics/astrophysics/README.md): the structure of stars and compact remnants, radiation and galactic dynamics, and the distance and mass information available from [stellar observables](../roadmap/Physics/astrophysics/stellar-observables/README.md).
 
-**Related mathematical topics**, whose links do not assign library membership:
+**Related mathematical topics:**
 
 - [Linear-system stability](../roadmap/Analysis/ordinary-differential-equations/stability-of-linear-systems/README.md)
 - [Controllability](../roadmap/Analysis/control-theory/controllability-of-linear-systems/README.md)
@@ -95,6 +96,3 @@ Physics developments. **Implemented examples:**
 - [Sampled-data systems](../roadmap/Analysis/control-theory/sampled-data-systems/README.md)
 - [Quantum states, distances and entropy](../roadmap/QuantumInformation/quantum-states-distances-and-entropy/README.md)
 - [Quantum Shannon theory](../roadmap/QuantumInformation/quantum-shannon-theory/README.md)
-
-Shared mathematical prerequisites retain their own canonical pages. Appearing
-as a prerequisite does not make them members of the dependent result's library.
