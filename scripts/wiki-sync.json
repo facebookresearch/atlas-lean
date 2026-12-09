@@ -198058,7 +198058,7 @@
 "WantedExt.Probability.LogarithmicPotential.logarithmicPotential_locallyIntegrable": "72b7f53e11801c10",
 "WantedExt.Probability.MartingaleTransportPlans.martingaleTransportPlans": "ef404eb85f10b2b2",
 "WantedExt.Probability.MultivariateLevyKhintchine.isInfinitelyDivisible_iff_levyKhintchine": "6c399a5868562775",
-"WantedExt.Probability.NeymanRosenbergerAllocationsWanted.neyman_rosenberger_optimal_allocations": "42a58305520e5323",
+"WantedExt.Probability.NeymanRosenbergerAllocationsWanted.neyman_rosenberger_optimal_allocations": "3e60a2b5e25dc033",
 "WantedExt.Probability.NoiselessGaussianDensity.noiselessGaussianModels": "1d903ff2524f0aac",
 "WantedExt.Probability.QueueingTransformMomentsWanted.queueing_transform_moment_limits": "560499beb1b9d977",
 "WantedExt.Probability.RandomWalkOrderStatistics.randomWalkOrderStatisticsAndGaps": "847a35d7d97982eb",
