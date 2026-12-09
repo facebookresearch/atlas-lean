@@ -11,6 +11,7 @@ module
 import CSLibExt.Logics.Epistemic.CounterMachineAnnouncements
 
 open Cslib.Decidability Cslib.Epistemic.Parameterized Cslib.Epistemic.Parameterized.CounterEncoding
+open Cslib.CounterMachineEquivalenceWanted (instrReg)
 
 namespace CounterMachineAnnouncementsTest
 

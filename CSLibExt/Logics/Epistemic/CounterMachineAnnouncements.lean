@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Logics.Epistemic.ParameterizedAnnouncements
 public import CSLibExt.Computability.Decidability.CounterMachines
+public import CSLibExt.TheoryOfComputation.CounterMachineEquivalence
 import Mathlib.Tactic
 
 /-!
@@ -52,7 +53,8 @@ goes on.
 
 Public helpers: the variables `vz`, `vq`, `vy`, `vl`, `vw`, the formulas `exactlyOne`,
 `wellFormed`, `keep`, `pNext`, `pJump`, `stepClause`, `stepFormula`, `initFormula`, the bounds
-`instrReg`, `jumpTarget`, `pcBound`, and `isClosed_machineFormula`.
+`jumpTarget` and `pcBound`, and `isClosed_machineFormula`. The register an instruction names is
+`Cslib.CounterMachineEquivalenceWanted.instrReg`.
 
 ## References
 
@@ -67,16 +69,11 @@ Public helpers: the variables `vz`, `vq`, `vy`, `vl`, `vw`, the formulas `exactl
 namespace Cslib.Epistemic.Parameterized.CounterEncoding
 
 open Cslib.Decidability ParamKripke
+open Cslib.CounterMachineEquivalenceWanted (instrReg)
 
 variable {K : ℕ}
 
 /-! ### Programs -/
-
--- The register an instruction reads or writes.
-def instrReg : CounterInstr → ℕ
-  | .inc r => r
-  | .dec r => r
-  | .jz r _ => r
 
 -- The jump target of an instruction, `0` for an increment or a decrement.
 def jumpTarget : CounterInstr → ℕ
