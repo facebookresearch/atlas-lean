@@ -21,6 +21,8 @@ $$R_0(f) = R_0\,\big[(1-f) + f\,r_s r_t\big].$$
 
 With wearer status fixed, an infective of status $j \in \{0, 1\}$ (non-wearer, wearer) produces new infections in status $i$ at rate proportional to $R_0\, s_i\, t_j\, N_i/N$, where $s_0 = t_0 = 1$, $s_1 = r_s$, $t_1 = r_t$, $N_1/N = f$. The next-generation matrix $K_{ij} = R_0 s_i (N_i/N)\, t_j$ is the outer product of $a_i = R_0 s_i N_i/N$ and $b_j = t_j$, so $\rho(K) = \sum_i a_i b_i = R_0[(1-f) + f r_s r_t]$; at $f = 1$ this is the universal-adoption factor.
 
+Worby and Chang state only the universal-adoption factor $r_t r_s$. The partial-coverage formula is derived here, by the separable-mixing argument of Diekmann, Heesterbeek and Roberts (§2.2): the next-generation matrix of two host categories with $\beta_{ij} = a_i b_j$ has rank one, so its spectral radius is its trace.
+
 ## Sources
 
 - C. J. Worby and H.-H. Chang, "Face mask use in the general population and optimal resource allocation during the COVID-19 pandemic", Nature Communications 11 (2020) 4049, Methods ("Compartmental models"), for the mask-structured model, and Results ("Universal face covering in public can further reduce cases"), for the universal-adoption factor $r_t r_s$, <https://doi.org/10.1038/s41467-020-17922-x> (PMC7426871).
