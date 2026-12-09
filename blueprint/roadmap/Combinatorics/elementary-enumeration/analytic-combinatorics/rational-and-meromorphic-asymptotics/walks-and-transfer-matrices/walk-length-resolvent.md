@@ -1,12 +1,14 @@
 # Walk length generating functions
 
-Let $G$ be a weighted adjacency matrix on finitely many vertices. A step from $i$ to $j$ has weight $G_{ij}$, with weight zero for an absent edge; loops are permitted. Let $[z^n]F_{ij}(z)$ be the sum of the product weights of all $n$-step vertex sequences from $i$ to $j$. The constant coefficient of $F$ is the identity matrix. In formal series,
+Let $G$ be a weighted adjacency matrix on $k$ vertices indexed by $\mathrm{Fin}\,k$, with entries in a commutative ring $R$. A step from $i$ to $j$ has weight $G_{ij}$, with weight zero for an absent edge; loops are permitted. Let $[z^n]F_{ij}(z)$ be the sum of the product weights of all $n$-step vertex sequences from $i$ to $j$. The constant coefficient of $F$ is the identity matrix. In formal series,
 
-$$F(z)=\sum_{n\ge0}z^nG^n=(I-zG)^{-1}=\frac{\operatorname{adj}(I-zG)}{\det(I-zG)}.$$
+$$F(z)=\sum_{n\ge0}z^nG^n=(I-zG)^{-1}=\frac{\operatorname{adj}(I-zG)}{\det(I-zG)},$$
 
-The weights can be real or independent indeterminates, and the determinant in this quotient has constant coefficient one.
+that is, $\det(I-zG)\cdot F(z) = \operatorname{adj}(I-zG)$. The weights can be real or independent indeterminates, and the determinant in this quotient has constant coefficient one.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Powers of a weighted adjacency matrix sum the weights of walks](../../../../../GraphTheory/algebraic-graph-theory/part-01/adj-matrix-pow-weighted-walk-sum.md)
 

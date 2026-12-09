@@ -168137,6 +168137,7 @@
 "MetaMathlibExt.von_szily_super_catalan_identity": "48d2a3a4accc833c",
 "MetaMathlibExt.vosper_eq_iff": "a78b3747841a820c",
 "MetaMathlibExt.vosper_nsmul": "4dae417d89e1199c",
+"MetaMathlibExt.walkGenMatrix_transferMatrix": "8e7271ebf3581336",
 "MetaMathlibExt.wallis_prime_factor_eq": "dc1a771a89f0ea51",
 "MetaMathlibExt.wardGeneralizedBinomialCoefficient": "2e11f2519ca18a5b",
 "MetaMathlibExt.wardGeneralizedBinomialCoefficient_eq_prod_Icc": "fd9c09857f5cd707",

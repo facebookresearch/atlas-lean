@@ -27903,6 +27903,7 @@
   "WantedExt/Combinatorics/UpperBoundSimplicialSpheresWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Upper bound theorem for simplicial spheres"},
   "WantedExt/Combinatorics/ValidOrderingWanted": {"to": "Combinatorics/additive-combinatorics/zero-sum-subset-sums", "title": "Rearrangements with distinct partial sums"},
   "WantedExt/Combinatorics/VanDerWaerdenThreeKErdosProblem721Wanted": {"to": "Combinatorics/ramsey-theory/van-der-waerden-theorems", "title": "Van der Waerden numbers W(3, k)"},
+  "WantedExt/Combinatorics/WalkLengthGeneratingFunctionsWanted": {"to": "Combinatorics/elementary-enumeration/analytic-combinatorics", "title": "Rational and meromorphic asymptotics"},
   "WantedExt/Combinatorics/WeakMasonWanted": {"to": "Combinatorics/matroid-theory", "title": "Mason's conjectures on independent sets"},
   "WantedExt/Combinatorics/WeightedProjectiveSimplexIDPWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Weighted projective space simplices"},
   "WantedExt/Combinatorics/Words/DejeanRepetitionThresholdWanted": {"to": "Combinatorics/combinatorics-on-words/repetitions-in-words", "title": "Dejean's repetition threshold"},
