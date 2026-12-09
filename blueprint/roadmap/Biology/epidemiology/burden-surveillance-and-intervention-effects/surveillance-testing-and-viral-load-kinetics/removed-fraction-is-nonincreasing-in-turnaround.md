@@ -10,7 +10,7 @@ with $\min \emptyset = +\infty$, and define the fraction of infectiousness remov
 
 $$r(\varphi; D, L, T) = \frac{\sum_{t \ge t_{\mathrm{iso}}} F(t)}{\sum_t F(t)}.$$
 
-**Theorem.** For fixed $\varphi$, $D$ and $L$, $r$ is nonincreasing in the turnaround time $T$.
+**Theorem.** For fixed $\varphi$, $D$, $L$ and $t_s$, $r$ is nonincreasing in the turnaround time $T$.
 
 ## Depends on
 

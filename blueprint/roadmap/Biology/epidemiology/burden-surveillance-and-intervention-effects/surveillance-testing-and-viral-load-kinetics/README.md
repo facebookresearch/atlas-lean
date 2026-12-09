@@ -10,5 +10,3 @@ Models that couple a within-host viral load trajectory to a test's limit of dete
 - [Removed fraction is nonincreasing in the LOD](removed-fraction-is-nonincreasing-in-the-lod.md)
 - [Detection-delay bound for periodic screening](detection-delay-bound-for-periodic-screening.md)
 - [R under screening is a ratio of expectations](r-under-screening-is-a-ratio-of-expectations.md)
-- [Weekly screening removes 62–66% of infectiousness](weekly-screening-removes-62-66-of-infectiousness.md)
-- [Frequency and turnaround outweigh sensitivity](frequency-and-turnaround-outweigh-sensitivity.md)

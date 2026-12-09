@@ -26,6 +26,13 @@ None.
 
 Increasing $L$ shrinks $\Delta_L$, so the minimum $\tau_\varphi$ over a smaller set of testing days can only increase; then $t_{\mathrm{iso}}$ can only move later, and $F \ge 0$, so the removed tail can only shrink, while the denominator does not depend on $L$.
 
+## Remarks
+
+The source's simulation findings, beyond the statement above.
+
+- "This analysis demonstrated that there was little difference in averting infectiousness between the two classes of test. Marked reductions in total infectiousness of the individuals were observed by testing daily or every third day, 62 to 66% reduction when testing weekly, and 45 to 47% under biweekly testing (Fig. 1C)." (Results, "Impact of repeated population screening on individuals")
+- "These results demonstrate that effective screening depends largely on frequency of testing and speed of reporting and is only marginally improved by high test sensitivity." (Abstract)
+
 ## Sources
 
 - D. B. Larremore et al., "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening", Science Advances 7 (2021), eabd5393, Results, "Impact of repeated population screening on individuals" (Fig. 1C), <https://doi.org/10.1126/sciadv.abd5393>, PMCID: PMC7775777.
