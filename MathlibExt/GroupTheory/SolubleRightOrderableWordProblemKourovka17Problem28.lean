@@ -34,8 +34,9 @@ corresponding program halts on zero.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.28 (V. V.
-Bludov, A. M. W. Glass). UnsolvedMath record UM-00701330 (`KOU-17.28`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Bludov, A. M. W. Glass). UnsolvedMath record UM-00701330 (`KOU-17.28`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The word problem is posed, as in the resolution, for finitely generated recursively presented
 groups: for a finite generating family `gens : Fin k → G` it is the set of words (lists of letters

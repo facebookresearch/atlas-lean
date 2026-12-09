@@ -15,6 +15,8 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularOverpartition
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 public import MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityExistsGamma0LowerUnipotentTZpowDecomposition
+public import MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityRegularOverpartitionModFourPrimeFamily
+public import MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityRegularOverpartitionModFourSinglePrime
 
 /-!
 # Arithmetic density of ℓ-regular overpartitions (statements)
@@ -22,6 +24,11 @@ public import MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityEx
 Statement-only targets from Murugan P and Fathima S. N, *Arithmetic Density of Certain
 ℓ-Regular Overpartitions*. `A_ℓ(n)` is `regularOverpartitionCount ℓ n`, counted with the
 existing `Nat.Overpartition` structure.
+
+`regularOverpartition_mod_four_prime_family` is proved in
+`MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityRegularOverpartitionModFourPrimeFamily`.
+`regularOverpartition_mod_four_single_prime` is proved in
+`MathlibExt.Combinatorics.Enumerative.RegularOverpartitionDensityRegularOverpartitionModFourSinglePrime`.
 -/
 
 namespace MetaMathlibExt
@@ -116,54 +123,6 @@ public theorem_wanted regularOverpartition_three_mul_two_power_many_primes
             (regularOverpartitionCount (3 * 2 ^ α)
               ((∏ i, ps i) * n / 24))
             0
-
-/--
-**$\ell$-regular overpartitions vanish modulo $4$ along families of primes.** For a natural
-number $\ell$, let $A_\ell(m)$ be the number of overpartitions of $m$ with no part divisible by
-$\ell$. Let $\ell \equiv 3 \pmod 4$, let $k$, $n$ and $j$ be natural numbers, and let
-$p_1, \dots, p_{k+1}$ be primes, not necessarily distinct, each greater than $2$ and congruent
-to $3$ modulo $4$. If $j \not\equiv 0 \pmod{p_{k+1}}$, then
-$$A_\ell\big(p_1^2 \cdots p_k^2 \, p_{k+1} \, (p_{k+1}(4n + 1) + 4j)\big) \equiv 0 \pmod 4.$$
-
-The paper takes $j$ to be an integer; here $j$ is a natural number.
-
-Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
-INTEGERS 25 (2025), Article A3, Theorem 5.
--/
-public theorem_wanted regularOverpartition_mod_four_prime_family
-    (ℓ n k j : ℕ) (hℓ : Nat.ModEq 4 ℓ 3)
-    (ps : Fin (k + 1) → ℕ)
-    (hps : ∀ i, (ps i).Prime ∧ 2 < ps i ∧ Nat.ModEq 4 (ps i) 3)
-    (hj : ¬ Nat.ModEq (ps (Fin.last k)) j 0) :
-    Nat.ModEq 4
-      (regularOverpartitionCount ℓ
-        ((∏ i : Fin k, (ps i.castSucc) ^ 2) *
-          ps (Fin.last k) *
-          (ps (Fin.last k) * (4 * n + 1) + 4 * j)))
-      0
-
-/--
-**$\ell$-regular overpartitions vanish modulo $4$ along powers of one prime.** For a natural
-number $\ell$, let $A_\ell(m)$ be the number of overpartitions of $m$ with no part divisible by
-$\ell$. Let $\ell \equiv 3 \pmod 4$, and let $p > 2$ be a prime with $p \not\equiv 1 \pmod 6$.
-Then for all natural numbers $k$, $n$ and $j$ with $j \not\equiv 0 \pmod p$,
-$$A_\ell\big(p^{2k+2}(4n + 1) + 4j \, p^{2k+1}\big) \equiv 0 \pmod 4.$$
-
-The condition modulo $6$ is the one printed in the paper; it is not replaced by the condition
-$p \equiv 3 \pmod 4$ of Theorem 5.
-
-Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
-INTEGERS 25 (2025), Article A3, Corollary 1.
--/
-public theorem_wanted regularOverpartition_mod_four_single_prime
-    (ℓ p k n j : ℕ) (hℓ : Nat.ModEq 4 ℓ 3)
-    (hp : p.Prime) (hp2 : 2 < p) (hp6 : ¬ Nat.ModEq 6 p 1)
-    (hj : ¬ Nat.ModEq p j 0) :
-    Nat.ModEq 4
-      (regularOverpartitionCount ℓ
-        (p ^ (2 * k + 2) * (4 * n + 1) +
-          p ^ (2 * k + 1) * (4 * j)))
-      0
 
 /--
 **Self-similarity modulo 7 of 7-regular overpartition counts.** Write $A_7(m)$ for the number

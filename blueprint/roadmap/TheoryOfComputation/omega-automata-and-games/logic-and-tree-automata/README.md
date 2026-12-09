@@ -1,6 +1,7 @@
 # Logic and tree automata
 
 - [Monadic second-order logic over words](monadic-second-order-logic-over-words.md)
+- [Word models and satisfaction](word-models-and-satisfaction/README.md)
 - [Büchi–Elgot–Trakhtenbrot theorem](buchielgottrakhtenbrot-theorem.md)
 - [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
 - [Determinization, closure and decision properties of regular tree languages](determinization-closure-and-decision-properties.md)
@@ -22,3 +23,4 @@
 - [Recognition by a finite tree automaton](is-recognizable-language.md)
 - [Determinism and target fibers](deterministic-iff-subsingleton-targets.md)
 - [Uniqueness of deterministic bottom-up runs](run-unique.md)
+- [The Rabin–Mostowski parity index problem for infinite-tree automata](rabin-mostowski-parity-index-problem.md)
