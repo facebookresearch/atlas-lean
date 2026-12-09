@@ -22,9 +22,9 @@ The factor $2$ on the left corrects the source. Benner et al. print Equations A4
 
 Hence, within this regime, if $(n/d)\lambda_C^2$ grows faster than $\log n$, that is $(n/d)/\log n \to \infty$, the false configuration with two causal variants is on average favoured, while if $d$ grows proportionally to $n$ the evidence for the true configuration grows like $\log n$. The reference panel must scale with the GWAS sample size.
 
-## Expansion
+## Remarks
 
-With in-sample LD ($\varepsilon = 0$) the log odds grow like $\log n$, the Occam penalty against the superfluous second effect. With reference LD the quadratic form $\hat{\mathbf z}^\top (I/(n s_\lambda^2) + \tilde R)^{-1}\hat{\mathbf z}$ acquires a residual $n\lambda_C^2\varepsilon^2/d$ that is linear in $n$. The model explains the mismatch between observed $z$-scores and the panel LD by adding a causal effect at $N$, so the linear term eventually dominates $\log n$. Empirically, a panel of $1{,}000$ individuals from the target population was adequate for GWAS of up to about $10{,}000$ individuals, while 1000 Genomes-sized panels were not.
+The source's claims beyond the statement above. Benner et al. write in their abstract that "a reference panel of 1,000 individuals from the target population is adequate for a GWAS cohort of up to 10,000 individuals, whereas smaller panels, such as those from the 1000 Genomes Project, should be avoided."
 
 ## Sources
 
