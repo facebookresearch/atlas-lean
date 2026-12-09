@@ -11,7 +11,7 @@ where $L_0 = \operatorname{diag}(l_1,\dots,l_p)$ with $l_i > 0$, $S(x) = (S(\sig
 **Theorem.**
 1. $\Sigma_{\mathrm{ess}}(\mathcal A) = \Sigma(-L_0) = \{-l_1,\dots,-l_p\}$.
 2. $\Sigma(\mathcal A)$ is at most countable and equals $\Sigma(-L_0)$ together with the characteristic values; each characteristic value outside $\Sigma(-L_0)$ is an isolated eigenvalue with finite-dimensional generalized eigenspace.
-3. Only finitely many characteristic values satisfy $\Re\lambda > -\min_i l_i$.
+3. For every $\varepsilon > 0$, only finitely many characteristic values satisfy $\Re\lambda \ge -\min_i l_i + \varepsilon$.
 4. $(T(t))$ is norm continuous for $t > \tau_m$, and $0$ is asymptotically stable for the linearized equation if and only if $\max\Re\,\Sigma_p(\mathcal A) < 0$; in that case the persistent state $V_f$ is asymptotically stable for the nonlinear equation.
 
 ## Proof depends on
@@ -20,7 +20,11 @@ where $L_0 = \operatorname{diag}(l_1,\dots,l_p)$ with $l_i > 0$, $S(x) = (S(\sig
 
 ## Expansion
 
-The spectrum of $\mathcal A$ is linked to that of the family $L_\lambda = -L_0 + J(\lambda)$ on the Hilbert space $L^2$: $\lambda \in \Sigma_{\mathrm{ess}}(\mathcal A)$ iff $\lambda \in \Sigma_{\mathrm{ess}}(L_\lambda)$, and the essential spectrum is invariant under the compact perturbation $J(\lambda)$, giving part 1. Analytic Fredholm theory then makes the remaining spectrum discrete, and for $\Re\lambda$ large $\|(\lambda+L_0)^{-1}J(\lambda)\| < 1$, which confines characteristic values with $\Re\lambda > -\min l_i$ to a bounded set. Because the generator is neither sectorial nor of pure point spectrum, the step from spectrum to semigroup decay uses eventual norm continuity: for such semigroups the growth bound equals the spectral bound, and the spectral bound is a maximum by part 3. Linear stability passes to the nonlinear equation by a variation-of-constants estimate inside the bounded absorbing set of trajectories.
+The spectrum of $\mathcal A$ is linked to that of the family $L_\lambda = -L_0 + J(\lambda)$ on the Hilbert space $L^2$: $\lambda \in \Sigma_{\mathrm{ess}}(\mathcal A)$ iff $\lambda \in \Sigma_{\mathrm{ess}}(L_\lambda)$, and the essential spectrum is invariant under the compact perturbation $J(\lambda)$, giving part 1. Because the generator is neither sectorial nor of pure point spectrum, the step from spectrum to semigroup decay uses eventual norm continuity: for such semigroups the growth bound equals the spectral bound. Linear stability passes to the nonlinear equation by a variation-of-constants estimate inside the bounded absorbing set of trajectories.
+
+## Remarks
+
+The source states part 3 for the open half-plane itself (Veltz and Faugeras, Section 3.1.1, Corollary 3.5): "Card Σ(A) ∩ {λ ∈ ℂ, ℜλ > −l} < ∞ where l = min_i l_i." Its proof ends: "This relationship states that the CVs λ satisfying ℜλ > −l are located in a bounded set of the right part of ℂ; given that the CV are isolated, there is a finite number of them." This claim does not hold for the open half-plane; see the description. In Section 3.1.2, before Corollary 3.7, it adds: "Notice that because of corollary 3.5, the supremum in (5) is in fact a max."
 
 ## Sources
 
