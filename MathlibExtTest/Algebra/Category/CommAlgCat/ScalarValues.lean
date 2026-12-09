@@ -52,8 +52,9 @@ private theorem class_nonzero : c ≠ 0 := SquareZeroZModNineBaerInverse.nonspli
 
 /-- The canonical scalar double is its distinct negative, through actual coefficient pushout. -/
 private theorem scalar_two_value : (2 : ↥S) • c = -c ∧ (2 : ↥S) • c ≠ c := by
-  simpa only [exalcomm_smul_eq_pushout] using
-    SquareZeroCoefficientPushoutValues.Nine.double_class_distinct
+  change exalcommPushout doubleCoefficient c = -c ∧
+    exalcommPushout doubleCoefficient c ≠ c
+  exact SquareZeroCoefficientPushoutValues.Nine.double_class_distinct
 
 /-- Three annihilates the class because it is the zero scalar in the base algebra. -/
 private theorem scalar_three_zero : (3 : ↥S) • c = 0 := by
