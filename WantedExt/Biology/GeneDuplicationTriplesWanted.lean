@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.LCAReconciliationLcaOptimal
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
-public import Domains.Biology.GeneDuplicationTriples
+public import Domains.Biology.ComputationalBiology.GeneDuplicationTriples
 
 @[expose] public section
 
