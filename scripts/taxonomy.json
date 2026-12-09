@@ -32887,6 +32887,7 @@
   "WantedExt/ComputerScience/WitnessRankWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Sample complexity and exploration"},
   "WantedExt/ComputerScience/WorkListRunningTimeWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Static analysis"},
   "WantedExt/ComputerScience/WriteAheadDataJournalingWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Crash safety"},
+  "WantedExt/ComputerScience/ZeroConcentratedDifferentialPrivacyWanted": {"to": "ComputerScience/cryptography", "title": "Privacy Accounting, Lower Bounds and Private Learning", "folder": "privacy-accounting-lower-bounds-and-private-learning"},
   "WantedExt/EarthScience/EventSedimentLoadWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Highway runoff monitoring"},
   "WantedExt/EarthScience/PointSurfaceBalanceWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Glaciology"},
   "WantedExt/Economics/AsymmetricLaplaceWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
