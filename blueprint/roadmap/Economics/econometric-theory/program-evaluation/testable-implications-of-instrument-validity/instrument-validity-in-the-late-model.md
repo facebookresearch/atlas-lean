@@ -14,7 +14,9 @@ $$
 
 for Borel sets $B \subseteq \mathcal{Y}$ and $d \in \{0, 1\}$. The [compliance types](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/compliance-type.md) of a unit are determined by $(D(0), D(1))$; under monotonicity there are almost surely no defiers, and the compliers are the units with $D(1) > D(0)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Potential-outcomes model with binary instrument and treatment](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/potential-outcomes.md)
 - [Independence assumption for an instrument](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/independence.md)
@@ -22,7 +24,7 @@ for Borel sets $B \subseteq \mathcal{Y}$ and $d \in \{0, 1\}$. The [compliance t
 - [Monotonicity assumption (no defiers)](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/monotonicity.md)
 - [Compliance types of Angrist, Imbens and Rubin](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/compliance-type.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page defines objects and states no result that needs a proof.
 
