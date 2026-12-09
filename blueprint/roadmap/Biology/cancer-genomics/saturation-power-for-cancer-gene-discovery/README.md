@@ -101,3 +101,7 @@
 - [First Passing Count of no pass](first-passing-count-of-no-pass.md)
 - [Probability reaching cutoff](probability-reaching-cutoff.md)
 - [Chi-square limit of the dN/dS likelihood ratio test with one truncating ratio](tendsto-in-distribution-lrt-statistic-ne.md)
+- [Joint law of latent scores and multi-view observations in iCluster](i-cluster-model.md)
+- [Law of one observed entry](i-cluster-model-entry.md)
+- [Covariance of latent and observed entries](i-cluster-model-latent-observed-covarian.md)
+- [The minimal attributable count as an excess over the motif-proportional expectation](min-attributable-count-spec.md)

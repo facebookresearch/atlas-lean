@@ -36,6 +36,8 @@ Learning policies from pairwise preferences and from groups of sampled responses
 - [Pairwise consistency loss of group-relative REINFORCE](consistency-loss.md)
 - [Group-relative REINFORCE direction](direction.md)
 - [Group-relative REINFORCE is a gradient step on a pairwise consistency loss](has-gradient-at-consistency-loss.md)
+- [The expected AsymRE direction is the gradient of the expected objective](has-gradient-at-objective.md)
+- [The threshold of the limit-policy operator](exists-unique-threshold.md)
 
 ## Related topics
 
