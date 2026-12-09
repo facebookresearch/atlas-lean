@@ -29535,6 +29535,7 @@
   "WantedExt/NumberTheory/NearIntegerDistancePointsShared": {"to": "NumberTheory/diophantine-approximation", "title": "Point sets with distances far from integers"},
   "WantedExt/NumberTheory/NearIntegerDistancePointsUnboundedErdosProblem466Wanted": {"to": "NumberTheory/diophantine-approximation", "title": "Point sets with distances far from integers"},
   "WantedExt/NumberTheory/NearIntegerDistancePointsUpperErdosProblem465Wanted": {"to": "NumberTheory/diophantine-approximation", "title": "Point sets with distances far from integers"},
+  "WantedExt/NumberTheory/NesterenkoLinearIndependenceCriterionWanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Irrationality criteria and denominator control", "folder": "irrationality-criteria-and-denominators"},
   "WantedExt/NumberTheory/NeukirchUchidaWanted": {"to": "NumberTheory/algebraic-number-theory/adeles-class-field-theory", "title": "Neukirch–Uchida theorem"},
   "WantedExt/NumberTheory/NewDenominatorFractionsAverageErdosProblem1000Wanted": {"to": "NumberTheory/diophantine-approximation/uniform-distribution-metric", "title": "Reduced fractions with new denominators"},
   "WantedExt/NumberTheory/NewmanScaledDifferenceErdosProblem480Wanted": {"to": "NumberTheory/diophantine-approximation/uniform-distribution-metric", "title": "Irregularities of distribution of sequences"},

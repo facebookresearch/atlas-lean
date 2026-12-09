@@ -20,17 +20,15 @@ $$
 
 Here $\log$ denotes the natural logarithm. The exact limit (rather than an upper limit alone) for $|\ell_n(\theta_1, \dots, \theta_s)|^{1/n}$ is essential because it enforces nonvanishing and prevents the linear forms from decaying faster than $\alpha^n$ (in particular ruling out the identically zero form, which satisfies every upper bound).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
-
-## Proof route
-
-Reduce to a $\mathbb{Q}$-basis $\omega_1, \dots, \omega_d$ of $\operatorname{span}_{\mathbb{Q}}\{\theta_1, \dots, \theta_s\}$ (clearing rational denominators so the coefficients grow at most like $\beta^{n(1+o(1))}$). View each form as a hyperplane in $\mathbb{R}^d$ close to the line $\mathbb{R} \omega$ where $\omega = (\omega_1, \dots, \omega_d)$. By induction on the dimension $r$ of subspaces $V \subset \mathbb{R}^d$ defined over $\mathbb{Q}$ (using the exterior-power height $H(V)$ and the distance $\operatorname{dist}(V, \omega)$), intersecting $V$ with a hyperplane $\ker \ell_n$ that does not contain $V$ lowers the dimension by $1$ while controlling $H(V \cap \ker \ell_n)$ and $\operatorname{dist}(V \cap \ker \ell_n, \omega)$ through the exact lower and upper bounds $\alpha^{n(1 \pm \varepsilon)}$ on $|\ell_n(\omega)|$. After $d - 1$ steps a nonzero rational point close to $\omega$ forces $d \ge 1 - \log \alpha / \log \beta$.
 
 ## Sources
 
