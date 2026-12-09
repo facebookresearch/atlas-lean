@@ -557,4 +557,92 @@ private theorem exists_erase_of_vm_le {m a b : ℕ} (hb : b ≤ m) {v : Finset (
 
 end Intervals
 
+/-! ### Virtual values and labels -/
+
+section Labels
+
+variable {k : ℕ}
+
+-- The corrected virtual value of bundle `j` at the knife positions `V`.
+private noncomputable def vhat (w : ℕ → ℕ → ℝ) (V : Fin (k + 2) → ℕ) (j : Fin (k + 1)) : ℝ :=
+  if (j : ℕ) = 0 then w 0 (V j.succ / 2) else vhatI w (V j.castSucc) (V j.succ)
+
+-- A number below the value of every interval is below every virtual value.
+private theorem le_vhat {w : ℕ → ℕ → ℝ} {x : ℝ} (hx : ∀ c d, x ≤ w c d) (V : Fin (k + 2) → ℕ)
+    (j : Fin (k + 1)) : x ≤ vhat w V j := by
+  unfold vhat vhatI vm
+  split_ifs
+  all_goals first | exact hx _ _ | exact le_min (hx _ _) (hx _ _)
+
+-- A bundle between two knives at the same place has the least virtual value.
+private theorem vhat_le_of_eq {w : ℕ → ℕ → ℝ} (hw : IMono w) {V : Fin (k + 2) → ℕ} (hV0 : V 0 = 0)
+    {b : Fin (k + 1)} (hb : V b.castSucc = V b.succ) (b' : Fin (k + 1)) :
+    vhat w V b ≤ vhat w V b' := by
+  have hsmall : vhat w V b = w 0 (V b.succ / 2) ∧ V b.succ = 0 ∨
+      vhat w V b = vm w (V b.castSucc / 2) ((V b.succ + 1) / 2) := by
+    unfold vhat vhatI
+    split_ifs with h1 h2
+    · left
+      refine ⟨rfl, ?_⟩
+      have : b.castSucc = 0 := Fin.ext (by simp [h1])
+      rw [← hb, this, hV0]
+    · omega
+    · right
+      rfl
+  rcases hsmall with ⟨h, h0⟩ | h
+  · rw [h, h0]
+    exact le_vhat (fun c d => hw.2 _ _ _ _ (by omega)) V b'
+  · rw [h]
+    exact le_vhat (fun c d => vm_le_of_small hw (by omega) c d) V b'
+
+variable {ι : Type*}
+
+-- The owner of a vertex: the agent of the residue of its sum.
+private noncomputable def owner (e : Fin (k + 1) ≃ ι) (V : Fin (k + 2) → ℕ) : ι :=
+  e ⟨(∑ l, V l) % (k + 1), Nat.mod_lt _ (by omega)⟩
+
+open Classical in
+-- The label of a vertex: a bundle between distinct knives that its owner values most.
+private noncomputable def lab (e : Fin (k + 1) ≃ ι) (w : ι → ℕ → ℕ → ℝ)
+    (V : Fin (k + 2) → ℕ) : Fin (k + 1) :=
+  if h : (univ.filter fun j : Fin (k + 1) => V j.castSucc < V j.succ).Nonempty then
+    Classical.choose (exists_max_image _ (fun j => vhat (w (owner e V)) V j) h)
+  else 0
+
+private theorem exists_lt_of_valid {m : ℕ} (hm : 0 < m) {V : Fin (k + 2) → ℕ} (hV : Valid m V) :
+    ∃ j : Fin (k + 1), V j.castSucc < V j.succ := by
+  by_contra h
+  push Not at h
+  have : ∀ j : Fin (k + 2), V j = 0 := by
+    intro j
+    induction j using Fin.induction with
+    | zero => exact hV.1
+    | succ j ih =>
+      have := h j
+      have := hV.2.2 (Fin.castSucc_le_succ j)
+      omega
+  have := this (Fin.last (k + 1))
+  rw [hV.2.1] at this
+  omega
+
+private theorem lab_spec {m : ℕ} (hm : 0 < m) (e : Fin (k + 1) ≃ ι) (w : ι → ℕ → ℕ → ℝ)
+    {V : Fin (k + 2) → ℕ} (hV : Valid m V) :
+    V (lab e w V).castSucc < V (lab e w V).succ ∧
+      ∀ j, V j.castSucc < V j.succ → vhat (w (owner e V)) V j ≤
+        vhat (w (owner e V)) V (lab e w V) := by
+  classical
+  have hne : (univ.filter fun j : Fin (k + 1) => V j.castSucc < V j.succ).Nonempty := by
+    obtain ⟨j, hj⟩ := exists_lt_of_valid hm hV
+    exact ⟨j, mem_filter.2 ⟨mem_univ _, hj⟩⟩
+  have hspec := Classical.choose_spec
+    (exists_max_image _ (fun j => vhat (w (owner e V)) V j) hne)
+  have hlab : lab e w V = Classical.choose
+      (exists_max_image _ (fun j => vhat (w (owner e V)) V j) hne) := by
+    unfold lab
+    simp only [hne, ↓reduceDIte]
+  rw [hlab]
+  exact ⟨(mem_filter.1 hspec.1).2, fun j hj => hspec.2 j (mem_filter.2 ⟨mem_univ _, hj⟩)⟩
+
+end Labels
+
 end MathlibExt.GameTheory.FairDivision.ConnectedEF1Path
