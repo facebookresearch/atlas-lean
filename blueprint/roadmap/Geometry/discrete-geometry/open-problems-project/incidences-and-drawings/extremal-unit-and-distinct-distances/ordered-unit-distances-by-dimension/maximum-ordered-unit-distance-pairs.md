@@ -11,7 +11,7 @@ TOPP 39 asks for upper and lower bounds on $f_d(n)$, particularly when $d=2$ or 
 
 ## Depends on
 
-- [Number of unit distances](../../../part-01/distinct-and-unit-distances/unit-dist-num.md): this is the unordered count. Each unit-distance pair contributes two orientations to $f_d(P)$.
+- [Number of unit distances](../../../../part-01/distinct-and-unit-distances/unit-dist-num.md): this is the unordered count. Each unit-distance pair contributes two orientations to $f_d(P)$.
 
 ## Proof depends on
 
@@ -19,7 +19,7 @@ The question does not assume any particular bound.
 
 ## Expansion
 
-TOPP 39 (12 February 2002, “Partial and Related Results”) gives $f_2(n)=O(n^{4/3})$, citing Spencer, Szemerédi and Trotter (1984), among others. See the [unordered planar bound](../../../part-01/distinct-and-unit-distances/unit-distance-upper-bound.md) and, in dimension four, the [two-circle construction](unit-distance-pairs-from-two-orthogonal-circles.md).
+The [bounds by dimension](README.md) separate the planar and three-dimensional upper bounds from the quadratic construction in dimension four. Improving an estimate in one dimension does not give an exact extremum in that dimension, and counting distinct distances instead of unit pairs changes the problem.
 
 ## Sources
 
