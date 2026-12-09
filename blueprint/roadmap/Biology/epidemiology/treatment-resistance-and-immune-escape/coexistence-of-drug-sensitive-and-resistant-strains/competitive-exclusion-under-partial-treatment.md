@@ -12,11 +12,13 @@ $$R_0^{w} = \frac{\kappa (1 - \epsilon f)}{g}, \qquad R_0^{r} = \frac{\kappa (1 
 
 If both are below one, only the infection-free equilibrium persists. Otherwise only the strain with the larger $R_0$ persists, at total prevalence $1 - 1/R_0$, and the other goes extinct. In particular the resistant strain takes over if and only if $\epsilon f > c$: partial treatment coverage alone never allows stable coexistence in an unstructured population.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A singular real 2 × 2 matrix has exactly the eigenvalues 0 and tr M](../../../../Analysis/partial-differential-equations/bifurcation-of-turing-pattern-branches/exists-eigenvector-iff-of-det-eq-zero.md)
 - [Basic reproduction number of the SIS model](../../sir-seir-and-sis-models/sis-epidemic-model/r0-eq.md)
