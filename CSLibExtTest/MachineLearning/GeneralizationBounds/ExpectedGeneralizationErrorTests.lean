@@ -97,8 +97,8 @@ example : ∫ q, empiricalRisk miss q.1 q.2
   rw [← integral_risk_eq_integral_empiricalRisk_prod memorize Integrable.of_finite,
     integral_risk_memorize]
 
--- The decomposition `E[L_μ(W)] = E[L_S(W)] + gen` and the ghost-sample difference for the
--- memorizer, whose hypotheses are integrable as every function on a finite space is.
+-- The ghost-sample difference for the memorizer. The real-valued losses are integrable on
+-- these finite discrete probability spaces.
 example : expectedGeneralizationError miss labels memorize =
     ∫ q, empiricalRisk miss q.1 q.2
         ∂((Measure.pi fun _ : Fin 1 => labels).prod (hypothesisLaw labels memorize)) -
