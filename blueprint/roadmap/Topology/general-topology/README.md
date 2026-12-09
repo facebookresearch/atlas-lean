@@ -22,7 +22,7 @@ For [compactness](compactness/README.md), start with compact subsets and product
 
 ### Polish Spaces
 
-Polish spaces are separable topological spaces whose topology is induced by a complete metric. See [Polish subspaces](../descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/README.md) for the role of $G_\delta$ sets. For Borel sets and questions about definability, continue to [Descriptive Set Theory](../descriptive-set-theory/README.md).
+Polish spaces are separable topological spaces whose topology is induced by a complete metric. See [Polish subspaces](../../SetTheory/descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/README.md) for the role of $G_\delta$ sets. For Borel complexity and questions about definability, continue to [Descriptive Set Theory](../../SetTheory/descriptive-set-theory/README.md).
 
 ### Sources
 

@@ -9,4 +9,4 @@ Let $A$ be a countable type containing at least two distinct moves. Assuming cho
 
 ## Related topics
 
-- [Existence of a Bernstein set](../../../Topology/descriptive-set-theory/bernstein-set-exists.md): the same diagonalisation, run against the uncountable closed subsets of the reals.
+- [Existence of a Bernstein set](../../descriptive-set-theory/bernstein-set-exists.md): the same diagonalisation, run against the uncountable closed subsets of the reals.

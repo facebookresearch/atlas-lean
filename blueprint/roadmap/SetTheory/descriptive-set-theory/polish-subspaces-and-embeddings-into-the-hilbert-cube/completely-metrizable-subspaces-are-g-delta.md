@@ -6,11 +6,11 @@ Mathlib has the converse, that a countable intersection of open subsets of a com
 
 ## Depends on
 
-- [Metric open ball](../../metric-spaces/metric-open-ball.md)
+- [Metric open ball](../../../Topology/metric-spaces/metric-open-ball.md)
 
 ## Proof depends on
 
-- [Distance to a set vanishes exactly on the closure](../../metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md)
+- [Distance to a set vanishes exactly on the closure](../../../Topology/metric-spaces/distance-to-a-set-vanishes-exactly-on-the-closure.md)
 
 ## Proof
 
