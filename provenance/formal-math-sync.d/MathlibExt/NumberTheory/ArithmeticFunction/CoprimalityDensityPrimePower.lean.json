@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/CoprimalityDensityPrimePower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cf1859cc0c07a125cd19385396a42bf41d0d1fd40f0a42147f3045a31b58d875", "rationale": "Move and prove Tóth’s prime-power Euler product, previously recorded in WantedExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesWanted.lean, and retain the public re-export."}
+  ]
+}
