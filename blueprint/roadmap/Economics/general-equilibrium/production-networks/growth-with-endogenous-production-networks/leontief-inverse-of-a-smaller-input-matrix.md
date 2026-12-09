@@ -30,11 +30,9 @@ $$0 \le r_i(A) - r_i(B) \le \epsilon \sum_{\ell \ge 1} \ell\, \theta^{\ell-1} = 
 
 The source states this lemma with the hypotheses $\sum_j \beta_{ij} \ge \sum_j \alpha_{ij} - \epsilon$ and row sums of $\alpha$ and $\beta$ at most $\theta$, without the entrywise comparison $\beta \le \alpha$. In its application, $\beta = \alpha(S)$ is $\alpha$ with the entries of unused suppliers set to zero, so $\beta \le \alpha$ entrywise.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Invertibility of 1 − A when row sums are below one](../../leontief-input-output-model/is-unit-one-sub-of-row-sum-lt-one.md)
 - [Neumann series for the Leontief inverse when row sums are below one](../../leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)

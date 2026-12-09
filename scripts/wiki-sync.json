@@ -108553,6 +108553,7 @@
 "MathlibExt.Economics.LaborLeisure.laborSupply_hasDerivAt": "2d23a0edf683b939",
 "MathlibExt.Economics.LaborLeisure.leisureDemand": "6c586189d3960496",
 "MathlibExt.Economics.LaborLeisure.leisureDemand_hasDerivAt": "d4184f6d56e09675",
+"MathlibExt.Economics.LeontiefInverseSmallerWanted.leontiefInverseSmaller_rowSum_ge": "58e6d47d022b5ccc",
 "MathlibExt.Economics.LinearFisherMarket": "26d1c18c534a5f25",
 "MathlibExt.Economics.LinearFisherMarket.IsEisenbergGaleOptimal": "927d808a1f7d9a36",
 "MathlibExt.Economics.LinearFisherMarket.IsEisenbergGaleOptimal.exists_isEquilibrium": "e83665690dcd2670",
