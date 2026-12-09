@@ -89,7 +89,7 @@ theorem_wanted moran_tunneling_rate (N : ℕ) (r a u₁ u₂ : ℝ)
     (hN : 2 ≤ N) (hr : 0 < r) (hr₁ : r ≤ 1) (ha : 1 < a)
     (hu₁ : 0 < u₁) (hu₂ : 0 < u₂) :
     let μ := ctmcInputMeasure (moranRateMatrix_isRateMatrix N r hr)
-    let one : Fin (N + 1) := ⟨1, by omega⟩
+    let one : Fin (N + 1) := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_of_lt hN)⟩
     let A := zeroAbsorption N r one
     let V := fun i : Fin (N + 1) => ∫ ω, noSuccessfulMutation N r a u₂ i ω ∂μ
     let R := (N : ℝ) * u₁ * μ.real A *
@@ -99,9 +99,10 @@ theorem_wanted moran_tunneling_rate (N : ℕ) (r a u₁ u₂ : ℝ)
     V 0 = 1 ∧
     V (Fin.last N) = 0 ∧
     ∀ (i : ℕ) (hi₀ : 0 < i) (hiN : i < N),
-      0 = -r * u₂ * moranFixation a N 1 * V ⟨i, by omega⟩ +
-        (r * (V ⟨i + 1, by omega⟩ - V ⟨i, by omega⟩) +
-          (V ⟨i - 1, by omega⟩ - V ⟨i, by omega⟩)) *
+      0 = -r * u₂ * moranFixation a N 1 * V ⟨i, Nat.lt_succ_of_lt hiN⟩ +
+        (r * (V ⟨i + 1, Nat.succ_lt_succ hiN⟩ - V ⟨i, Nat.lt_succ_of_lt hiN⟩) +
+          (V ⟨i - 1, Nat.lt_of_le_of_lt (Nat.sub_le i 1) (Nat.lt_succ_of_lt hiN)⟩ -
+            V ⟨i, Nat.lt_succ_of_lt hiN⟩)) *
           ((N : ℝ) - i) / ((i : ℝ) * r + ((N : ℝ) - i))
 
 end WantedExt.Biology.MoranTunnelingRateWanted

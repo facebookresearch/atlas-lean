@@ -1,22 +1,20 @@
 # The shallow lake model
 
-In the shallow lake model of Mäler, Xepapadeas and de Zeeuw, the phosphorus stock in the algae of a lake, in normalized units $x(t) \ge 0$, evolves with the phosphorus loading $a(t) \ge 0$ by
+In the shallow lake model of Mäler, Xepapadeas and de Zeeuw, let $n\ge1$ be the number of communities. At each time $t\ge0$, community $i$ chooses a phosphorus loading $a_i(t)\ge0$, with total $a(t)=\sum_{i=1}^n a_i(t)$. For $b>0$, a dynamic path has nonnegative normalized phosphorus stock $x(t)$ in the lake's algae, and satisfies, for every $t\ge0$,
 
 $$
-\dot x(t) = a(t) - b\,x(t) + \frac{x(t)^2}{x(t)^2 + 1}, \qquad x(0) = x_0,
+\dot x(t)=a(t)-b x(t)+\frac{x(t)^2}{x(t)^2+1},\qquad x(0)=x_0\ge0.
 $$
 
-where $b > 0$ combines the loss rate (sedimentation, outflow, sequestration) with the internal recycling of phosphorus. This is a rescaling of $\dot P = L - sP + rP^2/(P^2 + m^2)$, with $x = P/m$, $a = L/r$, $b = sm/r$ and time measured in units of $m/r$: for $\tau = rt/m$, $dx/d\tau = (1/r)\, dP/dt = L/r - (sm/r)\,x + x^2/(x^2 + 1)$.
+Time derivatives are taken on $[0,\infty)$, using the right derivative at zero. The coefficient $b$ combines phosphorus loss and internal recycling. For $s,r,m>0$, nonnegative physical stock $P$ and loading $L$, the dimensional drift is $L-sP+rP^2/(P^2+m^2)$. If $P$ has this derivative at $t$, put $\tau=rt/m$, $x(\tau)=P(t)/m$, $a(\tau)=L(t)/r$ and $b=sm/r$. Then $dx/d\tau=(dP/dt)/r=a-bx+x^2/(x^2+1)$.
 
-The lake is shared by $n$ communities. Community $i$ chooses its loading $a_i \ge 0$, total loading is $a = \sum_{i=1}^n a_i$, and community $i$'s welfare flow is $\ln a_i - c x^2$ with $c > 0$: the logarithmic term values the lake as a waste sink, for instance for agriculture, and $-cx^2$ the loss of ecological services. In the static problem the stock is at its steady state for the chosen constant loadings, $a - bx + x^2/(x^2 + 1) = 0$. In the dynamic problem community $i$'s objective is $W_i = \int_0^\infty e^{-\rho t}\big[\ln a_i(t) - c\,x(t)^2\big]\,dt$, with $\rho > 0$.
+For $b>0$, a static state has nonnegative stock and nonnegative constant individual loadings with $a-bx+x^2/(x^2+1)=0$. Neither the dynamic nor the static condition holds for $b\le0$.
 
-## Depends on
+Zero loading is allowed in the state equation. For $c>0$, $x\ge0$ and strictly positive own loading $a_i$, community $i$'s welfare flow is $\ln a_i-cx^2$: the logarithmic term values the lake as a waste sink, and the quadratic cost represents lost ecological services. For $c,\rho>0$, with stock and all loadings nonnegative on $[0,\infty)$, a real number $W_i$ is the community's discounted welfare exactly when its own loading is strictly positive at every time, the discounted flow is Lebesgue-integrable on that interval, and
 
-None.
-
-## Proof depends on
-
-None.
+$$
+W_i=\int_0^\infty e^{-\rho t}\bigl(\ln a_i(t)-cx(t)^2\bigr)\,dt.
+$$
 
 ## Sources
 

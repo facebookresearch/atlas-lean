@@ -32,6 +32,10 @@ Stoichiometric bookkeeping of the central energy pathways, of protein and sterol
 
 - [Net reaction of the urea cycle](net-reaction-of-the-urea-cycle.md)
 
+## Nucleotide synthesis
+
+- [Pyrimidine nucleotide synthesis](pyrimidine-nucleotide-synthesis/README.md)
+
 ## Lipid synthesis
 
 - [Net reaction of squalene synthesis from acetyl-CoA](net-reaction-of-squalene-synthesis-from-acetyl-coa.md)

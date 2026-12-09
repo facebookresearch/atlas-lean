@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "CSLibExt/MachineLearning/AdaBoost.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "07a6a28dfb2a72b8311a0fc67d4d0b5b8e571bfb2dd31725a777217abd50f66d", "rationale": "ATLAS-side edit not in formal-math: lemmas or proof changes, and docstring fixes, from the Lean behind the ATLAS wiki (#4302). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "72471860daffbff075b506b2fb4edce59706c5fc7dfdcfc91683e9414033d41c"}
+    {"path": "CSLibExt/MachineLearning/AdaBoost.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bae0e662325e2c2e11cec4d9e8ed4c4871e3227f553d56368688bf7bd3ab3481", "rationale": "ATLAS-side edit not in formal-math: lemmas or proof changes, and docstring fixes, from the Lean behind the ATLAS wiki (#4302). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: Restate docstrings to match the Lean statements (Atlas wiki re-check of the AdaBoost training-error bound).", "upstream_sha256": "72471860daffbff075b506b2fb4edce59706c5fc7dfdcfc91683e9414033d41c"}
   ]
 }

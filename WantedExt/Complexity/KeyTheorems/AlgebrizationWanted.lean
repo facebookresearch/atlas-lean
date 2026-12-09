@@ -21,6 +21,7 @@ public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
+public import CSLibExt.Complexity.KeyTheorems.MultilinearExtension
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.RingTheory.AdjoinRoot
@@ -85,16 +86,6 @@ used the least prime above `2 ^ (n + 1)`; Bertrand's postulate only bounds
 its bit length and does not give a deterministic polynomial-time algorithm
 for finding it, so computability of that schedule was unsupported.)
 -/
-
-/-- **Multilinear extension of a Boolean function.** Identify the booleans true and false with $1$
-and $0$. Let $F$ be a field, $n$ a natural number and $f : \{0,1\}^n \to \{0,1\}$.
-The multilinear extension of $f$ at a point $x = (x_0, \dots, x_{n-1}) \in F^n$ is
-$$\sum_{a \in \{0,1\}^n} f(a) \prod_{i=0}^{n-1} \ell_{a_i}(x_i),$$
-where $f(a) \in \{0, 1\}$ is read in $F$, $\ell_1(t) = t$ and $\ell_0(t) = 1 - t$. -/
-noncomputable def multilinearExt {n : ℕ} {F : Type*} [Field F]
-    (f : (Fin n → Bool) → Bool) (x : Fin n → F) : F :=
-  ∑ a : Fin n → Bool, (if f a then 1 else 0) *
-    ∏ i : Fin n, (if a i then x i else 1 - x i)
 
 /-- **Restriction of an oracle to inputs of length $n$.** For a function $B$ from bitstrings to
 booleans and a natural number $n$, the restriction of $B$ to inputs of length $n$ is the function

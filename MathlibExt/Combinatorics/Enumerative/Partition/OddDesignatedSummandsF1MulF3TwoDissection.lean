@@ -21,7 +21,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
-import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
 
@@ -50,7 +50,7 @@ namespace f1_mul_f3_two_dissection
 
 local notation "P" => qPochhammerInfRaw
 
-private lemma norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {n : ℕ} (hn : n ≠ 0) :
+public lemma norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {n : ℕ} (hn : n ≠ 0) :
     ‖q ^ n‖ < 1 := by
   rw [norm_pow]
   exact pow_lt_one₀ (norm_nonneg _) hq hn
@@ -120,18 +120,22 @@ private lemma eulerFunction_eq_poch {x : ℂ} (h : ‖x‖ < 1) :
   (hasProd_eulerFunction h).unique
     ((hasProd_qPochhammerInf x x h).congr_fun fun n => by rw [pow_succ'])
 
+/-- Ramanujan's theta product at parameters `x ≠ 0` and `y` with `x * y = r ^ 2`, for some
+`r ≠ 0` with `‖r‖ < 1`. -/
+private lemma theta_product_of_mul_eq {x y r : ℂ} (hx : x ≠ 0) (hr0 : r ≠ 0) (hr : ‖r‖ < 1)
+    (hxy : x * y = r ^ 2) :
+    ramanujanThetaRaw x y = P (r ^ 2) (r ^ 2) * P (-x) (r ^ 2) * P (-y) (r ^ 2) := by
+  have hy : (x / r)⁻¹ * r = y := by
+    field_simp
+    linear_combination -hxy
+  have hprod := theta_product (x / r) r (div_ne_zero hx hr0) hr
+  rwa [div_mul_cancel₀ x hr0, hy] at hprod
+
 private lemma theta_neg_q {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw (-q) (-q ^ 5) = P (q ^ 6) (q ^ 6) * P q (q ^ 6) * P (q ^ 5) (q ^ 6) := by
-  have hq2 : q ^ 2 ≠ 0 := pow_ne_zero 2 hq
-  have hzr : (q ^ 2)⁻¹ * (-q ^ 3) = -q := by field_simp
-  have hzr' : ((q ^ 2)⁻¹)⁻¹ * (-q ^ 3) = -q ^ 5 := by rw [inv_inv]; ring
-  have hr2 : (-q ^ 3) ^ 2 = q ^ 6 := by ring
-  have hr : ‖-q ^ 3‖ < 1 := by
-    rw [norm_neg]
-    exact norm_pow_lt_one h (by decide)
-  have hprod := theta_product ((q ^ 2)⁻¹) (-q ^ 3) (inv_ne_zero hq2) hr
-  rw [hzr, hzr', hr2] at hprod
-  simpa only [neg_neg] using hprod
+  have hprod := theta_product_of_mul_eq (x := -q) (y := -q ^ 5) (r := q ^ 3)
+    (neg_ne_zero.mpr hq) (pow_ne_zero 3 hq) (norm_pow_lt_one h (by decide)) (by ring)
+  simpa only [← pow_mul, neg_neg] using hprod
 
 private lemma theta_neg_cube {q : ℂ} (h : ‖q‖ < 1) :
     ramanujanThetaRaw (-q ^ 3) (-q ^ 3) =
@@ -146,26 +150,16 @@ private lemma theta_neg_cube {q : ℂ} (h : ‖q‖ < 1) :
 private lemma theta_four_eight {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw (q ^ 4) (q ^ 8) =
       P (q ^ 12) (q ^ 12) * P (-q ^ 4) (q ^ 12) * P (-q ^ 8) (q ^ 12) := by
-  have hq2 : q ^ 2 ≠ 0 := pow_ne_zero 2 hq
-  have hzr : (q ^ 2)⁻¹ * (q ^ 6) = q ^ 4 := by field_simp
-  have hzr' : ((q ^ 2)⁻¹)⁻¹ * (q ^ 6) = q ^ 8 := by rw [inv_inv]; ring
-  have hr2 : (q ^ 6) ^ 2 = q ^ 12 := by ring
-  have hprod := theta_product ((q ^ 2)⁻¹) (q ^ 6) (inv_ne_zero hq2)
-    (norm_pow_lt_one h (by decide))
-  rw [hzr, hzr', hr2] at hprod
-  exact hprod
+  have hprod := theta_product_of_mul_eq (x := q ^ 4) (y := q ^ 8) (r := q ^ 6)
+    (pow_ne_zero 4 hq) (pow_ne_zero 6 hq) (norm_pow_lt_one h (by decide)) (by ring)
+  simpa only [← pow_mul] using hprod
 
 private lemma theta_two_ten {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw (q ^ 2) (q ^ 10) =
       P (q ^ 12) (q ^ 12) * P (-q ^ 2) (q ^ 12) * P (-q ^ 10) (q ^ 12) := by
-  have hq4 : q ^ 4 ≠ 0 := pow_ne_zero 4 hq
-  have hzr : (q ^ 4)⁻¹ * (q ^ 6) = q ^ 2 := by field_simp
-  have hzr' : ((q ^ 4)⁻¹)⁻¹ * (q ^ 6) = q ^ 10 := by rw [inv_inv]; ring
-  have hr2 : (q ^ 6) ^ 2 = q ^ 12 := by ring
-  have hprod := theta_product ((q ^ 4)⁻¹) (q ^ 6) (inv_ne_zero hq4)
-    (norm_pow_lt_one h (by decide))
-  rw [hzr, hzr', hr2] at hprod
-  exact hprod
+  have hprod := theta_product_of_mul_eq (x := q ^ 2) (y := q ^ 10) (r := q ^ 6)
+    (pow_ne_zero 2 hq) (pow_ne_zero 6 hq) (norm_pow_lt_one h (by decide)) (by ring)
+  simpa only [← pow_mul] using hprod
 
 private lemma split_q2_3 {q : ℂ} (h : ‖q‖ < 1) :
     P (q ^ 2) (q ^ 2) = P (q ^ 2) (q ^ 6) * P (q ^ 4) (q ^ 6) * P (q ^ 6) (q ^ 6) := by
@@ -273,6 +267,13 @@ private lemma prod_left {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     split_q2_3 h, split_q_6 h, split_q3_2 h]
   ring
 
+/-- For `‖q‖ < 1`, pairing the q-Pochhammer products at `q ^ a` and `-q ^ a` with base `q ^ 12`
+gives the product at `q ^ (2 * a)` with base `q ^ 24`. -/
+private lemma pair_prod_q12 {q : ℂ} (h : ‖q‖ < 1) (a : ℕ) :
+    P (q ^ a) (q ^ 12) * P (-q ^ a) (q ^ 12) = P (q ^ (2 * a)) (q ^ 24) := by
+  have hp := pair_prod (q ^ a) (q ^ 12) (norm_pow_lt_one h (by decide))
+  simpa only [← pow_mul, mul_comm a 2] using hp
+
 private lemma prod_mid {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw (q ^ 4) (q ^ 8) * eulerFunction (q ^ 4) * eulerFunction (q ^ 24) =
       eulerFunction (q ^ 8) * eulerFunction (q ^ 12) ^ 2 := by
@@ -280,12 +281,6 @@ private lemma prod_mid {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
   have h8 := norm_pow_lt_one (n := 8) h (by decide)
   have h12 := norm_pow_lt_one (n := 12) h (by decide)
   have h24 := norm_pow_lt_one (n := 24) h (by decide)
-  have r1 : P (q ^ 4) (q ^ 12) * P (-q ^ 4) (q ^ 12) = P (q ^ 8) (q ^ 24) := by
-    have hp := pair_prod (q ^ 4) (q ^ 12) h12
-    simpa only [← pow_mul] using hp
-  have r2 : P (q ^ 8) (q ^ 12) * P (-q ^ 8) (q ^ 12) = P (q ^ 16) (q ^ 24) := by
-    have hp := pair_prod (q ^ 8) (q ^ 12) h12
-    simpa only [← pow_mul] using hp
   rw [theta_four_eight hq h, eulerFunction_eq_poch h4, eulerFunction_eq_poch h24,
     eulerFunction_eq_poch h8, eulerFunction_eq_poch h12, split_q4_3 h, split_q8_3 h]
   have key : (P (q ^ 4) (q ^ 12) * P (-q ^ 4) (q ^ 12)) *
@@ -293,7 +288,7 @@ private lemma prod_mid {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
         (P (q ^ 12) (q ^ 12) ^ 2 * P (q ^ 24) (q ^ 24))) =
       P (q ^ 8) (q ^ 24) * P (q ^ 16) (q ^ 24) *
         (P (q ^ 12) (q ^ 12) ^ 2 * P (q ^ 24) (q ^ 24)) := by
-    rw [r1, r2]
+    rw [pair_prod_q12 h 4, pair_prod_q12 h 8]
     ring
   linear_combination key
 
@@ -307,12 +302,6 @@ private lemma prod_right {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
   have h8 := norm_pow_lt_one (n := 8) h (by decide)
   have h12 := norm_pow_lt_one (n := 12) h (by decide)
   have h24 := norm_pow_lt_one (n := 24) h (by decide)
-  have r1 : P (q ^ 2) (q ^ 12) * P (-q ^ 2) (q ^ 12) = P (q ^ 4) (q ^ 24) := by
-    have hp := pair_prod (q ^ 2) (q ^ 12) h12
-    simpa only [← pow_mul] using hp
-  have r2 : P (q ^ 10) (q ^ 12) * P (-q ^ 10) (q ^ 12) = P (q ^ 20) (q ^ 24) := by
-    have hp := pair_prod (q ^ 10) (q ^ 12) h12
-    simpa only [← pow_mul] using hp
   rw [theta_two_ten hq h, eulerFunction_eq_poch h2, eulerFunction_eq_poch h8,
     eulerFunction_eq_poch h12, eulerFunction_eq_poch h4, eulerFunction_eq_poch h6,
     eulerFunction_eq_poch h24, split_q2_6 h, split_q4_12_2 h, split_q6_12_2 h,
@@ -334,7 +323,7 @@ private lemma prod_right {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
                 ((P (q ^ 12) (q ^ 24) * P (q ^ 24) (q ^ 24)) *
                   ((P (q ^ 8) (q ^ 24) * P (q ^ 16) (q ^ 24) * P (q ^ 24) (q ^ 24)) *
                     (P (q ^ 12) (q ^ 24) * P (q ^ 24) (q ^ 24)))))))) := by
-    rw [r1, r2]
+    rw [pair_prod_q12 h 2, pair_prod_q12 h 10]
     ring
   linear_combination key
 
