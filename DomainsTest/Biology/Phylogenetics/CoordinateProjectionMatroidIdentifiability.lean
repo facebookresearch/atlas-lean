@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CoordinateProjectionMatroidIdentifiability
+import Domains.Biology.Phylogenetics.CoordinateProjectionMatroidIdentifiability
 
 /-!
 # Tests for the coordinate projection matroid certificate
