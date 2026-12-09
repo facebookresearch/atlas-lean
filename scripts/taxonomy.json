@@ -23337,6 +23337,7 @@
   "MathlibExt/Probability/Distributions/StdGaussianHyperplane": {"to": "Probability/distributions/continuous", "title": "Multivariate normal distribution"},
   "MathlibExt/Probability/Distributions/StudentCoefficient": {"to": "Probability/linear-models-multivariate", "title": "Student's t and Snedecor's F distributions"},
   "MathlibExt/Probability/Distributions/StudentT": {"to": "Probability/linear-models-multivariate", "title": "Student's t and Snedecor's F distributions"},
+  "MathlibExt/Probability/Distributions/SuperFrechet": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "MathlibExt/Probability/Distributions/TopOrderStatistics": {"to": "Probability/distributions/distribution-functions", "title": "Highest and second-highest order statistics"},
   "MathlibExt/Probability/Distributions/TruncatedTailSum": {"to": "Probability/moments", "title": "Truncated tail sums"},
   "MathlibExt/Probability/Distributions/Weibull": {"to": "Probability/distributions/continuous", "title": "Weibull distribution"},
