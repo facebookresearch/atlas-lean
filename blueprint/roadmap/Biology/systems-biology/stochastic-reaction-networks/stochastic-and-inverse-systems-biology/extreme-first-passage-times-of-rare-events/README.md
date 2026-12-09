@@ -1,3 +1,5 @@
 # Extreme first passage times of rare events
 
-- [Three regimes of the fastest rare-event time under small noise and many searchers](three-regimes-of-the-fastest-rare-event-time-under-small-noise.md)
+- [Extreme first passage time under labor shortage](extreme-first-passage-time-under-labor-shortage.md)
+- [Extreme first passage time under balanced labor](extreme-first-passage-time-under-balanced-labor.md)
+- [Extreme first passage time under labor surplus](extreme-first-passage-time-under-labor-surplus.md)

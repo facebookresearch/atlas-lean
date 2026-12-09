@@ -1,3 +1,5 @@
 # Stochastic models of T-cell activation
 
-- [Sharp large deviations for T-cell activation by foreign peptides](sharp-large-deviations-for-t-cell-activation-by-foreign-peptides.md)
+- [Annealed sharp asymptotics of T-cell activation](annealed-sharp-asymptotics-of-t-cell-activation.md)
+- [Quenched sharp asymptotics of T-cell activation](quenched-sharp-asymptotics-of-t-cell-activation.md)
+- [Gaussian expansion of the quenched rate function](gaussian-expansion-of-the-quenched-rate-function.md)
