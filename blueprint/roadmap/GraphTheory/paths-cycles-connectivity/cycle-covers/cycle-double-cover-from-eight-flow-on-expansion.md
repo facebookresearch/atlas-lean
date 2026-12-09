@@ -10,7 +10,7 @@ The statement that, for every finite loopless multigraph $G$ and every rotation 
 
 ## Expansion
 
-Check the affine-pair construction on all cubic vertex flow configurations, then prove that projection onto spokes preserves even incidence and exactly-two coverage for every original edge. Decompose each projected even set into edge-disjoint minimal nonempty circuits without collapsing repeated list entries. The proof must survive the multigraph and cover bridges.
+Prove that a nowhere-zero $\Gamma$-flow on the cubic expansion of $(G, R)$ yields a cycle double cover of $G$: a finite list of circuits of $G$, possibly with repeated entries, in which every edge lies in exactly two entries. The hypotheses are exactly those of the statement; in particular $G$ is not assumed bridgeless, and parallel edges stay distinct edges. Along the way, prove that every even edge set of a finite loopless multigraph is a disjoint union of circuits.
 
 ## Remarks
 

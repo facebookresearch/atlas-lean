@@ -6,7 +6,7 @@ An even edge set has even degree at every vertex, counting edge ends. A circuit 
 
 ## Expansion
 
-Use a finite multigraph model with separately indexed edges, not a simple-graph adjacency relation that merges parallel edges. Prove that the singleton-cut test matches deletion of a bridge and that minimal nonempty even edge sets agree with simple closed walks up to their edge sets, including digons and disconnected graphs.
+Prove that a single edge forms a cut exactly when deleting it increases the number of connected components, and that the circuits are exactly the edge sets of cycles (closed walks that repeat no vertex and no edge), two parallel edges forming a cycle, also when the graph is not connected.
 
 ## Sources
 
