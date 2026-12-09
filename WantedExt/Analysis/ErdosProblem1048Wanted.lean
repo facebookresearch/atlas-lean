@@ -45,11 +45,12 @@ namespace MathlibExt.Analysis.ErdosProblem1048Wanted
 /-! Source record `FC-ErdosProblem1048`, ported from FormalConjectures
 `ErdosProblems/1048.lean` (`theorem erdos_1048` and its six variants)
 and checked against erdosproblems.com/1048. `levelSet` (cf. Erdos1043,
-same repository) is inlined. Status: resolved false (Pommerenke [Po61]). The
-historical positive large-diameter claim is preserved as `conjecture`
-(disproved); its negation is the unregistered companion
-`disprovedConjecture`. Pommerenke's counterexamples and positive bounds
-are the established targets below. -/
+same repository) is inlined. Erdős Problems, Problem #1048, records that
+"Pommerenke [Po61] proved the answer is no for $r>1$" and, for $0<r\leq 1$,
+that "the answer is yes, as also shown by Pommerenke [Po61]". The historical
+positive large-diameter claim is preserved as `conjecture`; its negation is
+the unregistered companion `disprovedConjecture`. The examples and bounds that
+source attributes to Pommerenke are the targets below. -/
 
 /-- The sublevel set `{z : |f(z)| ≤ 1}` (cf. Erdos1043, inlined). -/
 def levelSet (f : Polynomial ℂ) : Set ℂ :=
@@ -93,8 +94,8 @@ def positiveLeOne : Prop :=
       Metric.ediam (connectedComponentIn (openLevelSet f) z)
 
 /-- The statement that for `0 ≤ r ≤ 1 / 2`, every monic polynomial of positive degree whose roots
-all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of diameter
-at least `2`. -/
+`z` all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of
+diameter at least `2`. -/
 def positiveLeHalf : Prop :=
   ∀ (r : ℝ) (_hr₀ : 0 ≤ r) (_hr₁ : r ≤ 1 / 2) (f : ℂ[X])
     (_hmonic : f.Monic) (_hdeg : f.degree ≥ 1) (_hroots : ∀ z ∈ f.roots, ‖z‖ ≤ r),
@@ -107,8 +108,8 @@ def monomialDiameter : Prop :=
     Metric.ediam (connectedComponentIn (levelSet ((X : ℂ[X]) ^ n)) 0) = 2
 
 /-- The statement that for `1 / 2 < r ≤ (√5 - 1) / 2`, every monic polynomial of positive degree
-whose roots all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set
-of diameter greater than `1 / r`. -/
+whose roots `z` all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel
+set of diameter greater than `1 / r`. -/
 def positiveMidLower : Prop :=
   ∀ (r : ℝ) (_hr₀ : 1 / 2 < r)
     (_hr₁ : r ≤ (Real.sqrt 5 - 1) / 2) (f : ℂ[X]) (_hmonic : f.Monic)
@@ -116,7 +117,7 @@ def positiveMidLower : Prop :=
     ENNReal.ofReal (1 / r) < Metric.ediam (connectedComponentIn (levelSet f) 0)
 
 /-- The statement that for `(√5 - 1) / 2 ≤ r ≤ 1`, every monic polynomial of positive degree whose
-roots all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of
+roots `z` all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of
 diameter greater than `2 - r ^ 2`. -/
 def positiveMidUpper : Prop :=
   ∀ (r : ℝ) (_hr₀ : (Real.sqrt 5 - 1) / 2 ≤ r)

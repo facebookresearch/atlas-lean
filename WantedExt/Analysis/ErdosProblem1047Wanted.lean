@@ -48,11 +48,13 @@ namespace MathlibExt.Analysis.ErdosProblem1047Wanted
 `def componentsIn`, `theorem erdos_1047`, `pommerenke`, `goodman`,
 `goodman_simple_roots`, `referee`) and checked against
 erdosproblems.com/1047. The vacuous `max_non_convex_components` claim
-(unknown function as a term) is skipped. Status: resolved false (Pommerenke,
-Goodman). The historical positive convexity claim is preserved as
-`conjecture` (disproved); its negation is the unregistered companion
-`disprovedConjecture`. The four counterexamples are the established
-targets `pommerenke`, `goodman`, `goodmanSimpleRoots`, and `referee`. -/
+(unknown function as a term) is skipped. Erdős Problems, Problem #1047,
+records that "The answer is no, as shown by Pommerenke [Po61]", together with
+Goodman's examples [Go66] and the example the referee of Goodman's paper gave.
+The historical positive convexity claim is preserved as `conjecture`; its
+negation is the unregistered companion `disprovedConjecture`. The four
+recorded examples are the targets `pommerenke`, `goodman`,
+`goodmanSimpleRoots`, and `referee`. -/
 
 /-- The sublevel set `{ z: |f(z)| ≤ c }` of a polynomial `f ∈ ℂ[x]`. -/
 def sublevelSet (f : ℂ[X]) (c : ℝ) : Set ℂ := {z : ℂ | ‖f.eval z‖ ≤ c}
