@@ -24,7 +24,8 @@ universe u v w
 
 namespace UninterpretedPrograms
 
-/-- An algebraic signature with a distinct initial-value constant for each variable. -/
+/-- **Algebraic signature with initial-value constants.** An algebraic signature with a
+distinct initial-value constant for each variable. -/
 structure Signature (V : Type v) where
   language : FirstOrder.Language.{u, u}
   algebraic : language.IsAlgebraic
@@ -131,7 +132,8 @@ def NoFeasibleExecution {V : Type v} (S : Signature.{u, v} V) (s : Program S) : 
   ∀ (M : Type w) [Nonempty M] [S.language.Structure M],
     ∀ ρ ∈ executions S s, ¬ Feasible S M ρ
 
-/-- The least equivalence compatible with every function symbol and containing prior equalities. -/
+/-- **Congruence closure of the equality assumes.** The least equivalence compatible with
+every function symbol and containing prior equalities. -/
 def Congruent {V : Type v} (S : Signature.{u, v} V) (σ : List (Letter S))
     (t t' : GroundTerm S) : Prop :=
   ∀ R : Setoid (GroundTerm S),
@@ -182,7 +184,8 @@ def Postcondition.firstVariable {V : Type v} : Postcondition V → V
   | .disj φ _ => φ.firstVariable
   | .neg φ => φ.firstVariable
 
-/-- Compile a Boolean equality formula by selecting its success or failure continuation. -/
+/-- **Test of an equality postcondition.** Compile a Boolean equality formula by selecting
+its success or failure continuation. -/
 def testPostcondition {V : Type v} (S : Signature.{u, v} V) :
     Postcondition V → Program S → Program S → Program S
   | .equal x y, yes, no => .branch (.equal x y) yes no
