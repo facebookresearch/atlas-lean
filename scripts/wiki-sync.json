@@ -190548,6 +190548,8 @@
 "WantedExt.Biology.CharacteristicRootsWanted.IsCharacteristicRoot": "82d15a2db354aaeb",
 "WantedExt.Biology.CharacteristicRootsWanted.characteristic_roots": "b0e790211565a3ab",
 "WantedExt.Biology.CharacteristicRootsWanted.complexZeroExtension": "0e8f7f2bacb24875",
+"WantedExt.Biology.ChemicalMasterEquationWanted.chemical_master_equation": "5bb968c2ae29c2ef",
+"WantedExt.Biology.ChemicalMasterEquationWanted.zeroExtend": "b2793a48c56f4c2e",
 "WantedExt.Biology.ChemicalMasterMomentBoundsWanted.IsStationarySolution": "b172d80e9af378e9",
 "WantedExt.Biology.ChemicalMasterMomentBoundsWanted.dotTrunc": "16a40af52c3b6d89",
 "WantedExt.Biology.ChemicalMasterMomentBoundsWanted.gPoly": "3c784ddb735b8e40",

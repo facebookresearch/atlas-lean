@@ -25858,6 +25858,7 @@
   "WantedExt/Biology/CensoredClusterLikelihoodWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/ChainBinomialSEIRWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/CharacteristicRootsWanted": {"to": "Biology/physiology/hematopoietic-and-cellular-homeostasis", "title": "Age-structured maturation and distributed delay"},
+  "WantedExt/Biology/ChemicalMasterEquationWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Linear noise approximation"},
   "WantedExt/Biology/ChemicalMasterMomentBoundsWanted": {"to": "Biology/systems-biology", "title": "Stochastic reaction networks"},
   "WantedExt/Biology/ChemicalOrganizationCyclesWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Pseudo-RAF sets of catalytic reaction systems"},
   "WantedExt/Biology/ChemostatFeedbackStabilizationWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
