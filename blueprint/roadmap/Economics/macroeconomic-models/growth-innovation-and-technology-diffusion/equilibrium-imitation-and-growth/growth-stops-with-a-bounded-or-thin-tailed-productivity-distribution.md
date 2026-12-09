@@ -40,7 +40,7 @@ The two forms of $\kappa$ agree, and $\kappa > 1$ because $\varsigma < 1 - \tau$
 Part 3: the first claim holds because the limit $1$ is below $\kappa$. $\square$
 
 The source states these facts in its Proposition 2 and proves them in Appendix F, Section E: part 2 is its inequality (F47), written with the
-normalized value function, and its bound (F48)–(F49). The following claims of the source are held and not stated here: that $g_t \ge \underline g > 1$ for all $t$ implies that $F_0$ is a power law; that an
+normalized value function, and its bound (F48)–(F49). The following claims of the source are not stated here: that $g_t \ge \underline g > 1$ for all $t$ implies that $F_0$ is a power law; that an
 equilibrium exists in which $g_t \to g(\alpha)$; that with unbounded thin-tailed support growth stops in every equilibrium; and Appendix H's statement
 that the computed path converges to the balanced growth path. The proofs on this page are its own.
 

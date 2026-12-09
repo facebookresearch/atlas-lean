@@ -38,7 +38,7 @@ $C = 0$ the map is that of the baseline model. If $\pi = 0$ the constraint is $y
 limit is constant.
 
 The source derives these systems by the same steps as the baseline. Its further claims are not stated here: that all the baseline results hold in the endowment economy, and, by continuity, that the results on cycles continue to hold in the
-secured-lending variant when $\pi > 0$ and $C$ is not too big. Those claims are held. The source also gives contractor and
+secured-lending variant when $\pi > 0$ and $C$ is not too big. Those claims are not stated here. The source also gives contractor and
 wage-promise readings of the baseline model; they add no equations.
 
 ## Depends on

@@ -34,7 +34,7 @@ firm is indifferent, $X_t = (1 - \tau)m_{t+1} + X_{t+1}/R$. Dividing by $m_t$ gi
 The source (online Appendix G) sets up this variant in (G1)–(G14) and gives (G25)–(G26) for $W$ and (G28)–(G31) for the masses, which match parts 1–2.
 Its implicit equation (G36) for the growth factor is not stated here. At the
 stationary no-growth state the draws have support $[m, \infty)$ as in the baseline, so the source's no-growth bound (G37)–(G38) is the condition of
-[growth stops with a bounded or thin-tailed productivity distribution](growth-stops-with-a-bounded-or-thin-tailed-productivity-distribution.md), part 2.
+[growth stops with a bounded productivity distribution, and stationary no-search states](growth-stops-with-a-bounded-or-thin-tailed-productivity-distribution.md), part 2.
 Its remark that the bound is the smallest root for a nonmonotone distribution adds no further claim. The source's congestion interpretation and
 alternative subsidy (its footnotes 25–26) are not stated. The proofs are this page's own.
 
@@ -48,7 +48,7 @@ alternative subsidy (its footnotes 25–26) are not stated. The proofs are this 
 
 ## Informally uses
 
-- [Growth stops with a bounded or thin-tailed productivity distribution](growth-stops-with-a-bounded-or-thin-tailed-productivity-distribution.md): the no-growth bound.
+- [Growth stops with a bounded productivity distribution, and stationary no-search states](growth-stops-with-a-bounded-or-thin-tailed-productivity-distribution.md): the no-growth bound.
 
 ## Sources
 

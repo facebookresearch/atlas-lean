@@ -1,7 +1,7 @@
 # Loci of the conditional dynamics in the evolutionary growth model
 
 This page states the source's lemmas on the conditional dynamics of the [evolution of technology, population and the quality type](evolution-of-technology-population-and-the-quality-type.md).
-It states them under the source's named assumptions. Only part 1 is proved here; the proofs of parts 2–6 are held.
+It states them under the source's named assumptions. Only part 1 is proved here; the proofs of parts 2–6 are not stated here.
 
 **Objects.** Effective resources per efficiency unit of labour are $x_t = A_tX/H_t$. Potential income is $z^i_t = x_t^\alpha h^i(g_t)$, where $h^i(g) = h(\epsilon(g; \beta^i), g)$, and $\tilde z = \tilde c/(1 - \gamma)$.
 
@@ -53,7 +53,7 @@ It states them under the source's named assumptions. Only part 1 is proved here;
 *Proof of part 1.* $z^b = x^\alpha h^b(g)$ equals $\tilde z$ exactly when $x = (\tilde z/h^b(g))^{1/\alpha}$. By (A3), $h^b$ is strictly decreasing on $(0, \infty)$, and by continuity on $[0, \infty)$; so
 $x^{CC}$ is strictly increasing. At $g = 0$, $\epsilon(0; \beta^b) = 0$ and $h(0, 0) = 1$, so $h^b(0) = 1$. $\square$
 
-*Parts 2–6: proofs held.* The source proves them by appeal to the properties of the functions above, under the stated assumptions, and with phase diagrams.
+*Parts 2–6: proofs not stated here.* The source proves them by appeal to the properties of the functions above, under the stated assumptions, and with phase diagrams.
 The statements are recorded here precisely. Their proofs are held for an independent derivation, and these parts are not yet ready.
 
 ## Depends on

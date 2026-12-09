@@ -24,7 +24,7 @@ Such constants exist for every $\phi_F$ above the spectral radius of $F$ and eve
 
 *Proof.*
 
-- *Part 1.* By the recursion of [uniqueness in purely forward-looking models](uniqueness-in-purely-forward-looking-models.md), step (a), from the source's
+- *Part 1.* By the recursion of the source's
     Appendix D.2, $x_t - \mu = s_t + F(x_{t-1} - \mu)$ with $s_{T+1} = 0$ and $s_t = -(B + CF)^{-1}(Cs_{t+1} + I_{\cdot,1}y_t)$. Since $(B + CF)^{-1}C(B + CF)^{-1} = -(B + CF)^{-1}G$,
     induction downward from $t = T$ gives
 
@@ -49,7 +49,7 @@ on the existence constant of its Proposition 2 are not stated here. The proof is
 
 ## Proof depends on
 
-- [Uniqueness in purely forward-looking models](uniqueness-in-purely-forward-looking-models.md)
+None.
 
 ## Sources
 

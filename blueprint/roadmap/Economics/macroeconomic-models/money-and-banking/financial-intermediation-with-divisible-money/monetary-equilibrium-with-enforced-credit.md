@@ -22,7 +22,7 @@ $$R(q) = \frac{u'(q)}{c'\bigl(\frac{1-n}{n}q\bigr)} .$$
     $h - \breve h = nc'(q_s)q_b\gamma(1-\beta)/\beta$ fewer in every later period. Then the discounted total change, $\bar h - h + \beta(\breve h - h)/(1 - \beta)$, is zero.
     So the agent is indifferent between borrowing and carrying the equivalent money.
 
-The source states parts 1–3 as its Proposition 1, equation (23) and Corollary 1. Part 4 is the content of the proof of its Proposition 2, which the source states as the claim that the gain from intermediation comes from paying interest on idle balances, not from relaxing borrowers' liquidity constraints. Its Figure 2, a numerical welfare comparison, is held.
+The source states parts 1–3 as its Proposition 1, equation (23) and Corollary 1. Part 4 is the content of the proof of its Proposition 2, which the source states as the claim that the gain from intermediation comes from paying interest on idle balances, not from relaxing borrowers' liquidity constraints. Its Figure 2, a numerical welfare comparison, is not stated here.
 
 ## Depends on
 

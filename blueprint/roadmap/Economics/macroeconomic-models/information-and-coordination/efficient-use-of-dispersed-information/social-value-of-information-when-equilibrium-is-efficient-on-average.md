@@ -31,7 +31,7 @@ $\sigma_x^2 = \sigma^2/(1 - \delta)$ and $\sigma_z^2 = \sigma^2/\delta$,
 
 $$\mathbb{E}(K - \kappa)^2 = \frac{\kappa_1^2\sigma^2\delta}{(1 - \alpha + \alpha\delta)^2},\qquad \mathbb{E}(k - K)^2 = \frac{\kappa_1^2\sigma^2(1 - \alpha)^2(1 - \delta)}{(1 - \alpha + \alpha\delta)^2},$$
 
-which gives $L$. The bracket is positive and $\kappa_1 \ne 0$, so $L$ is proportional to $\sigma^2$, and $\mathbb{E}W(\kappa^*, 0, \theta)$ does not depend on information.
+which gives $L$. The bracket is positive and $\kappa_1 \ne 0$, so $L$ is proportional to $\sigma^2$, and $\mathbb{E}W(\kappa^*, 0, \theta)$ does not depend on information. $\square$
 
 The source states these as its Propositions 5 and 7 and Corollary 4.
 
