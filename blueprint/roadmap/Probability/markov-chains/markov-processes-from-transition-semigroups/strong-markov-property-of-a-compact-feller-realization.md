@@ -8,7 +8,7 @@ where $\mathcal F^+_\tau$ is the stopping-time sigma-algebra of $(\mathcal F_{t+
 
 ## Depends on
 
-- [Càdlàg realization of a compact Feller semigroup](cadlag-realization-of-a-compact-feller-semigroup.md)
+- [Càdlàg realization by right limits of a compact Feller process](right-limit-realization-of-a-feller-process.md)
 - [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 
 ## Proof depends on

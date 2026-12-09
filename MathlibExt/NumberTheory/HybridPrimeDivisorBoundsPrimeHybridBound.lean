@@ -44,14 +44,11 @@ open Polynomial
 private theorem mem_nth_of_card_lt
     {P : ℕ → Prop} (s : Finset ℕ) (hs : ∀ q ∈ s, P q)
     {i : ℕ} (hi : i < s.card) : P (Nat.nth P i) := by
-  by_cases hfin : (Set.ofPred P).Finite
-  · have hle : s.card ≤ hfin.toFinset.card := by
-      apply Finset.card_le_card
-      intro q hq
-      rw [hfin.mem_toFinset]
-      exact hs q hq
-    exact Nat.nth_mem_of_lt_card hfin (lt_of_lt_of_le hi hle)
-  · exact Nat.nth_mem_of_infinite (Set.not_finite.mp hfin) i
+  refine Nat.nth_mem i fun hfin => lt_of_lt_of_le hi ?_
+  apply Finset.card_le_card
+  intro q hq
+  rw [hfin.mem_toFinset]
+  exact hs q hq
 
 private theorem prod_nth_le_prod
     {P : ℕ → Prop} (s : Finset ℕ) (hs : ∀ q ∈ s, P q) :
@@ -69,39 +66,10 @@ private theorem prod_nth_le_prod
       intro q hq
       simp only [Finset.mem_filter, Finset.mem_range] at hq ⊢
       exact ⟨hlt q hq, hs' q hq⟩
-    have hnth : Nat.nth P s.card ≤ p := by
-      by_cases hfin : (Set.ofPred P).Finite
-      · have hcard : (insert p s).card ≤ hfin.toFinset.card := by
-          apply Finset.card_le_card
-          intro q hq
-          rw [hfin.mem_toFinset]
-          simp only [Finset.mem_insert] at hq
-          rcases hq with rfl | hq
-          · exact hp
-          · exact hs' q hq
-        rw [Finset.card_insert_of_notMem hps] at hcard
-        have hlt2 : Nat.count P p < hfin.toFinset.card := by
-          rw [Nat.count_eq_card_filter_range]
-          apply Finset.card_lt_card
-          constructor
-          · intro q hq
-            simp only [Finset.mem_filter, Finset.mem_range] at hq
-            rw [hfin.mem_toFinset]
-            exact hq.2
-          · intro hsub
-            have hmem : p ∈ hfin.toFinset := by
-              rw [hfin.mem_toFinset]
-              exact hp
-            have hmem2 : p ∈ {x ∈ Finset.range p | P x} := hsub hmem
-            simp only [Finset.mem_filter, Finset.mem_range] at hmem2
-            exact (lt_irrefl p hmem2.1).elim
-        calc Nat.nth P s.card ≤ Nat.nth P (Nat.count P p) :=
-              Nat.nth_le_nth_of_lt_card hfin hcount hlt2
-          _ = p := Nat.nth_count hp
-      · have hinf : (Set.ofPred P).Infinite := Set.not_finite.mp hfin
-        calc Nat.nth P s.card ≤ Nat.nth P (Nat.count P p) :=
-              Nat.nth_monotone hinf hcount
-          _ = p := Nat.nth_count hp
+    have hnth : Nat.nth P s.card ≤ p :=
+      calc Nat.nth P s.card ≤ Nat.nth P (Nat.count P p) :=
+            Nat.nth_le_nth' hcount (fun hfin => Nat.count_lt_card hfin hp)
+        _ = p := Nat.nth_count hp
     rw [Finset.card_insert_of_notMem hps, Finset.prod_range_succ,
       Finset.prod_insert hps, mul_comm p]
     exact Nat.mul_le_mul (ih hs') hnth
@@ -116,56 +84,40 @@ private theorem natPrime_prime_int {ρ : ℕ} (hρ : ρ.Prime) : Prime (ρ : ℤ
   rw [Int.prime_iff_natAbs_prime]
   simpa using hρ
 
+/-- If `p` is prime, `1 < x` and `(p : ℤ)` divides `Φ_p(x)`, then `p ∣ x - 1`. -/
+private theorem prime_dvd_sub_one_of_dvd_cyclotomic {p x : ℕ} (hp : p.Prime) (hx : 1 < x)
+    (h : (p : ℤ) ∣ (cyclotomic p ℤ).eval (x : ℤ)) : p ∣ x - 1 := by
+  have hxpos : (0 : ℤ) < (x : ℤ) := by exact_mod_cast lt_trans zero_lt_one hx
+  have hx1cast : ((x - 1 : ℕ) : ℤ) = (x : ℤ) - 1 := by
+    rw [Nat.cast_sub (le_of_lt hx)]
+    simp
+  have hdvd_pow : (p : ℤ) ∣ (x : ℤ) ^ p - 1 :=
+    dvd_trans h ⟨(x : ℤ) - 1, (cyclo_mul_sub_one_eq hp (x : ℤ)).symm⟩
+  have hsubZ : (p : ℤ) ∣ (x : ℤ) - 1 := ((prime_dvd_pow_self_sub_one_iff hp hxpos).mp hdvd_pow).1
+  rw [← hx1cast] at hsubZ
+  exact Int.natCast_dvd_natCast.mp hsubZ
+
 private theorem mem_s0_dvd_sub_one {p x ρ : ℕ} (hp : p.Prime) (hx : 1 < x)
     (hρprime : ρ.Prime) (hdvd : ρ ∣ x ^ p - 1) (hnmod : ¬ Nat.ModEq p ρ 1) :
     ρ ∣ x - 1 := by
-  by_cases heq : ρ = p
-  · have hdvd_p : p ∣ x ^ p - 1 := by simpa [heq] using hdvd
-    have hgoal : (ρ ∣ x - 1) ↔ (p ∣ x - 1) := by rw [heq]
-    rw [hgoal]
-    have hx0 : 0 < x := lt_trans zero_lt_one hx
-    have hxpos : (0 : ℤ) < (x : ℤ) := by exact_mod_cast hx0
-    have hxp_gt1 : (1 : ℕ) < x ^ p := one_lt_pow₀ hx hp.pos.ne'
-    have hxp1 : (1 : ℕ) ≤ x ^ p := le_of_lt hxp_gt1
-    have hNcast : ((x ^ p - 1 : ℕ) : ℤ) = (x : ℤ) ^ p - 1 := by
-      rw [Nat.cast_sub hxp1]
-      simp
-    have hx1cast : ((x - 1 : ℕ) : ℤ) = (x : ℤ) - 1 := by
-      rw [Nat.cast_sub (le_of_lt hx)]
-      simp
-    have hdvdZ : (p : ℤ) ∣ (x : ℤ) ^ p - 1 := by
-      rw [← hNcast]
-      exact Int.natCast_dvd_natCast.mpr hdvd_p
-    have hiff := (prime_dvd_pow_self_sub_one_iff hp hxpos).mp hdvdZ
-    have hsubZ : (p : ℤ) ∣ (x : ℤ) - 1 := hiff.1
-    rw [← hx1cast] at hsubZ
-    exact Int.natCast_dvd_natCast.mp hsubZ
-  · by_contra hndvd
-    have hx0 : 0 < x := lt_trans zero_lt_one hx
-    have hxpos : (0 : ℤ) < (x : ℤ) := by exact_mod_cast hx0
-    have hxp_gt1 : (1 : ℕ) < x ^ p := one_lt_pow₀ hx hp.pos.ne'
-    have hxp1 : (1 : ℕ) ≤ x ^ p := le_of_lt hxp_gt1
-    have hNcast : ((x ^ p - 1 : ℕ) : ℤ) = (x : ℤ) ^ p - 1 := by
-      rw [Nat.cast_sub hxp1]
-      simp
-    have hx1cast : ((x - 1 : ℕ) : ℤ) = (x : ℤ) - 1 := by
-      rw [Nat.cast_sub (le_of_lt hx)]
-      simp
-    have hdvdZ : (ρ : ℤ) ∣ (x : ℤ) ^ p - 1 := by
-      rw [← hNcast]
-      exact Int.natCast_dvd_natCast.mpr hdvd
-    have hndvdZ : ¬ (ρ : ℤ) ∣ (x : ℤ) - 1 := by
-      intro h
-      rw [← hx1cast] at h
-      exact hndvd (Int.natCast_dvd_natCast.mp h)
-    have hfact : (x : ℤ) ^ p - 1 = (cyclotomic p ℤ).eval (x : ℤ) * ((x : ℤ) - 1) :=
-      (cyclo_mul_sub_one_eq hp (x : ℤ)).symm
-    rw [hfact] at hdvdZ
-    have hprime : Prime (ρ : ℤ) := natPrime_prime_int hρprime
-    have hor := (hprime.dvd_mul.mp hdvdZ)
-    rcases hor with hΦ | hsub
-    · exact hnmod (prime_modEq_one_of_dvd_cyclotomic_eval hρprime hp heq hxpos hΦ)
-    · exact hndvdZ hsub
+  have hxpos : (0 : ℤ) < (x : ℤ) := by exact_mod_cast lt_trans zero_lt_one hx
+  have hxp1 : (1 : ℕ) ≤ x ^ p := le_of_lt (one_lt_pow₀ hx hp.pos.ne')
+  have hNcast : ((x ^ p - 1 : ℕ) : ℤ) = (x : ℤ) ^ p - 1 := by
+    rw [Nat.cast_sub hxp1]
+    simp
+  have hx1cast : ((x - 1 : ℕ) : ℤ) = (x : ℤ) - 1 := by
+    rw [Nat.cast_sub (le_of_lt hx)]
+    simp
+  have hdvdZ : (ρ : ℤ) ∣ (cyclotomic p ℤ).eval (x : ℤ) * ((x : ℤ) - 1) := by
+    rw [cyclo_mul_sub_one_eq hp (x : ℤ), ← hNcast]
+    exact Int.natCast_dvd_natCast.mpr hdvd
+  rcases (natPrime_prime_int hρprime).dvd_mul.mp hdvdZ with hΦ | hsub
+  · by_cases heq : ρ = p
+    · subst heq
+      exact prime_dvd_sub_one_of_dvd_cyclotomic hp hx hΦ
+    · exact absurd (prime_modEq_one_of_dvd_cyclotomic_eval hρprime hp heq hxpos hΦ) hnmod
+  · rw [← hx1cast] at hsub
+    exact Int.natCast_dvd_natCast.mp hsub
 
 private theorem main_of_s1_nonempty {p x : ℕ} (hp : p.Prime) (hx : 1 < x)
     (hs1 : ∃ ρ ∈ (x ^ p - 1).primeFactors, Nat.ModEq p ρ 1) :
@@ -263,21 +215,30 @@ private theorem phi_gt_one {p x : ℕ} (hp : p.Prime) (hx : 1 < x) :
   rw [hsum1] at hlt
   exact lt_trans hp.one_lt hlt
 
+/-- If `p` is prime, `1 < x`, and a prime `q ≠ p` has `(q : ℤ)` dividing `Φ_p(x)`, then
+`x ^ p - 1` has a prime factor congruent to `1` modulo `p`. -/
+private theorem exists_mem_primeFactors_modEq_one_of_dvd_cyclotomic {p x q : ℕ}
+    (hp : p.Prime) (hx : 1 < x) (hq : q.Prime) (hqp : q ≠ p)
+    (h : (q : ℤ) ∣ (cyclotomic p ℤ).eval (x : ℤ)) :
+    ∃ ρ ∈ (x ^ p - 1).primeFactors, Nat.ModEq p ρ 1 := by
+  have hxpos : (0 : ℤ) < (x : ℤ) := by exact_mod_cast lt_trans zero_lt_one hx
+  have hxp_gt1 : (1 : ℕ) < x ^ p := one_lt_pow₀ hx hp.pos.ne'
+  have hNcast : ((x ^ p - 1 : ℕ) : ℤ) = (x : ℤ) ^ p - 1 := by
+    rw [Nat.cast_sub (le_of_lt hxp_gt1)]
+    simp
+  have hqdvd_pow : (q : ℤ) ∣ (x : ℤ) ^ p - 1 :=
+    dvd_trans h ⟨(x : ℤ) - 1, (cyclo_mul_sub_one_eq hp (x : ℤ)).symm⟩
+  have hqdvd_N : q ∣ x ^ p - 1 := by
+    have : (q : ℤ) ∣ ((x ^ p - 1 : ℕ) : ℤ) := by rw [hNcast]; exact hqdvd_pow
+    exact Int.natCast_dvd_natCast.mp this
+  have hmem : q ∈ (x ^ p - 1).primeFactors := by
+    rw [Nat.mem_primeFactors]
+    exact ⟨hq, hqdvd_N, ne_of_gt (Nat.sub_pos_of_lt hxp_gt1)⟩
+  exact ⟨q, hmem, prime_modEq_one_of_dvd_cyclotomic_eval hq hp hqp hxpos h⟩
+
 private theorem s1_nonempty_of_not_dvd {p x : ℕ} (hp : p.Prime) (hx : 1 < x)
     (hndvd : ¬ p ∣ x - 1) :
     ∃ ρ ∈ (x ^ p - 1).primeFactors, Nat.ModEq p ρ 1 := by
-  have hx0 : 0 < x := lt_trans zero_lt_one hx
-  have hxpos : (0 : ℤ) < (x : ℤ) := by exact_mod_cast hx0
-  have hxp_gt1 : (1 : ℕ) < x ^ p := one_lt_pow₀ hx hp.pos.ne'
-  have hNpos : 0 < x ^ p - 1 := Nat.sub_pos_of_lt hxp_gt1
-  have hNne : x ^ p - 1 ≠ 0 := ne_of_gt hNpos
-  have hxp1 : (1 : ℕ) ≤ x ^ p := le_of_lt hxp_gt1
-  have hNcast : ((x ^ p - 1 : ℕ) : ℤ) = (x : ℤ) ^ p - 1 := by
-    rw [Nat.cast_sub hxp1]
-    simp
-  have hx1cast : ((x - 1 : ℕ) : ℤ) = (x : ℤ) - 1 := by
-    rw [Nat.cast_sub (le_of_lt hx)]
-    simp
   have hphi1 : 1 < ∑ i ∈ Finset.range p, x ^ i := phi_gt_one hp hx
   obtain ⟨q, hqprime, hqdvd⟩ := Nat.exists_prime_and_dvd (ne_of_gt hphi1)
   have hphi_cast : ((∑ i ∈ Finset.range p, x ^ i : ℕ) : ℤ) = (cyclotomic p ℤ).eval (x : ℤ) := by
@@ -288,31 +249,9 @@ private theorem s1_nonempty_of_not_dvd {p x : ℕ} (hp : p.Prime) (hx : 1 < x)
     exact Int.natCast_dvd_natCast.mpr hqdvd
   have hqne : q ≠ p := by
     intro heq
-    have hqeqp : (q : ℤ) = (p : ℤ) := by rw [heq]
-    have hpdvd_phi : (p : ℤ) ∣ (cyclotomic p ℤ).eval (x : ℤ) := by
-      rw [← hqeqp]
-      exact hqdvdZ
-    have hPhi_dvd_pow : (cyclotomic p ℤ).eval (x : ℤ) ∣ (x : ℤ) ^ p - 1 :=
-      ⟨(x : ℤ) - 1, (cyclo_mul_sub_one_eq hp (x : ℤ)).symm⟩
-    have hpdvd_pow : (p : ℤ) ∣ (x : ℤ) ^ p - 1 := dvd_trans hpdvd_phi hPhi_dvd_pow
-    have hpdvd_sub : (p : ℤ) ∣ (x : ℤ) - 1 :=
-      ((prime_dvd_pow_self_sub_one_iff hp hxpos).mp hpdvd_pow).1
-    have hpdvd_subN : p ∣ x - 1 := by
-      have : (p : ℤ) ∣ ((x - 1 : ℕ) : ℤ) := by rw [hx1cast]; exact hpdvd_sub
-      exact Int.natCast_dvd_natCast.mp this
-    exact hndvd hpdvd_subN
-  have hmod : Nat.ModEq p q 1 :=
-    prime_modEq_one_of_dvd_cyclotomic_eval hqprime hp hqne hxpos hqdvdZ
-  have hPhi_dvd_pow : (cyclotomic p ℤ).eval (x : ℤ) ∣ (x : ℤ) ^ p - 1 :=
-    ⟨(x : ℤ) - 1, (cyclo_mul_sub_one_eq hp (x : ℤ)).symm⟩
-  have hqdvd_pow : (q : ℤ) ∣ (x : ℤ) ^ p - 1 := dvd_trans hqdvdZ hPhi_dvd_pow
-  have hqdvd_N : q ∣ x ^ p - 1 := by
-    have : (q : ℤ) ∣ ((x ^ p - 1 : ℕ) : ℤ) := by rw [hNcast]; exact hqdvd_pow
-    exact Int.natCast_dvd_natCast.mp this
-  have hmem : q ∈ (x ^ p - 1).primeFactors := by
-    rw [Nat.mem_primeFactors]
-    exact ⟨hqprime, hqdvd_N, hNne⟩
-  exact ⟨q, hmem, hmod⟩
+    rw [heq] at hqdvdZ
+    exact hndvd (prime_dvd_sub_one_of_dvd_cyclotomic hp hx hqdvdZ)
+  exact exists_mem_primeFactors_modEq_one_of_dvd_cyclotomic hp hx hqprime hqne hqdvdZ
 
 private theorem phi_gt_prime {p x : ℕ} (hp : p.Prime) (hx : 1 < x) :
     (p : ℤ) < (cyclotomic p ℤ).eval (x : ℤ) := by
@@ -372,15 +311,6 @@ private theorem exists_m_of_sq_dvd {p : ℕ} (hp : p.Prime) {Φ : ℤ}
 private theorem s1_nonempty_of_dvd_odd {p x : ℕ} (hp : p.Prime) (hx : 1 < x)
     (hne2 : p ≠ 2) (hdvd : p ∣ x - 1) :
     ∃ ρ ∈ (x ^ p - 1).primeFactors, Nat.ModEq p ρ 1 := by
-  have hx0 : 0 < x := lt_trans zero_lt_one hx
-  have hxpos : (0 : ℤ) < (x : ℤ) := by exact_mod_cast hx0
-  have hxp_gt1 : (1 : ℕ) < x ^ p := one_lt_pow₀ hx hp.pos.ne'
-  have hNpos : 0 < x ^ p - 1 := Nat.sub_pos_of_lt hxp_gt1
-  have hNne : x ^ p - 1 ≠ 0 := ne_of_gt hNpos
-  have hxp1 : (1 : ℕ) ≤ x ^ p := le_of_lt hxp_gt1
-  have hNcast : ((x ^ p - 1 : ℕ) : ℤ) = (x : ℤ) ^ p - 1 := by
-    rw [Nat.cast_sub hxp1]
-    simp
   obtain ⟨t, ht⟩ := hdvd
   have hx1 : (1 : ℕ) ≤ x := le_of_lt hx
   have hxeq : x = 1 + p * t := by
@@ -417,18 +347,7 @@ private theorem s1_nonempty_of_dvd_odd {p x : ℕ} (hp : p.Prime) (hx : 1 < x)
     intro heq
     have hdiv : p ∣ m_nat := by simpa [heq] using hqdvd
     exact hm_nat_ndiv hdiv
-  have hmod : Nat.ModEq p q 1 :=
-    prime_modEq_one_of_dvd_cyclotomic_eval hqprime hp hqne hxpos hqdvd_phi
-  have hPhi_dvd_pow : (cyclotomic p ℤ).eval (x : ℤ) ∣ (x : ℤ) ^ p - 1 :=
-    ⟨(x : ℤ) - 1, (cyclo_mul_sub_one_eq hp (x : ℤ)).symm⟩
-  have hqdvd_pow : (q : ℤ) ∣ (x : ℤ) ^ p - 1 := dvd_trans hqdvd_phi hPhi_dvd_pow
-  have hqdvd_N : q ∣ x ^ p - 1 := by
-    have : (q : ℤ) ∣ ((x ^ p - 1 : ℕ) : ℤ) := by rw [hNcast]; exact hqdvd_pow
-    exact Int.natCast_dvd_natCast.mp this
-  have hmem : q ∈ (x ^ p - 1).primeFactors := by
-    rw [Nat.mem_primeFactors]
-    exact ⟨hqprime, hqdvd_N, hNne⟩
-  exact ⟨q, hmem, hmod⟩
+  exact exists_mem_primeFactors_modEq_one_of_dvd_cyclotomic hp hx hqprime hqne hqdvd_phi
 
 private theorem prime_eq_two_of_not_modeq {ρ : ℕ} (hρ : ρ.Prime)
     (h : ¬ Nat.ModEq 2 ρ 1) : ρ = 2 := by
@@ -441,21 +360,8 @@ private theorem prime_eq_two_of_not_modeq {ρ : ℕ} (hρ : ρ.Prime)
 
 private theorem nth_zero_le_of_mem {P : ℕ → Prop} {x : ℕ} (hx : P x) :
     Nat.nth P 0 ≤ x := by
-  by_cases hfin : (Set.ofPred P).Finite
-  · have hcard : 0 < hfin.toFinset.card := by
-      have hmem : x ∈ hfin.toFinset := by
-        rw [hfin.mem_toFinset]
-        exact hx
-      exact Finset.card_pos.mpr ⟨x, hmem⟩
-    have hleast := Nat.isLeast_nth_of_lt_card (p := P) hfin (n := 0) hcard
-    have hxmem : x ∈ {i | P i ∧ ∀ k < (0 : ℕ), Nat.nth P k < i} :=
-      ⟨hx, fun k hk => absurd hk (Nat.not_lt_zero k)⟩
-    exact hleast.2 hxmem
-  · have hinf : (Set.ofPred P).Infinite := Set.not_finite.mp hfin
-    have hleast := Nat.isLeast_nth_of_infinite (p := P) hinf 0
-    have hxmem : x ∈ {i | P i ∧ ∀ k < (0 : ℕ), Nat.nth P k < i} :=
-      ⟨hx, fun k hk => absurd hk (Nat.not_lt_zero k)⟩
-    exact hleast.2 hxmem
+  rw [Nat.nth_zero]
+  exact Nat.sInf_le hx
 
 private theorem p2_empty_case {x : ℕ} (hx : 1 < x)
     (hempty : ¬ ∃ ρ ∈ (x ^ 2 - 1).primeFactors, Nat.ModEq 2 ρ 1) :

@@ -95,8 +95,6 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 
 ## Research directions
 
-- [Crystallization for the Lennard-Jones potential in the plane](crystallization-for-the-lennard-jones-potential-in-the-plane.md)
-- [Classical Coulomb jellium and the Wigner crystal](classical-coulomb-jellium-and-the-wigner-crystal/README.md)
 - [Power-saving bound for planar halving pairs](power-saving-planar-halving-and-level-switches.md)
 - [Power-saving bound for planar level switches](power-saving-planar-level-switch-count.md)
 
@@ -105,5 +103,12 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Discrete subgroups of Euclidean space](discrete-subgroups-of-euclidean-space/README.md)
 - [Banaszczyk's conjectures on Euclidean signed series and rearrangements](euclidean-signed-and-reordered-prefix-bound.md)
 - [Signed prefixes imply bounded orderings](signed-prefixes-imply-bounded-orderings.md)
-- [Fair partitions of convex polygons](fair-partitions-of-convex-polygons/README.md)
 - [Discrete geometry in The Open Problems Project](open-problems-project/README.md)
+- [Lattice energies and crystallisation](lattice-energies-and-crystallisation/README.md)
+- [Borsuk's conjecture](borsuk-s-conjecture/README.md)
+- [Discrete Pompeiu Parallelogram](parallelogram-discrete-pompeiu.md)
+- [Erdos Problem1090](erdos-problem1090/README.md)
+- [Erdos Problem92](erdos-problem92/README.md)
+- [Polygonal Torus](polygonal-torus/README.md)
+- [Small Triangles Unit Disk](small-triangles-unit-disk/README.md)
+- [Three-coloring of coverings by convex homothets](three-coloring-of-coverings-by-convex-homothets/README.md)

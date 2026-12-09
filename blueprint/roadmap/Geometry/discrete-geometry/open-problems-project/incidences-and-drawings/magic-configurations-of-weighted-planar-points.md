@@ -6,15 +6,7 @@ $$\sum_{p \in P \cap \ell} w(p) = 1$$
 
 for every affine line $\ell$ determined by two distinct points of $P$. A **magic configuration** is a point set $P$ that admits such a weighting.
 
-Only lines determined by pairs of points are constrained. With at least two points, any positive weighting having the same sum on all such lines has a positive common sum and can be divided by that sum to give a magic weighting.
-
-## Depends on
-
-- [Lines determined by a finite planar point set](../../part-03/lower-bound-for-the-number-of-connecting-lines/connecting-lines.md)
-
-## Proof depends on
-
-No separate result is needed for the definition.
+Only lines determined by pairs of points are constrained.
 
 ## Sources
 
