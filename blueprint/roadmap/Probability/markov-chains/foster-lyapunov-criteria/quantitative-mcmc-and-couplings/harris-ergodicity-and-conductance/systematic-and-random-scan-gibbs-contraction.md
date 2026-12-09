@@ -33,5 +33,5 @@ Define the row-sum norm $\alpha := \max_{1 \le i \le d} \sum_{j=1}^d C_{ij}$ and
 
 ## Sources
 
-- M. Dyer, L. A. Goldberg, and M. Jerrum, *Matrix norms and rapid mixing for spin systems*, Annals of Applied Probability 19(1) (2009), 71–107, Theorem 2.1 and Corollary 2.2, [DOI:10.1214/08-AAP532](https://doi.org/10.1214/08-AAP532).
+- M. Dyer, L. A. Goldberg, and M. Jerrum, *Matrix norms and rapid mixing for spin systems*, Annals of Applied Probability 19(1) (2009), 71–107, Corollary 25 (with Lemma 22 and Corollary 24), [DOI:10.1214/08-AAP532](https://doi.org/10.1214/08-AAP532).
 - T. P. Hayes, *A simple condition implying rapid mixing of single-site dynamics on spin systems*, in Proceedings of the 47th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2006), 39–46, [DOI:10.1109/FOCS.2006.6](https://doi.org/10.1109/FOCS.2006.6).

@@ -11,7 +11,7 @@ $$
 \mathbb{P}(X = Y) = 1 - \|\mathcal{N}(\mu_1, \sigma^2 I_d) - \mathcal{N}(\mu_2, \sigma^2 I_d)\|_{\mathrm{TV}}.
 $$
 
-3. (One-dimensional separation) Conditional on $X \ne Y$, the displacement $X - Y$ is collinear with $e = (\mu_1 - \mu_2)/r$ whenever $r > 0$, with $X - Y = (r + 2\sigma \langle e, \xi \rangle) e$.
+3. (One-dimensional separation) Conditional on $X \ne Y$, the displacement $X - Y$ is collinear with $e = (\mu_1 - \mu_2)/r$ whenever $r > 0$, with $X - Y = (r + 2\sigma \langle e, \xi \rangle) e$, where $\xi = (X - \mu_1)/\sigma \sim \mathcal{N}(0, I_d)$ is the noise of the construction.
 
 ## Depends on
 
@@ -27,5 +27,5 @@ $$
 
 ## Sources
 
-- N. Bou-Rabee, A. Eberle, and R. Zimmer, *Coupling and convergence for Hamiltonian Monte Carlo*, Annals of Applied Probability 30(3) (2020), 1209–1250, §2.1, [DOI:10.1214/19-AAP1528](https://doi.org/10.1214/19-AAP1528).
+- N. Bou-Rabee, A. Eberle, and R. Zimmer, *Coupling and convergence for Hamiltonian Monte Carlo*, Annals of Applied Probability 30(3) (2020), 1209–1250, §2.3.2, [DOI:10.1214/19-AAP1528](https://doi.org/10.1214/19-AAP1528).
 - P. E. Jacob, J. O'Leary, and Y. F. Atchadé, *Unbiased Markov chain Monte Carlo methods with couplings*, Journal of the Royal Statistical Society Series B 82(3) (2020), 543–600, §4.1, [DOI:10.1111/rssb.12336](https://doi.org/10.1111/rssb.12336).
