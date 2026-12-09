@@ -8,12 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.GLMReparametrization
+public import Domains.Biology.StatisticalGenetics.AssociationTests.GLMReparametrization
 
 /-!
 # A two-coefficient shear of a GLM design
 
-`DomainsTest.Biology.GLMReparametrization.shear_preserves_fits_and_statistics` exercises
+`shear_preserves_fits_and_statistics` exercises
 both fitted models and all three statistics for a fixed nonzero upper-right block.
 
 ## References
@@ -26,7 +26,7 @@ https://doi.org/10.1002/gepi.22422.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.GLMReparametrization
+namespace DomainsTest.Biology.StatisticalGenetics.AssociationTests.GLMReparametrization
 
 open Matrix MeasureTheory
 open WantedExt.Biology.GLMReparametrizationWanted
@@ -39,7 +39,7 @@ local notation "shear" =>
 private theorem shear_invertible : IsUnit (shear).det := by
   simp
 
-/-- `DomainsTest.Biology.GLMReparametrization.shear_preserves_fits_and_statistics` specializes
+/-- `shear_preserves_fits_and_statistics` specializes
 reparametrization invariance to two coefficients, adding the secondary column to the primary
 column. It also transports the positive fitted likelihoods. -/
 theorem shear_preserves_fits_and_statistics
@@ -99,4 +99,4 @@ theorem shear_preserves_fits_and_statistics
   exact ⟨hHatMem₂, hHatMax₂, hNullMem₂, hNullMax₂, hLR, hWald, hScore,
     by simpa only [hDensity] using hPositive.1, by simpa only [hDensity] using hPositive.2⟩
 
-end DomainsTest.Biology.GLMReparametrization
+end DomainsTest.Biology.StatisticalGenetics.AssociationTests.GLMReparametrization
