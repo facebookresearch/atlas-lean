@@ -11,7 +11,7 @@ An instance is a word equation together with an optional length constraint and a
 
 ## Remarks
 
-The source's claims beyond the statement above. Ciobanu (arXiv:2406.02160v1, Section 2): "However, it remains a well-known open problem whether the satisfiability of word equations with length constraints, as in (1), is decidable."
+The source's claims beyond the statement above. Ciobanu (arXiv:2406.02160v1, Section 2): "However, it remains a well-known open problem whether the satisfiability of word equations with length constraints, as in (1), is decidable." Lin and Majumdar (arXiv:2007.15478v6, §1, p. 2): “While Makanin's later result shows that word equations could not, by themselves, show undecidability, Matiyasevich in 1968 considered an extension of word equations with length constraints as a possible route to showing undecidability of Hilbert's 10th problem [Mat68].”
 
 ## Sources
 
