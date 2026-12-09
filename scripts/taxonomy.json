@@ -31686,6 +31686,7 @@
   "WantedExt/ComputerScience/WriteAheadDataJournalingWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Crash safety"},
   "WantedExt/EarthScience/EventSedimentLoadWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Highway runoff monitoring"},
   "WantedExt/Economics/AsymmetricLaplaceWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
+  "WantedExt/Economics/BasicEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Structure of equilibrium and comparative statics"},
   "WantedExt/Economics/BilinearFlowSurplusWanted": {"to": "Economics/labor-and-distribution", "title": "Single-index representation of multidimensional types"},
   "WantedExt/Economics/CapitalResourceDirectedTechnicalChangeWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Growth and natural resources", "folder": "growth-and-resources"},
   "WantedExt/Economics/ComonotonicImprovementWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
