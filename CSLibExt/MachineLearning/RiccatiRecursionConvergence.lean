@@ -211,7 +211,8 @@ theorem quad_nonneg {κ : Type*} [Fintype κ] {P : Matrix κ κ ℝ} (hP : P.Pos
     (x : κ → ℝ) : 0 ≤ x ⬝ᵥ (P *ᵥ x) := by
   simpa using hP.dotProduct_mulVec_nonneg x
 
--- The iterates from a positive semidefinite terminal matrix are positive semidefinite.
+-- The iterates from a positive semidefinite terminal matrix are positive semidefinite (`main`'s
+-- `riccatiCostToGo_posSemidef_aux` is the same fact, but private to its module).
 theorem riccatiCostToGo_posSemidef (hQ : Q.PosSemidef) (hR : R.PosDef) {Qf : Matrix σ σ ℝ}
     (hQf : Qf.PosSemidef) (j : ℕ) : (riccatiCostToGo A B Q R Qf j).PosSemidef := by
   induction j with
@@ -248,9 +249,10 @@ theorem lqrState_feedback [DecidableEq σ] (F : Matrix ι σ ℝ) (x₀ : σ →
     simp only [Matrix.mulVec_mulVec, ← Matrix.add_mulVec, Matrix.add_mul, Matrix.mul_assoc]
 
 omit [Fintype ι] [DecidableEq ι] in
+-- Mathlib's `Matrix.dotProduct_transpose_mulVec`, with the other order of the dot product.
 private theorem dotProduct_transpose_mulVec' {κ τ : Type*} [Fintype κ] [Fintype τ]
     (C : Matrix κ τ ℝ) (v : τ → ℝ) (w : κ → ℝ) : v ⬝ᵥ (Cᵀ *ᵥ w) = (C *ᵥ v) ⬝ᵥ w := by
-  rw [mulVec_transpose, dotProduct_comm, ← dotProduct_mulVec, dotProduct_comm]
+  rw [Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
 
 omit [DecidableEq ι] in
 -- The cost of the feedback `u_t = F x_t` with no terminal cost.
