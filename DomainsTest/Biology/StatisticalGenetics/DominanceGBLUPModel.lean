@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.StatisticalGenetics.DominanceGBLUPModel
+import Domains.Biology.StatisticalGenetics.GREML
 import Domains.Biology.StatisticalGenetics.MixedModel
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -17,8 +18,11 @@ import Mathlib.Tactic.NormNum
 * Three individuals genotyped at two markers, with minor-allele counts
   `X = [[0, 0], [1, 2], [2, 1]]`: the heterozygosity indicators, the kernels `G` and `D`, a bin
   kernel, and the proportions of variance explained, without covariates and with the intercept.
+* Over all markers the kernel is the genetic relationship matrix `GREML.grm`.
 * One bin of each kind gives the kernels of all markers, and with `σ_w² = 0` the dominance
   proportion vanishes and the additive one is the GBLUP proportion.
+* The model is satisfiable: independent Gaussian vectors on a product space satisfy it, for any
+  data meeting its conditions.
 * The marker model `g = Q δ + X β + Z γ + ε`, with independent `β ∼ N(0, I σ_u² / m)`,
   `γ ∼ N(0, I σ_w² / m)` and `ε ∼ N(0, I σ_ε²)`, gives `g` the law
   `N(Q δ, G σ_u² + D σ_w² + I σ_ε²)`; so does the model with one bin of each kind.
@@ -96,6 +100,16 @@ example : additiveProportion ones X₀ 1 1 1 = 105 / 304 ∧
   simp only [additiveProportion, dominanceProportion, residualMatrix_ones, kernel_X₀,
     kernel_heterozygosity_X₀, Fin.sum_univ_three]
   norm_num [Matrix.mul_apply, Fin.sum_univ_three]
+
+/-! ### The genetic relationship matrix -/
+
+-- Over all markers, the relationship kernel is the genetic relationship matrix `X Xᵀ / m` of
+-- GREML, entry by entry.
+open MathlibExt.Biology.StatisticalGenetics in
+example {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) :
+    relationshipKernel X Finset.univ = Matrix.of (GREML.grm X) := by
+  ext i i'
+  simp [relationshipKernel, GREML.grm]
 
 /-! ### One bin, and GBLUP -/
 
@@ -241,5 +255,41 @@ example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure
   rw [hfun, h, phenCov, blockRow_mul_mul_transpose]
   simp only [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂, toBlocks_fromBlocks₂₁,
     toBlocks_fromBlocks₂₂, Matrix.mul_zero, Matrix.zero_mul, add_zero, hK]
+
+/-! ### Satisfiability -/
+
+-- The hypotheses of `IsDGBLUPModel` are jointly satisfiable for any data meeting its conditions:
+-- take the coordinates of a product of the three Gaussian laws, and `g = Q δ + u + w + ε`.
+example {n m c : ℕ} {κ ι : Type} [Fintype κ] [DecidableEq κ] [Fintype ι] [DecidableEq ι]
+    (Q : Matrix (Fin n) (Fin c) ℝ) (X : Matrix (Fin n) (Fin m) ℝ) (binA : Fin m → κ)
+    (binD : Fin m → ι) (δ : EuclideanSpace ℝ (Fin c)) (varA : κ → ℝ) (varD : ι → ℝ) (varE : ℝ)
+    (hX : ∀ i j, X i j = 0 ∨ X i j = 1 ∨ X i j = 2) (hQ : ∃ k, ∀ i, Q i k = 1)
+    (hA : ∀ k, 0 ≤ varA k) (hD : ∀ l, 0 ≤ varD l) (hE : 0 ≤ varE) :
+    IsDGBLUPModel (Measure.pi ![multivariateGaussian 0
+          (∑ k, varA k • relationshipKernel X {j | binA j = k}),
+        multivariateGaussian 0
+          (∑ l, varD l • relationshipKernel (heterozygosity X) {j | binD j = l}),
+        multivariateGaussian 0 (varE • (1 : Matrix (Fin n) (Fin n) ℝ))])
+      Q X binA binD δ varA varD varE
+      (fun ω => toEuclideanLin Q δ + ω 0 + ω 1 + ω 2) (fun ω => ω 0) (fun ω => ω 1)
+      (fun ω => ω 2) := by
+  set μ : Fin 3 → Measure (EuclideanSpace ℝ (Fin n)) := ![multivariateGaussian 0
+          (∑ k, varA k • relationshipKernel X {j | binA j = k}),
+        multivariateGaussian 0
+          (∑ l, varD l • relationshipKernel (heterozygosity X) {j | binD j = l}),
+        multivariateGaussian 0 (varE • (1 : Matrix (Fin n) (Fin n) ℝ))] with hμ
+  have : ∀ i, IsProbabilityMeasure (μ i) := fun i => by
+    fin_cases i <;>
+      exact (inferInstance : IsProbabilityMeasure
+        (multivariateGaussian (0 : EuclideanSpace ℝ (Fin n)) (_ : Matrix (Fin n) (Fin n) ℝ)))
+  refine ⟨hX, hQ, hA, hD, hE, fun ω => rfl, measurable_pi_apply 0, measurable_pi_apply 1,
+    measurable_pi_apply 2, ?_, ?_, ?_, ?_⟩
+  · have h := iIndepFun_pi (μ := μ) (X := fun _ x => x) (fun _ => aemeasurable_id)
+    convert h using 1
+    funext i ω
+    fin_cases i <;> rfl
+  · exact (measurePreserving_eval μ 0).map_eq
+  · exact (measurePreserving_eval μ 1).map_eq
+  · exact (measurePreserving_eval μ 2).map_eq
 
 end DomainsTest.Biology.StatisticalGenetics.DominanceGBLUPModel
