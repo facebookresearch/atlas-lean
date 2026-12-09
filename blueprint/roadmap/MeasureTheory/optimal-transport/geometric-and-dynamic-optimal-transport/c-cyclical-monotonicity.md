@@ -8,8 +8,6 @@ $$
 \sum_{i=1}^N c(x_i, y_i) \le \sum_{i=1}^N c\bigl(x_i, y_{\sigma(i)}\bigr).
 $$
 
-For $X = Y = \mathbb{R}^d$ and quadratic cost $c(x, y) = \frac{1}{2}|x - y|^2$, expanding $|x_i - y_i|^2$ cancels $\sum_i |x_i|^2$ and $\sum_i |y_i|^2$ on both sides, so $\Gamma$ is $c$-cyclically monotone if and only if $\sum_{i=1}^N \langle y_i, x_{i+1} - x_i \rangle \le 0$ ($x_{N+1} := x_1$), which is Rockafellar's classical cyclical monotonicity characterizing subdifferentials of convex functions.
-
 ## Depends on
 
 None.
