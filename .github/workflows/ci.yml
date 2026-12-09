@@ -96,7 +96,6 @@ jobs:
           sparse-checkout: |
             /*
             !/v1/
-            !/Atlas/
           sparse-checkout-cone-mode: false
 
       - name: Read the reviewed Autoform pin
