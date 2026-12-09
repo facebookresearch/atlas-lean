@@ -1,8 +1,11 @@
-# Hikita's theorem: the Stanley–Stembridge conjecture holds
+# The Stanley–Stembridge conjecture, as a statement to prove
 
-For every finite $(3+1)$-free
-partially ordered set $P$, the chromatic symmetric function in $|P|$ variables of the
-incomparability graph of $P$ is $e$-positive.
+The statement that for every finite $(3+1)$-free partially ordered set $P$, the chromatic symmetric
+function in $|P|$ variables of the incomparability graph of $P$ is $e$-positive.
+
+As of 7 December 2026, `stanleyStembridge_holds` is proved in T. Hikita, A proof of the
+Stanley–Stembridge conjecture, J. Amer. Math. Soc. (published online 28 August 2026),
+doi:10.1090/jams/1090; text read: arXiv:2410.12758v2, Corollary 1.8; not proved here.
 
 ## Sources
 
