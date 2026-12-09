@@ -12,7 +12,7 @@ name: Blueprint Pages
 # as one that changes only Lean library files, scripts/taxonomy.json or
 # scripts/wiki-sync.json, skips the build and runs the build's unit tests
 # alone, in a few minutes (`tests`). A PR that changes only Lean library files
-# those tests do not read, provenance and documentation runs neither (`scope`,
+# those tests do not read and documentation runs neither (`scope`,
 # scripts/ci_scope.py). main's scheduled build checks the whole wiki, its site and
 # its cards as they stand; a failure there is fixed on main.
 # Anyone with write access can build and check a branch on demand with
@@ -229,7 +229,7 @@ jobs:
 
   # On a PR, whether it needs the build's unit tests when it skips the build
   # (scripts/ci_scope.py): one that changes only Lean library files they do not
-  # read, provenance and documentation does not. Other runs never ask.
+  # read and documentation does not. Other runs never ask.
   scope:
     name: decide whether to test the site scripts
     runs-on: ubuntu-24.04
