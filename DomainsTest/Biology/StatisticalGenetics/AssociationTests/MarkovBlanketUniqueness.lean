@@ -7,19 +7,21 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.MarkovBlanketUniqueness
+import Domains.Biology.StatisticalGenetics.AssociationTests.MarkovBlanketUniqueness
 
 /-!
 # Consequences of Markov blanket uniqueness
 
-`DomainsTest.Biology.MarkovBlanketUniqueness.coparent_required` checks that minimal
-blankets retain co-parents. `DomainsTest.Biology.MarkovBlanketUniqueness.same_blanket_law`
-checks that changing variables outside the blanket preserves the conditional disease law.
-`DomainsTest.Biology.MarkovBlanketUniqueness.collider_requires_coparent` checks that a
-marginally independent co-parent cannot be removed from the faithful binary collider's blanket.
+`DomainsTest.Biology.StatisticalGenetics.MarkovBlanketUniqueness.coparent_required` checks that
+minimal blankets retain co-parents.
+`DomainsTest.Biology.StatisticalGenetics.MarkovBlanketUniqueness.same_blanket_law` checks that
+changing variables outside the blanket preserves the conditional disease law.
+`DomainsTest.Biology.StatisticalGenetics.MarkovBlanketUniqueness.collider_requires_coparent` checks
+that a marginally independent co-parent cannot be removed from the faithful binary collider's
+blanket.
 -/
 
-namespace DomainsTest.Biology.MarkovBlanketUniqueness
+namespace DomainsTest.Biology.StatisticalGenetics.MarkovBlanketUniqueness
 
 open Cslib.MachineLearning.GraphicalModels MetaMathlibExt.FiniteWeight
 open WantedExt.Biology.MarkovBlanketUniquenessWanted
@@ -53,4 +55,4 @@ private theorem collider_requires_coparent {α : Type*} [Fintype α] [Nonempty �
   rw [← heq] at h1
   simp at h1
 
-end DomainsTest.Biology.MarkovBlanketUniqueness
+end DomainsTest.Biology.StatisticalGenetics.MarkovBlanketUniqueness
