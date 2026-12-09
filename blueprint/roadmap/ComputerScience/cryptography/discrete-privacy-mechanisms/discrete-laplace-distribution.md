@@ -8,7 +8,9 @@ $$
 
 With $\alpha = e^{-1/s}$ it is the *discrete Laplace distribution* of scale $s$. The *geometric mechanism* releases $f(x) + Z$ for an integer-valued query $f$ and $Z$ discrete Laplace.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Laplace distribution](../../../Probability/distributions/continuous/laplace-distribution/laplace-measure.md)
 

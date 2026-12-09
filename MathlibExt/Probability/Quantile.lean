@@ -133,34 +133,32 @@ theorem cdfQuantile_monoOn (μ : Measure ℝ) : MonotoneOn (cdfQuantile μ) (Ioo
     (cdfQuantile_le_iff μ hv).mp le_rfl
   exact (cdfQuantile_le_iff μ hu).mpr (huv.trans h1)
 
+/-- For every measure $\mu$ on $\mathbb{R}$ and every real $x$, the points $u \in (0, 1)$ with
+$Q_\mu(u) \le x$ are exactly the points $u \in (0, 1)$ with $u \le F_\mu(x)$, where $Q_\mu$ is
+`cdfQuantile μ` and $F_\mu$ is `cdf μ`. -/
+private theorem cdfQuantile_preimage_Iic_inter_Ioo (μ : Measure ℝ) (x : ℝ) :
+    cdfQuantile μ ⁻¹' Iic x ∩ Ioo (0 : ℝ) 1 = Ioo (0 : ℝ) 1 ∩ Iic (cdf μ x) := by
+  ext u
+  by_cases hu : u ∈ Ioo (0 : ℝ) 1
+  · simp only [mem_inter_iff, mem_preimage, mem_Iic, hu, and_true, true_and]
+    exact cdfQuantile_le_iff μ hu
+  · simp [hu]
+
 /-- **Measurability of the quantile function.** For every measure $\mu$ on $\mathbb{R}$, the
 quantile function $Q_\mu : \mathbb{R} \to \mathbb{R}$ is measurable. -/
 theorem measurable_cdfQuantile (μ : Measure ℝ) : Measurable (cdfQuantile μ) := by
   apply measurable_of_Iic
   intro x
-  have hset : cdfQuantile μ ⁻¹' Iic x =
-      (Ioo (0 : ℝ) 1 ∩ Iic (cdf μ x)) ∪
-        (if (0 : ℝ) ≤ x then (Ioo (0 : ℝ) 1)ᶜ else ∅) := by
-    ext u
-    by_cases hu : u ∈ Ioo (0 : ℝ) 1
-    · by_cases hx : (0 : ℝ) ≤ x
-      · simp only [mem_preimage, mem_Iic, mem_union, mem_inter_iff, hx, ite_true]
-        rw [cdfQuantile_le_iff μ hu]
-        simp [hu]
-      · simp only [mem_preimage, mem_Iic, mem_union, mem_inter_iff, hx, ite_false,
-          mem_empty_iff_false, or_false]
-        rw [cdfQuantile_le_iff μ hu]
-        exact ⟨fun h ↦ ⟨hu, h⟩, fun h ↦ h.2⟩
-    · have hq : cdfQuantile μ u = 0 := by simp only [cdfQuantile, hu, ite_false]
-      by_cases hx : (0 : ℝ) ≤ x
-      · simp only [mem_preimage, mem_Iic, hq, mem_union, mem_inter_iff]
-        simp [hu, hx]
-      · simp only [mem_preimage, mem_Iic, hq, mem_union, mem_inter_iff, hx, ite_false,
-          mem_empty_iff_false, or_false]
-        exact (iff_false_intro (fun h ↦ hu h.1)).symm
-  rw [hset]
-  exact (measurableSet_Ioo.inter measurableSet_Iic).union
-    (by split_ifs <;> simp)
+  rw [← inter_union_compl (cdfQuantile μ ⁻¹' Iic x) (Ioo (0 : ℝ) 1),
+    cdfQuantile_preimage_Iic_inter_Ioo]
+  refine (measurableSet_Ioo.inter measurableSet_Iic).union ?_
+  -- Off `(0, 1)` the quantile is `0`, so the remaining piece is `(Ioo 0 1)ᶜ` or `∅`.
+  by_cases hx : (0 : ℝ) ≤ x
+  · rw [inter_eq_right.mpr fun u hu ↦ by simp [cdfQuantile, notMem_of_mem_compl hu, hx]]
+    exact measurableSet_Ioo.compl
+  · convert MeasurableSet.empty
+    exact eq_empty_of_forall_notMem fun u hu ↦
+      hx (by simpa [cdfQuantile, notMem_of_mem_compl hu.2] using hu.1)
 
 /-- **Inverse transform sampling.** Let $\mu$ be a probability measure on $\mathbb{R}$ with quantile
 function $Q_\mu$. The pushforward under $Q_\mu$ of Lebesgue measure restricted to $[0, 1]$ is
@@ -175,14 +173,7 @@ theorem map_cdfQuantile_restrict_Icc (μ : Measure ℝ) [IsProbabilityMeasure μ
   intro x
   rw [Measure.map_apply (measurable_cdfQuantile μ) measurableSet_Iic,
     Measure.restrict_apply ((measurable_cdfQuantile μ) measurableSet_Iic)]
-  have hpre : cdfQuantile μ ⁻¹' Iic x ∩ Ioo (0 : ℝ) 1 =
-      Ioo (0 : ℝ) 1 ∩ Iic (cdf μ x) := by
-    ext u
-    by_cases hu : u ∈ Ioo (0 : ℝ) 1
-    · simp only [mem_inter_iff, mem_preimage, mem_Iic, hu, and_true, true_and]
-      exact cdfQuantile_le_iff μ hu
-    · simp [hu]
-  rw [hpre, Set.inter_comm]
+  rw [cdfQuantile_preimage_Iic_inter_Ioo, Set.inter_comm]
   set c := cdf μ x with hc
   have hc0 : 0 ≤ c := cdf_nonneg μ x
   have hc1 : c ≤ 1 := cdf_le_one μ x

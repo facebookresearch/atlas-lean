@@ -131,25 +131,15 @@ lemma fuc_isMonotoneCouplingFun_of_monotoneCoupling {μ ν : ConfigSpace E → �
     simp only [measureReal_def]
     rw [le_antisymm hle bot_le]; simp
   · intro ω
-    have hfib : (∑ ω' : ConfigSpace E, κ.real {(ω, ω')}) = κ.fst.real {ω} := by
-      rw [measureReal_def, Measure.fst_apply (measurableSet_singleton ω)]
-      have hpre : (Prod.fst ⁻¹' {ω} : Set (ConfigSpace E × ConfigSpace E))
-          = ⋃ ω' : ConfigSpace E, {(ω, ω')} := by ext ⟨a, b⟩; simp [Set.mem_preimage, eq_comm]
-      rw [hpre, measure_iUnion
-        (by intro i j hij; apply Set.disjoint_left.mpr; rintro ⟨a, b⟩ h1 h2; simp_all)
-        (fun ω' => measurableSet_singleton _)]
-      rw [tsum_fintype, ENNReal.toReal_sum (fun ω' _ => measure_ne_top κ _)]; rfl
-    rw [hfib, hcoup.fst_eq, fuc_measOfMass_real_singleton hμ ω]
+    rw [← fuc_measOfMass_real_singleton hμ ω, ← hcoup.fst_eq, measureReal_def,
+      Measure.fst_apply (measurableSet_singleton ω), measure_preimage_fst_singleton_eq_sum,
+      ENNReal.toReal_sum (fun ω' _ => measure_ne_top κ _)]
+    rfl
   · intro ω'
-    have hfib : (∑ ω : ConfigSpace E, κ.real {(ω, ω')}) = κ.snd.real {ω'} := by
-      rw [measureReal_def, Measure.snd_apply (measurableSet_singleton ω')]
-      have hpre : (Prod.snd ⁻¹' {ω'} : Set (ConfigSpace E × ConfigSpace E))
-          = ⋃ ω : ConfigSpace E, {(ω, ω')} := by ext ⟨a, b⟩; simp [Set.mem_preimage, eq_comm]
-      rw [hpre, measure_iUnion
-        (by intro i j hij; apply Set.disjoint_left.mpr; rintro ⟨a, b⟩ h1 h2; simp_all)
-        (fun ω => measurableSet_singleton _)]
-      rw [tsum_fintype, ENNReal.toReal_sum (fun ω _ => measure_ne_top κ _)]; rfl
-    rw [hfib, hcoup.snd_eq, fuc_measOfMass_real_singleton hν ω']
+    rw [← fuc_measOfMass_real_singleton hν ω', ← hcoup.snd_eq, measureReal_def,
+      Measure.snd_apply (measurableSet_singleton ω'), measure_preimage_snd_singleton_eq_sum,
+      ENNReal.toReal_sum (fun ω _ => measure_ne_top κ _)]
+    rfl
 
 lemma fuc_isMonotoneCouplingFun_of_dominated {μ ν : ConfigSpace E → ℝ}
     (hμ : 0 ≤ μ) (hν : 0 ≤ ν) (hnμ : ∑ ω, μ ω = 1) (hnν : ∑ ω, ν ω = 1)
