@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.SumHer
+import Domains.Biology.StatisticalGenetics.SumHer
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -21,7 +21,7 @@ check each conjunct at concrete values, alongside direct evaluations of the thre
 definitions it uses.
 -/
 
-namespace DomainsTest.Biology.SumHer
+namespace DomainsTest.Biology.StatisticalGenetics.SumHer
 
 open MeasureTheory
 open MathlibExt.Biology.StatisticalGenetics
@@ -285,4 +285,4 @@ example : associationPredictor 2 C W a tau 1 = 17 / 9 := by
 
 example : totalHeritability a tauhat = ∑ j, perSnpHeritability a tauhat j := rfl
 
-end DomainsTest.Biology.SumHer
+end DomainsTest.Biology.StatisticalGenetics.SumHer
