@@ -14,13 +14,11 @@ with $a\in AP$. In $\mu X.\psi$ every occurrence of $X$ lies under an even numbe
 
 For a closed formula $\varphi$, *model checking* asks whether $\mathcal K\models\varphi$, and *satisfiability* asks whether some non-empty set of traces satisfies $\varphi$, with the quantifiers then ranging over that set. $H_\mu$ subsumes [HyperLTL](../hyperltl.md), whose temporal operators advance all paths synchronously, and it is built on the linear-time μ-calculus, whose fixpoints it evaluates on vectors of positions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kripke structures with initial states](../kripke-structures-with-initial-states.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
