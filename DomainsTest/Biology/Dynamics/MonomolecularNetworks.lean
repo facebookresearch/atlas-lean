@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.MonomolecularNetworks
+import Domains.Biology.Dynamics.MonomolecularNetworks
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.GroupWithZero.Defs
 import Mathlib.Algebra.GroupWithZero.Units.Basic
@@ -44,9 +44,9 @@ networks", Journal of Mathematical Biology (2020), Section 5, Definitions 5.1–
 Proposition 5.3, `https://doi.org/10.1007/s00285-020-01477-y`.
 -/
 
-namespace DomainsTest.Biology.MonomolecularNetworks
+namespace DomainsTest.Biology.Dynamics.MonomolecularNetworks
 
-open Domains.Biology.MonomolecularNetworks
+open Domains.Biology.Dynamics.MonomolecularNetworks
 open MathlibExt.Biology.Dynamics.ComplexBalanced
 
 /-- Test network: one species with inflow `0 → X` and outflow `X → 0`. -/
@@ -190,4 +190,4 @@ private theorem testX_is_unique (x : Fin 1 → ℝ)
     x = testX :=
   test_unique x testX hx testX_pos hxx hxe testX_steady hxnd testX_nondeg
 
-end DomainsTest.Biology.MonomolecularNetworks
+end DomainsTest.Biology.Dynamics.MonomolecularNetworks
