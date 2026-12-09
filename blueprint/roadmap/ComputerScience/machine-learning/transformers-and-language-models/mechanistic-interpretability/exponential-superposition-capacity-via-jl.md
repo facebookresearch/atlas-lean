@@ -14,17 +14,15 @@ there exist unit vectors $d_1, \dots, d_m \in \mathbb{R}^d$ whose matrix $D = [d
 
 Equivalently, $\mathbb{R}^d$ can store exponentially many features $m = \exp(\Omega(\varepsilon^2 d))$ in superposition with pairwise interference at most $\varepsilon$, in contrast to the linear limit $m \le d$ for exact orthogonality ($\varepsilon = 0$).
 
-**Proof outline.** Apply the Johnson–Lindenstrauss lemma with distortion parameter $\varepsilon' = \varepsilon / 3$ to the $m$ standard basis vectors $e_1, \dots, e_m \in \mathbb{R}^m$ and the origin $0$, mapping them into $\mathbb{R}^d$ whenever $d \ge C_0 \varepsilon^{-2} \log m$, and normalize the resulting images; alternatively, draw $d_1, \dots, d_m$ independently and uniformly on $\mathbb{S}^{d-1}$ and apply spherical cap / sub-Gaussian concentration together with a union bound over all $\binom{m}{2}$ pairs.
-
 ## Depends on
 
 - [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)
-- [Johnson–Lindenstrauss lemma](../../../../Geometry/metric-geometry/johnson-lindenstrauss.md)
+- [Johnson–Lindenstrauss lemma](../../../../Geometry/metric-geometry/metric-embeddings/johnson-lindenstrauss.md)
 
 ## Proof depends on
 
 - [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)
-- [Johnson–Lindenstrauss lemma](../../../../Geometry/metric-geometry/johnson-lindenstrauss.md)
+- [Johnson–Lindenstrauss lemma](../../../../Geometry/metric-geometry/metric-embeddings/johnson-lindenstrauss.md)
 - [Distributional Johnson–Lindenstrauss lemma](../../../randomized-algorithms/probabilistic-analysis-tools/distributional-johnsonlindenstrauss-lemma.md)
 
 ## Sources
