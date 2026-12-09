@@ -28762,6 +28762,7 @@
   "WantedExt/Geometry/HopfRinowWanted": {"to": "Geometry/riemannian-geometry", "title": "Hopf–Rinow theorem"},
   "WantedExt/Geometry/HyperplaneSlicingUniversalWanted": {"to": "Geometry/convex-geometry", "title": "Hyperplane slicing problem"},
   "WantedExt/Geometry/IllegalEdgeFlipWanted": {"to": "ComputerScience/computational-geometry", "title": "Delaunay triangulations"},
+  "WantedExt/Geometry/IncircleTouchChordMedianWanted": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Incircle and excircles"},
   "WantedExt/Geometry/InscribedRectanglesWanted": {"to": "Geometry/curves-and-surfaces", "title": "Inscribed rectangle problem"},
   "WantedExt/Geometry/JacobianChallengeWanted": {"to": "AlgebraicGeometry/algebraic-curves", "title": "Jacobians of compact Riemann surfaces"},
   "WantedExt/Geometry/KeplerConjectureWanted": {"to": "Geometry/packings-and-coverings", "title": "Kepler conjecture"},

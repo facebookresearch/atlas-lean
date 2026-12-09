@@ -4,15 +4,13 @@ Let $A$, $B$, $C$ be affinely independent points of a two-dimensional real Eucli
 
 When $|AB| = |AC|$ the lines $DI$ and $AM$ coincide (then $D = M$) and the statement says only that $EF$ meets that line, which it does since $EF$ is then perpendicular to it. Otherwise the three lines are distinct and the statement is a concurrence.
 
-## Proof sketch
+## Expansion
 
-Let $N$ be the common point of $DI$ and $EF$, and let the parallel to $BC$ through $N$ meet $AB$ and $AC$ at $P$ and $Q$. The projections of $I$ to the sides of the triangle $APQ$ are $F$, $N$ and $E$, which are collinear, so by the converse direction of the Simson–Wallace theorem $I$ lies on the circumcircle of $APQ$; since $AI$ bisects the angle at $A$, $|PI| = |QI|$, and so $|PN| = |QN|$. The homothety at $A$ that maps $PQ$ to $BC$ then maps $N$ to $M$.
-
-## Depends on
+Statement prerequisites:
 
 None among the graph's pages: the statement uses only the incircle and its center, which it names, and the touch points and the midpoint of a side, which it defines.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Simson–Wallace theorem](../pedal-and-orthic-triangles/simson-line.md)
 

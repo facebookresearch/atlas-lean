@@ -347,6 +347,7 @@
 "Affine.Triangle.pairwise_disjoint_cevians_of_parallel": "7146e6b9e6b08854",
 "Affine.Triangle.pairwise_parallel_cevians_of_weights": "d073574af3d5e922",
 "Affine.Triangle.semiperimeter_sub_opposite_pos": "ab19b91c7d4bb8a8",
+"Affine.Triangle.touchChord_inradius_median_concur": "6ed5c146758ea142",
 "Affine.Triangle.touchChord_projection": "19c39aa5dbe02887",
 "AffineBetweenness.ExpansionRelation": "cdad27ff3c0fd757",
 "AffineBetweenness.expansion": "c00a852995696bc7",
