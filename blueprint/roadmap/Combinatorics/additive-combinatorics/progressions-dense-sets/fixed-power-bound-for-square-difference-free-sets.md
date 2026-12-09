@@ -8,7 +8,7 @@ $$
 
 Subtraction is in the integers, both orders of a pair are tested, and zero is allowed as a difference. The constants do not depend on $N$ or $A$.
 
-**Source status (December 9, 2026).** Bloom and Maynard write that "whether the true order of magnitude of $r(N)$ is $N^{1-o(1)}$ or $N^{1-c}$ for some absolute constant $c \gt 0$ remains a fascinating open problem", where $r(N)$ is "the size … of the largest set $\mathcal{A} \subset \{1, \dots, N\}$ with no non-zero square differences" (Introduction, "Other results and generalizations"). A proof has been claimed in an OpenAI preprint ("A power saving for square-difference-free sets", September 24, 2026), which is unrefereed.
+**Source status (December 9, 2026).** Bloom and Maynard write that "whether the true order of magnitude of $r(N)$ is $N^{1-o(1)}$ or $N^{1-c}$ for some absolute constant $c \gt 0$ remains a fascinating open problem", where $r(N)$ is the size of the largest set $\mathcal{A} \subset \{1, \dots, N\}$ with no non-zero square differences (arXiv:2011.13266v1, Introduction, "Other results and generalizations"). A proof has been claimed in an OpenAI preprint ("A power saving for square-difference-free sets", September 24, 2026), which is unrefereed.
 
 Bloom and Maynard prove that if $\mathcal{A}\subset\{1,\ldots,N\}$ has no solutions to $a-b=n^2$ with $a,b\in\mathcal{A}$ and $n\geq1$, then "$\lvert \mathcal{A}\rvert \ll \frac{N}{(\log N)^{c\log\log \log N}}$ for some absolute constant $c\gt 0$" (abstract, Theorem 1).
 

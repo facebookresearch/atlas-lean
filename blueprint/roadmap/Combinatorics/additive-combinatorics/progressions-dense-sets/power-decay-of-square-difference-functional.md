@@ -1,6 +1,6 @@
 # Power decay of the diagonal functional $Y_J$
 
-Fix a finite family of distinct primes with modulus $M\ge2$ as in the weighted induction step. There are constants $a_0>0$ and $C_0\ge1$ such that for every $N\ge1$, every prime family $J$ satisfying that step's prime hypotheses at $N$, and every square-difference-free $A\subseteq\{0,\ldots,N-1\}$,
+Fix a finite family of distinct primes with modulus $M\ge2$ as in [A conditional induction-step estimate over exceptional prime sets](exceptional-prime-recurrence.md). There are constants $a_0>0$ and $C_0\ge1$ such that for every $N\ge1$, every prime family $J$ satisfying that step's prime hypotheses at $N$, and every square-difference-free $A\subseteq\{0,\ldots,N-1\}$,
 
 $$
 Y_J(N,A)\le C_0 N^{-a_0}.
@@ -13,11 +13,11 @@ This step follows the argument of a 2026 unrefereed preprint.
 ## Depends on
 
 - [The signed square-difference functional](signed-square-difference-functional.md)
-- The small modulus and the prime hypotheses at length $N$ (`SourcePrimeHyp`).
+- [A conditional induction-step estimate over exceptional prime sets](exceptional-prime-recurrence.md), for the modulus $M$ and the prime hypotheses at length $N$.
 
 ## Proof depends on
 
-- [The weighted recurrence over exceptional prime sets](exceptional-prime-recurrence.md)
+- [A conditional induction-step estimate over exceptional prime sets](exceptional-prime-recurrence.md)
 - [Positive proportion of good cycle residues](good-square-residue-assignments.md)
 - The uniform bound on the finite initial range.
 
