@@ -116515,6 +116515,7 @@
 "MathlibExt.Geometry.LiouvilleArnoldWanted.Geometry.LiouvilleArnold.levelSet": "f389be70d3dae7d4",
 "MathlibExt.Geometry.LiouvilleArnoldWanted.Geometry.LiouvilleArnold.liouville_arnold": "fd8db1bd39b3ba18",
 "MathlibExt.Geometry.LiouvilleArnoldWanted.Geometry.LiouvilleArnold.poissonBracket": "c5f1354b5b3daf50",
+"MathlibExt.Geometry.MagicConfigurationsWeightedPlanarPointsWanted.magicConfiguration": "5532b3778b04cf68",
 "MathlibExt.Geometry.Manifold.CollarNeighborhoodWanted.topological_collar_neighborhood_of_smooth_manifold_with_boundary": "8e0e23ef02349527",
 "MathlibExt.Geometry.Manifold.ComplexRigidityWanted.holomorphic_identity_on_connected_complex_manifold": "b65eca3587b6fb46",
 "MathlibExt.Geometry.Manifold.ComplexRigidityWanted.holomorphic_open_mapping_one_dim": "c79713fe017a1540",

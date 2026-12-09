@@ -8,11 +8,13 @@ for every affine line $\ell$ determined by two distinct points of $P$. A **magic
 
 Only lines determined by pairs of points are constrained. With at least two points, any positive weighting having the same sum on all such lines has a positive common sum and can be divided by that sum to give a magic weighting.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Lines determined by a finite planar point set](../../part-03/lower-bound-for-the-number-of-connecting-lines/connecting-lines.md)
 
-## Proof depends on
+Proof prerequisites:
 
 No separate result is needed for the definition.
 

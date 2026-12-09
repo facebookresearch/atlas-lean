@@ -28718,6 +28718,7 @@
   "WantedExt/Geometry/KuperbergInnerProductVarianceAIMConvexGeometryProblem13Wanted": {"to": "Geometry/convex-geometry/extremal-volume-and-area-bounds", "title": "Kuperberg's inner product variance problem"},
   "WantedExt/Geometry/LebesgueUniversalCoveringConstantWanted": {"to": "Geometry/packings-and-coverings", "title": "Lebesgue's universal covering problem"},
   "WantedExt/Geometry/LiouvilleArnoldWanted": {"to": "Geometry/complex-and-symplectic-geometry", "title": "Liouville–Arnold theorem"},
+  "WantedExt/Geometry/MagicConfigurationsWeightedPlanarPointsWanted": {"to": "Geometry/discrete-geometry", "title": "Discrete geometry in The Open Problems Project", "folder": "open-problems-project"},
   "WantedExt/Geometry/MorseInequalitiesWanted": {"to": "Geometry/differential-topology", "title": "Morse theory"},
   "WantedExt/Geometry/MoserConvexWormCoverConstantWanted": {"to": "Geometry/packings-and-coverings", "title": "Moser's worm problem"},
   "WantedExt/Geometry/MostowRigidityWanted": {"to": "Geometry/riemannian-geometry", "title": "Mostow rigidity theorem"},
