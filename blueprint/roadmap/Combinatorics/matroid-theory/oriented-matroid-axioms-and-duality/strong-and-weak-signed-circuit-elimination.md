@@ -9,10 +9,6 @@ Let $E$ be a finite set and let $\mathcal{C} \subseteq \{+, -, 0\}^E$ satisfy th
 
 The finiteness of $E$ is essential in the inductive proof of (C3) $\implies$ (C3').
 
-## Proof idea
-
-That (C3') implies (C3) is immediate: if $X \neq -Y$ and $e \in X^+ \cap Y^-$, then (C2) ensures $\underline{X} \not\subseteq S(X, Y)$ or $\underline{Y} \not\subseteq S(X, Y)$ (otherwise $X = -Y$ by symmetry and incomparability), supplying an element $f$ to apply (C3') (swapping $X, Y$ and negating if needed). For (C3) $\implies$ (C3'), proceed by induction on $|\underline{X} \cup \underline{Y}|$ (valid because $E$ is finite): if a witness $Z \in \mathcal{C}$ from (C3) fails to contain $f$, then $Z \neq X, -X$ and $Z \neq Y, -Y$, and by (C2) there exists $g \in \underline{Z} \setminus \underline{X}$ (hence $g \in \underline{Y}$ with $Z(g) = Y(g)$) or $g \in \underline{Z} \setminus \underline{Y}$; eliminating $g$ between $Y$ and $-Z$ produces a signed circuit $Y'$ with strictly smaller $|\underline{X} \cup \underline{Y'}|$, and the induction hypothesis applied to $X, Y'$ at $e$ and $f$ (or a second elimination with $Z$) yields the required signed circuit containing $f$. Unoriented circuit elimination for $\underline{\mathcal{C}}$ then follows directly from (C3) after possibly replacing $Y$ by $-Y$ to ensure $e \in X^+ \cap Y^-$.
-
 ## Depends on
 
 - [Signed-circuit axioms for finite oriented matroids](signed-circuit-axioms.md)

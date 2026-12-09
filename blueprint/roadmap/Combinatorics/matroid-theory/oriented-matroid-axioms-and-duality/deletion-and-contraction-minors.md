@@ -36,10 +36,6 @@ $$
 
 For all disjoint subsets $A, B \subseteq E$, $(M \setminus A) \setminus B = M \setminus (A \cup B)$, $(M / A) / B = M / (A \cup B)$, and $(M \setminus A) / B = (M / B) \setminus A$. Any oriented matroid of the form $(M \setminus A) / B$ is a **minor** of $M$.
 
-## Proof idea
-
-For deletion, axioms (C0)–(C3) are inherited directly from $\mathcal{C}$ because restricting to circuits disjoint from $A$ preserves support containment and never introduces elements of $A$ during elimination. For contraction, the family $\mathcal{L}_0$ of restrictions $Y|_{E \setminus A}$ with $Y \in \mathcal{L}$ and $Y|_A = 0$ satisfies (L0)–(L3) because composition and covector elimination preserve vanishing on $A$, defining an oriented matroid $N$ on $E \setminus A$. By orthogonality, $\mathcal{L}_0^\perp$ consists precisely of the restrictions $X|_{E \setminus A}$ of vectors $X \in \mathcal{V}(M) = \mathcal{L}^\perp$, whose support-minimal nonzero elements coincide with $\mathcal{C}(M / A)$, proving $N = M / A$. Comparing $\mathcal{C}(M \setminus A)^\perp$ with $\{Y|_{E \setminus A} : Y \in \mathcal{L}\}$ and dualizing yields $(M \setminus A)^* = M^* / A$ and $(M / A)^* = M^* \setminus A$, and commutativity on disjoint $A, B$ follows immediately from the covector descriptions.
-
 ## Depends on
 
 - [Signed-circuit axioms for finite oriented matroids](signed-circuit-axioms.md)

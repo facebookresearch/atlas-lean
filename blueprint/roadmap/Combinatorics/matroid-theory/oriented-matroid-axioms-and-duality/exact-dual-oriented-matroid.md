@@ -22,18 +22,6 @@ where $(x_1, \dots, x_r)$ is any ordering of $E \setminus \{y_1, \dots, y_{n-r}\
 
 For every independent $(r - 1)$-tuple $(x_1, \dots, x_{r-1})$ spanning a hyperplane $H$ of $\underline{M}$ (when $r \ge 1$), the cocircuit $Y \in \mathcal{C}^*$ with support $E \setminus H$ is given up to sign by $Y(e) = \chi(x_1, \dots, x_{r-1}, e)$ for all $e \in E$.
 
-## Proof idea
-
-Swapping two entries of $(x_1, \dots, x_r)$ negates both $\operatorname{sgn}(y_1, \dots, y_{n-r}, x_1, \dots, x_r)$ and $\chi(x_1, \dots, x_r)$, so $\chi^*$ is well-defined and alternating. Its nonzero $(n - r)$-subsets are the complements of bases of $\underline{M}$, hence the bases of the unoriented dual $(\underline{M})^*$. For $n - r \ge 2$, the 3-term Grassmann–Plücker relation for $\chi^*$ on $n - r - 2$ common elements and four remaining elements reduces by permutation-sign cancellation to the 3-term Grassmann–Plücker relation for $\chi$ on the complementary $r - 2$ elements (and for $n - r \le 1$, (B2) holds automatically or vacuously), so $\chi^*$ is a rank-$(n - r)$ chirotope and $(\chi^*)^* = \pm \chi$ gives $(M^*)^* = M$.
-
-To verify $X \perp Y$ for all $(X, Y) \in \mathcal{C} \times \mathcal{C}^*$ with $\underline{X} \cap \underline{Y} \neq \emptyset$, proceed by induction on $|\underline{X} \cap \underline{Y}| \ge 2$ (a single-element intersection is impossible in any unoriented matroid). When $\underline{X} \cap \underline{Y} = \{e, f\}$, let $(x_2, \dots, x_r)$ be a basis of the hyperplane $H = E \setminus \underline{Y}$ containing $\underline{X} \setminus \{e, f\}$; the circuit–chirotope formula gives
-
-$$
-X(e)\,X(f) = -\chi(e, x_2, \dots, x_r)\,\chi(f, x_2, \dots, x_r) = -Y(e)\,Y(f),
-$$
-
-so $X \perp Y$. When $|\underline{X} \cap \underline{Y}| \ge 3$, suppose for contradiction that $X(g)Y(g) = +$ for every $g \in \underline{X} \cap \underline{Y}$. Pick distinct $e_0, e_1 \in \underline{X} \cap \underline{Y}$ and extend a basis of the hyperplane $H = E \setminus \underline{Y}$ by $e_0$ to a basis $B$ of $\underline{M}$. The fundamental circuit $C_1 = C(B, e_1)$ meets $\underline{Y}$ only in $\{e_0, e_1\}$, so by the size-2 base case $C_1(e_0)Y(e_0) = -C_1(e_1)Y(e_1)$; orient $C_1$ so that $C_1(e_1) = -X(e_1)$, which forces $C_1(e_0) = X(e_0)$. Applying strong circuit elimination to $X$ and $C_1$ eliminating $e_1$ and keeping a third element $e_2 \in (\underline{X} \cap \underline{Y}) \setminus \{e_0, e_1\}$ yields a signed circuit $X' \in \mathcal{C}$ whose support intersection with $\underline{Y}$ avoids $e_1$, lies inside $\underline{X} \cap \underline{Y}$, and contains $e_2$ (hence is strictly smaller and nonempty) and $X'(g)Y(g) = +$ for all $g \in \underline{X'} \cap \underline{Y}$, contradicting the induction hypothesis. Conversely, every support-minimal nonzero $Y \in \mathcal{C}^\perp$ hits no circuit in size $1$, hence contains a cocircuit of $\underline{M}$ and by minimality equals a unique signed cocircuit up to sign via the fundamental circuits of a complementary basis.
-
 ## Depends on
 
 - [Signed sets, composition, and signed orthogonality](signed-sets-composition-and-orthogonality.md)

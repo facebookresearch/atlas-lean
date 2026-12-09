@@ -13,10 +13,6 @@ Let $E$ be a finite set and $0 \le r \le |E|$. There is a canonical bijection be
 - For $r = 0$, every element of $E$ is a loop, $\mathcal{C} = \{\pm(\{e\}, \emptyset) : e \in E\}$, and $\chi(\emptyset) = \pm 1$.
 - Equivalently, given that the nonzero $r$-subsets of an alternating map $\chi \colon E^r \to \{-1, 0, +1\}$ form the basis family of a rank-$r$ matroid on $E$, $\chi$ satisfies the full Grassmann–Plücker axiom (B2) (vacuous at $r = 0$, automatic at $r = 1$) if and only if $\chi$ satisfies all 3-term Grassmann–Plücker relations (for $r \ge 2$).
 
-## Proof idea
-
-Given a nonzero alternating map $\chi$ whose support is a rank-$r$ matroid basis family $\mathcal{B}$ and satisfying all 3-term Grassmann–Plücker relations, for each unoriented circuit $C$ of $\underline{M}$ and distinct $e, f \in C$, any basis extension $(x_2, \dots, x_r)$ of $C \setminus \{e, f\}$ defines the relative sign $X(e)X(f) = -\chi(e, x_2, \dots, x_r)\chi(f, x_2, \dots, x_r)$. The 3-term Grassmann–Plücker relations imply independence of the basis extension and cocycle consistency around triples in $C$, uniquely determining an opposite pair $\pm X$ on $C$, and also imply weak elimination (C3) on modular pairs of circuits (and hence on all circuit pairs by induction on $|\underline{X} \cup \underline{Y}|$). Conversely, given $\mathcal{C}$ satisfying (C0)–(C3), strong elimination (C3') gives a connected basis-exchange graph whose edges correspond to single-element exchanges $B_1 \triangle B_2 = \{e, f\}$ with fundamental circuit $C(B_1, f)$; assigning relative basis signs via $\chi(e, x_2, \dots, x_r)\chi(f, x_2, \dots, x_r) = -X(e)X(f)$ has trivial holonomy around all 3- and 4-cycles of the basis graph (verified on rank-2 contractions), producing a globally well-defined alternating map $\chi$ unique up to global sign that satisfies the full axiom (B2) (in particular showing 3-term implies full (B2) over a matroid basis family).
-
 ## Depends on
 
 - [Signed-circuit axioms for finite oriented matroids](signed-circuit-axioms.md)
