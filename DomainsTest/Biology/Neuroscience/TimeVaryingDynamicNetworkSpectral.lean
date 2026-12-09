@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.TimeVaryingDynamicNetwork
+public import Domains.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Data.Fin.VecNotation
@@ -26,24 +26,24 @@ projection onto the active coordinate. The active eigenvalue changes from `1 + i
 is constant and nonzero. The examples exercise both segment endpoints, the
 active-mode expansion, the accumulated exponential, both scalar equations, continuity
 and both logarithmic slopes. Private fixtures are
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.amplitude`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.trajectory`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.switches`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.eigenvalues`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.amplitude_continuous`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.amplitude_deriv`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.trajectory_deriv`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.certificate`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.sum_first`, and
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.sum_last`.
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.amplitude`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.trajectory`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.switches`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.eigenvalues`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.amplitude_continuous`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.amplitude_deriv`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.trajectory_deriv`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.certificate`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.sum_first`, and
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.sum_last`.
 The mixed-basis fixtures are
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.basis`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.basisInv`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.basis_mul_basisInv`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.basisInv_mul_basis`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.mixedTrajectory`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.mixedTrajectory_deriv`,
-`DomainsTest.Biology.TimeVaryingDynamicNetwork.mixedCertificate`.
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.basis`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.basisInv`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.basis_mul_basisInv`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.basisInv_mul_basis`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.mixedTrajectory`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.mixedTrajectory_deriv`,
+`DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral.mixedCertificate`.
 
 ## References
 
@@ -56,7 +56,7 @@ https://doi.org/10.1016/j.neuroimage.2022.119131.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.TimeVaryingDynamicNetwork
+namespace DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral
 
 open scoped Matrix Topology
 open Domains.Biology.Neuroscience.TimeVaryingDynamicNetwork
@@ -311,4 +311,4 @@ example (k : Fin 2) (t : ℝ) (hl : switches k.castSucc < t) (hu : t < switches 
       (eigenvalues k 0 * modeCoords (by decide : 1 ≤ 2) basisInv mixedTrajectory t 0) t :=
   mixedCertificate.2.2.2.1 k 0 t hl hu
 
-end DomainsTest.Biology.TimeVaryingDynamicNetwork
+end DomainsTest.Biology.Neuroscience.TimeVaryingDynamicNetworkSpectral
