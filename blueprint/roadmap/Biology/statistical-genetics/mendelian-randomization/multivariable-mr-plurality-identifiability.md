@@ -24,11 +24,6 @@ For $L = 1$ the condition reduces to the univariable plurality rule
 $|V^*| > \max_{c \ne 0} |\{ i : r_i^*/b_{X_1 i} = c \}|$: no group of invalid instruments sharing a common
 ratio $b_{Yi}/b_{X_1 i}$ is as large as the valid group.
 
-## Depends on
-
-- [Linear moment model for instrumental variables](linear-moment-model.md)
-- [Ratio estimate of a single SNP](ratio-estimate.md)
-
 ## Expansion
 
 Any $c \in \mathbb{R}^L$ yields an alternative solution $\theta = \theta^* + c$, $r_i = r_i^* - b_{X i}^\top c$, whose
@@ -36,6 +31,11 @@ zero set is $\{ i : r_i^* = b_{X i}^\top c \}$. Admissible solutions maximize th
 solution has zero set $V^*$, so it is the unique maximizer iff every alternative zero set is strictly smaller,
 and full column rank of $B_{V^*}$ makes $\theta$ unique once the zero set is fixed. (Lin, Xue and Pan 2023,
 Assumption 1, Equation 3 and Theorem 1; proof in their supplement, Section S1.1.)
+
+Statement prerequisites:
+
+- [Linear moment model for instrumental variables](linear-moment-model.md)
+- [Ratio estimate of a single SNP](ratio-estimate.md)
 
 ## Sources
 

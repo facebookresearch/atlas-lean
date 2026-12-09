@@ -10,6 +10,12 @@ The Lax–Richtmyer theory of linear time-stepping schemes $v^{n+1} = S_k v^n$ f
 - [Second-order accuracy and stability of the Lax–Wendroff scheme](lax-wendroff-scheme-for-linear-advection.md)
 - [ℓ² stability of the θ-schemes for the heat equation](l2-stability-of-the-theta-scheme-for-the-heat-equation.md)
 - [Godunov's order barrier for linear monotone schemes](godunov-order-barrier-for-linear-monotone-schemes.md)
+- [Forward-time central-space (FTCS) scheme for the periodic 1D heat equation](periodic-1d-heat-ftcs-scheme.md)
+- [Exact Fourier amplification factor and L²/L∞ stability of periodic 1D FTCS](ftcs-heat-fourier-amplification-and-stability.md)
+- [Local truncation error and Lax–Richtmyer convergence of periodic 1D FTCS](ftcs-heat-consistency-and-lax-richtmyer-convergence.md)
+- [Nyquist-mode instability counterexample for periodic 1D FTCS at r = 3/4](ftcs-heat-nyquist-instability-counterexample.md)
+- [Unconditional L² stability and second-order convergence of Crank–Nicolson](crank-nicolson-periodic-1d-heat-stability.md)
+- [Modified equation analysis of numerical diffusion and dispersion](modified-equation-diffusion-and-dispersion.md)
 
 ## Related topics
 
@@ -26,3 +32,13 @@ The Lax–Richtmyer theory of linear time-stepping schemes $v^{n+1} = S_k v^n$ f
 - B. Seibold, *18.336 Numerical Methods for Partial Differential Equations*, MIT OpenCourseWare, spring 2009, lectures 6, 14, 15 and 19. <https://ocw.mit.edu/courses/18-336-numerical-methods-for-partial-differential-equations-spring-2009/resources/mit18_336s09_lec15/>
 
 - [Pseudospectrum](pseudospectrum.md)
+
+- [Discrete L2 Norm](discrete-l2-norm.md)
+
+- [Grid Point](grid-point.md)
+
+- [Second Difference Matrix](second-difference-matrix.md)
+
+- [Spatial Step](spatial-step.md)
+
+- [Update Matrix](update-matrix.md)

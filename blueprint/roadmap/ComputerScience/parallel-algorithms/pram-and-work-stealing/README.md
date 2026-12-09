@@ -17,3 +17,7 @@
 - [Write Winners pairwise](write-winners-pairwise.md)
 - [Step By Sorting](step-by-sorting.md)
 - [Step By Sorting eq step CRCW](step-by-sorting-eq-step-crcw.md)
+- [Busy-leaves property of randomized work stealing](busy-leaves-property-of-work-stealing.md)
+- [Space bound for work-stealing schedules of fully strict computations](space-bound-for-work-stealing.md)
+- [Cache-miss upper bound for work stealing on nested-parallel computations](cache-complexity-of-randomized-work-stealing.md)
+- [Expected cache misses of randomized work stealing](expected-cache-misses-of-randomized-work-stealing.md)

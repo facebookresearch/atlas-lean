@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooks
+public import MathlibExt.Combinatorics.Enumerative.FixedFirstColumnHook
 
 /-!
 # Fixed column hooks from a part of size $k$ in distinct partitions
@@ -32,6 +33,7 @@ namespace MetaMathlibExt
 namespace fixedColumnHook_part_distinct_genFun
 
 open Finset PowerSeries MathlibExt
+open MetaMathlibExt.fixedFirstColumnHook_part_genFun
 
 /-- Add a staircase and a base to a weakly decreasing list. -/
 private def shiftUp : List ℕ → ℕ → List ℕ
@@ -203,116 +205,6 @@ private theorem pairwise_ge_all_le_head (l : List ℕ) (h : l.Pairwise (· ≥ �
       · exact le_rfl
       · change z ≤ x
         exact (List.pairwise_cons.mp h).1 z hz
-
-private def prepend (a : ℕ) : List ℕ ↪ List ℕ where
-  toFun := List.cons a
-  inj' := fun {_ _} e => (List.cons.inj e).2
-
-private theorem prepend_apply (a : ℕ) (l : List ℕ) : prepend a l = a :: l := rfl
-
-/-- Decreasing row lists in a rectangle, including padding by zeros. -/
-private def box : ℕ → ℕ → Finset (List ℕ)
-  | 0, _ => {[]}
-  | r + 1, 0 => {List.replicate (r + 1) 0}
-  | r + 1, w + 1 => box (r + 1) w ∪
-      (box r (w + 1)).map (prepend (w + 1))
-
-private theorem mem_box (r w : ℕ) (l : List ℕ) :
-    l ∈ box r w ↔ l.length = r ∧ l.Pairwise (· ≥ ·) ∧ ∀ x ∈ l, x ≤ w := by
-  induction r generalizing w l with
-  | zero => cases l <;> simp [box]
-  | succ r ihr =>
-    induction w generalizing l with
-    | zero =>
-      simp only [box, mem_singleton]
-      constructor
-      · rintro rfl
-        simp [List.pairwise_replicate]
-      · rintro ⟨hl, _, hm⟩
-        exact List.eq_replicate_iff.mpr ⟨hl, fun x hx => Nat.le_zero.mp (hm x hx)⟩
-    | succ w ihw =>
-      cases l with
-      | nil => simp [box, ihw, prepend_apply]
-      | cons a l =>
-        simp only [box, mem_union, ihw, mem_map, prepend_apply, List.cons.injEq,
-          List.length_cons, Nat.succ.injEq, List.pairwise_cons, List.forall_mem_cons]
-        constructor
-        · rintro (⟨hl, hs, ha, hb⟩ | ⟨t, ht, e, rfl⟩)
-          · exact ⟨hl, hs, by omega, fun x hx => (hb x hx).trans (by omega)⟩
-          · obtain ⟨hl, hs, hb⟩ := (ihr _ _).mp ht
-            exact ⟨hl, ⟨by simpa [← e] using hb, hs⟩, by omega, hb⟩
-        · rintro ⟨hl, ⟨ha, hs⟩, haw, hb⟩
-          by_cases e : a = w + 1
-          · exact Or.inr ⟨l, (ihr _ _).mpr ⟨hl, hs, hb⟩, e.symm, rfl⟩
-          · exact Or.inl ⟨hl, ⟨ha, hs⟩, by omega, fun x hx => (ha x hx).trans (by omega)⟩
-
-private theorem sum_box (r w : ℕ) :
-    ∑ l ∈ box r w, (X : ℚ⟦X⟧) ^ l.sum = gaussBinom X (r + w) w := by
-  induction r generalizing w with
-  | zero => simp [box]
-  | succ r ihr =>
-    induction w with
-    | zero => simp [box, List.sum_replicate]
-    | succ w ihw =>
-      rw [box, sum_union, sum_map, show r + 1 + (w + 1) = (r + 1 + w) + 1 by omega,
-        gaussBinom_succ_succ]
-      · simp only [prepend_apply, List.sum_cons, pow_add, ← mul_sum, ihr, ihw,
-          show r + (w + 1) = r + 1 + w by omega]
-      · refine disjoint_left.mpr fun l hl hmap => ?_
-        obtain ⟨t, _, rfl⟩ := mem_map.mp hmap
-        have := ((mem_box _ _ _).mp hl).2.2 (w + 1) List.mem_cons_self
-        omega
-
-/-- An upper width bound of `n` is invisible through degree `n`. -/
-private theorem coeff_box_stable (r n : ℕ) (f : ℚ⟦X⟧) :
-    coeff n (f * gaussBinom X (r + n) n) = coeff n (f * (qPochFin X r)⁻¹) := by
-  let I : Ideal ℚ⟦X⟧ := Ideal.span {(X : ℚ⟦X⟧) ^ (n + 1)}
-  let F := Ideal.Quotient.mk I
-  have hx : F X ^ (n + 1) = 0 := by
-    rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.subset_span (Set.mem_singleton _)
-  have htail : F (qPochFin X (r + n)) = F (qPochFin X n) := by
-    induction r with
-    | zero => simp
-    | succ i ih =>
-      rw [Nat.succ_add, qPochFin_succ, map_mul, ih, map_sub, map_one, map_pow,
-        pow_eq_zero_of_le (show n + 1 ≤ i + n + 1 by omega) hx, sub_zero, mul_one]
-  have hg := gaussBinom_mul_qPochFin_mul_qPochFin (X : ℚ⟦X⟧) (r + n) n (by omega)
-  simp only [Nat.add_sub_cancel] at hg
-  have hu (j : ℕ) := PowerSeries.mul_inv_cancel (qPochFin (X : ℚ⟦X⟧) j)
-    (by simp [qPochFin, map_prod])
-  have he : F (gaussBinom X (r + n) n) = F ((qPochFin X r)⁻¹) := by
-    have e := congrArg F hg
-    rw [map_mul, map_mul, htail] at e
-    have hn := map_mul_eq_one F (hu n)
-    have hr := map_mul_eq_one F (hu r)
-    apply left_inv_eq_right_inv _ hr
-    apply (IsUnit.of_mul_eq_one _ hn).mul_right_cancel
-    rwa [one_mul, mul_right_comm]
-  have e : F (f * gaussBinom X (r + n) n) = F (f * (qPochFin X r)⁻¹) := by
-    rw [map_mul, map_mul, he]
-  have hd := Ideal.mem_span_singleton.mp (Ideal.Quotient.eq.mp e)
-  simpa only [map_sub, sub_eq_zero] using X_pow_dvd_iff.mp hd n (by omega)
-
-/-- Read a row of the sorted list using the definition by column lengths. -/
-private theorem row_at {n a : ℕ} (p : n.Partition) (u v : List ℕ)
-    (hp : p.parts = ↑(u ++ a :: v)) (hu : ∀ x ∈ u, a ≤ x) (hv : ∀ x ∈ v, x ≤ a) :
-    partitionRowLen p (u.length + 1) = a := by
-  have han : a ≤ n := Nat.Partition.le_of_mem_parts (p := p) (by simp [hp])
-  have cols : ((Icc 1 n).filter (fun j => u.length + 1 ≤ partitionColLen p j)) = Icc 1 a := by
-    ext j
-    simp only [mem_filter, mem_Icc]
-    unfold partitionColLen
-    rw [hp, Multiset.filter_coe, Multiset.coe_card, List.filter_append, List.length_append]
-    by_cases hj : j ≤ a
-    · have e : u.filter (fun b => decide (j ≤ b)) = u :=
-        List.filter_eq_self.mpr fun b hb => decide_eq_true (hj.trans (hu b hb))
-      simp [e, hj, hj.trans han]
-    · have e : v.filter (fun b => decide (j ≤ b)) = [] :=
-        List.filter_eq_nil_iff.mpr fun b hb h => hj ((of_decide_eq_true h).trans (hv b hb))
-      simp [hj, e, List.length_filter_le]
-  rw [partitionRowLen, cols, Nat.card_Icc]
-  omega
 
 /-- Read a column length of a list assembled from an upper, middle and small part. -/
 private theorem col_at {n a m : ℕ} (p : n.Partition) (U M S : List ℕ)
@@ -847,7 +739,7 @@ private theorem small_prod_eq (m : ℕ) (hm : 1 ≤ m) :
 
 end fixedColumnHook_part_distinct_genFun
 
-open PowerSeries MathlibExt fixedColumnHook_part_distinct_genFun
+open PowerSeries MathlibExt fixedColumnHook_part_distinct_genFun fixedFirstColumnHook_part_genFun
 
 /-- **Fixed column hooks from a part of size $k$ in distinct partitions.** Let $n$, $m \ge 1$
 and $k \ge m$ be natural numbers and let $h$ be an integer with $h + m \le k$.

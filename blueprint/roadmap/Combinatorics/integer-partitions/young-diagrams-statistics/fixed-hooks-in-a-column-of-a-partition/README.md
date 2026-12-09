@@ -19,5 +19,8 @@
 - [Partitions with a fixed first-column hook of given size](fixed-first-column-hook-hook-gen-fun.md)
 - [Generating function for fixed column hooks of size $k$](fixed-column-hook-hook-gen-fun.md)
 - [Generating function for fixed column hooks of size $k$ in odd partitions](fixed-column-hook-hook-odd-gen-fun.md)
+- [Box](box.md)
+- [Coeff box stable](coeff-box-stable.md)
+- [Row at](row-at.md)
 - [Generating function for fixed column hooks of size $k$ in distinct partitions](fixed-column-hook-hook-distinct-gen-fun.md)
 - [Fixed column hooks of size $k$ in odd distinct partitions, even column](fixed-column-hook-hook-odd-distinct-gen.md)

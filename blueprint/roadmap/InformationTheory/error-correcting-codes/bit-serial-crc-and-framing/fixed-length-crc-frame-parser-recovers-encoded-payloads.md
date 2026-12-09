@@ -19,7 +19,9 @@ Then for every payload $p \in \{0, 1\}^l$, leading zeros included, the token seq
 CRC check bits of $p$, makes the parser output exactly $\mathsf{accept}(p)$, starting from and returning to $\mathsf{Idle}$.
 The body has $l + r$ bits and its polynomial is the CRC encoding of $p$, which $g$ divides, so the register ends at $0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [A bit-serial CRC register computes the remainder](serial-crc-register-computes-the-remainder.md)
 

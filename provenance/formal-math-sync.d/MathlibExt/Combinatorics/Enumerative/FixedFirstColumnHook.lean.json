@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FixedFirstColumnHook.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b82eb4c31cd72591f6ae45216bf53a7a5d3020020162e5282cbb9eea28c6e657", "rationale": "Make the box, prepend and row-reading helpers public so that the fixed column hook count for distinct partitions reuses them instead of copies."}
+  ]
+}
