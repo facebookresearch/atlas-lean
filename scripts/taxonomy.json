@@ -2706,6 +2706,7 @@
   "WantedExt/TheoryOfComputation/PolynomialCalculusCircuitLowerBoundsWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Meta-complexity barriers and unprovability"},
   "WantedExt/TheoryOfComputation/PostJumpCharacterisation": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Post's theorem on the jump"},
   "WantedExt/TheoryOfComputation/PresburgerDecidabilityWanted": {"to": "Logic/first-order-logic", "title": "Decidability of Presburger arithmetic"},
+  "WantedExt/TheoryOfComputation/PresburgerProofLengthWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Presburger arithmetic and real addition"},
   "WantedExt/TheoryOfComputation/PresburgerQuantifierEliminationWanted": {"to": "Logic/first-order-logic", "title": "Quantifier elimination for Presburger arithmetic"},
   "WantedExt/TheoryOfComputation/ProbabilisticCounterMachinesWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Counter systems and vector addition systems"},
   "WantedExt/TheoryOfComputation/PromiseConstraintSatisfactionWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Promise and Quantified Constraint Satisfaction", "folder": "promise-and-quantified-csp"},
