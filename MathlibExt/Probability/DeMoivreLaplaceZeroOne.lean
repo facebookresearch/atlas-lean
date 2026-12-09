@@ -11,7 +11,7 @@ public import Mathlib.Probability.Distributions.Bernoulli
 public import MathlibExt.Probability.DeMoivreLaplace
 
 /-!
-# De Moivre–Laplace for `0`/`1` variables given by their probability of `0`
+# De Moivre–Laplace for $0$/$1$ variables given by their probability of $0$
 
 The De Moivre–Laplace limit theorem `ProbabilityTheory.deMoivreLaplace_tendstoInDistribution`
 stated for independent measurable variables taking only the values `0` and `1`, each equal to `0`
@@ -24,7 +24,7 @@ open MeasureTheory ProbabilityTheory Filter
 
 namespace ProbabilityTheory
 
-/-- **De Moivre–Laplace for `0`/`1` variables with a common probability of `0`.** Let
+/-- **De Moivre–Laplace for $0$/$1$ variables with a common probability of $0$.** Let
 $X_0, X_1, \dots$ be independent measurable real random variables on a probability space
 $(\Omega, P)$, each taking only the values $0$ and $1$, with $P(X_i = 0) = q$ for all $i$ and
 some $0 < q < 1$. Then the standardized partial sums
