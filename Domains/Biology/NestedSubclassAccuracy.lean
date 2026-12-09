@@ -637,7 +637,7 @@ and ties counted as one half is `closedForm K ρ`, i.e. `1 / 2` at `ρ = 0` and
 the intraclass correlation `ρ`. The hypotheses `0 ≤ σS` and `0 < σW ^ 2 + σS ^ 2`
 include the zero-ICC case with positive total variance. Moreover `closedForm K` is
 strictly increasing in `ρ` on `[0, 1]`, equals `1 / 2` only at `ρ = 0`, strictly
-decreases in positive integer `K` for each positive `ρ`, and tends to `1 / 2` as
+decreases in positive integer `K` for each `ρ ∈ (0, 1]`, and tends to `1 / 2` as
 `K → ∞`. The formula is not exact for finite trials per subclass.
 
 Source: H. Jamalabadi, S. Alizadeh, M. Schönauer, C. Leibold and S. Gais,

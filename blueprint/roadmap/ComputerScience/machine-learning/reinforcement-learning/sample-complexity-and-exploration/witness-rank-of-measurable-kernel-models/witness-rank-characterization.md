@@ -24,9 +24,16 @@ supremum for arbitrary test classes (the empty class gives $\bot$, so not an int
 metric in general). Lean stage `h` is source stage $h + 1$, and terminal action values vanish
 at level `H`.
 
-This states the source's Definition 5 in extended-natural form: the rank is the $\mathbb{N}_\infty$
-infimum of `Matrix.boundedFactorizationRank` over the admissible matrices, and the attainment claim
-says the infimum is a minimum.
+The source's Definition 5 defines the witness rank at stage $h$ as the minimum of
+$\operatorname{rank}(A, \beta)$ over the set $\mathcal{N}_{\kappa,h}$ of real square matrices $A$,
+indexed by the model class, that lie entrywise between $\kappa$ times the average Bellman errors and
+the witnessed model misfits; $\operatorname{rank}(A, \beta)$ is the smallest integer $k$ such that
+$A = UV^\top$ with $k$-column matrices $U$ and $V$ whose rows satisfy
+$\|u_i\|_2 \|v_j\|_2 \le \beta$. This theorem states that rank in extended-natural form, as the
+$\mathbb{N}_\infty$ infimum of `Matrix.boundedFactorizationRank` over the admissible matrices, and
+its attainment claim says the infimum is a minimum. The characterization for an arbitrary test
+class, the explicit infinite-rank case and the absence of a realizability assumption are features of
+this theorem, not of Definition 5.
 
 ## Sources
 
