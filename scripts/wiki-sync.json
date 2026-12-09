@@ -198025,6 +198025,7 @@
 "WantedExt.Physics.meanAbsorbedDose": "c7c4defb3d9102e1",
 "WantedExt.Physics.mean_absorbed_dose": "9499beb23720a306",
 "WantedExt.Physics.mem_projTwistor_iff_twistorForm": "9808ef5f086bc28d",
+"WantedExt.Physics.milneEddington_residualIntensity": "9e78a3470d9283c0",
 "WantedExt.Physics.minimumEffort_intercept_proportionalNavigation": "717daab7786cdcb1",
 "WantedExt.Physics.minkowskiBilin": "14e5637d81ca2059",
 "WantedExt.Physics.minkowskiQuad": "84b87adf7c741e57",
