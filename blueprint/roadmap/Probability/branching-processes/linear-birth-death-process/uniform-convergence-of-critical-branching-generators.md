@@ -20,5 +20,5 @@ Choose $R>0$ with $\operatorname{supp} f\subset[-R,R]$. When $z>R+1$, both gener
 
 ## Sources
 
-- D. A. Dawson, [*Introductory Lectures on Stochastic Population Systems*](https://arxiv.org/pdf/1705.03781), §4.4.1, equations (4.48) and (4.50): set $m=0$ and multiply both jump rates, hence both generators, by $\gamma/2$.
+- D. A. Dawson, [*Introductory Lectures on Stochastic Population Systems*](https://arxiv.org/pdf/1705.03781), §4.4.1, equation (4.50): at $m=0$, multiplying the grid generator by $\gamma/2$ gives rate $\gamma N^2z/2$ for each jump. In §4.3, equation (4.24) with $m=0$ and variance parameter $\gamma$ gives $Af(z)=\frac{\gamma}{2}z f''(z)$.
 - D. Levy, [*Introduction to Numerical Analysis*](https://www.math.umd.edu/~dlevy/resources/notes.pdf), January 4, 2021, §5.1, equation (5.2), p. 89: the second-derivative remainder used here in both directions. No third or fourth derivative is needed.

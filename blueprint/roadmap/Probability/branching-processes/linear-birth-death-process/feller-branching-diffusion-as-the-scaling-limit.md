@@ -33,6 +33,6 @@ Apply the weak SDE representation on $E$ with zero drift and $a(z)=\gamma z$, us
 
 ## Sources
 
-- D. A. Dawson, [*Introductory Lectures on Stochastic Population Systems*](https://arxiv.org/pdf/1705.03781), §4.3 and §4.4.1, Theorem 4.8(a) (continuous-time birth–death chains). In the critical case $m=0$, equations (4.48) and (4.50) give the limiting and grid generators; running both clocks at $\gamma/2$ times their speed gives the normalization here.
+- D. A. Dawson, [*Introductory Lectures on Stochastic Population Systems*](https://arxiv.org/pdf/1705.03781), §4.4.1, Theorem 4.8(a) (continuous-time birth–death chains). With $m=0$, multiplying the grid generator in (4.50) by $\gamma/2$ gives the jump rates used here. The diffusion generator is given directly by §4.3, equation (4.24), with $m=0$ and variance parameter $\gamma$.
 - V. Bansaye and S. Méléard, [*Some stochastic models for structured populations: scaling limits and long time behavior*](https://arxiv.org/pdf/1506.04165), equation (3.2) for the grid generator, and §3.2, proof of Theorem 3.2, pp. 18–19, for martingale identification and Brownian representation.
 - E. Baake and A. Wakolbinger, [*Feller's contributions to mathematical biology*](https://arxiv.org/pdf/1501.05278), §2, pp. 2–3, on the accelerated birth–death process, and §3.1.1, equation (5.1′). The discrete-generation Galton–Watson approximation in §3.1.4 is a different result.
