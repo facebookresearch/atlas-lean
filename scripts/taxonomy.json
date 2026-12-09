@@ -28969,6 +28969,7 @@
   "WantedExt/GroupTheory/DPiNormalSubgroupKourovka13Problem33Wanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Hall π-subgroups"},
   "WantedExt/GroupTheory/DayFixedPointWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Amenable groups"},
   "WantedExt/GroupTheory/DefectZeroBlocksCommutatorCountKourovka12Problem80Wanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Blocks of defect zero"},
+  "WantedExt/GroupTheory/DehnAlgorithmWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Hyperbolic groups"},
   "WantedExt/GroupTheory/DimensionSubgroupLowerCentralKourovka12Problem22Wanted": {"to": "GroupTheory/group-rings", "title": "Dimension subgroups"},
   "WantedExt/GroupTheory/DoublyTransitivePeriodicStabilizerKourovka10Problem64Wanted": {"to": "GroupTheory/permutation-groups/infinite-permutation-groups", "title": "Point stabilizers of infinite doubly transitive groups"},
   "WantedExt/GroupTheory/EAutomorphismNilAutomorphismKourovka11Problem23Wanted": {"to": "GroupTheory/automorphisms/fixed-points-of-automorphisms", "title": "Nil-automorphisms"},

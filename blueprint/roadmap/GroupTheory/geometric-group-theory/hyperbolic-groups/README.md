@@ -15,6 +15,7 @@ Word-hyperbolic groups (Gromov, *Hyperbolic groups*, 1987, §2): examples, and t
 - [Hyperbolic groups have solvable word problem](word-problem-solvable-of-is-hyperbolic.md)
 - [Word-hyperbolicity is a quasi-isometry invariant](hyperbolicity-is-a-quasi-isometry-invariant.md)
 - [Dehn presentation](dehn-presentation.md)
+- [One-step Dehn rewriting](dehn-step.md)
 - [Dehn's algorithm solves the word problem of a Dehn presentation](dehns-algorithm.md)
 - [Every word-hyperbolic group has a Dehn presentation on any non-empty finite generating set](hyperbolic-groups-have-dehn-presentations.md)
 - [Every infinite word-hyperbolic group has an element of infinite order](infinite-hyperbolic-groups-have-elements-of-infinite-order.md)

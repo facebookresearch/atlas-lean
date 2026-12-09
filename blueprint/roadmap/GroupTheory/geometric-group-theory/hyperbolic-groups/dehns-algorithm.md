@@ -2,12 +2,14 @@
 
 Let $(u_j,v_j)_{j=1}^n$ be a Dehn presentation on a finite set $S$. Then the word problem for the presented group $\langle S\mid u_jv_j^{-1}\ (j=1,\dots,n)\rangle$, with respect to the generators $S$, is solvable: given a word $w$ over $S\cup S^{-1}$, repeatedly replace a subword $u_j$ by the shorter word $v_j$; $w$ represents the identity if and only if this process reaches the empty word, and it stops after at most $|w|$ replacements.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Dehn presentation](dehn-presentation.md)
 - [Solvable word problem](../../presentations-and-decision-problems/word-problem-for-groups/word-problem-solvable.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Dehn presentation](dehn-presentation.md)
 

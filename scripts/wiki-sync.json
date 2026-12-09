@@ -118587,6 +118587,8 @@
 "MathlibExt.GroupTheory.DefectZeroBlocksCommutatorCountKourovka12Problem80Wanted.nondivisibleCommutatorClasses": "bc0d6f34da9c2258",
 "MathlibExt.GroupTheory.DefectZeroBlocksCommutatorCountKourovka12Problem80Wanted.simpleDefectZeroBlocksEqNondivisibleClasses": "4962b12e9aa67987",
 "MathlibExt.GroupTheory.DefectZeroBlocksCommutatorCountKourovka12Problem80Wanted.simpleDefectZeroBlocksEqNondivisibleClasses_refuted": "df441316c8f0e483",
+"MathlibExt.GroupTheory.DehnAlgorithmWanted.DehnStep": "dfdd43ad63be87e6",
+"MathlibExt.GroupTheory.DehnAlgorithmWanted.wordProblemSolvable_of_isDehnPresentation": "02ed529412861bda",
 "MathlibExt.GroupTheory.DensePartitionExpansiveSequenceKourovka15Problem80Wanted.IsExpansiveSequence": "04fdea0e21edce0e",
 "MathlibExt.GroupTheory.DensePartitionExpansiveSequenceKourovka15Problem80Wanted.countableDensePartitionHasExpansiveSequence": "4cf11e9bd5764f38",
 "MathlibExt.GroupTheory.DensePartitionExpansiveSequenceKourovka15Problem80Wanted.countableDensePartitionHasExpansiveSequence_refuted": "db3a7be54f7fdb22",
