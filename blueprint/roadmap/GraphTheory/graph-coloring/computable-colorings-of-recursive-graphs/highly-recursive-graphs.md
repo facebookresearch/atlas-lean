@@ -2,7 +2,7 @@
 
 A recursive graph $G=(V,E)$ is *highly recursive* if every vertex has finite degree and a single computable function, on input $v\in V$, returns a code for the entire finite set of neighbors of $v$. An adjacency test answers whether one proposed neighbor belongs to the set; the neighborhood function must return the whole set and halt.
 
-In a highly recursive index for $G$, one program decides vertex membership and a second total program supplies finite-set codes. In Gasarch's index convention, two distinct vertices are adjacent when each occurs in the other's coded set.
+In Gasarch's index for $G$, one program decides membership in $V$. A second total program takes any $x\in\mathbb{N}$ and returns a code for a finite set $F(x)\subseteq\mathbb{N}$. These sets must satisfy $x\in F(y)\iff y\in F(x)$ for all $x,y\in\mathbb{N}$, including labels outside $V$. For distinct $x,y\in V$, the pair $\{x,y\}$ is an edge if and only if $y\in F(x)$.
 
 ## Depends on
 
