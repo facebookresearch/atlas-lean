@@ -1,6 +1,6 @@
 # Residue localisation at a strictly minimal pole
 
-Let $F=P/Q$ be reduced in $d\ge2$ variables, and let $a_r$ be the coefficients of a fixed convergent Laurent expansion. Let $R$ be a compact set of real directions of $\ell^1$ norm one with $u_d\ne0$, and write $u=r/\|r\|_1$ for each nonzero coefficient index under consideration. Suppose for every $u\in R$ there is a smoothly varying strictly minimal, smooth contributing point $w=w(u)$ in the complex torus. Assume $\partial_d q(w)\ne0$ for the square-free part $q$ of $Q$, and let $t=g(z')$ be its local zero sheet with $g(w')=w_d$ for $z'=(z_j)_{j<d}$. Write $d\log z'=\bigwedge_{j<d} dz_j/z_j$ in coordinate order, and let $\Psi_{r_d}(z')$ be the residue of $F(z',t)t^{-r_d-1}$ at the sheet. One can choose small angular patches $N_w$ containing $w'$ in the product torus of radii $(|w_j|)_{j<d}$ such that the local integral $\chi_w(r)=-\operatorname{sgn}(r_d)(2\pi i)^{1-d}\int_{N_w}(z')^{-r'}\Psi_{r_d}(z')\,d\log z'$ satisfies $|w^r(a_r-\chi_w(r))|=O(e^{-c\|r\|_1})$ for some $c>0$, uniformly as $\|r\|_1\to\infty$ with $u\in R$. Here $r'=(r_j)_{j<d}$ and the patches carry increasing-angle orientation.
+Let $F=P/Q$ be reduced in $d\ge2$ variables, and let $a_r$ be the coefficients of a fixed convergent Laurent expansion. Let $R$ be a compact set of real directions of $\ell^1$ norm one with $u_d\ne0$, and write $u=r/\|r\|_1$ for each nonzero coefficient index under consideration. Suppose for every $u\in R$ there is a strictly minimal, smooth, nondegenerate contributing point $w=w(u)$ in the complex torus. Assume $\partial_d q(w)\ne0$ for the square-free part $q$ of $Q$, and let $t=g(z')$ be its local zero sheet with $g(w')=w_d$ for $z'=(z_j)_{j<d}$. Write $d\log z'=\bigwedge_{j<d} dz_j/z_j$ in coordinate order, and let $\Psi_{r_d}(z')$ be the residue of $F(z',t)t^{-r_d-1}$ at the sheet. One can choose small angular patches $N_w$ containing $w'$ in the product torus of radii $(|w_j|)_{j<d}$ such that the local integral $\chi_w(r)=-\operatorname{sgn}(r_d)(2\pi i)^{1-d}\int_{N_w}(z')^{-r'}\Psi_{r_d}(z')\,d\log z'$ satisfies $|w^r(a_r-\chi_w(r))|=O(e^{-c\|r\|_1})$ for some $c>0$, uniformly as $\|r\|_1\to\infty$ with $u\in R$. Here $r'=(r_j)_{j<d}$ and the patches carry increasing-angle orientation.
 
 ## Depends on
 
@@ -8,6 +8,7 @@ Let $F=P/Q$ be reduced in $d\ge2$ variables, and let $a_r$ be the coefficients o
 - [Log-modulus fibres](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/log-modulus-fibre.md)
 - [Minimal points of a Laurent expansion](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/minimal-point-of-a-laurent-expansion.md)
 - [Contributing smooth minimal points](contributing-smooth-minimal-points.md)
+- [Nondegeneracy of a smooth critical point](nondegeneracy-of-a-smooth-critical-point.md)
 - [Residue of a function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/residue.md)
 
 ## Proof depends on
