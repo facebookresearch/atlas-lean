@@ -16,11 +16,13 @@ $$
 
 and $l^{(\ell)} = \phi(\underline{z}^{(\ell)})$, $u^{(\ell)} = \phi(\overline{z}^{(\ell)})$ for $1 \le \ell \le L - 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Feedforward network](../../supervised-learning/backpropagation/net.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Feedforward network](../../supervised-learning/backpropagation/net.md)
 
