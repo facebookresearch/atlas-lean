@@ -1,6 +1,6 @@
 # Spheres as smooth manifolds
 
-Let $E$ be a real inner product space of finite dimension $n+1$, and let $S=\{x\in E:\|x\|=1\}$ be its unit sphere. With the atlas of stereographic charts, each defined on the sphere minus one point and taking values in the Euclidean space $\mathbb{R}^n$, the sphere $S$ is an analytic manifold (of class $C^\omega$) without boundary, modelled on $\mathbb{R}^n$.
+Let $E$ be a real inner product space of finite dimension $n+1$, and let $S=\{x\in E:\|x\|=1\}$ be its unit sphere. With the atlas of stereographic charts, each defined on the sphere minus one point and taking values in the Euclidean space $\mathbb{R}^n$, the sphere $S$ is an analytic manifold (of class $C^\omega$) modelled on $\mathbb{R}^n$.
 
 ## Idea
 
