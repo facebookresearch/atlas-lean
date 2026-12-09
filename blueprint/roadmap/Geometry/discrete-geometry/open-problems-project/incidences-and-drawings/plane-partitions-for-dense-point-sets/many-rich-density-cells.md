@@ -8,7 +8,7 @@ In the $k$ by $k$ grid from the density-cell occupancy bound, call a cell **rich
 
 ## Proof depends on
 
-- If the number $r$ of rich cells were less than $k^2/(3\alpha^2)$, then $r$ times the occupancy cap $2\alpha^2n/k^2$ would be less than $2n/3$. There are at most $k^2$ other cells, each containing less than $n/(3k^2)$ points. As each site belongs to exactly one cell, these bounds would account for less than $n$ sites.
+- The source's own proof of Lemma 9 (p. 9:4), by counting: if fewer than $k^2/(3\alpha^2)$ cells were rich, the occupancy cap $2\alpha^2n/k^2$ would put fewer than $2n/3$ sites in rich cells, and the other cells, at most $k^2$ of them with fewer than $n/(3k^2)$ sites each, would hold fewer than $n/3$; since no site lies on a cell boundary, this accounts for fewer than $n$ sites, a contradiction.
 
 ## Sources
 

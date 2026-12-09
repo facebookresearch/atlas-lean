@@ -8,7 +8,7 @@ Let $P$ be a set of $n$ plane points in general position and let $S\subseteq P$ 
 
 ## Proof depends on
 
-- Create one star centered at each point of $P\setminus S$. Assign an edge with exactly one endpoint outside $S$ to that endpoint's star, and assign an edge with both endpoints outside $S$ to the earlier endpoint's star in a fixed ordering. No edge on $S$ is reassigned. No two edges at one star center cross properly, and there are at most $(n-b)+(b-p)=n-p$ nonempty parts.
+- The source's own proof of Lemma 6 (p. 9:3): take the $n-b$ stars centred at the points of $P\setminus S$ together with the $b-p$ plane parts on $S$, and delete duplicate edges (an edge with both endpoints outside $S$ is kept in the star of only one of them). No edge on $S$ lies in an added star, every star is plane, and there are at most $(n-b)+(b-p)=n-p$ parts.
 
 ## Sources
 
