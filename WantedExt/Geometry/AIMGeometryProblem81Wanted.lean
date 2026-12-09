@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `AIM-GEOMETRY-0081`
 # Universal optimality of the hexagonal lattice `A₂` (AimPL discreteaf 1.1)
 
 AimPL: Discrete geometry and automorphic forms, Section 1, Problem 1.1 (Musin, Cohn),
@@ -22,6 +21,9 @@ monotone `f : (0, ∞) → ℝ` its lower `f`-energy
 configuration of density `1`. Energies take values in `[0, ∞]` (completely monotone functions are
 nonnegative). `A₂` is the hexagonal lattice scaled to covolume `1`. The alternative request (a
 "magic function" for the planar sphere packing problem) is not formalized.
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AIM-GEOMETRY-0081`), CC BY 4.0.
 -/
 module
 
@@ -75,20 +77,29 @@ def conjecture : Prop :=
   ∀ f : ℝ → ℝ, IsCompletelyMonotone f → ∀ C : Set E2, HasDensityOne C →
     lowerEnergy f hexagonalLattice ≤ lowerEnergy f C
 
--- Carried source audit `AIM-GEOMETRY-0081` (see the Moved/ record).
-
 /--
-Claimed to hold (unrefereed): Lean statement matches the registered target definition for definition; no expert
-review yet, but the brief's Lean criterion is met. This records external mathematics; no
-external Lean proof was replayed or imported by this migration. Source: OpenAI, An atomic
-certificate for triangular-lattice universal optimality (preprint, Sep 26 2026; family 090),
-https://raw.githubusercontent.com/openai/math/main/preprints/An-atomic-certificate-for-triangular-lattice-universal-optimality-September-26-2026/paper.pdf;
-Published Lean statement and solution interface for AIMGeometryProblem81,
-https://raw.githubusercontent.com/openai/math/main/lean/ComparatorChallenges/TriangularEnergy.lean;
-J. Reilly, Comparator and nanoda replay of the openai/math Lean corpus (Zenodo, Oct 2026),
-https://zenodo.org/records/23505836; Post-Cutoff family tracker (read 31 Oct 2026),
-https://postcutoff.com/science/openai-math/. Moved from
-`OpenConjectures/Geometry/AIMGeometryProblem81`.
+`conjecture` in full, as a statement: for every completely monotone `f` (`IsCompletelyMonotone f`:
+smooth on `(0, ∞)` with `(-1)^k f^{(k)} ≥ 0` there for every `k`) and every `C ⊆ ℝ²` that is locally
+finite with density `1` (`HasDensityOne C`), the lower `f`-energy of the hexagonal lattice `A₂`
+scaled to covolume `1` is at most that of `C`: `lowerEnergy f hexagonalLattice ≤ lowerEnergy f C`,
+where `lowerEnergy f C = liminf_R |C ∩ B_R|⁻¹ ∑_{x ≠ y ∈ C ∩ B_R} f(|x - y|²)` in `[0, ∞]`.
+
+Cohn, Kumar, Miller, Radchenko and Viazovska (2022, §1.2; arXiv:1902.05438v3, p. 7) write: "Despite
+the lack of proof, the A₂ root lattice (i.e., the hexagonal lattice) is almost certainly universally
+optimal in ℝ². It is known to be universally optimal among lattices [36], and proving its universal
+optimality in full generality is an important open problem." There [36] is Montgomery (1988).
+OpenAI's preprints "Universal optimality of the triangular lattice" (23 September 2026) and "An
+atomic certificate for triangular-lattice universal optimality" (26 September 2026), released in the
+OpenAI Math Release and unrefereed, each claim a proof; the second states in its abstract that "the
+density-one triangular lattice minimizes the lower energy per particle for every nonnegative
+completely monotone function of squared distance, among all locally finite planar configurations of
+centered disk density one".
+
+Source: H. Cohn, A. Kumar, S. D. Miller, D. Radchenko and M. Viazovska, Universal optimality of the
+E₈ and Leech lattices and interpolation formulas, Ann. of Math. (2) 196(3) (2022), 983–1082, §1.2,
+https://doi.org/10.4007/annals.2022.196.3.3; H. L. Montgomery, Minimal theta functions, Glasgow
+Math. J. 30(1) (1988), 75–85, https://doi.org/10.1017/S0017089500007047; AimPL: Discrete geometry
+and automorphic forms (AIM workshop, September 2018), Problem 1.1, http://aimpl.org/discreteaf/1/.
 -/
 public theorem_wanted conjecture_holds : conjecture
 

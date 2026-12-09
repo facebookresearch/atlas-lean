@@ -5,6 +5,7 @@ Point processes with i.i.d. interarrival times: the elementary renewal theorem a
 - [Renewal processes](renewal-processes.md)
 - [Elementary renewal theorem](elementary-renewal-theorem.md)
 - [Renewal-reward theorem](renewal-reward-theorem.md)
+- [Renewal function of the equilibrium renewal process](lintegral-count-of-has-law-equilibrium-r.md)
 - [Divergence of renewal epochs](ae-tendsto-arrival-time.md)
 - [Strict positivity of the mean gap](mean-gap-pos.md)
 - [Mean gap computed from its law](mean-gap-eq-of-has-law.md)

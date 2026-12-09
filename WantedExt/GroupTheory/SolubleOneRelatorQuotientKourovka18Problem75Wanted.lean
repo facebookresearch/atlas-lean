@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.SolubleOneRelatorQuotientKourovka18Problem75Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 18.75 (A. Yu.
-Olshanskii). UnsolvedMath record UM-00701504 (`KOU-18.75`), dataset ulamai/UnsolvedMath v1.8.0.
+Olshanskii). UnsolvedMath record UM-00701504 (`KOU-18.75`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A group with `d` generators and one relation is `PresentedGroup {w}` for `w ∈ FreeGroup (Fin d)`.
 -/

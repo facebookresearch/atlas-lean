@@ -48,6 +48,13 @@
 - [Markov bound on the false discovery proportion](measure-le-fdp-bh-rejections-tail-pvalue.md)
 - [High-probability bound on the false discovery proportion](measure-fdp-bh-rejections-tail-pvalue-lt.md)
 
+## Benjamini–Hochberg reporting on a product-indexed family
+
+- [Product BHRejections](product-bhrejections.md)
+- [Strict Product BHRejections](strict-product-bhrejections.md)
+- [Mem product BHRejections](mem-product-bhrejections.md)
+- [Mem product BHRejections iff row](mem-product-bhrejections-iff-row.md)
+
 ## Related topics
 
 - [Knockoff filter](../knockoff-filter/README.md): FDR control for variable selection without p-values, from statistics whose null signs are fair coins; knockoff+ plays the role of the BH step-up rule.

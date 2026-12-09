@@ -1,4 +1,5 @@
 # Main Irrationality
 
-Rapidly growing integer sequences give irrational reciprocal-pair sums
-(established).
+The statement that rapidly growing integer sequences give irrational reciprocal-pair sums:
+every strictly increasing integer sequence satisfying `GrowthCondition` has an irrational
+`ErdosSeries`.

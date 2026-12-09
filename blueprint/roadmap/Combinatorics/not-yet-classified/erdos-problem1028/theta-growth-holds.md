@@ -20,7 +20,7 @@ Derived here, not stated in the source: $H(5) = 1$. Colour the five edges of the
 
 ## Sources
 
-- P. Erdős, "On combinatorial questions connected with a theorem of Ramsey and van der Waerden", Matematikai Lapok 14 (1963), 29–37 (in Hungarian): Theorem II, p. 31; the reference [Er63d] of Erdős Problem #1028.
+- P. Erdős, "On combinatorial problems concerning a theorem of Ramsey and van der Waerden", Matematikai Lapok 14 (1963), 29–37 (in Hungarian): Theorem II, p. 31; the reference [Er63d] of Erdős Problem #1028.
 - P. Erdős and J. Spencer, "Imbalances in $k$-colorations", Networks 1 (1971/72), no. 4, 379–385, <https://doi.org/10.1002/net.3230010407>: Section 1 (pp. 379–380) and its Theorem.
 - T. F. Bloom, Erdős Problem #1028, <https://www.erdosproblems.com/1028>, accessed 2026-12-06: the definition of $H(n)$ and the bounds credited to Erdős and to Erdős and Spencer.
 - Erdős problem database, teorth/erdosproblems, `data/problems.yaml` at commit `5b5a9d2e7a22f04d66590a1a666d89fa15043d7c`, entry 1028 (status "solved (Lean)"), <https://github.com/teorth/erdosproblems/blob/5b5a9d2e7a22f04d66590a1a666d89fa15043d7c/data/problems.yaml>.

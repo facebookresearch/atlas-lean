@@ -26,6 +26,9 @@ ultrafilter. Finite support prevents it from being an image of a nonprincipal ul
 
 Source: S. M. Corson, *On homomorphic images of ultraproducts*, Section 2,
 https://arxiv.org/abs/2503.09228.
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-21.12`), CC BY 4.0.
 -/
 
 @[expose] public section
@@ -156,7 +159,7 @@ private theorem no_recurrence (x : ℕ → CyclicSum)
       (mt (ZMod.natCast_eq_zero_iff _ _).mp (Nat.not_dvd_of_pos_of_lt (Nat.two_pow_pos k) hlt))
   exact hk (DFinsupp.mem_support_iff.mpr (hval ▸ hnonzero))
 
-/-- **Bergman's question 21.12 has a negative answer.** For every nonprincipal ultrafilter $U$
+/-- **Negation of Bergman's question 21.12, as a statement.** For every nonprincipal ultrafilter $U$
 on $\mathbb{N}$ there is a group $B$ that is locally an image of the ultrapower
 $\mathbb{Z}^{\mathbb{N}}/U$ (every element of $B$ lies in a subgroup of $B$ that is a homomorphic
 image of $\mathbb{Z}^{\mathbb{N}}/U$) but is not a homomorphic image of any ultraproduct

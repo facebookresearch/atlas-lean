@@ -221,74 +221,23 @@ private theorem burnside_dense {k : Type*} [Field k] [IsAlgClosed k] {n : ℕ}
               rw [Subalgebra.coe_smul, Matrix.smul_mulVec]
             exact e.symm.trans e2 }
       let G : Fin m → (Fin n → k) →ₗ[k] (Fin n → k) := fun j =>
-        { toFun := fun w => F' (Function.update (0 : Fin m → (Fin n → k)) j w)
-          map_add' := fun a b => by
-            change F' (Function.update (0 : Fin m → (Fin n → k)) j (a + b)) =
-              F' (Function.update (0 : Fin m → (Fin n → k)) j a) + F'
-                  (Function.update (0 : Fin m → (Fin n → k)) j b)
-            have hupd : Function.update (0 : Fin m → (Fin n → k)) j (a + b) =
-                Function.update (0 : Fin m → (Fin n → k)) j a + Function.update
-                    (0 : Fin m → (Fin n → k)) j b := by
-              funext i'
-              by_cases hij : i' = j
-              · simp only [hij, Function.update_self, Pi.add_apply]
-              · have hne : i' ≠ j := hij
-                simp only [Function.update_of_ne hne, Pi.add_apply, Pi.zero_apply,
-                  add_zero]
-            rw [hupd, map_add]
-          map_smul' := fun c w => by
-            change F' (Function.update (0 : Fin m → (Fin n → k)) j (c • w)) = c • F'
-                (Function.update (0 : Fin m → (Fin n → k)) j w)
-            have hupd : Function.update (0 : Fin m → (Fin n → k)) j (c • w) =
-                c • Function.update (0 : Fin m → (Fin n → k)) j w := by
-              funext i'
-              by_cases hij : i' = j
-              · simp only [hij, Function.update_self, Pi.smul_apply]
-              · have hne : i' ≠ j := hij
-                simp only [Function.update_of_ne hne, Pi.smul_apply, Pi.zero_apply,
-                  smul_zero]
-            rw [hupd, map_smul] }
+        F'.comp (LinearMap.single k (fun _ : Fin m => Fin n → k) j)
       have Gcomm : ∀ (j : Fin m) (M : ↥A) (v : Fin n → k),
           G j ((M.val).mulVec v) = (M.val).mulVec (G j v) := by
         intro j M v
-        have hhit : ∀ j', ((M * F (Function.update (0 : Fin m → (Fin n → k)) j v)).val).mulVec
-            (x' j') =
-            (fun i' => (M.val).mulVec (Function.update (0 : Fin m → (Fin n → k)) j v i')) j' := by
+        have hhit : ∀ j', ((M * F (Pi.single j v)).val).mulVec (x' j') =
+            (Pi.single j ((M.val).mulVec v) : Fin m → (Fin n → k)) j' := by
           intro j'
-          change ((M * F (Function.update (0 : Fin m → (Fin n → k)) j v)).val).mulVec (x' j') =
-            (M.val).mulVec (Function.update (0 : Fin m → (Fin n → k)) j v j')
-          rw [Subalgebra.coe_mul, ← Matrix.mulVec_mulVec, hF _ j']
-        have e2 : (fun i' => (M.val).mulVec (Function.update (0 : Fin m → (Fin n → k)) j v i')) =
-            Function.update (0 : Fin m → (Fin n → k)) j ((M.val).mulVec v) := by
-          funext i'
-          by_cases hij : i' = j
-          · simp only [hij, Function.update_self]
-          · have hne : i' ≠ j := hij
-            simp only [Function.update_of_ne hne, Pi.zero_apply,
-              Matrix.mulVec_zero]
-        have e := fkey (M * F (Function.update (0 : Fin m → (Fin n → k)) j v)) _ hhit
-        rw [e2] at e
+          rw [Subalgebra.coe_mul, ← Matrix.mulVec_mulVec, hF _ j',
+            Pi.apply_single (fun _ => (M.val).mulVec) (fun _ => Matrix.mulVec_zero _)]
+        have e := fkey (M * F (Pi.single j v)) _ hhit
         rw [Subalgebra.coe_mul, ← Matrix.mulVec_mulVec] at e
         exact e.symm
       have ht_all : ∀ j, ∃ c : k, ∀ v, G j v = c • v := fun j =>
         burnside_commutant A h (G j) (fun M hM v => Gcomm j ⟨M, hM⟩ v)
       choose t ht using ht_all
-      have hdecomp : x' =
-          ∑ j, Function.update (0 : Fin m → (Fin n → k)) j (x' j) := by
-        funext i'
-        have h1 : (∑ j, Function.update (0 : Fin m → (Fin n → k)) j (x' j)) i'
-            = ∑ j, Function.update (0 : Fin m → (Fin n → k)) j (x' j) i' :=
-              Finset.sum_apply _ _ _
-        have h2 : ∑ j, Function.update (0 : Fin m → (Fin n → k)) j (x' j) i'
-            = Function.update (0 : Fin m → (Fin n → k)) i' (x' i') i' :=
-              Finset.sum_eq_single i'
-                (fun b _ hb => Function.update_of_ne hb.symm _ _)
-                (fun hcon => absurd (Finset.mem_univ i') hcon)
-        have h3 : Function.update (0 : Fin m → (Fin n → k)) i' (x' i') i'
-            = x' i' := Function.update_self _ _ _
-        rw [h1, h2, h3]
       have e1 : F' x' = ∑ j, t j • x' j := by
-        conv_lhs => rw [hdecomp]
+        conv_lhs => rw [← Finset.univ_sum_single x']
         rw [map_sum]
         refine Finset.sum_congr rfl fun j _ => ?_
         exact ht j (x' j)

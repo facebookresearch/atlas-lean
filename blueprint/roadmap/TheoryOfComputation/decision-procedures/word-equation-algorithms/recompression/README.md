@@ -2,7 +2,19 @@
 
 Recompression for word equations and its extension to context unification, with the soundness and completeness of the method.
 
+- [Occurrence](occurrence.md)
+- [State](state.md)
+- [View](view.md)
+- [Pair Scan](pair-scan.md)
+- [Block Keys](block-keys.md)
+- [Phase](phase.md)
+- [Procedure](procedure.md)
 - [Recompression algorithm for word equations](recompression.md)
+- [Word Occurs At](word-occurs-at.md)
+- [Pairwise Disjoint Occurrences](pairwise-disjoint-occurrences.md)
+- [Eq Pack](eq-pack.md)
+- [Recomp Step](recomp-step.md)
+- [Recomp Run](recomp-run.md)
 - [Recompression operations are sound](recompression-operations-are-sound.md)
 - [Soundness and completeness of recompression](recompression-is-sound-and-complete.md)
 - [Ground terms](gterm.md)
