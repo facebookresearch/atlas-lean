@@ -24,11 +24,11 @@ import Mathlib.Analysis.SumIntegralComparisons
 
 This module proves the null probability, count recursion, support and integral upper bound
 for nonempty ranks in
-`Domains.Biology.RankProductIntegralBounds.rankProduct_null_recursion_integralBound`.
+`WantedExt.Biology.RankProductIntegralBoundsWanted.rankProduct_null_recursion_integralBound`.
 
 ## Main results
 
-* `Domains.Biology.RankProductIntegralBounds.rankProduct_null_recursion_integralBound`
+* `WantedExt.Biology.RankProductIntegralBoundsWanted.rankProduct_null_recursion_integralBound`
   gives the null probability, count recursion, support and integral bound for nonempty ranks.
 
 ## References
@@ -42,7 +42,7 @@ for nonempty ranks in
 
 @[expose] public section
 
-namespace Domains.Biology.RankProductIntegralBounds
+namespace WantedExt.Biology.RankProductIntegralBoundsWanted
 
 open Finset MeasureTheory ProbabilityTheory
 open Domains.Biology.Omics.RankProduct
@@ -336,4 +336,4 @@ public theorem rankProduct_null_recursion_integralBound
   · intro k ρ _hρ
     exact count_le_upper n hn k ρ
 
-end Domains.Biology.RankProductIntegralBounds
+end WantedExt.Biology.RankProductIntegralBoundsWanted
