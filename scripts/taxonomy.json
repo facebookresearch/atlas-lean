@@ -26680,6 +26680,7 @@
   "WantedExt/Biology/VentilationPerfusionMassBalanceWanted": {"to": "Biology/physiology/respiration", "title": "Ventilation–perfusion and diffusing capacity"},
   "WantedExt/Biology/VentilationPowerStationarityWanted": {"to": "Biology/physiology/respiration", "title": "Mathematical models of respiratory physiology"},
   "WantedExt/Biology/VirusFreeOncolyticWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Cell and tumour populations"},
+  "WantedExt/Biology/VirusHealthyTakeoverWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
   "WantedExt/Biology/VirusLyticAggressivenessWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
   "WantedExt/Biology/VirusReproductionNumberWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Cell and tumour populations"},
   "WantedExt/Biology/VisitAndReturnSIRWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},

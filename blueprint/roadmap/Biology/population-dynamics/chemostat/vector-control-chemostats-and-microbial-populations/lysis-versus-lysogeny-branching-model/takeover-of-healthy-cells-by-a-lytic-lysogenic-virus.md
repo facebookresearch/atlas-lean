@@ -20,7 +20,7 @@ So when every lysis infects at least one available healthy cell, the virus elimi
 
 If $\alpha \le 0$ the healthy cells form a (sub)critical branching process even before any infection and die out almost surely. If $\alpha > 0$ and $\gamma_0 = 0$, then $E(\Gamma) \ge 1$ and $\beta > \alpha$ when $p_0 > 0$ or $\lambda > 0$: on survival the infected population grows strictly faster, and each lysis removes healthy cells, so $X$ is eventually driven to $0$. If $\gamma_0 > 0$, with positive probability every infected cell dies by lysis without infecting anyone before the healthy population takes off.
 
-## Depends on
+Statement prerequisites:
 
 - [Extinction probability of a virus is increasing in its lytic aggressiveness](extinction-probability-of-a-virus-is-increasing-in-its-lytic-aggressiveness.md)
 
