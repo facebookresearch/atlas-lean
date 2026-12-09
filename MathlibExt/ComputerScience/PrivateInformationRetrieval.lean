@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Cslib.Probability.StatisticalDistance
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.Fintype.Pi
@@ -28,6 +27,43 @@ given both for single servers and for coalitions of size at most `t`.
 The communication formulas use finite, nonempty query and answer alphabets, so that
 `Nat.clog 2` is the length of a fixed binary encoding. The uniform and indexed models
 have separate scheme data; the embedding uses constant alphabet families.
+
+## Main definitions
+
+- `Cslib.Crypto.PrivateInformationRetrieval.IndexedScheme`
+- `Cslib.Crypto.PrivateInformationRetrieval.UniformScheme`
+- `Cslib.Crypto.PrivateInformationRetrieval.IndexedScheme.PerfectlyCorrect`
+- `Cslib.Crypto.PrivateInformationRetrieval.IndexedScheme.queryLaw`
+- `Cslib.Crypto.PrivateInformationRetrieval.IndexedScheme.PerfectlyPrivate`
+- `Cslib.Crypto.PrivateInformationRetrieval.IndexedScheme.coalitionLaw`
+- `Cslib.Crypto.PrivateInformationRetrieval.IndexedScheme.tupleLaw`
+- `Cslib.Crypto.PrivateInformationRetrieval.IndexedScheme.TPrivate`
+- `Cslib.Crypto.PrivateInformationRetrieval.IndexedScheme.StatisticallyPrivate`
+- `Cslib.Crypto.PrivateInformationRetrieval.IndexedScheme.StatisticallyTPrivate`
+- `Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.PerfectlyCorrect`
+- `Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.queryLaw`
+- `Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.PerfectlyPrivate`
+- `Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.coalitionLaw`
+- `Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.TPrivate`
+- `Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.StatisticallyPrivate`
+- `Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.StatisticallyTPrivate`
+- `Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.toIndexed`
+- `Cslib.Crypto.PrivateInformationRetrieval.indexedCommunication`
+- `Cslib.Crypto.PrivateInformationRetrieval.uniformCommunication`
+- `Cslib.Crypto.PrivateInformationRetrieval.IndexedScheme.communication`
+- `Cslib.Crypto.PrivateInformationRetrieval.UniformScheme.communication`
+
+## Main results
+
+`Cslib.Crypto.PrivateInformationRetrieval.privateInformationRetrieval` proves the
+coalition and tuple privacy equivalence, identifies ordinary privacy with `1`-privacy,
+and preserves all algorithms, correctness, privacy predicates, and communication under
+embedding. The private lemmas
+`Cslib.Crypto.PrivateInformationRetrieval.tPrivate_iff_tuple` and
+`Cslib.Crypto.PrivateInformationRetrieval.tPrivate_one_iff` prove the two privacy
+characterizations using deterministic projections of query laws. For a nonempty
+coalition, its enumeration is padded by repetitions to the requested tuple length;
+empty coalitions have only one possible query tuple.
 -/
 
 @[expose] public section
@@ -178,6 +214,61 @@ def UniformScheme.communication {n : ℕ} {β S Q A R C : Type*} [Fintype S]
     (_p : UniformScheme n β S Q A R C) : ℕ :=
   uniformCommunication S Q A
 
+private theorem tPrivate_iff_tuple {n t : ℕ} {β S R C : Type*} [DecidableEq S]
+    {Q A : S → Type*} (p : IndexedScheme n β S Q A R C) :
+    p.TPrivate t ↔ ∀ (f : Fin t → S) (i j : Fin n), p.tupleLaw f i = p.tupleLaw f j := by
+  classical
+  constructor
+  · intro h f i j
+    let T := Finset.univ.image f
+    have hT : T.card ≤ t := (Finset.card_image_le).trans (by simp)
+    have hmap := congrArg (PMF.map fun (q : (s : T) → Q s) m =>
+      q ⟨f m, Finset.mem_image.mpr ⟨m, Finset.mem_univ m, rfl⟩⟩) (h T hT i j)
+    simpa only [IndexedScheme.coalitionLaw, IndexedScheme.tupleLaw, PMF.map_comp,
+      Function.comp_def] using hmap
+  · intro h T hT i j
+    rcases T.eq_empty_or_nonempty with rfl | hne
+    · unfold IndexedScheme.coalitionLaw
+      congr 1
+      funext r s
+      exact False.elim (Finset.notMem_empty s.val s.property)
+    · obtain ⟨s₀, hs₀⟩ := hne
+      obtain ⟨e : T ↪ Fin t⟩ := Function.Embedding.nonempty_of_card_le
+        (α := T) (β := Fin t) (by simpa using hT)
+      let f : Fin t → S := Function.extend e Subtype.val (fun _ => s₀)
+      have hf (s : T) : f (e s) = s.val := e.injective.extend_apply _ _ s
+      let g : ((m : Fin t) → Q (f m)) → ((s : T) → Q s) :=
+        fun q s => cast (congrArg Q (hf s)) (q (e s))
+      have hmap (k : Fin n) : (p.tupleLaw f k).map g = p.coalitionLaw T k := by
+        simp only [IndexedScheme.tupleLaw, IndexedScheme.coalitionLaw, PMF.map_comp]
+        congr 1
+        funext r s
+        dsimp [g, Function.comp_def]
+        exact eq_of_heq ((cast_heq _ _).trans (by rw [hf s]))
+      rw [← hmap i, ← hmap j, h f i j]
+
+private theorem tPrivate_one_iff {n : ℕ} {β S R C : Type*} [DecidableEq S]
+    {Q A : S → Type*} (p : IndexedScheme n β S Q A R C) :
+    p.TPrivate 1 ↔ p.PerfectlyPrivate := by
+  rw [tPrivate_iff_tuple]
+  constructor
+  · intro h s i j
+    have hmap := congrArg (PMF.map fun (q : (m : Fin 1) → Q ((fun _ => s) m)) => q 0)
+      (h (fun _ => s) i j)
+    simpa only [IndexedScheme.tupleLaw, IndexedScheme.queryLaw, PMF.map_comp,
+      Function.comp_def] using hmap
+  · intro h f i j
+    let g : Q (f 0) → ((m : Fin 1) → Q (f m)) := fun q m =>
+      cast (congrArg (fun m => Q (f m)) (Subsingleton.elim (0 : Fin 1) m)) q
+    have hmap (k : Fin n) : (p.queryLaw (f 0) k).map g = p.tupleLaw f k := by
+      simp only [IndexedScheme.queryLaw, IndexedScheme.tupleLaw, PMF.map_comp]
+      congr 1
+      funext r m
+      have hm : m = 0 := Subsingleton.elim _ _
+      subst m
+      rfl
+    rw [← hmap i, ← hmap j, h (f 0) i j]
+
 /-- **Coalition privacy and the indexed model of private information retrieval, as a statement.**
 Perfect `t`-privacy is equivalent to
 index independence of the joint law of every `t`-tuple of queries, allowing repeated
@@ -196,7 +287,7 @@ which use a binary database, uniform coins and `t`-privacy for tuples of servers
 
 Source: B. Chor, O. Goldreich, E. Kushilevitz, and M. Sudan,
 *Private Information Retrieval*, Journal of the ACM, 1998. -/
-theorem_wanted privateInformationRetrieval {n : ℕ} {β S R C Q A : Type*}
+public theorem privateInformationRetrieval {n : ℕ} {β S R C Q A : Type*}
     [Fintype S] [DecidableEq S] [Fintype Q] [Nonempty Q] [Fintype A] [Nonempty A]
     {Qs As : S → Type*} (p : IndexedScheme n β S Qs As R C)
     (u : UniformScheme n β S Q A R C) :
@@ -213,6 +304,11 @@ theorem_wanted privateInformationRetrieval {n : ℕ} {β S R C Q A : Type*}
     (∀ δ, u.toIndexed.StatisticallyPrivate δ ↔ u.StatisticallyPrivate δ) ∧
     (∀ t δ, u.toIndexed.StatisticallyTPrivate t δ ↔ u.StatisticallyTPrivate t δ) ∧
     u.toIndexed.communication = u.communication
+    := by
+  refine ⟨fun _ => tPrivate_iff_tuple p, tPrivate_one_iff p, rfl, rfl, rfl, rfl,
+    Iff.rfl, Iff.rfl, fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ _ => Iff.rfl, ?_⟩
+  simp [IndexedScheme.communication, UniformScheme.communication, indexedCommunication,
+    uniformCommunication]
 
 end Cslib.Crypto.PrivateInformationRetrieval
 
