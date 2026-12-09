@@ -11,8 +11,8 @@ Entry points (see .github/workflows/bump-pinned-release.yml and bump-guard.yml):
            upstream code.
   prepare  Read-only job (its default token is read-only, and the App
            token is never minted there). Revalidate the selected target,
-           apply the tag to lean-toolchain, lakefile.toml, README/BACKPORTS
-           version lines and the pin-policy constants (atlas
+           apply the tag to lean-toolchain, lakefile.toml, README version
+           lines and the pin-policy constants (atlas
            check_lake_surface.py), run `lake update`, and verify the
            manifest. Writes only the working tree; commits nothing, pushes
            nothing, opens nothing, so `lake update` (which executes the
@@ -3142,7 +3142,7 @@ def cmd_finish(args: argparse.Namespace) -> int:
         "Mathlib@target has a successful master-push build, so its oleans are published).\n\n"
         "Checklist before merging: CI green; commit source repairs on this branch if CI "
         "fails (the bot never rewrites this branch once it exists); do not delete "
-        "`BACKPORTS.md` ledger rows on the strength of the bump alone — each row's "
+        "`MathlibExt/BACKPORTS.md` rows on the strength of the bump alone — each row's "
         "removal condition must be rechecked against the new pin.\n"
     )
     body_file = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "bump-pr-body.md"

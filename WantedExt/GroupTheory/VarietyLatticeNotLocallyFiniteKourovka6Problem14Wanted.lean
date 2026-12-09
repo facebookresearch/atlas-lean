@@ -19,7 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Order.SupClosed
 public import WantedExt.GroupTheory.GroupVarietyShared
-public import WantedExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted
+public import MathlibExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Defs
 
 @[expose] public section
 
@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.VarietyLatticeNotLocallyFiniteKourovka6Problem1
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.14 (A. V.
-Kuznetsov). UnsolvedMath record UM-00700361 (`KOU-6.14`), dataset ulamai/UnsolvedMath v1.8.0.
+Kuznetsov). UnsolvedMath record UM-00700361 (`KOU-6.14`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A variety of groups is represented by its laws, a fully invariant subgroup `N` of `FreeGroup ℕ`
 (`IsFullyInvariant` of Kourovka 3.53); the groups of the variety are those satisfying every

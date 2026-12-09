@@ -96,7 +96,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 ## Research directions
 
 - [Crystallization for the Lennard-Jones potential in the plane](crystallization-for-the-lennard-jones-potential-in-the-plane.md)
-- [Optimality of the body-centered cubic Wigner crystal](optimality-of-the-body-centered-cubic-wigner-crystal.md)
+- [Classical Coulomb jellium and the Wigner crystal](classical-coulomb-jellium-and-the-wigner-crystal/README.md)
 - [Power-saving bound for planar halving pairs](power-saving-planar-halving-and-level-switches.md)
 - [Power-saving bound for planar level switches](power-saving-planar-level-switch-count.md)
 

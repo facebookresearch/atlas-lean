@@ -655,8 +655,12 @@ private theorem integral_split_dyadic (f g : ℝ → ℝ) (k : ℕ)
     have hadj := intervalIntegral.integral_add_adjacent_intervals hI1 hI2
     simp only [Finset.sum_range_succ, ← hadj, ih]
 
-/-- Oscillation lower bound: any function with at most `2 ^ (L ^ 2)`
-affine pieces stays `1 / 32` away in `L1` from the deep tent iterate. -/
+/-- **Functions with few pieces cannot approximate deep tent iterates.** Let $\Delta$ be the tent
+map on $[0, 1]$ and $\Delta^{k}$ its $k$-fold iterate. For every integer $L \ge 2$ and every
+function $g : \mathbb{R} \to \mathbb{R}$ that is piecewise affine with at most $n \le 2^{L^2}$
+pieces (`PiecesLE`),
+
+$$\int_0^1 \bigl| \Delta^{L^2 + 2}(x) - g(x) \bigr|\, dx \ge \frac{1}{32}.$$ -/
 theorem tentIter_l1_ge_of_piecesLE (L : ℕ) (_hL : 2 ≤ L) (g : ℝ → ℝ)
     {n : ℕ} (hP : PiecesLE n g) (hn : (n : ℝ) ≤ (2 : ℝ) ^ (L ^ 2)) :
     (1 / 32 : ℝ) ≤ ∫ x in (0 : ℝ)..1, |tentIter (L ^ 2 + 2) x - g x| := by
@@ -875,8 +879,12 @@ theorem tentIter_l1_ge_of_piecesLE (L : ℕ) (_hL : 2 ≤ L) (g : ℝ → ℝ)
   rw [hsplit]
   exact hfin.trans (hgood_ineq.trans hdrop)
 
-/-- Shallow-network corollary: a ReLU network with at most `L`
-layers and total width at most `2 ^ L` misses the deep iterate by `1 / 32`. -/
+/-- **Shallow ReLU networks miss the deep tent iterate.** Let $L \ge 2$ and let $N$ be a ReLU
+network in the sense of `IsReluNetUpTo` with $M$ layers, each of which, the output layer included,
+applies the ReLU coordinatewise after an affine map, with $1 \le M \le L$, input and output width
+$1$, positive widths $d_0, \dots, d_{M-1}$ and total width $\sum_{i=1}^{M} d_i \le 2^L$. Then
+$\int_0^1 |t^{(L^2+2)}(x) - N(x)|\,dx \ge 1/32$, where $t^{(L^2+2)}$ is the $(L^2+2)$-fold iterate
+of the tent map. -/
 theorem tentIter_l1_ge_of_reluNet (L : ℕ) (hL : 2 ≤ L) (d : ℕ → ℕ)
     (Nnet : Net d) (M : ℕ) (hM0 : 0 < M) (hM : M ≤ L)
     (hN : IsReluNetUpTo d Nnet M) (hd0 : d 0 = 1) (hdM : d M = 1)
@@ -929,11 +937,18 @@ theorem tentIter_l1_ge_of_reluNet (L : ℕ) (hL : 2 ≤ L) (d : ℕ → ℕ)
       linarith [hpow, hpow2, hpow3]
   exact tentIter_l1_ge_of_piecesLE L hL _ hPn (hnb.trans hcase)
 
-/-- Depth separation (Theorem 5.1): the deep tent network computes the
-`L ^ 2 + 2`-fold iterate (three ReLU nodes per block on the construction
-counting convention, which counts the readout ReLU), while any shallow
-ReLU network has `L1` error at least `1 / 32`. Only the displayed
-identity and lower bound are claimed. -/
+/-- **Depth separation for ReLU networks.** Let $L \ge 2$ and let $f_k$ be the $k$-fold iterate of
+the tent map $t(x) = 2\,\mathrm{relu}(x) - 4\,\mathrm{relu}(x - 1/2) + 2\,\mathrm{relu}(x - 1)$.
+Then:
+
+- the first $2(L^2 + 2)$ layers of the tent network `tentNet`, on the input vector
+  $(x) \in \mathbb{R}^1$, output $f_{L^2 + 2}(x)$ for every real $x$;
+- every ReLU network $N$ in the sense of `IsReluNetUpTo` (each of its $M$ layers, the output layer
+  included, applies the ReLU coordinatewise after an affine map) with one input and one output,
+  $1 \le M \le L$ layers, positive widths $d_1, \dots, d_{M-1}$ and total width
+  $\sum_{i=1}^M d_i \le 2^L$ satisfies
+
+$$\int_0^1 \bigl|f_{L^2+2}(x) - N(x)\bigr|\,dx \ge \frac{1}{32}.$$ -/
 theorem depth_separation (L : ℕ) (hL : 2 ≤ L) (d : ℕ → ℕ) (Nnet : Net d)
     (M : ℕ) (hM0 : 0 < M) (hM : M ≤ L) (hN : IsReluNetUpTo d Nnet M)
     (hd0 : d 0 = 1) (hdM : d M = 1) (hpos : ∀ j < M, 0 < d j)

@@ -38,3 +38,6 @@
 - [`eisensteinTwoTrivial N ht` has trivial nebentypus](has-nebentypus-eisenstein-two-trivial.md)
 - [The `q`-coefficients of `eisensteinTwoTrivial N ht`](q-coeff-eisenstein-two-trivial.md)
 - [The `q`-expansion of `eisensteinTwoTrivial N ht`](q-expansion-eisenstein-two-trivial.md)
+- [No nonzero form for a character and a weight of different parities](type-submodule-eq-bot-of-ne.md)
+- [The weight-two Eisenstein basis: spanning](type-submodule-two-eq-sup.md)
+- [The weight-two Eisenstein basis: independence](linear-independent-mk-q-eisenstein-two.md)

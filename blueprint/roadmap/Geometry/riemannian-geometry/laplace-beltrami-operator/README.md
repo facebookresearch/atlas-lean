@@ -8,3 +8,5 @@
 
 - [Failure of Euclidean harmonic-dimension comparison at an integer growth degree](harmonic-growth-dimension-counterexample.md)
 - [Nodal measure](nodal-measure/README.md)
+- [Bochner–Weitzenböck vanishing and Hodge theory](bochner-and-hodge-theory/README.md)
+- [Scalar curvature obstructions and spacetime positive mass](scalar-curvature-and-positive-mass/README.md)

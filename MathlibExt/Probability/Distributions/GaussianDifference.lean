@@ -83,9 +83,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 finite set of size $n$ and let $c > 0$. For $\mu, x$ in the Euclidean space $\mathbb{R}^\iota$,
 the value at $x$ of the multivariate Gaussian density function `multivariateGaussianPDFReal` with
 mean $\mu$ and covariance matrix $c I$ is the real number
-$$\frac{1}{(2\pi c)^{n/2}} \exp\left(-\frac{\|x - \mu\|^2}{2c}\right).$$
-That this function is a Lebesgue density of the Gaussian law $N(\mu, c I)$ is a separate theorem,
-`multivariateGaussian_eq_withDensity`. -/
+$$\frac{1}{(2\pi c)^{n/2}} \exp\left(-\frac{\|x - \mu\|^2}{2c}\right).$$ -/
 theorem multivariateGaussianPDFReal_smul_one {c : ℝ} (hc : 0 < c) (μ x : EuclideanSpace ℝ ι) :
     multivariateGaussianPDFReal μ (c • (1 : Matrix ι ι ℝ)) x =
       ((√(2 * Real.pi * c)) ^ Fintype.card ι)⁻¹ * Real.exp (-‖x - μ‖ ^ 2 / (2 * c)) := by

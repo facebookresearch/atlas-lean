@@ -23,10 +23,6 @@ $$
 
 with natural-number subtraction in the sector index. In the charge–neutral results $Q=3(n-1)$ and $n\ge2$, so the neighboring sector indices are available at the *same* flux.
 
-## Depends on
-
-Finite complex Euclidean spaces, signed exterior occupation coordinates, orthogonal complements, and real infima.
-
 ## Sources
 
 - OpenAI Math, [*A Fock-space inequality and the Laughlin spectral gap*, “Charge versus neutral gap at fixed flux”](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Fock-space-inequality-and-the-Laughlin-spectral-gap-September-24-2026/build/sections/06-gap.tex#L102-L122).

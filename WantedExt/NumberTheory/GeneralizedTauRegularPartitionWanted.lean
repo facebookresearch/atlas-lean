@@ -38,6 +38,7 @@ public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionGeneralizedT
 public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionPartitionCompositionSumModEqZero
 public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionCardTwentyfiveRegularModEqMulSigma
 public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionCardNineRegularModEqSigma
+public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionGeneralizedTauFourteenSixOddIndexModTwo
 
 /-!
 # Regular partition functions and a generalized tau function
@@ -57,19 +58,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Parity of $\tau_{14}$ and $\tau_6$ at odd arguments.** Let $\tau_k(m)$ be the generalized
-tau function, the coefficient of $q^m$ in $q \prod_{j \ge 1} (1 - q^j)^k$, and let $R_8(n)$ be
-the number of partitions of $n$ in which no part is divisible by $8$. For every positive integer
-$n$: (a) $\tau_{14}(2n + 1) \equiv R_8(n) \pmod 2$; (b) $\tau_6(2n + 1)$ is odd if and only if
-$n$ is a triangular number, that is, $n = m(m + 1)/2$ for some natural number $m$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 4 (`integers-2024-A39-thm-4`). -/
-public theorem_wanted generalizedTau_fourteen_six_odd_index_mod_two (n : ℕ) (hn : 0 < n) :
-    generalizedTau 14 (2 * n + 1) ≡ ((Nat.Partition.restricted (n) (¬ 8 ∣ ·)).card : ℤ) [ZMOD 2] ∧
-      (Odd (generalizedTau 6 (2 * n + 1)) ↔ ∃ m : ℕ, n = m * (m + 1) / 2)
 
 
 

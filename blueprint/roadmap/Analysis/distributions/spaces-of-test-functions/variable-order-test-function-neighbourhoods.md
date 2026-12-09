@@ -10,7 +10,7 @@ $$
  \text{whenever }x\in\Omega,\ \alpha\in\mathbb N^r,\ |\alpha|\le1/\varepsilon(x)\}.
 $$
 
-**These sets are an open neighbourhood basis for the LF topology.** On a compact set only finitely many orders are tested; there need not be a single order bound on all of $\Omega$.
+**These sets are an open neighbourhood basis for the LF topology.**
 
 ## Proof sketch
 
@@ -32,13 +32,15 @@ The open trace at zero in $\mathcal D_{K_{n+2}}$ contains the functions whose de
 
 Now $h\in B(0,\varepsilon)$ meets all the required bounds. Only finitely many $F_n$ meet its compact support, and $h=\sum_n w_n(\phi_n h/w_n)$. The unused weight can be put on $0\in U$; convexity gives $h\in U$. This proves the convex-open test. It also identifies the seminorm topology with the LF topology: the former is locally convex and has continuous inclusions, and the convex open basis of any other such vector topology passes the trace test. Testing only an exhaustion gives the same conclusion, since every compact set is contained in some $K_n$ and the inclusions between steps preserve their derivative seminorms.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Test function on an open set (real-valued case)](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [The ordinary topology coinduced by a map](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
 - [Convex sets](../../../Geometry/convex-geometry/convex-set.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Existence of subordinate smooth partitions of unity](../../../Geometry/differential-topology/partition-of-unity-existence.md)
 

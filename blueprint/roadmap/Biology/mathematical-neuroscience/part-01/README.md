@@ -11,7 +11,7 @@ Oscillator and neural-mass network dynamics, associative memory, synaptic plasti
 - [Sampling-based corticostriatal bandit learning](sampling-based-corticostriatal-bandit-learning/README.md)
 - [Synchronization of Rayleigh–van der Pol oscillator networks](synchronization-of-rayleigh-van-der-pol-oscillator-networks/README.md)
 - [Time-varying dynamic network model](time-varying-dynamic-network-model/README.md)
-- [Timescale hierarchy in multiareal cortical networks](timescale-hierarchy-in-multiareal-cortical-networks/README.md)
+- [Timescale hierarchy in multiareal cortex](timescale-hierarchy-in-multiareal-cortex/README.md)
 - [Weak chimeras in phase oscillator networks](weak-chimeras-in-phase-oscillator-networks/README.md)
 - [Noisy mixed-mode oscillations near folded nodes](noisy-mixed-mode-oscillations-near-folded-nodes/README.md)
 - [Stochastic models of axonal transport](stochastic-models-of-axonal-transport/README.md)

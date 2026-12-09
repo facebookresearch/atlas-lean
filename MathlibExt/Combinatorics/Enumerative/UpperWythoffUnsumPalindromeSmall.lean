@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsum
 import Mathlib.Data.List.GetD
 import MathlibExt.Combinatorics.Words.FibonacciFactorization
+import MathlibExt.Data.Nat.Count
 
 /-!
 # The second and third upper Wythoff unsum palindromes
@@ -59,19 +60,21 @@ private theorem mem_earlyUnsums {n : ℕ} (hn : n < 56) :
     obtain rfl : q = n - p := by omega
     exact h ⟨p, hp, hp0, hpq, (digits hp).symm.trans hb, (digits hq).symm.trans hc⟩
 
+/-- Let `p` and `q` be decidable predicates on `ℕ` that agree at every `k < b`. If `x < b`
+satisfies `q` and exactly `i` numbers below `x` satisfy `q`, then `x` is the `i`-th number
+satisfying `p`, counting from zero in increasing order. -/
+private theorem nth_eq_of_agree_count {p q : ℕ → Prop} [DecidablePred p] [DecidablePred q]
+    {b i x : ℕ} (h : ∀ k < b, p k ↔ q k) (hx : x < b) (hqx : q x) (hc : Nat.count q x = i) :
+    Nat.nth p i = x := by
+  rw [← hc, ← Nat.count_congr (p := p) (q := q) (n := x) (fun k hk => h k (hk.trans hx))]
+  exact Nat.nth_count ((h x hx).mpr hqx)
+
 private theorem nth_earlyUnsum (i : Fin earlyUnsums.length) :
     Nat.nth IsUpperWythoffUnsum i = earlyUnsums[i] := by
   have data : ∀ j : Fin earlyUnsums.length,
       earlyUnsums[j] < 56 ∧ Nat.count (· ∈ earlyUnsums) earlyUnsums[j] = j := by decide +kernel
   obtain ⟨hbound, hi⟩ := data i
-  have hcount : Nat.count IsUpperWythoffUnsum earlyUnsums[i] = i := calc
-    _ = Nat.count (· ∈ earlyUnsums) earlyUnsums[i] := by
-      simp only [Nat.count_eq_card_filter_range]
-      congr 1
-      exact Finset.filter_congr fun k hk => mem_earlyUnsums ((Finset.mem_range.mp hk).trans hbound)
-    _ = _ := hi
-  exact (congrArg (Nat.nth IsUpperWythoffUnsum) hcount.symm).trans
-    (Nat.nth_count ((mem_earlyUnsums hbound).mpr (List.getElem_mem _)))
+  exact nth_eq_of_agree_count (fun k hk => mem_earlyUnsums hk) hbound (List.getElem_mem _) hi
 
 private def earlyGap (i : ℕ) : ℕ := earlyUnsums.getD (i + 1) 0 - earlyUnsums.getD i 0
 
@@ -98,14 +101,7 @@ private theorem marker_eq_early (j : Fin 6) :
   obtain ⟨hb, hm, hi⟩ := data j
   have agree {k : ℕ} (hk : k < 25) : IsUpperWythoffUnsumMarker k ↔ earlyMarkerCheck k := by
     simp only [IsUpperWythoffUnsumMarker, earlyMarkerCheck, gap_eq_early hk]
-  have hcount : Nat.count IsUpperWythoffUnsumMarker earlyMarkers[j] = j := calc
-    _ = Nat.count earlyMarkerCheck earlyMarkers[j] := by
-      simp only [Nat.count_eq_card_filter_range]
-      congr 1
-      exact Finset.filter_congr fun k hk => agree ((Finset.mem_range.mp hk).trans hb)
-    _ = _ := hi
-  exact (congrArg (Nat.nth IsUpperWythoffUnsumMarker) hcount.symm).trans
-    (Nat.nth_count ((agree hb).mpr hm))
+  exact nth_eq_of_agree_count (fun k hk => agree hk) hb hm hi
 
 /-- **The second and third upper Wythoff unsum palindromes.** The gap words $W_2$ and $W_3$
 are respectively $33$ and $353$. -/

@@ -10,12 +10,14 @@ $$
 
 with normalizing constant $Z_{N,\beta} > 0$ evaluated explicitly by Selberg's integral.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Normalised real Wigner matrix](../wigner-matrix-real.md)
 - [The Gaussian β-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Normalised real Wigner matrix](../wigner-matrix-real.md)
 - [The Gaussian β-ensemble](../../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md)

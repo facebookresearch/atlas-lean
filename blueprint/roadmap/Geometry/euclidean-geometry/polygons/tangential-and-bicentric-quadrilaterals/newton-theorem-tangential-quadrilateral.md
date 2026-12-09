@@ -1,14 +1,14 @@
 # Newton's theorem for tangential quadrilaterals
 
-Call a quadrilateral $ABCD$ of the Euclidean plane *convex* if its diagonals $AC$ and $BD$, as closed segments, meet in a point interior to both. A circle with center $I$ and radius $r > 0$ is *inscribed* in a convex quadrilateral $ABCD$ if, for each side, the distance from $I$ to the line of the side is $r$ and the foot of the perpendicular from $I$ to that line lies on the closed side. If a convex quadrilateral $ABCD$ has an inscribed circle with center $I$, then $I$ and the midpoints $M$ of $AC$ and $N$ of $BD$ are collinear: when $ABCD$ is not a parallelogram, $I$ lies on the line $MN$.
+Call a quadrilateral $ABCD$ of the Euclidean plane _convex_ if its diagonals $AC$ and $BD$, as closed segments, meet in a point interior to both. A circle with center $I$ and radius $r > 0$ is _inscribed_ in a convex quadrilateral $ABCD$ if, for each side, the distance from $I$ to the line of the side is $r$ and the foot of the perpendicular from $I$ to that line lies on the closed side. If a convex quadrilateral $ABCD$ has an inscribed circle with center $I$, then $I$ and the midpoints $M$ of $AC$ and $N$ of $BD$ are collinear: when the midpoints are distinct ($M \ne N$, i.e. $ABCD$ is not a parallelogram), $I$ lies on the line $MN$.
 
-A tangential parallelogram is a rhombus, whose incenter is $M = N$. The proof compares areas: $I$ lies in the closed quadrilateral region, as the disc lies on the inner side of each side line, and with $r$ the inradius $[IAB] + [ICD] = \tfrac{r}{2}(|AB| + |CD|) = \tfrac{r}{2}(|BC| + |DA|) = [IBC] + [IDA]$.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 None among the pages; convexity, inscribed circles and the line $MN$ are defined in the statement.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Pitot's theorem and its converse](pitot-theorem.md): $|AB| + |CD| = |BC| + |DA|$.
 - [Anne's theorem](anne-theorem.md): the equal area sums put $I$ on the line $MN$.

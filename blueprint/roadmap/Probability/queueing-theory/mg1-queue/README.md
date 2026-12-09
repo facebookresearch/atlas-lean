@@ -15,3 +15,4 @@
 - [Moments from generating functions and Laplace–Stieltjes transforms](moments-from-generating-functions-and-laplace-stieltjes-transforms.md)
 - [Residual service time seen by a random arrival](residual-service-time-seen-by-a-random-arrival.md)
 - [The workload does not depend on the service order](the-workload-does-not-depend-on-the-service-order.md)
+- [Workload](workload.md)
