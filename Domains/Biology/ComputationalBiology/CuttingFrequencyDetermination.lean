@@ -65,17 +65,15 @@ monotonicity, for activities in `[0, 1]`, are `cfdScore_spec`. -/
     (M : Finset ι) : ℝ :=
   aPAM * ∏ p ∈ M, a p (t p)
 
-/-- **Perfect matches, range, mismatch factors and monotonicity of the cutting frequency
-determination score** (Doench et al. 2016, Methods, "Cutting Frequency Determination (CFD)
-score"). Let the motif activity `aPAM` of a guide–site pair and the activities `a p (t p)` at
-every position `p` lie in `[0, 1]`. Then:
+/-- **Properties of the cutting frequency determination score.** The score follows Doench et al.
+(2016, Methods, “Cutting Frequency Determination (CFD) score”); the four properties below are
+derived here from its definition. Let the motif activity `aPAM` of a guide–site pair and the
+activities `a p (t p)` at every position `p` lie in `[0, 1]`. Then:
 
 1. a site with no mismatch scores `aPAM`, so a perfectly matched site with a canonical motif,
    `aPAM = 1`, scores `1`;
 2. the score of the pair lies in `[0, 1]`;
-3. mismatches act independently and multiplicatively: one more mismatched position multiplies the
-   score by that position's activity, a factor in `[0, 1]`, with no interaction with the other
-   positions and no dependence on their number beyond the product;
+3. inserting a position not already in the set multiplies the model score by that position’s factor;
 4. the score is nonincreasing as the set of mismatched positions grows. -/
 public theorem cfdScore_spec [DecidableEq ι] (aPAM : ℝ) (a : ι → τ → ℝ) (t : ι → τ)
     (M : Finset ι) (haPAM : aPAM ∈ Set.Icc (0 : ℝ) 1) (ha : ∀ p, a p (t p) ∈ Set.Icc (0 : ℝ) 1) :
