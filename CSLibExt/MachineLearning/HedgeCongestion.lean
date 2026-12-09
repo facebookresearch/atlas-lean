@@ -15,7 +15,39 @@ public import MathlibExt.GameTheory.EmpiricalDeviationsMixed
 /-!
 # Hedge dynamics in affine congestion games
 
-WORK IN PROGRESS
+When every player of an atomic congestion game with nonnegative affine delays runs Hedge, the
+expected social cost under the average of the rounds' product distributions is at most `5/2`
+times the cost of every profile, up to an error that vanishes as the number of rounds grows
+(`expected_socialCost_le_of_affine`).
+
+## Main results
+
+* `expected_socialCost_le_of_affine`: Hedge dynamics in affine congestion games approach the
+  `5/2` bound.
+
+## Implementation notes
+
+The proof follows Roughgarden's: the game is `(5/3, 1/3)`-smooth
+(`MathlibExt.GameTheory.AffineCongestionGame.isSmooth_of_affine`); each player's regret, the
+excess of its expected cost over that of a fixed strategy, is at most `2 M √(T log nᵢ)`, so the
+averaged law is a coarse correlated equilibrium up to `2 M √(log nᵢ / T)` for player `i`
+(`MathlibExt.GameTheory.EmpiricalDeviations.expectedLoss_sub_cumulativeLoss_mixed`); and the
+extension argument, with each player's slack kept separate, gives the bound with
+`1 / (1 - 1/3) = 3/2`.
+
+The regret bound comes from the experts form of Hedge: the weights of the game dynamics are the
+Hedge weights of the player's expected-cost vectors (`gameDynamics_weights_eq`). Dividing the
+losses by `M` and multiplying the rate by `M` leaves the weights unchanged, so the bound
+`regret_le_two_sqrt` for losses in `[0, 1]` applies. A player with a single strategy has no
+regret.
+
+## References
+
+* T. Roughgarden, *Intrinsic robustness of the price of anarchy*, Journal of the ACM 62(5)
+  (2015), Article 32, Example 2.5, Theorem 3.3 with inequality (25), and Remark 3.4.
+  <https://theory.stanford.edu/~tim/papers/robust.pdf>
+* T. Roughgarden, *CS364A: Algorithmic Game Theory*, Stanford University, Fall 2013, Lecture 17,
+  §§2.2–2.3. <https://theory.stanford.edu/~tim/f13/l/l17.pdf>
 -/
 
 @[expose] public section
@@ -252,6 +284,91 @@ private theorem expected_socialCost_le_of_gaps {ι : Type*} [Fintype ι] {S : ι
           · ring
           · exact sum_congr rfl fun s _ => by ring
   rw [← hexp] at hdev
+  linarith
+
+/-! ### Hedge dynamics in affine congestion games -/
+
+-- `√(T x) / T = √(x / T)` for `T > 0` and `x ≥ 0`.
+private theorem sqrt_mul_div_self {T x : ℝ} (hT : 0 < T) (hx : 0 ≤ x) :
+    √(T * x) / T = √(x / T) := by
+  rw [show T * x = x / T * T ^ 2 by field_simp, sqrt_mul (div_nonneg hx hT.le), sqrt_sq hT.le,
+    mul_div_assoc, div_self hT.ne', mul_one]
+
+/-- **Hedge dynamics in affine congestion games approach the 5/2 bound.** In an atomic
+congestion game with nonnegative affine latencies, $d_e(k) = a_e k + b_e$ with
+$a_e, b_e \ge 0$, whose player costs are bounded by $M > 0$, if every player $i$ runs Hedge for
+$T \ge 1$ rounds with learning rate $\eta_i = \sqrt{\ln |S_i| / T}/M$, then the expected social
+cost under the time-averaged outcome distribution is at most
+
+$$\tfrac52\, C(s^*) + 3 M \sum_i \sqrt{\ln |S_i| / T}$$
+
+for every profile $s^*$.
+
+Here the strategies of player $i$ are indexed by `Fin (n i)`, with $n_i = |S_i| \ge 1$, and Hedge
+is run on the costs $c_i(s) \in [-M, M]$, which equal the game's costs. The time-averaged outcome
+distribution is the average, over the rounds $t = 0, \dots, T - 1$, of the product of the players'
+mixed strategies in round $t$. A player with a single strategy, for whom the rate
+$\sqrt{\ln 1 / T}/M$ is $0$, may use any positive rate: its play is the same for every rate.
+
+Source's version: Roughgarden's Theorem 3.3 bounds the time-averaged cost of sequences of pure
+outcomes in which every player has vanishing regret, through inequality (25), and his Remark 3.4
+extends it to sequences of distributions on outcomes. Lecture 17 states the regret bound
+$2\sqrt{\ln n / T}$ for the multiplicative weights algorithm with the update
+$w(a)(1 - \varepsilon)^{c(a)}$ and $\varepsilon = \sqrt{\ln n / T} \le 1/2$, for costs in
+$[0, 1]$; the Hedge dynamics here use the update $w(a) e^{-\eta c(a)}$.
+
+Source: T. Roughgarden, *Intrinsic robustness of the price of anarchy*, Journal of the ACM 62(5)
+(2015), Article 32, Example 2.5 (p. 6), Theorem 3.3 with inequality (25) (p. 14) and Remark 3.4
+(p. 15), with the page numbers of the author's version of 14 July 2015 (the version read),
+<https://theory.stanford.edu/~tim/papers/robust.pdf>; T. Roughgarden, *CS364A: Algorithmic Game
+Theory*, Stanford University, Fall 2013, Lecture 17, §2.2 and the proof of Theorem 2.1 in §2.3
+(pp. 4–7), <https://theory.stanford.edu/~tim/f13/l/l17.pdf>. -/
+theorem expected_socialCost_le_of_affine {ι R : Type*} [Fintype ι] [DecidableEq ι] [Fintype R]
+    [DecidableEq R] {n : ι → ℕ} (hn : ∀ i, 0 < n i) (G : CongestionGame ι R fun i => Fin (n i))
+    {a b : R → ℝ} (ha : ∀ e, 0 ≤ a e) (hb : ∀ e, 0 ≤ b e)
+    (hdelay : ∀ e k, G.delay e k = a e * k + b e) {M : ℝ} (hM : 0 < M)
+    (c : ι → (∀ i, Fin (n i)) → Set.Icc (-M) M) (hc : ∀ i s, (c i s).val = G.cost i s)
+    {T : ℕ} (hT : 0 < T) (η : ι → Set.Ioi (0 : ℝ))
+    (hη : ∀ i, 2 ≤ n i → (η i : ℝ) = √(log (n i) / T) / M) (sStar : ∀ i, Fin (n i)) :
+    ∑ s, (𝔼 t : Fin T, productDist fun i => (gameDynamics hn c η t i).2.weights) s *
+        socialCost G.cost s ≤
+      5 / 2 * socialCost G.cost sStar + 3 * M * ∑ i, √(log (n i) / T) := by
+  have : NeZero T := ⟨hT.ne'⟩
+  have hTr : (0 : ℝ) < T := by exact_mod_cast hT
+  -- The costs are nonnegative.
+  have hcost0 : ∀ i s, 0 ≤ G.cost i s := fun i s => by
+    simp only [CongestionGame.cost, hdelay]
+    exact sum_nonneg fun e _ => add_nonneg (mul_nonneg (ha e) (Nat.cast_nonneg _)) (hb e)
+  have hc0 : ∀ j s, 0 ≤ (c j s).val := fun j s => (hc j s).symm ▸ hcost0 j s
+  have hcost : (fun j s => (c j s).val) = G.cost := funext fun j => funext fun s => hc j s
+  set σ : Fin T → ∀ i, Fin (n i) → ℝ := fun t => mix hn c η t with hσ
+  -- Each player's deviation gain under the averaged law is at most `2 M √(log nᵢ / T)`.
+  have hgap : ∀ i k, ∑ s, (𝔼 t, productDist (σ t)) s * G.cost i s ≤
+      ∑ s, (𝔼 t, productDist (σ t)) s * G.cost i (Function.update s i k) +
+        2 * M * √(log (n i) / T) := by
+    intro i k
+    have hid := expectedLoss_sub_cumulativeLoss_mixed (fun j s => (c j s).val) (σ := σ) i
+      (fun t => sum_mix hn c η t i) k
+    have hreg := gameRegret_le hn c η hc0 hM hT hη i k
+    have hlhs : expectedLoss (fun t => σ t i) (mixedLoss (fun j s => (c j s).val) σ i) -
+        cumulativeLoss (mixedLoss (fun j s => (c j s).val) σ i) k =
+          ∑ t : Fin T, ∑ b, mix hn c η t i b * lossVec hn c η i t b -
+            ∑ t : Fin T, lossVec hn c η i t k := rfl
+    rw [← hlhs, hid] at hreg
+    simp only [hc] at hreg
+    have hlog : 0 ≤ log (n i : ℝ) := log_nonneg (by exact_mod_cast hn i)
+    have key : ∑ s, (𝔼 t, productDist (σ t)) s * G.cost i s -
+        ∑ s, (𝔼 t, productDist (σ t)) s * G.cost i (Function.update s i k) ≤
+          2 * M * √(log (n i) / T) := by
+      rw [← sqrt_mul_div_self hTr hlog, mul_div_assoc', le_div_iff₀ hTr, mul_comm]
+      exact hreg
+    linarith
+  have hdist : IsDistribution (𝔼 t, productDist (σ t)) :=
+    isDistribution_expect_productDist (fun t => mix_nonneg hn c η t) fun t => sum_mix hn c η t
+  have hsm := MathlibExt.GameTheory.AffineCongestionGame.isSmooth_of_affine G ha hb hdelay
+  have := expected_socialCost_le_of_gaps hsm hdist (fun i => 2 * M * √(log (n i) / T)) hgap sStar
+  rw [← mul_sum] at this
+  change ∑ s, (𝔼 t, productDist (σ t)) s * socialCost G.cost s ≤ _
   linarith
 
 end Cslib.MachineLearning.Hedge
