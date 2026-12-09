@@ -29623,6 +29623,7 @@
   "WantedExt/Physics/ExponentialMagneticScreeningWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/FermiDiracOccupationWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
   "WantedExt/Physics/FeynmanPositiveFrequencyDeltaWanted": {"to": "Physics/quantum-field-theory", "title": "Quantum electrodynamics"},
+  "WantedExt/Physics/FiniteDifferenceBoxEnergiesWanted": {"to": "Physics/quantum-mechanics", "title": "Particle in a box and one-dimensional models"},
   "WantedExt/Physics/FiniteSquareWellWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/FloquetMonodromyWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
   "WantedExt/Physics/ForcedHarmonicOscillatorVacuumWanted": {"to": "Physics/quantum-mechanics", "title": "Harmonic oscillator eigenstates"},
