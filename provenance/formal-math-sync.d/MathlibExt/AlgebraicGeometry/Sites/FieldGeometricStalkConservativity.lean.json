@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicGeometry/Sites/FieldGeometricStalkConservativity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "018a76c53792412a227fe0beef206ce16c11e9f9ebdf9622590d49bce46421c5", "rationale": "The complete prescribed geometric-point cover detection, common-height stalk conservativity and original-coefficient lift reflection API is preserved with all original statements, maps, proofs, universes and legal credits. Atlas legal headers and expanded mathematical documentation adapt the real upstream MathlibExt body; the recorded original revision and digest are verified. The new faithful-stalk consequences reuse native joint faithfulness, without changing the original conservativity construction.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "1441e605a1df78fb1d1d6cbb44ef18e7eb9e726cf66e5d2c4871052b59cb1a86"}
+  ]
+}

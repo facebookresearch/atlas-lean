@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicGeometry/Sites/FieldFiniteGaloisStalkColimit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7b4d9ddfebaf7447a5230579ce12cfde6be0cdcf081c1d875a16c349b747d0ca", "rationale": "The general MathlibExt API gives final finite-Galois neighborhood indexing and the explicit geometric stalk filtered-colimit comparison. Atlas legal headers and expanded mathematical documentation retain every original statement, map, proof, declared universe and legal credit. Actual original source revision and body digest are verified and unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "dff05345ca3109bf5e9f305f2c1eca4ba42e1a30d6b3501f6761e0090250b37b"}
+  ]
+}

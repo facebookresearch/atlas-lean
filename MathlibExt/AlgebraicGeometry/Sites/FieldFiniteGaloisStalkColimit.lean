@@ -168,7 +168,7 @@ instance fieldFiniteGaloisSectionDiagram_hasColimit
     (fieldFiniteGaloisCommonNeighborhoodFunctor.{u, w} k Ω)
 
 /-- For a field k, prescribed separable closure Ω, and additive-group small-étale sheaf Q of
-height max(u,w), finality gives colim_{L⊆Ω finite Galois} Q(Spec L) ≅ Q_{arη}. The stalk is
+height max(u,w), finality gives colim_{L⊆Ω finite Galois} Q(Spec L) ≅ Q_{η̄}. The stalk is
 the common-height geometric stalk of Spec(Ω) → Spec(k), and the comparison uses the same
 section restrictions. -/
 def fieldFiniteGaloisStalkIso
@@ -198,7 +198,7 @@ theorem fieldFiniteGaloisStalkIso_ι_hom
       (Spec.algebraMap k Ω)).fiber).op ⋙ Q.obj) L
 
 /-- Let k be a field, Ω a prescribed separable closure, Q an additive-group small-étale sheaf of
-height max(u,w), and L a finite Galois subfield. The germ map Q(Spec L) → Q_{arη}, at the
+height max(u,w), and L a finite Galois subfield. The germ map Q(Spec L) → Q_{η̄}, at the
 lift Spec(Ω) → Spec(L), followed by the inverse finite Galois stalk isomorphism equals the
 section-stage inclusion into colim_L Q(Spec L). -/
 @[reassoc]
@@ -243,7 +243,7 @@ def fieldFiniteGaloisStalkColimit :
 
 /-- Let Ω be a prescribed separable closure of k, τ : Q → Q′ a small-étale additive-group sheaf
 map, and e_Q,e_Q′ the finite Galois section-colimit isomorphisms. Then
-colim(τ)≫e_Q′.hom=e_Q.hom≫τ_{arη}. This is an equality of additive-group maps from the
+colim(τ)≫e_Q′.hom=e_Q.hom≫τ_{η̄}. This is an equality of additive-group maps from the
 section colimit to the geometric stalk. -/
 theorem fieldFiniteGaloisStalkIso_naturality
     {Q Q' : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}} (τ : Q ⟶ Q') :
@@ -331,7 +331,7 @@ theorem fieldFiniteGaloisCommonNeighborhoodFunctor_map
 
 /-- For a field k, prescribed separable closure Ω, and small-étale additive-group sheaf Q of
 height max(u,w), the categorical stalk isomorphism gives an additive equivalence between the
-section colimit colim_L Q(Spec L) and the common geometric stalk Q_{arη}. -/
+section colimit colim_L Q(Spec L) and the common geometric stalk Q_{η̄}. -/
 def fieldFiniteGaloisStalkAddEquiv
     (Q : Sheaf (Spec (.of k)).smallEtaleTopology AddCommGrpCat.{max u w}) :
     (colimit (fieldFiniteGaloisSectionDiagram.{u, w} k Ω Q) :
