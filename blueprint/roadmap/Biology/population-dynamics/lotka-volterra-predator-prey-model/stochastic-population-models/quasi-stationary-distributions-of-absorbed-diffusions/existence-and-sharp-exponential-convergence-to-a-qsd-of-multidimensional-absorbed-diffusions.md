@@ -20,7 +20,11 @@ The rate is sharp: there is $f\in C_b(U)$ such that for a.e. $x\in U$ there is a
 
 $$\lim_{t\in K_{x,\varepsilon},\ t\to\infty}e^{(r_1+\varepsilon)t}\Big|\mathbb{E}^x\big[f(Z_t)\mid t<T_\Gamma\big]-\int_U f\,d\mu_1\Big|=\infty .$$
 
-Here $r_1$ is the spectral gap between the principal eigenvalue $\lambda_1$ and the rest of the spectrum of the associated Fokker–Planck operator in a weighted space, $\mu_1$ is given by its positive principal eigenfunction, and $\lambda_1$ is the extinction rate: $\mathbb{P}^{\mu_1}[t<T_\Gamma]=e^{-\lambda_1t}$.
+Here $\lambda_1>0$ is the extinction rate of $\mu_1$: $\mathbb{P}^{\mu_1}[t<T_\Gamma]=e^{-\lambda_1t}$ for all $t\ge0$.
+
+## Remarks
+
+The source's claims beyond the statement above. Hening, Qi, Shen and Yi (published version), Remark 1.1: "The QSD $\mu_1$ is essentially given by the positive eigenfunction associated with the principal eigenvalue $-\lambda_1<0$, and the associated extinction rate is just the absolute value of the principal eigenvalue $-\lambda_1$. The sharp exponential convergence rate $r_1$ is given by the spectral gap, between the principal eigenvalue and the rest of the spectrum."
 
 ## Expansion
 
@@ -28,4 +32,4 @@ The change of variables $x_i=\xi_i(z_i)=\int^{z_i}a_i^{-1/2}$ gives unit diffusi
 
 ## Sources
 
-- Alexandru Hening, Weiwei Qi, Zhongwei Shen and Yingfei Yi, "Quasi-stationary distributions of multi-dimensional diffusion processes", J. Dyn. Differ. Equ. 38 (2026) 377–435, Theorem A; preprint arXiv:2102.05785 (2021), Theorem A, Proposition 2.1 and Sections 3–5, <https://doi.org/10.48550/arXiv.2102.05785>.
+- Alexandru Hening, Weiwei Qi, Zhongwei Shen and Yingfei Yi, "Quasi-Stationary Distributions of Absorbed Singular Diffusion Processes in Higher Dimensions", J. Dyn. Differ. Equ. 38 (2026) 377–435, whose Theorem A implies the statement above (it gives the first conclusion in total variation, hence for each $f\in C_b(U)$, and also $\int_U e^{\beta V}\,d\mu_1<\infty$ for some $\beta>0$); preprint arXiv:2102.05785 (2021), Theorem A, Proposition 2.1 and Sections 3–5, <https://doi.org/10.48550/arXiv.2102.05785>.

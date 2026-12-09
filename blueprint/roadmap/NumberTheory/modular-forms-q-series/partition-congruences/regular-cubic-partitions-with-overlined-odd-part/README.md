@@ -7,7 +7,7 @@
 - [Four 2-dissections of quotients of Euler products](f3-f5-quotients-two-dissection.md)
 - [Congruences modulo 4 for regular cubic partitions with odd parts overlined](regular-cubic-overlined-count-mod-four.md)
 - [Congruences modulo 12 for 3-regular cubic partitions with odd parts overlined](regular-cubic-overlined-count-three-prim.md)
-- [Congruences modulo 18 and 12 for 3-regular cubic partitions with odd parts overlined](regular-cubic-overlined-count-three-mod.md)
+- [Congruences modulo 18 and 12 for the coefficients of $f_2 f_3^2 f_{12}/(f_1^2 f_4 f_6)$, as a statement](regular-cubic-overlined-count-three-mod.md)
 - [Congruences modulo 6 for 3-regular cubic partitions with odd parts overlined](regular-cubic-overlined-count-three-prim-2.md)
 - [Congruences modulo 4 for 4-regular cubic partitions with odd parts overlined](regular-cubic-overlined-count-four-prime.md)
 - [Congruences modulo 8, 56 and 24 for 4-regular cubic partitions with odd parts overlined](regular-cubic-overlined-count-four-mod-e.md)
