@@ -17,4 +17,4 @@
 - [Order of the distinguished cyclic subgroup](order-of-inl-diagonal.md)
 - [A common nonidentity power in every conjugate](diagonal-inf-conj-ne-bot.md)
 - [Podufalov's group does not separate cyclic subgroups](not-separates.md)
-- [A finite group without cyclic normal subgroups that does not separate cyclic subgroups](separates-cyclic-iff-no-cyclic-normal-re.md)
+- [Negation of Thompson's cyclic-subgroup separation criterion (Kourovka 8.73), as a statement](separates-cyclic-iff-no-cyclic-normal-re.md)

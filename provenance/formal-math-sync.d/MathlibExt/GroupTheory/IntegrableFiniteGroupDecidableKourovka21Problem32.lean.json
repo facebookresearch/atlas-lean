@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/IntegrableFiniteGroupDecidableKourovka21Problem32.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4481e961f30b58db97b86980de88098c714247715cf971a157c7933ecf27138f", "rationale": "Moved `IsIntegrableGroupTable`, `integrabilityDecidable` from WantedExt/GroupTheory/IntegrableFiniteGroupDecidableKourovka21Problem32Wanted.lean when `integrabilityDecidable_holds` was proved, preserving their names, definitions and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+    {"path": "MathlibExt/GroupTheory/IntegrableFiniteGroupDecidableKourovka21Problem32.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2f3180ac8204e32c6fc032c8367899c81bd86fb12d85b890289399f4e4821bfd", "rationale": "Moved `IsIntegrableGroupTable`, `integrabilityDecidable` from WantedExt/GroupTheory/IntegrableFiniteGroupDecidableKourovka21Problem32Wanted.lean when `integrabilityDecidable_holds` was proved, preserving their names, definitions and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
   ]
 }
