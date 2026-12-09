@@ -95,10 +95,10 @@ namespace Domains.Economics.MechanismDesign.RobustScreening
 
 /-! ### Screening problems -/
 
-/-- **Screening environment.** A screening environment on compact metric spaces `Θ` of types and
-`X` of allocations, with their Borel σ-algebras, is a utility function `u` that gives the agent's
-utility `u a θ` from the allocation `a` when his type is `θ`, and is Lipschitz in the pair
-`(a, θ)` for the maximum of the two distances (equivalently, for their sum).
+/-- **Screening environment.** A screening environment on compact metric spaces $\Theta$ of types
+and $X$ of allocations, with their Borel σ-algebras, is a utility function $u$ that gives the
+agent's utility $u(a,\theta)$ from the allocation $a$ when his type is $\theta$, and is Lipschitz in
+the pair $(a, \theta)$ for the maximum of the two distances (equivalently, for their sum).
 
 Source: G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica*
 85(2) (2017), 453–488 (the version read: the published version, on the author's page),
@@ -115,25 +115,26 @@ namespace ScreeningEnvironment
 variable {Θ X : Type*} [MetricSpace Θ] [CompactSpace Θ] [MeasurableSpace Θ] [BorelSpace Θ]
   [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X] (E : ScreeningEnvironment Θ X)
 
-/-- **Expected utility in a screening environment.** For a screening environment with utility `u`,
-a probability distribution `p` on the allocations and a type `θ`, the expected utility
-`Eu(p, θ) = ∫ u(a, θ) dp(a)` of the random allocation `p`.
+/-- **Expected utility in a screening environment.** For a screening environment with utility $u$,
+a probability distribution $p$ on the allocations and a type $\theta$, the expected utility
+$Eu(p, \theta) = \int u(a, \theta)\,dp(a)$ of the random allocation $p$.
 
 Source: G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica*
 85(2) (2017), 453–488 (the version read: the published version, on the author's page),
-Section 2.1, the extension `Eu` of the utility by expectation. -/
+Section 2.1, the extension $Eu$ of the utility by expectation. -/
 noncomputable def expectedUtility (p : ProbabilityMeasure X) (θ : Θ) : ℝ :=
   ∫ a, E.utility a θ ∂(p : Measure X)
 
-/-- **Mechanism of a screening environment.** For a screening environment with utility `u`, a pair
-`(x, t)` of an allocation rule `x`, which assigns to each type `θ` a probability distribution
-`x(θ)` on the allocations, and a payment rule `t`, which assigns to each type a real payment, is a
-mechanism when `t` is measurable and
+/-- **Mechanism of a screening environment.** For a screening environment with utility $u$, a pair
+$(x, t)$ of an allocation rule $x$, which assigns to each type $\theta$ a probability distribution
+$x(\theta)$ on the allocations, and a payment rule $t$, which assigns to each type a real payment,
+is a mechanism when $t$ is measurable and
 
-* (IC) `Eu(x(θ'), θ) - t(θ') ≤ Eu(x(θ), θ) - t(θ)` for all types `θ` and `θ'`;
-* (IR) `Eu(x(θ), θ) - t(θ) ≥ 0` for every type `θ`,
+* (IC) $Eu(x(\theta'), \theta) - t(\theta') \le Eu(x(\theta), \theta) - t(\theta)$ for all types
+  $\theta$ and $\theta'$;
+* (IR) $Eu(x(\theta), \theta) - t(\theta) \ge 0$ for every type $\theta$,
 
-where `Eu(p, θ) = ∫ u(a, θ) dp(a)` is the expected utility of a random allocation `p`.
+where $Eu(p, \theta) = \int u(a, \theta)\,dp(a)$ is the expected utility of a random allocation $p$.
 
 Source: G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica*
 85(2) (2017), 453–488 (the version read: the published version, on the author's page),
@@ -143,10 +144,10 @@ def IsMechanism (x : Θ → ProbabilityMeasure X) (t : Θ → ℝ) : Prop :=
     ∀ θ, 0 ≤ E.expectedUtility (x θ) θ - t θ
 
 /-- **Optimal revenue of a screening problem.** For a screening environment and a probability
-distribution `π` on the types, the optimal revenue `R*` is the supremum, over the mechanisms
-`(x, t)`, of the expected payment `∫ t dπ`; it is `0` when there is no mechanism.
+distribution $\pi$ on the types, the optimal revenue $R^\ast$ is the supremum, over the mechanisms
+$(x, t)$, of the expected payment $\int t\,d\pi$; it is $0$ when there is no mechanism.
 
-Source: introduced here, for the optimal profit `R^{*g}` of a screening problem of G. Carroll,
+Source: introduced here, for the optimal profit $R^{\ast g}$ of a screening problem of G. Carroll,
 "Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488
 (the version read: the published version, on the author's page), Sections 2.1 and 2.2, which is
 stated there as the maximum expected payment, a maximum whose existence it cites. -/
@@ -154,8 +155,8 @@ noncomputable def optimalRevenue (π : ProbabilityMeasure Θ) : ℝ :=
   sSup {r | ∃ x t, E.IsMechanism x t ∧ ∫ θ, t θ ∂(π : Measure Θ) = r}
 
 /-- **Optimal mechanism of a screening problem.** For a screening environment and a probability
-distribution `π` on the types, a mechanism `(x, t)` is optimal when `∫ t' dπ ≤ ∫ t dπ` for every
-mechanism `(x', t')`.
+distribution $\pi$ on the types, a mechanism $(x, t)$ is optimal when
+$\int t'\,d\pi \le \int t\,d\pi$ for every mechanism $(x', t')$.
 
 Source: G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica*
 85(2) (2017), 453–488 (the version read: the published version, on the author's page),
@@ -235,11 +236,11 @@ section Marginals
 
 variable {G : Type*} [Fintype G] {Θ : G → Type*} [∀ g, MeasurableSpace (Θ g)]
 
-/-- **Joint distributions with given marginals.** For probability distributions `π^g`, one on
-each of a family of measurable spaces `Θ^g`, the set `Π` of the probability distributions on
-`∏_g Θ^g`, with the product σ-algebra, whose marginal on each `Θ^g` is `π^g`.
+/-- **Joint distributions with given marginals.** For probability distributions $\pi^g$, one on
+each of a family of measurable spaces $\Theta^g$, the set $\Pi$ of the probability distributions on
+$\prod_g \Theta^g$, with the product σ-algebra, whose marginal on each $\Theta^g$ is $\pi^g$.
 
-Source: introduced here, for the set `Π` of G. Carroll, "Robustness and separation in
+Source: introduced here, for the set $\Pi$ of G. Carroll, "Robustness and separation in
 multidimensional screening", *Econometrica* 85(2) (2017), 453–488 (the version read: the
 published version, on the author's page), Section 2.2, which is stated there for the finitely
 many type spaces of a joint screening problem, compact metric spaces with their Borel
@@ -248,11 +249,11 @@ def marginalSet (π : (g : G) → ProbabilityMeasure (Θ g)) :
     Set (ProbabilityMeasure ((g : G) → Θ g)) :=
   {μ | ∀ g, (μ : Measure ((g : G) → Θ g)).map (fun θ => θ g) = (π g : Measure (Θ g))}
 
-/-- **Worst-case revenue in joint screening.** For probability distributions `π^g`, one on each of
-a family of measurable spaces `Θ^g`, and a payment rule `t` on `∏_g Θ^g`, the infimum of the
-expected payment `∫ t dπ` over the probability distributions `π` on `∏_g Θ^g` whose marginal on
-each `Θ^g` is `π^g`, with `∫ t dπ` read as `0` when `t` is not integrable for `π`; it is `0` when
-these expected payments are not bounded below.
+/-- **Worst-case revenue in joint screening.** For probability distributions $\pi^g$, one on each of
+a family of measurable spaces $\Theta^g$, and a payment rule $t$ on $\prod_g \Theta^g$, the infimum
+of the expected payment $\int t\,d\pi$ over the probability distributions $\pi$ on
+$\prod_g \Theta^g$ whose marginal on each $\Theta^g$ is $\pi^g$, with $\int t\,d\pi$ read as $0$
+when $t$ is not integrable for $\pi$; it is $0$ when these expected payments are not bounded below.
 
 Source: introduced here, for the objective (2.3) of the joint screening problem of G. Carroll,
 "Robustness and separation in multidimensional screening", *Econometrica* 85(2) (2017), 453–488
@@ -325,10 +326,10 @@ variable {G : Type*} [Fintype G] {Θ X : G → Type*} [∀ g, MetricSpace (Θ g)
   [∀ g, BorelSpace (X g)]
 
 /-- **Joint screening environment.** For finitely many screening environments, one for each
-component `g`, with type spaces `Θ^g`, allocation spaces `X^g` and utilities `u^g`, the joint
-environment has the types `θ = (θ^g)` in `∏_g Θ^g`, the allocations `a = (a^g)` in `∏_g X^g`,
-both with the maximum of the component distances, and the utility
-`u(a, θ) = ∑_g u^g(a^g, θ^g)`.
+component $g$, with type spaces $\Theta^g$, allocation spaces $X^g$ and utilities $u^g$, the joint
+environment has the types $\theta = (\theta^g)$ in $\prod_g \Theta^g$, the allocations $a = (a^g)$
+in $\prod_g X^g$, both with the maximum of the component distances, and the utility
+$u(a, \theta) = \sum_g u^g(a^g, \theta^g)$.
 
 Source: G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica*
 85(2) (2017), 453–488 (the version read: the published version, on the author's page),
@@ -353,16 +354,17 @@ noncomputable def jointExpectedUtility (E : ∀ g, ScreeningEnvironment (Θ g) (
     (p : (g : G) → ProbabilityMeasure (X g)) (θ : (g : G) → Θ g) : ℝ :=
   ∑ g, (E g).expectedUtility (p g) (θ g)
 
-/-- **Mechanism of the joint environment.** For finitely many screening environments with
-utilities `u^g`, a pair `(x, t)` of an allocation rule `x`, which assigns to each type
-`θ = (θ^g)` a family `x(θ) = (x^g(θ))` of probability distributions, `x^g(θ)` on the allocations
-of component `g`, and a payment rule `t`, which assigns to each type a real payment, is a
-mechanism of the joint environment when `t` is measurable and
+/-- **Mechanism of the joint environment.** For finitely many screening environments with utilities
+$u^g$, a pair $(x, t)$ of an allocation rule $x$, which assigns to each type $\theta = (\theta^g)$ a
+family $x(\theta) = (x^g(\theta))$ of probability distributions, $x^g(\theta)$ on the allocations of
+component $g$, and a payment rule $t$, which assigns to each type a real payment, is a mechanism of
+the joint environment when $t$ is measurable and
 
-* (IC) `Eu(x(θ'), θ) - t(θ') ≤ Eu(x(θ), θ) - t(θ)` for all types `θ` and `θ'`;
-* (IR) `Eu(x(θ), θ) - t(θ) ≥ 0` for every type `θ`,
+* (IC) $Eu(x(\theta'), \theta) - t(\theta') \le Eu(x(\theta), \theta) - t(\theta)$ for all types
+  $\theta$ and $\theta'$;
+* (IR) $Eu(x(\theta), \theta) - t(\theta) \ge 0$ for every type $\theta$,
 
-where `Eu(p, θ) = ∑_g ∫ u^g(a, θ^g) dp^g(a)`.
+where $Eu(p, \theta) = \sum_g \int u^g(a, \theta^g)\,dp^g(a)$.
 
 Source: G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica*
 85(2) (2017), 453–488 (the version read: the published version, on the author's page),
@@ -426,40 +428,42 @@ theorem expectedUtility_jointEnvironment (E : ∀ g, ScreeningEnvironment (Θ g)
 
 /-! ### Joint screening with known marginals -/
 
-/-- **Joint screening with known marginals.** Let `G` be a finite set of components and, for each
-component `g`, let `(Θ^g, X^g, u^g)` be a screening environment: compact metric spaces `Θ^g` of
-types and `X^g` of allocations, with their Borel σ-algebras, and a utility
-`u^g : X^g × Θ^g → ℝ` that is Lipschitz, with expected utility `Eu^g(p, θ) = ∫ u^g(a, θ) dp(a)`
-for a probability distribution `p` on `X^g`. A mechanism `(x^g, t^g)` of component `g` assigns to
-each type `θ` a probability distribution `x^g(θ)` on `X^g` and a payment `t^g(θ)`, with `t^g`
-measurable, (IC) `Eu^g(x^g(θ'), θ) - t^g(θ') ≤ Eu^g(x^g(θ), θ) - t^g(θ)` for all types `θ` and
-`θ'`, and (IR) `Eu^g(x^g(θ), θ) - t^g(θ) ≥ 0` for every type `θ`. A mechanism `(x, t)` of the
-joint environment assigns to each type `θ = (θ^g)` in `∏_g Θ^g` a family `x(θ)` of probability
-distributions, one on each `X^g`, and a payment `t(θ)`, with `t` measurable and (IC) and (IR) for
-the expected utility `∑_g Eu^g(x(θ)^g, θ^g)`. For each `g` let `π^g` be a probability
-distribution on `Θ^g`; let `Π` be the set of probability distributions on `∏_g Θ^g` whose marginal
-on each `Θ^g` is `π^g`, let `R^{*g}` be the supremum of the expected payment `∫ t dπ^g` over the
-mechanisms `(x, t)` of component `g`, and let `R* = ∑_g R^{*g}`. For a mechanism `(x^g, t^g)` of
-each component `g`, the separate-screening mechanism `(x*, t*)` has `x*(θ) = (x^g(θ^g))` and
-`t*(θ) = ∑_g t^g(θ^g)`. Then:
+/-- **Joint screening with known marginals.** Let $G$ be a finite set of components and, for each
+component $g$, let $(\Theta^g, X^g, u^g)$ be a screening environment: compact metric spaces
+$\Theta^g$ of types and $X^g$ of allocations, with their Borel σ-algebras, and a utility
+$u^g : X^g \times \Theta^g \to \mathbb{R}$ that is Lipschitz, with expected utility
+$Eu^g(p, \theta) = \int u^g(a, \theta)\,dp(a)$ for a probability distribution $p$ on $X^g$. A
+mechanism $(x^g, t^g)$ of component $g$ assigns to each type $\theta$ a probability distribution
+$x^g(\theta)$ on $X^g$ and a payment $t^g(\theta)$, with $t^g$ measurable, (IC)
+$Eu^g(x^g(\theta'), \theta) - t^g(\theta') \le Eu^g(x^g(\theta), \theta) - t^g(\theta)$ for all
+types $\theta$ and $\theta'$, and (IR) $Eu^g(x^g(\theta), \theta) - t^g(\theta) \ge 0$ for every
+type $\theta$. A mechanism $(x, t)$ of the joint environment assigns to each type
+$\theta = (\theta^g)$ in $\prod_g \Theta^g$ a family $x(\theta)$ of probability distributions, one
+on each $X^g$, and a payment $t(\theta)$, with $t$ measurable and (IC) and (IR) for the expected
+utility $\sum_g Eu^g(x(\theta)^g, \theta^g)$. For each $g$ let $\pi^g$ be a probability distribution
+on $\Theta^g$; let $\Pi$ be the set of probability distributions on $\prod_g \Theta^g$ whose
+marginal on each $\Theta^g$ is $\pi^g$, let $R^{\ast g}$ be the supremum of the expected payment
+$\int t\,d\pi^g$ over the mechanisms $(x, t)$ of component $g$, and let
+$R^\ast = \sum_g R^{\ast g}$. For a mechanism $(x^g, t^g)$ of each component $g$, the
+separate-screening mechanism $(x^\ast, t^\ast)$ has $x^\ast(\theta) = (x^g(\theta^g))$ and
+$t^\ast(\theta) = \sum_g t^g(\theta^g)$. Then:
 
-1. `(x*, t*)` is a mechanism of the joint environment;
-2. `∫ t* dπ = ∑_g ∫ t^g dπ^g` for every `π ∈ Π`, so that the worst-case expected payment
-   `inf_{π ∈ Π} ∫ t* dπ` is `∑_g ∫ t^g dπ^g`;
-3. if each `(x^g, t^g)` is optimal, with `∫ t dπ^g ≤ ∫ t^g dπ^g` for every mechanism `(x, t)` of
-   component `g`, then `∫ t* dπ = R*` for every `π ∈ Π`, and the worst-case expected payment is
-   `R*`.
+1. $(x^\ast, t^\ast)$ is a mechanism of the joint environment;
+2. $\int t^\ast\,d\pi = \sum_g \int t^g\,d\pi^g$ for every $\pi \in \Pi$, so that the worst-case
+   expected payment $\inf_{\pi \in \Pi} \int t^\ast\,d\pi$ is $\sum_g \int t^g\,d\pi^g$;
+3. if each $(x^g, t^g)$ is optimal, with $\int t\,d\pi^g \le \int t^g\,d\pi^g$ for every mechanism
+   $(x, t)$ of component $g$, then $\int t^\ast\,d\pi = R^\ast$ for every $\pi \in \Pi$, and the
+   worst-case expected payment is $R^\ast$.
 
-Source's version: the source takes each `(x^g, t^g)` to be an optimal mechanism, whose existence
-it cites, and `R^{*g}` to be the maximum expected payment; parts 1 and 2 hold here for any
-mechanisms of the components, and `R^{*g}` is the supremum, with which, as the source remarks in
-Section 2.1, its Theorem 2.1 remains valid. The worst-case
-expected payments in parts 2 and 3 follow from the equalities for every `π ∈ Π`, as `Π` contains
-the product of the `π^g`.
+Source's version: the source takes each $(x^g, t^g)$ to be an optimal mechanism, whose existence it
+cites, and $R^{\ast g}$ to be the maximum expected payment; parts 1 and 2 hold here for any
+mechanisms of the components, and $R^{\ast g}$ is the supremum, with which, as the source remarks in
+Section 2.1, its Theorem 2.1 remains valid. The worst-case expected payments in parts 2 and 3 follow
+from the equalities for every $\pi \in \Pi$, as $\Pi$ contains the product of the $\pi^g$.
 
-Source: G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica*
-85(2) (2017), 453–488 (the version read: the published version, on the author's page),
-Section 2.2, the separate-screening mechanism and the equality `E_π[t*(θ)] = R*` before
+Source: G. Carroll, "Robustness and separation in multidimensional screening", *Econometrica* 85(2)
+(2017), 453–488 (the version read: the published version, on the author's page), Section 2.2, the
+separate-screening mechanism and the equality $\mathbb{E}_\pi[t^\ast(\theta)] = R^\ast$ before
 Theorem 2.1. -/
 theorem isJointMechanism_separate_and_integral_separatePayment_eq
     (E : ∀ g, ScreeningEnvironment (Θ g) (X g)) (π : (g : G) → ProbabilityMeasure (Θ g))
