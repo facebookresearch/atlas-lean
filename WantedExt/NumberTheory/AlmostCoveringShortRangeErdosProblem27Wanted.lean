@@ -29,7 +29,8 @@ namespace MathlibExt.NumberTheory.AlmostCoveringShortRangeErdosProblem27Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #27, https://www.erdosproblems.com/27 (status
-DISPROVED). UnsolvedMath record UM-30006688 (`EP-27`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30006688 (`EP-27`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A system is a finite set `S` of distinct moduli with one residue `a n` for each `n ∈ S`. When all
 moduli are positive, the uncovered set is periodic modulo `∏_{n ∈ S} n`, so its density is its

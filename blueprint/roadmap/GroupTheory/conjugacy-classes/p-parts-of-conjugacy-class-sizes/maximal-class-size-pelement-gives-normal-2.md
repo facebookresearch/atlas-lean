@@ -1,4 +1,4 @@
-# A maximal p-part of a class size does not force a normal p-complement
+# Negation of Gorshkov's problem on maximal $p$-parts of class sizes, as a statement
 
 For a prime $p$, the
 $p$-part of a positive integer $m$ is the largest power of $p$ dividing $m$. There exist a finite
@@ -15,4 +15,4 @@ normal $2$-complement.
 
 ## Sources
 
-- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.27 (I. B. Gorshkov); resolution: B. Sambale, letter of 16 February 2022, recorded in the Kourovka Notebook (21st issue), Problem 20.27: "No, not necessarily, a counterexample is given by SmallGroup(192,945)", https://arxiv.org/abs/1401.0300v49.
+- E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.27 (I. B. Gorshkov); B. Sambale, letter of 16 February 2022, recorded in the Kourovka Notebook (21st issue, arXiv:1401.0300v49), Problem 20.27: "No, not necessarily, a counterexample is given by SmallGroup(192,945)", https://arxiv.org/abs/1401.0300v49.
