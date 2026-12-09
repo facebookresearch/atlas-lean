@@ -197717,6 +197717,7 @@
 "WantedExt.Economics.ShallowLakeWanted.ShallowLakeModel": "721abe46f0bd475a",
 "WantedExt.Economics.ShallowLakeWanted.shallowLakeModel": "5bdeca4ddd811f39",
 "WantedExt.Economics.StochasticOLGRecursiveEquilibriumWanted.IsRecursiveEquilibrium": "1e064aea6119240c",
+"WantedExt.Economics.TaskBasedEconomy.taskBasedEconomyWithDissipationShocks": "d8fcd42d183ba0cc",
 "WantedExt.Economics.TwoRiskBernoulliIndividualModel.twoRiskBernoulliIndividualModel": "5794bb521c74b3ba",
 "WantedExt.Economics.VariableInputOutputMultiplierWanted.variableInputOutputMultiplier": "5df254e92d1be996",
 "WantedExt.Economics.economy_with_collateralized_securities": "1fa597ff1acdd37b",
