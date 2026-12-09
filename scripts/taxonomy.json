@@ -18505,6 +18505,7 @@
   "MathlibExt/Data/Set/Triplewise": {"to": "Geometry/discrete-geometry", "title": "Convex and general position of point sets"},
   "MathlibExt/Data/Sym/Containing": {"to": "Combinatorics/elementary-enumeration", "title": "Symmetric words containing a fixed multiset"},
   "MathlibExt/Data/Sym/SortedTuple": {"to": "Combinatorics/elementary-enumeration", "title": "Symmetric powers as nondecreasing finite tuples"},
+  "MathlibExt/Dynamics/ComputationalMechanics": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Self-organized criticality and multiscale emergence", "folder": "self-organized-criticality-and-emergence"},
   "MathlibExt/Dynamics/CurtisHedlundLyndon": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Curtis–Hedlund–Lyndon theorem"},
   "MathlibExt/Dynamics/DelayEquilibriumStability": {"to": "Dynamics/smooth-dynamics", "title": "Stability of equilibria"},
   "MathlibExt/Dynamics/DelayedDifferenceEquation": {"to": "Dynamics/smooth-dynamics", "title": "Stability for delayed difference equations"},
