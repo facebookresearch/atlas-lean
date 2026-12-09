@@ -17,13 +17,15 @@ A Wilf–Zeilberger pair $(F, G)$ is the normalized first-order special case $I 
 
 ## Depends on
 
-- [Hypergeometric term and term similarity](../gosper-petkovsek-summation/hypergeometric-term.md)
+- [Hypergeometric term over a field](../gosper-petkovsek-summation/hypergeometric-term-over-a-field.md)
+- [Similar hypergeometric terms](../gosper-petkovsek-summation/similar-hypergeometric-terms.md)
 - [Linear difference operator with polynomial coefficients](../gosper-petkovsek-summation/linear-difference-operator.md)
 - [Wilf–Zeilberger pair and rational certificate](wilf-zeilberger-pair.md)
 
 ## Proof depends on
 
-- [Hypergeometric term and term similarity](../gosper-petkovsek-summation/hypergeometric-term.md)
+- [Hypergeometric term over a field](../gosper-petkovsek-summation/hypergeometric-term-over-a-field.md)
+- [Similar hypergeometric terms](../gosper-petkovsek-summation/similar-hypergeometric-terms.md)
 - [Linear difference operator with polynomial coefficients](../gosper-petkovsek-summation/linear-difference-operator.md)
 - [Wilf–Zeilberger pair and rational certificate](wilf-zeilberger-pair.md)
 
