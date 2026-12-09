@@ -10,7 +10,7 @@ module
 
 public import Domains.Economics.ProductionNetworkDegreeBounds
 import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic.NormNum
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
