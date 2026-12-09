@@ -16,11 +16,10 @@ public import CSLibExt.ComputerScience.UninterpretedPrograms
 # Uninterpreted programs, verification, and coherence
 
 Coherence of executions and programs over the model of
-`CSLibExt.Computability.UninterpretedPrograms`. `UninterpretedPrograms.Feasible`,
-`UninterpretedPrograms.Correct` and `UninterpretedPrograms.NoFeasibleExecution` are defined in
-`CSLibExt.ComputerScience.UninterpretedPrograms`, and
-`UninterpretedPrograms.verificationProblem_falsePostcondition` is proved there. The definitions
-follow Mathur, Madhusudan and Viswanathan, arXiv:1811.00192v4, §§2–3.
+`CSLibExt.Computability.UninterpretedPrograms`. Feasibility and correctness are defined in
+`CSLibExt.ComputerScience.UninterpretedPrograms`, and the reduction of verification to the false
+postcondition is proved there. The definitions follow Mathur, Madhusudan and Viswanathan,
+arXiv:1811.00192v4, §§2–3.
 -/
 
 @[expose] public section
