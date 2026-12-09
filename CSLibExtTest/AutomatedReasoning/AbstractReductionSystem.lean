@@ -8,13 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Logic.AbstractReductionSystem
+import CSLibExt.AutomatedReasoning.AbstractReductionSystem
 
 /-!
 # Tests for abstract reduction systems
 
-`MathlibExtTest.Logic.AbstractReductionSystem.down` reduces natural numbers to smaller
-numbers; `MathlibExtTest.Logic.AbstractReductionSystem.up` reduces them to larger numbers.
+`CSLibExtTest.AutomatedReasoning.AbstractReductionSystem.down` reduces natural numbers to
+smaller numbers; `CSLibExtTest.AutomatedReasoning.AbstractReductionSystem.up` reduces them to
+larger numbers.
 The examples apply
 `MathlibExt.Logic.AbstractReductionSystemWanted.abstract_reduction_system_characterizations`
 to exact steps, both directions of symmetric closure, equivalence closure and its
@@ -26,7 +27,7 @@ minimality, reducibility, normal forms, termination and normalization.
   https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf.
 -/
 
-namespace MathlibExtTest.Logic.AbstractReductionSystem
+namespace CSLibExtTest.AutomatedReasoning.AbstractReductionSystem
 
 open Relation MathlibExt.Logic.AbstractReductionSystemWanted
 
@@ -105,4 +106,4 @@ example : ¬ Terminating up ∧ ¬ Normalizing up := by
     obtain ⟨c, _, hc⟩ := hnormalize.mp h 0
     exact (hnorm c).mp hc ((hred c).mpr ⟨c + 1, Nat.lt_succ_self c⟩)
 
-end MathlibExtTest.Logic.AbstractReductionSystem
+end CSLibExtTest.AutomatedReasoning.AbstractReductionSystem
