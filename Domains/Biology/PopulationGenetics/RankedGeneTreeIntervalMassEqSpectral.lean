@@ -43,145 +43,13 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent
 open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent
 open Finset
 
-/-- The mapped merger pair has two elements. -/
-private theorem mapPair_card_aux {k : ℕ} (p : LineagePair k) :
-    (p.1.map Fin.valEmbedding).card = 2 := by
-  rw [Finset.card_map, p.2]
-
-/-- The minimum of a two-element set of naturals is the minimum of its elements. -/
-private theorem pairMin_getD_eq_aux (x y : ℕ) :
-    ({x, y} : Finset ℕ).min.getD 0 = min x y := by
-  rw [Finset.min_insert, Finset.min_singleton, ← WithTop.coe_min]
-  rfl
-
-/-- The maximum of a two-element set of naturals is the maximum of its elements. -/
-private theorem pairMax_getD_eq_aux (x y : ℕ) :
-    ({x, y} : Finset ℕ).max.getD 0 = max x y := by
-  rw [Finset.max_insert, Finset.max_singleton, ← WithBot.coe_max]
-  rfl
-
-/-- The minimum of a two-element set lies in the set. -/
-private theorem pairMin_getD_mem_aux (s : Finset ℕ) (hs : s.card = 2) :
-    s.min.getD 0 ∈ s := by
-  obtain ⟨x, y, _, rfl⟩ := Finset.card_eq_two.mp hs
-  rw [pairMin_getD_eq_aux]
-  rcases le_total x y with h | h
-  · rw [min_eq_left h]
-    exact Finset.mem_insert_self x {y}
-  · rw [min_eq_right h]
-    exact Finset.mem_insert_of_mem (Finset.mem_singleton_self y)
-
-/-- The maximum of a two-element set lies in the set. -/
-private theorem pairMax_getD_mem_aux (s : Finset ℕ) (hs : s.card = 2) :
-    s.max.getD 0 ∈ s := by
-  obtain ⟨x, y, _, rfl⟩ := Finset.card_eq_two.mp hs
-  rw [pairMax_getD_eq_aux]
-  rcases le_total x y with h | h
-  · rw [max_eq_right h]
-    exact Finset.mem_insert_of_mem (Finset.mem_singleton_self y)
-  · rw [max_eq_left h]
-    exact Finset.mem_insert_self x {y}
-
-/-- The minimum of a two-element set is below its maximum. -/
-private theorem pairMin_lt_pairMax_aux (s : Finset ℕ) (hs : s.card = 2) :
-    s.min.getD 0 < s.max.getD 0 := by
-  obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hs
-  rw [pairMin_getD_eq_aux, pairMax_getD_eq_aux]
-  rcases lt_or_gt_of_ne hxy with h | h
-  · rw [min_eq_left (le_of_lt h), max_eq_right (le_of_lt h)]
-    exact h
-  · rw [min_eq_right (le_of_lt h), max_eq_left (le_of_lt h)]
-    exact h
-
-/-- Mapped pair elements are below the lineage count. -/
-private theorem mapPair_mem_lt_aux {k : ℕ} (p : LineagePair k) (a : ℕ)
-    (ha : a ∈ p.1.map Fin.valEmbedding) : a < k := by
-  obtain ⟨j, _, rfl⟩ := Finset.mem_map.mp ha
-  exact j.isLt
-
-/-- Before any merger, the blocks are the singleton leaves. -/
-private theorem blocksAfter_zero_aux {n : ℕ} (h : RankedHistory n) :
-    blocksAfter h 0 = (List.finRange n).map fun j => ({j} : Finset (Fin n)) := by
-  simp [blocksAfter]
-
-/-- One merger step merges the two blocks at the pair's positions. -/
-private theorem blocksAfter_step_aux {n : ℕ} (h : RankedHistory n) (t : ℕ)
-    (ht : t < n - 1) :
-    blocksAfter h (t + 1) = mergeBlocks (blocksAfter h t)
-      (((h ⟨t, ht⟩).1.map Fin.valEmbedding).min.getD 0)
-      (((h ⟨t, ht⟩).1.map Fin.valEmbedding).max.getD 0) := by
-  have hstep : blocksAfter h (t + 1) =
-      let s : Finset ℕ := (h ⟨t, ht⟩).1.map Fin.valEmbedding
-      mergeBlocks (blocksAfter h t) (s.min.getD 0) (s.max.getD 0) := by
-    unfold blocksAfter
-    have htake : (List.finRange (n - 1)).take (t + 1) =
-        (List.finRange (n - 1)).take t ++ [⟨t, ht⟩] := by
-      rw [List.take_add_one]
-      have hlen : (List.finRange (n - 1)).length = n - 1 := List.length_finRange
-      have hmem : t < (List.finRange (n - 1)).length := by omega
-      rw [List.getElem?_eq_getElem hmem]
-      have hget : (List.finRange (n - 1))[t] = (⟨t, ht⟩ : Fin (n - 1)) := by
-        rw [List.getElem_finRange]
-        ext
-        simp
-      rw [hget]
-      simp
-    rw [htake, List.foldl_append]
-    simp
-  exact hstep
-
-/-- Merging two blocks shortens the block list by one. -/
-private theorem length_mergeBlocks_aux {n : ℕ} (bs : List (Finset (Fin n))) (a b : ℕ)
-    (hb : b < bs.length) : (mergeBlocks bs a b).length = bs.length - 1 := by
-  unfold mergeBlocks
-  rw [List.length_eraseIdx, List.length_set]
-  simp [hb]
-
-/-- After `t` mergers, `n - t` blocks remain. -/
-private theorem length_blocksAfter_aux {n : ℕ} (h : RankedHistory n) (t : ℕ)
-    (ht : t ≤ n - 1) : (blocksAfter h t).length = n - t := by
-  induction t with
-  | zero =>
-    rw [blocksAfter_zero_aux, List.length_map, List.length_finRange, Nat.sub_zero]
-  | succ t ih =>
-    have ht' : t ≤ n - 1 := by omega
-    have hlt : t < n - 1 := by omega
-    rw [blocksAfter_step_aux h t hlt]
-    have hcard : ((h ⟨t, hlt⟩).1.map Fin.valEmbedding).card = 2 :=
-      mapPair_card_aux (h ⟨t, hlt⟩)
-    have hb : ((h ⟨t, hlt⟩).1.map Fin.valEmbedding).max.getD 0 <
-        (blocksAfter h t).length := by
-      rw [ih ht']
-      have hmem := pairMax_getD_mem_aux _ hcard
-      have hlt' := mapPair_mem_lt_aux (h ⟨t, hlt⟩) _ hmem
-      simpa using hlt'
-    rw [length_mergeBlocks_aux _ _ _ hb, ih ht']
-    omega
-
-/-- The merger positions are valid distinct indices into the block list. -/
-private theorem merge_idx {n : ℕ} (h : RankedHistory n) {t : ℕ} (hlt : t < n - 1) :
-    ((h ⟨t, hlt⟩).1.map Fin.valEmbedding).min.getD 0 < (blocksAfter h t).length ∧
-    ((h ⟨t, hlt⟩).1.map Fin.valEmbedding).max.getD 0 < (blocksAfter h t).length ∧
-    ((h ⟨t, hlt⟩).1.map Fin.valEmbedding).min.getD 0 ≠
-      ((h ⟨t, hlt⟩).1.map Fin.valEmbedding).max.getD 0 := by
-  have hcard := mapPair_card_aux (h ⟨t, hlt⟩)
-  rw [length_blocksAfter_aux h t hlt.le]
-  refine ⟨?_, ?_, ne_of_lt (pairMin_lt_pairMax_aux _ hcard)⟩
-  · simpa using mapPair_mem_lt_aux (h ⟨t, hlt⟩) _ (pairMin_getD_mem_aux _ hcard)
-  · simpa using mapPair_mem_lt_aux (h ⟨t, hlt⟩) _ (pairMax_getD_mem_aux _ hcard)
-
-/-- The ancestral partition at step `t` is the block list viewed as a set. -/
-private theorem partitionsOf_getD_aux {n : ℕ} (h : RankedHistory n) {t : ℕ}
-    (ht : t < n) : (partitionsOf h).getD t ∅ = (blocksAfter h t).toFinset := by
-  simp [partitionsOf, blocksOf, ht]
-
 /-- Every block persists into a block of the next partition: it is either unchanged
 or one side of the merged pair. -/
 private theorem coarse_step {n : ℕ} (h : RankedHistory n) {t : ℕ} (ht : t + 1 < n)
     (B : Finset (Fin n)) (hB : B ∈ blocksAfter h t) :
     ∃ B' ∈ blocksAfter h (t + 1), B ⊆ B' := by
   obtain ⟨X, -, Y, -, -, heq⟩ := partitionsOf_getD_succ h ht
-  rw [partitionsOf_getD_aux h (by omega : t < n), partitionsOf_getD_aux h ht] at heq
+  rw [partitionsOf_getD h (by omega : t < n), partitionsOf_getD h ht] at heq
   have hBt : B ∈ (blocksAfter h t).toFinset := List.mem_toFinset.mpr hB
   by_cases hBX : B = X
   · refine ⟨X ∪ Y, List.mem_toFinset.mp ?_,
@@ -237,8 +105,8 @@ private theorem fits_mono {n : ℕ} (P : List (Finset (Fin n))) (G : RankedHisto
 private theorem step_eq {n : ℕ} (G : RankedHistory n) {t : ℕ} (hlt : t < n - 1) :
     ∃ a b : ℕ, a < (blocksAfter G t).length ∧ b < (blocksAfter G t).length ∧
       a ≠ b ∧ blocksAfter G (t + 1) = mergeBlocks (blocksAfter G t) a b := by
-  obtain ⟨ha, hb, hab⟩ := merge_idx G hlt
-  exact ⟨_, _, ha, hb, hab, blocksAfter_step_aux G t hlt⟩
+  obtain ⟨ha, hb, hab⟩ := merge_indices G hlt
+  exact ⟨_, _, ha, hb, hab, blocksAfter_step G t hlt⟩
 
 /-- Counting a predicate through removal of one entry. -/
 private theorem countP_eraseIdx_aux {α : Type*} (p : α → Bool) (l : List α) (b : ℕ)
