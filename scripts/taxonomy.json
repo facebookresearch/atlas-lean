@@ -2516,6 +2516,7 @@
   "WantedExt/Logic/FiniteSolutionSetRichnessWanted": {"to": "Logic/proof-theory", "title": "Automatability of Proof Systems"},
   "WantedExt/Logic/FuzzyDescriptionLogicWanted": {"to": "Logic/modal-logic", "title": "Description logics"},
   "WantedExt/Logic/GraphMatricesNormBoundsWanted": {"to": "Logic/proof-theory", "title": "Sum-of-Squares Lower Bounds and Pseudocalibration"},
+  "WantedExt/Logic/GuardedFragmentWanted": {"to": "Logic/first-order-logic", "title": "Undecidable fragments of first-order logic"},
   "WantedExt/Logic/HakenPigeonholeWanted": {"to": "Logic/propositional-logic", "title": "Propositional proof complexity"},
   "WantedExt/Logic/HerbrandModelsWanted": {"to": "Logic/first-order-logic", "title": "Automated deduction"},
   "WantedExt/Logic/HeytingArithmeticWanted": {"to": "Logic/proof-theory", "title": "Heyting arithmetic"},
