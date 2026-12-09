@@ -1,6 +1,6 @@
 # Persistence stability and filtrations
 
-Geometric filtrations and stability theorems for one-parameter persistent homology: the nerve theorem, persistent nerve lemma, ambient Čech and higher-dimensional alpha filtrations, the isometry theorem, sublevel-set, Gromov–Hausdorff, and Wasserstein stability, and a worked unit-square capstone.
+Geometric filtrations and stability theorems for one-parameter persistent homology: the nerve theorem, persistent nerve lemma, ambient Čech and higher-dimensional alpha filtrations, the isometry theorem, sublevel-set, Gromov–Hausdorff, and Wasserstein stability.
 
 - [Ambient Čech complex of a point set in Euclidean space](ambient-cech-complex.md)
 - [Nerve theorem for good covers](nerve-theorem.md)
@@ -13,7 +13,6 @@ Geometric filtrations and stability theorems for one-parameter persistent homolo
 - [Gromov–Hausdorff bottleneck stability of Vietoris–Rips and Čech persistence](gromov-hausdorff-bottleneck-stability.md)
 - [Wasserstein stability of persistence diagrams](total-persistence-and-wasserstein-stability.md)
 - [Vietoris–Rips bottleneck stability under bounded vertex perturbations](rips-bottleneck-stability-vertex-perturbation.md)
-- [Worked capstone: unit square Vietoris–Rips persistence and stability](unit-square-vietoris-rips-capstone.md)
 
 ## Related topics
 

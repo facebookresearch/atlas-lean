@@ -6,7 +6,7 @@ Let $P \subset \mathbb{R}^d$ ($d \ge 1$) be a nonempty subset (typically finite)
 
 $$\bigcap_{p \in \sigma} \bar{B}_{\mathbb{R}^d}(p, r) \ne \emptyset$$
 
-in $\mathbb{R}^d$ (equivalently, the smallest enclosing Euclidean ball of $\sigma$ in $\mathbb{R}^d$ has radius at most $r$). As $r$ increases, $\{\check{C}^{\mathrm{amb}}_r(P)\}_{r \ge 0}$ forms a nested filtration. In contrast to the intrinsic [Čech complex](../simplicial-complexes-from-point-clouds/cech-complex.md) (which requires a witness point inside $P$ itself), the ambient Čech complex captures the homotopy type of the Euclidean offset $\bigcup_{p \in P} \bar{B}_{\mathbb{R}^d}(p, r)$ (for example, two points at distance $R$ share an ambient Čech edge at radius $r = R/2$, whereas an intrinsic Čech edge appears only at $r = R$).
+in $\mathbb{R}^d$ (equivalently, the smallest enclosing Euclidean ball of $\sigma$ in $\mathbb{R}^d$ has radius at most $r$). As $r$ increases, $\{\check{C}^{\mathrm{amb}}_r(P)\}_{r \ge 0}$ forms a nested filtration. In contrast to the intrinsic [Čech complex](../simplicial-complexes-from-point-clouds/cech-complex.md) (which requires a witness point inside $P$ itself), for finite $P$ the ambient Čech complex captures the homotopy type of the Euclidean offset $\bigcup_{p \in P} \bar{B}_{\mathbb{R}^d}(p, r)$ (for example, two points at distance $R$ share an ambient Čech edge at radius $r = R/2$, whereas an intrinsic Čech edge appears only at $r = R$).
 
 ## Depends on
 
