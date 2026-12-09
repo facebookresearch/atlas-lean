@@ -12,6 +12,7 @@ public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Data.Finset.Card
+public import Domains.Biology.DeviationRegressionModel
 
 @[expose] public section
 
@@ -73,63 +74,5 @@ Its ANOVA is `groupANOVALoss n Y (groupPhenotypeMean n Y)`. -/
 noncomputable def leveneDeviation (n : Fin 3 → ℕ) (Y : (i : Fin 3) → Fin (n i) → ℝ)
     (i : Fin 3) (j : Fin (n i)) : ℝ :=
   absoluteDeviation n Y (groupPhenotypeMean n Y) i j
-
-/-- The pure-interaction phenotype `Y = μ + γ X₁ X₂ + ε`, with no main effects, where
-`X₁ ∈ {0, 1, 2}` is the minor-allele count, `X₂` the interaction partner and `ε` additive
-noise. -/
-def interactionPhenotype {Ω : Type*} (μ γ : ℝ) (X₁ : Ω → Fin 3)
-    (X₂ ε : Ω → ℝ) (ω : Ω) : ℝ :=
-  μ + γ * (X₁ ω).val * X₂ ω + ε ω
-
-/-- A variance QTL has two positive-probability genotype groups with different
-conditional phenotype variances. This criterion mentions no interaction partner. -/
-def IsVarianceQTL {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (X₁ : Ω → Fin 3) (Y : Ω → ℝ) : Prop :=
-  ∃ x x' : Fin 3,
-    0 < P (X₁ ⁻¹' {x}) ∧ 0 < P (X₁ ⁻¹' {x'}) ∧
-      variance Y (P[|X₁ ⁻¹' {x}]) ≠ variance Y (P[|X₁ ⁻¹' {x'}])
-
-/-- For `Y = μ + γ X₁ X₂ + ε` under a probability measure, with `X₁` measurable, the conditional
-mean in genotype group `x` is `μ + γ m x` and its conditional variance is `γ² v₂ x² + v`, where
-`m` and `v₂` are the mean and variance of `X₂` and `v` is the variance of `ε`.
-The partner and noise are square-integrable and measurable, the noise is centered,
-and the partner-noise pair is independent of genotype, with partner and noise independent.
-Conditioning is restricted to positive-probability genotype groups.
-
-A nonzero interaction and positive partner variance produce a variance QTL when two
-supported genotype counts have different squares. When `m = 0`, every supported group
-has mean `μ`, so the variance effect persists without a marginal mean effect.
-The variance-QTL criterion can nominate a locus without specifying the partner; this is
-the rationale for screening before targeted interaction tests rather than an exhaustive
-partner search. This statement does not assert a multiple-testing or power guarantee.
-
-DRM is defined by `IsDRMFit` and `drmNull`; Brown–Forsythe applies genotype ANOVA to the
-same median-centered deviations, while Levene centers at `groupPhenotypeMean`.
-The reported simulation robustness and BMI/FTO findings are empirical context.
-
-Source: A. R. Marderstein, E. R. Davenport, S. Kulm et al., "Leveraging phenotypic
-variability to identify genetic interactions in human phenotypes", American Journal of
-Human Genetics (2021), Material and Methods ("Description and implementation of variance
-tests") and Results, Figures 1–2, https://doi.org/10.1016/j.ajhg.2020.11.016. -/
-public theorem_wanted interaction_conditional_moments
-    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    (X₁ : Ω → Fin 3) (X₂ ε : Ω → ℝ) (μ γ m v₂ v : ℝ)
-    (hX₁ : Measurable X₁) (hX₂ : Measurable X₂) (hε : Measurable ε)
-    (hX₂L2 : MemLp X₂ 2 P) (hεL2 : MemLp ε 2 P)
-    (hpair : IndepFun (fun ω => (X₂ ω, ε ω)) X₁ P)
-    (hnoise : IndepFun X₂ ε P)
-    (hmean : ∫ ω, X₂ ω ∂P = m) (hcentered : ∫ ω, ε ω ∂P = 0)
-    (hpartnerVariance : variance X₂ P = v₂) (hnoiseVariance : variance ε P = v) :
-    (∀ x : Fin 3, 0 < P (X₁ ⁻¹' {x}) →
-      (∫ ω, interactionPhenotype μ γ X₁ X₂ ε ω ∂(P[|X₁ ⁻¹' {x}])) =
-          μ + γ * m * (x.val : ℝ) ∧
-        variance (interactionPhenotype μ γ X₁ X₂ ε) (P[|X₁ ⁻¹' {x}]) =
-          γ ^ 2 * v₂ * (x.val : ℝ) ^ 2 + v) ∧
-    (γ ≠ 0 → 0 < v₂ →
-      (∃ x x' : Fin 3, 0 < P (X₁ ⁻¹' {x}) ∧ 0 < P (X₁ ⁻¹' {x'}) ∧
-        (x.val : ℝ) ^ 2 ≠ (x'.val : ℝ) ^ 2) →
-      IsVarianceQTL P X₁ (interactionPhenotype μ γ X₁ X₂ ε)) ∧
-    (m = 0 → ∀ x : Fin 3, 0 < P (X₁ ⁻¹' {x}) →
-      (∫ ω, interactionPhenotype μ γ X₁ X₂ ε ω ∂(P[|X₁ ⁻¹' {x}])) = μ)
 
 end WantedExt.Biology.DeviationRegressionModelWanted
