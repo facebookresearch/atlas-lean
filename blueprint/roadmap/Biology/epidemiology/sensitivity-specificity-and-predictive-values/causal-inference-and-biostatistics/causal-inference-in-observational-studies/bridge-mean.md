@@ -1,3 +1,4 @@
 # Bridge Mean
 
-The observed proximal mediation functional, integrated over the joint law of `(W,X)`.
+For each `x`, integrate `h₀ w x` against the conditional law of `W` given `X = x`, then
+integrate the result against the law of `X`.

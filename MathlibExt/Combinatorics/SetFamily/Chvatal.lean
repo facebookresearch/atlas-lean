@@ -306,6 +306,11 @@ contains a nonempty set, there is a point $x \in X$ such that every intersecting
 $G \subseteq F$ (one in which any two distinct members meet) has at most as many members as the star
 $\{A \in F : x \in A\}$, that is, `conjecture`.
 
+As of 7 December 2026, the Lean statement `conjecture_holds` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
 The erdosproblems database (`data/problems.yaml` at commit 3c68f896, 5 December 2026) lists Erdős
 Problem 701, which erdosproblems.com/701 calls "A problem of Chvátal [Ch74]", with the status
 "falsifiable (Lean)" (informal status last updated 26 October 2026; formal status 29 November 2026);

@@ -42,16 +42,17 @@ noncomputable def CompleteWithinStrata {Ω 𝒰 𝒵 𝒞 : Type*}
     meanGiven (condDistrib id C μ c) Z (g ∘ U) =ᵐ[condDistrib id C μ c] 0 →
     g ∘ U =ᵐ[condDistrib id C μ c] 0
 
-/-- The observed proximal mediation functional, integrated over the joint law of `(W,X)`. -/
+/-- For each `x`, integrate `h₀ w x` against the conditional law of `W` given `X = x`, then
+integrate the result against the law of `X`. -/
 noncomputable def bridgeMean {Ω 𝒲 𝒳 : Type*}
     [MeasurableSpace Ω] [MeasurableSpace 𝒲] [StandardBorelSpace 𝒲] [Nonempty 𝒲]
     [MeasurableSpace 𝒳] (μ : Measure Ω) [IsFiniteMeasure μ]
     (W : Ω → 𝒲) (X : Ω → 𝒳) (h₀ : 𝒲 → 𝒳 → ℝ) : ℝ :=
   ∫ x, (∫ w, h₀ w x ∂condDistrib W X μ x) ∂μ.map X
 
-/-- **Proximal mediation formula for general mediator support.**
-Let `false` and `true` denote exposure levels 0 and 1, and let `𝒮` be the mediator's
-nonempty standard Borel support, allowing discrete or continuous mediators. Under consistency,
+/-- **Proximal mediation formula for a discrete mediator.**
+Let `false` and `true` denote exposure levels 0 and 1, and let the mediator take
+values in a nonempty countable space `𝒮` with measurable singletons. Under consistency,
 positivity, latent exchangeability, cross-world independence, the four proxy independences,
 and completeness, observed bridges `h₁(w,m,x)` and `h₀(w,x)` also solve the latent equations
 with `Z` replaced by `U`. Consequently `E[Y(1,M(0))] = ∫∫ h₀(w,x) dF(w|x) dF(x)`, with
@@ -59,11 +60,12 @@ the displayed natural direct and indirect effect refinements. These substitute t
 cross-world mean into the effect definitions; identification of the two own-world means is
 separate, as noted in Section 2.1 of the source.
 
-Mediator positivity is expressed by almost-sure mutual absolute continuity of the conditional
-mediator law given `(A,U,X)` and a sigma-finite reference measure `ν`, equivalently a conditional
-density positive `ν`-almost everywhere on `𝒮`. Joint measurability of `(m,ω) ↦ Ypot a m ω`
+Mediator positivity says that, almost surely, the conditional mediator law given `(A,U,X)`
+gives every mediator value positive mass. The source states the outcome assumptions for each
+fixed mediator value `m`; for a discrete mediator these suffice. Joint measurability of
+`(m,ω) ↦ Ypot a m ω`
 for each exposure level makes the cross-world outcome compositions measurable. All other value
-spaces may also be non-atomic standard Borel spaces. Completeness is imposed within fixed
+spaces may be non-atomic standard Borel spaces. Completeness is imposed within fixed
 `(M,X)` strata in arm 1 and fixed `X` strata in arm 0, as explained in the source's supplement,
 rather than pooled over strata. Measurability, square-integrability of the bridge-equation
 variables, and integrability of the target means make explicit the function class and finite
@@ -83,8 +85,8 @@ public theorem_wanted proximal_mediation_formula
     [MeasurableSpace 𝒵] [StandardBorelSpace 𝒵]
     [MeasurableSpace 𝒲] [StandardBorelSpace 𝒲] [Nonempty 𝒲]
     [MeasurableSpace 𝒮] [StandardBorelSpace 𝒮] [Nonempty 𝒮]
+    [Countable 𝒮] [MeasurableSingletonClass 𝒮]
     (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (ν : Measure 𝒮) [SigmaFinite ν]
     (X : Ω → 𝒳) (U : Ω → 𝒰) (Z : Ω → 𝒵) (A : Ω → Bool)
     (M : Ω → 𝒮) (W : Ω → 𝒲) (Y : Ω → ℝ)
     (Mpot : Bool → Ω → 𝒮) (Ypot : Bool → 𝒮 → Ω → ℝ)
@@ -102,9 +104,8 @@ public theorem_wanted proximal_mediation_formula
     (hTargetInt : ∀ a a', Integrable (fun ω => Ypot a (Mpot a' ω) ω) μ)
     (hConsistencyM : ∀ a, ∀ᵐ ω ∂μ, A ω = a → Mpot a ω = M ω)
     (hConsistencyY : ∀ a, ∀ᵐ ω ∂μ, ∀ m, A ω = a → M ω = m → Ypot a m ω = Y ω)
-    (hMediatorPos : ∀ᵐ ω ∂μ,
-      condDistrib M (fun ω => (A ω, U ω, X ω)) μ (A ω, U ω, X ω) ≪ ν ∧
-      ν ≪ condDistrib M (fun ω => (A ω, U ω, X ω)) μ (A ω, U ω, X ω))
+    (hMediatorPos : ∀ᵐ ω ∂μ, ∀ m : 𝒮,
+      0 < condDistrib M (fun ω => (A ω, U ω, X ω)) μ (A ω, U ω, X ω) {m})
     (hExposurePos : ∀ᵐ ω ∂μ,
       0 < condDistrib A (fun ω => (U ω, X ω)) μ (U ω, X ω) {true} ∧
       condDistrib A (fun ω => (U ω, X ω)) μ (U ω, X ω) {true} < 1)
