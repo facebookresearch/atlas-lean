@@ -22,4 +22,4 @@ The remaining proof ingredient is Fatou closedness of $C_0$: under NFLVR, if $f_
 ## Sources
 
 - J. Teichmann, [*Mathematical Finance*](https://metaphor.ethz.ch/x/2019/hs/401-4889-00L/src/lecturenotesMF20180108.pdf), Chapter 1, Definition 5.1 and Theorem 5.7.
-- Yu. M. Kabanov, “On the FTAP of Kreps–Delbaen–Schachermayer,” *Statistics and Control of Stochastic Processes* (1997), 191–203, [Theorem 1.2 and §3](https://ykabanov.perso.math.cnrs.fr/pdf/61%28WSDISTR%29.pdf) (the semimartingale example and the Fatou-closedness step).
+- C. Cuchiero and J. Teichmann, “A convergence result for the Emery topology and a variant of the proof of the fundamental theorem of asset pricing,” *Finance and Stochastics* 19(4), 743–761. See [arXiv:1406.5414](https://arxiv.org/abs/1406.5414), version 2 (July 2014), end of §2 (Kabanov’s Theorem 1.2) and §3(i) (the equivalence between weak-star closedness of $C$ and Fatou closedness of $C_0$).
