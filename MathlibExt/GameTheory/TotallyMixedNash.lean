@@ -30,7 +30,8 @@ We use the existing simplex profiles and negate costs to use the payoff-maximizi
 ## References
 
 * Ruchira S. Datta, *Universality of Nash Equilibria*, Mathematics of Operations Research
-  28(3) (2003), 424–432, §2, the positivity condition accompanying equation (1).
+  28(3) (2003), 424–432; numbering of arXiv:math/0301001 (the version read), §2, the positivity
+  condition accompanying equation (1).
 -/
 
 @[expose] public section
