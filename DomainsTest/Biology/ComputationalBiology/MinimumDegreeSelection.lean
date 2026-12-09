@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.MinimumDegreeSelection
+import Domains.Biology.ComputationalBiology.MinimumDegreeSelection
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -20,43 +20,43 @@ no-leaf counts and level optima of concrete one-level histories before checking 
 
 ## Main results
 
-`DomainsTest.Biology.MinimumDegreeSelection.network`,
-`DomainsTest.Biology.MinimumDegreeSelection.component`,
-`DomainsTest.Biology.MinimumDegreeSelection.vertex`,
-`DomainsTest.Biology.MinimumDegreeSelection.graph`,
-`DomainsTest.Biology.MinimumDegreeSelection.double`,
-`DomainsTest.Biology.MinimumDegreeSelection.residual`,
-`DomainsTest.Biology.MinimumDegreeSelection.vertex_val`,
-`DomainsTest.Biology.MinimumDegreeSelection.graph_adj`,
-`DomainsTest.Biology.MinimumDegreeSelection.graph_neighbors`,
-`DomainsTest.Biology.MinimumDegreeSelection.double_eq`,
-`DomainsTest.Biology.MinimumDegreeSelection.residual_neighbors`,
-`DomainsTest.Biology.MinimumDegreeSelection.graph_degree`,
-`DomainsTest.Biology.MinimumDegreeSelection.residual_degree`,
-`DomainsTest.Biology.MinimumDegreeSelection.pathRound`,
-`DomainsTest.Biology.MinimumDegreeSelection.path_steps`,
-`DomainsTest.Biology.MinimumDegreeSelection.component_bounds`,
-`DomainsTest.Biology.MinimumDegreeSelection.directed_steps`,
-`DomainsTest.Biology.MinimumDegreeSelection.bidirected_steps`,
-`DomainsTest.Biology.MinimumDegreeSelection.two_merges`,
-`DomainsTest.Biology.MinimumDegreeSelection.path_component_bound`,
-`DomainsTest.Biology.MinimumDegreeSelection.path_noLeaf`,
-`DomainsTest.Biology.MinimumDegreeSelection.path_matching_lower`,
-`DomainsTest.Biology.MinimumDegreeSelection.network_adj`,
-`DomainsTest.Biology.MinimumDegreeSelection.network_neighbors`,
-`DomainsTest.Biology.MinimumDegreeSelection.network_double`,
-`DomainsTest.Biology.MinimumDegreeSelection.network_residual_neighbors`,
-`DomainsTest.Biology.MinimumDegreeSelection.network_degree`,
-`DomainsTest.Biology.MinimumDegreeSelection.network_residual_degree`,
-`DomainsTest.Biology.MinimumDegreeSelection.networkRound`,
-`DomainsTest.Biology.MinimumDegreeSelection.network_merges`,
-`DomainsTest.Biology.MinimumDegreeSelection.network_noLeaf`,
-`DomainsTest.Biology.MinimumDegreeSelection.network_matching`,
-`DomainsTest.Biology.MinimumDegreeSelection.pathHistory`,
-`DomainsTest.Biology.MinimumDegreeSelection.path_history_counts`,
-`DomainsTest.Biology.MinimumDegreeSelection.path_history_bounds`,
-`DomainsTest.Biology.MinimumDegreeSelection.directed_history_bounds`,
-`DomainsTest.Biology.MinimumDegreeSelection.bidirected_history_bounds`.
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.network`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.component`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.vertex`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.graph`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.double`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.residual`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.vertex_val`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.graph_adj`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.graph_neighbors`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.double_eq`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.residual_neighbors`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.graph_degree`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.residual_degree`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.pathRound`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.path_steps`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.component_bounds`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.directed_steps`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.bidirected_steps`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.two_merges`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.path_component_bound`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.path_noLeaf`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.path_matching_lower`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.network_adj`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.network_neighbors`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.network_double`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.network_residual_neighbors`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.network_degree`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.network_residual_degree`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.networkRound`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.network_merges`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.network_noLeaf`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.network_matching`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.pathHistory`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.path_history_counts`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.path_history_bounds`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.directed_history_bounds`,
+`DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection.bidirected_history_bounds`.
 provide the networks, component vertices, adjacency and degree calculations, complete rounds,
 and checks described above. All declarations are private.
 
@@ -70,7 +70,7 @@ PMCID PMC3402922.
 open SimpleGraph Cslib.Combinatorics.MinimumDegree MathlibExt.Combinatorics.Matching
 open WantedExt.Biology.MinimumDegreeSelectionWanted
 
-namespace DomainsTest.Biology.MinimumDegreeSelection
+namespace DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection
 
 private def network (both : Bool) (a b : Fin 4) : Prop :=
   a.val + 1 = b.val ∨ both = true ∧ b.val + 1 = a.val
@@ -374,4 +374,4 @@ private theorem directed_history_bounds : 2 ≤ 2 ∧ 2 ≤ min 4 2 := by
 private theorem bidirected_history_bounds : 2 ≤ 4 ∧ 2 ≤ min 4 4 := by
   exact path_history_bounds true
 
-end DomainsTest.Biology.MinimumDegreeSelection
+end DomainsTest.Biology.ComputationalBiology.MinimumDegreeSelection
