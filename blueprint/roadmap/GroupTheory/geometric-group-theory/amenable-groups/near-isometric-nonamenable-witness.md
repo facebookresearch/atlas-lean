@@ -4,7 +4,7 @@ This is the statement that for every nonamenable discrete group $G$ and real $\v
 
 Monod and Ozawa (2010) write that "J. Dixmier asked in 1950 whether every non-amenable group admits uniformly bounded representations that cannot be unitarised", and provide such representations "upon passing to extensions by abelian groups". A proof has been claimed in an OpenAI preprint, "Unitarizability implies amenability for discrete groups" (23 September 2026), which claims, for every nonamenable discrete group and every $\varepsilon>0$, a representation of uniform norm at most $1+\varepsilon$ that is not similar to a unitary one, on a separable Hilbert space when the group is countable.
 
-This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 ## Sources
 

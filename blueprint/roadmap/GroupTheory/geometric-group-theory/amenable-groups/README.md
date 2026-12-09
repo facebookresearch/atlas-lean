@@ -16,7 +16,7 @@
 - [Virtually solvable groups admit left-invariant means](virtually-solvable-groups-admit-invariant-means.md)
 - [Admitting a left-invariant mean is a quasi-isometry invariant](quasi-isometry-invariance-of-amenability.md)
 
-- [Amenability and unitarizability of arbitrary discrete groups](amenable-iff-all-bounded-representations-unitarizable.md)
+- [Amenability and unitarizability of arbitrary discrete groups, as a statement](amenable-iff-all-bounded-representations-unitarizable.md)
 - [A separable 101-bounded representation of a countable nonamenable group, as a statement](countable-nonamenable-separable-representation.md)
 - [Near-isometric nonunitarizable representations of nonamenable groups, as a statement](near-isometric-nonamenable-witness.md)
 - [Kourovka Problem 8.7 (finitely presented non-amenable groups without free subgroups)](finitely-presented-nonamenable-no-free-s.md)

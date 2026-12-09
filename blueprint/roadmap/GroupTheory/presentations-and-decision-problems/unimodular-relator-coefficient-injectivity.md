@@ -4,7 +4,7 @@ Let $A$ be any group and $w\in A*\mathbb Z$. Its exponent sum is the image of $w
 
 The preprint cited below presents this as the unimodular case of the Kervaire–Laudenbach conjecture. Klyachko (2005) writes that the statement "no nonabelian simple group can be obtained from a nonsimple group by adding one generator and one relator" is "equivalent to the Kervaire–Laudenbach conjecture" and "becomes true under the additional assumption that the initial nonsimple group is either finite or torsion-free". A proof of the statement here has been claimed in an OpenAI preprint, "The Kervaire theorem for groups" (24 September 2026, Theorem 1.1).
 
-This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda), all of which accepted it.
 
 The same preprint deduces from it the Kervaire conjecture (Corollary 1.2); as that preprint records, Kawauchi has published a proposed resolution of the Kervaire conjecture by other methods.
 
