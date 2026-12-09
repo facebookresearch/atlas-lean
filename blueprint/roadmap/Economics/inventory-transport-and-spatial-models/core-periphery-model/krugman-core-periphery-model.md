@@ -1,10 +1,10 @@
 # Krugman's core–periphery model
 
-Two regions $j = 1, 2$ have two sectors. Sector $A$ produces a homogeneous good with constant returns under perfect competition, using unskilled workers only, and its output is freely traded; it is the numeraire. Sector $M$ produces Dixit–Stiglitz differentiated varieties under increasing returns and monopolistic competition, using skilled workers only. Shipping $M$ goods across regions has iceberg cost $T > 1$. Each region has $L_U/2$ immobile unskilled workers; the $L$ skilled workers are mobile, with a share $\lambda$ in region $1$.
+Fix $0<\mu<1$, $\sigma>1$, an iceberg trade factor $T>1$ and a migration speed $\gamma>0$. This is a two-region reduced-form model. For a skilled-worker share $\lambda\in[0,1]$ in region 1, the regional skilled populations are $(\mu\lambda,\mu(1-\lambda))$ and the unskilled populations are $(L_U/2,L_U/2)$.
 
-- **Preferences.** $U = C_A^{1-\mu}C_M^{\mu}$ with $C_M = \bigl[\int_0^{n^w}c(i)^{1-1/\sigma}di\bigr]^{1/(1-1/\sigma)}$, $0 < \mu < 1 < \sigma$, where $n^w$ is the mass of varieties.
-- **Technology.** An $M$ firm producing $x$ has cost $w[F + rx]$ in skilled labor, with wage $w$. Units are normalized so that $r = 1 - 1/\sigma$, $F = \mu/\sigma$, one unit of unskilled labor produces one unit of $A$ (so the unskilled wage is $1$), and $L_U/L = (1 - \mu)/\mu$ with $L = \mu$.
-- **Instantaneous equilibrium.** For given $\lambda$, all markets clear and trade is balanced. With mark-up pricing, free entry and full employment ($n^w = 1$), the incomes $Y_j$, price indices $G_j$ and skilled wages $w_j$ solve
+- **Preferences.** For $C_A,C_M\ge0$, utility is $C_A^{1-\mu}C_M^\mu$. Write $\rho=1-1/\sigma$. For $n\ge0$ and a profile $c$ nonnegative on $[0,n]$ with $c^\rho$ Lebesgue-integrable there, composite consumption is $(\int_0^n c(i)^\rho\,di)^{1/\rho}$. All powers are real. Integrability is a formal domain convention: the interval integral uses $(0,n]$, which differs from $[0,n]$ only by a null endpoint.
+- **Technology.** Skilled and unskilled labour are $L=\mu$ and $L_U=1-\mu$, so $L_U/L=(1-\mu)/\mu$. Agricultural output equals labour input $l$ for $l\ge0$; both regional wages and both prices for agriculture are one, and its trade factor is one. For $w>0$ and $x\ge0$, manufacturing costs $w(F+rx)$ in numeraire units, with $F=\mu/\sigma$ and $r=1-1/\sigma$. The normalized mass of varieties is $n^w=1$.
+- **Instantaneous equilibrium.** At a share $\lambda\in[0,1]$, a tuple of incomes $Y_1,Y_2$, price indices $G_1,G_2$ and skilled wages $w_1,w_2$ is an instantaneous equilibrium if and only if both indices and both wages are positive and all six equations below hold. This specifies the equations; it neither selects a solution nor derives the equations from firms’ decisions.
 
     $$Y_1 = \mu\lambda w_1 + \tfrac{1-\mu}{2}, \qquad Y_2 = \mu(1 - \lambda)w_2 + \tfrac{1-\mu}{2},$$
 
@@ -12,15 +12,7 @@ Two regions $j = 1, 2$ have two sectors. Sector $A$ produces a homogeneous good 
 
     $$w_1^{\sigma} = Y_1G_1^{\sigma-1} + T^{1-\sigma}Y_2G_2^{\sigma-1}, \qquad w_2^{\sigma} = T^{1-\sigma}Y_1G_1^{\sigma-1} + Y_2G_2^{\sigma-1}.$$
 
-- **Long-run equilibrium.** The real skilled wage is $v_j = w_jG_j^{-\mu}$, and skilled workers migrate according to $\dot\lambda = \gamma\lambda(1 - \lambda)(v_1 - v_2)$ with $\gamma > 0$. A long-run equilibrium (steady state) is an instantaneous equilibrium with $\dot\lambda = 0$: either a core–periphery outcome $\lambda \in \{0, 1\}$ or an interior one with $v_1 = v_2$. $\mathcal L_0$ denotes the set of $\lambda \in [0, 1]$ at which an instantaneous equilibrium has $v_1 = v_2$.
-
-## Depends on
-
-No page: the statement is self-contained.
-
-## Proof depends on
-
-No page: a definition has no proof.
+- **Long-run equilibrium.** For $w,G>0$ the real skilled wage is $v=wG^{-\mu}$. At an instantaneous equilibrium the migration rate is $\dot\lambda=\gamma\lambda(1-\lambda)(v_1-v_2)$. A steady state is exactly an instantaneous equilibrium with zero migration. The set $\mathcal L_0$ consists of those $\lambda\in[0,1]$ for which there exists an instantaneous equilibrium with $v_1=v_2$.
 
 ## Sources
 

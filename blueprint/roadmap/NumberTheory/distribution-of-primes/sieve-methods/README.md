@@ -13,3 +13,4 @@ Selberg, Brun and large sieves, almost primes, parity problem, counting integers
 - [Sieving shifted primes and the parity problem](sieving-shifted-primes-and-the-parity-problem/README.md)
 - [Jacobsthal bounds](jacobsthal-bounds/README.md)
 - [Sifting by sets with bounded reciprocal sum](sifting-by-sets-with-bounded-reciprocal-sum/README.md)
+- [Sieve theory and prime gaps](sieve-theory-and-prime-gaps/README.md)

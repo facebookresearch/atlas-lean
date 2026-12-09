@@ -21,12 +21,12 @@ In particular, a smooth complex $k$-form $\alpha = \sum_{p+q=k} \alpha^{p,q}$ is
 ## Depends on
 
 - [Kähler identities](kahler-identities.md)
-- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
+- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
 
 ## Proof depends on
 
 - [Kähler identities](kahler-identities.md)
-- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
+- [Riemannian Hodge star, codifferential, and Hodge Laplacian](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/riemannian-hodge-star-and-codifferential.md)
 
 ## Sources
 

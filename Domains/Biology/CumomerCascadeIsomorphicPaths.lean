@@ -36,7 +36,6 @@ domain and each pool; these facts are recorded by the private helpers
 `WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.copyNode_mono`,
 `WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.mem_copyNode_of_mem`,
 `WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.copyNode_injective`,
-`WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.carried_subset`,
 `WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.node_subset_domain`,
 `WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.node_subset_pool` and
 `WantedExt.Biology.CumomerCascadeIsomorphicPathsWanted.mem_stepEdges`.
@@ -48,7 +47,9 @@ domain and each pool; these facts are recorded by the private helpers
   the carried fragment; for `1 ≤ k ≤ s` there are `s.choose k` of them, `2 ^ s - 1` in
   total across positive levels and none on levels above `s`; through pairwise distinct
   pools the copies are pairwise node-disjoint paths, and with the last pool equal to
-  the first they are closed node-disjoint cycles.
+  the first, the other pools `P i` for `i < l` pairwise distinct and every carried
+  position returning to its own place (`∀ x ∈ S, copyNode f {x} l = {x}`), they are
+  closed node-disjoint cycles.
 
 Source: M. Weitzel, W. Wiechert, K. Nöh, "The topology of metabolic isotope labeling
 networks", BMC Bioinformatics 8 (2007), 315, https://doi.org/10.1186/1471-2105-8-315,
@@ -152,15 +153,6 @@ private theorem copyNode_injective {α : Type*} (f : ℕ → α ↪ α) (i : ℕ
     intro S T h
     have h' : (copyNode f S n).map (f n) = (copyNode f T n).map (f n) := h
     exact ih (Finset.map_injective (f n) h')
-
-/-- The carried fragment lies in the first pool. -/
-private theorem carried_subset {α : Type*} [DecidableEq α] {P D : ℕ → Finset α}
-    {f : ℕ → α ↪ α} {l : ℕ} {S : Finset α} (hS : S = carriedFragment P D f l) :
-    S ⊆ P 0 := by
-  intro x hx
-  rw [hS] at hx
-  simp only [carriedFragment, Finset.mem_filter] at hx
-  exact hx.1
 
 /-- Label sets inside the carried fragment transport into every step's transported
 domain. -/
@@ -301,7 +293,7 @@ public theorem isomorphic_paths_on_weight_levels {α : Type*} [DecidableEq α]
     · intro hTmem
       obtain ⟨hTS, hTcard⟩ := Finset.mem_powersetCard.mp hTmem
       refine ⟨Finset.mem_powersetCard.mpr ⟨?_, hTcard⟩, ?_, ?_⟩
-      · exact hTS.trans (carried_subset hS)
+      · exact hTS.trans (hS ▸ Finset.filter_subset _ _)
       · intro i hi
         exact hnodes k hk T hTmem i (by omega)
       · intro i hi
@@ -330,7 +322,7 @@ public theorem isomorphic_paths_on_weight_levels {α : Type*} [DecidableEq α]
         have hkpos : 0 < T.card := Nat.pos_of_ne_zero hcard0
         have hTmem : T ∈ S.powersetCard T.card :=
           Finset.mem_powersetCard.mpr ⟨hTS, rfl⟩
-        refine ⟨hTS.trans (carried_subset hS), hne, ?_, ?_⟩
+        refine ⟨hTS.trans (hS ▸ Finset.filter_subset _ _), hne, ?_, ?_⟩
         · intro i hi
           exact hnodes T.card hkpos T hTmem i (by omega)
         · intro i hi
