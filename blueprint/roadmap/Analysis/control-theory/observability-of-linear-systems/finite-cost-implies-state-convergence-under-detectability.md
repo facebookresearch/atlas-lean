@@ -14,7 +14,9 @@ Discrete time throughout.
 - **Part 1.** Write $x(k) = M^k x(0) + \sum_{j < k} M^{k-1-j} v(j)$ and take $c \ge 1$, $0 \le \rho < 1$ with $\|M^i\| \le c\rho^i$. The first term tends to $0$. For the convolution, split the sum at $j = k/2$. The early terms are at most $c \sup_j \|v(j)\| \sum_{i \ge (k-1)/2} \rho^i \to 0$, and the late terms are at most $\frac{c}{1 - \rho} \sup_{j \ge k/2} \|v(j)\| \to 0$.
 - **Part 2.** The summable cost gives $C x(k) \to 0$ and, because $R \succ 0$, $u(k) \to 0$. Rewrite the dynamics as $x(k+1) = (A + LC) x(k) - L\, C x(k) + B u(k)$, a convergent system with forcing $-LCx(k) + Bu(k) \to 0$, and apply part 1.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Exponential stability of linear difference equations](../../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): powers of a convergent matrix decay geometrically
 
