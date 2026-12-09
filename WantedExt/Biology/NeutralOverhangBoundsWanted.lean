@@ -21,8 +21,8 @@ open WantedExt.Biology.GeometricIntergapLengthsWanted
 
 /-- `neutralDistance X ω = intergapLength X 0 ω + 1`: the number of sites from
 site `0` up to and including the first indel. On paths with no indel its value is
-`1`, since `intergapLength` defaults to `0`; these paths have probability zero
-under the hypotheses of `neutral_overhang_bounds`. -/
+`1`, since `intergapLength` defaults to `0`; `geometric_intergap_lengths` states that
+such paths have probability zero under its hypotheses. -/
 noncomputable def neutralDistance {Ω : Type*} (X : ℕ → Ω → Bool) (ω : Ω) : ℝ :=
   (intergapLength X 0 ω : ℝ) + 1
 
@@ -60,7 +60,7 @@ boundary-free large-region idealization of `T ≫ K` is expressed by coverage
 identity for a finite random region. These give `L = K / (1 - q)`,
 `q * T = N * (L - K)` and exactly `K` neutral sites per segment on average.
 
-General clustering uses the source's effective boundary-sharing idealization:
+General clustering is modelled as
 one full neutral waiting distance plus a measurable retained part of the other,
 lying between zero and that other distance. The retained part may be random and
 correlated with the waiting distances. Its mean overhang lies between `K` and
