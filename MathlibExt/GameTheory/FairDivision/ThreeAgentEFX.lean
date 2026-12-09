@@ -61,7 +61,7 @@ allocation: no agent values another agent's bundle without any one of its goods 
 * **Non-degeneracy** (`exists_perturbation`): add `ε 2 ^ e(g)` to the values of the goods, for an
   enumeration `e` of them (`weight`) and `ε` small against the smallest gap between two distinct
   values of an agent (`exists_gap`). This makes the instance non-degenerate
-  (`worth_weight_injective`) and keeps every strict inequality, so an EFX allocation of the new
+  (`sumv_weight_injective`) and keeps every strict inequality, so an EFX allocation of the new
   instance is EFX for the original one (`exists_isEFXAllocation`).
 
 Public helper: `exists_isEFX_fin_three`. The other declarations are private.
