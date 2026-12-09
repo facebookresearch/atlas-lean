@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.ChainTerminationFragmentLengths
+public import Domains.Biology.Biochemistry.ChainTerminationFragmentLengths
 
 /-!
 # Tests for chain-termination fragment lengths
@@ -17,12 +17,13 @@ A two-base primer precedes four sequenced bases, containing each DNA base. The e
 `WantedExt.Biology.ChainTerminationFragmentLengthsWanted.fragment_lengths_determine_template`
 to check the product count, ladder contents, indexed lengths, terminal labels, deoxy prefixes,
 and failed extension with both sugar kinds.
-`DomainsTest.Biology.ChainTerminationFragmentLengths.terminal_labels` checks all four labels.
+`DomainsTest.Biology.Biochemistry.ChainTerminationFragmentLengths.terminal_labels` checks all four
+labels.
 -/
 
 public section
 
-namespace DomainsTest.Biology.ChainTerminationFragmentLengths
+namespace DomainsTest.Biology.Biochemistry.ChainTerminationFragmentLengths
 
 open Domains.Biology.ComputationalBiology.ArrayDNASynthesis (Base)
 open WantedExt.Biology.ChainTerminationFragmentLengthsWanted
@@ -84,4 +85,4 @@ example : Extendable (primerNts template 2) = true ∧
 
 example : chainTerminationProducts template 6 = ∅ := by decide
 
-end DomainsTest.Biology.ChainTerminationFragmentLengths
+end DomainsTest.Biology.Biochemistry.ChainTerminationFragmentLengths
