@@ -16,7 +16,7 @@ $$
 
 A single argument of $Z$ is used in every slot. The empty product space is a singleton with mass one. Write $\mathcal Y(N)$ for the maximum of $Y(N,A)$ over $A\subseteq[N]$ with no positive integer square difference. Two further fixed parameters are $\tau=\beta\gamma/(1000(d+1))$ and $\sigma_0=\gamma\tau/4$.
 
-For a finite family $J$ of such primes and $n\ge1$, write $Y_J(n,A)=Z_J(L_{\{0,\ldots,n-1\},J,\lfloor n^\beta\rfloor}\mathbf1_A)$ for $A\subseteq\{0,\ldots,n-1\}$.
+For $n\ge1$ and any finite family $J$ of primes $p$ for which $\mu_p$ and $\varepsilon_p$ are fixed above, write $Y_J(n,A)=Z_J(L_{\{0,\ldots,n-1\},J,\lfloor n^\beta\rfloor}\mathbf1_A)$ for $A\subseteq\{0,\ldots,n-1\}$.
 
 This step follows the argument of a 2026 unrefereed preprint.
 
