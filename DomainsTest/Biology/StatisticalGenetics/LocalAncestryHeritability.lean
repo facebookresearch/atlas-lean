@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.LocalAncestryHeritability
+public import Domains.Biology.StatisticalGenetics.LocalAncestryHeritability
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -15,14 +15,14 @@ import Mathlib.Tactic.NormNum
 /-!
 # Local-ancestry heritability at interior frequencies
 
-`DomainsTest.Biology.LocalAncestryHeritability.varying_two_snps` specializes the public theorem
-at mean ancestry one half, allele frequencies one quarter and three quarters, and positive
-global ancestry variance one sixteenth.
-`DomainsTest.Biology.LocalAncestryHeritability.constant_two_snps` uses two nonzero effects
-and checks ancestry heritability one eighth.
-`DomainsTest.Biology.LocalAncestryHeritability.zero_effects` checks total division at zero
-SNP heritability. A two-point global ancestry distribution verifies the varying-ancestry
-parameters directly.
+`DomainsTest.Biology.StatisticalGenetics.LocalAncestryHeritability.varying_two_snps` specializes the
+public theorem at mean ancestry one half, allele frequencies one quarter and three quarters, and
+positive global ancestry variance one sixteenth.
+`DomainsTest.Biology.StatisticalGenetics.LocalAncestryHeritability.constant_two_snps` uses two
+nonzero effects and checks ancestry heritability one eighth.
+`DomainsTest.Biology.StatisticalGenetics.LocalAncestryHeritability.zero_effects` checks total
+division at zero SNP heritability. A two-point global ancestry distribution verifies the
+varying-ancestry parameters directly.
 
 ## Main results
 
@@ -40,7 +40,7 @@ equations (1)–(15), https://doi.org/10.1038/ng.3139.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.LocalAncestryHeritability
+namespace DomainsTest.Biology.StatisticalGenetics.LocalAncestryHeritability
 
 open MeasureTheory ProbabilityTheory
 open WantedExt.Biology.LocalAncestryHeritabilityWanted
@@ -148,4 +148,4 @@ example : variance (fun t => (two_point_ancestry t : ℝ))
   simp only [Pi.pow_apply]
   norm_num [integral_bernoulliMeasure, half, two_point_ancestry, smul_eq_mul]
 
-end DomainsTest.Biology.LocalAncestryHeritability
+end DomainsTest.Biology.StatisticalGenetics.LocalAncestryHeritability

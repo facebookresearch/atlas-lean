@@ -12,7 +12,7 @@ public import Domains.Biology.StatisticalGenetics.GREMLREML
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Probability.Kernel.CondDistrib
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
-public import Domains.Biology.LocalAncestryHeritability
+public import Domains.Biology.StatisticalGenetics.LocalAncestryHeritability
 
 /-! # Heritability explained by local ancestry in a two-way admixed population -/
 
