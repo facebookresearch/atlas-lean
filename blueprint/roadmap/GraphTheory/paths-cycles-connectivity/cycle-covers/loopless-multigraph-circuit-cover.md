@@ -6,7 +6,7 @@ An even edge set has even degree at every vertex, counting edge ends. A circuit 
 
 ## Expansion
 
-Prove that a single edge forms a cut exactly when deleting it increases the number of connected components, and that the circuits are exactly the edge sets of cycles (closed walks that repeat no vertex and no edge), two parallel edges forming a cycle, also when the graph is not connected.
+Prove that a single edge forms a cut exactly when deleting it increases the number of connected components, and that the circuits are exactly the edge sets of cycles (closed walks of positive length that repeat no vertex and no edge), two parallel edges forming a cycle, also when the graph is not connected.
 
 ## Sources
 
