@@ -33,6 +33,9 @@ private theorem hp : WithSeminorms p := by
   apply (SeminormFamily.withSeminorms_iff_nhds_eq_iInf p).mpr
   simpa only [p, coe_normSeminorm, iInf_const] using (comap_norm_nhds_zero (E := ℂ)).symm
 
+-- The homeomorphism's underlying tuple simplifies without unfolding its construction.
+example (x : ℂ) : (equivRange hp x : (n : ℕ) → Factor (p n)) = diagonal p x := by simp
+
 private def spike (n : ℕ) : Factor (p n) :=
   if n = 1 then coordinate (p n) 1 else 0
 
