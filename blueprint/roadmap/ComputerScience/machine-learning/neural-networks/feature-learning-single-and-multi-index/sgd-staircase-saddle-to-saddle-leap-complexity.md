@@ -32,4 +32,4 @@ A complete expansion develops Theorems 8 and 10 and Corollaries 9 and 11 of Abbe
 
 ## Sources
 
-- E. Abbe, E. Boix-Adserà, and T. Misiakiewicz, *SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics*, Proceedings of the 36th Conference on Learning Theory (COLT 2023), PMLR 195, 2552–2623, COLT 2023 (PMLR); numbered Conjecture 1 in arXiv:2302.11055v2, Assumption 7, Theorem 8, Corollary 9, Theorem 10, Corollary 11, and Appendix D.2.1. <https://proceedings.mlr.press/v195/abbe23a.html>
+- E. Abbe, E. Boix-Adserà, and T. Misiakiewicz, *SGD learning on neural networks: leap complexity and saddle-to-saddle dynamics*, Proceedings of the 36th Conference on Learning Theory (COLT 2023), PMLR 195, 2552–2623, the conjecture (COLT 2023 (PMLR); numbered Conjecture 1 in arXiv:2302.11055v2), Assumption 7, Theorem 8, Corollary 9, Theorem 10, Corollary 11, and Appendix D.2.1. <https://proceedings.mlr.press/v195/abbe23a.html>
