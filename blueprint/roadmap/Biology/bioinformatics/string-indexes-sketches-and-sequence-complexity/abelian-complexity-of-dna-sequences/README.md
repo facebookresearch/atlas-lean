@@ -2,7 +2,8 @@
 
 Counting the distinct nucleotide-composition vectors of the length-$n$ windows of a DNA sequence, as a coarser companion of subword complexity: its absolute upper bound and the minimal sequence length needed to reach it, which determine which positions of the complexity profile carry information.
 
-- [Upper bound on abelian complexity and minimal length for full abelian complexity](upper-bound-on-abelian-complexity-and-minimal-length-for-full-abelian-complexity.md)
+- [Upper bound on abelian complexity](upper-bound-on-abelian-complexity.md)
+- [Minimal length for full abelian complexity](minimal-length-for-full-abelian-complexity.md)
 - [Abelian Factors](abelian-factors.md)
 - [Abelian Factor Complexity](abelian-factor-complexity.md)
 - [Abelian Factor Complexity le alphabet](abelian-factor-complexity-le-alphabet.md)

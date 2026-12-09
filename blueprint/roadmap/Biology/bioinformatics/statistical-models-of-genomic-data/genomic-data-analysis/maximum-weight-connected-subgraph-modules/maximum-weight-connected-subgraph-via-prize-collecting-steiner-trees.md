@@ -17,7 +17,12 @@ Conversely, PCST reduces to MWCS by subdividing each edge $e$ with a new vertex 
 
 ## Depends on
 
-- [Beta-uniform mixture log-likelihood-ratio node score](beta-uniform-mixture-log-likelihood-ratio-node-score.md)
+- [Order statistics of uniform p-values are beta](order-statistics-of-uniform-p-values-are-beta.md)
+- [Beta-uniform mixture model for p-values](beta-uniform-mixture-model-for-p-values.md)
+- [Adjusted log-likelihood-ratio node score](adjusted-log-likelihood-ratio-node-score.md)
+- [Node score vanishes as a tends to 1](node-score-vanishes-as-a-tends-to-1.md)
+- [Threshold limits of the node score](threshold-limits-of-the-node-score.md)
+- [Expected subnetwork score is linear in size](expected-subnetwork-score-is-linear-in-size.md)
 
 ## Expansion
 

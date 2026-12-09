@@ -3,7 +3,11 @@
 Many RNA bioinformatics algorithms (structure alignment, design, comparison) are fixed-parameter tractable in the treewidth of an input graph. The tree-diet problem trades exactness for speed: delete as few graph edges as possible so that a given tree-decomposition can be thinned to a smaller prescribed width, run the treewidth-based algorithm on the thinner decomposition, and account for the lost edges afterwards.
 
 - [Tree-diet problem and its coloring dynamic program](tree-diet-problem-and-its-coloring-dynamic-program.md)
-- [Parameterized complexity of graph, tree and path diets](parameterized-complexity-of-graph-tree-and-path-diets.md)
+- [Graph-Diet is not in XP for d unless P = NP](graph-diet-is-not-in-xp-for-d-unless-p-np.md)
+- [Tree-Diet and Path-Diet are NP-hard at tw' = 1](tree-diet-and-path-diet-are-np-hard-at-tw-1.md)
+- [W[1]-hardness of Tree-Diet for the degree at d = 1](w-1-hardness-of-tree-diet-for-the-degree-at-d-1.md)
+- [Path-Diet is W[1]-hard for d](path-diet-is-w-1-hard-for-d.md)
+- [XP algorithm for Path-Diet in the parameter d](xp-algorithm-for-path-diet-in-the-parameter-d.md)
 - [Rooted tree of bags](rooted-bag-tree.md)
 - [Colors of occurrences](color.md)
 - [Coloring of one bag](bag-colorings.md)
