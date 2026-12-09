@@ -57,9 +57,8 @@ envy-free up to one good, Pareto optimal and group strategyproof
   maximum Nash welfare allocation for the reports with a lexicographically greater value vector.
 
 Public helpers: `HeldByLikers`, `LikesBundle`, `card_bundle_update` and its three corollaries,
-`value_eq_card_of_heldByLikers`, `heldByLikers_of_isMaxNashWelfare`, `PathLen`,
-`exists_pathLen_of_reflTransGen`, `passBack_aux`, `exists_passBack`,
-`card_le_card_add_one_of_reflTransGen`, `isMaxNashWelfare_of_value_swap`, `toLex_lt_of_eq_of_lt`,
+`value_eq_card_of_heldByLikers`, `heldByLikers_of_isMaxNashWelfare`, `exists_passBack`,
+`card_le_card_add_one_of_reflTransGen`, `isMaxNashWelfare_of_value_swap`,
 `exists_lex_improvement`, `valuedGoods`, `onGoods`, `mem_valuedGoods`, `isBinary_onGoods`,
 `IsMaxNashWelfareTie`, `exists_isMaxNashWelfareTie`, `heldByLikers_of_isMaxNashWelfareTie` and
 `exists_not_lt_of_isMaxNashWelfareTie`.
@@ -199,12 +198,12 @@ section Paths
 variable {ι : Type*}
 
 -- Paths of exactly `n` steps in a relation.
-def PathLen (R : ι → ι → Prop) : ℕ → ι → ι → Prop
+private def PathLen (R : ι → ι → Prop) : ℕ → ι → ι → Prop
   | 0, i, j => i = j
   | n + 1, i, j => ∃ m, PathLen R n i m ∧ R m j
 
 -- A reflexive-transitive path has some length.
-theorem exists_pathLen_of_reflTransGen {R : ι → ι → Prop} {i j : ι}
+private theorem exists_pathLen_of_reflTransGen {R : ι → ι → Prop} {i j : ι}
     (h : Relation.ReflTransGen R i j) : ∃ n, PathLen R n i j := by
   induction h with
   | refl => exact ⟨0, rfl⟩
@@ -217,7 +216,7 @@ variable {δ : Type*} [DecidableEq ι] [Fintype δ]
 -- Passing goods back along a shortest path of `n + 1` steps from `i` to `j`: each agent of the
 -- path takes from the next one a good it likes. Agent `i` gains a good, agent `j` loses one, the
 -- others keep their numbers of goods, and only agents within `n + 1` steps of `i` are involved.
-theorem passBack_aux {w : ι → δ → ℝ} (n : ℕ) :
+private theorem passBack_aux {w : ι → δ → ℝ} (n : ℕ) :
     ∀ (A : δ → ι) (i j : ι), HeldByLikers w A → PathLen (LikesBundle w A) (n + 1) i j →
       (∀ k < n + 1, ¬ PathLen (LikesBundle w A) k i j) →
       ∃ A' : δ → ι, HeldByLikers w A' ∧
@@ -445,7 +444,7 @@ theorem isMaxNashWelfare_of_value_swap {w : ι → δ → ℝ} {A A' : δ → ι
 omit [Fintype ι] [DecidableEq ι] in
 -- A vector is lexicographically below another if they agree before some index where it is
 -- smaller.
-theorem toLex_lt_of_eq_of_lt [LinearOrder ι] {x y : ι → ℝ} (a : ι)
+private theorem toLex_lt_of_eq_of_lt [LinearOrder ι] {x y : ι → ℝ} (a : ι)
     (h₁ : ∀ t < a, x t = y t) (h₂ : x a < y a) : toLex x < toLex y :=
   ⟨a, h₁, h₂⟩
 
