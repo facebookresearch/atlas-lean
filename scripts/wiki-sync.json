@@ -196907,6 +196907,7 @@
 "WantedExt.Economics.CapitalResourceDirectedTechnicalChangeWanted.intensiveOutput": "02cb14814521ec0b",
 "WantedExt.Economics.CapitalResourceDirectedTechnicalChangeWanted.resourceProgress": "6089a32a376dfb46",
 "WantedExt.Economics.CapitalResourceDirectedTechnicalChangeWanted.varietyAggregate": "974d8200b6b51877",
+"WantedExt.Economics.ComonotonicImprovement.comonotonicImprovement": "1c89aeaf8534c34a",
 "WantedExt.Economics.FlowUtilitySingleCrossingWanted.flowUtility_optimalAction_increasing_singleCrossing": "df97546375fcb793",
 "WantedExt.Economics.InstrumentValidityWanted.iv_validity": "dff319ad1630cc6a",
 "WantedExt.Economics.LundbergStockInvestmentWanted.lundberg_stock_investment": "d8d83df85d7f5606",
