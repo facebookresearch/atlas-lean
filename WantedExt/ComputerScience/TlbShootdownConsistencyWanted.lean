@@ -78,18 +78,24 @@ inductive Reachable {nCores : Nat} (bits : Nat) : System nCores → Prop where
   | step (s s' : System nCores) : Reachable bits s → Step bits s s' → Reachable bits s'
 
 /-- **Consistency of translation lookaside buffers under shootdown.** On a machine with
-`nCores` cores, `bits` offset bits, one page table per address-space identifier and one
-tagged TLB per core, every state reachable from empty TLBs by translation, shootdown and
-context-switch steps satisfies `Agrees`: every cached entry on every core equals the mapping
-of its own page-table entry, which is valid and present. Hence every translation served
-from a TLB equals the walk of the running address space's page table: `translate` returns
-`Except.map` of `walk` with the translated address. Translation with TLBs refines
-translation by the page table.
+`nCores` cores, `bits` offset bits, one page table per address-space identifier and one TLB
+per core whose entries are tagged by identifier and page, consider the states reachable from
+a state with empty TLBs by three kinds of step: a translation step, in which one core runs
+`translate` on its running identifier's table and its entries tagged with that identifier,
+which then hold the cache `translate` returns; a shootdown step, in which the entry of one
+page in one identifier's table may change and, in the same step, the entry tagged with that
+identifier and page is removed from every core's TLB, nothing else changing; and a
+context-switch step, in which one core switches to an identifier and either flushes its TLB
+or keeps it, nothing else changing. Every such state satisfies `Agrees`: every cached entry
+on every core equals the mapping of its page's entry in the table of its identifier, and
+that entry is valid and present. Hence, on every core, `translate` through the entries
+tagged with the running identifier returns `Except.map` of `walk` on that identifier's
+table, with the translated address.
 
 Source: R. H. Arpaci-Dusseau and A. C. Arpaci-Dusseau, *Operating Systems: Three Easy
 Pieces*, v1.10, Chapter 19, `https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf` (the TLB as
-a cache of translations, miss handling, and §19.5 context switches). The invariant and its
-proof are written out on the ATLAS page. -/
+a cache of translations, miss handling, and §19.5 context switches). The source does not
+state the shootdown discipline or the invariant. -/
 public theorem_wanted tlb_shootdown_consistency {nCores bits : Nat} {s : System nCores}
     (hreach : Reachable bits s) :
     s.Agrees ∧

@@ -1,31 +1,20 @@
 # Consistency of translation lookaside buffers under shootdown
 
-Consider [paged address translation](paged-address-translation.md) on a machine with several cores. Each core has a *translation lookaside buffer* (TLB) caching entries $(\mathit{asid}, \mathit{vpn}) \mapsto (\mathit{pfn}, \mathit{prot})$:
-- a TLB hit returns the cached entry;
-- a miss walks the current page table of the running address space and caches the result.
+Consider [paged address translation](paged-address-translation.md) on a machine with $n$ cores and pages of $2^{\mathit{bits}}$ bytes. Each address-space identifier $\mathit{asid}$ has its own linear page table. Each core runs one address-space identifier and has a *translation lookaside buffer* (TLB): a partial map from tags $(\mathit{asid}, \mathit{vpn})$ to mappings (a frame number and permissions). A core translates an address through its entries tagged with its running identifier:
+- a hit checks the cached permissions and returns the cached frame with the address's offset, or a protection fault;
+- a miss walks the running identifier's page table and, when the walk succeeds, caches the mapping it returns.
 
-Assume two disciplines:
-1. **Shootdown.** A change to the page-table entry for $(\mathit{asid}, \mathit{vpn})$ and the invalidation of every TLB entry for $(\mathit{asid}, \mathit{vpn})$ on every core take effect together as one step: no core translates that page between the start of the change and the completion of the invalidations, as when the other cores are stalled during the shootdown.
-2. **Address-space separation.** Entries are tagged with the address-space identifier of the process they came from and are used only for that identifier. Without tags, the TLB is flushed whenever the page-table base register changes on a context switch.
+The machine moves by three kinds of step:
+1. **Translation.** One core translates one address as above.
+2. **Shootdown.** The page-table entry of one page $\mathit{vpn}$ of one identifier $\mathit{asid}$ may change and, in the same step, the entry tagged $(\mathit{asid}, \mathit{vpn})$ is removed from every core's TLB; nothing else changes.
+3. **Context switch.** One core switches to an address-space identifier and either flushes its TLB or keeps all its entries; nothing else changes.
 
-**Theorem.** At every moment, every valid TLB entry on every core agrees with the current page table of its address space. Consequently, every translation served from a TLB equals the translation the page table alone would give. Translation with TLBs refines translation by the page table.
+**Theorem.** In every state reachable by such steps from a state whose TLBs are all empty, every entry in every core's TLB [agrees with](agrees-with.md) the page table of its tag's identifier: its mapping is the mapping of that page's table entry, and that entry is valid and present. Consequently, on every core, translating any address for any access through the TLB gives the same outcome as walking the running identifier's page table: the same fault, or the walked frame with the address's offset.
 
-**Proof.** The statement is an invariant on the TLB contents and the page tables, and each kind of step preserves it:
-- a miss caches the current page-table entry;
-- a hit changes nothing;
-- a page-table update removes every possibly stale entry for that page before taking effect, by shootdown;
-- a context switch either starts with an empty TLB or, with tags, only ever uses entries tagged with the running address space.
+## Remarks
 
-Initially the TLBs are empty.
-
-Both disciplines are needed. Without shootdown, a core may keep using a translation to a frame that has been reassigned. Without tags or flushes, the virtual page 10 of process $P_1$, mapped to frame 100, and the same virtual page of $P_2$, mapped to frame 170, are indistinguishable in the TLB.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Paged address translation](paged-address-translation.md)
+The source's claims beyond the statement above. About a TLB holding the entries of two processes without address-space identifiers: "VPN 10 translates to either PFN 100 (P1) or PFN 170 (P2), but the hardware can’t distinguish which entry is meant for which process." (Arpaci-Dusseau and Arpaci-Dusseau, chapter 19, Section 19.5.)
 
 ## Sources
 
-- R. H. Arpaci-Dusseau and A. C. Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, version 1.10, Arpaci-Dusseau Books, chapter 19 "Paging: Faster Translations (TLBs)", <https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf>: the TLB as a cache of virtual-to-physical translations with valid and protection bits, TLB miss handling by walking the page table, and Section 19.5 (context switches: flushing the TLB when the page-table base register changes, or address space identifiers, with the example of virtual page 10 mapped to frames 100 and 170). The invariant and its proof are written out here.
+- R. H. Arpaci-Dusseau and A. C. Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, version 1.10, Arpaci-Dusseau Books, chapter 19 "Paging: Faster Translations (TLBs)", <https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf>: the TLB as a cache of virtual-to-physical translations with valid and protection bits, TLB miss handling by walking the page table, and Section 19.5 (context switches: flushing the TLB when the page-table base register changes, or address space identifiers, with the example of virtual page 10 mapped to frames 100 and 170). The source does not state the shootdown discipline or the invariant.
