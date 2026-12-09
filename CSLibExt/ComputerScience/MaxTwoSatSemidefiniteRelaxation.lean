@@ -337,8 +337,7 @@ private theorem gram_embedVec (F : MaxTwoSatInstance) (y : Option (Fin F.1) → 
 /-- The semidefinite relaxation of weighted MAX-2SAT: the signed-pair objective exactly
 encodes satisfied weight when signs are in `{−1, 1}` and truth means agreement with the
 reference; replacing products by inner products of unit vectors in `ℝ^(n+1)` gives an
-attained optimum upper-bounding the maximum satisfied weight. `EpsilonOptimal` records
-unit feasibility and objective at least this optimum minus ε.
+attained optimum upper-bounding the maximum satisfied weight.
 
 Weights are nonnegative and indexed by clause occurrence. `WellFormed F` supplies the
 finite variable bounds and clause lengths at most two. Empty clauses score zero; repeated

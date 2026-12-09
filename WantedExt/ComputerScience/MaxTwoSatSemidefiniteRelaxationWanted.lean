@@ -21,8 +21,7 @@ public import CSLibExt.ComputerScience.MaxTwoSatSemidefiniteRelaxation
 
 namespace MetaMathlibExt.Complexity.NPComplete.MaxTwoSat.Relaxation
 
-open scoped BigOperators NNReal
-open Cslib.Algorithms.SAT.MaxSAT.GoemansWilliamson (polarity)
+open scoped NNReal
 
 /-- An ε-optimal family is feasible and has objective at least `Z_SDP - ε`. -/
 def EpsilonOptimal (F : MaxTwoSatInstance) (w : Fin F.2.1.length → ℝ≥0)
