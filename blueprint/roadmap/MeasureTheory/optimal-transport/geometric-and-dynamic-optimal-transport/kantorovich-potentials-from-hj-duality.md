@@ -16,19 +16,12 @@ $$
 
 yields at $t = 1$ the exact quadratic $c$-transform $(Q_1 \phi_0)(y) = (-\phi_0)^c(y)$ for $c(x, y) = \frac{1}{2}|x - y|^2$, and solves $\partial_t(Q_t \phi_0) + \frac{1}{2}|\nabla Q_t \phi_0|^2 = 0$ in the viscosity sense.
 
-**Proof.** For any smooth subsolution $\phi \in C_b^1([0, 1] \times \mathbb{R}^d)$ with $\partial_t \phi + \frac{1}{2}|\nabla \phi|^2 \le 0$ and any admissible $(\rho_t, v_t)$ solving $\partial_t \rho_t + \nabla \cdot (\rho_t v_t) = 0$ with endpoints $\mu_0, \mu_1$, integrating by parts gives
-
-$$
-\int \phi(1, \cdot)\, d\mu_1 - \int \phi(0, \cdot)\, d\mu_0 = \int_0^1 \int_{\mathbb{R}^d} \bigl(\partial_t \phi + \nabla \phi \cdot v_t\bigr)\, d\rho_t\, dt \le \int_0^1 \int_{\mathbb{R}^d} \frac{1}{2}|v_t|^2\, d\rho_t\, dt,
-$$
-
-since $\nabla \phi \cdot v_t \le \frac{1}{2}|\nabla \phi|^2 + \frac{1}{2}|v_t|^2 \le -\partial_t \phi + \frac{1}{2}|v_t|^2$. Taking the infimum over $(\rho_t, v_t)$ and applying the Benamou–Brenier theorem proves $\sup \le \frac{1}{2} W_2^2(\mu_0, \mu_1)$. Conversely, for any bounded continuous pair $(\phi_0, \phi_1)$ with $\phi_1(y) - \phi_0(x) \le \frac{1}{2}|x - y|^2$, smoothing the Hopf–Lax viscosity solution $Q_t \phi_0$ (which satisfies $Q_1 \phi_0 \ge \phi_1$) produces smooth subsolutions approaching $\int \phi_1\, d\mu_1 - \int \phi_0\, d\mu_0$, so Kantorovich duality closes the equality.
-
 ## Depends on
 
 - [Benamou–Brenier dynamic fluid formulation of $W_2^2$](benamou-brenier-dynamic-formulation.md)
 - [The $c$-transform, $c$-concave functions, and $c$-superdifferentials](c-transform-and-c-concave-functions.md)
 - [Kantorovich duality for lower semicontinuous costs](../kantorovich-duality/kantorovich-duality-lsc.md)
+- [Viscosity solution of a first-order equation](../../../Analysis/partial-differential-equations/viscosity-solutions-of-hamilton-jacobi-equations/is-viscosity-solution.md)
 
 ## Proof depends on
 

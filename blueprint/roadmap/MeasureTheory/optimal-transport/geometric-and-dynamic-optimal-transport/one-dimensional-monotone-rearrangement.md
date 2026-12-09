@@ -13,13 +13,12 @@ $$
 In particular, for every $p \in [1, \infty)$, $W_p^p(\mu, \nu) = \int_0^1 |F_\mu^{-1}(t) - F_\nu^{-1}(t)|^p\, dt$.
 2. **Monotone Monge map:** If $\mu$ has no atoms, then the nondecreasing map $T_{\mathrm{mon}} := F_\nu^{-1} \circ F_\mu$ pushes $\mu$ forward to $\nu$ and solves Monge's problem with $(\mathrm{id}, T_{\mathrm{mon}})_\# \mu = \pi_{\mathrm{mon}}$ (uniquely if $h$ is strictly convex and the optimal cost is finite).
 
-**Proof sketch.** By convexity of $h$, $c(x, y) = h(|x - y|)$ is submodular: $c(x_1, y_1) + c(x_2, y_2) \le c(x_1, y_2) + c(x_2, y_1)$ whenever $x_1 \le x_2$ and $y_1 \le y_2$. Every support point of $\pi_{\mathrm{mon}}$ is monotone ($x_1 < x_2 \implies y_1 \le y_2$), hence $c$-cyclically monotone (equivalently, $\pi_{\mathrm{mon}}$ maximizes $\pi((-\infty, x] \times (-\infty, y]) = \min(F_\mu(x), F_\nu(y))$ pointwise by the Hoeffding–Fréchet bound). When $\mu$ is atomless, $(F_\mu)_\# \mu = \mathcal{L}^1|_{(0,1)}$, so $(T_{\mathrm{mon}})_\# \mu = (F_\nu^{-1})_\# \mathcal{L}^1|_{(0,1)} = \nu$.
-
 ## Depends on
 
 - [Monge's optimal transport problem and Kantorovich relaxation](monge-optimal-transport-problem.md)
 - [Wasserstein distance of order $p$](../wasserstein-distances/wasserstein-distance/wasserstein.md)
 - [Kantorovich duality attainment and $c$-cyclical monotonicity characterization](kantorovich-duality-attainment-and-cyclical-monotonicity.md)
+- [Quantile function of a real measure](../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 
 ## Proof depends on
 
