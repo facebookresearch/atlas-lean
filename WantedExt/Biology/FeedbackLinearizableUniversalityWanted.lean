@@ -48,7 +48,12 @@ noncomputable def jet (k : ℕ) (n : Fin k → ℕ)
     (z : Fin k → ℝ → ℝ) (t : ℝ) : State k n :=
   fun i j => iteratedDerivWithin j.val (z i) (Set.Ici 0) t
 
-/-- Classical coupled higher-order solutions, including existence of every required derivative. -/
+/-- For `k` scalar trajectories $z_i$ of orders $n_i$, a map `G` from states to $\mathbb{R}^k$ and
+an input `u`: classical solutions on $[0, \infty)$ of the coupled system
+$z_i^{(n_i)} = G(\mathrm{jet}\,k\,n\,z)_i + u_i$: at every $t \ge 0$, each derivative of $z_i$ of
+order $j < n_i$ has the derivative of order $j + 1$ as its derivative within $[0, \infty)$ (a right
+derivative at zero), and the derivative of order $n_i$ at $t$ equals
+$G(\mathrm{jet}\,k\,n\,z\,t)_i + u(t)_i$. -/
 def IsTargetSolution (k : ℕ) (n : Fin k → ℕ)
     (G : State k n → (Fin k → ℝ)) (u : ℝ → (Fin k → ℝ))
     (z : Fin k → ℝ → ℝ) : Prop :=
@@ -83,11 +88,12 @@ memoryless feedback per equation. Its one-channel instance is the scalar theorem
 Solutions are classical on `[0, ∞)`, with right derivatives at zero; inputs are unrestricted
 functions for which such a target solution exists. No fading-memory hypothesis is needed.
 
-Sources: W. Maass, P. Joshi, E. D. Sontag, "Computational aspects of feedback in neural circuits",
-PLoS Computational Biology (2007), Theoretical Analysis, Theorems 1–2, and Methods,
-"Definition of feedback equivalence", "Definition of the class S_n", and Corollary 3,
-https://doi.org/10.1371/journal.pcbi.0020165;
-E. D. Sontag, Mathematical Control Theory, second edition (1998),
+Source: W. Maass, P. Joshi, E. D. Sontag, "Computational aspects of feedback in neural circuits",
+PLoS Computational Biology (2007), Theoretical Analysis, Theorem 1 and the bounded-feedback
+paragraph after it, and Methods, "Definition of feedback equivalence", "Definition of the class
+S_n", and Corollary 3, https://doi.org/10.1371/journal.pcbi.0020165.
+
+Source: E. D. Sontag, Mathematical Control Theory, second edition (1998),
 Definition 5.3.1 and Lemma 5.3.5. -/
 public theorem_wanted universality_of_feedback_linearizable_circuits
     (k : ℕ) (hk : 0 < k) (n : Fin k → ℕ) (hn : ∀ i, 0 < n i)
