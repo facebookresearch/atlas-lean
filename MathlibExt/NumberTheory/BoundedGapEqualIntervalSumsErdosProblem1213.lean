@@ -188,11 +188,15 @@ private theorem interval_bound (a : ℕ → ℕ) (a₁ K s m : ℕ)
     _ = _ := by ring
 
 /--
-Resolved true: Hegyvári proved the answer is yes, with `f(a, K) ≪ a e^{O(K)}`;
-erdosproblems.com/1213 lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem
-#1213, https://www.erdosproblems.com/1213 (status PROVED); resolution: N. Hegyvári, On consecutive
-sums in sequences, Acta Math. Hungar. 48 (1986), 193-200, erdosproblems.com/1213: proved by Hegyvári
-with f(a, K) ≪ a e^{O(K)}, https://doi.org/10.1007/BF01949064.
+For all natural numbers $a_1, K \ge 1$ there is $f$ such that every strictly increasing sequence
+$b_0 < b_1 < \dots < b_{s-1}$ of natural numbers with $s \ge 1$, $b_0 = a_1$, consecutive gaps
+$b_{t+1} - b_t \le K$ and $b_{s-1} > f$ has two distinct intervals of consecutive indices with
+equal sums. This answers Erdős Problem 1213 in the affirmative. As recorded in Erdős Problems,
+Problem #1213, the problem was resolved in the affirmative by Hegyvári (1986, Acta Math. Hungar.
+48), with an explicit bound $f(a_1, K) \ll a_1 e^{O(K)}$, which this declaration does not prove.
+Source: T. F. Bloom, Erdős Problems, Problem #1213, https://www.erdosproblems.com/1213
+(status PROVED); resolution: N. Hegyvári, On consecutive sums in sequences, Acta Math. Hungar. 48
+(1986), 193–200, https://doi.org/10.1007/BF01949064.
 -/
 public theorem boundedGapEqualIntervalSums_holds : boundedGapEqualIntervalSums := by
   intro a₁ K _ha₁ _hK
