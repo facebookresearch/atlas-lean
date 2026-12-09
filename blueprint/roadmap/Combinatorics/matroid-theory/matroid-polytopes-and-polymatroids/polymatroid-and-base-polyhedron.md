@@ -26,11 +26,13 @@ $$
 
 When $f = r_M$ is the rank function of a matroid $M$, the defining rank inequalities of $P_+(r_M)$ and $B(r_M)$ match the linear systems in Edmonds' matroid polytope theorem.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Submodular set function](../../../ComputerScience/approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
