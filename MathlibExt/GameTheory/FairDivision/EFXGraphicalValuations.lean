@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.FairDivision.PartialEFXAllocation
 public import Mathlib.Data.Sym.Card
 import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -701,6 +702,249 @@ private theorem special_of_not_p3 {own : Edge ι → Option ι} (hor : IsOrient 
   exact (env_outer hw hirr h2 hlt hx').1 rfl
 
 end Steps
+
+/-! ### The initial orientation -/
+
+section Single
+
+-- The orientation in which agent `a` holds exactly the edge `E a`.
+open scoped Classical in
+private noncomputable def ownOf (E : ι → Edge ι) : Edge ι → Option ι := fun g =>
+  if h : ∃ a, E a = g then some (Classical.choose h) else none
+
+private theorem ownOf_E {E : ι → Edge ι} (hE : Function.Injective E) (a : ι) :
+    ownOf E (E a) = some a := by
+  have h : ∃ b, E b = E a := ⟨a, rfl⟩
+  simp only [ownOf, h, ↓reduceDIte]
+  exact congrArg some (hE (Classical.choose_spec h))
+
+private theorem ownOf_eq_none {E : ι → Edge ι} {g : Edge ι} :
+    ownOf E g = none ↔ ∀ a, E a ≠ g := by
+  simp only [ownOf]
+  split_ifs with h
+  · simp only [reduceCtorEq, false_iff, not_forall, not_not]
+    exact h
+  · push Not at h
+    simp [h]
+
+private theorem B_ownOf {E : ι → Edge ι} (hE : Function.Injective E) (a : ι) :
+    B (ownOf E) a = {E a} := by
+  ext g
+  rw [mem_B, mem_singleton]
+  constructor
+  · intro h
+    by_cases hg : ∃ b, E b = g
+    · obtain ⟨b, rfl⟩ := hg
+      rw [ownOf_E hE] at h
+      cases h
+      rfl
+    · push Not at hg
+      rw [ownOf_eq_none.2 hg] at h
+      cases h
+  · rintro rfl
+    exact ownOf_E hE a
+
+private theorem orient_ownOf {E : ι → Edge ι} (hE : Function.Injective E)
+    (hmem : ∀ a, a ∈ (E a).1) : IsOrient (ownOf E) := fun g a h => by
+  by_cases hg : ∃ b, E b = g
+  · obtain ⟨b, rfl⟩ := hg
+    rw [ownOf_E hE] at h
+    cases h
+    exact hmem _
+  · push Not at hg
+    rw [ownOf_eq_none.2 hg] at h
+    cases h
+
+variable (hw : ∀ i, Monotone (w i)) (hirr : ∀ i (e : Edge ι) S, i ∉ e.1 → w i (insert e S) = w i S)
+include hw
+
+omit hirr in
+private theorem efx_ownOf {E : ι → Edge ι} (hE : Function.Injective E) : IsEFX w (ownOf E) :=
+  efx_of_single hw fun b _ g hg => by
+    rw [B_ownOf hE] at hg ⊢
+    rw [mem_singleton.1 hg]
+    simp
+
+include hirr
+
+-- In a single-edge orientation, an envied agent `c` is envied by the other endpoint `f c` of its
+-- edge.
+private theorem env_ownOf {E : ι → Edge ι} (hE : Function.Injective E) (hmem : ∀ a, a ∈ (E a).1)
+    {f : ι → ι} (hf : ∀ a, f a ∈ (E a).1 ∧ f a ≠ a) {c : ι} (hc : Env w (ownOf E) c) :
+    w (f c) {E (f c)} < w (f c) {E c} := by
+  obtain ⟨x, hxc, hB, hlt⟩ := env_single hw hirr (orient_ownOf hE hmem) (efx_ownOf hw hE) hc
+  rw [B_ownOf hE] at hB
+  have hEc : E c = edgeOf x c hxc := singleton_injective hB
+  have hx : x = f c := by
+    have h1 : f c ∈ s(x, c) := by
+      have := (hf c).1
+      rw [hEc] at this
+      simpa [edgeOf] using this
+    rcases Sym2.mem_iff.1 h1 with h | h
+    · exact h.symm
+    · exact absurd h (hf c).2
+  subst hx
+  rw [B_ownOf hE, ← hEc] at hlt
+  exact hlt
+
+-- A single-edge orientation exists when there are at least three agents: orient a Hamiltonian
+-- cycle.
+omit hw hirr in
+private theorem exists_single_orient (hcard : 3 ≤ Fintype.card ι) :
+    ∃ E : ι → Edge ι, (∀ a, a ∈ (E a).1) ∧ Function.Injective E := by
+  classical
+  set n := Fintype.card ι
+  let σ := Fintype.equivFin ι
+  let nxt : ι → ι := fun a =>
+    if h : (σ a : ℕ) + 1 < n then σ.symm ⟨(σ a : ℕ) + 1, h⟩ else σ.symm ⟨0, by omega⟩
+  have hσ : ∀ a, (σ (nxt a) : ℕ) = if (σ a : ℕ) + 1 < n then (σ a : ℕ) + 1 else 0 := fun a => by
+    simp only [nxt]
+    split_ifs <;> simp
+  have hne : ∀ a, a ≠ nxt a := fun a h => by
+    have := hσ a
+    rw [← h] at this
+    split_ifs at this <;> omega
+  refine ⟨fun a => edgeOf a (nxt a) (hne a), fun a => by simp [edgeOf], fun a b hab => ?_⟩
+  simp only [edgeOf, Subtype.mk.injEq, Sym2.eq_iff] at hab
+  rcases hab with ⟨h, -⟩ | ⟨h1, h2⟩
+  · exact h
+  · exfalso
+    have e1 := congrArg (fun x => (σ x : ℕ)) h1
+    have e2 := congrArg (fun x => (σ x : ℕ)) h2
+    rw [hσ] at e1 e2
+    have ha := (σ a).2
+    have hb := (σ b).2
+    split_ifs at e1 e2 <;> omega
+
+private def PhiE (E : ι → Edge ι) : ℝ := ∑ a, w a {E a}
+
+-- A single-edge orientation of maximal total value has property (2), and following the other
+-- endpoints of the edges from any agent reaches an unenvied agent.
+private theorem exists_initial (hcard : 3 ≤ Fintype.card ι) :
+    ∃ E : ι → Edge ι, (∀ a, a ∈ (E a).1) ∧ Function.Injective E ∧ P2 w (ownOf E) ∧
+      ∀ f : ι → ι, (∀ a, f a ∈ (E a).1 ∧ f a ≠ a) → ∀ b, ∃ t, ¬ Env w (ownOf E) (f^[t] b) := by
+  classical
+  let S : Finset (ι → Edge ι) := univ.filter fun E => (∀ a, a ∈ (E a).1) ∧ Function.Injective E
+  obtain ⟨E0, hE0, hE0'⟩ := exists_single_orient (ι := ι) hcard
+  obtain ⟨E, hmemS, hmax⟩ := exists_max_image S (PhiE (w := w))
+    ⟨E0, mem_filter.2 ⟨mem_univ _, hE0, hE0'⟩⟩
+  obtain ⟨-, hmem, hE⟩ := mem_filter.1 hmemS
+  refine ⟨E, hmem, hE, ?_, ?_⟩
+  · intro a e he
+    by_contra hlt
+    push Not at hlt
+    obtain ⟨hnone, hae⟩ := mem_U.1 he
+    have hfree := ownOf_eq_none.1 hnone
+    rw [B_ownOf hE] at hlt
+    let E' := Function.update E a e
+    have hE'a : E' a = e := by simp [E']
+    have hE'x : ∀ x, x ≠ a → E' x = E x := fun x hx => by simp [E', hx]
+    have hmem' : ∀ x, x ∈ (E' x).1 := fun x => by
+      by_cases hx : x = a
+      · subst hx
+        rw [hE'a]
+        exact hae
+      · rw [hE'x x hx]
+        exact hmem x
+    have hinj' : Function.Injective E' := fun x y hxy => by
+      by_cases hx : x = a <;> by_cases hy : y = a
+      · rw [hx, hy]
+      · subst hx
+        rw [hE'a, hE'x y hy] at hxy
+        exact absurd hxy.symm (hfree y)
+      · subst hy
+        rw [hE'a, hE'x x hx] at hxy
+        exact absurd hxy (hfree x)
+      · rw [hE'x x hx, hE'x y hy] at hxy
+        exact hE hxy
+    have hlt' : PhiE (w := w) E < PhiE (w := w) E' := by
+      refine Finset.sum_lt_sum (fun x _ => ?_) ⟨a, mem_univ _, by rw [hE'a]; exact hlt⟩
+      by_cases hx : x = a
+      · subst hx
+        rw [hE'a]
+        exact hlt.le
+      · rw [hE'x x hx]
+    exact absurd (hmax E' (mem_filter.2 ⟨mem_univ _, hmem', hinj'⟩)) (not_le.2 hlt')
+  · intro f hf b
+    by_contra hall
+    push Not at hall
+    obtain ⟨s₁, s₂, hne, heq⟩ := Finite.exists_ne_map_eq_of_infinite fun t => f^[t] b
+    -- A cycle of envied agents.
+    obtain ⟨c0, m, hm, hper, henvP⟩ : ∃ c0 m, 0 < m ∧ f^[m] c0 = c0 ∧
+        ∀ t, Env w (ownOf E) (f^[t] c0) := by
+      rcases lt_or_gt_of_ne hne with h | h
+      · refine ⟨f^[s₁] b, s₂ - s₁, by omega, ?_, fun t => ?_⟩
+        · rw [← Function.iterate_add_apply, Nat.sub_add_cancel h.le]
+          exact heq.symm
+        · rw [← Function.iterate_add_apply]
+          exact hall _
+      · refine ⟨f^[s₂] b, s₁ - s₂, by omega, ?_, fun t => ?_⟩
+        · rw [← Function.iterate_add_apply, Nat.sub_add_cancel h.le]
+          exact heq
+        · rw [← Function.iterate_add_apply]
+          exact hall _
+    let P : Finset ι := univ.filter fun c => ∃ t, f^[t] c0 = c
+    have hPenv : ∀ c ∈ P, Env w (ownOf E) c := fun c hc => by
+      obtain ⟨t, rfl⟩ := (mem_filter.1 hc).2
+      exact henvP t
+    have hmaps : ∀ c ∈ P, f c ∈ P := fun c hc => by
+      obtain ⟨t, rfl⟩ := (mem_filter.1 hc).2
+      exact mem_filter.2 ⟨mem_univ _, t + 1, Function.iterate_succ_apply' f t c0⟩
+    have hsurj : ∀ c ∈ P, ∃ d, ∃ _ : d ∈ P, f d = c := fun c hc => by
+      obtain ⟨t, rfl⟩ := (mem_filter.1 hc).2
+      refine ⟨f^[t + m - 1] c0, mem_filter.2 ⟨mem_univ _, _, rfl⟩, ?_⟩
+      rw [← Function.iterate_succ_apply' f, show (t + m - 1).succ = t + m by omega,
+        Function.iterate_add_apply, hper]
+    have hinjP : ∀ c ∈ P, ∀ d ∈ P, f c = f d → c = d := fun c hc d hd h =>
+      inj_on_of_surj_on_of_card_le (fun x _ => f x) (fun x hx => hmaps x hx) hsurj le_rfl
+        hc hd h
+    let E' : ι → Edge ι := fun y => if h : ∃ c ∈ P, f c = y then E (Classical.choose h) else E y
+    have hE'p : ∀ y (h : ∃ c ∈ P, f c = y), E' y = E (Classical.choose h) := fun y h => by
+      simp only [E', h, ↓reduceDIte]
+    have hE'n : ∀ y, (¬ ∃ c ∈ P, f c = y) → E' y = E y := fun y h => by
+      simp only [E', h, ↓reduceDIte]
+    have hmem' : ∀ y, y ∈ (E' y).1 := fun y => by
+      by_cases h : ∃ c ∈ P, f c = y
+      · rw [hE'p y h]
+        have := (hf (Classical.choose h)).1
+        rwa [(Classical.choose_spec h).2] at this
+      · rw [hE'n y h]
+        exact hmem y
+    have hinj' : Function.Injective E' := fun y y' hyy => by
+      by_cases h : ∃ c ∈ P, f c = y <;> by_cases h' : ∃ c ∈ P, f c = y'
+      · rw [hE'p y h, hE'p y' h'] at hyy
+        rw [← (Classical.choose_spec h).2, ← (Classical.choose_spec h').2, hE hyy]
+      · rw [hE'p y h, hE'n y' h'] at hyy
+        have := hE hyy
+        exfalso
+        apply h'
+        obtain ⟨d, hd, hfd⟩ := hsurj y' (this ▸ (Classical.choose_spec h).1)
+        exact ⟨d, hd, hfd⟩
+      · rw [hE'n y h, hE'p y' h'] at hyy
+        have := hE hyy
+        exfalso
+        apply h
+        obtain ⟨d, hd, hfd⟩ := hsurj y (this ▸ (Classical.choose_spec h').1)
+        exact ⟨d, hd, hfd⟩
+      · rw [hE'n y h, hE'n y' h'] at hyy
+        exact hE hyy
+    have hgain : ∀ y (h : ∃ c ∈ P, f c = y), w y {E y} < w y {E (Classical.choose h)} :=
+      fun y h => by
+        have hc := Classical.choose_spec h
+        have := env_ownOf hw hirr hE hmem hf (hPenv _ hc.1)
+        rwa [hc.2] at this
+    have hc0 : ∃ c ∈ P, f c = c0 := by
+      obtain ⟨d, hd, hfd⟩ := hsurj c0 (mem_filter.2 ⟨mem_univ _, 0, rfl⟩)
+      exact ⟨d, hd, hfd⟩
+    have hlt' : PhiE (w := w) E < PhiE (w := w) E' := by
+      refine Finset.sum_lt_sum (fun y _ => ?_) ⟨c0, mem_univ _, by rw [hE'p c0 hc0]; exact hgain c0 hc0⟩
+      by_cases h : ∃ c ∈ P, f c = y
+      · rw [hE'p y h]
+        exact (hgain y h).le
+      · rw [hE'n y h]
+    exact absurd (hmax E' (mem_filter.2 ⟨mem_univ _, hmem', hinj'⟩)) (not_le.2 hlt')
+
+end Single
 
 end Core
 
