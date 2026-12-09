@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.MachineLearning.Regression.LeastSquares
+public import MathlibExt.Probability.Statistics.LinearModel.OLSConsistency
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
@@ -34,25 +36,14 @@ def interactionDesign {Ω : Type*} {m : ℕ} (T : Ω → ℝ) (X : Ω → Fin m 
     (j : Fin m) (ω : Ω) : Fin 3 → ℝ :=
   ![X ω j, T ω, X ω j * T ω]
 
-/-- Population second-moment matrix of a regression design. -/
-noncomputable def designMoment {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
-    (μ : Measure Ω) (D : Ω → Fin p → ℝ) : Matrix (Fin p) (Fin p) ℝ :=
-  fun k l => ∫ ω, D ω k * D ω l ∂μ
-
-/-- Normal-equation estimate for the criterion
-`(1/2) ∑ i, (y i - (D *ᵥ θ) i)^2 + lam ∑ k, (θ k)^2`.
-Every coordinate is penalized. At `lam = 0` this is least squares on nonsingular designs;
-the matrix inverse gives zero on singular normal equations. -/
-noncomputable def penalizedEstimate {n p : ℕ} (D : Matrix (Fin n) (Fin p) ℝ)
-    (y : Fin n → ℝ) (lam : ℝ) : Fin p → ℝ :=
-  (D.transpose * D + (2 * lam) • (1 : Matrix (Fin p) (Fin p) ℝ))⁻¹ *ᵥ
-    (D.transpose *ᵥ y)
-
-/-- The full regression estimation error scaled by the square root of sample size. -/
+/-- `√n • (θ̂ - θ)`, where `θ̂ = ridgeEstimate Dₙ (Y ∘ sample) (2 * lam n)` is the normal-equation
+estimate for the criterion `(1/2) ∑ i, (Y (sample i) - (Dₙ *ᵥ θ') i)^2 + lam n ∑ k, (θ' k)^2`
+(zero when the normal equations are singular), for the design `Dₙ` with rows `D (sample i)`. -/
 noncomputable def scaledError {Ω : Type*} {p : ℕ} (D : Ω → Fin p → ℝ)
     (Y : Ω → ℝ) (θ : Fin p → ℝ) (lam : ℕ → ℝ) (n : ℕ) (sample : Fin n → Ω) :
     Fin p → ℝ :=
-  Real.sqrt n • (penalizedEstimate (fun i => D (sample i)) (Y ∘ sample) (lam n) - θ)
+  Real.sqrt n • (Cslib.MachineLearning.LeastSquares.ridgeEstimate (fun i => D (sample i))
+    (Y ∘ sample) (2 * lam n) - θ)
 
 /-- **Ridge screening and individual interaction testing in linear regression.**
 The full screening error has Gaussian limit with mean `-2lam₀ Sigma⁻¹δ` and covariance
@@ -76,9 +67,12 @@ here is that of the limiting Gaussian law (the asymptotic sandwich covariance).
 Source: J. Wang, A. Patel, J. M. S. Wason and P. J. Newcombe,
 "Two-stage penalized regression screening to detect biomarker–treatment interactions
 in randomized clinical trials", Biometrics 78 (2022), 141–150,
-https://doi.org/10.1111/biom.13424. Numbering follows arXiv:2004.12028v2,
-Section 2.4, Theorem 1, Lemma 1 and Corollary 1,
-https://arxiv.org/abs/2004.12028v2. -/
+https://doi.org/10.1111/biom.13424; numbering of arXiv:2004.12028v2,
+https://arxiv.org/abs/2004.12028v2, Section 2.4. There Lemma 1 gives the ridge limit
+law, with `σ` and `Sigma` a constant and an invertible constant matrix, and Theorem 1
+and Corollary 1 give the vanishing covariance of the two scaled errors, for a binary
+treatment indicator and models without intercepts. The joint Gaussian limit and the
+independence of its two coordinates are stated here, not in those results. -/
 public theorem_wanted tendstoInDistribution_ridgeScreening_interaction
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (m : ℕ) (T Y : Ω → ℝ) (X : Ω → Fin m → ℝ)
@@ -91,9 +85,10 @@ public theorem_wanted tendstoInDistribution_ridgeScreening_interaction
       MeasurableSpace.comap (screeningDesign T X) inferInstance] =ᵐ[μ] 0)
     (hvariance : μ[fun ω => (Y ω - screeningDesign T X ω ⬝ᵥ δ) ^ 2 |
       MeasurableSpace.comap (screeningDesign T X) inferInstance] =ᵐ[μ] fun _ => σ ^ 2)
-    (hSigma : (designMoment μ (screeningDesign T X)).det ≠ 0) :
+    (hSigma : (MathlibExt.Probability.Statistics.LinearModel.popGram
+      (screeningDesign T X) μ).det ≠ 0) :
     let Z := screeningDesign T X
-    let Sigma := designMoment μ Z
+    let Sigma := MathlibExt.Probability.Statistics.LinearModel.popGram Z μ
     ∃ (γ : Measure (Fin (m + 1) → ℝ)) (hγ : IsGaussian γ),
       letI := hγ
       (∀ k, (∫ z, z k ∂γ) = -2 * lam₀ * (Sigma⁻¹ *ᵥ δ) k) ∧
@@ -104,7 +99,7 @@ public theorem_wanted tendstoInDistribution_ridgeScreening_interaction
         0 < τ → IndepFun T X μ →
         ((∫ ω, T ω ∂μ) = 0 ∨ (∫ ω, X ω j ∂μ) = 0) → β 2 = 0 →
         let V := interactionDesign T X j
-        let G := designMoment μ V
+        let G := MathlibExt.Probability.Statistics.LinearModel.popGram V μ
         μ[fun ω => Y ω - V ω ⬝ᵥ β | MeasurableSpace.comap V inferInstance] =ᵐ[μ] 0 →
         μ[fun ω => (Y ω - V ω ⬝ᵥ β) ^ 2 |
           MeasurableSpace.comap V inferInstance] =ᵐ[μ] (fun _ => τ ^ 2) →

@@ -12,13 +12,15 @@ One version of its density is zero below $\tau/2$ and $E(t)=\tau^2/(2t^3)$ above
 
 For $t\ge\tau/2$, a streamline has exited by $t$ exactly when $r^2/R^2\le1-\tau/(2t)$. With $s=r^2/R^2$, a ring contributes fraction $2(1-s)\,ds$ of the entering flow. Integrating this weight from $0$ to $1-\tau/(2t)$ gives $F$. Integrating $tE(t)$ gives the stated mean. Uniform *area* weighting would give a different law.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Exit-age distribution of a steady flow](exit-age-distribution.md)
 - [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-velocity.md)
 - [Mean pipe velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-mean-velocity-eq.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Exit-age distribution of a steady flow](exit-age-distribution.md), for flux rather than area weighting.
 - [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-velocity.md) and [mean pipe velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-mean-velocity-eq.md), for the normalized profile.

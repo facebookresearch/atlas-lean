@@ -26,8 +26,9 @@ row elimination over the field of eleven elements on a single integer specializa
 
 The coordinate action and existence statement are from D. Cooper's question in J. Delp,
 D. Hoffoss and J. F. Manning, *Problems in Groups, Geometry, and Three-Manifolds* (2015),
-item 2.2 (arXiv:1512.04620), cataloged in ulamai/UnsolvedMath v1.8.0 as UM-10900007
-(`AMR-108-0007`). Cooper asks for a nonzero polynomial, but nonzero constants are invariant.
+item 2.2 (arXiv:1512.04620), cataloged in ulamai/UnsolvedMath v1.8.0, CC BY 4.0, as
+UM-10900007 (`AMR-108-0007`). Cooper asks for a nonzero polynomial, but nonzero constants are
+invariant.
 Here the intended reading is a polynomial in the 128 complex coordinates that takes two different
 values, with invariance as equality of polynomial functions.
 -/

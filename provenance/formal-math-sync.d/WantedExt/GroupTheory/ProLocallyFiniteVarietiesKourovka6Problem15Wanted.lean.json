@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ProLocallyFiniteVarietiesKourovka6Problem15Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6ae542981ad5c270d26a51849aca55ef35096c7d5f1609177fcf34ee325f8af5", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean from MathlibExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Defs.lean.", "upstream_sha256": "f998b01faffe3755bca5840457492bb918ad6bbaaca2a242e155840a3e22780e"}
+  ]
+}
