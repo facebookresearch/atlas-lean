@@ -1343,9 +1343,16 @@ section ChoreMaximinShare
 
 variable {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ] [DecidableEq ι] [Nonempty ι]
 
-/-- Chores maximin share of agent `i`, for costs `c`: the least cost `i` can guarantee by choosing
-the allocation, as a finset minimum over all allocations `A` of the finset maximum over agents `j`
-of `bundleValue c i (bundle A j)`. -/
+/-- **Chores maximin share.** Let agent $i$ have a cost $c_i(g)$ for each chore $g$ of a finite
+set, and the sum of its chores' costs for a bundle. Her maximin share is
+$\mu_i = \min_A \max_j c_i(A_j)$, the least, over all allocations $A$ of the chores to the agents,
+of the largest cost to her of a bundle $A_j$ (empty bundles allowed): the least cost she can
+guarantee by choosing the allocation. Here it is a finset minimum over all allocations `A` of the
+finset maximum over agents `j` of `bundleValue c i (bundle A j)`, for real costs of any sign.
+
+Source: X. Huang and P. Lu, *An algorithmic framework for approximating maximin share allocation
+of chores*, EC '21, 630–631, Section 2 (numbering of arXiv:1907.04505v4, the version read), where
+costs are nonnegative. -/
 noncomputable def choreMaximinShare (c : ι → γ → ℝ) (i : ι) : ℝ :=
   haveI : Nonempty (γ → ι) := ⟨fun _ => Classical.choice inferInstance⟩
   (Finset.univ.image (fun A : γ → ι =>
