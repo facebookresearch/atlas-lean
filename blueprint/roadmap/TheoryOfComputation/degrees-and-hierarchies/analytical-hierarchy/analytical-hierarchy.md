@@ -23,15 +23,6 @@ total computable injective $f$. A set is *$\Sigma^1_n$-complete* (resp. *$\Pi^1_
 (resp. $\Pi^1_n$) and every set of that class is 1-reducible to it; it is *hard* if it satisfies the second condition. Sets of
 tuples, and sets of finite objects such as automata, are identified with sets of naturals through computable codings.
 
-## Depends on
-
-- [The arithmetical class $\Sigma_n$](../arithmetical-hierarchy/is-sigma.md)
-- [The arithmetical class $\Pi_n$](../arithmetical-hierarchy/is-pi.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For each $n \ge 1$: $\Sigma^1_n \cup \Pi^1_n \subseteq \Sigma^1_{n+1} \cap \Pi^1_{n+1}$, a set is in $\Sigma^1_n$ iff its
@@ -42,6 +33,11 @@ $\exists^1 \forall^0$). Every arithmetical set, in particular every recursively 
 $\Delta^1_1 = \Sigma^1_1 \cap \Pi^1_1$, so a $\Sigma^1_1$-hard or $\Pi^1_1$-hard set is not arithmetical and a fortiori
 undecidable. A typical $\Sigma^1_1$-complete set (Harel) is the set of nondeterministic Turing machines that, started on the
 blank tape, have an infinite computation entering the initial state infinitely often.
+
+Statement prerequisites:
+
+- [The arithmetical class $\Sigma_n$](../arithmetical-hierarchy/is-sigma.md)
+- [The arithmetical class $\Pi_n$](../arithmetical-hierarchy/is-pi.md)
 
 ## Sources
 
