@@ -2079,6 +2079,80 @@ private theorem lemma11 (h2 : P2 w (ownOf E))
 
 end Lemma11
 
+/-! ### The complete graph -/
+
+section Complete
+
+variable (hw : ∀ i, Monotone (w i)) (hirr : ∀ i (e : Edge ι) S, i ∉ e.1 → w i (insert e S) = w i S)
+include hw hirr
+
+omit hw hirr in
+-- With at most two agents there is at most one edge.
+private theorem edge_eq_of_card_le (hcard : Fintype.card ι ≤ 2) (e e' : Edge ι) : e = e' := by
+  classical
+  obtain ⟨⟨a, b⟩, hab⟩ := Quot.exists_rep e.1
+  obtain ⟨⟨c, d⟩, hcd⟩ := Quot.exists_rep e'.1
+  have hne : a ≠ b := by
+    have := e.2
+    rw [← hab] at this
+    simpa using this
+  have hne' : c ≠ d := by
+    have := e'.2
+    rw [← hcd] at this
+    simpa using this
+  have hcover : ∀ x, x = a ∨ x = b := fun x => by
+    by_contra h
+    push Not at h
+    have : ({x, a, b} : Finset ι).card = 3 := by
+      rw [card_insert_of_notMem (by simp [h.1, h.2]), card_pair hne]
+    have := card_le_univ ({x, a, b} : Finset ι)
+    omega
+  apply Subtype.ext
+  rw [← hab, ← hcd]
+  change s(a, b) = s(c, d)
+  rcases hcover c with rfl | rfl <;> rcases hcover d with rfl | rfl
+  · exact absurd rfl hne'
+  · rfl
+  · exact Sym2.eq_swap
+  · exact absurd rfl hne'
+
+-- The source's Theorem 3 on the complete graph: a complete EFX allocation exists.
+private theorem exists_complete_efx : ∃ A : Edge ι → ι, ∀ a b, ∀ g ∈ univ.filter (fun e => A e = b),
+    w a ((univ.filter fun e => A e = b).erase g) ≤ w a (univ.filter fun e => A e = a) := by
+  classical
+  by_cases hcard : 3 ≤ Fintype.card ι
+  · obtain ⟨E, hmem, hE, h2, hchainF⟩ := exists_initial hw hirr hcard
+    let f : ι → ι := fun a => Sym2.Mem.other (hmem a)
+    have hf : ∀ a, f a ∈ (E a).1 ∧ f a ≠ a := fun a =>
+      ⟨Sym2.other_mem (hmem a), Sym2.other_ne (E a).2 (hmem a)⟩
+    have hchain := hchainF f hf
+    have hor0 := orient_ownOf hE hmem
+    have hefx0 := efx_ownOf hw hE
+    have hfinal : ∀ own', IsOrient own' → IsEFX w own' → K2 w own' → Special w own' →
+        ∃ A : Edge ι → ι, ∀ a b, ∀ g ∈ univ.filter (fun e => A e = b),
+          w a ((univ.filter fun e => A e = b).erase g) ≤
+            w a (univ.filter fun e => A e = a) := fun own' h1 h2' h3 h4 => by
+      obtain ⟨own, hor, hefx, h2'', h4'⟩ := exists_final hw hirr h1 h2' h3 h4
+      exact exists_complete hw hirr hor hefx h2'' h4'
+    by_cases h3 : P3 w (ownOf E)
+    · by_cases h4 : P4 w (ownOf E)
+      · exact exists_complete hw hirr hor0 hefx0 h2 h4
+      · obtain ⟨own', h1, h2', h3', h4'⟩ := lemma11 hw hirr hmem hE hf h2 hchain h3 h4
+        exact hfinal own' h1 h2' h3' h4'
+    · obtain ⟨own', h1, h2', h3', h4'⟩ := special_of_not_p3 hw hirr hor0 hefx0 h2 h3
+      exact hfinal own' h1 h2' h3' h4'
+  · push Not at hcard
+    refine ⟨fun e => (Quot.out e.1).1, fun a b g hg => ?_⟩
+    have : (univ.filter fun e : Edge ι => (Quot.out e.1).1 = b).erase g = ∅ := by
+      ext e
+      simp only [mem_erase, mem_filter, mem_univ, true_and, notMem_empty, iff_false, not_and]
+      intro hne
+      exact absurd (edge_eq_of_card_le (by omega) e g) hne
+    rw [this]
+    exact hw a (empty_subset _)
+
+end Complete
+
 end Core
 
 end MathlibExt.GameTheory.FairDivision.EFXGraphicalValuations
