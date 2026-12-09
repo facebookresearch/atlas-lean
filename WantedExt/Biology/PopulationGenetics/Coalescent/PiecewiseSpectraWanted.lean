@@ -14,6 +14,7 @@ public import MathlibExt.AlgebraicGeometry.SemialgebraicSets
 public import Mathlib.Analysis.Convex.Intrinsic
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraCoalZariskiClosure
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraCoalSetStrictGrowth
+public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraFiniteEpochSaturation
 
 /-!
 # Geometry of spectra of piecewise-constant histories
@@ -72,13 +73,6 @@ theorem_wanted normalized_dimension {n k : ℕ} (hn : 2 ≤ n) (hk : 0 < k) (r :
     (∃ e : Fin r ↪ Fin (n - 1),
       (interior ((fun v : Fin (n - 1) → ℝ => v ∘ e) '' (normalize '' coalSet n k))).Nonempty) ↔
       r ≤ min (2 * k - 2) (n - 2)
-
-/-- For each `n ≥ 2`, there is a least positive `κ` such that the `κ`-epoch spectrum
-image contains every positive finite-epoch spectrum image, and `⌈n/2⌉ ≤ κ ≤ 2n−1`
-(Theorem 8). This is attainment, not equality of closures. -/
-theorem_wanted finite_epoch_saturation {n : ℕ} (hn : 2 ≤ n) :
-    ∃ κ : ℕ, IsLeast {l : ℕ | 0 < l ∧ ∀ q, 0 < q → spectrumSet n q ⊆ spectrumSet n l} κ ∧
-      (n + 1) / 2 ≤ κ ∧ κ ≤ 2 * n - 1
 
 /-- For `2 ≤ k < κ`, where `κ` is the least saturating epoch count, the spectrum image
 is nonconvex (Theorem 8). No conclusion about convexity at or beyond `κ` is needed here. -/
