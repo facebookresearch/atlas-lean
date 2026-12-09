@@ -4,7 +4,7 @@ In an exact possibly nonunital complex C*-algebra $A$ with the star order, suppo
 
 $$\|s^*a^2s-a^2\|<\epsilon,\qquad \|t^*b^2t-b^2\|<\epsilon,\qquad \|s^*ab t\|<\epsilon.$$
 
-Kirchberg and Sierakowski write that "In general, it is an open question whether the notions of strong pure infiniteness, pure infiniteness and weak pure infiniteness coincide or not", and that "When A is simple, the three properties are equivalent". The statement here, for exact algebras, has been claimed in an OpenAI preprint, "Weak pure infiniteness and O∞ absorption" (25 September 2026).
+Kirchberg and Sierakowski, in their accepted Münster J. Math. manuscript (Remark 3.2(iii)), write that "In general, it is an open question whether the notions of strong pure infiniteness, pure infiniteness and weak pure infiniteness coincide or not", and that "When A is simple, the three properties are equivalent". The statement here, for exact algebras, has been claimed in an OpenAI preprint, "Weak pure infiniteness and O∞ absorption" (25 September 2026).
 
 ## Depends on
 
