@@ -30579,6 +30579,7 @@
   "WantedExt/SetTheory/SupercompactWanted": {"to": "SetTheory/large-cardinals", "title": "Supercompactness"},
   "WantedExt/SetTheory/ZFCWanted": {"to": "SetTheory/axiomatic-set-theory", "title": "Zermelo–Fraenkel axioms"},
   "WantedExt/StatisticalMechanics/CanonicalEnergyHistogramWanted": {"to": "StatisticalMechanics/spin-models", "title": "Canonical probabilities from an energy histogram"},
+  "WantedExt/StatisticalMechanics/CanonicalRadialGibbsWeightWanted": {"to": "StatisticalMechanics/gibbs-states-and-phase-transitions", "title": "Continuum radial potentials"},
   "WantedExt/StatisticalMechanics/CurieWeissWanted": {"to": "StatisticalMechanics/renormalization-group-and-mean-field", "title": "Curie–Weiss mean-field ferromagnet (worked capstone)", "folder": "curie-weiss-worked-capstone"},
   "WantedExt/StatisticalMechanics/FeynmanKacChordCurrentsWanted": {"to": "StatisticalMechanics/nonequilibrium-fluctuation-relations", "title": "Current fluctuation theorems"},
   "WantedExt/StatisticalMechanics/FreeIsingCylinderLawWanted": {"to": "StatisticalMechanics/gibbs-states-and-phase-transitions", "title": "The free Ising cylinder law on a regular tree"},
