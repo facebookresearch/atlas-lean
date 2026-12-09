@@ -15,6 +15,8 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Normed.Module.Seminorm.Norm
 import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+import Mathlib.Algebra.Order.Star.Real
+import MathlibExt.ControlTheory.LQR.FiniteHorizon
 
 /-!
 # The Riccati recursion converges to the stabilizing solution
@@ -158,25 +160,12 @@ theorem riccatiMap_sub_riccatiMap (hM₁ : M₁ᵀ = M₁) (hR : Rᵀ = R)
   rw [Matrix.mul_sub (A - B * riccatiGain A B R M₁)ᵀ M₁ M₂, Matrix.sub_mul, h1, h2]
   abel
 
-omit [DecidableEq ι] in
--- A positive semidefinite matrix is symmetric.
-private theorem transpose_eq_of_posSemidef {κ : Type*} {P : Matrix κ κ ℝ} (hP : P.PosSemidef) :
-    Pᵀ = P := by
-  rw [← conjTranspose_eq_transpose_of_trivial]; exact hP.isHermitian
-
-omit [Fintype ι] [DecidableEq ι] in
--- `R + Bᵀ M B` is positive definite for positive definite `R` and positive semidefinite `M`.
-theorem posDef_add_of_posSemidef (hR : R.PosDef) (hM : M.PosSemidef) :
-    (R + Bᵀ * M * B).PosDef := by
-  have hBMB : (Bᵀ * M * B).PosSemidef := by
-    simpa [conjTranspose_eq_transpose_of_trivial, Matrix.mul_assoc] using
-      hM.conjTranspose_mul_mul_same B
-  exact hR.add_posSemidef hBMB
-
 -- `R + Bᵀ M B` is invertible for positive definite `R` and positive semidefinite `M`.
 theorem isUnit_det_of_posSemidef (hR : R.PosDef) (hM : M.PosSemidef) :
-    IsUnit (R + Bᵀ * M * B).det :=
-  (Matrix.isUnit_iff_isUnit_det _).mp (posDef_add_of_posSemidef hR hM).isUnit
+    IsUnit (R + Bᵀ * M * B).det := by
+  classical
+  exact (Matrix.isUnit_iff_isUnit_det _).mp
+    (ControlTheory.posDef_R_add_transpose_mul_mul hM hR).isUnit
 
 /-! ### Uniqueness among stabilizing solutions -/
 
@@ -191,8 +180,8 @@ theorem eq_of_isConvergent [DecidableEq σ] {P₁ P₂ : Matrix σ σ ℝ} (hR :
   set X₂ := A - B * riccatiGain A B R P₂
   have hstep : P₁ - P₂ = X₁ᵀ * (P₁ - P₂) * X₂ := by
     conv_lhs => rw [← hfix₁, ← hfix₂]
-    exact riccatiMap_sub_riccatiMap (transpose_eq_of_posSemidef hP₁)
-      (transpose_eq_of_posSemidef hR.posSemidef) (isUnit_det_of_posSemidef hR hP₁)
+    exact riccatiMap_sub_riccatiMap hP₁.isHermitian.isSymm.eq
+      hR.posSemidef.isHermitian.isSymm.eq (isUnit_det_of_posSemidef hR hP₁)
       (isUnit_det_of_posSemidef hR hP₂)
   have hpow : ∀ j : ℕ, P₁ - P₂ = (X₁ ^ j)ᵀ * (P₁ - P₂) * X₂ ^ j := by
     intro j
@@ -364,11 +353,10 @@ private theorem ContinuousAt.matrix_mul' {α κ τ ρ : Type*} [TopologicalSpace
     (continuous_fst.matrix_mul continuous_snd).continuousAt
   exact h.comp (f := fun x => (f x, g x)) (hf.prodMk hg)
 
--- The Riccati update is continuous at every positive semidefinite matrix.
-theorem continuousAt_riccatiMap (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.PosSemidef) :
-    ContinuousAt (riccatiMap A B Q R) P := by
-  have hdet : IsUnit (R + Bᵀ * P * B).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp (posDef_add_of_posSemidef hR hP).isUnit
+-- The gain is continuous at every positive semidefinite matrix.
+theorem continuousAt_riccatiGain (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.PosSemidef) :
+    ContinuousAt (riccatiGain A B R) P := by
+  have hdet : IsUnit (R + Bᵀ * P * B).det := isUnit_det_of_posSemidef hR hP
   have hc : Continuous fun M : Matrix σ σ ℝ => R + Bᵀ * M * B :=
     continuous_const.add ((continuous_const.matrix_mul continuous_id).matrix_mul continuous_const)
   have hinv : ContinuousAt (fun M : Matrix σ σ ℝ => (R + Bᵀ * M * B)⁻¹) P := by
@@ -377,16 +365,32 @@ theorem continuousAt_riccatiMap (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.P
       rwa [IsUnit.unit_spec] at this
     exact (continuousAt_matrix_inv _ h0).comp (f := fun M : Matrix σ σ ℝ => R + Bᵀ * M * B)
       hc.continuousAt
-  have c1 : Continuous fun M : Matrix σ σ ℝ => Aᵀ * M * A :=
-    (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const
-  have c2 : Continuous fun M : Matrix σ σ ℝ => Aᵀ * M * B :=
-    (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const
   have c3 : Continuous fun M : Matrix σ σ ℝ => Bᵀ * M * A :=
     (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const
-  unfold riccatiMap
-  exact (continuous_const.add c1).continuousAt.sub
-    (ContinuousAt.matrix_mul' (ContinuousAt.matrix_mul' (c2.continuousAt (x := P)) hinv)
-      (c3.continuousAt (x := P)))
+  unfold riccatiGain
+  exact ContinuousAt.matrix_mul' hinv (c3.continuousAt (x := P))
+
+-- The Riccati update is continuous at every positive semidefinite matrix.
+theorem continuousAt_riccatiMap (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.PosSemidef) :
+    ContinuousAt (riccatiMap A B Q R) P := by
+  have h : riccatiMap A B Q R = fun M => Q + Aᵀ * M * (A - B * riccatiGain A B R M) :=
+    funext fun M => riccatiMap_eq_add_mul_sub_gain
+  rw [h]
+  exact continuousAt_const.add (ContinuousAt.matrix_mul'
+    ((continuous_const.matrix_mul continuous_id).continuousAt)
+    (continuousAt_const.sub (ContinuousAt.matrix_mul' continuousAt_const
+      (continuousAt_riccatiGain hR hP))))
+
+omit [Fintype ι] [DecidableEq ι] in
+-- Polarization: the entries of a symmetric matrix from its quadratic form.
+private theorem apply_eq_polarization [DecidableEq σ] {N : Matrix σ σ ℝ} (hN : Nᵀ = N)
+    (i j : σ) :
+    N i j = ((Pi.single i 1 + Pi.single j 1) ⬝ᵥ (N *ᵥ (Pi.single i 1 + Pi.single j 1)) -
+      Pi.single i 1 ⬝ᵥ (N *ᵥ Pi.single i 1) - Pi.single j 1 ⬝ᵥ (N *ᵥ Pi.single j 1)) / 2 := by
+  simp only [Matrix.mulVec_add, add_dotProduct, dotProduct_add, mulVec_single_one,
+    single_one_dotProduct, col_apply]
+  rw [show N j i = N i j from congrFun (congrFun hN i) j]
+  ring
 
 -- Stabilizability: the iterates from zero converge to a positive semidefinite fixed point.
 theorem exists_tendsto_riccatiCostToGo_zero [DecidableEq σ] (hQ : Q.PosSemidef)
@@ -395,20 +399,14 @@ theorem exists_tendsto_riccatiCostToGo_zero [DecidableEq σ] (hQ : Q.PosSemidef)
       Tendsto (riccatiCostToGo A B Q R 0) atTop (𝓝 P) := by
   have hpsd : ∀ T, (riccatiCostToGo A B Q R 0 T).PosSemidef :=
     riccatiCostToGo_posSemidef hQ hR Matrix.PosSemidef.zero
-  have hsymm : ∀ T i j, riccatiCostToGo A B Q R 0 T j i = riccatiCostToGo A B Q R 0 T i j :=
-    fun T i j => congrFun (congrFun (transpose_eq_of_posSemidef (hpsd T)) i) j
   have hL := tendsto_quad_riccatiCostToGo_zero (A := A) (B := B) hQ hR hstab
   set L : (σ → ℝ) → ℝ := fun x => ⨆ T, x ⬝ᵥ (riccatiCostToGo A B Q R 0 T *ᵥ x) with hLdef
   let e : σ → σ → ℝ := fun i => Pi.single i 1
   have hpol : ∀ T i j, riccatiCostToGo A B Q R 0 T i j =
       ((e i + e j) ⬝ᵥ (riccatiCostToGo A B Q R 0 T *ᵥ (e i + e j)) -
         e i ⬝ᵥ (riccatiCostToGo A B Q R 0 T *ᵥ e i) -
-        e j ⬝ᵥ (riccatiCostToGo A B Q R 0 T *ᵥ e j)) / 2 := by
-    intro T i j
-    simp only [e, Matrix.mulVec_add, add_dotProduct, dotProduct_add, mulVec_single_one,
-      single_one_dotProduct, col_apply]
-    rw [hsymm T i j]
-    ring
+        e j ⬝ᵥ (riccatiCostToGo A B Q R 0 T *ᵥ e j)) / 2 :=
+    fun T i j => apply_eq_polarization (hpsd T).isHermitian.isSymm.eq i j
   let P : Matrix σ σ ℝ := Matrix.of fun i j => (L (e i + e j) - L (e i) - L (e j)) / 2
   have hlim : Tendsto (riccatiCostToGo A B Q R 0) atTop (𝓝 P) := by
     have key : Tendsto (fun T => (fun i j => riccatiCostToGo A B Q R 0 T i j : σ → σ → ℝ))
@@ -563,16 +561,6 @@ theorem isConvergent_sub_gain [DecidableEq σ] {κ : Type*} [Fintype κ] {C : Ma
         ⟨Module.End.mem_eigenspace_iff.2 (by simpa [Matrix.toLin'_apply] using heq), hv.2⟩)
   exact absurd (hL μ hev) (not_lt.2 hge)
 
--- `Cᵀ C` is positive semidefinite.
-private theorem posSemidef_transpose_mul_self' {κ τ : Type*} [Fintype κ] [Finite τ]
-    (C : Matrix κ τ ℝ) : (Cᵀ * C).PosSemidef := by
-  have := Fintype.ofFinite τ
-  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun x => ?_
-  · simp [Matrix.IsHermitian, conjTranspose_eq_transpose_of_trivial, Matrix.transpose_mul]
-  · rw [star_trivial, ← Matrix.mulVec_mulVec, dotProduct_transpose_mulVec']
-    simp only [dotProduct]
-    exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
-
 /-! ### Uniqueness among positive semidefinite solutions -/
 
 -- Under detectability of `(C, A)` with `Q = Cᵀ C`, two positive semidefinite solutions of the
@@ -590,14 +578,15 @@ theorem eq_of_fixed [DecidableEq σ] {κ : Type*} [Fintype κ] {C : Matrix κ σ
 theorem quad_riccatiMap_le_of_le (hR : R.PosDef) {M₁ M₂ : Matrix σ σ ℝ} (h₁ : M₁.PosSemidef)
     (h₂ : M₂.PosSemidef) (h : ∀ y, y ⬝ᵥ (M₁ *ᵥ y) ≤ y ⬝ᵥ (M₂ *ᵥ y)) (x : σ → ℝ) :
     x ⬝ᵥ (riccatiMap A B Q R M₁ *ᵥ x) ≤ x ⬝ᵥ (riccatiMap A B Q R M₂ *ᵥ x) := by
-  have hRT := transpose_eq_of_posSemidef hR.posSemidef
+  have hRT := hR.posSemidef.isHermitian.isSymm.eq
   calc x ⬝ᵥ (riccatiMap A B Q R M₁ *ᵥ x) ≤
         bellmanCost A B Q R M₁ x (-(riccatiGain A B R M₂ *ᵥ x)) :=
-        bellmanCost_ge (transpose_eq_of_posSemidef h₁) hRT (posDef_add_of_posSemidef hR h₁) x _
+        bellmanCost_ge h₁.isHermitian.isSymm.eq hRT
+          (by classical exact ControlTheory.posDef_R_add_transpose_mul_mul h₁ hR) x _
     _ ≤ bellmanCost A B Q R M₂ x (-(riccatiGain A B R M₂ *ᵥ x)) := by
         unfold bellmanCost
         linarith [h (A *ᵥ x + B *ᵥ -(riccatiGain A B R M₂ *ᵥ x))]
-    _ = _ := bellmanCost_neg_gain (transpose_eq_of_posSemidef h₂) hRT
+    _ = _ := bellmanCost_neg_gain h₂.isHermitian.isSymm.eq hRT
         (isUnit_det_of_posSemidef hR h₂) x
 
 -- The iterates from a positive semidefinite matrix dominate those from zero.
@@ -622,12 +611,12 @@ theorem quad_riccatiCostToGo_le [DecidableEq σ] (hQ : Q.PosSemidef) (hR : R.Pos
   set K := riccatiGain A B R P
   set Φ := A - B * K with hΦ
   set W := Q + Kᵀ * R * K with hW
-  have hRT := transpose_eq_of_posSemidef hR.posSemidef
+  have hRT := hR.posSemidef.isHermitian.isSymm.eq
   have hstep : ∀ M : Matrix σ σ ℝ, M.PosSemidef → ∀ y, y ⬝ᵥ (riccatiMap A B Q R M *ᵥ y) ≤
       y ⬝ᵥ (W *ᵥ y) + (Φ *ᵥ y) ⬝ᵥ (M *ᵥ (Φ *ᵥ y)) := by
     intro M hM y
-    have h := bellmanCost_ge (A := A) (B := B) (Q := Q) (transpose_eq_of_posSemidef hM) hRT
-      (posDef_add_of_posSemidef (B := B) hR hM) y (-(K *ᵥ y))
+    have h := bellmanCost_ge (A := A) (B := B) (Q := Q) hM.isHermitian.isSymm.eq hRT
+      (by classical exact ControlTheory.posDef_R_add_transpose_mul_mul hM hR) y (-(K *ᵥ y))
     have hAx : A *ᵥ y + B *ᵥ -(K *ᵥ y) = Φ *ᵥ y := by
       rw [Matrix.mulVec_neg, ← sub_eq_add_neg, Matrix.mulVec_mulVec, ← Matrix.sub_mulVec]
     unfold bellmanCost at h
@@ -699,22 +688,14 @@ private theorem tendsto_of_tendsto_quad {M : ℕ → Matrix σ σ ℝ} {P : Matr
     (h : ∀ x, Tendsto (fun k => x ⬝ᵥ (M k *ᵥ x)) atTop (𝓝 (x ⬝ᵥ (P *ᵥ x)))) :
     Tendsto M atTop (𝓝 P) := by
   classical
-  let e : σ → σ → ℝ := fun i => Pi.single i 1
-  have hpol : ∀ N : Matrix σ σ ℝ, Nᵀ = N → ∀ i j, N i j =
-      ((e i + e j) ⬝ᵥ (N *ᵥ (e i + e j)) - e i ⬝ᵥ (N *ᵥ e i) - e j ⬝ᵥ (N *ᵥ e j)) / 2 := by
-    intro N hN i j
-    simp only [e, Matrix.mulVec_add, add_dotProduct, dotProduct_add, mulVec_single_one,
-      single_one_dotProduct, col_apply]
-    rw [show N j i = N i j from congrFun (congrFun hN i) j]
-    ring
   have key : Tendsto (fun k => (fun i j => M k i j : σ → σ → ℝ)) atTop
       (𝓝 (fun i j => P i j)) := by
     rw [tendsto_pi_nhds]
     intro i
     rw [tendsto_pi_nhds]
     intro j
-    rw [hpol P hP i j]
-    simp only [hpol (M _) (hM _) i j]
+    rw [apply_eq_polarization hP i j]
+    simp only [apply_eq_polarization (hM _) i j]
     exact (((h _).sub (h _)).sub (h _)).div_const 2
   exact key
 
@@ -725,11 +706,11 @@ theorem tendsto_riccatiCostToGo [DecidableEq σ] {κ : Type*} [Fintype κ] {C : 
     (hP : P.PosSemidef) (hfix : riccatiMap A B Q R P = P)
     (hlim0 : Tendsto (riccatiCostToGo A B Q R 0) atTop (𝓝 P)) {M₀ : Matrix σ σ ℝ}
     (hM₀ : M₀.PosSemidef) : Tendsto (riccatiCostToGo A B Q R M₀) atTop (𝓝 P) := by
-  have hQ : Q.PosSemidef := hQC ▸ posSemidef_transpose_mul_self' C
+  have hQ : Q.PosSemidef := hQC ▸ by simpa using Matrix.posSemidef_conjTranspose_mul_self C
   have hΦ := isConvergent_sub_gain hQC hR hP hfix hdet
   refine tendsto_of_tendsto_quad
-    (fun k => transpose_eq_of_posSemidef (riccatiCostToGo_posSemidef hQ hR hM₀ k))
-    (transpose_eq_of_posSemidef hP) fun x => ?_
+    (fun k => (riccatiCostToGo_posSemidef hQ hR hM₀ k).isHermitian.isSymm.eq)
+    hP.isHermitian.isSymm.eq fun x => ?_
   have hlow : Tendsto (fun k => x ⬝ᵥ (riccatiCostToGo A B Q R 0 k *ᵥ x)) atTop
       (𝓝 (x ⬝ᵥ (P *ᵥ x))) :=
     ((continuous_const.dotProduct (continuous_id.matrix_mulVec continuous_const)).tendsto P).comp
@@ -902,24 +883,6 @@ private theorem exists_entrySum_prodFrom_le [DecidableEq σ] {Φ : Matrix σ σ 
       _ = N 1 * L' ^ J * N 1 * (N 1 * L' ^ (m + 1)) := by ring
       _ ≤ _ := le_add_of_nonneg_left hA
 
--- The gain is continuous at every positive semidefinite matrix.
-theorem continuousAt_riccatiGain (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.PosSemidef) :
-    ContinuousAt (riccatiGain A B R) P := by
-  have hdet : IsUnit (R + Bᵀ * P * B).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp (posDef_add_of_posSemidef hR hP).isUnit
-  have hc : Continuous fun M : Matrix σ σ ℝ => R + Bᵀ * M * B :=
-    continuous_const.add ((continuous_const.matrix_mul continuous_id).matrix_mul continuous_const)
-  have hinv : ContinuousAt (fun M : Matrix σ σ ℝ => (R + Bᵀ * M * B)⁻¹) P := by
-    have h0 : ContinuousAt Ring.inverse (R + Bᵀ * P * B).det := by
-      have := NormedRing.inverse_continuousAt hdet.unit
-      rwa [IsUnit.unit_spec] at this
-    exact (continuousAt_matrix_inv _ h0).comp (f := fun M : Matrix σ σ ℝ => R + Bᵀ * M * B)
-      hc.continuousAt
-  have c3 : Continuous fun M : Matrix σ σ ℝ => Bᵀ * M * A :=
-    (continuous_const.matrix_mul continuous_id).matrix_mul continuous_const
-  unfold riccatiGain
-  exact ContinuousAt.matrix_mul' hinv (c3.continuousAt (x := P))
-
 -- The error after `j` steps: `M_j - P = (Ψ_0 ⋯ Ψ_{j-1})ᵀ (M_0 - P) (A - B K)^j`.
 private theorem riccatiCostToGo_sub_eq [DecidableEq σ] (hQ : Q.PosSemidef) (hR : R.PosDef)
     {P : Matrix σ σ ℝ} (hP : P.PosSemidef) (hfix : riccatiMap A B Q R P = P)
@@ -932,7 +895,7 @@ private theorem riccatiCostToGo_sub_eq [DecidableEq σ] (hQ : Q.PosSemidef) (hR 
   | succ j ih =>
     have hj := riccatiCostToGo_posSemidef (A := A) (B := B) hQ hR hM₀ j
     have hd := riccatiMap_sub_riccatiMap (A := A) (B := B) (Q := Q)
-      (transpose_eq_of_posSemidef hj) (transpose_eq_of_posSemidef hR.posSemidef)
+      hj.isHermitian.isSymm.eq hR.posSemidef.isHermitian.isSymm.eq
       (isUnit_det_of_posSemidef hR hj) (isUnit_det_of_posSemidef hR hP)
     change riccatiMap A B Q R (riccatiCostToGo A B Q R M₀ j) - P = _
     conv_lhs => rw [← hfix]
@@ -947,7 +910,7 @@ theorem exists_entrySum_riccatiCostToGo_sub_le [DecidableEq σ] {κ : Type*} [Fi
     (hM₀ : M₀.PosSemidef) :
     ∃ a θ : ℝ, 0 ≤ a ∧ 0 < θ ∧ θ < 1 ∧
       ∀ j, ∑ i, ∑ k, |(riccatiCostToGo A B Q R M₀ j - P) i k| ≤ a * θ ^ j := by
-  have hQ : Q.PosSemidef := hQC ▸ posSemidef_transpose_mul_self' C
+  have hQ : Q.PosSemidef := hQC ▸ by simpa using Matrix.posSemidef_conjTranspose_mul_self C
   have hΦ := isConvergent_sub_gain hQC hR hP hfix hdet
   have hconv := tendsto_riccatiCostToGo hQC hR hdet hP hfix hlim0 hM₀
   have hBX : Continuous fun X : Matrix ι σ ℝ => B * X := continuous_const.matrix_mul continuous_id
@@ -1015,9 +978,11 @@ pp. 76–83: the conclusions (4.3), (4.4) and (4.6) of point 2 (p. 77), the boun
 gain (pp. 78–79), the monotonicity from zero (pp. 79–80), the stability argument (pp. 80–81) and
 the uniqueness of the nonnegative definite solution (p. 82), stated there for the variance
 equation (4.1) of the Kalman filter, which is this recursion under `F = Aᵀ`, `H = B`, `G = Cᵀ` and
-`Q = 1`. The convergence from every `M_0` is derived here by comparison with the fixed gain
-`K(P)`, and the rate by bounding the products of the gains `K(M_j)`, where the source treats
-`M_0 = ρ I` (p. 81); item 3 is derived here from the identity
+noise covariance `Q = I`. The source proves the convergence from every `M_0` from the start
+`M_0 = ρ I` and a sandwich (pp. 81–82); the proof here goes by comparison with the fixed gain
+`K(P)`. The rate for every `M_0` is derived here, by bounding the products of the closed-loop
+matrices `A - B K(M_j)`, where the source gives it for `M_0 = ρ I` (p. 81); item 3 is derived
+here from the identity
 `𝓡(M_1) - 𝓡(M_2) = (A - B K(M_1))ᵀ (M_1 - M_2) (A - B K(M_2))`. -/
 theorem riccatiCostToGo_tendsto_stabilizing [DecidableEq σ] {κ : Type*} [Fintype κ]
     (A : Matrix σ σ ℝ) (B : Matrix σ ι ℝ) (C : Matrix κ σ ℝ) {R : Matrix ι ι ℝ}
@@ -1041,7 +1006,7 @@ theorem riccatiCostToGo_tendsto_stabilizing [DecidableEq σ] {κ : Type*} [Finty
       riccatiMap A B (Cᵀ * C) R P₁ = P₁ → riccatiMap A B (Cᵀ * C) R P₂ = P₂ →
       IsConvergent (A - B * riccatiGain A B R P₁) →
       IsConvergent (A - B * riccatiGain A B R P₂) → P₁ = P₂ := by
-  have hQ : (Cᵀ * C).PosSemidef := posSemidef_transpose_mul_self' C
+  have hQ : (Cᵀ * C).PosSemidef := by simpa using Matrix.posSemidef_conjTranspose_mul_self C
   refine ⟨fun hstab => ?_, fun hstab hdet P hP hfix => ?_,
     fun P₁ P₂ hP₁ hP₂ hfix₁ hfix₂ hc₁ hc₂ => eq_of_isConvergent hR hP₁ hP₂ hfix₁ hfix₂ hc₁ hc₂⟩
   · obtain ⟨P, hP, hfix, hlim⟩ := exists_tendsto_riccatiCostToGo_zero (A := A) (B := B) hQ hR hstab
