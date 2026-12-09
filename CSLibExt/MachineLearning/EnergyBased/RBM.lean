@@ -57,14 +57,19 @@ namespace Cslib.MachineLearning.RBM
 /-- The real indicator value of a binary coordinate. -/
 def bit (b : Bool) : ℝ := if b then 1 else 0
 
-/-- The RBM score, namely minus the energy
-`E(v,h) = -aᵀv - bᵀh - vᵀWh`. -/
+/-- **Score of a restricted Boltzmann machine.** For visible biases $a \in \mathbb{R}^m$, hidden
+biases $b \in \mathbb{R}^k$, weights $W \in \mathbb{R}^{m \times k}$ and binary vectors
+$v \in \{0,1\}^m$, $h \in \{0,1\}^k$, the RBM score is minus the energy
+$E(v,h) = -a^\top v - b^\top h - v^\top W h$, that is $\sum_i a_i v_i + \sum_j b_j h_j + \sum_{i,j}
+v_i W_{ij} h_j$. -/
 noncomputable def score {m k : ℕ} (a : Fin m → ℝ) (b : Fin k → ℝ)
     (W : Fin m → Fin k → ℝ) (v : Fin m → Bool) (h : Fin k → Bool) : ℝ :=
   (∑ i, a i * bit (v i)) + (∑ j, b j * bit (h j)) +
     ∑ i, ∑ j, bit (v i) * W i j * bit (h j)
 
-/-- The logit for hidden coordinate `j` given visible vector `v`. -/
+/-- **Logit of a hidden unit.** For hidden biases $b \in \mathbb{R}^k$, weights
+$W \in \mathbb{R}^{m \times k}$ and a binary visible vector $v \in \{0,1\}^m$, the logit of hidden
+coordinate $j$ is $b_j + \sum_i v_i W_{ij}$. -/
 noncomputable def hiddenLogit {m k : ℕ} (b : Fin k → ℝ)
     (W : Fin m → Fin k → ℝ) (v : Fin m → Bool) (j : Fin k) : ℝ :=
   b j + ∑ i, bit (v i) * W i j
@@ -74,14 +79,16 @@ noncomputable def visibleLogit {m k : ℕ} (a : Fin m → ℝ)
     (W : Fin m → Fin k → ℝ) (h : Fin k → Bool) (i : Fin m) : ℝ :=
   a i + ∑ j, W i j * bit (h j)
 
-/-- The conditional Gibbs mass of hidden vector `h` given visible vector `v`,
-as a real ratio of exponentiated scores. -/
+/-- **Conditional law of the hidden units.** For a binary RBM with score $s(v,h)$ (`score`), the
+conditional Gibbs mass of the hidden vector $h \in \{0,1\}^k$ given the visible vector
+$v \in \{0,1\}^m$ is $\exp s(v,h) \big/ \sum_{h' \in \{0,1\}^k} \exp s(v,h')$. -/
 noncomputable def condHidden {m k : ℕ} (a : Fin m → ℝ) (b : Fin k → ℝ)
     (W : Fin m → Fin k → ℝ) (v : Fin m → Bool) (h : Fin k → Bool) : ℝ :=
   Real.exp (score a b W v h) / (∑ h', Real.exp (score a b W v h'))
 
-/-- The conditional Gibbs mass of visible vector `v` given hidden vector `h`,
-as a real ratio of exponentiated scores. -/
+/-- **Conditional law of the visible units.** For a binary RBM with score $s(v,h)$ (`score`), the
+conditional Gibbs mass of the visible vector $v \in \{0,1\}^m$ given the hidden vector
+$h \in \{0,1\}^k$ is $\exp s(v,h) \big/ \sum_{v' \in \{0,1\}^m} \exp s(v',h)$. -/
 noncomputable def condVisible {m k : ℕ} (a : Fin m → ℝ) (b : Fin k → ℝ)
     (W : Fin m → Fin k → ℝ) (v : Fin m → Bool) (h : Fin k → Bool) : ℝ :=
   Real.exp (score a b W v h) / (∑ v', Real.exp (score a b W v' h))
@@ -213,8 +220,11 @@ private theorem visible_coord_false {m k : ℕ} (a : Fin m → ℝ)
   simp only [bit_false, zero_mul, Real.exp_zero]
   rw [one_sub_sigmoid, one_div]
 
-/-- In a binary RBM with no hidden-hidden couplings, the hidden conditional
-factorizes into coordinate sigmoids. -/
+/-- **The hidden conditional factorizes into sigmoids.** In a binary RBM, with $v \in \{0,1\}^m$ and
+$h \in \{0,1\}^k$, the conditional Gibbs mass of $h$ given $v$ is the product over hidden
+coordinates $j$ of $\sigma(\ell_j)$ if $h_j = 1$ and $1 - \sigma(\ell_j)$ if $h_j = 0$, where
+$\ell_j = b_j + \sum_i v_i W_{ij}$ is the logit of hidden coordinate $j$ (`hiddenLogit`) and
+$\sigma$ is the logistic sigmoid. -/
 theorem condHidden_eq_prod_sigmoid {m k : ℕ} (a : Fin m → ℝ)
     (b : Fin k → ℝ) (W : Fin m → Fin k → ℝ) (v : Fin m → Bool)
     (h : Fin k → Bool) :
@@ -252,8 +262,11 @@ theorem condHidden_eq_prod_sigmoid {m k : ℕ} (a : Fin m → ℝ)
     rw [ite_eq_right hj, hjf]
     exact hidden_coord_false b W v j
 
-/-- In a binary RBM with no visible-visible couplings, the visible conditional
-factorizes into coordinate sigmoids. -/
+/-- **The visible conditional factorizes into sigmoids.** In a binary RBM, with $v \in \{0,1\}^m$
+and $h \in \{0,1\}^k$, the conditional Gibbs mass of $v$ given $h$ is the product over visible
+coordinates $i$ of $\sigma(\ell'_i)$ if $v_i = 1$ and $1 - \sigma(\ell'_i)$ if $v_i = 0$, where
+$\ell'_i = a_i + \sum_j W_{ij} h_j$ is the logit of visible coordinate $i$ (`visibleLogit`) and
+$\sigma$ is the logistic sigmoid. -/
 theorem condVisible_eq_prod_sigmoid {m k : ℕ} (a : Fin m → ℝ)
     (b : Fin k → ℝ) (W : Fin m → Fin k → ℝ) (v : Fin m → Bool)
     (h : Fin k → Bool) :

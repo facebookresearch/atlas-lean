@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.FactorialEvenPrimeExponentsErdosProblem646Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #646, https://www.erdosproblems.com/646 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006966 (`EP-646`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006966 (`EP-646`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 'Divisible by an even power of `p`' means that the exact power of `p` dividing `n!` is even
 (`padicValNat p n!` even); the primes form a finite set. Compared with the formal-conjectures

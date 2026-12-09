@@ -36,7 +36,7 @@ holds at 6 GiB each; on a shared machine, `ATLAS_AUDIT_WORKERS=N` sets the count
 Preflight also validates the semantic Lake target graph so the archived `v1/`
 package cannot enter the root build through a glob, dependency, or extra target.
 The approved `theorem_wanted` and `def_wanted` source forms are enforced in
-review using `REVIEWING.md` and the pull request checklist.
+review using `docs/contributing/reviewing.md` and the pull request checklist.
 
 For a read-only source/report inventory of the archived v1 books, see
 [`INVENTORY.md`](INVENTORY.md). It records historical metadata and source
@@ -103,7 +103,7 @@ python3 scripts/remerge_bookkeeping.py --head <approved commit> --commit --branc
 `--proof` writes the mechanical proof: the merge differs from Git's own merge of the head and `main` only in the
 resolved files, all of them bookkeeping files; the ledger keeps every row of both sides, and the links files and the
 taxonomy keep every row and entry that neither side removed. Pushed, the merge is a new head: it needs the approval
-that CONTRIBUTING.md (How PRs merge) requires of any head, and the proof file is the evidence for that review. The
+that docs/infra/merging.md (How PRs merge) requires of any head, and the proof file is the evidence for that review. The
 exit status is 0 when resolved, 2 when refused, 3 when there is no conflict and 4 when a check failed; see
 `scripts/remerge_bookkeeping.py --help`.
 
