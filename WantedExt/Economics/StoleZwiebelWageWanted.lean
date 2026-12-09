@@ -71,7 +71,3 @@ def_wanted stoleZwiebelWageEquation
           (1 - η) * b) ∧ satisfiesWageBillBoundary w }
 
 end MathlibExt.Economics.StoleZwiebelWageWanted
-
-namespace MetaMathlibExt
-
-end MetaMathlibExt
