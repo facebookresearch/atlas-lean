@@ -15,3 +15,4 @@
 - [Stochastic separation in high dimensions](stochastic-separation-in-high-dimensions/README.md)
 - [Structural eigenmode models of functional connectivity](structural-eigenmode-models-of-functional-connectivity/README.md)
 - [Mathematics of brain and cognitive science](brain-and-cognitive-science/README.md)
+- [Identifiable contrasts vanish on the design's null space](contrast-identifiable-iff-vanishes-on-ke.md)

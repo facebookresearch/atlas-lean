@@ -173,32 +173,31 @@ theorem sat_mem_dominoRegex {σ : Fin 1 → List (BlockSym α)}
   change σ 0 ∈ (EncodedRegex.flatten (dominoRegex P)).toRegex.matches' ↔ _
   rw [EncodedRegex.toRegex_flatten]
 
+/-- If a morphism `φ` sends each domino letter `inl d` to the plain letters `(g d).map inr`,
+then `φ` maps the index word of `s` to the plain letters of `s.flatMap g`. -/
+private theorem flatMap_map_inl {φ : BlockSym α → List (BlockSym α)}
+    {g : Post.Domino α → List α}
+    (hφ : ∀ d, φ (Sum.inl d) = (g d).map Sum.inr) (s : List (Post.Domino α)) :
+    (s.map Sum.inl).flatMap φ = (s.flatMap g).map Sum.inr := by
+  rw [List.flatMap_map, List.map_flatMap]
+  simp only [hφ]
+
 /-- The top morphism applied to an index word. -/
 theorem flatMap_topFun {w : List (BlockSym α)} {s : List (Post.Domino α)}
     (hw : w = s.map Sum.inl) : w.flatMap topFun = (Post.top s).map Sum.inr := by
-  rw [hw, List.flatMap_map]
-  simp only [topFun]
-  rw [← List.map_flatMap]
-  rfl
+  rw [hw]
+  exact flatMap_map_inl (g := Prod.fst) (fun _ => rfl) s
 
 /-- The bottom morphism applied to an index word. -/
 theorem flatMap_botFun {w : List (BlockSym α)} {s : List (Post.Domino α)}
     (hw : w = s.map Sum.inl) : w.flatMap botFun = (Post.bottom s).map Sum.inr := by
-  rw [hw, List.flatMap_map]
-  simp only [botFun]
-  rw [← List.map_flatMap]
-  rfl
+  rw [hw]
+  exact flatMap_map_inl (g := Prod.snd) (fun _ => rfl) s
 
 /-- Flattening a list of one-letter blocks. -/
 theorem map_inl_flatten (s : List (Post.Domino α)) :
     s.map dominoLetter = (s.map (fun d => [dominoLetter d])).flatten := by
-  induction s with
-  | nil => rfl
-  | cons d s ih =>
-    change dominoLetter d :: s.map dominoLetter
-        = [dominoLetter d] ++ (s.map (fun d => [dominoLetter d])).flatten
-    rw [ih]
-    rfl
+  rw [List.map_eq_flatMap, List.flatMap_def]
 
 /-- **PCP is characterized by string-constraint satisfiability:** for each
 PCP instance `P`, `PCP P` holds iff the encoding constraint is satisfiable.
@@ -222,11 +221,7 @@ theorem pcp_iff_stringSat (P : List (Post.Domino α)) :
     · change eval (fun _ => s.map Sum.inl) (Term.hom topFun (Term.var 0))
           = eval (fun _ => s.map Sum.inl) (Term.hom botFun (Term.var 0))
       simp only [eval_hom, eval_var]
-      rw [List.flatMap_map, List.flatMap_map]
-      simp only [topFun, botFun]
-      rw [← List.map_flatMap, ← List.map_flatMap]
-      rw [show s.flatMap (fun d => d.1) = Post.top s from rfl,
-        show s.flatMap (fun d => d.2) = Post.bottom s from rfl, hseq]
+      rw [flatMap_topFun rfl, flatMap_botFun rfl, hseq]
     · change 1 ≤ (s.map Sum.inl).length
       rw [List.length_map]
       exact Nat.one_le_iff_ne_zero.mpr (fun h => hsne (List.length_eq_zero_iff.mp h))
@@ -240,22 +235,12 @@ theorem pcp_iff_stringSat (P : List (Post.Domino α)) :
       intro b hb
       obtain ⟨d, hd, rfl⟩ := hbs b hb
       rfl
+    have hbs_eq : (bs.map blockDomino).map (fun d => [dominoLetter d]) = bs := by
+      rw [List.map_map]
+      conv_rhs => rw [← List.map_id bs]
+      exact (List.map_congr_left hblock).symm
     have hw2 : σ 0 = (bs.map blockDomino).map Sum.inl := by
-      rw [hw]
-      have haux : ∀ bs : List (List (BlockSym α)),
-          (∀ b ∈ bs, b = [Sum.inl (blockDomino b)]) →
-            bs.flatten = (bs.map blockDomino).map Sum.inl := by
-        intro bs hbs'
-        induction bs with
-        | nil => rfl
-        | cons b bs ih =>
-          have hb := hbs' b List.mem_cons_self
-          have ih' := ih (fun b' hb' => hbs' b' (List.mem_cons_of_mem _ hb'))
-          change b ++ bs.flatten
-              = Sum.inl (blockDomino b) :: (bs.map blockDomino).map Sum.inl
-          rw [hb, ih']
-          rfl
-      exact haux bs hblock
+      rw [hw, map_inl_flatten, hbs_eq]
     have heq' : (σ 0).flatMap topFun = (σ 0).flatMap botFun := heq
     have htopbot : Post.top (bs.map blockDomino)
         = Post.bottom (bs.map blockDomino) := by
