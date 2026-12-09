@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.DDCFixationChain
+import Domains.Biology.PopulationGenetics.DDCFixationChain
 
 /-!
 # Tests for the DDC fixation chain

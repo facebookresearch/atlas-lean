@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.RecombinationLoad
+import Domains.Biology.PopulationGenetics.RecombinationLoad
 import Mathlib.Tactic.NormNum
 
 /-!

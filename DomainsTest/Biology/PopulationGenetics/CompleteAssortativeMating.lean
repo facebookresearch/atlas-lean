@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CompleteAssortativeMating
+import Domains.Biology.PopulationGenetics.CompleteAssortativeMating
 
 /-!
 # Tests for complete assortative mating without dominance

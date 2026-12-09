@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.FuzzyKnnSpikeGraphExistsUniqueLocalScaleAndFuzzyGraph
+import Domains.Biology.Neuroscience.FuzzyKnnSpikeGraphExistsUniqueLocalScaleAndFuzzyGraph
 
 /-!
 # Tests for the fuzzy k-nearest-neighbour graph of spike waveforms

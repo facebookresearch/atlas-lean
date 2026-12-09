@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.WeightedEfficiency
+import Domains.Biology.Neuroscience.WeightedEfficiency
 import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Data.Finset.Prod
 import Mathlib.Order.Bounds.Defs
