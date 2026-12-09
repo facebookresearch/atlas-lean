@@ -4,13 +4,13 @@ A $d$-dimensional disordered elastic manifold models a displacement field $u : \
 
 Let $d \ge 1$ and $N \ge 1$ be integers, let $\Lambda \subset \mathbb{Z}^d$ be a finite nonempty box with exterior vertex boundary $\partial \Lambda = \{y \in \mathbb{Z}^d \setminus \Lambda : \exists x \in \Lambda,\ \|x - y\|_1 = 1\}$, and fix elastic stiffness $\kappa > 0$, inverse temperature $\beta > 0$, and boundary displacement $\eta : \partial \Lambda \to \mathbb{R}^N$. Let $E(\Lambda)$ denote the set of unordered nearest-neighbor edges $\{x, y\}$ with $x \in \Lambda$ and $y \in \Lambda \cup \partial \Lambda$.
 
-**Definition.** Given a measurable realization of a random pinning potential $V : \Lambda \times \mathbb{R}^N \to \mathbb{R}$ (with $u \mapsto V(x, u)$ locally bounded and growing subquadratically as $\|u\|_2 \to \infty$, ensuring integrability of the Boltzmann weight), the *finite-volume disordered elastic manifold Hamiltonian* with boundary condition $\eta$ is
+**Definition.** Given a measurable realization of a random pinning potential $V : \Lambda \times \mathbb{R}^N \to \mathbb{R}$ (with $u \mapsto V(x, u)$ locally bounded and $|V(x, u)| = o(\|u\|_2^2)$ as $\|u\|_2 \to \infty$, for every $x \in \Lambda$), the *finite-volume disordered elastic manifold Hamiltonian* with boundary condition $\eta$ is
 
 $$
 \mathcal{H}_{\Lambda, V}^{\eta}(u) = \frac{\kappa}{2} \sum_{\{x, y\} \in E(\Lambda)} \|u(x) - u(y)\|_2^2 + \sum_{x \in \Lambda} V\bigl(x, u(x)\bigr),
 $$
 
-where $u(y) := \eta(y)$ for $y \in \partial \Lambda$. When an additional quadratic confining well $\frac{m^2}{2}\sum_{x \in \Lambda} \|u(x) - w\|_2^2$ with $m > 0$ and reference position $w \in \mathbb{R}^N$ is included, the Hamiltonian is well-defined also with free or periodic boundary conditions on $\Lambda$.
+where $u(y) := \eta(y)$ for $y \in \partial \Lambda$. Write $\Lambda = \{x \in \mathbb{Z}^d : a_i \le x_i \le b_i \text{ for all } i\}$. For $m > 0$ and a reference position $w \in \mathbb{R}^N$, adding the quadratic confining well $\frac{m^2}{2}\sum_{x \in \Lambda} \|u(x) - w\|_2^2$ defines three confined Hamiltonians: the Dirichlet one, $\mathcal{H}_{\Lambda, V}^{\eta}(u)$ plus the well; the free one, $\frac{\kappa}{2}$ times the sum of $\|u(x) - u(y)\|_2^2$ over the edges $\{x, y\} \in E(\Lambda)$ with $x, y \in \Lambda$, plus $\sum_{x \in \Lambda} V(x, u(x))$ and the well; and the periodic one, $\frac{\kappa}{2} \sum_{x \in \Lambda} \sum_{i=1}^{d} \|u(x) - u(x^{+i})\|_2^2$ plus $\sum_{x \in \Lambda} V(x, u(x))$ and the well, where $x^{+i}$ is $x$ with its $i$-th coordinate $x_i$ replaced by $x_i + 1$, or by $a_i$ when $x_i = b_i$; coincident bonds are counted with their multiplicity, and a bond from a site to itself contributes zero.
 
 The associated quenched partition function and finite-volume free energy at inverse temperature $\beta > 0$ are
 
