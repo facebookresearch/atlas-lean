@@ -25710,6 +25710,7 @@
   "WantedExt/Biology/AbsoluteRiskCompetingMortalityWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/AbsorbedDiffusionQuasiStationaryWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/AbsorbedDiffusionUniqueQSDWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/AbsorptionFeedbackGastricEmptyingWanted": {"to": "Biology/physiology/gastrointestinal-physiology", "title": "Digestion, transit and emptying"},
   "WantedExt/Biology/ActiveContractionTensorWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue"},
   "Domains/Biology/Neuroscience/AdaptiveKalmanLearningRate": {"to": "Biology/mathematical-neuroscience", "title": "Adaptive learning of neural encoding models"},
   "WantedExt/Biology/AdaptiveMonteCarloMultipleTestingWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
