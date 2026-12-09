@@ -8,10 +8,6 @@ There exist finite simple rank-3 oriented matroids on a 9-element ground set $E 
 
 2. (**Ringel's uniform 9-element oriented matroid**) There exists a suitable perturbation of the remaining eight triple intersections of $M_{\mathrm{NP}}$ into small triangles with suitably chosen orientations (Ringel's 1956 non-stretchable arrangement of $9$ pseudolines in $\mathbb{R}\mathbb{P}^2$) that yields a **uniform** rank-3 oriented matroid $R(9)$ on $9$ elements (with underlying matroid $U_{3,9}$) whose realization space $\mathcal{R}(R(9))$ is empty, even though $U_{3,9}$ itself is representable over $\mathbb{R}$.
 
-## Proof idea
-
-For $M_{\mathrm{NP}}$, starting from a real Pappus arrangement of $9$ lines in $\mathbb{R}\mathbb{P}^2$ (whose sign vectors give a rank-3 oriented matroid), locally bending one line across one of the nine triple points preserves the pseudosphere intersection axioms and produces a signed PL pseudosphere arrangement in $S^2$, hence a rank-3 simple oriented matroid by the Folkman–Lawrence theorem (or directly by verifying the 3-term Grassmann–Plücker relations on the single zero-to-nonzero perturbation of the chirotope). Any real realization of $M_{\mathrm{NP}}$ would yield nine points in $\mathbb{R}\mathbb{P}^2$ satisfying the eight Pappus collinearities without the ninth, contradicting Pappus's theorem. For Ringel's uniform configuration $R(9)$, choosing the specific sign perturbation of the remaining eight triple intersections in Ringel (1956) and Björner et al. (§8.3) yields a simple uniform rank-3 oriented matroid; in any putative straight-line realization in $\mathbb{R}\mathbb{P}^2$, the oriented Pappus determinant identity expresses the ninth $3 \times 3$ determinant as a sum of products whose signs are all forced to agree, contradicting the chosen sign of the ninth triangle.
-
 ## Depends on
 
 - [Realizable oriented matroids, hyperplane arrangements, and realization spaces](realizable-oriented-matroids-and-hyperplane-arrangements.md)

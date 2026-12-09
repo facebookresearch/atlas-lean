@@ -14,10 +14,6 @@ $$
 
 giving a bijection between simple finite oriented matroids on $E$ and tope systems satisfying Lawrence's tope axioms.
 
-## Proof idea
-
-Starting from a finite oriented matroid $M = (E, \mathcal{C})$ with dual $M^* = (E, \mathcal{C}^*)$, every element $X \in (\mathcal{C}^*)^\perp$ decomposes as a conformal composition of signed circuits by induction on $|\underline{X}|$: if $X \neq 0$, then $\underline{X}$ cannot be independent in $\underline{M}$ (otherwise each $e \in \underline{X}$ has a fundamental cocircuit $Y \in \mathcal{C}^*$ meeting $\underline{X}$ only at $e$, contradicting $X \perp Y$); choosing a circuit $C \in \mathcal{C}$ with $\underline{C} \subseteq \underline{X}$ that minimizes $|S(C, X)|$ (and eliminating any element of $S(C, X)$ via conformal elimination) yields $C \le X$, and inductively $X$ is a conformal composition of circuits. Closure of $\mathcal{V} = (\mathcal{C}^*)^\perp$ under composition is immediate from $X \perp Y, X' \perp Y \implies (X \circ X') \perp Y$, and vector elimination (V3) follows from strong circuit elimination (C3') and conformal decomposition. Conversely, given $\mathcal{V}$ satisfying (V0)–(V3), its conformally minimal nonzero elements satisfy (C0)–(C2) and (C3) directly from (V3), and every $V \in \mathcal{V}$ is a conformal composition of them by induction on $|\underline{V}|$. Replacing $M$ by $M^*$ yields the covector equivalence $\mathcal{L} = \mathcal{C}^\perp$. For simple oriented matroids, any $X \in \mathcal{L}$ satisfies $X \circ \mathcal{T} \subseteq \mathcal{T}$ by (L2) and maximality of topes; conversely, any $X \notin \mathcal{L}$ fails orthogonality with some $C \in \mathcal{C}$, and extending $X$ by a tope violating orthogonality shows $X \circ \mathcal{T} \not\subseteq \mathcal{T}$.
-
 ## Depends on
 
 - [Signed-circuit axioms for finite oriented matroids](signed-circuit-axioms.md)

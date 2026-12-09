@@ -14,10 +14,6 @@ Let $(M, g, f)$ be a finite [oriented-matroid linear program](oriented-matroid-l
 
 In particular, $(M, g, f)$ admits an optimal complementary pair $(X, Y)$ if and only if $(M, g, f)$ is both primal feasible and dual feasible.
 
-## Proof idea
-
-Weak exclusivity follows immediately from signed orthogonality $X \perp W$ and $Z \perp Y$: on $\tilde{E}$ all coordinatewise products are nonnegative while $X(g)W(g) = +$ (with $W(f) = 0$) and $Z(f)Y(f) = +$ (with $Z(g) = 0$). For strong combinatorial duality, check first the two degenerate cases where no admissible basis ($f \in B, g \notin B$) exists: if $f$ is a loop of $M$, then $Z = (\{f\}, \emptyset) \in \mathcal{C}(M)$ is a primal unboundedness ray; if $g$ is a coloop of $M$, then $W = (\{g\}, \emptyset) \in \mathcal{C}^*(M)$ is a primal infeasibility certificate. Otherwise, since $f$ is not a loop and $g$ is not a coloop (hence not a coloop of $M / f$, because $(M / f)^* = M^* \setminus f$), $M$ admits an admissible basis $B_0$ with $f \in B_0$ and $g \notin B_0$. Fixing any linear ordering of $\tilde{E}$ and running the finite criss-cross pivoting algorithm from $B_0$ terminates in finitely many pivots with an optimal complementary pair $(X, Y)$, a primal infeasibility certificate $W$, or a primal unboundedness ray $Z$.
-
 ## Depends on
 
 - [Oriented-matroid linear program](oriented-matroid-linear-program.md)
