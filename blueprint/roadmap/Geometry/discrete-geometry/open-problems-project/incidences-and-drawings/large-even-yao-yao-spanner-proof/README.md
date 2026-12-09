@@ -1,6 +1,6 @@
 # Proof that large-even Yao–Yao graphs are spanners
 
-This chapter separates the intermediate graphs and their stretch bounds from the comparison with the pruned graph. The theorem covers even cone counts of at least 84. The [general cone-count question](../spanner-cone-counts-for-yao-yao-graphs.md) and the [odd-count counterexamples](../odd-yao-yao-graphs-have-unbounded-stretch.md) concern separate statements.
+This chapter separates the intermediate graphs and their stretch bounds from the comparison with the pruned graph. The theorem covers even cone counts of at least 84. The [general cone-count question](../spanner-cone-counts-for-yao-yao-graphs.md) and the [odd-count counterexamples](../odd-yao-yao-nonspanner-proof/odd-yao-yao-nonspanner-theorem.md) concern separate statements.
 
 - [Yao–Yao graphs with an even cone count of at least 84 are spanners](large-even-yao-yao-spanner-theorem.md)
 - [Curved trapezoid and its critical arc](curved-trapezoid.md)

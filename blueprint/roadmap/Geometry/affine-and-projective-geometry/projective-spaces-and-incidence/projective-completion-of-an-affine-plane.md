@@ -9,16 +9,6 @@ Then:
 1. $(\mathcal{P}, \mathcal{L}, \in)$ is a synthetic projective plane.
 2. For any synthetic projective plane $(\mathcal{P}', \mathcal{L}', I)$ and any line $m \in \mathcal{L}'$, removing $m$ and all points incident with $m$ produces an affine plane whose projective completion is canonically isomorphic to $(\mathcal{P}', \mathcal{L}', I)$. The point bijection fixes each surviving point; the line bijection sends the line at infinity to $m$ and the closure of each surviving line to that original line. A point is incident with a line if and only if their images are incident.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Synthetic projective plane](synthetic-projective-plane.md)
-
-Proof prerequisites:
-
-- [Synthetic projective plane](synthetic-projective-plane.md)
-
 ## Sources
 
 - R. Hartshorne, *Foundations of Projective Geometry*, W. A. Benjamin, 1967, Ch. 1, §1, Propositions 1.2–1.3, pp. 6–10.
