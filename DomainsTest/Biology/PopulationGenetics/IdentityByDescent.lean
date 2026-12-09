@@ -8,13 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.IdentityByDescent
+import Domains.Biology.PopulationGenetics.IdentityByDescent
 import Mathlib.Tactic.NormNum
 
 /-!
 # Tests for identity by descent
 
-The example specializes `Domains.Biology.IdentityByDescent.identityByDescent_eq`
+The example specializes `WantedExt.Biology.IdentityByDescentWanted.identityByDescent_eq`
 to `N = 2`, `μ = 1/16`, and `ν = 1/4`, and checks zero, positive, and negative displacements
 for every bounded, even solution satisfying the nearest-neighbour and origin equations.
 
@@ -32,7 +32,7 @@ example (φ : ℤ → ℝ) (hbounded : Bornology.IsBounded (Set.range φ))
         (1 / 4) * φ (x + 1))
     (horigin : (7 / 8) * φ 0 - (1 / 2) * φ 1 = 1 / 4) :
     φ 0 = 2 / 5 ∧ φ 3 = 1 / 20 ∧ φ (-2) = 1 / 10 := by
-  have h := Domains.Biology.IdentityByDescent.identityByDescent_eq
+  have h := WantedExt.Biology.IdentityByDescentWanted.identityByDescent_eq
     2 (1 / 16) (1 / 4) φ (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) hbounded hsymm hstep (by norm_num; exact horigin)
   have hsqrt : Real.sqrt (9 / 4 : ℝ) = 3 / 2 := by
