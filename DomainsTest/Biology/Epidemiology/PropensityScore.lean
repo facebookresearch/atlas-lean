@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PropensityScore
+import Domains.Biology.Epidemiology.PropensityScore
 import Mathlib.Probability.Distributions.Bernoulli
 import Mathlib.Tactic.NormNum
 
