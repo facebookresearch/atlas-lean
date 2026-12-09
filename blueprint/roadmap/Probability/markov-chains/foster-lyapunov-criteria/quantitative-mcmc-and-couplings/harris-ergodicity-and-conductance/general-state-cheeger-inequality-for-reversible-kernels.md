@@ -16,16 +16,11 @@ $$
 
 ## Depends on
 
-- [s-Conductance and M-warm initial distributions](s-conductance-and-warm-start-mixing.md)
 - [Spectral gap of a finite Markov kernel, in Dirichlet-form terms](../../../dirichlet-forms/spectral-gap.md)
-- [Conductance of a set for a Markov kernel](../../../canonical-paths-and-multicommodity-flow/cheeger-s-inequality-the-easy-direction/conductance.md)
 
 ## Proof depends on
 
-- [s-Conductance and M-warm initial distributions](s-conductance-and-warm-start-mixing.md)
 - [Spectral gap of a finite Markov kernel, in Dirichlet-form terms](../../../dirichlet-forms/spectral-gap.md)
-- [Conductance of a set for a Markov kernel](../../../canonical-paths-and-multicommodity-flow/cheeger-s-inequality-the-easy-direction/conductance.md)
-- [Easy direction of Cheeger's inequality](../../../canonical-paths-and-multicommodity-flow/cheeger-s-inequality-the-easy-direction/gap-le-two-mul-conductance.md)
 
 ## Sources
 

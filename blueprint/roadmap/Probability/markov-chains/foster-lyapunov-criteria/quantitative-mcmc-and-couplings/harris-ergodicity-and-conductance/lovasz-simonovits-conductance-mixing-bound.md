@@ -2,7 +2,7 @@
 
 For a lazy reversible Markov chain started from an $M$-warm distribution, the total-variation distance to stationarity after $t$ steps decays geometrically at rate $1 - \frac{1}{2}\Phi_s^2$ up to an additive warm-start truncation error $M s$.
 
-Let $P$ be a lazy Markov transition kernel on $(\mathcal{X}, \mathcal{B})$ (meaning $P(x, \{x\}) \ge 1/2$ for all $x \in \mathcal{X}$, or $P = \frac{1}{2}(I + K)$ for a Markov kernel $K$) that is reversible with respect to its invariant probability measure $\pi$. Let $\mu_0$ be an $M$-warm initial distribution ($M \ge 1$) and fix $s \in (0, 1/2)$ with $s$-conductance $\Phi_s > 0$. Then for every integer $t \ge 0$,
+Let $P$ be a lazy Markov transition kernel on $(\mathcal{X}, \mathcal{B})$ (meaning $P(x, \{x\}) \ge 1/2$ for all $x \in \mathcal{X}$, or $P = \frac{1}{2}(I + K)$ for a Markov kernel $K$) that is reversible with respect to its invariant probability measure $\pi$. Let $\mu_0$ be an $M$-warm initial distribution ($M \ge 1$) and fix $s \in (0, 1/2)$ with $s$-conductance $\Phi_s > 0$. Suppose $\pi$ is atom-free. Then for every integer $t \ge 0$,
 
 $$
 \|\mu_0 P^t - \pi\|_{\mathrm{TV}} \le M s + M \left(1 - \frac{\Phi_s^2}{2}\right)^t.
@@ -19,6 +19,10 @@ $$
 - [s-Conductance and M-warm initial distributions](s-conductance-and-warm-start-mixing.md)
 - [Total variation distance between finite measures](../../../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
+## Expansion
+
+Derived here, not stated in the source: the passage from the source's bound in terms of $H_s = \sup\{|\mu_0 P^t(A) - \pi(A)| : \pi(A) \le s\}$ to the term $M s$, namely $H_s \le M s$ for an $M$-warm start, because $\mu_0 P^t \le M \pi$ for every $t$ by the stationarity of $\pi$, and $\pi(A) \le s \le M s$.
+
 ## Sources
 
-- L. Lovász and M. Simonovits, *Random walks in a convex body and an improved volume algorithm*, Random Structures & Algorithms 4(4) (1993), 359–412, Lemma 1.4 and Corollary 1.5, [DOI:10.1002/rsa.3240040402](https://doi.org/10.1002/rsa.3240040402).
+- L. Lovász and M. Simonovits, *Random walks in a convex body and an improved volume algorithm*, Random Structures & Algorithms 4(4) (1993), 359–412, Theorem 1.4 and Corollary 1.6 (with Remark (1) after it: the factor 2 can be discarded if the stationary distribution is atom-free), [DOI:10.1002/rsa.3240040402](https://doi.org/10.1002/rsa.3240040402).
