@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryCa
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesIsSignatureCarmichaelIff
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryFiveCarmichaelOfPrimeKTuples
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesPrimaryFiveCarmichaelPairsOfPrimeKTuples
+public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesPrimaryThirteenCarmichaelPairsOfPrimeKTuples
 
 namespace MetaMathlibExt
 
@@ -191,39 +192,6 @@ public theorem_wanted isUniversalLinearDForm_chernick {D : ℤ} {p₁ p₂ p₃ 
     (hc₁₂ : IsCoprime c₁ c₂) (hc₁₃ : IsCoprime c₁ c₃) (hc₂₃ : IsCoprime c₂ c₃) :
     IsUniversalLinearDForm D [jacobiSym D p₁, jacobiSym D p₂, jacobiSym D p₃]
       [(D * c₁ ^ 2 * c₂ * c₃, p₁), (D * c₁ * c₂ ^ 2 * c₃, p₂), (D * c₁ * c₂ * c₃ ^ 2, p₃)]
-
-/-- **Primary and secondary $13$-Carmichael numbers from prime quadruples.** Assume the prime
-$k$-tuples conjecture (the paper's Conjecture 1) in the following form: for every finite list
-of linear forms $a_i x + b_i$ with integers $a_i \ge 1$ and $b_i$ such that for every prime
-$\ell$ there is an integer $x$ with $\ell \nmid \prod_i (a_i x + b_i)$, there are infinitely
-many natural numbers $x$ at which every $a_i x + b_i$ is a positive prime.
-For a natural number $x$ put $p = 78x + 137$, $q = 78x + 139$, $r = 468x + 827$ and
-$s = 468x + 829$. Then, first, for every natural number $x$ with $p$, $q$, $r$ and $s$ all
-prime: $pqr$ and $pqs$ are primary $13$-Carmichael numbers; the Jacobi symbols
-$(13 \mid \cdot)$ at the prime factors of $pqr$, listed in increasing order, are $-1, 1, -1$,
-and those at the prime factors of $pqs$ are $-1, 1, 1$; and $pqrs$ is a secondary
-$13$-Carmichael number. Second, there are infinitely many natural numbers $x$ with $p$, $q$,
-$r$ and $s$ all prime.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 9 (`integers-2026-A102-thm-9`). -/
-public theorem_wanted primaryThirteenCarmichael_pairs_of_primeKTuples
-    (hk : ∀ l : List (ℤ × ℤ), (∀ ab ∈ l, 1 ≤ ab.1) →
-      (∀ ℓ : ℕ, ℓ.Prime → ∃ x : ℤ, ¬ (ℓ : ℤ) ∣ (l.map fun ab => ab.1 * x + ab.2).prod) →
-      {x : ℕ | ∀ ab ∈ l,
-        0 < ab.1 * (x : ℤ) + ab.2 ∧ (ab.1 * (x : ℤ) + ab.2).natAbs.Prime}.Infinite) :
-    (∀ x : ℕ, (78 * x + 137).Prime → (78 * x + 139).Prime → (468 * x + 827).Prime →
-      (468 * x + 829).Prime →
-      IsPrimaryDCarmichael 13 ((78 * x + 137) * (78 * x + 139) * (468 * x + 827)) ∧
-      IsPrimaryDCarmichael 13 ((78 * x + 137) * (78 * x + 139) * (468 * x + 829)) ∧
-      (((78 * x + 137) * (78 * x + 139) * (468 * x + 827)).primeFactorsList.map
-        fun p => jacobiSym 13 p) = [-1, 1, -1] ∧
-      (((78 * x + 137) * (78 * x + 139) * (468 * x + 829)).primeFactorsList.map
-        fun p => jacobiSym 13 p) = [-1, 1, 1] ∧
-      IsSecondaryDCarmichael 13
-        ((78 * x + 137) * (78 * x + 139) * (468 * x + 827) * (468 * x + 829))) ∧
-    {x : ℕ | (78 * x + 137).Prime ∧ (78 * x + 139).Prime ∧ (468 * x + 827).Prime ∧
-      (468 * x + 829).Prime}.Infinite
 
 /-- **Universal $5$- and $13$-forms from prime quadruples.** Assume the prime
 $k$-tuples conjecture (the paper's Conjecture 1) in the following form: for every finite list

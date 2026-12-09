@@ -13,14 +13,6 @@ Starting from $R(0) = R_0$, the **four Dayneka–Garg–Jusko indirect-response 
 - *Model III (stimulation of production)*: $\dot{R} = k_{\mathrm{in}}\,S(C(t)) - k_{\mathrm{out}}\,R$;
 - *Model IV (stimulation of loss)*: $\dot{R} = k_{\mathrm{in}} - k_{\mathrm{out}}\,S(C(t))\,R$.
 
-## Depends on
-
-- [Baseline-plus-increment Hill response](../../pharmacodynamic-response-models/response.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - N. L. Dayneka, V. Garg, and W. J. Jusko, "Comparison of four basic models of indirect pharmacodynamic responses", *Journal of Pharmacokinetics and Biopharmaceutics* 21(4) (1993), 457–478 (indirect-response Models I–IV), <https://doi.org/10.1007/BF01061691>.

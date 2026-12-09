@@ -6,17 +6,13 @@ $$
 BS(m,n)=\langle a,b\mid b\,a^m\,b^{-1}=a^n\rangle .
 $$
 
-## Depends on
+## Remarks
 
-- [Group given by generators and relations](presented-group.md)
-
-## Proof depends on
-
-None.
+Löh, *Geometric Group Theory* (29 July 2022), Example 1.2.22, p. 27, identifies $BS(1,1)$ up to isomorphism with the free abelian group $\mathbb{Z}^2$.
 
 ## Background
 
-- [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md): for example, $BS(1,1)\cong\mathbb{Z}^2$ (Löh, Example 1.2.22).
+- [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 ## Sources
 
