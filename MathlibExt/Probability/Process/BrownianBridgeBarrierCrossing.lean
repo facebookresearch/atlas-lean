@@ -59,12 +59,13 @@ taken over the rational points of `[0, T]` to stay measurable.
 ## References
 
 * M. Giles, *Module 4: Monte Carlo path simulation*, lecture slides, University of Oxford,
-  slide 34 ("Barrier crossing").
+  slides 33 and 34 ("Barrier crossing"), read in the PDF on the author's web page.
 * P. V. Shevchenko, "Addressing the bias in Monte Carlo pricing of multi-asset options with
   multiple barriers through discrete sampling", *Journal of Computational Finance* 6(3) (2003),
-  1–20, arXiv:0904.1157, §2.3, equations (10)–(11).
-* K. Siegrist, *Probability, Mathematical Statistics, and Stochastic Processes*, "The Brownian
-  Bridge", sections "Definition and Constructions" and "The General Brownian Bridge".
+  1–20, read as arXiv:0904.1157v1, §2.3, equations (10) and (11).
+* K. Siegrist, *Random: Probability, Mathematical Statistics, Stochastic Processes*
+  (randomservices.org), chapter "Brownian Motion", section "The Brownian Bridge", subsections
+  "Definition and Constructions" and "The General Brownian Bridge".
 -/
 
 @[expose] public section
@@ -482,16 +483,21 @@ $\min_{0 \le t \le T} X_t$ be its maximum and minimum. Then:
 5. for $\sigma = 1$ and $a < x$, $a < y$, $P(\min_t X_t \le a) = \exp(-2(x - a)(y - a)/T)$.
 
 Source: M. Giles, *Module 4: Monte Carlo path simulation*, lecture slides, University of
-Oxford, slide 34 ("Barrier crossing"), and P. V. Shevchenko, "Addressing the bias in Monte
-Carlo pricing of multi-asset options with multiple barriers through discrete sampling",
-*Journal of Computational Finance* 6(3) (2003), 1–20, arXiv:0904.1157, §2.3, equations
-(10)–(11), state the crossing probability for a bridge between two observations, with the
-variance rate as a parameter. The bridge is K. Siegrist's construction (*Probability,
-Mathematical Statistics, and Stochastic Processes*, "The Brownian Bridge"), there on $[0, 1]$.
-The proof is derived here, from the reflection principle
-`MathlibExt.Probability.BrownianStrongMarkovWanted.IsBrownianReal.reflection_principle`
-(J.-F. Le Gall, ENS lecture notes, Théorème 14.5.2) and the independence of the bridge part
-$W_t - \frac{t}{T} W_T$ from $W_T$. -/
+Oxford, read in the PDF on the author's web page: slide 34 ("Barrier crossing") states the
+probability of reaching an upper barrier between two observations, and slide 33 that of a lower
+barrier, with the volatility as the variance rate. P. V. Shevchenko, "Addressing the bias in
+Monte Carlo pricing of multi-asset options with multiple barriers through discrete sampling",
+*Journal of Computational Finance* 6(3) (2003), 1–20, read as arXiv:0904.1157v1, §2.3,
+equation (10) states the survival probabilities for an upper and a lower barrier, for
+log-prices, with the function of equation (11). The bridge is K. Siegrist's construction, there
+on $[0, 1]$: *Random: Probability, Mathematical Statistics, Stochastic Processes*
+(randomservices.org), chapter "Brownian Motion", section "The Brownian Bridge". Derived here:
+the proof, from the reflection principle
+`MathlibExt.Probability.BrownianStrongMarkovWanted.IsBrownianReal.reflection_principle` and the
+independence of the bridge part $W_t - \frac{t}{T} W_T$ from $W_T$; and the clauses the sources
+do not state: the strict crossing $\max_t X_t > b$, the bounds
+$0 < P(\max_t X_t \ge b) < 1$, the boundary cases $x \ge b$ or $y \ge b$ with the value of
+the formula at $x = b$ or $y = b$, and the limits as $T \to \infty$ and $T \downarrow 0$. -/
 theorem IsBrownianReal.bridge_barrier_crossing (hW : IsBrownianReal W P)
     (hcont : ∀ ω, Continuous fun t ↦ W t ω) :
     let X : ℝ≥0 → ℝ → ℝ → ℝ → ℝ≥0 → Ω → ℝ := fun T σ x y t ω ↦
