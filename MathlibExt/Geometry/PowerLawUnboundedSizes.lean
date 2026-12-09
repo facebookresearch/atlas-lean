@@ -20,8 +20,9 @@ unboundedness of the set, and the quotient identity for real powers of a positiv
 
 ## Main results
 
-* `WantedExt.Geometry.PowerLawUnboundedSizesWanted.powerLawBoundsAlongUnboundedSizes`
-  gives arbitrarily large strict witnesses and rules out an eventual upper bound.
+* `WantedExt.Geometry.PowerLawUnboundedSizesWanted.powerLawBoundsAlongUnboundedSizes`,
+  declared in this module, gives arbitrarily large strict witnesses and rules out an
+  eventual upper bound.
 
 Source: ATLAS, "Power-law bounds along unbounded sizes"; the mathlib Community,
 [`tendsto_rpow_atTop`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Pow/Asymptotics.lean#L30-L39)
