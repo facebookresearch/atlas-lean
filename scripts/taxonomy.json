@@ -2594,6 +2594,7 @@
   "WantedExt/TheoryOfComputation/CounterNetsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Counter systems and vector addition systems", "folder": "counter-and-vector-addition-systems"},
   "WantedExt/TheoryOfComputation/CountingRegularWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "WantedExt/TheoryOfComputation/CspConsistencyWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Absorption, Strong Subalgebras and Zhuk's Algorithm"},
+  "WantedExt/TheoryOfComputation/DHittingSetKernelWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Parameterized Treewidth, Courcelle's Theorem, and Kernelization", "folder": "parameterized-treewidth-and-kernelization"},
   "WantedExt/TheoryOfComputation/DToDGamesWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "2-to-2 Games and Grassmann Tests", "folder": "two-to-two-games-and-grassmann-tests"},
   "WantedExt/TheoryOfComputation/DifferenceLogicWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
   "WantedExt/TheoryOfComputation/DinurGraphPoweringWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Dinur's gap amplification"},
