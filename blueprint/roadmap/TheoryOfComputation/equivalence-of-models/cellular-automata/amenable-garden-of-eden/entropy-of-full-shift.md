@@ -7,16 +7,14 @@ h_{\mathcal F}(A^G)=\log|A|.
 $$
 
 
-## Proof sketch
+## Expansion
 
-Every pattern on $F_n$ extends to a configuration by filling the complement with a fixed letter of $A$. Thus $|(A^G)_{F_n}|=|A|^{|F_n|}$, and every normalized logarithm in the defining sequence equals $\log|A|$.
-
-## Depends on
+Statement prerequisites:
 
 - [Pattern entropy along a Følner sequence](pattern-entropy.md)
 - [Right Følner sequences](../../../../GroupTheory/geometric-group-theory/amenable-groups/right-folner-sequences.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the finite product count and logarithm identities.
 
