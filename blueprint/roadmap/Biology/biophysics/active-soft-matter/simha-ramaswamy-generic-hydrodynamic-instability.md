@@ -2,7 +2,7 @@
 
 In an unbounded incompressible Stokes active nematic with nonzero activity $\zeta \neq 0$, a uniformly aligned quiescent state is unconditionally linearly unstable at arbitrarily small $|\zeta|$; for $|\lambda| < 1$, extensile suspensions ($\zeta > 0$) destabilize via bend modes and contractile suspensions ($\zeta < 0$) via splay modes.
 
-**Theorem (Simha–Ramaswamy).** Consider the two-dimensional incompressible Stokes active nematic equations with one-constant Frank rigidity $K > 0$, shear viscosity $\eta > 0$, rotational viscosity $\gamma_1 > 0$, flow-alignment parameter $\lambda \in \mathbb{R}$, activity $\zeta \neq 0$, and total stress
+**Theorem.** Consider the two-dimensional incompressible Stokes active nematic equations with one-constant Frank rigidity $K > 0$, shear viscosity $\eta > 0$, rotational viscosity $\gamma_1 > 0$, flow-alignment parameter $\lambda \in \mathbb{R}$, activity $\zeta \neq 0$, and total stress
 
 $$
 \boldsymbol{\sigma} = -p\mathbf{I} + 2\eta\mathbf{D} - \frac{\lambda}{2}(\mathbf{n}\otimes\mathbf{h} + \mathbf{h}\otimes\mathbf{n}) + \frac{1}{2}(\mathbf{n}\otimes\mathbf{h} - \mathbf{h}\otimes\mathbf{n}) - \zeta\mathbf{Q},
