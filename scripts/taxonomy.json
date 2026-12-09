@@ -25374,6 +25374,7 @@
   "WantedExt/AlgebraicGeometry/DerivedCoherentCotangentModelsWanted": {"to": "AlgebraicGeometry/derived-algebraic-geometry/cotangent-complexes", "title": "Cotangent complexes of derived prestacks"},
   "WantedExt/AlgebraicGeometry/DerivedCotangentDifferentialsWanted": {"to": "AlgebraicGeometry/derived-algebraic-geometry/cotangent-complexes", "title": "Cotangent differentials of morphisms of derived prestacks"},
   "WantedExt/AlgebraicGeometry/DerivedCotangentModelsWanted": {"to": "AlgebraicGeometry/derived-algebraic-geometry/cotangent-complexes", "title": "Cotangent complexes of derived prestacks"},
+  "WantedExt/AlgebraicGeometry/DescentDatumWanted": {"to": "AlgebraicGeometry/algebraic-stacks", "title": "Flat topologies and descent theory", "folder": "flat-descent"},
   "WantedExt/AlgebraicGeometry/DirectSummandWanted": {"to": "RingTheory/modules", "title": "Direct summand theorem"},
   "WantedExt/AlgebraicGeometry/EllipticCurve/CasselsTatePairingWanted": {"to": "NumberTheory/arithmetic-geometry", "title": "Cassels–Tate pairing"},
   "WantedExt/AlgebraicGeometry/EllipticCurve/MazurTorsionBoundWanted": {"to": "NumberTheory/arithmetic-geometry", "title": "Mazur's torsion theorem"},

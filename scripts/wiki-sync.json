@@ -188712,6 +188712,7 @@
 "WantedExt.AlgebraicGeometry.DerivedSourceMappingWanted.native_mapping_tangent_comparison_equivalence": "121bfa71e6620210",
 "WantedExt.AlgebraicGeometry.DerivedSourceMappingWanted.native_mapping_tangent_sources": "e33531da1c89df53",
 "WantedExt.AlgebraicGeometry.DerivedSourceMappingWanted.native_mapping_transgression_nondegenerate": "c29e73b186bf86ec",
+"WantedExt.AlgebraicGeometry.DescentDatumWanted.descentDatum": "70507a03f41a109e",
 "WantedExt.AlgebraicGeometry.DeterminantalTangentWanted.finrank_tangent": "8f3d45911175fca4",
 "WantedExt.AlgebraicGeometry.DeterminantalTangentWanted.mem_tangent_iff": "a55380efa1ba02f5",
 "WantedExt.AlgebraicGeometry.DivisorNativeOperations.nativeDivisors": "adc5ae57a2403809",
