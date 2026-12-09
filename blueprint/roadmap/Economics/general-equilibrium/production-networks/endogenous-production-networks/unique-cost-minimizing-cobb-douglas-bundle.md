@@ -22,12 +22,14 @@ $$c(w, q) \le \prod_i z_i^{a_i} \le \sum_i a_i z_i = w \cdot x = c(w, q),$$
 
 so equality holds throughout. By [equality in the weighted AM–GM inequality](../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/weighted-am-gm-inequality/equality-in-the-weighted-am-gm-inequality.md), with positive weights, all the $z_i$ are equal, say to $z$. Then $w \cdot x = \sum_i a_i z = z$, so $z = c(w, q)$ and $x_i = a_i z / w_i$. ∎
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cobb–Douglas production function](../../../producer-theory/cobb-douglas-cost-function/cobb-douglas.md)
 - [Closed-form Cobb–Douglas cost expression](../../../producer-theory/cobb-douglas-cost-function/cobb-douglas-cost.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Weighted AM–GM inequality](../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/weighted-am-gm-inequality/weighted-am-gm-inequality.md)
 - [Equality in the weighted AM–GM inequality](../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/weighted-am-gm-inequality/equality-in-the-weighted-am-gm-inequality.md)
