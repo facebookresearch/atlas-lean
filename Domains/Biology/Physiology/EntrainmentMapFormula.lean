@@ -31,7 +31,7 @@ periodic integral curve, reference state, restarted integral curves, and first-r
 remain in its interface; the proof uses the definitions of the circle map and phase hours.
 
 Source: C. O. Diekman and A. Bose, "Entrainment Maps", Journal of Biological Rhythms
-31(6) (2016), 598–616, Introduction, Eq. (1), and Materials and Methods,
+31(6) (2016), 598–616, Introduction, Eq. (1), and Model and Methods,
 "The Entrainment Map Π", https://doi.org/10.1177/0748730416662965.
 -/
 

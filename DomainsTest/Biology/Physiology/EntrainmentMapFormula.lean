@@ -7,35 +7,35 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.EntrainmentMap
+public import Domains.Biology.Physiology.EntrainmentMapFormula
 
 /-!
 # Tests for the entrainment map
 
-`DomainsTest.Biology.EntrainmentMap.phaseHours_cases` derives phase bounds and tests
-no wrap, one wrap, multiple wraps, and the 24-hour endpoint under the oscillator,
+`DomainsTest.Biology.Physiology.EntrainmentMapFormula.phaseHours_cases` derives phase bounds
+and tests no wrap, one wrap, multiple wraps, and the 24-hour endpoint under the oscillator,
 stimulus, section, restart, and first-return hypotheses.
 
 ## Main results
 
-`DomainsTest.Biology.EntrainmentMap.phaseHours_cases` applies the entrainment-map theorem
-to return times 2, 26, and 50 at phase 5, and return time 7 at the endpoint 24.
+`DomainsTest.Biology.Physiology.EntrainmentMapFormula.phaseHours_cases` applies the
+entrainment-map theorem to return times 2, 26, and 50 at phase 5, and return time 7 at phase 24.
 
 Source: C. O. Diekman and A. Bose, "Entrainment Maps", Journal of Biological Rhythms
-31(6) (2016), 598–616, Introduction, Eq. (1), and Materials and Methods,
+31(6) (2016), 598–616, Introduction, Eq. (1), and Model and Methods,
 "The Entrainment Map Π", https://doi.org/10.1177/0748730416662965.
 -/
 
 @[expose] public section
 
-namespace DomainsTest.Biology.EntrainmentMap
+namespace DomainsTest.Biology.Physiology.EntrainmentMapFormula
 
 open scoped Topology ContDiff
 open Domains.Biology.Physiology.EntrainmentMap
 open WantedExt.Biology.EntrainmentMapWanted
 
-/-- `DomainsTest.Biology.EntrainmentMap.phaseHours_cases` derives canonical phase bounds
-and conditional evaluations with no wrap, one wrap, multiple wraps, and at phase 24,
+/-- `DomainsTest.Biology.Physiology.EntrainmentMapFormula.phaseHours_cases` derives canonical
+phase bounds and conditional evaluations with no wrap, one wrap, multiple wraps, and at phase 24,
 retaining the entrainment-map theorem's biological hypotheses. -/
 theorem phaseHours_cases (n : ℕ) (N : ℝ)
     (F : (Fin n → ℝ) → ℝ → Fin n → ℝ) (f : ℝ → ℝ)
@@ -87,4 +87,4 @@ theorem phaseHours_cases (n : ℕ) (N : ℝ)
       (by norm_num [hρ]) (by norm_num [hρ]) using 1
     norm_num [hρ]
 
-end DomainsTest.Biology.EntrainmentMap
+end DomainsTest.Biology.Physiology.EntrainmentMapFormula
