@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/CoimageSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c2fc2cd59e78b94304893fa311427675fc25e9455711cec2978085d665ddee45", "rationale": "Document the kernel-source-coimage sequence and its homology segment with the coimage-to-target quasi-isomorphism explicit. Forward the coimage sequence to the canonical cokernel sequence of the kernel inclusion, and derive its short exactness from the existing canonical theorem; retain the transported connecting maps. Add the Atlas copyright header and retain the original author notice. Immutable upstream comparison: 9a495da20622876d4a72852b4de7e0921e976bc0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "eaf30fe8c38af006706a0e2683c7af0a38d49da4b7fb188fe71820e21188970b"}
+  ]
+}

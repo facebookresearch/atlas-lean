@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Combinatorics/DeCaenTuranDefectGrowthWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "451a32f40dbf0d6cc64a77e56164aa79df9fb6078e476078c21b4764ee175758", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: word the wanted target's docstring as a statement to prove, with any settling source attributed and dated (Atlas verdict wording)", "upstream_sha256": "aafac1811b8e8babf8497b5ec7bfdb4d96f12cf4e19cdbd8fad2fe0ce5d2eeb0"}
+    {"path": "WantedExt/Combinatorics/DeCaenTuranDefectGrowthWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3a4b56309f5c5cf331710bb3520d4af269f866d2b96a3245861ed854b3bb4861", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Prove the De Caen refutation in MathlibExt and retain the original public import path as a compatibility shim.", "upstream_sha256": "aafac1811b8e8babf8497b5ec7bfdb4d96f12cf4e19cdbd8fad2fe0ce5d2eeb0"}
   ]
 }

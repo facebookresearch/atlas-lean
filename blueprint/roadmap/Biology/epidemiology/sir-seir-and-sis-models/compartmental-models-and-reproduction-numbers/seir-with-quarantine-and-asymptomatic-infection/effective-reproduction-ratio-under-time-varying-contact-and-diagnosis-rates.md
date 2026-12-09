@@ -23,14 +23,6 @@ $$R_d(t) = \left[\frac{\beta \varrho c(t) (1-q)}{\delta_I(t) + \alpha + \gamma_I
 
 For each fixed $t$, $R_d(t)$ equals the spectral radius of the next-generation matrix of the transmitting subsystem $(E, I, A)$ with the coefficients $c$ and $\delta_I$ frozen at their time-$t$ values, so $R_d(t) < 1$ is the frozen-coefficient threshold for decline of new infections.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Expansion
-
-Quarantined exposed individuals $E_q$ move to $H$, which does not appear in the force of infection, so only $E$, $I$ and $A$ generate new transmitting infections. New transmitting infections enter only $E$, so the next-generation matrix has rank one and its spectral radius is the expected number of new $E$ produced by one $E$. That individual becomes symptomatic with probability $\varrho$ and then infects at rate $\beta c (1-q) S_0$ for a mean time $1/(\delta_I + \alpha + \gamma_I)$, or becomes asymptomatic with probability $1-\varrho$ and infects at the reduced rate $\theta \beta c (1-q) S_0$ for a mean time $1/\gamma_A$; summing the two branches gives $R_d$. Decreasing $c(t)$ scales both terms down, while increasing $\delta_I(t)$ shortens only the symptomatic infectious period, which is why the asymptomatic term bounds how far faster diagnosis alone can push $R_d$ below one. Because the coefficients vary in time, the frozen-coefficient threshold is a heuristic summary of a nonautonomous system rather than a stability theorem.
-
 ## Sources
 
 - Tang B, Bragazzi NL, Li Q, Tang S, Xiao Y, Wu J. An updated estimation of the risk of transmission of the novel coronavirus (2019-nCov). *Infectious Disease Modelling* (2020), Methods, "Time-dependent dynamic model". DOI <https://doi.org/10.1016/j.idm.2020.02.001>. PMCID PMC7029158.

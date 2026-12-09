@@ -122,6 +122,16 @@ private lemma four_mul_fract_sub {i : ℕ} (hi : 1 ≤ i) (m₁ m₂ c : ℤ)
     linear_combination (-1 : ℝ) * hR - Real.goldenRatio * hfib +
       (Nat.fib (3 * i) : ℝ) * mul_inv_cancel₀ hφ
 
+/-- If `k ≡ N ≡ 3 (mod 4)` are integers with `k φ < (N + 4) φ`, then `k φ ≤ N φ`. -/
+private lemma mul_goldenRatio_le_of_lt {k N : ℤ} (hk : k % 4 = 3) (hN : N % 4 = 3)
+    (h : (k : ℝ) * Real.goldenRatio < (N + 4) * Real.goldenRatio) :
+    (k : ℝ) * Real.goldenRatio ≤ N * Real.goldenRatio := by
+  have hlt : (k : ℝ) < N + 4 := lt_of_mul_lt_mul_right h Real.goldenRatio_pos.le
+  have hkN : k ≤ N := by
+    have : k < N + 4 := by exact_mod_cast hlt
+    omega
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hkN) Real.goldenRatio_pos.le
+
 end fract_goldenRatio_differences
 
 open fract_goldenRatio_differences in
@@ -177,13 +187,8 @@ public theorem fract_goldenRatio_differences (i : ℕ) (hi : 1 ≤ i) (x₁ x₂
     obtain ⟨k, hk, hfd⟩ := four_mul_fract_sub hi m₁ m₂ 0 (by rw [← h3, ← h4]; omega)
     rw [Odd.neg_one_pow (Nat.odd_iff.mpr (by omega))] at hfd
     push_cast at hfd
-    have hk₂ : k ≤ 2 := by
-      by_contra hk'
-      have := mul_le_mul_of_nonneg_right
-        (by exact_mod_cast (by omega : 3 ≤ k) : (3 : ℝ) ≤ k) hφ.le
-      linarith
-    have hk₁ := mul_le_mul_of_nonneg_right
-      (by exact_mod_cast (by omega : k ≤ -1) : (k : ℝ) ≤ -1) hφ.le
+    have hk₁ := mul_goldenRatio_le_of_lt (N := -1) hk (by norm_num) (by push_cast; linarith)
+    push_cast at hk₁
     have he₅ : Real.goldenRatio ^ (-(3 * i : ℤ) + 1) ≤ 5 * Real.goldenRatio - 8 := by
       rw [← goldenRatio_zpow_neg_five]
       exact zpow_le_zpow_right₀ Real.one_lt_goldenRatio.le (by omega)
@@ -197,13 +202,8 @@ public theorem fract_goldenRatio_differences (i : ℕ) (hi : 1 ≤ i) (x₁ x₂
     obtain ⟨k, hk, hfd⟩ := four_mul_fract_sub hi m₁ m₂ 6 (by rw [← h3, ← h4]; omega)
     rw [Even.neg_one_pow (Nat.even_iff.mpr (by omega))] at hfd
     push_cast at hfd
-    have hk₆ : k ≤ 6 := by
-      by_contra hk'
-      have := mul_le_mul_of_nonneg_right
-        (by exact_mod_cast (by omega : 7 ≤ k) : (7 : ℝ) ≤ k) hφ.le
-      linarith
-    have hk₃ := mul_le_mul_of_nonneg_right
-      (by exact_mod_cast (by omega : k ≤ 3) : (k : ℝ) ≤ 3) hφ.le
+    have hk₃ := mul_goldenRatio_le_of_lt (N := 3) hk (by norm_num) (by push_cast; linarith)
+    push_cast at hk₃
     constructor
     · linarith
     · norm_num
@@ -214,13 +214,8 @@ public theorem fract_goldenRatio_differences (i : ℕ) (hi : 1 ≤ i) (x₁ x₂
     obtain ⟨k, hk, hfd⟩ := four_mul_fract_sub hi m₁ m₂ (-6) (by rw [← h3, ← h4]; omega)
     rw [Even.neg_one_pow (Nat.even_iff.mpr (by omega))] at hfd
     push_cast at hfd
-    have hk₂ : k ≤ -2 := by
-      by_contra hk'
-      have := mul_le_mul_of_nonneg_right
-        (by exact_mod_cast (by omega : -1 ≤ k) : (-1 : ℝ) ≤ k) hφ.le
-      linarith
-    have hk₅ := mul_le_mul_of_nonneg_right
-      (by exact_mod_cast (by omega : k ≤ -5) : (k : ℝ) ≤ -5) hφ.le
+    have hk₅ := mul_goldenRatio_le_of_lt (N := -5) hk (by norm_num) (by push_cast; linarith)
+    push_cast at hk₅
     constructor
     · linarith
     · norm_num
