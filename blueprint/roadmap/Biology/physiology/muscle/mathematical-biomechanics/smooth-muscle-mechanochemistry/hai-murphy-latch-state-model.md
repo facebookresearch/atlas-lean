@@ -27,10 +27,6 @@ whenever $n_A + n_D > 0$. This relates the kinase rate to the measured fraction 
 
 The phosphorylation rate $k_1$ is set by the calcium-driven myosin light chain kinase.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - S.-I. Murtada, M. Kroon and G. A. Holzapfel, "Modeling the dispersion effects of contractile fibers in smooth muscles", *Journal of the Mechanics and Physics of Solids* 58 (2010), 2065–2082, <https://doi.org/10.1016/j.jmps.2010.09.003>, pp. 2066–2067: Section 2, the four states, the system (1) with its constraint and the rate equalities $k_6 = k_1$ and $k_5 = k_2$, and the steady-state relation (2).

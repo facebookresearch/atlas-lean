@@ -9,6 +9,7 @@ Tarski's equidecomposability semigroup and extension theorem, k-paradoxical deco
 - [Jónsson-Dekker characterization of Tarski number four](jonsson-dekker-characterization-of-tarski-number-four.md)
 - [Unboundedness of Tarski numbers for two-generated non-amenable groups](unboundedness-of-tarski-numbers-for-two-generated-groups.md)
 - [Day's fixed-point theorem for amenable groups](day-fixed-point-theorem-for-amenable-groups.md)
+- [Left Translate](left-translate.md)
 - [Reiter's condition P_p characterizing amenability](reiter-condition-for-amenability.md)
 - [Kesten's spectral radius criterion for amenability](kesten-spectral-radius-criterion-for-amenability.md)
 - [Ol'shanskii's non-amenable Tarski monster](olshanskii-non-amenable-tarski-monster.md)
