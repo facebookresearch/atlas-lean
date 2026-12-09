@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CloseDivisorPairsErdosProblem449.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7dd3f894d370f448f3169139c7df176f39bbe3bc443bdda1e4dd608f7ec06c92", "rationale": "Moved `closeDivisorPairCount`, `closeDivisorPairCountSmallAlmostAlways` from WantedExt/NumberTheory/CloseDivisorPairsErdosProblem449Wanted.lean when `closeDivisorPairCountSmallAlmostAlways_refuted` was proved, preserving their names, definitions and statements."}
+  ]
+}
