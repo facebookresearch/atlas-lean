@@ -8,7 +8,9 @@ Membership in PPA follows from the Simmons–Su existence proof via Tucker's lem
 
 ## Depends on
 
-- [ε-CONSENSUS-HALVING, NECKLACE-SPLITTING and DISCRETE HAM SANDWICH as explicit total search problems](consensus-halving-necklace-splitting.md)
+- [The ε-CONSENSUS-HALVING search problem](the-consensus-halving-search-problem.md)
+- [The k-NECKLACE-SPLITTING search problem](the-k-necklace-splitting-search-problem.md)
+- [The DISCRETE HAM SANDWICH search problem](the-discrete-ham-sandwich-search-problem.md)
 - [The modular classes PPA_q via BIPARTITE_q and the Buss–Johnson operator & combining two classes](ppa-q-and-the-and-operator.md)
 
 ## Proof depends on

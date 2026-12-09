@@ -11,7 +11,9 @@ Membership in PLS uses Rosenthal's potential as the local search objective. For 
 - [Congestion game](../../potential-games/congestion-game.md)
 - [PLS reduction and tight PLS reduction](pls-reduction-and-tight-reduction.md)
 - [Pure Nash equilibrium](../../potential-games/is-pure-nash.md)
-- [The class PLS of polynomial local search problems](../../../../TheoryOfComputation/complexity-classes/total-search-problems/the-class-pls-of-polynomial-local-search.md)
+- [The class PLS](../../../../TheoryOfComputation/complexity-classes/total-search-problems/the-class-pls.md)
+- [PLS is contained in TFNP](../../../../TheoryOfComputation/complexity-classes/total-search-problems/pls-is-contained-in-tfnp.md)
+- [PLS-reductions between local search problems](../../../../TheoryOfComputation/complexity-classes/total-search-problems/pls-reductions-between-local-search-problems.md)
 
 ## Proof depends on
 

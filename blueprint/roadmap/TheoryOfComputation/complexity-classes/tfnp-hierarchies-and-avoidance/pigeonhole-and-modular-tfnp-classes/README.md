@@ -1,6 +1,10 @@
 # Pigeonhole, Modular and Long-Choice Total Search Classes
 
-- [BLICHFELDT and constrained SIS: lattice-flavoured pigeonhole search problems](blichfeldt-and-constrained-sis.md)
+- [Blichfeldt's theorem](blichfeldt-s-theorem.md)
+- [The BLICHFELDT search problem](the-blichfeldt-search-problem.md)
+- [Binary invertible matrix](binary-invertible-matrix.md)
+- [Back-substitution for binary invertible matrices](back-substitution-for-binary-invertible-matrices.md)
+- [The constrained SIS (cSIS) search problem](the-constrained-sis-csis-search-problem.md)
 - [Long Choice Instance](long-choice-instance.md)
 - [Valid Instance](valid-instance.md)
 - [Eval Predicate](eval-predicate.md)
@@ -18,7 +22,9 @@
 - [Sotiraki–Zampetakis–Zirdelis: BLICHFELDT and constrained SIS are PPP-complete](blichfeldt-and-csis-ppp-complete.md)
 - [KÖNIG and ERDŐS–KO–RADO search problems are PPP-complete](konig-and-erdos-ko-rado-ppp-complete.md)
 - [CHEVALLEY_p, GENERAL-CHEVALLEY_p and CHEVALLEY-WITH-SYMMETRY_p: explicit search problems from the Chevalley–Warning theorem](chevalley-search-problems.md)
-- [ε-CONSENSUS-HALVING, NECKLACE-SPLITTING and DISCRETE HAM SANDWICH as explicit total search problems](consensus-halving-necklace-splitting.md)
+- [The ε-CONSENSUS-HALVING search problem](the-consensus-halving-search-problem.md)
+- [The k-NECKLACE-SPLITTING search problem](the-k-necklace-splitting-search-problem.md)
+- [The DISCRETE HAM SANDWICH search problem](the-discrete-ham-sandwich-search-problem.md)
 - [Jeřábek: integer factoring randomly reduces to PPA and to WEAK-PIGEON, and modular square roots lie in PPA](factoring-reduces-to-ppa-and-weak-pigeon.md)
 - [PPA_q equals the &-combination of PPA_p over the primes p dividing q, and PPA_p is closed under Turing reductions](ppa-q-equals-and-of-ppa-p.md)
 - [Chevalley–Warning lemma: the zero count mod p equals ± the number of max-degree monic monomials](chevalley-warning-counting-lemma.md)

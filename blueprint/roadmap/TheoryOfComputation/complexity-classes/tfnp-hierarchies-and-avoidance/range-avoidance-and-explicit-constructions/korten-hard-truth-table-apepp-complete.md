@@ -10,7 +10,9 @@ Membership: the map sending a description of a circuit of size $s$ to its truth 
 
 ## Depends on
 
-- [The total function class TFΣ2P and the explicit-construction class APEPP](tfsigma2p-and-apepp.md)
+- [The total function class TFΣ2P](the-total-function-class-tf-2p.md)
+- [The explicit-construction class APEPP](the-explicit-construction-class-apepp.md)
+- [The search problem Avoid lies in TFΣ2P](the-search-problem-avoid-lies-in-tf-2p.md)
 
 ## Proof depends on
 

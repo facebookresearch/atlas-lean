@@ -10,7 +10,9 @@ In each case the bad objects admit short descriptions: a non-rigid matrix is a l
 
 ## Depends on
 
-- [The total function class TFΣ2P and the explicit-construction class APEPP](tfsigma2p-and-apepp.md)
+- [The total function class TFΣ2P](the-total-function-class-tf-2p.md)
+- [The explicit-construction class APEPP](the-explicit-construction-class-apepp.md)
+- [The search problem Avoid lies in TFΣ2P](the-search-problem-avoid-lies-in-tf-2p.md)
 - [Gilbert–Varshamov bound for linear codes](../../../../InformationTheory/error-correcting-codes/bounds-on-code-size/exists-linear-code-finrank-eq.md)
 - [Pseudorandom generators against circuits](../../../pseudorandomness-and-one-way-functions/derandomization/pseudorandom-generators-against-circuits.md)
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](range-avoidance-problem.md)

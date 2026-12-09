@@ -17,7 +17,9 @@ From a refutation with lines $D_1,\dots,D_s=\bot$ build a SINK-OF-DAG formulatio
 - [The false-clause search problem S(F) of an unsatisfiable CNF and its universality for TFNP^dt](false-clause-search-problem.md)
 - [Resolution refutation](../../../../Logic/propositional-logic/resolution-size-and-width/is-resolution-refutation.md)
 - [Width of a derivation](../../../../Logic/propositional-logic/resolution-size-and-width/derivation-width.md)
-- [The class PLS of polynomial local search problems](../../total-search-problems/the-class-pls-of-polynomial-local-search.md)
+- [The class PLS](../../total-search-problems/the-class-pls.md)
+- [PLS is contained in TFNP](../../total-search-problems/pls-is-contained-in-tfnp.md)
+- [PLS-reductions between local search problems](../../total-search-problems/pls-reductions-between-local-search-problems.md)
 - [Query total search problems TFNP^dt, decision-tree formulations and the black-box classes](query-tfnp-and-formulations.md)
 
 ## Sources
