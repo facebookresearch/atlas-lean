@@ -2,13 +2,7 @@
 
 McMillan's circular compositional rule proves that a synchronous machine $Q$ refines a specification machine $P$ by verifying each signal's specification component $P_\sigma$ against a mixed environment machine $E_\sigma$ combining components of $P$ and $Q$, provided the zero-delay combinational dependency graph is acyclic.
 
-Let $S$ be a finite set of defined signals (possibly depending also on unconstrained external primary input signals) evolving over discrete time $t \in \mathbb{N}$. Let $Q$ (the implementation machine) and $P$ (the specification machine) each be formed as a conjunction of per-signal component definitions over $S$,
-
-$$
-Q = \bigwedge_{\sigma \in S} Q_\sigma, \qquad P = \bigwedge_{\sigma \in S} P_\sigma,
-$$
-
-where each component $Q_\sigma$ or $P_\sigma$ is either a zero-delay combinational gate defining $\sigma(t)$ from signal values at the same time $t$, or a unit-delay latch defining $\sigma(0)$ initially and $\sigma(t)$ ($t \ge 1$) from signal values at time $t - 1$. The *zero-delay combinational dependency graph* on $S$ has a directed edge $\tau \to \sigma$ whenever $P_\sigma$ or $Q_\sigma$ depends with zero delay on $\tau$.
+Let $S$ be a finite set of signals and $V$ a finite set of values. An *execution* assigns to every signal a sequence of values $\mathbb{N} \to V$. A *machine* is a conjunction $M = \bigwedge_{\sigma \in S} M_\sigma$ of *components*, each either a *gate* $\bigvee_{j=1}^{m} \bigl(\sigma(t) = f_j(\tau_1(t), \dots, \tau_k(t))\bigr)$ or a *latch* $\bigvee_{j=1}^{m} \bigl(\sigma(t+1) = f_j(\tau_1(t), \dots, \tau_k(t))\bigr) \land \bigvee_{j=1}^{m'} \bigl(\sigma(0) = v_j\bigr)$, where $m, m' \ge 1$, each $f_j : V^k \to V$ and each $v_j \in V$; the disjunctions let a component leave its output only partly specified. A machine is identified with its set of executions. Let $Q = \bigwedge_{\sigma \in S} Q_\sigma$ (the implementation machine) and $P = \bigwedge_{\sigma \in S} P_\sigma$ (the specification machine). The *zero-delay dependency graph* on $S$ has an edge $\tau \to \sigma$ whenever $P_\sigma$ or $Q_\sigma$ is a gate with input $\tau$.
 
 For each signal $\sigma \in S$, let $E_\sigma$ be a mixed environment machine of the form
 
