@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.JQCompact.MaximizerAtom
 public import MathlibExt.GameTheory.MechanismDesign.HullRaiseKink
+import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.C1Base
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 
@@ -36,7 +37,8 @@ separate hypothesis wherever it is used, not part of (C0).
   semicontinuity or of `β` being the last binding price alone.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, "Tight approximation ratio of anonymous
-pricing", STOC 2019, arXiv:1811.00763v1, §4.3, Case I.2 and Definition 2 (`∂₊AP(β) = 0`).
+pricing", STOC 2019, arXiv:1811.00763v1, §4.3, Definition 2 (`∂₊AP(β) = 0`) and Case I.1
+(second-bullet perturbation); the capped-maximizer deduction proved here is derived.
 -/
 
 open MeasureTheory Set Filter Topology Asymptotics
@@ -46,12 +48,6 @@ open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 namespace MathlibExt.GameTheory.MechanismDesign.JQCompact
 
 variable {n : ℕ} {r : Fin n → ℝ → ℝ} {a : Fin n → ℝ} {r₀ : ℝ}
-
-/-- Selling probabilities are antitone in the price. -/
-private lemma sellQuantile_anti {f : ℝ → ℝ} (h0 : 0 ≤ f 0) {p p' : ℝ} (hpp : p ≤ p') :
-    sellQuantile f p' ≤ sellQuantile f p :=
-  csSup_le_csSup (bddAbove_sellSet p) ⟨0, zero_mem_sellSet h0 p'⟩ fun _ hq =>
-    ⟨hq.1, le_trans (mul_le_mul_of_nonneg_right hpp hq.1.1) hq.2⟩
 
 private theorem prod_sub_prod_le_sum : ∀ {n : ℕ} (x y : Fin n → ℝ), (∀ i, 0 ≤ y i) →
     (∀ i, y i ≤ x i) → (∀ i, x i ≤ 1) → ∏ i, x i - ∏ i, y i ≤ ∑ i, (x i - y i)
@@ -177,8 +173,7 @@ private lemma rational_form_of_nonseller {g : ℝ → ℝ} {β : ℝ} (hc : Cont
   intro p hp
   rw [zero_div]
   have h1 : sellQuantile g p ≤ sellQuantile g β :=
-    csSup_le_csSup (bddAbove_sellSet β) ⟨0, zero_mem_sellSet hg0 p⟩ fun _ hq =>
-      ⟨hq.1, le_trans (mul_le_mul_of_nonneg_right hp hq.1.1) hq.2⟩
+    JQDiscreteContinuum.sellQuantile_antitone hg0 hp
   have h2 : 0 ≤ sellQuantile g p := (sellQuantile_mem hc hg0 p).1.1
   push Not at hQ
   linarith
@@ -373,7 +368,7 @@ private theorem lower_of_noKink {f : ℝ → ℝ} (hf : ConcaveOn ℝ (Icc 0 1) 
   have hq1 : qp ≤ 1 := (h1.trans_le (min_le_right _ _)).le
   have hqu : qp < u := h1.trans_le (min_le_left _ _)
   rcases eq_or_lt_of_le hqQ with hEq | hLt
-  · rw [← hEq, ← hsell]; exact sellQuantile_anti h0 hpβ.le
+  · rw [← hEq, ← hsell]; exact JQDiscreteContinuum.sellQuantile_antitone h0 hpβ.le
   · refine le_csSup (bddAbove_sellSet p) ⟨⟨by linarith [hQ.1], hq1⟩, ?_⟩
     have hb := hbound qp ⟨hLt, hqu⟩
     rw [haff Q ⟨hQ.1.le, le_rfl⟩] at hb
@@ -421,8 +416,9 @@ and `F(p) < 1` for every `p > β`, `F` has right derivative `0` at `β` (`HasDer
 (Ici β) β`).
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, *Tight Approximation Ratio of Anonymous
-Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, Case I.2 and Definition
-2 (`∂₊AP(β) = 0`). -/
+Pricing*, Proc. 51st STOC (2019), pp. 674–685; arXiv:1811.00763v1, §4.3, Definition 2 (`∂₊AP(β)
+= 0`) and Case I.1 (second-bullet perturbation); the capped-maximizer deduction of zero right
+derivative is derived here. -/
 theorem hasDerivWithinAt_zero_of_isLexMax
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (r i)) (hc : ∀ i, ContinuousOn (r i) (Icc 0 1))
     (h0 : ∀ i, 0 ≤ r i 0) (ha : ∀ i, a i ∈ Ioo (0 : ℝ) 1)
