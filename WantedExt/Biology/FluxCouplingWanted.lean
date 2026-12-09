@@ -13,7 +13,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Basic.Real.Basic
-public import Domains.Biology.FluxCoupling
+public import Domains.Biology.Dynamics.FluxCoupling
 
 /-!
 # Directional, partial and uncoupling relations
@@ -22,7 +22,7 @@ This module states the coupling relations between reactions of a metabolic netwo
 `DirectionalCoupling` (`i →⁼⁰ j`), `PartialCoupling` (`i ↔⁼⁰ j`) and `UncouplingWitness`
 (`i ↦ j`), all quantified over the steady-state flux cone `C`. The flux cone itself
 (`fluxCone`), `IsBlocked`, `FullyCoupled` and `fullyCoupled_iff_kernel` moved to
-`Domains.Biology.FluxCoupling`, which this module re-exports through its `public import`.
+`Domains.Biology.Dynamics.FluxCoupling`, which this module re-exports through its `public import`.
 -/
 
 @[expose] public section
