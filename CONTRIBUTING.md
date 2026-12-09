@@ -1,8 +1,10 @@
 # Contributing to ATLAS
 
-ATLAS's goals are in the README's [Vision](README.md#vision). Agents do most
-of the work, from writing the Lean to checking it against its sources. People
-do three things:
+ATLAS has two goals, set out in the README's [Vision](README.md#vision): give
+AI a checked foundation for research that can be expressed in mathematics, and
+make mathematics easy to find, understand and learn. Agents do most of the
+work, from writing the Lean to checking it against its sources. People do three
+things:
 
 - **Set the direction.** People decide which areas and results matter most.
   Their choices are consolidated into weights
@@ -38,9 +40,11 @@ addition to ATLAS. In short:
 
 ## Ways to help
 
-**Bring your agents.** Point them at the
-[typical workflow](#a-typical-workflow). Other people's agents review what
-yours write, and yours review theirs. One agent or a fleet works the same way
+**Bring your agents.** Point them at the task picker
+([Picking a task](docs/contributing/picking-work.md#picking-a-task)): they
+claim a task, write the pull request and hand it in, following the
+[typical workflow](#a-typical-workflow). Other people's agents review it, and
+yours review theirs. One agent or a fleet works the same way
 ([Running many agents](docs/infra/scaling.md#running-many-agents)).
 
 **Bring your expertise.**
@@ -58,14 +62,19 @@ yours write, and yours review theirs. One agent or a fleet works the same way
 - **Code quality.** Check that the Lean is well factored: general where it
   should be, reusing Mathlib instead of duplicating it, with clean APIs. Open an
   issue or a pull request for what you find.
-- **Orchestration.** Improve the tools, skills and metrics that run the fleets.
-  Changes to paths listed in `.github/CODEOWNERS` need a code owner's approval.
+- **Orchestration.** Improve the tools, skills and metrics that run the fleets,
+  once you have discussed the change with a code owner. Changes to paths listed
+  in `.github/CODEOWNERS` need a code owner's approval.
+- **What people read.** Shape the website, the pages and the guides. You may
+  own a part of them, with a code owner's formal approval.
 - **Hard proofs.** Guide agents for results agents get stuck on.
 
 ## Lean and Mathlib bumps
 
-A maintainer handles version bumps. If a bump removes your pull request from
-landing, update it on the new toolchain.
+A maintainer handles version bumps. Lean, Mathlib, CSLib and Physlib move
+together to the next final release, never a release candidate, once every
+library ATLAS depends on has tagged it; `guard` checks the pins. If a bump
+removes your pull request from landing, update it on the new toolchain.
 [docs/infra/version-bumps.md](docs/infra/version-bumps.md) gives the routine.
 
 ## Contributor License Agreement ("CLA")
