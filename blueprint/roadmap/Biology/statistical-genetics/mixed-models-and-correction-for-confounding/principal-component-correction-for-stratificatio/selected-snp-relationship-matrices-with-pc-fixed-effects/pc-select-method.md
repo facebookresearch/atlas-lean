@@ -21,6 +21,13 @@ Here $\beta$ is the coefficient of the candidate SNP, $\alpha$ is the vector of 
 
 None.
 
+## Remarks
+
+The source's simulation findings for PC-Select, beyond the definition above.
+
+- "We found that when few SNPs were causal ($P$ = 0.005), FaST-LMM Select inflated null statistics in the presence of population stratification ($\lambda_{GC}$ = 1.26 ± 0.03), whereas PC-Select was properly calibrated ($\lambda_{GC}$ = 1.01 ± 0.01) (Table 1)." (main text, simulation results)
+- "Moreover, FaST-LMM Select lost power in the presence of population stratification (measured by the mean Wald statistic on causal SNPs: 14.3 ± 0.2 with stratification *vs.* 16.4 ± 0.1 without), whereas PC-Select’s power in simulations with and without population stratification was not significantly different (16.3 ± 0.1 *vs.* 16.3 ± 0.1) (Figure 1)." (main text, simulation results)
+
 ## Sources
 
-- G. Tucker, A. L. Price and B. Berger, "Improving the power of GWAS and avoiding confounding from population stratification with PC-Select", Genetics 197 (2014), 1045–1049, main text (paragraph introducing PC-Select) and Materials and Methods, "Statistical methods", PC-Select Steps 1–4, <https://doi.org/10.1534/genetics.114.164285>, PMCID PMC4096359.
+- G. Tucker, A. L. Price and B. Berger, "Improving the power of GWAS and avoiding confounding from population stratification with PC-Select", Genetics 197 (2014), 1045–1049, main text (paragraph introducing PC-Select, and the simulation results with Table 1 and Figure 1) and Materials and Methods, "Statistical methods", PC-Select Steps 1–4, <https://doi.org/10.1534/genetics.114.164285>, PMCID PMC4096359.
