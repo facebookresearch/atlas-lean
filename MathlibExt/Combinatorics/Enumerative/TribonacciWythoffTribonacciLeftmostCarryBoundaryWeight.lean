@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.GroupWithZero.Nat
+import Mathlib.Algebra.GroupWithZero.Nat
 public import MathlibExt.Combinatorics.Enumerative.TribonacciCanonization
 import MathlibExt.Combinatorics.Enumerative.TrithoffRowNumber
 

@@ -20,12 +20,12 @@ The maximum is at most $t$ exactly when **every** observation is at most $t$. In
 
 ## Why move the cutoff?
 
-For a fixed $t$ with $F(t)<1$, the probability $F(t)^n$ tends to zero. To keep seeing both outcomes, look near a cutoff $t_n$ where one observation exceeds it with probability about $1/n$. For example, under the [rate-one exponential law](../../continuous/measure-real-le-of-has-law-exp-measure.md), $\Pr(X_1>\log n)=1/n$. Centering subtracts this moving reference point; scaling expresses deviations from it in units of $a_n$. The [next lesson](gev-types.md) finds the whole curve, not just its value at that one cutoff.
+For a fixed $t$ with $F(t)<1$, the probability $F(t)^n$ tends to zero. To keep seeing both outcomes, look near a cutoff $t_n$ where one observation exceeds it with probability about $1/n$. For example, under the [rate-one exponential law](../../continuous/measure-real-le-of-has-law-exp-measure.md), $\Pr(X_1>\log n)=1/n$. Centering subtracts this moving reference point; scaling expresses deviations from it in units of $a_n$. The [moving-cutoff criterion](maxima-tail-criterion.md) turns a tail count into a limit, and the [exponential capstone](maxima-exponential-cdf.md) finds the whole curve.
 
 ## Depends on
 
-- [Distribution function of a real random variable](../properties-of-distribution-functions/distribution-function-properties.md)
-- [Independence of random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Definition of a distribution function](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
+- [Mutual independence of random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

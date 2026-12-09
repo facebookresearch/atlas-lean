@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.ZBarGroupNormalSubgroupKourovka8Problem16Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 8.16 (Sh. S. Kemkhadze). UnsolvedMath
-record UM-00700468 (`KOU-8.16`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00700468 (`KOU-8.16`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A `Z̄`-group (Kurosh and Chernikov; Kargapolov and Merzljakov, Fundamentals of the Theory of Groups,
 §22.1) is a group every normal system of which (a complete chain of normal subgroups, in the

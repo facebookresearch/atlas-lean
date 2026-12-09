@@ -22,6 +22,7 @@ Hence $\|EQ\| \le \gamma\|Q\|$ and $Q \le Q'$ implies $EQ \le EQ'$ for all Q-fun
 
 - [Operator form of the return-based operator for Markovian traces](operator-form-for-markovian-traces.md)
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
+- [State Action Kernel mem](../../../../not-yet-classified/simulation-lemma-q/state-action-kernel-mem.md)
 
 ## Expansion
 

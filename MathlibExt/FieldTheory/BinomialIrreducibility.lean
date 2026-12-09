@@ -12,7 +12,8 @@ anthropics/fermats-last-theorem, commit
 6e837e75355538c7f80bab5b956861e86c4eacc2:
 P2M/Sol/S_Polynomial_X_pow_sub_C_irreducible_of_isCoprime_apply.lean
 P2M/Sol/S_Polynomial_irreducible_X_pow_sub_C_of_monoidHom_units_coprime.lean
-Copyright 2026 Anthropic, PBC. The source names no individual proof authors.
+Copyright 2026 Anthropic, PBC
+The source names no individual proof authors.
 
 Mathlib/FieldTheory/KummerPolynomial.lean:
 Copyright (c) 2023 Andrew Yang, Patrick Lutz. All rights reserved.

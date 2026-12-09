@@ -15,16 +15,20 @@ public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import MathlibExt.Analysis.ODE.LyapunovIntegral
 public import Domains.Biology.Epidemiology.SEIRGlobalStability
+import MathlibExt.Analysis.Control.Barbalat
 import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.ScalarDelayCharacteristic
 import MathlibExt.Analysis.ODE.ScalarLinearPositivity
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.ODE.Transform
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.Order.MonotoneConvergence
+import Mathlib.Topology.UniformSpace.HeineCantor
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -44,14 +48,19 @@ incidence `h(S) g(I)`, birth and death rate `μ > 0`, recovery rate `δ ≥ 0` a
 (`sirField`, `seirField`), under the adapted incidence hypotheses `Incidence`, with basic
 reproduction numbers `R₀ = h(1) g'(0) / (B (δ + μ))`, `B = 1` for SIR and `B = (θ + μ) / θ` for
 SEIR (`sirR0`, `seirR0`, `slopeAtZero`), and global stability of an equilibrium within the closed
-nonnegative orthant (`GloballyStable`). Proved here, under these hypotheses, is the source's
-Theorem 4.1 for the SIR model. If `R₀ ≤ 1`, the disease-free equilibrium `(1, 0)` is the only
-equilibrium in the closed nonnegative quadrant, and it is Lyapunov stable for and attracts every
-solution in that quadrant (`sir_diseaseFree_globallyStable`). If `R₀ > 1`, there is exactly one
-equilibrium with `I > 0` in the quadrant, both its coordinates are positive, and it is Lyapunov
-stable for the solutions in the closed quadrant and attracts every such solution with `I(0) > 0`
-(`sir_endemic_globallyStable`). Both cases of the SEIR model are stated in
-`WantedExt.Biology.Epidemiology.NonlinearIncidenceGlobalStabilityWanted`.
+nonnegative orthant (`GloballyStable`). Proved here, under these hypotheses, is the source's Theorem
+4.1 for the SIR model. If `R₀ ≤ 1`, the disease-free equilibrium `(1, 0)` is the only equilibrium in
+the closed nonnegative quadrant, and it is Lyapunov stable for and attracts every solution in that
+quadrant (`sir_diseaseFree_globallyStable`). If `R₀ > 1`, there is exactly one equilibrium with
+`I > 0` in the quadrant, both its coordinates are positive, and it is Lyapunov stable for the
+solutions in the closed quadrant and attracts every such solution with `I(0) > 0`
+(`sir_endemic_globallyStable`). Also proved is Theorem 4.1 for the SEIR model. If `R₀ ≤ 1`, the
+disease-free equilibrium `(1, 0, 0)` is the only equilibrium in the closed nonnegative orthant, and
+it is Lyapunov stable for and attracts every solution in that orthant
+(`seir_diseaseFree_globallyStable`). If `R₀ > 1`, there is exactly one equilibrium with `I > 0` in
+the orthant, all its coordinates are positive, and it is Lyapunov stable for the solutions in the
+closed orthant and attracts every such solution with `E(0) + I(0) > 0`
+(`seir_endemic_globallyStable`).
 
 `Incidence` adapts the source's conditions (2.1)–(2.3), which ask that the incidence
 `f(S, I) = h(S) g(I)` vanish when `S = 0` or `I = 0`, have positive partial derivatives for
@@ -66,17 +75,18 @@ and `g` are positive on `(0, ∞)`, so the Lyapunov functions are defined; `h(S)
 sign of `S - S*`; `g(I) / I` is nonincreasing on `(0, ∞)`, which gives (4.5) and
 `g(I) ≤ g'(0) I`; the partial derivatives `∂V/∂S = 1 - h(S*) / h(S)` and
 `∂V/∂I = B (1 - g(I*) / g(I))` of the Lyapunov function (4.4) increase strictly, so `Q*` is its
-only extremum; and the equilibrium equations (4.3) have exactly one solution with `I* > 0` when
-`R₀ > 1` and none when `R₀ ≤ 1`. Not all of these are proved here. Proved here and in
-`MathlibExt.Analysis.ODE.LyapunovIntegral` are: `h` and `g` are positive on `(0, ∞)`
+only extremum; and the equilibrium equations (4.3) have exactly one solution with `S* ≥ 0` and
+`I* > 0` when `R₀ > 1` and none when `R₀ ≤ 1`. All of these are proved, here and in
+`MathlibExt.Analysis.ODE.LyapunovIntegral`: `h` and `g` are positive on `(0, ∞)`
 (`Incidence.h_pos`, `Incidence.g_pos`); `g(I) / I` is nonincreasing (`Incidence.g_mul_le_g_mul`),
 which gives (4.5), and with it the sign of the term of the Lyapunov derivative that (4.5) controls
 (`Incidence.g_cross_nonneg`), and `g(I) ≤ g'(0) I` (`Incidence.g_le_slopeAtZero_mul`); the integral
 terms of (4.4) decrease strictly below their base point and increase strictly above it
 (`lyapunovIntegral_strictAntiOn`, `lyapunovIntegral_strictMonoOn`); and, for the SIR model, (4.3)
-has no solution with `I* > 0` when `R₀ ≤ 1` (`sir_eq_of_field_eq_zero`) and exactly one when
-`R₀ > 1` (`sir_exists_endemic`). The sign of `h(S) - h(S*)` is the strict monotonicity of `h`
-itself.
+has no solution with `S* ≥ 0` and `I* > 0` when `R₀ ≤ 1` (`sir_eq_of_field_eq_zero`) and exactly
+one when `R₀ > 1` (`sir_exists_endemic`), and for the SEIR model, none when `R₀ ≤ 1`
+(`seir_eq_of_field_eq_zero`) and exactly one when `R₀ > 1` (`seir_exists_endemic`). The sign of
+`h(S) - h(S*)` is the strict monotonicity of `h` itself.
 
 The incidence functions are only constrained on `[0, ∞)`, so the models are considered on the
 closed nonnegative orthant, and `GloballyStable` quantifies over the solutions that stay in a
@@ -96,6 +106,8 @@ extension this restriction leaves out no solution that starts in the orthant.
 
 * `sir_diseaseFree_globallyStable`: **Korobeinikov–Maini theorem, disease-free case, SIR**.
 * `sir_endemic_globallyStable`: **Korobeinikov–Maini theorem, endemic case, SIR**.
+* `seir_diseaseFree_globallyStable`: **Korobeinikov–Maini theorem, disease-free case, SEIR**.
+* `seir_endemic_globallyStable`: **Korobeinikov–Maini theorem, endemic case, SEIR**.
 
 ## Implementation notes
 
@@ -147,6 +159,46 @@ value, against `S` staying positive and bounded. So `L = 0` and `I → I*`
 (`sir_endemic_tendsto_of_pos`). Any other solution with `I(0) > 0` is treated from time `1` on
 (`sir_endemic_tendsto`).
 
+For the disease-free case of the SEIR model, with `B = (θ + μ) / θ`, the Lyapunov function
+`V(S, E, I) = Φ(S) + E + B I` is, up to a constant, the source's `U` (proof of Theorem 4.1(ii),
+p. 125). Along the field, at `S > 0` and `I ≥ 0`, its derivative is
+`μ (1 - S) (1 - h(1) / h(S)) + h(1) g(I) - B (δ + μ) I`, since
+`B θ = θ + μ`, so `R₀ ≤ 1` bounds it by `-μ (S - 1) (1 - h(1) / h(S))` (`seir_lyapunov_deriv_le`).
+Along a solution in the closed orthant, the susceptible fraction is positive at every time `t > 0`
+(`seir_fst_pos`), it stays below `1 + max (S(0) - 1) 0` (`susceptible_le`), and `S'` is bounded with
+it (`abs_susceptible_deriv_le`). Lyapunov stability follows from the behaviour of `Φ` near `1`
+(`seir_lyapunovStable`). For attraction with `S(0) > 0`, the dissipation gives `S → 1` and
+`V → L ≥ 0`, so `Q = E + B I` tends to `L`. If `L > 0`, then `I' = θ Q - (θ + δ + 2 μ) I` is
+eventually at least `θ L / 4` wherever `I ≤ θ L / (4 (θ + δ + 2 μ))`, so `I` eventually stays above
+that level, and `S'` would eventually stay below `-h(1) g(θ L / (4 (θ + δ + 2 μ))) / 2`, against
+`S > 0`. So `L = 0`, and `E, I → 0` (`seir_tendsto_of_fst_pos`). Any other solution is treated from
+time `1` on (`seir_tendsto`). The equilibrium is unique as for the SIR model, since at an
+equilibrium with `I > 0`, `S < 1` and `h(S) g(I) = B (δ + μ) I` (`seir_eq_of_field_eq_zero`).
+
+For the endemic case of the SEIR model, an equilibrium with `S, E ≥ 0` and `I > 0` has
+`E = (δ + μ) I / θ`, and `(S, I)` is then an equilibrium of the SIR field with `δ + μ` replaced by
+`B (δ + μ)`, which has the same reproduction number, so `sir_exists_endemic` gives exactly one
+(`seir_exists_endemic`). At this equilibrium `(S*, E*, I*)`, the Lyapunov function is
+`V(S, E, I) = Φ_h(S) + Φ_id(E) + B Φ_g(I)`, where `Φ_φ(y) = ∫_{y*}^y (1 - φ(y*) / φ(σ)) dσ`; up to a
+constant it is the source's (4.4) with `C = 1`, since `Φ_id(E) = E - E* - E* log (E / E*)`. Along
+the field, at `S, E, I > 0`, its derivative is `-μ (S - S*) (1 - h(S*) / h(S))` plus `-h(S*) g(I*)`
+times `p + q + r - 3 + (g(I*) - g(I)) (g(I) I* - g(I*) I) / (g(I) g(I*) I*)`, with
+`p = h(S*) / h(S)`, `q = h(S) g(I) E* / (h(S*) g(I*) E)` and `r = g(I*) E / (g(I) E*)`, the source's
+formula (proof of Theorem 4.1(i), p. 124). Since `p q r = 1`, `p + q + r ≥ 3`
+(`SEIRVital.three_le_add_of_mul_eq_one`), and the last term is nonnegative by (4.5)
+(`seir_endemic_lyapunov_deriv_le`). Along a solution in the closed orthant, `E(0) > 0` keeps `E`
+positive and `I(0) > 0` keeps `I` positive (`seir_snd_pos`, `seir_thd_pos`, from
+`MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_neg_mul_le_hasDerivWithinAt`), so that with
+`E(0) + I(0) > 0` the three fractions are positive at every time `t > 0` (`seir_pos_of_add_pos`),
+and `S + E + I` stays bounded (`seir_sum_le`). Lyapunov stability follows from the behaviour of the
+three integral terms near `(S*, E*, I*)` (`seir_endemic_lyapunovStable`). For attraction, take a
+solution with two-sided derivatives whose three fractions stay positive. The dissipation gives
+`S → S*`. The derivatives of `S`, `E` and `I` are bounded, so `S'` and `I'` are uniformly continuous
+on `[0, ∞)`, and Barbălat's lemma `MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_uniformContinuousOn`
+gives first `S' → 0`, so that `h(S) g(I) → μ - μ S* = h(S*) g(I*)` and `I → I*`, then `I' → 0`, so
+that `θ E → (δ + μ) I* = θ E*` (`seir_endemic_tendsto_of_pos`). Any other solution with
+`E(0) + I(0) > 0` is treated from time `1` on (`seir_endemic_tendsto`).
+
 The lemmas on the Lyapunov integral take any function `φ` continuous, positive and strictly
 increasing on `(0, ∞)`, so that they apply to `h` and to `g` alike.
 Supporting public lemmas: `Incidence.h_pos`, `Incidence.g_pos`, `Incidence.h_nonneg`,
@@ -159,14 +211,22 @@ Supporting public lemmas: `Incidence.h_pos`, `Incidence.g_pos`, `Incidence.h_non
 `Incidence.continuousOn_g_Ioi`, `Incidence.strictMonoOn_g_Ioi`, `Incidence.g_mul_le_g_mul`,
 `Incidence.g_cross_nonneg`, `sir_exists_endemic`, `sir_endemic_lyapunov_deriv_le`, `sir_snd_pos`,
 `sir_fst_add_snd_le`, `sir_endemic_hasDerivWithinAt_lyapunov`, `sir_endemic_lyapunov_antitoneOn`,
-`sir_pos_of_pos`, `sir_endemic_lyapunovStable`, `sir_endemic_tendsto_of_pos` and
-`sir_endemic_tendsto`.
+`sir_pos_of_pos`, `sir_endemic_lyapunovStable`, `sir_endemic_tendsto_of_pos`, `sir_endemic_tendsto`,
+`susceptible_le`, `abs_susceptible_deriv_le`, `seir_eq_of_field_eq_zero`, `seir_lyapunov_deriv_le`,
+`seir_hasDerivWithinAt_fst`, `seir_hasDerivWithinAt_snd`, `seir_hasDerivWithinAt_thd`,
+`seir_fst_pos`, `seir_hasDerivWithinAt_lyapunov`, `seir_lyapunov_antitoneOn`, `seir_lyapunovStable`,
+`seir_tendsto_of_fst_pos`, `seir_tendsto`, `seir_exists_endemic`, `seir_endemic_lyapunov_deriv_le`,
+`seir_snd_pos`, `seir_thd_pos`, `seir_pos_of_add_pos`, `seir_pos_of_pos`, `seir_sum_le`,
+`seir_endemic_hasDerivWithinAt_lyapunov`, `seir_endemic_lyapunov_antitoneOn`,
+`seir_endemic_lyapunovStable`, `seir_endemic_tendsto_of_pos` and `seir_endemic_tendsto`.
 
 ## References
 
 * A. Korobeinikov and P. K. Maini, "Non-linear incidence and stability of infectious disease
-  models", Math. Med. Biol. 22 (2005) 113–128, conditions (2.1)–(2.4), Eqs. (3.5), (3.7),
-  (4.1)–(4.5), Lemma 3.3 and Theorem 4.1.
+  models", Math. Med. Biol. 22 (2005) 113–128, the published version, read in the Oxford Research
+  Archive's open copy: conditions (2.1)–(2.4) (pp. 114–115), Eqs. (3.1) (p. 116), (3.5) (p. 117),
+  (3.6) (p. 119), (3.7) (p. 120) and (4.1)–(4.5) (pp. 122–124), Lemmas 3.3 (p. 117) and 3.8
+  (p. 120), and Theorem 4.1 (p. 123) with its proof (pp. 123–126).
 -/
 
 @[expose] public section
@@ -184,7 +244,8 @@ continuous together with its derivatives: `f` vanishes when `S = 0` or `I = 0`, 
 `S, I > 0` it has positive partial derivatives in `S` and in `I` and satisfies `∂²f/∂I² ≤ 0`;
 neither set of conditions implies the other.
 
-Source: Korobeinikov and Maini (2005), Section 2, conditions (2.1)–(2.3). -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Section 2, conditions (2.1)–(2.3), p. 114. -/
 structure Incidence (h g : ℝ → ℝ) : Prop where
   contDiffOn_h : ContDiffOn ℝ 1 h (Set.Ici 0)
   contDiffOn_g : ContDiffOn ℝ 1 g (Set.Ici 0)
@@ -200,8 +261,9 @@ structure Incidence (h g : ℝ → ℝ) : Prop where
 The source's version: the derivative `∂g(0)/∂I` of `g` at `0`, as in its proof of
 Theorem 4.1(ii).
 
-Source: Korobeinikov and Maini (2005), proof of Theorem 4.1(ii), and condition (2.4), which asks
-that `∂f/∂I` be positive and finite. -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): proof of Theorem 4.1(ii), p. 126, and condition
+(2.4), p. 115, which asks that `∂f/∂I` be positive and finite. -/
 noncomputable def slopeAtZero (g : ℝ → ℝ) : ℝ :=
   derivWithin g (Set.Ici 0) 0
 
@@ -211,7 +273,8 @@ for all real `S`, `E` and `I`.
 
 The source's version: system (4.2) for the fractions `S, E, I ≥ 0` of a population of size `1`.
 
-Source: Korobeinikov and Maini (2005), Section 4, Eq. (4.2). -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Section 4, Eq. (4.2), p. 122. -/
 noncomputable def seirField (h g : ℝ → ℝ) (μ δ θ : ℝ) (x : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (μ - h x.1 * g x.2.2 - μ * x.1, h x.1 * g x.2.2 - (θ + μ) * x.2.1,
     θ * x.2.1 - (δ + μ) * x.2.2)
@@ -221,7 +284,8 @@ system (4.1) at `(S, I)`, for all real `S` and `I`.
 
 The source's version: system (4.1) for the fractions `S, I ≥ 0` of a population of size `1`.
 
-Source: Korobeinikov and Maini (2005), Section 4, Eq. (4.1). -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Section 4, Eq. (4.1), p. 122. -/
 noncomputable def sirField (h g : ℝ → ℝ) (μ δ : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   (μ - h x.1 * g x.2 - μ * x.1, h x.1 * g x.2 - (δ + μ) * x.2)
 
@@ -232,7 +296,9 @@ The source's version: `R₀ = θ ∂f(S₀, I₀, N)/∂I / ((θ + μ) (δ + μ)
 incidence `f = h(S) g(I)` at the infection-free state `S₀ = N = 1`, `I₀ = 0` is
 `h(1) g'(0) / (B (δ + μ))`.
 
-Source: Korobeinikov and Maini (2005), Eq. (3.7) and Section 4 (`B = (θ + μ) / θ`). -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Eq. (3.7), p. 120, and Section 4, p. 122
+(`B = (θ + μ) / θ`). -/
 noncomputable def seirR0 (h g : ℝ → ℝ) (μ δ θ : ℝ) : ℝ :=
   h 1 * slopeAtZero g / ((θ + μ) / θ * (δ + μ))
 
@@ -242,7 +308,9 @@ noncomputable def seirR0 (h g : ℝ → ℝ) (μ δ θ : ℝ) : ℝ :=
 The source's version: `R₀ = ∂f(S₀, I₀, N)/∂I / (δ + μ)` (3.5), which for the incidence
 `f = h(S) g(I)` at the infection-free state `S₀ = N = 1`, `I₀ = 0` is `h(1) g'(0) / (δ + μ)`.
 
-Source: Korobeinikov and Maini (2005), Eq. (3.5) and Section 4 (`B = 1`). -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Eq. (3.5), p. 117, and Section 4, p. 122
+(`B = 1`). -/
 noncomputable def sirR0 (h g : ℝ → ℝ) (μ δ : ℝ) : ℝ :=
   h 1 * slopeAtZero g / (δ + μ)
 
@@ -253,7 +321,8 @@ model: `e` is Lyapunov stable for the solutions of `x' = F x` on `[0, ∞)`
 
 The source's version: global asymptotic stability of an equilibrium in the nonnegative orthant.
 
-Source: Korobeinikov and Maini (2005), Theorem 4.1. -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Theorem 4.1, p. 123, and its proof, p. 124. -/
 def GloballyStable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] (F : V → V)
     (D A : Set V) (e : V) : Prop :=
   (∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → V, IsIntegralCurveOn x (fun _ => F) (Set.Ici 0) →
@@ -353,6 +422,43 @@ end Incidence
 theorem lyapunovIntegral_id_eq_volterra {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     lyapunovIntegral id a x = MathlibExt.Biology.Epidemiology.SEIRVital.volterra a x :=
   lyapunovIntegral_id ha hx
+
+/-! ### The susceptible equation `S' = μ - h(S) G - μ S` -/
+
+section Susceptible
+
+variable {h g : ℝ → ℝ} {μ : ℝ}
+
+-- Under `Incidence h g` and `μ > 0`: along a curve with `S ≥ 0` and `S' = μ - h(S) G - μ S` on
+-- `[0, ∞)`, for some `G ≥ 0`, `S(t) ≤ 1 + max (S(0) - 1) 0`, since `S' ≤ μ - μ S`.
+theorem susceptible_le (hinc : Incidence h g) (hμ : 0 < μ) {S G : ℝ → ℝ}
+    (hS : ∀ t, 0 ≤ t → HasDerivWithinAt S (μ - h (S t) * G t - μ * S t) (Ici 0) t)
+    (hS0 : ∀ t, 0 ≤ t → 0 ≤ S t) (hG : ∀ t, 0 ≤ t → 0 ≤ G t) {t : ℝ} (ht : 0 ≤ t) :
+    S t ≤ 1 + max (S 0 - 1) 0 := by
+  have hb := MathlibExt.Analysis.ODE.ScalarDelayCharacteristic.le_of_hasDerivWithinAt_le
+    (f := S) (f' := fun s => μ - h (S s) * G s - μ * S s) (t₀ := 0) (K := μ) (k := μ) hμ
+    (fun s hs => (hS s hs).continuousWithinAt) (fun s hs => (hS s hs).mono (Ici_subset_Ici.2 hs))
+    (fun s hs => by nlinarith [mul_nonneg (hinc.h_nonneg (hS0 s hs)) (hG s hs)]) ht
+  have hexp : Real.exp (-(μ * (t - 0))) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+  have hmax : 0 ≤ max (S 0 - μ / μ) 0 := le_max_right _ _
+  rw [div_self hμ.ne'] at hb hmax
+  have := mul_le_mul_of_nonneg_left hexp hmax
+  linarith
+
+-- Under `Incidence h g` and `μ > 0`: with `0 ≤ S ≤ B` and `0 ≤ G ≤ C`,
+-- `|μ - h(S) G - μ S| ≤ μ + μ B + h(B) C`.
+theorem abs_susceptible_deriv_le (hinc : Incidence h g) (hμ : 0 < μ) {S G B C : ℝ} (hS : 0 ≤ S)
+    (hSB : S ≤ B) (hG : 0 ≤ G) (hGC : G ≤ C) : |μ - h S * G - μ * S| ≤ μ + μ * B + h B * C := by
+  have hhS : h S ≤ h B := hinc.h_le hS hSB
+  have hhS0 := hinc.h_nonneg hS
+  have hprod : h S * G ≤ h B * C := mul_le_mul hhS hGC hG (hhS0.trans hhS)
+  have hprod0 : 0 ≤ h S * G := mul_nonneg hhS0 hG
+  have hμS : μ * S ≤ μ * B := mul_le_mul_of_nonneg_left hSB hμ.le
+  have hμS0 : 0 ≤ μ * S := mul_nonneg hμ.le hS
+  rw [abs_le]
+  constructor <;> linarith
+
+end Susceptible
 
 /-! ### The SIR model
 
@@ -709,48 +815,23 @@ theorem sir_tendsto_of_fst_pos (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 �
   have hW0 : ∀ t, 0 ≤ t → 0 ≤ W t := fun t ht =>
     add_nonneg (lyapunovIntegral_nonneg hc hp hm one_pos (hS t ht)) (hI t ht)
   have hanti : AntitoneOn W (Ici 0) := sir_lyapunov_antitoneOn hinc hμ hδ hR0 hx hD h0
-  -- bounds: `S ≤ B`, `I ≤ W(0)` and `|S'| ≤ M`
+  -- bounds: `S ≤ 1 + max (S(0) - 1) 0` (`susceptible_le`), `I ≤ W(0)`, and a bound on `|S'|`
+  -- (`abs_susceptible_deriv_le`)
   set S' : ℝ → ℝ := fun t => μ - h (x t).1 * g (x t).2 - μ * (x t).1 with hS'
   have hSw : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s => (x s).1) (S' t) (Ici 0) t := fun t ht =>
     sir_hasDerivWithinAt_fst hx ht
-  set B := 1 + max ((x 0).1 - 1) 0 with hB
-  have hB1 : 1 ≤ B := by have := le_max_right ((x 0).1 - 1) 0; linarith
-  have hSB : ∀ t, 0 ≤ t → (x t).1 ≤ B := fun t ht => by
-    have hb := MathlibExt.Analysis.ODE.ScalarDelayCharacteristic.le_of_hasDerivWithinAt_le
-      (f := fun s => (x s).1) (f' := S') (t₀ := 0) (K := μ) (k := μ) hμ
-      (fun s hs => (hSw s hs).continuousWithinAt)
-      (fun s hs => (hSw s hs).mono (Ici_subset_Ici.2 hs))
-      (fun s hs => by
-        have := mul_nonneg (hinc.h_nonneg (hS s hs).le) (hinc.g_nonneg (hI s hs))
-        simp only [hS']
-        linarith) ht
-    have hexp : Real.exp (-(μ * (t - 0))) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
-    have hmax : 0 ≤ max ((x 0).1 - μ / μ) 0 := le_max_right _ _
-    rw [div_self hμ.ne'] at hb hmax
-    have := mul_le_mul_of_nonneg_left hexp hmax
-    simp only [hB]
-    linarith
-  set Imax := W 0 with hImax
-  have hIle : ∀ t, 0 ≤ t → (x t).2 ≤ Imax := fun t ht => by
-    have h1 : lyapunovIntegral h 1 (x t).1 + (x t).2 ≤ Imax :=
+  have hSB : ∀ t, 0 ≤ t → (x t).1 ≤ 1 + max ((x 0).1 - 1) 0 := fun t ht =>
+    susceptible_le (G := fun s => g (x s).2) hinc hμ hSw (fun s hs => (hS s hs).le)
+      (fun s hs => hinc.g_nonneg (hI s hs)) ht
+  have hIle : ∀ t, 0 ≤ t → (x t).2 ≤ W 0 := fun t ht => by
+    have h1 : lyapunovIntegral h 1 (x t).1 + (x t).2 ≤ W 0 :=
       hanti (mem_Ici.2 le_rfl) (mem_Ici.2 ht) ht
     have h2 := lyapunovIntegral_nonneg hc hp hm one_pos (hS t ht)
     linarith
-  set M := μ + μ * B + h B * g Imax with hM
-  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ M := fun t ht => by
-    have hSt := hS t ht
-    have hIt := hI t ht
-    have hhS : h (x t).1 ≤ h B := hinc.h_le hSt.le (hSB t ht)
-    have hgI : g (x t).2 ≤ g Imax := hinc.g_le hIt (hIle t ht)
-    have hhS0 := hinc.h_nonneg hSt.le
-    have hgI0 := hinc.g_nonneg hIt
-    have hprod : h (x t).1 * g (x t).2 ≤ h B * g Imax := mul_le_mul hhS hgI hgI0 (hhS0.trans hhS)
-    have hprod0 : 0 ≤ h (x t).1 * g (x t).2 := mul_nonneg hhS0 hgI0
-    have hμS : μ * (x t).1 ≤ μ * B := mul_le_mul_of_nonneg_left (hSB t ht) hμ.le
-    have hμS0 : 0 ≤ μ * (x t).1 := mul_nonneg hμ.le hSt.le
-    have hμB : 0 ≤ μ * B := by positivity
-    rw [abs_le]
-    constructor <;> simp only [hS', hM] <;> linarith
+  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ μ + μ * (1 + max ((x 0).1 - 1) 0) +
+      h (1 + max ((x 0).1 - 1) 0) * g (W 0) := fun t ht =>
+    abs_susceptible_deriv_le hinc hμ (hS t ht).le (hSB t ht) (hinc.g_nonneg (hI t ht))
+      (hinc.g_le (hI t ht) (hIle t ht))
   -- the susceptible fraction tends to `1`, and `W` converges, to some `L ≥ 0`
   obtain ⟨hS1, L, hL0, hWL⟩ := tendsto_of_dissipation hp hm one_pos hμ hSw hS hSM hWw hW0 hWle
   -- the infective fraction tends to `L`
@@ -815,24 +896,12 @@ theorem sir_tendsto (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 ≤ δ) (hR0 
 theorem sir_snd_pos (hinc : Incidence h g)
     (hx : IsIntegralCurveOn x (fun _ => sirField h g μ δ) (Ici 0))
     (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2}) (h0 : 0 < (x 0).2) {t : ℝ}
-    (ht : 0 ≤ t) : 0 < (x t).2 := by
-  have hu : ∀ s, 0 ≤ s → HasDerivWithinAt (fun s => -(Real.exp ((δ + μ) * s) * (x s).2))
-      (-(Real.exp ((δ + μ) * s) * (h (x s).1 * g (x s).2))) (Ici 0) s := fun s hs => by
-    have h1 : HasDerivAt (fun s => Real.exp ((δ + μ) * s)) (Real.exp ((δ + μ) * s) * (δ + μ)) s :=
-      by simpa using ((hasDerivAt_id s).const_mul (δ + μ)).exp
-    have := (h1.hasDerivWithinAt.mul (sir_hasDerivWithinAt_snd hx hs)).neg
-    convert this using 1
-    ring
-  have hmono := MathlibExt.Analysis.ODE.BarrierDissipation.le_sub_of_deriv_le (c := 0) le_rfl ht hu
-    fun τ hτ => by
-      have := mul_nonneg (Real.exp_pos ((δ + μ) * τ)).le
-        (mul_nonneg (hinc.h_nonneg (hD τ hτ.1).1) (hinc.g_nonneg (hD τ hτ.1).2))
-      linarith
-  have he := Real.exp_pos ((δ + μ) * t)
-  simp only [mul_zero, Real.exp_zero, one_mul, zero_mul, sub_zero] at hmono
-  by_contra hcon
-  push Not at hcon
-  nlinarith
+    (ht : 0 ≤ t) : 0 < (x t).2 :=
+  MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_neg_mul_le_hasDerivWithinAt
+    (u := fun s => (x s).2) (k := δ + μ) (fun s hs => sir_hasDerivWithinAt_snd hx hs)
+    (fun s hs => by
+      have := mul_nonneg (hinc.h_nonneg (hD s hs).1) (hinc.g_nonneg (hD s hs).2)
+      linarith) h0 ht
 
 -- Along a solution in the closed quadrant, `S(t) + I(t) ≤ 1 + max (S(0) + I(0) - 1) 0`, since
 -- `(S + I)' = μ - μ S - (δ + μ) I ≤ μ - μ (S + I)`.
@@ -1000,34 +1069,21 @@ theorem sir_endemic_tendsto_of_pos (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 
   have hW0 : ∀ t, 0 ≤ t → 0 ≤ W t := fun t ht =>
     add_nonneg (lyapunovIntegral_nonneg hch hph hmh he1 (hpos t ht).1)
       (lyapunovIntegral_nonneg hcg hpg hmg he2 (hpos t ht).2)
-  -- bounds: `S, I ≤ B` and `|S'| ≤ M`
+  -- bounds: `S, I ≤ 1 + max (S(0) + I(0) - 1) 0` (`sir_fst_add_snd_le`), and a bound on `|S'|`
+  -- (`abs_susceptible_deriv_le`)
   set S' : ℝ → ℝ := fun t => μ - h (x t).1 * g (x t).2 - μ * (x t).1 with hS'
   have hSw : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s => (x s).1) (S' t) (Ici 0) t := fun t ht =>
     sir_hasDerivWithinAt_fst hx ht
   set B := 1 + max ((x 0).1 + (x 0).2 - 1) 0 with hB
-  have hB0 : 0 ≤ B := by
-    have := le_max_right ((x 0).1 + (x 0).2 - 1) 0
-    linarith
   have hSB : ∀ t, 0 ≤ t → (x t).1 ≤ B := fun t ht => by
     have := sir_fst_add_snd_le hμ hδ hx hD ht
     linarith [(hpos t ht).2]
   have hIB : ∀ t, 0 ≤ t → (x t).2 ≤ B := fun t ht => by
     have := sir_fst_add_snd_le hμ hδ hx hD ht
     linarith [(hpos t ht).1]
-  set M := μ + μ * B + h B * g B with hM
-  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ M := fun t ht => by
-    obtain ⟨hSt, hIt⟩ := hpos t ht
-    have hhS : h (x t).1 ≤ h B := hinc.h_le hSt.le (hSB t ht)
-    have hgI : g (x t).2 ≤ g B := hinc.g_le hIt.le (hIB t ht)
-    have hhS0 := hinc.h_nonneg hSt.le
-    have hgI0 := hinc.g_nonneg hIt.le
-    have hprod : h (x t).1 * g (x t).2 ≤ h B * g B := mul_le_mul hhS hgI hgI0 (hhS0.trans hhS)
-    have hprod0 : 0 ≤ h (x t).1 * g (x t).2 := mul_nonneg hhS0 hgI0
-    have hμS : μ * (x t).1 ≤ μ * B := mul_le_mul_of_nonneg_left (hSB t ht) hμ.le
-    have hμS0 : 0 ≤ μ * (x t).1 := mul_nonneg hμ.le hSt.le
-    have hμB : 0 ≤ μ * B := mul_nonneg hμ.le hB0
-    rw [abs_le]
-    constructor <;> simp only [hS', hM] <;> linarith
+  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ μ + μ * B + h B * g B := fun t ht =>
+    abs_susceptible_deriv_le hinc hμ (hpos t ht).1.le (hSB t ht) (hinc.g_nonneg (hpos t ht).2.le)
+      (hinc.g_le (hpos t ht).2.le (hIB t ht))
   -- `S → S*`, and `W` converges, to some `L ≥ 0`
   obtain ⟨hS1, L, hL0, hWL⟩ := tendsto_of_dissipation hph hmh he1 hμ hSw
     (fun t ht => (hpos t ht).1) hSM hWw hW0 hWle
@@ -1183,18 +1239,1006 @@ end Curve
 
 end SIR
 
+/-! ### The SEIR model
+
+The comments in this section assume the standing hypotheses `Incidence h g`, `μ > 0`, `δ ≥ 0` and
+`θ > 0`; each lemma takes those it uses as arguments. -/
+
+section SEIR
+
+variable {h g : ℝ → ℝ} {μ δ θ : ℝ}
+
+-- When `R₀ ≤ 1`, `(1, 0, 0)` is the only zero of the SEIR field in the closed nonnegative orthant.
+theorem seir_eq_of_field_eq_zero (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ)
+    (hR0 : seirR0 h g μ δ θ ≤ 1) {e : ℝ × ℝ × ℝ} (h1 : 0 ≤ e.1) (h3 : 0 ≤ e.2.2)
+    (he : seirField h g μ δ θ e = 0) : e = (1, 0, 0) := by
+  have hf1 : μ - h e.1 * g e.2.2 - μ * e.1 = 0 := congrArg Prod.fst he
+  have hf2 : h e.1 * g e.2.2 - (θ + μ) * e.2.1 = 0 := congrArg (fun p => p.2.1) he
+  have hf3 : θ * e.2.1 - (δ + μ) * e.2.2 = 0 := congrArg (fun p => p.2.2) he
+  have hδμ : 0 < δ + μ := by linarith
+  have hB : 0 < (θ + μ) / θ * (δ + μ) := mul_pos (div_pos (by linarith) hθ) hδμ
+  have hBθ : (θ + μ) / θ * θ = θ + μ := div_mul_cancel₀ _ hθ.ne'
+  have hR : h 1 * slopeAtZero g ≤ (θ + μ) / θ * (δ + μ) := by
+    unfold seirR0 at hR0
+    rwa [div_le_one hB] at hR0
+  have hI : e.2.2 = 0 := by
+    by_contra hne
+    have hIpos : 0 < e.2.2 := lt_of_le_of_ne h3 (Ne.symm hne)
+    -- `h(S) g(I) = (θ + μ) E = B (δ + μ) I` with `B = (θ + μ) / θ`
+    have hBI : h e.1 * g e.2.2 = (θ + μ) / θ * (δ + μ) * e.2.2 := by
+      linear_combination hf2 + (θ + μ) / θ * hf3 - e.2.1 * hBθ
+    have hS1 : e.1 < 1 := by
+      have : 0 < μ * (1 - e.1) := by
+        have : μ * (1 - e.1) = (θ + μ) / θ * (δ + μ) * e.2.2 := by linarith
+        rw [this]
+        exact mul_pos hB hIpos
+      by_contra hcon
+      push Not at hcon
+      nlinarith
+    have hh : h e.1 < h 1 := hinc.strictMonoOn_h (mem_Ici.2 h1) (mem_Ici.2 zero_le_one) hS1
+    have hg := hinc.g_pos hIpos
+    have hgle := hinc.g_le_slopeAtZero_mul h3
+    have h1pos : 0 < h 1 := hinc.h_pos one_pos
+    have e1 : h e.1 * g e.2.2 < h 1 * g e.2.2 := mul_lt_mul_of_pos_right hh hg
+    have e2 : h 1 * g e.2.2 ≤ h 1 * (slopeAtZero g * e.2.2) :=
+      mul_le_mul_of_nonneg_left hgle h1pos.le
+    have e3 : h 1 * (slopeAtZero g * e.2.2) ≤ (θ + μ) / θ * (δ + μ) * e.2.2 := by
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right hR h3
+    linarith
+  have hE : e.2.1 = 0 := by
+    rw [hI, mul_zero, sub_zero] at hf3
+    exact (mul_eq_zero.1 hf3).resolve_left hθ.ne'
+  have hS : e.1 = 1 := by
+    rw [hI, hinc.g_zero, mul_zero, sub_zero] at hf1
+    have : μ * (1 - e.1) = 0 := by linarith
+    have := (mul_eq_zero.1 this).resolve_left hμ.ne'
+    linarith
+  exact Prod.ext hS (Prod.ext hE hI)
+
+-- When `R₀ ≤ 1`, the derivative of the Lyapunov function `V(S, E, I) = Φ(S) + E + B I`,
+-- `B = (θ + μ) / θ`, along the field at `(S, E, I)` with `S > 0` and `I ≥ 0` is at most
+-- `-μ (S - 1) (1 - h(1) / h(S))`.
+theorem seir_lyapunov_deriv_le (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ)
+    (hR0 : seirR0 h g μ δ θ ≤ 1) {S E I : ℝ} (hS : 0 < S) (hI : 0 ≤ I) :
+    (1 - h 1 / h S) * (μ - h S * g I - μ * S) + (h S * g I - (θ + μ) * E) +
+        (θ + μ) / θ * (θ * E - (δ + μ) * I) ≤ -(μ * ((S - 1) * (1 - h 1 / h S))) := by
+  have hB : 0 < (θ + μ) / θ * (δ + μ) := mul_pos (div_pos (by linarith) hθ) (by linarith)
+  have hR : h 1 * slopeAtZero g ≤ (θ + μ) / θ * (δ + μ) := by
+    unfold seirR0 at hR0
+    rwa [div_le_one hB] at hR0
+  have h1pos := hinc.h_pos one_pos
+  have hcancel : h 1 / h S * h S = h 1 := div_mul_cancel₀ _ (hinc.h_pos hS).ne'
+  have hBθ : (θ + μ) / θ * θ = θ + μ := div_mul_cancel₀ _ hθ.ne'
+  have key : (1 - h 1 / h S) * (μ - h S * g I - μ * S) + (h S * g I - (θ + μ) * E) +
+        (θ + μ) / θ * (θ * E - (δ + μ) * I) =
+      -(μ * ((S - 1) * (1 - h 1 / h S))) + (h 1 * g I - (θ + μ) / θ * (δ + μ) * I) := by
+    linear_combination (g I) * hcancel + E * hBθ
+  have hgI : h 1 * g I ≤ (θ + μ) / θ * (δ + μ) * I :=
+    calc h 1 * g I ≤ h 1 * (slopeAtZero g * I) :=
+          mul_le_mul_of_nonneg_left (hinc.g_le_slopeAtZero_mul hI) h1pos.le
+      _ = h 1 * slopeAtZero g * I := by ring
+      _ ≤ (θ + μ) / θ * (δ + μ) * I := mul_le_mul_of_nonneg_right hR hI
+  linarith
+
+-- When `R₀ > 1`, the field has exactly one zero with `S, E ≥ 0` and `I > 0`, and its coordinates
+-- are positive. At a zero, `E = (δ + μ) I / θ`, so `(S, I)` is a zero of the SIR field with
+-- `δ + μ` replaced by `B (δ + μ)`, whose reproduction number is `R₀` (`sir_exists_endemic`).
+theorem seir_exists_endemic (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ)
+    (hR0 : 1 < seirR0 h g μ δ θ) :
+    ∃ e : ℝ × ℝ × ℝ, 0 < e.1 ∧ 0 < e.2.1 ∧ 0 < e.2.2 ∧ seirField h g μ δ θ e = 0 ∧
+      ∀ e' : ℝ × ℝ × ℝ, 0 ≤ e'.1 → 0 ≤ e'.2.1 → 0 < e'.2.2 → seirField h g μ δ θ e' = 0 →
+        e' = e := by
+  have hB1 : 1 ≤ (θ + μ) / θ := by
+    rw [le_div_iff₀ hθ]
+    linarith
+  have hκ : δ + μ ≤ (θ + μ) / θ * (δ + μ) := le_mul_of_one_le_left (by linarith) hB1
+  have hBθ : (θ + μ) / θ * θ = θ + μ := div_mul_cancel₀ _ hθ.ne'
+  have hR0' : sirR0 h g μ ((θ + μ) / θ * (δ + μ) - μ) = seirR0 h g μ δ θ := by
+    simp only [sirR0, seirR0, sub_add_cancel]
+  obtain ⟨p, hp1, hp2, hp, huniq⟩ := sir_exists_endemic (δ := (θ + μ) / θ * (δ + μ) - μ) hinc hμ
+    (by linarith) (hR0' ▸ hR0)
+  have f1 : μ - h p.1 * g p.2 - μ * p.1 = 0 := congrArg Prod.fst hp
+  have f2 : h p.1 * g p.2 - ((θ + μ) / θ * (δ + μ) - μ + μ) * p.2 = 0 := congrArg Prod.snd hp
+  refine ⟨(p.1, (δ + μ) / θ * p.2, p.2), hp1, mul_pos (div_pos (by linarith) hθ) hp2, hp2,
+    Prod.ext f1 (Prod.ext ?_ ?_), fun e' h1 h2 h3 he' => ?_⟩
+  · change h p.1 * g p.2 - (θ + μ) * ((δ + μ) / θ * p.2) = 0
+    linear_combination f2
+  · change θ * ((δ + μ) / θ * p.2) - (δ + μ) * p.2 = 0
+    rw [← mul_assoc, mul_div_cancel₀ _ hθ.ne', sub_self]
+  · have g1 : μ - h e'.1 * g e'.2.2 - μ * e'.1 = 0 := congrArg Prod.fst he'
+    have g2 : h e'.1 * g e'.2.2 - (θ + μ) * e'.2.1 = 0 := congrArg (fun q => q.2.1) he'
+    have g3 : θ * e'.2.1 - (δ + μ) * e'.2.2 = 0 := congrArg (fun q => q.2.2) he'
+    obtain ⟨hq1, hq2⟩ := Prod.ext_iff.1 (huniq (e'.1, e'.2.2) h1 h3 (Prod.ext g1 (by
+      change h e'.1 * g e'.2.2 - ((θ + μ) / θ * (δ + μ) - μ + μ) * e'.2.2 = 0
+      linear_combination g2 + (θ + μ) / θ * g3 - e'.2.1 * hBθ)))
+    simp only at hq1 hq2
+    have hE : e'.2.1 = (δ + μ) / θ * e'.2.2 := by
+      rw [div_mul_eq_mul_div, eq_div_iff hθ.ne']
+      linear_combination g3
+    refine Prod.ext hq1 (Prod.ext ?_ hq2)
+    change e'.2.1 = (δ + μ) / θ * p.2
+    rw [hE, hq2]
+
+-- At a zero `(S*, E*, I*)` of the field with positive coordinates, the derivative of the endemic
+-- Lyapunov function `Φ_h(S) + Φ_id(E) + B Φ_g(I)`, where `Φ_φ(y) = ∫_{y*}^y (1 - φ(y*) / φ)`, along
+-- the field at `(S, E, I)` with `S, E, I > 0` is at most `-μ (S - S*) (1 - h(S*) / h(S))`: the rest
+-- is `-h(S*) g(I*)` times `p + q + r - 3 + (g(I*) - g(I)) (g(I) I* - g(I*) I) / (g(I) g(I*) I*)`,
+-- with `p = h(S*) / h(S)`, `q = h(S) g(I) E* / (h(S*) g(I*) E)` and `r = g(I*) E / (g(I) E*)`,
+-- and `p + q + r ≥ 3` since `p q r = 1`.
+theorem seir_endemic_lyapunov_deriv_le (hinc : Incidence h g) (hθ : 0 < θ) {e : ℝ × ℝ × ℝ}
+    (he1 : 0 < e.1) (he2 : 0 < e.2.1) (he3 : 0 < e.2.2) (he : seirField h g μ δ θ e = 0)
+    {S E I : ℝ} (hS : 0 < S) (hE : 0 < E) (hI : 0 < I) :
+    (1 - h e.1 / h S) * (μ - h S * g I - μ * S) + (1 - e.2.1 / E) * (h S * g I - (θ + μ) * E) +
+        (θ + μ) / θ * ((1 - g e.2.2 / g I) * (θ * E - (δ + μ) * I)) ≤
+      -(μ * ((S - e.1) * (1 - h e.1 / h S))) := by
+  have e1 : μ - h e.1 * g e.2.2 - μ * e.1 = 0 := congrArg Prod.fst he
+  have e2 : h e.1 * g e.2.2 - (θ + μ) * e.2.1 = 0 := congrArg (fun q => q.2.1) he
+  have e3 : θ * e.2.1 - (δ + μ) * e.2.2 = 0 := congrArg (fun q => q.2.2) he
+  have ha := hinc.h_pos hS
+  have ha' := hinc.h_pos he1
+  have hb := hinc.g_pos hI
+  have hb' := hinc.g_pos he3
+  have hθμ : θ + μ = h e.1 * g e.2.2 / e.2.1 := by
+    rw [eq_div_iff he2.ne']
+    linarith
+  have hδμ : δ + μ = θ * e.2.1 / e.2.2 := by
+    rw [eq_div_iff he3.ne']
+    linarith
+  have step1 : (1 - h e.1 / h S) * (μ - h S * g I - μ * S) +
+        (1 - e.2.1 / E) * (h S * g I - (θ + μ) * E) +
+        (θ + μ) / θ * ((1 - g e.2.2 / g I) * (θ * E - (δ + μ) * I)) +
+        μ * ((S - e.1) * (1 - h e.1 / h S)) =
+      (1 - h e.1 / h S) * (h e.1 * g e.2.2 - h S * g I) +
+        (1 - e.2.1 / E) * (h S * g I - (θ + μ) * E) +
+        (θ + μ) / θ * ((1 - g e.2.2 / g I) * (θ * E - (δ + μ) * I)) := by
+    linear_combination (1 - h e.1 / h S) * e1
+  have step2 : (1 - h e.1 / h S) * (h e.1 * g e.2.2 - h S * g I) +
+        (1 - e.2.1 / E) * (h S * g I - h e.1 * g e.2.2 / e.2.1 * E) +
+        h e.1 * g e.2.2 / e.2.1 / θ *
+          ((1 - g e.2.2 / g I) * (θ * E - θ * e.2.1 / e.2.2 * I)) =
+      -(h e.1 * g e.2.2) * (h e.1 / h S + h S * g I * e.2.1 / (h e.1 * g e.2.2 * E) +
+        g e.2.2 * E / (g I * e.2.1) - 3 +
+        (g e.2.2 - g I) * (g I * e.2.2 - g e.2.2 * I) / (g I * g e.2.2 * e.2.2)) := by
+    field_simp
+    ring
+  have hpqr : 3 ≤ h e.1 / h S + h S * g I * e.2.1 / (h e.1 * g e.2.2 * E) +
+      g e.2.2 * E / (g I * e.2.1) :=
+    MathlibExt.Biology.Epidemiology.SEIRVital.three_le_add_of_mul_eq_one (by positivity)
+      (by positivity) (by positivity) (by field_simp)
+  have hY : 0 ≤ (g e.2.2 - g I) * (g I * e.2.2 - g e.2.2 * I) / (g I * g e.2.2 * e.2.2) :=
+    div_nonneg (hinc.g_cross_nonneg hI he3) (by positivity)
+  have hK := mul_nonneg (mul_pos ha' hb').le (add_nonneg (sub_nonneg.2 hpqr) hY)
+  rw [hθμ, hδμ] at step1 ⊢
+  linarith
+
+section Curve
+
+variable {x : ℝ → ℝ × ℝ × ℝ}
+
+theorem seir_hasDerivWithinAt_fst
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0)) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (fun s => (x s).1) (μ - h (x t).1 * g (x t).2.2 - μ * (x t).1) (Ici 0) t :=
+  (hasFDerivAt_fst (𝕜 := ℝ) (p := x t)).comp_hasDerivWithinAt t (hx t (mem_Ici.2 ht))
+
+theorem seir_hasDerivWithinAt_snd
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0)) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (fun s => (x s).2.1) (h (x t).1 * g (x t).2.2 - (θ + μ) * (x t).2.1)
+      (Ici 0) t := by
+  have h2 : HasDerivWithinAt (fun s => (x s).2)
+      (h (x t).1 * g (x t).2.2 - (θ + μ) * (x t).2.1, θ * (x t).2.1 - (δ + μ) * (x t).2.2)
+      (Ici 0) t :=
+    (hasFDerivAt_snd (𝕜 := ℝ) (p := x t)).comp_hasDerivWithinAt t (hx t (mem_Ici.2 ht))
+  exact (hasFDerivAt_fst (𝕜 := ℝ) (p := (x t).2)).comp_hasDerivWithinAt t h2
+
+theorem seir_hasDerivWithinAt_thd
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0)) {t : ℝ} (ht : 0 ≤ t) :
+    HasDerivWithinAt (fun s => (x s).2.2) (θ * (x t).2.1 - (δ + μ) * (x t).2.2) (Ici 0) t := by
+  have h2 : HasDerivWithinAt (fun s => (x s).2)
+      (h (x t).1 * g (x t).2.2 - (θ + μ) * (x t).2.1, θ * (x t).2.1 - (δ + μ) * (x t).2.2)
+      (Ici 0) t :=
+    (hasFDerivAt_snd (𝕜 := ℝ) (p := x t)).comp_hasDerivWithinAt t (hx t (mem_Ici.2 ht))
+  exact (hasFDerivAt_snd (𝕜 := ℝ) (p := (x t).2)).comp_hasDerivWithinAt t h2
+
+-- Along a solution in the closed orthant, the susceptible fraction is positive at every `t > 0`.
+theorem seir_fst_pos (hinc : Incidence h g) (hμ : 0 < μ)
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0))
+    (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}) {t : ℝ}
+    (ht : 0 < t) : 0 < (x t).1 :=
+  MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt
+    (fun s hs => (hD s hs).1) ((seir_hasDerivWithinAt_fst hx ht.le).hasDerivAt (Ici_mem_nhds ht))
+    ht fun h0 => by rw [h0, hinc.h_zero]; simpa using hμ
+
+-- The Lyapunov function `V(S, E, I) = Φ(S) + E + B I`, `B = (θ + μ) / θ`, along a solution, at a
+-- time with `S > 0`.
+theorem seir_hasDerivWithinAt_lyapunov (hinc : Incidence h g)
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0)) {t : ℝ} (ht : 0 ≤ t)
+    (hS : 0 < (x t).1) :
+    HasDerivWithinAt
+      (fun s => lyapunovIntegral h 1 (x s).1 + (x s).2.1 + (θ + μ) / θ * (x s).2.2)
+      ((1 - h 1 / h (x t).1) * (μ - h (x t).1 * g (x t).2.2 - μ * (x t).1) +
+        (h (x t).1 * g (x t).2.2 - (θ + μ) * (x t).2.1) +
+        (θ + μ) / θ * (θ * (x t).2.1 - (δ + μ) * (x t).2.2)) (Ici 0) t := by
+  have h1 : HasDerivAt (lyapunovIntegral h 1) (1 - h 1 / h (x t).1) (x t).1 :=
+    hasDerivAt_lyapunovIntegral hinc.continuousOn_h_Ioi (fun _ hs => hinc.h_pos hs) one_pos hS
+  exact ((HasDerivAt.comp_hasDerivWithinAt_of_eq t h1 (seir_hasDerivWithinAt_fst hx ht) rfl).add
+    (seir_hasDerivWithinAt_snd hx ht)).add ((seir_hasDerivWithinAt_thd hx ht).const_mul _)
+
+-- When `R₀ ≤ 1`, the Lyapunov function is nonincreasing along a solution in the closed orthant
+-- with `S(0) > 0`.
+theorem seir_lyapunov_antitoneOn (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ)
+    (hR0 : seirR0 h g μ δ θ ≤ 1) (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0))
+    (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2})
+    (h0 : 0 < (x 0).1) :
+    AntitoneOn (fun t => lyapunovIntegral h 1 (x t).1 + (x t).2.1 + (θ + μ) / θ * (x t).2.2)
+      (Ici 0) := by
+  have hS : ∀ t, 0 ≤ t → 0 < (x t).1 := fun t ht => by
+    rcases ht.eq_or_lt with rfl | ht
+    · exact h0
+    · exact seir_fst_pos hinc hμ hx hD ht
+  intro s hs t _ hst
+  have := MathlibExt.Analysis.ODE.BarrierDissipation.le_sub_of_deriv_le (c := 0) hs hst
+    (fun τ hτ => seir_hasDerivWithinAt_lyapunov hinc hx hτ (hS τ hτ)) fun τ hτ => by
+      have hτ0 : 0 ≤ τ := le_trans hs hτ.1
+      have h1 := seir_lyapunov_deriv_le hinc hμ hδ hθ hR0 (E := (x τ).2.1) (hS τ hτ0)
+        (hD τ hτ0).2.2
+      have h2 := mul_nonneg hμ.le (mul_one_sub_div_nonneg (fun _ hs => hinc.h_pos hs)
+        hinc.strictMonoOn_h_Ioi one_pos (hS τ hτ0))
+      linarith
+  linarith
+
+-- When `R₀ ≤ 1`, `(1, 0, 0)` is Lyapunov stable for the solutions in the closed orthant.
+theorem seir_lyapunovStable (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ)
+    (hR0 : seirR0 h g μ δ θ ≤ 1) :
+    ∀ ε > 0, ∃ δ' > 0, ∀ x : ℝ → ℝ × ℝ × ℝ,
+      IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0) →
+      (∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}) →
+      dist (x 0) (1, 0, 0) < δ' → ∀ t, 0 ≤ t → dist (x t) (1, 0, 0) < ε := by
+  intro ε hε
+  have hc := hinc.continuousOn_h_Ioi
+  have hp : ∀ x, 0 < x → 0 < h x := fun _ hx => hinc.h_pos hx
+  have hm := hinc.strictMonoOn_h_Ioi
+  have hB1 : 1 ≤ (θ + μ) / θ := by rw [le_div_iff₀ hθ]; linarith
+  set ε' := min ε (1 / 2) with hε'
+  have hε'pos : 0 < ε' := lt_min hε (by norm_num)
+  have hε'le : ε' ≤ 1 / 2 := min_le_right _ _
+  have hε'ε : ε' ≤ ε := min_le_left _ _
+  have hm1 := lyapunovIntegral_pos hc hp hm one_pos (x := 1 - ε') (by linarith) (by linarith)
+  have hm2 := lyapunovIntegral_pos hc hp hm one_pos (x := 1 + ε') (by linarith) (by linarith)
+  set m := min ε' (min (lyapunovIntegral h 1 (1 - ε')) (lyapunovIntegral h 1 (1 + ε'))) with hmdef
+  have hmpos : 0 < m := lt_min hε'pos (lt_min hm1 hm2)
+  have hm_le : m ≤ ε' := min_le_left _ _
+  have hm_le1 : m ≤ lyapunovIntegral h 1 (1 - ε') := (min_le_right _ _).trans (min_le_left _ _)
+  have hm_le2 : m ≤ lyapunovIntegral h 1 (1 + ε') := (min_le_right _ _).trans (min_le_right _ _)
+  obtain ⟨δ₁, hδ₁, hcont⟩ := Metric.continuousAt_iff.1
+    (hasDerivAt_lyapunovIntegral hc hp one_pos one_pos).continuousAt (m / 2) (half_pos hmpos)
+  have hBpos : 0 < (θ + μ) / θ := by linarith
+  set η := m / (4 * ((θ + μ) / θ)) with hη
+  have hηpos : 0 < η := div_pos hmpos (by linarith)
+  have hBη : (θ + μ) / θ * η = m / 4 := by
+    rw [hη]
+    field_simp
+  refine ⟨min δ₁ (min η (1 / 2)), lt_min hδ₁ (lt_min hηpos (by norm_num)),
+    fun x hx hD hx0 t ht => ?_⟩
+  rw [Prod.dist_eq, Prod.dist_eq, Real.dist_eq, Real.dist_eq, Real.dist_eq] at hx0 ⊢
+  obtain ⟨hS0, hEI0⟩ := max_lt_iff.1 hx0
+  obtain ⟨hE0, hI0⟩ := max_lt_iff.1 hEI0
+  have hS0δ : |(x 0).1 - 1| < δ₁ := hS0.trans_le (min_le_left _ _)
+  have hS0h : |(x 0).1 - 1| < 1 / 2 :=
+    hS0.trans_le ((min_le_right _ _).trans (min_le_right _ _))
+  have hE0η : (x 0).2.1 < η := by
+    have := hE0.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+    rw [sub_zero] at this
+    exact (le_abs_self _).trans_lt this
+  have hI0η : (x 0).2.2 < η := by
+    have := hI0.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+    rw [sub_zero] at this
+    exact (le_abs_self _).trans_lt this
+  have h0 : 0 < (x 0).1 := by
+    have := (abs_lt.1 hS0h).1
+    linarith
+  have hΦ0 : lyapunovIntegral h 1 (x 0).1 < m / 2 := by
+    have := hcont (by rwa [Real.dist_eq])
+    rw [Real.dist_eq, lyapunovIntegral_self, sub_zero] at this
+    exact (le_abs_self _).trans_lt this
+  have hEI : (x 0).2.1 + (θ + μ) / θ * (x 0).2.2 < m / 2 := by
+    have h3 : (θ + μ) / θ * (x 0).2.2 < (θ + μ) / θ * η := mul_lt_mul_of_pos_left hI0η hBpos
+    have h4 : η ≤ (θ + μ) / θ * η := le_mul_of_one_le_left hηpos.le hB1
+    linarith
+  have hS : 0 < (x t).1 := by
+    rcases ht.eq_or_lt with rfl | ht
+    · exact h0
+    · exact seir_fst_pos hinc hμ hx hD ht
+  have hEt : 0 ≤ (x t).2.1 := (hD t ht).2.1
+  have hIt : 0 ≤ (x t).2.2 := (hD t ht).2.2
+  have hWt : lyapunovIntegral h 1 (x t).1 + (x t).2.1 + (θ + μ) / θ * (x t).2.2 ≤
+      lyapunovIntegral h 1 (x 0).1 + (x 0).2.1 + (θ + μ) / θ * (x 0).2.2 :=
+    seir_lyapunov_antitoneOn hinc hμ hδ hθ hR0 hx hD h0 (mem_Ici.2 le_rfl) (mem_Ici.2 ht) ht
+  have hΦt := lyapunovIntegral_nonneg hc hp hm one_pos hS
+  have hBI : (x t).2.2 ≤ (θ + μ) / θ * (x t).2.2 := le_mul_of_one_le_left hIt hB1
+  refine max_lt ((abs_sub_lt_of_lyapunovIntegral_lt hc hp hm one_pos hε'pos (by linarith) hS
+    (by linarith) (by linarith)).trans_le hε'ε) (max_lt ?_ ?_)
+  · rw [sub_zero, abs_of_nonneg hEt]
+    linarith
+  · rw [sub_zero, abs_of_nonneg hIt]
+    linarith
+
+-- When `R₀ ≤ 1`, every solution in the closed orthant with `S(0) > 0` tends to `(1, 0, 0)`.
+theorem seir_tendsto_of_fst_pos (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ)
+    (hR0 : seirR0 h g μ δ θ ≤ 1) {x : ℝ → ℝ × ℝ × ℝ}
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0))
+    (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2})
+    (h0 : 0 < (x 0).1) : Tendsto x atTop (𝓝 (1, 0, 0)) := by
+  open MathlibExt.Analysis.ODE.BarrierDissipation in
+  have hc := hinc.continuousOn_h_Ioi
+  have hp : ∀ x, 0 < x → 0 < h x := fun _ hx => hinc.h_pos hx
+  have hm := hinc.strictMonoOn_h_Ioi
+  have h1pos : 0 < h 1 := hinc.h_pos one_pos
+  have hB1 : 1 ≤ (θ + μ) / θ := by rw [le_div_iff₀ hθ]; linarith
+  have hBθ : θ * ((θ + μ) / θ) = θ + μ := mul_div_cancel₀ _ hθ.ne'
+  have hS : ∀ t, 0 ≤ t → 0 < (x t).1 := fun t ht => by
+    rcases ht.eq_or_lt with rfl | ht
+    · exact h0
+    · exact seir_fst_pos hinc hμ hx hD ht
+  have hE : ∀ t, 0 ≤ t → 0 ≤ (x t).2.1 := fun t ht => (hD t ht).2.1
+  have hI : ∀ t, 0 ≤ t → 0 ≤ (x t).2.2 := fun t ht => (hD t ht).2.2
+  -- the Lyapunov function `W = V ∘ x` and its dissipation
+  set W : ℝ → ℝ := fun t => lyapunovIntegral h 1 (x t).1 + (x t).2.1 + (θ + μ) / θ * (x t).2.2
+    with hW
+  set W' : ℝ → ℝ := fun t =>
+    (1 - h 1 / h (x t).1) * (μ - h (x t).1 * g (x t).2.2 - μ * (x t).1) +
+      (h (x t).1 * g (x t).2.2 - (θ + μ) * (x t).2.1) +
+      (θ + μ) / θ * (θ * (x t).2.1 - (δ + μ) * (x t).2.2) with hW'
+  have hWw : ∀ t, 0 ≤ t → HasDerivWithinAt W (W' t) (Ici 0) t := fun t ht =>
+    seir_hasDerivWithinAt_lyapunov hinc hx ht (hS t ht)
+  have hWle : ∀ t, 0 ≤ t → W' t ≤ -(μ * (((x t).1 - 1) * (1 - h 1 / h (x t).1))) := fun t ht =>
+    seir_lyapunov_deriv_le hinc hμ hδ hθ hR0 (hS t ht) (hI t ht)
+  have hBI : ∀ t, 0 ≤ t → (x t).2.2 ≤ (θ + μ) / θ * (x t).2.2 := fun t ht =>
+    le_mul_of_one_le_left (hI t ht) hB1
+  have hW0 : ∀ t, 0 ≤ t → 0 ≤ W t := fun t ht => by
+    have := lyapunovIntegral_nonneg hc hp hm one_pos (hS t ht)
+    have := hBI t ht
+    simp only [hW]
+    linarith [hE t ht, hI t ht]
+  have hanti : AntitoneOn W (Ici 0) := seir_lyapunov_antitoneOn hinc hμ hδ hθ hR0 hx hD h0
+  -- bounds: `S ≤ 1 + max (S(0) - 1) 0` (`susceptible_le`), `I ≤ W(0)`, and a bound on `|S'|`
+  -- (`abs_susceptible_deriv_le`)
+  set S' : ℝ → ℝ := fun t => μ - h (x t).1 * g (x t).2.2 - μ * (x t).1 with hS'
+  have hSw : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s => (x s).1) (S' t) (Ici 0) t := fun t ht =>
+    seir_hasDerivWithinAt_fst hx ht
+  have hSB : ∀ t, 0 ≤ t → (x t).1 ≤ 1 + max ((x 0).1 - 1) 0 := fun t ht =>
+    susceptible_le (G := fun s => g (x s).2.2) hinc hμ hSw (fun s hs => (hS s hs).le)
+      (fun s hs => hinc.g_nonneg (hI s hs)) ht
+  have hIle : ∀ t, 0 ≤ t → (x t).2.2 ≤ W 0 := fun t ht => by
+    have h1 : W t ≤ W 0 := hanti (mem_Ici.2 le_rfl) (mem_Ici.2 ht) ht
+    have h2 := lyapunovIntegral_nonneg hc hp hm one_pos (hS t ht)
+    simp only [hW] at h1
+    linarith [hE t ht, hBI t ht]
+  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ μ + μ * (1 + max ((x 0).1 - 1) 0) +
+      h (1 + max ((x 0).1 - 1) 0) * g (W 0) := fun t ht =>
+    abs_susceptible_deriv_le hinc hμ (hS t ht).le (hSB t ht) (hinc.g_nonneg (hI t ht))
+      (hinc.g_le (hI t ht) (hIle t ht))
+  -- the susceptible fraction tends to `1`, and `W` converges, to some `L ≥ 0`
+  obtain ⟨hS1, L, hL0, hWL⟩ := tendsto_of_dissipation hp hm one_pos hμ hSw hS hSM hWw hW0 hWle
+  -- so `Q = E + B I` tends to `L`
+  have hΦ1 : Tendsto (fun t => lyapunovIntegral h 1 (x t).1) atTop (𝓝 0) := by
+    have := ((hasDerivAt_lyapunovIntegral hc hp one_pos one_pos).continuousAt.tendsto).comp hS1
+    rwa [lyapunovIntegral_self] at this
+  set Q : ℝ → ℝ := fun t => (x t).2.1 + (θ + μ) / θ * (x t).2.2 with hQ
+  have hQL : Tendsto Q atTop (𝓝 L) := by
+    have := hWL.sub hΦ1
+    rw [sub_zero] at this
+    refine this.congr' (Eventually.of_forall fun t => ?_)
+    simp only [hW, hQ]
+    ring
+  -- `L = 0`: otherwise `I' = θ Q - (θ + δ + 2 μ) I` keeps `I` eventually above some `η > 0`, and
+  -- then `S'` would tend to at most `-h(1) g(η) < 0`
+  have hL : L = 0 := by
+    by_contra hL0'
+    have hLpos : 0 < L := lt_of_le_of_ne hL0 (Ne.symm hL0')
+    have hκ : 0 < θ + δ + 2 * μ := by linarith
+    obtain ⟨T, hT⟩ := eventually_atTop.1
+      ((hQL.eventually (lt_mem_nhds (half_lt_self hLpos))).and (eventually_ge_atTop 0))
+    have hT0 : 0 ≤ T := (hT T le_rfl).2
+    set η := θ * L / (4 * (θ + δ + 2 * μ)) with hη
+    have hηpos : 0 < η := div_pos (mul_pos hθ hLpos) (by linarith)
+    have hκη : (θ + δ + 2 * μ) * η = θ * L / 4 := by
+      rw [hη]
+      field_simp
+    have hIev := eventually_ge_of_deriv_ge (f := fun t => (x t).2.2)
+      (f' := fun t => θ * (x t).2.1 - (δ + μ) * (x t).2.2) (t₀ := T) (L := η) (c := θ * L / 4)
+      (div_pos (mul_pos hθ hLpos) four_pos)
+      (fun t ht => (seir_hasDerivWithinAt_thd hx (hT0.trans ht.le)).hasDerivAt
+        (Ici_mem_nhds (hT0.trans_lt ht)))
+      fun t ht hIt => by
+        change θ * L / 4 ≤ θ * (x t).2.1 - (δ + μ) * (x t).2.2
+        have hQt : L / 2 < Q t := (hT t ht.le).1
+        have hrw : θ * (x t).2.1 - (δ + μ) * (x t).2.2 =
+            θ * Q t - (θ + δ + 2 * μ) * (x t).2.2 := by
+          simp only [hQ]
+          linear_combination (-(x t).2.2) * hBθ
+        have h1 : θ * (L / 2) < θ * Q t := mul_lt_mul_of_pos_left hQt hθ
+        have h2 : (θ + δ + 2 * μ) * (x t).2.2 ≤ (θ + δ + 2 * μ) * η :=
+          mul_le_mul_of_nonneg_left hIt hκ.le
+        rw [hrw]
+        linarith
+    have hgη := hinc.g_pos hηpos
+    have hq : Tendsto (fun t => μ - h (x t).1 * g η - μ * (x t).1) atTop
+        (𝓝 (μ - h 1 * g η - μ * 1)) :=
+      (tendsto_const_nhds.sub ((((hinc.continuousAt_h one_pos).tendsto).comp hS1).mul_const _)).sub
+        (hS1.const_mul μ)
+    set c := h 1 * g η / 2 with hc
+    have hcpos : 0 < c := half_pos (mul_pos h1pos hgη)
+    have hlt : μ - h 1 * g η - μ * 1 < -c := by
+      rw [hc]
+      nlinarith [mul_pos h1pos hgη]
+    obtain ⟨T₁, hT₁⟩ := eventually_atTop.1
+      (((hq.eventually (gt_mem_nhds hlt)).and hIev).and (eventually_ge_atTop T))
+    have hT₁0 : 0 ≤ T₁ := hT0.trans (hT₁ T₁ le_rfl).2
+    have hev := eventually_le_of_deriv_le (f := fun t => (x t).1) (f' := S') (t₀ := T₁)
+      (L := -1) hcpos
+      (fun t ht => (hSw t (hT₁0.trans ht.le)).hasDerivAt (Ici_mem_nhds (hT₁0.trans_lt ht)))
+      fun t ht _ => by
+        have h1 := (hT₁ t ht.le).1.1
+        have h2 : η ≤ (x t).2.2 := (hT₁ t ht.le).1.2
+        have h3 : g η ≤ g (x t).2.2 := hinc.g_le hηpos.le h2
+        have h5 := mul_le_mul_of_nonneg_left h3 (hinc.h_nonneg (hS t (hT₁0.trans ht.le)).le)
+        simp only [hS']
+        linarith
+    obtain ⟨t, ht⟩ := (hev.and (eventually_ge_atTop 0)).exists
+    linarith [hS t ht.2, ht.1]
+  -- so `E → 0` and `I → 0`
+  have hQ0 : Tendsto Q atTop (𝓝 0) := by
+    rw [hL] at hQL
+    exact hQL
+  have hE0 : Tendsto (fun t => (x t).2.1) atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hQ0
+      (eventually_atTop.2 ⟨0, fun t ht => hE t ht⟩)
+      (eventually_atTop.2 ⟨0, fun t ht => by simp only [hQ]; linarith [hBI t ht, hI t ht]⟩)
+  have hI0 : Tendsto (fun t => (x t).2.2) atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hQ0
+      (eventually_atTop.2 ⟨0, fun t ht => hI t ht⟩)
+      (eventually_atTop.2 ⟨0, fun t ht => by simp only [hQ]; linarith [hBI t ht, hE t ht]⟩)
+  exact hS1.prodMk_nhds (hE0.prodMk_nhds hI0)
+
+-- When `R₀ ≤ 1`, every solution in the closed orthant tends to `(1, 0, 0)`: from time `1` on, the
+-- susceptible fraction is positive.
+theorem seir_tendsto (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ)
+    (hR0 : seirR0 h g μ δ θ ≤ 1) {x : ℝ → ℝ × ℝ × ℝ}
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0))
+    (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}) :
+    Tendsto x atTop (𝓝 (1, 0, 0)) := by
+  have hyc : IsIntegralCurveOn (fun t => x (t + 1)) (fun _ => seirField h g μ δ θ) (Ici 0) :=
+    (hx.comp_add 1).mono fun t ht => by
+      rw [mem_vadd_set_iff_neg_vadd_mem, vadd_eq_add, neg_neg]
+      exact mem_Ici.2 (by linarith [mem_Ici.1 ht])
+  have hy0 : 0 < (x (0 + 1)).1 := by
+    rw [zero_add]
+    exact seir_fst_pos hinc hμ hx hD one_pos
+  have hlim := seir_tendsto_of_fst_pos hinc hμ hδ hθ hR0 hyc
+    (fun t ht => hD (t + 1) (by linarith)) hy0
+  exact (tendsto_map'_iff.2 hlim).mono_left (map_add_atTop_eq (1 : ℝ)).ge
+
+-- Along a solution in the closed orthant with `E(0) > 0`, `E` is positive at every time `t ≥ 0`,
+-- since `E' ≥ -(θ + μ) E`.
+theorem seir_snd_pos (hinc : Incidence h g)
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0))
+    (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2})
+    (h0 : 0 < (x 0).2.1) {t : ℝ} (ht : 0 ≤ t) : 0 < (x t).2.1 :=
+  MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_neg_mul_le_hasDerivWithinAt
+    (u := fun s => (x s).2.1) (k := θ + μ) (fun s hs => seir_hasDerivWithinAt_snd hx hs)
+    (fun s hs => by
+      have := mul_nonneg (hinc.h_nonneg (hD s hs).1) (hinc.g_nonneg (hD s hs).2.2)
+      linarith) h0 ht
+
+-- Along a solution in the closed orthant with `I(0) > 0`, `I` is positive at every time `t ≥ 0`,
+-- since `I' ≥ -(δ + μ) I`.
+theorem seir_thd_pos (hθ : 0 < θ)
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0))
+    (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2})
+    (h0 : 0 < (x 0).2.2) {t : ℝ} (ht : 0 ≤ t) : 0 < (x t).2.2 :=
+  MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_neg_mul_le_hasDerivWithinAt
+    (u := fun s => (x s).2.2) (k := δ + μ) (fun s hs => seir_hasDerivWithinAt_thd hx hs)
+    (fun s hs => by
+      have := mul_nonneg hθ.le (hD s hs).2.1
+      linarith) h0 ht
+
+-- Along a solution in the closed orthant with `E(0) + I(0) > 0`, the three fractions are positive
+-- at every time `t > 0`: if `I(0) > 0`, `I` stays positive and `E` becomes positive at once, where
+-- `E' = h(S) g(I) > 0` at `E = 0`; if `I(0) = 0`, then `E(0) > 0`, `E` stays positive and `I`
+-- becomes positive at once, where `I' = θ E > 0` at `I = 0`.
+theorem seir_pos_of_add_pos (hinc : Incidence h g) (hμ : 0 < μ) (hθ : 0 < θ)
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0))
+    (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2})
+    (h0 : 0 < (x 0).2.1 + (x 0).2.2) {t : ℝ} (ht : 0 < t) :
+    0 < (x t).1 ∧ 0 < (x t).2.1 ∧ 0 < (x t).2.2 := by
+  have hS := seir_fst_pos hinc hμ hx hD ht
+  rcases (hD 0 le_rfl).2.2.eq_or_lt with hI0 | hI0
+  · have hE : ∀ s, 0 ≤ s → 0 < (x s).2.1 := fun s hs =>
+      seir_snd_pos hinc hx hD (by linarith) hs
+    refine ⟨hS, hE t ht.le, ?_⟩
+    refine MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt
+      (x := fun s => (x s).2.2) (fun s hs => (hD s hs).2.2)
+      ((seir_hasDerivWithinAt_thd hx ht.le).hasDerivAt (Ici_mem_nhds ht)) ht fun hz => ?_
+    have hz' : (x t).2.2 = 0 := hz
+    rw [hz', mul_zero, sub_zero]
+    exact mul_pos hθ (hE t ht.le)
+  · have hI : ∀ s, 0 ≤ s → 0 < (x s).2.2 := fun s hs => seir_thd_pos hθ hx hD hI0 hs
+    refine ⟨hS, ?_, hI t ht.le⟩
+    refine MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt
+      (x := fun s => (x s).2.1) (fun s hs => (hD s hs).2.1)
+      ((seir_hasDerivWithinAt_snd hx ht.le).hasDerivAt (Ici_mem_nhds ht)) ht fun hz => ?_
+    have hz' : (x t).2.1 = 0 := hz
+    rw [hz', mul_zero, sub_zero]
+    exact mul_pos (hinc.h_pos hS) (hinc.g_pos (hI t ht.le))
+
+-- Along a solution in the closed orthant with `S(0), E(0), I(0) > 0`, the three fractions are
+-- positive at every time `t ≥ 0`.
+theorem seir_pos_of_pos (hinc : Incidence h g) (hμ : 0 < μ) (hθ : 0 < θ)
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0))
+    (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2})
+    (h01 : 0 < (x 0).1) (h02 : 0 < (x 0).2.1) (h03 : 0 < (x 0).2.2) {t : ℝ} (ht : 0 ≤ t) :
+    0 < (x t).1 ∧ 0 < (x t).2.1 ∧ 0 < (x t).2.2 := by
+  refine ⟨?_, seir_snd_pos hinc hx hD h02 ht, seir_thd_pos hθ hx hD h03 ht⟩
+  rcases ht.eq_or_lt with rfl | ht
+  · exact h01
+  · exact seir_fst_pos hinc hμ hx hD ht
+
+-- Along a solution in the closed orthant,
+-- `S(t) + E(t) + I(t) ≤ 1 + max (S(0) + E(0) + I(0) - 1) 0`, since
+-- `(S + E + I)' = μ - μ S - μ E - (δ + μ) I ≤ μ - μ (S + E + I)`.
+theorem seir_sum_le (hμ : 0 < μ) (hδ : 0 ≤ δ)
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0))
+    (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}) {t : ℝ}
+    (ht : 0 ≤ t) :
+    (x t).1 + (x t).2.1 + (x t).2.2 ≤ 1 + max ((x 0).1 + (x 0).2.1 + (x 0).2.2 - 1) 0 := by
+  have hd : ∀ s, 0 ≤ s → HasDerivWithinAt (fun s => (x s).1 + (x s).2.1 + (x s).2.2)
+      (μ - μ * (x s).1 - μ * (x s).2.1 - (δ + μ) * (x s).2.2) (Ici 0) s := fun s hs => by
+    convert ((seir_hasDerivWithinAt_fst hx hs).add (seir_hasDerivWithinAt_snd hx hs)).add
+      (seir_hasDerivWithinAt_thd hx hs) using 1
+    ring
+  have hb := MathlibExt.Analysis.ODE.ScalarDelayCharacteristic.le_of_hasDerivWithinAt_le
+    (f := fun s => (x s).1 + (x s).2.1 + (x s).2.2)
+    (f' := fun s => μ - μ * (x s).1 - μ * (x s).2.1 - (δ + μ) * (x s).2.2) (t₀ := 0) (K := μ)
+    (k := μ) hμ (fun s hs => (hd s hs).continuousWithinAt)
+    (fun s hs => (hd s hs).mono (Ici_subset_Ici.2 hs))
+    (fun s hs => by nlinarith [mul_nonneg hδ (hD s hs).2.2]) ht
+  have hexp : Real.exp (-(μ * (t - 0))) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+  have hmax : 0 ≤ max ((x 0).1 + (x 0).2.1 + (x 0).2.2 - μ / μ) 0 := le_max_right _ _
+  rw [div_self hμ.ne'] at hb hmax
+  have := mul_le_mul_of_nonneg_left hexp hmax
+  linarith
+
+-- The endemic Lyapunov function `Φ_h(S) + Φ_id(E) + B Φ_g(I)` along a solution, at a time with
+-- `S, E, I > 0`.
+theorem seir_endemic_hasDerivWithinAt_lyapunov (hinc : Incidence h g) {e : ℝ × ℝ × ℝ}
+    (he1 : 0 < e.1) (he2 : 0 < e.2.1) (he3 : 0 < e.2.2)
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0)) {t : ℝ} (ht : 0 ≤ t)
+    (hS : 0 < (x t).1) (hE : 0 < (x t).2.1) (hI : 0 < (x t).2.2) :
+    HasDerivWithinAt (fun s => lyapunovIntegral h e.1 (x s).1 +
+        lyapunovIntegral id e.2.1 (x s).2.1 + (θ + μ) / θ * lyapunovIntegral g e.2.2 (x s).2.2)
+      ((1 - h e.1 / h (x t).1) * (μ - h (x t).1 * g (x t).2.2 - μ * (x t).1) +
+        (1 - e.2.1 / (x t).2.1) * (h (x t).1 * g (x t).2.2 - (θ + μ) * (x t).2.1) +
+        (θ + μ) / θ * ((1 - g e.2.2 / g (x t).2.2) * (θ * (x t).2.1 - (δ + μ) * (x t).2.2)))
+      (Ici 0) t := by
+  have h1 : HasDerivAt (lyapunovIntegral h e.1) (1 - h e.1 / h (x t).1) (x t).1 :=
+    hasDerivAt_lyapunovIntegral hinc.continuousOn_h_Ioi (fun _ hs => hinc.h_pos hs) he1 hS
+  have h2 : HasDerivAt (lyapunovIntegral id e.2.1) (1 - e.2.1 / (x t).2.1) (x t).2.1 :=
+    hasDerivAt_lyapunovIntegral continuousOn_id (fun _ hs => hs) he2 hE
+  have h3 : HasDerivAt (lyapunovIntegral g e.2.2) (1 - g e.2.2 / g (x t).2.2) (x t).2.2 :=
+    hasDerivAt_lyapunovIntegral hinc.continuousOn_g_Ioi (fun _ hs => hinc.g_pos hs) he3 hI
+  exact ((HasDerivAt.comp_hasDerivWithinAt_of_eq t h1 (seir_hasDerivWithinAt_fst hx ht) rfl).add
+    (HasDerivAt.comp_hasDerivWithinAt_of_eq t h2 (seir_hasDerivWithinAt_snd hx ht) rfl)).add
+    ((HasDerivAt.comp_hasDerivWithinAt_of_eq t h3 (seir_hasDerivWithinAt_thd hx ht)
+      rfl).const_mul _)
+
+-- At a zero `(S*, E*, I*)` of the field with positive coordinates, the endemic Lyapunov function is
+-- nonincreasing along a solution with `S, E, I > 0` on `[0, ∞)`.
+theorem seir_endemic_lyapunov_antitoneOn (hinc : Incidence h g) (hμ : 0 < μ) (hθ : 0 < θ)
+    {e : ℝ × ℝ × ℝ} (he1 : 0 < e.1) (he2 : 0 < e.2.1) (he3 : 0 < e.2.2)
+    (he : seirField h g μ δ θ e = 0)
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0))
+    (hpos : ∀ t, 0 ≤ t → 0 < (x t).1 ∧ 0 < (x t).2.1 ∧ 0 < (x t).2.2) :
+    AntitoneOn (fun t => lyapunovIntegral h e.1 (x t).1 + lyapunovIntegral id e.2.1 (x t).2.1 +
+      (θ + μ) / θ * lyapunovIntegral g e.2.2 (x t).2.2) (Ici 0) := by
+  intro s hs t _ hst
+  have := MathlibExt.Analysis.ODE.BarrierDissipation.le_sub_of_deriv_le (c := 0) hs hst
+    (fun τ hτ => seir_endemic_hasDerivWithinAt_lyapunov hinc he1 he2 he3 hx hτ (hpos τ hτ).1
+      (hpos τ hτ).2.1 (hpos τ hτ).2.2) fun τ hτ => by
+      have hτ0 : 0 ≤ τ := le_trans hs hτ.1
+      have h1 := seir_endemic_lyapunov_deriv_le hinc hθ he1 he2 he3 he (hpos τ hτ0).1
+        (hpos τ hτ0).2.1 (hpos τ hτ0).2.2
+      have h2 := mul_nonneg hμ.le (mul_one_sub_div_nonneg (fun _ hs => hinc.h_pos hs)
+        hinc.strictMonoOn_h_Ioi he1 (hpos τ hτ0).1)
+      linarith
+  linarith
+
+-- A zero `(S*, E*, I*)` of the field with positive coordinates is Lyapunov stable for the
+-- solutions in the closed orthant.
+theorem seir_endemic_lyapunovStable (hinc : Incidence h g) (hμ : 0 < μ) (hθ : 0 < θ)
+    {e : ℝ × ℝ × ℝ} (he1 : 0 < e.1) (he2 : 0 < e.2.1) (he3 : 0 < e.2.2)
+    (he : seirField h g μ δ θ e = 0) :
+    ∀ ε > 0, ∃ δ' > 0, ∀ x : ℝ → ℝ × ℝ × ℝ,
+      IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0) →
+      (∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}) →
+      dist (x 0) e < δ' → ∀ t, 0 ≤ t → dist (x t) e < ε := by
+  intro ε hε
+  have hch := hinc.continuousOn_h_Ioi
+  have hph : ∀ x, 0 < x → 0 < h x := fun _ hx => hinc.h_pos hx
+  have hmh := hinc.strictMonoOn_h_Ioi
+  have hci : ContinuousOn (id : ℝ → ℝ) (Ioi 0) := continuousOn_id
+  have hpi : ∀ x : ℝ, 0 < x → 0 < id x := fun _ hx => hx
+  have hmi : StrictMonoOn (id : ℝ → ℝ) (Ioi 0) := strictMono_id.strictMonoOn _
+  have hcg := hinc.continuousOn_g_Ioi
+  have hpg : ∀ x, 0 < x → 0 < g x := fun _ hx => hinc.g_pos hx
+  have hmg := hinc.strictMonoOn_g_Ioi
+  have hB : 0 < (θ + μ) / θ := div_pos (by linarith) hθ
+  set ε' := min ε (min (e.1 / 2) (min (e.2.1 / 2) (e.2.2 / 2))) with hε'
+  have hε'pos : 0 < ε' :=
+    lt_min hε (lt_min (half_pos he1) (lt_min (half_pos he2) (half_pos he3)))
+  have hε'ε : ε' ≤ ε := min_le_left _ _
+  have hε'1 : ε' ≤ e.1 / 2 := (min_le_right _ _).trans (min_le_left _ _)
+  have hε'2 : ε' ≤ e.2.1 / 2 :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hε'3 : ε' ≤ e.2.2 / 2 :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hm1 := lyapunovIntegral_pos hch hph hmh he1 (x := e.1 - ε') (by linarith) (by linarith)
+  have hm2 := lyapunovIntegral_pos hch hph hmh he1 (x := e.1 + ε') (by linarith) (by linarith)
+  have hm3 := lyapunovIntegral_pos hci hpi hmi he2 (x := e.2.1 - ε') (by linarith) (by linarith)
+  have hm4 := lyapunovIntegral_pos hci hpi hmi he2 (x := e.2.1 + ε') (by linarith) (by linarith)
+  have hm5 := lyapunovIntegral_pos hcg hpg hmg he3 (x := e.2.2 - ε') (by linarith) (by linarith)
+  have hm6 := lyapunovIntegral_pos hcg hpg hmg he3 (x := e.2.2 + ε') (by linarith) (by linarith)
+  set m := min (min (lyapunovIntegral h e.1 (e.1 - ε')) (lyapunovIntegral h e.1 (e.1 + ε')))
+    (min (min (lyapunovIntegral id e.2.1 (e.2.1 - ε')) (lyapunovIntegral id e.2.1 (e.2.1 + ε')))
+      ((θ + μ) / θ * min (lyapunovIntegral g e.2.2 (e.2.2 - ε'))
+        (lyapunovIntegral g e.2.2 (e.2.2 + ε')))) with hm
+  have hmpos : 0 < m :=
+    lt_min (lt_min hm1 hm2) (lt_min (lt_min hm3 hm4) (mul_pos hB (lt_min hm5 hm6)))
+  have hm_1 : m ≤ lyapunovIntegral h e.1 (e.1 - ε') := (min_le_left _ _).trans (min_le_left _ _)
+  have hm_2 : m ≤ lyapunovIntegral h e.1 (e.1 + ε') := (min_le_left _ _).trans (min_le_right _ _)
+  have hm_3 : m ≤ lyapunovIntegral id e.2.1 (e.2.1 - ε') :=
+    (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hm_4 : m ≤ lyapunovIntegral id e.2.1 (e.2.1 + ε') :=
+    (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hm_5 : m ≤ (θ + μ) / θ * lyapunovIntegral g e.2.2 (e.2.2 - ε') :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans
+      (mul_le_mul_of_nonneg_left (min_le_left _ _) hB.le))
+  have hm_6 : m ≤ (θ + μ) / θ * lyapunovIntegral g e.2.2 (e.2.2 + ε') :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans
+      (mul_le_mul_of_nonneg_left (min_le_right _ _) hB.le))
+  obtain ⟨δ₁, hδ₁, hc1⟩ := Metric.continuousAt_iff.1
+    (hasDerivAt_lyapunovIntegral hch hph he1 he1).continuousAt (m / 3) (by positivity)
+  obtain ⟨δ₂, hδ₂, hc2⟩ := Metric.continuousAt_iff.1
+    (hasDerivAt_lyapunovIntegral hci hpi he2 he2).continuousAt (m / 3) (by positivity)
+  obtain ⟨δ₃, hδ₃, hc3⟩ := Metric.continuousAt_iff.1
+    (hasDerivAt_lyapunovIntegral hcg hpg he3 he3).continuousAt (m / 3 / ((θ + μ) / θ))
+      (div_pos (by positivity) hB)
+  refine ⟨min (min δ₁ (min δ₂ δ₃)) (min (e.1 / 2) (min (e.2.1 / 2) (e.2.2 / 2))),
+    lt_min (lt_min hδ₁ (lt_min hδ₂ hδ₃))
+      (lt_min (half_pos he1) (lt_min (half_pos he2) (half_pos he3))),
+    fun x hx hD hx0 t ht => ?_⟩
+  rw [Prod.dist_eq, Prod.dist_eq, Real.dist_eq, Real.dist_eq, Real.dist_eq] at hx0 ⊢
+  obtain ⟨hS0, hEI0⟩ := max_lt_iff.1 hx0
+  obtain ⟨hE0, hI0⟩ := max_lt_iff.1 hEI0
+  have hS0δ : |(x 0).1 - e.1| < δ₁ := hS0.trans_le ((min_le_left _ _).trans (min_le_left _ _))
+  have hE0δ : |(x 0).2.1 - e.2.1| < δ₂ :=
+    hE0.trans_le ((min_le_left _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+  have hI0δ : |(x 0).2.2 - e.2.2| < δ₃ :=
+    hI0.trans_le ((min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
+  have hS0h : |(x 0).1 - e.1| < e.1 / 2 :=
+    hS0.trans_le ((min_le_right _ _).trans (min_le_left _ _))
+  have hE0h : |(x 0).2.1 - e.2.1| < e.2.1 / 2 :=
+    hE0.trans_le ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _)))
+  have hI0h : |(x 0).2.2 - e.2.2| < e.2.2 / 2 :=
+    hI0.trans_le ((min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _)))
+  have h01 : 0 < (x 0).1 := by linarith [(abs_lt.1 hS0h).1]
+  have h02 : 0 < (x 0).2.1 := by linarith [(abs_lt.1 hE0h).1]
+  have h03 : 0 < (x 0).2.2 := by linarith [(abs_lt.1 hI0h).1]
+  have hΦ1 : lyapunovIntegral h e.1 (x 0).1 < m / 3 := by
+    have := hc1 (by rwa [Real.dist_eq])
+    rw [Real.dist_eq, lyapunovIntegral_self, sub_zero] at this
+    exact (le_abs_self _).trans_lt this
+  have hΦ2 : lyapunovIntegral id e.2.1 (x 0).2.1 < m / 3 := by
+    have := hc2 (by rwa [Real.dist_eq])
+    rw [Real.dist_eq, lyapunovIntegral_self, sub_zero] at this
+    exact (le_abs_self _).trans_lt this
+  have hΦ3 : (θ + μ) / θ * lyapunovIntegral g e.2.2 (x 0).2.2 < m / 3 := by
+    have := hc3 (by rwa [Real.dist_eq])
+    rw [Real.dist_eq, lyapunovIntegral_self, sub_zero] at this
+    exact (lt_div_iff₀' hB).1 ((le_abs_self _).trans_lt this)
+  have hpos := fun s (hs : 0 ≤ s) => seir_pos_of_pos hinc hμ hθ hx hD h01 h02 h03 hs
+  have hWt : lyapunovIntegral h e.1 (x t).1 + lyapunovIntegral id e.2.1 (x t).2.1 +
+        (θ + μ) / θ * lyapunovIntegral g e.2.2 (x t).2.2 ≤
+      lyapunovIntegral h e.1 (x 0).1 + lyapunovIntegral id e.2.1 (x 0).2.1 +
+        (θ + μ) / θ * lyapunovIntegral g e.2.2 (x 0).2.2 :=
+    seir_endemic_lyapunov_antitoneOn hinc hμ hθ he1 he2 he3 he hx hpos (mem_Ici.2 le_rfl)
+      (mem_Ici.2 ht) ht
+  have hΦS := lyapunovIntegral_nonneg hch hph hmh he1 (hpos t ht).1
+  have hΦE := lyapunovIntegral_nonneg hci hpi hmi he2 (hpos t ht).2.1
+  have hΦI := mul_nonneg hB.le (lyapunovIntegral_nonneg hcg hpg hmg he3 (hpos t ht).2.2)
+  refine max_lt ((abs_sub_lt_of_lyapunovIntegral_lt hch hph hmh he1 hε'pos (by linarith)
+    (hpos t ht).1 (by linarith) (by linarith)).trans_le hε'ε) (max_lt ?_ ?_)
+  · exact (abs_sub_lt_of_lyapunovIntegral_lt hci hpi hmi he2 hε'pos (by linarith)
+      (hpos t ht).2.1 (by linarith) (by linarith)).trans_le hε'ε
+  · exact (abs_sub_lt_of_lyapunovIntegral_lt hcg hpg hmg he3 hε'pos (by linarith)
+      (hpos t ht).2.2 (lt_of_mul_lt_mul_left (by linarith) hB.le)
+      (lt_of_mul_lt_mul_left (by linarith) hB.le)).trans_le hε'ε
+
+-- At a zero `(S*, E*, I*)` of the field with positive coordinates, every solution with two-sided
+-- derivatives at every `t ≥ 0` whose three fractions stay positive tends to `(S*, E*, I*)`. The
+-- dissipation of the endemic Lyapunov function gives `S → S*` (`tendsto_of_dissipation`). Since
+-- `S'` is uniformly continuous, Barbălat's lemma gives `S' → 0`, so that
+-- `h(S) g(I) → μ - μ S* = h(S*) g(I*)` and `I → I*`; since `I'` is uniformly continuous, it then
+-- gives `I' → 0`, so that `θ E → (δ + μ) I* = θ E*`.
+theorem seir_endemic_tendsto_of_pos (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 ≤ δ)
+    (hθ : 0 < θ) {e : ℝ × ℝ × ℝ} (he1 : 0 < e.1) (he2 : 0 < e.2.1) (he3 : 0 < e.2.2)
+    (he : seirField h g μ δ θ e = 0)
+    (hx : ∀ t, 0 ≤ t → HasDerivAt x (seirField h g μ δ θ (x t)) t)
+    (hpos : ∀ t, 0 ≤ t → 0 < (x t).1 ∧ 0 < (x t).2.1 ∧ 0 < (x t).2.2) :
+    Tendsto x atTop (𝓝 e) := by
+  have hch := hinc.continuousOn_h_Ioi
+  have hph : ∀ x, 0 < x → 0 < h x := fun _ hx => hinc.h_pos hx
+  have hmh := hinc.strictMonoOn_h_Ioi
+  have hcg := hinc.continuousOn_g_Ioi
+  have hpg : ∀ x, 0 < x → 0 < g x := fun _ hx => hinc.g_pos hx
+  have hmg := hinc.strictMonoOn_g_Ioi
+  have hB : 0 < (θ + μ) / θ := div_pos (by linarith) hθ
+  have e1 : μ - h e.1 * g e.2.2 - μ * e.1 = 0 := congrArg Prod.fst he
+  have e3 : θ * e.2.1 - (δ + μ) * e.2.2 = 0 := congrArg (fun q => q.2.2) he
+  have hxc : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0) := fun t ht =>
+    (hx t ht).hasDerivWithinAt
+  have hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2} :=
+    fun t ht => ⟨(hpos t ht).1.le, (hpos t ht).2.1.le, (hpos t ht).2.2.le⟩
+  -- two-sided derivatives of the three coordinates
+  have hxS : ∀ t, 0 ≤ t → HasDerivAt (fun s => (x s).1)
+      (μ - h (x t).1 * g (x t).2.2 - μ * (x t).1) t := fun t ht =>
+    (hasFDerivAt_fst (𝕜 := ℝ) (p := x t)).comp_hasDerivAt t (hx t ht)
+  have hx2 : ∀ t, 0 ≤ t → HasDerivAt (fun s => (x s).2)
+      (h (x t).1 * g (x t).2.2 - (θ + μ) * (x t).2.1, θ * (x t).2.1 - (δ + μ) * (x t).2.2) t :=
+    fun t ht => (hasFDerivAt_snd (𝕜 := ℝ) (p := x t)).comp_hasDerivAt t (hx t ht)
+  have hxE : ∀ t, 0 ≤ t → HasDerivAt (fun s => (x s).2.1)
+      (h (x t).1 * g (x t).2.2 - (θ + μ) * (x t).2.1) t := fun t ht => by
+    have h2 := hx2 t ht
+    exact (hasFDerivAt_fst (𝕜 := ℝ) (p := (x t).2)).comp_hasDerivAt t h2
+  have hxI : ∀ t, 0 ≤ t → HasDerivAt (fun s => (x s).2.2)
+      (θ * (x t).2.1 - (δ + μ) * (x t).2.2) t := fun t ht => by
+    have h2 := hx2 t ht
+    exact (hasFDerivAt_snd (𝕜 := ℝ) (p := (x t).2)).comp_hasDerivAt t h2
+  -- bounds: `S, E, I ≤ 1 + max (S(0) + E(0) + I(0) - 1) 0` (`seir_sum_le`), and bounds on the
+  -- three derivatives
+  set Bt := 1 + max ((x 0).1 + (x 0).2.1 + (x 0).2.2 - 1) 0 with hBt
+  have hBt0 : 0 ≤ Bt := by
+    have := le_max_right ((x 0).1 + (x 0).2.1 + (x 0).2.2 - 1) 0
+    linarith
+  have hSB : ∀ t, 0 ≤ t → (x t).1 ≤ Bt := fun t ht => by
+    have := seir_sum_le hμ hδ hxc hD ht
+    linarith [(hpos t ht).2.1, (hpos t ht).2.2]
+  have hEB : ∀ t, 0 ≤ t → (x t).2.1 ≤ Bt := fun t ht => by
+    have := seir_sum_le hμ hδ hxc hD ht
+    linarith [(hpos t ht).1, (hpos t ht).2.2]
+  have hIB : ∀ t, 0 ≤ t → (x t).2.2 ≤ Bt := fun t ht => by
+    have := seir_sum_le hμ hδ hxc hD ht
+    linarith [(hpos t ht).1, (hpos t ht).2.1]
+  have hH : 0 ≤ h Bt := hinc.h_nonneg hBt0
+  have hG : 0 ≤ g Bt := hinc.g_nonneg hBt0
+  have hSM : ∀ t, 0 ≤ t → |μ - h (x t).1 * g (x t).2.2 - μ * (x t).1| ≤
+      μ + μ * Bt + h Bt * g Bt := fun t ht =>
+    abs_susceptible_deriv_le hinc hμ (hpos t ht).1.le (hSB t ht)
+      (hinc.g_nonneg (hpos t ht).2.2.le) (hinc.g_le (hpos t ht).2.2.le (hIB t ht))
+  have hEM : ∀ t, 0 ≤ t → |h (x t).1 * g (x t).2.2 - (θ + μ) * (x t).2.1| ≤
+      h Bt * g Bt + (θ + μ) * Bt := fun t ht => by
+    have hh := hinc.h_le (hpos t ht).1.le (hSB t ht)
+    have hg := hinc.g_le (hpos t ht).2.2.le (hIB t ht)
+    have hh0 := hinc.h_nonneg (hpos t ht).1.le
+    have hg0 := hinc.g_nonneg (hpos t ht).2.2.le
+    have hp1 : h (x t).1 * g (x t).2.2 ≤ h Bt * g Bt := mul_le_mul hh hg hg0 (hh0.trans hh)
+    have hp0 := mul_nonneg hh0 hg0
+    have hq1 : (θ + μ) * (x t).2.1 ≤ (θ + μ) * Bt :=
+      mul_le_mul_of_nonneg_left (hEB t ht) (by linarith)
+    have hq0 : 0 ≤ (θ + μ) * (x t).2.1 := mul_nonneg (by linarith) (hpos t ht).2.1.le
+    rw [abs_le]
+    constructor <;> linarith
+  have hIM : ∀ t, 0 ≤ t → |θ * (x t).2.1 - (δ + μ) * (x t).2.2| ≤ θ * Bt + (δ + μ) * Bt :=
+    fun t ht => by
+    have h1 : θ * (x t).2.1 ≤ θ * Bt := mul_le_mul_of_nonneg_left (hEB t ht) hθ.le
+    have h2 : 0 ≤ θ * (x t).2.1 := mul_nonneg hθ.le (hpos t ht).2.1.le
+    have h3 : (δ + μ) * (x t).2.2 ≤ (δ + μ) * Bt :=
+      mul_le_mul_of_nonneg_left (hIB t ht) (by linarith)
+    have h4 : 0 ≤ (δ + μ) * (x t).2.2 := mul_nonneg (by linarith) (hpos t ht).2.2.le
+    rw [abs_le]
+    constructor <;> linarith
+  -- a coordinate with a bounded derivative is uniformly continuous on `[0, ∞)`
+  have huc : ∀ (f f' : ℝ → ℝ) (M : ℝ), (∀ t, 0 ≤ t → HasDerivAt f (f' t) t) →
+      (∀ t, 0 ≤ t → |f' t| ≤ M) → UniformContinuousOn f (Ici 0) := fun f f' M hf hM => by
+    have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0 le_rfl)
+    refine ((convex_Ici (0 : ℝ)).lipschitzOnWith_of_nnNorm_hasDerivWithin_le (C := ⟨M, hM0⟩)
+      (fun t ht => (hf t ht).hasDerivWithinAt) fun t ht => ?_).uniformContinuousOn
+    refine NNReal.coe_le_coe.1 ?_
+    rw [coe_nnNorm, Real.norm_eq_abs]
+    exact hM t ht
+  have hSuc := huc _ _ _ hxS hSM
+  have hEuc := huc _ _ _ hxE hEM
+  have hIuc := huc _ _ _ hxI hIM
+  -- the Lyapunov function `W = V ∘ x`, its dissipation, and `S → S*`
+  have hWw : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s => lyapunovIntegral h e.1 (x s).1 +
+        lyapunovIntegral id e.2.1 (x s).2.1 + (θ + μ) / θ * lyapunovIntegral g e.2.2 (x s).2.2)
+      ((1 - h e.1 / h (x t).1) * (μ - h (x t).1 * g (x t).2.2 - μ * (x t).1) +
+        (1 - e.2.1 / (x t).2.1) * (h (x t).1 * g (x t).2.2 - (θ + μ) * (x t).2.1) +
+        (θ + μ) / θ * ((1 - g e.2.2 / g (x t).2.2) * (θ * (x t).2.1 - (δ + μ) * (x t).2.2)))
+      (Ici 0) t := fun t ht =>
+    seir_endemic_hasDerivWithinAt_lyapunov hinc he1 he2 he3 hxc ht (hpos t ht).1 (hpos t ht).2.1
+      (hpos t ht).2.2
+  obtain ⟨hS1, -⟩ := tendsto_of_dissipation hph hmh he1 hμ (fun t ht => (hxS t ht).hasDerivWithinAt)
+    (fun t ht => (hpos t ht).1) hSM hWw
+    (fun t ht => add_nonneg (add_nonneg (lyapunovIntegral_nonneg hch hph hmh he1 (hpos t ht).1)
+      (lyapunovIntegral_nonneg continuousOn_id (fun _ hs => hs) (strictMono_id.strictMonoOn _) he2
+        (hpos t ht).2.1))
+      (mul_nonneg hB.le (lyapunovIntegral_nonneg hcg hpg hmg he3 (hpos t ht).2.2)))
+    fun t ht => seir_endemic_lyapunov_deriv_le hinc hθ he1 he2 he3 he (hpos t ht).1
+      (hpos t ht).2.1 (hpos t ht).2.2
+  -- `S'` is uniformly continuous on `[0, ∞)`, so `S' → 0` (Barbălat)
+  have hhS : UniformContinuousOn (h ∘ fun t => (x t).1) (Ici 0) :=
+    (isCompact_Icc.uniformContinuousOn_of_continuous
+      (hinc.contDiffOn_h.continuousOn.mono Icc_subset_Ici_self)).comp hSuc
+      fun t ht => ⟨(hpos t ht).1.le, hSB t ht⟩
+  have hgI : UniformContinuousOn (g ∘ fun t => (x t).2.2) (Ici 0) :=
+    (isCompact_Icc.uniformContinuousOn_of_continuous
+      (hinc.contDiffOn_g.continuousOn.mono Icc_subset_Ici_self)).comp hIuc
+      fun t ht => ⟨(hpos t ht).2.2.le, hIB t ht⟩
+  have hS'uc : UniformContinuousOn (fun t => μ - h (x t).1 * g (x t).2.2 - μ * (x t).1)
+      (Ici 0) := by
+    rw [Metric.uniformContinuousOn_iff] at hhS hgI hSuc ⊢
+    intro ε hε
+    have hη : 0 < ε / (2 * (h Bt + g Bt + μ + 1)) := by positivity
+    obtain ⟨d1, hd1, k1⟩ := hhS _ hη
+    obtain ⟨d2, hd2, k2⟩ := hgI _ hη
+    obtain ⟨d3, hd3, k3⟩ := hSuc _ hη
+    refine ⟨min d1 (min d2 d3), lt_min hd1 (lt_min hd2 hd3), fun s hs t ht hst => ?_⟩
+    have a1 := k1 s hs t ht (hst.trans_le (min_le_left _ _))
+    have a2 := k2 s hs t ht (hst.trans_le ((min_le_right _ _).trans (min_le_left _ _)))
+    have a3 := k3 s hs t ht (hst.trans_le ((min_le_right _ _).trans (min_le_right _ _)))
+    simp only [Function.comp_apply, Real.dist_eq] at a1 a2 a3 ⊢
+    have bs0 := hinc.h_nonneg (hpos s hs).1.le
+    have bsB := hinc.h_le (hpos s hs).1.le (hSB s hs)
+    have ct0 := hinc.g_nonneg (hpos t ht).2.2.le
+    have ctB := hinc.g_le (hpos t ht).2.2.le (hIB t ht)
+    have hsplit : μ - h (x s).1 * g (x s).2.2 - μ * (x s).1 -
+        (μ - h (x t).1 * g (x t).2.2 - μ * (x t).1) =
+        -(h (x s).1 * (g (x s).2.2 - g (x t).2.2)) +
+          (-(g (x t).2.2 * (h (x s).1 - h (x t).1)) + -(μ * ((x s).1 - (x t).1))) := by
+      ring
+    have hb : |μ - h (x s).1 * g (x s).2.2 - μ * (x s).1 -
+        (μ - h (x t).1 * g (x t).2.2 - μ * (x t).1)| ≤
+        h (x s).1 * |g (x s).2.2 - g (x t).2.2| +
+          (g (x t).2.2 * |h (x s).1 - h (x t).1| + μ * |(x s).1 - (x t).1|) := by
+      rw [hsplit]
+      refine (abs_add_le _ _).trans (add_le_add (le_of_eq ?_) ((abs_add_le _ _).trans
+        (le_of_eq ?_)))
+      · rw [abs_neg, abs_mul, abs_of_nonneg bs0]
+      · rw [abs_neg, abs_neg, abs_mul, abs_mul, abs_of_nonneg ct0, abs_of_pos hμ]
+    have b1 : h (x s).1 * |g (x s).2.2 - g (x t).2.2| ≤
+        h Bt * (ε / (2 * (h Bt + g Bt + μ + 1))) :=
+      mul_le_mul bsB a2.le (abs_nonneg _) hH
+    have b2 : g (x t).2.2 * |h (x s).1 - h (x t).1| ≤
+        g Bt * (ε / (2 * (h Bt + g Bt + μ + 1))) :=
+      mul_le_mul ctB a1.le (abs_nonneg _) hG
+    have b3 : μ * |(x s).1 - (x t).1| ≤ μ * (ε / (2 * (h Bt + g Bt + μ + 1))) :=
+      mul_le_mul_of_nonneg_left a3.le hμ.le
+    have hc : h Bt * (ε / (2 * (h Bt + g Bt + μ + 1))) +
+        (g Bt * (ε / (2 * (h Bt + g Bt + μ + 1))) + μ * (ε / (2 * (h Bt + g Bt + μ + 1)))) <
+        ε := by
+      rw [← add_mul, ← add_mul, mul_div_assoc', div_lt_iff₀ (by positivity)]
+      nlinarith [mul_pos hε (show 0 < h Bt + g Bt + μ + 2 by linarith)]
+    linarith
+  have hS'0 : Tendsto (fun t => μ - h (x t).1 * g (x t).2.2 - μ * (x t).1) atTop (𝓝 0) :=
+    MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_uniformContinuousOn hS1 hxS hS'uc
+  -- so `h(S) g(I) → μ - μ S* = h(S*) g(I*)`, `g(I) → g(I*)` and `I → I*`
+  have hP : Tendsto (fun t => h (x t).1 * g (x t).2.2) atTop (𝓝 (h e.1 * g e.2.2)) := by
+    have := ((tendsto_const_nhds (x := μ)).sub (hS1.const_mul μ)).sub hS'0
+    rw [show μ - μ * e.1 - 0 = h e.1 * g e.2.2 by linarith] at this
+    exact this.congr fun t => by ring
+  have hgI1 : Tendsto (fun t => g (x t).2.2) atTop (𝓝 (g e.2.2)) := by
+    have := hP.div ((hinc.continuousAt_h he1).tendsto.comp hS1) (hinc.h_pos he1).ne'
+    rw [mul_div_cancel_left₀ _ (hinc.h_pos he1).ne'] at this
+    refine this.congr' ?_
+    filter_upwards [eventually_ge_atTop 0] with t ht
+    exact mul_div_cancel_left₀ _ (hinc.h_pos (hpos t ht).1).ne'
+  have hI1 : Tendsto (fun t => (x t).2.2) atTop (𝓝 e.2.2) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    set ε' := min ε (e.2.2 / 2) with hε'
+    have hε'pos : 0 < ε' := lt_min hε (half_pos he3)
+    have hε'ε : ε' ≤ ε := min_le_left _ _
+    have hε'3 : ε' ≤ e.2.2 / 2 := min_le_right _ _
+    have hlo : g (e.2.2 - ε') < g e.2.2 :=
+      hmg (show (0 : ℝ) < e.2.2 - ε' by linarith) he3 (by linarith)
+    have hhi : g e.2.2 < g (e.2.2 + ε') :=
+      hmg he3 (show (0 : ℝ) < e.2.2 + ε' by linarith) (by linarith)
+    obtain ⟨T, hT⟩ := eventually_atTop.1
+      ((hgI1.eventually (Ioo_mem_nhds hlo hhi)).and (eventually_ge_atTop 0))
+    refine ⟨T, fun t ht => ?_⟩
+    obtain ⟨⟨k1, k2⟩, ht0⟩ := hT t ht
+    rw [Real.dist_eq, abs_lt]
+    constructor
+    · by_contra hc
+      push Not at hc
+      have := hmg.monotoneOn (hpos t ht0).2.2 (show (0 : ℝ) < e.2.2 - ε' by linarith)
+        (show (x t).2.2 ≤ e.2.2 - ε' by linarith)
+      linarith
+    · by_contra hc
+      push Not at hc
+      have := hmg.monotoneOn (show (0 : ℝ) < e.2.2 + ε' by linarith) (hpos t ht0).2.2
+        (show e.2.2 + ε' ≤ (x t).2.2 by linarith)
+      linarith
+  -- `I'` is uniformly continuous on `[0, ∞)`, so `I' → 0` (Barbălat), and `E → E*`
+  have hI'uc : UniformContinuousOn (fun t => θ * (x t).2.1 - (δ + μ) * (x t).2.2) (Ici 0) := by
+    rw [Metric.uniformContinuousOn_iff] at hEuc hIuc ⊢
+    intro ε hε
+    have hη : 0 < ε / (2 * (θ + δ + μ + 1)) := div_pos hε (by linarith)
+    obtain ⟨d1, hd1, k1⟩ := hEuc _ hη
+    obtain ⟨d2, hd2, k2⟩ := hIuc _ hη
+    refine ⟨min d1 d2, lt_min hd1 hd2, fun s hs t ht hst => ?_⟩
+    have a1 := k1 s hs t ht (hst.trans_le (min_le_left _ _))
+    have a2 := k2 s hs t ht (hst.trans_le (min_le_right _ _))
+    rw [Real.dist_eq] at a1 a2 ⊢
+    have hsplit : θ * (x s).2.1 - (δ + μ) * (x s).2.2 - (θ * (x t).2.1 - (δ + μ) * (x t).2.2) =
+        θ * ((x s).2.1 - (x t).2.1) + -((δ + μ) * ((x s).2.2 - (x t).2.2)) := by
+      ring
+    have hb : |θ * (x s).2.1 - (δ + μ) * (x s).2.2 - (θ * (x t).2.1 - (δ + μ) * (x t).2.2)| ≤
+        θ * |(x s).2.1 - (x t).2.1| + (δ + μ) * |(x s).2.2 - (x t).2.2| := by
+      rw [hsplit]
+      refine (abs_add_le _ _).trans (le_of_eq ?_)
+      rw [abs_neg, abs_mul, abs_mul, abs_of_pos hθ, abs_of_nonneg (by linarith : (0 : ℝ) ≤ δ + μ)]
+    have b1 : θ * |(x s).2.1 - (x t).2.1| ≤ θ * (ε / (2 * (θ + δ + μ + 1))) :=
+      mul_le_mul_of_nonneg_left a1.le hθ.le
+    have b2 : (δ + μ) * |(x s).2.2 - (x t).2.2| ≤ (δ + μ) * (ε / (2 * (θ + δ + μ + 1))) :=
+      mul_le_mul_of_nonneg_left a2.le (by linarith)
+    have hc : θ * (ε / (2 * (θ + δ + μ + 1))) + (δ + μ) * (ε / (2 * (θ + δ + μ + 1))) < ε := by
+      rw [← add_mul, mul_div_assoc', div_lt_iff₀ (by linarith)]
+      nlinarith [mul_pos hε (show 0 < θ + δ + μ + 2 by linarith)]
+    linarith
+  have hI'0 : Tendsto (fun t => θ * (x t).2.1 - (δ + μ) * (x t).2.2) atTop (𝓝 0) :=
+    MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_uniformContinuousOn hI1 hxI hI'uc
+  have hE1 : Tendsto (fun t => (x t).2.1) atTop (𝓝 e.2.1) := by
+    have := (hI'0.add (hI1.const_mul (δ + μ))).const_mul θ⁻¹
+    rw [zero_add, ← show θ * e.2.1 = (δ + μ) * e.2.2 by linarith, ← mul_assoc,
+      inv_mul_cancel₀ hθ.ne', one_mul] at this
+    exact this.congr fun t => by rw [sub_add_cancel, ← mul_assoc, inv_mul_cancel₀ hθ.ne', one_mul]
+  exact hS1.prodMk_nhds (hE1.prodMk_nhds hI1)
+
+-- At a zero `(S*, E*, I*)` of the field with positive coordinates, every solution in the closed
+-- orthant with `E(0) + I(0) > 0` tends to `(S*, E*, I*)`: from time `1` on, its three fractions are
+-- positive (`seir_pos_of_add_pos`) and it has two-sided derivatives.
+theorem seir_endemic_tendsto (hinc : Incidence h g) (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ)
+    {e : ℝ × ℝ × ℝ} (he1 : 0 < e.1) (he2 : 0 < e.2.1) (he3 : 0 < e.2.2)
+    (he : seirField h g μ δ θ e = 0)
+    (hx : IsIntegralCurveOn x (fun _ => seirField h g μ δ θ) (Ici 0))
+    (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2})
+    (h0 : 0 < (x 0).2.1 + (x 0).2.2) : Tendsto x atTop (𝓝 e) := by
+  have hlim := seir_endemic_tendsto_of_pos hinc hμ hδ hθ he1 he2 he3 he
+    (x := fun t => x (t + 1))
+    (fun t ht => ((hx (t + 1) (mem_Ici.2 (by linarith))).hasDerivAt
+      (Ici_mem_nhds (by linarith))).comp_add_const t 1)
+    fun t ht => seir_pos_of_add_pos hinc hμ hθ hx hD h0 (by linarith)
+  exact (tendsto_map'_iff.2 hlim).mono_left (map_add_atTop_eq (1 : ℝ)).ge
+
+end Curve
+
+end SEIR
+
 /-- **Korobeinikov–Maini theorem, disease-free case, SIR.** Theorem 4.1(ii) of Korobeinikov and
 Maini (2005), with `B = 1`, under the adapted incidence hypotheses `Incidence` in place of
 (2.1)–(2.3). With `μ > 0`, `δ ≥ 0` and `R₀ ≤ 1`, the disease-free equilibrium `(1, 0)` is the
 only equilibrium in the closed nonnegative quadrant, and it is Lyapunov stable for and attracts
 every solution in the closed nonnegative quadrant.
 
-Source: Korobeinikov and Maini (2005), Theorem 4.1, whose proof of (ii) for the SIR model, through
-the Lyapunov function `U(S, I) = S - h(1) ∫ dτ / h(τ) + I` and the asymptotic stability theorem,
-is only indicated as the same as for the SEIR model. Derived here: that `(1, 0)` is the only
-equilibrium in the closed quadrant (the source states that there is no positive one), and the
-convergence argument, which replaces the asymptotic stability theorem by a dissipation estimate
-and handles solutions starting at `S = 0`, where `U` need not be defined. -/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Theorem 4.1 (p. 123), whose proof of (ii) for the
+SIR model, through the Lyapunov function `U(S, I) = S - h(1) ∫ dτ / h(τ) + I` (p. 125) and the
+asymptotic stability theorem, is only indicated as the same as for the SEIR model (p. 126). Derived
+here: that `(1, 0)` is the only equilibrium in the closed quadrant (the source states that there is
+no positive one), and the convergence argument, which replaces the asymptotic stability theorem by a
+dissipation estimate and handles solutions starting at `S = 0`, where `U` need not be defined. -/
 theorem sir_diseaseFree_globallyStable (h g : ℝ → ℝ) (μ δ : ℝ) (hinc : Incidence h g)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hR0 : sirR0 h g μ δ ≤ 1) :
     (∀ e : ℝ × ℝ, 0 ≤ e.1 → 0 ≤ e.2 → sirField h g μ δ e = 0 → e = (1, 0)) ∧
@@ -1209,16 +2253,17 @@ nonnegative quadrant with `I > 0`; both its coordinates are positive, and it is 
 for solutions in the closed nonnegative quadrant and attracts every such solution with
 `I(0) > 0`.
 
-Source: Korobeinikov and Maini (2005), Lemma 3.3, for the existence and uniqueness of the endemic
-equilibrium of the SIRS model (3.1), of which (4.1) is the case `α = 0`, `N = 1`, and Theorem 4.1,
-whose proof of (i) for the SIR model computes the derivative of the Lyapunov function (4.4), with
-`C = 0` and `B = 1`, along (4.1), shows it nonpositive for `S, I > a`, with `a` the small positive
-lower limit of the integrals in (4.4), through (4.5) and the monotonicity of `h`, and concludes by
-the asymptotic stability theorem. Derived here: the proof of existence and uniqueness, from the
-strict decrease of `h(1 - c I) g(I) / I` with `c = (δ + μ) / μ` in place of the source's implicit
-function argument, and the convergence argument, which replaces the asymptotic stability theorem by
-a dissipation estimate and handles solutions starting at `S = 0`, where (4.4) need not be defined.
--/
+Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
+read in the Oxford Research Archive's open copy): Lemma 3.3 (p. 117), for the existence and
+uniqueness of the endemic equilibrium of the SIRS model (3.1) (p. 116), of which (4.1) is the case
+`α = 0`, `N = 1`, and Theorem 4.1 (p. 123), whose proof of (i) for the SIR model (p. 125) computes
+the derivative of the Lyapunov function (4.4), with `C = 0` and `B = 1`, along (4.1), shows it
+nonpositive for `S, I > a`, with `a` the small positive lower limit of the integrals in (4.4),
+through (4.5) and the monotonicity of `h`, and concludes by the asymptotic stability theorem.
+Derived here: the proof of existence and uniqueness, from the strict decrease of
+`h(1 - c I) g(I) / I` with `c = (δ + μ) / μ` in place of the source's implicit function argument,
+and the convergence argument, which replaces the asymptotic stability theorem by a dissipation
+estimate and handles solutions starting at `S = 0`, where (4.4) need not be defined. -/
 theorem sir_endemic_globallyStable (h g : ℝ → ℝ) (μ δ : ℝ) (hinc : Incidence h g)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hR0 : 1 < sirR0 h g μ δ) :
     ∃ e : ℝ × ℝ, 0 < e.1 ∧ 0 < e.2 ∧ sirField h g μ δ e = 0 ∧
@@ -1228,5 +2273,50 @@ theorem sir_endemic_globallyStable (h g : ℝ → ℝ) (μ δ : ℝ) (hinc : Inc
   obtain ⟨e, he1, he2, he, huniq⟩ := sir_exists_endemic hinc hμ hδ hR0
   exact ⟨e, he1, he2, he, huniq, sir_endemic_lyapunovStable hinc hμ he1 he2 he,
     fun _ hx hD h0 => sir_endemic_tendsto hinc hμ hδ he1 he2 he hx hD h0.2⟩
+
+/-- **Korobeinikov–Maini theorem, disease-free case, SEIR.** Theorem 4.1(ii) of Korobeinikov and
+Maini (2005), under the adapted incidence hypotheses `Incidence` in place of (2.1)–(2.3). With
+`μ > 0`, `δ ≥ 0`, `θ > 0` and `R₀ ≤ 1` (the case `R₀ = 1` included), the disease-free
+equilibrium `(1, 0, 0)` is the only equilibrium in the closed nonnegative orthant, and it is
+Lyapunov stable for and attracts every solution in the closed nonnegative orthant.
+
+Source: A. Korobeinikov and P. K. Maini, "Non-linear incidence and stability of infectious disease
+models", Math. Med. Biol. 22 (2005) 113–128 (the published version, read in the Oxford Research
+Archive's open copy): Lemma 3.8 (p. 120), which states for the SEIRS model (3.6), of which (4.2) is
+the case `α = 0`, `N = 1`, that the infection-free equilibrium is, when `R₀ ≤ 1`, the only
+nonnegative one and omits the proof, and Theorem 4.1 (p. 123), whose proof of (ii) for the SEIR
+model (pp. 125–126) computes the derivative of the Lyapunov function
+`U(S, E, I) = S - h(1) ∫ₐˢ dτ / h(τ) + E + B I`, with `B = (θ + μ) / θ` and `a` a small positive
+lower limit, along (4.2), bounds it through `g(I) / I ≤ g'(0)` and `R₀ ≤ 1`, and concludes by the
+asymptotic stability theorem. Derived here: the proof that `(1, 0, 0)` is the only equilibrium in
+the closed orthant, and the convergence argument, which replaces the asymptotic stability theorem by
+a dissipation estimate and a lower barrier for `I`, and handles solutions starting at `S = 0`, where
+`U` need not be defined. -/
+theorem seir_diseaseFree_globallyStable (h g : ℝ → ℝ) (μ δ θ : ℝ) (hinc : Incidence h g)
+    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ) (hR0 : seirR0 h g μ δ θ ≤ 1) :
+    (∀ e : ℝ × ℝ × ℝ, 0 ≤ e.1 → 0 ≤ e.2.1 → 0 ≤ e.2.2 → seirField h g μ δ θ e = 0 →
+        e = (1, 0, 0)) ∧
+      GloballyStable (seirField h g μ δ θ) {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}
+        {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2} (1, 0, 0) :=
+  ⟨fun _ h1 _ h3 he => seir_eq_of_field_eq_zero hinc hμ hδ hθ hR0 h1 h3 he,
+    seir_lyapunovStable hinc hμ hδ hθ hR0, fun _ hx hD _ => seir_tendsto hinc hμ hδ hθ hR0 hx hD⟩
+
+/-- **Korobeinikov–Maini theorem, endemic case, SEIR.** Theorem 4.1(i) of Korobeinikov and Maini
+(2005), under the adapted incidence hypotheses `Incidence` in place of (2.1)–(2.3). With `μ > 0`,
+`δ ≥ 0`, `θ > 0` and `R₀ > 1`, there is a unique equilibrium of (4.2) in the nonnegative orthant
+with `I > 0`; all its coordinates are positive, and it is Lyapunov stable for solutions in the
+closed nonnegative orthant and attracts every such solution with `E(0) + I(0) > 0`.
+
+Source: Korobeinikov and Maini (2005), Theorem 4.1. -/
+theorem seir_endemic_globallyStable (h g : ℝ → ℝ) (μ δ θ : ℝ) (hinc : Incidence h g)
+    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ) (hR0 : 1 < seirR0 h g μ δ θ) :
+    ∃ e : ℝ × ℝ × ℝ, 0 < e.1 ∧ 0 < e.2.1 ∧ 0 < e.2.2 ∧ seirField h g μ δ θ e = 0 ∧
+      (∀ e' : ℝ × ℝ × ℝ, 0 ≤ e'.1 → 0 ≤ e'.2.1 → 0 < e'.2.2 → seirField h g μ δ θ e' = 0 →
+        e' = e) ∧
+      GloballyStable (seirField h g μ δ θ) {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}
+        {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2 ∧ 0 < x.2.1 + x.2.2} e := by
+  obtain ⟨e, he1, he2, he3, he, huniq⟩ := seir_exists_endemic hinc hμ hδ hθ hR0
+  exact ⟨e, he1, he2, he3, he, huniq, seir_endemic_lyapunovStable hinc hμ hθ he1 he2 he3 he,
+    fun _ hx hD h0 => seir_endemic_tendsto hinc hμ hδ hθ he1 he2 he3 he hx hD h0.2.2.2⟩
 
 end Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability
