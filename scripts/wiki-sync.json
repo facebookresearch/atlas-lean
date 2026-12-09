@@ -197664,6 +197664,7 @@
 "WantedExt.Economics.CobbDouglasDemandUniqueWanted.cobbDouglasDemand_unique": "f7c8cb81b84563ab",
 "WantedExt.Economics.ComonotonicImprovement.comonotonicImprovement": "1c89aeaf8534c34a",
 "WantedExt.Economics.DifferentialInformationEconomyWanted.differentialInformationEconomy": "1ca0618665d6b3d4",
+"WantedExt.Economics.DirectedSearchMarketWanted.DirectedSearchMarket": "f1c2d4fcfc32bd50",
 "WantedExt.Economics.EfficientRoundaboutEconomyWanted.efficientRoundaboutEconomy_tfp": "8ef7847cfe1e9a03",
 "WantedExt.Economics.FenchelYoungWanted.fenchelYoung_inequality_eq_iff": "07397a27c6d1ef2c",
 "WantedExt.Economics.FlowUtilitySingleCrossingWanted.flowUtility_optimalAction_increasing_singleCrossing": "df97546375fcb793",
