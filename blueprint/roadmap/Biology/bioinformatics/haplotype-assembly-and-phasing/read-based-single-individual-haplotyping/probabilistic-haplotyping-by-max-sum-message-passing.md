@@ -28,6 +28,8 @@ so the maximum likelihood $(h, r)$ is exactly a minimum error correction (MEC) s
 
 The running time is linear in the number of sites and exponential only in the coverage.
 
+The source's claims beyond the statement above. Kuleshov, Section 4.4.2: "In sum-product message passing, clusters of variables pass to each other information about their local probability distribution; after two rounds of message passing (referred to as ‘forwards’ and ‘backwards’), the clusters become calibrated and can be queried for various probabilities." Section 4.4.3: "One such score is the posterior probability $P(h_j \mid O_{1:m})$. It represents the probability that $h_j$ was determined correctly with respect to $h_1$".
+
 ## Sources
 
 - V. Kuleshov, "Probabilistic single-individual haplotyping", Bioinformatics 30 (2014) i379–i385, Sections 4.1–4.4 (Definitions 1–3, Lemma 1, Equation (1), running time), <https://doi.org/10.1093/bioinformatics/btu484> (PMC4147930).
