@@ -10,18 +10,18 @@ $$\mathrm{E}_\pi\bigl[Z_{t+u}(i)\mid Z_t\bigr] = Z_t(i) + \epsilon_i\, u\, r\, C
 
 to the same order. The neglected terms grow with $t$, so the approximation is intended for $t \ll 1/r$. Combined with the analogous expansions of $\mathrm{E}_\pi[Z_t(i)Z_t(j)]$ and $\mathrm{E}_\pi[Z_t(i)C_t]$, these give the within- and between-generation covariances of the marginal allele frequencies used in the Gaussian-process likelihood.
 
-## Depends on
+## Expansion
+
+Multinomial sampling is unbiased, so $\mathrm{E}[Z_{s+1}\mid Z_s] = Z_s + rC_s\epsilon$ and $\mathrm{E}Z_t = \pi + r\epsilon\sum_{s=0}^{t-1}\mathrm{E}C_s$. Under neutral drift with recombination, $\mathrm{E}[C_{s+1}\mid Z_s] = (1-r)\bigl(1 - \tfrac{1}{2N}\bigr)C_s$, which is the deterministic decay $D_t = (1-r)^tD_0$ multiplied by the loss of heterozygosity from drift. Hence $\mathrm{E}C_s = c_0(1-r)^s\bigl(1-\tfrac{1}{2N}\bigr)^s$; inside the factor $r$ the expansion keeps the leading drift correction, $rc_0(1 - s/(2N))$, and drops the terms of order $r^2$, and $\sum_{s=0}^{t-1}(1 - s/(2N)) = t - t(t-1)/(4N)$ gives the first formula. The second is the first applied to the chain restarted at $Z_t$.
+
+Statement prerequisites:
 
 - [Linkage disequilibrium after $t$ generations](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-iterate.md)
 - [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
 
-## Proof depends on
+Proof prerequisites:
 
 Its proof consists of the steps listed under Expansion.
-
-## Expansion
-
-Multinomial sampling is unbiased, so $\mathrm{E}[Z_{s+1}\mid Z_s] = Z_s + rC_s\epsilon$ and $\mathrm{E}Z_t = \pi + r\epsilon\sum_{s=0}^{t-1}\mathrm{E}C_s$. Under neutral drift with recombination, $\mathrm{E}[C_{s+1}\mid Z_s] = (1-r)\bigl(1 - \tfrac{1}{2N}\bigr)C_s$, which is the deterministic decay $D_t = (1-r)^tD_0$ multiplied by the loss of heterozygosity from drift. Hence $\mathrm{E}C_s = c_0(1-r)^s\bigl(1-\tfrac{1}{2N}\bigr)^s$; inside the factor $r$ the expansion keeps the leading drift correction, $rc_0(1 - s/(2N))$, and drops the terms of order $r^2$, and $\sum_{s=0}^{t-1}(1 - s/(2N)) = t - t(t-1)/(4N)$ gives the first formula. The second is the first applied to the chain restarted at $Z_t$.
 
 ## Sources
 

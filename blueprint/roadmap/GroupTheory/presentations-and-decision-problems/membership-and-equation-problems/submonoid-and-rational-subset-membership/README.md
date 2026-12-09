@@ -4,6 +4,10 @@ Membership problems for finitely generated submonoids, rational subsets and pref
 
 - [Membership problem for a subset of a finitely generated group](membership-problem-for-a-subset.md)
 - [Submonoid membership problem](submonoid-membership-problem.md)
+- [Group Word Evaluation](group-word-evaluation.md)
+- [Rational Subset Membership](rational-subset-membership.md)
+- [Rational Subset Membership Solvable](rational-subset-membership-solvable.md)
+- [Is Rational Subset iff mem Smallest Closed Family](is-rational-subset-iff-mem-smallest-clos.md)
 - [Rational subset membership problem](rational-subset-membership-problem.md)
 - [Prefix membership problem of a group presentation](prefix-membership-problem.md)
 - [A one-relator group with a fixed finitely generated submonoid of undecidable membership](one-relator-group-with-undecidable-submonoid.md)
