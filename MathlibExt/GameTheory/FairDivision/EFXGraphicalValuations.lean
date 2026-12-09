@@ -2155,4 +2155,87 @@ end Complete
 
 end Core
 
+/-! ### Graphical valuations -/
+
+open PartialEFXAllocation in
+/-- **EFX allocations exist for graphical valuations.** Let the goods be the edges of a graph
+without loops or parallel edges whose vertices are the agents: each good $e$ has two distinct
+endpoints, and no two goods have the same endpoints. Let each agent $i$ have a monotone valuation
+$v_i : 2^E \to \mathbb{R}_{\ge 0}$ with $v_i(\emptyset) = 0$ for which every edge not incident to
+$i$ is irrelevant: $v_i(S \cup \{e\}) = v_i(S)$ for all $S \subseteq E$ and every edge $e$ with
+$i \notin e$. Then a complete EFX allocation exists: an allocation $X$ of all the goods with
+$v_i(X_i) \ge v_i(X_j \setminus \{g\})$ for all agents $i, j$ and goods $g \in X_j$.
+
+Here valuations are a `ValuationProfile`, allocations are `PartialAllocation`s, completeness is
+`IsComplete` and EFX is `partialEFXPredicate`.
+
+Source's version: Christodoulou, Fiat, Koutsoupias and Sgouritsa show that such an allocation can
+be computed in polynomial time.
+
+Source: G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Fair allocation in graphs*,
+Proceedings of the 24th ACM Conference on Economics and Computation (EC 2023); numbering of the
+authors' version *EFX Allocations on Graphs* of 15 March 2025 (the version read),
+<http://www.cs.ox.ac.uk/people/elias.koutsoupias/Personal/Papers/fair-allocations-on-graphs.pdf>:
+§4, Theorem 3, Algorithms 1 and 2, Lemmas 4, 5, 9, 11, 12 and 13 and Claims 6–8 and 10
+(pp. 6–13). -/
+public theorem exists_isComplete_efx_of_graphical {ι γ : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype γ] [DecidableEq γ] (ends : γ → Sym2 ι) (hloop : ∀ e, ¬ (ends e).IsDiag)
+    (hpar : Function.Injective ends) (v : ValuationProfile ι γ)
+    (hirr : ∀ i e S, i ∉ ends e → v.val i (insert e S) = v.val i S) :
+    ∃ X : PartialAllocation ι γ, IsComplete X ∧ (partialEFXPredicate v X).val := by
+  classical
+  let toE : γ → Edge ι := fun e => ⟨ends e, hloop e⟩
+  have htoE : Function.Injective toE := fun e e' h => hpar (congrArg Subtype.val h)
+  let pre : Finset (Edge ι) → Finset γ := fun T => univ.filter fun e => toE e ∈ T
+  let w : ι → Finset (Edge ι) → ℝ := fun i T => (v.val i (pre T) : ℝ)
+  have hw : ∀ i, Monotone (w i) := fun i T T' h => by
+    simp only [w]
+    refine NNReal.coe_le_coe.2 (v.2.1 i fun x hx => ?_)
+    simp only [pre, mem_filter, mem_univ, true_and] at hx ⊢
+    exact h hx
+  have hirr' : ∀ i (e : Edge ι) S, i ∉ e.1 → w i (insert e S) = w i S := fun i e S hie => by
+    simp only [w]
+    congr 1
+    by_cases h : ∃ g, toE g = e
+    · obtain ⟨g, rfl⟩ := h
+      have : pre (insert (toE g) S) = insert g (pre S) := by
+        ext x
+        simp only [pre, mem_filter, mem_univ, true_and, mem_insert]
+        constructor
+        · rintro (h | h)
+          · exact Or.inl (htoE h)
+          · exact Or.inr h
+        · rintro (rfl | h)
+          · exact Or.inl rfl
+          · exact Or.inr h
+      rw [this]
+      exact hirr i g _ hie
+    · push Not at h
+      have : pre (insert e S) = pre S := by
+        ext x
+        simp only [pre, mem_filter, mem_univ, true_and, mem_insert, h x, false_or]
+      rw [this]
+  obtain ⟨A, hA⟩ := exists_complete_efx hw hirr'
+  let X : ι → Finset γ := fun i => univ.filter fun e => A (toE e) = i
+  have hX : ∀ i, X i = pre (univ.filter fun e => A e = i) := fun i => by
+    ext e
+    simp [X, pre]
+  refine ⟨⟨X, fun i j hij => Finset.disjoint_left.2 fun e hi hj => hij ?_⟩, ?_, ?_⟩
+  · exact (mem_filter.1 hi).2.symm.trans (mem_filter.1 hj).2
+  · simp only [IsComplete, unallocatedPool]
+    ext e
+    simp only [mem_sdiff, mem_univ, mem_biUnion, true_and, notMem_empty, iff_false, not_not]
+    exact ⟨A (toE e), by simp [X]⟩
+  · refine (partialEFXPredicate v _).property.2 fun i j g hg => ?_
+    have hg' : toE g ∈ univ.filter fun e => A e = j := by
+      simpa [X] using hg
+    have h := hA i j (toE g) hg'
+    have herase : pre ((univ.filter fun e => A e = j).erase (toE g)) = (X j).erase g := by
+      ext x
+      simp only [pre, X, mem_filter, mem_univ, true_and, mem_erase, ne_eq]
+      exact ⟨fun h => ⟨fun hx => h.1 (hx ▸ rfl), h.2⟩, fun h => ⟨fun hx => h.1 (htoE hx), h.2⟩⟩
+    simp only [w] at h
+    rw [herase, ← hX] at h
+    exact NNReal.coe_le_coe.1 h
+
 end MathlibExt.GameTheory.FairDivision.EFXGraphicalValuations
