@@ -27,7 +27,7 @@ representations, giving `(ξ_{n+1} - ξ_n) / φ(Δt) = F(ξ_n, ξ_{n+1}, K)`.
 For a right-hand side term of the form `f(ξ, K) = (-1)^p ξ^m g(ξ, K)` with
 `m ∈ ℕ⁺` and `p ∈ {0, 1}` and `g > 0`, the sign-split discretization keeps gain
 terms explicit while each loss term is made implicit in exactly one factor of
-the state, turning the update into a ratio of positive quantities: with
+the state, giving the loss update a nonnegative numerator and a positive denominator: with
 `F(ξ_n, ξ_{n+1}, K) = ((-1)^p / 2) [(1 - (-1)^{p+1}) ξ_n^m
 + (1 - (-1)^p) ξ_n^{m-1} ξ_{n+1}] g(ξ_n, K)`, the scheme gives
 `ξ_{n+1} = ξ_n + φ(Δt) g(ξ_n, K) ξ_n^m` for `p = 0` and
@@ -69,9 +69,10 @@ Source: Gabbriellini (2019), Section 3. -/
 noncomputable def mickensDenom (q dt : ℝ) : ℝ :=
   (1 - Real.exp (-q * dt)) / q
 
-/-- **Sign-split discretization.** Nonlocal discrete representation of the term
-`f(ξ, K) = (-1)^p ξ^m g(ξ, K)`: gain terms (`p = 0`) stay explicit, while loss
-terms (`p = 1`) are made implicit in exactly one factor of the state.
+/-- **Sign-split discretization.** Let $p,m$ be natural numbers, $x,y$ the old and new real states,
+$K$ a parameter in a type $P$, and $g$ a real-valued function of state and parameter. The value is
+$x^m g(x,K)$ for even $p$ and $-x^{\max(m-1,0)}y\,g(x,K)$ for odd $p$. For $m\ge1$, the odd
+branch replaces one of the $m$ state factors by the new state.
 
 Source: Gabbriellini (2019), Section 3, Theorem 3.1. -/
 noncomputable def signSplitF (p m : ℕ) {P : Type*} (g : ℝ → P → ℝ)
