@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.ReporterScalingInvariance
 public import MathlibExt.Probability.ItoIntegral
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -22,9 +21,9 @@ open scoped NNReal
 namespace WantedExt.Biology.ReporterDiffusionModelWanted
 
 /-- **Reporter diffusion model** (Finkenstädt et al. 2008, Section 2, Eq. (2)).
-The model is the predicate on four real processes `M`, `P`, `WM`, `WP` defined below,
-relative to deterministic mean trajectories `meanM`, `meanP` satisfying
-`IsReporterSolution τ meanM meanP α δm δp` and measurement scales `sM, sP > 0`.
+The model is the predicate on four real processes `M`, `P`, `WM`, `WP` defined below, for a
+non-negative transcription function `τ`, translation rate `α > 0`, degradation rates `δm, δp > 0`
+(the parameters of the reporter mean model) and measurement scales `sM, sP > 0`.
 On a filtered probability space, `WM`, `WP` are independent standard Wiener processes,
 adapted to the filtration with increments independent of its past. The continuous adapted
 reporter processes satisfy, almost surely at each nonnegative time,
@@ -46,7 +45,7 @@ equations", Bioinformatics 24 (2008), no. 24, 2901–2907, Section 2, Eq. (2),
 https://doi.org/10.1093/bioinformatics/btn562. -/
 def_wanted reporterDiffusionModel
     {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (F : Filtration ℝ≥0 mΩ) (τ meanM meanP : ℝ → ℝ) (α δm δp sM sP : ℝ) :
+    (F : Filtration ℝ≥0 mΩ) (τ : ℝ → ℝ) (α δm δp sM sP : ℝ) :
     { model : (ℝ≥0 → Ω → ℝ) → (ℝ≥0 → Ω → ℝ) →
         (ℝ≥0 → Ω → ℝ) → (ℝ≥0 → Ω → ℝ) → Prop //
       ∀ M P WM WP,
@@ -57,8 +56,7 @@ def_wanted reporterDiffusionModel
         let σP : ℝ≥0 → Ω → ℝ :=
           fun t ω ↦ Real.sqrt sP * Real.sqrt (α * M t ω + δp * P t ω)
         model M P WM WP ↔
-          WantedExt.Biology.ReporterScalingInvarianceWanted.IsReporterSolution
-            τ meanM meanP α δm δp ∧
+          (∀ t, 0 ≤ τ t) ∧ 0 < α ∧ 0 < δm ∧ 0 < δp ∧
           0 < sM ∧ 0 < sP ∧
           IsBrownianReal WM μ ∧ IsBrownianReal WP μ ∧
           Adapted F WM ∧ Adapted F WP ∧ Adapted F M ∧ Adapted F P ∧
