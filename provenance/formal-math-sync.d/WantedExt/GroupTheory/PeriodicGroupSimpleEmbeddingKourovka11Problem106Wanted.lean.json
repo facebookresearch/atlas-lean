@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/PeriodicGroupSimpleEmbeddingKourovka11Problem106Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "550c441f8e135a036df640f30b2d523fe7b170622f37e23244535eb95d34cae7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "973a5c51b4cef898b95ee817ec63b956fd3d2e1cfa3ca6d2a40810f0f4c507fe"}
+  ]
+}

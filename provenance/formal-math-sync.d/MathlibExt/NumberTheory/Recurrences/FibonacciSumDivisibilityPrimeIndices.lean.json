@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/FibonacciSumDivisibilityPrimeIndices.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b895a5b778c07a5bd176da3b1a09d2bcb2727df524f55ccf14c74d3534d2c1c1", "rationale": "Prove and move fib_two_mul_prime_odd_and_fib_fib_add_two_mod from WantedExt/NumberTheory/Recurrences/FibonacciSumDivisibilityWanted.lean, preserving its name, statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

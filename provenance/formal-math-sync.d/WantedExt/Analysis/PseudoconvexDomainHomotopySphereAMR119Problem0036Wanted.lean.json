@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/PseudoconvexDomainHomotopySphereAMR119Problem0036Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "25cda8db42e457108d0857afc45bacb1f305ca41d1a2d373b5d66b29e94272cd", "rationale": "ATLAS-side docstring edit not in formal-math: the docstrings cite the problem by the list's own number, Problem 7.1.1 of the Several Complex Variables Problem List, instead of Problem 37, and the resolution docstring cites Gompf's Examples 2.5(a) in the numbering of arXiv version v3 instead of Examples 2.4(a). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "52077e282717016a63ef6c27d21b620ff8fac728429ee93186d01f39ec8fb65b"}
+  ]
+}

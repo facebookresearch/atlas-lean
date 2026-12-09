@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.IsolatedSubgroupCentralizersKourovka5Problem11W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.11 (K. W.
-Gruenberg). UnsolvedMath record UM-00700295 (`KOU-5.11`), dataset ulamai/UnsolvedMath v1.8.0.
+Gruenberg). UnsolvedMath record UM-00700295 (`KOU-5.11`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A `π`-element is an element whose order is a `π`-number, and a `π`-subgroup is one whose order is a
 `π`-number (`IsPiNumber` and `IsPiSubgroup` of the Kourovka 18.31 entry, reused here). The subgroup

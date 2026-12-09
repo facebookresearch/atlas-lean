@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Topology/StickyCantorSetOpenGardenProblem37293Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e6b0761f536a6c8387a6f2d738df6f8f4be539ed83a3e272388ed15a1d682503", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3a0b9c8ba0a4fa8786b1bf9102068466bf15fc2816d2e5dbb0daa6aae79613c5"}
+  ]
+}

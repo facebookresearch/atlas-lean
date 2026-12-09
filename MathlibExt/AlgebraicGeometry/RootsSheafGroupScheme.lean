@@ -29,9 +29,13 @@ open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.Opposite _root_.A
 
 variable (X : Scheme.{0}) (G : MultiplicativeNormalization X) (l : ℕ)
 
+-- Mathlib's evaluation of sheaves on the small étale site of `X` at an étale `X`-scheme `U`.
+local macro "sec(" X:term ", " U:term ")" : term =>
+  `((sheafSections (Scheme.smallEtaleTopology $X) (ModuleCat.{1} Scalar)).obj (op $U))
+
 -- The identification of sections with roots of unity is additive-to-multiplicative.
 lemma rootsSheafSectionsEquiv_add (U : X.Etale)
-    (s t : (sectionsFunctor X U).obj (rootsSheaf X G l)) : rootsSheafSectionsEquiv X G l U (s + t) =
+    (s t : sec(X, U).obj (rootsSheaf X G l)) : rootsSheafSectionsEquiv X G l U (s + t) =
       rootsSheafSectionsEquiv X G l U s * rootsSheafSectionsEquiv X G l U t := by
   refine Subtype.ext (Units.ext ?_)
   simp only [Subgroup.coe_mul, Units.val_mul, coe_rootsSheafSectionsEquiv]
@@ -41,7 +45,7 @@ lemma rootsSheafSectionsEquiv_add (U : X.Etale)
 variable [NeZero l]
 
 -- Morphisms to `μ_{l,X}` from sections, read back as roots of unity.
-lemma homEquiv_sectionsEquivHom (U : X.Etale) (s : (sectionsFunctor X U).obj (rootsSheaf X G l)) :
+lemma homEquiv_sectionsEquivHom (U : X.Etale) (s : sec(X, U).obj (rootsSheaf X G l)) :
     homEquivRootsOfUnity X l ((Scheme.Etale.forget X).obj U)
       (rootsSheafSectionsEquivHom X G l U s) = rootsSheafSectionsEquiv X G l U s :=
   (homEquivRootsOfUnity X l _).apply_symm_apply _
@@ -63,7 +67,7 @@ lemma homEquivRootsOfUnity_mul (U : Over X) (f g : U ⟶ rootsOfUnityOver X l) :
     ← homEquivRootsOfUnity_comp, lift_fst, lift_snd]
 
 -- The bijection of sections with morphisms to `μ_{l,X}` is additive-to-multiplicative.
-lemma sectionsEquivHom_add (U : X.Etale) (s t : (sectionsFunctor X U).obj (rootsSheaf X G l)) :
+lemma sectionsEquivHom_add (U : X.Etale) (s t : sec(X, U).obj (rootsSheaf X G l)) :
     rootsSheafSectionsEquivHom X G l U (s + t) =
       rootsSheafSectionsEquivHom X G l U s * rootsSheafSectionsEquivHom X G l U t := by
   apply (homEquivRootsOfUnity X l _).injective
@@ -73,7 +77,7 @@ lemma sectionsEquivHom_add (U : X.Etale) (s t : (sectionsFunctor X U).obj (roots
 
 -- The bijection of sections with morphisms to `μ_{l,X}` is natural.
 lemma sectionsEquivHom_map {U V : X.Etale} (f : V ⟶ U)
-    (s : (sectionsFunctor X U).obj (rootsSheaf X G l)) :
+    (s : sec(X, U).obj (rootsSheaf X G l)) :
     rootsSheafSectionsEquivHom X G l V ((rootsSheaf X G l).obj.map f.op s) =
       (Scheme.Etale.forget X).map f ≫ rootsSheafSectionsEquivHom X G l U s := by
   apply (homEquivRootsOfUnity X l _).injective
@@ -81,7 +85,7 @@ lemma sectionsEquivHom_map {U V : X.Etale} (f : V ⟶ U)
   exact rootsSheafSectionsEquiv_map X G l f s
 
 /-- The sections of main's `μ_l` over `U`, as a group: the `X`-morphisms `U → μ_{l,X}`. -/
-def rootsSheafSectionsAddEquiv (U : X.Etale) : (sectionsFunctor X U).obj (rootsSheaf X G l) ≃+
+def rootsSheafSectionsAddEquiv (U : X.Etale) : sec(X, U).obj (rootsSheaf X G l) ≃+
     Additive ((Scheme.Etale.forget X).obj U ⟶ rootsOfUnityOver X l) where
   toEquiv := (rootsSheafSectionsEquivHom X G l U).trans Additive.ofMul
   map_add' s t := congrArg Additive.ofMul (sectionsEquivHom_add X G l U s t)
@@ -95,7 +99,7 @@ groups on `X_et`: sections over `U` are group-isomorphic to `U → μ_{l,X}`, na
 theorem kummerExactness_and_rootsSheaf_representedBy (hl : IsUnit (l : Γ(X, ⊤))) :
     KummerExactness X G l ∧
     IsFinite (rootsOfUnitySchemeHom X l) ∧ Etale (rootsOfUnitySchemeHom X l) ∧
-      ∀ {U V : X.Etale} (f : V ⟶ U) (s : (sectionsFunctor X U).obj (rootsSheaf X G l)),
+      ∀ {U V : X.Etale} (f : V ⟶ U) (s : sec(X, U).obj (rootsSheaf X G l)),
         rootsSheafSectionsAddEquiv X G l V ((rootsSheaf X G l).obj.map f.op s) = Additive.ofMul
           ((Scheme.Etale.forget X).map f ≫ Additive.toMul (rootsSheafSectionsAddEquiv X G l U s)) :=
   ⟨kummerExactness_of_isUnit X G hl, (isFinite_and_etale_rootsOfUnitySchemeHom X l hl).1,

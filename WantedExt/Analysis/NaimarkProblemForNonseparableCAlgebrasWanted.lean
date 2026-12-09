@@ -107,33 +107,28 @@ def statement : Prop :=
     IsAlgebraOfCompactOperators A
 
 /--
-Claimed not to hold (unrefereed): Target: every nonseparable (nonunital allowed) C*-algebra in universe u whose
-irreducible representations on Hilbert spaces of universe u are all equivalent is isomorphic to
-compact operators. Lean main gives, at any universes u,v,w, a unital simple infinite-dimensional
-C*-algebra with a faithful tracial state, unique irreducible representation up to unitary
-equivalence, and not *-isomorphic onto the compacts of any H; specializing u=v=w refutes the
-target once nonseparability is supplied, which follows from Rosenberg's classical theorem
-(separable algebras with this property are elementary) or directly from Tanaka's
-density-continuum example. Adequacy closes as source_faithful. An independent two-kernel replay
-receipt exists. Specializing universes u=v=w, the Lean theorem refutes the existing target: the
-algebra is unital and infinite-dimensional, so it is not K(H), and it is nonseparable by
-Rosenberg's theorem or by Tanaka's density 2^aleph0. Tanaka's independent ZFC construction
-corroborates. This records only the registered targets as reported, unrefereed. Retained
-companion definitions are not promoted to proved or wanted assertions; no external proof was
-replayed or imported by this migration. Source: OpenAI, 'A counterexample to Naimark's problem
-in ZFC' (Sept 24, 2026), family 297,
-https://raw.githubusercontent.com/openai/math/main/preprints/A-counterexample-to-Naimarks-problem-in-ZFC-September-24-2026/naimark-counterexample-zfc.pdf;
-cert-machine (Carlos Toledo), independent Comparator and two-kernel replay of Naimark, GitHub
-Actions run 38015544207,
-https://github.com/carlostoledo1891/cert-machine/blob/a8f92f8e74893ff9afd167fd55310ad5afbc4958/corpus/openai-math/kernel-runs/38015544207/Naimark.json;
-cert-machine (Carlos Toledo), independent Comparator and two-kernel replay of Naimark, GitHub
-Actions run 38050007619,
-https://github.com/carlostoledo1891/cert-machine/blob/910dddee72220b30c85da00fc414b6c987f8c954/corpus/openai-math/kernel-runs/38050007619/Naimark.json;
-R. Tanaka, A separably representable counterexample to Naimark's problem in ZFC,
-arXiv:2609.26930, https://arxiv.org/abs/2609.26930; OpenAI Aftermath wiki (relays T. Chow: N.
-Weaver thinks the written proof is okay),
-https://openai-aftermath.mathnt.net/index.php?title=Naimark%27s_problem. Moved from
-`OpenConjectures/Analysis/NaimarkProblemForNonseparableCAlgebras`.
+The negation of `statement`, as a statement: there is a non-separable, possibly non-unital
+C*-algebra `A` in universe `u` whose irreducible representations on Hilbert spaces in universe `u`
+are all unitarily equivalent (`AllIrreducibleRepresentationsEquivalent`), and which is not
+isomorphic to the compact operators on any Hilbert space in universe `u`
+(`IsAlgebraOfCompactOperators`).
+
+Akemann and Weaver (2004) construct, assuming the diamond principle, "which is known to be
+consistent with but not provable from the standard axioms of set theory", a C*-algebra that "has
+only one irreducible representation up to unitary equivalence but is not isomorphic to the algebra
+of compact operators on any Hilbert space" (abstract), and write: "Presumably, the existence of a
+counterexample to Naimark's problem is independent of ZFC, but we have not yet been able to show
+this" (introduction): C. Akemann and N. Weaver, *Consistency of a counterexample to Naimark's
+problem*, Proc. Natl. Acad. Sci. USA 101 (2004), no. 20, 7522–7525.
+
+OpenAI's preprint *A counterexample to Naimark's problem in ZFC* (OpenAI Math Release, 24 September
+2026), an unrefereed manuscript, writes in its abstract: "We construct in ZFC a unital
+infinite-dimensional simple complex C*-algebra with a faithful tracial state whose nonzero
+irreducible representations are all unitarily equivalent. This gives a negative answer to Naimark's
+problem without additional set-theoretic assumptions."
+Source: <https://github.com/openai/math/tree/231fff3d84657fd4e36282e32c099d048bbe6b68/preprints/A-counterexample-to-Naimarks-problem-in-ZFC-September-24-2026>.
+R. Tanaka, *A separably representable counterexample to Naimark's problem in ZFC*, arXiv:2609.26930
+(2026), is another unrefereed preprint.
 -/
 theorem_wanted statement_refuted : ¬ statement
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/ProductNilpotentMinimalConditionKourovka2Problem69Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "beb04be8447ca6b9cc1fea697029ce264d0f915153877428315c7d4ad72bdd57", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3d39409f99640db43faaa85156b52a7281fb7338a1a6126758ba48f4e0fc70b6"}
+  ]
+}

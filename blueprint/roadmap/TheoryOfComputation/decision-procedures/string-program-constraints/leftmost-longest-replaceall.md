@@ -16,14 +16,6 @@ For words $u, v$, the word $\mathrm{replaceAll}(u, e, v)$ is defined by inductio
 
 The arguments $u$, $e$ and $v$ are the *subject*, the *pattern* and the *replacement*. The semantics depends only on $L(e)$; in particular, which alternative of a union is tried first plays no role. For example, $\mathrm{replaceAll}(abab, ab, d) = dd$, $\mathrm{replaceAll}(baac, a^+, b) = bbc$, $\mathrm{replaceAll}(aaaa, \varepsilon, d) = dadadadad$ and $\mathrm{replaceAll}(baac, a^*, b) = bbbcb$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This is a definition. The leftmost condition says that no match starts earlier; the longest condition says that the chosen match cannot be extended to the right. When $\varepsilon \in L(e)$ the match always starts at the current position: the longest prefix in $L(e)$ (possibly empty) is replaced, the next letter, if any, is copied, and the procedure recurs on the rest; for instance $\mathrm{replaceAll}(a, a^*, b) = b$, while for $L(e) = \{\varepsilon\}$ the replacement is inserted around every letter. In $\mathrm{replaceAll}(baac, a^*, b)$ the empty match before $b$, the match $aa$ and the empty match at the end are each replaced. Implementations of regular expressions in programming languages differ from this semantics, for instance in how they order alternatives and in how they treat empty matches next to nonempty ones, so results about replaceAll are relative to this fixed semantics. A semantics for greedy and lazy operators and capturing groups is given by [prioritized streaming string transducers](prioritized-streaming-string-transducers.md).

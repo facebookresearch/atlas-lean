@@ -1,4 +1,4 @@
-# Sylow 2-subgroups of rational groups need not be rational (Kourovka 16.36)
+# Negation of Kourovka 16.36 on Sylow 2-subgroups of rational groups, as a statement
 
 There is a
 finite rational group with a Sylow $2$-subgroup that is not rational as a group in its own right.

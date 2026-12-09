@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/TwoDistantPolarized.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "26ec55b19b846fc6ebb0446f3431a162a377b643bbf1c4d68325e1e5dae4346b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "c1aa7d303d8a76792c3124a9f6f28066f70ce315ff69100ab5e2137942e6b9bb"}
+  ]
+}

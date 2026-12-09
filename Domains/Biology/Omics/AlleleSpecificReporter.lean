@@ -299,29 +299,27 @@ section Test
 
 variable {ι : Type*} [Fintype ι] (D : {D : Design ι // D.IsTested})
 
+/-- At a fixed tested SNP `D`, the law of the RNA counts under `p` is the law under some `q`
+with `P q.β₁` exactly when `P p.β₁`, as that law determines `β₁`. -/
+private theorem countLaw_mem_image_iff (P : ℝ → Prop) (p : Parameters) :
+    D.1.countLaw p ∈ D.1.countLaw '' {q : Parameters | P q.β₁} ↔ P p.β₁ := by
+  obtain ⟨i, hi⟩ := D.2.exists_alt
+  obtain ⟨j, hj⟩ := D.2.exists_ref
+  refine ⟨?forward, fun hp => Set.mem_image_of_mem D.1.countLaw hp⟩
+  rintro ⟨q, hq, h⟩
+  exact (congrArg P (D.1.β₁_eq_of_countLaw_eq hi hj h)).mp hq
+
 /-- **A law of the model satisfies `H₀` exactly when its allelic effect is `0`**, at a fixed
 tested SNP `D`, where both alleles are present (`Design.β₁_eq_of_countLaw_eq`). -/
 theorem countLaw_mem_allelicActivityTest_fst_iff (p : Parameters) :
-    D.1.countLaw p ∈ (allelicActivityTest D).1 ↔ p.β₁ = 0 := by
-  obtain ⟨i, hi⟩ := D.2.exists_alt
-  obtain ⟨j, hj⟩ := D.2.exists_ref
-  constructor
-  · rintro ⟨q, hq, h⟩
-    rw [← D.1.β₁_eq_of_countLaw_eq hi hj h]
-    exact hq
-  · exact fun hp => ⟨p, hp, rfl⟩
+    D.1.countLaw p ∈ (allelicActivityTest D).1 ↔ p.β₁ = 0 :=
+  countLaw_mem_image_iff D (· = 0) p
 
 /-- **A law of the model satisfies `H₁` exactly when its allelic effect is not `0`**, at a fixed
 tested SNP `D`, where both alleles are present (`Design.β₁_eq_of_countLaw_eq`). -/
 theorem countLaw_mem_allelicActivityTest_snd_iff (p : Parameters) :
-    D.1.countLaw p ∈ (allelicActivityTest D).2 ↔ p.β₁ ≠ 0 := by
-  obtain ⟨i, hi⟩ := D.2.exists_alt
-  obtain ⟨j, hj⟩ := D.2.exists_ref
-  constructor
-  · rintro ⟨q, hq, h⟩
-    rw [← D.1.β₁_eq_of_countLaw_eq hi hj h]
-    exact hq
-  · exact fun hp => ⟨p, hp, rfl⟩
+    D.1.countLaw p ∈ (allelicActivityTest D).2 ↔ p.β₁ ≠ 0 :=
+  countLaw_mem_image_iff D (· ≠ 0) p
 
 /-- **The two hypotheses are disjoint**: at a fixed tested SNP `D`, no law of the RNA counts is
 allowed by both. -/
