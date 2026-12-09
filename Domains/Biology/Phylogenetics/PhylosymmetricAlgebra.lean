@@ -68,7 +68,11 @@ through their off-diagonal entries (`Matrix.eq_of_offDiag_of_mulVec_one`).
 ## References
 
 * M. Hendriksen and J. A. Shore, *Phylosymmetric algebras: mathematical properties of a new tool
-  in phylogenetics*, arXiv:2009.11599v1 (2020), Sections 2–5.
+  in phylogenetics*, Bulletin of Mathematical Biology 82 (2020), 151,
+  https://doi.org/10.1007/s11538-020-00832-w; not read for this pull request.
+* M. Hendriksen and J. A. Shore, *Phylosymmetric algebras: mathematical properties of a new tool
+  in phylogenetics*, arXiv:2009.11599v1 (2020), Sections 2–5: the version read, whose numbering
+  the locators of this module follow.
 -/
 
 @[expose] public section
@@ -89,8 +93,9 @@ most recent common ancestor `mrca(x, y)` of two states `x` and `y`, represented 
 the intersection of all the clusters of `H` that contain both `x` and `y`.
 
 Source: introduced here, for the most recent common ancestor in M. Hendriksen and J. A. Shore,
-"Phylosymmetric algebras: mathematical properties of a new tool in phylogenetics",
-arXiv:2009.11599v1 (2020), Section 2, where it is taken in a rooted tree. -/
+"Phylosymmetric algebras: mathematical properties of a new tool in phylogenetics", Bulletin of
+Mathematical Biology 82 (2020), 151, https://doi.org/10.1007/s11538-020-00832-w; numbering of
+arXiv:2009.11599v1 (2020) (the version read), Section 2, where it is taken in a rooted tree. -/
 def mrca (H : Finset (Finset X)) (x y : X) : Finset X :=
   univ.filter fun z => ∀ C ∈ H, x ∈ C → y ∈ C → z ∈ C
 
@@ -256,7 +261,9 @@ are the states `X`, with a rate `ω(u)` at each vertex `u`, given as a function 
 when `x ≠ y` and the rate at the most recent common ancestor of `x` and `y` is `α`.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
-tool in phylogenetics", arXiv:2009.11599v1 (2020), Section 3, Definition 5. -/
+tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
+https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read), Section 3, Definition 5. -/
 def rateGraph (H : Finset (Finset X)) (ω : Finset X → ℝ) (α : ℝ) : SimpleGraph X where
   Adj x y := x ≠ y ∧ ω (mrca H x y) = α
   symm := ⟨fun x y h => ⟨h.1.symm, by rw [mrca_comm]; exact h.2⟩⟩
@@ -272,8 +279,10 @@ whose leaves are the states `X`, with rates `ω` at its vertices. For a real num
 adjacency matrix and `D` the diagonal matrix of the degrees.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
-tool in phylogenetics", arXiv:2009.11599v1 (2020), Section 2 (the rate matrix `Q_α`) and Section 3,
-Definition 6 and Theorem 2 (`Q_α = -L(G_α)`). -/
+tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
+https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read), Section 2 (the rate matrix `Q_α`) and Section 3, Definition 6 and Theorem 2
+(`Q_α = -L(G_α)`). -/
 noncomputable def rateMatrix (H : Finset (Finset X)) (ω : Finset X → ℝ) (α : ℝ) : Matrix X X ℝ :=
   -(rateGraph H ω α).lapMatrix ℝ
 
@@ -287,9 +296,11 @@ has entry `Q_{xy} = ω(mrca(x, y))`, the rate at the most recent common ancestor
 states `x ≠ y`, and each diagonal entry is minus the sum of the other entries of its row.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
-tool in phylogenetics", arXiv:2009.11599v1 (2020): the rate of change between two states is the rate
-at their most recent common ancestor (Abstract and Section 1), and the diagonal entries are chosen
-to give zero row sums (Section 2, Example 1). -/
+tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
+https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read): the rate of change between two states is the rate at their most recent common ancestor
+(Abstract and Section 1), and the diagonal entries are chosen to give zero row sums (Section 2,
+Example 1). -/
 noncomputable def modelRateMatrix (H : Finset (Finset X)) (ω : Finset X → ℝ) : Matrix X X ℝ :=
   fun x y => if x = y then -∑ z ∈ univ.erase x, ω (mrca H x z) else ω (mrca H x y)
 
@@ -299,8 +310,10 @@ leaves are the states `X`, with rates `ω` at its vertices. Its phylosymmetric a
 vertices.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
-tool in phylogenetics", arXiv:2009.11599v1 (2020), Section 4, Definition 7, and Section 5,
-Definition 10, which writes the matrix set of a tree as the real span of its rate matrices. -/
+tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
+https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read), Section 4, Definition 7, and Section 5, Definition 10, which writes the matrix set of a tree
+as the real span of its rate matrices. -/
 noncomputable def phylosymmetricAlgebra (H : Finset (Finset X)) (ω : Finset X → ℝ) :
     Submodule ℝ (Matrix X X ℝ) :=
   Submodule.span ℝ (rateMatrix H ω '' (rates H ω : Set ℝ))
@@ -532,8 +545,9 @@ different children of `u`: `G_α` is the complete multipartite graph on the leav
 one part per child of `u`, plus isolated vertices.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
-tool in phylogenetics", arXiv:2009.11599v1 (2020), Section 3, proof of Theorem 1 and the remark
-after Definition 5. -/
+tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
+https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read), Section 3, proof of Theorem 1 and the remark after Definition 5. -/
 theorem rateGraph_isCompleteMultipartite (hH : IsHierarchy univ H)
     (hω : Set.InjOn ω ↑(internalNodes H)) {C : Finset X} (hC : C ∈ internalNodes H) :
     (∀ x ∈ C, ∃! E, E ∈ children H C ∧ x ∈ E) ∧
@@ -565,7 +579,9 @@ has `|E|` leaves and the subtree `T^α` at `u` has `|C|` leaves, then
 `Q_α Q_β = (|T^α_β| - |T^α|) Q_β = Q_β Q_α`.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
-tool in phylogenetics", arXiv:2009.11599v1 (2020), Section 4, Definition 9 and Theorem 6. -/
+tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
+https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read), Section 4, Definition 9 and Theorem 6. -/
 theorem rateMatrix_mul_of_subset_child (hH : IsHierarchy univ H)
     (hω : Set.InjOn ω ↑(internalNodes H)) {C D E : Finset X} (hC : C ∈ internalNodes H)
     (hD : D ∈ internalNodes H) (hE : E ∈ children H C) (hDE : D ⊆ E) :
@@ -593,7 +609,9 @@ non-leaf vertex, and let `u` and `v` be non-leaf vertices with rates `α` and `�
 and `v` is a descendant of the other, then `Q_α Q_β = 0`.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
-tool in phylogenetics", arXiv:2009.11599v1 (2020), Section 4, Definition 8 and Theorem 7. -/
+tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
+https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read), Section 4, Definition 8 and Theorem 7. -/
 theorem rateMatrix_mul_of_incomparable (hH : IsHierarchy univ H)
     (hω : Set.InjOn ω ↑(internalNodes H)) {C D : Finset X} (hC : C ∈ internalNodes H)
     (hD : D ∈ internalNodes H) (hCD : ¬ C ⊆ D) (hDC : ¬ D ⊆ C) :
@@ -629,7 +647,9 @@ different parts of `G_α`, that is in different children of `u`; and `(Q_α²)_{
 lie in the same part, the same child of `u`.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
-tool in phylogenetics", arXiv:2009.11599v1 (2020), Section 4, Theorem 5. -/
+tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
+https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read), Section 4, Theorem 5. -/
 theorem rateMatrix_mul_self_apply (hH : IsHierarchy univ H) (hω : Set.InjOn ω ↑(internalNodes H))
     {C : Finset X} (hC : C ∈ internalNodes H) :
     (∀ i, (rateMatrix H ω (ω C) * rateMatrix H ω (ω C)) i i =
@@ -770,8 +790,9 @@ Source's version: stated there for binary trees; the results it rests on, Theore
 stated for every tree, and so is this one.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
-tool in phylogenetics", arXiv:2009.11599v1 (2020), Section 4, Theorem 8 and its proof, with Lemma 1
-of Section 2. -/
+tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
+https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read), Section 4, Theorem 8 and its proof, with Lemma 1 of Section 2. -/
 theorem mul_mem_phylosymmetricAlgebra (hH : IsHierarchy univ H)
     (hω : Set.InjOn ω ↑(internalNodes H)) {A B : Matrix X X ℝ} (hA : A ∈ phylosymmetricAlgebra H ω)
     (hB : B ∈ phylosymmetricAlgebra H ω) :
@@ -805,8 +826,9 @@ rate matrix `Q` of the model is `Q = ∑_α α Q_α`, the sum over the rates `α
 vertices.
 
 Source: derived here, for the model and the rate matrices `Q_α` of M. Hendriksen and J. A. Shore,
-"Phylosymmetric algebras: mathematical properties of a new tool in phylogenetics",
-arXiv:2009.11599v1 (2020), Section 1 and Section 2. -/
+"Phylosymmetric algebras: mathematical properties of a new tool in phylogenetics", Bulletin of
+Mathematical Biology 82 (2020), 151, https://doi.org/10.1007/s11538-020-00832-w; numbering of
+arXiv:2009.11599v1 (2020) (the version read), Section 1 and Section 2. -/
 theorem modelRateMatrix_eq_sum (hH : IsHierarchy univ H) :
     modelRateMatrix H ω = ∑ α ∈ rates H ω, α • rateMatrix H ω α := by
   refine eq_of_offDiag_of_mulVec_one modelRateMatrix_mulVec_one ?_ fun x y hxy => ?_
@@ -844,9 +866,10 @@ let `Q` be the rate matrix of the model. Then for every real number `t`, the tra
 `e^{tQ}` lies in `I + 𝒬_𝒯`: `e^{tQ} - I` belongs to the phylosymmetric algebra `𝒬_𝒯`.
 
 Source: derived here, for the statement in M. Hendriksen and J. A. Shore, "Phylosymmetric algebras:
-mathematical properties of a new tool in phylogenetics", arXiv:2009.11599v1 (2020), Section 1,
-attributed there to J. A. Shore (2015), that the transition matrices of a rate matrix set that forms
-a matrix algebra `𝒬` are of the form `I + Q` with `Q ∈ 𝒬`. -/
+mathematical properties of a new tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020),
+151, https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read), Section 1, attributed there to J. A. Shore (2015), that the transition matrices of a rate
+matrix set that forms a matrix algebra `𝒬` are of the form `I + Q` with `Q ∈ 𝒬`. -/
 theorem exp_smul_modelRateMatrix_sub_one_mem (hH : IsHierarchy univ H)
     (hω : Set.InjOn ω ↑(internalNodes H)) (t : ℝ) :
     NormedSpace.exp (t • modelRateMatrix H ω) - 1 ∈ phylosymmetricAlgebra H ω := by
@@ -877,10 +900,11 @@ vertices, where the mrca graph of a non-leaf vertex `u` is the graph on `X` with
 exactly when `x ≠ y` and `u` is the most recent common ancestor of `x` and `y`.
 
 Source: introduced here, for the tree-induced graph sets of M. Hendriksen and J. A. Shore,
-"Phylosymmetric algebras: mathematical properties of a new tool in phylogenetics",
-arXiv:2009.11599v1 (2020), Section 3, which are defined there by properties of their graphs
-(Definition 4), the set of mrca graphs of a tree being the tree-induced graph set of that tree
-(Theorem 1 and the remark after Definition 5). -/
+"Phylosymmetric algebras: mathematical properties of a new tool in phylogenetics", Bulletin of
+Mathematical Biology 82 (2020), 151, https://doi.org/10.1007/s11538-020-00832-w; numbering of
+arXiv:2009.11599v1 (2020) (the version read), Section 3, which are defined there by properties of
+their graphs (Definition 4), the set of mrca graphs of a tree being the tree-induced graph set of
+that tree (Theorem 1 and the remark after Definition 5). -/
 def treeInducedGraphSet (H : Finset (Finset X)) : Set (SimpleGraph X) :=
   vertexGraph H '' ↑(internalNodes H)
 
@@ -928,7 +952,9 @@ Source's version: there the bijection is onto the tree-induced graph sets define
 properties (Definition 4); here it is onto the tree-induced graph sets of hierarchies.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
-tool in phylogenetics", arXiv:2009.11599v1 (2020), Section 3, Theorem 1 and its proof. -/
+tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
+https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read), Section 3, Theorem 1 and its proof. -/
 theorem treeInducedGraphSet_bijOn :
     Set.BijOn treeInducedGraphSet {H : Finset (Finset X) | IsHierarchy univ H}
       {S | ∃ H : Finset (Finset X), IsHierarchy univ H ∧ treeInducedGraphSet H = S} := by
@@ -1475,8 +1501,9 @@ Source's version: stated there for interior vertices; here `u` and `v` may be an
 vertices, the root included.
 
 Source: M. Hendriksen and J. A. Shore, "Phylosymmetric algebras: mathematical properties of a new
-tool in phylogenetics", arXiv:2009.11599v1 (2020), Section 5, Definition 10 and Theorems 9, 10 and
-11. -/
+tool in phylogenetics", Bulletin of Mathematical Biology 82 (2020), 151,
+https://doi.org/10.1007/s11538-020-00832-w; numbering of arXiv:2009.11599v1 (2020) (the version
+read), Section 5, Definition 10 and Theorems 9, 10 and 11. -/
 theorem mul_mem_phylosymmetricAlgebra_update_iff (hH : IsHierarchy univ H) {ω : Finset X → ℝ}
     (hω : Set.InjOn ω ↑(internalNodes H)) {u v : Finset X} (hu : u ∈ internalNodes H)
     (hv : v ∈ internalNodes H) (huv : u ≠ v) :
