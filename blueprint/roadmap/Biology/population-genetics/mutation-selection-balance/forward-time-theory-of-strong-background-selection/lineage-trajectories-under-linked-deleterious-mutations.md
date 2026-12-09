@@ -36,7 +36,7 @@ Substituting $n_{k+j} = A(t)\, \mu(t)^j / j!$ and using $\lambda s = U_d$, the $
 
 ## Depends on
 
-- [Poisson equilibrium of multiplicative mutation–selection balance](../multilocus-multiplicative-mutation-selection-poi.md)
+- [Poisson equilibrium of multiplicative mutation–selection balance in an asexual population](../poisson-equilibrium-of-asexual-mutation-selection-balance.md)
 
 ## Sources
 

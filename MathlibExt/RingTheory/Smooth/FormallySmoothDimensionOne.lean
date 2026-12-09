@@ -17,7 +17,7 @@ localizationAtPrime_of_krullDimLE_one.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -308,9 +308,10 @@ private theorem relDim_eq_one {k R : Type*} [Field k] [CommRing R] [IsDomain R] 
 
 end L1BE1
 
-/-- Let `k` be a field and `R` a domain that is a finitely presented, formally smooth `k`-algebra
-of Krull dimension at most one. If `𝔫` is a nonzero maximal ideal of `R` such that `k → R ⧸ 𝔫` is
-surjective, then the localization of `R` at `𝔫` is a discrete valuation ring. -/
+/-- **DVRs at nonzero rational maximal ideals of smooth domains of dimension ≤ 1 over a field.** Let
+$k$ be a field and $R$ a domain that is a finitely presented, formally smooth $k$-algebra of Krull
+dimension at most one. If $\mathfrak{n}$ is a nonzero maximal ideal of $R$ such that
+$k \to R/\mathfrak{n}$ is surjective, then $R_{\mathfrak{n}}$ is a discrete valuation ring. -/
 theorem Algebra.FormallySmooth.isDiscreteValuationRing_localizationAtPrime_of_krullDimLE_one
     {k : Type*} [Field k] {R : Type*} [CommRing R] [IsDomain R] [Algebra k R]
     [Algebra.FormallySmooth k R] [Algebra.FinitePresentation k R] (hdim : Ring.KrullDimLE 1 R)
