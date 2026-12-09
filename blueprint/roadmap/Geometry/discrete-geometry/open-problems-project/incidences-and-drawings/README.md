@@ -42,5 +42,5 @@
 - TOPP 75: [A crossing-family lower bound from convex point sets](convex-crossing-family-lower-bound.md)
 - TOPP 75: [A crossing family saves classes in a plane-tree partition](plane-tree-partition-from-crossing-family.md)
 - TOPP 75: [A sublinear saving in plane partitions of complete geometric graphs](sublinear-saving-for-plane-edge-partitions.md)
-- TOPP 75: [Dense point sets admit a fixed-proportion saving in plane partitions](plane-edge-partitions-for-dense-point-sets.md)
+- TOPP 75: [Plane partitions for dense point sets](plane-partitions-for-dense-point-sets/README.md)
 - TOPP 75: [The worst-case number of plane classes in a complete geometric graph](worst-case-plane-edge-partition-number.md)
