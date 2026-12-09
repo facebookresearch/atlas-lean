@@ -27,12 +27,12 @@ Thus $\{ x : A x \le \lfloor b \rfloor \} \subseteq P'$.
 ## Depends on
 
 - [Chvátal–Gomory elementary closure and rank](chvatal-gomory-elementary-closure.md)
-- [Totally dual integral system](../../../Geometry/convex-geometry/total-dual-integrality/is-tdi.md)
+- [Totally dual integral system](../../../Geometry/convex-geometry/linear-and-integer-optimization/total-dual-integrality/is-tdi.md)
 
 ## Proof depends on
 
 - [Hilbert bases and the Giles–Pulleyblank TDI theorem](hilbert-basis-and-giles-pulleyblank-tdi-theorem.md)
-- [Correctness of branch and bound and validity of Chvátal–Gomory cuts](../../../Geometry/convex-geometry/integer-programming/branch-and-bound-and-chvatal-gomory-cuts.md)
+- [Correctness of branch and bound and validity of Chvátal–Gomory cuts](../../../Geometry/convex-geometry/linear-and-integer-optimization/integer-programming/branch-and-bound-and-chvatal-gomory-cuts.md)
 - [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources

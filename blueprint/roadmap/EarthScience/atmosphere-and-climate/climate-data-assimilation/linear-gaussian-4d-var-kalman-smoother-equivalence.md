@@ -19,6 +19,7 @@ Analogously, adding independent Gaussian model noise $\xi_k \sim \mathcal{N}(0, 
 ## Depends on
 
 - [Strong-constraint four-dimensional variational (4D-Var) objective](strong-constraint-4d-var-objective.md)
+- [Weak-constraint four-dimensional variational (4D-Var) cost functional](weak-constraint-four-dvar-cost.md)
 - [Adjoint gradient formula for strong-constraint 4D-Var](adjoint-gradient-for-4d-var.md)
 - [Three-dimensional variational analysis](../../../Probability/statistical-estimation/data-assimilation/three-dimensional-variational-analysis.md)
 - [The Kalman filter gives the conditional law given the whole observation history](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/kalman-filter-is-the-full-history-posterior.md)
