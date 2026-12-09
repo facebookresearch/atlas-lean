@@ -1,6 +1,6 @@
 # Mooney–Rivlin incompressible hyperelastic strain-energy function
 
-The Mooney–Rivlin model is a two-parameter isotropic, incompressible hyperelastic constitutive law linear in the first two principal invariants $I_1, I_2$ of the Cauchy–Green deformation tensor, generalizing the Neo-Hookean solid to finite shear and large-strain soft tissues.
+The Mooney–Rivlin model is a two-parameter isotropic, incompressible hyperelastic constitutive law linear in the first two principal invariants $I_1, I_2$ of the Cauchy–Green deformation tensor, generalizing the Neo-Hookean solid.
 
 **Definition.** Let $\mathbf{F} \in \mathrm{SL}_3(\mathbb{R})$ be an isochoric deformation gradient ($\det\mathbf{F} = 1$), with right Cauchy–Green tensor $\mathbf{C} = \mathbf{F}^{\mathsf{T}}\mathbf{F}$, left Cauchy–Green tensor $\mathbf{B} = \mathbf{F}\mathbf{F}^{\mathsf{T}}$, and principal invariants $I_1 = \operatorname{tr}\mathbf{B} = \operatorname{tr}\mathbf{C}$ and $I_2 = \frac{1}{2}\bigl((\operatorname{tr}\mathbf{B})^2 - \operatorname{tr}(\mathbf{B}^2)\bigr) = \operatorname{tr}(\mathbf{B}^{-1})$. Fix constant material parameters $C_1 > 0$ and $C_2 \ge 0$ (giving small-strain shear modulus $\mu = 2(C_1 + C_2) > 0$).
 

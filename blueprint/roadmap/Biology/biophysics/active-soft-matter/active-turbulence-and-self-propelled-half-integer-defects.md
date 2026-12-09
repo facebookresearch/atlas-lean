@@ -2,7 +2,7 @@
 
 In two-dimensional active nematics, polar asymmetry of a $+1/2$ comet disclination converts active stress $\nabla\cdot(-\zeta\mathbf{Q})$ into a nonzero self-propulsion velocity $v_{+1/2} \propto \zeta R / \eta$, whereas threefold symmetry leaves $-1/2$ defects immobile, driving defect-pair unbinding and chaotic active turbulence.
 
-**Theorem (Giomi–Bowick–Ma–Marchetti).** Consider a two-dimensional incompressible active nematic with Stokes viscosity $\eta > 0$, Frank rigidity $K > 0$, activity $\zeta \neq 0$, and an isolated topological disclination of winding number $m \in \{+1/2, -1/2\}$ centered at the origin with asymptotic director angle $\theta(\varphi) = m\varphi + \theta_0$.
+**Theorem (Giomi–Bowick–Ma–Marchetti 2013; Doostmohammadi–Ignés-Mullol–Yeomans–Sagués 2018).** Consider a two-dimensional incompressible active nematic with Stokes viscosity $\eta > 0$, Frank rigidity $K > 0$, activity $\zeta \neq 0$, and an isolated topological disclination of winding number $m \in \{+1/2, -1/2\}$ centered at the origin with asymptotic director angle $\theta(\varphi) = m\varphi + \theta_0$.
 
 **1. (Asymmetric defect self-propulsion.)** Computing the active force density $\mathbf{f}^{\mathrm{act}} = -\zeta \nabla\cdot\mathbf{Q}$ around the defect core and solving the two-dimensional Stokes equation in a disk of radius $R$ (or with substrate friction $\Gamma > 0$ introducing screening length $\ell_{\mathrm{scr}} = \sqrt{\eta/\Gamma}$) yields a strictly nonzero core advection velocity for a $+1/2$ comet defect oriented along its symmetry axis $\hat{\mathbf{e}}$,
 
@@ -30,7 +30,7 @@ Expand this frontier active-defect umbrella into precise analytical sub-pages:
 
 1. **Active force density of $\pm 1/2$ disclinations:** Evaluate $\mathbf{f}^{\mathrm{act}} = -\zeta\nabla\cdot(\mathbf{n}\otimes\mathbf{n} - \frac{1}{2}\mathbf{I})$ explicitly in polar coordinates $(r, \varphi)$ for $\theta = \pm\frac{1}{2}\varphi$ and prove angular cancellation for $m = -1/2$ versus nonvanishing dipole force for $m = +1/2$.
 2. **Screened 2D Stokes flow around a $+1/2$ defect:** Solve $(\eta \Delta - \Gamma)\mathbf{v} - \nabla p + \mathbf{f}^{\mathrm{act}} = \mathbf{0}$, $\nabla\cdot\mathbf{v} = 0$ explicitly via Bessel functions to derive the exact propulsion speed $v_{+1/2}(\zeta, \eta, \Gamma)$.
-3. **Unbinding threshold of a $\pm 1/2$ pair:** Compare the elastic Coulomb attraction $\sim \pi K / (2 d)$ against active separation propulsion to establish the critical unbinding separation $d_c \propto \ell_a$.
+3. **Unbinding threshold of a $\pm 1/2$ pair:** Compare the elastic attraction between the two defects with the active self-propulsion of the $+1/2$ defect to find the separation above which the pair unbinds.
 
 ## Sources
 

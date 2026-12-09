@@ -16,7 +16,7 @@ $$
 \zeta_c = \frac{\pi^2 K \bigl(4\eta + \gamma_1(\lambda - 1)^2\bigr)}{2 L^2 \gamma_1 (\lambda - 1)},
 $$
 
-which agrees identically with setting $\sigma(\pi/L, \pi/2) = 0$ in the Simha–Ramaswamy dispersion relation and scales as $L^{-2}$: for $\lambda > 1$, extensile activity $\zeta > \zeta_c > 0$ drives spontaneous shear flow; for $\lambda < 1$, contractile activity $\zeta < \zeta_c < 0$ drives spontaneous shear flow.
+which scales as $L^{-2}$: for $\lambda > 1$, extensile activity $\zeta > \zeta_c > 0$ drives spontaneous shear flow; for $\lambda < 1$, contractile activity $\zeta < \zeta_c < 0$ drives spontaneous shear flow.
 
 ## Depends on
 

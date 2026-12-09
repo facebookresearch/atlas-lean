@@ -25,10 +25,9 @@ closed by local ODEs for $(w, \gamma)$ driven by $(v, w, \gamma)$, Robin mechani
 ## Depends on
 
 - [Holzapfel–Ogden orthotropic strain-energy function for passive myocardium](holzapfel-ogden-orthotropic-myocardial-strain-energy.md)
-- [Polyconvexity of Mooney–Rivlin and convexity versus non-polyconvexity of the Holzapfel–Ogden shear coupling](convexity-and-polyconvexity-of-mooney-rivlin-and-holzapfel-ogden-energies.md)
+- [Polyconvexity of Mooney–Rivlin and convexity of the Holzapfel–Ogden energy](convexity-and-polyconvexity-of-mooney-rivlin-and-holzapfel-ogden-energies.md)
 - [Active-stress excitation–contraction coupling in continuum muscle mechanics](active-stress-excitation-contraction-coupling.md)
-- [Mechanical power balance and Clausius–Duhem dissipation for active-stress myocardium](clausius-duhem-dissipation-for-active-stress-myocardium.md)
-- [Isochoric systolic wall thickening of a thick-walled cylindrical ventricular shell](isochoric-myocardial-wall-thickening-kinematics.md)
+- [Isochoric wall-thickness kinematics of a thick-walled cylindrical ventricular shell](isochoric-myocardial-wall-thickening-kinematics.md)
 - [Orthotropic active strain with sheetlet thickening](../../physiology/muscle/mathematical-biomechanics/active-contraction/orthotropic-active-strain-with-sheetlet-thickening.md)
 
 ## Proof depends on

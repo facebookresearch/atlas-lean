@@ -1,6 +1,6 @@
-# Isochoric systolic wall thickening of a thick-walled cylindrical ventricular shell
+# Isochoric wall-thickness kinematics of a thick-walled cylindrical ventricular shell
 
-Volume conservation of an incompressible thick-walled cylindrical ventricular shell fixes its deformed wall thickness to $h(r_i, \lambda_z) = \sqrt{r_i^2 + (R_o^2 - R_i^2)/\lambda_z} - r_i$, which is strictly decreasing in both endocardial radius $r_i$ and axial stretch $\lambda_z$, forcing systolic wall thickening under contraction.
+Volume conservation of an incompressible thick-walled cylindrical ventricular shell fixes its deformed wall thickness to $h(r_i, \lambda_z) = \sqrt{r_i^2 + (R_o^2 - R_i^2)/\lambda_z} - r_i$.
 
 **Theorem.** Consider an incompressible thick-walled circular cylindrical myocardial shell with reference inner (endocardial) radius $R_i > 0$, reference outer (epicardial) radius $R_o > R_i$, reference wall thickness $H = R_o - R_i > 0$, reference length $L_0 > 0$, and constant wall cross-sectional area parameter $A_0 = R_o^2 - R_i^2 > 0$ (constant wall volume $V_w = \pi A_0 L_0 > 0$). Under an axisymmetric isochoric deformation with longitudinal stretch $\lambda_z = L / L_0 > 0$ and deformed endocardial radius $r_i > 0$:
 
@@ -9,14 +9,6 @@ Volume conservation of an incompressible thick-walled cylindrical ventricular sh
 $$
 h(r_i, \lambda_z) = \sqrt{r_i^2 + \frac{R_o^2 - R_i^2}{\lambda_z}} - r_i > 0.
 $$
-
-**2. (Strict systolic wall thickening.)** For all $r_i > 0$ and $\lambda_z > 0$, both partial derivatives are strictly negative:
-
-$$
-\frac{\partial h}{\partial \lambda_z} = -\frac{A_0}{2 \lambda_z^2 \sqrt{r_i^2 + A_0/\lambda_z}} < 0, \qquad \frac{\partial h}{\partial r_i} = \frac{r_i}{\sqrt{r_i^2 + A_0/\lambda_z}} - 1 < 0.
-$$
-
-Consequently, any systolic contraction combining endocardial inward motion ($0 < r_i \le R_i$) and longitudinal shortening ($0 < \lambda_z \le 1$), with at least one inequality strict, strictly thickens the ventricular wall ($h > H$).
 
 ## Depends on
 

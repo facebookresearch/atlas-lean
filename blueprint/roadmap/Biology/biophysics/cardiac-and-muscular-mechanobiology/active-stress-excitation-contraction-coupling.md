@@ -1,6 +1,6 @@
 # Active-stress excitation–contraction coupling in continuum muscle mechanics
 
-The active-stress formulation models electromechanical contraction in cardiac and skeletal muscle by adding a fiber-directed active Piola–Kirchhoff stress driven by intracellular calcium concentration, fiber stretch, and shortening rate to the passive hyperelastic stress.
+The active-stress formulation models electromechanical contraction in cardiac muscle by adding a fiber-directed active Piola–Kirchhoff stress driven by intracellular calcium concentration, fiber stretch, and shortening rate to the passive hyperelastic stress.
 
 **Definition.** Let $\mathbf{F} \in \mathbb{M}^3_+$ ($\det\mathbf{F} = J > 0$) be the deformation gradient of a fibrous muscular continuum with unit reference fiber field $\mathbf{f}_0$ ($|\mathbf{f}_0| = 1$), deformed fiber vector $\mathbf{F}\mathbf{f}_0$, fiber stretch $\lambda_f = |\mathbf{F}\mathbf{f}_0| > 0$, and deformed unit fiber direction $\mathbf{f} = \mathbf{F}\mathbf{f}_0 / \lambda_f$. Let $\Psi_{\mathrm{pas}}(\mathbf{F})$ be a differentiable passive hyperelastic strain energy (with passive first Piola–Kirchhoff stress $\mathbf{P}_{\mathrm{pas}} = \partial_{\mathbf{F}}\Psi_{\mathrm{pas}} - p J \mathbf{F}^{-\mathsf{T}}$ in the incompressible case $J = 1$).
 
