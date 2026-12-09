@@ -8,11 +8,9 @@ $$
 
 Here $n,\ell,r \in \mathbb{N}$, $\varepsilon \in \mathbb{R}$, and $\operatorname{codim} W = n-\dim W$. The conditional probability is represented by the real ratio $|S \cap \mathrm{Gr}(n,\ell)[Q,W]|/|\mathrm{Gr}(n,\ell)[Q,W]|$, with value zero when the vertex interval is empty.
 
-## Expansion
+## Remarks
 
-Statement prerequisites:
-
-- [Grassmann graph over $\mathbb{F}_2$](../../../GraphTheory/algebraic-graph-theory/part-01/grassmann-graphs/gr.md)
+The source's claims beyond the statement above. “The Grassmann graph ${\sf Gr}_{\sf global}$ contains induced subgraphs ${\sf Gr}_{\sf local}$ that are themselves isomorphic to Grassmann graphs of lower orders.” — Khot, Minzer and Safra, *Annals of Mathematics* 198 (2023), abstract.
 
 ## Sources
 
