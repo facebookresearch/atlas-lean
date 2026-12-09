@@ -26,21 +26,17 @@ noncomputable def upstreamIntensity (m ζ : ℝ) : MeasureTheory.Measure ℝ :=
     ENNReal.ofReal (m * ζ * z ^ (-ζ - 1))
 
 noncomputable def frechetCDF (θ ζ : ℝ) : ℝ → ℝ :=
-  fun q => Real.exp (-θ * q ^ (-ζ))
+  fun q => if 0 < q then Real.exp (-θ * q ^ (-ζ)) else 0
 
 noncomputable def SolvesFixedPoint (α m ζ : ℝ) (F : ℝ → ℝ) : Prop :=
   ∀ q > 0, F q = Real.exp (-∫ z in Set.Ioi 0, (1 - F ((q / z) ^ (1 / α)))
     ∂(upstreamIntensity m ζ))
 
 /-- **Which Fréchet distributions solve the efficiencies fixed-point equation.**
-Let `0 < α < 1`, `m > 0` and `ζ > 0`. Let `ν = upstreamIntensity m ζ` be the
-upstream-technique intensity measure on `(0, ∞)`: Lebesgue measure restricted to
-`(0, ∞)` weighted by the density `m * ζ * z ^ (-ζ - 1)`, as in the source proof
-(so `ν ((z, ∞)) = m * z ^ (-ζ)` for every `z > 0`). For `θ > 0`, the Fréchet
-distribution function `F_θ = frechetCDF θ ζ` with `F_θ q = exp (-θ * q ^ (-ζ))`
-satisfies the fixed-point equation `SolvesFixedPoint α m ζ F`, that is
-`F q = exp (-∫ z in (0, ∞), (1 - F ((q / z) ^ (1 / α))) ∂ν)` for all `q > 0`,
-if and only if `θ = (m * Real.Gamma (1 - α)) ^ ((1 - α)⁻¹)`.
+Let $0<\alpha<1$ and $m,\zeta,\theta>0$. On $(0,\infty)$ let $\nu$ have density
+$m\zeta z^{-\zeta-1}$ with respect to Lebesgue measure. Let $F(q)=\exp(-\theta q^{-\zeta})$ for
+$q>0$ and $F(q)=0$ otherwise. Then $F(q)=\exp(-\int_{(0,\infty)}[1-F((q/z)^{1/\alpha})]\,\nu(dz))$
+for every $q>0$ if and only if $\theta=(m\Gamma(1-\alpha))^{1/(1-\alpha)}$.
 
 Source: E. Oberfield, "A theory of input–output architecture", Econometrica
 86(2):559–589, 2018, https://doi.org/10.3982/ECTA10731: Section 3, Assumption 2 and
