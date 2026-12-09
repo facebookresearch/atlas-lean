@@ -34,8 +34,9 @@ Source: AimPL: Graph Ramsey Theory, Problem 1.12 [Maria Chudnovsky], http://aimp
 (the UnsolvedMath extraction of the workshop's Overleaf list,
 https://www.overleaf.com/read/mnvcscjjysvg, has the same question and the remark that, by
 Berger–Choromanski–Chudnovsky, `T*` is the smallest tournament for which the conclusion is not
-known). UnsolvedMath record UM-20000930 (`AIM-COMBINATORICS-0055`), dataset ulamai/UnsolvedMath
-v1.8.0.
+known). UnsolvedMath record UM-20000930 (`AIM-COMBINATORICS-0055`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Vertices `1, …, 6` of `T*` are relabelled `0, …, 5`. Tournaments on `Fin n` and transitive vertex
 sets are `IsTournament` and `IsTransitiveOn` of the Erdős Problem 1216 module. "Containing `T*` as a

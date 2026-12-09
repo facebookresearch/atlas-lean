@@ -1,4 +1,4 @@
-# The one-relator group of Kourovka Problem 18.86 is linear
+# Linearity of the one-relator group of Kourovka Problem 18.86, as a statement
 
 Let $G$ be the group with generators
 $a, b$ and the single defining relation $[[a, b], b] = 1$, where $[x, y] = x^{-1} y^{-1} x y$. Then

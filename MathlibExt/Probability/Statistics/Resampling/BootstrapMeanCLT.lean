@@ -67,10 +67,10 @@ theorem empiricalLaw_eq (x : ℕ → α) (n : ℕ) :
     empiricalLaw x n = (n : ℝ≥0∞)⁻¹ • ∑ i ∈ Finset.range n, Measure.dirac (x i) := by
   ext s hs
   rw [empiricalLaw, Measure.map_apply measurable_from_nat hs, Measure.uniformOfFinset,
-    Measure.smul_apply, Measure.finsetSum_apply, Measure.finsetSum_apply, Finset.card_range,
+    smul_apply, sum_apply, sum_apply, Finset.card_range,
     smul_eq_mul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ (measurable_from_nat hs),
+  rw [smul_apply, smul_eq_mul, Measure.dirac_apply' _ (measurable_from_nat hs),
     Measure.dirac_apply' _ hs]
   rfl
 
@@ -89,7 +89,7 @@ theorem empiricalMean_eq (x : ℕ → ℝ) (n : ℕ) :
 theorem isProbabilityMeasure_empiricalLaw (x : ℕ → α) {n : ℕ} (hn : 0 < n) :
     IsProbabilityMeasure (empiricalLaw x n) := by
   constructor
-  rw [empiricalLaw_eq, Measure.smul_apply, Measure.finsetSum_apply]
+  rw [empiricalLaw_eq, smul_apply, sum_apply]
   simp only [measure_univ, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one,
     smul_eq_mul]
   exact ENNReal.inv_mul_cancel (by exact_mod_cast hn.ne') (ENNReal.natCast_ne_top n)
@@ -128,20 +128,22 @@ theorem measurePreserving_bootstrap_coord (x : ℕ → α) (n k : ℕ) :
     (measurePreserving_eval_infinitePi
       (fun n : ℕ => Measure.infinitePi fun _ : ℕ => empiricalLaw x (max n 1)) n)
 
-/-- Integrating against the empirical law averages the observed values. -/
+/-- If singletons are measurable, integrating against the empirical law averages the observed
+values. -/
 lemma integral_empiricalLaw [MeasurableSingletonClass α] (x : ℕ → α) (n : ℕ) (g : α → ℝ) :
     ∫ y, g y ∂(empiricalLaw x n) = (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, g (x i) := by
   rw [empiricalLaw_eq, integral_smul_measure,
-    integral_finsetSum_measure (fun i _ => integrable_dirac enorm_lt_top)]
+    integral_finsetSum_measure (fun i _ => integrable_dirac eNorm_lt_top)]
   simp [integral_dirac, ENNReal.toReal_inv]
 
-/-- Every real function is integrable for the finitely supported empirical law. -/
+/-- If singletons are measurable, every real function is integrable for the finitely supported
+empirical law. -/
 lemma integrable_empiricalLaw [MeasurableSingletonClass α] (x : ℕ → α) (n : ℕ) (g : α → ℝ) :
     Integrable g (empiricalLaw x n) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp [empiricalLaw_eq]
   · rw [empiricalLaw_eq]
-    exact (integrable_finsetSum_measure.2 fun i _ => integrable_dirac enorm_lt_top).smul_measure
+    exact (integrable_finsetSum_measure.2 fun i _ => integrable_dirac eNorm_lt_top).smul_measure
       (ENNReal.inv_ne_top.2 (by exact_mod_cast hn.ne'))
 
 private lemma integral_bootstrapRow_comp (x : ℕ → ℝ) (n k : ℕ) {g : ℝ → ℝ}
@@ -325,6 +327,22 @@ private lemma abs_bootstrapRow_point_le (x : ℕ → ℝ) {n : ℕ} (hn : 0 < n)
   have habs := sq_le_sq.1 hsq
   rwa [abs_of_pos hε] at habs
 
+/-- For `0 < n` and any `ε`, the Lindeberg tail integral of the bootstrap entry
+`Yₙₖ = bootstrapRow x n k`, namely `∫ Yₙₖ ^ 2 * 1{ε < |Yₙₖ|}`, is the average over `i < n` of
+`t ^ 2 * 1{ε < |t|}` at the centred, scaled data points `t = (x i - x̄ₙ) / √n`. -/
+private lemma integral_bootstrapRow_tail (x : ℕ → ℝ) {n : ℕ} (hn : 0 < n) (k : ℕ) {ε : ℝ} :
+    ∫ ω, (bootstrapRow x n k ω) ^ 2 *
+        Set.indicator {ω' | ε < |bootstrapRow x n k ω'|} 1 ω ∂(bootstrapMeasure x) =
+      (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, ((x i - empiricalMean x n) / Real.sqrt n) ^ 2 *
+        Set.indicator {t : ℝ | ε < |t|} 1 ((x i - empiricalMean x n) / Real.sqrt n) := by
+  have hmeas : Measurable (fun t : ℝ => t ^ 2 * Set.indicator {t : ℝ | ε < |t|} 1 t) :=
+    (measurable_id.pow_const 2).mul
+      (measurable_const.indicator (measurableSet_lt measurable_const continuous_abs.measurable))
+  -- The integrand is, by definition, `g (bootstrapRow x n k ω)` with `g t = t ^ 2 * 1{ε < |t|}`.
+  have h := integral_bootstrapRow_comp x n k hmeas
+  rw [max_eq_left hn, integral_empiricalLaw] at h
+  exact h
+
 theorem lindebergConditionTriangular_bootstrapRow (x : ℕ → ℝ) {c : ℝ}
     (hsq : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i ∈ Finset.range n, x i ^ 2) atTop (𝓝 c)) :
     LindebergConditionTriangular (bootstrapRow x) (bootstrapMeasure x) := by
@@ -333,15 +351,7 @@ theorem lindebergConditionTriangular_bootstrapRow (x : ℕ → ℝ) {c : ℝ}
   filter_upwards [eventually_sq_le_mul x hsq (δ := ε ^ 2 / 4) (by positivity),
     eventually_gt_atTop 0] with n hn hn0
   refine (Finset.sum_eq_zero fun k _ => ?_).symm
-  have hind : ∀ ω, Set.indicator {ω' | ε < |bootstrapRow x n k ω'|}
-      (1 : (ℕ → ℕ → ℝ) → ℝ) ω = Set.indicator {t : ℝ | ε < |t|} 1 (bootstrapRow x n k ω) := by
-    intro ω
-    simp only [Set.indicator_apply, Set.mem_ofPred_eq, Pi.one_apply]
-  simp_rw [hind]
-  have hmeas : Measurable (fun t : ℝ => t ^ 2 * Set.indicator {t : ℝ | ε < |t|} 1 t) :=
-    (measurable_id.pow_const 2).mul
-      (measurable_const.indicator (measurableSet_lt measurable_const continuous_abs.measurable))
-  rw [integral_bootstrapRow_comp x n k hmeas, max_eq_left hn0, integral_empiricalLaw]
+  rw [integral_bootstrapRow_tail x hn0 k]
   refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun i hi => ?_)
   have hle := abs_bootstrapRow_point_le x hn0 hε hn hi
   simp [not_lt.2 hle]
@@ -358,19 +368,8 @@ theorem lindebergConditionTriangular_bootstrapRow_of_data (x : ℕ → ℝ)
   have hn' : (n : ℝ) ≠ 0 := by positivity
   have hs : 0 < Real.sqrt n := by positivity
   have hsq : Real.sqrt n ^ 2 = n := Real.sq_sqrt (by positivity)
-  have hfun : ∀ k, (fun ω => (bootstrapRow x n k ω) ^ 2 *
-      Set.indicator {ω' | ε < |bootstrapRow x n k ω'|} 1 ω) =
-      fun ω => (fun t : ℝ => t ^ 2 * Set.indicator {t | ε < |t|} 1 t)
-        (bootstrapRow x n k ω) := by
-    intro k
-    funext ω
-    simp only [Set.indicator_apply, Set.mem_ofPred_eq, Pi.one_apply]
-  have hm : Measurable fun t : ℝ => t ^ 2 * Set.indicator {t | ε < |t|} 1 t :=
-    (measurable_id.pow_const 2).mul
-      (measurable_const.indicator (measurableSet_lt measurable_const continuous_abs.measurable))
-  simp_rw [hfun, integral_bootstrapRow_comp x n _ hm,
-    max_eq_left (show (1 : ℕ) ≤ n from hn), integral_empiricalLaw,
-    Finset.sum_const, card_range, nsmul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hn', one_mul]
+  simp_rw [integral_bootstrapRow_tail x hn, Finset.sum_const, card_range, nsmul_eq_mul,
+    ← mul_assoc, mul_inv_cancel₀ hn', one_mul]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Set.indicator_apply, Set.mem_ofPred_eq, abs_div, abs_of_pos hs,
@@ -417,7 +416,11 @@ theorem tendstoInMeasure_sum_bootstrapRow_zero (x : ℕ → ℝ)
   rw [hmean n, hvariance n] at h
   simpa [Real.dist_eq] using h
 
-/-- The canonical bootstrap row CLT with explicit variance and Lindeberg hypotheses. -/
+/-- The canonical bootstrap row CLT with explicit variance and Lindeberg hypotheses: for `s > 0`,
+if `∑ k ∈ range n, ∫ (bootstrapRow x n k ω)² ∂bootstrapMeasure x` tends to `s ^ 2` and the
+array `bootstrapRow x` satisfies the triangular Lindeberg condition under `bootstrapMeasure x`,
+then for every bounded continuous `f`, the integral of `f` against the law of the row sum
+`∑ k ∈ range n, bootstrapRow x n k` tends to its integral against `N(0, s ^ 2)`. -/
 theorem tendsto_integral_map_sum_bootstrapRow_of_lindeberg (x : ℕ → ℝ) {s : ℝ} (hs : 0 < s)
     (hvar : Tendsto (fun n => ∑ k ∈ Finset.range n,
       ∫ ω, (bootstrapRow x n k ω) ^ 2 ∂bootstrapMeasure x) atTop (𝓝 (s ^ 2)))
@@ -430,7 +433,11 @@ theorem tendsto_integral_map_sum_bootstrapRow_of_lindeberg (x : ℕ → ℝ) {s 
     (fun n k _ => measurable_bootstrapRow x n k) (fun _ _ hk => integral_bootstrapRow x hk)
     (fun n k _ => integrable_bootstrapRow_sq x n k) s hs hvar hLind
 
-/-- The canonical bootstrap row CLT, including a zero limiting variance. -/
+/-- The canonical bootstrap row CLT, including a zero limiting variance: if
+`∑ k ∈ range n, ∫ (bootstrapRow x n k ω)² ∂bootstrapMeasure x` tends to `v` and the array
+`bootstrapRow x` satisfies the triangular Lindeberg condition under `bootstrapMeasure x`, then
+the row sum `∑ k ∈ range n, bootstrapRow x n k` converges in distribution to `N(0, v)` (the
+point mass at `0` when `v = 0`). -/
 theorem tendstoInDistribution_sum_bootstrapRow (x : ℕ → ℝ) {v : ℝ≥0}
     (hvar : Tendsto (fun n => ∑ k ∈ range n,
       ∫ ω, (bootstrapRow x n k ω) ^ 2 ∂bootstrapMeasure x) atTop (𝓝 (v : ℝ)))

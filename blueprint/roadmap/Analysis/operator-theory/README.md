@@ -12,3 +12,11 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Range criterion for a core of a semigroup generator](core-criterion-for-semigroup-generators.md)
 - [Trotter–Kato approximation theorem](trotter-kato-approximation-theorem.md)
 - [Integral identities for a strongly continuous semigroup and its generator](integral-identities-for-semigroup-generators.md)
+
+- [Sharp scalar Lieb–Thirring bound on the line, as a statement](sharp-one-dimensional-scalar-lieb-thirring.md)
+- [Pseudodifferential calculus and $L^2$ positivity estimates](pseudodifferential-calculus/README.md)
+- [Elliptic pseudodifferential operators and Fredholm index](elliptic-pseudodifferential-operators/README.md)
+- [Fourier integral operators and propagation of singularities](fourier-integral-operators/README.md)
+- [Semiclassical analysis, Weyl law, quantum ergodicity, and scattering resonances](semiclassical-analysis/README.md)
+
+- [Microlocal Anosov dynamics](microlocal-anosov-dynamics/README.md)

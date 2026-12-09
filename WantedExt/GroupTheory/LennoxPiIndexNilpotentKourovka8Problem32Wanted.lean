@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.LennoxPiIndexNilpotentKourovka8Problem32Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.32 (J. C.
-Lennox). UnsolvedMath record UM-00700484 (`KOU-8.32`), dataset ulamai/UnsolvedMath v1.8.0.
+Lennox). UnsolvedMath record UM-00700484 (`KOU-8.32`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `π` ranges over all sets of natural numbers (only primes matter). A `π`-number is `IsPiNumber` from
 `WantedExt/GroupTheory/HallSubgroupPrimeSetIntersectionKourovka18Problem38Wanted.lean` (every prime

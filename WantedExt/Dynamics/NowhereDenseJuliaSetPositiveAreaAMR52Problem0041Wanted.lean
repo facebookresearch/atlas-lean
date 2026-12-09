@@ -28,7 +28,7 @@ namespace MathlibExt.Dynamics.NowhereDenseJuliaSetPositiveAreaAMR52Problem0041Wa
 /-!
 Source: M. Lyubich, Stony Brook - Open Problems in Dynamical Systems (1992), problem P1,
 https://www.math.stonybrook.edu/open-problems-dynamical-systems. UnsolvedMath record UM-05300041
-(`AMR-052-0041`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-052-0041`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The existential is witnessed inside the quadratic family `z ↦ z² + c`, whose Julia set is the
 boundary of the filled Julia set (points with bounded orbit); a quadratic polynomial is a rational

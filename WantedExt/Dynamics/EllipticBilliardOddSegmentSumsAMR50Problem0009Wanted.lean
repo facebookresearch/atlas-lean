@@ -28,7 +28,7 @@ namespace MathlibExt.Dynamics.EllipticBilliardOddSegmentSumsAMR50Problem0009Want
 /-!
 Source: D. Reznik, R. Garcia and J. Koiller, Eighty New Invariants of N-Periodics in the Elliptic
 Billiard, arXiv:2004.12497v11 (2020; Arnold Math. J. 7 (2021), 341-355), Table 2, invariant k₁₁₈.
-UnsolvedMath record UM-05100009 (`AMR-050-0009`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-05100009 (`AMR-050-0009`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The table is the ellipse `x²/a² + y²/b² = 1`, `0 < b < a`, in standard position (the invariant is
 unchanged by isometries); the caustic is the confocal ellipse `x²/(a² - λ) + y²/(b² - λ) = 1`, `0 <

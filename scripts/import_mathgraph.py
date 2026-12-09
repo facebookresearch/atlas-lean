@@ -18,7 +18,9 @@ assumes an exclusive worktree that nothing else changes while it runs: it detect
 refuses or reports an incomplete rollback, but it does not promise immunity to concurrent mutation. Existing statement
 pages are never changed, the planned pages an earlier import wrote among them, nor a line of the map: an existing file
 changes only by the items a folder page gains (sync_wiki.add_to_listing, or after the page's own list where the sync
-would only append, each checked as the sync checks its edits) and by rows appended to a links file and to the map.
+would only append, each checked as the sync checks its edits), by rows added to a links file where the sync adds them
+(sync_wiki.inserted: each right after the row whose page's path comes last before its own, wherever that row stands)
+and by rows appended to the map.
 Symbolic links are refused on every repository path the importer writes or removes, and on the files whose content it
 reads, each checked on the path then opened (see symlink_on): a manifest in the repository, the links files,
 scripts/taxonomy.json, the card move ledger, the map, the folder pages it edits or whose part copies it refreshes, the
@@ -69,7 +71,7 @@ MAP = wiki.ROOT / "scripts" / "mathgraph-map.jsonl"
 # Manifest paths are relative to the repository, under this folder.
 PREFIX = "blueprint/roadmap/"
 SKETCH = "Proof sketch"
-# CONTRIBUTING.md, Graph PRs: under 3,000 changed files, the most GitHub shows in one diff.
+# docs/contributing/working.md, Graph PRs: under 3,000 changed files, the most GitHub shows in one diff.
 MAX_CHANGED_FILES = 2999
 # Autoform's audit (overfull-container) reports an article above 24 direct children, and a `navigation: module` page
 # above wiki.MAX_MODULE_CHILDREN; generate_wiki splits a listing into parts of wiki.MAX_CHILDREN.
@@ -331,10 +333,14 @@ def symlink_problem(path: Path) -> str | None:
 
 def input_problems() -> list[str]:
     """Symbolic links on what the checks read before any page: the roadmap and links folders, every links file, the
-    taxonomy, the card move ledger and the map."""
-    paths = [wiki.ROADMAP, sync.LINKS, wiki.TAXONOMY, wiki.ROOT / "scripts" / "card-moves.jsonl", MAP]
+    taxonomy, the card move ledger (its frozen file, its folder of fragments and every entry of that folder) and the
+    map."""
+    fragments = wiki.ROOT / "scripts" / "card-moves.d"
+    paths = [wiki.ROADMAP, sync.LINKS, wiki.TAXONOMY, wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, MAP]
     if symlink_on(sync.LINKS) is None and sync.LINKS.is_dir():
         paths += sorted(sync.LINKS.glob("*.jsonl"))
+    if symlink_on(fragments) is None and fragments.is_dir():
+        paths += sorted(fragments.iterdir())
     return [problem for path in paths if (problem := symlink_problem(path))]
 
 
@@ -604,8 +610,9 @@ def read_wiki(problems: list[str]) -> Wiki:
     owners, doubled, ids, cards = annotation_owners()
     try:
         retired = sync.retired_addresses()
-    except (ValueError, AttributeError):
-        problems.append("scripts/card-moves.jsonl is not a JSON object per line")
+    except (ValueError, AttributeError) as error:
+        problems.append(f"the card move ledger (scripts/card-moves.jsonl and scripts/card-moves.d/) cannot be read: "
+                        f"{error or 'a row is no JSON object'}")
         retired = set()
     return Wiki(owners, doubled, ids, cards, retired, mapped)
 
@@ -787,7 +794,7 @@ def mathlib_problems(rows: list[Row]) -> list[str]:
 
 def written_credit_problems(rows: list[Row], pages: dict, annotations: dict[Path, list[dict]]) -> list[str]:
     """What sync_wiki's credit check finds in the links folder as the change would leave it, its current rows and the
-    rows the change appends (credit_problems), and each new page whose row would credit otherwise than its manifest row
+    rows the change adds (credit_problems), and each new page whose row would credit otherwise than its manifest row
     says (page_owner): its Mathlib declaration and module for a Mathlib-credited row, nothing for a planned one."""
     files = sync.read_annotations()
     after = {path: [*files.get(path, []), *annotations.get(path, [])] for path in {*files, *annotations}}
@@ -947,26 +954,24 @@ def check_planned(row: Row, problems: list[str]) -> None:
 
 
 def field_folders(taxonomy: dict) -> dict[str, dict]:
-    """Each field and subfield of the taxonomy, by its folder below blueprint/roadmap."""
-    folders = {}
-    for subject, entry in taxonomy["subjects"].items():
-        for spec in entry["fields"]:
-            folders[f"{subject}/{spec['slug']}"] = spec
-            for sub in spec["subfields"]:
-                folders[f"{subject}/{spec['slug']}/{sub['slug']}"] = sub
-    return folders
+    """Each field and subfield of the taxonomy, at any depth, by its folder below blueprint/roadmap."""
+    return {f"{subject}/{path}": spec for subject, entry in taxonomy["subjects"].items()
+            for path, spec in wiki.taxonomy_folders(entry["fields"])}
 
 
 def field_kind(folder: str) -> str:
-    return "subfield" if folder.count("/") == 2 else "field"
+    return "subfield" if folder.count("/") >= 2 else "field"
 
 
 def topic_folders(taxonomy: dict) -> dict[str, tuple[str, str, str]]:
-    """Each folder a placement defines, `<to>/<slugify(title)>` below blueprint/roadmap: its field, title and the
-    first placement that defines it."""
+    """Each folder a placement defines, `<to>/<folder>` below blueprint/roadmap, where *folder* is the one its topic's
+    placements name (generate_wiki.topic_folders), else `slugify(title)`: its field, title and the first placement
+    that defines it."""
     folders: dict[str, tuple[str, str, str]] = {}
+    named = wiki.topic_folders(taxonomy["placements"])
     for key, spot in sorted(taxonomy["placements"].items()):
-        folders.setdefault(f"{spot['to']}/{wiki.slugify(spot['title'])}", (spot["to"], spot["title"], key))
+        folder = named.get((spot["to"], spot["title"])) or wiki.slugify(spot["title"])
+        folders.setdefault(f"{spot['to']}/{folder}", (spot["to"], spot["title"], key))
     return folders
 
 
@@ -1002,20 +1007,20 @@ def home(row: Row, fields: dict, topics: dict, count: Counter, problems: list[st
             return to, f"the folder of the {field_kind(to)} {to}, as topic {title!r} ({key}) would hold this page alone"
         return folder, f"the new folder of topic {title!r} ({key})"
     problems.append(f"{row.where()}: page_dir {row.data['page_dir']} is no existing folder, no field or subfield of "
-                    "scripts/taxonomy.json and no topic folder a placement defines (<to>/<slugify(title)>); no "
+                    "scripts/taxonomy.json and no topic folder a placement defines (<to>/<folder>, its `folder` "
+                    "key, or else <to>/<slugify(title)>); no "
                     "topic folder is made that no placement defines")
     return None
 
 
 def generator_order(folder: str, title: str, kids: list, fields: dict) -> list:
     """The children of a folder the importer makes, in the order generate_wiki.subject_tree gives a folder's: a field's
-    subfields first, in the taxonomy's order; then its other children, as a subfield's and a topic's children, each
+    or subfield's subfields first, in the taxonomy's order; then its other children, as a topic's children, each
     after the siblings whose pages its pages use (generate_wiki.dependency_order), the rest by title, titles equal up
     to case by file name; and a child folder
     titled like the folder is flattened into it, its pages leading (generate_wiki.namesake_first). The child folders
     hold their own children already (see make_plan's build), as subject_tree's do, so that the order sees them."""
-    field = folder in fields and field_kind(folder) == "field"
-    order = [sub["slug"] for sub in fields[folder]["subfields"]] if field else []
+    order = [sub["slug"] for sub in fields[folder].get("subfields", [])] if folder in fields else []
     subfields = sorted((kid for kid in kids if isinstance(kid, wiki.Container) and kid.slug in order
                         and f"{folder}/{kid.slug}" in fields), key=lambda kid: order.index(kid.slug))
     rest = [kid for kid in kids if all(kid is not subfield for subfield in subfields)]
@@ -1127,7 +1132,7 @@ def lay_out(directory: Path, kids: list, taken: dict[str, str], retired: set[str
         else:
             clash = taken.get(kid.slug.casefold())
         if clash is None and f"{here}/{kid.slug}" in retired:
-            clash = f"the address {PREFIX}{here}/{kid.slug}, which scripts/card-moves.jsonl records"
+            clash = f"the address {PREFIX}{here}/{kid.slug}, which the card move ledger records"
         if clash:
             problems.append(f"{repo_path(path)}/ cannot be made a folder: it collides with {clash}")
             continue
@@ -1148,7 +1153,7 @@ def name_page(page: Page, directory: Path, taken: dict[str, str], retired: set[s
     if reserved:
         clash = reserved
     elif f"{here}/{stem}" in retired:
-        clash = f"the address {PREFIX}{here}/{stem}, which scripts/card-moves.jsonl records"
+        clash = f"the address {PREFIX}{here}/{stem}, which the card move ledger records"
     if clash:
         problems.append(f"{page.row.where()}: its stem {stem} collides with {clash}, in {repo_path(directory)}; a stem "
                         "is never numbered, as a numbered name could hide a duplicate")
@@ -1499,7 +1504,7 @@ def make_plan(manifest: Path, digest: str) -> Plan:
                                 + (", a symbolic link" if taken.is_symlink() else ""))
                 return False
         if folder in known.retired:
-            problems.append(f"{PREFIX}{folder}/ cannot be made a folder: scripts/card-moves.jsonl records the address")
+            problems.append(f"{PREFIX}{folder}/ cannot be made a folder: the card move ledger records the address")
             return False
         if not make(parent):
             return False
@@ -1659,8 +1664,9 @@ def make_plan(manifest: Path, digest: str) -> Plan:
             report += [("line", f"{repo_path(parent)}: {line}", "copies the part's new item, as "
                         "sync_wiki.with_part_lists keeps a part's list") for line in lines]
 
-    def append(path: Path, rows_out: list[dict], why_row) -> None:
-        text = "".join(json.dumps(entry, ensure_ascii=False) + "\n" for entry in rows_out)
+    def add(path: Path, rows_out: list[dict], why_row, place) -> None:
+        """Add *rows_out* to the JSON lines file *path*, each as json.dumps writes it, where *place* (the file's bytes,
+        empty when it is not there yet, and the rows) puts them: a file that is not there yet is made of them alone."""
         report.extend(("line", f"{repo_path(path)}: {json.dumps(entry, ensure_ascii=False)}", why_row(entry))
                       for entry in rows_out)
         unsafe = symlink_problem(path)
@@ -1668,16 +1674,34 @@ def make_plan(manifest: Path, digest: str) -> Plan:
             problems.append(unsafe or f"{repo_path(path)} is not a file")
         elif os.path.lexists(path):
             old = path.read_bytes()
-            edits[path] = (old, old + b"\n" * bool(old and not old.endswith(b"\n")) + text.encode("utf-8"))
+            edits[path] = (old, place(old, rows_out))
         else:
-            creates[path] = text
+            creates[path] = place(b"", rows_out).decode("utf-8")
             report.append(("file", repo_path(path), "a new file for the rows below"))
+
+    def appended(old: bytes, rows_out: list[dict]) -> bytes:
+        """*old* and *rows_out* after it, a line feed ending *old* first if it has none."""
+        return (old + b"\n" * bool(old and not old.endswith(b"\n"))
+                + "".join(json.dumps(entry, ensure_ascii=False) + "\n" for entry in rows_out).encode("utf-8"))
+
+    def inserted(old: bytes, rows_out: list[dict]) -> bytes:
+        """The links file *old* with *rows_out* where the sync puts rows (sync_wiki.inserted), with the links folder's
+        current defaults. On an unchanged, valid checkout the file's content raises no error here: read_wiki has read
+        every links file as the sync does (sync_wiki.read_annotations, which decodes it as UTF-8 and parses each of its
+        rows) and each row's subject (sync_wiki.subject_path, the read_subject that row_order makes), stopping the run
+        otherwise, and the rows the importer adds are its own. A failing stat, open or read, as of the folder's
+        defaults, and a file changed while the importer runs are not covered."""
+        return sync.inserted(old.decode("utf-8"), rows_out).encode("utf-8")
 
     if any(row.data["kind"] == "mathlib" for row in rows):
         problems += written_credit_problems(rows, pages, annotations)
+    # A links file takes each row where the sync puts one (sync_wiki.inserted): right after the row whose page's path
+    # comes last before its own, wherever that row stands, or first if none does. The map only grows at its end.
     for path, rows_out in annotations.items():
-        append(path, rows_out, lambda entry: f"the annotation of blueprint/{entry['subject'][0]['uri'][3:]}")
-    append(MAP, [map_row(row, pages) for row in rows], lambda entry: f"the map row of {entry['key']}")
+        add(path, rows_out, lambda entry: f"the annotation of blueprint/{entry['subject'][0]['uri'][3:]}, right after "
+            "the row whose page's path comes last before its own, wherever that row stands, or first if none does",
+            inserted)
+    add(MAP, [map_row(row, pages) for row in rows], lambda entry: f"the map row of {entry['key']}, at its end", appended)
     if MAP in creates or MAP in edits:
         written = edits[MAP][1] if MAP in edits else creates[MAP].encode("utf-8")
         problems += [f"the map the change would write is refused: {problem}"
@@ -1991,7 +2015,7 @@ def print_plan(plan: Plan, applied: bool) -> None:
     kinds = Counter(row.data["kind"] for row in plan.rows)
     print(f"Manifest {plan.manifest}: SHA-256 {plan.digest}, {len(plan.rows)} rows ({kinds['planned']} planned, "
           f"{kinds['mathlib']} Mathlib-credited)")
-    for section, title in (("folder", "Folders to create"), ("file", "Files to create"), ("line", "Lines to append")):
+    for section, title in (("folder", "Folders to create"), ("file", "Files to create"), ("line", "Lines to add")):
         entries = [(item, rule) for kind, item, rule in plan.report if kind == section]
         print(f"\n{title}: {len(entries)}")
         for item, rule in entries:

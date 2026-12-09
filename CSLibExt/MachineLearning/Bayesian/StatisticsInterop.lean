@@ -47,9 +47,9 @@ namespace Cslib.MachineLearning.Bayesian
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
 
-/-- **One-draw marginal law.** The pushforward of the one-observation iid Gaussian tuple law
-along evaluation equals the Gaussian likelihood, at every noise variance including `v = 0`
-(where both sides are the Dirac mass at `θ`). -/
+/-- **One-draw marginal law.** For a mean $\theta \in \mathbb{R}$ and a noise variance $v \ge 0$,
+the law of the single coordinate of one Gaussian observation drawn from $N(\theta, v)$ equals the
+Gaussian likelihood at $\theta$ with variance $v$. This includes $v = 0$. -/
 theorem gaussianMarginalLaw_one_eq_gaussianLikelihood (θ : ℝ) {v : ℝ≥0} :
     (Measure.pi fun _ : Fin 1 => gaussianReal θ v).map (fun s => s 0) =
       gaussianLikelihood v θ := by
@@ -88,8 +88,12 @@ theorem categoricalSeqKernel_eq_pi_categoricalKernel (n N : ℕ) (θ : Fin (n + 
   simp only [categoricalKernel_apply hθ]
   rfl
 
-/-- **Dirichlet posterior of the shared law, `bayesPosterior` form.** The posterior of the
-shared sample-law object at the observed labels is the displayed Dirichlet update. -/
+/-- **Dirichlet posterior of the shared law as a Bayes posterior.** Let
+$\alpha_0, \dots, \alpha_n > 0$ and let $s$ be a sequence of $N$ labels in $\{0, \dots, n\}$. Under
+the Dirichlet prior with parameters $\alpha$ and the categorical likelihood of $N$ independent
+draws, the Bayes posterior (`bayesPosterior`) at the observed labels $s$ is the Dirichlet
+distribution with parameters $\alpha_i + c_i(s)$, where $c_i(s)$ is the number of occurrences of
+label $i$ in $s$. -/
 theorem posterior_sharedSeqLaw_bayesPosterior (n N : ℕ) (α : Fin (n + 1) → ℝ)
     (hα : ∀ i, 0 < α i) (s : Fin N → Fin (n + 1)) :
     bayesPosterior (categoricalSeqKernel n N) (dirichletMeasure α) s =
@@ -101,7 +105,7 @@ theorem posterior_sharedSeqLaw_bayesPosterior (n N : ℕ) (α : Fin (n + 1) → 
     div_pos (multiBeta_pos hαk (Nat.succ_ne_zero n)) (multiBeta_pos hα (Nat.succ_ne_zero n))
   have hev : (categoricalSeqKernel n N ∘ₘ dirichletMeasure α) {s} =
       ENNReal.ofReal (multiBeta (fun i ↦ α i + counts s i) / multiBeta α) := by
-    rw [← withDensity_univ_eq_comp, withDensity_categoricalSeqKernel hα, Measure.smul_apply,
+    rw [← withDensity_univ_eq_comp, withDensity_categoricalSeqKernel hα, smul_apply,
       measure_univ, smul_eq_mul, mul_one]
   have hev0 : (categoricalSeqKernel n N ∘ₘ dirichletMeasure α) {s} ≠ 0 := by
     rw [hev]
@@ -140,12 +144,11 @@ theorem postWeight_eq_bayesPosterior {Θ 𝓧 : Type*} [Fintype Θ]
     ENNReal.toReal_ofReal (Finset.sum_nonneg (fun θ' _ => hterm_nonneg θ'))]
   rfl
 
-/-- Bayes optimality of the posterior mean in the Beta-binomial count experiment. The
-observation is the success count drawn from `binomialKernel n`; for a `Beta(a, b)` prior, the
-posterior-mean rule of that count attains the Bayes risk under squared loss. At an observed
-count `k` with `k ≤ n`, the posterior being integrated is the `Beta(a + k, b + n - k)` law of the
-Beta-binomial conjugacy theorem. The statement is about the count experiment only; no transport
-to the trial-vector (iid Bernoulli sample-law) experiment is asserted. -/
+/-- **The Beta posterior mean is Bayes optimal for binomial counts.** Bayes optimality of the
+posterior mean in the Beta-binomial count experiment. The observation is the success count drawn
+from `binomialKernel n`; for a `Beta(a, b)` prior with `0 < a` and `0 < b`, the posterior-mean rule
+of that count attains the Bayes risk under squared loss. The statement is about the count experiment
+only; no transport to the trial-vector (iid Bernoulli sample-law) experiment is asserted. -/
 theorem isBayesEstimator_binomial_beta_posteriorMean {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (n : ℕ) :
     have _hπ := ProbabilityTheory.isProbabilityMeasureBeta ha hb

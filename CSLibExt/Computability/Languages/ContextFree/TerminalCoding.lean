@@ -219,6 +219,17 @@ private theorem terminalPrefix_eq {N : Type*} {p q : List T} {A B : N}
       obtain ⟨rfl, rfl, rfl⟩ := ih h
       exact ⟨rfl, rfl, rfl⟩
 
+/-- A list consisting only of terminals is never equal to a list of the form
+`p.map terminal ++ nonterminal A :: v`, since the latter contains a nonterminal. -/
+private theorem map_terminal_ne_append_nonterminal {N : Type*} {w p : List T} {A : N}
+    {v : List (Symbol T N)} :
+    w.map Symbol.terminal ≠ p.map Symbol.terminal ++ Symbol.nonterminal A :: v := by
+  intro h
+  have hm : Symbol.nonterminal A ∈ w.map (Symbol.terminal (N := N)) := by
+    rw [h]
+    simp
+  simp at hm
+
 /-- Injectivity on terminal words implies injectivity on mixed sentential forms.
 Nonterminals delimit maximal blocks of terminals, including empty blocks. -/
 theorem mapTerminalForm_injective {φ : T → List T'}
@@ -237,16 +248,10 @@ theorem mapTerminalForm_injective {φ : T → List T'}
         exact congrArg (List.map Symbol.terminal) hpq
       · simp only [mapTerminalForm_append, mapTerminalForm_map_terminal,
           mapTerminalForm_nonterminal] at he
-        have hm : Symbol.nonterminal B ∈ ((_root_.Language.Hom.lift φ) p).map Symbol.terminal := by
-          rw [he]
-          simp
-        simp at hm
+        exact absurd he map_terminal_ne_append_nonterminal
       · simp only [mapTerminalForm_append, mapTerminalForm_map_terminal,
           mapTerminalForm_nonterminal] at he
-        have hm : Symbol.nonterminal A ∈ ((_root_.Language.Hom.lift φ) q).map Symbol.terminal := by
-          rw [← he]
-          simp
-        simp at hm
+        exact absurd he.symm map_terminal_ne_append_nonterminal
       · simp only [mapTerminalForm_append, mapTerminalForm_map_terminal,
           mapTerminalForm_nonterminal] at he
         obtain ⟨hp, hA, huv⟩ := terminalPrefix_eq he
@@ -308,19 +313,12 @@ private theorem reflect_leftDerivation {s : List (Symbol T' ℕ)} {w : List T'}
         List.map_injective_iff.mpr (fun _ _ h => Symbol.terminal.inj h) he, rfl⟩
     · simp only [mapTerminalForm_append, mapTerminalForm_map_terminal,
         mapTerminalForm_nonterminal] at he
-      have hm : Symbol.nonterminal A ∈ w.map (Symbol.terminal (N := ℕ)) := by
-        rw [← he]
-        simp
-      simp at hm
+      exact absurd he.symm map_terminal_ne_append_nonterminal
   | @step p v w r rs hr _ ih =>
     intro u he
     rcases firstNonterminal_cases u with ⟨q, rfl⟩ | ⟨q, A, v₀, rfl⟩
     · rw [mapTerminalForm_map_terminal] at he
-      have hm : Symbol.nonterminal r.input ∈
-          ((_root_.Language.Hom.lift φ) q).map (Symbol.terminal (N := ℕ)) := by
-        rw [he]
-        simp
-      simp at hm
+      exact absurd he map_terminal_ne_append_nonterminal
     · simp only [mapTerminalForm_append, mapTerminalForm_map_terminal,
         mapTerminalForm_nonterminal] at he
       obtain ⟨r₀, hr₀, rfl⟩ := (mem_rules_mapTerminals φ g r).mp hr

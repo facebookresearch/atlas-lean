@@ -5,3 +5,4 @@ Unavoidable monochromatic structure under finite colourings of integers, words, 
 - [Van der Waerden-type theorems](van-der-waerden-theorems/README.md)
 - [Schur and Rado theorems](schur-rado-theorems/README.md)
 - [Ramsey's theorem, Hales–Jewett and Hindman](structural-ramsey/README.md)
+- [Finite progression colorings](finite-progression-colorings/README.md)

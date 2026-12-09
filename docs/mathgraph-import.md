@@ -13,7 +13,7 @@ Besides the repository, the importer reads one file, a reviewed manifest, in
 which each row authorises one page. It never reads mathgraph itself, matcher
 outputs, review candidates or any other private record: the manifest is built
 from them elsewhere, and reviewed, before it is applied. A PR made with the
-importer is a graph PR ([CONTRIBUTING.md](../CONTRIBUTING.md#graph-prs)),
+importer is a graph PR ([CONTRIBUTING.md](contributing/working.md#graph-prs)),
 reviewed against the [graph rules](BLUEPRINT.md#graph-rules).
 
 ## Running it
@@ -82,7 +82,8 @@ What a run guarantees:
   repository path the importer writes or removes, and on the files whose content
   it reads, each checked on the path it is then opened by: the manifest when it
   lies in the repository, the links files, `scripts/taxonomy.json`, the card
-  move ledger, the map, the folder pages it edits or whose part copies it
+  move ledger (`scripts/card-moves.jsonl`, the folder `scripts/card-moves.d/`
+  and each entry of it), the map, the folder pages it edits or whose part copies it
   refreshes, the pages a dependency names and the pages the cycle check reads.
   Such a path is refused when it, or a folder between it and the repository
   root, is a link, a dangling link counting as there. A manifest that is itself
@@ -92,7 +93,8 @@ What a run guarantees:
   are not checked, as its SHA-256 must equal the reviewed digest, which is what
   binds its content. Folder listings, used to place pages and check names, and
   any other file that `sync_wiki.py`, `generate_wiki.py` and Autoform read, such
-  as `mkdocs.yml` and `lake-manifest.json`, are read as those tools read them.
+  as `website/mkdocs.yml` and `lake-manifest.json`, are read as those tools read
+  them.
 - **The worktree is the importer's alone.** The importer assumes an exclusive
   worktree that nothing else changes while it runs. It detects some concurrent
   changes and then refuses or reports an incomplete rollback, but it does not
@@ -335,7 +337,7 @@ Beyond the schema, the importer checks that:
   unlinks the page, with a warning
   ([Mathlib-credited pages](BLUEPRINT.md#mathlib-credited-pages));
 - no string holds a reference the Public references check reports
-  ([CONTRIBUTING.md](../CONTRIBUTING.md#public-references)), read as file
+  ([CONTRIBUTING.md](contributing/working.md#public-references)), read as file
   contents and, for keys, stems, folders and targets, also as file names; no
   line of text is a Markdown heading, and no line of a statement, sketch or
   `prose_missing` makes a setext heading or a thematic break, any of which would
@@ -404,8 +406,10 @@ against `scripts/taxonomy.json` as the worktree has it:
 1. An existing folder: the page goes there.
 2. A field or subfield of the taxonomy: the page goes in its folder, made if
    the wiki lacks it.
-3. The folder of a topic that a placement defines, `<to>/<slugify(title)>` with
-   `generate_wiki.slugify`: if a part of the `<to>` folder holds that folder,
+3. The folder of a topic that a placement defines, `<to>/<folder>` when a
+   placement of the topic names one with its `folder` key, else
+   `<to>/<slugify(title)>` with `generate_wiki.slugify`: if a part of the `<to>`
+   folder holds that folder,
    the page goes there; if the `<to>` folder, or one of its parts, holds a page
    at that path (a topic written as one page), the page goes beside it.
    Otherwise `<to>` must be a field or subfield of the taxonomy, or the row is
@@ -422,7 +426,7 @@ would put the page beside the card for an editor to place.
 A folder the importer makes gets a folder page as `generate_wiki` writes one:
 its title, the description of a field or subfield, and the list of its pages and
 folders, in `generate_wiki.subject_tree`'s order whatever the manifest's: a
-field's subfields first, in the taxonomy's order, then its other children, each
+field's or subfield's subfields first, in the taxonomy's order, then its other children, each
 after the siblings whose pages its pages use (`generate_wiki.dependency_order`),
 the rest by title, titles equal up to case by file name. Like `subject_tree`,
 the importer builds the new folders from their children up, so that this order
@@ -450,7 +454,7 @@ existing or new. A page's file name is its `stem`. New folders take their names
 first; pages then take theirs in manifest order. A stem that its folder's list
 already has, from an existing page or folder, a new folder or an earlier row
 placed anywhere in that list, that is reserved (`readme`, `index`, `part-NN`) or
-whose address `scripts/card-moves.jsonl` records is refused, with the collision
+whose address the card move ledger records is refused, with the collision
 named: it is never numbered, as a numbered name could hide a duplicate. A new
 field, subfield or topic folder takes its name from the taxonomy, which may not
 have a part's form, and is refused if its folder's list has that name or the
@@ -475,8 +479,19 @@ refused.
 
 ## Annotations
 
-Each new page and folder page gets one annotation row, appended to its
-subject's links file. A page's row has:
+Each new page and folder page gets one annotation row in its subject's links
+file, placed where the sync places a row (`sync_wiki.inserted`, which
+`sync_wiki.insert_rows` uses): right after the row whose page's path comes last
+before its own, paths compared folder by folder, wherever that row stands, or
+first if no row's path comes before its own. A links file need not itself be in
+path order, so a row lands right after that row, not necessarily next to the
+other rows of its folder. Every other byte of the file stays as it is, and a
+links file not there yet is made of the new rows alone, in path order. Rows for
+pages in different places thus no longer all meet at the end of the file; two
+imports still conflict where both add rows right after the same row, where both
+add items to the same folder page, and at the end of the map, which only grows
+([The map](#the-map)). Each row's page is read as the sync reads it, the links
+folder's defaults (`_defaults.json`) applied. A page's row has:
 
 - `id`: `af_` and the first 24 hex digits of the SHA-256 of the compact JSON
   array `["<seed.source>","<seed.node>","<seed.revision>"]`; an id that an
@@ -645,8 +660,9 @@ is not a required check
 it reports a map that fails these checks, but does not by itself stop a merge.
 
 Content PRs add lines to it, so it is a graph file: the
-[graph rules](BLUEPRINT.md#graph-rules) and `REVIEWING.md` list it with the
-graph paths, a pull request that changes it runs Blueprint Pages, and
+[graph rules](BLUEPRINT.md#graph-rules) and `docs/contributing/reviewing.md`
+list it with the graph paths, a pull request that changes it runs Blueprint
+Pages, and
 `.github/CODEOWNERS` gives it the owners of the wiki tooling.
 
 ## Policy

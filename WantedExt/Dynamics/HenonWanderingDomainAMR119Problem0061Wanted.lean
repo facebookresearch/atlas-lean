@@ -29,7 +29,7 @@ namespace MathlibExt.Dynamics.HenonWanderingDomainAMR119Problem0061Wanted
 /-!
 Source: G. Buzzard, J. E. Fornæss, E. A. Gavosto, S. G. Krantz (eds.), The Several Complex Variables
 Problem List, arXiv:math/9509202 (1995), Problem 64. UnsolvedMath record UM-00800265
-(`AMR-119-0061`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-119-0061`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The Fatou set is the one the problem list uses in the next problem (65): the set of points near
 which the forward iterates are locally bounded (`fatouSet` in the shared module, copied from the

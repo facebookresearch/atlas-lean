@@ -76,7 +76,10 @@ theorem abs_mul_log_one_add_sub_le {u : ℝ} (hu : |u| ≤ 1 / 2) :
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
 omit [DecidableEq S] in
-private theorem weightedVariance_eq_sum_sq_sub {π : S → ℝ} (hπ1 : ∑ x, π x = 1) (u : S → ℝ) :
+/-- **Second-moment formula for weighted variance.** On a finite type, real weights `π` that
+sum to `1` give `weightedVariance π u = ∑ x, π x * (u x)^2 - (∑ x, π x * u x)^2` for any
+real-valued `u`. The weights need not be nonnegative. -/
+theorem weightedVariance_eq_sum_sq_sub {π : S → ℝ} (hπ1 : ∑ x, π x = 1) (u : S → ℝ) :
     weightedVariance π u = ∑ x, π x * u x ^ 2 - (∑ x, π x * u x) ^ 2 := by
   unfold weightedVariance
   have e : ∀ x y, (u x - u y) ^ 2 * (π x * π y) =
@@ -85,6 +88,35 @@ private theorem weightedVariance_eq_sum_sq_sub {π : S → ℝ} (hπ1 : ∑ x, �
   simp only [e, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
     ← Finset.sum_mul, hπ1]
   ring
+
+omit [DecidableEq S] in
+/-- **Centered weighted-variance formula.** For real weights `π` summing to `1`,
+the weighted variance equals the weighted sum of squared deviations from the
+weighted mean. The weights need not be nonnegative. -/
+theorem weightedVariance_eq_sum_mul_sq_sub_mean
+    (π f : S → ℝ) (hπ₁ : ∑ x, π x = 1) :
+    DirichletForm.weightedVariance π f =
+      ∑ x, π x * (f x - ∑ y, π y * f y) ^ 2 := by
+  classical
+  rw [DirichletForm.weightedVariance_eq_sum_sq_sub hπ₁ f]
+  let m : ℝ := ∑ x, π x * f x
+  have hcentered :
+      (∑ x, π x * (f x - m) ^ 2) =
+        (∑ x, π x * f x ^ 2) - m ^ 2 := by
+    calc
+      _ = ∑ x, (π x * f x ^ 2 -
+          2 * m * (π x * f x) + π x * m ^ 2) := by
+            apply Finset.sum_congr rfl
+            intro x hx
+            ring
+      _ = (∑ x, π x * f x ^ 2) -
+          2 * m * (∑ x, π x * f x) +
+          (∑ x, π x) * m ^ 2 := by
+            simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+            rw [← Finset.mul_sum, ← Finset.sum_mul]
+      _ = (∑ x, π x * f x ^ 2) - m ^ 2 := by
+            simp [m, hπ₁]; ring
+  simpa [m] using hcentered.symm
 
 omit [DecidableEq S] in
 private theorem weightedVariance_smul (π : S → ℝ) (c : ℝ) (w : S → ℝ) :
