@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/QuadraticForms/KroneckerFormSumsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ec56161997dfcea82b8400c31ad7830abfc2c26fd31ab405c4b3d014fca12ebb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #986). Also: Publicly import MathlibExt/NumberTheory/QuadraticForms/GaussClassNumber.lean, which now holds the unchanged reduced-form search, its decidability instance and the Gauss class number definition. Also: prove the three small-value theorems by decide under with_unfolding_all instead of decide +kernel, so no public theorem names a private auxiliary proof.", "upstream_sha256": "b0fb270fbda04232ba276a3d9337b7924ed2db9212dae4841e047990e251e365"}
+  ]
+}
