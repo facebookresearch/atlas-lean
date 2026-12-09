@@ -39,8 +39,8 @@ inductive GeneRegulation
   | none | activation | repression
   deriving DecidableEq
 
-/-- Regulation matrix entry: `0` for no regulation, `-α i j` for activation and
-`α i j` for repression, so that `-B i j * g p + l i` recovers the regulation term. -/
+/-- Regulation matrix entry: $0$ for no regulation, $-\alpha_{ij}$ for activation and
+$\alpha_{ij}$ for repression. -/
 def regulationMatrix {n m : ℕ} (α : Fin n → Fin m → ℝ)
     (mode : Fin n → Fin m → GeneRegulation) : Matrix (Fin n) (Fin m) ℝ :=
   fun i j ↦ match mode i j with
@@ -61,9 +61,9 @@ threshold `β` and coefficient `H`, via `Real.rpow`. The source domain is `p ≥
 noncomputable def hillActivation (β H : ℝ) (p : ℝ) : ℝ :=
   Real.rpow (p / β) H / (1 + Real.rpow (p / β) H)
 
-/-- Sector (slope) condition for `g` on `[0, ∞)` with constant `γ`: monotonicity
-`0 ≤ (g (p + e) - g p) * e`, the sector bound `(g (p + e) - g p) * e ≤ γ * e ^ 2`
-and the Lipschitz bound `|g (p + e) - g p| ≤ γ * |e|`. In particular `0 ≤ γ`. -/
+/-- Sector (slope) condition for `g` on $[0, \infty)$ with constant `γ`: monotonicity
+$0 \le \big(g(p+e) - g(p)\big)e$, the sector bound $\big(g(p+e) - g(p)\big)e \le \gamma e^2$
+and the Lipschitz bound $\lvert g(p+e) - g(p)\rvert \le \gamma\lvert e\rvert$. -/
 def IsSectorBound (g : ℝ → ℝ) (γ : ℝ) : Prop :=
   ∀ p e : ℝ, 0 ≤ p → 0 ≤ p + e →
     0 ≤ (g (p + e) - g p) * e ∧ (g (p + e) - g p) * e ≤ γ * e ^ 2 ∧
@@ -133,7 +133,9 @@ def HasStrictFrequencyGainBound {n m : ℕ} (k_m : Fin n → ℝ) (k_p : Fin m �
     (D : Matrix (Fin m) (Fin n) ℝ) (γ : ℝ) : Prop :=
   ∃ q : ℝ, q < 1 / γ ∧ ∀ ω : ℝ, frequencyGain k_m k_p α mode D ω ≤ q
 
-/-- A symmetric positive definite certificate for the strict small-gain LMI. -/
+/-- A symmetric positive definite matrix `P` such that
+$A_c^{\mathsf T}P + PA_c + PB_cB_c^{\mathsf T}P + \gamma^2 C_c^{\mathsf T}C_c$ is negative definite
+(the strict small-gain matrix inequality). -/
 def IsSmallGainCertificate {n m : ℕ} (k_m : Fin n → ℝ) (k_p : Fin m → ℝ)
     (α : Fin n → Fin m → ℝ) (mode : Fin n → Fin m → GeneRegulation)
     (D : Matrix (Fin m) (Fin n) ℝ) (γ : ℝ)
@@ -161,9 +163,10 @@ this statement gives forward invariance and decay, not forward existence.
 
 Source for the model: Y. Jin and M. Lindsey, "Stability analysis of genetic
 regulatory network with additive noises", BMC Genomics 9 (Suppl. 1) (2008), S21,
-Eqs. 1–6, https://doi.org/10.1186/1471-2164-9-s1-s21. The stability criterion here
-uses the strict bounded-real lemma and small gain in place of the source's
-passivity hypotheses in Methods, Lemma 1, Eqs. 8–10 and Remarks 1–2. -/
+Eqs. 1–6, https://doi.org/10.1186/1471-2164-9-s1-s21. The frequency-domain condition is the source's
+small-gain condition (Methods, Remark 2), used here as a sufficient condition only; the
+matrix-inequality form is the strict bounded-real lemma, and the source's Lemma 1 (Eqs. 8–10) states
+a passivity criterion instead. -/
 public theorem_wanted small_gain_criterion_hill_gene_network {n m : ℕ}
     (k_m : Fin n → ℝ) (k_p : Fin m → ℝ)
     (α : Fin n → Fin m → ℝ) (mode : Fin n → Fin m → GeneRegulation)
