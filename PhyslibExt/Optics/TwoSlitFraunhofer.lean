@@ -30,15 +30,23 @@ public section
 /-!
 # Fraunhofer diffraction by two finite-width slits
 
+Scalar far-field diffraction from two uniformly illuminated slits.
+
+## i. Overview
+
 `PhyslibExt.Physics.twoSlit_fraunhofer_pattern` specifies the aperture integral,
 normalised intensity, fringe orders, angular extrema and screen-coordinate limit
 for a positive wavelength, positive slit width and centre separation at least the width.
 
-## Main results
+## ii. Key results
 
 - `PhyslibExt.Physics.twoSlit_fraunhofer_pattern`.
 
-## References
+## iii. Table of contents
+
+- A. Aperture integral and diffraction pattern
+
+## iv. References
 
 R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*,
 New Millennium Edition (Basic Books, 2010), Vol. I, §§30-1, 30-6 and 29-5,
@@ -52,6 +60,8 @@ open Filter MeasureTheory
 open scoped Topology
 
 namespace PhyslibExt.Physics
+
+/-! ## A. Aperture integral and diffraction pattern -/
 
 private lemma sinc_zero_iff (x : ℝ) :
     Real.sinc x = 0 ↔ ∃ n : ℤ, n ≠ 0 ∧ x = (n : ℝ) * Real.pi := by
