@@ -22,8 +22,8 @@ with `0 ≤ β i j ≤ α i j` for all `i, j`. Let `θ < 1` and `ε ≥ 0` satis
 and with `A = (1 - α)⁻¹` and `B = (1 - β)⁻¹`, every row `i` satisfies
 `∑ j, B i j ≥ ∑ j, A i j - ε / (1 - θ) ^ 2`.
 
-Finite dimension is modelled by `Fin n`. The orientation follows the input-output convention:
-`α i j` is the input of sector `i` per unit of sector `j`'s output, and the bounds are on row sums.
+The bounds are on row sums. In the cited application, row `i` indexes the producing industry and
+column `j` its input supplier; `α i j` is the corresponding input elasticity.
 
 Source: D. Acemoglu and P. D. Azar, "Endogenous production networks", Econometrica
 88(1):33–82, 2020, https://doi.org/10.3982/ECTA15899, Appendix A, Lemma A2 and its proof,
