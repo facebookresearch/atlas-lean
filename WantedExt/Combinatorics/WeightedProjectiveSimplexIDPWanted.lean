@@ -30,6 +30,7 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveF
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHStarFactorization
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPWeightedSimplexHStarFormula
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
@@ -45,9 +46,11 @@ simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
 `MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis`, where
 `IsConeLatticePoint`, `IsHilbertBasisElement` and `hilbertBasis` are defined,
 `almostIDP_exactly_two_height_two` in
-`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo`, and
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo`,
 `almostIDP_hStar_factorization` in
-`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHStarFactorization`.
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHStarFactorization`, and
+`weightedSimplex_hStar_formula` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPWeightedSimplexHStarFormula`.
 IDP, reflexivity, the Ehrhart function and the `h*`-polynomial are defined geometrically (not by
 the paper's number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
 -/
@@ -163,22 +166,6 @@ public theorem_wanted affineFreeSum_reflexive_idp_hStarUnimodal {n m : ℕ}
       (negativeWeightVertex p)) ∧
     IsHStarUnimodal (affineFreeSum (weightedSimplex q) (weightedSimplex p)
       (negativeWeightVertex p))
-
-/-- **The $h^*$-polynomial of a weighted projective space simplex.** Let $q = (q_1, \dots, q_n)$
-be a list of positive integers, let $\Delta_{(1,q)} \subset \mathbb{R}^n$ be the weighted
-projective space simplex, and let $L(t)$ be the number of lattice points in its $t$-th dilate
-$t \Delta_{(1,q)}$. Then, as formal power series over $\mathbb{Z}$,
-$$\Big(\sum_{t \ge 0} L(t) z^t\Big)(1 - z)^{n+1} = \sum_{b=0}^{q_1 + \cdots + q_n} z^{w(q,b)},$$
-where $w(q, b) = b - \sum_{i=1}^{n} \lfloor q_i b / (1 + q_1 + \cdots + q_n) \rfloor$ is the
-weight statistic.
-
-Source: Benjamin Braun, Robert Davis, and Liam Solus, *Detecting the integer decomposition
-property and Ehrhart unimodality in reflexive simplices*, Adv. in Appl. Math. 100 (2018),
-122–142, Theorem 2.2; restated by Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and
-Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*,
-INTEGERS 24 (2024), Article A60, Theorem 5. -/
-public theorem_wanted weightedSimplex_hStar_formula (q : List ℕ) (hq : ∀ a ∈ q, 1 ≤ a) :
-    IsHStarPolynomial (weightedSimplexList q) (hStarFormula q)
 
 
 /-- **Classification of three-supported vectors satisfying the necessary condition.** For
