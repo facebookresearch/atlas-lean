@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/CrystallographicShared.lean", "disposition": "retired", "line_fingerprint": ["03cd38710ee3", "0b07da5eff08", "0d0fb1eea8fe", "17fee8053775", "21f29224bb65", "320f128177cc", "38ef1f9abecf", "39e459367e82", "3dff840b8298", "439fd9d4275a", "45f4b322c941", "4b1b05cc8523", "4eb647d0e425", "53af5dc933e3", "55009b27a964", "55f12528ddd4", "62e2c67b296a", "64522b910822", "661406b22dc8", "672efd209141", "6b7417b8928a", "6db1e68a575f", "6e0f25cac59e", "7b7e51e8ef7d", "8012dfa9ee52", "866687bef5d4", "91cfbc3e3cd8", "9e24a8a78636", "a2151ec43905", "a32b8b4d6574", "aa23c876170e", "ac94e70c4d73", "b069cb776d94", "c12d1a5cc886", "cdcf972e6b6e", "d06a3c5fff66", "e099e41a0794", "e1ae34901f05", "e8457c2dc957", "e8ad546e71bd", "eb6c6981bef8", "f2036f817d22", "f28184b95557", "f6f1e364cee6"], "published_sha256": "ee8047a4bb5fc5cc69b4925b4c08b22e1a4b7cc27d2e8c8bfc450a462068b3b3", "upstream_sha256": "3dbc061984aebf8a1ae4c803d326011a4c9733e153a34485e1c56f2d335a33dc"}
+  ]
+}

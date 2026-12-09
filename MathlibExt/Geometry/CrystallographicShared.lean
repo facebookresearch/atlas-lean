@@ -21,7 +21,10 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-This neutral helper module is shared by the wallpaper-groups and space-groups wanted entries. The definitions are the trusted (non-hole) helpers from leanprover/lean-eval at commit 38361be884302c7edce1908c4aef8296eb2cb27e, distributed under the Apache License, Version 2.0; unchanged apart from the namespace.
+This neutral helper module is shared by the wallpaper-groups and space-groups wanted entries. The
+definitions are the trusted (non-hole) helpers from leanprover/lean-eval at commit
+38361be884302c7edce1908c4aef8296eb2cb27e, distributed under the Apache License, Version 2.0;
+unchanged apart from the namespace.
 -/
 module
 

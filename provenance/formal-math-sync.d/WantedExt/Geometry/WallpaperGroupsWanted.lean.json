@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/WallpaperGroupsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "139e16599f872ec7e930cbe74116e9f212836d9b5e4c7e74dd11fee9a08d38d9", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993) Also: Import CrystallographicShared from MathlibExt after its move from WantedExt; the statements are unchanged.", "upstream_commit": "99d313aa52fa8d4db9a5f7b424edc0cd493cb0f0", "upstream_sha256": "8d5b264189ef431224e9a62262b2e25a30e20e8adb58e7e885023bea1e9819d3"}
+  ]
+}

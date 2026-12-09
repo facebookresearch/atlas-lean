@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/CrystallographicShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e4f6425581e94a4194af92b4e4d6ca4469f7cd8c70fd7804f3d0b92408f4ac11", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993) Also: Moved from WantedExt/Geometry/CrystallographicShared.lean to the proved library, keeping every name, definition and docstring; one header comment line is rewrapped to 100 characters."}
+  ]
+}

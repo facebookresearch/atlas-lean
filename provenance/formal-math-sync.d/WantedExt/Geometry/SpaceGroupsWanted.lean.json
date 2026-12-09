@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/SpaceGroupsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a08f33f6691d523d517a7505aa38c9e5f10238dd1875c5efd00700361126e235", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993) Also: Import CrystallographicShared from MathlibExt after its move from WantedExt; the statements are unchanged.", "upstream_commit": "99d313aa52fa8d4db9a5f7b424edc0cd493cb0f0", "upstream_sha256": "e5f92546d46c54fc4e021f3adf61acb714c3bfcd26605979fbced456402ebdae"}
+  ]
+}
