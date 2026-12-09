@@ -20232,6 +20232,7 @@
 "ControlTheory.StateSpaceCoeffs.ofSISO_output": "6dec0555a192bf3f",
 "ControlTheory.StateSpaceCoeffs.toMatrix": "3badeb0e1ff8f965",
 "ControlTheory.StateSpaceCoeffs.toMatrix_ofMatrix": "cdcb9d53f22f26ce",
+"ControlTheory.SteadyStateStep.solution_and_dc_gain": "b8689a05e49b1841",
 "ControlTheory.UnderdampedStep.IsSolution": "0c55615c0e3da373",
 "ControlTheory.UnderdampedStep.frequency": "34f4f195922ae178",
 "ControlTheory.UnderdampedStep.frequency_pos": "64a782730eaae51b",
