@@ -15,3 +15,7 @@
 - [Yao's next-bit theorem: a generator is pseudorandom iff it is unpredictable](yao-next-bit-theorem.md)
 - [Rational error bounds for statistical indistinguishability](statistically-indistinguishable-iff-exis.md)
 - [Statistical indistinguishability and total variation](statistically-indistinguishable-iff-negl.md)
+- [Excluding counterexamples](concretely-secure-iff-counterexamples-ex.md)
+- [One oracle kind, query-only code](concrete-one-kind-embed.md)
+- [Concrete security by reduction](of-reduction.md)
+- [Passing from concrete to asymptotic security](asymptotically-secure.md)
