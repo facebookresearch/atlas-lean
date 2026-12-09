@@ -28654,6 +28654,7 @@
   "WantedExt/ComputerScience/RandomEncodingGenericGroupBound": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
   "WantedExt/ComputerScience/RandomPrimeGenerationWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Goldwasser–Micali encryption"},
   "WantedExt/ComputerScience/RandomRankListSizesWanted": {"to": "ComputerScience/randomized-algorithms", "title": "Sketching, Streaming and Sublinear Algorithms"},
+  "WantedExt/ComputerScience/RandomizedMetricKMedianWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Randomized metric k-median approximation below two"},
   "WantedExt/ComputerScience/RandomizedSmoothingMonteCarloWanted": {"to": "ComputerScience/machine-learning/distribution-shift-and-robustness", "title": "Certified neural-network verification"},
   "WantedExt/ComputerScience/RangedHashFunctionsWanted": {"to": "ComputerScience/computer-systems", "title": "Consistent hashing"},
   "WantedExt/ComputerScience/RationalPrefixRecoveryWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
