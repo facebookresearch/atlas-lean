@@ -65,29 +65,34 @@ open scoped ENNReal NNReal
 
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
-/-- **The `γ`-BRG condition for a hypothesis.** For a real number `γ`, a list function
-`μ : X → Fin k → Y`, a measure `D` on `X × Y` and a hypothesis `h : X → Y`,
+/-- **The γ-BRG condition for a hypothesis.** For a real number $\gamma$, a natural number $k$, a
+list function $\mu : X \to Y^k$, which gives a list $\mu(x)$ of $k$ labels at each point $x$, a
+measure $D$ on $X \times Y$ and a hypothesis $h : X \to Y$, the hypothesis $h$ satisfies the
+$\gamma$-BRG condition with respect to $\mu$ on $D$ if
 
-`Pr_D[h(x) = y] ≥ (1/k + γ) Pr_D[y ∈ μ(x)]`,
+$$D(\{(x, y) : h(x) = y\}) \ge \Big(\frac1k + \gamma\Big)\, D(\{(x, y) : y \in \mu(x)\}),$$
 
-where `y ∈ μ(x)` means `μ x j = y` for some `j`, and `Pr_D` is the measure `D` of a set of pairs
-`(x, y)`, as a real number (`Measure.real`).
+where $y \in \mu(x)$ means that $y$ is one of the $k$ labels of the list $\mu(x)$, and the measure
+of each set is read as a real number, $0$ for a set of infinite measure.
 
-Source: introduced here, for the `γ`-BRG condition of N. Brukhim, A. Daniely, Y. Mansour and
-S. Moran, *Multiclass boosting: simple and intuitive weak learning criteria*, Advances in Neural
+Source: introduced here, for the $\gamma$-BRG condition of N. Brukhim, A. Daniely, Y. Mansour and S.
+Moran, *Multiclass boosting: simple and intuitive weak learning criteria*, Advances in Neural
 Information Processing Systems 36 (NeurIPS 2023), Definition 1, Equation (1), p. 3 (numbering of
-arXiv:2307.00642v1, the version read), which is stated there for a distribution `D` over
+arXiv:2307.00642v1, the version read), which is stated there for a distribution $D$ over
 examples. -/
 def IsBRG (γ : ℝ) {k : ℕ} (μ : X → Fin k → Y) (D : Measure (X × Y)) (h : X → Y) : Prop :=
   (1 / k + γ) * D.real {p : X × Y | ∃ j, μ p.1 j = p.2} ≤ D.real {p : X × Y | h p.1 = p.2}
 
-/-- **The `γ`-BRG condition for a learning rule.** For a real number `γ` and a class
-`H ⊆ (X → Y)`, a learning rule `W`, which maps a list function `μ : X → Fin k → Y` and a labelled
-sample of size `m` to a hypothesis `W μ S : X → Y`, satisfies the condition if there is a sample
-size `m₀(δ)` for every `δ ∈ (0, 1)` such that, for every `δ ∈ (0, 1)`, every probability measure
-`D` on `X × Y` in `realizableFamily H`, every `k ≥ 2` and every list function
-`μ : X → Fin k → Y`, the samples `S` of `m₀(δ)` independent examples of `D` for which `W μ S`
-does not satisfy `IsBRG γ μ D` have probability at most `δ` under `D^{m₀(δ)}`.
+/-- **The γ-BRG condition for a learning rule.** For a real number $\gamma$ and a class $H$ of
+functions $X \to Y$, a learning rule $W$, which maps a natural number $k$, a list function
+$\mu : X \to Y^k$ and a sample $S \in (X \times Y)^m$ of any size $m$ to a hypothesis
+$W(\mu, S) : X \to Y$, satisfies the $\gamma$-BRG condition for $H$ if there is a sample size
+$m_0(\delta)$ for each $\delta \in (0, 1)$ such that, for every $\delta \in (0, 1)$, every
+probability measure $D$ on $X \times Y$ that is realizable by $H$ (some $h \in H$ has
+$D(\{(x, y) : h(x) \ne y\}) = 0$), every $k \ge 2$ and every list function $\mu : X \to Y^k$, the
+samples $S$ of $m_0(\delta)$ examples on which $W(\mu, S)$ does not satisfy the $\gamma$-BRG
+condition with respect to $\mu$ on $D$ have probability at most $\delta$ under the product measure
+$D^{m_0(\delta)}$.
 
 Source: N. Brukhim, A. Daniely, Y. Mansour and S. Moran, *Multiclass boosting: simple and intuitive
 weak learning criteria*, Advances in Neural Information Processing Systems 36 (NeurIPS 2023),
@@ -101,25 +106,27 @@ def SatisfiesBRG (γ : ℝ) (H : ConceptClass X Y)
         Measure.pi (fun _ : Fin (m₀ δ) => D) {S : LabeledSample X Y (m₀ δ) | ¬ IsBRG γ μ D (W μ S)}
           ≤ δ.val
 
-/-- **The empirical `γ`-BRG condition.** For a real number `γ`, a confidence `δ ∈ [0, 1)` and a
-labelled sample `S = ((x_i, y_i))_{i < m}`, a learning rule `W`, which maps a list function
-`μ` on the points `{x_i}` of `S` (a function on the subtype `Set.range fun i => (S i).1`) and a
-labelled sample of size `m₀` to a hypothesis `W μ T : X → Y`, satisfies the condition for `S` if
-there is an integer `m₀` such that for every distribution `p` on the indices `{0, …, m - 1}`
-(`PMF (Fin m)`), every `k ≥ 2` and every such list function `μ` with `k` labels, the samples `T`
-of `m₀` examples drawn independently from `S` according to `p` (the product of `m₀` copies of the
-image of `p` under `i ↦ (x_i, y_i)`) for which `h = W μ T` does not satisfy
+/-- **The empirical γ-BRG condition.** For a real number $\gamma$, a confidence $\delta \in [0, 1)$
+and a labelled sample $S = ((x_i, y_i))_{i < m}$, with $X|_S$ the set of its points $x_i$, a
+learning rule $W$, which maps a natural number $k$, a list function $\mu : X|_S \to Y^k$ and a
+sample $T \in (X \times Y)^{m_0}$ of any size $m_0$ to a hypothesis $W(\mu, T) : X \to Y$, satisfies
+the empirical $\gamma$-BRG condition for $S$ with confidence $\delta$ if there is an integer $m_0$
+such that for every probability distribution $p$ on the indices $\{0, \dots, m - 1\}$, every
+$k \ge 2$ and every list function $\mu : X|_S \to Y^k$, the samples $T$ of $m_0$ examples drawn
+independently from $S$ according to $p$ (under the product of $m_0$ copies of the image of $p$ under
+$i \mapsto (x_i, y_i)$) for which $h = W(\mu, T)$ does not satisfy
 
-`∑_i p_i 1[h(x_i) = y_i] ≥ (1/k + γ) ∑_i p_i 1[y_i ∈ μ(x_i)]`
+$$\sum_i p_i \mathbf 1[h(x_i) = y_i] \ge (1/k + \gamma) \sum_i p_i \mathbf 1[y_i \in \mu(x_i)]$$
 
-have probability at most `δ`, where `y_i ∈ μ(x_i)` means `μ x_i j = y_i` for some `j`.
+have probability at most $\delta$, where the sums run over the indices $i < m$ and
+$y_i \in \mu(x_i)$ means that $y_i$ is one of the $k$ labels of the list $\mu(x_i)$.
 
-Source: introduced here, for the empirical `γ`-BRG condition of N. Brukhim, A. Daniely,
-Y. Mansour and S. Moran, *Multiclass boosting: simple and intuitive weak learning criteria*,
-Advances in Neural Information Processing Systems 36 (NeurIPS 2023), Definition 2, Equation (2)
-and footnote 1, p. 3 (numbering of arXiv:2307.00642v1, the version read), which asks for the
-inequality when the rule is given `m₀` examples drawn from `S` according to `p`, with no confidence
-level; the confidence `δ` is added here. -/
+Source: introduced here, for the empirical $\gamma$-BRG condition of N. Brukhim, A. Daniely, Y.
+Mansour and S. Moran, *Multiclass boosting: simple and intuitive weak learning criteria*, Advances
+in Neural Information Processing Systems 36 (NeurIPS 2023), Definition 2, Equation (2) and footnote
+1, p. 3 (numbering of arXiv:2307.00642v1, the version read), which asks for the inequality when the
+rule is given $m_0$ examples drawn from $S$ according to $p$, with no confidence level; the
+confidence $\delta$ is added here. -/
 def SatisfiesEmpiricalBRG (γ : ℝ) (δ : Set.Ico (0 : ℝ≥0) 1) {m : ℕ} (S : LabeledSample X Y m)
     (W : ∀ {k m₀ : ℕ}, (Set.range (fun i => (S i).1) → Fin k → Y) → LabeledSample X Y m₀ →
       X → Y) : Prop :=
@@ -130,17 +137,21 @@ def SatisfiesEmpiricalBRG (γ : ℝ) (δ : Set.Ico (0 : ℝ≥0) 1) {m : ℕ} (S
               {i : Fin m | ∃ j, μ ⟨(S i).1, i, rfl⟩ j = (S i).2}.indicator 1 i ≤
             ∑ i, (p i).toReal * {i : Fin m | W μ T (S i).1 = (S i).2}.indicator 1 i)} ≤ δ.val
 
-/-- **The binary case of the BRG condition.** For a real number `γ`, a probability measure `D` on
-`X × Bool` and a hypothesis `h : X → Bool`, with the list function `fun _ => ![false, true]`,
-which lists both labels at every point, `IsBRG γ (fun _ => ![false, true]) D h` holds if and only
-if `Pr_D[h(x) = y] ≥ 1/2 + γ`.
+/-- **The binary case of the BRG condition.** For binary labels, a hypothesis satisfies the
+$\gamma$-BRG condition with respect to the list of both labels exactly when it is correct with
+probability at least $1/2 + \gamma$. Precisely, let $\mathbb B = \{\mathrm{false}, \mathrm{true}\}$
+be the set of binary labels, $\gamma$ a real number, $D$ a probability measure on
+$X \times \mathbb B$ and $h : X \to \mathbb B$ a hypothesis. Then $h$ satisfies the $\gamma$-BRG
+condition on $D$ with respect to the list function that gives the list
+$(\mathrm{false}, \mathrm{true})$ at every point if and only if
+$D(\{(x, y) : h(x) = y\}) \ge 1/2 + \gamma$.
 
-Source: derived here: every label lies in the list, so `Pr_D[y ∈ μ(x)] = 1`, and `k = 2`.
-N. Brukhim, A. Daniely, Y. Mansour and S. Moran, *Multiclass boosting: simple and intuitive weak
-learning criteria*, Advances in Neural Information Processing Systems 36 (NeurIPS 2023), remark in
-Section 1 that their assumption "encompasses both the binary case when k = 2, as well as the naive
-extension mentioned above, when k = |Y|" (p. 2 in the numbering of arXiv:2307.00642v1, the version
-read). -/
+Source: derived here: every label lies in the list, so $D(\{(x, y) : y \in \mu(x)\}) = 1$, and
+$k = 2$. N. Brukhim, A. Daniely, Y. Mansour and S. Moran, *Multiclass boosting: simple and intuitive
+weak learning criteria*, Advances in Neural Information Processing Systems 36 (NeurIPS 2023), remark
+in Section 1 that their assumption "encompasses both the binary case when k = 2, as well as the
+naive extension mentioned above, when k = |Y|" (p. 2 in the numbering of arXiv:2307.00642v1, the
+version read). -/
 theorem isBRG_bool_iff (γ : ℝ) (D : Measure (X × Bool)) [IsProbabilityMeasure D] (h : X → Bool) :
     IsBRG γ (fun _ => ![false, true]) D h ↔ 1 / 2 + γ ≤ D.real {p : X × Bool | h p.1 = p.2} := by
   have hall : {p : X × Bool | ∃ j, ![false, true] j = p.2} = Set.univ := by
@@ -152,21 +163,25 @@ theorem isBRG_bool_iff (γ : ℝ) (D : Measure (X × Bool)) [IsProbabilityMeasur
   rw [IsBRG, hall, probReal_univ, mul_one]
   norm_num
 
-/-- **The empirical condition with `δ = 0`.** Let `X` and `Y` have measurable singletons, let
-`S = ((x_i, y_i))_{i < m}` be a labelled sample, `γ` a real number and `W` a learning rule as in
-`SatisfiesEmpiricalBRG`. Then `SatisfiesEmpiricalBRG γ 0 S W` holds if and only if there is an
-integer `m₀` such that for every distribution `p` on the indices `{0, …, m - 1}`, every `k ≥ 2`,
-every list function `μ` on the points of `S` with `k` labels and every sequence `J` of `m₀` indices
-with `p (J l) ≠ 0` for every `l`, the hypothesis `h = W μ T` that `W` outputs from `μ` and the
-examples `T = (S (J l))_l` satisfies
+/-- **The empirical condition with confidence 0.** Let $X$ and $Y$ be measurable spaces in which
+every single point is a measurable set, let $S = ((x_i, y_i))_{i < m}$ be a labelled sample, with
+$X|_S$ the set of its points $x_i$, let $\gamma$ be a real number and let $W$ be a learning rule
+that maps a natural number $k$, a list function $\mu : X|_S \to Y^k$ and a sample of any size to a
+hypothesis. Then $W$ satisfies the empirical $\gamma$-BRG condition for $S$ with confidence $0$ if
+and only if there is an integer $m_0$ such that for every probability distribution $p$ on the
+indices $\{0, \dots, m - 1\}$, every $k \ge 2$, every list function $\mu : X|_S \to Y^k$ and every
+sequence $(j_l)_{l < m_0}$ of indices with $p_{j_l} > 0$ for every $l$, the hypothesis
+$h = W(\mu, T)$ that $W$ outputs from $\mu$ and the examples $T = ((x_{j_l}, y_{j_l}))_{l < m_0}$
+satisfies
 
-`∑_i p_i 1[h(x_i) = y_i] ≥ (1/k + γ) ∑_i p_i 1[y_i ∈ μ(x_i)]`,
+$$\sum_i p_i \mathbf 1[h(x_i) = y_i] \ge (1/k + \gamma) \sum_i p_i \mathbf 1[y_i \in \mu(x_i)],$$
 
-where `y_i ∈ μ(x_i)` means `μ x_i j = y_i` for some `j`.
+where the sums run over the indices $i < m$ and $y_i \in \mu(x_i)$ means that $y_i$ is one of the
+$k$ labels of the list $\mu(x_i)$.
 
-Source: derived here: `m₀` examples drawn from `S` according to `p` have a law that puts positive
-mass on each such sequence `T` and is carried by these finitely many sequences. The right side is
-the empirical `γ`-BRG condition of N. Brukhim, A. Daniely, Y. Mansour and S. Moran, *Multiclass
+Source: derived here: $m_0$ examples drawn from $S$ according to $p$ have a law that puts positive
+mass on each such sequence $T$ and is carried by these finitely many sequences. The right side is
+the empirical $\gamma$-BRG condition of N. Brukhim, A. Daniely, Y. Mansour and S. Moran, *Multiclass
 boosting: simple and intuitive weak learning criteria*, Advances in Neural Information Processing
 Systems 36 (NeurIPS 2023), Definition 2, Equation (2) and footnote 1, p. 3 (numbering of
 arXiv:2307.00642v1, the version read), which asks that the rule, "when given m0 examples from S
