@@ -21,50 +21,67 @@ namespace WantedExt.Biology.IntegratedCompartmentalModelsWanted
 open MeasureTheory Filter
 open scoped Topology
 
-/-- Cumulative incidence as a function of cumulative force of infection. -/
+/-- For real $N$ (the population size) and $x$, the response is $\Psi(x) = N(1 - e^{-x})$: the
+cumulative incidence as a function of the cumulative force of infection $x$. -/
 noncomputable def response (N x : ℝ) : ℝ := N * (1 - Real.exp (-x))
 
-/-- The infectivity kernel associated with a finite-dimensional realization. -/
+/-- The infectivity kernel $A(\tau) = U e^{\tau\Sigma} V$ of the finite-dimensional realization
+given by a linear functional $U$ on $\mathbb R^n$ (a row vector), a linear map $\Sigma$ of
+$\mathbb R^n$ and a vector $V \in \mathbb R^n$ (a column vector), at a real time $\tau$. -/
 noncomputable def infectionKernel {n : ℕ}
     (U : (Fin n → ℝ) →L[ℝ] ℝ)
     (sigma : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (V : Fin n → ℝ) (τ : ℝ) : ℝ :=
   U ((NormedSpace.exp (τ • sigma)) V)
 
-/-- The integrated compartment state associated with a cumulative infection history. -/
+/-- The integrated compartment state of a cumulative infection history $w$ is
+$Q(t) = \int_0^\infty \Psi(w(t-\tau))\, e^{\tau\Sigma} V\, d\tau$, where $\Psi(x) = N(1 - e^{-x})$
+for a real $N$, $\Sigma$ is a linear map of $\mathbb R^n$ and $V \in \mathbb R^n$ (the integral is
+taken to be $0$ when the integrand is not integrable). -/
 noncomputable def integratedState {n : ℕ} (N : ℝ)
     (sigma : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (V : Fin n → ℝ)
     (w : ℝ → ℝ) (t : ℝ) : Fin n → ℝ :=
   ∫ τ in Set.Ici (0 : ℝ), response N (w (t - τ)) • (NormedSpace.exp (τ • sigma)) V
 
-/-- The standard compartment state associated with an incidence history. -/
+/-- The standard compartment state of an incidence history $FS$, with force of infection $F$ and
+susceptibles $S$, is $Y(t) = \int_0^\infty F(t-\tau) S(t-\tau)\, e^{\tau\Sigma} V\, d\tau$, where
+$\Sigma$ is a linear map of $\mathbb R^n$ and $V \in \mathbb R^n$ (the integral is taken to be $0$
+when the integrand is not integrable). -/
 noncomputable def standardState {n : ℕ}
     (sigma : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (V : Fin n → ℝ)
     (F S : ℝ → ℝ) (t : ℝ) : Fin n → ℝ :=
   ∫ τ in Set.Ici (0 : ℝ), (F (t - τ) * S (t - τ)) •
     (NormedSpace.exp (τ • sigma)) V
 
-/-- Renewal equation for the cumulative force of infection. -/
+/-- The cumulative force of infection $w$ solves the renewal equation when
+$w(t) = \int_0^\infty A(\tau)\, \Psi(w(t-\tau))\, d\tau$ for every real $t$, with kernel
+$A(\tau) = U e^{\tau\Sigma} V$, for a linear functional $U$ on $\mathbb R^n$, a linear map $\Sigma$
+of $\mathbb R^n$ and a vector $V \in \mathbb R^n$, and $\Psi(x) = N(1 - e^{-x})$ for a real $N$. -/
 def RenewalEquation {n : ℕ} (N : ℝ) (U : (Fin n → ℝ) →L[ℝ] ℝ)
     (sigma : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (V : Fin n → ℝ)
     (w : ℝ → ℝ) : Prop :=
   ∀ t, w t = ∫ τ in Set.Ici (0 : ℝ),
     infectionKernel U sigma V τ * response N (w (t - τ))
 
-/-- The closed integrated compartmental ODE, on all real times. -/
+/-- The closed integrated compartmental ODE on all real times: $Q : \mathbb R \to \mathbb R^n$ is
+differentiable at every real $t$ with $\dot Q(t) = \Sigma Q(t) + \Psi(UQ(t))\, V$, where $U$ is a
+linear functional on $\mathbb R^n$, $\Sigma$ a linear map of $\mathbb R^n$, $V \in \mathbb R^n$ and
+$\Psi(x) = N(1 - e^{-x})$ for a real $N$. -/
 def IntegratedODE {n : ℕ} (N : ℝ) (U : (Fin n → ℝ) →L[ℝ] ℝ)
     (sigma : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (V : Fin n → ℝ)
     (Q : ℝ → (Fin n → ℝ)) : Prop :=
   ∀ t, HasDerivAt Q (sigma (Q t) + response N (U (Q t)) • V) t
 
-/-- Vanishing homogeneous contribution from the infinite past. -/
+/-- Vanishing homogeneous contribution from the infinite past, for $Q : \mathbb R \to \mathbb R^n$
+and a linear map $\Sigma$ of $\mathbb R^n$: for every real $t$, $e^{(t-s)\Sigma} Q(s) \to 0$ as
+$s \to -\infty$. -/
 def PastBoundary {n : ℕ}
     (sigma : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)) (Q : ℝ → (Fin n → ℝ)) : Prop :=
   ∀ t, Tendsto (fun s => (NormedSpace.exp ((t - s) • sigma)) (Q s)) atBot (𝓝 0)
 
-/-- **Integrated form of compartmental epidemic models.** The state space is `ℝⁿ`,
-`U` represents a row vector, `V` a column vector, and `sigma` the compartment matrix.
-Its complex spectrum lies in the open left half-plane, and the realized infectivity
-kernel is nonnegative. Write `Ψ(x) = N (1 - exp(-x))`.
+/-- **Integrated form of compartmental epidemic models.** Let `N > 0`. The state space is
+`ℝⁿ`, `U` represents a row vector, `V` a column vector, and `sigma` the compartment matrix.
+Its complex spectrum lies in the open left half-plane, and the realized infectivity kernel
+is nonnegative. Write `Ψ(x) = N (1 - exp(-x))`.
 
 A continuous cumulative history tending to zero in the infinite past and satisfying
 renewal has the convolution state `Q`; this state satisfies
@@ -83,16 +100,14 @@ every past half-line, `F(-∞) = 0`, and `S(-∞) = N` make the page's history a
 improper-integral assumptions explicit. No entrywise positivity of `U`, `V`, or
 `sigma` is required.
 
-The converse requires the boundary condition: for `N = U = V = 1`, `sigma = -1`,
-the scalar ODE permits initial value `Q(0) = 2`, while the renewal right-hand side
-at zero is at most one for every history because `Ψ ≤ 1`.
-
 Prerequisite: `MathlibExt.Analysis.ODE.DuhamelWanted.duhamel_variation_of_constants`.
 Source: O. Diekmann and H. Inaba, "A systematic procedure for incorporating separable
 static heterogeneity into compartmental epidemic models", Journal of Mathematical
 Biology (2023), Sections 2–4, Equations (2.1)–(2.6), (3.1)–(3.5), and (4.1)–(4.11),
 https://doi.org/10.1007/s00285-023-01865-0. The past boundary condition corrects the
-unqualified converse printed after Equation (3.5). -/
+unqualified converse printed after Equation (3.5). The source does not state the boundedness
+criterion for the boundary condition, nor the stability, continuity and integrability
+assumptions. -/
 public theorem_wanted integrated_compartmental_models
     (n : ℕ) (N : ℝ) (hN : 0 < N)
     (U : (Fin n → ℝ) →L[ℝ] ℝ)
