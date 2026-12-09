@@ -28,3 +28,4 @@ Estimation from epidemic data: reproduction numbers and intervention effects, of
 - [Amplitudes, annual peak and periodicity ratio of a seasonal component](seasonal-component-spec.md)
 - [Proportion of infected individuals responsible for 80% of transmission](proportion-responsible80.md)
 - [Epidemic inference and surveillance](correlated-cumulative-incidence.md)
+- [Explicit solution of the generalized-growth model](generalized-growth-explicit-solution.md)

@@ -1,22 +1,27 @@
-# Candidate interpretation for superposition
+# The candidate ground rewrite interpretation for superposition
 
-Let $N$ be a set of clauses not containing the empty clause, and let $\succ$ and $\succ_C$ be the orderings of the [superposition calculus](superposition-calculus.md). For a set $R$ of ground rewrite rules, a ground equation $s \approx t$ is *true in $R$* if it holds in the [quotient](../equational-logic/term-algebra-modulo-an-equational-theory.md) $T_\Sigma(\emptyset)/R$ of the nonempty ground term algebra of the calculus's signature $\Sigma$, which has at least one constant symbol, which for convergent $R$ means that $s$ and $t$ are joinable by $\to_R$; a ground clause is true in $R$ if one of its literals is. By induction on $\succ_C$, define for every $C \in G_\Sigma(N)$ sets $E_C$ and $R_C = \bigcup_{D \prec_C C} E_D$ of ground rewrite rules: $E_C = \{s \to t\}$ if
+Let $N$ be a set of universally closed equality clauses, not containing the empty clause. Fix the signature with a constant and the ground term and clause orderings of the ordered calculus. Let $G_\Sigma(N)$ contain every ground substitution instance of every clause of $N$. For $C$ in this set, build its contribution $E_C$ by well-founded recursion on strictly smaller ground clauses. Write $R_C$ for the union of all $E_D$ with $D\prec_C C$. Ground truth in a set of rules means truth in its ground quotient: an equation is true if its two classes agree, a disequality if they differ, and a clause if one of its literals is true.
 
-1. $C = C' \vee s \approx t$,
-2. $s \approx t$ is strictly maximal in $C$,
-3. $s \succ t$,
-4. $C$ is false in $R_C$,
-5. $C'$ is false in $R_C \cup \{s \to t\}$, and
-6. $s$ is irreducible with respect to $R_C$;
+Set $E_C=\{s\to t\}$ exactly when $C$ can be written as $C'\vee s\approx t$ such that:
 
-in this case $C$ is *productive*. Otherwise $E_C = \emptyset$. Finally $R_\infty = \bigcup_{D \in G_\Sigma(N)} E_D$.
+1. this occurrence of the positive equality is strictly maximal in $C$;
+2. $s\succ t$;
+3. $C$ is false in $R_C$;
+4. $C'$ is false in $R_C\cup\{s\to t\}$; and
+5. $s$ is irreducible by $R_C$.
+
+Otherwise set $E_C=\varnothing$. The candidate is the ground quotient for the union $R_\infty$ of these contributions over all $C\in G_\Sigma(N)$. This defines the candidate; satisfaction of all clauses of $N$ is a separate theorem with additional hypotheses.
 
 ## Depends on
 
-- [Superposition calculus](superposition-calculus.md)
-- [Term rewriting systems](../automated-deduction/term-rewriting-systems.md)
-- [The term algebra modulo E is an E-algebra](../equational-logic/term-algebra-modulo-an-equational-theory.md)
+- [Ground term, literal and clause orderings](superposition-calculus.md)
+- [Quotient interpreting a set of ground equations](ground-equational-quotient.md)
+- [One-step rewriting and irreducibility](../automated-deduction/term-rewriting-systems.md)
+
+## Proof depends on
+
+- [Well-foundedness of the multiset extension, used twice for recursion on clauses](../term-rewriting/termination/the-multiset-extension-preserves-well-foundedness.md)
 
 ## Sources
 
-- U. Waldmann, *Automated Reasoning II*, lecture notes, Max Planck Institute for Informatics, summer semester 2024, <https://rg1-teaching.mpi-inf.mpg.de/autrea2-ss24/notes-current.pdf>, Section 3.4, the construction of candidate interpretations (Bachmair and Ganzinger), p. 54.
+- U. Waldmann, [*Automated Reasoning II*](https://rg1-teaching.mpi-inf.mpg.de/autrea2-ss24/notes-current.pdf), summer term 2024, §3.3, p. 53 (ground truth), §3.4, p. 54 (construction, conditions (a)–(f) and the union of rule contributions).

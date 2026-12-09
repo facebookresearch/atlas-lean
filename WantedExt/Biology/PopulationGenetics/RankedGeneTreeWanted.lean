@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeCost
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankedProbabilityRoot
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeBoundaryMassPosIff
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -38,13 +39,6 @@ open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent
 open Finset
 
 variable {n : ℕ}
-
-/-- For $n\ge2$ leaves and $0\le r\le n-2$ finite epochs,
-$B_r(\ell)>0$ if and only if $g_r\le\ell\le n$. Here $B_r$ is the ordered-prefix boundary
-mass and $g_r$ the LCA cutoff for that history on the dated tree with strictly ordered ages. -/
-theorem_wanted boundaryMass_pos_iff (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n)
-    {r ℓ : ℕ} (hr : r ≤ n - 2) :
-    0 < boundaryMass S G r ℓ ↔ ℓ ∈ Icc (minimumLineages S G r) n
 
 /-- For a finite epoch $0\le e<n-2$ with populations $P$ and
 duration $t$, suppose $g_{e+1}\le\ell\le n$. Theorem 2 gives the conditioning identity
