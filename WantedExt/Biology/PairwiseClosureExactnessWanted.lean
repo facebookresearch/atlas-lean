@@ -255,12 +255,13 @@ noncomputable def EquivalentSystems (ν : Measure ℕ) (κ β γ s₀ : ℝ) : P
 degree sequences converge in law and second moment to the probability degree law `ν`.
 Initially, vertices are independently susceptible with probability `s₀ ∈ (0,1)` and otherwise
 infectious. Positive mean degree and transmission exclude trivial epidemics; recovery has rate
-`γ ≥ 0`. These initialization and moment conditions make the configuration-model limit precise.
+`γ > 0`. These initialization and moment conditions make the configuration-model limit precise.
 Assume either `ψ(0)>0`, `ψ'(0)>0` and finite second moment, or `ψ(u)=u^n` with `n>0`.
 PGF derivatives are within `[0,1]`; integrability expresses actual moment finiteness.
 
-Both ordered-triple closure residuals divided by the number of vertices converge uniformly in
-probability on every finite time interval exactly when `ν` is Poisson-type with coefficient `κ`.
+For `κ ≥ 0`, both ordered-triple closure residuals divided by the number of vertices converge
+uniformly in probability on every finite time interval exactly when `ν` is Poisson-type with
+coefficient `κ`.
 The coefficients are `(n-1)/n` for binomial (including regular), `1` for Poisson, and `(r+1)/r`
 for negative binomial. Negative-binomial `p` is the failure probability. Degrees at most one
 give identically zero connected triples, including the Bernoulli endpoint `κ=0`.
@@ -282,7 +283,7 @@ theorem_wanted pairwiseClosure_exactness
     (size : ℕ → ℕ) (d : (j : ℕ) → Fin (size j) → ℕ)
     (G : (j : ℕ) → Ω → Matching (d j))
     (X : (j : ℕ) → ℝ → Ω → Fin (size j) → Fin 3)
-    (β γ s₀ κ : ℝ) (hβ : 0 < β) (hγ : 0 ≤ γ) (hs₀ : 0 < s₀ ∧ s₀ < 1)
+    (β γ s₀ κ : ℝ) (hβ : 0 < β) (hγ : 0 < γ) (hs₀ : 0 < s₀ ∧ s₀ < 1)
     (hκ : 0 ≤ κ) (hmean : 0 < ψ₁ ν 1)
     (hdegree : DegreeApproximation ν size d)
     (hSIR : ∀ j, ConfigurationSIR Ω P (size j) (d j) (G j) (X j) β γ s₀)
