@@ -10,15 +10,18 @@ module
 
 public import MathlibExt.GameTheory.SymmetricGame
 import Mathlib.Algebra.BigOperators.Field
+import MathlibExt.Analysis.Convex.StdSimplexWeights
+import MathlibExt.GameTheory.StackelbergCommitment
 
 /-!
 # Symmetrization of bimatrix games
 
-For an `M × N` bimatrix game `(A, B)` with positive payoffs, the symmetric game on `M ⊕ N` with
-matrix `C = [[0, A], [Bᵀ, 0]]` has symmetric Nash equilibria `z = (p, q)` exactly when the
-normalized blocks `p / ∑ p` and `q / ∑ q` form a Nash equilibrium of `(A, B)`, and every Nash
-equilibrium of `(A, B)` arises this way. Adding a constant to all payoffs, which changes no Nash
-equilibrium, makes the payoffs positive.
+For an `M × N` bimatrix game `(A, B)` with positive payoffs, consider the symmetric game on
+`M ⊕ N` with matrix `C = [[0, A], [Bᵀ, 0]]`. Every symmetric Nash equilibrium `z = (p, q)` of it has
+positive blocks whose normalizations `p / ∑ p` and `q / ∑ q` form a Nash equilibrium of `(A, B)`,
+and every Nash equilibrium `(x, y)` of `(A, B)` arises this way, from the symmetric equilibrium
+`(u x, v y) / (u + v)`, where `u` and `v` are the payoffs of `(x, y)`. Adding a constant to all
+payoffs, which changes no Nash equilibrium, makes the payoffs positive.
 
 ## Main results
 
@@ -49,7 +52,7 @@ namespace MathlibExt.GameTheory.BimatrixSymmetrization
 open Convexity Finset
 open LemkeHowsonWanted (bilinPayoff IsBimatrixNash IsSymmetricBimatrixNash
   isSymmetricBimatrixNash_iff isBimatrixNash_iff_forall_pure_deviation_le bilinPayoff_eq_left
-  bilinPayoff_add_const)
+  isBimatrixNash_add_const_iff)
 
 section General
 
@@ -58,12 +61,6 @@ variable {K L : Type*} [Fintype K] [Fintype L]
 -- The payoff of a pure row against a mixed column.
 private theorem bilinPayoff_single_left (C : K → L → ℝ) (k : K)
     (y : StdSimplex ℝ L) : bilinPayoff C (StdSimplex.single k) y = ∑ l, C k l * y.weights l := by
-  classical
-  simp [bilinPayoff, Finsupp.single_apply]
-
--- The payoff of a mixed row against a pure column.
-private theorem bilinPayoff_single_right (C : K → L → ℝ) (x : StdSimplex ℝ K)
-    (l : L) : bilinPayoff C x (StdSimplex.single l) = ∑ k, x.weights k * C k l := by
   classical
   simp [bilinPayoff, Finsupp.single_apply]
 
@@ -82,23 +79,6 @@ private theorem isSymmetricBimatrixNash_iff_pure (C : K → K → ℝ)
         ≤ ∑ k, y.weights k * bilinPayoff C z z :=
           sum_le_sum fun k _ => mul_le_mul_of_nonneg_left (h k) (y.weights_nonneg k)
       _ = bilinPayoff C z z := by rw [← sum_mul, y.total_of_fintype, one_mul]
-
--- The strategy with the given weights.
-private noncomputable def ofWeights (f : K → ℝ) (hf : ∀ k, 0 ≤ f k) (hs : ∑ k, f k = 1) :
-    StdSimplex ℝ K where
-  weights := Finsupp.equivFunOnFinite.symm f
-  nonneg k := by simpa using hf k
-  total := by simpa [Finsupp.sum_fintype] using hs
-
-private theorem ofWeights_weights (f : K → ℝ) (hf : ∀ k, 0 ≤ f k) (hs : ∑ k, f k = 1) (k : K) :
-    (ofWeights f hf hs).weights k = f k := by
-  simp [ofWeights]
-
--- A sum of nonnegative terms with a positive sum has a positive term.
-private theorem exists_pos_of_sum_pos {f : K → ℝ} (h : 0 < ∑ k, f k) : ∃ k, 0 < f k := by
-  by_contra hne
-  push Not at hne
-  exact absurd h (not_lt.2 (sum_nonpos fun k _ => hne k))
 
 end General
 
@@ -131,8 +111,10 @@ private theorem total (z : StdSimplex ℝ (M ⊕ N)) :
 -- The payoff of a mixed pair with positive payoffs is positive.
 private theorem bilinPayoff_pos {C : M → N → ℝ} (hC : ∀ i j, 0 < C i j) (x : StdSimplex ℝ M)
     (y : StdSimplex ℝ N) : 0 < bilinPayoff C x y := by
-  obtain ⟨i, hi⟩ := exists_pos_of_sum_pos (x.total_of_fintype ▸ one_pos : 0 < ∑ i, x.weights i)
-  obtain ⟨j, hj⟩ := exists_pos_of_sum_pos (y.total_of_fintype ▸ one_pos : 0 < ∑ j, y.weights j)
+  obtain ⟨i, -, hi⟩ := (sum_pos_iff_of_nonneg fun i _ => x.weights_nonneg i).1
+    (x.total_of_fintype ▸ one_pos : 0 < ∑ i, x.weights i)
+  obtain ⟨j, -, hj⟩ := (sum_pos_iff_of_nonneg fun j _ => y.weights_nonneg j).1
+    (y.total_of_fintype ▸ one_pos : 0 < ∑ j, y.weights j)
   unfold bilinPayoff
   refine lt_of_lt_of_le ?_ (single_le_sum (f := fun i => ∑ j, x.weights i * C i j * y.weights j)
     (fun i _ => sum_nonneg fun j _ => mul_nonneg (mul_nonneg (x.weights_nonneg i)
@@ -169,11 +151,11 @@ private theorem forward [Nonempty M] [Nonempty N] {A B : M → N → ℝ} (hA : 
   have hb0 : 0 ≤ b := sum_nonneg fun j _ => hqn j
   -- A positive block earns a positive payoff against every pure strategy of the other side.
   have hposB : 0 < a → ∀ j, 0 < ∑ i, B i j * p i := fun h j => by
-    obtain ⟨i, hi⟩ := exists_pos_of_sum_pos h
+    obtain ⟨i, -, hi⟩ := (sum_pos_iff_of_nonneg fun i _ => hpn i).1 h
     exact lt_of_lt_of_le (mul_pos (hB i j) hi) (single_le_sum (f := fun i => B i j * p i)
       (fun i _ => mul_nonneg (hB i j).le (hpn i)) (mem_univ i))
   have hposA : 0 < b → ∀ i, 0 < ∑ j, A i j * q j := fun h i => by
-    obtain ⟨j, hj⟩ := exists_pos_of_sum_pos h
+    obtain ⟨j, -, hj⟩ := (sum_pos_iff_of_nonneg fun j _ => hqn j).1 h
     exact lt_of_lt_of_le (mul_pos (hA i j) hj) (single_le_sum (f := fun j => A i j * q j)
       (fun j _ => mul_nonneg (hA i j).le (hqn j)) (mem_univ j))
   have hu : ∑ i, p i * ∑ j, A i j * q j ≤ a * V := by
@@ -211,12 +193,12 @@ private theorem forward [Nonempty M] [Nonempty N] {A B : M → N → ℝ} (hA : 
     have := hrowA i
     linarith
   -- The normalized blocks.
-  let x := ofWeights (fun i => p i / a) (fun i => div_nonneg (hpn i) ha.le)
+  let x := StdSimplex.ofWeights (fun i => p i / a) (fun i => div_nonneg (hpn i) ha.le)
     (by rw [← sum_div, ← ha_def, div_self ha.ne'])
-  let y := ofWeights (fun j => q j / b) (fun j => div_nonneg (hqn j) hb.le)
+  let y := StdSimplex.ofWeights (fun j => q j / b) (fun j => div_nonneg (hqn j) hb.le)
     (by rw [← sum_div, ← hb_def, div_self hb.ne'])
-  have hx : ∀ i, x.weights i = p i / a := ofWeights_weights _ _ _
-  have hy : ∀ j, y.weights j = q j / b := ofWeights_weights _ _ _
+  have hx : ∀ i, x.weights i = p i / a := StdSimplex.ofWeights_weights _ _ _
+  have hy : ∀ j, y.weights j = q j / b := StdSimplex.ofWeights_weights _ _ _
   refine ⟨x, y, a, b, ha, hb, fun i => ?_, fun j => ?_, ?_⟩
   · rw [hx, mul_div_cancel₀ _ ha.ne']
   · rw [hy, mul_div_cancel₀ _ hb.ne']
@@ -282,9 +264,11 @@ private theorem backward {A B : M → N → ℝ} (hA : ∀ i j, 0 < A i j) (hB :
     rw [Fintype.sum_sum_type]
     simp only [w, Sum.elim_inl, Sum.elim_inr, ← mul_sum, x.total_of_fintype, y.total_of_fintype,
       mul_one, hab]
-  let z := ofWeights w hw hws
-  have hzl : ∀ i, z.weights (.inl i) = a * x.weights i := fun i => ofWeights_weights _ _ _ _
-  have hzr : ∀ j, z.weights (.inr j) = b * y.weights j := fun j => ofWeights_weights _ _ _ _
+  let z := StdSimplex.ofWeights w hw hws
+  have hzl : ∀ i, z.weights (.inl i) = a * x.weights i := fun i =>
+    StdSimplex.ofWeights_weights _ _ _ _
+  have hzr : ∀ j, z.weights (.inr j) = b * y.weights j := fun j =>
+    StdSimplex.ofWeights_weights _ _ _ _
   refine ⟨z, a, b, ha, hb, hzl, hzr, ?_⟩
   rw [isSymmetricBimatrixNash_iff_pure]
   -- The value of `z` is `a * b * (u + v)`, which is `b * u` and `a * v`.
@@ -329,12 +313,6 @@ private theorem backward {A B : M → N → ℝ} (hA : ∀ i j, 0 < A i j) (hB :
     rw [show ∑ i, B i j * (a * x.weights i) = a * ∑ i, x.weights i * B i j by
       rw [mul_sum]; exact sum_congr rfl fun i _ => by ring]
     exact mul_le_mul_of_nonneg_left (hcolB j) ha.le
-
--- Adding a constant to all payoffs changes no Nash equilibrium.
-private theorem isBimatrixNash_add_const (A B : M → N → ℝ) (c : ℝ) (x : StdSimplex ℝ M)
-    (y : StdSimplex ℝ N) :
-    IsBimatrixNash (fun i j => A i j + c) (fun i j => B i j + c) x y ↔ IsBimatrixNash A B x y := by
-  simp only [IsBimatrixNash, bilinPayoff_add_const, add_le_add_iff_right]
 
 omit [Fintype M] [Fintype N] in
 -- Some constant makes all payoffs positive.
@@ -400,6 +378,6 @@ public theorem symmetrization_isBimatrixNash [Nonempty M] [Nonempty N] (A B : M 
       IsBimatrixNash (fun i j => A i j + c) (fun i j => B i j + c) x y ↔
         IsBimatrixNash A B x y :=
   ⟨fun hA hB => ⟨forward hA hB, backward hA hB⟩, exists_add_const_pos A B,
-    isBimatrixNash_add_const A B⟩
+    fun c => isBimatrixNash_add_const_iff A B c c⟩
 
 end MathlibExt.GameTheory.BimatrixSymmetrization
