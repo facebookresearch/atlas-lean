@@ -529,6 +529,11 @@ lemma levelDrag_eq_two_sqrt_iff {W ρ S CD0 k V : ℝ} (hρ : 0 < ρ) (hS : 0 < 
     rw [hb_eq, eq_div_iff hV2]
     ring
 
+/-- For `t ≥ 0`, the fourth power of `√(√t)` is `t`. -/
+private lemma sqrt_sqrt_pow_four {t : ℝ} (ht : 0 ≤ t) : Real.sqrt (Real.sqrt t) ^ 4 = t := by
+  calc Real.sqrt (Real.sqrt t) ^ 4 = (Real.sqrt (Real.sqrt t) ^ 2) ^ 2 := by ring
+    _ = t := by rw [Real.sq_sqrt (Real.sqrt_nonneg t), Real.sq_sqrt ht]
+
 /-- Identity for the formula `minDragSpeed`: for `W ≠ 0` and `ρ, S, CD0, k > 0` it solves
 `V ^ 4 = b / a`. It depends on `W` only through `W ^ 2`. -/
 lemma minDragSpeed_pow_four {W ρ S CD0 k : ℝ} (hW : W ≠ 0) (hρ : 0 < ρ) (hS : 0 < S)
@@ -537,15 +542,7 @@ lemma minDragSpeed_pow_four {W ρ S CD0 k : ℝ} (hW : W ≠ 0) (hρ : 0 < ρ) (
   have ht : 0 ≤ inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0 :=
     (div_pos (inducedDragFactor_pos hW hρ hS hk) (parasiteDragFactor_pos hρ hS hCD0)).le
   unfold minDragSpeed
-  have h1 : (Real.sqrt (Real.sqrt (inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0))) ^ 2
-      = Real.sqrt (inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0) :=
-    Real.sq_sqrt (Real.sqrt_nonneg _)
-  calc (Real.sqrt (Real.sqrt (inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0))) ^ 4
-      = ((Real.sqrt (Real.sqrt (inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0))) ^ 2)
-          ^ 2 := by
-        ring
-    _ = (Real.sqrt (inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0)) ^ 2 := by rw [h1]
-    _ = inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0 := Real.sq_sqrt ht
+  exact sqrt_sqrt_pow_four ht
 
 /-- The formula `minDragSpeed` is positive for `W ≠ 0` and `ρ, S, CD0, k > 0`; it depends on `W`
 only through `W ^ 2`. -/
@@ -564,39 +561,10 @@ lemma levelDrag_eq_two_sqrt_iff_eq_minDragSpeed {W ρ S CD0 k V : ℝ} (hW : 0 <
     levelDrag W ρ S CD0 k V =
         2 * Real.sqrt (parasiteDragFactor ρ S CD0 * inducedDragFactor W ρ S k) ↔
       V = minDragSpeed W ρ S CD0 k := by
-  have ha : 0 < parasiteDragFactor ρ S CD0 := parasiteDragFactor_pos hρ hS hCD0
-  have hb : 0 ≤ inducedDragFactor W ρ S k := by unfold inducedDragFactor; positivity
-  have ht : 0 ≤ inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0 :=
-    div_nonneg hb ha.le
-  rw [levelDrag_eq_two_sqrt_iff hρ hS hCD0 hk.le hV.ne']
-  unfold minDragSpeed
-  constructor
-  · intro h4eq
-    have h4 : V ^ 4 = (V ^ 2) ^ 2 := by ring
-    have hsq2 : (V ^ 2) ^ 2 =
-        (Real.sqrt (inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0)) ^ 2 := by
-      rw [← h4, h4eq, Real.sq_sqrt ht]
-    have hsq : V ^ 2
-        = Real.sqrt (inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0) := by
-      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq2 with h | h
-      · exact h
-      · have hV2nn : 0 ≤ V ^ 2 := sq_nonneg V
-        have htnn :=
-          Real.sqrt_nonneg (inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0)
-        linarith
-    have hsqV : V ^ 2 =
-        (Real.sqrt (Real.sqrt (inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0))) ^ 2 := by
-      rw [hsq, Real.sq_sqrt (Real.sqrt_nonneg _)]
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsqV with h | h
-    · exact h
-    · have hs := Real.sqrt_nonneg
-        (Real.sqrt (inducedDragFactor W ρ S k / parasiteDragFactor ρ S CD0))
-      linarith
-  · intro hVeq
-    rw [hVeq]
-    have hmd := minDragSpeed_pow_four hW.ne' hρ hS hCD0 hk
-    unfold minDragSpeed at hmd
-    exact hmd
+  have hmd := minDragSpeed_pos hW.ne' hρ hS hCD0 hk
+  rw [levelDrag_eq_two_sqrt_iff hρ hS hCD0 hk.le hV.ne',
+    ← minDragSpeed_pow_four hW.ne' hρ hS hCD0 hk]
+  exact pow_left_inj₀ hV.le hmd.le four_ne_zero
 
 /-- For positive weight and `ρ, S, CD0, k > 0`, the least level-flight drag over positive speeds
 is `2 * √(a * b)`. -/
@@ -850,6 +818,16 @@ private lemma levelPower_sub_eq {W ρ S CD0 k U V : ℝ} (hU : U ≠ 0) (hV : V 
   field_simp
   ring
 
+/-- For `ρ, S, CD0 > 0`, a speed `V` with `V ^ 4 = b / (3 * a)` satisfies `b = 3 * a * V ^ 4`. -/
+private lemma inducedDragFactor_eq_of_pow_four {W ρ S CD0 k V : ℝ} (hρ : 0 < ρ) (hS : 0 < S)
+    (hCD0 : 0 < CD0)
+    (hV4 : V ^ 4 = inducedDragFactor W ρ S k / (3 * parasiteDragFactor ρ S CD0)) :
+    inducedDragFactor W ρ S k = 3 * parasiteDragFactor ρ S CD0 * V ^ 4 := by
+  have h3a : (3 : ℝ) * parasiteDragFactor ρ S CD0 ≠ 0 :=
+    mul_ne_zero (by norm_num) (ne_of_gt (parasiteDragFactor_pos hρ hS hCD0))
+  rw [eq_div_iff h3a] at hV4
+  linear_combination -hV4
+
 /-- First-order condition, both ways: for `ρ, S, CD0 > 0`, a positive speed minimizes the power
 required over all positive speeds exactly when `V ^ 4 = b / (3 * a)`. No sign of `k` or `W` is
 needed: for `b ≤ 0` both sides are false. -/
@@ -872,9 +850,7 @@ lemma isMinOn_levelPower_iff {W ρ S CD0 k V : ℝ} (hρ : 0 < ρ) (hS : 0 < S) 
     rw [div_mul_cancel₀ _ hV20] at hmul
     linear_combination hmul
   · intro hV4
-    have hb : inducedDragFactor W ρ S k = 3 * parasiteDragFactor ρ S CD0 * V ^ 4 := by
-      rw [eq_div_iff h3a] at hV4
-      linear_combination -hV4
+    have hb := inducedDragFactor_eq_of_pow_four hρ hS hCD0 hV4
     rw [isMinOn_iff]
     intro U hU
     have hUpos : 0 < U := hU
@@ -918,16 +894,7 @@ lemma minPowerSpeed_pow_four {W ρ S CD0 k : ℝ} (hW : W ≠ 0) (hρ : 0 < ρ) 
     (div_pos (inducedDragFactor_pos hW hρ hS hk)
       (mul_pos (by norm_num) (parasiteDragFactor_pos hρ hS hCD0))).le
   unfold minPowerSpeed
-  have h1 :
-      (Real.sqrt (Real.sqrt (inducedDragFactor W ρ S k / (3 * parasiteDragFactor ρ S CD0)))) ^ 2
-      = Real.sqrt (inducedDragFactor W ρ S k / (3 * parasiteDragFactor ρ S CD0)) :=
-    Real.sq_sqrt (Real.sqrt_nonneg _)
-  calc (Real.sqrt (Real.sqrt (inducedDragFactor W ρ S k / (3 * parasiteDragFactor ρ S CD0)))) ^ 4
-      = ((Real.sqrt (Real.sqrt (inducedDragFactor W ρ S k / (3 * parasiteDragFactor ρ S CD0)))) ^ 2)
-          ^ 2 := by
-        ring
-    _ = (Real.sqrt (inducedDragFactor W ρ S k / (3 * parasiteDragFactor ρ S CD0))) ^ 2 := by rw [h1]
-    _ = inducedDragFactor W ρ S k / (3 * parasiteDragFactor ρ S CD0) := Real.sq_sqrt ht
+  exact sqrt_sqrt_pow_four ht
 
 /-- For positive weight and `ρ, S, CD0, k > 0`, every positive speed other than `V_mp` needs
 strictly more power: `V_mp` is the unique positive minimizer. -/
@@ -937,13 +904,8 @@ lemma levelPower_minPowerSpeed_lt {W ρ S CD0 k V : ℝ} (hW : 0 < W) (hρ : 0 <
   have hW0 : W ≠ 0 := ne_of_gt hW
   have ha := parasiteDragFactor_pos hρ hS hCD0
   have hmp := minPowerSpeed_pos hW0 hρ hS hCD0 hk
-  have hmp4 := minPowerSpeed_pow_four hW0 hρ hS hCD0 hk
-  have h3a : (3 : ℝ) * parasiteDragFactor ρ S CD0 ≠ 0 :=
-    mul_ne_zero (by norm_num) (ne_of_gt ha)
-  have hb : inducedDragFactor W ρ S k
-      = 3 * parasiteDragFactor ρ S CD0 * minPowerSpeed W ρ S CD0 k ^ 4 := by
-    rw [eq_div_iff h3a] at hmp4
-    linear_combination -hmp4
+  have hb := inducedDragFactor_eq_of_pow_four hρ hS hCD0
+    (minPowerSpeed_pow_four hW0 hρ hS hCD0 hk)
   have hdiff := levelPower_sub_eq (ne_of_gt hV) (ne_of_gt hmp) hb
   have hsub : V - minPowerSpeed W ρ S CD0 k ≠ 0 := fun h => hne (sub_eq_zero.mp h)
   have hpos : 0 < parasiteDragFactor ρ S CD0 * (V - minPowerSpeed W ρ S CD0 k) ^ 2
@@ -992,20 +954,14 @@ lemma levelPower_strictAntiOn {W ρ S CD0 k : ℝ} (hW : 0 < W) (hρ : 0 < ρ) (
   have hW0 : W ≠ 0 := ne_of_gt hW
   have ha := parasiteDragFactor_pos hρ hS hCD0
   have hm := minPowerSpeed_pos hW0 hρ hS hCD0 hk
-  have hm4 := minPowerSpeed_pow_four hW0 hρ hS hCD0 hk
-  have h3a : (3 : ℝ) * parasiteDragFactor ρ S CD0 ≠ 0 :=
-    mul_ne_zero (by norm_num) (ne_of_gt ha)
-  have hb : inducedDragFactor W ρ S k
-      = 3 * parasiteDragFactor ρ S CD0 * minPowerSpeed W ρ S CD0 k ^ 4 := by
-    rw [eq_div_iff h3a] at hm4
-    linear_combination -hm4
+  have hb := inducedDragFactor_eq_of_pow_four hρ hS hCD0
+    (minPowerSpeed_pow_four hW0 hρ hS hCD0 hk)
   intro X hX Y hY hXY
   rw [Set.mem_Ioc] at hX hY
   obtain ⟨hX0, hXm⟩ := hX
   obtain ⟨hY0, hYm⟩ := hY
   have hXm' : X < minPowerSpeed W ρ S CD0 k := lt_of_lt_of_le hXY hYm
   have hkey := levelPower_sub_factor W ρ S CD0 k X Y (ne_of_gt hX0) (ne_of_gt hY0)
-  rw [hb] at hkey
   have hYX : 0 < Y * X := mul_pos hY0 hX0
   have hYXm : Y * X < minPowerSpeed W ρ S CD0 k ^ 2 := by
     calc Y * X ≤ minPowerSpeed W ρ S CD0 k * X :=
@@ -1018,41 +974,14 @@ lemma levelPower_strictAntiOn {W ρ S CD0 k : ℝ} (hW : 0 < W) (hρ : 0 < ρ) (
     have e3 : X ^ 2 < minPowerSpeed W ρ S CD0 k ^ 2 := by nlinarith [hXm', hX0.le, hm]
     linarith [hYXm, e1, e3]
   have hSpos : 0 < Y ^ 2 + Y * X + X ^ 2 := by positivity
-  have hm2pos : 0 < minPowerSpeed W ρ S CD0 k ^ 2 := by positivity
-  have step1 : (Y * X) * (Y ^ 2 + Y * X + X ^ 2)
-      ≤ minPowerSpeed W ρ S CD0 k ^ 2 * (Y ^ 2 + Y * X + X ^ 2) :=
-    mul_le_mul_of_nonneg_right hYXm.le hSpos.le
-  have step2 : minPowerSpeed W ρ S CD0 k ^ 2 * (Y ^ 2 + Y * X + X ^ 2)
-      < minPowerSpeed W ρ S CD0 k ^ 2 * (3 * minPowerSpeed W ρ S CD0 k ^ 2) :=
-    mul_lt_mul_of_pos_left hS hm2pos
-  have hring : minPowerSpeed W ρ S CD0 k ^ 2 * (3 * minPowerSpeed W ρ S CD0 k ^ 2)
-      = 3 * minPowerSpeed W ρ S CD0 k ^ 4 := by ring
-  rw [hring] at step2
   have hprod : (Y ^ 2 + Y * X + X ^ 2) * (Y * X)
-      < 3 * minPowerSpeed W ρ S CD0 k ^ 4 := by
-    have hcomm : (Y ^ 2 + Y * X + X ^ 2) * (Y * X)
-        = (Y * X) * (Y ^ 2 + Y * X + X ^ 2) := by ring
-    rw [hcomm]
-    linarith [step1, step2]
-  have hlt : Y ^ 2 + Y * X + X ^ 2
-      < 3 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X) := by
-    rw [lt_div_iff₀ hYX]
-    exact hprod
+      < 3 * minPowerSpeed W ρ S CD0 k ^ 2 * minPowerSpeed W ρ S CD0 k ^ 2 :=
+    mul_lt_mul'' hS hYXm hSpos.le hYX.le
   have hbracket : parasiteDragFactor ρ S CD0 * (Y ^ 2 + Y * X + X ^ 2)
-      - 3 * parasiteDragFactor ρ S CD0 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X) < 0 := by
-    have h1 : parasiteDragFactor ρ S CD0
-        * (Y ^ 2 + Y * X + X ^ 2 - 3 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X)) < 0 :=
-      mul_neg_of_pos_of_neg ha (by linarith [hlt])
-    have h2 : parasiteDragFactor ρ S CD0 * (Y ^ 2 + Y * X + X ^ 2)
-        - 3 * parasiteDragFactor ρ S CD0 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X)
-        = parasiteDragFactor ρ S CD0
-          * (Y ^ 2 + Y * X + X ^ 2 - 3 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X)) := by
-      ring
-    rw [h2]
-    exact h1
-  have hmul : (Y - X) * (parasiteDragFactor ρ S CD0 * (Y ^ 2 + Y * X + X ^ 2)
-      - 3 * parasiteDragFactor ρ S CD0 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X)) < 0 :=
-    mul_neg_of_pos_of_neg (by linarith [hXY]) hbracket
+      - inducedDragFactor W ρ S k / (Y * X) < 0 := by
+    rw [sub_neg, lt_div_iff₀ hYX, hb]
+    linarith [mul_lt_mul_of_pos_left hprod ha]
+  have hmul := mul_neg_of_pos_of_neg (sub_pos.mpr hXY) hbracket
   linarith [hkey, hmul]
 
 /-- For positive weight and `ρ, S, CD0, k > 0`, the power required strictly increases with speed
@@ -1063,19 +992,13 @@ lemma levelPower_strictMonoOn {W ρ S CD0 k : ℝ} (hW : 0 < W) (hρ : 0 < ρ) (
   have hW0 : W ≠ 0 := ne_of_gt hW
   have ha := parasiteDragFactor_pos hρ hS hCD0
   have hm := minPowerSpeed_pos hW0 hρ hS hCD0 hk
-  have hm4 := minPowerSpeed_pow_four hW0 hρ hS hCD0 hk
-  have h3a : (3 : ℝ) * parasiteDragFactor ρ S CD0 ≠ 0 :=
-    mul_ne_zero (by norm_num) (ne_of_gt ha)
-  have hb : inducedDragFactor W ρ S k
-      = 3 * parasiteDragFactor ρ S CD0 * minPowerSpeed W ρ S CD0 k ^ 4 := by
-    rw [eq_div_iff h3a] at hm4
-    linear_combination -hm4
+  have hb := inducedDragFactor_eq_of_pow_four hρ hS hCD0
+    (minPowerSpeed_pow_four hW0 hρ hS hCD0 hk)
   intro X hX Y hY hXY
   rw [Set.mem_Ici] at hX hY
   have hX0 : 0 < X := lt_of_lt_of_le hm hX
   have hY0 : 0 < Y := lt_of_lt_of_le hm hY
   have hkey := levelPower_sub_factor W ρ S CD0 k X Y (ne_of_gt hX0) (ne_of_gt hY0)
-  rw [hb] at hkey
   have hYX : 0 < Y * X := mul_pos hY0 hX0
   have hYXm : minPowerSpeed W ρ S CD0 k ^ 2 < Y * X := by
     calc minPowerSpeed W ρ S CD0 k ^ 2
@@ -1086,42 +1009,15 @@ lemma levelPower_strictMonoOn {W ρ S CD0 k : ℝ} (hW : 0 < W) (hρ : 0 < ρ) (
     have e1 : minPowerSpeed W ρ S CD0 k ^ 2 ≤ Y ^ 2 := by nlinarith [hY, hm.le, hY0.le]
     have e3 : minPowerSpeed W ρ S CD0 k ^ 2 ≤ X ^ 2 := by nlinarith [hX, hm.le, hX0.le]
     linarith [hYXm, e1, e3]
-  have hSpos : 0 < Y ^ 2 + Y * X + X ^ 2 := by positivity
   have hm2pos : 0 < minPowerSpeed W ρ S CD0 k ^ 2 := by positivity
-  have step1 : minPowerSpeed W ρ S CD0 k ^ 2 * (Y ^ 2 + Y * X + X ^ 2)
-      ≤ (Y * X) * (Y ^ 2 + Y * X + X ^ 2) :=
-    mul_le_mul_of_nonneg_right hYXm.le hSpos.le
-  have step2 : minPowerSpeed W ρ S CD0 k ^ 2 * (3 * minPowerSpeed W ρ S CD0 k ^ 2)
-      < minPowerSpeed W ρ S CD0 k ^ 2 * (Y ^ 2 + Y * X + X ^ 2) :=
-    mul_lt_mul_of_pos_left hS hm2pos
-  have hring : minPowerSpeed W ρ S CD0 k ^ 2 * (3 * minPowerSpeed W ρ S CD0 k ^ 2)
-      = 3 * minPowerSpeed W ρ S CD0 k ^ 4 := by ring
-  rw [hring] at step2
-  have hprod : 3 * minPowerSpeed W ρ S CD0 k ^ 4
-      < (Y ^ 2 + Y * X + X ^ 2) * (Y * X) := by
-    have hcomm : (Y ^ 2 + Y * X + X ^ 2) * (Y * X)
-        = (Y * X) * (Y ^ 2 + Y * X + X ^ 2) := by ring
-    rw [hcomm]
-    linarith [step1, step2]
-  have hgt : 3 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X)
-      < Y ^ 2 + Y * X + X ^ 2 := by
-    rw [div_lt_iff₀ hYX]
-    exact hprod
+  have hprod : 3 * minPowerSpeed W ρ S CD0 k ^ 2 * minPowerSpeed W ρ S CD0 k ^ 2
+      < (Y ^ 2 + Y * X + X ^ 2) * (Y * X) :=
+    mul_lt_mul'' hS hYXm (by positivity) hm2pos.le
   have hbracket : 0 < parasiteDragFactor ρ S CD0 * (Y ^ 2 + Y * X + X ^ 2)
-      - 3 * parasiteDragFactor ρ S CD0 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X) := by
-    have h1 : 0 < parasiteDragFactor ρ S CD0
-        * (Y ^ 2 + Y * X + X ^ 2 - 3 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X)) :=
-      mul_pos ha (by linarith [hgt])
-    have h2 : parasiteDragFactor ρ S CD0 * (Y ^ 2 + Y * X + X ^ 2)
-        - 3 * parasiteDragFactor ρ S CD0 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X)
-        = parasiteDragFactor ρ S CD0
-          * (Y ^ 2 + Y * X + X ^ 2 - 3 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X)) := by
-      ring
-    rw [h2]
-    exact h1
-  have hmul : 0 < (Y - X) * (parasiteDragFactor ρ S CD0 * (Y ^ 2 + Y * X + X ^ 2)
-      - 3 * parasiteDragFactor ρ S CD0 * minPowerSpeed W ρ S CD0 k ^ 4 / (Y * X)) :=
-    mul_pos (by linarith [hXY]) hbracket
+      - inducedDragFactor W ρ S k / (Y * X) := by
+    rw [sub_pos, div_lt_iff₀ hYX, hb]
+    linarith [mul_lt_mul_of_pos_left hprod ha]
+  have hmul := mul_pos (sub_pos.mpr hXY) hbracket
   linarith [hkey, hmul]
 
 /-! ## J. Distinct from the minimum-drag speed -/
