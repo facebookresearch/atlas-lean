@@ -29,6 +29,7 @@ public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInv
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckendorfVariationDensityTail
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerUniquelyErgodic
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerIterateBlockDigits
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerStoppingBlockOne
 
 /-!
 # Variation of the Zeckendorf sum of digits
@@ -65,6 +66,8 @@ The result `zeckOdometer_uniquely_ergodic` is not stated here either: it is prov
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerUniquelyErgodic`.
 The result `zeckOdometer_iterate_block_digits` is not stated here either: it is proved in
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerIterateBlockDigits`.
+The result `zeckOdometer_stopping_block_one` is not stated here either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerStoppingBlockOne`.
 -/
 
 namespace MetaMathlibExt
@@ -182,32 +185,6 @@ public theorem zeckOdometer_of_forall {x : ℕ → Bool}
     obtain ⟨k, hk, h1, h2⟩ := hP
     rcases h k hk with h' | h' <;> simp_all
   · rfl
-
-/-- **Stopping condition for a block of size one.** Write $F_j$ for the Fibonacci numbers
-($F_1 = F_2 = 1$). For $r \in \mathbb{N}$ let $Z(r)$ be the set of indices in the Zeckendorf
-representation $r = \sum_{j \in Z(r)} F_j$ (all indices $\ge 2$, no two consecutive), and let
-$r_j = 1$ if $j \in Z(r)$ and $r_j = 0$ otherwise. Let $\mathbb{X} \subseteq \{0,1\}^{\mathbb{N}}$
-be the set of Zeckendorf-adic integers (sequences with $x_0 = x_1 = 0$ and no two consecutive
-ones), and write $x + n = T^n(x)$ for the $n$-th iterate of the Zeckendorf odometer $T$. Let
-$x \in \mathbb{X}$ and $\ell \ge 2$ with $x_i = 0$ for $\ell \le i \le \ell + 5$, and let $r$
-satisfy $r_{\ell+1} = r_{\ell+5} = 0$ and $r_{\ell+3} = 1$. Let
-$\tilde r = \sum_{j \in Z(r),\, j \le \ell} F_j$ be the part of $r$ of index at most $\ell$. Then
-$(x + \tilde r + F_{\ell+3})_k = (x + \tilde r)_k = x_k$ for every $k \ge \ell + 4$, and
-$(x + r)_k = (x + \tilde r + F_{\ell+3})_k = (x + \tilde r)_k$ for every $k$ with
-$2 \le k \le \ell + 2$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Corollary 12 (`jis-2024-24.3.2-cor-12`). -/
-public theorem_wanted zeckOdometer_stopping_block_one {x : ℕ → Bool} (hx : x ∈ zeckAdic)
-    {ℓ r : ℕ} (hℓ : 2 ≤ ℓ) (hx0 : ∀ i, ℓ ≤ i → i ≤ ℓ + 5 → x i = false)
-    (hr1 : ℓ + 1 ∉ Nat.zeckendorf r) (hr5 : ℓ + 5 ∉ Nat.zeckendorf r)
-    (hr3 : ℓ + 3 ∈ Nat.zeckendorf r) :
-    let rt := (((Nat.zeckendorf r).filter (· ≤ ℓ)).map Nat.fib).sum
-    (∀ k, ℓ + 4 ≤ k → zeckOdometer^[rt + Nat.fib (ℓ + 3)] x k = zeckOdometer^[rt] x k ∧
-        zeckOdometer^[rt] x k = x k) ∧
-      ∀ k, 2 ≤ k → k ≤ ℓ + 2 → zeckOdometer^[r] x k = zeckOdometer^[rt + Nat.fib (ℓ + 3)] x k ∧
-        zeckOdometer^[rt + Nat.fib (ℓ + 3)] x k = zeckOdometer^[rt] x k
 
 open MeasureTheory
 
