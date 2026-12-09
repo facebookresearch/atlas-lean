@@ -28,4 +28,5 @@ Harvesting at constant effort only rescales the logistic parameters, so everythi
 
 ## Sources
 
-- A. Tesfay, D. Tesfay, J. Brannan and J. Duan, *A Logistic-Harvest Model with Allee Effect under Multiplicative Noise*, arXiv:2008.01692 (2020), <https://doi.org/10.48550/arXiv.2008.01692>. Section 3.2 (Equations 3.4–3.8, explicit solution); Section 3.3 (Theorem 1, Fokker–Planck equation, and the stationary density).
+- A. Tesfay, D. Tesfay, J. Brannan and J. Duan, *A logistic-harvest model with allee effect under multiplicative noise*, *Stochastics and Dynamics* (2021), article 2150044 (published online 23 February 2021), <https://doi.org/10.1142/S0219493721500441>. The refereed version of the preprint cited next; its text could not be opened, and the locators are those of arXiv:2008.01692v1.
+- A. Tesfay, D. Tesfay, J. Brannan and J. Duan, *A Logistic-Harvest Model with Allee Effect under Multiplicative Noise*, arXiv:2008.01692v1 (2020), <https://arxiv.org/abs/2008.01692v1>. Section 3.2 (Equations 3.4–3.8, explicit solution); Section 3.3 (Theorem 1, Fokker–Planck equation, and the stationary density).
