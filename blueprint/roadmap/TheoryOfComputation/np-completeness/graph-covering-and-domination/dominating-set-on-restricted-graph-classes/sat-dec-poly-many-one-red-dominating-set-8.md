@@ -3,5 +3,5 @@
 The reduction is
 polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT2], comment, with edge
-subdivision; Zverovich and Zverovich (1995); ISGCI (`gc_553`).
+For the underlying NP-hardness result: per ISGCI, class gc_553 (domination perfect ∩ triangle-free),
+Domination is NP-complete (ISGCI class references: Zverovich and Zverovich (1991; 1995)).
