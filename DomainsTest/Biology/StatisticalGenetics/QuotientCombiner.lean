@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.QuotientCombiner
+import Domains.Biology.StatisticalGenetics.QuotientCombiner
 import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
