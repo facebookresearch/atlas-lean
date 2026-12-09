@@ -26,4 +26,4 @@ In the stable queue, class-$j$ services finish at the same long-run rate $\lambd
 ## Sources
 
 - I. Adan and J. Resing, [*Queueing Systems*](https://iadan.win.tue.nl/queueing.pdf), March 26, 2015, §§3.4–3.5, pp. 26–27 (rate balance, server occupation and Poisson sampling); §§7.6–7.7, pp. 70–71, eq. (7.15) (conditional residual mean); §9.1, pp. 89–90 (class-weighted residual in the work seen at arrival); §9.2, p. 92 (cutoff at class $i$).
-- K. Sigman, [*Some basic renewal theory: The Renewal Reward Theorem*](https://www.columbia.edu/~ks20/4106-18-Fall/Notes-RRT.pdf), 2018, Theorem 1.2 and §1.3, pp. 6–7 (integrated remaining lifetime over one interval).
+- K. Sigman, [*Some basic renewal theory: The Renewal Reward Theorem*](https://www.columbia.edu/~ks20/4106-18-Fall/Notes-RRT.pdf), 2018, Theorem 1.2 and §1.4, Proposition 1.1 (pp. 6–7), pp. 6–7 (integrated remaining lifetime over one interval).
