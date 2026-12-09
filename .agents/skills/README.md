@@ -1,7 +1,5 @@
 # ATLAS skills
 
-One folder per skill, for agents working on ATLAS.
-
 | Skill | Use it for |
 | --- | --- |
 | [atlas-security](atlas-security/SKILL.md) | Read first, before any other work: working safely |
