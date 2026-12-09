@@ -96,6 +96,17 @@ noncomputable def observedAlleles (p error : PMF Bool) : PMF Bool :=
 noncomputable def ibdAlleles (p : PMF Bool) : PMF ((Bool × Bool) × (Bool × Bool)) :=
   (offspring (iidGenotype p)).bind fun a => p.map fun b => ((a.1, a.2), (a.1, b))
 
+/-- For alleles `a`, `b`, `c` and `d`, `ibdAlleles p` gives the first individual the ordered allele
+pair `(a, b)` and the second `(c, d)` with probability `p a * p b * p d` when `a = c`, and `0`
+otherwise. -/
+theorem ibdAlleles_apply (p : PMF Bool) (a b c d : Bool) :
+    ibdAlleles p ((a, b), (c, d)) =
+      if a = c then p a * p b * p d else 0 := by
+  simp only [ibdAlleles, PMF.bind_apply, tsum_fintype, Fintype.sum_prod_type,
+    Fintype.sum_bool, PMF.map_apply]
+  cases a <;> cases b <;> cases c <;> cases d <;>
+    simp [offspring_apply, gamete_iidGenotype, mul_assoc]
+
 noncomputable def errorFreeIBD (p : PMF Bool) : PMF (Genotype × Genotype) :=
   (ibdAlleles p).map genotypePair
 
@@ -594,10 +605,10 @@ the extended log of the product of their likelihood ratios, with marker-specific
 error laws.
 Missing markers contribute a neutral likelihood ratio of one.
 
-Thresholding maximal intervals, linear segment scanning, and thinning markers to approximate
-linkage equilibrium are applications of these scores. The product has a joint-likelihood
-interpretation when marker data
-are independent under both models.
+Not proved here (context from the source): thresholding maximal intervals, linear segment
+scanning, and thinning markers to approximate linkage equilibrium are applications of these
+scores, and the product has a joint-likelihood interpretation when marker data are independent
+under both models.
 
 Source: B. L. Browning and S. R. Browning, "Detecting identity by descent and estimating genotype
 error rates in sequence data", The American Journal of Human Genetics 93 (2013), 840–851,
