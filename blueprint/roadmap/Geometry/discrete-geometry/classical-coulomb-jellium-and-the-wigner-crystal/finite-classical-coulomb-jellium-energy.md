@@ -11,11 +11,13 @@ $$
 
 Here $|\cdot|$ is the Euclidean norm and all integrals are with respect to Lebesgue measure. The first term does not include point self-interactions. The other terms are, respectively, the interaction of the points with the background and the self-energy of the background.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - Euclidean distance and the Lebesgue integral on $\mathbb R^3$.
 
-## Proof depends on
+Proof prerequisites:
 
 - Local integrability of $x\mapsto |x|^{-1}$ in three dimensions for finite integrals over a bounded region.
 

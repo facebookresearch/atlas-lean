@@ -116,15 +116,15 @@ def build_mkdocs(docs: Path, site: Path, summary: str) -> None:
     (docs / "SUMMARY.md").write_text(summary)
     config = docs.parent / f"{site.name}.yml"
     config.write_text("\n".join([
-        f"INHERIT: {json.dumps(str(ROOT / 'mkdocs.yml'))}",
+        f"INHERIT: {json.dumps(str(ROOT / 'website' / 'mkdocs.yml'))}",
         f"docs_dir: {json.dumps(str(docs))}",
         f"site_dir: {json.dumps(str(site))}",
         "theme:",
         "  name: material",
-        f"  custom_dir: {json.dumps(str(ROOT / 'theme'))}",
+        f"  custom_dir: {json.dumps(str(ROOT / 'website' / 'theme'))}",
         "hooks:",
-        f"  - {json.dumps(str(ROOT / 'hooks' / 'title_only_search.py'))}",
-        f"  - {json.dumps(str(ROOT / 'hooks' / 'trim_pages.py'))}",
+        f"  - {json.dumps(str(ROOT / 'website' / 'hooks' / 'title_only_search.py'))}",
+        f"  - {json.dumps(str(ROOT / 'website' / 'hooks' / 'trim_pages.py'))}",
         "",
     ]))
     subprocess.run([*MKDOCS, "build", "--strict", "--quiet", "--config-file", str(config)], check=True)
@@ -279,7 +279,7 @@ class MathlibPagesTests(unittest.TestCase):
         from mkdocs.config import load_config
 
         with tempfile.TemporaryDirectory() as docs, tempfile.TemporaryDirectory() as site:
-            excluded = load_config(str(ROOT / "mkdocs.yml"), docs_dir=docs, site_dir=site)["exclude_docs"]
+            excluded = load_config(str(ROOT / "website" / "mkdocs.yml"), docs_dir=docs, site_dir=site)["exclude_docs"]
         self.assertEqual([rule.pattern for rule in excluded.patterns if rule.include is not None], ["/migrations/"])
         self.assertTrue(excluded.match_file("migrations/README.md"))
         self.assertTrue(excluded.match_file("migrations/2026-11-01-bump.md"))
@@ -324,6 +324,25 @@ class MathlibPagesTests(unittest.TestCase):
         self.assertEqual([path for path in order if not isinstance(titles[path], str) or not titles[path].strip()
                           or titles[path].splitlines() != [titles[path]]], [])
         self.assertEqual([path for path in order if not isinstance(descriptions[path], str)], [])
+
+    def test_subfields_at_any_depth_title_their_groups_in_order(self):
+        taxonomy = {"subjects": {"Geometry": {"title": "Geometry", "fields": [
+            {"slug": "differential", "title": "Differential geometry", "subfields": [
+                {"slug": "manifolds", "title": "Differentiable manifolds", "description": "Charts.", "subfields": [
+                    {"slug": "riemannian", "title": "Riemannian geometry", "subfields": [
+                        {"slug": "spectral", "title": "Spectral geometry"}]}]},
+                {"slug": "curves", "title": "Curves"}]},
+            {"slug": "convex", "title": "Convex geometry"}]}}}
+        titles, descriptions, order, subfields = pages.taxonomy_tree(taxonomy)
+        self.assertEqual(order, ["Geometry", "Geometry/differential", "Geometry/differential/manifolds",
+                                 "Geometry/differential/manifolds/riemannian",
+                                 "Geometry/differential/manifolds/riemannian/spectral", "Geometry/differential/curves",
+                                 "Geometry/convex"])
+        self.assertEqual(titles["Geometry/differential/manifolds/riemannian/spectral"], "Spectral geometry")
+        self.assertEqual(descriptions["Geometry/differential/manifolds"], "Charts.")
+        self.assertEqual(subfields["Geometry/differential/manifolds/riemannian"], {"spectral"})
+        self.assertEqual(subfields["Geometry/differential"], {"manifolds", "curves"})
+        self.assertEqual(subfields["Geometry"], {"differential", "convex"})
 
     def test_one_page_per_module_grouped_by_topic(self):
         self.assertEqual(self.report["declarations"], len(NODES))
@@ -1243,6 +1262,34 @@ class MoveFragmentTests(unittest.TestCase):
                 folder.unlink()
                 folder.symlink_to(root / "real")
             same(card_moves.read_fragments(folders["card"]), pages.read_move_fragments(folders["mathlib"]))
+
+    def test_routes_follow_subfields_at_any_depth(self):
+        # A topic in a subfield three levels below its subject has a route of five components, and one four levels
+        # below of six: the record takes rows for both, and still refuses what is no route at any depth.
+        c0 = "a" * 40
+        for index, to in (("Geometry/differential/manifolds/riemannian/weyl-law",
+                           "Geometry/differential/manifolds/riemannian/spectral/weyl-law"),
+                          ("Geometry/differential/manifolds/riemannian/spectral/weyl-law-2",
+                           "Geometry/differential/manifolds/riemannian/spectral/weyl-law")):
+            with self.subTest(index=index):
+                self.assertIsNone(pages.row_problem(move(index, c0, "topic", "Weyl law", ALPHA, to)))
+        for route in ("Geometry/differential/manifolds/riemannian/spectral/outside/x/",
+                      "Geometry/differential/../riemannian/spectral", "Geometry/differential/manifolds/Riemannian/x/y",
+                      "geometry/differential/manifolds/riemannian/spectral"):
+            with self.subTest(route=route):
+                self.assertIsNotNone(pages.route_problem(route))
+
+    def test_the_writer_writes_no_row_the_record_would_refuse(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Repo(Path(directory) / "repo")
+            c0 = repo.commit(START)
+            base = repo.commit(MOVED)
+            bad = [move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha"),
+                   move("S/f/../alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha")]
+            status, message = pages.write_moves(repo.root, "bad", bad, base)
+            self.assertEqual(status, 1)
+            self.assertIn("row 2: index:", message)
+            self.assertFalse((repo.root / pages.MOVES).exists() and any((repo.root / pages.MOVES).iterdir()))
 
     def test_the_writer_names_a_fragment_as_new_moves_does(self):
         with tempfile.TemporaryDirectory() as directory:
