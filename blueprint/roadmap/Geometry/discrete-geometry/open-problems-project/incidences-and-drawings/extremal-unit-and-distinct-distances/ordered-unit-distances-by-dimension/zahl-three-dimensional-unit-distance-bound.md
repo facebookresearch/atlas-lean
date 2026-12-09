@@ -2,12 +2,14 @@
 
 For every $\varepsilon>0$ there is a constant $C_\varepsilon$ such that every set of $n\ge1$ distinct points in Euclidean $\mathbb R^3$ spans at most $C_\varepsilon n^{295/197+\varepsilon}$ unit distances. A unit distance here is an unordered pair at Euclidean distance one. The constant may depend on $\varepsilon$ but not on the set or on $n$. The result makes no assertion for $\varepsilon=0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Number of unit distances](../../../../part-01/distinct-and-unit-distances/unit-dist-num.md) in the Euclidean metric on $\mathbb R^3$.
 - The upper-bound convention $O_\varepsilon$, with $\varepsilon$ fixed while $n$ varies.
 
-## Proof depends on
+Proof prerequisites:
 
 - Incidences between a point set and the unit spheres centered at the points: each unordered pair at distance one contributes two incidences. The bound uses the incidence analysis in Zahl's paper, including the decomposition of three-dimensional circles into arcs that intersect pairwise at most once and the subsequent bounds on circles and point incidences from intersections of spheres. A planar point–circle crossing-number bound on its own would not give the three-dimensional estimate.
 

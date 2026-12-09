@@ -2428,6 +2428,7 @@
   "WantedExt/Geometry/UnitSquareInComplementErdosProblem214Wanted": {"to": "Geometry/discrete-geometry", "title": "Unit squares in the complement of a set"},
   "WantedExt/Geometry/WenteShadowProblemAMR69Problem0011Wanted": {"to": "Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces", "title": "Wente's shadow problem"},
   "WantedExt/Geometry/WuPicardHyperplanesAMR55Problem0009Wanted": {"to": "Geometry/differential-geometry/differentiable-manifolds/complex-geometry", "title": "Picard-type theorems for hyperplanes"},
+  "WantedExt/Geometry/ZahlUnitDistanceUpperBoundWanted": {"to": "Geometry/discrete-geometry", "title": "Discrete geometry in The Open Problems Project", "folder": "open-problems-project"},
   "WantedExt/GraphTheory/AIMLinearAlgebraProblem4Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Spectral inequalities for graphs"},
   "WantedExt/GraphTheory/AbelianSpokeGraphFinitenessAIMOtherProblem50Wanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Abelian spoke graphs"},
   "WantedExt/GraphTheory/AcyclicChromaticMaxDegreeErdosProblem797Wanted": {"to": "GraphTheory/graph-coloring", "title": "Acyclic colourings"},
