@@ -96677,6 +96677,7 @@
 "MathlibExt.Analysis.StarlikeCoefficientSuccessiveDifferenceWanted.IsStarlike": "e17984395fd53194",
 "MathlibExt.Analysis.StarlikeCoefficientSuccessiveDifferenceWanted.conjecture": "48e6851b8142441d",
 "MathlibExt.Analysis.StarlikeCoefficientSuccessiveDifferenceWanted.conjecture_holds": "6e2df12d0869f151",
+"MathlibExt.Analysis.SteinEquation.stein_equation_series_solution_unique": "b3b0ce70ff21b786",
 "MathlibExt.Analysis.StieltjesProductIntegral.IsControl": "9668af51ee40823c",
 "MathlibExt.Analysis.StieltjesProductIntegral.IsControl.neg": "a5ce7bb8b1572beb",
 "MathlibExt.Analysis.StieltjesProductIntegral.IsControl.self": "561aa3a3e679363d",
