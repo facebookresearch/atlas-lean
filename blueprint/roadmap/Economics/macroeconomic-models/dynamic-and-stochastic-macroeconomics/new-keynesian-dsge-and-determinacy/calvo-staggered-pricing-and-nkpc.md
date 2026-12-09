@@ -2,7 +2,7 @@
 
 Combining the log-linearized Calvo optimal reset-price recursion with the aggregate price-index identity around a zero-inflation steady state yields the forward-looking New Keynesian Phillips curve linking current inflation to expected future inflation and real marginal cost.
 
-Consider a discrete-time economy with discount factor $\beta \in (0, 1)$, Calvo price-stickiness parameter $\theta \in (0, 1)$, log aggregate price index $p_t$, inflation $\pi_t = p_t - p_{t-1}$, log optimal reset price $p_t^*$, and log-deviation of real marginal cost $\widehat{mc}_t$. Around a symmetric zero-inflation steady state, first-order log-linearization of Calvo staggered price setting yields two linear identities:
+Consider a discrete-time economy with discount factor $\beta \in (0, 1)$, Calvo price-stickiness parameter $\theta \in (0, 1)$, log aggregate price index $p_t$, inflation $\pi_t = p_t - p_{t-1}$, log optimal reset price $p_t^*$, and log-deviation of real marginal cost $\widehat{mc}_t$. Fix a date $t\ge1$ on a filtered probability space with information $\mathcal F_s$ at date $s$. All four processes are integrable at every date; for $s\le t$, $p_s$, $\pi_s$ and $\widehat{mc}_s$ are $\mathcal F_t$-measurable. All equalities between random variables hold almost surely. Assume the inflation identity and both log-linearized Calvo pricing identities at every date $s\ge1$; the latter two are displayed at $t$ below.
 
 1. **Aggregate price-index law of motion:** $\pi_t = (1 - \theta)(p_t^* - p_{t-1})$.
 2. **Optimal reset-price recursion:**
@@ -11,7 +11,7 @@ Consider a discrete-time economy with discount factor $\beta \in (0, 1)$, Calvo 
     p_t^* - p_{t-1} = (1 - \beta \theta) \sum_{k=0}^{\infty} (\beta \theta)^k \mathbb{E}_t\bigl[\widehat{mc}_{t+k} + p_{t+k} - p_{t-1}\bigr],
     $$
 
-    assuming uniformly bounded conditional expectations $\mathbb{E}_t[|\widehat{mc}_{t+k}|] \le M$ and $\mathbb{E}_t[|\pi_{t+k}|] \le M$ almost surely (ensuring absolute convergence).
+    assuming a constant $M$ with $\mathbb{E}_t[|\widehat{mc}_{t+k}|] \le M$ and $\mathbb{E}_t[|\pi_{t+k}|] \le M$ almost surely for every $k \ge 0$.
 
 **Theorem (Woodford 2003; Clarida–Galí–Gertler 1999).**
 
@@ -26,20 +26,6 @@ Consider a discrete-time economy with discount factor $\beta \in (0, 1)$, Calvo 
     $$
     \pi_t = \beta \mathbb{E}_t[\pi_{t+1}] + \kappa x_t, \qquad \kappa = \lambda_{\mathrm{pc}} \Theta > 0.
     $$
-
-**Proof sketch.** Separating the $k = 0$ term from (2) and applying the law of iterated expectations gives
-
-$$
-p_t^* - p_{t-1} = (1 - \beta \theta) \widehat{mc}_t + \pi_t + \beta \theta \mathbb{E}_t[p_{t+1}^* - p_t].
-$$
-
-Substituting $p_t^* - p_{t-1} = \pi_t / (1 - \theta)$ and $p_{t+1}^* - p_t = \pi_{t+1} / (1 - \theta)$ from (1) and collecting terms yields
-
-$$
-\frac{\theta}{1 - \theta} \pi_t = (1 - \beta \theta) \widehat{mc}_t + \frac{\beta \theta}{1 - \theta} \mathbb{E}_t[\pi_{t+1}].
-$$
-
-Multiplying through by $(1 - \theta) / \theta > 0$ gives the NKPC.
 
 ## Sources
 
