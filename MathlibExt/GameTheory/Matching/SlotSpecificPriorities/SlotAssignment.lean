@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.Matching.SlotSpecificPriorities.Basic
 public import Mathlib.Data.Finset.Option
+public import Mathlib.Data.Finset.Max
 
 /-!
 # Slot assignments of a branch with slot-specific priorities
@@ -29,7 +30,8 @@ leaves every slot weakly better off (`slotAssignment_erase_and_union`).
 ## Implementation notes
 
 The slot assignment is defined slot by slot (`takenUpTo`), choosing in each slot the element that
-its priority, a strict total order, ranks above every other candidate (`best`).
+its priority, a strict total order, ranks above every other candidate (`best`): the least element
+in the linear order that Mathlib's `linearOrderOfSTO` makes of the priority.
 
 ## References
 
@@ -47,62 +49,43 @@ section Best
 
 variable {α : Type*}
 
--- A nonempty finite set has an element that a strict total order ranks above all the others.
-theorem exists_best (o : StrictTotalOrder α) (s : Finset α) (h : s.Nonempty) :
-    ∃ m ∈ s, ∀ m' ∈ s, m ≠ m' → o.lt m m' := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => exact absurd h (by simp)
-  | insert a s ha ih =>
-    rcases s.eq_empty_or_nonempty with rfl | hs
-    · refine ⟨a, mem_insert_self a ∅, fun m' hm' hne => ?_⟩
-      simp only [insert_empty, mem_singleton] at hm'
-      exact absurd hm'.symm hne
-    · obtain ⟨m, hm, hbest⟩ := ih hs
-      by_cases hma : o.lt m a
-      · refine ⟨m, mem_insert_of_mem hm, fun m' hm' hne => ?_⟩
-        rcases mem_insert.1 hm' with rfl | hm'
-        · exact hma
-        · exact hbest m' hm' hne
-      · have hne : a ≠ m := fun e => ha (e ▸ hm)
-        have ham : o.lt a m := (o.total hne).resolve_right hma
-        refine ⟨a, mem_insert_self a s, fun m' hm' hne' => ?_⟩
-        rcases mem_insert.1 hm' with rfl | hm'
-        · exact absurd rfl hne'
-        · by_cases hmm : m = m'
-          · exact hmm ▸ ham
-          · exact o.trans ham (hbest m' hm' hmm)
+-- The linear order of a strict total order `o`, in which `a < b` when `o` ranks `a` above `b`.
+noncomputable abbrev linearOrderOf (o : StrictTotalOrder α) : LinearOrder α :=
+  haveI := Classical.decRel o.lt
+  linearOrderOfSTO o.lt
 
--- The element of a nonempty finite set that a strict total order ranks highest.
+-- The element of a nonempty finite set that a strict total order ranks highest: its least element
+-- in that order.
 noncomputable def best (o : StrictTotalOrder α) (s : Finset α) (h : s.Nonempty) : α :=
-  Classical.choose (exists_best o s h)
+  letI := linearOrderOf o
+  s.min' h
 
 theorem best_mem (o : StrictTotalOrder α) (s : Finset α) (h : s.Nonempty) : best o s h ∈ s :=
-  (Classical.choose_spec (exists_best o s h)).1
+  letI := linearOrderOf o
+  s.min'_mem h
 
-theorem best_lt (o : StrictTotalOrder α) (s : Finset α) (h : s.Nonempty) :
-    ∀ m' ∈ s, best o s h ≠ m' → o.lt (best o s h) m' :=
-  (Classical.choose_spec (exists_best o s h)).2
+private theorem best_lt (o : StrictTotalOrder α) (s : Finset α) (h : s.Nonempty) :
+    ∀ m' ∈ s, best o s h ≠ m' → o.lt (best o s h) m' := by
+  let := linearOrderOf o
+  intro m' hm' hne
+  exact lt_of_le_of_ne (s.min'_le m' hm') hne
 
 -- The highest element is unique.
-theorem eq_best (o : StrictTotalOrder α) {s : Finset α} (h : s.Nonempty) {m : α} (hm : m ∈ s)
-    (hbest : ∀ m' ∈ s, m ≠ m' → o.lt m m') : m = best o s h := by
-  by_contra hne
-  exact o.irrefl m (o.trans (hbest _ (best_mem o s h) hne) (best_lt o s h m hm (Ne.symm hne)))
-
--- An element ranked highest in a set is ranked highest in every subset containing it.
-theorem best_eq_of_subset (o : StrictTotalOrder α) {s t : Finset α} (hs : s.Nonempty)
-    (ht : t.Nonempty) (hst : s ⊆ t) (hm : best o t ht ∈ s) : best o s hs = best o t ht :=
-  (eq_best o hs hm fun m' hm' hne => best_lt o t ht m' (hst hm') hne).symm
+private theorem eq_best (o : StrictTotalOrder α) {s : Finset α} (h : s.Nonempty) {m : α}
+    (hm : m ∈ s) (hbest : ∀ m' ∈ s, m ≠ m' → o.lt m m') : m = best o s h := by
+  let := linearOrderOf o
+  refine le_antisymm (s.le_min' h m fun y hy => ?_) (s.min'_le m hm)
+  by_cases e : m = y
+  · exact e ▸ le_rfl
+  · exact le_of_lt (hbest y hy e)
 
 -- The highest element of a larger set is ranked weakly above the highest element of a smaller
 -- one.
-theorem best_weakly_above_of_subset (o : StrictTotalOrder α) {s t : Finset α}
+private theorem best_weakly_above_of_subset (o : StrictTotalOrder α) {s t : Finset α}
     (hs : s.Nonempty) (ht : t.Nonempty) (hst : s ⊆ t) :
     best o t ht = best o s hs ∨ o.lt (best o t ht) (best o s hs) := by
-  by_cases he : best o t ht = best o s hs
-  · exact Or.inl he
-  · exact Or.inr (best_lt o t ht _ (hst (best_mem o s hs)) he)
+  let := linearOrderOf o
+  exact eq_or_lt_of_le (Finset.min'_subset hs hst)
 
 end Best
 
@@ -170,20 +153,12 @@ noncomputable def branchChoice (Y : Finset X) (b : B) : Finset X :=
   (univ : Finset (Fin (q b))).biUnion fun ℓ =>
     ((slotAssignment agent branch q slotPrio Y b ℓ).map Subtype.val).toFinset
 
-theorem best_congr {α : Type*} (o : StrictTotalOrder α) {s t : Finset α} (hs : s.Nonempty)
+private theorem best_congr {α : Type*} (o : StrictTotalOrder α) {s t : Finset α} (hs : s.Nonempty)
     (ht : t.Nonempty) (h : s = t) : best o s hs = best o t ht := by
   subst h
   rfl
 
 variable {agent branch q slotPrio}
-
-theorem takenUpTo_of_le {Y : Finset X} {b : B} {n : ℕ} {ℓ : Fin (q b)} (h : n ≤ ℓ.val) :
-    takenUpTo agent branch q slotPrio Y b n ℓ = none := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    simp only [takenUpTo, show ℓ.val ≠ n by omega, ↓reduceIte]
-    exact ih (by omega)
 
 theorem takenUpTo_of_lt {Y : Finset X} {b : B} {n : ℕ} {ℓ : Fin (q b)} (h : ℓ.val < n) :
     takenUpTo agent branch q slotPrio Y b n ℓ =
@@ -293,7 +268,7 @@ private def UsedBefore {b : B} (taken : Fin (q b) → Option { x : X // branch x
     Option.map (fun m : { x : X // branch x = b } => agent m.val) (taken ℓ') = some a
 
 -- Adding contracts of a new agent: the candidates of a slot grow, as long as the agents used by
--- the earlier slots are the old ones together with the new agent.
+-- the earlier slots are among the old ones and the new agent.
 variable (agent branch q) in
 private theorem slotCandidates_subset_of_used {Y W : Finset X} {b : B} {i : I}
     (hY : ∀ y ∈ Y, agent y ≠ i) {t t' : Fin (q b) → Option { x : X // branch x = b }}
@@ -310,8 +285,8 @@ private theorem slotCandidates_subset_of_used {Y W : Finset X} {b : B} {i : I}
     · exact hm.2 ℓ'' hℓ'' he''
     · exact hY _ hm.1 hi
 
--- The agents used by the first `n` slots with the new agent's contracts are the old ones
--- together with the new agent (Kominers–Sönmez, Claim 2).
+-- The agents used by the first `n` slots with the new agent's contracts are among the old ones
+-- and the new agent (Kominers–Sönmez, Claim 2).
 private theorem usedBefore_union {Y W : Finset X} {b : B} {i : I}
     (hY : ∀ y ∈ Y, agent y ≠ i) (hW : ∀ w ∈ W, agent w = i) (n : ℕ) :
     ∀ a, UsedBefore agent branch q (slotAssignment agent branch q slotPrio (Y ∪ W) b) n a →
