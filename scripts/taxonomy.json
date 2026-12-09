@@ -27876,6 +27876,7 @@
   "WantedExt/Combinatorics/SimpleGraph/MonomialGraphClassificationWanted": {"to": "GraphTheory/extremal-graph-theory", "title": "Monomial graphs of girth eight"},
   "WantedExt/Combinatorics/SimpleGraph/RamseyThreeTWanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Graph Ramsey numbers"},
   "WantedExt/Combinatorics/SimpleGraph/SmallRamseyNumbersWanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Small Ramsey numbers"},
+  "WantedExt/Combinatorics/SimpleHypersurfacePoleResidueWanted": {"to": "Combinatorics/elementary-enumeration/analytic-combinatorics", "title": "Smooth, multiple and cone point asymptotics"},
   "WantedExt/Combinatorics/SimplexDictionaryWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Polyhedral combinatorics and linear programming"},
   "WantedExt/Combinatorics/SinglyEvenMagicSquaresWanted": {"to": "Combinatorics/designs-latin-squares", "title": "Magic squares"},
   "WantedExt/Combinatorics/SlowANimWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},

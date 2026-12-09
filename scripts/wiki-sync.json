@@ -21834,6 +21834,7 @@
 "Combinatorics.HoneycombBridge.weight": "42fc9e80ae6f82b3",
 "Combinatorics.Line.reindex": "1658ab774aad41aa",
 "Combinatorics.Line.reindex_apply": "f4d41002dcdfa1a2",
+"Combinatorics.SimpleHypersurfacePoleResidue.simple_hypersurface_pole_residue": "1344853207ce092a",
 "Combinatorics.Subspace.comp": "c4745a8f0de0b9bf",
 "Combinatorics.Subspace.compLine": "419460313dd972e5",
 "Combinatorics.Subspace.compLine_apply": "7b132749c14790d4",
