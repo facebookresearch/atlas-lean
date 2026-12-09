@@ -13,8 +13,6 @@ $$
 
 Strong convexity of the regularized objective gives $\|A(S^{(i)}) - A(S)\| \le 2\rho/(rm)$, hence $\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i) \le \rho\|A(S^{(i)}) - A(S)\| \le 2\rho^2/(rm)$ (Section 13.3.1). The expected generalization gap equals the replace-one gap, and the expected empirical risk of $A(S)$ is at most $L_D(w) + r\|w\|^2$ since $A(S)$ minimizes the regularized objective (Section 13.4). Optimize $r$ for the last statement.
 
-Derived (not stated in the cited source): the two-sided growth inequality, with strong convexity modulus $2r$, gives $\|A(S^{(i)}) - A(S)\| \le \rho/(rm)$, so $A$ is on-average replace-one stable with the smaller rate $\rho^2/(rm)$.
-
 ## Depends on
 
 - [Stability of regularized loss minimization](../../generalization-bounds-and-concentration/stability-of-regularized-loss-minimization.md)
