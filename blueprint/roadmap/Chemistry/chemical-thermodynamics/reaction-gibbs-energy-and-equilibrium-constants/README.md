@@ -26,3 +26,4 @@ Activities, the reaction quotient and the standard reaction Gibbs energy, and th
 - [Activity eq iff molality Activity Coefficient](activity-eq-iff-molality-activity-coeffi.md)
 - [Electrochemical Potential mul activity](electrochemical-potential-mul-activity.md)
 - [Tendsto potential sub](tendsto-potential-sub.md)
+- [Molar reaction Gibbs energy at zero inner potential, its standard value and the affinity](molar-reaction-gibbs-energy-2.md)
