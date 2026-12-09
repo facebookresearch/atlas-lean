@@ -26388,6 +26388,7 @@
   "WantedExt/Biology/RedoxThresholdWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
   "WantedExt/Biology/ReducedCoordinatesWanted": {"to": "Biology/systems-biology", "title": "Stochastic mass action, metabolic control and flux balance"},
   "WantedExt/Biology/ReducedTrajectoryRescalingWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
+  "WantedExt/Biology/RefractorySpikingInvarianceWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/RegularInteriorDosingWanted": {"to": "Biology/cancer-genomics", "title": "Controllability of adaptive cancer therapy"},
   "WantedExt/Biology/ReliabilityMatrixWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
   "WantedExt/Biology/ReplicatorPolynomialPersistenceWanted": {"to": "Biology/population-dynamics", "title": "Chemostat"},
