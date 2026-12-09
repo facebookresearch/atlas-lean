@@ -2,6 +2,8 @@
 
 **Question as posed (TOPP 28).** Let $A\subset\mathbb R^3$ be a finite set with three-dimensional convex hull and no four points coplanar. Consider the [geometric flip graph](fixed-vertex-tetrahedral-flip-connectivity.md) of tetrahedralizations of $\operatorname{conv}(A)$ using exactly $A$, with edges given by geometric 2-to-3 and 3-to-2 flips. Can this graph have more than one node and contain a node with no neighbor?
 
+As recorded in The Open Problems Project, Problem 28 ("It is not even known whether the flip graph might contain an isolated node."), which lists the problem as open (entry last revised 22 December 2008; read 9 December 2026).
+
 The condition on the number of nodes matters: a tetrahedralization that is the only node would have no neighbor, but it would not witness a disconnected graph. A witness here must supply a second tetrahedralization of the same point set, as well as show that no allowed flip leaves the proposed isolated node. Showing that certain flips are geometrically invalid, or that there is no flip in a particular direction, does not by itself exclude all flips in the undirected graph.
 
 ## Depends on
