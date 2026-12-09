@@ -14,12 +14,14 @@ $$\psi_{ij} \circ p_0^* \alpha_i = p_1^* \alpha_j \circ \varphi_{ij}$$
 
 for all $i, j \in I$. A descent datum is **effective** if it is isomorphic to the canonical descent datum $(f_i^* \mathcal{F}, \mathrm{can}_{ij})$ associated to some quasi-coherent $\mathcal{O}_S$-module $\mathcal{F}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md)
 - [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md)
 - [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
