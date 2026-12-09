@@ -14,14 +14,10 @@ $$
 
 and satisfies matching upper and lower bounds:
 
-- *Upper bound:* $\mathrm{CCZ}$ (and $\mathrm{CCX}$) decomposes exactly into $7$ $T$/$T^\dagger$ gates and $6$ CNOTs at $T$-depth $3$ with $0$ ancillas, or $T$-count $7$ and $T$-depth $1$ using $4$ clean ancillas (Selinger 2013, Section III).
-- *Matching lower bound:* No ancilla-free unitary Clifford+$T$ circuit with $T$-count $\le 6$ implements $\mathrm{CCX}$ (or $\mathrm{CCZ}$) up to global phase (Gosset–Kliuchnikov–Mosca–Russo 2014, Theorem 1; Amy et al. 2013).
+- *Upper bound:* $\mathrm{CCZ}$ (and $\mathrm{CCX}$) decomposes exactly into $7$ $T$/$T^\dagger$ gates at $T$-depth $3$ with $0$ ancillas (Amy et al. 2013, Fig. 13), or $T$-count $7$ and $T$-depth $1$ using $4$ ancillas (Selinger 2013, abstract).
+- *Matching lower bound:* No ancilla-free unitary Clifford+$T$ circuit with $T$-count $\le 6$ implements $\mathrm{CCX}$ (or $\mathrm{CCZ}$) up to global phase (Gosset–Kliuchnikov–Mosca–Russo 2014, abstract).
 
 **(2) Reduction to $4$ $T$-gates with measurement and $1$ ancilla.** Allowing one clean ancilla qubit, intermediate computational-basis measurement, and classically controlled Clifford corrections reduces the exact $\mathrm{CCX}$ (or $\mathrm{CCZ}$) $T$-count from $7$ to $4$ (Jones 2013, Phys. Rev. A 87, 022328, Section II).
-
-## Proof sketch
-
-For the $7$-gate identity, verify for every $(a, b, c) \in \{0, 1\}^3$ that the integer expression $a + b + c - (a \oplus b) - (a \oplus c) - (b \oplus c) + (a \oplus b \oplus c)$ equals $4 a b c$ (it vanishes whenever any bit is $0$, and equals $1 + 1 + 1 - 0 - 0 - 0 + 1 = 4$ when $a = b = c = 1$), so $e^{i(\pi/4)\cdot 4abc} = (-1)^{abc}$. Each of the $7$ parity terms requires one $T$ or $T^\dagger$ gate, and computing the $4$ non-singleton parities onto $4$ clean ancillas in parallel executes all $7$ $T$-gates simultaneously in $T$-depth $1$. Optimality of $7$ ancilla-free follows from channel-representation smallest-denominator-exponent analysis over $\mathbb{Z}[\frac{1}{\sqrt{2}}, i]$ (Gosset et al. 2014).
 
 ## Depends on
 
