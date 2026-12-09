@@ -42,7 +42,7 @@ Together with the general lower bound $\tau_c \ge 1/\lambda_1$, where $\lambda_1
 
 ## Expansion
 
-Summing the node equations over $j$ and splitting $\Pr[Y_j = S, Y_k = I] = \Pr[Y_k = I] - \Pr[Y_j = I, Y_k = I] - \Pr[Y_j = R, Y_k = I]$, the three contributions become $\mathbb{E}[w_I^{T}\Delta w_I]$ (each infected node counted with its degree), $-\mathbb{E}[w_I^{T}Aw_I]$ and $-\mathbb{E}[w_I^{T}Aw_R]$. Combining the first two with $\Delta - A = Q$ gives Theorem 1. For Theorem 2, set $d\tilde y_I/dt^* = 0$ in the SIS identity, which gives $\tau^{-1} = \mathbb{E}[\tilde w_I^{T}Q\tilde w_I]/(N\tilde y_I)$. The Laplacian property $w^{T}Qw = \sum_{l\in\mathcal{L}}(w_{l^+} - w_{l^-})^2$ turns the numerator into $\sum_i\Pr[X_i = I]\sum_ja_{ij}\Pr[X_j = S \mid X_i = I]$. The mediant inequality $\min_k a_k/q_k \le \sum a_k/\sum q_k$ then gives $\tau^{-1} \ge \min_i\sum_ja_{ij}\Pr[X_j = S \mid X_i = I] \ge d_{\min}\min_{(k,l)\in\mathcal{L}}\Pr[X_k = S \mid X_l = I]$. Letting the prevalence tend to $0$ (the threshold regime) turns the last factor into $1 - \varepsilon_G$, and inverting gives the bound.
+- Prove Theorems 1 and 2 (Van Mieghem, arXiv:1402.1731v1).
 
 ## Sources
 

@@ -38,7 +38,7 @@ When all intermediate Adair coefficients are positive, cumulative constants equa
 
 ## Expansion
 
-- Prove the lemma: part 1 by telescoping the stepwise ratios $\beta_j/\beta_{j-1}$, and part 2 by summing the microscopic weight $K^i$ over the $\binom{N}{i}$ subsets of size $i$, which gives $\beta_i = \binom{N}{i}K^i$ (in Kaihnsa et al.'s notation, $a_k = \binom{N}{k}K^k$ for $w_i = K$ and $w_I = 1$ when $|I| > 1$), and then the binomial theorem for $P$, the ligation-state law and $Y$ (derived, not stated in the source).
+- Prove the lemma, including the specialization $a_k = \binom{N}{k}K^k$ of Kaihnsa et al.'s Definition 2.2 to $w_i = K$ and $w_I = 1$ for $|I| > 1$ (derived, not stated in the source).
 
 ## Sources
 

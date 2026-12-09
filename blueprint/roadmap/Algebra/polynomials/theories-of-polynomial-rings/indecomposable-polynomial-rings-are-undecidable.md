@@ -23,7 +23,7 @@ Conventions: $R$ need not be reduced; $0 \ne 1$ is needed, since for the zero ri
 
 ## Expansion
 
-The nilradical $N_S$ of $S = R[X]$, its set of nilpotent elements, is defined by one formula in every polynomial ring, and if $S$ is indecomposable then $S/N_S$ is a reduced indecomposable polynomial ring. A definable ideal gives a uniform interpretation of $S/N_S$ in $S$, and composing it with the uniform translation of sentences about $(\mathbb{Z}^+, +, \mid)$ into sentences about reduced indecomposable polynomial rings, from the linked theorem, yields undecidability for all indecomposable polynomial rings at once. As in the source, a polynomial ring in several variables is written as a univariate polynomial ring over the polynomial ring in the other variables. For clause 2, the source first gives two-dimensional interpretations of structures on the positive integers, then obtains interpretations of $(\mathbb Z, +, \times)$ by composition (Proposition 1.4, Theorem 2.5, Proposition 2.10 and Theorem 2.11).
+- Prove the theorem as the source does: interpret $S/N_S$ in $S$ through the uniformly definable nilradical and compose with the linked theorem's uniform translation; for clause 2, compose the source's two-dimensional interpretations of structures on the positive integers into interpretations of $(\mathbb Z,+,\times)$ (Proposition 1.4, Theorem 2.5, Proposition 2.10 and Theorem 2.11).
 
 A good expansion adds and links pages for the uniform first-order definition of the nilradical in polynomial rings and for the interpretations of arithmetic in polynomial rings over fields.
 

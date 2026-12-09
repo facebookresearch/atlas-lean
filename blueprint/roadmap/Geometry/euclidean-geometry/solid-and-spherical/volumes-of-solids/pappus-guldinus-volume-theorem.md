@@ -23,10 +23,6 @@ the area of the region multiplied by the distance traveled by its centroid. This
 
 For example, a closed disc of radius $r>0$ with center $(R,z_0)$, where $R>r$, is such a region on $[R-r,R+r]$, bounded by $f(x)=z_0+\sqrt{r^2-(x-R)^2}$ and $g(x)=z_0-\sqrt{r^2-(x-R)^2}$. Its area is $\pi r^2$, its centroid has distance $R$ from the axis, and the resulting solid torus has volume $2\pi^2Rr^2$.
 
-## Proof sketch
-
-The method of cylindrical shells gives $\operatorname{vol}(S)=2\pi\int_a^b x(f(x)-g(x))\,dx$. Substituting the displayed formula for $\bar{x}$ gives $2\pi\bar{x}A$. This is the proof given for a region between two graphs in the cited textbook.
-
 ## Depends on
 
 None. The region, solid of revolution, area and centroid coordinate are specified in the statement.
@@ -34,6 +30,10 @@ None. The region, solid of revolution, area and centroid coordinate are specifie
 ## Proof depends on
 
 None among the blueprint pages. The proof uses the cylindrical-shell formula from the cited textbook.
+
+## Expansion
+
+- Prove the theorem by the method of cylindrical shells, as the cited textbook does for a region between two graphs (Strang–Herman, §2.6, Theorem 2.14).
 
 ## Sources
 

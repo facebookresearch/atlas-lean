@@ -10,9 +10,8 @@ So under the condition, the truncated pair sum computed with the minimum image c
 
 ## Expansion
 
-**Derived (not in the cited sources).** Proof sketch: if $|x - y - v| \le r_c$ and $|x - y - w| \le r_c$, then $|v - w| \le 2 r_c < \lambda(\Lambda)$, which forces $v = w$ because every nonzero lattice vector has length at least $\lambda(\Lambda)$; any other image is at distance at least $\lambda(\Lambda) - r_c > r_c$.
-
-The first GROMACS condition is weaker than the lemma's hypothesis even for such boxes: with $\mathbf a = (10, 0, 0)$, $\mathbf b = (4.9, 1, 0)$ and $\mathbf c = (0, 0, 10)$ the shortest box vector has length about $5.00$, so the condition allows $r_c = 2.2$, but $\mathbf a - 2\mathbf b = (0.2, -2, 0)$ has length about $2.01$, and two images of $y$ lie within $2.2$ of $x = y + (\mathbf a - 2\mathbf b)/2$. Its stronger condition for simple neighbour search, $r_c < \tfrac12 \min(a_x, b_y, c_z)$, does imply the hypothesis: for a nonzero $v = i\mathbf a + j\mathbf b + k\mathbf c$, the first nonzero one in the order $k$, $j$, $i$ makes $|v|$ at least $c_z$, $b_y$ or $a_x$ respectively, so $\lambda(\Lambda) \ge \min(a_x, b_y, c_z)$. Its weaker condition for grid search, $r_c < \min(a_x, b_y, c_z)$, does not, as a rectangular box shows.
+- Prove the lemma (derived; not stated in the cited sources).
+- Show that GROMACS's first cut-off condition (half the shortest box vector) does not imply the lemma's hypothesis for its triclinic boxes, that its condition for simple neighbour search, $r_c < \tfrac12 \min(a_x, b_y, c_z)$, does, and that its condition for grid search, $r_c < \min(a_x, b_y, c_z)$, does not (derived).
 
 ## Depends on
 

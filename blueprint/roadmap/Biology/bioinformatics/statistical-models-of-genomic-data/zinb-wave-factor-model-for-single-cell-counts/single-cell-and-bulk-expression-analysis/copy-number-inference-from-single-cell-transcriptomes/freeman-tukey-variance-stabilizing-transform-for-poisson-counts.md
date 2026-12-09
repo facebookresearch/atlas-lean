@@ -8,7 +8,7 @@ In single-cell copy-number inference the transformed counts are further log-tran
 
 ## Expansion
 
-**Derived (not in the cited sources).** As $\lambda \to \infty$, $\operatorname{Var}\bigl(\mathrm{FT}(X)\bigr) \to 1$ and $\mathbb{E}\bigl[\mathrm{FT}(X)\bigr] = 2\sqrt{\lambda} + O(\lambda^{-1/2})$, whereas $\operatorname{Var}(X) = \lambda$ grows with the mean. By the delta method, $\sqrt{X}$ has variance about $1/4$ for large $\lambda$; $\sqrt{X+1}$ is almost perfectly correlated with it, so the sum has variance about $4 \cdot 1/4 = 1$.
+- Show that $\operatorname{Var}\bigl(\mathrm{FT}(X)\bigr) \to 1$ and $\mathbb{E}\bigl[\mathrm{FT}(X)\bigr] = 2\sqrt{\lambda} + O(\lambda^{-1/2})$ as $\lambda \to \infty$ (derived; not stated in a source read here).
 
 ## Sources
 
