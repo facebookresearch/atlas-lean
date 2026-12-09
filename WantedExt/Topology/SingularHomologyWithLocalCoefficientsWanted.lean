@@ -121,8 +121,9 @@ with local coefficients. Vertices are made precise as `StdSimplex.single`, and t
 the image under `σ` of a chosen path in the standard simplex from vertex `0` to vertex `1`; the
 space is taken in `TopCat` with all data in one universe.
 
-Source: A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §3.H,
-"Local Coefficients," singular chains with local coefficients. -/
+Source: A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §3.H, pp. 330–331,
+for chains with coefficients in a bundle of abelian groups. Here the coefficient system may be
+any functor from the fundamental groupoid of the space to abelian groups. -/
 public def_wanted singularHomologyWithLocalCoefficients (X : TopCat.{u})
     (L : LocalCoefficientSystem.{u, u} ↑X) (n : ℕ) :
     { H : AddCommGrpCat.{u} //
