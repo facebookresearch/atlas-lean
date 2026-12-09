@@ -91,11 +91,13 @@ Halving yields the claim.
 - **Method of images.** For fixed $x < b$, the function $(t,y) \mapsto p^b_t(x,y)$ solves the heat equation $\partial_t p = \tfrac12 \partial_y^2 p$ on $t > 0$, $y < b$. It satisfies the absorbing boundary condition $p = 0$ at $y = b$ and converges to the point mass at $x$ as $t \downarrow 0$. The subtracted term is the free density of a source at the mirror point $2b - x$.
 - A lower barrier $a$ with $x, y > a$ is handled by the symmetry $W \mapsto -W$: the density is $\varphi_t(y - x) - \varphi_t(x + y - 2a)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Reflection principle](../reflection-principle.md)
