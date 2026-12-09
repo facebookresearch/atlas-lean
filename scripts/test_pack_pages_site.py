@@ -205,6 +205,33 @@ class PackTests(unittest.TestCase):
         self.assertEqual((self.out / "mathlib/packed-0.bin").read_bytes(), basic + index)
         self.assertEqual(stored_page(self.out, "mathlib/index.html")[1:3], (len(basic), len(index)))
 
+    def test_check_inflates_each_member_to_the_page_with_its_catalog_links_rewritten(self):
+        # check inflates each stored page's member and compares it with the page as the copy publishes it, its links to
+        # the catalog naming the catalog's stored copy, not with the site's page. The page names the stored copy in
+        # its text too, so that the member of the page as built and that of the page as rewritten have one length:
+        # the member deflated from the page as built then fits the place that the small page names.
+        path = "roadmap/Same/index.html"
+        built = page("Same - ATLAS", '<p>The catalog, stored as dependencies/index.json.gz.</p>\n'
+                                     '<a href="../../dependencies/index.json">catalog</a>').encode()
+        rewritten, changed = packing.pages_links(path, built)
+        self.assertEqual((changed, rewritten), (1, built.replace(b'index.json">', b'index.json.gz">')))
+        self.assertEqual(len(packing.deflate(built)), len(packing.deflate(rewritten)))
+        site, out = self.root / "site-same", self.root / "out-same"
+        write_site(site, {**SITE, path: built.decode()})
+        packing.pack(site, out)
+        self.assertEqual(packing.check(site, out), [])
+        name, at, size, member = stored_page(out, path)
+        self.assertEqual(gzip.decompress(member), rewritten)
+        # The member deflated from the page as built, in place of pack's, at the place the small page names.
+        bundle = out / posixpath.dirname(path) / name
+        data = bundle.read_bytes()
+        bundle.write_bytes(data[:at] + packing.deflate(built) + data[at + size:])
+        errors = packing.check(site, out)
+        self.assertIn(f"{path}: its member in roadmap/Same/{name} at {at}, {size} bytes, does not inflate to the page",
+                      errors)
+        self.assertIn(f"{path}: does not come back from roadmap/Same/{name} at {at}, {size} bytes, as the member pack "
+                      "writes", errors)
+
     def test_a_folder_s_pages_start_a_new_bundle_where_the_next_would_take_one_past_the_limit(self):
         pages = {f"roadmap/Big/p{n:02}.html": page(f"Page {n} - ATLAS", os.urandom(200).hex()) for n in range(30)}
         site, out = self.root / "site-big", self.root / "out-big"
