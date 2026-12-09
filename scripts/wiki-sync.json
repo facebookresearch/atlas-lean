@@ -41863,7 +41863,7 @@
 "Cslib.Distributed.Replication.StrongEventualConsistency.eventualConsistency": "363a66ae55684c04",
 "Cslib.Distributed.Replication.Termination": "9b748c8c56ae50f9",
 "Cslib.Distributed.Replication.happensBefore_iff_transGen_directlyBefore": "fc442b0fdad37db4",
-"Cslib.Distributed.Replication.stateBased_strongEventualConsistency": "025e5991b0447b62",
+"Cslib.Distributed.Replication.stateBased_strongEventualConsistency": "d36e82b356626390",
 "Cslib.Distributed.Replication.strongEventualConsistency_iff": "cfc6a0d22035798f",
 "Cslib.Distributed.RotatingCoordinator.ArticleRun": "e81afe385f4e0aff",
 "Cslib.Distributed.RotatingCoordinator.ArticleRun.legalPrefix": "a3bc3d1a0d6bab9b",

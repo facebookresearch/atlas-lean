@@ -52,3 +52,4 @@
 - [Application](application.md)
 - [Observed Before](observed-before.md)
 - [Precedes](precedes.md)
+- [Payload convergence of state-based CRDT histories with payload-preserving queries](state-based-strong-eventual-consistency.md)
