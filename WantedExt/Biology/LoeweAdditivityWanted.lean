@@ -21,7 +21,7 @@ public import Domains.Biology.Biophysics.CombinationIndex
 namespace WantedExt.Biology.LoeweAdditivityWanted
 
 open MathlibExt.Biology.Biophysics.Pharmacodynamics
-open MathlibExt.Biology.Biophysics.CombinationIndex
+open Domains.Biology.Biophysics.CombinationIndex
 
 /-- **Characterization of Loewe additivity by the combination index.** Let $S \subseteq [0, 1]$ be a
 set of effects and, for each agent $j$, let $f_j$ be strictly increasing on a dose domain
