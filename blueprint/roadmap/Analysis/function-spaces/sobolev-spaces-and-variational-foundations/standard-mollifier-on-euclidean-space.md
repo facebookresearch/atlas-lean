@@ -10,19 +10,13 @@ $$
 
 where $C_n > 0$ is chosen so that $\int_{\mathbb{R}^n} \eta(x)\,dx = 1$. For each $\varepsilon > 0$, define the rescaled kernel $\eta_\varepsilon(x) = \varepsilon^{-n} \eta(x / \varepsilon)$, which is nonnegative, supported in $\overline{B(0, \varepsilon)}$, and satisfies $\int_{\mathbb{R}^n} \eta_\varepsilon(x)\,dx = 1$.
 
+For every $\varepsilon>0$, $\eta_\varepsilon\in C_c^\infty(\mathbb R^n)$. For every continuous $u:\mathbb R^n\to\mathbb R$ and every $x\in\mathbb R^n$, $(\eta_\varepsilon*u)(x)\to u(x)$ as $\varepsilon\downarrow0$.
+
 Given an open set $U \subseteq \mathbb{R}^n$, set $U_\varepsilon = \{x \in U : \operatorname{dist}(x, \partial U) > \varepsilon\}$ (with $U_\varepsilon = \mathbb{R}^n$ when $U = \mathbb{R}^n$). For any $u \in L^1_{\mathrm{loc}}(U)$, its $\varepsilon$-mollification $u_\varepsilon : U_\varepsilon \to \mathbb{R}$ is
 
 $$
 u_\varepsilon(x) = (\eta_\varepsilon * u)(x) = \int_U \eta_\varepsilon(x - y) u(y)\,dy = \int_{B(0,\varepsilon)} \eta_\varepsilon(y) u(x - y)\,dy.
 $$
-
-## Depends on
-
-- [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
-
-## Proof depends on
-
-- [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 ## Sources
 
