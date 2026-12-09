@@ -16,10 +16,6 @@ $$
 
 The global projection acts first. An empty row has missing-cell factor one.
 
-## Proof sketch
-
-Dominate the column and row projections separately by mixtures of positive tensor densities. The global projection contributes $e^{-S(D)}$; the cellwise product estimate on the occupied board leaves the last product over rows. The other bound, one, uses that the three operators are orthogonal projections.
-
 ## Depends on
 
 - [The Hilbert Specht representation](../../specht-representation.md)
@@ -30,5 +26,5 @@ Dominate the column and row projections separately by mixtures of positive tenso
 
 ## Sources
 
-- [`signed_word_type_angle`, statement and proof](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/SignedTypeAngle.lean#L16-L62).
+- [`signed_word_type_angle`, statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/SignedTypeAngle.lean#L16-L62); a proof has been claimed.
 - [Word and pair type projections](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/PairWordTypes.lean#L51-L89); [carrier cost and grouping by fibers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/GroupedDensity.lean#L104-L128); [missing-line and missing-cell factors](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/SignedSweeps/ProvedRanges3.lean#L451-L483).
