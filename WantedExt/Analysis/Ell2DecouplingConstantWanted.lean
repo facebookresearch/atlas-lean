@@ -54,8 +54,11 @@ The infimum and norms take values in `ℝ≥0∞`, with the infimum of an empty 
 set equal to `∞`; the constants in the admissible set are positive real numbers.
 
 Source: J. Bourgain and C. Demeter, *The proof of the l² decoupling conjecture*,
-Ann. of Math. 182(1) (2015), 351–389, §1 and Remark 5.2,
-https://doi.org/10.4007/annals.2015.182.1.9. -/
+Ann. of Math. 182(1) (2015), 351–389, https://doi.org/10.4007/annals.2015.182.1.9;
+this adapts the constant of its §1 (display (1)) and Remark 5.2, which is defined there
+only for one cover `P_δ` of `Nδ(M)` by the regions
+`{(ξ, η + ‖ξ‖²) : ξ ∈ C, |η| ≤ 2δ}` over cubes `C` of side `√δ` with lattice centres
+in `[-1/2, 1/2]^(d-1)`. -/
 public def_wanted ell2DecouplingConstant (d : ℕ) (_hd : 2 ≤ d)
     (δ : ℝ) (_hδ : 0 < δ ∧ δ ≤ 1 / 2) (p : ℝ≥0∞) (_hp : 2 ≤ p)
     (Θ : Finset (Set (EuclideanSpace ℝ (Fin d))))
