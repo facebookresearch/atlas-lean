@@ -1,6 +1,6 @@
 # Riemannian geometry
 
-Manifolds with smoothly varying inner products or norms on tangent spaces: connections, curvature, geodesics, differential operators and rigidity theorems.
+Manifolds with smoothly varying inner products on tangent spaces: connections, curvature, geodesics, differential operators and rigidity theorems.
 
 - [Conformal classes of Riemannian metrics](conformal-classes-of-riemannian-metrics/README.md)
 - [Conformal group](conformal-group/README.md)
