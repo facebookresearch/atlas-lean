@@ -49367,7 +49367,7 @@
 "Cslib.MachineLearning.CryptoNets.PolyNet.append": "54b6096a24afbd7b",
 "Cslib.MachineLearning.CryptoNets.PolyNet.eval": "f6d0ce11996c15d8",
 "Cslib.MachineLearning.CryptoNets.PolyNet.squares": "06dc6a1eefa002f8",
-"Cslib.MachineLearning.CryptoNets.exists_polynomials_totalDegree_le_and_weightedSum": "da909bf812346393",
+"Cslib.MachineLearning.CryptoNets.exists_polynomials_totalDegree_le_and_weightedSum": "a8b12da9f5664cf3",
 "Cslib.MachineLearning.Cybenko.DiscriminatorySigmoidalData": "4118167dc2f306f0",
 "Cslib.MachineLearning.Cybenko.discriminatorySigmoidalDefs": "6d49eec47b70045c",
 "Cslib.MachineLearning.Cybenko.ridgeFunction": "bd724187d8eae61f",
