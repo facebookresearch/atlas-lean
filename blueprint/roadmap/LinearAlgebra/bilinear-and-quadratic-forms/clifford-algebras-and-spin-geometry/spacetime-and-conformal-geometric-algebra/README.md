@@ -18,4 +18,4 @@ Hestenes Spacetime Algebra $C\ell(1, 3)$, the relative spacetime split, the unif
 - [Lorentz transformations](../../lorentz-transformations/README.md)
 - [Lorentz spinors and the celestial sphere](../../../../Physics/relativity-and-mathematical-physics/lorentz-spinors-and-celestial-sphere/README.md)
 - [Conformal compactification of Minkowski space](../../../../Physics/relativity-and-mathematical-physics/conformal-compactification-of-minkowski-space/README.md)
-- [Conformal group](../../../../Geometry/riemannian-geometry/conformal-group/README.md)
+- [Conformal group](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/conformal-group/README.md)

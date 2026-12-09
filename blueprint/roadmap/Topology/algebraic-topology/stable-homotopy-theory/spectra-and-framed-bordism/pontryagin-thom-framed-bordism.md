@@ -27,8 +27,8 @@ Break the proof into: (1) tubular neighborhood uniqueness up to ambient isotopy 
 
 - [Framed bordism ring](framed-bordism-ring.md)
 - [Comparison of suspension-colimit and spectrum homotopy groups](stabilization-colimit-spectrum-homotopy.md)
-- [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](../../../../Geometry/differential-topology/tubular-smooth-retraction.md)
-- [Approximation by maps having zero as a regular value, compact case](../../../../Geometry/differential-topology/thom-transversality-theorem/thom-transversality-compact-source-unifo.md)
+- [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/tubular-smooth-retraction.md)
+- [Approximation by maps having zero as a regular value, compact case](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/thom-transversality-theorem/thom-transversality-compact-source-unifo.md)
 - [Freudenthal suspension theorem](../unstable-to-stable-and-serre-finiteness/freudenthal-suspension-theorem.md)
 
 ## Sources

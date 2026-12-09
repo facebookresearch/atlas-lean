@@ -20,11 +20,11 @@ with unit given by a single positively framed point in $\Omega_0^{\mathrm{fr}} \
 
 ## Depends on
 
-- [Unoriented and oriented smooth cobordism rings](../../../../Geometry/differential-topology/thom-transversality-theorem/thom-isomorphism-and-cobordism/smooth-cobordism-rings.md)
+- [Unoriented and oriented smooth cobordism rings](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/thom-transversality-theorem/thom-isomorphism-and-cobordism/smooth-cobordism-rings.md)
 
 ## Proof depends on
 
-- [Unoriented and oriented smooth cobordism rings](../../../../Geometry/differential-topology/thom-transversality-theorem/thom-isomorphism-and-cobordism/smooth-cobordism-rings.md)
+- [Unoriented and oriented smooth cobordism rings](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/thom-transversality-theorem/thom-isomorphism-and-cobordism/smooth-cobordism-rings.md)
 
 ## Sources
 
