@@ -14,7 +14,27 @@ public import Mathlib.Data.Finset.Option
 /-!
 # Slot assignments of a branch with slot-specific priorities
 
-WORK IN PROGRESS
+A branch fills its slots in order of precedence, each slot taking the contract it ranks highest
+among the null contract and the offered contracts whose agents the earlier slots have not taken.
+This module computes these slot assignments (`slotAssignment`) and the branch's choice
+(`branchChoice`), shows that they are the only ones of the framework's slot-by-slot description
+(`isBranchChoice_iff`), and compares the slot assignments of related offer sets: removing a
+rejected contract changes no slot, and adding the contracts of an agent new to the offer set
+leaves every slot weakly better off (`slotAssignment_erase_and_union`).
+
+## Main results
+
+* `slotAssignment_erase_and_union`: Kominers and Sönmez's slot-wise comparisons.
+
+## Implementation notes
+
+The slot assignment is defined slot by slot (`takenUpTo`), choosing in each slot the element that
+its priority, a strict total order, ranks above every other candidate (`best`).
+
+## References
+
+* S. D. Kominers and T. Sönmez, *Matching with slot-specific priorities: Theory*, Theoretical
+  Economics 11 (2016), 683–710, Section 2 and Appendix (proofs of Lemmas A.1 and 1).
 -/
 
 @[expose] public section
@@ -353,7 +373,32 @@ private theorem usedBefore_union {Y W : Finset X} {b : B} {i : I}
           · exact (slotPrio b ℓ').irrefl _ ((slotPrio b ℓ').trans h (hlt hne))
         exact Or.inl ⟨ℓ', by omega, by rw [heq]; rfl⟩
 
-/-- **Adding contracts of a new agent improves every slot.** WORK IN PROGRESS -/
+/-- **Adding contracts of a new agent improves every slot.** In matching with slot-specific
+priorities, fix a branch $b$ with slots $s^1, \dots, s^{q_b}$ in order of precedence. In the
+computation of the branch's choice $C_b(Z)$ from a set $Z$ of contracts, slot $s^\ell$ takes the
+$\Pi^{s^\ell}$-maximal element of the null contract together with the contracts of $Z \cap X_b$
+whose agents differ from those of the real contracts taken by $s^1, \dots, s^{\ell - 1}$; let
+$c_s(Z)$ be the contract, possibly null, assigned to slot $s$, and $C_b(Z)$ the set of the real
+contracts assigned to the slots of $b$.
+
+1. If $z \in Z$ is not in $C_b(Z)$, then $c_s(Z \setminus \{z\}) = c_s(Z)$ for every slot $s$
+of $b$.
+2. If $Y \subseteq X_b$ contains no contract of an agent $i$, and $W \subseteq X_b$ consists of
+contracts of $i$, then every slot $s$ of $b$ ranks $c_s(Y \cup W)$ weakly above $c_s(Y)$: the two
+are equal, or $\Pi^s$ ranks $c_s(Y \cup W)$ strictly above $c_s(Y)$.
+
+Here the slots of $b$ are indexed by `Fin (q b)` in precedence order, and the null contract is
+`none`.
+
+Source's version: Kominers and Sönmez prove part 1 in the form that the slots of $b$ take the same
+contracts from $Y \cup \{z, z'\}$ and $Y \cup \{z\}$ when $z'$ is not chosen from
+$Y \cup \{z, z'\}$, and they compare $Y \cup \{z, z'\}$ with $Y \cup \{z\}$, where $z$ and $z'$
+are contracts of an agent with no contract in $Y$, instead of adding the contracts $W$ of that
+agent to $Y$.
+
+Source: S. D. Kominers and T. Sönmez, *Matching with slot-specific priorities: Theory*,
+Theoretical Economics 11 (2016), 683–710, Appendix, Claim 1 in the proof of Lemma A.1 (p. 700) and
+Claim 2 in the proof of Lemma 1 (pp. 700–701). -/
 theorem slotAssignment_erase_and_union (b : B) :
     (∀ (Z : Finset X) (z : X), z ∈ Z → z ∉ branchChoice agent branch q slotPrio Z b →
       ∀ ℓ, slotAssignment agent branch q slotPrio (Z.erase z) b ℓ =
