@@ -39,11 +39,17 @@ where $\circ(\Delta)=\{\circ B : B\in\Delta\}$. The source's proof replays a CPL
 
 ## Depends on
 
-- [Paraconsistent logics and logics of formal inconsistency](paraconsistent-logic-and-logics-of-formal-inconsistency.md)
+- [Paraconsistent logic](paraconsistent-logic.md)
+- [Logics of formal inconsistency](logics-of-formal-inconsistency.md)
+- [C-systems based on a logic](c-systems-based-on-a-logic.md)
+- [Bottom particles make paraconsistent logics LFIs](bottom-particles-make-paraconsistent-logics-lfis.md)
 
 ## Proof depends on
 
-- [Paraconsistent logics and logics of formal inconsistency](paraconsistent-logic-and-logics-of-formal-inconsistency.md)
+- [Paraconsistent logic](paraconsistent-logic.md)
+- [Logics of formal inconsistency](logics-of-formal-inconsistency.md)
+- [C-systems based on a logic](c-systems-based-on-a-logic.md)
+- [Bottom particles make paraconsistent logics LFIs](bottom-particles-make-paraconsistent-logics-lfis.md)
 
 ## Expansion
 
