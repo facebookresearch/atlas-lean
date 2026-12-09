@@ -8,12 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.Modal.Kripke
 
 @[expose] public section
 
-namespace WantedExt.Logic.ModalGridTauTwoWanted
+namespace Cslib.Modal.GridTauTwo
 
 inductive GridLabel where
   | P : Fin 3 → Fin 3 → GridLabel
@@ -113,9 +112,6 @@ def clauseB : Cslib.Modal.Formula GridLabel :=
   conjoin (allFin3.flatMap fun i =>
     allFin3.map fun j => clauseBOne i j)
 
-def tauTwoFormula : Cslib.Modal.Formula GridLabel :=
-  conjoin [exactlyOne, clauseP, clauseA, clauseE, clauseFB, clauseB]
-
 /-- **The modal grid-label formula τ₂.** In the basic unimodal language over distinct atoms
 `Pᵢⱼ`, `Aᵢⱼ`, `Bᵢⱼ`, `Eᵏᵢⱼ`, `Fᵢⱼ`, `Gˡᵢⱼ` with `i, j, k ∈ {0, 1, 2}` and `l ∈ {0, …, 5}`,
 write `i⁺ = (i + 1) mod 3` and `j⁺ = (j + 1) mod 3`. For atoms `P, Q₁, …, Qᵣ`, `P` followed by
@@ -129,6 +125,7 @@ abbreviations. Source: J. Michaliszyn, J. Otop and P. Witkowski, *Satisfiability
 Satisfiability in Elementary Modal Logics*, GandALF 2012, EPTCS 96 (2012), 141–154,
 https://doi.org/10.4204/EPTCS.96.11, §3 (followed by), §4.3 (clauses (i)–(vi) of `τ₁`),
 §5.2 (`τ₂ = τ₁`). -/
-def_wanted modalGridTauTwo : { phi : Cslib.Modal.Formula GridLabel // phi = tauTwoFormula }
+def modalGridTauTwo : Cslib.Modal.Formula GridLabel :=
+  conjoin [exactlyOne, clauseP, clauseA, clauseE, clauseFB, clauseB]
 
-end WantedExt.Logic.ModalGridTauTwoWanted
+end Cslib.Modal.GridTauTwo
