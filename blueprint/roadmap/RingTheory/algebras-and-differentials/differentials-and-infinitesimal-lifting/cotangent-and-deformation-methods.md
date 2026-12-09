@@ -99,15 +99,15 @@ of the phrase “cotangent obstruction.”
 ## Depends on
 
 - [The derived category](../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
-- [Derived balanced tensor and tensor–Hom](../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)
-- [Cochain complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/cochain-complex.md)
+- [Derived balanced tensor and tensor–Hom](../../../HomologicalAlgebra/complexes-and-homology/derived-balanced-tensor-hom.md)
+- [Cochain complexes](../../../HomologicalAlgebra/complexes-and-homology/cochain-complex.md)
 - [Kähler differentials](module-of-kahler-differentials.md)
 - [The polynomial-resolution cotangent complex](../../not-yet-classified/resolution-cotangent/resolution-cotangent-complex.md)
 
 ## Proof depends on
 
 - [Homotopy equivalence](../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/chain-homotopy-equivalence.md)
-- [The comparison with derived Ext](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-linear-ext-and-derived-category-ext/linear-yoneda-homology-iso-ext.md)
+- [The comparison with derived Ext](../../../HomologicalAlgebra/resolutions-and-derived-functors/projective-linear-ext-and-derived-category-ext/linear-yoneda-homology-iso-ext.md)
 
 ## Sources
 

@@ -6,7 +6,7 @@ $f_1, \ldots, f_r \in \mathfrak m$. The following are equivalent:
 1. $f_1, \ldots, f_r$ is an $M$-[regular sequence](../regular-sequence.md);
 2. $f_1, \ldots, f_r$ is $M$-Koszul-regular: the homology
    $H_i\big(K_\bullet(f_1, \ldots, f_r) \otimes_R M\big)$ of the
-   [Koszul complex](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/family-complex.md)
+   [Koszul complex](../../../HomologicalAlgebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/family-complex.md)
    with coefficients in $M$ vanishes for all $i \ne 0$;
 3. $H_1\big(K_\bullet(f_1, \ldots, f_r) \otimes_R M\big) = 0$.
 
@@ -21,12 +21,12 @@ A good expansion of this node links, under Depends on, each notion its statement
 ## Depends on
 
 - [Regular sequence on a module](../regular-sequence.md)
-- [Family Complex](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/family-complex.md)
+- [Family Complex](../../../HomologicalAlgebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/family-complex.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 
 ## Proof depends on
 
-- [Family Complex homology is Zero of is Weakly Regular](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/positive-degree-exactness-of-weakly-regular-kosz/family-complex-homology-is-zero-of-is-we.md)
+- [Family Complex homology is Zero of is Weakly Regular](../../../HomologicalAlgebra/resolutions-and-derived-functors/positive-degree-exactness-of-weakly-regular-kosz/family-complex-homology-is-zero-of-is-we.md)
 
 ## Sources
 

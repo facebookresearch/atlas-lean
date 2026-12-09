@@ -90,4 +90,5 @@
 - [Forward solutions exist from states near the trim](exists-nonlinear-reduced-field-solution.md)
 - [Near the trim a forward solution exists and decays exponentially](nonlinear-reduced-field-solution-decay.md)
 
+- [Flight Split Reflection](flight-split-reflection.md)
 - [Symmetric trim decouples longitudinal and lateral-directional dynamics](symmetric-trim-decouples-longitudinal-and-lateral-directional-dynamics.md)

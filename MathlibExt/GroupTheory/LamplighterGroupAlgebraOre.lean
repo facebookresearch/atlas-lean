@@ -30,7 +30,8 @@ annihilator of `x` supported on the finite group of configurations on the sites 
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.47 (P. A.
-Linnell). UnsolvedMath record UM-00700866 (`KOU-12.47`), dataset ulamai/UnsolvedMath v1.8.0.
+Linnell). UnsolvedMath record UM-00700866 (`KOU-12.47`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `ℤₚ ≀ ℤ` is the semidirect product of `⨁_{i ∈ ℤ} ℤ/p` (finitely supported functions) by `ℤ` acting
 by the shift. Having a classical (right) ring of quotients is the right Ore condition for the
@@ -247,11 +248,11 @@ private theorem denominator_singular [Fact p.Prime] (x y : k[Lamplighter p])
   simp [z, annihilator_coeff, lampDifference] at he
 
 /--
-**Lamplighter group algebras are not Ore.** For every field $k$ and every prime $p$, the group
-algebra $k[\mathbb{Z}/p \wr \mathbb{Z}]$ of the lamplighter group $\mathbb{Z}/p \wr \mathbb{Z}$
-does not satisfy the right Ore condition for its non-zero-divisors: there are $s$ and $t$ in it,
-with $s$ a non-zero-divisor, such that $sy = tx$ holds for no $x$ and $y$ with $x$ a
-non-zero-divisor.
+**Negation of Kourovka Problem 12.47 on Ore lamplighter group algebras, as a statement.** For every
+field $k$ and every prime $p$, the group algebra $k[\mathbb{Z}/p \wr \mathbb{Z}]$ of the lamplighter
+group $\mathbb{Z}/p \wr \mathbb{Z}$ does not satisfy the right Ore condition for its
+non-zero-divisors: there are $s$ and $t$ in it, with $s$ a non-zero-divisor, such that $sy = tx$
+holds for no $x$ and $y$ with $x$ a non-zero-divisor.
 
 Resolved false: Linnell, Lück and Schick (Theorem 3, with W. Dicks's argument) prove that $kG$ is
 not an Ore ring for every field $k$ and every group $G$ containing $H \wr \mathbb{Z}$ with

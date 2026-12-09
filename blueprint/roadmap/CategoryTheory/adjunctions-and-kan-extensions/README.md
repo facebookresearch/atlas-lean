@@ -1,6 +1,15 @@
 # Adjunctions and Kan extensions
 
+## Mathematical overview
+
 Adjoint functors, units and counits, mates, reflective subcategories and adjoint functor theorems, adjoint triples, Kan extensions along functors, dense functors, exact squares and profunctors; monads are in their own field.
+
+### Sources
+
+- Emily Riehl, [*Category Theory in Context*](https://emilyriehl.github.io/files/context.pdf), Dover, 2016; Chapters 4 and 6 (ordinary adjunctions and Kan extensions).
+- Emily Riehl and Dominic Verity, [*Elements of ∞-Category Theory*](https://elements-book.github.io/elements.pdf), Cambridge University Press, 2022; Chapters 2–4 (∞-categorical adjunctions).
+
+## Contents
 
 - [Right adjoints preserve limits](right-adjoints-preserve-limits.md)
 - [Adjunction between functors](adjunction.md)

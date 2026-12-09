@@ -4,6 +4,6 @@ Let $\mathsf{C}$ be a category whose hom-sets are sets in a fixed universe $\mat
 
 ## Sources
 
-- Emily Riehl, Category Theory in Context, Dover Publications, 2016.
+- Emily Riehl, [*Category Theory in Context*](https://emilyriehl.github.io/files/context.pdf), Dover, 2016; Theorem 2.2.4 (covariant Yoneda).
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the bijection $\alpha \mapsto \alpha_c(1_c)$ and its inverse: `CategoryTheory.coyonedaEquiv`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L986-L992.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the evaluation functor $(c, F) \mapsto Fc$ with its universe lift: `CategoryTheory.coyonedaEvaluation`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L1033-L1038.

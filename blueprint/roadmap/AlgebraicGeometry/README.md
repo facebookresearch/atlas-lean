@@ -1,5 +1,7 @@
 # Algebraic Geometry
 
+## Mathematical overview
+
 Algebraic geometry studies spaces cut out by polynomial equations and translates between their geometric and algebraic invariants.
 
 The largest field, [varieties and projective geometry](varieties-and-projective-geometry/README.md), includes
@@ -15,6 +17,13 @@ uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of 
 [arithmetic geometry](arithmetic-geometry/README.md) has
 [Faltings's theorem](arithmetic-geometry/faltings-s-theorem/README.md) and the Weil conjectures over finite fields.
 
+### Sources
+
+- Robin Hartshorne, [*Algebraic Geometry*](https://link.springer.com/book/10.1007/978-1-4757-3849-0), Springer, 1977; Chapters I–III (varieties, schemes and cohomology).
+- The Stacks Project, [chapter index](https://stacks.math.columbia.edu/browse); Parts 2–7 (schemes, algebraic spaces, descent, deformation and stacks).
+
+## Contents
+
 - [Schemes and morphisms](schemes-and-morphisms/README.md)
 - [Grothendieck topologies and étale cohomology](grothendieck-topologies/README.md)
 - [Varieties and projective geometry](varieties-and-projective-geometry/README.md)
@@ -25,6 +34,7 @@ uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of 
 - [Arithmetic geometry](arithmetic-geometry/README.md)
 - [Arakelov geometry](arakelov-geometry/README.md)
 - [Group schemes](group-schemes/README.md)
+- [Algebraic spaces and stacks](algebraic-stacks/README.md)
 - [Logarithmic geometry](logarithmic-geometry/README.md)
 - [Derived algebraic geometry](derived-algebraic-geometry/README.md)
 - [Moduli of bundles and geometric Langlands](moduli-of-bundles/README.md)

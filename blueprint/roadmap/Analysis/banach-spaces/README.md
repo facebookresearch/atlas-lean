@@ -1,6 +1,14 @@
 # Banach space theory
 
+## Mathematical overview
+
 Normed, Banach and topological vector spaces: duality, weak topologies, geometry of the unit ball, bases and classical sequence spaces.
+
+### Sources
+
+- Haïm Brézis, [*Functional Analysis, Sobolev Spaces and Partial Differential Equations*](https://link.springer.com/book/10.1007/978-0-387-70914-7), Springer, 2011; Chapters 1–4 (Hahn–Banach, uniform boundedness, weak topologies and Lᵖ).
+
+## Contents
 
 - [Duality, weak topologies and reflexivity](duality-and-weak-topologies/README.md)
 - [Geometry of Banach spaces](geometry-of-banach-spaces/README.md)

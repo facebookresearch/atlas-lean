@@ -345,6 +345,17 @@ private theorem tendsto_atTop_of_antitone_of_tendsto_nat {F : ℝ → ℝ}
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (hF0 _)] at h2 ⊢
   exact lt_of_le_of_lt h1 h2
 
+/-- Continuity from above, in real form: for a finite measure `μ` on `ℝ` and an antitone
+sequence of null-measurable sets `s n` with empty intersection, the real numbers
+`(μ (s n)).toReal` tend to `0`. -/
+private theorem tendsto_toReal_measure_of_antitone_of_iInter_eq_empty (μ : Measure ℝ)
+    [IsFiniteMeasure μ] {s : ℕ → Set ℝ} (hmeas : ∀ n, NullMeasurableSet (s n) μ)
+    (hanti : Antitone s) (hempty : ⋂ n, s n = ∅) :
+    Tendsto (fun n => (μ (s n)).toReal) atTop (𝓝 0) := by
+  apply (ENNReal.tendsto_toReal_zero_iff (fun n => measure_ne_top μ (s n))).2
+  simpa only [hempty, measure_empty, Function.comp_def] using
+    tendsto_measure_iInter_atTop hmeas hanti ⟨0, measure_ne_top μ (s 0)⟩
+
 /-- The right tail at natural-number thresholds tends to `0`, by continuity
 from above for the decreasing sets `(n, ∞)`, whose intersection is empty. -/
 private theorem tendsto_rightTail_nat (μ : Measure ℝ) [IsFiniteMeasure μ] :
@@ -355,16 +366,9 @@ private theorem tendsto_rightTail_nat (μ : Measure ℝ) [IsFiniteMeasure μ] :
       not_forall]
     obtain ⟨n, hn⟩ := exists_nat_gt x
     exact ⟨n, not_lt.mpr hn.le⟩
-  have h := tendsto_measure_iInter_atTop (μ := μ) (s := fun n : ℕ => Set.Ioi (n : ℝ))
-    (fun _ => MeasurableSet.nullMeasurableSet measurableSet_Ioi)
-    (fun _ _ hnm => Set.Ioi_subset_Ioi (by exact_mod_cast hnm))
-    ⟨0, measure_ne_top μ _⟩
-  rw [hInter, measure_empty] at h
-  have h2 : Tendsto (fun n : ℕ => (μ (Set.Ioi (n : ℝ))).toReal) atTop (𝓝 0) := by
-    rw [← ENNReal.toReal_zero]
-    exact (ENNReal.tendsto_toReal_iff (fun _ => measure_ne_top μ _)
-      ENNReal.zero_ne_top).2 h
-  simpa [rightTail] using h2
+  simpa [rightTail] using tendsto_toReal_measure_of_antitone_of_iInter_eq_empty μ
+    (s := fun n : ℕ => Set.Ioi (n : ℝ)) (fun _ => measurableSet_Ioi.nullMeasurableSet)
+    (fun _ _ hnm => Set.Ioi_subset_Ioi (by exact_mod_cast hnm)) hInter
 
 /-- The left tail at natural-number thresholds tends to `0`, by continuity
 from above for the decreasing sets `(-∞, -n)`, whose intersection is empty. -/
@@ -378,16 +382,9 @@ private theorem tendsto_leftTail_nat (μ : Measure ℝ) [IsFiniteMeasure μ] :
     exact ⟨n, by
       have : (-(n : ℝ)) < x := by linarith
       exact not_lt.mpr this.le⟩
-  have h := tendsto_measure_iInter_atTop (μ := μ) (s := fun n : ℕ => Set.Iio (-(n : ℝ)))
-    (fun _ => MeasurableSet.nullMeasurableSet measurableSet_Iio)
-    (fun _ _ hnm => Set.Iio_subset_Iio (neg_le_neg (by exact_mod_cast hnm)))
-    ⟨0, measure_ne_top μ _⟩
-  rw [hInter, measure_empty] at h
-  have h2 : Tendsto (fun n : ℕ => (μ (Set.Iio (-(n : ℝ)))).toReal) atTop (𝓝 0) := by
-    rw [← ENNReal.toReal_zero]
-    exact (ENNReal.tendsto_toReal_iff (fun _ => measure_ne_top μ _)
-      ENNReal.zero_ne_top).2 h
-  simpa [leftTail] using h2
+  simpa [leftTail] using tendsto_toReal_measure_of_antitone_of_iInter_eq_empty μ
+    (s := fun n : ℕ => Set.Iio (-(n : ℝ))) (fun _ => measurableSet_Iio.nullMeasurableSet)
+    (fun _ _ hnm => Set.Iio_subset_Iio (neg_le_neg (by exact_mod_cast hnm))) hInter
 
 /-- **The right tail of a finite measure vanishes at infinity.** For every finite measure $\mu$
 on $\mathbb{R}$, the right tail $\mu((x, \infty))$, taken as a real number, tends to $0$ as

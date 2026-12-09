@@ -27,21 +27,43 @@ model-preservation hypotheses. The module case and other abelian categories rema
 
 ## Expansion
 
-Separate model existence, invariance under quasi-isomorphisms, and localization-based
-uniqueness. Include natural transformations and comparison with degreewise derived
-functors. For composition comparisons, state the acyclicity or model-preservation
-conditions needed to compute a composite by successive derivation. Begin with module
-categories, then distinguish which arguments extend to other abelian categories.
+Separate the categorical model criteria from construction of the replacement functors.
+
+1. Prove the bounded injective and projective model criteria with the actual support bounds.
+   For an unbounded replacement, construct the complex, its augmentation or inclusion,
+   quasi-isomorphism and K-property from the hypotheses of the category's existence theorem.
+   Keep the module case distinct from a Grothendieck or other abelian setting; an assumed
+   replacement factory or assumed quasi-isomorphism is not a construction.
+2. Identify localized morphisms using the homotopy classes of maps into K-injective targets
+   or out of K-projective sources. Derive the comparison and its independence of the model
+   and of the representative. Termwise injectivity or projectivity is insufficient in the
+   unbounded case.
+3. Construct total derivation, natural-transformation transport and the composition
+   comparison from the actual model maps. State the acyclicity or model-preservation
+   conditions that allow a composite to be computed by successive derivation.
+   Compare the resulting total derived functors with degreewise derived functors.
+4. Compare bounded and unbounded computations only after binding their augmentations,
+   coefficient functors, support conditions and localization maps. Keep exactness and
+   preservation of a particular product or limit as distinct hypotheses.
+
+## Completion criteria
+
+The replacement includes its actual object and morphism operations, augmentation naturality,
+quasi-isomorphism and K-property. The comparison satisfies identity, composition and
+coefficient naturality on its stated models. Integer-indexed cases include a genuine
+unbounded complex and a nonidentity map, and the argument accounts for the actual universe
+and size hypotheses. A degreewise resolution label, a model isomorphism given as an input,
+or a bounded special case does not establish an unbounded computation theorem.
 
 ## Depends on
 
 - [The derived category](derived-category.md)
-- [Cochain complexes](../complexes-and-homology/cochain-complex.md)
+- [Cochain complexes](../../../HomologicalAlgebra/complexes-and-homology/cochain-complex.md)
 
 ## Proof depends on
 
 - [Homotopy equivalence](chain-homotopy-equivalence.md)
-- [The full Hom cochain complex](../complexes-and-homology/hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
+- [The full Hom cochain complex](../../../HomologicalAlgebra/complexes-and-homology/hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
 
 ## Sources
 

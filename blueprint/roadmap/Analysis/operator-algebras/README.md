@@ -1,8 +1,19 @@
 # Banach and operator algebras
 
+## Mathematical overview
+
 Banach algebras and C*- and von Neumann algebras: exponentials and product formulas in Banach algebras, GNS, Gelfand–Naimark, bicommutant, Kaplansky density, Russo–Dye, Stinespring, Kadison–Singer and the Marcus–Spielman–Srivastava theorem.
 
+### Sources
+
+- Gerard J. Murphy, [C*-Algebras and Operator Theory](https://www.sciencedirect.com/book/monograph/9780080924960/c-algebras-and-operator-theory), Academic Press, 1990; Chapters 1–5 (Banach and C*-algebras, Hilbert-space representations).
+
+## Contents
+
 - [Exponential limits and the Lie–Trotter formula](exponential-limits-and-the-lie-trotter-formula/README.md)
+- [Finite matrix star projections](finite-matrix-star-projections/README.md)
+- [Functoriality of finite matrix projection classes](functoriality-of-finite-matrix-projection-classe/README.md)
+- [Functoriality of the projection Grothendieck group](functoriality-of-the-projection-grothendieck-gro/README.md)
 - [GNS construction](gns-construction/README.md)
 - [Inverses as limits of polynomials in Banach algebras](inverses-as-limits-of-polynomials-in-banach-alge/README.md)
 - [Kadison–Singer problem](kadison-singer-problem/README.md)
@@ -12,7 +23,10 @@ Banach algebras and C*- and von Neumann algebras: exponentials and product formu
 - [Stinespring dilation theorem](stinespring-dilation.md)
 - [Powers and square roots of positive operators](powers-and-square-roots-of-positive-operators/README.md)
 - [Operator monotone and operator convex functions](operator-monotone-and-operator-convex-functions/README.md)
+- [The commutative monoid of finite projection classes](the-commutative-monoid-of-finite-projection-clas/README.md)
+- [The Grothendieck group of finite projection classes](the-grothendieck-group-of-finite-projection-clas/README.md)
 - [Spectra of elements in C*-algebras](spectra-of-elements-in-c-algebras/README.md)
+- [Block sums and reindexing of finite matrix projections](block-sums-and-reindexing-of-finite-matrix-proje/README.md)
 - [Completely positive maps](completely-positive-maps/README.md)
 - [Boundary representation of an operator system S ⊆ C\*(S): an irreducible representation of C\*(S) whose restriction to S has a unique completely positive extension](boundary-representation.md)
 - [Spectral radius formula in a complex Banach algebra](spectral-radius-formula.md)

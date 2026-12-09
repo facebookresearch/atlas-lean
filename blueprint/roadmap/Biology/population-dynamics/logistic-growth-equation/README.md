@@ -11,6 +11,7 @@
 - [Exact deterministic transit time](logistic-transit-time.md)
 - [Logistic transit time from $1/(2N)$ to $1 - 1/(2N)$](logistic-transit-time-two-n.md)
 - [Logistic solution is strictly increasing](strict-mono-logistic.md)
+- [Harvested logistic trajectory](harvest-traj.md)
 - [Structural non-identifiability of logistic growth with harvesting](structural-non-identifiability-of-logistic-growth-with-harvesting.md)
 - [Schaefer maximum sustainable yield and the Gordon bionomic equilibrium](schaefer-maximum-sustainable-yield-rk-4-at-k-2-and-gordon-bionomic-equ.md)
 - [Discrete-time population models](discrete-population-models/README.md)
@@ -22,3 +23,4 @@
 - [First Cushing–Henson theorem](exists-unique-periodic-attractor.md)
 - [Second Cushing–Henson theorem](periodic-average-lt.md)
 - [Logistic equations with piecewise constant arguments](logistic-equations-with-piecewise-constant-arguments/README.md)
+- [Logistic comparison principle](le-logistic-of-has-deriv-within-at.md)

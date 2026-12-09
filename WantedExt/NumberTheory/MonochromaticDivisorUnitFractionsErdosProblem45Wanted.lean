@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.MonochromaticDivisorUnitFractionsErdosProblem4
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #45, https://www.erdosproblems.com/45 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006694 (`EP-45`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006694 (`EP-45`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Colourings of `D` are restrictions of maps `ℕ → Fin k`. Compared with the formal-conjectures
 statement `ErdosProblems/45.lean` (equivalent; no code imported).

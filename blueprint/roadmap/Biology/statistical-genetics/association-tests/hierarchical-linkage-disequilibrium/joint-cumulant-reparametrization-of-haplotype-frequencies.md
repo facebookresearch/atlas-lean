@@ -1,6 +1,6 @@
 # Joint-cumulant reparametrization of haplotype frequencies
 
-**Setting.** Consider $M$ biallelic loci with alleles coded $A_j\in\{0,1\}$, and a haplotype $h\in H=\{0,1\}^M$ drawn as $h\sim\mathrm{Mult}(1,\theta)$ with $\theta=(\theta_h)_{h\in H}$, $\theta_h\in(0,1)$, $\sum_h\theta_h=1$ ($2^M-1$ free parameters).
+**Setting.** Consider $M$ biallelic loci with alleles coded $A_j\in\{0,1\}$, and a haplotype $h\in H=\{0,1\}^M$ drawn as $h\sim\mathrm{Mult}(1,\theta)$ with $\theta=(\theta_h)_{h\in H}$, $\theta_h\in(0,1)$, $\sum_h\theta_h=1$ ($2^M-1$ free parameters). As a law on the vector of haplotype-category counts, this one-trial multinomial law gives mass $\theta_h$ to the count vector of the single haplotype $h$.
 
 **Joint cumulant.** For a set $A=\{A_1,\dots,A_M\}$ of random variables, let $\mathcal P_A$ be the set of partitions of $A$ into nonempty blocks. The joint cumulant is
 
@@ -8,30 +8,34 @@ $$\kappa(A)=\sum_{p\in\mathcal P_A}(-1)^{|p|-1}(|p|-1)!\prod_{b\in p}E\Bigl[\pro
 
 For one variable it is the mean and for two it is the covariance.
 
-**Lemma (reparametrization).** For each nonempty subset $s\in S=2^{A}\setminus\{\emptyset\}$ put $\delta_s=\kappa(s)$. Then $\delta=(\delta_s)_{s\in S}$ is a reparametrization of $\theta$.
+**Lemma (reparametrization).** For a set $s$ of loci let $\eta_s=E\bigl[\prod_{j\in s}A_j\bigr]=\sum_{h\in H}\theta_h\prod_{j\in s}h_j$, so that $\eta_\emptyset=1$; it is also the mixed moment of the allele counts at the loci of $s$ under the one-trial multinomial law. For each nonempty $s$ put $\delta_s=\kappa(\{A_j:j\in s\})$. Then
 
-First-order parameters are allele frequencies $\delta_j=E(A_j)$, second-order parameters are the usual pairwise LD coefficients
+$$\eta_s=\sum_{p\in\mathcal P_s}\prod_{b\in p}\delta_b\ \text{ for every set } s \text{ of loci},\qquad \theta_h=\sum_{t\subseteq Z(h)}(-1)^{|t|}\,\eta_{O(h)\cup t}\ \text{ for every } h\in H,$$
 
-$$\delta_{jk}=\eta_{jk}-\delta_j\delta_k,\qquad \eta_{jk}=E(A_jA_k),$$
+where $\mathcal P_s$ is the set of partitions of $s$ into nonempty blocks, $O(h)=\{j:h_j=1\}$ and $Z(h)=\{j:h_j=0\}$. Hence $\delta=(\delta_s)_{s\neq\emptyset}$ is a reparametrization of $\theta$.
 
-and the third-order LD parameter is
+First-order parameters are allele frequencies $\delta_j=E(A_j)=\eta_j$, second-order parameters are the usual pairwise LD coefficients
 
-$$\delta_{123}=\eta_{123}-\delta_1\eta_{23}-\delta_2\eta_{13}-\delta_3\eta_{12}+2\delta_1\delta_2\delta_3 .$$
+$$\delta_{jk}=\eta_{jk}-\delta_j\delta_k\qquad(j\neq k),$$
 
-A cumulant vanishes whenever its loci split into two mutually independent groups.
+and for distinct loci $i,j,k$ the third-order LD parameter is
 
-**Hierarchical estimation.** Writing $\delta_A=\eta_A-R_\delta$, where $\eta_A=E\prod_{A_i\in A}A_i$ and the remainder $R_\delta$ involves only lower-order parameters, each $\delta_s$ can be estimated by a one-dimensional optimization over $\eta_s$ once all lower-order parameters are fixed. Starting from the $M$ allele frequencies, the full fit needs $2^M-1-M$ single-parameter optimizations and no EM algorithm, even with unphased genotypes under Hardy–Weinberg equilibrium.
+$$\delta_{ijk}=\eta_{ijk}-\delta_i\eta_{jk}-\delta_j\eta_{ik}-\delta_k\eta_{ij}+2\delta_i\delta_j\delta_k .$$
 
-**Standardized LD of any order.** Holding $R_\delta$ fixed, let $\eta_A^{\max},\eta_A^{\min}$ be the attainable bounds of $\eta_A$. Set $\delta_A^{\max}=\eta_A^{\max}-R_\delta$ if $\delta_A\ge0$ and $\eta_A^{\min}-R_\delta$ if $\delta_A<0$, and $\delta'_A=\delta_A/\delta_A^{\max}$. For two loci this is Lewontin's $D'$; $|\delta'_A|=1$ means at least one haplotype on those loci is absent.
+If $u$ and $v$ are nonempty disjoint sets of loci such that $(A_j)_{j\in u}$ and $(A_j)_{j\in v}$ are independent, then $\delta_{u\cup v}=0$. For every nonempty set $s$ of loci,
 
-## Depends on
+$$\delta_s=\eta_s-R_s,\qquad R_s=\sum_{p\in\mathcal P_s,\ |p|\ge2}\ \prod_{b\in p}\delta_b ,$$
 
-- [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
+and $R_s$ depends only on the $\delta_t$ with $t$ a nonempty proper subset of $s$.
 
-## Expansion
+## Remarks
 
-Haplotype frequencies and the moments $\eta_s$ ($s\subseteq A$) determine each other by inclusion–exclusion over $\{0,1\}^M$, and moments and cumulants determine each other by Möbius inversion on the partition lattice, so $\theta\leftrightarrow\delta$ is a bijection onto its image. Because $\delta_s$ involves $\eta_s$ linearly with coefficient one and otherwise only moments of proper subsets, the parameters can be fitted order by order.
+The source's claims beyond the statement above.
+
+- "Specifically, higher order parameters (corresponding to singletons, pairs, triples, etc.) only depend on lower order parameters and are independent of same or higher order parameters, given the lower order ones. This hierarchical structure enables us to construct direct optimization procedures avoiding the need for an EM algorithm." (Balliu et al. 2019, Section 2.3, "Parameter estimation")
+- "The proposed method is applicable to phased and unphased data" (Section 1)
 
 ## Sources
 
 - B. Balliu, J. J. Houwing-Duistermaat, S. Böhringer, "Powerful testing via hierarchical linkage disequilibrium in haplotype association studies", *Biometrical Journal* (2019), Lemma 1 and Equations (2)–(3) in "Reparametrization of the multinomial haplotype distribution", sections "Parameter estimation" and "Standardized LD parameters", <https://doi.org/10.1002/bimj.201800053>, PMCID PMC6637384.
+- G. Peccati, M. S. Taqqu, "Moments, cumulants and diagram formulae for non-linear functionals of random measures", survey, arXiv:0811.1726v1 (2008), Section 3.1, property (iii), and Proposition 3.1, equations (3.4)–(3.5), <https://arxiv.org/abs/0811.1726v1>.

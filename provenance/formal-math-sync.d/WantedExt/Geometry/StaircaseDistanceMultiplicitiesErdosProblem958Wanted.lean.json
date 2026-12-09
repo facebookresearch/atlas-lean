@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/StaircaseDistanceMultiplicitiesErdosProblem958Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "830c61651f8b7c0821a4a4882c5aa40b634765a6b9ebade15ebfe4489dbebc87", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 40dc3a390 (Erdős 958: name the circle case IsEquallySpacedOnArc and document the arc reading). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cc6283926b51bd87698cb05dc817d5f7d63b85c757c189059e098677d7a41ee9"}
+  ]
+}

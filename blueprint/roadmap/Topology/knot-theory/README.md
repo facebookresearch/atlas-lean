@@ -1,6 +1,12 @@
-# Knot theory
+# Knots
+
+## Mathematical overview
 
 Embeddings of circles in three-space up to ambient isotopy: knot and link diagrams, chirality, slice knots, and geometric invariants such as ropelength, distortion and quadrisecants.
+
+The study of knots includes links, which have several components. Start with [ambient isotopy](knots-links-and-ambient-isotopy/README.md) and [diagrams](knot-diagrams/README.md), then use [knot groups](knot-groups/README.md) as invariants. [Slice knots](slice-knots/README.md) introduce questions about concordance; [quadrisecants](quadrisecant-theorem/README.md) impose geometric constraints on embeddings.
+
+## Contents
 
 - [Knots, links and ambient isotopy](knots-links-and-ambient-isotopy/README.md)
 - [Distortion of knots](distortion-of-knots/README.md)

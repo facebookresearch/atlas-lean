@@ -39,8 +39,9 @@ any further point through infinitely many values, ruling out compact identity ne
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.28 (D. M.
-Evans; P. J. Cameron). UnsolvedMath record UM-00700946 (`KOU-13.28`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Evans; P. J. Cameron). UnsolvedMath record UM-00700946 (`KOU-13.28`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 The topology of pointwise convergence on `Sym(Ω)` is the shared `Equiv.Perm.pointwiseTopology`
 (induced from the product `Ω → Ω` of discrete spaces); closed means closed in `Sym(Ω)`, and local
@@ -305,11 +306,11 @@ private lemma group_not_locallyCompact :
   exact mem_of_mem_nhds (ht i)
 
 /--
-**Closed cofinitary permutation groups need not be locally compact.** The claim of Kourovka
-Problem 13.28 is false: there are an infinite set $\Omega$ and a subgroup $G$ of the group of
-permutations of $\Omega$ such that $G$ is cofinitary (every non-identity element of $G$ fixes only
-finitely many points of $\Omega$) and closed in the topology of pointwise convergence, but $G$ is
-not locally compact in the subspace topology.
+**Negation of local compactness of closed cofinitary permutation groups, as a statement.** The claim
+of Kourovka Problem 13.28 is false: there are an infinite set $\Omega$ and a subgroup $G$ of the
+group of permutations of $\Omega$ such that $G$ is cofinitary (every non-identity element of $G$
+fixes only finitely many points of $\Omega$) and closed in the topology of pointwise convergence,
+but $G$ is not locally compact in the subspace topology.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.28 (D. M.

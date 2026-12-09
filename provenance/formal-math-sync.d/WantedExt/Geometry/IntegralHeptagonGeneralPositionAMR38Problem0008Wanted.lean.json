@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/IntegralHeptagonGeneralPositionAMR38Problem0008Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "536b9b5a7c314be68eaa38600c2e1af838049cc1bbc74ab9af997cf40abf6bb5", "rationale": "Re-export the moved predicate and completed theorem from MathlibExt/Geometry/IntegralHeptagonGeneralPosition.lean, preserving the original module context. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "df3c098c89fe22cc4e7709c02a3520b6a87bb81f5a69adb2c9502a0b1a90746e"}
+  ]
+}

@@ -1,5 +1,7 @@
 # Analysis
 
+## Mathematical overview
+
 Analysis studies limits, approximation, continuity, and infinite-dimensional spaces of functions and operators.
 
 [Operator theory](operator-theory/README.md) is the largest field, with a quarter of the subject's articles. Its
@@ -37,6 +39,13 @@ constants such as Catalan's constant; and [numerical analysis](numerical-analysi
 [Control theory](control-theory/README.md) proves the Kalman rank condition, the Hautus test and the pole-shifting
 theorem for linear systems, and records the Rashevskii–Chow theorem and Brockett's obstruction to continuous feedback
 stabilisation for nonlinear ones.
+
+### Sources
+
+- Haïm Brézis, [*Functional Analysis, Sobolev Spaces and Partial Differential Equations*](https://link.springer.com/book/10.1007/978-0-387-70914-7), Springer, 2011; Chapters 1–7 (functional-analysis route).
+- Gerard J. Murphy, [C*-Algebras and Operator Theory](https://www.sciencedirect.com/book/monograph/9780080924960/c-algebras-and-operator-theory), Academic Press, 1990; Chapters 2–5 (C*-algebra structure and representations).
+
+## Contents
 
 - [Real functions and calculus](real-functions/README.md)
 - [Inequalities](inequalities/README.md)

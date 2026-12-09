@@ -1,6 +1,14 @@
 # Categories, functors and natural transformations
 
+## Mathematical overview
+
 The basic language of category theory: categories, functors, natural transformations and isomorphisms, monomorphisms and epimorphisms, equivalences, full and faithful functors, opposite and functor categories, the Yoneda lemma and representable functors, skeleta and size conditions.
+
+### Sources
+
+- Emily Riehl, [*Category Theory in Context*](https://emilyriehl.github.io/files/context.pdf), Dover, 2016; Chapters 1–2 (basic notions, representability and Yoneda).
+
+## Contents
 
 - [Natural transformation](natural-transformation.md)
 - [Category](category.md)

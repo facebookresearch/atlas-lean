@@ -1,5 +1,13 @@
 # Fundamental group
 
+## Mathematical overview
+
+### Sources
+
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT), Cambridge University Press, 2002; §§1.1–1.2 (fundamental groups and van Kampen's theorem).
+
+## Contents
+
 - [Action Fundamental Group](action-fundamental-group.md)
 - [Translate](translate.md)
 - [Ext](ext.md)

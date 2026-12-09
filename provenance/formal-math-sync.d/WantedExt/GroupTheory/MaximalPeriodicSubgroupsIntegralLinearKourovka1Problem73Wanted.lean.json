@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/MaximalPeriodicSubgroupsIntegralLinearKourovka1Problem73Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eb9c1ca053b0e26f69d6dd3a922a502238079f06fe131dd3917ff4fffbfca3a2", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "206cadf6af7085f03e1c6e9df8d5e478643feeec46e9f82b4e69f7e20671c27f"}
+  ]
+}

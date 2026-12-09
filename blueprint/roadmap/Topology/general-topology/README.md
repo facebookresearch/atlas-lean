@@ -1,6 +1,34 @@
-# General topology
+# General Topology
+
+## Mathematical overview
 
 Point-set topology of topological and metric spaces: connectedness, separation and cardinal invariants, homogeneous spaces, direct and inverse limits of spaces, restricted products, and dimension theory.
+
+Begin with [topological spaces](../topological-spaces/topological-space.md), [continuous maps](../topological-spaces/continuous-map.md), and [homeomorphisms](../topological-spaces/homeomorphism.md). For constructions of spaces, see [subspaces, quotients, and products](../topological-spaces/subspace-quotient-and-dependent-product-topologi/README.md).
+
+Then consider the properties of these spaces: [connectedness](connectedness/README.md), [separation](hausdorff-separation/README.md), [compactness](../compactness/README.md), and [dimension](covering-and-inductive-dimension/README.md). [Metric spaces](../metric-spaces/README.md) and [uniform spaces](../uniform-spaces/README.md) add structure for limits and completion. Point-set properties do not require this extra structure unless the individual statement says so.
+
+### Dimension Theory
+
+[Covering and inductive dimension](covering-and-inductive-dimension/README.md) measure the size of a space in terms of open covers or local boundaries. Read the definitions with their respective hypotheses; the different dimensions need not be identified for arbitrary spaces.
+
+### Continuum Theory
+
+[Continuum Theory](../continua-infinite-dimensional/README.md) studies compact connected spaces. Start with the [Hahn–Mazurkiewicz theorem](../continua-infinite-dimensional/hahn-mazurkiewicz.md) for the continuous images of an interval, then see [absolute retracts](../continua-infinite-dimensional/absolute-retracts/README.md) for related extension questions.
+
+### Compactness
+
+For [compactness](../compactness/README.md), start with compact subsets and product spaces. [Compactifications](../compactness/README.md#compactifications) ask how to embed a space as a dense subspace of a compact one; the one-point construction is a first example.
+
+### Polish Spaces
+
+Polish spaces are separable spaces admitting a complete metric. See [Polish subspaces](../descriptive-set-theory/polish-subspaces-and-embeddings-into-the-hilbert-cube/README.md) for the role of $G_\delta$ sets. For Borel sets and questions about definability, continue to [Descriptive Set Theory](../descriptive-set-theory/README.md).
+
+### Sources
+
+- James R. Munkres, [*Topology*](https://www.pearson.com/en-us/subject-catalog/p/Munkres-Topology-Classic-Version-2nd-Edition/P200000006299), second edition, Part I, Chapters 2–8.
+
+## Contents
 
 - [Bounded components of the complement](bounded-components-of-the-complement/README.md)
 - [Connectedness](connectedness/README.md)

@@ -1,5 +1,7 @@
 # Grothendieck topologies and étale cohomology
 
+## Mathematical overview
+
 Sites attached to schemes: the Zariski, étale, pro-étale, fppf, fpqc, arc and quasi-compact
 topologies, their points, sheaves and torsors, Čech complexes of covers and descent along these
 covers, arc descent included, representability of sheaves by schemes, and the definition of ℓ-adic
@@ -7,8 +9,15 @@ cohomology as pro-étale cohomology with ℓ-adic coefficients, with subfields f
 for pro-étale and ℓ-adic cohomology, and for nearby and vanishing cycles. Grothendieck topologies
 and sheaves on general sites are under category theory.
 
+### Sources
+
+- The Stacks Project, [chapter index](https://stacks.math.columbia.edu/browse); Chapters 34–35, 59 and 61 (topologies on schemes, descent, étale and pro-étale cohomology).
+
+## Contents
+
 - [The fppf topology on schemes](fppf-topology-on-schemes.md)
 - [Flat topologies on schemes](flat-topologies-on-schemes/README.md)
+- [The étale site](the-tale-site/README.md)
 - [The étale topologies are subcanonical](the-tale-topologies-are-subcanonical/README.md)
 - [The étale fundamental group and first étale cohomology](etale-fundamental-group/README.md)
 - [Cyclic étale coverings and Kummer theory](cyclic-etale-coverings/README.md)

@@ -7,21 +7,29 @@
 - [Order Theory](Order/README.md)
 - [Category Theory](CategoryTheory/README.md)
 
-## Algebra & Number Theory
+## Algebra
 
-- [Algebra](Algebra/README.md)
+- [General Algebra](Algebra/README.md)
+- [Homological Algebra](HomologicalAlgebra/README.md)
 - [Group Theory](GroupTheory/README.md)
-- [Ring Theory](RingTheory/README.md)
+- [Rings](RingTheory/README.md)
 - [Field Theory](FieldTheory/README.md)
 - [Linear Algebra](LinearAlgebra/README.md)
-- [Representation Theory](RepresentationTheory/README.md)
+
+## Number Theory
+
 - [Number Theory](NumberTheory/README.md)
-- [Algebraic Geometry](AlgebraicGeometry/README.md)
+
+## Representation Theory
+
+- [Representation Theory](RepresentationTheory/README.md)
 
 ## Geometry & Topology
 
 - [Geometry](Geometry/README.md)
 - [Topology](Topology/README.md)
+- [Condensed mathematics](CondensedMathematics/README.md)
+- [Algebraic Geometry](AlgebraicGeometry/README.md)
 
 ## Analysis & Probability
 

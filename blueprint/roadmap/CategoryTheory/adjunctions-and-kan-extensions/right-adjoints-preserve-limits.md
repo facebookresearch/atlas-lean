@@ -4,4 +4,4 @@ Let $F\colon \mathsf{C} \to \mathsf{D}$ and $G\colon \mathsf{D} \to \mathsf{C}$ 
 
 ## Sources
 
-- Emily Riehl, Category Theory in Context, Dover Publications, 2016.
+- Emily Riehl, [*Category Theory in Context*](https://emilyriehl.github.io/files/context.pdf), Dover, 2016; Theorem 4.5.2 (right adjoints preserve limits).

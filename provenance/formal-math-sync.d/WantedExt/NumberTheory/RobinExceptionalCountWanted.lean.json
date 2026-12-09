@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/RobinExceptionalCountWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eae932344d3ee38564bd3b09afb070c53ca93d4212f3c3e72fe1f8b0906e43a0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #987). Also: Move the proved `card_robinExceptionalSet_isBigO_div_log_log` to MathlibExt/NumberTheory/RobinExceptionalCount.lean and re-export it here. Import the proved counting bound for failures of Robin's inequality. Also: Move the proved `card_robinExceptionalSet_isBigO_div_sqrt_log` to MathlibExt/NumberTheory/RobinExceptionalCountCardRobinExceptionalSetIsBigODivSqrtLog.lean and re-export it here. Also: Add dated status lines for the Riemann hypothesis to the docstrings (Lean proof in Alpöge's library, certified by the Lean FRO and the Mathlib Initiative on 21 November 2026).", "upstream_sha256": "22eb7234586c657c24dbc587c1334232353d2b7cb3f2e821512a7fdec7b41335"}
+  ]
+}

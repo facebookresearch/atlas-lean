@@ -1,6 +1,15 @@
 # Hilbert spaces
 
+## Mathematical overview
+
 Geometry of inner product spaces: nearest-point projections, orthonormal and Hilbert bases, separability and ℓ², frames and Riesz bases, weak convergence (Opial, Radon–Riesz), Kirszbraun extension, derivatives of the norm, representer theorems; operators on Hilbert spaces go to Operator theory, analytic RKHS to Complex analysis.
+
+### Sources
+
+- Haïm Brézis, [*Functional Analysis, Sobolev Spaces and Partial Differential Equations*](https://link.springer.com/book/10.1007/978-0-387-70914-7), Springer, 2011; Chapter 5 (Hilbert spaces).
+- John B. Conway, [*A Course in Functional Analysis*](https://doi.org/10.1007/978-1-4757-4383-8), second edition, Springer, 1990; Chapter I (Hilbert-space foundations).
+
+## Contents
 
 - [Derivatives of the norm](derivatives-of-the-norm/README.md)
 - [Frames in Hilbert spaces](frames-in-hilbert-spaces/README.md)

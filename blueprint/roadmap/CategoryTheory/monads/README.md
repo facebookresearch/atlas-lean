@@ -1,6 +1,14 @@
 # Monads and algebras
 
+## Mathematical overview
+
 Monads and comonads, their Eilenberg–Moore and Kleisli categories, monadicity and comonadicity theorems, and algebras and coalgebras of endofunctors.
+
+### Sources
+
+- Emily Riehl, [*Category Theory in Context*](https://emilyriehl.github.io/files/context.pdf), Dover, 2016; Chapter 5 (monads and their algebras).
+
+## Contents
 
 - [Algebra-valued two-sided monadic bar construction](algebra-valued-two-sided-monadic-bar-constructio/README.md)
 - [Balanced tensor products of monadic modules](balanced-tensor-products-of-monadic-modules/README.md)

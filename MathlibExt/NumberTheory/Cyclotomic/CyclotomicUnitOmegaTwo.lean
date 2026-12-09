@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 `P2M/Sol/S_ExtCitation_Cyclotomic_omegaIdempotent_two_cycloUnitTwo_ne_zero.lean`
 in https://github.com/anthropics/fermats-last-theorem
 at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -98,13 +98,15 @@ private lemma co_eps : co p 0 (eps p) = 0 ∧ co p 1 (eps p) = 1 ∧ co p 2 (eps
     Polynomial.coeff_X]
   simp
 
+private lemma two_ne_zero' (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
+  intro h
+  have := (ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast h)
+  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp this)
+
 private lemma co_one_add_eps_pow (hp2 : p ≠ 2) (n : ℕ) :
     co p 0 ((1 + eps p) ^ n) = 1 ∧ co p 1 ((1 + eps p) ^ n) = n ∧
     co p 2 ((1 + eps p) ^ n) = ((n : ZMod p) ^ 2 - n) / 2 := by
-  have h2 : (2 : ZMod p) ≠ 0 := by
-    intro h
-    have := (ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast h)
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp this)
+  have h2 := two_ne_zero' p hp2
   induction n with
   | zero =>
     simp only [pow_zero, Nat.cast_zero]
@@ -174,20 +176,28 @@ private lemma co_of_mul (c : ZMod p) (x : S p) (k : ℕ) (hk : k < 3) :
   · rw [m1, c0, c1]; ring
   · rw [m2, c0, c1, c2]; ring
 
+/-- If `co p 0 y = 0` and `x = of a + of b * y + of c * y ^ 2`, then the coordinates of `x`
+are `a`, `b * co p 1 y` and `b * co p 2 y + c * (co p 1 y) ^ 2`. -/
+private lemma co_of_eq_quadratic {a b c : ZMod p} {x y : S p} (hy : co p 0 y = 0)
+    (hx : x = AdjoinRoot.of _ a + AdjoinRoot.of _ b * y + AdjoinRoot.of _ c * y ^ 2) :
+    co p 0 x = a ∧ co p 1 x = b * co p 1 y ∧ co p 2 x = b * co p 2 y + c * co p 1 y ^ 2 := by
+  subst hx
+  obtain ⟨m0, m1, m2⟩ := co_mul p y y
+  obtain ⟨o0, o1, o2⟩ := co_of p a
+  simp only [map_add, co_of_mul p _ _ 0 (by norm_num), co_of_mul p _ _ 1 (by norm_num),
+    co_of_mul p _ _ 2 (by norm_num), pow_two, m0, m1, m2, o0, o1, o2, hy]
+  refine ⟨by ring, by ring, by ring⟩
+
 private lemma eq_nf (x : S p) :
     x = AdjoinRoot.of _ (co p 0 x) + AdjoinRoot.of _ (co p 1 x) * eps p +
       AdjoinRoot.of _ (co p 2 x) * eps p ^ 2 := by
   obtain ⟨e0, e1, e2⟩ := co_eps p
-  have sq0 : co p 0 (eps p ^ 2) = 0 := by rw [pow_two, (co_mul p _ _).1, e0]; ring
-  have sq1 : co p 1 (eps p ^ 2) = 0 := by rw [pow_two, (co_mul p _ _).2.1, e0, e1]; ring
-  have sq2 : co p 2 (eps p ^ 2) = 1 := by rw [pow_two, (co_mul p _ _).2.2, e0, e1, e2]; ring
+  obtain ⟨q0, q1, q2⟩ :=
+    co_of_eq_quadratic p (a := co p 0 x) (b := co p 1 x) (c := co p 2 x) e0 rfl
   refine ext_co p _ _ ?_ ?_ ?_
-  · rw [map_add, map_add, (co_of p _).1, co_of_mul p _ _ 0 (by norm_num),
-      co_of_mul p _ _ 0 (by norm_num), e0, sq0]; ring
-  · rw [map_add, map_add, (co_of p _).2.1, co_of_mul p _ _ 1 (by norm_num),
-      co_of_mul p _ _ 1 (by norm_num), e1, sq1]; ring
-  · rw [map_add, map_add, (co_of p _).2.2, co_of_mul p _ _ 2 (by norm_num),
-      co_of_mul p _ _ 2 (by norm_num), e2, sq2]; ring
+  · rw [q0]
+  · rw [q1, e1, mul_one]
+  · rw [q2, e1, e2]; ring
 
 private noncomputable def τ (n : ℕ) : S p →+* S p :=
   AdjoinRoot.lift (AdjoinRoot.of _) ((1 + eps p) ^ n - 1) (by
@@ -213,27 +223,12 @@ private lemma co_τ (hp2 : p ≠ 2) (n : ℕ) (x : S p) :
   have y0 : co p 0 y = 0 := by rw [hy, map_sub, p0, o0]; ring
   have y1 : co p 1 y = n := by rw [hy, map_sub, p1, o1]; ring
   have y2 : co p 2 y = ((n : ZMod p) ^ 2 - n) / 2 := by rw [hy, map_sub, p2, o2]; ring
-  have yy0 : co p 0 (y ^ 2) = 0 := by rw [pow_two, (co_mul p _ _).1, y0]; ring
-  have yy1 : co p 1 (y ^ 2) = 0 := by rw [pow_two, (co_mul p _ _).2.1, y0, y1]; ring
-  have yy2 : co p 2 (y ^ 2) = (n : ZMod p) ^ 2 := by
-    rw [pow_two, (co_mul p _ _).2.2, y0, y1, y2]; ring
   have hτx : τ p n x = AdjoinRoot.of _ (co p 0 x) + AdjoinRoot.of _ (co p 1 x) * y +
       AdjoinRoot.of _ (co p 2 x) * y ^ 2 := by
     conv_lhs => rw [eq_nf p x]
     simp only [map_add, map_mul, map_pow, τ_of, τ_eps, hy]
-  rw [hτx]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [map_add, map_add, (co_of p _).1, co_of_mul p _ _ 0 (by norm_num),
-      co_of_mul p _ _ 0 (by norm_num), y0, yy0]; ring
-  · rw [map_add, map_add, (co_of p _).2.1, co_of_mul p _ _ 1 (by norm_num),
-      co_of_mul p _ _ 1 (by norm_num), y1, yy1]; ring
-  · rw [map_add, map_add, (co_of p _).2.2, co_of_mul p _ _ 2 (by norm_num),
-      co_of_mul p _ _ 2 (by norm_num), y2, yy2]; ring
-
-private lemma two_ne_zero' (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have := (ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast h)
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp this)
+  obtain ⟨q0, q1, q2⟩ := co_of_eq_quadratic p y0 hτx
+  exact ⟨q0, by rw [q1, y1], by rw [q2, y1, y2]⟩
 
 private lemma ψ_τ (hp2 : p ≠ 2) (n : ℕ) (x : S p) (hx : co p 0 x ≠ 0) :
     ψ p (τ p n x) = (n : ZMod p) ^ 2 * ψ p x := by
@@ -316,10 +311,14 @@ private lemma Ψ_σ (hp5 : 5 ≤ p) (σ : 𝓞 K ≃+* 𝓞 K) (n : ℕ)
   rw [ev_σ p hζ hp5 σ.toRingHom n hσ, ψ_τ p hp2 n _ (co0_ev_unit_ne_zero p hζ hp5 u)]
   rfl
 
+/-- For a prime `p ≠ 2`, `(4 : ZMod p) ≠ 0`. -/
+private lemma four_ne_zero' (hp2 : p ≠ 2) : (4 : ZMod p) ≠ 0 := by
+  rw [show (4 : ZMod p) = 2 * 2 by norm_num]
+  exact mul_ne_zero (two_ne_zero' p hp2) (two_ne_zero' p hp2)
+
 private lemma ψ_two_add_eps (hp2 : p ≠ 2) : ψ p (AdjoinRoot.of _ 2 + eps p) = 4⁻¹ := by
   have h2 := two_ne_zero' p hp2
-  have h4 : (4 : ZMod p) ≠ 0 := by
-    rw [show (4 : ZMod p) = 2 * 2 by norm_num]; exact mul_ne_zero h2 h2
+  have h4 := four_ne_zero' p hp2
   obtain ⟨o0, o1, o2⟩ := co_of p (2 : ZMod p)
   obtain ⟨e0, e1, e2⟩ := co_eps p
   simp only [ψ, map_add, o0, o1, o2, e0, e1, e2, add_zero, zero_add, zero_div, mul_zero]
@@ -335,11 +334,7 @@ private lemma Ψ_one_add_zeta (hp5 : 5 ≤ p) (c : (𝓞 K)ˣ) (hc : (c : 𝓞 K
   exact ψ_two_add_eps p (by omega)
 
 private lemma four_inv_ne_zero (hp5 : 5 ≤ p) : (4 : ZMod p)⁻¹ ≠ 0 := by
-  have h2 := two_ne_zero' p (by omega)
-  have h4 : (4 : ZMod p) ≠ 0 := by
-    have : (4 : ZMod p) = 2 * 2 := by norm_num
-    rw [this]; exact mul_ne_zero h2 h2
-  exact inv_ne_zero h4
+  exact inv_ne_zero (four_ne_zero' p (by omega))
 
 end Aux1B2
 

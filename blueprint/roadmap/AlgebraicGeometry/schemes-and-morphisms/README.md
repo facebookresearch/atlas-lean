@@ -1,9 +1,19 @@
 # Schemes and morphisms
 
+## Mathematical overview
+
 The scheme-theoretic foundations of algebraic geometry: points, immersions, smooth morphisms, varieties over a field, consequences of Zariski's main theorem, properties that persist under base change, projective space over a ring, the Segre embedding and Chow's lemma, algebraic cycles and Weil divisors, the correspondence between affine group schemes and commutative Hopf algebras, the smoothness of geometrically reduced group schemes over a field, effective epimorphisms and the cotangent complex of a morphism of schemes, with subfields for sheaves of modules on schemes, derived categories of coherent sheaves, determinants of perfect complexes and Deligne pairings, and Frobenius and perfection in characteristic p.
+
+### Sources
+
+- Robin Hartshorne, [*Algebraic Geometry*](https://link.springer.com/book/10.1007/978-1-4757-3849-0), Springer, 1977; Chapter II (schemes, morphisms and sheaves).
+- The Stacks Project, [chapter index](https://stacks.math.columbia.edu/browse); Chapters 26–29 (schemes, constructions, properties and morphisms).
+
+## Contents
 
 - [Closed and open immersions](closed-and-open-immersions/README.md)
 - [Descent of properties of morphisms](descent-of-properties-of-morphisms/README.md)
+- [Etale morphisms](etale-morphisms/README.md)
 - [Flat morphisms and their rank](flat-morphisms-and-their-rank/README.md)
 - [Geometric properties of schemes over a field](geometric-properties-of-schemes-over-a-field/README.md)
 - [Group schemes](group-schemes/README.md)

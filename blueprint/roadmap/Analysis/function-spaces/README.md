@@ -1,6 +1,14 @@
 # Function spaces and Sobolev inequalities
 
+## Mathematical overview
+
 L^p and Sobolev spaces of functions: embeddings (Morrey, Rellich, radial, trace), Ehrling, Agmon, Ladyzhenskaya, Gagliardo–Nirenberg and weighted Hardy–Sobolev inequalities, sup-norm bounds by H¹ energy, L^p limits and weak convergence in L^p.
+
+### Sources
+
+- Haïm Brézis, [*Functional Analysis, Sobolev Spaces and Partial Differential Equations*](https://link.springer.com/book/10.1007/978-0-387-70914-7), Springer, 2011; Chapters 4, 8 and 9 (Lᵖ and Sobolev spaces).
+
+## Contents
 
 - [Gagliardo–Nirenberg inequality](gagliardo-nirenberg-inequality/README.md)
 - [Radial Sobolev embedding](radial-sobolev-embedding/README.md)
@@ -26,3 +34,5 @@ L^p and Sobolev spaces of functions: embeddings (Morrey, Rellich, radial, trace)
 - [Compact Riesz representations](compact-riesz-representations/README.md)
 
 - [Sobolev classes on space-time cylinders](sobolev-classes-on-space-time-cylinders/README.md)
+
+- [Sobolev spaces and variational foundations](sobolev-spaces-and-variational-foundations/README.md)

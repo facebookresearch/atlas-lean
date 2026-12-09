@@ -29,7 +29,7 @@ namespace MathlibExt.ModelTheory.SpeckerBlatterTernaryOpenGardenProblem37444Want
 /-!
 Source: Open Problem Garden, Blatter-Specker Theorem for ternary relations (node 37444; J. A.
 Makowsky), http://www.openproblemgarden.org/op/blatter_specker_theorem_for_ternary_relations.
-UnsolvedMath record UM-00003340 (`OPG-37444`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00003340 (`OPG-37444`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The ternary version is stated for classes defined by first-order sentences in the vocabulary of one
 ternary relation symbol (Mathlib `FirstOrder.Language`, with equality). First-order definable

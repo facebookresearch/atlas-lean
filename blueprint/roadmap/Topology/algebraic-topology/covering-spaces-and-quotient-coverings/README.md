@@ -1,5 +1,13 @@
 # Covering spaces and quotient coverings
 
+## Mathematical overview
+
+### Sources
+
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT), Cambridge University Press, 2002; §1.3 (coverings, lifting, classification and deck transformations).
+
+## Contents
+
 - [Is Covering Map](is-covering-map.md)
 - [Is Covering Map](is-covering-map-2.md)
 - [Prod Map](prod-map.md)

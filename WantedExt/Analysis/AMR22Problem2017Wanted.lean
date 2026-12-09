@@ -21,7 +21,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.Analysis.AMR22Problem2017Wanted
 
-/-! Source record `AMR-022-2017` (dataset id 2302017), from ulamai/UnsolvedMath:
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-2017`, dataset id 2302017), CC BY 4.0, from ulamai/UnsolvedMath:
 "If f is a non-constant entire function and b(r) = (r d/dr)² log M(r,f), then
 limsup_{r→∞} b(r) ≥ A with 0.18 < A ≤ 1/4 (Hayman). What is the best value of A?
 It seems fair to conjecture the correct constant is 1/4." The source update excludes

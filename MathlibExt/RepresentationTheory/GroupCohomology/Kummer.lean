@@ -16,7 +16,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -165,8 +165,10 @@ lemma coe_kummerCocycles
     ⇑(kummerCocycles hα) = Additive.ofMul ∘ kummerCocycleRoots hα :=
   rfl
 
-/-- The Kummer class in `H¹` attached to an element of `K` that becomes a
-`p`-th power in `L`, for a chosen `p`-th root. -/
+/-- **Kummer class.** For fields `K` and `L` with `L` a `K`-algebra, a natural number `p`, a unit
+`a : Kˣ` and a chosen `α : Lˣ` whose `p`-th power is the image of `a` in `L`: the Kummer class of
+`a` for `α`, the class of the cocycle `σ ↦ σ(α) / α` in `H¹(L ≃ₐ[K] L, μ_p(L))`, where `μ_p(L)` is
+the group of `p`-th roots of unity in `L`. -/
 noncomputable def kummerClass
     (hα : algebraMap K L (a : K) = (α : L) ^ p) : H1 (kummerRep K L p) :=
   H1π (kummerRep K L p) (kummerCocycles hα)
@@ -232,8 +234,11 @@ theorem chosenRoot_spec (a : powerSubgroup K L p) :
     algebraMap K L ((a : Kˣ) : K) = ((chosenRoot a : Lˣ) : L) ^ p :=
   (mem_powerSubgroup_iff.mp a.2).choose_spec
 
-/-- The Kummer homomorphism from `powerSubgroup K L p` to `H¹` of the
-roots-of-unity representation. -/
+/-- **Kummer homomorphism.** Let `K ⊆ L` be a field extension and `p` a natural number. The Kummer
+homomorphism sends an element `a` of `powerSubgroup K L p` (the elements of `Kˣ` that are `p`-th
+powers in `L`) to its Kummer class, the class of `σ ↦ σ(α) / α` in `H¹(L ≃ₐ[K] L, μ_p(L))` for the
+chosen `p`-th root `α = chosenRoot a` in `Lˣ`. It is a group homomorphism from `powerSubgroup K L p`
+to the additive group `H¹`, written multiplicatively. -/
 noncomputable def kummerHom (K L : Type) [Field K] [Field L]
     [Algebra K L] (p : ℕ) :
     powerSubgroup K L p →* Multiplicative (H1 (kummerRep K L p)) :=
@@ -265,6 +270,15 @@ theorem kummerHom_apply_mk (a : Kˣ) (α : Lˣ)
 
 variable [FiniteDimensional K L] [IsGalois K L]
 
+/-- In a finite Galois extension `L/K`, a unit of `L` fixed by every `K`-automorphism of `L`
+is the image of a unit of `K`. -/
+private lemma exists_unit_algebraMap_eq_of_fixed {u : Lˣ}
+    (h : ∀ σ : L ≃ₐ[K] L, σ (u : L) = u) :
+    ∃ c : Kˣ, algebraMap K L (c : K) = (u : L) := by
+  obtain ⟨c, hc⟩ := (IsGalois.mem_range_algebraMap_iff_fixed (u : L)).mpr h
+  have hc0 : c ≠ 0 := (map_ne_zero (algebraMap K L)).mp (hc ▸ u.ne_zero)
+  exact ⟨Units.mk0 c hc0, hc⟩
+
 theorem exists_kummerCocycle_eq_of_isMulCocycle1
     {f : (L ≃ₐ[K] L) → Lˣ} (hf : IsMulCocycle₁ f)
     (hfp : ∀ σ : L ≃ₐ[K] L, f σ ^ p = 1) :
@@ -279,14 +293,8 @@ theorem exists_kummerCocycle_eq_of_isMulCocycle1
       rw [← hα σ, div_pow, mul_div_assoc']
       rw [mul_comm, mul_div_assoc, div_self', mul_one]
     rw [h1, hfp σ, mul_one]
-  obtain ⟨c, hc⟩ :=
-    (IsGalois.mem_range_algebraMap_iff_fixed ((α ^ p : Lˣ) : L)).mpr hfix
-  have hc0 : c ≠ 0 := by
-    rintro rfl
-    exact (α ^ p).ne_zero (by rw [← hc, map_zero])
-  exact ⟨Units.mk0 c hc0, α,
-    by rw [Units.val_mk0, hc, Units.val_pow_eq_pow_val],
-    fun σ => (hα σ).symm⟩
+  obtain ⟨a, ha⟩ := exists_unit_algebraMap_eq_of_fixed hfix
+  exact ⟨a, α, by rw [ha, Units.val_pow_eq_pow_val], fun σ => (hα σ).symm⟩
 
 theorem exists_kummerClass_eq (x : H1 (kummerRep K L p)) :
     ∃ (a : Kˣ) (α : Lˣ) (hα : algebraMap K L (a : K) = (α : L) ^ p),
@@ -337,16 +345,12 @@ theorem exists_pow_eq_iff_exists_rootOfUnity_coboundary
         div_eq_div_iff_mul_eq_mul.mp (hζ σ)
       rw [mul_comm (α : Lˣ) (σ • ζ)]
       exact h1.symm
-    obtain ⟨c, hc⟩ :=
-      (IsGalois.mem_range_algebraMap_iff_fixed ((α / ζ : Lˣ) : L)).mpr hfix
-    have hc0 : c ≠ 0 := by
-      rintro rfl
-      exact (α / ζ).ne_zero (by rw [← hc, map_zero])
-    refine ⟨Units.mk0 c hc0, ?_⟩
+    obtain ⟨b, hb⟩ := exists_unit_algebraMap_eq_of_fixed hfix
+    refine ⟨b, ?_⟩
     ext
-    rw [Units.val_pow_eq_pow_val, Units.val_mk0]
+    rw [Units.val_pow_eq_pow_val]
     apply (algebraMap K L).injective
-    rw [map_pow, hc, hα, Units.val_div_eq_div_val, div_pow,
+    rw [map_pow, hb, hα, Units.val_div_eq_div_val, div_pow,
       ← Units.val_pow_eq_pow_val, ← Units.val_pow_eq_pow_val, hζp,
       Units.val_one, div_one]
 

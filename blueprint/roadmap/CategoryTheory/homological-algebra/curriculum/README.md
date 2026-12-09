@@ -36,29 +36,29 @@ states no result of its own and counts toward no total.
    [CategoryTheory.ShortComplex.homology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/Homology.lean#L376 "CategoryTheory.ShortComplex.homology") and the snake lemma
    ([CategoryTheory.ShortComplex.SnakeInput](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/SnakeLemma.lean#L63 "CategoryTheory.ShortComplex.SnakeInput")). Read Stacks Homological Algebra §§12.5 and 12.13
    (Definition 0109), then the field's
-   [complexes and homology](../complexes-and-homology/README.md) folder.
+   [complexes and homology](../../../HomologicalAlgebra/complexes-and-homology/README.md) folder.
 2. **Complexes and the long exact sequence.** See [HomologicalComplex](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HomologicalComplex.lean#L59 "HomologicalComplex"),
    [HomologicalComplex.homology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean#L122 "HomologicalComplex.homology") and the long exact sequence
    ([HomologicalComplex.HomologySequence.composableArrows₃_exact](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HomologySequence.lean#L124 "HomologicalComplex.HomologySequence.composableArrows₃_exact")). The field states
-   [the six-term segments of the long exact homology sequence](../complexes-and-homology/long-exact-homology-sequence.md)
-   and [the middle-term quasi-isomorphism for short exact complexes](../complexes-and-homology/quasi-iso.md).
+   [the six-term segments of the long exact homology sequence](../../../HomologicalAlgebra/complexes-and-homology/long-exact-homology-sequence.md)
+   and [the middle-term quasi-isomorphism for short exact complexes](../../../HomologicalAlgebra/complexes-and-homology/quasi-iso.md).
 3. **Homotopy and mapping cones.** See [HomotopyCategory](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HomotopyCategory.lean#L48 "HomotopyCategory"), [HomotopyCategory.quotient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HomotopyCategory.lean#L66 "HomotopyCategory.quotient") and
    [CochainComplex.mappingCone](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HomotopyCategory/MappingCone.lean#L56 "CochainComplex.mappingCone"). Field pages:
    [homotopy equivalence of complexes](../homotopy-and-derived-categories/chain-homotopy-equivalence.md)
-   and [homology of a mapping cone with zero source](../complexes-and-homology/homology-of-a-mapping-cone-with-zero-source/README.md).
+   and [homology of a mapping cone with zero source](../../../HomologicalAlgebra/complexes-and-homology/homology-of-a-mapping-cone-with-zero-source/README.md).
 4. **Resolutions and derived functors.** See [CategoryTheory.ProjectiveResolution](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Preadditive/Projective/Resolution.lean#L40 "CategoryTheory.ProjectiveResolution"),
    [CategoryTheory.InjectiveResolution](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Preadditive/Injective/Resolution.lean#L43 "CategoryTheory.InjectiveResolution"), [CategoryTheory.Functor.leftDerived](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/LeftDerived.lean#L104 "CategoryTheory.Functor.leftDerived") and
    [CategoryTheory.Functor.rightDerived](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/RightDerived.lean#L105 "CategoryTheory.Functor.rightDerived"). The field's
-   [resolutions and derived functors](../resolutions-and-derived-functors/README.md) folder
-   continues with [δ-functors](../resolutions-and-derived-functors/homological-and-cohomological-functors/README.md),
-   [universal δ-functors](../resolutions-and-derived-functors/universal-functors/README.md),
-   [effaceable δ-functors](../resolutions-and-derived-functors/effaceable-functors/README.md),
-   and [additivity of derived functors](../additivity-of-derived-functors/README.md).
+   [resolutions and derived functors](../../../HomologicalAlgebra/resolutions-and-derived-functors/README.md) folder
+   continues with [δ-functors](../../../HomologicalAlgebra/resolutions-and-derived-functors/homological-and-cohomological-functors/README.md),
+   [universal δ-functors](../../../HomologicalAlgebra/resolutions-and-derived-functors/universal-functors/README.md),
+   [effaceable δ-functors](../../../HomologicalAlgebra/resolutions-and-derived-functors/effaceable-functors/README.md),
+   and [additivity of derived functors](../../../HomologicalAlgebra/resolutions-and-derived-functors/additivity-of-derived-functors/README.md).
 5. **Ext and extensions.** See [CategoryTheory.Abelian.Ext](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean#L117 "CategoryTheory.Abelian.Ext") and the long exact sequence
    [CategoryTheory.Abelian.Ext.covariantSequence_exact](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/Ext/ExactSequences.lean#L147 "CategoryTheory.Abelian.Ext.covariantSequence_exact"). Field pages:
-   [classification of short exact extensions by Ext¹](../resolutions-and-derived-functors/classification-of-short-exact-extensions-by-ext/README.md),
-   [Ext¹ from a projective presentation](../resolutions-and-derived-functors/ext-from-a-projective-presentation/README.md),
-   [projective linear Ext and derived-category Ext](../resolutions-and-derived-functors/projective-linear-ext-and-derived-category-ext/README.md).
+   [classification of short exact extensions by Ext¹](../../../HomologicalAlgebra/resolutions-and-derived-functors/classification-of-short-exact-extensions-by-ext/README.md),
+   [Ext¹ from a projective presentation](../../../HomologicalAlgebra/resolutions-and-derived-functors/ext-from-a-projective-presentation/README.md),
+   [projective linear Ext and derived-category Ext](../../../HomologicalAlgebra/resolutions-and-derived-functors/projective-linear-ext-and-derived-category-ext/README.md).
    Read Stacks Derived Categories §13.27 (Definitions 06XQ, 06XT).
 6. **Triangulated and derived categories.** See [CategoryTheory.Pretriangulated](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Triangulated/Pretriangulated.lean#L66 "CategoryTheory.Pretriangulated"),
    [CategoryTheory.IsTriangulated](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Triangulated/Triangulated.lean#L298 "CategoryTheory.IsTriangulated"), [DerivedCategory](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/Basic.lean#L86 "DerivedCategory") with its localization functor
@@ -96,7 +96,7 @@ states no result of its own and counts toward no total.
   ([homotopical algebra](../../../Topology/homotopical-algebra/README.md)), and stable
   ∞-categories, are pointers only.
 - **Owned elsewhere.** Derived categories of condensed or solid abelian groups are in the
-  [condensed mathematics guide](../../condensed-mathematics/curriculum/README.md).
+  [condensed mathematics guide](../../../CondensedMathematics/foundations/curriculum/README.md).
 
 ## Sources
 

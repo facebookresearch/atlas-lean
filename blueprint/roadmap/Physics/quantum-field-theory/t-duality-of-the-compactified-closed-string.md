@@ -8,25 +8,15 @@ $$
 M^2 = \Big(\frac{n}{R}\Big)^2 + \Big(\frac{w R}{\alpha'}\Big)^2 + \frac{2}{\alpha'}\big(N + \tilde N - 2\big) ,
 $$
 
-and the number of independent states with given $(n, w, N, \tilde N)$ is $d(N)\, d(\tilde N)$, where $d(N)$ is the number of states of $24$ transverse oscillator families at level $N$, the coefficient of $q^N$ in $\prod_{j \ge 1}(1 - q^j)^{-24}$, independent of $R$.
+and the number of independent states with given $(n, w, N, \tilde N)$ is $d(N)\, d(\tilde N)$, where $d(N)$ is the number of states of $24$ transverse oscillator families at level $N$, the coefficient of $q^N$ in $\big(\sum_{k \ge 0} p(k)\, q^k\big)^{24}$, where $p(k)$ counts the ordinary integer partitions of $k$, independent of $R$.
 
-1. The map $(n, w, N, \tilde N) \mapsto (w, n, N, \tilde N)$ is a bijection from the allowed quadruples at radius $R$ onto those at radius $\alpha'/R$. It preserves level matching, degeneracy, and the mass: $M^2_{R}(n, w, N, \tilde N) = M^2_{\alpha'/R}(w, n, N, \tilde N)$. Hence the mass spectra with multiplicities at $R$ and at $\alpha'/R$ coincide.
+1. The map $(n, w, N, \tilde N) \mapsto (w, n, N, \tilde N)$ is a bijection from the allowed quadruples at radius $R$ onto those at radius $\alpha'/R$. It preserves level matching, degeneracy, and the mass: $M^2_{R}(n, w, N, \tilde N) = M^2_{\alpha'/R}(w, n, N, \tilde N)$. Hence the mass spectra with multiplicities at $R$ and at $\alpha'/R$ coincide. For every fixed pair of levels and every mass squared, this bijection keeps the individual oscillator configurations unchanged.
 2. For all $n, w$: $(n/R)^2 + (wR/\alpha')^2 \ge 2|nw|/\alpha'$, with equality if and only if $|n|\alpha' = |w| R^2$.
 3. The states with $(n, w) = \pm(1, 1)$, $(N, \tilde N) = (1, 0)$ and with $(n, w) = \pm(1, -1)$, $(N, \tilde N) = (0, 1)$ satisfy level matching and have $M^2 = (1/R - R/\alpha')^2$. They are massless if and only if $R = \sqrt{\alpha'}$, the fixed point of $R \mapsto \alpha'/R$.
 
-The tachyon $N = \tilde N = 0$, $n = w = 0$ with $M^2 = -4/\alpha'$ is part of the bosonic spectrum on both sides of the duality.
+At each of the four labels there are 24 oscillator states; exactly 23 have their level-one excitation in a noncompact transverse direction. The single-sector counts are d(0)=1 and d(1)=24.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Part 1: the two compact contributions to $M^2$ swap under $R \mapsto \alpha'/R$, $n \leftrightarrow w$, and the conditions $N - \tilde N = nw$ and the degeneracies are symmetric in $(n, w)$. Part 2 is the inequality $x^2 + y^2 \ge 2|xy|$ with $x = n/R$, $y = wR/\alpha'$. Part 3: level matching gives $1 - 0 = 1 \cdot 1$ and $0 - 1 = 1 \cdot (-1)$, and $1/R^2 + R^2/\alpha'^2 - 2/\alpha' = (1/R - R/\alpha')^2$. The statement takes the light-cone mass formula and level matching as its input; deriving them from the quantized Nambu–Goto or Polyakov string, with the normal-ordering constant $-2$ fixed by the critical dimension, is a separate node that a good expansion adds.
+The tachyon $N = \tilde N = 0$, $n = w = 0$ with $M^2 = -4/\alpha'$, with multiplicity one, is part of the bosonic spectrum on both sides of the duality.
 
 ## Sources
 

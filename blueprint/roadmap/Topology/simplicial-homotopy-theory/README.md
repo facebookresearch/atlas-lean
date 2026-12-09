@@ -1,6 +1,15 @@
 # Simplicial homotopy theory
 
+## Mathematical overview
+
 The simplex category, simplicial and cosimplicial objects, simplicial sets with their standard simplices, horns, boundaries, skeleta and subcomplexes, Kan complexes and quasicategories, nerves and homotopy categories, anodyne extensions, homotopy limits, simplicial homology, geometric realization, the Dold–Kan correspondence and shuffle products; model categories are in Model categories and homotopical algebra.
+
+### Sources
+
+- Paul G. Goerss and John F. Jardine, [*Simplicial Homotopy Theory*](https://link.springer.com/book/10.1007/978-3-0346-0189-4), Birkhäuser, 1999; Chapter I (simplicial sets, Kan complexes and realization).
+- Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Princeton University Press, 2009; §1.1 (quasicategories, a distinct use of simplicial sets).
+
+## Contents
 
 - [Quasi-categories and inner horn fillers](quasi-category.md)
 - [Simplicial set](simplicial-set.md)
@@ -20,6 +29,7 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 - [Right extra degeneracies for augmented simplicial objects](right-extra-degeneracies-for-augmented-simplicia/README.md)
 - [Simplex reversal for simplicial data](simplex-reversal-for-simplicial-data/README.md)
 - [Simplicial data to simplicial objects](simplicial-data-to-simplicial-objects/README.md)
+- [Simplicial sets](simplicial-sets/README.md)
 - [To Simplicial](to-simplicial/README.md)
 - [Data-level left extra degeneracy](extra-degeneracy.md)
 - [Kan complex](kan-complex.md)

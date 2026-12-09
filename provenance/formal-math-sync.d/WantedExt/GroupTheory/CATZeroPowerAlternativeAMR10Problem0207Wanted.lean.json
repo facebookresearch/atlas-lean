@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CATZeroPowerAlternativeAMR10Problem0207Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d7e09b3480916b911d36bad41330673ff163597467e49364c0879b19e773b534", "rationale": "Docstring and comment lines rewrapped to 100 columns after the CAT(0) definitions moved to MathlibExt; no statement or definition changes.", "upstream_sha256": "85206b221652e6fc2dd5611289ed7f08ab4378c54588dbfc0da2796a0e128a18"}
+  ]
+}

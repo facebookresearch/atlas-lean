@@ -1,7 +1,18 @@
 # Compactness and compactifications
 
+## Mathematical overview
+
 Compact, locally compact, σ-compact, Lindelöf, countably compact and paracompact spaces, compactly generated spaces, proper maps, and the one-point and Stone–Čech compactifications; compactness in metric and uniform spaces is under those fields.
 
+### Compactifications
+
+The [one-point compactification](one-point-compactification/README.md) of a noncompact locally compact Hausdorff space adds one point whose neighbourhoods are complements of compact subsets (with the new point included). For background, see [General Topology](../general-topology/README.md).
+
+## Contents
+
+- [Compact subsets](compact-subsets/README.md)
+- [Maps from a compact space to a Hausdorff space](maps-from-compact-to-hausdorff/README.md)
+- [Extreme value theorem](extreme-value-theorem/README.md)
 - [The continuous image of a compact space is compact](compact-image.md)
 - [A closed subset of a compact space is compact](closed-subset-compact.md)
 - [Generalized tube lemma for a product of two compact sets](generalized-tube-lemma.md)

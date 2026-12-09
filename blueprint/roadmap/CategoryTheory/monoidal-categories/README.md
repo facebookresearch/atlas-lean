@@ -28,3 +28,8 @@ Monoidal categories equip a category with a tensor product and unit object, with
 - [Categories of partitions](categories-of-partitions/README.md)
 
 - [Monoidal categories: a graduate reading guide](curriculum/README.md)
+- [Categories of internal modules](categories-of-internal-modules/README.md)
+- [Closed structures on functor categories](closed-structures-on-functor-categories/README.md)
+- [Ring objects](ring-objects/README.md)
+- [Modules over monoid objects](modules-over-monoid-objects/README.md)
+- [Pointwise modules of internal linear maps](pointwise-modules-of-internal-linear-maps/README.md)

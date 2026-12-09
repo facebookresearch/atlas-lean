@@ -1,8 +1,18 @@
 # Category Theory
 
+## Mathematical overview
+
 Category theory organizes mathematical structures through morphisms, functors, universal properties, limits, and adjunctions.
 
 Curriculum guides listed on the field pages give prerequisites, a reading sequence, exercises, and sources. Start with categories and functors, examples, constructions, and universal properties before moving to the graduate topics.
+
+### Sources
+
+- Emily Riehl, [*Category Theory in Context*](https://emilyriehl.github.io/files/context.pdf), Dover, 2016; Chapters 1–6 (ordinary category theory).
+- Emily Riehl and Dominic Verity, [*Elements of ∞-Category Theory*](https://elements-book.github.io/elements.pdf), Cambridge University Press, 2022; Parts I–III (∞-categories).
+- nLab, [Category theory: contents](https://ncatlab.org/nlab/show/category+theory+-+contents) (topic index); for navigation and terminology.
+
+## Contents
 
 - [Categories, functors and natural transformations](categories-and-functors/README.md)
 - [Constructions of categories](constructions-of-categories/README.md)
@@ -25,5 +35,6 @@ Curriculum guides listed on the field pages give prerequisites, a reading sequen
 - [Additive and abelian categories](additive-and-abelian-categories/README.md)
 - [Triangulated categories](triangulated-categories/README.md)
 - [Homological algebra](homological-algebra/README.md)
-- [Condensed mathematics](condensed-mathematics/README.md)
 - [Not yet classified](not-yet-classified/README.md)
+
+For sheaves on the coherent sites of profinite and compact Hausdorff spaces, see [Condensed mathematics](../CondensedMathematics/README.md).

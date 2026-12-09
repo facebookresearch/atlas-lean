@@ -2,12 +2,13 @@
 
 Homological algebra studies abelian categories through projective resolutions and the derived functors they define, such as Tor, together with their additivity.
 
-- [Complexes and homology](complexes-and-homology/README.md)
+See [Complexes and homology](../../HomologicalAlgebra/complexes-and-homology/README.md) for the underlying complexes, homology, and exact sequences.
+
+See [Resolutions and derived functors](../../HomologicalAlgebra/resolutions-and-derived-functors/README.md) for projective and injective resolutions, Ext, and Tor.
+
 - [Homotopy and derived categories](homotopy-and-derived-categories/README.md)
-- [Resolutions and derived functors](resolutions-and-derived-functors/README.md)
 - [Spectral sequences](spectral-sequences/README.md)
 - [Total complexes and sequential filtrations](total-complexes-and-sequential-filtrations/README.md)
-- [Additivity of derived functors](additivity-of-derived-functors/README.md)
 - [Cochains, category homology and exact functors](cochain-pairings-and-coefficient-comparisons/README.md)
 - [Colimits after adjoining the fixed source to carrier diagrams](colimits-after-adjoining-the-fixed-source-to-car/README.md)
 - [Degree decomposition by incoming and outgoing images](degree-decomposition-by-incoming-and-outgoing-im/README.md)
@@ -23,3 +24,4 @@ Homological algebra studies abelian categories through projective resolutions an
 - [Splittings transferred through homotopy retracts](splittings-transferred-through-homotopy-retracts/README.md)
 
 - [Homological algebra: a graduate reading guide](curriculum/README.md)
+- [Exact restriction of scalars](exact-restriction-of-scalars/README.md)

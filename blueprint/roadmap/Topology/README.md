@@ -1,22 +1,34 @@
 # Topology
 
-Topology studies continuity, open sets, compactness, connectedness, and invariants preserved by homeomorphism.
+## Mathematical overview
 
-[Knot theory](knot-theory/README.md) is the largest field, with nearly half of the subject's articles. It starts from
-[knots, links and ambient isotopy](knot-theory/knots-links-and-ambient-isotopy/README.md) and
-[knot diagrams](knot-theory/knot-diagrams/README.md), and goes on to geometric questions:
-[ropelength and crossing number](knot-theory/ropelength-and-crossing-number/README.md), the
-[distortion of knots](knot-theory/distortion-of-knots/README.md) and the
-[quadrisecant theorem](knot-theory/quadrisecant-theorem/README.md), with [slice knots](knot-theory/slice-knots/README.md)
-on the four-dimensional side.
+Topology studies spaces, continuous maps, and the structures and invariants that arise from them. Start with one of these four routes.
 
-[General topology](general-topology/README.md) covers dimension theory and the limits and products that build new
-spaces, and [descriptive set theory](descriptive-set-theory/README.md) characterizes Baire space, Cantor space and the
-rationals and studies the [Banach–Mazur game](descriptive-set-theory/banach-mazur-game/README.md).
-[Algebraic topology](algebraic-topology/README.md) includes the
-[Hurewicz theorem](algebraic-topology/homology-cohomology/hurewicz-theorem/README.md) in degree one and the
-[homotopy groups of spheres](algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/README.md), and
-[manifolds and geometric topology](manifolds-geometric-topology/README.md) runs from the
+**[General Topology](general-topology/README.md).** Start with [topological spaces](topological-spaces/topological-space.md), [continuous maps](topological-spaces/continuous-map.md), [connectedness](general-topology/connectedness/README.md), [separation](general-topology/hausdorff-separation/README.md), and [compactness](compactness/README.md). Metric spaces, uniform spaces, and dimension theory develop these ideas further.
+
+**[Algebraic Topology](algebraic-topology/README.md).** Study spaces through [coverings](algebraic-topology/covering-spaces-and-quotient-coverings/README.md), [fundamental groups](algebraic-topology/fundamental-group/README.md), [homology and cohomology](algebraic-topology/homology-cohomology/README.md), and [homotopy of spaces](algebraic-topology/homotopy-theory/README.md). The scope includes calculations such as [the Hurewicz theorem in degree one](algebraic-topology/homology-cohomology/hurewicz-theorem/README.md) and [homotopy groups of spheres](algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/README.md).
+
+**[Knots](knot-theory/README.md).** Begin with [ambient isotopy](knot-theory/knots-links-and-ambient-isotopy/README.md) and [diagrams](knot-theory/knot-diagrams/README.md). Continue through [slice knots](knot-theory/slice-knots/README.md) or geometric questions such as [ropelength](knot-theory/ropelength-and-crossing-number/README.md), [distortion](knot-theory/distortion-of-knots/README.md), and [quadrisecants](knot-theory/quadrisecant-theorem/README.md).
+
+**[Homotopy Theory](homotopical-algebra/README.md).** Compare models and constructions up to weak equivalence. This route starts with model categories and leads to [simplicial methods](simplicial-homotopy-theory/README.md), [spectra](algebraic-topology/stable-homotopy-theory/README.md), and [chromatic homotopy](algebraic-topology/chromatic-homotopy-theory/README.md). For abstract localization or specific higher-category presentations as such, see [Category Theory](../CategoryTheory/README.md).
+
+### Topological algebra
+
+- [Topological Groups](topological-groups/README.md): compatible group operations, [metrizability](topological-groups/birkhoff-kakutani-metrization.md), and [profinite completion](topological-groups/profinite-completion-of-topological-groups/README.md). For algebraic questions on finite quotients, see [Groups](../GroupTheory/profinite-and-topological-groups/README.md).
+- **Topological Rings.** Ring operations are continuous in the given topology. One source of such a topology is the powers of an ideal; see [adic completion](../RingTheory/local-rings/adic-completion/README.md) in Rings.
+- [Topological Modules](topological-modules/README.md): continuity of scalar multiplication and linear maps, with examples such as the [weak-star topology](topological-modules/weak-star-topology.md). See [Modules](../RingTheory/modules/README.md) for algebraic module theory.
+
+### Locales
+
+[Locales](categorical-topology/README.md#locales) describe spaces by their frames of opens. A continuous map acts on opens by inverse image. See [categories of spaces](categorical-topology/README.md) for how this compares with ordinary topological spaces.
+
+### Sheaves on Spaces
+
+[Sheaves on Spaces](sheaves-on-spaces/README.md) describe how local data glue over open covers. For sheaves on general sites and the associated categories, see [Toposes](../CategoryTheory/topos-theory/README.md).
+
+### Other routes
+
+[Descriptive set theory](descriptive-set-theory/README.md) includes characterizations of Cantor and Baire spaces and the [Banach–Mazur game](descriptive-set-theory/banach-mazur-game/README.md). [Manifolds and geometric topology](manifolds-geometric-topology/README.md) runs from the
 [classification of surfaces](manifolds-geometric-topology/classification-of-surfaces/README.md) to the
 [Poincaré conjecture](manifolds-geometric-topology/poincar-conjecture/README.md) in dimensions three, four and at least
 five and the [annulus theorem](manifolds-geometric-topology/annulus-theorem/README.md) in dimensions at least four. The
@@ -30,23 +42,27 @@ scale, summarizes their homology by [persistence modules and barcodes](algebraic
 and draws data sets with [Mapper](algebraic-topology/topological-data-analysis/mapper/README.md); its zero-dimensional part is
 [single-linkage hierarchical clustering](../ComputerScience/machine-learning/unsupervised-learning/single-linkage-hierarchical-clustering/README.md).
 
+For the sheaf-theoretic comparison with topological spaces, see [Condensed mathematics](../CondensedMathematics/README.md).
+
+## Contents
+
+- [General Topology](general-topology/README.md)
+- [Algebraic Topology](algebraic-topology/README.md)
+- [Knots](knot-theory/README.md)
+- [Homotopy Theory](homotopical-algebra/README.md)
 - [Topological spaces and continuous maps](topological-spaces/README.md)
-- [General topology](general-topology/README.md)
 - [Descriptive set theory](descriptive-set-theory/README.md)
 - [Continuum theory and infinite-dimensional topology](continua-infinite-dimensional/README.md)
 - [Topological groups](topological-groups/README.md)
 - [Infinite sums and products](infinite-sums/README.md)
 - [Categories of spaces and locales](categorical-topology/README.md)
 - [Topological modules and vector spaces](topological-modules/README.md)
-- [Algebraic topology](algebraic-topology/README.md)
 - [Manifolds and geometric topology](manifolds-geometric-topology/README.md)
-- [Knot theory](knot-theory/README.md)
-- [Not yet classified](not-yet-classified/README.md)
 - [Compactness and compactifications](compactness/README.md)
 - [Spaces of continuous functions](function-spaces/README.md)
 - [Uniform spaces](uniform-spaces/README.md)
 - [Simplicial homotopy theory](simplicial-homotopy-theory/README.md)
-- [Model categories and homotopical algebra](homotopical-algebra/README.md)
 - [Metric spaces](metric-spaces/README.md)
 - [Ordered topological spaces](ordered-topological-spaces/README.md)
 - [Sheaves on topological spaces](sheaves-on-spaces/README.md)
+- [Not yet classified](not-yet-classified/README.md)

@@ -110,11 +110,11 @@ one-dimensional; check that $k[x,y]/(x^2, y^2)$ is Gorenstein and $k[x,y]/(x^2, 
 
 ## 6. Homological methods: Tor, Ext, Koszul complexes and dimension
 
-1. [Derived functors, Tor and Ext](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/README.md),
-   including [extensions classified by $\mathrm{Ext}^1$](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/classification-of-short-exact-extensions-by-ext/README.md).
-2. [Koszul complexes](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/README.md),
-   [their exactness for regular sequences](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/positive-degree-exactness-of-weakly-regular-kosz/README.md)
-   and [the resulting resolutions](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-resolutions-from-weakly-regular-koszu/README.md).
+1. [Derived functors, Tor and Ext](../../../HomologicalAlgebra/resolutions-and-derived-functors/README.md),
+   including [extensions classified by $\mathrm{Ext}^1$](../../../HomologicalAlgebra/resolutions-and-derived-functors/classification-of-short-exact-extensions-by-ext/README.md).
+2. [Koszul complexes](../../../HomologicalAlgebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/README.md),
+   [their exactness for regular sequences](../../../HomologicalAlgebra/resolutions-and-derived-functors/positive-degree-exactness-of-weakly-regular-kosz/README.md)
+   and [the resulting resolutions](../../../HomologicalAlgebra/resolutions-and-derived-functors/projective-resolutions-from-weakly-regular-koszu/README.md).
 3. [Projective dimension](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension.md),
    [of a quotient by a regular sequence](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension-regular-quotient.md),
    and [global dimension](../../syzygies-and-resolutions/projective-and-global-dimension/global-dimension.md).
