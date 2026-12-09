@@ -30,7 +30,7 @@ namespace MathlibExt.Algebra.ContinuousIntegerFunctionsFreeKourovka2Problem36Wan
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.36 (V. I.
 Kuz'minov; question of J. de Groot). UnsolvedMath record UM-00700109 (`KOU-2.36`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A compact space is a compact Hausdorff space (bicompactum), as in the Archive's argument, which maps
 the Čech compactification of a discrete space onto `X`; `ℤ` carries its discrete topology. Mathlib

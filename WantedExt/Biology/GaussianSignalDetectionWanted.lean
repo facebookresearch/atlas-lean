@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Logic.Function.Basic
 public import MathlibExt.Probability.BerryEsseenModel
+public import Domains.Biology.LinearZROC
 
 /-! # Sensitivity and response bias in Gaussian yes/no detection -/
 
@@ -18,18 +18,7 @@ public import MathlibExt.Probability.BerryEsseenModel
 namespace WantedExt.Biology.GaussianSignalDetectionWanted
 
 open ProbabilityTheory
-
-/-- The standard normal inverse CDF, used only for probabilities in `(0, 1)`. -/
-noncomputable def normalQuantile (p : ℝ) : ℝ :=
-  Function.invFun BerryEsseenModel.normalCDF p
-
-/-- Probability of responding yes (`X > k`) under the signal law `N(d, 1)`. -/
-noncomputable def hitRate (d k : ℝ) : ℝ :=
-  (gaussianReal d 1).real (Set.Ioi k)
-
-/-- Probability of responding yes (`X > k`) under the noise law `N(0, 1)`. -/
-noncomputable def falseAlarmRate (k : ℝ) : ℝ :=
-  (gaussianReal 0 1).real (Set.Ioi k)
+open WantedExt.Biology.LinearZROCWanted (falseAlarmRate hitRate normalScore)
 
 /-- Criterion location relative to the midpoint of the two Gaussian means. -/
 noncomputable def criterionLocation (d k : ℝ) : ℝ := k - d / 2
@@ -39,7 +28,8 @@ noncomputable def likelihoodRatio (d k : ℝ) : ℝ :=
   gaussianPDFReal 0 1 (k - d) / gaussianPDFReal 0 1 k
 
 /-- In the equal-variance Gaussian yes/no model with arbitrary real sensitivity `d` and
-criterion `k`, the actual hit and false-alarm probabilities are `Φ(d - k)` and `Φ(-k)`.
+criterion `k` (the signal law has mean `d` and standard deviation one, as in `hitRate d 1 k`),
+the actual hit and false-alarm probabilities are `Φ(d - k)` and `Φ(-k)`.
 Every pair of interior rates uniquely determines both parameters. Their normal quantiles
 recover sensitivity and criterion location, and the logarithmic density ratio equals both
 `c * d` and half the difference of squared quantiles. With sensitivity fixed, the quantiles
@@ -53,22 +43,22 @@ model p. 138, Equation 1, Equations 5–6 and criterion formula pp. 141–142, a
 slope p. 143, https://pubmed.ncbi.nlm.nih.gov/10495845/. -/
 public theorem_wanted sensitivity_responseBias :
     (∀ d k : ℝ,
-      let H := hitRate d k
+      let H := hitRate d 1 k
       let F := falseAlarmRate k
       H = BerryEsseenModel.normalCDF (d - k) ∧
       F = BerryEsseenModel.normalCDF (-k) ∧
       H ∈ Set.Ioo 0 1 ∧ F ∈ Set.Ioo 0 1 ∧
-      d = normalQuantile H - normalQuantile F ∧
-      criterionLocation d k = -(normalQuantile H + normalQuantile F) / 2 ∧
+      d = normalScore H - normalScore F ∧
+      criterionLocation d k = -(normalScore H + normalScore F) / 2 ∧
       0 < likelihoodRatio d k ∧
       Real.log (likelihoodRatio d k) = criterionLocation d k * d ∧
-      Real.log (likelihoodRatio d k) = (normalQuantile F ^ 2 - normalQuantile H ^ 2) / 2 ∧
-      normalQuantile H = normalQuantile F + d) ∧
+      Real.log (likelihoodRatio d k) = (normalScore F ^ 2 - normalScore H ^ 2) / 2 ∧
+      normalScore H = normalScore F + d) ∧
     (∀ H F : ℝ, H ∈ Set.Ioo 0 1 → F ∈ Set.Ioo 0 1 →
-      ∃! p : ℝ × ℝ, hitRate p.1 p.2 = H ∧ falseAlarmRate p.2 = F) ∧
+      ∃! p : ℝ × ℝ, hitRate p.1 1 p.2 = H ∧ falseAlarmRate p.2 = F) ∧
     (∀ d k₁ k₂ : ℝ,
-      normalQuantile (hitRate d k₁) - normalQuantile (falseAlarmRate k₁) =
-        normalQuantile (hitRate d k₂) - normalQuantile (falseAlarmRate k₂) ∧
+      normalScore (hitRate d 1 k₁) - normalScore (falseAlarmRate k₁) =
+        normalScore (hitRate d 1 k₂) - normalScore (falseAlarmRate k₂) ∧
       criterionLocation d k₂ - criterionLocation d k₁ = k₂ - k₁ ∧
       (criterionLocation d k₁ = criterionLocation d k₂ ↔ k₁ = k₂))
 
