@@ -4,6 +4,8 @@ Let $G$ be any discrete group and $R=\mathbb C[G]$. On the Grothendieck group of
 
 Bass (1976) conjectured that the Hattori–Stallings rank of a finitely generated projective module over the integral group ring vanishes away from the identity; Berrick, Chatterji and Mislin (2004) write that "In his seminal paper [1], H. Bass made the following conjecture." They state the complex group-ring form as their Conjecture 2.1, the "CG Bass Conjecture": the Hattori–Stallings trace "takes its values in the C-vector space spanned by the conjugacy classes of elements of finite order". They show that the Bost conjecture implies it (their Theorem 1.4 and Lemma 1.5), so that it holds for all amenable groups. A proof for every discrete group has been claimed in an OpenAI preprint, "The Bass trace conjecture and the characteristic-zero Kaplansky idempotent conjecture" (24 September 2026).
 
+This library's maintainers checked the cited formal development independently on 9 December 2026: Comparator against the challenge with only the three standard axioms, a kernel replay of every project module in the closure, and a second independent kernel (nanoda).
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.BassTrace.RightProjective.bassTraceModules_vanishing_and_support` in the challenge file [lean/ComparatorChallenges/BassTrace.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BassTrace.lean#L470-L475), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BassTrace.json), which permits only the axioms propext, Quot.sound and Classical.choice.
