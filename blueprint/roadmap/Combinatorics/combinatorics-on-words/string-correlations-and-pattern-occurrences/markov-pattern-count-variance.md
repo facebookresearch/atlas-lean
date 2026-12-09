@@ -17,10 +17,6 @@ For independent letters $F_H=0$, and the affine variance formula is exact for $n
 
 - [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md): the spectral gap gives geometric convergence of $P^k$ to its stationary projection.
 
-## Proof
-
-Write $O_n$ as the sum of the match indicators at the $n-m+1$ offsets. For pairs of starts whose shifts are less than $m$, their covariance uses the corresponding overlap weight. For disjoint copies the covariance is the second-copy probability minus its stationary counterpart, multiplied by $p$; by the disjoint-copy formula and the spectral gap these covariances decay geometrically. Summing over pairs therefore gives an affine term in $n$ and a geometric tail. The overlap weights sum to $A_H(1)$ including the shift-zero term $1$; summing the deviations at disjoint shifts gives $p^2F_H(1)$. Together with the variance of a single match indicator these give the displayed slope.
-
 ## Sources
 
 - M. Régnier and W. Szpankowski, *On Pattern Frequency Occurrences in a Markovian Sequence*, Algorithmica 22 (1998), 631–649, Theorem 2.2(i), equations (14), (15) and (19), <https://doi.org/10.1007/PL00009244> ([author copy](https://www.cs.purdue.edu/homes/spa/papers/frequency.ps)).
