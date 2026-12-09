@@ -31,12 +31,6 @@ $$\mathcal{D} = \frac{1}{2} k_p \sum_{k \in N} w_k \, (p_k - p_{0k})^2 + \frac{1
 
 subject to the constraints.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Vessel resistance under Poiseuille's law scales as the inverse fourth power of the radius](../../vessel-resistance-under-poiseuille-s-law.md), for the Poiseuille conductance of a segment
-
 ## Sources
 
 - B. C. Fry, J. Lee, N. P. Smith and T. W. Secomb, "Estimation of blood flow rates in large microvascular networks",

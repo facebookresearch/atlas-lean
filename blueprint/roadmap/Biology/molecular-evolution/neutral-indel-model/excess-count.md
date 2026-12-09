@@ -1,4 +1,4 @@
-# Excess Count
+# Signed excess of observed counts over the neutral prediction
 
 `excessCount H C ρ ℓmin = Σ_{ℓ ≥ ℓmin} (H ℓ - C * (1 - ρ) ^ ℓ)`:
 the signed excess of observed counts over the neutral prediction

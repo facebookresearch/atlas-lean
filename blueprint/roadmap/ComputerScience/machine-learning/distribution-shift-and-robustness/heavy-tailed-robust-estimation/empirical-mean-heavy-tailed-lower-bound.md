@@ -16,7 +16,7 @@ $$
 \mathbb{P}(\hat{\mu}_n \ge \eta) = \mathbb{P}(\hat{\mu}_n \le -\eta) \ge \frac{v}{2 n \eta^2} \left(1 - \frac{v}{n^2 \eta^2}\right)^{n - 1}.
 $$
 
-Indeed, the event that one sample equals $+n\eta$ and the remaining $n - 1$ samples equal $0$ gives $\hat{\mu}_n = \eta$ with probability $n \cdot \frac{v}{2 n^2 \eta^2} \bigl(1 - \frac{v}{n^2 \eta^2}\bigr)^{n-1}$. As noted by Devroye, Lerasle, Lugosi, and Oliveira (Section 2.3.1), this implies that for fixed variance $v > 0$ and small confidence parameter $\delta$, the empirical mean is not a sub-Gaussian estimator over the class of distributions with variance $v$, and Chebyshev's tail bound cannot be essentially improved.
+As noted by Devroye, Lerasle, Lugosi, and Oliveira (Section 2.3.1), for large $n$, fixed variance $v > 0$ and $\delta_{\min} \to 0$ (the smallest confidence level for which a sub-Gaussian bound is required), the empirical mean is not a sub-Gaussian estimator over the class of distributions with variance $v$, and Chebyshev's tail bound cannot be essentially improved.
 
 ## Depends on
 
@@ -27,7 +27,11 @@ Indeed, the event that one sample equals $+n\eta$ and the remaining $n - 1$ samp
 
 - [Variance of the sample mean](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/variance-sample-mean.md)
 
+## Expansion
+
+- Formalize the lower bound by Catoni's construction (the proof of Proposition 6.2, Section 7.5): the three-point law on $\{-n\eta, 0, n\eta\}$ with mean $0$ and variance $v$, and the event that exactly one sample equals $+n\eta$.
+
 ## Sources
 
-- O. Catoni, *Challenging the empirical mean and empirical variance: a deviation study*, Annales de l'Institut Henri Poincaré, Probabilités et Statistiques 48(4) (2012), 1148–1185, Proposition 6.2. <https://doi.org/10.1214/11-AIHP454>
+- O. Catoni, *Challenging the empirical mean and empirical variance: a deviation study*, Annales de l'Institut Henri Poincaré, Probabilités et Statistiques 48(4) (2012), 1148–1185, Proposition 6.2 and its proof in Section 7.5. <https://doi.org/10.1214/11-AIHP454>
 - L. Devroye, M. Lerasle, G. Lugosi, and R. I. Oliveira, *Sub-Gaussian mean estimators*, The Annals of Statistics 44(6) (2016), 2695–2725, Section 2.3.1. <https://doi.org/10.1214/16-AOS1440>
