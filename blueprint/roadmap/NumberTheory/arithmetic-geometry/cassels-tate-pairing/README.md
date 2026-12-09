@@ -2,7 +2,7 @@
 
 - [The Galois module of points of an elliptic curve](elliptic-points-top-rep.md)
 - [The Shafarevich–Tate group of an elliptic curve over a number field](elliptic-tate-shafarevich.md)
-- [Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety](selmer-groups-of-abelian-varieties.md)
+- [Selmer and Shafarevich–Tate groups](selmer-and-shafarevich-tate-groups/README.md)
 - [Construction of the Cassels–Tate pairing](construction-of-the-cassels-tate-pairing/README.md)
 - [The homogeneous space description and its proof](proof-of-the-homogeneous-space-description/README.md)
 - [Nondegeneracy of the Cassels–Tate pairing and its proof](proof-of-the-nondegeneracy-of-the-cassels-tate-pairing/README.md)

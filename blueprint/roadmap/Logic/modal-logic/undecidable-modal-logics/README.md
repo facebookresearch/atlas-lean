@@ -13,7 +13,7 @@ Associative, many-valued and spatial modal logics, and properties of modal logic
 - [Products of modal logics](products-of-modal-logics/README.md)
 - [Spatial modal logics](spatial-modal-logics/README.md)
 - [A universal frame condition with undecidable global satisfiability and finite satisfiability](a-universal-frame-condition-undecidable-globally.md)
-- [An elementary modal logic that is decidable but finitely undecidable](elementary-modal-logic-decidable-but-finitely.md)
+- [Elementary modal logic with decidable SAT and undecidable FINSAT](elementary-modal-logics/README.md)
 - [An elementary modal logic that is undecidable but finitely decidable](elementary-modal-logic-undecidable-but-finitely.md)
 - [Decidability, the finite model property and tabularity of finitely axiomatized modal logics are undecidable](decidability-fmp-and-tabularity-of-modal.md)
 - [Global satisfiability over elementary frame classes](global-satisfiability-over-elementary-frames.md)

@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/VarietyLatticeNotLocallyFiniteKourovka6Problem14Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e49c425135bedb8e9136963f4b62f0c8ca91298f807ae5b5efce80881e6ec56c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1616da1ba1b029ff278905e28d2e2a991041afda13449c7c2e3f66af68ecbe7d"}
+    {"path": "WantedExt/GroupTheory/VarietyLatticeNotLocallyFiniteKourovka6Problem14Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c326e98c16b9be0f0bfa8a39fe4533cce9fbc488d53c4ed3f8decc571e12c267", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted.lean from MathlibExt/GroupTheory/NilpotentClassFourVarietyLatticeKourovka3Problem53Defs.lean.", "upstream_sha256": "1616da1ba1b029ff278905e28d2e2a991041afda13449c7c2e3f66af68ecbe7d"}
   ]
 }
