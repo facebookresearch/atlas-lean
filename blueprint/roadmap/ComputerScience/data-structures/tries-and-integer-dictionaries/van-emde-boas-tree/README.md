@@ -46,4 +46,6 @@
 - [Empty predecessor query in a van Emde Boas tree](predecessor-eq-none-iff.md)
 - [Characterization of the van Emde Boas predecessor](predecessor-eq-some-iff-of-valid.md)
 - [Predecessor queries in the empty van Emde Boas tree](predecessor-empty.md)
-- [Predecessor in doubly logarithmic time](predecessor-in-doubly-logarithmic-time.md)
+- [Time and space of recursive van Emde Boas trees](time-and-space-of-recursive-van-emde-boas-trees.md)
+- [Hashed van Emde Boas trees in O(n log w) space](hashed-van-emde-boas-trees-in-o-n-log-w-space.md)
+- [Y-fast tries in linear space](y-fast-tries-in-linear-space.md)

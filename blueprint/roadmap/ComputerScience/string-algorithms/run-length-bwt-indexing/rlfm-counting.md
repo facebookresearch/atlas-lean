@@ -14,7 +14,9 @@ Backward search updates $sp \leftarrow C[c] + \mathrm{rank}_c(\mathrm{BWT}, sp -
 
 ## Proof depends on
 
-- [Predecessor in doubly logarithmic time](../../data-structures/tries-and-integer-dictionaries/van-emde-boas-tree/predecessor-in-doubly-logarithmic-time.md)
+- [Time and space of recursive van Emde Boas trees](../../data-structures/tries-and-integer-dictionaries/van-emde-boas-tree/time-and-space-of-recursive-van-emde-boas-trees.md)
+- [Hashed van Emde Boas trees in O(n log w) space](../../data-structures/tries-and-integer-dictionaries/van-emde-boas-tree/hashed-van-emde-boas-trees-in-o-n-log-w-space.md)
+- [Y-fast tries in linear space](../../data-structures/tries-and-integer-dictionaries/van-emde-boas-tree/y-fast-tries-in-linear-space.md)
 
 ## Sources
 
