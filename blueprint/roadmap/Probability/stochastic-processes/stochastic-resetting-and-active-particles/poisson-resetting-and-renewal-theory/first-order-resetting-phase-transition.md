@@ -10,11 +10,11 @@ $$
 
 **Continuous (second-order) transition.** Along a smooth one-parameter family crossing $a_1 = 0$ ($\mathrm{CV}^2 = 1$) with $a_2 > 0$ (and locally uniform $o(r^2)$ remainder), the local minimizer $r^* > 0$ bifurcates continuously from $r^* = 0$ (for example, 1D Brownian motion with constant drift $v > 0$ towards an absorbing target at distance $x_0$, where $\mathrm{CV}^2 = 2D / (v x_0)$ crosses $1$ at $v x_0 / D = 2$, i.e., Péclet number $v x_0 / (2D) = 1$ in Ray–Mondal–Reuveni's convention).
 
-**First-order (discontinuous) transition.** Whenever a one-parameter family exhibits $a_1 > 0$ ($\mathrm{CV}^2 < 1$, so $r = 0$ is a strict local minimum) while an interior minimum $r^* > 0$ crosses below $m_1$ — explicitly for the two-point completion time $\mathbb{P}(T_0 = 1) = p$, $\mathbb{P}(T_0 = 20) = 1 - p$ across $p_c \in (0.149, 0.150]$ where $\mathrm{CV}^2 \approx 0.156 < 1$ — the global minimizer $r^*$ jumps discontinuously from $0$ to $r_c^* > 0$. Thus $\mathrm{CV}^2 > 1$ is sufficient but not necessary for resetting to accelerate search.
+**First-order (discontinuous) transition.** Whenever a one-parameter family exhibits $a_1 > 0$ ($\mathrm{CV}^2 < 1$, so $r = 0$ is a strict local minimum) while an interior minimum $r^* > 0$ crosses below $m_1$, the global minimizer $r^*$ jumps discontinuously from $0$ to $r_c^* > 0$. Thus $\mathrm{CV}^2 > 1$ is sufficient but not necessary for resetting to accelerate search.
 
 ## Remarks
 
-A distinct first-order resetting transition occurs in 1D Lévy flights under resetting (where unreset $\mathrm{MFPT}(0) = +\infty$): as the initial target distance $x_0$ crosses a critical threshold $x_0^*$, the jointly optimal pair $(\mu^*, r^*)$ of Lévy stability index and resetting probability jumps discontinuously (Kuśmierz–Majumdar–Sabhapandit–Schehr 2014).
+Kuśmierz, Majumdar, Sabhapandit and Schehr (2014, abstract), for a discrete-time jump process reset to $x_0$ with probability $r$ at each step: "For the heavy-tailed Lévy stable jump distribution characterized by the Lévy index $0 < \mu < 2$, we show that, for any given $x_0$, the MFPT has a global minimum in the $(\mu, r)$ plane at $(\mu^*(x_0), r^*(x_0))$. We find a remarkable first-order phase transition as $x_0$ crosses a critical value $x_0^*$ at which the optimal parameters change discontinuously."
 
 ## Depends on
 
