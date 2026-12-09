@@ -8,7 +8,11 @@ The *square binary tiling* is the recursive self-similar subdivision of a square
 
 ## Depends on
 
-- [Flat foldings of crease patterns](flat-foldings-of-crease-patterns.md)
+- [Definition of flat foldings of crease patterns](definition-of-flat-foldings-of-crease-patterns.md)
+- [Uniqueness of finite local flat foldings](uniqueness-of-finite-local-flat-foldings.md)
+- [Uncrossed layerings characterize flat foldings](uncrossed-layerings-characterize-flat-foldings.md)
+- [Tame crease patterns](tame-crease-patterns.md)
+- [Uniqueness of tame local flat foldings](uniqueness-of-tame-local-flat-foldings.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
