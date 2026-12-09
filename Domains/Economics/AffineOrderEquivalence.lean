@@ -23,7 +23,7 @@ with reordered anchors for levels outside the initial interval, proves the rever
 
 ## Main results
 
-* `Domains.Economics.AffineOrderEquivalence.affineOrderEquivalence` (intended publication name):
+* `Domains.Economics.AffineOrderEquivalence.affineOrderEquivalence`:
   weak order preservation is equivalent to a nonnegative affine transformation on the set.
 
 ## References
