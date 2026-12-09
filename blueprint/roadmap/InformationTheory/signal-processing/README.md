@@ -13,3 +13,4 @@ Discrete and continuous signals and linear time-invariant systems, sampling and 
 - [EEG and MEG electromagnetic forward and inverse problems](eeg-meg-forward-and-inverse-problems/README.md)
 - [Multivariate neural connectivity and spectral Granger causality](multivariate-connectivity-and-spectral-granger/README.md)
 - [Formal hierarchical event-annotation schemas](hierarchical-event-annotation-schemas/README.md)
+- [Blind source separation and independent component analysis](blind-source-separation-and-ica/README.md)
