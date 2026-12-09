@@ -14,7 +14,9 @@ Both groups consist of the same families of permutations of the finite sets $F_{
 natural in $Y$, and both topologies are induced by the product of the discrete topologies on the
 permutation groups of these finite sets.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Arithmetic Fundamental Group](../../../not-yet-classified/etale-fibre-frobenius/arithmetic-fundamental-group.md),
   for $\pi_1(X, \bar x)$

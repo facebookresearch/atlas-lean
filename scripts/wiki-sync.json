@@ -188762,6 +188762,7 @@
 "WantedExt.AlgebraicGeometry.AnalyticPeriodSources.untiltingSource": "183c0de7f2c89511",
 "WantedExt.AlgebraicGeometry.AnalyticProObjectSites.representedBoundaryCover": "4900e3a6cd5d8e53",
 "WantedExt.AlgebraicGeometry.AnalyticProObjectSites.representedBoundarySheafComparison": "67389a11b1a2f688",
+"WantedExt.AlgebraicGeometry.ArithmeticFundamentalGroupWanted.aut_fintypeFibreFunctor_equiv_arithmeticFundamentalGroup": "a5702cf8309f2ed4",
 "WantedExt.AlgebraicGeometry.BasicLogGhostNormalizations.basicizationBaseChange": "463aa3e4e9f50567",
 "WantedExt.AlgebraicGeometry.BasicLogGhostNormalizations.fieldExtensionGhostComparison": "57ecacad1a695702",
 "WantedExt.AlgebraicGeometry.BasicLogGhostNormalizations.geometricBasicization": "254c34721f1fef20",

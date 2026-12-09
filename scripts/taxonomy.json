@@ -1901,6 +1901,7 @@
   "WantedExt/Algebra/WeightedHawaiiConjectureAMR21Problem0018Wanted": {"to": "Algebra/zeros-of-polynomials", "title": "Real zeros of Laguerre-type expressions"},
   "WantedExt/Algebra/XPreservingAutomorphismLiftOWR1452Problem007Wanted": {"to": "Algebra/polynomials", "title": "Jacobian conjecture and polynomial automorphisms"},
   "WantedExt/Algebra/ZhaoVanishingConjectureQuarticWanted": {"to": "Algebra/polynomials", "title": "Jacobian conjecture and polynomial automorphisms"},
+  "WantedExt/AlgebraicGeometry/ArithmeticFundamentalGroupWanted": {"to": "AlgebraicGeometry/grothendieck-topologies", "title": "Etale fundamental group"},
   "WantedExt/Complexity/NPComplete/ACUnificationWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Unification and subsumption"},
   "WantedExt/Complexity/NPComplete/AllenIntervalAlgebraSatisfiabilityWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Constraint satisfaction"},
   "WantedExt/Complexity/NPComplete/BallSortPuzzleWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Puzzles"},
