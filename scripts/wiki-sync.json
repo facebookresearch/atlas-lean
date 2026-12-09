@@ -138557,6 +138557,7 @@
 "MathlibExt.Quantum.UnitaryErrorBudget.norm_inner_circuit_conj_sub_le": "bfff2dcda6049b24",
 "MathlibExt.Quantum.UnitaryErrorBudget.norm_inner_conj_sub_le": "da707fca00e71122",
 "MathlibExt.Quantum.UnitaryErrorBudget.norm_list_ofFn_prod_sub_le": "da7135b2757c2784",
+"MathlibExt.QuantumInformation.ABCDecompositionWanted.abc_decomposition": "b17d7df64032812c",
 "MathlibExt.QuantumInformation.Finite.IsInstructionSet": "1782197a54e27a39",
 "MathlibExt.QuantumInformation.Finite.IsInstructionSet.exists_finite_word_net": "fbbabd7f55560af4",
 "MathlibExt.QuantumInformation.Finite.IsInstructionSet.exists_uniform_word_length": "d2b2691dffb9063c",

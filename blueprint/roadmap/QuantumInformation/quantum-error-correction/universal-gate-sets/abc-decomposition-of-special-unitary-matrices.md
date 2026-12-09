@@ -10,11 +10,13 @@ may take $A = R_z(\alpha) R_y(\theta/2)$, $B = R_y(-\theta/2) R_z(-(\alpha + \be
 then $ABC = R_z(\alpha) R_z(-\alpha) = I$, and conjugating $B$ by $X$ flips the signs of its angles, which gives
 $AXBXC = W$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Euler decomposition of single-qubit unitaries](euler-decomposition-of-single-qubit-unitaries.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Euler decomposition of single-qubit unitaries](euler-decomposition-of-single-qubit-unitaries.md): angles for every special unitary
 
