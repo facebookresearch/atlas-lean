@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.Physics.So3CrossProduct
+import PhyslibExt.ClassicalMechanics.So3CrossProduct
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.FunProp
