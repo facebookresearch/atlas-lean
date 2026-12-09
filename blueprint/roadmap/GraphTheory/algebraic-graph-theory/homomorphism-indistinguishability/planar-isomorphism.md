@@ -8,7 +8,7 @@ Only the test graph $K$ must be planar: it admits a drawing in the plane with no
 
 ## Remarks
 
-Mančinska and Roberson allow loops, but not parallel edges, in their graphs. For simple targets the two test classes give exactly the same comparison: any planar test graph with a loop contributes zero on both sides. For simple test graphs, planarity can equivalently be expressed using a straight-line planar drawing.
+Mančinska and Roberson allow loops, but not parallel edges, in their graphs. For simple test graphs, planarity can equivalently be expressed using a straight-line planar drawing.
 
 ## Depends on
 
@@ -18,7 +18,7 @@ Mančinska and Roberson allow loops, but not parallel edges, in their graphs. Fo
 
 ## Proof depends on
 
-- [A graph with a loop has no homomorphism to a simple graph](looped-source-loopless-target.md)
+None.
 
 ## Sources
 
