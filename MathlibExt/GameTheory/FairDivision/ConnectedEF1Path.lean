@@ -1,0 +1,394 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Data.Fintype.Card
+import MathlibExt.Analysis.Convex.KKM
+import Mathlib.Algebra.Order.Floor.Semiring
+import Mathlib.Topology.Algebra.Monoid
+import Mathlib.Topology.Order.Lattice
+import Mathlib.Tactic.Linarith
+
+/-!
+# Connected EF1 allocations on a path
+
+WORK IN PROGRESS
+-/
+
+set_option autoImplicit false
+
+namespace MathlibExt.GameTheory.FairDivision.ConnectedEF1Path
+
+open Finset
+
+/-! ### Kuhn chains from the KKM lemma -/
+
+section Kuhn
+
+variable {k : ℕ}
+
+-- Knife positions in half steps: `V l` for the knives `l : Fin (k + 2)`, with the outer knives at
+-- `0` and `2 * m`.
+private def Valid (m : ℕ) (V : Fin (k + 2) → ℕ) : Prop :=
+  V 0 = 0 ∧ V (Fin.last (k + 1)) = 2 * m ∧ Monotone V
+
+-- The spread of a real vector.
+private noncomputable def osc (z : Fin (k + 2) → ℝ) : ℝ :=
+  univ.sup' univ_nonempty z - univ.inf' univ_nonempty z
+
+-- The piecewise linear hat function of Kuhn's triangulation at the vertex `V`.
+private noncomputable def hat (x : Fin (k + 2) → ℝ) (V : Fin (k + 2) → ℕ) : ℝ :=
+  max 0 (1 - osc fun l => x l - V l)
+
+private theorem continuous_hat (V : Fin (k + 2) → ℕ) :
+    Continuous fun x : Fin (k + 2) → ℝ => hat x V := by
+  unfold hat osc
+  have h1 : Continuous fun x : Fin (k + 2) → ℝ =>
+      univ.sup' univ_nonempty (fun l => x l - (V l : ℝ)) :=
+    Continuous.finset_sup'_apply _ fun l _ => (continuous_apply l).sub continuous_const
+  have h2 : Continuous fun x : Fin (k + 2) → ℝ =>
+      univ.inf' univ_nonempty (fun l => x l - (V l : ℝ)) :=
+    Continuous.finset_inf'_apply _ fun l _ => (continuous_apply l).sub continuous_const
+  exact continuous_const.max (continuous_const.sub (h1.sub h2))
+
+-- Positive weight: all differences `x l - V l` lie in an open interval of length `1`.
+private def Pos (x : Fin (k + 2) → ℝ) (V : Fin (k + 2) → ℕ) : Prop :=
+  ∀ a b, (x a - V a) - (x b - V b) < 1
+
+private theorem pos_of_hat_pos {x : Fin (k + 2) → ℝ} {V : Fin (k + 2) → ℕ} (h : 0 < hat x V) :
+    Pos x V := by
+  intro a b
+  have h1 : (x a - V a) ≤ univ.sup' univ_nonempty (fun l => x l - (V l : ℝ)) :=
+    le_sup' (fun l => x l - (V l : ℝ)) (mem_univ a)
+  have h2 : univ.inf' univ_nonempty (fun l => x l - (V l : ℝ)) ≤ (x b - V b) :=
+    inf'_le (fun l => x l - (V l : ℝ)) (mem_univ b)
+  have h3 : 0 < 1 - osc (fun l => x l - (V l : ℝ)) := by
+    unfold hat at h
+    rcases lt_max_iff.1 h with h | h
+    · exact absurd h (lt_irrefl 0)
+    · exact h
+  unfold osc at h3
+  linarith
+
+private theorem hat_pos_of_pos {x : Fin (k + 2) → ℝ} {V : Fin (k + 2) → ℕ} (h : Pos x V) :
+    0 < hat x V := by
+  obtain ⟨a, -, ha⟩ := exists_mem_eq_sup' (univ_nonempty (α := Fin (k + 2)))
+    (fun l => x l - (V l : ℝ))
+  obtain ⟨b, -, hb⟩ := exists_mem_eq_inf' (univ_nonempty (α := Fin (k + 2)))
+    (fun l => x l - (V l : ℝ))
+  have := h a b
+  unfold hat osc
+  rw [ha, hb]
+  exact lt_max_of_lt_right (by linarith)
+
+private theorem hat_nonneg (x : Fin (k + 2) → ℝ) (V : Fin (k + 2) → ℕ) : 0 ≤ hat x V :=
+  le_max_left _ _
+
+-- Two vertices of positive weight are comparable.
+private theorem le_or_le_of_pos {x : Fin (k + 2) → ℝ} {V W : Fin (k + 2) → ℕ} (hV : Pos x V)
+    (hW : Pos x W) : (∀ l, V l ≤ W l) ∨ (∀ l, W l ≤ V l) := by
+  by_contra h
+  push Not at h
+  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := h
+  have h1 := hV b a
+  have h2 := hW a b
+  have ha' : (W a : ℝ) + 1 ≤ V a := by exact_mod_cast ha
+  have hb' : (V b : ℝ) + 1 ≤ W b := by exact_mod_cast hb
+  linarith
+
+-- Two vertices of positive weight, both at `0` on the knife `0`, differ by at most one.
+private theorem le_add_one_of_pos {x : Fin (k + 2) → ℝ} {V W : Fin (k + 2) → ℕ} (hV : Pos x V)
+    (hW : Pos x W) (hV0 : V 0 = 0) (hW0 : W 0 = 0) (l : Fin (k + 2)) : V l ≤ W l + 1 := by
+  have h1 := hV 0 l
+  have h2 := hW l 0
+  rw [hV0] at h1
+  rw [hW0] at h2
+  have : (V l : ℝ) < W l + 2 := by push_cast at h1 h2; linarith
+  have : V l < W l + 2 := by exact_mod_cast this
+  omega
+
+private theorem eq_of_pos {x : Fin (k + 2) → ℝ} {V : Fin (k + 2) → ℕ} (hV : Pos x V)
+    {a b : Fin (k + 2)} (h : x a = x b) : V a = V b := by
+  have h1 := hV a b
+  have h2 := hV b a
+  rw [h] at h1 h2
+  have h3 : (V b : ℝ) < V a + 1 := by linarith
+  have h4 : (V a : ℝ) < V b + 1 := by linarith
+  have : V b < V a + 1 := by exact_mod_cast h3
+  have : V a < V b + 1 := by exact_mod_cast h4
+  omega
+
+private theorem le_of_pos {x : Fin (k + 2) → ℝ} {V : Fin (k + 2) → ℕ} (hV : Pos x V)
+    {a b : Fin (k + 2)} (h : x a ≤ x b) : V a ≤ V b := by
+  have h1 := hV b a
+  have : (V a : ℝ) < V b + 1 := by linarith
+  have : V a < V b + 1 := by exact_mod_cast this
+  omega
+
+-- The knife positions of a point of the standard simplex: the cut after the bundles `j < l`.
+private noncomputable def knife (m : ℕ) (t : Convexity.StdSimplex ℝ (Fin (k + 1)))
+    (l : Fin (k + 2)) : ℝ :=
+  2 * m * ∑ j : Fin (k + 1), if (j : ℕ) < l then t.weights j else 0
+
+private theorem weights_nonneg (t : Convexity.StdSimplex ℝ (Fin (k + 1))) (j : Fin (k + 1)) :
+    0 ≤ t.weights j :=
+  t.nonneg j
+
+private theorem sum_weights (t : Convexity.StdSimplex ℝ (Fin (k + 1))) :
+    ∑ j, t.weights j = 1 := by
+  have := t.total
+  rwa [Finsupp.sum_fintype _ _ (fun _ => rfl)] at this
+
+private theorem knife_zero (m : ℕ) (t : Convexity.StdSimplex ℝ (Fin (k + 1))) :
+    knife m t 0 = 0 := by
+  simp [knife]
+
+private theorem knife_last (m : ℕ) (t : Convexity.StdSimplex ℝ (Fin (k + 1))) :
+    knife m t (Fin.last (k + 1)) = 2 * m := by
+  have h : ∀ j : Fin (k + 1), (j : ℕ) < ((Fin.last (k + 1) : Fin (k + 2)) : ℕ) := fun j => by
+    simp only [Fin.val_last]
+    exact j.2
+  simp only [knife, h, ↓reduceIte, sum_weights, mul_one]
+
+private theorem knife_mono (m : ℕ) (t : Convexity.StdSimplex ℝ (Fin (k + 1))) :
+    Monotone (knife m t) := by
+  intro a b hab
+  unfold knife
+  refine mul_le_mul_of_nonneg_left (sum_le_sum fun j _ => ?_) (by positivity)
+  have hab' : (a : ℕ) ≤ b := hab
+  split_ifs with h1 h2
+  · exact le_rfl
+  · omega
+  · exact weights_nonneg t j
+  · exact le_rfl
+
+private theorem knife_nonneg (m : ℕ) (t : Convexity.StdSimplex ℝ (Fin (k + 1)))
+    (l : Fin (k + 2)) : 0 ≤ knife m t l := by
+  rw [← knife_zero m t]
+  exact knife_mono m t (Fin.zero_le l)
+
+private theorem knife_succ_sub (m : ℕ) (t : Convexity.StdSimplex ℝ (Fin (k + 1)))
+    (j : Fin (k + 1)) : knife m t j.succ - knife m t j.castSucc = 2 * m * t.weights j := by
+  unfold knife
+  rw [← mul_sub, ← sum_sub_distrib]
+  congr 1
+  rw [sum_eq_single j]
+  · simp
+  · intro b _ hb
+    simp only [Fin.val_succ, Fin.val_castSucc]
+    have : (b : ℕ) ≠ j := fun h => hb (Fin.ext h)
+    split_ifs <;> first | (exfalso; omega) | simp
+  · simp
+
+private theorem continuous_knife (m : ℕ) (l : Fin (k + 2)) :
+    Continuous fun t : Convexity.StdSimplex ℝ (Fin (k + 1)) => knife m t l := by
+  have hw : ∀ j : Fin (k + 1),
+      Continuous fun t : Convexity.StdSimplex ℝ (Fin (k + 1)) => t.weights j := fun j =>
+    (continuous_apply j).comp
+      (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ (Fin (k + 1))).continuous
+  unfold knife
+  refine continuous_const.mul (continuous_finsetSum _ fun j _ => ?_)
+  split_ifs
+  · exact hw j
+  · exact continuous_const
+
+-- A vertex of positive weight at a knife point is a valid vertex.
+private theorem valid_of_pos {m : ℕ} {t : Convexity.StdSimplex ℝ (Fin (k + 1))}
+    {V : Fin (k + 2) → ℕ} (hV : Pos (knife m t) V) (hV0 : V 0 = 0) : Valid m V := by
+  refine ⟨hV0, ?_, fun a b hab => le_of_pos hV (knife_mono m t hab)⟩
+  have h1 := hV (Fin.last (k + 1)) 0
+  have h2 := hV 0 (Fin.last (k + 1))
+  rw [knife_last, knife_zero, hV0] at h1 h2
+  have h3 : (V (Fin.last (k + 1)) : ℝ) < 2 * m + 1 := by push_cast at h1 h2; linarith
+  have h4 : (2 * m : ℝ) < V (Fin.last (k + 1)) + 1 := by push_cast at h1 h2; linarith
+  have : V (Fin.last (k + 1)) < 2 * m + 1 := by exact_mod_cast h3
+  have : 2 * m < V (Fin.last (k + 1)) + 1 := by exact_mod_cast h4
+  omega
+
+-- The vertex below a knife point.
+private noncomputable def floorV (m : ℕ) (t : Convexity.StdSimplex ℝ (Fin (k + 1))) :
+    Fin (k + 2) → ℕ :=
+  fun l => ⌊knife m t l⌋₊
+
+private theorem pos_floorV (m : ℕ) (t : Convexity.StdSimplex ℝ (Fin (k + 1))) :
+    Pos (knife m t) (floorV m t) := by
+  intro a b
+  have ha := Nat.floor_le (knife_nonneg m t a)
+  have hb := Nat.lt_floor_add_one (knife m t b)
+  have ha' := Nat.lt_floor_add_one (knife m t a)
+  have hb' := Nat.floor_le (knife_nonneg m t b)
+  simp only [floorV]
+  linarith
+
+private theorem floorV_zero (m : ℕ) (t : Convexity.StdSimplex ℝ (Fin (k + 1))) :
+    floorV m t 0 = 0 := by
+  simp [floorV, knife_zero]
+
+-- Every vertex of positive weight lies above the vertex below the point.
+private theorem floorV_le {m : ℕ} {t : Convexity.StdSimplex ℝ (Fin (k + 1))}
+    {V : Fin (k + 2) → ℕ} (hV : Pos (knife m t) V) (hV0 : V 0 = 0) (l : Fin (k + 2)) :
+    floorV m t l ≤ V l := by
+  by_contra h
+  push Not at h
+  have h1 := hV l 0
+  rw [knife_zero, hV0] at h1
+  have h2 : (V l : ℝ) + 1 ≤ floorV m t l := by exact_mod_cast h
+  have h3 := Nat.floor_le (knife_nonneg m t l)
+  simp only [floorV] at h2
+  push_cast at h1
+  linarith
+
+/-- The Kuhn chain: for any labelling of the valid vertices by bundles between distinct knives,
+some `k + 1` valid vertices, increasing by one half step at a time, carry all the labels. -/
+private theorem exists_chain (m : ℕ) (L : (Fin (k + 2) → ℕ) → Fin (k + 1))
+    (hL : ∀ V, Valid m V → V (L V).castSucc < V (L V).succ) :
+    ∃ Y : Fin (k + 1) → Fin (k + 2) → ℕ,
+      (∀ r, Valid m (Y r)) ∧ (∀ r r', r ≤ r' → ∀ l, Y r l ≤ Y r' l) ∧
+      (∀ r r' l, Y r' l ≤ Y r l + 1) ∧ (∀ r, ∑ l, Y r l = ∑ l, Y 0 l + r) ∧
+      Function.Injective fun r => L (Y r) := by
+  classical
+  set verts : Finset (Fin (k + 2) → ℕ) :=
+    (Fintype.piFinset fun _ => range (2 * m + 1)).filter (Valid m) with hverts
+  have mem_verts : ∀ V, Valid m V → V ∈ verts := by
+    intro V hV
+    refine mem_filter.2 ⟨Fintype.mem_piFinset.2 fun l => mem_range.2 ?_, hV⟩
+    have := hV.2.2 (Fin.le_last l)
+    rw [hV.2.1] at this
+    omega
+  let ψ : Fin (k + 1) → Convexity.StdSimplex ℝ (Fin (k + 1)) → ℝ := fun c t =>
+    ∑ V ∈ verts.filter (fun V => L V = c), hat (knife m t) V
+  have hψcont : ∀ c, Continuous (ψ c) := fun c =>
+    continuous_finsetSum _ fun V _ =>
+      (continuous_hat V).comp (continuous_pi fun l => continuous_knife m l)
+  -- Some label has positive weight at every point.
+  have hpos : ∀ t, 0 < ψ (L (floorV m t)) t := by
+    intro t
+    have hv := valid_of_pos (pos_floorV m t) (floorV_zero m t)
+    refine lt_of_lt_of_le (hat_pos_of_pos (pos_floorV m t)) ?_
+    exact single_le_sum (f := fun V => hat (knife m t) V) (fun V _ => hat_nonneg _ _)
+      (mem_filter.2 ⟨mem_verts _ hv, rfl⟩)
+  -- A label of positive weight is a bundle between distinct knives.
+  have hlab : ∀ t c, 0 < ψ c t → ∃ V, Valid m V ∧ L V = c ∧ Pos (knife m t) V := by
+    intro t c h
+    obtain ⟨V, hV, hVpos⟩ := exists_lt_of_sum_lt (s := verts.filter fun V => L V = c)
+      (f := fun _ => (0 : ℝ)) (g := fun V => hat (knife m t) V) (by simpa using h)
+    obtain ⟨hVv, hVc⟩ := mem_filter.1 hV
+    exact ⟨V, (mem_filter.1 hVv).2, hVc, pos_of_hat_pos hVpos⟩
+  set F : Fin (k + 1) → Set (Convexity.StdSimplex ℝ (Fin (k + 1))) :=
+    fun c => {t | ∀ c', ψ c' t ≤ ψ c t}
+  have hFclosed : ∀ c, IsClosed (F c) := by
+    intro c
+    have : F c = ⋂ c', {t | ψ c' t ≤ ψ c t} := by
+      ext t
+      simp [F]
+    rw [this]
+    exact isClosed_iInter fun c' => isClosed_le (hψcont c') (hψcont c)
+  have hFcover : ∀ t, ∃ c, 0 < t.weights c ∧ t ∈ F c := by
+    intro t
+    obtain ⟨c, -, hc⟩ := exists_max_image univ (fun c => ψ c t) univ_nonempty
+    refine ⟨c, ?_, fun c' => hc c' (mem_univ _)⟩
+    have hcpos : 0 < ψ c t := lt_of_lt_of_le (hpos t) (hc _ (mem_univ _))
+    obtain ⟨V, hVv, hVc, hVpos⟩ := hlab t c hcpos
+    have hlt := hL V hVv
+    rw [hVc] at hlt
+    have hne : knife m t c.castSucc ≠ knife m t c.succ := fun h =>
+      (lt_irrefl _) (lt_of_lt_of_eq hlt (eq_of_pos hVpos h).symm)
+    have hsub := knife_succ_sub m t c
+    rcases (weights_nonneg t c).lt_or_eq with h | h
+    · exact h
+    · exfalso
+      apply hne
+      rw [← h] at hsub
+      linarith
+  obtain ⟨t, ht⟩ := MathlibExt.Analysis.Convex.KKM.kkm_lemma F hFclosed hFcover
+  -- At the KKM point every label has positive weight.
+  have hall : ∀ c, 0 < ψ c t := by
+    intro c
+    have h1 := ht c (L (floorV m t))
+    exact lt_of_lt_of_le (hpos t) h1
+  choose f hfv hfc hfpos using fun c => hlab t c (hall c)
+  have hf0 : ∀ c, f c 0 = 0 := fun c => (hfv c).1
+  have hfinj : Function.Injective f := fun c c' h => by
+    rw [← hfc c, ← hfc c', h]
+  -- The sums of the chain's vertices are distinct and lie in a range of `k + 1` values.
+  set S : (Fin (k + 2) → ℕ) → ℕ := fun V => ∑ l, V l with hS
+  set V0 := floorV m t
+  have hV0le : ∀ c l, V0 l ≤ f c l := fun c l => floorV_le (hfpos c) (hf0 c) l
+  have hV0f : ∀ c l, f c l ≤ V0 l + 1 := fun c l =>
+    le_add_one_of_pos (hfpos c) (pos_floorV m t) (hf0 c) (floorV_zero m t) l
+  have hV00 : V0 0 = 0 := floorV_zero m t
+  have hfirst : ∀ c, f c 0 = V0 0 := fun c => by rw [hf0 c, hV00]
+  have hlast : ∀ c, f c (Fin.last (k + 1)) = V0 (Fin.last (k + 1)) := fun c => by
+    have h1 := (hfv c).2.1
+    have h2 : V0 (Fin.last (k + 1)) = 2 * m :=
+      (valid_of_pos (pos_floorV m t) (floorV_zero m t)).2.1
+    exact h1.trans h2.symm
+  have hSle : ∀ c, S V0 ≤ S (f c) := fun c => sum_le_sum fun l _ => hV0le c l
+  have hsplit : ∀ V : Fin (k + 2) → ℕ, S V =
+      V 0 + ∑ i : Fin k, V i.castSucc.succ + V (Fin.last (k + 1)) := by
+    intro V
+    simp only [hS]
+    rw [Fin.sum_univ_succ, Fin.sum_univ_castSucc]
+    simp only [Fin.succ_last]
+    ring
+  have hSsub : ∀ c, S (f c) ≤ S V0 + k := by
+    intro c
+    rw [hsplit (f c), hsplit V0, hfirst c, hlast c]
+    have : ∑ i : Fin k, f c i.castSucc.succ ≤ ∑ i : Fin k, (V0 i.castSucc.succ + 1) :=
+      sum_le_sum fun i _ => hV0f c _
+    rw [sum_add_distrib] at this
+    simp only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul, mul_one] at this
+    omega
+  have hcmp : ∀ c c', (∀ l, f c l ≤ f c' l) ∨ (∀ l, f c' l ≤ f c l) := fun c c' =>
+    le_or_le_of_pos (hfpos c) (hfpos c')
+  have heq_of_S : ∀ c c', S (f c) = S (f c') → c = c' := by
+    intro c c' h
+    apply hfinj
+    funext l
+    rcases hcmp c c' with h1 | h1
+    · exact (sum_eq_sum_iff_of_le fun l _ => h1 l).1 h l (mem_univ l)
+    · exact ((sum_eq_sum_iff_of_le fun l _ => h1 l).1 h.symm l (mem_univ l)).symm
+  -- Order the vertices by their sums.
+  let δ : Fin (k + 1) → Fin (k + 1) := fun c =>
+    ⟨S (f c) - S V0, by have := hSle c; have := hSsub c; omega⟩
+  have hδinj : Function.Injective δ := by
+    intro c c' h
+    have h' : S (f c) - S V0 = S (f c') - S V0 := congrArg Fin.val h
+    have := hSle c
+    have := hSle c'
+    exact heq_of_S c c' (by omega)
+  have hδbij : Function.Bijective δ := Finite.injective_iff_bijective.1 hδinj
+  set e := Equiv.ofBijective δ hδbij
+  have hSY : ∀ r, S (f (e.symm r)) = S V0 + r := by
+    intro r
+    have h1 : δ (e.symm r) = r := e.apply_symm_apply r
+    have h2 : ((δ (e.symm r)) : ℕ) = S (f (e.symm r)) - S V0 := rfl
+    have := hSle (e.symm r)
+    rw [h1] at h2
+    omega
+  refine ⟨fun r => f (e.symm r), fun r => hfv _, fun r r' hrr l => ?_, fun r r' l =>
+    le_add_one_of_pos (hfpos _) (hfpos _) (hf0 _) (hf0 _) l, fun r => ?_, fun r r' h => ?_⟩
+  · rcases hcmp (e.symm r) (e.symm r') with h1 | h1
+    · exact h1 l
+    · have h2 : S (f (e.symm r')) ≤ S (f (e.symm r)) := sum_le_sum fun l _ => h1 l
+      rw [hSY, hSY] at h2
+      have h3 : r = r' := le_antisymm hrr (Fin.le_iff_val_le_val.2 (by omega))
+      rw [h3]
+  · have h1 := hSY r
+    have h2 := hSY 0
+    simp only [Fin.val_zero, add_zero] at h2
+    change S (f (e.symm r)) = S (f (e.symm 0)) + r
+    omega
+  · simp only at h
+    rw [hfc, hfc] at h
+    exact e.symm.injective h
+
+end Kuhn
+
+end MathlibExt.GameTheory.FairDivision.ConnectedEF1Path
