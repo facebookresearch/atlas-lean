@@ -76,31 +76,33 @@ related to itself by the transitive closure of the relation "some contract has s
 buyer $b$", and the preference $\succ_i$ is the list of the subsets of $X_i$ from best to worst,
 each listed once, so that $C_i(Y)$ is the first listed subset of $Y$.
 
-Source: M. Ostrovsky, *Stability in supply chain networks*, American Economic Review 98(3)
-(2008), Section I (pp. 900–903), whose contracts also carry a serial number and a price, whose
-acyclicity is an upstream–downstream partial order on the agents with $s(x)$ before $b(x)$, and
-whose full substitutability is stated as same-side substitutability and cross-side
-complementarity (p. 902); J. W. Hatfield, S. D. Kominers, A. Nichifor, M. Ostrovsky and
-A. Westkamp, *Stability and competitive equilibrium in trading networks*, Journal of Political
-Economy 121(5) (2013), Section II.A, Definition 1 (pp. 974–975), the full substitutability of
-choice correspondences in this form. -/
+Source: introduced here, for the supply chain networks of M. Ostrovsky, *Stability in supply chain
+networks*, American Economic Review 98(3) (2008), Section I and Section I.A (pp. 900–902), which
+are stated there with contracts that also carry a serial number and a price, with an
+upstream–downstream partial order on the agents in which every seller comes before its buyer, and
+with same-side substitutability and cross-side complementarity stated through the rejected and the
+chosen contracts (p. 902); and for the full substitutability of J. W. Hatfield, S. D. Kominers,
+A. Nichifor, M. Ostrovsky and A. Westkamp, *Stability and competitive equilibrium in trading
+networks*, Journal of Political Economy 121(5) (2013), Section II.A, Definition 1 (pp. 974–975),
+which is stated there for choice correspondences where they are single-valued, through the
+rejected contracts on the side that expands and the chosen contracts on the other side. -/
 structure AcyclicTradingNetwork (I X : Type*) [Fintype I] [Fintype X] [DecidableEq I]
     [DecidableEq X] where
-  /-- The seller of a contract. -/
+  -- The seller of a contract.
   seller : X → I
-  /-- The buyer of a contract. -/
+  -- The buyer of a contract.
   buyer : X → I
-  /-- No agent trades with itself. -/
+  -- No agent trades with itself.
   seller_ne_buyer : ∀ x, seller x ≠ buyer x
-  /-- The supply chain has no cycle. -/
+  -- The supply chain has no cycle.
   acyclic : ∀ i, ¬ Relation.TransGen (fun a b ↦ ∃ x, seller x = a ∧ buyer x = b) i i
-  /-- Agent `i`'s strict preference: the subsets of its contracts, best first. -/
+  -- Agent `i`'s strict preference: the subsets of its contracts, best first.
   pref : I → List (Finset X)
-  /-- Each subset is listed once. -/
+  -- Each subset is listed once.
   pref_nodup : ∀ i, (pref i).Nodup
-  /-- The listed sets are the subsets of the agent's contracts. -/
+  -- The listed sets are the subsets of the agent's contracts.
   mem_pref : ∀ i Y, Y ∈ pref i ↔ Y ⊆ univ.filter (fun x ↦ seller x = i ∨ buyer x = i)
-  /-- Full substitutability of the induced choice functions. -/
+  -- Full substitutability of the induced choice functions.
   fullSubstitutability : ∀ (i : I) (Yb Ybt Ys Yst : Finset X), Yb ⊆ Ybt →
     Ybt ⊆ univ.filter (fun x ↦ buyer x = i) → Ys ⊆ Yst →
     Yst ⊆ univ.filter (fun x ↦ seller x = i) →
@@ -167,7 +169,7 @@ theorem choice_subset_contracts (i : I) (Y : Finset X) : N.choice i Y ⊆ N.cont
     exact empty_subset _
   · exact (N.mem_pref i _).1 h
 
-/-- Irrelevance of rejected contracts: removing rejected contracts leaves the choice unchanged. -/
+/- Irrelevance of rejected contracts: removing rejected contracts leaves the choice unchanged. -/
 theorem choice_irc (i : I) {S T : Finset X} (hTS : N.choice i T ⊆ S) (hST : S ⊆ T) :
     N.choice i S = N.choice i T :=
   Market.rankedChoice_irc _ hTS hST
@@ -175,12 +177,12 @@ theorem choice_irc (i : I) {S T : Finset X} (hTS : N.choice i T ⊆ S) (hST : S 
 theorem choice_choice (i : I) (Y : Finset X) : N.choice i (N.choice i Y) = N.choice i Y :=
   choice_irc i subset_rfl (choice_subset i Y)
 
-/-- The choice from `Y` only depends on the agent's contracts in `Y`. -/
+/- The choice from `Y` only depends on the agent's contracts in `Y`. -/
 theorem choice_inter_contracts (i : I) (Y : Finset X) :
     N.choice i (Y ∩ N.contracts i) = N.choice i Y :=
   choice_irc i (subset_inter (choice_subset i Y) (choice_subset_contracts i Y)) inter_subset_left
 
-/-- The four inclusions of full substitutability, with `C_i^b(Y) = C_i(Y) ∩ X_i^b` and
+/- The four inclusions of full substitutability, with `C_i^b(Y) = C_i(Y) ∩ X_i^b` and
 `C_i^s(Y) = C_i(Y) ∩ X_i^s`. -/
 theorem fullSubstitutability' (i : I) {Yb Ybt Ys Yst : Finset X} (h1 : Yb ⊆ Ybt)
     (h2 : Ybt ⊆ N.buys i) (h3 : Ys ⊆ Yst) (h4 : Yst ⊆ N.sells i) :

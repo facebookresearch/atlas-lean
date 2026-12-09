@@ -16,7 +16,38 @@ public import Mathlib.Order.FixedPoints
 /-!
 # Chain-stable networks of acyclic trading networks
 
-WORK IN PROGRESS
+This module proves Ostrovsky's (2008) results on chain stability in acyclic trading networks whose
+choice functions are fully substitutable. The chain-stable networks are exactly the networks
+`F(n)` of the fixed points `n` of a monotone map `T` on pre-networks; the fixed points form a
+complete lattice; and its lowest and highest elements give the chain-stable networks that the
+suppliers of basic inputs and the consumers of final outputs like best.
+
+## Main results
+
+* `chainStable_fixedPoints`: Ostrovsky's Lemmas 1–3 and Theorems 1–2.
+
+## Implementation notes
+
+A chain is a function `c : ℕ → X` with a length `m ≥ 1`, and it blocks a network when every agent
+chooses all of its contracts in the chain from them together with its contracts in the network.
+In an acyclic network an agent takes part in at most two contracts of a chain, consecutive ones
+(`image_inter_contracts_buyer` and its neighbours), so this agrees with Ostrovsky's chain blocks.
+
+A pre-network `(D, U)` lists the contracts with an arrow from the seller to the buyer and those
+with an arrow from the buyer to the seller. Pre-networks have the type of main's
+`Contracts.Market.Offers`, `Finset X × (Finset X)ᵒᵈ`, with the same order.
+
+Ostrovsky's proof that every chain-stable network comes from a fixed point iterates `T` from the
+pre-network with both arrows of every contract of the network. A contract with an arrow at some
+stage but outside the network starts a chain, grown one contract per stage back
+(`grow_step`, `grow`), and two such chains would block the network (`mem_of_arrows`). The chains
+grown towards the suppliers come from the reversed network, which exchanges sellers and buyers.
+
+## References
+
+* M. Ostrovsky, *Stability in supply chain networks*, American Economic Review 98(3) (2008),
+  897–923, Sections I.B, II and III and Appendix A.
+  <https://web.stanford.edu/~ost/papers/chains.pdf>
 -/
 
 @[expose] public section
@@ -418,7 +449,7 @@ noncomputable local instance : CompleteLattice (Finset X) := Fintype.toCompleteL
 
 variable (N) in
 /- Ostrovsky's map as a monotone map. -/
-def stepHom : PreNetwork X →o PreNetwork X := ⟨N.step, step_mono⟩
+private def stepHom : PreNetwork X →o PreNetwork X := ⟨N.step, step_mono⟩
 
 -- Every set of fixed points has a least fixed upper bound.
 private theorem exists_isLeast_upperBounds (S : Set (PreNetwork X))
@@ -452,7 +483,7 @@ section Reverse
 
 variable (N) in
 /- The network with the seller and the buyer of every contract exchanged. -/
-def reverse : AcyclicTradingNetwork I X where
+private def reverse : AcyclicTradingNetwork I X where
   seller := N.buyer
   buyer := N.seller
   seller_ne_buyer x := (N.seller_ne_buyer x).symm
@@ -481,28 +512,28 @@ def reverse : AcyclicTradingNetwork I X where
     · simpa only [union_comm] using c4
     · simpa only [union_comm] using c3
 
-@[simp] theorem reverse_seller : N.reverse.seller = N.buyer := rfl
+@[simp] private theorem reverse_seller : N.reverse.seller = N.buyer := rfl
 
-@[simp] theorem reverse_buyer : N.reverse.buyer = N.seller := rfl
+@[simp] private theorem reverse_buyer : N.reverse.buyer = N.seller := rfl
 
-@[simp] theorem reverse_choice : N.reverse.choice = N.choice := rfl
+@[simp] private theorem reverse_choice : N.reverse.choice = N.choice := rfl
 
-theorem reverse_reverse : N.reverse.reverse = N := rfl
+private theorem reverse_reverse : N.reverse.reverse = N := rfl
 
-@[simp] theorem reverse_contracts (i : I) : N.reverse.contracts i = N.contracts i := by
+@[simp] private theorem reverse_contracts (i : I) : N.reverse.contracts i = N.contracts i := by
   ext x
   simp only [mem_contracts, reverse_seller, reverse_buyer, or_comm]
 
 /- Exchanging the two kinds of arrows of a pre-network. -/
-def swap (p : PreNetwork X) : PreNetwork X := (ofDual p.2, toDual p.1)
+private def swap (p : PreNetwork X) : PreNetwork X := (ofDual p.2, toDual p.1)
 
-theorem reverse_offersTo (p : PreNetwork X) (i : I) :
+private theorem reverse_offersTo (p : PreNetwork X) (i : I) :
     N.reverse.offersTo (swap p) i = N.offersTo p i := by
   ext x
   simp only [mem_offersTo, swap, reverse_seller, reverse_buyer, ofDual_toDual]
   tauto
 
-theorem reverse_step (p : PreNetwork X) : N.reverse.step (swap p) = swap (N.step p) := by
+private theorem reverse_step (p : PreNetwork X) : N.reverse.step (swap p) = swap (N.step p) := by
   refine Prod.ext ?_ ?_
   · ext x
     change x ∈ (N.reverse.step (swap p)).1 ↔ x ∈ ofDual (N.step p).2
@@ -512,10 +543,10 @@ theorem reverse_step (p : PreNetwork X) : N.reverse.step (swap p) = swap (N.step
     rw [mem_step_snd, mem_step_fst, reverse_offersTo, reverse_buyer, reverse_choice]
 
 omit [Fintype X] in
-theorem network_swap (p : PreNetwork X) : network (swap p) = network p := by
+private theorem network_swap (p : PreNetwork X) : network (swap p) = network p := by
   simp [network, swap, inter_comm]
 
-theorem isChainStable_reverse_of {A : Finset X} (hA : N.IsChainStable A) :
+private theorem isChainStable_reverse_of {A : Finset X} (hA : N.IsChainStable A) :
     N.reverse.IsChainStable A := by
   refine ⟨fun i ↦ ?_, fun m c hblock ↦ ?_⟩
   · rw [reverse_contracts, reverse_choice]
@@ -537,7 +568,8 @@ theorem isChainStable_reverse_of {A : Finset X} (hA : N.IsChainStable A) :
   · rw [himage]
     simpa only [reverse_contracts, reverse_choice] using hK i
 
-theorem isChainStable_reverse {A : Finset X} : N.reverse.IsChainStable A ↔ N.IsChainStable A :=
+private theorem isChainStable_reverse {A : Finset X} :
+    N.reverse.IsChainStable A ↔ N.IsChainStable A :=
   ⟨fun h ↦ by simpa only [reverse_reverse] using isChainStable_reverse_of h,
     isChainStable_reverse_of⟩
 
@@ -551,19 +583,19 @@ variable {A : Finset X}
 
 variable (N) in
 /- Ostrovsky's iterates `T^k (G(A))`, starting from both arrows of every contract in `A`. -/
-def iter (A : Finset X) (k : ℕ) : PreNetwork X := N.step^[k] (A, toDual A)
+private def iter (A : Finset X) (k : ℕ) : PreNetwork X := N.step^[k] (A, toDual A)
 
-theorem iter_zero : N.iter A 0 = (A, toDual A) := rfl
+private theorem iter_zero : N.iter A 0 = (A, toDual A) := rfl
 
-theorem iter_succ (k : ℕ) : N.iter A (k + 1) = N.step (N.iter A k) :=
+private theorem iter_succ (k : ℕ) : N.iter A (k + 1) = N.step (N.iter A k) :=
   Function.iterate_succ_apply' _ _ _
 
-theorem reverse_iter (k : ℕ) : N.reverse.iter A k = swap (N.iter A k) := by
+private theorem reverse_iter (k : ℕ) : N.reverse.iter A k = swap (N.iter A k) := by
   induction k with
   | zero => rfl
   | succ k ih => rw [iter_succ, iter_succ, ih, reverse_step]
 
-theorem offersTo_iter_zero (o : I) : N.offersTo (N.iter A 0) o = A ∩ N.contracts o := by
+private theorem offersTo_iter_zero (o : I) : N.offersTo (N.iter A 0) o = A ∩ N.contracts o := by
   rw [iter_zero, offersTo_eq, contracts_eq_buys_union_sells, inter_union_distrib_left]
   rfl
 
@@ -1066,7 +1098,44 @@ private theorem weaklyPrefers_of_le_of_sells (hp : N.step p = p) (hq : N.step q 
 
 end Optimality
 
-/-- **Chain-stable networks of an acyclic trading network.** WORK IN PROGRESS -/
+/-- **Chain-stable networks of an acyclic trading network.** Let $(I, X, (\succ_i)_{i \in I})$ be
+an acyclic trading network with bilateral contracts and full substitutability, with choice
+functions $C_i$, and let $X_i$, $X_i^b$ and $X_i^s$ be agent $i$'s contracts, buy contracts and sell
+contracts. A set $A \subseteq X$ of contracts is *chain stable* if it is individually rational,
+$C_i(A \cap X_i) = A \cap X_i$ for every agent $i$, and no chain blocks it: there are no $m \ge 1$
+and contracts $x_1, \dots, x_m \notin A$ with $b(x_k) = s(x_{k+1})$ for $k < m$ such that every
+agent $i$ chooses all of its chain contracts $C_i^{\mathrm{ch}} = \{x_1, \dots, x_m\} \cap X_i$
+from them together with its contracts in $A$, $C_i^{\mathrm{ch}} \subseteq
+C_i((A \cap X_i) \cup C_i^{\mathrm{ch}})$.
+
+A *pre-network* is a pair $n = (D, U)$ of sets of contracts, those with an arrow from the seller
+to the buyer and those with an arrow from the buyer to the seller, ordered by $(D, U) \le (D', U')$
+when $D \subseteq D'$ and $U' \subseteq U$. The contracts on arrows pointing to agent $i$ are
+$n(i) = \{x \in D : b(x) = i\} \cup \{x \in U : s(x) = i\}$. Ostrovsky's map $T$ sends $n$ to the
+pre-network $(D', U')$ with $D'$ the contracts $x$ such that $x \in C_{s(x)}(n(s(x)) \cup \{x\})$
+and $U'$ those such that $x \in C_{b(x)}(n(b(x)) \cup \{x\})$, and $F(D, U) = D \cap U$. Then:
+
+1. $T$ is monotone, and its fixed points form a complete lattice: every set of fixed points has a
+least fixed point above all of its elements and a greatest fixed point below all of them;
+2. for every fixed point $n$ of $T$, the set $F(n)$ is chain stable;
+3. every chain-stable set is $F(n)$ for some fixed point $n$ of $T$;
+4. if $n_{\min}$ and $n_{\max}$ are the lowest and the highest fixed points of $T$ and $A$ is chain
+stable, then every supplier of basic inputs, an agent $i$ with $X_i^b = \emptyset$, weakly
+prefers $F(n_{\min}) \cap X_i$ to $A \cap X_i$ and $A \cap X_i$ to $F(n_{\max}) \cap X_i$, and
+every consumer of final outputs, an agent $i$ with $X_i^s = \emptyset$, weakly prefers
+$F(n_{\max}) \cap X_i$ to $A \cap X_i$ and $A \cap X_i$ to $F(n_{\min}) \cap X_i$.
+
+Here agent $i$ weakly prefers $S$ to $S'$ when $S$ comes no later than $S'$ in its list of the
+subsets of $X_i$.
+
+Source's version: Ostrovsky's contracts also carry a serial number and a price; his chain blocks
+are conditions on the first contract, the last contract and each pair of consecutive contracts of
+the chain; and his Lemma 1 adds that the fixed point in 3 is unique.
+
+Source: M. Ostrovsky, *Stability in supply chain networks*, American Economic Review 98(3) (2008),
+Section I.B (chain stability, p. 903), Section II (pre-networks, the maps $T$ and $F$, Lemmas 1
+and 2 and Theorem 1, pp. 905–907), Section III (Lemma 3 and Theorem 2, p. 909) and Appendix A
+(the proofs of Lemmas 1–3 and Theorem 2, pp. 916–918). -/
 theorem chainStable_fixedPoints :
     Monotone N.step ∧
     (∀ S : Set (PreNetwork X), (∀ p ∈ S, N.step p = p) →
