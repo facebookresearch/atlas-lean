@@ -14,13 +14,11 @@ with equality if and only if $w \in \partial f(v)$.
 
 **Proof.** Taking $u = v$ in the supremum gives $f^*(w) \ge w \cdot v - f(v)$, which is the inequality. Since $f(v)$ is finite, $w \in \partial f(v)$ says that $w \cdot u - f(u) \le w \cdot v - f(v)$ for every $u$, that is, $f^*(w) \le w \cdot v - f(v)$. Together with the inequality, this holds exactly when $f^*(w) = w \cdot v - f(v)$. ∎
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fenchel conjugate](../../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

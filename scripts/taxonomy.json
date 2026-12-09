@@ -2270,6 +2270,7 @@
   "WantedExt/EarthScience/SurveyObservationWanted": {"to": "EarthScience/geophysical-data-and-inversion", "title": "Coordinates, mapping and surveying"},
   "WantedExt/Economics/AffineOrderEquivalenceWanted": {"to": "Economics/choice-and-utility", "title": "Menu preferences and temptation"},
   "WantedExt/Economics/FamilyFirmsWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
+  "WantedExt/Economics/FenchelYoungWanted": {"to": "Economics/general-equilibrium", "title": "Existence of competitive equilibrium"},
   "WantedExt/Economics/PositiveHomogeneousUnbiasedEstimatorWanted": {"to": "Economics/econometric-theory", "title": "Inference under moment inequalities"},
   "WantedExt/Economics/ProductionNetworkDegreeBoundsWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/ProfessionalManagerWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
