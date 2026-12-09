@@ -58,3 +58,8 @@
 - [Composition of polynomial-time functions under encodings](comp.md)
 - [Polynomial-time functions are closed under composition](comp-2.md)
 - [P is closed under polynomial-time preimages](comp-mem-p.md)
+
+## Bounded iteration of polynomial-time multi-stack machines
+
+- [Bounded iteration of a polynomial-time TM2 computation](iter-computable.md)
+- [Bounded iteration of a polynomial-time function is polynomial-time](iterate.md)

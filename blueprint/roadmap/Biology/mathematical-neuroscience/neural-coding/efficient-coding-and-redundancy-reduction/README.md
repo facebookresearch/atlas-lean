@@ -2,7 +2,7 @@
 
 Barlow redundancy reduction, Laughlin histogram equalization, linear Gaussian channel whitening, optimal population resource allocation, and Infomax independent component analysis.
 
-- [Barlow redundancy reduction and factorial sensory codes](barlow-redundancy-reduction-and-factorial-code.md)
+- [Total correlation (Barlow redundancy) of a neural population response](barlow-redundancy-reduction-and-factorial-code.md)
 - [Cdf](cdf.md)
 - [Push Density](push-density.md)
 - [Diff Entropy Ext](diff-entropy-ext.md)
