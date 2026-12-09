@@ -12,7 +12,9 @@ For stochastic policies $\pi$ (target) and $\mu$ (behaviour), the trace is admis
 
 $$\mu(b \mid x_s)\, c_s(b, h_s) \le \pi(b \mid x_s) \quad \text{for every } s \ge 1, \text{ every } h_s \in H_s \text{ with last state } x_s, \text{ and every } b \in A .$$
 
-Where $\mu(b \mid x_s) > 0$ this is the source's condition $0 \le c_s \le \pi(b \mid x_s)/\mu(b \mid x_s)$; where $\mu(b \mid x_s) = 0$ it imposes nothing, and the value $c_s(b, h_s)$ there never enters an expectation under the behaviour policy, which draws such an action at a time $s \ge 1$ with probability zero.
+## Remarks
+
+See [Admissibility as a bound by the ratio of the policies](../is-admissible-iff.md), [A history-dependent policy never takes an action of probability zero](../law-apply-eq-zero-of-action-law-eq-zero.md) and [The values of a trace at actions of behaviour probability zero do not matter](../sum-law-mul-trace-prod-congr.md).
 
 ## Depends on
 
