@@ -33,7 +33,7 @@ $$
 
 where $r_{jk}\ge0$, $r_{jj}=0$, $\sum_k r_{jk}\le F_jH(j)$, $r_{jk}=0$ whenever $q_{jk}=0$, and every coordinate of $\Psi(H,r)$ is positive. Zero summands use the continuous convention $0\log0=0$. At $m=0$, set $C_0(H,G)=\mathrm{KL}(G\|\Phi(H))$. A histogram $H$ represents the probability measure $\sum_j H(j)\delta_j$ in the Kullback–Leibler divergence.
 
-For $0<m\le10^{-6}$, $C_m(H,G)\ge0$, vanishing only at $G=f(H)$. The one-step conditional probability of a closed radius-$1/N$ tube from $H$ to $G$ is log-equivalent to $e^{-NC_m(H,G)}$ along admissible population sizes.
+For $0<m\le10^{-6}$, $C_m(H,G)\ge0$, vanishing exactly at $G=f(H)$. The one-step conditional probability of a closed radius-$1/N$ tube from $H$ to $G$ is log-equivalent to $e^{-NC_m(H,G)}$ along admissible population sizes.
 
 For every $a>0$, there is $\delta>0$ such that $C_m(H,G)$ is jointly smooth in $(m,H,G)$ on $0\le m<\delta$ and interior histograms whose coordinates all exceed $a$. For each fixed pair of interior histograms, as $m\to0+$,
 

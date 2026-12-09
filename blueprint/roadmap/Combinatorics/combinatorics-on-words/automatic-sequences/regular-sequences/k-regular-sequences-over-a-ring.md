@@ -31,5 +31,5 @@ Over a field, the equivalence with linear representations goes as follows. If th
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, "Decidability and $k$-regular sequences", *Theoretical Computer Science* 907:34–44, 2022, doi:[10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); read in arXiv:2005.09507v3, whose numbering is used here: Section 1 (the $k$-kernel and the definition of $k$-regular sequences by a finitely generated module) and Section 1.4 (linear representations, citing Theorem 2.2 of Allouche and Shallit).
+- Daniel Krenn and Jeffrey Shallit, "Decidability and $k$-regular sequences", *Theoretical Computer Science* 907:34–44, 2022, doi:[10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); read in arXiv:2005.09507v2, whose numbering is used here: Section 1 (the $k$-kernel and the definition of $k$-regular sequences by a finitely generated module) and Section 1.4 (linear representations, citing Theorem 2.2 of Allouche and Shallit).
 - Jean-Paul Allouche and Jeffrey Shallit, "The ring of $k$-regular sequences", *Theoretical Computer Science* 98(2):163–197, 1992, Theorem 2.2 (linear representations), as cited in the source above; not read here.
