@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.ComputerScience.LinearFeedbackShiftRegister
+public import CSLibExt.Crypto.SymmetricKey.LinearFeedbackShiftRegister
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
@@ -19,8 +19,8 @@ These tests exercise `Cslib.Crypto.LFSR.step`, `Cslib.Crypto.LFSR.output` and
 `[true, false, true]`. They check copying, feedback, XOR cancellation and several clocks,
 derive the two-tap recurrence, and check empty taps with the same nonzero seed.
 
-The fixtures `MathlibExtTest.ComputerScience.LinearFeedbackShiftRegister.taps` and
-`MathlibExtTest.ComputerScience.LinearFeedbackShiftRegister.seed` specify this register.
+The fixtures `CSLibExtTest.Crypto.SymmetricKey.LinearFeedbackShiftRegisterTests.taps` and
+`CSLibExtTest.Crypto.SymmetricKey.LinearFeedbackShiftRegisterTests.seed` specify this register.
 
 ## Main results
 
@@ -34,7 +34,7 @@ IEEE Transactions on Information Theory 15(1), 1969.
 
 public section
 
-namespace MathlibExtTest.ComputerScience.LinearFeedbackShiftRegister
+namespace CSLibExtTest.Crypto.SymmetricKey.LinearFeedbackShiftRegisterTests
 
 open Cslib.Crypto.LFSR
 
@@ -69,6 +69,6 @@ example (i : ℕ) : output 3 (by decide) ∅ seed (i + 3) = false := by
   simpa only [Finset.sum_empty, Bool.zero_eq_false] using
     output_recurrence 3 (by decide) ∅ seed i
 
-end MathlibExtTest.ComputerScience.LinearFeedbackShiftRegister
+end CSLibExtTest.Crypto.SymmetricKey.LinearFeedbackShiftRegisterTests
 
 end

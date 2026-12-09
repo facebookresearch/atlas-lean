@@ -12,7 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Ring.BooleanRing
 public import Mathlib.Logic.Function.Iterate
-public import MathlibExt.ComputerScience.LinearFeedbackShiftRegister
+public import CSLibExt.Crypto.SymmetricKey.LinearFeedbackShiftRegister
 
 @[expose] public section
 
