@@ -1,3 +1,4 @@
-# Sm DProj
+# Differential of the unit tangent bundle projection
 
-Differential `dπ : T SM → TM` of the projection `π : SM → M`.
+The differential
+$d\pi : T\,SM \to TM$ of the projection $\pi : SM \to M$.
