@@ -3480,8 +3480,14 @@ def guard_path_component_moves(identities: dict[Path, SourceIdentity],
 
 
 @contextmanager
-def guard_ancestor_moves(identities: dict[Path, SourceIdentity]) -> Iterator[set[Path]]:
-    """Watch ancestor nodes without treating unrelated child writes as changes."""
+def guard_ancestor_moves(identities: dict[Path, SourceIdentity],
+                         relaxable: Iterable[Path] = ()) -> Iterator[set[Path]]:
+    """Watch ancestor nodes without treating unrelated child writes as changes.
+
+    Once its watch is armed, a directory in `relaxable` is compared by node (device, inode and
+    mode) alone: the watch reports its later moves and changes, and the node check catches a
+    replacement before then, so an unrelated write in it is no change. Every other path, and every
+    directory whose watch could not be armed, keeps its strict stamps."""
     if not hasattr(select, "kqueue"):
         yield set()
         return
@@ -3525,8 +3531,12 @@ def guard_ancestor_moves(identities: dict[Path, SourceIdentity]) -> Iterator[set
             watched.add(path)
         if queue is not None and changes:
             queue.control(changes, 0, 0)
+        relaxed = watched & set(relaxable)
         for path, expected in identities.items():
-            if path_component_identity(path, strict=True) != expected:
+            identity = path_component_identity(path, strict=True)
+            if path in relaxed:
+                identity, expected = identity[:2] + identity[5:], expected[:2] + expected[5:]
+            if identity != expected:
                 raise ValueError(f"Snapshot collection input path identity changed: {path}")
         yield watched
         while descriptors:
@@ -3593,7 +3603,7 @@ def guarded_inventory_components(paths: set[Path], mutable_roots: Iterable[Path]
         for path in tuple(lexical_components):
             lexical_components.update(path.parents)
         lexical = {path: path_component_identity(path) for path in lexical_components}
-        with guard_ancestor_moves(lexical) as lexical_watched:
+        with guard_ancestor_moves(lexical, relaxable=lexical_components - lexical_inputs) as lexical_watched:
             lexical_relaxed = lexical_watched - lexical_inputs
             lexical_guarded = {
                 path: path_component_identity(path, mutable=path in lexical_relaxed)
@@ -3619,7 +3629,7 @@ def guarded_inventory_components(paths: set[Path], mutable_roots: Iterable[Path]
                          any(resolved.get(path, path).is_relative_to(root) for root in mutable)}
             ancestors = {path: path_component_identity(path)
                          for path in components - inputs | node_only}
-            with guard_ancestor_moves(ancestors) as watched:
+            with guard_ancestor_moves(ancestors, relaxable=components - inputs) as watched:
                 relaxed = (lexical_watched | watched) & (components - inputs | node_only)
                 for path in node_only & lexical_watched:
                     lexical_relaxed.add(path)
