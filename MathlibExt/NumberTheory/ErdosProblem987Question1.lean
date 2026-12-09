@@ -25,8 +25,9 @@ The frequency limsup is infinite for every sequence in `(0, 1)`. The proof combi
 compactness of finite blocks with simultaneous Dirichlet approximation.
 
 Source: J. Clunie, On a problem of Erdos, J. London Math. Soc. 42 (1967) 133-136,
-https://doi.org/10.1112/jlms/s1-42.1.133; Erdos Problems #987,
-https://www.erdosproblems.com/987; formal-conjectures erdos_987.parts.i,
+https://doi.org/10.1112/jlms/s1-42.1.133: per Erdős Problems 987,
+https://www.erdosproblems.com/987 (read 9 December 2026), Clunie proved that
+`Aseq x k ≫ k^{1/2}` for infinitely many `k`; formal-conjectures erdos_987.parts.i,
 https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/987.lean.
 Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `EP-987`),
 CC BY 4.0.
@@ -128,14 +129,14 @@ private lemma block_bound (x : ℕ → ℝ) (hx : ∀ j, 0 < x j ∧ x j < 1)
     exact (norm_sub_le _ _).trans (by linarith)
   exact le_of_tendsto hlim (hφ.tendsto_atTop.eventually hb)
 
-/-- **Erdős Problem 987, question 1.** For every sequence `x : ℕ → ℝ` with `0 < x j < 1` for all
-`j`, `limsup (k → ∞) Aseq x k = ⊤` in `EReal`, where `Aseq x k` is the limsup over `n` of
-`‖∑ j < n, exp (2π i k x j)‖`. The proof combines `block_bound`, compactness of the length-`m`
-blocks of `x`, with `finite_alignment`, simultaneous Dirichlet approximation.
+/-- **Erdős Problem 987, question 1.** For every sequence $(x_j)_{j\ge 0}$ of real numbers with
+$0 < x_j < 1$, writing $A_k = \limsup_{n\to\infty} \left|\sum_{j<n} e^{2\pi i k x_j}\right|$ (with
+values in $[0, \infty]$), one has $\limsup_{k\to\infty} A_k = \infty$.
 
 Source: J. Clunie, On a problem of Erdos, J. London Math. Soc. 42 (1967) 133-136,
-https://doi.org/10.1112/jlms/s1-42.1.133; Erdos Problems #987,
-https://www.erdosproblems.com/987. -/
+https://doi.org/10.1112/jlms/s1-42.1.133: per Erdős Problems 987,
+https://www.erdosproblems.com/987 (read 9 December 2026), Clunie proved that
+$A_k \gg k^{1/2}$ for infinitely many $k$. -/
 public theorem conjecture_holds : conjecture
     := by
   intro x hx
