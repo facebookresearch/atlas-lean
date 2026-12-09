@@ -12,7 +12,7 @@ where the sum is zero if nobody arrives during the first service. The count need
 
 ## Proof idea
 
-Label the arrivals during the first service in order. After the first customer leaves, serve the first labeled customer and all arrivals generated during that family's services before turning to the next label. This work-conserving order leaves the end of the original busy period unchanged. At each switch, the next family starts with one customer, fresh service requirements and fresh Poisson increments. Its service interval thus has the law of a one-customer busy period, independently of the earlier families.
+Label the arrivals during the first service in order. After the first customer leaves, serve the first labeled customer and all arrivals generated during that family's services before turning to the next label. This work-conserving order leaves the end of the original busy period unchanged. The switch to the next family occurs at a random time. The proof uses Poisson regeneration there, together with the independence of the unused service requirements, to give the next family's duration the law of a one-customer busy period independently of the earlier families.
 
 ## Depends on
 
@@ -22,6 +22,10 @@ Label the arrivals during the first service in order. After the first customer l
 ## Proof depends on
 
 - [The workload does not depend on the service order](../the-workload-does-not-depend-on-the-service-order.md)
+
+## Expansion
+
+The missing prerequisite is the strong Markov property for the Poisson arrival process $N$ at service and family completions. Let $\mathcal F_t$ be the arrival history through $t$, enlarged by the independent sequence of service requirements. For an almost surely finite stopping time $T$ of this filtration, show that $(N(T+u)-N(T))_{u\ge 0}$ is independent of $\mathcal F_T$ and has the law of a rate-$\lambda$ Poisson process. Apply this at the end of the first service and then at each family completion.
 
 ## Sources
 
