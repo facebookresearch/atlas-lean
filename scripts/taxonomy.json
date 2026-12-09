@@ -2276,6 +2276,7 @@
   "WantedExt/Economics/ProductionNetworkDegreeBoundsWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/ProfessionalManagerWanted": {"to": "Economics/corporate-finance", "title": "Family firms and legal protection"},
   "WantedExt/Economics/StoleZwiebelWageWanted": {"to": "Economics/labor-and-distribution", "title": "Bargained wages with decreasing returns to labor"},
+  "WantedExt/Economics/SuperFrechetCDFWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/Economics/UtilityImprovingConsumptionWanted": {"to": "Economics/labor-and-distribution", "title": "Persistent inequality with missing credit markets"},
   "WantedExt/Economics/SignalStrengtheningWanted": {"to": "Economics/information-economics-and-contracts", "title": "Comparisons of signals"},
   "WantedExt/GameTheory/AlphaMaximinShareWanted": {"to": "GameTheory/social-choice", "title": "Fair division frontiers"},

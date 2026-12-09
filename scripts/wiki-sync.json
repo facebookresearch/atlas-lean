@@ -171839,6 +171839,7 @@
 "ProbabilityTheory.summable_tail_prob_of_ae_tendsto": "dbe4507eaf440058",
 "ProbabilityTheory.supDeviation": "570ec1f7c03346fc",
 "ProbabilityTheory.superFrechetClass": "1d1d109a35a1e7a0",
+"ProbabilityTheory.superFrechetClass_cdf": "7e1dae7f447c6bf5",
 "ProbabilityTheory.survivalMGF": "44c20a71e4d0e689",
 "ProbabilityTheory.survivalMGF_eq": "acdf98480b3bdc74",
 "ProbabilityTheory.survivalMGF_zero": "8a5c836427d0775c",
