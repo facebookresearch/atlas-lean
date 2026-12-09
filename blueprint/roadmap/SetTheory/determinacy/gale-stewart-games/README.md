@@ -21,6 +21,6 @@ Two players alternately choose moves `x 0, x 1, x 2, …` from a set `A`, each s
 
 - [Non-determined games](../non-determined-games/README.md): with the axiom of choice, the Gale–Stewart theorem cannot be extended to all payoff sets.
 - [Borel and analytic determinacy](../borel-and-analytic-determinacy/README.md): Martin's extensions of the theorem to Borel and, under a measurable cardinal, analytic payoff sets.
-- [Banach–Mazur game](../../../Topology/descriptive-set-theory/banach-mazur-game/README.md): a topological game on the reals, whose determinacy is tied to the property of Baire.
+- [Banach–Mazur game](../../descriptive-set-theory/banach-mazur-game/README.md): a topological game on the reals, whose determinacy is tied to the property of Baire.
 - [Zermelo determinacy of finite two-person win-lose games](../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/perfect-information-refinements/zermelo-determinacy-of-finite-two-person-win-lose-games.md): the finite case, games of perfect information on a finite tree, where recursion on the tree gives the winner.
 - [Parity games](../../../TheoryOfComputation/omega-automata-and-games/parity-games/README.md): infinite games on finite graphs with a parity winning condition, which are positionally determined.
