@@ -37018,6 +37018,8 @@
 "Cslib.Complexity.PCP.FGLSSView": "33416e9513e38227",
 "Cslib.Complexity.PCP.FGLSSView.eq_of_coins_eq_of_answers_eq": "7d5374509d668af6",
 "Cslib.Complexity.PCP.TwoProverGame": "7263ee0c75ae8004",
+"Cslib.Complexity.PCP.TwoProverGame.anchorCoin": "a0699db9dd308b53",
+"Cslib.Complexity.PCP.TwoProverGame.anchoredGame": "7c70e9e5b0dbfac1",
 "Cslib.Complexity.PCP.TwoProverGame.isGreatest_shared_randomness": "a3a3e2d2fb633cf3",
 "Cslib.Complexity.PCP.TwoProverGame.isGreatest_successProb": "4795a7aaf4cc0473",
 "Cslib.Complexity.PCP.TwoProverGame.isGreatest_successProb_and_shared_randomness": "f65f789dbb04c76e",
