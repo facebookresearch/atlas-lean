@@ -1,6 +1,6 @@
 # Infinite oriented matroids and tracts
 
-Finitary and non-finitary infinite oriented matroids, infinite signed-circuit and covector axioms, orthogonality and duality obstructions in infinite rank, Dress–Wenzel fuzzy rings, and Baker–Bowler matroids over hyperfields and tracts unifying finite and infinite oriented matroids through the sign hyperfield $\mathbb{S}$.
+Finitary and non-finitary infinite oriented matroids, infinite signed-circuit and covector axioms, orthogonality and duality obstructions in infinite rank, Dress–Wenzel fuzzy rings, and Baker–Bowler matroids over hyperfields and tracts, which recover finite oriented matroids as matroids over the sign hyperfield $\mathbb{S}$.
 
 - [Finitary infinite oriented matroids](finitary-infinite-oriented-matroids.md)
 - [Infinite oriented matroids via orthogonal dual pairs](infinite-signed-circuit-and-covector-axioms.md)

@@ -34,4 +34,3 @@ Each pivot swaps a single basic and nonbasic element in $\tilde{E}$ with nonzero
 - Robert G. Bland, "A combinatorial abstraction of linear programming", *Journal of Combinatorial Theory, Series B* 23(1) (1977), 33–57, Theorem 4.1, <https://doi.org/10.1016/0095-8956(77)90055-7>.
 - Tamás Terlaky, "A finite crisscross method for oriented matroids", *Journal of Combinatorial Theory, Series B* 42(3) (1987), 319–327, Theorem 1, <https://doi.org/10.1016/0095-8956(87)90049-9>.
 - Anders Björner, Michel Las Vergnas, Bernd Sturmfels, Neil White, and Günter M. Ziegler, *Oriented Matroids*, 2nd ed., Encyclopedia of Mathematics and Its Applications 46, Cambridge University Press, 1999, §10.2, Theorem 10.2.1, <https://doi.org/10.1017/CBO9780511586507>.
-- Komei Fukuda and Tamás Terlaky, "Linear complementarity and oriented matroids", *Journal of the Operations Research Society of Japan* 35(1) (1992), 45–61, <https://doi.org/10.15807/jorsj.35.45>.

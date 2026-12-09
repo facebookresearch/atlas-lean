@@ -15,7 +15,7 @@ $$
 
 for finite $F \subseteq E$ is a finite oriented matroid (to which [weak–strong elimination equivalence](../oriented-matroid-axioms-and-duality/strong-and-weak-signed-circuit-elimination.md) applies on finite subsets), and the support family $\{\underline{X} : X \in \mathcal{C}\}$ defines a finitary underlying [matroid](../representability-of-matroids/matroids-given-by-rank-functions.md) $\underline{M}$ on $E$ (where a subset $I \subseteq E$ is independent precisely when every finite subset of $I$ is independent).
 
-For example, every family of vectors $(v_e)_{e \in E}$ in a real vector space (of finite or infinite dimension) determines a finitary oriented matroid whose signed circuits are the sign vectors of support-minimal finite linear dependences $\sum_{e \in S} \lambda_e v_e = 0$. Dually, an infinite oriented matroid whose cocircuits all have finite support is called **cofinitary**; for instance, the dual of the finitary rank-1 uniform oriented matroid on $\mathbb{N}$ (realized by $v_n = +1 \in \mathbb{R}^1$) has finite cocircuits of size $2$ and a single opposite pair of infinite circuits supported on all of $\mathbb{N}$.
+For example, every family of vectors $(v_e)_{e \in E}$ in a real vector space (of finite or infinite dimension) determines a finitary oriented matroid whose signed circuits are the sign vectors of support-minimal finite linear dependences $\sum_{e \in S} \lambda_e v_e = 0$. Dually, an infinite oriented matroid whose cocircuits all have finite support is called **cofinitary**.
 
 ## Depends on
 
