@@ -31,7 +31,7 @@ $$\frac{K_n-\theta\log n}{\sqrt{\theta\log n}}
 
 ## Background
 
-- [Exact number-of-alleles law](../../../detecting-selection/ewens-watterson-test/num-alleles-prob-eq.md)
+- [Exact number-of-alleles law](../../../detecting-selection/neutrality-and-sfs-tests/ewens-watterson-test/num-alleles-prob-eq.md)
 
 ## Expansion
 

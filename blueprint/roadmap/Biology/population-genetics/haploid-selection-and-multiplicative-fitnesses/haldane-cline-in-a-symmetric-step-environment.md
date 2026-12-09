@@ -104,7 +104,7 @@ The following are derived here, not stated in the sources.
 ## Related topics
 
 - [Single-locus cline with dominance in a step environment](../selection-migration-and-transmission/migration-and-selection/two-locus-clines-in-a-step-environment/single-locus-cline-with-dominance-in-a-step-environment.md)
-- [Logistic trajectory of a selective sweep](../../detecting-selection/selective-sweeps/sweep-traj.md)
+- [Logistic trajectory of a selective sweep](../../detecting-selection/selective-sweeps-and-haplotype-scans/selective-sweeps/sweep-traj.md)
 
 ## Sources
 

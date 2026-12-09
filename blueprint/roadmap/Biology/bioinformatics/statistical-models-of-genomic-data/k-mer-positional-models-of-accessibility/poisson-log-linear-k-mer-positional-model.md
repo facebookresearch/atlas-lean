@@ -18,7 +18,7 @@ Each $k$-mer thus carries a learned spatial profile of effects on accessibility 
 
 ## Proof depends on
 
-- [Derivative of the Poisson log-likelihood](../../../detecting-selection/distribution-of-fitness-effects/has-fderiv-at-poisson-log-lik.md)
+- [Derivative of the Poisson log-likelihood](../../../detecting-selection/fitness-effects-and-selection-coefficients/distribution-of-fitness-effects/has-fderiv-at-poisson-log-lik.md)
 
 ## Remarks
 
