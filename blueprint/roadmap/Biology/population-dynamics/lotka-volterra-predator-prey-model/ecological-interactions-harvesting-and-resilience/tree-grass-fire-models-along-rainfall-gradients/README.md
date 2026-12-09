@@ -1,6 +1,12 @@
 # Tree–grass fire models along rainfall gradients
 
-- [Savanna equilibria and limit cycles under tree–grass facilitation](savanna-equilibria-and-limit-cycles-under-tree-grass-facilitation.md)
+- [Bounds on the number of savanna equilibria](bounds-on-the-number-of-savanna-equilibria.md)
+- [Multistability of savanna equilibria](multistability-of-savanna-equilibria.md)
+- [Tree–grass Poincaré–Bendixson alternative](tree-grass-poincar-bendixson-alternative.md)
+- [Savanna Hopf bifurcation in fire frequency](savanna-hopf-bifurcation-in-fire-frequency.md)
+- [At most one savanna equilibrium without fire](at-most-one-savanna-equilibrium-without-fire.md)
+- [No bistability in the fire-free tree–grass model](no-bistability-in-the-fire-free-tree-grass-model.md)
+- [No cycles in the fire-free tree–grass model](no-cycles-in-the-fire-free-tree-grass-model.md)
 - [State](state-2.md)
 - [Params](params.md)
 - [Is Physical](is-physical.md)

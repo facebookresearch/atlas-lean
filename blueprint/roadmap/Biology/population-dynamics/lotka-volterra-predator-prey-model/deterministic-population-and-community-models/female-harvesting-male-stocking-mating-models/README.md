@@ -1,3 +1,6 @@
 # Female-harvesting male-stocking mating models
 
-- [Weak Allee effect is necessary for Turing patterns in female harvesting–male stocking](weak-allee-effect-is-necessary-for-turing-patterns-in-female-harvesting-male-stocking.md)
+- [Turing instability conditions in FHMS models](turing-instability-conditions-in-fhms-models.md)
+- [Necessary sign condition for Turing instability](necessary-sign-condition-for-turing-instability.md)
+- [Turing instability absent in FHMS without Allee](turing-instability-absent-in-fhms-without-allee.md)
+- [Turing instability in FHMS with weak Allee](turing-instability-in-fhms-with-weak-allee.md)
