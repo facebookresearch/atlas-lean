@@ -1,13 +1,12 @@
 # Strong law for a compensated Poisson integral
 
-Let $N$ be a Poisson counting process of rate $\lambda>0$, adapted to a filtration $(\mathcal F_t)$ such that the increments after $t$ are independent of $\mathcal F_t$. For each real predictable process $H$ with a deterministic bound $|H_s|\le C$, its compensated integral satisfies
+Let $N$ be a Poisson counting process of rate $\lambda>0$ with arrival times $T_1,T_2,\ldots$. Assume $N$ is adapted to a filtration $(\mathcal F_t)$ and the increments after $t$ are independent of $\mathcal F_t$. For each real predictable process $H$ with a deterministic bound $|H_s|\le C$, define
 
 $$
-\frac{M_t}{t}=\frac{1}{t}\int_{(0,t]}H_s\,d(N_s-\lambda s)\longrightarrow 0
-\qquad\text{almost surely as }t\to\infty.
+M_t=\sum_{k=1}^{N_t}H_{T_k}-\lambda\int_0^t H_s\,ds.
 $$
 
-This is a limit over all real times. In particular, it holds along the arrival times $T_n$, which tend to infinity almost surely.
+Then $M_t/t\to0$ almost surely as $t\to\infty$ through real times. In particular, $M_{T_n}/T_n\to0$ almost surely, since $T_n\to\infty$ almost surely.
 
 ## Depends on
 
@@ -22,7 +21,7 @@ This is a limit over all real times. In particular, it holds along the arrival t
 
 ## Proof sketch
 
-The isometry gives $\mathbb E[M_t^2]\le\lambda C^2t$. Apply Doob's inequality on nested finite dyadic grids of $[0,2^{m+1}]$, including both endpoints. By right-continuity the grid maxima increase to the supremum over the interval. Thus for every $\varepsilon>0$,
+The sum minus the time integral is the compensated Poisson integral $M_t=\int_{(0,t]}H_s\,d(N_s-\lambda s)$. It is a càdlàg martingale, and the isometry gives $\mathbb E[M_t^2]\le\lambda C^2t$. Apply Doob's inequality on nested finite dyadic grids of $[0,2^{m+1}]$, including both endpoints. By right-continuity the grid maxima increase to the supremum over the interval. Thus for every $\varepsilon>0$,
 
 $$
 \mathbb P\!\left(\sup_{0\le s\le 2^{m+1}}|M_s|>\varepsilon 2^m\right)
