@@ -1,6 +1,6 @@
-# Ring Theory
+# Rings
 
-Ring theory studies addition and multiplication through ideals, modules, localization, dimension, and homological structure.
+Rings here are associative, with or without commutative multiplication. Ideals, modules, localization, dimension, and homological methods describe their structure.
 
 [Ramification theory](ramification/README.md), the largest field with about a quarter of the subject's articles,
 follows primes through finite extensions of Dedekind domains and discrete valuation rings: a prime is unramified
@@ -15,6 +15,18 @@ Hahn series, and the subject also has Hilbert's syzygy theorem, the Quillen–Su
 
 For a first graduate course with examples and exercises, follow the
 [core commutative algebra reading route](ideals-and-constructions/core-commutative-algebra-reading-route.md).
+
+## Mathematical overview
+
+**Commutative Algebra.** Start with [commutative rings](commutative-rings/README.md), [ideals and localization](ideals-and-constructions/README.md), and the [graduate reading route](ideals-and-constructions/core-commutative-algebra-reading-route.md).
+
+**Noncommutative Rings.** For examples of results about rings without assuming commutativity, see [Jacobson’s commutativity theorem](../Algebra/associative-algebras/jacobson-s-commutativity-theorem/README.md) and [Köthe’s conjecture](../Algebra/associative-algebras/k-the-s-conjecture/README.md).
+
+**Modules.** Begin with [modules over general rings](../Algebra/modules/README.md), then [modules over commutative rings](modules/README.md) for flatness, support and related tools specific to commutative algebra. Resolutions and derived functors also have a route in [Homological Algebra](../HomologicalAlgebra/README.md).
+
+**Associative Algebras.** When the scalar structure matters, see the [algebra structures route](../Algebra/associative-algebras/README.md), for example [Skolem–Noether](../Algebra/associative-algebras/skolem-noether.md). [Lie algebras](../Algebra/nonassociative-algebras/README.md) are a separate subject: their bracket is not required to be associative.
+
+## Contents
 
 - [Dedekind domains and ideal theory](dedekind-domains/README.md)
 - [Ramification theory](ramification/README.md)

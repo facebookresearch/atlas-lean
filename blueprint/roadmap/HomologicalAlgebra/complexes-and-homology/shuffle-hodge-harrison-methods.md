@@ -39,7 +39,7 @@ actual projections and inclusions, not just an abstract direct-sum isomorphism
 of homology groups. Identify which operators preserve a weight and which change
 it. The weight behavior of B must follow from its explicit chain formula.
 
-The [polynomial cyclic Hodge filtration](../../../Algebra/not-yet-classified/dgcyclic-hodge-models/README.md)
+The [polynomial cyclic Hodge filtration](../../Algebra/not-yet-classified/dgcyclic-hodge-models/README.md)
 is a concrete point of comparison. Its polynomial steps and coefficient maps
 should be related to the general weight construction through explicit maps,
 with each comparison retaining its own algebraic hypotheses.
@@ -92,16 +92,16 @@ smoothness, flatness, and rational conditions of each form of the result.
 
 ## Depends on
 
-- [The derived category](../homotopy-and-derived-categories/derived-category.md)
+- [The derived category](../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
 - [The coefficient Hochschild chain complex](the-canonical-coefficient-hochschild-bar/chain-complex.md)
 - [Mixed and cyclic totalization methods](mixed-complexes/cyclic-totalization-methods.md)
-- [Cotangent and deformation methods](../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/cotangent-and-deformation-methods.md)
+- [Cotangent and deformation methods](../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/cotangent-and-deformation-methods.md)
 
 ## Proof depends on
 
 - [Tensor product of complexes](tensor-product-chain-complexes.md)
-- [Polynomial cyclic Hodge filtration](../../../Algebra/not-yet-classified/dgcyclic-hodge-models/hodge-filtration-model.md)
-- [The exterior presentation of differential forms](../../../RingTheory/algebras-and-differentials/exterior-presentations-of-the-de-rham-differenti/exterior-presentation.md)
+- [Polynomial cyclic Hodge filtration](../../Algebra/not-yet-classified/dgcyclic-hodge-models/hodge-filtration-model.md)
+- [The exterior presentation of differential forms](../../RingTheory/algebras-and-differentials/exterior-presentations-of-the-de-rham-differenti/exterior-presentation.md)
 
 ## Sources
 

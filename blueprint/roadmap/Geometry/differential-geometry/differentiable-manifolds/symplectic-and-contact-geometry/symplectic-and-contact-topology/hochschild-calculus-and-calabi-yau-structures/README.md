@@ -2,7 +2,7 @@
 
 Hochschild cochain and chain complexes of $A_\infty$-categories, the Gerstenhaber algebra on $HH^*(\mathcal A)$, non-commutative calculus on $(HH^*(\mathcal A), HH_*(\mathcal A))$, Morita invariance, homological smoothness and properness, cyclic and weak proper Calabi–Yau pairings, smooth Calabi–Yau structures and Van den Bergh duality, the Mukai pairing, cyclic strictification, and $A_\infty$-deformation theory.
 
-Builds on [Calabi–Yau structures and cyclic homology of dg categories](../../../../../../AlgebraicGeometry/derived-algebraic-geometry/calabi-yau-structures-and-cyclic-homology-of-dg/README.md) and [Complexes and homology](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/README.md).
+Builds on [Calabi–Yau structures and cyclic homology of dg categories](../../../../../../AlgebraicGeometry/derived-algebraic-geometry/calabi-yau-structures-and-cyclic-homology-of-dg/README.md) and [Complexes and homology](../../../../../../HomologicalAlgebra/complexes-and-homology/README.md).
 
 - [Hochschild cochain complex of an $A_\infty$-category](hochschild-cochain-complex-of-an-a-infinity-category.md)
 - [Hochschild chain complex and cyclic bar model of an $A_\infty$-category](hochschild-chain-complex-of-an-a-infinity-category.md)

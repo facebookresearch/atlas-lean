@@ -7,12 +7,12 @@ it states no result of its own and counts toward no total.
 
 ## Before you start
 
-- The [sites and sheaves guide](../../sites-and-sheaves/curriculum/README.md), steps 1–7,
+- The [sites and sheaves guide](../../../CategoryTheory/sites-and-sheaves/curriculum/README.md), steps 1–7,
   especially the coherent topology and dense subsites.
 - Compact Hausdorff spaces, profinite sets and Stone duality
   ([general topology](../../../Topology/general-topology/README.md)).
-- [Abelian categories](../../additive-and-abelian-categories/README.md) and the
-  [homological algebra guide](../../homological-algebra/curriculum/README.md), steps 1–4.
+- [Abelian categories](../../../CategoryTheory/additive-and-abelian-categories/README.md) and the
+  [homological algebra guide](../../../CategoryTheory/homological-algebra/curriculum/README.md), steps 1–4.
 
 ## Hypotheses and conventions
 

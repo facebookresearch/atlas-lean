@@ -20,7 +20,7 @@ with the model-preservation, coefficient and indexing hypotheses stated explicit
 
 - [The derived category](../homological-algebra/homotopy-and-derived-categories/derived-category.md)
 - [Grothendieck topologies](grothendieck-topology.md)
-- [Cochain complexes](../homological-algebra/complexes-and-homology/cochain-complex.md)
+- [Cochain complexes](../../HomologicalAlgebra/complexes-and-homology/cochain-complex.md)
 - [Unbounded resolution methods](../homological-algebra/homotopy-and-derived-categories/unbounded-resolution-methods.md)
 - [Coherent derived comparisons](../homological-algebra/homotopy-and-derived-categories/coherent-derived-comparisons.md)
 

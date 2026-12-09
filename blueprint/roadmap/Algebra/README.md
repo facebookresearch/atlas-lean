@@ -1,4 +1,4 @@
-# Algebra
+# General Algebra
 
 Algebra studies structures defined by operations and the laws, morphisms, and symmetries that organize them.
 
@@ -13,6 +13,12 @@ $n\mathfrak{a}$ for $n \le N$. [Orthogonal polynomials](orthogonal-polynomials/R
 [Ado's theorem](nonassociative-algebras/ado-s-theorem/README.md) and, in characteristic zero, the Levi decomposition,
 and [associative algebras](associative-algebras/README.md) include Frobenius's classification of the
 finite-dimensional real division algebras and Jacobson's commutativity theorem.
+
+For the study of associative rings, start with [Rings](../RingTheory/README.md). That guide also links to modules and to algebras over a fixed scalar ring.
+
+For chain complexes, homology and derived functors, see [Homological algebra](../HomologicalAlgebra/README.md).
+
+For condensed abelian groups and modules, see [Condensed mathematics](../CondensedMathematics/README.md).
 
 - [Associative rings and algebras](associative-algebras/README.md)
 - [Direct sums and graded structures](graded-structures/README.md)

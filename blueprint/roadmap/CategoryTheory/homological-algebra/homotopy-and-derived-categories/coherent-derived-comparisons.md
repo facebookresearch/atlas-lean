@@ -25,8 +25,8 @@ provide their own starting points. The unbounded extension also uses
 
 ## Proof depends on
 
-- [Homology comparison of totalized model isomorphisms](../complexes-and-homology/transporting-bicomplex-models-through-totalizati/homology-nat-iso-of-nat-iso.md)
-- [The homology-preserving functor comparison](../complexes-and-homology/functors-preserving-homology/map-homological-complex-homology-iso.md)
+- [Homology comparison of totalized model isomorphisms](../../../HomologicalAlgebra/complexes-and-homology/transporting-bicomplex-models-through-totalizati/homology-nat-iso-of-nat-iso.md)
+- [The homology-preserving functor comparison](../../../HomologicalAlgebra/complexes-and-homology/functors-preserving-homology/map-homological-complex-homology-iso.md)
 
 ## Sources
 

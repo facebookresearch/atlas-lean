@@ -108,13 +108,13 @@ route; completed or unbounded variants require their own convergence conditions.
 ## Depends on
 
 - [The derived category](../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
-- [Tensor product of complexes](../../CategoryTheory/homological-algebra/complexes-and-homology/tensor-product-chain-complexes.md)
-- [The comparison with derived Ext](../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-linear-ext-and-derived-category-ext/linear-yoneda-homology-iso-ext.md)
+- [Tensor product of complexes](../../HomologicalAlgebra/complexes-and-homology/tensor-product-chain-complexes.md)
+- [The comparison with derived Ext](../../HomologicalAlgebra/resolutions-and-derived-functors/projective-linear-ext-and-derived-category-ext/linear-yoneda-homology-iso-ext.md)
 - [Universal enveloping algebras](universal-enveloping-algebra.md)
 
 ## Proof depends on
 
-- [Exact homology sequences](../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md)
+- [Exact homology sequences](../../HomologicalAlgebra/complexes-and-homology/long-exact-homology-sequence.md)
 - [Increasing homological spectral sequence indexing](../../CategoryTheory/homological-algebra/spectral-sequences/core-e-increasing-homological-nat.md)
 
 ## Sources

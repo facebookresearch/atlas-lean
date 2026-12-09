@@ -35,7 +35,7 @@ retains its separate route.
 ## Proof depends on
 
 - [Exact couples](exact-couples.md)
-- [Derived inverse systems for the complete unbounded branch](../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
+- [Derived inverse systems for the complete unbounded branch](../../../HomologicalAlgebra/resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
 - [Milnor sequences for countable complete towers](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md)
 
 ## Sources

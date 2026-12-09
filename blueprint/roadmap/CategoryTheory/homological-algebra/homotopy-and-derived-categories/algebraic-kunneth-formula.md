@@ -16,11 +16,11 @@ A good expansion of this node links each result it uses: Chain complex of module
 
 ## Depends on
 
-- [Tensor product of homological complexes](../complexes-and-homology/tensor-product-chain-complexes.md)
+- [Tensor product of homological complexes](../../../HomologicalAlgebra/complexes-and-homology/tensor-product-chain-complexes.md)
 
 ## Proof depends on
 
-- [Exactness of the six-term segments of the long exact homology sequence](../complexes-and-homology/long-exact-homology-sequence.md)
+- [Exactness of the six-term segments of the long exact homology sequence](../../../HomologicalAlgebra/complexes-and-homology/long-exact-homology-sequence.md)
 
 ## Sources
 

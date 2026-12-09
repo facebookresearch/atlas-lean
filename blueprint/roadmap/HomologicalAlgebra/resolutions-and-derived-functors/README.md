@@ -82,3 +82,5 @@ Projective and injective objects, resolutions and dimensions, left and right der
 - [Enough injectives in diagram categories](enough-injectives-functor-category-of-pr.md)
 - [Enough injectives for inverse sequences](enough-injectives-sequential.md)
 - [Vanishing of higher Tor over a principal ideal domain](is-zero-tor-of-two-le-of-pid.md)
+
+- [Additivity of derived functors](additivity-of-derived-functors/README.md)

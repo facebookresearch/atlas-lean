@@ -29,7 +29,7 @@ products. This distinction becomes essential for unbounded complexes.
    rather than following merely from the existence of a filtration.
 
 The completed branch uses [derived inverse-system comparisons](../../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
-and [filtered convergence](../../spectral-sequences/filtered-convergence-comparisons.md).
+and [filtered convergence](../../../CategoryTheory/homological-algebra/spectral-sequences/filtered-convergence-comparisons.md).
 The ordinary connective SBI comparison keeps its separate finite route.
 
 ### Ordinary cyclic homology and SBI
@@ -100,7 +100,7 @@ and the completed comparison should retain their respective hypotheses.
 
 ## Depends on
 
-- [The derived category](../../homotopy-and-derived-categories/derived-category.md)
+- [The derived category](../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
 - [Mixed complexes](mixed-complex.md)
 - [Connes bicomplex and SBI data](../connes-bicomplexes-and-sbi-data-for-mixed-comple/connes-double-data.md)
 - [The canonical SBI diagram functor](../canonical-sbi-morphisms-of-the-actual-connes-con/connes-sbidiagram-functor.md)
@@ -109,9 +109,9 @@ and the completed comparison should retain their respective hypotheses.
 
 - [Exact homology sequences](../long-exact-homology-sequence.md)
 - [Functorial cyclic comparison](../functorial-comparison-for-cyclic-homology-of-mix/is-iso-hc-map-of-is-iso-homology-map.md)
-- [Exact couples](../../spectral-sequences/exact-couples.md)
+- [Exact couples](../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md)
 - [Derived inverse systems for the completed branch](../../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
-- [Convergence comparison for the completed branch](../../spectral-sequences/filtered-convergence-comparisons.md)
+- [Convergence comparison for the completed branch](../../../CategoryTheory/homological-algebra/spectral-sequences/filtered-convergence-comparisons.md)
 
 ## Sources
 

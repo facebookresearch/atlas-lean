@@ -23,10 +23,10 @@ This node is still to be broken down. A good expansion states and links:
   class, and the isomorphism $P \cong P_{E_P}$ (the construction of the inverse map in the proof of
   Stacks' Lemma 21.4.3, the subsheaf of sections mapping to a given global section), with every
   class in $\operatorname{Ext}^1(R, M)$ the class of an extension
-  ([Ext Class surjective](../../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/short-exact-representatives-of-ext/ext-class-surjective.md));
+  ([Ext Class surjective](../../../../HomologicalAlgebra/resolutions-and-derived-functors/short-exact-representatives-of-ext/ext-class-surjective.md));
 - injectivity: two extensions of $R$ by $M$ with the same class are isomorphic through an
   isomorphism inducing the identities on $M$ and $R$
-  ([Rel of ext Class eq](../../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/classification-of-short-exact-extensions-by-ext/rel-of-ext-class-eq.md)),
+  ([Rel of ext Class eq](../../../../HomologicalAlgebra/resolutions-and-derived-functors/classification-of-short-exact-extensions-by-ext/rel-of-ext-class-eq.md)),
   and such an isomorphism restricts to an isomorphism of the torsors of sections mapping to $1$;
 - the bijection $\operatorname{Ext}^1(R, M) \cong H^1(\mathcal{C}, M)$ of Stacks' Lemma 21.5.1 and
   its compatibility with the class of a torsor.

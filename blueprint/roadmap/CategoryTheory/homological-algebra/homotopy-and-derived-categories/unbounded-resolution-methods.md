@@ -36,12 +36,12 @@ categories, then distinguish which arguments extend to other abelian categories.
 ## Depends on
 
 - [The derived category](derived-category.md)
-- [Cochain complexes](../complexes-and-homology/cochain-complex.md)
+- [Cochain complexes](../../../HomologicalAlgebra/complexes-and-homology/cochain-complex.md)
 
 ## Proof depends on
 
 - [Homotopy equivalence](chain-homotopy-equivalence.md)
-- [The full Hom cochain complex](../complexes-and-homology/hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
+- [The full Hom cochain complex](../../../HomologicalAlgebra/complexes-and-homology/hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
 
 ## Sources
 

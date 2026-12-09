@@ -105,16 +105,16 @@ homology sequence, including maps of ideals and of ambient algebras.
 
 ## Depends on
 
-- [The derived category](../homotopy-and-derived-categories/derived-category.md)
+- [The derived category](../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
 - [Derived balanced tensor and tensor–Hom](derived-balanced-tensor-hom.md)
 - [The coefficient Hochschild chain complex](the-canonical-coefficient-hochschild-bar/chain-complex.md)
 - [Coefficient and algebra maps of the Hochschild complex](coefficient-and-algebra-maps-of-the-actual-hochs/map.md)
 - [Mixed complexes](mixed-complexes/mixed-complex.md)
-- [DG cyclic bar models](../../../Algebra/not-yet-classified/dgcyclic-bar-models/cyclic-bar-model.md)
+- [DG cyclic bar models](../../Algebra/not-yet-classified/dgcyclic-bar-models/cyclic-bar-model.md)
 
 ## Proof depends on
 
-- [Homotopy equivalence](../homotopy-and-derived-categories/chain-homotopy-equivalence.md)
+- [Homotopy equivalence](../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/chain-homotopy-equivalence.md)
 - [Cochain complexes](cochain-complex.md)
 - [Exact homology sequences](long-exact-homology-sequence.md)
 

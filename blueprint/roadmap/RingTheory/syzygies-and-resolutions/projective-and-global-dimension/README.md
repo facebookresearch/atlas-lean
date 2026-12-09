@@ -7,7 +7,7 @@ Auslander–Buchsbaum formula $\operatorname{pd} M + \operatorname{depth} M =
 over a Noetherian local ring $R$, and Serre's theorem that a Noetherian local ring is regular exactly
 when its global dimension is finite. The Koszul complex of a regular sequence, a projective
 resolution of the quotient, is in
-[Projective resolutions from weakly regular Koszul complexes](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/projective-resolutions-from-weakly-regular-koszu/README.md).
+[Projective resolutions from weakly regular Koszul complexes](../../../HomologicalAlgebra/resolutions-and-derived-functors/projective-resolutions-from-weakly-regular-koszu/README.md).
 
 - [Projective dimension of an object](projective-dimension.md)
 - [Injective dimension of an object](injective-dimension.md)

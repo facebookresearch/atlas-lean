@@ -16,14 +16,14 @@ $$
 
 ## Depends on
 
-- [Cochain complexes](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/cochain-complex.md)
-- [Tensor product of homological complexes](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/tensor-product-chain-complexes.md)
+- [Cochain complexes](../../../../../../HomologicalAlgebra/complexes-and-homology/cochain-complex.md)
+- [Tensor product of homological complexes](../../../../../../HomologicalAlgebra/complexes-and-homology/tensor-product-chain-complexes.md)
 - [Stasheff associahedra](stasheff-associahedra.md)
 
 ## Proof depends on
 
-- [Cochain complexes](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/cochain-complex.md)
-- [Tensor product of homological complexes](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/tensor-product-chain-complexes.md)
+- [Cochain complexes](../../../../../../HomologicalAlgebra/complexes-and-homology/cochain-complex.md)
+- [Tensor product of homological complexes](../../../../../../HomologicalAlgebra/complexes-and-homology/tensor-product-chain-complexes.md)
 - [Stasheff associahedra](stasheff-associahedra.md)
 
 ## Sources

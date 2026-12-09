@@ -27,14 +27,14 @@ where $\eta_i = \bigl(\sum_{j=1}^{i} \|a_j\|\bigr)\bigl(|a_0| + \sum_{j=i+1}^{k}
 - [$A_\infty$-modules, $A_\infty$-bimodules, and bar tensor products](../a-infinity-structures-and-homological-perturbation/a-infinity-modules-and-bimodules.md)
 - [The Hochschild mixed complex of a DG algebra](../../../../../../AlgebraicGeometry/derived-algebraic-geometry/calabi-yau-structures-and-cyclic-homology-of-dg/dg-hochschild-mixed-model.md)
 - [Dg category cyclic bar](../../../../../../AlgebraicGeometry/derived-algebraic-geometry/calabi-yau-structures-and-cyclic-homology-of-dg/relative-calabi-yau-foundations/dg-category-cyclic-bar.md)
-- [Mixed Complex](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/mixed-complexes/mixed-complex.md)
+- [Mixed Complex](../../../../../../HomologicalAlgebra/complexes-and-homology/mixed-complexes/mixed-complex.md)
 
 ## Proof depends on
 
 - [$A_\infty$-modules, $A_\infty$-bimodules, and bar tensor products](../a-infinity-structures-and-homological-perturbation/a-infinity-modules-and-bimodules.md)
 - [The Hochschild mixed complex of a DG algebra](../../../../../../AlgebraicGeometry/derived-algebraic-geometry/calabi-yau-structures-and-cyclic-homology-of-dg/dg-hochschild-mixed-model.md)
 - [Dg category cyclic bar](../../../../../../AlgebraicGeometry/derived-algebraic-geometry/calabi-yau-structures-and-cyclic-homology-of-dg/relative-calabi-yau-foundations/dg-category-cyclic-bar.md)
-- [Mixed Complex](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/mixed-complexes/mixed-complex.md)
+- [Mixed Complex](../../../../../../HomologicalAlgebra/complexes-and-homology/mixed-complexes/mixed-complex.md)
 
 ## Sources
 

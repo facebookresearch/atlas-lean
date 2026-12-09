@@ -69,7 +69,7 @@ each notion. It is an exposition: it states no result of its own and counts towa
    [CategoryTheory.Functor.IsDenseSubsite](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/DenseSubsite/Basic.lean#L529 "CategoryTheory.Functor.IsDenseSubsite") and the induced equivalence of sheaf categories
    [CategoryTheory.Functor.IsDenseSubsite.sheafEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/DenseSubsite/Basic.lean#L787 "CategoryTheory.Functor.IsDenseSubsite.sheafEquiv"). The main application is condensed sets
    on profinite sets versus extremally disconnected sets, in the
-   [condensed mathematics guide](../../condensed-mathematics/curriculum/README.md).
+   [condensed mathematics guide](../../../CondensedMathematics/foundations/curriculum/README.md).
 8. **Points and stalks.** See [CategoryTheory.GrothendieckTopology.Point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Point/Basic.lean#L69 "CategoryTheory.GrothendieckTopology.Point"), with Stacks §§7.32
    and 7.38 (sites with enough points). The topological stalk is [TopCat.Presheaf.stalk](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sheaves/Stalks.lean#L81 "TopCat.Presheaf.stalk").
 9. **Čech methods and cohomology.** The field page
