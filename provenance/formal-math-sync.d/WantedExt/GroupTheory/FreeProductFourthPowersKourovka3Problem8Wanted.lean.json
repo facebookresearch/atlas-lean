@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/FreeProductFourthPowersKourovka3Problem8Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a53b23058753cf1da099566082cd88709ae33e6e9b59e51c4a6bfa6621e4cb9e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e91e92e15dfe995efbdf3c107af0f12463e80f7e13a400d98ca4ac799600fc17"}
+  ]
+}
