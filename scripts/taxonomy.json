@@ -2637,7 +2637,7 @@
   "WantedExt/TheoryOfComputation/HilbertTenthOverRingWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Diophantine sets and Hilbert's tenth problem"},
   "WantedExt/TheoryOfComputation/HopcroftCostWanted": {"to": "TheoryOfComputation/regular-languages/minimization", "title": "Hopcroft's algorithm"},
   "WantedExt/TheoryOfComputation/HopcroftPaulValiantWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space and tree evaluation"},
-  "WantedExt/TheoryOfComputation/ISequencesAndRecordsWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
+  "WantedExt/TheoryOfComputation/ISequencesAndRecordsWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity games"},
   "WantedExt/TheoryOfComputation/ImmuneSetExistence": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Existence of immune sets"},
   "WantedExt/TheoryOfComputation/IndependentRepetitionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
   "WantedExt/TheoryOfComputation/IndexingRandomizedLowerBoundWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Streaming, Sketching, and Sublinear Complexity"},
