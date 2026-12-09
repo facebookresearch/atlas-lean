@@ -42,8 +42,8 @@ variable {M N P : ModuleCat.{u} ↥S}
 
 /-- Restriction along the identity algebra map identifies the coefficient module with M. -/
 def basePullbackIdentityCoefficient (M : ModuleCat.{u} ↥S) :
-    (ModuleCat.restrictScalars (𝟙 S).hom.toRingHom).obj M ≅ M :=
-  ModuleCat.restrictScalarsId'App (𝟙 S).hom.toRingHom (by ext a; rfl) M
+    (ModuleCat.restrictScalars (𝟙 S : S ⟶ S).hom.toRingHom).obj M ≅ M :=
+  ModuleCat.restrictScalarsId'App (𝟙 S : S ⟶ S).hom.toRingHom (by ext a; rfl) M
 
 /-- The native coefficient comparison goes from composite to successive restriction. -/
 def basePullbackCompositionCoefficient (M : ModuleCat.{u} ↥S)
@@ -61,7 +61,10 @@ def basePullbackMapBase (f : S' ⟶ S) {φ : M.carrier →ₗ[↥S] N.carrier}
     BaseHom f ((ModuleCat.restrictScalars f.hom.toRingHom).map
       (ModuleCat.ofHom (X := M) (Y := N) φ)) (e₁.basePullback f) e₂ where
   hom := e₁.basePullbackFst f ≫ r.hom
-  comm := by rw [Category.assoc, r.comm, e₁.basePullback_comm f]
+  comm := by
+    change @Eq (e₁.basePullbackRing f ⟶ S)
+      ((e₁.basePullbackFst f ≫ r.hom) ≫ e₂.proj) (e₁.basePullbackProj f ≫ f)
+    rw [Category.assoc, r.comm, e₁.basePullback_comm f]
   frame x hx := by
     change e₂.kerIso ⟨r.hom x.val.val.1, hx⟩ =
       φ (e₁.kerIso (e₁.basePullbackKernelFst f x))
@@ -183,7 +186,9 @@ def basePullbackIdentityInv (e : FramedSquareZeroExtension S M) :
     Hom (e.reframe (basePullbackIdentityCoefficient M).symm.toLinearEquiv)
       (e.basePullback (𝟙 S)) where
   hom := e.basePullbackLift (𝟙 S) (𝟙 e.E) e.proj
-    (by rw [Category.id_comp, Category.comp_id])
+    (by
+      change @Eq (e.E ⟶ S) ((𝟙 e.E) ≫ e.proj) (e.proj ≫ (𝟙 S))
+      rw [Category.id_comp, Category.comp_id])
   comm := e.basePullbackLift_proj (𝟙 S) _ _ _
   frame x hx := by
     change e.kerIso ⟨x.val, _⟩ = e.kerIso x
@@ -232,8 +237,16 @@ def basePullbackCompositionHom (e : FramedSquareZeroExtension S M)
   hom := e.basePullbackLift (g ≫ f)
     ((e.basePullback f).basePullbackFst g ≫ e.basePullbackFst f)
     ((e.basePullback f).basePullbackProj g) (by
+      let innerFst : (e.basePullback f).basePullbackRing g ⟶ e.basePullbackRing f :=
+        (e.basePullback f).basePullbackFst g
+      let outerProj : (e.basePullback f).basePullbackRing g ⟶ S'' :=
+        (e.basePullback f).basePullbackProj g
+      have hinner : innerFst ≫ e.basePullbackProj f = outerProj ≫ g :=
+        (e.basePullback f).basePullback_comm g
+      change @Eq ((e.basePullback f).basePullbackRing g ⟶ S)
+        ((innerFst ≫ e.basePullbackFst f) ≫ e.proj) (outerProj ≫ (g ≫ f))
       rw [Category.assoc, e.basePullback_comm f, ← Category.assoc,
-        (e.basePullback f).basePullback_comm g, Category.assoc])
+        hinner, Category.assoc])
   comm := e.basePullbackLift_proj (g ≫ f) _ _ _
   frame x hx := by
     change e.kerIso ⟨x.val.val.1.val.1, _⟩ = e.kerIso ⟨x.val.val.1.val.1, _⟩
@@ -245,6 +258,8 @@ def basePullbackCompositionInner (e : FramedSquareZeroExtension S M)
     (e.basePullback (g ≫ f)).E ⟶ (e.basePullback f).E :=
   e.basePullbackLift f (e.basePullbackFst (g ≫ f))
     (e.basePullbackProj (g ≫ f) ≫ g) (by
+      change @Eq (e.basePullbackRing (g ≫ f) ⟶ S)
+        (e.basePullbackFst (g ≫ f) ≫ e.proj) ((e.basePullbackProj (g ≫ f) ≫ g) ≫ f)
       rw [Category.assoc]
       exact e.basePullback_comm (g ≫ f))
 

@@ -6,16 +6,6 @@ $$
 P_{\mathrm{rec}}(A,F)=1/\lvert K\rvert.
 $$
 
-## Expansion
-
-Statement prerequisites:
-
-- [Key-recovery experiment](key-recovery-game.md)
-
-Proof prerequisites:
-
-- [Testing a uniform sample](../win-prob-map-uniform.md)
-
 ## Sources
 
 - [Bellare and Rogaway, *Introduction to Modern Cryptography*, §4.7, Definition 4.12](https://web.cs.ucdavis.edu/~rogaway/classes/227/spring05/book/main.pdf) (uniform key and success event).

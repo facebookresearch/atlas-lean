@@ -11,51 +11,51 @@
   "source_files": [
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackRing.lean",
-      "sha256": "66325281ec7c4f5876d9abfaa61ebb6cae49fb85788d875503d535f6d89c2659",
-      "bytes": 11882,
-      "lines": 259,
+      "sha256": "edfe39d60213e497db9a0ff10b2344f1d04780eed3d1e6a2d283a387de62ae2c",
+      "bytes": 12117,
+      "lines": 265,
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackKernel.lean",
-      "sha256": "5332ec8a89d86515cf99416c702a5d2e864b6477b5a2e06a71b3931c382adf33",
-      "bytes": 7173,
-      "lines": 144,
+      "sha256": "678a9f11c780c87ea5769b6e41924096eb601a695d01ab020408e3728f0ce28d",
+      "bytes": 7355,
+      "lines": 148,
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaseHom.lean",
-      "sha256": "6788c13cf94e35e00789f8260f59a2fc8b74264251f1d3690a093c101f21aa70",
-      "bytes": 10581,
-      "lines": 249,
+      "sha256": "aa893a7ef9e5836065ebea18c07cfc932172f83d73739aa2d9a759f583517379",
+      "bytes": 12114,
+      "lines": 281,
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/BaseHomComposition.lean",
-      "sha256": "f1cd08445e3d5318a22be3edd396f81d1e50f453e9a71250f8495382ff4d0786",
-      "bytes": 5254,
-      "lines": 142,
+      "sha256": "974c0db15d3ca78279d6a00a318b979f6c09338d265650d130efda42b6e0c84a",
+      "bytes": 5492,
+      "lines": 146,
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Pullback.lean",
-      "sha256": "ca9d133d7dda1d3ccd02b5aa5bc3d06ddab56969a311e63835c47fe2dbdeb566",
-      "bytes": 4219,
-      "lines": 96,
+      "sha256": "27161825848467b390b5b54ea45282989d3651782bc400956901000c04c27291",
+      "bytes": 4506,
+      "lines": 99,
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackUniversal.lean",
-      "sha256": "aa34dec3600d1f1477d39d070d644b4b4873d83902f2720f09ff66b850c5064d",
-      "bytes": 17067,
-      "lines": 346,
+      "sha256": "51bc5278f55c16899f530785e1c6103a298fd67d5fa06e2f146012c28a74b67d",
+      "bytes": 17833,
+      "lines": 355,
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/PullbackNaturality.lean",
-      "sha256": "3a741459cee5e0d52bdba8528c40866b9057fb94c6d4b6dcc93a269337cc3d6e",
-      "bytes": 13780,
-      "lines": 320,
+      "sha256": "e02131a7c8619ff58e303c73524bbcd0b7f30c7e28824a906be699d03006d343",
+      "bytes": 14653,
+      "lines": 335,
       "role": "producer"
     },
     {
@@ -67,36 +67,36 @@
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/CoefficientAdditivity.lean",
-      "sha256": "e28489dc7d0bc5095bad5eda65ad906a4ddc2ae0552bc126a8ba41e04482e30b",
-      "bytes": 9680,
-      "lines": 201,
+      "sha256": "857da066ae934973e3d97a28e4330c6b95b11cca20b9a5de8d6c3e53d72e4dea",
+      "bytes": 9627,
+      "lines": 200,
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Scalar.lean",
-      "sha256": "e8d982588fafec7af33f8f828d342633dd732e2df4d6e69fff53f6da153ca127",
-      "bytes": 5300,
-      "lines": 134,
+      "sha256": "5beaa1822b46d431b7d6b949a8f97a5a27c96d94efd148bee67770fe98533c96",
+      "bytes": 6937,
+      "lines": 146,
       "role": "producer"
     },
     {
       "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/LinearCoefficients.lean",
-      "sha256": "7ab24c0fc38d17f8aea0eb389e694ffa5849efa15cceba84bad48770ae704e59",
-      "bytes": 5421,
+      "sha256": "b20103daf1745e8c199403a50b9189990b499b361240c4321ce27a1dbeab11cf",
+      "bytes": 5429,
       "lines": 135,
       "role": "producer"
     },
     {
       "path": "MathlibExtTest/Algebra/Category/CommAlgCat/ScalarValues.lean",
-      "sha256": "e6ab3bdfb97cf2088fc906601d2bea738e9f9a2809d0b8803bfb08b793968d97",
-      "bytes": 3761,
-      "lines": 85,
+      "sha256": "032d870b1dc817c177b22f3c955f6d35b8994b0792647673e8685423bfb95398",
+      "bytes": 4106,
+      "lines": 92,
       "role": "client"
     }
   ],
   "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "Graph": "new",
-  "Native": "UNPERFORMED: compilation of the eleven new producers and one new client is pending",
+  "Native": "PRIVATE_SOURCE_VERIFIED; hosted CI and full Main are not claimed",
   "compiled_acceptance": false,
   "native_validation": {
     "new_producers": 11,

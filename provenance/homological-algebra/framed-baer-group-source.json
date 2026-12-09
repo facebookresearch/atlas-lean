@@ -73,7 +73,6 @@
   "Mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "Graph": "new",
   "Native": "SCOPED_PRIVATE_FOUNDATION_GROUP_VALIDATION_PASSED",
-  "compiled_acceptance": false,
   "source_repair": {
     "public_owner_parent": "2c06243c039035303ba18ebefe8f29433de92f9a",
     "path": "MathlibExt/Algebra/Category/CommAlgCat/FramedSquareZeroExtension/Splitting.lean",
@@ -85,18 +84,13 @@
       "exit_code": 0,
       "Lean": "4.36.0",
       "Mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
-      "default_heartbeats": 200000,
-      "validation_receipt_sha256": "bbc1c2ccb436ef2fa90d1d7a07562e10bb1cef8b21069deb488e36c0fb9018a3",
-      "validation_baseline": "ac6d5c1574ca3c01457d1bcf2fe6f89d062859a4"
+      "default_heartbeats": 200000
     },
-    "complete_closure_and_clients": "Not accepted; the recorded replay remains blocked by Constructor and PushoutIdeal compiler errors.",
     "CI_or_landing_evidence": false,
     "integrity_axioms_checked": false
   },
   "scoped_native_validation": {
     "scope": "15 foundation/Baer producer modules and their four clients",
-    "input_id": 9768795,
-    "artifact_id": "1050762014775978",
     "producer_modules": 15,
     "client_modules": 4,
     "all_19_source_hashes_match_compiled_bindings": true,
@@ -110,8 +104,6 @@
     ],
     "copyright_files": 19,
     "copyright_exit": 0,
-    "audit_receipt_sha256": "cea74097cc985a54a910b4c518aa039b92d23260c850c2ab85f046dfbb8d0616",
-    "compiled_input_bindings_sha256": "62ee98f58f273dfce591347ec3f832397c0ea854ab9ca251efe5bb130a169623",
     "scope_excludes": [
       "PushoutBaer",
       "coefficient client"

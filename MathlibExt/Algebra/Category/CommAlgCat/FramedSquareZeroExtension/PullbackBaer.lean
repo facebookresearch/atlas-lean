@@ -141,7 +141,8 @@ theorem baerQuotientMap_proj (r₁ : BaseHom f α e₁ e₁') (r₂ : BaseHom f 
     (e₁'.baerQuotientProj e₂').hom ((baerQuotientMap r₁ r₂).hom x) =
       f.hom ((e₁.baerQuotientProj e₂).hom x) := by
   obtain ⟨x, rfl⟩ := Ideal.Quotient.mkₐ_surjective k (e₁.baerIdeal e₂) x
-  rw [baerQuotientMap_mk, e₁'.baerQuotientProj_mk, e₁.baerQuotientProj_mk]
+  change e₁'.baerFiberProj e₂' (baerFiberMap r₁ r₂ x) =
+    f.hom (e₁.baerFiberProj e₂ x)
   exact baerFiberMap_proj r₁ r₂ x
 
 /-- Actual base-relative framed maps induce a base-relative map of Baer representatives. -/
@@ -159,13 +160,18 @@ def baerSumRep (r₁ : BaseHom f α e₁ e₁') (r₂ : BaseHom f α e₂ e₂')
           ↥(e₁'.baerSumRep e₂').ker) = e₁'.baerKernelMap e₂' z' := by
       apply Subtype.ext
       exact baerQuotientMap_mk r₁ r₂ z.val
-    rw [hsub]
+    change (e₁'.baerSumRep e₂').kerIso
+        ⟨(baerQuotientMap r₁ r₂).hom (e₁.baerKernelMap e₂ z).val, hx⟩ =
+      coefficientSemilinear f α ((e₁.baerSumRep e₂).kerIso (e₁.baerKernelMap e₂ z))
     calc
+      _ = (e₁'.baerSumRep e₂').kerIso (e₁'.baerKernelMap e₂' z') :=
+        congrArg (e₁'.baerSumRep e₂').kerIso hsub
       _ = e₁'.baerFiberKernelSum e₂' z' :=
         (e₁'.baerSumRep_kerIso_map e₂' z').trans (e₁'.baerFiberKernelSum_apply e₂' z').symm
-      _ = α (e₁.baerFiberKernelSum e₂ z) := baerFiberKernelMap_sum r₁ r₂ z
-      _ = α ((e₁.baerSumRep e₂).kerIso (e₁.baerKernelMap e₂ z)) :=
-        congrArg α ((e₁.baerFiberKernelSum_apply e₂ z).trans
+      _ = coefficientSemilinear f α (e₁.baerFiberKernelSum e₂ z) :=
+        baerFiberKernelMap_sum r₁ r₂ z
+      _ = coefficientSemilinear f α ((e₁.baerSumRep e₂).kerIso (e₁.baerKernelMap e₂ z)) :=
+        congrArg (coefficientSemilinear f α) ((e₁.baerFiberKernelSum_apply e₂ z).trans
           (e₁.baerSumRep_kerIso_map e₂ z).symm)
 
 /-- Negating both actual framings retains the same base-relative map. -/
@@ -174,8 +180,14 @@ def neg {e : FramedSquareZeroExtension S' M'} {e' : FramedSquareZeroExtension S 
   hom := r.hom
   comm := r.comm
   frame x hx := by
-    change -(e'.kerIso ⟨r.hom x.val, hx⟩) = α (-(e.kerIso x))
-    rw [r.frame, α.hom.map_neg]
+    let y : ↥e.ker := x
+    let hy : r.hom y.val ∈ e'.ker := hx
+    change -(e'.kerIso ⟨r.hom y.val, hy⟩) =
+      coefficientSemilinear f α (-(e.kerIso y))
+    calc
+      _ = -(coefficientSemilinear f α (e.kerIso y)) :=
+        congrArg (fun m : M.carrier => -m) (r.frame y hy)
+      _ = _ := ((coefficientSemilinear f α).map_neg (e.kerIso y)).symm
 
 end BaseHom
 
@@ -207,6 +219,7 @@ def splitBaseHom (M : ModuleCat.{u} ↥S) (f : S' ⟶ S) :
     BaseHom f (𝟙 ((ModuleCat.restrictScalars f.hom.toRingHom).obj M))
       (split S' ((ModuleCat.restrictScalars f.hom.toRingHom).obj M)) (split S M) := by
   let M' := (ModuleCat.restrictScalars f.hom.toRingHom).obj M
+  letI : Module ↥S' M'.carrier := M'.isModule
   let a : (split S' M').E →ₐ[k] (split S M).E :=
     { toFun := fun x => (f.hom x.fst, x.snd)
       map_zero' := Prod.ext f.hom.map_zero rfl
@@ -223,7 +236,12 @@ def splitBaseHom (M : ModuleCat.{u} ↥S) (f : S' ⟶ S) :
         · exact f.hom.commutes r
         · rfl }
   exact
-    { hom := CommAlgCat.ofHom a
+    { hom := by
+        letI : CommRing ↥(split S' M').E := (split S' M').E.commRing
+        letI : Algebra k ↥(split S' M').E := (split S' M').E.algebra
+        letI : CommRing ↥(split S M).E := (split S M).E.commRing
+        letI : Algebra k ↥(split S M).E := (split S M).E.algebra
+        exact CommAlgCat.ofHom (X := ↥(split S' M').E) (Y := ↥(split S M).E) a
       comm := by
         ext x
         rfl
@@ -247,7 +265,9 @@ theorem basePullback_split_equiv (M : ModuleCat.{u} ↥S) (f : S' ⟶ S) :
 def basePullbackIdentityRelative (e : FramedSquareZeroExtension S M) :
     RelativeHom (basePullbackIdentityCoefficient M).hom.hom (e.basePullback (𝟙 S)) e where
   hom := e.basePullbackFst (𝟙 S)
-  comm := by rw [e.basePullback_comm, Category.comp_id]
+  comm := by
+    change e.basePullbackFst (𝟙 S) ≫ e.proj = e.basePullbackProj (𝟙 S)
+    rw [e.basePullback_comm, Category.comp_id]
   frame x hx := by
     change e.kerIso ⟨x.val.val.1, hx⟩ = e.kerIso (e.basePullbackKernelFst (𝟙 S) x)
     exact congrArg e.kerIso (Subtype.ext rfl)
@@ -310,7 +330,9 @@ theorem exalcommPullback_neg (f : S' ⟶ S) (c : Exalcomm S M) :
     exalcommPullback f (-c) = -(exalcommPullback f c) := by
   refine _root_.Quotient.inductionOn c ?_
   intro e
-  simp only [exalcomm_neg_mk, exalcommPullback_mk]
+  change (_root_.Quotient.mk' (e.neg.basePullback f) :
+      Exalcomm S' ((ModuleCat.restrictScalars f.hom.toRingHom).obj M)) =
+    _root_.Quotient.mk' (e.basePullback f).neg
   exact _root_.Quotient.sound (basePullback_neg_equiv e f)
 
 /-- The actual binary quotient comparison preserves Baer addition under base pullback. -/
@@ -319,7 +341,9 @@ theorem exalcommPullback_add (f : S' ⟶ S) (c d : Exalcomm S M) :
     exalcommPullback f (c + d) = exalcommPullback f c + exalcommPullback f d := by
   refine _root_.Quotient.inductionOn₂ c d ?_
   intro e₁ e₂
-  simp only [exalcomm_mk_add_mk, exalcommPullback_mk]
+  change (_root_.Quotient.mk' ((e₁.baerSumRep e₂).basePullback f) :
+      Exalcomm S' ((ModuleCat.restrictScalars f.hom.toRingHom).obj M)) =
+    _root_.Quotient.mk' ((e₁.basePullback f).baerSumRep (e₂.basePullback f))
   exact _root_.Quotient.sound (basePullback_baerSumRep_equiv e₁ e₂ f)
 
 /-- Base pullback is additive between the actual Baer groups with restricted coefficients. -/
@@ -341,7 +365,11 @@ theorem exalcommPullback_pushout (f : S' ⟶ S) (φ : M.carrier →ₗ[↥S] N.c
         (ModuleCat.ofHom (X := M) (Y := N) φ)).hom (exalcommPullback f c) := by
   refine _root_.Quotient.inductionOn c ?_
   intro e
-  simp only [exalcommPullback_mk, exalcommPushout_mk]
+  change (_root_.Quotient.mk' ((e.pushout φ).basePullback f) :
+      Exalcomm S' ((ModuleCat.restrictScalars f.hom.toRingHom).obj N)) =
+    _root_.Quotient.mk' ((e.basePullback f).pushout
+      ((ModuleCat.restrictScalars f.hom.toRingHom).map
+        (ModuleCat.ofHom (X := M) (Y := N) φ)).hom)
   exact _root_.Quotient.sound (e.basePullbackPushoutHom f φ).inv.equiv
 
 /-- Identity base pullback recovers the class after its native identity-restriction transport. -/
@@ -351,7 +379,9 @@ theorem exalcommPullback_id (c : Exalcomm S M) :
       (exalcommPullback (𝟙 S) c) = c := by
   refine _root_.Quotient.inductionOn c ?_
   intro e
-  simp only [exalcommPullback_mk, exalcommPushout_mk]
+  change (_root_.Quotient.mk' ((e.basePullback (𝟙 S)).pushout
+      (basePullbackIdentityCoefficient M).hom.hom) : Exalcomm S M) =
+    _root_.Quotient.mk' e
   exact _root_.Quotient.sound (basePullbackIdentityClassHom e).equiv
 
 /-- Composition retains the inverse native direct-to-iterated coefficient restriction bridge. -/
@@ -361,7 +391,10 @@ theorem exalcommPullback_comp {S'' : CommAlgCat.{u} k}
         (exalcommPullback g (exalcommPullback f c)) = exalcommPullback (g ≫ f) c := by
   refine _root_.Quotient.inductionOn c ?_
   intro e
-  simp only [exalcommPullback_mk, exalcommPushout_mk]
+  change (_root_.Quotient.mk' (((e.basePullback f).basePullback g).pushout
+      (basePullbackCompositionCoefficient M f g).inv.hom) :
+      Exalcomm S'' ((ModuleCat.restrictScalars (g ≫ f).hom.toRingHom).obj M)) =
+    _root_.Quotient.mk' (e.basePullback (g ≫ f))
   exact _root_.Quotient.sound (basePullbackCompositionClassHom e f g).equiv
 
 end CommAlgCat

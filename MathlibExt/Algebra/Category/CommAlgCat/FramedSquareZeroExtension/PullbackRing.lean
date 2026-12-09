@@ -193,8 +193,13 @@ theorem basePullbackKernel_snd_zero (e : FramedSquareZeroExtension S M) (f : S' 
 theorem basePullbackKernel_fst_mem (e : FramedSquareZeroExtension S M) (f : S' ⟶ S)
     (x : ↥(RingHom.ker (e.basePullbackProj f).hom.toRingHom)) :
     x.val.val.1 ∈ e.ker := by
-  rw [e.ker_eq, RingHom.mem_ker]
-  rw [x.val.property, e.basePullbackKernel_snd_zero f x, map_zero]
+  rw [e.ker_eq]
+  let y : ↥(e.basePullbackAlgebra f) := x.val
+  change e.proj.hom y.val.1 = 0
+  calc
+    e.proj.hom y.val.1 = f.hom y.val.2 := y.property
+    _ = f.hom 0 := congrArg f.hom (e.basePullbackKernel_snd_zero f x)
+    _ = 0 := map_zero f.hom
 
 /-- The first coordinate maps the actual projection kernel into the original kernel. -/
 def basePullbackKernelFst (e : FramedSquareZeroExtension S M) (f : S' ⟶ S) :
@@ -225,7 +230,8 @@ theorem basePullback_mul_kernel_mem (e : FramedSquareZeroExtension S M) (f : S' 
     (x : ↥(RingHom.ker (e.basePullbackProj f).hom.toRingHom)) :
     a * x.val ∈ RingHom.ker (e.basePullbackProj f).hom.toRingHom := by
   change (e.basePullbackProj f).hom (a * x.val) = 0
-  rw [map_mul, x.property, mul_zero]
+  have hx : (e.basePullbackProj f).hom x.val = 0 := x.property
+  rw [map_mul, hx, mul_zero]
 
 /-- Multiplication on framed kernel coordinates restricts the original scalar action along f. -/
 theorem basePullbackKernel_frame_mul (e : FramedSquareZeroExtension S M) (f : S' ⟶ S)
@@ -241,7 +247,7 @@ theorem basePullbackKernel_frame_mul (e : FramedSquareZeroExtension S M) (f : S'
     apply Subtype.ext
     exact (e.smul_eq_lift_mul (f.hom a.val.2)
       (e.basePullbackKernelFst f x) a.val.1 a.property).symm
-  rw [h, e.kerIso.map_smul]
+  rw [h, e.kerIso.map_smul, e.basePullbackProj_apply]
 
 /-- Products of two pullback projection-kernel elements vanish in both coordinates. -/
 theorem basePullbackKernel_mul_eq_zero (e : FramedSquareZeroExtension S M) (f : S' ⟶ S)
