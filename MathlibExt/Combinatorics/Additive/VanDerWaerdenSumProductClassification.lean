@@ -19,17 +19,18 @@ import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Additive.VanDerWaerdenAP
 
 /-!
-# Vanishing classification for the sum-plus-product family
+# Vanishing of the sum-plus-product families
 
 The family with coefficient $+1$ is vanishing modulo 2, 3, 4 and 8, only 1-vanishing modulo 6,
-and fails to be 1-vanishing at every other modulus greater than 1. Modulo 6, neither sign is
-2-vanishing: on the repeating word $(1,3,5,3)$, every block of length at least two has product 3,
-so both signs have the same block values, and no two adjacent equal-length blocks both vanish.
+and fails to be 1-vanishing at every other modulus greater than 1. The family with coefficient
+$-1$ is vanishing modulo prime powers. Modulo 6, neither sign is 2-vanishing: on the repeating
+word $(1,3,5,3)$, every block of length at least two has product 3, so both signs have the same
+block values, and no two adjacent equal-length blocks both vanish.
 
 ## References
 
 * Arie Bialostocki and Vladyslav Oles, *On Generalizing the Van Der Waerden Theorem to Some
-  Symmetric Functions*, INTEGERS 26 (2026), Article A25, pp. 1–12, Theorem 3 and Lemma 4
+  Symmetric Functions*, INTEGERS 26 (2026), Article A25, pp. 1–12, Theorems 3–4 and Lemma 4
   (<https://math.colgate.edu/~integers/aa25/aa25.pdf>). We use the periodic word of Lemma 4
   and check adjacent blocks by reduction to a finite table rather than by a parity argument.
 * Arie Bialostocki and Paul Dierker, *Zero sum Ramsey theorems*, Congressus Numerantium 70
@@ -447,6 +448,26 @@ private theorem vanishing_of_unit_window {n m N : ℕ} (a : ℕ → ZMod n) (u :
     (hu (k + (D - 1)) (by omega))
   simpa only [blockValue, blockSum, blockProd, b, hstart, Nat.add_assoc] using hz
 
+-- Given a length after which all block products vanish, find consecutive blocks on
+-- which both the sum and the product vanish.
+private theorem zero_blocks_of_long_blockProd_eq_zero {n m W : ℕ} [NeZero n]
+    (a : ℕ → ZMod n) (hprod : ∀ s l, W ≤ l → blockProd a s l = 0) :
+    ∃ l, 1 < l ∧ ∃ s, ∀ j < m,
+      blockSum a (s + j * l) l = 0 ∧ blockProd a (s + j * l) l = 0 := by
+  let L := W + 2
+  obtain ⟨d, hd, s, c, hc⟩ := Combinatorics.exists_mono_homothetic_copy
+    (Finset.range (m + 1)) (fun k => blockSum a 0 (k * L))
+  have hmono (j : ℕ) (hj : j ≤ m) : blockSum a 0 (s * L + j * (d * L)) = c := by
+    simpa [nsmul_eq_mul, Nat.add_mul, Nat.mul_comm, Nat.mul_assoc, Nat.mul_left_comm,
+      Nat.add_comm] using hc j (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))
+  have hL : L ≤ d * L := by simpa using Nat.mul_le_mul_right L (Nat.one_le_iff_ne_zero.mpr hd.ne')
+  have hLtwo : 1 < L := by dsimp [L]; omega
+  have hWL : W ≤ L := by dsimp [L]; omega
+  refine ⟨d * L, hLtwo.trans_le hL, s * L, fun j hj => ?_⟩
+  have hsum := hmono (j + 1) hj
+  rw [Nat.succ_mul, ← Nat.add_assoc, blockSum_add, zero_add, hmono j hj.le] at hsum
+  exact ⟨add_left_cancel (hsum.trans (add_zero _).symm), hprod _ _ (hWL.trans hL)⟩
+
 -- If every short window contains a nonunit, a longer block contains three of them.
 -- Their product is zero at each of the four vanishing moduli.
 private theorem vanishing_of_nonunit_windows {n m W : ℕ} [NeZero n] (a : ℕ → ZMod n)
@@ -463,21 +484,10 @@ private theorem vanishing_of_nonunit_windows {n m W : ℕ} [NeZero n] (a : ℕ �
     obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hl
     rw [blockProd_add, blockProd_add _ _ (W + W) W, blockProd_add _ _ W W,
       hzero _ _ _ (hbad _) (hbad _) (hbad _), zero_mul]
-  let L := W + W + W + 2
-  obtain ⟨d, hd, s, c, hc⟩ := Combinatorics.exists_mono_homothetic_copy
-    (Finset.range (m + 1)) (fun k => blockSum a 0 (k * L))
-  have hmono (j : ℕ) (hj : j ≤ m) : blockSum a 0 (s * L + j * (d * L)) = c := by
-    simpa [nsmul_eq_mul, Nat.add_mul, Nat.mul_comm, Nat.mul_assoc, Nat.mul_left_comm,
-      Nat.add_comm] using hc j (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))
-  have hL : L ≤ d * L := by simpa using Nat.mul_le_mul_right L (Nat.one_le_iff_ne_zero.mpr hd.ne')
-  have hLtwo : 1 < L := by dsimp [L]; omega
-  have hLW : W + W + W ≤ L := by dsimp [L]; omega
-  refine ⟨d * L, hLtwo.trans_le hL, s * L, fun j hj => ?_⟩
-  have hsum := hmono (j + 1) hj
-  rw [Nat.succ_mul, ← Nat.add_assoc, blockSum_add, zero_add, hmono j hj.le] at hsum
-  have hz : blockSum a (s * L + j * (d * L)) (d * L) = 0 :=
-    add_left_cancel (hsum.trans (add_zero _).symm)
-  rw [blockValue, hz, hlong _ _ (hLW.trans hL), zero_add]
+  obtain ⟨l, hl, s, hs⟩ := zero_blocks_of_long_blockProd_eq_zero (m := m) a hlong
+  refine ⟨l, hl, s, fun j hj => ?_⟩
+  obtain ⟨hS, hP⟩ := hs j hj
+  simp [blockValue, hS, hP]
 
 private theorem vanishing_of_unit_arithmetic {n : ℕ} [NeZero n]
     (hmul : ∀ x y : ZMod n, x * x ≠ 1 → (x * y) * (x * y) ≠ 1)
@@ -494,6 +504,99 @@ private theorem vanishing_of_unit_arithmetic {n : ℕ} [NeZero n]
     exact vanishing_of_unit_window a u hN hu
   · push Not at hex
     exact vanishing_of_nonunit_windows a hex hmul hzero
+
+-- Shift the j-th zero-sum, unit-product block right by j, then append its next entry.
+-- The extra entry contributes the same value to the sum and to the product.
+private theorem equal_blocks_of_unit_window {n m N : ℕ} (a : ℕ → ZMod n) (u : ℕ)
+    (hN : ∀ c : ℕ → ZMod n × ZMod n × (Fin m → ZMod n), ∃ s d, 0 < d ∧ s + m * d ≤ N ∧
+      ∀ j ≤ m, c (s + j * d) = c s)
+    (hu : ∀ i < N + m, IsUnit (a (u + i))) :
+    ∃ l, 1 < l ∧ ∃ s, ∀ j < m, blockSum a (s + j * l) l = blockProd a (s + j * l) l := by
+  let b (i : ℕ) := a (u + i)
+  let colour (i : ℕ) := (blockSum b 0 i, blockProd b 0 i, fun j : Fin m => b (i + j))
+  obtain ⟨s, d, hd, hbound, hmono⟩ := hN colour
+  let t (j : ℕ) := s + j * d
+  have hprefix (v : ℕ) (hv : v ≤ N + m) : IsUnit (blockProd b 0 v) := by
+    induction v with
+    | zero => simp [blockProd]
+    | succ v ih =>
+      rw [blockProd_add b 0 v 1]
+      have hTerm : blockProd b v 1 = b v := by simp [blockProd]
+      rw [zero_add, hTerm]
+      exact (ih (by omega)).mul (hu v (by omega))
+  refine ⟨d + 1, by omega, u + s, fun j hj => ?_⟩
+  let v := t j + j
+  have hNext : v + d = t (j + 1) + j := by
+    simp only [v, t, Nat.add_mul, Nat.one_mul]
+    omega
+  have hStart : u + v = u + s + j * (d + 1) := by
+    simp only [v, t, Nat.mul_add, Nat.mul_one]
+    omega
+  have hv : v ≤ N + m := by
+    have ht : t j ≤ N := (Nat.add_le_add_left (Nat.mul_le_mul_right d hj.le) s).trans hbound
+    dsimp [v]
+    omega
+  have hMatch : colour (t j) = colour (t (j + 1)) :=
+    (hmono j hj.le).trans (hmono (j + 1) hj).symm
+  have hS : blockSum b 0 (t j) = blockSum b 0 (t (j + 1)) :=
+    congrArg Prod.fst hMatch
+  have hP : blockProd b 0 (t j) = blockProd b 0 (t (j + 1)) :=
+    congrArg (fun x => x.2.1) hMatch
+  have hTail (i : ℕ) (hi : i ∈ Finset.range j) : b (t j + i) = b (t (j + 1) + i) :=
+    congrFun (congrArg (fun x => x.2.2) hMatch) ⟨i, (Finset.mem_range.mp hi).trans hj⟩
+  have hZero : blockSum b v d = 0 := by
+    have hEq : blockSum b 0 v = blockSum b 0 (v + d) := by
+      rw [hNext, show v = t j + j from rfl, blockSum_add b 0 (t j) j,
+        blockSum_add b 0 (t (j + 1)) j, zero_add, zero_add, hS]
+      congr 1
+      exact Finset.sum_congr rfl hTail
+    rw [blockSum_add b 0 v d, zero_add] at hEq
+    exact add_left_cancel (hEq.symm.trans (add_zero _).symm)
+  have hOne : blockProd b v d = 1 := by
+    have hEq : blockProd b 0 v = blockProd b 0 (v + d) := by
+      rw [hNext, show v = t j + j from rfl, blockProd_add b 0 (t j) j,
+        blockProd_add b 0 (t (j + 1)) j, zero_add, zero_add, hP]
+      congr 1
+      exact Finset.prod_congr rfl hTail
+    rw [blockProd_add b 0 v d, zero_add] at hEq
+    exact (hprefix v hv).mul_left_cancel (hEq.symm.trans (mul_one _).symm)
+  have hEqual : blockSum b v (d + 1) = blockProd b v (d + 1) := by
+    rw [blockSum_add b v d 1, blockProd_add b v d 1, hZero, hOne, zero_add, one_mul] <;>
+      simp [blockSum, blockProd]
+  rw [← hStart]
+  simpa only [blockSum, blockProd, b, Nat.add_assoc] using hEqual
+
+private theorem prime_power_blockProd_eq_zero {p k W : ℕ} [NeZero (p ^ k)]
+    (hp : p.Prime) (hk : 0 < k) (a : ℕ → ZMod (p ^ k))
+    (h : ∀ s, ∃ i < W, ¬ IsUnit (a (s + i))) (s l : ℕ) (hl : k * W ≤ l) :
+    blockProd a s l = 0 := by
+  have hDiv (s' : ℕ) : (p : ZMod (p ^ k)) ∣ blockProd a s' W := by
+    obtain ⟨i, hi, hNonunit⟩ := h s'
+    have hpVal : p ∣ (a (s' + i)).val := by
+      by_contra hd
+      exact hNonunit (by simpa only [ZMod.natCast_zmod_val] using
+        (ZMod.isUnit_natCast_iff_not_dvd_pow hp hk).mpr hd)
+    obtain ⟨q, hq⟩ := hpVal
+    have hFactor : (p : ZMod (p ^ k)) ∣ a (s' + i) := by
+      refine ⟨(q : ZMod (p ^ k)), ?_⟩
+      rw [← Nat.cast_mul, ← hq, ZMod.natCast_zmod_val]
+    unfold blockProd
+    rw [← Finset.mul_prod_erase (Finset.range W) (fun j => a (s' + j)) (Finset.mem_range.mpr hi)]
+    exact hFactor.trans (dvd_mul_right _ _)
+  have hPow (r : ℕ) : (p : ZMod (p ^ k)) ^ r ∣ blockProd a s (r * W) := by
+    induction r with
+    | zero => simp
+    | succ r ih =>
+      rw [Nat.succ_mul, pow_succ, blockProd_add]
+      exact dvd_mul_dvd ih (hDiv (s + r * W))
+  have hpZero : (p : ZMod (p ^ k)) ^ k = 0 := by
+    rw [← Nat.cast_pow]
+    exact ZMod.natCast_self _
+  have hZero : blockProd a s (k * W) = 0 := by
+    obtain ⟨q, hq⟩ := hPow k
+    simpa only [hpZero, zero_mul] using hq
+  obtain ⟨e, rfl⟩ := Nat.exists_eq_add_of_le hl
+  rw [blockProd_add, hZero, zero_mul]
 
 end sumAddMulProd_one_classification
 
@@ -535,5 +638,37 @@ public theorem not_isMVanishingFamily_sumAddMulProd_six {m : ℕ} (hm : 1 < m) :
       ¬ IsMVanishingFamily m (sumAddMulProdFamily (1 : ZMod 6)) := by
   refine ⟨?_, ((sumAddMulProd_one_classification (n := 6) (by decide)).2.2 rfl).2 m hm⟩
   exact fun h => not_two_of_sixWord sixWord_neg_eq_blockValue (h.mono (show 2 ≤ m from hm))
+
+open sumAddMulProd_one_classification in
+/-- **The sum-minus-product family is vanishing modulo prime powers.** Let $p$ be a prime,
+$k > 0$ and $n = p^k$, and let $F_{-1}$ be the family over $\mathbb{Z}/n\mathbb{Z}$ sending a
+block $(b_1, \dots, b_l)$ to $\sum_i b_i - \prod_i b_i$. Then $F_{-1}$ is vanishing.
+
+Source: Arie Bialostocki and Vladyslav Oles, *On Generalizing the Van Der Waerden Theorem
+to Some Symmetric Functions*, INTEGERS 26 (2026), Article A25, Theorem 4
+(`integers-2026-A25-thm-4`). -/
+public theorem isVanishingFamily_sumAddMulProd_neg_one_prime_pow {p k : ℕ}
+    (hp : p.Prime) (hk : 0 < k) :
+    IsVanishingFamily (sumAddMulProdFamily (-1 : ZMod (p ^ k))) := by
+  classical
+  letI : NeZero (p ^ k) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  intro m _ a
+  suffices ∃ l, 1 < l ∧ ∃ s, ∀ j < m,
+      blockSum a (s + j * l) l = blockProd a (s + j * l) l by
+    obtain ⟨l, hl, s, h⟩ := this
+    refine ⟨l, hl, s, fun j hj => ?_⟩
+    rw [sumAddMulProdFamily, neg_one_mul, ← sub_eq_add_neg,
+      Fin.sum_univ_eq_sum_range (fun i => a (s + j * l + i)),
+      Fin.prod_univ_eq_prod_range (fun i => a (s + j * l + i))]
+    exact sub_eq_zero.mpr (h j hj)
+  let R := ZMod (p ^ k)
+  obtain ⟨N, hN⟩ := finite_progression (R × R × (Fin m → R)) m
+  by_cases hWindow : ∃ u, ∀ i < N + m, IsUnit (a (u + i))
+  · obtain ⟨u, hu⟩ := hWindow
+    exact equal_blocks_of_unit_window a u hN hu
+  · push Not at hWindow
+    obtain ⟨l, hl, s, hs⟩ := zero_blocks_of_long_blockProd_eq_zero (m := m) a
+      (prime_power_blockProd_eq_zero hp hk a hWindow)
+    exact ⟨l, hl, s, fun j hj => (hs j hj).1.trans (hs j hj).2.symm⟩
 
 end MetaMathlibExt
