@@ -1,3 +1,3 @@
 # Family Mean
 
-Mean allele count in a sibship.
+The mean allele count `(1/n_i) ∑_j g_ij` of sibship `i`.

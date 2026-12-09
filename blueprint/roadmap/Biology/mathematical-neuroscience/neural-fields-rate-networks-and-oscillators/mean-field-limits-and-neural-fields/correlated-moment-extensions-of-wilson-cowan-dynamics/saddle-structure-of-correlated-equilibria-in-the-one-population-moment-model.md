@@ -1,6 +1,6 @@
 # Saddle structure of correlated equilibria in the one-population moment model
 
-**Model.** $M$ neural populations with Markovian (quiescent/active) firing, effective weights $w_{ij}$, decay rates $\alpha_i>0$, inputs $I_i$ and smooth sigmoidal gain functions $f_i$. Truncating the moment hierarchy of the master equation at second order (Bressloff's system-size expansion, or the Buice–Cowan normal-ordered cumulant expansion) and letting the population sizes $N_i\to\infty$ in the rescaled variables, both closures converge to the **infinite-size model** for the mean activities $\nu_i$ and the correlations $\Delta_{ij}$:
+**Model.** $M$ neural populations with effective weights $w_{ij}$, decay rates $\alpha_i>0$, inputs $I_i$ and smooth gain functions $f_i$. The **infinite-size model** for the mean activities $\nu_i$ and the correlations $\Delta_{ij}$ is:
 
 $$
 \begin{aligned}
@@ -9,7 +9,7 @@ $$
 \end{aligned}
 $$
 
-With $\Delta\equiv0$ the mean equation is the Wilson–Cowan (WC) system $\dot\nu_i=-\alpha_i\nu_i+f_i(s_i)$. For finite $N_i$ the Bressloff closure adds the source $\frac{1}{N_i}[\alpha_i\nu_i+f_i(s_i)]\delta_{ij}$ to the correlation equation (the Buice–Cowan closure adds terms of order $1/N_j$ proportional to $f_i'(s_i)w_{ij}\nu_j$), which unfolds the degenerate bifurcations of the infinite-size model.
+With $\Delta\equiv0$ the mean equation is the Wilson–Cowan (WC) system $\dot\nu_i=-\alpha_i\nu_i+f_i(s_i)$.
 
 For one population ($M=1$) the infinite-size model is planar:
 
@@ -31,17 +31,13 @@ $$
 \begin{pmatrix}\tfrac12 f^{(3)}(s^*)w^3\Delta^* & \tfrac12 f''(s^*)w^2\\ 2f''(s^*)w^2\Delta^* & 0\end{pmatrix}
 $$
 
-has determinant $-f''(s^*)^2w^4\Delta^*<0$ whenever $\Delta^*>0$, so the fixed point is a saddle; if $f''(s^*)=0$ and also $\alpha\nu^*=f(s^*)$, there is a line of non-hyperbolic fixed points with a zero eigenvalue, while if $f''(s^*)=0$ and $\alpha\nu^*\ne f(s^*)$ there is no fixed point with $\Delta\ne0$ (for logistic $f$, $\alpha=1$, $w=4$, $I=0$: $wf'(0)=1$ and $f''(0)=0$, but $\dot\nu=f(0)=\tfrac12$ on the line $\nu=0$). In the degenerate case the line can be acceptable and attracting: for logistic $f$, $\alpha=1$, $w=4$ and $I=-2$, the point $s^*=0$ has $wf'(0)=\alpha$, $f''(0)=0$ and $\alpha\nu^*=f(0)=\tfrac12$, so every $(\tfrac12,\Delta)$ is a fixed point; since $f^{(3)}(0)=-\tfrac18$, the Jacobian there is $\mathrm{diag}(-4\Delta,0)$, so for $\Delta>0$ the line is normally attracting and its points are Lyapunov stable but not asymptotically stable.
+has determinant $-f''(s^*)^2w^4\Delta^*<0$ whenever $\Delta^*>0$, so the fixed point is a saddle; if $f''(s^*)=0$ and also $\alpha\nu^*=f(s^*)$, there is a line of non-hyperbolic fixed points with a zero eigenvalue, while if $f''(s^*)=0$ and $\alpha\nu^*\ne f(s^*)$ there is no fixed point with $\Delta\ne0$ (for logistic $f$, $\alpha=1$, $w=4$, $I=0$: $wf'(0)=1$ and $f''(0)=0$, but $\dot\nu=f(0)=\tfrac12$ on the line $\nu=0$). For logistic $f$, $\alpha=1$, $w=4$ and $I=-2$, the point $s^*=0$ has $wf'(0)=\alpha$, $f''(0)=0$ and $\alpha\nu^*=f(0)=\tfrac12$, so every $(\tfrac12,\Delta)$ is a fixed point; since $f^{(3)}(0)=-\tfrac18$, the Jacobian there is $\mathrm{diag}(-4\Delta,0)$.
 
-**Consequence.** Assume $f''(s^*)\ne0$ at every $s^*$ with $wf'(s^*)=\alpha$. By Poincaré index arguments there are then no acceptable limit cycles either (a cycle in $\{\Delta>0\}$ would have to enclose fixed points of total index $+1$, but all such points are saddles of index $-1$). Hence, under this assumption, in one population the only stable behaviors are the uncorrelated stable equilibria of the scalar WC equation (in the degenerate example above, the Lyapunov stable points of the attracting line with $\Delta>0$ are a further, non-generic exception); genuinely correlation-induced attractors (new cycles with roughly half the WC period, extra bistability) require at least two populations.
+**Consequence.** Assume $f''(s^*)\ne0$ at every $s^*$ with $wf'(s^*)=\alpha$. Then there is no nonconstant acceptable periodic solution of positive period, and hence no acceptable limit cycle.
 
-## Depends on
+## Remarks
 
-- [Stability of uncorrelated Wilson–Cowan solutions in the infinite-size moment model](stability-of-uncorrelated-wilson-cowan-solutions-in-the-infinite-size-moment-model.md)
-
-## Proof sketch
-
-Setting $\dot\Delta=0$ with $\Delta\neq0$ pins $\nu^*$ by $wf'(w\nu^*+I)=\alpha$ independently of $\Delta$, and then the mean equation is linear in $\Delta$, with coefficient $\tfrac12 f''(s^*)w^2$ and constant term $f(s^*)-\alpha\nu^*$; when $f''(s^*)=0$ it has a solution only if that constant term vanishes, and then every $\Delta$ solves it. Using $wf'(s^*)=\alpha$ to simplify the linearization kills the $(2,2)$ entry, and the off-diagonal product $f''(s^*)^2w^4\Delta^*$ makes the determinant negative for every positive correlation.
+The source's claims beyond the statement above. Touboul and Ermentrout, Section 1.3: "both Bressloff (4) and BCC (6) models converge to the same equations"; proof of Theorem 2: "the function $f$ is assumed to be sigmoidal"; Section 2.2.1, after Theorem 2: "We can now easily conclude that there are no acceptable cycles." and "Thus, the only stable behavior are the uncorrelated stationary states of the scalar WC equation." (Sections and theorem as numbered in arXiv:1008.2839v2.)
 
 ## Sources
 

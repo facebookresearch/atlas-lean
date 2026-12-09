@@ -117,6 +117,21 @@ private lemma weak_duality {X Y : Type*}
   exact (ENNReal.ofReal_le_ofReal (sub_le_self _ ENNReal.toReal_nonneg)).trans
     (ENNReal.ofReal_toReal_le.trans (lintegral_mono fun z => h z.1 z.2))
 
+/-- Let `u : X → A` be a measurable embedding with `X` nonempty, and let `p : Z → A` be
+measurable. If `σ.map u = ρ.map p`, then `hu.invFun ∘ p` pushes `ρ` forward to `σ`, and
+`u (hu.invFun (p z)) = p z` for `ρ`-almost every `z`. -/
+private lemma map_invFun_and_ae_apply_invFun {X A Z : Type*} [MeasurableSpace X]
+    [MeasurableSpace A] [MeasurableSpace Z] [Nonempty X] {u : X → A} (hu : MeasurableEmbedding u)
+    {σ : Measure X} {ρ : Measure Z} {p : Z → A} (hp : Measurable p) (h : σ.map u = ρ.map p) :
+    ρ.map (hu.invFun ∘ p) = σ ∧ ∀ᵐ z ∂ρ, u (hu.invFun (p z)) = p z := by
+  constructor
+  · rw [← Measure.map_map hu.measurable_invFun hp, ← h,
+      Measure.map_map hu.measurable_invFun hu.measurable, hu.leftInverse_invFun.comp_eq_id,
+      Measure.map_id]
+  · apply ae_of_ae_map (p := fun a => u (hu.invFun a) = a) hp.aemeasurable
+    rw [← h, hu.ae_map_iff]
+    exact ae_of_all σ fun x => congrArg u (hu.leftInverse_invFun x)
+
 /-- Pull a coupling of the image measures back to the original spaces. -/
 private lemma lift_coupling {X Y A B : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     [MeasurableSpace A] [MeasurableSpace B] {u : X → A} {v : Y → B}
@@ -129,36 +144,17 @@ private lemma lift_coupling {X Y A B : Type*} [MeasurableSpace X] [MeasurableSpa
   have := ν.nonempty
   let w := Prod.map hu.invFun hv.invFun
   have hw : Measurable w := hu.measurable_invFun.prodMap hv.measurable_invFun
-  have hμ : (μ : Measure X).map u = (ρ : Measure (A × B)).map Prod.fst := hρ.1
-  have hν : (ν : Measure Y).map v = (ρ : Measure (A × B)).map Prod.snd := hρ.2
+  obtain ⟨h1, hx⟩ := map_invFun_and_ae_apply_invFun hu measurable_fst hρ.1
+  obtain ⟨h2, hy⟩ := map_invFun_and_ae_apply_invFun hv measurable_snd hρ.2
   refine ⟨ρ.map w, ⟨?_, ?_⟩, ?_⟩
   · rw [ProbabilityMeasure.toMeasure_map, Measure.map_map measurable_fst hw]
-    change _ = (ρ : Measure (A × B)).map (hu.invFun ∘ Prod.fst)
-    rw [← Measure.map_map hu.measurable_invFun measurable_fst, ← hμ,
-      Measure.map_map hu.measurable_invFun hu.measurable, hu.leftInverse_invFun.comp_eq_id,
-      Measure.map_id]
+    exact h1.symm
   · rw [ProbabilityMeasure.toMeasure_map, Measure.map_map measurable_snd hw]
-    change _ = (ρ : Measure (A × B)).map (hv.invFun ∘ Prod.snd)
-    rw [← Measure.map_map hv.measurable_invFun measurable_snd, ← hν,
-      Measure.map_map hv.measurable_invFun hv.measurable, hv.leftInverse_invFun.comp_eq_id,
-      Measure.map_id]
-  · have hx : ∀ᵐ z ∂(ρ : Measure (A × B)), z.1 ∈ range u := by
-      apply ae_of_ae_map measurable_fst.aemeasurable
-      rw [← hμ, ae_map_iff (p := fun x => x ∈ range u) hu.measurable.aemeasurable
-        hu.measurableSet_range]
-      exact ae_of_all _ fun x => ⟨x, rfl⟩
-    have hy : ∀ᵐ z ∂(ρ : Measure (A × B)), z.2 ∈ range v := by
-      apply ae_of_ae_map measurable_snd.aemeasurable
-      rw [← hν, ae_map_iff (p := fun x => x ∈ range v) hv.measurable.aemeasurable
-        hv.measurableSet_range]
-      exact ae_of_all _ fun x => ⟨x, rfl⟩
-    rw [ProbabilityMeasure.toMeasure_map, Measure.map_map (hu.measurable.prodMap hv.measurable) hw]
+    exact h2.symm
+  · rw [ProbabilityMeasure.toMeasure_map, Measure.map_map (hu.measurable.prodMap hv.measurable) hw]
     refine (Measure.map_congr (g := id) ?_).trans Measure.map_id
     filter_upwards [hx, hy] with z hx hy
-    obtain ⟨x, hx⟩ := hx
-    obtain ⟨y, hy⟩ := hy
-    change (u (hu.invFun z.1), v (hv.invFun z.2)) = z
-    rw [← hx, ← hy, hu.leftInverse_invFun x, hv.leftInverse_invFun y, hx, hy]
+    exact Prod.ext hx hy
 
 /-- Use compact duality at a strict upper bound for the dual objective. -/
 private lemma exists_compact_sublevel {A B : Type*} [MetricSpace A] [MetricSpace B]

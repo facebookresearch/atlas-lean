@@ -10,7 +10,7 @@ Let $K$, $H_K$, $\Gamma_K$, $\mathcal{E} = \mathcal{E}_K$ and $\widehat{\mathcal
 ## Proof depends on
 
 - [Fontaine's equivalence for étale φ-modules](../period-rings/fontaine-etale-phi-module-equivalence.md), Fontaine–Ouyang's Theorem 3.35, applied to $E = E_K$ and $G = \operatorname{Gal}(E^s/E_K) = H_K$ with $\mathcal{O}_{\mathcal{E}} = \mathcal{O}_{\mathcal{E}_K}$ ((5.28)–(5.29)), for $p$-adic representations
-- Fontaine–Ouyang's Theorem 3.34, the equivalence $\mathbf{M} \colon T \mapsto \mathbf{M}(T)$ from $\mathbb{Z}_p$-representations of $G$ to étale $\varphi$-modules over $\mathcal{O}_{\mathcal{E}}$ with quasi-inverse $\mathbf{T} \colon M \mapsto \mathbf{T}(M)$, applied in the same way ((5.26)–(5.27)), for $\mathbb{Z}_p$-representations
+- [Fontaine's equivalence for Z_p-representations and étale φ-modules over O_E](../period-rings/fontaine-integral-phi-module-equivalence.md), Fontaine–Ouyang's Theorem 3.34, the equivalence $\mathbf{M} \colon T \mapsto \mathbf{M}(T)$ from $\mathbb{Z}_p$-representations of $G$ to étale $\varphi$-modules over $\mathcal{O}_{\mathcal{E}}$ with quasi-inverse $\mathbf{T} \colon M \mapsto \mathbf{T}(M)$, applied in the same way ((5.26)–(5.27)), for $\mathbb{Z}_p$-representations
 - [The Fontaine–Wintenberger theorem for the cyclotomic tower](fontaine-wintenberger-theorem.md) and [The field ℰ_K and its Galois group H_K](the-field-e-k-of-the-cyclotomic-tower.md), for $H_K = \operatorname{Gal}(E^s/E_K) = \operatorname{Gal}(\mathcal{E}^{\mathrm{ur}}/\mathcal{E}_K)$ and the action of $\Gamma_K$ on $\mathcal{E}_K$
 
 ## Sources
