@@ -16,19 +16,6 @@ $p_n \pi_{n-1}(K-1)$ is nonnegative, $S_n$ is nondecreasing in $n$, so if $S_n >
 then $S_N > t$, and the computation can stop as soon as the partial tail exceeds the significance
 threshold $t$.
 
-## Expansion
-
-Statement prerequisites:
-
-- [Poisson-binomial null for variant bases from base qualities](poisson-binomial-null-for-variant-bases-from-base-qualities.md)
-- [Upper tail of the Poisson-binomial law](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-tail.md)
-
-Proof prerequisites:
-
-- [Poisson-binomial tail after adding a trial](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-tail-cons-succ.md)
-- [First-step recurrence for the Poisson-binomial mass function](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf-cons-succ.md)
-- [Nonnegativity of the Poisson-binomial mass function](../../../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf-nonneg.md)
-
 ## Remarks
 
 Together the recursion and the early stop make variant calling cheap on real data, where almost every

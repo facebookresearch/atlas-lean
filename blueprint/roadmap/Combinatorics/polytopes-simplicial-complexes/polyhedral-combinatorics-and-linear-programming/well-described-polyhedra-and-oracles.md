@@ -20,7 +20,7 @@ $$
 - [Rational polyhedron](polyhedra-and-cones-basic-definitions/is-rational-polyhedron.md)
 - [Finitely generated cone](polyhedra-and-cones-basic-definitions/fg-cone.md)
 - [Recession cone](polyhedra-and-cones-basic-definitions/recession-cone.md)
-- [Encoding size of a linear program](../../../Geometry/convex-geometry/polynomial-time-linear-programming/encoding-size-of-a-linear-program.md)
+- [Encoding size of a linear program](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/encoding-size-of-a-linear-program.md)
 
 ## Proof depends on
 

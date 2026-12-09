@@ -16,6 +16,7 @@
 - [Strong Eventual Consistency iff](strong-eventual-consistency-iff.md)
 - [Causal delivery of updates](causal-delivery-of-updates.md)
 - [Happened-before between updates, by delivery](happens-before-iff-trans-gen-directly-be.md)
+- [Valid Update Prefix](valid-update-prefix.md)
 - [Convergence of operation-based CRDTs](convergence-of-operation-based-crdts.md)
 - [The ABD emulation of an atomic register](the-abd-emulation-of-an-atomic-register.md)
 - [The CAP theorem](the-cap-theorem.md)
@@ -52,3 +53,4 @@
 - [Application](application.md)
 - [Observed Before](observed-before.md)
 - [Precedes](precedes.md)
+- [Payload convergence of state-based CRDT histories with payload-preserving queries](state-based-strong-eventual-consistency.md)
