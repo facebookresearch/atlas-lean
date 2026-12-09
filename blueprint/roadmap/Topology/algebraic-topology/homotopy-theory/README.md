@@ -2,19 +2,17 @@
 
 The examples below compare the Hawaiian earring with the countable wedge and illustrate the use of cones, suspensions, and the fundamental group. For the main reading routes, see [Algebraic Topology](../README.md).
 
+## Contents
 
-See [Paths and path homotopies](../path-homotopy/README.md).
-See [Contractibility and local contractibility](../contractible-spaces/README.md).
-See [Bing's house with two rooms](../contractible-spaces/bing-s-house-with-two-rooms/README.md).
 - [Cones and suspensions](cones-and-suspensions/README.md)
-See [Higher homotopy groups](../higher-homotopy/README.md).
 - [Fundamental group of the circle](homotopy-groups-of-spheres/README.md)
-See [Adapting families of maps to open covers](../maps-subordinate-to-open-covers/README.md).
-See [Adams' theorem on spheres that are H-spaces](../sphere-calculations/h-space-sphere-iff.md).
-See [Eilenberg–MacLane space](../higher-homotopy/is-eilenberg-maclane-space.md).
 - [Stable equivalence: a map of sequential spectra inducing isomorphisms on all homotopy groups π_k, k ∈ Z](stable-equivalence-spectra.md)
-See [The fundamental groupoid](../fundamental-group/fundamental-groupoid.md).
-See [Coverings of the Hawaiian earring](../hawaiian-earring-coverings/README.md).
+
+## Related topics
+
+For background, see [paths and path homotopies](../path-homotopy/README.md), [contractibility and local contractibility](../contractible-spaces/README.md), [higher homotopy groups](../higher-homotopy/README.md), [the fundamental groupoid](../fundamental-group/fundamental-groupoid.md), and [Eilenberg–MacLane spaces](../higher-homotopy/is-eilenberg-maclane-space.md).
+
+For related material, see [Bing's house with two rooms](../contractible-spaces/bing-s-house-with-two-rooms/README.md), [coverings of the Hawaiian earring](../hawaiian-earring-coverings/README.md), [adapting families of maps to open covers](../maps-subordinate-to-open-covers/README.md), and [Adams' theorem on spheres that are H-spaces](../sphere-calculations/h-space-sphere-iff.md).
 
 ## Sources
 
