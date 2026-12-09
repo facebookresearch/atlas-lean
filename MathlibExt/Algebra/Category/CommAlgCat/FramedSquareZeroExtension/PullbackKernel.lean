@@ -117,8 +117,9 @@ theorem basePullbackKernelAddEquiv_smul (e : FramedSquareZeroExtension S M)
     (x : ↥(projectionKernel (e.basePullbackProj f))) :
     e.basePullbackKernelAddEquiv f (a • x) =
       (e.basePullbackProj f).hom a • e.basePullbackKernelAddEquiv f x := by
-  simp only [basePullbackKernelAddEquiv_apply]
-  rw [ModuleCat.restrictScalars.smul_def (M := M) f.hom.toRingHom]
+  change (show M.carrier from e.kerIso (e.basePullbackKernelFst f (a • x))) =
+    f.hom.toRingHom ((e.basePullbackProj f).hom a) •
+      (show M.carrier from e.kerIso (e.basePullbackKernelFst f x))
   exact e.basePullbackKernel_frame_mul f a x
 
 /-- The native cotangent action makes the actual coefficient framing S′-linear. -/

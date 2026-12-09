@@ -34,6 +34,9 @@ namespace MathlibExtTest.FramedSquareZeroScalarValues
 private abbrev S : CommAlgCat ℤ := CommAlgCat.of ℤ (ZMod 3)
 private abbrev M : ModuleCat (ZMod 3) := ModuleCat.of (ZMod 3) (ZMod 3)
 
+local instance : Module ↥S (Exalcomm S M) :=
+  CommAlgCat.instModuleExalcomm S M
+
 /-- The extension class underlying the nonsplit inverse witness. -/
 private def classOfPublishedWitness {c : Exalcomm S M}
     (_ : -c ≠ c) : Exalcomm S M := c
@@ -45,19 +48,19 @@ private abbrev doubleCoefficient : M.carrier →ₗ[↥S] M.carrier :=
   (2 : ↥S) • LinearMap.id
 
 /-- The published natural-cast obstruction at three detects the nonzero class. -/
-theorem class_nonzero : c ≠ 0 := SquareZeroZModNineBaerInverse.nonsplitClass_ne_zero
+private theorem class_nonzero : c ≠ 0 := SquareZeroZModNineBaerInverse.nonsplitClass_ne_zero
 
 /-- The canonical scalar double is its distinct negative, through actual coefficient pushout. -/
-theorem scalar_two_value : (2 : ↥S) • c = -c ∧ (2 : ↥S) • c ≠ c := by
+private theorem scalar_two_value : (2 : ↥S) • c = -c ∧ (2 : ↥S) • c ≠ c := by
   simpa only [exalcomm_smul_eq_pushout] using
     SquareZeroCoefficientPushoutValues.Nine.double_class_distinct
 
 /-- Three annihilates the class because it is the zero scalar in the base algebra. -/
-theorem scalar_three_zero : (3 : ↥S) • c = 0 := by
+private theorem scalar_three_zero : (3 : ↥S) • c = 0 := by
   rw [show (3 : ↥S) = 0 by decide, zero_smul]
 
 /-- The actual S-linear coefficient map sends the scalar double to the original nonzero class. -/
-theorem linear_double_on_scalar_two :
+private theorem linear_double_on_scalar_two :
     exalcommPushoutLinearMap doubleCoefficient ((2 : ↥S) • c) = c ∧
       exalcommPushoutLinearMap doubleCoefficient ((2 : ↥S) • c) ≠ 0 := by
   let f := exalcommPushoutLinearMap doubleCoefficient
@@ -76,8 +79,11 @@ theorem linear_double_on_scalar_two :
 private abbrev S₂ := SquareZeroZModFour.S
 private abbrev c₂ := SquareZeroZModFourBaerGroup.nonsplitClass
 
+local instance : Module ↥S₂ (Exalcomm S₂ SquareZeroZModFour.M) :=
+  CommAlgCat.instModuleExalcomm S₂ SquareZeroZModFour.M
+
 /-- The retained nonzero ZMod4 class has both zero group double and zero base-scalar double. -/
-theorem four_nonzero_double_values : c₂ ≠ 0 ∧ c₂ + c₂ = 0 ∧ (2 : ↥S₂) • c₂ = 0 := by
+private theorem four_nonzero_double_values : c₂ ≠ 0 ∧ c₂ + c₂ = 0 ∧ (2 : ↥S₂) • c₂ = 0 := by
   refine ⟨SquareZeroZModFourBaerGroup.nonsplitClass_ne_zero,
     SquareZeroZModFourBaerGroup.nonsplitClass_add_self, ?_⟩
   rw [show (2 : ↥S₂) = 0 by decide, zero_smul]

@@ -101,7 +101,7 @@ theorem exalcommModuleFunctor_map_hom_apply (φ : M ⟶ N) (c : Exalcomm S M) :
     ((exalcommModuleFunctor (S := S)).map φ).hom c = exalcommPushout φ.hom c := rfl
 
 instance exalcommModuleFunctor_additive : (exalcommModuleFunctor (S := S)).Additive where
-  map_add φ ψ := by
+  map_add {X Y} {φ ψ} := by
     apply ModuleCat.hom_ext
     ext c
     exact exalcommPushout_addCoefficient φ.hom ψ.hom c

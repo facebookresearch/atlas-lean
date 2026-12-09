@@ -130,6 +130,7 @@ theorem toDerivation_category_inv (h : e ⟶ e) :
 /-- Endomorphisms of a fixed framed square-zero extension commute under composition. -/
 theorem comp_comm (f g : e ⟶ e) : f ≫ g = g ≫ f := by
   apply toDerivation_injective e
+  change toDerivation (f ≫ g) = toDerivation (g ≫ f)
   rw [toDerivation_comp, toDerivation_comp]
   exact add_comm _ _
 
@@ -148,11 +149,12 @@ def derivationMulEquiv (e : FramedSquareZeroExtension S M) :
   right_inv d := by
     change Multiplicative.ofAdd ((Hom.ofDerivation e d.toAdd).toDerivation) = d
     rw [Hom.toDerivation_ofDerivation]
+    exact _root_.ofAdd_toAdd d
   map_mul' f g := by
     change Multiplicative.ofAdd ((g.asHom ≫ f.asHom).toDerivation) =
       Multiplicative.ofAdd f.asHom.toDerivation *
         Multiplicative.ofAdd g.asHom.toDerivation
-    rw [Hom.toDerivation_comp, add_comm, Multiplicative.ofAdd_add]
+    rw [Hom.toDerivation_comp, add_comm, _root_.ofAdd_add]
 
 /-- The endomorphism group equivalence retains its associated derivation. -/
 @[simp]
@@ -208,6 +210,7 @@ theorem ofDerivation_inv_apply (e : FramedSquareZeroExtension S M)
     (d : Derivation k ↥S M.carrier) (x : ↥e.E) :
     (ofDerivation e d).asIso.inv.hom.hom x =
       x - e.framingInclusion (d (e.proj.hom x)) := by
+  rw [ofDerivation_inv]
   simpa only [neg_apply, map_neg, sub_eq_add_neg] using
     Hom.ofDerivation_apply e (-d) x
 
@@ -219,13 +222,14 @@ def toDerivation (a : CategoryTheory.Aut e) : Derivation k ↥S M.carrier :=
 @[simp]
 theorem toDerivation_ofDerivation (e : FramedSquareZeroExtension S M)
     (d : Derivation k ↥S M.carrier) :
-    (ofDerivation e d).toDerivation = d :=
-  Hom.toDerivation_ofDerivation e d
+    CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation (ofDerivation e d) = d := by
+  change Hom.toDerivation (ofDerivation e d).asIso.hom = d
+  rw [ofDerivation_hom, Hom.toDerivation_ofDerivation]
 
 /-- The actual automorphism is recovered from its native derivation. -/
 @[simp]
 theorem ofDerivation_toDerivation (a : CategoryTheory.Aut e) :
-    ofDerivation e a.toDerivation = a := by
+    ofDerivation e (CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation a) = a := by
   apply CategoryTheory.Aut.ext
   apply Iso.ext
   exact Hom.ofDerivation_toDerivation a.asIso.hom
@@ -260,13 +264,15 @@ theorem ofDerivation_neg (e : FramedSquareZeroExtension S M)
 /-- The identity native automorphism has zero derivation. -/
 @[simp]
 theorem toDerivation_one (e : FramedSquareZeroExtension S M) :
-    (1 : CategoryTheory.Aut e).toDerivation = 0 :=
+    CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation (1 : CategoryTheory.Aut e) = 0 :=
   Hom.toDerivation_id e
 
 /-- Native automorphism multiplication adds the associated derivations. -/
 @[simp]
 theorem toDerivation_mul (a b : CategoryTheory.Aut e) :
-    (a * b).toDerivation = a.toDerivation + b.toDerivation := by
+    CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation (a * b) =
+      CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation a +
+        CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation b := by
   change (b.asIso.hom ≫ a.asIso.hom).toDerivation =
     a.asIso.hom.toDerivation + b.asIso.hom.toDerivation
   rw [Hom.toDerivation_comp, add_comm]
@@ -274,22 +280,27 @@ theorem toDerivation_mul (a b : CategoryTheory.Aut e) :
 /-- The native automorphism group is the additive group of native derivations. -/
 def derivationMulEquiv (e : FramedSquareZeroExtension S M) :
     CategoryTheory.Aut e ≃* Multiplicative (Derivation k ↥S M.carrier) where
-  toFun a := Multiplicative.ofAdd a.toDerivation
+  toFun a := Multiplicative.ofAdd (CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation a)
   invFun d := ofDerivation e d.toAdd
   left_inv a := ofDerivation_toDerivation a
   right_inv d := by
-    change Multiplicative.ofAdd ((ofDerivation e d.toAdd).toDerivation) = d
+    change Multiplicative.ofAdd
+      (CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation (ofDerivation e d.toAdd)) = d
     rw [toDerivation_ofDerivation]
+    exact _root_.ofAdd_toAdd d
   map_mul' a b := by
-    change Multiplicative.ofAdd ((a * b).toDerivation) =
-      Multiplicative.ofAdd a.toDerivation * Multiplicative.ofAdd b.toDerivation
-    rw [toDerivation_mul, Multiplicative.ofAdd_add]
+    change Multiplicative.ofAdd
+      (CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation (a * b)) =
+      Multiplicative.ofAdd (CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation a) *
+        Multiplicative.ofAdd (CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation b)
+    rw [toDerivation_mul, _root_.ofAdd_add]
 
 /-- The automorphism group equivalence retains its native derivation. -/
 @[simp]
 theorem derivationMulEquiv_apply (e : FramedSquareZeroExtension S M)
     (a : CategoryTheory.Aut e) :
-    derivationMulEquiv e a = Multiplicative.ofAdd a.toDerivation := rfl
+    derivationMulEquiv e a =
+      Multiplicative.ofAdd (CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation a) := rfl
 
 /-- The inverse group equivalence is the actual automorphism of the given derivation. -/
 @[simp]
@@ -300,9 +311,12 @@ theorem derivationMulEquiv_symm_apply (e : FramedSquareZeroExtension S M)
 /-- Inversion of a native automorphism negates its native derivation. -/
 @[simp]
 theorem toDerivation_inv (a : CategoryTheory.Aut e) :
-    a⁻¹.toDerivation = -a.toDerivation := by
-  change ((derivationMulEquiv e) a⁻¹).toAdd = -((derivationMulEquiv e) a).toAdd
-  rw [(derivationMulEquiv e).map_inv, Multiplicative.toAdd_inv]
+    CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation (a⁻¹) =
+      -(CommAlgCat.FramedSquareZeroExtension.Aut.toDerivation a) := by
+  have h := (derivationMulEquiv e).map_inv a
+  have hAdd := congrArg
+    (fun d : Multiplicative (Derivation k ↥S M.carrier) => d.toAdd) h
+  simpa only [derivationMulEquiv_apply, _root_.toAdd_inv, _root_.toAdd_ofAdd] using hAdd
 
 /-- Forgetting an automorphism to the native endomorphism group retains its derivation. -/
 @[simp]
