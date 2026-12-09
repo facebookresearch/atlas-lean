@@ -10,15 +10,6 @@ $$|J(U^*)| \le c_5 \alpha_5 h \prod_{p \in P(d)} (1 + 1/p), \qquad \alpha_5 = \a
 
 With the $\alpha_1$ of [the sum of the inverse first coefficients](sum-of-inverse-first-coefficients.md), this is Oesterlé's (3.5.5).
 
-## Proof
-
-Insert the bound on $\sum_q a(q)^{-1}$ into the bound for $J(U^*)$, and use $\prod_{p \in P(d)} (1 + 1/p) \ge 1$ for the last two terms.
-
-## Depends on
-
-- [Oesterlé's bound for $J(U^*)$](../bound-for-j-u-star.md), for $c_4$, $c_5$, $c_6$ and $J(U^*)$
-- [$\zeta_K(s)/\zeta(2s)$ as a sum over reduced forms](../zeta-over-zeta-double-reduced-forms.md), for $Q_d^{\mathrm{réd}}$ and $a(q)$
-
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84,
