@@ -73,6 +73,18 @@ def IsMasterSolution {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) (u : ℝ → V → ℝ) : Prop :=
   ∀ t j, HasDerivAt (fun s => u s j) ((laplacian W *ᵥ (u t)) j) t
 
+/-- Every positive-rate edge has a positive-rate reverse edge. -/
+def Reversible {V : Type*} (W : V → V → ℝ) : Prop :=
+  ∀ i j, 0 < W i j → 0 < W j i
+
+/-- A path of `n` positive-rate edges from `r` to `j`, as vertices `v 0, …, v n`. -/
+def IsPath {V : Type*} (W : V → V → ℝ) (r j : V) (n : ℕ) (v : Fin (n + 1) → V) : Prop :=
+  v 0 = r ∧ v (Fin.last n) = j ∧ ∀ k : Fin n, 0 < W (v k.castSucc) (v k.succ)
+
+/-- The detailed-balance product `∏_{k} W(v_k, v_{k+1}) / W(v_{k+1}, v_k)` along a path. -/
+noncomputable def pathWeight {V : Type*} (W : V → V → ℝ) (n : ℕ) (v : Fin (n + 1) → V) : ℝ :=
+  ∏ k : Fin n, W (v k.castSucc) (v k.succ) / W (v k.succ) (v k.castSucc)
+
 /-- `rev` pairs each directed edge with its reverse: it swaps endpoints and is an involution. -/
 def IsEdgeReversal {V E : Type*} (src tgt : E → V) (rev : E → E) : Prop :=
   (∀ e, src (rev e) = tgt e) ∧ (∀ e, tgt (rev e) = src e) ∧ ∀ e, rev (rev e) = e
