@@ -18,18 +18,6 @@ $$|k A' - l A'| \le (C_2 K^{C_2})^{k + l} |A'|.$$
 
 The identical statement holds in any multiplicative abelian group (in particular $\mathbb{F}_p^\times$) for multiplicative energy $E_\times(A)$ and iterated product/quotient sets.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Remarks
-
-The integer-lattice specialization $A \subseteq \mathbb{Z}^n$ with explicit Gowers constants and its downstream Freiman inverse theorem are recorded at [Balog–Szemerédi–Gowers theorem](../freiman-and-balog-szemer-di-gowers-theorems/balog-szemeredi-gowers.md) and [Freiman's theorem](../freiman-and-balog-szemer-di-gowers-theorems/freiman.md).
-
 ## Sources
 
 - T. Tao and V. H. Vu, *Additive Combinatorics*, Cambridge University Press (2006), §2.5, Theorem 2.29 and §6.5, [DOI: 10.1017/cbo9780511755149](https://doi.org/10.1017/cbo9780511755149).

@@ -47,6 +47,7 @@ Theorem 1 of Arratia, Goldstein and Gordon (Lemma 5.1), with a second moment bou
 ## Depends on
 
 - [Moran model with successive neutral mutations](moran-model-with-successive-neutral-mutations.md)
+- [Waiting Time](waiting-time.md)
 
 ## Proof depends on
 

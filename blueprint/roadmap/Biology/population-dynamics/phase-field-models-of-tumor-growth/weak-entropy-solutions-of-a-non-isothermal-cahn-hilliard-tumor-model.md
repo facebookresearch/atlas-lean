@@ -8,7 +8,7 @@ $$\theta_t+\theta\varphi_t-\operatorname{div}(\kappa(\theta)\nabla\theta)=|\nabl
 
 with homogeneous Neumann conditions for all unknowns. Here $\mathcal P,\mathcal A,\mathcal B,\mathcal C>0$ are proliferation, apoptosis, vascular supply and consumption rates, $\sigma_B\in(0,1)$ is the vascular nutrient level, and $|\nabla\mu|^2$ is the heat released by phase dissipation.
 
-**Hypotheses.** $F>0$ with $F'(r)=\beta(r)-\lambda r$, $\lambda\ge0$, $\beta$ monotone increasing, $\beta(0)=0$, $|\beta(r)|\le c_\beta(1+F(r))$ and $|\beta(r)|\ge k|r|$; $h\in C^1$ is increasing with $h(-1)=0$, $h\equiv1$ on $[1,\infty)$ and $h$ constant for $r\le\underline\varphi\le-1$; the conductivity is $\kappa(\theta)=1+\theta^q$ with $q\ge2$; the initial data satisfy $\varphi_0\in H^1$, $F(\varphi_0)\in L^1$, $\theta_0>0$ with $\theta_0,\log\theta_0\in L^1$, and $0\le\sigma_0\le1$.
+**Hypotheses.** $F>0$ with $F'(r)=\beta(r)-\lambda r$, $\lambda\ge0$, $\beta$ monotone increasing, $\beta(0)=0$, $|\beta(r)|\le c_\beta(1+F(r))$ and $|\beta(r)|\ge k|r|$ for constants $c_\beta,k>0$; $h\in C^1$ is increasing with $h(-1)=0$, $h\equiv1$ on $[1,\infty)$ and $h$ constant for $r\le\underline\varphi\le-1$; the conductivity is $\kappa(\theta)=1+\theta^q$ with $q\ge2$; the initial data satisfy $\varphi_0\in H^1$, $F(\varphi_0)\in L^1$, $\theta_0>0$ with $\theta_0,\log\theta_0\in L^1$, and $0\le\sigma_0\le1$.
 
 **Theorem.** Under these hypotheses, for every $T>0$ there exists a weak entropy solution $(\varphi,\mu,\theta,\sigma)$ with
 

@@ -1,4 +1,6 @@
 # Mistakes of the halving algorithm
 
-Mistakes made by halving along a sequence, processed in
-order: `seen` is the list of examples already processed.
+For a finite concept class $C$, starting from the
+labelled history, process the remaining examples in order. Count one whenever the halving
+prediction, computed from the version space of $C$ on the history, disagrees with the next label,
+then append that example to the history. An empty remaining sequence contributes zero.
