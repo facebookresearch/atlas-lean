@@ -25,9 +25,10 @@ concurrency:
 jobs:
   preflight:
     name: repository integrity
-    # Merge groups run this job, `graph` and `build` on a 16-core runner; see
-    # `build`. Here this job took 4.8 minutes, against 6.2 on the standard runner.
-    runs-on: ${{ github.event_name == 'merge_group' && '16-core-ubuntu' || 'ubuntu-24.04' }}
+    # Merge groups run this job, `graph` and `build` on the standard runner, as
+    # pull requests do; see `build`. On the 16-core runner, which merge groups
+    # used until December 2026, it took 6.1 minutes (median of 30).
+    runs-on: ubuntu-24.04
     # The import optimizer's subprocess and recovery regressions add several minutes.
     timeout-minutes: 20
     steps:
@@ -79,10 +80,12 @@ jobs:
   # after `lean-facts` has unlinked any stale link, so it cannot catch one.
   graph:
     name: check the graph
-    # On a 16-core runner in merge groups, as `build`: 3.2 to 3.5 minutes,
-    # against 4.5 to 5.5 on the standard runner.
-    runs-on: ${{ github.event_name == 'merge_group' && '16-core-ubuntu' || 'ubuntu-24.04' }}
-    timeout-minutes: 15
+    # On the standard runner in December 2026 it took 11.5 minutes in pull
+    # requests (median of 30, at most 14.4), and one run passed 15; 25 leaves
+    # about 1.7 times the longest. Merge groups ran it on the 16-core runner
+    # until December 2026, in 7.3 minutes.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       # Two commits deep: a pull request's merge commit and its first parent,
       # the base the move ledger is checked against.
@@ -220,15 +223,20 @@ jobs:
   build:
     needs: changes
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.build != 'false') }}
-    # A merge group runs on a 16-core runner, pull requests and pushes on the
-    # standard one. In probes on 25 November 2026, a merge group's build took
+    # Merge groups, pull requests and pushes all run on the standard runner,
+    # which costs nothing in a public repository; merge groups used the 16-core
+    # runner until December 2026. In probes on 25 November 2026, a merge group's build took
     # about 4 minutes on the 16-core runner against 12.5 on the standard one,
     # and 12 to 14 against 28.5 to 50.5 when main's newest build was 22 to 30
     # merges behind the group's base. The 32- and 64-core runners, whose
     # processors were older, were slower in those cases: the builds waited on
     # fixed costs and on one long module more than on parallel work.
-    runs-on: ${{ github.event_name == 'merge_group' && '16-core-ubuntu' || 'ubuntu-24.04' }}
-    timeout-minutes: 360
+    # In December 2026 a pull request's build took 24.5 minutes on the standard
+    # runner (median of 30, at most 57.7), and in the probes above 28.5 to 50.5
+    # when main's newest build was far behind; a merge group's build is the
+    # same work. 120 leaves about twice the longest.
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ github.event_name == 'merge_group' && 120 || 360 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

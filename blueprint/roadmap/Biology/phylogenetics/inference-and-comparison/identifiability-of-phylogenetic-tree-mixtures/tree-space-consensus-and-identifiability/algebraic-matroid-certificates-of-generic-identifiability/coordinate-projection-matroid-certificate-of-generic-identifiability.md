@@ -1,8 +1,10 @@
 # Coordinate projection matroid certificate of generic identifiability
 
-**Generic identifiability.** For algebraic models $M_1,\dots,M_k$ in the probability simplex $\Delta_r$ (for instance the images of phylogenetic Markov models on different trees), the discrete parameter $s\in[k]$ is *generically identifiable* if $\dim(M_{s_1}\cap M_{s_2})<\min(\dim M_{s_1},\dim M_{s_2})$ for all $s_1\ne s_2$.
+**Field.** "Let $k$ be a field of characteristic zero" (Hollering and Sullivant, Proposition 3.2).
 
-**Coordinate projection matroid.** For an irreducible variety $V\subset k^n$ and $S\subseteq[n]$ let $\pi_S$ be the coordinate projection. The sets $S$ with $\overline{\pi_S(V)}=k^{|S|}$ are the independent sets of a matroid $\mathcal M(V)$; equivalently $S$ is independent iff the vanishing ideal $P$ of $V$ satisfies $P\cap k[x_i:i\in S]=\langle0\rangle$. If $V=\overline{\phi(k^d)}$ for a polynomial parametrization $\phi$, then $\mathcal M(V)$ is the linear matroid of the columns of the transposed Jacobian $J(\phi)=(\partial\phi_j/\partial\theta_i)$ over $k(\theta)$, and (in characteristic zero) also the linear matroid of $J(\phi)$ evaluated at generic parameter values.
+**Generic identifiability.** For algebraic models $M_1,\dots,M_m$ in the probability simplex $\Delta_r$ (for instance the images of phylogenetic Markov models on different trees), the discrete parameter $s\in[m]$ is *generically identifiable* if $\dim(M_{s_1}\cap M_{s_2})<\min(\dim M_{s_1},\dim M_{s_2})$ for all $s_1\ne s_2$.
+
+**Coordinate projection matroid.** For an irreducible variety $V\subset k^n$ and $S\subseteq[n]$ let $\pi_S$ be the coordinate projection. The sets $S$ with $\overline{\pi_S(V)}=k^{|S|}$ are the independent sets of a matroid $\mathcal M(V)$; equivalently $S$ is independent iff the vanishing ideal $P$ of $V$ satisfies $P\cap k[x_i:i\in S]=\langle0\rangle$. If $V=\overline{\phi(k^d)}$ for a polynomial parametrization $\phi$, then $\mathcal M(V)$ is the linear matroid of the columns of the transposed Jacobian $J(\phi)=(\partial\phi_j/\partial\theta_i)$ over $k(\theta)$, and also the linear matroid of $J(\phi)$ evaluated at generic parameter values.
 
 **Proposition (matroid certificate).** Let $M_1,M_2\subset\Delta_r$ be irreducible algebraic models with $\dim M_1\ge\dim M_2$. If some set of coordinates $S$ satisfies
 

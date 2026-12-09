@@ -27,4 +27,5 @@ Relational algebra, functional dependencies, normal forms and lossless decomposi
 - [Concurrency control and recovery](concurrency-control-and-recovery/README.md)
 - [SQL Semantics with Nulls, Bags and Errors](sql-semantics-with-nulls-and-errors/README.md)
 - [Reasoning about dependencies](dependency-reasoning/README.md)
+- [Document spanners](document-spanners/README.md)
 - [Data exchange](data-exchange/README.md)

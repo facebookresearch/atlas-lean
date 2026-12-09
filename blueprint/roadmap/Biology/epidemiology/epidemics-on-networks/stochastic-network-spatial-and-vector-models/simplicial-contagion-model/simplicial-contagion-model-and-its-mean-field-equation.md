@@ -13,13 +13,13 @@ $$\frac{d\rho}{dt} = -\mu \rho + \sum_{\omega = 1}^{D} \beta_\omega \langle k_\o
 
 For $D = 1$ this is the SIS mean-field equation, with steady states $\rho^* = 0$ and $\rho^* = 1 - \mu / (\beta \langle k_1 \rangle)$ and a continuous transition at $\beta \langle k_1 \rangle / \mu = 1$.
 
-## Depends on
-
-- [Solution of the SIS system](../../../sir-seir-and-sis-models/sis-epidemic-model/is-solution.md)
-
 ## Expansion
 
 A susceptible vertex receives infection through an $\omega$-simplex only when all $\omega$ co-members are infectious, which under independence has probability $\rho^\omega$; there are on average $\langle k_\omega \rangle$ such simplices, and the susceptible fraction is $1 - \rho$. Summing these gain terms over $\omega$ and subtracting recoveries gives the equation. The interaction order $\omega$ thus appears as the power $\rho^\omega$: higher-order channels are negligible when few vertices are infectious but grow faster than the pairwise channel as $\rho$ increases, which is the origin of the discontinuous behaviour analysed for $D = 2$. On empirical face-to-face contact complexes and on random simplicial complexes with peaked generalized degree distributions, simulations with rescaled infectivities $\lambda = \beta \langle k \rangle / \mu$, $\lambda_\Delta = \beta_\Delta \langle k_\Delta \rangle / \mu$ agree with this mean-field picture.
+
+Statement prerequisites:
+
+- [Solution of the SIS system](../../../sir-seir-and-sis-models/sis-epidemic-model/is-solution.md)
 
 ## Sources
 

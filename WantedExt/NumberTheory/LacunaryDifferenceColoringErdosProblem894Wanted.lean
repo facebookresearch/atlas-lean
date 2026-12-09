@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.LacunaryDifferenceColoringErdosProblem894Wante
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #894, https://www.erdosproblems.com/894 (status
-PROVED). UnsolvedMath record UM-30007072 (`EP-894`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007072 (`EP-894`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The `n_k` are positive (a zero term would forbid `a = b` and make the question false), and `n_{k+1}
 ≥ (1 + ε) n_k` makes the sequence strictly increasing. A monochromatic solution is `b` and `b + n_k`

@@ -22,7 +22,8 @@ an Engel element `g` is the least `l` with `[h, g; l] = 1` for all `h`. Is there
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.88 (V. A.
-Roman'kov). UnsolvedMath record UM-00700780 (`KOU-11.88`), dataset ulamai/UnsolvedMath v1.8.0.
+Roman'kov). UnsolvedMath record UM-00700780 (`KOU-11.88`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Engel elements are bounded ones, as in the source and in Dolbak's Definition 1: `[h, g; l] = 1` for
 all `h` and some `l ≥ 1`, with `[h, g; 1] = [h, g] = h⁻¹ g⁻¹ h g` and
@@ -745,10 +746,10 @@ private theorem exists_eval_lt_pow (φ : MvPolynomial (Fin 2) ℕ) :
       omega
 
 /--
-**Engel lengths of products admit no polynomial bound (Kourovka 11.88).** There is a group $G$
-such that for every polynomial $\varphi(x, y)$ in two variables with natural-number coefficients
-there are $u, v \in G$ such that $u$, $v$ and $uv$ are Engel elements and
-$l(uv) > \varphi(l(u), l(v))$. Here $g \in G$ is an Engel element if there is a $k \ge 1$ with
+**Negation of polynomial bounds on Engel lengths of products (Kourovka 11.88), as a statement.**
+There is a group $G$ such that for every polynomial $\varphi(x, y)$ in two variables with
+natural-number coefficients there are $u, v \in G$ such that $u$, $v$ and $uv$ are Engel elements
+and $l(uv) > \varphi(l(u), l(v))$. Here $g \in G$ is an Engel element if there is a $k \ge 1$ with
 $[h, g; k] = 1$ for all $h \in G$, and its Engel length $l(g)$ is the least such $k$, where
 $[h, g; 0] = h$, $[h, g; i + 1] = [[h, g; i], g]$ and $[x, y] = x^{-1} y^{-1} x y$.
 
