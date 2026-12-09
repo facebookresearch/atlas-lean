@@ -17,9 +17,11 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 # GRAMMAR and REGULAR constraints
 
 The existing constraint API uses `Fin n` for distinct positions, `List.ofFn` for the ordered
-assignment word, and finite domains. The partial automata below reject undefined runs.
-Their transition tables are finite and exact; this supplies the finite-transition assumption
-needed for a finite grammar without requiring the whole terminal type to be finite.
+assignment word, and finite domains. The partial automata below reject undefined runs. Their
+transitions are listed in a separate finite set, and `grammar_regular_constraints` assumes that
+it lists exactly the defined transitions; this supplies the finite-transition assumption needed
+for a finite grammar without requiring the whole terminal type to be finite. The module proves
+`grammar_regular_constraints`.
 -/
 
 public section
@@ -83,31 +85,35 @@ private theorem evalFrom_nil {α : Type*} {σ : Type} (M : PartialDFA α σ) (q 
     M.evalFrom q [] = some q :=
   rfl
 
-/-- A rejected run stays rejected. -/
-private theorem foldl_none {α : Type*} {σ : Type} (M : PartialDFA α σ) (w : List α) :
-    w.foldl (fun state a => state.bind (fun q' => M.step q' a)) none = none := by
+/-- Completion runs like the partial automaton on defined states. -/
+private theorem complete_evalFrom_some {α : Type*} {σ : Type} (M : PartialDFA α σ)
+    (q : σ) (w : List α) : M.complete.evalFrom (some q) w = M.evalFrom q w :=
+  rfl
+
+/-- Completion rejects from the sink. -/
+private theorem complete_evalFrom_none {α : Type*} {σ : Type} (M : PartialDFA α σ)
+    (w : List α) : M.complete.evalFrom none w = none := by
+  have hstep : ∀ a : α, M.complete.step none a = none := fun _ => rfl
+  unfold DFA.evalFrom
   induction w with
   | nil => rfl
-  | cons a w ih => simpa using ih
+  | cons a w ih =>
+    simp only [List.foldl_cons, hstep, ih]
 
 /-- Run split over append. -/
 private theorem evalFrom_append {α : Type*} {σ : Type} (M : PartialDFA α σ) (q : σ)
     (u v : List α) :
     M.evalFrom q (u ++ v) = (M.evalFrom q u).bind (fun q' => M.evalFrom q' v) := by
-  unfold PartialDFA.evalFrom
-  rw [List.foldl_append]
-  cases h : List.foldl (fun state a => state.bind (fun q' => M.step q' a)) (some q) u with
-  | none =>
-    simp only [Option.bind_none]
-    exact foldl_none M v
-  | some q' =>
-    rfl
+  rw [← complete_evalFrom_some, DFA.evalFrom_of_append, complete_evalFrom_some]
+  cases M.evalFrom q u with
+  | none => exact complete_evalFrom_none M v
+  | some q' => exact complete_evalFrom_some M q' v
 
 /-- Single-letter run is one transition. -/
 private theorem evalFrom_singleton {α : Type*} {σ : Type} (M : PartialDFA α σ) (q : σ)
     (a : α) : M.evalFrom q [a] = M.step q a := by
-  unfold PartialDFA.evalFrom
-  simp
+  rw [← complete_evalFrom_some, DFA.evalFrom_singleton]
+  rfl
 
 /-- Cons run through a defined transition. -/
 private theorem evalFrom_cons_of_step {α : Type*} {σ : Type} (M : PartialDFA α σ)
@@ -126,21 +132,6 @@ private theorem evalFrom_cons_of_step_none {α : Type*} {σ : Type} (M : Partial
   simp only [evalFrom_singleton] at happ
   rw [h] at happ
   simpa using happ
-
-/-- Completion runs like the partial automaton on defined states. -/
-private theorem complete_evalFrom_some {α : Type*} {σ : Type} (M : PartialDFA α σ)
-    (q : σ) (w : List α) : M.complete.evalFrom (some q) w = M.evalFrom q w :=
-  rfl
-
-/-- Completion rejects from the sink. -/
-private theorem complete_evalFrom_none {α : Type*} {σ : Type} (M : PartialDFA α σ)
-    (w : List α) : M.complete.evalFrom none w = none := by
-  have hstep : ∀ a : α, M.complete.step none a = none := fun _ => rfl
-  unfold DFA.evalFrom
-  induction w with
-  | nil => rfl
-  | cons a w ih =>
-    simp only [List.foldl_cons, hstep, ih]
 
 /-- Completion preserves the accepted language. -/
 private theorem complete_accepts_eq {α : Type*} {σ : Type} (M : PartialDFA α σ) :
@@ -169,16 +160,6 @@ private theorem output_ne_nil_of_strictRightLinear {α : Type*} {G : ContextFree
     exact List.cons_ne_nil _ _
   · rw [heq]
     exact List.cons_ne_nil _ _
-
-/-- Empty form yields only the empty word. -/
-private theorem yields_nil_iff {α : Type*} {G : ContextFreeGrammar α} {w : List α} :
-    Cslib.Language.Yields G [] w ↔ w = [] := by
-  constructor
-  · intro h
-    cases h
-    rfl
-  · rintro rfl
-    exact Cslib.Language.Yields.nil
 
 /-- Nonempty forms yield nonempty words under strict right-linearity. -/
 private theorem yields_word_ne_nil_of_form_ne_nil {α : Type*} {G : ContextFreeGrammar α}
@@ -465,15 +446,6 @@ private theorem transitionGrammar_language {α : Type*} {σ : Type} (M : Partial
     rw [ContextFreeGrammar.mem_language_iff]
     exact derives_of_evalFrom M transitions htransitions M.start w q' hq'eq hq'mem hne
 
-/-- Assignment words on nonempty scopes are nonempty. -/
-private theorem ofFn_ne_nil {α : Type*} {n : ℕ} (hn : 0 < n) (x : Fin n → α) :
-    List.ofFn x ≠ [] := by
-  intro heq
-  have hlen := List.length_ofFn (f := x)
-  rw [heq] at hlen
-  simp at hlen
-  omega
-
 /-- **GRAMMAR and REGULAR constraints.** For a sequence of distinct positions with
 finite domains, GRAMMAR (also called CFG) accepts exactly the domain-respecting assignments
 whose ordered word is yielded from the start symbol. Its satisfiability is nonemptiness of
@@ -557,7 +529,7 @@ public theorem grammar_regular_constraints {α : Type*} {σ : Type} [Finite σ]
         (List.ofFn x ∈ M.complete.accepts ∧ ∀ i, x i ∈ domains i)
       rw [transitionGrammar_language M transitions htransitions,
         complete_accepts_eq]
-      have hne : List.ofFn x ≠ [] := ofFn_ne_nil hn x
+      have hne : List.ofFn x ≠ [] := by simpa [List.ofFn_eq_nil_iff] using hn.ne'
       simp [hne]
     constructor
     · exact hsat

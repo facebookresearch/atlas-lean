@@ -85,4 +85,66 @@ example : (∀ r ∈ (testDFA.transitionGrammar testTransitions).rules, r.output
   obtain ⟨_, _, _, hD, hE, _, _, _, _⟩ := grammar_regular_constraints testDFA testTransitions testHtransitions
   exact hD _ hE
 
+/-- The word `[false, true]` has a defined run ending in the accepting state `1`. -/
+private theorem testAccepts : [false, true] ∈ testDFA.accepts :=
+  ⟨1, Set.mem_singleton 1, by decide⟩
+
+example : [false, true] ∈ testDFA.accepts := testAccepts
+
+/-- The grammar generates the accepted nonempty word `[false, true]`. -/
+example : [false, true] ∈ (testDFA.transitionGrammar testTransitions).language := by
+  obtain ⟨_, _, _, _, _, _, _, hH, _⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
+  exact (hH [false, true]).mpr ⟨List.cons_ne_nil _ _, testAccepts⟩
+
+/-- The run on `[true, false]` is undefined: state `1` has no outgoing transition. -/
+example : testDFA.evalFrom testDFA.start [true, false] = none := by
+  decide
+
+/-- So `[true, false]` is rejected. -/
+example : [true, false] ∉ testDFA.accepts := by
+  rintro ⟨q, -, h⟩
+  have hnone : testDFA.evalFrom testDFA.start [true, false] = none := by decide
+  rw [hnone] at h
+  cases h
+
+/-- `testAssignment`, spelling `[false, true]`, satisfies the grammar constraint. -/
+private theorem testSatisfies :
+    GrammarSatisfies (testDFA.transitionGrammar testTransitions) testDomains testAssignment := by
+  obtain ⟨_, _, hC, _, _, _, _, _, hI⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
+  exact ((hI 2 (by decide) testDomains).1 testAssignment).mpr
+    ((hC 2 testDomains testAssignment).mpr ⟨⟨1, Set.mem_singleton 1, by decide⟩, by decide⟩)
+
+/-- The assignment spelling `[true, true]` fails: its run is undefined after one step. -/
+example :
+    ¬ GrammarSatisfies (testDFA.transitionGrammar testTransitions) testDomains
+      (fun _ => true) := by
+  obtain ⟨_, _, hC, _, _, _, _, _, hI⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
+  rw [(hI 2 (by decide) testDomains).1, hC]
+  rintro ⟨⟨q, -, h⟩, -⟩
+  have hnone : testDFA.evalFrom testDFA.start (List.ofFn fun _ : Fin 2 => true) = none := by
+    decide
+  rw [hnone] at h
+  cases h
+
+/-- Value `true` at position `1` is supported, by `testAssignment`. -/
+example : GrammarSupports (testDFA.transitionGrammar testTransitions) testDomains 1 true :=
+  ⟨testAssignment, testSatisfies, rfl⟩
+
+/-- Value `false` at position `1` is unsupported: no word ending in `false` is accepted. -/
+example : ¬ GrammarSupports (testDFA.transitionGrammar testTransitions) testDomains 1 false := by
+  obtain ⟨_, _, hC, _, _, _, _, _, hI⟩ :=
+    grammar_regular_constraints testDFA testTransitions testHtransitions
+  rintro ⟨x, hx, hx1⟩
+  rw [(hI 2 (by decide) testDomains).1, hC] at hx
+  obtain ⟨⟨q, hq, h⟩, -⟩ := hx
+  rw [Set.mem_singleton_iff] at hq
+  subst hq
+  have hall : ∀ y : Fin 2 → Bool, y 1 = false →
+      testDFA.evalFrom testDFA.start (List.ofFn y) ≠ some 1 := by
+    decide
+  exact hall x hx1 h
+
 end CSLibExtTest.ComputerScience.GrammarConstraint
