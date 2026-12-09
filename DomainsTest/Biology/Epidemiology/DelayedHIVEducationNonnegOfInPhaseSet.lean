@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.DelayedHIVEducationNonnegOfInPhaseSet
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -16,7 +17,8 @@ import Mathlib.Tactic.NormNum
 
 The tests derive phase-set invariance without assuming forward nonnegativity and verify
 the sign of the delayed infected component in both the initial history and forward time.
-Concrete examples use a strictly positive equilibrium with zero delay and delay two.
+Concrete examples use a strictly positive equilibrium with zero delay and delay two, and a
+disease-free trajectory with nonconstant susceptible population and delay two.
 
 ## References
 
@@ -70,6 +72,33 @@ private theorem solution (u : ℝ) : (parameters u).IsSolution
 private theorem initial (u : ℝ) : (parameters u).InPhaseSet 1 (1 / 2) (1 / 2) 1
     (fun _ => 1) := by
   norm_num [Params.InPhaseSet, parameters]
+
+private theorem disease_free_solution (u : ℝ) : (parameters u).IsSolution
+    (fun t => 5 - 4 * Real.exp (-t)) (fun _ => 0) (fun _ => 0) (fun _ => 0)
+    (fun _ => 0) := by
+  refine ⟨?_, continuous_const, continuous_const, continuous_const, continuous_const,
+    ?_, ?_, ?_, ?_, ?_⟩
+  · exact continuous_const.sub
+      (continuous_const.mul (Real.continuous_exp.comp continuous_id.neg))
+  · intro t _
+    have h := (((hasDerivAt_id t).neg.exp).const_mul 4).const_sub 5
+    simpa [parameters] using h.hasDerivWithinAt (s := Ici t)
+  · intro t _
+    simpa [parameters] using (hasDerivWithinAt_const t (Ici t) (0 : ℝ))
+  · intro t _
+    simpa [parameters] using (hasDerivWithinAt_const t (Ici t) (0 : ℝ))
+  · intro t _
+    simpa [parameters] using (hasDerivWithinAt_const t (Ici t) (0 : ℝ))
+  · intro t _
+    simpa [parameters] using (hasDerivWithinAt_const t (Ici t) (0 : ℝ))
+
+private theorem disease_free_initial (u : ℝ) : (parameters u).InPhaseSet
+    (5 - 4 * Real.exp (-0)) 0 0 0 (fun _ => 0) := by
+  norm_num [Params.InPhaseSet, parameters]
+
+example (t : ℝ) (ht : 0 ≤ t) : 0 ≤ 5 - 4 * Real.exp (-t) :=
+  (nonneg_of_inPhaseSet (parameters 2) (admissible 2 (by norm_num))
+    (disease_free_solution 2) (disease_free_initial 2) t ht).1
 
 example : (parameters 0).InPhaseSet 1 (1 / 2) (1 / 2) 1 (fun _ => 1) :=
   phase_invariant (parameters 0) (admissible 0 (by norm_num)) (solution 0) (initial 0)

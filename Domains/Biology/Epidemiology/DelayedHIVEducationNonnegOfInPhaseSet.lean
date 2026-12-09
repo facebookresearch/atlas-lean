@@ -30,8 +30,8 @@ with right derivatives to exponentially weighted components, including the delay
 ## Main results
 
 * `nonneg_of_inPhaseSet`:
-  all five components of a solution starting in the phase set are nonnegative for every
-  nonnegative time.
+  for admissible parameters, all five components of a solution whose initial state with
+  history `I` lies in the phase set are nonnegative for every nonnegative time.
 
 ## References
 

@@ -21,9 +21,8 @@ stability, the phase set `𝒳_u`, the threshold results for the disease-free eq
 eventual upper bound on the infected class are in
 `Domains.Biology.Epidemiology.DelayedHIVEducation`. `nonneg_of_inPhaseSet` is proved in
 `Domains.Biology.Epidemiology.DelayedHIVEducationNonnegOfInPhaseSet`. The statements in this
-module are the results of arXiv:2101.05925v2 whose proofs use the well-posedness theory of delay
-equations, persistence theory for semiflows, or a bifurcation analysis. Both assume admissible
-parameters (`Params.Admissible`):
+module are the results of arXiv:2101.05925v2 whose proofs use persistence theory for semiflows or
+a bifurcation analysis. Both assume admissible parameters (`Params.Admissible`):
 
 * `permanence`: if `β₁, β₂ ≤ β₀` and `β₀ > 𝒟₀`, then for the solutions whose initial state with
   history `I` lies in `𝒳_u`, with `S₀(0) > 0` and `I > 0` on `[-u, 0]`, the infected class is
