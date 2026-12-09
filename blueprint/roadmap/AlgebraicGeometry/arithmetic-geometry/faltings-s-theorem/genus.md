@@ -1,10 +1,7 @@
 # Genus of a function field
 
 Let $F$ be a function field over a field $K$, that is, a finite extension of $K(t)$. The genus of
-$F/K$ is the $K$-finrank of the quotient
-$$
-\mathcal{A}_F / (\mathcal{A}_F(0) + F),
-$$
+$F/K$ is the $K$-finrank of the quotient $\mathcal{A}_F / (\mathcal{A}_F(0) + F)$,
 where $\mathcal{A}_F$ is the adele ring, $\mathcal{A}_F(0)$ is the subspace of integral adeles,
 and $F$ denotes its image under the principal (diagonal) embedding $f \mapsto (f)_v$. This
 natural-valued finrank is $0$ if the quotient is infinite-dimensional over $K$.
