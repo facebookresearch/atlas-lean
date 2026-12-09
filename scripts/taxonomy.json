@@ -2662,6 +2662,7 @@
   "WantedExt/TheoryOfComputation/DistributedAutomataSchedulersWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Automata over data and structures"},
   "WantedExt/TheoryOfComputation/DistributedAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Automata over data and structures"},
   "WantedExt/TheoryOfComputation/EnhancedTargetCollisionResistanceWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Inaccessible Entropy and Universal One-Way Hashing", "folder": "inaccessible-entropy-and-universal-one-way-hashing"},
+  "WantedExt/TheoryOfComputation/EntangledValueWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Interactive proofs"},
   "WantedExt/TheoryOfComputation/EqualityCommunicationMatrixWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Equality Lower Bounds and Randomized Separation"},
   "WantedExt/TheoryOfComputation/EqualityDiagonalFoolingSetWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Equality Lower Bounds and Randomized Separation"},
   "WantedExt/TheoryOfComputation/ExactBooleanLearningWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Learning under the uniform distribution"},
