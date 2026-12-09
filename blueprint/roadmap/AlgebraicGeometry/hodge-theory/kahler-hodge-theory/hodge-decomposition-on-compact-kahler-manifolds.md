@@ -19,16 +19,16 @@ $$b_{2m+1}(X) = 2 \sum_{p=0}^m h^{p, 2m+1-p}(X) \in 2\mathbb{Z}.$$
 ## Depends on
 
 - [Equality of Laplacians on Kähler manifolds](equality-of-kahler-laplacians.md)
-- [Hodge isomorphism theorem](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/hodge-isomorphism-theorem.md)
-- [De Rham's theorem](../../../Geometry/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-theorem.md)
+- [Hodge isomorphism theorem](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/hodge-isomorphism-theorem.md)
+- [De Rham's theorem](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-theorem.md)
 - [Pure Hodge Structure](../../../Geometry/not-yet-classified/rational-hodge-structures/pure-hodge-structure.md)
 
 ## Proof depends on
 
 - [Equality of Laplacians on Kähler manifolds](equality-of-kahler-laplacians.md)
 - [Hermitian Laplacians and the Dolbeault Hodge theorem](hermitian-laplacians-and-dolbeault-hodge-theorem.md)
-- [Hodge isomorphism theorem](../../../Geometry/riemannian-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/hodge-isomorphism-theorem.md)
-- [De Rham's theorem](../../../Geometry/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-theorem.md)
+- [Hodge isomorphism theorem](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/hodge-isomorphism-theorem.md)
+- [De Rham's theorem](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-theorem.md)
 - [Pure Hodge Structure](../../../Geometry/not-yet-classified/rational-hodge-structures/pure-hodge-structure.md)
 
 ## Sources

@@ -10,10 +10,6 @@ $$\epsilon_m^2=\|f-f_m\|_2^2\le\frac{V^2}{\pi\,\omega_0\,m}.$$
 
 In particular the describing-function (first-harmonic) error obeys $\epsilon_1^2\le V^2/(\pi\omega_0)$.
 
-## Expansion
-
-Theorem 1 is the classical estimate that Fourier coefficients of a function of bounded variation decay like $|C_n|\le V/(2\pi|n|)$, so the tail $\sum_{|n|>m}|C_n|^2$ is $O(V^2/m)$; multiplying by the period converts it into the integrated square error.
-
 ## Sources
 
 - C. R. Giardina and P. M. Chirlian, "Bounds on the truncation error of periodic signals", IEEE Transactions on Circuit Theory 19(2) (1972), 206–207.
