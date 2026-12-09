@@ -1,19 +1,11 @@
 # A polynomial-time statement map transfers efficient special-HVZK simulation and efficient verification
 
-Let $(P'_i)$ be an indexed family of Sigma protocols with word encodings of index, statements, commitments, challenges and responses, and let $g_i$ be statement maps whose word form $g^w$ is computable in deterministic polynomial time and agrees with $g_i$ on encodings; let the derived family $(P'_i)_{f_i, g_i}$ use a new statement encoding. If condition (i) of a language reduction holds and $P'$ has special HVZK realized by one uniform strict probabilistic polynomial-time simulator within statistical distance $\delta_i$ of an exact special-HVZK simulator, then the derived family has the same property with the same $\delta_i$; the derived simulator computes $g$ and runs the simulator of $P'$. Likewise, if the deterministic acceptance test of $P'$ on transcripts is polynomial-time computable, so is the derived verifier's test. The witness map $f$ need not be efficient, and the efficiency of the derived honest prover is not asserted.
+Let the protocols be indexed, with bitstring encodings for the index, both statement types, commitments, challenges and responses. At every index the honest prover uses uniform coins from a finite nonempty type, and the commitment and response types are finite. The challenge type need not be finite. A single deterministic polynomial-time word map, on the encoded index and new statement, agrees on all such inputs with the statement map from the new protocol to the old one.
 
-## Proof sketch
+For simulation, assume that the witness and statement maps take every valid new pair to a valid old pair. Suppose one polynomial-time budget function and one polynomial-time evaluator realize the encoded simulator law on every old statement and challenge, using as many independent fair bits as the length of the budget word. Suppose there is an exact reference law that equals the honest commitment–response law for every valid old pair and fixed challenge, and the simulator law is within statistical distance δᵢ of this reference there. Precomposing the budget and evaluator with the word map on the statement leaves both polynomial-time. They realize the pulled-back simulator law on every new statement and challenge; the pulled-back reference law is exact on valid new pairs, and the same bound δᵢ holds there for every fixed challenge.
 
-Compose the polynomial-time program for $g^w$ with the simulator (respectively verifier) program of $P'$; polynomial-time composition preserves strict PPT bounds, and correctness of the composition on encodings follows from agreement of $g^w$ with $g$ and the non-efficient transfer.
-
-## Depends on
-
-- [Derived Sigma protocols along a language reduction inherit completeness and special HVZK](sigma-protocols-along-language-reductions.md)
-
-## Proof depends on
-
-- [Derived Sigma protocols along a language reduction inherit completeness and special HVZK](sigma-protocols-along-language-reductions.md)
+Independently, if one deterministic polynomial-time test agrees with the old verifier on every encoded statement and transcript, mapping the statement first gives a polynomial-time test agreeing with the derived verifier on every encoded statement and transcript. The witness map need not be efficient; no efficiency assertion is made for the honest prover.
 
 ## Sources
 
-- D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", version 0.6, 2023.
+- D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023), §19.4, Definitions 19.3 and 19.5, and §20.2, p. 829, for the protocol and language-reduction construction. The indexed word-program formulation and its statistical-error bound are the formulation here.
