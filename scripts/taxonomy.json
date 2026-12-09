@@ -31933,6 +31933,7 @@
   "Domains/Biology/StatisticalGenetics/SumHer": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "PhyslibExt/Particles/StandardModel/SingletOctetColorComponents": {"to": "Physics/quantum-field-theory", "title": "Partons and quantum chromodynamics"},
   "WantedExt/AlgebraicGeometry/EynardOrantinSpectralCurveWanted": {"to": "AlgebraicGeometry/algebraic-curves", "title": "Moduli spaces of curves, CohFTs, Hurwitz theory, and integrable hierarchies", "folder": "moduli-of-curves"},
+  "WantedExt/AlgebraicGeometry/VertexWeightedMetricGraphWanted": {"to": "AlgebraicGeometry/nonarchimedean-geometry", "title": "Skeletons, semistable models, and dual complexes", "folder": "skeletons-and-semistable-models"},
   "WantedExt/Analysis/StationaryIterationConvergenceWanted": {"to": "Analysis/numerical-analysis", "title": "Stationary iterative methods"},
   "WantedExt/Analysis/SteadyStateStepResponseWanted": {"to": "Analysis/control-theory", "title": "Steady-state step response of a stable linear system"},
   "WantedExt/Biology/GeneralizedGrowthModelWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
