@@ -1,4 +1,4 @@
-# The disease-free state is an equilibrium
+# Disease-free equilibrium of the leaky-vaccine model, as a statement
 
 For admissible parameters,
 `field P (dfe P) = 0`.

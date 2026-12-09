@@ -157,8 +157,7 @@ theorem anonymousPricingBenchmark_ne_top_of_isRegular {n : ℕ} (ν : Fin n → 
     (bddAbove_expectedAnonymousRevenue_of_isRegular ν h0 hreg)).ne
 
 /-- **`OPT ≤ 4 · AR`** for at least one buyer and regular probability laws on `[0, ∞)`. The set of
-revenues is nonempty and bounded above by `4 · AR`, so the `sSup` is a least upper bound. The
-factor `4` is not sharp. -/
+revenues is nonempty and bounded above by `4 · AR`, so the `sSup` is a least upper bound. -/
 theorem optimalSupportRevenue_le_four_mul_ar {n : ℕ} [Nonempty (Fin n)] (ν : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) :
@@ -304,7 +303,8 @@ theorem sSup_finiteTriangularOptToARRatios_le_regular :
   csSup_le_csSup bddAbove_regularOptToARRatios finiteTriangularOptToARRatios_nonempty
     finiteTriangular_subset_regular
 
-/-- **`sSup (OPT / AR) ≤ 4`** over the regular class: a proved, nonsharp bound. -/
+/-- **`sSup (OPT / AR) ≤ 4`** over the regular class `regularOptToARRatios` (ratios `OPT / AR` over
+`n ≥ 1` independent buyers with regular probability laws on `[0, ∞)` and `0 < AR`). -/
 theorem sSup_regularOptToARRatios_le_four : sSup regularOptToARRatios ≤ 4 := by
   refine csSup_le (finiteTriangularOptToARRatios_nonempty.mono finiteTriangular_subset_regular) ?_
   rintro r ⟨n, hne, ν, h0, hreg, hpos, rfl⟩
@@ -315,9 +315,23 @@ theorem sSup_regularOptToARRatios_le_four : sSup regularOptToARRatios ≤ 4 := b
   rw [div_le_iff₀ hARpos]
   exact optimalSupportRevenue_le_four_mul_ar (fun i => (ν i : Measure ℝ)) h0 hreg
 
-/-- **The triangular extremality question as a `Prop`**: the supremum of `OPT / AR` over the
-finite triangular class `finiteTriangularOptToARRatios` equals that over the regular class
-`regularOptToARRatios`. -/
+/-- **The statement that the finite triangular and regular OPT/AR suprema are equal.**
+The supremum of `OPT / AR` over the finite triangular class `finiteTriangularOptToARRatios`
+equals that over the regular class `regularOptToARRatios`.
+
+This is equality of suprema and asks for no single attaining market; the finite triangular class
+excludes `TRI(∞)`. Jin, Lu, Tang and Xiao (arXiv:1804.00480v2, §5, Remark 4) conjecture "that the
+worst case of the Myerson Auction vs. Anonymous Reserve problem is reached by a triangular
+instance", and their triangular instances include `TRI(∞)`. Jin, Lu, Qi, Tang and Xiao
+(arXiv:1811.00763v1, 2 November 2018, §1) write of the ratio of Myerson Auction to the
+second-price auction with anonymous reserve: "Whether our upper bound of
+$\mathcal{C}^{*}\approx 2.62$ is tight or not remains unknown." The source is an unrefereed
+preprint.
+
+Sources: Yaonan Jin, Pinyan Lu, Zhihao Gavin Tang and Tao Xiao, "Tight Revenue Gaps among Simple
+Mechanisms", SIAM J. Comput. 49(5) (2020), arXiv:1804.00480v2, §5, Remark 4; Yaonan Jin, Pinyan
+Lu, Qi Qi, Zhihao Gavin Tang and Tao Xiao, "Tight Approximation Ratio of Anonymous Pricing",
+arXiv:1811.00763v1, §1. -/
 def TriangularARExtremalityConjecture : Prop :=
   sSup finiteTriangularOptToARRatios = sSup regularOptToARRatios
 
