@@ -53888,6 +53888,7 @@
 "Cslib.Scheduling.RealTime.JobSchedule.service_release": "22bd8b2bb0d49e00",
 "Cslib.Scheduling.RealTime.JobSchedule.service_sub_le": "f1f0dba421a13fb2",
 "Cslib.Scheduling.RealTime.JobsFeasible": "a40049fac6f02ef8",
+"Cslib.Scheduling.RealTime.JobsSharing.jobsSharingBinarySemaphores": "bcfe6bc6e6e5aaf8",
 "Cslib.Scheduling.RealTime.PeriodicTask": "988a18f6c417edaa",
 "Cslib.Scheduling.RealTime.Semaphore.Admissible": "d1000f2e7a7092b3",
 "Cslib.Scheduling.RealTime.Semaphore.Arrivals": "bf52994346d43705",
