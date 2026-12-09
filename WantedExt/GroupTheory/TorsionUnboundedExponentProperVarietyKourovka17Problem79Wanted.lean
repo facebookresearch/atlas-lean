@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.TorsionUnboundedExponentProperVarietyKourovka17
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.79 (O.
-Macedońska). UnsolvedMath record UM-00701381 (`KOU-17.79`), dataset ulamai/UnsolvedMath v1.8.0.
+Macedońska). UnsolvedMath record UM-00701381 (`KOU-17.79`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Torsion: every element has finite order; unbounded exponent: `Monoid.exponent G = 0` (no `n > 0`
 with `gⁿ = 1` for all `g`); generating a proper variety: `G` satisfies a nontrivial law, an element

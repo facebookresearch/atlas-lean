@@ -8,12 +8,22 @@ An observer can change how often they say “yes” without detecting signals an
 - [Predict cue weights and the combined threshold](maximum-likelihood-cue-combination.md) when vision and touch measure the same quantity.
 - **Graduate.** [Infer whether two cues share a cause](causal-inference-common-cause-versus-segregation.md). Compare a single-source estimate with a model-averaged estimate as the cues disagree.
 
+- [Causal inference in multisensory perception: common cause versus segregation](causal-inference-common-cause-versus-segregation.md)
+
 - [Criterion Location](criterion-location.md)
 
-- [False Alarm Rate](false-alarm-rate.md)
+- [Joint Posterior](joint-posterior.md)
 
-- [Hit Rate](hit-rate.md)
+- [Joint Prior](joint-prior.md)
+
+- [Likelihood](likelihood.md)
 
 - [Likelihood Ratio](likelihood-ratio.md)
 
-- [Normal Quantile](normal-quantile.md)
+- [Observation Density](observation-density.md)
+
+- [Observation Law](observation-law.md)
+
+- [Source Law](source-law.md)
+
+- [Source Posterior](source-posterior.md)
