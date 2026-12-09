@@ -4,13 +4,15 @@ Let $M$ be a countable [discrete-time Markov chain](../../../temporal-logic/prob
 
 $$\Pr_s\{\pi:\pi(1)\in A\}=\sum_{t\in R(s)}P(s,t)\chi_A(t).$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Discrete-time Markov chains](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
 - [Infinite path from a state](../../../temporal-logic/probabilistic-model-checking/infinite-path.md)
 - [Path measure of a discrete-time Markov chain](../../../temporal-logic/probabilistic-model-checking/path-measure.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Path cylinder](../../../temporal-logic/probabilistic-model-checking/cylinder.md)
 - [Measurability of a cylinder](../../../temporal-logic/probabilistic-model-checking/measurable-set-cylinder.md)
