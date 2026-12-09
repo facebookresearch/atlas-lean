@@ -1,12 +1,12 @@
-# Local distributed algorithms
+# Defective Colouring
 
-Every finite simple graph of maximum degree `Δ` has a `d`-defective colouring with
-`⌈(Δ + 1) / (d + 1)⌉` available colours: each vertex has at most `d` neighbours of its own
-colour. Here `d : ℕ` expresses the nonnegative integer defect bound, and natural-number
-division `(Δ + d + 1) / (d + 1)` equals this ceiling since `d + 1 > 0`.
+Every finite simple graph of maximum degree $\Delta$ has a $d$-defective colouring with
+$k = \lceil(\Delta + 1) / (d + 1)\rceil$ available colours: each vertex has at most $d$ neighbours
+of its own colour. Here $d \in \mathbb{N}$ expresses the nonnegative integer defect bound, and
+natural-number division $(\Delta + d + 1) / (d + 1)$ equals this ceiling since $d + 1 > 0$.
 
-The palette `Fin k` is a relabelling of `{1, …, k}`; every colour need not be used.
-For `d = 0`, the neighbour bound is precisely proper colouring. Connectedness and distinct
+The palette `Fin k` is a relabelling of $\{1, \dots, k\}$; every colour need not be used.
+For $d = 0$, the neighbour bound is precisely proper colouring. Connectedness and distinct
 polynomially bounded vertex identifiers describe the distributed setting and are unnecessary
 for this existence result, which holds for every finite simple graph, including the empty graph.
 
