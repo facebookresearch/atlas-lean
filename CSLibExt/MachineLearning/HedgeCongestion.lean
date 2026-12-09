@@ -308,7 +308,7 @@ Here the strategies of player $i$ are indexed by `Fin (n i)`, with $n_i = |S_i| 
 is run on the costs $c_i(s) \in [-M, M]$, which equal the game's costs. The time-averaged outcome
 distribution is the average, over the rounds $t = 0, \dots, T - 1$, of the product of the players'
 mixed strategies in round $t$. A player with a single strategy, for whom the rate
-$\sqrt{\ln 1 / T}/M$ is $0$, may use any positive rate: its play is the same for every rate.
+$\sqrt{\ln 1 / T}/M$ is $0$, may use any positive rate.
 
 Source's version: Roughgarden's Theorem 3.3 bounds the time-averaged cost of sequences of pure
 outcomes in which every player has vanishing regret, through inequality (25), and his Remark 3.4
