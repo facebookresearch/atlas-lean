@@ -20,8 +20,8 @@ public import MathlibExt.Combinatorics.Enumerative.EndheredPatterns
 # Symmetry, enumeration and Poisson limits for endhered patterns
 
 Source: C. Biane, G. Hampikian, S. Kirgizov and K. Nurligareev, *Endhered patterns in
-matchings and RNA*, §2, Corollary 2.6, Theorem 2.8, Corollaries 2.10 and 2.12,
-Theorem 2.16 and Corollaries 2.18–2.19.
+matchings and RNA*, arXiv:2404.18802v4, §2, Lemma 2.4, Corollary 2.6, Theorem 2.8,
+Corollaries 2.10 and 2.12, Theorem 2.16 and Corollaries 2.18–2.19.
 -/
 
 open Filter MeasureTheory ProbabilityTheory
@@ -29,14 +29,26 @@ open scoped Asymptotics Topology
 
 namespace MetaMathlibExt.Endhered
 
-/-- Increasing and decreasing endhered patterns of length `p` have a symmetric joint
-distribution. At length two, let `a n k` count matchings with `k` nested pairs (`21`);
-it also counts matchings with `k` crossing pairs (`12`). The three-term recurrence below
-holds for every integer `k`, with initial row supported at zero. The zero and one columns
-also satisfy the indicated second-order recurrences. For each fixed natural `k`, the exact
-leading term is `(2/e)^(n+1/2) * n^n / (2^k * k!)`, and the ratio of column `k` to the next
-tends to `2*(k+1)`. For either pattern, its count in a uniform matching converges in law to
-Poisson with rate `1/2`. These are marginal limits, not a claim of independence. -/
+/-- **Joint symmetry, recurrences and limits for endhered patterns.** Among size-$n$ matchings,
+for every $n,p,k,m\in\mathbb N$ the number with $k$ decreasing and $m$ increasing occurrences
+of length $p$ is unchanged when $k$ and $m$ are exchanged. At length two, $a_{n,k}$ counts
+matchings with $k$ stacked pairs: two nested arcs with consecutive starts and consecutive ends
+(`21`). For every integer $k$ this also counts matchings with $k$ occurrences of two crossing
+arcs with consecutive starts and consecutive ends (`12`).
+
+The initial row is $a_{1,0}=1$ and $a_{1,k}=0$ for $k\ne0$. For $n\ge1$ and $k\in\mathbb Z$,
+$a_{n+1,k}=a_{n,k-1}+2(n-k)a_{n,k}+2(k+1)a_{n,k+1}$.
+Starting from $a_{2,0}=2$ and $a_{2,1}=1$, the first two columns satisfy, for $n\ge2$,
+$a_{n+1,0}=2n a_{n,0}+2(n-1)a_{n-1,0}$ and $a_{n+1,1}=2n(a_{n,1}+a_{n-1,1})$.
+
+As $n\to\infty$, for each fixed $k\in\mathbb N$,
+$a_{n,k}\sim (2/e)^{n+1/2}n^n/(2^k k!)$ and $a_{n,k}/a_{n,k+1}\to 2(k+1)$.
+For each of `21` and `12`, its occurrence count in a uniformly chosen size-$n$ matching
+converges in distribution to a Poisson law of rate $1/2$ (separate marginal limits).
+
+Source: Biane, Hampikian, Kirgizov and Nurligareev, *Endhered patterns in matchings and RNA*,
+arXiv:2404.18802v4, §2, Lemma 2.4, Corollary 2.6, Theorem 2.8, Corollaries 2.10 and 2.12,
+Theorem 2.16 and Corollaries 2.18–2.19. The empty pattern is counted nowhere here. -/
 theorem_wanted endheredPatternStatistics :
     (∀ n p k m : ℕ,
       jointCount n (Fin.revPerm (n := p)) (Equiv.refl _) k m =

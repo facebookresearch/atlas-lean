@@ -20,14 +20,18 @@ block is matched to the prescribed vertex of the second. Positions need not be m
 overlapping occurrences count separately.
 
 Source: C. Biane, G. Hampikian, S. Kirgizov and K. Nurligareev, *Endhered patterns in
-matchings and RNA*, §2, Definition 2.1.
+matchings and RNA*, arXiv:2404.18802v4, §2, Definition 2.1.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Endhered
 
-/-- Perfect matchings on the linearly ordered vertices `0, …, 2*n-1`. -/
+/-- **Perfect matchings on ordered vertices.** A matching of size `n` is a fixed-point-free
+involution on the vertices `0, …, 2*n-1`.
+
+Source: Biane, Hampikian, Kirgizov and Nurligareev, *Endhered patterns in matchings and
+RNA*, arXiv:2404.18802v4, §2. The vertices here are numbered from zero. -/
 abbrev Matching (n : ℕ) := {σ : Fin (2 * n) → Fin (2 * n) // IsLinearChordDiagram n σ}
 
 instance (n : ℕ) : Nonempty (Matching n) :=
@@ -37,10 +41,13 @@ instance (n : ℕ) : Nonempty (Matching n) :=
     have := i.isLt
     omega, Fin.rev_rev i⟩⟩⟩
 
-/-- The pattern `π` occurs with left block starting at `i` and right block starting at `j`.
-Its permutation lists the left partners in right-block order, so left offset `t` is joined
-to right offset `π.symm t`. The two blocks may abut. By convention an empty pattern occurs
-at no position. -/
+/-- **Endhered occurrence at two starts.** In a matching `M` of size `n`, a permutation `π`
+of length `p` occurs at the zero-based starts `i,j` exactly when `0 < p`, `i + p ≤ j`,
+`j + p ≤ 2*n`, and `M(i + t) = j + π.symm(t)` for each `0 ≤ t < p`. The blocks may abut;
+the empty pattern occurs nowhere by convention.
+
+Source: Biane, Hampikian, Kirgizov and Nurligareev, *Endhered patterns in matchings and
+RNA*, arXiv:2404.18802v4, §2, Definition 2.1. The empty-pattern convention is local. -/
 def OccursAt {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) (i j : Fin (2 * n)) : Prop :=
   0 < p ∧ ∃ h : i.val + p ≤ j.val, j.val + p ≤ 2 * n ∧
     ∀ t : Fin p, (M.val ⟨i.val + t.val, by have := t.isLt; omega⟩).val = j.val + (π.symm t).val
@@ -50,28 +57,46 @@ instance {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) (i j : Fin (2 * 
   unfold OccursAt
   infer_instance
 
-/-- The left block of an occurrence determines the position of its right block. -/
+/-- **Uniqueness of the right start.** If the same pattern occurs at `(i,j)` and `(i,j′)` in
+the same matching, then `j = j′`. Each occurrence requires positive pattern length.
+
+Source: derived here. -/
 theorem rightStart_unique {n p : ℕ} {M : Matching n} {π : Equiv.Perm (Fin p)}
     {i j j' : Fin (2 * n)} (h : OccursAt M π i j) (h' : OccursAt M π i j') : j = j' := by
   obtain ⟨hp, _, _, e⟩ := h
   obtain ⟨_, _, _, e'⟩ := h'
   exact Fin.ext (Nat.add_right_cancel ((e ⟨0, hp⟩).symm.trans (e' ⟨0, hp⟩)))
 
-/-- Number of occurrences of `π`, counting the left starts at which it occurs. In particular,
-the empty pattern has count zero. -/
+/-- **Occurrence count in one matching.** For a matching `M` on `2*n` vertices,
+`occurrences M π` is the number of left starts `i` for which some `j` satisfies
+`OccursAt M π i j`. Overlapping occurrences with different left starts count separately.
+
+Source: Biane, Hampikian, Kirgizov and Nurligareev, *Endhered patterns in matchings and
+RNA*, arXiv:2404.18802v4, §2, Definition 2.1. Left starts suffice by `rightStart_unique`. -/
 def occurrences {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) : ℕ :=
   (Finset.univ.filter fun i ↦ ∃ j, OccursAt M π i j).card
 
-/-- Number of size-`n` matchings having exactly `k` occurrences of `π`. Comparing in `ℤ`
-extends the counts by zero to negative indices. -/
+/-- **Counting array for one pattern.** For `k : ℤ`, `count n π k` counts the matchings `M`
+on `2*n` ordered vertices for which `occurrences M π`, viewed as an integer, equals `k`.
+
+Source: Biane, Hampikian, Kirgizov and Nurligareev, *Endhered patterns in matchings and
+RNA*, arXiv:2404.18802v4, §2. Integer indices give the zero extension to negative counts. -/
 def count (n : ℕ) {p : ℕ} (π : Equiv.Perm (Fin p)) (k : ℤ) : ℕ :=
   (Finset.univ.filter fun M : Matching n ↦ (occurrences M π : ℤ) = k).card
 
-/-- Number of matchings with `k` occurrences of `π` and `m` occurrences of `τ`. -/
+/-- **Joint counting array.** For patterns `π, τ` of the same length and natural numbers `k,m`,
+`jointCount n π τ k m` counts size-`n` matchings with exactly `k` occurrences of `π` and `m`
+occurrences of `τ` in the same matching.
+
+Source: Biane, Hampikian, Kirgizov and Nurligareev, *Endhered patterns in matchings and
+RNA*, arXiv:2404.18802v4, §2, Corollary 2.6. -/
 def jointCount (n : ℕ) {p : ℕ} (π τ : Equiv.Perm (Fin p)) (k m : ℕ) : ℕ :=
   (Finset.univ.filter fun M : Matching n ↦ occurrences M π = k ∧ occurrences M τ = m).card
 
-/-- Negative occurrence indices have empty fibers. -/
+/-- **Negative count boundary.** For any size `n` and pattern `π`, `count n π k = 0`
+whenever the integer `k` is negative.
+
+Source: derived here. -/
 theorem count_of_neg {n p : ℕ} (π : Equiv.Perm (Fin p)) {k : ℤ} (hk : k < 0) :
     count n π k = 0 := by
   simp [count, show ∀ a : ℕ, (a : ℤ) ≠ k by omega]
@@ -87,8 +112,10 @@ private theorem leftEndpoint {n p : ℕ} {M : Matching n} {π : Equiv.Perm (Fin 
   have := t.isLt
   omega
 
-/-- Any pattern of length at least two has at most `n - 1` occurrences in a nonempty matching:
-its start must be a left endpoint, but it cannot be the last left endpoint. -/
+/-- **Upper bound on occurrences.** If `0 < n` and `π` has length at least two, then
+`occurrences M π < n` for every size-`n` matching `M`.
+
+Source: derived here. -/
 theorem occurrences_lt_size {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p))
     (hn : 0 < n) (hp : 2 ≤ p) : occurrences M π < n := by
   let L := Finset.univ.filter fun i ↦ i < M.val i
@@ -130,7 +157,10 @@ theorem occurrences_lt_size {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p
     S.card < L.card := Finset.card_lt_card (show S ⊂ L from ⟨hsub, hproper⟩)
     _ = n := hcard
 
-/-- The upper zero boundary of the counting array for patterns of length at least two. -/
+/-- **Upper zero boundary.** For `0 < n` and a pattern `π` of length at least two,
+`count n π k = 0` whenever the integer `k` satisfies `n ≤ k`.
+
+Source: derived here. -/
 theorem count_of_size_le {n p : ℕ} (π : Equiv.Perm (Fin p)) (hn : 0 < n) (hp : 2 ≤ p)
     {k : ℤ} (hk : (n : ℤ) ≤ k) : count n π k = 0 := by
   have hne (M : Matching n) : (occurrences M π : ℤ) ≠ k := by
