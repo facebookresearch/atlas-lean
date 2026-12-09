@@ -17,19 +17,20 @@ import Mathlib.Tactic.Linarith
 /-!
 # Mott's three-dimensional variable-range hopping law
 
-`WantedExt.Physics.mott_variable_range_hopping` proves the exact optimum of the idealized
-three-dimensional hopping factor for positive localization length, constant density of states,
+`WantedExt.Physics.mott_variable_range_hopping`, declared here in the `WantedExt.Physics`
+namespace, proves the exact optimum of the idealized three-dimensional hopping factor for
+positive localization length, constant density of states,
 Boltzmann constant, and temperature. Its positive numerical constants are independent of these
 parameters. The conductance scale is an arbitrary real number.
 
-The private lemma `mott_cost_bound` bounds the cost using a nonnegative
+The private lemma `WantedExt.Physics.mott_cost_bound` bounds the cost using a nonnegative
 polynomial factorization. Fourth-power identities give the radius and temperature scaling.
 
 ## Main results
 
-- `WantedExt.Physics.mott_variable_range_hopping`: existence of positive numerical constants,
-  a positive characteristic temperature, and a globally maximizing positive radius with the
-  stated radius and conductance formulas.
+- `WantedExt.Physics.mott_variable_range_hopping` (declared in this module): existence of
+  positive numerical constants, a positive characteristic temperature, and a globally
+  maximizing positive radius with the stated radius and conductance formulas.
 
 ## References
 
