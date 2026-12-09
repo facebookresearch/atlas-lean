@@ -2222,6 +2222,7 @@
   "WantedExt/ComputerScience/CompositeJacobiWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Goldwasser–Micali encryption"},
   "WantedExt/ComputerScience/ConfusionCountsWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Bayes classifier"},
   "WantedExt/ComputerScience/ConjunctiveQueryAnswersWanted": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
+  "WantedExt/ComputerScience/ConjunctiveQueryHomomorphismsWanted": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
   "WantedExt/ComputerScience/ConnectedNetsWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Petri nets"},
   "WantedExt/ComputerScience/ContinuousTimeMirrorDescentWanted": {"to": "ComputerScience/online-algorithms", "title": "Randomized k-Server by Mirror Descent"},
   "WantedExt/ComputerScience/CounterStatefulMACWanted": {"to": "ComputerScience/cryptography/symmetric-key", "title": "CBC-MAC and MAC security"},
