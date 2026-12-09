@@ -9,6 +9,10 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 
 ## Topics and articles
 
+- [Smooth embeddings](smooth-embeddings/README.md)
+- [Whitney embedding theorem for compact manifolds](whitney-embedding-theorem/README.md)
+- [Smooth approximation of continuous functions](smooth-approximation-of-continuous-functions/README.md)
+- [Singular manifolds in unoriented bordism](singular-manifolds-in-unoriented-bordism/README.md)
 - [Classification of one-manifolds](classification-of-one-manifolds/README.md)
 - [Immersions](immersions/README.md)
 - [Regular level sets](regular-level-sets/README.md)

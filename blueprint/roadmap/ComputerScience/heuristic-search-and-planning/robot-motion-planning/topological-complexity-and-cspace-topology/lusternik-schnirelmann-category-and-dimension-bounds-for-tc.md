@@ -32,7 +32,7 @@ For $\operatorname{cat}(X) \le \mathrm{TC}(X)$, fixing $x_0 \in X$ and slicing e
 
 - [Farber's topological complexity of a configuration space](farber-topological-complexity.md)
 - [CW complexes](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md)
-- [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group.md)
+- [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md)
 
 ## Proof depends on
 

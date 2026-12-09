@@ -1,5 +1,6 @@
 # Submersions
 
+- [Submersion](submersion/README.md)
 - [Changing the target chart of a submersion at a point](exists-dom-chart-of-cod-chart.md)
 - [Local first integrals of an involutive distribution](local-first-integrals.md)
 - [Composition of submersions at a point with chosen complements](comp.md)

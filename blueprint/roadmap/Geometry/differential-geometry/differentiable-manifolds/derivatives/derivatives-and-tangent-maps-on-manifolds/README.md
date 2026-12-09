@@ -1,5 +1,7 @@
 # Derivatives and tangent maps on manifolds
 
+- [Derivative of a map between manifolds](derivative-of-a-map-between-manifolds/README.md)
+- [Chain rule on manifolds](chain-rule-on-manifolds/README.md)
 - [Every tangent vector is the velocity of a curve](exists-cont-mdiff-curve-mfderiv-eq.md)
 - [Fermat's theorem](mfderiv-eq-zero.md)
 - [Fermat's theorem](mfderiv-eq-zero-2.md)

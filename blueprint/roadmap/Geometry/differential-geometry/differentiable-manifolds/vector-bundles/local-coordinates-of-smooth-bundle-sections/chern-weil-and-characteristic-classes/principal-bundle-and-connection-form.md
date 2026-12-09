@@ -11,12 +11,12 @@ The kernel $H_p = \ker(\omega_p) \subset T_p P$ defines a $G$-invariant horizont
 
 ## Depends on
 
-- [Lie group](../../../lie-theory/lie-groups/lie-group.md)
+- [Lie group](../../../lie-theory/lie-groups/lie-group/lie-group.md)
 - [Existence of smooth partitions of unity](../../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 
 ## Proof depends on
 
-- [Lie group](../../../lie-theory/lie-groups/lie-group.md)
+- [Lie group](../../../lie-theory/lie-groups/lie-group/lie-group.md)
 - [Existence of smooth partitions of unity](../../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 
 ## Sources
