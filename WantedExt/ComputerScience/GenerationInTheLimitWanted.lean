@@ -19,25 +19,24 @@ namespace Cslib.LanguageGeneration
 def observationPrefix {U : Set String} (w : ℕ → U) (t : ℕ) : List U :=
   List.ofFn (fun i : Fin t => w i.val)
 
-/-- **Generation in the limit.** For a countable universe `U` of strings and a countable
-collection `C` of infinite subsets of `U`, specify exhaustive enumeration, generation from
-a target in the limit, and generatability of the collection. Membership access is supplied
-by a Boolean oracle whose answers agree with membership in each language in `C`.
+/-- **Generation in the limit.** Let $U$ be a countable set of strings and let $C$ be a countable
+collection of infinite subsets of $U$. A Boolean oracle answers membership queries for each
+language in $C$.
 
-An enumeration `w : ℕ → U` of `K` takes values in `K` and eventually lists every element
-of `K`; repetitions are allowed. At time `t`, the ordered observation prefix is
-`[w 0, ..., w (t - 1)]`, with the empty prefix at `t = 0`.
-A generator `g : List U → U` generates from `K` in the limit exactly when every exhaustive
-enumeration of `K` has a threshold `tStar` after which `g (observationPrefix w t)` belongs
-to `K` and is absent from that observation prefix. The collection is generatable exactly
-when one generator generates from every `K ∈ C` in the limit. These are defining
-equivalences, with no assertion that such a successful generator exists for every `C`.
-The oracle and generator are mathematical functions; no computability condition is imposed.
+An enumeration of a target language $K$ is a sequence in $K$ in which every member of $K$ occurs;
+repetitions are allowed. Write $p_t$ for its ordered prefix of length $t$, with $p_0$ empty.
+A generator is a function $g$ from finite sequences in $U$ to $U$. It generates from $K$ in the
+limit if every enumeration of $K$ has a threshold after which, at every step $t$, the string
+$g(p_t)$ belongs to $K$ and has not appeared in $p_t$. The collection $C$ is generatable in the
+limit if a single generator generates from each language in $C$. These are definitions, not an
+assertion that every collection is generatable. No computability condition is imposed.
 
-Sources: J. Kleinberg and S. Mullainathan,
-[Language Generation in the Limit](https://arxiv.org/abs/2404.06757), NeurIPS (2024);
-J. Li, V. Raman and A. Tewari,
-[Generation through the Lens of Learning Theory](https://arxiv.org/abs/2410.13714), COLT (2025). -/
+Source: J. Kleinberg and S. Mullainathan,
+[Language Generation in the Limit](https://arxiv.org/abs/2404.06757v1), NeurIPS 2024, §2.
+
+Source: J. Li, V. Raman and A. Tewari,
+[Generation through the Lens of Learning Theory](https://arxiv.org/abs/2410.13714v5),
+COLT 2025, §§2.1–2.2, Definitions 2.1–2.2 and Remark 2.3. -/
 def_wanted generationInTheLimit (U : Set String) (C : Set (Set U))
     (hU : U.Countable) (hC : C.Countable)
     (hInfinite : ∀ K : Set U, K ∈ C → K.Infinite)
