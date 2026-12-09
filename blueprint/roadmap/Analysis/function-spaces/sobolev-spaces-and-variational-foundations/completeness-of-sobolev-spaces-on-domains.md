@@ -16,13 +16,15 @@ $$
 
 induces the displayed $W^{k,2}(U)$ norm and makes $H^k(U)$ a complete inner-product space; for $1 < p < \infty$, $W^{k,p}(U)$ is reflexive and separable by isometric embedding into a finite product of $L^p(U)$ spaces.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
 - [Weak derivative of order `m` on a set](../sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
