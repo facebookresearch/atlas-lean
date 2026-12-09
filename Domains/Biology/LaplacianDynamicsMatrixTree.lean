@@ -57,6 +57,16 @@ noncomputable def laplacian {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) : Matrix V V ℝ :=
   fun j i => if j = i then -∑ k ∈ Finset.univ.erase i, W i k else W i j
 
+/-- The Laplacian is the transpose of the rate matrix: `𝓛(G) = Qᵀ`, so `𝓛(G) u = 0` is
+`u Q = 0`. -/
+theorem laplacian_eq_transpose_rateMatrix {V : Type*} [Fintype V] [DecidableEq V]
+    (W : V → V → ℝ) : laplacian W = (rateMatrix W)ᵀ := by
+  ext j i
+  by_cases h : j = i
+  · subst h
+    simp [laplacian, rateMatrix]
+  · simp [laplacian, rateMatrix, h, Ne.symm h]
+
 /-- `u` is a trajectory of the master equation `du/dt = 𝓛(G) u`: each coordinate has
 derivative given by the Laplacian applied to the current distribution. -/
 def IsMasterSolution {V : Type*} [Fintype V] [DecidableEq V]
@@ -117,14 +127,6 @@ noncomputable def terminalBasis {V : Type*} [Fintype V] [DecidableEq V]
   classical
   exact fun j => if j ∈ C then treeWeightOn W C j else 0
 
-private theorem laplacian_transpose {V : Type*} [Fintype V] [DecidableEq V]
-    (W : V → V → ℝ) : laplacian W = (rateMatrix W)ᵀ := by
-  ext j i
-  by_cases h : j = i
-  · subst h
-    simp [laplacian, rateMatrix]
-  · simp [laplacian, rateMatrix, h, Ne.symm h]
-
 private theorem rate_off_diag {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) {i j : V} (h : i ≠ j) : rateMatrix W i j = W i j := by
   simp [rateMatrix, h]
@@ -148,11 +150,11 @@ private theorem rate_valid {V : Type*} [Fintype V] [DecidableEq V]
 
 private theorem laplacian_columns {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) (i : V) : ∑ j, laplacian W j i = 0 := by
-  simpa only [laplacian_transpose W, Matrix.transpose_apply] using rate_rows W i
+  simpa only [laplacian_eq_transpose_rateMatrix W, Matrix.transpose_apply] using rate_rows W i
 
 private theorem laplacian_vecMul {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) (u : V → ℝ) : laplacian W *ᵥ u = u ᵥ* rateMatrix W := by
-  rw [laplacian_transpose W, Matrix.mulVec_transpose]
+  rw [laplacian_eq_transpose_rateMatrix W, Matrix.mulVec_transpose]
 
 private theorem laplacian_sum {V : Type*} [Fintype V] [DecidableEq V]
     (W : V → V → ℝ) (u : V → ℝ) : ∑ j, (laplacian W *ᵥ u) j = 0 := by
