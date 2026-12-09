@@ -13,12 +13,9 @@ Compiling Shor's factoring algorithm onto fault-tolerant hardware turns on qubit
 - [Gidney $4n - 4$ $T$-gate ripple-carry quantum adder](gidney-4n-t-ripple-carry-quantum-adder.md)
 - [Quantum read-only memory (QROM) unary-iteration table lookup](qrom-unary-iteration-table-lookup.md)
 - [Windowed modular multiplication and exponentiation](windowed-modular-multiplication-and-exponentiation.md)
-- [Optimal window sizing and $O(n^3 / \log^2 n)$ Toffoli count for windowed modular exponentiation](optimal-window-size-and-asymptotic-toffoli-count-for-windowed-shor.md)
+- [Window sizing and $O(n^3 / \log^2 n)$ Toffoli count for windowed modular exponentiation](optimal-window-size-and-asymptotic-toffoli-count-for-windowed-shor.md)
 - [Qubit-count and Toffoli-count upper bounds for $n$-bit Shor factoring](toffoli-and-qubit-count-upper-bounds-for-n-bit-factoring.md)
-- [Qubit-count and bounded-fan-in gate/depth lower bounds for reversible arithmetic](qubit-count-and-fan-in-lower-bounds-for-reversible-arithmetic.md)
 - [Stabilizer-nullity lower bound on non-Clifford $T$-count](stabilizer-nullity-lower-bound-on-non-clifford-t-count.md)
-- [Magic-state distillation versus biased-noise native Toffoli space-time overhead](magic-state-distillation-vs-biased-noise-native-toffoli-overhead.md)
-- [Space-time overhead of $n$-bit Shor factoring under biased-noise Toffoli gates](space-time-overhead-of-shor-factoring-under-biased-noise-toffoli-gates.md)
 - [End-to-end fault-tolerant Shor compilation and optimal space-time tradeoffs](end-to-end-fault-tolerant-shor-compilation-and-space-time-tradeoffs.md)
 
 ## Related topics

@@ -26,10 +26,6 @@ $$
 
 In particular, for the $m$-fold parallel $\mathrm{CCZ}^{\otimes m}$ state $|\mathrm{CCZ}\rangle^{\otimes m} = \mathrm{CCZ}^{\otimes m}|+\rangle^{\otimes 3m}$, we have $\nu(|\mathrm{CCZ}\rangle) = 3$, giving $t \ge 3m$, and applying the bound to reversible arithmetic circuits such as the $n$-bit adder yields linear-in-$n$ lower bounds on $T$-count even with arbitrary ancillas and adaptive measurements (Beverland et al. 2020, Sections 4–5).
 
-## Proof sketch
-
-Clifford unitaries conjugate $\mathcal{S}(|\psi\rangle)$ isomorphically, preserving $\log_2 |\mathcal{S}|$. For a Pauli measurement of $Q \in \mathcal{P}_n$, if $Q$ commutes with $\mathcal{S}(|\psi\rangle)$ then $\langle \mathcal{S}(|\psi\rangle), Q \rangle$ stabilizes the post-measurement state (so $\log_2 |\mathcal{S}|$ does not decrease); if $Q$ anticommutes with some $g \in \mathcal{S}(|\psi\rangle)$, replacing $\mathcal{S}(|\psi\rangle)$ by the index-$2$ centralizer of $Q$ in $\mathcal{S}(|\psi\rangle)$ together with $Q$ keeps $\log_2 |\mathcal{S}|$ unchanged. Since $T_j$ commutes with the index-at-most-$2$ subgroup $\{P \in \mathcal{S}(|\psi\rangle) : [P, Z_j] = 0\}$, $\log_2 |\mathcal{S}(T_j|\psi\rangle)| \ge \log_2 |\mathcal{S}(|\psi\rangle)| - 1$, hence $\nu(T_j|\psi\rangle) \le \nu(|\psi\rangle) + 1$. Inducting over the $t$ $T$-gates from $\nu(|\phi\rangle \otimes |0\rangle^{\otimes a}) = 0$ gives $t \ge \nu(U|\phi\rangle \otimes |\chi_{\mathrm{anc}}\rangle) = \nu(U|\phi\rangle) + \nu(|\chi_{\mathrm{anc}}\rangle) \ge \nu(U|\phi\rangle)$ by additivity and nonnegativity of $\nu$.
-
 ## Depends on
 
 - [Exact $T$-count and $T$-depth bounds for Toffoli over Clifford+$T$](exact-t-count-of-unitary-toffoli-over-clifford-plus-t.md)
