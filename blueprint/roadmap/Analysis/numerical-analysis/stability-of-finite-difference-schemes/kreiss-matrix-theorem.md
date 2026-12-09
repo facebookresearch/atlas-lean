@@ -10,11 +10,9 @@ Let $A$ be a complex square matrix indexed by a finite type with $N$ elements, l
 
     $$\|A^n\| \le e\, C \min\{N, n + 1\} \qquad \text{for all } n \ge 0 .$$
 
-3. In pseudospectral form, including spectral points: let $A$ be an element of a complete normed algebra over $\mathbb{C}$ with $\|A^n\| \le C$ for all $n \ge 0$, and let $\varepsilon > 0$. Then every $z$ in the closed $\varepsilon$-[pseudospectrum](pseudospectrum.md) of $A$, the set of $z \in \mathbb{C}$ that lie in the spectrum of $A$ or satisfy $\|(z - A)^{-1}\| \ge 1/\varepsilon$, satisfies $|z| \le 1 + C\varepsilon$.
+3. If $\|A^n\| \le C$ for all $n \ge 0$ and $\varepsilon > 0$, then every $z$ in the closed $\varepsilon$-[pseudospectrum](pseudospectrum.md) of $A$ satisfies $|z| \le 1+C\varepsilon$. This set includes the eigenvalues of $A$ and the points outside the spectrum where $\|(zI-A)^{-1}\| \ge 1/\varepsilon$.
 
-## Expansion
-
-Proof prerequisites:
+## Proof depends on
 
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): applied to $w \mapsto (I - wA)^{-1}$, whose power-series coefficients $A^n$ are given by Cauchy integrals.
 
