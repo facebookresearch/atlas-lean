@@ -374,6 +374,20 @@ theorem IsPriceOfAnarchy.le_iff (h : IsPriceOfAnarchy cost E ρ) :
     have hle : ρ * optCost cost ≤ r * optCost cost := hlub.2 hub
     exact le_of_mul_le_mul_right hle hopt
 
+/-- For finitely many players with decidable equality and finitely many strategies per player,
+the expected social cost `∑ₛ μ(s) C(s)` of a distribution `μ` on profiles has absolute value at
+most `∑ₛ |C(s)|`. -/
+private theorem abs_sum_mul_socialCost_le {μ : (∀ i, S i) → ℝ} (hμ : IsDistribution μ) :
+    |∑ s, μ s * socialCost cost s| ≤ ∑ s, |socialCost cost s| := by
+  have hle1 : ∀ s, μ s ≤ 1 := fun s => by
+    have h := Finset.single_le_sum (fun t _ => hμ.1 t) (Finset.mem_univ s)
+    rwa [hμ.2] at h
+  calc |∑ s, μ s * socialCost cost s| ≤ ∑ s, |μ s * socialCost cost s| :=
+        Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ s, |socialCost cost s| := Finset.sum_le_sum fun s _ => by
+        rw [abs_mul, abs_of_nonneg (hμ.1 s)]
+        exact mul_le_of_le_one_left (abs_nonneg _) (hle1 s)
+
 /-- A nonempty class of distributions has a price of anarchy when `OPT > 0`. -/
 theorem exists_isPriceOfAnarchy (hopt : 0 < optCost cost) (hne : E.Nonempty)
     (hE : ∀ μ ∈ E, IsDistribution μ) : ∃ ρ, IsPriceOfAnarchy cost E ρ := by
@@ -382,16 +396,7 @@ theorem exists_isPriceOfAnarchy (hopt : 0 < optCost cost) (hne : E.Nonempty)
   have hBdd : BddAbove ((fun μ => ∑ s, μ s * socialCost cost s) '' E) := by
     refine ⟨∑ s, |socialCost cost s|, ?_⟩
     rintro x ⟨μ, hμ, rfl⟩
-    have hμd := hE μ hμ
-    have hle1 : ∀ s, μ s ≤ 1 := fun s => by
-      have h := Finset.single_le_sum (fun t _ => hμd.1 t) (Finset.mem_univ s)
-      rwa [hμd.2] at h
-    calc ∑ s, μ s * socialCost cost s ≤ ∑ s, μ s * |socialCost cost s| :=
-          Finset.sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (le_abs_self _) (hμd.1 s)
-      _ ≤ ∑ s, |socialCost cost s| := Finset.sum_le_sum fun s _ => by
-          calc μ s * |socialCost cost s| ≤ 1 * |socialCost cost s| :=
-                mul_le_mul_of_nonneg_right (hle1 s) (abs_nonneg _)
-            _ = |socialCost cost s| := one_mul _
+    exact (le_abs_self _).trans (abs_sum_mul_socialCost_le (hE μ hμ))
   have hlub : IsLUB ((fun μ => ∑ s, μ s * socialCost cost s) '' E)
       (sSup ((fun μ => ∑ s, μ s * socialCost cost s) '' E)) :=
     isLUB_csSup hSne hBdd
@@ -477,29 +482,7 @@ theorem exists_isPriceOfStability (hopt : 0 < optCost cost) (hne : E.Nonempty)
   have hBdd : BddBelow ((fun μ => ∑ s, μ s * socialCost cost s) '' E) := by
     refine ⟨-(∑ s, |socialCost cost s|), ?_⟩
     rintro x ⟨μ, hμ, rfl⟩
-    have hμd := hE μ hμ
-    have hle1 : ∀ s, μ s ≤ 1 := fun s => by
-      have h := Finset.single_le_sum (fun t _ => hμd.1 t) (Finset.mem_univ s)
-      rwa [hμd.2] at h
-    have h1 : ∀ s, -|socialCost cost s| ≤ μ s * socialCost cost s := fun s => by
-      have hC : -|socialCost cost s| ≤ socialCost cost s := neg_abs_le _
-      have h2 : μ s * (-|socialCost cost s|) ≤ μ s * socialCost cost s :=
-        mul_le_mul_of_nonneg_left hC (hμd.1 s)
-      have hμ1 : μ s * |socialCost cost s| ≤ |socialCost cost s| := by
-        calc μ s * |socialCost cost s| ≤ 1 * |socialCost cost s| :=
-              mul_le_mul_of_nonneg_right (hle1 s) (abs_nonneg _)
-          _ = |socialCost cost s| := one_mul _
-      have heq : μ s * (-|socialCost cost s|) = -(μ s * |socialCost cost s|) := by ring
-      have h3 : -|socialCost cost s| ≤ μ s * (-|socialCost cost s|) := by
-        rw [heq]
-        exact neg_le_neg hμ1
-      exact le_trans h3 h2
-    have hsum : ∑ s, -|socialCost cost s| ≤ ∑ s, μ s * socialCost cost s :=
-      Finset.sum_le_sum fun s _ => h1 s
-    have heq : ∑ s, -|socialCost cost s| = -(∑ s, |socialCost cost s|) :=
-      Finset.sum_neg_distrib _
-    rw [heq] at hsum
-    exact hsum
+    exact neg_le_of_abs_le (abs_sum_mul_socialCost_le (hE μ hμ))
   have hglb : IsGLB ((fun μ => ∑ s, μ s * socialCost cost s) '' E)
       (sInf ((fun μ => ∑ s, μ s * socialCost cost s) '' E)) :=
     isGLB_csInf hSne hBdd
@@ -602,6 +585,16 @@ theorem _root_.MathlibExt.GameTheory.NoRegretDynamics.IsSmooth.isPriceOfAnarchy_
 
 /-! ### Equilibrium classes order the prices of anarchy -/
 
+/-- For finitely many players with decidable equality and finitely many strategies per player,
+if `OPT > 0`, then a nonempty class contained in the coarse correlated equilibria has a price of
+anarchy. -/
+private theorem exists_isPriceOfAnarchy_of_subset_coarse [DecidableEq ι] [∀ i, Fintype (S i)]
+    {cost : ι → (∀ i, S i) → ℝ} {E : Set ((∀ i, S i) → ℝ)} (hopt : 0 < optCost cost)
+    (hne : E.Nonempty) (hE : E ⊆ coarseCorrelatedEquilibria cost) :
+    ∃ ρ, IsPriceOfAnarchy cost E ρ :=
+  exists_isPriceOfAnarchy hopt hne fun _ hμ =>
+    isDistribution_of_mem_coarseCorrelatedEquilibria (hE hμ)
+
 /-- **Equilibrium classes order the prices of anarchy, with a pure Nash equilibrium**
 (Roughgarden 2015, §1): if `OPT > 0` and the game has a pure Nash equilibrium, then the pure,
 mixed, correlated and coarse correlated equilibria all have prices of anarchy
@@ -623,27 +616,14 @@ theorem exists_isPriceOfAnarchy_chain [DecidableEq ι] [∀ i, Fintype (S i)]
     hpm.trans hmc_coarse
   have hne_pure : (pureNashEquilibria cost).Nonempty :=
     (pureNashEquilibria_nonempty_iff cost).mpr hpure
-  have hne_mixed : (mixedNashEquilibria cost).Nonempty := by
-    obtain ⟨μ, hμ⟩ := hne_pure
-    exact ⟨μ, hpm hμ⟩
-  have hne_corr : (correlatedEquilibria cost).Nonempty := by
-    obtain ⟨μ, hμ⟩ := hne_mixed
-    exact ⟨μ, hmc hμ⟩
-  have hne_coarse : (coarseCorrelatedEquilibria cost).Nonempty := by
-    obtain ⟨μ, hμ⟩ := hne_corr
-    exact ⟨μ, hcc hμ⟩
-  have hdist_coarse : ∀ μ ∈ coarseCorrelatedEquilibria cost, IsDistribution μ :=
-    fun μ hμ => isDistribution_of_mem_coarseCorrelatedEquilibria hμ
-  have hdist_pure : ∀ μ ∈ pureNashEquilibria cost, IsDistribution μ :=
-    fun μ hμ => hdist_coarse μ (hpm_coarse hμ)
-  have hdist_mixed : ∀ μ ∈ mixedNashEquilibria cost, IsDistribution μ :=
-    fun μ hμ => hdist_coarse μ (hmc_coarse hμ)
-  have hdist_corr : ∀ μ ∈ correlatedEquilibria cost, IsDistribution μ :=
-    fun μ hμ => hdist_coarse μ (hcc hμ)
-  obtain ⟨ρp, hρp⟩ := exists_isPriceOfAnarchy hopt hne_pure hdist_pure
-  obtain ⟨ρm, hρm⟩ := exists_isPriceOfAnarchy hopt hne_mixed hdist_mixed
-  obtain ⟨ρc, hρc⟩ := exists_isPriceOfAnarchy hopt hne_corr hdist_corr
-  obtain ⟨ρcc, hρcc⟩ := exists_isPriceOfAnarchy hopt hne_coarse hdist_coarse
+  have hne_mixed : (mixedNashEquilibria cost).Nonempty := hne_pure.mono hpm
+  have hne_corr : (correlatedEquilibria cost).Nonempty := hne_mixed.mono hmc
+  have hne_coarse : (coarseCorrelatedEquilibria cost).Nonempty := hne_corr.mono hcc
+  obtain ⟨ρp, hρp⟩ := exists_isPriceOfAnarchy_of_subset_coarse hopt hne_pure hpm_coarse
+  obtain ⟨ρm, hρm⟩ := exists_isPriceOfAnarchy_of_subset_coarse hopt hne_mixed hmc_coarse
+  obtain ⟨ρc, hρc⟩ := exists_isPriceOfAnarchy_of_subset_coarse hopt hne_corr hcc
+  obtain ⟨ρcc, hρcc⟩ :=
+    exists_isPriceOfAnarchy_of_subset_coarse hopt hne_coarse Set.Subset.rfl
   have h1 : 1 ≤ ρp := IsPriceOfAnarchy.one_le hρp
   have hpm_le : ρp ≤ ρm := IsPriceOfAnarchy.mono hρp hρm hpm
   have hmc_le : ρm ≤ ρc := IsPriceOfAnarchy.mono hρm hρc hmc
@@ -671,21 +651,12 @@ theorem exists_isPriceOfAnarchy_mixed_chain [DecidableEq ι] [∀ i, Fintype (S 
   have hmc_coarse : mixedNashEquilibria cost ⊆ coarseCorrelatedEquilibria cost :=
     hmc.trans hcc
   have hne_mixed : (mixedNashEquilibria cost).Nonempty := mixedNashEquilibria_nonempty cost
-  have hne_corr : (correlatedEquilibria cost).Nonempty := by
-    obtain ⟨μ, hμ⟩ := hne_mixed
-    exact ⟨μ, hmc hμ⟩
-  have hne_coarse : (coarseCorrelatedEquilibria cost).Nonempty := by
-    obtain ⟨μ, hμ⟩ := hne_corr
-    exact ⟨μ, hcc hμ⟩
-  have hdist_coarse : ∀ μ ∈ coarseCorrelatedEquilibria cost, IsDistribution μ :=
-    fun μ hμ => isDistribution_of_mem_coarseCorrelatedEquilibria hμ
-  have hdist_mixed : ∀ μ ∈ mixedNashEquilibria cost, IsDistribution μ :=
-    fun μ hμ => hdist_coarse μ (hmc_coarse hμ)
-  have hdist_corr : ∀ μ ∈ correlatedEquilibria cost, IsDistribution μ :=
-    fun μ hμ => hdist_coarse μ (hcc hμ)
-  obtain ⟨ρm, hρm⟩ := exists_isPriceOfAnarchy hopt hne_mixed hdist_mixed
-  obtain ⟨ρc, hρc⟩ := exists_isPriceOfAnarchy hopt hne_corr hdist_corr
-  obtain ⟨ρcc, hρcc⟩ := exists_isPriceOfAnarchy hopt hne_coarse hdist_coarse
+  have hne_corr : (correlatedEquilibria cost).Nonempty := hne_mixed.mono hmc
+  have hne_coarse : (coarseCorrelatedEquilibria cost).Nonempty := hne_corr.mono hcc
+  obtain ⟨ρm, hρm⟩ := exists_isPriceOfAnarchy_of_subset_coarse hopt hne_mixed hmc_coarse
+  obtain ⟨ρc, hρc⟩ := exists_isPriceOfAnarchy_of_subset_coarse hopt hne_corr hcc
+  obtain ⟨ρcc, hρcc⟩ :=
+    exists_isPriceOfAnarchy_of_subset_coarse hopt hne_coarse Set.Subset.rfl
   have h1 : 1 ≤ ρm := IsPriceOfAnarchy.one_le hρm
   have hmc_le : ρm ≤ ρc := IsPriceOfAnarchy.mono hρm hρc hmc
   have hcc_le : ρc ≤ ρcc := IsPriceOfAnarchy.mono hρc hρcc hcc
@@ -694,9 +665,8 @@ theorem exists_isPriceOfAnarchy_mixed_chain [DecidableEq ι] [∀ i, Fintype (S 
     have hpm := pureNashEquilibria_subset_mixedNashEquilibria cost
     have hne_pure : (pureNashEquilibria cost).Nonempty :=
       (pureNashEquilibria_nonempty_iff cost).mpr hpure
-    have hdist_pure : ∀ μ ∈ pureNashEquilibria cost, IsDistribution μ :=
-      fun μ hμ => hdist_coarse μ ((hpm.trans hmc_coarse) hμ)
-    obtain ⟨ρp, hρp⟩ := exists_isPriceOfAnarchy hopt hne_pure hdist_pure
+    obtain ⟨ρp, hρp⟩ :=
+      exists_isPriceOfAnarchy_of_subset_coarse hopt hne_pure (hpm.trans hmc_coarse)
     exact ⟨ρp, hρp, IsPriceOfAnarchy.mono hρp hρm hpm⟩
   · intro lam mu hsm hmu
     exact hsm.isPriceOfAnarchy_le hmu Set.Subset.rfl hρcc
