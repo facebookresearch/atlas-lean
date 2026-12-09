@@ -136,40 +136,18 @@ merge.
 A Lean pull request leaves its new declarations' pages, rows, folder-list
 items, placements and digests to the next graph-sync batch: don't ask it for
 them. Check that it follows [Say how a pull request touches the
-graph](working.md#say-how-a-pull-request-touches-the-graph):
+graph](working.md#say-how-a-pull-request-touches-the-graph) and
+[Changed declarations](graph-in-pull-requests.md#changed-declarations). Its
+docstrings matter most: no later review compares the batch's pages with the
+Lean. A module counts as new against `main`, and its `Place:` line must name
+a field that fits it. `check the graph` does not check the `held` markers and
+`duplicates` entries that name a renamed, moved or removed declaration.
 
-- its docstrings state exactly what their declarations state, with their
-  sources' credit and any limit on it, and claim nothing beyond: no later
-  review compares the batch's pages with the Lean;
-- its `Graph:` line names every planned page it proves, fixes or extends,
-  compound ones included, plus the article ids and lines of the unmerged pull
-  requests whose work it brings in, and none of one already merged;
-- each new module (new against `main`) that needs a `Place:` line has one,
-  naming a field that fits it;
-- each linked page whose declaration it restates, or points at a successor
-  that states something else, is fixed as
-  [Writing pages](../graph/rules.md#writing-pages) says for a linked page,
-  with its folder-page item if the title changes; a declaration that would no
-  longer state its page's main result changes only in a graph pull request
-  that unlinks the page;
-- its other wiki changes, for the declarations it renames, moves or removes,
-  only repoint links at successors (keeping article ids), remove reference
-  links, and update the `held` markers and `duplicates` entries that name
-  them, which `check the graph` does not check; removing a page's own
-  declaration with no successor is a graph change;
-- each other page that `graph sync` lists for a changed docstring, with the
-  statement unchanged, still says what its declaration states, or a
-  page-problem issue or graph pull request that the PR links takes it on.
-
-Review a graph-sync batch by running `python3 scripts/graph_batch.py verify`
-on its exact head, from an up-to-date checkout of `main`, and read what it
-prints (placements, notes for an editor, pages to check), not the PR's
-description. A PR whose commits carry `Graph-sync-base:` or
-`Graph-sync-through:` trailers is a batch, whatever its description says. A
-docstring that misstates its declaration is a finding on the Lean, for an
-issue. Compare each page under "Pages to check" with its new docstring, and
-open a page-problem issue for one that no longer matches
-([Graph-sync batches](../graph/maintaining.md#graph-sync-batches)).
+Review a graph-sync batch as
+[Reviewing a batch](../graph/maintaining.md#reviewing-a-batch) says. A PR
+whose commits carry `Graph-sync-base:` or `Graph-sync-through:` trailers is a
+batch, whatever its description says. A docstring that misstates its
+declaration is a finding on the Lean, for an issue.
 
 ## Findings and verdict
 

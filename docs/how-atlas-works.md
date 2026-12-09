@@ -1,10 +1,8 @@
 # How work moves through ATLAS
 
-People and agents work through the same pull requests. A pull request's
-**head** is its latest commit: approvals and checks refer to one exact head.
-Where this figure and CONTRIBUTING.md's
-[typical workflow](../CONTRIBUTING.md#a-typical-workflow) differ,
-CONTRIBUTING.md and its guides win.
+People and agents work through the same pull requests. Where this figure and
+CONTRIBUTING.md's [typical workflow](../CONTRIBUTING.md#a-typical-workflow)
+differ, CONTRIBUTING.md and its guides win.
 
 ```mermaid
 flowchart TD
@@ -51,6 +49,3 @@ flowchart TD
   classDef cbatch fill:#eef1f4,stroke:#6b7684,color:#1d2733
   class batch,site cbatch
 ```
-
-The author keeps the pull request from its claim until it merges or closes,
-and the reviewer who claimed it reviews each new head.

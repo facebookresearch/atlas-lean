@@ -10,8 +10,7 @@ A pull request joins a batch when:
 
 - it comes from an onboarded contributor and is not a draft;
 - it has a GitHub approval at its exact current head from someone other than
-  its author: a code owner, or the maintainers' review account. A new
-  commit needs a fresh review;
+  its author: a code owner, or the maintainers' review account;
 - each file whose code owner must be a maintainer (workflows, files that the
   required checks read, the Mathlib-moves ledger in `scripts/mathlib-moves.d/`)
   has that code owner's approval;
@@ -62,8 +61,8 @@ While a pull request waits:
 - Don't push to it once it is approved, unless you want a new review: the
   batch takes the approved head, not later commits.
 - Don't rewrite an approved head's history.
-- Don't edit its description after it merges: its `Graph:` and `Place:` lines
-  are read as they stood at the merge.
+- Don't edit its description after it merges
+  ([why](../contributing/graph-in-pull-requests.md#the-graph-line)).
 
 A graph-sync batch lands through its own pull request once a code owner has
 reviewed it; if `main` has moved by then, it lands as a merge onto the current
@@ -116,9 +115,6 @@ maintainer posts in person that approves the head by its full commit SHA.
 `main`'s rules still configure GitHub's merge queue, but nothing lands through
 it today. It tests each entry on top of `main` and the entries ahead of it, and
 lands it only if the required checks pass on that tree. If it is used again,
-run `python3 -I scripts/queue/preflight.py <number>` from an up-to-date
-checkout of `main`, never from the pull request's branch, before you queue,
-and follow the
-[atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md) skill.
-Never push to a queued pull request.
+follow the [atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md)
+skill.
 `.github/workflows/auto-merge.yml` and `merge-queue-retry.yml` serve it.

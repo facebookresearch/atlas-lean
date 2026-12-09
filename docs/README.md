@@ -1,10 +1,5 @@
 # Documentation
 
-Notes on how ATLAS runs and how its tools work.
-[CONTRIBUTING.md](../CONTRIBUTING.md), at the root of the repository, and the
-[review guide](contributing/reviewing.md) hold the rules; these notes explain
-them and go into detail.
-
 ## How the project runs
 
 - [how-atlas-works.md](how-atlas-works.md): the life of a pull request, from

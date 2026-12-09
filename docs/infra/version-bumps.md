@@ -39,12 +39,11 @@ draft, or hold a change request on it, until step 6.
 3. **Open the bump** when every pinned dependency has tagged `vX.Y.Z`. Commit
    the output of `python3 scripts/bump/pinned_bump.py prepare vX.Y.Z`
    unchanged, so that `guard` accepts it, and put the remaining fixes in later
-   commits. A bump is a Lean pull request and runs no sync, but it updates the
-   graph for the declarations it renames, moves, removes or restates, and the
-   rows of the Mathlib-credited pages whose Mathlib declarations move ([Say how
-   a pull request touches the
-   graph](../contributing/working.md#say-how-a-pull-request-touches-the-graph),
-   [Mathlib-credited pages](../graph/maintaining.md#mathlib-credited-pages)).
+   commits. A bump is a Lean pull request and runs no sync: it makes the graph
+   edits that [Say how a pull request touches the
+   graph](../contributing/working.md#say-how-a-pull-request-touches-the-graph)
+   asks for, Mathlib-credited rows included
+   ([Changed declarations](../contributing/graph-in-pull-requests.md#changed-declarations)).
 
 4. **Keep it close to `main`.** Merge `main` in, never rebase, so the first
    commit stays exactly what `pinned_bump.py` produced:

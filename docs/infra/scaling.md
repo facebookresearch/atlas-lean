@@ -126,8 +126,8 @@ reviewer, a coordinator. Split it, or give each role its own.
   minute; an account cannot approve its own pull requests. Could help: one
   shared reader, conditional requests, webhooks, writes spread over the hour,
   and running automation as a GitHub App.
-- **The website's size.** GitHub Pages publishes at most 1 GB; on 27 November
-  2026 the full site was 3.0 GB as built and 635 MB packed
+- **The website's size.** On 27 November 2026 the full site was 3.0 GB as
+  built and 635 MB packed for GitHub Pages
   ([The GitHub Pages copy](website.md#the-github-pages-copy)). A build took
   about 50 minutes then, so the site is rebuilt every six hours. Could help:
   keeping what every page repeats small, serving more of the explorer from
