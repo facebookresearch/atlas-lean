@@ -318,7 +318,7 @@ private theorem period_cell_volume : volume (ZSpan.fundamentalDomain periodBasis
 of $\mathbb{R}^4$, the supremum of the upper densities of all packings of congruent balls in
 $\mathbb{R}^4$, satisfies $\frac{\pi^2}{16} \le \Delta_4$.
 
-Source: dLOV2014 Table 1. Known literature bound; no Lean proof supplied. -/
+Source: dLOV2014 Table 1. -/
 public theorem lowerBound_dLOV2014_wanted : lowerBound_dLOV2014 := by
   have hcell : 2 * unitBallVolume4 / 16 = ENNReal.ofReal (Real.pi ^ 2 / 16) := by
     rw [unitBallVolume4_eq]
