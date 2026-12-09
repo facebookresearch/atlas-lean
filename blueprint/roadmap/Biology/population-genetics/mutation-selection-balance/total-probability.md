@@ -1,8 +1,8 @@
 # Total Probability
 
-The probability that the fixation chain of a duplicate gene pair is resolved by
-subfunctionalization: the `P_S` of the sources, the sum of `pathProbability` over the
-possible resolution fixations `2 ≤ i ≤ z`.
+The real number $\sum_{i=2}^{z} \operatorname{pathProbability}(z, \mu_r, \mu_c, i)$ for a
+natural number `z` and reals `μ_r` and `μ_c`, the sum of `pathProbability` over $2 \le i \le z$.
+For $z \ge 2$ and positive rates it is the $P_S$ of the sources.
 
 ## Sources
 

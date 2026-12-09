@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.DDCFixationChainWanted
+public import Domains.Biology.DDCFixationChain
 public import MathlibExt.Probability.FiniteMarkovChain
 public import Mathlib.Basic.ENNReal.Basic
 public import Mathlib.Order.Interval.Finset.Basic
@@ -40,9 +40,9 @@ noncomputable def pathProbability (z : ℕ) (μ_r μ_c : ℝ) (i : ℕ) : ℝ :=
       (((z - j - 1 : ℕ) : ℝ) * μ_r /
         (μ_c + 2 * ((z - j - 1 : ℕ) : ℝ) * μ_r))
 
-/-- The probability that the fixation chain of a duplicate gene pair is resolved by
-subfunctionalization: the `P_S` of the sources, the sum of `pathProbability` over the
-possible resolution fixations `2 ≤ i ≤ z`.
+/-- The real number $\sum_{i=2}^{z} \operatorname{pathProbability}(z, \mu_r, \mu_c, i)$ for a
+natural number `z` and reals `μ_r` and `μ_c`, the sum of `pathProbability` over $2 \le i \le z$.
+For $z \ge 2$ and positive rates it is the $P_S$ of the sources.
 
 Sources: A. Force et al., "Preservation of duplicate genes by complementary,
 degenerative mutations", Genetics 151 (1999), 1531–1545,
@@ -76,9 +76,8 @@ def resolvedByNon (z M : ℕ) (encode : State z ≃ Fin (M + 1)) :
 `μ_r > 0` and `μ_c > 0`, and let `X` be the fixation chain of the DDC model with `z`
 subfunctions and rates `μ_r` and `μ_c`, realized as the coordinate process on discrete
 path space with the transition probabilities of `transitionProbability`. For
-`2 ≤ i ≤ z`, the probability that `X` is resolved by subfunctionalization at the `i`-th
-fixation, after `i - 1` consecutive losses of subfunctions by one copy followed by one
-loss by the other copy, is `pathProbability z μ_r μ_c i`. The probability that `X` is
+`2 ≤ i ≤ z`, the probability that `X` is first resolved, by subfunctionalization, at the
+`i`-th fixation is `pathProbability z μ_r μ_c i`. The probability that `X` is
 resolved by subfunctionalization is `totalProbability z μ_r μ_c`, and the probability
 that it is resolved by nonfunctionalization is `1` minus that. In particular, for
 `z = 2` the subfunctionalization probability is `2 * (μ_r / (μ_c + 2 * μ_r)) ^ 2`.
