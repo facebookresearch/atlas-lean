@@ -71,9 +71,7 @@ lemma card_doubleNode : Fintype.card DoubleNode = 16 := by
   decide
 
 /-- Mutual information in bits between the indicated past and future subvectors of a joint
-probability measure on arbitrary measurable state spaces, converted to a real number.
-Measurable coordinate restriction cannot increase mutual information, so finite total mutual
-information ensures that every subsystem value is finite and this conversion is faithful. -/
+probability measure on arbitrary measurable state spaces, converted to a real number. -/
 noncomputable def subsystemInformation {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
     (p : ProbabilityMeasure ((Fin 2 → S) × (Fin 2 → T))) (a b : ComponentSet) : ℝ :=
   (InformationTheory.measureMutualInformation
@@ -141,12 +139,10 @@ Möbius inversion of a double-redundancy function satisfying Axioms 1 and 2. The
 
 The joint law `p` of adjacent past and future states is a probability measure on arbitrary
 measurable state spaces, including continuous spaces. Total mutual information is assumed
-finite so that it and all subsystem informations have faithful real values; subsystem
-finiteness follows by data processing under measurable coordinate restriction. No finite-
-alphabet assumption is made. The conclusion depends only on the adjacent law, so no Markov
-assumption is needed for these algebraic identities or uniqueness. The input redundancy
-satisfies self-redundancy and subset equality, ensuring consistent singleton compatibility.
-No sign constraint is imposed on atoms.
+finite. No finite-alphabet assumption is made. The conclusion depends only on the adjacent
+law, so no Markov assumption is needed for these algebraic identities or uniqueness. The
+input redundancy satisfies self-redundancy and subset equality, ensuring consistent singleton
+compatibility. No sign constraint is imposed on atoms.
 
 Source: P. A. M. Mediano et al., “Toward a unified taxonomy of information dynamics via
 Integrated Information Decomposition”, PNAS 122(39) (2025), e2423297122,
