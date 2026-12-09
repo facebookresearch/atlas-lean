@@ -258,16 +258,51 @@ theorem discountedValue_ofStationary_greedy {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 :
   rw [discountedValue_ofStationary M hM s₀ hγ0 hγ1]
   exact congrFun (policyValue_greedy hM hγ0 hγ1) s₀
 
-/-- **Deterministic stationary policies suffice** (Agarwal, Brantley, Jiang, Kakade and Sun,
-Theorem 1.7). Let `M` be a stochastic Markov decision process with finitely many states and
-finitely many actions, at least one, let `0 ≤ γ < 1`, and let `V*` be the optimal value, the
-fixed point of the Bellman optimality operator. Among the value functions `s ↦ V^π(s)` of the
-history-dependent randomized policies `π` with every action available, `V*` is the greatest: no
-such policy has a larger value in any state, and one of them has value `V*(s)` in every state
-`s`. So in every state `s` the supremum of `V^π(s)` over these policies is `V*(s)`, and it is
-attained. Moreover, every deterministic stationary policy `σ` greedy for `V*`, one whose action
-`σ s` maximizes `r(s, a) + γ ∑ s', P(s, a, s') V*(s')` in every state `s`, has value `V*` in
-every state. -/
+/-- **Deterministic stationary policies suffice.** Let $M$ be a Markov decision process with a
+finite set of states $S$, a finite nonempty set of actions $A$, every action available in every
+state, real rewards $r(s, a)$ and transition probabilities $P(s, a, s')$ that are nonnegative and
+sum to $1$ over $s'$, and let $0 \le \gamma < 1$. For a history-dependent randomized policy $\pi$
+and a state $s$, let $V^\pi(s) = \sum_{t \ge 0} \gamma^t \, \mathbb{E}^\pi_s[r(s_t, a_t)]$ be its
+discounted value from $s$, where $\mathbb{E}^\pi_s$ is the expectation under the law of the
+histories of $\pi$ from the initial state $s$. Let $V^*$ be the optimal value, the unique function
+with $V^*(s) = \max_{a \in A} \bigl(r(s, a) + \gamma \sum_{s'} P(s, a, s') V^*(s')\bigr)$ for every
+state $s$. Then $V^\pi(s) \le V^*(s)$ for every history-dependent randomized policy $\pi$ and every
+state $s$, and some history-dependent randomized policy $\pi$ has $V^\pi(s) = V^*(s)$ for every
+state $s$; so for every state $s$ the supremum of $V^\pi(s)$ over these policies is $V^*(s)$, and
+one policy attains it for all states at once. Moreover, every deterministic stationary policy
+$\sigma : S \to A$ that is greedy for $V^*$, that is, whose action $\sigma(s)$ maximizes
+$r(s, a) + \gamma \sum_{s'} P(s, a, s') V^*(s')$ over $a \in A$ in every state $s$, has
+$V^\sigma(s) = V^*(s)$ for every state $s$, where $V^\sigma$ is the value of the history-dependent
+policy that plays $\sigma$, choosing the action $\sigma(s_t)$ after every history that ends in the
+state $s_t$.
+
+In Lean the policies are `HistoryPolicy (fun _ : S => Set.univ)`, with every action available,
+and the first claim is that `optimalValue M γ hM hγ0 hγ1` is the greatest element, for the
+pointwise order, of the set of value functions `s ↦ discountedValue M hM π s γ`. The value
+`discountedValue` is the sum (`tsum`) of the series of discounted expected stage rewards
+`expectedReward`, which is absolutely summable here (`summable_abs_discountedReward`). A
+deterministic stationary policy `σ : S → A` is greedy for `V*` when
+`qValue M γ V* s a ≤ qValue M γ V* s (σ s)` for all `s` and `a`, and the policy that plays it is
+`ofStationary σ`. The set of states may be empty.
+
+The source, by Agarwal, Brantley, Jiang, Kakade and Sun, works with a finite or countably infinite
+set of states, a finite set of actions, rewards $r(s, a)$ in $[0, 1]$ and $0 \le \gamma < 1$
+(Section 1.1, p. 3). Its Theorem 1.7 (Section 1.1.3, p. 6) defines the optimal value $V^\star(s)$
+and the optimal action value $Q^\star(s, a)$ as the suprema of $V^\pi(s)$ and of the action value
+$Q^\pi(s, a)$, the discounted value of $\pi$ from $s$ when the first action is $a$, over all
+policies $\pi$, history-dependent and randomized ones included; these suprema are finite, as every
+$V^\pi(s)$ and every $Q^\pi(s, a)$ lies between $0$ and $1/(1 - \gamma)$. The theorem states that a
+single deterministic stationary policy $\pi$ has $V^\pi(s) = V^\star(s)$ and
+$Q^\pi(s, a) = Q^\star(s, a)$ for every state $s$ and every action $a$. Its proof (p. 7) picks, in
+each state $s$, any action $\tilde\pi(s)$ that maximizes over the actions $a$ the expectation of
+$r(s, a) + \gamma V^\star(s')$ for a next state $s'$ drawn with probabilities $P(s, a, s')$, and
+shows that the deterministic stationary policy $\tilde\pi$ so defined has
+$V^{\tilde\pi}(s) = V^\star(s)$ for every state $s$. The statement above identifies the supremum
+$V^\star$ with the fixed point of the Bellman optimality operator.
+
+Source: A. Agarwal, K. Brantley, N. Jiang, S. M. Kakade and W. Sun, *Reinforcement Learning:
+Theory and Algorithms*, working draft of June 27, 2026, Section 1.1.1 and Theorem 1.7
+(Section 1.1.3), pp. 3–7. -/
 theorem isGreatest_discountedValue {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) :
     IsGreatest (Set.range fun (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s : S) =>
         discountedValue M hM π s γ) (optimalValue M γ hM hγ0 hγ1) ∧
