@@ -1,5 +1,6 @@
-# Bidifferential
+# Chart-indexed bidifferential coefficients
 
-A family of chart-indexed coefficient functions. `B e₁ e₂ (z₁, z₂)` is meant as the
-coefficient of `dz₁ dz₂` in the charts `e₁, e₂`. No compatibility is imposed here;
-`IsFundamentalBidifferential` imposes the tensor overlap law that makes it a section.
+A family of functions on $\mathbb C^2$, one for
+each pair of charts $e_1,e_2$. The value $B_{e_1,e_2}(z_1,z_2)$ is the coefficient of $dz_1\,dz_2$.
+The family itself satisfies no compatibility condition; the fundamental bidifferential predicate
+imposes the tensor transformation law on chart overlaps.
