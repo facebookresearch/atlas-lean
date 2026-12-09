@@ -181,8 +181,10 @@ right while the neighboring bases one allele length apart agree in the longer se
 for an insertion, reference for a deletion), without crossing either end. Read the left allele
 from that sequence at the left cut. Cuts count reference bases preceding the edit.
 
-Source: Hasan et al., *UPS-indel* (2017), Table 2, for outward extension and the coordinate;
-the bounded base-comparison walks and the invalid-input convention are the implementation here. -/
+Source: Hasan et al., *UPS-indel* (2017), Table 2, extends outward to find both bounds but prints
+its input `pattern` in steps 27 and 29. The paper's UVCF example interprets the allele at the left
+end of the interval; we return the allele rotated to that cut. The bounded base comparisons and
+invalid-input convention are implementation choices here. -/
 def scanUPS (R : List (Fin 4)) (x : IndelCall (Fin 4)) :
     Option (IndelType × List (Fin 4) × ℕ × ℕ) :=
   if x.IsValid R then
