@@ -48971,6 +48971,7 @@
 "Cslib.Logic.StrategyLogicImperfectInformationWanted.normalize": "a6d114e5cbfb4650",
 "Cslib.Logic.StrategyLogicImperfectInformationWanted.positions": "db63c4a793918405",
 "Cslib.Logic.StrategyLogicImperfectInformationWanted.strategy_logic_with_imperfect_information": "842ba99792be100e",
+"Cslib.Logic.SupportingAndAttainingCommonKnowledgeWanted.supportingAndAttainingCommonKnowledge": "48b2da8b6efddbbb",
 "Cslib.Logic.TSL.Atom": "e79c644b8bd05b71",
 "Cslib.Logic.TSL.Computation": "7545a258f4f423e8",
 "Cslib.Logic.TSL.Computation.Finitary": "f7cb1863a701d25b",
