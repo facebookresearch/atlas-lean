@@ -114,7 +114,6 @@ theorem exalcommPushout_addCoefficient (φ ψ : M.carrier →ₗ[↥S] N.carrier
     exalcommPushout (φ + ψ) c = exalcommPushout φ c + exalcommPushout ψ c := by
   refine _root_.Quotient.inductionOn c ?_
   intro e
-  simp only [exalcommPushout_mk, exalcomm_mk_add_mk]
   exact _root_.Quotient.sound (e.pushout_addCoefficient_equiv φ ψ)
 
 /-- Evaluation on a fixed extension class is an actual additive coefficient homomorphism. -/

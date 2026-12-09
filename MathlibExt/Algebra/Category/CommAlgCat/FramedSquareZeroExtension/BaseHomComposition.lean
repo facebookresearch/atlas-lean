@@ -117,6 +117,7 @@ theorem kernelSemilinear_comp (q : BaseHom g β e₂ e₁) (r : BaseHom f α e�
 /-- The actual linear kernel morphisms compose through the same native restriction comparison. -/
 theorem kernelHom_comp (q : BaseHom g β e₂ e₁) (r : BaseHom f α e₁ e₀) :
     (q.comp r).kernelHom = compCoefficient g f q.kernelHom r.kernelHom := by
+  letI : Module ↥S₂ (kernelObject e₂).carrier := e₂.kerMod
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
@@ -127,6 +128,7 @@ theorem kernelHom_comp (q : BaseHom g β e₂ e₁) (r : BaseHom f α e₁ e₀)
 @[simp]
 theorem kernelHom_id (e : FramedSquareZeroExtension S₀ M₀) :
     (id e).kernelHom = (ModuleCat.restrictScalarsId ↥S₀).inv.app (kernelObject e) := by
+  letI : Module ↥S₀ (kernelObject e).carrier := e.kerMod
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
@@ -137,6 +139,8 @@ theorem kernelHom_id (e : FramedSquareZeroExtension S₀ M₀) :
 @[simp]
 theorem kernelMap_comp_val (q : BaseHom g β e₂ e₁) (r : BaseHom f α e₁ e₀)
     (x : ↥e₂.ker) :
-    ((q.comp r).kernelMap x : ↥e₀.E) = (r.kernelMap (q.kernelMap x) : ↥e₀.E) := rfl
+    @Subtype.val ↥e₀.E (fun z => z ∈ e₀.ker) ((q.comp r).kernelMap x) =
+      @Subtype.val ↥e₀.E (fun z => z ∈ e₀.ker)
+        (r.kernelMap (show ↥e₁.ker from q.kernelMap x)) := rfl
 
 end CommAlgCat.FramedSquareZeroExtension.BaseHom

@@ -186,6 +186,15 @@ lemma fkgq_wired_succ (N m : ℕ) (hNm : N ≤ m) {p q : ℝ}
     (zero_lt_one.trans_le hq) T hmeas]
   exact fkgq_wiredFiniteMeasure_succ_le_smallerBox m hp hp1 hq hTinc hmeas
 
+/-- If `ψ` is strictly increasing and `f ∘ ψ` tends to `a`, then the tail `k ↦ f (N + k)`,
+reindexed along `k ↦ ψ k - N`, also tends to `a`. -/
+private lemma fkgq_tendsto_tail_subseq {f : ℕ → ℝ} {N : ℕ} {a : ℝ} {ψ : ℕ → ℕ}
+    (hψ : StrictMono ψ) (hsub : Tendsto (f ∘ ψ) atTop (nhds a)) :
+    Tendsto ((fun k => f (N + k)) ∘ fun k => ψ k - N) atTop (nhds a) := by
+  refine hsub.congr' ?_
+  filter_upwards [hψ.tendsto_atTop.eventually_ge_atTop N] with k hk
+  simp [Nat.add_sub_of_le hk]
+
 lemma fkgq_free_infinite_measure (N : ℕ) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     {S : Set (ConfigSpace (Sym2 (boxVerts d N)))} (hS : IsIncreasing S) :
@@ -200,23 +209,11 @@ lemma fkgq_free_infinite_measure (N : ℕ) {p q : ℝ}
     intro k
     simpa [f, Nat.add_assoc] using
       fkgq_free_succ N (N + k) (Nat.le_add_right N k) hp hp1 hq hS
-  have hbdd : BddAbove (Set.range fun k => f (N + k)) :=
-    ⟨1, by rintro x ⟨k, rfl⟩; exact measureReal_le_one⟩
-  set L := ⨆ k, f (N + k) with hL
-  have hshift : Tendsto (fun k => f (N + k)) atTop (nhds L) := by
-    rw [hL]
-    exact tendsto_atTop_ciSup hmono hbdd
-  have hfull : Tendsto f atTop (nhds L) := by
-    have hk : Tendsto (fun k => f (k + N)) atTop (nhds L) := by
-      simpa [Nat.add_comm] using hshift
-    exact (Filter.tendsto_add_atTop_iff_nat N).mp hk
   obtain ⟨ψ, hψ, hconv⟩ := freeInfiniteVolume_isLimit d hp hp1 (zero_lt_one.trans_le hq)
-  have hport := hconv.tendsto_real_of_isClopen
-    (isClopen_boxRestrict_preimage N S)
-  have hsub := hfull.comp hψ.tendsto_atTop
-  have heq : L = (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-      (boxRestrict d N ⁻¹' S) := tendsto_nhds_unique hsub hport
-  rwa [heq] at hfull
+  have htail := (tendsto_iff_tendsto_subseq_of_monotone hmono
+    ((tendsto_sub_atTop_nat N).comp hψ.tendsto_atTop)).mpr (fkgq_tendsto_tail_subseq hψ
+      (hconv.tendsto_real_of_isClopen (isClopen_boxRestrict_preimage N S)))
+  exact (Filter.tendsto_add_atTop_iff_nat N).mp (by simpa [Nat.add_comm] using htail)
 
 lemma fkgq_wired_infinite_measure (N : ℕ) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
@@ -232,23 +229,11 @@ lemma fkgq_wired_infinite_measure (N : ℕ) {p q : ℝ}
     intro k
     simpa [f, Nat.add_assoc] using
       fkgq_wired_succ N (N + k) (Nat.le_add_right N k) hp hp1 hq hS
-  have hbdd : BddBelow (Set.range fun k => f (N + k)) :=
-    ⟨0, by rintro x ⟨k, rfl⟩; exact measureReal_nonneg⟩
-  set L := ⨅ k, f (N + k) with hL
-  have hshift : Tendsto (fun k => f (N + k)) atTop (nhds L) := by
-    rw [hL]
-    exact tendsto_atTop_ciInf hanti hbdd
-  have hfull : Tendsto f atTop (nhds L) := by
-    have hk : Tendsto (fun k => f (k + N)) atTop (nhds L) := by
-      simpa [Nat.add_comm] using hshift
-    exact (Filter.tendsto_add_atTop_iff_nat N).mp hk
   obtain ⟨ψ, hψ, hconv⟩ := wiredInfiniteVolume_isLimit d hp hp1 (zero_lt_one.trans_le hq)
-  have hport := hconv.tendsto_real_of_isClopen
-    (isClopen_boxRestrict_preimage N S)
-  have hsub := hfull.comp hψ.tendsto_atTop
-  have heq : L = (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-      (boxRestrict d N ⁻¹' S) := tendsto_nhds_unique hsub hport
-  rwa [heq] at hfull
+  have htail := (tendsto_iff_tendsto_subseq_of_antitone hanti
+    ((tendsto_sub_atTop_nat N).comp hψ.tendsto_atTop)).mpr (fkgq_tendsto_tail_subseq hψ
+      (hconv.tendsto_real_of_isClopen (isClopen_boxRestrict_preimage N S)))
+  exact (Filter.tendsto_add_atTop_iff_nat N).mp (by simpa [Nat.add_comm] using htail)
 
 /-! ## B. Free energies -/
 
@@ -759,6 +744,12 @@ lemma fkgq_wired_per_edge_lower (n : ℕ) (e : Sym2 (boxVerts d n))
     rwa [bdp_innerEdgeLE_refl n e] at hk
   exact le_of_tendsto hlim (Filter.Eventually.of_forall hseq)
 
+/-- The box of radius `R` translated by a site `a ∈ Λ_M` lies in `Λ_n` whenever `R + M ≤ n`. -/
+private lemma fkgq_transBox_subset_box_of_le (R M n : ℕ) {a : Site d} (ha : a ∈ box d M)
+    (h : R + M ≤ n) : fvs_transBox d R a ⊆ box d n := by
+  have hrad : flc_vrad a ≤ M := Finset.sup_le_iff.mpr fun i _ => ha i
+  exact (flc_transBox_subset_box a R).trans (box_mono d (by omega))
+
 lemma fkgq_free_offCentre_lower (R n : ℕ) (hRn : R ≤ n) (hmn : n - R ≤ n)
     (u v : boxVerts d (n - R)) {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (c0 : (0 : Site d) ∈ box d R) (cw : ((v : Site d) - (u : Site d)) ∈ box d R) :
@@ -769,17 +760,8 @@ lemma fkgq_free_offCentre_lower (R n : ℕ) (hRn : R ≤ n) (hmn : n - R ≤ n)
           (innerEdgeLE d hmn (s(u, v) : Sym2 (boxVerts d (n - R)))) := by
   set a : Site d := (u : Site d) with ha
   have ha_box : a ∈ box d (n - R) := u.2
-  have hsub : fvs_transBox d R a ⊆ box d n := by
-    intro y hy i
-    have hyi : ((y - a) i).natAbs ≤ R := hy i
-    have hai : (a i).natAbs ≤ n - R := ha_box i
-    have hsubc : (y - a) i = y i - a i := by simp [Pi.sub_apply]
-    have hyeq : y i = (y i - a i) + a i := by ring
-    calc (y i).natAbs = ((y i - a i) + a i).natAbs := by rw [← hyeq]
-      _ ≤ (y i - a i).natAbs + (a i).natAbs := Int.natAbs_add_le _ _
-      _ = ((y - a) i).natAbs + (a i).natAbs := by rw [hsubc]
-      _ ≤ R + (n - R) := Nat.add_le_add hyi hai
-      _ = n := by omega
+  have hsub : fvs_transBox d R a ⊆ box d n :=
+    fkgq_transBox_subset_box_of_le R (n - R) n ha_box (by omega)
   set ce : Sym2 (boxVerts d R) :=
     s((⟨(0 : Site d), c0⟩ : boxVerts d R),
       (⟨(v : Site d) - (u : Site d), cw⟩ : boxVerts d R)) with hce
@@ -808,17 +790,8 @@ lemma fkgq_wired_offCentre_upper (R n : ℕ) (hR : 1 ≤ R) (hRn1 : R + 1 ≤ n)
             (⟨(v : Site d) - (u : Site d), cw⟩ : boxVerts d R))) := by
   set a : Site d := (u : Site d) with ha
   have ha_box : a ∈ box d (n - R - 1) := u.2
-  have hsub : fvs_transBox d R a ⊆ box d n := by
-    intro y hy i
-    have hyi : ((y - a) i).natAbs ≤ R := hy i
-    have hai : (a i).natAbs ≤ n - R - 1 := ha_box i
-    have hsubc : (y - a) i = y i - a i := by simp [Pi.sub_apply]
-    have hyeq : y i = (y i - a i) + a i := by ring
-    calc (y i).natAbs = ((y i - a i) + a i).natAbs := by rw [← hyeq]
-      _ ≤ (y i - a i).natAbs + (a i).natAbs := Int.natAbs_add_le _ _
-      _ = ((y - a) i).natAbs + (a i).natAbs := by rw [hsubc]
-      _ ≤ R + (n - R - 1) := Nat.add_le_add hyi hai
-      _ ≤ n := by omega
+  have hsub : fvs_transBox d R a ⊆ box d n :=
+    fkgq_transBox_subset_box_of_le R (n - R - 1) n ha_box (by omega)
   set ce : Sym2 (boxVerts d R) :=
     s((⟨(0 : Site d), c0⟩ : boxVerts d R),
       (⟨(v : Site d) - (u : Site d), cw⟩ : boxVerts d R)) with hce
@@ -840,17 +813,8 @@ lemma fkgq_wired_offCentre_upper (R n : ℕ) (hR : 1 ≤ R) (hRn1 : R + 1 ≤ n)
   exact (ocs_innerEdge_recentre d R n (n - R - 1) hmn u v hsub c0 cw).symm
 
 lemma fkgq_transBox_subset_box_add (m : ℕ) (a : Site d) :
-    fvs_transBox d m a ⊆ box d (m + Finset.univ.sup (fun i => (a i).natAbs)) := by
-  intro y hy i
-  have hyi : ((y - a) i).natAbs ≤ m := hy i
-  have hai : (a i).natAbs ≤ Finset.univ.sup (fun j => (a j).natAbs) :=
-    Finset.le_sup (f := fun j => (a j).natAbs) (Finset.mem_univ i)
-  have hsubc : (y - a) i = y i - a i := by simp [Pi.sub_apply]
-  have hyeq : y i = (y i - a i) + a i := by ring
-  calc (y i).natAbs = ((y i - a i) + a i).natAbs := by rw [← hyeq]
-    _ ≤ (y i - a i).natAbs + (a i).natAbs := Int.natAbs_add_le _ _
-    _ = ((y - a) i).natAbs + (a i).natAbs := by rw [hsubc]
-    _ ≤ m + Finset.univ.sup (fun j => (a j).natAbs) := Nat.add_le_add hyi hai
+    fvs_transBox d m a ⊆ box d (m + Finset.univ.sup (fun i => (a i).natAbs)) :=
+  flc_transBox_subset_box a m
 
 lemma fkgq_density_translate_order (N : ℕ) (eb : Sym2 (boxVerts d N)) (a : Site d)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
@@ -860,19 +824,13 @@ lemma fkgq_density_translate_order (N : ℕ) (eb : Sym2 (boxVerts d N)) (a : Sit
         ≤ wiredEdgeDensity d q (edgeIncl d N eb) p := by
   induction eb with
   | h u v =>
-    set C := Finset.univ.sup (fun i => (a i).natAbs) with hC
-    have hua : (u : Site d) + a ∈ box d (N + C + 1) := by
-      intro i
-      have hu := u.2 i
-      have ha : (a i).natAbs ≤ C := by
-        rw [hC]; exact Finset.le_sup (f := fun j => (a j).natAbs) (Finset.mem_univ i)
-      exact le_trans (le_trans (Int.natAbs_add_le _ _) (Nat.add_le_add hu ha)) (by omega)
-    have hva : (v : Site d) + a ∈ box d (N + C + 1) := by
-      intro i
-      have hv := v.2 i
-      have ha : (a i).natAbs ≤ C := by
-        rw [hC]; exact Finset.le_sup (f := fun j => (a j).natAbs) (Finset.mem_univ i)
-      exact le_trans (le_trans (Int.natAbs_add_le _ _) (Nat.add_le_add hv ha)) (by omega)
+    set C := Finset.univ.sup (fun i => (a i).natAbs)
+    have hua : (u : Site d) + a ∈ box d (N + C + 1) :=
+      box_mono d (Nat.le_succ _) (fkgq_transBox_subset_box_add N a
+        (show (u : Site d) + a - a ∈ box d N by rw [add_sub_cancel_right]; exact u.2))
+    have hva : (v : Site d) + a ∈ box d (N + C + 1) :=
+      box_mono d (Nat.le_succ _) (fkgq_transBox_subset_box_add N a
+        (show (v : Site d) + a - a ∈ box d N by rw [add_sub_cancel_right]; exact v.2))
     set ebA : Sym2 (boxVerts d (N + C + 1)) :=
       s((⟨(u : Site d) + a, hua⟩ : boxVerts d (N + C + 1)),
         (⟨(v : Site d) + a, hva⟩ : boxVerts d (N + C + 1))) with hebA
@@ -964,16 +922,12 @@ lemma fkgq_density_translation_inv (N : ℕ) (eb : Sym2 (boxVerts d N)) (a : Sit
   induction eb with
   | h u v =>
     set C := Finset.univ.sup (fun i => (a i).natAbs)
-    have hua : (u : Site d) + a ∈ box d (N + C + 1) := by
-      intro i
-      exact le_trans (le_trans (Int.natAbs_add_le _ _)
-        (Nat.add_le_add (u.2 i) (Finset.le_sup (f := fun j => (a j).natAbs) (Finset.mem_univ i))))
-            (by omega)
-    have hva : (v : Site d) + a ∈ box d (N + C + 1) := by
-      intro i
-      exact le_trans (le_trans (Int.natAbs_add_le _ _)
-        (Nat.add_le_add (v.2 i) (Finset.le_sup (f := fun j => (a j).natAbs) (Finset.mem_univ i))))
-            (by omega)
+    have hua : (u : Site d) + a ∈ box d (N + C + 1) :=
+      box_mono d (Nat.le_succ _) (fkgq_transBox_subset_box_add N a
+        (show (u : Site d) + a - a ∈ box d N by rw [add_sub_cancel_right]; exact u.2))
+    have hva : (v : Site d) + a ∈ box d (N + C + 1) :=
+      box_mono d (Nat.le_succ _) (fkgq_transBox_subset_box_add N a
+        (show (v : Site d) + a - a ∈ box d N by rw [add_sub_cancel_right]; exact v.2))
     set ebA : Sym2 (boxVerts d (N + C + 1)) :=
       s((⟨(u : Site d) + a, hua⟩ : boxVerts d (N + C + 1)),
         (⟨(v : Site d) + a, hva⟩ : boxVerts d (N + C + 1)))
