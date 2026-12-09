@@ -14,7 +14,7 @@ $$
 \mathbf{n}' = \mathbf{0}, \qquad \mathbf{m}' + \mathbf{d}_3 \times \mathbf{n} = \mathbf{0},
 $$
 
-with $\mathbf{m} = B_1(\kappa_1 - \hat\kappa_1)\mathbf{d}_1 + B_2(\kappa_2 - \hat\kappa_2)\mathbf{d}_2 + C(\tau - \hat\tau)\mathbf{d}_3$. (Straight stationary rods with $\hat\kappa_1 = \hat\kappa_2 = 0$ also satisfy these equations trivially with constant axial force $\mathbf{n} \parallel \mathbf{d}_3$ and constant twisting moment $C(\tau - \hat\tau)$.)
+with $\mathbf{m} = B_1(\kappa_1 - \hat\kappa_1)\mathbf{d}_1 + B_2(\kappa_2 - \hat\kappa_2)\mathbf{d}_2 + C(\tau - \hat\tau)\mathbf{d}_3$.
 
 ## Depends on
 
