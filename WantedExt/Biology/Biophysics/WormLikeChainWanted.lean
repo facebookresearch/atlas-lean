@@ -19,7 +19,8 @@ Kratky–Porod result is
 so that `⟨R²⟩ ≈ L_C²` (a rigid rod) when `L_C ≪ ℓ_p` and `⟨R²⟩ ≈ 2 ℓ_p L_C` (a random coil) when
 `L_C ≫ ℓ_p`. The formula is the double integral of the correlation, by linearity of
 expectation. The secondary source prints the integrand as `e^{-(s - s')/ℓ_p}`, without the
-absolute value; the formula holds only with `|s - s'|`.
+absolute value; the formula holds only with `|s - s'|`, which is used in
+`Domains.Biology.Biophysics.WormLikeChainIntegralNormEndToEndSq`.
 
 Sources: O. Kratky and G. Porod, "Röntgenuntersuchung gelöster Fadenmoleküle", Recl. Trav.
 Chim. Pays-Bas 68 (1949) 1106–1122; the derivation as stated in A. Tokmakoff, *Concepts in
