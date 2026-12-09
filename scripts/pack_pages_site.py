@@ -15,26 +15,27 @@ file with a 512-byte header and pads it to a whole block, so one bundle a folder
 both on every page. The small page loads scripts/pages_packing.js, which OUT serves as `javascripts/pages-packing.js`:
 the script fetches the page's member, asking for its bytes alone by range and cutting it from the whole bundle if the
 server sends that, checks that it is a gzip member with that trailer, inflates it with `DecompressionStream` and opens
-it in place of the small page. A small page cached from an earlier copy may name another place than the bundle now has;
-the script then fetches the small page again, past the cache, and opens the page from its place, so that it never opens
-another page. The explorer and the project map fetch the pages they show, and their data; the script answers their fetch
-of a stored file with the inflated file, so the other pages that run either load it too, at the start of their head. The
-map's data under `dependencies/map/data/`, but its `index.json`, and the explorer's scope and chapter data under
-`dependencies/scopes/` and `dependencies/chapters/` are stored as `FILE.gz` alone, since only the map and the explorer
-read them, by fetch. Each `data_url` of `dependencies/index.json` that names a stored file gets `.gz`, the address of
-its stored copy, and `dependencies/wiki-links.json`, bound to the index by its SHA-256 in `index_sha256`, names the
-SHA-256 of the index so changed. `publication.json`, Autoform's manifest of the render, which nothing in the site reads,
-is stored as `publication.json.gz` alone too: its public address at the site's root changes from `publication.json` to
-`publication.json.gz`. Every other file is copied unchanged.
+it in place of the small page. A small page cached from an earlier copy may name another place than the bundle now has,
+or a bundle cached from an earlier copy may hold another member there; the script then fetches the small page and its
+member again, past the cache, so that it never opens another page. Pages load the script as `pages-packing.js?v=2`
+(LOADER_VERSION). The explorer and the project map fetch the pages they show, and their data; the script answers their
+fetch of a stored file with the inflated file, so the other pages that run either load it too, at the start of their
+head. The map's data under `dependencies/map/data/`, but its `index.json`, and the explorer's scope and chapter data
+under `dependencies/scopes/` and `dependencies/chapters/` are stored as `FILE.gz` alone, since only the map and the
+explorer read them, by fetch. Each `data_url` of `dependencies/index.json` that names a stored file gets `.gz`, the
+address of its stored copy, and `dependencies/wiki-links.json`, bound to the index by its SHA-256 in `index_sha256`,
+names the SHA-256 of the index so changed. `publication.json`, Autoform's manifest of the render, which nothing in the
+site reads, is stored as `publication.json.gz` alone too: its public address at the site's root changes from
+`publication.json` to `publication.json.gz`. Every other file is copied unchanged.
 
 `check` verifies OUT against SITE: every file of SITE comes back from OUT byte for byte, as its copy, by inflating its
 stored copy or its member of its folder's bundle, by removing the script tag `pack` added or by undoing those changes to
 `dependencies/index.json` and `dependencies/wiki-links.json`, each small page is the one `pack` writes and names its
-page's member where `pack` puts it, with its trailer, each member is exactly the one `pack` writes, each bundle holds
-its members and nothing else, each stored data file and `publication.json` have no plain copy, every `data_url` that
-names a stored data file names its stored copy, no page of SITE links to, preloads or loads a file stored as `FILE.gz`
-alone, which would find nothing at its address, and OUT has no other file. docs/BLUEPRINT.md describes the GitHub Pages
-copy. Nothing this script writes is committed.
+page's member where `pack` puts it, with its trailer, each member is exactly the one `pack` writes and inflates to the
+page, each bundle holds its members and nothing else, each stored data file and `publication.json` have no plain copy,
+every `data_url` that names a stored data file names its stored copy, no page of SITE links to, preloads or loads a file
+stored as `FILE.gz` alone, which would find nothing at its address, and OUT has no other file. docs/BLUEPRINT.md
+describes the GitHub Pages copy. Nothing this script writes is committed.
 """
 
 from __future__ import annotations
@@ -56,6 +57,10 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 LOADER = ROOT / "scripts" / "pages_packing.js"
 LOADER_PATH = "javascripts/pages-packing.js"
+# The query of the loader's address in the pages that load it: the small pages and the pages that run the explorer or
+# the map. Bump it whenever the small page's format changes, so that a browser never runs a cached older loader on a new
+# small page; the loader finds the site's root from its own address, which ignores the query.
+LOADER_VERSION = "?v=2"
 # The pages stored gzipped; scripts/pages_packing.js applies the same rule to the explorer's fetches.
 PACKED = ("mathlib/", "roadmap/")
 # The bundles of a folder's stored pages, numbered from 0, and the size past which the next page starts a new one: a
@@ -70,9 +75,9 @@ PLACE = re.compile(rb' data-packed="(packed-(?:0|[1-9][0-9]*)\.bin),(0|[1-9][0-9
 # explorer read it, by fetch, and scripts/pages_packing.js applies the same rule to those fetches. The map's index.json
 # stays as built, since the pages that run the explorer preload it with a link. So does every other data file, but for
 # the catalog's data_url values and the wiki layer's digest of the catalog, and Autoform's manifest, below: pages link
-# to dependencies/index.json, the catalog that CONTRIBUTING.md publishes, for download; tasks.json is read outside the
-# site; and the theme's bundle reads search/search_index.json with XMLHttpRequest, which the script does not wrap, and
-# posts it to its search worker.
+# to dependencies/index.json, the catalog that docs/contributing/picking-work.md describes, for download; tasks.json is
+# read outside the site; and the theme's bundle reads search/search_index.json with XMLHttpRequest, which the script
+# does not wrap, and posts it to its search worker.
 MAP_DATA = "dependencies/map/data/"
 DATA = (MAP_DATA, "dependencies/scopes/", "dependencies/chapters/")
 MAP_INDEX = MAP_DATA + "index.json"
@@ -189,7 +194,8 @@ def stub(path: str, page: bytes, bundle: str, at: int, member: bytes) -> bytes:
         f"<title>{title}</title>"
         "<style>p{animation:h 2s step-end}@keyframes h{0%{visibility:hidden}}</style>"
         "<p>This page is stored compressed: it opens with JavaScript.</p>"
-        f'<script src="{to_root(path)}{LOADER_PATH}" data-packed="{bundle},{at},{len(member)},{member[-8:].hex()}">'
+        f'<script src="{to_root(path)}{LOADER_PATH}{LOADER_VERSION}" '
+        f'data-packed="{bundle},{at},{len(member)},{member[-8:].hex()}">'
         "</script>\n"
     ).encode()
 
@@ -212,7 +218,7 @@ def next_place(bundle: int, at: int, size: int) -> tuple[int, int]:
 
 
 def loader_tag(path: str) -> bytes:
-    return f'<script src="{to_root(path)}{LOADER_PATH}"></script>'.encode()
+    return f'<script src="{to_root(path)}{LOADER_PATH}{LOADER_VERSION}"></script>'.encode()
 
 
 def with_loader(path: str, page: bytes) -> bytes:
@@ -377,9 +383,17 @@ def bundle_errors(site: Path, out: Path, folder: str, pages: list[str], expected
             number, at = place
             bundle = out / folder / BUNDLE.format(number)
             data = bundle.read_bytes() if bundle.is_file() else b""
-        if data[start:start + size] != stored:
+        member = data[start:start + size]
+        if member != stored:
             errors.append(f"{path}: does not come back from {posixpath.join(folder, name)} at {start}, {size} bytes, "
                           "as the member pack writes")
+        try:
+            inflated, why = gzip.decompress(member), ""
+        except (OSError, EOFError, zlib.error) as error:
+            inflated, why = None, f": {error}"
+        if inflated != content:
+            errors.append(f"{path}: its member in {posixpath.join(folder, name)} at {start}, {size} bytes, does not "
+                          f"inflate to the page{why}")
         at = start + size
         sizes[posixpath.join(folder, name)] = at
     for bundle, size in sizes.items():
