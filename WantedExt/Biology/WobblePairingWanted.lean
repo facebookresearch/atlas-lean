@@ -8,23 +8,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.Phylogenetics.CodonOmega
-public import Mathlib.Data.Finset.Card
-public import Domains.Biology.WobblePairing
+public import Domains.Biology.Biochemistry.WobblePairing
 
-/-! # Wobble pairing at the third codon position -/
+/-!
+# Wobble pairing at the third codon position
 
-@[expose] public section
-
-namespace WantedExt.Biology.WobblePairingWanted
-
-open MathlibExt.Biology.Phylogenetics.CodonModel
-
-/-- Codon and anticodon are both indexed from 5′ to 3′ and pair antiparallel.
-The anticodon third and second bases pair strictly with the codon first and second
-bases, respectively: Watson–Crick partners have indices summing to three.
-The anticodon first base pairs with the codon third base under Crick's table. -/
-def ReadsCodon (first : Option (Fin 4)) (second third : Fin 4) (c : Codon) : Prop :=
-  (c 0).val + third.val = 3 ∧ (c 1).val + second.val = 3 ∧ c 2 ∈ wobbleThirdBases first
-
-end WantedExt.Biology.WobblePairingWanted
+This module re-exports the proved statement, and the definitions that moved
+with it, from `Domains.Biology.Biochemistry.WobblePairing`, along with its other import
+`Batteries.Util.ProofWanted`.
+-/

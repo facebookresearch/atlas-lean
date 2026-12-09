@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.WobblePairing
+public import Domains.Biology.Biochemistry.WobblePairing
 
 /-!
 # Tests for wobble pairing at the third codon position
@@ -24,7 +24,7 @@ https://doi.org/10.1016/S0022-2836(66)80022-0.
 
 @[expose] public section
 
-namespace DomainsTest.Biology.WobblePairing
+namespace DomainsTest.Biology.Biochemistry.WobblePairing
 
 open WantedExt.Biology.WobblePairingWanted
 
@@ -48,4 +48,4 @@ example : (wobbleThirdBases none).card = 3 ∧
     wobbleThirdBases none ≠ {1} ∧ wobbleThirdBases none ≠ {0} :=
   ⟨wobbleThirdBases_card.2.2.2.2.1, wobbleThirdBases_card.2.2.2.2.2 none⟩
 
-end DomainsTest.Biology.WobblePairing
+end DomainsTest.Biology.Biochemistry.WobblePairing
