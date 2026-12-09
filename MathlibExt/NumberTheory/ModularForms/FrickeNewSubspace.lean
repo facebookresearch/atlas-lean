@@ -371,8 +371,8 @@ Source: M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Corollary 2.6, p. 3, 
 version.
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
-134–160, p. 145, in the proof of Theorem 2: "every `T_p` must also map `C⁺(m)` into itself", for
-the `T_p` with `(p, m) = 1`, where `C⁺(m)` is the orthogonal complement in `⟨Γ₀(m), k⟩₀` of the
+134–160, p. 145, in the paragraph before Lemma 18: "every `T_p` must also map `C⁺(m)` into itself",
+for the `T_p` with `(p, m) = 1`, where `C⁺(m)` is the orthogonal complement in `⟨Γ₀(m), k⟩₀` of the
 space `C⁻(m)` spanned by the forms `g_j | B_d` (p. 145), the new subspace here; at their `k = 1`
 (weight two, p. 135) their `T_p` ((3.1), p. 141) is the `T_ℓ` here. -/
 theorem heckeTLin_mem_newSubmoduleGamma0 [NeZero N] {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)
