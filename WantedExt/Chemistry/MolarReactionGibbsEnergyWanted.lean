@@ -16,21 +16,18 @@ namespace WantedExt.Chemistry
 
 open Domains.Chemistry.Thermodynamics.RelativeActivityPotential
 
-/-- **Molar reaction Gibbs energy at zero inner potential, its standard value and the affinity.**
-Molar reaction Gibbs energy, its standard value, and reaction affinity for finitely many
-species. The real stoichiometric numbers `ν i` are positive for products and negative for
-reactants. The fixed functions `μ₀ i T` specify the chosen standard chemical potentials.
-
-The requested functions `ΔrG`, `ΔrG₀`, and `A` are in J mol⁻¹, per unit advancement of the
-reaction as written. At positive temperature, `ΔrG = ∑ i, ν i * μ i`, with each activity
-inferred by the existing `relativeActivity` at zero inner potential (the electrical term
-vanishes). The standard value is `ΔrG₀ = ∑ i, ν i * μ₀ i T`; its arguments encode dependence
-only on temperature and the fixed standard states for a fixed reaction. Scaling every `ν i`
-by a real `c` scales both energies by `c`, and `A = -ΔrG`.
-
-Finiteness makes the species sums explicit. `hR`, positive temperature, and positive activities
-are the physical domain of the imported activity model; the standard sum is defined for all
-real temperatures.
+/-- **Molar reaction Gibbs energy and affinity at zero inner potential.**
+For finitely many species with standard chemical potentials $\mu_i^\circ(T)$ and a molar gas
+constant $R > 0$, this specifies three functions of the stoichiometric numbers $\nu_i$ (positive for
+products and negative for reactants) and the temperature $T$, the first and third also of the
+relative activities $a_i$ of the species. The molar reaction Gibbs energy satisfies
+$\Delta_rG = \sum_i \nu_i \mu_i$ at $T > 0$ when each activity is computed from the chemical
+potential $\mu_i$ with the electrical term set to zero, $a_i = \exp\bigl((\mu_i - \mu_i^\circ(T))/(RT)\bigr)$.
+The standard molar reaction Gibbs energy is $\Delta_rG^\circ = \sum_i \nu_i \mu_i^\circ(T)$ at every
+real $T$, so it depends only on $T$ and the fixed standard states. At $T > 0$ and positive
+activities, scaling every $\nu_i$ by a real number $c$ scales both energies by $c$, and the affinity
+is $A = -\Delta_rG$. The energies and the affinity are in J mol⁻¹, per unit advancement of the
+reaction as written.
 
 Source: H. DeVoe, *Thermodynamics and Chemistry*, 2nd ed., Chemistry LibreTexts edition,
 §11.8.1, Eqs. (11.8.2)–(11.8.3), and §11.7, Eqs. (11.7.1)–(11.7.3) and the definition of
