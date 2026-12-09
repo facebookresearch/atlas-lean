@@ -32830,7 +32830,7 @@
   "WantedExt/Biology/Neuroscience/PulseCoupledReturnMapWanted": {"to": "Biology/mathematical-neuroscience", "title": "Coupled oscillators"},
   "WantedExt/Biology/PairwiseRegionalMixtureWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Multi-trait and cross-population association"},
   "WantedExt/Biology/PhylogenyKmerInconsistencyWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Identifiability of phylogenetic tree mixtures"},
-  "WantedExt/Biology/PoissonLogConcaveWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Log-concave Poisson count correction"},
+  "Domains/Biology/Omics/PoissonLogConcaveModel": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Log-concave Poisson count correction"},
   "WantedExt/Biology/ReferencePanelLDWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/RewardPosteriorWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural network dynamics, mean-field limits and plasticity"},
   "WantedExt/Biology/RidgeScreeningInteractionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Two-stage genome-wide association designs"},

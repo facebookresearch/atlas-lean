@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.PoissonLogConcave
+import Domains.Biology.Omics.PoissonLogConcaveModel
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
