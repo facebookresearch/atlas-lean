@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.EvolutionaryFitness
+import Domains.Biology.Ecology.EvolutionaryFitness
 import Mathlib.MeasureTheory.Measure.Count
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv

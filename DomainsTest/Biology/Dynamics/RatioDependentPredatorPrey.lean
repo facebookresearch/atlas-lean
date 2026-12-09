@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.RatioDependentPredatorPrey
+import Domains.Biology.Dynamics.RatioDependentPredatorPrey
 import Mathlib.Tactic.NormNum
 
 /-!

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.StateConcatenation
+import Domains.Biology.Phylogenetics.StateConcatenation
 
 /-!
 # Tests for state concatenation and maximum parsimony
