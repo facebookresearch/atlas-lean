@@ -2633,6 +2633,7 @@
   "WantedExt/TheoryOfComputation/HopcroftCostWanted": {"to": "TheoryOfComputation/regular-languages/minimization", "title": "Hopcroft's algorithm"},
   "WantedExt/TheoryOfComputation/HopcroftPaulValiantWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Catalytic space and tree evaluation"},
   "WantedExt/TheoryOfComputation/ImmuneSetExistence": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Existence of immune sets"},
+  "WantedExt/TheoryOfComputation/IndependentRepetitionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
   "WantedExt/TheoryOfComputation/IndexingRandomizedLowerBoundWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Streaming, Sketching, and Sublinear Complexity"},
   "WantedExt/TheoryOfComputation/InfinitaryRationalWanted": {"to": "TheoryOfComputation/regular-languages/automata-and-expressions", "title": "Rational relations and transductions"},
   "WantedExt/TheoryOfComputation/InherentAmbiguityWanted": {"to": "TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata", "title": "Ambiguity of context-free grammars"},
