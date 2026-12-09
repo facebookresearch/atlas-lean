@@ -16,6 +16,7 @@ For (3) to (1), a semi-induced half-graph of order $2t$ would contain $K_{t,t}$ 
 
 ## Depends on
 
+- [Containing a biclique as a subgraph](../../independence-and-domination/bicliques-and-the-biclique-number/contains-biclique.md)
 - [Nowhere density and superflatness](monotone-graph-classes-nowhere-dense-iff-stable-iff-dependent.md)
 - [Monadic stability and dependence](monadically-stable-and-monadically-dependent-classes.md)
 
