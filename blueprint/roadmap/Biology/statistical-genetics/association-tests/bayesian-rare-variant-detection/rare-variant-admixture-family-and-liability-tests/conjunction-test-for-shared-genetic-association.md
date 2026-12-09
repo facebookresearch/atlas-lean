@@ -12,6 +12,15 @@ $$\hat\pi_i(\lambda) = 1 - \frac{\#\{j : p_i^{(j)} > \lambda\}}{(1 - \lambda)\, 
 
 If null p-values are uniform, $E[\hat\pi_i(\lambda)] \le \pi_i$, the true fraction of non-null tests, so the estimate is conservative.
 
+## Depends on
+
+- [Valid p-value](../../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
+- [Storey's estimator of the null proportion](../../../../../Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/storey-pi0.md)
+
+## Proof depends on
+
+- [Conservative bias of Storey's null proportion estimator](../../../../../Probability/hypothesis-testing/two-groups-model-and-local-false-discovery-rates/le-integral-storey-pi0.md)
+
 ## Expansion
 
 Validity: under $H_0$ some $H_{0i}$ holds, and $\{\max(p_1,p_2) \le \alpha\} \subseteq \{p_i \le \alpha\}$, so $P(P_{\mathrm{conj}} \le \alpha) \le P(p_i \le \alpha) \le \alpha$. When both nulls hold and the p-values are independent and uniform, $P(P_{\mathrm{conj}} \le \alpha) = \alpha^2$, which is the source of the conservativeness. For Storey's estimator, $E[\#\{p > \lambda\}] = (1-\pi_i)n(1-\lambda) + \sum_{\text{non-null } j} P(p^{(j)} > \lambda) \ge (1 - \pi_i)n(1-\lambda)$, giving $E[\hat\pi_i(\lambda)] \le \pi_i$; Storey posed $\#\{p > \lambda\}/((1-\lambda)n)$ as an estimate of the proportion of true nulls, and Franke et al. point out that an earlier relaxed conjunction method inverted this expression incorrectly, giving the corrected form above, used with $\lambda = 0.25$. Conjunction inference differs from meta-analysis, which rejects when at least one null is false.

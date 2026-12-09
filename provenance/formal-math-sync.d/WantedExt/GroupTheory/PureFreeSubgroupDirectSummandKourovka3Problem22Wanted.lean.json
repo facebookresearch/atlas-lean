@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/PureFreeSubgroupDirectSummandKourovka3Problem22Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5e2059344b7199ce39a85bbe574836a1f043d4eb0b2928b94002f8355ba0bbd0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Import the definitions of WantedExt/GroupTheory/PureSubgroupShared.lean from MathlibExt/GroupTheory/PureSubgroupSharedDefs.lean. Also: Move the proved `locallyPureFreeHasIntSummand_refuted` to MathlibExt/GroupTheory/PureFreeSubgroupDirectSummandKourovka3Problem22.lean and re-export it here.", "upstream_sha256": "0141d72b8208e374a81963721e375dd116ee043d38497032f54ce96b3637b5f2"}
+  ]
+}

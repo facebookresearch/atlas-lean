@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Algebra.Central.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.RingTheory.SimpleRing.Basic
 import Mathlib.Algebra.Azumaya.Defs
 import Mathlib.Algebra.Central.Basic
 import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -33,8 +35,13 @@ open TensorProduct
 
 namespace MathlibExt.Algebra.Central.SkolemNoether
 
-/-- `A ⊗[k] B` is simple when `A` is central simple over `k` and `B` is simple. -/
-private theorem tensor_simple_of_central_simple
+/-- **The tensor product of a central simple algebra and a simple algebra is simple.** Let `k` be
+a field, `A` a central simple `k`-algebra (simple, with center `k`) and `B` a simple `k`-algebra.
+Then `A ⊗[k] B` is a simple ring. In particular `A ⊗[k] L` is simple for every field extension `L`
+of `k`.
+
+Milne, *Class Field Theory*, version 4.03, Chapter IV, Proposition 2.6 and Proposition 2.15. -/
+theorem isSimpleRing_tensorProduct
     {k : Type*} {A : Type*} {B : Type*} [Field k]
     [Ring A] [Algebra k A] [IsSimpleRing A] [Algebra.IsCentral k A]
     [Ring B] [Algebra k B] [IsSimpleRing B] :
@@ -57,22 +64,21 @@ private theorem tensor_simple_of_central_simple
   by_cases hI : I = ⊥
   · exact Or.inl hI
   · right
-    obtain ⟨z, hzI, hz0⟩ := SetLike.exists_of_lt (bot_lt_iff_ne_bot.mpr hI)
+    obtain ⟨z, hzI, hz0⟩ := IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hI)
     have hz : z ≠ 0 := fun h => hz0 ((TwoSidedIdeal.mem_bot _).mpr h)
     obtain ⟨d, hd⟩ := TensorProduct.eq_repr_basis_right e z
     have H : ∃ n : ℕ, ∃ y : A ⊗[k] B, ∃ s : Finset (Module.Free.ChooseBasisIndex k B),
         ∃ c : (Module.Free.ChooseBasisIndex k B) → A,
         y ∈ I ∧ y ≠ 0 ∧ s.sum (fun i => c i ⊗ₜ[k] e i) = y ∧ s.card = n :=
       ⟨d.support.card, z, d.support, (fun i => d i), hzI, hz, hd, rfl⟩
-    set N := Nat.find H with hN
     obtain ⟨y0, s0, c0, hy0I, hy0ne, hs0, hcard0⟩ := Nat.find_spec H
-    have hmin : ∀ (y : A ⊗[k] B) (s : Finset (Module.Free.ChooseBasisIndex k B))
-        (c : (Module.Free.ChooseBasisIndex k B) → A),
-        y ∈ I → y ≠ 0 → s.sum (fun i => c i ⊗ₜ[k] e i) = y → N ≤ s.card := by
-      intro y s c hyI hyne hys
-      by_contra hle
-      push Not at hle
-      exact Nat.find_min H hle ⟨y, s, c, hyI, hyne, hys, rfl⟩
+    -- no nonzero element of `I` is supported on `s0` with one index removed
+    have hmin_erase : ∀ i ∈ s0, ∀ {y : A ⊗[k] B} {c : (Module.Free.ChooseBasisIndex k B) → A},
+        y ∈ I → y ≠ 0 → (s0.erase i).sum (fun j => c j ⊗ₜ[k] e j) = y → False := by
+      intro i hi y c hyI hyne hys
+      have hlt : (s0.erase i).card < Nat.find H :=
+        lt_of_lt_of_eq (Finset.card_erase_lt_of_mem hi) hcard0
+      exact Nat.find_min H hlt ⟨y, s0.erase i, c, hyI, hyne, hys, rfl⟩
     have hsne : s0.Nonempty := by
       by_contra hemp
       rw [Finset.not_nonempty_iff_eq_empty] at hemp
@@ -83,12 +89,7 @@ private theorem tensor_simple_of_central_simple
       have her : y0 = (s0.erase i).sum (fun j => c0 j ⊗ₜ[k] e j) := by
         rw [← hs0, ← Finset.add_sum_erase _ _ hi, hcon, TensorProduct.zero_tmul,
           zero_add]
-      have hcard : (s0.erase i).card < N := by
-        have h1 : (s0.erase i).card = s0.card - 1 := Finset.card_erase_of_mem hi
-        have h2 : 0 < s0.card := Finset.card_pos.mpr ⟨i, hi⟩
-        omega
-      have hle := hmin y0 (s0.erase i) c0 hy0I hy0ne her.symm
-      omega
+      exact hmin_erase i hi hy0I hy0ne her.symm
     obtain ⟨i0, hi0⟩ := hsne
     have hdi0 : c0 i0 ≠ 0 := hcoeff i0 hi0
     have hspan : TwoSidedIdeal.span ({c0 i0} : Set A) = ⊤ := by
@@ -189,12 +190,7 @@ private theorem tensor_simple_of_central_simple
       have hmemI : (c ⊗ₜ[k] (1 : B)) * y1 - y1 * (c ⊗ₜ[k] (1 : B)) ∈ I :=
         sub_mem (TwoSidedIdeal.mul_mem_left _ _ _ hy1I)
           (TwoSidedIdeal.mul_mem_right _ _ _ hy1I)
-      have hle := hmin _ _ _ hmemI hcon (hrep c).symm
-      have hcard : (s0.erase i0).card < N := by
-        have h1c : (s0.erase i0).card = s0.card - 1 := Finset.card_erase_of_mem hi0
-        have h2c : 0 < s0.card := Finset.card_pos.mpr ⟨i0, hi0⟩
-        omega
-      omega
+      exact hmin_erase i0 hi0 hmemI hcon (hrep c).symm
     -- coefficients are central
     have hcent : ∀ i ∈ s0, ∀ c : A, c * (∑ j : Fin n, pp j * c0 i * qq j)
         = (∑ j : Fin n, pp j * c0 i * qq j) * c := by
@@ -275,7 +271,7 @@ private theorem mulLeftRight_bijective_of_central_simple
     {k : Type*} {A : Type*} [Field k] [Ring A] [Algebra k A]
     [FiniteDimensional k A] [Algebra.IsCentral k A] [IsSimpleRing A] :
     Function.Bijective (AlgHom.mulLeftRight k A) := by
-  have : IsSimpleRing (A ⊗[k] Aᵐᵒᵖ) := tensor_simple_of_central_simple
+  have : IsSimpleRing (A ⊗[k] Aᵐᵒᵖ) := isSimpleRing_tensorProduct
   have : Nontrivial (Module.End k A) := by
     obtain ⟨a0, ha0⟩ := exists_ne (0 : A)
     refine ⟨1, 0, fun h => ha0 ?_⟩
@@ -352,46 +348,25 @@ theorem skolem_noether
     change ((AlgHom.mulLeftRight k A) (a ⊗ₜ[k] (1 : Aᵐᵒᵖ))) x = (L a) x
     rw [AlgHom.mulLeftRight_apply, MulOpposite.unop_one, mul_one]
     rfl
-  have hτR : ∀ b : A, τ (1 ⊗ₜ[k] (MulOpposite.op b : Aᵐᵒᵖ))
-      = 1 ⊗ₜ[k] MulOpposite.op b := by
-    intro b
-    change (Algebra.TensorProduct.congr σ (AlgEquiv.refl)) _ = _
-    simp [Algebra.TensorProduct.congr_apply, Algebra.TensorProduct.map_tmul]
-  have hτL : ∀ a : A, τ (a ⊗ₜ[k] (1 : Aᵐᵒᵖ)) = σ a ⊗ₜ[k] 1 := by
-    intro a
-    change (Algebra.TensorProduct.congr σ (AlgEquiv.refl)) _ = _
-    simp [Algebra.TensorProduct.congr_apply, Algebra.TensorProduct.map_tmul]
+  -- `F` acts on `Φ (a ⊗ b)` by applying `σ` to `a`
+  have hFΦ : ∀ (a : A) (b : Aᵐᵒᵖ), F (Φ (a ⊗ₜ[k] b)) = Φ (σ a ⊗ₜ[k] b) := by
+    intro a b
+    rw [hF, AlgEquiv.trans_apply, AlgEquiv.trans_apply, AlgEquiv.symm_apply_apply]
+    simp [hτ, Algebra.TensorProduct.congr_apply, Algebra.TensorProduct.map_tmul]
   have hFR : ∀ b : A, F (R b) = R b := by
     intro b
-    change (Φ.symm.trans (τ.trans Φ)) (R b) = R b
-    have h1 : Φ.symm (R b) = 1 ⊗ₜ[k] MulOpposite.op b := by
-      rw [← hΦR b, AlgEquiv.symm_apply_apply]
-    rw [AlgEquiv.trans_apply, AlgEquiv.trans_apply, h1, hτR, hΦR]
+    rw [← hΦR b, hFΦ, map_one]
   have hFL : ∀ a : A, F (L a) = L (σ a) := by
     intro a
-    change (Φ.symm.trans (τ.trans Φ)) (L a) = L (σ a)
-    have h1 : Φ.symm (L a) = a ⊗ₜ[k] (1 : Aᵐᵒᵖ) := by
-      rw [← hΦL a, AlgEquiv.symm_apply_apply]
-    rw [AlgEquiv.trans_apply, AlgEquiv.trans_apply, h1, hτL, hΦL]
+    rw [← hΦL a, hFΦ, hΦL]
   obtain ⟨T, hT⟩ := AlgEquiv.eq_linearEquivConjAlgEquiv F
-  have hTR : ∀ (b x : A), T (x * b) = T x * b := by
-    intro b x
-    have hFb := hFR b
-    rw [hT, LinearEquiv.conjAlgEquiv_apply] at hFb
-    have hTx : T.symm (T x) = x := LinearEquiv.symm_apply_apply T x
-    have hxe : T ((R b) (T.symm (T x))) = (R b) (T x) :=
-      congrArg (fun f : Module.End k A => f (T x)) hFb
-    rw [hTx] at hxe
-    exact hxe
-  have hTL : ∀ (a x : A), T (a * x) = σ a * T x := by
-    intro a x
-    have hFa := hFL a
-    rw [hT, LinearEquiv.conjAlgEquiv_apply] at hFa
-    have hTx : T.symm (T x) = x := LinearEquiv.symm_apply_apply T x
-    have hxe : T ((L a) (T.symm (T x))) = (L (σ a)) (T x) :=
-      congrArg (fun f : Module.End k A => f (T x)) hFa
-    rw [hTx] at hxe
-    exact hxe
+  -- if `F` sends `f` to `g`, then `T` intertwines `f` and `g`
+  have hTF : ∀ f g : Module.End k A, F f = g → ∀ x : A, T (f x) = g (T x) := by
+    intro f g hfg x
+    rw [← hfg, hT, LinearEquiv.conjAlgEquiv_apply]
+    simp
+  have hTR : ∀ (b x : A), T (x * b) = T x * b := fun b x => hTF (R b) (R b) (hFR b) x
+  have hTL : ∀ (a x : A), T (a * x) = σ a * T x := fun a x => hTF (L a) (L (σ a)) (hFL a) x
   set u : A := T 1 with hu
   have hTu : ∀ x : A, T x = u * x := by
     intro x

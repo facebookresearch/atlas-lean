@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/BinomialMidrangeDivisorWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ae7ad7953a9e80d69a63592b00aa2fce3c2d63477e7b9614b52b979f9b5f1774", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #983). Also: Neutral bold titles; claims attributed to their sources and labelled unrefereed (Atlas verdict-title audit, #24731)", "upstream_sha256": "589d4730586109d4956da77152fb6f9b1e7161aeac1924fe9d315a7835297c86"}
+  ]
+}

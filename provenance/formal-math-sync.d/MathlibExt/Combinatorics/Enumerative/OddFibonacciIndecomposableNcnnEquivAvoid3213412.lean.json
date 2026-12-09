@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/OddFibonacciIndecomposableNcnnEquivAvoid3213412.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "acd703ed277134a9980f81884358eaf68c04f3189da0266b5664ffef73cc1da7", "rationale": "Moved `IsPartitionArc`, `IsNoncrossingNonnesting`, `IsIndecomposablePartition`, `IsIndecomposablePerm` from WantedExt/Combinatorics/Enumerative/OddFibonacciWanted.lean when `indecomposable_ncnn_equiv_avoid_321_3412` was proved, preserving their names, definitions and statements."}
+  ]
+}

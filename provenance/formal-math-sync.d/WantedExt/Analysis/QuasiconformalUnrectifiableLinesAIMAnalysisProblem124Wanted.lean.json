@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Analysis/QuasiconformalUnrectifiableLinesAIMAnalysisProblem124Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b8e1b21099c2d7ee1c9803b9567bde6b517eba76b217a1910a44848fbaff16a6", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 9ce2d0fa7 (AimPL 5.3: no rectifiable curve in the whole image f(E × ℝ)). Also: the resolution docstring credits whole lines to Corollary 1.8 only, since Theorem 1.9(3) concerns the segments [0, 1] x {y}. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion) Also: the docstring of the stated proposition has a status-free bold lead, the statement as the declaration states it, the sources quoted verbatim under \"Source claims:\", and a plain Source line.", "upstream_sha256": "3a335e7f010d77f42a998863e8cedce1faa86dac18299ea74a45ab32f9e51a73"}
+  ]
+}

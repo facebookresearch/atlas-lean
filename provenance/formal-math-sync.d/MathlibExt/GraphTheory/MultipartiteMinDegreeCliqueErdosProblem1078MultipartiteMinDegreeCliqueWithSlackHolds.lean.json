@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/MultipartiteMinDegreeCliqueErdosProblem1078MultipartiteMinDegreeCliqueWithSlackHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "de60fb5bb1f0235be91b2f8a2ad243203c0aebc0c5f0a8f989464a59983a7e9a", "rationale": "Moved `multipartiteMinDegreeCliqueWithSlack` from WantedExt/GraphTheory/MultipartiteMinDegreeCliqueErdosProblem1078Wanted.lean when `multipartiteMinDegreeCliqueWithSlack_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}

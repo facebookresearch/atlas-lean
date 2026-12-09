@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GroupTheory/CentreRelativelyConvexKourovka1Problem42Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "b5a334407a8c69f1d66fb16ec183f506da579e91fe7f2d20ac67ac6e17ff054c", "rationale": "Meta header and Adam Kiezun/Metamate-attribution port notice added (consolidation commit f204b2a6, PR #9859); body identical to upstream at the pin. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
+  ]
+}

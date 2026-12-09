@@ -40,6 +40,16 @@ description, since each woman keeps the best suitor proposed so far. In each
 round every unengaged man proposes to his next choice, and the number of
 rounds is the first `t` after which every man is engaged
 (`galeShapleyRounds`).
+
+## References
+
+* Matvey Borodin, Aidan Duncan, Boyan Litchev, Jiahe Liu, Veronika Moroz, Matthew Qian,
+  Rohith Raghavan, Garima Rastogi, Michael Voigt, and Tanya Khovanova,
+  [*Sequences of the Stable Matching Problem*][borodin2024], *Journal of Integer Sequences*
+  27 (2024), Article 24.2.2, pp. 1–24. See §§2, 2.1 and 4 for preferences and soulmate pairs,
+  §4.2 for Latin squares, and §6.1, Proposition 13, for hell-couples.
+
+[borodin2024]: https://cs.uwaterloo.ca/journals/JIS/VOL27/Khovanova/khova32.pdf
 -/
 
 set_option autoImplicit false
@@ -111,13 +121,9 @@ Integer Sequences 27 (2024), Article 24.2.2, Section 2. -/
 def manPrefs (P : PreferenceProfile n) :
     MathlibExt.Combinatorics.Matching.GaleShapley.MPrefs (Fin n) (Fin n) := fun i =>
   { lt := fun a b => manRank P i a < manRank P i b
-    irrefl := fun a => lt_irrefl _
+    irrefl := fun _ => lt_irrefl _
     trans := fun h1 h2 => lt_trans h1 h2
-    total := fun {a b} hab => by
-      rcases lt_trichotomy (manRank P i a) (manRank P i b) with h | h | h
-      · exact Or.inl h
-      · exact absurd ((P.1 i).symm.injective (Fin.ext h)) hab
-      · exact Or.inr h }
+    total := fun hab => lt_or_gt_of_ne (fun h => hab ((P.1 i).symm.injective (Fin.ext h))) }
 
 /-- **Women's preference orders of a profile.** For a preference profile $P$ for $n$ men and $n$
 women, each woman $j$ gets the strict total order on the men in which man $a$ comes before
@@ -128,13 +134,9 @@ Integer Sequences 27 (2024), Article 24.2.2, Section 2. -/
 def womanPrefs (P : PreferenceProfile n) :
     MathlibExt.Combinatorics.Matching.GaleShapley.WPrefs (Fin n) (Fin n) := fun j =>
   { lt := fun a b => womanRank P j a < womanRank P j b
-    irrefl := fun a => lt_irrefl _
+    irrefl := fun _ => lt_irrefl _
     trans := fun h1 h2 => lt_trans h1 h2
-    total := fun {a b} hab => by
-      rcases lt_trichotomy (womanRank P j a) (womanRank P j b) with h | h | h
-      · exact Or.inl h
-      · exact absurd ((P.2 j).symm.injective (Fin.ext h)) hab
-      · exact Or.inr h }
+    total := fun hab => lt_or_gt_of_ne (fun h => hab ((P.2 j).symm.injective (Fin.ext h))) }
 
 /-- **Stable matching.** For a preference profile of $n$ men and $n$ women, a matching $\mu$, in
 which man $i$ marries woman $\mu(i)$, is stable when no man and woman both strictly prefer each
@@ -290,6 +292,24 @@ theorem soulmatePairCount_le (P : PreferenceProfile n) : soulmatePairCount P ≤
     have : (P.1 i).symm j = (P.1 i).symm j' := Fin.ext (hj.trans hj'.symm)
     simp [(P.1 i).symm.injective this]
   simpa [soulmatePairCount] using Nat.card_le_card_of_injective _ h
+
+/-- **Counting soulmate pairs by mutual first choices.** In a preference profile of positive
+order, count the men whose first choice also ranks them first. -/
+theorem soulmatePairCount_eq_card_mutual_first {m : ℕ} (P : PreferenceProfile (m + 1)) :
+    soulmatePairCount P = Nat.card {i : Fin (m + 1) // P.2 (P.1 i 0) 0 = i} := by
+  have first (i j : Fin (m + 1)) :
+      IsSoulmatePair P i j ↔ P.1 i 0 = j ∧ P.2 j 0 = i := by
+    simp only [IsSoulmatePair, manRank, womanRank, Fin.val_eq_zero_iff,
+      Equiv.symm_apply_eq, eq_comm (a := j), eq_comm (a := i)]
+  let e : {ij : Fin (m + 1) × Fin (m + 1) // IsSoulmatePair P ij.1 ij.2} ≃
+      {i : Fin (m + 1) // P.2 (P.1 i 0) 0 = i} :=
+    { toFun := fun ij => ⟨ij.1.1, by
+        obtain ⟨hM, hW⟩ := (first _ _).mp ij.2
+        rw [hM, hW]⟩
+      invFun := fun i => ⟨(i.1, P.1 i.1 0), (first _ _).mpr ⟨rfl, i.2⟩⟩
+      left_inv := fun ij => Subtype.ext (Prod.ext rfl ((first _ _).mp ij.2).1)
+      right_inv := fun _ => rfl }
+  exact Nat.card_congr e
 
 /-- **Latin squares of order zero.** There is exactly one Latin square of order $0$, that is,
 $L_0 = 1$.

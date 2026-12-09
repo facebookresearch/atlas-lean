@@ -1,18 +1,14 @@
 # Three-state reconstruction on a Poisson tree above Kesten–Stigum
 
-Use the [three-state channel and recursive observations](three-state-multiset-observation.md), but at each vertex take an independent Poisson number of children of mean $d\ge0$, independent of the color transmissions. Thus, conditional on the starting color, first draw the child count with mass $e^{-d}d^j/j!$, then form the multiset of independent noisy child observations. Average the posterior total-variation advantage over the joint tree and spin law, including extinct trees. If $d\lambda^2>1$, that advantage converges with depth to a strictly positive real limit. The stronger-looking requirement $d>1$ is already forced by this premise and $-1/2\le\lambda\le1$.
+Use the [three-state channel and recursive observations](three-state-multiset-observation.md) with $-1/2\le\lambda\le1$, but at each vertex take an independent Poisson number of children of mean $d\ge0$, independent of the color transmissions. Thus, conditional on the starting color, first draw the child count with mass $e^{-d}d^j/j!$, then form the multiset of independent noisy child observations. Average the posterior total-variation advantage over the joint tree and spin law, including extinct trees. If $d\lambda^2>1$, that advantage converges with depth to a strictly positive real limit.
 
 Use independent branching with Poisson offspring; this is not reconstruction conditioned on nonextinction or on an individual realized tree.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Three-state broadcast law and multiset observations](three-state-multiset-observation.md)
-
-## Proof outline
-
-Second-moment control of the signed eigenfunction sum with a random number of offspring, expectation over the generation tree, and data processing to ensure a limit.
-
-Bridge the Poisson product and recursive generation laws; prove the variance recursion using the second factorial moment of Poisson offspring. Convert the resulting correlation bound for the unconditional tree-and-spin law to a positive limiting posterior total-variation advantage, without excluding extinction.
 
 ## Sources
 

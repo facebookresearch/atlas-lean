@@ -25,7 +25,7 @@ namespace MathlibExt.Analysis.VanishingPowerSumRunsErdosProblem974Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #974, https://www.erdosproblems.com/974 (status PROVED
-(LEAN)). UnsolvedMath record UM-30007105 (`EP-974`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30007105 (`EP-974`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 'Essentially' is made precise by the classification recorded on erdosproblems.com: for odd `n` the
 `z_i` are exactly the `n`-th roots of unity; for even `n` they are the vertices of two regular

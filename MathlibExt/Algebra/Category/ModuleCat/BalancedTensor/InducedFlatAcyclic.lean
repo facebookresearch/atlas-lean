@@ -129,8 +129,8 @@ theorem isZero_leftDerived_flat_target (X : ModuleCat.{max u v z} R)
       intro i j hij
       exact (e.hom.naturality (P.complex.d i j)).symm)
   have hD : IsZero ((T.leftDerived (n + 1)).obj X) :=
-    ModuleCat.FlatTensorAcyclic.isZero_leftDerived_obj_of_projectiveResolution.{v, w, max u z}
-      R (ModuleCat.of R M) X P n
+    ModuleCat.FlatTensorAcyclic.isZero_leftDerived_obj.{v, w, max u z}
+      R (ModuleCat.of R M) X n
   have hC : IsZero (C.homology (n + 1)) :=
     IsZero.of_iso hD (P.isoLeftDerivedObj T (n + 1)).symm
   have hCE : C.ExactAt (n + 1) :=

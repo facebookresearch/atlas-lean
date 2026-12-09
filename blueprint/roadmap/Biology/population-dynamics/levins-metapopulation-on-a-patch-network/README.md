@@ -1,5 +1,7 @@
 # Levins metapopulation on a patch network
 
+- [Metacommunity dispersal and spatial coexistence](metacommunity-dispersal/README.md)
+
 ## The model and its persistence number
 
 - [Vector field of the Levins model on a patch network](field.md)
@@ -33,3 +35,5 @@
 
 - [Uniform states follow the well-mixed Levins equation](is-solution-uniform.md)
 - [Persistence number with constant row sums and a common extinction rate](persistence-number-of-row-sum.md)
+
+- [Moran effect and spatial synchrony](moran-effect-and-spatial-synchrony/README.md)

@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Algebra.Homology.ChainGradedPairingPositiveQuotient
+import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
 import MathlibExt.Algebra.Category.ModuleCat.Monoidal.Universe
 import Mathlib.Algebra.Homology.Single
 import Mathlib.Data.ZMod.Basic
@@ -399,7 +400,7 @@ private lemma pairing_five :
       ((tensorHom sourceFive (𝟙 source)).f 2 ≫ (pairing 2).f 2) =
     ιTensorObj source source p q 2 h ≫
       ((pairing 2).f 2 ≫ targetFive.f 2)
-  rw [← Category.assoc, ιTensorObj_tensorHom, Category.assoc]
+  rw [← Category.assoc, ι_tensorHom, Category.assoc]
   change (sourceFive.f p ⊗ₘ 𝟙 (source.X q)) ≫
       pairAt (pairing 2) p q 2 h =
     pairAt (pairing 2) p q 2 h ≫ targetFive.f 2

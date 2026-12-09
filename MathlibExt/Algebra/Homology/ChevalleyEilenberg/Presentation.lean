@@ -28,9 +28,6 @@ Canonical constructs this presentation from the square-zero exterior-algebra bou
 @[expose] public section
 
 set_option autoImplicit false
-set_option warningAsError true
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 noncomputable section
 open CategoryTheory
@@ -174,14 +171,6 @@ theorem compatible_of_boundary_natural
       D.d_apply_ιMulti, hf n v]
     rfl
 
--- Retain the published name for existing presented-data callers.
-abbrev homOfBoundaryNatural
-    {L' : Type v} [LieRing L'] [LieAlgebra R L']
-    {boundary : PureBoundary R L} {boundary' : PureBoundary R L'}
-    (D : PresentedData R L boundary) (D' : PresentedData R L' boundary')
-    (f : L →ₗ⁅R⁆ L') (hf : BoundaryNatural R L boundary boundary' f) :
-    Hom (R := R) (L := L) D.toChainData D'.toChainData f :=
-  compatible_of_boundary_natural R L D D' f hf
 
 end ChainData
 end ChevalleyEilenberg

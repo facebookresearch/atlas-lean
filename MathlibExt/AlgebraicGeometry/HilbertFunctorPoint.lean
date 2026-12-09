@@ -18,7 +18,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -58,8 +58,9 @@ namespace HilbertFunctor
 
 universe u
 
-/-- The degree-`d` graded piece of the quotient by a homogeneous ideal `I`:
-the degree-`d` homogeneous submodule modulo its intersection with `I`. -/
+/-- The image of the degree-`d` homogeneous submodule in the quotient by an ideal `I`: that
+submodule modulo its intersection with `I`. When `I` is homogeneous, this is the degree-`d`
+graded piece of the quotient. -/
 abbrev piece {A : Type*} [CommRing A] {n : ℕ} (I : Ideal (MvPolynomial (Fin (n + 1)) A))
     (d : ℕ) : Type _ :=
   ↥(homogeneousSubmodule (Fin (n + 1)) A d) ⧸

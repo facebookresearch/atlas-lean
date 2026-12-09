@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.MonochromaticUnitFractionsErdosProblem46Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #46, https://www.erdosproblems.com/46 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006695 (`EP-46`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006695 (`EP-46`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Colourings are maps `ℕ → Fin r`; only their values at integers `≥ 2` matter. Compared with the
 formal-conjectures statement `ErdosProblems/46.lean` (equivalent; no code imported).
@@ -39,11 +39,12 @@ def colouringUnitFractionSum : Prop :=
 
 /--
 Resolved true: Croot proved that every finite colouring of the integers `≥ 2` has a monochromatic
-solution of `1 = ∑ 1/nᵢ` with distinct `nᵢ`, indeed infinitely many disjoint ones;
-erdosproblems.com/46 lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #46,
-https://www.erdosproblems.com/46 (status PROVED (LEAN)); resolution: E. S. Croot III, On a coloring
-conjecture about unit fractions, Ann. of Math. (2) (2003), 545-556, erdosproblems.com/46: yes, as
-proved by Croot; indeed infinitely many disjoint solutions.
+solution of `1 = ∑ 1/nᵢ` with distinct `nᵢ` (indeed infinitely many disjoint ones, per
+erdosproblems.com/46; not proved here); erdosproblems.com/46 lists the problem as proved. Source: T.
+F. Bloom, Erdős Problems, Problem #46, https://www.erdosproblems.com/46 (status PROVED (LEAN));
+resolution: E. S. Croot III, On a coloring conjecture about unit fractions, Ann. of Math. (2) 157
+(2003), 545-556, erdosproblems.com/46: yes, as proved by Croot; indeed infinitely many disjoint
+solutions.
 -/
 public theorem_wanted colouringUnitFractionSum_holds : colouringUnitFractionSum
 

@@ -69,3 +69,23 @@
 - [The Markov blanket d-separates a node from all other nodes](d-separated-markov-blanket.md)
 
 - [Markov Blanket](markov-blanket.md)
+
+- [A network with a node has a nonempty value type](nonempty-of-succ.md)
+
+- [The product of the tables is a law, for every finite value type](sum-prod-cpt.md)
+
+- [The directed Markov properties are equivalent, for every finite value type](directed-markov-tfae-prod.md)
+
+- [Markov laws factorize, for every finite value type](exists-bayes-net-prod-of-ordered-markov.md)
+
+- [The ordered Markov property implies the local one, for every finite value type](local-markov-for-of-ordered-markov.md)
+
+- [Factorization implies the local Markov property, for every finite value type](local-markov-for-prod-cpt.md)
+
+- [The ordered Markov property is equivalent to factorization, for every finite value type](ordered-markov-iff-exists-bayes-net-prod.md)
+
+- [Factorization implies the ordered Markov property, for every finite value type](ordered-markov-prod-cpt.md)
+
+- [D-separation is compositional](union-right.md)
+
+- [D-separation is weakly transitive](weak-transitivity.md)

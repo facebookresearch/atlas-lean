@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DynamicProgramming/EditDistance/Script.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e76b44e3f74e27422cc8694e34eeb0f451683112cd7d633da29cb8626c0a9a15", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: add EditScript.cost_append, the cost of a concatenation of edit scripts, moved from a private lemma of EditDistance/Algorithm.lean so that other modules can reuse it (#16486).", "upstream_sha256": "0610e00fe99071756151aeb5583ce92757ba7cc0ab98cf3147acc1fce9f7900b"}
+  ]
+}

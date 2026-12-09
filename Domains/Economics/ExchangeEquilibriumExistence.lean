@@ -98,6 +98,10 @@ theorem exists_isFreeDisposalEquilibrium_of_brouwer {I L : Type*} [Fintype I] [F
     apply continuousOn_finsetSum Finset.univ
     intro i _
     exact (hcont i).sub continuousOn_const
+  -- The positive part of each coordinate of excess demand is continuous on the simplex.
+  have hpos_cont : ∀ k, ContinuousOn (fun p : L → ℝ => max 0 (E.excessDemand p k))
+      (priceSimplex L) := fun k =>
+    ContinuousOn.sup continuousOn_const ((continuous_apply k).comp_continuousOn hz_cont)
   -- Total positive excess demand.
   set S : (L → ℝ) → ℝ := fun p => ∑ k, max 0 (E.excessDemand p k) with hS_def
   have hS_nonneg : ∀ p, 0 ≤ S p := by
@@ -106,16 +110,15 @@ theorem exists_isFreeDisposalEquilibrium_of_brouwer {I L : Type*} [Fintype I] [F
     apply Finset.sum_nonneg
     intro k _
     exact le_max_left _ _
+  have hD_pos : ∀ p, (0 : ℝ) < 1 + S p := by
+    intro p
+    have hS := hS_nonneg p
+    linarith
   have hS_cont : ContinuousOn S (priceSimplex L) := by
     simp only [hS_def]
     apply continuousOn_finsetSum Finset.univ
     intro k _
-    have hz_k : ContinuousOn (fun p : L → ℝ => E.excessDemand p k) (priceSimplex L) :=
-      (continuous_apply k).comp_continuousOn hz_cont
-    have hprod : ContinuousOn (fun p : L → ℝ => ((0 : ℝ), E.excessDemand p k))
-        (priceSimplex L) :=
-      continuousOn_const.prodMk hz_k
-    exact continuous_max.comp_continuousOn hprod
+    exact hpos_cont k
   -- Gale–Nikaido–Debreu map.
   set g : (L → ℝ) → (L → ℝ) :=
     fun p l => (p l + max 0 (E.excessDemand p l)) / (1 + S p) with hg_def
@@ -124,35 +127,20 @@ theorem exists_isFreeDisposalEquilibrium_of_brouwer {I L : Type*} [Fintype I] [F
     intro l
     simp only [hg_def]
     apply ContinuousOn.div₀
-    · have hz_k : ContinuousOn (fun p : L → ℝ => E.excessDemand p l)
-          (priceSimplex L) :=
-        (continuous_apply l).comp_continuousOn hz_cont
-      have hprod : ContinuousOn (fun p : L → ℝ => ((0 : ℝ), E.excessDemand p l))
-          (priceSimplex L) :=
-        continuousOn_const.prodMk hz_k
-      have hmax : ContinuousOn (fun p : L → ℝ => max 0 (E.excessDemand p l))
-          (priceSimplex L) :=
-        continuous_max.comp_continuousOn hprod
-      exact (continuousOn_apply l _).add hmax
+    · exact (continuousOn_apply l _).add (hpos_cont l)
     · exact continuousOn_const.add hS_cont
     · intro p hp
-      have hpos : (0 : ℝ) < 1 + S p := by
-        have h0 := hS_nonneg p
-        linarith
-      exact ne_of_gt hpos
+      exact ne_of_gt (hD_pos p)
   have hg_maps : Set.MapsTo g (priceSimplex L) (priceSimplex L) := by
     intro p hp
     obtain ⟨h0, h1⟩ := hp
-    have hD_pos : (0 : ℝ) < 1 + S p := by
-      have hS := hS_nonneg p
-      linarith
-    have hD_ne : 1 + S p ≠ 0 := ne_of_gt hD_pos
+    have hD_ne : 1 + S p ≠ 0 := ne_of_gt (hD_pos p)
     constructor
     · intro l
       simp only [hg_def]
       apply div_nonneg
       · exact add_nonneg (h0 l) (le_max_left _ _)
-      · linarith [hS_nonneg p]
+      · exact (hD_pos p).le
     · simp only [hg_def]
       calc ∑ l, (p l + max 0 (E.excessDemand p l)) / (1 + S p)
           = (∑ l, (p l + max 0 (E.excessDemand p l))) / (1 + S p) := by
@@ -194,10 +182,7 @@ theorem exists_isFreeDisposalEquilibrium_of_brouwer {I L : Type*} [Fintype I] [F
       intro l
       have h := congrFun hfixed l
       simpa [hg_def] using h
-    have hD_pos : (0 : ℝ) < 1 + S p := by
-      have hS := hS_nonneg p
-      linarith
-    have hD_ne : 1 + S p ≠ 0 := ne_of_gt hD_pos
+    have hD_ne : 1 + S p ≠ 0 := ne_of_gt (hD_pos p)
     have hkey : ∀ l, p l * S p = max 0 (E.excessDemand p l) := by
       intro l
       have h := hfix l
@@ -327,6 +312,17 @@ theorem priceSimplex_nonempty (L : Type*) [Fintype L] [Nonempty L] :
   rw [priceSimplex_eq_range_weights]
   exact Set.range_nonempty _
 
+/-- Brouwer's fixed-point theorem on the price simplex: when the set of goods is finite and
+nonempty, every map continuous on the price simplex and sending it into itself has a fixed point
+in it. -/
+private theorem priceSimplex_brouwer (L : Type*) [Fintype L] [Nonempty L] :
+    ∀ g : (L → ℝ) → (L → ℝ), ContinuousOn g (priceSimplex L) →
+      Set.MapsTo g (priceSimplex L) (priceSimplex L) → ∃ p ∈ priceSimplex L, g p = p := by
+  intro g hg_cont hg_maps
+  exact MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint
+    (isCompact_priceSimplex L) (convex_priceSimplex L) (priceSimplex_nonempty L)
+    hg_cont hg_maps
+
 end MathlibExt.Economics.ExchangeEquilibriumExistence
 
 namespace MathlibExt.Economics.ExchangeEquilibriumExistence.ExchangeEconomy
@@ -339,14 +335,8 @@ theorem exists_isFreeDisposalEquilibrium {I L : Type*} [Fintype I] [Fintype L]
     (E : ExchangeEconomy I L) (hcont : ∀ i, ContinuousOn (E.demand i) (priceSimplex L))
     (hbudget : ∀ i, ∀ p ∈ priceSimplex L,
       ∑ l, p l * E.demand i p l = ∑ l, p l * E.endowment i l) :
-    ∃ p, E.IsFreeDisposalEquilibrium p := by
-  have hB : ∀ g : (L → ℝ) → (L → ℝ), ContinuousOn g (priceSimplex L) →
-      Set.MapsTo g (priceSimplex L) (priceSimplex L) → ∃ p ∈ priceSimplex L, g p = p := by
-    intro g hg_cont hg_maps
-    exact MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint
-      (isCompact_priceSimplex L) (convex_priceSimplex L) (priceSimplex_nonempty L)
-      hg_cont hg_maps
-  exact exists_isFreeDisposalEquilibrium_of_brouwer hB E hcont hbudget
+    ∃ p, E.IsFreeDisposalEquilibrium p :=
+  exists_isFreeDisposalEquilibrium_of_brouwer (priceSimplex_brouwer L) E hcont hbudget
 
 /-- Existence of a market-clearing equilibrium at strictly positive prices: under the hypotheses
 of `exists_isFreeDisposalEquilibrium`, if moreover every good is in strict excess demand
@@ -358,13 +348,7 @@ theorem exists_excessDemand_eq_zero {I L : Type*} [Fintype I] [Fintype L]
     (hbudget : ∀ i, ∀ p ∈ priceSimplex L,
       ∑ l, p l * E.demand i p l = ∑ l, p l * E.endowment i l)
     (hdes : ∀ p ∈ priceSimplex L, ∀ l, p l = 0 → 0 < E.excessDemand p l) :
-    ∃ p ∈ priceSimplex L, (∀ l, 0 < p l) ∧ E.excessDemand p = 0 := by
-  have hB : ∀ g : (L → ℝ) → (L → ℝ), ContinuousOn g (priceSimplex L) →
-      Set.MapsTo g (priceSimplex L) (priceSimplex L) → ∃ p ∈ priceSimplex L, g p = p := by
-    intro g hg_cont hg_maps
-    exact MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint
-      (isCompact_priceSimplex L) (convex_priceSimplex L) (priceSimplex_nonempty L)
-      hg_cont hg_maps
-  exact exists_excessDemand_eq_zero_of_brouwer hB E hcont hbudget hdes
+    ∃ p ∈ priceSimplex L, (∀ l, 0 < p l) ∧ E.excessDemand p = 0 :=
+  exists_excessDemand_eq_zero_of_brouwer (priceSimplex_brouwer L) E hcont hbudget hdes
 
 end MathlibExt.Economics.ExchangeEquilibriumExistence.ExchangeEconomy

@@ -35,31 +35,10 @@ noncomputable section
 
 namespace HomologicalComplex
 
-/-- Hom cochains preserve quasi-isomorphisms between termwise projective chains.
-
-Let `f : K ⟶ L` be a quasi-isomorphism of natural-index chain complexes in an abelian
-category, with every term of both complexes projective. For any coefficient `G`, its
-contravariant Hom cochain map is a quasi-isomorphism. -/
-theorem homCochainComplexFunctor_map_quasiIso_of_projective
-    {C : Type u} [Category.{v} C] [Abelian C]
-    {K L : ChainComplex C ℕ} (f : K ⟶ L)
-    [∀ n, Projective (K.X n)] [∀ n, Projective (L.X n)]
-    [QuasiIso f] (G : C) :
-    QuasiIso ((homCochainComplexFunctor C G).map f.op) := by
-  have hf : HomologicalComplex.homotopyEquivalences C (ComplexShape.down ℕ) f :=
-    (ChainComplex.quasiIso_iff_of_projective f).mp inferInstance
-  obtain ⟨e, he⟩ := hf
-  let eG := HomologicalComplex.HomotopyEquiv.mapHomCochainComplex e G
-  have h_eq : eG.hom = (homCochainComplexFunctor C G).map f.op := by
-    change (homCochainComplexFunctor C G).map e.hom.op =
-      (homCochainComplexFunctor C G).map f.op
-    rw [he]
-  exact h_eq ▸ (inferInstance : QuasiIso eG.hom)
-
 /-- Homotopy equivalence from a projective-chain quasi-isomorphism.
 
-For a quasi-isomorphism `f : K ⟶ L` between termwise projective natural-index chain complexes,
-construct a homotopy equivalence `K ≃ L` whose forward map is `f`. -/
+In an abelian category, a quasi-isomorphism `f : K ⟶ L` between termwise projective
+natural-index chain complexes gives a homotopy equivalence `K ≃ L` whose forward map is `f`. -/
 noncomputable def homotopyEquivOfQuasiIsoOfProjective
     {C : Type u} [Category.{v} C] [Abelian C]
     {K L : ChainComplex C ℕ} (f : K ⟶ L)
@@ -78,10 +57,24 @@ The forward map of `homotopyEquivOfQuasiIsoOfProjective f` equals the quasi-isom
     (homotopyEquivOfQuasiIsoOfProjective f).hom = f :=
   Classical.choose_spec ((ChainComplex.quasiIso_iff_of_projective f).mp inferInstance)
 
+/-- Hom cochains preserve quasi-isomorphisms between termwise projective chains.
+
+Let `f : K ⟶ L` be a quasi-isomorphism of natural-index chain complexes in an abelian
+category, with every term of both complexes projective. For any coefficient `G`, its
+contravariant Hom cochain map is a quasi-isomorphism. -/
+theorem homCochainComplexFunctor_map_quasiIso_of_projective
+    {C : Type u} [Category.{v} C] [Abelian C]
+    {K L : ChainComplex C ℕ} (f : K ⟶ L)
+    [∀ n, Projective (K.X n)] [∀ n, Projective (L.X n)]
+    [QuasiIso f] (G : C) :
+    QuasiIso ((homCochainComplexFunctor C G).map f.op) := by
+  rw [← homotopyEquivOfQuasiIsoOfProjective_hom f]
+  exact (HomotopyEquiv.mapHomCochainComplex (homotopyEquivOfQuasiIsoOfProjective f) G).quasiIso_hom
+
 /-- Projective-chain quasi-isomorphism gives natural Hom cohomology isomorphisms.
 
-For a termwise projective-chain quasi-isomorphism `f : K ⟶ L`, the degree-`n` coefficient
-functors `H^n Hom(L,-)` and `H^n Hom(K,-)` are naturally isomorphic. -/
+In an abelian category, for a termwise projective-chain quasi-isomorphism `f : K ⟶ L`, the
+degree-`n` coefficient functors `H^n Hom(L,-)` and `H^n Hom(K,-)` are naturally isomorphic. -/
 noncomputable def homCochainComplexHomologyNatIsoOfProjectiveQuasiIso
     {C : Type u} [Category.{v} C] [Abelian C]
     {K L : ChainComplex C ℕ} (f : K ⟶ L)

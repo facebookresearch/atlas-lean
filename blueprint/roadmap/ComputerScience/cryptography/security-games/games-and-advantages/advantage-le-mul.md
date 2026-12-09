@@ -1,5 +1,5 @@
 # Hybrid argument, uniform form
 
-For a sequence of games $H_0, H_1, \dots$, if $\mathrm{Adv}(H_i, H_{i+1}) \le \varepsilon$ for every
-$i < n$, then $\mathrm{Adv}(H_0, H_n) \le n \varepsilon$, where $\mathrm{Adv}$ is the distinguishing
-advantage.
+Let `H₀, H₁, …` be Boolean-output games and write `Adv(G,H)`
+for the absolute difference between their probabilities of returning true. If `Adv(Hᵢ,Hᵢ₊₁) ≤ ε` for
+every `i < n`, then `Adv(H₀,Hₙ) ≤ nε`.

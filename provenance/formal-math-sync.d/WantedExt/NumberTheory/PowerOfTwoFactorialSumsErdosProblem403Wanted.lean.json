@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/PowerOfTwoFactorialSumsErdosProblem403Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0d33c2dee826db39c8e41221965f60e947dfb90ea647fd49908f91e0f98f28ed", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4acabf8c35ead64d4d8693a1d683b18d43057c2187fea4159b603628bd0e231a"}
+  ]
+}
