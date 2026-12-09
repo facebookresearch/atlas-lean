@@ -1040,6 +1040,62 @@ theorem exists_fixed_network_eq (hA : N.IsChainStable A) : ∃ p, N.step p = p �
 
 end Converse
 
+/-! ### Ostrovsky's Theorem 2: the extreme fixed points are side-optimal -/
+
+section Optimality
+
+variable {p q : PreNetwork X}
+
+-- A supplier of basic inputs weakly prefers the network of a lower fixed point.
+private theorem weaklyPrefers_of_le_of_buys (hp : N.step p = p) (hq : N.step q = q) (hpq : p ≤ q)
+    {i : I} (hi : N.buys i = ∅) :
+    N.WeaklyPrefers i (network p ∩ N.contracts i) (network q ∩ N.contracts i) := by
+  rw [network_inter_contracts hp, network_inter_contracts hq]
+  apply weaklyPrefers_choice_of_subset
+  rw [offersTo_eq, offersTo_eq, hi, inter_empty, inter_empty, empty_union, empty_union]
+  exact inter_subset_inter_right hpq.2
+
+-- A consumer of final outputs weakly prefers the network of a higher fixed point.
+private theorem weaklyPrefers_of_le_of_sells (hp : N.step p = p) (hq : N.step q = q) (hpq : p ≤ q)
+    {i : I} (hi : N.sells i = ∅) :
+    N.WeaklyPrefers i (network q ∩ N.contracts i) (network p ∩ N.contracts i) := by
+  rw [network_inter_contracts hp, network_inter_contracts hq]
+  apply weaklyPrefers_choice_of_subset
+  rw [offersTo_eq, offersTo_eq, hi, inter_empty, inter_empty, union_empty, union_empty]
+  exact inter_subset_inter_right hpq.1
+
+end Optimality
+
+/-- **Chain-stable networks of an acyclic trading network.** WORK IN PROGRESS -/
+theorem chainStable_fixedPoints :
+    Monotone N.step ∧
+    (∀ S : Set (PreNetwork X), (∀ p ∈ S, N.step p = p) →
+      (∃ q, IsLeast (upperBounds S ∩ {p | N.step p = p}) q) ∧
+        ∃ q, IsGreatest (lowerBounds S ∩ {p | N.step p = p}) q) ∧
+    (∀ p, N.step p = p → N.IsChainStable (network p)) ∧
+    (∀ A, N.IsChainStable A → ∃ p, N.step p = p ∧ network p = A) ∧
+    ∀ pmin pmax, IsLeast {p | N.step p = p} pmin → IsGreatest {p | N.step p = p} pmax →
+      ∀ A, N.IsChainStable A → ∀ i,
+        (N.buys i = ∅ →
+          N.WeaklyPrefers i (network pmin ∩ N.contracts i) (A ∩ N.contracts i) ∧
+            N.WeaklyPrefers i (A ∩ N.contracts i) (network pmax ∩ N.contracts i)) ∧
+        (N.sells i = ∅ →
+          N.WeaklyPrefers i (network pmax ∩ N.contracts i) (A ∩ N.contracts i) ∧
+            N.WeaklyPrefers i (A ∩ N.contracts i) (network pmin ∩ N.contracts i)) := by
+  refine ⟨step_mono, fun S hS ↦ ⟨?_, ?_⟩, fun p hp ↦ isChainStable_network hp,
+    fun A hA ↦ exists_fixed_network_eq hA, fun pmin pmax hmin hmax A hA i ↦ ?_⟩
+  · obtain ⟨q, -, hq⟩ := exists_isLeast_upperBounds (N := N) S hS
+    exact ⟨q, hq⟩
+  · obtain ⟨q, -, hq⟩ := exists_isGreatest_lowerBounds (N := N) S hS
+    exact ⟨q, hq⟩
+  · obtain ⟨p, hp, rfl⟩ := exists_fixed_network_eq hA
+    have h1 : pmin ≤ p := hmin.2 hp
+    have h2 : p ≤ pmax := hmax.2 hp
+    exact ⟨fun hi ↦ ⟨weaklyPrefers_of_le_of_buys hmin.1 hp h1 hi,
+        weaklyPrefers_of_le_of_buys hp hmax.1 h2 hi⟩,
+      fun hi ↦ ⟨weaklyPrefers_of_le_of_sells hp hmax.1 h2 hi,
+        weaklyPrefers_of_le_of_sells hmin.1 hp h1 hi⟩⟩
+
 end AcyclicTradingNetwork
 
 end MathlibExt.GameTheory.Matching.TradingNetwork
