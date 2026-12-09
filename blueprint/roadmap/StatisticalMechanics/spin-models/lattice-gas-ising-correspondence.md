@@ -21,15 +21,6 @@ For $\sigma \in \{-1, 1\}^V$ let $H^{\mathrm{Is}}(\sigma) = -J \sum_{\{x, y\} \i
 
 For an attractive gas, $\varepsilon > 0$, the coupling $J$ is ferromagnetic, the line $\mu = -q\varepsilon/2$ is the particle–hole symmetric line, and a jump of the magnetization across zero field below the Curie temperature becomes, in the infinite-volume limit, a jump of density from gas to liquid: the liquid–gas coexistence curve.
 
-## Expansion
-
-Substitute $n_x n_y = \tfrac14 (1 + \sigma_x + \sigma_y + \sigma_x \sigma_y)$ and $n_x = \tfrac12 (1 + \sigma_x)$; the sum over edges of $\sigma_x + \sigma_y$ equals $\sum_x d_x \sigma_x$. This gives, term by term, $\beta \varepsilon \sum_E n_x n_y + \beta \mu \sum_V n_x = \beta C - \beta H^{\mathrm{Is}}(\sigma)$, which is part 1, and the equality of Boltzmann weights gives part 2. Part 3 is part 1 with $d_x = q$, $|E| = q|V|/2$. Arovas (Sec. 7.2) writes the same substitution $\sigma = 2n - 1$ for a general pair potential $V$, with couplings $-V/4$ and field $\tfrac12 k_BT\ln\xi - \tfrac14\sum' V$; nearest-neighbour $V = -\varepsilon$ and $\xi = e^{\beta\mu}$ (the momentum factor absorbed into $\mu$) give the couplings of part 1. The thermodynamic consequences need the infinite-volume theory of the Ising model, for instance [the Curie–Weiss magnet](curie-weiss-mean-field-magnet.md) in mean field or the exact two-dimensional results of the graph's statistical mechanics.
-
-Statement prerequisites:
-
-- [Ising Hamiltonian on a finite graph](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/hamiltonian.md): on a $q$-regular graph with $\varepsilon \neq 0$, $H^{\mathrm{Is}} = J\,H$ with $J = \varepsilon/4$ and $H$ that unit-coupling Hamiltonian in the uniform field $h/J$, where $h = \mu/2 + q\varepsilon/4$
-- [Ising partition function](ising-model-on-a-finite-graph/the-finite-volume-ising-gibbs-measure/ising-z.md): in that case $Z^{\mathrm{Is}}$ is that partition function with $\beta$ replaced by $\beta J$ and the field by $h/J$
-
 ## Sources
 
 - T. D. Lee and C. N. Yang, "Statistical Theory of Equations of State and Phase Transitions. II. Lattice Gas and Ising Model", *Physical Review* 87 (1952), 410–419. [doi:10.1103/PhysRev.87.410](https://doi.org/10.1103/PhysRev.87.410)
