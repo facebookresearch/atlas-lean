@@ -14,7 +14,7 @@ is a bijection. Its inverse sends a class $\alpha \in H^m(K(G, n); H)$ to the op
 
 - [Cohomology operations](cohomology-operation.md)
 - [Cohomology representability by Eilenberg–MacLane spaces](cohomology-representability-eilenberg-maclane.md)
-- [Eilenberg–MacLane space](../../homotopy-theory/is-eilenberg-maclane-space.md)
+- [Eilenberg–MacLane space](../../higher-homotopy/is-eilenberg-maclane-space.md)
 
 ## Proof depends on
 

@@ -21,7 +21,7 @@ Two settled proof routes can be developed independently: (A) the Adams–Atiyah 
 - [Division-algebra Hopf maps in dimensions 1, 2, 4, and 8](division-algebra-hopf-maps.md)
 - [Classical mod-p Adams spectral sequence](../steenrod-algebra-and-adams-spectral-sequence/classical-adams-spectral-sequence.md)
 - [Complex topological $K$-theory in degree zero](../complex-k-theory.md)
-- [Adams' theorem on spheres that are H-spaces](../../homotopy-theory/h-space-sphere-iff.md)
+- [Adams' theorem on spheres that are H-spaces](../../sphere-calculations/h-space-sphere-iff.md)
 
 ## Proof depends on
 

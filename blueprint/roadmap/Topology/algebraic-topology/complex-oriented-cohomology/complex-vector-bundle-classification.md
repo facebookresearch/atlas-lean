@@ -19,7 +19,7 @@ Construct a fibrewise embedding into the trivial bundle with fibre $\mathbb C^\i
 
 ## Depends on
 
-- [CW complexes](../homotopy-theory/cw-complex.md)
+- [CW complexes](../cellular-methods/cw-complex.md)
 
 ## Sources
 

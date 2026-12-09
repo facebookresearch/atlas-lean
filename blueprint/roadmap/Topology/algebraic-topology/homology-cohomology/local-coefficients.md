@@ -17,7 +17,7 @@ transport.
 
 Statement prerequisites:
 
-- [The fundamental groupoid](../homotopy-theory/fundamental-groupoid.md): the functor uses path classes and their composition, with loop classes giving the monodromy action.
+- [The fundamental groupoid](../fundamental-group/fundamental-groupoid.md): the functor uses path classes and their composition, with loop classes giving the monodromy action.
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 
 ## Sources

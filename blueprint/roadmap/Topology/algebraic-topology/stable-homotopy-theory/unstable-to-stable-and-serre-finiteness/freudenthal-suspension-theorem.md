@@ -16,15 +16,15 @@ is an isomorphism whenever $n + k < 2n - 1$, i.e. $n \ge k + 2$, and a surjectio
 ## Depends on
 
 - [Suspension homomorphism on homotopy groups](suspension-homomorphism.md)
-- [CW complexes](../../homotopy-theory/cw-complex.md)
+- [CW complexes](../../cellular-methods/cw-complex.md)
 - [Cone on a topological space](../../homotopy-theory/cones-and-suspensions/let-x-be-a-topological-space-and-give-0.md)
 
 ## Proof depends on
 
 - [Suspension homomorphism on homotopy groups](suspension-homomorphism.md)
 - [Blakers–Massey homotopy excision theorem](homotopy-excision-theorem.md)
-- [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
-- [n-connected pair of spaces](../../homotopy-theory/higher-homotopy-groups/n-connected-pair.md)
+- [Long exact sequence of homotopy groups of a pair](../../higher-homotopy/homotopy-les-pair.md)
+- [n-connected pair of spaces](../../higher-homotopy/n-connected-pair.md)
 
 ## Sources
 

@@ -4,7 +4,7 @@ Let $X$ be compact, $Y$ Hausdorff, and $f:X\to Y$ continuous. For every closed $
 
 ## Proof
 
-The [closed subset $C$ is compact](../closed-subset-compact.md). Its [image is compact](../compact-subsets/image-of-compact-subset.md) by continuity on $C$. Only the [last step, from compact to closed](../../general-topology/hausdorff-separation/compact-in-hausdorff-closed.md), uses Hausdorffness of $Y$.
+The [closed subset $C$ is compact](../closed-subset-compact.md). Its [image is compact](../../general-topology/compactness/compact-subsets/image-of-compact-subset.md) by continuity on $C$. Only the [last step, from compact to closed](../../general-topology/hausdorff-separation/compact-in-hausdorff-closed.md), uses Hausdorffness of $Y$.
 
 ## Sources
 

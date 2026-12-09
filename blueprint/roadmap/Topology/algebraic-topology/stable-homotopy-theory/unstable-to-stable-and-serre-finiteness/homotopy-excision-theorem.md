@@ -16,17 +16,17 @@ Break the proof into: (1) cellular approximation reducing to the case where $(A,
 
 ## Depends on
 
-- [CW complexes](../../homotopy-theory/cw-complex.md)
-- [n-connected pair of spaces](../../homotopy-theory/higher-homotopy-groups/n-connected-pair.md)
-- [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
+- [CW complexes](../../cellular-methods/cw-complex.md)
+- [n-connected pair of spaces](../../higher-homotopy/n-connected-pair.md)
+- [Relative homotopy groups of a pair of spaces](../../higher-homotopy/relative-homotopy-group.md)
 
 ## Proof depends on
 
-- [CW complexes](../../homotopy-theory/cw-complex.md)
-- [A CW subcomplex is a cofibration](../../homotopy-theory/cw-pair-cofibration.md)
-- [n-connected pair of spaces](../../homotopy-theory/higher-homotopy-groups/n-connected-pair.md)
-- [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
-- [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
+- [CW complexes](../../cellular-methods/cw-complex.md)
+- [A CW subcomplex is a cofibration](../../cofibrations/cw-pair-cofibration.md)
+- [n-connected pair of spaces](../../higher-homotopy/n-connected-pair.md)
+- [Relative homotopy groups of a pair of spaces](../../higher-homotopy/relative-homotopy-group.md)
+- [Long exact sequence of homotopy groups of a pair](../../higher-homotopy/homotopy-les-pair.md)
 
 ## Sources
 
