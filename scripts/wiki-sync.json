@@ -196111,6 +196111,7 @@
 "WantedExt.Biology.SpikeAndSlabELBOWanted.kl_elbo_eq": "217dd4fd922db070",
 "WantedExt.Biology.SpikeAndSlabELBOWanted.spikeAndSlabFactor": "8e81e5ab2728dccb",
 "WantedExt.Biology.SpikeAndSlabELBOWanted.spikeAndSlabKL": "32741ef2b5e908b5",
+"WantedExt.Biology.SpiralWaveDriftForceWanted.spiralWaveDriftForces": "6a5fea2a65fd4966",
 "WantedExt.Biology.SplitSumWanted.sampleSplits": "cee8569273076aa7",
 "WantedExt.Biology.SplitSumWanted.splitSum": "ca6f12bd95659286",
 "WantedExt.Biology.SplitSumWanted.splitSum_frechetMean": "9b803eb219276991",
