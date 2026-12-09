@@ -189398,6 +189398,7 @@
 "WantedExt.Biology.AbsorbedDiffusionUniqueQSDWanted.boxExitTime": "537418b19c8c3bf0",
 "WantedExt.Biology.AbsorbedDiffusionUniqueQSDWanted.exponentialExitMoment": "4de7ed5f71cc29a3",
 "WantedExt.Biology.AbsorbedDiffusionUniqueQSDWanted.positiveBox": "510f91a2da36b1ec",
+"WantedExt.Biology.AbsorptionFeedbackGastricEmptyingWanted.stomach_nutrient_mass": "5ddec54980f1f2cd",
 "WantedExt.Biology.AccessibleScoreWanted.ExactPValue": "cb027012d1aac497",
 "WantedExt.Biology.AccessibleScoreWanted.ExactUniformThreshold": "04c0e2ea9755bdd0",
 "WantedExt.Biology.AccessibleScoreWanted.HighestAccessibleThreshold": "9e3c8995df429c9a",
