@@ -2,13 +2,13 @@
 
 The Landau–de Gennes theory describes nematic order through a symmetric, traceless $3 \times 3$ tensor field $\mathbf{Q}$ that respects head–tail symmetry, captures biaxial states and half-integer defect cores, and reduces in the uniaxial limit to $\mathbf{Q} = S(\mathbf{n}\otimes\mathbf{n} - \frac{1}{3}\mathbf{I})$.
 
-**Definition.** Let $\mathcal{S}_0^3 = \{\mathbf{Q} \in \mathbb{R}^{3\times 3} : \mathbf{Q}^{\mathsf{T}} = \mathbf{Q},\, \operatorname{tr}\mathbf{Q} = 0\}$ denote the five-dimensional space of symmetric traceless $3 \times 3$ matrices. A tensor $\mathbf{Q} \in \mathcal{S}_0^3$ is **uniaxial** if it has two equal eigenvalues, in which case it takes the form
+**Definition.** Let $\mathcal{S}_0^3 = \{\mathbf{Q} \in \mathbb{R}^{3\times 3} : \mathbf{Q}^{\mathsf{T}} = \mathbf{Q},\, \operatorname{tr}\mathbf{Q} = 0\}$ denote the five-dimensional space of symmetric traceless $3 \times 3$ matrices. A tensor $\mathbf{Q} \in \mathcal{S}_0^3$ is **uniaxial** if it has two equal non-zero eigenvalues, in which case it takes the form
 
 $$
 \mathbf{Q} = S\left(\mathbf{n} \otimes \mathbf{n} - \frac{1}{3}\mathbf{I}\right)
 $$
 
-for a scalar order parameter $S \in \mathbb{R}$ and unit director $\mathbf{n} \in S^2$ (invariant under $\mathbf{n} \mapsto -\mathbf{n}$). Fix thermodynamic bulk coefficients $a \in \mathbb{R}$, $b > 0$, $c > 0$ and elastic constant $L > 0$. On an open domain $\Omega \subset \mathbb{R}^3$, the one-constant **Landau–de Gennes free-energy functional** for $\mathbf{Q} \in W^{1,2}(\Omega; \mathcal{S}_0^3)$ is $\mathcal{F}_{\mathrm{LdG}}[\mathbf{Q}] = \int_\Omega \bigl(f_{\mathrm{bulk}}(\mathbf{Q}) + f_{\mathrm{el}}(\nabla\mathbf{Q})\bigr)\, d^3 x$, where
+for a scalar order parameter $S \in \mathbb{R} \setminus \{0\}$ and unit director $\mathbf{n} \in S^2$ (invariant under $\mathbf{n} \mapsto -\mathbf{n}$). Fix thermodynamic bulk coefficients $a \in \mathbb{R}$, $b > 0$, $c > 0$ and elastic constant $L > 0$. On an open domain $\Omega \subset \mathbb{R}^3$, the one-constant **Landau–de Gennes free-energy functional** for $\mathbf{Q} \in W^{1,2}(\Omega; \mathcal{S}_0^3)$ is $\mathcal{F}_{\mathrm{LdG}}[\mathbf{Q}] = \int_\Omega \bigl(f_{\mathrm{bulk}}(\mathbf{Q}) + f_{\mathrm{el}}(\nabla\mathbf{Q})\bigr)\, d^3 x$, where
 
 $$
 f_{\mathrm{bulk}}(\mathbf{Q}) = \frac{a}{2}\operatorname{tr}(\mathbf{Q}^2) - \frac{b}{3}\operatorname{tr}(\mathbf{Q}^3) + \frac{c}{4}\bigl(\operatorname{tr}(\mathbf{Q}^2)\bigr)^2, \qquad f_{\mathrm{el}}(\nabla\mathbf{Q}) = \frac{L}{2} |\nabla\mathbf{Q}|^2 = \frac{L}{2} \sum_{i,j,k=1}^3 (\partial_k Q_{ij})^2.

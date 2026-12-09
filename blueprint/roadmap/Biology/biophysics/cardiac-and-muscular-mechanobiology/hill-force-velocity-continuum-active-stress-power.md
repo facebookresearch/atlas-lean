@@ -1,10 +1,10 @@
 # Continuum active mechanical power density under Hill force–velocity coupling
 
-Coupling Hill's shortening hyperbola to the continuum active-stress fiber law expresses the active shortening power density per unit reference volume as $\mathcal{P}_{\mathrm{act}}(T_a) = T_a b(T_0 - T_a)/(L_0(T_a + a))$, which is strictly positive on $(0, T_0)$ and uniquely maximized at $T_a^* = \sqrt{a(a + T_0)} - a$.
+Coupling Hill's shortening hyperbola to the continuum active-stress fiber law expresses the active shortening power density per unit reference volume as $\mathcal{P}_{\mathrm{act}}(T_a) = T_a b(T_0 - T_a)/(L_0(T_a + a))$, which is strictly positive on $(0, T_0)$ and maximized at $T_a^* = \sqrt{a(a + T_0)} - a$.
 
 **Theorem.** Fix reference fiber segment length $L_0 > 0$, isometric active stress $T_0 > 0$ (determined by calcium activation and sarcomere length), and Hill hyperbolic parameters $a > 0$, $b > 0$. On the concentric shortening branch $T_a \in [0, T_0]$, couple the continuum fiber stretch rate $\dot\lambda_f \le 0$ to the Hill shortening velocity $v(T_a) = b(T_0 - T_a)/(T_a + a) \ge 0$ via $\dot\lambda_f = -v(T_a) / L_0$.
 
-Then the continuum **active mechanical work output rate per unit reference volume** $\mathcal{P}_{\mathrm{act}}(T_a) = -\mathbf{P}_{\mathrm{act}} : \dot{\mathbf{F}} = -T_a \dot\lambda_f$ equals
+Then the continuum **active mechanical work output rate per unit reference volume** $\mathcal{P}_{\mathrm{act}}(T_a) = -T_a \dot\lambda_f$ (the page assumes this expression for the active power) equals
 
 $$
 \mathcal{P}_{\mathrm{act}}(T_a) = \frac{b}{L_0}\, \frac{T_a (T_0 - T_a)}{T_a + a} \qquad \text{for all } T_a \in [0, T_0],
@@ -13,7 +13,7 @@ $$
 with strictly positive denominator $T_a + a \ge a > 0$. Moreover:
 
 1. $\mathcal{P}_{\mathrm{act}}(0) = \mathcal{P}_{\mathrm{act}}(T_0) = 0$ and $\mathcal{P}_{\mathrm{act}}(T_a) > 0$ for every $T_a \in (0, T_0)$;
-2. $\mathcal{P}_{\mathrm{act}}$ attains its unique global maximum on $[0, T_0]$ at the interior active stress $T_a^* = \sqrt{a(a + T_0)} - a \in (0, T_0)$, with peak power density $\mathcal{P}_{\mathrm{act}}(T_a^*) = \frac{b}{L_0}\bigl(\sqrt{a + T_0} - \sqrt{a}\bigr)^2$.
+2. $\mathcal{P}_{\mathrm{act}}$ attains its maximum on $[0, T_0]$ at the interior active stress $T_a^* = \sqrt{a(a + T_0)} - a \in (0, T_0)$ (Hill 1938, p. 189).
 
 ## Depends on
 

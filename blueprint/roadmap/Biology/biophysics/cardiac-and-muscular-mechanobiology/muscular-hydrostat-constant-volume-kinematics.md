@@ -7,13 +7,7 @@ A muscular hydrostat is a soft-tissue actuator devoid of rigid skeletal elements
 The **constant-volume constraint** $\det\mathbf{F} = \lambda_r \lambda_\theta \lambda_z = 1$ (equivalently $L R^2 = L_0 R_0^2 = V/\pi$) fixes the axisymmetric cylindrical deformation gradient in physical cylindrical components as
 
 $$
-\mathbf{F}(\lambda_z) = \operatorname{diag}\!\left(\lambda_z^{-1/2},\, \lambda_z^{-1/2},\, \lambda_z\right), \qquad R(L) = R_0 \sqrt{\frac{L_0}{L}} = \sqrt{\frac{V}{\pi L}},
-$$
-
-with exact differential radial–axial coupling
-
-$$
-\frac{dR}{R} = -\frac{1}{2}\, \frac{dL}{L}.
+\mathbf{F}(\lambda_z) = \operatorname{diag}\!\left(\lambda_z^{-1/2},\, \lambda_z^{-1/2},\, \lambda_z\right), \qquad R(L) = R_0 \sqrt{\frac{L_0}{L}} = \sqrt{\frac{V}{\pi L}}.
 $$
 
 Because $L > 0$ and $R > 0$, all stretch ratios and denominators are strictly positive, and transverse contraction ($\lambda_r < 1$) mechanically produces axial elongation ($\lambda_z = \lambda_r^{-2} > 1$) without a rigid skeleton.
