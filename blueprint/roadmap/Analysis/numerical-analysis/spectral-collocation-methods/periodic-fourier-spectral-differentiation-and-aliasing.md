@@ -24,13 +24,11 @@ $$
 
 3. (**Spectral differentiation**) the derivative $(I_N u)'$ has Fourier coefficients $i k \tilde{u}_k$ for $-N/2 \le k \le N/2 - 1$, and the real-preserving symmetric spectral derivative operator $D_N u$ sets the unpaired Nyquist coefficient $k = -N/2$ to $0$ (corresponding to differentiating the symmetric split $\frac{1}{2}\tilde{u}_{-N/2}(e^{-i(N/2)x} + e^{i(N/2)x})$ at the grid nodes).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Normalized discrete Fourier transform](../../harmonic-analysis/discrete-fourier-analysis/normalization-of-the-discrete-fourier-transform/normalized-dft.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
