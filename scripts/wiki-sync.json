@@ -40075,6 +40075,7 @@
 "Cslib.Databases.AcyclicSchema.mem_project_join_iff": "4724afe5d074c420",
 "Cslib.Databases.AcyclicSchema.runSemijoins": "973f84becbd9162c",
 "Cslib.Databases.AcyclicSchema.semijoinStep": "744256fd0b50ad1c",
+"Cslib.Databases.AcyclicSchema.semijoin_recurrence_along_join_tree": "29cee6f6469b3f66",
 "Cslib.Databases.AdjSwap": "19274dd8e4604e0e",
 "Cslib.Databases.BagRelation.amsSketch": "53f907746e5e4472",
 "Cslib.Databases.BagRelation.integral_amsSketch_join": "324fead09e8e4ad9",
