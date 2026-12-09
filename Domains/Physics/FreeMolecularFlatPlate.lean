@@ -20,7 +20,7 @@ normal momentum gives the specular and impact drag and lift coefficients.
 
 ## Main results
 
-* `WantedExt.Physics.free_molecular_flat_plate_hypersonic_limit` proves the coefficient limits
+* `Domains.Physics.free_molecular_flat_plate_hypersonic_limit` proves the coefficient limits
   for `0 ≤ α ≤ π / 2`, the cotangent ratio for positive angle,
   and the undefined ratio at zero.
 
