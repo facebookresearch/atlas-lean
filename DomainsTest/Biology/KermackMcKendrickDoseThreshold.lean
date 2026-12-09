@@ -406,7 +406,12 @@ private theorem ramp_specializations (ν : Measure ℝ) [IsProbabilityMeasure ν
     (∀ σ, IsDistributedResistance ν σ → ∀ t, 0 ≤ t →
       t = (∫ a in 0..t,
         (∫ m in Ici 0, doseResponse (max (t - a - m) 0) * σ m) * (1 / 2 : ℝ)) +
-        rampJ0 ν t) := by
+        rampJ0 ν t) ∧
+    Tendsto (fun t => ENNReal.ofReal (rampJ0 ν t)) atTop
+      (𝓝 (cumulativeLimit (rampJ0 ν))) ∧
+    Tendsto (fun t : ℝ => ENNReal.ofReal t) atTop (𝓝 (cumulativeLimit id)) ∧
+    Tendsto (fun t : ℝ => Real.exp (-t)) atTop
+      (𝓝 (finalSusceptibles 1 (cumulativeLimit id))) := by
   have hR := resistance_continuous ν
   have hf : Continuous (fun s => (1 / 2 : ℝ) * resistanceResponse ν s) :=
     continuous_const.mul hR
@@ -457,12 +462,23 @@ private theorem ramp_specializations (ν : Measure ℝ) [IsProbabilityMeasure ν
     (eLpNormEssSup_lt_top_of_ae_bound (Eventually.of_forall
       (fun _ => (by norm_num : ‖(1 / 2 : ℝ)‖ ≤ 1)))) hcont hmono
     (by simp [rampJ0]) (fun y _ => resistance_integrable ν y) hVint hV
-  obtain ⟨_, _, _, _, _, _, hfixed, hdist, _⟩ := main
-  constructor
+  obtain ⟨_, _, _, hlimJ0, hlimJ, hSlim, hfixed, hdist, _⟩ := main
+  refine ⟨?_, ?_, hlimJ0, hlimJ, ?_⟩
   · intro m hm t ht
     simpa using hfixed m hm t ht
   · intro σ hσ t ht
     simpa using hdist σ hσ t ht
+  · simpa using hSlim
+
+example : cumulativeLimit id = ⊤ ∧
+    Tendsto (fun t : ℝ => Real.exp (-t)) atTop (𝓝 0) := by
+  have htop : cumulativeLimit id = ⊤ := by
+    simpa [cumulativeLimit] using
+      (ENNReal.iSup_coe_eq_top (f := id)).mpr
+        (by simpa only [range_id] using (not_bddAbove_univ : ¬BddAbove (univ : Set ℝ≥0)))
+  have hs : Measure.dirac (1 : ℝ) (Iio 0) = 0 := by simp
+  obtain ⟨_, _, _, _, hSlim⟩ := ramp_specializations (Measure.dirac 1) hs
+  exact ⟨htop, by simpa [htop, finalSusceptibles] using hSlim⟩
 
 example :
     (2 : ℝ) = (∫ a in 0..2, doseResponse (max (2 - a - 1) 0) * (1 / 2 : ℝ)) +
@@ -509,7 +525,7 @@ example :
       0 < doseResponse (max (2 - a - m) 0) * testSigma m * (1 / 2 : ℝ)) := by
   let _ := testNu_probability
   constructor
-  · exact (ramp_specializations testNu testNu_support).2 testSigma testDistributed 2 (by norm_num)
+  · exact (ramp_specializations testNu testNu_support).2.1 testSigma testDistributed 2 (by norm_num)
   · intro a ha m hm
     have hpos : 0 < 2 - a - m := by linarith [ha.2, hm.2]
     apply mul_pos _ (by norm_num)
