@@ -55,10 +55,18 @@ The source uses binary codes of equal finite length; the index sets here are arb
 def rowCode (A : Type*) (D : LinearCode F B) : LinearCode F (A × B) :=
   ⨅ i : A, D.comap (LinearMap.funLeft F F (fun j : B => (i, j)))
 
+/-- **Membership in a column code.** Over a field $F$, for $C\subseteq F^A$ a linear code and
+$x\in F^{A\times B}$, `x ∈ columnCode C B` if and only if $x(-,j)\in C$ for every $j\in B$.
+
+Source: derived here. -/
 theorem mem_columnCode {C : LinearCode F A} {x : A × B → F} :
     x ∈ columnCode C B ↔ ∀ j, (fun i => x (i, j)) ∈ C := by
   simp only [columnCode, Submodule.mem_iInf, Submodule.mem_comap]; rfl
 
+/-- **Membership in a row code.** Over a field $F$, for $D\subseteq F^B$ a linear code and
+$x\in F^{A\times B}$, `x ∈ rowCode A D` if and only if $x(i,-)\in D$ for every $i\in A$.
+
+Source: derived here. -/
 theorem mem_rowCode {D : LinearCode F B} {x : A × B → F} :
     x ∈ rowCode A D ↔ ∀ i, (fun j => x (i, j)) ∈ D := by
   simp only [rowCode, Submodule.mem_iInf, Submodule.mem_comap]; rfl
@@ -72,6 +80,11 @@ The source uses binary codes of equal finite length; the index sets here are arb
 def tensorCode (C : LinearCode F A) (D : LinearCode F B) : LinearCode F (A × B) :=
   columnCode C B ⊓ rowCode A D
 
+/-- **Membership in a tensor code.** For linear codes $C\subseteq F^A$ and $D\subseteq F^B$
+over a field $F$, a word $x\in F^{A\times B}$ belongs to $C\otimes D$ if and only if
+$x(-,j)\in C$ for every $j\in B$ and $x(i,-)\in D$ for every $i\in A$.
+
+Source: derived here. -/
 theorem mem_tensorCode {C : LinearCode F A} {D : LinearCode F B} {x : A × B → F} :
     x ∈ tensorCode C D ↔ (∀ j, (fun i => x (i, j)) ∈ C) ∧ (∀ i, (fun j => x (i, j)) ∈ D) :=
   and_congr mem_columnCode mem_rowCode
@@ -85,6 +98,12 @@ The source uses binary codes of equal finite length; the index sets here are arb
 def dualTensorCode (C : LinearCode F A) (D : LinearCode F B) : LinearCode F (A × B) :=
   columnCode C B ⊔ rowCode A D
 
+/-- **Membership in a dual tensor code.** For linear codes $C\subseteq F^A$ and $D\subseteq F^B$
+over a field $F$, a word $x\in F^{A\times B}$ belongs to $C\boxplus D$ if and only if
+there are words $u,v\in F^{A\times B}$ with $u+v=x$, $u(-,j)\in C$ for every $j\in B$, and
+$v(i,-)\in D$ for every $i\in A$.
+
+Source: derived here. -/
 theorem mem_dualTensorCode {C : LinearCode F A} {D : LinearCode F B} {x : A × B → F} :
     x ∈ dualTensorCode C D ↔ ∃ u v : A × B → F, (∀ j, (fun i => u (i, j)) ∈ C) ∧
         (∀ i, (fun j => v (i, j)) ∈ D) ∧ u + v = x := by
@@ -95,11 +114,19 @@ theorem mem_dualTensorCode {C : LinearCode F A} {D : LinearCode F B} {x : A × B
   · rintro ⟨u, v, hu, hv, h⟩
     exact ⟨u, mem_columnCode.mpr hu, v, mem_rowCode.mpr hv, h⟩
 
+/-- **Unconstrained rows in a tensor code.** For a linear code $C\subseteq F^A$ over a field $F$
+and any index set $B$, `tensorCode C (⊤ : LinearCode F B) = columnCode C B`.
+
+Source: derived here. -/
 @[simp] theorem tensorCode_top (C : LinearCode F A) :
     tensorCode C (⊤ : LinearCode F B) = columnCode C B := by
   ext x
   simp [mem_tensorCode, mem_columnCode]
 
+/-- **Unconstrained columns in a tensor code.** For a linear code $D\subseteq F^B$ over a field
+$F$ and any index set $A$, `tensorCode (⊤ : LinearCode F A) D = rowCode A D`.
+
+Source: derived here. -/
 @[simp] theorem top_tensorCode (D : LinearCode F B) :
     tensorCode (⊤ : LinearCode F A) D = rowCode A D := by
   ext x
