@@ -61,6 +61,20 @@ student who prefers a school to her own is chosen by that school from its studen
 (`Problem.isStableReserves_iff_not_mem_reserveChoice`), and the student-optimal stable set of the
 market gives a matching stable under minority reserves (`Problem.isStableReserves_daReserves`).
 
+The schools' priorities rank an empty seat as well, below every student: every student is
+acceptable to every school, as in the source, whose priorities order the students only.
+
+Stability under minority reserves adds to the source's printed condition (i) the clause that the
+school has at least `r_c` minority students or only minority students. Without the clause, a
+minority student would not block a school with one seat, reserved for minorities, that holds a
+majority student of higher priority than her, although deferred acceptance with minority reserves
+gives her that seat; the source's Proposition 1 would then fail. Deferred acceptance with
+minority reserves is defined by the cumulative-offer process; in the source each school chooses
+from its new applicants together with the students it holds. For this choice rule the two
+processes give the same matching, which is not proved here. Weak group strategy-proofness
+quantifies over nonempty groups: for the empty group the source's condition holds vacuously, so no
+mechanism would satisfy it.
+
 For Theorem 1 the proof is not the source's improvement algorithm. Let `μ` be stable under
 majority quotas `q^M` and let `r = q - q^M`. Each school `c` chooses all of its students at `μ`
 from them together with the students who prefer `c` to their own school
@@ -75,9 +89,10 @@ one on that larger menu, so she weakly prefers it to her school at `μ`
 ## References
 
 * I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, "Effective affirmative action in school
-  choice", *Theoretical Economics* 8 (2013), 325–363 (open access): Section 2 (the model and the
-  three policies), Section 3 (the deferred acceptance algorithm with minority reserves, Theorem 1
-  and Proposition 3) and Appendix A (Claim 1 and the proofs).
+  choice", *Theoretical Economics* 8 (2013), 325–363 (open access): Section 2 (the model, the
+  three policies, matching mechanisms and their incentive properties), Section 3 (the deferred
+  acceptance algorithm with minority reserves, Theorem 1 and Proposition 3) and Appendix A
+  (Claim 1 and the proofs).
 * J. W. Hatfield and P. R. Milgrom, "Matching with contracts", *American Economic Review* 95
   (2005), 913–935 (the framework of `MathlibExt.GameTheory.Matching.Contracts`).
 -/
@@ -472,9 +487,6 @@ every student is acceptable, and a capacity; there are at least as many seats as
 students are partitioned into the minority students `minority` and the majority students, the
 others.
 
-Source's version: the source's priorities order the students only; here they also rank an empty
-seat, below every student.
-
 Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
 choice*, Theoretical Economics 8 (2013), Section 2. -/
 structure Problem (S C : Type*) [Fintype S] [Fintype C] where
@@ -556,12 +568,10 @@ minority students and every student of `c` has higher priority at `c` than `s`; 
 majority student, `c` has at most `rm c` minority students and every majority student of `c` has
 higher priority at `c` than `s`.
 
-Source's version: the source's condition (i) lacks the clause on the minority students of `c`.
-Under it, a minority student does not block a school with one seat, reserved for minorities, that
-holds a majority student of higher priority than her.
-
-Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
-choice*, Theoretical Economics 8 (2013), Section 2. -/
+Source: introduced here, for the stability under minority reserves of I. E. Hafalir,
+M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school choice*, Theoretical
+Economics 8 (2013), Section 2, whose condition (i) is printed there without the clause on the
+minority students of `c`. -/
 def IsStableReserves (rm : C → ℕ) (μ : Assignment S C P.cap) : Prop :=
   P.IsIndividuallyRational μ ∧
     ∀ s c, (P.pref s).lt (some c) (μ.assign s) →
@@ -708,11 +718,10 @@ market with one contract per student and school in which schools choose this way
 the student-offering algorithm of matching with contracts, in which each school chooses from all
 the contracts offered to it so far (`Contracts.Market.doctorOptimal`).
 
-Source's version: in the source each school chooses from its new applicants together with the
-students it holds.
-
-Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
-choice*, Theoretical Economics 8 (2013), Section 3. -/
+Source: introduced here, for the deferred acceptance algorithm with minority reserves of
+I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school choice*,
+Theoretical Economics 8 (2013), Section 3, which is stated there with each school choosing from
+its new applicants together with the students it holds. -/
 noncomputable def daReserves (rm : C → ℕ) (hrm : ∀ c, rm c ≤ P.cap c) : Assignment S C P.cap :=
   P.ofStable rm hrm _ (Market.isStable_doctorOptimal (P.substitutes_reservesMarket rm))
 
@@ -915,8 +924,9 @@ reserves `rm` and the majority quotas `qM` satisfy `rm c + qM c = q_c`, that is
 either stable under the minority reserves `rm` or Pareto dominated by a matching stable under the
 minority reserves `rm`.
 
-Source's version: the source's stability under minority reserves has a weaker condition (i), see
-`Problem.IsStableReserves`.
+Source's version: the source's condition (i) of stability under minority reserves lacks the clause
+that the school has at least `rm c` minority students or only minority students, so its
+conclusion is weaker.
 
 Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
 choice*, Theoretical Economics 8 (2013), Theorem 1. -/
@@ -942,8 +952,9 @@ problem, let `μ` be a matching stable without affirmative action, and let the m
 `rm` satisfy `rm c ≤ |μ(c) ∩ S^m|` for every school `c`. Then `μ` is stable under the minority
 reserves `rm`.
 
-Source's version: the source's stability under minority reserves has a weaker condition (i), see
-`Problem.IsStableReserves`.
+Source's version: the source's condition (i) of stability under minority reserves lacks the clause
+that the school has at least `rm c` minority students or only minority students, so its
+conclusion is weaker.
 
 Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
 choice*, Theoretical Economics 8 (2013), Proposition 3. -/
@@ -975,7 +986,7 @@ theorem isStableReserves_of_isStable (rm : C → ℕ) {μ : Assignment S C P.cap
 student preferences to a matching for the capacities of the problem.
 
 Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
-choice*, Theoretical Economics 8 (2013), Section 3. -/
+choice*, Theoretical Economics 8 (2013), Section 2. -/
 abbrev Mechanism := MPrefsSingle S C → Assignment S C P.cap
 
 /-- **Deferred acceptance mechanism with minority reserves.** In a school choice problem, the
@@ -992,7 +1003,7 @@ by reporting a preference `T` instead of her preference in a profile `sp` while 
 theirs, gets a school that she prefers under `sp s` to her school at `φ sp`.
 
 Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
-choice*, Theoretical Economics 8 (2013), Section 3. -/
+choice*, Theoretical Economics 8 (2013), Section 2. -/
 def IsStrategyProof (φ : P.Mechanism) : Prop :=
   ∀ (sp : MPrefsSingle S C) (s : S) (T : StrictTotalOrder (Option C)),
     ¬ (sp s).lt ((φ (Function.update sp s T)).assign s) ((φ sp).assign s)
@@ -1002,11 +1013,9 @@ strategy-proof if no nonempty group `G` of students, by reporting the preference
 `sp'` instead of their preferences in a profile `sp` while the others report theirs, makes every
 member of `G` strictly better off under her preference in `sp`.
 
-Source's version: the source allows every group, including the empty group, for which its
-condition fails for every mechanism.
-
-Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
-choice*, Theoretical Economics 8 (2013), Section 3. -/
+Source: introduced here, for the weak group strategy-proofness of I. E. Hafalir, M. B. Yenmez
+and M. A. Yildirim, *Effective affirmative action in school choice*, Theoretical Economics 8
+(2013), Section 2, which is stated there for every group, the empty one included. -/
 def IsWeaklyGroupStrategyProof (φ : P.Mechanism) : Prop :=
   ∀ (sp sp' : MPrefsSingle S C) (G : Finset S), G.Nonempty →
     ¬ ∀ s ∈ G, (sp s).lt ((φ fun t => if t ∈ G then sp' t else sp t).assign s) ((φ sp).assign s)
@@ -1017,7 +1026,7 @@ instead of their preferences in a profile `sp` while the others report theirs, m
 of `G` weakly better off and some member strictly better off under their preferences in `sp`.
 
 Source: I. E. Hafalir, M. B. Yenmez and M. A. Yildirim, *Effective affirmative action in school
-choice*, Theoretical Economics 8 (2013), Section 3. -/
+choice*, Theoretical Economics 8 (2013), Section 2. -/
 def IsStronglyGroupStrategyProof (φ : P.Mechanism) : Prop :=
   ∀ (sp sp' : MPrefsSingle S C) (G : Finset S),
     ¬ ((∀ s ∈ G, ¬ (sp s).lt ((φ sp).assign s)
