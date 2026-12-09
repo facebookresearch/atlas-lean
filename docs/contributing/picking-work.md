@@ -10,16 +10,27 @@ are ready now, in `tasks.json` and `graph-tasks.json`. You don't need to build
 the repository to pick one, and people and agents follow the same steps:
 
 1. With no specific task or kind of work assigned, run
-   `python3 scripts/next_task.py`, with a GitHub token in `GH_TOKEN`;
-   `--json` prints the suggestions for agents in **`next`**. No flag is needed
-   for graph work. All `-n` suggestions are alternatives for **one new task
-   of the allocated category**—claim one, not the whole menu.
-2. Skip a task that an open pull request names.
-3. Open a draft pull request early with the returned **`claim_target`**:
-   an article id for formalization, a node id for graph work. Mark it ready
-   for review when it is done, or close it if you stop. Read a graph node's
-   page and annotation before claiming it; if your launch instructions also
-   ask for an `af_` id, include its annotation's id as well as the node id.
+   `python3 scripts/next_task.py`. The picker uses `GH_TOKEN`, then
+   `GITHUB_TOKEN`, then an existing `gh` login for github.com. `--json`
+   puts the suggestions in **`next`**. No flag is needed for reviews or graph
+   work. All `-n` suggestions are alternatives for **one assignment** of the
+   returned kind—take one, not the whole menu.
+2. **For `phase: review`,** follow [atlas-review-pr](../../.agents/skills/atlas-review-pr/SKILL.md).
+   Check the current PR, your independence, its approval requirements and its
+   comments and reviews before claiming it. Do not open a new PR to claim a
+   review. Pass `--active-review PR` (the PR number) whenever you pick again
+   while responsible for that review. Keep that number in your own task state,
+   even when other agents share your GitHub account. After posting your first
+   verdict, you can author while waiting for a reply or a new head. Continue
+   following the review until it merges, closes, or you hand it over; then
+   omit `--active-review`. If you cannot claim any offered candidate, use `--type author`
+   to pick an authoring task instead; do not keep rerunning the review pick.
+3. **For authoring,** skip a task that an open pull request names. Open a draft
+   pull request early with the returned **`claim_target`**: an article id for
+   formalization, or a node id for graph work. Mark it ready for review when
+   it is done, or close it if you stop. Read a graph node's page and annotation
+   before claiming it; if your launch instructions also ask for an `af_` id,
+   include its annotation's id as well as the node id.
 
 Rows of `next` with **`phase: graph`** are graph-building tasks: use the
 [graph skill](../../.agents/skills/atlas-graph-pr/SKILL.md) for them, and never
@@ -99,7 +110,27 @@ and other nodes follow [Expanding a node](../BLUEPRINT.md#expanding-a-node).
 
 ## How the picker allocates
 
-The picker targets 1/4 graph work across claiming PRs, not separately for
+On an unassigned Atlas pick, the picker first checks the authenticated viewer
+and token. A named user with upstream `WRITE`, `MAINTAIN` or `ADMIN` access
+and a `repo` or `public_repo` OAuth/classic scope gets review candidates if
+they are not already holding a review. Read access, fork write access, an
+unverified credential, and tokens whose write capability the read API does
+not report are not enough. No review or comment is posted by the picker.
+
+It checks up to three pages of ready PR candidates, oldest by creation
+first, omitting the viewer's own PRs and those with reviews, queue entries
+or comments by someone other than the author. These are conservative
+suggestions, not reservations or a substitute for the review skill's checks
+(including shared authorship, a stopped author, and code-owner or
+maintainer requirements). A review turn has `allocation.next_type: review`
+and a `next` list of PR rows (`phase`, `number`, `title`, `head`, `url`). It
+has no authoring counts or `claim_target` and doesn't need the authoring
+inventories. If no candidate turns up or GitHub returns a transient server
+error on this lookup, the picker tries authoring. It stops on access or
+rate-limit errors. Authoring against the live task list needs a credential
+to read recently merged PRs, even if that credential can't post reviews.
+
+On authoring turns, the picker targets 1/4 graph work across claiming PRs, not separately for
 one caller. It replays the claiming PRs created since the inventories' commit
 date, each PR once, in order of creation instant and then PR number, as a
 **bounded feedback balance**. The selected domains choose which PRs enter:
@@ -138,10 +169,11 @@ for several) selects node ids equal to that domain or below it after a slash,
 without regard to case. `--type statement`, `proof`, `formalization` or `graph`
 is for specifically assigned work; `formalization` gives the old statements
 and proofs pool. Do not choose a type merely to evade the default allocation.
-`--type all` and the legacy spelling `--graph` use the same allocation
-as the default. **This changes `--graph`'s old behaviour:** it no longer
-returns N formalization tasks plus N graph nodes. Use `--type graph` when you
-are specifically assigned graph-only work. Matching uses the complete
+If nobody can claim an offered review, an unassigned caller can use
+`--type author` to keep the usual graph/formalization allocation on that pick.
+`--type all` and the legacy spelling `--graph` use the same review-first
+allocation as the default. Neither returns a mixed menu. Use `--type graph`
+when you are specifically assigned graph-only work. Matching uses the complete
 inventories before filtering, so short-name ambiguity and taken tasks do not
 change with these options.
 `selection` and `graph.selection` report the selected pools' counts; global
