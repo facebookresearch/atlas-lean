@@ -60,7 +60,7 @@ noncomputable def projectionLength (f : Polynomial ℂ) (u : ℂ) : ℝ≥0∞ :
   MeasureTheory.Measure.hausdorffMeasure 1
     ((ℝ ∙ u).orthogonalProjectionOnto '' levelSet f)
 
-/-- The historical uniform length-2 projection claim (disproved). -/
+/-- The historical uniform length-2 projection claim. -/
 def conjecture : Prop :=
   ∀ (f : ℂ[X]), f.Monic → f.degree ≥ 1 →
     ∃ (u : ℂ), ‖u‖ = 1 ∧
@@ -69,36 +69,39 @@ def conjecture : Prop :=
 /-- Its disproof (companion). -/
 def disprovedConjecture : Prop := ¬ conjecture
 
-/-- The statement of the 3.3 projection bound. -/
+/-- **Projection bound 3.3 for polynomial sublevel sets.**
+The statement that, for every monic polynomial $f \in \mathbb{C}[X]$ of degree at least $1$ there
+exists a unit complex number $u$, $|u| = 1$, such that the orthogonal projection of
+$\{ z \in \mathbb{C} : |f(z)| \le 1 \}$ onto the real line $\mathbb{R}u$ has one-dimensional
+Hausdorff measure at most $3.3$.
+
+Source: Per Erdős Problems #1043 (erdosproblems.com/1043, https://www.erdosproblems.com/1043,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that for every monic non-constant $f$ there
+is a line onto which the projection of $\{ z : |f(z)| \le 1 \}$ has measure at most $3.3$. -/
 def weakVariant : Prop :=
   ∀ (f : ℂ[X]), f.Monic → f.degree ≥ 1 →
     ∃ (u : ℂ), ‖u‖ = 1 ∧
     projectionLength f u ≤ 3.3
 
 /--
-Resolved false: Answered negatively per erdosproblems.com/1043 (DISPROVED (LEAN)): Pommerenke
-[Po61] proved that some monic f has every line projection of {z : |f(z)| ≤ 1} of measure at
-least 2.386, and that for every monic f some line projection has measure at most 3.3. The
-registered conjecture is refuted; the companion target weakVariant (the 3.3 bound) holds. This
-target is refuted: Pommerenke's polynomial ([Po61], recorded on erdosproblems.com/1043) has
-every line projection of {z : |f(z)| ≤ 1} of measure at least 2.386 > 2; formal-conjectures
-erdos_1043 states this negation (category research solved), proved in Lean in plby/lean-proofs
-(ErdosProblems/Erdos1043.lean). Source: Pommerenke [Po61], per erdosproblems.com/1043,
-https://www.erdosproblems.com/1043. Moved from `OpenConjectures/Analysis/ErdosProblem1043`.
--/
-public theorem_wanted conjecture_refuted : ¬ conjecture
-
-/--
-Resolved false: Answered negatively per erdosproblems.com/1043 (DISPROVED (LEAN)): Pommerenke
-[Po61] proved that some monic f has every line projection of {z : |f(z)| ≤ 1} of measure at
-least 2.386, and that for every monic f some line projection has measure at most 3.3. The
-registered conjecture is refuted; the companion target weakVariant (the 3.3 bound) holds. This
-target holds: Pommerenke's 3.3 bound ([Po61], recorded on erdosproblems.com/1043): for every
-monic non-constant f some line projection of {z : |f(z)| ≤ 1} has measure at most 3.3;
-formal-conjectures erdos_1043.variants.weak (category research solved). Source: Pommerenke
+**Negative form of Erdős problem #1043.** This is the statement that some monic polynomial `f` of
+degree at least `1` is such that, for every unit complex number `u`, the orthogonal projection of
+`{z : ‖f z‖ ≤ 1}` onto the real line spanned by `u` has one-dimensional Hausdorff measure greater
+than `2`. Erdős Problems, Problem #1043, records the problem as disproved. Source: Pommerenke
 [Po61], per erdosproblems.com/1043, https://www.erdosproblems.com/1043. Moved from
 `OpenConjectures/Analysis/ErdosProblem1043`.
 -/
+public theorem_wanted conjecture_refuted : ¬ conjecture
+
+/-- **Some projection of a polynomial sublevel set has length at most 3.3.**
+For every monic polynomial $f \in \mathbb{C}[X]$ of degree at least $1$ there exists a unit complex
+number $u$, $|u| = 1$, such that the orthogonal projection of
+$\{ z \in \mathbb{C} : |f(z)| \le 1 \}$ onto the real line $\mathbb{R}u$ has one-dimensional
+Hausdorff measure at most $3.3$.
+
+Source: Per Erdős Problems #1043 (erdosproblems.com/1043, https://www.erdosproblems.com/1043,
+read 28 November 2026), Ch. Pommerenke [Po61] proved that for every monic non-constant $f$ there
+is a line onto which the projection of $\{ z : |f(z)| \le 1 \}$ has measure at most $3.3$. -/
 public theorem_wanted weakVariant_holds : weakVariant
 
 end MathlibExt.Analysis.ErdosProblem1043Wanted
