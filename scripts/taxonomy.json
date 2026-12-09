@@ -26605,6 +26605,7 @@
   "WantedExt/Biology/OptimalEndGameDefectionsWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games and cooperation"},
   "WantedExt/Biology/OrchardNetworksWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Orchard phylogenetic networks"},
   "WantedExt/Biology/OrthogonalMixedModelLikelihoodWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
+  "WantedExt/Biology/OrthotropicActiveStrainWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue", "folder": "mathematical-biomechanics"},
   "WantedExt/Biology/POMDPFreeEnergyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/PRSCSxWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/PRSFamilyHistoryLiabilityWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Liability-scale heritability from LD-score regression"},

@@ -194367,6 +194367,7 @@
 "WantedExt.Biology.OrchardNetworksWanted.suppress": "db26fce0035ead68",
 "WantedExt.Biology.OrthogonalMixedModelLikelihoodWanted.logLik_orthogonal": "b9d382453d544a34",
 "WantedExt.Biology.OrthogonalMixedModelLikelihoodWanted.transformedModel": "67d46b1ba60661c6",
+"WantedExt.Biology.OrthotropicActiveStrainWanted.orthotropicActiveStrain": "b1153a37535e0fc4",
 "WantedExt.Biology.OverdampedSmoluchowskiWanted.IsReducedDensity": "c79203ca4158ab90",
 "WantedExt.Biology.OverdampedSmoluchowskiWanted.IsSmoluchowskiSolution": "89b3e074d83a7d3f",
 "WantedExt.Biology.OverdampedSmoluchowskiWanted.current_eq": "b401bf16d2790bc5",
