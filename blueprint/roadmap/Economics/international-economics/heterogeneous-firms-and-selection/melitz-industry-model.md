@@ -1,26 +1,26 @@
 # Industry equilibrium with heterogeneous firms (Melitz model)
 
-Consider one monopolistically competitive sector whose composite input has unit cost `$w > 0$` and on which consumers spend `$X > 0$`. Varieties enter a CES aggregate with elasticity of substitution `$\sigma > 1$`, so a variety priced `$p$` faces demand `$q = A p^{-\sigma}$`, where `$A = X P^{\sigma-1}$` and `$P > 0$` is the CES price index; each firm, of measure zero, takes `$A$` as given.
+Consider one monopolistically competitive sector in a closed economy. Its input price, spending and
+CES price index are $w,X,P>0$, and its elasticity of substitution is $\sigma>1$. A firm takes
+$A=XP^{\sigma-1}$ as given and faces demand $Ap^{-\sigma}$ at price $p>0$.
 
-- A firm with productivity `$\varphi > 0$` needs `$l = f + q/\varphi$` units of the input to produce `$q$` units, with fixed cost `$f > 0$`. It charges `$p(\varphi) = \frac{\sigma}{\sigma - 1}\frac{w}{\varphi}$` and earns profit `$\pi(\varphi) = B\varphi^{\sigma - 1} - wf$`, where `$B = \frac{(\sigma - 1)^{\sigma - 1}}{\sigma^{\sigma}} w^{1-\sigma} A$`. At the charged price and the demanded quantity, profit equals revenue minus input cost.
-- A competitive fringe of potential entrants may pay a sunk cost of `$f_E > 0$` units of the input; an entrant then draws its productivity from a distribution `$G$` with a density `$g$` on `$(0, \infty)$`, with `$\int_0^\infty \varphi^{\sigma-1} \, dG(\varphi) < \infty$`, and produces if and only if its profit is nonnegative.
-- The **survival cutoff** `$\varphi^* > 0$` satisfies the zero-profit condition `$B(\varphi^*)^{\sigma - 1} = wf$`, and **free entry** equates expected profit with the entry cost:
+Entry costs $f_E>0$ input units. Productivity has probability law $G$ with Lebesgue density $g$,
+zero on $(-\infty,0]$, and finite $(\sigma-1)$-moment. Producing $q$ at productivity $\varphi>0$
+requires $f+q/\varphi$ input units, with $f>0$. Conditional on producing, price and quantity are
+$p(\varphi)=\sigma w/((\sigma-1)\varphi)$ and $q(\varphi)=Ap(\varphi)^{-\sigma}$.
+Write $r(\varphi)=p(\varphi)q(\varphi)$ for revenue and $\pi(\varphi)=B\varphi^{\sigma-1}-wf$
+for the profit from producing, where $B=(\sigma-1)^{\sigma-1}w^{1-\sigma}A/\sigma^\sigma$.
 
-$$\int_{\varphi^*}^\infty \bigl[B\varphi^{\sigma - 1} - wf\bigr] \, dG(\varphi) = w f_E.$$
+Let $c>0$ be the candidate cutoff, $T=[c,\infty)$ and $M_E\ge0$ the entrant mass. With active
+mass $M$, input supply $L$, aggregate revenue $R$ and aggregate profit $\Pi$, the equilibrium
+predicate holds exactly when all the following conditions hold:
 
-The CES price index satisfies `$P^{1-\sigma} = M_E \int_{\varphi^*}^\infty p(\varphi)^{1-\sigma} \, dG(\varphi)$`.
-
-- With `$M_E \ge 0$` entrants, `$M = [1 - G(\varphi^*)] M_E$` firms are active, where `$G(\varphi^*)$` is the probability that an entrant draws productivity below `$\varphi^*$`; the sector's input supply `$L$` covers production and entry, `$L = (R - \Pi)/w + M_E f_E$`, where `$R$` and `$\Pi$` are aggregate revenue and profit, `$R = M_E \int_{\varphi^*}^\infty r(\varphi) \, dG(\varphi)$` with `$r(\varphi) = p(\varphi)q(\varphi)$` and `$\Pi = M_E \int_{\varphi^*}^\infty \pi(\varphi) \, dG(\varphi)$`, and `$R = X$`.
-
-## Expansion
-
-Statement prerequisites:
-
-No page: the statement is self-contained.
-
-Proof prerequisites:
-
-No page: a definition has no proof.
+- For every $\varphi>0$, $\pi(\varphi)=r(\varphi)-w(f+q(\varphi)/\varphi)$ and
+  $\varphi\ge c\iff\pi(\varphi)\ge0$; these are the productivities that produce.
+- Zero profit at the cutoff and free entry require $Bc^{\sigma-1}=wf$ and $\int_T\pi\,dG=wf_E$.
+- The price index and active mass satisfy $P^{1-\sigma}=M_E\int_T p^{1-\sigma}\,dG$
+  and $M=M_E G(T)$.
+- $R=M_E\int_T r\,dG$, $\Pi=M_E\int_T\pi\,dG$, $R=X$ and $L=(R-\Pi)/w+M_E f_E$.
 
 ## Sources
 
