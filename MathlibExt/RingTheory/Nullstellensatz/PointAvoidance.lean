@@ -13,7 +13,7 @@ and its paired
 `P2M/Sol/S_Algebra_exists_algHom_forall_apply_ne_zero_of_finiteType_of_isAlgClosed.lean`
 in https://github.com/anthropics/fermats-last-theorem at commit
 6e837e75355538c7f80bab5b956861e86c4eacc2.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE credits Mathlib, copyright the respective Mathlib authors,

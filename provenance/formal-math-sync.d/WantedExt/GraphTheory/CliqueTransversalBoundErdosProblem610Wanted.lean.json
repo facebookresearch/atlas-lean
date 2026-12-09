@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/CliqueTransversalBoundErdosProblem610Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3977080cf23024bfdf26215cdf9f877719adc48b131db6a66dd2e3386842463a", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4743c2c826f20aab54e7e253db87dab41a853b1e1817f6d1ebbd3d22884f5ff1"}
+  ]
+}

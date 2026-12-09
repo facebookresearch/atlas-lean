@@ -215,12 +215,15 @@ private theorem armMean_observedOutcome {μ : Measure Ω} [IsProbabilityMeasure 
     simp only [observedOutcome, observedTreatment, outcomeAt, potentials, hω]
     by_cases h : P.treatment z ω = true <;> simp [h]
 
+/-- A unit is a complier exactly when `D(0) = 0` and `D(1) = 1`. -/
+private theorem mem_compliers_iff (ω : Ω) :
+    ω ∈ P.compliers ↔ P.treatment false ω = false ∧ P.treatment true ω = true := by
+  simp only [compliers, type, Set.mem_ofPred_eq]
+  cases P.treatment false ω <;> cases P.treatment true ω <;> simp [complianceType]
+
 private theorem measurableSet_compliers : MeasurableSet P.compliers := by
-  have h : P.compliers = {ω | P.treatment false ω = false} ∩ {ω | P.treatment true ω = true} := by
-    ext ω
-    simp only [compliers, type, Set.mem_ofPred_eq, Set.mem_inter_iff]
-    by_cases h0 : P.treatment false ω = true <;> by_cases h1 : P.treatment true ω = true <;>
-      simp_all [complianceType]
+  have h : P.compliers = {ω | P.treatment false ω = false} ∩ {ω | P.treatment true ω = true} :=
+    Set.ext P.mem_compliers_iff
   rw [h]
   exact ((P.measurable_treatment false) (measurableSet_singleton false)).inter
     ((P.measurable_treatment true) (measurableSet_singleton true))
@@ -234,16 +237,11 @@ theorem armMean_treated_sub {μ : Measure Ω} [IsProbabilityMeasure μ]
     P.armMean μ P.treated true - P.armMean μ P.treated false = μ.real P.compliers := by
   rw [P.armMean_treated hind (hZ true), P.armMean_treated hind (hZ false),
     ← measureReal_sdiff (s₁ := {ω | P.treatment true ω = true})
-      (s₂ := {ω | P.treatment false ω = true}) (fun ω (h : P.treatment false ω = true) => by
-        have := hmono ω
-        rw [h] at this
-        exact top_le_iff.1 this)
+      (s₂ := {ω | P.treatment false ω = true}) (fun ω => Bool.le_iff_imp.mp (hmono ω))
       ((P.measurable_treatment false) (measurableSet_singleton true))]
   congr 1
   ext ω
-  simp only [compliers, type, Set.mem_sdiff, Set.mem_ofPred_eq]
-  by_cases h0 : P.treatment false ω = true <;> by_cases h1 : P.treatment true ω = true <;>
-    simp_all [complianceType]
+  simp [P.mem_compliers_iff, and_comm]
 
 /-- The reduced form (Imbens & Angrist 1994): under independence, exclusion and monotonicity,
 with integrable potential outcomes and both arms of positive probability, the difference in
@@ -259,13 +257,12 @@ theorem armMean_outcome_sub {μ : Measure Ω} [IsProbabilityMeasure μ]
     ← integral_indicator P.measurableSet_compliers]
   congr 1
   funext ω
-  have hm := hmono ω
-  rw [Bool.le_iff_imp] at hm
+  have hm := Bool.le_iff_imp.mp (hmono ω)
   have e0 := hexcl false ω
   have e1 := hexcl true ω
-  simp only [outcomeAt, potentials, compliers, type, Set.indicator, Set.mem_ofPred_eq]
+  simp only [outcomeAt, potentials, Set.indicator, P.mem_compliers_iff]
   cases z <;> by_cases h0 : P.treatment false ω = true <;>
-    by_cases h1 : P.treatment true ω = true <;> simp_all [complianceType]
+    by_cases h1 : P.treatment true ω = true <;> simp_all
 
 /-- The unrestricted algebraic identity behind LATE. If the complier set has measure zero, both
 sides totalize to `0`; therefore this theorem is not an identification or complier-average claim

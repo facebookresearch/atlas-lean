@@ -27,8 +27,9 @@ namespace MathlibExt.GroupTheory.OrderTypeAbelianRealizationKourovka3Problem19Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.19 (A. I.
-Mal'cev; A. I. Kokorin). UnsolvedMath record UM-00700173 (`KOU-3.19`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Mal'cev; A. I. Kokorin). UnsolvedMath record UM-00700173 (`KOU-3.19`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Linearly ordered groups carry a linear order invariant under multiplication on both sides
 (`MulLeftMono`, `MulRightMono`), linearly ordered abelian groups are `CommGroup` with

@@ -17,7 +17,7 @@ A single vertex is trivially absorbing and is excluded.
 
 ## Proof depends on
 
-- [Finite interacting particle systems: existence, graphical construction and voter duality](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/finite-interacting-particle-systems-graphical-co.md)
+- [Finite voter-model duality with coalescing random walks](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/finite-voter-model-and-coalescing-random-walks.md)
 - [Structured coalescent for n lineages with a general migration matrix](structured-coalescent-for-n-lineages-with-a-gene.md)
 
 ## Expansion

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/NumberTheory/D4CubicSurfaceManinCountAIMAlgebraicNumberTheoryProblem89Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f0d0fecfe687d73d1d0d162eeb5e4b326e5f1b120892d69014e8aa54c2cfc8c9", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8a32142d57d663acdecfc08cc8966bca3af7503a041acd10b464785a89c45bab"}
+  ]
+}

@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.SameSpectrumIncomparableGroupsKourovka16Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.106 (W. J.
-Shi). UnsolvedMath record UM-00701297 (`KOU-16.106`), dataset ulamai/UnsolvedMath v1.8.0.
+Shi). UnsolvedMath record UM-00701297 (`KOU-16.106`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `h(Γ) < ∞` is stated as a bound on the orders of the finite groups with spectrum `Γ`. A quotient of
 a normal subgroup of
