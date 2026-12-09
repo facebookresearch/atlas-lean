@@ -17,4 +17,5 @@ Persistence and extinction of stochastic difference-equation communities from in
 - [Accessible](accessible.md)
 - [Min Log Growth](min-log-growth.md)
 - [Extinction from negative weighted invasion rates](extinction-from-negative-invasion-rates.md)
-- [Stochastic persistence from positive invasion rates](persistence-from-positive-invasion-rates.md)
+- [Persistence theorem for positive invasion rates](persistence-theorem-for-positive-invasion-rates.md)
+- [Uniqueness of the interior invariant measure](uniqueness-of-the-interior-invariant-measure.md)
