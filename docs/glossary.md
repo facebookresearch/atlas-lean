@@ -20,7 +20,7 @@ comes with precise rules, its entry links to them.
 - **Build**: compiling the Lean code, which is how Lean checks every proof. A
   build from scratch compiles everything; other builds reuse a *cache*.
 - **Bump**: moving ATLAS to new releases of Lean, Mathlib, CSLib and Physlib
-  at once ([BUMPS.md](BUMPS.md)).
+  at once ([version-bumps.md](version-bumps.md)).
 - **Cache**: a saved copy of earlier build results, so that the next build
   redoes only what changed.
 - **Card**: a group of wiki pages that readers navigate by: a concept with its
