@@ -12,6 +12,8 @@ The first three entries concern ordered differences; the others concern signed p
 - [Differential uniformity of a binary map](differential-uniformity.md)
 - [Counting one difference row by a table scan](difference-row-scan.md)
 - [Fibers of the cube difference in characteristic two](cube-difference-fibers.md)
+- [Walsh Matrix](walsh-matrix.md)
+- [Correlation Matrix](correlation-matrix.md)
 - [Signed mask-correlation matrix of a binary map](signed-mask-correlation-matrix.md)
 - [Butterfly algorithm for one component Walsh column](component-walsh-butterflies.md)
 - [Correctness of the component Walsh butterfly algorithm](component-walsh-butterflies-correct.md)

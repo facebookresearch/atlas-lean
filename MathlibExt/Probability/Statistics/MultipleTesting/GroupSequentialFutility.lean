@@ -123,7 +123,12 @@ theorem RejectsWithFutility.rejectedLooks_nonempty (h : RejectsWithFutility K c 
   obtain ⟨j, hj, -, hpj⟩ := h
   exact ⟨j, Finset.mem_filter.2 ⟨Finset.mem_range.2 hj, hpj⟩⟩
 
-/-- A futility stop happens at a planned look whose futility p-value is at most its cutoff. -/
+/-- **A futility stop has a look at or below its futility cutoff.** For arbitrary real sequences of
+efficacy cutoffs $c_k$, futility cutoffs $d_k$, efficacy observations $p_k$ and futility
+observations $q_k$, a trial with $K$ planned looks continues before look $j$ if $c_i < p_i$ and
+$d_i < q_i$ for all $i < j$; it rejects if some $j < K$ is reached with $p_j \le c_j$, and stops for
+futility if some $j < K$ is reached with $c_j < p_j$ and $q_j \le d_j$. If the trial stops for
+futility, some look $k < K$ has $q_k \le d_k$. -/
 theorem StopsForFutility.rejectedLooks_nonempty (h : StopsForFutility K c d p q) :
     (rejectedLooks K d q).Nonempty := by
   obtain ⟨j, hj, -, -, hqj⟩ := h
@@ -267,11 +272,10 @@ end Control
 
 /-! ### Per-look futility levels -/
 
-/-- **Computed futility-stop example.** On four equally likely outcomes, two looks with futility
-p-values valid under `ν`, each tested at the per-look level `1/4` and with no efficacy
-rejection possible, stop for futility with probability `2 · 1/4 = 1/2`: twice the per-look
-level. A beta-spending budget of `1/4` would cap this at `1/4`. Since no efficacy rejection is
-possible, this concerns the futility-stop probability only, not power. -/
+/-- **Repeated futility testing can inflate the futility-stop probability.** There are a probability
+measure on four points and two futility p-values valid under it such that, with no efficacy
+rejection possible and each look tested for futility at level $1/4$, the trial stops for futility
+with probability $1/2$, twice the per-look level. -/
 theorem exists_stopsForFutility_const_eq :
     ∃ (ν : Measure (Fin 4)) (q : ℕ → Fin 4 → ℝ), IsProbabilityMeasure ν ∧
       (∀ k < 2, IsValidPValue ν (q k)) ∧

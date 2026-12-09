@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.MonochromaticTriangleUncoveredEdgesErdosProblem
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #639, https://www.erdosproblems.com/639 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006963 (`EP-639`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006963 (`EP-639`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The page states the question without a range of `n`, but the bound fails for `3 ≤ n ≤ 6` (by Keevash
 and Sudakov the maximum is `C(n, 2)` for `n ≤ 5` and `10` for `n = 6`), so the statement is
