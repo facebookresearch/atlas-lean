@@ -70,13 +70,6 @@ private theorem continuous_dot (Z : Type*) [Fintype Z] (u : Z → ℝ) :
   continuous_finsetSum _ fun z _ => continuous_const.mul (continuous_apply z)
 
 /-- The lottery simplex
-`MathlibExt.Economics.MenuSupportFunctionsWanted.lotterySimplex` is closed: it is
-Mathlib's `stdSimplex ℝ Z`. -/
-private theorem isClosed_lotterySimplex (Z : Type*) [Fintype Z] :
-    IsClosed (lotterySimplex Z) :=
-  isClosed_stdSimplex ℝ Z
-
-/-- The lottery simplex
 `MathlibExt.Economics.MenuSupportFunctionsWanted.lotterySimplex` is compact: it is
 Mathlib's `stdSimplex ℝ Z`. -/
 private theorem isCompact_lotterySimplex (Z : Type*) [Fintype Z] :

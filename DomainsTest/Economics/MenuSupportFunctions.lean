@@ -116,13 +116,8 @@ private theorem testBall_sub : testBall ⊆ lotterySimplex (Fin 4) := fun _ hp =
 /-- The test ball is closed: it is the intersection of the simplex with a sublevel set of a
 continuous function. -/
 private theorem testBall_closed : IsClosed testBall := by
-  have hsimplex : IsClosed (lotterySimplex (Fin 4)) := by
-    have hnonneg : IsClosed {p : Fin 4 → ℝ | ∀ z, 0 ≤ p z} := by
-      rw [Set.setOf_forall]
-      exact isClosed_iInter fun z => isClosed_le continuous_const (continuous_apply z)
-    have hsum : IsClosed {p : Fin 4 → ℝ | ∑ z, p z = 1} :=
-      isClosed_eq (continuous_finsetSum _ fun z _ => continuous_apply z) continuous_const
-    exact hnonneg.inter hsum
+  have hsimplex : IsClosed (lotterySimplex (Fin 4)) :=
+    isClosed_stdSimplex ℝ (Fin 4)
   have hball : IsClosed {p : Fin 4 → ℝ |
       Real.sqrt (∑ z, (p z - uniformLottery (Fin 4) z) ^ 2) ≤ 1 / 4} :=
     isClosed_le
