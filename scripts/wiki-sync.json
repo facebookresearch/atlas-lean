@@ -336,6 +336,7 @@
 "Affine.Triangle.ceva_converse_of_real_signed_ratios": "697cc512006cdea5",
 "Affine.Triangle.ceva_converse_of_signed_ratios": "18f7854c7eea6661",
 "Affine.Triangle.dist_touchpoint_eq_semiperimeter_sub": "2f7ea3b3fb8f8203",
+"Affine.Triangle.excircle_tangent_lengths": "90fcc6d1e2e3d61a",
 "Affine.Triangle.exists_mem_cevians_of_weights": "c10dfc47ed05dd69",
 "Affine.Triangle.exists_orthic_incenter_eq_orthocenter": "a184bc33e763dc6f",
 "Affine.Triangle.fagnano_problem": "066b83df76ea41c3",
