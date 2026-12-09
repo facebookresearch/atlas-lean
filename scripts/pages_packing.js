@@ -12,9 +12,11 @@
 //   page of the copy before bundles names its page's own stored file, PAGE.gz, in data-packed-page instead: the
 //   script fetches and opens that file whole.
 // - A small page may come from the browser's cache, from the copy before the bundle the script fetches, and name
-//   another place than the bundle now has. When the member does not check, or the fetch or the inflating fails, the
-//   script fetches the small page once more, past the cache, and opens the page from the place it names then; only
-//   if that fails too does it say why. It never opens another page than the one at the address.
+//   another place than the bundle now has, or the bundle may come from the cache, from the copy before the small
+//   page. When the member does not check, or the fetch or the inflating fails, the script fetches the small page once
+//   more, past the cache, and the member it names then, past the cache too; only if that fails too does it say why.
+//   It never opens another page than the one at the address. Pages load the script as pages-packing.js?v=2, a
+//   version that changes with the small page's format, so that a new small page never runs an older cached script.
 // - The explorer and the project map fetch the pages they show, and their data: the map's under
 //   dependencies/map/data/, but its index.json, and the explorer's under dependencies/scopes/ and
 //   dependencies/chapters/, which is stored as FILE.gz with nothing at its address. Every page that runs either
@@ -192,7 +194,7 @@
               return new Response(text, {status: response.status, statusText: response.statusText,
                                          headers: response.headers});
             }
-            return open(found, file.href, asked).then(answer);
+            return open(found, file.href, fresh ? new Request(asked, {cache: "no-cache"}) : asked).then(answer);
           });
         });
       };
@@ -239,7 +241,7 @@
         return response.text();
       }).then(function (small) {
         var found = named(small);
-        return found ? open(found, address, init) : small;
+        return found ? open(found, address, {credentials: "same-origin", cache: "no-cache"}) : small;
       });
   }).then(function (text) {
     var anchor = "";

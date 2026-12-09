@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import MathlibExt.GameTheory.FairDivision.Indivisible
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Binary additive valuations
@@ -75,17 +76,11 @@ private theorem bundleValue_eq_card {ι γ : Type*} [Fintype γ] [DecidableEq γ
       simp [h0]
   have hsum : ∑ g ∈ S, v i g = ∑ g ∈ S, (if v i g = 1 then (1 : ℝ) else 0) :=
     Finset.sum_congr rfl hval
-  have hfilter : ∑ g ∈ S, (if v i g = 1 then (1 : ℝ) else 0)
-      = ∑ _g ∈ S.filter (fun g => v i g = 1), (1 : ℝ) := by
-    rw [← Finset.sum_filter]
-  have hconst : (∑ _g ∈ S.filter (fun g => v i g = 1), (1 : ℝ))
-      = ((S.filter (fun g => v i g = 1)).card : ℝ) := by
-    simp
   have hinter : S ∩ desiredGoods v i = S.filter (fun g => v i g = 1) := by
     ext g
     simp [desiredGoods, Finset.mem_inter, Finset.mem_filter]
   unfold bundleValue
-  rw [hsum, hfilter, hconst, hinter]
+  rw [hsum, Finset.sum_boole, hinter]
 
 /-- Adjacency of the incidence graph: cross edges exactly at value-one singletons. -/
 private def GAdj {ι γ : Type*} (v : ι → γ → ℝ) (x y : ι ⊕ γ) : Prop :=
