@@ -151,10 +151,10 @@ variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Preadditive C]
   (X : TopCat.{w})
 
 /-- **Singular chains split over path components.** For a topological space $X$
-and coefficients $R$, the singular chain complex $C_\bullet(X; R)$ is the direct
-sum of the singular chain complexes $C_\bullet(X_c; R)$ of the path components
-$X_c$ of $X$, with the chain maps induced by the inclusions $X_c \to X$ as
-coproduct inclusions.
+and coefficients $R$ in a preadditive category with coproducts, the singular
+chain complex $C_\bullet(X; R)$ is the coproduct of the singular chain complexes
+$C_\bullet(X_c; R)$ of the path components $X_c$ of $X$, with the chain maps
+induced by the inclusions $X_c \to X$ as coproduct inclusions.
 
 For $R = \mathbb{Z}$ this is the splitting $C_n(X) = \bigoplus_c C_n(X_c)$,
 compatible with the boundary maps, in the proof of Proposition 2.6 in Allen
