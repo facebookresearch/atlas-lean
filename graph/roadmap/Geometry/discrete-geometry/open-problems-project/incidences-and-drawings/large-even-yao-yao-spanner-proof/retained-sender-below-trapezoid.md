@@ -19,7 +19,7 @@ These are bounds on the geometric configuration; the statement does not require 
 
 ## Proof depends on
 
-- [Inscribed angles in a circle](../../../../euclidean-geometry/circles-and-conics/reading-guide.md#1-tools-in-mathlib), for comparing the angles subtended by a chord at points on the same side of its line.
+- Comparison of inscribed angles: on one side of the line through a chord, a point sees the chord at a smaller angle than a point on the circle on that side exactly when it lies outside the circle.
 
 ## Expansion
 
@@ -31,4 +31,4 @@ Use $|y_w|=(1-x_w)\tan\varphi(wp)$ and $\|v-w\|=(x_v-x_w)\sec\eta$ with $x_v\leq
 
 ## Sources
 
-- J. Li and W. Zhan, [*Almost All Even Yao-Yao Graphs Are Spanners*](https://doi.org/10.4230/LIPIcs.ESA.2016.62), ESA 2016, §4, proof of Lemma 12, case 2 and Figure 6, pp. 62:10–62:11; §2, Definition 5, pp. 62:5–62:6, for the normalized critical arc. The sector convention is in §§1–2, pp. 62:1–62:4.
+- J. Li and W. Zhan, [*Almost All Even Yao-Yao Graphs Are Spanners*](https://doi.org/10.4230/LIPIcs.ESA.2016.62), ESA 2016, §4, proof of Lemma 12, case 2 and Figure 6, pp. 62:10–62:11; §2, Definition 5, pp. 62:5–62:6, for the normalized critical arc. The sector convention is in §§1–2, pp. 62:1–62:4. Case 2 on p. 62:11 is printed for arbitrary site sets and gives $0\leq\varphi(wp)\leq\pi/k$. This page states the special case of sites that avoid the grid rays; $y_w<0$ gives the strict lower bound, as derived here.
