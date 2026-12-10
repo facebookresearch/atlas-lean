@@ -2,7 +2,7 @@
 
 There is an automaton group for which no algorithm decides, given a finite word $w$, whether the set of sections of the group elements at $w$ is finite; this generalized finiteness problem for automaton groups is equivalent to finiteness of left principal ideals in semigroups of complete reversible automata.
 
-Let $\mathcal T = (Q, \Sigma, \delta)$ range over G-automata (complete, deterministic and inverse-deterministic synchronous automata), whose states generate an [automaton group](../../geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/automaton-group.md) $\mathscr G(\mathcal T)$ acting on $\Sigma^*$ and $\Sigma^\omega$ by $g \circ w$, and complete reversible S-automata, generating automaton semigroups $\mathscr S(\mathcal T)$ (see [automaton semigroups and monoids](automaton-semigroups.md)). For a word $w$, finite or infinite, its *orbit* $Q^* \circ w$ is the set of its images under all products of states. For $g \in \mathscr G(\mathcal T)$ and $w \in \Sigma^*$, the *section* $g \cdot w \in \mathscr G(\mathcal T)$ is the element with $g \circ (wv) = (g \circ w)\,((g \cdot w) \circ v)$ for all $v \in \Sigma^*$ (the source's right action of words on state sequences, Section 2). The orbit of a finite word is always finite, since it lies in $\Sigma^{|w|}$; the set of sections $\mathscr G(\mathcal T) \cdot w = \{g \cdot w : g \in \mathscr G(\mathcal T)\}$ need not be.
+Let $\mathcal T = (Q, \Sigma, \delta)$ range over G-automata (complete, deterministic and inverse-deterministic synchronous automata), whose states generate an [automaton group](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/automaton-group.md) $\mathscr G(\mathcal T)$ acting on $\Sigma^*$ and $\Sigma^\omega$ by $g \circ w$, and complete reversible S-automata, generating automaton semigroups $\mathscr S(\mathcal T)$ (see [automaton semigroups and monoids](automaton-semigroups.md)). For a word $w$, finite or infinite, its *orbit* $Q^* \circ w$ is the set of its images under all products of states. For $g \in \mathscr G(\mathcal T)$ and $w \in \Sigma^*$, the *section* $g \cdot w \in \mathscr G(\mathcal T)$ is the element with $g \circ (wv) = (g \circ w)\,((g \cdot w) \circ v)$ for all $v \in \Sigma^*$ (the source's right action of words on state sequences, Section 2). The orbit of a finite word is always finite, since it lies in $\Sigma^{|w|}$; the set of sections $\mathscr G(\mathcal T) \cdot w = \{g \cdot w : g \in \mathscr G(\mathcal T)\}$ need not be.
 
 **Theorem (D'Angeli, Francoeur, Rodaro and Wächter).**
 
@@ -15,12 +15,12 @@ The source presents item 1 as a more general version of the finiteness problem f
 ## Depends on
 
 - [Automaton semigroups and monoids](automaton-semigroups.md)
-- [Automaton group](../../geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/automaton-group.md)
+- [Automaton group](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/automaton-group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Some automaton group has undecidable order problem](../../geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/automaton-group-undecidable-order-problem.md)
+- [Some automaton group has undecidable order problem](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/automaton-group-undecidable-order-problem.md)
 
 ## Expansion
 
