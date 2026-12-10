@@ -88,7 +88,7 @@ Here `false` denotes zero and `true` denotes one.
 
 Source: Jeff Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
 Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(c), p. 19
-(PDF p. 100; December 28, 2018 compilation), for $k=2$. -/
+(PDF p. 100; December 28, 2018 compilation), for $k=2$; the general case is proved here. -/
 theorem isContextFree_count_false_eq_mul_count_true (k : ℕ) :
     Language.IsContextFree {w : List Bool | w.count false = k * w.count true} := by
   refine (congrArg Language.IsContextFree ?_).mpr
@@ -104,7 +104,7 @@ letter order. Here `false` denotes zero and `true` denotes one.
 
 Source: Jeff Erickson, [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
 Spring 2018, Lecture 5, “Context-Free Languages and Grammars”, Exercise 1(d), p. 19
-(PDF p. 100; December 28, 2018 compilation), for $k=2$. -/
+(PDF p. 100; December 28, 2018 compilation), for $k=2$; the general case is proved here. -/
 theorem isContextFree_count_false_ne_mul_count_true (k : ℕ) :
     Language.IsContextFree {w : List Bool | w.count false ≠ k * w.count true} := by
   refine (congrArg Language.IsContextFree ?_).mpr
