@@ -177,8 +177,8 @@ variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq
 inner product spaces. In any orthonormal bases of $E$ and $F$, the matrix of $T^\dagger$ in the
 reversed pair of bases is the Moore–Penrose inverse of the matrix of $T$ in the original pair.
 
-The coordinate identity is derived here from the two orthogonal projections in S. Axler,
-*Linear Algebra Done Right*, 4th ed., 6.69(b,c), p. 221, and the four Penrose equations. -/
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., 6.69(b,c), p. 221, for the two
+projection identities. The coordinate comparison is derived here. -/
 theorem toMatrix_pseudoinverse (b : OrthonormalBasis ι ℝ E) (c : OrthonormalBasis κ ℝ F)
     (T : E →ₗ[ℝ] F) : toMatrix c.toBasis b.toBasis T.pseudoinverse =
       (toMatrix b.toBasis c.toBasis T).moorePenrose := by
