@@ -9,7 +9,7 @@ For every real $0<\delta<1/2$, the asymptotic binary code rate satisfies $R(\del
 
 ## Proof depends on
 
-- [Binary code rate bounded by the combined variational rate](binary-rate-bounded-by-combined-variational-rate.md)
+- [Binary code rate bounded by the combined variational rate, as a statement](binary-rate-bounded-by-combined-variational-rate.md)
 - [Combined variational rate strictly below the second MRRW rate](combined-variational-rate-strictly-below-second-mrrw.md)
 
 ## Proof outline
