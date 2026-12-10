@@ -1,5 +1,8 @@
 # Entangled Strategies and Nonlocal Games
 
+- [Finite-dimensional entangled (tensor) strategy](entangled-strategy.md)
+- [Born-rule correlation](born.md)
+- [Entangled winning probability](entangled-win-prob.md)
 - [Entangled strategies and the entangled value of a game](entangled-strategies-and-entangled-value.md)
 - [Rigidity of near-optimal CHSH strategies](rigidity-of-near-optimal-chsh-strategies.md)
 - [Commuting-operator strategies and value](commuting-operator-strategies-and-value.md)
