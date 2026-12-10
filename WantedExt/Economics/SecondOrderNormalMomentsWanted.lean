@@ -17,11 +17,11 @@ open MeasureTheory ProbabilityTheory
 
 namespace WantedExt.Economics.SecondOrderNormalMoments
 
-private noncomputable def shockLaw {n : ℕ} (mu : Fin n → ℝ) (v : Fin n → NNReal) :
+@[expose] public noncomputable def shockLaw {n : ℕ} (mu : Fin n → ℝ) (v : Fin n → NNReal) :
     Measure (Fin n → ℝ) :=
   Measure.pi (fun i ↦ gaussianReal (mu i) (v i))
 
-private noncomputable def secondOrderApprox {n : ℕ} (y0 : ℝ) (g : Fin n → ℝ)
+@[expose] public noncomputable def secondOrderApprox {n : ℕ} (y0 : ℝ) (g : Fin n → ℝ)
     (H : Fin n → Fin n → ℝ) (mu : Fin n → ℝ) (a : Fin n → ℝ) : ℝ :=
   y0 + ∑ i, g i * (a i - mu i)
     + 1 / 2 * ∑ i, ∑ j, H i j * (a i - mu i) * (a j - mu j)
