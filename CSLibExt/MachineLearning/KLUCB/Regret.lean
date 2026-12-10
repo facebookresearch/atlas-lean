@@ -20,10 +20,11 @@ probabilities; ties among arms of maximal mean are allowed.
 
 ## Main statements
 
-* `exists_integral_pullCount_klucb_le_budget`: for every `v > 1 / d(p_i, p*)`, the expected number
-  of pulls of a suboptimal arm `i` is at most `v (log n + 3 log (log n)) + C` for every `n ≥ 3`.
+* `exists_integral_pullCount_klucb_le_budget`: for every $v > 1 / d(p_i, p^*)$, the expected
+  number of pulls of a suboptimal arm $i$ is at most $v (\log n + 3 \log \log n) + C$ for every
+  $n \ge 3$.
 * `klucb_asymptoticallyOptimal`: KL-UCB is consistent over the interior Bernoulli class, and its
-  expected pull counts and regret, divided by `log n`, converge to the Lai–Robbins constants.
+  expected pull counts and regret, divided by $\log n$, converge to the Lai–Robbins constants.
 
 ## References
 

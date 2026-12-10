@@ -16,38 +16,39 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # The Lai–Robbins lower bound for interior Bernoulli arms
 
-The class `bernoulliClass` holds the reward laws on `ℝ` that pay `1` with probability `q` and
-`0` otherwise, for `0 < q < 1`. For a policy that is consistent over the bandits whose arms all
-have laws in this class, and for a bandit of the class with success probabilities `p_1, …, p_k`
-and largest success probability `μ*`, every suboptimal arm `i` is pulled at least about
-`log n / d(p_i, μ*)` times in expectation, where `d` is the binary relative entropy, and the regret
-grows at least like `∑_i (μ* - p_i) log n / d(p_i, μ*)`. A policy whose expected pull counts of the
-suboptimal arms are at most of this order on every bandit of the class is consistent over it, and
-its expected pull counts and regret, divided by `log n`, converge to these coefficients.
+The class `bernoulliClass` holds the reward laws on $\mathbb{R}$ that pay $1$ with probability $q$
+and $0$ otherwise, for $0 < q < 1$. For a policy that is consistent over the bandits whose arms
+all have laws in this class, and for a bandit of the class with success probabilities
+$p_1, \dots, p_k$ and largest success probability $\mu^*$, every suboptimal arm $i$ is pulled at
+least about $\log n / d(p_i, \mu^*)$ times in expectation, where $d$ is the binary relative
+entropy, and the regret grows at least like $\sum_i (\mu^* - p_i) \log n / d(p_i, \mu^*)$. A
+policy whose expected pull counts of the suboptimal arms are at most of this order on every
+bandit of the class is consistent over it, and its expected pull counts and regret, divided by
+$\log n$, converge to these coefficients.
 
 ## Main definitions
 
-* `bernoulliClass`: the laws `Ber(1, 0, q)` on `ℝ` with `0 < q < 1`.
+* `bernoulliClass`: the laws $\mathrm{Ber}(1, 0, q)$ on $\mathbb{R}$ with $0 < q < 1$.
 
 ## Main statements
 
-* `dInf_bernoulliClass_le`: the infimum of `KL(Ber(1, 0, μ), P')` over the laws `P'` of the class
-  with mean larger than `μ*` is at most `d(μ, μ*)`.
-* `dInf_bernoulliClass`: for `μ ≤ μ*`, this infimum is `d(μ, μ*)`.
+* `dInf_bernoulliClass_le`: the infimum of $\mathrm{KL}(\mathrm{Ber}(1, 0, \mu), P')$
+  over the laws $P'$ of the class with mean larger than $\mu^*$ is at most $d(\mu, \mu^*)$.
+* `dInf_bernoulliClass`: for $\mu \le \mu^*$, this infimum is $d(\mu, \mu^*)$.
 * `le_liminf_div_log_of_isConsistent`: the lower bounds on the lower limits of
-  `𝔼[T_i(n)] / log n` and `R_n / log n`, in `[0, ∞]`.
+  $\mathbb{E}[T_i(n)] / \log n$ and $R_n / \log n$, in $[0, \infty]$.
 * `eventually_le_of_isConsistent`: the same lower bounds, as eventual real inequalities.
 * `isConsistent_of_eventually_le`: logarithmic bounds on the expected pull counts of the
   suboptimal arms, on every bandit of the class, give consistency over the class.
 * `tendsto_div_log_of_eventually_le`: matching upper bounds give the limits of
-  `𝔼[T_i(n)] / log n` and `R_n / log n`.
+  $\mathbb{E}[T_i(n)] / \log n$ and $R_n / \log n$.
 
 ## Conventions
 
 Arms are indexed by `Fin k`, as in `CSLibExt.MachineLearning.Bandit.CanonicalModel`. The binary
-relative entropy is `MathlibExt.InformationTheory.binaryRelativeEntropy`, in `[0, ∞]`; it is finite
-and positive at the pairs used here. Real quotients by `log n` follow Lean's convention `x / 0 = 0`
-at `n ≤ 1`, which does not affect the limits.
+relative entropy is `MathlibExt.InformationTheory.binaryRelativeEntropy`, in $[0, \infty]$; it is
+finite and positive at the pairs used here. Real quotients by $\log n$ follow Lean's convention
+$x / 0 = 0$ at $n \le 1$, which does not affect the limits.
 
 ## References
 
@@ -55,7 +56,7 @@ at `n ≤ 1`, which does not affect the limits.
   Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
   https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf: Section 1, equations (1) and
   (2), p. 360 (the lower bound of Lai and Robbins and of Burnetas and Katehakis), Section 2,
-  p. 362 (the Bernoulli divergence `d`), Section 3, Theorems 1 and 2, p. 363, and Corollary 3,
+  p. 362 (the Bernoulli divergence $d$), Section 3, Theorems 1 and 2, p. 363, and Corollary 3,
   pp. 363–364.
 -/
 

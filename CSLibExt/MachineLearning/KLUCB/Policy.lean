@@ -22,31 +22,32 @@ in $\{0,1\}$, reading $\hat p$ as the fraction of the arm's rewards equal to $1$
 
 ## Main definitions
 
-* `klIndex p s b`: the supremum of the `q` with `s * d(p, q) ≤ max b 0`.
-* `historyHits i h`, `historyRate i h`: the number of rounds of the history `h` in which arm `i` is
-  played with reward `1`, and its fraction of the plays of `i`.
-* `klArm h`: the arm KL-UCB plays after `h`; `klucb`: the policy; `klRun x n`: its history of
-  `n` rounds on the reward stacks `x`.
+* `klIndex p s b`: the supremum of the $q$ with $s \, d(p, q) \le \max(b, 0)$.
+* `historyHits i h`, `historyRate i h`: the number of rounds of the history $h$ in which arm $i$ is
+  played with reward $1$, and its fraction of the plays of $i$.
+* `klArm h`: the arm KL-UCB plays after $h$; `klucb`: the policy; `klRun x n`: its history of
+  $n$ rounds on the reward stacks $x$.
 
 ## Main statements
 
-* `le_klIndex`, `le_klIndex_of`, `klIndex_le_of_forall`: the index is at least `p` and at
-  least every `q` within the budget.
-* `le_klIndex_iff`, `klIndex_lt_iff`, `mul_binaryRelativeEntropy_klIndex_le`: for `p ≤ q`,
-  `q ≤ klIndex p s b` exactly when `s * d(p, q) ≤ max b 0`, and the supremum is attained.
+* `le_klIndex`, `le_klIndex_of`, `klIndex_le_of_forall`: the index is at least $p$ and at
+  least every $q$ within the budget.
+* `le_klIndex_iff`, `klIndex_lt_iff`, `mul_binaryRelativeEntropy_klIndex_le`: for $p \le q$,
+  $q$ is at most `klIndex p s b` exactly when $s \, d(p, q) \le \max(b, 0)$, and the supremum is
+  attained.
 * `klIndex_one`, `klIndex_zero_samples`, `klIndex_lt_one`: the endpoint cases.
 * `measurable_klArm`: the arm is a measurable function of the history.
-* `historyRate_detRun`: on the stacks `x`, the success rate of arm `i` in the run of a
-  deterministic policy is `stackRate i s x`, where `s` is the pull count of `i`.
-* `klArm_klRun_of_lt`, `pullCount_klRun_of_le`, `one_le_pullCount_klRun`: the first `k` rounds
-  play the arms `0, …, k - 1` once each, and every arm is played at least once from then on.
-* `klIndex_le_klArm_of_le`, `klIndex_le_klArm`: from round `k` on, or once every arm has been
+* `historyRate_detRun`: on the stacks $x$, the success rate of arm $i$ in the run of a
+  deterministic policy is `stackRate i s x`, where $s$ is the pull count of $i$.
+* `klArm_klRun_of_lt`, `pullCount_klRun_of_le`, `one_le_pullCount_klRun`: the first $k$ rounds
+  play the arms $0, \dots, k - 1$ once each, and every arm is played at least once from then on.
+* `klIndex_le_klArm_of_le`, `klIndex_le_klArm`: from round $k$ on, or once every arm has been
   played, the arm played has the largest index.
 
 ## Conventions
 
-Arms and rounds are counted from `0`, as in `Bandit.History`: the arm chosen after a history of
-`t` rounds is played at the source's time `t + 1`, with budget `budget (t + 1)`. Ties are broken
+Arms and rounds are counted from $0$, as in `Bandit.History`: the arm chosen after a history of
+$t$ rounds is played at the source's time $t + 1$, with budget `budget (t + 1)`. Ties are broken
 toward the least arm.
 -/
 
@@ -96,14 +97,15 @@ theorem le_klIndex_of {p q : unitInterval} {s : ℕ} {b : ℝ}
     (h : (s : ℝ≥0∞) * binaryRelativeEntropy p q ≤ ENNReal.ofReal b) : q ≤ klIndex p s b :=
   le_sSup h
 
-/-- **The KL-UCB upper confidence bound is at least the mean.** For $p\in[0,1]$, $s\in\mathbb N$ and
-a real budget $b$, the KL-UCB upper confidence bound of $p$ with $s$ samples and budget $b$
+/-- **The KL-UCB upper confidence bound is at least the mean.** Let $\Theta=[0,1]$.
+For $p\in\Theta$, $s\in\mathbb N$ and a real budget $b$, the KL-UCB upper confidence bound of $p$
+with $s$ samples and budget $b$
 (`klIndex`) is at least $p$, whatever the sign of $b$.
 
 Source: A. Garivier and O. Cappé, “The KL-UCB algorithm for bounded stochastic bandits and beyond”,
 Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
-https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf, Section 2, p. 362 (the bound is a
-maximum over a set that contains $p$, since $d(p,p)=0$); the statement is proved here. -/
+https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf, Section 2, p. 362 (defines the upper
+confidence bound as the largest $q\in\Theta$ within the budget); the statement is proved here. -/
 theorem le_klIndex (p : unitInterval) (s : ℕ) (b : ℝ) : p ≤ klIndex p s b :=
   le_klIndex_of (by
     rw [(binaryRelativeEntropy_eq_zero_iff p p).2 rfl, mul_zero]
@@ -182,7 +184,7 @@ of $p$ with $s$ samples and budget $b$ (`klIndex`) is less than $1$.
 Source: A. Garivier and O. Cappé, “The KL-UCB algorithm for bounded stochastic bandits and beyond”,
 Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
 https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf, Section 2, p. 362 (sets
-$x\log\frac x0=+\infty$ for $x>0$, so that $d(p,1)=\infty$ for $p<1$); the statement is proved here.
+$x\log\frac x0=+\infty$ for $x>0$); the statement is proved here.
 -/
 theorem klIndex_lt_one {p : unitInterval} {s : ℕ} (b : ℝ) (hp : p ≠ 1) (hs : s ≠ 0) :
     klIndex p s b < 1 := by
@@ -197,8 +199,8 @@ $b$, the KL-UCB upper confidence bound of $1$ with $s$ samples and budget $b$ (`
 
 Source: A. Garivier and O. Cappé, “The KL-UCB algorithm for bounded stochastic bandits and beyond”,
 Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
-https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf, Section 2, p. 362 (the bound lies in
-$\Theta=[0,1]$ and is at least the mean); the statement is proved here. -/
+https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf, Section 2, p. 362 (defines the upper
+confidence bound as a maximum over $q\in\Theta=[0,1]$); the statement is proved here. -/
 theorem klIndex_one (s : ℕ) (b : ℝ) : klIndex 1 s b = 1 :=
   le_antisymm (Subtype.coe_le_coe.1 (klIndex 1 s b).2.2) (le_klIndex 1 s b)
 
@@ -208,14 +210,14 @@ KL-UCB upper confidence bound of $p$ with $0$ samples and budget $b$ (`klIndex`)
 Source: A. Garivier and O. Cappé, “The KL-UCB algorithm for bounded stochastic bandits and beyond”,
 Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
 https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf, Section 2, p. 362, and Algorithm 1,
-p. 363 (the bound is computed only after each arm has been played once); the value for $0$ samples,
-where $0\cdot\infty=0$ puts every $q$ within the budget, is introduced here. -/
+p. 363 (the bound is computed only after each arm has been played once); the value for $0$ samples
+is introduced here. -/
 theorem klIndex_zero_samples (p : unitInterval) (b : ℝ) : klIndex p 0 b = 1 :=
   le_antisymm (Subtype.coe_le_coe.1 (klIndex p 0 b).2.2) (le_klIndex_of (by simp))
 
 /-! ### Counts read off a history -/
 
-/-- **Successes of an arm in a history.** Let $k\ge 1$, let $h$ be a history of $t$ rounds of a
+/-- **Successes of an arm in a history.** Let $h$ be a history of $t$ rounds of a
 $k$-armed bandit, with arms in $\{0,\dots,k-1\}$, and let $i$ be an arm. The value is the number of
 rounds of $h$ in which arm $i$ is played and the reward is $1$.
 
@@ -231,22 +233,21 @@ private theorem historyHits_eq_sum {t : ℕ} (i : Fin k) (h : History k t) :
     historyHits i h = ∑ s, if (h s).1 = i ∧ (h s).2 = 1 then 1 else 0 :=
   card_filter _ _
 
-/-- **Successes are at most plays.** Let $k\ge 1$, let $h$ be a history of $t$ rounds of a $k$-armed
+/-- **Successes are at most plays.** Let $h$ be a history of $t$ rounds of a $k$-armed
 bandit and let $i$ be an arm. The number of rounds of $h$ in which arm $i$ is played with reward $1$
 (`historyHits`) is at most the number of rounds in which arm $i$ is played (`pullCount`).
 
 Source: A. Garivier and O. Cappé, “The KL-UCB algorithm for bounded stochastic bandits and beyond”,
 Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
 https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf, Section 2, p. 362 (the counts
-$N_a(t)$ and the sums $S_a(t)$, with $S_a(t)\le N_a(t)$ for rewards in $[0,1]$); the statement for
-the successes is proved here. -/
+$N_a(t)$ and the sums $S_a(t)$); the statement for the successes is proved here. -/
 theorem historyHits_le_pullCount {t : ℕ} (i : Fin k) (h : History k t) :
     historyHits i h ≤ pullCount i h :=
   card_le_card fun s hs ↦ by
     simp only [mem_filter, mem_univ, true_and] at hs ⊢
     exact hs.1
 
-/-- **Successes after one more round.** Let $k\ge 1$, let $h$ be a history of $t$ rounds of a
+/-- **Successes after one more round.** Let $h$ be a history of $t$ rounds of a
 $k$-armed bandit, let $i$ and $a$ be arms and let $y$ be real. Appending a round that plays arm $a$
 with reward $y$ to $h$ adds $1$ to the number of rounds in which arm $i$ is played with reward $1$
 (`historyHits`) if $a=i$ and $y=1$, and $0$ otherwise.
@@ -263,7 +264,7 @@ theorem historyHits_snoc {t : ℕ} (i : Fin k) (h : History k t) (a : Fin k) (y 
   rw [historyHits_eq_sum, historyHits_eq_sum, Fin.sum_univ_castSucc]
   simp
 
-/-- **Successes are measurable.** Let $k\ge 1$, let $t\ge 0$ and let $i$ be an arm. The number of
+/-- **Successes are measurable.** Let $t\ge 0$ and let $i$ be an arm. The number of
 rounds of a history of $t$ rounds in which arm $i$ is played with reward $1$ (`historyHits`) is a
 measurable function of the history, for the σ-algebra of the histories (`History`).
 
@@ -280,7 +281,7 @@ theorem measurable_historyHits {t : ℕ} (i : Fin k) :
       ((measurable_pi_apply s).snd (measurableSet_singleton 1)))
     measurable_const measurable_const
 
-/-- **Successes on reward stacks.** Let $k\ge 1$, let $f$ be a deterministic choice of an arm after
+/-- **Successes on reward stacks.** Let $f$ be a deterministic choice of an arm after
 each history, let $x=(x_{m,i})$ be reward stacks, $x_{m,i}$ being the reward of the $(m+1)$-th play
 of arm $i$, and let $n\ge 0$. In the history of the first $n$ rounds of $f$ on the stacks $x$, in
 which each round receives the next unused entry of the chosen arm's stack, the number of rounds in
@@ -305,7 +306,7 @@ theorem historyHits_detRun (f : ∀ t, History k t → Fin k) (x : ℕ → Fin k
       simp [stackHits_succ]
     · simp [ha]
 
-/-- **Empirical success rate of an arm in a history.** Let $k\ge 1$, let $h$ be a history of $t$
+/-- **Empirical success rate of an arm in a history.** Let $h$ be a history of $t$
 rounds of a $k$-armed bandit, with arms in $\{0,\dots,k-1\}$, and let $i$ be an arm. Let $N_i$ be
 the number of rounds of $h$ in which arm $i$ is played and $H_i$ the number of those with reward
 $1$. The value is $H_i/N_i$, and $0$ when $N_i=0$.
@@ -321,7 +322,7 @@ In Lean, $N_i$ is `pullCount i h`, $H_i$ is `historyHits i h`, and the value is 
 noncomputable def historyRate {t : ℕ} (i : Fin k) (h : History k t) : unitInterval :=
   ofCounts (historyHits i h) (pullCount i h)
 
-/-- **Empirical success rate on reward stacks.** Let $k\ge 1$, let $f$ be a deterministic choice of
+/-- **Empirical success rate on reward stacks.** Let $f$ be a deterministic choice of
 an arm after each history, let $x=(x_{m,i})$ be reward stacks, $x_{m,i}$ being the reward of the
 $(m+1)$-th play of arm $i$, and let $n\ge 0$. In the history of the first $n$ rounds of $f$ on the
 stacks $x$, the success rate of arm $i$ (`historyRate`) is the fraction of entries equal to $1$

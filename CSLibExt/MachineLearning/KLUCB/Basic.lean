@@ -19,18 +19,18 @@ the order in which they would be read if the arm were selected repeatedly.
 
 ## Main definitions
 
-* `bernoulliBandit`: the bandit whose arm `i` pays `1` with probability `p i` and `0` otherwise.
+* `bernoulliBandit`: the bandit whose arm $i$ pays $1$ with probability $p_i$ and $0$ otherwise.
 * `maxProb`: the largest success probability.
 * `ofCounts`, `stackHits`, `stackRate`: success counts and empirical success rates on the first
-  `s` rewards of an arm's reward stack.
-* `budget`: the exploration budget `log t + 3 log (log t)` of KL-UCB.
+  $s$ rewards of an arm's reward stack.
+* `budget`: the exploration budget $\log t + 3 \log \log t$ of KL-UCB.
 
 ## Main statements
 
 * `maxMean_bernoulliBandit`: the largest mean of the Bernoulli bandit is `maxProb`.
 * `coe_stackRate_eq_empMean`: on binary rewards the empirical success rate is the empirical mean.
 * `ae_binary_stack`: Bernoulli reward stacks are almost surely binary.
-* `tendsto_budget_div_log`: `budget n / log n → 1`.
+* `tendsto_budget_div_log`: `budget n` divided by $\log n$ tends to $1$.
 
 ## References
 
