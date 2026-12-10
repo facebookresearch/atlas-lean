@@ -101,7 +101,7 @@ example : ∃ εt : ℝ, 0 < εt ∧ ∀ ε ∈ Set.Ioo 0 εt,
         ε * (⇑half.weights ⬝ᵥ hawkDove *ᵥ ⇑pure0.weights) :=
   (forall_invasion_iff_isESS hawkDove half).1.mpr half_isESS_hawkDove pure0 pure0_ne_half
 
-example : IsBimatrixNash hawkDove hawkDoveᵀ half half :=
+example : IsSymmetricBimatrixNash hawkDove half :=
   ((forall_invasion_iff_isESS hawkDove half).2 half_isESS_hawkDove).2.1
 
 example : ⇑pure0.weights ⬝ᵥ hawkDove *ᵥ ⇑pure0.weights <
