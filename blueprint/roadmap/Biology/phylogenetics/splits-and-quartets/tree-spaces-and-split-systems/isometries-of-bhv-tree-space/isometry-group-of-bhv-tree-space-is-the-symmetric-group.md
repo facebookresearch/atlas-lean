@@ -4,9 +4,11 @@ Let $n \ge 3$ and let $\mathrm{BHV}_n$ be the Billera–Holmes–Vogtmann space 
 
 **Theorem.** Let $n\ge5$. The action of $S_n$ on $\mathrm{BHV}_n$ by permuting leaf labels is faithful, and it is the whole isometry group: $\mathrm{Isom}(\mathrm{BHV}_n)\cong S_n$, and every isometry is induced by a unique permutation of the leaf labels.
 
-The two smaller cases are exceptions. For $n=3$ there is a single orthant $\mathbb R_{\ge0}^0$, so $\mathrm{BHV}_3$ is a point and its isometry group is trivial. For $n=4$ there are three orthants $\mathbb R_{\ge0}$, one for each split $\{12|34\},\{13|24\},\{14|23\}$, glued at their origins, so $\mathrm{BHV}_4$ is a tripod of three rays and its isometry group is $S_3$; leaf permutations induce all of these isometries through the surjection $S_4\to S_3$ on the three splits, whose kernel is the Klein four-group, so the action is not faithful.
+In the more common convention, where trees have leaves labeled $0,1,\dots,n$ and tree space has orthants of dimension $n-2$, the statement reads: for $n\ge4$ the isometry group is $S_{n+1}$, acting faithfully by relabeling.
 
-In the more common convention, where trees have leaves labeled $0,1,\dots,n$ and tree space has orthants of dimension $n-2$, the statement reads: for $n\ge4$ the isometry group is $S_{n+1}$, acting faithfully by relabeling; for $n=2$ it is trivial and for $n=3$ it is $S_3$.
+## Remarks
+
+In the source, Theorem 2.1 prints "For $n \ge 3$, the isometry group of $\text{BHV}_n$ is isomorphic to $S_n$. These isometries correspond to permutation of leaf labels." As printed, it fails for $n = 3$ and $n = 4$: see the Expansion.
 
 ## Depends on
 
@@ -15,13 +17,7 @@ In the more common convention, where trees have leaves labeled $0,1,\dots,n$ and
 
 ## Expansion
 
-Permuting leaf labels clearly gives isometries, and for $n\ge5$ a nontrivial permutation moves some split, so the action is faithful; the content is the converse. The proof has three stages, each for $n\ge5$.
-
-1. *Combinatorics of the link.* In the 1-skeleton $L_n^1$, the vertex for a split whose smaller side has $k$ elements has degree $2^k + 2^{n-k} - n - 4$ (Lemma 2.2). Splits with the same smaller-side size are compatible exactly when the smaller sides are disjoint (Lemma 2.3), so $L_n^1$ contains a Kneser graph $KG_{n,k}$ for each such $k$. The Erdős–Ko–Rado theorem then shows $\mathrm{Aut}(L_n^1) \cong S_n$ (Proposition 2.5). For $n=4$ the link $L_4$ is three isolated vertices, with automorphism group $S_3$, which is where the small cases separate. Since $L_n$ is flag, it has the same simplicial automorphisms (Corollary 2.6).
-2. *Volume rigidity.* Isometries preserve the orthant-wise Lebesgue measure $\mu$ (Lemma 2.7). For a point $x$ with $p$ positive internal edges and $\epsilon$ below its smallest such edge, $A_{n-3}(\epsilon) \le \mu(B_x(\epsilon)) \le (2n-2p-5)!!\, 2^{p-(n-3)} A_{n-3}(\epsilon)$, where $A_m(\epsilon)$ is the volume of a Euclidean $m$-ball (Lemma 2.8). For $n \ge 4$, the cone point (the star tree) is therefore the unique point with maximal small-ball volume (Corollary 2.9), so every isometry fixes it.
-3. *Reduction to the link.* An isometry fixing the cone point preserves the unit sphere $L_n$, and an isometry of the right-angled spherical complex $L_n$ is a simplicial automorphism. Stage 1 then identifies it with a leaf relabeling.
-
-The result is used in statistical tests on tree space whose null distributions are built from label symmetries: the only symmetries available are relabelings of the leaves.
+- Check (derived, not stated in the source) that $\mathrm{BHV}_3$ is a point, with trivial isometry group, and that $\mathrm{BHV}_4$ is a tripod of three rays $\mathbb R_{\ge0}$, one for each split $\{12|34\},\{13|24\},\{14|23\}$, glued at their origins, with isometry group $S_3$, induced by leaf permutations through the surjection $S_4\to S_3$ on the three splits, whose kernel is the Klein four-group, so that the action is not faithful; in the convention with leaves $0,1,\dots,n$ these are the cases $n=2$ and $n=3$.
 
 ## Sources
 

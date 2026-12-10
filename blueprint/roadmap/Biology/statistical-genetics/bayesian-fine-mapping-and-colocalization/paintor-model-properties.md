@@ -8,9 +8,9 @@ vector γ and locus j: the inclusion prior equals 1 / (1 + exp (-(γ none + ∑ 
 a j i k then 1 else 0)))) and the prior masses of all binary configurations sum to 1; the
 likelihood and each locus evidence are positive, the configuration posteriors sum to 1 over the
 capped configurations, and each inclusion posterior lies in [0, 1]. The EM objective is concave
-in the new annotation coefficients with the old posterior weights fixed. An exact M-step
-maximizes this objective; maximum-likelihood fits and annotation-deletion fits are represented
-by `MaximumLikelihoodFit`, `EMStep`, and `WithoutAnnotationFit`. For a maximum-likelihood fit
+in the new annotation coefficients with the old posterior weights fixed. Maximum-likelihood fits
+and annotation-deletion fits are represented by `MaximumLikelihoodFit` and
+`WithoutAnnotationFit`. For a maximum-likelihood fit
 γfull and a fit γnull without annotation k (the remaining coefficients refitted), annotationLRT
 is nonnegative and equals 2 log (likelihood γfull / likelihood γnull).
 

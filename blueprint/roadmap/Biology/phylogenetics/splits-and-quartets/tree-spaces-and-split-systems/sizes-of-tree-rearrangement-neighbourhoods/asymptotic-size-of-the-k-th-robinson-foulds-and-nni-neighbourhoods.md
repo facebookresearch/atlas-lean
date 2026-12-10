@@ -10,11 +10,13 @@ $$|N^k_{NNI}(T)|=\frac{2^k n^k}{k!}\Big(1+D_{T,k}\,n^{-1}+O(n^{-2})\Big),\qquad 
 
 So to first order both neighbourhood sizes depend only on $n$ and $k$, and shape enters at relative order $1/n$.
 
-The source's Appendix (Theorem A.1) also prints an exact formula for the third NNI neighbourhood, $|N^3_{NNI}(T)|=\frac43 n^3-8n^2-\frac{70}{3}n+8cn+12\,p_3(T)+164$ for $T\in UB(n,c)$, with $p_3(T)$ the number of distinct internal paths of length three; this page does not state it, because it is false as printed: for $n=5$ ($c=2$, $p_3=0$) it gives $94$, more than the $15$ trees in $UB(5)$, and a brute-force count for $n=4,\dots,9$ differs from it by exactly $46c$ in every class.
+## Remarks
+
+In the source, Section 4 prints, for $T \in UB(n, c)$, "$|N_{NNI}^3(T)| = \frac{4}{3}n^3 - 8n^2 - \frac{70}{3}n + 8cn + 12p_3(T) + 164$, where $p_3(T)$ is the number of internal paths of length three in $T$", proved in its Appendix A. As printed, it fails: see the Expansion.
 
 ## Expansion
 
-A tree has $n-3$ internal edges and each admits two NNI moves (or two RF-unit resolutions), so choosing $k$ distinct, pairwise non-adjacent internal edges and one of two moves on each produces $\binom{n-3}{k}2^k\sim (2n)^k/k!$ trees, which is the leading term. The work is bounding the corrections: sequences of NNI moves on distinct non-adjacent edges commute, moves on edges that are later undone collapse to shorter sequences, and sets of moves that differ in which edges they touch yield disjoint sets of trees because they change different splits. Adjacent-edge configurations, of which there are $O(n^{k-1})$, account for the $1/n$ term, and counting them in the extreme shapes gives the bounds on $C_{T,k}$ and $D_{T,k}$.
+- Check (derived, not stated in the source) that for $n = 5$ ($c = 2$, $p_3 = 0$) this formula gives $94$, more than the $15$ trees in $UB(5)$, and that a brute-force count for $n = 4, \dots, 9$ differs from it by exactly $46c$ in every class.
 
 ## Sources
 

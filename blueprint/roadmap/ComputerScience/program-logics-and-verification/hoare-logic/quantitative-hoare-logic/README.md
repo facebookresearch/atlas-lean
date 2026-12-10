@@ -5,6 +5,7 @@ Potential-valued assertions account for the time consumed by the deterministic w
 ## Statements
 
 - [Rules Closed](rules-closed.md)
+- [Timed big-step semantics of IMP with integer states](least-rule-closed.md)
 - [Timed big-step semantics of IMP with integer states](big-step-semantics-of-imp-with-execution-time.md)
 - [Potentials over integer states](potential.md)
 - [Lifting of a state predicate (Haslbeck and Nipkow, AFP `emb`)](lift-pred.md)

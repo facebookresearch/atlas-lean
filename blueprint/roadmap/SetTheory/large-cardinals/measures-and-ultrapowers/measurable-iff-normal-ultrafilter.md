@@ -4,12 +4,14 @@ An uncountable cardinal $\kappa$ is [measurable](../measurable-cardinal.md) if a
 
 Koepke's proof starts from a nonprincipal $\kappa$-complete ultrafilter $U$ on $\kappa$. The relation $f <_U g$, defined by $\{i < \kappa : f(i) < g(i)\} \in U$, is well-founded on the functions from $\kappa$ to $\kappa$, by $\kappa$-completeness. A function $f$ of $<_U$-rank exactly $\kappa$ exists, and $\tilde U = \{X \subseteq \kappa : f^{-1}(X) \in U\}$ is the required normal ultrafilter: a function regressive on a set in $\tilde U$ composes with $f$ to a function of smaller rank, which is constant on a set in $U$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Measurable cardinal](../measurable-cardinal.md)
 - [Normal ultrafilter](normal-ultrafilter.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Normal ultrafilter](normal-ultrafilter.md): verify normality of the measure obtained by pushing the given ultrafilter forward.
 

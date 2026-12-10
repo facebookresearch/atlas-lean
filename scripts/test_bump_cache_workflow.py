@@ -184,9 +184,10 @@ class BumpCacheWorkflowTest(unittest.TestCase):
         guard_workflow = (WORKFLOWS / "bump-guard.yml").read_text(encoding="utf-8")
         self.assertIn("for file in lean-toolchain lakefile.toml lake-manifest.json; do", guard_workflow)
         self.assertIn("for file in lean-toolchain lakefile.toml lake-manifest.json; do", guard)
-        for kind in ("policy", "doc", "ledger"):
+        for kind in ("policy", "doc"):
             self.assertIn(f"config_paths {kind})", guard_workflow)
-        self.assertIn("for kind in policy doc ledger; do", guard)
+        self.assertNotIn("config_paths ledger", guard_workflow)
+        self.assertIn("for kind in policy doc; do", guard)
 
 
 class BuildStepTest(unittest.TestCase):

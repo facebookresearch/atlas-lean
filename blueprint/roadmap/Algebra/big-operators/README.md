@@ -5,6 +5,7 @@ Sums and products over finite sets, multisets, lists and finitely supported fami
 - [Finite geometric sums](finite-geometric-sums/README.md)
 - [Separable multiple sums](separable-multiple-sums/README.md)
 - [An average over good and bad points](sub-mul-le-average-of-le-of-le.md)
+- [Shifted sums over a period of a periodic sequence](sum-range-add.md)
 - [Equality case of the bound on a squared finite sum](sq-sum-eq-card-mul-sum-sq-iff.md)
 - [Sum of the products over an antidiagonal](sum-antidiagonal-nat-cast-mul.md)
 - [Sums and products over finite sets](sums-and-products-over-finite-sets/README.md)

@@ -11,3 +11,8 @@
 - [Etale Locus congr](etale-locus-congr.md)
 - [Mem etale Locus comp iff of is Open Immersion](mem-etale-locus-comp-iff-of-is-open-imme.md)
 - [Mem etale Locus spec Map iff](mem-etale-locus-spec-map-iff.md)
+- [Fiber Hom](fiber-hom.md)
+- [Is Pullback fiber Hom](is-pullback-fiber-hom.md)
+- [Fiber To Spec Residue Field Iso hom left fiber Hom](fiber-to-spec-residue-field-iso-hom-left.md)
+- [Étaleness through the fibres, affine case](mem-etale-locus-iff-mem-etale-locus-fibe-2.md)
+- [Étaleness through the fibres](mem-etale-locus-iff-mem-etale-locus-fibe.md)

@@ -31,5 +31,5 @@ with the convention $f(-i)=1$ for $i\ge1$, is effectively $k$-regular and nondec
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, "Decidability and $k$-regular sequences", *Theoretical Computer Science* 907:34–44, 2022, doi:[10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); read in arXiv:2005.09507v3, whose numbering is used here: Section 5 (the definitions of $\alpha$-powers and palindromes), Theorems M and N and the proof of Theorem M, and the proof of Theorem H (the sequence (4.1)).
+- Daniel Krenn and Jeffrey Shallit, "Decidability and $k$-regular sequences", *Theoretical Computer Science* 907:34–44, 2022, doi:[10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); read in arXiv:2005.09507v2, whose numbering is used here: Section 5 (the definitions of $\alpha$-powers and palindromes), Theorems M and N and the proof of Theorem M, and the proof of Theorem H (the sequence (4.1)).
 - Jean-Paul Allouche and Jeffrey Shallit, "The ring of $k$-regular sequences", *Theoretical Computer Science* 98(2):163–197, 1992, Theorem 5.2 (zero terms), as cited in the source above; not read here.

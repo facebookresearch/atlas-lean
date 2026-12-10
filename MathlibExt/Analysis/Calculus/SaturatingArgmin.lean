@@ -381,8 +381,8 @@ theorem saturatingArgmin_eq_min_max (ha : 0 < a) (hM : 0 ≤ M) :
   obtain ⟨hpos, hlt, -⟩ := interior_facts ha hM h₁ h₂
   rw [saturatingArgmin_of_lt_of_lt h₁ h₂, max_eq_right hpos.le, min_eq_right hlt.le]
 
-/-- **Continuity in `b`.** For `a > 0` and `M ≥ 0`, the three-regime minimizer
-`saturatingArgmin a b M` depends continuously on `b`. -/
+/-- **Continuity in $b$.** For $a > 0$ and $M \ge 0$, the three-regime minimizer
+`saturatingArgmin a b M` depends continuously on $b$. -/
 theorem continuous_saturatingArgmin (ha : 0 < a) (hM : 0 ≤ M) :
     Continuous fun b ↦ saturatingArgmin a b M := by
   simp_rw [saturatingArgmin_eq_min_max ha hM]

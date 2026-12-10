@@ -17,4 +17,4 @@ Proof prerequisites:
 
 ## Sources
 
-- A. C. Aitken, Note on selection from a multivariate normal population, Proc. Edinburgh Math. Soc. (2) 4 (1934), 106–110, p. 109, equation (5).
+- Gaussian case: A. C. Aitken, Note on selection from a multivariate normal population, Proc. Edinburgh Math. Soc. (2) 4 (1935), 106–110, p. 109, equation (5).

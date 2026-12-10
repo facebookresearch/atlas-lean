@@ -97,8 +97,7 @@ jobs:
           # checkout's config and the downloaded PR config: a same-pin PR
           # may add a doc replacement for a new file or add a pin-policy
           # file, and the guard validates added rules against the PR tree,
-          # so those files must be downloaded for every tree. Ledgers stay
-          # base-only (the guard requires them unchanged).
+          # so those files must be downloaded for every tree.
           # These reads must never crash on a malformed config: a malformed
           # entry once made `e["path"]` raise here, before the guard ran,
           # blocking every PR including a repair PR. Each read skips
@@ -110,8 +109,7 @@ jobs:
           # checkout's config and the downloaded PR config: a same-pin PR
           # may add a doc replacement for a new file or add a pin-policy
           # file, and the guard validates added rules against the PR tree,
-          # so those files must be downloaded for every tree. Ledgers stay
-          # base-only (the guard requires them unchanged). The subcommand
+          # so those files must be downloaded for every tree. The subcommand
           # reads defensively (malformed entries skipped); the guard
           # itself validates the schema and fails loudly if it is malformed.
           config_paths() {
@@ -352,7 +350,6 @@ jobs:
           # missing from the PR tree or present there but absent from base.
           PIN_POLICY_PATHS="$(config_paths policy)"
           DOC_PATHS="$(config_paths doc)"
-          LEDGER_PATHS="$(config_paths ledger)"
           for dir in base merge-base pr; do
             case "$dir" in
               base) REF="$BASE_REF" ;;
@@ -360,9 +357,6 @@ jobs:
               pr) REF="$HEAD_SHA" ;;
             esac
             for file in $PIN_POLICY_PATHS; do
-              download_one "$dir" "$REF" "$file" false
-            done
-            for file in $LEDGER_PATHS; do
               download_one "$dir" "$REF" "$file" false
             done
             for file in $DOC_PATHS; do

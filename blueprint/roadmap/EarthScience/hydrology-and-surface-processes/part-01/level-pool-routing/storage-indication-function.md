@@ -2,21 +2,13 @@
 
 A level pool has a horizontal water surface, so a single stage $h$ (the pool elevation) fixes both its storage and its outflow. Both storage and discharge are read at that same water-surface elevation.
 
-**Definition.** Take stages $h_0<h_1$ and, on $[h_0,h_1]$, a stage–storage function $S$ and a stage–outflow function $O$ that are continuous, with $S$ strictly increasing and $S(h_0)=0$, and $O$ nondecreasing and $O(h_0)=0$. Storage is a volume and outflow a volume per unit time, in one consistent set of units (for example m³ and m³/s). For a routing interval $\Delta t>0$ in the same time unit, the **storage-indication function** is
+Take stages $h_0<h_1$ and, on $[h_0,h_1]$, a stage–storage function $S$ and a stage–outflow function $O$ that are continuous, with $S$ strictly increasing and $S(h_0)=0$, and $O$ nondecreasing and $O(h_0)=0$. Storage is a volume and outflow a volume per unit time, in one consistent set of units (for example m³ and m³/s). For a routing interval $\Delta t>0$ in the same time unit, the **storage-indication function** is
 
 $$
 N_{\Delta t}(h)=\frac{S(h)}{\Delta t}+\frac{O(h)}{2},\qquad h_0\le h\le h_1,
 $$
 
-a discharge, and its **working range** is the interval $[0,\,N_{\Delta t}(h_1)]$, where $N_{\Delta t}(h_1)=S(h_1)/\Delta t+O(h_1)/2$. Storage is counted from $h_0$, so water held below $h_0$, such as a permanent pool, is not included. The outflow may be constant on a range of stages, for instance $0$ below the lowest outlet. Any parameter of the pool state that meets these conditions can play the role of the stage; when storage is a strictly increasing function of outflow, the outflow itself can, as in a storage–outflow working table.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+a discharge. Then $N_{\Delta t}$ maps $[h_0,h_1]$ onto its **working range**, the interval $[0,\,N_{\Delta t}(h_1)]$, where $N_{\Delta t}(h_1)=S(h_1)/\Delta t+O(h_1)/2$. Storage is counted from $h_0$, so water held below $h_0$, such as a permanent pool, is not included. The outflow may be constant on a range of stages, for instance $0$ below the lowest outlet. Any parameter of the pool state that meets these conditions can play the role of the stage; in particular, with $h_0=0$, the outflow itself can (taking $O(h)=h$) whenever storage is a continuous, strictly increasing function of outflow with zero storage at the lower endpoint, as in a storage–outflow working table.
 
 ## Sources
 

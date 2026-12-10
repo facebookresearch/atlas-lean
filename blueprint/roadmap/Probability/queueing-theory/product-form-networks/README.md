@@ -11,7 +11,19 @@
 - [Stationary product form for a closed queueing network](stationary-product-form-for-a-closed-queueing-network.md)
 - [The arrival theorem for closed product-form networks](the-arrival-theorem-for-closed-product-form-networks.md)
 - [Mean-value recursion for closed queueing networks](mean-value-recursion-for-closed-queues.md)
-- [BCMP networks](bcmp-networks.md)
+
+## BCMP networks
+
+- [Multiclass traffic equations for BCMP routing](bcmp-multiclass-traffic-equations.md)
+- [Coxian service phases at a BCMP station](bcmp-coxian-service-phases.md)
+- [FCFS station state and weight in a BCMP network](bcmp-fcfs-station.md)
+- [Processor-sharing station state and weight in a BCMP network](bcmp-processor-sharing-station.md)
+- [Infinite-server station state and weight in a BCMP network](bcmp-infinite-server-station.md)
+- [Preemptive-resume LCFS station state and weight in a BCMP network](bcmp-preemptive-resume-station.md)
+- [Stationary product form for open, closed, and mixed BCMP networks](bcmp-stationary-product-form.md)
+- [Class-count stationary distribution in a BCMP network](bcmp-class-count-product-form.md)
+- [Station occupancies in an open BCMP network](bcmp-open-station-occupancies.md)
+- [Occupancy of a delay station in a closed two-station network](bcmp-closed-delay-station-occupancy.md)
 
 ## Scope of the Jackson result
 
