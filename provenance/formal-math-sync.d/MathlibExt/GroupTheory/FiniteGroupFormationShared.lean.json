@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/FiniteGroupFormationShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0ee862097e0a9c578690d079661699d2ab4ba61a64f7b73bf31c85885f7216c0", "rationale": "Move the finished formation definitions IsLocalFormation and residual unchanged from WantedExt/GroupTheory/FiniteGroupFormationShared.lean to MathlibExt/GroupTheory/FiniteGroupFormationShared.lean, where proofs can import them; the wanted modules import the new path."}
+  ]
+}

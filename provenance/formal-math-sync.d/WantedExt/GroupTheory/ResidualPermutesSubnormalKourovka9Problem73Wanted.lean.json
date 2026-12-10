@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GroupTheory/ResidualPermutesSubnormalKourovka9Problem73Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cb91c99e4be99186992686b4039496dadcc9f5955eb4aaae63a5ac7f95bcef3c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0c7ddf2fb5b59cbd36ae2922ab172a1048f0d007f14530b98d431257ff5d5fed"}
+    {"path": "WantedExt/GroupTheory/ResidualPermutesSubnormalKourovka9Problem73Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6f3bf3e9a1181c356dffab8c2fadcb4ed81ff84761e6dac8c6d062e9cf31ee23", "rationale": "Move the finished formation definitions IsLocalFormation and residual unchanged from WantedExt/GroupTheory/FiniteGroupFormationShared.lean to MathlibExt/GroupTheory/FiniteGroupFormationShared.lean, where proofs can import them; the wanted modules import the new path.", "upstream_sha256": "0c7ddf2fb5b59cbd36ae2922ab172a1048f0d007f14530b98d431257ff5d5fed"}
   ]
 }
