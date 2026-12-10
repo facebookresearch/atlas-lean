@@ -2,7 +2,7 @@
 
 Let $(T_n)_{n\in\mathbb N}$ be a sequence of bounded linear operators on a separable complex Hilbert space $H$, and let $T$ be a bounded linear operator on $H$. Strong operator convergence to $T$ tests $T_nx\to Tx$ in norm for each $x\in H$. Weak operator convergence to $T$ tests the scalar limits $\langle y,T_nx\rangle\to\langle y,Tx\rangle$ for each $x,y\in H$, with the inner product linear in its second argument.
 
-1. If $T_n$ converges to $T$ in either the strong or the weak operator topology, then $\|T\|\leq\liminf_{n\to\infty}\|T_n\|$, where the norms are operator norms.
+1. If $T_n$ converges to $T$ in either the strong or the weak operator topology, then for every real $a<\|T\|$ there is an index $N$ such that $\|T_n\|>a$ for all $n\ge N$, where the norms are operator norms.
 2. The operator norms $\|T_n\|$ are bounded by a common constant if $(T_nx)_n$ is norm Cauchy for every $x\in H$. They are also bounded by a common constant if $(\langle y,T_nx\rangle)_n$ is Cauchy in $\mathbb C$ for every $x,y\in H$.
 3. Suppose the operator norms $\|T_n\|$ are uniformly bounded, and let $D$ be a norm-dense subset of $H$. If $T_nx\to Tx$ in norm for every $x\in D$, then $T_n$ converges strongly to $T$. If $\langle y,T_nx\rangle\to\langle y,Tx\rangle$ for every $x\in D$ and every $y\in H$, then $T_n$ converges weakly to $T$.
 
