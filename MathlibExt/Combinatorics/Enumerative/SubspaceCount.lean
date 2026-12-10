@@ -101,11 +101,9 @@ private lemma card_submodule_mul_frameProduct (K V : Type*) [Field K] [Fintype K
 over a field with $q$ elements. For every nonnegative integer $k$, the number of
 $k$-dimensional subspaces of $V$ is the Gaussian binomial coefficient $\binom{n}{k}_q$.
 
-Stanley states the formula for the coordinate space $\mathbb{F}_q^n$; the statement for an
-arbitrary $n$-dimensional space is not in the source.
-
-Richard P. Stanley, [*Enumerative Combinatorics*, vol. 1](https://math.mit.edu/~rstan/ec/ec1.pdf),
-2nd ed., Proposition 1.7.2, p. 64. -/
+Source: Richard P. Stanley, [*Enumerative Combinatorics*, vol. 1](https://math.mit.edu/~rstan/ec/ec1.pdf),
+2nd ed., Proposition 1.7.2, p. 64, for the coordinate space $\mathbb{F}_q^n$; the statement for an
+arbitrary $n$-dimensional space is not in the source. -/
 public theorem card_submodule_finrank_eq_gaussBinom (K V : Type*) [Field K] [Finite K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] (k : ℕ) :
     Nat.card {W : Submodule K V // finrank K W = k} = gaussBinom (Nat.card K) (finrank K V) k := by
