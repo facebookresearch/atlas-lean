@@ -133,6 +133,13 @@ private lemma lrG_01 (k : ℕ) : lrG k = 0 ∨ lrG k = 1 := by
   unfold lrG
   split_ifs <;> simp
 
+/-- If `lrH m = 1`, then no prime `p ≡ 3 mod 4` divides `m`. -/
+private lemma lr_not_dvd_of_lrH {p m : ℕ} (hp : p.Prime) (hp3 : p % 4 = 3)
+    (hm : lrH m = 1) : ¬ p ∣ m := by
+  intro hdvd
+  obtain ⟨hm0, hall⟩ := lrH_eq_one.mp hm
+  exact hall p (Nat.mem_primeFactors.mpr ⟨hp, hdvd, hm0⟩) hp3
+
 /-- A product `k ^ 2 * m` with `lrH m = 1` is a sum of two squares
 (the `k ^ 2` part always contributes even valuations). -/
 private lemma lr_sq_mul_mem {k m : ℕ} (hk0 : k ≠ 0) (hm0 : m ≠ 0)
@@ -142,15 +149,19 @@ private lemma lr_sq_mul_mem {k m : ℕ} (hk0 : k ≠ 0) (hm0 : m ≠ 0)
   intro q hq hq3
   have hqP : q.Prime := Nat.prime_of_mem_primeFactors hq
   have : Fact q.Prime := ⟨hqP⟩
-  have hqm : ¬ q ∣ m := by
-    intro hdvd
-    have hmem : q ∈ m.primeFactors := Nat.mem_primeFactors.mpr ⟨hqP, hdvd, hm0⟩
-    exact (lrH_eq_one.mp hm).2 q hmem hq3
-  have h1 : multiplicity q m = 0 := multiplicity_eq_zero_of_not_dvd hqm
+  have h1 : multiplicity q m = 0 :=
+    multiplicity_eq_zero_of_not_dvd (lr_not_dvd_of_lrH hqP hq3 hm)
   have h2 : multiplicity q (k ^ 2 * m) = 2 * multiplicity q k := by
     rw [Nat.multiplicity_mul (pow_ne_zero 2 hk0) hm0, Nat.multiplicity_pow, h1, add_zero]
   rw [Nat.padicValNat_def, h2]
   exact ⟨multiplicity q k, by ring⟩
+
+/-- If `lrG k = 1`, then no prime `p` with `p % 4 ≠ 3` divides `k`. -/
+private lemma lr_not_dvd_of_lrG {p k : ℕ} (hp : p.Prime) (hp3 : ¬ p % 4 = 3)
+    (hk : lrG k = 1) : ¬ p ∣ k := by
+  intro hdvd
+  obtain ⟨hk0, hall⟩ := lrG_eq_one.mp hk
+  exact hp3 (hall p (Nat.mem_primeFactors.mpr ⟨hp, hdvd, hk0⟩))
 
 /-- Uniqueness of the `k ^ 2 * m` decomposition. -/
 private lemma lr_sq_mul_inj {k m k' m' : ℕ} (hk0 : k ≠ 0) (hm0 : m ≠ 0)
@@ -167,32 +178,16 @@ private lemma lr_sq_mul_inj {k m k' m' : ℕ} (hk0 : k ≠ 0) (hm0 : m ≠ 0)
       rw [Nat.multiplicity_mul (pow_ne_zero 2 hk0) hm0, Nat.multiplicity_pow,
         Nat.multiplicity_mul (pow_ne_zero 2 hk0') hm0', Nat.multiplicity_pow] at hval
       by_cases hp3 : p % 4 = 3
-      · have hvm : multiplicity p m = 0 := by
-          apply multiplicity_eq_zero_of_not_dvd
-          intro hdvd
-          have hmem : p ∈ m.primeFactors :=
-            Nat.mem_primeFactors.mpr ⟨hpP, hdvd, hm0⟩
-          exact (lrH_eq_one.mp hm).2 p hmem hp3
-        have hvm' : multiplicity p m' = 0 := by
-          apply multiplicity_eq_zero_of_not_dvd
-          intro hdvd
-          have hmem : p ∈ m'.primeFactors :=
-            Nat.mem_primeFactors.mpr ⟨hpP, hdvd, hm0'⟩
-          exact (lrH_eq_one.mp hm').2 p hmem hp3
+      · have hvm : multiplicity p m = 0 :=
+          multiplicity_eq_zero_of_not_dvd (lr_not_dvd_of_lrH hpP hp3 hm)
+        have hvm' : multiplicity p m' = 0 :=
+          multiplicity_eq_zero_of_not_dvd (lr_not_dvd_of_lrH hpP hp3 hm')
         have hkk2 : multiplicity p k = multiplicity p k' := by omega
         rw [Nat.factorization_def _ hpP, Nat.factorization_def _ hpP, hkk2]
-      · have hvk : multiplicity p k = 0 := by
-          apply multiplicity_eq_zero_of_not_dvd
-          intro hdvd
-          have hmem : p ∈ k.primeFactors :=
-            Nat.mem_primeFactors.mpr ⟨hpP, hdvd, hk0⟩
-          exact hp3 ((lrG_eq_one.mp hk).2 p hmem)
-        have hvk' : multiplicity p k' = 0 := by
-          apply multiplicity_eq_zero_of_not_dvd
-          intro hdvd
-          have hmem : p ∈ k'.primeFactors :=
-            Nat.mem_primeFactors.mpr ⟨hpP, hdvd, hk0'⟩
-          exact hp3 ((lrG_eq_one.mp hk').2 p hmem)
+      · have hvk : multiplicity p k = 0 :=
+          multiplicity_eq_zero_of_not_dvd (lr_not_dvd_of_lrG hpP hp3 hk)
+        have hvk' : multiplicity p k' = 0 :=
+          multiplicity_eq_zero_of_not_dvd (lr_not_dvd_of_lrG hpP hp3 hk')
         rw [Nat.factorization_def _ hpP, Nat.factorization_def _ hpP, hvk, hvk']
     · rw [Nat.factorization_eq_zero_of_not_prime _ hpP,
         Nat.factorization_eq_zero_of_not_prime _ hpP]

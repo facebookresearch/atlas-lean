@@ -30,8 +30,9 @@ namespace MathlibExt.Geometry.RandomSimplexVolumeMonotonicityOWR15215Problem006W
 /-!
 Source: M. Reitzner, High-dimensional random polytopes, in Mini-Workshop: Perspectives in
 High-Dimensional Probability and Convexity, Oberwolfach Reports 14 (2017), no. 10, p. 519, DOI
-10.4171/OWR/2017/10. UnsolvedMath record UM-30003397 (`OWR-15215-006`), dataset ulamai/UnsolvedMath
-v1.8.0.
+10.4171/OWR/2017/10. UnsolvedMath record UM-30003397 (`OWR-15215-006`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `P^K_{d+1}` is the convex hull of `d + 1` independent points uniform in `K`, so `E V_d(P^K_{d+1})`
 is the integral of the volume of the hull over `K^{d+1}` divided by `vol(K)^{d+1}`. A convex body is

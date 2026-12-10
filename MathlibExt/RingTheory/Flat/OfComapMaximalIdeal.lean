@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -121,18 +121,9 @@ private theorem lTensor_injective_of_comap_cover
   set v := cover (R := R) N₂ with hv_def
   set L := (LinearMap.range f).comap v with hL_def
   have hv : Function.Surjective v := cover_surjective N₂
-  let e := LinearEquiv.ofInjective f hf
-  have he : ∀ y : LinearMap.range f, f (e.symm y) = y := fun y => by
-    have := LinearEquiv.ofInjective_apply f (h := hf) (e.symm y)
-    rw [LinearEquiv.apply_symm_apply] at this
-    exact this.symm
-  let u₀ : L →ₗ[R] LinearMap.range f :=
-    LinearMap.codRestrict (LinearMap.range f) (v.domRestrict L) (fun l => l.2)
-  let u : L →ₗ[R] N₁ := e.symm.toLinearMap ∘ₗ u₀
-  have hu_apply : ∀ l : L, f (u l) = v l := fun l => by
-    change f (e.symm (u₀ l)) = v l
-    rw [he]
-    rfl
+  let u : L →ₗ[R] N₁ := LinearMap.codRestrictOfInjective (v.domRestrict L) f hf (fun l => l.2)
+  have hu_apply : ∀ l : L, f (u l) = v l := fun l =>
+    LinearMap.codRestrictOfInjective_comp_apply (v.domRestrict L) f hf (fun l => l.2) l
   have hcomm : v ∘ₗ L.subtype = f ∘ₗ u := by
     ext l
     simp [hu_apply]
@@ -326,22 +317,13 @@ private theorem torVanish_of_extension {N' N N'' : Type u} [AddCommGroup N'] [Ad
   have hsurj : Function.Surjective (π ∘ₗ g ∘ₗ v) :=
     hπ.comp (hg.comp (cover_surjective (R := R) N₂))
   have hL' : Function.Injective (L'.subtype.lTensor M) := ker_injective h'' _ hsurj
-  let e := LinearEquiv.ofInjective ι hι
-  have he : ∀ y : LinearMap.range ι, ι (e.symm y) = y := fun y => by
-    have := LinearEquiv.ofInjective_apply ι (h := hι) (e.symm y)
-    rw [LinearEquiv.apply_symm_apply] at this
-    exact this.symm
   have hmem : ∀ l : L', g (v l) ∈ LinearMap.range ι := by
     intro l
     rw [← hιπ.linearMap_ker_eq, LinearMap.mem_ker]
     exact l.2
-  let ρ₀ : L' →ₗ[R] LinearMap.range ι :=
-    LinearMap.codRestrict (LinearMap.range ι) ((g ∘ₗ v).domRestrict L') hmem
-  let ρ : L' →ₗ[R] N' := e.symm.toLinearMap ∘ₗ ρ₀
-  have hρ_apply : ∀ l : L', ι (ρ l) = g (v l) := fun l => by
-    change ι (e.symm (ρ₀ l)) = g (v l)
-    rw [he]
-    rfl
+  let ρ : L' →ₗ[R] N' := LinearMap.codRestrictOfInjective ((g ∘ₗ v).domRestrict L') ι hι hmem
+  have hρ_apply : ∀ l : L', ι (ρ l) = g (v l) := fun l =>
+    LinearMap.codRestrictOfInjective_comp_apply ((g ∘ₗ v).domRestrict L') ι hι hmem l
   have hρ : Function.Surjective ρ := by
     intro n
     obtain ⟨x, hx⟩ := (hg.comp (cover_surjective (R := R) N₂)) (ι n)

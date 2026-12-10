@@ -18,7 +18,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -39,6 +39,7 @@ public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.RepresentationTheory.Rep.Basic
 public import Mathlib.RepresentationTheory.Semisimple
+public import MathlibExt.RepresentationTheory.Rep.ToZMod
 
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Module.Submodule.Ker
@@ -103,17 +104,6 @@ abbrev zmodModuleTorsion {V : Type w} [AddCommGroup V] {iV : Module k V} (p : �
   AddCommGroup.zmodModule (nsmul_torsionBy_eq_zero p)
 
 attribute [local instance] zmodModuleQuot zmodModuleTorsion
-
-def toZMod (p : ℕ) {M : Type w} [AddCommGroup M] [Module (ZMod p) M] {inst : Module k M} (σ :
-  Representation k G M) :
-    Representation (ZMod p) G M where
-  toFun g := (σ g).toAddMonoidHom.toZModLinearMap p
-  map_one' := by ext; simp
-  map_mul' g h := by ext; simp
-
-@[simp] theorem toZMod_apply (p : ℕ) {M : Type w} [AddCommGroup M] [Module (ZMod p) M] {inst :
-  Module k M}
-    (σ : Representation k G M) (g : G) (m : M) : toZMod p σ g m = σ g m := rfl
 
 def modP (p : ℕ) {V : Type w} [AddCommGroup V] {iV : Module k V} (ρ : Representation k G V) :
     Representation (ZMod p) G (V ⧸ ((p : k) • (⊤ : Submodule k V))) :=

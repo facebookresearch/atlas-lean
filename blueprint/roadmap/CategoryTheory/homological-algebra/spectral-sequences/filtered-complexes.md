@@ -19,7 +19,9 @@ $F_pC=C_\bullet(X_p;R)$ of its [singular chain complex](../../../Topology/algebr
 Its quotients are the [relative chain complexes](../../../Topology/algebraic-topology/homology-cohomology/singular-homology/relative-homology.md)
 of successive subspaces.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Spectral sequence pages and indexing](pages-and-indexing.md): the page shape tracks the filtration and total degrees in the associated graded complex.
 

@@ -28,7 +28,8 @@ namespace MathlibExt.GraphTheory.HypercubeHexagonFreeErdosProblem666Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #666, https://www.erdosproblems.com/666 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006975 (`EP-666`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006975 (`EP-666`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `Q_n` is MathlibExt's `SimpleGraph.hypercubeGraph n` on `Fin n → Bool` (adjacent iff the vertices
 differ in exactly one coordinate). A subgraph is `H ≤ Q_n` (spanning; isolated vertices do not

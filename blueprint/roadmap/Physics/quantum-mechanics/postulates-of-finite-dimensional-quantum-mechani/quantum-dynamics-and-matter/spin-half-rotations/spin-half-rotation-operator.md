@@ -15,22 +15,6 @@ $$
 
 Feynman's tables of amplitudes for spin one-half describe a rotation of the coordinate system rather than of the state; they are the entries of $U_n(-\theta)=U_n(\theta)^{-1}$ in the basis of spin up and spin down along the third axis. So his rotation by $\phi$ about the third axis multiplies the up amplitude by $e^{i\phi/2}$, and his rotation by $180^\circ$ about the second axis is $U_2(-\pi)$, which sends the amplitudes $(C_+,C_-)$ to $(C_-,-C_+)$.
 
-## Depends on
-
-- [Spin-1/2 matrix Jx](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jx.md)
-- [Spin-1/2 matrix Jy](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jy.md)
-- [Spin-1/2 matrix Jz](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jz.md)
-
-## Proof depends on
-
-- [Spin-1/2 matrix Jx](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jx.md)
-- [Spin-1/2 matrix Jy](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jy.md)
-- [Spin-1/2 matrix Jz](../../../../../Chemistry/quantum-chemistry-and-spectroscopy/angular-momentum-rigid-rotor-and-hydrogen-like-a/spin-half-jz.md)
-
-## Expansion
-
-The anticommutation relations $\sigma_j\sigma_k+\sigma_k\sigma_j=2\delta_{jk}I$ give $(n\cdot\sigma)^2=|n|^2I=I$, so the even and odd parts of the exponential series are $\cos(\theta/2)I$ and $-i\sin(\theta/2)\,n\cdot\sigma$. Since $n\cdot\sigma$ is Hermitian and traceless, $U_n(\theta)^*=\cos(\theta/2)I+i\sin(\theta/2)\,n\cdot\sigma=U_n(-\theta)$, and $\det U_n(\theta)=\cos^2(\theta/2)+\sin^2(\theta/2)=1$ because $n\cdot\sigma$ has eigenvalues $\pm1$. The group law holds because the exponents commute. For item 3, $U_n(\theta)=I$ forces $\sin(\theta/2)=0$ (as $n\cdot\sigma\neq0$) and $\cos(\theta/2)=1$. Item 4 is item 1 with the explicit Pauli matrices, for instance $-i\sigma_2=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$. The Pauli matrices are those of the spin-1/2 matrices $J_k=(\hbar/2)\sigma_k$ linked above.
-
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. III, New Millennium Edition, online edition, California Institute of Technology, Sections 6-1 to 6-5 and the summary of rotation matrices in Section 17-6 ([official online edition](https://www.feynmanlectures.caltech.edu/III_06.html#Ch6-S3)); the source derives the transformation amplitudes for rotations about the coordinate axes, including the sign change under a full turn.

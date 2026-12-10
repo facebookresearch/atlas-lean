@@ -23,12 +23,8 @@ namespace MetaMathlibExt
 exponent of `n` is at most `M`. -/
 private lemma factor_bound_aux (n M p : ℕ) (hM : 0 < M) (hnM : n ∣ M)
     (hp : p.Prime) : n.factorization p ≤ M := by
-  have h1 : p ^ n.factorization p ∣ M := (Nat.ordProj_dvd n p).trans hnM
-  have h2 : p ^ n.factorization p ≤ M := Nat.le_of_dvd hM h1
-  have h3 : 2 ^ n.factorization p ≤ p ^ n.factorization p :=
-    Nat.pow_le_pow_left hp.two_le _
-  have h4 : n.factorization p < 2 ^ n.factorization p := Nat.lt_two_pow_self
-  omega
+  have hpow : M ≤ p ^ M := (Nat.lt_pow_self hp.one_lt).le
+  exact Nat.factorization_le_of_le_pow ((Nat.le_of_dvd hM hnM).trans hpow)
 
 /-- Dividing out the full `b ^ K`-gcd kills every prime factor of `b`,
 provided `K` exceeds all relevant valuations. -/
@@ -69,6 +65,13 @@ private lemma coprime_div_gcd_pow_aux (b K n : ℕ) (hn : 0 < n)
       le_trans hbound hKm
     rw [e1, e2, inf_eq_left.mpr hle, Nat.sub_self]
   omega
+
+/-- For `0 < M`, `b ≠ 0` and `n ∣ M`, dividing `n` by its gcd with `b ^ M` leaves a
+number coprime to `b`. -/
+private lemma coprime_div_gcd_pow_of_dvd (b M n : ℕ) (hM : 0 < M) (hb : b ≠ 0)
+    (hnM : n ∣ M) : (n / n.gcd (b ^ M)).Coprime b :=
+  coprime_div_gcd_pow_aux b M n (Nat.pos_of_dvd_of_pos hnM hM) hb
+    (fun p hp _ => factor_bound_aux n M p hM hnM hp)
 
 /-- A geometric sum with ratio `≡ 1` is `≡` its length. -/
 private lemma geomSum_modEq_aux (B T N : ℕ) (hB : B ≡ 1 [MOD T]) :
@@ -219,12 +222,9 @@ theorem exists_positive_crt_solution_nonzero_digit_product_one
   have hTpos : 0 < T :=
     Nat.div_pos (Nat.le_of_dvd hMpos hDdvdM) hDpos
   have hTne : T ≠ 0 := ne_of_gt hTpos
-  have hcopT : T.Coprime b :=
-    coprime_div_gcd_pow_aux b M M hMpos hbne
-      (fun p hp _ => factor_bound_aux M M p hMpos dvd_rfl hp)
-  have hcopt : ∀ v, ((m v / (m v).gcd (b ^ M))).Coprime b :=
-    fun v => coprime_div_gcd_pow_aux b M (m v) (hmpos v) hbne
-      (fun p hp _ => factor_bound_aux (m v) M p hMpos (hmM v) hp)
+  have hcopT : T.Coprime b := coprime_div_gcd_pow_of_dvd b M M hMpos hbne dvd_rfl
+  have hcopt : ∀ v, (m v / (m v).gcd (b ^ M)).Coprime (b ^ M) :=
+    fun v => (coprime_div_gcd_pow_of_dvd b M (m v) hMpos hbne (hmM v)).pow_right M
   have hφpos : 0 < T.totient := Nat.totient_pos.mpr hTpos
   obtain ⟨e, he⟩ := Nat.exists_eq_succ_of_ne_zero (ne_of_gt hφpos)
   have he1 : T.totient = e + 1 := by omega
@@ -279,13 +279,8 @@ theorem exists_positive_crt_solution_nonzero_digit_product_one
     have hdvdp : (m v).gcd (b ^ M) ∣ b ^ M := Nat.gcd_dvd_right _ _
     have hmt : (m v).gcd (b ^ M) * (m v / (m v).gcd (b ^ M)) = m v :=
       Nat.mul_div_cancel' hdvdm
-    have hcopdt : ((m v).gcd (b ^ M)).Coprime
-        (m v / (m v).gcd (b ^ M)) := by
-      have h1 : (m v / (m v).gcd (b ^ M)).Coprime (b ^ M) :=
-        (hcopt v).pow_right M
-      have h3 : (m v / (m v).gcd (b ^ M)).Coprime ((m v).gcd (b ^ M)) :=
-        h1.coprime_dvd_right hdvdp
-      exact h3.symm
+    have hcopdt : ((m v).gcd (b ^ M)).Coprime (m v / (m v).gcd (b ^ M)) :=
+      ((hcopt v).coprime_dvd_right hdvdp).symm
     have hdvd : ((((m v).gcd (b ^ M)) : ℕ) : ℤ) ∣
         x - ((b ^ M * ∑ j ∈ Finset.range N, B ^ j : ℕ) : ℤ) := by
       by_cases hgc : (m v).gcd b = 1
@@ -316,10 +311,8 @@ theorem exists_positive_crt_solution_nonzero_digit_product_one
       have htm2 : m v / (m v).gcd (b ^ M) ∣ m v :=
         ⟨(m v).gcd (b ^ M), hmt.symm.trans (mul_comm _ _)⟩
       have htm : m v / (m v).gcd (b ^ M) ∣ M := htm2.trans (hmM v)
-      have hcopTD : (m v / (m v).gcd (b ^ M)).Coprime (M.gcd (b ^ M)) := by
-        have h1 : (m v / (m v).gcd (b ^ M)).Coprime (b ^ M) :=
-          (hcopt v).pow_right M
-        exact h1.coprime_dvd_right hDdvdP
+      have hcopTD : (m v / (m v).gcd (b ^ M)).Coprime (M.gcd (b ^ M)) :=
+        (hcopt v).coprime_dvd_right hDdvdP
       have htmT : m v / (m v).gcd (b ^ M) ∣ M.gcd (b ^ M) * T := by
         rw [hDT]
         exact htm
