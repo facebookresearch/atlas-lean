@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/Fourier/TorusSobolev/Fourier.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "99cc20b2c18a314fff134fc50ba64c036685a34daeb4ae30ba2bc9c5131350ac", "rationale": "ATLAS-side rename in #3965: anonymous instances get explicit `_mathlibExt` names so their exported names stay stable when ATLAS is imported under a consumer module prefix. Record the ATLAS-side changes already merged in 3ed48c4d1c9bc2863f713d46f5f4638eb5d8c58d (Merge pull request #267 from Deicyde/audit/docstrings-analysis-functional); the previous published hash predates those changes. Also: proof refactor — share the lowest-shell witness energy computation (quality pass); no statement or docstring changes.", "upstream_sha256": "52a946c56e47728a06d258db815f83d7a180483c296f2b5cca9b7e508eb3c860"}
+  ]
+}
