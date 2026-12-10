@@ -55,8 +55,9 @@ list-decoding bound for $C$: neither the Hamming radius nor the maximum list siz
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.18, p. 157 (finite counting form, ordinary
-lists). -/
+version of August 26, 2025, §7.6, Exercise 7.18, p. 157. The exercise asks for an asymptotic
+rate bound at relative weight $\lambda$ and relative decoding radius $\rho$ satisfying
+$\rho<\lambda\le 1-1/q$. It does not state the finite bound above for ordinary lists. -/
 public theorem exists_constantWeight_slice (C : Finset (Fin n → A)) (w : ℕ) :
     ∃ s : Fin n → A,
       let D := (C.image (fun c ↦ c + s)).filter (fun u ↦ hammingNorm u = w)
@@ -93,8 +94,9 @@ list-decoding guarantee for $C$ holds for $D$ with the same parameters.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.18, p. 157 (ordinary lists, with an explicit
-finite-length penalty at integral weights). -/
+version of August 26, 2025, §7.6, Exercise 7.18, p. 157. The exercise asks for an asymptotic
+rate bound at relative weight $\lambda$ and relative decoding radius $\rho$ satisfying
+$\rho<\lambda\le 1-1/q$. It does not state the finite bound above for ordinary lists. -/
 public theorem exists_constantWeight_slice_rate (C : Finset (Fin n → A)) (hC : C.Nonempty)
     (hq : 2 ≤ Fintype.card A) (hn : 0 < n) {w : ℕ} (hw : w ≤ n) :
     let q := Fintype.card A
