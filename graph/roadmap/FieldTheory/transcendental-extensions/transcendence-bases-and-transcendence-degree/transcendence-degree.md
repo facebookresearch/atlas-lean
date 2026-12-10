@@ -1,8 +1,6 @@
 # Transcendence degree
 
-Let $K/k$ be a field extension. The *transcendence degree* of $K$ over $k$, written $\operatorname{trdeg}_k(K)$, is
-the cardinality of a transcendence basis of $K$ over $k$. It does not depend on the basis chosen, since transcendence
-bases of $K$ over $k$ exist and any two have the same cardinality.
+For a field extension $K/k$, choose a transcendence basis indexed by $I$. Its index cardinal $|I|$ is called the *transcendence degree*, denoted $\operatorname{trdeg}_k(K)$.
 
 ## Depends on
 

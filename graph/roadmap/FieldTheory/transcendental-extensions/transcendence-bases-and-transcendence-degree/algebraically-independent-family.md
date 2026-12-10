@@ -6,6 +6,10 @@ for each $i \in I$. The family is *algebraically independent over $k$* when the 
 $k[X_i ; i \in I] \to K$ sending each $X_i$ to $x_i$ is injective, and *algebraically dependent over $k$* when it is
 not.
 
+## Depends on
+
+- [Field](../../../Algebra/rings-and-fields/field.md)
+
 ## Remarks
 
 - Milne first gives the definition for finitely many elements $\alpha_1, \dots, \alpha_n$ of a field $\Omega$
