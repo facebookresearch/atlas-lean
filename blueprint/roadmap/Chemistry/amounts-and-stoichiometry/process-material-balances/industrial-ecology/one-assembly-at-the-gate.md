@@ -10,7 +10,7 @@ This is a cradle-to-gate model only if the chosen supplier and assembly accounts
 
 ## Derive the scale before adding the exchanges
 
-Write $a$ and $b$ for supplier and assembly batches. Delivering one assembly gives $yb=1$. Net component delivery is zero, so $qa-kb=0$. Thus $b=1/y$, $a=k/(qy)$ and the [direct inventory](direct-process-inventory.md) is $au+bv$. In the component row the positive output $qa$ cancels the input $-kb$; the supplier's withdrawals and emissions do **not** cancel. Fractional batches describe an average in this proportional model, not a schedule for a discrete factory. At $k=0$ there is no supplier contribution; at $y=0$ no activity can meet the demand.
+Write $a$ and $b$ for supplier and assembly batches. Delivering one assembly gives $yb=1$. Net component delivery is zero, so $qa-kb=0$. Thus $b=1/y$, $a=k/(qy)$ and the direct inventory, the elementary exchanges $g=Bx$ of the activity vector $x$ ([Direct exchanges and the activity vector](direct-process-inventory.md), item 2), is $au+bv$. In the component row the positive output $qa$ cancels the input $-kb$; the supplier's withdrawals and emissions do **not** cancel. Fractional batches describe an average in this proportional model, not a schedule for a discrete factory. At $k=0$ there is no supplier contribution; at $y=0$ no activity can meet the demand.
 
 ## An illustrative ledger
 
