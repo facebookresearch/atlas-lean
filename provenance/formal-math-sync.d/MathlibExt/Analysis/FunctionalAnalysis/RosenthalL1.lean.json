@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Analysis/FunctionalAnalysis/RosenthalL1.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76f4183a0f2e4e2b1fb483cb98d013676b0aeeedb15af56f93bac02fa05a3a45", "rationale": "Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proof refactor — factor out sum-of-abs bound in Rosenthal quadrant lemma (quality pass); no statement or docstring changes.", "upstream_sha256": "423bb45107fda74ea4ef40436b1872140a79abd503fa3223ca10b0a358c6d9d7"}
+  ]
+}
