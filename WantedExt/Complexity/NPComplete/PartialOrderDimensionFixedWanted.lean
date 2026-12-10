@@ -22,9 +22,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PartialOrderDimensionWanted
+public import CSLibExt.Complexity.NPComplete.PartialOrderDimensionFixedDefs
 
 @[expose] public section
 
@@ -53,32 +51,21 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance (an adjacency matrix `M`): the parent instance `(M, K)` is
-well formed (`M` is `n × n`, the digraph is acyclic and transitive, and `0 < K ≤ n²`). -/
-def WellFormed (K : ℕ) (M : List (List Bool)) : Prop :=
-  PartialOrderDimension.WellFormed (M, K)
-
-open Classical in
-/-- PARTIAL ORDER DIMENSION with the bound fixed to `K`, as a decision problem over
-bitstrings. -/
-noncomputable def partialOrderDimensionFixedDec (K : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := List (List Bool)) x with
-  | some M => decide (WellFormed K M ∧
-      PartialOrderDimension.PartialOrderDimensionFeasible (M, K))
-  | none => false
-
 /-- **PARTIAL ORDER DIMENSION (fixed K >= 3) belongs to NP.** For every fixed `K ≥ 3`, the question
 is whether a partial order has dimension at most `K`. A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem_wanted partialOrderDimensionFixed_mem_NP (K : ℕ) (_hK : 3 ≤ K) :
     partialOrderDimensionFixedDec K ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to PARTIAL ORDER DIMENSION (fixed K >= 3).** For every fixed `K ≥ 3`, the question
-is whether a partial order has dimension at most `K`. The reduction is polynomial-time and
-preserves the decision on every bit string.
+/-- **SAT reduces to PARTIAL ORDER DIMENSION (fixed $K \ge 3$).** For every fixed integer $K \ge 3$,
+an instance is the order matrix of a partial order on $n$ elements with $K \le n^2$, and the
+question is whether the order has dimension at most $K$; a bit string that does not encode such an
+instance, for example an order with $n^2 < K$, is a no-instance. The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [OPEN7]; Yannakakis (1982). -/
+For the underlying NP-hardness result: Yannakakis (1982), by a reduction from 3-colourability, as
+recorded by Felsner, Mustaţă and Pergel (2017), §1; Garey and Johnson (1979), [OPEN7], for the
+question. -/
 public theorem_wanted satDec_polyManyOneRed_partialOrderDimensionFixed (K : ℕ) (_hK : 3 ≤ K) :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec (partialOrderDimensionFixedDec K)

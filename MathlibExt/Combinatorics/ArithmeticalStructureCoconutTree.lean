@@ -262,15 +262,22 @@ private theorem levelSum_lt_succ {p s : ℕ} {d r : Fin p ⊕ Fin s → ℕ}
     change levelSum r (k + 1) < levelSum r (k + 2)
     omega
 
+/-- For a smooth arithmetical structure $(d, r)$ on $CT(n + 1, s)$ with central vertex $v_{n+1}$
+and leaves $\ell_1, \dots, \ell_s$, we have $d(v_{n+1}) r(v_{n+1}) = q + \sum_j r(\ell_j)$ for some
+$q < r(v_{n+1})$. -/
+private theorem center_equation {n s : ℕ} {d r : Fin (n + 1) ⊕ Fin s → ℕ}
+    (h : IsSmoothCoconut (n + 1) s d r) :
+    ∃ q < r (.inl (Fin.last n)),
+      d (.inl (Fin.last n)) * r (.inl (Fin.last n)) = q + ∑ j, r (.inr j) := by
+  have hc : levelSum r (n + 1) = r (.inl (Fin.last n)) := levelSum_path r (Fin.last n)
+  refine ⟨levelSum r n, hc ▸ levelSum_lt_succ h.1 h.2.1 n (Nat.lt_succ_self n), ?_⟩
+  simpa only [Fin.val_last, hc, levelSum_leaves] using path_equation h.1 (Fin.last n)
+
 -- The centre's equation forces a positive leaf sum, even for a one-vertex path.
 private theorem leafSum_pos {n s : ℕ} {d r : Fin (n + 1) ⊕ Fin s → ℕ}
     (h : IsSmoothCoconut (n + 1) s d r) : 0 < ∑ j, r (.inr j) := by
-  have heq := path_equation h.1 (Fin.last n)
-  have hbound := Nat.mul_le_mul_right (levelSum r (n + 1)) (h.1.1 (.inl (Fin.last n)))
-  simp only [Fin.val_last] at heq
-  rw [← levelSum_leaves r]
-  change 0 < levelSum r (n + 2)
-  have hlt := levelSum_lt_succ h.1 h.2.1 n (Nat.lt_succ_self n)
+  obtain ⟨q, hq, heq⟩ := center_equation h
+  have hbound := Nat.mul_le_mul_right (r (.inl (Fin.last n))) (h.1.1 (.inl (Fin.last n)))
   omega
 
 private theorem sum_neighbors_leaf {p s : ℕ} (r : Fin p ⊕ Fin s → ℕ) (hp : 0 < p) (j : Fin s) :
@@ -436,12 +443,7 @@ public theorem IsSmoothCoconut.one_lt_center_iff {p s : ℕ} (hp : 0 < p)
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hp)
   let c : Fin (n + 1) ⊕ Fin s := .inl (Fin.last n)
   change 1 < d c ↔ r c < ∑ j, r (.inr j)
-  have hc : levelSum r (n + 1) = r c := levelSum_path r (Fin.last n)
-  have hprev := levelSum_lt_succ h.1 h.2.1 n (Nat.lt_succ_self n)
-  rw [hc] at hprev
-  have heq := path_equation h.1 (Fin.last n)
-  simp only [Fin.val_last, hc, levelSum_leaves] at heq
-  change d c * r c = _ at heq
+  obtain ⟨q, hprev, heq⟩ : ∃ q < r c, d c * r c = q + ∑ j, r (.inr j) := center_equation h
   constructor
   · intro hd
     have hmul := Nat.mul_le_mul_right (r c) (show 2 ≤ d c from hd)
@@ -472,12 +474,7 @@ public theorem IsSmoothCoconut.center_le_one_of_two {p : ℕ} (hp : 0 < p)
     have h₀ := hleaf 0
     have h₁ := hleaf 1
     omega
-  have hc : levelSum r (n + 1) = r c := levelSum_path r (Fin.last n)
-  have hprev := levelSum_lt_succ h.1 h.2.1 n (Nat.lt_succ_self n)
-  rw [hc] at hprev
-  have heq := path_equation h.1 (Fin.last n)
-  simp only [Fin.val_last, hc, levelSum_leaves] at heq
-  change d c * r c = _ at heq
+  obtain ⟨q, hprev, heq⟩ : ∃ q < r c, d c * r c = q + ∑ j, r (.inr j) := center_equation h
   have hmul : d c * r c < 2 * r c := by omega
   exact Nat.le_of_lt_succ ((Nat.mul_lt_mul_right (h.1.2.1 c)).mp hmul)
 

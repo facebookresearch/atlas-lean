@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/WythoffPassPPositionEquivalence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b45e2c82b92cf82aa4e047711181a591d9e6f38d78bb87fcb0e9a2aa05c4498a", "rationale": "Move the existing Wythoff pass versus one-stone equivalence statement and docstring from WantedExt/Combinatorics/WythoffPassWanted.lean unchanged, and prove it by certifying the corner and matching zero-valued followers."}
-  ]
-}

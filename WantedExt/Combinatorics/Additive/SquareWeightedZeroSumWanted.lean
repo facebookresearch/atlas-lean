@@ -30,6 +30,14 @@ public import MathlibExt.NumberTheory.UnitSquareThreeSumset
 public import MathlibExt.Combinatorics.Additive.SquareWeightedOddTwoValuation
 public import MathlibExt.Combinatorics.Additive.SquareWeightedFourTermPattern
 public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddTwoPower
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetConstantsEvenSquare
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetConstantsNonsquareEvenTwoValuation
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetOddSquareLeNine
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetOddSquareLargePrime
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetLargePrimePowerLeFive
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetFivePowerLeSeven
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetSquareDivisibleFiveFourth
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetSquareOddSquarefree
 
 namespace MetaMathlibExt
 
@@ -83,24 +91,6 @@ public theorem zeroSingleton_hasWeightedZeroSum (n : ℕ) (hn : 2 ≤ n) :
   · simp
 
 
-/-- **Square-weighted constants of even squares.** Let $n \ge 2$ be an even perfect square and let
-$S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$. Then the $S(n)$-weighted Davenport
-constant of $\mathbb{Z}_n$, with weights the representatives in $\{0, \dots, n - 1\}$ of the
-elements of $S(n)$, equals $4$. Moreover, some positive length $k$ forces every sequence of
-length $k$ in $\mathbb{Z}_n$ to have a non-empty consecutive $S(n)$-weighted zero-sum
-subsequence, and the least such length, the consecutive constant $C_{S(n)}$, equals $4$.
-
-Since the infimum of the empty set of natural numbers is $0$, the existence clause makes the
-equality $C_{S(n)} = 4$ nonvacuous.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 16. -/
-public theorem_wanted squareSet_constants_evenSquare (n : ℕ) (hn : 2 ≤ n)
-    (heven : Even n) (hsquare : IsSquare n) :
-    (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
-      weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 4 ∧
-      weightedConsecutiveConstant n (squareSet n) = 4
-
 /-- **Square-weighted Davenport constant for an even 2-adic valuation of at least two.** Let
 $n \ge 2$ be a natural number whose exponent $v_2(n)$ of $2$ is even and at least $2$. Write
 $S(n)$ for the set of nonzero squares in $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$ and
@@ -113,104 +103,6 @@ public theorem_wanted weightedDavenport_squareSet_even_twoValuation_lowerBound (
     (hn : 2 ≤ n) (hvalEven : Even (n.factorization 2))
     (hval : 2 ≤ n.factorization 2) :
     3 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
-
-/-- **Square-weighted constants of nonsquares with even $2$-adic valuation.** Let $n \ge 2$ be a
-natural number that is not a perfect square and whose $2$-adic valuation $v_2(n)$ is even
-(possibly zero), and let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$. Then the
-$S(n)$-weighted Davenport constant of $\mathbb{Z}_n$, with weights the representatives in
-$\{0, \dots, n - 1\}$ of the elements of $S(n)$, equals $3$. Moreover, some positive length $k$
-forces every sequence of length $k$ in $\mathbb{Z}_n$ to have a non-empty consecutive
-$S(n)$-weighted zero-sum subsequence, and the least such length, the consecutive constant
-$C_{S(n)}$, equals $3$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 22. -/
-public theorem_wanted squareSet_constants_nonsquare_even_twoValuation (n : ℕ)
-    (hn : 2 ≤ n) (hnotSquare : ¬IsSquare n)
-    (hvalEven : Even (n.factorization 2)) :
-    (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
-      weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 3 ∧
-      weightedConsecutiveConstant n (squareSet n) = 3
-
-/-- **Consecutive square-weighted constant of an odd square is at most nine.** For every odd
-natural number $n \ge 2$ that is a perfect square, the consecutive $S(n)$-weighted zero-sum
-constant satisfies $C_{S(n)} \le 9$, where $S(n)$ is the set of nonzero squares of
-$\mathbb{Z}/n\mathbb{Z}$.
-
-The hypothesis $n \ge 2$ is the paper's standing convention.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 31. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_oddSquare_le_nine (n : ℕ)
-    (hn : 2 ≤ n) (hnOdd : Odd n) (hsquare : IsSquare n) :
-    weightedConsecutiveConstant n (squareSet n) ≤ 9
-
-/-- **Square-weighted consecutive constant of $p^r$ for prime $p \ge 7$ and even $r \ge 4$ is at
-most five.** Let $p \ge 7$ be a prime and $r \ge 4$ an even natural number. Write $S(p^r)$ for the
-set of nonzero squares in $\mathbb{Z}_{p^r} = \mathbb{Z}/p^r\mathbb{Z}$ and $C_{S(p^r)}$ for the
-$S(p^r)$-weighted consecutive constant of $\mathbb{Z}_{p^r}$. Then $C_{S(p^r)} \le 5$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 34. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_largePrimePower_le_five
-    (p r : ℕ) (hp : p.Prime) (hpSeven : 7 ≤ p) (hrEven : Even r)
-    (hrFour : 4 ≤ r) :
-    weightedConsecutiveConstant (p ^ r) (squareSet (p ^ r)) ≤ 5
-
-/-- **Square-weighted consecutive constant five for odd squares with a large prime fourth power.**
-Let $n \ge 2$ be an odd perfect square and let $p \ge 7$ be a prime with $p^4 \mid n$. Write $S(n)$
-for the set of nonzero squares in $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. Then some positive length
-$k$ has the property that every sequence of $k$ elements of $\mathbb{Z}_n$ has a nonempty block of
-consecutive terms with an $S(n)$-weighted sum equal to zero, and the least such length, the
-$S(n)$-weighted consecutive constant $C_{S(n)}$ of $\mathbb{Z}_n$, equals $5$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 35. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_oddSquare_largePrime (n p : ℕ)
-    (hn : 2 ≤ n) (hnOdd : Odd n) (hnSquare : IsSquare n)
-    (hp : p.Prime) (hpSeven : 7 ≤ p) (hdiv : p ^ 4 ∣ n) :
-    (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
-      weightedConsecutiveConstant n (squareSet n) = 5
-
-/-- **Square-weighted consecutive constant of $5^r$ for even $r \ge 4$ is at most seven.** Let
-$r \ge 4$ be an even natural number. Write $S(5^r)$ for the set of nonzero squares in
-$\mathbb{Z}_{5^r} = \mathbb{Z}/5^r\mathbb{Z}$ and $C_{S(5^r)}$ for the $S(5^r)$-weighted consecutive
-constant of $\mathbb{Z}_{5^r}$. Then $C_{S(5^r)} \le 7$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 37. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_fivePower_le_seven (r : ℕ)
-    (hrEven : Even r) (hrFour : 4 ≤ r) :
-    weightedConsecutiveConstant (5 ^ r) (squareSet (5 ^ r)) ≤ 7
-
-/-- **Square-weighted consecutive constant of squares divisible by 625 is at most seven.** Let
-$n \ge 2$ be a perfect square with $5^4 \mid n$. Write $S(n)$ for the set of nonzero squares in
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$ and $C_{S(n)}$ for the $S(n)$-weighted consecutive constant
-of $\mathbb{Z}_n$. Then $C_{S(n)} \le 7$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 38. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_square_divisible_fiveFourth
-    (n : ℕ) (hn : 2 ≤ n) (hnSquare : IsSquare n) (hdiv : 5 ^ 4 ∣ n) :
-    weightedConsecutiveConstant n (squareSet n) ≤ 7
-
-/-- **Consecutive square-weighted constant of the square of an odd squarefree number.** Let $m$
-be an odd squarefree natural number and let $n = m^2$ with $n \ge 2$. Write $S(n)$ for the set
-of nonzero squares of $\mathbb{Z}/n\mathbb{Z}$. Then there is a positive length $k$ such that
-every sequence $x_1, \dots, x_k$ in $\mathbb{Z}/n\mathbb{Z}$ has a nonempty block of
-consecutive terms $x_i, \dots, x_j$ and weights $a_i, \dots, a_j \in S(n)$ with
-$a_i x_i + \dots + a_j x_j = 0$, and the consecutive $S(n)$-weighted zero-sum constant
-$C_{S(n)}$, the least such $k$, equals $9$.
-
-The hypothesis $n \ge 2$ is the paper's standing convention.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 39. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_square_oddSquarefree
-    (n m : ℕ) (hn : 2 ≤ n) (hnm : n = m ^ 2) (hmOdd : Odd m)
-    (hmSquarefree : Squarefree m) :
-    (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
-      weightedConsecutiveConstant n (squareSet n) = 9
 
 end
 

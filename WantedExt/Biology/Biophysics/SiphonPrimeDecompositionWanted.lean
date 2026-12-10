@@ -23,7 +23,9 @@ Theorem 3.1 states: the minimal siphons of `G` are the inclusion-minimal sets
 strongly connected, `I_G` can be replaced by `J_G`; and if `G` is strongly connected, by `M_G`.
 The source proves the second clause from the first: when each connected component is strongly
 connected, `I_G` and `J_G` have the same radical, hence the same minimal primes. That clause is
-therefore not stated here as a separate wanted declaration.
+therefore not stated here as a separate wanted declaration. `isMinimalSiphon_iff_idealI` is now
+proved in `Domains.Biology.Biophysics.SiphonPrimeDecompositionIsMinimalSiphonIffIdealI`, and
+`idealI` is defined there.
 
 The ideals are read in `R = ℚ[c_1, …, c_s] / ⟨c_1 ⋯ c_s⟩`, the ring the source fixes for the whole
 of Section 3 ("All our ideals will live in this ring"; its Example 1.3 decomposes
@@ -48,6 +50,7 @@ public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.RingTheory.Ideal.MinimalPrime.Basic
 public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Domains.Biology.Biophysics.SiphonPrimeDecompositionIsMinimalSiphonIffIdealI
 
 @[expose] public section
 
@@ -57,22 +60,8 @@ open MathlibExt.Biology.Dynamics.ComplexBalanced MvPolynomial
 
 variable {S ρ : Type*} [Fintype S] [DecidableEq S]
 
-/-- `I_G = ⟨c^{src r} (c^{prod r} - c^{src r})⟩`. -/
-noncomputable def idealI (N : ReactionNetwork S ρ) : Ideal (MvPolynomial S ℚ) :=
-  Ideal.span (Set.range fun r => mono (N.src r) * (mono (N.prod r) - mono (N.src r)))
-
 /-- `J_G = ⟨c^{prod r} - c^{src r}⟩`. -/
 noncomputable def idealJ (N : ReactionNetwork S ρ) : Ideal (MvPolynomial S ℚ) :=
   Ideal.span (Set.range fun r => mono (N.prod r) - mono (N.src r))
-
-/-- **Minimal siphons from the binomial ideal `I_G`** (Shiu and Sturmfels 2010, Theorem 3.1, first
-clause): for a network on finitely many species, each of which occurs in some complex, a finite set
-`Z` of species is a minimal siphon iff it is inclusion-minimal among the sets `{i : c_i ∈ P}` for
-`P` a minimal prime of `I_G + ⟨c_1 ⋯ c_s⟩`.
-
-Source: Shiu and Sturmfels (2010), Theorem 3.1. -/
-public theorem_wanted isMinimalSiphon_iff_idealI (N : ReactionNetwork S ρ)
-    (hocc : AllSpeciesOccur N) (Z : Finset S) :
-    IsMinimalSiphon N Z ↔ IsMinimalVarSet (idealI N) Z
 
 end WantedExt.Biology.Biophysics.SiphonPrimeDecompositionWanted

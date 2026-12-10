@@ -25,7 +25,8 @@ open scoped Manifold ContDiff
 
 namespace MathlibExt.Geometry.InscribedRegularOctahedronWanted
 
-/-! Source record `OWR-3385-015`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-3385-015`), CC BY 4.0. -/
 
 /-- The unit two-sphere in three-dimensional space, as a manifold
 (the subtype `Metric.sphere` in `EuclideanSpace ℝ (Fin 3)`). -/

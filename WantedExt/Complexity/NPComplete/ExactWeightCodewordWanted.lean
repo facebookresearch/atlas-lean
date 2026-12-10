@@ -23,9 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DecodingOfLinearCodesWanted
+public import CSLibExt.Complexity.NPComplete.ExactWeightCodewordDefs
 
 @[expose] public section
 
@@ -56,26 +54,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed DECODING OF LINEAR CODES instance (every
-row of `A` has length `m = |y|`, and `0 < K`) whose vector `y` is all zero. -/
-def WellFormed (i : DecodingOfLinearCodes.DecodingOfLinearCodesInstance) : Prop :=
-  DecodingOfLinearCodes.WellFormed i ∧ ∀ b ∈ i.2.1, b = false
-
-/-- Some `x ∈ (ZMod 2)ⁿ` with exactly `K` nonzero entries satisfies `x ᵥ* A = y`. -/
-def ExactWeightCodewordFeasible (i : DecodingOfLinearCodes.DecodingOfLinearCodesInstance) :
-    Prop :=
-  ∃ x : Fin i.1.length → ZMod 2, hammingNorm x = i.2.2 ∧
-    x ᵥ* DecodingOfLinearCodes.coeffMatrix i = DecodingOfLinearCodes.target i
-
-open Classical in
-/-- EXACT-WEIGHT CODEWORD as a decision problem over bitstrings. -/
-noncomputable def exactWeightCodewordDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DecodingOfLinearCodes.DecodingOfLinearCodesInstance) x with
-  | some i => decide (WellFormed i ∧ ExactWeightCodewordFeasible i)
-  | none => false
 
 /-- **EXACT-WEIGHT CODEWORD belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/

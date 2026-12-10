@@ -243,11 +243,11 @@ private lemma eventually_prime_le_of_shift {k B D : ℕ} {δ ε : ℝ} (hB : 0 <
       · positivity
 
 /--
-**Solution of Erdős Problem 369, location variant.** For every real $\varepsilon > 0$ and every
-natural number $k \ge 2$ there is a natural number $N$ such that for every natural number
-$n \ge N$ there is a natural number $a$ with $\lfloor n/2 \rfloor \le a + 1$ and $a + k \le n$
-for which every prime factor $p$ of each of the $k$ consecutive integers $a + 1, \dots, a + k$
-satisfies $p \le n^\varepsilon$.
+**Erdős Problem 369, location variant, as a statement.** For every real $\varepsilon > 0$ and every
+natural number $k \ge 2$ there is a natural number $N$ such that for every natural number $n \ge N$
+there is a natural number $a$ with $\lfloor n/2 \rfloor \le a + 1$ and $a + k \le n$ for which every
+prime factor $p$ of each of the $k$ consecutive integers $a + 1, \dots, a + k$ satisfies
+$p \le n^\varepsilon$.
 
 Source: Balog-Wooley 1998; Bober-Fretwell-Martin-Wooley 2020.
 
