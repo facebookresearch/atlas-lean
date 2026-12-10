@@ -26,11 +26,13 @@ namespace Cslib.CodingTheory
 
 open Finset
 
-/-- **Improved expander-code distance.** Suppose each left vertex has degree $c>0$ and every
-nonempty left set $T$ of at most $k$ vertices satisfies $|N(T)|\ge c(1-\varepsilon)|T|$,
-where $\varepsilon<1/2$. The binary parity-check code has minimum distance at least
-$\lceil 2(1-\varepsilon)k\rceil$. The cutoff $k$ is an integer (in relative notation,
-$k=\gamma |L|$); the distance bound includes equality and allows the zero code.
+/-- **Improved expander-code distance.** Let $G$ be a finite simple graph with disjoint vertex
+sets $L$ and $R$, with every edge joining $L$ to $R$. Each vertex of $L$ has degree $c>0$.
+For $T\subseteq L$, let $N_R(T)$ be the set of vertices of $R$ adjacent to a vertex of $T$.
+Let $k$ be a nonnegative integer and let $\varepsilon<1/2$ be real. Suppose every nonempty
+$T\subseteq L$ of size at most $k$ satisfies $|N_R(T)|\ge c(1-\varepsilon)|T|$.
+Then the binary code on $L$ with an even-parity check at each vertex of $R$ has minimum
+distance at least $\lceil 2(1-\varepsilon)k\rceil$, with infinite distance for the zero code.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
