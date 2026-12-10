@@ -9,5 +9,5 @@ Let $R$ be a commutative Noetherian ring with identity and $I$ an ideal. Let $f:
 ## Sources
 
 - The Stacks Project, [Commutative Algebra, Lemma 10.97.1 (Tag 00MA)](https://stacks.math.columbia.edu/tag/00MA), revision 58aa52616ac4dd2abbe09658e4f090f126371076, part (1), with both modules stated to be finite. Only the target has an explicit finite-generation hypothesis in the declaration.
-- A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, Theorem (22.17), p. 134, for exactness on finite modules over a Noetherian ring.
+- A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, Theorem (22.17), p. 134, for preservation of injections between finitely generated modules over a Noetherian ring.
 - Mathlib: [AdicCompletion.map_injective](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/AdicCompletion/Exactness.lean#L90 "AdicCompletion.map_injective").

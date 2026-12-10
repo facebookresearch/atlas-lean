@@ -30,6 +30,8 @@ Let $i:A\to B$ send the class of $1$ in the $n$th summand to the class of $p^{n-
 
 The construction uses the indexed direct sum of modules (Altman–Kleiman, (4.15)). The proof compares its intrinsic completion with the completion for the filtration induced from the ambient group, using the infinite product calculation in the solution to (22.19)(1)–(3), p. 235.
 
+The last step also needs left exactness of inverse limits to identify the kernel with the image of the induced-filtration completion (Altman–Kleiman, (22.7.1), p. 132), and the distinction between the countable direct sum and the uncountable product in the solution to (22.19)(3), p. 235.
+
 ## Sources
 
 - A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, Exercise (22.19)(1)–(3), pp. 134–135, and solution p. 235, for the indicated groups, maps and failure of exactness.
