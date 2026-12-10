@@ -74,7 +74,8 @@ private theorem tripleRead_tprod {M : Type} [AddCommGroup M] [Module k M]
 
 private theorem tripleRead_triple (f₀ f₁ f₂ : A →ₗ[k] k) (a b c : A) :
     tripleRead f₀ f₁ f₂ (triple a b c) = f₀ a * f₁ b * f₂ c := by
-  simp only [triple, tripleRead_tprod, Fin.cons_zero, Fin.cons_succ]
+  simp only [triple, tripleRead_tprod, Fin.cons_zero]
+  rw [show (1 : Fin 2) = (0 : Fin 1).succ from rfl, Fin.cons_succ]
 
 private theorem rotate_pair (a b : A) :
     TensorPower.consCyclicOperator k A 1 (pair a b) = -(pair b a) := by
@@ -89,7 +90,7 @@ private theorem rotate_pair (a b : A) :
     (-1 : k) ^ 1 • (b ⊗ₜ[k] PiTensorProduct.tprod k
       (fun i : Fin 1 => v i.castSucc)) at h
   rw [hi] at h
-  simpa only [pow_one, neg_one_smul, pair] using h
+  simpa only [pow_one, neg_smul, one_smul, TensorProduct.neg_tmul, pair] using h
 
 private theorem rotate_triple (a b c : A) :
     TensorPower.consCyclicOperator k A 2 (triple a b c) = triple c a b := by
@@ -142,6 +143,13 @@ private theorem boundary_pair (a b : A) :
       triple 1 a b - triple 1 b a + triple a 1 b - triple b 1 a :=
   boundaryWith_pair 1 a b
 
+private theorem boundaryRead_pair (f₀ f₁ f₂ : A →ₗ[k] k) (a b : A) :
+    tripleRead f₀ f₁ f₂ ((NonUnital.connesBoundary k A 1).hom (pair a b)) =
+      f₀ 1 * f₁ a * f₂ b - f₀ 1 * f₁ b * f₂ a +
+        f₀ a * f₁ 1 * f₂ b - f₀ b * f₁ 1 * f₂ a := by
+  erw [boundary_pair]
+  simp only [map_add, map_sub, tripleRead_triple]
+
 -- The two inputs are non-units; their product order is visible.
 example : x ≠ 1 ∧ y ≠ 1 ∧ x ≠ y := by decide
 
@@ -169,21 +177,26 @@ example :
       ((NonUnital.connesBoundary k A 1).hom (pair x y)) = 1 ∧
     tripleRead (entry 1 0) (entry 0 0) (entry 0 1)
       ((NonUnital.connesBoundary k A 1).hom (pair x y)) = -1 := by
-  simp [boundary_pair, tripleRead_triple, entry, x, y, Matrix.one_apply]
+  simp only [boundaryRead_pair]
+  decide
 
 example : (NonUnital.connesBoundary k A 1).hom (pair x y) ≠ 0 := by
   intro h
   have hv := congrArg (tripleRead (entry 0 0) (entry 0 1) (entry 1 0)) h
   have : (1 : k) = 0 := by
-    simpa [boundary_pair, tripleRead_triple, entry, x, y, Matrix.one_apply] using hv
-  exact one_ne_zero this
+    erw [boundaryRead_pair] at hv
+    simp only [map_zero] at hv
+    convert hv using 1 <;> decide
+  exact (by decide : (1 : k) ≠ 0) this
 
 example : (NonUnital.connesBoundary k A 1).hom (pair x y) ≠
     triple 1 x y + triple 1 y x + triple x 1 y + triple y 1 x := by
   intro h
   have hv := congrArg (tripleRead (entry 0 0) (entry 1 0) (entry 0 1)) h
   have : (-1 : k) = 1 := by
-    simpa [boundary_pair, tripleRead_triple, entry, x, y, Matrix.one_apply] using hv
+    erw [boundaryRead_pair] at hv
+    simp only [map_add, tripleRead_triple] at hv
+    convert hv using 1 <;> decide
   exact (by decide : (-1 : k) ≠ 1) this
 
 -- The arbitrary-element operator and the actual homotopy use the same tested coordinates.
@@ -194,7 +207,8 @@ example : (NonUnital.connesBoundaryWith k A e00 1).hom (pair x y) =
 example : tripleRead (entry 0 0) (entry 0 1) (entry 1 0)
     (((NonUnital.connesBoundaryHomotopy k A).hom 1 2).hom (pair x y)) = 1 := by
   rw [NonUnital.connesBoundaryHomotopy_hom]
-  simp [boundary_pair, tripleRead_triple, entry, x, y, Matrix.one_apply]
+  erw [boundaryRead_pair]
+  decide
 
 -- Finite matrix freeness supplies the project's actual ground-projectivity input.
 private instance : Module.Projective k A := by infer_instance
@@ -205,7 +219,7 @@ private theorem augmentation_pair (a b : A) :
     ((resolution.π.f 0).hom (pair a b)).down = a * b := by
   rw [AdjacentBar.envelopingBarProjectiveResolution_π,
     AdjacentBar.envelopingBarAugmentationMap_f_zero]
-  rw [AdjacentBar.envelopingBarAugmentation_apply]
+  erw [AdjacentBar.envelopingBarAugmentation_apply]
   exact AdjacentBar.underlyingBarAugmentationLinear_tprod k A a (fun _ : Fin 1 => b)
 
 example : ((resolution.π.f 0).hom (pair x y)).down = e00 := by
@@ -269,6 +283,8 @@ example : tripleRead fstLinear fstLinear fstLinear
     (AdjacentBar.antisymmetricBarWord k C 1 (fun _ : Fin 1 => u)) = 1 := by
   rw [antisymmetric_one]
   simp [AdjacentBar.unitOuterWord, tripleRead_tprod, fstLinear, u]
+  change ((Fin.snoc (fun _ : Fin 1 => u) (1 : C)) (Fin.last 1)).1 = 1
+  simp only [Fin.snoc_last]
 
 example : outerRead (AdjacentBar.outerDifference k C u) = 1 ∧
     AdjacentBar.outerDifference k C u ≠ 0 := by
@@ -278,6 +294,6 @@ example : outerRead (AdjacentBar.outerDifference k C u) = 1 ∧
   intro h
   have hh := congrArg outerRead h
   rw [hv, map_zero] at hh
-  exact one_ne_zero hh
+  exact (by decide : (1 : k) ≠ 0) hh
 
 end MathlibExtTest.ConnesEnvelopingBar
