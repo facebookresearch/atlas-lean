@@ -6,11 +6,6 @@ $Y_1 \sqcup \dots \sqcup Y_n \to X$, which is finite étale, and the empty copro
 object, is the empty scheme. The functors from $\mathrm{F\acute{E}t}_X$ to schemes and to schemes
 over $X$ preserve these coproducts.
 
-## Depends on
-
-- [Finite Étale Over](../../../not-yet-classified/etale-fibre-frobenius/finite-etale-over.md), for
-  the category $\mathrm{F\acute{E}t}_X$
-
 ## Sources
 
 - The Stacks Project, <https://stacks.math.columbia.edu>, at commit
