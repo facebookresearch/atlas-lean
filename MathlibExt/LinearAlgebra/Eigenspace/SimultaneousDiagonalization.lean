@@ -22,9 +22,10 @@ import Mathlib.LinearAlgebra.Semisimple
 # Simultaneous diagonalization of commuting diagonalizable operators
 
 A family of diagonalizable operators on a finite-dimensional vector space has diagonal matrices
-with respect to one common basis if and only if its members commute pairwise. This is
-S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), 5.76 for two operators and
-Exercise 2 of Section 5E for an arbitrary family.
+with respect to one common basis if and only if its members commute pairwise. S. Axler,
+*Linear Algebra Done Right*, 4th ed., Springer (2024), proves this over $\mathbf{R}$ or
+$\mathbf{C}$: 5.76 for two operators and Exercise 2 of Section 5E for an arbitrary family. The
+statements here hold over any field.
 
 Here an operator $T$ on $V$ is diagonalizable when its matrix with respect to some basis
 $b_1, \dots, b_n$ of $V$ is diagonal, where $n = \dim V$ (Axler, 5.50).
@@ -166,8 +167,10 @@ diagonal. Then there is a single basis of $V$ with respect to which the matrix o
 diagonal if and only if $T_i T_j = T_j T_i$ for all $i, j \in I$.
 
 Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), Exercise 2 of
-Section 5E, p. 179, stated for a set of diagonalizable operators on $V$; the case of two operators
-is 5.76, p. 176.
+Section 5E, p. 179, stated for a set of diagonalizable operators on a finite-dimensional vector
+space over $\mathbf{R}$ or $\mathbf{C}$; the case of two operators is 5.76, p. 176, and
+diagonalizability is definition 5.50, p. 163. The statement over an arbitrary field is derived
+here.
 -/
 theorem exists_basis_forall_isDiag_toMatrix_iff_forall_commute {ι : Type*}
     (T : ι → Module.End K V)
@@ -185,7 +188,9 @@ $T$ be operators on $V$, each of which has a diagonal matrix with respect to som
 $b_1, \dots, b_n$ of $V$. Then there is one basis of $V$ with respect to which both $S$ and $T$
 have diagonal matrices if and only if $ST = TS$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), 5.76, p. 176.
+Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer (2024), 5.76, p. 176, for
+vector spaces over $\mathbf{R}$ or $\mathbf{C}$; diagonalizability is definition 5.50, p. 163.
+The statement over an arbitrary field is derived here.
 -/
 theorem exists_basis_isDiag_toMatrix_and_iff_commute (S T : Module.End K V)
     (hS : ∃ b : Module.Basis (Fin (Module.finrank K V)) K V,
