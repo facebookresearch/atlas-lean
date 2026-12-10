@@ -12,7 +12,7 @@ $$
 \mathbb I\to\mathbb A\quad\Longrightarrow\quad \mathcal Q\text{ accepts }\mathbb I\quad\Longrightarrow\quad \mathbb I\to\mathbb B.
 $$
 
-The first implication holds for each of the three relaxations: a $0/1$ solution works in both domains, with identical support. The second implication is the condition on the template. For $k\ge1$, write $\mathcal S_k^{\mathcal Q}$ for the family of finite promise templates satisfying both implications and $|A|\le k$. The bound is on the left domain only.
+The first implication holds for each of the three relaxations. The second implication is the condition on the template. For $k\ge1$, write $\mathcal S_k^{\mathcal Q}$ for the family of finite promise templates satisfying both implications and $|A|\le k$. The bound is on the left domain only.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ The first implication holds for each of the three relaxations: a $0/1$ solution 
 
 ## Sources
 
-- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, doi:10.1109/FOCS63196.2025.00070; arXiv:2504.04639v4, §2 after equation (1) and §3 before Theorem 3.1.
+- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” arXiv:2504.04639v4 (25 May 2026; listed among the accepted papers of FOCS 2025), §2 after equation (1) and §3 before Theorem 3.1.
