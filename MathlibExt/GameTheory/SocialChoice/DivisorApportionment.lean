@@ -22,10 +22,11 @@ import Mathlib.Tactic.Push
 
 A divisor method of apportionment scales nonnegative weights `v₁, …, v_ℓ` (votes, populations)
 by a common multiplier `μ > 0` and rounds each scaled weight `μ vⱼ` with a rounding rule. The
-rounding rule is given by a signpost sequence `s`: a value between `s(n)` and `s(n + 1)` is rounded
-to `n`, and the signposts themselves can be rounded either way. Gaffke and Pukelsheim describe the
-resulting apportionment set `A_v(h)` of seat vectors with `h` seats in all, the max–min inequality
-and the goal function whose minimizers among the feasible vectors are the apportionments.
+rounding rule is given by a signpost sequence `s`: For a positive input strictly between $s(n)$ and
+$s(n+1)$ the unique rounded value is $n$. At a positive signpost $s(n)$ the two values are $n-1$ and
+$n$; zero always rounds to zero, even when $s(1)=0$. Gaffke and Pukelsheim describe the resulting
+apportionment set `A_v(h)` of seat vectors with `h` seats in all, the max–min inequality and the
+goal function whose minimizers among the feasible vectors are the apportionments.
 
 ## Main definitions
 
