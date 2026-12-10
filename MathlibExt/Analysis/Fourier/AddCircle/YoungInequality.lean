@@ -36,7 +36,7 @@ The convolution integrates $f(y)g(x-y)$, with value zero if this is not integrab
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §11B, result 11.38,
 p. 358, https://measure.axler.net/. This pointwise power estimate is derived here as an
 intermediate bound for the norm inequality, not asserted in the book. -/
-theorem eNorm_convolution_rpow_le {p : ℝ≥0} (hp : 1 ≤ p) (hf : Integrable f haarAddCircle)
+private theorem eNorm_convolution_rpow_le {p : ℝ≥0} (hp : 1 ≤ p) (hf : Integrable f haarAddCircle)
     (hg : AEStronglyMeasurable g haarAddCircle) (x : AddCircle T) :
     ‖(f ⋆[mul ℂ ℂ, haarAddCircle] g) x‖ₑ ^ (p : ℝ) ≤
       eLpNorm f 1 haarAddCircle ^ ((p : ℝ) - 1) *
