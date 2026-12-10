@@ -84,7 +84,7 @@ ordered partial sums. The partial sums do not have a finite real limit.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
 Exercise 2.6.11(c), p. 111. -/
-theorem cubeSpikeTerm_unbounded_and_divergent : ¬ BddAbove (Set.range cubeSpikeTerm) ∧
+private theorem cubeSpikeTerm_unbounded_and_divergent : ¬ BddAbove (Set.range cubeSpikeTerm) ∧
     ¬ BddAbove (Set.range fun N => ∑ k ∈ range N, cubeSpikeTerm k) ∧
     ¬ ∃ L : ℝ, Tendsto (fun N => ∑ k ∈ range N, cubeSpikeTerm k) atTop (𝓝 L) := by
   have hp : ¬ BddAbove (Set.range fun N => ∑ k ∈ range N, cubeSpikeTerm k) := by
@@ -134,7 +134,7 @@ of the first $j$ terms. The means $(s_1+\cdots+s_N)/N$ tend to zero as $N\to\inf
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
 Exercise 2.6.11(c), p. 111. -/
-theorem tendsto_cesaroMean_cubeSpikeTerm :
+private theorem tendsto_cesaroMean_cubeSpikeTerm :
     Tendsto (cesaroMean (fun j => ∑ k ∈ range (j+1), cubeSpikeTerm k)) atTop (𝓝 0) := by
   let R (n : ℕ) := Nat.nthRoot 3 (n+1)
   have hR : Tendsto R atTop atTop := tendsto_atTop.mpr fun m => by
@@ -159,5 +159,21 @@ theorem tendsto_cesaroMean_cubeSpikeTerm :
         nlinarith [mul_nonneg (sq_nonneg (R n : ℝ)) (sub_nonneg.mpr hr')]
       _ ≤ _ := by linarith
   · exact (tendsto_const_div_atTop_nhds_zero_nat (2 : ℝ)).comp hR
+
+/-- **An unbounded divergent series with Cesàro sum zero.** Consider the real series whose
+terms, numbered from one, equal $k$ at $k^3$ and $-k$ at $k^3+1$ for every positive integer
+$k$, and zero at all other indices. Its terms and its partial sums $s_N$ are unbounded above,
+and $s_N$ has no finite real limit. Nevertheless $(s_1+\cdots+s_N)/N$ tends to zero as
+$N\to\infty$.
+
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6,
+Exercise 2.6.11(c), p. 111, states unboundedness; the spikes exhibit unboundedness above. -/
+theorem cubeSpikeTerm_divergent_cesaro_zero :
+    ¬ BddAbove (Set.range cubeSpikeTerm) ∧
+    ¬ BddAbove (Set.range fun N => ∑ k ∈ range N, cubeSpikeTerm k) ∧
+    (¬ ∃ L : ℝ, Tendsto (fun N => ∑ k ∈ range N, cubeSpikeTerm k) atTop (𝓝 L)) ∧
+    Tendsto (cesaroMean (fun j => ∑ k ∈ range (j + 1), cubeSpikeTerm k)) atTop (𝓝 0) := by
+  obtain ⟨ht, hs, hd⟩ := cubeSpikeTerm_unbounded_and_divergent
+  exact ⟨ht, hs, hd, tendsto_cesaroMean_cubeSpikeTerm⟩
 
 end RealSeries

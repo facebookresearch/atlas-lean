@@ -27,10 +27,10 @@ example : (∑ k ∈ range 8, cubeSpikeTerm k) = 2 ∧ (∑ k ∈ range 9, cubeS
 
 example : ¬ (∀ j, cubeSpikeTerm j ≤ 100) := by
   intro h
-  exact cubeSpikeTerm_unbounded_and_divergent.1 ⟨100, by rintro _ ⟨j, rfl⟩; exact h j⟩
+  exact cubeSpikeTerm_divergent_cesaro_zero.1 ⟨100, by rintro _ ⟨j, rfl⟩; exact h j⟩
 
 example : ¬ Tendsto (fun N => ∑ k ∈ range N, cubeSpikeTerm k) atTop (𝓝 0) :=
-  fun h => cubeSpikeTerm_unbounded_and_divergent.2.2 ⟨0, h⟩
+  fun h => cubeSpikeTerm_divergent_cesaro_zero.2.2.1 ⟨0, h⟩
 
 example : ∀ᶠ N : ℕ in atTop, cesaroMean (fun j => ∑ k ∈ range (j + 1), cubeSpikeTerm k) N < 1/10 :=
-  tendsto_cesaroMean_cubeSpikeTerm.eventually_lt_const (by norm_num)
+  cubeSpikeTerm_divergent_cesaro_zero.2.2.2.eventually_lt_const (by norm_num)
