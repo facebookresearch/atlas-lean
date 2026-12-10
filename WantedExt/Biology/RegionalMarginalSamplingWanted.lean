@@ -19,13 +19,6 @@ namespace WantedExt.Biology.RegionalMarginalSamplingWanted
 open MeasureTheory ProbabilityTheory Matrix
 open MathlibExt.Biology.StatisticalGenetics
 
-/-- The regional marginal estimates `Xᵀ (X b + e) / N`, with individuals as rows
-and markers as columns, using the existing normalized marginal-effect estimator. -/
-noncomputable def marginalEstimates {N M : ℕ} (X : Matrix (Fin N) (Fin M) ℝ)
-    (b : EuclideanSpace ℝ (Fin M)) (e : EuclideanSpace ℝ (Fin N)) :
-    EuclideanSpace ℝ (Fin M) :=
-  WithLp.toLp 2 (fun j => MixedModel.marginalEffect X b.ofLp (fun i z => z i) j e)
-
 /-- **Sampling moments of regional marginal effect estimates**: for fixed standardized
 regional genotypes, `Y = X β + ε` and residuals with conditional mean zero and conditional
 covariance `(1 - h2) I`, the marginal estimates `Xᵀ Y / N` have conditional mean `D β` and
@@ -39,10 +32,14 @@ is expressed using regular conditional distributions, with equalities almost eve
 under the law of `β`. The matrix orientation follows the repository convention.
 
 The LDpred approximation `β̃ | β ≈ N(D β, D / N)` is a Gaussian modelling approximation:
-conditional moments alone do not imply normality. The final clauses record its covariance
-error, the exact Gaussian specialization when the conditional residual law is Gaussian,
-and simulation of the surrogate by adding `N(0, D / N)` noise to `D β`, using only `D`.
-Small regional heritability controls the covariance error, not a distance to a Gaussian law.
+conditional moments alone do not imply normality. The final clauses bound each entry of the
+covariance error by `|h2| / N`, give the exact Gaussian law `N(D β, ((1 - h2) / N) D)` when the
+conditional residual law is `N(0, (1 - h2) I)`, and state that adding `N(0, D / N)` noise to
+`D b` gives `N(D b, D / N)`, so the surrogate can be simulated from `D` alone. Small regional
+heritability controls the covariance error, not a distance to a Gaussian law. The source does
+not prove the covariance-error bound or the last identity: it states only that the covariance
+simplifies to `D / N` when the regional heritability is small and that `D` suffices to simulate
+the estimates.
 
 Source: B. J. Vilhjálmsson, J. Yang, H. K. Finucane, et al., "Modeling Linkage
 Disequilibrium Increases Accuracy of Polygenic Risk Scores", American Journal of Human
@@ -62,7 +59,8 @@ public theorem_wanted conditional_moments_joint_gaussian
         fun e : EuclideanSpace ℝ (Fin N) => e k; condDistrib ε β μ b] =
           if i = k then 1 - h2 else 0) :
     let D : Matrix (Fin M) (Fin M) ℝ := LDScore.ldCorr X
-    let βmarg := fun ω => marginalEstimates X (β ω) (ε ω)
+    let βmarg := fun ω => (WithLp.toLp 2 (fun j =>
+      MixedModel.marginalEffect X (β ω).ofLp (fun i z => z i) j (ε ω)) : EuclideanSpace ℝ (Fin M))
     let βjoint := fun ω => toEuclideanLin D⁻¹ (βmarg ω)
     (∀ᵐ b ∂μ.map β, ∀ j,
       ∫ z : EuclideanSpace ℝ (Fin M), z j ∂condDistrib βmarg β μ b =
