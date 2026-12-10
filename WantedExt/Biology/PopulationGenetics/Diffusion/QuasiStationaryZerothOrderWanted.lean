@@ -18,7 +18,7 @@ public import Mathlib.Probability.Distributions.Exponential
 
 In the setting of `quasiStationaryLaplace_firstOrder` (Burden and Griffiths 2023, Theorem 1),
 with Malthusian growth parameter `α = -1/2`, the leading term of the expansion of the
-quasi-stationary Laplace transform `ζ(φ)` as `θ → 0`,
+quasi-stationary Laplace transform `ζ(φ)` as `θ → 0` (their Theorem 1, Eqs. (30)–(31)),
 
 `ζ₀(φ) = ∑ i, π i / (1 + φ i)`,
 
@@ -53,10 +53,10 @@ noncomputable def zerothOrderMixture {d : ℕ} (π : Fin d → ℝ) : Measure (F
 
 /-- **Zeroth-order subcritical quasi-stationary law as an exponential mixture** (Burden and
 Griffiths 2023, Remark 1 of Section 5, numbered as in arXiv:2107.13197v3). In the setting of
-`quasiStationaryLaplace_firstOrder` with `α = -1/2`, let `π` be probability weights (`π i ≥ 0`,
-`∑ i, π i = 1`; in the source, the stationary distribution of the irreducible stochastic matrix
-`P`) and `φ` with `φ i > 0` for all `i`. Then the Laplace transform at `φ` of the mixture
-`zerothOrderMixture π` is the leading term `ζ₀(φ) = ∑ i, π i / (1 + φ i)`.
+`quasiStationaryLaplace_firstOrder` with $\alpha = -1/2$, let $\pi$ be probability weights
+($\pi_i \ge 0$, $\sum_i \pi_i = 1$; in the source, the stationary distribution of the irreducible
+stochastic matrix $P$) and $\varphi$ with $\varphi_i > 0$ for all $i$. Then the Laplace transform at
+$\varphi$ of the mixture `zerothOrderMixture π` is $\sum_i \pi_i / (1 + \varphi_i)$.
 
 Source: C. J. Burden and R. C. Griffiths, "The stationary and quasi-stationary properties of
 neutral multi-type branching process diffusions", Stochastic Models 39 (2023), 185–218,
