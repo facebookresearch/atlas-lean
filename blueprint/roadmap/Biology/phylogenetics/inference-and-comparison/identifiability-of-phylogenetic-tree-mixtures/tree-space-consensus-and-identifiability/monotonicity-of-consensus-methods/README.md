@@ -1,3 +1,16 @@
 # Monotonicity of consensus methods
 
-- [Monotonic and non-contradictory consensus methods](monotonic-and-non-contradictory-consensus-methods.md)
+- [Strict and majority-rule consensus are monotonic](strict-and-majority-rule-consensus-are-monotonic.md)
+- [Strict and MR consensus are non-contradictory](strict-and-mr-consensus-are-non-contradictory.md)
+- [Loose, Adams and Aho consensus are not monotonic](loose-adams-and-aho-consensus-are-not-monotonic.md)
+- [Loose, Adams and Aho monotone on linear profiles](loose-adams-and-aho-monotone-on-linear-profiles.md)
+- [Adams and Aho consensus not non-contradictory](adams-and-aho-consensus-not-non-contradictory.md)
+- [MRP and MRC are not monotonic](mrp-and-mrc-are-not-monotonic.md)
+- [MRP is not non-contradictory](mrp-is-not-non-contradictory.md)
+- [MRC is co-Pareto](mrc-is-co-pareto.md)
+- [Monotonic unanimous methods refine strict](monotonic-unanimous-methods-refine-strict.md)
+- [Loose refines monotonic unanimous methods](loose-refines-monotonic-unanimous-methods.md)
+- [Regular monotonic output compatible with loose](regular-monotonic-output-compatible-with-loose.md)
+- [Regular monotonic output omits conflicting pairs](regular-monotonic-output-omits-conflicting-pairs.md)
+- [Monotonic, non-contradictory implies co-Pareto](monotonic-non-contradictory-implies-co-pareto.md)
+- [Infinitely many regular, monotonic, non-contradictory methods](infinitely-many-regular-monotonic-non-contradict.md)
