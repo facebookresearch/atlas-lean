@@ -507,7 +507,8 @@ private theorem cycle_values : structalDP fixed moving (shift 0) = 14 ∧
 family such that one correspondence is active at parameter $0$ and the other at $2.24$.
 A least-squares fit for each takes it to the other parameter and lowers its own STRUCTAL score
 from $14$ to $10$. Derived here as an explicit two-cycle illustrating the Procrustes oscillation
-described by Martínez, Andreani and Martínez (2007), Results, “The STRUCTAL algorithm”. -/
+described by Martínez, Andreani and Martínez (2007), Results and Discussion, “General
+methodological principles”, “The STRUCTAL algorithm”. -/
 theorem exists_procrustes_cycle : ∃ (a b : List Position) (A B : Correspondence a.length b.length)
     (ρ : ℝ → Position ≃ᵃⁱ[ℝ] Position), a.length = 4 ∧ b.length = 2 ∧
       A ∈ activeMax (dpScores a b ρ) 0 ∧ IsProcrustesSuperposition a b A.val (ρ 2.24) ∧
