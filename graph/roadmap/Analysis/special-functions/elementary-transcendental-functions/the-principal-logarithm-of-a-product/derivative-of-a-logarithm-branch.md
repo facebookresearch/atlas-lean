@@ -1,0 +1,24 @@
+# Derivative of a logarithm branch
+
+Let $L$ be a branch of the logarithm on a region $U\subseteq\mathbb C$. At every $z\in U$, the complex derivative of $L$ exists and equals $1/z$.
+
+## Depends on
+
+- [Branch of the complex logarithm](branch-of-the-complex-logarithm.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+
+## Proof depends on
+
+- [The complex exponential is holomorphic and equal to its own derivative](../real-and-complex-exponential-functions/complex-exponential-derivative.md)
+
+## Expansion
+
+Attach the inverse differentiation rule (§2.2, Proposition 2.2.8, pp. 28–29) and the open-image and inverse conditions for $\exp$ restricted to $L(U)$ used in the proof of Proposition 3.5.4 (§3.5, p. 52).
+
+## Sources
+
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.5, Proposition 3.5.4 and its proof, p. 52.
+
+## Related topics
+
+- [The principal logarithm is holomorphic on the slit plane with derivative $1/z$](../principal-logarithm-holomorphic.md)
