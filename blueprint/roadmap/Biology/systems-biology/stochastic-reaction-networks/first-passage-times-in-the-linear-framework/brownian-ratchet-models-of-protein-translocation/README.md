@@ -1,3 +1,4 @@
 # Brownian ratchet models of protein translocation
 
-- [Speed of the Brownian ratchet with dissociating ratcheting molecules](speed-of-the-brownian-ratchet-with-dissociating-ratcheting-molecules.md)
+- [Speed bounds and scaling, broken ratchet Model I](speed-bounds-and-scaling-broken-ratchet-model-i.md)
+- [Speed of broken Brownian ratchet Model II](speed-of-broken-brownian-ratchet-model-ii.md)
