@@ -14,7 +14,6 @@ Let $M\subseteq\mathbb R^2$ be open and let $F=(f,g)$ be a $C^1$ vector field on
 - [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Maximal MIntegral Curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mintegral-curve.md)
 - [Maximal MIntegral Curve Domain](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mintegral-curve-domain.md)
-- [The limit of a solution is an equilibrium](../../smooth-dynamics/stability-of-equilibria/apply-eq-zero-of-tendsto.md)
 
 ## Proof depends on
 
