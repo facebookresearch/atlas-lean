@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/GraphTheory/ThomassenEdgeDisjointHamiltonCyclesOpenGardenProblem47031Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "6469bcbb770ac15bec48ac44dcf0d740d855d332fe2b9398d9e175d43e93ca4d", "rationale": "Import the tournament definitions from their proved MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "addefc964db8aeafd8b530cd25fc38d7c1b1c95fd87b444bb5c8c8bc2efb82e2"}
+    {"path": "WantedExt/GraphTheory/ThomassenEdgeDisjointHamiltonCyclesOpenGardenProblem47031Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c0470c1a5eaf51c08051c41b2c83b40126907538f716c1b4b3cae6ff226d32b6", "rationale": "Import the tournament definitions from their proved MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion) Also: Import the strong-connectivity definitions from their new proved home, MathlibExt/GraphTheory/TournamentStrongConnectivityShared.lean.", "upstream_sha256": "addefc964db8aeafd8b530cd25fc38d7c1b1c95fd87b444bb5c8c8bc2efb82e2"}
   ]
 }
