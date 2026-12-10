@@ -1,6 +1,6 @@
 # Euler–Poisson–Darboux equation for spherical means of waves
 
-Let $u$ be a classical solution of the unit-speed wave equation in $n\ge 2$ space dimensions, with initial displacement $f$ and velocity $g$. Fix $x\in\mathbb R^n$. The mean $U(t,r)=M_r[u(t,\cdot)](x)$ satisfies, for $r>0$,
+Let $u$ be a classical solution of the unit-speed wave equation in $n\ge 2$ space dimensions, with initial displacement $f$ and velocity $g$. Fix $x\in\mathbb R^n$. The mean $U(t,r)=M_r\bigl(u(t,\cdot)\bigr)(x)$ satisfies, for $r>0$,
 
 $$
 \partial_t^2U(t,r)=\frac{1}{r^{n-1}}\partial_r\!\left(r^{n-1}\partial_r U(t,r)\right).
