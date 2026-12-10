@@ -15,4 +15,5 @@
 - [Term of Dixon's alternating sum](dixon-summand.md)
 - [Bound of the Dixon summation window](dixon-bound.md)
 - [The Dixon sum $\Upsilon_3$](upsilon.md)
+- [Dixon's summation in inverse-factorial form](dixon-summation-inv-fact.md)
 - [Dixon's summation theorem](dixon-summation.md)

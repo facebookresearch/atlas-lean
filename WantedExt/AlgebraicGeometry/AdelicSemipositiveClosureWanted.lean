@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.AdelicSemipositiveClosures
+public import MathlibExt.AlgebraicGeometry.ComplexPointResidueEvaluation
 
 /-!
 # Hermitian degree and semipositive completion construction requests
@@ -33,9 +34,6 @@ open MathlibExt.AlgebraicGeometry.PlacewiseMetrizedLineModels
 open MathlibExt.AlgebraicGeometry.ArithmeticModelHermitianMetrics
 open MathlibExt.AlgebraicGeometry.HermitianModelRestrictions
 open MathlibExt.AlgebraicGeometry.ArithmeticModelCurveDegrees
-
-/-- The residue dictionary of a scheme-valued complex point fixes every regular evaluation. -/
-public def_wanted complexPointDictionary (Y : Over (Spec (.of ℂ))) : PointDictionary Y
 
 /-- Pull back the full model metric by its native complexified scheme and line maps. -/
 public def_wanted hermitianPullback {Y Z : Scheme.{0}} (f : Y ⟶ Z) {L : Z.Modules}
@@ -70,7 +68,11 @@ public theorem_wanted horizontalDegreeIndependent {Y : Scheme.{0}} (C : ModelCur
     (L : Y.Modules) (Q : Horizontal C) (H : HermitianLine (curveLine C L))
     (s t : HorizontalSection C L) : horizontalDegree C L Q H s = horizontalDegree C L Q H t
 
-/-- Native coherent cohomology supplies the finite-dimensional curve normalization. -/
+/-- Finiteness of coherent cohomology in degrees $0$ and $1$: let $k$ be a field,
+$f : Y \to \operatorname{Spec} k$ a proper morphism and $L$ a line bundle on $Y$. Then the
+cohomology groups $H^0(Y, L)$, $H^1(Y, L)$, $H^0(Y, \mathcal{O}_Y)$ and $H^1(Y, \mathcal{O}_Y)$,
+computed as right derived functors of global sections with the $k$-module structure given by $f$,
+are finite-dimensional over $k$. -/
 public theorem_wanted geometricCurveFinite {k : Type} [Field k] {Y : Scheme.{0}}
     (f : Y ⟶ Spec (.of k)) [IsProper f] (L : Y.Modules) (hL : IsLineBundle L) :
     FiniteDimensional k (cohomology f L 0) ∧ FiniteDimensional k (cohomology f L 1) ∧

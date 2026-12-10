@@ -45,10 +45,6 @@ def_wanted zeroCriticalKernelEquivalence (k P : Type) [CommRing k] [CommRing P]
         (hr : f ∈ I.radical),
         (e (criticalClass I f hd hr)).val = (squareDenominator k P I).mkQ ⟨f, hd⟩}
 
-/-- Native scalar restriction integration, normalized by every actual app map. -/
-def_wanted nativeFunctionRestriction (k : Type) [Field k]
-    (X Y : Over (Spec (.of k))) (f : Y ⟶ X) : FunctionRestriction f
-
 def_wanted criticalFunctionSheaf (k : Type) [Field k]
     (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom]
     (R : FunctionRestriction (reductionArrow X)) :

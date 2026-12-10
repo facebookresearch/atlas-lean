@@ -29,7 +29,7 @@ namespace MathlibExt.Algebra.SkewBracePerfectAlmostSimpleKourovka20Problem109Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 20.109 (C. Tsang). UnsolvedMath record
-UM-00701767 (`KOU-20.109`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701767 (`KOU-20.109`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The two operations are a `Group` and an `AddGroup` structure on one type (the additive one need not
 be commutative). Perfect is Mathlib's `Group.IsPerfect` (the group equals its commutator subgroup);

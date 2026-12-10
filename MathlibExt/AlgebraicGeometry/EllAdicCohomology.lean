@@ -112,7 +112,9 @@ def globalCoefficientMap (f : A →ₜ+ B) :
     globalCoefficientSheaf.{u} A ⟶ globalCoefficientSheaf.{u} B :=
   ObjectProperty.homMk (coefficientPresheafMap f)
 
-/-- The pushforward appearing in Mathlib's `Scheme.ellAdicSheaf`. -/
+/-- Restriction of abelian sheaves from the big pro-étale site to the pro-étale site of `X`: the
+sheaf pushforward along the forgetful functor from schemes weakly étale over `X` to schemes, which
+sends a sheaf `F` to `U ↦ F(U)`. -/
 abbrev coefficientPushforward (X : Scheme.{u}) :
     Sheaf proetaleTopology Ab.{u} ⥤ Sheaf (ProEt.topology X) Ab.{u} :=
   (ProEt.forget X ⋙ Over.forget _).sheafPushforwardContinuous _ _
@@ -136,7 +138,8 @@ def coefficientMap (X : Scheme.{u}) (f : A →ₜ+ B) :
     coefficientSheaf X A ⟶ coefficientSheaf X B :=
   (coefficientPushforward X).map (globalCoefficientMap f)
 
-/-- The universe lift used in Mathlib's `Scheme.EllAdicCohomology`. -/
+/-- The universe lift of abelian sheaves on the pro-étale site of `X`, from `Ab.{u}` to
+`Ab.{u + 1}`: composition with the lift functor `AddCommGrpCat.uliftFunctor` on abelian groups. -/
 abbrev coefficientLift (X : Scheme.{u}) :
     Sheaf (ProEt.topology X) Ab.{u} ⥤
       Sheaf (ProEt.topology X) Ab.{u + 1} :=
@@ -166,7 +169,8 @@ def globalScalar (a : ℤ_[ℓ]) :
     globalCoefficientSheaf.{u} ℤ_[ℓ] ⟶ globalCoefficientSheaf.{u} ℤ_[ℓ] :=
   globalCoefficientMap (scalarCoefficient ℓ a)
 
-/-- Multiplication by `a` on Mathlib's coefficient sheaf `Scheme.ellAdicSheaf`. -/
+/-- Multiplication by `a ∈ ℤ_ℓ` on the coefficient sheaf `X.ellAdicSheaf ℓ`, the sheaf
+`U ↦ C(U, ℤ_ℓ)` on the pro-étale site of `X`: it multiplies continuous maps pointwise by `a`. -/
 def sheafScalar (X : Scheme.{u}) (a : ℤ_[ℓ]) :
     X.ellAdicSheaf ℓ ⟶ X.ellAdicSheaf ℓ :=
   (coefficientPushforward X).map (globalScalar ℓ a)
@@ -178,8 +182,9 @@ def liftedScalar (X : Scheme.{u}) (a : ℤ_[ℓ]) :
       (coefficientLift X).obj (X.ellAdicSheaf ℓ) :=
   (coefficientLift X).map (sheafScalar ℓ X a)
 
-/-- The canonical scalar action induced by `Sheaf.H.map` on
-Mathlib's carrier. -/
+/-- The additive endomorphism of `H^n(X, ℤ_ℓ)` (`X.EllAdicCohomology ℓ n`) induced on
+degree-`n` sheaf cohomology by multiplication by `a` on the universe-lifted coefficient sheaf
+(`liftedScalar`). -/
 def cohomologyScalar (X : Scheme.{u}) (n : ℕ) (a : ℤ_[ℓ]) :
     X.EllAdicCohomology ℓ n →+ X.EllAdicCohomology ℓ n :=
   Sheaf.H.map (liftedScalar ℓ X a) n
@@ -213,80 +218,60 @@ variable (ell : Nat) [Fact ell.Prime]
 private theorem scalar_one : globalScalar.{u} ell 1 = 𝟙 _ := by
   ext U s
   change C(U.unop, ℤ_[ell]) at s
-  change (scalarCoefficient ell 1).toContinuousMap.comp s = s
   apply ContinuousMap.ext
   intro x
-  change (1 : ℤ_[ell]) * s x = s x
-  exact one_mul _
+  exact one_mul (s x)
 
 private theorem scalar_zero : globalScalar.{u} ell 0 = 0 := by
   ext U s
   change C(U.unop, ℤ_[ell]) at s
-  change (scalarCoefficient ell 0).toContinuousMap.comp s = 0
   apply ContinuousMap.ext
   intro x
-  change (0 : ℤ_[ell]) * s x = 0
-  exact zero_mul _
+  exact zero_mul (s x)
 
 private theorem scalar_add (a b : ℤ_[ell]) :
     globalScalar.{u} ell (a + b) = globalScalar ell a + globalScalar ell b := by
   ext U s
   change C(U.unop, ℤ_[ell]) at s
-  change (scalarCoefficient ell (a + b)).toContinuousMap.comp s =
-    (scalarCoefficient ell a).toContinuousMap.comp s +
-      (scalarCoefficient ell b).toContinuousMap.comp s
   apply ContinuousMap.ext
   intro x
-  change (a + b) * s x = a * s x + b * s x
-  exact add_mul a b _
+  exact add_mul a b (s x)
 
 private theorem scalar_mul (a b : ℤ_[ell]) :
     globalScalar.{u} ell (a * b) = globalScalar ell b ≫ globalScalar ell a := by
   ext U s
   change C(U.unop, ℤ_[ell]) at s
-  change (scalarCoefficient ell (a * b)).toContinuousMap.comp s =
-    (scalarCoefficient ell a).toContinuousMap.comp
-      ((scalarCoefficient ell b).toContinuousMap.comp s)
   apply ContinuousMap.ext
   intro x
-  change (a * b) * s x = a * (b * s x)
-  exact mul_assoc a b _
+  exact mul_assoc a b (s x)
+
+/-- For a prime natural number `ell`, a scheme `X`, and `a : ℤ_[ell]`, `liftedScalar ell X a`
+is the image of `globalScalar ell a` under the composite of the pushforward
+`coefficientPushforward X` and the universe lift `coefficientLift X`. -/
+private theorem liftedScalar_eq_map (X : Scheme.{u}) (a : ℤ_[ell]) :
+    liftedScalar ell X a =
+      (coefficientPushforward X ⋙ coefficientLift X).map (globalScalar ell a) :=
+  rfl
 
 private theorem lift_one (X : Scheme.{u}) : liftedScalar ell X 1 = 𝟙 _ := by
-  change (coefficientLift X).map
-    ((coefficientPushforward X).map (globalScalar ell 1)) =
-      𝟙 ((coefficientLift X).obj
-        ((coefficientPushforward X).obj (globalCoefficientSheaf ℤ_[ell])))
-  rw [scalar_one, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
+  rw [liftedScalar_eq_map, scalar_one]
+  exact CategoryTheory.Functor.map_id _ _
 
 private theorem lift_zero (X : Scheme.{u}) : liftedScalar ell X 0 = 0 := by
-  change (coefficientLift X).map
-    ((coefficientPushforward X).map (globalScalar ell 0)) =
-      (0 : (coefficientLift X).obj
-        ((coefficientPushforward X).obj (globalCoefficientSheaf ℤ_[ell])) ⟶ _)
-  rw [scalar_zero, Functor.map_zero, Functor.map_zero]
+  rw [liftedScalar_eq_map, scalar_zero, Functor.map_zero]
+  rfl
 
 private theorem lift_add (X : Scheme.{u}) (a b : ℤ_[ell]) :
     liftedScalar ell X (a + b) =
       liftedScalar ell X a + liftedScalar ell X b := by
-  change (coefficientLift X).map
-    ((coefficientPushforward X).map (globalScalar ell (a + b))) =
-      (coefficientLift X).map
-        ((coefficientPushforward X).map (globalScalar ell a)) +
-      (coefficientLift X).map
-        ((coefficientPushforward X).map (globalScalar ell b))
-  rw [scalar_add, Functor.map_add, Functor.map_add]
+  rw [liftedScalar_eq_map, scalar_add, Functor.map_add]
+  rfl
 
 private theorem lift_mul (X : Scheme.{u}) (a b : ℤ_[ell]) :
     liftedScalar ell X (a * b) =
       liftedScalar ell X b ≫ liftedScalar ell X a := by
-  change (coefficientLift X).map
-    ((coefficientPushforward X).map (globalScalar ell (a * b))) =
-      (coefficientLift X).map
-        ((coefficientPushforward X).map (globalScalar ell b)) ≫
-      (coefficientLift X).map
-        ((coefficientPushforward X).map (globalScalar ell a))
-  rw [scalar_mul, Functor.map_comp, Functor.map_comp]
+  rw [liftedScalar_eq_map, scalar_mul, Functor.map_comp]
+  rfl
 
 /-- Integral pro-étale cohomology has the module structure induced by scalar
 multiplication on its continuous coefficient sheaf. -/

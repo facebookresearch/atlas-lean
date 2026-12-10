@@ -1,0 +1,18 @@
+# Basic
+
+- [Ranking](ranking.md)
+- [Alternative Pair](alternative-pair.md)
+- [Profile](profile.md)
+- [Social Outcome](social-outcome.md)
+- [Constitution](constitution.md)
+- [Ranking Outcome](ranking-outcome.md)
+- [Reverse Ranking](reverse-ranking.md)
+- [Independent Of Irrelevant Alternatives](independent-of-irrelevant-alternatives.md)
+- [Transitive Outcome](transitive-outcome.md)
+- [Transitive Constitution](transitive-constitution.md)
+- [Profile Probability](profile-probability.md)
+- [Paradox Probability](paradox-probability.md)
+- [Constitution Distance](constitution-distance.md)
+- [Profile Probability congr](profile-probability-congr.md)
+- [Reverse Ranking involutive](reverse-ranking-involutive.md)
+- [Ranking Outcome reverse Ranking](ranking-outcome-reverse-ranking.md)

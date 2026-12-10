@@ -1,5 +1,7 @@
 # Floating-point rounding
 
+Rounding real numbers to floating-point values and the error it introduces, together with the exact rational value of each finite value of the core binary64 model, signed zeros included.
+
 ## Rounding to an integer
 
 - [Nearest-integer rounding with ties to even](rne.md)
@@ -16,9 +18,11 @@
 - [Floating-point numbers of a bounded format](is-float-in.md)
 - [Exponent of the last place](ulp-exp.md)
 - [Round to nearest, ties to even](fl.md)
+- [Round to nearest, ties to even, with gradual underflow](fl-in.md)
 - [Bounds on the scaled significand](scaled-bounds.md)
 - [The rounding error at the scale of the last place](fl-sub-eq.md)
 - [The relative error bound](abs-fl-sub-le.md)
+- [The standard model for rounding](exists-fl-eq-mul-one-add.md)
 - [Round to nearest for floating-point numbers](abs-fl-sub-le-of-is-float.md)
 - [Floating-point numbers round to themselves](fl-eq-self.md)
 - [Ties to even for floating-point rounding](even-of-abs-fl-sub-eq.md)
@@ -29,6 +33,7 @@
 
 - [In the normal range, rounding stays in the format](is-float-in-fl.md)
 - [Round to nearest in a bounded format](abs-fl-sub-le-of-is-float-in.md)
+- [The standard model in the normal range](exists-fl-eq-mul-one-add-of-normal.md)
 
 ## Sterbenz's lemma
 
@@ -41,13 +46,56 @@
 
 - [Error-free transformation of a product via fused multiply-add](error-free-transformation-of-a-product-via-fused-multiply-ad.md)
 - [Error-free transformation of a sum (TwoSum, FastTwoSum)](error-free-transformation-of-a-sum.md)
+- [Veltkamp splitting of a floating-point number](veltkamp-splitting.md)
+- [Dekker's error-free product without a fused multiply-add](dekker-two-product.md)
+- [Floating-point expansions](floating-point-expansions/README.md)
 
 ## IEEE arithmetic, double rounding and compilation
 
+- [Binary floating-point format](binary-format.md)
+- [Rounding modes](rounding-mode.md)
+- [Rounding to an integer in a rounding mode](round-int.md)
+- [Rounding in a bounded format](round.md)
+- [Largest finite number](max-finite.md)
+- [IEEE values of a binary format](value.md)
+- [IEEE status flags](flags.md)
+- [Rounding an exact result](round-result.md)
+- [Basic operations](operation.md)
 - [Total IEEE-style operation semantics with special values and exceptions](total-ieee-style-operation-semantics-with-special-values-and.md)
+- [Double rounding is innocuous away from midpoints](fl-fl-eq-of-near.md)
+- [Innocuous double rounding of sums](fl-fl-add.md)
+- [Innocuous double rounding of products](fl-fl-mul.md)
+- [Innocuous double rounding of quotients](fl-fl-div.md)
+- [Innocuous double rounding of square roots](fl-fl-sqrt.md)
+- [Innocuous double rounding of sums with gradual underflow](fl-in-fl-in-add.md)
+- [Innocuous double rounding of products with gradual underflow](fl-in-fl-in-mul.md)
+- [Innocuous double rounding of quotients with gradual underflow](fl-in-fl-in-div.md)
+- [Innocuous double rounding of square roots with gradual underflow](fl-in-fl-in-sqrt.md)
+- [Binary32 arithmetic evaluated in binary64](binary32-via-binary64.md)
+- [Four-outcome comparison](compare.md)
+- [`≤` is not a partial order with NaN](not-le-nan-and-not-is-partial-order.md)
+- [Addition is commutative](eval-add-comm.md)
+- [Multiplication is commutative](eval-mul-comm.md)
+- [Addition is not associative](not-add-assoc.md)
+- [Multiplication is not associative](not-mul-assoc.md)
 - [Double rounding through an extended precision](double-rounding-through-an-extended-precision.md)
 - [Semantics preservation of floating-point compilation](semantics-preservation-of-floating-point-compilation.md)
 - [IEEE operations agree with rounding in the normal range](ieee-operations-agree-with-rounding-in-the-normal-range.md)
+- [Core floating-point operations in the normal range](core-float-model-in-the-normal-range/README.md)
+- [Rational values of the core binary64 model](rational-values-of-the-core-binary64-model/README.md)
+
+## Veltkamp splitting in binary floating-point arithmetic
+
+- [Veltkamp splitting algorithm](veltkamp-split.md)
+- [Nonoverlapping](nonoverlapping.md)
+
+## FastTwoSum error-free transformation
+
+- [Fast Two Sum](fast-two-sum.md)
+- [Fast Two Sum fst](fast-two-sum-fst.md)
+- [Is Float fast Two Sum fst](is-float-fast-two-sum-fst.md)
+- [Is Float fast Two Sum snd](is-float-fast-two-sum-snd.md)
+- [Fast Two Sum add](fast-two-sum-add.md)
 
 ## Related topics
 

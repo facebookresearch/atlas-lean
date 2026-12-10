@@ -22,10 +22,9 @@ finishing time", Communications of the ACM 17 (1974), 382-387, doi:10.1145/36101
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorWeightedCompletionTimeDefs
 
 @[expose] public section
 
@@ -39,7 +38,7 @@ a weight `w(t) ∈ ℤ⁺`, and a positive integer `K`. QUESTION: is there a 2-p
 for `T` such that the sum, over all `t ∈ T`, of `(σ(t) + l(t)) · w(t)` is no more than `K`?
 
 This is the restriction of SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME
-(`WantedExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeWanted`) to `m = 2`.
+(`CSLibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeDefs`) to `m = 2`.
 The instance type, the parent well-formedness condition and the question are that module's
 (`SchedulingToMinimizeWeightedCompletionTime.SchedulingToMinimizeWeightedCompletionTimeInstance`,
 `SchedulingToMinimizeWeightedCompletionTime.WellFormed`,
@@ -52,40 +51,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open SchedulingToMinimizeWeightedCompletionTime
-  (SchedulingToMinimizeWeightedCompletionTimeInstance
-    SchedulingToMinimizeWeightedCompletionTimeFeasible)
+/-- **TWO-PROCESSOR SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorWeightedCompletionTime_mem_NP :
+    twoProcessorWeightedCompletionTimeDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: it is a well-formed SCHEDULING TO MINIMIZE WEIGHTED
-COMPLETION TIME instance (`0 < m`, positive lengths and weights, `0 < K`) with `m = 2`
-processors. -/
-def WellFormed (i : SchedulingToMinimizeWeightedCompletionTimeInstance) : Prop :=
-  SchedulingToMinimizeWeightedCompletionTime.WellFormed i ∧ i.1 = 2
+/-- **SAT reduces to TWO-PROCESSOR SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME.** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- TWO-PROCESSOR SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME as a decision problem over
-bitstrings. -/
-noncomputable def twoProcessorWeightedCompletionTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SchedulingToMinimizeWeightedCompletionTimeInstance) x with
-  | some i => decide (WellFormed i ∧ SchedulingToMinimizeWeightedCompletionTimeFeasible i)
-  | none => false
-
-/-- **TWO-PROCESSOR SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME is NP-complete.** Source:
-Garey and Johnson (1979), [SS13], comment; Lenstra, Rinnooy Kan and Brucker (1977); Bruno,
-Coffman and Sethi (1974). -/
-public theorem_wanted twoProcessorWeightedCompletionTime_npComplete :
-    twoProcessorWeightedCompletionTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorWeightedCompletionTimeDec
+For the underlying NP-hardness result: Bruno, Coffman and Sethi (1974), with a simpler proof by
+Lenstra, Rinnooy Kan and Brucker (1977), as recorded in Lawler, *Elements of Scheduling*, §7.3 and
+its historical notes. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorWeightedCompletionTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorWeightedCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorWeightedCompletionTime

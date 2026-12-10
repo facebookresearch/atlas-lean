@@ -2,6 +2,7 @@
 
 Optimal arrangements of congruent bodies in space and the smallest sets or fewest translates needed to cover given families of shapes.
 
+- [Ball packings and covered fractions](ball-packings-and-covered-fractions/README.md)
 - [Crystal packing and interstitial holes](crystal-packing-and-interstitial-holes/README.md)
 - [Goodman–Goodman circle covering theorem](goodman-goodman-circle-covering-theorem/README.md)
 - [Hadwiger covering and illumination problem](hadwiger-covering-and-illumination-problem/README.md)
@@ -10,3 +11,16 @@ Optimal arrangements of congruent bodies in space and the smallest sets or fewes
 - [Moser's worm problem](moser-s-worm-problem/README.md)
 - [Sphere packing in four dimensions](sphere-packing-in-four-dimensions/README.md)
 - [Klartag's lattice packing theorem](klartag-packing.md)
+
+- [Sharp Fourier certificate for planar circle packing](sharp-planar-fourier-packing-certificate.md)
+- [Convex-body covering density](convex-body-covering-density/README.md)
+- [Cylinder covering](cylinder-covering/README.md)
+- [High-dimensional sphere packing](high-dimensional-sphere-packing/README.md)
+- [Interlacing and spherical code objectives](interlacing-and-spherical-code-objectives/README.md)
+- [Spherical code rate bounds](spherical-code-rate-bounds/README.md)
+- [Decomposability of coverings by convex translates](decomposability-of-coverings-by-convex-translate/README.md)
+- [Sphere packing in dimensions 8 and 24](sphere-packing-in-dimensions-8-and-24/README.md)
+- [Sum of side lengths of squares packed in a square](sum-of-side-lengths-of-squares-packed-in-a-squar/README.md)
+- [Cohn Elkies Scheme For Circle Packings](cohn-elkies-scheme-for-circle-packings/README.md)
+- [Zone Covering](zone-covering/README.md)
+- [Anchored Rectangle Packing](exists-unit-square-packing-area-ge.md)

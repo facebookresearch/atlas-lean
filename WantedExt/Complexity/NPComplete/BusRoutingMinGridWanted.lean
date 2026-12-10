@@ -12,7 +12,7 @@ LICENSE file in the root directory of this source tree.
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 3 (1982),
 381-395, doi:10.1016/0196-6774(82)90032-3, comment to problem [1] BUS ROUTING (reference: Rock);
-H. Rock, "Bus routing problems on acyclic networks", in J. R. Mühlbacher (ed.), Proc. 7th Conf.
+H. Rock, "Bus routing problems in acyclic networks", in J. R. Mühlbacher (ed.), Proc. 7th Conf.
 on Graph Theoretic Concepts in Computer Science, C. Hanser Verlag, Vienna (1982), 99-113, as
 cited by the column (Rock's paper was not available; the column records the result and its
 attribution).
@@ -20,10 +20,9 @@ attribution).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.BusRoutingWanted
+public import CSLibExt.Complexity.NPComplete.BusRoutingMinGridDefs
 
 @[expose] public section
 
@@ -59,48 +58,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- `a` is an arc of the `h × w` grid directed south or east: from the vertex `r * w + c` (row
-`r < h`, column `c < w`) to its eastern neighbor `r * w + c + 1` or its southern neighbor
-`(r + 1) * w + c`. -/
-def IsGridArc (h w : ℕ) (a : ℕ × ℕ) : Prop :=
-  ∃ r < h, ∃ c < w, (c + 1 < w ∧ a = (r * w + c, r * w + c + 1)) ∨
-    (r + 1 < h ∧ a = (r * w + c, (r + 1) * w + c))
+/-- **BUS ROUTING (minimization, grid) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted busRoutingMinGrid_mem_NP :
+    busRoutingMinGridDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: a well-formed BUS ROUTING instance (`BusRouting.WellFormed`)
-whose digraph is an `h × w` grid (`h, w ≥ 1`, `n = h * w`, the arcs exactly the south and east
-grid arcs), with `s` the northwest corner `0` and `t` the southeast corner `h * w - 1`. -/
-def WellFormed (i : BusRouting.BusRoutingInstance) : Prop :=
-  BusRouting.WellFormed i ∧
-    ∃ h w, 0 < h ∧ 0 < w ∧ i.1 = h * w ∧ (∀ a, a ∈ i.2.1 ↔ IsGridArc h w a) ∧
-      i.2.2.1 = 0 ∧ i.2.2.2.1 = h * w - 1
+/-- **SAT reduces to BUS ROUTING (minimization, grid).** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Some path `P` from `s` to `t` has `∑_{a ∈ P*} w(a) ≤ B`. -/
-def BusRoutingMinGridFeasible (i : BusRouting.BusRoutingInstance) : Prop :=
-  ∃ p : List ℕ, DirectedTwoDisjointConnectingPaths.IsDirectedPath i.2.1 i.2.2.1 i.2.2.2.1 p ∧
-    BusRouting.closureWeight i.2.2.2.2.1 p ≤ i.2.2.2.2.2
-
-open Classical in
-/-- BUS ROUTING (minimization, grid) as a decision problem over bitstrings. -/
-noncomputable def busRoutingMinGridDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BusRouting.BusRoutingInstance) x with
-  | some i => decide (WellFormed i ∧ BusRoutingMinGridFeasible i)
-  | none => false
-
-/-- **BUS ROUTING (minimization, grid) is NP-complete.** Source: Johnson, NP-completeness column
-(1982), comment to problem [1]; Rock (1982). -/
-public theorem_wanted busRoutingMinGrid_npComplete :
-    busRoutingMinGridDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L busRoutingMinGridDec
+For the underlying NP-hardness result: Johnson, NP-completeness column (1982), comment to problem
+[1]; Rock (1982). -/
+public theorem_wanted satDec_polyManyOneRed_busRoutingMinGrid :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec busRoutingMinGridDec
 
 end MetaMathlibExt.Complexity.NPComplete.BusRoutingMinGrid

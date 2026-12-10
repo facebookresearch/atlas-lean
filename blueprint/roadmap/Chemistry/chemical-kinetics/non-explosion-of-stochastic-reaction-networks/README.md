@@ -4,6 +4,8 @@
 
 - [Law of one step of the jump–hold chain](step-measure.md)
 - [Law of the i.i.d. step sequence driving the jump–hold chain](input-measure.md)
+- [The steps of the jump–hold chain move along the jump kernel](map-input-measure-step.md)
+- [The steps of the jump–hold chain follow the support of the jump kernel](ae-step-mem-support.md)
 - [Joint law of the first step and the shifted step sequence](input-measure-map-first.md)
 - [The clock of one step has the rate-one exponential law](step-measure-map-snd.md)
 - [Each clock of the step sequence has the rate-one exponential law](input-measure-map-clock.md)
@@ -69,4 +71,4 @@
 
 ## Related topics
 
-- [Complex balancing and the deficiency-zero theorem](../../../Biology/systems-biology/complex-balancing-and-the-deficiency-zero-theore/README.md): complex balancing and the deficiency-zero theorem for the deterministic mass-action system of the same networks.
+- [Complex balancing and the deficiency-zero theorem](../../../Biology/systems-biology/reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/README.md): complex balancing and the deficiency-zero theorem for the deterministic mass-action system of the same networks.

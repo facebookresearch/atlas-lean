@@ -1,5 +1,17 @@
 # Hall π-subgroups
 
+## Hall's theorems for finite soluble groups
+
+- [Existence of Hall π-subgroups](hall-subgroups-exist-in-soluble-groups.md)
+- [Conjugacy of Hall π-subgroups](hall-subgroups-conjugate-in-soluble-groups.md)
+- [Every π-subgroup lies in a Hall π-subgroup](pi-subgroups-lie-in-hall-subgroups-of-soluble-groups.md)
+- [Hall's characterization of soluble groups](soluble-of-hall-subgroups-for-all-prime-sets.md)
+- [Chunikhin's extension theorem for Cπ-groups](extensions-of-cpi-groups-are-cpi.md)
+
+## Definitions and further results
+
+- [Kourovka Problem 3.62 (extensions of Dπ-groups)](d-pi-group-extension-closed.md)
+- [Extensions of Dπ-groups by Dπ-groups are Dπ-groups](d-pi-group-extension-closed-holds.md)
 - [π-numbers (Kourovka 18.31)](is-pi-number.md)
 - [π-subgroups](is-pi-subgroup.md)
 - [Hall π-subgroups (Kourovka 18.31)](is-hall-pi-subgroup.md)
@@ -7,7 +19,10 @@
 - [Dπ-groups](is-dpi-group.md)
 - [The π-core](pi-core.md)
 - [Three Hall π-subgroups meeting in the π-core (Kourovka 18.31)](three-hall-subgroups-intersect-in-core.md)
-- [Three Hall π-subgroups need not meet in the π-core](three-hall-subgroups-intersect-in-core-r.md)
+- [Zenkov's group `L₂(27) ⋊ ⟨φ⟩` (Kourovka 18.31)](group.md)
+- [Order of Zenkov's group](card-group.md)
+- [Zenkov's group is a `D_π`-group for `π = {3, 13}`](is-dpi-group-2-2.md)
+- [Negation of three Hall π-subgroups of a $D_\pi$-group meeting in its π-core, as a statement](three-hall-subgroups-intersect-in-core-r.md)
 - [$\pi$-numbers](is-pi-number-2.md)
 - [Hall $\pi$-subgroups](is-hall-pi-subgroup-2.md)
 - [$D_\pi$-groups](is-dpi.md)
@@ -18,12 +33,18 @@
 - [Maximal $\pi$-subgroup](is-maximal-pi-subgroup-2.md)
 - [$C_\pi$-group](is-cpi-group.md)
 - [$D_\pi$-group](is-dpi-group-2.md)
+- [Zenkov's group has trivial `{3, 13}`-core](pi-core-eq-bot.md)
+- [Any three Hall $\{3, 13\}$-subgroups of Zenkov's group meet nontrivially](inf-inf-ne-bot-of-is-hall-pi-subgroup.md)
 - [Kourovka Problem 17.44(a): overgroups of Hall subgroups in $C_\pi$-groups](hall-overgroup-cpi.md)
 - [Kourovka Problem 17.44(b): overgroups of Hall subgroups in $D_\pi$-groups](hall-overgroup-dpi.md)
 - [Overgroups of Hall subgroups in $C_\pi$-groups are $C_\pi$-groups](hall-overgroup-cpi-holds.md)
 - [Overgroups of Hall subgroups in $D_\pi$-groups are $D_\pi$-groups](hall-overgroup-dpi-holds.md)
+- [Kourovka Problem 3.61 (Hall subgroups of centralizers of automorphisms)](automorphism-centralizer-has-hall-subgro.md)
+- [A Hall-subgroup criterion for centralizers of automorphisms](automorphism-centralizer-has-hall-subgro-2.md)
 - [π-numbers](is-pi-number-4.md)
 - [Hall π-subgroups](is-hall-pi-subgroup-4.md)
 - [The class $E_\pi$ of groups with a Hall π-subgroup](has-hall-pi-subgroup.md)
 - [Zavarnitsine's question on Hall subgroups for intersections of prime sets](hall-subgroup-for-intersection-of-prime.md)
 - [Hall subgroups exist for intersections of prime sets](hall-subgroup-for-intersection-of-prime-2.md)
+- [Kourovka Problem 5.65 (Hall subgroups of subdirect products)](hall-subgroups-subdirect-closed.md)
+- [Subdirect products of groups with Hall π-subgroups](hall-subgroups-subdirect-closed-holds.md)

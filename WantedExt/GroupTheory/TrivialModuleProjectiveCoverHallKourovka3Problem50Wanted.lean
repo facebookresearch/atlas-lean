@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.TrivialModuleProjectiveCoverHallKourovka3Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.50 (A. I.
-Saksonov). UnsolvedMath record UM-00700199 (`KOU-3.50`), dataset ulamai/UnsolvedMath v1.8.0.
+Saksonov). UnsolvedMath record UM-00700199 (`KOU-3.50`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G` is finite. The projective indecomposable module of the trivial representation is `kG e` for a
 primitive idempotent `e` of `kG` (the only idempotents `f` with `f e = f = e f` are `0` and `e`)

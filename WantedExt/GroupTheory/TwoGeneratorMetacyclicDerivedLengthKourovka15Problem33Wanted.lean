@@ -27,11 +27,12 @@ namespace MathlibExt.GroupTheory.TwoGeneratorMetacyclicDerivedLengthKourovka15Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.33 (Ya. G.
-Berkovich). UnsolvedMath record UM-00701121 (`KOU-15.33`), dataset ulamai/UnsolvedMath v1.8.0.
+Berkovich). UnsolvedMath record UM-00701121 (`KOU-15.33`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Metacyclic means a cyclic normal subgroup with cyclic quotient. "Bounded" is replaced by the bound
-`2` of the resolution, `G'' = 1`, i.e. `derivedSeries G 2 = ⊥`. The `2`-generator subgroups are the
-subgroups `⟨x, y⟩` for arbitrary `x, y` (cyclic ones included).
+`2` of the resolution, `G'' = 1`, i.e. `Subgroup.derivedSeries G 2 = ⊥`. The `2`-generator subgroups
+are the subgroups `⟨x, y⟩` for arbitrary `x, y` (cyclic ones included).
 -/
 
 /-- **Metacyclic group.** A group $G$ is metacyclic if it has a cyclic normal subgroup $N$ such
@@ -45,7 +46,7 @@ metacyclic has derived length at most $2$, that is, its second derived subgroup 
 trivial. -/
 def twoGeneratorMetacyclicMetabelian : Prop :=
   ∀ (G : Type) [Group G] [Finite G], IsPGroup 2 G →
-    (∀ x y : G, IsMetacyclic (Subgroup.closure ({x, y} : Set G))) → derivedSeries G 2 = ⊥
+    (∀ x y : G, IsMetacyclic (Subgroup.closure ({x, y} : Set G))) → Subgroup.derivedSeries G 2 = ⊥
 
 /--
 **Finite $2$-groups with metacyclic $2$-generator subgroups are metabelian (Kourovka

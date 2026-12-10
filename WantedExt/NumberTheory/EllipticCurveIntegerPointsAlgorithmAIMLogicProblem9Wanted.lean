@@ -28,7 +28,7 @@ namespace MathlibExt.NumberTheory.EllipticCurveIntegerPointsAlgorithmAIMLogicPro
 Source: AimPL: Definability and decidability problems in number theory, Section 3 (Decidability),
 Problem 3.1 (proposed by Chris Hall and Alexandra Shlapentokh), American Institute of Mathematics
 problem lists, https://aimpl.org/definedecide/3/. UnsolvedMath record UM-20002233
-(`AIM-LOGIC-0009`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-LOGIC-0009`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reading: question (2) is stated. The curve has integer coefficients `A, B` and is an elliptic curve,
 i.e. `4A³ + 27B² ≠ 0` (the hypothesis is needed: for `A = B = 0` the cuspidal cubic `y² = x³` has
@@ -62,8 +62,8 @@ points on any curve of genus at least 1, but 'Siegel's argument cannot provide a
 determining all the integer points on the curve. The purpose of the present paper is to establish
 such an algorithm in the case of curves of genus 1.' (The first effective bound for y² = ax³ + bx² +
 cx + d is A. Baker, The Diophantine equation y² = ax³ + bx² + cx + d, J. London Math. Soc. 43
-(1968), 1-9, https://doi.org/10.1112/jlms/s1-43.1.1.) An elliptic curve y² = x³ + Ax + B with 4A³ +
-27B² ≠ 0 is a curve of genus 1, https://doi.org/10.1017/S0305004100045904.
+(1968), 1-9, https://doi.org/10.1112/jlms/s1-43.1.1.) That an elliptic curve y² = x³ + Ax + B with
+4A³ + 27B² ≠ 0 is a curve of genus 1 is standard, not part of the Baker-Coates citation.
 -/
 public theorem_wanted ellipticCurveIntegerPointsEnumerable_holds :
     ellipticCurveIntegerPointsEnumerable

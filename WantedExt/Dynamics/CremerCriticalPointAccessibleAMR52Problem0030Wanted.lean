@@ -30,7 +30,7 @@ namespace MathlibExt.Dynamics.CremerCriticalPointAccessibleAMR52Problem0030Wante
 Source: J. Milnor (ed.), Problems in holomorphic dynamics (Stony Brook, 1992), arXiv:math/9205209,
 Problems on local connectivity, Problem 5,
 https://www.math.stonybrook.edu/open-problems-dynamical-systems. UnsolvedMath record UM-05300030
-(`AMR-052-0030`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-052-0030`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The Julia set of `P_α` is the boundary of its filled Julia set (bounded orbits). `0` is a Cremer
 point when `α` is irrational and `P_α` is not linearizable at `0` (no holomorphic `φ` on a disc with
@@ -71,7 +71,7 @@ def IsAccessible (α : ℝ) (z : ℂ) : Prop :=
   ∃ γ : ℝ → ℂ, ContinuousOn γ (Set.Icc 0 1) ∧ (∀ t ∈ Set.Ico (0 : ℝ) 1, γ t ∉ juliaSet α) ∧
     γ 1 = z
 
-/-- Milnor's question, with a positive answer: for some Cremer parameter `α`, the critical point
+/-- The proposition Milnor's question asks about: for some Cremer parameter `α`, the critical point
 `-λ/2` of `P_α` is accessible from the complement of the Julia set. -/
 def cremerCriticalPointAccessible : Prop :=
   ∃ α : ℝ, IsCremer α ∧ IsAccessible α (-(multiplier α) / 2)

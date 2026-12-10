@@ -18,11 +18,13 @@ where each $\exists x'_i$ is the [existential quantification](exists-var.md) of 
 
 In symbolic model checking, $f$ is the transition relation $\Delta(\bar x, \bar x')$ and $g$ is a state set renamed to the primed variables. The relational product is then the set of states with a successor in the set.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Existential quantification of a BDD over a variable](exists-var.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Evaluation of apply](../reduced-ordered-binary-decision-diagrams-canonic/eval-apply.md)
 - [Quantification preserves ROBDDs](is-robdd-exists-var.md)
