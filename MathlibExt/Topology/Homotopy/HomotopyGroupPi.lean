@@ -32,8 +32,9 @@ path-connected, the statements here fix basepoints and need no connectedness.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.1,
-  Proposition 4.2 (page 343).
+* A. Hatcher, *Algebraic Topology*, the author's online edition
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022),
+  §4.1, Proposition 4.2, p. 343. Page numbers here are those of that edition.
 -/
 
 @[expose] public section
@@ -60,9 +61,9 @@ $\mathrm{pr}_i\colon \prod_j X_j \to X_i$, is bijective. Here $\pi_N(Y, y)$ is t
 homotopy classes, relative to the boundary of the cube $[0,1]^N$, of continuous maps
 $[0,1]^N \to Y$ sending that boundary to $y$.
 
-Source: A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Proposition 4.2,
-page 343, which states that $\pi_n\bigl(\prod_\alpha X_\alpha\bigr) \cong \prod_\alpha
-\pi_n(X_\alpha)$ for all $n$ and any family of path-connected spaces; it is the case
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
+Proposition 4.2, page 343, which states that $\pi_n\bigl(\prod_\alpha X_\alpha\bigr) \cong
+\prod_\alpha \pi_n(X_\alpha)$ for all $n$ and any family of path-connected spaces; it is the case
 $N = \{1, \dots, n\}$, here with basepoints and without connectedness. -/
 theorem pi_mapOfEq_eval_bijective :
     Function.Bijective fun (a : HomotopyGroup N (∀ i, X i) x) (i : ι) ↦
@@ -88,8 +89,9 @@ $[f] \mapsto ([\mathrm{pr}_i \circ f])_i$, induced by the projections
 $\mathrm{pr}_i\colon \prod_j X_j \to X_i$, is bijective, so it is a group isomorphism. Thus these
 homomorphisms are isomorphisms in every degree $k \ge 1$.
 
-Source: A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Proposition 4.2,
-page 343, stated there for path-connected spaces with basepoints left implicit. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
+Proposition 4.2, page 343, stated there for path-connected spaces with basepoints left implicit.
+-/
 theorem pi_mapOfEqMonoidHom_eval_bijective (n : ℕ) :
     Function.Bijective (MonoidHom.pi fun i : ι ↦
       mapOfEqMonoidHom (N := Fin (n + 1)) (ContinuousMap.eval i)
