@@ -56,9 +56,10 @@ private lemma detects {n : ℕ} (D : Matrix (Fin n) (Fin n) (ZMod 2)) (hne : D �
   rw [← expect_div,b] at le
   linarith
 
-/-- **Bilinear check for a tensor square.** Let $v$ be a binary vector and $M$ a claimed binary
-matrix for $vv^\top$. Independently sample uniform binary vectors $x,y$ and compare
-$(y^\top v)(v^\top x)$ with $y^\top Mx$. If the claim is correct the check always accepts.
+/-- **Bilinear check for a tensor square.** Let $v\in\mathbb F_2^n$ and let $M$ be a claimed
+matrix over $\mathbb F_2$ for $vv^\top$. Independently sample uniform $x,y\in\mathbb F_2^n$ and
+compare $(y^\top v)(v^\top x)$ with $y^\top Mx$, computing modulo $2$. If the claim is correct the
+check always accepts.
 Otherwise it rejects with probability at least $1 / 4$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
