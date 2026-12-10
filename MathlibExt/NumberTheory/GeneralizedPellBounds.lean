@@ -71,7 +71,8 @@ $s=\sqrt u$ and $r=\sqrt{|N|}$. Each integral solution $x^2-dy^2=N\ne0$ has the 
 $x+y\sqrt d=(X+Y\sqrt d)u^k$ for integers $k,X,Y$ with $X^2-dY^2=N$,
 $|X|\le r(s+1/s)/2$ and $|Y|\le r(s+1/s)/(2\sqrt d)$. If $N>0$, the same representative
 satisfies $|Y|\le\sqrt N(s-1/s)/(2\sqrt d)<\sqrt{Nu}/(2\sqrt d)$.
-See Keith Conrad, *Pell's Equation, II*, §3, Theorem 3.3, pp. 4–6. -/
+
+Source: Keith Conrad, *Pell's Equation, II*, §3, Theorem 3.3, pp. 4–6. -/
 public theorem exists_bounded_generalized_solution {d N : ℤ} (hd : 0 < d) (hd' : ¬ IsSquare d)
     (ε : Solution₁ d) (ha : 0 < ε.x) (hb : 0 < ε.y) (hN : N ≠ 0) {x y : ℤ}
     (hxy : x ^ 2 - d * y ^ 2 = N) :
