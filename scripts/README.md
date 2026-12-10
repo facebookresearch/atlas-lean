@@ -62,6 +62,12 @@ diagnostics workflow; and `check_public_references.py`, the advisory Public refe
 - `check_mathgraph_map.py` checks the map of the pages imported from mathgraph
   ([mathgraph-import.md](../docs/mathgraph-import.md)).
 - `next_task.py` is the task picker, AutoformBot's too (`.autoform/work.toml`).
+- `graph_folder.py` decides the wiki's folder, `graph/` or, before the move, `blueprint/`, of a commit (`at`, and
+  `laid_out` to read one commit in another's folder) or of a checkout (`checkout`, and `consistent`, which also holds it
+  to the checkout's commit); a tree with both folders, neither roadmap or an empty one is a `FolderError`, never a
+  default. The workflows run its command line and keep the answer in their environment variable `GRAPH_DIR`; no
+  script defines a constant of that name. By design, the scripts that read the wiki fail closed when run from an
+  archive of `scripts/` alone, with no wiki beside it: run them from a full worktree of main.
 
 Rules: [the graph rules](../docs/graph/rules.md), [maintaining the graph](../docs/graph/maintaining.md),
 [cards](../docs/graph/cards.md) and [the graph in pull requests](../docs/contributing/graph-in-pull-requests.md). The
@@ -82,7 +88,7 @@ Pages runs them. Rules: [the website](../docs/infra/website.md), [Mathlib pages]
 [merging](../docs/infra/merging.md).
 
 For a pull request that conflicts with `main` only in bookkeeping files, `remerge_bookkeeping.py` merges `main` into
-its head in a temporary worktree and resolves those files mechanically. It merges `blueprint/links/*.jsonl` row by row,
+its head in a temporary worktree and resolves those files mechanically. It merges `graph/links/*.jsonl` row by row,
 keyed by article id, and the placements of `scripts/taxonomy.json` keyed by module; it regenerates
 `scripts/wiki-sync.json` with the scoped sync and lists the head's items on conflicting folder pages, each in its own
 section, with the sync's own helpers (these two need Autoform). It refuses any other conflict, and does nothing when the

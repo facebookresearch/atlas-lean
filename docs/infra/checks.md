@@ -40,7 +40,7 @@ These report but never block:
 A check skips what a pull request cannot affect, and a skipped required check
 counts as passed. `scripts/ci_scope.py` decides:
 
-- `build` is skipped when every changed path is graph data (`blueprint/` and
+- `build` is skipped when every changed path is graph data (`graph/` and
   the graph's data files under `scripts/`) or documentation (Markdown outside
   `scripts/` and `.github/`, and `.agents/` and `.claude/`).
 - `repository integrity` skips the tool test suites of `scripts/test_scripts.sh`

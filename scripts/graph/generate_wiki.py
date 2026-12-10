@@ -34,8 +34,14 @@ from autoform_cli.lean import index_project
 from autoform_cli.markdown import article_parts, link_targets, outside_fences
 from autoform_cli.status import DEFINITION_DECLARATIONS
 
+if __package__:
+    from . import graph_folder
+else:
+    import graph_folder
+
 ROOT = Path(__file__).resolve().parents[2]
-VAULT = ROOT / "blueprint"
+# The wiki's folder, graph/ or blueprint/, whichever this checkout has (graph_folder).
+VAULT = ROOT / graph_folder.at_import(ROOT)
 ROADMAP = VAULT / "roadmap"
 SOURCES = VAULT / "sources"
 PAGE_MAP = VAULT / "pages.json"
@@ -1846,7 +1852,7 @@ def page_entry(text: str, label: str | None = None) -> dict[str, str]:
 
 
 def render_page_map(files: dict[Path, str], labels: dict[Path, str] | None = None) -> str:
-    """blueprint/pages.json: the entry of every generated page that has one, by its path in the roadmap, a line each.
+    """graph/pages.json: the entry of every generated page that has one, by its path in the roadmap, a line each.
 
     labels holds the page_key of each page without a Lean name, which the page itself does not show.
     """
@@ -1862,7 +1868,7 @@ def render_page_map(files: dict[Path, str], labels: dict[Path, str] | None = Non
 
 
 def committed_pages() -> dict[Path, dict[str, str]]:
-    """Each page's entry in blueprint/pages.json, as the last regeneration left it."""
+    """Each page's entry in graph/pages.json, as the last regeneration left it."""
     if not PAGE_MAP.is_file():
         return {}
     return {ROADMAP / path: entry for path, entry in json.loads(PAGE_MAP.read_text()).items()}
@@ -1896,7 +1902,7 @@ def pages_by_lean() -> dict[str, Path]:
 
 def generate(titles: dict | None = None, dependency_file: Path | None = None, rendered: list | None = None, index=None,
              unindexed: list | None = None) -> dict[Path, str]:
-    """Every page, by path, with blueprint/pages.json; ``titles`` as load_library takes them, and the Lean
+    """Every page, by path, with graph/pages.json; ``titles`` as load_library takes them, and the Lean
     dependency edges from ``dependency_file`` (default sources/v2/lean-dependencies.json) when it exists.
     Every article's Target is added to ``rendered`` when given, and each documented declaration the Lean index
     lacks, as `path:line name`, to ``unindexed``; ``index`` is the project's, when already built."""

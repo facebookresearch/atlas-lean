@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.graph import card_moves, cards
+from scripts.graph import card_moves, cards, graph_folder
 from scripts.graph import generate_wiki as wiki
 
 THEOREM = {"kind": "theorem", "status": "formalized"}
@@ -113,12 +113,12 @@ def site_index(hook) -> dict:
 
 
 class Vault(unittest.TestCase):
-    """A small blueprint/ the scripts' paths point into, laid out as lean-facts leaves the build's checkout."""
+    """A small graph/ the scripts' paths point into, laid out as lean-facts leaves the build's checkout."""
 
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.tmp)
-        vault = self.tmp / "blueprint"
+        vault = self.tmp / "graph"
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(card_moves, "ROOT", self.tmp),
                     patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
@@ -545,8 +545,8 @@ class Origins(Vault):
                 (rollup[:4] + ["--registry", str(other)], 1, f"the registry was not made with {dependencies}"),
                 (["rollup", str(registry_file)] + rollup[2:], 2, "are one file"),
                 (["rollup", str(self.tmp / "link.json")] + rollup[2:], 2, "is a symbolic link"),
-                (["rollup", str(cards.links_dir() / "_defaults.json")] + rollup[2:], 2, "is inside blueprint/"),
-                (["rollup", str(wiki.ROADMAP / g / "a" / "a-main.md")] + rollup[2:], 2, "is inside blueprint/"),
+                (["rollup", str(cards.links_dir() / "_defaults.json")] + rollup[2:], 2, "is inside graph/"),
+                (["rollup", str(wiki.ROADMAP / g / "a" / "a-main.md")] + rollup[2:], 2, "is inside graph/"),
                 (["rollup", str(base / "new.json")] + rollup[2:] + history, 2, "is inside --base-links")):
             with self.subTest(argv=argv[1]), contextlib.redirect_stdout(io.StringIO()), \
                     contextlib.redirect_stderr(io.StringIO()) as errors:
@@ -1131,7 +1131,7 @@ class LegacyRows(Vault):
         # North.mark alone matches the module and name, and a first run links it. Then a commit changes only the
         # Lean: South.mark beside North.mark (the module and name now match two), or in its place. On the checkout
         # the first run synced, whose Lean link would read as authored, lean-facts refuses before it writes anything;
-        # the clean checkout of that commit, its blueprint/ restored, gives no owner and a stale page, or South.mark
+        # the clean checkout of that commit, its graph/ restored, gives no owner and a stale page, or South.mark
         # proved.
         from scripts.graph import extract_v2_lean_dependencies as extract
         north = "namespace North\ntheorem mark : True := trivial\nend North\n"
@@ -1160,9 +1160,9 @@ class LegacyRows(Vault):
                 self.assertEqual(self.extract()[0], 0)
                 status, _, _, errors = self.consume()
                 self.assertEqual(status, 1)
-                self.assertIn("blueprint/ is not as committed", errors)
+                self.assertIn("graph/ is not as committed", errors)
                 self.assertEqual({path: path.read_bytes() for path in wiki.VAULT.rglob("*") if path.is_file()}, synced)
-                git("checkout", "-q", "HEAD", "--", "blueprint")
+                git("checkout", "-q", "HEAD", "--", "graph")
                 self.assertEqual(run(), ([owner], link(owner), "atlas", False, "fully_proved") if owner
                                  else ([], None, "none", True, "can_state"))
 
@@ -1177,7 +1177,7 @@ class LegacyRows(Vault):
         self.assertEqual((synced, rolled, data), (0, 1, None))
         self.assertIn("the extraction records North.mark, which credits no statement page", errors)
         self.assertNotIn("object", self.row())
-        subprocess.run(["git", "-C", str(wiki.ROOT), "checkout", "-q", "--", "blueprint"], check=True)
+        subprocess.run(["git", "-C", str(wiki.ROOT), "checkout", "-q", "--", "graph"], check=True)
         self.assertEqual(self.extract(), (0, ""))
         synced, rolled, data, errors = self.consume()
         self.assertEqual((synced, rolled), (0, 0), errors)
@@ -2699,7 +2699,7 @@ class Counterparts(Vault):
         # Defaults would give a counterpart to every row, a credited or a folder page's included: the check names the
         # defaults file, whether the counterpart there is well formed or not, and the rows' own are checked as ever.
         def message(path: str) -> str:
-            return (f"blueprint/links/_defaults.json sets `counterpart` at `{path}`, which would give every row that "
+            return (f"graph/links/_defaults.json sets `counterpart` at `{path}`, which would give every row that "
                     "counterpart; a counterpart belongs on a planned statement page's own row: remove it from the "
                     "defaults")
 
@@ -3080,7 +3080,7 @@ class LedgerCheck(Vault):
         folder.mkdir()
         alias = self.tmp / "build" / "defaults.json"
         os.link(cards.links_dir() / "_defaults.json", alias)
-        for output, said in ((cards.links_dir() / "out.json", "is inside blueprint/"),
+        for output, said in ((cards.links_dir() / "out.json", "is inside graph/"),
                              (wiki.ROOT / "scripts" / cards.MOVES, "are one file"),
                              (alias, "and the links file _defaults.json are one file"),
                              (link, "is a symbolic link"), (folder, "is there but is no regular file")):
@@ -3480,12 +3480,12 @@ class Fragments(Vault):
                                      capture_output=True).stdout
             subprocess.run(["tar", "-x", "-C", str(work)], input=archive, check=True)
         (work / "links").mkdir()
-        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:blueprint/links/Algebra.jsonl"))
+        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:graph/links/Algebra.jsonl"))
         known, problems = card_moves.base_from_folder(work / "scripts")
         self.assertEqual(problems, [])
         renames = work / "renames.tsv"
         renames.write_text(self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", base, "HEAD", "--",
-                                    "blueprint/roadmap"))
+                                    "graph/roadmap"))
         return self.snapshot(base=known, base_annotations=cards.read_links(work / "links"),
                              renames=cards.read_renames(renames))
 
@@ -3908,7 +3908,7 @@ class Fragments(Vault):
         # folder each arrive at s once.
         shutil.rmtree(wiki.ROOT / cards.FRAGMENTS)
         self.git("checkout", "-q", "--", ".")
-        self.git("clean", "-q", "-f", "-d", "--", "blueprint", "scripts")
+        self.git("clean", "-q", "-f", "-d", "--", "graph", "scripts")
         self.rows = copy.deepcopy(self.at_base)
         self.remove(f"{g}/s.md")
         (wiki.ROADMAP / f"{g}/f").rename(wiki.ROADMAP / f"{g}/s")
@@ -4429,7 +4429,7 @@ class Fragments(Vault):
         structure = self.commit("structure")
         at_structure = copy.deepcopy(self.rows)
         modes = {line.split("\t", 1)[1].rsplit("/", 2)[-2]: line.split()[0]
-                 for line in self.git("ls-tree", "-r", "HEAD", "--", f"blueprint/roadmap/{g}").splitlines()
+                 for line in self.git("ls-tree", "-r", "HEAD", "--", f"graph/roadmap/{g}").splitlines()
                  if line.endswith("/README.md")}
         self.assertEqual({name: modes[name] for name in layout}, {"linked": "120000", "dangling": "120000",
                                                                   "submodule": "160000", "regular": "100644"})
@@ -4515,12 +4515,12 @@ class Fragments(Vault):
                 head, path = line.split("\t", 1)
                 if not path.startswith((cards.FROZEN, f"{cards.FRAGMENTS}/")):
                     gone.add(head.split()[2])
-        readme = self.git("rev-parse", f"HEAD:blueprint/roadmap/{g}/README.md").strip()
+        readme = self.git("rev-parse", f"HEAD:graph/roadmap/{g}/README.md").strip()
         self.assertIn(readme, gone)
         for oid in gone:
             (self.tmp / ".git" / "objects" / oid[:2] / oid[2:]).unlink()
         self.assertNotEqual(subprocess.run(["git", "-C", str(self.tmp), "cat-file", "-e", readme]).returncode, 0)
-        shutil.rmtree(self.tmp / "blueprint")
+        shutil.rmtree(self.tmp / "graph")
         self.assertEqual(runs(), said)
 
     def test_a_restamp_passes_a_published_fragment_stamped_ahead(self) -> None:
@@ -4755,15 +4755,21 @@ class RequiredCheckClosure(unittest.TestCase):
     entries below the roadmap, is a folder, which such a scanner neither follows nor counts."""
 
     def test_the_required_check_imports_the_standard_library_alone(self) -> None:
-        tree = ast.parse(Path(card_moves.__file__).read_text())
-        imported = set()
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                imported |= {alias.name.split(".")[0] for alias in node.names}
-            elif isinstance(node, ast.ImportFrom):
-                self.assertEqual(node.level, 0, ast.dump(node))
-                imported.add(node.module.split(".")[0])
-        self.assertEqual(sorted(name for name in imported if name not in sys.stdlib_module_names | {"__future__"}), [])
+        # Besides the standard library, card_moves.py imports one module beside it, graph_folder.py, which finds the
+        # roadmap's folder; that one imports the standard library alone.
+        for module, beside in ((card_moves, ["graph_folder"]), (graph_folder, [])):
+            tree = ast.parse(Path(module.__file__).read_text())
+            imported = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    imported |= {alias.name.split(".")[0] for alias in node.names}
+                elif isinstance(node, ast.ImportFrom) and node.level:
+                    self.assertEqual((node.level, node.module), (1, None), ast.dump(node))
+                    imported |= {alias.name for alias in node.names}
+                elif isinstance(node, ast.ImportFrom):
+                    imported.add(node.module.split(".")[0])
+            self.assertEqual(sorted(name for name in imported if name not in sys.stdlib_module_names | {"__future__"}),
+                             beside, module.__name__)
 
     @staticmethod
     def named(text: str, root: Path, here: str) -> set[str]:
@@ -4793,8 +4799,10 @@ class RequiredCheckClosure(unittest.TestCase):
         root = Path(card_moves.__file__).resolve().parents[2]
         text = Path(card_moves.__file__).read_text()
         # Exactly itself, the frozen file and the glob of the fragments' files, whether or not the folder exists yet;
-        # the folder's own path counts only while it does not, as a file the checks may come to read.
+        # the folder's own path counts only while it does not, as a file the checks may come to read. Of the checkout,
+        # it also imports graph_folder.py, which finds the roadmap's folder from Git's tree entries alone.
         ledger = {"scripts/graph/card_moves.py", card_moves.FROZEN, f"glob:{card_moves.FRAGMENT_FILES}"}
+        helper = {"scripts/graph/graph_folder.py"}
         for folder in (False, True):
             with self.subTest(folder=folder), tempfile.TemporaryDirectory() as checkout:
                 (Path(checkout) / "scripts" / "graph").mkdir(parents=True)
@@ -4806,7 +4814,10 @@ class RequiredCheckClosure(unittest.TestCase):
                 self.assertEqual(self.named(text, Path(checkout), "scripts/graph"),
                                  ledger | ({card_moves.FRAGMENTS} if not folder else set()))
         found = self.named(text, root, "scripts/graph")
-        self.assertLessEqual(found, ledger | {card_moves.FRAGMENTS}, found - ledger)
+        self.assertLessEqual(found, ledger | helper | {card_moves.FRAGMENTS}, found - ledger - helper)
+        # The helper itself names no file of the checkout but its own: it reads Git's tree entries and asks whether
+        # two folders are there.
+        self.assertLessEqual(self.named(Path(graph_folder.__file__).read_text(), root, "scripts/graph"), helper)
         # The glob is the reader's own: every fragment is one of its files, and an entry that is not, none.
         self.assertIsNone(card_moves.name_problem("20260101T000000Z-a.jsonl"))
         self.assertIsNotNone(card_moves.name_problem("20260101T000000Z-a.json"))
@@ -4817,6 +4828,71 @@ class RequiredCheckClosure(unittest.TestCase):
         # The folder it lists, a folder's path with no extension, the scanner counts as no file.
         self.assertNotIn(card_moves.ROADMAP, found)
 
+
+
+class AcrossTheMove(unittest.TestCase):
+    """The move ledger's checks across the wiki's move from blueprint/ to graph/ (scripts/graph/graph_folder.py): each
+    commit's roadmap is read in its own folder, and a page that only moved with its folder keeps its address."""
+
+    PAGES = {"roadmap/README.md": "# Roadmap\n", "roadmap/A/README.md": "# A\n", "roadmap/A/B/README.md": "# B\n",
+             "roadmap/A/p.md": "# p\n", "roadmap/A/B/q.md": "# q\n"}
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        self.git("init", "-q", "-b", "main")
+        for path, text in self.PAGES.items():
+            self.write(f"blueprint/{path}", text)
+        self.write("scripts/card-moves.jsonl", "")
+        self.base = self.commit("base")
+        self.git("mv", "blueprint", "graph")
+        self.head = self.commit("move")
+
+    def write(self, path: str, text: str) -> None:
+        (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / path).write_text(text)
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                              check=True, capture_output=True, text=True).stdout
+
+    def commit(self, message: str) -> str:
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+        return self.git("rev-parse", "HEAD").strip()
+
+    def test_the_live_folders_are_read_in_each_commit_s_own_folder(self) -> None:
+        self.assertEqual(card_moves.live_folders(self.root, self.base), {"A", "A/B"})
+        self.assertEqual(card_moves.live_folders(self.root, self.head), {"A", "A/B"})
+        self.write("blueprint/roadmap/C/README.md", "# C\n")
+        both = self.commit("both")
+        with self.assertRaises(graph_folder.FolderError):
+            card_moves.live_folders(self.root, both)
+
+    def test_the_required_check_passes_the_move_against_its_base(self) -> None:
+        # As ci.yml's `check the graph` runs it, on the move's head checked out, against its base.
+        for name in ("card_moves.py", "graph_folder.py"):
+            self.write(f"scripts/graph/{name}", (Path(card_moves.__file__).parent / name).read_text())
+        ran = subprocess.run([sys.executable, "scripts/graph/card_moves.py", "check", "--base", self.base],
+                             cwd=self.root, capture_output=True, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        self.assertEqual((ran.returncode, ran.stdout, ran.stderr), (0, f"0 ledger rows checked against {self.base}\n", ""))
+
+    def test_a_rename_from_one_folder_to_the_other_is_no_move(self) -> None:
+        renames = self.root / "renames.tsv"
+        renames.write_text("R100\tblueprint/roadmap/A/p.md\tgraph/roadmap/A/p.md\n"
+                           "R090\tblueprint/roadmap/A/B/q.md\tgraph/roadmap/A/q.md\n"
+                           "R100\tgraph/roadmap/A/x.md\tgraph/roadmap/A/y.md\n"
+                           "R100\tblueprint/roadmap/A/u.md\tblueprint/roadmap/A/v.md\n"
+                           "M\tgraph/roadmap/A/z.md\nR100\tscripts/a.md\tscripts/b.md\n"
+                           "R100\tblueprint/links/A.jsonl\tgraph/links/A.jsonl\n")
+        self.assertEqual(cards.read_renames(renames), [("A/B/q.md", "A/q.md"), ("A/x.md", "A/y.md"),
+                                                       ("A/u.md", "A/v.md")])
+        # The card job reads the base in the head's folder: Git then finds no rename at all for the move.
+        tree = graph_folder.laid_out(self.base, "graph", self.root)
+        renames.write_text(self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", tree, self.head, "--",
+                                    "graph/roadmap"))
+        self.assertEqual(cards.read_renames(renames), [])
+        self.assertEqual(renames.read_text(), "")
 
 class NewMoves(Vault):
     """`scripts/graph/card_moves.py new-moves` starts a fragment named with the current UTC time; with --take-appended it
@@ -5108,7 +5184,7 @@ class NewMovesEntryPoint(unittest.TestCase):
     each helper writes in the checkout it is run from, and refuses before it writes, changing nothing there or anywhere
     else, when scripts/ is a link to another checkout's scripts, or when the script run is another checkout's."""
 
-    MODULES = ("card_moves.py",)
+    MODULES = ("card_moves.py", "graph_folder.py")
     PUBLISHED = json.dumps({"page": "Algebra/old", "to": "Algebra/p", "article_id": af(20)}) + "\n"
     ADDED = json.dumps({"page": "Algebra/older", "to": "Algebra/q", "article_id": af(21)}) + "\n"
 
@@ -5467,7 +5543,7 @@ class FragmentOrder(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.tmp)
-        vault = self.tmp / "blueprint"
+        vault = self.tmp / "graph"
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(card_moves, "ROOT", self.tmp),
                     patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
@@ -5721,7 +5797,7 @@ class ChronologyControls(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.tmp)
-        vault = self.tmp / "blueprint"
+        vault = self.tmp / "graph"
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(card_moves, "ROOT", self.tmp),
                     patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
@@ -6044,7 +6120,7 @@ class OccupancyEpochs(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.tmp)
-        vault = self.tmp / "blueprint"
+        vault = self.tmp / "graph"
         for one in (patch.object(wiki, "ROOT", self.tmp), patch.object(card_moves, "ROOT", self.tmp),
                     patch.object(wiki, "VAULT", vault),
                     patch.object(wiki, "ROADMAP", vault / "roadmap"),
@@ -6379,12 +6455,12 @@ class RedirectElements:
 
 
 class RealLinks(unittest.TestCase):
-    """On the checkout's own blueprint/links/, where it has one: the moves check reads the annotations as
+    """On the checkout's own graph/links/, where it has one: the moves check reads the annotations as
     read_annotations does, and the hook computes the receipt's digest of them."""
 
     def test_the_real_links_read_alike(self) -> None:
         if not any(cards.links_dir().glob("*.jsonl")):
-            self.skipTest("this checkout has no blueprint/links/")
+            self.skipTest("this checkout has no graph/links/")
         snapshot = cards.links_snapshot()
         self.assertEqual(cards.snapshot_annotations(snapshot), cards.read_annotations())
         self.assertEqual(cards.links_digest(snapshot), load_hook().links_digest(cards.links_dir()))
@@ -6397,7 +6473,7 @@ class RealCards(unittest.TestCase):
 
     def test_no_real_card_is_a_folder_of_the_taxonomy(self) -> None:
         if not any(cards.links_dir().glob("*.jsonl")):
-            self.skipTest("this checkout has no blueprint/links/")
+            self.skipTest("this checkout has no graph/links/")
         folders = cards.card_folders(cards.read_annotations())
         self.assertEqual({folder.as_posix(): structure for folder in folders
                           if (structure := cards.structural(folder)) is not None}, {})
@@ -6448,9 +6524,9 @@ class SiteHistory(Vault):
         work = Path(tempfile.mkdtemp(dir=self.scratch))
         renames = work / "renames.tsv"
         renames.write_text(self.git("-c", "diff.renameLimit=0", "diff", "--name-status", "-M", base, head, "--",
-                                    "blueprint/roadmap"))
+                                    "graph/roadmap"))
         (work / "links").mkdir()
-        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:blueprint/links/Algebra.jsonl"))
+        (work / "links" / "Algebra.jsonl").write_text(self.git("show", f"{base}:graph/links/Algebra.jsonl"))
         (work / "scripts").mkdir()
         (work / "scripts" / cards.MOVES).write_text(self.git("show", f"{base}:scripts/{cards.MOVES}"))
         if self.git("ls-tree", base, "--", cards.FRAGMENTS):
