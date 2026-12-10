@@ -1,8 +1,8 @@
 # Decay and recovery of a product supplied at a constant rate
 
-A product supplied at the constant rate $q$ and changing at the rate $\lambda$ recovers toward $q/\lambda$ after part of it is removed, while the removed part decays as $e^{-\lambda t}$; the fractions regained and lost over any interval are equal, and from equilibrium the total activity stays $q$.
+A product supplied at the constant rate $q$ and changing at the rate $\lambda$ recovers toward $q/\lambda$ after part of it is removed, while the removed part [decays as $e^{-\lambda t}$](../../../EarthScience/geochronology-and-stratigraphy/radioactive-decay-and-half-life/README.md); the fractions regained and lost over any interval are equal, and from equilibrium the total activity stays $q$.
 
-Let $q \ge 0$, $\lambda > 0$, $a \ge 0$ and $r \ge 0$, and write $N_\infty = q / \lambda$. A parent changes so slowly over the times considered that it supplies a product at the constant rate $q$; the product changes at the rate $\lambda$. At time $0$ an amount $a$ of product is taken away from the parent and an amount $r$ stays with it. The removed amount $N_s$ and the amount $N_r$ with the parent satisfy
+Let $q \ge 0$, $\lambda > 0$, $a \ge 0$ and $r \ge 0$, and write $N_\infty = q / \lambda$. A [parent](../../../EarthScience/geochronology-and-stratigraphy/two-step-decay-chain/README.md) changes so slowly over the times considered that it supplies a product at the constant rate $q$; the product changes at the rate $\lambda$. At time $0$ an amount $a$ of product is taken away from the parent and an amount $r$ stays with it. The removed amount $N_s$ and the amount $N_r$ with the parent satisfy
 
 $$N_s' = -\lambda N_s, \quad N_s(0) = a, \qquad N_r' = q - \lambda N_r, \quad N_r(0) = r,$$
 

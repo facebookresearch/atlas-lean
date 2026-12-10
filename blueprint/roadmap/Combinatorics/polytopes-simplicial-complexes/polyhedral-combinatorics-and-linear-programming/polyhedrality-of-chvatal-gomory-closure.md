@@ -33,7 +33,7 @@ Thus $\{ x : A x \le \lfloor b \rfloor \} \subseteq P'$.
 
 - [Hilbert bases and the Giles–Pulleyblank TDI theorem](hilbert-basis-and-giles-pulleyblank-tdi-theorem.md)
 - [Correctness of branch and bound and validity of Chvátal–Gomory cuts](../../../Geometry/convex-geometry/linear-and-integer-optimization/integer-programming/branch-and-bound-and-chvatal-gomory-cuts.md)
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
 
 ## Sources
 

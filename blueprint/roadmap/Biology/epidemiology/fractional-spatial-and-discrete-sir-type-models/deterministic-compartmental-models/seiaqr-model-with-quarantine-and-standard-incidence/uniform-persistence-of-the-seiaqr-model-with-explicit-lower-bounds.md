@@ -34,14 +34,10 @@ $$\liminf_{t\to\infty} E(t) \ge \nu := \theta E^* e^{(ad/m - c - d)T} = \frac{\t
 
 and consequently
 
-$$\liminf S \ge \frac{\lambda}{\beta m},\quad \liminf I \ge \frac{pc\nu}{B_1},\quad \liminf A \ge \frac{(1-p)c\nu}{B_2},\quad \liminf Q \ge \frac{q_1\liminf I + q_2 \liminf A}{r_3 + d},$$
+$$\liminf S \ge \frac{\lambda}{\beta m},\quad \liminf I \ge \frac{pc\nu}{B_1},\quad \liminf A \ge \frac{(1-p)c\nu}{B_2},\quad \liminf Q \ge \frac{q_1 v_1 + q_2 v_2}{r_3 + d},$$
 
-with an analogous bound for $R$. In particular the epidemic is uniformly persistent whenever $\mathcal R_c > 1$.
-
-## Proof sketch
-
-The approach replaces the usual abstract persistence theory by a quantitative contradiction argument. If $E(t) \le \theta E^*$ on a long interval, then the fraction $S/N$ is eventually pushed above a level at which the linear growth factor of $(E, I, A)$ exceeds one (because $\mathcal R_c = S^0/S^* > 1$), so $E$ must grow exponentially and leave the band; combining this with a lower bound on how fast $E$ can decay (rate at most $c+d$, partly compensated by the $aE$ term in the incidence) gives an explicit time window $T$ and the explicit floor $\nu$. The bounds for $I$, $A$, $Q$, $R$ then follow by comparison in the linear equations. The same technique sharpens persistence bounds for related delay models.
+where $v_1 = pc\nu/B_1$ and $v_2 = (1-p)c\nu/B_2$, with an analogous bound for $R$. In particular the epidemic is uniformly persistent whenever $\mathcal R_c > 1$.
 
 ## Sources
 
-- Song-bai Guo, Yu-ling Xue, Xi-liang Li and Zuo-huan Zheng, "A Novel Analysis Approach of Uniform Persistence for an Epidemic Model with Quarantine and Standard Incidence Rate", *Acta Mathematicae Applicatae Sinica, English Series* 40 (2024), 695–707, <https://doi.org/10.1007/s10255-023-1078-y>. Preprint version: arXiv:2205.15560 (2022), model (2.1), Lemma 3.1, Theorem 4.1, Corollary 4.1, Theorems 4.2–4.3, <https://doi.org/10.48550/arXiv.2205.15560>.
+- Song-bai Guo, Yu-ling Xue, Xi-liang Li and Zuo-huan Zheng, "A Novel Analysis Approach of Uniform Persistence for an Epidemic Model with Quarantine and Standard Incidence Rate", *Acta Mathematicae Applicatae Sinica, English Series* 40 (2024), 695–707, <https://doi.org/10.1007/s10255-023-1078-y>. Preprint version: arXiv:2205.15560 (2022), model (2), Lemma 3.1, Theorem 4.1, Corollary 4.1, Theorems 4.2–4.3, <https://doi.org/10.48550/arXiv.2205.15560>.

@@ -2,17 +2,6 @@
 
 Call a quadrilateral $ABCD$ of the Euclidean plane _convex_ if its diagonals $AC$ and $BD$, as closed segments, meet in a point interior to both. A circle with center $I$ and radius $r > 0$ is _inscribed_ in a convex quadrilateral $ABCD$ if, for each side, the distance from $I$ to the line of the side is $r$ and the foot of the perpendicular from $I$ to that line lies on the closed side. If a convex quadrilateral $ABCD$ has an inscribed circle with center $I$, then $I$ and the midpoints $M$ of $AC$ and $N$ of $BD$ are collinear: when the midpoints are distinct ($M \ne N$, i.e. $ABCD$ is not a parallelogram), $I$ lies on the line $MN$.
 
-## Expansion
-
-Statement prerequisites:
-
-None among the pages; convexity, inscribed circles and the line $MN$ are defined in the statement.
-
-Proof prerequisites:
-
-- [Pitot's theorem and its converse](pitot-theorem.md): $|AB| + |CD| = |BC| + |DA|$.
-- [Anne's theorem](anne-theorem.md): the equal area sums put $I$ on the line $MN$.
-
 ## Sources
 
 - *Tangential quadrilateral*, Wikipedia, https://en.wikipedia.org/wiki/Tangential_quadrilateral, section "Incenter" ("The incenter of a tangential quadrilateral lies on its Newton line") and section "Collinear points".

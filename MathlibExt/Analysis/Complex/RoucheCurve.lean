@@ -45,7 +45,7 @@ circle and that both zero sets are finite, all of which follow from the other hy
 encoded holomorphy as pointwise differentiability on the closed disc; and its proof depended on two
 false `sorry`ed lemmas (`diffContOnCl_piecewise_cauchy_extension` and
 `continuousOn_deriv_of_differentiableAt_closedBall`). The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+license/provenance remain in `v1/` (the original license text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false
