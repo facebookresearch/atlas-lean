@@ -17,12 +17,12 @@ A good expansion adds pages for the steps of the proofs in the cited works of Ba
 - [Relaxation algorithms and the templates they solve](relaxation-solvability.md)
 - [The affine integer minion](affine-integer-minion.md)
 - [The basic linear programming minion](basic-linear-minion.md)
-- [The minion of compatible pairs](compatible-pair-minion.md)
+- [The minion of compatible BLP and AIP pairs](compatible-pair-minion.md)
 - [The polymorphism minion of a promise template](../polymorphism-minion-of-a-promise-template.md)
 - [Minion homomorphisms](../../finite-domain-csp-dichotomy/minions-minion-homomorphisms-pp-constructions.md)
 
 ## Sources
 
-- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, doi:10.1109/FOCS63196.2025.00070; arXiv:2504.04639v4, Theorem 2.1.
+- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” arXiv:2504.04639v4 (25 May 2026; listed among the accepted papers of FOCS 2025), Theorem 2.1.
 - L. Barto, J. Bulín, A. Krokhin and J. Opršal, “Algebraic Approach to Promise Constraint Satisfaction,” *J. ACM* 68(4), 2021, doi:10.1145/3457606.
 - J. Brakensiek, V. Guruswami, M. Wrochna and S. Živný, “The Power of the Combined Basic LP and Affine Relaxation for Promise CSPs,” *SIAM J. Comput.* 49, 2020, doi:10.1137/20M1312745.
