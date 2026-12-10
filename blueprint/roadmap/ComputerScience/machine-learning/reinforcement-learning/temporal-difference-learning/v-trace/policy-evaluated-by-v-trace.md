@@ -8,7 +8,7 @@ for $a \in A$.
 
 ## Remarks
 
-The source's claims beyond the statement above. The supplementary material, Appendix A.2, Theorem 2: "Assume a tabular representation, i.e. the state and action spaces are finite."
+The source's claims beyond the statement above. The supplementary material, Appendix A.2, Theorem 2: "Assume a tabular representation, i.e. the state and action spaces are finite." Espeholt et al., arXiv:1802.01561v3, §4.1, immediately before and after (3): "In a tabular case, where functions can be perfectly represented, the fixed point of this update (i.e., when $V(x_s) = v_s$ for all states), characterised by $\delta_t V$ being equal to zero in expectation (under $\mu$), is the value function $V^{\pi_{\bar\rho}}$ of some policy $\pi_{\bar\rho}$, defined by $\pi_{\bar\rho}(a|x) \overset{\mathrm{def}}{=} \frac{\min(\bar\rho\mu(a|x), \pi(a|x))}{\sum_{b \in A} \min(\bar\rho\mu(b|x), \pi(b|x))}$, (3) (see the analysis in Appendix A). So when $\bar\rho$ is infinite (i.e. no truncation of $\rho_t$), then this is the value function $V^\pi$ of the target policy. However if we choose a truncation level $\bar\rho < \infty$, our fixed point is the value function $V^{\pi_{\bar\rho}}$ of a policy $\pi_{\bar\rho}$ which is somewhere between $\mu$ and $\pi$. At the limit when $\bar\rho$ is close to zero, we obtain the value function of the behaviour policy $V^\mu$."
 
 ## Sources
 
