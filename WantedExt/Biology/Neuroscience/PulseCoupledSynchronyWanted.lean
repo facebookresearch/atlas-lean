@@ -88,11 +88,6 @@ noncomputable def firingMap (f g : ℝ → ℝ) (ε φ : ℝ) : ℝ :=
 its inverse), let `ε > 0` and `0 < φ < 1`, and assume no absorption, `f(1 - φ) + ε < 1`. Then the
 firing map `h = firingMap f g ε` has a derivative `d` at `φ` with `d < -1`.
 
-The value of the derivative and the place of `h(φ)` are facts of the source's proof,
-not part of this statement: the proof gives `h'(φ) = -g'(ε + f(1 - φ)) / g'(f(1 - φ))`, which
-is `-f'(1 - φ) / f'(h(φ))` since `g' = 1 / (f' ∘ g)`, and there `h(φ) = g(ε + f(1 - φ))` lies in
-`(1 - φ, 1)` because `g` is increasing, `ε > 0` and `ε + f(1 - φ) < 1`.
-
 Source: R. E. Mirollo and S. H. Strogatz, "Synchronization of pulse-coupled biological
 oscillators", SIAM J. Appl. Math. 50 (1990) 1645–1662. -/
 theorem_wanted hasDerivAt_firingMap_lt_neg_one (f g : ℝ → ℝ) (hfg : StateFunction f g)
