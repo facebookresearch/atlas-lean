@@ -7,10 +7,13 @@ Let $G$ be a finite group, let $p$ be a prime, and let $C$ be a conjugacy class 
 - [Conjugacy class](../../burnside-s-p-a-q-b-theorem/conj-class.md), for $C$
 - [Character of a representation](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md), for $\chi_V$
 - [The trivial irreducible class](../../burnside-s-p-a-q-b-theorem/triv.md), for the trivial representation
+- [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md), for $\dim V$.
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md), for $p$.
 
 ## Proof depends on
 
 - [Column orthogonality at the identity](../../burnside-s-p-a-q-b-theorem/regular-character-vanishes.md), for $\sum_V \dim V\,\chi_V(g) = 0$ over the irreducible representations up to isomorphism, as $g \ne 1$
+- [Character value at the identity](../../burnside-s-p-a-q-b-theorem/char-fun-one.md), for $\chi_V(1)=\dim V$.
 - [Character of the trivial representation](../../burnside-s-p-a-q-b-theorem/char-fun-triv.md), for the term $1$ of the trivial representation in that sum
 - [Character values are algebraic integers](../../burnside-s-p-a-q-b-theorem/character-is-integral.md), so that the terms with $p \mid \dim V$ add up to $p$ times an algebraic integer
 - [The elements integral over a commutative ring form a subalgebra](../../../../RingTheory/integral-extensions/algebraic-integers-ring.md), for that sum of algebraic integers
