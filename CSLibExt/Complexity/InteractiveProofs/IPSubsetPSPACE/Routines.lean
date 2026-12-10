@@ -836,4 +836,127 @@ theorem exec_fill {n : ℕ} {s : Regs R} (b : Bool) {wid z y : R} (hwz : wid ≠
   rw [e] at h2
   exact .seq h1 h2
 
+/-! ### Equality of registers -/
+
+/-- **Setting a flag to false.** `neR r` replaces the top bit of $r$ by `false`. -/
+def neR (r : R) : Cmd R J P := .pop r ;; .push r false
+
+/-- **One step of the equality test.** Pops one bit of $a$ and one of $b$, and sets the flag $r$
+to `false` if they differ or $b$ is empty. -/
+def eqBody (a b r : R) : Cmd R J P :=
+  .ifh a .skip (.pop a ;; .ifh b (neR r) (.pop b) (.pop b ;; neR r))
+    (.pop a ;; .ifh b (neR r) (.pop b ;; neR r) (.pop b))
+
+/-- **Equality test.** `eqR a b r` empties $a$ and $b$ and pushes onto $r$ the bit
+`decide (a = b)`. -/
+def eqR (a b r : R) : Cmd R J P :=
+  .push r true ;; .whl a true true (eqBody a b r) ;; .ifh b .skip (neR r) (neR r) ;; clr b
+
+theorem eq_iff_take_drop (x y : List Bool) :
+    x = y ↔ x = y.take x.length ∧ y.drop x.length = [] := by
+  constructor
+  · rintro rfl; simp
+  · rintro ⟨h1, h2⟩
+    rw [← List.take_append_drop x.length y, h2, List.append_nil, ← h1]
+
+theorem exec_eqR {n L : ℕ} {s : Regs R} {a b r : R} (hab : a ≠ b) (har : a ≠ r) (hbr : b ≠ r)
+    (hr : s r = []) (hn : n + 6 ≤ B) (hL : L + 3 ≤ B) (h1L : 1 ≤ L) (hs : Bd L s) :
+    Exec body Ret B n (eqR a b r) s
+      (update (update (update s a []) b []) r [decide (s a = s b)]) := by
+  have hrun : ∀ (e : Bool) es u (f : Bool), u a = e :: es → u r = [f] →
+      run1 (eqBody (J := J) (P := P) a b r) u = update (update (update u a es) b (u b).tail) r
+        [f && decide (some e = (u b).head?)] := by
+    intro e es u f hu hf
+    cases e <;> rcases hb : u b with _ | ⟨_ | _, bs⟩ <;>
+      simp [run1, eqBody, neR, hu, hb, hf, update_of_ne (Ne.symm hab),
+        update_of_ne (Ne.symm har), 
+        update_of_ne (Ne.symm hbr), update_idem] <;> regs_eq
+  have hfold : ∀ es u (f : Bool), u a = es → u r = [f] →
+      es.foldl (fun u _ => run1 (eqBody (J := J) (P := P) a b r) u) u =
+        update (update (update u a []) b ((u b).drop es.length)) r
+          [f && decide (es = (u b).take es.length)] := by
+    intro es
+    induction es with
+    | nil =>
+      intro u f hu hf
+      simp only [List.foldl_nil, List.length_nil, List.drop_zero, List.take_zero,
+        decide_true, Bool.and_true]
+      regs_eq
+    | cons e es ih =>
+      intro u f hu hf
+      rw [List.foldl_cons, hrun e es u f hu hf,
+        ih _ _ (by rw [update_of_ne har, update_of_ne hab, update_self])
+          (by rw [update_self])]
+      rcases hb : u b with _ | ⟨d, bs⟩ <;> simp [update_of_ne hbr, Bool.and_assoc] <;> regs_eq
+  set s₁ := update s r (true :: s r) with hs₁
+  have hb₁ : Bd L s₁ := hs.update r (by rw [hr]; simpa using h1L)
+  have h1 := exec_push (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s) r true
+    (by omega) (fun x => le_trans (hb₁ x) (by omega))
+  have hloop := exec_whl_lf (body := body) (Ret := Ret) (B := B) (n := n + 1) (L := L) (a := a)
+    (onF := true) (onT := true) (c := eqBody a b r)
+    (by simp [LoopFree, eqBody, neR])
+    (by simp [eqBody, neR, dep]; omega) (by simp [eqBody, neR, pc]; omega) (fun es => es)
+    (fun es => by rcases es with _ | ⟨_ | _, _⟩ <;> rfl)
+    (fun u => Bd L u ∧ ∃ f, u r = [f]) (fun u h => h.1)
+    (fun e es u hu hi => by
+      obtain ⟨f, hf⟩ := hi.2
+      rw [hrun e es u f hu hf]
+      refine ⟨by rw [update_of_ne har, update_of_ne hab, update_self], fun x => ?_, ⟨_, update_self _ _ _⟩⟩
+      by_cases h : x = r
+      · rw [h, update_self]; simpa using h1L
+      · rw [update_of_ne h]
+        by_cases h' : x = b
+        · rw [h', update_self]; have := hi.1 b; simp at this ⊢; omega
+        · rw [update_of_ne h']
+          by_cases h'' : x = a
+          · rw [h'', update_self]; have := hi.1 a; rw [hu] at this; simp at this ⊢; omega
+          · rw [update_of_ne h'']; exact hi.1 x)
+    (s a) s₁ (by rw [hs₁, update_of_ne har]) ⟨hb₁, ⟨true, by rw [hs₁, update_self, hr]⟩⟩
+  rw [hfold (s a) s₁ true (by rw [hs₁, update_of_ne har]) (by rw [hs₁, update_self, hr])] at hloop
+  have hs₁b : s₁ b = s b := by rw [hs₁, update_of_ne hbr]
+  rw [hs₁b] at hloop
+  set s₂ := update (update (update s₁ a []) b ((s b).drop (s a).length)) r
+    [true && decide (s a = (s b).take (s a).length)] with hs₂
+  have hb₂ : Bd L s₂ := by
+    intro x
+    by_cases h : x = r
+    · rw [h, hs₂, update_self]; simpa using h1L
+    · rw [hs₂, update_of_ne h]
+      by_cases h' : x = b
+      · rw [h', update_self]; have := hs b; simp at this ⊢; omega
+      · rw [update_of_ne h']
+        by_cases h'' : x = a
+        · rw [h'', update_self]; simp
+        · rw [update_of_ne h'', hs₁, update_of_ne h]; exact hs x
+  have h3 := exec_run1 (body := body) (Ret := Ret) (B := B)
+    (.ifh b .skip (neR (J := J) (P := P) r) (neR r)) (n := n + 1) (s := s₂)
+    (by simp [LoopFree, neR]) (by simp [dep, neR]; omega)
+    (fun x => by have := hb₂ x; simp [pc, neR]; omega)
+  set s₃ := run1 (.ifh b .skip (neR (J := J) (P := P) r) (neR r)) s₂ with hs₃
+  have e3 : s₃ = update (update (update s a []) b ((s b).drop (s a).length)) r
+      [decide (s a = s b)] := by
+    have hdec : decide (s a = s b) = (decide (s a = (s b).take (s a).length) &&
+        decide ((s b).drop (s a).length = [])) := by
+      rw [Bool.eq_iff_iff]; simp only [Bool.and_eq_true, decide_eq_true_eq]
+      exact eq_iff_take_drop (s a) (s b)
+    rw [hs₃, hdec]
+    rcases hd : (s b).drop (s a).length with _ | ⟨d, ds⟩
+    · simp [run1, hs₂, hd, hs₁]; regs_eq
+    · cases d <;> simp [run1, neR, hs₂, hd, hs₁, update_of_ne hbr] <;> regs_eq
+  have h4 := exec_clr (body := body) (Ret := Ret) (B := B) (n := n) (s := s₃) b (by omega)
+    (fun x => by
+      rw [e3]
+      by_cases h : x = r
+      · rw [h, update_self]; simp; omega
+      · rw [update_of_ne h]
+        by_cases h' : x = b
+        · rw [h', update_self]; have := hs b; simp; omega
+        · rw [update_of_ne h']
+          by_cases h'' : x = a
+          · rw [h'', update_self]; simp
+          · rw [update_of_ne h'']; have := hs x; omega)
+  refine .seq h1 (.seq hloop (.seq h3 (h4.cast ?_)))
+  rw [e3]
+  regs_eq
+
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
