@@ -33,7 +33,10 @@ Write `E` for `∫ z, F i z ∂P`, `emp` for `(n : ℝ)⁻¹ * ∑ k, F i (S k)`
 hypothesis; the covering corollary assumes `|F i z| ≤ B` and a uniform
 `empiricalCoveringNumber α … ≤ N` bound. The empirical ERM bound instead
 upper-bounds by `δ` the real-valued outer measure `.real` of the bad sample set,
-which need not be measurable.
+which need not be measurable. The two concentration results for the uniform gaps themselves,
+`supOneSidedGap_le_integral_add_highProb` and `supOneSidedGap_two_sided_highProb`, take losses
+with values in `Set.Icc 0 L`, with `0 < L`, assume the measurability of the gaps they bound instead
+of pointwise separability, and take `δ ∈ Set.Ioc 0 1`.
 
 Main results:
 
@@ -43,6 +46,9 @@ Main results:
 * `measurable_rademacherComplexity_sampleValues_of_pointwiseSeparable`: measurable `S ↦ R_S`.
 * `integral_supOneSidedGap_le_two_mul_populationRademacher`: expected `supOneSidedGap ≤2R_n`.
 * `integral_erm_excessRisk_le_two_mul_populationRademacher`: expected ERM excess over `i₀`, `≤2R_n`.
+* `supOneSidedGap_le_integral_add_highProb`: ≥1-δ, gap at most its mean `+L√(log(1/δ)/(2*n))`.
+* `supOneSidedGap_two_sided_highProb`: ≥1-δ, each one-sided gap is at most its mean
+  `+L√(log(2/δ)/(2*n))`.
 * `populationRademacher_le_empirical_add_highProb`: ≥1-δ,`R_n≤R_S+(b-a)√(log(1/δ)/(2*n))`.
 * `rademacher_generalization_population_highProb`: ≥1-δ,`∀i,E≤emp+2R_n+(b-a)√(log(1/δ)/(2*n))`.
 * `rademacher_generalization_empirical_highProb`: ≥1-δ,`∀i,E≤emp+2R_S+3(b-a)√(log(2/δ)/(2*n))`.
@@ -1068,6 +1074,104 @@ private theorem populationRademacher_eq_zero_of_const {Z ι : Type*} [Measurable
     populationRademacher P F n = 0 :=
   populationRademacher_eq_zero_of_forall P fun S =>
     rademacherComplexity_sampleValues_eq_zero_of_const hF S
+
+/-- The one-sided gap of the negated losses is the uniform deviation of the empirical risks above
+the expected risks. -/
+private theorem supOneSidedGap_neg_eq {Z ι : Type*} [MeasurableSpace Z] (P : Measure Z)
+    (F : ι → Z → ℝ) {n : ℕ} (S : Fin n → Z) :
+    supOneSidedGap P (fun i z => -F i z) S =
+      ⨆ i, ((n : ℝ)⁻¹ * ∑ k, F i (S k) - ∫ z, F i z ∂P) := by
+  unfold supOneSidedGap
+  congr 1
+  funext i
+  rw [integral_neg, Finset.sum_neg_distrib, mul_neg]
+  ring
+
+/-- **Concentration of the uniform deviation.** Let `z₁, …, zₙ`, with `n ≥ 1`, be independent and
+identically distributed with law `P`, a probability measure on `Z`, and let `(F i)_{i ∈ ι}` be
+measurable functions on `Z` with values in `[0, L]`, `L > 0`: the losses `z = (x, y) ↦ ℓ(y, f(x))`
+of the predictors `f` of a class, with expected risks `R(i) = ∫ F i dP` and empirical risks
+`R̂(i) = (1/n) ∑ₖ F i (zₖ)`. If the uniform deviation `H = sup_i (R(i) - R̂(i))`, read as `0` for
+an empty class, is a measurable function of the sample, then for every `δ ∈ (0, 1]`, with
+probability at least `1 - δ`, `H ≤ E[H] + L √(log (1 / δ) / (2 n))`.
+
+Source's version: Bach writes this bound with probability greater than `1 - δ`, for
+`δ ∈ (0, 1)` and a loss with values in `[0, ℓ∞]` on the support of the data.
+
+Source: F. Bach, *Learning Theory from First Principles*, MIT Press (2024), Section 4.4.1, p. 87
+of the author's PDF dated 26 May 2025 (the version read), applying McDiarmid's inequality
+(Section 1.2.2, Proposition 1.3, p. 13). Derived here: the bound with probability at least
+`1 - δ`, for every `δ ∈ (0, 1]`. -/
+theorem supOneSidedGap_le_integral_add_highProb {Z ι : Type*} [MeasurableSpace Z]
+    (P : Measure Z) [IsProbabilityMeasure P] {F : ι → Z → ℝ} {L : ℝ} (hL : 0 < L)
+    (hF : ∀ i, Measurable (F i)) (hbound : ∀ i z, F i z ∈ Set.Icc 0 L) {n : ℕ} (hn : 0 < n)
+    (hmeas : Measurable (supOneSidedGap P F (n := n))) {δ : ℝ} (hδ : δ ∈ Set.Ioc 0 1) :
+    1 - δ ≤ (Measure.pi fun _ : Fin n => P).real
+      {S | supOneSidedGap P F S ≤
+        (∫ S', supOneSidedGap P F S' ∂(Measure.pi fun _ : Fin n => P)) +
+          L * √(log (1 / δ) / (2 * n))} := by
+  have htail := mcdiarmid_upper_tail P hn hL hmeas
+    (fun x i y => abs_gap_update_le P hL.le hF hbound x i y) hδ.1 one_pos
+  simp only [sub_zero, div_one] at htail
+  exact one_sub_le_of_upper_tail P hmeas htail
+
+/-- **Concentration of both uniform deviations.** Let `z₁, …, zₙ`, with `n ≥ 1`, be independent
+and identically distributed with law `P`, a probability measure on `Z`, and let `(F i)_{i ∈ ι}` be
+measurable functions on `Z` with values in `[0, L]`, `L > 0`: the losses of the predictors of a
+class, with expected risks `R(i) = ∫ F i dP` and empirical risks `R̂(i) = (1/n) ∑ₖ F i (zₖ)`. If
+the uniform deviations `H = sup_i (R(i) - R̂(i))` and `H' = sup_i (R̂(i) - R(i))`, both read as `0`
+for an empty class, are measurable functions of the sample, then for every `δ ∈ (0, 1]`, with
+probability at least `1 - δ`, both `H ≤ E[H] + L √(log (2 / δ) / (2 n))` and
+`H' ≤ E[H'] + L √(log (2 / δ) / (2 n))`.
+
+Source's version: Bach writes this bound with probability greater than `1 - δ`, for
+`δ ∈ (0, 1)` and a loss with values in `[0, ℓ∞]` on the support of the data.
+
+Source: F. Bach, *Learning Theory from First Principles*, MIT Press (2024), Section 4.4.1, p. 87
+and its footnote 7 (the union bound over the two deviations), of the author's PDF dated
+26 May 2025 (the version read). Derived here: the bound with probability at least `1 - δ`, for
+every `δ ∈ (0, 1]`. -/
+theorem supOneSidedGap_two_sided_highProb {Z ι : Type*} [MeasurableSpace Z]
+    (P : Measure Z) [IsProbabilityMeasure P] {F : ι → Z → ℝ} {L : ℝ} (hL : 0 < L)
+    (hF : ∀ i, Measurable (F i)) (hbound : ∀ i z, F i z ∈ Set.Icc 0 L) {n : ℕ} (hn : 0 < n)
+    (hmeas : Measurable (supOneSidedGap P F (n := n)))
+    (hmeas' : Measurable fun S : Fin n → Z =>
+      ⨆ i, ((n : ℝ)⁻¹ * ∑ k, F i (S k) - ∫ z, F i z ∂P))
+    {δ : ℝ} (hδ : δ ∈ Set.Ioc 0 1) :
+    1 - δ ≤ (Measure.pi fun _ : Fin n => P).real
+      {S | supOneSidedGap P F S ≤
+          (∫ S', supOneSidedGap P F S' ∂(Measure.pi fun _ : Fin n => P)) +
+            L * √(log (2 / δ) / (2 * n)) ∧
+        (⨆ i, ((n : ℝ)⁻¹ * ∑ k, F i (S k) - ∫ z, F i z ∂P)) ≤
+          (∫ S', (⨆ i, ((n : ℝ)⁻¹ * ∑ k, F i (S' k) - ∫ z, F i z ∂P))
+            ∂(Measure.pi fun _ : Fin n => P)) + L * √(log (2 / δ) / (2 * n))} := by
+  set μ := Measure.pi fun _ : Fin n => P
+  have hneg : (fun S : Fin n → Z => ⨆ i, ((n : ℝ)⁻¹ * ∑ k, F i (S k) - ∫ z, F i z ∂P)) =
+      supOneSidedGap P (fun i z => -F i z) (n := n) :=
+    funext fun S => (supOneSidedGap_neg_eq P F S).symm
+  have hmeasN : Measurable (supOneSidedGap P (fun i z => -F i z) (n := n)) := hneg ▸ hmeas'
+  have hboundN : ∀ i z, -F i z ∈ Set.Icc (-L) 0 := fun i z => by
+    have h := hbound i z
+    rw [Set.mem_Icc] at h ⊢
+    constructor <;> linarith [h.1, h.2]
+  have hFN : ∀ i, Measurable fun z => -F i z := fun i => (hF i).neg
+  have ht1 := mcdiarmid_upper_tail P hn hL hmeas
+    (fun x i y => abs_gap_update_le P hL.le hF hbound x i y) hδ.1 two_pos
+  have ht2 := mcdiarmid_upper_tail P hn (neg_lt_zero.mpr hL) hmeasN
+    (fun x i y => abs_gap_update_le P (neg_nonpos.mpr hL.le) hFN hboundN x i y) hδ.1 two_pos
+  simp only [sub_zero, sub_neg_eq_add, zero_add] at ht1 ht2
+  have h1 := one_sub_le_of_upper_tail P hmeas ht1
+  have h2 := one_sub_le_of_upper_tail P hmeasN ht2
+  have hA : MeasurableSet {S : Fin n → Z | supOneSidedGap P F S ≤
+      (∫ S', supOneSidedGap P F S' ∂μ) + L * √(log (2 / δ) / (2 * n))} :=
+    measurableSet_le hmeas measurable_const
+  have hB : MeasurableSet {S : Fin n → Z | supOneSidedGap P (fun i z => -F i z) S ≤
+      (∫ S', supOneSidedGap P (fun i z => -F i z) S' ∂μ) + L * √(log (2 / δ) / (2 * n))} :=
+    measurableSet_le hmeasN measurable_const
+  have h := one_sub_add_le_inter P hA hB h1 h2
+  rw [add_halves] at h
+  simp only [supOneSidedGap_neg_eq] at h
+  exact h
 
 /-- **Concentration of empirical Rademacher complexity**: with probability at least `1 - δ`, the
 population Rademacher complexity is at most the empirical Rademacher complexity plus
