@@ -13,7 +13,7 @@ Let $A$ and $B$ be finite disjoint nonempty sets of great circles of a unit sphe
 - [Euler charge of a spherical great-circle arrangement](euler-charge-in-great-circle-arrangements.md)
 - [Quadrangle criterion for the dual of the failed Fano configuration](failed-fano-quadrangle-criterion.md)
 - [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangles-at-most-one-bad-quadrangle.md), for the case outside the failed Fano configuration.
-- [Local discharging of the blue arrangement, Steps 1–3](blue-arrangement-discharge-through-step-three.md)
+- [Exactly the evil triangles have negative charge before Step 4](blue-arrangement-charge-before-step-four.md)
 - [Final charge transfer in the blue arrangement](blue-arrangement-final-charge-transfer.md)
 
 ## Expansion
