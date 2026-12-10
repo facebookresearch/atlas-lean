@@ -26,7 +26,12 @@ and on a neighbourhood of the initial point it is dominated by $\frac{\vartheta}
 
 ## Depends on
 
-- [Maximum likelihood estimator of the recombination rate from a continuously observed Wright–Fisher path](maximum-likelihood-estimator-of-the-recombination-rate-from-a-wright-fisher-path.md)
+- [Recombination log-likelihood and its maximiser](recombination-log-likelihood-and-its-maximiser.md)
+- [Error formula for the recombination estimator](error-formula-for-the-recombination-estimator.md)
+- [Exploding information makes the estimator exact](exploding-information-makes-the-estimator-exact.md)
+- [The corrected estimator is the recombination MLE](the-corrected-estimator-is-the-recombination-mle.md)
+- [Exact estimate for deterministic recombination](exact-estimate-for-deterministic-recombination.md)
+- [Limit information of deterministic recombination](limit-information-of-deterministic-recombination.md)
 
 ## Proof depends on
 
