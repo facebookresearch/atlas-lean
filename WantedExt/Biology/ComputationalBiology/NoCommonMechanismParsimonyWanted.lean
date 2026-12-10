@@ -9,39 +9,38 @@ LICENSE file in the root directory of this source tree.
 /-
 # Maximum likelihood under no common mechanism equals maximum parsimony
 
-A phylogenetic tree (Tuffley and Steel 1997, Definition 1) is a tree with no vertex of degree two
+A phylogenetic tree (Tuffley and Steel 1997) is a tree with no vertex of degree two
 whose leaves (degree one) carry distinct labels from the taxon set `X`, every leaf labelled; for
 a rooted tree the root, and only the root, may have degree two, and it may be a leaf. An `r`-state
 character is a map `χ : X → S` with `|S| = r ≥ 2`; an extension `χ̂` is a state at every vertex
 agreeing with `χ` at the leaves; its changing number `ch(χ̂)` counts the edges whose endpoints get
-different states, and the length `l(χ, T)` is the least changing number of an extension
-(Definition 2).
+different states, and the length `l(χ, T)` is the least changing number of an extension.
 
-In the fully symmetric model (p.584) the root state is uniform, a net change across an edge `e`
+In the fully symmetric model the root state is uniform, a net change across an edge `e`
 has probability `p_e`, with each of the other `r - 1` states then equally likely, changes on
 different edges are independent, and `0 ≤ p_e ≤ (r - 1) / r` (the endpoints are included for
-compactness, p.586). So (equations (2), (3))
+compactness). So
 `P[χ̂ | T, p] = (1 / r) ∏_{e unchanged} (1 - p_e) ∏_{e changed} p_e / (r - 1)` and
 `P[χ | T, p] = ∑_{χ̂ extends χ} P[χ̂ | T, p]`. The value does not depend on the root (stationarity
-and reversibility, p.586), so the same formula serves unrooted and rooted trees. Under *no common
+and reversibility), so the same formula serves unrooted and rooted trees. Under *no common
 mechanism* each character has its own parameter vector over the whole box, and characters are
-independent, so the likelihood of `χ₁, …, χ_k` is `∏ᵢ P[χᵢ | T, pᵢ]` (equation (40)).
+independent, so the likelihood of `χ₁, …, χ_k` is `∏ᵢ P[χᵢ | T, pᵢ]`.
 
-Recorded: Theorem 1 for unrooted trees (`max_p P[χ | T, p] = r ^ (-(l(χ, T) + 1))` for one
-character); its rooted case is proved in
+Recorded: the single-character maximum for unrooted trees
+(`max_p P[χ | T, p] = r ^ (-(l(χ, T) + 1))` for one character); its rooted case is proved in
 `Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted`,
-which also defines the rooted trees and the single-character model used here; equation (42)
-(the joint maximum is `r ^ (-(l(X, T) + k))`, `l(X, T)` the total length); Theorem 5 (over any
+which also defines the rooted trees and the single-character model used here; the joint maximum
+(which is `r ^ (-(l(X, T) + k))`, `l(X, T)` the total length); the tree comparison (over any
 finite family of candidate trees, the maximum-likelihood trees under no common mechanism are
 exactly the maximum-parsimony trees; the family generalizes the source's implicit universe); and
-Theorem 6 (at every root vertex, leaves included, the maximum-likelihood and maximum-parsimony
-estimates of the root state agree).
+the root-state comparison (at every root vertex, leaves included, the maximum-likelihood and
+maximum-parsimony estimates of the root state agree).
 
-Theorem 1 concerns a single character: the paper notes that it "applies only to a single
+The first of these concerns a single character: the paper notes that it "applies only to a single
 character, and not to a set of characters"; with one common parameter vector for `k` characters
-the product is only bounded by `r ^ (-(l(X, T) + k))` (equation (14)), and equality need not be
-attained. The printed equation (44) fails when the root is a leaf `ρ` with `χ(ρ) ≠ α` (left side
-`0`); Theorem 6 still holds there, since both estimates are `{χ(ρ)}`.
+the product is only bounded by `r ^ (-(l(X, T) + k))`, and equality need not be
+attained. A printed formula of the paper fails when the root is a leaf `ρ` with `χ(ρ) ≠ α` (left
+side `0`); the root-state comparison still holds there, since both estimates are `{χ(ρ)}`.
 
 The trees have their own carriers (`UnrootedPhyloTree` here, `RootedPhyloTree` in the
 rooted-case module): the shared phylogenetic-tree predicate with the degree condition is not yet
@@ -51,8 +50,7 @@ binary trees and is not the general setting of this paper.
 
 Sources: C. Tuffley and M. Steel, "Links between maximum likelihood and maximum parsimony under a
 simple model of site substitution", Bulletin of Mathematical Biology 59 (1997) 581–607,
-doi:10.1007/BF02459467, Definitions 1–2, equations (1)–(3), (13), (14), (38), (40), (42), (43),
-Theorems 1, 5 and 6.
+doi:10.1007/BF02459467.
 -/
 module
 
@@ -96,41 +94,41 @@ variable {X S : Type} [Fintype S]
 
 open Classical in
 /-- The set of joint likelihoods of `k` characters on `T` under no common mechanism: one
-parameter vector per character, each in the box (equation (40)). -/
+parameter vector per character, each in the box. -/
 def ncmLikelihoods {k : ℕ} (T : UnrootedPhyloTree X) (χ : Fin k → X → S) : Set ℝ :=
   {L | ∃ p : Fin k → Sym2 T.V → ℝ, (∀ i, InBox (S := S) T.G (p i)) ∧
     L = ∏ i, charProb T.G T.label (p i) (χ i)}
 
 open Classical in
-/-- The total length (parsimony score) `l(X, T) = ∑ᵢ l(χᵢ, T)` (equation (38)). -/
+/-- The total length (parsimony score) `l(X, T) = ∑ᵢ l(χᵢ, T)`. -/
 noncomputable def totalLength {k : ℕ} (T : UnrootedPhyloTree X) (χ : Fin k → X → S) : ℕ :=
   ∑ i, charLength T.G T.label (χ i)
 
-/-- **Theorem 1, unrooted** (Tuffley and Steel 1997, equation (13)): for an `r`-state character
+/-- **Single-character maximum, unrooted** (Tuffley and Steel 1997): for an `r`-state character
 `χ` (`r ≥ 2`) on an unrooted phylogenetic tree `T`, the maximum of `P[χ | T, p]` over the
 parameter box is `r ^ (-(l(χ, T) + 1))`.
 
-Source: Tuffley and Steel (1997), Theorem 1. -/
+Source: Tuffley and Steel (1997). -/
 public theorem_wanted isGreatest_charProb_unrooted (hS : 2 ≤ Fintype.card S)
     (T : UnrootedPhyloTree X) (χ : X → S) :
     IsGreatest {P | ∃ p, InBox (S := S) T.G p ∧ P = charProb T.G T.label p χ}
       (((Fintype.card S : ℝ) ^ (charLength T.G T.label χ + 1))⁻¹)
 
-/-- **The joint maximum under no common mechanism** (Tuffley and Steel 1997, equation (42)): for
+/-- **The joint maximum under no common mechanism** (Tuffley and Steel 1997): for
 `k` characters on an unrooted phylogenetic tree `T`, the largest joint likelihood with one
 parameter vector per character is `r ^ (-(l(X, T) + k))`.
 
-Source: Tuffley and Steel (1997), equation (42). -/
+Source: Tuffley and Steel (1997). -/
 public theorem_wanted isGreatest_ncmLikelihoods (hS : 2 ≤ Fintype.card S) {k : ℕ}
     (T : UnrootedPhyloTree X) (χ : Fin k → X → S) :
     IsGreatest (ncmLikelihoods T χ) (((Fintype.card S : ℝ) ^ (totalLength T χ + k))⁻¹)
 
-/-- **Theorem 5** (Tuffley and Steel 1997): for any finite family `F` of candidate unrooted
-phylogenetic trees and characters `χ₁, …, χ_k`, a tree of the family maximizes the likelihood
-under no common mechanism exactly when it minimizes the parsimony score: maximum likelihood and
-maximum parsimony choose the same tree or trees.
+/-- **Maximum-likelihood trees are the maximum-parsimony trees** (Tuffley and Steel 1997): for any
+finite family `F` of candidate unrooted phylogenetic trees and characters `χ₁, …, χ_k`, a tree of
+the family maximizes the likelihood under no common mechanism exactly when it minimizes the
+parsimony score: maximum likelihood and maximum parsimony choose the same tree or trees.
 
-Source: Tuffley and Steel (1997), Theorem 5. -/
+Source: Tuffley and Steel (1997). -/
 public theorem_wanted ncm_ml_iff_mp (hS : 2 ≤ Fintype.card S) {m k : ℕ}
     (F : Fin m → UnrootedPhyloTree X) (χ : Fin k → X → S) (j : Fin m) :
     (∀ j', sSup (ncmLikelihoods (F j') χ) ≤ sSup (ncmLikelihoods (F j) χ)) ↔
