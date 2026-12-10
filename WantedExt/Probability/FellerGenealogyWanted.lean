@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.BranchingProcess.FellerGenealogy
-public import WantedExt.Biology.PolyaAeppliFellerWanted
+public import Domains.Biology.PopulationGenetics.Coalescent.PolyaAeppliFeller
 
 /-!
 # The genealogy of a Feller diffusion as a pure-birth forest
