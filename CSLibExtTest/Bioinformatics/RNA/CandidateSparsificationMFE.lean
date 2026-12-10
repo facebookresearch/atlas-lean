@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.CandidateSparsificationMFE
+public import CSLibExt.Bioinformatics.RNA.CandidateSparsificationMFE
 
 /-!
 # Tests of candidate starts at a fixed right endpoint
@@ -23,10 +23,10 @@ right endpoint neither list contains a start, so only the unpaired alternative r
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.CandidateSparsificationMFE
+namespace Cslib.Bioinformatics.RNA.CandidateSparsificationMFE.Test
 
 open Cslib.Bioinformatics.RNA.SparseZuker
-open Domains.Biology.Bioinformatics.CandidateSparsificationMFE
+open Cslib.Bioinformatics.RNA.CandidateSparsificationMFE
 
 -- Closed energies by start and length: two nested intervals share the endpoint 4.
 private def closed : ℕ → ℕ → WithTop ℤ
@@ -89,4 +89,4 @@ example : ∃ e ∈ wmCandidateStarts closed 1 0 4, 2 < e ∧
     (by decide +kernel)
   exact h.resolve_left (by decide +kernel)
 
-end DomainsTest.Biology.Bioinformatics.CandidateSparsificationMFE
+end Cslib.Bioinformatics.RNA.CandidateSparsificationMFE.Test
