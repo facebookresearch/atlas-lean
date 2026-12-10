@@ -517,42 +517,38 @@ private theorem side_women (C : AdmissibleMatchingContest) : Side C.val.G C.val.
     -⟩ := C.2
   exact ⟨hdG, hG0, hnG, haG, htG, hcg, hpg, hDG, hiG⟩
 
-/-- **The signalling functions of the matching contest are strictly increasing.** Consider a
-matching contest whose men number `n ≥ 2` (the case of the separating equilibrium is `n = k`,
-as many women). Write `f_(i,m)` for the density of the `i`-th lowest of `m` independent draws
-from the men's distribution `F`, `f_(i,m)(x) = m C(m - 1, i - 1) F(x)^(i - 1) (1 - F(x))^(m - i)
-f(x)` with `f_(0,m) = 0`, and `g_(i,m)` likewise for the women's distribution `G`, and write
-`E X_(i,n)` and `E Y_(i,n)` for the expected `i`-th lowest of `n` draws from `F` and from `G`.
-Let
+/-- **The signalling functions of the matching contest are strictly increasing.** In an admissible
+matching contest with $n\ge 2$ men, let $F,G$ be the men's and women's distribution functions,
+with densities $f,g$ and support endpoints $\tau_F,\tau_G$. The balanced contest has $n$ women.
+For $1\le i\le m$, let $f_{(i,m)}$ be the density of the $i$-th lowest of $m$ independent
+men's draws, and let $g_{(i,m)}$ denote its counterpart for women. Thus
+$f_{(i,m)}(x)=m\binom{m-1}{i-1}F(x)^{i-1}(1-F(x))^{m-i}f(x)$, and likewise for $G,g$.
+Set $f_{(0,m)}=g_{(0,m)}=0$. Write $e_i=\mathbb E Y_{(i,n)}$ and $a_i=\mathbb E X_{(i,n)}$
+for the expected $i$-th lowest of $n$ women's and men's draws, respectively.
+Set $d_i(s)=f_{(i,n-1)}(s)$ and $A(s)=\sum_{i=1}^{n-1}(d_{i-1}(s)-d_i(s))e_i$. Define
+$\beta(x)=\int_0^x sA(s)\,ds+\int_0^x s d_{n-1}(s)e_n\,ds$.
+Define $\gamma$ by exchanging the two sides, using $g_{(i,n-1)}$ and $a_i$ instead.
 
-`β(x) = ∫_0^x s [∑_{i=1}^{n-1} (f_(i-1,n-1)(s) - f_(i,n-1)(s)) E Y_(i,n)] ds
-  + ∫_0^x s f_(n-1,n-1)(s) E Y_(n,n) ds`,
+1. At each interior point of the corresponding support, the distribution function of the
+   $i$-th order statistic has derivative $f_{(i,m)}$ for men and $g_{(i,m)}$ for women.
+2. For $1\le i<n$, both $a_i<a_{i+1}$ and $e_i<e_{i+1}$.
+3. For every threshold $z$ and every $i\ge 1$, let $P_i(z)$ be the probability that exactly
+   $i-1$ of $n-1$ independent men's draws are below $z$. For $1\le i\le n$ it is
+   $P_i(z)=\binom{n-1}{i-1}F(z)^{i-1}(1-F(z))^{n-i}$; for $i>n$ it is zero.
+   The same formulas hold for women's draws with $G$ in place of $F$.
+4. The functions $\beta$ and $\gamma$ are strictly increasing on their respective supports.
+5. With $Q(z)=\sum_{i=1}^n P_i(z)e_i$, one has $\beta(x)=xQ(x)-\int_0^x Q(s)\,ds$ on the men's
+   support. The analogous identity holds for $\gamma$ on the women's support, using $G$ and $a_i$.
 
-and let `γ` be `β` with the roles of men and women exchanged (`G`, `g` and `E X_(i,n)` in place
-of `F`, `f` and `E Y_(i,n)`). Then:
-1. `f_(i,m)` is the density of the `i`-th lowest of `m` draws from `F`: at every `x` in
-   `(0, τ_F)` it is the derivative of the distribution function of that order statistic; and
-   likewise `g_(i,m)` for `G` on `(0, τ_G)`;
-2. `E X_(i,n) < E X_(i+1,n)` and `E Y_(i,n) < E Y_(i+1,n)` for `1 ≤ i < n`;
-3. for `1 ≤ i` and every `z`, `C(n - 1, i - 1) F(z)^(i - 1) (1 - F(z))^(n - i)` is the
-   probability that exactly `i - 1` of `n - 1` independent draws from `F` lie below `z`, and
-   likewise for `G`;
-4. `β` is strictly increasing on `[0, τ_F]`, and `γ` on `[0, τ_G]`;
-5. `β(x) = x Q(x) - ∫_0^x Q(s) ds` for `x ∈ [0, τ_F]`, where
-   `Q(z) = ∑_{i=1}^n C(n - 1, i - 1) F(z)^(i - 1) (1 - F(z))^(n - i) E Y_(i,n)`, and likewise
-   for `γ` on `[0, τ_G]`, with `G` and `E X_(i,n)`.
+Source's version: Proposition 1 considers $n\ge k$, where $k$ is the number of women, starts
+its sum at $i=n-k+1$, and gives the women's strategy analogously. The equilibrium interpretation
+of the two symmetric formulas here is for $k=n$.
 
-Source's version: Proposition 1 is stated for `n ≥ k`, with the sum in `β` running from
-`i = n - k + 1` and the women's function derived analogously, together with the claim that the
-profile is a symmetric strictly separating equilibrium.
-
-Source: H. C. Hoppe, B. Moldovanu and A. Sela, "The theory of assortative matching based on
-costly signals", Review of Economic Studies 76 (2009), 253–281 (read in the copy of the
-published article posted on Moldovanu's website): Section 2 (the density of an order statistic,
-item 1), Section 3.1 (the probabilities `F_i^n(s)` of the ranks, item 3), Proposition 1 with
-equation (1) (item 4) and Appendix B, the proof of Proposition 1 (the strict increase of `β`
-and the integration by parts of item 5), for `k = n`; derived here: item 2, from the absence of
-ties, where the source orders the order statistics stochastically (Theorem A3). -/
+Source: H. C. Hoppe, B. Moldovanu and A. Sela, “The theory of assortative matching based on
+costly signals”, Review of Economic Studies 76 (2009), 253–281, Section 2 (order statistics),
+Section 3.1 (ranks), Proposition 1, equation (1), and its proof in Appendix B (strict increase
+and integration by parts), specialized to equal populations. The inequalities of expectations
+in item 2 are derived here from absence of ties; the source's Theorem A3 gives stochastic order. -/
 theorem signal_strictMonoOn_and_eq_sub (C : AdmissibleMatchingContest) (hn : 2 ≤ C.val.n) :
     (∀ (m : ℕ) (i : Fin m), ∀ x ∈ interiorF C.val,
       HasDerivAt (fun t => (Measure.pi fun _ : Fin m => C.val.F.measure).real
@@ -1275,29 +1271,27 @@ private theorem women_best_response {n : ℕ} {τF τG : ℝ≥0∞} {F G : Stie
     exact hW.payoff_top_le hn heX hy hrange
 
 
-/-- **Separating equilibrium of the matching contest.** Consider a matching contest with as many
-women as men, `n = k ≥ 2`. Write `f_(i,m)` for the density of the `i`-th lowest of `m`
-independent draws from the men's distribution `F`, `f_(i,m)(x) = m C(m - 1, i - 1) F(x)^(i - 1)
-(1 - F(x))^(m - i) f(x)` with `f_(0,m) = 0`, and `g_(i,m)` likewise for the women's distribution
-`G`, and write `E X_(i,n)` and `E Y_(i,n)` for the expected `i`-th lowest of `n` draws from `F`
-and from `G`. Let
+/-- **Separating equilibrium of the matching contest.** In an admissible matching contest with
+$n$ men and $k$ women, assume $n=k\ge 2$. Let $F,G$ be their respective distribution functions,
+with densities $f,g$ and support endpoints $\tau_F,\tau_G$. For $1\le i\le m$, write
+$f_{(i,m)}$ for the density of the $i$-th lowest of $m$ independent draws from $F$, so
+$f_{(i,m)}(x)=m\binom{m-1}{i-1}F(x)^{i-1}(1-F(x))^{m-i}f(x)$, and use $g_{(i,m)}$ for $G$.
+Set $f_{(0,m)}=g_{(0,m)}=0$. Write $e_i=\mathbb E Y_{(i,n)}$ and $a_i=\mathbb E X_{(i,n)}$
+for the expected $i$-th lowest of $n$ women's and men's draws, respectively.
+Set $d_i(s)=f_{(i,n-1)}(s)$ and $A(s)=\sum_{i=1}^{n-1}(d_{i-1}(s)-d_i(s))e_i$. Define
+$\beta(x)=\int_0^x sA(s)\,ds+\int_0^x s d_{n-1}(s)e_n\,ds$.
+Define $\gamma$ by exchanging the two sides, using $g_{(i,n-1)}$ and $a_i$ instead.
+Then $\beta$ is strictly increasing on $[0,\tau_F]$ and $\gamma$ on $[0,\tau_G]$.
+The profile in which each man of type $x$ bids $\beta(x)$ and each woman of type $y$ bids
+$\gamma(y)$ is a symmetric strictly separating equilibrium.
 
-`β(x) = ∫_0^x s [∑_{i=1}^{n-1} (f_(i-1,n-1)(s) - f_(i,n-1)(s)) E Y_(i,n)] ds
-  + ∫_0^x s f_(n-1,n-1)(s) E Y_(n,n) ds`,
+Source's version: Proposition 1 considers $n\ge k$, starts its sum at $i=n-k+1$, and gives
+the women's strategy analogously.
 
-and let `γ` be `β` with the roles of men and women exchanged (`G`, `g` and `E X_(i,n)` in place
-of `F`, `f` and `E Y_(i,n)`). Then `β` is strictly increasing on `[0, τ_F]` and `γ` on
-`[0, τ_G]`, and the profile in which every man signals `β(x)` and every woman signals `γ(y)` is a
-symmetric strictly separating equilibrium of the matching contest.
-
-Source's version: Proposition 1 is stated for `n ≥ k`, with the sum in `β` running from
-`i = n - k + 1` and the women's function derived analogously.
-
-Source: H. C. Hoppe, B. Moldovanu and A. Sela, "The theory of assortative matching based on
-costly signals", Review of Economic Studies 76 (2009), 253–281 (read in the copy of the
-published article posted on Moldovanu's website), Section 3.1, Proposition 1 with equation (1),
-and its proof in Appendix B, for `k = n`; derived here: that a signal above every equilibrium
-signal does not pay. -/
+Source: H. C. Hoppe, B. Moldovanu and A. Sela, “The theory of assortative matching based on
+costly signals”, Review of Economic Studies 76 (2009), 253–281, Section 3.1, Proposition 1
+and equation (1), and its proof in Appendix B, specialized to $k=n$. The payoff bound for a
+bid above every equilibrium bid is derived here. -/
 theorem separatingEquilibrium (C : AdmissibleMatchingContest) (hk : C.val.k = C.val.n)
     (hn : 2 ≤ C.val.n) :
     StrictMonoOn (signal C.val.F C.val.f (expectedOrderStat C.val.G.measure C.val.n) C.val.n)
