@@ -1992,11 +1992,11 @@ def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
     once, and the pages of a subfolder without one count in the folder above. The limits are autoform audit's own
     (autoform_cli.audit): one for the roadmap's own README.md when it contains only folder pages, one for a
     `navigation: module` page and one for any other. A page's navigation is read as the graph loader reads it: from its
-    annotations (autoform_cli.annotations.read_links: each key's first value, in the links files' order), or from its
-    frontmatter if it has none, in any case, and none on a page that names a declaration."""
+    annotations only (autoform_cli.annotations.read_links: each key's first value, in the links files' order), since
+    its frontmatter holds no facts, in any case, and none on a page that names a declaration."""
     from autoform_cli.annotations import read_links
     from autoform_cli.audit import _MAX_DIRECT_CHILDREN, _MAX_MODULE_CHILDREN, _MAX_ROOT_CHILDREN
-    from autoform_cli.graph import _article_parents, _node_id, _normalize_value, _parse_node
+    from autoform_cli.graph import _article_parents, _node_id, _normalize_value
 
     root = Path("/roadmap")
     paths: dict[str, str] = {}
@@ -2026,15 +2026,9 @@ def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
                                                                 for child in contained):
             sizes[page] = (len(contained), _MAX_ROOT_CHILDREN)
             continue
-        facts = links.facts.get(spots[node]) if links is not None else None
-        if facts is None:
-            text = (blob(commit, roadmap_path(page)) or b"").decode("utf-8", "replace")
-            parsed, _ = _parse_node(node, root / page, text)
-            facts = parsed.metadata if parsed is not None else {}
-            navigation = facts.get("navigation")
-        else:
-            navigation, problem = _normalize_value(node, 0, "navigation", facts.get("navigation", "topic"))
-            navigation = None if problem else navigation
+        facts = (links.facts.get(spots[node]) if links is not None else None) or {}
+        navigation, problem = _normalize_value(node, 0, "navigation", facts.get("navigation", "topic"))
+        navigation = None if problem else navigation
         if "declaration" in facts:
             navigation = None
         sizes[page] = (len(contained), _MAX_MODULE_CHILDREN if navigation == "module" else _MAX_DIRECT_CHILDREN)

@@ -1493,9 +1493,9 @@ class FolderSizes(unittest.TestCase):
         for name in names:
             files[f"{roadmap}/Algebra/{name}/README.md"] = f"# {name.capitalize()}\n"
             files[f"{roadmap}/Algebra/{name}/x.md"] = "# X\n"
+        # Front matter holds no facts, with or without an annotation: one page says `module` in its front matter and
+        # has no annotation, one says it in its front matter beside an annotation, the other in its annotation only.
         files[f"{roadmap}/Algebra/front/README.md"] = "---\nnavigation: Module\n---\n\n# Front\n"
-        # A page with an annotation, whose front matter does not count: one says `module` in its front matter only, the
-        # other in its annotation only.
         files[f"{roadmap}/Algebra/annotated/README.md"] = "---\nnavigation: module\n---\n\n# Annotated\n"
         files[f"{roadmap}/Algebra/flipped/README.md"] = "---\nnavigation: topic\n---\n\n# Flipped\n"
         # In another case; on a second row of the page; beside a declaration's kind, which voids it.
@@ -1510,7 +1510,7 @@ class FolderSizes(unittest.TestCase):
         with sync.relocated(root=self.root):
             sizes = batch.folder_sizes(commit)
         self.assertEqual(sizes, self.autoform_sizes())
-        self.assertEqual([sizes[f"Algebra/{name}/README.md"][1] for name in names], [120, 120, 24, 120, 24, 120])
+        self.assertEqual([sizes[f"Algebra/{name}/README.md"][1] for name in names], [120, 120, 24, 24, 24, 120])
 
     def test_counted_as_autoform_counts(self) -> None:
         roadmap, module = "graph/roadmap", {"org.autoform": {"navigation": "module"}}
@@ -1524,7 +1524,7 @@ class FolderSizes(unittest.TestCase):
             f"{roadmap}/Algebra/groups/sub/c.md": "# C\n", f"{roadmap}/Algebra/groups/loose/d.md": "# D\n",
             f"{roadmap}/Algebra/groups/loose/e.md": "# E\n", f"{roadmap}/Algebra/groups/.hidden.md": "# Hidden\n",
             f"{roadmap}/Algebra/groups/notes.txt": "Notes.\n",
-            # A module's folder page, by its annotation, and by its frontmatter for one with no annotation.
+            # A module's folder page, by its annotation; front matter, which holds no facts, makes none.
             f"{roadmap}/Algebra/mod/README.md": "# Mod\n", f"{roadmap}/Algebra/mod/x.md": "# X\n",
             f"{roadmap}/Biology/front/README.md": "---\nnavigation: module\n---\n\n# Front\n",
             f"{roadmap}/Biology/front/y.md": "# Y\n",
@@ -1534,7 +1534,7 @@ class FolderSizes(unittest.TestCase):
             self.assertEqual(batch.folder_sizes(first), {
                 "README.md": (2, 64), "Algebra/README.md": (2, 24), "Algebra/groups/README.md": (5, 24),
                 "Algebra/groups/sub/README.md": (1, 24), "Algebra/mod/README.md": (1, 120),
-                "Biology/README.md": (1, 24), "Biology/front/README.md": (1, 120)})
+                "Biology/README.md": (1, 24), "Biology/front/README.md": (1, 24)})
             self.assertEqual(batch.folder_sizes(first), self.autoform_sizes())
         # Twenty more pages take the topic's folder past its limit; a page right in the roadmap makes its folder page
         # no subject index, with the limit any other page has; the module's folder stays within its own.
