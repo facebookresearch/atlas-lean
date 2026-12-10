@@ -54,10 +54,11 @@ private theorem rate_le_aux {q n d : ℕ} (hq : 2 ≤ q) (hd : 0 < d) (hdn : d �
   calc log C.card ≤ n * log q - n * qaryEntropy q ((e : ℝ) / n) + log (n + 1) := by linarith
        _ = _ := by field_simp [hn.ne', (log_pos hq').ne']
 
-/-- **Hamming bound with a vanishing rate correction.** For nonempty $q$-ary codes of growing
-length $n_j$ and pairwise Hamming distances at least $d_j$, their rates satisfy
-$R_j\le 1-H_q(d_j/(2n_j))+o(1)$, where $H_q$ is measured in base $q$. Neither the rates nor
-the relative distances need converge.
+/-- **Hamming bound with a vanishing rate correction.** Fix an alphabet of size $q\ge 2$.
+Let $C_j$ be nonempty codes of lengths $n_j$ tending to infinity. Suppose $1\le d_j\le n_j$
+and distinct words of $C_j$ have Hamming distance at least $d_j$. Their rates satisfy
+$R_j\le 1-H_q(d_j/(2n_j))+o(1)$, with entropy in base $q$. Neither the rates nor the
+relative distances need converge.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -111,9 +112,10 @@ theorem rate_le_hamming_entropy_moving {q : ℕ} (hq : 2 ≤ q) {n d : ℕ → �
   simp only [Real.dist_eq]
   linarith
 
-/-- **Asymptotic Hamming bound.** If a family of $q$-ary codes has limiting rate $R$ and
-relative distance $\delta$, then $R\le 1-H_q(\delta/2)$. It suffices that the normalized
-pairwise distance lower bounds tend to $\delta$ and the block lengths tend to infinity.
+/-- **Asymptotic Hamming bound.** Fix an alphabet of size $q\ge 2$. Let $C_j$ be nonempty
+codes of lengths $n_j$ tending to infinity, and let $1\le d_j\le n_j$ be a lower bound on
+the Hamming distance between distinct words of $C_j$. If the rates tend to $R$ and
+$d_j/n_j\to\delta$, then $R\le 1-H_q(\delta/2)$, with entropy in base $q$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
