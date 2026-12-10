@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Probability.MatrixExponentialApproximateEigenpairs
+import MathlibExt.Analysis.Matrix.MatrixExponentialApproximateEigenpairs
 import Mathlib.Tactic.NormNum
 import Mathlib.Algebra.Order.Star.Real
 
@@ -22,23 +22,23 @@ nonorthogonal basis, and a Gram defect outside the conditioning hypothesis.
 
 The private fixtures and their verification lemmas are:
 
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.S`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.V`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hS`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hV`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hInv`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hGram`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hNorms`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hPlus`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hZero`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.Q`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hQ`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hQunit`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.W`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hW`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hWInv`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hWGram`.
-* `MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs.hWNorms`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.S`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.V`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hS`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hV`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hInv`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hGram`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hNorms`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hPlus`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hZero`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.Q`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hQ`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hQunit`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.W`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hW`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hWInv`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hWGram`.
+* `MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs.hWNorms`.
 
 ## Main results
 
@@ -52,10 +52,10 @@ C. F. Van Loan, *Matrix Computations*, 4th ed., Johns Hopkins University Press (
 Theorem 2.4.1 (real singular value decomposition).
 -/
 
-namespace MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs
+namespace MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs
 
 open scoped Matrix.Norms.L2Operator
-open Matrix
+open _root_.Matrix
 open MathlibExt.Probability.MatrixExponentialApproximateEigenpairsWanted
 
 private def S : Matrix (Fin 2) (Fin 2) ℝ := diagonal ![-1, -2]
@@ -220,4 +220,4 @@ example (hG : (W * diagonal ![(1 : ℝ), 0] * Wᵀ).IsHermitian) : hG.lambdaMax 
   norm_num only [Matrix.l2_opNorm_toEuclideanCLM, hWNorms.1, hPlus] at h
   exact h
 
-end MathlibExtTest.Probability.MatrixExponentialApproximateEigenpairs
+end MathlibExtTest.Analysis.Matrix.MatrixExponentialApproximateEigenpairs
