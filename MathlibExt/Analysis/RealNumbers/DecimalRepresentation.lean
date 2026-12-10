@@ -78,7 +78,8 @@ $x = \sum_{i=0}^{\infty} d_i\, b^{-(i+1)}$ for the number it represents. Then $x
 upper bound of $\{D_n : n \ge 0\}$, $0 \le x \le 1$, and $D_n \le x \le D_n + b^{-n}$ for every
 $n \ge 0$.
 
-Lebl, Basic Analysis I, v6.3, Proposition 1.5.1 (i), §1.5, p. 44, states this for $b = 10$,
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
+Proposition 1.5.1 (i), §1.5, p. 44, states this for $b = 10$,
 where a digit sequence is said to represent the supremum of its truncations; Exercise 1.5.4,
 p. 48, asks for it in every base $b \ge 2$. The case $b = 1$, where every digit is $0$, is
 derived here. -/
@@ -113,7 +114,8 @@ $d_i \in \{0, 1, \dots, b-1\}$ ($i \ge 0$) such that $x = \sum_{i=0}^{\infty} d_
 and, writing $D_n = \sum_{i=0}^{n-1} d_i\, b^{-(i+1)}$ for the truncation to $n$ digits,
 $D_n < x \le D_n + b^{-n}$ for every $n \ge 0$ (for $n = 0$ this says $0 < x \le 1$).
 
-Lebl, Basic Analysis I, v6.3, Proposition 1.5.1 (ii), §1.5, p. 44, states this for $b = 10$;
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
+Proposition 1.5.1 (ii), §1.5, p. 44, states this for $b = 10$;
 Exercise 1.5.4, p. 48, asks for it in every base $b \ge 2$. -/
 theorem existsUnique_ofDigits_eq_and_sum_lt_and_le {b : ℕ} (hb : 2 ≤ b) {x : ℝ}
     (hx : x ∈ Set.Ioc 0 1) :
@@ -226,7 +228,8 @@ $(d_i)_{i \ge 0}$ be a sequence of digits $d_i \in \{0, 1, \dots, b-1\}$ with
 $\sum_{i=0}^{\infty} d_i\, b^{-(i+1)} = p/q$. Then there are natural numbers $N$ and $P$ with
 $1 \le P \le q - 1$ such that $d_n = d_{n+P}$ for every $n \ge N$.
 
-Lebl, Basic Analysis I, v6.3, §1.5, Exercise 1.5.7, p. 49, asks for this bound for every
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
+§1.5, Exercise 1.5.7, p. 49, asks for this bound for every
 base-ten digit sequence representing $p/q \in (0,1]$. Its extension to other bases and to
 $p/q = 0$ is derived here. -/
 theorem exists_period_le_of_ofDigits_eq_div {b : ℕ} (d : ℕ → Fin b) {p : ℤ} {q : ℕ}
@@ -359,7 +362,8 @@ $(d_i)_{i \ge 0}$ be a sequence of digits $d_i \in \{0, 1, \dots, b-1\}$ whose r
 $\sum_{i=0}^{\infty} d_i\, b^{-(i+1)}$ is rational. Then there are natural numbers $N$ and
 $P > 0$ such that $d_n = d_{n+P}$ for every $n \ge N$.
 
-Lebl, Basic Analysis I, v6.3, Proposition 1.5.3, §1.5, p. 47, states this for $b = 10$ and a
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
+Proposition 1.5.3, §1.5, p. 47, states this for $b = 10$ and a
 rational number in $(0, 1]$, with digits numbered from $1$. The other bases and the number $0$
 are derived here. -/
 theorem exists_period_of_ofDigits_eq_ratCast {b : ℕ} (d : ℕ → Fin b) {r : ℚ}
@@ -378,7 +382,8 @@ and let $(d_i)_{i \ge 0}$ be a sequence of digits $d_i \in \{0, 1, \dots, b-1\}$
 natural numbers $N$ and $P > 0$ with $d_n = d_{n+P}$ for every $n \ge N$, then the number
 $\sum_{i=0}^{\infty} d_i\, b^{-(i+1)}$ it represents is rational.
 
-Lebl, Basic Analysis I, v6.3, §1.5, Exercise 1.5.2, p. 48 (converse of Proposition 1.5.3),
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
+§1.5, Exercise 1.5.2, p. 48 (converse of Proposition 1.5.3),
 asks for this implication for decimal expansions in $(0,1]$. Its extension to other bases and
 to the value $0$ is derived here. -/
 theorem exists_ratCast_eq_ofDigits_of_periodic {b : ℕ} (d : ℕ → Fin b) {N P : ℕ} (hP : 0 < P)
@@ -428,7 +433,8 @@ $k$, that is, when $i + 1$ is a triangular number, and $d_i = 0$ otherwise, so t
 number it represents reads $0.1010010001\ldots$. Then the number
 $\sum_{i=0}^{\infty} d_i\, 10^{-(i+1)}$ is irrational.
 
-Lebl, Basic Analysis I, v6.3, Example 1.5.4, §1.5, p. 48. -/
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
+Example 1.5.4, §1.5, p. 48. -/
 theorem irrational_ofDigits_triangular (d : ℕ → Fin 10)
     (hd : ∀ i, d i = if ∃ k, 2 * (i + 1) = k * (k + 1) then 1 else 0) :
     Irrational (Real.ofDigits d) := by
