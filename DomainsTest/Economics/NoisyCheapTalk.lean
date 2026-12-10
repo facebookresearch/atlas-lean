@@ -108,7 +108,7 @@ theorem bias_ne : ∀ N : ℕ, 1 < N → (1 / 10 : ℝ) ≠ 1 / (2 * N ^ 2) := b
 Crawford–Sobel equilibrium, in particular than babbling. -/
 example : ∃ ε₀ > 0, ∀ ε ∈ Ioo 0 ε₀, ∃ σ ρ, IsEquilibrium (1 / 10) ε σ ρ ∧
     -1 / 12 < payoffR ε σ ρ := by
-  obtain ⟨ε₀, hε₀, h⟩ := (noisyTalk_paretoSuperior (b := 1 / 10) (by norm_num)).2 (by norm_num)
+  obtain ⟨ε₀, hε₀, -, h⟩ := (noisyTalk_paretoSuperior (b := 1 / 10) (by norm_num)).2 (by norm_num)
     bias_ne
   refine ⟨ε₀, hε₀, fun ε hε => ?_⟩
   obtain ⟨σ, ρ, hσρ, hbest⟩ := h ε hε

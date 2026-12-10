@@ -1328,7 +1328,7 @@ private theorem exists_noise_of (hN : 2 ≤ N) {t₀ r : ℝ} {Kstar : ℕ}
     (heps0 : epsOf b N t₀ = 0)
     (hgain : ∀ t, t₀ < t → t < r → csValue b Kstar < noiseValue b N t)
     (hstar : ∀ K : ℕ, 1 ≤ K → 2 * b * K * (K - 1) < 1 → csValue b K ≤ csValue b Kstar) :
-    ∃ ε₀ > 0, ∀ ε ∈ Ioo (0 : ℝ) ε₀, ∃ t, epsOf b N t = ε ∧ 0 < t ∧ t < 1 ∧
+    ∃ ε₀ > 0, ε₀ ≤ 1 ∧ ∀ ε ∈ Ioo (0 : ℝ) ε₀, ∃ t, epsOf b N t = ε ∧ 0 < t ∧ t < 1 ∧
       0 < 1 + 2 * b - 2 * b * N - t ∧ 0 < epsOf b N t ∧ epsOf b N t < 1 ∧ 2 * b < len b N t ∧
       ∀ K : ℕ, 1 ≤ K → 2 * b * K * (K - 1) < 1 → csValue b K < noiseValue b N t := by
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -1372,7 +1372,8 @@ private theorem exists_noise_of (hN : 2 ≤ N) {t₀ r : ℝ} {Kstar : ℕ}
       nlinarith [mul_pos hNpos (sub_pos.2 h1)]
     · have : 0 < 1 - t := by linarith
       positivity
-  refine ⟨epsOf b N t₁, hεpos t₁ (by linarith) le_rfl, fun ε hε => ?_⟩
+  refine ⟨epsOf b N t₁, hεpos t₁ (by linarith) le_rfl,
+    (hgood t₁ (by linarith) le_rfl).2.2.2.1.le, fun ε hε => ?_⟩
   have hcont : ContinuousOn (epsOf b N) (Icc t₀ t₁) := fun t ht =>
     (hcontAt t (hgood t ht.1 ht.2).1 (hgood t ht.1 ht.2).2.1).continuousWithinAt
   obtain ⟨t, ht, hte⟩ := intermediate_value_Ioo (by linarith : t₀ ≤ t₁) hcont
@@ -1416,7 +1417,8 @@ private theorem exists_N (hb : 0 < b) (hb2 : b < 1 / 2)
 
 private theorem exists_noise (hb : 0 < b) (hb2 : b < 1 / 2)
     (hbN : ∀ N : ℕ, 1 < N → b ≠ 1 / (2 * N ^ 2)) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∃ ε₀ > 0, ∀ ε ∈ Ioo (0 : ℝ) ε₀, ∃ t, epsOf b N t = ε ∧ 0 < t ∧ t < 1 ∧
+    ∃ N : ℕ, 2 ≤ N ∧ ∃ ε₀ > 0, ε₀ ≤ 1 ∧ ∀ ε ∈ Ioo (0 : ℝ) ε₀, ∃ t, epsOf b N t = ε ∧ 0 < t ∧
+      t < 1 ∧
       0 < 1 + 2 * b - 2 * b * N - t ∧ 0 < epsOf b N t ∧ epsOf b N t < 1 ∧ 2 * b < len b N t ∧
       ∀ K : ℕ, 1 ≤ K → 2 * b * K * (K - 1) < 1 → csValue b K < noiseValue b N t := by
   obtain ⟨N, hN, hB, hA⟩ := exists_N hb hb2 hbN
@@ -1531,10 +1533,10 @@ ex ante expected payoffs.
 
 1. In every equilibrium of the noise model with $\varepsilon \in (0, 1)$, and of the
    Crawford–Sobel model, the sender's expected payoff is the receiver's minus $b^2$.
-2. If $b < 1/2$ and $b \ne 1/(2N^2)$ for every integer $N > 1$, there is $\bar\varepsilon > 0$
-   such that for every $\varepsilon \in (0, \bar\varepsilon)$ the noise model has an equilibrium
-   in which the expected payoffs of both players are higher than in every equilibrium of the
-   Crawford–Sobel model.
+2. If $b < 1/2$ and $b \ne 1/(2N^2)$ for every integer $N > 1$, there is
+   $\bar\varepsilon \in (0, 1]$ such that for every $\varepsilon \in (0, \bar\varepsilon)$ the
+   noise model has an equilibrium in which the expected payoffs of both players are higher than
+   in every equilibrium of the Crawford–Sobel model.
 
 The sender's strategy is measurable in the type, as the joint distribution of the type and the
 message requires. Bayes' rule is the integral identity, which also covers strategies whose
@@ -1566,12 +1568,12 @@ theorem noisyTalk_paretoSuperior {b : ℝ} (hb : 0 < b) :
     (∀ ε ∈ Ico (0 : ℝ) 1, ∀ σ ρ, IsEquilibrium b ε σ ρ →
       payoffS b ε σ ρ = payoffR ε σ ρ - b ^ 2) ∧
     (b < 1 / 2 → (∀ N : ℕ, 1 < N → b ≠ 1 / (2 * N ^ 2)) →
-      ∃ ε₀ > 0, ∀ ε ∈ Ioo 0 ε₀, ∃ σ ρ, IsEquilibrium b ε σ ρ ∧
+      ∃ ε₀ > 0, ε₀ ≤ 1 ∧ ∀ ε ∈ Ioo 0 ε₀, ∃ σ ρ, IsEquilibrium b ε σ ρ ∧
         ∀ σ' ρ', IsEquilibrium b 0 σ' ρ' →
           payoffR 0 σ' ρ' < payoffR ε σ ρ ∧ payoffS b 0 σ' ρ' < payoffS b ε σ ρ) := by
   refine ⟨fun ε hε σ ρ h => payoffS_eq ⟨hε.1, hε.2.le⟩ h, fun hb2 hbN => ?_⟩
-  obtain ⟨N, hN, ε₀, hε₀, hgood⟩ := exists_noise hb hb2 hbN
-  refine ⟨ε₀, hε₀, fun ε hε => ?_⟩
+  obtain ⟨N, hN, ε₀, hε₀, hε₀1, hgood⟩ := exists_noise hb hb2 hbN
+  refine ⟨ε₀, hε₀, hε₀1, fun ε hε => ?_⟩
   obtain ⟨t, rfl, ht, ht1, hd, hεp, hε1, hL, hcmp⟩ := hgood ε hε
   have hv := valid_of hN hb ht ht1 hd hεp hε1 hL
   have heq := isEquilibrium_construction hv
