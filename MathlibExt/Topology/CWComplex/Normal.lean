@@ -15,7 +15,7 @@ import Mathlib.Topology.TietzeExtension
 import Mathlib.Topology.MetricSpace.ProperSpace.Real
 
 /-!
-# CW complexes are normal
+# CW complexes in Hausdorff spaces are normal
 
 A CW complex in a Hausdorff space, with the subspace topology, is a normal space. Two disjoint
 closed sets are separated by a real function built skeleton by skeleton: on each new cell the
@@ -262,7 +262,8 @@ private lemma exists_continuousOn_sep [T2Space X] [CWComplex C] {A B : Set X}
     rw [hf n hn]
     exact (hg n).2.2 x ⟨hxB, hn⟩
 
-/-- **CW complexes are normal.** A CW complex $C$ in a Hausdorff space $X$, with the topology
+/-- **CW complexes in Hausdorff spaces are normal.**
+A CW complex $C$ in a Hausdorff space $X$, with the topology
 induced from $X$, is a normal space: any two disjoint closed subsets of $C$ have disjoint open
 neighbourhoods in $C$.
 
@@ -287,7 +288,8 @@ instance normalSpace [T2Space X] [CWComplex C] : NormalSpace C := by
     norm_num
   · exact (disjoint_left.2 fun _ h₁ h₂ ↦ lt_asymm h₁ h₂).preimage _
 
-/-- **CW complexes are normal.** A Hausdorff space $X$ that is a CW complex (the cells cover
+/-- **Hausdorff spaces with a CW structure are normal.**
+A Hausdorff space $X$ that is a CW complex (the cells cover
 all of $X$) is a normal space.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
