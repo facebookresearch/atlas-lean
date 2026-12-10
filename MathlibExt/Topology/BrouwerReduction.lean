@@ -41,8 +41,9 @@ sequence $K_1 \supseteq K_2 \supseteq \cdots$ of members of $\mathcal{F}$, the i
 $\bigcap_{n} K_n$ also belongs to $\mathcal{F}$. Then there is a member $A \in \mathcal{F}$ such
 that every $B \in \mathcal{F}$ with $B \subseteq A$ satisfies $B=A$.
 
-O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov, *Elementary Topology Problem
-Textbook*, Problem 16.11, p. 88, where the family is tacitly assumed nonempty. -/
+Source: O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
+*Elementary Topology Problem Textbook*, §16, Problem 16.11, p. 88.
+The Lean statement makes the nonemptiness of the family explicit. -/
 theorem exists_minimal_of_forall_antitone_iInter_mem [SecondCountableTopology X]
     {𝓕 : Set (Set X)} (hne : 𝓕.Nonempty) (hclosed : ∀ K ∈ 𝓕, IsClosed K)
     (hdec : ∀ K : ℕ → Set X, Antitone K → (∀ n, K n ∈ 𝓕) → ⋂ n, K n ∈ 𝓕) :
