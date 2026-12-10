@@ -28309,6 +28309,7 @@
   "WantedExt/ComputerScience/FiniteUnrestrictedCoincidenceWanted": {"to": "ComputerScience/databases", "title": "Dependency reasoning"},
   "WantedExt/ComputerScience/FramePreservingUpdatesWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "WantedExt/ComputerScience/FunctionalEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Chosen-ciphertext security"},
+  "WantedExt/ComputerScience/FundamentalLemmaGamePlayingWanted": {"to": "ComputerScience/cryptography/security-games", "title": "Identical-until-bad oracle handlers"},
   "WantedExt/ComputerScience/GallagerHumbletSpiraWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/ComputerScience/GenerationInTheLimitWanted": {"to": "ComputerScience/machine-learning", "title": "Language Generation in the Limit"},
   "WantedExt/ComputerScience/GraphIsomorphismQuasipolynomialWanted": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Graph isomorphism in quasipolynomial time"},
