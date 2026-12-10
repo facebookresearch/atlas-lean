@@ -11,11 +11,15 @@ $$
 - [A representation of the complex Lie algebra $\mathfrak{sl}_2$ in three operators](the-three-operators.md)
 - [The homogeneous polynomial module $V_n$](homogeneous-polynomial-module.md)
 - [Highest-weight vectors for $\mathfrak{sl}_2$](highest-weight-vector.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on
 
 - [Classification of finite-dimensional irreducible $\mathfrak{sl}_2$-modules](classification-of-irreducibles.md)
-- [The lowering string from a highest-weight vector in an irreducible module](highest-weight-string-basis.md)
+
+## Expansion
+
+Attach Schur’s lemma for endomorphisms of finite-dimensional irreducible complex Lie modules (Etingof, Lemma 11.9, p. 61), invoked in the proof of Theorem 11.16(iv), p. 64.
 
 ## Sources
 

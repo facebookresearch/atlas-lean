@@ -7,6 +7,7 @@ Let $V\ne 0$ be a finite-dimensional complex $\mathfrak{sl}_2$-module. Its raisi
 - [A representation of the complex Lie algebra $\mathfrak{sl}_2$ in three operators](the-three-operators.md)
 - [Weights and weight spaces for $\mathfrak{sl}_2$](weight-space.md)
 - [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on
 
