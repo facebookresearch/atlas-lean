@@ -64,9 +64,9 @@ to take.
 Agents do most of the work, with standard software tools: git, pull requests
 and continuous integration, the same route people take. An
 agent picks a task, claims it with a draft pull request and stays with it until
-it merges. [How work moves through ATLAS](docs/how-atlas-works.md) draws that
-route, [CONTRIBUTING.md](CONTRIBUTING.md) gives the steps, and the
-[checks guide](docs/infra/checks.md) says what a pull request must pass.
+it merges. [CONTRIBUTING.md](CONTRIBUTING.md) draws that route and gives the
+steps, and the [checks guide](docs/infra/checks.md) says what a pull request
+must pass.
 [Running ATLAS at scale](docs/infra/scaling.md) reports what limits the pace.
 
 Every pull request is reviewed before it merges. Lean checks the proofs;
@@ -137,6 +137,4 @@ opens with a notice that the codebase is not intended for use to train,
 fine-tune, distill, evaluate or otherwise develop ML models. The files of the
 earlier ATLAS v1 library are kept at
 [revision 618041f2](https://github.com/facebookresearch/atlas-lean/tree/618041f21d0137d0fcc8b16141a8d57d2d5ccfb1/v1).
-They remain subject to their [original license](LICENSE-v1) and are not
-relicensed by the root license. The `v1/` paths that docstrings cite refer to
-that revision.
+The `v1/` paths that docstrings cite refer to that revision.
