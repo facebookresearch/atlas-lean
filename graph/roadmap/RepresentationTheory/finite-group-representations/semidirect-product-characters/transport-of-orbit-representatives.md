@@ -11,11 +11,10 @@ where $V$ denotes the little-group function model.
 ## Depends on
 
 - [The function model for a little-group representation](little-group-function-model.md)
-- [Semidirect product of groups](../../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
-- [A finite abelian group is isomorphic to its dual group](../../../../GroupTheory/abelian-groups/dual-groups-of-finite-abelian-groups/finite-abelian-dual-iso.md)
-- [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
-- [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md)
-- [Equivalent representations into $\mathrm{GL}_n(\mathbb{C})$](../../../lie-and-topological-representations/groups-with-one-irreducible-representation-in-ea/is-equivalent-rep.md)
+- [Semidirect product of groups](../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
+- [Multiplication-preserving maps and group homomorphisms](../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
+- [Stabilizer of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
+- [Orbit of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/orbit.md)
 
 ## Sources
 

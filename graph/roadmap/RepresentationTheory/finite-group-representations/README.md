@@ -6,6 +6,7 @@ Ordinary representation theory of finite groups over algebraically closed fields
 - [Character inner product, multiplicities and group averaging](character-inner-product-multiplicities-and-group/README.md)
 - [Characters of representations](characters-of-representations/README.md)
 - [Representations of finite abelian groups](representations-of-finite-abelian-groups/README.md)
+- [Little groups for semidirect products with an abelian normal subgroup](semidirect-product-characters/README.md)
 - [Schur's lemma and multiplicities](schur-s-lemma-and-multiplicities/README.md)
 - [Tabloid Specht modules on occupied boards](tabloid-specht-modules-on-occupied-boards/README.md)
 - [Wedderburn decomposition of the group algebra](wedderburn-decomposition-of-the-group-algebra/README.md)
