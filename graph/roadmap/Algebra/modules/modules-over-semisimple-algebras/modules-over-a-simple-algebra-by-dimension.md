@@ -8,10 +8,9 @@ Let $A$ be a nonzero simple finite-dimensional unital algebra over a field $F$, 
 - [Simple module over a ring](../simple-module.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
-## Proof depends on
+## Expansion
 
-- [Simple finite-dimensional algebras are semisimple](simple-finite-dimensional-algebras-are-semisimple.md)
-- [Three criteria for a semisimple algebra to be simple](three-criteria-for-a-semisimple-algebra-to-be-simple.md)
+Attach the semisimplicity of a simple finite-dimensional algebra and uniqueness of its simple module up to isomorphism (Proposition 7.26 and Theorem 7.27(c), p. 111).
 
 ## Sources
 
