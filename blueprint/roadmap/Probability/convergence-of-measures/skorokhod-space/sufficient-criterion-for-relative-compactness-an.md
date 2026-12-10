@@ -1,6 +1,6 @@
 # Sufficient criterion for relative compactness and tightness in D([0,infinity),E), finite E
 
-Let $E$ be a finite metric space and give $D([0,\infty),E)$ the local J1 (Skorokhod) topology. Let $w'_T$ be the [endpoint-aware modulus](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md), applied to the restriction of a path to $[0,T]$, and let $H\subseteq(0,\infty)$ be an unbounded set of horizons.
+Let $E$ be a finite metric space and give $D([0,\infty),E)$ the local J1 (Skorokhod) topology. Let $w'_T$ be the [endpoint-sensitive modulus](endpoint-sensitive-skorokhod-oscillation-modulus.md), applied to the restriction of a path to $[0,T]$, and let $H\subseteq(0,\infty)$ be an unbounded set of horizons.
 
 (a) **Deterministic, sufficient direction.** If $A\subseteq D([0,\infty),E)$ satisfies $\lim_{\delta\to0}\sup_{x\in A}w'_T(x,\delta)=0$ for every $T\in H$, then $A$ is relatively compact. Compact containment is automatic because $E$ is finite.
 
@@ -10,11 +10,12 @@ No converse is claimed: with $E=\{0,1\}$, the family $\{\mathbf 1_{\{t\ge s\}}:s
 
 ## Depends on
 
-- [Endpoint-aware modulus w'_T of finite-valued cadlag paths](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md)
+- [Endpoint-sensitive Skorokhod oscillation modulus](endpoint-sensitive-skorokhod-oscillation-modulus.md)
 
 ## Proof depends on
 
 - [D([0,T],E) is Polish for Polish E](d-0-t-e-is-polish-for-polish-e.md)
+- [Zero endpoint modulus and separated jumps](zero-endpoint-modulus-and-separated-jumps.md)
 
 ## Expansion
 
