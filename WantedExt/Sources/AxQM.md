@@ -13,11 +13,8 @@ Statements that need no AxQM definitions, and are neither proved elsewhere in th
 imports nor provable in a few lines from Mathlib, are ported: 12 of them. Those proved since are in
 `MathlibExt` or `CSLibExt`; those retired as duplicates of a theorem of this repository say so in
 their rows; the others are wanted, grouped by Nielsen and Chuang chapter in
-`WantedExt/QuantumInformation/NielsenChuang/`. The table below gives each one's current file.
-Another 2 are restated on
-`MathlibExt` definitions or on Mathlib matrices, each after a duplicate screen, a triviality
-check and a faithfulness check against its AxQM statement; they are listed under
-"Restated statements". Each ported
+`WantedExt/QuantumInformation/NielsenChuang/`. Another 2 are listed under
+[Restated statements](#restated-statements). Each ported
 statement keeps its AxQM docstring and source context (`open`s, section variables), with
 `theorem … := sorry` converted to `theorem_wanted` under an unqualified name; one hypothesis is
 replaced (Exercise 12.27, documented in its docstring), and `generalized_klein_inequality`
@@ -172,8 +169,8 @@ These statements are restated on `MathlibExt` definitions, or on Mathlib
 matrices, in place of AxQM's `QSystem`/`State` framework and its `ToMathlib` definitions. Each
 was screened against Physlib's `QuantumInfo`, `MathlibExt`, Mathlib, `WantedExt` and the open
 pull requests, tried with `exact?`, `simp` and `aesop`, and compared with its AxQM statement and
-cited item; the last column summarizes each docstring's `Lean variant:` sentence. All are from
-Axiomatic-AI/AxQM@2ccf167, Apache-2.0. Seven other candidates of the same batch were not
+cited item; the last column summarizes each docstring's `Lean variant:` sentence. Seven other
+candidates of the same batch were not
 restated: Exercise 9.8 (trace-norm convexity, Physlib `Matrix.traceNorm_convex`), Lemma 9.5
 (Physlib `Matrix.traceNorm_eq_max_re_tr_U`), Theorem 2.6 (the one-dimensional-input case of
 `MathlibExt`'s Kraus unitary freedom `CompletelyPositiveMap.exists_unitaryGroup_of_kraus_eq`),
