@@ -1,4 +1,4 @@
-# Merges of main that scripts/graph_batch.py's base, make and verify pass over (docs/BLUEPRINT.md, Refreshing a
+# Merges of main that scripts/graph_batch.py's base, make and verify pass over (docs/graph/maintaining.md, Refreshing a
 # batch). Each merged a pull request whose head's first line is a refresh's subject, but which is no refresh the tool
 # certifies, so that no batch could otherwise tell where the last one ended. Add a merge here only in a reviewed pull
 # request, once it is understood: its full commit name, one space and why it is resolved, on one line.

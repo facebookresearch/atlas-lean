@@ -41,7 +41,7 @@ statement dropped the theorem's "Moreover" clause, the Cauchy integral represent
 it is now the third conjunct, for the same witness `fₙ`. The archived project definition
 `complexTaylorPoly` is replaced by the inline sum. The source assumes a region; connectedness is
 not needed, so `Ω` is only assumed open. The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+license/provenance remain in `v1/` (the original license text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false

@@ -2,7 +2,7 @@
 
 A worked field-accounting exercise: a closed weekly water ledger fixes final storage, but does not fix every intermediate storage or crop yield. The stock-flow and nutrient-budget identities supply its accounting principles.
 
-Start from the [undergraduate course guide](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/agricultural-environmental-systems-undergraduate.md) and the [agricultural reading route](README.md). This page is exposition: the numerical data are stipulated teaching inputs, not field observations or fitted crop parameters.
+Start from the [undergraduate course guide](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/agricultural-environmental-systems-undergraduate.md) and the [agricultural reading route](README.md). This page is exposition: the numerical data are stipulated teaching inputs, not field observations or fitted crop parameters.
 
 ## Boundary and one-week ledger
 

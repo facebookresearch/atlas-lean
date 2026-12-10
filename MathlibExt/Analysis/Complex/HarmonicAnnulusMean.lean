@@ -36,7 +36,7 @@ Code-derived port of `harmonic_annulus_mean_value` and its helpers from
 `IsHarmonic` abbreviation of `HarmonicOnNhd` kept private. The public statement asks for `u`
 harmonic on the closed annulus itself, instead of on an open set containing it; Mathlib's
 `isOpen_setOfPred_harmonicAt` supplies the open set. The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`). This records
+license/provenance remain in `v1/` (the original license text is `LICENSE-v1`). This records
 equivalence to the archived Lean statement, not verification against the printed textbook.
 -/
 
