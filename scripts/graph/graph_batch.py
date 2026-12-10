@@ -9,8 +9,8 @@
     python3 scripts/graph/graph_batch.py base [REV]
 
 make runs on a clean checkout of `main` and commits the batch on top of it: one commit that changes only
-scripts/taxonomy.json, scripts/wiki-sync.json, pages and folder pages under blueprint/roadmap/ and links files under
-blueprint/links/. It starts from the commit the last batch brought the graph up to, which the batch commit names in its
+scripts/taxonomy.json, scripts/wiki-sync.json, pages and folder pages under graph/roadmap/ and links files under
+graph/links/. It starts from the commit the last batch brought the graph up to, which the batch commit names in its
 `Graph-sync-through:` trailer, or from --base, which may start earlier, never later. It first places the modules the
 Lean added since then that nothing places (see placement_plan): as a merged pull request's `Place:` line asks, else
 where the module whose declarations it took was placed, as a proof takes its wanted statement; and it drops the place
@@ -32,7 +32,7 @@ that the release would give a page, that the batch does not withhold for the pag
 or gives a page, as a declaration has one page; a page that the batch does not leave for an editor or whose row at the
 base is no planned page's; a page released twice; a declaration that another page left for an editor withholds without
 releasing it; and a pull request that has merged already. A page created after the base, which has no row there, is
-released when the batch leaves it for an editor, unless a file under blueprint/links holds its article id at the base,
+released when the batch leaves it for an editor, unless a file under graph/links holds its article id at the base,
 which make refuses. The batch commit
 records each release in a `Graph-sync-release:` trailer, which verify reads. Every split pull request is refreshed after
 the batch merges, with main merged in, and re-approved at its new head; make and verify say whose refresh conflicts in
@@ -101,7 +101,7 @@ parents must bear out, and its message carries the batch's trailers, byte for by
 still ends at its own `Graph-sync-through:` commit. A batch merged through such a chain counts as merged, as through a
 refresh, once each trailing merge is re-checked from git alone (check_trail): every file `git merge-tree` merges
 cleanly from its two parents is the merge's, byte for byte and mode for mode, and each file it cannot merge is a folder
-page under blueprint/roadmap/, a links file under blueprint/links/, scripts/taxonomy.json or scripts/wiki-sync.json,
+page under graph/roadmap/, a links file under graph/links/, scripts/taxonomy.json or scripts/wiki-sync.json,
 with its parents' mode, resolved as the exact three-way merge of the two parents' files from their merge base
 (merge_problem): the two JSON files byte for byte as refresh writes that merge (merge_digests, merge_placements); a
 links file's rows by article id, raw lines each as many times as the merge gives them, in any order; a folder page's
@@ -2492,7 +2492,7 @@ def release_plan(plan: LinkPlan, releases: list[Release], base: str, head: str, 
     is no planned page there (a planned page, as page_state reads it, whose row is the only one with its id), or for
     a pull request that has merged into *head* already. A page with no row at *base*, created after it, is released
     as any other the batch leaves for an editor, which makes it planned at *head*, unless a file under
-    blueprint/links holds its article id at *base*, which may be a row the batch cannot read; Released.created
+    graph/links holds its article id at *base*, which may be a row the batch cannot read; Released.created
     records it. Each message starts with *source*, which names where the releases come from."""
     if not releases:
         return plan

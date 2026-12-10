@@ -60,7 +60,7 @@ compiles each constant to:
 - Uses of constants outside Mathlib (Lean core, Batteries) are not recorded.
 
 Bridge edges apply the same rules to ATLAS's pages (the Lean names that
-`blueprint/links` annotations link, as Autoform reads them) over the v2 and
+`graph/links` annotations link, as Autoform reads them) over the v2 and
 Mathlib constants together, and keep the edges whose target is a Mathlib node. A
 declaration a row lists under `duplicates` counts as part of its page, as in the
 v2 extraction. Uses of CSLib, Physlib and other libraries are not followed. With
