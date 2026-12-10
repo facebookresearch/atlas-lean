@@ -12,10 +12,10 @@ $$
 \Delta = \frac{c(t_0 + T, t_0) + \dot s(t_0 + T, t_0)}{2}.
 $$
 
-Call Hill's equation stable if every solution is bounded on $[0, \infty)$. Then:
+Here stability means that every solution is bounded. The discriminant gives the following sufficient conditions:
 
 1. if $|\Delta| < 1$, Hill's equation is stable;
-2. if $|\Delta| > 1$, Hill's equation is not stable: some solution is unbounded on $[0, \infty)$.
+2. if $|\Delta| > 1$, Hill's equation is unstable.
 
 ## Depends on
 

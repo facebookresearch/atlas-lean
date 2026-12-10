@@ -23,12 +23,20 @@ $$
 - [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the principal matrix solution and the solutions of the perturbed system.
 - [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 - [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the matrix exponential is the sum of the series with terms $X^k/k!$.
+- [Characteristic polynomial of an operator](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md): algebraic multiplicity counts a root of this polynomial.
+- [Geometric multiplicities of matrix products AB and BA agree](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/finrank-eigenspace-mul-eq-3.md): geometric multiplicity as an eigenspace dimension.
+- [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norm-submultiplicative.md): the induced operator norm in the perturbation hypothesis.
 
 ## Proof depends on
 
 - [Floquet's theorem](floquet-s-theorem.md): the principal matrix solution is a periodic factor times $\exp((t - t_0) Q(t_0))$.
 - [Variation of constants for time-varying linear systems](../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): the perturbation $B(t) x(t)$ treated as a forcing term.
 - [Gronwall inequality in integral form](../gronwall-inequality/gronwall-inequality-integral-form.md)
+
+## Expansion
+
+Attach Teschl's constant-coefficient boundedness estimate (3.43) and the integrable-perturbation estimate of Theorem 3.23 used for Corollary 3.25.
 
 ## Sources
 
