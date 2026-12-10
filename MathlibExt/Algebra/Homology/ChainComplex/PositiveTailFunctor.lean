@@ -42,7 +42,7 @@ def positiveTailFunctor : ChainComplex C ℕ ⥤ ChainComplex C ℕ where
   obj K := K.restriction kernelTailEmbedding
   map f := HomologicalComplex.restrictionMap f kernelTailEmbedding
   map_id K := HomologicalComplex.restrictionMap_id K kernelTailEmbedding
-  map_comp f g := HomologicalComplex.restrictionMap_comp f g kernelTailEmbedding
+  map_comp f g := HomologicalComplex.restrictionMap_comp _ _ f g kernelTailEmbedding
 
 /-- Let C be a category with zero morphisms, J a category, and assume that C has J-shaped colimits.
 Then the positive-tail functor on natural-number-indexed chain complexes preserves J-shaped
