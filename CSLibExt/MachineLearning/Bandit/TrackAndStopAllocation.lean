@@ -470,7 +470,7 @@ private lemma allocationRate_eq_ofReal_objective [Nontrivial (Fin k)]
   exact iInf_ofReal fun l => sum_nonneg fun a _ => mul_nonneg ENNReal.toReal_nonneg
     (kl_nonneg (μ.pr_pos a) (μ.pr_lt_one a) (l.1.pr_pos a) (l.1.pr_lt_one a))
 
-private lemma upperSemicontinuousOn_objective [Nontrivial (Fin k)]
+private lemma upperSemicontinuousOn_objective
     (μ : BernoulliIdentificationInstance k) :
     UpperSemicontinuousOn μ.objective (simplex k) := by
   unfold objective
@@ -500,9 +500,9 @@ the supremum of the information rate over all sampling proportions.
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
 Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
 (2016), 998–1027; PMLR lists no DOI;
-[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), the display after Lemma 3
-introducing $w^*(\mu)$ as the maximizer (publisher-PDF p. 5); the source does not state the
-attainment separately. -/
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), the discussion following
+equation (1) (publisher-PDF p. 4), where the authors state that the supremum is a maximum and
+define $w^*(\mu)$ as a maximizing allocation. -/
 theorem exists_allocationRate_eq_iSup (μ : BernoulliIdentificationInstance k) :
     ∃ w : PMF (Fin k), μ.allocationRate w = ⨆ v, μ.allocationRate v := by
   rcases subsingleton_or_nontrivial (Fin k) with hk | hk
@@ -528,8 +528,8 @@ that arm.
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
 Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
 (2016), 998–1027; PMLR lists no DOI;
-[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), the display after Lemma 3
-defining $w^*(\mu)$ (publisher-PDF p. 5). -/
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), the definition of $w^*(\mu)$
+as a maximizing allocation following equation (1) (publisher-PDF p. 4). -/
 noncomputable def optimalAllocation (μ : BernoulliIdentificationInstance k) : PMF (Fin k) :=
   Classical.choose μ.exists_allocationRate_eq_iSup
 
@@ -540,8 +540,8 @@ all sampling proportions.
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
 Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
 (2016), 998–1027; PMLR lists no DOI;
-[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), the display after Lemma 3
-defining $w^*(\mu)$ (publisher-PDF p. 5). -/
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), the definition of $w^*(\mu)$
+as a maximizing allocation following equation (1) (publisher-PDF p. 4). -/
 theorem allocationRate_optimalAllocation (μ : BernoulliIdentificationInstance k) :
     μ.allocationRate μ.optimalAllocation = ⨆ v, μ.allocationRate v :=
   Classical.choose_spec μ.exists_allocationRate_eq_iSup
@@ -1008,8 +1008,8 @@ rate of $w^*(\mu)$.
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th
 Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49
 (2016), 998–1027; PMLR lists no DOI;
-[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), equation (1) (publisher-PDF
-p. 4) and the display after Lemma 3 (publisher-PDF p. 5). -/
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), equation (1) and the ensuing
+definition of $w^*(\mu)$ as a maximizer (both on publisher-PDF p. 4). -/
 theorem characteristicTime_eq_inv_allocationRate_optimalAllocation
     (μ : BernoulliIdentificationInstance k) :
     μ.characteristicTime = (μ.allocationRate μ.optimalAllocation)⁻¹ := by
