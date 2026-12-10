@@ -9,7 +9,7 @@ Let $G$ be a finite group and $k$ a field. Write $s=\sum_{g\in G}g$ in $k[G]$. T
 
 ## Proof depends on
 
-- [Group algebra of a finite group](group-algebra-of-a-finite-group.md), for multiplication by a basis element, which permutes the terms of the group sum
+- [Group algebra of a finite group](group-algebra-of-a-finite-group.md)
 
 ## Sources
 
