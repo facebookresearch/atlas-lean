@@ -29,6 +29,9 @@ import Mathlib.Tactic.NormNum
 * For `x - 1/2 = 0` and `2x - 1 = 0`, with more equations than variables, one weight of the third
   player is free: with the first player's weight `1/2`, the third player's pinned weight `1/3` and
   its free weight `w`, the profile is a totally mixed equilibrium for every `0 < w < 2/3`.
+* For `x - 1/4 = 0` and `y - 1/3 = 0`, in two variables, the profile with the first player's weights
+  `(1/4, 1/3)` and the third player's weights `1/3` is a totally mixed equilibrium, and no profile
+  with the first player's weight `1/2` on `x` is.
 -/
 
 open Convexity Finset MathlibExt.GameTheory.MixedNashExistence MvPolynomial
@@ -62,15 +65,15 @@ private theorem hF₂ : ∀ j, ∀ c : ℝ, F₂ j ≠ C c := by
   · exact X_sub_C_ne_C _ _
 
 example : numSteps F₂ = 2 := by
-  simp [numSteps, HornerChain.degrees, F₂, degreeOf_X_sub_C]
+  simp [numSteps, HornerChain.degreeBounds, F₂, degreeOf_X_sub_C]
 
 example : Fintype.card (Act F₂ .bob) = 1 := by
   rw [card_act_bob F₂ hF₂]
-  simp [numSteps, HornerChain.degrees, F₂, degreeOf_X_sub_C]
+  simp [numSteps, HornerChain.degreeBounds, F₂, degreeOf_X_sub_C]
 
 example : Fintype.card (Act F₂ .critter) = 3 := by
   rw [card_act_critter]
-  simp [numSteps, HornerChain.degrees, F₂, degreeOf_X_sub_C]
+  simp [numSteps, HornerChain.degreeBounds, F₂, degreeOf_X_sub_C]
 
 example : Fintype.card (Step 2 ![1, 1]) = 3 := by
   have := card_step_add_one 2 ![1, 1]
@@ -87,7 +90,7 @@ private theorem hF₁ : ∀ j, ∀ c : ℝ, F₁ j ≠ C c := by
   exact X_sub_C_ne_C _ _
 
 private theorem numSteps_F₁ : numSteps F₁ = 1 := by
-  simp [numSteps, HornerChain.degrees, F₁, degreeOf_X_sub_C]
+  simp [numSteps, HornerChain.degreeBounds, F₁, degreeOf_X_sub_C]
 
 -- Its only zero, `1/4`, lies in the open simplex.
 private theorem hZ₁ (a : Fin 1 → ℝ) (ha : ∀ j, eval a (F₁ j) = 0) :
@@ -127,7 +130,7 @@ example (sc δ : Inter F₁ → ℝ) (hsc : ∀ t, sc t ≠ 0) :
     ∃ σ : ∀ p, StdSimplex ℝ (Act F₁ p), (∀ p u, (σ p).weights u = x₁ (1 / 4) p u) ∧
       IsTotallyMixedNash (hornerChainGame F₁ sc δ) σ := by
   have := isEmpty_inter
-  refine (exists_isTotallyMixedNash_game_iff sc δ hF₁ hZ₁ hsc (hadm₁ sc δ) _).2
+  refine (exists_isTotallyMixedNash_hornerChainGame_iff sc δ hF₁ hZ₁ hsc (hadm₁ sc δ) _).2
     ⟨fun j => ?_, ?_, fun t => isEmptyElim t, ?_, fun s _ => ?_, fun s _ => ?_, ?_, ?_⟩
   · fin_cases j
     simp [x₁, F₁]
@@ -145,7 +148,7 @@ example (sc δ : Inter F₁ → ℝ) (hsc : ∀ t, sc t ≠ 0) :
 example (sc δ : Inter F₁ → ℝ) (hsc : ∀ t, sc t ≠ 0) :
     ¬∃ σ : ∀ p, StdSimplex ℝ (Act F₁ p), (∀ p u, (σ p).weights u = x₁ (1 / 2) p u) ∧
       IsTotallyMixedNash (hornerChainGame F₁ sc δ) σ := by
-  rw [exists_isTotallyMixedNash_game_iff sc δ hF₁ hZ₁ hsc (hadm₁ sc δ)]
+  rw [exists_isTotallyMixedNash_hornerChainGame_iff sc δ hF₁ hZ₁ hsc (hadm₁ sc δ)]
   rintro ⟨hF, -⟩
   have h := hF 0
   simp [x₁, F₁] at h
@@ -172,7 +175,7 @@ private theorem degreeOf_F₃ : (F₃ 0).degreeOf 0 = 2 := by
     Polynomial.natDegree_X_sub_C, Polynomial.natDegree_X_sub_C]
 
 private theorem numSteps_F₃ : numSteps F₃ = 2 := by
-  simp [numSteps, HornerChain.degrees, degreeOf_F₃]
+  simp [numSteps, HornerChain.degreeBounds, degreeOf_F₃]
 
 -- The chain of `F₃` has one intermediate step.
 example : Fintype.card (Inter F₃) = 1 := by
@@ -217,7 +220,7 @@ example : ∃ sc δ : Inter F₃ → ℝ, (∀ t, sc t ≠ 0) ∧
     ∃ σ : ∀ p, StdSimplex ℝ (Act F₃ p), (∀ p u, (σ p).weights u = x₃ sc δ 0 p u) ∧
       IsTotallyMixedNash (hornerChainGame F₃ sc δ) σ := by
   obtain ⟨sc, δ, hsc, hadm⟩ := exists_admissible F₃ hZ₃
-  refine ⟨sc, δ, hsc, (exists_isTotallyMixedNash_game_iff sc δ hF₃ hZ₃ hsc hadm _).2
+  refine ⟨sc, δ, hsc, (exists_isTotallyMixedNash_hornerChainGame_iff sc δ hF₃ hZ₃ hsc hadm _).2
     ⟨fun j => ?_, ?_, fun t => ?_, ?_, fun s _ => ?_, fun s _ => ?_, ?_, ?_⟩⟩
   · fin_cases j
     exact eval_F₃
@@ -239,7 +242,7 @@ example (sc δ : Inter F₃ → ℝ) (hsc : ∀ t, sc t ≠ 0)
       (∀ t, 0 < (sysVal F₃ a t.1 - δ t) / sc t) ∧ ∑ t, (sysVal F₃ a t.1 - δ t) / sc t < 1) :
     ¬∃ σ : ∀ p, StdSimplex ℝ (Act F₃ p), (∀ p u, (σ p).weights u = x₃ sc δ (1 / 100) p u) ∧
       IsTotallyMixedNash (hornerChainGame F₃ sc δ) σ := by
-  rw [exists_isTotallyMixedNash_game_iff sc δ hF₃ hZ₃ hsc hadm]
+  rw [exists_isTotallyMixedNash_hornerChainGame_iff sc δ hF₃ hZ₃ hsc hadm]
   rintro ⟨-, -, hB, -⟩
   obtain ⟨t⟩ := nonempty_inter_F₃
   have := hB t
@@ -266,7 +269,7 @@ private theorem hF₄ : ∀ j, ∀ c : ℝ, F₄ j ≠ C c := by
   exact absurd this (by norm_num)
 
 private theorem numSteps_F₄ : numSteps F₄ = 2 := by
-  simp [numSteps, HornerChain.degrees, degreeOf_F₄]
+  simp [numSteps, HornerChain.degreeBounds, degreeOf_F₄]
 
 private theorem isEmpty_inter_F₄ : IsEmpty (Inter F₄) := by
   rw [← Fintype.card_eq_zero_iff, card_inter F₄ hF₄, numSteps_F₄]
@@ -314,7 +317,7 @@ example (sc δ : Inter F₄ → ℝ) (hsc : ∀ t, sc t ≠ 0) (w : ℝ) (hw : 0
     ∃ σ : ∀ p, StdSimplex ℝ (Act F₄ p), (∀ p u, (σ p).weights u = x₄ w p u) ∧
       IsTotallyMixedNash (hornerChainGame F₄ sc δ) σ := by
   have := isEmpty_inter_F₄
-  refine (exists_isTotallyMixedNash_game_iff sc δ hF₄ hZ₄ hsc (hadm₄ sc δ) _).2
+  refine (exists_isTotallyMixedNash_hornerChainGame_iff sc δ hF₄ hZ₄ hsc (hadm₄ sc δ) _).2
     ⟨fun j => ?_, ?_, fun t => isEmptyElim t, ?_, fun s hs => ?_, fun s hs => ?_, ?_, ?_⟩
   · fin_cases j
     · simp [x₄, F₄]
@@ -331,5 +334,109 @@ example (sc δ : Inter F₄ → ℝ) (hsc : ∀ t, sc t ≠ 0) (w : ℝ) (hw : 0
   · simp only [x₄]
     rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const, card_free_F₄, card_not_free_F₄]
     ring
+
+/-! ### Two variables -/
+
+private noncomputable def F₅ : Fin 2 → MvPolynomial (Fin 2) ℝ := ![X 0 - C (1 / 4), X 1 - C (1 / 3)]
+
+private theorem finSuccEquiv_C₁ (r : ℝ) : finSuccEquiv ℝ 1 (C r) = Polynomial.C (C r) := by
+  simp [finSuccEquiv_apply]
+
+private theorem degreeOf_X_sub_C₂ (i j : Fin 2) (c : ℝ) :
+    (X i - C c : MvPolynomial (Fin 2) ℝ).degreeOf j = if j = i then 1 else 0 := by
+  apply le_antisymm
+  · refine (degreeOf_sub_le _ _ _).trans ?_
+    rw [degreeOf_X, degreeOf_C]
+    split_ifs <;> simp
+  · split_ifs with h
+    · subst h
+      have hm : Finsupp.single j 1 ∈ (X j - C c : MvPolynomial (Fin 2) ℝ).support := by
+        have h0 : (0 : Fin 2 →₀ ℕ) ≠ Finsupp.single j 1 :=
+          (Finsupp.single_ne_zero.2 one_ne_zero).symm
+        rw [mem_support_iff, coeff_sub, coeff_X, coeff_C]
+        simp only [h0, ↓reduceIte, sub_zero]
+        norm_num
+      simpa using monomial_le_degreeOf j hm
+    · exact Nat.zero_le _
+
+private theorem degreeOf_F₅ (j i : Fin 2) : (F₅ j).degreeOf i = if i = j then 1 else 0 := by
+  fin_cases j <;> exact degreeOf_X_sub_C₂ _ _ _
+
+private theorem hF₅ : ∀ j, ∀ c : ℝ, F₅ j ≠ C c := by
+  intro j c h
+  have := degreeOf_F₅ j j
+  rw [h, degreeOf_C] at this
+  simp at this
+
+private theorem numSteps_F₅ : numSteps F₅ = 2 := by
+  simp [numSteps, HornerChain.degreeBounds, degreeOf_F₅, Fin.prod_univ_two, Fin.sum_univ_two]
+
+private theorem isEmpty_inter_F₅ : IsEmpty (Inter F₅) := by
+  rw [← Fintype.card_eq_zero_iff, card_inter F₅ hF₅, numSteps_F₅]
+
+private theorem eval_F₅ (a : Fin 2 → ℝ) (j : Fin 2) :
+    eval a (F₅ j) = a j - if j = 0 then 1 / 4 else 1 / 3 := by
+  fin_cases j <;> simp [F₅]
+
+-- The common zero `(1/4, 1/3)` lies in the open simplex.
+private theorem hZ₅ (a : Fin 2 → ℝ) (ha : ∀ j, eval a (F₅ j) = 0) :
+    (∀ i, 0 < a i) ∧ ∑ i, a i < 1 := by
+  have h0 := ha 0
+  have h1 := ha 1
+  rw [eval_F₅] at h0 h1
+  simp only [Fin.isValue, ↓reduceIte, one_ne_zero] at h0 h1
+  refine ⟨fun i => ?_, ?_⟩
+  · fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue] <;> linarith
+  · rw [Fin.sum_univ_two]
+    linarith
+
+private theorem hadm₅ (sc δ : Inter F₅ → ℝ) (a : Fin 2 → ℝ) (_ : ∀ j, eval a (F₅ j) = 0) :
+    (∀ t, 0 < (sysVal F₅ a t.1 - δ t) / sc t) ∧ ∑ t, (sysVal F₅ a t.1 - δ t) / sc t < 1 := by
+  have := isEmpty_inter_F₅
+  exact ⟨fun t => isEmptyElim t, by simp⟩
+
+-- No step is free: there are as many equations as variables.
+private theorem not_isFree_F₅ (s : SysStep F₅) : ¬IsFree F₅ s := fun h => by
+  have := h.2
+  have := s.1.isLt
+  omega
+
+-- The profile with the first player's weights `(u, 1/3)` and the third player's weights `1/3`.
+private noncomputable def x₅ (u : ℝ) : ∀ p, Act F₅ p → ℝ
+  | .alice, a =>
+    match (a : Option (Fin 2)) with
+    | none => 2 / 3 - u
+    | some i => if i = 0 then u else 1 / 3
+  | .bob, _ => 1
+  | .critter, _ => 1 / 3
+
+example (sc δ : Inter F₅ → ℝ) (hsc : ∀ t, sc t ≠ 0) :
+    ∃ σ : ∀ p, StdSimplex ℝ (Act F₅ p), (∀ p u, (σ p).weights u = x₅ (1 / 4) p u) ∧
+      IsTotallyMixedNash (hornerChainGame F₅ sc δ) σ := by
+  have := isEmpty_inter_F₅
+  refine (exists_isTotallyMixedNash_hornerChainGame_iff sc δ hF₅ hZ₅ hsc (hadm₅ sc δ) _).2
+    ⟨fun j => ?_, ?_, fun t => isEmptyElim t, ?_, fun s _ => ?_, fun s hs => absurd hs
+      (not_isFree_F₅ s), ?_, ?_⟩
+  · rw [eval_F₅]
+    fin_cases j <;> simp [x₅]
+  · simp only [x₅, Fin.sum_univ_two, Fin.isValue, ↓reduceIte, one_ne_zero]
+    norm_num
+  · simp [x₅]
+  · simp only [x₅, numSteps_F₅]
+    norm_num
+  · simp only [x₅]
+    norm_num
+  · simp only [x₅, Finset.sum_const, Finset.card_univ, card_sysStep, numSteps_F₅]
+    norm_num
+
+example (sc δ : Inter F₅ → ℝ) (hsc : ∀ t, sc t ≠ 0) :
+    ¬∃ σ : ∀ p, StdSimplex ℝ (Act F₅ p), (∀ p u, (σ p).weights u = x₅ (1 / 2) p u) ∧
+      IsTotallyMixedNash (hornerChainGame F₅ sc δ) σ := by
+  rw [exists_isTotallyMixedNash_hornerChainGame_iff sc δ hF₅ hZ₅ hsc (hadm₅ sc δ)]
+  rintro ⟨hF, -⟩
+  have h := hF 0
+  rw [eval_F₅] at h
+  simp [x₅] at h
+  norm_num at h
 
 end MathlibExtTest.GameTheory.HornerChainGame
