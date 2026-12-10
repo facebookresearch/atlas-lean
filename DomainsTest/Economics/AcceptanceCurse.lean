@@ -134,6 +134,80 @@ example : ∀ θ ∈ pop.signals,
         ∫ x in pop.types, x / (1 - 1 / 2) * pop.posterior x θ :=
   (acceptance_curse market _ _ (isReservationProfile_above half_mem)).2.1 monotoneOn_const
 
+-- The acceptance set of the threshold `1/2`.
+theorem acceptanceSet_above_half (x : ℝ) :
+    acceptanceSet pop (above (1 / 2)) x = Icc (1 / 2) 1 := by
+  ext s
+  simp only [acceptanceSet, above, decide_eq_true_eq, mem_Icc, Population.signals, pop]
+  constructor
+  · rintro ⟨⟨_, h1⟩, h⟩
+    exact ⟨h, h1⟩
+  · rintro ⟨h, h1⟩
+    exact ⟨⟨by linarith, h1⟩, h⟩
+
+theorem integral_lin_upper_half (y : ℝ) :
+    ∫ r in Icc (1 / 2 : ℝ) 1, lin r y = 1 / 2 + (y - 3 / 2) / 8 := by
+  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by norm_num)]
+  have h2 : IntervalIntegrable (fun r : ℝ => (y - 3 / 2) * (r - 1 / 2)) volume (1 / 2) 1 :=
+    (by fun_prop : Continuous fun r : ℝ => (y - 3 / 2) * (r - 1 / 2)).intervalIntegrable _ _
+  simp only [lin]
+  rw [intervalIntegral.integral_add intervalIntegrable_const h2,
+    intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_sub (f := fun r : ℝ => r) (g := fun _ => (1 / 2 : ℝ))
+      (continuous_id.intervalIntegrable _ _) intervalIntegrable_const, integral_id,
+    intervalIntegral.integral_const, intervalIntegral.integral_const]
+  simp only [smul_eq_mul]
+  ring
+
+-- Over the types, the signal density of every signal integrates to one, so the marginal density
+-- of the signal is one and the posterior is the signal density itself.
+theorem integral_lin_types (θ : ℝ) : ∫ x in Icc (1 : ℝ) 2, lin θ x = 1 := by
+  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by norm_num)]
+  have h2 : IntervalIntegrable (fun x : ℝ => (x - 3 / 2) * (θ - 1 / 2)) volume 1 2 :=
+    (by fun_prop : Continuous fun x : ℝ => (x - 3 / 2) * (θ - 1 / 2)).intervalIntegrable _ _
+  simp only [lin]
+  rw [intervalIntegral.integral_add intervalIntegrable_const h2,
+    intervalIntegral.integral_mul_const,
+    intervalIntegral.integral_sub (f := fun x : ℝ => x) (g := fun _ => (3 / 2 : ℝ))
+      (continuous_id.intervalIntegrable _ _) intervalIntegrable_const, integral_id,
+    intervalIntegral.integral_const, intervalIntegral.integral_const]
+  simp only [smul_eq_mul]
+  ring
+
+theorem marginal_pop (θ : ℝ) : pop.marginal θ = 1 := by
+  change ∫ x in Icc (1 : ℝ) 2, lin θ x * 1 = 1
+  simp only [mul_one]
+  exact integral_lin_types θ
+
+-- In closed form, the acceptance probability for the threshold `1/2` is
+-- `1/2 + (y - 3/2)/8`, whatever the signal.
+theorem acceptanceProbability_above_half (θ y : ℝ) :
+    acceptanceProbability pop pop (above (1 / 2)) θ y = 1 / 2 + (y - 3 / 2) / 8 := by
+  have hP : ∀ x, partnerAcceptance pop (above (1 / 2)) x y = 1 / 2 + (y - 3 / 2) / 8 := fun x => by
+    rw [partnerAcceptance, acceptanceSet_above_half]
+    exact integral_lin_upper_half y
+  have hpost : ∀ x, pop.posterior x θ = lin θ x := fun x => by
+    rw [Population.posterior, marginal_pop]
+    change lin θ x * 1 / 1 = lin θ x
+    ring
+  simp only [acceptanceProbability, hP, hpost]
+  rw [integral_const_mul]
+  change (1 / 2 + (y - 3 / 2) / 8) * ∫ x in Icc (1 : ℝ) 2, lin θ x = _
+  rw [integral_lin_types, mul_one]
+
+-- So the probability of being accepted rises from `7/16` for the lowest type to `9/16` for the
+-- highest, as item 1 says it must not fall.
+example : acceptanceProbability pop pop (above (1 / 2)) 0 1 = 7 / 16 ∧
+    acceptanceProbability pop pop (above (1 / 2)) 0 2 = 9 / 16 := by
+  constructor <;> rw [acceptanceProbability_above_half] <;> norm_num
+
+example : acceptanceProbability pop pop (above (1 / 2)) 0 1 ≤
+    acceptanceProbability pop pop (above (1 / 2)) 0 2 :=
+  (acceptance_curse market _ _ (isReservationProfile_above half_mem)).1 0
+    ⟨by norm_num [market, pop], by norm_num [market, pop]⟩
+    ⟨by norm_num [market, pop], by norm_num [market, pop]⟩
+    ⟨by norm_num [market, pop], by norm_num [market, pop]⟩ (by norm_num)
+
 -- When the women accept only the top signal, no man is accepted.
 theorem acceptanceProbability_above_one (θ y : ℝ) :
     acceptanceProbability pop pop (above 1) θ y = 0 := by
