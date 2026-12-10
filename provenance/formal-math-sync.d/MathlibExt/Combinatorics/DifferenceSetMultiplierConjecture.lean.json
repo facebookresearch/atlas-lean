@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/DifferenceSetMultiplierConjecture.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "077b6936c7ced6fd859ee3b7da25e573691cd4181dae156dcdd9a9ba83449df0", "rationale": "New module: states the multiplier conjecture for abelian difference sets and refutes it with the (765, 192, 48) difference set of L. Kölsch, arXiv:2612.07668, checked by kernel computation. It has no upstream counterpart."}
-  ]
-}
