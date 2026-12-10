@@ -1,3 +1,4 @@
 # Count Category
 
-`some x` is an observed count; `none` is the single unseen-count category.
+The segment-count category of $x$ on chromosome $i$: $x$ itself when some simulation has $x$
+segments there, and otherwise the single unseen-count category.

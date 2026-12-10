@@ -1,3 +1,3 @@
 # Endpoint Mass
 
-Empirical mass of an endpoint `x = 0` or `x = 1`.
+Empirical mass on chromosome $i$ of an endpoint $x = 0$ or $x = 1$.
