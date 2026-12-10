@@ -48,6 +48,7 @@ theorem Bd.update {s : Regs R} (h : Bd B s) (r : R) {l : List Bool} (hl : l.leng
   · subst h'; simpa using hl
   · rw [update_of_ne h']; exact h r'
 
+omit [DecidableEq R] in
 theorem Bd.mono {L : ℕ} {s : Regs R} (h : Bd L s) (hL : L ≤ B) : Bd B s :=
   fun r => le_trans (h r) hL
 
@@ -385,14 +386,16 @@ theorem length_run1_le : ∀ (c : Cmd R J P) (s : Regs R) (r : R),
 
 theorem exec_run1 : ∀ (c : Cmd R J P) {n : ℕ} {s : Regs R}, LoopFree c → n + dep c ≤ B →
     (∀ r, (s r).length + pc c ≤ B) → Exec body Ret B n c s (run1 c s)
-  | .skip, n, s, _, hn, hs => exec_skip (by simpa [dep] using hn) (fun r => by simpa [pc] using hs r)
+  | .skip, n, s, _, hn, hs =>
+    exec_skip (by simpa [dep] using hn) (fun r => by simpa [pc] using hs r)
   | .push t b, n, s, _, hn, hs => by
     refine exec_push t b (by simpa [dep] using hn) fun r => ?_
     have := hs r
     by_cases h : r = t
     · subst h; simp only [pc] at this; simp; omega
     · simp only [pc] at this; rw [update_of_ne h]; omega
-  | .pop t, n, s, _, hn, hs => exec_pop t (by simpa [dep] using hn) (fun r => by simpa [pc] using hs r)
+  | .pop t, n, s, _, hn, hs =>
+    exec_pop t (by simpa [dep] using hn) (fun r => by simpa [pc] using hs r)
   | .seq c d, n, s, hl, hn, hs => by
     simp only [dep] at hn
     refine .seq (exec_run1 c hl.1 (by omega) fun r => ?_) (exec_run1 d hl.2 (by omega) fun r => ?_)
@@ -408,12 +411,14 @@ theorem exec_run1 : ∀ (c : Cmd R J P) {n : ℕ} {s : Regs R}, LoopFree c → n
     · exact exec_run1 ct hl.2.2 (by omega) fun r => by have := hs r; simp only [pc] at this; omega
 
 omit [DecidableEq R] in
-theorem lf_pushes (c : Bool) : ∀ ps : List (R × Option Bool), LoopFree (pushes (J := J) (P := P) ps c)
+theorem lf_pushes (c : Bool) :
+    ∀ ps : List (R × Option Bool), LoopFree (pushes (J := J) (P := P) ps c)
   | [] => trivial
   | (_, _) :: ps => ⟨trivial, lf_pushes c ps⟩
 
 omit [DecidableEq R] in
-theorem lf_popPush (a : R) (ps : List (R × Option Bool)) : LoopFree (popPush (J := J) (P := P) a ps) :=
+theorem lf_popPush (a : R) (ps : List (R × Option Bool)) :
+    LoopFree (popPush (J := J) (P := P) a ps) :=
   ⟨trivial, ⟨trivial, lf_pushes false ps⟩, ⟨trivial, lf_pushes true ps⟩⟩
 
 theorem exec_whl_lf {α : Type} {a : R} {onF onT : Bool} {c : Cmd R J P} (hc : LoopFree c)
@@ -905,7 +910,8 @@ theorem exec_eqR {n L : ℕ} {s : Regs R} {a b r : R} (hab : a ≠ b) (har : a �
     (fun e es u hu hi => by
       obtain ⟨f, hf⟩ := hi.2
       rw [hrun e es u f hu hf]
-      refine ⟨by rw [update_of_ne har, update_of_ne hab, update_self], fun x => ?_, ⟨_, update_self _ _ _⟩⟩
+      refine ⟨by rw [update_of_ne har, update_of_ne hab, update_self], fun x => ?_,
+        ⟨_, update_self _ _ _⟩⟩
       by_cases h : x = r
       · rw [h, update_self]; simpa using h1L
       · rw [update_of_ne h]
@@ -1217,9 +1223,9 @@ $y_2$ and $t$ as empty scratch registers. -/
 def geB (a b g y1 y2 t : R) : Cmd R J P :=
   cp a y1 t ;; cp b y2 t ;; .push g true ;; .whl y1 true true (geBody y1 y2 g) ;; clr y2
 
-theorem exec_geB {n L : ℕ} {s : Regs R} {a b g y1 y2 t : R} (hag : a ≠ g) (ha1 : a ≠ y1)
-    (ha2 : a ≠ y2) (hat : a ≠ t) (hbg : b ≠ g) (hb1 : b ≠ y1) (hb2 : b ≠ y2) (hbt : b ≠ t)
-    (hg1 : g ≠ y1) (hg2 : g ≠ y2) (hgt : g ≠ t) (h12 : y1 ≠ y2) (h1t : y1 ≠ t) (h2t : y2 ≠ t)
+theorem exec_geB {n L : ℕ} {s : Regs R} {a b g y1 y2 t : R} (_hag : a ≠ g) (ha1 : a ≠ y1)
+    (_ha2 : a ≠ y2) (hat : a ≠ t) (_hbg : b ≠ g) (hb1 : b ≠ y1) (hb2 : b ≠ y2) (hbt : b ≠ t)
+    (hg1 : g ≠ y1) (hg2 : g ≠ y2) (_hgt : g ≠ t) (h12 : y1 ≠ y2) (h1t : y1 ≠ t) (h2t : y2 ≠ t)
     (hg : s g = []) (hy1 : s y1 = []) (hy2 : s y2 = []) (ht : s t = [])
     (hn : n + 8 ≤ B) (hL : L + 4 ≤ B) (h1L : 1 ≤ L) (hs : Bd L s) :
     Exec body Ret B n (geB a b g y1 y2 t) s (update s g [geAux true (s a) (s b)]) := by
@@ -1377,7 +1383,7 @@ def mulU (b acc y z : R) : Cmd R J P := mv acc y ;; .whl y true true (.pop y ;; 
 
 theorem exec_mulU {n L k : ℕ} {s : Regs R} {b acc y z : R} (hba : b ≠ acc) (hby : b ≠ y)
     (hbz : b ≠ z) (hay : acc ≠ y) (haz : acc ≠ z) (hyz : y ≠ z) (hb : s b = List.replicate k true)
-    (hacc : ∀ x ∈ s acc, x = true) (hy : s y = []) (hz : s z = []) (hn : n + 8 ≤ B)
+    (_hacc : ∀ x ∈ s acc, x = true) (hy : s y = []) (hz : s z = []) (hn : n + 8 ≤ B)
     (hL : L ≤ B) (hs : Bd L s) (hs' : (s acc).length * k ≤ L) :
     Exec body Ret B n (mulU b acc y z) s
       (update s acc (List.replicate ((s acc).length * k) true)) := by
@@ -1588,7 +1594,8 @@ theorem exec_pushEnc {n : ℕ} {s : Regs R} {a w y : R} (haw : a ≠ w) (hay : a
       update_of_ne haw, List.reverse_reverse, List.append_nil, List.reverse_append,
       List.reverse_singleton, List.cons_append]
     regs_eq
-  have h3 := exec_mv (body := body) (Ret := Ret) (B := B) (n := n) (s := update s₁ w (false :: s₁ w))
+  have h3 := exec_mv (body := body) (Ret := Ret) (B := B) (n := n)
+    (s := update s₁ w (false :: s₁ w))
     (Ne.symm hay) (by omega) hb₂ (by rw [e3]; exact hs')
   rw [e3] at h3
   exact .seq h1 (.seq h2 h3)
