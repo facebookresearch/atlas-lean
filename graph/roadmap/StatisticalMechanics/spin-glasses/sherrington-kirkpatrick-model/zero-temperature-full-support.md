@@ -31,7 +31,7 @@ Separate Stieltjes-measure existence from full support and strict increase. Prov
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SKFullSupport.lean#L90-L93)
+- [Claimed statement: `SKFullSupport.lean`, lines 90–93](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SKFullSupport.lean#L90-L93)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/281.md)
 - [Accompanying manuscript: Full support of the zero-temperature Sherrington–Kirkpatrick order parameter](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Full-support-of-the-zero-temperature-Sherrington-Kirkpatrick-order-parameter-September-27-2026/main.pdf)
 - [Background: Auffinger and Chen, Parisi formula for the ground state energy in the mixed p-spin model](https://arxiv.org/abs/1606.05335)

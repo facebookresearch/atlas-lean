@@ -30,7 +30,7 @@ expresses its harmonic-weighted sum.
 ## References
 
 * Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-  Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 6, identity (13).
+  Nörlund*, INTEGERS 25 (2025), Article A18; arXiv:2410.22343, Theorem 7, identity (33).
 -/
 
 open Filter Finset Topology
@@ -172,7 +172,7 @@ $$
 $$
 
 Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 6, identity (13)
+Nörlund*, INTEGERS 25 (2025), Article A18; arXiv:2410.22343, Theorem 7, identity (33)
 (`integers-2025-A18-thm-6`). -/
 public theorem tsum_odd_mul_catalan_mul_harmonic_div_four_pow_mul_binom {z : ℂ}
     (hz : 1 / 2 < z.re) :
