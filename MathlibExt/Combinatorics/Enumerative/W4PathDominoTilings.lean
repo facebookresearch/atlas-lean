@@ -683,31 +683,34 @@ private theorem horizFunNat_of_mem (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
   have hsame := not_mem_union_same_layer m M hM j hj a hnot
   simp only [ite_eq_left hsame]
 
+/-- Let `M` be a subgraph of `W4 □ pathGraph m` with perfect-matching proof `hM`. For a layer
+`j < m`, if `a` lies in `belowSet m M hM j ∪ aboveSet m M hM j`, then the partner of `(a, j)`
+lies in a layer other than `j`. -/
+private theorem partner_snd_ne_of_mem_union (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
+    (hM : M.IsPerfectMatching) (j : ℕ) (hj : j < m) (a : Fin 4)
+    (hmem : a ∈ (belowSet m M hM j ∪ aboveSet m M hM j)) :
+    (partner m M hM (a, ⟨j, hj⟩)).2 ≠ ⟨j, hj⟩ := by
+  intro hcon
+  obtain ⟨k, hkj, heq⟩ : ∃ k : Fin m, k.val ≠ j ∧ partner m M hM (a, ⟨j, hj⟩) = (a, k) := by
+    rcases Finset.mem_union.mp hmem with hb | ha
+    · by_cases hj0 : j = 0
+      · subst hj0
+        unfold belowSet at hb
+        exact absurd hb (Finset.notMem_empty a)
+      · obtain ⟨k, hk, heq⟩ := below_mem_down m M hM j hj hj0 a hb
+        exact ⟨k, by omega, heq⟩
+    · obtain ⟨k, hk, heq⟩ := above_mem_up m M hM j hj a ha
+      exact ⟨k, by omega, heq⟩
+  have hkk : k = (⟨j, hj⟩ : Fin m) := (congrArg Prod.snd heq).symm.trans hcon
+  exact hkj (congrArg Fin.val hkk)
+
 private theorem horizFunNat_of_not_mem (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
     (hM : M.IsPerfectMatching) (j : ℕ) (hj : j < m) (a : Fin 4)
     (hmem : a ∉ leftoverSet m M hM j) : horizFunNat m M hM j a = a := by
   rw [horizFunNat_eq m M hM j hj a]
   have hmemK : a ∈ (belowSet m M hM j ∪ aboveSet m M hM j) :=
     (leftover_not_mem m M hM j a).mp hmem
-  have hne : (partner m M hM (a, ⟨j, hj⟩)).2 ≠ ⟨j, hj⟩ := by
-    rw [Finset.mem_union] at hmemK
-    rcases hmemK with hb | ha
-    · by_cases hj0 : j = 0
-      · subst hj0
-        unfold belowSet at hb
-        exact absurd hb (Finset.notMem_empty a)
-      · obtain ⟨k, hk, heq⟩ := below_mem_down m M hM j hj hj0 a hb
-        intro hcon
-        have h1 : (partner m M hM (a, ⟨j, hj⟩)).2 = k := congrArg Prod.snd heq
-        have hkk : k = (⟨j, hj⟩ : Fin m) := h1.symm.trans hcon
-        have hval : k.val = j := congrArg Fin.val hkk
-        omega
-    · obtain ⟨k, hk, heq⟩ := above_mem_up m M hM j hj a ha
-      intro hcon
-      have h1 : (partner m M hM (a, ⟨j, hj⟩)).2 = k := congrArg Prod.snd heq
-      have hkk : k = (⟨j, hj⟩ : Fin m) := h1.symm.trans hcon
-      have hval : k.val = j := congrArg Fin.val hkk
-      omega
+  have hne := partner_snd_ne_of_mem_union m M hM j hj a hmemK
   simp only [ite_eq_right hne]
 
 private noncomputable def horizPairingOf (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
@@ -735,28 +738,8 @@ private noncomputable def horizPairingOf (m : ℕ) (M : (W4 □ pathGraph m).Sub
     have hbmem : horizFunNat m M hM j a ∈ leftoverSet m M hM j := by
       rw [leftover_mem]
       intro hcon
-      rw [Finset.mem_union] at hcon
-      rcases hcon with hb | ha
-      · by_cases hj0 : j = 0
-        · subst hj0
-          unfold belowSet at hb
-          exact (Finset.notMem_empty _) hb
-        · obtain ⟨k, hk, heq⟩ := below_mem_down m M hM j hj hj0 _ hb
-          have h1 : (partner m M hM (horizFunNat m M hM j a, ⟨j, hj⟩)).2 = k :=
-            congrArg Prod.snd heq
-          have h2 : (partner m M hM (horizFunNat m M hM j a, ⟨j, hj⟩)).2 = ⟨j, hj⟩ :=
-            congrArg Prod.snd hsym
-          have hkk : k = (⟨j, hj⟩ : Fin m) := h1.symm.trans h2
-          have hval : k.val = j := congrArg Fin.val hkk
-          omega
-      · obtain ⟨k, hk, heq⟩ := above_mem_up m M hM j hj _ ha
-        have h1 : (partner m M hM (horizFunNat m M hM j a, ⟨j, hj⟩)).2 = k :=
-          congrArg Prod.snd heq
-        have h2 : (partner m M hM (horizFunNat m M hM j a, ⟨j, hj⟩)).2 = ⟨j, hj⟩ :=
-          congrArg Prod.snd hsym
-        have hkk : k = (⟨j, hj⟩ : Fin m) := h1.symm.trans h2
-        have hval : k.val = j := congrArg Fin.val hkk
-        omega
+      exact partner_snd_ne_of_mem_union m M hM j hj (horizFunNat m M hM j a) hcon
+        (congrArg Prod.snd hsym)
     have hfb : horizFunNat m M hM j (horizFunNat m M hM j a) = a := by
       have hfb' : horizFunNat m M hM j (horizFunNat m M hM j a) =
           (partner m M hM (horizFunNat m M hM j a, ⟨j, hj⟩)).1 :=
@@ -1443,20 +1426,21 @@ private theorem horizFunNat_bwd_eq (m : ℕ) (t : Tiling m ∅) (j : ℕ) (hj : 
       getF m ∅ t j a := by
   rw [horizFunNat_eq m _ _ j hj a]
   have hpeq := partner_bwd_eq m t (a, ⟨j, hj⟩)
-  by_cases h_up : a ∈ getS m ∅ t j
-  · have hpu := partnerT_up m t a ⟨j, hj⟩ h_up
-    have hne : (partner m (bwdSubgraph m t) (bwdSubgraph_perfect m t)
+  by_cases hmemU : a ∈ ((if j = 0 then ∅ else getS m ∅ t (j - 1)) ∪ getS m ∅ t j)
+  · have hne : (partner m (bwdSubgraph m t) (bwdSubgraph_perfect m t)
         (a, ⟨j, hj⟩)).2 ≠ ⟨j, hj⟩ := by
       rw [hpeq]
       intro hcon
       have hval : (partnerT m t (a, ⟨j, hj⟩)).2.val = j :=
         congrArg Fin.val hcon
-      omega
+      by_cases h_up : a ∈ getS m ∅ t j
+      · have hpu := partnerT_up m t a ⟨j, hj⟩ h_up
+        omega
+      · have h_down := (Finset.mem_union.mp hmemU).resolve_right h_up
+        have hpd := partnerT_down m t a ⟨j, hj⟩ h_up h_down
+        omega
     rw [ite_eq_right hne]
     have hprops := (tiling_props m ∅ t j hj).2
-    have hmemU : a ∈ ((if j = 0 then ∅ else getS m ∅ t (j - 1)) ∪
-        getS m ∅ t j) :=
-      Finset.mem_union_right _ h_up
     have hU : a ∉ Finset.univ \ ((if j = 0 then ∅ else getS m ∅ t (j - 1)) ∪
         getS m ∅ t j) := by
       intro hcon
@@ -1464,35 +1448,15 @@ private theorem horizFunNat_bwd_eq (m : ℕ) (t : Tiling m ∅) (j : ℕ) (hj : 
       exact hcon hmemU
     have hfa : getF m ∅ t j a = a := hprops.2 a hU
     exact hfa.symm
-  · by_cases h_down : a ∈ (if j = 0 then ∅ else getS m ∅ t (j - 1))
-    · have hpd := partnerT_down m t a ⟨j, hj⟩ h_up h_down
-      have hne : (partner m (bwdSubgraph m t) (bwdSubgraph_perfect m t)
-          (a, ⟨j, hj⟩)).2 ≠ ⟨j, hj⟩ := by
-        rw [hpeq]
-        intro hcon
-        have hval : (partnerT m t (a, ⟨j, hj⟩)).2.val = j :=
-          congrArg Fin.val hcon
-        omega
-      rw [ite_eq_right hne]
-      have hprops := (tiling_props m ∅ t j hj).2
-      have hmemU : a ∈ ((if j = 0 then ∅ else getS m ∅ t (j - 1)) ∪
-          getS m ∅ t j) :=
-        Finset.mem_union_left _ h_down
-      have hU : a ∉ Finset.univ \ ((if j = 0 then ∅ else getS m ∅ t (j - 1)) ∪
-          getS m ∅ t j) := by
-        intro hcon
-        simp only [Finset.mem_sdiff, Finset.mem_univ, true_and] at hcon
-        exact hcon hmemU
-      have hfa : getF m ∅ t j a = a := hprops.2 a hU
-      exact hfa.symm
-    · have hhor := partnerT_horiz m t a ⟨j, hj⟩ h_up h_down
-      have h2 : (partnerT m t (a, ⟨j, hj⟩)).2 = ⟨j, hj⟩ :=
-        congrArg Prod.snd hhor
-      have hsame : (partner m (bwdSubgraph m t) (bwdSubgraph_perfect m t)
-          (a, ⟨j, hj⟩)).2 = ⟨j, hj⟩ := by
-        rw [hpeq, h2]
-      rw [ite_eq_left hsame]
-      rw [hpeq, hhor]
+  · rw [Finset.mem_union, not_or] at hmemU
+    have hhor := partnerT_horiz m t a ⟨j, hj⟩ hmemU.2 hmemU.1
+    have h2 : (partnerT m t (a, ⟨j, hj⟩)).2 = ⟨j, hj⟩ :=
+      congrArg Prod.snd hhor
+    have hsame : (partner m (bwdSubgraph m t) (bwdSubgraph_perfect m t)
+        (a, ⟨j, hj⟩)).2 = ⟨j, hj⟩ := by
+      rw [hpeq, h2]
+    rw [ite_eq_left hsame]
+    rw [hpeq, hhor]
 
 private theorem getS_rec_eq (m : ℕ) (S1 : Finset (Fin 4)) (build : Tiling m S1)
     (htop : S1 = ∅) (j : ℕ) :
@@ -1506,96 +1470,67 @@ private theorem getF_rec_eq (m : ℕ) (S1 : Finset (Fin 4)) (build : Tiling m S1
   cases htop
   rfl
 
+/-- Let `M` be a subgraph of `W4 □ pathGraph m` with perfect-matching proof `hM`. For a layer
+`j < m`, the tiling `fwdTiling m M hM` has vertical boundary `vertSet m M hM j` above layer `j`
+and horizontal function `horizFunNat m M hM j` on layer `j`. -/
+private theorem getS_getF_fwd_eq (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
+    (hM : M.IsPerfectMatching) (j : ℕ) (hj : j < m) :
+    getS m ∅ (fwdTiling m M hM) j = vertSet m M hM j ∧
+      getF m ∅ (fwdTiling m M hM) j = horizFunNat m M hM j := by
+  cases m with
+  | zero => exact absurd hj (Nat.not_lt_zero j)
+  | succ m' =>
+    have htop : topHoles (m' + 1) M hM (m' + 1) = ∅ := by
+      change vertSet (m' + 1) _ _ m' = ∅
+      apply vertSet_top_empty
+      omega
+    have hfwd : fwdTiling (m' + 1) M hM =
+        htop.rec (buildTiling (m' + 1) M hM (m' + 1) (by omega)) := rfl
+    rw [hfwd, getS_rec_eq, getF_rec_eq]
+    exact ⟨getS_build_eq (m' + 1) M hM (m' + 1) (by omega) j hj,
+      getF_build_eq (m' + 1) M hM (m' + 1) (by omega) j hj⟩
+
 private theorem fwd_bwd_eq (m : ℕ) (t : Tiling m ∅) :
     fwdTiling m (bwdSubgraph m t) (bwdSubgraph_perfect m t) = t := by
   apply tiling_ext_of_getSF_eq
   · intro j hj
-    cases m with
-    | zero => exact absurd hj (Nat.not_lt_zero j)
-    | succ m' =>
-      have htop : topHoles (m' + 1) (bwdSubgraph (m' + 1) t)
-          (bwdSubgraph_perfect (m' + 1) t) (m' + 1) = ∅ := by
-        change vertSet (m' + 1) _ _ m' = ∅
-        apply vertSet_top_empty
-        omega
-      have hfwd : fwdTiling (m' + 1) (bwdSubgraph (m' + 1) t)
-          (bwdSubgraph_perfect (m' + 1) t) =
-          htop.rec (buildTiling (m' + 1) (bwdSubgraph (m' + 1) t)
-            (bwdSubgraph_perfect (m' + 1) t) (m' + 1) (by omega)) := rfl
-      rw [hfwd, getS_rec_eq]
-      have hbuild := getS_build_eq (m' + 1) (bwdSubgraph (m' + 1) t)
-        (bwdSubgraph_perfect (m' + 1) t) (m' + 1) (by omega) j hj
-      rw [hbuild]
-      exact vertSet_bwd_eq (m' + 1) t j
+    rw [(getS_getF_fwd_eq m (bwdSubgraph m t) (bwdSubgraph_perfect m t) j hj).1]
+    exact vertSet_bwd_eq m t j
   · intro j hj
-    cases m with
-    | zero => exact absurd hj (Nat.not_lt_zero j)
-    | succ m' =>
-      have htop : topHoles (m' + 1) (bwdSubgraph (m' + 1) t)
-          (bwdSubgraph_perfect (m' + 1) t) (m' + 1) = ∅ := by
-        change vertSet (m' + 1) _ _ m' = ∅
-        apply vertSet_top_empty
-        omega
-      have hfwd : fwdTiling (m' + 1) (bwdSubgraph (m' + 1) t)
-          (bwdSubgraph_perfect (m' + 1) t) =
-          htop.rec (buildTiling (m' + 1) (bwdSubgraph (m' + 1) t)
-            (bwdSubgraph_perfect (m' + 1) t) (m' + 1) (by omega)) := rfl
-      rw [hfwd, getF_rec_eq]
-      have hbuild := getF_build_eq (m' + 1) (bwdSubgraph (m' + 1) t)
-        (bwdSubgraph_perfect (m' + 1) t) (m' + 1) (by omega) j hj
-      rw [hbuild]
-      funext a
-      exact horizFunNat_bwd_eq (m' + 1) t j hj a
+    rw [(getS_getF_fwd_eq m (bwdSubgraph m t) (bwdSubgraph_perfect m t) j hj).2]
+    funext a
+    exact horizFunNat_bwd_eq m t j hj a
 
 private theorem getS_fwd_eq (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
     (hM : M.IsPerfectMatching) (j : ℕ) (hj : j < m) :
-    getS m ∅ (fwdTiling m M hM) j = vertSet m M hM j := by
-  cases m with
-  | zero => exact absurd hj (Nat.not_lt_zero j)
-  | succ m' =>
-    have htop : topHoles (m' + 1) M hM (m' + 1) = ∅ := by
-      change vertSet (m' + 1) _ _ m' = ∅
-      apply vertSet_top_empty
-      omega
-    have hfwd : fwdTiling (m' + 1) M hM =
-        htop.rec (buildTiling (m' + 1) M hM (m' + 1) (by omega)) := rfl
-    rw [hfwd, getS_rec_eq]
-    exact getS_build_eq (m' + 1) M hM (m' + 1) (by omega) j hj
+    getS m ∅ (fwdTiling m M hM) j = vertSet m M hM j :=
+  (getS_getF_fwd_eq m M hM j hj).1
 
 private theorem getF_fwd_eq (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
     (hM : M.IsPerfectMatching) (j : ℕ) (hj : j < m) :
-    getF m ∅ (fwdTiling m M hM) j = horizFunNat m M hM j := by
-  cases m with
-  | zero => exact absurd hj (Nat.not_lt_zero j)
-  | succ m' =>
-    have htop : topHoles (m' + 1) M hM (m' + 1) = ∅ := by
-      change vertSet (m' + 1) _ _ m' = ∅
-      apply vertSet_top_empty
-      omega
-    have hfwd : fwdTiling (m' + 1) M hM =
-        htop.rec (buildTiling (m' + 1) M hM (m' + 1) (by omega)) := rfl
-    rw [hfwd, getF_rec_eq]
-    exact getF_build_eq (m' + 1) M hM (m' + 1) (by omega) j hj
+    getF m ∅ (fwdTiling m M hM) j = horizFunNat m M hM j :=
+  (getS_getF_fwd_eq m M hM j hj).2
 
 private theorem partnerT_fwd_eq (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
     (hM : M.IsPerfectMatching) (v : Fin 4 × Fin m) :
     partnerT m (fwdTiling m M hM) v = partner m M hM v := by
   obtain ⟨a, i⟩ := v
   have hj : i.val < m := i.isLt
+  have hnotUp : (partner m M hM (a, i)).2.val ≠ i.val + 1 →
+      a ∉ getS m ∅ (fwdTiling m M hM) i.val := by
+    intro hne hcon
+    rw [getS_fwd_eq m M hM i.val hj] at hcon
+    have hmem : a ∈ aboveSet m M hM i.val := hcon
+    obtain ⟨k, hk, heq⟩ := above_mem_up m M hM i.val hj a hmem
+    have hi : (⟨i.val, hj⟩ : Fin m) = i := Fin.ext rfl
+    have h1 : (partner m M hM (a, i)).2 = k := by
+      have h := congrArg Prod.snd heq
+      rw [hi] at h
+      exact h
+    have hval : (partner m M hM (a, i)).2.val = k.val := congrArg Fin.val h1
+    omega
   by_cases hsame : (partner m M hM (a, i)).2 = i
-  · have hUp : a ∉ getS m ∅ (fwdTiling m M hM) i.val := by
-      intro hcon
-      rw [getS_fwd_eq m M hM i.val hj] at hcon
-      have hmem : a ∈ aboveSet m M hM i.val := hcon
-      obtain ⟨k, hk, heq⟩ := above_mem_up m M hM i.val hj a hmem
-      have hi : (⟨i.val, hj⟩ : Fin m) = i := Fin.ext rfl
-      have h1 : (partner m M hM (a, i)).2 = k := by
-        have h := congrArg Prod.snd heq
-        rw [hi] at h
-        exact h
-      have hkk : k = i := h1.symm.trans hsame
-      have hval : k.val = i.val := congrArg Fin.val hkk
-      omega
+  · have hUp : a ∉ getS m ∅ (fwdTiling m M hM) i.val := hnotUp (by rw [hsame]; omega)
     have hDown : a ∉ (if i.val = 0 then ∅ else
         getS m ∅ (fwdTiling m M hM) (i.val - 1)) := by
       by_cases hj0 : i.val = 0
@@ -1621,25 +1556,7 @@ private theorem partnerT_fwd_eq (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
     have hmem : a ∈ leftoverSet m M hM i.val := by
       rw [leftover_mem]
       intro hcon
-      rw [Finset.mem_union] at hcon
-      rcases hcon with hb | ha
-      · by_cases hj0 : i.val = 0
-        · have hbs : belowSet m M hM i.val = ∅ := by rw [hj0]; rfl
-          rw [hbs] at hb
-          exact (Finset.notMem_empty a) hb
-        · have hj1 : i.val - 1 < m := by omega
-          have hbs : belowSet m M hM i.val = vertSet m M hM (i.val - 1) := by
-            obtain ⟨j', hj'⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-            rw [hj']
-            rfl
-          rw [hbs] at hb
-          have hget := getS_fwd_eq m M hM (i.val - 1) hj1
-          simp only [ite_eq_right hj0] at hDown
-          rw [hget] at hDown
-          exact hDown hb
-      · have hget := getS_fwd_eq m M hM i.val hj
-        rw [hget] at hUp
-        exact hUp ha
+      exact partner_snd_ne_of_mem_union m M hM i.val hj a hcon hsame
     have hfa : horizFunNat m M hM i.val a = (partner m M hM (a, i)).1 := by
       have hi : (⟨i.val, hj⟩ : Fin m) = i := Fin.ext rfl
       have h := horizFunNat_of_mem m M hM i.val hj a hmem
@@ -1671,19 +1588,7 @@ private theorem partnerT_fwd_eq (m : ℕ) (M : (W4 □ pathGraph m).Subgraph)
         omega
       exact Prod.ext (h1.trans haeq.symm) h2
     · have hj0 : i.val ≠ 0 := by omega
-      have hUp : a ∉ getS m ∅ (fwdTiling m M hM) i.val := by
-        intro hcon
-        rw [getS_fwd_eq m M hM i.val hj] at hcon
-        have hmem : a ∈ aboveSet m M hM i.val := hcon
-        obtain ⟨k, hk, heq⟩ := above_mem_up m M hM i.val hj a hmem
-        have hi : (⟨i.val, hj⟩ : Fin m) = i := Fin.ext rfl
-        have h1 : (partner m M hM (a, i)).2 = k := by
-          have h := congrArg Prod.snd heq
-          rw [hi] at h
-          exact h
-        have hval : (partner m M hM (a, i)).2.val = k.val :=
-          congrArg Fin.val h1
-        omega
+      have hUp : a ∉ getS m ∅ (fwdTiling m M hM) i.val := hnotUp (by omega)
       have hDown : a ∈ (if i.val = 0 then ∅ else
           getS m ∅ (fwdTiling m M hM) (i.val - 1)) := by
         simp only [ite_eq_right hj0]

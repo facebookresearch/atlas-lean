@@ -14,12 +14,16 @@ public import MathlibExt.Combinatorics.Enumerative.ExtraTribLeftExtension
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 
 /-!
-# Row numbers of the Trithoff array
+# Trithoff row numbers and Tribonacci shifts
 
 If the Tribonacci representation of `n` ends in one, its one-based row number is `n` minus
 the value of the remaining digits. The Tribonacci recurrence also gives a weighted digit
 sum for that row number. If every term of an extraTrib is divisible by `n`, the one-based row
 number of its tail is `1` modulo `n`.
+
+`tribonacciValue_cons_zero_of_noncanonical` (Chen et al., Lemma 12) shows that appending a
+least significant zero gives the same shifted value for a binary word and its canonical
+representation. Carrying triples of ones preserves the value at every shift of the weights.
 -/
 
 namespace MetaMathlibExt
@@ -216,9 +220,106 @@ private theorem weight_difference (a : List ℕ) :
   simp only [List.getD_cons_succ, Nat.add_zero, Nat.mul_zero, Nat.one_mul, Nat.add_assoc]
   ac_rfl
 
+/-- High zero padding cannot affect any shifted digit sum. -/
+private theorem value_congr {a b : List ℕ} (h : ∀ i, a.getD i 0 = b.getD i 0) (k : ℕ) :
+    value a k = value b k := by
+  induction a generalizing b k with
+  | nil =>
+    have hz : ∀ i, b.getD i 0 = 0 := fun i => (h i).symm
+    rw [value_nil, value_of_zero_digits hz]
+  | cons d a ih =>
+    cases b with
+    | nil =>
+      have hz : ∀ i, (d :: a).getD i 0 = 0 := h
+      rw [value_of_zero_digits hz, value_nil]
+    | cons e b =>
+      have hd : d = e := h 0
+      have ht : ∀ i, a.getD i 0 = b.getD i 0 := fun i => h (i + 1)
+      rw [value_cons, value_cons, hd, ih ht]
+
+/-- Carrying three ones preserves the value at every shift of the weights. -/
+private theorem value_carry (a : List ℕ) (k : ℕ) :
+    value (0 :: 0 :: 0 :: 1 :: a) k = value (1 :: 1 :: 1 :: 0 :: a) k := by
+  simp only [value_cons, zero_mul, zero_add, one_mul]
+  change tribonacci (k + 6) + value a (k + 4) =
+    tribonacci (k + 3) + (tribonacci (k + 4) + (tribonacci (k + 5) + value a (k + 4)))
+  have h := tribonacci.eq_4 (k + 3)
+  change tribonacci (k + 6) = tribonacci (k + 5) + tribonacci (k + 4) + tribonacci (k + 3) at h
+  omega
+
+/-- A most-significant triple of ones has a zero (possibly implicit) above it. -/
+private theorem binary_carry (w : List ℕ) (hw : ∀ d ∈ w, d ≤ 1) (h : [1, 1, 1] <:+: w) :
+    ∃ u : List ℕ, (∀ d ∈ u, d ≤ 1) ∧ u.sum < w.sum ∧ ∀ k, value u k = value w k := by
+  induction w with
+  | nil => simp at h
+  | cons d a ih =>
+    by_cases ha : [1, 1, 1] <:+: a
+    · obtain ⟨u, hu, hsum, hval⟩ := ih (fun e he => hw e (List.mem_cons_of_mem d he)) ha
+      refine ⟨d :: u, ?_, ?_, fun k => ?_⟩
+      · simpa only [List.forall_mem_cons] using ⟨hw d (by simp), hu⟩
+      · simp only [List.sum_cons]
+        omega
+      · rw [value_cons, value_cons, hval]
+    · obtain ⟨r, hr⟩ := List.prefix_iff_exists_append_eq.mp
+        ((List.infix_cons_iff.mp h).resolve_right ha)
+      change 1 :: 1 :: 1 :: r = d :: a at hr
+      obtain ⟨rfl, rfl⟩ := List.cons.inj hr
+      cases r with
+      | nil =>
+        refine ⟨[0, 0, 0, 1], by decide, by decide, fun k => ?_⟩
+        simpa only [value_cons, zero_mul, zero_add, value_nil] using value_carry [] k
+      | cons e r =>
+        have he : e ≤ 1 := hw e (by simp)
+        have he0 : e = 0 := by
+          by_contra hne
+          have he1 : e = 1 := by omega
+          subst e
+          exact ha (List.IsPrefix.isInfix ⟨r, rfl⟩)
+        subst e
+        have hr : ∀ d ∈ r, d ≤ 1 := by
+          intro d hd
+          exact hw d (by simp [hd])
+        refine ⟨0 :: 0 :: 0 :: 1 :: r, ?_, ?_, value_carry r⟩
+        · simpa using hr
+        · simp only [List.sum_cons]
+          omega
+
+/-- Normalize a binary word using carries that preserve all shifted digit sums. -/
+private theorem binary_normalize (w : List ℕ) (hw : ∀ d ∈ w, d ≤ 1) :
+    ∃ u, Valid u ∧ ∀ k, value u k = value w k := by
+  generalize hn : w.sum = n
+  induction n using Nat.strong_induction_on generalizing w with
+  | ind n ih =>
+    by_cases h : [1, 1, 1] <:+: w
+    · obtain ⟨v, hv, hsum, hval⟩ := binary_carry w hw h
+      obtain ⟨u, hu, hshift⟩ := ih v.sum (hsum.trans_eq hn) v hv rfl
+      exact ⟨u, hu, fun k => (hshift k).trans (hval k)⟩
+    · exact ⟨w, ⟨hw, h⟩, fun _ => rfl⟩
+
 end trithoff_row_number_eq
 
 open trithoff_row_number_eq
+
+/-- **Appending a zero to a non-canonical Tribonacci representation.** Let $T_0 = T_1 = 0$,
+$T_2 = 1$ and $T_{k+3} = T_{k+2} + T_{k+1} + T_k$ be the Tribonacci numbers, and for a digit
+word $u$, written most significant digit first, let $[u]_T$ be its Tribonacci value, in which
+the $i$-th digit from the right (counting from $0$) weighs $T_{i+3}$. Let $w$ be a digit word
+with all digits in $\{0, 1\}$ (three consecutive ones are allowed) and $[w]_T = n$, and let $v$
+be a Tribonacci representation of $n$. Then $[w0]_T = [v0]_T$, where $w0$ and $v0$ are $w$ and
+$v$ followed by the digit $0$; that is, $w0$ evaluates to the Tribonacci successor
+$\mathrm{out}(n) = [v0]_T$ of $n$.
+
+Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
+Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
+Lemma 12 (`jis-2025-25.5.4-lem-12`). -/
+public theorem tribonacciValue_cons_zero_of_noncanonical (w v : List ℕ) (n : ℕ)
+    (hw : ∀ d ∈ w, d ≤ 1) (hwn : tribonacciValue w = n) (hv : IsTribonacciRepr v n) :
+    tribonacciValue (0 :: w) = tribonacciValue (0 :: v) := by
+  obtain ⟨u, hu, huval⟩ := binary_normalize w hw
+  have hun : value u 0 = n := (huval 0).trans hwn
+  have hd := digits_unique n hu ⟨hv.1, hv.2.1⟩ hun hv.2.2
+  change value (0 :: w) 0 = value (0 :: v) 0
+  simpa only [value_cons, zero_mul, zero_add] using (huval 1).symm.trans (value_congr hd 1)
 
 /-- **Row numbers of the Trithoff array.** Let $T_0 = T_1 = 0$, $T_2 = 1$ and
 $T_{k+3} = T_{k+2} + T_{k+1} + T_k$ be the Tribonacci numbers, and let $U_i = T_i + T_{i+1}$,

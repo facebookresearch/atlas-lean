@@ -1,10 +1,14 @@
 # Replicator dynamics
+- [Collective-level heredity in nested populations](collective-level-heredity-in-nested-populations/README.md)
+- [PDE models of multilevel selection](pde-models-of-multilevel-selection/README.md)
+- [Robustness of weak-selection rankings](robustness-of-weak-selection-rankings/README.md)
 
 ## The replicator equation
 
 - [Mean fitness of a population state](mean-fitness.md)
 - [Solution of the replicator equation](is-solution.md)
 - [Rest point of the replicator equation](is-rest-point.md)
+- [Rest points equalize fitness on their support](is-rest-point-iff-eq-mean-fitness-on-sup.md)
 - [Rest points in the interior are equalizers](is-rest-point-iff.md)
 - [A rest point gives a constant solution of the replicator equation](is-solution-const.md)
 
@@ -24,3 +28,26 @@
 - [Rock–paper–scissors replicator dynamics and the sign of det A](rock-paper-scissors-replicator-trichotomy-by-the-sign-of-det-a-zeeman.md)
 - [Nash equilibria among the rest points of the replicator equation](folk-theorem-of-evolutionary-game-dynamics.md)
 - [Evolutionarily stable strategies](evolutionarily-stable-strategies/README.md)
+- [Evolutionary game and replicator dynamics](evolutionary-game-and-replicator-dynamics/README.md)
+
+## Uniqueness of solutions of the replicator equation
+
+- [Uniqueness of replicator solutions](eq-of-initial.md)
+
+## The replicator field: local defect, uniqueness and restarts
+
+- [The replicator field](field.md)
+- [`IsSolution` through the field](is-solution-iff-has-deriv-at-field.md)
+- [Velocity of a solution](has-deriv-at-field-of-is-solution.md)
+- [Local Euler defect of a solution](norm-sub-sub-smul-field-le-of-is-solutio.md)
+- [Uniqueness on the simplex](eq-of-is-solution-of-lipschitz-on-with.md)
+- [Restart](is-solution-comp-add-const.md)
+
+## Rank invariance of strategy abundance under the Fermi imitation rule
+
+- [Up-step weight of the pairwise comparison process](up-step.md)
+- [Down-step weight of the pairwise comparison process](down-step.md)
+- [Fixation formula of the pairwise comparison process](fixation.md)
+- [Embedded chain on the monomorphic states](embedded-chain.md)
+- [Payoff difference of a two-strategy group game](group-advantage.md)
+- [Payoff difference of two strategies of a matrix game](matrix-advantage.md)

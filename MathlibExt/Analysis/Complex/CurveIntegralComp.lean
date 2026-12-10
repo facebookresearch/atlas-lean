@@ -31,7 +31,7 @@ Rubric-guided revision of v1 ComplexVariables target 9 (`complex_line_integral_s
 `6191bf1ba03d204784385ef5be2472be88035b93`, lines 21–40). The archived statement used its own
 `complexLineIntegral` and required the curve to be differentiable at every point, which excludes
 curves with corners; both are fixed here. The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+license/provenance remain in `v1/` (the original license text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false
@@ -48,7 +48,8 @@ here). Then for every `f : ℂ → ℂ`,
 $$\int_{\varphi(\gamma)} f(w)\,dw = \int_\gamma f(\varphi(z))\,\varphi'(z)\,dz.$$
 The image curve `φ(γ)` is the path `γ.map' _`, and the 1-form `f(w) dw` is
 `f w • ContinuousLinearMap.id ℂ ℂ`. A region in the source is a connected open set; the formula
-does not use connectedness. -/
+does not use connectedness. A curve integral is read as `0` when the pulled-back integrand is not
+integrable, so both sides may be this `0` rather than a convergent classical integral. -/
 public theorem curveIntegral_map'_eq_comp_mul_deriv {Ω : Set ℂ} {φ : ℂ → ℂ} {z₀ z₁ : ℂ}
     (f : ℂ → ℂ) (γ : Path z₀ z₁) (hΩ : IsOpen Ω) (hφ : DifferentiableOn ℂ φ Ω)
     (hγΩ : range γ ⊆ Ω) (hγ : ∀ᵐ t, t ∈ I → DifferentiableAt ℝ γ.extend t) :

@@ -29,7 +29,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKWanted
+public import CSLibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKDefs
 
 @[expose] public section
 
@@ -45,8 +45,9 @@ does `G` contain `J` or more mutually edge-disjoint paths from `s` to `t`, none 
 than `4` edges?
 
 This is `fixedBoundDec 4` from
-`WantedExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKWanted`, whose
-statement covers every fixed `K ≥ 5`. Garey and Johnson list `K = 4` as open; Bley and Neto
+`CSLibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKDefs`; the
+statements of `WantedExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKWanted`
+cover every fixed `K ≥ 5`. Garey and Johnson list `K = 4` as open; Bley and Neto
 settled it: the proof of their Theorem 3 (MEDP(4) is APX-hard) builds, from a MAX-k-SAT(3)
 instance with variables `I` and clauses `L`, a simple graph in which truth assignments
 satisfying `r` clauses correspond to sets of `6|I| + r` edge-disjoint 4-bounded `s-t` paths in
