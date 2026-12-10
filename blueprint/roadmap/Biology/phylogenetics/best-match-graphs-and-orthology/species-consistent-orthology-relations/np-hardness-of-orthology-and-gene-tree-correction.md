@@ -1,6 +1,6 @@
 # NP-hardness of orthology and gene tree correction
 
-Use the definitions of DS-trees, $S$-consistency, relation graphs and $P_3(R)$ from [Triplet characterization of species-consistent relation graphs](triplet-characterization-of-species-consistent-relation-graphs.md).
+Use the definitions of DS-trees, $S$-consistency, relation graphs and $P_3(R)$ from [Triplet characterization of species-consistent relation graphs](satisfiability-of-relation-graphs-as-p4-freeness.md).
 
 **Minimum Edge-Removal Consistency.** Given a relation graph $R$, a species tree $S$ and an integer $k$, decide whether there is an $S$-consistent spanning subgraph $R'$ ($V(R') = V(R)$) with $|E(R) \setminus E(R')| \le k$.
 
@@ -18,7 +18,9 @@ Use the definitions of DS-trees, $S$-consistency, relation graphs and $P_3(R)$ f
 
 ## Depends on
 
-- [Triplet characterization of species-consistent relation graphs](triplet-characterization-of-species-consistent-relation-graphs.md)
+- [Satisfiability of relation graphs as P4-freeness](satisfiability-of-relation-graphs-as-p4-freeness.md)
+- [Binary refinement of S-consistent DS-trees](binary-refinement-of-s-consistent-ds-trees.md)
+- [S-consistent relation graphs by species triplets](s-consistent-relation-graphs-by-species-triplets.md)
 - [Robinson–Foulds distance](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
 
 ## Proof depends on

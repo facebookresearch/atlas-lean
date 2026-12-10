@@ -11,7 +11,9 @@ $$d_{\mathrm{EAD}}(N,N')=s+l .$$
 
 ## Depends on
 
-- [Maximum agreement graphs and the agreement distance](maximum-agreement-graphs-and-the-agreement-distance.md)
+- [Agreement distance is a metric on networks](agreement-distance-is-a-metric-on-networks.md)
+- [Agreement distance equals TBR-distance on trees](agreement-distance-equals-tbr-distance-on-trees.md)
+- [Computing the agreement distance is NP-hard](computing-the-agreement-distance-is-np-hard.md)
 - [Agreement distance bounds on TBR- and PR-distances](agreement-distance-bounds-on-tbr-and-pr-distances.md)
 
 ## Expansion
