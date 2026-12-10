@@ -1,6 +1,6 @@
 # Ordered unit distances by dimension
 
-[TOPP 39](https://topp.openproblem.net/p39) asks how large the ordered unit-distance count can be in $\mathbb R^d$, especially for $d=2$ and $d=3$. This is the maximization part of the problem. The [minimum number of distinct distances](../minimum-number-of-distinct-distances.md) is a separate problem: it counts distance values, not pairs at one specified distance.
+[TOPP 39](https://topp.openproblem.net/p39) asks how large the ordered unit-distance count can be in $\mathbb R^d$, especially for $d=2$ and $d=3$. This is the maximization part of the problem. The [minimum number of distinct distances](../minimum-distinct-distances-bounds/minimum-number-of-distinct-distances.md) is a separate problem: it counts distance values, not pairs at one specified distance.
 
 - [Maximum number of ordered unit-distance pairs](maximum-ordered-unit-distance-pairs.md)
 - [Zahl's upper bound for unit distances in three dimensions](zahl-three-dimensional-unit-distance-bound.md)

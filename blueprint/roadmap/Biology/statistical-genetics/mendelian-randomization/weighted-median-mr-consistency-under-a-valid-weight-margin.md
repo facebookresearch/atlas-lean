@@ -14,11 +14,6 @@ $$\sum_{j \in V} w_j^\infty > \frac{1 + \max_{1 \le j \le J} w_j^\infty}{2},$$
 
 then $\hat\beta_{\mathrm{WM}} \xrightarrow{p} \beta$.
 
-A strict majority of valid weight, $\sum_{j \in V} w_j^\infty > 1/2$, does not suffice for the interpolated
-estimator. Bowden et al. (2016), Web Appendix 1, already distinguish the empirical weighted median from the
-mid-point interpolated one, give a counterexample to consistency under a valid-weight majority alone for the
-latter, and give a guarantee when no variant carries more than 10% of the weight and at least 55% of it is valid.
-
 ## Sources
 
-- J. Bowden, G. Davey Smith, P. C. Haycock, and S. Burgess, "Consistent Estimation in Mendelian Randomization with Some Invalid Instruments Using a Weighted Median Estimator", Genetic Epidemiology 40 (2016), 304–314, <https://doi.org/10.1002/gepi.21965> (PMC4849733). Web Appendix 1 (empirical versus mid-point interpolated median, a counterexample to majority-only consistency for the latter, and the guarantee under a 10% maximum weight with 55% valid weight); the source does not state the margin above in this general form.
+- J. Bowden, G. Davey Smith, P. C. Haycock, and S. Burgess, "Consistent Estimation in Mendelian Randomization with Some Invalid Instruments Using a Weighted Median Estimator", Genetic Epidemiology 40 (2016), 304–314, <https://doi.org/10.1002/gepi.21965> (PMC4849733). Supporting Information Appendix 1 (empirical versus mid-point interpolated median, a counterexample to majority-only consistency for the latter, and the guarantee under a 10% maximum weight with 55% valid weight); the source does not state the margin above in this general form.

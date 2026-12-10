@@ -16,15 +16,15 @@ and the expectation of the right-hand side over $\varepsilon \sim N(0, 1 - \rho^
 
 $$\log n - \frac{n}{d}\lambda_C^2 .$$
 
-The page assumes $n = O(d^{3/2})$. Benner et al. state the step from Equation A3 to Equation A4 as "For a large GWAS sample size *n* and reference-panel size *d*, we drop those terms in Equation A3 that remain bounded by a constant independent of *n* and *d* as *n* and *d* grow", with no condition relating $n$ and $d$.
+Benner et al. state the step from Equation A3 to Equation A4 as "For a large GWAS sample size *n* and reference-panel size *d*, we drop those terms in Equation A3 that remain bounded by a constant independent of *n* and *d* as *n* and *d* grow".
 
-The factor $2$ on the left corrects the source. Benner et al. print Equations A4–A5 as "log{Pr(γ10|D)/Pr(γ11|D)} ≈ log n − …", without it, but their Equation A1 writes the log odds with a factor $0.5$ on every term and Equations A2–A3 accordingly read "2 log{Pr(γ10|D)/Pr(γ11|D)} = log n + …". Read without the $2$, A4–A5 differ from A1–A3 by an amount unbounded in $n$ (at $\varepsilon = 0$ they give $\log n$ instead of $\tfrac12\log n$); the sign conclusions below are the same for both forms.
+The factor $2$ follows the source's Equations A1–A3 and corrects its omission in the printed A4–A5.
 
-Hence, within this regime, if $(n/d)\lambda_C^2$ grows faster than $\log n$, that is $(n/d)/\log n \to \infty$, the false configuration with two causal variants is on average favoured, while if $d$ grows proportionally to $n$ the evidence for the true configuration grows like $\log n$. The reference panel must scale with the GWAS sample size.
+Hence, within this regime, if $(n/d)\lambda_C^2$ grows faster than $\log n$, that is $(n/d)/\log n \to \infty$, the false configuration with two causal variants is on average favoured, while if $d$ grows proportionally to $n$ the evidence for the true configuration grows like $\log n$. At zero reference error ($\tilde\rho=\rho$), the log posterior odds divided by $\log n$ tend to $\tfrac12$, and $\log n$ minus the log odds tends to $+\infty$.
 
-## Expansion
+## Remarks
 
-With in-sample LD ($\varepsilon = 0$) the log odds grow like $\log n$, the Occam penalty against the superfluous second effect. With reference LD the quadratic form $\hat{\mathbf z}^\top (I/(n s_\lambda^2) + \tilde R)^{-1}\hat{\mathbf z}$ acquires a residual $n\lambda_C^2\varepsilon^2/d$ that is linear in $n$. The model explains the mismatch between observed $z$-scores and the panel LD by adding a causal effect at $N$, so the linear term eventually dominates $\log n$. Empirically, a panel of $1{,}000$ individuals from the target population was adequate for GWAS of up to about $10{,}000$ individuals, while 1000 Genomes-sized panels were not.
+The source's claims beyond the statement above. Benner et al. write in their abstract that "a reference panel of 1,000 individuals from the target population is adequate for a GWAS cohort of up to 10,000 individuals, whereas smaller panels, such as those from the 1000 Genomes Project, should be avoided." They also write that "the size of the reference panel needs to scale with the GWAS sample size".
 
 ## Sources
 

@@ -7,7 +7,7 @@ Separate the [crossing-family estimate](large-crossing-families-in-planar-point-
 
 ## Separating the two sets of endpoints
 
-For separated finite sets $A$ and $B$ (their convex hulls are disjoint), put $x<_{B}y$ for distinct points $x,y\in A$ when $B$ lies strictly to the left of the line directed from $x$ to $y$. Define $<_{A}$ on $B$ in the same way. Lemma 2.2 of Pach–Rubin–Tardos shows that these are strict partial orders. If $x<_{B}y$ and $z<_{A}w$, the segments $xz$ and $yw$ cross. A line through a pair incomparable under $<_{B}$ meets the convex hull of $B$.
+For nonempty separated finite sets $A$ and $B$ (their convex hulls are disjoint), put $x<_{B}y$ for distinct points $x,y\in A$ when $B$ lies strictly to the left of the line directed from $x$ to $y$. Define $<_{A}$ on $B$ in the same way. Lemma 2.2 of Pach–Rubin–Tardos shows that these are strict partial orders. If $x<_{B}y$ and $z<_{A}w$, the segments $xz$ and $yw$ cross. A line through a pair incomparable under $<_{B}$ meets the convex hull of $B$.
 
 Write $\iota(A,<_{B})$ for the number of unordered incomparable pairs in $A$. For $|A|=|B|=M$, the pair is $\varepsilon$-avoiding when $\iota(A,<_{B})+\iota(B,<_{A})\leq\varepsilon M^2$ (Definition 3.1). The first selection uses a line arrangement and equal-sized groups of sites inside convex cells. A line through two sites of one group can create an incomparable pair only for groups in its zone, which controls the number of such pairs. Lemma 3.3 gives the separated groups with an avoidance bound; the complete graph also provides all edges between them.
 
