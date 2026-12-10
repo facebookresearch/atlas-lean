@@ -25,7 +25,10 @@ open Finset MulChar
 
 /-- **Character value with trivial character extended by one.** On a field, evaluate a
 multiplicative character as usual except that the trivial character has value $1$ even at zero.
-This is the convention of the Harvard Math 124 lecture of 29 November 2012, §5.1, p. 3. -/
+
+Source: Harvard Math 124, *Homogenous Forms over finite fields*, lecture of 29 November 2012,
+§5.1, p. 3 (uses this convention for complex-valued characters of a finite field); the
+definition for an arbitrary field and coefficient ring is introduced here. -/
 @[expose] public noncomputable def MulChar.jacobiValue {K S : Type*} [Field K] [CommRing S]
     (χ : MulChar K S) (a : K) : S := by classical exact if χ = 1 then 1 else χ a
 
@@ -112,13 +115,11 @@ private theorem card_pow_fiber_aux (R : Type*) [CommRing R] [IsDomain R]
 $R$ an integral domain containing a primitive root of unity of order the exponent of $F^\times$.
 For every $a\in F$, the number of solutions in $F$ of $x^n=a$, viewed in $R$, equals the sum of
 $\chi(a)$ over the $R$-valued multiplicative characters satisfying $\chi^n=1$. At zero the
-trivial character has value one and the other characters have value zero; thus this sum is one
-when $a=0$.
+trivial character has value one and the other characters have value zero.
 
-## Remarks
-
-Harvard Math 124, §5.1, p. 3, states the complex case for $n\mid |F|-1$. The arbitrary positive
-exponent and integral-domain version is derived here. -/
+Source: Harvard Math 124, *Homogenous Forms over finite fields*, lecture of 29 November 2012,
+§5.1, p. 3 (states the complex case for $n\mid |F|-1$); the source does not state the arbitrary
+positive exponent or the integral-domain version. -/
 public theorem card_pow_fiber_eq_sum_mulChar (R : Type*) [CommRing R] [IsDomain R]
     [HasEnoughRootsOfUnity R (Monoid.exponent Fˣ)] {n : ℕ} (hn : n ≠ 0) (a : F) :
     (Nat.card {x : F // x ^ n = a} : R) =
