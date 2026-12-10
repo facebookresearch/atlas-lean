@@ -953,6 +953,15 @@ lemma upwindStep_eq_discreteBalance (μo μw ν sIn : ℝ) {n : ℕ} (s : Fin (n
   simp only [upwindStep, upwindUpdate, discreteBalance, hSucc]
   ring
 
+/-- **Upwind boundary telescoping.** On a chain of `n + 1` cells of unit width, the face fluxes
+`g (Matrix.vecCons a s j)` (face `0` carries `g a`, face `j + 1` carries `g (s j)`) have total
+discrete change `g a - g (s (Fin.last n))`, for any function `g : ℝ → ℝ`. -/
+private lemma totalDiscreteChange_vecCons {n : ℕ} (g : ℝ → ℝ) (a : ℝ) (s : Fin (n + 1) → ℝ) :
+    totalDiscreteChange ⟨1, one_pos⟩ (fun j => g (Matrix.vecCons a s j)) =
+      g a - g (s (Fin.last n)) := by
+  rw [totalDiscreteChange_eq, Matrix.cons_val_zero, ← Fin.succ_last, Matrix.cons_val_succ]
+  simp
+
 /-- **Inlet-minus-outlet balance (normalized).** The interior fluxes cancel: the sum of the
 normalized saturations changes by `ν (f sIn - f s_out)`, `s_out = s (Fin.last n)` the outlet
 cell. This holds for all real arguments, including those for which the denominator of `f` vanishes,
@@ -960,15 +969,8 @@ where `f` is `0` by the convention `x / 0 = 0`. -/
 lemma sum_upwindStep (μo μw ν sIn : ℝ) {n : ℕ} (s : Fin (n + 1) → ℝ) :
     ∑ i, upwindStep μo μw ν sIn s i =
       ∑ i, s i + ν * (fracFlow μo μw sIn - fracFlow μo μw (s (Fin.last n))) := by
-  have hF0 : fracFlow μo μw (Matrix.vecCons sIn s 0) = fracFlow μo μw sIn := by
-    rw [Matrix.cons_val_zero]
-  have hLast : Fin.last (n + 1) = (Fin.last n).succ := (Fin.succ_last n).symm
-  have hFlast : fracFlow μo μw (Matrix.vecCons sIn s (Fin.last (n + 1)))
-      = fracFlow μo μw (s (Fin.last n)) := by
-    rw [hLast, Matrix.cons_val_succ]
   simp only [upwindStep_eq_discreteBalance]
-  rw [sum_add_mul_discreteBalance, totalDiscreteChange_eq, hF0, hFlast]
-  ring
+  rw [sum_add_mul_discreteBalance, totalDiscreteChange_vecCons (fracFlow μo μw)]
 
 /-- **Inlet-minus-outlet water volume balance.** For positive pore volume `φ A dx`, one physical
 step changes the water volume `φ A dx ∑ i, S i` by the inlet water volume `Q dt f (s_in)` minus
@@ -988,43 +990,10 @@ lemma satStep_volume_balance {μo μw Swc Sor Q dt φ A dx Sin : ℝ} {n : ℕ} 
     have hSucc : Matrix.vecCons Sin S i.succ = S i := Matrix.cons_val_succ _ _ _
     simp only [satStep, discreteBalance, hSucc]
     ring
-  have hF0 : fracFlow μo μw (normSat Swc Sor (Matrix.vecCons Sin S 0))
-      = fracFlow μo μw (normSat Swc Sor Sin) := by
-    rw [Matrix.cons_val_zero]
-  have hLast : Fin.last (n + 1) = (Fin.last n).succ := (Fin.succ_last n).symm
-  have hFlast : fracFlow μo μw (normSat Swc Sor (Matrix.vecCons Sin S (Fin.last (n + 1))))
-      = fracFlow μo μw (normSat Swc Sor (S (Fin.last n))) := by
-    rw [hLast, Matrix.cons_val_succ]
-  have hSum : ∑ i, satStep μo μw Swc Sor Q dt φ A dx Sin S i
-      = ∑ i, S i + (Q * dt / (φ * A * dx)) * totalDiscreteChange ⟨1, one_pos⟩
-        (fun j => fracFlow μo μw (normSat Swc Sor (Matrix.vecCons Sin S j))) := by
-    simp only [hEq]
-    rw [sum_add_mul_discreteBalance]
-  have hTotal : totalDiscreteChange ⟨1, one_pos⟩
-        (fun j => fracFlow μo μw (normSat Swc Sor (Matrix.vecCons Sin S j)))
-      = fracFlow μo μw (normSat Swc Sor Sin)
-        - fracFlow μo μw (normSat Swc Sor (S (Fin.last n))) := by
-    rw [totalDiscreteChange_eq, hF0, hFlast]
-    ring
-  rw [hTotal] at hSum
-  have hED : φ * A * dx * (Q * dt / (φ * A * dx)) = Q * dt := by
-    rw [mul_comm (φ * A * dx) (Q * dt / (φ * A * dx)), div_mul_cancel₀ _ hpvne]
-  calc φ * A * dx * ∑ i, satStep μo μw Swc Sor Q dt φ A dx Sin S i
-      = φ * A * dx * (∑ i, S i + (Q * dt / (φ * A * dx))
-        * (fracFlow μo μw (normSat Swc Sor Sin)
-          - fracFlow μo μw (normSat Swc Sor (S (Fin.last n))))) := by rw [hSum]
-    _ = φ * A * dx * ∑ i, S i + Q * dt * (fracFlow μo μw (normSat Swc Sor Sin)
-        - fracFlow μo μw (normSat Swc Sor (S (Fin.last n)))) := by
-      rw [mul_add]
-      congr 1
-      calc φ * A * dx * ((Q * dt / (φ * A * dx))
-            * (fracFlow μo μw (normSat Swc Sor Sin)
-              - fracFlow μo μw (normSat Swc Sor (S (Fin.last n)))))
-          = (φ * A * dx * (Q * dt / (φ * A * dx)))
-            * (fracFlow μo μw (normSat Swc Sor Sin)
-              - fracFlow μo μw (normSat Swc Sor (S (Fin.last n)))) := by ring
-        _ = Q * dt * (fracFlow μo μw (normSat Swc Sor Sin)
-            - fracFlow μo μw (normSat Swc Sor (S (Fin.last n)))) := by rw [hED]
+  simp only [hEq]
+  rw [sum_add_mul_discreteBalance,
+    totalDiscreteChange_vecCons (fun x => fracFlow μo μw (normSat Swc Sor x)),
+    mul_add, ← mul_assoc, mul_div_cancel₀ (Q * dt) hpvne]
 
 end FractionalFlow
 
