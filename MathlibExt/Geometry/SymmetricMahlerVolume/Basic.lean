@@ -8,7 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import WantedExt.Geometry.SymmetricMahlerVolumeWanted
+public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import MathlibExt.Analysis.Convex.OriginSymmetric
+public import MathlibExt.Analysis.InnerProductSpace.PolarSet
+public import MathlibExt.Geometry.SymmetricMahlerVolume.AmbientSpace
 
 @[expose] public section
 

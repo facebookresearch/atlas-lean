@@ -9,16 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.LSeries.PrimitiveDirichletLFunctionZeros
-public import WantedExt.NumberTheory.RiemannHypothesisWanted
+public import MathlibExt.NumberTheory.LSeries.GeneralizedRiemannHypothesis
 
 /-!
 # The Generalized Riemann Hypothesis from its critical-strip form
 
 The statement `generalized_riemann_hypothesis` of
-`WantedExt/NumberTheory/RiemannHypothesisWanted.lean` follows from the statement that every zero
-`s` with `0 < s.re < 1` of the `L`-function of a primitive Dirichlet character satisfies
-`s.re = 1 / 2`, stated with exactly the type of the theorem `LFunction_eq_zero_re_of_isPrimitive`
-of A. Sutherland's verification record.
+`MathlibExt/NumberTheory/LSeries/GeneralizedRiemannHypothesis.lean` follows from the statement
+that every zero `s` with `0 < s.re < 1` of the `L`-function of a primitive Dirichlet character
+satisfies `s.re = 1 / 2`, stated with exactly the type of the theorem
+`LFunction_eq_zero_re_of_isPrimitive` of A. Sutherland's verification record.
 -/
 
 @[expose] public section
