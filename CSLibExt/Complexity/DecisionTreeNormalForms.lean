@@ -64,14 +64,17 @@ private theorem accepts (b : Bool) (T : DecisionTree E) (x : E → Bool) :
     simp only [paths, List.mem_append, or_and_right, exists_or, branch, ← ht, ← hf, eval]
     cases x e <;> simp
 
-/-- **Decision trees have small normal forms.** A Boolean decision tree with $s$ leaves and
-depth $k$ has equivalent disjunctive and conjunctive normal forms, each of size at most $s$
-and width at most $k$. In the conjunctive form a pair $(i,b)$ denotes the literal $x_i\ne b$;
-in the disjunctive form it denotes $x_i=b$.
+/-- **Bounded literal-list normal forms for Boolean decision trees.** A Boolean decision tree
+with $s$ leaves and depth $k$ admits a DNF with at most $s$ terms and a CNF with at most $s$
+clauses. Each term or clause is a list of at most $k$ signed coordinates; a coordinate may occur
+more than once, even with opposite signs. For an assignment $x$, a pair $(i,b)$ of a coordinate
+and a bit means $x_i=b$ in a term and $x_i\ne b$ in a clause. The tree returns true exactly when
+some term has all its literals true, and exactly when every clause has a true literal.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §3.2, Definitions 3.13–3.14, pp. 73–74; §4.1, Proposition 4.5, p. 94.
-The proof also permits repeated path queries. -/
+May 2021 arXiv edition, §3.2, Definitions 3.13–3.14, pp. 73–74; §4.1, Definition 4.1 and
+Proposition 4.5, pp. 93–94. The book gives the bounds for trees without repeated path queries
+and excludes opposite literals in a DNF term. The list statement allows both. -/
 theorem exists_bounded_normal_forms (T : DecisionTree E) :
     ∃ D C : List (List (E × Bool)),
       D.length ≤ T.leafCount ∧ C.length ≤ T.leafCount ∧
