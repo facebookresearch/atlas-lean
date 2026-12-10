@@ -29,7 +29,7 @@ the unmodeled factors from the error term exactly. Surrogate variables estimated
 estimate remains in the residual, so adjustment by estimated surrogate variables removes this dependence only to the extent that their span
 captures the row span of $\Gamma G$. (Leek and Storey 2007, Materials and Methods, model and surrogate-variable reparametrization.)
 
-## Depends on
+Statement prerequisites:
 
 - [Real singular value decomposition](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 
