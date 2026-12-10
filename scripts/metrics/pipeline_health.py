@@ -757,8 +757,8 @@ class Lifecycle:
 
         Cancelled runs are skipped. A run still going, or waiting for approval to run, makes the head pending
         unless an older run on it passed: CI runs again on an unchanged head when a draft is marked ready, and
-        that re-run is no new wait. A head whose runs were all cancelled is `cancelled`: Codex cancels the run of
-        a head it requests changes on (codex.yml), and the stage then follows the review."""
+        that re-run is no new wait. A head whose runs were all cancelled is `cancelled`: Codex, while it ran,
+        cancelled the run of a head it requested changes on, and the stage then follows the review."""
         begun = [r for r in self.runs.get(sha, []) if parse_dt(r["created_at"]) <= at] if sha else []
         running = cancelled = False
         for run in sorted(begun, key=lambda r: r["created_at"], reverse=True):
@@ -789,9 +789,8 @@ class Lifecycle:
     def review_state(self, sha: str | None, at: datetime) -> str | None:
         """The review state of the head: `changes` when a reviewer's latest review requests changes on the
         head; `stale-changes` when one requests changes on an earlier head, which blocks the queue until that
-        reviewer looks again or it is dismissed (preflight checks this for every reviewer but Codex, whose
-        earlier-head requests docs/infra/merging.md leaves to whoever queues); `approved` when a reviewer's latest
-        review approves the exact head and none requests changes; otherwise None."""
+        reviewer looks again or it is dismissed (preflight checks this for every reviewer); `approved` when a
+        reviewer's latest review approves the exact head and none requests changes; otherwise None."""
         standing = self.standing_reviews(at).values()
         if any(state == "CHANGES_REQUESTED" and commit == sha for state, commit, _ in standing):
             return "changes"
@@ -1582,8 +1581,7 @@ def unqueued(lifecycles, current, live, now, required) -> dict:
     """Open pull requests out of the queue with green CI and a standing approval of their exact head, by the
     first thing GitHub shows that stands between them and the queue under docs/infra/merging.md's rules and
     scripts/landing/preflight.py's checks. CI's age counts from the creation of the head's latest passing run, as
-    preflight counts it. Preflight's missing-Codex-verdict failure, which every pull request has while Codex
-    gives none, is left out (docs/infra/merging.md, How PRs merge)."""
+    preflight counts it."""
     by_number = {pr["number"]: pr for pr in live["prs"]}
     found = []
     for number, stage in current.items():

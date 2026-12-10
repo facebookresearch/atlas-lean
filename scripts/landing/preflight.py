@@ -14,8 +14,9 @@ It prints READY or NOT READY, the reason for each failed check, and what to do n
 unless --enqueue is given: then it queues the pull request with GitHub's `enqueuePullRequest`, pinned
 to the head it checked (`expectedHeadOid`). It does so only if the verdict is READY, and only if
 the following are unchanged since the check: main, the queue's entries and heads, the pull request,
-and its approved Codex review. It sends that request once. When the outcome is unclear, it reads the
-queue to report what happened. Exit status: 0 for READY (and
+and its reviews' change requests (none), and an approval of the head that the check counted still
+stands. It sends that request once. When the outcome is unclear, it reads the queue to report what
+happened. Exit status: 0 for READY (and
 queued, with --enqueue), 1 for NOT READY or an enqueue that was refused or failed, 2 when the check
 itself could not run.
 
@@ -25,25 +26,11 @@ merged. Each removal restarts every build behind it. The checks, in order:
 
 1. State: the pull request is open, targets main, is not a draft, is not queued already, and GitHub
    has found it mergeable.
-2. Codex: the latest formal Codex review of the exact head approves it. Codex review is retired
-   (docs/infra/merging.md, "Codex review retired"): a NOT READY whose only failure is a missing
-   Codex verdict does not hold the pull request back, but --enqueue refuses it, and a maintainer, or
-   an agent a maintainer runs, queues it by hand as that paragraph says. A Codex change request still
-   blocks: the latest formal Codex review, of any head, may not request changes, and a dismissed
-   Codex review of the exact head still blocks.
-   - Codex posts that review as github-actions on the commit, a login that every workflow shares. So
-     the Codex run that posted it must also print the review's id in its codex-verdict job, as
-     codex.yml has it do.
-   - For an automatic review, that job is a check on the head, in a run that GitHub lists with this
-     pull request against main alone. For a review that a `@codex` comment in the conversation asked
-     for, or a fork's automatic review (a pull_request_target run), the run's checks attach to another
-     commit, so it is looked up among the runs of that event. A `@codex` comment on a line of the diff
-     never counts: its run uses the workflow of whichever pull request the comment is on, and GitHub
-     lists no pull request for it.
-   - When the pull request changes codex.yml, only a run that used main's workflow counts: a fork's
-     automatic run, or the run of a `@codex` comment in the conversation. A same-repository automatic
-     run uses the changed workflow.
-   - No other reviewer's latest review may request changes.
+2. Reviews: someone other than its author approved the exact head, and no reviewer's latest review
+   requests changes. A `[bot]` login is shared by every workflow that posts as it, so its approval
+   counts for nothing: it neither approves nor clears a change request, while each of its change
+   requests blocks until it is dismissed. Whether the approver may approve is for whoever queues to
+   check (docs/infra/merging.md, Who may approve).
 3. Required checks: every check that main's rules require passed on the head, in its latest run,
    reported by the app the rules name. Advisory checks are never waited for; a failed one is a
    warning.
@@ -94,7 +81,7 @@ merged. Each removal restarts every build behind it. The checks, in order:
    change to them, by the pull request, on main or in the queue, counts for neither. Nothing is
    traced, and anything unlisted counts as code: it fails closed.
 
---only CHECKS runs the state check and the named ones alone (codex, checks, freshness, conflicts,
+--only CHECKS runs the state check and the named ones alone (reviews, checks, freshness, conflicts,
 duplicates, workflows, and heavy-rebuild for that warning), reading only what they need. `--only
 conflicts` reads the pull request and the queue in one GraphQL request, plus the sizes of any files
 a cold clone must download. The duplicate check also reads the head's check runs and its CI run, and
@@ -136,7 +123,7 @@ either changed. Runs on different machines can still race in the seconds between
 enqueue.
 
 It needs git 2.45 or later and network access to github.com; set https_proxy if your network needs a
-proxy. A full check makes about 15 requests to GitHub's API, --only conflicts one, and --only
+proxy. A full check makes about 12 requests to GitHub's API, --only conflicts one, and --only
 duplicates,conflicts three once its CI log is kept (five before), plus the sizes of files a cold
 clone downloads; it prints how many. Beside the clone, a cache keeps what cannot change between runs (blob sizes, the
 merge of two commits, so the merges of main and the queue ahead serve every run until either moves)
@@ -175,9 +162,11 @@ CI_WORKFLOW = ".github/workflows/ci.yml"
 # so this job's checkout of the same merge commit says which main CI merged the head into.
 SCOPE_JOB = "decide which checks to run"
 ACTIONS_APP_ID = 15368  # GitHub Actions
-CODEX_WORKFLOW = ".github/workflows/codex.yml"
-CODEX_LOGIN = "github-actions[bot]"
-CODEX_FORMAL = ("<!-- codex-automatic-review -->", "<!-- codex-comment-review -->")
+APPROVAL_RULES = "docs/infra/merging.md, Who may approve"  # who may approve a pull request; preflight cannot tell
+# Check runs that Codex review, now retired with its workflow, left on heads pushed while it ran. They decide nothing
+# any more, whatever their outcome: summarize_checks ignores them, so a stale one never counts as a failed advisory
+# check (a warning). A check that main's rules require is read as required, whatever its name.
+RETIRED_CHECKS = ("codex", "codex-verdict")
 DEFAULT_MAX_AGE_HOURS = 6.0
 # A build this long, or this many times the recent median, is a heavy rebuild: every merge group behind
 # the pull request includes its changes, so each waits for that rebuild and does it again.
@@ -186,7 +175,7 @@ HEAVY_BUILD_FACTOR = 3
 BUILD_SAMPLE = 20
 # The checks that --only can select. `state` always runs: the others mean nothing for a closed or queued
 # pull request. `heavy-rebuild` is the advisory warning about a long CI run.
-CHECKS = ("codex", "checks", "freshness", "conflicts", "duplicates", "workflows", "heavy-rebuild")
+CHECKS = ("reviews", "checks", "freshness", "conflicts", "duplicates", "workflows", "heavy-rebuild")
 RULES_TTL = 600  # seconds that main's rules are kept between runs, except before an enqueue
 DEFAULT_MAX_FILES = 50
 MAX_QUEUE_PAGES = 5  # of 100 entries
@@ -403,7 +392,7 @@ query($owner: String!, $name: String!, $branch: String!, $qualified: String!, $n
     ref(qualifiedName: $qualified) { target { oid } }
     pullRequest(number: $number) {
       headRefOid baseRefName state isDraft mergeable mergeStateStatus title id changedFiles
-      isCrossRepository headRepository { nameWithOwner }
+      isCrossRepository headRepository { nameWithOwner } author { login }
       mergeQueueEntry { position state enqueuedAt }
     }
     mergeQueue(branch: $branch) {
@@ -443,7 +432,7 @@ def pull_facts(number: int, repo: str, pull: dict | None) -> dict:
             "fork": bool(pull.get("isCrossRepository")) or head_repo != repo,
             "mergeable": {"MERGEABLE": True, "CONFLICTING": False}.get(pull.get("mergeable")),
             "mergeable_state": str(pull.get("mergeStateStatus") or "unknown").lower(),
-            "changed_files": pull.get("changedFiles")}
+            "changed_files": pull.get("changedFiles"), "author": (pull.get("author") or {}).get("login")}
 
 
 # What one snapshot of the pull request keeps on every page of a read, and from one read to the next: the
@@ -547,9 +536,21 @@ def get_required(gh: GitHub, branch: str, cache: "Cache | None" = None) -> list[
     return required
 
 
-def summarize_reviews(reviews: list[dict], head: str) -> dict:
-    """The latest formal Codex review of `head`, and other reviewers whose latest review requests changes."""
-    codex_head, codex_latest, latest_by_user = None, None, {}
+def is_bot(login: str) -> bool:
+    """Whether `login` is a `[bot]` login: an app's, shared by everything that posts as it (every workflow
+    posts as github-actions[bot]), so that its review is no person's."""
+    return login.endswith("[bot]")
+
+
+def summarize_reviews(reviews: list[dict], head: str | None = None, author: str | None = None) -> dict:
+    """The change requests that stand, and the approvals of `head` that count.
+
+    A person's latest review stands: their later approval or dismissal replaces their change request, a
+    comment does not. A `[bot]` login's reviews speak for no one in particular (see is_bot): its approvals
+    count for nothing, neither as an approval nor against a change request, and each of its change
+    requests stands until it is dismissed. An approval counts when it is its reviewer's latest review, of
+    `head`, by a person other than `author`."""
+    latest_by_user, bot_requests = {}, []
     for review in sorted(reviews, key=lambda r: (r.get("submitted_at") or "", r.get("id") or 0)):
         login = (review.get("user") or {}).get("login") or ""
         state = review.get("state")
@@ -557,22 +558,17 @@ def summarize_reviews(reviews: list[dict], head: str) -> dict:
             continue
         entry = {"id": review.get("id"), "state": state, "commit": review.get("commit_id"),
                  "submitted_at": review.get("submitted_at"), "login": login}
-        if login == CODEX_LOGIN:
-            body = review.get("body") or ""
-            if not any(marker in body for marker in CODEX_FORMAL):
-                continue
-            entry["kind"] = "comment" if "<!-- codex-comment-review -->" in body else "automatic"
-            codex_latest = entry
-            if review.get("commit_id") == head:
-                codex_head = entry
-        else:
+        if not is_bot(login):
             latest_by_user[login] = entry
-    change_requests = [e for e in latest_by_user.values() if e["state"] == "CHANGES_REQUESTED"]
-    return {"codex": codex_head, "codex_latest": codex_latest, "change_requests": change_requests}
+        elif state == "CHANGES_REQUESTED":
+            bot_requests.append(entry)
+    people = latest_by_user.values()
+    return {"change_requests": [e for e in people if e["state"] == "CHANGES_REQUESTED"] + bot_requests,
+            "approvals": [e for e in people if e["state"] == "APPROVED" and head and e["commit"] == head
+                          and e["login"] and e["login"].casefold() != (author or "").casefold()]}
 
 
 DETAILS_URL = re.compile(r"/actions/runs/(\d+)/job/(\d+)")
-VERDICT_LINE = re.compile(r"\dZ Codex approved review (\d+)\.")
 
 
 def job_of(gh: GitHub, job_id: int, run_id: int, name: str) -> bool:
@@ -582,80 +578,6 @@ def job_of(gh: GitHub, job_id: int, run_id: int, name: str) -> bool:
     except Failure:
         return False  # a job it cannot read proves nothing
     return job.get("run_id") == run_id and job.get("name") == name
-
-
-def codex_attested(gh: GitHub, runs: list[dict], review_id: int, number: int | None = None,
-                   base_ref: str = "main") -> str | None:
-    """The event of the codex.yml run whose codex-verdict check on the head names review `review_id`
-    in its log, if one does. The bot's login is shared by every workflow; codex.yml prints the id of
-    the review it posted. The check run must be the job's own, and the run this pull request's against
-    `base_ref` alone: another pull request with the same head, into another branch, runs its own
-    codex.yml there."""
-    verdicts = [r for r in runs if r.get("name") == "codex-verdict" and r.get("conclusion") == "success"
-                and (r.get("app") or {}).get("id") == ACTIONS_APP_ID]
-    for check in sorted(verdicts, key=lambda r: r.get("id") or 0, reverse=True)[:3]:
-        found = DETAILS_URL.search(check.get("details_url") or "")
-        if not found:
-            continue
-        run_id, job_id = int(found.group(1)), int(found.group(2))
-        if check.get("id") is not None and check.get("id") != job_id:
-            continue  # it only points at a job
-        run = gh.get(f"/repos/{gh.repo}/actions/runs/{run_id}")
-        if run.get("path") != CODEX_WORKFLOW or not job_of(gh, job_id, run_id, "codex-verdict"):
-            continue
-        if number is not None:
-            associated = run.get("pull_requests") or []
-            mine = [pr for pr in associated if pr.get("number") == number and (pr.get("base") or {}).get("ref") == base_ref]
-            if not mine or len(mine) < len(associated):
-                continue  # another pull request's run, or one that cannot be told apart from it
-        try:
-            line = gh.read_log(job_id, VERDICT_LINE)
-        except Failure:
-            continue
-        if line and int(line.group(1)) == review_id:
-            return run.get("event")
-    return None
-
-
-# Only a conversation comment's run counts: it runs main's codex.yml. A comment on a line of the diff runs
-# the workflow of whichever pull request it is on, and GitHub lists no pull request for that run.
-COMMENT_EVENTS = ("issue_comment",)
-
-
-def codex_comment_attested(gh: GitHub, review: dict, budget: int = 8, events: tuple[str, ...] = COMMENT_EVENTS,
-                           head: str | None = None) -> tuple[str | None, bool]:
-    """(event, incomplete) for the Codex run of the `@codex` comment that asked for `review`: the event
-    of the run whose codex-verdict job printed the review's id, if found, and whether the search ran out
-    of budget first. Such runs attach their checks to the commit of the ref they ran on, not the head,
-    so they are looked up among the successful codex.yml runs that comments started in the 50 minutes
-    before the review (the job's limit is 40). Only a conversation comment's run (issue_comment) counts
-    by default (COMMENT_EVENTS): it runs main's workflow. A comment on a line of the diff runs the
-    workflow of whichever pull request it is on, and GitHub lists no pull request for that run; such
-    runs are looked up only when `events` names them, and then only those that ran on `head`. With
-    events=("pull_request_target",) it finds the automatic review of a fork's pull request, whose run
-    uses main's workflow and also attaches its checks to main."""
-    submitted = parse_time(review.get("submitted_at"))
-    if not submitted:
-        return None, False
-    window = urllib.parse.quote(f"{iso(submitted - dt.timedelta(minutes=50))}..{iso(submitted + dt.timedelta(minutes=1))}")
-    workflow = CODEX_WORKFLOW.rsplit("/", 1)[1]
-    runs = []
-    for event in events:
-        runs += [r for r in gh.paged(f"/repos/{gh.repo}/actions/workflows/{workflow}/runs?event={event}"
-                                     f"&status=success&created={window}", "workflow_runs", max_pages=2)
-                 if r.get("path") == CODEX_WORKFLOW and r.get("event") == event
-                 and (event != "pull_request_review_comment" or (head and r.get("head_sha") == head))]
-    runs.sort(key=lambda r: r.get("created_at") or "", reverse=True)
-    for run in runs[:budget]:
-        for job in gh.get(f"/repos/{gh.repo}/actions/runs/{run['id']}/jobs?per_page=50").get("jobs") or []:
-            if job.get("name") == "codex-verdict" and job.get("conclusion") == "success":
-                try:
-                    line = gh.read_log(job["id"], VERDICT_LINE)
-                except Failure:
-                    continue
-                if line and int(line.group(1)) == review["id"]:
-                    return run["event"], False
-    return None, len(runs) > budget
 
 
 _YAML_KEY = re.compile(r"""\s*(?:"([^"\\]*)"|'([^']*)'|([A-Za-z0-9_-]+)):(?:\s+(.*?))?\s*$""")
@@ -972,7 +894,7 @@ def summarize_checks(runs: list[dict], required: list[dict], statuses: list[dict
         else:
             result.append({"name": context, "status": "in_progress" if status else None, "conclusion": None,
                            "url": None})
-    covered = {c["context"] for c in required} | {"codex", "codex-verdict"}  # the codex check covers those
+    covered = {c["context"] for c in required} | set(RETIRED_CHECKS)  # a stale retired check never warns
     advisory_failed = sorted({run["name"] for key, run in latest.items() if isinstance(key, str)
                               and key not in covered and run.get("conclusion") in ("failure", "timed_out")})
     return {"required": result, "advisory_failed": advisory_failed}
@@ -3178,9 +3100,9 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
 def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
            only: frozenset | None = None) -> dict:
     """Everything the verdict depends on, read from GitHub and computed in the clone. With `only` (some of
-    CHECKS), what those checks need and no more: the reviews for codex; the check runs for codex, checks,
-    freshness, workflows and heavy-rebuild; main's rules and workflows for those but codex; the queue's
-    merges for codex, freshness, conflicts, duplicates and workflows."""
+    CHECKS), what those checks need and no more: the reviews for reviews, and nothing else when it is the
+    only one; the check runs for checks, freshness, workflows and heavy-rebuild; main's rules and workflows
+    for those; the queue's merges for freshness, conflicts, duplicates and workflows."""
     def wanted(*names: str) -> bool:
         return only is None or any(name in only for name in names)
     queue = get_queue(gh, "main", number)  # the pull request comes in the same request (see QUEUE_QUERY)
@@ -3200,21 +3122,13 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
         return facts
     if not queue.get("main"):  # every check below reads that queue against that main: one snapshot
         raise Failure("GitHub's answer about the merge queue does not say which commit main is")
-    reads_runs = wanted("codex", "checks", "freshness", "workflows", "heavy-rebuild", "duplicates")
+    reads_runs = wanted("checks", "freshness", "workflows", "heavy-rebuild", "duplicates")
     runs = gh.paged(f"/repos/{gh.repo}/commits/{head}/check-runs", "check_runs") if reads_runs else []
-    if wanted("codex"):
-        reviews = summarize_reviews(gh.paged(f"/repos/{gh.repo}/pulls/{number}/reviews"), head)
-        codex = reviews["codex"]
-        if codex and codex["state"] == "APPROVED":
-            if codex["kind"] == "automatic":
-                codex["attested_by"], codex["search_incomplete"] = codex_attested(gh, runs, codex["id"], number, facts["base"]), False
-                if not codex["attested_by"] and facts["fork"]:
-                    # A fork's automatic review runs on pull_request_target, whose checks attach to main.
-                    codex["attested_by"], codex["search_incomplete"] = codex_comment_attested(
-                        gh, codex, events=("pull_request_target",))
-            else:
-                codex["attested_by"], codex["search_incomplete"] = codex_comment_attested(gh, codex, head=head)
-        facts["reviews"] = reviews
+    if wanted("reviews"):
+        facts["reviews"] = summarize_reviews(gh.paged(f"/repos/{gh.repo}/pulls/{number}/reviews"), head,
+                                             facts.get("author"))
+    if only is not None and not only - {"reviews"}:  # `--only reviews`: no clone, nothing more to read
+        return facts
     supplied = wanted("checks", "freshness", "workflows", "heavy-rebuild")  # what main's rules and workflows feed
     required = get_required(gh, facts["base"], git.cache) if supplied else []
     statuses = None
@@ -3237,9 +3151,9 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
         facts["check_workflows"] = sorted({path for context in [c["context"] for c in required] + [CI_CHECK]
                                            for path in workflows.get(context, ())} | unreadable)
         facts["checks"] = summarize_checks(runs, required, statuses, provenance)
-        if wanted("codex", "freshness", "workflows", "duplicates"):  # duplicates: the names its CI built
+        if wanted("freshness", "workflows", "duplicates"):  # duplicates: the names its CI built
             facts["ci"] = ci_run(gh, runs, head, number, facts["base"], provenance, git.cache)
-    if wanted("codex", "freshness", "conflicts", "duplicates", "workflows"):
+    if wanted("freshness", "conflicts", "duplicates", "workflows"):
         compute(git, facts, number, head, main, only)
     if wanted("freshness"):
         facts["stale_checks"] = stale_checks(gh, git, main, facts["checks"]["required"], provenance, facts["base"], now)
@@ -3445,7 +3359,7 @@ def compute(git: Git, facts: dict, number: int, head: str, main: str, only: froz
         ci["main_moved"] = int(git.out("rev-list", "--count", "--first-parent", f"{base}..{main}"))
     simulation = simulate(git, main, entries, head, changes)
     facts["simulation"] = simulation
-    if wanted("codex", "freshness", "workflows"):
+    if wanted("freshness", "workflows"):
         code_and_freshness(git, facts, entries, head, main, base, simulation)
     if wanted("duplicates"):
         built = base if ci.get("conclusion") == "success" else None  # CI built that merge, and its names held
@@ -3460,10 +3374,9 @@ def compute(git: Git, facts: dict, number: int, head: str, main: str, only: froz
 
 def code_and_freshness(git: Git, facts: dict, entries: list[dict], head: str, main: str, base: str | None,
                        simulation: dict) -> None:
-    """Whether the candidate changes codex.yml or any file that is not data (see is_check_code), and
-    whether CI ran other code than the merge group would run: a file that is not data and differs
-    between the merge that CI ran and the candidate merged into main, or that a queued pull request
-    ahead changes."""
+    """Whether the candidate changes any file that is not data (see is_check_code), and whether CI ran
+    other code than the merge group would run: a file that is not data and differs between the merge
+    that CI ran and the candidate merged into main, or that a queued pull request ahead changes."""
     merged = simulation["main"]["tree"]  # the candidate merged into main: what its merge would change
     tested = git.merge_tree(base, head)["tree"] if base else None  # the merge that CI ran
     own = git.changed(git.merge_base(main, head) or main, head)  # its own diff, even what main has since made too
@@ -3471,7 +3384,6 @@ def code_and_freshness(git: Git, facts: dict, entries: list[dict], head: str, ma
     for view in [git.changed(main, merged), own] + ([git.changed(base, tested)] if tested else []):
         for path, modes in view.items():
             touched.setdefault(path, set()).update(modes)
-    facts["codex_workflow_changed"] = CODEX_WORKFLOW in touched
     changed = sorted(path for path, modes in touched.items() if is_code_change(path, modes))
     required = set(facts.get("check_workflows") or [])
     facts["changed_workflows"] = [path for path in changed if path in required]  # its runs used its own copy
@@ -3607,58 +3519,25 @@ def evaluate(facts: dict, now: dt.datetime, max_age_hours: float = DEFAULT_MAX_A
         check("state", True, "open, ready for review, mergeable")
 
     files = facts.get("files") or []
-    # 2. Codex and reviewers
-    reviews = facts.get("reviews") or {"codex": None, "change_requests": []}
-    codex, latest = reviews["codex"], reviews.get("codex_latest")
-    if not wanted("codex"):
+    # 2. Reviews
+    reviews = facts.get("reviews")
+    if not wanted("reviews"):
         pass
+    elif reviews is None:  # unread reviews never pass
+        check("reviews", False, "its reviews were not read", "run preflight again")
     elif reviews["change_requests"]:
-        check("codex", False, "changes requested by " + ", ".join(
+        check("reviews", False, "changes requested by " + ", ".join(
             f"{r['login']} (on {short(r['commit'])})" for r in reviews["change_requests"]),
             "address the requested changes, then ask the reviewer to review again")
-    elif latest and latest["state"] == "CHANGES_REQUESTED" and latest.get("commit") != head:
-        check("codex", False, f"Codex requested changes on {short(latest['commit'])}, an earlier head, and a Codex "
-              "change request still blocks (docs/infra/merging.md#codex-review-retired)",
-              f"say in the approval of {short(head)} how each of its findings was addressed; a maintainer may then "
-              "dismiss it with a note that lists them, and once dismissed it no longer blocks")
-    elif codex and codex["state"] == "DISMISSED":
-        check("codex", False, f"Codex's formal review of {short(head)} was dismissed, and a Codex change request at "
-              "the exact head still blocks once dismissed (docs/infra/merging.md#codex-review-retired)",
-              "fix Codex's findings, push, wait for CI, and ask for an approval of the new head that says how each "
-              "of them was addressed")
-    elif codex and codex["state"] == "APPROVED" and not codex.get("attested_by"):
-        where = ("on the head" if codex["kind"] == "automatic"
-                 else "in the Codex runs that comments started before it")
-        if codex.get("search_incomplete"):
-            check("codex", False, f"Codex approved {short(head)}, but there were too many Codex runs to find the "
-                  f"one that posted review {codex['id']}", "run preflight again; if this persists, comment "
-                  "`@codex` in the pull request's conversation for a new review")
-        else:
-            check("codex", False, f"Codex approved {short(head)}, but no codex-verdict job {where} names review "
-                  f"{codex['id']}", "wait for the Codex workflow to finish; if no codex-verdict job names the "
-                  "review, comment `@codex` in the pull request's conversation")
-    elif codex and codex["state"] == "APPROVED" and facts.get("codex_workflow_changed", CODEX_WORKFLOW in files) \
-            and codex["attested_by"] not in ("issue_comment", "pull_request_target"):
-        check("codex", False, f"it changes {CODEX_WORKFLOW}, and the run that approved it "
-              f"({codex['attested_by']}) used that changed workflow", "comment `@codex` in the pull request's "
-              "conversation, not on a line of the diff: that review runs main's workflow")
-    elif codex and codex["state"] == "APPROVED":
-        how = "" if codex["kind"] == "automatic" else ", in a review that `@codex` requested"
-        check("codex", True, f"Codex approved {short(head)} at {codex['submitted_at']}{how}")
-    elif codex and codex["state"] == "CHANGES_REQUESTED":
-        check("codex", False, f"Codex requested changes on {short(head)}",
-              "fix Codex's findings, push, wait for CI, and ask for an approval of the new head that says how each "
-              "of them was addressed (docs/infra/merging.md#codex-review-retired)")
+    elif not reviews.get("approvals"):
+        check("reviews", False, "no approval of the exact head by a reviewer other than its author",
+              f"ask someone who may approve ({APPROVAL_RULES}) to review {short(head)}",
+              hand_check=f"that someone who may approve approved {short(head)} (preflight counts no [bot] login's "
+              f"approval, and who may approve is the queuer's to check: {APPROVAL_RULES})")
     else:
-        older = f"; its latest formal review is of {short(latest['commit'])}" if latest else ""
-        step = ("Codex review is retired: --enqueue refuses this, and a maintainer, or an agent a maintainer runs, "
-                "queues it by hand once every other item passes (docs/infra/merging.md#codex-review-retired)")
-        if facts.get("fork"):
-            step = ("ask a maintainer: Codex reviews a fork's pull request formally only for the authors and "
-                    "head owners that codex.yml trusts, and an advisory review does not count")
-        check("codex", False, f"no formal Codex verdict on {short(head)}{older}; Codex review is retired", step,
-              hand_check=f"that an approval at {short(head)} stands in for Codex's review and why its reviewer is "
-              "eligible, and that no change request stands (docs/infra/merging.md#codex-review-retired)")
+        approvers = ", ".join(sorted({a["login"] for a in reviews["approvals"]}))
+        check("reviews", True, f"{approvers} approved {short(head)}, and no reviewer's latest review requests "
+              f"changes; whether they may approve is the queuer's to check ({APPROVAL_RULES})")
 
     # 3. Required checks
     required = (facts.get("checks") or {}).get("required") or []
@@ -3976,14 +3855,14 @@ def enqueue(gh: GitHub, result: dict) -> dict:
            "the queue changed" if now != checked else None)
     if not why:
         pr = gh.get(f"/repos/{gh.repo}/pulls/{facts['pr']}")
-        reviews = summarize_reviews(gh.paged(f"/repos/{gh.repo}/pulls/{facts['pr']}/reviews"), facts["head"])
-        checked_codex = facts["reviews"]["codex"] or {}
-        codex = reviews["codex"] or {}
+        reviews = summarize_reviews(gh.paged(f"/repos/{gh.repo}/pulls/{facts['pr']}/reviews"), facts["head"],
+                                    facts.get("author"))
+        counted = {a["id"] for a in facts["reviews"]["approvals"]}  # what READY found: approvals, no change request
         if pr["head"]["sha"] != facts["head"] or pr.get("state") != "open" or pr.get("draft") \
                 or (pr.get("base") or {}).get("ref") != facts["base"]:
             why = "the pull request changed"
-        elif reviews["change_requests"] or codex.get("id") != checked_codex.get("id") \
-                or codex.get("state") != "APPROVED" or codex.get("commit") != facts["head"]:
+        elif reviews["change_requests"] != facts["reviews"]["change_requests"] \
+                or not counted & {a["id"] for a in reviews["approvals"]}:
             why = "its reviews changed"
     if why:
         return {"ok": False, "error": f"not queued: {why} during the check; run preflight again"}

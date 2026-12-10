@@ -327,12 +327,5 @@
   "path": ".github/workflows/ci.yml"
  },
  "run_id": 45212638887,
- "job_id": 137825246461,
- "codex_verdict_run": {
-  "id": 45212639790,
-  "path": ".github/workflows/codex.yml",
-  "event": "pull_request",
-  "name": "Codex"
- },
- "codex_verdict_job_id": 137827366818
+ "job_id": 137825246461
 }

@@ -342,7 +342,7 @@ fidelity:
 review:
   status: "agent-reviewed"
   reviewers:
-    - "OpenAI Codex, the automated pull-request reviewer in .github/workflows/codex.yml"
+    - "OpenAI Codex, the automated pull-request reviewer, now retired (docs/infra/merging.md, Who may approve)"
     - "The code owners in .github/CODEOWNERS, for changes to the wiki"
   notes: >-
     Pull requests from the repository's members and trusted contributors get an

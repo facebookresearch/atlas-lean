@@ -441,9 +441,7 @@ def render(result: dict) -> str:  # noqa: C901 - one page, section by section
         side += ('<div class="panel"><h3>Approved, not queued: why</h3><p class="sub">Open pull requests out of the '
                  'queue with green CI and a standing approval of their exact head, by the first thing GitHub shows that '
                  'stands between them and the queue under docs/infra/merging.md and '
-                 '<code>scripts/landing/preflight.py</code> '
-                 '(leaving out preflight\'s missing Codex verdict, which every pull request has while Codex gives '
-                 'none).</p>'
+                 '<code>scripts/landing/preflight.py</code>.</p>'
                  + table(["What stands in the way", "PRs"], [[esc(k), v] for k, v in waiting["reasons"].items()])
                  + "</div>")
     if claims:
@@ -676,8 +674,8 @@ from the rebuilt history alone.</p>{history_html}</div>
 <div class="prose small"><p>A pull request's stage at an instant is, in order: closed or merged (none); <i>draft</i>;
 <i>in-merge-queue</i> between its queue entry and removal; <i>awaiting-CI</i> or <i>ci-failed</i> from the CI runs on
 its head commit, newest first, cancelled runs skipped and a run going after an older pass reopening nothing (a head
-whose every run was cancelled is <i>changes-requested</i> when a change request stands on it, as Codex cancels the run
-of a head it rejects, and <i>awaiting-CI</i> otherwise); <i>changes-requested</i> when a reviewer's latest standing review asks for
+whose every run was cancelled is <i>changes-requested</i> when a change request stands on it, as Codex, while it ran, cancelled the run
+of a head it rejected, and <i>awaiting-CI</i> otherwise); <i>changes-requested</i> when a reviewer's latest standing review asks for
 changes on the head, <i>approved</i> when one approves the exact head and none asks for changes; otherwise
 <i>awaiting-review</i>, which includes a change request on an earlier head that still stands. Head commits come from
 the CI runs they triggered and from force pushes. The per-stage arithmetic is Tau Ceti's: arrival and departure rates against the baseline,
