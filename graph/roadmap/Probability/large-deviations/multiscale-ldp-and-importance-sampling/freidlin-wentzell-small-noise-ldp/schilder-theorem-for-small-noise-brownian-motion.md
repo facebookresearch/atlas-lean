@@ -33,3 +33,4 @@ $$
 - A. Dembo and O. Zeitouni, *Large Deviations Techniques and Applications*, 2nd ed., Springer (2010; 2nd ed., orig. 1998), Chapter 5, Section 5.2, Theorem 5.2.3, [Springer](https://doi.org/10.1007/978-3-642-03311-7).
 - M. I. Freidlin and A. D. Wentzell, *Random Perturbations of Dynamical Systems*, 3rd ed., Springer (2012), Chapter 3, Theorem 3.2.2, [Springer](https://doi.org/10.1007/978-3-642-25847-3).
 - M. Boué and P. Dupuis, *A variational representation for certain functionals of Brownian motion*, Ann. Probab. 26 (1998), 1641–1659, Section 4.2, Theorem 4.3, [Project Euclid](https://doi.org/10.1214/aop/1022855876).
+- P. Dupuis and K. Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, Stochastic Process. Appl. 122 (2012), 1947–1987, Theorem 5.3 (for $b = c = 0$, $\sigma = I$), [Elsevier](https://doi.org/10.1016/j.spa.2011.12.006), [arXiv:1011.5933v1](https://arxiv.org/abs/1011.5933v1).

@@ -12,7 +12,7 @@ with fast phase coordinate $Y^\varepsilon_t := X^\varepsilon_t / \delta \bmod \m
 
 The asymptotic ratio $\lim_{\varepsilon \downarrow 0} \varepsilon / \delta(\varepsilon)$ classifies three **multiscale large-deviation regimes**:
 
-1. **Regime 1 ($\varepsilon / \delta \to \infty$, homogenization before large deviations):** the fast diffusion averages out faster than the noise vanishes; under the centering condition $\int_{\mathbb{T}^d} b(x, y)\,\mu_x(dy) = 0$, the large deviations match those of the homogenized diffusion.
+1. **Regime 1 ($\varepsilon / \delta \to \infty$, homogenization before large deviations):** the fast diffusion averages out faster than the noise vanishes; under the centering condition $\int_{\mathbb{T}^d} b(x, y)\,\mu_x(dy) = 0$ (where $\mu_x$ is the unique invariant measure of $\mathcal{L}_x^1$ on $\mathbb{T}^d$), and assuming in addition that $b, c, \sigma$ are $C^1$ in $y$ and $C^2$ in $x$ with all partial derivatives continuous and globally bounded, the large deviations match those of the homogenized diffusion.
 2. **Regime 2 ($\varepsilon / \delta \to \gamma \in (0, \infty)$, balanced interaction):** small-noise control and fast oscillations interact at the same order, producing a nonlinear ergodic-control Hamiltonian.
 3. **Regime 3 ($\varepsilon / \delta \to 0$, large deviations before homogenization):** the noise vanishes faster than the fast scale homogenizes, reducing the fast invariant-measure constraint to the first-order controlled transport operator $(c + \sigma z)\cdot \nabla_y$.
 
@@ -28,5 +28,5 @@ The asymptotic ratio $\lim_{\varepsilon \downarrow 0} \varepsilon / \delta(\vare
 
 ## Sources
 
-- P. Dupuis and K. Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, Stochastic Process. Appl. 122 (2012), 1947–1987, Section 1 and Section 2, [Elsevier](https://doi.org/10.1016/j.spa.2011.12.006), [arXiv:1011.5933v1](https://arxiv.org/abs/1011.5933v1).
+- P. Dupuis and K. Spiliopoulos, *Large deviations for multiscale diffusion via weak convergence methods*, Stochastic Process. Appl. 122 (2012), 1947–1987, Section 1, Section 2 (Conditions 2.2–2.3, Definition 2.5, Theorem 2.9), Theorem 5.3, and Section 6, [Elsevier](https://doi.org/10.1016/j.spa.2011.12.006), [arXiv:1011.5933v1](https://arxiv.org/abs/1011.5933v1).
 - M. I. Freidlin and R. Sowers, *A comparison of homogenization and large deviations, with applications to wavefront propagation*, Stochastic Process. Appl. 82 (1999), 23–52, Section 1, [Elsevier](https://doi.org/10.1016/S0304-4149(99)00003-4).
