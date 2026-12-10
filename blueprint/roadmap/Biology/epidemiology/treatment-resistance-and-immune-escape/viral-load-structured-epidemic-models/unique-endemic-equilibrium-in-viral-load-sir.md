@@ -1,0 +1,27 @@
+# Unique endemic equilibrium in viral-load SIR
+
+This page concerns the endemic equilibria of an SIR model in which transmission depends on the infector's viral load: whether they exist, how many there are, and what their components are.
+
+**Model.** Infectious individuals carry a viral load $v \in [0,1]$ and pass through a phase $I_1$ of increasing load and a phase $I_2$ of decreasing load. Writing $\rho_j$ for the density of compartment $j$ and $n_j$ for its viral-load momentum (density times mean viral load), and taking the transmission rate linear in the infector's viral load, the kinetic description closes exactly into
+
+$$\begin{aligned}
+\dot\rho_S &= b - \beta\rho_S(n_{I_1} + n_{I_2}) - \mu\rho_S,\\
+\dot\rho_{I_1} &= \beta\rho_S(n_{I_1} + n_{I_2}) - \lambda\gamma\nu_1\rho_{I_1} - \mu\rho_{I_1},\\
+\dot\rho_{I_2} &= \lambda\gamma\nu_1\rho_{I_1} - \lambda\gamma\nu_2\rho_{I_2} - \mu\rho_{I_2},\\
+\dot n_{I_1} &= \beta v_0\rho_S(n_{I_1} + n_{I_2}) + \lambda\gamma\nu_1(1-\nu_1)\rho_{I_1} - \lambda\gamma\nu_1(2-\nu_1)n_{I_1} - \mu n_{I_1},\\
+\dot n_{I_2} &= \lambda\gamma\nu_1^2\rho_{I_1} + \lambda\gamma\nu_1(1-\nu_1)n_{I_1} - \lambda\gamma\nu_2(2-\nu_2)n_{I_2} - \mu n_{I_2},
+\end{aligned}$$
+
+with birth and death rate $b, \mu > 0$, transmission coefficient $\beta > 0$, viral load $v_0$ of newly infected individuals, rate $\lambda\gamma > 0$ of viral-load updates and $\nu_1, \nu_2 \in (0,1)$ shaping the within-host viral-load kinetics. The region $\{0 < \rho_S + \rho_{I_1} + \rho_{I_2} \le b/\mu,\ n_{I_j} \le \rho_{I_j}\}$ is positively invariant, and the disease-free equilibrium is $(b/\mu, 0, 0, 0, 0)$.
+
+**Reproduction number.** With $a = \lambda\gamma$, the basic reproduction number of the model is
+
+$$\mathcal R_0 = \frac{\beta b}{\mu}\cdot\frac{a\nu_1\big(a\nu_1(1-\nu_2)^2 + a\nu_2(2-\nu_2) + \mu\big) + v_0(a\nu_1 + \mu)\big(a\nu_1(1-\nu_1) + a\nu_2(2-\nu_2) + \mu\big)}{(a\nu_1 + \mu)\big(a\nu_1(2-\nu_1) + \mu\big)\big(a\nu_2(2-\nu_2) + \mu\big)}.$$
+
+An endemic equilibrium is an equilibrium $(\rho_S^E, \rho_{I_1}^E, \rho_{I_2}^E, n_{I_1}^E, n_{I_2}^E)$ of the system with $\rho_{I_1}^E + \rho_{I_2}^E > 0$.
+
+**Theorem.** If $\mathcal R_0 < 1$ there is no endemic equilibrium; if $\mathcal R_0 > 1$ there is a unique one, with $\rho_S^E = \frac{b}{\mu}\frac{1}{\mathcal R_0}$ and $\rho_{I_1}^E = \frac{b}{a\nu_1 + \mu}\big(1 - \frac{1}{\mathcal R_0}\big)$.
+
+## Sources
+
+- R. Della Marca, N. Loy, A. Tosin, "An SIR model with viral load-dependent transmission", Journal of Mathematical Biology 86(4) (2023) 61, Theorem 2, <https://doi.org/10.1007/s00285-023-01901-z>, PMCID PMC10042434.

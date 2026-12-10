@@ -42,7 +42,9 @@ All conclusions are independent of the diffusion coefficients and of the dimensi
 
 ## Depends on
 
-- [Positivity and global existence for the diffusive target-cell model](positivity-and-global-existence-of-the-diffusive-target-cell-model.md)
+- [Local existence for the diffusive viral model](local-existence-for-the-diffusive-viral-model.md)
+- [Positivity and global existence for the diffusive target-cell model](positivity-and-global-existence-for-the-diffusiv.md)
+- [Sobolev regularity for the diffusive viral model](sobolev-regularity-for-the-diffusive-viral-model.md)
 
 ## Expansion
 
