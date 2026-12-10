@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/ModularSchurNumberPrimePowerLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0460aa45caccbf235c05c661dba548e4bc292da0e0c6b71cfbcbe161c49d342f", "rationale": "Move the statement and docstring of the prime-power lower bound from ModularSchurNumbersWanted and prove it using the sum-free singleton criterion. Also: proof refactor — use le_modularSchurNumber_iff in prime-power lower bound (quality pass); no statement or docstring changes."}
+  ]
+}
