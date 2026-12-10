@@ -21,7 +21,7 @@ For natural numbers $a \ge 3$ and $m \ge 4$ of the same parity, $a' = a + m - 3$
 $c_2 \le c_1 < -(a'+3)(a-2)$, the least $R$ such that every two-colouring of $[1, R]$ has a
 monochromatic solution of $x_1 + \dots + x_{m-2} + a x_{m-1} - x_m = c_j$ for $j = 1$ or $j = 2$
 takes the four values of Dwivedi and Tripathi's Theorem 6 (`isLeast_disjRadoSet_pair`, stated
-with main's `disjRadoSet`).
+with `disjRadoSet` from `MathlibExt.Combinatorics.DisjunctiveRado`).
 
 ## Implementation notes
 
@@ -56,11 +56,12 @@ translated equation is shown impossible, where $M = (a'+2) d_1$ in (4b) and $M =
 
 The paper's proof of Theorem 6 ends case (4c) with the second equation and the interval
 $[d_2, d_2 + (a'+1) K]$, which does not contain $d_2 - (a'+1) d_1$; the first equation, as above,
-completes it. In case (4b) it shows that $0, \dots, d_1 - 1$ have one colour by placing
-$(a'+1)(t+1) + d_1$ in an interval of values of the second equation that, for a fixed $d_2$, is
-$[d_2, d_2 + (a'+1) t]$; this holds only when $d_2 \le (a'+1)(t+1) + d_1$. The argument here, with
-the bound $a'(s+1) > (a'-1) d_1$ and the value $(a'+2) d_1$, replaces that step. Nothing in it
-uses $m \le a$.
+completes it. In case (4b) it shows that $0, \dots, d_1 - 1$ have one colour: when $s + 1 < d_1$,
+it places $(a'+1)(s+1) + d_1$, which has the colour of $0$, among the values of $w$ in solutions
+of the second equation with variables in $[0, s]$. For a fixed $d_2$ these values form
+$[d_2, d_2 + (a'+1) s]$, which contains that point only when $d_2 \le (a'+1)(s+1) + d_1$. The
+argument here, with the bound $a'(s+1) > (a'-1) d_1$ and the value $(a'+2) d_1$, replaces that step.
+Nothing in it uses $m \le a$.
 
 Helpers are private and undocumented.
 

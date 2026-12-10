@@ -24,7 +24,7 @@ public import MathlibExt.Combinatorics.DisjunctiveRadoSingleton
 
 Statements from Srashti Dwivedi and Amitabha Tripathi, "On the Two-Color Disjunctive Rado
 Number for the Equations `∑_{i=1}^{m-2} x_i + a x_{m-1} - x_m = c_j`, `j = 1, 2`",
-*INTEGERS* 25 (2025), Article A108.
+*INTEGERS* 25 (2025), Article A108. All of them are now proved, in the modules this file imports.
 -/
 
 set_option autoImplicit false
