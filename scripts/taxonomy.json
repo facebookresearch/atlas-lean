@@ -24134,6 +24134,7 @@
   "MathlibExt/Probability/Weak/ContinuousMappingPolish": {"to": "Probability/convergence-of-measures", "title": "Continuous mapping on Polish and outer-approximation spaces"},
   "MathlibExt/Probability/WeightLaw": {"to": "Probability/distributions/discrete", "title": "Finite laws from real point masses"},
   "MathlibExt/Probability/WignerMatrix": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
+  "MathlibExt/Probability/WignerMatrixReal": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "MathlibExt/Probability/WignerOperatorNorm": {"to": "Probability/high-dimensional-probability", "title": "Operator norm of random matrices"},
   "MathlibExt/Probability/WignerOperatorNormOpNormConcentrationMedian": {"to": "Probability/high-dimensional-probability", "title": "Operator norm of random matrices"},
   "MathlibExt/Quantum/BB84": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
