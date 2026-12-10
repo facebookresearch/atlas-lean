@@ -1,6 +1,11 @@
 # Trivial center of a dihedral group with odd rotation order
 
-For every odd integer $n\ge3$, the identity is the only element in the [center](../../group-basics/group-center.md) of the [dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md) $D_n$ of order $2n$.
+For every odd integer $n\ge3$, the identity is the only central element of the dihedral group $D_n$ of order $2n$.
+
+## Related pages
+
+- [Center of a group](../../../group-basics/group-center.md)
+- [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md)
 
 ## Sources
 
