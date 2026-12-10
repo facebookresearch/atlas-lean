@@ -11,11 +11,10 @@ For $y=t_0\cdot x$, the action of $H_y$ on $V_y$ is isomorphic to the representa
 ## Depends on
 
 - [The function model for a little-group representation](little-group-function-model.md)
-- [Semidirect product of groups](../../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
-- [A finite abelian group is isomorphic to its dual group](../../../../GroupTheory/abelian-groups/dual-groups-of-finite-abelian-groups/finite-abelian-dual-iso.md)
-- [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md)
-- [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
-- [Eigenspace of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
+- [Semidirect product of groups](../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
+- [Multiplication-preserving maps and group homomorphisms](../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
+- [Orbit of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/orbit.md)
+- [Stabilizer of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
 
 ## Sources
 

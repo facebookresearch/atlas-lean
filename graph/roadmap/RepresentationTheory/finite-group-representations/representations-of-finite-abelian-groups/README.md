@@ -1,6 +1,5 @@
 # Representations of finite abelian groups
 
-- [Little groups for semidirect products with an abelian normal subgroup](semidirect-product-characters/README.md)
 - [Simple finite-dimensional representations of a monoid are irreducible](is-irreducible-of-simple.md)
 - [Simple finite-dimensional representations of commutative monoids are one-dimensional](finrank-eq-one-of-is-mul-commutative.md)
 - [Simple representations of commutative monoids act by scalars](rho-eq-character-smul-of-simple.md)

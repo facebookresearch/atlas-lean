@@ -1,6 +1,6 @@
 # Little groups for semidirect products with an abelian normal subgroup
 
-The groups are finite and the representations are complex. In $A\rtimes H$, the abelian normal subgroup is $A$ and the acting group is $H$. The parameters are taken from the orbits of $H$ on the characters of $A$, not from the conjugacy classes of $H$.
+The groups are finite and the representations are complex. In $A\rtimes H$, the abelian normal subgroup is $A$ and the acting group is $H$. Choose a character of $A$ from each $H$-orbit and pair it with an irreducible complex representation of its stabilizer in $H$, taken up to isomorphism.
 
 ## Construction
 
