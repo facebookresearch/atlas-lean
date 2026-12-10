@@ -4,7 +4,7 @@ Let $G$ be a finite group. Then $G$ is a Z-group (every Sylow subgroup of $G$ is
 
 ## Remarks
 
-The source's claims beyond the statement above. Conrad, Remark 10.3, p. 23, citing Isaacs, identifies the factors: the normal factor can be taken to be the commutator subgroup $G'$ and the acting factor the abelianization $G/G'$. They are “both cyclic with relatively prime orders”.
+The source's claims beyond the statement above. Conrad gives the factors as “$G\cong G'\rtimes(G/G')$ where $G'$ and $G/G'$ are both cyclic with relatively prime orders” (*Semidirect products*, Remark 10.3, p. 23, citing Isaacs).
 
 ## Sources
 
