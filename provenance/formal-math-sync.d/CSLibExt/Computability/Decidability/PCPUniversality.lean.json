@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Decidability/PCPUniversality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c075eac95b4263030e5544d284cb3ec3d371aa34bac4d4f7fdd1ce7b9b1465da", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: proof refactor — factor derivation steps in the PCP universality grammar (quality pass); no statement or docstring changes.", "upstream_sha256": "fb1745af259147bf0b1df4a40fc62bb48bcf7031cc1057efd61d0d1e60b2445b"}
+  ]
+}
