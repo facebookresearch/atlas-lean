@@ -22,4 +22,8 @@ example : {n : ℕ | Odd (ArithmeticFunction.sigma 1 n)}.HasDensity 0 := by
 -- For modulus six, a factor five to exponent one suffices, but five squared is an exception.
 example : 6 ∣ ArithmeticFunction.sigma 1 35 ∧ ¬ 6 ∣ ArithmeticFunction.sigma 1 25 := by decide
 
+-- The ordinary amicable-pair count is the specialization to coefficients (1, 1).
+example : (fun x : ℕ => (multiamicablePairCount 1 1 x : ℝ)) =o[Filter.atTop]
+    fun x : ℕ => (x : ℝ) := multiamicablePairCount_isLittleO 1 1 (by decide) (by decide)
+
 end MathlibExt.NumberTheory.AmicableWanted
