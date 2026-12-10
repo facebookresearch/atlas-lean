@@ -4,5 +4,5 @@ Let $R$ and $S$ be commutative rings with identity and let $S$ be an $R$-algebra
 
 ## Sources
 
-- The Stacks Project Authors, *The Stacks Project*, Lemma 10.36.22, Tag 00GU, https://stacks.math.columbia.edu/tag/00GU (read 10 December 2026), stated for primes $\mathfrak p \subseteq \mathfrak p'$ of $R$ and a prime $\mathfrak q$ of $S$ mapping to $\mathfrak p$; this is the statement above with $\varphi^{-1}(\mathfrak q)$ in place of $\mathfrak p$ and $\mathfrak p$ in place of $\mathfrak p'$.
+- The Stacks Project Authors, *The Stacks Project*, Lemma 10.36.22, Tag 00GU, https://stacks.math.columbia.edu/tag/00GU (version 58aa526; read 10 December 2026), stated for primes $\mathfrak p \subseteq \mathfrak p'$ of $R$ and a prime $\mathfrak q$ of $S$ mapping to $\mathfrak p$; this is the statement above with $\varphi^{-1}(\mathfrak q)$ in place of $\mathfrak p$ and $\mathfrak p$ in place of $\mathfrak p'$.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [Ideal.exists_ideal_over_prime_of_isIntegral_of_isPrime](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/GoingUp.lean#L329 "Ideal.exists_ideal_over_prime_of_isIntegral_of_isPrime").
