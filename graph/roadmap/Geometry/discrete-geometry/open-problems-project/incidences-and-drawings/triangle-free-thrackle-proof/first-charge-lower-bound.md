@@ -14,7 +14,7 @@ Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices
 ## Proof depends on
 
 - [The only short face sizes in a parity-embedded thrackle](short-face-sizes.md).
-- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-in-parity-embedded-thrackles.md): the argument counts bad edges along the short cycles.
+- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md): the argument counts bad edges along the short cycles.
 
 ## Expansion
 
