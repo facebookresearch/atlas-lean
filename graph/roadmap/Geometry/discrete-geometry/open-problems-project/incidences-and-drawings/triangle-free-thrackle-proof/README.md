@@ -25,7 +25,7 @@ Fulek and Pach’s Lemma 2 (not read; unverified) in [*Thrackles: An Improved Up
 - [Generalized thrackles and parity embeddings](../thrackle-parity-embeddings/fulek-pach-equivalence.md).
 - [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md).
 - [First face charge in the thrackle edge bound](../first-face-charge-in-the-thrackle-edge-bound.md).
-- [Adjacent large faces cannot both have first charge seven](../adjacent-large-faces-cannot-both-have-charge-seven.md).
+- [Adjacent large faces of first charge seven force the exceptional counts](../adjacent-large-face-charge/fulek-pach-adjacent-large-face-charge.md).
 
 ## Sources
 
