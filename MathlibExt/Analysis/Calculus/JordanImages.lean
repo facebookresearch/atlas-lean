@@ -30,9 +30,12 @@ variable {ι : Type*} [Fintype ι] {s u : Set (ι → ℝ)} {g : (ι → ℝ) �
 finite-dimensional real coordinate space, and let $g:U\to\mathbb R^n$ be continuously
 differentiable, with domain and target of the same dimension $n$. Each boundary point of $g(S)$
 is the image either of a point of $\partial S$ or of an interior point of $S$ where
-$\det Dg=0$. Derived here from the inverse-function argument in Lebl, *Basic Analysis II*,
-v6.3, §10.5, proof of Proposition 10.5.9, pp. 126–127. The source assumes injectivity, Jordan
-measurability of $S$, and a nonvanishing determinant on $S$. -/
+$\det Dg=0$.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.5, proof of
+Proposition 10.5.9, pp. 126–127. The source assumes injectivity, Jordan measurability of $S$, and a
+nonvanishing determinant on $S$; the containment including critical interior preimages is derived
+here from its inverse-function argument. -/
 theorem frontier_image_subset_image_frontier_union_critical (hs : IsCompact s) (hu : IsOpen u)
     (hsu : s ⊆ u) (hg : ContDiffOn ℝ 1 g u) :
     frontier (g '' s) ⊆ g '' frontier s ∪ g '' {x ∈ interior s | (fderiv ℝ g x).det = 0} := by
@@ -55,9 +58,11 @@ theorem frontier_image_subset_image_frontier_union_critical (hs : IsCompact s) (
 /-- **Boundary of an image regular on the interior.** Let $S$ be compact in an open subset $U$
 of a finite-dimensional real coordinate space, and let $g:U\to\mathbb R^n$ be continuously
 differentiable with the same domain and target dimension $n$. If $\det Dg(x)\ne0$ at every
-interior point of $S$, then $\partial(g(S))\subseteq g(\partial S)$. Derived here from Lebl,
-*Basic Analysis II*, v6.3, §10.5, proof of Proposition 10.5.9, pp. 126–127, which assumes
-injectivity, Jordan measurability of $S$, and regularity on all of $S$. -/
+interior point of $S$, then $\partial(g(S))\subseteq g(\partial S)$.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.5, proof of
+Proposition 10.5.9, pp. 126–127. The source assumes injectivity, Jordan measurability of $S$, and
+regularity on all of $S$; the containment with regularity only on the interior is derived here. -/
 theorem frontier_image_subset_image_frontier_of_det_ne_zero (hs : IsCompact s) (hu : IsOpen u)
     (hsu : s ⊆ u) (hg : ContDiffOn ℝ 1 g u) (hreg : ∀ x ∈ interior s, (fderiv ℝ g x).det ≠ 0) :
     frontier (g '' s) ⊆ g '' frontier s := by
@@ -70,9 +75,12 @@ theorem frontier_image_subset_image_frontier_of_det_ne_zero (hs : IsCompact s) (
 with boundary of Lebesgue measure zero in a finite-dimensional real coordinate space. If $U$ is
 open, $S\subseteq U$, and $g:U\to\mathbb R^n$ is continuously differentiable with the same
 domain and target dimension $n$, then $g(S)$ is bounded and its boundary has Lebesgue measure
-zero. Derived here from Lebl, *Basic Analysis II*, v6.3, §10.5, Proposition 10.5.9,
-pp. 126–127, using the boundary criterion of Proposition 10.5.1, p. 123. The source assumes
-$g$ injective on $U$ and $\det Dg$ nonzero on $S$; neither is required here. -/
+zero.
+
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.5, Proposition
+10.5.9, pp. 126–127, with the boundary criterion of Proposition 10.5.1, p. 123. The source assumes
+$g$ injective on $U$ and $\det Dg$ nonzero on $S$; the statement without these hypotheses is
+derived here. -/
 theorem isBounded_image_and_volume_frontier_image_eq_zero (hs : IsCompact s) (hu : IsOpen u)
     (hsu : s ⊆ u) (hg : ContDiffOn ℝ 1 g u) (hfr : volume (frontier s) = 0) :
     IsBounded (g '' s) ∧ volume (frontier (g '' s)) = 0 := by
