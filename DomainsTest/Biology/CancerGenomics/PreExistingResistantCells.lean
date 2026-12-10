@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.PreExistingResistantCells
+public import Domains.Biology.CancerGenomics.PreExistingResistantCells
 
 /-!
 # Detection-time checks for pre-existing resistance in a growing tumour
@@ -22,7 +22,7 @@ set_option linter.mathlibStandardSet true
 
 open MeasureTheory Filter Topology
 open Domains.Biology.CancerGenomics.PreexistingResistance
-open Domains.Biology.Bioinformatics.PreExistingResistantCells
+open Domains.Biology.CancerGenomics.PreExistingResistantCells
 
 -- At the founder, the sensitive mean is one and no clone has had time to grow.
 example : (∫ ω, (sensitiveCount 2 1 0 0 ω : ℝ) ∂modelLaw) = 1 ∧
