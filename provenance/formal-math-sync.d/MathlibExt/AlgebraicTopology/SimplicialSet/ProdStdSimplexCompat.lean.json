@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/AlgebraicTopology/SimplicialSet/ProdStdSimplexCompat.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "11baeaaf9f6a90be2376855d450f6d79f43c855c4f8bee1cd71709d4d43f2b7b", "rationale": "Retain the single simplex membership/range criterion from Mathlib PR42435 with Joël Riou's copyright, authorship and Apache 2.0 notice. The other seven declarations use pinned Mathlib directly. The banner distinguishes the historical v4.34.1 pin from the present v4.36.0 pin, and BACKPORTS records the exact source commit/blob, retained native proof and removal condition; the retained statement and proof are unchanged. Also: link the backport list at its new path, MathlibExt/BACKPORTS.md.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "2bc61e518f1d0c75d7587bf11e759102a3055afe7819ffdcbd0a449a3d76797d"}
-  ]
-}

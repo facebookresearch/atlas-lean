@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Homology/Embedding/SupportedRestrictionExtension.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "10cba839cbf1c2983ec273add4e70879d075eecb6775333d91432cc266c3c9b9", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "33182114e476f091723b8ea7ffcd53fb28e99b9ce70f4d1169e8a9a76033b519"}
-  ]
-}
