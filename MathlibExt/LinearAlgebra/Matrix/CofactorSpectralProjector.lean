@@ -46,10 +46,11 @@ $B=\sum_\lambda c_\lambda(A)$ is invertible. The maximal generalized eigenspaces
 sum, and $B^{-1}c_\lambda(A)$ is the coordinate projection onto the $\lambda$ summand along the
 other summands.
 
-Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 9, §3, cofactor construction on
-pp. 262–263 and Lemma 3.7, p. 263 (https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf).
-The formulation over any field where the characteristic polynomial splits, including the
-zero-dimensional case, is derived here. -/
+Source: S. Treil, *Linear Algebra Done Wrong* (2017), Ch. 9, §3, Theorem 3.4, p. 262, with the
+cofactor construction in its proof, pp. 262–263, and Lemma 3.7, p. 263
+(https://www.math.brown.edu/streil/papers/LADW/LADW_2017-09-04.pdf). The formulation over any
+field where the characteristic polynomial splits, including the zero-dimensional case, is derived
+here. -/
 theorem normalized_cofactor_eq_projector (f : Module.End K V) (hf : f.charpoly.Splits) :
     let S := f.charpoly.roots.toFinset
     let c := fun i : S ↦ ∏ j ∈ Finset.univ.erase i,
