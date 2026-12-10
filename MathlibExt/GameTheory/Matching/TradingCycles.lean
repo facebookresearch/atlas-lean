@@ -13,6 +13,7 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Pigeonhole
 public import Mathlib.Dynamics.PeriodicPts.Defs
 public import Mathlib.Logic.Embedding.Basic
+public import MathlibExt.Dynamics.FiniteTransformationPowers
 
 /-!
 # House allocation and trading-cycles mechanisms
@@ -79,7 +80,7 @@ Pareto efficient if all its outcomes are.
 Source: introduced here, for the Pareto-efficient mechanisms of M. Pycia and M. U. Ünver,
 "Incentive compatible allocation and exchange of discrete resources", Theoretical Economics 12
 (2017), 287–329 (read in the published article on the Econometric Society's website),
-Section 2.1 (p. 292), whose model has finitely many agents (p. 287) and at least as many houses
+Section 2.1 (p. 292), whose model has finitely many agents (p. 288) and at least as many houses
 as agents (p. 291). -/
 def IsParetoEfficient (φ : (I → StrictTotalOrder H) → I ↪ H) : Prop :=
   ∀ P : I → StrictTotalOrder H, ¬ ∃ ν : I ↪ H,
@@ -96,7 +97,7 @@ reports `≻'_J` give `φ_i(≻'_J, ≻_{-J}) ⪰_i φ_i(≻)` for every `i ∈ 
 Source: introduced here, for the group strategy-proof mechanisms of M. Pycia and M. U. Ünver,
 "Incentive compatible allocation and exchange of discrete resources", Theoretical Economics 12
 (2017), 287–329 (read in the published article on the Econometric Society's website),
-Section 2.1 (p. 292), whose model has finitely many agents (p. 287) and at least as many houses
+Section 2.1 (p. 292), whose model has finitely many agents (p. 288) and at least as many houses
 as agents (p. 291). -/
 def IsGroupStrategyProof (φ : (I → StrictTotalOrder H) → I ↪ H) : Prop :=
   ∀ (P P' : I → StrictTotalOrder H) (J : Set I),
@@ -213,13 +214,14 @@ noncomputable def tcSubmatching (P : I → StrictTotalOrder H) (n : ℕ) : I →
 
 end ControlRights
 
-/-- **Trading-cycles mechanism.** Let `I` be a finite set of agents and `H` a set of houses, each
-agent `i` having a strict preference `≻_i` over `H`. A submatching is a one-to-one map `σ` from a
-set `I_σ ⊆ I` of agents to `H`, with set of houses `H_σ`, `Ī_σ = I \ I_σ` and `H̄_σ = H \ H_σ`;
-submatchings are ordered by inclusion of their graphs, and a submatching with `I_σ = I` is a
-matching. A structure of control rights assigns to every submatching `σ` that is not a matching and
-every `h ∈ H̄_σ` an agent `c_σ(h) ∈ Ī_σ`, who controls `h` at `σ`, and a type `b_σ(h)`: the agent
-owns `h` if the type is ownership and brokers `h` if it is brokerage. It is consistent if:
+/-- **Trading-cycles mechanism.** Let `I` be a nonempty finite set of agents and `H` a set of
+houses, each agent `i` having a strict preference `≻_i` over `H`. A submatching is a one-to-one
+map `σ` from a set `I_σ ⊆ I` of agents to `H`, with set of houses `H_σ`, `Ī_σ = I \ I_σ` and
+`H̄_σ = H \ H_σ`; submatchings are ordered by inclusion of their graphs, and a submatching with
+`I_σ = I` is a matching. A structure of control rights assigns to every submatching `σ` that is
+not a matching and every `h ∈ H̄_σ` an agent `c_σ(h) ∈ Ī_σ`, who controls `h` at `σ`, and a type
+`b_σ(h)`: the agent owns `h` if the type is ownership and brokers `h` if it is brokerage. It is
+consistent if:
 - (R1) at each `σ` at most one house is brokered;
 - (R2) if `i` is the only agent of `Ī_σ`, then `i` owns every house of `H̄_σ`;
 - (R3) an agent who brokers a house at `σ` controls no other house at `σ`;
@@ -243,7 +245,8 @@ Source: introduced here, for the trading-cycles mechanisms of M. Pycia and M. U.
 Section 3.3, Definitions 2 and 3, requirements R1–R6 and the trading-cycles algorithm
 (pp. 296–298), which assume more houses than agents. The source states R6 without the condition
 `i' ≠ i`, which its account of R6 implies ("when an agent `i` is matched with a house controlled by
-`i'`") and without which no structure would be consistent with two agents or more. -/
+`i'`") and without which no structure would be consistent with two agents or more and more houses
+than agents. -/
 def IsTradingCyclesMechanism [Fintype I] [DecidableEq I]
     (φ : (I → StrictTotalOrder H) → I ↪ H) : Prop :=
   ∃ cr : ControlRights I H, cr.IsConsistent ∧
@@ -370,7 +373,8 @@ theorem exists_houseUnmatched_ne [Fintype I] [Fintype H] {σ : I → Option H}
     Finset.exists_mem_ne (s := Finset.univ.filter fun h => HouseUnmatched σ h) (by omega) h
   exact ⟨h', (Finset.mem_filter.1 hh').2, hne⟩
 
--- Under R1, with more houses than agents, an unmatched agent of a submatching points to a house.
+-- For a consistent structure (whose R1 the proof uses), with more houses than agents, an unmatched
+-- agent of a submatching points to a house.
 theorem exists_target_eq_some [Fintype I] [Fintype H] [DecidableEq I] (hcons : cr.IsConsistent)
     (hIH : Fintype.card I < Fintype.card H) {P : I → StrictTotalOrder H} {σ : I → Option H}
     (hσ : IsSubmatching σ) {i : I} (hi : σ i = none) : ∃ h, cr.target P σ i = some h := by
@@ -385,8 +389,8 @@ theorem exists_target_eq_some [Fintype I] [Fintype H] [DecidableEq I] (hcons : c
   · obtain ⟨h', hu⟩ := exists_houseUnmatched (σ := σ) hIH
     exact exists_favorite_eq_some _ ⟨h', hu⟩
 
--- Under R1, with more houses than agents, an unmatched agent of a submatching points through his
--- target to an unmatched agent.
+-- For a consistent structure (whose R1 the proof uses), with more houses than agents, an unmatched
+-- agent of a submatching points through his target to an unmatched agent.
 theorem next_unmatched [Fintype I] [Fintype H] [DecidableEq I] (hcons : cr.IsConsistent)
     (hIH : Fintype.card I < Fintype.card H) {P : I → StrictTotalOrder H} {σ : I → Option H}
     (hσ : IsSubmatching σ) {i : I} (hi : σ i = none) : σ (cr.next P σ i) = none := by
@@ -394,36 +398,21 @@ theorem next_unmatched [Fintype I] [Fintype H] [DecidableEq I] (hcons : cr.IsCon
   rw [next, hh]
   exact cr.controller_unmatched σ hσ ⟨i, hi⟩ h (cr.target_unmatched hh)
 
--- A map sending a nonempty set of a finite type into itself has a periodic point in the set.
-private theorem exists_mem_periodicPts {α : Type*} [Finite α] {f : α → α} {R : Set α}
-    (hR : ∀ x ∈ R, f x ∈ R) {x : α} (hx : x ∈ R) : ∃ y ∈ R, y ∈ periodicPts f := by
-  have hiter : ∀ n, f^[n] x ∈ R := by
-    intro n
-    induction n with
-    | zero => simpa using hx
-    | succ n ih =>
-      rw [iterate_succ_apply']
-      exact hR _ ih
-  obtain ⟨m, n, hmn, heq⟩ := Finite.exists_ne_map_eq_of_infinite fun n : ℕ => f^[n] x
-  rcases lt_or_gt_of_ne hmn with hlt | hlt
-  · refine ⟨f^[m] x, hiter m, mk_mem_periodicPts (Nat.sub_pos_of_lt hlt) ?_⟩
-    change f^[n - m] (f^[m] x) = f^[m] x
-    rw [← iterate_add_apply, Nat.sub_add_cancel hlt.le]
-    exact heq.symm
-  · refine ⟨f^[n] x, hiter n, mk_mem_periodicPts (Nat.sub_pos_of_lt hlt) ?_⟩
-    change f^[m - n] (f^[n] x) = f^[n] x
-    rw [← iterate_add_apply, Nat.sub_add_cancel hlt.le]
-    exact heq
-
--- Under R1, with more houses than agents, a submatching with an unmatched agent has an
--- unmatched agent on a cycle.
+-- For a consistent structure (whose R1 the proof uses), with more houses than agents, a submatching
+-- with an unmatched agent has an unmatched agent on a cycle.
 theorem cycleAgents_nonempty [Fintype I] [Fintype H] [DecidableEq I] (hcons : cr.IsConsistent)
     (hIH : Fintype.card I < Fintype.card H) {P : I → StrictTotalOrder H} {σ : I → Option H}
     (hσ : IsSubmatching σ) (h : ∃ i, σ i = none) : (cr.cycleAgents P σ).Nonempty := by
   obtain ⟨i, hi⟩ := h
-  obtain ⟨j, hj, hper⟩ := exists_mem_periodicPts (R := {i | σ i = none})
-    (fun x hx => cr.next_unmatched hcons hIH hσ hx) hi
-  exact ⟨j, hj, hper⟩
+  -- Iterating the pointing from an unmatched agent stays among the unmatched agents.
+  have hiter : ∀ n, σ ((cr.next P σ)^[n] i) = none := by
+    intro n
+    induction n with
+    | zero => simpa using hi
+    | succ n ih =>
+      rw [iterate_succ_apply']
+      exact cr.next_unmatched hcons hIH hσ ih
+  exact ⟨_, hiter _, iterate_card_mem_periodicPts (cr.next P σ) i⟩
 
 -- One round keeps a submatching a submatching.
 theorem isSubmatching_round {P : I → StrictTotalOrder H} {σ : I → Option H}
@@ -449,8 +438,8 @@ theorem round_eq_of_ne_none {P : I → StrictTotalOrder H} {σ : I → Option H}
   · rfl
 
 open Classical in
--- Under R1, with more houses than agents, a round leaves fewer agents unmatched when some agent
--- of a submatching is unmatched.
+-- For a consistent structure (whose R1 the proof uses), with more houses than agents, a round
+-- leaves fewer agents unmatched when some agent of a submatching is unmatched.
 theorem card_unmatched_round_lt [Fintype I] [Fintype H] [DecidableEq I] (hcons : cr.IsConsistent)
     (hIH : Fintype.card I < Fintype.card H) {P : I → StrictTotalOrder H} {σ : I → Option H}
     (hσ : IsSubmatching σ) (h : ∃ i, σ i = none) :
@@ -490,7 +479,8 @@ theorem isSubmatching_tcSubmatching (P : I → StrictTotalOrder H) (n : ℕ) :
     exact cr.isSubmatching_round ih
 
 open Classical in
--- Under R1, with more houses than agents, at most `|I| - n` agents are unmatched after `n` rounds.
+-- For a consistent structure (whose R1 the proof uses), with more houses than agents, at most `|I|
+-- - n` agents are unmatched after `n` rounds.
 theorem card_unmatched_tcSubmatching_le [Fintype I] [Fintype H] [DecidableEq I]
     (hcons : cr.IsConsistent) (hIH : Fintype.card I < Fintype.card H)
     (P : I → StrictTotalOrder H) (n : ℕ) :
@@ -512,7 +502,8 @@ theorem card_unmatched_tcSubmatching_le [Fintype I] [Fintype H] [DecidableEq I]
       rw [hempty, Finset.card_empty]
       exact Nat.zero_le _
 
--- Under R1, with more houses than agents, every agent is matched after `|I|` rounds.
+-- For a consistent structure (whose R1 the proof uses), with more houses than agents, every agent
+-- is matched after `|I|` rounds.
 theorem exists_tcSubmatching_card_eq_some [Fintype I] [Fintype H] [DecidableEq I]
     (hcons : cr.IsConsistent) (hIH : Fintype.card I < Fintype.card H)
     (P : I → StrictTotalOrder H) (i : I) :

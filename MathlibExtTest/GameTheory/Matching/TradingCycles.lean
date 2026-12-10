@@ -27,6 +27,19 @@ and `2`; at a submatching with one unmatched agent, that agent owns every unmatc
 * The literal reading of R6, without `i' ≠ i`, fails for this consistent structure: agent `1`
   owns house `1` at the empty submatching and still controls it there, but cannot own it once
   matched with it.
+
+With three agents and four houses, where R5 and R6 can bind:
+
+* in `noInheritance`, agents `0`, `1` and `2` own houses `0` and `3`, `1` and `2` while unmatched,
+  and the houses of a matched agent go to the last unmatched agent; R6 fails, since when agent `0`
+  is matched with agent `1`'s house `1`, house `0` goes to agent `2` rather than agent `1`;
+* in `lostBrokerage`, agent `0` brokers house `0` at the empty submatching and owns it at the
+  other submatchings where he is unmatched, while agents `1` and `2` own houses `1` and `3` and
+  house `2`; R5 fails, since once agent `2` is matched, agent `0` no longer brokers house `0` and
+  agent `1`, who owns house `1` at the empty submatching, does not own house `0`.
+
+With one agent and two houses, the mechanism giving the agent her less preferred house is neither
+Pareto efficient nor group strategy-proof.
 -/
 
 namespace MathlibExtTest.GameTheory.Matching.TradingCycles
@@ -267,5 +280,160 @@ theorem not_literalR6_brokerRights : ¬ LiteralR6 brokerRights := by
     ⟨⟨houseUnmatched_empty 1, by simp [brokerRights, empty]⟩, by simp [brokerRights, empty]⟩
   have h := hR6 empty ![some 2, none] hσ' hext hne ⟨1, rfl⟩ 1 1 rfl hh1 hown 1 1 rfl hh1 hown.1
   exact h.1.1 1 (by simp)
+
+/-! ### Three agents: R5 and R6 -/
+
+-- The agent who owns house `h` while unmatched: houses `0` and `3` are agent `0`'s.
+def endowment : Fin 4 → Fin 3 := ![0, 1, 2, 0]
+
+-- The last unmatched agent, when some agent is unmatched.
+def lastUnmatched (σ : Fin 3 → Option (Fin 4)) : Fin 3 :=
+  if σ 2 = none then 2 else if σ 1 = none then 1 else 0
+
+theorem lastUnmatched_unmatched {σ : Fin 3 → Option (Fin 4)} (h : ∃ i, σ i = none) :
+    σ (lastUnmatched σ) = none := by
+  obtain ⟨i, hi⟩ := h
+  unfold lastUnmatched
+  split_ifs with h2 h1
+  · exact h2
+  · exact h1
+  · fin_cases i
+    · exact hi
+    · exact absurd hi h1
+    · exact absurd hi h2
+
+-- Each house is owned by its endowed agent while unmatched, and otherwise by the last unmatched
+-- agent: no agent inherits the houses of the agent who takes her house.
+def noInheritance : ControlRights (Fin 3) (Fin 4) where
+  controller σ h := if σ (endowment h) = none then endowment h else lastUnmatched σ
+  kind _ _ := .ownership
+  controller_unmatched σ _ hσ h _ := by
+    split_ifs with he
+    · exact he
+    · exact lastUnmatched_unmatched hσ
+
+-- The empty submatching of the three-agent market.
+def empty3 : Fin 3 → Option (Fin 4) := fun _ => none
+
+theorem isSubmatching_update_empty3 (i : Fin 3) (h : Fin 4) :
+    IsSubmatching (Function.update empty3 i (some h)) := by
+  intro j k g hj hk
+  by_cases hji : j = i
+  · by_cases hki : k = i
+    · rw [hji, hki]
+    · rw [Function.update_of_ne hki] at hk
+      simp [empty3] at hk
+  · rw [Function.update_of_ne hji] at hj
+    simp [empty3] at hj
+
+-- R6 fails for `noInheritance`.
+theorem not_isConsistent_noInheritance : ¬ noInheritance.IsConsistent := by
+  intro hcons
+  -- `σ` is empty and `σ'` matches agent `2` with house `3`.
+  set σ' := Function.update empty3 2 (some 3) with hσ'
+  have hext : Extends empty3 σ' := fun i h hi => by simp [empty3] at hi
+  have hne : empty3 ≠ σ' := fun e => by
+    have := congrFun e 2
+    simp [hσ', empty3] at this
+  have hu0 : σ' 0 = none := by simp [hσ', empty3]
+  have hu1 : σ' 1 = none := by simp [hσ', empty3]
+  have hh (h : Fin 4) (h3 : h ≠ 3) : HouseUnmatched σ' h := by
+    intro i
+    by_cases hi : i = 2
+    · subst hi
+      simp [hσ', h3.symm]
+    · simp [hσ', empty3, hi]
+  have hown : noInheritance.Owns empty3 0 0 :=
+    ⟨⟨fun i => by simp [empty3], by simp [noInheritance, empty3, endowment]⟩, rfl⟩
+  have hctrl : noInheritance.Controls empty3 1 1 :=
+    ⟨fun i => by simp [empty3], by simp [noInheritance, empty3, endowment]⟩
+  have h6 := (hcons.2.2.2 empty3 σ' (isSubmatching_update_empty3 2 3) hext hne ⟨0, hu0⟩ 0 0 hu0
+    (hh 0 (by decide)) hown).2.2 1 1 (by decide) hu1 (hh 1 (by decide)) hctrl
+  have hc := h6.1.2
+  simp [noInheritance, endowment, empty3, lastUnmatched] at hc
+
+-- The agent who controls house `h` while unmatched, in `lostBrokerage`: houses `1` and `3` are
+-- agent `1`'s.
+def brokerEndowment : Fin 4 → Fin 3 := ![0, 1, 2, 1]
+
+-- Agent `0` brokers house `0` at the empty submatching and owns it at every other submatching
+-- where he is unmatched; the other houses are owned by their endowed agents while unmatched.
+def lostBrokerage : ControlRights (Fin 3) (Fin 4) where
+  controller σ h := if σ (brokerEndowment h) = none then brokerEndowment h else lastUnmatched σ
+  kind σ h := if σ = empty3 ∧ h = 0 then .brokerage else .ownership
+  controller_unmatched σ _ hσ h _ := by
+    split_ifs with he
+    · exact he
+    · exact lastUnmatched_unmatched hσ
+
+-- R5 fails for `lostBrokerage`.
+theorem not_isConsistent_lostBrokerage : ¬ lostBrokerage.IsConsistent := by
+  intro hcons
+  set σ' := Function.update empty3 2 (some 2) with hσ'
+  have hext : Extends empty3 σ' := fun i h hi => by simp [empty3] at hi
+  have hne : empty3 ≠ σ' := fun e => by
+    have := congrFun e 2
+    simp [hσ', empty3] at this
+  have hu0 : σ' 0 = none := by simp [hσ', empty3]
+  have hu1 : σ' 1 = none := by simp [hσ', empty3]
+  have hh (h : Fin 4) (h2 : h ≠ 2) : HouseUnmatched σ' h := by
+    intro i
+    by_cases hi : i = 2
+    · subst hi
+      simp [hσ', h2.symm]
+    · simp [hσ', empty3, hi]
+  have hσ'ne : σ' ≠ empty3 := fun e => hne e.symm
+  have hown : lostBrokerage.Owns empty3 1 1 :=
+    ⟨⟨fun i => by simp [empty3], by simp [lostBrokerage, empty3, brokerEndowment]⟩,
+      by simp [lostBrokerage]⟩
+  have hbr : lostBrokerage.Brokers empty3 0 0 :=
+    ⟨⟨fun i => by simp [empty3], by simp [lostBrokerage, empty3, brokerEndowment]⟩,
+      by simp [lostBrokerage]⟩
+  have h5 := (hcons.2.2.2 empty3 σ' (isSubmatching_update_empty3 2 2) hext hne ⟨0, hu0⟩ 1 1 hu1
+    (hh 1 (by decide)) hown).2.1 0 0 hbr hu0 (hh 0 (by decide))
+  rcases h5 with h5 | h5
+  · have hk := h5.2
+    simp [lostBrokerage, hσ'ne] at hk
+  · have hc := h5.1.2
+    simp [lostBrokerage, brokerEndowment, hσ', empty3] at hc
+
+/-! ### Pareto efficiency and group strategy-proofness -/
+
+-- The embedding of one agent sending her to house `h`.
+def single (h : Fin 2) : Fin 1 ↪ Fin 2 := ⟨fun _ => h, fun a b _ => Subsingleton.elim a b⟩
+
+-- The preference ranking house `0` above house `1`, and the reverse.
+def prefer0 : StrictTotalOrder (Fin 2) := rankOrder (fun h => (h : ℕ)) Fin.val_injective
+def prefer1 : StrictTotalOrder (Fin 2) := rankOrder (fun h => 1 - (h : ℕ)) (by decide)
+
+open Classical in
+-- The mechanism giving the agent her less preferred house.
+noncomputable def worst (P : Fin 1 → StrictTotalOrder (Fin 2)) : Fin 1 ↪ Fin 2 :=
+  if (P 0).lt 0 1 then single 1 else single 0
+
+-- It is not Pareto efficient: when she prefers house `0`, giving her house `0` is better.
+theorem not_isParetoEfficient_worst : ¬ IsParetoEfficient worst := by
+  intro h
+  have hlt : prefer0.lt 0 1 := show (0 : ℕ) < 1 from Nat.zero_lt_one
+  have hw : worst (fun _ => prefer0) = single 1 := by simp [worst, hlt]
+  refine h (fun _ => prefer0) ⟨single 0, fun i => Or.inr ?_, 0, ?_⟩
+  · rw [hw]
+    exact hlt
+  · rw [hw]
+    exact hlt
+
+-- It is not group strategy-proof: when she prefers house `0`, reporting the reverse preference
+-- gives her house `0`.
+theorem not_isGroupStrategyProof_worst : ¬ IsGroupStrategyProof worst := by
+  intro h
+  have h0 : prefer0.lt 0 1 := show (0 : ℕ) < 1 from Nat.zero_lt_one
+  have h1 : ¬ prefer1.lt 0 1 := show ¬ (1 - 0 : ℕ) < 1 - 1 by decide
+  have hw0 : worst (fun _ => prefer0) = single 1 := by simp [worst, h0]
+  have hw1 : worst (fun _ => prefer1) = single 0 := by simp [worst, h1]
+  refine h (fun _ => prefer0) (fun _ => prefer1) Set.univ ⟨fun i _ => Or.inr ?_, 0,
+    Set.mem_univ _, ?_⟩ <;>
+  · simp only [Set.mem_univ, ↓reduceIte]
+    rw [hw1, hw0]
+    exact h0
 
 end MathlibExtTest.GameTheory.Matching.TradingCycles
