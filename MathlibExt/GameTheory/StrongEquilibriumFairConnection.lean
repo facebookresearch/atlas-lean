@@ -25,8 +25,8 @@ need not exist: a two-player fair connection game on a directed network with six
 
 ## Main results
 
-* `networkCost_le_harmonic_mul_of_isStrongEquilibrium`: the bound, for every fair connection game,
-  and the game without a strong equilibrium.
+* `networkCost_le_harmonic_mul_of_isStrongEquilibrium`: the bound, for every fair connection game
+  on a directed graph, and the game without a strong equilibrium.
 
 The other declarations are helpers, each with a `--` comment: `coalitionPotential`,
 `coalitionPotential_sub_erase`, `cost_le_coalitionPotential_sub_erase`,
@@ -47,8 +47,9 @@ routes), `congestion` and `cost_eq` for the costs, and `not_exists_isStrongEquil
   players one at a time, by induction on `Γ`, the players' costs at `s` sum to at most the potential
   of all players at `s'`, which is at most `H_k` times the network cost at `s'`
   (`FairCostSharing.potential_le_harmonic_mul_networkCost`); and they sum to the network cost at
-  `s` (`FairCostSharing.socialCost_eq_networkCost`). The bound holds for every fair connection
-  game, bidirectional edges allowed, and indeed for every fair cost-sharing game.
+  `s` (`FairCostSharing.socialCost_eq_networkCost`). The argument never uses that the edges are
+  directed: `networkCost_le_harmonic_mul` gives the bound for every fair cost-sharing game, and the
+  theorem keeps the source's directed graphs as the unused hypothesis `_hdirected`.
 * **No strong equilibrium.** In `NoStrongEquilibrium.game`, player `0` connects `s₁` to `t₁` by
   `e, c` or by `a, b, c`, and player `1` connects `s₂` to `t₂` by `b, f` or by `b, c, d`, on the
   directed edges `a : s₁ → s₂`, `e : s₁ → m`, `b : s₂ → m`, `c : m → t₁`, `f : m → t₂` and
@@ -128,9 +129,10 @@ theorem cost_le_coalitionPotential_sub_erase [DecidableEq ι] {Γ : Finset ι} {
 
 -- At a strong equilibrium `s`, the costs of the players of `Γ` sum to at most the potential of
 -- `Γ` at any profile `s'`.
-theorem sum_cost_le_coalitionPotential [DecidableEq ι] {s : ∀ i, S i}
+theorem sum_cost_le_coalitionPotential {s : ∀ i, S i}
     (hs : IsStrongEquilibrium G.toCongestionGame.cost s) (s' : ∀ i, S i) (Γ : Finset ι) :
     ∑ i ∈ Γ, G.toCongestionGame.cost i s ≤ coalitionPotential G Γ s' := by
+  classical
   induction Γ using Finset.strongInduction with
   | H Γ ih =>
     rcases Γ.eq_empty_or_nonempty with rfl | hne
@@ -185,7 +187,7 @@ inductive Edge
   deriving DecidableEq
 
 -- There are six edges.
-instance : Fintype Edge :=
+instance instFintypeEdge : Fintype Edge :=
   ⟨{.a, .b, .c, .d, .e, .f}, fun x => by cases x <;> simp⟩
 
 -- The game of Epstein, Feldman and Mansour's Fig. 1 (a): the directed edges `a : s₁ → s₂`,
@@ -385,10 +387,12 @@ theorem not_exists_isStrongEquilibrium : ¬∃ s, IsStrongEquilibrium congestion
 end NoStrongEquilibrium
 
 /-- **Strong equilibria of fair connection games cost at most $H_k$ times the optimum.** Let $G$
-be a fair connection game with $k$ players on a network with nonnegative edge costs, whose edges
-may be directed or bidirectional, and let $H_k = \sum_{j=1}^k 1/j$. Every strong equilibrium $s$
-of $G$ satisfies $C(s) \le H_k \cdot C(s^*)$ for every profile $s^*$, where $C$ denotes the total
-cost of the edges in use. Strong equilibria need not exist: consider the two-player fair connection
+be a fair connection game with $k$ players on a directed graph with nonnegative edge costs, and let
+$H_k = \sum_{j=1}^k 1/j$. Every strong equilibrium $s$ of $G$ satisfies
+$C(s) \le H_k \cdot C(s^*)$ for every profile $s^*$, where $C$ denotes the total cost of the edges
+in use. The bound holds without the assumption that the edges are directed, so the hypothesis
+`_hdirected` is not used: `networkCost_le_harmonic_mul` proves it for every fair cost-sharing game.
+Strong equilibria need not exist: consider the two-player fair connection
 game on the directed edges $a : s_1 \to s_2$, $e : s_1 \to m$, $b : s_2 \to m$, $c : m \to t_1$,
 $f : m \to t_2$ and $d : t_1 \to t_2$ of costs $1, 2, 3, 3, 2, 1$, in which one player connects
 $s_1$ to $t_1$ and the other connects $s_2$ to $t_2$; it has no strong equilibrium.
@@ -399,20 +403,22 @@ deviation lowering the cost of each of its members.
 Source's version: Theorem 3.7 bounds the strong price of anarchy of a fair connection game with $n$
 players, played on a directed graph, by $H(n)$; Theorem 3.6 (1) states that a multi-commodity fair
 connection game on a series-parallel graph can have no strong equilibrium, and its proof uses the
-game of Fig. 1 (a), the game above.
+game of Fig. 1 (a), the game above; the bound for networks with bidirectional edges is derived
+here.
 
 Source: Amir Epstein, Michal Feldman and Yishay Mansour, "Strong Equilibrium in Cost Sharing
 Connection Games", *Games and Economic Behavior* 67 (2009), 51–68, Theorems 3.6 and 3.7 (read in
 the published version as posted on M. Feldman's page at Tel Aviv University). -/
 theorem networkCost_le_harmonic_mul_of_isStrongEquilibrium {I V E : Type*} [Fintype I] [Fintype E]
     [DecidableEq E] (G : Game I V E) :
-    (∀ s : G.Profile, IsStrongEquilibrium G.toFairCostSharing.toCongestionGame.cost s →
+    (∀ (_hdirected : ∀ x, G.bidirectional x = false) (s : G.Profile),
+      IsStrongEquilibrium G.toFairCostSharing.toCongestionGame.cost s →
       ∀ s' : G.Profile, G.toFairCostSharing.networkCost s ≤
         harmonic (Fintype.card I) * G.toFairCostSharing.networkCost s') ∧
     (∀ x, NoStrongEquilibrium.game.bidirectional x = false) ∧
       ¬∃ s : NoStrongEquilibrium.game.Profile,
         IsStrongEquilibrium NoStrongEquilibrium.game.toFairCostSharing.toCongestionGame.cost s :=
-  ⟨fun _ hs s' => networkCost_le_harmonic_mul G.toFairCostSharing hs s', fun _ => rfl,
+  ⟨fun _ _ hs s' => networkCost_le_harmonic_mul G.toFairCostSharing hs s', fun _ => rfl,
     NoStrongEquilibrium.not_exists_isStrongEquilibrium⟩
 
 end MathlibExt.GameTheory.FairConnection.StrongEquilibrium
