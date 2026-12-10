@@ -104,7 +104,7 @@ theorem two_pow_le_growth_mul_of_injective_freeGroup (P : Generators G ι)
 
 /-- An exponential sequence is not bounded by a polynomial: there are no `C L d : ℕ` with
 `2 ^ n ≤ C (L n + 1) ^ d` for every `n`. -/
-private theorem not_two_pow_le (C L d : ℕ) : ¬ ∀ n : ℕ, 2 ^ n ≤ C * (L * n + 1) ^ d := by
+theorem not_two_pow_le (C L d : ℕ) : ¬ ∀ n : ℕ, 2 ^ n ≤ C * (L * n + 1) ^ d := by
   intro h
   have hlim := tendsto_pow_const_div_const_pow_of_one_lt d (by norm_num : (1 : ℝ) < 2)
   set K : ℝ := C * (L + 1) ^ d * 2 ^ d
