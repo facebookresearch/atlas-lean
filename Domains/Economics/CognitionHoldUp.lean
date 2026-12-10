@@ -62,6 +62,10 @@ value theorem); Assumption 1 makes `T'` minus the right-hand side of (4) strictl
 and the intermediate value theorem gives the solutions, as `T'` is unbounded on `[0, 1)`. The
 second payoff tends to `-∞` at `1`, so it has a maximizer on `[0, 1)` by compactness.
 
+Not stated here: Tirole's Appendix 1 (condition (5) holds exactly when `β ≥ β₀` for some
+`β₀ ∈ (0, 1)`), the comparative statics of `b*` in `a`, `Δ` and `σ`, the threshold `Δ*(a)` of
+(6), the value of brightness or experience, and two-sided cognition.
+
 ## References
 
 * J. Tirole, "Cognition and incomplete contracts", American Economic Review 99(1) (2009),
