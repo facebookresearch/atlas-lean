@@ -8,21 +8,23 @@ A discrete-time **Ramsey–Cass–Koopmans economy** (with constant population n
 - a neoclassical production function $f : [0, \infty) \to [0, \infty)$ that is continuous on $[0, \infty)$, twice continuously differentiable on $(0, \infty)$, satisfies $f(0) = 0$, $f'(k) > 0$, $f''(k) < 0$ for $k > 0$, and the Inada conditions $\lim_{k \downarrow 0} f'(k) = \infty$ and $\lim_{k \to \infty} f'(k) = 0$;
 - a period utility function $u : (0, \infty) \to \mathbb{R}$ that is twice continuously differentiable with $u'(c) > 0$, $u''(c) < 0$, and $\lim_{c \downarrow 0} u'(c) = \infty$.
 
-Given initial capital $k_0 > 0$, an interior feasible path $\{(c_t, k_{t+1})\}_{t=0}^{\infty}$ satisfies $c_t > 0$, $k_{t+1} > 0$, and the aggregate resource constraint
+For every supplied $\beta$, $\delta$, $f$, and $u$ satisfying these conditions, the economy records exactly those parameters. Production and utility are represented by functions $f,u : \mathbb{R} \to \mathbb{R}$ extending their stated domains; no regularity, sign, or boundary conditions are imposed outside those domains.
+
+Given initial capital $k_0 > 0$, a path $\{(c_t, k_{t+1})\}_{t=0}^{\infty}$, represented by $c,k : \mathbb{N} \to \mathbb{R}$, is interior feasible exactly when $k(0) = k_0$, $c_t > 0$, $k_{t+1} > 0$, and the aggregate resource constraint holds for every $t \in \mathbb{N}$:
 
 $$
 c_t + k_{t+1} = f(k_t) + (1 - \delta) k_t, \qquad t \ge 0.
 $$
 
-The social planner maximizes $\sum_{t=0}^{\infty} \beta^t u(c_t)$ over all interior feasible paths.
+For any consumption sequence $c : \mathbb{N} \to \mathbb{R}$, the lifetime-utility relation assigns $v \in \mathbb{R} \cup \{-\infty,+\infty\}$ exactly when the chronological discounted partial sums converge to $v$ in the extended reals:
 
-## Depends on
+$$
+\lim_{T \to \infty} \sum_{t=0}^{T-1} \beta^t u(c_t) = v.
+$$
 
-None.
+This convention permits infinite limits and imposes no finite-utility restriction. Paths without a convergent lifetime-utility value do not participate in the value comparison.
 
-## Proof depends on
-
-None.
+The social planner maximizes $\sum_{t=0}^{\infty} \beta^t u(c_t)$ over all interior feasible paths having such a value. A path is optimal exactly when it is interior feasible and has a lifetime-utility value $v$ such that every interior feasible path with a lifetime-utility value $w$ satisfies $w \le v$. This defines the planner's problem without asserting the existence of an optimal path.
 
 ## Sources
 

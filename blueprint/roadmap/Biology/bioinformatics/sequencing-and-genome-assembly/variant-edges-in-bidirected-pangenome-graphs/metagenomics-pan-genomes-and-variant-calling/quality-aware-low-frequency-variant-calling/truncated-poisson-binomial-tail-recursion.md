@@ -16,14 +16,6 @@ $p_n \pi_{n-1}(K-1)$ is nonnegative, $S_n$ is nondecreasing in $n$, so if $S_n >
 then $S_N > t$, and the computation can stop as soon as the partial tail exceeds the significance
 threshold $t$.
 
-## Remarks
-
-Together the recursion and the early stop make variant calling cheap on real data, where almost every
-alignment column has few or no non-reference bases: $K$ is small, and the partial tail crosses the
-threshold after a few bases, so most columns are dismissed early. Probabilities are kept in log space,
-with $\log(a + b) = \log a + \log\bigl(1 + e^{\log b - \log a}\bigr)$ for $a > b$, to preserve precision
-at coverages of tens of thousands.
-
 ## Sources
 
 - A. Wilm, P. P. Aw, D. Bertrand, G. H. Yeo, S. H. Ong, C. H. Wong, C. C. Khor, R. Petric,

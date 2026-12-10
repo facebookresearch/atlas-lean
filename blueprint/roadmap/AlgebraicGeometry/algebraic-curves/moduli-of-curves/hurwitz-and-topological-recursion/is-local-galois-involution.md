@@ -1,5 +1,6 @@
-# Is Local Galois Involution
+# Local Galois involution preserving a map
 
-A nonidentity holomorphic involution on an open neighborhood, fixing `a` and preserving `x`.
-The map is extended outside `U` only to use the ambient manifold API; nonidentity is a germ
-condition, and no property is imposed on its extension.
+For a map $x$ to the projective line, a point $a$
+and an open neighbourhood $U$ of $a$, a holomorphic map $\sigma:U\to U$ fixes $a$, satisfies
+$\sigma^2=\mathrm{id}$ and $x\circ\sigma=x$ on $U$, and has nonidentity germ at $a$. Its values
+outside $U$ are unrestricted.

@@ -17,6 +17,7 @@ $$\bar \ell_2(\eta_t, \eta_{\mathcal{C}}) \to 0 \quad \text{as } t \to \infty, \
 - [Averaged projected iterates from the grid endpoints converge monotonically](../categorical-distributional-reinforcement-learning/monotone-averaged-projected-iterates.md)
 - [Categorical evaluation iterates are eventually sandwiched between monotone bounds](../categorical-distributional-reinforcement-learning/sandwich-of-categorical-evaluation-iterates.md)
 - [Cramér distance](../categorical-distributional-reinforcement-learning/cramer-distance.md)
+- [Cdf](../cdf.md)
 
 ## Expansion
 

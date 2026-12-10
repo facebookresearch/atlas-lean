@@ -1,24 +1,12 @@
 # Deterministic stationary policies suffice
 
-Let a finite discounted MDP have bounded rewards and discount $0 \le \gamma < 1$, and let $V^*$ be the unique
-fixed point of the Bellman optimality operator. For every state $s$, the supremum of $V^\pi(s)$ over all
-history-dependent randomized policies $\pi$ equals $V^*(s)$, and it is attained simultaneously for all
-states by any deterministic stationary policy that is greedy with respect to $V^*$.
+Let $M$ be a [Markov decision process](../value-iteration/mdp.md) with a finite set of states $S$, a finite nonempty set of actions $A$, every action available in every state, real rewards $r(s, a)$ and transition probabilities $P(s, a, s')$ that are [nonnegative and sum to $1$ over $s'$](../value-iteration/stochastic.md), and let $0 \le \gamma < 1$. For a [history-dependent randomized policy](history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md) $\pi$ and a state $s$, let $V^\pi(s) = \sum_{t \ge 0} \gamma^t \, \mathbb{E}^\pi_s[r(s_t, a_t)]$ be its discounted value from $s$, where $\mathbb{E}^\pi_s$ is the expectation under the law of the histories of $\pi$ from the initial state $s$. Let $V^*$ be the [optimal value](../value-iteration/optimal-value.md), the unique function with $V^*(s) = \max_{a \in A} \bigl(r(s, a) + \gamma \sum_{s'} P(s, a, s') V^*(s')\bigr)$ for every state $s$. Then $V^\pi(s) \le V^*(s)$ for every history-dependent randomized policy $\pi$ and every state $s$, and some history-dependent randomized policy $\pi$ has $V^\pi(s) = V^*(s)$ for every state $s$; so for every state $s$ the supremum of $V^\pi(s)$ over these policies is $V^*(s)$, and one policy attains it for all states at once. Moreover, every deterministic stationary policy $\sigma : S \to A$ that is greedy for $V^*$, that is, whose action $\sigma(s)$ maximizes $r(s, a) + \gamma \sum_{s'} P(s, a, s') V^*(s')$ over $a \in A$ in every state $s$, has $V^\sigma(s) = V^*(s)$ for every state $s$, where $V^\sigma$ is the value of the history-dependent policy that [plays $\sigma$](of-stationary.md), choosing the action $\sigma(s_t)$ after every history that ends in the state $s_t$.
 
-## Depends on
+## Remarks
 
-- [History-dependent randomized policies and trajectory laws](history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
-- [Summable abs discounted Reward](history-dependent-policies/summable-abs-discounted-reward.md)
-- [Bellman's operator is a contraction](../value-iteration/bellman-contracting.md)
-
-## Proof depends on
-
-- [Optimality of stationary policies](../optimality-of-stationary-policies/is-greatest-markov-value.md)
-- [Policy improvement theorem](../policy-iteration/policy-value-le-policy-value-improve.md)
+The source's claims beyond the statement above. Agarwal, Brantley, Jiang, Kakade and Sun take "A reward function $r : \mathcal S \times \mathcal A \to [0, 1]$" (Section 1.1, p. 3) and state: "Let $\Pi$ be the set of all (possibly non-stationary and randomized) policies. Define $V^\star(s) := \sup_{\pi \in \Pi} V^\pi(s)$, $Q^\star(s, a) := \sup_{\pi \in \Pi} Q^\pi(s, a)$. These quantities are finite since $V^\pi(s)$ and $Q^\pi(s, a)$ are bounded between $0$ and $1/(1 - \gamma)$. There exists a stationary and deterministic policy $\pi$ such that for all $s \in \mathcal S$ and $a \in \mathcal A$, $V^\pi(s) = V^\star(s)$, $Q^\pi(s, a) = Q^\star(s, a)$." (Theorem 1.7, Section 1.1.3, p. 6). This source is an unrefereed working draft. Szepesvári writes: "For the purpose of this section, we define $V^*$ by $V^*(x) = \sup_{\pi \in \Pi_{\mathrm{stat}}} V^\pi(x)$, $x \in \mathcal X$." and "Note that if the supremum was taken over the larger class of all policies, we could possibly get a larger function. However, in the case of MDPs considered in this section, these two optimal value functions are actually the same. Although, this is not hard to prove, we omit the proof." (Appendix A.2, p. 78). The source states this without proof.
 
 ## Sources
 
-- A. Agarwal, N. Jiang, S. M. Kakade and W. Sun, *Reinforcement Learning: Theory and Algorithms*, monograph draft, Theorem 1.7 (Section 1.1.3), for rewards in $[0,1]$; bounded rewards follow by an affine change of reward. <https://rltheorybook.github.io/rltheorybook_ABJKS.pdf>
-- Cs. Szepesvári, *Algorithms for Reinforcement Learning*, Morgan & Claypool, 2010 (author copy), Section 1.2 (behaviors
-  as history-dependent action rules) and Appendix A.2 (the optimal values over stationary policies and over all policies
-  coincide for the discounted MDPs considered; the proof is omitted there). <https://sites.ualberta.ca/~szepesva/papers/RLAlgsInMDPs.pdf>
+- A. Agarwal, K. Brantley, N. Jiang, S. M. Kakade and W. Sun, *Reinforcement Learning: Theory and Algorithms*, working draft of June 27, 2026, Section 1.1 (p. 3), Section 1.1.1 (p. 4) and Theorem 1.7 with its proof (Section 1.1.3, pp. 6–7). <https://rltheorybook.github.io/rltheorybook_ABJKS.pdf>
+- Cs. Szepesvári, *Algorithms for Reinforcement Learning*, Morgan & Claypool, 2010 (author copy), Section 2.2 (behaviors as history-dependent action rules, pp. 8–9) and Appendix A.2 (the optimal values over stationary policies and over all policies coincide for the discounted MDPs considered; the proof is omitted there, p. 78). <https://sites.ualberta.ca/~szepesva/papers/RLAlgsInMDPs.pdf>

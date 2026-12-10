@@ -12,7 +12,7 @@ uses $\det_{\max} = \max_{A'} |\det A'|$ over the square submatrices $A'$ of $A$
 
 ## Depends on
 
-- [Linear program](../../linear-programming/linear-program.md)
+- [Linear program](../linear-programming/linear-program.md)
 
 ## Sources
 

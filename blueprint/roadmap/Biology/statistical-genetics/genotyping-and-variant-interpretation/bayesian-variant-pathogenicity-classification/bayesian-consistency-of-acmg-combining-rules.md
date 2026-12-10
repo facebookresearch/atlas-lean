@@ -19,14 +19,6 @@ Thus, of the 18 ACMG/AMP combining rules, BA1 is a stand-alone criterion outside
 
 The source's claims beyond the statement above. On the exponent and the calibration (Methods): "In fact, there was a uniquely optimal value for the exponent *X*, under which many combinations of *OPVSt* and Prior_P meet these criteria for a large majority of the combining rules. In Table 1 we calculate several Post_P's using *X*=2.0, a Prior_P of 0.10, and *OPVSt* = 350 (other combinations were calculated, data not shown)." On other calibrations (Results, after Figure 1): "Higher values of *OPVSt* expand the range of Prior_P under which a Bayesian interpretation is viable. For example, if *OPVSt* = 350, this re-interpretation is compatible with Prior_P's of 0.10–0.32. At each of the (Prior_P, *OPVSt*) combinations specified above, broad consistency within the combining rules was evident." and "We could identify no combination of Pior_P and *OPVSt* that would make all 18 rules internally consistent and conclude that the ACMG/AMP framework has a degree of internal inconsistency."
 
-## Depends on
-
-- [Exponentially scaled odds of pathogenicity](exponentially-scaled-odds-of-pathogenicity.md)
-
-## Expansion
-
-Every combination is a sum of the exponents $1/8, 1/4, 1/2, 1$, so the classification reduces to comparing $e$ with the exponents at which $\mathrm{Post}_P$ crosses $0.90$ and $0.99$. With $P_0 = 0.1$ the prior odds are $1/9$, so $\mathrm{Post}_P > 0.99$ needs $O_P > 891$, i.e. $e > \ln 891/\ln 350 \approx 1.16$, and $\mathrm{Post}_P > 0.90$ needs $O_P > 81$, i.e. $e > \ln 81/\ln 350 \approx 0.750$. Two strong items give $e = 1 < 1.16$ (not pathogenic), while very strong plus moderate gives $e = 1.25 > 1.16$ (pathogenic). The same arithmetic scores mixed pathogenic-plus-benign combinations, which the qualitative guidelines leave as uncertain significance, as likely pathogenic, likely benign or uncertain depending on the net exponent.
-
 ## Sources
 
 - S. V. Tavtigian, M. S. Greenblatt, S. M. Harrison et al., "Modeling the ACMG/AMP variant classification guidelines as a Bayesian classification framework", Genetics in Medicine (2018), Results and Table 1, <https://doi.org/10.1038/gim.2017.210> (PMC6336098).
