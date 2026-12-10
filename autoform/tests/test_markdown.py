@@ -1692,13 +1692,18 @@ def test_retarget_links_names_a_link_only_the_site_shows_stale_where_its_place_c
 @pytest.mark.parametrize(
     ("source", "old", "line"),
     [
-        # The graph's readers end the destination at its first ')', or read the quote and its title into it, or take
-        # it from a definition in raw HTML, which the site shows as it is: none names what moves, so it is no place.
+        # The graph's readers end the destination at its first ')', or read the quote and the title's first word into
+        # it, or take it from a definition in raw HTML, which the site shows as it is: none names what moves, so it is
+        # no place.
         ("See [the book](Book_(2001).md).\n", "Book_(2001).md", 1),
         ("See [the lemma](lemma.md'the lemma').\n", "lemma.md", 1),
         ("[o]: lemma.md\n\n- [Lemma][o]\n\n<div>\n[o]: other.md\n</div>\n", "lemma.md", 1),
         # The site reads the escape, which only its reading moves.
         ("See [a](my\\_lemma.md).\n", "my_lemma.md", 1),
+        # The site reads past nested parentheses and a blank, and drops the blanks in brackets.
+        ("See [x](Lemma_(2.1_(b)).md).\n", "Lemma_(2.1_(b)).md", 1),
+        ("See [my lemma](my lemma.md).\n", "my lemma.md", 1),
+        ("See [the lemma](< lemma.md >).\n", "lemma.md", 1),
     ],
 )
 def test_retarget_links_names_a_link_the_graphs_readers_read_otherwise_stale(source: str, old: str, line: int) -> None:
@@ -1719,6 +1724,14 @@ def test_retarget_links_names_a_link_the_graphs_readers_read_otherwise_stale(sou
         # One that takes its destination from a definition is named on the line of the one its label names.
         ("[b]: old.md\n\nSee [A][a] and `code\n[B][b]` here.\n\n[a]: old.md\n", ((1, "old.md"),), ()),
         ("[b]: old.md\n\n<div>\n[B][b]\n</div>\n\n```\n[b]: old.md\n```\n", ((1, "old.md"),), ((8, "old.md"),)),
+        # As the readers read a label: whatever its blanks and case, maybe on the line below the text, the last
+        # definition of it.
+        ("<div>\n[B][foo  bar]\n</div>\n\n[Foo Bar]: old.md\n", ((5, "old.md"),), ()),
+        ("<div>\n[A]\n[o]\n</div>\n\n\n[o]:\n  old.md\n", ((8, "old.md"),), ()),
+        ("<div>\n[B][b]\n</div>\n\n[b]: old.md\n\n[b]: old.md\n", ((7, "old.md"),), ((5, "old.md"),)),
+        # Its destination on the line below its text, and an image's beside it, which no reader counts.
+        ("<div>\n[A](\nold.md)\n</div>\n", ((3, "old.md"),), ()),
+        ("See `code\n[B][b]` and ![i](old.md) here.\n\n[b]: old.md\n", ((4, "old.md"),), ((2, "old.md"),)),
     ],
 )
 def test_retarget_links_names_a_link_the_site_shows_none_for_where_its_destination_is_written(
@@ -1740,6 +1753,88 @@ def test_retarget_links_finds_each_place_after_those_before_it_change_length() -
 
     assert moved.text == "[C](moved/c.md) [A](moved/a.md) and [B](b.md) and `x`.\n"
     assert (moved.stale, moved.uncounted, moved.unshown) == (((1, "b.md"),), (), ())
+
+
+@pytest.mark.parametrize(
+    ("source", "new"),
+    [
+        # Two spellings of one file, and a rebase where one link's new destination is the other's old one.
+        ("<div>\n[A](old.md) and [B](./old.md)\n</div>\n", {"old.md": "new.md", "./old.md": "new.md"}),
+        ("See `code\n[A](old.md) and [B](./old.md)` here.\n", {"old.md": "new.md", "./old.md": "new.md"}),
+        ("<div>\n[A](old.md) and [B](../b/old.md)\n</div>\n", {"old.md": "../a/old.md", "../b/old.md": "old.md"}),
+    ],
+)
+def test_retarget_links_names_each_of_two_links_the_site_shows_none_for_on_one_line(
+    source: str, new: dict[str, str]
+) -> None:
+    moved = retarget_links(source, new.get)
+
+    assert (moved.text, moved.stale, moved.uncounted) == (source, tuple(sorted((2, old) for old in new)), ())
+
+
+@pytest.mark.parametrize(
+    ("source", "new", "stale"),
+    [
+        # A link whose place goes back with its line, and one the graph's readers read otherwise, are named on their
+        # own places, though the readers name another link on their line.
+        (
+            "See [A](a.md) and [B][o].\n\n- [o]: b.md\n",
+            {"a.md": "new one.md", "b.md": "moved/b.md"},
+            ((1, "a.md"), (3, "b.md")),
+        ),
+        (
+            "See [A](Book_(2001).md) and [B](old.md).\n",
+            {"Book_(2001).md": "new.md", "old.md": "new one.md"},
+            ((1, "Book_(2001).md"), (1, "old.md")),
+        ),
+        (
+            "See [B](lemma.md) and [A][o] and `code`.\n\n- [o]: lemma.md#proof\n",
+            {"lemma.md": "le`mma.md", "lemma.md#proof": "le`mma.md#proof"},
+            ((1, "lemma.md"), (3, "lemma.md#proof")),
+        ),
+        (
+            "See `code\n[G](old.md)` and [S][s].\n\n[s]: old.md\n",
+            {"old.md": "new one.md"},
+            ((2, "old.md"), (4, "old.md")),
+        ),
+    ],
+)
+def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
+    source: str, new: dict[str, str], stale: tuple[tuple[int, str], ...]
+) -> None:
+    moved = retarget_links(source, new.get)
+
+    assert (moved.text, moved.stale, moved.uncounted) == (source, stale, ())
+
+
+def test_retarget_links_sends_back_a_place_whose_link_the_graphs_readers_lose() -> None:
+    # The new destination's backtick and the page's two make a code span the line reader reads, so it counts no link,
+    # though the site still shows one.
+    source = "See [D](old.md) and ``.\n"
+
+    moved = retarget_links(source, lambda destination: "le`b.md" if destination == "old.md" else None)
+
+    assert (moved.text, moved.stale, moved.uncounted) == (source, ((1, "old.md"),), ())
+
+
+@pytest.mark.parametrize(
+    ("source", "text", "line"),
+    [
+        # Past a '](' at a line's end, the site shows a link no mark places: it is named where its address is written.
+        ("# T\n\nSee [x](\n[][](old.md) here.\n", "# T\n\nSee [x](\n[][](old.md) here.\n", 4),
+        (
+            "# T\n\nSee [a](old.md).\n\nSee [x](\n[][](old\\.md) here.\n",
+            "# T\n\nSee [a](new.md).\n\nSee [x](\n[][](old\\.md) here.\n",
+            6,
+        ),
+    ],
+)
+def test_retarget_links_names_a_link_no_mark_places_where_its_address_is_written(
+    source: str, text: str, line: int
+) -> None:
+    moved = retarget_links(source, lambda destination: "new.md" if destination == "old.md" else None)
+
+    assert (moved.text, moved.stale) == (text, ((line, "old.md"),))
 
 
 def test_retarget_links_reads_the_page_again_until_a_reading_holds() -> None:
