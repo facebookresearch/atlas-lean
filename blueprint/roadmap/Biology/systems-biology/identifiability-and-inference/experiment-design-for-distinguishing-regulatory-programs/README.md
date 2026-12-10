@@ -2,4 +2,6 @@
 
 Model-based selection of perturbation experiments on a logical signaling model so that candidate transcriptional regulatory programs downstream of the pathway become distinguishable.
 
-- [Greedy partition-entropy selection of informative experiments](greedy-partition-entropy-selection-of-informative-experiments.md)
+- [Experiment subset selection is NP-complete](experiment-subset-selection-is-np-complete.md)
+- [Approximation factor of greedy entropy selection](approximation-factor-of-greedy-entropy-selection.md)
+- [Distinguished programs have distinct profiles](distinguished-programs-have-distinct-profiles.md)
