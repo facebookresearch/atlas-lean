@@ -143,34 +143,25 @@ private theorem exists_marker [StandardBorelSpace Ω] [IsProbabilityMeasure μ]
     change (∃ᶠ j in atTop, T^[j] (T^[k] x) ∈ E i) ↔ ∃ᶠ j in atTop, T^[j] x ∈ E i
     conv_rhs => rw [← map_add_atTop_eq_nat k, frequently_map]
     simp only [iterate_add_apply]
-  let C i := R i \ ⋃ j ∈ Finset.range i, R j
-  have hC i : MeasurableSet (C i) := (hR i).diff (.iUnion fun j ↦ .iUnion fun _ ↦ hR j)
+  let C := disjointed R
+  have hC : ∀ i, MeasurableSet (C i) := MeasurableSet.disjointed hR
   have hCi i k x : T^[k] x ∈ C i ↔ x ∈ C i := by
-    simp [C, hinv]
+    simp [C, disjointed_eq_inter_compl, hinv]
   let A := ⋃ i, E i ∩ C i
   refine ⟨A, .iUnion fun i ↦ (hE i).inter (hC i), ?_, ?_⟩
   · intro x hx k hk hkm hy
     obtain ⟨i, hxi, hxc⟩ := mem_iUnion.mp hx
     obtain ⟨j, hyj, hyc⟩ := mem_iUnion.mp hy
     have hj := (hCi j k x).mp hyc
-    rcases lt_trichotomy i j with hij | rfl | hji
-    · exact hj.2 (mem_iUnion₂.mpr ⟨i, Finset.mem_range.mpr hij, hxc.1⟩)
-    · exact hsep i x hxi k hk hkm hyj
-    · exact hxc.2 (mem_iUnion₂.mpr ⟨j, Finset.mem_range.mpr hji, hj.1⟩)
+    obtain rfl : i = j := (disjoint_disjointed R).eq (not_disjoint_iff.mpr ⟨x, hxc, hj⟩)
+    exact hsep i x hxi k hk hkm hyj
   · have hrec : ∀ᵐ x ∂μ, ∀ i, x ∈ E i → x ∈ R i :=
       ae_all_iff.mpr fun i ↦ hT.conservative.ae_mem_imp_frequently_image_mem
         (hE i).nullMeasurableSet
     filter_upwards [measure_eq_zero_iff_ae_notMem.mp hap, hrec] with x hx hr
     obtain ⟨i, hi⟩ := hcover x hx
-    have hex : ∃ j, x ∈ R j := ⟨i, hr i hi⟩
-    let j := Nat.find hex
-    have hj : x ∈ R j := Nat.find_spec hex
-    have hc : x ∈ C j := by
-      refine ⟨hj, ?_⟩
-      intro h
-      obtain ⟨l, hl, hlR⟩ := mem_iUnion₂.mp h
-      exact Nat.find_min hex (Finset.mem_range.mp hl) hlR
-    obtain ⟨k, hk⟩ := hj.exists
+    obtain ⟨j, hc⟩ := mem_iUnion.mp (iUnion_disjointed.superset (mem_iUnion.mpr ⟨i, hr i hi⟩))
+    obtain ⟨k, hk⟩ := (disjointed_subset R j hc).exists
     exact ⟨k, mem_iUnion.mpr ⟨j, hk, (hCi j k x).mpr hc⟩⟩
 
 section
@@ -193,12 +184,16 @@ private theorem preimages_disjoint {A : Set Ω} {m : ℕ}
 private def firstVisit (T : Ω → Ω) (A : Set Ω) (k : ℕ) : Set Ω :=
   T^[k] ⁻¹' A \ ⋃ j ∈ Finset.range k, T^[j] ⁻¹' A
 
+/-- The first visits to `A` are the disjointed pieces of the iterated preimages of `A`. -/
+private theorem firstVisit_eq_disjointed (T : Ω → Ω) (A : Set Ω) :
+    firstVisit T A = disjointed (fun k ↦ T^[k] ⁻¹' A) := by
+  ext k x
+  simp [firstVisit, disjointed_eq_inter_compl]
+
 private theorem firstVisit_unique {A : Set Ω} {x : Ω} {i j : ℕ}
     (hi : x ∈ firstVisit T A i) (hj : x ∈ firstVisit T A j) : i = j := by
-  rcases lt_trichotomy i j with h | h | h
-  · exact (hj.2 (mem_iUnion₂.mpr ⟨i, Finset.mem_range.mpr h, hi.1⟩)).elim
-  · exact h
-  · exact (hi.2 (mem_iUnion₂.mpr ⟨j, Finset.mem_range.mpr h, hj.1⟩)).elim
+  rw [firstVisit_eq_disjointed] at hi hj
+  exact (disjoint_disjointed _).eq (not_disjoint_iff.mpr ⟨x, hi, hj⟩)
 
 private theorem firstVisit_iterate {A : Set Ω} {x : Ω} {k j : ℕ}
     (hx : x ∈ firstVisit T A k) (hj : j ≤ k) : T^[j] x ∈ firstVisit T A (k - j) := by
@@ -225,8 +220,9 @@ private theorem build_preimage_tower (hT : Measurable T) {A : Set Ω} (hA : Meas
         x ∈ (⋃ k ∈ Finset.range n, T^[k] ⁻¹' D) ∪ (⋃ k ∈ Finset.range n, T^[k] ⁻¹' A) := by
   classical
   let D := ⋃ k : ℕ, ⋃ (_ : n ≤ k ∧ n ∣ k), firstVisit T A k
-  have hD : MeasurableSet D := .iUnion fun k ↦ .iUnion fun _ ↦
-    ((hT.iterate k) hA).diff (.iUnion fun j ↦ .iUnion fun _ ↦ (hT.iterate j) hA)
+  have hD : MeasurableSet D := .iUnion fun k ↦ .iUnion fun _ ↦ by
+    rw [firstVisit_eq_disjointed]
+    exact MeasurableSet.disjointed (fun k ↦ (hT.iterate k) hA) k
   refine ⟨D, hD, preimages_disjoint ?_, ?_⟩
   · intro x hx j hj hjn hy
     obtain ⟨k, ⟨hnk, hdk⟩, hk⟩ := mem_iUnion₂.mp hx
@@ -237,12 +233,9 @@ private theorem build_preimage_tower (hT : Measurable T) {A : Set Ω} (hA : Meas
       rwa [← heq, Nat.sub_sub_self (show j ≤ k by omega)] at hsub
     exact (Nat.le_of_dvd hj hd).not_gt hjn
   · intro x hx
-    let k := Nat.find hx
-    have hk : x ∈ firstVisit T A k := by
-      refine ⟨Nat.find_spec hx, ?_⟩
-      intro h
-      obtain ⟨j, hj, hjA⟩ := mem_iUnion₂.mp h
-      exact Nat.find_min hx (Finset.mem_range.mp hj) hjA
+    obtain ⟨k, hk⟩ := mem_iUnion.mp
+      ((iUnion_disjointed (f := fun k ↦ T^[k] ⁻¹' A)).superset (mem_iUnion.mpr hx))
+    rw [← firstVisit_eq_disjointed] at hk
     by_cases hkn : k < n
     · exact Or.inr (mem_iUnion₂.mpr ⟨k, Finset.mem_range.mpr hkn, hk.1⟩)
     · have hmod := Nat.mod_lt k hn
