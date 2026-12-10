@@ -11,7 +11,7 @@ up to multiplication by a unit of $A$. Consequently, if a primitive polynomial o
 ## Depends on
 
 - [Content of a polynomial over the field of fractions of a unique factorization domain](content-of-a-polynomial.md)
-- [Primitive polynomial over a unique factorization domain](primitive-polynomial.md)
+- [Primitive polynomial](primitive-polynomial.md)
 
 ## Proof depends on
 
