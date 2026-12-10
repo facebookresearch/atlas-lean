@@ -14,9 +14,9 @@ public import MathlibExt.NumberTheory.PrimeCounting.ResidueClassPsi
 /-!
 # Bombieri–Vinogradov theorem: definitions
 
-The residue-class error terms and the Bombieri–Vinogradov sum used by the statement of the
-Bombieri–Vinogradov theorem, moved unchanged from
-`WantedExt.NumberTheory.PrimeCounting.BombieriVinogradovWanted` so that its proof can import them.
+The residue-class error terms of Chebyshev's function and the Bombieri–Vinogradov sum used by the
+statement of the Bombieri–Vinogradov theorem, and that statement as a proposition,
+`BombieriVinogradovBound`.
 -/
 
 @[expose] public section
@@ -70,5 +70,17 @@ public noncomputable def bombieriVinogradovSum (x : ℕ) (A : ℝ) : ℝ :=
   ∑ q ∈ Finset.range (x + 1),
     if 0 < q ∧ (q : ℝ) ≤ Real.sqrt (x : ℝ) / (Real.log (x : ℝ)) ^ (A + 5)
     then bombieriVinogradovMaxUpToError x q else 0
+
+/-- **Bombieri–Vinogradov bound.** For every real number $A > 0$ there are a real number $C > 0$
+and a natural number $x_0$ such that every natural number $x \ge x_0$ satisfies
+$S(x, A) \le C x / (\log x)^A$, where $S(x, A)$ is the Bombieri–Vinogradov sum
+`bombieriVinogradovSum`.
+
+Source: S. Baier and L. Zhao, *Bombieri-Vinogradov Type Theorem for Sparse Sets
+of Moduli*, arXiv:math/0602116, display (1.1). -/
+def BombieriVinogradovBound : Prop :=
+  ∀ A : ℝ, 0 < A → ∃ (C : ℝ) (x₀ : ℕ), 0 < C ∧ ∀ x : ℕ, x₀ ≤ x →
+    bombieriVinogradovSum x A ≤
+      C * (x : ℝ) / (Real.log (x : ℝ)) ^ A
 
 end MetaMathlibExt.NumberTheory.PrimeCounting

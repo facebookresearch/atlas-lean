@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.NumberTheory.BVMaynard.Contracts
+public import MathlibExt.NumberTheory.SiegelWalfisz.Defs
+public import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradovDefs
 import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.KeyEstimate
 import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.ReductionCharacters
 import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.ReductionDyadic
@@ -34,7 +35,7 @@ Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, C
 namespace MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov
 
 open ArithmeticFunction Finset Filter MetaMathlibExt.NumberTheory.PrimeCounting
-open MathlibExt.NumberTheory.BVMaynard
+open MathlibExt.NumberTheory.SiegelWalfisz
 
 private theorem unbotD_max_image_le {ι : Type*} {_ : DecidableEq ℝ} (s : Finset ι) (f : ι → ℝ)
     {B : ℝ}
