@@ -20,7 +20,7 @@ Passing from $F_2$ to its abelianization $F_2^{\mathrm{ab}} \cong \mathbb{Z}^2$ 
 ## Proof depends on
 
 - [Conjugacy invariance and abelian additivity of homogeneous quasimorphisms](conjugacy-invariance-and-commutator-bounds.md)
-- [Abelian groups admit left-invariant means](../../../geometric-group-theory/amenable-groups/abelian-groups-admit-invariant-means.md)
+- [Abelian groups admit left-invariant means](../../../../Geometry/geometric-group-theory/amenable-groups/abelian-groups-admit-invariant-means.md)
 - [Vanishing of bounded cohomology for amenable groups](../foundations/vanishing-of-bounded-cohomology-for-amenable-groups.md)
 - [Exact sequence relating quasimorphisms and second bounded cohomology](quasimorphisms-and-exact-bounded-cohomology-sequence.md)
 

@@ -14,7 +14,7 @@ The case of deficiency one, $|R| = |A| - 1$, is left open in the source; there, 
 ## Depends on
 
 - [Group](../../group-basics/group.md)
-- [Metabelian groups](../../geometric-group-theory/permutation-stability/metabelian.md)
+- [Metabelian groups](../../../Geometry/geometric-group-theory/permutation-stability/metabelian.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Solution set of a system of equations](../equationally-noetherian-groups/solutions-2.md)
 - [Varieties of groups](../axiomatizable-classes-of-groups/is-variety.md)
