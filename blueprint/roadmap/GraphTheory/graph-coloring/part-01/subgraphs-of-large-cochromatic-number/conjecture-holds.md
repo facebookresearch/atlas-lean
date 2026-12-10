@@ -1,4 +1,4 @@
-# Alon–Krivelevich–Sudakov theorem on subgraphs of large cochromatic number
+# Erdős Problem 760 on subgraphs of large cochromatic number, as a statement
 
 There is a real
 number $c > 0$ such that for every simple graph $G$ on a finite vertex set with chromatic number
@@ -7,8 +7,9 @@ the cochromatic number of $H$ is at least $k$. Moreover, there is a real number 
 same property for the bound $k \ge c\sqrt{m / \log m}$.
 
 Here $\log$ is the natural logarithm, with the conventions $\log 0 = 0$ and $x / 0 = 0$, so both
-bounds are $0$ when $m \le 1$. This answers Erdős Problem 760 affirmatively.
+bounds are $0$ when $m \le 1$.
 
 ## Sources
 
+- T. F. Bloom, Erdős Problems, Problem #760, https://www.erdosproblems.com/760.
 - plby/lean-proofs (following Alon, Krivelevich and Sudakov, Subgraphs with a large cochromatic number, 1997), https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/v4.29.1/ErdosProblems/Erdos760.lean#L1306.

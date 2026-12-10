@@ -1,13 +1,17 @@
 # Erdős problem 958: distance multiplicities $n-1, \dots, 1$
 
-For a finite set $A \subseteq \mathbb{R}^2$, let $D(A)$ be the set of distances $\lvert p - q \rvert$ between distinct points $p, q \in A$, and for $d \in \mathbb{R}$ let the multiplicity $m_A(d)$ be the number of unordered pairs $\{p, q\}$ of distinct points of $A$ with $\lvert p - q \rvert = d$.
-
-Conjecture (one direction of Erdős problem 958, for all large sets): there is $N$ such that every finite set $A \subseteq \mathbb{R}^2$ with $n = |A| \ge N$, for which
-
-$$|D(A)| = n - 1 \quad\text{and}\quad \{m_A(d) : d \in D(A)\} = \{1, 2, \dots, n - 1\},$$
-
-either consists of equally spaced points $a, a + v, \dots, a + (n-1)v$ on a line ($v \ne 0$), or consists of equally spaced points $c + r(\cos(\theta + i\alpha), \sin(\theta + i\alpha))$, $0 \le i < n$, along an arc of a circle ($r > 0$, $\alpha \ne 0$). It is false; the refutation is [Erdős problem 958: multiplicities $n-1, \dots, 1$ do not force equal spacing](staircase-multiplicities-force-equally-s-2.md).
+Erdős Problem 958 (the direction
+Erdős expected to fail), for all large $n$: every set of $n$ points of the plane that determines
+exactly $n - 1$ distances, with multiplicities $n - 1, \dots, 1$ (counting unordered pairs),
+consists of equally spaced points $a, a + v, \dots, a + (n - 1) v$ ($v \ne 0$) on a line, or of the
+points at the angles $\theta + i \alpha$ ($0 \le i < n$, $\alpha \ne 0$) on a circle of positive
+radius. Bloom's statement asks whether this holds "if and only if" and counts ordered pairs; here
+multiplicities count unordered pairs, as in Clemen, Dumitrescu and Liu (§1, first display,
+$1 \le i < j \le n$). The restriction to this direction and the explicit forms of the equally spaced
+sets are derived here; the sources say "equidistant points on a line or on a circle". Clemen,
+Dumitrescu and Liu answer the question negatively (abstract, result (4)).
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #958, https://www.erdosproblems.com/958
+- T. F. Bloom, Erdős Problems, Problem #958, https://www.erdosproblems.com/958 (the problem record).
+- F. C. Clemen, A. Dumitrescu and D. Liu, *On multiplicities of interpoint distances*, Acta Mathematica Hungarica 177 (2025), no. 1, 231–245, https://doi.org/10.1007/s10474-025-01562-y, §1, first display, and Question (4); arXiv:2505.04283v5 (3 February 2026).

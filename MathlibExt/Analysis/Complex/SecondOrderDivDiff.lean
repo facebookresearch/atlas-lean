@@ -30,7 +30,7 @@ the power series of `f` at `a` (`HasFPowerSeriesAt.has_fpower_series_iterate_dsl
 ComplexVariables target 11
 (`v1/Atlas/ComplexVariables/code/TaylorComplex.lean` at commit
 `6191bf1ba03d204784385ef5be2472be88035b93`). The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+license/provenance remain in `v1/` (the original license text is `LICENSE-v1`).
 
 ## Proof
 

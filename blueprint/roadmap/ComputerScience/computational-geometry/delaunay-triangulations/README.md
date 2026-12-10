@@ -3,6 +3,13 @@
 Triangulations of planar point sets with empty circumcircles: edge flips, angle optimality, duality with the Voronoi diagram, lifting and randomized incremental construction.
 
 - [Number of triangles and edges of a triangulation](number-of-triangles-and-edges-of-a-triangulation.md)
+- [In Circumcircle Interior](in-circumcircle-interior.md)
+- [Cocircular](cocircular.md)
+- [Filled Triangle](filled-triangle.md)
+- [Is Triangle Edge](is-triangle-edge.md)
+- [Is Triangulation](is-triangulation.md)
+- [Is Delaunay](is-delaunay.md)
+- [A finite planar point set in general position has a Delaunay triangulation](exists-delaunay-triangulation.md)
 - [Delaunay triangulation](delaunay-triangulation.md)
 - [The in-circle criterion for illegal edges](the-in-circle-criterion-for-illegal-edges.md)
 - [Delaunay's theorem on locally Delaunay triangulations](delaunay-s-theorem-on-locally-delaunay-triangulations.md)
@@ -21,3 +28,5 @@ Triangulations of planar point sets with empty circumcircles: edge flips, angle 
 - [Existence of constrained Delaunay triangulations](existence-of-constrained-delaunay-triangulations.md)
 - [Alpha complex](alpha-complex.md)
 - [The union of disks deformation retracts to the alpha shape](the-union-of-disks-deformation-retracts-to-the-alpha-shape.md)
+- [Least Vertex Angle](least-vertex-angle.md)
+- [Diagonal Min Angle](diagonal-min-angle.md)

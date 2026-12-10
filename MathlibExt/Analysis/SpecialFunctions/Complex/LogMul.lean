@@ -45,7 +45,7 @@ Rubric-guided revision of v1 ComplexVariables target 4 (`Complex.log_mul_eq_add_
 and when `z₁ > 0`, and replaced the slit-plane hypotheses by `z ≠ 0`. The source's statement now
 has its own hypotheses, and the `z ≠ 0` version is kept as the general form it follows from. The
 archived formalization and its original license/provenance remain in `v1/` (the original license
-text is `v1/LICENSE`).
+text is `LICENSE-v1`).
 -/
 
 set_option autoImplicit false

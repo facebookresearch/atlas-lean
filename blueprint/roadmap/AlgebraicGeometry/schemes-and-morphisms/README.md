@@ -4,6 +4,7 @@ The scheme-theoretic foundations of algebraic geometry: points, immersions, smoo
 
 - [Closed and open immersions](closed-and-open-immersions/README.md)
 - [Descent of properties of morphisms](descent-of-properties-of-morphisms/README.md)
+- [Etale morphisms](etale-morphisms/README.md)
 - [Flat morphisms and their rank](flat-morphisms-and-their-rank/README.md)
 - [Geometric properties of schemes over a field](geometric-properties-of-schemes-over-a-field/README.md)
 - [Group schemes](group-schemes/README.md)
@@ -23,6 +24,7 @@ The scheme-theoretic foundations of algebraic geometry: points, immersions, smoo
 - [Smooth group schemes](smooth-group-schemes/README.md)
 - [Smooth morphisms](smooth-morphisms/README.md)
 - [Split tori](split-tori/README.md)
+- [Tangent spaces of schemes](tangent-spaces-of-schemes/README.md)
 - [Varieties over a field](varieties-over-a-field/README.md)
 - [Branch locus of a composite](morphism-restrict-comp.md)
 - [Zariski's main theorem](zariski-s-main-theorem/README.md)

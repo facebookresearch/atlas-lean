@@ -58,16 +58,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.Digits.ReverseDivisorWanted
 
-/-- **Reverse divisors have quotient $4$ or $9$.** If $n$ is a reverse divisor, then the decimal
-reversal of $n$ equals $4n$ or $9n$.
-
-Source: Mohamed Ayad and Rachid Bouchenna, "Which
-Integer Divides the Reverse of Any of Its Multiples?",
-Theorem 1 (quoted from the literature). -/
-theorem_wanted reverseDigits_eq_four_or_nine_mul (n : ℕ)
-    (h : IsReverseDivisor n) :
-    Nat.reverseDigits 10 n = 4 * n ∨ Nat.reverseDigits 10 n = 9 * n
-
 -- The two basic reverse-divisor formulas are proved in
 -- `MathlibExt.NumberTheory.Digits.BasicReverseDivisors`, which this module publicly imports.
 

@@ -12,7 +12,7 @@ Model checking a [PCTL](pctl.md) formula $\phi$ on a finite [Markov decision pro
 
 - [PCTL model checking reduces to reachability](pctl-model-checking-reduces-to-reachability.md)
 - [Linear programs for extremal reachability probabilities](linear-programs-for-extremal-reachability-probabilities.md)
-- [Linear programs are solvable in polynomial time](../../../Geometry/convex-geometry/polynomial-time-linear-programming/linear-programs-are-solvable-in-polynomial-time.md)
+- [Linear programs are solvable in polynomial time](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/linear-programs-are-solvable-in-polynomial-time.md)
 
 ## Sources
 

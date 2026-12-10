@@ -12,13 +12,13 @@ With the [bond thresholds and operator norm](labelled-independent-bond-law.md), 
 
 ## Proof depends on
 
-- [Critical operator norms and the coupled nonuniqueness interval](operator-threshold-and-simultaneous-nonuniqueness.md)
+- [Critical two-point boundedness and a coupled nonuniqueness interval, as a statement](operator-threshold-and-simultaneous-nonuniqueness.md)
 
 Also use the equivalence from nonamenability to positive vertex expansion for the chosen generating set and the infinite-cluster number trichotomy in the transitive Bernoulli law.
 
 ## Expansion
 
-Show the Cayley graph has the requisite connectivity, degree and expansion properties for every prescribed $S$. Separate the stronger from-below norm identity from the [separate Cayley corollary](cayley-operator-boundedness-and-gap.md) that asserts boundedness but not the from-below identity. Use the trichotomy to extend the fixed-parameter nonuniqueness claim to the whole open interval, without changing the separate coupled-interval claim.
+Show the Cayley graph has the requisite connectivity, degree and expansion properties for every prescribed $S$. Separate the stronger from-below norm identity from [critical two-point operator boundedness](cayley-critical-two-point-boundedness.md) and the [threshold gap and nonuniqueness conclusions](cayley-nonuniqueness-gap-for-prescribed-generators.md), which do not include that identity. Use the trichotomy to extend the fixed-parameter nonuniqueness claim to the whole open interval, without changing the separate coupled-interval claim.
 
 ## Sources
 

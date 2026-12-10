@@ -5,6 +5,7 @@ Comparison and distribution sorting algorithms (including their expected-cost an
 - [Sorting networks](sorting-networks/README.md)
 - [Binary search](binary-search/README.md)
 - [Counting sort](counting-sort/README.md)
+- [CPython list sort](cpython-list-sort/README.md)
 - [Harmonic and logarithmic expected quicksort comparison bounds](harmonic-and-logarithmic-expected-quicksort-comp/README.md)
 - [Heapsort](heapsort/README.md)
 - [Insertion sort](insertion-sort/README.md)

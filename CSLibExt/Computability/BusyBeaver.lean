@@ -207,10 +207,7 @@ theorem abs_head_le {n : ℕ} (M : Machine n) (t : ℕ) :
     by_cases hs : (run M t).state = none
     · rw [step_of_state_none M hs]
       exact ih.trans (by exact_mod_cast Nat.le_succ t)
-    · obtain ⟨q, hq⟩ : ∃ q, (run M t).state = some q := by
-        cases h : (run M t).state with
-        | none => exact absurd h hs
-        | some q => exact ⟨q, rfl⟩
+    · obtain ⟨q, hq⟩ := Option.ne_none_iff_exists'.mp hs
       rw [step_head_of_some M hq]
       have hshift : |(M q ((run M t).tape (run M t).head)).2.1.shift| = 1 := by
         cases (M q ((run M t).tape (run M t).head)).2.1 <;> rfl
@@ -242,10 +239,7 @@ theorem tape_eq_zero_of_abs_gt {n : ℕ} (M : Machine n) (t : ℕ)
         push_cast at h2 ⊢
         linarith
       exact_mod_cast h1
-    · obtain ⟨q, hq⟩ : ∃ q, (run M t).state = some q := by
-        cases h : (run M t).state with
-        | none => exact absurd h hs
-        | some q => exact ⟨q, rfl⟩
+    · obtain ⟨q, hq⟩ := Option.ne_none_iff_exists'.mp hs
       rw [step_tape_of_some M hq]
       have hhead : |(run M t).head| ≤ t := abs_head_le M t
       have hne : i ≠ (run M t).head := by
@@ -321,10 +315,7 @@ theorem onesAt_succ_le {n : ℕ} (M : Machine n) (t : ℕ) :
     show onesAt M (t + 1) ≤ onesAt M t + 1
     rw [onesAt, onesAt, hfilter]
     exact Nat.le_succ _
-  · obtain ⟨q, hq⟩ : ∃ q, (run M t).state = some q := by
-      cases h : (run M t).state with
-      | none => exact absurd h hs
-      | some q => exact ⟨q, rfl⟩
+  · obtain ⟨q, hq⟩ := Option.ne_none_iff_exists'.mp hs
     set p := (run M t).head with hp
     have htape : (run M (t + 1)).tape =
         Function.update (run M t).tape p
@@ -544,48 +535,26 @@ theorem state_eq_none_of_map_eq_none {n : ℕ} {o : Option (Fin n)}
   | none => rfl
   | some q => simp at h
 
+/-- **Embedding preserves halting within $t$ steps.** For $n \ge 1$, an $n$-state machine
+$M$ and $t \in \mathbb{N}$, the embedding of $M$ into $n + 1$ states halts within $t$ steps
+if and only if $M$ halts within $t$ steps. -/
+private theorem haltsWithin_embed {n : ℕ} (hn : 0 < n) (M : Machine n) (t : ℕ) :
+    HaltsWithin (embedMachine M) t ↔ HaltsWithin M t := by
+  rw [HaltsWithin, HaltsWithin, ← embedConfig_run hn M t, embedConfig_state,
+    Option.map_eq_none_iff]
+
 theorem halts_embed {n : ℕ} (hn : 0 < n) (M : Machine n) :
-    Halts (embedMachine M) ↔ Halts M := by
-  constructor
-  · rintro ⟨t, ht⟩
-    refine ⟨t, ?_⟩
-    have ht' : (run (embedMachine M) t).state = none := ht
-    rw [← embedConfig_run hn M t] at ht'
-    have : (run M t).state = none := by
-      have h := ht'
-      rw [embedConfig_state] at h
-      exact state_eq_none_of_map_eq_none h
-    exact this
-  · rintro ⟨t, ht⟩
-    refine ⟨t, ?_⟩
-    show (run (embedMachine M) t).state = none
-    rw [← embedConfig_run hn M t]
-    rw [embedConfig_state]
-    have ht' : (run M t).state = none := ht
-    rw [ht']
-    rfl
+    Halts (embedMachine M) ↔ Halts M :=
+  exists_congr (haltsWithin_embed hn M)
 
 theorem haltTime_embed {n : ℕ} (hn : 0 < n) (M : Machine n) (h : Halts M) :
     haltTime (embedMachine M) ((halts_embed hn M).mpr h) = haltTime M h := by
-  have hto : ∀ t, HaltsWithin (embedMachine M) t ↔ HaltsWithin M t := by
-    intro t
-    constructor
-    · intro ht
-      have ht' : (run (embedMachine M) t).state = none := ht
-      rw [← embedConfig_run hn M t] at ht'
-      rw [embedConfig_state] at ht'
-      exact state_eq_none_of_map_eq_none ht'
-    · intro ht
-      have ht' : (run M t).state = none := ht
-      show (run (embedMachine M) t).state = none
-      rw [← embedConfig_run hn M t, embedConfig_state, ht']
-      rfl
   apply Nat.le_antisymm
   · exact haltTime_le (embedMachine M) ((halts_embed hn M).mpr h)
-      ((hto _).mpr (haltsWithin_haltTime M h))
+      ((haltsWithin_embed hn M _).mpr (haltsWithin_haltTime M h))
   · have hspec := haltsWithin_haltTime (embedMachine M)
       ((halts_embed hn M).mpr h)
-    exact haltTime_le M h ((hto _).mp hspec)
+    exact haltTime_le M h ((haltsWithin_embed hn M _).mp hspec)
 
 theorem busyBeaverSteps_zero : busyBeaverSteps 0 = 0 := by
   apply Nat.eq_zero_of_le_zero

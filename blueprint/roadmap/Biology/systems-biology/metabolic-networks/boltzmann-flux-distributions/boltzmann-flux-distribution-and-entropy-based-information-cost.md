@@ -26,21 +26,17 @@ The **information cost** of mean growth rate $\bar\lambda(\beta)$ is $I(\beta)=S
 
 Here $\log$ is the logarithm to base $2$, so $S$ and $I$ are measured in bits, the unit in which the source reports $I$.
 
-## Depends on
-
-- [Feasible fluxes of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 *Prerequisite.* $P$ is the set of [feasible fluxes of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md) with right-hand side $b=0$.
 
-*Origin and scope.* The source cites earlier work by A. De Martino and coauthors (2016) for both the Boltzmann formalism and the information cost $I(\beta)$ in Eq. (10). It applies that formalism to flux balance analysis and experimental growth measurements, including the minimal-information observation in Fig. 3g. The source calls $P_\beta$ the maximum entropy distribution with the given mean growth rate, citing that earlier work; this page states no maximization property. The interpretation of $I(\beta)$ as a lower bound on the information demand of a regulatory system that realizes $P_\beta$ is the source's model interpretation, not a theorem stated here.
+*Origin.* The source cites earlier work by A. De Martino and coauthors (2016) for both the Boltzmann formalism and the information cost in Eq. (10).
 
-*Limits.* At $\beta=0$ the density is uniform on $P$. The source also describes the limit $\beta\to\infty$, in which, for its network with a single growth-maximizing flux vector $v_{\max}$, the distribution collapses to a point mass at $v_{\max}$; that limit is not part of this page.
+*At zero inverse temperature.* The density is uniform on the feasible polytope.
+
+Statement prerequisites:
+
+- [Feasible fluxes of flux balance analysis](../../stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md)
 
 ## Sources
 

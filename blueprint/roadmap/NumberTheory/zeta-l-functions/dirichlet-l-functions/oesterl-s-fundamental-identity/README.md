@@ -81,3 +81,51 @@
 ## Comparing Oesterlé's products over `P_U(d)` and `P(d)`
 
 - [Comparing Oesterlé's products over `P_U(d)` and `P(d)`](prod-norm-euler-factor-div-le.md)
+
+## A split prime is at least `(d/4)^{1/h}`
+
+- [A split prime is at least `(|D|/4)^{1/h}`](nat-abs-div-four-rpow-inv-gauss-class-nu.md)
+
+## The largest prime divisor of `d` is at least Oesterlé's `U`
+
+- [The largest prime divisor of `d` is at least `U`](oesterle-u-le-sup-prime-factors.md)
+
+## Goldfeld's condition (C3) for a product of two completed `L`-functions
+
+- [Rapid decay in strips is preserved by products](mul.md)
+- [Goldfeld's condition (C3) for a product of two completed `L`-functions](goldfeld-condition-c3-of-mul.md)
+- [Goldfeld's condition (C3) for `Λ(f, s) Λ(g, s)`](goldfeld-condition-c3-completed-lfunctio.md)
+
+## At most one split prime below Oesterlé's `U`
+
+- [At most one split prime below `U`](eq-of-kronecker-sym-eq-one-of-le-oesterl.md)
+
+## The Dirichlet coefficients of an Oesterlé Euler product at prime powers
+
+- [The Dirichlet coefficients of an Oesterlé Euler product at prime powers](l-series-coeff-prime-pow-eq.md)
+
+## The non-smooth part of an Oesterlé Euler product
+
+- [The non-smooth part of an Oesterlé Euler product](l-series-sub-partial-euler-eq-l-series-n.md)
+
+## Goldfeld's condition (C1) for the series of a weight-two newform
+
+- [Sq Coeff](sq-coeff.md)
+- [Sq Weight](sq-weight.md)
+- [Coefficientwise bound for `L(f, s) L(f ⊗ λ, s)`](norm-coeff-le-zeta-two-mul-sub-one-sq.md)
+- [Twisted Factor Coeff](twisted-factor-coeff.md)
+- [Dedekind Zeta Quotient Coeff](dedekind-zeta-quotient-coeff.md)
+- [Coefficientwise bound for `L(f ⊗ χ, s) / L(f ⊗ λ, s)`](norm-coeff-le-dedekind-zeta-div-zeta-sq.md)
+
+## Uniform estimates for the closing constants of Oesterlé's proof
+
+- [Uniform estimates for the closing constants of Oesterlé's proof](exists-closing-error-terms-le.md)
+
+## The archimedean factors of Goldfeld's condition (C3) for a newform and its twist
+
+- [The archimedean factors of Goldfeld's condition (C3) for a newform and its twist](goldfeld-gamma-factor-eq.md)
+
+## The Euler product of a twisted factor series
+
+- [The Euler product of a twisted factor series](twisted-factor-coeff-euler-product.md)
+- [The Euler product of a twisted factor series, from bounds at primes](twisted-factor-coeff-euler-product-of-pr.md)

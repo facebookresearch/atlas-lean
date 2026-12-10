@@ -11,3 +11,4 @@
 - [Folding with a random relaxed R1CS pair hides the witness](ivc-blinding-by-folding.md)
 - [HyperNova: IVC for high-degree constraint systems](hypernova-ivc.md)
 - [NIVC from multi-folding with one running instance per function](supernova-nivc.md)
+- [Formal Verification of Zero-Knowledge Arithmetic Circuits](zk-circuit-soundness/README.md)

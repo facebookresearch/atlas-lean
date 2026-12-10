@@ -16,43 +16,7 @@ The figure itself was read from the PDF, not reconstructed from search snippets.
 The typing development (`Basic`, `Communication`, `Progress`) is a project-authored,
 restricted and sort-erased model of that binary-session discipline. It is **not a
 formalization of the entire paper**, nor is equivalence between its typing derivations
-and `HasType` proved. The type-level `Branching` module is described in the last
-section.
-
-## Lean development provenance
-
-An earlier revision of `CSLibExt/Languages/SessionTypes/Basic.lean`, development
-revision `a578d21dd840e286f88b1799fee9403c902b6f24`, is preserved verbatim in the
-[source snapshot][lean-source], with its origin and exact bytes recorded in the
-[provenance manifest][lean-manifest]. It is an earlier version of this same
-project-authored module, not an unrelated external formalization. The current
-module carries forward the following Lean declarations from that version.
-
-The line numbers below refer to the 164-line snapshot. "Unchanged" means the
-statement and implementation/proof, not the surrounding explanatory comments.
-"Added" means absent from this snapshot, not a claim of independent novelty.
-
-| Snapshot declaration and lines | Current declaration | Relationship |
-| --- | --- | --- |
-| `SessionType`, 30–34 | `SessionType` | Reused unchanged, including `end`/`send`/`recv`. |
-| `SessionType.dual`, 37–40; `dual_dual`, 43–45 | Same declarations | Reused unchanged. |
-| `SessionType.length`, 48–51; `length_dual`, 54–56 | Same declarations | Reused unchanged. |
-| `Context`, 59; `advance`, 62–63 | Same declarations | Reused unchanged. |
-| `dualContext`, 66; `dualContext_advance`, 69–73 | Same declarations | Reused unchanged. |
-| `NameScoped`, 76–78; `NameScoped.lift`, 81–87; `NameScoped.subst`, 90–103 | Imported π `Name.ClosedAt` and transport | Removed locally; canonical scoping replaces the same scoped-name concept. The provenance manifest records the π adaptations. |
-| `HasType`, 108; `HasType.nil`, 109 | Same judgment shape and `nil` rule | Reused unchanged; the `out` adaptation is recorded below. |
-| `HasType.out`, 110–112 | `HasType.out` | Adapted: `NameScoped n b` becomes canonical `b.ClosedAt n`; channel advancement is unchanged. |
-| `HasType.inp`, 113–115 | `HasType.inp` | Reused unchanged. |
-| `HasType.substProc`, 119–137 | `HasType.substProc` | Adapted scoping hypothesis and imported name-transport API; proof text unchanged. |
-| `HasType.subst`, 140–143 | `HasType.subst` | Adapted `NameScoped 0 b` hypothesis to `b.ClosedAt 0`; proof unchanged. |
-| `HasType.finite_support`, 147–162 | `HasType.finite_support` | Reused unchanged. |
-| No declaration in the snapshot | `HasType.closedAt` | Added later: typed threads satisfy canonical π process scoping. |
-
-The import at snapshot line 11 changes from π `Basic` to π `Scoping`. This
-accounts for the canonical scope predicates and transport used by the adapted
-rules; it does not change their finite/passive-name restrictions. The separate
-`Communication` and `Progress` modules are not contained in this `Basic`
-snapshot, so the table does not attribute their declarations to it.
+and `HasType` proved.
 
 ## Protocol constructors and duality
 
@@ -65,8 +29,8 @@ The manuscript's co-type swaps sending and receiving while fixing `1`.
 
 The source also includes selection/branching, recursive types and separate
 channel-passing types. `SessionType` represents none of them. The finite labelled
-choices of Definition 5.1 are represented separately in `Branching.lean` (see the
-last section); recursion and channel passing are represented in neither module.
+choices of Definition 5.1 are represented separately in `Branching.lean`;
+recursion and channel passing are represented in neither module.
 In particular, `end` is not the source's `⊥`, which records a channel already
 composed with its peer and has no co-type. There is no session subtyping relation
 in this development.
@@ -78,7 +42,7 @@ a finite partial sorting `Γ` for shared names/data variables, and a finite
 partial channel typing `Δ`. Our judgment is `HasType n Γ p`. Our `Γ` is the
 **linear channel bookkeeping**, not the source's sorting with the same letter.
 `n` records only the number of in-scope input variables. Scope checking is not
-payload sort checking. All three constructors have the following correspondence:
+payload sort checking.
 
 - **`HasType.nil` and Figure 1 `[Inact]`:** the source types inaction when
   the range of `Δ` contains only `1` and `⊥`. Here every entry of the total
@@ -148,7 +112,7 @@ cyclic-wait consumer shows why local duality alone is insufficient, including
 absence of every π reduction via the shared unguarded-output invariant.
 `finite_completion` constructs a finite path for isolated finite sessions;
 it says neither that arbitrary π processes normalize nor that recursive
-sessions terminate. All source rules omitted above remain outside this result.
+sessions terminate.
 
 ## Labelled branching types (`Branching.lean`)
 
@@ -201,5 +165,3 @@ No LTS, subject reduction, session fidelity, asynchrony, subtyping or
 process typing is formalized here.
 
 [hvk-manuscript]: https://filipendule.github.io/mgs/honda.vasconcelos.kubo.pdf
-[lean-source]: ../../../docs/provenance/pi-scoping/finite-session-basic.lean.txt
-[lean-manifest]: ../../../docs/provenance/pi-scoping/manifest.json

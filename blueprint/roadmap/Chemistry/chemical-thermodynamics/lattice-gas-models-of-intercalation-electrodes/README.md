@@ -7,3 +7,4 @@ Ideal and regular-solution lattice models of ion intercalation: open-circuit vol
 - [Differential capacitance of an ideal lattice-gas electrode](differential-capacitance-of-a-lattice-gas-electrode.md)
 - [Critical interaction for convexity of the regular solution](critical-interaction-for-phase-separation.md)
 - [Spinodal of the regular solution](spinodal-of-the-regular-solution.md)
+- [Regular solution of a homogeneous intercalation host](regular-solution-of-a-homogeneous-intercalation/README.md)

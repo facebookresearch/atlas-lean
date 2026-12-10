@@ -25,17 +25,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.ChainsSerialBatchingCompletionTimeWanted
+public import CSLibExt.Complexity.NPComplete.ChainsUnitSerialBatchingWeightedCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitSerialBatchingWeightedCompletion
-
-open ChainsSerialBatchingCompletionTime (ChainsSerialBatchingCompletionTimeInstance Job Prec
-  completionTime)
 
 /-!
 # SERIAL BATCHING WITH CHAINS AND UNIT PROCESSING TIMES TO MINIMIZE TOTAL WEIGHTED COMPLETION
@@ -53,7 +47,7 @@ after another, and every job of a batch completes when the last job of its batch
 This is `1|chains; pⱼ = 1; s-batch|∑ wⱼCⱼ` (Albers and Brucker 1993), the single machine
 s-batching problem in Brucker's formulation with chain precedence, unit processing times and
 weights. The s-batching model, its precedence relation and its completion times are those of
-`WantedExt.Complexity.NPComplete.ChainsSerialBatchingCompletionTimeWanted`
+`CSLibExt.Complexity.NPComplete.ChainsSerialBatchingCompletionTimeDefs`
 (`1|chains; s-batch|∑ Cᵢ`), whose instance type, jobs, precedence relation `Prec`,
 well-formedness condition (listed pairs naming jobs and forming a strict partial order that
 consists of chains) and completion time `completionTime` (of a schedule given by a batch index
@@ -73,40 +67,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: an instance of `1|chains; s-batch|∑ Cᵢ` (the processing times, the pairs
-`(i, j)` with `i → j`, the set-up time `s` and the bound `K`) and the weights
-`w₀, …, wₙ₋₁`. -/
-abbrev ChainsUnitSerialBatchingWeightedCompletionInstance :=
-  ChainsSerialBatchingCompletionTimeInstance × List ℕ
-
-/-- The weight `wⱼ` of job `j`. -/
-def weight (i : ChainsUnitSerialBatchingWeightedCompletionInstance) (j : Job i.1) : ℕ :=
-  i.2.getD j 0
-
-/-- Well-formedness of an instance: it is a well-formed instance of `1|chains; s-batch|∑ Cᵢ`
-(listed pairs naming jobs and forming a strict partial order that consists of chains), every
-processing time is `1`, and there is one weight per job. -/
-def WellFormed (i : ChainsUnitSerialBatchingWeightedCompletionInstance) : Prop :=
-  ChainsSerialBatchingCompletionTime.WellFormed i.1 ∧ (∀ p ∈ i.1.1, p = 1) ∧
-    i.2.length = i.1.1.length
-
-/-- Some batching compatible with the precedence constraints (`j → j'` implies that `j'` is not
-in an earlier batch than `j`) has total weighted completion time at most `K`. -/
-def ChainsUnitSerialBatchingWeightedCompletionFeasible
-    (i : ChainsUnitSerialBatchingWeightedCompletionInstance) : Prop :=
-  ∃ β : Job i.1 → ℕ, (∀ j j', Prec i.1 j j' → β j ≤ β j') ∧
-    ∑ j, weight i j * completionTime i.1 β j ≤ i.1.2.2.2
-
-open Classical in
-/-- SERIAL BATCHING WITH CHAINS AND UNIT PROCESSING TIMES TO MINIMIZE TOTAL WEIGHTED COMPLETION
-TIME as a decision problem over bitstrings. -/
-noncomputable def chainsUnitSerialBatchingWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ChainsUnitSerialBatchingWeightedCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ ChainsUnitSerialBatchingWeightedCompletionFeasible i)
-  | none => false
-
 /-- **SERIAL BATCHING WITH CHAINS AND UNIT PROCESSING TIMES TO MINIMIZE TOTAL WEIGHTED COMPLETION
 TIME belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time. -/
@@ -117,7 +77,10 @@ public theorem_wanted chainsUnitSerialBatchingWeightedCompletion_mem_NP :
 WEIGHTED COMPLETION TIME.** The reduction is polynomial-time and preserves the decision on every
 bit string.
 
-For the underlying NP-hardness result: Albers and Brucker (1993) (NP-hardness); Brucker (2004). -/
+For the underlying NP-hardness result: per Brucker and Knust, *Complexity results for scheduling
+problems*, class "Serial batching problems",
+$1|\mathrm{chains}; p_j = 1; \text{s-batch}|\sum w_j C_j$ is NP-hard in the strong sense, citing
+Albers and Brucker (1993). -/
 public theorem_wanted satDec_polyManyOneRed_chainsUnitSerialBatchingWeightedCompletion :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec chainsUnitSerialBatchingWeightedCompletionDec

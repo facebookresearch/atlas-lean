@@ -59,3 +59,22 @@
 - [Effective Exposure eq callable](effective-exposure-eq-callable.md)
 - [Estimate eq some iff](estimate-eq-some-iff.md)
 - [Estimate eq callable](estimate-eq-callable.md)
+
+## Expected abnormal-protein load under error-prone protein synthesis
+
+- [Expected amino acids spent on abnormal proteins](abnormal-load.md)
+
+## Neutral copy-number distribution under unequal recombination
+
+- [Trapezoidal recombination kernel](trapezoid.md)
+- [Neutral recursion of copy-number frequencies under unequal recombination](step.md)
+- [Discrete Gamma kernel of shape 2](stat-dist.md)
+
+## Open quasispecies systems
+
+- [Vector field of the open quasispecies system](open-quasispecies-field.md)
+
+## Two-parent model of selection stringency
+
+- [The coordinates under the product measure of the fitness effects](effect-law-coords.md)
+- [Law of the maximum fitness, and the best split at equal rates](max-fitness-law-and-stringency.md)

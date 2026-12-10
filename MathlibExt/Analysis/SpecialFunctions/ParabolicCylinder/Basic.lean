@@ -268,106 +268,60 @@ private lemma analyticAt_oddWeber (a z : ℂ) : AnalyticAt ℂ (oddWeber a) z :=
   exact ((analyticAt_gaussianFactor z).mul analyticAt_id).mul
     ((analyticAt_m a (3 / 2) (z ^ 2 / 2)).comp (f := fun w : ℂ => w ^ 2 / 2) (x := z) hg)
 
-private lemma deriv_evenWeber (a z : ℂ) : deriv (evenWeber a) z = evenFirst a z := by
-  have hp := (analyticAt_gaussianFactor z).differentiableAt.hasDerivAt
-  rw [deriv_gaussianFactor] at hp
-  have hm := (analyticAt_m a (1 / 2) (z ^ 2 / 2)).differentiableAt.hasDerivAt
+/-- Let `f w = exp(-w²/4) (p w · m(a,b,w²/2) + q w · m1(a,b,w²/2))` for every `w`, where `p`
+and `q` have derivatives `p'` and `q'` at `z`. Then `f'(z)` is `exp(-z²/4)` times
+`(p' - z p(z)/2) m + (q' - z q(z)/2 + z p(z)) m1 + z q(z) m2`, all at `(a, b, z²/2)`. -/
+private lemma deriv_gaussianFactor_mul_m_add_m1 (a b z : ℂ) {f p q : ℂ → ℂ} {p' q' : ℂ}
+    (hf : ∀ w, f w = gaussianFactor w * (p w * m a b (w ^ 2 / 2) + q w * m1 a b (w ^ 2 / 2)))
+    (hp : HasDerivAt p p' z) (hq : HasDerivAt q q' z) :
+    deriv f z = gaussianFactor z * ((p' - z / 2 * p z) * m a b (z ^ 2 / 2) +
+      (q' - z / 2 * q z + z * p z) * m1 a b (z ^ 2 / 2) + z * q z * m2 a b (z ^ 2 / 2)) := by
+  have hg := (analyticAt_gaussianFactor z).differentiableAt.hasDerivAt
+  rw [deriv_gaussianFactor] at hg
+  have hm := (analyticAt_m a b (z ^ 2 / 2)).differentiableAt.hasDerivAt
   rw [deriv_m] at hm
-  have hc := hm.comp z (((hasDerivAt_id z).pow 2).div_const 2)
-  have h := hp.mul hc
-  have hd := h.deriv
-  simp only [Function.comp_def, Pi.pow_apply, id_eq,
-    Nat.reduceSub, Nat.cast_ofNat, pow_one, mul_one] at hd
-  change deriv (fun w : ℂ => gaussianFactor w * m a (1 / 2) (w ^ 2 / 2)) z = _
-  calc
-    _ = _ := hd
-    _ = _ := by unfold evenFirst; ring
+  have hm1 := (analyticAt_m1 a b (z ^ 2 / 2)).differentiableAt.hasDerivAt
+  rw [deriv_m1] at hm1
+  have hw := (hasDerivAt_pow 2 z).div_const 2
+  have h := hg.mul ((hp.mul (hm.comp z hw)).add (hq.mul (hm1.comp z hw)))
+  rw [funext hf]
+  refine h.deriv.trans ?_
+  simp only [Pi.mul_apply, Pi.add_apply, Function.comp_apply]
+  ring
+
+private lemma deriv_evenWeber (a z : ℂ) : deriv (evenWeber a) z = evenFirst a z := by
+  rw [deriv_gaussianFactor_mul_m_add_m1 a (1 / 2) z (f := evenWeber a) (p := fun _ => 1)
+    (q := fun _ => 0) (fun w => by unfold evenWeber; ring)
+    (hasDerivAt_const z 1) (hasDerivAt_const z 0)]
+  ring
 
 private lemma deriv_evenFirst (a z : ℂ) : deriv (evenFirst a) z = evenSecond a z := by
-  have hp := (analyticAt_gaussianFactor z).differentiableAt.hasDerivAt
-  rw [deriv_gaussianFactor] at hp
-  have hm := (analyticAt_m a (1 / 2) (z ^ 2 / 2)).differentiableAt.hasDerivAt
-  rw [deriv_m] at hm
-  have hm1 := (analyticAt_m1 a (1 / 2) (z ^ 2 / 2)).differentiableAt.hasDerivAt
-  rw [deriv_m1] at hm1
-  have hw := ((hasDerivAt_id z).pow 2).div_const 2
-  have hc := hm.comp z hw
-  have hc1 := hm1.comp z hw
-  have h := hp.mul (((hasDerivAt_id z).mul hc1).sub (((hasDerivAt_id z).div_const 2).mul hc))
-  have hd := h.deriv
-  simp only [Function.comp_def, Pi.mul_apply, Pi.pow_apply, Pi.sub_apply, id_eq,
-    Nat.reduceSub, Nat.cast_ofNat, pow_one, mul_one] at hd
-  change deriv (fun w : ℂ => gaussianFactor w *
-    (w * m1 a (1 / 2) (w ^ 2 / 2) - w / 2 * m a (1 / 2) (w ^ 2 / 2))) z = _
-  calc
-    _ = _ := hd
-    _ = _ := by unfold evenSecond; ring
+  rw [deriv_gaussianFactor_mul_m_add_m1 a (1 / 2) z (f := evenFirst a) (p := fun w => -(w / 2))
+    (q := fun w => w) (fun w => by unfold evenFirst; ring)
+    ((hasDerivAt_id' z).div_const 2).neg (hasDerivAt_id' z)]
+  ring
 
 private lemma deriv_oddWeber (a z : ℂ) : deriv (oddWeber a) z = oddFirst a z := by
-  have hp := (analyticAt_gaussianFactor z).differentiableAt.hasDerivAt
-  rw [deriv_gaussianFactor] at hp
-  have hm := (analyticAt_m a (3 / 2) (z ^ 2 / 2)).differentiableAt.hasDerivAt
-  rw [deriv_m] at hm
-  have hc := hm.comp z (((hasDerivAt_id z).pow 2).div_const 2)
-  have h := (hp.mul (hasDerivAt_id z)).mul hc
-  have hd := h.deriv
-  simp only [Function.comp_def, Pi.mul_apply, Pi.pow_apply, id_eq,
-    Nat.reduceSub, Nat.cast_ofNat, pow_one, mul_one] at hd
-  change deriv (fun w : ℂ => gaussianFactor w * w * m a (3 / 2) (w ^ 2 / 2)) z = _
-  calc
-    _ = _ := hd
-    _ = _ := by unfold oddFirst; ring
+  rw [deriv_gaussianFactor_mul_m_add_m1 a (3 / 2) z (f := oddWeber a) (p := fun w => w)
+    (q := fun _ => 0) (fun w => by unfold oddWeber; ring)
+    (hasDerivAt_id' z) (hasDerivAt_const z 0)]
+  ring
 
 private lemma deriv_oddFirst (a z : ℂ) : deriv (oddFirst a) z = oddSecond a z := by
-  have hp := (analyticAt_gaussianFactor z).differentiableAt.hasDerivAt
-  rw [deriv_gaussianFactor] at hp
-  have hm := (analyticAt_m a (3 / 2) (z ^ 2 / 2)).differentiableAt.hasDerivAt
-  rw [deriv_m] at hm
-  have hm1 := (analyticAt_m1 a (3 / 2) (z ^ 2 / 2)).differentiableAt.hasDerivAt
-  rw [deriv_m1] at hm1
-  have hw := ((hasDerivAt_id z).pow 2).div_const 2
-  have hc := hm.comp z hw
-  have hc1 := hm1.comp z hw
-  have h := hp.mul ((((hasDerivAt_const z (1 : ℂ)).sub hw).mul hc).add
-    (((hasDerivAt_id z).pow 2).mul hc1))
-  have hd := h.deriv
-  simp only [Function.comp_def, Pi.mul_apply, Pi.pow_apply, Pi.sub_apply, Pi.add_apply, id_eq,
-    Nat.reduceSub, Nat.cast_ofNat, pow_one, mul_one] at hd
-  change deriv (fun w : ℂ => gaussianFactor w *
-    ((1 - w ^ 2 / 2) * m a (3 / 2) (w ^ 2 / 2) + w ^ 2 * m1 a (3 / 2) (w ^ 2 / 2))) z = _
-  calc
-    _ = _ := hd
-    _ = _ := by unfold oddSecond; ring
+  rw [deriv_gaussianFactor_mul_m_add_m1 a (3 / 2) z (f := oddFirst a)
+    (p := fun w => 1 - w ^ 2 / 2) (q := fun w => w ^ 2) (fun w => by unfold oddFirst; ring)
+    ((hasDerivAt_const z 1).sub ((hasDerivAt_pow 2 z).div_const 2)) (hasDerivAt_pow 2 z)]
+  ring
 
 private lemma evenSecond_eq (a z : ℂ) :
     evenSecond a z = (z ^ 2 / 4 + 2 * a - 1 / 2) * evenWeber a z := by
-  have hc : z ^ 2 * m2 a (1 / 2) (z ^ 2 / 2) +
-      (1 - z ^ 2) * m1 a (1 / 2) (z ^ 2 / 2) = 2 * a * m a (1 / 2) (z ^ 2 / 2) := by
-    calc
-      _ = 2 * (z ^ 2 / 2 * m2 a (1 / 2) (z ^ 2 / 2) +
-          (1 / 2 - z ^ 2 / 2) * m1 a (1 / 2) (z ^ 2 / 2) - a * m a (1 / 2) (z ^ 2 / 2)) +
-          2 * a * m a (1 / 2) (z ^ 2 / 2) := by ring
-      _ = _ := by rw [m_ode]; ring
-  change gaussianFactor z * _ = _ * (gaussianFactor z * m a (1 / 2) (z ^ 2 / 2))
-  calc
-    _ = gaussianFactor z * ((z ^ 2 / 4 - 1 / 2) * m a (1 / 2) (z ^ 2 / 2) +
-        (z ^ 2 * m2 a (1 / 2) (z ^ 2 / 2) + (1 - z ^ 2) * m1 a (1 / 2) (z ^ 2 / 2))) := by ring
-    _ = _ := by rw [hc]; ring
+  unfold evenSecond evenWeber
+  linear_combination 2 * gaussianFactor z * m_ode a (1 / 2) (z ^ 2 / 2)
 
 private lemma oddSecond_eq (a z : ℂ) :
     oddSecond a z = (z ^ 2 / 4 + 2 * a - 3 / 2) * oddWeber a z := by
-  have hc : z ^ 2 * m2 a (3 / 2) (z ^ 2 / 2) +
-      (3 - z ^ 2) * m1 a (3 / 2) (z ^ 2 / 2) = 2 * a * m a (3 / 2) (z ^ 2 / 2) := by
-    calc
-      _ = 2 * (z ^ 2 / 2 * m2 a (3 / 2) (z ^ 2 / 2) +
-          (3 / 2 - z ^ 2 / 2) * m1 a (3 / 2) (z ^ 2 / 2) - a * m a (3 / 2) (z ^ 2 / 2)) +
-          2 * a * m a (3 / 2) (z ^ 2 / 2) := by ring
-      _ = _ := by rw [m_ode]; ring
-  change gaussianFactor z * z * _ = _ * (gaussianFactor z * z * m a (3 / 2) (z ^ 2 / 2))
-  calc
-    _ = gaussianFactor z * z * ((z ^ 2 / 4 - 3 / 2) * m a (3 / 2) (z ^ 2 / 2) +
-        (z ^ 2 * m2 a (3 / 2) (z ^ 2 / 2) + (3 - z ^ 2) * m1 a (3 / 2) (z ^ 2 / 2))) := by ring
-    _ = _ := by rw [hc]; ring
+  unfold oddSecond oddWeber
+  linear_combination 2 * gaussianFactor z * z * m_ode a (3 / 2) (z ^ 2 / 2)
 
 private lemma deriv_deriv_evenWeber (a z : ℂ) :
     deriv (deriv (evenWeber a)) z = (z ^ 2 / 4 + 2 * a - 1 / 2) * evenWeber a z := by
@@ -416,21 +370,28 @@ throughout ℂ. -/
 theorem differentiable_parabolicCylinderU (a : ℂ) : Differentiable ℂ (parabolicCylinderU a) :=
   fun z => (analyticAt_parabolicCylinderU a z).differentiableAt
 
+/-- If `f` and `g` have derivatives `f'` and `g'` at `z`, then the combination
+`w ↦ 2^(-a/2-1/4) (√π/Γ(a/2+3/4) f(w) - √(2π)/Γ(a/2+1/4) g(w))`, which is the form of `U(a,·)`
+in `parabolicCylinderU_eq_fun`, has as derivative at `z` the same combination of `f'` and `g'`. -/
+private lemma deriv_parabolicCylinderU_comb (a z : ℂ) {f g : ℂ → ℂ} {f' g' : ℂ}
+    (hf : HasDerivAt f f' z) (hg : HasDerivAt g g' z) :
+    deriv (fun w : ℂ => (2 : ℂ) ^ (-a / 2 - 1 / 4) *
+      (((Real.sqrt Real.pi : ℂ) / Gamma (a / 2 + 3 / 4)) * f w -
+        ((Real.sqrt (2 * Real.pi) : ℂ) / Gamma (a / 2 + 1 / 4)) * g w)) z =
+      (2 : ℂ) ^ (-a / 2 - 1 / 4) * (((Real.sqrt Real.pi : ℂ) / Gamma (a / 2 + 3 / 4)) * f' -
+        ((Real.sqrt (2 * Real.pi) : ℂ) / Gamma (a / 2 + 1 / 4)) * g') :=
+  (((hf.const_mul _).sub (hg.const_mul _)).const_mul _).deriv
+
 private lemma deriv_parabolicCylinderU_eq (a z : ℂ) :
     deriv (parabolicCylinderU a) z = (2 : ℂ) ^ (-a / 2 - 1 / 4) *
       (((Real.sqrt Real.pi : ℂ) / Gamma (a / 2 + 3 / 4)) *
           deriv (evenWeber (a / 2 + 1 / 4)) z -
         ((Real.sqrt (2 * Real.pi) : ℂ) / Gamma (a / 2 + 1 / 4)) *
           deriv (oddWeber (a / 2 + 3 / 4)) z) := by
-  have he := (analyticAt_evenWeber (a / 2 + 1 / 4) z).differentiableAt.hasDerivAt
-  have ho := (analyticAt_oddWeber (a / 2 + 3 / 4) z).differentiableAt.hasDerivAt
-  have h := ((he.const_mul ((Real.sqrt Real.pi : ℂ) / Gamma (a / 2 + 3 / 4))).sub
-    (ho.const_mul ((Real.sqrt (2 * Real.pi) : ℂ) / Gamma (a / 2 + 1 / 4)))).const_mul
-      ((2 : ℂ) ^ (-a / 2 - 1 / 4))
-  have hd := h.deriv
-  simp only [Pi.sub_apply] at hd
   rw [parabolicCylinderU_eq_fun]
-  exact hd
+  exact deriv_parabolicCylinderU_comb a z
+    (analyticAt_evenWeber (a / 2 + 1 / 4) z).differentiableAt.hasDerivAt
+    (analyticAt_oddWeber (a / 2 + 3 / 4) z).differentiableAt.hasDerivAt
 
 /-- For every complex a,z, the normalized parabolic-cylinder function satisfies
 (d²/dz²) U(a,z) = (z²/4+a) U(a,z). -/
@@ -444,20 +405,9 @@ theorem deriv_deriv_parabolicCylinderU (a z : ℂ) :
   have ho := (haO.deriv z (by simp)).differentiableAt.hasDerivAt
   rw [deriv_deriv_evenWeber] at he
   rw [deriv_deriv_oddWeber] at ho
-  have h := ((he.const_mul ((Real.sqrt Real.pi : ℂ) / Gamma (a / 2 + 3 / 4))).sub
-    (ho.const_mul ((Real.sqrt (2 * Real.pi) : ℂ) / Gamma (a / 2 + 1 / 4)))).const_mul
-      ((2 : ℂ) ^ (-a / 2 - 1 / 4))
-  have hd := h.deriv
-  simp only [Pi.sub_apply] at hd
-  have hfun : deriv (parabolicCylinderU a) = fun w : ℂ => (2 : ℂ) ^ (-a / 2 - 1 / 4) *
-      (((Real.sqrt Real.pi : ℂ) / Gamma (a / 2 + 3 / 4)) *
-          deriv (evenWeber (a / 2 + 1 / 4)) w -
-        ((Real.sqrt (2 * Real.pi) : ℂ) / Gamma (a / 2 + 1 / 4)) *
-          deriv (oddWeber (a / 2 + 3 / 4)) w) := funext (deriv_parabolicCylinderU_eq a)
-  rw [hfun]
-  calc
-    _ = _ := hd
-    _ = _ := by rw [parabolicCylinderU_eq_fun]; ring
+  rw [funext (deriv_parabolicCylinderU_eq a), deriv_parabolicCylinderU_comb a z he ho,
+    parabolicCylinderU_eq_fun]
+  ring
 
 private lemma m_zero (a b : ℂ) (hb : Gamma b ≠ 0) : m a b 0 = 1 := by
   simp [m, regularizedHGFun_zero, regularizedHGFunCoeff, hb]

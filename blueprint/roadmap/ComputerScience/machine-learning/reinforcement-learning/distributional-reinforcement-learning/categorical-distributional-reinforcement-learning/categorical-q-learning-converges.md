@@ -19,6 +19,7 @@ Fix a grid $z_1 < z_2 < \dots < z_K$ with $K \ge 2$. Let $\mathsf{p}$ be a rewar
 - [The categorical projection preserves the mean on the grid interval](../categorical-distributional-reinforcement-learning/categorical-projection-preserves-the-mean.md)
 - [Cramér distance](../categorical-distributional-reinforcement-learning/cramer-distance.md)
 - [Tabular Q-learning and TD(0) converge](../../temporal-difference-learning/tabular-q-learning-and-td-converge.md)
+- [Mean](../mean.md)
 
 ## Expansion
 

@@ -18,22 +18,6 @@ $$\frac{d}{dt}MsF=b\,FSH+[c_1FSH-c_2LH^\alpha]MsF,\qquad \frac{d}{dt}SeF=c_2LH^\
 
 $$\frac{d}{dt}Sc_1=c_5LH^\gamma PrF-d_1Sc_1,\qquad \frac{d}{dt}Sc_2=d_1Sc_1-d_2Sc_2,\qquad \frac{d}{dt}Lut_1=d_2Sc_2-k_1Lut_1,\qquad \frac{d}{dt}Lut_i=k_{i-1}Lut_{i-1}-k_iLut_i\quad(i=2,3,4).$$
 
-## Context
-
-The source identifies $44$ parameters for each of two data sets. It reports that the parameter set fitted to the first data set gives two stable periodic solutions, one fitting normal cycles and one anovulatory, and that the two fitted models behave differently. These are numerical findings. A later version of this system keeps only the inhibin delay and changes the inhibin auxiliary equation: the [menstrual cycle model with inhibin delay](menstrual-cycle-model-with-inhibin-delay.md). Neither page gives clinical guidance.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-This page is a definition of the system's equations, not of an initial-value problem: a solution needs histories of $E_2$, $P_4$ and $Ih$ over the delays, which the source does not list, so no fully specified evolution problem is asserted. The source lists values only for its six most sensitive parameters, in a sensitivity table, and refers to earlier works (Harris-Clark et al. 2003; Pasteur 2008) for the full fitted parameter sets; the sign conditions above are taken here, not from those sets.
-
 ## Sources
 
 - J. Selgrade, L. Harris and R. Pasteur, "A model for hormonal control of the menstrual cycle: Structural consistency but sensitivity with regard to data", *Journal of Theoretical Biology* 260(4) (2009) 572–580, <https://doi.org/10.1016/j.jtbi.2009.06.017>; the publisher's typeset version, author's copy at <https://selgrade.math.ncsu.edu/YJTBI5607.pdf>: Section 2, the modeling steps, System (S1)–(S13) and the auxiliary equations (A1)–(A3); the comparison of the two fitted models and the report of two stable periodic solutions.

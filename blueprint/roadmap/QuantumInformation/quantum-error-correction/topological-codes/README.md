@@ -53,3 +53,37 @@ threshold error rate below which decoding succeeds with probability tending to o
 - [Toric-code membership](mem-toric-code-iff.md)
 
 - [Four edges per check](toric-check-support-card.md)
+
+- [Card checks](card-checks.md)
+
+- [Card edge](card-edge-2.md)
+
+- [Card incident](card-incident.md)
+
+- [Column inter cut](column-inter-cut.md)
+
+- [Logical X commute face](logical-x-commute-face.md)
+
+- [Logical not commute](logical-not-commute.md)
+
+- [Mask dot](mask-dot.md)
+
+- [Mem code iff](mem-code-iff.md)
+
+- [Mem incident iff](mem-incident-iff.md)
+
+- [Plaquette card](plaquette-card.md)
+
+- [Plaquette inter cut card](plaquette-inter-cut-card.md)
+
+- [Site commute logical Z](site-commute-logical-z.md)
+
+- [Site face commute](site-face-commute.md)
+
+- [Star card](star-card.md)
+
+- [Star inter column card](star-inter-column-card.md)
+
+- [Star inter plaquette card](star-inter-plaquette-card.md)
+
+- [String lengths](string-lengths.md)

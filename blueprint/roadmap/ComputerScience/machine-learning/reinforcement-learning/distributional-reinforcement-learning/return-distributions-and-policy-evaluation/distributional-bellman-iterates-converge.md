@@ -14,6 +14,7 @@ so $(\mathcal{T}^\pi)^k \eta \to \eta_\pi$ in $\bar d_p$ as $k \to \infty$.
 - [Return distribution of a policy](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md)
 - [Maximal Wasserstein metric](../return-distributions-and-policy-evaluation/maximal-wasserstein-metric.md)
 - [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Has Finite Moment](../has-finite-moment.md)
 
 ## Proof depends on
 

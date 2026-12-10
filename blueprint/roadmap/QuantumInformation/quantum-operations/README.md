@@ -4,6 +4,7 @@ Quantum operations and channels covers the physically allowed transformations of
 
 - [Quantum circuits as unitary channels](quantum-circuits-as-unitary-channels/README.md)
 - [Quantum Fourier transform](quantum-fourier-transform/README.md)
+- [Fault-tolerant quantum arithmetic](fault-tolerant-quantum-arithmetic/README.md)
 - [Purification overlap and the Bhattacharyya coefficient](purification-overlap-and-the-bhattacharyya-coeff/README.md)
 - [No-cloning theorem for two states](no-cloning-two-state.md)
 - [No-cloning theorem (linear form)](no-cloning-linear.md)
@@ -15,6 +16,10 @@ Quantum operations and channels covers the physically allowed transformations of
 - [Capacity comparison: $Q(\Phi) \le C(\Phi) \le \log_2 \dim X$](remaining-clauses-of-operational-capacities-and-converse-bou.md)
 - [Solovay-Kitaev Gate Compilation](solovay-kitaev-gate-compilation/README.md)
 - [Parameterized quantum gates](parameterized-quantum-gates/README.md)
+- [Hamiltonian simulation and product formulas](hamiltonian-simulation-and-product-formulas/README.md)
+- [LCU, quantum signal processing and QSVT](lcu-qsp-and-qsvt/README.md)
+- [Quantum walks, linear systems and adiabatic evolution](quantum-walks-linear-systems-and-adiabatic-evolution/README.md)
+
 
 ## Related topics
 
@@ -33,3 +38,7 @@ Quantum operations and channels covers the physically allowed transformations of
 - [POVMs, Naimark Dilation and Measurement Readout](povms-and-measurement-readout/README.md)
 - [Tensor-stable positive maps](tensor-stable-positive-maps/README.md)
 - [Digitized quantum control](digitized-quantum-control/README.md)
+
+- [Generalized amplitude damping](generalized-amplitude-damping/README.md)
+
+- [Finite unitary quantum circuits](finite-unitary-quantum-circuits/README.md)

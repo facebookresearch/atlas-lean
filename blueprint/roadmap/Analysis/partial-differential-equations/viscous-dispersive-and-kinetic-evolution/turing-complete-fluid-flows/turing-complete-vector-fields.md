@@ -10,7 +10,7 @@ Because the halting problem is undecidable, a Turing complete vector field has t
 
 ## Depends on
 
-- [Smooth vector fields](../../../../Geometry/complex-and-symplectic-geometry/weinstein-conjecture/smooth-vector-field.md)
+- [Smooth vector fields](../../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/weinstein-conjecture/smooth-vector-field.md)
 
 ## Proof depends on
 

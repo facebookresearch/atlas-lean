@@ -18,5 +18,4 @@ For example, let $H\subset\mathbb{CP}^i\times\mathbb{CP}^j$ be a smooth hypersur
 
 ## Sources
 
-- J. F. Adams, *Stable Homotopy and Generalised Homology*, Part II, §§6 and 10, characteristic numbers and computations in $\pi_*(MU)$.
-- Victor Buchstaber and Taras Panov, [*Toric Topology*](https://arxiv.org/abs/1210.2368), Mathematical Surveys and Monographs **204**, American Mathematical Society, 2015, Appendix D, §5, pp. 453–455: Proposition D.5.1, equation (D.8) and Corollary D.5.2 for the Newton number and indecomposables, and Construction D.5.4, Proposition D.5.5 and Lemma D.5.6 for the Milnor hypersurface calculation.
+- Victor Buchstaber and Taras Panov, [*Toric Topology*](https://arxiv.org/abs/1210.2368), Mathematical Surveys and Monographs **204**, American Mathematical Society, 2015, Appendix D, §D.4, p. 452 (tangential Chern numbers and their complex-bordism invariance), and §5, pp. 453–455: Proposition D.5.1, equation (D.8) and Corollary D.5.2 for the Newton number and indecomposables, and Construction D.5.4, Proposition D.5.5 and Lemma D.5.6 for the Milnor hypersurface calculation.
