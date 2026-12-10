@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Probability/SkorokhodRepresentation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "120b81dd359f434076662df45235be0b6167bca421fed93d1a22619a61d33e85", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: proof refactor — factor quantile pullback law out of Skorokhod proof (quality pass); no statement or docstring changes.", "upstream_sha256": "449c98baec887f439658a59dcbac779f7f405818e294242c41e9bc1b0d3e51a6"}
+  ]
+}
