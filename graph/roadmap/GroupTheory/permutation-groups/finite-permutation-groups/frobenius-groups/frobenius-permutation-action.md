@@ -1,6 +1,6 @@
 # Frobenius permutation action
 
-Let $G$ be a finite permutation group on a set $X$ of at least two points. Its action is a **Frobenius action** if it is transitive, the stabilizer of each point is nontrivial, and no element other than the identity fixes two distinct points. A point stabilizer in this action is called a **Frobenius complement**.
+Let $G$ be a finite permutation group on a set $X$ of at least two points. Its action is a **Frobenius action** if it is transitive, the stabilizer of each point is nontrivial, and no element other than the identity fixes two distinct points. A point stabilizer in this action is called a **Frobenius complement**. The **Frobenius kernel** of this action consists of the identity and the elements of $G$ that fix no point of $X$.
 
 ## Depends on
 

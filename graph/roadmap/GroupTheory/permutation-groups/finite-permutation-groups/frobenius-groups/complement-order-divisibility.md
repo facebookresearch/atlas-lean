@@ -6,10 +6,10 @@ If $G$ is a finite Frobenius group with kernel $K$ and complement $H$, then $|H|
 
 - [Frobenius group with given kernel and complement](../../../periodic-and-locally-finite-groups/periodic-frobenius-groups/is-frobenius-group.md)
 - [Frobenius permutation action](frobenius-permutation-action.md)
-- [Frobenius's theorem on the Frobenius kernel](../frobenius-kernel-is-normal.md)
 
 ## Proof depends on
 
+- [Frobenius's theorem on the Frobenius kernel](../frobenius-kernel-is-normal.md)
 - [Centralizers of nonidentity elements of the Frobenius kernel](centralizers-in-the-kernel.md)
 - [The orbits of a group action partition the set acted on](../../group-actions/orbits-partition.md)
 - [An orbit is in bijection with the cosets of the stabilizer](../../group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)

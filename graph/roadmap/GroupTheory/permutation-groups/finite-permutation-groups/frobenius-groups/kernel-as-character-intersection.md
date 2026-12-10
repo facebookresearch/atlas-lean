@@ -36,4 +36,4 @@ Attach the character-kernel criterion and separation of points by irreducible ch
 
 ## Sources
 
-- P. Perumal, [*On the Theory of the Frobenius Groups*](https://hdl.handle.net/10413/8853), MSc thesis, University of KwaZulu-Natal, 2012, §2.2, proof of Theorem 2.2.5, especially the intersection and its identification on p. 27; the characters are constructed on pp. 25–27.
+- P. Perumal, [*On the Theory of the Frobenius Groups*](https://hdl.handle.net/10413/8853), MSc thesis, University of KwaZulu-Natal, 2012, §2.2, proof of Theorem 2.2.5, especially the intersection and its identification on p. 27; the characters are constructed on pp. 25–27. For the kernel convention see Definition 1.3.13, p. 12; for the intersection of all irreducible character kernels see Corollary 1.3.23, p. 18.
