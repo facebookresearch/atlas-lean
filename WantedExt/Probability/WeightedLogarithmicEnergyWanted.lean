@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Probability.LogarithmicPotentialWanted
+public import MathlibExt.Probability.LogarithmicPotential
 public import MathlibExt.Probability.GaussianBetaEnsemble
 public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.Topology.Semicontinuity.Defs
