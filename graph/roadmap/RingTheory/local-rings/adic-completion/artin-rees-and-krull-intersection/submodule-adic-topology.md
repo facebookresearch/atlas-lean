@@ -18,8 +18,10 @@ $I^n N$ ($n\geq0$).
 
 - [Artin–Rees for a stable filtration](artin-rees-stable-filtration.md)
 - [Stable filtrations give the adic topology](stable-filtration-topology.md)
+- [Finitely generated modules over a Noetherian ring are Noetherian](../../../noetherian-and-artinian-rings/finitely-generated-module-noetherian.md)
+- [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
 
 ## Sources
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, [September 1, 2013 version](https://web.mit.edu/18.705/www/13Ed.pdf), proof of Theorem 22.17, p. 134, comparison of the topology on the first term with its adic topology.
-- The Stacks Project, [proof of Lemma 10.97.1(2), the inclusions between the two filtrations (Tag 00MA)](https://stacks.math.columbia.edu/tag/00MA).
+- The Stacks Project, version 58aa526, [proof of Lemma 10.97.1(2), the inclusions between the two filtrations (Tag 00MA)](https://stacks.math.columbia.edu/tag/00MA).
