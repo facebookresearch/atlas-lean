@@ -42,7 +42,9 @@ indices and $c_1, \dots, c_k$ column indices (not required to be distinct). If t
 matrix $(A_{r_i c_j})$ has nonzero determinant, then $k \le \operatorname{rank} A$.
 
 This is the first half of the proof of Theorem 6.1 of Chapter 3 of S. Treil, *Linear Algebra
-Done Wrong* (2017), p. 96. -/
+Done Wrong* (2017), p. 96, which shows that every minor of order greater than the rank of an
+$m \times n$ matrix is zero; the cases of infinitely many rows and of repeated row or column
+indices are derived here. -/
 theorem le_rank_of_det_submatrix_ne_zero {k : ℕ} (A : Matrix m n K) (r : Fin k → m)
     (c : Fin k → n) (h : (A.submatrix r c).det ≠ 0) : k ≤ A.rank := by
   have hk := rank_of_det_ne_zero h
