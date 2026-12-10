@@ -9,13 +9,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.Sequential.PairedABTest
+import Mathlib.Probability.BorelCantelli
+import Mathlib.Probability.ConditionalExpectation
+import Mathlib.Probability.Independence.InfinitePi
 
 /-!
 # Tests for the always-valid paired A/B test
 
 The confidence set at time `0` is the whole line; rejection is `|S n|` exceeding the radius; the
-interval form at time `1`; the bounded-observation corollaries at a random time; the e-process
-starts at `1`; and every axiom report is pinned.
+interval form at time `1`; the bounded-observation corollaries at a random time; a concrete
+model with fluctuating contrasts (independent rounds, each a pair with a common law on the unit
+square, the two observations of a pair possibly dependent) satisfies the hypotheses of the
+bounded coverage theorem; the e-process starts at `1`; and every axiom report is pinned.
 -/
 
 @[expose] public section
@@ -74,6 +79,53 @@ example (hA : StronglyAdapted ℱ A) (hB : StronglyAdapted ℱ B)
     1 - α ≤ μ.real {ω | Δ ∈ pairedContrastConfSeq 1 t α A B (T ω) ω} :=
   pairedContrastConfSeq_coverage_at hA hB
     (hasCondSubgaussianMGF_pairedContrast_of_mem_Icc hA hB hA01 hB01 hmean) ht hα T
+
+/-- A concrete model with fluctuating contrasts: the rounds are independent, and round `i` is a
+pair `ω i = (A i, B i)` with a common law `ν` on the unit square, under which the two
+observations of a pair may be dependent. With the natural filtration of the rounds, coverage of
+the mean contrast `∫ (x.1 - x.2) dν` holds at every time simultaneously. -/
+example (ν : Measure (ℝ × ℝ)) [IsProbabilityMeasure ν]
+    (hν : ∀ᵐ x ∂ν, x ∈ Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1) {t α : ℝ} (ht : 0 < t)
+    (hα : 0 < α) :
+    1 - α ≤ (Measure.infinitePi fun _ : ℕ ↦ ν).real
+      {ω | ∀ n, (∫ x, (x.1 - x.2) ∂ν) ∈
+        pairedContrastConfSeq 1 t α (fun i ω ↦ (ω i).1) (fun i ω ↦ (ω i).2) n ω} := by
+  set μ := Measure.infinitePi fun _ : ℕ ↦ ν with hμ
+  have hcoord : ∀ i, StronglyMeasurable (fun ω : ℕ → ℝ × ℝ ↦ ω i) :=
+    fun i ↦ (measurable_pi_apply i).stronglyMeasurable
+  have hadp : StronglyAdapted (Filtration.natural (fun i (ω : ℕ → ℝ × ℝ) ↦ ω i) hcoord)
+      (fun i (ω : ℕ → ℝ × ℝ) ↦ ω i) :=
+    Filtration.stronglyAdapted_natural hcoord
+  have hindep : iIndepFun (fun i (ω : ℕ → ℝ × ℝ) ↦ ω i) μ :=
+    iIndepFun_infinitePi (P := fun _ ↦ ν) (X := fun _ x ↦ x) (fun _ ↦ measurable_id)
+  have hmap : ∀ j, μ.map (fun ω ↦ ω j) = ν := fun j ↦ Measure.infinitePi_map_eval _ j
+  have hsq : ∀ j, ∀ᵐ ω ∂μ, ω j ∈ Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1 := by
+    intro j
+    have h : ∀ᵐ y ∂(μ.map fun ω ↦ ω j), y ∈ Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1 := by
+      rw [hmap j]
+      exact hν
+    exact ae_of_ae_map (measurable_pi_apply j).aemeasurable h
+  refine pairedContrastConfSeq_coverage_of_mem_Icc
+    (ℱ := Filtration.natural (fun i (ω : ℕ → ℝ × ℝ) ↦ ω i) hcoord)
+    (fun i ↦ (hadp i).fst) (fun i ↦ (hadp i).snd) ?_ ?_ ?_ ht hα
+  · intro i
+    filter_upwards [hsq (i + 1)] with ω hω
+    exact hω.1
+  · intro i
+    filter_upwards [hsq (i + 1)] with ω hω
+    exact hω.2
+  · intro i
+    have hind := hindep.indep_comap_natural_of_lt hcoord (Nat.lt_succ_self i)
+    have hf : StronglyMeasurable[MeasurableSpace.comap (fun ω : ℕ → ℝ × ℝ ↦ ω (i + 1))
+        inferInstance] (fun ω : ℕ → ℝ × ℝ ↦ (ω (i + 1)).1 - (ω (i + 1)).2) :=
+      ((continuous_fst.sub continuous_snd).measurable.comp
+        (comap_measurable (fun ω : ℕ → ℝ × ℝ ↦ ω (i + 1)))).stronglyMeasurable
+    have hint : ∫ ω, ((ω (i + 1)).1 - (ω (i + 1)).2) ∂μ = ∫ x, (x.1 - x.2) ∂ν := by
+      rw [← hmap (i + 1), integral_map (measurable_pi_apply (i + 1)).aemeasurable
+        (continuous_fst.sub continuous_snd).aestronglyMeasurable]
+    refine (condExp_indep_eq (measurable_pi_apply (i + 1)).comap_le
+      (Filtration.le _ i) hf hind).trans ?_
+    exact Filter.Eventually.of_forall fun _ ↦ hint
 
 /-- The paired-contrast e-process starts at `1`. -/
 example (c : ℝ≥0) (t : ℝ) (ω : Ω) : pairedContrastEProcess c t A B 0 ω = 1 := by
