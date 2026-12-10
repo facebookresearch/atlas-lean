@@ -5,7 +5,6 @@
 - [Truncated walls of power cells](truncated-walls-of-power-cells.md)
 - [Csikós’s Dirichlet–Voronoi walls](csikos-dirichlet-voronoi-walls.md)
 - [Truncated power walls grow with the truncation radius](nesting-of-truncated-power-walls.md)
-- [Nesting of Csikós’s walls under common squared-radius variation](nesting-of-csikos-walls.md)
 - [Time variation of a moving-ball union](time-variation-of-moving-ball-volumes.md)
 - [Time variation of a moving-ball intersection](time-variation-of-moving-ball-intersection.md)
 - [Regularity under common squared-radius variation](regularity-under-squared-radius-variation.md)
