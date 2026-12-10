@@ -89,7 +89,9 @@ same endpoint. At $t=0$ the empty label gives one loop at every vertex.
 
 Source: O. Reingold, S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag graph product,
 and new constant-degree expanders*, Ann. of Math. 155 (2002),
-[§2.3, p. 168, definition preceding Proposition 2.3](https://arxiv.org/pdf/math/0406038#page=12). -/
+[§2.3, p. 168, definition preceding Proposition 2.3](https://arxiv.org/pdf/math/0406038#page=12).
+The source uses finite vertex and label sets; this definition does not require either set to be
+finite. -/
 @[expose] public def power (G : RotationMap V L) (t : ℕ) : RotationMap V (Fin t → L) where
   rot p :=
     let w := (List.ofFn p.2).foldl (fun (acc : V × List L) i =>
