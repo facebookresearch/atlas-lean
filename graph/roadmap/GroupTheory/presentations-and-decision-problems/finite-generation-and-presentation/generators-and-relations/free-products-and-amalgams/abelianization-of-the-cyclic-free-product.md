@@ -9,6 +9,11 @@ Let $m,n>1$ be integers. The abelianization of $(\mathbb Z/m)\ast(\mathbb Z/n)$ 
 - [Abelianization of a group](../../../../commutators-and-engel-conditions/abelianization.md)
 - [Direct product of two groups](../../../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
 - [Isomorphism of groups](../../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
+- [Number of elements of a type, with ∞ for infinite types](../../../../../SetTheory/finite-sets/group-order.md)
+
+## Proof depends on
+
+- [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md)
 
 ## Sources
 

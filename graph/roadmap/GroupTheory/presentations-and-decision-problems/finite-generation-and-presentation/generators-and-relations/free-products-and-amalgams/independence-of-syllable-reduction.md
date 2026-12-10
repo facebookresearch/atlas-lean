@@ -8,7 +8,8 @@ Let $(G_i)_{i\in I}$ be a family of groups. In a finite word of letters from the
 
 ## Proof depends on
 
-- [Free products and decomposition theorems](../../../../free-groups/free-products/README.md)
+- [Newman's lemma](../../../../../Logic/first-order-logic/term-rewriting/newman-s-lemma.md)
+- [The Church–Rosser property is equivalent to confluence](../../../../../Logic/first-order-logic/term-rewriting/church-rosser-property-and-confluence.md)
 
 ## Sources
 

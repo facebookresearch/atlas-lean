@@ -1,6 +1,6 @@
 # Presentations and examples of free products, amalgams and HNN extensions
 
-Start with the universal properties of the [free product](../../../../free-groups/free-products/free-product.md), the [amalgamated free product](../../../../free-groups/free-products/amalgamated-free-product.md) and the [HNN extension](../../../../free-groups/free-products/hnn-extension.md). The [free-products guide](../../../../free-groups/free-products/README.md) links their normal forms and factor embeddings. For subgroups, see the [Kurosh subgroup theorem](../../../../free-groups/free-products/kurosh-subgroup-theorem.md); for reduced words involving a stable letter, see [Britton’s lemma](../../../../free-groups/free-products/brittons-lemma.md).
+For the universal properties, see [Free product of monoids and groups](../../../../free-groups/free-products/free-product.md), [Amalgamated free product (pushout of groups)](../../../../free-groups/free-products/amalgamated-free-product.md) and [HNN extension of a group](../../../../free-groups/free-products/hnn-extension.md). [Free products and decomposition theorems](../../../../free-groups/free-products/README.md) links the normal forms and factor embeddings. For subgroups, see the [Kurosh subgroup theorem](../../../../free-groups/free-products/kurosh-subgroup-theorem.md); for reduced words involving a stable letter, see [Britton's lemma](../../../../free-groups/free-products/brittons-lemma.md).
 
 ## Constructions and reduced words
 
@@ -20,4 +20,4 @@ Start with the universal properties of the [free product](../../../../free-group
 - [Abelianization of a free product of two finite cyclic groups](abelianization-of-the-cyclic-free-product.md)
 - [Recovering the two cyclic orders from a free product or its cyclic amalgam](recovering-the-cyclic-factor-orders.md)
 
-The modular groups give two further examples: the [tree splitting of the projective modular group](../../../../geometric-group-theory/bass-serre-theory/psl2z-bass-serre-tree-splitting.md) and the [amalgam description of the special linear group over the integers](../../../../geometric-group-theory/ping-pong-and-free-subgroups/sl2z-as-an-amalgamated-free-product.md).
+For modular-group examples, see [Bass–Serre tree splitting of PSL_2(Z) and SL_2(Z)](../../../../geometric-group-theory/bass-serre-theory/psl2z-bass-serre-tree-splitting.md) and [SL(2, Z) is an amalgamated free product of cyclic groups of orders 6 and 4](../../../../geometric-group-theory/ping-pong-and-free-subgroups/sl2z-as-an-amalgamated-free-product.md).

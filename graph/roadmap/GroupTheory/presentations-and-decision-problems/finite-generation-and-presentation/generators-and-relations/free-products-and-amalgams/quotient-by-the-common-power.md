@@ -13,6 +13,8 @@ $$
 - [Quotient group by a normal subgroup](../../../../group-basics/quotient-group.md)
 - [Free product of monoids and groups](../../../../free-groups/free-products/free-product.md)
 - [Isomorphism of groups](../../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
+- [Normal subgroup](../../../../group-basics/normal-subgroup.md)
+- [Cyclic group](../../../../group-basics/cyclic-groups/cyclic-group.md)
 
 ## Proof depends on
 

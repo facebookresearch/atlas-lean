@@ -7,10 +7,12 @@ Let $G$ be a group and $\phi:G\to G$ an automorphism. Use the stable letter $t$ 
 - [HNN extension of a group](../../../../free-groups/free-products/hnn-extension.md)
 - [Isomorphism of groups](../../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Semidirect product of groups](../../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
+- [Automorphism group](../../../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
 
 ## Proof depends on
 
 - [A group with a normal subgroup and a complement is a semidirect product](../../../../extensions-and-cohomology/semidirect-products-and-split-extensions/a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md)
+- [Higgins–Serre normal form theorem for graphs of groups](../../../../geometric-group-theory/bass-serre-theory/normal-form-graph-of-groups.md), for injectivity of the base group in the one-loop graph of groups.
 
 ## Sources
 

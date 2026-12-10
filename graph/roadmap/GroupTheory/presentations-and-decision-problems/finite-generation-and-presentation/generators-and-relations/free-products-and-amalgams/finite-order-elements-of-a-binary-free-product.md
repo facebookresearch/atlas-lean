@@ -6,6 +6,7 @@ Let $G$ and $H$ be nontrivial groups. An element of $G\ast H$ has finite order i
 
 - [Free product of monoids and groups](../../../../free-groups/free-products/free-product.md)
 - [Order of an element of a group](../../../../orders-and-spectra/element-orders/order-of-an-element.md)
+- [Conjugation homomorphism from a group to its automorphism group](../../../../automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md), for conjugation of an element in the free product.
 
 ## Proof depends on
 
