@@ -6,11 +6,6 @@ Let $X$ be a topological space and $G$ an abelian group (or a module over a comm
 
 A good expansion of this node links each result it uses: Directed set: a set with a reflexive transitive relation $\le$ in which every two elements have a common upper bound; A finite union of compact subspaces of a topological space is compact; Homomorphisms $f^*\colon H^n(Y, B; G) \to H^n(X, A; G)$ induced on singular cohomology with coefficients in an abelian group $G$ by a continuous map of pairs $f\colon (X, A) \to (Y, B)$.
 
-## Depends on
-
-- [Compact space](../../../topological-spaces/compact-space.md)
-- [Relative singular cohomology](../relative-cohomology.md)
-
 ## Sources
 
 - Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
