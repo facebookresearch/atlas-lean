@@ -493,8 +493,8 @@ theorem exec_ENC {L Wd : ℕ} {x : List Bool} {ps : List (List Bool × List Bool
 def Valid (cap rnd : ℕ) (ps : List (List Bool × List Bool)) : Prop :=
   ps.length ≤ rnd ∧ ∀ e ∈ tr ps, e.length ≤ cap
 
-/-- **Size of the saved locals of one level.** `sblk cap Wd = 4 * cap + 4 * Wd + 12`. -/
-def sblk (cap Wd : ℕ) : ℕ := 4 * cap + 4 * Wd + 12
+/-- **Size of the saved locals of one level.** `sblk cap Wd = 8 * cap + 4 * Wd + 12`. -/
+def sblk (cap Wd : ℕ) : ℕ := 8 * cap + 4 * Wd + 12
 
 /-- **Global bounds of a run.** The register bound $L$ dominates every encoded transcript, every
 encoded verifier input, every message the verifier sends on a valid transcript, and the saved
@@ -680,4 +680,139 @@ theorem exec_visA2b {n L : ℕ} {v : Regs Reg} {m a mx sm rest t : List Bool}
   funext r
   cases r <;> simp [Function.update_apply, *]
 
-end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
+theorem geAux_max {w a b : ℕ} (ha : a < 2 ^ w) (hb : b < 2 ^ w) :
+    (bif geAux true (bin w a) (bin w b) then bin w a else bin w b) = bin w (max a b) := by
+  rw [geAux_bin w a b true ha hb]
+  by_cases hab : a = b
+  · subst hab; simp
+  · by_cases hlt : b < a
+    · simp [hab, hlt, Nat.max_eq_left (le_of_lt hlt)]
+    · simp [hab, hlt, Nat.max_eq_right (by omega : a ≤ b)]
+
+/-- **Depth needed by `OPT`.** `dOpt cap sv k = k * (8 * cap + 200) + 4 * sv + 60`. -/
+def dOpt (cap sv k : ℕ) : ℕ := k * (8 * cap + 200) + 4 * sv + 60
+
+/-- **Specification of `OPT` on $k$ rounds.** From every state at the entry of `OPT` with a
+transcript $ps$ and $k$ remaining rounds, and with depth budget `dOpt`, the procedure writes
+the numeral of `optC ps k` into `VAL`. -/
+def OptSpec (Ω : Oracle Bool) (Vmsg : List Bool × List Bool × List (List Bool) → List Bool)
+    (Vdec : List Bool × List Bool × List (List Bool) → Bool) (x : List Bool)
+    (sv cap rnd Wd L B k : ℕ) : Prop :=
+  ∀ (ps : List (List Bool × List Bool)) (u : Regs Reg) (n : ℕ),
+    OptSt x sv cap rnd Wd L u ps k → n + dOpt cap sv k ≤ B →
+    Exec body Ω.Ret B n (.proc .OPT) u
+      (update u .VAL (bin Wd (optC cap sv Vmsg Vdec x ps k)))
+
+theorem exec_visitA {n L sv cap rnd Wd k sm mx dm da : ℕ} {x : List Bool} {u : Regs Reg}
+    {ps : List (List Bool × List Bool)} {m a : List Bool}
+    (g : GB Vmsg x sv cap rnd Wd L) (hOPT : OptSpec Ω Vmsg Vdec x sv cap rnd Wd L B k)
+    (hu : OptSt x sv cap rnd Wd L u ps k) (hlen : ps.length + 1 + k ≤ rnd)
+    (hm : m.length ≤ cap) (ha : a.length ≤ cap) (hdm : dm ≤ cap) (hda : da ≤ cap)
+    (hmx : mx ≤ 2 ^ sv) (hsm : sm < 2 ^ Wd)
+    (hn : n + dOpt cap sv k + 40 ≤ B) (hL : L + 20 ≤ B) :
+    Exec body Ω.Ret B n visitA (locs u Wd sm mx dm da m a)
+      (locs u Wd sm (max mx (optC cap sv Vmsg Vdec x (ps ++ [(m, a)]) k)) dm da m a) := by
+  have h1L := g.h1L
+  have hWdL := g.hWdL
+  have hWd := g.hWd
+  obtain ⟨hX, hS, hCAP, hWID, hONE, hK, hT, hSVl, hz, hs, hlen0, hent⟩ := hu
+  set ps' := ps ++ [(m, a)] with hps'
+  have hval' : Valid cap rnd ps' := ⟨by simp [ps']; omega, by
+    intro e he; simp [ps', tr_append] at he
+    rcases he with he | rfl | rfl
+    · exact hent e he
+    · exact hm
+    · exact ha⟩
+  have hrep' := g.hrep ps' hval'
+  have hSVb : (ps.length + 1) * sblk cap Wd ≤ L :=
+    le_trans (Nat.mul_le_mul_right _ (by omega)) g.hSV
+  have hSVb' : ps.length * sblk cap Wd + sblk cap Wd ≤ L := by
+    rw [Nat.add_mul, Nat.one_mul] at hSVb; exact hSVb
+  simp only [sblk] at hSVb' hSVl
+  rw [rep_append] at hrep'
+  simp only [List.length_append, length_delimit] at hrep'
+  have hloc : Bd L (locs u Wd sm mx dm da m a) := by
+    simp only [locs]; bdt
+  -- entering
+  set u1 := update (update u .T (rep ps')) .SV (svBlk Wd sm mx dm da m a ++ u .SV) with hu1
+  have hA1 : Exec body Ω.Ret B (n + 1) visA1 (locs u Wd sm mx dm da m a) u1 := by
+    refine Exec.seq (exec_visA1a (B := B) (L := L) (t := rep ps) (sv0 := u .SV) (m := m) (a := a)
+      (sm := bin Wd sm) (mx := bin Wd mx)
+      (by simp [locs, Function.update_apply, hT]) (by simp [locs, Function.update_apply])
+      (by simp [locs, Function.update_apply]) (by simp [locs, Function.update_apply])
+      (by simp [locs, Function.update_apply]) (by simp [locs, Function.update_apply])
+      (by simp [locs, Function.update_apply, hz .Y1 rfl]) (by omega) hL hloc
+      (by simp; omega) (by simp; omega)) ?_
+    refine (exec_visA1b (B := B) (L := L) (m := m) (a := a) (dm := List.replicate dm true)
+      (da := List.replicate da true) (sv0 := delimit (bin Wd mx) ++ delimit (bin Wd sm) ++
+      u .SV) (by simp [Function.update_apply]) (by simp [locs, Function.update_apply])
+      (by simp [locs, Function.update_apply]) (by simp [locs, Function.update_apply])
+      (by simp [locs, Function.update_apply]) (by simp [locs, Function.update_apply, hz .Y1 rfl])
+      (by omega) hL (by simp only [locs] at hloc ⊢; bdt) (by simp; omega)).cast ?_
+    funext r
+    cases r <;> simp [u1, ps', locs, svBlk, Function.update_apply, rep_append, hT] <;>
+      first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
+  have hu1 : OptSt x sv cap rnd Wd L u1 ps' k := by
+    refine ⟨by simp [u1, hX], by simp [u1, hS], by simp [u1, hCAP], by simp [u1, hWID],
+      by simp [u1, hONE], by simp [u1, hK], by simp [u1], ?_, ?_, ?_, by simp [ps']; omega,
+      hval'.2⟩
+    · simp only [u1, update_self, List.length_append, length_svBlk, ps', List.length_append,
+        List.length_singleton, Nat.add_mul, Nat.one_mul, sblk]
+      omega
+    · intro r hr
+      cases r <;> simp [scratchO] at hr <;> simp [u1, Function.update_apply] <;>
+        exact hz _ (by rfl)
+    · have hsv1 : (svBlk Wd sm mx dm da m a).length + (u .SV).length ≤ L := by
+        rw [length_svBlk]; omega
+      have hrp : (rep ps').length ≤ L := g.hrep ps' hval'
+      simp only [u1]
+      clear hWd
+      bdt
+  have hO := hOPT ps' u1 (n + 1) hu1 (by omega)
+  set v := optC cap sv Vmsg Vdec x ps' k with hv
+  have hvle : v ≤ 2 ^ sv := optC_le _ _ _ _ _ _ _
+  have h2sv : 2 ^ sv < 2 ^ Wd := by rw [hWd]; exact Nat.pow_lt_pow_right (by omega) (by omega)
+  set u4 := update (locs u Wd sm mx dm da m a) .VAL (bin Wd v) with hu4
+  have hb4 : Bd L u4 := by
+    simp only [u4, locs]; bdt
+  have hA2 : Exec body Ω.Ret B (n + 1) visA2 (update u1 .VAL (bin Wd v)) u4 := by
+    refine Exec.seq (exec_visA2a (B := B) (L := L) (m := m) (a := a)
+      (dm := List.replicate dm true) (da := List.replicate da true)
+      (rest := delimit (bin Wd mx) ++ delimit (bin Wd sm) ++ u .SV)
+      (by simp [u1, svBlk, Function.update_apply])
+      (by simp [u1, Function.update_apply, hz .M rfl])
+      (by simp [u1, Function.update_apply, hz .A rfl])
+      (by simp [u1, Function.update_apply, hz .DM rfl])
+      (by simp [u1, Function.update_apply, hz .DA rfl])
+      (by simp [u1, Function.update_apply, hz .Y1 rfl]) (by omega) hL
+      ((hu1.hs).update _ (by simp; omega))) ?_
+    refine (exec_visA2b (B := B) (L := L) (m := m) (a := a) (mx := bin Wd mx) (sm := bin Wd sm)
+      (rest := u .SV) (t := rep ps)
+      (by simp [Function.update_apply]) (by simp [u1, ps', Function.update_apply, rep_append])
+      (by simp [u1, Function.update_apply, hz .MX rfl])
+      (by simp [u1, Function.update_apply, hz .SUM rfl])
+      (by simp [u1, Function.update_apply, hz .Y1 rfl]) (by omega) hL (by
+        have h1 := (hu1.hs).update .VAL (l := bin Wd v) (by simp; omega)
+        intro r; have hr := h1 r; have hr' := hs r
+        cases r <;> simp [u1, Function.update_apply, svBlk] at hr hr' ⊢ <;> omega)).cast ?_
+    funext r
+    cases r <;> simp [u4, u1, locs, Function.update_apply, hT] <;>
+      first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
+  have hmax := exec_maxB (body := body) (Ret := Ω.Ret) (B := B) (n := n + 1) (L := L) (s := u4)
+    (a := .MX) (b := .VAL) (g := .G) (y1 := .Y1) (y2 := .Y2) (t := .Y3) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by simp [u4, locs, Function.update_apply, hz .G rfl])
+    (by simp [u4, locs, Function.update_apply, hz .Y1 rfl])
+    (by simp [u4, locs, Function.update_apply, hz .Y2 rfl])
+    (by simp [u4, locs, Function.update_apply, hz .Y3 rfl]) (by omega) (by omega) h1L hb4
+  have hMX : u4 .MX = bin Wd mx := by simp [u4, locs, Function.update_apply]
+  have hVAL : u4 .VAL = bin Wd v := by simp [u4]
+  rw [hMX, hVAL, geAux_max (by omega) (by omega)] at hmax
+  have hclr := exec_clr (body := body) (Ret := Ω.Ret) (B := B) (n := n)
+    (s := update u4 .MX (bin Wd (max mx v))) .VAL (by omega)
+    (Bd.mono (hb4.update _ (by simp; omega)) (by omega))
+  refine .seq hA1 (.seq hO (.seq hA2 (.seq hmax (hclr.cast ?_))))
+  funext r
+  cases r <;> simp [u4, locs, Function.update_apply] <;>
+    first | exact hz _ (by rfl) | exact (hz _ (by rfl)).symm
