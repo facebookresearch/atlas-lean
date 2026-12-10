@@ -12,6 +12,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Games.ZielonkaSolver
+public import CSLibExtTest.Computability.Games.EncodedTests
 
 /-!
 # Tests for Zielonka's recursive solver
@@ -39,11 +40,7 @@ namespace Cslib.ZielonkaSolverWanted.Tests
 
 open Cslib.Games
 
-/-- Position `0` (even) moves to `1`, position `1` (odd) loops, priorities `0`, `1`. -/
-def twoGame : EncodedParityGame 2 where
-  owner v := decide (v = 1)
-  move v w := decide (v = 0 ∧ w = 1 ∨ v = 1 ∧ w = 1)
-  priority v := v.val
+open Cslib.Games.EncodedParityGame.Tests (twoGame)
 
 /-- The odd player wins the whole arena of `twoGame`. -/
 example : zielonkaSolve twoGame Finset.univ = (∅, Finset.univ) := by decide
