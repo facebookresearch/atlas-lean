@@ -52,6 +52,10 @@ namespace CSLibExt.MachineLearning.LinearQuadraticRegulator
 open Matrix Filter Topology
 open scoped ENNReal
 
+private theorem quad_nonneg {κ : Type*} [Fintype κ] {P : Matrix κ κ ℝ}
+    (hP : P.PosSemidef) (x : κ → ℝ) : 0 ≤ x ⬝ᵥ (P *ᵥ x) := by
+  simpa only [star_trivial] using hP.dotProduct_mulVec_nonneg x
+
 variable {σ ι : Type*} [Fintype σ] [Fintype ι] [DecidableEq ι]
 
 /-! ### Costs -/
