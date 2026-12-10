@@ -17,5 +17,5 @@
 - [The polynomial ring over a Noetherian ring has dimension one more than the ring](dimension-of-polynomial-ring-over-noetherian-ring.md)
 - [A polynomial ring in n variables over a field has dimension n](dimension-of-polynomial-ring-over-field.md)
 - [The number of variables of a Noether normalization is the dimension](noether-normalization-determines-dimension.md)
-- [Rings in which all maximal chains of prime ideals have the same length](equicodimensional-rings-and-prime-ideals.md)
+- [Quotients and local dimensions when maximal prime chains have uniform length](equicodimensional-rings-and-prime-ideals.md)
 - [In a finitely generated domain over a field every maximal chain of primes has length the dimension](maximal-chains-in-finitely-generated-domains.md)

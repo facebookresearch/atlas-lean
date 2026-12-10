@@ -1,20 +1,22 @@
-# Rings in which all maximal chains of prime ideals have the same length
+# Quotients and local dimensions when maximal prime chains have uniform length
 
-Let $R$ be a commutative ring with identity of finite Krull dimension in which all maximal chains of prime ideals have the same length, a chain $\mathfrak p_0 \subsetneq \cdots \subsetneq \mathfrak p_m$ of prime ideals being maximal when no prime ideal can be added to it to form a longer chain. Let $\mathfrak p$ be a prime ideal of $R$. Then:
+Suppose $R$ is a finite-dimensional commutative ring with identity, where dimension means Krull dimension. Assume there is a common length for its maximal chains of primes; maximal means that insertion of another prime, including at either end, is impossible. Fix a prime $P$ of $R$.
 
-1. the quotient ring $R/\mathfrak p$ also has finite Krull dimension, and all maximal chains of prime ideals of $R/\mathfrak p$ have the same length;
-2. $\dim R = \dim R/\mathfrak p + \operatorname{ht}(\mathfrak p)$, where $\operatorname{ht}$ is the [height](height-of-prime-ideal.md);
-3. if $\mathfrak p$ is a maximal ideal, then the localization $R_{\mathfrak p}$ has dimension $\dim R_{\mathfrak p} = \dim R$.
+1. In $R/P$ the Krull dimension is finite and maximal prime chains again have a common length.
+2. The height of $P$ and the dimension of $R/P$ add to $\dim R$.
+3. For maximal $P$, one has $\dim(R_P)=\dim R$.
 
 ## Depends on
 
 - [Krull dimension of a commutative semiring](krull-dimension.md)
 - [Height of a prime ideal](height-of-prime-ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 
 ## Proof depends on
 
 - [The height of a prime ideal of a commutative ring equals the Krull dimension of the localization at it](../height-equals-dimension-localization.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../commutative-rings/maximal-ideal-field.md)
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # The Krull dimension of a ring is the supremum of the heights of its prime ideals
 
-Let $R$ be a commutative ring with identity. Then the Krull dimension of $R$ equals the supremum of the [heights](height-of-prime-ideal.md) $\operatorname{ht}(\mathfrak p)$ of the prime ideals $\mathfrak p$ of $R$, and it also equals the supremum of the heights $\operatorname{ht}(\mathfrak m)$ of the maximal ideals $\mathfrak m$ of $R$:
+Let $R$ be a commutative ring with identity. Then the Krull dimension of $R$ equals the supremum of the heights $\operatorname{ht}(\mathfrak p)$ of the prime ideals $\mathfrak p$ of $R$, and it also equals the supremum of the heights $\operatorname{ht}(\mathfrak m)$ of the maximal ideals $\mathfrak m$ of $R$:
 
 $$
 \dim R = \sup_{\mathfrak p \text{ prime}} \operatorname{ht}(\mathfrak p) = \sup_{\mathfrak m \text{ maximal}} \operatorname{ht}(\mathfrak m).
@@ -12,6 +12,12 @@ The suprema are taken in $\{-\infty, 0, 1, 2, \dots\} \cup \{\infty\}$, where th
 
 - [Krull dimension of a commutative semiring](krull-dimension.md)
 - [Height of a prime ideal](height-of-prime-ideal.md)
+
+## Proof depends on
+
+- [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [The height of a prime ideal of a commutative ring equals the Krull dimension of the localization at it](../height-equals-dimension-localization.md)
 
 ## Remarks
 
