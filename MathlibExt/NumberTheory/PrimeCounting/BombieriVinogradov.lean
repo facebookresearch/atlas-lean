@@ -8,15 +8,22 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradovDefs
+import MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.Main
+import MathlibExt.NumberTheory.SiegelWalfisz.Main
 
 /-!
-# Bombieri–Vinogradov theorem — wishlist
+# The Bombieri–Vinogradov theorem
 
-This file records the classical Bombieri–Vinogradov theorem in its authoritative
-von Mangoldt form: the average over moduli of the maximal residue-class error of
-the Chebyshev psi function against the inner-variable main term `y / φ(q)`.
+The classical Bombieri–Vinogradov theorem in its von Mangoldt form: the average over moduli
+`q ≤ √x / (log x)^(A + 5)` of the maximal residue-class error of Chebyshev's function against
+the main term `y / φ(q)` is `O(x / (log x)^A)`.
+
+The proof combines `BombieriVinogradov.bombieriVinogradovBound_of_siegelWalfisz`, the reduction
+to the Siegel–Walfisz theorem and the prime number theorem with a power-of-logarithm error through
+the multiplicative large sieve and Vaughan's identity, with proofs of those two inputs
+(`MathlibExt.NumberTheory.SiegelWalfisz.siegelWalfiszCharacterBound` and
+`MathlibExt.NumberTheory.SiegelWalfisz.primeNumberTheoremLogPowerError`).
 -/
 
 @[expose] public section
@@ -43,9 +50,12 @@ file has SHA-256
 newline-terminated span has SHA-256
 `0c8e89016584b4acbcc9a1c8fd12cb988749e827143e6e83c0e2c4cc025dff0a`, and the
 semantic id is `jis_grounded_f3db17ecd03ec2208fa68754`. -/
-public theorem_wanted bombieriVinogradov (A : ℝ) (hA : 0 < A) :
+public theorem bombieriVinogradov (A : ℝ) (hA : 0 < A) :
     ∃ (C : ℝ) (x₀ : ℕ), 0 < C ∧
       ∀ x : ℕ, x₀ ≤ x →
-        bombieriVinogradovSum x A ≤ C * (x : ℝ) / (Real.log (x : ℝ)) ^ A
+        bombieriVinogradovSum x A ≤ C * (x : ℝ) / (Real.log (x : ℝ)) ^ A :=
+  MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov.bombieriVinogradovBound_of_siegelWalfisz
+    MathlibExt.NumberTheory.SiegelWalfisz.primeNumberTheoremLogPowerError
+    MathlibExt.NumberTheory.SiegelWalfisz.siegelWalfiszCharacterBound A hA
 
 end MetaMathlibExt.NumberTheory.PrimeCounting
