@@ -287,10 +287,10 @@ theorem hasDerivAt_kosambiMapFunction (d : ℝ) :
   simp only [kosambiMapFunction]
   ring
 
-/-- **Kosambi's map function is non-decreasing and concave with limit one half.** Kosambi's map
-function `r_K(d) = (1 / 2) tanh (2 d)` (`kosambiMapFunction`) and its derivative are
-differentiable, and `r_K(0) = 0`, `r_K'(d) ≥ 0` for every `d`, `r_K'(0) = 1`, `r_K''(d) ≤ 0` for
-every `d ≥ 0`, and `r_K(d) → 1 / 2` as `d → ∞`.
+/-- **Kosambi's map function is non-decreasing, concave on `[0, ∞)`, with limit one half.**
+Kosambi's map function `r_K(d) = (1 / 2) tanh (2 d)` (`kosambiMapFunction`) and its derivative
+are differentiable, and `r_K(0) = 0`, `r_K'(d) ≥ 0` for every `d`, `r_K'(0) = 1`, `r_K''(d) ≤ 0`
+for every `d ≥ 0`, and `r_K(d) → 1 / 2` as `d → ∞`.
 
 Source: derived here, from `r_K' = 1 - 4 r_K²` and `tanh x = (1 - e^{-2x}) / (1 + e^{-2x})`, for
 Kosambi's map function, introduced by D. D. Kosambi (1944), as stated in M. Kivikoski, P. Rastas,
