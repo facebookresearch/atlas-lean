@@ -2,7 +2,7 @@
 
 Throughout, as in Altman–Kleiman (1.1), rings are commutative with an identity element $1$, the zero ring (where $1 = 0$) is allowed, and ring maps preserve sums, products and $1$.
 
-Let $R$ be a ring, let $\mathfrak a \subseteq \mathfrak b$ be ideals of $R$, and let $\mathfrak b/\mathfrak a = \{b + \mathfrak a : b \in \mathfrak b\}$ be the [corresponding ideal](correspondence-theorem-for-ideals-of-a-quotient.md) of the [quotient ring](../../commutative-rings/quotient-ring.md) $R/\mathfrak a$. The composite of the quotient maps $R \to R/\mathfrak a \to (R/\mathfrak a)/(\mathfrak b/\mathfrak a)$ is surjective with kernel $\mathfrak b$, so it induces an isomorphism of rings
+Let $R$ be a ring, let $\mathfrak a \subseteq \mathfrak b$ be ideals of $R$, and let $\mathfrak b/\mathfrak a = \{b + \mathfrak a : b \in \mathfrak b\}$ be the corresponding ideal of the quotient ring $R/\mathfrak a$. The composite of the quotient maps $R \to R/\mathfrak a \to (R/\mathfrak a)/(\mathfrak b/\mathfrak a)$ is surjective with kernel $\mathfrak b$, so it induces an isomorphism of rings
 
 $$
 R/\mathfrak b \xrightarrow{\ \sim\ } (R/\mathfrak a)/(\mathfrak b/\mathfrak a), \qquad x + \mathfrak b \mapsto (x + \mathfrak a) + \mathfrak b/\mathfrak a .
@@ -14,8 +14,8 @@ Judson states the theorem, as $R/I \cong (R/J)/(I/J)$ for ideals $J \subseteq I$
 
 ## Depends on
 
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
 - [Ideals of a quotient ring correspond to ideals containing the kernel](correspondence-theorem-for-ideals-of-a-quotient.md)
 
 ## Proof depends on

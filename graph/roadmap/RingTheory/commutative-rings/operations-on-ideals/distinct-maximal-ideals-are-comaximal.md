@@ -2,7 +2,7 @@
 
 As in the Stacks Project's conventions (Section 10.2, Tag 00AQ), rings are commutative with $1$, and the zero ring is allowed.
 
-Let $R$ be a ring and let $\mathfrak m_1, \dots, \mathfrak m_r$ be pairwise distinct maximal ideals of $R$. Then they are [pairwise comaximal](comaximal-ideals.md): $\mathfrak m_a + \mathfrak m_b = R$ whenever $a \neq b$. In particular the [Chinese remainder theorem](chinese-remainder-theorem-for-rings.md) applies to them.
+Let $R$ be a ring and let $\mathfrak m_1, \dots, \mathfrak m_r$ be pairwise distinct maximal ideals of $R$. Then they are pairwise comaximal: $\mathfrak m_a + \mathfrak m_b = R$ whenever $a \neq b$. In particular the Chinese remainder theorem applies to them.
 
 ## Remarks
 

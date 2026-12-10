@@ -2,7 +2,7 @@
 
 Throughout, as in Altman–Kleiman (1.1), rings are commutative with an identity element $1$, the zero ring (where $1 = 0$) is allowed, and ring maps preserve sums, products and $1$.
 
-Let $R$ be a ring and let $\mathfrak a$, $\mathfrak b$ and $\mathfrak b'$ be ideals of $R$. If $\mathfrak a$ is [comaximal](comaximal-ideals.md) to $\mathfrak b$ and to $\mathfrak b'$, that is, $\mathfrak a + \mathfrak b = R$ and $\mathfrak a + \mathfrak b' = R$, then $\mathfrak a$ is comaximal to the [product](sum-intersection-product-of-ideals.md) $\mathfrak b\mathfrak b'$:
+Let $R$ be a ring and let $\mathfrak a$, $\mathfrak b$ and $\mathfrak b'$ be ideals of $R$. If $\mathfrak a$ is comaximal to $\mathfrak b$ and to $\mathfrak b'$, that is, $\mathfrak a + \mathfrak b = R$ and $\mathfrak a + \mathfrak b' = R$, then $\mathfrak a$ is comaximal to the product $\mathfrak b\mathfrak b'$:
 
 $$
 \mathfrak a + \mathfrak b\mathfrak b' = R .

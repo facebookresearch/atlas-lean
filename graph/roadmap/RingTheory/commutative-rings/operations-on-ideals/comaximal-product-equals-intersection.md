@@ -2,7 +2,7 @@
 
 Throughout, as in Altman–Kleiman (1.1), rings are commutative with an identity element $1$, the zero ring (where $1 = 0$) is allowed, and ring maps preserve sums, products and $1$.
 
-Let $R$ be a ring and let $\mathfrak a$ and $\mathfrak b$ be [comaximal](comaximal-ideals.md) ideals of $R$, that is, $\mathfrak a + \mathfrak b = R$. Then their [product and intersection](sum-intersection-product-of-ideals.md) coincide:
+Let $R$ be a ring and let $\mathfrak a$ and $\mathfrak b$ be comaximal ideals of $R$, that is, $\mathfrak a + \mathfrak b = R$. Then their product and intersection coincide:
 
 $$
 \mathfrak a\mathfrak b = \mathfrak a \cap \mathfrak b .

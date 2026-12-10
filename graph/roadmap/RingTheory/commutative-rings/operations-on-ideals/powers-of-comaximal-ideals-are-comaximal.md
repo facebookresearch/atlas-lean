@@ -2,11 +2,11 @@
 
 Throughout, as in Altman–Kleiman (1.1), rings are commutative with an identity element $1$, the zero ring (where $1 = 0$) is allowed, and ring maps preserve sums, products and $1$.
 
-Let $R$ be a ring, let $\mathfrak a$ and $\mathfrak b$ be [comaximal](comaximal-ideals.md) ideals of $R$, and let $m, n \ge 1$ be integers. Then the powers $\mathfrak a^m$ and $\mathfrak b^n$ are comaximal: $\mathfrak a^m + \mathfrak b^n = R$. Here $\mathfrak a^m$ is the [product](sum-intersection-product-of-ideals.md) of $m$ copies of $\mathfrak a$.
+Let $R$ be a ring, let $\mathfrak a$ and $\mathfrak b$ be comaximal ideals of $R$, and let $m, n \ge 1$ be integers. Then the powers $\mathfrak a^m$ and $\mathfrak b^n$ are comaximal: $\mathfrak a^m + \mathfrak b^n = R$. Here $\mathfrak a^m$ is the product of $m$ copies of $\mathfrak a$.
 
 ## Remarks
 
-Mathlib states this for all natural numbers $m$ and $n$, zero included (where $\mathfrak a^0 = R$), for ideals of a semiring that need not be commutative, as [Ideal.pow_sup_pow_eq_top](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L500 "Ideal.pow_sup_pow_eq_top").
+Mathlib states this for all natural numbers $m$ and $n$, zero included (where $\mathfrak a^0 = R$), for left ideals of a unital semiring, possibly noncommutative, provided the first ideal is two-sided, as [Ideal.pow_sup_pow_eq_top](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Operations.lean#L500 "Ideal.pow_sup_pow_eq_top").
 
 ## Depends on
 

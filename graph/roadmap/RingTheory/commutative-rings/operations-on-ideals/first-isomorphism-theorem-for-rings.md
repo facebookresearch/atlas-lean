@@ -8,21 +8,23 @@ $$
 R/\operatorname{Ker}(\varphi) \to \operatorname{Im}(\varphi), \qquad x + \operatorname{Ker}(\varphi) \mapsto \varphi(x),
 $$
 
-from the [quotient ring](../../commutative-rings/quotient-ring.md) is well defined and is an isomorphism of rings. It is the unique ring map $\psi \colon R/\operatorname{Ker}(\varphi) \to \operatorname{Im}(\varphi)$ whose composite with the quotient map $R \to R/\operatorname{Ker}(\varphi)$ is $\varphi$ with its target restricted to the image.
+from the quotient ring is well defined and is an isomorphism of rings. It is the unique ring map $\psi \colon R/\operatorname{Ker}(\varphi) \to \operatorname{Im}(\varphi)$ whose composite with the quotient map $R \to R/\operatorname{Ker}(\varphi)$ is $\varphi$ with its target restricted to the image.
 
 ## Remarks
 
-Judson states the theorem for rings that need not be commutative or have an identity, with ring homomorphisms only required to preserve sums and products: the kernel of a ring homomorphism $\psi \colon R \to S$ is an ideal, and there is a unique isomorphism $\eta \colon R/\ker\psi \to \psi(R)$ with $\psi = \eta\phi$, where $\phi$ is the canonical map to the quotient. Mathlib states it for a ring homomorphism from a ring to a ring, neither required to be commutative, as [RingHom.quotientKerEquivRange](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Quotient/Operations.lean#L115 "RingHom.quotientKerEquivRange").
+Judson states the theorem for rings that need not be commutative or have an identity, with ring homomorphisms only required to preserve sums and products: the kernel of a ring homomorphism $\psi \colon R \to S$ is an ideal, and there is a unique isomorphism $\eta \colon R/\ker\psi \to \psi(R)$ with $\psi = \eta\phi$, where $\phi$ is the canonical map to the quotient. Mathlib states it for an identity-preserving homomorphism between possibly noncommutative rings with identity, as [RingHom.quotientKerEquivRange](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Quotient/Operations.lean#L115 "RingHom.quotientKerEquivRange").
 
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Ideal of a ring](../ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
+- [Subring containing the identity](../../../Algebra/rings-and-fields/subring-with-identity.md)
 
 ## Proof depends on
 
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../quotient-ring.md)
+- [First isomorphism theorem for groups](../../../GroupTheory/group-basics/first-isomorphism-groups.md)
 
 ## Sources
 

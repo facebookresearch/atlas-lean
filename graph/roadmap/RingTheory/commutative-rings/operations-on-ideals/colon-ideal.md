@@ -2,7 +2,7 @@
 
 As in the Stacks Project's conventions (Section 10.2, Tag 00AQ), rings are commutative with $1$, and the zero ring is allowed.
 
-Let $R$ be a ring and $I$ an [ideal](../../commutative-rings/ideal.md) of $R$. For an element $a \in R$, the *colon* $(I : a)$ is the set of the $x \in R$ with $xa \in I$. More generally, for an ideal $J$ of $R$, the colon $(I : J)$ is the set of the $x \in R$ with $xJ \subseteq I$, that is, with $xy \in I$ for every $y \in J$.
+Let $R$ be a ring and $I$ an ideal of $R$. For an element $a \in R$, the *colon* $(I : a)$ is the set of the $x \in R$ with $xa \in I$. More generally, for an ideal $J$ of $R$, the colon $(I : J)$ is the set of the $x \in R$ with $xJ \subseteq I$, that is, with $xy \in I$ for every $y \in J$.
 
 ## Remarks
 
@@ -10,7 +10,7 @@ Mathlib defines the colon more generally for a submodule $N$ of a module $M$ and
 
 ## Depends on
 
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Ideal of a ring](../ideal.md)
 
 ## Sources
 
