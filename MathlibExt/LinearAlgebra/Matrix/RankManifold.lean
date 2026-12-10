@@ -358,6 +358,16 @@ private theorem trace_change {P : Matrix ι' ι K} {P' : Matrix ι ι' K} {Q : M
     rw [← Matrix.mul_assoc Pᵀ, tP', Matrix.one_mul]
   rw [e, trace_mul_comm, Matrix.mul_assoc, Matrix.mul_assoc, tQ, Matrix.mul_one]
 
+omit [DecidableEq ι'] [DecidableEq κ'] in
+/-- For matrices over a field `K` with finite index types `ι`, `κ`, `ι'`, `κ'`, where `ι` and
+`κ` have decidable equality: if `P' * P = 1` and `Q * Q' = 1`, then `X ↦ P' X Q'` undoes
+`X ↦ P X Q`. -/
+private theorem mul_mul_mul_mul_cancel {P : Matrix ι' ι K} {P' : Matrix ι ι' K}
+    {Q : Matrix κ κ' K} {Q' : Matrix κ' κ K} (hP' : P' * P = 1) (hQ : Q * Q' = 1)
+    (X : Matrix ι κ K) : P' * (P * X * Q) * Q' = X := by
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hP', Matrix.one_mul, Matrix.mul_assoc, hQ,
+    Matrix.mul_one]
+
 /-- The linear equivalence `X ↦ P X Q` with inverse `X ↦ P' X Q'`. -/
 private def changeEquiv (P : Matrix ι' ι K) (P' : Matrix ι ι' K) (Q : Matrix κ κ' K)
     (Q' : Matrix κ' κ K) (hP : P * P' = 1) (hP' : P' * P = 1) (hQ : Q * Q' = 1)
@@ -366,14 +376,8 @@ private def changeEquiv (P : Matrix ι' ι K) (P' : Matrix ι ι' K) (Q : Matrix
   invFun X := P' * X * Q'
   map_add' X Y := by rw [Matrix.mul_add, Matrix.add_mul]
   map_smul' c X := by rw [Matrix.mul_smul, Matrix.smul_mul, RingHom.id_apply]
-  left_inv X := by
-    simp only
-    rw [Matrix.mul_assoc, Matrix.mul_assoc, hQ, Matrix.mul_one, ← Matrix.mul_assoc, hP',
-      Matrix.one_mul]
-  right_inv X := by
-    simp only
-    rw [Matrix.mul_assoc, Matrix.mul_assoc, hQ', Matrix.mul_one, ← Matrix.mul_assoc, hP,
-      Matrix.one_mul]
+  left_inv := mul_mul_mul_mul_cancel hP' hQ
+  right_inv := mul_mul_mul_mul_cancel hP hQ'
 
 private theorem finrank_tangentSpace_mul_mul (F : Matrix ι κ K)
     {P : Matrix ι' ι K} {P' : Matrix ι ι' K} {Q : Matrix κ κ' K} {Q' : Matrix κ' κ K}
@@ -409,12 +413,8 @@ section NormalForm
 private theorem exists_equiv_sum_symm_inl' {ι : Type*} [Fintype ι] {k : ℕ} (r : Fin k ↪ ι) :
     ∃ e : ι ≃ Fin k ⊕ Fin (Fintype.card ι - k), ∀ i, e.symm (Sum.inl i) = r i := by
   classical
-  have hcard : Fintype.card {a // a ∉ Set.range r} = Fintype.card ι - k := by
-    rw [Fintype.card_subtype_compl, Set.card_range_of_injective r.injective, Fintype.card_fin]
-  let e : ι ≃ Fin k ⊕ Fin (Fintype.card ι - k) :=
-    (Equiv.sumCompl (· ∈ Set.range r)).symm.trans
-      ((Equiv.ofInjective r r.injective).symm.sumCongr (Fintype.equivFinOfCardEq hcard))
-  exact ⟨e, fun i => by simp [e, Equiv.sumCompl_apply_inl]⟩
+  obtain ⟨e, he⟩ := exists_equiv_sum_symm_inl_fin (r.trans (Fintype.equivFin ι).toEmbedding)
+  exact ⟨(Fintype.equivFin ι).trans e, fun i => by simp [he]⟩
 
 private theorem exists_normalForm {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
     (F : Matrix ι κ K) {k : ℕ} (hF : F.rank = k) :
@@ -653,15 +653,12 @@ theorem mem_normalSpace_iff (F Y : Matrix ι κ K) :
   · intro hY X hX
     obtain ⟨P, P', Q, Q', hP, hP', hQ, hQ', hPFQ⟩ := exists_normalForm F rfl
     have hX0 : P * X * Q ∈ tangentSpace (P * F * Q) := by
-      rw [mem_tangentSpace_mul_mul_iff F hP hP' hQ hQ']
-      rwa [← Matrix.mul_assoc, ← Matrix.mul_assoc, hP', Matrix.one_mul, Matrix.mul_assoc, hQ,
-        Matrix.mul_one]
+      rwa [mem_tangentSpace_mul_mul_iff F hP hP' hQ hQ', mul_mul_mul_mul_cancel hP' hQ]
     have hY0 : P'ᵀ * Y * Q'ᵀ ∈ normalSpace (P * F * Q) := by
       rw [mem_normalSpace_mul_mul_iff F hP hP' hQ hQ']
       have tP' : Pᵀ * P'ᵀ = 1 := by rw [← transpose_mul, hP', transpose_one]
       have tQ : Q'ᵀ * Qᵀ = 1 := by rw [← transpose_mul, hQ, transpose_one]
-      rwa [← Matrix.mul_assoc, ← Matrix.mul_assoc, tP', Matrix.one_mul, Matrix.mul_assoc, tQ,
-        Matrix.mul_one]
+      rwa [mul_mul_mul_mul_cancel tP' tQ]
     rw [hPFQ] at hX0 hY0
     rw [← trace_change hP' hQ X Y]
     exact trace_eq_zero_fromBlocks_one hX0 hY0
@@ -895,14 +892,24 @@ private theorem tangentConeAt_fromBlocks_one :
 
 end TangentConeHelpers
 
+/-- For matrices over a field `K` with finite index types `ι`, `κ`, `ι'`, `κ'`, where `ι` and
+`κ` have decidable equality: if `P' * P = 1` and `Q * Q' = 1`, then
+`rank (P * M * Q) = rank M`. -/
+private theorem rank_mul_mul_eq_of_mul_eq_one {K : Type*} [Field K] {ι' κ' : Type*}
+    [Fintype ι'] [Fintype κ'] [DecidableEq ι] [DecidableEq κ]
+    {P : Matrix ι' ι K} {P' : Matrix ι ι' K} {Q : Matrix κ κ' K} {Q' : Matrix κ' κ K}
+    (hP' : P' * P = 1) (hQ : Q * Q' = 1) (M : Matrix ι κ K) : (P * M * Q).rank = M.rank := by
+  apply le_antisymm
+  · exact (rank_mul_le_left _ _).trans (rank_mul_le_right _ _)
+  · calc M.rank = (P' * (P * M * Q) * Q').rank := by rw [mul_mul_mul_mul_cancel hP' hQ]
+      _ ≤ (P * M * Q).rank := (rank_mul_le_left _ _).trans (rank_mul_le_right _ _)
+
 /-- The tangent cone of `{rank ≤ k}` at a matrix of rank exactly `k` is the tangent space. -/
 theorem tangentConeAt_setOf_rank_le (F : Matrix ι κ ℝ) {k : ℕ} (hF : F.rank = k) :
     tangentConeAt ℝ {M : Matrix ι κ ℝ | M.rank ≤ k} F = (tangentSpace F : Set (Matrix ι κ ℝ)) := by
   classical
   obtain ⟨P, P', Q, Q', hP, hP', hQ, hQ', hPFQ⟩ := exists_normalForm F hF
-  have hcancel : ∀ X : Matrix ι κ ℝ, P' * (P * X * Q) * Q' = X := fun X => by
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hP', Matrix.one_mul, Matrix.mul_assoc, hQ,
-      Matrix.mul_one]
+  have hcancel := mul_mul_mul_mul_cancel hP' hQ
   ext y
   rw [SetLike.mem_coe]
   constructor
@@ -910,7 +917,7 @@ theorem tangentConeAt_setOf_rank_le (F : Matrix ι κ ℝ) {k : ℕ} (hF : F.ran
     have h1 := mul_mul_mem_tangentConeAt
       (t := {M : Matrix (Fin k ⊕ Fin (Fintype.card ι - k)) (Fin k ⊕ Fin (Fintype.card κ - k)) ℝ |
         M.rank ≤ k}) P Q
-      (fun M hM => le_trans ((rank_mul_le_left _ _).trans (rank_mul_le_right _ _)) hM) hy
+      (fun M hM => (rank_mul_mul_eq_of_mul_eq_one hP' hQ M).le.trans hM) hy
     rw [hPFQ, tangentConeAt_fromBlocks_one, SetLike.mem_coe, ← hPFQ,
       mem_tangentSpace_mul_mul_iff F hP hP' hQ hQ', hcancel] at h1
     exact h1
@@ -920,7 +927,7 @@ theorem tangentConeAt_setOf_rank_le (F : Matrix ι κ ℝ) {k : ℕ} (hF : F.ran
       exact hy
     rw [hPFQ, ← SetLike.mem_coe, ← tangentConeAt_fromBlocks_one] at h1
     have h2 := mul_mul_mem_tangentConeAt (t := {M : Matrix ι κ ℝ | M.rank ≤ k}) P' Q'
-      (fun M hM => le_trans ((rank_mul_le_left _ _).trans (rank_mul_le_right _ _)) hM) h1
+      (fun M hM => (rank_mul_mul_eq_of_mul_eq_one hP hQ' M).le.trans hM) h1
     rw [← hPFQ, hcancel, hcancel] at h2
     exact h2
 
@@ -1110,17 +1117,8 @@ theorem exists_localGraph (F : Matrix ι κ ℝ) {k : ℕ} (hF : F.rank = k) :
       Matrix (Fin k ⊕ Fin (Fintype.card ι - k)) (Fin k ⊕ Fin (Fintype.card κ - k)) ℝ :=
     (changeEquiv P P' Q Q' hP hP' hQ hQ').toContinuousLinearEquiv
   have hc : ∀ M, c M = P * M * Q := fun M => rfl
-  have hcancel : ∀ X : Matrix ι κ ℝ, P' * (P * X * Q) * Q' = X := fun X => by
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hP', Matrix.one_mul, Matrix.mul_assoc, hQ,
-      Matrix.mul_one]
-  have hrank : ∀ M : Matrix ι κ ℝ, (c M).rank = M.rank := by
-    intro M
-    apply le_antisymm
-    · rw [hc]
-      exact (rank_mul_le_left _ _).trans (rank_mul_le_right _ _)
-    · calc M.rank = (P' * (P * M * Q) * Q').rank := by rw [hcancel]
-        _ ≤ (P * M * Q).rank := (rank_mul_le_left _ _).trans (rank_mul_le_right _ _)
-        _ = (c M).rank := by rw [hc]
+  have hrank : ∀ M : Matrix ι κ ℝ, (c M).rank = M.rank :=
+    rank_mul_mul_eq_of_mul_eq_one hP' hQ
   refine ⟨c.trans e₀, U, g, hU, ?_, hg, c ⁻¹' V₀, ?_, ?_, ?_⟩
   · show (e₀ (c F)).1 ∈ U
     rw [hc, hPFQ]
