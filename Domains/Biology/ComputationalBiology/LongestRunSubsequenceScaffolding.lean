@@ -38,7 +38,7 @@ Dondi and Sikora, *The Longest Run Subsequence Problem: Further Complexity Resul
 
 set_option autoImplicit false
 
-namespace Domains.Biology.Bioinformatics.LongestRunSubsequenceScaffolding
+namespace Domains.Biology.ComputationalBiology.LongestRunSubsequenceScaffolding
 
 open Cslib.Bioinformatics.LongestRunSubsequence
 
@@ -250,7 +250,7 @@ theorem not_isOptimal_of_insertable_match (before after : List (Fin m.binCount))
 
 /-- For decidable reference-contig equality and a natural target `k`, a label occurring in at
 least `k` bins, or at least `k` different observed labels, suffices to retain exactly `k` bins.
-If neither test holds, the original number of bins is strictly less than `k²`.
+If neither test holds, the original number of bins is strictly less than $k^2$.
 Source: Dondi and Sikora, CPM 2021, §2, proof of Observation 6; lifted here to source bins. -/
 theorem kernel_cases [DecidableEq Ref] (k : ℕ) :
     let s := m.binSequence
@@ -268,7 +268,7 @@ theorem kernel_cases [DecidableEq Ref] (k : ℕ) :
     simpa [binSequence] using length_lt_sq_of_count_lt h.1 h.2
 
 /-- For decidable reference-contig equality and natural `k`, the label kernel has the same
-answer as the positional scaffolding instance. Its sequence has at most `k²` entries and its
+answer as the positional scaffolding instance. Its sequence has at most $k^2$ entries and its
 target is at most `k`. Source: Dondi and Sikora, CPM 2021, §2, Observation 6; equivalence to
 the positional decision problem is derived here. These bounds do not measure running time. -/
 theorem kernel_spec [DecidableEq Ref] (k : ℕ) :
@@ -335,7 +335,7 @@ private theorem scan_time [DecidableEq Ref] (k : ℕ) (xs : List (Fin m.binCount
 
 /-- For decidably equal reference labels and natural `k`, returning the empty instance with
 zero target on a positive kernel test and the original instance otherwise gives Dondi and
-Sikora's label kernel. The test makes at most `2 n²` reference-label comparisons for `n` bins;
+Sikora's label kernel. The test makes at most $2n^2$ reference-label comparisons for $n$ bins;
 this counts comparisons, not time on encoded inputs. Source: Dondi and Sikora, CPM 2021, §2,
 Observation 6 for the reduction; the comparison bound for this scan is derived here. -/
 theorem kernelTest_spec [DecidableEq Ref] (k : ℕ) :
@@ -478,11 +478,11 @@ private theorem sum_map_bound {α : Type*} (f : α → ℕ) (b : ℕ) (xs : List
     simpa [Nat.succ_mul, Nat.add_comm] using
       Nat.add_le_add (h x (by simp)) (ih fun y hy => h y (by simp [hy]))
 
-/-- For decidably equal reference labels, let `n` be the bin count and `d` the number of distinct
+/-- For decidably equal reference labels, let $n$ be the bin count and $d$ the number of distinct
 observed contigs. Even if all contig orders are tested, the total number of LCS table and
-reconstruction transitions is at most `d! (n (d n) + n + d n)`. The count excludes permutation
-generation, allocation and the cost of primitive operations. Derived here for the alternative
-order search; Schrinner et al., WABI 2020, §4.3 use a different dynamic program. -/
+reconstruction transitions is at most $d! \cdot (n \cdot dn + (n + dn))$. The count excludes
+permutation generation, allocation and the cost of primitive operations. Derived here for the
+alternative order search; Schrinner et al., WABI 2020, §4.3 use a different dynamic program. -/
 theorem orderSearch_transition_bound [DecidableEq Ref] :
     let s := m.binSequence
     let n := m.binCount
@@ -501,4 +501,4 @@ theorem orderSearch_transition_bound [DecidableEq Ref] :
 
 end ContigBinMap
 
-end Domains.Biology.Bioinformatics.LongestRunSubsequenceScaffolding
+end Domains.Biology.ComputationalBiology.LongestRunSubsequenceScaffolding
