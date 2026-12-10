@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/HigherANumbersBasePDigitPeriod.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "93e5ae2c2fbf582b25d94e39f5c1e23e4833967bd44970e601012529da4ed53c", "rationale": "Move and prove basePDigit_eventually_periodic_iff from WantedExt/NumberTheory/HigherANumbersPeriodicSumWanted.lean, preserving its statement and docstring. Also: Move the repeating digit average definition unchanged and prove fract_mul_pow_periodic with its original statement and docstring. Also: Rewrite the shifted integer interval with the public interval formulas rather than relying on definitional equality. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

@@ -37,8 +37,7 @@ Three profiles built from `unif` and `rightHalf`.
   worth `0` to it; still the cutter values the recipient's whole share exactly as much as its
   own, `1/3`.
 
-The teaching client imports `profileB`, `runB`, `runB_isLegal` and `runB_fair` for the strict-trim
-example. For any legal run, `run_cut_provenance` checks that the two cuts of the cake and the two
+For any legal run, `run_cut_provenance` checks that the two cuts of the cake and the two
 cuts of the trimmings are Robertson–Webb answers. A strict trim is also a cut answer; when there
 is no trim, the recorded endpoint is the existing right end of the named piece.
 -/

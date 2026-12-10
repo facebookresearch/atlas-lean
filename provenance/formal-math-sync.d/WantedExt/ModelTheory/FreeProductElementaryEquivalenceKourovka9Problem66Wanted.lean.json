@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/FreeProductElementaryEquivalenceKourovka9Problem66Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "41b79365e683491f36b57ce3d31a25b2533b40fa4f080f84daa7b50073a4fe02", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7975dd6f2bbb0633a9e9e0b1c38d13949360ae5ea3ebc34f58b7192f8c653346"}
-  ]
-}

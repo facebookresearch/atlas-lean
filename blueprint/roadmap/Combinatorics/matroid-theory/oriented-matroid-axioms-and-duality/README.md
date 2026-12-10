@@ -19,4 +19,4 @@ Cryptomorphic axiom systems for finite oriented matroids (signed circuits, vecto
 - [Oriented matroid geometry and LP](../oriented-matroid-geometry-and-lp/README.md): topological representation by pseudosphere arrangements, realizability, Mnëv universality, oriented-matroid linear programming, and the Bohne–Dress theorem.
 - [Infinite oriented matroids and tracts](../infinite-oriented-matroids-and-tracts/README.md): finitary and non-finitary infinite oriented matroids, infinite-rank duality obstructions, Dress–Wenzel fuzzy rings, and Baker–Bowler matroids over hyperfields and tracts.
 - [Representability of matroids](../representability-of-matroids/README.md): unoriented matroids and linear, multilinear, and entropic representability.
-- [Linear programming](../../../Geometry/convex-geometry/linear-programming/README.md): real Farkas alternatives and strong linear programming duality.
+- [Linear programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md): real Farkas alternatives and strong linear programming duality.
