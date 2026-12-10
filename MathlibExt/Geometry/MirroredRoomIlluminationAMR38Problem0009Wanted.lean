@@ -49,7 +49,7 @@ a light ray is absorbed if it hits a vertex? Only the second question is stated 
 answered it); the first is open and is the legacy entry
 `OpenConjectures/Combinatorics/IsEveryPolygonalRoomInThePlaneIlluminableFromSomePoint`.
 
-`WantedExt` cannot import `OpenConjectures` (`lakefile.toml` and `scripts/check_health.sh` allow
+`WantedExt` cannot import `OpenConjectures` (`lakefile.toml` and `scripts/checks/check_health.sh` allow
 only `MathlibExt`, `CSLibExt` and `PhyslibExt`), and the repository's polygonal-room and light-path
 definitions exist only in the legacy (non-`module`) entry
 `OpenConjectures/Combinatorics/IsEveryPolygonalRoomInThePlaneIlluminableFromSomePoint` (Straus's

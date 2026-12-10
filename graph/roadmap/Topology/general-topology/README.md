@@ -1,0 +1,28 @@
+# General topology
+
+Point-set topology of topological and metric spaces: connectedness, separation and cardinal invariants, homogeneous spaces, direct and inverse limits of spaces, restricted products, dimension theory, and Brouwer's invariance of domain and of dimension.
+
+- [Bounded components of the complement](bounded-components-of-the-complement/README.md)
+- [Connectedness](connectedness/README.md)
+- [Covering and inductive dimension](covering-and-inductive-dimension/README.md)
+- [Dimension-raising open maps](dimension-raising-open-maps/README.md)
+- [Direct limits of topological spaces](direct-limits-of-topological-spaces/README.md)
+- [Inverse limits of topological spaces](inverse-limits-of-topological-spaces/README.md)
+- [Irreducible sets and locally closed subsets](irreducible-sets-and-locally-closed-subsets/README.md)
+- [Krull dimension of topological spaces](krull-dimension-of-topological-spaces/README.md)
+- [Networks and monolithic spaces](networks-and-monolithic-spaces/README.md)
+- [Restricted products of topological spaces](restricted-products-of-topological-spaces/README.md)
+- [Selection principles](selection-principles/README.md)
+- [Hausdorff separation](hausdorff-separation/README.md)
+- [Invariance Of Domain](invariance-of-domain/README.md)
+- [Bounded metric $d/(1+d)$ is equivalent to $d$](dist-div-one-add-dist-balls-equivalent.md)
+- [Homogeneous topological space](homogeneous-space.md)
+- [Krull dimension drops on proper closed subsets of irreducible sets](topological-krull-dim-add-one-le-of-is-c.md)
+- [Kuratowski's closure-complement theorem](kuratowski-closure-complement.md)
+- [Non-strictly separated sets](is-separated.md)
+- [Normal space: points are closed and disjoint closed sets have disjoint open neighbourhoods](normal-space.md)
+- [Path component of a point](path-component.md)
+- [Baire category theorem for completely pseudometrizable spaces](baire-category-theorem.md)
+- [Urysohn's lemma](urysohn-lemma.md)
+- [Tietze extension theorem for functions into a closed interval](tietze-extension.md)
+- [Dugundji extension theorem for maps into locally convex spaces](dugundji-extension.md)

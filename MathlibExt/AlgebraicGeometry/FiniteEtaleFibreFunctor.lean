@@ -22,7 +22,9 @@ sets into types is `fibreFunctor x`.
 
 For an algebraically closed `K`, the automorphism group of `fintypeFibreFunctor x`, with Mathlib's
 profinite topology, is the arithmetic fundamental group `ArithmeticFundamentalGroup x` as a
-topological group (`autFintypeFibreFunctorContinuousMulEquiv`).
+topological group (`autFintypeFibreFunctorContinuousMulEquiv`), by an isomorphism that restricts
+automorphisms along the inclusion of finite sets into types
+(`exists_continuousMulEquiv_autFintypeFibreFunctor`).
 
 Source: The Stacks Project, Section 58.5 ([Tag 0BL6](https://stacks.math.columbia.edu/tag/0BL6)),
 the functor `F_x̄ : U ↦ |U_x̄|` and its description by lifts of `x̄`, and the proof of Lemma 58.5.5
@@ -100,12 +102,12 @@ theorem fintypeFibreFunctor_comp_incl (x : Spec (.of K) ⟶ X) :
     fintypeFibreFunctor x ⋙ FintypeCat.incl = fibreFunctor x :=
   rfl
 
-/-- **The arithmetic fundamental group is the automorphism group of the fibre functor.** For a
+/-- **Fibre-functor automorphisms form the arithmetic fundamental group of any scheme.** For a
 geometric point `x : Spec K ⟶ X`, restriction along the inclusion of finite sets into types is an
 isomorphism of topological groups from `Aut (fintypeFibreFunctor x)`, with Mathlib's profinite
 topology, onto the arithmetic fundamental group `ArithmeticFundamentalGroup x`, the automorphism
-group of `fibreFunctor x` with the fibre automorphism topology. No connectedness of `X` is
-needed. -/
+group of `fibreFunctor x` with the fibre automorphism topology. No connectedness of `X` is needed.
+-/
 def autFintypeFibreFunctorContinuousMulEquiv [IsAlgClosed K] (x : Spec (.of K) ⟶ X) :
     Aut (fintypeFibreFunctor x) ≃ₜ* ArithmeticFundamentalGroup x :=
   autContinuousMulEquivIncl (fintypeFibreFunctor x)
@@ -117,5 +119,25 @@ theorem autFintypeFibreFunctorContinuousMulEquiv_apply_asIso_hom_app [IsAlgClose
     (autFintypeFibreFunctorContinuousMulEquiv x σ).asIso.hom.app Y =
       FintypeCat.incl.map (σ.asIso.hom.app Y) :=
   rfl
+
+/-- **The arithmetic fundamental group is the automorphism group of the fibre functor.** For a
+geometric point `x : Spec K ⟶ X`, with `K` algebraically closed, there is an isomorphism of
+topological groups `e` from `Aut (fintypeFibreFunctor x)`, with Mathlib's profinite topology, onto
+the arithmetic fundamental group `ArithmeticFundamentalGroup x`, the automorphism group of
+`fibreFunctor x` with the fibre automorphism topology, that restricts automorphisms along the
+inclusion of finite sets into types: for every automorphism `σ` and every finite étale covering
+`Y`, `(e σ).asIso.hom.app Y = FintypeCat.incl.map (σ.asIso.hom.app Y)`, so `e σ` acts on each
+fibre as `σ` does. No connectedness of `X` is needed.
+
+Source: The Stacks Project, Definition 58.6.1
+([Tag 0BNC](https://stacks.math.columbia.edu/tag/0BNC)), for connected schemes.
+The comparison for arbitrary schemes is derived here. -/
+theorem exists_continuousMulEquiv_autFintypeFibreFunctor [IsAlgClosed K]
+    (x : Spec (.of K) ⟶ X) :
+    ∃ e : Aut (fintypeFibreFunctor x) ≃ₜ* ArithmeticFundamentalGroup x,
+      ∀ (σ : Aut (fintypeFibreFunctor x)) (Y : FiniteEtaleOver X),
+        (e σ).asIso.hom.app Y = FintypeCat.incl.map (σ.asIso.hom.app Y) :=
+  ⟨autFintypeFibreFunctorContinuousMulEquiv x,
+    autFintypeFibreFunctorContinuousMulEquiv_apply_asIso_hom_app x⟩
 
 end MathlibExt.AlgebraicGeometry.EtaleFibreFrobenius

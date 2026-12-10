@@ -1,0 +1,26 @@
+# Description logics
+
+Reasoning in the description logic ALC and its extensions: the tableau algorithm for ALC concept satisfiability, the finite tree model property and the complexity of satisfiability, ABox consistency and reasoning with general TBoxes, and undecidable reasoning problems for extensions with number restrictions on complex roles, ALCQIO, SHOIF, cardinality constraints (ALCSCC), fuzzy description logics, circumscription and abstraction. ALC itself and its correspondence with multimodal K are on the [Modal logic](../README.md) page.
+
+- [ALC tableau algorithm in Lean](alc-tableau-algorithm-in-lean/README.md)
+- [Tableau algorithm for ALC](alc-tableau-algorithm.md)
+- [Correctness of the ALC tableau algorithm](correctness-of-the-alc-tableau-algorithm.md)
+- [Decidability of ALC concept satisfiability](decidability-of-alc-concept-satisfiability.md)
+- [Finite tree model property of ALC](finite-tree-model-property-of-alc.md)
+- [ALC concept satisfiability is PSPACE-complete](alc-concept-satisfiability-is-pspace-complete.md)
+- [ALC ABox consistency is PSPACE-complete](alc-abox-consistency-is-pspace-complete.md)
+- [ALC with general TBoxes](alc-with-general-tboxes/README.md)
+- [Modal free description logics with non-rigid designators](modal-free-description-logics-with-non-rigid.md)
+- [Global-ontology satisfiability for modal ALCO with the universal role is undecidable](global-ontology-satisfiability-for-modal-alco-u.md)
+- [Monodic standpoint ALCOIF with one rigid role is undecidable](standpoint-alcoif-with-a-rigid-role-is.md)
+- [Query inseparability for ALC ontologies](query-inseparability-for-alc-ontologies/README.md)
+- [SHN with arbitrary roles in number restrictions is undecidable](shn-with-arbitrary-roles-in-number-restrictions.md)
+- [Temporal description logics](temporal-description-logics/README.md)
+- [Temporal free description logics with non-rigid designators are undecidable](temporal-free-description-logics-are.md)
+- [Concept satisfiability in ALC with inverse roles in value restrictions and number restrictions on compositions and inverses is undecidable](alc-with-number-restrictions-on-composition-and.md)
+- [Conservative extensions in description logics](conservative-extensions/README.md)
+- [Description logics with cardinality constraints](description-logics-with-cardinality-constraints/README.md)
+- [Extended description logics](extended-description-logics/README.md)
+- [Finite conjunctive query entailment over ALC with role cover axioms is undecidable](finite-conjunctive-query-entailment-over-alc.md)
+- [Finite entailment of unions of conjunctive queries from SHOIF knowledge bases is undecidable](finite-ucq-entailment-from-shoif-is-undecidable.md)
+- [Fuzzy description logics](fuzzy-description-logics/README.md)
