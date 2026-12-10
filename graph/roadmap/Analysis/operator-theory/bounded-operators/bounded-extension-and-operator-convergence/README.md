@@ -6,7 +6,8 @@ Extension of bounded linear maps from dense subspaces, comparison of norms, comp
 - [Equivalent norms](equivalent-norms.md)
 - [Two norms generate the same topology if and only if they are equivalent](equivalent-norms-generate-the-same-topology.md)
 - [The bounded operators into a Banach space form a Banach space](bounded-operators-into-a-banach-space-form-a-banach-space.md)
-- [Uniform and strong convergence of bounded operators](uniform-and-strong-convergence-of-operators.md)
+- [Uniform convergence of bounded operators](uniform-convergence-of-operators.md)
+- [Strong convergence of bounded operators](strong-convergence-of-operators.md)
 - [Uniform convergence of operators implies strong convergence](uniform-convergence-of-operators-implies-strong-convergence.md)
 - [The exponential of a bounded operator is a one-parameter uniformly continuous group](exponential-of-a-bounded-operator-is-a-uniformly-continuous-group.md)
 

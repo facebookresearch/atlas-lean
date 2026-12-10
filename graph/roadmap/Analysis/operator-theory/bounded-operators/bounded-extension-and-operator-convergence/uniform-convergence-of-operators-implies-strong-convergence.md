@@ -4,7 +4,8 @@ Let $X$ and $Y$ be normed spaces over the same field $\mathbb{R}$ or $\mathbb{C}
 
 ## Depends on
 
-- [Uniform and strong convergence of bounded operators](uniform-and-strong-convergence-of-operators.md)
+- [Uniform convergence of bounded operators](uniform-convergence-of-operators.md)
+- [Strong convergence of bounded operators](strong-convergence-of-operators.md)
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../bounded-linear-operator.md)
 
