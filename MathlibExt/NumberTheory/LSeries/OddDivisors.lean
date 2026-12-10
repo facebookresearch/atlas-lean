@@ -23,11 +23,12 @@ open Complex Finset
 open DirichletCharacter (LFunction_eq_LSeries LFunctionTrivChar
   LFunctionTrivChar_eq_mul_riemannZeta)
 
-/-- **Dirichlet series for odd-divisor sums.** For $k\ge0$ and $\Re(s)>k+1$, the series whose
-coefficient at $n$ is the sum of $d^k$ over the odd divisors $d$ of $n$ converges absolutely to
-$(1-2^{k-s})\zeta(s)\zeta(s-k)$.
+/-- **Dirichlet series for odd-divisor sums.** For every nonnegative integer $k$ and every complex
+number $s$ with $\Re(s)>k+1$, the series whose coefficient at $n$ is the sum of $d^k$ over the odd
+divisors $d$ of $n$ converges absolutely to $(1-2^{k-s})\zeta(s)\zeta(s-k)$.
 
-Source: R. J. Mathar, [*Survey of Dirichlet series of multiplicative arithmetic functions*](https://arxiv.org/pdf/1106.4038v2), §3.12, (3.74), p. 15. -/
+Source: R. J. Mathar, [*Survey of Dirichlet series of multiplicative arithmetic functions*](https://arxiv.org/pdf/1106.4038v2), §3.12, (3.74), p. 15. Mathar states the product identity; absolute convergence for $\Re(s)>k+1$
+is proved here. -/
 public theorem LSeriesHasSum_oddDivisorPow (k : ℕ) {s : ℂ} (hs : (k : ℝ) + 1 < s.re) :
     LSeriesHasSum (fun n : ℕ => ∑ d ∈ n.divisors.filter Odd, (d : ℂ) ^ k) s
       ((1 - (2 : ℂ) ^ ((k : ℂ) - s)) * riemannZeta s * riemannZeta (s - k)) := by
