@@ -1,6 +1,6 @@
 # Exponential extinction of the stochastic hypergraph SIS process
 
-Consider the exact continuous-time Markov hypergraph SIS process of [Spectral threshold for the mean-field hypergraph SIS model](spectral-threshold-for-the-mean-field-hypergraph-sis-model.md): node states $X_i(t) \in \{0,1\}$, infection rate $\beta \sum_h I_{ih} f(\sum_j X_j I_{jh})$ for susceptible node $i$, recovery rate $\delta$, and $W = I I^{\top}$. Assume $f$ is concave with $f(0) = 0$, and that initially each node is infected independently with probability $i_0$.
+Consider the exact continuous-time Markov hypergraph SIS process of [Spectral threshold for the mean-field hypergraph SIS model](mean-field-hypergraph-sis-local-stability.md): node states $X_i(t) \in \{0,1\}$, infection rate $\beta \sum_h I_{ih} f(\sum_j X_j I_{jh})$ for susceptible node $i$, recovery rate $\delta$, and $W = I I^{\top}$. Assume $f$ is concave with $f(0) = 0$, and that initially each node is infected independently with probability $i_0$.
 
 **Theorem.** For all $t \ge 0$,
 
@@ -16,7 +16,10 @@ With $K$ categories of hyperedges and concave $f_k$, the same bounds hold with $
 
 ## Depends on
 
-- [Spectral threshold for the mean-field hypergraph SIS model](spectral-threshold-for-the-mean-field-hypergraph-sis-model.md)
+- [Mean-field hypergraph SIS: local stability](mean-field-hypergraph-sis-local-stability.md)
+- [Mean-field hypergraph SIS: global stability](mean-field-hypergraph-sis-global-stability.md)
+- [Partitioned hypergraph SIS: local stability](partitioned-hypergraph-sis-local-stability.md)
+- [Partitioned hypergraph SIS: global stability](partitioned-hypergraph-sis-global-stability.md)
 
 ## Expansion
 
