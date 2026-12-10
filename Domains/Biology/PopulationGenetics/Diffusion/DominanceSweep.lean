@@ -52,9 +52,10 @@ the model of Ewing, Hermisson, Pfaffelhuber and Rudolf (2011) and proves its ele
 Of the limit theorems of the source, the wanted module
 `WantedExt.Biology.PopulationGenetics.Diffusion.DominanceSweepWanted` states Theorem 1,
 Theorem 3, the single-lineage statements (3.6) of Theorem 2 and (4.5) of Theorem 4, and
-(6.8) and (6.9) of Lemma 6.3 (it also states (6.2) for every dominance and the moments (6.4)).
-The value (6.10) of `meanExplosionTime` in Lemma 6.3 is proved in
-`Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMeanExplosionTimeEq`. The wanted
+(6.8) and (6.9) of Lemma 6.3 (it also states the moments (6.4)). The value (6.10) of
+`meanExplosionTime` in Lemma 6.3 is proved in
+`Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMeanExplosionTimeEq`, and (6.2) for
+every dominance in `Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixation`. The wanted
 module does not state (3.7) of Theorem 2 or (4.6) of Theorem 4, on several lineages, nor the
 process convergence (6.6) of Lemma 6.3 or its mean expansion (6.7), which Theorem 1 states with
 `E_0[T_Y*] = 4 c_cat / √π` substituted.
