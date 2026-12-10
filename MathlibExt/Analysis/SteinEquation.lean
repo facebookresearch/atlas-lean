@@ -49,22 +49,20 @@ private theorem frobenius_pow_bound {n : Type*} [Fintype n] [DecidableEq n]
     rwa [hmap]
   simpa using h.1.1 hA'
 
-/-- **The Stein equation: series solution and uniqueness.** Let $M$ and $N$ be finite square
-complex matrices whose eigenvalues all have modulus less than one, and let $W$ be a
-rectangular complex matrix of the corresponding dimensions. The series
-$\sum_{k \ge 0} (M^\top)^k W N^k$ converges absolutely, and its sum is the unique solution of
-$X = M^\top X N + W$.
+/-- **The Stein equation: series solution and uniqueness.** Let `M` and `N` be finite square
+complex matrices whose eigenvalues all have modulus less than one, and let `W` be a rectangular
+complex matrix of the corresponding dimensions. The series `∑ k, (Mᵀ) ^ k * W * N ^ k`
+converges absolutely, and its sum is the unique solution of `X = Mᵀ * X * N + W`.
 
 Absolute convergence means summability of the Frobenius norms of the terms. The finite index
-sets may be empty. The transpose $M^\top$ is the ordinary transpose, without complex
-conjugation.
+types may be empty. The transpose `Mᵀ` is ordinary transpose, without complex conjugation.
 
 Source: generalising B. D. O. Anderson and J. B. Moore, *Optimal Filtering*, Prentice-Hall,
 1979, Section 4.2, Lemma 2.1 and the existence and uniqueness argument in the proof of
 Theorem 2.1, pp. 64–65, https://users.cecs.anu.edu.au/~john/papers/BOOK/B02.PDF, which treat
-the case $M = N = F^\top$, $W = Q$ of a single square matrix $F$ (convergence of the series,
-and in Theorem 2.1 a symmetric nonnegative definite $Q$), not two matrices, a rectangular $W$
-or absolute convergence. -/
+the case `M = N = Fᵀ`, `W = Q` of a single square matrix `F` (convergence of the series, and
+in Theorem 2.1 a symmetric nonnegative definite `Q`), not two matrices, a rectangular `W` or
+absolute convergence. -/
 public theorem stein_equation_series_solution_unique
     {n m : Type*} [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
     (M : Matrix n n ℂ) (N : Matrix m m ℂ) (W : Matrix n m ℂ)
