@@ -1,0 +1,11 @@
+# Existence of a thermodynamic equilibrium
+
+This page asks when a mass-action chemical reaction network has a thermodynamic equilibrium. Such an equilibrium is a positive concentration vector at which every reaction is in detailed balance. The answer is a condition on the forward and reverse rate constants and on the stoichiometry.
+
+**Setting.** A chemical reaction network has $m$ species with concentrations $x\in\mathbb R^m_+$, $c$ complexes collected in the complex-stoichiometric matrix $Z\in\mathbb R^{m\times c}$, and $r$ reversible reactions forming a directed complex graph with incidence matrix $B\in\mathbb R^{c\times r}$. The entry $Z_{i\rho}$ is the stoichiometric coefficient of species $i$ in complex $\rho$. The $j$-th reaction goes from a substrate complex $\mathcal S_j$ to a product complex $\mathcal P_j$, and the $j$-th column of $B$ has $-1$ in row $\mathcal S_j$, $+1$ in row $\mathcal P_j$ and zeros elsewhere. The stoichiometric matrix is $S=ZB$ and mass-action kinetics gives $\dot x=Sv(x)$, with $v_j(x)=k^{\rm forw}_j\prod_{i=1}^m x_i^{Z_{i\mathcal S_j}}-k^{\rm rev}_j\prod_{i=1}^m x_i^{Z_{i\mathcal P_j}}$, where $k^{\rm forw}_j,k^{\rm rev}_j\ge0$ are the forward and reverse rate constants of the $j$-th reaction. For every $j$, the constants $k^{\rm forw}_j$ and $k^{\rm rev}_j$ are not both equal to zero, because otherwise the $j$-th reaction is not active. A *thermodynamic equilibrium* is an $x^*\in\mathbb R^m_+$ with $v(x^*)=0$ (detailed balance). Let $K^{eq}_j=k^{\rm forw}_j/k^{\rm rev}_j$ (defined when $k^{\rm rev}_j\neq0$) and $K^{eq}=(K^{eq}_1,\dots,K^{eq}_r)^\top$. The map $\mathrm{Ln}$ acts componentwise, $\mathrm{Ln}(y)=(\ln y_1,\dots,\ln y_r)^\top$, and $\operatorname{im}S^\top$ is the image (column space) of $S^\top$.
+
+**Proposition.** A thermodynamic equilibrium exists iff all forward and reverse rate constants are positive and $\mathrm{Ln}(K^{eq})\in\operatorname{im}S^\top$ (the Wegscheider conditions).
+
+## Sources
+
+- Arjan van der Schaft, Shodhan Rao and Bayu Jayawardhana, "On the Mathematical Structure of Balanced Chemical Reaction Networks Governed by Mass Action Kinetics", arXiv:1110.6078 (2011), Proposition 3.2, <https://doi.org/10.48550/arXiv.1110.6078>.

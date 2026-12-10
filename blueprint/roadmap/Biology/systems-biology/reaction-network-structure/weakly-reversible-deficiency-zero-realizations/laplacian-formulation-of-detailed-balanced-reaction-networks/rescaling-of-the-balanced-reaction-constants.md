@@ -1,0 +1,15 @@
+# Rescaling of the balanced reaction constants
+
+The dynamics of a mass-action network with a thermodynamic equilibrium can be written with a symmetric weighted Laplacian. Its weights depend on a chosen reference equilibrium. This page asks how these weights change when another thermodynamic equilibrium is used as the reference.
+
+**Setting.** A chemical reaction network has $m$ species with concentrations $x\in\mathbb R^m_+$, $c$ complexes collected in the complex-stoichiometric matrix $Z\in\mathbb R^{m\times c}$, and $r$ reversible reactions forming a directed complex graph with incidence matrix $B\in\mathbb R^{c\times r}$. The entry $Z_{i\rho}$ is the stoichiometric coefficient of species $i$ in complex $\rho$. The $j$-th reaction goes from a substrate complex $\mathcal S_j$ to a product complex $\mathcal P_j$, and the $j$-th column of $B$ has $-1$ in row $\mathcal S_j$, $+1$ in row $\mathcal P_j$ and zeros elsewhere. The stoichiometric matrix is $S=ZB$ and mass-action kinetics gives $\dot x=Sv(x)$, with $v_j(x)=k^{\rm forw}_j\prod_{i=1}^m x_i^{Z_{i\mathcal S_j}}-k^{\rm rev}_j\prod_{i=1}^m x_i^{Z_{i\mathcal P_j}}$, where $k^{\rm forw}_j,k^{\rm rev}_j\ge0$ are the forward and reverse rate constants of the $j$-th reaction. A *thermodynamic equilibrium* is an $x^*\in\mathbb R^m_+$ with $v(x^*)=0$ (detailed balance). The maps $\mathrm{Ln}$ and $\mathrm{Exp}$ act componentwise ($\mathrm{Ln}(y)_i=\ln y_i$, $\mathrm{Exp}(y)_i=e^{y_i}$), and $x/x^*$ is the componentwise quotient. Fix a thermodynamic equilibrium $x^*$, the reference equilibrium. The *balanced reaction constant* of the $j$-th reaction is the common value of its forward and reverse rates at $x^*$, $\kappa_j(x^*)=k^{\rm forw}_j\prod_i (x^*_i)^{Z_{i\mathcal S_j}}=k^{\rm rev}_j\prod_i (x^*_i)^{Z_{i\mathcal P_j}}>0$, and $\mathcal K(x^*)=\mathrm{diag}(\kappa_1(x^*),\dots,\kappa_r(x^*))$. With these constants, the dynamics is
+
+$$\dot x=-Z\,B\,\mathcal K(x^*)\,B^\top\,\mathrm{Exp}\Bigl(Z^\top\mathrm{Ln}\frac{x}{x^*}\Bigr),$$
+
+where $L=B\mathcal K(x^*)B^\top$ is a symmetric weighted Laplacian of the complex graph. The complex graph is *connected* if any two complexes are joined by a path of reactions, ignoring the direction of the reactions.
+
+**Proposition.** For a connected complex graph, changing the reference equilibrium only rescales $\mathcal K$ by a positive constant. That is, for any other thermodynamic equilibrium $x^{**}$ there is a constant $d^{**}>0$ with $\mathcal K(x^{**})=d^{**}\mathcal K(x^*)$.
+
+## Sources
+
+- Arjan van der Schaft, Shodhan Rao and Bayu Jayawardhana, "On the Mathematical Structure of Balanced Chemical Reaction Networks Governed by Mass Action Kinetics", arXiv:1110.6078 (2011), Proposition 3.6, <https://doi.org/10.48550/arXiv.1110.6078>.
