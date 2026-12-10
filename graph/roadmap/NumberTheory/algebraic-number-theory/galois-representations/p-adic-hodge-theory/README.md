@@ -298,7 +298,7 @@ convention on each page that uses them. The main source is Fontaine–Ouyang's b
 - [The components are `ℂ_p`-linear](hodge-tate-component-c-smul.md)
 - [Finite support hodge Tate Number](finite-support-hodge-tate-number.md)
 - [`dim_K D_HT(V) = Σᵢ hᵢ`](finrank-periods-hodge-tate-action-eq-fin.md)
-- [`Σᵢ hᵢ ≤ dim_{ℚ_p} V`](finsum-hodge-tate-number-le.md)
+- [$\sum_i h_i \le \dim_{\mathbb{Q}_p} V$](finsum-hodge-tate-number-le.md)
 - [`V` is Hodge–Tate if and only if `Σᵢ hᵢ = dim_{ℚ_p} V`](is-hodge-tate-iff-finsum-hodge-tate-numb.md)
 - [The filtration of `D_dR(V)`](de-rham-filtration.md)
 - [`D_dR(V)` as a filtered vector space](de-rham-decreasing-filtration.md)
