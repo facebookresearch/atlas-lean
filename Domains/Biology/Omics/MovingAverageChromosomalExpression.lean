@@ -40,7 +40,7 @@ endpoint convention and explicit treatment of unmatched or constant data are mod
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.MovingAverageChromosomalExpression
+namespace Domains.Biology.Omics.MovingAverageChromosomalExpression
 
 open Domains.Biology.Omics.ChromosomalMovingAverage
 open MathlibExt.Probability.FiniteProbability
@@ -52,8 +52,8 @@ variable {C G R E I : Type*} {length : C → ℕ} {w : ℕ}
 /-- For a cell `y`, a finite normal panel `ref` and a genomic order of its positive-variance
  genes on finitely many chromosomes, the difference of the centered profiles at any two full
  width-`w` positions equals the difference of the two window sums of reference z-scores divided
- by `w`. Each sum uses the `w` consecutive ranks starting `⌊(w−1)/2⌋` before its own center;
- the two positions need not be on the same chromosome. Derived here from the smoothing and
+ by `w`. Each sum uses the `w` consecutive ranks starting $\lfloor (w-1)/2 \rfloor$ before its own
+ center; the two positions need not be on the same chromosome. Derived here from the smoothing and
  centering in Chung et al. (2017), Methods, “Copy number inference from RNA-seq data”. -/
 theorem profile_sub_profile [Fintype C] [Fintype R] (ref : G → R → ℝ) (y : G → ℝ)
     (genome : GenomicOrder ref length) (p q : ProfilePosition length w) :
@@ -136,4 +136,4 @@ noncomputable def exomeAgreement? [Fintype R] [Fintype I] [Nonempty I] (ref : G 
   let means := copyNumberBinMeans bp start locus score dna
   signedPearson? (fun b ↦ (means b).1) (fun b ↦ (means b).2)
 
-end Domains.Biology.Bioinformatics.MovingAverageChromosomalExpression
+end Domains.Biology.Omics.MovingAverageChromosomalExpression
