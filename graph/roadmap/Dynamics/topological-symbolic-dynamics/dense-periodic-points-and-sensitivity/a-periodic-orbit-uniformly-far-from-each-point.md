@@ -11,16 +11,16 @@ The point $q$ may depend on $x$; the separation $c$ does not.
 ## Depends on
 
 - [Devaney chaos on an infinite metric space](devaney-chaos-on-an-infinite-metric-space.md)
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Preperiodic point of a given type](../is-preperiodic-pt-of-type.md) (type $(0,m)$ for a positive period $m$)
-- [Forward orbit](../forward-orbit.md)
-- [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Preperiodic point of a given type](../preperiodic-points-and-grand-orbits/is-preperiodic-pt-of-type.md) (type $(0,m)$ for a positive period $m$)
+- [Forward orbit](../preperiodic-points-and-grand-orbits/forward-orbit.md)
+- [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md)
 
 ## Proof depends on
 
-- [A set is dense iff it meets every nonempty basis element](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
-- [Preperiodic point of a given type](../is-preperiodic-pt-of-type.md) (type $(0,m)$ for a positive period $m$)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
+- [A set is dense iff it meets every nonempty basis element](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
+- [Preperiodic point of a given type](../preperiodic-points-and-grand-orbits/is-preperiodic-pt-of-type.md) (type $(0,m)$ for a positive period $m$)
+- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 
 ## Expansion
 

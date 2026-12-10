@@ -7,18 +7,18 @@ Let $f:X\to X$ be continuous on an infinite metric space $(X,d)$. Assume that $f
 - [Open-set transitivity for a map of a metric space](open-set-transitivity-of-a-map.md)
 - [Devaney chaos on an infinite metric space](devaney-chaos-on-an-infinite-metric-space.md)
 - [Sensitive dependence for a map of a metric space](sensitive-dependence-for-a-metric-map.md)
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [A set is dense iff it meets every nonempty basis element](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
-- [Preperiodic point of a given type](../is-preperiodic-pt-of-type.md) (type $(0,m)$ for a positive period $m$)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [A set is dense iff it meets every nonempty basis element](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
+- [Preperiodic point of a given type](../preperiodic-points-and-grand-orbits/is-preperiodic-pt-of-type.md) (type $(0,m)$ for a positive period $m$)
 
 ## Proof depends on
 
 - [A periodic orbit uniformly far from each point](a-periodic-orbit-uniformly-far-from-each-point.md)
 - [Open-set transitivity for a map of a metric space](open-set-transitivity-of-a-map.md)
-- [A set is dense iff it meets every nonempty basis element](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
-- [Preperiodic point of a given type](../is-preperiodic-pt-of-type.md) (type $(0,m)$ for a positive period $m$)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
+- [A set is dense iff it meets every nonempty basis element](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md)
+- [Preperiodic point of a given type](../preperiodic-points-and-grand-orbits/is-preperiodic-pt-of-type.md) (type $(0,m)$ for a positive period $m$)
+- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 
 ## Expansion
 

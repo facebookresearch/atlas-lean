@@ -10,9 +10,9 @@ Here $f^n$ means $n$ iterations of $f$.
 
 ## Depends on
 
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Forward orbit](../forward-orbit.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
+- [Forward orbit](../preperiodic-points-and-grand-orbits/forward-orbit.md)
 
 ## Sources
 
