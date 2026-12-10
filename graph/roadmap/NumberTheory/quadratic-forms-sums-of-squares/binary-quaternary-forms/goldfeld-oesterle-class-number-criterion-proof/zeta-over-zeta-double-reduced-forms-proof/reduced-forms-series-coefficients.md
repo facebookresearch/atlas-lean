@@ -34,16 +34,6 @@ depending only on $\beta$ modulo $2n$. Two counts give $R(n) = 2N(n)$ and $N(n) 
    $\beta = 2\beta'$ with $\beta'^2 \equiv D/4 \pmod{2^k}$, which has one solution modulo $2^k$ for $k = 1$ and none for $k \ge 2$, matching
    $\chi_D(2) = 0$.
 
-## Depends on
-
-- [Small coefficients of the reduced-forms series and the class number](../reduced-forms-series-small-coefficient-sum.md), for $Q$, $a(q)$ and $b_n$
-- [Values and Euler product of $|\mu| \star \chi_D$](../../../../zeta-l-functions/dedekind-zeta-functions/abs-moebius-mul-kronecker-sym-values-has.md), for $\nu_D$
-
-## Proof depends on
-
-- [Each class of positive definite binary forms contains exactly one reduced form](../../binary-quadratic-forms/exists-unique-gauss-reduced-properly-equ.md), for the reduced form of each element of $\Phi$
-- [Kronecker symbol](../../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), for $\chi_D$
-
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, (1.3.2) (p. 312), whose right-hand side is $B(s)$ and whose left-hand side has the coefficients $\nu_n$, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
