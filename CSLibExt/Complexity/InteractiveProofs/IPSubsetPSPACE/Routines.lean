@@ -619,4 +619,221 @@ theorem exec_popBlk {n L : ℕ} {s : Regs R} {t a y : R} (hta : t ≠ a) (hty : 
   rw [e2] at hmv
   exact .seq hloop (.seq hpop hmv)
 
+/-- **Dropping a block.** `dropBlk t` removes the self-delimiting block on top of $t$: if
+$t = \mathrm{delimit}(l) \mathbin{+\!\!+} r$ then $t \leftarrow r$. -/
+def dropBlk (t : R) : Cmd R J P := .whl t false true (.pop t ;; .pop t) ;; .pop t
+
+theorem exec_dropBlk {n L : ℕ} {s : Regs R} {t : R} {l rest : List Bool}
+    (ht : s t = delimit l ++ rest) (hn : n + 3 ≤ B) (hL : L ≤ B) (hs : Bd L s) :
+    Exec body Ret B n (dropBlk t) s (update s t rest) := by
+  let c : Cmd R J P := .pop t ;; .pop t
+  have hrun : ∀ (e : Bool) es u, u t = blkCode rest (e :: es) →
+      run1 c u = update u t (blkCode rest es) := by
+    intro e es u hu
+    rw [blkCode_cons] at hu
+    simp [c, run1, hu, update_idem]
+  have hfold : ∀ es u, u t = blkCode rest es →
+      es.foldl (fun u _ => run1 c u) u = update u t (false :: rest) := by
+    intro es
+    induction es with
+    | nil =>
+      intro u hu
+      have hu' : u t = false :: rest := by simpa [blkCode] using hu
+      simp only [List.foldl_nil]
+      rw [← hu', update_eq_self]
+    | cons e es ih =>
+      intro u hu
+      rw [List.foldl_cons, hrun e es u hu, ih _ (by rw [update_self]), update_idem]
+  have hloop := exec_whl_lf (body := body) (Ret := Ret) (B := B) (n := n + 1) (L := L) (a := t)
+    (c := c) ⟨trivial, trivial⟩ (by simp [c, dep]; omega) (by simp [c, pc]; omega)
+    (blkCode rest) (loopOn_blkCode rest) (Bd L) (fun u h => h)
+    (fun e es u hu hi => by
+      rw [hrun e es u hu]
+      refine ⟨by rw [update_self], hi.update t ?_⟩
+      have := hi t
+      rw [hu, blkCode_cons] at this
+      simp only [List.length_cons] at this
+      omega)
+    l s (by rw [ht, delimit_append]) hs
+  rw [hfold l s (by rw [ht, delimit_append])] at hloop
+  have hpop := exec_pop (body := body) (Ret := Ret) (B := B) (n := n)
+    (s := update s t (false :: rest)) t (by omega) (fun r => by
+      by_cases h : r = t
+      · rw [h, update_self]
+        have := hs t; rw [ht, delimit_eq] at this; simp at this ⊢; omega
+      · rw [update_of_ne h]; have := hs r; omega)
+  simp only [update_self, List.tail_cons, update_idem] at hpop
+  exact .seq hloop hpop
+
+/-- **Bitstring encoding of a list of bits.** `encL l = flatMap (b ↦ [true, b, false]) l`, the
+canonical bitstring encoding of a `List Bool` (`MetaMathlibExt.BitstringEncoding.bitEncode`). -/
+def encL (l : List Bool) : List Bool := l.flatMap fun b => [true, b, false]
+
+theorem delimit_encL (l : List Bool) :
+    delimit (encL l) = l.flatMap (fun c => [true, true, true, c, true, false]) ++ [false] := by
+  induction l with
+  | nil => rfl
+  | cons c l ih =>
+    rw [show encL (c :: l) = true :: c :: false :: encL l from rfl]
+    simp only [delimit, ih, List.flatMap_cons, List.cons_append, List.nil_append]
+
+/-- **Prepending an encoded block.** `prepEnc a w y` pushes the self-delimiting form of the
+encoding of $a$ onto $w$, with $y$ as an empty scratch register:
+$w \leftarrow \mathrm{delimit}(\mathrm{encL}(a)) \mathbin{+\!\!+} w$. -/
+def prepEnc (a w y : R) : Cmd R J P :=
+  mv a y ;; .push w false ;; .whl y true true (popPush y [(w, some false), (w, some true),
+    (w, none), (w, some true), (w, some true), (w, some true), (a, none)])
+
+theorem exec_prepEnc {n : ℕ} {s : Regs R} {a w y : R} (haw : a ≠ w) (hay : a ≠ y) (hwy : w ≠ y)
+    (hy : s y = []) (hn : n + 5 ≤ B) (hs : Bd B s)
+    (hs' : Bd B (update s w (delimit (encL (s a)) ++ s w))) :
+    Exec body Ret B n (prepEnc a w y) s (update s w (delimit (encL (s a)) ++ s w)) := by
+  set s₁ := update (update s a []) y ((s a).reverse ++ s y) with hs₁
+  have hb₁ : Bd B s₁ := (hs.update a (by simp)).update y
+    (by rw [hy, List.append_nil, List.length_reverse]; exact hs a)
+  have h1 := exec_mv (body := body) (Ret := Ret) (n := n + 1) hay (by omega) hs hb₁
+  have hs₁w : s₁ w = s w := by rw [hs₁, update_of_ne hwy, update_of_ne (Ne.symm haw)]
+  have hw : (false :: s w).length ≤ B := by
+    have := hs' w; simp [delimit_encL] at this; simp; omega
+  have hb₂ : Bd B (update s₁ w (false :: s₁ w)) := hb₁.update w (by rw [hs₁w]; exact hw)
+  have h2 := exec_push (body := body) (Ret := Ret) (n := n + 1) (s := s₁) w false (by omega) hb₂
+  have e : ppl y [(w, some false), (w, some true), (w, none), (w, some true), (w, some true),
+      (w, some true), (a, none)] (s a).reverse (update s₁ w (false :: s₁ w)) =
+      update s w (delimit (encL (s a)) ++ s w) := by
+    funext r
+    by_cases hr : r = y
+    · subst hr; simp [ppl, hy, Ne.symm hwy]
+    · by_cases hr' : r = w
+      · subst hr'
+        simp only [ppl, hr, ite_false, update_self, hs₁w, delimit_encL, List.append_assoc]
+        simp [pushedOn, haw, rev_flatMap_rev]
+      · by_cases hr'' : r = a
+        · subst hr''
+          simp [ppl, hr, pushedOn, Ne.symm haw, hs₁, update_of_ne hr', 
+            rev_flatMap_rev]
+        · simp [ppl, hr, hr', hr'', pushedOn, Ne.symm hr', Ne.symm hr'', hs₁]
+  have h3 := exec_ppLoop (body := body) (Ret := Ret) (n := n) (a := y)
+    (ps := [(w, some false), (w, some true), (w, none), (w, some true), (w, some true),
+      (w, some true), (a, none)]) (by simp [hwy, hay])
+    (by omega) (s a).reverse (update s₁ w (false :: s₁ w))
+    (by rw [update_of_ne (Ne.symm hwy), hs₁]; simp [hy]) hb₂ (by rw [e]; exact hs')
+  rw [e] at h3
+  exact .seq h1 (.seq h2 h3)
+
+/-- **Code of a reversed encoding.** `d3Code es = flatMap (c ↦ [false, c, true]) es`, so that
+`(encL v).reverse = d3Code v.reverse`. -/
+def d3Code (es : List Bool) : List Bool := es.flatMap fun c => [false, c, true]
+
+theorem d3Code_cons (e : Bool) (es : List Bool) :
+    d3Code (e :: es) = false :: e :: true :: d3Code es := rfl
+
+theorem length_d3Code (es : List Bool) : (d3Code es).length = 3 * es.length := by
+  induction es with
+  | nil => rfl
+  | cons e es ih => rw [d3Code_cons]; simp only [List.length_cons, ih]; omega
+
+theorem encL_reverse (v : List Bool) : (encL v).reverse = d3Code v.reverse := by
+  induction v with
+  | nil => rfl
+  | cons c v ih =>
+    rw [show encL (c :: v) = [true, c, false] ++ encL v from rfl, List.reverse_append, ih]
+    simp [d3Code]
+
+/-- **Decoding a reversed encoding.** `dec3 o m` pops a reversed encoding off $o$ and pushes the
+decoded bits onto $m$: if $o = \mathrm{rev}(\mathrm{encL}(v))$ then $o \leftarrow []$ and
+$m \leftarrow v \mathbin{+\!\!+} m$. -/
+def dec3 (o m : R) : Cmd R J P := .whl o true true (.pop o ;; popPush o [(m, none)] ;; .pop o)
+
+theorem exec_dec3 {n L : ℕ} {s : Regs R} {o m : R} (hom : o ≠ m) {v : List Bool}
+    (ho : s o = (encL v).reverse) (hn : n + 5 ≤ B) (hL : L + 3 ≤ B) (hs : Bd L s)
+    (hs' : (v ++ s m).length ≤ L) :
+    Exec body Ret B n (dec3 o m) s (update (update s o []) m (v ++ s m)) := by
+  let c : Cmd R J P := .pop o ;; popPush o [(m, none)] ;; .pop o
+  have hrun : ∀ (e : Bool) es u, u o = d3Code (e :: es) →
+      run1 c u = update (update u o (d3Code es)) m (e :: u m) := by
+    intro e es u hu
+    rw [d3Code_cons] at hu
+    cases e <;> simp [c, run1, popPush, pushes, hu, update_idem, update_of_ne hom,
+      update_of_ne (Ne.symm hom)] <;> regs_eq
+  have hfold : ∀ es u, u o = d3Code es →
+      es.foldl (fun u _ => run1 c u) u = update (update u o []) m (es.reverse ++ u m) := by
+    intro es
+    induction es with
+    | nil =>
+      intro u hu
+      simp only [List.foldl_nil, List.reverse_nil, List.nil_append]
+      have : u o = [] := hu
+      regs_eq
+    | cons e es ih =>
+      intro u hu
+      rw [List.foldl_cons, hrun e es u hu,
+        ih _ (by rw [update_of_ne hom, update_self])]
+      regs_eq
+  let Inv : Regs R → Prop := fun u => Bd L u ∧ 3 * (u m).length + (u o).length ≤ 3 * L
+  have hloop := exec_whl_lf (body := body) (Ret := Ret) (B := B) (n := n) (L := L) (a := o)
+    (onF := true) (onT := true)
+    (c := c) ⟨trivial, lf_popPush o _, trivial⟩ (by simp [c, dep, popPush, pushes]; omega)
+    (by simp [c, pc, popPush, pushes]; omega) d3Code (fun es => by cases es <;> rfl) Inv
+    (fun u h => h.1)
+    (fun e es u hu hi => by
+      rw [hrun e es u hu]
+      have h1 := hi.2
+      rw [hu, d3Code_cons] at h1
+      simp only [List.length_cons] at h1
+      refine ⟨by rw [update_of_ne hom, update_self], fun r => ?_, ?_⟩
+      · by_cases h : r = m
+        · rw [h, update_self, List.length_cons]; omega
+        · by_cases h' : r = o
+          · rw [h', update_of_ne hom, update_self]; have := hi.1 o; rw [hu, d3Code_cons] at this
+            simp only [List.length_cons] at this; omega
+          · rw [update_of_ne h, update_of_ne h']; exact hi.1 r
+      · rw [update_self, update_of_ne hom, update_self, List.length_cons]; omega)
+    v.reverse s (by rw [ho, encL_reverse]) ⟨hs, by
+      have h1 : (s o).length = 3 * v.length := by
+        rw [ho, encL_reverse, length_d3Code, List.length_reverse]
+      simp only [List.length_append] at hs'
+      omega⟩
+  rw [hfold v.reverse s (by rw [ho, encL_reverse]), List.reverse_reverse] at hloop
+  exact hloop
+
+theorem flatMap_const (b : Bool) (l : List Bool) :
+    l.flatMap (fun _ => [b]) = List.replicate l.length b := by
+  induction l with
+  | nil => rfl
+  | cons c l ih => simp [ih, List.replicate_succ]
+
+/-- **Filling with a constant.** `fill b wid z y` pushes $|wid|$ copies of the bit $b$ onto $z$,
+with $y$ as an empty scratch register: $z \leftarrow b^{|wid|} \mathbin{+\!\!+} z$. -/
+def fill (b : Bool) (wid z y : R) : Cmd R J P :=
+  mv wid y ;; .whl y true true (popPush y [(wid, none), (z, some b)])
+
+theorem exec_fill {n : ℕ} {s : Regs R} (b : Bool) {wid z y : R} (hwz : wid ≠ z) (hwy : wid ≠ y)
+    (hzy : z ≠ y) (hy : s y = []) (hn : n + 4 ≤ B) (hs : Bd B s)
+    (hs' : Bd B (update s z (List.replicate (s wid).length b ++ s z))) :
+    Exec body Ret B n (fill b wid z y) s (update s z (List.replicate (s wid).length b ++ s z)) := by
+  set s₁ := update (update s wid []) y ((s wid).reverse ++ s y) with hs₁
+  have hb₁ : Bd B s₁ := (hs.update wid (by simp)).update y
+    (by rw [hy, List.append_nil, List.length_reverse]; exact hs wid)
+  have h1 := exec_mv (body := body) (Ret := Ret) (n := n + 1) hwy (by omega) hs hb₁
+  have e : ppl y [(wid, none), (z, some b)] (s wid).reverse s₁ =
+      update s z (List.replicate (s wid).length b ++ s z) := by
+    funext r
+    by_cases hr : r = y
+    · subst hr; simp [ppl, hy, Ne.symm hzy]
+    · by_cases hr' : r = z
+      · subst hr'
+        simp [ppl, hr, pushedOn_cons_ne hwz, pushedOn_cons_self, pushedOn_nil', hs₁,
+          flatMap_const, update_of_ne (Ne.symm hwz)]
+      · by_cases hr'' : r = wid
+        · subst hr''
+          simp [ppl, hr, pushedOn_cons_self, pushedOn_cons_ne (Ne.symm hwz), pushedOn_nil', hs₁,
+            update_of_ne hr']
+        · simp [ppl, hr, hr', hr'', pushedOn_cons_ne (Ne.symm hr''),
+            pushedOn_cons_ne (Ne.symm hr'), pushedOn_nil', flatMap_nil_fun, hs₁]
+  have h2 := exec_ppLoop (body := body) (Ret := Ret) (n := n) (a := y)
+    (ps := [(wid, none), (z, some b)]) (by simp [hwy, hzy])
+    (by omega) (s wid).reverse s₁ (by rw [hs₁]; simp [hy]) hb₁ (by rw [e]; exact hs')
+  rw [e] at h2
+  exact .seq h1 h2
+
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
