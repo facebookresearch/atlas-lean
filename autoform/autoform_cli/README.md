@@ -243,7 +243,7 @@ gives the scopes, ownership rules, JSON and every field.
 
 #### work run
 
-To contribute unattended, [launch the work loop](../README.md#run-agents-in-parallel).
+To contribute unattended, launch [the work loop](reference/work-loop.md).
 Pass `work status` the same `--checkout`, `--repo` or `--state-dir` you gave
 `work run`.
 
@@ -405,4 +405,3 @@ Each area's contract has its own page:
 - [Project inspection](reference/project-inspection.md): what `project inspect` and `project versions` report.
 - [The published site](reference/site.md): what render writes and publishes, MathJax, subdirectory projects, and Pages deploys and reports.
 - [Runtime and publication](reference/runtime-and-publication.md): `doctor`, the in-memory runtime projection and the published site.
-- [Upgrading](../CHANGELOG.md#upgrading-from-060): what a repository meets on a new version, including what CI at an older `AUTOFORM_REF` rejects.

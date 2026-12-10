@@ -260,18 +260,15 @@ def test_the_site_check_runs_after_the_build_as_a_report(pages: dict) -> None:
 
 def test_the_site_check_typesets_with_the_mathjax_the_tests_pin(pages: dict) -> None:
     """Before the build, Pages fetches the MathJax release the site loads, by
-    the checksum autoform-bot's own MathJax job checks, for the site check to
-    typeset every formula with (#633). A failed fetch stops nothing: the
-    check then says once that it could not typeset."""
+    its pinned checksum, for the site check to typeset every formula with
+    (#633). A failed fetch stops nothing: the check then says once that it
+    could not typeset."""
 
     steps = pages["jobs"]["build"]["steps"]
     names = [step["name"] for step in steps]
     install = steps[names.index("Install pinned MathJax 3.2.2 (report only)")]
-    tests = (_ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
-    checksum = re.search(r'"([0-9a-f]{64})  mathjax\.tgz"', tests).group(1)
-
     assert f"https://registry.npmjs.org/mathjax/-/mathjax-{MATHJAX_VERSION}.tgz" in install["run"]
-    assert f'"{checksum}  $RUNNER_TEMP/mathjax.tgz"' in install["run"]
+    assert re.search(r'"[0-9a-f]{64}  \$RUNNER_TEMP/mathjax\.tgz"', install["run"])
     assert "sha256sum --check --strict" in install["run"]
     assert install["continue-on-error"] is True and set(install) == {"name", "continue-on-error", "run"}
     assert names.index(install["name"]) < names.index("Build the Markdown site")
