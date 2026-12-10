@@ -4,11 +4,12 @@ Let $\mathbb{F}_q$ be a finite [field](../../../Algebra/rings-and-fields/field.m
 
 ## Remarks
 
-For $q = p$ prime, Conrad proves the existence statement with the extra property that the class of $X$ generates the nonzero elements of $\mathbb{F}_p[X]/(\pi)$ (Corollary 2.3, p. 4), and the divisibility and separability statements (Theorem 2.5, p. 4). The case $q = 2$ of the existence statement is [Monic irreducible binary polynomials exist in every degree](../searching-for-irreducible-polynomials-over-gf-2/exists-monic-irreducible-zmod-two.md).
+For $q = p$ prime, Conrad proves the existence statement with the extra property that the class of $X$ generates the nonzero elements of $\mathbb{F}_p[X]/(\pi)$ (Corollary 2.3, p. 4), and the divisibility and separability statements (Theorem 2.5, p. 4, with the separability of $X^{p^n} - X$ from the proof of Theorem 2.2, pp. 3–4). The case $q = 2$ of the existence statement is [Monic irreducible binary polynomials exist in every degree](../searching-for-irreducible-polynomials-over-gf-2/exists-monic-irreducible-zmod-two.md).
 
 ## Depends on
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
+- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 

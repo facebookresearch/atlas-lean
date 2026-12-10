@@ -12,6 +12,7 @@ In Mathlib, every extension of a field inside a finite field is Galois, by an in
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
+- [Four equivalent characterizations of finite Galois extensions](../../galois-theory/galois-extension-characterization.md)
 - [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](frobenius-is-an-automorphism.md)
 
 ## Proof depends on

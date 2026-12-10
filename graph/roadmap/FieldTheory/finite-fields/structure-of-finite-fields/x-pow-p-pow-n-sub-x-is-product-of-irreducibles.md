@@ -9,6 +9,7 @@ Milne states the half for one factor: a monic irreducible $f \in \mathbb{F}_p[X]
 ## Depends on
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
+- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 
