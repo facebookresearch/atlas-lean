@@ -8,6 +8,7 @@ Let $A$ be self-adjoint on a separable complex Hilbert space $H$, and write $P_A
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md)
 - [Projection-valued measures on a Hilbert space](../projection-valued-measures.md)
+- [Finite complex coefficient measure of a PVM](../../../not-yet-classified/scalar-measure/scalar-measure.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Absolute continuity of a vector measure with respect to another](../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/absolute-continuity-of-measures/absolutely-continuous.md)
 

@@ -13,12 +13,17 @@ $$
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../separable-unbounded-spectral-multiplication.md)
 - [Projection-valued measures on a Hilbert space](../projection-valued-measures.md)
+- [Finite complex coefficient measure of a PVM](../../../not-yet-classified/scalar-measure/scalar-measure.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md)
 
 ## Proof depends on
 
-- [Spectral projections of a real Borel multiplier](spectral-projections-of-a-real-multiplier.md)
+- [Spectral projections of a real Borel multiplier](spectral-projections-of-a-real-multiplier.md), only the coordinate projection given by multiplication by the indicator of the Borel set.
+
+## Expansion
+
+Attach the integral formula for the complex $L^2$ inner product from Teschl, §1.1, (1.3), p. 43.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §3.1, (3.15), p. 101 (coefficient convention); §3.2, p. 111 and (3.64)–(3.66), p. 113.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §1.1, (1.3), p. 43; §3.1, (3.15), p. 101 (coefficient convention); §3.2, p. 111 and (3.64)–(3.66), p. 113.
