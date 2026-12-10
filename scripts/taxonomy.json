@@ -29878,6 +29878,7 @@
   "Domains/Biology/Biophysics/CompartmentKinetics/TwoCompartment": {"to": "Biology/pharmacokinetics", "title": "Two-compartment pharmacokinetics"},
   "Domains/Biology/Biophysics/CompartmentKinetics/TwoCompartment/Model": {"to": "Biology/pharmacokinetics", "title": "Two-compartment pharmacokinetics"},
   "Domains/Biology/Biophysics/CompartmentKinetics/TwoCompartmentBudget": {"to": "Biology/pharmacokinetics", "title": "Two-compartment pharmacokinetics"},
+  "Domains/Biology/Biophysics/CurrentFluctuationTheorem": {"to": "StatisticalMechanics/nonequilibrium-fluctuation-relations", "title": "Current fluctuation theorems"},
   "Domains/Biology/Biophysics/CutoffScanningSignature": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Functional scores, enrichment and networks"},
   "Domains/Biology/Biophysics/DiffusionLimitedRate": {"to": "Biology/biophysics", "title": "Diffusion-limited rate"},
   "Domains/Biology/Biophysics/DrugInteractionReference": {"to": "Biology/pharmacokinetics", "title": "Pharmacodynamic response models"},
