@@ -28620,6 +28620,7 @@
   "WantedExt/Geometry/SymmetricMahlerVolumeBoundsWanted": {"to": "Geometry/convex-geometry", "title": "Mahler volume product"},
   "WantedExt/Geometry/SymplecticMonodromyWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Equimultiplicity of μ-constant families"},
   "WantedExt/Geometry/UlamWanted": {"to": "Geometry/convex-geometry/convex-bodies", "title": "Ulam's floating body problem"},
+  "WantedExt/Geometry/UnitCircleIncidenceBoundWanted": {"to": "Geometry/discrete-geometry", "title": "Distinct and unit distances"},
   "WantedExt/Geometry/WallpaperGroupsWanted": {"to": "Geometry/euclidean-geometry/isometries-and-symmetry", "title": "Crystallographic groups"},
   "WantedExt/Geometry/WeakMorseInequalityWanted": {"to": "Geometry/differential-geometry/differentiable-manifolds/differential-topology", "title": "Morse theory"},
   "WantedExt/Geometry/WeinsteinConjecture3DWanted": {"to": "Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry", "title": "Weinstein conjecture"},
