@@ -21,10 +21,11 @@ $$
 ## Proof depends on
 
 - [Solutions of a constant linear system from a Jordan chain](solutions-from-a-jordan-chain.md): a single eigenvector at $1$ and a two-vector chain at $2$ supply the three solutions.
+- [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): uniqueness from initial data for the real system, as used in the spanning step.
 
 ## Expansion
 
-Attach the spanning statement for independent solutions from Lebl, §3.3, Theorem 3.3.1, p. 137, used in forming the general solution in Example 3.7.2.
+Attach the superposition and spanning step of Lebl’s Theorem 3.3.1 (§3.3, p. 137) for the three independent solutions in Example 3.7.2 (§3.7.2, pp. 165–166).
 
 ## Sources
 
