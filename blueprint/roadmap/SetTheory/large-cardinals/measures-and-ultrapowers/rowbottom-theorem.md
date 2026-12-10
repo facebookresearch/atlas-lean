@@ -11,7 +11,7 @@ In particular $\kappa \to (\kappa)^{<\omega}_2$, so every measurable cardinal is
 
 ## Proof depends on
 
-- [Normal measures extend the club filter](normal-ultrafilters-extend-the-club-filter.md), for closure under diagonal intersections
+- [Diagonal intersections in a normal measure](normal-measure-diagonal-intersection.md), for closure under diagonal intersections
 
 ## Sources
 

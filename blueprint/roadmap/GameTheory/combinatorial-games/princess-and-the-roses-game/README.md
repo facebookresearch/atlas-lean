@@ -32,6 +32,7 @@
 - [Moves of P&R Helper](princess-roses-helper-move-list.md)
 - [Options in P&R Helper](princess-roses-helper-moves.md)
 - [Characterization of P&R Helper options](mem-princess-roses-helper-moves.md)
+- [Options of a sorted P&R Helper position](mem-princess-roses-helper-moves-of-le.md)
 - [P&R Helper moves decrease the coordinate sum](princess-roses-helper-moves-rank-lt.md)
 - [Small P&R Helper positions](princess-roses-helper-moves-small.md)
 - [The P&R Helper game](princess-roses-helper.md)
@@ -41,6 +42,7 @@
 
 - [P&R Helper positions of Sprague–Grundy value 0](princess-roses-helper-equiv-nim-heap-zer.md)
 - [P&R Helper positions of Sprague–Grundy value 1 on regions U and R](princess-roses-helper-equiv-nim-heap-one.md)
+- [P&R Helper positions of Sprague–Grundy value 1 on regions L and D](princess-roses-helper-equiv-nim-heap-one-2.md)
 - [P&R Helper positions of Sprague–Grundy value 2 on region U](princess-roses-helper-equiv-nim-heap-two.md)
 - [P&R Helper positions of Sprague–Grundy value 3 on region U](princess-roses-helper-equiv-nim-heap-thr.md)
 - [P&R Helper positions of Sprague–Grundy value 4 on region U](princess-roses-helper-equiv-nim-heap-fou.md)

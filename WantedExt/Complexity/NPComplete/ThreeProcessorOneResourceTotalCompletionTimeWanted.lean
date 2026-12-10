@@ -27,9 +27,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceTotalCompletionTimeDefs
 
 @[expose] public section
 
@@ -54,8 +52,8 @@ some `w`, the sum is `w · ∑ (σ(t) + 1)`, so the question for `K` is the ques
 for `⌊K / w⌋`; the weights are therefore fixed to `1`.
 
 The instance type, the well-formedness condition and the schedule notions are those of
-`WantedExt.Complexity.NPComplete.ResourceConstrainedSchedulingWanted` and
-`WantedExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingWanted`
+`CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingDefs` and
+`CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingDefs`
 (`ResourceConstrainedScheduling.ResourceConstrainedSchedulingInstance`,
 `ThreeProcessorOneResourceScheduling.WellFormed`, `ResourceConstrainedScheduling.running`,
 `ResourceConstrainedScheduling.req`, `ResourceConstrainedScheduling.bound`), with one change of
@@ -73,27 +71,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open ResourceConstrainedScheduling in
-/-- Some `m`-processor schedule of the unit-length tasks keeps, at every time, the total
-requirement of the running tasks within each resource bound, and has total completion time
-`∑_t (σ(t) + 1)` at most `K` (the last component of the instance). -/
-def ThreeProcessorOneResourceTotalCompletionTimeFeasible
-    (i : ResourceConstrainedSchedulingInstance) : Prop :=
-  ∃ σ : Task i → ℕ, (∀ u, (running i σ u).card ≤ i.1) ∧
-    (∀ u, ∀ k < i.2.1, ∑ t ∈ running i σ u, req i t k ≤ bound i k) ∧
-    ∑ t, (σ t + 1) ≤ i.2.2.2.2
-
-open Classical in
-/-- RESOURCE CONSTRAINED SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME with one resource and
-three processors as a decision problem over bitstrings. -/
-noncomputable def threeProcessorOneResourceTotalCompletionTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ResourceConstrainedScheduling.ResourceConstrainedSchedulingInstance) x with
-  | some i => decide (ThreeProcessorOneResourceScheduling.WellFormed i ∧
-      ThreeProcessorOneResourceTotalCompletionTimeFeasible i)
-  | none => false
 
 /-- **RESOURCE CONSTRAINED SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME belongs to NP for one
 resource and three processors.** A yes-instance has a polynomially bounded certificate checkable

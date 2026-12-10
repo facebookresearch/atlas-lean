@@ -242,6 +242,13 @@ theorem exists_interpolant {A B : Proposition Atom}
     rw [← h w hwbot hA]
     exact evalBool_congr fun x hx ↦ (hw x fun hxp ↦ ((hmem x).mp hxp).2.1 hx).symm
 
+/-- An implication $A \to B$ is derivable without assumptions in $\mathrm{CPL}$ iff every Boolean
+valuation $v$ with $v(\bot)$ false that makes $A$ true also makes $B$ true. -/
+private theorem derivableIn_cpl_imp_iff {A B : Proposition Atom} :
+    DerivableIn (CPL Atom) (A → B : Proposition Atom) ↔
+      ∀ v : Atom → Bool, v ⊥ = false → A.evalBool v = true → B.evalBool v = true := by
+  simp [DerivableIn.iff_derivableIn_empty, derivableIn_cpl_iff, or_iff_not_imp_left]
+
 /-- **Craig interpolation for classical natural deduction.** Let $A$ and $B$ be propositions such
 that $A \to B$ is derivable without assumptions in classical propositional logic $\mathrm{CPL}$
 (natural deduction with the axioms $\neg\neg C \to C$). Then there is a proposition $I$ whose
@@ -252,20 +259,7 @@ theorem exists_interpolant_cpl {A B : Proposition Atom}
     ∃ I : Proposition Atom, I.atoms ⊆ insert ⊥ (A.atoms ∩ B.atoms) ∧
       DerivableIn (CPL Atom) (A → I : Proposition Atom) ∧
       DerivableIn (CPL Atom) (I → B : Proposition Atom) := by
-  rw [DerivableIn.iff_derivableIn_empty, derivableIn_cpl_iff] at h
-  obtain ⟨I, hI, hAI, hIB⟩ := exists_interpolant (A := A) (B := B) fun v hv hA ↦ by
-    have := h v hv (by simp)
-    simpa [hA] using this
-  refine ⟨I, hI, ?_, ?_⟩
-  · rw [DerivableIn.iff_derivableIn_empty, derivableIn_cpl_iff]
-    intro v hv _
-    cases hA : A.evalBool v
-    · simp [hA]
-    · simp [hAI v hv hA]
-  · rw [DerivableIn.iff_derivableIn_empty, derivableIn_cpl_iff]
-    intro v hv _
-    cases hIv : I.evalBool v
-    · simp [hIv]
-    · simp [hIB v hv hIv]
+  obtain ⟨I, hI, hAI, hIB⟩ := exists_interpolant (derivableIn_cpl_imp_iff.mp h)
+  exact ⟨I, hI, derivableIn_cpl_imp_iff.mpr hAI, derivableIn_cpl_imp_iff.mpr hIB⟩
 
 end Cslib.Logic.LegacyPL

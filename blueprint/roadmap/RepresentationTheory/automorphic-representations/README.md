@@ -10,3 +10,7 @@ Automorphic forms and automorphic representations of reductive groups over numbe
 - [Stabilization of the trace formulas for unitary groups and their twisted comparison group](stabilization-of-trace-formulas-for-unitary-groups.md)
 - [Theta integral identities and local matching for unitary dual pairs](theta-integral-identities-for-unitary-dual-pairs.md)
 - [Definite-side hypotheses for families of characters](definite-side-hypotheses-for-character-families.md)
+- [Automorphic L-functions, Jacquet–Langlands, and functoriality](langlands-l-functions-and-functoriality/README.md)
+- [Trace formula, Shimura varieties, and local–global Langlands correspondences](trace-formula-shimura-and-global-langlands/README.md)
+- [Geometric Langlands bridge and Fargues–Scholze geometrization](geometric-langlands/README.md)
+- [Abelian Langlands (GL₁) and Tate's thesis](abelian-langlands-and-tate-thesis/README.md)

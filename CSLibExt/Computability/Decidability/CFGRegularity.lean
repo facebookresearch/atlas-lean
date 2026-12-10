@@ -154,55 +154,47 @@ and two bits $0$ and $1$, the single-bit words form the language $\{0, 1\}$ whos
 the one-letter words $0$ and $1$. -/
 def bitSet : Language (Letter T) := {w | ∃ b : Bool, w = [bl b]}
 
-theorem letterWords_eq : (letterWords : Language (Letter T)) = KStar.kstar letterSet := by
-  ext w
-  rw [Language.mem_kstar]
-  constructor
-  · rintro ⟨u, rfl⟩
-    refine ⟨u.map fun t ↦ [tl t], ?_, fun y hy ↦ ?_⟩
-    · induction u with
-      | nil => rfl
-      | cons a u ih => simp [ih]
-    · obtain ⟨t, -, rfl⟩ := List.mem_map.mp hy
-      exact ⟨t, rfl⟩
-  · rintro ⟨L, rfl, hL⟩
-    induction L with
-    | nil => exact ⟨[], rfl⟩
-    | cons y L ih =>
-      obtain ⟨t, rfl⟩ := hL y (List.mem_cons_self ..)
-      obtain ⟨u, hu⟩ := ih fun z hz ↦ hL z (List.mem_cons_of_mem _ hz)
-      exact ⟨t :: u, by simp [hu]⟩
+/-- For a map `f : α → β`, the words `u.map f` with `u` a word over `α` form the Kleene star of
+the one-letter words `[f a]` with `a ∈ α`. -/
+private theorem mapWords_eq_kstar {α β : Type} (f : α → β) :
+    ({w | ∃ u : List α, w = u.map f} : Language β) =
+      (KStar.kstar {w | ∃ a, w = [f a]} : Language β) := by
+  -- Every word over `α` is a concatenation of one-letter words.
+  have htop : KStar.kstar (α := Language α) (Set.range fun a : α ↦ [a]) = ⊤ := by
+    refine eq_top_iff.mpr fun u _ ↦ ?_
+    induction u with
+    | nil => exact Language.nil_mem_kstar _
+    | cons a u ih =>
+      exact Set.mem_of_subset_of_mem (mul_kstar_le_kstar (α := Language α))
+        (Language.append_mem_mul (Set.mem_range_self (f := fun b : α ↦ [b]) a) (ih trivial))
+  -- Map the alphabet along `f`.
+  have h := Language.map_kstar f (Set.range fun a : α ↦ [a])
+  rw [htop] at h
+  change List.map f '' Set.univ =
+    KStar.kstar (α := Language β) (List.map f '' Set.range fun a : α ↦ [a]) at h
+  rw [Set.image_univ, (Set.range_comp' (List.map f) (fun a : α ↦ [a])).symm] at h
+  simpa [Set.range, eq_comm] using h
 
-theorem bitWords_eq : (bitWords : Language (Letter T)) = KStar.kstar bitSet := by
-  ext w
-  rw [Language.mem_kstar]
-  constructor
-  · rintro ⟨v, rfl⟩
-    refine ⟨v.map fun b ↦ [bl b], ?_, fun y hy ↦ ?_⟩
-    · induction v with
-      | nil => rfl
-      | cons a v ih => simp [ih]
-    · obtain ⟨b, -, rfl⟩ := List.mem_map.mp hy
-      exact ⟨b, rfl⟩
-  · rintro ⟨L, rfl, hL⟩
-    induction L with
-    | nil => exact ⟨[], rfl⟩
-    | cons y L ih =>
-      obtain ⟨b, rfl⟩ := hL y (List.mem_cons_self ..)
-      obtain ⟨v, hv⟩ := ih fun z hz ↦ hL z (List.mem_cons_of_mem _ hz)
-      exact ⟨b :: v, by simp [hv]⟩
+theorem letterWords_eq : (letterWords : Language (Letter T)) = KStar.kstar letterSet :=
+  mapWords_eq_kstar tl
 
-theorem isRegular_letterWords [Finite T] : (letterWords : Language (Letter T)).IsRegular := by
-  have hfin : Set.Finite (letterSet : Language (Letter T)) := by
-    simpa [letterSet, Set.range, eq_comm] using Set.finite_range fun t : T ↦ [tl t]
-  rw [letterWords_eq]
+theorem bitWords_eq : (bitWords : Language (Letter T)) = KStar.kstar bitSet :=
+  mapWords_eq_kstar bl
+
+/-- For a finite type `α` and a map `f : α → β`, the language of the words `u.map f`, with `u` a
+word over `α`, is regular. -/
+private theorem isRegular_mapWords {α β : Type} [Finite α] (f : α → β) :
+    Language.IsRegular ({w | ∃ u : List α, w = u.map f} : Language β) := by
+  have hfin : Set.Finite ({w | ∃ a, w = [f a]} : Language β) := by
+    simpa [Set.range, eq_comm] using Set.finite_range fun a : α ↦ [f a]
+  rw [mapWords_eq_kstar]
   exact Cslib.Language.IsRegular.kstar (IsRegular.of_finite hfin)
 
-theorem isRegular_bitWords : (bitWords : Language (Letter T)).IsRegular := by
-  have hfin : Set.Finite (bitSet : Language (Letter T)) := by
-    simpa [bitSet, Set.range, eq_comm] using Set.finite_range fun b : Bool ↦ [(bl b : Letter T)]
-  rw [bitWords_eq]
-  exact Cslib.Language.IsRegular.kstar (IsRegular.of_finite hfin)
+theorem isRegular_letterWords [Finite T] : (letterWords : Language (Letter T)).IsRegular :=
+  isRegular_mapWords tl
+
+theorem isRegular_bitWords : (bitWords : Language (Letter T)).IsRegular :=
+  isRegular_mapWords bl
 
 /-- **The reduction language of a universal language is regular.** Let $T$ be a finite alphabet
 and $L$ a language over $T$ that contains every word over $T$. Over the letters of $T$, a
