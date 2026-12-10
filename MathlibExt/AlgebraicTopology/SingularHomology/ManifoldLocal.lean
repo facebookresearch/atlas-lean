@@ -106,11 +106,11 @@ private def punctureToSphere (m : ℕ) : ({0}ᶜ : Set (E (m + 1))) ≃ₕ TopCa
 end ManifoldLocalHomology
 
 open ManifoldLocalHomology in
-/-- **Top local homology of a manifold is free on one generator.** Let $M$ be a Hausdorff
-$n$-dimensional topological manifold without boundary and $R$ a commutative ring with identity.
-At any point $x$ the local singular homology $H_n(M,M\setminus\{x\};R)$ is isomorphic to
-$R$ as an $R$-module. This includes $n=0$; neither orientability nor compactness is required.
-The isomorphism is not a canonical choice of a local orientation.
+/-- **Top local homology of a Hausdorff locally Euclidean space.** Let $n$ be a nonnegative
+integer and $M$ a Hausdorff space locally homeomorphic to open subsets of $\mathbb R^n$.
+For every commutative ring $R$ with identity and every $x\in M$, the relative singular homology
+module $H_n(M,M\setminus\{x\};R)$ is isomorphic to $R$ as an $R$-module. No second-countability
+hypothesis or choice of local orientation is required.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 234–235, local orientations and ring coefficients after
@@ -146,5 +146,21 @@ theorem nonempty_manifoldLocalHomology_linearEquiv (R : Type u) [CommRing R] (M 
     exact relativeSingularHomologyReducedIsoOfContractibleAmbient _ (reg R) P m ≪≫
       reducedSingularHomologyMapIso _ m (TopCat.ofHom h.toFun) (TopCat.ofHom h.invFun)
         h.left_inv.some h.right_inv.some (reg R) ≪≫ reducedSphereHomologyIso (reg R) m
+
+/-- **Top local homology of a second-countable topological manifold.** Let $n$ be a nonnegative
+integer, $M$ a Hausdorff second-countable space locally homeomorphic to open subsets of
+$\mathbb R^n$, and $R$ a commutative ring with identity. For every $x\in M$, the relative
+homology module $H_n(M,M\setminus\{x\};R)$ is isomorphic to $R$ as an $R$-module.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §3.3, pp. 234–235, including the ring-coefficient discussion after Proposition
+3.25. Second countability is part of the manifold convention here, not needed in the proof. -/
+theorem nonempty_manifoldLocalHomology_linearEquiv_of_secondCountable
+    (R : Type u) [CommRing R] (M : TopCat.{u}) (n : ℕ)
+    [T2Space M] [_hsc : SecondCountableTopology M] [ChartedSpace (EuclideanSpace ℝ (Fin n)) M]
+    (x : M) :
+    Nonempty (↑((relativeSingularHomologyFunctor.{u} (ModuleCat.{u} R) (ModuleCat.of R R) n).obj
+      (TopPair.ofSubset (X := M) ({x}ᶜ : Set M))) ≃ₗ[R] R) :=
+  nonempty_manifoldLocalHomology_linearEquiv R M n x
 
 end AlgebraicTopology
