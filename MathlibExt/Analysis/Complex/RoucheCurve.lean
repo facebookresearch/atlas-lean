@@ -44,8 +44,7 @@ for a circle `C(c, R)` instead of a simple closed curve; it assumed that `f` doe
 circle and that both zero sets are finite, all of which follow from the other hypotheses; it
 encoded holomorphy as pointwise differentiability on the closed disc; and its proof depended on two
 false `sorry`ed lemmas (`diffContOnCl_piecewise_cauchy_extension` and
-`continuousOn_deriv_of_differentiableAt_closedBall`). The archived formalization and its original
-license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+`continuousOn_deriv_of_differentiableAt_closedBall`).
 -/
 
 set_option autoImplicit false

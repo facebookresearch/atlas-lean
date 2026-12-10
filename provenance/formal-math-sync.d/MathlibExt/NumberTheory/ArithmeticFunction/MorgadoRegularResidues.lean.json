@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/MorgadoRegularResidues.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "66aa61efae58c0a2e8f0ccb677f7fabb1e8f69447248a6438213754ed7bfc894", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "564d0e7ce4849ef2e0b043e515eeb2e81242abff56673362f8152eb144a7f2da"}
-  ]
-}

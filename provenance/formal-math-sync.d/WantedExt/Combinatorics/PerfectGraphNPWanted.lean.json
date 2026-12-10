@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/PerfectGraphNPWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9e67978d096975c4322e9d71434adfb0de3b839b805ec6cfaf254e8612e9a2de", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "da7d7198aea00896a406dcc503e96cf6571a8e48cdb22fc85d5b7b0d31085805"}
-  ]
-}
