@@ -22,10 +22,9 @@ Integer ties are allowed; limits refer to the horizon-independent optimum, not a
 fixed finite game. `0 < b`, `c < 1`, and the strict payoff ordering put the four paired
 survival probabilities in `(0,1)`; each quantified loner probability is also in `(0,1)`.
 
-It is stronger than the planned page "Optimal number of end-game defections and the loner
-cutoff": it also asserts that the gain is differentiable and has at most one critical point on
-`[0, ∞)`, where the page and the source say only that its slope changes sign at most once,
-and it also covers the case `q = bc`, which the source does not treat.
+For strictly interior survival probabilities, the theorem also proves differentiability and at most
+one critical point of the gain, including at $q = bc$. It does not cover all probability endpoints
+allowed by the planned page.
 
 ## Sources
 

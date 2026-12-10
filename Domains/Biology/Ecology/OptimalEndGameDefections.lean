@@ -20,15 +20,15 @@ import Mathlib.Topology.Order.Compact
 /-!
 # Optimal end-game defections and the loner cutoff
 
-In the iterated survival game of `Domains.Biology.Ecology.IteratedSurvivalGame`, against the
-fully cooperative partner `S₀`, defecting in the last `j` of `n` steps changes the survival
-probability by `a^(2n)` times the gain `defectionGain a b c q j`, where `q` is the loner survival
-probability. Under the Prisoner's Dilemma assumptions, the gain, extended to real indices, has at
-most one critical point. Below the loner cutoff `lonerCutoff a b c` it has a positive maximizer,
-the switch point `optimalSwitchPoint a b c q` away from `q = a²`, `bc` and `c`, and the optimal
-number of end-game defections is its floor or ceiling, the same in every game long enough. At or
-above the cutoff, full defection is the best reply in every game
-(`optimal_defections_and_loner_cutoff`).
+Assume strictly interior survival probabilities with `c > a > d > b` and `a > (b+c)/2`. In the
+iterated survival game of `Domains.Biology.Ecology.IteratedSurvivalGame`, against the fully
+cooperative partner `S₀`, defecting in the last `j` of `n` steps changes the survival probability by
+`a^(2n)` times the gain `defectionGain a b c q j`, where `q` is the loner survival probability.
+Under the Prisoner's Dilemma assumptions, the gain, extended to real indices, has at most one
+critical point. Below the loner cutoff `lonerCutoff a b c` it has a positive maximizer, the switch
+point `optimalSwitchPoint a b c q` away from `q = a²`, `bc` and `c`, and the optimal number of
+end-game defections is its floor or ceiling, the same in every game long enough. At or above the
+cutoff, full defection is the best reply in every game (`optimal_defections_and_loner_cutoff`).
 
 The definitions are in `Domains.Biology.Ecology.OptimalEndGameDefections.Defs`.
 
@@ -869,10 +869,9 @@ Integer ties are allowed; limits refer to the horizon-independent optimum, not a
 fixed finite game. `0 < b`, `c < 1`, and the strict payoff ordering put the four paired
 survival probabilities in `(0,1)`; each quantified loner probability is also in `(0,1)`.
 
-It is stronger than the planned page "Optimal number of end-game defections and the loner
-cutoff": it also asserts that the gain is differentiable and has at most one critical point on
-`[0, ∞)`, where the page and the source say only that its slope changes sign at most once,
-and it also covers the case `q = bc`, which the source does not treat.
+For strictly interior survival probabilities, the theorem also proves differentiability and at most
+one critical point of the gain, including at $q = bc$. It does not cover all probability endpoints
+allowed by the planned page.
 
 Source: O. Salagnac and J. Wakeley, "The consequences of switching strategies in a
 two-player iterated survival game", Journal of Mathematical Biology 82 (2021),

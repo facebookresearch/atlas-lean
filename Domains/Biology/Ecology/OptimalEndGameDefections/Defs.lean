@@ -47,16 +47,19 @@ noncomputable def defectionGain (a b c q : ℝ) (t : ℝ) : ℝ :=
     a * (1 - a) / a ^ 2 * powerDifference y 1 t
 
 /-- The loner-survival cutoff
-`a₀* = (c - a) / (c - a + a² - bc) · a² + (a² - bc) / (c - a + a² - bc) · a`, a weighted average
-of `a²` and `a` (Salagnac and Wakeley, Eq. (20)). -/
+`a₀* = (c - a) / (c - a + a² - bc) · a² + (a² - bc) / (c - a + a² - bc) · a`.
+When $c > a$ and $a^2 > bc$, the two weights are positive and sum to one, so this is a weighted
+average of $a^2$ and $a$ (Salagnac and Wakeley, Eq. (20)). -/
 noncomputable def lonerCutoff (a b c : ℝ) : ℝ :=
   (c - a) / (c - a + a ^ 2 - b * c) * a ^ 2 +
     (a ^ 2 - b * c) / (c - a + a ^ 2 - b * c) * a
 
 /-- The interior switch point of Salagnac and Wakeley, Eq. (15):
 `log ((a(1 - a)(q - bc) / ((q - c)(q - a²)) - c(1 - b) / (q - c)) · log (q / a²) / log (bc / a²))`
-divided by `log (bc / q)`. Below the cutoff, `optimal_defections_and_loner_cutoff` places the
-maximizer of `defectionGain` here (Eq. (15)). -/
+divided by `log (bc / q)`. Under the theorem's strictly interior Prisoner's Dilemma hypotheses, if
+the loner survival probability is below the cutoff and differs from $a^2$, $bc$ and $c$, the
+positive real maximizer equals this expression. At $q = a^2$ or $q = bc$ the theorem still gives a
+maximizer, but not by this formula. -/
 noncomputable def optimalSwitchPoint (a b c q : ℝ) : ℝ :=
   Real.log (((a * (1 - a) * (q - b * c) / ((q - c) * (q - a ^ 2)) -
     c * (1 - b) / (q - c)) * Real.log (q / a ^ 2) / Real.log (b * c / a ^ 2))) /
