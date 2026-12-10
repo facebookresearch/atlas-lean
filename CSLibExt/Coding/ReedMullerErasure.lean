@@ -27,9 +27,10 @@ open Finset MvPolynomial
 
 variable {F σ : Type*} [Field F] [Fintype F] [Fintype σ] [DecidableEq F] [DecidableEq σ]
 
-/-- **Recovering one polynomial evaluation.** On the full grid $F^s$ with $|F|=q$, if the
-polynomial has total degree less than $s(q-1)$, its value at any point $a$ is the negative sum
-of its evaluations at the remaining points. In particular this recovers the value at the origin.
+/-- **Recovering one polynomial evaluation.** Let $F$ be a finite field of order $q$, and let $P$
+be a polynomial in $s$ variables over $F$ of total degree less than $s(q-1)$. At every point
+$a\in F^s$, its value $P(a)$ is the negative of the sum of $P(z)$ over all other points
+$z\in F^s$. In particular this recovers the value at the origin.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -42,10 +43,12 @@ theorem eval_eq_neg_sum_erase (P : MvPolynomial σ F)
   exact (add_sum_erase univ (fun z ↦ eval z P) (mem_univ a)).trans
     (P.sum_eval_eq_zero (by simpa [Nat.mul_comm] using hdeg))
 
-/-- **Unique completion of a Reed–Muller word.** Suppose the unerased entries of $r$ agree
-with some word of order $d<s(q-1)$ on $F^s$. Filling the erasure at $a$ gives a codeword
-if and only if the inserted symbol is the negative sum of the unerased entries. No value of
-$r(a)$ is used and there is no assumption that $r$ itself is a codeword.
+/-- **Unique completion of a Reed–Muller word.** Let $F$ be a finite field of order $q$, let
+$r:F^s\to F$ be a received word, and let $a\in F^s$ be the erased point. Suppose that
+$d<s(q-1)$ and that $r$ agrees away from $a$ with the evaluations of some polynomial over $F$
+of total degree at most $d$. Replacing $r(a)$ by $v\in F$ gives an order-$d$ Reed–Muller
+codeword if and only if $v$ is the negative of the sum of the unerased entries. The old value
+$r(a)$ is unrestricted.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
