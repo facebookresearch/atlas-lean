@@ -9,12 +9,19 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.Algebraic.RectangularCircuitExponent
+public import Mathlib.Algebra.CharP.Defs
+import Mathlib.Algebra.Algebra.Rat
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Algebra.MvPolynomial.PDeriv
+import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Matrix.Block
+import Mathlib.RingTheory.Nullstellensatz
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Ring
 
@@ -871,11 +878,14 @@ private theorem bound_from_decomposition {F : Type u} [Field F]
     _ ≤ C * ((n : ℝ) ^ p * (n : ℝ) ^ δ) := by gcongr
     _ = C * (n : ℝ) ^ (p + δ) := by rw [Real.rpow_add hnreal]
 
-private theorem rank_admissible_circuit {F : Type u} [Field F] {k w : ℝ}
-    (h : HasRectangularMatrixMultiplicationRankExponent F k w) :
-    HasRectangularCircuitExponent F k w := by
-  refine ⟨h.1, h.2.1, ?_⟩
-  intro ε hε
+-- Fix the block before passing to any extension field. This makes its coefficients, and hence
+-- the degree of the extension needed to hold them, independent of the eventual input size.
+private theorem large_block_decomposition {F : Type u} [Field F] {k w ε : ℝ}
+    (h : HasRectangularMatrixMultiplicationRankExponent F k w) (hε : 0 < ε) :
+    ∃ b : ℕ, 2 ≤ b ∧ ∃ R : ℕ, (R : ℝ) ≤ (b : ℝ) ^ (w + ε / 2) ∧
+      let r := rectangularInnerDimension b k
+      ∃ terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b),
+        ∀ a c d, matrixMultiplicationTensor F b r b a c d = ∑ s, (terms s).eval a c d := by
   have he : 0 < ε / 4 := by linarith
   obtain ⟨C, hC, N, hN, hbnd⟩ := h.2.2 (ε / 4) he
   have htend : Tendsto (fun n : ℕ => (n : ℝ) ^ (ε / 4)) atTop atTop :=
@@ -893,6 +903,15 @@ private theorem rank_admissible_circuit {F : Type u} [Field F] {k w : ℝ}
     _ ≤ (b : ℝ) ^ (ε / 4) * (b : ℝ) ^ (w + ε / 4) :=
       mul_le_mul_of_nonneg_right hbC.le (Real.rpow_nonneg hbpos.le _)
     _ = (b : ℝ) ^ (w + ε / 2) := by rw [← Real.rpow_add hbpos]; congr 1; ring
+  exact ⟨b, hb, R, hRbound, terms, ht⟩
+
+private theorem rank_admissible_circuit {F : Type u} [Field F] {k w : ℝ}
+    (h : HasRectangularMatrixMultiplicationRankExponent F k w) :
+    HasRectangularCircuitExponent F k w := by
+  refine ⟨h.1, h.2.1, ?_⟩
+  intro ε hε
+  obtain ⟨b, hb, R, hRbound, terms, ht⟩ := large_block_decomposition h hε
+  let r := rectangularInnerDimension b k
   have hbr : b * r ≤ R := decomposition_input_lower terms ht ⟨0, by omega⟩
   have hbb : b * b ≤ R := decomposition_output_lower terms ht
     ⟨0, rectangularInnerDimension_pos (by omega) k⟩
@@ -918,5 +937,316 @@ public theorem rectangularOperationRankBridge :
     rintro _ ⟨w, rfl, hw⟩
     exact rectangularCircuitExponent_le_of_admissible F (rank_admissible_circuit hw)
   · exact rank_exponent_le_circuit k
+
+-- Weak Nullstellensatz over the coefficient field: a solution in any field extension makes
+-- the ideal proper, so a maximal ideal above it supplies a solution in the closed field.
+private theorem polynomial_solution_transfer {P F E : Type*}
+    [Field P] [Field F] [Field E] [Algebra P F] [Algebra P E] [IsAlgClosed E]
+    {V : Type*} [Finite V] (equations : Set (MvPolynomial V P))
+    (x : V → F) (hx : ∀ p ∈ equations, MvPolynomial.aeval x p = 0) :
+    ∃ y : V → E, ∀ p ∈ equations, MvPolynomial.aeval y p = 0 := by
+  have hproper : Ideal.span equations ≠ ⊤ :=
+    ne_top_of_le_ne_top (Ideal.IsPrime.ne_top (inferInstance :
+      (MvPolynomial.vanishingIdeal P {x}).IsPrime))
+      (Ideal.span_le.mpr fun p hp =>
+        (MvPolynomial.mem_vanishingIdeal_singleton_iff x p).mpr (hx p hp))
+  obtain ⟨J, hJ, hle⟩ := Ideal.exists_le_maximal _ hproper
+  obtain ⟨y, hy⟩ := MvPolynomial.eq_vanishingIdeal_singleton_of_isMaximal E hJ
+  refine ⟨y, fun p hp => (MvPolynomial.mem_vanishingIdeal_singleton_iff y p).mp ?_⟩
+  rw [← hy]
+  exact hle (Ideal.subset_span hp)
+
+-- Three disjoint sets of variables name the three factors of each rank-one term.
+private abbrev FactorIndex (m r n R : ℕ) :=
+  (Fin R × (Fin m × Fin r)) ⊕ (Fin R × (Fin r × Fin n)) ⊕ (Fin R × (Fin n × Fin m))
+
+private def factorsOfAssignment {F : Type*} [Field F] {m r n R : ℕ}
+    (x : FactorIndex m r n R → F) (s : Fin R) :
+    RankOneTrilinearTerm F (Fin m × Fin r) (Fin r × Fin n) (Fin n × Fin m) :=
+  ⟨fun a => x (.inl (s, a)), fun b => x (.inr (.inl (s, b))),
+    fun d => x (.inr (.inr (s, d)))⟩
+
+private noncomputable def decompositionEquation (P : Type*) [Field P] {m r n R : ℕ}
+    (a : Fin m × Fin r) (b : Fin r × Fin n) (d : Fin n × Fin m) :
+    MvPolynomial (FactorIndex m r n R) P :=
+  (∑ s : Fin R, MvPolynomial.X (.inl (s, a)) * MvPolynomial.X (.inr (.inl (s, b))) *
+    MvPolynomial.X (.inr (.inr (s, d)))) - MvPolynomial.C (matrixMultiplicationTensor P m r n a b d)
+
+private theorem aeval_decompositionEquation {P F : Type*} [Field P] [Field F] [Algebra P F]
+    {m r n R : ℕ} (x : FactorIndex m r n R → F)
+    (a : Fin m × Fin r) (b : Fin r × Fin n) (d : Fin n × Fin m) :
+    MvPolynomial.aeval x (decompositionEquation P a b d) = 0 ↔
+      matrixMultiplicationTensor F m r n a b d = ∑ s, (factorsOfAssignment x s).eval a b d := by
+  simp only [decompositionEquation, map_sub, map_sum, map_mul, MvPolynomial.aeval_X,
+    MvPolynomial.aeval_C, sub_eq_zero, factorsOfAssignment, RankOneTrilinearTerm.eval,
+    matrixMultiplicationTensor, apply_ite (algebraMap P F), map_one, map_zero]
+  exact eq_comm
+
+-- Transfer just the fixed block, not a sequence of growing decompositions. Each entry of its
+-- tensor is zero or one, and all the solution's finitely many coefficients lie in one finite
+-- extension of the target field.
+private theorem finite_extension_decomposition {P F K : Type*}
+    [Field P] [Field F] [Field K] [Algebra P F] [Algebra P (AlgebraicClosure K)] {m r n R : ℕ}
+    (terms : Fin R → RankOneTrilinearTerm F (Fin m × Fin r) (Fin r × Fin n) (Fin n × Fin m))
+    (ht : ∀ a b d, matrixMultiplicationTensor F m r n a b d = ∑ s, (terms s).eval a b d) :
+    ∃ E : IntermediateField K (AlgebraicClosure K), FiniteDimensional K E ∧
+      ∃ terms' : Fin R → RankOneTrilinearTerm E (Fin m × Fin r) (Fin r × Fin n) (Fin n × Fin m),
+        ∀ a b d, matrixMultiplicationTensor E m r n a b d = ∑ s, (terms' s).eval a b d := by
+  let x : FactorIndex m r n R → F
+    | .inl (s, a) => (terms s).left a
+    | .inr (.inl (s, b)) => (terms s).middle b
+    | .inr (.inr (s, d)) => (terms s).right d
+  let equations := Set.range fun j : (Fin m × Fin r) × (Fin r × Fin n) × (Fin n × Fin m) =>
+    decompositionEquation (R := R) P j.1 j.2.1 j.2.2
+  obtain ⟨y, hy⟩ := polynomial_solution_transfer (E := AlgebraicClosure K) equations x (by
+    rintro _ ⟨⟨a, b, d⟩, rfl⟩
+    exact (aeval_decompositionEquation x a b d).mpr (ht a b d))
+  let E := IntermediateField.adjoin K (Set.range y)
+  have : Finite (Set.range y) := (Set.finite_range y).to_subtype
+  have hE : FiniteDimensional K E :=
+    IntermediateField.finiteDimensional_adjoin fun z _ => Algebra.IsIntegral.isIntegral z
+  let y' : FactorIndex m r n R → E :=
+    fun i => ⟨y i, IntermediateField.subset_adjoin K _ (Set.mem_range_self i)⟩
+  let f := E.val.toRingHom
+  refine ⟨E, hE, factorsOfAssignment y', fun a b d => f.injective ?_⟩
+  have he := (aeval_decompositionEquation y a b d).mp
+    (hy _ (Set.mem_range_self (a, b, d)))
+  have hfy (i : FactorIndex m r n R) : f (y' i) = y i := rfl
+  simpa only [matrixMultiplicationTensor, factorsOfAssignment, RankOneTrilinearTerm.eval,
+    apply_ite f, map_one, map_zero, map_sum, map_mul, hfy] using he
+
+-- A basis with one distinguished vector equal to 1 lets base-field inputs and outputs use just one
+-- coordinate: no gates are needed to embed an input or to project a base-field result.
+private theorem exists_basis_with_one (K E : Type*) [Field K] [Field E] [Algebra K E]
+    [FiniteDimensional K E] :
+    ∃ (d : ℕ) (B : Module.Basis (Fin d) K E) (j : Fin d), B j = 1 := by
+  classical
+  have h : LinearIndepOn K id ({1} : Set E) := LinearIndepOn.singleton one_ne_zero
+  let J := h.extend (Set.subset_univ _)
+  let B := Module.Basis.extend h
+  let j : J := ⟨1, Module.Basis.subset_extend h (Set.mem_singleton _)⟩
+  have : Finite J := B.linearIndependent.finite
+  let fJ : Fintype J := Fintype.ofFinite J
+  let e := Fintype.equivFin J
+  refine ⟨_, B.reindex e, e j, ?_⟩
+  rw [Module.Basis.reindex_apply, e.symm_apply_apply]
+  exact Module.Basis.extend_apply_self h j
+
+private theorem coordinate_mul {K E : Type*} {J : Type} [Field K] [Field E] [Algebra K E]
+    [Fintype J] (B : Module.Basis J K E) (j : J) (x y : E) :
+    (∑ il : J × J, B.coord j (B il.1 * B il.2) * (B.coord il.1 x * B.coord il.2 y)) =
+      B.coord j (x * y) := by
+  rw [Fintype.sum_prod_type]
+  conv_rhs => rw [← B.sum_repr x, ← B.sum_repr y, Finset.sum_mul]
+  simp only [Finset.mul_sum, map_sum, smul_mul_assoc, mul_smul_comm,
+    smul_smul, map_smul, smul_eq_mul, Module.Basis.coord_apply]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro l _
+  ring
+
+-- The same gate budget works for each operation of an extension-field circuit.
+private def coordinateCost (J : Type) [Fintype J] : ℕ :=
+  Fintype.card J + (Fintype.card (J × J) + Fintype.card J * (2 * Fintype.card (J × J)))
+
+-- The gate simulation uses only the structure constants of one fixed K-basis of E.
+private theorem builds_coordinate_op {K E : Type*} {J I : Type} [Field K] [Field E] [Algebra K E]
+    [Fintype J] (B : Module.Basis J K E) (op : Op)
+    (p : Tape I K) (f g : (I → K) → E)
+    (hf : ∀ i, (fun x => B.coord i (f x)) ∈ wires p)
+    (hg : ∀ i, (fun x => B.coord i (g x)) ∈ wires p) :
+    Builds (wires p) (coordinateCost J) (Set.range fun i : J => fun x =>
+      B.coord i (match op with | .add => f x + g x | .sub => f x - g x | .mul => f x * g x)) := by
+  classical
+  cases op with
+  | add =>
+    apply weaken _ (Nat.le_add_right _ _) Set.Subset.rfl
+    simpa only [map_add, Op.act, Pi.add_def, Set.iUnion_singleton_eq_range,
+      Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one] using
+      family (fun i : J => one_gate .add (hf i) (hg i))
+  | sub =>
+    apply weaken _ (Nat.le_add_right _ _) Set.Subset.rfl
+    simpa only [map_sub, Op.act, Pi.sub_def, Set.iUnion_singleton_eq_range,
+      Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one] using
+      family (fun i : J => one_gate .sub (hf i) (hg i))
+  | mul =>
+    let z (il : J × J) : Value I K := fun x => B.coord il.1 (f x) * B.coord il.2 (g x)
+    have hp : Builds (wires p) (Fintype.card (J × J)) (Set.range z) := by
+      simpa only [Set.iUnion_singleton_eq_range, Finset.sum_const, Finset.card_univ, smul_eq_mul,
+        mul_one, Op.act, Pi.mul_def, z] using
+        family (fun il : J × J => one_gate .mul (hf il.1) (hg il.2))
+    have hl (j : J) := builds_linear (fun il : J × J => B.coord j (B il.1 * B il.2))
+      z (Set.mem_range_self (f := z))
+    have hs : Builds (Set.range z) (Fintype.card J * (2 * Fintype.card (J × J)))
+        (Set.range fun j : J => ∑ il, B.coord j (B il.1 * B il.2) • z il) := by
+      simpa only [Set.iUnion_singleton_eq_range, Finset.sum_const, Finset.card_univ, smul_eq_mul]
+        using family hl
+    refine weaken (seq hp hs) (Nat.le_add_left _ _) ?_
+    rintro _ ⟨j, rfl⟩
+    refine ⟨j, funext fun x => ?_⟩
+    simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, z] using
+      coordinate_mul B j (f x) (g x)
+
+private theorem coordinate_algebraMap {K E : Type*} {J : Type} [Field K] [Field E]
+    [Algebra K E] [DecidableEq J] (B : Module.Basis J K E) (j : J) (hj : B j = 1)
+    (i : J) (a : K) : B.coord i (algebraMap K E a) = if j = i then a else 0 := by
+  have he : algebraMap K E a = a • B j := by rw [hj, Algebra.smul_def, mul_one]
+  rw [he, map_smul, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
+  split <;> simp
+
+private theorem coordinate_operand_mem {K E : Type*} {I J : Type} [Field K] [Field E]
+    [Algebra K E] (B : Module.Basis J K E) (j : J) (hj : B j = 1)
+    (p : Tape I K) {n : ℕ} (vals : (I → K) → Fin n → E)
+    (hvals : ∀ v i, (fun x => B.coord i (vals x v)) ∈ wires p)
+    (a : ArithmeticOperand E I n) (i : J) :
+    (fun x => B.coord i (a.evaluate (algebraMap K E ∘ x) (vals x))) ∈ wires p := by
+  classical
+  cases a with
+  | constant z => exact wires_const p (B.coord i z)
+  | input a =>
+    simp only [ArithmeticOperand.evaluate, Function.comp_apply, coordinate_algebraMap B j hj]
+    by_cases h : j = i
+    · simpa only [h, ↓reduceIte] using wires_input p a
+    · simpa only [h, ↓reduceIte] using wires_const p 0
+  | node v => exact hvals v i
+
+-- Induct over the original circuit's topological order, retaining every previously computed
+-- coordinate. Constants and input coordinates are free in this circuit model.
+private theorem simulate_circuit {K E : Type*} {I O J : Type} [Field K] [Field E] [Algebra K E]
+    [Fintype J] (B : Module.Basis J K E) (j : J) (hj : B j = 1)
+    (c : ArithmeticCircuit E I O) :
+    ∃ d : ArithmeticCircuit K I O, d.size ≤ coordinateCost J * c.size ∧
+      ∀ x o, d.evaluate x o = B.coord j (c.evaluate (algebraMap K E ∘ x) o) := by
+  let node (i : Fin c.size) (x : I → K) := c.evaluateNode (algebraMap K E ∘ x) i
+  have tape (n : ℕ) (hn : n ≤ c.size) : ∃ p : Tape I K, p.size ≤ coordinateCost J * n ∧
+      ∀ (i : Fin c.size), i.val < n → ∀ l, (fun x => B.coord l (node i x)) ∈ wires p := by
+    induction n with
+    | zero => exact ⟨⟨0, 0, fun _ h => (Nat.not_lt_zero _ h).elim⟩, by simp,
+        fun _ h => (Nat.not_lt_zero _ h).elim⟩
+    | succ n ih =>
+      obtain ⟨p, hsize, hprev⟩ := ih (Nat.le_of_succ_le hn)
+      let i : Fin c.size := ⟨n, hn⟩
+      let vals (x : I → K) (v : Fin n) := node ⟨v.val, v.isLt.trans i.isLt⟩ x
+      have hv (v : Fin n) (l : J) : (fun x => B.coord l (vals x v)) ∈ wires p :=
+        hprev _ v.isLt l
+      have hlast : Builds (wires p) (coordinateCost J)
+          (Set.range fun l : J => fun x => B.coord l (node i x)) := by
+        have ho := coordinate_operand_mem B j hj p vals hv
+        have he (x : I → K) : node i x = (c.gate i).evaluate (algebraMap K E ∘ x) (vals x) :=
+          ArithmeticCircuit.evaluateNode.eq_1 _ _ _
+        cases hgate : c.gate i with
+        | add a b =>
+          simpa only [he, hgate, ArithmeticGate.evaluate] using builds_coordinate_op B .add p _ _
+            (ho a) (ho b)
+        | sub a b =>
+          simpa only [he, hgate, ArithmeticGate.evaluate] using builds_coordinate_op B .sub p _ _
+            (ho a) (ho b)
+        | mul a b =>
+          simpa only [he, hgate, ArithmeticGate.evaluate] using builds_coordinate_op B .mul p _ _
+            (ho a) (ho b)
+      obtain ⟨q, hq, hkeep, hout⟩ := hlast p Set.Subset.rfl
+      refine ⟨q, hq.trans ?_, fun v hv' l => ?_⟩
+      · rw [Nat.mul_succ]
+        exact Nat.add_le_add_right hsize _
+      · rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hv') with hlt | heq
+        · exact hkeep (hprev v hlt l)
+        · have hiv : v = i := Fin.ext heq
+          subst v
+          exact hout (Set.mem_range_self l)
+  obtain ⟨p, hp, hnodes⟩ := tape c.size le_rfl
+  obtain ⟨d, hs, hd⟩ := to_circuit p (fun o x => B.coord j (c.evaluate (algebraMap K E ∘ x) o))
+    (fun o => coordinate_operand_mem B j hj p (fun x v => node v x)
+      (fun v l => hnodes v v.isLt l) (c.output o) j)
+  exact ⟨d, hs.le.trans hp, hd⟩
+
+private theorem simulate_matrix_circuit {K E : Type*} {J : Type} [Field K] [Field E]
+    [Algebra K E] [Fintype J] (B : Module.Basis J K E) (j : J) (hj : B j = 1)
+    {n r : ℕ} {c : MatrixArithmeticCircuit E n r n} (hc : IsMatrixMultiplication c) :
+    ∃ d : MatrixArithmeticCircuit K n r n, IsMatrixMultiplication d ∧
+      d.size ≤ coordinateCost J * c.size := by
+  classical
+  obtain ⟨d, hsize, hd⟩ := simulate_circuit B j hj c
+  refine ⟨d, ?_, hsize⟩
+  intro A D i l
+  rw [hd]
+  have hin : algebraMap K E ∘ matrixInput A D =
+      matrixInput (A.map (algebraMap K E)) (D.map (algebraMap K E)) := by
+    funext a
+    cases a <;> rfl
+  rw [hin, hc]
+  have hprod : (A.map (algebraMap K E) * D.map (algebraMap K E)) i l =
+      algebraMap K E ((A * D) i l) := by
+    rw [← Matrix.map_mul]
+    rfl
+  rw [hprod, coordinate_algebraMap B j hj]
+  simp only [↓reduceIte]
+
+private theorem circuit_admissible_of_common_field (P : Type*) {F K : Type*}
+    [Field P] [Field F] [Field K] [Infinite F] [Algebra P F] [Algebra P (AlgebraicClosure K)]
+    {k w : ℝ} (h : HasRectangularCircuitExponent F k w) :
+    HasRectangularCircuitExponent K k w := by
+  refine ⟨h.1, h.2.1, ?_⟩
+  intro ε hε
+  obtain ⟨b, hb, R, hR, terms, ht⟩ := large_block_decomposition (circuit_admissible_rank h) hε
+  let r := rectangularInnerDimension b k
+  obtain ⟨E, hE, terms', ht'⟩ := finite_extension_decomposition (P := P) (K := K) terms ht
+  have hbr : b * r ≤ R := decomposition_input_lower terms' ht' ⟨0, by omega⟩
+  have hbb : b * b ≤ R := decomposition_output_lower terms' ht'
+    ⟨0, rectangularInnerDimension_pos (by omega) k⟩
+  obtain ⟨d, B, j, hj⟩ := exists_basis_with_one K E
+  obtain ⟨D, hD, hbound⟩ := bound_from_decomposition b r R k (w + ε / 2) (ε / 2)
+    h.1 (by linarith [h.2.1]) (by linarith) hb hbr hbb (Nat.le_ceil _) hR terms' ht'
+  let M : ℝ := (coordinateCost (Fin d) : ℝ) + 1
+  have hM : 0 < M := by dsimp [M]; positivity
+  refine ⟨M * D, mul_pos hM hD, 1, le_rfl, fun n hn => ?_⟩
+  obtain ⟨c, hc, hsize⟩ := hbound n hn
+  obtain ⟨c', hc', hsize'⟩ := simulate_matrix_circuit B j hj hc
+  refine ⟨c', hc', ?_⟩
+  have hle : (coordinateCost (Fin d) : ℝ) ≤ M := le_add_of_nonneg_right zero_le_one
+  have heq : (w + ε / 2) + ε / 2 = w + ε := by ring
+  calc
+    (c'.size : ℝ) ≤ (coordinateCost (Fin d) : ℝ) * (c.size : ℝ) := by exact_mod_cast hsize'
+    _ ≤ M * (c.size : ℝ) := mul_le_mul_of_nonneg_right hle (Nat.cast_nonneg _)
+    _ ≤ (M * D) * (n : ℝ) ^ (w + ε) := by
+      rw [mul_assoc, ← heq]
+      exact mul_le_mul_of_nonneg_left hsize hM.le
+
+private theorem circuit_exponent_le_of_ringChar_eq {F K : Type*}
+    [Field F] [Field K] [Infinite F] (h : ringChar F = ringChar K) (k : ℝ) :
+    rectangularCircuitExponent K k ≤ rectangularCircuitExponent F k := by
+  apply le_rectangularCircuitExponent F
+  intro w hw
+  apply rectangularCircuitExponent_le_of_admissible K
+  by_cases hzero : ringChar F = 0
+  · have : CharZero F := (CharP.ringChar_zero_iff_CharZero F).mp hzero
+    have : CharZero K := (CharP.ringChar_zero_iff_CharZero K).mp (h.symm.trans hzero)
+    let ratAlg : Algebra ℚ (AlgebraicClosure K) :=
+      ((algebraMap K (AlgebraicClosure K)).comp (algebraMap ℚ K)).toAlgebra
+    exact circuit_admissible_of_common_field ℚ hw
+  · let p := ringChar F
+    have : Fact (Nat.Prime p) := ⟨(CharP.char_is_prime_or_zero F p).resolve_right hzero⟩
+    have : CharP K p := ringChar.of_eq h.symm
+    let sourceAlg : Algebra (ZMod p) F := (ZMod.castHom (dvd_refl p) F).toAlgebra
+    let targetAlg : Algebra (ZMod p) (AlgebraicClosure K) :=
+      ((algebraMap K (AlgebraicClosure K)).comp (ZMod.castHom (dvd_refl p) K)).toAlgebra
+    exact circuit_admissible_of_common_field (ZMod p) hw
+
+/-- **The rectangular exponent depends only on the characteristic.** If two infinite fields $F$
+and $K$ have the same characteristic, then for every real $k \ge 0$ the rectangular matrix
+multiplication exponents of $F$ and $K$ in the arithmetic-circuit model at aspect $k$ are
+equal.
+
+Source: François Le Gall,
+[*Faster algorithms for rectangular matrix multiplication*](https://arxiv.org/abs/1204.1111),
+§1, citing Arnold Schönhage, *Partial and total matrix multiplication*,
+SIAM J. Comput. 10(3), 434–455 (1981). -/
+public theorem characteristicInvariance :
+    ∀ (F : Type u) (K : Type v) [Field F] [Field K] [Infinite F] [Infinite K],
+      ringChar F = ringChar K →
+      ∀ k : ℝ, 0 ≤ k → rectangularCircuitExponent F k = rectangularCircuitExponent K k := by
+  intro F K _ _ _ _ h k _
+  exact le_antisymm (circuit_exponent_le_of_ringChar_eq h.symm k)
+    (circuit_exponent_le_of_ringChar_eq h k)
 
 end Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted

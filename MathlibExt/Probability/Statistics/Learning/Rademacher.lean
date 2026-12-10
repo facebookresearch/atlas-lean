@@ -14,10 +14,10 @@ public import MathlibExt.Probability.LearningTheory.Rademacher
 import Mathlib.Tactic.Linarith
 
 /-!
-# Empirical Rademacher complexity of a finite set of vectors (frozen convention)
+# Empirical Rademacher complexity of a finite set of vectors
 
-Coordinator freeze (L5-18 gate, discharged as this definitions file). For a finite set
-`A : Finset (Fin n → ℝ)` of vectors (a function class evaluated on a sample of size `n`),
+For a finite set `A : Finset (Fin n → ℝ)` of vectors (a function class evaluated on a sample
+of size `n`),
 
 `empiricalRademacher A = 2⁻ⁿ ∑_{σ : Fin n → Bool} max_{a ∈ A} (1/n) ∑ᵢ σᵢ aᵢ`,
 
@@ -100,8 +100,9 @@ theorem empiricalRademacher_empty {n : ℕ} :
   unfold empiricalRademacher
   simp
 
-/-- Bridge to the unnormalized Massart form: the left side of `massart_finite_class`
-divided by `n`. Holds for every `n`, including `n = 0` (both sides `0`). -/
+/-- Bridge to the unnormalized Massart form: for a nonempty class `A` (`hA`), the left side
+of `massart_finite_class` divided by `n`. Holds for every `n`, including `n = 0` (both sides
+`0`). -/
 theorem empiricalRademacher_eq_sum_sup'_div {n : ℕ} {A : Finset (Fin n → ℝ)}
     (hA : A.Nonempty) :
     empiricalRademacher A =
@@ -187,44 +188,36 @@ theorem empiricalRademacher_image_neg {n : ℕ} (A : Finset (Fin n → ℝ)) :
     rw [hAe]
     simp [Finset.image_empty, empiricalRademacher_empty]
 
+/-- Affine images with a nonnegative scale: for `0 ≤ c` and any vector `b`, the set
+`{c • a + b | a ∈ A}` has complexity `c` times that of `A`. -/
+private theorem empiricalRademacher_image_smul_add {n : ℕ} (A : Finset (Fin n → ℝ))
+    {c : ℝ} (hc : 0 ≤ c) (b : Fin n → ℝ) :
+    empiricalRademacher (A.image fun a => c • a + b) = c * empiricalRademacher A := by
+  by_cases hA : A.Nonempty
+  · have per : ∀ σ : Fin n → Bool,
+        (A.image fun a => c • a + b).sup' (hA.image _)
+            (fun v => ∑ i, (if σ i then (1 : ℝ) else -1) * v i) =
+          c * A.sup' hA (fun v => ∑ i, (if σ i then (1 : ℝ) else -1) * v i) +
+            ∑ i, (if σ i then (1 : ℝ) else -1) * b i := by
+      intro σ
+      rw [Finset.sup'_image, Finset.apply_sup'_eq_sup'_comp hA (fun x => c * x)
+        (fun x y => mul_max_of_nonneg x y hc), Finset.sup'_add]
+      refine Finset.sup'_congr hA rfl fun a _ => ?_
+      simp only [Function.comp_apply]
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      ring
+    rw [empiricalRademacher_eq_sum_sup'_div (hA.image _), empiricalRademacher_eq_sum_sup'_div hA,
+      Finset.sum_congr rfl fun σ _ => per σ, Finset.sum_add_distrib, ← Finset.mul_sum,
+      sum_sign_mul_self_eq_zero, add_zero, mul_div_assoc, mul_div_assoc]
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hA]
+    simp [empiricalRademacher_empty]
+
 private theorem empiricalRademacher_image_smul_of_nonneg {n : ℕ} (A : Finset (Fin n → ℝ))
     {c : ℝ} (hc : 0 ≤ c) :
     empiricalRademacher (A.image fun a => c • a) = c * empiricalRademacher A := by
-  by_cases hA : A.Nonempty
-  · have hAI : (A.image fun a => c • a).Nonempty := hA.image _
-    rw [empiricalRademacher_eq_sup' hAI, empiricalRademacher_eq_sup' hA]
-    have per : ∀ σ : Fin n → Bool,
-        (A.image fun a => c • a).sup' hAI
-            (fun b => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * b i) =
-          c * A.sup' hA (fun a => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * a i) := by
-      intro σ
-      simp only [Finset.sup'_image]
-      have hpt : ((fun b : Fin n → ℝ => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * b i) ∘
-          (fun a : Fin n → ℝ => c • a)) =
-          fun a : Fin n → ℝ => c * ((n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * a i) := by
-        funext a
-        simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul]
-        have hsum : (∑ i, (if σ i then (1 : ℝ) else -1) * (c * a i)) =
-            c * ∑ i, (if σ i then (1 : ℝ) else -1) * a i := by
-          rw [Finset.mul_sum _ _ _]
-          apply Finset.sum_congr rfl
-          intro i _
-          ring
-        rw [hsum]
-        ring
-      rw [hpt]
-      exact (Finset.apply_sup'_eq_sup'_comp hA (fun x => c * x)
-        (fun x y => mul_max_of_nonneg x y hc)).symm
-    have hsum : (∑ σ : Fin n → Bool, (A.image fun a => c • a).sup' hAI
-          (fun b => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * b i)) =
-        c * ∑ σ : Fin n → Bool, A.sup' hA
-          (fun a => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * a i) := by
-      rw [Finset.mul_sum _ _ _]
-      exact Finset.sum_congr rfl (fun σ _ => per σ)
-    rw [hsum, mul_div_assoc]
-  · have hAe : A = ∅ := Finset.not_nonempty_iff_eq_empty.mp hA
-    rw [hAe]
-    simp [Finset.image_empty, empiricalRademacher_empty]
+  simpa only [add_zero] using empiricalRademacher_image_smul_add A hc 0
 
 /-- Scaling: `c • A` has complexity `|c|` times that of `A`. -/
 theorem empiricalRademacher_image_smul {n : ℕ} (A : Finset (Fin n → ℝ)) (c : ℝ) :
@@ -248,56 +241,11 @@ theorem empiricalRademacher_image_smul {n : ℕ} (A : Finset (Fin n → ℝ)) (c
 theorem empiricalRademacher_image_add_const {n : ℕ} (A : Finset (Fin n → ℝ))
     (c : Fin n → ℝ) :
     empiricalRademacher (A.image fun a => a + c) = empiricalRademacher A := by
-  by_cases hA : A.Nonempty
-  · have hAI : (A.image fun a => a + c).Nonempty := hA.image _
-    rw [empiricalRademacher_eq_sup' hAI, empiricalRademacher_eq_sup' hA]
-    congr 1
-    have per : ∀ σ : Fin n → Bool,
-        (A.image fun a => a + c).sup' hAI
-            (fun b => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * b i) =
-          A.sup' hA (fun a => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * a i) +
-            (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * c i := by
-      intro σ
-      simp only [Finset.sup'_image]
-      have hpt : ((fun b : Fin n → ℝ =>
-            (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * b i) ∘
-          (fun a : Fin n → ℝ => a + c)) =
-          fun a : Fin n → ℝ => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * a i +
-            (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * c i := by
-        funext a
-        simp only [Function.comp_apply, Pi.add_apply]
-        have hsum : (∑ i, (if σ i then (1 : ℝ) else -1) * (a i + c i)) =
-            (∑ i, (if σ i then (1 : ℝ) else -1) * a i) +
-              ∑ i, (if σ i then (1 : ℝ) else -1) * c i := by
-          rw [← Finset.sum_add_distrib]
-          apply Finset.sum_congr rfl
-          intro i _
-          ring
-        rw [hsum, mul_add]
-      rw [hpt]
-      exact (Finset.sup'_add A _ _ hA).symm
-    have hsum : (∑ σ : Fin n → Bool, (A.image fun a => a + c).sup' hAI
-          (fun b => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * b i)) =
-        ∑ σ : Fin n → Bool, A.sup' hA
-          (fun a => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * a i) := by
-      have hsplit : (∑ σ : Fin n → Bool, (A.sup' hA
-            (fun a => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * a i) +
-            (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * c i)) =
-          ∑ σ : Fin n → Bool, A.sup' hA
-            (fun a => (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * a i) := by
-        rw [Finset.sum_add_distrib]
-        have hzero : (∑ σ : Fin n → Bool,
-            (n : ℝ)⁻¹ * ∑ i, (if σ i then (1 : ℝ) else -1) * c i) = 0 := by
-          rw [← Finset.mul_sum, sum_sign_mul_self_eq_zero, mul_zero]
-        rw [hzero, add_zero]
-      exact (Finset.sum_congr rfl (fun σ _ => per σ)).trans hsplit
-    exact hsum
-  · have hAe : A = ∅ := Finset.not_nonempty_iff_eq_empty.mp hA
-    rw [hAe]
-    simp [Finset.image_empty, empiricalRademacher_empty]
+  simpa only [one_smul, one_mul] using empiricalRademacher_image_smul_add A zero_le_one c
 
-/-- Bridge to the Boolean form: the left side of `rademacher_finite_class` is the empirical
-Rademacher complexity of the `±1` image of the class. -/
+/-- Bridge to the Boolean form: for a nonempty class `H` of Boolean labelings (`hH`), the left
+side of `rademacher_finite_class` is the empirical Rademacher complexity of the `±1` image of
+the class. -/
 theorem empiricalRademacher_image_sign {m : ℕ} {H : Finset (Fin m → Bool)}
     (hH : H.Nonempty) :
     empiricalRademacher (H.image fun h i => if h i then (1 : ℝ) else -1) =
@@ -318,8 +266,8 @@ theorem empiricalRademacher_le_massart {n : ℕ} {A : Finset (Fin n → ℝ)} (h
   rw [empiricalRademacher_eq_sum_sup'_div hA, mul_comm (A.sup' hA _)]
   exact div_le_div_of_nonneg_right (massart_finite_class hA) (Nat.cast_nonneg n)
 
-/-- Centered Massart bound: by translation invariance, the Massart bound applies with the
-largest Euclidean norm measured from any center `c`. -/
+/-- Centered Massart bound: for a nonempty class `A` (`hA`), by translation invariance, the
+Massart bound applies with the largest Euclidean norm measured from any center `c`. -/
 theorem empiricalRademacher_le_massart_centered {n : ℕ} {A : Finset (Fin n → ℝ)}
     (hA : A.Nonempty) (c : Fin n → ℝ) :
     empiricalRademacher A ≤

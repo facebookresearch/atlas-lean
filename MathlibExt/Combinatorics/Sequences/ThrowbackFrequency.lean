@@ -8,12 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Sequences.ThrowbackSequences
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Set.Card
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import MathlibExt.Combinatorics.Sequences.ThrowbackSequences
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Nat.Count
 import Mathlib.Order.Interval.Set.Infinite
 import Mathlib.Order.Preorder.Finite
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
@@ -21,6 +26,8 @@ import Mathlib.Tactic.Ring
 
 Every value in an injective sequence of positive integers has a nonzero limiting frequency
 among the leaders. For a fixed value, we show that its leader times are eventually periodic.
+The exact frequencies follow by counting the changes in rank among leaders at or above a
+fixed value. The bounded rank correction vanishes in the limit.
 -/
 
 namespace MetaMathlibExt
@@ -180,6 +187,17 @@ private theorem periodic_hits {X : ℕ → ℕ} (hX : ∀ i, 0 < X i) (hinj : Fu
   dsimp [clip] at eqhead
   omega
 
+/-- If `f n - c * n` eventually lies in a fixed interval `[lo, hi]`, then `f n / n` tends
+to `c`. -/
+private theorem tendsto_div_of_bounded_sub {f : ℕ → ℝ} {c lo hi : ℝ}
+    (hb : ∀ᶠ n in atTop, f n - c * n ∈ Set.Icc lo hi) :
+    Tendsto (fun n : ℕ => f n / n) atTop (nhds c) := by
+  have h := (tendsto_bdd_div_atTop_nhds_zero (hb.mono fun _ h => h.1) (hb.mono fun _ h => h.2)
+    tendsto_natCast_atTop_atTop).add_const c
+  rw [zero_add] at h
+  refine h.congr' ((eventually_ne_atTop 0).mono fun n hn => ?_)
+  rw [sub_div, mul_div_cancel_right₀ _ (Nat.cast_ne_zero.mpr hn), sub_add_cancel]
+
 /-- Subtracting the mean count per period leaves a bounded error in every prefix count. -/
 private theorem frequency_of_period {P : ℕ → Prop} [DecidablePred P] {a d : ℕ}
     (hd : 0 < d) (ha : P a) (period : ∀ n ≥ a, P (n + d) ↔ P n) :
@@ -213,15 +231,348 @@ private theorem frequency_of_period {P : ℕ → Prop} [DecidablePred P] {a d : 
         exact ih (n - d) (by omega)
   obtain ⟨lo, hlo⟩ := finite_err.bddBelow
   obtain ⟨hi, hhi⟩ := finite_err.bddAbove
-  have hzero : Tendsto (fun n : ℕ => err n / n) atTop (nhds 0) :=
-    tendsto_bdd_div_atTop_nhds_zero (.of_forall fun n => hlo (Set.mem_range_self n))
-      (.of_forall fun n => hhi (Set.mem_range_self n)) tendsto_natCast_atTop_atTop
-  refine ⟨c, div_ne_zero (by exact_mod_cast hpos.ne') hd', ?_⟩
-  apply (show Tendsto (fun n : ℕ => err n / n + c) atTop (nhds c) by
-    simpa using hzero.add_const c).congr'
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-  simp [err, sub_div, mul_div_cancel_right₀ _ hn']
+  exact ⟨c, div_ne_zero (by exact_mod_cast hpos.ne') hd',
+    tendsto_div_of_bounded_sub (.of_forall fun n =>
+      ⟨hlo (Set.mem_range_self n), hhi (Set.mem_range_self n)⟩)⟩
+
+-- The old leader is reinserted at its value, so a throwback permutes the row.
+private theorem row_range (X : ℕ → ℕ) (t : ℕ) : Set.range (row X t) = Set.range X := by
+  induction t with
+  | zero => rfl
+  | succ t ih =>
+    rw [← ih]
+    ext x
+    constructor
+    · rintro ⟨i, hi⟩
+      rw [step] at hi
+      split_ifs at hi <;> exact ⟨_, hi⟩
+    · rintro ⟨i, rfl⟩
+      cases i with
+      | zero => exact ⟨row X t 0, by simp [step]⟩
+      | succ i =>
+        by_cases hi : i < row X t 0
+        · exact ⟨i, by rw [step, ite_eq_left hi]⟩
+        · exact ⟨i + 1, by rw [step, ite_eq_right (by omega), ite_eq_right (by omega)]⟩
+
+private noncomputable def position {X : ℕ → ℕ} {x : ℕ} (hx : x ∈ Set.range X) (t : ℕ) : ℕ := by
+  classical
+  have h : x ∈ Set.range (row X t) := by rwa [row_range]
+  exact Nat.find (p := fun i => row X t i = x) h
+
+private theorem position_value {X : ℕ → ℕ} {x : ℕ} (hx : x ∈ Set.range X) (t : ℕ) :
+    row X t (position hx t) = x := by
+  classical
+  unfold position
+  exact Nat.find_spec (p := fun i => row X t i = x) _
+
+private theorem position_eq {X : ℕ → ℕ} {x : ℕ} (hinj : Function.Injective X)
+    (hx : x ∈ Set.range X) {t i : ℕ} (hi : row X t i = x) : position hx t = i :=
+  row_injective hinj t ((position_value hx t).trans hi.symm)
+
+private theorem count_congr_below {P Q : ℕ → Prop} [DecidablePred P] [DecidablePred Q]
+    (n : ℕ) (h : ∀ i < n, P i ↔ Q i) : Nat.count P n = Nat.count Q n :=
+  le_antisymm (Nat.count_mono_left fun i hi => (h i hi).1)
+    (Nat.count_mono_left fun i hi => (h i hi).2)
+
+-- If the leader is inserted after the position being tracked, the earlier
+-- positions shift left and the count loses exactly the old leader's indicator.
+private theorem count_shift_prefix (X : ℕ → ℕ) (t p : ℕ) (hp : 0 < p)
+    (hy : p ≤ row X t 0) (P : ℕ → Prop) [DecidablePred P] :
+    Nat.count (fun i => P (row X (t + 1) i)) (p - 1) + (if P (row X t 0) then 1 else 0) =
+      Nat.count (fun i => P (row X t i)) p := by
+  have hs : Nat.count (fun i => P (row X (t + 1) i)) (p - 1) =
+      Nat.count (fun i => P (row X t (i + 1))) (p - 1) :=
+    count_congr_below _ fun i hi => by rw [step, ite_eq_left (by omega)]
+  rw [hs, ← Nat.count_succ' (fun i => P (row X t i)), Nat.sub_add_cancel (by omega)]
+
+-- If the leader is reinserted before the tracked position, the earlier values
+-- have only been permuted. The first y+1 positions rotate, and the rest stay put.
+private theorem count_rotation_prefix (X : ℕ → ℕ) (t p : ℕ)
+    (hy : row X t 0 < p) (P : ℕ → Prop) [DecidablePred P] :
+    Nat.count (fun i => P (row X (t + 1) i)) p = Nat.count (fun i => P (row X t i)) p := by
+  let y := row X t 0
+  have hs : Nat.count (fun i => P (row X (t + 1) i)) y =
+      Nat.count (fun i => P (row X t (i + 1))) y :=
+    count_congr_below _ fun i hi => by rw [step, ite_eq_left hi]
+  have h0 : row X (t + 1) y = y := by simp [step, y]
+  have hblock : Nat.count (fun i => P (row X (t + 1) i)) (y + 1) =
+      Nat.count (fun i => P (row X t i)) (y + 1) := by
+    rw [Nat.count_succ, hs, h0, Nat.count_succ']
+  have hsplit : p = (y + 1) + (p - (y + 1)) := by dsimp only [y]; omega
+  rw [hsplit, Nat.count_add (fun i => P (row X (t + 1) i)) (y + 1),
+    Nat.count_add (fun i => P (row X t i)) (y + 1), hblock]
+  congr 1
+  apply count_congr_below
+  intro i _
+  rw [step, ite_eq_right (by dsimp [y]; omega), ite_eq_right (by dsimp [y]; omega)]
+
+open Classical in
+private noncomputable def smaller (X : ℕ → ℕ) (x : ℕ) : Finset ℕ :=
+  (Finset.range x).filter fun v => v ∈ Set.range X
+
+private theorem smaller_mem {X : ℕ → ℕ} {x v : ℕ} :
+    v ∈ smaller X x ↔ v < x ∧ v ∈ Set.range X := by
+  classical
+  simp [smaller]
+
+private theorem smaller_le (X : ℕ → ℕ) (x : ℕ) : (smaller X x).card ≤ x := by
+  classical
+  exact (Finset.card_filter_le _ _).trans_eq (Finset.card_range _)
+
+private theorem smaller_ncard (X : ℕ → ℕ) (hinj : Function.Injective X) (x : ℕ) :
+    (smaller X x).card = Set.ncard {i | X i < x} := by
+  have h : (↑(smaller X x) : Set ℕ) = X '' {i | X i < x} := by
+    ext v
+    rw [Finset.mem_coe, smaller_mem]
+    constructor
+    · rintro ⟨hv, ⟨i, rfl⟩⟩
+      exact ⟨i, hv, rfl⟩
+    · rintro ⟨i, hi, rfl⟩
+      exact ⟨hi, ⟨i, rfl⟩⟩
+  rw [← Set.ncard_coe_finset, h, Set.ncard_image_of_injective _ hinj]
+
+private theorem count_small_value {X : ℕ → ℕ} (hinj : Function.Injective X) {x t : ℕ}
+    (hc : ∀ i, x ≤ i → x ≤ row X t i) :
+    Nat.count (fun i => row X t i < x) x = (smaller X x).card := by
+  classical
+  let J := (Finset.range x).filter fun i => row X t i < x
+  have h : J.image (row X t) = smaller X x := by
+    ext v
+    rw [Finset.mem_image, smaller_mem]
+    constructor
+    · rintro ⟨i, hi, rfl⟩
+      exact ⟨(Finset.mem_filter.mp hi).2, row_range X t ▸ ⟨i, rfl⟩⟩
+    · rintro ⟨hv, hs⟩
+      have hv' : v ∈ Set.range (row X t) := (row_range X t).symm ▸ hs
+      obtain ⟨i, rfl⟩ := hv'
+      exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by
+        by_contra! hh; exact (not_le_of_gt hv) (hc i hh)), hv⟩, rfl⟩
+  rw [Nat.count_eq_card_filter_range, ← h, Finset.card_image_of_injective J (row_injective hinj t)]
+
+
+private theorem count_partition {P Q : ℕ → Prop} [DecidablePred P] [DecidablePred Q]
+    (h : ∀ i, P i ↔ ¬ Q i) (n : ℕ) : Nat.count P n + Nat.count Q n = n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.count_succ, Nat.count_succ]
+    by_cases hp : P n
+    · rw [ite_eq_left hp, ite_eq_right ((h n).mp hp)]
+      omega
+    · have hq : Q n := by
+        by_contra hn
+        exact hp ((h n).mpr hn)
+      rw [ite_eq_right hp, ite_eq_left hq]
+      omega
+
+private noncomputable def rankAt {X : ℕ → ℕ} {x : ℕ} (hx : x ∈ Set.range X) (t : ℕ) : ℕ :=
+  Nat.count (fun i => x ≤ row X t i) (position hx t)
+
+private theorem position_stays {X : ℕ → ℕ} (hinj : Function.Injective X)
+    {x a t : ℕ} (hx : x ∈ Set.range X) (ha : row X a 0 = x) (ht : a ≤ t) : position hx t ≤ x := by
+  obtain ⟨i, hi, he⟩ := stays (le_refl x) ⟨0, Nat.zero_le _, ha⟩ t ht
+  exact (position_eq hinj hx he).trans_le hi
+
+-- Above the cutoff x, the leader removes one entry before x unless it is x itself.
+-- When x leads again, it is placed at index x. The hclean hypothesis ensures that
+-- every smaller value is before it after reinsertion.
+private theorem rankAt_balance {X : ℕ → ℕ} (hinj : Function.Injective X)
+    {x t : ℕ} (hx : x ∈ Set.range X) (hp : position hx t ≤ x)
+    (hclean : ∀ i, x ≤ i → x ≤ row X (t + 1) i) :
+    rankAt hx (t + 1) + (if x ≤ row X t 0 then 1 else 0) = rankAt hx t +
+      (x - (smaller X x).card + 1) * (if row X t 0 = x then 1 else 0) := by
+  by_cases hy : row X t 0 = x
+  · have h0 : position hx t = 0 := position_eq hinj hx hy
+    have h1 : position hx (t + 1) = x := position_eq hinj hx (by simp [step, hy])
+    have hr : rankAt hx (t + 1) = x - (smaller X x).card := by
+      rw [rankAt, h1]
+      have hpart := count_partition (P := fun i => x ≤ row X (t + 1) i)
+        (Q := fun i => row X (t + 1) i < x) (fun i => not_lt.symm) x
+      rw [count_small_value hinj hclean] at hpart
+      omega
+    rw [hr]
+    simp [rankAt, h0, hy]
+  · let p := position hx t
+    have hv : row X t p = x := position_value hx t
+    have hp0 : 0 < p := by
+      by_contra! hc
+      have he : p = 0 := by omega
+      exact hy (he ▸ hv)
+    have hre : (if row X t 0 = x then (1 : ℕ) else 0) = 0 := ite_eq_right hy
+    rw [hre, Nat.mul_zero, Nat.add_zero]
+    by_cases hl : p ≤ row X t 0
+    · have hs : row X (t + 1) (p - 1) = x := by
+        rw [step, ite_eq_left (by omega), Nat.sub_add_cancel (by omega), hv]
+      rw [rankAt, position_eq hinj hx hs]
+      exact count_shift_prefix X t p hp0 hl (fun v => x ≤ v)
+    · have hs : row X (t + 1) p = x := by
+        rw [step, ite_eq_right (by omega), ite_eq_right (by omega), hv]
+      have hlt : row X t 0 < x := by change p ≤ x at hp; omega
+      rw [rankAt, position_eq hinj hx hs, ite_eq_right (not_le_of_gt hlt), Nat.add_zero]
+      exact count_rotation_prefix X t p (by omega) (fun v => x ≤ v)
+
+private theorem count_lt_add_eq (X : ℕ → ℕ) (x n : ℕ) :
+    Nat.count (fun t => row X t 0 < x + 1) n =
+      Nat.count (fun t => row X t 0 < x) n + Nat.count (fun t => row X t 0 = x) n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.count_succ, Nat.count_succ, Nat.count_succ, ih]
+    by_cases hlt : row X n 0 < x
+    · rw [ite_eq_left (by omega : row X n 0 < x + 1), ite_eq_left hlt,
+        ite_eq_right (by omega : row X n 0 ≠ x)]
+      omega
+    · by_cases he : row X n 0 = x
+      · rw [ite_eq_left (by omega : row X n 0 < x + 1), ite_eq_right hlt, ite_eq_left he]
+        omega
+      · rw [ite_eq_right (by omega : ¬ row X n 0 < x + 1), ite_eq_right hlt, ite_eq_right he]
+        omega
+
+
+
+private noncomputable def hitFrequency (X : ℕ → ℕ) (x n : ℕ) : ℝ :=
+  (Nat.count (fun t => row X t 0 = x) n : ℝ) / n
+
+private noncomputable def belowFrequency (X : ℕ → ℕ) (x n : ℕ) : ℝ :=
+  (Nat.count (fun t => row X t 0 < x) n : ℝ) / n
+
+-- The sum of the per-step rank changes telescopes. Its bounded endpoint
+-- correction vanishes after division by the number of steps.
+private theorem combined_frequency {X : ℕ → ℕ} (hX : ∀ i, 0 < X i)
+    (hinj : Function.Injective X) {x : ℕ} (hx : x ∈ Set.range X) :
+    Tendsto (fun n : ℕ => ((x - (smaller X x).card + 1 : ℕ) : ℝ) * hitFrequency X x n +
+      belowFrequency X x n) atTop (nhds 1) := by
+  have hx' : ∃ j, X j = x := hx
+  obtain ⟨j, hj⟩ := hx'
+  let d := x - (smaller X x).card + 1
+  obtain ⟨a, _, ha⟩ := reaches hX hinj j 0
+  have ha' : row X a 0 = x := ha.trans hj
+  obtain ⟨K, hK⟩ := eventually_atTop.mp (clean_tail hX hinj (x - 1))
+  have xpos : 0 < x := hj ▸ hX j
+  let b := max a K
+  let G := fun n => Nat.count (fun t => x ≤ row X t 0) n
+  let E := fun n => Nat.count (fun t => row X t 0 = x) n
+  let err := fun n => (G n : ℝ) - (d : ℝ) * E n
+  have hstep (n : ℕ) (hn : b ≤ n) :
+      err (n + 1) + (rankAt hx (n + 1) : ℝ) = err n + rankAt hx n := by
+    have hb := rankAt_balance hinj hx (position_stays hinj hx ha' (by omega : a ≤ n))
+      (fun i hi => show x ≤ row X (n + 1) i from by
+        have hk := hK (n + 1) (by omega) i (by omega)
+        omega)
+    have hh : (rankAt hx (n + 1) : ℝ) +
+        ((if x ≤ row X n 0 then 1 else 0 : ℕ) : ℝ) =
+        (rankAt hx n : ℝ) + (d : ℝ) * ((if row X n 0 = x then 1 else 0 : ℕ) : ℝ) := by
+      exact_mod_cast hb
+    dsimp only [err, G, E]
+    rw [Nat.count_succ (fun t => x ≤ row X t 0), Nat.count_succ (fun t => row X t 0 = x)]
+    push_cast at hh ⊢
+    linarith only [hh]
+  have ht (n : ℕ) (hn : b ≤ n) : err n + (rankAt hx n : ℝ) = err b + rankAt hx b := by
+    induction n, hn using Nat.le_induction with
+    | base => rfl
+    | succ n hn ih => rw [hstep n hn, ih]
+  let c := err b + (rankAt hx b : ℝ)
+  let B := fun n => Nat.count (fun t => row X t 0 < x) n
+  have hs (n : ℕ) : (G n : ℝ) + (B n : ℝ) = (n : ℝ) := by
+    exact_mod_cast count_partition (P := fun t => x ≤ row X t 0)
+      (Q := fun t => row X t 0 < x) (fun _ => not_lt.symm) n
+  -- By the partition `G n + B n = n`, the quantity `d * E n + B n - n` is `-err n`.
+  have hbound : ∀ᶠ n in atTop, (d : ℝ) * E n + B n - 1 * n ∈ Set.Icc (-c) (x - c) := by
+    filter_upwards [eventually_ge_atTop b] with n hn
+    have hbnd : rankAt hx n ≤ x :=
+      (Nat.count_le (fun i => x ≤ row X n i)).trans
+        (position_stays hinj hx ha' (by omega : a ≤ n))
+    have hr : (rankAt hx n : ℝ) ≤ (x : ℝ) := by exact_mod_cast hbnd
+    have hr0 : 0 ≤ (rankAt hx n : ℝ) := Nat.cast_nonneg _
+    have htel : (G n : ℝ) - (d : ℝ) * E n + rankAt hx n = c := ht n hn
+    rw [Set.mem_Icc, one_mul]
+    constructor <;> linarith only [hr, hr0, htel, hs n]
+  refine (tendsto_div_of_bounded_sub (f := fun n => (d : ℝ) * E n + B n) hbound).congr
+    fun n => ?_
+  simp only [hitFrequency, belowFrequency, d, E, B, mul_div_assoc, add_div]
+
+
+open Classical in
+private noncomputable def remainingMass (X : ℕ → ℕ) (x : ℕ) : ℝ :=
+  ∏ w ∈ Finset.range x,
+    if w ∈ Set.range X then ((w - (smaller X w).card : ℕ) : ℝ) /
+      ((w - (smaller X w).card + 1 : ℕ) : ℝ) else 1
+
+open Classical in
+private theorem hit_frequency_of_below {X : ℕ → ℕ} (hX : ∀ i, 0 < X i)
+    (hinj : Function.Injective X) (x : ℕ)
+    (hb : Tendsto (belowFrequency X x) atTop (nhds (1 - remainingMass X x))) :
+    Tendsto (hitFrequency X x) atTop (nhds (if x ∈ Set.range X then remainingMass X x /
+      ((x - (smaller X x).card + 1 : ℕ) : ℝ) else 0)) := by
+  by_cases hx : x ∈ Set.range X
+  · rw [ite_eq_left hx]
+    let d : ℝ := (x - (smaller X x).card + 1 : ℕ)
+    have hd : d ≠ 0 := by
+      dsimp only [d]
+      exact_mod_cast (by omega : x - (smaller X x).card + 1 ≠ 0)
+    have hc := (combined_frequency hX hinj hx).sub hb
+    rw [sub_sub_cancel] at hc
+    apply (hc.div_const d).congr'
+    exact Eventually.of_forall fun n => by
+      change (d * hitFrequency X x n + belowFrequency X x n - belowFrequency X x n) / d =
+        hitFrequency X x n
+      rw [add_sub_cancel_right, mul_div_cancel_left₀ _ hd]
+  · rw [ite_eq_right hx]
+    have he (n : ℕ) : Nat.count (fun t => row X t 0 = x) n = 0 := by
+      apply (Nat.count_iff_forall_not (p := fun t => row X t 0 = x) (n := n)).mpr
+      intro t _ he
+      exact hx (row_range X t ▸ ⟨0, he⟩)
+    have hz : hitFrequency X x = fun _ => 0 := by
+      funext n
+      simp [hitFrequency, he]
+    rw [hz]
+    exact tendsto_const_nhds
+
+private theorem below_frequency_limit {X : ℕ → ℕ} (hX : ∀ i, 0 < X i)
+    (hinj : Function.Injective X) (x : ℕ) :
+    Tendsto (belowFrequency X x) atTop (nhds (1 - remainingMass X x)) := by
+  classical
+  induction x with
+  | zero =>
+    have h0 : belowFrequency X 0 = fun _ => 0 := by
+      funext n
+      simp [belowFrequency]
+    rw [h0]
+    simp [remainingMass]
+  | succ x ih =>
+    have ht := ih.add (hit_frequency_of_below hX hinj x ih)
+    have he : belowFrequency X (x + 1) = fun n => belowFrequency X x n + hitFrequency X x n := by
+      funext n
+      simp only [belowFrequency, hitFrequency, count_lt_add_eq, Nat.cast_add, add_div]
+    have hm : 1 - remainingMass X (x + 1) = 1 - remainingMass X x +
+        (if x ∈ Set.range X then remainingMass X x /
+          ((x - (smaller X x).card + 1 : ℕ) : ℝ) else 0) := by
+      rw [remainingMass, Finset.prod_range_succ]
+      change 1 - remainingMass X x * _ = _
+      by_cases hx : x ∈ Set.range X
+      · simp only [ite_eq_left hx, Nat.cast_add, Nat.cast_one]
+        have hd : ((((x - (smaller X x).card : ℕ) : ℝ) + 1)) ≠ 0 := by positivity
+        field_simp [hd]
+        ring
+      · simp [hx]
+    rw [he, hm]
+    exact ht
+
+private theorem real_missing {X : ℕ → ℕ} (hinj : Function.Injective X) (x : ℕ) :
+    ((x - (smaller X x).card : ℕ) : ℝ) = (x : ℝ) - Set.ncard {i | X i < x} := by
+  rw [Nat.cast_sub (smaller_le X x), smaller_ncard X hinj x]
+
+open Classical in
+private theorem remainingMass_eq {X : ℕ → ℕ} (hinj : Function.Injective X) (x : ℕ) :
+    remainingMass X x = ∏ w ∈ Finset.range x,
+      if w ∈ Set.range X then
+        ((w : ℝ) - Set.ncard {i | X i < w}) / ((w : ℝ) - Set.ncard {i | X i < w} + 1)
+      else 1 := by
+  classical
+  unfold remainingMass
+  apply Finset.prod_congr rfl
+  intro w _
+  simp only [Nat.cast_add, Nat.cast_one, real_missing hinj w]
 
 end throwbackSequence_limiting_frequency_ne_zero
 
@@ -243,5 +594,41 @@ public theorem throwbackSequence_limiting_frequency_ne_zero (X : ℕ → ℕ)
   obtain ⟨a, d, hd, ha, period⟩ := periodic_hits hX hinj j
   simpa only [Nat.count_eq_card_filter_range] using
     frequency_of_period (P := fun k => throwbackSequence X k = X j) hd ha period
+
+open throwbackSequence_limiting_frequency_ne_zero in
+open Classical in
+/-- **Limiting frequencies in throwback sequences.** Let $X = (x_0, x_1, \dots)$ be a sequence of
+pairwise distinct positive integers with throwback sequence $T(X) = (t_0, t_1, \dots)$, and for a
+natural number $w$ let $\sigma(w)$ be the number of indices $i$ with $x_i < w$. Then for every
+index $j$, writing $x = x_j$, the number of $k < N$ with $t_k = x$, divided by $N$, converges as
+$N \to \infty$ to
+$$f(x) = \frac{1}{x - \sigma(x) + 1} \prod_{w} \frac{w - \sigma(w)}{w - \sigma(w) + 1},$$
+where the product runs over the values $w < x$ taken by $X$.
+
+For a term $w$ of $X$, $\sigma(w)$ is the index of $w$ in the increasing rearrangement of $X$.
+
+Source: Jesiah Darnell and Benjamin F. Dribus, *Throwback Sequences of Positive Integers*,
+Journal of Integer Sequences 28 (2025), Article 25.5.1, Theorem 4 (`jis-2025-25.5.1-thm-4`). -/
+public theorem throwbackSequence_limiting_frequency (X : ℕ → ℕ) (hX : ∀ n, 0 < X n)
+    (hinj : Function.Injective X) (j : ℕ) :
+    Filter.Tendsto
+      (fun N : ℕ =>
+        ((((Finset.range N).filter fun k => throwbackSequence X k = X j).card : ℕ) : ℝ) / N)
+      Filter.atTop
+      (nhds (1 / ((X j : ℝ) - Set.ncard {i | X i < X j} + 1) *
+        ∏ w ∈ Finset.range (X j),
+          if w ∈ Set.range X then
+            ((w : ℝ) - Set.ncard {i | X i < w}) / ((w : ℝ) - Set.ncard {i | X i < w} + 1)
+          else 1)) := by
+  have h := hit_frequency_of_below hX hinj (X j) (below_frequency_limit hX hinj (X j))
+  rw [ite_eq_left (show X j ∈ Set.range X from ⟨j, rfl⟩), remainingMass_eq hinj,
+    Nat.cast_add, Nat.cast_one, real_missing hinj] at h
+  convert h using 1
+  · funext n
+    simp only [hitFrequency, Nat.count_eq_card_filter_range, throwbackSequence, row]
+    apply congrArg (fun s : Finset ℕ => (s.card : ℝ) / n)
+    exact Finset.filter_congr fun _ _ => Iff.rfl
+  · congr 1
+    ring
 
 end MetaMathlibExt

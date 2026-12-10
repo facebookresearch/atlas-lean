@@ -1,0 +1,17 @@
+# Palindromes, LCP Arrays and Multi-Pattern Matching
+
+- [Specification of the Aho-Corasick failure and output functions](aho-corasick-failure-and-output.md)
+- [Predecessor Height](predecessor-height.md)
+- [KMP border chain](border-chain.md)
+- [Borders and periods of words](borders-and-periods.md)
+- [Maximal palindromic radius](maximal-palindromic-radius.md)
+- [Characterization of the maximal radius](is-greatest-maximal-palindromic-radius.md)
+- [The center of a palindromic factor](palindromic-factor-radius.md)
+- [Recovering a longest palindromic factor](longest-palindromic-factor-of-maximal-ce.md)
+- [Maximal radius for ternary words](is-greatest-maximal-palindromic-radius-t.md)
+- [The height lemma for LCP arrays](lcp-height-lemma.md)
+- [Maximal palindromic radii at all centers](maximal-palindromic-radii.md)
+- [Aho-Corasick on the word RAM with an integer alphabet](aho-corasick-word-ram.md)
+- [Aho-Corasick with one keyword is Knuth-Morris-Pratt](aho-corasick-single-keyword.md)
+- [Kasai et al.: the LCP array in linear time](kasai-linear-time-lcp.md)
+- [Manacher's algorithm computes all palindromic radii in linear time](manacher-algorithm.md)

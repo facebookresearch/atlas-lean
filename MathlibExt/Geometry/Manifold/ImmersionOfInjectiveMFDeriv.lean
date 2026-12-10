@@ -200,31 +200,11 @@ private theorem immersionInj_codChart
     change ContDiffOn 𝕜 n (q ∘ e.symm) {z | e.symm z ∈ q.source}
     exact hq.comp e.symm.contDiff.contDiffOn (fun _ hz => hz)
   have hcE : ContMDiffOn J 𝓘(𝕜, E') n cE cE.source := by
-    have hsource : cE.source ⊆ c0.source := by
-      intro z hz
-      change z ∈ (c0.trans r).source at hz
-      rw [OpenPartialHomeomorph.trans_source] at hz
-      exact hz.1
-    have hmaps : MapsTo c0 cE.source r.source := by
-      intro z hz
-      change z ∈ (c0.trans r).source at hz
-      rw [OpenPartialHomeomorph.trans_source] at hz
-      exact hz.2
-    have h := hr.contMDiffOn.comp (hc0.mono hsource) hmaps
-    simpa [cE] using h
+    rw [OpenPartialHomeomorph.coe_trans, OpenPartialHomeomorph.trans_source]
+    exact hr.contMDiffOn.comp' hc0
   have hcEsymm : ContMDiffOn 𝓘(𝕜, E') J n cE.symm cE.target := by
-    have htarget : cE.target ⊆ r.target := by
-      intro z hz
-      change z ∈ (c0.trans r).target at hz
-      rw [OpenPartialHomeomorph.trans_target] at hz
-      exact hz.1
-    have hmaps : MapsTo r.symm cE.target c0.target := by
-      intro z hz
-      change z ∈ (c0.trans r).target at hz
-      rw [OpenPartialHomeomorph.trans_target] at hz
-      exact hz.2
-    have h := hc0symm.comp (hrsymm.contMDiffOn.mono htarget) hmaps
-    simpa [cE] using h
+    rw [OpenPartialHomeomorph.coe_trans_symm, OpenPartialHomeomorph.trans_target]
+    exact hc0symm.comp' hrsymm.contMDiffOn
   have hc : ContMDiffOn J J n c c.source := by
     change ContMDiffOn J J n (J.symm ∘ cE) cE.source
     exact J.contMDiffOn_symm.comp hcE fun _ _ => by
@@ -419,8 +399,8 @@ theorem immersionAt_of_injective_mfderiv
     (hn : 1 ≤ n) (hfn : ∀ᶠ y in 𝓝 x, ContMDiffAt I J n f y)
     (hderiv : Function.Injective (mfderiv I J f x)) :
     IsImmersionAt I J n f x := by
-  let _ : CompleteSpace E := FiniteDimensional.complete 𝕜 E
-  let _ : CompleteSpace E'' := FiniteDimensional.complete 𝕜 E''
+  let _ : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
+  let _ : CompleteSpace E'' := FiniteDimensional.completeSpace 𝕜 E''
   change Function.Injective (mfderiv I J f x : E →L[𝕜] E'') at hderiv
   apply Manifold.IsImmersionAt.of_injective_mfderiv_of_closedComplemented_range
     (E := E) (E' := E'') hn hfn hderiv

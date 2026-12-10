@@ -24,12 +24,9 @@ https://www.graphclasses.org/smallgraphs.html.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+public import CSLibExt.Complexity.NPComplete.DominatingSetGirthNineHX85K14FreeDefs
 
 @[expose] public section
 
@@ -72,48 +69,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- ISGCI's small graph `H` (graph6 `EgSG`): two adjacent vertices `1` and `4` of degree `3`,
-with further neighbours `0, 2` and `3, 5`. -/
-def graphH : SimpleGraph (Fin 6) :=
-  Cslib.Complexity.Karp.edgeGraph 6 [(0, 1), (1, 2), (1, 4), (3, 4), (4, 5)]
+/-- **DOMINATING SET on (C_4, C_5, C_6, C_7, C_8, H, X_85, triangle)-free ∩ K_1,4-free graphs
+belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
+time. -/
+public theorem_wanted dominatingSetGirthNineHX85K14Free_mem_NP :
+    dominatingSetGirthNineHX85K14FreeDec ∈ Cslib.Complexity.NP
 
-/-- ISGCI's small graph `X_85` (graph6 `FhD?_`): the path `0, 1, 2, 3, 4` with pendant
-vertices `5` at `1` and `6` at `3`. -/
-def graphX85 : SimpleGraph (Fin 7) :=
-  Cslib.Complexity.Karp.edgeGraph 7 [(0, 1), (1, 2), (2, 3), (3, 4), (1, 5), (3, 6)]
+/-- **SAT reduces to DOMINATING SET on (C_4, C_5, C_6, C_7, C_8, H, X_85, triangle)-free ∩
+K_1,4-free graphs.** The reduction is polynomial-time and preserves the decision on every bit
+string.
 
-/-- Well-formedness of an instance: a well-formed DOMINATING SET instance with `0 < K ≤ |V|`
-whose graph has no induced `C_3, …, C_8`, `H`, `X_85` or `K_1,4`. -/
-def WellFormed (i : DominatingSetInstance) : Prop :=
-  DominatingSet.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧
-    (∀ k, 3 ≤ k → k ≤ 8 → ¬ (SimpleGraph.cycleGraph k).IsIndContained (Graph i)) ∧
-    ¬ graphH.IsIndContained (Graph i) ∧ ¬ graphX85.IsIndContained (Graph i) ∧
-    ¬ (completeBipartiteGraph (Fin 1) (Fin 4)).IsIndContained (Graph i)
-
-open Classical in
-/-- DOMINATING SET on (C_4, C_5, C_6, C_7, C_8, H, X_85, triangle)-free ∩ K_1,4-free graphs, as a
-decision problem over bitstrings. -/
-noncomputable def dominatingSetGirthNineHX85K14FreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
-  | none => false
-
-/-- **DOMINATING SET on (C_4, C_5, C_6, C_7, C_8, H, X_85, triangle)-free ∩ K_1,4-free graphs is
-NP-complete.** Source: Garey and Johnson (1979), [GT2], comment, with edge subdivision;
-Zverovich and Zverovich (2006); ISGCI (`gc_529`). -/
-public theorem_wanted dominatingSetGirthNineHX85K14Free_npComplete :
-    dominatingSetGirthNineHX85K14FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetGirthNineHX85K14FreeDec
+For the underlying NP-hardness result: per ISGCI, class gc_529 ((C4,C5,C6,C7,C8,H,X85,triangle)-free
+∩ K1,4-free), Domination is NP-complete (ISGCI class reference: Zverovich and Zverovich (2006)). -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetGirthNineHX85K14Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetGirthNineHX85K14FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetGirthNineHX85K14Free

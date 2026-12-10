@@ -23,15 +23,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Bubble sizes in linear chord diagrams
 
-The theorem `MetaMathlibExt.mean_bubble_size` computes the mean by counting vertices
-and starts of maximal intervals free of short chords. The theorem
-`MetaMathlibExt.sum_mul_bubbleCount` gives the total size of these intervals over all diagrams.
+For diagrams with at least two chords, `MetaMathlibExt.mean_bubble_size` computes the mean by
+counting vertices and starts of maximal intervals free of short chords. The theorems
+`MetaMathlibExt.sum_bubbleCount` and `MetaMathlibExt.sum_mul_bubbleCount` give the total number
+and total size of these intervals over all diagrams with that number of chords.
 
 Among the $D$ diagrams on $2n$ vertices, a prescribed chord occurs in $D/(2n-1)$ diagrams,
 by symmetry of the possible partners. After fixing that chord, a remaining vertex has $2n-3$
 possible partners. These two counts suffice because a bubble starts either at a free first vertex
 or immediately after a short chord whose next vertex is free. Each diagram is a product of $n$
 disjoint transpositions, giving $D = (2n)!/(2^n n!)$.
+
+## References
+
+- Donovan Young, *Counting Bubbles in Linear Chord Diagrams*, Journal of Integer Sequences 27
+  (2024), Article 24.4.2, pp. 1–12: Section 1, Lemmas 3–4, and Theorem 5.
 -/
 
 namespace MetaMathlibExt
@@ -566,6 +572,13 @@ private theorem moments {n : ℕ} (hn : 2 ≤ n) :
       start_at_add_two (i := k + 1) (by omega), e _ (by omega), lastPair, hq]
     ring
 
+private theorem unweighted_moment {n : ℕ} (hn : 2 ≤ n) :
+    moment n true = (4 * n - 5) * (diagrams n).card / (2 * n - 1) := by
+  have hq : (2 : ℚ) ≤ n := by exact_mod_cast hn
+  rw [(moments hn).2]
+  field_simp [show (2 * n - 1 : ℚ) ≠ 0 by linarith, show (2 * n - 3 : ℚ) ≠ 0 by linarith]
+  ring
+
 end mean_bubble_size
 
 namespace sum_mul_bubbleCount
@@ -660,16 +673,37 @@ theorem mean_bubble_size (n : ℕ) (hn : 2 ≤ n) :
   have hq : (2 : ℚ) ≤ n := by exact_mod_cast hn
   have hD : (0 : ℚ) < (diagrams n).card := by exact_mod_cast diagrams_pos (by omega : 0 < n)
   have h1 : (2 * n - 1 : ℚ) ≠ 0 := by linarith
-  have hs : moment n true = (4 * n - 5) * (diagrams n).card / (2 * n - 1) := by
-    rw [(moments hn).2]
-    have h3 : (2 * n - 3 : ℚ) ≠ 0 := by linarith
-    field_simp [h1, h3]
-    ring
   simpa only [moment, Bool.false_eq_true, ↓reduceIte, one_mul] using
     (show moment n false / moment n true = _ by
-      rw [sum_mul_bubbleCount.weighted_moment hn, hs]
+      rw [sum_mul_bubbleCount.weighted_moment hn, unweighted_moment hn]
       have h4 : (4 * n - 5 : ℚ) ≠ 0 := by linarith
       field_simp [h1, h4, hD.ne'])
+
+open mean_bubble_size sum_mul_bubbleCount in
+/-- **Total number of bubbles in linear chord diagrams.** For every natural number $n \ge 2$,
+let $B_{n,p}$ be the total number of bubbles of size $p$ over all linear chord diagrams on $2n$
+vertices. Then
+$$\sum_{p=1}^{2n} B_{n,p} = \frac{(2n-2)!\,(4n-5)}{2^{n-1}\,(n-1)!}.$$
+
+The hypothesis $n \ge 2$ is needed: for $n = 1$ the left side is $0$ and the right side is $-1$.
+
+Source: Donovan Young, *Counting Bubbles in Linear Chord Diagrams*, Journal of Integer
+Sequences 27 (2024), Article 24.4.2, Lemma 3 (`jis-2024-24.4.2-lem-3`). -/
+theorem sum_bubbleCount (n : ℕ) (hn : 2 ≤ n) :
+    (∑ p ∈ Finset.Icc 1 (2 * n), (bubbleCount n p : ℚ)) =
+      (2 * n - 2).factorial * (4 * n - 5 : ℚ) / (2 ^ (n - 1) * (n - 1).factorial) := by
+  have hmoment : moment n true = ∑ p ∈ Finset.Icc 1 (2 * n), (bubbleCount n p : ℚ) := by
+    simp [moment]
+  rw [← hmoment, unweighted_moment hn, diagram_count (by omega)]
+  have hq : (2 : ℚ) ≤ n := by exact_mod_cast hn
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  have hfac : (2 * (k + 2)).factorial = (2 * k + 2 + 1 + 1).factorial :=
+    congrArg Nat.factorial (by omega)
+  rw [hfac, show 2 * (k + 2) - 2 = 2 * k + 2 by omega, show k + 2 - 1 = k + 1 by omega]
+  simp only [Nat.factorial_succ, pow_succ]
+  push_cast at hq ⊢
+  field_simp [show (2 * ((k : ℚ) + 2) - 1) ≠ 0 by linarith]
+  ring
 
 end
 

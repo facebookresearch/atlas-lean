@@ -67,9 +67,6 @@ public def_wanted latticeMatrixAction (C : CoefficientData p k B pi) :
 public def_wanted latticeIndSpaceStages (C : CoefficientData p k B pi) :
     IndLatticeStages p k B pi n D
 
-/-- The original bounded inclusions exhaust the actual full lattice presheaf. -/
-public def_wanted boundedLatticeUnion : IsColimit (boundedPresheafCocone D)
-
 /-- The actual space-stage colimit equals the original fpqc lattice sheaf. -/
 public def_wanted latticeIndRealization (S : IndLatticeStages p k B pi n D) :
     IndRealization S

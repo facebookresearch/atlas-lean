@@ -1,0 +1,5 @@
+# Exists Unique eq On of affine Span eq top
+
+Let `E` and `F` be finite-dimensional real inner product spaces of the same dimension. A map
+`φ : E → F` preserving the distances between the points of a set `s` whose affine span is `E`
+agrees on `s` with a unique bijective isometry `E ≃ᵢ F`.

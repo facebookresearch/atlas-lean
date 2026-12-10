@@ -11,6 +11,7 @@ module
 public import MathlibExt.Analysis.ODE.LaSalle
 public import Domains.Biology.Dynamics.ReversibleMichaelisMenten
 public import Domains.Biology.Dynamics.ComplexBalanced
+import MathlibExt.Analysis.ODE.ScalarLinearPositivity
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
@@ -186,39 +187,6 @@ theorem IsSolution.pos (h : IsSolution k₁ kb k₂ kb₂ s c e p) (hk₁ : 0 < 
   have hnn := fun τ (hτ : 0 ≤ τ) => h.nonneg hk₁.le hkb.le hk₂.le hkb₂.le hs₀ hc₀ he₀ hp₀ hτ
   have hEc := fun τ (hτ : 0 ≤ τ) => h.enzyme_conservation hτ
   have hSc := fun τ (hτ : 0 ≤ τ) => h.substrate_conservation hτ
-  -- positivity of each coordinate persists forward in time
-  have hs_p : ∀ τ, 0 ≤ τ → τ ≤ t → 0 < s τ → 0 < s t := fun τ hτ hτt hpos =>
-    pos_of_pos_of_deriv_ge (a := k₁ * (e 0 + c 0)) h.hasDerivAt_substrate (fun u hu => by
-      obtain ⟨hsu, hcu, heu, hpu⟩ := hnn u hu
-      rw [← hEc u hu]
-      simp only [substrateRate]
-      nlinarith [mul_nonneg (mul_nonneg hk₁.le hcu) hsu, mul_nonneg hkb.le hcu]) hτ hτt hpos
-  have hc_p : ∀ τ, 0 ≤ τ → τ ≤ t → 0 < c τ → 0 < c t := fun τ hτ hτt hpos =>
-    pos_of_pos_of_deriv_ge (a := kb + k₂) h.hasDerivAt_complex (fun u hu => by
-      obtain ⟨hsu, hcu, heu, hpu⟩ := hnn u hu
-      simp only [revComplexRate, complexRate]
-      nlinarith [mul_nonneg (mul_nonneg hk₁.le heu) hsu, mul_nonneg (mul_nonneg hkb₂.le heu) hpu])
-      hτ hτt hpos
-  have he_p : ∀ τ, 0 ≤ τ → τ ≤ t → 0 < e τ → 0 < e t := fun τ hτ hτt hpos =>
-    pos_of_pos_of_deriv_ge (a := (k₁ + kb₂) * (s 0 + c 0 + p 0)) h.hasDerivAt_enzyme
-      (fun u hu => by
-        obtain ⟨hsu, hcu, heu, hpu⟩ := hnn u hu
-        rw [← hSc u hu]
-        simp only [revComplexRate, complexRate]
-        nlinarith [mul_nonneg (mul_nonneg hk₁.le heu) (add_nonneg hcu hpu),
-          mul_nonneg (mul_nonneg hkb₂.le heu) (add_nonneg hsu hcu),
-          mul_nonneg (add_nonneg hkb.le hk₂.le) hcu]) hτ hτt hpos
-  have hp_p : ∀ τ, 0 ≤ τ → τ ≤ t → 0 < p τ → 0 < p t := fun τ hτ hτt hpos =>
-    pos_of_pos_of_deriv_ge (a := kb₂ * (e 0 + c 0)) h.hasDerivAt_product (fun u hu => by
-      obtain ⟨hsu, hcu, heu, hpu⟩ := hnn u hu
-      rw [← hEc u hu]
-      simp only [revProductRate]
-      nlinarith [mul_nonneg hk₂.le hcu, mul_nonneg (mul_nonneg hkb₂.le hcu) hpu]) hτ hτt hpos
-  -- a coordinate that vanishes at `t` vanishes on `[0, t]`
-  have zero_on : ∀ x : ℝ → ℝ, (∀ τ, 0 ≤ τ → 0 ≤ x τ) →
-      (∀ τ, 0 ≤ τ → τ ≤ t → 0 < x τ → 0 < x t) → ¬ 0 < x t → ∀ u ∈ Ioo 0 t, x u = 0 :=
-    fun x hx hpers hxt u hu => le_antisymm (not_lt.1 fun hpos =>
-      hxt (hpers u hu.1.le hu.2.le hpos)) (hx u hu.1.le)
   have hm : t / 2 ∈ Ioo 0 t := ⟨by linarith, by linarith⟩
   -- `c ≡ 0` on `(0, t)` is impossible
   have hc_ne : ¬ ∀ u ∈ Ioo 0 t, c u = 0 := by
@@ -238,29 +206,26 @@ theorem IsSolution.pos (h : IsSolution k₁ kb k₂ kb₂ s c e p) (hk₁ : 0 < 
     have hs' := (mul_eq_zero.1 h1).resolve_left (mul_pos hk₁ hE).ne'
     have hp' := (mul_eq_zero.1 h2).resolve_left (mul_pos hkb₂ hE).ne'
     linarith
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · by_contra hst
-    have hs0 := zero_on s (fun τ hτ => (hnn τ hτ).1) hs_p hst
-    refine hc_ne fun u hu => ?_
-    have hd := deriv_eq_zero_of_eqOn_Ioo (h.hasDerivAt_substrate u hu.1.le) hs0 hu
-    simp only [substrateRate, hs0 u hu] at hd
-    have : kb * c u = 0 := by linarith
-    exact (mul_eq_zero.1 this).resolve_left hkb.ne'
-  · by_contra hct
-    exact hc_ne (zero_on c (fun τ hτ => (hnn τ hτ).2.1) hc_p hct)
-  · by_contra het
-    have he0 := zero_on e (fun τ hτ => (hnn τ hτ).2.2.1) he_p het
-    have hd := deriv_eq_zero_of_eqOn_Ioo (h.hasDerivAt_enzyme _ hm.1.le) he0 hm
-    have hEm := hEc _ hm.1.le
-    simp only [revComplexRate, complexRate, he0 _ hm] at hd hEm
-    nlinarith [add_pos hkb hk₂]
-  · by_contra hpt
-    have hp0 := zero_on p (fun τ hτ => (hnn τ hτ).2.2.2) hp_p hpt
-    refine hc_ne fun u hu => ?_
-    have hd := deriv_eq_zero_of_eqOn_Ioo (h.hasDerivAt_product u hu.1.le) hp0 hu
-    simp only [revProductRate, hp0 u hu] at hd
-    have : k₂ * c u = 0 := by linarith
-    exact (mul_eq_zero.1 this).resolve_left hk₂.ne'
+  -- positivity of `c` persists forward in time, so `c` cannot vanish at `t`
+  have hct : 0 < c t := by
+    by_contra hct
+    refine hc_ne fun u hu => le_antisymm (not_lt.1 fun hpos => hct ?_) (hnn u hu.1.le).2.1
+    refine pos_of_pos_of_deriv_ge (a := kb + k₂) h.hasDerivAt_complex (fun τ hτ => ?_)
+      hu.1.le hu.2.le hpos
+    obtain ⟨hsu, hcu, heu, hpu⟩ := hnn τ hτ
+    simp only [revComplexRate, complexRate]
+    nlinarith [mul_nonneg (mul_nonneg hk₁.le heu) hsu, mul_nonneg (mul_nonneg hkb₂.le heu) hpu]
+  -- where `s`, `e` or `p` vanishes, its rate is `kb c`, `(kb + k₂) c` or `k₂ c`, which is positive
+  refine ⟨?_, hct, ?_, ?_⟩
+  · refine ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt (fun τ hτ => (hnn τ hτ).1)
+      (h.hasDerivAt_substrate t ht.le) ht fun h0 => ?_
+    simpa [substrateRate, h0] using mul_pos hkb hct
+  · refine ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt (fun τ hτ => (hnn τ hτ).2.2.1)
+      (h.hasDerivAt_enzyme t ht.le) ht fun h0 => ?_
+    simpa [revComplexRate, complexRate, h0] using mul_pos (add_pos hkb hk₂) hct
+  · refine ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt (fun τ hτ => (hnn τ hτ).2.2.2)
+      (h.hasDerivAt_product t ht.le) ht fun h0 => ?_
+    simpa [revProductRate, h0] using mul_pos hk₂ hct
 
 /-- **The orbital derivative of the pseudo-Helmholtz function.** Along any curve with
 `φ' = revField (φ t)` at a time where `φ t > 0`, `G = pseudoHelmholtz cstar` has derivative
@@ -385,6 +350,12 @@ theorem IsSolution.tendsto_equilibrium (h : IsSolution k₁ kb k₂ kb₂ s c e 
   have hlip : LipschitzOnWith ⟨max C 0, le_max_right _ _⟩ (revField k₁ kb k₂ kb₂) K :=
     hKconv.lipschitzOnWith_of_nnnorm_fderiv_le (fun x _ => hcd.differentiable one_ne_zero x)
       (fun x hx => NNReal.coe_le_coe.1 ((hC x hx).trans (le_max_left _ _)))
+  -- curves with nonnegative coordinates and the totals `ET`, `ST` lie in the class
+  have hmem : ∀ (s' c' e' p' : ℝ → ℝ) (t : ℝ), 0 ≤ s' t ∧ 0 ≤ c' t ∧ 0 ≤ e' t ∧ 0 ≤ p' t →
+      e' t + c' t = ET → s' t + c' t + p' t = ST → mmCurve s' c' e' p' t ∈ K := by
+    rintro s' c' e' p' t ⟨h1, h2, h3, h4⟩ hE' hS'
+    refine ⟨fun i => ?_, by simpa [mmCurve] using hE', by simpa [mmCurve] using hS'⟩
+    fin_cases i <;> simpa [mmCurve]
   -- the class is forward invariant
   have hinv : IsForwardInvariant (revField k₁ kb k₂ kb₂) K := by
     rintro x ⟨hx, hxE, hxS⟩
@@ -392,26 +363,14 @@ theorem IsSolution.tendsto_equilibrium (h : IsSolution k₁ kb k₂ kb₂ s c e 
       exists_isSolution_nonneg hk₁.le hkb.le hk₂.le hkb₂.le (hx 0) (hx 1) (hx 2) (hx 3)
     refine ⟨mmCurve s' c' e' p',
       fun t ht => (isSolution_iff_hasDerivAt_mmCurve.1 hsol t ht).hasDerivWithinAt, ?_,
-      fun t ht => ?_⟩
-    · ext i; fin_cases i <;> simp [mmCurve, hs', hc', he', hp']
-    · obtain ⟨h1, h2, h3, h4⟩ := hnn' t ht
-      refine ⟨fun i => ?_, ?_, ?_⟩
-      · fin_cases i <;> simpa [mmCurve]
-      · simp only [mmCurve, Fin.isValue, Matrix.cons_val, Matrix.cons_val_one,
-          Matrix.cons_val_zero]
-        rw [hE' t ht, hxE]
-      · simp only [mmCurve, Fin.isValue, Matrix.cons_val, Matrix.cons_val_one,
-          Matrix.cons_val_zero]
-        rw [hS' t ht, hxS]
+      fun t ht => hmem s' c' e' p' t (hnn' t ht) ((hE' t ht).trans hxE) ((hS' t ht).trans hxS)⟩
+    ext i; fin_cases i <;> simp [mmCurve, hs', hc', he', hp']
   -- the given solution
   have hγ : IsIntegralCurveOn (mmCurve s c e p) (fun _ => revField k₁ kb k₂ kb₂) (Ici 0) :=
     fun t ht => (isSolution_iff_hasDerivAt_mmCurve.1 h t ht).hasDerivWithinAt
-  have hγK : ∀ t, 0 ≤ t → mmCurve s c e p t ∈ K := fun t ht => by
-    obtain ⟨h1, h2, h3, h4⟩ := h.nonneg hk₁.le hkb.le hk₂.le hkb₂.le hs₀ hc₀ he₀ hp₀ ht
-    refine ⟨fun i => ?_, ?_, ?_⟩
-    · fin_cases i <;> simpa [mmCurve]
-    · simpa [mmCurve] using h.enzyme_conservation ht
-    · simpa [mmCurve] using h.substrate_conservation ht
+  have hγK : ∀ t, 0 ≤ t → mmCurve s c e p t ∈ K := fun t ht =>
+    hmem s c e p t (h.nonneg hk₁.le hkb.le hk₂.le hkb₂.le hs₀ hc₀ he₀ hp₀ ht)
+      (h.enzyme_conservation ht) (h.substrate_conservation ht)
   -- a solution in the class along which `G` is constant starts at `xs`
   have hZ : ∀ x ∈ K, ∀ φ : ℝ → Fin 4 → ℝ,
       IsIntegralCurveOn φ (fun _ => revField k₁ kb k₂ kb₂) (Ici 0) → φ 0 = x →

@@ -30,7 +30,7 @@ namespace MathlibExt.Topology.TopologicallyQuasinormalNormalKourovka9Problem33Wa
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.33 (Yu. N.
 Mukhin; F. Kümmich, H. Scheerer). UnsolvedMath record UM-00700566 (`KOU-9.33`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reading. The printed hypothesis `closure (H X) = closure H * closure X` says, for closed `H` and
 `X`, only that `H X` is closed; in a compact connected group every such product is closed, so the

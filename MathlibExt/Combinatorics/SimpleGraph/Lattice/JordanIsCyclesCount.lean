@@ -127,99 +127,50 @@ theorem jic_quad_edge_ne {u₁ v₁ u₂ v₂ : Site 2}
     (h : ¬ ((u₁ = u₂ ∧ v₁ = v₂) ∨ (u₁ = v₂ ∧ v₁ = u₂))) : s(u₁, v₁) ≠ s(u₂, v₂) := by
   rw [ne_eq, Sym2.eq_iff]; exact h
 
+/-- If `f₀, f₁, f₂, f₃` is a walk of three edges in the face-region graph of `G` with
+`f₀ ≠ f₂` and `f₁ ≠ f₃`, then `f₀` and `f₃` are still reachable after deleting the edge
+`s(f₀, f₃)`. -/
+private theorem jic_reachable_deleteEdge_of_path3 (G : SimpleGraph (Site 2))
+    {f₀ f₁ f₂ f₃ : Site 2} (h₀₁ : (whb_faceRegion G).Adj f₀ f₁)
+    (h₁₂ : (whb_faceRegion G).Adj f₁ f₂) (h₂₃ : (whb_faceRegion G).Adj f₂ f₃)
+    (h₀₂ : f₀ ≠ f₂) (h₁₃ : f₁ ≠ f₃) :
+    ((whb_faceRegion G).deleteEdges {s(f₀, f₃)}).Reachable f₀ f₃ := by
+  have ne₁ : s(f₀, f₁) ≠ s(f₀, f₃) :=
+    jic_quad_edge_ne (by rintro (⟨-, h⟩ | ⟨-, h⟩); exacts [h₁₃ h, h₀₁.ne h.symm])
+  have ne₂ : s(f₁, f₂) ≠ s(f₀, f₃) :=
+    jic_quad_edge_ne (by rintro (⟨h, -⟩ | ⟨h, -⟩); exacts [h₀₁.ne h.symm, h₁₃ h])
+  have ne₃ : s(f₂, f₃) ≠ s(f₀, f₃) :=
+    jic_quad_edge_ne (by rintro (⟨h, -⟩ | ⟨h, -⟩); exacts [h₀₂ h.symm, h₂₃.ne h])
+  exact ((jic_surv_reachable G _ h₀₁ ne₁).trans (jic_surv_reachable G _ h₁₂ ne₂)).trans
+    (jic_surv_reachable G _ h₂₃ ne₃)
+
 theorem jic_dangling_east (G : SimpleGraph (Site 2)) (a b : ℤ) (hfree : ∀ w, ¬ G.Adj ![a, b] w) :
     ((whb_faceRegion G).deleteEdges {s((![a, b] : Site 2), ![a, b - 1])}).Reachable
       ![a, b] ![a, b - 1] := by
-  have ne1 : s((![a, b] : Site 2), ![a - 1, b]) ≠ s((![a, b] : Site 2), ![a, b - 1]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have ne2 : s((![a - 1, b] : Site 2), ![a - 1, b - 1]) ≠ s((![a, b] : Site 2), ![a, b - 1]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have ne3 : s((![a - 1, b - 1] : Site 2), ![a, b - 1]) ≠ s((![a, b] : Site 2), ![a, b - 1]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have r1 := jic_surv_reachable G _ (jic_pres_NE_NW G a b hfree) ne1
-  have r2 := jic_surv_reachable G _ (jic_pres_NW_SW G a b hfree) ne2
-  have r3 := jic_surv_reachable G _ (jic_pres_SW_SE G a b hfree) ne3
-  exact (r1.trans r2).trans r3
+  obtain ⟨-, hd₂, -, -, hd₅, -⟩ := jic_faces_distinct a b
+  exact jic_reachable_deleteEdge_of_path3 G (jic_pres_NE_NW G a b hfree)
+    (jic_pres_NW_SW G a b hfree) (jic_pres_SW_SE G a b hfree) hd₂ hd₅
 
 theorem jic_dangling_north (G : SimpleGraph (Site 2)) (a b : ℤ) (hfree : ∀ w, ¬ G.Adj ![a, b] w) :
     ((whb_faceRegion G).deleteEdges {s((![a, b] : Site 2), ![a - 1, b])}).Reachable
       ![a, b] ![a - 1, b] := by
-  have ne1 : s((![a, b - 1] : Site 2), ![a, b]) ≠ s((![a, b] : Site 2), ![a - 1, b]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have ne2 : s((![a - 1, b - 1] : Site 2), ![a, b - 1]) ≠ s((![a, b] : Site 2), ![a - 1, b]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have ne3 : s((![a - 1, b] : Site 2), ![a - 1, b - 1]) ≠ s((![a, b] : Site 2), ![a - 1, b]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have r1 := jic_surv_reachable G _ (jic_pres_SE_NE G a b hfree) ne1
-  have r2 := jic_surv_reachable G _ (jic_pres_SW_SE G a b hfree) ne2
-  have r3 := jic_surv_reachable G _ (jic_pres_NW_SW G a b hfree) ne3
-  exact ((r1.symm.trans r2.symm).trans r3.symm)
+  obtain ⟨-, hd₂, -, -, hd₅, -⟩ := jic_faces_distinct a b
+  exact jic_reachable_deleteEdge_of_path3 G (jic_pres_SE_NE G a b hfree).symm
+    (jic_pres_SW_SE G a b hfree).symm (jic_pres_NW_SW G a b hfree).symm hd₂ hd₅.symm
 
 theorem jic_dangling_west (G : SimpleGraph (Site 2)) (a b : ℤ) (hfree : ∀ w, ¬ G.Adj ![a, b] w) :
     ((whb_faceRegion G).deleteEdges {s((![a - 1, b] : Site 2), ![a - 1, b - 1])}).Reachable
       ![a - 1, b] ![a - 1, b - 1] := by
-  have ne1 : s((![a, b] : Site 2), ![a - 1, b]) ≠ s((![a - 1, b] : Site 2), ![a - 1, b - 1]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have ne2 : s((![a, b - 1] : Site 2), ![a, b]) ≠ s((![a - 1, b] : Site 2), ![a - 1, b - 1]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have ne3 : s((![a - 1, b - 1] : Site 2), ![a, b - 1]) ≠ s((![a - 1, b] : Site 2), ![a - 1,
-      b - 1]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have r1 := jic_surv_reachable G _ (jic_pres_NE_NW G a b hfree) ne1
-  have r2 := jic_surv_reachable G _ (jic_pres_SE_NE G a b hfree) ne2
-  have r3 := jic_surv_reachable G _ (jic_pres_SW_SE G a b hfree) ne3
-  exact ((r1.symm.trans r2.symm).trans r3.symm)
+  obtain ⟨-, hd₂, -, -, hd₅, -⟩ := jic_faces_distinct a b
+  exact jic_reachable_deleteEdge_of_path3 G (jic_pres_NE_NW G a b hfree).symm
+    (jic_pres_SE_NE G a b hfree).symm (jic_pres_SW_SE G a b hfree).symm hd₅ hd₂
 
 theorem jic_dangling_south (G : SimpleGraph (Site 2)) (a b : ℤ) (hfree : ∀ w, ¬ G.Adj ![a, b] w) :
     ((whb_faceRegion G).deleteEdges {s((![a - 1, b - 1] : Site 2), ![a, b - 1])}).Reachable
       ![a - 1, b - 1] ![a, b - 1] := by
-  have ne1 : s((![a - 1, b] : Site 2), ![a - 1, b - 1]) ≠ s((![a - 1, b - 1] : Site 2), ![a,
-      b - 1]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have ne2 : s((![a, b] : Site 2), ![a - 1, b]) ≠ s((![a - 1, b - 1] : Site 2), ![a, b - 1]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have ne3 : s((![a, b - 1] : Site 2), ![a, b]) ≠ s((![a - 1, b - 1] : Site 2), ![a, b - 1]) :=
-    jic_quad_edge_ne (by rintro (⟨ha, hb⟩ | ⟨ha, hb⟩) <;>
-      (have a0 := congrFun ha 0; have a1 := congrFun ha 1; have b0 := congrFun hb 0;
-       have b1 := congrFun hb 1;
-       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at a0 a1 b0 b1; omega))
-  have r1 := jic_surv_reachable G _ (jic_pres_NW_SW G a b hfree) ne1
-  have r2 := jic_surv_reachable G _ (jic_pres_NE_NW G a b hfree) ne2
-  have r3 := jic_surv_reachable G _ (jic_pres_SE_NE G a b hfree) ne3
-  exact ((r1.symm.trans r2.symm).trans r3.symm)
+  obtain ⟨-, hd₂, -, -, hd₅, -⟩ := jic_faces_distinct a b
+  exact jic_reachable_deleteEdge_of_path3 G (jic_pres_NW_SW G a b hfree).symm
+    (jic_pres_NE_NW G a b hfree).symm (jic_pres_SE_NE G a b hfree).symm hd₂.symm hd₅
 
 theorem jic_dangling_bridge (G : SimpleGraph (Site 2)) {p q : Site 2}
     (hfree : ∀ w, ¬ G.Adj q w) (hpq : (hypercubicLattice 2).Adj p q) :

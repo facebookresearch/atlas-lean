@@ -50,7 +50,9 @@ the **basic reproduction number** is its spectral radius `R₀ = ρ(F V⁻¹)`.
 * `exists_re_pos_jacobian_of_one_lt_R0`: Theorem 2, instability half, in spectral form: if
   `R₀ > 1`, the Jacobian at the disease-free equilibrium has an eigenvalue with positive real
   part. The nonlinear conclusion (instability of the equilibrium) additionally needs Lyapunov's
-  instability theorem, which is not proved here.
+  instability theorem for `C¹` fields,
+  `MathlibExt.Analysis.ODE.LinearizedInstability.exists_unstable_of_hasFDerivAt`, which is not
+  applied here.
 
 The proofs use the M-matrix facts of `MathlibExt.LinearAlgebra.Matrix.MMatrix` (inverse
 positivity, Neumann series, Collatz–Wielandt bound) and need no Perron–Frobenius theorem.
@@ -267,20 +269,50 @@ private theorem one_lt_R0_iff (F V : Matrix ι ι ℝ) :
   rw [R0, ← ENNReal.toReal_one,
     ENNReal.toReal_lt_toReal ENNReal.one_ne_top (spectralRadius_ne_top _)]
 
+/-- **Collatz–Wielandt bound from an eigenvalue of `F - V`.** If `F` is entrywise nonnegative,
+`V` is a nonsingular M-matrix and `μ` is an eigenvalue of `F - V` with `Re μ ≥ 0`, then
+`1 + Re μ / c ≤ ρ(F V⁻¹)` for some `c > 0`. -/
+private theorem one_add_re_div_le_spectralRadius {F V : Matrix ι ι ℝ} (hF : ∀ i j, 0 ≤ F i j)
+    (hV : V.IsNonsingularMMatrix) {μ : ℂ} (hμ : μ ∈ spectrum ℂ ((F - V).map (algebraMap ℝ ℂ)))
+    (hre : 0 ≤ μ.re) : ∃ c : ℝ, 0 < c ∧
+      ENNReal.ofReal (1 + μ.re / c) ≤ spectralRadius ℂ ((F * V⁻¹).map (algebraMap ℝ ℂ)) := by
+  have hVinv := hV.inv_nonneg
+  have hdV : IsUnit V.det := (Matrix.isUnit_iff_isUnit_det _).1 hV.isUnit
+  obtain ⟨x, hx0, hx⟩ := exists_eigenvector hμ
+  obtain ⟨c, hc, hB⟩ := exists_smul_one_sub hV.1
+  set z := absVec x
+  have key := add_re_smul_le hF hB hx
+  -- `c V⁻¹ z - z = V⁻¹ (c 1 - V) z ≥ 0`
+  have hVz : c⁻¹ • z ≤ V⁻¹ *ᵥ z := by
+    have hpos : 0 ≤ (V⁻¹ * (c • 1 - V)) *ᵥ z := by
+      simpa using mulVec_mono (mul_nonneg' hVinv hB) (absVec_nonneg x)
+    rw [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, Matrix.nonsing_inv_mul _ hdV,
+      Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec] at hpos
+    exact (inv_smul_le_iff_of_pos hc).2 (sub_nonneg.mp hpos)
+  have h1 : (1 + μ.re / c) • z ≤ (V⁻¹ * F) *ᵥ z := by
+    have hkey := mulVec_mono hVinv key
+    rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdV,
+      Matrix.one_mulVec, Matrix.mulVec_smul, Matrix.mulVec_mulVec] at hkey
+    rw [add_smul, one_smul, div_eq_mul_inv, ← smul_smul]
+    exact (add_le_add le_rfl (smul_le_smul_of_nonneg_left hVz hre)).trans hkey
+  refine ⟨c, hc, ?_⟩
+  rw [← spectralRadius_inv_mul hV.isUnit]
+  exact le_spectralRadius_of_smul_le_mulVec (mul_nonneg' hVinv hF) (absVec_nonneg x)
+    (absVec_ne_zero hx0) (add_nonneg zero_le_one (div_nonneg hre hc.le)) h1
+
 /-- **`R₀` as a threshold for the linearized infected subsystem** (van den Driessche–Watmough
 2002, proof of Theorem 2). If `F` is entrywise nonnegative and `V` is a nonsingular M-matrix,
 then every eigenvalue of `F - V` has negative real part iff `R₀ = ρ(F V⁻¹) < 1`. -/
 theorem isHurwitz_sub_iff_R0_lt_one {F V : Matrix ι ι ℝ} (hF : ∀ i j, 0 ≤ F i j)
     (hV : V.IsNonsingularMMatrix) : (F - V).IsHurwitz ↔ R0 F V < 1 := by
   have hVinv := hV.inv_nonneg
-  have hdV : IsUnit V.det := (Matrix.isUnit_iff_isUnit_det _).1 hV.isUnit
   have hK : ∀ i j, 0 ≤ (F * V⁻¹) i j := mul_nonneg' hF hVinv
   rw [R0_lt_one_iff]
   constructor
   · intro hH
     let _ : NormedRing (Matrix ι ι ℂ) := Matrix.linftyOpNormedRing
     let _ : NormedAlgebra ℂ (Matrix ι ι ℂ) := Matrix.linftyOpNormedAlgebra
-    have _ : CompleteSpace (Matrix ι ι ℂ) := FiniteDimensional.complete ℂ _
+    have _ : CompleteSpace (Matrix ι ι ℂ) := FiniteDimensional.completeSpace ℂ _
     refine spectralRadius_lt_of_forall_quasispectrum_lt fun ν hν => ?_
     rw [quasispectrum_eq_spectrum_union_zero, Set.mem_union, Set.mem_singleton_iff] at hν
     rcases hν with hν | rfl
@@ -298,21 +330,10 @@ theorem isHurwitz_sub_iff_R0_lt_one {F V : Matrix ι ι ℝ} (hF : ∀ i j, 0 �
   · intro hρ μ hμ
     by_contra hre
     push Not at hre
-    obtain ⟨x, hx0, hx⟩ := exists_eigenvector hμ
-    obtain ⟨c, -, hB⟩ := exists_smul_one_sub hV.1
-    have key := add_re_smul_le hF hB hx
-    have h1 : absVec x ≤ (V⁻¹ * F) *ᵥ absVec x := by
-      have h2 : V *ᵥ absVec x ≤ F *ᵥ absVec x := fun i => by
-        have := key i
-        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at this
-        nlinarith [mul_nonneg hre (absVec_nonneg x i)]
-      have := mulVec_mono hVinv h2
-      rwa [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdV, Matrix.one_mulVec,
-        Matrix.mulVec_mulVec] at this
-    have := le_spectralRadius_of_smul_le_mulVec (mul_nonneg' hVinv hF) (absVec_nonneg x)
-      (absVec_ne_zero hx0) zero_le_one (by simpa using h1)
-    rw [ENNReal.ofReal_one, spectralRadius_inv_mul hV.isUnit] at this
-    exact absurd hρ (not_lt.2 this)
+    obtain ⟨c, hc, h⟩ := one_add_re_div_le_spectralRadius hF hV hμ hre
+    have h1 : 1 ≤ ENNReal.ofReal (1 + μ.re / c) :=
+      ENNReal.one_le_ofReal.2 (le_add_of_nonneg_right (div_nonneg hre hc.le))
+    exact absurd hρ (not_lt.2 (h1.trans h))
 
 /-- **`R₀ > 1` gives an unstable mode** (van den Driessche–Watmough 2002, proof of Theorem 2).
 If `F` is entrywise nonnegative and `V` is a nonsingular M-matrix, then `F - V` has an
@@ -325,44 +346,11 @@ theorem exists_re_pos_iff_one_lt_R0 {F V : Matrix ι ι ℝ} (hF : ∀ i j, 0 �
   have hK : ∀ i j, 0 ≤ (F * V⁻¹) i j := mul_nonneg' hF hVinv
   constructor
   · rintro ⟨μ, hμ, hre⟩
-    obtain ⟨x, hx0, hx⟩ := exists_eigenvector hμ
-    obtain ⟨c, hc, hB⟩ := exists_smul_one_sub hV.1
-    set z := absVec x
-    have key := add_re_smul_le hF hB hx
-    -- `c V⁻¹ z = z + V⁻¹ (c 1 - V) z ≥ z`
-    have hVz : c⁻¹ • z ≤ V⁻¹ *ᵥ z := by
-      have e : c • (V⁻¹ *ᵥ z) = z + (V⁻¹ * (c • 1 - V)) *ᵥ z := by
-        rw [Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one, Matrix.nonsing_inv_mul _ hdV,
-          Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
-        abel
-      have hpos : 0 ≤ (V⁻¹ * (c • 1 - V)) *ᵥ z := by
-        simpa using mulVec_mono (mul_nonneg' hVinv hB) (absVec_nonneg x)
-      intro i
-      have := congr_fun e i
-      simp only [Pi.smul_apply, smul_eq_mul, Pi.add_apply] at this ⊢
-      have hpi := hpos i
-      simp only [Pi.zero_apply] at hpi
-      rw [inv_mul_eq_div, div_le_iff₀ hc]
-      linarith
-    have h1 : (1 + μ.re / c) • z ≤ (V⁻¹ * F) *ᵥ z := by
-      have := mulVec_mono hVinv key
-      rw [Matrix.mulVec_add, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdV,
-        Matrix.one_mulVec, Matrix.mulVec_smul, Matrix.mulVec_mulVec] at this
-      intro i
-      have h3 := this i
-      have h4 := hVz i
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at h3 h4 ⊢
-      have : μ.re * (c⁻¹ * z i) ≤ μ.re * (V⁻¹ *ᵥ z) i := mul_le_mul_of_nonneg_left h4 hre.le
-      rw [div_eq_mul_inv]
-      nlinarith
-    have hρ := le_spectralRadius_of_smul_le_mulVec (mul_nonneg' hVinv hF) (absVec_nonneg x)
-      (absVec_ne_zero hx0) (by positivity) h1
-    rw [spectralRadius_inv_mul hV.isUnit] at hρ
+    obtain ⟨c, hc, hρ⟩ := one_add_re_div_le_spectralRadius hF hV hμ hre.le
+    have h1 : 1 < ENNReal.ofReal (1 + μ.re / c) :=
+      ENNReal.one_lt_ofReal.2 (lt_add_of_pos_right 1 (div_pos hre hc))
     rw [one_lt_R0_iff]
-    refine lt_of_lt_of_le ?_ hρ
-    rw [← ENNReal.ofReal_one, ENNReal.ofReal_lt_ofReal_iff (by positivity)]
-    have : 0 < μ.re / c := div_pos hre hc
-    linarith
+    exact h1.trans_le hρ
   · intro hR0
     by_contra hcon
     push Not at hcon

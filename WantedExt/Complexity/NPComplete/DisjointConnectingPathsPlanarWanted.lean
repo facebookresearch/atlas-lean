@@ -19,11 +19,9 @@ Newsletter 5(3) (1975), 31-36, doi:10.1145/1061425.1061430.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DisjointConnectingPathsWanted
+public import CSLibExt.Complexity.NPComplete.DisjointConnectingPathsPlanarDefs
 
 @[expose] public section
 
@@ -58,34 +56,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed DISJOINT CONNECTING PATHS instance (a simple
-edge list on `Fin n`, pairs of vertices, the `2k` paired vertices pairwise distinct) whose graph
-is planar (`SimpleGraph.IsPlanar`). -/
-def WellFormed (i : DisjointConnectingPathsInstance) : Prop :=
-  DisjointConnectingPaths.WellFormed i ∧ (Graph i).IsPlanar
+/-- **DISJOINT CONNECTING PATHS for planar graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted disjointConnectingPathsPlanar_mem_NP :
+    disjointConnectingPathsPlanarDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- DISJOINT CONNECTING PATHS for planar graphs as a decision problem over bitstrings. -/
-noncomputable def disjointConnectingPathsPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DisjointConnectingPathsInstance) x with
-  | some i => decide (WellFormed i ∧ DisjointConnectingPathsFeasible i)
-  | none => false
+/-- **SAT reduces to DISJOINT CONNECTING PATHS for planar graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **DISJOINT CONNECTING PATHS for planar graphs is NP-complete.** Source: Garey and Johnson
-(1979), [ND40], comment; Lynch (1975). -/
-public theorem_wanted disjointConnectingPathsPlanar_npComplete :
-    disjointConnectingPathsPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L disjointConnectingPathsPlanarDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [ND40], comment; Lynch (1975). -/
+public theorem_wanted satDec_polyManyOneRed_disjointConnectingPathsPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec disjointConnectingPathsPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.DisjointConnectingPathsPlanar

@@ -11,10 +11,10 @@ LICENSE file in the root directory of this source tree.
 
 Definitions used by the `WantedExt` modules for problems of the Several Complex Variables Problem
 List (Buzzard, Fornaess, Gavosto, Krantz, arXiv:math/9509202). `WantedExt` cannot import
-`OpenConjectures`: `lakefile.toml` and `scripts/check_health.sh` let it import only `MathlibExt`,
+`OpenConjectures`: `lakefile.toml` and `scripts/checks/check_health.sh` let it import only `MathlibExt`,
 `CSLibExt` and `PhyslibExt`. The definitions below are therefore copies, under the same names and
 with the same bodies, of the open entries that introduced them (as
-`WantedExt.GroupTheory.BranchGroupShared` repeats the definitions of an OpenConjectures entry):
+`MathlibExt.GroupTheory.BranchGroupShared` repeats the definitions of an OpenConjectures entry):
 
 * `IsFatouBieberbachDomain`, `IsPseudoconvexDomain`: from
   `OpenConjectures/Analysis/FatouBieberbachIntermediatePseudoconvex/Statement.lean`;

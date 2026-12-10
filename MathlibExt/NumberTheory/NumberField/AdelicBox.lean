@@ -16,7 +16,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -121,7 +121,7 @@ theorem exists_valued_sub_algebraMap_lt (x t : v.adicCompletion K) (ht : t ≠ 0
     ∃ c : K, Valued.v (x - algebraMap K (v.adicCompletion K) c) < Valued.v t := by
   obtain ⟨_, hz, c, rfl⟩ := mem_closure_iff_nhds.mp
     (HeightOneSpectrum.denseRange_algebraMap (K := K) (v := v) x) _ (ball_mem_nhds R K v x t ht)
-  exact ⟨c, by rwa [Set.mem_setOf_eq, Valuation.map_sub_swap] at hz⟩
+  exact ⟨c, by rwa [Set.mem_ofPred_eq, Valuation.map_sub_swap] at hz⟩
 
 theorem exists_valued_algebraMap_sub_lt (x : v.adicCompletionIntegers K)
     (t : v.adicCompletion K) (ht : t ≠ 0) :
@@ -140,7 +140,7 @@ theorem exists_valued_algebraMap_sub_lt (x : v.adicCompletionIntegers K)
   have hyγ : Valued.v (algebraMap K (v.adicCompletion K) y - (x : v.adicCompletion K)) < γ := by
     rw [hγ, Units.val_mk0]; exact hzγ
   have hz1 : Valued.v (algebraMap K (v.adicCompletion K) y - (x : v.adicCompletion K)) < 1 := by
-    have := hz1; rwa [Set.mem_setOf_eq, Valuation.map_one] at this
+    have := hz1; rwa [Set.mem_ofPred_eq, Valuation.map_one] at this
   have hy1 : Valued.v (algebraMap K (v.adicCompletion K) y - (x : v.adicCompletion K)) < 1 := hz1
 
   have hyint : v.valuation K y ≤ 1 := by
@@ -197,18 +197,15 @@ theorem exists_mul_mem_adicCompletionIntegers (x : v.adicCompletion K) :
       (algebraMap_mem_adicCompletionIntegers R K v a)
 
 omit v in
-
 theorem algebraMap_mul_apply (r : R) (y : FiniteAdeleRing R K) (v : HeightOneSpectrum R) :
     (algebraMap R (FiniteAdeleRing R K) r * y) v =
       algebraMap K (v.adicCompletion K) (algebraMap R K r) * y v := rfl
 
 omit v in
-
 theorem algebraMap_add_apply (k : K) (y : FiniteAdeleRing R K) (v : HeightOneSpectrum R) :
     (algebraMap K (FiniteAdeleRing R K) k + y) v = algebraMap K (v.adicCompletion K) k + y v := rfl
 
 omit v in
-
 theorem exists_mul_mem_integralFiniteAdeles (y : FiniteAdeleRing R K) :
     ∃ s : R, s ≠ 0 ∧ algebraMap R (FiniteAdeleRing R K) s * y ∈ integralFiniteAdeles R K := by
   classical
@@ -227,14 +224,12 @@ theorem exists_mul_mem_integralFiniteAdeles (y : FiniteAdeleRing R K) :
     exact mul_mem (algebraMap_mem_adicCompletionIntegers R K v _) hyv
 
 omit v in
-
 theorem exists_forall_valued_sub_le {z : FiniteAdeleRing R K} (hz : z ∈ integralFiniteAdeles R K)
     {s : R} (hs : s ≠ 0) :
     ∃ a : R, ∀ v : HeightOneSpectrum R,
       Valued.v (z v - algebraMap K (v.adicCompletion K) (algebraMap R K a)) ≤
         Valued.v (algebraMap K (v.adicCompletion K) (algebraMap R K s)) := by
   classical
-
   have hI : (Ideal.span {s} : Ideal R) ≠ 0 := by
     simpa [Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot] using hs
   set T := (Ideal.finite_factors hI).toFinset with hT
@@ -246,10 +241,8 @@ theorem exists_forall_valued_sub_le {z : FiniteAdeleRing R K} (hz : z ∈ integr
   have hS : ∀ v : HeightOneSpectrum R,
       algebraMap K (v.adicCompletion K) (algebraMap R K s) ≠ 0 := fun v =>
     (Valuation.ne_zero_iff _).mp (hvs v)
-
   choose a ha using fun v : HeightOneSpectrum R =>
     exists_valued_algebraMap_sub_lt R K v ⟨z v, hz v⟩ _ (hS v)
-
   obtain ⟨b, hb⟩ := IsDedekindDomain.exists_forall_sub_mem_ideal (s := T)
     (fun v : HeightOneSpectrum R => v.asIdeal) e (fun v _ => v.prime)
     (fun v _ w _ hvw h => hvw (HeightOneSpectrum.ext h)) (fun v => a v.1)
@@ -265,11 +258,9 @@ theorem exists_forall_valued_sub_le {z : FiniteAdeleRing R K} (hz : z ∈ integr
     exact this.le
   · rw [← map_sub, ← map_sub, valued_algebraMap, valued_algebraMap]
     by_cases hv : v ∈ T
-    ·
-      rw [v.intValuation_if_neg hs, Valuation.map_sub_swap]
+    · rw [v.intValuation_if_neg hs, Valuation.map_sub_swap]
       exact (v.intValuation_le_pow_iff_mem _ _).mpr (hb v hv)
-    ·
-      have hsv : s ∉ v.asIdeal := by
+    · have hsv : s ∉ v.asIdeal := by
         intro h
         apply hv
         rw [hT, Set.Finite.mem_toFinset]
@@ -278,7 +269,6 @@ theorem exists_forall_valued_sub_le {z : FiniteAdeleRing R K} (hz : z ∈ integr
       exact v.intValuation_le_one _
 
 omit v in
-
 theorem exists_algebraMap_add_mem_integralFiniteAdeles (y : FiniteAdeleRing R K) :
     ∃ k : K, algebraMap K (FiniteAdeleRing R K) k + y ∈ integralFiniteAdeles R K := by
   obtain ⟨s, hs, hsy⟩ := exists_mul_mem_integralFiniteAdeles R K y
@@ -310,13 +300,11 @@ section Infinite
 variable (K : Type*) [Field K] [NumberField K]
 
 open scoped Classical in
-
 def infiniteBox : Set (InfiniteAdeleRing K) :=
   InfiniteAdeleRing.ringEquiv_mixedSpace K ⁻¹'
     ZSpan.fundamentalDomain (mixedEmbedding.latticeBasis K)
 
 omit [NumberField K] in
-
 theorem continuous_ringEquiv_mixedSpace :
     Continuous (InfiniteAdeleRing.ringEquiv_mixedSpace K) := by
   have h : (InfiniteAdeleRing.ringEquiv_mixedSpace K :
@@ -379,9 +367,7 @@ def adelicBox : Set (AdeleRing (𝓞 K) K) :=
 
 theorem existsUnique_algebraMap_add_mem_adelicBox (x : AdeleRing (𝓞 K) K) :
     ∃! k : K, algebraMap K (AdeleRing (𝓞 K) K) k + x ∈ adelicBox K := by
-
   obtain ⟨k₁, hk₁⟩ := exists_algebraMap_add_mem_integralFiniteAdeles (𝓞 K) K x.2
-
   obtain ⟨o, ho, _⟩ := existsUnique_int_add_mem_infiniteBox K
     (algebraMap K (InfiniteAdeleRing K) k₁ + x.1)
   have hfst : ∀ k : K, (algebraMap K (AdeleRing (𝓞 K) K) k + x).1 =
@@ -395,8 +381,7 @@ theorem existsUnique_algebraMap_add_mem_adelicBox (x : AdeleRing (𝓞 K) K) :
     intro v
     rw [map_add, add_assoc, algebraMap_add_apply]
     exact add_mem (algebraMap_mem_adicCompletionIntegers (𝓞 K) K v o) (hk₁ v)
-  ·
-    obtain ⟨hk'1, hk'2⟩ := hk'
+  · obtain ⟨hk'1, hk'2⟩ := hk'
     rw [hsnd] at hk'2
     have hdiff : ∀ v : HeightOneSpectrum (𝓞 K), v.valuation K (k' - k₁) ≤ 1 := fun v => by
       have h1 := hk'2 v
@@ -408,7 +393,6 @@ theorem existsUnique_algebraMap_add_mem_adelicBox (x : AdeleRing (𝓞 K) K) :
         show algebraMap K (v.adicCompletion K) (k' - k₁) = ((k' - k₁ : K) : v.adicCompletion K)
           from rfl, HeightOneSpectrum.valuedAdicCompletion_eq_valuation'] at this
     obtain ⟨o', ho'⟩ := HeightOneSpectrum.mem_integers_of_valuation_le_one K (k' - k₁) hdiff
-
     have hk'o : k' = (o' : K) + k₁ := by
       rw [show ((o' : 𝓞 K) : K) = algebraMap (𝓞 K) K o' from rfl, ho']; ring
     rw [hfst, hk'o, map_add, add_assoc] at hk'1
@@ -484,7 +468,6 @@ theorem properSpace_completion (v : InfinitePlace K) : ProperSpace v.Completion 
       (InfinitePlace.Completion.isometryEquivComplexOfIsComplex hc).symm.surjective
 
 open scoped Classical in
-
 theorem norm_apply_le_of_isReal (x : InfiniteAdeleRing K) {v : InfinitePlace K} (hv : v.IsReal) :
     ‖x v‖ ≤ ‖InfiniteAdeleRing.ringEquiv_mixedSpace K x‖ := by
   have h1 : ‖InfinitePlace.Completion.extensionEmbeddingOfIsReal hv (x v)‖ = ‖x v‖ :=
@@ -497,7 +480,6 @@ theorem norm_apply_le_of_isReal (x : InfiniteAdeleRing K) {v : InfinitePlace K} 
     (norm_fst_le (InfiniteAdeleRing.ringEquiv_mixedSpace K x))
 
 open scoped Classical in
-
 theorem norm_apply_le_of_isComplex (x : InfiniteAdeleRing K) {v : InfinitePlace K}
     (hv : v.IsComplex) : ‖x v‖ ≤ ‖InfiniteAdeleRing.ringEquiv_mixedSpace K x‖ := by
   have h1 : ‖InfinitePlace.Completion.extensionEmbedding v (x v)‖ = ‖x v‖ :=
@@ -510,7 +492,6 @@ theorem norm_apply_le_of_isComplex (x : InfiniteAdeleRing K) {v : InfinitePlace 
     (norm_snd_le (InfiniteAdeleRing.ringEquiv_mixedSpace K x))
 
 open scoped Classical in
-
 theorem exists_forall_norm_apply_le_of_mem_infiniteBox :
     ∃ r : ℝ, ∀ x ∈ infiniteBox K, ∀ v : InfinitePlace K, ‖x v‖ ≤ r := by
   obtain ⟨r, hr⟩ := isBounded_iff_forall_norm_le.mp
@@ -619,7 +600,6 @@ theorem adelicAddHaar_adelicBox_pos :
   measure_adelicBox_pos K _
 
 open scoped ProbabilityTheory in
-
 theorem isProbabilityMeasure_cond_adelicBox :
     IsProbabilityMeasure ((NumberField.AdelicHaar.adelicAddHaar (𝓞 K) K)[|adelicBox K]) :=
   ProbabilityTheory.cond_isProbabilityMeasure_of_finite (adelicAddHaar_adelicBox_pos K).ne'

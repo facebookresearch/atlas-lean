@@ -23,11 +23,9 @@ NP-complete if V' is required to be both a dominating set and an independent set
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DominatingSetGirthNineHX85K14FreeWanted
-public import WantedExt.Complexity.NPComplete.IndependentDominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.IndependentDominatingSetGirthNineHX85K14FreeDefs
 
 @[expose] public section
 
@@ -59,35 +57,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: the instance class of `DominatingSetGirthNineHX85K14Free` (a
-simple edge list on `Fin n`, `0 < K ≤ n`, and no induced `C_3, …, C_8`, `H`, `X_85` or
-`K_1,4`). -/
-def WellFormed (i : IndependentDominatingSet.IndependentDominatingSetInstance) : Prop :=
-  DominatingSetGirthNineHX85K14Free.WellFormed i
+/-- **INDEPENDENT DOMINATING SET on the graph class gc_529 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted independentDominatingSetGirthNineHX85K14Free_mem_NP :
+    independentDominatingSetGirthNineHX85K14FreeDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- INDEPENDENT DOMINATING SET on the graph class gc_529 as a decision problem over bitstrings. -/
-noncomputable def independentDominatingSetGirthNineHX85K14FreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := IndependentDominatingSet.IndependentDominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ IndependentDominatingSet.IndependentDominatingSetFeasible i)
-  | none => false
+/-- **SAT reduces to INDEPENDENT DOMINATING SET on the graph class gc_529.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **INDEPENDENT DOMINATING SET on the graph class gc_529 is NP-complete.**
-Source: Zverovich and Zverovich (2006);
-ISGCI (gc_529); Garey and Johnson (1979), [GT2]. -/
-public theorem_wanted independentDominatingSetGirthNineHX85K14Free_npComplete :
-    independentDominatingSetGirthNineHX85K14FreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L independentDominatingSetGirthNineHX85K14FreeDec
+For the underlying NP-hardness result: per ISGCI (graphclasses.org, class gc_529), Independent
+dominating set is NP-complete, citing Zverovich and Zverovich, Independent domination in hereditary
+classes (2006). -/
+public theorem_wanted satDec_polyManyOneRed_independentDominatingSetGirthNineHX85K14Free :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec independentDominatingSetGirthNineHX85K14FreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.IndependentDominatingSetGirthNineHX85K14Free

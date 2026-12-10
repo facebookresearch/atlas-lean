@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Log
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
-import MathlibExt.Analysis.SpecialFunctions.ArcsinCentralBinomialReciprocal
+import MathlibExt.Analysis.SpecialFunctions.ArcsinSquareSeries
 import MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
 
 @[expose] public section
@@ -36,6 +36,12 @@ Statements of entries from B. C. Berndt, *Ramanujan's Notebooks, Part I*
 
 This module proves `ramanujan_part1_ch9_entry22_chudnovsky`, Entry 22 on the
 corrected range `0 ≤ x ≤ π / 4`.
+
+## References
+
+* B. C. Berndt, *Ramanujan's Notebooks, Part I* (Springer, 1985), Chapter 9, Entry 22.
+* The arcsine-square identity is `MetaMathlibExt.hasSum_arcsin_sq_div_two` in
+  `MathlibExt.Analysis.SpecialFunctions.ArcsinSquareSeries`.
 -/
 
 namespace MathlibExt.Analysis.Ramanujan.Part1Ch9
@@ -133,262 +139,31 @@ private lemma aCoeff_le_one (k : ℕ) : aCoeff k ≤ 1 := by
   unfold aCoeff
   exact Entry20Piseries1.two_pow_mul_factorial_sq_div_factorial_le_one k
 
-private lemma e22_recip_term_eq (x : ℝ) (m : ℕ) :
-    (2 * x) ^ (2 * (m + 1)) / ((((m + 1 : ℕ)) : ℝ) * (Nat.choose (2 * (m + 1)) (m + 1) : ℝ))
-      = 2 * aCoeff m * x ^ (2 * (m + 1)) := by
-  have hle : m + 1 ≤ 2 * (m + 1) := by omega
-  have hch := Nat.choose_mul_factorial_mul_factorial hle
-  have hsub : 2 * (m + 1) - (m + 1) = m + 1 := by omega
-  rw [hsub] at hch
-  have hchr : (Nat.choose (2 * (m + 1)) (m + 1) : ℝ)
-        * (((m + 1).factorial : ℕ) : ℝ) * (((m + 1).factorial : ℕ) : ℝ)
-        = ((((2 * (m + 1)).factorial : ℕ)) : ℝ) := by exact_mod_cast hch
-  have hCf : (Nat.choose (2 * (m + 1)) (m + 1) : ℝ) ≠ 0 := by
-    have h : 0 < Nat.choose (2 * (m + 1)) (m + 1) := Nat.choose_pos hle
-    exact_mod_cast ne_of_gt h
-  have hm1 : ((m + 1 : ℕ) : ℝ) ≠ 0 := by
-    exact_mod_cast Nat.succ_ne_zero m
-  have hFn : ((((m + 1).factorial : ℕ)) : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hCeq : (Nat.choose (2 * (m + 1)) (m + 1) : ℝ)
-      = ((((2 * (m + 1)).factorial : ℕ)) : ℝ)
-        / (((((m + 1).factorial : ℕ)) : ℝ) * ((((m + 1).factorial : ℕ)) : ℝ)) := by
-    rw [eq_div_iff (mul_ne_zero hFn hFn)]
-    linear_combination hchr
-  have hF1 : ((((m + 1).factorial : ℕ)) : ℝ) = ((m : ℝ) + 1) * ((m.factorial : ℕ) : ℝ) := by
+-- The integrated factorial coefficient is the inverse central binomial coefficient
+-- in the shared arcsine-square series.
+private lemma e22_square_term_eq (y : ℝ) (m : ℕ) :
+    aCoeff m * y ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ) =
+      ((4 : ℝ) ^ m / (((m + 1).centralBinom : ℝ) * ((m : ℝ) + 1) ^ 2)) * y ^ (2 * m + 2) := by
+  have hchoose : (m.centralBinom : ℝ) * (m.factorial : ℝ) ^ 2 = ((2 * m).factorial : ℝ) := by
+    have h := congrArg (fun n : ℕ => (n : ℝ)) (Nat.add_choose_mul_factorial_mul_factorial m m)
+    simpa only [Nat.cast_mul, ← two_mul, ← Nat.centralBinom_eq_two_mul_choose, pow_two, mul_assoc]
+      using h
+  have hrec := congrArg (fun n : ℕ => (n : ℝ)) (Nat.succ_mul_centralBinom_succ m)
+  push_cast at hrec
+  have hbinom : ((m + 1).centralBinom : ℝ) * ((m : ℝ) + 1) * (m.factorial : ℝ) ^ 2 =
+      2 * ((2 * m + 1).factorial : ℝ) := by
     rw [Nat.factorial_succ]
     push_cast
-    ring
-  have hF2 : ((((2 * (m + 1)).factorial : ℕ)) : ℝ)
-      = (2 * ((m : ℝ) + 1)) * ((((2 * m + 1).factorial : ℕ)) : ℝ) := by
-    have e1 : 2 * (m + 1) = (2 * m + 1) + 1 := by omega
-    conv_lhs => rw [e1]
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
-  have hF1ne : ((m.factorial : ℕ) : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hF2ne : ((((2 * m + 1).factorial : ℕ)) : ℝ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hMne : (m : ℝ) + 1 ≠ 0 := by positivity
-  have hcastm : ((m + 1 : ℕ) : ℝ) = (m : ℝ) + 1 := by push_cast; ring
-  have hpow : (2 * x) ^ (2 * (m + 1)) = (2 : ℝ) ^ (2 * (m + 1)) * x ^ (2 * (m + 1)) := by
-    rw [mul_pow]
-  have h2pow : (2 : ℝ) ^ (2 * (m + 1)) = 4 * (2 : ℝ) ^ (2 * m) := by
-    rw [show 2 * (m + 1) = 2 * m + 2 by ring, pow_add]
-    ring
+    linear_combination (m.factorial : ℝ) ^ 2 * hrec + 2 * (2 * (m : ℝ) + 1) * hchoose
+  have hb : ((m + 1).centralBinom : ℝ) ≠ 0 := by
+    exact_mod_cast Nat.centralBinom_ne_zero (m + 1)
+  have hf : ((2 * m + 1).factorial : ℝ) ≠ 0 := by
+    exact_mod_cast Nat.factorial_ne_zero (2 * m + 1)
   unfold aCoeff
-  rw [hpow, h2pow, hCeq, hF1, hF2, hcastm]
+  rw [pow_mul (2 : ℝ), show (2 : ℝ) ^ 2 = 4 by norm_num]
+  push_cast
   field_simp
-  ring
-
-private lemma e22a_hasSum_ne {x : ℝ} (hx : |x| < 1) (hx0 : x ≠ 0) :
-    HasSum (fun m : ℕ => aCoeff m * x ^ (2 * m + 1))
-      (Real.arcsin x / Real.sqrt (1 - x ^ 2)) := by
-  have H := MetaMathlibExt.arcsin_central_binomial_reciprocal_series x hx
-  have H2 : HasSum (fun m : ℕ => 2 * aCoeff m * x ^ (2 * (m + 1)))
-      ((2 * x / Real.sqrt (1 - x ^ 2)) * Real.arcsin x) :=
-    H.congr_fun (fun m => (e22_recip_term_eq x m).symm)
-  have h2x : (2 : ℝ) * x ≠ 0 := mul_ne_zero (by norm_num) hx0
-  have hx2 : (0 : ℝ) < 1 - x ^ 2 := by
-    have hsq1 : x ^ 2 < 1 := by nlinarith [hx, abs_nonneg x, sq_abs x]
-    linarith
-  have hsq : Real.sqrt (1 - x ^ 2) ≠ 0 := Real.sqrt_ne_zero'.mpr hx2
-  have H3 := H2.div_const (2 * x)
-  have hterm : (fun m : ℕ => (2 * aCoeff m * x ^ (2 * (m + 1))) / (2 * x))
-      = (fun m : ℕ => aCoeff m * x ^ (2 * m + 1)) := by
-    funext m
-    have hpow : x ^ (2 * (m + 1)) = x ^ (2 * m + 1) * x := by
-      rw [show 2 * (m + 1) = (2 * m + 1) + 1 by ring, pow_succ]
-    rw [hpow]
-    field_simp
-  have hval : (((2 * x / Real.sqrt (1 - x ^ 2)) * Real.arcsin x) / (2 * x))
-      = Real.arcsin x / Real.sqrt (1 - x ^ 2) := by
-    field_simp
-  rw [hterm, hval] at H3
-  exact H3
-
-private lemma e22a_hasSum_zero :
-    HasSum (fun m : ℕ => aCoeff m * (0 : ℝ) ^ (2 * m + 1))
-      (Real.arcsin 0 / Real.sqrt (1 - (0 : ℝ) ^ 2)) := by
-  have hfun : (fun m : ℕ => aCoeff m * (0 : ℝ) ^ (2 * m + 1)) = fun _ => 0 := by
-    funext m
-    have hz : (0 : ℝ) ^ (2 * m + 1) = 0 := zero_pow (by omega)
-    rw [hz, mul_zero]
-  rw [hfun]
-  have hval : Real.arcsin 0 / Real.sqrt (1 - (0 : ℝ) ^ 2) = 0 := by
-    rw [Real.arcsin_zero, zero_div]
-  rw [hval]
-  exact hasSum_zero
-
-private lemma e22a_hasSum {x : ℝ} (hx : |x| < 1) :
-    HasSum (fun m : ℕ => aCoeff m * x ^ (2 * m + 1))
-      (Real.arcsin x / Real.sqrt (1 - x ^ 2)) := by
-  by_cases hx0 : x = 0
-  · subst hx0
-    exact e22a_hasSum_zero
-  · exact e22a_hasSum_ne hx hx0
-
-private def e22A (t : ℝ) : ℝ :=
-  ∑' m : ℕ, aCoeff m * t ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ)
-
-private lemma e22A_term_hasDerivAt (m : ℕ) (t : ℝ) :
-    HasDerivAt (fun s : ℝ => aCoeff m * s ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ))
-      (aCoeff m * t ^ (2 * m + 1)) t := by
-  have hpow : HasDerivAt (fun s : ℝ => s ^ (2 * m + 2))
-      (((2 * m + 2 : ℕ) : ℝ) * t ^ (2 * m + 1)) t := by
-    have h := hasDerivAt_pow (2 * m + 2) t
-    have heq : (2 * m + 2) - 1 = 2 * m + 1 := by omega
-    rwa [heq] at h
-  have hmul := hpow.const_mul (aCoeff m)
-  have hdiv := hmul.div_const ((2 * m + 2 : ℕ) : ℝ)
-  have hsimp : aCoeff m * (((2 * m + 2 : ℕ) : ℝ) * t ^ (2 * m + 1)) /
-        ((2 * m + 2 : ℕ) : ℝ) = aCoeff m * t ^ (2 * m + 1) := by
-    field_simp
-  rwa [hsimp] at hdiv
-
-private lemma e22A_majorant (r : ℝ) (_hr0 : 0 < r) (hr1 : r < 1) (m : ℕ) (y : ℝ)
-    (hy : y ∈ Set.Ioo (-r) r) :
-    ‖aCoeff m * y ^ (2 * m + 1)‖ ≤ (r ^ 2) ^ m := by
-  have hyr : ‖y‖ < r := by
-    rw [Real.norm_eq_abs]
-    rw [Set.mem_Ioo] at hy
-    rw [abs_lt]
-    constructor <;> linarith [hy.1, hy.2]
-  have hc : ‖aCoeff m‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (aCoeff_nonneg m)]
-    exact aCoeff_le_one m
-  have hpow_le : ‖y‖ ^ (2 * m + 1) ≤ r ^ (2 * m + 1) :=
-    pow_le_pow_left₀ (norm_nonneg _) (le_of_lt hyr) _
-  have h1 : ‖aCoeff m‖ * ‖y‖ ^ (2 * m + 1) ≤ 1 * r ^ (2 * m + 1) :=
-    mul_le_mul hc hpow_le (by positivity) (by norm_num)
-  have hrr : r ^ (2 * m + 1) ≤ (r ^ 2) ^ m := by
-    have hle : r ≤ 1 := le_of_lt hr1
-    have hnn : (0 : ℝ) ≤ r ^ (2 * m) := by positivity
-    have heq : r ^ (2 * m + 1) = r ^ (2 * m) * r := by rw [pow_succ]
-    have heq2 : (r ^ 2) ^ m = r ^ (2 * m) * 1 := by
-      rw [← pow_mul, mul_one]
-    rw [heq, heq2]
-    exact mul_le_mul_of_nonneg_left hle hnn
-  calc ‖aCoeff m * y ^ (2 * m + 1)‖
-        = ‖aCoeff m‖ * ‖y‖ ^ (2 * m + 1) := by rw [norm_mul, norm_pow]
-      _ ≤ 1 * r ^ (2 * m + 1) := h1
-      _ = r ^ (2 * m + 1) := by ring
-      _ ≤ (r ^ 2) ^ m := hrr
-
-private lemma e22A_hasDerivAt_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
-    (hy : y ∈ Set.Ioo (-r) r) :
-    HasDerivAt e22A (∑' m : ℕ, aCoeff m * y ^ (2 * m + 1)) y := by
-  have hu : Summable (fun m : ℕ => (r ^ 2) ^ m) := by
-    apply summable_geometric_of_norm_lt_one
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    nlinarith [hr0, hr1]
-  have hopen : IsOpen (Set.Ioo (-r : ℝ) r) := isOpen_Ioo
-  have hpre : IsPreconnected (Set.Ioo (-r : ℝ) r) := isPreconnected_Ioo
-  have hderiv : ∀ m : ℕ, ∀ z ∈ Set.Ioo (-r : ℝ) r,
-      HasDerivAt (fun s : ℝ => aCoeff m * s ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ))
-        (aCoeff m * z ^ (2 * m + 1)) z :=
-    fun m z _ => e22A_term_hasDerivAt m z
-  have hbound : ∀ m : ℕ, ∀ z ∈ Set.Ioo (-r : ℝ) r,
-      ‖aCoeff m * z ^ (2 * m + 1)‖ ≤ (r ^ 2) ^ m :=
-    fun m z hz => e22A_majorant r hr0 hr1 m z hz
-  have hy0 : (0 : ℝ) ∈ Set.Ioo (-r : ℝ) r := by simp [Set.mem_Ioo, hr0]
-  have hsum0 : Summable (fun m : ℕ =>
-      aCoeff m * (0 : ℝ) ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ)) := by
-    have hzero : (fun m : ℕ => aCoeff m * (0 : ℝ) ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ))
-        = fun _ => 0 := by
-      funext m
-      have hz : (0 : ℝ) ^ (2 * m + 2) = 0 := zero_pow (by omega)
-      rw [hz, mul_zero, zero_div]
-    rw [hzero]
-    exact summable_zero
-  exact hasDerivAt_tsum_of_isPreconnected hu hopen hpre hderiv hbound hy0 hsum0 hy
-
-private lemma e22A_zero : e22A 0 = 0 := by
-  unfold e22A
-  have hzero : (fun m : ℕ => aCoeff m * (0 : ℝ) ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ))
-      = fun _ => 0 := by
-    funext m
-    have hz : (0 : ℝ) ^ (2 * m + 2) = 0 := zero_pow (by omega)
-    rw [hz, mul_zero, zero_div]
-  rw [hzero, tsum_zero]
-
-private lemma e22A_hasDerivAt_arcsin {y : ℝ} (hy : ‖y‖ < 1) :
-    HasDerivAt e22A (Real.arcsin y / Real.sqrt (1 - y ^ 2)) y := by
-  have hr1 : (‖y‖ + 1) / 2 < 1 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  have hr0 : (0 : ℝ) < (‖y‖ + 1) / 2 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith
-  have habs : |y| < (‖y‖ + 1) / 2 := by
-    rw [← Real.norm_eq_abs]
-    linarith [hy]
-  rw [abs_lt] at habs
-  have hymem : y ∈ Set.Ioo (-((‖y‖ + 1) / 2)) ((‖y‖ + 1) / 2) := by
-    rw [Set.mem_Ioo]
-    constructor <;> linarith [habs.1, habs.2]
-  have hder := e22A_hasDerivAt_of_mem hr0 hr1 hymem
-  have habs1 : |y| < 1 := by
-    rw [← Real.norm_eq_abs]
-    exact hy
-  have hsum := e22a_hasSum habs1
-  rw [hsum.tsum_eq] at hder
-  exact hder
-
-private lemma e22_arcsin_sq_hasDerivAt {x : ℝ} (hx : x ∈ Set.Ioo (-1 : ℝ) 1) :
-    HasDerivAt (fun t : ℝ => Real.arcsin t ^ 2 / 2)
-      (Real.arcsin x / Real.sqrt (1 - x ^ 2)) x := by
-  rw [Set.mem_Ioo] at hx
-  have h1 : x ≠ -1 := by linarith [hx.1]
-  have h2 : x ≠ 1 := by linarith [hx.2]
-  have h_arc : HasDerivAt Real.arcsin (1 / Real.sqrt (1 - x ^ 2)) x :=
-    Real.hasDerivAt_arcsin h1 h2
-  have h_sq : HasDerivAt (fun t : ℝ => Real.arcsin t ^ 2)
-      (2 * Real.arcsin x * (1 / Real.sqrt (1 - x ^ 2))) x := by
-    have h2 := h_arc.mul h_arc
-    have heq : (Real.arcsin * Real.arcsin)
-        = (fun t : ℝ => Real.arcsin t ^ 2) := by
-      funext t
-      rw [Pi.mul_apply, pow_two]
-    rw [heq] at h2
-    refine h2.congr_deriv ?_
-    ring
-  have h_div := h_sq.div_const (2 : ℝ)
-  have hsimp : (2 * Real.arcsin x * (1 / Real.sqrt (1 - x ^ 2))) / 2
-      = Real.arcsin x / Real.sqrt (1 - x ^ 2) := by
-    ring
-  rwa [hsimp] at h_div
-
-private lemma e22A_eq_arcsin_sq :
-    Set.EqOn e22A (fun t : ℝ => Real.arcsin t ^ 2 / 2) (Set.Ioo (-1 : ℝ) 1) := by
-  have hopen : IsOpen (Set.Ioo (-1 : ℝ) 1) := isOpen_Ioo
-  have hpre : IsPreconnected (Set.Ioo (-1 : ℝ) 1) := isPreconnected_Ioo
-  have hAdiff : DifferentiableOn ℝ e22A (Set.Ioo (-1 : ℝ) 1) := by
-    intro x hx
-    have hnorm : ‖x‖ < 1 := by
-      rw [Real.norm_eq_abs, abs_lt]
-      exact hx
-    have h := e22A_hasDerivAt_arcsin hnorm
-    exact (h.differentiableAt).differentiableWithinAt
-  have hsq_diff : DifferentiableOn ℝ (fun t : ℝ => Real.arcsin t ^ 2 / 2)
-      (Set.Ioo (-1 : ℝ) 1) := by
-    intro x hx
-    exact ((e22_arcsin_sq_hasDerivAt hx).differentiableAt).differentiableWithinAt
-  have hderiv_eq : Set.EqOn (deriv e22A)
-      (deriv (fun t : ℝ => Real.arcsin t ^ 2 / 2)) (Set.Ioo (-1 : ℝ) 1) := by
-    intro x hx
-    have hnorm : ‖x‖ < 1 := by
-      rw [Real.norm_eq_abs, abs_lt]
-      exact hx
-    have hA := e22A_hasDerivAt_arcsin hnorm
-    have hS := e22_arcsin_sq_hasDerivAt hx
-    rw [hA.deriv, hS.deriv]
-  have h0mem : (0 : ℝ) ∈ Set.Ioo (-1 : ℝ) 1 := by norm_num
-  have h0eq : e22A 0 = Real.arcsin 0 ^ 2 / 2 := by
-    rw [e22A_zero, Real.arcsin_zero]
-    norm_num
-  exact IsOpen.eqOn_of_deriv_eq hopen hpre hAdiff hsq_diff hderiv_eq h0mem h0eq
+  linear_combination y ^ (2 * m + 2) * hbinom
 
 private def e22S (t : ℝ) : ℝ :=
   ∑' m : ℕ, aCoeff m * t ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ) ^ 2
@@ -497,59 +272,6 @@ private lemma e22S_hasDerivAt_of_mem {r y : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
     exact summable_zero
   exact hasDerivAt_tsum_of_isPreconnected hu hopen hpre hderiv hbound hy0 hsum0 hy
 
-private lemma e22A_summable_at {y : ℝ} (hy : ‖y‖ < 1) :
-    Summable (fun m : ℕ => aCoeff m * y ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ)) := by
-  have hr1 : (‖y‖ + 1) / 2 < 1 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  have hr0 : (0 : ℝ) < (‖y‖ + 1) / 2 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith
-  have hr : ‖y‖ < (‖y‖ + 1) / 2 := by
-    have hnn : (0 : ℝ) ≤ ‖y‖ := norm_nonneg _
-    linarith [hy]
-  have hu : Summable (fun m : ℕ => ((((‖y‖ + 1) / 2) ^ 2) ^ m)) := by
-    apply summable_geometric_of_norm_lt_one
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    nlinarith [hr0, hr1]
-  apply Summable.of_norm
-  apply Summable.of_nonneg_of_le (fun m => norm_nonneg _) (fun m => ?_) hu
-  have hyr : ‖y‖ < (‖y‖ + 1) / 2 := hr
-  have hc : ‖aCoeff m‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (aCoeff_nonneg m)]
-    exact aCoeff_le_one m
-  have hd : ‖(1 : ℝ) / ((2 * m + 2 : ℕ) : ℝ)‖ ≤ 1 := by
-    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-    exact e22_one_div_two_le m
-  have hpow : ‖y‖ ^ (2 * m + 2) ≤ ((‖y‖ + 1) / 2) ^ (2 * m + 2) :=
-    pow_le_pow_left₀ (norm_nonneg _) (le_of_lt hyr) _
-  have hpow2 : ((‖y‖ + 1) / 2) ^ (2 * m + 2) ≤ ((‖y‖ + 1) / 2) ^ (2 * m) := by
-    have hr1' : ((‖y‖ + 1) / 2) ^ 2 ≤ 1 := by nlinarith [hr0, hr1]
-    have hnn : (0 : ℝ) ≤ ((‖y‖ + 1) / 2) ^ (2 * m) := by positivity
-    have heq1 : ((‖y‖ + 1) / 2) ^ (2 * m + 2)
-        = ((‖y‖ + 1) / 2) ^ (2 * m) * (((‖y‖ + 1) / 2) ^ 2) := by
-      rw [pow_add]
-    rw [heq1]
-    calc ((‖y‖ + 1) / 2) ^ (2 * m) * (((‖y‖ + 1) / 2) ^ 2)
-          ≤ ((‖y‖ + 1) / 2) ^ (2 * m) * 1 :=
-            mul_le_mul_of_nonneg_left hr1' hnn
-        _ = ((‖y‖ + 1) / 2) ^ (2 * m) := by ring
-  calc ‖aCoeff m * y ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ)‖
-        = (‖aCoeff m‖ * ‖y‖ ^ (2 * m + 2)) * ‖(1 : ℝ) / ((2 * m + 2 : ℕ) : ℝ)‖ := by
-          rw [div_eq_mul_one_div]
-          simp [norm_mul, norm_pow, mul_assoc]
-      _ ≤ (1 * ((‖y‖ + 1) / 2) ^ (2 * m + 2)) * 1 := by
-          have h1 : ‖aCoeff m‖ * ‖y‖ ^ (2 * m + 2) ≤
-              1 * ((‖y‖ + 1) / 2) ^ (2 * m + 2) :=
-            mul_le_mul hc hpow (by positivity) (by norm_num)
-          exact mul_le_mul h1 hd (by positivity) (by positivity)
-      _ ≤ ((((‖y‖ + 1) / 2) ^ 2) ^ m) := by
-          calc (1 * ((‖y‖ + 1) / 2) ^ (2 * m + 2)) * 1
-                = ((‖y‖ + 1) / 2) ^ (2 * m + 2) := by ring
-            _ ≤ ((‖y‖ + 1) / 2) ^ (2 * m) := hpow2
-            _ = ((((‖y‖ + 1) / 2) ^ 2) ^ m) := by
-              exact pow_mul _ 2 m
-
 private lemma e22S_hasDerivAt_arcsin_sq {y : ℝ} (hy : ‖y‖ < 1) (hy0 : y ≠ 0) :
     HasDerivAt e22S (Real.arcsin y ^ 2 / (2 * y)) y := by
   have hr1 : (‖y‖ + 1) / 2 < 1 := by
@@ -567,7 +289,8 @@ private lemma e22S_hasDerivAt_arcsin_sq {y : ℝ} (hy : ‖y‖ < 1) (hy0 : y �
     rw [Set.mem_Ioo]
     constructor <;> linarith [habs.1, habs.2]
   have hS := e22S_hasDerivAt_of_mem hr0 hr1 hymem
-  have hAsum := e22A_summable_at hy
+  have hA := (MetaMathlibExt.hasSum_arcsin_sq_div_two
+    (by simpa only [Real.norm_eq_abs] using hy)).congr_fun (e22_square_term_eq y)
   have hterm : (fun m : ℕ => aCoeff m * y ^ (2 * m + 1) / ((2 * m + 2 : ℕ) : ℝ))
       = (fun m : ℕ => (aCoeff m * y ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ)) * y⁻¹) := by
     funext m
@@ -576,18 +299,7 @@ private lemma e22S_hasDerivAt_arcsin_sq {y : ℝ} (hy : ‖y‖ < 1) (hy0 : y �
       rw [show 2 * m + 2 = (2 * m + 1) + 1 by ring, pow_succ]
     rw [hpow]
     field_simp
-  have hsum_eq : (∑' m : ℕ, aCoeff m * y ^ (2 * m + 1) / ((2 * m + 2 : ℕ) : ℝ))
-      = (∑' m : ℕ, aCoeff m * y ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ)) / y := by
-    rw [hterm, hAsum.tsum_mul_right, div_eq_mul_inv]
-  have hAval : (∑' m : ℕ, aCoeff m * y ^ (2 * m + 2) / ((2 * m + 2 : ℕ) : ℝ))
-      = Real.arcsin y ^ 2 / 2 := by
-    have heq : e22A y = Real.arcsin y ^ 2 / 2 :=
-      e22A_eq_arcsin_sq (by
-        rw [Set.mem_Ioo, ← abs_lt, ← Real.norm_eq_abs]
-        exact hy)
-    unfold e22A at heq
-    exact heq
-  rw [hsum_eq, hAval] at hS
+  rw [hterm, hA.summable.tsum_mul_right, hA.tsum_eq, ← div_eq_mul_inv] at hS
   have hsimp : (Real.arcsin y ^ 2 / 2) / y = Real.arcsin y ^ 2 / (2 * y) := by
     ring
   rw [hsimp] at hS
@@ -1221,6 +933,53 @@ private lemma e22_integral_x_mul_cos_two_mul (n : ℕ) :
   field_simp
   ring
 
+private def e22R (r : ℝ) (n : ℕ) : ℝ :=
+  r ^ (n + 1) * (1 - (-1 : ℝ) ^ (n + 1)) / (4 * (((n : ℝ) + 1) ^ 3))
+
+private lemma e22R_bound {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (n : ℕ) :
+    ‖e22R r n‖ ≤ 1 / (((n : ℝ) + 1) ^ 3) := by
+  have hrpow : r ^ (n + 1) ≤ 1 := by
+    calc
+      r ^ (n + 1) ≤ 1 ^ (n + 1) := pow_le_pow_left₀ hr0 hr1 _
+      _ = 1 := one_pow _
+  have hrpow_nonneg : 0 ≤ r ^ (n + 1) := pow_nonneg hr0 _
+  have hparity : |1 - (-1 : ℝ) ^ (n + 1)| ≤ 2 := by
+    have hpow : |(-1 : ℝ) ^ (n + 1)| ≤ 1 := by rw [abs_pow]; simp
+    calc
+      |1 - (-1 : ℝ) ^ (n + 1)| ≤ |1| + |(-1 : ℝ) ^ (n + 1)| := abs_sub _ _
+      _ ≤ 1 + 1 := by
+        simpa only [abs_one, add_le_add_iff_left] using hpow
+      _ = 2 := by norm_num
+  have hden_pos : 0 < ((n : ℝ) + 1) ^ 3 := by positivity
+  unfold e22R
+  calc
+    ‖r ^ (n + 1) * (1 - (-1 : ℝ) ^ (n + 1)) /
+        (4 * (((n : ℝ) + 1) ^ 3))‖ =
+        r ^ (n + 1) * |1 - (-1 : ℝ) ^ (n + 1)| /
+          (4 * (((n : ℝ) + 1) ^ 3)) := by
+      rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_nonneg hrpow_nonneg,
+        abs_of_nonneg (by positivity : 0 ≤ (4 : ℝ) * (((n : ℝ) + 1) ^ 3))]
+    _ ≤ 1 * 2 / (4 * (((n : ℝ) + 1) ^ 3)) := by
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      exact mul_le_mul hrpow hparity (abs_nonneg _) zero_le_one
+    _ ≤ 1 / (((n : ℝ) + 1) ^ 3) := by
+      have hden_ne : ((n : ℝ) + 1) ^ 3 ≠ 0 := ne_of_gt hden_pos
+      field_simp
+      nlinarith
+
+/-- For `0 ≤ r`, `n : ℕ` and real `x`, the `n`-th term
+`r ^ (n + 1) * cos (2 (n + 1) x) / (n + 1)` of the Poisson cosine series has norm at most
+`r ^ (n + 1)`. -/
+private lemma e22_term_norm_le {r : ℝ} (hr0 : 0 ≤ r) (n : ℕ) (x : ℝ) :
+    ‖r ^ (n + 1) * Real.cos (2 * ((n : ℝ) + 1) * x) / ((n : ℝ) + 1)‖ ≤ r ^ (n + 1) := by
+  have hnn : (0 : ℝ) ≤ r ^ (n + 1) := pow_nonneg hr0 _
+  have hle1 : (1 : ℝ) ≤ (n : ℝ) + 1 := le_add_of_nonneg_left (Nat.cast_nonneg n)
+  rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_nonneg hnn,
+    abs_of_pos (by positivity : (0 : ℝ) < (n : ℝ) + 1), div_le_iff₀ (by positivity)]
+  calc r ^ (n + 1) * |Real.cos (2 * ((n : ℝ) + 1) * x)| ≤ r ^ (n + 1) * 1 :=
+        mul_le_mul_of_nonneg_left (Real.abs_cos_le_one _) hnn
+    _ ≤ r ^ (n + 1) * ((n : ℝ) + 1) := mul_le_mul_of_nonneg_left hle1 hnn
+
 private lemma e22_poisson_integral {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     ∫ x in (0 : ℝ)..(Real.pi / 2),
         x * Real.log ‖(1 : ℂ) - (r : ℂ) * Complex.exp (Complex.I * (((2 * x : ℝ)) : ℂ))‖
@@ -1229,51 +988,26 @@ private lemma e22_poisson_integral {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
   have hle : (0 : ℝ) ≤ Real.pi / 2 := by linarith
   set f : ℕ → ℝ → ℝ := fun n x =>
     x * (r ^ (n + 1) * Real.cos (2 * ((n : ℝ) + 1) * x) / ((n : ℝ) + 1)) with hf
-  have hM_sum : Summable (fun n : ℕ => (Real.pi / 2) * r ^ (n + 1)) := by
-    have hgeo : Summable (fun n : ℕ => r ^ (n + 1)) := by
-      have h : Summable (fun n : ℕ => r ^ n) :=
-        summable_geometric_of_norm_lt_one (by
-          rw [Real.norm_eq_abs, abs_of_nonneg hr0]; exact hr1)
-      have hshift := (summable_nat_add_iff 1).mpr h
-      simpa [pow_add] using hshift
-    exact hgeo.mul_left (Real.pi / 2)
+  have hgeo : Summable (fun n : ℕ => r ^ (n + 1)) := by
+    have h : Summable (fun n : ℕ => r ^ n) :=
+      summable_geometric_of_norm_lt_one (by
+        rw [Real.norm_eq_abs, abs_of_nonneg hr0]; exact hr1)
+    have hshift := (summable_nat_add_iff 1).mpr h
+    simpa [pow_add] using hshift
+  have hM_sum : Summable (fun n : ℕ => (Real.pi / 2) * r ^ (n + 1)) :=
+    hgeo.mul_left (Real.pi / 2)
   have hbound : ∀ n : ℕ, ∀ x ∈ Set.uIcc (0 : ℝ) (Real.pi / 2),
       ‖f n x‖ ≤ (Real.pi / 2) * r ^ (n + 1) := by
     intro n x hx
-    have hxmem : x ∈ Set.Icc (0 : ℝ) (Real.pi / 2) := by
-      rw [Set.uIcc_of_le hle] at hx
-      exact hx
-    rw [Set.mem_Icc] at hxmem
-    have habs : |x| ≤ Real.pi / 2 := by
-      rw [abs_le]
-      constructor <;> linarith [hxmem.1, hxmem.2]
-    have hcos : |Real.cos (2 * ((n : ℝ) + 1) * x)| ≤ 1 := Real.abs_cos_le_one _
-    have h1 : (1 : ℝ) / ((n : ℝ) + 1) ≤ 1 := by
-      have hle1 : (1 : ℝ) ≤ (n : ℝ) + 1 := by
-        have : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg _
-        linarith
-      calc (1 : ℝ) / ((n : ℝ) + 1) ≤ 1 / 1 :=
-            one_div_le_one_div_of_le (by norm_num) hle1
-        _ = 1 := by simp
-    have hnn : (0 : ℝ) ≤ r ^ (n + 1) := pow_nonneg hr0 _
-    calc ‖f n x‖ = |x| * (r ^ (n + 1) * |Real.cos (2 * ((n : ℝ) + 1) * x)| / ((n : ℝ) + 1)) := by
-          unfold f
-          rw [Real.norm_eq_abs, abs_mul, abs_div, abs_mul, abs_of_nonneg hnn,
-            abs_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1)]
-        _ ≤ (Real.pi / 2) * (r ^ (n + 1) * 1 / ((n : ℝ) + 1)) := by
-          apply mul_le_mul habs _ (by positivity) (by positivity)
-          apply div_le_div_of_nonneg_right _ (by positivity)
-          exact mul_le_mul_of_nonneg_left hcos hnn
-        _ ≤ (Real.pi / 2) * r ^ (n + 1) := by
-          have : r ^ (n + 1) * 1 / ((n : ℝ) + 1) ≤ r ^ (n + 1) := by
-            have h1' : r ^ (n + 1) / ((n : ℝ) + 1) ≤ r ^ (n + 1) := by
-              calc r ^ (n + 1) / ((n : ℝ) + 1)
-                    = r ^ (n + 1) * (1 / ((n : ℝ) + 1)) := by ring
-                  _ ≤ r ^ (n + 1) * 1 := by
-                      apply mul_le_mul_of_nonneg_left h1 hnn
-                  _ = r ^ (n + 1) := by ring
-            simpa using h1'
-          exact mul_le_mul_of_nonneg_left this (by linarith)
+    rw [Set.uIcc_of_le hle, Set.mem_Icc] at hx
+    have hxnorm : ‖x‖ ≤ Real.pi / 2 := by
+      rw [Real.norm_eq_abs, abs_of_nonneg hx.1]
+      exact hx.2
+    calc ‖f n x‖
+          = ‖x‖ * ‖r ^ (n + 1) * Real.cos (2 * ((n : ℝ) + 1) * x) / ((n : ℝ) + 1)‖ :=
+          norm_mul _ _
+      _ ≤ (Real.pi / 2) * r ^ (n + 1) :=
+          mul_le_mul hxnorm (e22_term_norm_le hr0 n x) (norm_nonneg _) (by positivity)
   have hunif : TendstoUniformlyOn
       (fun N : ℕ => fun x : ℝ => ∑ n ∈ Finset.range N, f n x)
       (fun x : ℝ => ∑' n : ℕ, f n x) Filter.atTop (Set.uIcc (0 : ℝ) (Real.pi / 2)) :=
@@ -1316,8 +1050,7 @@ private lemma e22_poisson_integral {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     have hc := hfncont n
     rw [Set.uIcc_of_le hle] at hc
     exact hc.intervalIntegrable_of_Icc hle
-  have hterm_int : ∀ n : ℕ, ∫ x in (0 : ℝ)..(Real.pi / 2), f n x
-      = r ^ (n + 1) * ((-1 : ℝ) ^ (n + 1) - 1) / (4 * (((n : ℝ) + 1) ^ 3)) := by
+  have hterm_int : ∀ n : ℕ, ∫ x in (0 : ℝ)..(Real.pi / 2), f n x = -e22R r n := by
     intro n
     have hfac : (fun x : ℝ => f n x)
         = (fun x => (r ^ (n + 1) / ((n : ℝ) + 1)) * (x * Real.cos (2 * ((n : ℝ) + 1) * x))) := by
@@ -1325,49 +1058,13 @@ private lemma e22_poisson_integral {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
       unfold f
       ring
     rw [hfac, intervalIntegral.integral_const_mul, e22_integral_x_mul_cos_two_mul]
+    unfold e22R
     field_simp
+    ring
   have hInt_sum : Summable (fun n : ℕ =>
       ∫ x in (0 : ℝ)..(Real.pi / 2), f n x) := by
-    have hEq : (fun n : ℕ => ∫ x in (0 : ℝ)..(Real.pi / 2), f n x)
-        = (fun n : ℕ => r ^ (n + 1) * ((-1 : ℝ) ^ (n + 1) - 1)
-          / (4 * (((n : ℝ) + 1) ^ 3))) :=
-      funext hterm_int
-    rw [hEq]
-    have hle : ∀ n : ℕ,
-        ‖r ^ (n + 1) * ((-1 : ℝ) ^ (n + 1) - 1) / (4 * (((n : ℝ) + 1) ^ 3))‖
-          ≤ 1 / (((n : ℝ) + 1) ^ 3) := by
-      intro n
-      have hr1' : r ^ (n + 1) ≤ 1 := by
-        calc r ^ (n + 1) ≤ 1 ^ (n + 1) :=
-              pow_le_pow_left₀ hr0 (le_of_lt hr1) _
-          _ = 1 := one_pow _
-      have hnn : (0 : ℝ) ≤ r ^ (n + 1) := pow_nonneg hr0 _
-      have habs : |(-1 : ℝ) ^ (n + 1) - 1| ≤ 2 := by
-        have h1 : |(-1 : ℝ) ^ (n + 1)| ≤ 1 := by
-          rw [abs_pow]
-          simp
-        calc |(-1 : ℝ) ^ (n + 1) - 1| ≤ |(-1 : ℝ) ^ (n + 1)| + |1| := abs_sub _ _
-          _ ≤ 1 + 1 := by
-              have : |(1 : ℝ)| = 1 := abs_one
-              rw [this]
-              linarith [h1]
-          _ = 2 := by norm_num
-      have hpos : (0 : ℝ) < (((n : ℝ) + 1) ^ 3) := by positivity
-      calc ‖r ^ (n + 1) * ((-1 : ℝ) ^ (n + 1) - 1) / (4 * (((n : ℝ) + 1) ^ 3))‖
-            = (r ^ (n + 1) * |(-1 : ℝ) ^ (n + 1) - 1|) / (4 * (((n : ℝ) + 1) ^ 3)) := by
-              rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_nonneg hnn,
-                abs_of_nonneg (by positivity : (0 : ℝ) ≤ 4 * (((n : ℝ) + 1) ^ 3))]
-          _ ≤ (1 * 2) / (4 * (((n : ℝ) + 1) ^ 3)) := by
-              apply div_le_div_of_nonneg_right _ (by positivity)
-              exact mul_le_mul hr1' habs (by positivity) (by norm_num)
-          _ ≤ 1 / (((n : ℝ) + 1) ^ 3) := by
-              have hX : (0 : ℝ) < (((n : ℝ) + 1) ^ 3) := by positivity
-              have hXne : (((n : ℝ) + 1) ^ 3) ≠ 0 := ne_of_gt hX
-              have h4Xne : (4 : ℝ) * (((n : ℝ) + 1) ^ 3) ≠ 0 :=
-                mul_ne_zero (by norm_num) hXne
-              field_simp
-              nlinarith [hX]
-    exact Summable.of_norm_bounded base3 hle
+    rw [funext hterm_int]
+    exact (Summable.of_norm_bounded base3 (e22R_bound hr0 hr1.le)).neg
   have htsum_lim : Filter.Tendsto
       (fun N : ℕ => ∑ n ∈ Finset.range N, ∫ x in (0 : ℝ)..(Real.pi / 2), f n x)
       Filter.atTop (nhds (∑' n : ℕ, ∫ x in (0 : ℝ)..(Real.pi / 2), f n x)) :=
@@ -1387,38 +1084,6 @@ private lemma e22_poisson_integral {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
   have hpoint : ∀ x : ℝ, (∑' n : ℕ, f n x)
       = -(x * Real.log ‖(1 : ℂ) - (r : ℂ) * Complex.exp (Complex.I * (((2 * x : ℝ)) : ℂ))‖) := by
     intro x
-    have hgsum : Summable (fun n : ℕ =>
-        r ^ (n + 1) * Real.cos (2 * ((n : ℝ) + 1) * x) / ((n : ℝ) + 1)) := by
-      have hle3 : ∀ n : ℕ, ‖r ^ (n + 1) * Real.cos (2 * ((n : ℝ) + 1) * x) / ((n : ℝ) + 1)‖
-          ≤ r ^ (n + 1) := by
-        intro n
-        have hcos : |Real.cos (2 * ((n : ℝ) + 1) * x)| ≤ 1 := Real.abs_cos_le_one _
-        have hnn : (0 : ℝ) ≤ r ^ (n + 1) := pow_nonneg hr0 _
-        have h1 : (1 : ℝ) / ((n : ℝ) + 1) ≤ 1 := by
-          have hle1 : (1 : ℝ) ≤ (n : ℝ) + 1 := by
-            have : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg _
-            linarith
-          calc (1 : ℝ) / ((n : ℝ) + 1) ≤ 1 / 1 :=
-                one_div_le_one_div_of_le (by norm_num) hle1
-            _ = 1 := by simp
-        calc ‖r ^ (n + 1) * Real.cos (2 * ((n : ℝ) + 1) * x) / ((n : ℝ) + 1)‖
-              = (r ^ (n + 1) * |Real.cos (2 * ((n : ℝ) + 1) * x)|) / ((n : ℝ) + 1) := by
-                rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_nonneg hnn,
-                  abs_of_nonneg (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1)]
-            _ ≤ (r ^ (n + 1) * 1) / ((n : ℝ) + 1) := by
-                apply div_le_div_of_nonneg_right _ (by positivity)
-                exact mul_le_mul_of_nonneg_left hcos hnn
-            _ = r ^ (n + 1) * (1 / ((n : ℝ) + 1)) := by ring
-            _ ≤ r ^ (n + 1) * 1 := by
-                apply mul_le_mul_of_nonneg_left h1 hnn
-            _ = r ^ (n + 1) := by ring
-      have hgeo : Summable (fun n : ℕ => r ^ (n + 1)) := by
-        have h : Summable (fun n : ℕ => r ^ n) :=
-          summable_geometric_of_norm_lt_one (by
-            rw [Real.norm_eq_abs, abs_of_nonneg hr0]; exact hr1)
-        have hshift := (summable_nat_add_iff 1).mpr h
-        simpa [pow_add] using hshift
-      exact Summable.of_norm_bounded hgeo hle3
     have hmul : (∑' n : ℕ, f n x)
         = x * (∑' n : ℕ, r ^ (n + 1) * Real.cos (2 * ((n : ℝ) + 1) * x) / ((n : ℝ) + 1)) := by
       have hEq : (fun n : ℕ => f n x)
@@ -1428,7 +1093,7 @@ private lemma e22_poisson_integral {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
         unfold f
         ring
       rw [hEq]
-      exact Summable.tsum_mul_left x hgsum
+      exact tsum_mul_left
     have hpois := e22_poisson hr0 hr1 (x := x)
     rw [hmul, hpois]
     ring
@@ -1441,23 +1106,12 @@ private lemma e22_poisson_integral {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
       funext x
       exact hpoint x
     rw [hEq, intervalIntegral.integral_neg]
-  have hRHS : (∑' n : ℕ, ∫ x in (0 : ℝ)..(Real.pi / 2), f n x)
-      = ∑' n : ℕ, r ^ (n + 1) * ((-1 : ℝ) ^ (n + 1) - 1) / (4 * (((n : ℝ) + 1) ^ 3)) := by
-    congr 1
-    funext n
-    exact hterm_int n
+  have hRHS : (∑' n : ℕ, ∫ x in (0 : ℝ)..(Real.pi / 2), f n x) = -∑' n : ℕ, e22R r n := by
+    rw [funext hterm_int, tsum_neg]
   rw [hLHS, hRHS] at huniq
-  have hneg : (∑' n : ℕ, r ^ (n + 1) * ((-1 : ℝ) ^ (n + 1) - 1) / (4 * (((n : ℝ) + 1) ^ 3)))
-      = -(∑' n : ℕ, r ^ (n + 1) * (1 - (-1 : ℝ) ^ (n + 1)) / (4 * (((n : ℝ) + 1) ^ 3))) := by
-    have hEq : (fun n : ℕ => r ^ (n + 1) * ((-1 : ℝ) ^ (n + 1) - 1) / (4 * (((n : ℝ) + 1) ^ 3)))
-        = (fun n : ℕ => -(r ^ (n + 1) * (1 - (-1 : ℝ) ^ (n + 1)) / (4 * (((n : ℝ) + 1) ^ 3)))) := by
-      funext n
-      ring
-    rw [hEq, tsum_neg]
   have hfinal : ∫ x in (0 : ℝ)..(Real.pi / 2),
         x * Real.log ‖(1 : ℂ) - (r : ℂ) * Complex.exp (Complex.I * (((2 * x : ℝ)) : ℂ))‖
-      = ∑' n : ℕ, r ^ (n + 1) * (1 - (-1 : ℝ) ^ (n + 1)) / (4 * (((n : ℝ) + 1) ^ 3)) := by
-    rw [hneg] at huniq
+      = ∑' n : ℕ, e22R r n := by
     linarith [huniq]
   exact hfinal
 
@@ -1653,6 +1307,19 @@ private lemma e22_abel_integrand_tendsto {x : ℝ}
   rw [hnorm_one] at ht
   exact ht
 
+/-- For `x ∈ [0, π/2]`, `x * log (2 sin x) = x * log 2 + x * log (sin x)`. -/
+private lemma e22_mul_log_two_sin {x : ℝ} (hx : x ∈ Set.Icc 0 (Real.pi / 2)) :
+    x * Real.log (2 * Real.sin x) = x * Real.log 2 + x * Real.log (Real.sin x) := by
+  by_cases hx0 : x = 0
+  · subst hx0
+    simp
+  · have hsin : Real.sin x ≠ 0 := by
+      have hpi := Real.pi_pos
+      have hxpos : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm hx0)
+      exact ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hxpos (by linarith [hx.2]))
+    rw [Real.log_mul (by norm_num) hsin]
+    ring
+
 private lemma e22_LHS_tendsto :
     Filter.Tendsto
       (fun r : ℝ => ∫ x in (0 : ℝ)..(Real.pi / 2),
@@ -1737,24 +1404,8 @@ private lemma e22_LHS_tendsto :
             (Set.Icc 0 (Real.pi / 2)) := by
           have hEqOn2 : Set.EqOn (fun x : ℝ => x * Real.log (2 * Real.sin x))
               (fun x : ℝ => x * Real.log 2 + x * Real.log (Real.sin x))
-              (Set.Icc 0 (Real.pi / 2)) := by
-            intro x hx
-            by_cases hx0 : x = 0
-            · subst hx0
-              simp
-            · have hsin : Real.sin x ≠ 0 := by
-                rw [Set.mem_Icc] at hx
-                have hpos : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm hx0)
-                exact ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hpos (by
-                  have hpi := Real.pi_pos
-                  linarith [hx.2]))
-              have hlog : Real.log (2 * Real.sin x)
-                  = Real.log 2 + Real.log (Real.sin x) :=
-                Real.log_mul (by norm_num) hsin
-              change x * Real.log (2 * Real.sin x)
-                = x * Real.log 2 + x * Real.log (Real.sin x)
-              rw [hlog]
-              ring
+              (Set.Icc 0 (Real.pi / 2)) :=
+            fun x hx => e22_mul_log_two_sin hx
           have hsum : ContinuousOn
               (fun x : ℝ => x * Real.log 2 + x * Real.log (Real.sin x))
               (Set.Icc 0 (Real.pi / 2)) :=
@@ -1794,40 +1445,6 @@ private lemma e22_LHS_tendsto :
     rw [intervalIntegral.intervalIntegral_eq_integral_uIoc, ite_eq_left hle, one_smul,
       Set.uIoc_of_le hle, MeasureTheory.restrict_Ioo_eq_restrict_Ioc]
   simpa only [hinterval] using hDCT
-
-private def e22R (r : ℝ) (n : ℕ) : ℝ :=
-  r ^ (n + 1) * (1 - (-1 : ℝ) ^ (n + 1)) / (4 * (((n : ℝ) + 1) ^ 3))
-
-private lemma e22R_bound {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1) (n : ℕ) :
-    ‖e22R r n‖ ≤ 1 / (((n : ℝ) + 1) ^ 3) := by
-  have hrpow : r ^ (n + 1) ≤ 1 := by
-    calc
-      r ^ (n + 1) ≤ 1 ^ (n + 1) := pow_le_pow_left₀ hr0 hr1 _
-      _ = 1 := one_pow _
-  have hrpow_nonneg : 0 ≤ r ^ (n + 1) := pow_nonneg hr0 _
-  have hparity : |1 - (-1 : ℝ) ^ (n + 1)| ≤ 2 := by
-    have hpow : |(-1 : ℝ) ^ (n + 1)| ≤ 1 := by rw [abs_pow]; simp
-    calc
-      |1 - (-1 : ℝ) ^ (n + 1)| ≤ |1| + |(-1 : ℝ) ^ (n + 1)| := abs_sub _ _
-      _ ≤ 1 + 1 := by
-        simpa only [abs_one, add_le_add_iff_left] using hpow
-      _ = 2 := by norm_num
-  have hden_pos : 0 < ((n : ℝ) + 1) ^ 3 := by positivity
-  unfold e22R
-  calc
-    ‖r ^ (n + 1) * (1 - (-1 : ℝ) ^ (n + 1)) /
-        (4 * (((n : ℝ) + 1) ^ 3))‖ =
-        r ^ (n + 1) * |1 - (-1 : ℝ) ^ (n + 1)| /
-          (4 * (((n : ℝ) + 1) ^ 3)) := by
-      rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_nonneg hrpow_nonneg,
-        abs_of_nonneg (by positivity : 0 ≤ (4 : ℝ) * (((n : ℝ) + 1) ^ 3))]
-    _ ≤ 1 * 2 / (4 * (((n : ℝ) + 1) ^ 3)) := by
-      apply div_le_div_of_nonneg_right _ (by positivity)
-      exact mul_le_mul hrpow hparity (abs_nonneg _) zero_le_one
-    _ ≤ 1 / (((n : ℝ) + 1) ^ 3) := by
-      have hden_ne : ((n : ℝ) + 1) ^ 3 ≠ 0 := ne_of_gt hden_pos
-      field_simp
-      nlinarith
 
 private lemma e22R_one_tsum :
     (∑' n : ℕ, e22R 1 n) = (1 / 2 : ℝ) * chapter9Chi3AtOne := by
@@ -1912,16 +1529,7 @@ private lemma e22S_one_value :
       (Set.uIcc 0 (Real.pi / 2)) := by
     intro x hx
     rw [Set.uIcc_of_le hle] at hx
-    by_cases hx0 : x = 0
-    · subst hx0
-      simp
-    · have hsin : Real.sin x ≠ 0 := by
-        have hxpos : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm hx0)
-        exact ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hxpos (by linarith [hx.2]))
-      change x * Real.log (2 * Real.sin x) =
-        x * Real.log 2 + x * Real.log (Real.sin x)
-      rw [Real.log_mul (by norm_num) hsin]
-      ring
+    exact e22_mul_log_two_sin hx
   have hconst_int : IntervalIntegrable (fun x : ℝ => x * Real.log 2)
       MeasureTheory.volume 0 (Real.pi / 2) :=
     (continuous_id.mul continuous_const).intervalIntegrable _ _

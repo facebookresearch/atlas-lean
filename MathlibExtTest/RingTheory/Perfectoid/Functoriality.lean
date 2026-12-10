@@ -73,6 +73,13 @@ example {A B C : Type*} [CommRing A] [CommRing B] [CommRing C] (I : Ideal A) (J 
       AdicCompletion.mapRingHom J K g hg (AdicCompletion.mapRingHom I J f hf x) := by
   rw [AdicCompletion.mapRingHom_comp I J K g f hg hf, RingHom.comp_apply]
 
+/-- The maps of adic completions induced by commuting endomorphisms commute. -/
+example {A : Type*} [CommRing A] (I : Ideal A) (f g : A →+* A) (hf : I.map f ≤ I)
+    (hg : I.map g ≤ I) (h : f.comp g = g.comp f) (x : AdicCompletion I A) :
+    AdicCompletion.mapRingHom I I f hf (AdicCompletion.mapRingHom I I g hg x) =
+      AdicCompletion.mapRingHom I I g hg (AdicCompletion.mapRingHom I I f hf x) := by
+  rw [← RingHom.comp_apply, AdicCompletion.mapRingHom_comp_comm I f g hf hg h, RingHom.comp_apply]
+
 /-- An action of an endomorphism `f` on `W(R♭)[1/p]` written with `Localization.awayLift` from
 the coordinatewise action `Perfection.map p (Ideal.quotientMap _ f h)` on the tilt is, by
 definition, `awayMapNatCast (WittVector.map (PreTilt.map p f)) p`. -/

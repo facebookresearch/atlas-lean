@@ -28,7 +28,7 @@ namespace MathlibExt.GraphTheory.TwoEndedHighlyArcTransitiveTilesOpenGardenProbl
 Source: Open Problem Garden, Highly arc transitive two ended digraphs (node 691; P. J. Cameron, C.
 E. Praeger and N. C. Wormald),
 http://www.openproblemgarden.org/op/highly_arc_transitive_two_ended_digraphs. UnsolvedMath record
-UM-00003305 (`OPG-691`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00003305 (`OPG-691`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Digraphs, `s`-arcs and high arc transitivity are the source page's, from the Open Problem Garden 677
 module, imported; a digraph with a level map as below has no 2-cycles, and on such digraphs these

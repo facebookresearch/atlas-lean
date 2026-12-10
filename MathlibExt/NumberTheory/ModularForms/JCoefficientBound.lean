@@ -16,7 +16,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -242,7 +242,7 @@ private theorem coeff_etaProd_eq_coeff_partialProd (n : ℕ) :
       exact hne (by simp [← hb'])
     rw [htail b₂ hb₂, ite_eq_right h2, mul_zero]
 
-private theorem coeff_jq_eq_coeff_jNum (n : ℕ) :
+public theorem coeff_jq_eq_coeff_jNum (n : ℕ) :
     jq.coeff ((n : ℤ) - 1) = ((PowerSeries.coeff n jNum : ℤ) : ℚ) := by
   rw [jq, HahnSeries.coeff_single_mul, one_mul,
     show ((n : ℤ) - 1 - (-1) : ℤ) = ((n : ℕ) : ℤ) by ring,
@@ -277,8 +277,7 @@ private theorem one_sub_X_pow_mul_geomSeries {d : ℕ} (hd : d ≠ 0) :
   rw [sub_mul, one_mul, map_sub, ← mul_comm (geomSeries d) (X ^ d),
     PowerSeries.coeff_mul_X_pow', coeff_geomSeries, PowerSeries.coeff_one]
   by_cases hdn : d ≤ n
-  ·
-    have hn0 : ¬ (n = 0) := by omega
+  · have hn0 : ¬ (n = 0) := by omega
     rw [ite_eq_left hdn, coeff_geomSeries, ite_eq_right hn0]
     have hiff : d ∣ n ↔ d ∣ n - d := by
       constructor
@@ -289,8 +288,7 @@ private theorem one_sub_X_pow_mul_geomSeries {d : ℕ} (hd : d ≠ 0) :
     by_cases h : d ∣ n
     · rw [ite_eq_left h, ite_eq_left (hiff.mp h), sub_self]
     · rw [ite_eq_right h, ite_eq_right (fun hc => h (hiff.mpr hc)), sub_self]
-  ·
-    rw [ite_eq_right hdn, sub_zero]
+  · rw [ite_eq_right hdn, sub_zero]
     by_cases hn : n = 0
     · subst hn; rw [ite_eq_left (dvd_zero d), ite_eq_left rfl]
     · rw [ite_eq_right hn, ite_eq_right (fun hc => hdn (Nat.le_of_dvd (Nat.pos_of_ne_zero hn) hc))]
@@ -425,33 +423,30 @@ private theorem partialEta_mul_partialGeom (N : ℕ) :
     (fun i _ => one_sub_X_pow_mul_geomSeries (Nat.succ_ne_zero i))]
   exact Finset.prod_const_one
 
-private theorem coeff_etaProd_eq_coeff_partialEta {k n : ℕ} (hk : k ≤ n) :
-    PowerSeries.coeff k etaProd = PowerSeries.coeff k (partialEta (n + 1)) := by
+public theorem coeff_etaProd_eq_coeff_prod_range {k n : ℕ} (hk : k ≤ n) :
+    PowerSeries.coeff k etaProd =
+      PowerSeries.coeff k (∏ i ∈ Finset.range (n + 1), ((1 : PowerSeries ℤ) - X ^ (i + 1))) := by
   rw [coeff_etaProd_eq_coeff_partialProd k]
   exact (coeff_prod_one_sub_pow_le n k hk).symm
 
 private theorem coeff_dedekindEtaUnitInv_eq_coeff_partialGeom_pow (n : ℕ) :
     ∀ k ≤ n, PowerSeries.coeff k dedekindEtaUnitInv =
       PowerSeries.coeff k (partialGeom (n + 1) ^ 24) := by
-
   have hunits : ∀ k ≤ n, PowerSeries.coeff k dedekindEtaUnit =
       PowerSeries.coeff k (partialEta (n + 1) ^ 24) := by
     intro k hk
     rw [dedekindEtaUnit]
-    exact coeff_pow_congr (fun k hk => coeff_etaProd_eq_coeff_partialEta hk) 24 k hk
-
+    exact coeff_pow_congr (fun k hk => coeff_etaProd_eq_coeff_prod_range hk) 24 k hk
   have hinv : partialEta (n + 1) ^ 24 * partialGeom (n + 1) ^ 24 = 1 := by
     rw [← mul_pow, partialEta_mul_partialGeom, one_pow]
   exact coeff_inv_congr dedekindEtaUnit_mul_inv hinv hunits
 
 private theorem one_le_coeff_partialGeom_pow (n k : ℕ) :
     1 ≤ PowerSeries.coeff k (partialGeom (n + 1) ^ 24) := by
-
   have hsplit : partialGeom (n + 1) =
       (∏ i ∈ Finset.range n, geomSeries (i + 2)) * geomSeries 1 :=
     Finset.prod_range_succ' (fun i => geomSeries (i + 1)) n
   rw [hsplit, mul_pow]
-
   have htail_nonneg : ∀ j, 0 ≤ PowerSeries.coeff j
       ((∏ i ∈ Finset.range n, geomSeries (i + 2)) ^ 24) :=
     coeff_pow_nonneg
@@ -460,7 +455,6 @@ private theorem one_le_coeff_partialGeom_pow (n k : ℕ) :
       ((∏ i ∈ Finset.range n, geomSeries (i + 2)) ^ 24) = 1 := by
     rw [map_pow, map_prod]
     simp only [constantCoeff_geomSeries, Finset.prod_const_one, one_pow]
-
   have hhead : ∀ j, 1 ≤ PowerSeries.coeff j (geomSeries 1 ^ 24) :=
     one_le_coeff_pow (fun j => le_of_eq (coeff_geomSeries_one j).symm) 23
   exact one_le_coeff_mul_of_nonneg htail_nonneg htail_cc hhead k

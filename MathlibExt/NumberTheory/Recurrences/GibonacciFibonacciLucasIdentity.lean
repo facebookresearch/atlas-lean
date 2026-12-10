@@ -20,6 +20,17 @@ import Mathlib.Tactic.Ring
 
 The two-sequence Fibonacci-factor identity specialized to signed Fibonacci numbers gives the
 Cassini factor. The gibonacci addition law then reduces the desired identity to that factor.
+
+The same addition law, applied at two shifts, expresses the sum of two shifted terms as a
+Lucas-weighted combination of adjacent terms for every real-valued gibonacci sequence on the
+integers and all integer shifts.
+
+## References
+
+* Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer Sequences 27
+  (2024), Article 24.6.2, Proposition 18, p. 30; Proposition 20 (the addition law), p. 32;
+  and Proposition 28, p. 36.
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf
 -/
 
 namespace MetaMathlibExt
@@ -75,6 +86,25 @@ public theorem five_fib_mul_gibonacci_sub_lucas_mul
       rw [hLk, hprev (k + r), hGbase, hGnext, hprev r, hFnext]
       ring
     _ = _ := by rw [hCassini]
+
+/-- **Lucas expansion of shifted gibonacci sums.** Let $F_m$ be the Fibonacci numbers, extended
+to all integers $m$ by $F_{m+2} = F_{m+1} + F_m$, and let $L_m = F_{m-1} + F_{m+1}$ be the
+Lucas numbers. Let $G : \mathbb{Z} \to \mathbb{R}$ be a gibonacci sequence, that is,
+$G_{j+2} = G_{j+1} + G_j$ for every integer $j$. Then for all integers $k$ and $r$,
+$G_{k+r+1} + G_{k+r-1} = L_k G_{r+1} + L_{k-1} G_r$.
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Proposition 28
+(`jis-2024-24.6.2-prop-28`). -/
+public theorem gibonacci_add_gibonacci_eq_lucas_combination
+    (L : ℤ → ℝ) (hL : ∀ m : ℤ, L m = Int.fib (m - 1) + Int.fib (m + 1))
+    (G : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (k r : ℤ) :
+    G (k + r + 1) + G (k + r - 1) = L k * G (r + 1) + L (k - 1) * G r := by
+  have hprev := (fib_mul_gibonacci_add_eq_gibonacci G hG (k - 2) r).symm
+  rw [show k - 2 + 1 = k - 1 by ring, show k - 2 + r + 1 = k + r - 1 by ring] at hprev
+  rw [← fib_mul_gibonacci_add_eq_gibonacci G hG k r, hprev, hL k, hL (k - 1),
+    show k - 1 + 1 = k by ring, show k - 1 - 1 = k - 2 by ring]
+  ring
 
 end
 

@@ -36,6 +36,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.Geometry.Spherical.KeplerPackingComparison
 
 @[expose] public section
 
@@ -61,38 +62,8 @@ unit-sphere packings, not just lattice packings.
 
 open scoped ENNReal
 open MeasureTheory Filter
+open MathlibExt.Geometry.KeplerPackingComparison (Δ)
 
-/-- **Euclidean space for sphere packings.** For a natural number $d$, $\mathbb{R}^d$ denotes the
-$d$-dimensional real Euclidean space: $d$-tuples of real numbers with the Euclidean norm. -/
-abbrev E (d : ℕ) := EuclideanSpace ℝ (Fin d)
-
-/-- **Unit sphere packing.** For a natural number $d$, a set $X \subseteq \mathbb{R}^d$ is the
-centre set of a unit sphere packing if the open balls of radius $1$ centred at any two distinct
-points of $X$ are disjoint. -/
-def IsPacking {d : ℕ} (X : Set (E d)) : Prop :=
-  X.Pairwise (fun x y => Disjoint (Metric.ball x 1) (Metric.ball y 1))
-
-/-- **Covered fraction of a ball.** For a natural number $d$, a set $X \subseteq \mathbb{R}^d$ and a
-real number $R$, the covered fraction of $X$ at radius $R$ is
-$$\frac{\operatorname{vol}\bigl(B_R(0) \cap \bigcup_{x \in X} B_1(x)\bigr)}
-{\operatorname{vol}(B_R(0))},$$
-where $B_r(y)$ is the open ball of radius $r$ about $y$ and $\operatorname{vol}$ is Lebesgue
-measure; it equals $0$ when $R \le 0$. -/
-noncomputable def coveredFraction {d : ℕ} (X : Set (E d)) (R : ℝ) : ℝ :=
-  (volume ((⋃ x ∈ X, Metric.ball x 1) ∩ Metric.ball (0 : E d) R)).toReal /
-    (volume (Metric.ball (0 : E d) R)).toReal
-
-/-- **Density of a sphere packing.** For a natural number $d$, the density of a set
-$X \subseteq \mathbb{R}^d$ is the limit superior, as $R \to \infty$, of the covered fraction of $X$
-at radius $R$: the fraction of the open ball of radius $R$ about the origin covered by the open
-unit balls centred at points of $X$. -/
-noncomputable def density {d : ℕ} (X : Set (E d)) : ℝ :=
-  Filter.limsup (coveredFraction X) Filter.atTop
-
-/-- **Optimal sphere packing density.** For a natural number $d$, $\Delta(d)$ is the supremum of
-the densities of all unit sphere packings in $\mathbb{R}^d$. -/
-noncomputable def Δ (d : ℕ) : ℝ :=
-  sSup {δ : ℝ | ∃ X : Set (E d), IsPacking X ∧ density X = δ}
 
 /- **Kepler conjecture** (Hales 1998, Flyspeck 2014). The optimal
 sphere-packing density in three dimensions equals `π / √18`. -/
