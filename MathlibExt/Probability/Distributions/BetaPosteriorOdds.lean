@@ -11,7 +11,32 @@ public import MathlibExt.Probability.Distributions.BetaOrderStatistic
 public import MathlibExt.Probability.Statistics.ExactTests.BinomialTest
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
-/-! # Reciprocal Beta posterior success probabilities at fixed sample sizes -/
+/-!
+# Reciprocal Beta posterior success probabilities at fixed sample sizes
+
+For a threshold `y`, `n` trials and `s` successes, `betaPosteriorExceedance n s y` is the mass of
+`(y, ∞)` under `Beta(s + 1, n - s + 1)`. It equals a binomial distribution function, it is positive
+for `0 < y < 1`, and, at a fixed sample size with binomial success counts, the expected posterior
+odds against exceeding `y` and the upward deviations of the smoothed success fraction are
+summable over the sample size. No rates or constants are stated.
+
+## Main statements
+
+* `betaPosteriorExceedance_eq_binomial_Iic`: the Beta upper tail as a binomial distribution
+  function.
+* `summable_integral_betaPosteriorExceedance_inv_sub_one`: summability of the expected
+  reciprocal minus one, for `0 < y < μ < 1`.
+* `summable_integral_binomial_smoothed_overestimate`: summability of the probabilities that the
+  smoothed success fraction exceeds `x`, for `0 < μ < x < 1`.
+
+## References
+
+* S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM 64(5),
+  2017, DOI 10.1145/3088510; corrected author copy
+  http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Definitions 2.2 and 2.7 (p. A:7),
+  Lemma 2.9 (p. A:9), Lemma 2.11 (p. A:10), Fact 3 (p. A:23) and the proof of Lemma 2.9 in
+  Appendix B (pp. A:23–A:27).
+-/
 
 @[expose] public section
 
@@ -20,15 +45,30 @@ open scoped Topology
 
 namespace ProbabilityTheory
 
-/-- **Posterior probability of exceeding a Bernoulli threshold.** For a threshold $y\in[0,1]$,
-$n$ trials and $s$ successes, this is the mass of $(y,\infty)$ under
-$\mathrm{Beta}(s+1,n-s+1)$. The failure count $n-s$ is truncated at zero.
+/-- **Posterior probability of exceeding a Bernoulli threshold.** For a threshold $y \in [0, 1]$,
+a number $n$ of trials and a number $s$ of successes, $p_n(s)$ is the mass of $(y, \infty)$ under
+$\mathrm{Beta}(s + 1, (n - s) + 1)$, where the failure count $n - s$ is truncated at $0$: for
+$s > n$ it is the mass of $(y, \infty)$ under $\mathrm{Beta}(s + 1, 1)$.
 
-Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
-Definition 2.7 and Appendix B, proof of Lemma 2.9. -/
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
+64(5), 2017, DOI 10.1145/3088510; corrected author copy
+http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Definition 2.7
+(p. A:7) (the posterior probability $p_{i,t}$ that the sample of the optimal arm exceeds $y_i$)
+and the proof of Lemma 2.9 in Appendix B (pp. A:23–A:27); the source uses only $s \le n$. -/
 noncomputable def betaPosteriorExceedance (n s : ℕ) (y : unitInterval) : ℝ :=
   (betaMeasure ((s : ℝ) + 1) (((n - s : ℕ) : ℝ) + 1)).real (Ioi (y : ℝ))
 
+/-- **Beta upper tail as a binomial distribution function.** For $s \le n$ and $y \in [0, 1]$,
+the mass of $(y, \infty)$ under $\mathrm{Beta}(s + 1, n - s + 1)$ is the probability that a
+binomial variable with parameters $n + 1$ and $y$ is at most $s$:
+$p_n(s) = \mathbb{P}(\mathrm{Bin}(n + 1, y) \le s)$.
+
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
+64(5), 2017, DOI 10.1145/3088510; corrected author copy
+http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Fact 3
+(p. A:23) (the Beta and binomial distribution functions), used in the proof of Lemma 2.9 in
+Appendix B (pp. A:23–A:27); the source states the identity as the relation between the two
+distribution functions, not in this form. -/
 theorem betaPosteriorExceedance_eq_binomial_Iic {n s : ℕ} (hs : s ≤ n) (y : unitInterval) :
     betaPosteriorExceedance n s y = (binomial (n + 1) y).real (Set.Iic s) := by
   let := isProbabilityMeasureBeta (α := (s : ℝ) + 1) (β := ((n - s : ℕ) : ℝ) + 1)
@@ -50,6 +90,14 @@ private lemma mass_lower {n s : ℕ} (hs : s ≤ n) (y : unitInterval) :
       (sub_nonneg.mpr y.2.2))
   linarith only [hm]
 
+/-- **Positivity of the exceedance probability.** For $s \le n$ and $0 < y < 1$, the mass of
+$(y, \infty)$ under $\mathrm{Beta}(s + 1, n - s + 1)$ is positive: $p_n(s) > 0$.
+
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
+64(5), 2017, DOI 10.1145/3088510; corrected author copy
+http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Definition 2.7
+(p. A:7) and the proof of Lemma 2.9 in Appendix B (pp. A:23–A:27) (which divide by this
+probability); the source does not state positivity as a result. -/
 theorem betaPosteriorExceedance_pos {n s : ℕ} (hs : s ≤ n) {y : unitInterval}
     (hy : 0 < (y : ℝ)) (hy' : (y : ℝ) < 1) : 0 < betaPosteriorExceedance n s y := by
   refine lt_of_lt_of_le (mul_pos (sub_pos.mpr hy') ?_) (mass_lower hs y)
@@ -137,14 +185,21 @@ private lemma summable_linear_exp {v : ℝ} (hv : v < 0) (c : ℝ) :
   rw [mul_comm v]
   ring
 
-/-- **Summable posterior odds below a fixed threshold.** Fix $0<y<\mu<1$. For each sample size
-$n\ge0$, let $S_n$ have the binomial law with parameters $n,\mu$, and let $p_n(s)$ be the
-probability that a $\mathrm{Beta}(1+s,1+n-s)$ draw exceeds $y$. Then the series of expectations
-$\sum_{n\ge0}\mathbb E[1/p_n(S_n)-1]$ converges. The expectation is at the fixed sample size
-$n$, not conditional on a data-dependent arm count being $n$.
+/-- **Summable posterior odds below a fixed threshold.** Fix $0 < y < \mu < 1$. For each sample
+size $n \ge 0$, let $S_n$ have the binomial law with parameters $n$ and $\mu$, and let $p_n(s)$ be
+the mass of $(y, \infty)$ under $\mathrm{Beta}(s + 1, n - s + 1)$. Then the series of
+expectations
 
-Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, Lemma 2.9
-and Appendix B (the source gives quantitative bounds). -/
+$$\sum_{n \ge 0} \mathbb{E}\big[1 / p_n(S_n) - 1\big]$$
+
+converges. The expectation is at the fixed sample size $n$, not conditional on a data-dependent
+number of pulls being $n$, and the statement gives no rate and no bound on the sum.
+
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
+64(5), 2017, DOI 10.1145/3088510; corrected author copy
+http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Lemma 2.9
+(p. A:9) and its proof in Appendix B (pp. A:23–A:27) (explicit gap-dependent bounds on each
+expectation); the source does not state this summability, and no constants are given here. -/
 theorem summable_integral_betaPosteriorExceedance_inv_sub_one {μ y : unitInterval}
     (hy : 0 < (y : ℝ)) (hyμ : (y : ℝ) < μ) (hμ : (μ : ℝ) < 1) :
     Summable fun n : ℕ ↦ ∫ s, (betaPosteriorExceedance n s y)⁻¹ - 1 ∂binomial n μ := by
@@ -222,12 +277,21 @@ theorem summable_integral_betaPosteriorExceedance_inv_sub_one {μ y : unitInterv
          _ = _ := by simp [nsmul_eq_mul, mul_add]
   · exact (summable_linear_exp hv C).add (summable_linear_exp hu D)
 
-/-- **Summable upward deviations of the Bernoulli success fraction.** Fix $0<\mu<x<1$.
-For each $n\ge0$ let $S_n$ have the binomial law with parameters $n,\mu$. The probability that
-$S_n/(n+1)>x$ is summable over $n$. At $n=0$ this probability is zero.
+/-- **Summable upward deviations of the Bernoulli success fraction.** Fix $0 < \mu < x < 1$.
+For each sample size $n \ge 0$, let $S_n$ have the binomial law with parameters $n$ and $\mu$.
+Then the series
 
-Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*,
-Definition 2.2 and the proof of Lemma 2.11 (fixed-sample deviation). -/
+$$\sum_{n \ge 0} \mathbb{P}\big(S_n / (n + 1) > x\big)$$
+
+converges; the statement gives no rate and no bound on the sum.
+
+Source: S. Agrawal and N. Goyal, *Near-optimal Regret Bounds for Thompson Sampling*, J. ACM
+64(5), 2017, DOI 10.1145/3088510; corrected author copy
+http://www.columbia.edu/~sa3305/papers/j3-corrected.pdf, Definition 2.2
+(p. A:7) (the smoothed empirical mean $S_i(t) / (k_i(t) + 1)$) and the proof of Lemma 2.11
+(p. A:10) (exponential bounds on these deviation probabilities at the plays of a suboptimal
+arm); the source does not state this summability over fixed sample sizes, and no constants are
+given here. -/
 theorem summable_integral_binomial_smoothed_overestimate {μ x : unitInterval}
     (hμ : 0 < (μ : ℝ)) (hμx : (μ : ℝ) < x) (hx : (x : ℝ) < 1) :
     Summable fun n : ℕ ↦ ∫ s, (if (n + 1 : ℝ) * x < (s : ℝ) then (1 : ℝ) else 0)
