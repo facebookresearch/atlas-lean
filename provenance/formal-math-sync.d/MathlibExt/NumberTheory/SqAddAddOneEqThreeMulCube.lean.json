@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SqAddAddOneEqThreeMulCube.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d5abe834cef98de3387cfeb993c0d7e36f5ff97f0a07e43dc09f0e8395ee7fd0", "rationale": "Moved from WantedExt/NumberTheory/ConsecutivePowerfulTripletsWanted.lean when its wanted statement sq_add_add_one_eq_three_mul_cube_iff (Lemma 2) was proved: same namespace, name, statement and docstring, with a module docstring, Mathlib imports instead of Batteries.Util.ProofWanted, and the proof. Also: re-recorded to refresh the published hash to the current bytes of the proved module. Also: proof refactor — use integer FLT for exponent three in sq_add_add_one proof (quality pass); no statement or docstring changes."}
+  ]
+}
