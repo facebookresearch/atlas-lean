@@ -34,7 +34,7 @@ Identify the concrete Kraus sum with the native channel API and prove trace pres
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/AmplitudeDamping.lean#L113-L123)
+- [Claimed statement: `AmplitudeDamping.lean`, lines 113–123](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/AmplitudeDamping.lean#L113-L123)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/276.md)
 - [Accompanying manuscript: Classical capacity and entropy inequalities for generalized amplitude damping](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Classical-capacity-and-entropy-inequalities-for-generalized-amplitude-damping-September-24-2026/paper.pdf)
 - [Background: Holevo, The capacity of the quantum channel with general signal states](https://arxiv.org/abs/quant-ph/9611023)
