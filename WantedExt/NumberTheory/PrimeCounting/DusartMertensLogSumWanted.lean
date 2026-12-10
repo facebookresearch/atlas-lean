@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensLogSumDefs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Nat.Prime.Basic
@@ -20,15 +21,6 @@ open scoped BigOperators
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **The constant in Mertens' first theorem.** With $p$ ranging over the primes and $\log$ the
-natural logarithm, this is the real number
-$$M = \lim_{n \to \infty} \Bigl(\sum_{p \le n} \frac{\log p}{p} - \log n\Bigr),$$
-the limit taken over natural numbers $n$. -/
-noncomputable def mertensConstant : ℝ :=
-  Filter.limUnder Filter.atTop (fun n : ℕ =>
-    (∑ p ∈ Finset.filter Nat.Prime (Finset.range (n + 1)),
-      Real.log p / (p : ℝ)) - Real.log n)
 
 /-- **Dusart's explicit Mertens first theorem.** Let $p$ range over the primes, let $\log$ be the
 natural logarithm, and let

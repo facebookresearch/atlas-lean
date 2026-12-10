@@ -38,7 +38,7 @@ open Finset SimpleGraph
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1078, https://www.erdosproblems.com/1078.
-UnsolvedMath record UM-30007155 (`EP-1078`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30007155 (`EP-1078`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The vertex set is `Fin r × Fin n` with no edges inside a part, `r ≥ 2` and `n ≥ 1` (for `n = 0` the
 hypothesis is vacuous and there is no clique). The page records that Bollobás, Erdős and Szemerédi
