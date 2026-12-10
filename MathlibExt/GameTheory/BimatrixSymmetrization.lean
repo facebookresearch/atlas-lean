@@ -40,7 +40,7 @@ normalized blocks. Conversely, a Nash equilibrium `(x, y)` with payoffs `u = x�
 ## References
 
 * R. Savani and B. von Stengel, *Unit vector games*, International Journal of Economic Theory 12
-  (2016); numbering of arXiv:1501.02243v3 (the version read): §2.2, (4)–(6), and §2.3,
+  (2016); numbering of arXiv:1501.02243v3 (the version read): §2.1, (4)–(6), and §2.3,
   Proposition 2. They note that the symmetrization was observed for zero-sum games by D. Gale,
   H. W. Kuhn and A. W. Tucker (1950) (not read).
 -/
@@ -358,7 +358,7 @@ shift are proved here.
 
 Source: R. Savani and B. von Stengel, *Unit vector games*, International Journal of Economic
 Theory 12 (2016), 7–27; numbering of arXiv:1501.02243v3 (the version read),
-<https://arxiv.org/abs/1501.02243>: §2.2, (4)–(6) (p. 5), and §2.3, Proposition 2 (p. 7). -/
+<https://arxiv.org/abs/1501.02243>: §2.1, (4)–(6) (p. 5), and §2.3, Proposition 2 (p. 7). -/
 public theorem symmetrization_isBimatrixNash [Nonempty M] [Nonempty N] (A B : M → N → ℝ) :
     ((∀ i j, 0 < A i j) → (∀ i j, 0 < B i j) →
       (∀ z : StdSimplex ℝ (M ⊕ N),
