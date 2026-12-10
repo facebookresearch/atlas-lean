@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RealizableCombinatorialSequencesNotIsAlmostRealizableSeqCatalanMotzkinSchroder.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f21a817b17c7f8cee7799c64330a0b5b2616cf5fb3f735bdd0b0b5a2e8f5945d", "rationale": "Moved `IsAlmostRealizableSeq` from WantedExt/NumberTheory/RealizableCombinatorialSequencesWanted.lean when `not_isAlmostRealizableSeq_catalan_motzkin_schroder` was proved, preserving their names, definitions and statements. Also: proof refactor — factor Frobenius expansion over ZMod p into a lemma (quality pass); no statement or docstring changes."}
+  ]
+}
