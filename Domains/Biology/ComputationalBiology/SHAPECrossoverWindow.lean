@@ -34,7 +34,7 @@ may have the same profile. The list of competitors omits the two distinguished s
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace Domains.Biology.Bioinformatics.SHAPECrossoverWindow
+namespace Domains.Biology.ComputationalBiology.SHAPECrossoverWindow
 
 open Set Filter MeasureTheory
 open Cslib.Bioinformatics.RNA
@@ -80,8 +80,9 @@ signal discrepancy from `M`. The expression is defined for arbitrary real `C` an
 noncomputable def energy {n : ℕ} (C : ℝ) (M : Fin n → ℝ) (A : Profile n) : ℝ :=
   -(pairedCount A : ℝ) + C * ∑ i, |signal A i - M i|
 
-/-- For any profiles, real `C`, and `p ∈ [0,1]`, the mixed-data energy difference is
-`bp(B) - bp(A) + C d (1 - 2p)`, where `d` counts discordant nucleotides (Lemma 2). -/
+/-- For any profiles, real $C$, and $p \in [0,1]$, the mixed-data energy difference $E(A) - E(B)$ is
+$\mathrm{bp}(B) - \mathrm{bp}(A) + C d (1 - 2p)$, where $\mathrm{bp}$ counts paired nucleotides
+(each endpoint once) and $d$ counts nucleotides whose paired status differs (Lemma 2). -/
 theorem energy_sub {n : ℕ} (A B : Profile n) (C : ℝ) {p : ℝ} (hp : p ∈ Icc 0 1) :
     energy C (mixedData A B p) A - energy C (mixedData A B p) B =
       (pairedCount B : ℝ) - pairedCount A + C * differences A B * (1 - 2 * p) := by
@@ -98,8 +99,9 @@ theorem energy_sub {n : ℕ} (A B : Profile n) (C : ℝ) {p : ℝ} (hp : p ∈ I
   unfold energy
   linear_combination C * h
 
-/-- The algebraic crossover abscissa of Lemma 2, not clipped to `[0,1]`. The formula is
-used for positive `C` and positive `differences A B`. -/
+/-- The algebraic crossover abscissa of Lemma 2, $\frac12 + \frac{1}{2C} - \frac{b}{Cd}$, where $b$
+is the number of sites paired in $A$ but not in $B$ and $d$ the number of sites whose paired status
+differs; it is not clipped to $[0,1]$ and is used for positive $C$ and positive $d$. -/
 noncomputable def crossover {n : ℕ} (C : ℝ) (A B : Profile n) : ℝ :=
   1 / 2 + 1 / (2 * C) - pairedOnly A B / (C * differences A B)
 
@@ -203,9 +205,10 @@ physical ratios at which both normalized probabilities are at least one tenth. -
 noncomputable def window {n : ℕ} (C RT : ℝ) (A B : Profile n) (L : List (Profile n)) : Set ℝ :=
   {p ∈ Icc 0 1 | 1 / 10 ≤ (prediction C RT A B p L).1 ∧ 1 / 10 ≤ (prediction C RT A B p L).2}
 
-/-- For arbitrary real parameters, any profiles and competitor list, membership in the window
-is equivalent to `p ∈ [0,1]` and the extra Boltzmann mass being at most both `9wA-wB`
-and `9wB-wA`, with all weights evaluated on the same mixed data. -/
+/-- For arbitrary real parameters, any profiles and competitor list, $p$ lies in the window if and
+only if $p \in [0,1]$ and the competitors' total Boltzmann weight is at most both $9w_A - w_B$ and
+$9w_B - w_A$, where $w_A, w_B$ are the Boltzmann weights of $A$ and $B$, all evaluated on the same
+mixed data. -/
 theorem mem_window_iff {n : ℕ} (A B : Profile n) (L : List (Profile n)) (C RT p : ℝ) :
     let w := weight C RT (mixedData A B p)
     p ∈ window C RT A B L ↔
@@ -218,8 +221,8 @@ theorem mem_window_iff {n : ℕ} (A B : Profile n) (L : List (Profile n)) (C RT 
   rw [le_div_iff₀ hZ, le_div_iff₀ hZ, le_min_iff]
   constructor <;> rintro ⟨hp, h₁, h₂⟩ <;> refine ⟨hp, ?_, ?_⟩ <;> linarith
 
-/-- The half-width of the odds interval of Lemma 3 at positive `C, RT` and positive
-number of discordant nucleotides. -/
+/-- The half-width $RT\ln 9/(2Cd)$ of the odds interval of Lemma 3, where $d$ is the number of sites
+whose paired status differs; it is used at positive $C$, $RT$ and $d$. -/
 noncomputable def radius {n : ℕ} (C RT : ℝ) (A B : Profile n) : ℝ :=
   RT * Real.log 9 / (2 * C * differences A B)
 
@@ -256,8 +259,9 @@ private theorem odds_band {n : ℕ} (A B : Profile n) {C RT p : ℝ} (hC : 0 < C
   rw [h, h, lower, upper, scale (a-b), scale (b-a)]
   constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> nlinarith only [hg, h₁, h₂]
 
-/-- For `C, RT > 0`, positive discordance and any competitor list, the ten-percent window
-is contained in the interval of radius `RT log 9/(2 C d)` about the algebraic crossover. -/
+/-- For $C, RT > 0$, positive $d$ (the number of sites whose paired status differs) and any
+competitor list, the ten-percent window is contained in the interval of radius $RT\ln 9/(2Cd)$ about
+the algebraic crossover. -/
 theorem window_subset {n : ℕ} (A B : Profile n) (L : List (Profile n)) {C RT : ℝ}
     (hC : 0 < C) (hRT : 0 < RT) (hd : 0 < differences A B) :
     window C RT A B L ⊆ Icc (crossover C A B - radius C RT A B)
@@ -270,8 +274,9 @@ theorem window_subset {n : ℕ} (A B : Profile n) (L : List (Profile n)) {C RT :
   apply (odds_band A B hC hRT hd hi).mp
   constructor <;> linarith
 
-/-- For `C, RT > 0` and positive discordance, with no other states the window is exactly
-the closed odds interval clipped to `[0,1]`, including both probability thresholds. -/
+/-- For $C, RT > 0$ and positive $d$ (the number of sites whose paired status differs), with no
+other states the window is exactly $[\max(0, p^* - r), \min(1, p^* + r)]$, where $p^*$ is the
+algebraic crossover and $r = RT\ln 9/(2Cd)$; both probability thresholds are included. -/
 theorem window_nil {n : ℕ} (A B : Profile n) {C RT : ℝ} (hC : 0 < C) (hRT : 0 < RT)
     (hd : 0 < differences A B) : window C RT A B [] =
       Icc (max 0 (crossover C A B - radius C RT A B))
@@ -286,17 +291,19 @@ theorem window_nil {n : ℕ} (A B : Profile n) {C RT : ℝ} (hC : 0 < C) (hRT : 
     apply (mem_window_iff A B [] C RT p).mpr
     exact ⟨hp, le_min (by simpa using sub_nonneg.mpr h₂) (by simpa using sub_nonneg.mpr h₁)⟩
 
-/-- For `C, RT > 0` and positive discordance, the length in the two-state ensemble is
-the positive part of the clipped upper endpoint minus the clipped lower endpoint;
-`ENNReal.ofReal` assigns length zero if the endpoints are reversed. -/
+/-- For $C, RT > 0$ and positive $d$ (the number of sites whose paired status differs), the length
+of the window in the two-state ensemble is the positive part of
+$\min(1, p^* + r) - \max(0, p^* - r)$, where $p^*$ is the algebraic crossover and
+$r = RT\ln 9/(2Cd)$; it is zero when the endpoints are reversed. -/
 theorem window_length_nil {n : ℕ} (A B : Profile n) {C RT : ℝ} (hC : 0 < C) (hRT : 0 < RT)
     (hd : 0 < differences A B) : volume (window C RT A B []) =
       ENNReal.ofReal (min 1 (crossover C A B + radius C RT A B) -
         max 0 (crossover C A B - radius C RT A B)) := by
   rw [window_nil A B hC hRT hd, Real.volume_Icc]
 
-/-- For `C, RT > 0`, positive discordance and any competitors, the Lebesgue length of
-the crossover window is at most `RT log 9/(C d)` (Greenwood–Heitsch, Lemma 3). -/
+/-- For $C, RT > 0$, positive $d$ (the number of sites whose paired status differs) and any
+competitors, the Lebesgue length of the crossover window is at most $RT\ln 9/(Cd)$
+(Greenwood–Heitsch, Lemma 3). -/
 theorem window_length_le {n : ℕ} (A B : Profile n) (L : List (Profile n)) {C RT : ℝ}
     (hC : 0 < C) (hRT : 0 < RT) (hd : 0 < differences A B) :
     volume (window C RT A B L) ≤ ENNReal.ofReal (RT * Real.log 9 / (C * differences A B)) := by
@@ -474,4 +481,4 @@ theorem asymptotic_nonreconstructibility {q C RT : ℝ} (hq₀ : 0 < q) (hq₁ :
       split <;> norm_num
   simpa [failureProbability, f] using (tendsto_const_nhds (x := (1 : ℝ))).sub hzero
 
-end Domains.Biology.Bioinformatics.SHAPECrossoverWindow
+end Domains.Biology.ComputationalBiology.SHAPECrossoverWindow
