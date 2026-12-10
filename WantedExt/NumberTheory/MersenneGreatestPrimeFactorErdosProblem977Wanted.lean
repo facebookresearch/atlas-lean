@@ -26,7 +26,7 @@ namespace MathlibExt.NumberTheory.MersenneGreatestPrimeFactorErdosProblem977Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #977, https://www.erdosproblems.com/977 (status
-PROVED). UnsolvedMath record UM-30007106 (`EP-977`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007106 (`EP-977`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `P(m)` is Mathlib's `Nat.maxPrimeFac m`, the greatest prime factor for `m ≥ 2`. The question about
 `P(n! + 1)` mentioned on the page is a different, open problem and is not stated. Compared with the

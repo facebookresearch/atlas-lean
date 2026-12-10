@@ -28,7 +28,8 @@ namespace MathlibExt.Algebra.IndecomposableProjectiveGroupRingKourovka8Problem34
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.34 (P. A.
-Linnell). UnsolvedMath record UM-00700486 (`KOU-8.34`), dataset ulamai/UnsolvedMath v1.8.0.
+Linnell). UnsolvedMath record UM-00700486 (`KOU-8.34`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `ℤG` is `MonoidAlgebra ℤ G` and modules are left modules in `Type`. Indecomposable is
 `IsIndecomposable` of the Kourovka 4.55 entry, reused here: nonzero and not the internal direct sum
