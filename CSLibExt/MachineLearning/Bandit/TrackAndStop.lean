@@ -17,6 +17,25 @@ import Mathlib.Tactic
 
 /-!
 # The Bernoulli Chernoff stopping rule for best-arm identification
+
+On a bandit with $k \ge 2$ Bernoulli arms, run with any policy, Chernoff's stopping rule stops at
+the first positive time $t$ at which one arm's signed generalized likelihood ratio against every
+other arm exceeds $\log(2t(k-1)/\delta)$, and recommends that arm.
+
+## Main statements
+
+* `Cslib.MachineLearning.Bandit.TrackAndStop.chernoffTime`, `chernoffRecommendation`: the rule.
+* `Cslib.MachineLearning.Bandit.TrackAndStop.chernoffRecommendation_error_le`: the probability of
+  stopping with a suboptimal arm is at most $\delta$.
+* `Cslib.MachineLearning.Bandit.TrackAndStop.chernoffTime_eq_top_of_neverPulled`: a trajectory that
+  never pulls some arm never stops.
+
+## References
+
+* A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th Annual
+  Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49 (2016),
+  pp. 998–1027, <https://proceedings.mlr.press/v49/garivier16a.pdf>, §3.2 (PDF pp. 8–9 of 30), §4,
+  Theorem 10 (PDF p. 10 of 30), Appendix C.1 (PDF pp. 25–26 of 30).
 -/
 
 @[expose] public section
@@ -33,17 +52,24 @@ $t\ge1$ observed rounds, the threshold is $\log(2(k-1)t/\delta)$ in nats. The fo
 truncated natural subtraction in $k-1$ and total real division and logarithm outside this domain.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §4, Theorem 10. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §4,
+Theorem 10 (PDF p. 10 of 30) (the threshold $\beta(t, \delta) = \log(2t(K - 1)/\delta)$ for
+$\delta \in (0, 1)$); the source does not state values outside this domain. -/
 noncomputable def bernoulliThreshold (k t : ℕ) (δ : ℝ) : ℝ :=
   Real.log (2 * ((k - 1 : ℕ) : ℝ) * t / δ)
 
-/-- **Chernoff decision from Bernoulli counts.** Given success and failure counts for each arm,
-select an arm whose signed pairwise log-likelihood ratio exceeds $\beta$ against every other
-arm, or return no arm when none qualifies. If several qualify at a nonpositive threshold,
-any qualifying arm is allowed.
+/-- **Chernoff decision from Bernoulli counts.** Given a real $\beta$ and success and failure
+counts $s_i, f_i$ for each arm $i$, return an arm $a$ such that the pair statistic
+(`pairStatistic`) of the counts of $a$ against those of $b$ exceeds $\beta$ strictly for every
+arm $b \ne a$, or no arm when there is none. If several arms qualify, one of them, fixed by
+classical choice (`Classical.choose`), is returned.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2, (7)–(8). -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the statistics $Z_{a,b}(t)$, the closed form (7) and the stopping rule (8));
+the source does not state a choice among several qualifying arms. -/
 noncomputable def chooseCounts (β : ℝ) (s f : Fin k → ℕ) : Option (Fin k) := by
   classical
   exact if h : ∃ a, ∀ b, b ≠ a → β < pairStatistic (s a) (f a) (s b) (f b)
@@ -61,14 +87,16 @@ private theorem chooseCounts_spec {β : ℝ} {s f : Fin k → ℕ} {a : Fin k}
   · contradiction
 
 /-- **Arm clearing the pairwise Chernoff threshold.** After a history of $t$ rounds, return an
-arm $a$ whose signed pairwise Bernoulli log-likelihood ratio against each $b\ne a$ is strictly
-above $\log(2(k-1)t/\delta)$, or no arm if there is none. Counts treat a reward of one as a
-success and any other reward as a failure. The empirical likelihood-ratio statistic is zero
-if either arm is unobserved. When the threshold is positive, any arm returned is the unique
-empirical maximizer (ties between lower-ranked arms do not matter).
+arm $a$ whose signed pairwise Bernoulli log-likelihood ratio (`pairStatistic` of the success and
+failure counts) against each $b\ne a$ is strictly above $\log(2(k-1)t/\delta)$, or no arm if
+there is none, as in `chooseCounts`. Counts treat a reward of one as a success and any other
+reward as a failure. The pair statistic is zero if either arm is unobserved.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2, (7)–(8), and Theorem 10. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the closed form (7) and the stopping rule (8)) and §4, Theorem 10 (PDF p. 10 of
+30) (the threshold). -/
 noncomputable def chernoffCandidate (δ : ℝ) {t : ℕ} (h : History k t) : Option (Fin k) :=
   chooseCounts (bernoulliThreshold k t δ) (fun i => successCount i h) (fun i => failCount i h)
 
@@ -83,43 +111,54 @@ private theorem measurable_candidate_event (δ : ℝ) (t : ℕ) (g : Option (Fin
   change Measurable (F ∘ counts)
   exact hF.comp hm
 
-/-- **Chernoff stopping time for Bernoulli arms.** Starting with the first positive time, stop
-at the first history at which one arm's signed statistic against every other arm exceeds
-$\log(2(k-1)t/\delta)$. The time is infinite if no such round occurs.
+/-- **Chernoff stopping time for Bernoulli arms.** On an infinite trajectory, the first time
+$t \ge 1$ at which the Chernoff candidate (`chernoffCandidate`) of the first $t$ rounds is an arm,
+that is, at which one arm's signed statistic against every other arm exceeds
+$\log(2(k-1)t/\delta)$. The time is infinite ($\top$) if no such round occurs.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2, (8), and Theorem 10. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the stopping time $\tau_\delta$ of the stopping rule (8)) and §4, Theorem 10
+(PDF p. 10 of 30) (the threshold). -/
 noncomputable def chernoffTime (k : ℕ) (δ : ℝ) : Trajectory k → WithTop ℕ :=
   hittingAfter (fun t ω => (chernoffCandidate δ (Trajectory.prefix t ω)).isSome) {true} 1
 
-/-- **Observability of the Bernoulli Chernoff stopping rule.** The event that the Chernoff rule
-has stopped by round $t$ depends measurably on the first $t$ observed arm–reward pairs.
+/-- **Observability of the Bernoulli Chernoff stopping rule.** For every real $\delta$, the Chernoff
+stopping time is a stopping time for the observation filtration: for every $t$, the event that the
+rule has stopped by round $t$ depends measurably on the first $t$ observed arm–reward pairs.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2, (8) (the stopping rule). -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the stopping rule (8)); the source does not state this measurability. -/
 theorem isStoppingTime_chernoffTime (δ : ℝ) : IsStoppingTime (observationFiltration k)
     (chernoffTime k δ) := by
   apply Adapted.isStoppingTime_hittingAfter _ (measurableSet_singleton true)
   intro t
   exact (measurable_candidate_event δ t Option.isSome).comp (comap_measurable (Trajectory.prefix t))
 
-/-- **Recommendation of the Bernoulli Chernoff stopping rule.** If the rule stops, its result
-is an arm whose signed pairwise log-likelihood ratio exceeds the threshold against every
-competitor at the first crossing time; a path that never stops returns no arm.
+/-- **Recommendation of the Bernoulli Chernoff stopping rule.** On a trajectory whose Chernoff
+stopping time (`chernoffTime`) is a finite $t$, the Chernoff candidate (`chernoffCandidate`) of
+the first $t$ rounds; on a trajectory that never stops, no arm.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2, (8) and the decision
-following it. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF pp. 8–9 of 30) (the stopping rule (8) and the final decision $\hat a_{\tau_\delta}$). -/
 noncomputable def chernoffRecommendation (δ : ℝ) (ω : Trajectory k) : Option (Fin k) :=
   if h : chernoffTime k δ ω = ⊤ then none else
     chernoffCandidate δ (Trajectory.prefix ((chernoffTime k δ ω).untop h) ω)
 
 
-/-- **A finite Chernoff stop returns an arm.** With any real threshold parameter, the Bernoulli
-Chernoff rule returns no arm on a trajectory if and only if its stopping time is infinite.
+/-- **A finite Chernoff stop returns an arm.** For every real $\delta$ and every trajectory, the
+Bernoulli Chernoff rule returns no arm if and only if its stopping time is infinite.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2, the decision after (8). -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 9 of 30) (the final decision at $\tau_\delta$); the source does not state this
+equivalence. -/
 theorem chernoffRecommendation_eq_none_iff (δ : ℝ) (ω : Trajectory k) :
     chernoffRecommendation δ ω = none ↔ chernoffTime k δ ω = ⊤ := by
   classical
@@ -138,12 +177,15 @@ theorem chernoffRecommendation_eq_none_iff (δ : ℝ) (ω : Trajectory k) :
     intro hn
     simp [hn] at hh
 
-/-- **Measurable recommendation of the Bernoulli Chernoff test.** For any arm $a$, the event
-that the test stops and returns $a$ is measurable on the space of bandit trajectories.
+/-- **Measurable recommendation of the Bernoulli Chernoff test.** For every real $\delta$ and any
+arm $a$, the event that the test stops and returns $a$ is measurable on the space of bandit
+trajectories.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2, (8) (the stopping rule);
-the source does not state this measurability result separately. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF pp. 8–9 of 30) (the stopping rule (8) and the final decision); the source does not state this
+measurability. -/
 theorem measurableSet_chernoffRecommendation (δ : ℝ) (a : Fin k) :
     MeasurableSet {ω : Trajectory k | chernoffRecommendation δ ω = some a} := by
   classical
@@ -271,8 +313,10 @@ $0<\delta<1$, if a trajectory never samples a particular arm, its Chernoff stopp
 infinite.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2, (7)–(8); the source
-does not state this pathwise nontermination case separately. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §3.2
+(PDF p. 8 of 30) (the closed form (7) and the stopping rule (8)); the source does not state this
+case. -/
 theorem chernoffTime_eq_top_of_neverPulled {k : ℕ} (hk : 2 ≤ k) {δ : ℝ}
     (hδ : δ ∈ Set.Ioo 0 1) (b : Fin k) (ω : Trajectory k)
     (hnever : ∀ t, pullCount b (Trajectory.prefix t ω) = 0) : chernoffTime k δ ω = ⊤ := by
@@ -300,18 +344,21 @@ theorem chernoffTime_eq_top_of_neverPulled {k : ℕ} (hk : 2 ≤ k) {δ : ℝ}
       exact (Nat.ne_of_gt hb) hz
 
 
-/-- **Error probability of the Bernoulli Chernoff stopping rule.** Consider $k\ge2$ Bernoulli
-arms with success probabilities $0<p_i<1$ and a unique largest mean at arm $a^*$.
-Use any policy that draws its next arm from a probability kernel on the observed past.
-For $0<\delta<1$, stop the first time one arm's signed pairwise log-likelihood ratios
-against every competitor strictly exceed $\log(2t(k-1)/\delta)$ and return that arm.
-The probability that the procedure stops and returns an arm other than $a^*$ is at most
-$\delta$. No stopping or sampling-proportion convergence assumption is imposed.
+/-- **Error probability of the Bernoulli Chernoff stopping rule.** Consider $k\ge2$ arms whose
+reward laws give mass $p_i$ to $1$ and $1-p_i$ to $0$, with $0<p_i<1$, and an arm $a^*$ with
+$p_i<p_{a^*}$ for every $i\ne a^*$. Use any policy that draws its next arm from a probability
+kernel on the observed past. For $0<\delta<1$, stop the first time $t\ge1$ one arm's signed
+pairwise log-likelihood ratios against every competitor strictly exceed $\log(2t(k-1)/\delta)$
+and return that arm (`chernoffRecommendation`). Under the law of the infinite trajectory, the
+probability that the procedure stops at a finite time and returns an arm other than $a^*$ is at
+most $\delta$. No stopping or sampling-proportion convergence assumption is imposed.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §4, Theorem 10, with the
-Chernoff rule from §3.2, (7)–(8); the almost-sure stopping assertion in Proposition 13
-requires an additional hypothesis on the sampling strategy. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §4,
+Theorem 10 (PDF p. 10 of 30), with the Chernoff rule (7)–(8) of §3.2 (PDF p. 8 of 30) and the
+proof in Appendix C.1 (PDF pp. 25–26 of 30); the almost-sure stopping in Proposition 13 (PDF p. 11
+of 30) assumes that the sampling proportions converge almost surely to the optimal proportions. -/
 theorem chernoffRecommendation_error_le {k : ℕ} (hk : 2 ≤ k)
     (ν : StochasticBandit k) (π : Policy k)
     {p : Fin k → unitInterval} (hν : ∀ i, ν.law i = bernoulliMeasure (1 : ℝ) 0 (p i))

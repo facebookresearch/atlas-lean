@@ -25,8 +25,18 @@ $u^s (1 - u)^f$ against the arcsine density $1 / (\pi \sqrt{u (1 - u)})$ on $[0,
 
 ## References
 
-* A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, JMLR:
-  Workshop and Conference Proceedings vol 49 (2016), Section 4, Lemma 11.
+* R. E. Krichevsky and V. K. Trofimov, *The Performance of Universal Encoding*,
+  [publisher record](https://ieeexplore.ieee.org/document/1056331),
+  IEEE Trans. Inform. Theory 27, 199–207 (1981). Willems, Shtarkov and Tjalkens attribute the
+  binary sequence estimator to this paper in §V (p. 656, reference [5]).
+* F. M. J. Willems, Y. M. Shtarkov and T. J. Tjalkens, *The Context-Tree Weighting Method:
+  Basic Properties*, IEEE Trans. Inform. Theory 41(3), 653–664 (1995), DOI 10.1109/18.382012,
+  [authors’ university copy](https://pure.tue.nl/ws/files/1383848/Metis122608.pdf), §V,
+  Definition 4, (8), and Lemma 1, p. 656.
+* A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th Annual
+  Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49 (2016),
+  pp. 998–1027, <https://proceedings.mlr.press/v49/garivier16a.pdf>, §4, Lemma 11 (PDF p. 10 of
+  30) and Appendix C.1 (PDF p. 26 of 30).
 -/
 
 @[expose] public section
@@ -75,10 +85,17 @@ private lemma kt_integrand_eq (s f : ℕ) {u : ℝ} (hu : u ∈ Set.Icc (0 : ℝ
 $\mathrm{kt}(s, f) = \int_0^1 u^s (1 - u)^f / (\pi \sqrt{u (1 - u)}) \, du$, where
 $\mathrm{kt}(s, f) = \prod_{i < s} (i + \tfrac12) \cdot \prod_{j < f} (j + \tfrac12) / (s + f)!$.
 
+Source: F. M. J. Willems, Y. M. Shtarkov and T. J. Tjalkens, *The Context-Tree Weighting
+Method: Basic Properties*, IEEE Trans. Inform. Theory 41(3), 653–664 (1995), DOI 10.1109/18.382012,
+[authors’ university copy](https://pure.tue.nl/ws/files/1383848/Metis122608.pdf), §V, p. 656,
+Definition 4, (8), for the half-Dirichlet mixture, and Lemma 1(1), (9), for the sequential
+probabilities. Here the equal mass is written as a product with the one-count first.
+
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-JMLR: Workshop and Conference Proceedings vol 49 (2016), Section 4, Lemma 11 (defines the
-Krichevsky–Trofimov probability of a binary sequence by this integral of its Bernoulli
-likelihood); the source does not state the product form. -/
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027 (2016),
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §4, Lemma 11
+(PDF p. 10 of 30) and Appendix C.1 (PDF p. 26 of 30), for the Bernoulli mixture with the
+arcsine density in the bandit likelihood argument. -/
 theorem ktMass_eq_integral (s f : ℕ) :
     ktMass s f
       = ∫ u in (0 : ℝ)..1, u ^ s * (1 - u) ^ f / (Real.pi * Real.sqrt (u * (1 - u))) := by

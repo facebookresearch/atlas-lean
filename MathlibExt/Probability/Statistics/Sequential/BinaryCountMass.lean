@@ -12,6 +12,24 @@ import Mathlib.Tactic
 
 /-!
 # Sequential masses on binary strings determined by their counts
+
+A sequential count mass assigns to each pair $(s, f)$ of counts the mass of one binary sequence
+with $s$ ones and $f$ zeros, consistently in the length of the sequence. Dividing it by the
+Bernoulli likelihood $x^s (1 - x)^f$ gives a likelihood ratio whose one-step average under the
+Bernoulli law of mean $x$ is unchanged.
+
+## Main statements
+
+* `MathlibExt.Probability.Statistics.IsSequentialCountMass`: the three defining conditions.
+* `MathlibExt.Probability.Statistics.countMassRatio_step`: the one-step identity of the ratio.
+* `MathlibExt.Probability.Statistics.countMassRatio_le`: a bound on the ratio after $n$ steps.
+
+## References
+
+* A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th Annual
+  Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49 (2016),
+  pp. 998–1027, <https://proceedings.mlr.press/v49/garivier16a.pdf>, §4, Lemma 11 (PDF pp. 10–11
+  of 30) and Appendix C.1 (PDF pp. 25–26 of 30).
 -/
 
 @[expose] public section
@@ -23,15 +41,29 @@ $q(0, 0) = 1$, and $q(s, f) > 0$ and $q(s + 1, f) + q(s, f + 1) = q(s, f)$ for a
 $s, f \in \mathbb N$.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §4, proof of Theorem 10 and Lemma 11
-(the Krichevsky–Trofimov law); this general count-mass condition is not stated there. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §4,
+Lemma 11 (PDF pp. 10–11 of 30) (the Krichevsky–Trofimov distribution, a probability law on
+$\{0, 1\}^n$, used in the proof sketch of Theorem 10, PDF pp. 10–11 of 30); the source does not
+state this condition for a general function of the counts. -/
 structure IsSequentialCountMass (q : ℕ → ℕ → ℝ) : Prop where
+  /-- The empty count pair has mass $1$: $q(0, 0) = 1$. -/
   zero_zero : q 0 0 = 1
+  /-- Every count pair has positive mass: $q(s, f) > 0$. -/
   pos : ∀ s f, 0 < q s f
+  /-- The masses of the two extensions add up: $q(s + 1, f) + q(s, f + 1) = q(s, f)$. -/
   succ_add : ∀ s f, q (s + 1) f + q s (f + 1) = q s f
 
 variable {q : ℕ → ℕ → ℝ}
 
+/-- **A sequential count mass is at most one.** If $q$ is a sequential count mass, then
+$q(s, f) \le 1$ for all $s, f \in \mathbb N$.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §4,
+Lemma 11 (PDF pp. 10–11 of 30) (the Krichevsky–Trofimov distribution is a probability law on
+$\{0, 1\}^n$); the source does not state this bound for a general count mass. -/
 theorem IsSequentialCountMass.le_one (hq : IsSequentialCountMass q) (s f : ℕ) : q s f ≤ 1 := by
   have hS : ∀ s f, q (s + 1) f ≤ q s f := fun s f => by
     have := hq.succ_add s f
@@ -59,11 +91,23 @@ interpreted as zero. When $0\le x\le1$, the denominator is the Bernoulli likelih
 individual binary sequence, not the probability of the unordered count pair.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix C.1, proof of Theorem 10
-(the two-arm mixture likelihood); this definition allows an arbitrary count function. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF p. 26 of 30) (compares, in the proof of Theorem 10, the Krichevsky–Trofimov probabilities
+of two arms' observations with their Bernoulli likelihoods); the source does not state this ratio
+for an arbitrary function of the counts. -/
 noncomputable def countMassRatio (q : ℕ → ℕ → ℝ) (x : ℝ) (s f : ℕ) : ℝ :=
   q s f / (x ^ s * (1 - x) ^ f)
 
+/-- **The count-mass ratio is nonnegative.** If $q$ is a sequential count mass and
+$0 \le x \le 1$, then $q(s, f) / (x^s (1 - x)^f) \ge 0$ for all $s, f \in \mathbb N$, with
+division by zero read as zero.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (ratios of likelihoods of the observations); the source does not state
+this inequality. -/
 theorem countMassRatio_nonneg (hq : IsSequentialCountMass q) {x : ℝ} (hx : x ∈ Set.Icc 0 1)
     (s f : ℕ) : 0 ≤ countMassRatio q x s f :=
   div_nonneg (hq.pos s f).le
@@ -74,9 +118,10 @@ $s, f \in \mathbb N$, with $r(s, f) = q(s, f) / (x^s (1 - x)^f)$:
 $x\,r(s + 1, f) + (1 - x)\,r(s, f + 1) = r(s, f)$.
 
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf),
-Appendix C.1 (the integrated likelihood);
-the source does not state this identity for a general count mass. -/
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (the partially integrated likelihood, a probability distribution); the
+source does not state this identity for a general count mass. -/
 theorem countMassRatio_step (hq : IsSequentialCountMass q) {x : ℝ} (hx : x ∈ Set.Ioo 0 1)
     (s f : ℕ) :
     x * countMassRatio q x (s + 1) f + (1 - x) * countMassRatio q x s (f + 1) =
@@ -93,6 +138,15 @@ theorem countMassRatio_step (hq : IsSequentialCountMass q) {x : ℝ} (hx : x ∈
     field_simp
   rw [countMassRatio, countMassRatio, countMassRatio, h1, h2, ← add_div, hq.succ_add]
 
+/-- **Bound on the count-mass ratio.** If $q$ is a sequential count mass, $0 < x < 1$ and
+$s, f, n \in \mathbb N$ satisfy $s \le n$ and $f \le n$, then
+$q(s, f) / (x^s (1 - x)^f) \le x^{-n} (1 - x)^{-n}$.
+
+Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
+29th Annual Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research
+49 (2016), pp. 998–1027, [PMLR PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), Appendix
+C.1 (PDF pp. 25–26 of 30) (ratios of likelihoods of the observations); the source does not state
+this bound. -/
 theorem countMassRatio_le (hq : IsSequentialCountMass q) {x : ℝ} (hx : x ∈ Set.Ioo 0 1)
     {s f n : ℕ} (hs : s ≤ n) (hf : f ≤ n) :
     countMassRatio q x s f ≤ x⁻¹ ^ n * (1 - x)⁻¹ ^ n := by

@@ -29,8 +29,18 @@ and its uniform comparison with the Bernoulli likelihoods.
 
 ## References
 
-* A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, JMLR:
-  Workshop and Conference Proceedings vol 49 (2016), Section 4, Lemma 11.
+* R. E. Krichevsky and V. K. Trofimov, *The Performance of Universal Encoding*,
+  [publisher record](https://ieeexplore.ieee.org/document/1056331),
+  IEEE Trans. Inform. Theory 27, 199–207 (1981). Willems, Shtarkov and Tjalkens attribute the
+  binary sequence estimator to this paper in §V (p. 656, reference [5]).
+* F. M. J. Willems, Y. M. Shtarkov and T. J. Tjalkens, *The Context-Tree Weighting Method:
+  Basic Properties*, IEEE Trans. Inform. Theory 41(3), 653–664 (1995), DOI 10.1109/18.382012,
+  [authors’ university copy](https://pure.tue.nl/ws/files/1383848/Metis122608.pdf), §V,
+  Definition 4, (8), and Lemma 1, p. 656.
+* A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*, 29th Annual
+  Conference on Learning Theory (COLT 2016), Proceedings of Machine Learning Research 49 (2016),
+  pp. 998–1027, <https://proceedings.mlr.press/v49/garivier16a.pdf>, §4, Lemma 11 (PDF pp. 10–11
+  of 30).
 -/
 
 @[expose] public section
@@ -41,11 +51,12 @@ namespace MathlibExt.Probability.Statistics
 $\mathrm{kt}(s, f) = \prod_{i < s} (i + \tfrac12) \cdot \prod_{j < f} (j + \tfrac12) / (s + f)!$,
 with empty products equal to $1$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-JMLR: Workshop and Conference Proceedings vol 49 (2016), Section 4, Lemma 11 (defines the
-Krichevsky–Trofimov distribution on $\{0, 1\}^n$ as the mixture of the Bernoulli likelihoods
-$p_u$ against the density $1 / (\pi \sqrt{u (1 - u)})$ on $[0, 1]$); the source does not state
-this product form. -/
+Source: F. M. J. Willems, Y. M. Shtarkov and T. J. Tjalkens, *The Context-Tree Weighting
+Method: Basic Properties*, IEEE Trans. Inform. Theory 41(3), 653–664 (1995), DOI 10.1109/18.382012,
+[authors’ university copy](https://pure.tue.nl/ws/files/1383848/Metis122608.pdf), §V, p. 656,
+Definition 4, (8), and Lemma 1(1), (9). The authors attribute the estimator to Krichevsky and
+Trofimov (1981). The product here is the mass of one particular sequence, with $s$ ones and
+$f$ zeros; the source writes the zero count first. -/
 noncomputable def ktMass (s f : ℕ) : ℝ :=
   (∏ i ∈ Finset.range s, ((i : ℝ) + 1 / 2)) * (∏ j ∈ Finset.range f, ((j : ℝ) + 1 / 2)) /
     ((s + f).factorial : ℝ)
@@ -54,20 +65,24 @@ private lemma kt_halfProd_pos (k : ℕ) : 0 < ∏ i ∈ Finset.range k, ((i : �
   Finset.prod_pos fun _ _ => by positivity
 
 /-- **Mass of the empty binary sequence.** The Krichevsky–Trofimov mass is one when both the
-success count and the failure count are zero.
+success count and the failure count are zero: $\mathrm{kt}(0, 0) = 1$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §4, Lemma 11 (the binary
-sequence distribution); the empty-sequence normalization is not stated separately. -/
+Source: F. M. J. Willems, Y. M. Shtarkov and T. J. Tjalkens, *The Context-Tree Weighting
+Method: Basic Properties*, IEEE Trans. Inform. Theory 41(3), 653–664 (1995), DOI 10.1109/18.382012,
+[authors’ university copy](https://pure.tue.nl/ws/files/1383848/Metis122608.pdf), §V, p. 656,
+Lemma 1(1), which gives $P_e(0,0)=1$ as the initial value of the sequential estimator. -/
 theorem ktMass_zero_zero : ktMass 0 0 = 1 := by
   simp [ktMass]
 
-/-- **Positive mass of each binary sequence.** For any counts $s,f\ge0$, the
-Krichevsky–Trofimov mass of an individual sequence with $s$ successes and $f$ failures is positive.
+/-- **Positive mass of each binary sequence.** For all natural numbers $s$ and $f$, the
+Krichevsky–Trofimov mass of an individual sequence with $s$ successes and $f$ failures is positive:
+$\mathrm{kt}(s, f) > 0$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §4, Lemma 11 (the binary
-sequence distribution); this positivity assertion is not stated separately. -/
+Source: F. M. J. Willems, Y. M. Shtarkov and T. J. Tjalkens, *The Context-Tree Weighting
+Method: Basic Properties*, IEEE Trans. Inform. Theory 41(3), 653–664 (1995), DOI 10.1109/18.382012,
+[authors’ university copy](https://pure.tue.nl/ws/files/1383848/Metis122608.pdf), §V, p. 656,
+Definition 4, (8), and Lemma 1(1)–(2). The lower bound in part 2 is for nonempty sequences;
+part 1 supplies the empty-sequence case. -/
 theorem ktMass_pos (s f : ℕ) : 0 < ktMass s f :=
   div_pos (mul_pos (kt_halfProd_pos s) (kt_halfProd_pos f))
     (Nat.cast_pos.2 (Nat.factorial_pos _))
@@ -75,9 +90,11 @@ theorem ktMass_pos (s f : ℕ) : 0 < ktMass s f :=
 /-- **Consistency of the Krichevsky–Trofimov mass.** For all natural numbers $s$ and $f$,
 $\mathrm{kt}(s + 1, f) + \mathrm{kt}(s, f + 1) = \mathrm{kt}(s, f)$.
 
-Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-[COLT 2016](https://proceedings.mlr.press/v49/garivier16a.pdf), §4, Lemma 11 (the binary
-sequence distribution); the source does not state the consistency identity in count notation. -/
+Source: F. M. J. Willems, Y. M. Shtarkov and T. J. Tjalkens, *The Context-Tree Weighting
+Method: Basic Properties*, IEEE Trans. Inform. Theory 41(3), 653–664 (1995), DOI 10.1109/18.382012,
+[authors’ university copy](https://pure.tue.nl/ws/files/1383848/Metis122608.pdf), §V, p. 656,
+Lemma 1(1), (9). This is the sum of the two one-symbol extension probabilities in the source's
+sequential update, with one-count and zero-count arguments in that order. -/
 theorem ktMass_succ_add (s f : ℕ) : ktMass (s + 1) f + ktMass s (f + 1) = ktMass s f := by
   have hs := kt_halfProd_pos s
   have hf := kt_halfProd_pos f
@@ -298,12 +315,17 @@ $p^s (1 - p)^f \le 2 \sqrt{n} \, \mathrm{kt}(s, f)$, where
 $\mathrm{kt}(s, f) = \prod_{i < s} (i + \tfrac12) \cdot \prod_{j < f} (j + \tfrac12) / n!$ and
 $0^0 = 1$.
 
+Source: F. M. J. Willems, Y. M. Shtarkov and T. J. Tjalkens, *The Context-Tree Weighting
+Method: Basic Properties*, IEEE Trans. Inform. Theory 41(3), 653–664 (1995), DOI 10.1109/18.382012,
+[authors’ university copy](https://pure.tue.nl/ws/files/1383848/Metis122608.pdf), §V, p. 656,
+Lemma 1(2), the lower bound on the KT probability for a sequence of positive length.
+
 Source: A. Garivier and E. Kaufmann, *Optimal Best Arm Identification with Fixed Confidence*,
-JMLR: Workshop and Conference Proceedings vol 49 (2016), Section 4, Lemma 11, credited there to
-Willems et al. (1995) (states that the likelihood of every $x \in \{0, 1\}^n$ under every
-Bernoulli mean $u \in [0, 1]$ is at most $2 \sqrt{n}$ times the Krichevsky–Trofimov probability
-of $x$, the mixture of the Bernoulli likelihoods against the density $1 / (\pi \sqrt{u (1 - u)})$);
-the source does not state the product form of that probability. -/
+29th Annual Conference on Learning Theory (COLT 2016), PMLR 49:998–1027 (2016),
+[publisher PDF](https://proceedings.mlr.press/v49/garivier16a.pdf), §4, Lemma 11
+(PDF pp. 10–11 of 30, inequality on p. 11). They state the likelihood-ratio bound uniformly
+in the Bernoulli mean and the binary sequence, attributing it to Willems, Shtarkov and
+Tjalkens. Here $n=s+f\ge 1$ as in the latter authors' Lemma 1(2). -/
 theorem bernoulliLikelihood_le_ktMass {p : ℝ} (hp : p ∈ Set.Icc 0 1) (s f : ℕ) (hn : 0 < s + f) :
     p ^ s * (1 - p) ^ f ≤ 2 * Real.sqrt (s + f : ℕ) * ktMass s f := by
   have hA := kt_halfProd_pos (s + f)
