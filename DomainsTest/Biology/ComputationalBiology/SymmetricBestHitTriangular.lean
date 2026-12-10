@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.SymmetricBestHitTriangular
+public import Domains.Biology.ComputationalBiology.SymmetricBestHitTriangular
 import Mathlib.Data.Fin.VecNotation
 
 /-! # COGs in a five-gene bowtie and extremal symmetric best-hit graphs -/
@@ -19,9 +19,9 @@ set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
 open SimpleGraph Domains.Biology.ComputationalBiology.SymmetricBestHits
-open Domains.Biology.Bioinformatics.SymmetricBestHitTriangular
+open Domains.Biology.ComputationalBiology.SymmetricBestHitTriangular
 
-namespace DomainsTest.Biology.Bioinformatics.SymmetricBestHitTriangular
+namespace DomainsTest.Biology.ComputationalBiology.SymmetricBestHitTriangular
 
 private def genome : Fin 5 → Fin 3 := ![0, 1, 2, 1, 0]
 
@@ -123,4 +123,4 @@ example : (∑ C ∈ cogs tripartite, C.edgeSet.ncard) ≤ 12 := by
     (p := 2) (by decide)
   exact h.2.2.1.trans h.2.2.2.1
 
-end DomainsTest.Biology.Bioinformatics.SymmetricBestHitTriangular
+end DomainsTest.Biology.ComputationalBiology.SymmetricBestHitTriangular
