@@ -1,0 +1,1 @@
+{"index": "Geometry/ringed-spaces/ringed-spaces", "existed_at": "6cbb5cee9160586b76304b2c5d0d7b64793c0f86", "kind": "topic", "title": "Ringed spaces", "modules": ["Mathlib.Geometry.RingedSpace.Basic", "Mathlib.Geometry.RingedSpace.OpenImmersion", "Mathlib.Geometry.RingedSpace.SheafedSpace", "Mathlib.Geometry.RingedSpace.Stalks"], "to": "Geometry/ringed-spaces"}
