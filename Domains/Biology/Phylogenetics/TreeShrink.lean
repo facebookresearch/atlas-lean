@@ -19,11 +19,12 @@ import Mathlib.Algebra.BigOperators.Intervals
 TreeShrink (Mai and Mirarab) flags outlier long branches of a phylogenetic tree by the leaves whose
 removal shrinks its diameter the most. For a finite set $A$ of leaves of a tree, with the leaf
 distances $\delta$ (`IsTreeMetric`), the diameter $\mathrm{diam}(A)$ is the largest distance
-between two leaves of $A$, a diameter pair is a pair of distinct leaves at that distance, and the
-diameter set $D(A)$ is the set of the leaves in a diameter pair. Removing a leaf of $D(A)$ is a
-reasonable removal, and the reasonable $i$-removing space $S_i(A)$ (`removingSpace`) is the set of
-the sets of $i$ leaves that some chain of reasonable removals removes. The $k$-shrink problem asks
-for an optimal $k$-removing set: $k$ leaves whose removal leaves the least diameter.
+between two leaves of $A$ ($0$ for fewer than two leaves), a diameter pair is a pair of two
+distinct leaves at that distance, and the diameter set $D(A)$ is the set of the leaves in a
+diameter pair. Removing a leaf of $D(A)$ is a reasonable removal, and the reasonable $i$-removing
+space $S_i(A)$ (`removingSpace`) is the set of the sets of $i$ leaves that some chain of reasonable
+removals removes. The $k$-shrink problem asks for an optimal $k$-removing set: $k$ leaves whose
+removal leaves the least diameter.
 
 ## Main results
 
@@ -41,12 +42,19 @@ for an optimal $k$-removing set: $k$ leaves whose removal leaves the least diame
 The source works with an unrooted tree $t$ with nonnegative branch lengths and its restrictions
 $t|_A$ to sets $A$ of leaves. The distances between the leaves of $t|_A$ are those of $t$, so the
 restricted trees enter here through their sets of leaves $A$ and the distances $\delta$ of $t$.
-The diameter of a set of fewer than two leaves is $0$, a diameter pair is a pair of distinct
-leaves, and "singly paired" asks for one diameter pair in every subset of at least two leaves.
-The source states Proposition 1 and Theorems 1 to 3 with no bound on the number of leaves or on
-$k$; the bounds here are needed: for two leaves $a, b$ the set $D(\{a, b\} \setminus \{a\})$ is
-empty, $S_n(A)$ is empty when $A$ has $n$ leaves, and the only set of $S_0(A) = \{\emptyset\}$
-contains neither $a$ nor $b$.
+A diameter pair is two distinct leaves here, as in the source's "We refer to a pair of leaves in
+$t$ with the highest pairwise distance as a diameter pair and call the two leaves on-diameter"; its
+set of diameter pairs, the pairs $(a, b)$ with $\delta(a, b) \ge \delta(x, y)$ for all leaves
+$x, y$, also admits a leaf paired with itself, the one diameter pair of a single leaf. The diameter
+of fewer than two leaves is $0$, and "singly paired" asks for one diameter pair in every subset of
+at least two leaves.
+
+The source states Proposition 1 and Theorems 2 and 3 with no bound on the number $n$ of leaves or
+on $k$, and Theorem 1 for every $k > 0$. In either reading of a diameter pair, Theorem 2 needs
+$k < n$, as $S_n(A)$ has at most one set, and Theorem 3 needs $k \ge 1$, as the only set of
+$S_0(A) = \{\emptyset\}$ contains neither $a$ nor $b$. With two distinct leaves in a diameter pair,
+Proposition 1 also needs $n \ge 3$, as $D(\{a, b\} \setminus \{a\})$ is empty, and Theorems 1 and 3
+need $k < n$, as $S_n(A)$ is empty; with a leaf paired with itself, they hold there too.
 
 Not stated here: Proposition 2 and Corollary 2 of the source, the running time of its algorithm,
 $O(k^2 h + n)$ for a tree of height $h$ with $n$ leaves, and its statistical test for outlier
@@ -61,7 +69,7 @@ branches.
   Additional file 1, Appendix A.
 -/
 
-public section
+@[expose] public section
 
 namespace Domains.Biology.Phylogenetics.TreeShrink
 
@@ -87,16 +95,18 @@ noncomputable def diamSet (δ : L → L → ℝ) (A : Finset L) : Finset L :=
 variable [DecidableEq L] in
 /-- **Reasonable removing spaces of a set of leaves.** Let $L$ be a set of leaves with distances
 $\delta$, $A$ a finite set of leaves and $i \ge 0$. The diameter $\mathrm{diam}(A)$ is the largest
-$\delta(a, b)$ over $a, b \in A$, and $0$ if $A$ is empty, and the diameter set $D(A)$ is the set of
+of $0$ and the distances $\delta(a, b)$ over $a, b \in A$, and the diameter set $D(A)$ is the set of
 the leaves $a \in A$ with $\delta(a, x) = \mathrm{diam}(A)$ for some leaf $x \in A$ other than $a$.
 The reasonable $i$-removing space $S_i(A)$ is the set of the sets $\{x_1, \dots, x_i\}$ of leaves of
 $A$ such that $x_j \in D(A \setminus \{x_1, \dots, x_{j-1}\})$ for $j = 1, \dots, i$:
 $S_0(A) = \{\emptyset\}$, and $S_{i+1}(A)$ is the set of the sets $\{x\} \cup Q$ with $x \in D(A)$
 and $Q \in S_i(A \setminus \{x\})$.
 
-Source: U. Mai and S. Mirarab, BMC Genomics 19 (Suppl 5) (2018), 272, Methods, "Notations and
-definitions", the $k$-removing space $S_k(t)$ of an unrooted tree $t$ with branch lengths, of the
-sets of $k$ leaves with an ordering that gives a chain of reasonable removals. -/
+Source: introduced here, for the $k$-removing space $S_k(t)$ of U. Mai and S. Mirarab, BMC Genomics
+19 (Suppl 5) (2018), 272, Methods, "Notations and definitions", which is defined there for an
+unrooted tree $t$ with branch lengths, as the set of the sets of $k$ leaves with an ordering that
+gives a chain of reasonable removals, and with diameter pairs that may pair a leaf with itself; here
+a diameter pair is two distinct leaves. -/
 noncomputable def removingSpace (δ : L → L → ℝ) : ℕ → Finset L → Finset (Finset L)
   | 0, _ => {∅}
   | i + 1, A => (diamSet δ A).biUnion fun x => (removingSpace δ i (A.erase x)).image (insert x)
@@ -367,7 +377,8 @@ the leaves of $A$ in a diameter pair. If $A$ has at least three leaves and $a \i
 $D(A) \setminus \{a\} \subseteq D(A \setminus \{a\})$.
 
 Source: U. Mai and S. Mirarab, BMC Genomics 19 (Suppl 5) (2018), 272, Methods, Proposition 1, stated
-there for every tree; the proof, through the four-point condition, is derived here. -/
+there for every tree, with diameter pairs that may pair a leaf with itself; the proof, through the
+four-point condition, is derived here. -/
 theorem diamSet_erase_subset {δ : L → L → ℝ} (hδ : IsTreeMetric δ) {A : Finset L} {a : L}
     (hA : 3 ≤ #A) (ha : a ∈ diamSet δ A) : (diamSet δ A).erase a ⊆ diamSet δ (A.erase a) :=
   fun _ hb => mem_diamSet_erase hδ hA ha (mem_of_mem_erase hb) (ne_of_mem_erase hb)
@@ -387,7 +398,8 @@ exactly one diameter pair. If $A$ is singly paired and $k$ is less than the numb
 every optimal $k$-removing set of $A$ lies in $S_k(A)$.
 
 Source: U. Mai and S. Mirarab, BMC Genomics 19 (Suppl 5) (2018), 272, Methods, Theorem 1, stated
-there for every $k$; the proof is derived here. -/
+there for every $k > 0$, with diameter pairs that may pair a leaf with itself; the statement for
+$k = 0$ and the proof are derived here. -/
 theorem mem_removingSpace_of_isOptimalRemoval {δ : L → L → ℝ} (hδ : IsTreeMetric δ) (k : ℕ) :
     ∀ {A R : Finset L}, IsSinglyPaired δ A → k < #A → IsOptimalRemoval δ A k R →
       R ∈ removingSpace δ k A := by
@@ -526,7 +538,7 @@ in all.
 
 Source: U. Mai and S. Mirarab, BMC Genomics 19 (Suppl 5) (2018), 272, Methods, Theorem 2 and
 Corollary 1, which bounds the size of the spaces up to $S_k(A)$ by $O(k^2)$, stated there for every
-$k$; the proof is derived here. -/
+$k$, a claim that fails when $k$ is the number of leaves; the proof is derived here. -/
 theorem card_removingSpace {δ : L → L → ℝ} (hδ : IsTreeMetric δ) {A : Finset L}
     (hs : IsSinglyPaired δ A) {k : ℕ} (hk : k < #A) :
     #(removingSpace δ k A) = k + 1 ∧
@@ -640,7 +652,8 @@ leaves of $A$. If $(a, b)$ is a diameter pair of $A$ and $k \ge 1$ is less than 
 of $A$, some optimal $k$-removing set of $A$ lies in $S_k(A)$ and contains $a$ or $b$.
 
 Source: U. Mai and S. Mirarab, BMC Genomics 19 (Suppl 5) (2018), 272, Methods, Theorem 3, stated
-there for every $k$, for the sets of $S_k(A)$ that contain $a$ or $b$; the proof is derived here. -/
+there for every $k$, a claim that fails for $k = 0$, for the sets of $S_k(A)$ that contain $a$ or
+$b$, and with diameter pairs that may pair a leaf with itself; the proof is derived here. -/
 theorem exists_mem_removingSpace_of_diam {δ : L → L → ℝ} (hδ : IsTreeMetric δ) {A : Finset L}
     {k : ℕ} (hk₁ : 1 ≤ k) (hk : k < #A) {a b : L} (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b)
     (habd : δ a b = diam δ A) :

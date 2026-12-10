@@ -12,7 +12,8 @@ public import Domains.Biology.Phylogenetics.TreeShrink
 /-! # Tests for the reasonable removing space of the k-shrink problem
 
 * The distances between three leaves on a line, $\delta(i, j) = |i - j|$, are the leaf distances of
-  a tree, so the results apply to them.
+  a tree, and the three leaves form a singly paired set, so the results apply to them: its
+  reasonable removing spaces $S_0, S_1, S_2$ have $1, 2, 3$ sets.
 * On a singly paired set of four leaves, the reasonable removing spaces $S_0, \dots, S_3$ have
   $1, 2, 3, 4$ sets, $10$ in all.
 * Every optimal removing set of one leaf of a singly paired set is a reasonable removal, and for a
@@ -45,6 +46,48 @@ example {a : Fin 3} (ha : a ∈ diamSet (fun i j : Fin 3 => (lineDist i j : ℝ)
     (diamSet (fun i j : Fin 3 => (lineDist i j : ℝ)) univ).erase a ⊆
       diamSet (fun i j : Fin 3 => (lineDist i j : ℝ)) (univ.erase a) :=
   diamSet_erase_subset isTreeMetric_lineDist (by simp) ha
+
+-- The diameter of a set of the three leaves, computed with natural numbers.
+def lineDiam (B : Finset (Fin 3)) : ℕ :=
+  (insert 0 ((B ×ˢ B).image fun p => lineDist p.1 p.2)).max' (insert_nonempty _ _)
+
+theorem diam_line (B : Finset (Fin 3)) :
+    diam (fun i j : Fin 3 => (lineDist i j : ℝ)) B = lineDiam B := by
+  unfold diam
+  refine (isGreatest_max' _ _).unique ⟨?_, fun y hy => ?_⟩
+  · have hm := max'_mem (insert 0 ((B ×ˢ B).image fun p => lineDist p.1 p.2))
+      (insert_nonempty _ _)
+    rcases mem_insert.1 hm with h | h
+    · rw [lineDiam, h, Nat.cast_zero]
+      exact mem_insert_self _ _
+    · obtain ⟨p, hp, he⟩ := mem_image.1 h
+      exact mem_insert_of_mem (mem_image.2 ⟨p, hp, by rw [lineDiam, ← he]⟩)
+  · rcases mem_insert.1 hy with rfl | hy
+    · exact Nat.cast_nonneg _
+    · obtain ⟨p, hp, rfl⟩ := mem_image.1 hy
+      have h : lineDist p.1 p.2 ≤ lineDiam B :=
+        le_max' _ (lineDist p.1 p.2) (mem_insert_of_mem (mem_image.2 ⟨p, hp, rfl⟩))
+      change (lineDist p.1 p.2 : ℝ) ≤ lineDiam B
+      exact_mod_cast h
+
+theorem card_linePairs : ∀ B : Finset (Fin 3), 2 ≤ #B →
+    #(((B ×ˢ B).filter fun p => p.1 ≠ p.2 ∧ lineDist p.1 p.2 = lineDiam B).image
+      fun p => s(p.1, p.2)) = 1 := by
+  decide
+
+-- The three leaves on a line form a singly paired set.
+theorem isSinglyPaired_line : IsSinglyPaired (fun i j : Fin 3 => (lineDist i j : ℝ)) univ := by
+  intro B _ hB
+  unfold diamPairs
+  simp only [diam_line, Nat.cast_inj]
+  exact card_linePairs B hB
+
+-- Its reasonable removing spaces `S_0`, `S_1`, `S_2` have `1`, `2`, `3` sets.
+example :
+    #(removingSpace (fun i j : Fin 3 => (lineDist i j : ℝ)) 2 univ) = 3 ∧
+      ∑ i ∈ range (2 + 1), #(removingSpace (fun i j : Fin 3 => (lineDist i j : ℝ)) i univ) = 6 := by
+  obtain ⟨h1, h2⟩ := card_removingSpace isTreeMetric_lineDist isSinglyPaired_line (k := 2) (by simp)
+  exact ⟨h1, by omega⟩
 
 -- On a singly paired set of four leaves, the removing spaces up to `S_3` have `1 + 2 + 3 + 4` sets.
 example {L : Type*} [DecidableEq L] {δ : L → L → ℝ} (hδ : IsTreeMetric δ) {A : Finset L}
