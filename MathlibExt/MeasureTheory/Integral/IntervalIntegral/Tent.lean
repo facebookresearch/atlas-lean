@@ -16,9 +16,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 The tent function on the base `[c, c + ε]` is `x ↦ max 0 (min (x - c) (c + ε - x))`: continuous,
 nonnegative, zero outside `(c, c + ε)` (`tent`). Products `k · tent` compare as the bounds of `k`
-on the base do (`mul_tent_ge`, `mul_tent_le`), and a tent function whose base lies in `[a, b]`
-has positive integral over `[a, b]` (`integral_tent_pos`). Tent functions serve as continuous test
-functions supported in a small interval.
+on the base do (`mul_tent_ge`, `mul_tent_le`), and a tent function with `ε > 0` whose base lies in
+`[a, b]` has positive integral over `[a, b]` (`integral_tent_pos`). Tent functions serve as
+continuous test functions supported in a small interval.
 
 ## Main definitions
 
