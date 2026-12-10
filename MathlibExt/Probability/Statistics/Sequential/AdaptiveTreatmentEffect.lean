@@ -78,10 +78,10 @@ Lean sets $x / 0 = 0$, so a unit with $e(\omega) = 0$ (resp. $e(\omega) = 1$) ha
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
 nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
-DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
-§4.2,
-equation (25) (the inverse probability weighting estimator, written there with
-$(Z_t - P_t)/(P_t(1 - P_t))$ for a $\{0, 1\}$-valued $Z_t$); the source does not state this
+DOI 10.1214/20-AOS1991,
+[publisher PDF](https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf),
+§4.2, (4.3), p. 1070 (the propensity-weighted estimator, written there with
+$(Z_t-P_t)/(P_t(1-P_t))$ for a $\{0,1\}$-valued $Z_t$); the source does not state this
 rewriting separately. -/
 theorem aipwScore_id_observed_sub (T : Set Ω) (e ŷ₀ ŷ₁ : Ω → ℝ) (y₀ y₁ : ℝ) (ω : Ω) :
     Causality.aipwScore T id (Causality.observed T (fun _ => y₀) (fun _ => y₁)) e ŷ₀ ŷ₁ ω -
@@ -111,11 +111,10 @@ $$\bigl|\psi(\omega) - (m_1(X(\omega)) - m_0(X(\omega)))\bigr| \le \frac{1}{\var
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
 nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
-DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
-§4.2
-(Corollary 2 takes outcomes and predictions in $[0, 1]$ and propensities in
-$[p_{\min}, 1 - p_{\min}]$, with scale $2 / p_{\min}$); the source does not state this bound
-separately. -/
+DOI 10.1214/20-AOS1991,
+[publisher PDF](https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf),
+§4.2, Corollary 2, p. 1070 (outcomes and predictions in $[0,1]$, propensities in
+$[p_{\min},1-p_{\min}]$ and scale $2/p_{\min}$); the source does not state this bound separately. -/
 theorem abs_aipwScore_sub_le {T : Set Ω} {X : Ω → 𝒳} {Y : Ω → ℝ} {e m₀ m₁ : 𝒳 → ℝ} {ε : ℝ}
     {ω : Ω} (hε : 0 < ε) (he : e (X ω) ∈ Set.Icc ε (1 - ε)) (h₀ : |Y ω - m₀ (X ω)| ≤ 1)
     (h₁ : |Y ω - m₁ (X ω)| ≤ 1) :
@@ -145,9 +144,9 @@ Then $X-(\hat y_1-\hat y_0)$ is measurable, with division by zero interpreted as
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
 nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
-DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
-§4.2,
-equation (25) (the score); the source does not state this measurability lemma separately. -/
+DOI 10.1214/20-AOS1991,
+[publisher PDF](https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf),
+§4.2, (4.3), p. 1070 (the score); the source does not state this measurability lemma separately. -/
 theorem measurable_aipwScore_id_observed_sub {T : Set Ω} (hT : MeasurableSet T)
     {e ŷ₀ ŷ₁ : Ω → ℝ} (he : Measurable e) (hŷ₀ : Measurable ŷ₀) (hŷ₁ : Measurable ŷ₁)
     (y₀ y₁ : ℝ) :
@@ -178,10 +177,10 @@ $\mathbb E[\psi-(\hat y_1-\hat y_0)\mid\mathcal G]=(y_1-\hat y_1)-(y_0-\hat y_0)
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
 nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
-DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
-§4.2 (states that the estimator (25) is conditionally unbiased for the individual treatment effect
-$Y_t(1) - Y_t(0)$, with $P_t := \mathbb E_{t-1} Z_t$); the source does not state this
-centred form. -/
+DOI 10.1214/20-AOS1991,
+[publisher PDF](https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf),
+§4.2, (4.3) and the following sentence, p. 1070 (the score is conditionally unbiased for
+$Y_t(1)-Y_t(0)$ when $P_t=\mathbb E_{t-1}Z_t$); the source does not state this centered form. -/
 theorem condExp_aipwScore_id_observed_sub [IsFiniteMeasure μ] (hm : m ≤ mΩ) {T : Set Ω}
     (hT : MeasurableSet[mΩ] T) {e ŷ₀ ŷ₁ : Ω → ℝ} (he : StronglyMeasurable[m] e)
     (hŷ₀ : StronglyMeasurable[m] ŷ₀) (hŷ₁ : StronglyMeasurable[m] ŷ₁)
@@ -298,9 +297,9 @@ probability, not an estimate substituted for it.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
 nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
-DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
-§4.2,
-Corollary 2 and equations (25)–(27). -/
+DOI 10.1214/20-AOS1991,
+[publisher PDF](https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf),
+§4.2, (4.3)–(4.4) and Corollary 2, p. 1070. -/
 theorem runningATE_confidenceSequence {Ω : Type*} {m : MeasurableSpace Ω}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m} {α : ℝ} {u : ℝ → ℝ}
     {T : ℕ → Set Ω} {P Ŷ₀ Ŷ₁ : ℕ → Ω → ℝ} {Y₀ Y₁ : ℕ → ℝ} {pmin : ℝ} (hpmin : 0 < pmin)

@@ -27,8 +27,9 @@ uses the total real logarithm: for $x<0$, $\log x=\log|x|$, and $\log 0=0$.
 
 Source: S. R. Howard, A. Ramdas, J. McAuliffe and J. Sekhon, *Time-uniform, nonparametric,
 nonasymptotic confidence sequences*, Ann. Statist. 49(2), 1055–1080 (2021),
-DOI 10.1214/20-AOS1991. [arXiv:1810.08240v9](https://arxiv.org/pdf/1810.08240v9),
-§2, the list of cumulants after Definition 2. -/
+DOI 10.1214/20-AOS1991,
+[publisher PDF](https://projecteuclid.org/journals/annals-of-statistics/volume-49/issue-2/Time-uniform-nonparametric-nonasymptotic-confidence-sequences/10.1214/20-AOS1991.pdf),
+§2, the scaled exponential cumulant after Definition 2, p. 1060. -/
 noncomputable def empiricalBernsteinPsi (c l : ℝ) : ℝ :=
   if c = 0 then l ^ 2 / 2 else (-Real.log (1 - c * l) - c * l) / c ^ 2
 
