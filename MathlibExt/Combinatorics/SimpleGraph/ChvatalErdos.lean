@@ -172,7 +172,7 @@ private theorem attachment_card_ge [Fintype V] {l : List V} (o : Exterior l) {T 
 /-- **Chvátal–Erdős Hamiltonicity criterion.** Every finite simple graph $G$ with at least three
 vertices and vertex connectivity at least its independence number has a Hamilton cycle.
 
-Reinhard Diestel, *Graph Theory*, 6th ed., Proposition 10.1.2, p. 325
+Source: Reinhard Diestel, *Graph Theory*, 6th ed., Proposition 10.1.2, p. 325
 ([Chapter 10](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch10.pdf)). -/
 theorem isHamiltonian_of_isVertexConnected_indepNum [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (hn : 3 ≤ Fintype.card V) (hconn : G.IsVertexConnected G.indepNum) : G.IsHamiltonian := by
