@@ -4,10 +4,17 @@
 
 Lean code follows the
 [Mathlib style guide](https://leanprover-community.github.io/contribute/style.html),
-which the linters set in `lakefile.toml` enforce. `PhyslibExt` also follows
-Physlib's conventions ([Library roles](reviewing.md#library-roles)).
+which the linters set in `lakefile.toml` enforce. Use the weakest typeclasses
+that suffice (`Semiring` before `Ring`, `Finite` before `Fintype` when nothing
+is enumerated), and name namespaces after the mathematics, never after a
+chapter, a task id or a theorem number. `PhyslibExt` also follows
+Physlib's conventions: files are organized by physics, every definition has a
+docstring, module documentation uses Physlib's numbered headings, and
+`theorem` is reserved for results well known in the physics literature
+(`lemma` otherwise).
 
 ## Copyright headers
+
 Every Lean file starts with the Meta header:
 
 ```lean
@@ -20,14 +27,14 @@ LICENSE file in the root directory of this source tree.
 -/
 ```
 
-Code from another project keeps that project's copyright notice:
+Code from another project keeps that project's notice:
 
-* A file that is mostly copied from another project starts with that project's
-  copyright and license header instead (for example, the Apache 2.0 header of
-  Formal Conjectures, or the header of the Mathlib file it copies).
-* A mostly original file that adapts code from another project keeps the Meta
-  header and adds a second block naming each source file, its copyright holder,
-  license and authors, for the adapted portions only:
+- A file mostly copied from another project starts with that project's
+  copyright and license header instead, such as the Apache 2.0 header of
+  Formal Conjectures or that of the Mathlib file it copies.
+- A mostly original file that adapts code keeps the Meta header and adds a
+  second block naming, for the adapted portions only, each source file, its
+  copyright holder, license and authors:
 
 ```lean
 /-
@@ -40,6 +47,16 @@ Authors: Chris Hughes, Abhimanyu Pallavi Sudhir, Jean Lo, Calle Sönne
 -/
 ```
 
-CI checks every tracked Lean file with `scripts/check_copyright.py --all` (part of
-`scripts/check.sh preflight`); `scripts/check_copyright.py --fix FILE...` adds the
-Meta header to files that have none.
+A credit to a record of a dataset that `NOTICE` lists may leave out the
+dataset's authors, and its holder where the dataset names one, since `NOTICE`
+names them; it keeps the record, the dataset, its version and license, and any
+original source it names.
+
+CI checks every tracked Lean file with `scripts/check_copyright.py --all`;
+`scripts/check_copyright.py --fix FILE...` adds the Meta header.
+
+## Keep the repository clean
+
+Add or change Markdown only when the task needs it. Never commit memories,
+notes, plans, reports, logs or other agent working files. Documentation an
+agent wrote that nobody needs is removed.
