@@ -51,8 +51,9 @@ private lemma sigma_eq_of_mem_openCell [RelCWComplex C D] {c d : Σ n, cell C n}
 Hausdorff space $X$. Every compact subset $K \subseteq X$ meets only finitely many open cells
 of $C$: the set of cells $e$ of $C$ with $K \cap e \neq \emptyset$ is finite.
 
-For an absolute CW complex (empty $D$) this is the first step of the proof of Proposition A.1 in
-A. Hatcher, *Algebraic Topology*, Appendix, "Topology of Cell Complexes", p. 520. -/
+For an absolute CW complex (empty $D$) and $K \subseteq C$, this is the first step of the
+proof of Proposition A.1 in A. Hatcher, *Algebraic Topology*, Appendix, "Topology of Cell
+Complexes", p. 520. -/
 theorem finite_setOf_inter_openCell_nonempty [T2Space X] [RelCWComplex C D] {K : Set X}
     (hK : IsCompact K) :
     {c : Σ n, cell C n | (K ∩ openCell c.1 c.2).Nonempty}.Finite := by
