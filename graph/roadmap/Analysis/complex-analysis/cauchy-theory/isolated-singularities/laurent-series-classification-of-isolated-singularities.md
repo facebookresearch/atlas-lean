@@ -1,0 +1,26 @@
+# Laurent-series classification of isolated singularities
+
+Let $z_0$ be an [isolated singularity](isolated-singularity-and-its-types.md) of a function $f$, and let
+
+$$f(z) = \sum_{k \in \mathbb{Z}} c_k (z - z_0)^k$$
+
+be its [Laurent series](../laurent-expansion.md) centred at $z_0$, converging to $f(z)$ at every $z$ of some punctured disc $\{z \in \mathbb{C} : 0 < |z - z_0| < r\}$ with $r > 0$. Call a negative exponent of the series an integer $k < 0$ with $c_k \neq 0$. Then:
+
+1. $z_0$ is a removable singularity of $f$ if and only if the series has no negative exponent, that is, it is a power series;
+2. $z_0$ is a pole of $f$ if and only if the series has at least one and only finitely many negative exponents; in that case the [order of the pole](order-of-a-pole.md) is the largest integer $k$ with $c_{-k} \neq 0$;
+3. $z_0$ is an essential singularity of $f$ if and only if the series has infinitely many negative exponents.
+
+## Depends on
+
+- [Isolated singularity, removable singularity, pole and essential singularity](isolated-singularity-and-its-types.md)
+- [Order of a pole](order-of-a-pole.md)
+- [Laurent expansion on an annulus](../laurent-expansion.md)
+
+## Proof depends on
+
+- [A pole is a quotient $g(z)/(z - z_0)^m$ with $g(z_0) \neq 0$](pole-as-quotient-by-a-power.md)
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+
+## Sources
+
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Proposition 9.1.10 with its proof, §9.1, pp. 142–143 (Laurent series: Definition 8.3.1, §8.3, p. 128).
