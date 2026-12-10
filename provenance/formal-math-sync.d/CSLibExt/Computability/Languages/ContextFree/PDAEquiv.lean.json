@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Languages/ContextFree/PDAEquiv.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "51ecb0f3d59a169d0949fca8f1bfbac6ddce69046c1c1cac5bd76b6cb1735ba2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #968). Also: proof refactor — factor the transition step of the PDA backward simulation (quality pass); no statement or docstring changes.", "upstream_sha256": "6000a73ff341ce372e893c86c4e42cf70e5c1a76465812e6d13c0c0dbd41e346"}
+  ]
+}
