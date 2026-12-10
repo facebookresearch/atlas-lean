@@ -1169,4 +1169,314 @@ theorem exec_addB {n L : ℕ} {s : Regs R} {a b cy y z : R} (hac : a ≠ cy)
     List.reverse_reverse, List.append_nil, update_of_ne hay]
   regs_eq
 
+/-! ### Comparison and maximum -/
+
+/-- **One step of the comparison.** `geStep f x none = f` and
+`geStep f x (some y) = if x = y then f else x`: a differing bit decides the comparison. -/
+def geStep (f x : Bool) : Option Bool → Bool
+  | none => f
+  | some y => bif x == y then f else x
+
+/-- **Comparison of bit lists.** `geAux f [] ys = f` and
+`geAux f (x :: xs) ys = geAux (geStep f x ys.head?) xs ys.tail`: on numerals of equal width,
+least significant bit first, the most significant differing bit decides. -/
+def geAux : Bool → List Bool → List Bool → Bool
+  | f, [], _ => f
+  | f, x :: xs, ys => geAux (geStep f x ys.head?) xs ys.tail
+
+theorem geAux_bin : ∀ (w a b : ℕ) (f : Bool), a < 2 ^ w → b < 2 ^ w →
+    geAux f (bin w a) (bin w b) = if a = b then f else decide (b < a)
+  | 0, a, b, f, ha, hb => by
+    have : a = 0 := by simpa using ha
+    have : b = 0 := by simpa using hb
+    subst_vars; rfl
+  | w + 1, a, b, f, ha, hb => by
+    have ha' : a / 2 < 2 ^ w := by rw [pow_succ] at ha; omega
+    have hb' : b / 2 < 2 ^ w := by rw [pow_succ] at hb; omega
+    simp only [bin, geAux, List.head?_cons, List.tail_cons]
+    rw [geAux_bin w _ _ _ ha' hb']
+    rcases Nat.mod_two_eq_zero_or_one a with h1 | h1 <;>
+    rcases Nat.mod_two_eq_zero_or_one b with h2 | h2 <;>
+    simp only [h1, h2, geStep] <;> by_cases hq : a / 2 = b / 2 <;>
+    simp only [hq, ite_true, ite_false] <;> split_ifs <;> simp_all <;> omega
+
+/-- **Setting a flag.** `setG g v` replaces the top bit of $g$ by $v$. -/
+def setG (g : R) (v : Bool) : Cmd R J P := .pop g ;; .push g v
+
+/-- **One step of the comparison loop.** -/
+def geBody (y1 y2 g : R) : Cmd R J P :=
+  .ifh y1 .skip (.pop y1 ;; .ifh y2 .skip (.pop y2) (.pop y2 ;; setG g false))
+    (.pop y1 ;; .ifh y2 .skip (.pop y2 ;; setG g true) (.pop y2))
+
+/-- **Comparison.** `geB a b g y1 y2 t` pushes onto $g$ the bit `geAux true a b`, with $y_1$,
+$y_2$ and $t$ as empty scratch registers. -/
+def geB (a b g y1 y2 t : R) : Cmd R J P :=
+  cp a y1 t ;; cp b y2 t ;; .push g true ;; .whl y1 true true (geBody y1 y2 g) ;; clr y2
+
+theorem exec_geB {n L : ℕ} {s : Regs R} {a b g y1 y2 t : R} (hag : a ≠ g) (ha1 : a ≠ y1)
+    (ha2 : a ≠ y2) (hat : a ≠ t) (hbg : b ≠ g) (hb1 : b ≠ y1) (hb2 : b ≠ y2) (hbt : b ≠ t)
+    (hg1 : g ≠ y1) (hg2 : g ≠ y2) (hgt : g ≠ t) (h12 : y1 ≠ y2) (h1t : y1 ≠ t) (h2t : y2 ≠ t)
+    (hg : s g = []) (hy1 : s y1 = []) (hy2 : s y2 = []) (ht : s t = [])
+    (hn : n + 8 ≤ B) (hL : L + 4 ≤ B) (h1L : 1 ≤ L) (hs : Bd L s) :
+    Exec body Ret B n (geB a b g y1 y2 t) s (update s g [geAux true (s a) (s b)]) := by
+  have hrun : ∀ (e : Bool) es u (f : Bool), u y1 = e :: es → u g = [f] →
+      run1 (geBody (J := J) (P := P) y1 y2 g) u =
+        update (update (update u y1 es) y2 (u y2).tail) g [geStep f e (u y2).head?] := by
+    intro e es u f hu hf
+    cases e <;> rcases hb : u y2 with _ | ⟨_ | _, bs⟩ <;>
+      simp [run1, geBody, setG, geStep, hu, hb, hf, update_of_ne hg1, 
+        update_of_ne hg2, 
+        update_of_ne (Ne.symm h12), update_idem] <;> regs_eq
+  have hfold : ∀ es u (f : Bool), u y1 = es → u g = [f] →
+      es.foldl (fun u _ => run1 (geBody (J := J) (P := P) y1 y2 g) u) u =
+        update (update (update u y1 []) y2 ((u y2).drop es.length)) g [geAux f es (u y2)] := by
+    intro es
+    induction es with
+    | nil =>
+      intro u f hu hf
+      simp only [List.foldl_nil, List.length_nil, List.drop_zero, geAux]
+      regs_eq
+    | cons e es ih =>
+      intro u f hu hf
+      rw [List.foldl_cons, hrun e es u f hu hf,
+        ih _ _ (by rw [update_of_ne (Ne.symm hg1), update_of_ne h12, update_self])
+          (by rw [update_self])]
+      simp only [update_of_ne (Ne.symm hg2), update_self, drop_tail',
+        geAux, List.length_cons]
+      regs_eq
+  -- the two copies and the flag
+  set s₁ := update s y1 (s a) with hs₁
+  have hb₁ : Bd L s₁ := hs.update y1 (hs a)
+  have h1 := exec_cp (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s) ha1 hat h1t ht
+    (by omega) (fun x => le_trans (hs x) (by omega))
+    (by rw [hy1, List.append_nil]; exact fun x => le_trans (hb₁ x) (by omega))
+  rw [hy1, List.append_nil] at h1
+  set s₂ := update s₁ y2 (s b) with hs₂
+  have hb₂ : Bd L s₂ := hb₁.update y2 (hs b)
+  have h2 := exec_cp (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s₁) hb2 hbt h2t
+    (by rw [hs₁, update_of_ne (Ne.symm h1t), ht]) (by omega) (fun x => le_trans (hb₁ x) (by omega))
+    (by
+      rw [hs₁, update_of_ne (Ne.symm h12), hy2, List.append_nil, update_of_ne hb1]
+      exact fun x => le_trans (hb₂ x) (by omega))
+  rw [hs₁, update_of_ne (Ne.symm h12), hy2, List.append_nil, update_of_ne hb1, ← hs₁] at h2
+  set s₃ := update s₂ g [true] with hs₃
+  have hb₃ : Bd L s₃ := hb₂.update g (by simpa using h1L)
+  have h3 := exec_push (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s₂) g true
+    (by omega) (by
+      rw [hs₂, update_of_ne hg2, hs₁, update_of_ne hg1, hg]
+      exact fun x => le_trans (hb₃ x) (by omega))
+  rw [hs₂, update_of_ne hg2, hs₁, update_of_ne hg1, hg, ← hs₁, ← hs₂] at h3
+  have hs₃y1 : s₃ y1 = s a := by
+    rw [hs₃, update_of_ne (Ne.symm hg1), hs₂, update_of_ne h12, hs₁, update_self]
+  have hs₃y2 : s₃ y2 = s b := by rw [hs₃, update_of_ne (Ne.symm hg2), hs₂, update_self]
+  have hs₃g : s₃ g = [true] := by rw [hs₃, update_self]
+  have hloop := exec_whl_lf (body := body) (Ret := Ret) (B := B) (n := n + 1) (L := L) (a := y1)
+    (onF := true) (onT := true) (c := geBody y1 y2 g)
+    (by simp [LoopFree, geBody, setG]) (by simp [geBody, setG, dep]; omega)
+    (by simp [geBody, setG, pc]; omega)
+    (fun es => es) (fun es => by rcases es with _ | ⟨_ | _, _⟩ <;> rfl)
+    (fun u => Bd L u ∧ ∃ f, u g = [f]) (fun u h => h.1)
+    (fun e es u hu hi => by
+      obtain ⟨f, hf⟩ := hi.2
+      rw [hrun e es u f hu hf]
+      refine ⟨by rw [update_of_ne (Ne.symm hg1), update_of_ne h12, update_self], fun x => ?_,
+        ⟨_, update_self _ _ _⟩⟩
+      by_cases hx1 : x = g
+      · rw [hx1, update_self]; simpa using h1L
+      · rw [update_of_ne hx1]
+        by_cases hx2 : x = y2
+        · rw [hx2, update_self]; have := hi.1 y2; simp at this ⊢; omega
+        · rw [update_of_ne hx2]
+          by_cases hx3 : x = y1
+          · rw [hx3, update_self]; have := hi.1 y1; rw [hu] at this; simp at this ⊢; omega
+          · rw [update_of_ne hx3]; exact hi.1 x)
+    (s a) s₃ hs₃y1 ⟨hb₃, ⟨true, hs₃g⟩⟩
+  rw [hfold (s a) s₃ true hs₃y1 hs₃g, hs₃y2] at hloop
+  have hb₄ : Bd L (update (update (update s₃ y1 []) y2 ((s b).drop (s a).length)) g
+      [geAux true (s a) (s b)]) := by
+    intro x
+    by_cases hx1 : x = g
+    · rw [hx1, update_self]; simpa using h1L
+    · rw [update_of_ne hx1]
+      by_cases hx2 : x = y2
+      · rw [hx2, update_self]; have := hs b; simp; omega
+      · rw [update_of_ne hx2]
+        by_cases hx3 : x = y1
+        · rw [hx3, update_self]; simp
+        · rw [update_of_ne hx3]; exact hb₃ x
+  have h4 := exec_clr (body := body) (Ret := Ret) (B := B) (n := n) y2 (by omega)
+    (fun x => le_trans (hb₄ x) (by omega))
+  refine .seq h1 (.seq h2 (.seq h3 (.seq hloop (h4.cast ?_))))
+  rw [hs₃, hs₂, hs₁]
+  regs_eq
+
+/-- **Maximum.** `maxB a b g y1 y2 t` replaces $a$ by $b$ when `geAux true a b` fails, with $g$,
+$y_1$, $y_2$ and $t$ as empty scratch registers. -/
+def maxB (a b g y1 y2 t : R) : Cmd R J P :=
+  geB a b g y1 y2 t ;; .ifh g .skip (clr a ;; cp b a t) .skip ;; clr g
+
+theorem exec_maxB {n L : ℕ} {s : Regs R} {a b g y1 y2 t : R} (hab : a ≠ b) (hag : a ≠ g)
+    (ha1 : a ≠ y1) (ha2 : a ≠ y2) (hat : a ≠ t) (hbg : b ≠ g) (hb1 : b ≠ y1) (hb2 : b ≠ y2)
+    (hbt : b ≠ t) (hg1 : g ≠ y1) (hg2 : g ≠ y2) (hgt : g ≠ t) (h12 : y1 ≠ y2) (h1t : y1 ≠ t)
+    (h2t : y2 ≠ t) (hg : s g = []) (hy1 : s y1 = []) (hy2 : s y2 = []) (ht : s t = [])
+    (hn : n + 10 ≤ B) (hL : L + 4 ≤ B) (h1L : 1 ≤ L) (hs : Bd L s) :
+    Exec body Ret B n (maxB a b g y1 y2 t) s
+      (update s a (bif geAux true (s a) (s b) then s a else s b)) := by
+  have h1 := exec_geB (body := body) (Ret := Ret) (B := B) (n := n + 1) hag ha1 ha2 hat hbg hb1
+    hb2 hbt hg1 hg2 hgt h12 h1t h2t hg hy1 hy2 ht (by omega) hL h1L hs
+  have hb₁ : Bd L (update s g [geAux true (s a) (s b)]) := hs.update g (by simpa using h1L)
+  have h2 : ∀ v : Bool, geAux true (s a) (s b) = v →
+      Exec body Ret B (n + 1) (.ifh g .skip (clr a ;; cp b a t) .skip)
+        (update s g [geAux true (s a) (s b)])
+        (update (update s g [geAux true (s a) (s b)]) a (bif v then s a else s b)) := by
+    intro v hv
+    refine .ifh ?_
+    have hh : ((update s g [geAux true (s a) (s b)]) g).head? = some v := by
+      rw [update_self, hv]; rfl
+    rw [hh]
+    cases v
+    · change Exec body Ret B (n + 1) (clr a ;; cp b a t) _ _
+      have hc1 := exec_clr (body := body) (Ret := Ret) (B := B) (n := n + 2)
+        (s := update s g [geAux true (s a) (s b)]) a (by omega)
+        (fun x => le_trans (hb₁ x) (by omega))
+      have hc2 := exec_cp (body := body) (Ret := Ret) (B := B) (n := n + 1)
+        (s := update (update s g [geAux true (s a) (s b)]) a []) (Ne.symm hab) hbt hat
+        (by rw [update_of_ne (Ne.symm hat), update_of_ne (Ne.symm hgt), ht]) (by omega)
+        (fun x => le_trans ((hb₁.update a (by simp)) x) (by omega))
+        (fun x => by
+          rw [update_idem, update_of_ne (Ne.symm hab), update_of_ne hbg, update_self,
+            List.append_nil]
+          exact le_trans ((hb₁.update a (hs b)) x) (by omega))
+      refine .seq hc1 (hc2.cast ?_)
+      rw [update_idem, update_of_ne (Ne.symm hab), update_of_ne hbg, update_self,
+        List.append_nil]
+      rfl
+    · change Exec body Ret B (n + 1) .skip _ _
+      rw [show (bif true then s a else s b) = s a from rfl,
+        (update_eq_self_iff (f := update s g [geAux true (s a) (s b)]) (a := a)
+          (b := s a)).2 (by rw [update_of_ne hag])]
+      exact exec_skip (body := body) (Ret := Ret) (B := B) (n := n + 1) (by omega)
+        (fun x => le_trans (hb₁ x) (by omega))
+  have h3 := exec_clr (body := body) (Ret := Ret) (B := B) (n := n)
+    (s := update (update s g [geAux true (s a) (s b)]) a
+      (bif geAux true (s a) (s b) then s a else s b)) g (by omega)
+    (fun x => le_trans ((hb₁.update a (by cases geAux true (s a) (s b) <;> simp [hs a, hs b])) x)
+      (by omega))
+  refine .seq h1 (.seq (h2 _ rfl) (h3.cast ?_))
+  regs_eq
+
+/-! ### Unary arithmetic -/
+
+/-- **Unary multiplication.** `mulU b acc y z` replaces $acc$ by $|acc|$ copies of $b$ (for unary
+$b$, the unary product), with $y$ and $z$ as empty scratch registers. -/
+def mulU (b acc y z : R) : Cmd R J P := mv acc y ;; .whl y true true (.pop y ;; cp b acc z)
+
+theorem exec_mulU {n L k : ℕ} {s : Regs R} {b acc y z : R} (hba : b ≠ acc) (hby : b ≠ y)
+    (hbz : b ≠ z) (hay : acc ≠ y) (haz : acc ≠ z) (hyz : y ≠ z) (hb : s b = List.replicate k true)
+    (hacc : ∀ x ∈ s acc, x = true) (hy : s y = []) (hz : s z = []) (hn : n + 8 ≤ B)
+    (hL : L ≤ B) (hs : Bd L s) (hs' : (s acc).length * k ≤ L) :
+    Exec body Ret B n (mulU b acc y z) s
+      (update s acc (List.replicate ((s acc).length * k) true)) := by
+  set s₁ := update (update s acc []) y ((s acc).reverse ++ s y) with hs₁
+  have hb₁ : Bd L s₁ := (hs.update acc (by simp)).update y
+    (by rw [hy, List.append_nil, List.length_reverse]; exact hs acc)
+  have h1 := exec_mv (body := body) (Ret := Ret) (B := B) (n := n + 1) hay (by omega)
+    (fun x => le_trans (hs x) (by omega)) (fun x => le_trans (hb₁ x) (by omega))
+  let F : Bool → Regs R → Regs R := fun _ u => update (update u y (u y).tail) acc (u b ++ u acc)
+  let Inv : Regs R → Prop := fun u => u b = s b ∧ u z = [] ∧ Bd L u ∧
+    (u acc).length + (u y).length * k ≤ L ∧ ∃ j, u acc = List.replicate j true
+  have hloop := exec_whl_items (body := body) (Ret := Ret) (B := B) (n := n) (a := y)
+    (onF := true) (onT := true) (c := .pop y ;; cp b acc z) (fun es => es)
+    (fun es => by rcases es with _ | ⟨_ | _, _⟩ <;> rfl) F Inv
+    (fun e es u hu hi => by
+      obtain ⟨hub, huz, hBd, hlen, j, hj⟩ := hi
+      have hpop := exec_pop (body := body) (Ret := Ret) (B := B) (n := n + 2) (s := u) y
+        (by omega) (fun x => le_trans (hBd x) (by omega))
+      rw [hu, List.tail_cons] at hpop
+      have hlen' : (u acc).length + k ≤ L := by
+        rw [hu, List.length_cons, Nat.succ_mul] at hlen; omega
+      have hcp := exec_cp (body := body) (Ret := Ret) (B := B) (n := n + 1)
+        (s := update u y es) hba hbz haz (by rw [update_of_ne (Ne.symm hyz), huz]) (by omega)
+        (fun x => le_trans ((hBd.update y (by have := hBd y; rw [hu] at this; simp at this; omega))
+          x) (by omega))
+        (fun x => by
+          by_cases hx : x = acc
+          · rw [hx, update_self, update_of_ne hby, update_of_ne hay, List.length_append, hub, hb,
+              List.length_replicate]; omega
+          · rw [update_of_ne hx]
+            by_cases hx' : x = y
+            · rw [hx', update_self]; have := hBd y; rw [hu] at this; simp at this; omega
+            · rw [update_of_ne hx']; exact le_trans (hBd x) (by omega))
+      refine ⟨.seq hpop (hcp.cast ?_), ?_, ?_⟩
+      · simp only [F, hu, List.tail_cons, update_of_ne hay, update_of_ne hby]
+      · simp only [F, update_of_ne (Ne.symm hay), update_self, hu, List.tail_cons]
+      · refine ⟨by simp only [F, update_of_ne hba, update_of_ne hby, hub],
+          by simp only [F, update_of_ne (Ne.symm haz), update_of_ne (Ne.symm hyz), huz],
+          fun x => ?_, ?_, ⟨k + j, ?_⟩⟩
+        · by_cases hx : x = acc
+          · simp only [F, hx, update_self, List.length_append, hub, hb, List.length_replicate]
+            omega
+          · simp only [F, update_of_ne hx]
+            by_cases hx' : x = y
+            · rw [hx', update_self, hu]; have := hBd y; rw [hu] at this; simp at this ⊢; omega
+            · rw [update_of_ne hx']; exact hBd x
+        · simp only [F, update_self, update_of_ne (Ne.symm hay), hu, List.tail_cons,
+            List.length_append, hub, hb, List.length_replicate]
+          rw [hu, List.length_cons, Nat.succ_mul] at hlen; omega
+        · simp only [F, update_self, hub, hb, hj, List.replicate_add])
+    (fun u _ hi => ⟨by omega, fun x => le_trans (hi.2.2.1 x) hL⟩)
+  have hfold : ∀ es u j, u y = es → u acc = List.replicate j true → u b = s b →
+      es.foldl (fun u e => F e u) u =
+        update (update u y []) acc (List.replicate (es.length * k + j) true) := by
+    intro es
+    induction es with
+    | nil =>
+      intro u j hu hj _
+      simp only [List.foldl_nil, List.length_nil, Nat.zero_mul, Nat.zero_add]
+      rw [← hj]; regs_eq
+    | cons e es ih =>
+      intro u j hu hj hub
+      rw [List.foldl_cons, ih _ (k + j) (by simp only [F, update_of_ne (Ne.symm hay), update_self,
+        hu, List.tail_cons]) (by simp only [F, update_self, hub, hb, hj,
+        List.replicate_add]) (by simp only [F, update_of_ne hba, update_of_ne hby, hub])]
+      simp only [F, List.length_cons, Nat.succ_mul]
+      have : es.length * k + k + j = es.length * k + (k + j) := by omega
+      rw [this]
+      regs_eq
+  have hs₁y : s₁ y = (s acc).reverse := by rw [hs₁, update_self, hy, List.append_nil]
+  have hs₁acc : s₁ acc = List.replicate 0 true := by
+    rw [hs₁, update_of_ne hay, update_self]; rfl
+  have hs₁b : s₁ b = s b := by rw [hs₁, update_of_ne hby, update_of_ne hba]
+  have h2 := hloop (s acc).reverse s₁ hs₁y ⟨hs₁b, by rw [hs₁, update_of_ne (Ne.symm hyz),
+    update_of_ne (Ne.symm haz), hz], hb₁, by
+      rw [hs₁acc, hs₁y, List.length_replicate, List.length_reverse]; omega, ⟨0, hs₁acc⟩⟩
+  rw [hfold _ s₁ 0 hs₁y hs₁acc hs₁b, List.length_reverse, Nat.add_zero] at h2
+  refine .seq h1 (h2.cast ?_)
+  rw [hs₁]
+  regs_eq
+
+/-- **Pushing ones.** `pushN r c` pushes $c$ copies of `true` onto $r$. -/
+def pushN (r : R) : ℕ → Cmd R J P
+  | 0 => .skip
+  | c + 1 => .push r true ;; pushN r c
+
+theorem exec_pushN {n : ℕ} (r : R) (hn : n + 1 ≤ B) : ∀ (c : ℕ) (s : Regs R),
+    Bd B (update s r (List.replicate c true ++ s r)) →
+      Exec body Ret B n (pushN r c) s (update s r (List.replicate c true ++ s r))
+  | 0, s, h => by
+    simp only [List.replicate_zero, List.nil_append, update_eq_self] at h ⊢
+    exact exec_skip (by omega) h
+  | c + 1, s, h => by
+    have e : update (update s r (true :: s r)) r (List.replicate c true ++
+        update s r (true :: s r) r) = update s r (List.replicate (c + 1) true ++ s r) := by
+      rw [update_idem, update_self, List.replicate_succ', List.append_assoc]; rfl
+    have h1 := exec_push (body := body) (Ret := Ret) (B := B) (n := n + 1) (s := s) r true hn
+      (fun x => by
+        by_cases hx : x = r
+        · rw [hx, update_self]; have := h r; simp at this ⊢; omega
+        · rw [update_of_ne hx]; have := h x; rwa [update_of_ne hx] at this)
+    have h2 := exec_pushN r hn c _ (by rw [e]; exact h)
+    rw [e] at h2
+    exact .seq h1 h2
+
 end Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE
