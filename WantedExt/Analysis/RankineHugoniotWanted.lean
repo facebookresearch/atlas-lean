@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Analysis.ScalarConservationLawWanted
+public import MathlibExt.Analysis.PDE.ScalarConservationLaw
 
 open MeasureTheory Set
 open scoped ContDiff ENNReal

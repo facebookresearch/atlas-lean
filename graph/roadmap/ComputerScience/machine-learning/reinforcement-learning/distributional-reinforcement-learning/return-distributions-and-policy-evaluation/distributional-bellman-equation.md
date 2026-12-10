@@ -2,7 +2,7 @@
 
 The return distribution of a policy is a fixed point of its distributional Bellman operator: $\eta_\pi = \mathcal{T}^\pi \eta_\pi$.
 
-Let $\mathsf{p}$ be a reward–transition kernel with $M_1 < \infty$, $\gamma \in [0,1)$ and $\pi$ a stochastic policy. Then the [return distribution](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md) $\eta_\pi$ and the [distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md) satisfy, for every $(x,a) \in \mathcal{X} \times \mathcal{A}$,
+Let $\mathsf{p}$ be a [reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md) with a finite nonempty set of states $\mathcal{X}$, carrying the $\sigma$-algebra of all its subsets, and a finite nonempty set of actions $\mathcal{A}$, and whose [reward moment](../reward-moment.md) of order $1$ satisfies $M_1 < \infty$, $\gamma \in [0,1)$ and $\pi$ a stochastic policy. Then the [return distribution](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md) $\eta_\pi$ and the [distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md) satisfy, for every $(x,a) \in \mathcal{X} \times \mathcal{A}$, with $\mathsf{p}(\cdot, x' \mid x,a)$ the [reward measures](../reward-measure.md),
 
 $$\eta_\pi^{(x,a)} = \sum_{(x',a') \in \mathcal{X} \times \mathcal{A}} \pi(a' \mid x') \int_{\mathbb{R}} (f_{r,\gamma})_\# \eta_\pi^{(x',a')} \, \mathsf{p}(dr, x' \mid x,a).$$
 
@@ -10,7 +10,10 @@ $$\eta_\pi^{(x,a)} = \sum_{(x',a') \in \mathcal{X} \times \mathcal{A}} \pi(a' \m
 
 - [Return distribution of a policy](../return-distributions-and-policy-evaluation/return-distribution-of-a-policy.md)
 - [Distributional Bellman operator](../return-distributions-and-policy-evaluation/distributional-bellman-operator.md)
-- [Finite MDP with a joint reward and next-state kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
+- [Reward moment of a reward–transition kernel](../reward-moment.md)
+- [Reward measure of a reward–transition kernel at a next state](../reward-measure.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 
 ## Proof depends on
 
