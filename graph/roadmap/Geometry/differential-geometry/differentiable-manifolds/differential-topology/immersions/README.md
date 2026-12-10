@@ -1,5 +1,6 @@
 # Immersions
 
+- [Immersion](immersion/README.md)
 - [Composition of immersions at a point with fixed complements](comp.md)
 - [Composition of immersions at a point over boundaryless models](comp-2.md)
 - [Composition of immersions with fixed complements](comp-3.md)

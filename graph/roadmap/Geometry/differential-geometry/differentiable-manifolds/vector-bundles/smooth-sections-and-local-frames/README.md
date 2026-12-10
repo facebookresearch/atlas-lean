@@ -1,5 +1,6 @@
 # Smooth sections and local frames
 
+- [Smooth section of a vector bundle](smooth-section-of-a-vector-bundle/README.md)
 - [Exists is Local Frame On apply eq](exists-is-local-frame-on-apply-eq.md)
 - [Exists is Local Frame On extend](exists-is-local-frame-on-extend.md)
 - [Of le](of-le.md)
@@ -24,9 +25,6 @@
 - [Cont MDiff At iff coeff](cont-mdiff-at-iff-coeff.md)
 - [Continuous On coeff](continuous-on-coeff.md)
 - [Continuous On iff coeff](continuous-on-iff-coeff.md)
-- [Exists cont MDiff Section eq On of is Closed](exists-cont-mdiff-section-eq-on-of-is-cl.md)
-- [Exists cont MDiff Section apply eq of mem nhds](exists-cont-mdiff-section-apply-eq-of-me.md)
-- [Exists cont MDiff Section apply eq](exists-cont-mdiff-section-apply-eq.md)
 - [Exists is Local Frame On eq On of is Closed](exists-is-local-frame-on-eq-on-of-is-clo.md)
 - [Eventually linear Independent of continuous At](eventually-linear-independent-of-continu.md)
 - [Is Open inter set Of linear Independent](is-open-inter-set-of-linear-independent.md)

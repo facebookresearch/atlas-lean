@@ -45,12 +45,12 @@ Concrete workhorse of two-dimensional Chern insulators: reduces band Chern numbe
 ## Depends on
 
 - [Berry connection, Berry curvature and first Chern number of a two-dimensional Bloch band](berry-connection-curvature-and-band-chern-number.md)
-- [The multiplier of the top-form integral](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/mapping-degree-by-integration/top-degree-pullback-and-integration.md)
+- [The multiplier of the top-form integral](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/mapping-degree-by-integration/top-degree-pullback-and-integration.md)
 
 ## Proof depends on
 
 - [Berry connection, Berry curvature and first Chern number of a two-dimensional Bloch band](berry-connection-curvature-and-band-chern-number.md)
-- [Measuring degree on a regular fibre](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/mapping-degree-by-integration/signed-fibres-over-regular-values.md)
+- [Measuring degree on a regular fibre](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/mapping-degree-by-integration/signed-fibres-over-regular-values.md)
 
 ## Expansion
 

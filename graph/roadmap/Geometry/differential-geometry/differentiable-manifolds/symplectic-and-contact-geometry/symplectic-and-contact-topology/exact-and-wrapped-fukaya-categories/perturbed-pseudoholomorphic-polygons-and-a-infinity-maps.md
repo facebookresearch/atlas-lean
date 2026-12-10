@@ -27,14 +27,14 @@ where $\mu_u$ is the orientation isomorphism induced by the Spin structures on $
 - [Exact, graded, and Spin Lagrangian branes](exact-graded-and-spin-lagrangian-branes.md)
 - [Moduli of boundary-marked disks and consistent strip-like ends](moduli-of-boundary-marked-disks-and-strip-like-ends.md)
 - [Hamiltonian vector fields and the symplectic Poisson bracket](../hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Proof depends on
 
 - [Exact, graded, and Spin Lagrangian branes](exact-graded-and-spin-lagrangian-branes.md)
 - [Moduli of boundary-marked disks and consistent strip-like ends](moduli-of-boundary-marked-disks-and-strip-like-ends.md)
 - [Hamiltonian vector fields and the symplectic Poisson bracket](../hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-vector-field-and-symplectic-poisson-bracket.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Sources
 

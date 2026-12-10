@@ -14,7 +14,7 @@ Let $f:M\to N$ be a fixed smooth map of finite-dimensional, Hausdorff, second-co
 
 ## Depends on
 
-- [The differential on tangent vectors](../../derivatives/differential-smooth-map.md)
+- [The differential on tangent vectors](../../tangent-spaces-and-point-derivations/differential-smooth-map.md)
 - [Critical values in a Euclidean target](../sard-s-theorem/critical-values.md)
 
 ## Proof depends on

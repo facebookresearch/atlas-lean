@@ -13,13 +13,13 @@ Let $\pi : E \to M$ be an oriented smooth real vector bundle of rank $r \ge 1$ o
 
 - [Thom class and real de Rham Thom isomorphism](de-rham-thom-class-and-isomorphism.md)
 - [Euler class via the Pfaffian in Chern–Weil theory](../../../vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/euler-class-and-pfaffian.md)
-- [Integral of a compactly supported top form](../../../stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
+- [Integral of a compactly supported top form](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 
 ## Proof depends on
 
 - [Thom class and real de Rham Thom isomorphism](de-rham-thom-class-and-isomorphism.md)
 - [Euler class via the Pfaffian in Chern–Weil theory](../../../vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/euler-class-and-pfaffian.md)
-- [Homotopy invariance of de Rham cohomology](../../compactly-supported-forms-and-duality/de-rham-cohomology/homotopy-invariance-of-de-rham-cohomology.md)
+- [Homotopy invariance of de Rham cohomology](../../../differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/homotopy-invariance-of-de-rham-cohomology.md)
 - [Approximation by maps having zero as a regular value, compact case](../thom-transversality-compact-source-unifo.md)
 
 ## Sources

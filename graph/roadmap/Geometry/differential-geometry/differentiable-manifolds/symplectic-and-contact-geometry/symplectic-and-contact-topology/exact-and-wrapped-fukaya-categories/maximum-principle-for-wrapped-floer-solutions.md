@@ -11,12 +11,12 @@ Then the image $u(S)$ is entirely contained in $\{r \le R\}$. In particular, for
 ## Depends on
 
 - [Admissible wrapping Hamiltonians, Reeb chords, and the exact action functional](quadratic-hamiltonians-and-reeb-chord-action-filtration.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Proof depends on
 
 - [Admissible wrapping Hamiltonians, Reeb chords, and the exact action functional](quadratic-hamiltonians-and-reeb-chord-action-filtration.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Sources
 

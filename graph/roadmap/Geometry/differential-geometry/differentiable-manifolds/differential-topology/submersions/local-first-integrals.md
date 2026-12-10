@@ -16,7 +16,7 @@ There is an indexing point in the higher-codimension form test. For $c>0$ it is 
 ## Depends on
 
 - [Smooth vector fields](../../symplectic-and-contact-geometry/weinstein-conjecture/smooth-vector-field.md) and [smooth one-forms](../../symplectic-and-contact-geometry/weinstein-conjecture/one-form.md) give the sections and covectors in the two tests.
-- [The differential on point derivations](../../derivatives/differential-smooth-map.md) identifies the kernel by its action on coordinate functions. The [finite-dimensional submersion criterion](submersion-at-of-surjective-mfderiv.md) identifies surjectivity with the usual local projection form for a smooth map.
+- [The differential on point derivations](../../tangent-spaces-and-point-derivations/differential-smooth-map.md) identifies the kernel by its action on coordinate functions. The [finite-dimensional submersion criterion](submersion-at-of-surjective-mfderiv.md) identifies surjectivity with the usual local projection form for a smooth map.
 
 ## Proof depends on
 
