@@ -32759,6 +32759,7 @@
   "MathlibExt/Probability/Kernel/ConditionalLaws": {"to": "Probability/foundations", "title": "Conditional expectation"},
   "MathlibExt/Probability/MarkovChain/ConditionalGridSweep": {"to": "Probability/markov-chains", "title": "Card shuffling and cutoff"},
   "MathlibExt/Probability/MarkovChain/HypercubeRefresh": {"to": "ComputerScience/randomized-algorithms", "title": "Random strings and fingerprints"},
+  "MathlibExt/Probability/MinimalCTMC": {"to": "Probability/markov-chains", "title": "Finite continuous-time Markov chains"},
   "MathlibExt/Probability/Moments/CorrelationCauchySchwarz": {"to": "Probability/moments", "title": "Covariance of random variables"},
   "MathlibExt/Probability/Moments/CovarianceMatrix": {"to": "Probability/moments", "title": "Covariance matrices"},
   "MathlibExt/Probability/Percolation/ThetaContinuityThetaContinuousOnNePc": {"to": "Probability/percolation/phase-transition", "title": "Percolation probability and critical point"},
