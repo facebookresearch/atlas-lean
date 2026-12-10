@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Bioinformatics.CLRRegressionBias
+public import Domains.Biology.Omics.CLRRegressionBias
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Mathlib.Tactic.FinCases
@@ -27,11 +27,11 @@ the fitted exposure coefficient of this unchanged taxon has expectation `-1` and
 set_option autoImplicit false
 set_option linter.mathlibStandardSet true
 
-namespace DomainsTest.Biology.Bioinformatics.CLRRegressionBias
+namespace DomainsTest.Biology.Omics.CLRRegressionBias
 
 open Finset Matrix MeasureTheory ProbabilityTheory
 open MathlibExt.Biology.Omics.Normalization MathlibExt.Probability.Statistics.LinearModel
-open Domains.Biology.Bioinformatics.CLRRegressionBias
+open Domains.Biology.Omics.CLRRegressionBias
 open scoped BigOperators
 
 private def Z : Matrix (Fin 2) (Fin 2) ℝ := !![-1, 1; 1, 1]
@@ -117,4 +117,4 @@ example : Var[fun ω ↦ olsEstimator Z (fun s ↦ clr (counts s (ω s)) 0) 0; P
   simpa only [residual, hv, Fintype.card_fin, Nat.cast_ofNat, hg, inv_one,
     Matrix.one_apply_eq, mul_one] using h
 
-end DomainsTest.Biology.Bioinformatics.CLRRegressionBias
+end DomainsTest.Biology.Omics.CLRRegressionBias
